@@ -230,3 +230,4 @@ html[data-exam="1"] #belt { display: none; }
 #meb .abcd.key { background: #c8e6c9; border-color: #1b5e20; color: #14401a; min-height: 48px; }
 
 @media (orientation: landscape) and (max-width: 1180px) { html[data-exam="1"] #feedback { bottom: 76px; } } /* sınavda araç çubuğu tek satır: yazı gönder düğmesinin üstüne çıkmasın */
+.spot-btn.on.low { border: 2px solid #7a4b1f; background: #fff1b8; }

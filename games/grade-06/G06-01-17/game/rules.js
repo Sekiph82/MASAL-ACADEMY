@@ -90,7 +90,7 @@
   const CONS = {
     square: ([a, b]) => a === b, twice: ([a, b]) => Math.max(a, b) === 2 * Math.min(a, b), maxSide: ([a, b], n) => Math.max(a, b) <= n,
     minSide: ([a, b], n) => Math.min(a, b) >= n, maxDiff: ([a, b], n) => Math.abs(a - b) <= n, notSame: ([a, b], o) => !sameSet([a, b], o),
-    right: ([b, , s]) => s === 0 || s === b, obtuse: ([b, , s]) => s < 0 || s > b, slanted: ([, , s]) => s !== 0,
+    right: ([b, h, s]) => s === 0 || s === b || s * (s - b) + h * h === 0, obtuse: ([b, , s]) => s < 0 || s > b, slanted: ([, , s]) => s !== 0,
   };
   // null = tamam; {area} = alan tutmadı; {cons} = alan tamam, koşul eksik
   function designCheck(st, S, d) {
@@ -707,6 +707,11 @@
     if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
     S.li = li; S.ti = 0; S.levelRun = { total: 0, correct: 0, independent: 0, errors: {} };
     if (LEVELS[li].part === 'exam') { S.examErr = {}; S.examHalf = {}; }
+    const left = S.skipped?.[LEVELS[li].id]; // "Biliyorum" ile geçilmiş atölye yeniden açılınca geçilen işlerden sürer
+    if (left?.length && !S.retake?.[LEVELS[li].id]) {
+      const list = S.tasks[LEVELS[li].id]; const seen = list.map((q, i) => (left.includes(baseId(q.id)) ? -1 : i)).filter((i) => i >= 0);
+      if (seen.length < list.length) { S.levelRun.seen = seen; S.ti = list.findIndex((q) => left.includes(baseId(q.id))); }
+    }
     resetTask(S);
     S.feedback = { key: level(S).part === 'exam' && S.examMiss?.length ? 'fb.examRetake' : `intro.${level(S).part}`, tone: 'info' };
     emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } });
@@ -802,9 +807,18 @@
     const run = S.levelRun; S.reveal = false;
     // öğrencinin süsleri o seviyenin binasının bahçesine taşınır (kasaba dışı maketlerin süsü taşınmaz)
     if (S.deco && content(S).context === 'kasaba') { const own = Object.values(S.deco.at); if (own.length) S.garden[level(S).id] = [...(S.garden[level(S).id] || []), ...own].slice(-6); }
-    let known = false; // atölye ön testi: ilk iki iş hatasız çıkarsa atölyenin geri kalanı atlanır
-    if (S.pretest === level(S).id && S.ti === 1) { known = S.tasks[S.pretest].slice(0, 2).every((q) => S.solved[q.id] === 'clean'); S.pretest = null; }
-    if (!known && S.ti + 1 < S.tasks[level(S).id].length) { S.ti += 1; resetTask(S); S.feedback = { key: level(S).part === 'exam' ? 'fb.nextExam' : 'fb.nextTask', tone: 'ok' }; return; }
+    let known = false; let todo = S.ti + 1; const seen = run.seen; // seen: sırayla gidilmeyen atölyede (ön test ya da atlanan işler) bitenler
+    if (seen) seen.push(S.ti);
+    if (S.pretest === level(S).id) { // atölye ön testi: her tür işten biri hatasız çıkmalı
+      const reps = kindReps(S.tasks[S.pretest]); const more = reps.find((i) => !seen.includes(i));
+      if (S.solved[task(S).id] !== 'clean') S.pretest = null; else if (more !== undefined) todo = more; else { known = true; S.pretest = null; }
+    }
+    if (seen && !known && S.pretest !== level(S).id) todo = S.tasks[level(S).id].findIndex((_, i) => !seen.includes(i));
+    if (!known && todo >= 0 && todo < S.tasks[level(S).id].length) { S.ti = todo; resetTask(S); S.feedback = { key: level(S).part === 'exam' ? 'fb.nextExam' : 'fb.nextTask', tone: 'ok' }; return; }
+    if (level(S).part === 'atelier') { // geçilen işler haritada açık kalır
+      const left = known ? S.tasks[level(S).id].filter((_, i) => !seen.includes(i)).map((q) => baseId(q.id)) : [];
+      S.skipped = { ...(S.skipped || {}) }; if (left.length) S.skipped[level(S).id] = left; else delete S.skipped[level(S).id];
+    }
     const lv = level(S);
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent } });
@@ -821,7 +835,7 @@
       delete S.examErr; delete S.examHalf;
     }
     if (lv.part === 'atelier') { // atölye: yıldız yalnız hatasız işte; hata varsa yalnız o işler yeni ölçülerle, onarım dolambacı olmadan
-      const miss = known ? [] : S.tasks[lv.id].filter((q) => S.solved[q.id] !== 'clean').map((q) => examSlot(S, q.id));
+      const miss = known ? [] : S.tasks[lv.id].filter((q, i) => (!seen || seen.includes(i)) && S.solved[q.id] !== 'clean').map((q) => examSlot(S, q.id));
       S.mastery[lv.id] = miss.length ? 'needs_repair' : 'mastered'; S.atMiss = S.atMiss || {}; delete S.atMiss[lv.id];
       if (miss.length && (S.retake?.[lv.id] || 0) < 2) { // iki denemeden sonra yol açılır (kilitlenme yok)
         S.atMiss[lv.id] = miss; S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
@@ -854,8 +868,16 @@
       S.feedback = { key: 'fb.placeBuilding', tone: 'ok' }; return;
     }
     if (next && !passed) { S.unlocked = Math.max(S.unlocked, nx); startLevel(S, nx); S.feedback = S.repair ? { key: 'fb.levelUpRepair', tone: 'info', vars: { title: LEVELS.find((l) => l.id === S.repair.levelId).title } } : { key: 'fb.levelUp', tone: 'ok' }; }
-    else { S.done = true; S.feedback = { key: 'fb.finale', tone: 'ok' }; }
+    else {
+      // sınavın içindeyken taşınan eski kayıt: final, yeni atölyeler oynandıktan sonra gelir
+      const open = lv.part === 'exam' ? LEVELS.findIndex((l) => l.part === 'atelier' && !S.completed[l.id]) : -1;
+      if (open >= 0) { S.unlocked = LEVELS.indexOf(lv); startLevel(S, open); S.feedback = { key: 'fb.newAtelier', tone: 'ok' }; return; }
+      S.done = true; S.feedback = { key: 'fb.finale', tone: 'ok' };
+    }
   }
+  // Atölyedeki iş türleri: her türün ilk işi (adım türü + biçim + ip); ön test bunların hepsini sorar
+  const kindOf = (T) => T.steps.filter((st) => st.kind !== 'number' && st.kind !== 'choice').map((st) => `${st.kind}:${st.shape || ''}:${st.line || ''}`).join('+') || 'say';
+  const kindReps = (list) => list.map((T, i) => [kindOf(T), i]).filter(([k, i]) => list.findIndex((q) => kindOf(q) === k) === i).map(([, i]) => i);
   // Sıradaki seviye: sınavdan önce yapılmamış atölye kalmaz; geriye dönülmüş atölyeden sonra bitmiş seviyeler yeniden oynatılmaz
   function nextIndex(S) {
     const open = LEVELS.findIndex((l) => l.part === 'atelier' && !S.completed[l.id]); const exam = LEVELS.findIndex((l) => l.part === 'exam');
@@ -1018,8 +1040,10 @@
     if (ver >= 7 && ver <= 11) {
       S.gen = { ...(old.gen || {}) }; S.tasks = { ...fresh.tasks }; S.pre = old.pre == null ? old.pre : at(old.pre); S.basic = old.basic == null ? old.basic : at(old.basic);
       const chain = (a) => (a && a.retake != null ? { ...a, retake: at(a.retake), then: chain(a.then) } : a); S.after = chain(old.after);
-      if (old.placing) { S.placing = { ...old.placing, next: at(old.placing.next) }; if (S.placing.next === exam && open() >= 0) S.placing.next = open(); }
-      if (old.parade) S.parade = { ...old.parade, next: at(old.parade.next) };
+      // sınavdan önce duran her ekran (arsa seçimi, geçit töreni) açık atölyeye yönlenir
+      const redirect = (q) => { const x = { ...q, next: at(q.next) }; if ((x.next === exam || x.end) && open() >= 0) { x.next = open(); delete x.end; } return x; };
+      if (old.placing) S.placing = redirect(old.placing);
+      if (old.parade) S.parade = redirect(old.parade);
       // üretilmiş yeniden ölçüm görevleri güncel metinle yeniden kurulur
       LEVELS.forEach((L, li) => { if (L.part !== 'atelier' && old.tasks?.[L.id]?.[0]?.id?.startsWith('y')) retakeTasks(S, li); });
     }
@@ -1150,7 +1174,7 @@
         S.feedback = { text: content(S).hints[Math.min(S.taskHint, 3) - 1], tone: 'hint' };
         return;
       }
-      if (id === 'skip' && level(S).part === 'atelier') { if (!canSkip(S)) return; S.pretest = level(S).id; S.feedback = { key: 'fb.atPretest', tone: 'info' }; return; }
+      if (id === 'skip' && level(S).part === 'atelier') { if (!canSkip(S)) return; S.pretest = level(S).id; S.levelRun.seen = []; S.feedback = { key: 'fb.atPretest', tone: 'info' }; return; }
       if (id === 'skip') { if (!canSkip(S)) return; const test = level(S).part === 'learn'; if (test) S.pre = S.li; S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = { key: test ? 'fb.pretest' : 'fb.skip', tone: 'info' }; return; }
       if (id === 'finish-case') { if (!canFinishCase(S)) return; S.ti = S.tasks[level(S).id].length - 1; leaveTask(S); return; }
       if (id === 'back') { if (canBack(S)) goBack(S); return; }

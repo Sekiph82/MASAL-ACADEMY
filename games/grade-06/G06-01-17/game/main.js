@@ -134,8 +134,8 @@
   };
   const SECTION = (lv) => (lv.content <= 6 ? 'A' : lv.content <= 12 ? 'B' : 'C');
   const layoutCache = new Map();
-  // Çizim tahtası: tek parselli çizim görevinde başka parsel yok; tahta her ölçüde aynı yeri kaplar (üst üste binme ve ekrandan taşma olmaz)
-  const designAt = (T) => (T.steps.some((x) => x.kind === 'design') && Object.keys(CT(T.id).plots || {}).length === 1 ? T.steps.find((x) => x.kind === 'design') : null);
+  // Çizim tahtası: HER çizim görevinde taslak kareli tahtadadır; karşılaştırılan (verilen) parsel tahtanın solunda, ayrı durur
+  const designAt = (T) => T.steps.find((x) => x.kind === 'design') || null;
   function boardLayout(T, S, st) {
     const si = T.steps.indexOf(st); const at = S.si >= si ? R.step(S) : null;
     const dim = at && at.kind === 'design' ? (S.reveal ? S.stretched.dim : S.w.dim) : st.from;
@@ -143,7 +143,33 @@
     const [W, H] = R.BOARD; const scale = 0.75; const toB = (bx, by) => [(bx - W / 2) * scale, (by - H / 2) * scale];
     const left = R.BOARD_X0[p.shape] + Math.min(0, dim[2]); const top = H - p.h;
     const it = { id: 'p1', p, sh, scale, board: { dim, toB }, toW: (mx, my) => toB(left + mx, top + my) };
-    return { id: `${T.id}:board`, kind: 'plots', items: [it], scale, half: { x: (W / 2) * scale, z: (H / 2) * scale }, context: c.context, transfer: c.context !== 'kasaba', board: true };
+    const half = { x: (W / 2) * scale, z: (H / 2) * scale };
+    let edge = -half.x - 2.2; // verilen parseller sağdan sola dizilir, alt kenarları tahtayla bir
+    const refs = Object.values(c.plots).slice(1).map((q) => {
+      const rs = R.shapeOf(q); const k = Math.min(scale, 5.6 / rs.bw, 5.6 / rs.bh); const x = edge - rs.bw * k, y = half.z - rs.bh * k; edge = x - 2.6;
+      return { p: q, sh: rs, scale: k, x, y, toW: (mx, my) => [x + mx * k, y + my * k] };
+    });
+    return { id: `${T.id}:board`, kind: 'plots', items: [it], refs, left: refs.length ? Math.min(...refs.map((q) => q.x)) - 1.2 : -half.x, scale, half, context: c.context, transfer: c.context !== 'kasaba', board: true };
+  }
+  // Verilen parsel: kendi ölçüleriyle, kendi ızgarasıyla; çizilen taslakla karışmaz
+  function refItem(M, ref, k, label) {
+    const { p, sh, toW } = ref; const u = p.unit; const poly = (pts) => pts.map(([x, y]) => toW(x, y));
+    M.regions.push({ poly: poly(sh.poly), holes: sh.hole ? [poly(sh.hole)] : [], state: 'frame', lift: 0, key: `ref${k}:base`, drop: false });
+    if (sh.hole) M.regions.push({ poly: poly(sh.hole), holes: [], state: 'water', lift: 0, key: `ref${k}:water`, drop: false, water: true });
+    if (sh.notch) { const [a, b, c2, d] = sh.notch; M.regions.push({ poly: poly([[a, b], [c2, b], [c2, d], [a, d]]), holes: [], state: 'road', lift: 0.02, key: `ref${k}:notch`, drop: false }); }
+    M.grid = (M.grid || []).concat(gridLines(sh).map(([a, b]) => [...toW(...a), ...toW(...b)]));
+    sh.poly.forEach((q, i) => M.tapes.push({ a: toW(...q), b: toW(...sh.poly[(i + 1) % sh.poly.length]), state: 'idle', action: null }));
+    const at = (mx, my, dx = 0, dz = 0) => { const q = toW(mx, my); return [q[0] + dx, q[1] + dz, 0.3]; };
+    label(t('ui.refPlot'), at(sh.bw / 2, 0, 0, sh.notch ? -1.7 : -0.9), 'unit');
+    if (p.shape === 'para' || p.shape === 'tri') {
+      const foot = p.shape === 'tri' ? sh.apex : sh.o; M.stakes.push({ from: toW(foot, 0), to: toW(foot, p.h), state: 'height' });
+      label(t('ui.boardB', { b: p.b, u }), at((p.shape === 'tri' ? 0 : 0) + p.b / 2, p.h, 0, 0.7));
+      label(t('ui.boardH', { h: p.h, u }), at(foot / 2, p.h / 2, -1.2, 0), 'h'); // sol kenarın ortasında
+      return;
+    }
+    label(`${p.w} ${u}`, at(sh.bw / 2, sh.bh, 0, 0.7)); label(`${p.h} ${u}`, at(0, sh.bh / 2, -0.8, 0));
+    if (sh.notch) { const [a, b, c2, d] = sh.notch; label(`${p.nw} ${u}`, at((a + c2) / 2, b, 0, -0.6), 'in'); label(`${p.nh} ${u}`, at(c2, (b + d) / 2, 0.75, 0), 'in'); }
+    if (sh.hole) { const [[hx, hy], [hx2], , [, hy2]] = sh.hole; label(`${p.nw} ${u}`, at((hx + hx2) / 2, hy2, 0, 0.4), 'in'); label(`${p.nh} ${u}`, at(hx, (hy + hy2) / 2, -0.55, 0), 'in'); }
   }
   function layoutFor(T, rot = false, hid = null) {
     if (designAt(T)) return boardLayout(T, K.S, designAt(T));
@@ -272,13 +298,17 @@
     const crowd = ([x, z]) => Math.min(9, ...paths.map(([a, b]) => Math.min(...[0, 0.25, 0.5, 0.75, 1].map((u) => { const dx = x - (a[0] + (b[0] - a[0]) * u), dz = z - (a[1] + (b[1] - a[1]) * u); return Math.hypot(dx / 1.1, dz / (dz < 0 ? 2 : 0.9)); }))));
     const spots = R.decoSpots(p).slice(0, D.n).map(([x, y], k) => ({ k, x, pos: it.toW(x, y) }));
     const keep = new Set([...spots].sort((a, b) => crowd(b.pos) - crowd(a.pos)).filter((q, i) => i < 3 || crowd(q.pos) >= 1).map((q) => q.k));
+    // tahtadaki ve ekranda küçük kalan parselde düğmeler parselin altında bir sıradır; konan süs yine parselin içine gider
+    const sh0 = R.shapeOf(p); const row = !!it.board || Math.min(sh0.bw, sh0.bh) * it.scale < 4.5; if (row) M.spotRow = true;
+    const rowAt = (k) => { const [x, z] = it.toW(sh0.bw / 2, sh0.bh); const cx = it.board ? 0 : x; return [cx + (k - (Math.min(6, spots.length) - 1) / 2) * 2.1, z + 1.9]; }; // en çok altı düğme: birbirine ve parsele binmez
     spots.forEach(({ k, x, pos }) => {
-      const md = D.at[k]; const kind = md == null ? null : md; if (kind == null && !keep.has(k)) return;
+      const md = D.at[k]; const kind = md == null ? null : md; if (row ? k >= 6 : kind == null && !keep.has(k)) return;
       if (kind != null) M.props.push({ key: `mine:${it.id}:${k}:${md}`, model: md, rot: faceIn(md, x, bw), pos, s: md === 'light-square' ? 0.85 : 0.95, state: 'idle', text: null, rise: 1 });
-      btn(`spot-${k}`, kind == null ? '＋' : on3d() ? '' : '✿', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${kind}`) }) });
+      const at = row ? rowAt(k) : pos;
+      btn(`spot-${k}`, kind == null ? '＋' : row || !on3d() ? '✿' : '', [at[0], 0.3, at[1]], `spot-btn${kind == null ? '' : row ? ' on low' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${kind}`) }) });
     });
   }
-  let townView = false; // "Kasabam" düğmesi: yalnız görünüm
+  let townView = false; let townZoom = false; // "Kasabam" düğmesi: yalnız görünüm
   // Final: öğrencinin kasabası canlı görünür; kısa bir gezi ve süslemeye devam
   const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0, armed: false, at: 0, home: null };
   const stopTour = () => { clearTimeout(fin.timer); fin.i = -1; };
@@ -347,7 +377,7 @@
 
     // -------- merkez: parseller / karo çerçeveleri
     for (const it of L.items) {
-      if (it.board) { boardItem(M, it, S, T, st, c, { reg, label, handle, btn, e, open }); continue; }
+      if (it.board) { boardItem(M, it, S, T, st, c, { reg, label, handle, btn, e, open }); L.refs.forEach((ref, k) => refItem(M, ref, k, label)); continue; }
       const p0 = ask ? pp[0] : it.p; const u = p0.unit; const hid = p0.frame ? null : hiddenDim(T, S, p0, c);
       const typed = hid && !open && st.kind === 'number' && st.act === 'resize' ? Math.min(Number(S.w.value) || 0, hid === 'nh' ? p0.h - 1 : hid === 'nw' ? p0.w - 1 : 40) : 0;
       let p = hid ? { ...p0, [hid]: typed || (hid[0] === 'n' ? 2 : 3) } : p0;
@@ -552,7 +582,7 @@
     if (e) errorWorld(M, L, st, e, S);
     if (L.board) { // tahtada ekip ve çevre yok: çizim bütün ekranı kullanır ve çerçeve her ölçüde aynıdır
       const hx = L.half.x, hz = L.half.z; M.chars = {}; M.snap = true; M.padBottom = belt.className ? 78 : 0; M.streetZ = -hz - 3.2; M.focus = [0, 0];
-      M.bounds = [-hx - 1.4, -hz - 1.6, hx + 1.0, hz + (open ? 2.8 : 1.6)];
+      M.bounds = [Math.min(-hx - 1.6, L.left - 0.4), -hz - 2.4, hx + 1.8, hz + (open ? 3.2 : 2.4)];
       M.fit = [[M.bounds[0], 0, M.bounds[1]], [M.bounds[2], 0, M.bounds[1]], [M.bounds[0], 0, M.bounds[3]], [M.bounds[2], 0, M.bounds[3]]];
       return M;
     }
@@ -620,9 +650,9 @@
       dash([0, top], [W, top]); const foot = x0 + o;
       M.stakes.push({ from: B(foot, top), to: B(foot, H), state: 'height' });
       if (o < 0 || o > b) dash([foot, H], [x0 + (o < 0 ? 0 : b), H]);
-      label(t('ui.boardH', { h, u }), at2(foot + (o > b / 2 ? 1.3 : -1.3), H - Math.max(h / 2, 1.2), 0.45), 'h');
-      label(t('ui.boardB', { b, u }), at2(x0 + Math.min(b / 2, b - 3), H + 0.75, 0.3)); // kısa tabanda etiket taban tutamacına binmesin
-    } else { label(`${b} ${u}`, at2(b / 2, H + 0.75, 0.3)); label(`${h} ${u}`, at2(-0.85, H - h / 2, 0.3)); }
+      label(t('ui.boardH', { h, u }), at2(x0 + Math.min(0, o) - 1.6, H - h / 2, 0.45), 'h'); // biçimin dışında: küçük parselin üstünü örtmez
+      label(t('ui.boardB', { b, u }), at2(x0 + b / 2, H + 0.75, 0.3));
+    } else { label(`${b} ${u}`, at2(b / 2, H + 0.75, 0.3)); label(`${h} ${u}`, at2(b + 1.2, H - h / 2, 0.3)); } // en altta, yükseklik sağ kenarda: küçük parselde üst üste gelmez
     if (open) {
       if (p.shape !== 'rect') { // aynı taban ve yükseklikli başka biçimler: tepe kaysa da alan değişmez
         const [lo, hi] = R.bounds(p.shape, it.board.dim)[2]; const others = [o - 4, o + 4].map((v) => Math.max(lo, Math.min(hi, v))).filter((v, k, a) => v !== o && a.indexOf(v) === k);
@@ -630,24 +660,23 @@
         label(t('ui.slide', { a: R.dimArea(p.shape, [b, h]), u }), at2(W / 2, -0.9, 0.4), 'order');
       }
       if (S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c);
-      label(`${R.dimArea(p.shape, [b, h])} ${u}²`, at2(1.2, H + 0.75, 0.3), 'order big');
+      label(`${R.dimArea(p.shape, [b, h])} ${u}²`, at2(W / 2, p.shape === 'rect' ? -0.9 : -2.2, 0.3), 'order big');
       return;
     }
-    if (st.kind !== 'design') { if (st.kind !== 'number') label(t('ui.sketch'), at2(W / 2, -0.9, 0.4), 'order'); return; }
-    label(t('ui.order', { a: st.area }), at2(W / 2, -0.9, 0.4), 'order big');
+    if (st.kind !== 'design') { label(t('ui.sketch'), at2(W / 2, st.kind === 'number' ? H + 2 : -0.9, 0.4), 'order'); return; }
+    label(t('ui.order', { a: st.area }), at2(W / 2, -2.3, 0.4), 'order big');
     if (S.w.commit) return;
     const lock = st.cons.lock ? (p.shape === 'rect' ? ['w', 'h'] : ['b', 'h']).indexOf(st.cons.lock) : -1;
     const range = (k, d) => { const [lo, hi] = R.bounds(p.shape, d)[k]; return lock === k ? [d[k]] : Array.from({ length: hi - lo + 1 }, (_, i) => lo + i); };
     const axis = (k) => ({ k, cur: it.board.dim[k], less: `d${k}-less`, more: `d${k}-more` });
     if (p.shape === 'rect') { // tek köşe tutamacı: iki ölçü birlikte sürüklenir
-      const track = []; for (const w of range(0, [b, h, 0])) for (const v of range(1, [b, h, 0])) track.push({ k: [w, v], pos: at3(w, H - v) });
-      handle({ axes: [axis(0), axis(1)], track, pos: at3(b, top), text: '✥', aria: t('ui.gripCorner') });
+      const track = []; for (const w of range(0, [b, h, 0])) for (const v of range(1, [b, h, 0])) track.push({ k: [w, v], pos: at3(w + 0.9, H - v - 1) });
+      handle({ axes: [axis(0), axis(1)], track, pos: at3(b + 0.9, top - 1), text: '✥', aria: t('ui.gripCorner') });
       return;
     }
-    const gy = H + (p.shape !== 'rect' && h < 3 && Math.abs(o - b) < 2 ? 2.8 : 1.6); // basık üçgende tepe sağ uçtayken taban tutamacı aşağı iner
-    if (lock !== 0) { const track = range(0, [b, h, o]).map((v) => ({ k: [v], pos: at3(x0 + v, gy) })); handle({ axes: [axis(0)], track, pos: at3(x0 + b, gy), text: '⇔', aria: t('ui.gripBase') }); }
-    const track = []; for (const v of range(1, [b, h, o])) for (const q of range(2, [b, v, o])) track.push({ k: [q, v], pos: at3(x0 + q, H - v) });
-    handle({ axes: [axis(2), axis(1)], track, pos: at3(x0 + o, top), text: '✥', aria: t(p.shape === 'tri' ? 'ui.gripTop' : 'ui.gripSide') });
+    if (lock !== 0) { const track = range(0, [b, h, o]).map((v) => ({ k: [v], pos: at3(x0 + v + 0.6, H + 2.3) })); handle({ axes: [axis(0)], track, pos: at3(x0 + b + 0.6, H + 2.3), text: '⇔', aria: t('ui.gripBase') }); }
+    const track = []; for (const v of range(1, [b, h, o])) for (const q of range(2, [b, v, o])) track.push({ k: [q, v], pos: at3(x0 + q, H - v - 1.1) });
+    handle({ axes: [axis(2), axis(1)], track, pos: at3(x0 + o, top - 1.1), text: '✥', aria: t(p.shape === 'tri' ? 'ui.gripTop' : 'ui.gripSide') });
   }
   const propFor = (s) => (/çit/i.test(s) ? 'fence-low' : /ağaç/i.test(s) ? 'tree-large' : /tezg/i.test(s) ? 'crate' : /kaydırak/i.test(s) ? 'platform' : /tavan|tente/i.test(s) ? 'light-square' : /pencere/i.test(s) ? 'door' : /fıskiye/i.test(s) ? 'barrel' : 'sign');
   const iconOf = (s) => (/U biçim/i.test(s) ? 'U' : /L biçim|köşesi eksik/i.test(s) ? 'L' : /üçgen|üç köşe/i.test(s) ? 'tri' : /havuz/i.test(s) ? 'pool' : /eğik|paralel/i.test(s) ? 'para' : null);
@@ -724,19 +753,22 @@
       M.labels.push({ text: t('section.C'), pos: [X, 2.6, cz - 2.8], cls: 'unit' });
     }
     // atölyelerde çocuğun çizdiği her parsel kasabanın önünde bir yer olur
-    const drawn = placing ? [] : S.drawn || []; const COL6 = 8; const gz = mz1 + 7; // yer seçerken kamera uzaklaşmasın: arsa düğmeleri üst üste biner
+    const drawn = placing ? [] : S.drawn || []; const COL6 = 6; const gz = mz1 + 8; // yer seçerken kamera uzaklaşmasın: arsa düğmeleri üst üste biner
     drawn.forEach((d, i) => {
-      const c2 = (i % COL6) - (COL6 - 1) / 2; const x = c2 * 4.1 + Math.sign(c2) * 1.3, z = gz + Math.floor(i / COL6) * 4.4;
-      const sh = shapeOf(R.resized({ shape: d.shape, w: d.dim[0], h: d.dim[1], b: d.dim[0], s: d.dim[0], unit: 'm' }, d.dim)); const f = Math.min(3.2 / sh.bw, 3.0 / sh.bh);
+      const c2 = (i % COL6) - (COL6 - 1) / 2; const x = c2 * 5.6 + Math.sign(c2) * 1.2, z = gz + Math.floor(i / COL6) * 5.6;
+      const sh = shapeOf(R.resized({ shape: d.shape, w: d.dim[0], h: d.dim[1], b: d.dim[0], s: d.dim[0], unit: 'm' }, d.dim)); const f = Math.min(4.8 / sh.bw, 4.8 / sh.bh);
       M.regions.push({ poly: sh.poly.map(([mx, my]) => [x + (mx - sh.bw / 2) * f, z + (my - sh.bh / 2) * f]), holes: [], state: d.surface === 'glass' || d.surface === 'panel' ? 'tiles' : d.surface, lift: 0, key: `town:d${i}` });
-      yards.push([TOWN_SIGN[d.theme] || 'tree-small', +(x + 1.5).toFixed(2), +(z + 1.5).toFixed(2), 1.0]);
+      yards.push([TOWN_SIGN[d.theme] || 'tree-small', +(x + 2.3).toFixed(2), +(z + 2.3).toFixed(2), 1.0]);
     });
-    if (drawn.length) M.labels.push({ text: t('town.drawn', { n: drawn.length }), pos: [0, 1.4, gz - 2.6], cls: 'unit' });
-    const gz1 = drawn.length ? gz + Math.floor((drawn.length - 1) / COL6) * 4.4 + 2 : mz1;
+    if (drawn.length) M.labels.push({ text: t('town.drawn', { n: drawn.length }), pos: [0, 1.4, gz - 3.6], cls: 'unit' });
+    const gz1 = drawn.length ? gz + Math.floor((drawn.length - 1) / COL6) * 5.6 + 3 : mz1;
     M.bounds = [mx0 - (plaza ? 9.6 : 3.4), mz0 - 2.4, mx1 + (quay ? 8.6 : 3.4), mz1 + 4.2];
     if (drawn.length && !parade) M.bounds = [Math.min(M.bounds[0], -18), M.bounds[1], Math.max(M.bounds[2], 18), Math.max(M.bounds[3], gz1)]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
-    const rows = [...new Set(zs)].map((z) => z + 3.4); M.roads = { x0: plaza ? mx0 - 3 : M.bounds[0] - 34, x1: quay ? mx1 + 3.2 : M.bounds[2] + 34, z0: mz0 - 34, z1: mz1 + 30, zs: rows, yards, quay: quay ? [mx1 + 3.4, cz] : null, plaza: plaza ? [mx0 - 6.2, cz] : null }; M.traffic = true;
+    const rows = [...new Set(zs)].map((z) => z + 3.4); M.roads = { x0: plaza ? mx0 - 3 : M.bounds[0] - 34, x1: quay ? mx1 + 3.2 : M.bounds[2] + 34, z0: mz0 - 34, z1: drawn.length ? gz - 4.4 : mz1 + 30, zs: rows, yards, quay: quay ? [mx1 + 3.4, cz] : null, plaza: plaza ? [mx0 - 6.2, cz] : null }; M.traffic = true;
     M.chars = { ayla: [mx0 - 2.4, mz1 + 1.4] };
+    if (townZoom && (townView || S.done) && drawn.length) { // "çizdiklerim": kamera yalnız öğrencinin çizdiği yerlere bakar
+      M.bounds = [-17.5, gz - 4, 17.5, gz1]; M.zoom = M.bounds; M.layout += ':cizim'; M.labels = M.labels.filter((q) => q.pos[2] >= gz - 4); M.chars = {};
+    }
     if (S.done) { // final: ekip kasabada; gezi durağında kamera o evlere yaklaşır
       M.tour = true; const stops = tourStops(S); const near = fin.deco ? stops[fin.at % stops.length] : stops[fin.i]; const at = near && near.at; // süslerken evler yakından, grup grup
       if (at) { const [x, z] = at; M.bounds = [x - 6.5, z - 4, x + 6.5, z + 4.5]; M.layout += fin.deco ? `:d${fin.at % stops.length}` : `:t${fin.i}`; M.labels = []; M.chars = {}; } // yakın planda ekip evlerin arasında kalmasın
@@ -810,7 +842,7 @@
   function proj2d(M) {
     // 2B yedekte kadraj yalnız çizilen parsele / evlere ve düğmelere göredir: uzaktaki yol, deniz ve figürler parseli küçültmez
     const near = [...(M.regions || []).filter((r) => r.key !== 'town:sea').flatMap((r) => r.poly), ...(M.buttons || []).map((x) => [x.pos[0], x.pos[2]])];
-    const b = near.length ? [Math.min(...near.map((q) => q[0])), Math.min(...near.map((q) => q[1])), Math.max(...near.map((q) => q[0])), Math.max(...near.map((q) => q[1]))] : [-8, -6, 8, 6];
+    const b = M.zoom || (near.length ? [Math.min(...near.map((q) => q[0])), Math.min(...near.map((q) => q[1])), Math.max(...near.map((q) => q[0])), Math.max(...near.map((q) => q[1]))] : [-8, -6, 8, 6]);
     // alet kemeri varsa altta ona ve üstündeki düğmenin yarısına yer bırakılır: düğmeler üst üste binmez
     const h = box.h - (M.padBottom ? M.padBottom + 36 : 0); const s = Math.min(70, box.w / (b[2] - b[0] + 2), h / (b[3] - b[1] + 2));
     return { s, ox: box.x + box.w / 2 - ((b[0] + b[2]) / 2) * s, oy: box.y + h / 2 - ((b[1] + b[3]) / 2) * s };
@@ -910,7 +942,7 @@
     for (const tag of hot.querySelectorAll('.cut-tag')) { const r = tag.getBoundingClientRect(); if (say.height && r.bottom > say.top - 2 && r.left < say.right && r.right > say.left) tag.classList.add('up'); }
   }
   function layoutHotspots(S, M) {
-    hot.replaceChildren();
+    hot.replaceChildren(); book.querySelector('.in-book')?.remove();
     if (M.exam) return;
     const anchor = (el, [x, y, z]) => { el.dataset.x = x; el.dataset.y = y; el.dataset.z = z; hot.append(el); place(el); };
     for (const l of M.labels) { const el = document.createElement('span'); el.className = `dim ${l.cls}`; el.textContent = l.text;
@@ -930,6 +962,8 @@
       if (bt.prompt) b.dataset.gaPrompt = bt.prompt;
       if (bt.dh != null) b.dataset.dh = bt.dh; if (bt.h != null) { b.dataset.h = bt.h; b.dataset.side = bt.side; }
       anchor(b, bt.pos);
+      // süs sırası olan parselde “devam” düğmesi deftere gider: sahnede süs düğmelerinin üstüne binmez
+      if (M.spotRow && bt.action === 'next-plot') { b.classList.add('in-book', 'key', 'check', 'wide'); b.classList.remove('row-btn'); b.removeAttribute('style'); book.append(b); continue; }
       if (bt.tag) { const s = document.createElement('span'); s.className = 'cut-tag'; s.textContent = bt.tag; b.append(s); } // etiket düğmenin altında: oklarla üst üste binmez
     }
     for (const [who, pos] of Object.entries(M.town || K.S.reveal || !on3d() ? {} : M.chars || {})) { if (who === 'ayla' && !K.S.done && R.step(K.S)?.kind === 'verdict') continue; /* kulede ad etiketi ifade kartını örtmesin */ const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
@@ -959,7 +993,8 @@
     if (townView) {
       add('h2', '', t('ui.townTitle')); add('p', 'question', S.town.length ? t('ui.townCount', { n: S.town.length }) : t('ui.townEmpty'));
       for (const k of ['A', 'B', 'C']) { const all = R.LEVELS.filter((l) => l.section === k && l.part !== 'exam').length; const n = S.town.filter((b) => R.LEVELS[b.n]?.section === k).length; add('p', 'prompt', t('ui.townSec', { s: t(`section.${k}`), n, all })); }
-      button(null, 'key check wide', t('ui.townBack'), book).addEventListener('click', () => { townView = false; render(); }); return;
+      if (S.drawn?.length) button(null, 'opt', t(townZoom ? 'ui.drawnAll' : 'ui.drawnZoom'), book).addEventListener('click', () => { townZoom = !townZoom; render(); });
+      button(null, 'key check wide', t('ui.townBack'), book).addEventListener('click', () => { townView = false; townZoom = false; render(); }); return;
     }
     if (S.done) {
       const stars = Object.values(S.mastery).filter((v) => v === 'mastered').length; const decos = Object.values(S.garden || {}).reduce((n, q) => n + q.length, 0);
@@ -970,6 +1005,7 @@
       go('opt', fin.deco ? 'ui.decorateStop' : 'ui.decorate', () => { stopTour(); fin.deco = !fin.deco; render(); });
       if (fin.deco && tourStops(S).length > 1) go('opt', 'ui.nextHomes', () => { fin.at += 1; render(); });
       go('opt', 'ui.replayLevel', () => { stopTour(); openMap(); });
+      if (S.drawn?.length) go('opt', townZoom ? 'ui.drawnAll' : 'ui.drawnZoom', () => { stopTour(); townZoom = !townZoom; render(); });
       return;
     }
     if (S.parade) { add('h2', '', t('ui.townTitle')); add('p', 'question', S.parade.opened ? t(`fb.open${S.parade.opened}`) : t('ui.parade', { title: R.LEVELS.find((l) => l.id === S.parade.levelId).title })); add('p', 'prompt', t('ui.townCount', { n: S.town.length })); return; }
@@ -1090,7 +1126,7 @@
     if (ids.has('hint')) button('hint', 'ga-button tool', t('ui.hint', { n: S.taskHint }), tools);
     if (ids.has('repair')) button('repair', 'ga-button tool', t('ui.repair'), tools);
     if (ids.has('back')) button('back', 'ga-button tool go', t('ui.back'), tools);
-    if (ids.has('skip')) button('skip', 'ga-button tool go', t(R.level(S).part === 'repair' ? 'ui.skipRepair' : 'ui.skip'), tools);
+    if (ids.has('skip')) button('skip', 'ga-button tool go', t(R.level(S).part === 'repair' ? 'ui.skipRepair' : R.level(S).part === 'atelier' ? 'ui.skipAt' : 'ui.skip'), tools);
     if (ids.has('finish-case')) button('finish-case', 'ga-button tool go', t('ui.finishCase'), tools);
     if (!S.done) button('listen', 'ga-button tool', t('ui.listen'), tools);
     button(null, 'ga-button tool', t('ui.readAloud'), tools).addEventListener('click', () => {
@@ -1107,7 +1143,8 @@
     const S = K.S; const list = $('map-list'); list.replaceChildren();
     for (const [i, l] of R.LEVELS.entries()) {
       const mark = S.mastery[l.id] === 'mastered' ? ' ★' : S.completed[l.id] ? ' ✓' : '';
-      const b = button(null, 'opt', `${i + 1}. ${t(`section.${SECTION(l)}`)} — ${l.title}${mark}`, list);
+      const left = S.skipped?.[l.id]?.length; // "Biliyorum" ile geçilen işler açık kalır
+      const b = button(null, 'opt', `${i + 1}. ${t(`section.${SECTION(l)}`)} — ${l.title}${mark}${left ? ` · ${t('ui.mapSkipped', { n: left })}` : ''}`, list);
       b.disabled = i > S.unlocked;
       b.addEventListener('click', () => { jump(i); mapDlg.close(); });
     }
@@ -1177,6 +1214,7 @@
       add(mebDlg, 'p', 'meb-sum', t('meb.sum', { n: sets[mebSet].length, right: res.right }));
       const next = sets.findIndex((_, i) => i !== mebSet && mebLeft(i));
       if (next >= 0) act(mebDlg, 'ga-button meb-go', t('meb.next'), () => { mebSet = next; drawMeb(); mebDlg.scrollTop = 0; }, 'next');
+      else add(mebDlg, 'p', 'meb-note', t('meb.none'));
     }
     mebDlg.scrollTop = scroll;
   }

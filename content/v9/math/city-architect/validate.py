@@ -317,7 +317,7 @@ def design_solutions(p, area, cons, board):
                 checks = {'square': b == h, 'twice': max(b, h) == 2 * min(b, h), 'maxSide': max(b, h) <= cons.get('maxSide', 0),
                           'minSide': min(b, h) >= cons.get('minSide', 0), 'maxDiff': abs(b - h) <= cons.get('maxDiff', 0),
                           'notSame': sorted((b, h)) != sorted(cons.get('notSame', [])), 'differ': True, 'lock': True,
-                          'right': sh in (0, b), 'obtuse': sh < 0 or sh > b, 'slanted': sh != 0}
+                          'right': sh in (0, b) or sh * (sh - b) + h * h == 0, 'obtuse': sh < 0 or sh > b, 'slanted': sh != 0}
                 if all(checks[k] for k in cons):
                     out.add((b, h, sh))
     return out
