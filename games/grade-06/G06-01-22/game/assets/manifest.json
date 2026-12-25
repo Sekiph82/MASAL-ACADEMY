@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "assets/art/art.js",
+      "source": "art/cut.py (ölçü verisi)",
+      "license": "proje kodu",
+      "sha256": "0a5438e716ec6f84a1d908076a4464f0c59472d702f1b388f2303e53dd894277"
+    },
+    {
+      "path": "assets/art/diken-face.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "68fe100112d5611af9fd93c1d49607f319869766a22c94ecc833d5a1fde671e3"
+    },
+    {
+      "path": "assets/art/diken-happy.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "010e99a3e4ff6180c7038a61a50a3408e0fc7c06b041fcf96ca2661482aab172"
+    },
+    {
+      "path": "assets/art/diken-ready.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "0998ea12419661e357ead5c27ea0c3c1777a1b5c9d8bc64bbf5b605fc04f67b0"
+    },
+    {
+      "path": "assets/art/diken-shoot.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "05c56d7d95d74372e042df7cc67a0018fe03599f7baf68cc3a90b8b3b919ec79"
+    },
+    {
+      "path": "assets/art/hall.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "de533a043ca1047c4fca3bfd5e4e2bd32cf972d5c1574681720896de1a004c86"
+    },
+    {
+      "path": "assets/art/komur-face.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "ee2525b59aef285f57410a34c91bc0089ea011bbfdd9aa6b0ae47969a5ba1871"
+    },
+    {
+      "path": "assets/art/komur-happy.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "41e5dccc0a242df39dfa500436c74b136e113111547dbc67266b17b52db6c2e3"
+    },
+    {
+      "path": "assets/art/komur-ready.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "615f883d16b4e24dc3c00e8a04571cd2c188d5c7bc488d0dea3c3d20bb1568b7"
+    },
+    {
+      "path": "assets/art/komur-shoot.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "c8a4a784f63a466778c5546fa00c3c3be099c58f5a864b018537f5d8c28873f3"
+    },
+    {
+      "path": "assets/art/sirik-face.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "d5f27e8e785124e587e0943e28296079033459f93efd50edf5dd9f66aff150bf"
+    },
+    {
+      "path": "assets/art/sirik-happy.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "ce22ce0baa4bc2124192bffb0b001eb0777674fa990ba80e2503475bbaa36d11"
+    },
+    {
+      "path": "assets/art/sirik-ready.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "49fea7a187057aa5ee436cb4b358d4f5a77f9107725efd2027ba5e209c025086"
+    },
+    {
+      "path": "assets/art/sirik-shoot.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "8e21d173d71a6657612d914b007313721e58478603cd73b1309136cfaa8c9adb"
+    },
+    {
+      "path": "assets/art/spiker-shout.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "6cc5fa7e06a44a854c681be8d5acb52a848740a30dfa397ebda02d567312d799"
+    },
+    {
+      "path": "assets/art/spiker-think.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "0cb988120f2ea32f9e3c1633c12e4e05c908a38d90536a45308533a8bdcb05df"
+    },
+    {
+      "path": "assets/art/zipir-face.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "17cd379ee1edaf16b9e7fe485d8003fac354d3427bee5e17716af2dfc2a22d06"
+    },
+    {
+      "path": "assets/art/zipir-happy.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "8c158fab666c57abd7d8467752833b03189df02964969600f0b9bbdd5cc6bbaa"
+    },
+    {
+      "path": "assets/art/zipir-ready.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "6716bba1ff70c7a455c42dd56ed9b689dd89aeb272f21eb58c2fd24220b1ce74"
+    },
+    {
+      "path": "assets/art/zipir-shoot.webp",
+      "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "d9f99cb772bee0ab1238338cc5450a918c50fc9cc83fd666d65889a0a7cf2f57"
+    },
+    {
+      "path": "assets/style-flat-vector/OFL.txt",
+      "source": "Game-Anything flat-vector stil paketi yazı tipi",
+      "license": "OFL-1.1",
+      "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955"
+    },
+    {
+      "path": "assets/style-flat-vector/display-latin-ext.woff2",
+      "source": "Game-Anything flat-vector stil paketi yazı tipi",
+      "license": "OFL-1.1",
+      "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+    },
+    {
+      "path": "assets/style-flat-vector/display.woff2",
+      "source": "Game-Anything flat-vector stil paketi yazı tipi",
+      "license": "OFL-1.1",
+      "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+    }
+  ]
+}
