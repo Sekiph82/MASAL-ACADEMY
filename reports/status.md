@@ -119,3 +119,8 @@
 - 2026-12-20 G06-02-04 v2 adım 2e: G6 tur 3 düzeltmeleri 1–6 tamam (K1 kapandı). Birim 44/44, precheck 9/2/0, tam e2e 14/14. Sahip kararıyla DURAKLATILDI; G6 tur 4 bekliyor (GDD-v2 kontrol noktası).
 - 2026-12-24 Hazır oyun araştırması: 18 depo incelendi, reference-to-game 4 örneği derlenip açıldı; eşleşme ve sıra docs/research/READY_GAMES_2026-12-24.md; G06-01-03 Korkuluk Takımı GDD v0.1. Oyun kodu yazılmadı, dağıtım yok.
 - 2026-12-24 Monster Challenge (G06-04-12) oynanabilir: referans ekran düzeni, özgün çizimler; kalpler sahibin isteğiyle kaldırıldı; ilk bağımsız inceleme 55/100 (REVISE), kritik 3 hata ve ek düzeltmeler yapıldı; ikinci inceleme 66/100 (REVISE): ters cümle belirsizliği, bölüm 1 -est, 4. canavar, uzun final, genel geri bildirim, üst üste canavar düzeltildi; birim + ortak 61/61, ön kontrol 7 PASS/4 WARN/0 FAIL, ga validate world FAIL (istenen kart düzeni); üçüncü bağımsız inceleme 71/100, erken kapı geçti (G6 ≥80 değil), 4 küçük bulgusu düzeltildi; yayında (2026-12-24), öğrenci kartı canlıda doğrulandı, kapak oyunun kendi sahnesiyle yenilendi; gerçek SM-X810, ses ve öğrenci denenmedi. Gerçek SM-X810, öğretmen ve öğrenci denemesi yok. Mario dahil depo oyunlarının uyarlama incelemesi: docs/research/OYUN_UYARLAMA_2026-12-24.md.
+
+## 2026-12-25: beş oyun yayında
+- Sahip onayıyla G06-01-09, G06-01-13, G06-02-09, G06-03-03 ve G06-05-10 yayınlandı (sürüm 1d830a81, toplam 14 oyun). Hepsi erken kapıyı geçti (70-73,5); 80 hedefine ulaşmadılar.
+- Kontrol: canlı js/json/css dosyaları depoyla aynı; beş kart öğrenci sayfasından açıldı, sayfa hatası ve dış istek yok.
+- Denenmedi: gerçek SM-X810, sesin kulakla kontrolü, öğrenci ve öğretmen denemesi.

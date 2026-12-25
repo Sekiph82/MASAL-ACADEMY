@@ -25,3 +25,5 @@
 
 - 2026-12-25: 01-13 r2 71, kritik (yanlış kazanım kimliği) düzeltildi (de7490a), kalan 7 bulgu e83e6b9 ile düzeltildi; r3 72,5 (erken geçti, kritik yok); öğrenci kaydı ilk yanlışı atlıyor, çarpma gereken görev toplamayla geçiliyor: ikisi de 56f1b7a ile düzeltildi ve ayrıca sınandı; yayına hazır, onay bekliyor. 03-03 eş/zıt anlam 5. sınıf odağı: ön bilgi tekrarı diye işaretlendi; gerçek/mecaz/terim bölümü eklenip eklenmeyeceği sahip/öğretmen kararı.
 - 2026-12-25: 01-17 (canlı, 66) kalan G6 bulguları düzeltiliyor; düzelince yeniden inceleme gerekir.
+- 2026-12-25: YAYINDA 14 oyun (sürüm 1d830a81; sahip onayladı): eklenenler G06-01-09, G06-01-13, G06-02-09, G06-03-03, G06-05-10. Canlı dosyalar depoyla aynı, beşi de canlı sayfadan hatasız açıldı. G06-01-17 canlıda 9d3742a sürümünde sabit (`yayin.mjs` içinde SABIT); düzeltmesi bitip incelenince sabit kaldırılacak.
+- Sırada: G06-02-22 on bölüm (sahip isteği, plan `games/grade-06/G06-02-22/design/ON_BOLUM_PLANI.md`), ajan yeri boşalınca başlar. G06-02-14 r5 incelemesi ve G06-01-17 düzeltmesi sürüyor.
