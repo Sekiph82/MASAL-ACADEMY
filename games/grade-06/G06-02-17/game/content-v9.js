@@ -305,5 +305,1365 @@ window.SINK_TASKS = [
     "why": "Kil azalmadı, ama gövdenin içindeki boşlukla birlikte kapladığı hacim büyüdü. Ortalama yoğunluk 1’in altına indi.",
     "lamp": 20,
     "rights": "original"
+  },
+  {
+    "id": "CUT-01",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Çam çıta",
+    "color": "#c9864a",
+    "sliceV": 20,
+    "barV": 200,
+    "barM": 100,
+    "mode": "piece",
+    "want": 40,
+    "answer": 4,
+    "d": 0.5,
+    "result": "float",
+    "cue": "Şamandıranın küpeştesine 40 g’lık bir çam parçası lazım.",
+    "rights": "original",
+    "why": "100 g ÷ 200 cm³ = 0,5 g/cm³. 40 g için 80 cm³ gerekir, testere 4. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-02",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Mum kalıbı",
+    "color": "#f1dfa8",
+    "sliceV": 10,
+    "barV": 100,
+    "barM": 90,
+    "mode": "piece",
+    "want": 36,
+    "answer": 4,
+    "d": 0.9,
+    "result": "float",
+    "cue": "Fener camını yapıştırmak için 36 g mum gerekiyor.",
+    "rights": "original",
+    "why": "90 g ÷ 100 cm³ = 0,9 g/cm³. 36 g için 40 cm³ gerekir, testere 4. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-03",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Cam çubuk",
+    "color": "#8fd3e8",
+    "sliceV": 10,
+    "barV": 100,
+    "barM": 250,
+    "mode": "piece",
+    "want": 150,
+    "answer": 6,
+    "d": 2.5,
+    "result": "sink",
+    "cue": "Fenerin merceği için 150 g cam kesilecek.",
+    "rights": "original",
+    "why": "250 g ÷ 100 cm³ = 2,5 g/cm³. 150 g için 60 cm³ gerekir, testere 6. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-04",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Silgi şeridi",
+    "color": "#e98ba3",
+    "sliceV": 10,
+    "barV": 100,
+    "barM": 130,
+    "mode": "piece",
+    "want": 91,
+    "answer": 7,
+    "d": 1.3,
+    "result": "sink",
+    "cue": "Kapı takozu için 91 g silgi kauçuğu gerekiyor.",
+    "rights": "original",
+    "why": "130 g ÷ 100 cm³ = 1,3 g/cm³. 91 g için 70 cm³ gerekir, testere 7. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-05",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Alüminyum lama",
+    "color": "#b9c4cc",
+    "sliceV": 10,
+    "barV": 100,
+    "barM": 270,
+    "mode": "rest",
+    "want": 81,
+    "answer": 7,
+    "d": 2.7,
+    "result": "sink",
+    "cue": "Direk için kalan parça tam 81 g olmalı.",
+    "rights": "original",
+    "why": "270 g ÷ 100 cm³ = 2,7 g/cm³. Kalan 81 g için 29 cm³ kalmalı, testere 7. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-06",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Meşe kalas",
+    "color": "#9a6436",
+    "sliceV": 20,
+    "barV": 200,
+    "barM": 140,
+    "mode": "rest",
+    "want": 56,
+    "answer": 6,
+    "d": 0.7,
+    "result": "float",
+    "cue": "İskele basamağına kalan parçadan 56 g’lık olacak.",
+    "rights": "original",
+    "why": "140 g ÷ 200 cm³ = 0,7 g/cm³. Kalan 56 g için 80 cm³ kalmalı, testere 6. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-07",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Plastik profil",
+    "color": "#5a8fd0",
+    "sliceV": 10,
+    "barV": 100,
+    "barM": 140,
+    "mode": "sample",
+    "want": 28,
+    "answer": 2,
+    "d": 1.4,
+    "result": "sink",
+    "cue": "Profil tartıya sığmıyor. Aynı plastikten küçük bir örnek ölçüldü. 28 g’lık parça kes.",
+    "rights": "original",
+    "sample": {
+      "m": 42,
+      "v": 30
+    },
+    "why": "42 g ÷ 30 cm³ = 1,4 g/cm³. 28 g için 20 cm³ gerekir, testere 2. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "CUT-08",
+    "levelId": "G06-02-17-L08",
+    "phase": "partial",
+    "kind": "cut",
+    "name": "Uzun çam kirişi",
+    "color": "#d69a5e",
+    "sliceV": 20,
+    "barV": 200,
+    "barM": 100,
+    "mode": "sample",
+    "want": 80,
+    "answer": 8,
+    "d": 0.5,
+    "result": "float",
+    "cue": "Kiriş tartıya sığmıyor. Aynı çamdan bir örnek ölçüldü. 80 g’lık parça kes.",
+    "rights": "original",
+    "sample": {
+      "m": 20,
+      "v": 40
+    },
+    "why": "20 g ÷ 40 cm³ = 0,5 g/cm³. 80 g için 160 cm³ gerekir, testere 8. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+  },
+  {
+    "id": "AY-01",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Plastik",
+        "d": 1.4
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      }
+    ],
+    "parcels": [
+      {
+        "m": 50,
+        "v": 20,
+        "initial": 40,
+        "answer": 3
+      },
+      {
+        "m": 60,
+        "v": 120,
+        "initial": 0,
+        "answer": 0
+      },
+      {
+        "m": 70,
+        "v": 50,
+        "initial": 30,
+        "answer": 2
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 50 ÷ 20 = 2,5, cam. · Paket 2: 60 ÷ 120 = 0,5, çam. · Paket 3: 70 ÷ 50 = 1,4, plastik.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-02",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      }
+    ],
+    "parcels": [
+      {
+        "m": 84,
+        "v": 120,
+        "initial": 0,
+        "answer": 0
+      },
+      {
+        "m": 54,
+        "v": 20,
+        "initial": 60,
+        "answer": 3
+      },
+      {
+        "m": 45,
+        "v": 50,
+        "initial": 40,
+        "answer": 1
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 84 ÷ 120 = 0,7, meşe. · Paket 2: 54 ÷ 20 = 2,7, alüminyum. · Paket 3: 45 ÷ 50 = 0,9, mum.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-03",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Plastik",
+        "d": 1.4
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Demir",
+        "d": 7.9
+      }
+    ],
+    "parcels": [
+      {
+        "m": 79,
+        "v": 10,
+        "initial": 50,
+        "answer": 3
+      },
+      {
+        "m": 90,
+        "v": 180,
+        "initial": 0,
+        "answer": 0
+      },
+      {
+        "m": 100,
+        "v": 40,
+        "initial": 30,
+        "answer": 2
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 79 ÷ 10 = 7,9, demir. · Paket 2: 90 ÷ 180 = 0,5, çam. · Paket 3: 100 ÷ 40 = 2,5, cam.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-04",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      }
+    ],
+    "parcels": [
+      {
+        "m": 120,
+        "v": 80,
+        "initial": 20,
+        "answer": 1
+      },
+      {
+        "m": 75,
+        "v": 30,
+        "initial": 50,
+        "answer": 2
+      },
+      {
+        "m": 91,
+        "v": 130,
+        "initial": 0,
+        "answer": 0
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 120 ÷ 80 = 1,5, kil. · Paket 2: 75 ÷ 30 = 2,5, cam. · Paket 3: 91 ÷ 130 = 0,7, meşe.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-05",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Plastik",
+        "d": 1.4
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      },
+      {
+        "name": "Demir",
+        "d": 7.9
+      }
+    ],
+    "parcels": [
+      {
+        "m": 108,
+        "v": 120,
+        "initial": 0,
+        "answer": 0
+      },
+      {
+        "m": 56,
+        "v": 40,
+        "initial": 60,
+        "answer": 1
+      },
+      {
+        "m": 81,
+        "v": 30,
+        "initial": 30,
+        "answer": 2
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 108 ÷ 120 = 0,9, mum. · Paket 2: 56 ÷ 40 = 1,4, plastik. · Paket 3: 81 ÷ 30 = 2,7, alüminyum.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-06",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Plastik",
+        "d": 1.4
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      }
+    ],
+    "parcels": [
+      {
+        "m": 42,
+        "v": 30,
+        "initial": 70,
+        "answer": 2
+      },
+      {
+        "m": 60,
+        "v": 40,
+        "initial": 50,
+        "answer": 3
+      },
+      {
+        "m": 65,
+        "v": 130,
+        "initial": 0,
+        "answer": 0
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 42 ÷ 30 = 1,4, plastik. · Paket 2: 60 ÷ 40 = 1,5, kil. · Paket 3: 65 ÷ 130 = 0,5, çam.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-07",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Demir",
+        "d": 7.9
+      }
+    ],
+    "parcels": [
+      {
+        "m": 50,
+        "v": 20,
+        "initial": 80,
+        "answer": 2
+      },
+      {
+        "m": 158,
+        "v": 20,
+        "initial": 40,
+        "answer": 3
+      },
+      {
+        "m": 150,
+        "v": 100,
+        "initial": 30,
+        "answer": 1
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 50 ÷ 20 = 2,5, cam. · Paket 2: 158 ÷ 20 = 7,9, demir. · Paket 3: 150 ÷ 100 = 1,5, kil.",
+    "rights": "original"
+  },
+  {
+    "id": "AY-08",
+    "levelId": "G06-02-17-L09",
+    "phase": "partial",
+    "kind": "sort",
+    "name": "Boyalı üç paket",
+    "bins": [
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      }
+    ],
+    "parcels": [
+      {
+        "m": 108,
+        "v": 40,
+        "initial": 40,
+        "answer": 3
+      },
+      {
+        "m": 90,
+        "v": 100,
+        "initial": 0,
+        "answer": 1
+      },
+      {
+        "m": 125,
+        "v": 50,
+        "initial": 60,
+        "answer": 2
+      }
+    ],
+    "cue": "Üç paket aynı boyaya batmış. Her birini ölç, tabloya bakıp maddesinin kasasına koy.",
+    "why": "Paket 1: 108 ÷ 40 = 2,7, alüminyum. · Paket 2: 90 ÷ 100 = 0,9, mum. · Paket 3: 125 ÷ 50 = 2,5, cam.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-01",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 20,
+        "v": 20,
+        "d": 1.0
+      },
+      {
+        "name": "Zeytinyağı",
+        "color": "#e8c230",
+        "m": 46,
+        "v": 50,
+        "d": 0.92
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#b85ac8",
+        "m": 39,
+        "v": 30,
+        "d": 1.3
+      }
+    ],
+    "order": [
+      1,
+      0,
+      2
+    ],
+    "bead": {
+      "name": "çam boncuk",
+      "color": "#c9864a",
+      "m": 5,
+      "v": 10,
+      "d": 0.5
+    },
+    "rest": 0,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra çam boncuk nerede kalır?",
+    "why": "Üstten alta: Zeytinyağı 0,92, Su 1, K sıvısı 1,3. Çam boncuk 0,5 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-02",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "N sıvısı",
+        "color": "#3fae6a",
+        "m": 32,
+        "v": 20,
+        "d": 1.6
+      },
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 50,
+        "v": 50,
+        "d": 1.0
+      },
+      {
+        "name": "M sıvısı",
+        "color": "#ef7a62",
+        "m": 32,
+        "v": 40,
+        "d": 0.8
+      }
+    ],
+    "order": [
+      2,
+      1,
+      0
+    ],
+    "bead": {
+      "name": "mum boncuk",
+      "color": "#f1dfa8",
+      "m": 18,
+      "v": 20,
+      "d": 0.9
+    },
+    "rest": 1,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra mum boncuk nerede kalır?",
+    "why": "Üstten alta: M sıvısı 0,8, Su 1, N sıvısı 1,6. Mum boncuk 0,9 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-03",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "color": "#e8c230",
+        "m": 46,
+        "v": 50,
+        "d": 0.92
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3fae6a",
+        "m": 48,
+        "v": 30,
+        "d": 1.6
+      },
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 30,
+        "v": 30,
+        "d": 1.0
+      }
+    ],
+    "order": [
+      0,
+      2,
+      1
+    ],
+    "bead": {
+      "name": "R boncuğu",
+      "color": "#dd5533",
+      "m": 12,
+      "v": 10,
+      "d": 1.2
+    },
+    "rest": 2,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra R boncuğu nerede kalır?",
+    "why": "Üstten alta: Zeytinyağı 0,92, Su 1, N sıvısı 1,6. R boncuğu 1,2 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-04",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "color": "#ef7a62",
+        "m": 48,
+        "v": 60,
+        "d": 0.8
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#b85ac8",
+        "m": 26,
+        "v": 20,
+        "d": 1.3
+      },
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 40,
+        "v": 40,
+        "d": 1.0
+      }
+    ],
+    "order": [
+      0,
+      2,
+      1
+    ],
+    "bead": {
+      "name": "cam bilye",
+      "color": "#8fd3e8",
+      "m": 25,
+      "v": 10,
+      "d": 2.5
+    },
+    "rest": 3,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra cam bilye nerede kalır?",
+    "why": "Üstten alta: M sıvısı 0,8, Su 1, K sıvısı 1,3. Cam bilye 2,5 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-05",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "P sıvısı",
+        "color": "#f4a9c4",
+        "m": 28,
+        "v": 40,
+        "d": 0.7
+      },
+      {
+        "name": "Zeytinyağı",
+        "color": "#e8c230",
+        "m": 23,
+        "v": 25,
+        "d": 0.92
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3fae6a",
+        "m": 32,
+        "v": 20,
+        "d": 1.6
+      }
+    ],
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "bead": {
+      "name": "plastik boncuk",
+      "color": "#5a8fd0",
+      "m": 14,
+      "v": 10,
+      "d": 1.4
+    },
+    "rest": 2,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra plastik boncuk nerede kalır?",
+    "why": "Üstten alta: P sıvısı 0,7, Zeytinyağı 0,92, N sıvısı 1,6. Plastik boncuk 1,4 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-06",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 60,
+        "v": 60,
+        "d": 1.0
+      },
+      {
+        "name": "P sıvısı",
+        "color": "#f4a9c4",
+        "m": 42,
+        "v": 60,
+        "d": 0.7
+      },
+      {
+        "name": "M sıvısı",
+        "color": "#ef7a62",
+        "m": 16,
+        "v": 20,
+        "d": 0.8
+      }
+    ],
+    "order": [
+      1,
+      2,
+      0
+    ],
+    "bead": {
+      "name": "meşe boncuk",
+      "color": "#9a6436",
+      "m": 15,
+      "v": 20,
+      "d": 0.75
+    },
+    "rest": 1,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra meşe boncuk nerede kalır?",
+    "why": "Üstten alta: P sıvısı 0,7, M sıvısı 0,8, Su 1. Meşe boncuk 0,75 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-07",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "K sıvısı",
+        "color": "#b85ac8",
+        "m": 52,
+        "v": 40,
+        "d": 1.3
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3fae6a",
+        "m": 16,
+        "v": 10,
+        "d": 1.6
+      },
+      {
+        "name": "Zeytinyağı",
+        "color": "#e8c230",
+        "m": 92,
+        "v": 100,
+        "d": 0.92
+      }
+    ],
+    "order": [
+      2,
+      0,
+      1
+    ],
+    "bead": {
+      "name": "T boncuğu",
+      "color": "#666f88",
+      "m": 42,
+      "v": 30,
+      "d": 1.4
+    },
+    "rest": 2,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra T boncuğu nerede kalır?",
+    "why": "Üstten alta: Zeytinyağı 0,92, K sıvısı 1,3, N sıvısı 1,6. T boncuğu 1,4 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "SV-08",
+    "levelId": "G06-02-17-L10",
+    "phase": "partial",
+    "kind": "layer",
+    "name": "Sıvı kulesi",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "color": "#ef7a62",
+        "m": 40,
+        "v": 50,
+        "d": 0.8
+      },
+      {
+        "name": "Su",
+        "color": "#3fb8e6",
+        "m": 10,
+        "v": 10,
+        "d": 1.0
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#b85ac8",
+        "m": 65,
+        "v": 50,
+        "d": 1.3
+      }
+    ],
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "bead": {
+      "name": "R boncuğu",
+      "color": "#dd5533",
+      "m": 11,
+      "v": 10,
+      "d": 1.1
+    },
+    "rest": 2,
+    "cue": "Bu üç sıvı birbirine karışmıyor. Kulede üstten alta hangi sırayla dururlar? Sonra R boncuğu nerede kalır?",
+    "why": "Üstten alta: M sıvısı 0,8, Su 1, K sıvısı 1,3. R boncuğu 1,1 g/cm³: kendinden az yoğun sıvıdan geçer, daha yoğun sıvının üstünde kalır.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-01",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "m",
+      "cmp": ">",
+      "x": 100,
+      "says": "sink",
+      "text": "Kütlesi 100 g’dan büyük her cisim suda batar."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 150,
+        "v": 100,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "L",
+        "m": 120,
+        "v": 200,
+        "d": 0.6,
+        "result": "float"
+      },
+      {
+        "letter": "M",
+        "m": 50,
+        "v": 100,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 200,
+        "v": 80,
+        "d": 2.5,
+        "result": "sink"
+      },
+      {
+        "letter": "P",
+        "m": 40,
+        "v": 20,
+        "d": 2.0,
+        "result": "sink"
+      }
+    ],
+    "answer": 1,
+    "result": "float",
+    "cue": "Reis diyor ki: “Kütlesi 100 g’dan büyük her cisim suda batar.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "L parçası sınıra uyuyor ama 1 cm³’ü 0,6 g, bu yüzden yüzdü. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-02",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "m",
+      "cmp": "<",
+      "x": 30,
+      "says": "float",
+      "text": "Kütlesi 30 g’dan küçük her cisim suda yüzer."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 20,
+        "v": 40,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "letter": "L",
+        "m": 90,
+        "v": 120,
+        "d": 0.75,
+        "result": "float"
+      },
+      {
+        "letter": "M",
+        "m": 12,
+        "v": 20,
+        "d": 0.6,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 60,
+        "v": 40,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "P",
+        "m": 25,
+        "v": 10,
+        "d": 2.5,
+        "result": "sink"
+      }
+    ],
+    "answer": 4,
+    "result": "sink",
+    "cue": "Reis diyor ki: “Kütlesi 30 g’dan küçük her cisim suda yüzer.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "P parçası sınıra uyuyor ama 1 cm³’ü 2,5 g, bu yüzden battı. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-03",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "v",
+      "cmp": ">",
+      "x": 100,
+      "says": "float",
+      "text": "Hacmi 100 cm³’ten büyük her cisim suda yüzer."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 60,
+        "v": 40,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "L",
+        "m": 90,
+        "v": 150,
+        "d": 0.6,
+        "result": "float"
+      },
+      {
+        "letter": "M",
+        "m": 210,
+        "v": 140,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "N",
+        "m": 40,
+        "v": 80,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "letter": "P",
+        "m": 120,
+        "v": 200,
+        "d": 0.6,
+        "result": "float"
+      }
+    ],
+    "answer": 2,
+    "result": "sink",
+    "cue": "Reis diyor ki: “Hacmi 100 cm³’ten büyük her cisim suda yüzer.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "M parçası sınıra uyuyor ama 1 cm³’ü 1,5 g, bu yüzden battı. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-04",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "v",
+      "cmp": "<",
+      "x": 40,
+      "says": "sink",
+      "text": "Hacmi 40 cm³’ten küçük her cisim suda batar."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 14,
+        "v": 20,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "letter": "L",
+        "m": 80,
+        "v": 100,
+        "d": 0.8,
+        "result": "float"
+      },
+      {
+        "letter": "M",
+        "m": 42,
+        "v": 60,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 75,
+        "v": 30,
+        "d": 2.5,
+        "result": "sink"
+      },
+      {
+        "letter": "P",
+        "m": 50,
+        "v": 20,
+        "d": 2.5,
+        "result": "sink"
+      }
+    ],
+    "answer": 0,
+    "result": "float",
+    "cue": "Reis diyor ki: “Hacmi 40 cm³’ten küçük her cisim suda batar.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "K parçası sınıra uyuyor ama 1 cm³’ü 0,7 g, bu yüzden yüzdü. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-05",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "m",
+      "cmp": ">",
+      "x": 80,
+      "says": "sink",
+      "text": "Kütlesi 80 g’dan büyük her cisim suda batar."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 130,
+        "v": 100,
+        "d": 1.3,
+        "result": "sink"
+      },
+      {
+        "letter": "L",
+        "m": 100,
+        "v": 40,
+        "d": 2.5,
+        "result": "sink"
+      },
+      {
+        "letter": "M",
+        "m": 30,
+        "v": 60,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 96,
+        "v": 120,
+        "d": 0.8,
+        "result": "float"
+      },
+      {
+        "letter": "P",
+        "m": 45,
+        "v": 30,
+        "d": 1.5,
+        "result": "sink"
+      }
+    ],
+    "answer": 3,
+    "result": "float",
+    "cue": "Reis diyor ki: “Kütlesi 80 g’dan büyük her cisim suda batar.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "N parçası sınıra uyuyor ama 1 cm³’ü 0,8 g, bu yüzden yüzdü. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-06",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "m",
+      "cmp": "<",
+      "x": 50,
+      "says": "float",
+      "text": "Kütlesi 50 g’dan küçük her cisim suda yüzer."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 27,
+        "v": 30,
+        "d": 0.9,
+        "result": "float"
+      },
+      {
+        "letter": "L",
+        "m": 45,
+        "v": 30,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "M",
+        "m": 120,
+        "v": 80,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "N",
+        "m": 70,
+        "v": 100,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "letter": "P",
+        "m": 18,
+        "v": 30,
+        "d": 0.6,
+        "result": "float"
+      }
+    ],
+    "answer": 1,
+    "result": "sink",
+    "cue": "Reis diyor ki: “Kütlesi 50 g’dan küçük her cisim suda yüzer.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "L parçası sınıra uyuyor ama 1 cm³’ü 1,5 g, bu yüzden battı. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-07",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "v",
+      "cmp": ">",
+      "x": 80,
+      "says": "float",
+      "text": "Hacmi 80 cm³’ten büyük her cisim suda yüzer."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 52,
+        "v": 40,
+        "d": 1.3,
+        "result": "sink"
+      },
+      {
+        "letter": "L",
+        "m": 70,
+        "v": 100,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "letter": "M",
+        "m": 63,
+        "v": 90,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 20,
+        "v": 40,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "letter": "P",
+        "m": 240,
+        "v": 120,
+        "d": 2.0,
+        "result": "sink"
+      }
+    ],
+    "answer": 4,
+    "result": "sink",
+    "cue": "Reis diyor ki: “Hacmi 80 cm³’ten büyük her cisim suda yüzer.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "P parçası sınıra uyuyor ama 1 cm³’ü 2 g, bu yüzden battı. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
+  },
+  {
+    "id": "IA-08",
+    "levelId": "G06-02-17-L11",
+    "phase": "partial",
+    "kind": "proof",
+    "name": "Reis’in iddiası",
+    "claim": {
+      "attr": "v",
+      "cmp": "<",
+      "x": 60,
+      "says": "sink",
+      "text": "Hacmi 60 cm³’ten küçük her cisim suda batar."
+    },
+    "samples": [
+      {
+        "letter": "K",
+        "m": 45,
+        "v": 30,
+        "d": 1.5,
+        "result": "sink"
+      },
+      {
+        "letter": "L",
+        "m": 65,
+        "v": 50,
+        "d": 1.3,
+        "result": "sink"
+      },
+      {
+        "letter": "M",
+        "m": 160,
+        "v": 200,
+        "d": 0.8,
+        "result": "float"
+      },
+      {
+        "letter": "N",
+        "m": 36,
+        "v": 40,
+        "d": 0.9,
+        "result": "float"
+      },
+      {
+        "letter": "P",
+        "m": 100,
+        "v": 40,
+        "d": 2.5,
+        "result": "sink"
+      }
+    ],
+    "answer": 3,
+    "result": "float",
+    "cue": "Reis diyor ki: “Hacmi 60 cm³’ten küçük her cisim suda batar.” Bu iddiayı çürüten tek parçayı bul.",
+    "why": "N parçası sınıra uyuyor ama 1 cm³’ü 0,9 g, bu yüzden yüzdü. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
+    "rights": "original"
   }
 ];

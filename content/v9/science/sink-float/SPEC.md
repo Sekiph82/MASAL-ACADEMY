@@ -1,6 +1,6 @@
 # Batıyor mu? • Deney şartnamesi (v2)
 
-24.12.2026. Yedi seviye, 19 özgün görev ve varyant. Öğretmen onayı bekliyor. Dayanak [TYMM Fen Bilimleri programı](https://tymm.meb.gov.tr/assets/pdf/fen-bilimleri-dersi_20260902_111309_119.pdf), 2026–2027. Yerel PDF SHA-256 a56aab9c648f8293341be3f70c0b49e644ecb1d56be9fcaa200d6419bf1eeb97. Sayfalar basılı numaralardır. PDF ve soru kopyalanmadı.
+24.12.2026. On bir seviye, 51 özgün görev ve varyant. Öğretmen onayı bekliyor. Dayanak [TYMM Fen Bilimleri programı](https://tymm.meb.gov.tr/assets/pdf/fen-bilimleri-dersi_20260902_111309_119.pdf), 2026–2027. Yerel PDF SHA-256 a56aab9c648f8293341be3f70c0b49e644ecb1d56be9fcaa200d6419bf1eeb97. Sayfalar basılı numaralardır. PDF ve soru kopyalanmadı.
 
 ## 1. Seviye haritası
 
@@ -15,6 +15,8 @@
 | L05 Başka sular | transfer | FB.6.5.3, FB.6.5.4 s.135 su ve zeytinyağı | Müze, mutfak, havuz ve parkur bağlamı. Çizimden okuma. | TR-A…D |
 | L06 Liman izni | exam | FB.6.5.3, FB.6.5.4 | İki sade görev. İpucu ve ara sonuç yok. | EX-A…D |
 | L07 Kil taka | partial | FB.6.5.6 a–b, s.136 | Kili eksiltmeden gövde yapar, sınar, 20 g yük alınca kanıta göre yeniden tasarlar. | SF-06 |
+
+Sonradan eklenenler (25.12.2026, 8'er görev, bir gelişte 4; yıldız için 3'ü ilk seferde ve ipucusuz): L08 Marangoz tezgâhı (CUT, FB.6.5.3–4), L09 Boyalı paketler (AY, FB.6.5.3–4), L10 Sıvı kulesi (SV, FB.6.5.4), L11 İddia avı (IA, FB.6.5.3–4). Toplam 51 görev. Oyun sırası ve sonraki bölümler: games/grade-06/G06-02-17/design/BUYUTME_PLANI.md.
 
 Taka bu oyunda kalır. Program s.136 etkinliği taşınacak yükü teknenin şekli ve hacmiyle ilişkilendirir. Kaldırma kuvveti adı ve hesabı s.135 sınırına uyularak kullanılmaz. Taka, yoğunluk öğretildikten sonra son seviyedir.
 

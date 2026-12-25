@@ -53,7 +53,7 @@ for(const [name,width,height,dpr] of [['sm-x810-landscape',1400,876,2],['compact
  const wrong={'SF-01/claim':['flag-sink','why-mass'],'SF-01/read':['key-9','check'],'SF-01/density':['top-v','key-2','check'],'SF-01/verdict':['card-mass'],'SF-03/tune':['add-10','dunk'],'SF-06/shape':['launch']};
  const names={'SF-01/pick':'01-acilis','SF-01/claim':'02-iddia','SF-01/balance':'03-terazi-dengesi','SF-01/read':'04-silindir-okuma','SF-01/observe':'05-curuyen-iddia','SF-01B/density':'06-ayni-madde','SF-02/read':'07-ilk-son-fark','SF-03/tune':'08-kapsul','SF-05/freeze':'09-bardak','SF-05/claim':'10-buz','SF-05/winter':'11-gol','SF-06/shape':'17-taka','SF-06/observe':'18-taka-yuzer'};
  const extra={sheet:'13-transfer',exam:'14-sinav'},done=new Set();let taps=0,last='';
- for(let guard=0;guard<420;guard++){
+ for(let guard=0;guard<900;guard++){
   const s=await state();if(s.done)break;
   const q=await page.evaluate(()=>{const q=window.GAME_RULES.task(window.__GA__.state());return{id:q.id,kind:q.kind};}),at=s.port?'port'+(s.li+1):q.id+'/'+s.step;
   if(at!==last){last=at;await check();

@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-17",
-  "date": "2026-12-24T15:41:35.018Z",
+  "date": "2026-12-25T08:30:22.056Z",
   "seed": 1,
-  "runtimeMs": 110902,
+  "runtimeMs": 153766,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 191,
+    "steps": 295,
     "finished": "won",
     "notes": []
   },
@@ -88,12 +88,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 39,
+        "groups": 105,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 39,
-        "longestRate": 0.077,
-        "shortestRate": 0,
+        "measured": 53,
+        "longestRate": 0.189,
+        "shortestRate": 0.038,
         "contentQa": null
       }
     },
@@ -149,17 +149,17 @@
           "assets/models/boat-sail-a.glb",
           "assets/models/buoy.glb",
           "assets/models/platform_beach.glb",
-          "assets/models/tree_palmBend.glb",
           "assets/models/plant_bush.glb",
+          "assets/models/tree_palmBend.glb",
           "assets/models/barrel.glb",
-          "assets/models/workbench.glb",
-          "assets/models/grass.glb",
-          "assets/models/fish.glb",
-          "assets/models/buoy-flag.glb",
           "assets/models/tree-log-small.glb",
+          "assets/models/buoy-flag.glb",
+          "assets/models/fish.glb",
+          "assets/models/grass.glb",
+          "assets/models/workbench.glb",
           "assets/models/apple.glb"
         ],
-        "meshCount": 76,
+        "meshCount": 77,
         "top": [
           "BufferGeometry r=13.57",
           "BufferGeometry r=12.72",

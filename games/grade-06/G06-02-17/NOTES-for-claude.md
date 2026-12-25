@@ -10,3 +10,5 @@
 - Düğmeler `labels` kamerasına, yani varılacak kadraja göre yerleşir. Dokunma ve sürükleme gerçek kamerayı kullanır.
 - `bake()` birlikte duran parçaları tek ağda birleştirir. Sonradan hareket edecek yeni bir parça eklenirse `bake(scene, ...)` atlama listesine de yazılmalı, yoksa yerinde donar.
 - qa/peek.mjs istenen görev ve adımı görüntüler, kabul testi değildir. `SMOKE_GPU=1` smoke testini yerel ekran kartıyla çalıştırır.
+- L08–L11 (tezgâh): görünüm bench3d.js, düğme ve nesne yerleri bench-points.js, kurallar rules.js içindeki `workshop`. Oyun sırası `ORDER`, seviye dizisi kimlik sırasındadır; yeni bölüm dizinin sonuna yazılır. Kayıt `migrate` ile okunur.
+- Büyütme planı: design/BUYUTME_PLANI.md. Dokunarak deneme: qa/tezgah.mjs (`BOY=tablet|kisa`, bölüm numarası argümanları).

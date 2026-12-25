@@ -70,7 +70,7 @@
     for (const e of hot.children) {
       if (!e.point) continue;
       const [x, y, z, dx, dy] = e.point;
-      const [a, b] = view ? view.project(x, y, z) : e.point.first ? opening(e.point, w, h) : [(x + 6) / 12 * w, (.72 - y * .15) * h];
+      const [a, b] = view ? view.project(x, y, z) : e.flat ? [e.flat[0] * w, e.flat[1] * h] : e.point.first ? opening(e.point, w, h) : [(x + 6) / 12 * w, (.72 - y * .15) * h];
       e.style.left = Math.round(Math.min(w - e.offsetWidth / 2 - 8, Math.max(e.offsetWidth / 2 + 8, a + dx * e.offsetWidth / 2))) + 'px';
       e.style.top = Math.round(Math.min(floor - e.offsetHeight / 2, Math.max(e.offsetHeight / 2 + 8, b + dy * e.offsetHeight / 2))) + 'px';
     }
@@ -80,9 +80,10 @@
     const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + ') };
     if (s.done) return t('a.done');
     if (s.port) {
-      const n = s.li + 1, lack = R.level(s).measured && !s.mastery[R.level(s).id];
+      const l = R.level(s), n = s.li + 1, lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
       return t('a.port' + n + (lack ? 'b' : ''));
     }
+    if (R.level(s).fresh) return workshopSpeech(s, q);
     if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s) });
     if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
     if (s.err && s.step === 'method') return t('m.e' + s.gap);
@@ -108,6 +109,117 @@
       default: return t('a.' + s.step, v);
     }
   }
+
+  // ---- L08–L11: tezgâh, kasalar, kule, iddia
+  const lower = x => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
+  const layers = q => q.order.map(i => q.liquids[i].name + ' ' + fmt(q.liquids[i].d)).join(', ');
+  function cutVars(s, q) {
+    const per = q.barM / 10, mark = s.mark || s.gone || q.answer, piece = mark * per;
+    return { cue: q.cue, d: fmt(q.d), want: q.want, need: fmt(q.want / q.d), pm: piece, pv: mark * q.sliceV, rm: q.barM - piece, mv: (s.gone || 0) * q.sliceV };
+  }
+  function tipVars(s, q) {
+    if (q.kind === 'cut') return cutVars(s, q);
+    if (q.kind === 'sort') { const i = Math.max(0, s.placed.indexOf(null)), x = q.parcels[i]; return { n: i + 1, m: x.m, v: x.v, v0: x.initial, v1: x.initial + x.v }; }
+    if (q.kind === 'layer') return { d: fmt(q.bead.d), list: s.step === 'bead' ? layers(q) : q.liquids.map(x => x.name + ' ' + x.m + ' ÷ ' + x.v).join(', ') };
+    const x = q.samples[s.sample ?? q.answer];
+    return { list: q.samples.filter(y => R.meets(q, y)).map(y => y.letter).join(', '), m: x.m, v: x.v, d: fmt(x.d) };
+  }
+  function workshopSpeech(s, q) {
+    if (s.err) return t(s.err, q.kind === 'cut' ? cutVars(s, q) : { d: fmt(q.d ?? 0) });
+    if (s.help && last === 'hint') return t((s.hint < 2 ? 'h.' : 'h2.') + s.step + (s.hint > 1 && q.kind === 'cut' && q.mode === 'rest' && s.step === 'saw' ? 'Rest' : ''), tipVars(s, q));
+    switch (s.step) {
+      case 'saw': return q.cue;
+      case 'float': return t('a.float', cutVars(s, q));
+      case 'sort': return s.placed.some(x => x !== null) ? t('a.sortOk') : q.cue;
+      case 'layer': return q.cue;
+      case 'bead': return t('a.bead', { name: q.bead.name, bm: q.bead.m, bv: q.bead.v });
+      case 'proof': return q.cue;
+      case 'predict': return t('a.predict', { letter: q.samples[s.sample].letter });
+      default: return t({ cut: 'a.observeCut', sort: 'a.observeSort', layer: 'a.observeLayer', proof: 'a.observeProof' }[q.kind], { why: q.why });
+    }
+  }
+  function lines(rows, css = 'pan thin') {
+    const box = el(work, 'div', '', 'rows');
+    for (const [k, v, more] of rows) { const p = el(box, 'div', '', css + (more ? ' ' + more : '')); el(p, 'span', k); el(p, 'b', v); }
+  }
+  function grid(head, rows) {
+    const table = el(work, 'table', '', 'sheetlet'), top = el(table, 'tr', '');
+    for (const h of head) el(top, 'th', h);
+    for (const [cells, css] of rows) { const tr = el(table, 'tr', '', css || ''); for (const c of cells) el(tr, 'td', String(c)); }
+  }
+  const next = s => btn(work, 'next', t(s.ti < s.queue.length - 1 ? 'next' : 'finishLevel'), 'primary');
+  // Dünyadaki düğmenin yeri, 3B tezgâhtaki nesnenin noktasıdır (bench3d.js ile aynı tablo).
+  const spot = (e, key) => { const [x, y, z, fx, fy] = window.SINK_BENCH[key]; pin(e, x, y, z); e.flat = [fx, fy]; return e; };
+  function barRows(q) {
+    lines([q.sample ? [t('sampleBit'), q.sample.m + ' g · ' + q.sample.v + ' cm³'] : [t('wholeBar'), q.barM + ' g · ' + q.barV + ' cm³'],
+      ...(q.sample ? [[t('wholeBar'), q.barV + ' cm³']] : []), [t('oneSlice'), q.sliceV + ' cm³'],
+      [t(q.mode === 'rest' ? 'wantRest' : 'wantPiece'), q.want + ' g', 'sum']]);
+  }
+  const workshopSteps = {
+    saw(s, q) {
+      barRows(q);
+      el(work, 'p', s.mark ? t('cutAt', { v: s.mark * q.sliceV }) : t('cutPick'), 'state');
+      const b = btn(work, 'cut', t('cutNow'), 'primary');
+      for (let n = 1; n < 10; n++) {
+        const e = spot(btn(hot, 'mark-' + n, String(n * q.sliceV), 'chip mark' + (s.mark === n ? ' picked' : '')), 'mark' + n);
+        e.setAttribute('aria-pressed', String(s.mark === n));
+      }
+    },
+    float(s, q) {
+      const v = cutVars(s, q);
+      lines([[t('cutPiece'), v.pm + ' g · ' + v.pv + ' cm³'], [t('wholeBar'), fmt(q.d) + ' g/cm³']]);
+      el(work, 'h3', t('pieceQ'));
+      flags();
+    },
+    sort(s, q) {
+      grid([t('crate'), 'g/cm³'], q.bins.map(b => [[b.name, fmt(b.d)]]));
+      grid(['', 'm · g', t('reading') + ' · cm³'], q.parcels.map((x, i) => [[t('parcel', { n: i + 1 }) + (s.placed[i] !== null ? ' ✓' : ''), x.m, x.initial + ' → ' + (x.initial + x.v)], s.sel === i ? 'held' : s.placed[i] !== null ? 'done' : '']));
+      el(work, 'p', s.sel === null ? t('sortPick') : t('sortHeld', { n: s.sel + 1 }), 'state');
+      q.parcels.forEach((x, i) => {
+        if (s.placed[i] !== null) return;
+        const e = spot(btn(hot, 'parcel-' + i, t('parcel', { n: i + 1 }), 'chip soft' + (s.sel === i ? ' picked' : '')), 'parcel' + i);
+        e.setAttribute('aria-pressed', String(s.sel === i));
+      });
+      q.bins.forEach((b, i) => spot(btn(hot, 'bin-' + i, b.name, 'chip soft'), 'bin' + i));
+    },
+    layer(s, q) {
+      grid(['', 'm · g', 'V · cm³'], q.liquids.map((x, i) => [[x.name, x.m, x.v], s.sel === i ? 'held' : '']));
+      lines([0, 1, 2].map(i => [t('slot-' + i), s.slots[i] === null ? '…' : q.liquids[s.slots[i]].name]));
+      el(work, 'p', s.sel === null ? t('layerPick') : t('layerHeld', { name: q.liquids[s.sel].name }), 'state');
+      btn(work, 'pour', t('pour'), 'primary');
+      q.liquids.forEach((x, i) => {
+        const e = spot(btn(hot, 'liq-' + i, x.name, 'chip soft' + (s.sel === i ? ' picked' : '')), 'cup' + i);
+        e.setAttribute('aria-pressed', String(s.sel === i));
+      });
+      for (let i = 0; i < 3; i++) spot(btn(hot, 'slot-' + i, t('slot-' + i), 'chip soft'), 'slot' + i);
+    },
+    bead(s, q) {
+      grid(['', 'm · g', 'V · cm³'], [[[lower(q.bead.name), q.bead.m, q.bead.v], 'held']]);
+      lines(q.order.map((i, n) => [(n + 1) + '. ' + q.liquids[i].name, fmt(q.liquids[i].d) + ' g/cm³']));
+      el(work, 'h3', t('beadQ', { name: lower(q.bead.name) }));
+      for (let i = 0; i < 4; i++) spot(btn(hot, 'rest-' + i, t('rest-' + i), 'chip soft'), 'rest' + i);
+    },
+    proof(s, q) {
+      lines([[t('claimOf'), q.claim.text]], 'pan claim');
+      grid([t('parts5'), 'm · g', 'V · cm³'], q.samples.map(x => [[t('piece', { letter: x.letter }), x.m, x.v]]));
+      el(work, 'p', t('proofPick'), 'state');
+      q.samples.forEach((x, i) => spot(btn(hot, 'sample-' + i, x.letter, 'chip'), 'sample' + i));
+    },
+    predict(s, q) {
+      const x = q.samples[s.sample];
+      lines([[t('claimOf'), q.claim.text]], 'pan claim');
+      lines([[t('piece', { letter: x.letter }), x.m + ' g · ' + x.v + ' cm³']]);
+      el(work, 'h3', t('placeQ', { letter: x.letter }));
+      flags();
+    },
+    observe(s, q) {
+      if (q.kind === 'cut') lines([[t('cutPiece'), cutVars(s, q).pm + ' g · ' + cutVars(s, q).pv + ' cm³'], [t('density'), fmt(q.d) + ' g/cm³'], [t('result'), t(q.result), 'sum']]);
+      if (q.kind === 'sort') grid(['', 'g/cm³', t('crate')], q.parcels.map((x, i) => [[t('parcel', { n: i + 1 }), x.m + ' ÷ ' + x.v + ' = ' + fmt(x.m / x.v), q.bins[x.answer].name]]));
+      if (q.kind === 'layer') lines([...q.order.map((i, n) => [(n + 1) + '. ' + q.liquids[i].name, fmt(q.liquids[i].d)]), [lower(q.bead.name), fmt(q.bead.d) + ' · ' + t('rest-' + q.rest), 'sum']]);
+      if (q.kind === 'proof') { const x = q.samples[q.answer]; lines([[t('claimOf'), q.claim.text, 'claim'], [t('proofGot'), t('piece', { letter: x.letter }) + ' · ' + fmt(x.d) + ' g/cm³ · ' + t(x.result), 'sum']]); }
+      next(s);
+    }
+  };
 
   function facts(s, q, parts) {
     const box = el(work, 'div', '', 'facts');
@@ -233,7 +345,7 @@
 
   // Kütle, hacim, yoğunluk tablosu: sınanan her örnek bir satır bırakır.
   function logbook(s, now) {
-    const rows = [...new Map(s.records.map(r => [r.id, R.task({ queue: [r.id], ti: 0 })])).values()].filter(q => !['sheet', 'exam', 'taka'].includes(q.kind)).slice(now ? -2 : -6);
+    const rows = [...new Map(s.records.map(r => [r.id, R.task({ queue: [r.id], ti: 0 })])).values()].filter(q => !['sheet', 'exam', 'taka', 'cut', 'sort', 'layer', 'proof'].includes(q.kind)).slice(now ? -2 : -6);
     if (now && !rows.includes(now)) rows.push(now);
     const box = el($('work'), 'div', '', 'logbook'); el(box, 'h3', t('logbook'));
     if (!rows.length) { el(box, 'p', t('logEmpty')); return; }
@@ -254,9 +366,19 @@
   }
   function port(s) {
     const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length, paper = R.exam(s);
+    if (l.fresh) {
+      const clean = s.levelRecords.filter(r => r.clean && !r.hinted).length;
+      el(work, 'p', s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
+      const ids = new Set(s.levelRecords.map(r => r.id)), codes = [...new Set((s.errors || []).filter(e => ids.has(e.task)).map(e => e.code))];
+      if (codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
+      if (legal('sail')) btn(work, 'sail', t('sail'), 'primary');
+      btn(work, 'again', t(R.unseen(s, s.li) ? 'againNew' : 'againOld'), legal('sail') ? '' : 'primary');
+      btn(work, null, t('mapTitle')).onclick = () => showMap(true);
+      return;
+    }
     if (!paper) {
       const list = el(work, 'ol', '', 'plan');
-      R.LEVELS.forEach((x, i) => { const on = s.parts.includes(x.id), li = el(list, 'li', '', on ? 'on' : ''); el(li, 'i', on ? '✓' : i + 1); el(li, 'span', t('part' + (i + 1))); });
+      R.LEVELS.slice(0, 7).forEach((x, i) => { const on = s.parts.includes(x.id), li = el(list, 'li', '', on ? 'on' : ''); el(li, 'i', on ? '✓' : i + 1); el(li, 'span', t('part' + (i + 1))); });
     }
     if (l.measured) {
       el(work, 'p', t('cleanCount', { n, of: s.levelRecords.length }), 'state');
@@ -286,29 +408,58 @@
     }
   }
   function openLevel(i) {
-    const s = api.snapshot(); R.jumpTo(s, i); api.restore(s); K.S.events = s.events; relay(); saveSoon();
+    showMap(false); const s = api.snapshot(); R.jumpTo(s, i); api.restore(s); K.S.events = s.events; relay(); saveSoon();
   }
   function ending(s) {
-    el(work, 'h3', t('replay'));
-    const grid = el(work, 'div', '', 'replay');
-    R.LEVELS.forEach((l, i) => { const b = btn(grid, null, (i + 1) + '  ' + t('L' + (i + 1)) + (s.mastery[l.id] ? '  ✓' : '')); b.dataset.gaUi = 'level'; b.onclick = () => openLevel(i); });
+    const open = R.ORDER.map((id, n) => [R.LEVELS.findIndex(l => l.id === id), n]).filter(([i]) => !s.passed[R.LEVELS[i].id]);
+    const left = R.LEVELS.reduce((a, l, i) => a + R.unseen(s, i), 0);
+    el(work, 'p', t('endStars', { n: R.ORDER.length - open.length, of: R.ORDER.length }), 'won');
+    el(work, 'p', left ? t('endLeft', { n: left }) : t('endAll'), 'state');
+    if (open.length) {
+      el(work, 'h3', t('endOpen'));
+      const box = el(work, 'div', '', 'replay');
+      for (const [i, n] of open) { const b = btn(box, null, (n + 1) + '  ' + t('L' + (i + 1))); b.dataset.gaUi = 'level'; b.onclick = () => openLevel(i); }
+    }
+    btn(work, null, t('mapTitle')).onclick = () => showMap(true);
     const again = btn(work, null, t('restart'), 'primary'); again.dataset.gaRestart = ''; again.dataset.gaUi = 'restart';
-    again.onclick = () => api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
+    again.onclick = () => restart(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   }
+  // Baştan başlasa da görülen görevler unutulmaz: görülmeyen yine önce gelir.
+  function restart(seed) {
+    const seen = { ...K.S.seen };
+    api.reset(seed);
+    const s = api.snapshot(); for (const [id, n] of Object.entries(seen)) s.seen[id] = (s.seen[id] || 0) + n; api.restore(s); K.S.events = []; saveSoon();
+  }
+  // Harita: bölümler oyun sırasıyla; durum ve görülmemiş görev sayısı.
+  function showMap(open) {
+    const box = $('map'); box.hidden = !open; $('mapOpen').setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const s = K.S, list = $('mapList'); list.replaceChildren();
+    R.ORDER.forEach((id, n) => {
+      const i = R.LEVELS.findIndex(l => l.id === id), unseen = R.unseen(s, i), star = s.passed[id], here = i === s.li && !s.done;
+      const b = btn(list, null, '', 'stop' + (star ? ' star' : '') + (here ? ' here' : ''));
+      el(b, 'i', star ? '★' : String(n + 1)); const c = el(b, 'span', ''); el(c, 'b', t('L' + (i + 1)));
+      el(c, 'small', [t(star ? 'mapStar' : s.parts.includes(id) ? 'mapDone' : 'mapNew'), unseen ? t('mapLeft', { n: unseen }) : t('mapNone')].join(' · '));
+      b.dataset.level = id; b.onclick = () => { showMap(false); openLevel(i); };
+    });
+  }
+  $('mapOpen').onclick = () => showMap($('map').hidden);
+  $('mapClose').onclick = () => showMap(false);
 
   function render() {
     const s = K.S, q = R.task(s), kind = s.done ? 'done' : s.port ? 'port' : s.step, paper = !s.done && !s.port && ['sheet', 'exam'].includes(q.kind);
     if (document.body.classList.contains('fold') && last && last !== 'listen') fold(false);
     document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind));
-    work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren(); $('trail').replaceChildren();
+    work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren();
     $('feedback').textContent = speech(s, q);
     $('guide').className = s.err ? 'warn' : ['observe', 'port', 'done'].includes(kind) ? 'ok' : '';
     if (last) $('feedback').dataset.gaConfirmed = last; else delete $('feedback').dataset.gaConfirmed;
     $('progress').textContent = t('count', { level: t('L' + (s.li + 1)), n: Math.min(s.ti + 1, s.queue.length), of: s.queue.length });
     $('sample').textContent = s.done ? t('doneTitle') : s.port ? t('L' + (s.li + 1)) : q.name;
     $('goal').textContent = s.done ? t('doneGoal') : s.port || paper ? '' : q.cue;
-    for (let i = 0; i < 7; i++) { const e = el($('trail'), 'span', i + 1, s.done || s.parts.includes(R.LEVELS[i].id) ? 'past' : ''); if (i === s.li && !s.done) e.classList.add('current'); }
-    if (s.done) ending(s); else if (s.port) port(s); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
+    $('mapOpen').textContent = t('map') + (s.done ? '' : ' · ' + (R.ORDER.indexOf(R.level(s).id) + 1) + '/' + R.ORDER.length);
+    document.body.dataset.fresh = String(R.level(s).fresh && !s.done);
+    if (s.done) ending(s); else if (s.port) port(s); else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
     if (!s.done) { if (legal('hint')) btn($('tools'), 'hint', t('hint')); btn($('tools'), 'listen', t('listen')); }
     sheet.hidden = !paper;
     if (paper) window.SINK_SHEET.render(sheet, { q, s, t, exam: R.exam(s), button: btn });
@@ -322,6 +473,7 @@
     c.width = 1200; c.height = 760;
     const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
     box(0, 0, 1200, 760, s.done ? '#1c3557' : '#86dfe6'); box(0, 470, 1200, 290, '#e79a5c'); box(0, 470, 1200, 12, '#c67a41');
+    if (R.level(s).fresh && !s.done) { g.fillStyle = dark; g.font = 'bold 30px system-ui'; g.fillText(t('L' + (s.li + 1)), 40, 50); return; }
     // terazi
     const tilt = s.step === 'balance' ? Math.max(-1, Math.min(1, (R.sum(s.blocks) - q.m) / 40)) * 26 : 0;
     box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
@@ -373,7 +525,7 @@
     if (last === 'listen') queueMicrotask(read);
   });
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-17', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
-  function restore(s) { if (s?.v === 2 && Array.isArray(s.queue) && R.LEVELS[s.li] && R.task(s) && typeof s.step === 'string') { api.restore(s); K.S.events = []; } }
+  function restore(old) { const s = R.migrate(old); if (s) { api.restore(s); K.S.events = []; } }
   const levelIndex = id => R.LEVELS.findIndex(l => l.id === id);
   bridge.on('init', p => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = levelIndex(p.startLevelId); if (i >= 0) openLevel(i); });
   bridge.on('start', p => { const i = levelIndex(p.levelId); if (i >= 0) openLevel(i); });
@@ -385,7 +537,7 @@
   api.reset(Number(params.get('seed')) || 1);
   if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(storeKey))); } catch { /* geçerli kayıt yok */ }
   fold(false); render();
-  bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map(l => l.id) });
+  bridge.emit('ready', { gaVersion: 1, levelIds: R.ORDER });
   bridge.emit('level_started', { levelId: R.level(K.S).id, phase: R.stage(K.S) });
   function backup(why) {
     loading = false; document.documentElement.removeAttribute('data-loading');

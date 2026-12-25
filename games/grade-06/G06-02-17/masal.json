@@ -142,6 +142,63 @@
       "errorCodes": [
         "E_SHAPE"
       ]
+    },
+    {
+      "levelId": "G06-02-17-L08",
+      "title": "Marangoz tezgâhı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26"
+      ],
+      "errorCodes": [
+        "E_CUT_GRAM",
+        "E_CUT_PART",
+        "E_CUT",
+        "E_PIECE"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L09",
+      "title": "Boyalı paketler",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_SORT_READ",
+        "E_SORT_MASS",
+        "E_SORT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L10",
+      "title": "Sıvı kulesi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_LAYER_MASS",
+        "E_LAYER_FLIP",
+        "E_LAYER",
+        "E_BEAD_WATER",
+        "E_BEAD"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L11",
+      "title": "İddia avı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_PROOF_AGREES",
+        "E_PROOF_OUT",
+        "E_PROOF_PLACE"
+      ]
     }
   ],
   "errorToLevel": {
@@ -155,7 +212,22 @@
     "E_COMPARE": "G06-02-17-L01",
     "E_PREDICT": "G06-02-17-L01",
     "E_TUNE": "G06-02-17-L02",
-    "E_SHAPE": "G06-02-17-L07"
+    "E_SHAPE": "G06-02-17-L07",
+    "E_CUT_GRAM": "G06-02-17-L08",
+    "E_CUT_PART": "G06-02-17-L08",
+    "E_CUT": "G06-02-17-L08",
+    "E_PIECE": "G06-02-17-L08",
+    "E_SORT_READ": "G06-02-17-L09",
+    "E_SORT_MASS": "G06-02-17-L09",
+    "E_SORT": "G06-02-17-L09",
+    "E_LAYER_MASS": "G06-02-17-L10",
+    "E_LAYER_FLIP": "G06-02-17-L10",
+    "E_LAYER": "G06-02-17-L10",
+    "E_BEAD_WATER": "G06-02-17-L10",
+    "E_BEAD": "G06-02-17-L10",
+    "E_PROOF_AGREES": "G06-02-17-L11",
+    "E_PROOF_OUT": "G06-02-17-L11",
+    "E_PROOF_PLACE": "G06-02-17-L11"
   },
   "rulesDeps": [
     "content-v9.js"

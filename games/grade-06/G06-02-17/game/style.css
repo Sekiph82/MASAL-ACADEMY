@@ -2,17 +2,14 @@
 @font-face{font-family:Kiyi;src:url(assets/style-flat-vector/display.woff2);font-weight:600}
 :root{font:600 clamp(17px,1.48vw,24px)/1.23 Kiyi,Arial,sans-serif;--ink:#10364b;--sun:#ffbf43;--blue:#006775;color:var(--ink);background:#09384c}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none;touch-action:manipulation}
-header,.heading,#trail,#guide,#tools{display:flex;align-items:center;gap:10px}
+header,.heading,#guide,#tools{display:flex;align-items:center;gap:10px}
 header{height:clamp(70px,9vh,98px);padding:6px 1.45vw;gap:1vw;color:#fffdf4;box-shadow:0 4px 20px #07233435;z-index:4}
 #logo{width:52px}h1,h2,p{margin:0}h1,h2{font:900 clamp(25px,2.2vw,40px)/1.1 system-ui;letter-spacing:-.045em}
 small{display:block;font:800 .67rem/1.3 system-ui;letter-spacing:.09em;text-transform:uppercase;color:#72ded7}
-#trail{margin-left:auto;gap:6px}
-#trail span{display:grid;place-items:center;border-radius:50%;width:1.85rem;height:1.85rem;color:#b6d4da;background:#18465b;border:2px solid #386174;font-size:.83rem}
-#trail .current{background:var(--sun);color:var(--ink);border-color:#ffda78}#trail .past{background:#0a7379;color:white}
 button{border:0;border-radius:15px;background:#e2f0ee;box-shadow:0 3px #b2cdcf;color:var(--ink);font:inherit;min-height:48px;min-width:48px;padding:5px 13px;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(2px);box-shadow:none}button:focus-visible{outline:4px solid #f27639;outline-offset:2px}
 header button,#fold{font-size:.85rem;color:white;background:#1d5066;box-shadow:none;border:1px solid #4a7787}
-#mute{min-width:118px}#center{margin-left:auto}header button{white-space:nowrap}
+#mute{min-width:118px}#mapOpen{margin-left:auto}header #mapOpen{background:var(--sun);color:var(--ink);border-color:#ffda78}header button{white-space:nowrap}
 main{display:flex;flex:1;position:relative;min-height:0}
 html[data-loading] body[data-step=pick] #stage{visibility:hidden}
 html[data-loading] #world{background:linear-gradient(#8fe4ea 0 30%,#1795bd 30%,#0f7fa9)}
@@ -101,7 +98,7 @@ output{display:inline-block;border-bottom:3px solid #117a83;min-width:3.2em;text
 .moved{animation:settle 1.5s cubic-bezier(.3,.1,.3,1.25)}
 @keyframes settle{from{top:55%}}
 
-small,#trail span,#tools button,header button,#fold,#hot .tag,#hot .flag,.pool .flag,#guide strong,.pan span,.facts span{font-size:max(17px,.9rem)}
+small,#tools button,header button,#fold,#hot .tag,#hot .flag,.pool .flag,#guide strong,.pan span,.facts span{font-size:max(17px,.9rem)}
 .facts span{font-size:max(17px,.88rem)}
 @media(max-height:685px){
  header{height:62px}#logo{width:46px}h1,h2{font-size:24px}
@@ -118,8 +115,8 @@ small,#trail span,#tools button,header button,#fold,#hot .tag,#hot .flag,.pool .
  #sheet{padding:10px 20px 74px;gap:6px}.story p{font-size:18px}.pool{margin:0 0 6px}
  .pool .flag,#hot .flag{padding:3px 12px}
 }
-@media(max-width:1050px){#trail{gap:3px}#trail span{width:1.5rem;height:1.5rem}aside{width:33vw;padding:10px}button{padding:5px 8px}}
-@media(orientation:portrait){main{flex-direction:column}aside{width:100%;height:42%;box-sizing:border-box}#trail{display:none}#center{margin-left:auto}#guide{font-size:15px}}
+@media(max-width:1050px){aside{width:33vw;padding:10px}button{padding:5px 8px}}
+@media(orientation:portrait){main{flex-direction:column}aside{width:100%;height:42%;box-sizing:border-box}#guide{font-size:15px}}
 /* Onarım, yöntem cümlesi ve sınav çözümü */
 body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[data-step=port] #tools{flex:none}
 .saying{padding:10px 14px;border-radius:13px;background:#e5f1ef;line-height:1.5}.saying b{color:#075f69}.saying .gap{padding:0 14px;background:#fff;border-radius:8px}
@@ -131,3 +128,20 @@ body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[da
 @media(max-height:900px){body[data-step=observe] #goal,body[data-step=observe] .logbook{display:none}}
 @media(max-height:685px){body[data-step=port] #sample{display:none}.review{font-size:17px;padding:7px 11px}#work .reason{padding:6px 11px;font-size:17px}.saying{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Harita ve tezgâh bölümleri */
+#map{position:absolute;inset:0;z-index:6;background:#0c4a5ef2;padding:2.2vh 2vw;display:flex;flex-direction:column;gap:1.6vh;overflow:auto}
+#map[hidden]{display:none}#map h2{color:#fffdf4}#map .heading{justify-content:space-between}
+#mapList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+#mapList .stop{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px;background:#fffaf0}
+#mapList .stop i{flex:none;display:grid;place-items:center;font-style:normal;width:2.1rem;height:2.1rem;border-radius:50%;background:#e2f0ee;font-size:1rem}
+#mapList .stop.star i{background:var(--sun)}#mapList .stop.here{outline:4px solid #f27639}
+#mapList .stop span{display:grid;gap:2px}#mapList .stop small{color:#235767;text-transform:none;letter-spacing:0;font-size:max(17px,.8rem)}
+.sheetlet{width:100%;border-collapse:collapse;font-size:max(17px,.86rem);background:#eef4f0;border-radius:12px;overflow:hidden}
+.sheetlet th{font-weight:600;color:#235767;text-align:right;padding:4px 8px}.sheetlet td{text-align:right;padding:5px 8px;border-top:1px solid #d5ded5}
+.sheetlet :is(th,td):first-child{text-align:left}.sheetlet .held td{background:#ffe3a1}.sheetlet .done td{color:#075f4c}
+.pan.claim{display:grid;gap:3px;background:#fdf0cf}.pan.claim b{text-align:left}
+#hot button.chip{padding:3px 10px;font-size:max(17px,.95rem)}#hot button.mark{padding:2px 4px;min-width:50px}
+#hot button.picked{background:var(--sun);box-shadow:0 4px #cb7326}#hot button.chip.soft{background:#fffced;box-shadow:0 4px #6d9b9b}#hot button.chip.soft.picked{background:var(--sun)}
+body[data-fresh=true] #work{min-height:0}body[data-fresh=true]:not([data-step=port]) #goal{display:none}
+@media(max-height:685px){body[data-fresh=true] #sample{display:none}body[data-fresh=true] #work{gap:5px}body[data-fresh=true] .pan{padding:4px 10px;font-size:17px}.sheetlet{font-size:17px}.sheetlet th{padding:1px 8px}.sheetlet td{padding:2px 8px}body[data-fresh=true] #work .state{font-size:17px;line-height:1.15}body[data-fresh=true] #work h3{font-size:17px}}
+@media(max-height:685px){#notebook:has([data-ga-restart]) :is(#goal,#sample){display:none}#notebook:has([data-ga-restart]) #work{gap:4px}#notebook:has([data-ga-restart]) :is(.won,.state){margin:0;padding-block:3px}#notebook:has([data-ga-restart]) h3{margin:0;font-size:17px}#notebook:has([data-ga-restart]) .replay{gap:4px}#notebook:has([data-ga-restart]) #work button{min-height:48px;padding-block:3px;margin:0}}

@@ -7,19 +7,73 @@ BLOCKS = (50, 20, 10, 5, 2)
 LEVELS = {
     "L01": ("full", "same"), "L02": ("tune", "full"), "L03": ("ice",),
     "L04": ("full",), "L05": ("sheet",), "L06": ("exam",), "L07": ("taka",),
+    "L08": ("cut",), "L09": ("sort",), "L10": ("layer",), "L11": ("proof",),
 }
 # Yaklaşık yoğunluk aralıkları (g/cm³). Kaynak ve sınırlar SPEC.md §4.
 REAL = {"log": (.35, .7), "logS": (.35, .7), "marble": (2.4, 2.6), "eraser": (1.1, 1.6),
         "apple": (.7, .9), "ice": (.91, .92), "clay": (1.4, 1.9)}
 
 
+def place(d):
+    return "float" if d < 1 else "sink" if d > 1 else "stay"
+
+
+def check_cut(q):
+    per = Fraction(q["barM"], 10)  # bir dilimin kütlesi
+    source = q.get("sample", {"m": q["barM"], "v": q["barV"]})
+    d = Fraction(source["m"], source["v"])
+    assert d == Fraction(q["barM"], q["barV"]) and q["barV"] == 10 * q["sliceV"], q["id"]
+    slices = Fraction(q["want"]) / per
+    assert slices.denominator == 1 and 0 < slices < 10, q["id"]
+    assert q["answer"] == (10 - slices if q["mode"] == "rest" else slices), q["id"]
+    assert q["result"] == place(d), q["id"]
+
+
+def check_sort(q):
+    assert len(q["bins"]) == 4 and len(q["parcels"]) == 3, q["id"]
+    answers = []
+    for p in q["parcels"]:
+        hit = [i for i, b in enumerate(q["bins"]) if Fraction(str(b["d"])) == Fraction(p["m"], p["v"])]
+        assert hit == [p["answer"]] and p["initial"] + p["v"] <= 200, q["id"]
+        answers += hit
+    assert len(set(answers)) == 3, q["id"]
+
+
+def check_layer(q):
+    d = [Fraction(x["m"], x["v"]) for x in q["liquids"]]
+    bead = Fraction(q["bead"]["m"], q["bead"]["v"])
+    assert len(set(d)) == 3 and bead not in d, q["id"]
+    assert q["order"] == sorted(range(3), key=d.__getitem__), q["id"]
+    assert q["rest"] == sum(x < bead for x in d), q["id"]
+
+
+def check_proof(q):
+    claim, counter = q["claim"], []
+    for i, s in enumerate(q["samples"]):
+        value = s[claim["attr"]]
+        meets = value > claim["x"] if claim["cmp"] == ">" else value < claim["x"]
+        assert s["result"] == place(Fraction(s["m"], s["v"])), q["id"]
+        if meets and s["result"] != claim["says"]:
+            counter.append(i)
+    assert counter == [q["answer"]] and q["result"] == q["samples"][q["answer"]]["result"], q["id"]
+
+
+NEW = {"cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof}
+
+
 def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 19
+    assert len({q["id"] for q in tasks}) == len(tasks) == 51
     pools = {}
     for q in tasks:
+        if q["kind"] in NEW:
+            level = q["levelId"].removeprefix("G06-02-17-")
+            assert q["kind"] in LEVELS[level] and q["rights"] == "original" and q["why"] and q["cue"] and q["name"], q["id"]
+            NEW[q["kind"]](q)
+            pools.setdefault(level, []).append(q)
+            continue
         m, v, base, d = q["m"], q["v"], q["initial"], Fraction(str(q["d"]))
         level = q["levelId"].removeprefix("G06-02-17-")
         assert q["kind"] in LEVELS[level], q["id"]
@@ -36,6 +90,8 @@ def validate():
                 left %= block
             assert left == 0, q["id"]
         pools.setdefault(level, []).append(q)
+    for level in ("L08", "L09", "L10", "L11"):
+        assert len(pools[level]) == 8, level
     for level in ("L04", "L05", "L06"):
         pool = pools[level]
         assert len(pool) == 4

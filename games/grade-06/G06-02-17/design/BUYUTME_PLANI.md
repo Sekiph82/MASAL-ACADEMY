@@ -1,0 +1,95 @@
+# Batıyor mu? büyütme planı: 22 bölüm + MEB masası
+
+25.12.2026. Neden: 7 bölüm ve 19 görev vardı, bir oyunda 13'ü görülüyordu. Hedef: 21 ve üstü bölüm, yaklaşık 165 gerçekten farklı özgün görev ve eşlenmiş 20 MEB sorusu.
+
+## Dürüst sayım
+
+Bu konu **21 farklı iş taşımıyor.** Saydığım farklı iş 20. L04 (bağımsız) ve L06 (sınav) L01'deki ölçme döngüsünü yardımsız yineler; bunlar ölçme bölümüdür, yeni iş sayılmaz. 21'in üstü bölüm sayısı onlarla birlikte tamamlanır. L19 ve L22 en zayıf iki adaydır: L19 göl buzuna yakın, L22 kart eşleştirmeye kayabilir. İlk inceleme zayıf bulursa birleştirilmeli, yerine sayısı değiştirilmiş kopya konmamalıdır.
+
+## Dayanak (yerel programda doğrulandı)
+
+`yerel/MEB-kaynak/20268149031570-Fen Bilimleri (3-8) DÖP.pdf`, SHA-256 `a56aab9c…1eeb97`, basılı s.131 (çıktı bileşenleri) ve s.134–136 (uygulamalar).
+
+| Kod | Kısaca | Kayıt kimliği |
+|---|---|---|
+| FB.6.5.3 a–ç | Veriye dayalı önerme, hesap, tahmin, geçerlik sorgulama | G6-FEN-26 |
+| FB.6.5.4 a–b | Hipotez kurup sınama, yeni duruma uygulama; sıvı–sıvı ve sıvı–katı kıyas | G6-FEN-27 |
+| FB.6.5.5 a–c | Su ve buzun yoğunluğu, canlılar için önemi | G6-FEN-28 |
+| FB.6.5.6 a–b | Model önerme ve yeni kanıtla yenileme; taka | G6-FEN-29 |
+
+**Zorunlu kapsama girmeyenler:** kaldırma kuvveti ve hesabı (s.135 açıkça dışarıda tutar), kg/m³ dönüşümü, tuzlu suyla yoğunluk değiştirme, sıcaklığın yoğunluğa etkisi (FB.6.5.1 ayrı çıktıdır), yüzen cismin batan oranını hesaplatma (sahnede doğru çizilir, sorulmaz). Kütle–hacim grafiği programda adıyla geçmez; yapılırsa **isteğe bağlı zenginleştirme** olur ve sayıma girmez. Tablo okuma s.134–135'te vardır, zorunlu kapsamdadır.
+
+## Değişmezler
+
+- Cevap dünyada bir iştir: ölç, kes, taşı, dök, seç, doldur. Sahne sonucu gösterir.
+- Yeri **yoğunluk** belirler. Birim hep g, cm³, g/cm³. Yüzen cismin batan payı yoğunluk oranıdır.
+- Eski kimlikler L01–L07 anlamını korur; yeniler sona yazılır. Oyun sırası ayrı bir listedir, kayıt kimlikle tutulur, 2. sürüm kaydı taşınır.
+- Görülmeyen görev önce gelir. Harita her bölümde yıldız durumunu ve kalan yeni görevi gösterir.
+- Yeni bölümlerde yıldız ve "devam" için 4 görevin en az 3'ü ilk seferde ve ipucusuz doğru olmalı. Olmazsa yeni görevlerle yinelenir.
+- Oyun kil taka ve fenerin yanmasıyla biter; bitiş ekranı yıldızsız bölümleri ve görülmemiş görev sayısını söyler.
+- Bilen çocuk haritadan istediği bölümü açar.
+
+## Bölümler
+
+"Sıra" hedef oyun sırasıdır. İpucu iki kademelidir: önce yöntem, sonra bu görevin sayılarıyla kurulan işlem.
+
+### Yapılanlar (eski 7)
+
+| Sıra | Kimlik | Bölüm ve iş | Öğrenme | Hata kodları | İpucu | Görev şimdi → hedef | Özgün yanı |
+|---|---|---|---|---|---|---|---|
+| 1 | L01 | Kıyı deneyleri: iddia, tart, hacim ölç, hesapla, sına | 6.5.3 a–ç | E_READ, E_DIVIDE_ORDER, E_UNIT, E_CALC, E_MASS_ONLY, E_SIZE_ONLY, E_COMPARE, E_PREDICT | yöntem adımı | 3 → 6 | Ölçmeden önce bayrak |
+| 2 | L02 | Kapsül ve silgi: kum koyarak askıda tut | 6.5.4 | E_TUNE ve ölçme kodları | 1 cm³'e 1 g | 2 → 6 | Kütleyi ayarlayarak sonuca varma |
+| 6 | L03 | Göl buzu: dondur, hacmi gör, gölü incele | 6.5.5 a–c | E_DIVIDE_ORDER, E_CALC, E_COMPARE | kütle aynı, hacim büyür | 1 → 4 | Kütle aynı kalır |
+| 9 | L04 | Tek başına (ölçme bölümü) | 6.5.3, 6.5.4 | ölçme kodları | tek ipucu, ustalık saymaz | 4 → 10 | Yardımsız |
+| 10 | L05 | Başka sular: çizimden oku | 6.5.3, 6.5.4 | ölçme kodları | tek ipucu | 4 → 8 | Yeni bağlam, yöntem cümlesi |
+| 11 | L06 | Liman izni (sınav) | 6.5.3, 6.5.4 | ölçme kodları | yok, çözüm sonda | 4 → 10 | Kendi okumasıyla sürer |
+| 22 | L07 | Kil taka: gövdeyi oy, lambayı taşı | 6.5.6 a–b | E_SHAPE | toplam kütle ÷ hacim | 1 → 6 | Deneyip yeniden tasarlama |
+
+### Bu dilimde yapılan dört yeni bölüm
+
+| Sıra | Kimlik | Bölüm ve iş | Öğrenme | Hata kodları | İpucu | Görev şimdi → hedef | Özgün yanı |
+|---|---|---|---|---|---|---|---|
+| 3 | L08 | Marangoz tezgâhı: testereyi çizgiye sürükle, istenen gramlık parçayı kes, parçanın yerini söyle | 6.5.3 c, 6.5.4 | E_CUT_GRAM, E_CUT_PART, E_CUT, E_PIECE | 1 cm³ kaç gram → gereken cm³ | 8 → 10 | Kesilince yoğunluk değişmez; ters problem |
+| 4 | L09 | Boyalı paketler: üç paketi ölç, maddesinin kasasına koy | 6.5.3, 6.5.4 (ayırt edici özellik) | E_SORT_READ, E_SORT_MASS, E_SORT | farkı al, böl, tabloda ara | 8 → 10 | Görünüş aldatır, tablo tanıtır |
+| 7 | L10 | Sıvı kulesi: karışmayan üç sıvıyı diz, boncuğun duracağı yeri seç | 6.5.4 a–b | E_LAYER_MASS, E_LAYER_FLIP, E_LAYER, E_BEAD_WATER, E_BEAD | yoğunlukları küçükten büyüğe | 8 → 10 | Yanlış sıra sahnede kendini düzeltir |
+| 8 | L11 | İddia avı: Reis'in genellemesini çürüten parçayı bul ve yerini söyle | 6.5.3 a–b, 6.5.4 a | E_PROOF_AGREES, E_PROOF_OUT, E_PROOF_PLACE | önce sınıra uyanlar | 8 → 10 | Karşı örnekle hipotez sınama |
+
+K, M, N, P sıvıları kurgusal deney sıvılarıdır; yalnız su ve zeytinyağı gerçektir. L09'daki yoğunluklar yaklaşık ders değerleridir; öğretmen doğrulamalıdır. L11 parçaları kurgusaldır.
+
+### Sonraki dilimler
+
+| Sıra | Kimlik | Bölüm ve iş | Öğrenme | Hata kodları | İpucu | Hedef | Özgün yanı |
+|---|---|---|---|---|---|---|---|
+| 5 | L12 | Araç seç: cisme uyan silindiri ya da taşırma kabını kur, yüzeni çubukla batır | 6.5.3 c (s.134) | E_TOOL_FIT, E_TOOL_OVER, E_TOOL_DIP | cisim sığmalı, su taşmamalı | 7 | Ölçme düzeneğini kurmak |
+| 12 | L13 | Defterdeki hata: Reis'in dört satırından yanlışını bul, o ölçümü yeniden yap | 6.5.3 ç | E_AUDIT_ROW, E_AUDIT_FIX | her satırda V×d = m mi | 8 | Başkasının hesabını denetleme |
+| 13 | L14 | Vinç etiketi: tablodan yoğunluğu al, eksik kütleyi ya da hacmi bulup yükü hazırla | 6.5.3 c | E_TABLE_ROW, E_INVERSE | m = d×V, V = m÷d | 8 | Tablodan hesaba |
+| 14 | L15 | Eşit hacim tezgâhı: sıvıları eşit çizgiye doldur, tart, sırala; sonra miktarı değiştir | 6.5.4 (program örneği) | E_EQUAL_VOL, E_AMOUNT | hacimler eşit mi | 7 | Adil deney kurmak |
+| 15 | L16 | Banyo seç: cismin istenen yerde kalacağı sıvıyı tanka dök | 6.5.4 b | E_BATH_WATER, E_BATH_ORDER | iki yoğunluğu kıyasla | 7 | Sıvıyı seçen öğrenci |
+| 16 | L17 | Kavanozdan sırala: yalnız duruşlara bakarak cisimleri yoğunluk sırasına diz | 6.5.4 b | E_RANK_SIZE, E_RANK_FLIP | altta olan daha yoğun | 7 | Sayısız akıl yürütme |
+| 17 | L18 | Donan şişe: suyu, buz olunca taşmayacak çizgiye kadar doldur | 6.5.5 a–b | E_ICE_SAME, E_ICE_SHRINK | buz daha çok yer kaplar | 6 | Günlük olay (s.135 patlayan şişe) |
+| 18 | L19 | Kış gölü kurucusu: buzu, suyu ve canlıları göl kesitine yerleştir | 6.5.5 c | E_LAKE_BOTTOM, E_LAKE_LIFE | hangisi az yoğun | 5 | Sonucu canlılar üzerinden kurma |
+| 19 | L20 | Yük güvertesi: gövdeye en çok kaç sandık sığar, batırmadan yükle | 6.5.6 | E_LOAD_EQUAL, E_LOAD_SUM | toplam kütle ÷ gövde hacmi < 1 | 7 | Güvenlik sınırı planlama |
+| 20 | L21 | Dolu mu boş mu: küreyi ölç, tabloyla kıyasla, boşluklu olanı ayır | 6.5.6, 6.5.4 b | E_HOLLOW_MATERIAL, E_HOLLOW_MASS | ortalama yoğunluk maddeninkinden küçükse | 7 | Ortalama yoğunluk |
+| 21 | L22 | Modeli yenile: 1 cm³ küpüne nokta yerleştirip model kur, yeni ölçümle düzelt | 6.5.6 a–b | E_MODEL_SIZE, E_MODEL_STALE | nokta sayısı gramı gösterir | 6 | Kanıtla model değiştirme |
+
+**L23 MEB masası:** `docs/MEB_ESLEME.md` içinde bu oyuna eşlenmiş 20 resmî soru (7 sınıf sorusu, 13 bağlantılı). Soru metni kopyalanmaz, MEB'in sayfasında açılır; konu sonucu ilgili bölüme döndürür. Özgün sayıma girmez. Uygulama tarafı (`apps/academy`) bu işin dışındadır.
+
+## Görev sayısı
+
+| | Özgün görev |
+|---|---:|
+| Şimdi (bu dilim sonunda) | 51 |
+| L01–L11 hedefe tamamlanınca | 90 |
+| L12–L22 | 75 |
+| **Toplam hedef** | **165** |
+| MEB sorusu (ayrı) | 20 |
+
+Sayısı değiştirilmiş aynı görev yeni görev sayılmaz: her görevde en az cisim/bağlam, istenen şey ya da çeldirici yapı farklı olmalıdır. L08'in sekiz görevi üç ayrı istekten (kesilen parça, kalan parça, küçük örnekten) gelir; L09 görevleri paket ve tablo bileşimiyle ayrılır ama aynı iş kalıbıdır. Bu ikisi 10'a çıkarken yeni istek türü eklenmelidir.
+
+## Komşu oyunlarla sınır
+
+G06-02-15 (tanecik, FB.6.5.1) ve G06-02-16 (hâl değişimi grafiği, FB.6.5.2) konularına girilmez. G06-02-22'deki "deneyip iletken/yalıtkan ayır" döngüsü kopyalanmaz: L09'da ayırma ölçüm ve hesapla yapılır, deneme–yanılma yıldız vermez.
+
+## Sıradaki adım
+
+Bu dilim bağımsız incelemeye verilir. İnceleme geçmeden L12–L22 yazılmaz.

@@ -21,3 +21,5 @@ Remove-Item Env:NODE_OPTIONS
 ```
 
 Yalıtılmış derleme için depo kökünden `node "$g/qa/build-copy.mjs"` komutu boş bir qa/.build kopyası hazırlar. Bu kopya içinde `npm run build`, ardından depo kökünde `node "$g/qa/offline.mjs"` çalışır. Kök node_modules ve yerel Playwright Chromium gerekir. Üretilen geçici kopya teslimat parçası değildir. Araç yeni çalıştırmada mevcut kopyanın üzerine yazmaz.
+
+Tezgâh bölümleri (L08–L11) gerçek dokunuşla: `bash <sira.sh> browser node games/grade-06/G06-02-17/qa/tezgah.mjs` (`BOY=tablet|kisa`).

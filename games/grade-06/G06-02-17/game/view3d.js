@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
+import { createBench } from './bench3d.js';
 
 const V = (...a) => new T.Vector3(...a), PI = Math.PI, clamp = T.MathUtils.clamp, mix = T.MathUtils.lerp;
 const seaVertex = `
@@ -233,7 +234,7 @@ export async function create(box, reduce, fail, act, relayout) {
   function weight(parent, g) {
     const w = lathe(parent, 0, 0, 0, [[0, 0], [.15, 0], [.16, .03], [.15, .2], [.07, .24], [.05, .29], [.09, .33], [.08, .38], [0, .4]], brass, true); w.scale.setScalar(wSize[g]); return w;
   }
-  rim(scene, -2.63, BENCH, .66, 3.2, .05, .4, navy, .08);
+  const trayBase = rim(scene, -2.63, BENCH, .66, 3.2, .05, .4, navy, .08);
   const tray = R.BLOCKS.map((g, i) => { const w = weight(scene, g); w.position.set(-3.95 + i * .66, BENCH + .06, .66); w.userData.add = g; return w; });
   const loaded = R.BLOCKS.flatMap(g => Array.from({ length: 4 }, () => { const w = weight(pans[1], g); w.visible = false; w.userData.g = g; return w; }));
 
@@ -388,8 +389,11 @@ export async function create(box, reduce, fail, act, relayout) {
   bake(jug); bake(cyl, fluid, skin, start, cyl.userData.plate); bake(cup, cupFill, cupLine, iceLine);
   pans.forEach(p => bake(p, ...loaded)); bake(beam, ...pans); bake(scale, beam, lampOk);
   parts.forEach(p => bake(p, light, beams, glow, pennant));
-  bake(scene, ada, boat, ...buoys, ...fish, flag, fallen, wreck, rod, bottomIce, miniCup, ...Object.values(items), ...clouds, ...gulls, ...Object.values(depths), claw, rope, jug, jugBase, cyl, cup, scale, ...tray, stream, beacon, ring, halo, sheetIce, ...ripples);
+  bake(scene, ada, boat, ...buoys, ...fish, flag, fallen, wreck, rod, bottomIce, miniCup, ...Object.values(items), ...clouds, ...gulls, ...Object.values(depths), claw, rope, jug, jugBase, cyl, cup, scale, ...tray, trayBase, stream, beacon, ring, halo, sheetIce, ...ripples);
   const bakeMs = Math.round(performance.now() - bakeStart);
+
+  const bench3 = createBench({ scene, mesh, rim, lathe, material, group, buoyancy, stepSim, settle: z => settle(z), reduce, BENCH, TOP, MID, FLOOR, CX, CZ });
+  const partNo = id => +id.slice(-2) - 1;
 
   // ---------------------------------------------------------------- durum
   let state, q, active = null, from = V(), dest = V(), hold = 'shelf', key = '', at = 0, delay = 0, celebrate = -1e5, prev = 0, lost = false, paused = false;
@@ -403,7 +407,8 @@ export async function create(box, reduce, fail, act, relayout) {
   };
   function poseFor(s) {
     if (s.done) return POSES.night;
-    if (s.port) return portPose(s.parts.length);
+    if (s.port) return portPose(built(s) + 1);
+    if (R.level(s).fresh) return bench3.pose(s, R.task(s));
     if (s.step === 'pick') return s.li === 0 && s.ti === 0 ? POSES.all : POSES.shelf;
     if (s.step === 'weigh' || s.step === 'balance') return s.step === 'weigh' ? POSES.all : POSES.scale;
     if (s.step === 'immerse') return POSES.bench;
@@ -415,6 +420,8 @@ export async function create(box, reduce, fail, act, relayout) {
     if (['release', 'observe', 'winter'].includes(s.step)) return POSES.drop;
     return POSES.tank;
   }
+  // Şamandırada en üstteki kurulu parça: alttakiler de görünür, doğrudan açılan bölümde parça havada kalmaz.
+  const built = s => Math.max(-1, s.mend ?? -1, ...[...s.parts, ...R.ORDER.slice(0, R.ORDER.indexOf(R.level(s).id))].map(partNo).filter(n => n < 6), s.parts.includes(R.LEVELS[6].id) ? 6 : -1);
   const portPose = n => ({ ...POSES.port, y: n < 2 ? .5 : n < 4 ? 1.5 : 2.15, w: n < 2 ? 5.2 : 8.6, h: n < 2 ? 4 : n < 4 ? 6.2 : 8.2 });
   // Düğmeler varılacak kadraja göre yerleşir: kamera yoldayken kaymaz, üst üste binmez.
   const labels = camera.clone();
@@ -494,10 +501,10 @@ export async function create(box, reduce, fail, act, relayout) {
     }
     if (s.err && (!old || old !== s || errAt !== s.turn)) { errAt = s.turn; if (s.events.some(e => e.type === 'attempt')) gesture('emote-no'); }
     // görünür parçalar
-    shown = s.parts.length; const idx = i => s.done || i < Math.max(s.li, s.mend ?? 0) || s.parts.includes(R.LEVELS[i].id);
-    parts.forEach((p, i) => p.visible = i === 6 ? s.done || idx(6) : idx(i));
+    shown = s.parts.length; const top = built(s), idx = i => s.done || i <= top;
+    parts.forEach((p, i) => p.visible = i === 6 ? s.done || s.parts.includes(R.LEVELS[6].id) : idx(i));
     wreck.visible = !idx(0);
-    const inClaim = ['claim', 'verdict'].includes(s.step) && !s.port && !s.done;
+    const inClaim = ['claim', 'verdict', 'float', 'predict'].includes(s.step) && !s.port && !s.done;
     for (const id in depths) depths[id].visible = inClaim || s.step === 'release' || s.step === 'tune';
     flag.visible = !s.port && !s.done && !!s.flag && !!obj && s.step !== 'shape' && s.step !== 'winter' && !(s.step === 'observe' && q.kind === 'taka') && !(q.kind === 'ice' && s.step === 'observe');
     fallen.visible = !s.port && !s.done && s.step === 'observe' && !!s.claim && s.claim.flag !== q.result && q.kind === 'full' || (s.step === 'observe' && q.kind === 'same' && s.claim.flag !== q.result && !s.port && !s.done);
@@ -516,6 +523,10 @@ export async function create(box, reduce, fail, act, relayout) {
     loaded.forEach(w => w.visible = false);
     if (onScale) { const used = {}; s.blocks.forEach((g, i) => { used[g] = (used[g] || 0) + 1; const w = loaded.filter(x => x.userData.g === g)[used[g] - 1]; if (!w) return; w.visible = true; const a = i * 2.2 + .6, r = s.blocks.length === 1 ? 0 : .24; w.position.set(Math.cos(a) * r, -.66 + Math.floor(i / 5) * .18, Math.sin(a) * r); }); }
     lampOk.material.emissiveIntensity = onScale && R.sum(s.blocks) === q.m ? 1.6 : 0;
+    const work = bench3.update(s, q);
+    scale.visible = cyl.visible = trayBase.visible = !work; for (const w of tray) w.visible = !work;
+    for (const id of ORDER) if (id !== 'ice') items[id].visible = !work;
+    if (work) { jug.visible = jugBase.visible = cup.visible = miniCup.visible = items.ice.visible = rod.visible = ring.visible = halo.visible = false; }
     want = poseFor(s); if (!pose) pose = { ...want };
     if (reduce.matches) { pose = { ...want }; }
     cameraPose();
@@ -540,6 +551,7 @@ export async function create(box, reduce, fail, act, relayout) {
     const ray = rayAt(p); picked = null; drag = false;
     if (state.done) { picked = ORDER.map(id => items[id]).find(o => (o.visible || o === items.ice) && ray.intersectObject(o === items.ice ? miniCup : o, true).length); return; }
     if (state.port) return;
+    if (bench3.on) { picked = bench3.hit(ray); drag = picked === 'saw'; return; }
     if (state.step === 'balance') { const hit = ray.intersectObjects(tray, false)[0]; if (hit) { picked = hit.object; return; } }
     if (active) drag = ['pick', 'weigh', 'immerse', 'claim', 'verdict', 'release'].includes(state.step) && ray.intersectObject(active, true).length > 0;
     if (state.step === 'freeze' && ray.intersectObject(cup, true).length) picked = cup;
@@ -548,6 +560,7 @@ export async function create(box, reduce, fail, act, relayout) {
     if (!pointers.has(e.pointerId)) return;
     const old = pointers.get(e.pointerId), p = coords(e); pointers.set(e.pointerId, p);
     if (pointers.size === 2) zoom = clamp(z0 * gap() / Math.max(1, startDist), .8, 1.55);
+    else if (drag && bench3.on) { const id = bench3.markAt(rayAt(p)); if (id && id !== 'mark-' + state.mark) act(id); }
     else if (drag && state.step !== 'release') {
       const z = active.position.clone().project(camera).z;
       hand = V(p.x / box.clientWidth * 2 - 1, 1 - p.y / box.clientHeight * 2, z).unproject(camera);
@@ -559,7 +572,8 @@ export async function create(box, reduce, fail, act, relayout) {
   };
   canvas.onpointerup = e => {
     const p = coords(e), still = Math.hypot(p.x - origin.x, p.y - origin.y) < 15;
-    if (pointers.size === 1) {
+    if (pointers.size === 1 && bench3.on) { if (picked && still && picked !== 'saw') act(picked); }
+    else if (pointers.size === 1) {
       if (picked && still) { if (state.done) drop(picked); else if (picked === cup) act('freeze'); else act('add-' + picked.userData.add); }
       else if (drag && TAP[state.step]) { const t = targetFor(), xy = t && project(t[0], t[1], t[2], camera); if (still || t && Math.hypot(p.x - xy[0], p.y - xy[1]) < t[3]) { if (!still) active.position.copy(hand || active.position); act(TAP[state.step]); } }
     }
@@ -594,7 +608,7 @@ export async function create(box, reduce, fail, act, relayout) {
     buoys.forEach((b, i) => b.rotation.z = .08 * Math.sin(t * 1.3 + i));
     beacon.position.set(HOME.x, HOME.y - .26 - .014 * shown + .06 * Math.sin(t * .9), HOME.z); beacon.rotation.set(.025 * Math.sin(t * .8), .35, .03 * Math.cos(t * .7));
     wreck.position.x = HOME.x + .5 * Math.sin(t * .35); wreck.rotation.z = .95 + .1 * Math.sin(t);
-    if (state.port) { const p = parts[state.li], u = still ? 1 : clamp((now - partAt) / 900, 0, 1), k = ease(u); p.position.y = (1 - k) * 3.4 + (u < 1 ? 0 : Math.max(0, .12 * Math.sin((now - partAt - 900) / 90) * Math.exp(-(now - partAt - 900) / 300))); p.visible = u > 0; }
+    if (state.port && parts[state.li]) { const p = parts[state.li], u = still ? 1 : clamp((now - partAt) / 900, 0, 1), k = ease(u); p.position.y = (1 - k) * 3.4 + (u < 1 ? 0 : Math.max(0, .12 * Math.sin((now - partAt - 900) / 90) * Math.exp(-(now - partAt - 900) / 300))); p.visible = u > 0; }
     else parts.forEach(p => p.position.y = 0);
     pennant.rotation.y = .25 * Math.sin(t * 2.2);
     const goal = state.done ? 1 : state.port && state.li === 6 ? .62 : 0; dusk = still ? goal : mix(dusk, goal, 1 - Math.exp(-dt * 1.1));
@@ -611,7 +625,8 @@ export async function create(box, reduce, fail, act, relayout) {
     const goalTilt = -diff * .2; // sağ ağırsa sağ kol iner
     if (still) { tilt = goalTilt; tiltV = 0; } else { tiltV += ((goalTilt - tilt) * 42 - tiltV * 4.4) * dt; tilt += tiltV * dt; }
     beam.rotation.z = tilt; pans.forEach(p => p.rotation.z = -tilt); scale.updateMatrixWorld(true);
-    const clear = want === POSES.read; for (const id of ['apple', 'clay']) items[id].visible = active === items[id] || !clear; // silindirin önü açık kalsın
+    const clear = want === POSES.read; if (!bench3.on) for (const id of ['apple', 'clay']) items[id].visible = active === items[id] || !clear; // silindirin önü açık kalsın
+    bench3.tick(now, dt);
     // etkin cisim
     if (active) {
       const u = still ? 1 : clamp((now - at - delay) / 850, 0, 1), k = ease(u), o = active, h = height();
@@ -666,6 +681,7 @@ export async function create(box, reduce, fail, act, relayout) {
     ring.scale.setScalar(1 + .06 * Math.sin(t * 4));
     mixer.update(still ? 0 : dt);
     ada.rotation.y = -.42 + (want === POSES.tank || want === POSES.drop ? -.25 : 0) + .04 * Math.sin(1.65 * t);
+    claw.visible = rope.visible = !bench3.on; if (bench3.on) rod.visible = false;
     renderer.info.reset(); renderer.render(scene, camera);
     calls = renderer.info.render.calls; peak = Math.max(peak, calls); triangles = Math.max(triangles, renderer.info.render.triangles);
     if (!first) first = Math.round(performance.now());
