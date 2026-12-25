@@ -374,3 +374,13 @@ describe('Kelime Eşleştirme: elle yapılan yeni işler', () => {
     }
   });
 });
+
+describe('Kelime Eşleştirme: iz sürme ve kanıt', () => {
+  it('ipucu sözü en uzun seçenek olarak ele vermez; bütün seçenekler metindedir', () => {
+    for (const t of Object.values<any>(R.TASKS).filter((x) => x.hall === 'L19' || x.hall === 'L15')) {
+      const v = R.view(t.id);
+      for (const w of [v.clue.ok, ...v.clue.no]) expect(v.text, `${t.id} ${w}`).toContain(w);
+      if (t.hall === 'L19') expect(Math.max(...v.clue.no.map((w: string) => w.length)), t.id).toBeGreaterThan(v.clue.ok.length);
+    }
+  });
+});

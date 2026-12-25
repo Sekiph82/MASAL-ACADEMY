@@ -148,7 +148,7 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 .scene .pic svg { display: block; width: 58px; height: 58px; }
 .scene .say { font-size: 17px; white-space: nowrap; }
 #target:empty { display: none; }
-.word.basket { min-width: 96px; height: auto; padding: 4px 8px 6px; border-radius: 6px 6px 22px 22px; color: #fff6dc; background: repeating-linear-gradient(90deg, #a8703f 0 9px, #8b5a2a 9px 12px); box-shadow: inset 0 0 0 3px #e3b06a, 0 6px 12px rgba(0,0,0,.6); font-size: 19px; }
+.word.basket { min-width: 96px; height: auto; min-height: 50px; padding: 4px 8px 6px; border-radius: 6px 6px 22px 22px; color: #fff6dc; background: repeating-linear-gradient(90deg, #a8703f 0 9px, #8b5a2a 9px 12px); box-shadow: inset 0 0 0 3px #e3b06a, 0 6px 12px rgba(0,0,0,.6); font-size: 19px; }
 .word.desk { min-width: 80px; height: auto; padding: 0; background: none; box-shadow: none; } .word.desk img { width: max(60px, calc(var(--tile) * 1.4)); pointer-events: none; } .word.desk span { margin-top: -6px; padding: 2px 12px; border-radius: 9px; font-size: 19px; background: var(--gold); box-shadow: 0 3px 0 #8b5a2a; }
 .word.shut:not(.off) { color: transparent; background: linear-gradient(#8b5a2a, #5c3a1c); box-shadow: inset 0 0 0 3px #e3b06a, 0 5px 0 #3b2414; } .word.shut:not(.off)::after { content: "?"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 28px; color: #ffe9bd; }
 @media (max-height: 700px) and (orientation: landscape) { .scene { gap: 14px; } .scene .pic svg { width: 40px; height: 40px; } .scene .say { font-size: 15px; } .scene b { font-size: 15px; } }

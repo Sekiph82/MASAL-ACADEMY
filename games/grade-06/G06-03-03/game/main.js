@@ -198,7 +198,7 @@
     if (m === 'zincir') return { rule: t('rule.zincir.' + R.links(S, c).rel, { w: R.links(S, c).last }), target: '', lines: [[c.t, ...S.filled].join('  →  ') + '  →  ' + BLANK] };
     if (m === 'iz') return { rule: t(S.proof ? 'rule.iz2' : 'rule.iz1'), target: c.t, lines: [mark(c.text, c.t)] };
     if (m === 'pair' && c.text) return { rule: t('rule.repeat'), target: t('level.L14'), lines: [c.text.replace('{}', c.right)] };
-    if (m === 'pair') return { rule: t('rule.pair'), target: S.cargo ? t('rule.pair.has', { w: S.cargo.w }) : t('level.L07'), lines: [] };
+    if (m === 'pair') return { rule: t('rule.pair'), target: S.cargo ? t('rule.pair.has', { w: S.cargo.w }) : t('level.' + R.level(S).key), lines: [] };
     if (m === 'patch') return { rule: t(S.stage ? 'rule.patch2' : 'rule.patch1'), target: c.t, lines: [t('sign.original', { s: c.original }), ...(S.stage ? [t('sign.broken', { s: c.versions[c.bad].s.replace(new RegExp(c.versions[c.bad].patch, 'i'), BLANK) })] : S.order.map((v, i) => t('sign.patch', { n: i + 1, s: c.versions[v].s })))] };
     if (m === 'gate') return { rule: t('rule.gate'), target: `${c.a} · ${c.b}`, lines: [] };
     if (m === 'twin') return { rule: t('rule.twin'), target: c.t, lines: c.sentences.map((x, i) => t('sign.table', { n: i + 1, rel: t('rel.' + x.rel), s: sentenceWith(x, c.t) }) + (S.filled.includes(i) ? `  → ${x.word}` : '')) };
