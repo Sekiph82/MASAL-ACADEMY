@@ -2,7 +2,7 @@
 // Renkler saf bileşenlerdir; karanlıkta görünüş paint.js içindeki "yansıtılan × gelen" çarpımından çıkar.
 import { Group, Vector3 } from 'three';
 import { Forms, V, tau } from './assets/pip/forms.js';
-import { surface } from './assets/pip/route.js';
+import { centre, surface } from './assets/pip/route.js';
 
 export const LANES = [-2.06, 0, 2.06];
 const HEX = { kirmizi: 0xf20000, yesil: 0x00f200, mavi: 0x0000f2, beyaz: 0xf2f2f2, siyah: 0x050505, sari: 0xf2f200, camgobegi: 0x00f2f2, eflatun: 0xf200f2 };
@@ -27,8 +27,15 @@ const flat = `
   col=ink*(.8+.22*g);
 `;
 
+// Siyah her sahnede kapkara: ışık almaz, yansıtmaz. Kara pelerin ile siyah taş aynı gölgelendiriciyle çizilir.
+const inky = `col=vec3(.014)+(1.-night)*vec3(.07)*pow(1.-clamp(dot(n,V),0.,1.),2.);`;
+
 export function makeGates(paint) {
+  const marked = paint('uniform float mark;', { fog: false, raw: true });
+  marked.fragmentShader = marked.fragmentShader.replace('uniform float mark;', `${inky} col=mix(col,vec3(1.,0.,1.),mark);`).replace('void main() {', 'uniform float mark; void main() {');
+  marked.uniforms = { ...marked.uniforms, mark: { value: 0 } };
   const M = {
+    black: paint(inky, { fog: false, raw: true }),
     matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
     // Köprü kalasları gündüz koyu mavi cam olarak belirgindir; karanlıkta saydamlaşır.
@@ -50,7 +57,8 @@ export function makeGates(paint) {
     face([0, 0, 1], [1, 0, 0], [0, 1, 0]); face([0, 0, -1], [-1, 0, 0], [0, 1, 0]); face([1, 0, 0], [0, 0, -1], [0, 1, 0]);
     face([-1, 0, 0], [0, 0, 1], [0, 1, 0]); face([0, 1, 0], [1, 0, 0], [0, 0, -1]); face([0, -1, 0], [1, 0, 0], [0, 0, 1]);
   };
-  const stone = (c) => mesh('stone-' + c, 'matte', (f) => slab(f, .86, .2, 1.02, HEX[c]));
+  const skin = (c) => (c === 'siyah' ? 'black' : 'matte');
+  const stone = (c) => mesh('stone-' + c, skin(c), (f) => slab(f, .86, .2, 1.02, HEX[c]));
   const p = V();
   const put = (o, s, x, up = 0) => { surface(s, x, p); o.position.set(p.x, p.y + up, p.z); return o; };
 
@@ -71,14 +79,17 @@ export function makeGates(paint) {
     if (task.kind === 'which') task.rows.forEach((row, r) => { const set = ['taslak', 'kirmizi', 'yesil', 'mavi', 'beyaz'].map((c) => { const m = mesh('mid-' + c, 'matte', (f) => slab(f, 1.25, .22, 1.02, HEX[c] ?? 0x8f8c99)); put(m, st + 1.7 + r * 2.7, 0, -.12); m.userData.c = c; m.visible = c === 'taslak'; g.add(m); return m; }); parts.stones.push(set); spots['name-' + r] = { p: set[0].position.clone(), w: 2.5, d: 2, label: r + 1 }; });
     if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
     if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
-      const m = mesh('big-' + c, 'matte', (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
+      const m = mesh('big-' + c, skin(c), (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
     }
     if (task.kind === 'prism' || task.kind === 'planks') {
+      // Kalaslar kameraya dik durur: ekranda yatay görünür, dokunma çerçevesi tam üstlerine oturur.
+      const from = centre(st - 6, new Vector3()), to = centre(st + len + 6, new Vector3()), yaw = Math.atan2(from.x - to.x, from.z - to.z);
       for (let i = 0; i < 6; i++) {
         const s = st + .95 + i * 1.34, off = put(mesh('plank', 'pane', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
         // Beyaz kenar çıtaları gündüz kalasın yerini gösterir; yanan kalasla karışmasın diye ışıkta gizlenir.
         const rim = put(mesh('rim', 'matte', (f) => { for (const e of [-1, 1]) box(f, 0, 0, e * .55, 2.5, .09, .05, 0xf2f2f2); for (const e of [-1, 1]) box(f, e * 2.47, 0, 0, .07, .09, .55, 0xf2f2f2); }), s, 0, -.06);
-        on.visible = false; g.add(off, on, rim); parts.planks.push({ off, on, rim }); spot('plank-' + i, off, 4.6, 1.1, .1);
+        for (const o of [off, on, rim]) o.rotation.y = yaw;
+        on.visible = false; g.add(off, on, rim); parts.planks.push({ off, on, rim }); spot('plank-' + i, off, 5, 1.08, .1); spots['plank-' + i].yaw = yaw;
         const beam = mesh(`beam-${st}-${i}`, 'beam', (f) => { const a = put(new Group(), st - .5, -3.1, 2.35).position.clone(), b = off.position; f.grid(6, 1, (u, v) => f.point(a.x + (b.x + (u * 2 - 1) * 2.4 - a.x) * v, a.y + (b.y + .12 - a.y) * v, a.z + (b.z - a.z) * v, u, v, SPECTRUM[i])); });
         beam.visible = false; g.add(beam); parts.beams.push(beam);
       }
@@ -87,14 +98,14 @@ export function makeGates(paint) {
       g.add(put(prism, st - .5, -3.1, 2.35), put(post, st - .5, -3.1, 0));
     }
     if (task.kind === 'ice') task.options.forEach((c, i) => {
-      const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, 'matte', (f) => f.grid(30, 14, (u, v) => {
+      const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, skin(c), (f) => f.grid(30, 14, (u, v) => {
         const a = u * tau, k = (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (-1 / 6), t = Math.min(1, v * 1.8), drop = Math.max(0, v - .5) * 2;
         const w = .87 * k * t + .06 * drop * Math.sin(a * 6); f.point(w * Math.sin(a), .86 - drop * (.72 + .1 * Math.sin(a * 5)) - .05 * t, w * Math.cos(a), u, v, HEX[c]);
       }, true));
       body.position.y = .74; cloth.position.y = .74; m.add(body, cloth); put(m, st + 1.6, LANES[i]); g.add(m); parts.ice.push(m); spots['cloth-' + c] = { p: m.position.clone().add(new Vector3(0, .8, 0)), w: 2, tall: 1.9 };
       const pool = mesh('pool', 'ice', (f) => slab(f, 1, .03, .95, 0xffffff, 2.4)); put(pool, st + 1.6, LANES[i], .06); pool.scale.set(.01, 1, .01); g.add(pool); m.userData.pool = pool;
     });
-    if (task.sneak) {
+    if (window.GAME_RULES.owl(task)) {
       const perch = mesh('perch', 'wood', (f) => { f.stroke([[0, -.6, 0, .4], [.05, .5, 0, .3], [-.04, 1.5, 0, .27], [0, 1.72, 0, .34]], 0x7d5a40, { sides: 12 }); f.stroke([[0, 1.1, 0, .1], [.5, 1.4, .1, .07], [.8, 1.75, .1, .02]], 0x7d5a40, { sides: 7 }); });
       const owl = mesh('owl', 'flat', (f) => {
         f.oval([0, .62, 0], [.52, .66, .46], 0xb98a62, 0, 22); f.oval([0, .5, .16], [.4, .5, .36], 0xf0dfc2, 0, 18); f.oval([0, 1.2, .02], [.5, .42, .44], 0xc79a70, 0, 22);
@@ -104,7 +115,7 @@ export function makeGates(paint) {
       });
       const open = mesh('eyes', 'flat', (f) => { for (const e of [-1, 1]) { f.oval([e * .2, 1.24, .42], [.13, .13, .07], 0x241a14, 0, 14); f.oval([e * .2 + .04, 1.29, .48], [.035, .035, .02], 0xffffff, 0, 8); } });
       const shut = mesh('lids', 'flat', (f) => { for (const e of [-1, 1]) f.stroke([[e * .2 - .15, 1.25, .45, .012], [e * .2, 1.17, .49, .022], [e * .2 + .15, 1.25, .45, .012]], 0x3a281c, { sides: 5 }); });
-      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + len * .62, -4.3, 1.1); o.rotation.y = .5; perch.scale.set(1, .65, 1); g.add(put(perch, st + len * .62, -4.3, 0), o); spots.owl = { p: o.position.clone().add(new Vector3(0, 1.1, 0)), w: 1.6, tall: 2.2 }; Object.assign(parts, { owl: o, open, shut });
+      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; const ox = task.kind === 'sign' ? -4.9 : -4.3, os = task.kind === 'sign' ? st + 3 : st + len * .62; put(o, os, ox, 1.1); o.rotation.y = .5; perch.scale.set(1, .65, 1); g.add(put(perch, os, ox, 0), o); spots.owl = { p: o.position.clone().add(new Vector3(0, 1.1, 0)), w: 1.6, tall: 2.2 }; Object.assign(parts, { owl: o, open, shut });
     }
     if (task.kind === 'sign') {
       const board = mesh('board', 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * 3.3, -.4, -.1, .15], [e * 3.3, 2, -.1, .12], [e * 3.3, 4.6, -.1, .1]], 0x8a6242, { sides: 9 }); });
@@ -136,5 +147,13 @@ export function makeGates(paint) {
     return g;
   }
   function slabAt(f, x, y, z, w, h, d, tint) { const from = f.positions.length; slab(f, w, h, d, tint); for (let i = from; i < f.positions.length; i += 3) { f.positions[i] += x; f.positions[i + 1] += y; f.positions[i + 2] += z; } }
-  return { build, festival, HEX };
+  // Pırıl'ın kara pelerini: kulaklı başlığıyla her yerini örter; hiçbir rengi yansıtmaz.
+  function cloak() {
+    const f = new Forms(), rings = [[.02, .6], [.12, .62], [.45, .53], [.85, .42], [1.1, .36], [1.24, .29], [1.45, .39], [1.68, .35], [1.86, .2], [1.95, 0]];
+    f.grid(32, rings.length - 1, (u, v, i, j) => { const [y, r] = rings[j], a = u * tau, w = 1 + (j < 3 ? .07 * Math.cos(a * 7) : 0); f.point(r * w * Math.sin(a), y, r * w * Math.cos(a), u, v, 0x050505); }, true);
+    for (const e of [-1, 1]) f.stroke([[e * .16, 1.8, 0, .13], [e * .27, 2.1, 0, .12], [e * .36, 2.4, .02, .08], [e * .4, 2.55, .02, .01]], 0x050505, { sides: 10 });
+    const m = f.mesh(marked); m.userData.noShadow = true; m.frustumCulled = false; m.visible = false;
+    return m;
+  }
+  return { build, festival, cloak, marked, HEX };
 }
