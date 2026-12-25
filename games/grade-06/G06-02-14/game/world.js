@@ -175,7 +175,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     let best = null;
     for (const z of [1.15, 1, .9, .8, .72, .64, .56, .5, .44, .38]) {
       const pos = look.clone().addScaledVector(from, z); m.lookAt(pos, look, d.set(0, 1, 0)); rot.setFromRotationMatrix(m);
-      const rects = rectsAt(g, 0, 0, { pos, rot }), box = heroBox(g.st + g.len + 1.2, 0, .85);
+      const rects = rectsAt(g, 0, 0, { pos, rot }), box = heroBox(g.st + g.len + 1.5, 0, 1.15);
       for (const [id, o] of Object.entries(rects)) if (id.startsWith('stone')) { box[0] = Math.min(box[0], o.x - o.w / 2); box[1] = Math.min(box[1], o.y - o.h / 2 - 34); box[2] = Math.max(box[2], o.x + o.w / 2); box[3] = Math.max(box[3], o.y + o.h / 2 + 34); }
       if (!best || (box[2] - box[0] <= right - 24 && box[3] - box[1] <= bottom - top)) best = { pos, rot: rot.clone(), box };
     }
@@ -202,7 +202,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     g.fit = { z: best.z, lift: ((y0 + y1) / 2 - (top + bottom) / 2) / H, shift: ((x0 + x1) / 2 - right / 2) / W };
   }
   // Pırıl'ın geçitte duracağı yer: tamamı ekranda, hiçbir taşın, örtünün, etiketin ve düğmenin üstünde değil.
-  const UI = { path: [220, 90], planks: [330, 100], rays: [600, 250], clue: [930, 200], which: [930, 200], sign: [1000, 200], lamp: [720, 130], prism: [720, 130], ice: [330, 100] };
+  const UI = { path: [220, 90], planks: [330, 100], rays: [600, 250], clue: [930, 200], which: [930, 200], sign: [1000, 150], lamp: [720, 130], prism: [720, 130], ice: [330, 100] };
   const overlap = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
   function heroBox(s, x, k = 1) {
     const base = surface(s, x, V()), f = centre(s + 2.6, V()).sub(centre(s - 1.4, V())).setY(0).normalize(), r = V(-f.z, 0, f.x), box = [1e9, 1e9, -1e9, -1e9];
@@ -233,7 +233,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
         let cost = back * 500 + Math.abs(x) * 20 + (off + 1.35) * 30 + (x > 0 ? 60 : 0);
         for (const v of shots) {
           const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : 1), wide = box[2] - box[0], tall = box[3] - box[1];
-          cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * 2 + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
+          cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * (g.task.kind === 'sign' ? 8 : 2) + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
           for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks ? 400 : 4);
           for (const q of tags(g, rects)) cost += overlap(box, q) * 8;
         }
