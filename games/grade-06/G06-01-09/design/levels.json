@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "beats": [
+  {
+   "id": "G06-01-09-L01",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "basamak değeri"
+   ],
+   "goal": "Tezgâh açılıyor",
+   "minutes": 1.5
+  },
+  {
+   "id": "G06-01-09-L02",
+   "kind": "teach",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "kesir, söz, yüzlük kart"
+   ],
+   "goal": "Terazi ayarı",
+   "minutes": 2
+  },
+  {
+   "id": "G06-01-09-L03",
+   "kind": "test",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "Vitrin",
+   "minutes": 2.5
+  },
+  {
+   "id": "G06-01-09-L04",
+   "kind": "test",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K3"
+   ],
+   "newConcepts": [
+    "parçaları toplama"
+   ],
+   "goal": "Akşam pazarı",
+   "minutes": 2
+  }
+ ]
+}

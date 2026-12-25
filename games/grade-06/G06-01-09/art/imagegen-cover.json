@@ -1,0 +1,12 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-OYUNLAR/supermarket",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-09/art/drafts",
+ "jobs": [
+  {
+   "name": "cover.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, character or brand. Style: premium hand-painted 2D storybook game art, rich painterly shading, soft warm morning light from upper left, clean readable silhouettes, thin dark outlines, juicy saturated colours, for 11-12 year old players, friendly but not babyish. No text, no letters, no numbers, no logos, no watermark. Game cover, landscape 16:9: at a sunny neighbourhood market stall, a big open wooden crate overflowing with cheerful round fruit characters with expressive eyes (red apple, orange, lemon, plum, apricot, watermelon); two identical orange ones leap into each other in a bright juicy splash of light; a smiling greengrocer woman with a mustard headscarf and sage green apron claps behind the stall; striped awnings, a brass balance scale. Calm space in the upper third. No text, no letters, no numbers."
+  }
+ ],
+ "max_jobs": 8
+}

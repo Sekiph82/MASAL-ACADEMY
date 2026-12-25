@@ -1,0 +1,87 @@
+{
+  "id": "G06-01-09",
+  "subjectId": "MAT",
+  "title": "Süpermarket",
+  "topic": "Ondalık gösterim ve basamak değerleri",
+  "entry": "games/G06-01-09/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 Matematik s.74: hedef yalnız MAT.6.1.5 (ondalık basamak değerlerini onluk, yüzlük, binlik kesirlerle ilişkilendirme). MAT.6.1.7'ye yalnız değinilir (eş ağırlıkları ikiye katlama ve sepet toplamı; yüzde, çıkarma, çarpma, bölme ve dört işlem problemi yok); bu oyun onu karşıladığını iddia etmez. Öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-MAT-5"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-09-L01",
+      "title": "Tezgâh açılıyor",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-5"
+      ],
+      "errorCodes": [
+        "E_PLACE",
+        "E_OTHER",
+        "E_PART"
+      ]
+    },
+    {
+      "levelId": "G06-01-09-L02",
+      "title": "Terazi ayarı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-5"
+      ],
+      "errorCodes": [
+        "E_PLACE",
+        "E_OTHER",
+        "E_PART"
+      ]
+    },
+    {
+      "levelId": "G06-01-09-L03",
+      "title": "Vitrin",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-5"
+      ],
+      "errorCodes": [
+        "E_PLACE",
+        "E_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-09-L04",
+      "title": "Akşam pazarı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-5"
+      ],
+      "errorCodes": [
+        "E_PLACE",
+        "E_SUM"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_PLACE": "G06-01-09-L01",
+    "E_OTHER": "G06-01-09-L01",
+    "E_PART": "G06-01-09-L02",
+    "E_SUM": "G06-01-09-L04",
+    "E_ORDER": "G06-01-09-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "ga validate",
+      "phaser 4.3.0 / phaser.min.js (MIT, sha256 6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c)",
+      "phaserjs/examples Fruit Merge 2053b039d78d13e71168b3be589287e5631adfe7 (kod, MIT): Matter kasa, daire gövde, doğuş pop'u, parçacık → game/sahne.js"
+    ],
+    "customCodeRationale": "Game-Anything içinde fizikli birleştirme şablonu yok. Kasa fiziği ve efektler MIT lisanslı Phaser örneğinden uyarlandı; görsel, ses, yazı tipi ve adlar alınmadı. Kurallar (rules.js) motordan ayrı ve saftır."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

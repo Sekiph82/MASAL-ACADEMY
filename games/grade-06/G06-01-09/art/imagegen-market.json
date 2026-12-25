@@ -1,0 +1,12 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-OYUNLAR/supermarket",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-09/art/drafts",
+ "jobs": [
+  {
+   "name": "market.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, character or brand. Style: premium hand-painted 2D storybook game art, rich painterly shading, soft warm morning light from upper left, clean readable silhouettes, thin dark outlines, juicy saturated colours, for 11-12 year old players, friendly but not babyish. No text, no letters, no numbers, no logos, no watermark. Wide background painting 16:10 of a lively open-air neighbourhood market street in the morning seen from the front: striped red-and-cream and teal awnings across the top, wooden stalls with blurred colourful produce far left and far right, warm sandstone houses, hanging string bulbs, plane tree leaves, soft blue sky. The whole CENTER and lower half is calm, uncluttered, softly out of focus: a plain wooden stall counter at the bottom. No people, no animals, no readable writing, no signs with letters."
+  }
+ ],
+ "max_jobs": 8
+}
