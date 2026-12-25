@@ -1,6 +1,6 @@
 # Kristal Madeni — oyun tasarımı (ilk oynanabilir dilim)
 
-**Kazanım:** MAT.6.2.2 — "Sayı ve şekil örüntülerinin kuralını bulur ve yorumlar." (TYMM Matematik 2026-2027, s. 83; `G6-MAT-7`)
+**Kazanım:** MAT.6.2.2 — "Sayı ve şekil örüntülerinin kuralını bulur ve yorumlar." (TYMM Matematik 2026-2027, s. 83; `G6-MAT-10`)
 **Kapsam sınırı:** Kural sözle ve işlemle anlatılır ("4 ile başla, her adımda 3 ekle"; "4 + 9 × 3"). Harfli genel terim (3n + 1) yoktur; cebirsel ifade MAT.6.2.3'tür ve Robot Kodları oyununundur. Bilinmeyen nicelik (MAT.6.2.1) Denge Ustası'nındır. Çarpma kurallı örüntü proje seviye planından gelir (seviye 10–12); kazanım metni türü sınırlamaz, öğretmen onayı beklenir.
 
 ## Fantezi

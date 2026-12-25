@@ -195,7 +195,7 @@ describe('Kristal Madeni', () => {
 
   it('olaylar sözleşmeye uyar: her hata kodu seviyesinde ve onarım eşlemesinde', () => {
     const m = json('masal.json'), codes = new Map(m.levels.map((l: any) => [l.levelId, l.errorCodes]));
-    expect(m.outcomeIds).toEqual(['G6-MAT-7']);
+    expect(m.outcomeIds).toEqual(['G6-MAT-10']);
     for (const l of R.LEVELS) { expect(codes.get(l.id)).toEqual(l.errors); for (const e of l.errors) expect(m.errorToLevel[e]).toBeTruthy(); }
   });
 

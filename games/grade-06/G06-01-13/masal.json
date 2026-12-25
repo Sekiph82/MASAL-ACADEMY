@@ -8,7 +8,7 @@
   "curriculumStatus": "partially_verified",
   "curriculumNote": "MAT.6.2.2 (TYMM Matematik 2026-2027 s.83): 'Sayı ve şekil örüntülerinin kuralını bulur ve yorumlar.' Kural sözle ve işlemle anlatılır; harfli genel terim MAT.6.2.3 oyununa (Robot Kodları) bırakıldı. Çarpma kurallı örüntü proje seviye planından gelir; öğretmen onayı bekliyor.",
   "outcomeIds": [
-    "G6-MAT-7"
+    "G6-MAT-10"
   ],
   "levels": [
     {
@@ -16,7 +16,7 @@
       "title": "Işıyan Damar",
       "phase": "model",
       "outcomeIds": [
-        "G6-MAT-7"
+        "G6-MAT-10"
       ],
       "errorCodes": [
         "E_RULE",
@@ -34,7 +34,7 @@
       "title": "Şekiller ve Katlar",
       "phase": "guided",
       "outcomeIds": [
-        "G6-MAT-7"
+        "G6-MAT-10"
       ],
       "errorCodes": [
         "E_RULE",
@@ -52,7 +52,7 @@
       "title": "Kendi Lambanla",
       "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-7"
+        "G6-MAT-10"
       ],
       "errorCodes": [
         "E_RULE",
@@ -70,7 +70,7 @@
       "title": "Derin Sondaj",
       "phase": "guided",
       "outcomeIds": [
-        "G6-MAT-7"
+        "G6-MAT-10"
       ],
       "errorCodes": [
         "E_JUMPS",
@@ -84,7 +84,7 @@
       "title": "Tünel Kalasları",
       "phase": "transfer",
       "outcomeIds": [
-        "G6-MAT-7"
+        "G6-MAT-10"
       ],
       "errorCodes": [
         "E_JUMPS",
