@@ -114,7 +114,7 @@
       const all = BOARDS.has(lv.mech) ? s.tasks.slice(s.ti).map(view) : [t];
       list = all.flatMap((x) => [vw(x.a), vw(x.b)]);
       const lone = R.shuffle(all.flatMap((x) => x.lone || [])).filter((w, i, a) => a.indexOf(w) === i);
-      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : lv.mech === 'hafiza' ? 6 : t.text ? 5 : 4) - list.length)).map(vw));
+      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : lv.mech === 'hafiza' ? 9 : t.text ? 5 : 4) - list.length)).map(vw));
     } else if (t.mode === 'patch') {
       list = R.shuffle([0, 1]).map((v, i) => ({ w: `${i + 1}. yama: ${t.versions[v].patch}`, t: 'patch', k: 'p' + i, v }));
       s.order = list.map((o) => o.v);
