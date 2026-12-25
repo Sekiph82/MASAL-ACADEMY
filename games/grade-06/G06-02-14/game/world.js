@@ -251,8 +251,9 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     [old, gate, next].forEach(drop); old = gate = next = null; cuts(); U.cloak.value = 0; U.capeColor.value.set(.1, .62, .3);
     party = gates.festival(S.lanterns, S.blooms || [], st); scene.add(party); party.userData.st = st;
     place(st - 4.5, 0); surface(st, 0, focus); centre(st - 12, a); centre(st + 6, b); const dir = c.set(b.x - a.x, 0, b.z - a.z).normalize();
-    gatePos.copy(focus).addScaledVector(dir, -12.5); gatePos.y += 4.6; look.copy(focus); look.y += 2.1; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
-    view = reduced ? 1 : 0; viewTo = 1; U.lampColor.value.set(1, 1, 1); U.night.value = .25; liftTo = lift = .12; shiftTo = shift = 0;
+    // Sonuç kutusu alttadır: kamera geriden bakar ve görüntü yukarı alınır; fenerler de Pırıl da kutunun üstünde kalır.
+    gatePos.copy(focus).addScaledVector(dir, -17); gatePos.y += 6; look.copy(focus); look.y += 1.4; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
+    view = reduced ? 1 : 0; viewTo = 1; U.lampColor.value.set(1, 1, 1); U.night.value = .25; liftTo = lift = .2; shiftTo = shift = 0;
   }
   function calm() { if (party) { scene.remove(party); party = null; U.night.value = 0; } }
   function show(S) { // durum → sahne (anında)

@@ -30,18 +30,20 @@ Koş → geçitte dur → ışığı düşün → **zıpla** ya da kur → fener
 
 Baykuş korkutucu değildir: gördüğü herkese çok uzun masallar anlatır, Pırıl ise şenliğe geç kalmak istemez.
 
-Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletalı pelerin** giyer: ışığı soğuran taşta taştan ayırt edilemez, yansıtan taşta koyu bir şekil olarak görünür (beyaz tüy tek başına gizlenemez). Pelerinli geçitte yanlış taş çökmez; Pırıl üstünde kalır. Tabela ve gizlen-görün ilk kez 2. bölümde, azalan yardımla denenir.
+Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletalı pelerin** giyer: ışığı soğuran taşta taştan ayırt edilemez, yansıtan taşta koyu bir şekil olarak görünür (beyaz tüy tek başına gizlenemez). Taşa konunca Pırıl pelerinin altında büzülür (kulaklar yatık), silueti taşın çizgisinin içinde kalır; ayrılırken doğrulur. Pelerinli geçitte yanlış taş çökmez; Pırıl üstünde kalır. Tabela ve gizlen-görün ilk kez 2. bölümde, azalan yardımla denenir.
 
-## Akış (yaklaşık 7–9 dakika, 15 geçit)
-1. **Işık geri dönerse görünür** (örnek): beyaz ve kırmızı ışıkta iki yol, adım adım anlatım.
-2. **Fenerin sırları** (rehberli): yol, taş ustası, fener, prizma, kalaslar, buz. Üç ipucu.
+## Akış (yaklaşık 7–9 dakika, 16 geçit; aynı türden iki geçit art arda gelmez)
+1. **Işık geri dönerse görünür** (örnek): beyaz ışıkta yol, taş ustası, kırmızı ışıkta yol; adım adım anlatım.
+2. **Fenerin sırları** (rehberli): fener, yol, prizma, buz, gizlen-görün yolu, tabela (6 geçit). Üç ipucu. Kalas geçidi akıştan çıkarıldı; tek renkli ışık ve beyaz ışığın bileşenleri prizma geçidinde sorulur.
 3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, adı silinmiş taş, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
 4. **Yeni durumlar** (transfer): tabelalar, gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
 
 Tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya da "Tekrar çalış" seçilir. Ceza, can ve süre yoktur.
 
 ## Amaç ve final
-Her geçilen geçit bir **şenlik feneri** yakar (sol üstte sayılır). Oyunun sonunda bu fenerler yolun üstünde asılı görünür ve Pırıl şenlikte zıplar.
+Her geçilen geçit bir **şenlik feneri** yakar (sol üstte sayılır). Koşuda yakılan çiçekler de kendi ışık renginde bu fenerlere katılır. Kırmızı, yeşil ve mavi fenerde birer çiçek yakılırsa şenlikte havai fişek açar; yakılmazsa hiçbir şey kaybedilmez. Oyunun sonunda fenerler yolun üstünde asılı görünür ve Pırıl şenlikte zıplar.
+
+"Tekrar çalış" hatanın konusunun öğretildiği bölüme gider: taş ustası hataları 1., tabela ve pelerin hataları 2. bölüme.
 
 ## Yanlış karar
 Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür geçitlerde Pırıl geçidin önünde bekler. Neden, çizimle ve sözle yandaki kartta gösterilir; kart sahnedeki kanıtı örtmez. Örnek ve rehberli bölümlerde yalnız yanlış sıranın taşları karışır, geçilen sıralar korunur. Bağımsız ve transfer bölümlerinde aynı konudan farklı verili yeni bir geçit gelir.
@@ -53,7 +55,7 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 - Buz geçidinde örtüler aynı kumaş, aynı kalınlık ve aynı ışıktadır; yalnız renkleri farklıdır.
 
 ## Rahatlık
-Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Ses kapatma, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
+Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Efekt ve müzik için ayrı düğme, sesli okuma için ayrı düğme, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
 
 ## Seçim nesnenin üstünde
 Not, taş, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.

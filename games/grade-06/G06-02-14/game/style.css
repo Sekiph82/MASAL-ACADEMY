@@ -93,6 +93,6 @@ body.side .hint{font-size:18px;padding:8px 12px}
 .spot.mark{align-items:center;border:3px solid var(--gold)!important}.spot.mark .tag{margin:0;background:var(--gold);color:var(--ink);white-space:pre;text-align:center;line-height:1.15;padding:3px 10px;border-radius:14px}
 @media (max-height:640px){body:not(.side) #dock .row{flex-wrap:wrap;row-gap:6px}}
 #lanterns .goals{display:flex;gap:6px;margin-top:5px}#lanterns .goals i{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;box-sizing:border-box}#lanterns .goals i.on{background:currentColor;box-shadow:0 0 8px currentColor}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:1}#fx[hidden]{display:none}#fx i{position:absolute;width:0;height:0;animation:burst 2.4s ease-out infinite backwards}#fx b{position:absolute;width:6px;height:34px;left:-3px;top:-84px;transform-origin:3px 84px;border-radius:4px;background:linear-gradient(currentColor,transparent);box-shadow:0 0 10px currentColor}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}#fx[hidden]{display:none}#fx i{position:absolute;width:0;height:0;animation:burst 2.4s ease-out infinite backwards}#fx b{position:absolute;width:10px;height:44px;left:-5px;top:-94px;transform-origin:5px 94px;border-radius:5px;background:linear-gradient(#fff,currentColor 45%,transparent);box-shadow:0 0 14px 3px currentColor}
 @keyframes burst{0%{scale:.1;opacity:0}12%{opacity:1}70%{scale:1;opacity:1}100%{scale:1.15;opacity:0}}
 @media (prefers-reduced-motion:reduce){#fx i{animation:none}}
