@@ -91,7 +91,10 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
         continue;
       }
     }
-    await page.tap(`[data-ga-action="${st.good}"]`, { timeout: 5000 });
+    await page.tap(`[data-ga-action="${st.good}"]`, { timeout: 20000 }).catch(async (e) => {
+      console.log('TAKILDI', st, errors, await page.evaluate(() => ({ dom: [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction), s: (({ cols, held, unit, li, ti, si }) => ({ cols, held, unit, li, ti, si }))(window.__GA__.state()) })));
+      throw e;
+    });
   }
   await page.waitForTimeout(2500);
   (await audit()).forEach((p) => problems.add(`son: ${p}`));

@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "pull"
+    "firstAction": "pull-6"
   },
   "firstlook": {
     "tr": {

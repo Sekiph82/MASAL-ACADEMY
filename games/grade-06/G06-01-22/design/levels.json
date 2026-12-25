@@ -1,25 +1,65 @@
 {
   "version": 1,
-  "levels": [
+  "beats": [
     {
       "id": "L01",
       "title": "Antrenman defteri",
-      "phase": "model"
+      "phase": "model",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Atışı kaydetme",
+        "Eşit atışta karşılaştırma"
+      ],
+      "goal": "Antrenman defteri",
+      "minutes": 4
     },
     {
       "id": "L02",
       "title": "Eşit atış",
-      "phase": "guided"
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Atış sayısını eşitleme"
+      ],
+      "goal": "Eşit atış",
+      "minutes": 4
     },
     {
       "id": "L03",
       "title": "Seri kuleleri",
-      "phase": "guided"
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Eşit paylaşım",
+        "Aritmetik ortalama"
+      ],
+      "goal": "Seri kuleleri",
+      "minutes": 4
     },
     {
       "id": "L04",
       "title": "Son saniye",
-      "phase": "independent"
+      "phase": "independent",
+      "kind": "combine",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Son saniye",
+      "minutes": 4
     }
   ]
 }

@@ -65,5 +65,5 @@ for col, name in enumerate(['shout', 'think']):
 
 hall = Image.open(src / 'hall.png').convert('RGB')
 hall.save(out / 'hall.webp', quality=86, method=6)
-(out / 'art.js').write_text('window.TM_ART = ' + json.dumps(meta) + ';\n', encoding='utf-8')
+(out / 'art.js').write_text('window.TM_ART = ' + json.dumps(meta) + ';\n', encoding='utf-8', newline='\n')
 print('ok', len(list(out.glob('*.webp'))))

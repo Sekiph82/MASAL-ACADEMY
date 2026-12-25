@@ -7,7 +7,7 @@
   const world = $('world'), canvas = $('court'), g = canvas.getContext('2d'), board = $('board'), controls = $('controls');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)'), P = R.PLAYERS, fmt = R.fmt;
   const storeKey = 'takim-menajeri-v1';
-  let paused = false, muted = params.has('mute'), flight = null, shownSeq = 0, drag = null, queued = false, saveTimer, netSway = 0, shownReplay = 0;
+  let paused = false, muted = params.has('mute'), flight = null, shownSeq = 0, drag = null, queued = false, saveTimer, netSway = 0, shownReplay = 0, breath = 0;
 
   // ---- görseller (paket içinde; yoksa kanvas düz biçimle çizer)
   const load = (src) => { const i = new Image(); i.onload = () => draw(); i.src = src; return i; };
@@ -56,17 +56,25 @@
     if (st.k === 'last' || st.k === 'say') return S.chosen;
     return null;
   }
+  // Salon sabit: boyutu ya da görseli değişmedikçe bir kez çizilip kopyalanır (tablette akıcılık).
+  let hallCache = null, hallKey = '';
   function drawHall() {
-    const { w, h } = view, floorTop = sy(R.COURT.floorY - 78);
-    if (ok(art.hall)) {
-      const i = art.hall, line = 0.79 * i.naturalHeight;
-      const k = Math.max(w / i.naturalWidth, floorTop / line, (h - floorTop) / (i.naturalHeight - line));
-      g.drawImage(i, (w - i.naturalWidth * k) / 2, floorTop - line * k, i.naturalWidth * k, i.naturalHeight * k);
-    } else { g.fillStyle = '#f2e2bd'; g.fillRect(0, 0, w, h); g.fillStyle = '#c98c4a'; g.fillRect(0, floorTop, w, h - floorTop); }
-    // saha çizgileri (kodla: konum benzetimle aynı)
-    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 4 * view.s;
-    g.beginPath(); g.moveTo(sx(330), floorTop + 4); g.lineTo(sx(270), h); g.stroke();
-    g.beginPath(); g.ellipse(sx(1044), sy(R.COURT.floorY), 170 * view.s, 34 * view.s, 0, 0, Math.PI * 2); g.stroke();
+    const key = `${canvas.width}x${canvas.height}:${ok(art.hall)}`;
+    if (key !== hallKey) {
+      hallKey = key; hallCache = document.createElement('canvas'); hallCache.width = canvas.width; hallCache.height = canvas.height;
+      const c = hallCache.getContext('2d'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      const { w, h } = view, floorTop = sy(R.COURT.floorY - 78);
+      if (ok(art.hall)) {
+        const i = art.hall, line = 0.79 * i.naturalHeight;
+        const k = Math.max(w / i.naturalWidth, floorTop / line, (h - floorTop) / (i.naturalHeight - line));
+        c.drawImage(i, (w - i.naturalWidth * k) / 2, floorTop - line * k, i.naturalWidth * k, i.naturalHeight * k);
+      } else { c.fillStyle = '#f2e2bd'; c.fillRect(0, 0, w, h); c.fillStyle = '#c98c4a'; c.fillRect(0, floorTop, w, h - floorTop); }
+      // saha çizgileri (kodla: konum benzetimle aynı)
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 4 * view.s;
+      c.beginPath(); c.moveTo(sx(330), floorTop + 4); c.lineTo(sx(270), h); c.stroke();
+      c.beginPath(); c.ellipse(sx(1044), sy(R.COURT.floorY), 170 * view.s, 34 * view.s, 0, 0, Math.PI * 2); c.stroke();
+    }
+    g.drawImage(hallCache, 0, 0, view.w, view.h);
   }
   function drawHoop(front) {
     const H = R.COURT.hoop, s = view.s;
@@ -104,7 +112,7 @@
   function drawPlayer(id, x, pose, scale = 1) {
     const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = sy(R.COURT.floorY + 6), k = worldPerPx(id) * view.s * scale;
     g.fillStyle = 'rgba(40,20,5,.22)'; g.beginPath(); g.ellipse(sx(x), feet - 4, 62 * view.s * scale, 12 * view.s * scale, 0, 0, 7); g.fill();
-    if (ok(img) && m) g.drawImage(img, sx(x) - m.cx * k, feet - m.h * k, m.w * k, m.h * k);
+    if (ok(img) && m) g.drawImage(img, sx(x) - m.cx * k, feet - m.h * k * (1 + 0.012 * breath), m.w * k, m.h * k * (1 + 0.012 * breath));
     else { g.fillStyle = '#f28c28'; g.fillRect(sx(x) - 30 * view.s, sy(P[id].y), 60 * view.s, feet - sy(P[id].y)); }
   }
   function draw() {
@@ -139,6 +147,15 @@
     }
     drawHoop(true);
   }
+
+  // Bekleyen sahada küçük bir canlılık: nefes alma. Hareket azaltma açıksa durur.
+  let lastIdle = 0;
+  const idle = (now) => {
+    requestAnimationFrame(idle);
+    if (paused || flight || drag || reduced.matches || params.has('fast') || now - lastIdle < 120) return;
+    lastIdle = now; breath = Math.sin(now / 480); draw();
+  };
+  requestAnimationFrame(idle);
 
   // ---- atış uçuşu
   function startFlight() {
@@ -407,15 +424,17 @@
       for (const k of S.task.says) btn(col, `say-${k}`, t(`say.${k}.${m.made ? 'in' : 'out'}`));
     }
 
-    if (legal.has('hint')) { const b = btn(controls, 'hint', t('hint'), 'side'); b.title = t('hint'); }
+    // Boş geçiş: süre yok, çocuk düşünebilir.
+    if (legal.has('listen')) btn(controls, 'listen', t('think'), 'side');
+    if (legal.has('hint')) { const b = btn(controls, 'hint', t('hint'), 'side'); b.title = t('hint'); if (legal.has('listen')) b.style.marginLeft = '0'; }
     board.scrollTop = scroll;
-    // ilk ekranda tek yönlendirme işareti (onboarding)
-    if (S.li === 0 && S.ti === 0 && !S.shotSeq) $('goal').dataset.gaPrompt = 'pull'; else delete $('goal').dataset.gaPrompt;
     draw();
   }
 
   function powerStrip() {
-    el(controls, 'span', t('powerLabel'), 'label');
+    const label = el(controls, 'span', t('powerLabel'), 'label');
+    // ilk ekranda tek yönlendirme işareti: güç düğmelerinin yanında
+    if (K.S.li === 0 && K.S.ti === 0 && !K.S.shotSeq) { label.textContent = t('firstPull'); label.dataset.gaPrompt = 'pull'; label.dataset.gaLabelFor = 'pull-6'; }
     for (let k = 1; k <= R.PULLS; k++) {
       const b = btn(controls, `pull-${k}`, '', 'notch', t('pull', { n: k }));
       const bar = el(b, 'i'); bar.style.height = `${6 + k * 3}px`; el(b, 'span', String(k));
