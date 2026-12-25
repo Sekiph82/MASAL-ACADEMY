@@ -18,7 +18,9 @@ TITLES = {
     10: 'Üçgen Parsel: İkizini Ekle, Yarısını Al', 11: 'Paralel Yollar: Aynı Yükseklik', 12: 'VAKA 2 — Rıhtım Günü',
     13: 'İki Yol Masası: Topla mı, Çıkar mı?', 14: 'Kaplama Siparişi: Kaç Kutu, Kaç Rulo?', 15: 'Yöntem Atlası: Stratejiyi Taşı',
     16: 'Genelleme Kulesi: Her Zaman mı, Bazen mi?', 17: 'VAKA 3 — Kasaba Festivali Meydanı', 18: 'Onarım Atölyesi',
-    19: 'Bağımsız Akademik Sınav', 20: 'MEB Değerlendirme Yuvaları', 21: 'Çizim Masası: Parselini Kendin Çiz', 22: 'Sınır İpi: Adil Paylaşım', 23: 'Biçim Atölyesi: Aynı Alan, Başka Biçim', 24: 'Usta Masası: İki Yol ve Düzeltme'}
+    19: 'Bağımsız Akademik Sınav', 20: 'MEB Değerlendirme Yuvaları', 21: 'Atölye 1 — Depo ve Otopark', 22: 'Atölye 2 — Bahçe Siparişleri',
+    23: 'Atölye 3 — Çiçeklik ve Sebze Tarhı', 24: 'Atölye 4 — Çadır ve Köşe Yolu', 25: 'Atölye 5 — Rampa ve Girinti',
+    26: 'Atölye 6 — Kıyı Siparişleri', 27: 'Atölye 7 — Teras ve Kale', 28: 'Atölye 8 — Flama ve Son Hazırlık'}
 KIND_TR = {'atolye': 'Yeni iş atölyesi', 'tam': 'tam seviye', 'vaka': 'vaka', 'onarim': 'onarım', 'sinav': 'sınav', 'yuva': 'yuva'}
 PHASE_TR = {'model': 'Model (Ayla gösterir)', 'guided': 'Rehberli', 'guided_faded': 'Azalan yardım', 'diagnostic': 'Denetim Masası',
             'independent': 'Bağımsız', 'transfer': 'Transfer (Proje Masası)', 'case': 'Vaka', 'repair': 'Onarım', 'exam': 'Sınav',
@@ -160,6 +162,8 @@ def main():
     for lvl in sorted({*V.LEVELS, SLOT_LEVEL}):
         kind = V.LEVELS[lvl][0] if lvl in V.LEVELS else 'yuva'
         ids = [t['id'] for t in tasks if t['level'] == lvl]
+        if lvl in V.LEVELS and isinstance(V.LEVELS[lvl][1], tuple):  # karışık atölye: oynanış sırası listedeki sıra
+            ids = [f'{i:03d}' for i in V.LEVELS[lvl][1]]
         levels.append({'level': lvl, 'title': TITLES[lvl], 'kind': kind, 'codes': sorted({c for t in tasks if t['level'] == lvl for c in t['outcomes']}),
                        'components': sorted({c for t in tasks if t['level'] == lvl for c in t['components']}),
                        'errorCodes': sorted({c for t in tasks if t['level'] == lvl for c in V.codes_in(t.get('interaction') or {})}),
@@ -208,6 +212,8 @@ def main():
             L.append('- Etkileşim (cevap anahtarı):')
             L += ['  ' + x for x in node_md(t['interaction'])]
             L.append(f'- Çözüm: {t["solution"]}')
+            for i, v in enumerate(t.get('variants', []), 1):
+                L.append(f'- Yeniden ölçüm {i}: {v["question"]} _({v["solution"]})_')
             if t['rubric']:
                 L.append('- Rubrik: ' + ' · '.join(t['rubric']))
             if t['hints']:
@@ -226,7 +232,7 @@ def main():
          'Kurallar, kapsam ve çakışma tablosu: [SPEC.md](SPEC.md). Bütün cevaplar kodla hesaplandı (`validate.py`); '
          'öğretmen incelemesi ve öğrenci denemesi **yapılmadı**.', '',
          '**Sahip kontrolü için (SPEC §8):** (1) MAT.6.4.1 birincil sahipliği bu oyunda, Köprü Mühendisi uzunluk tarafında kalsın mı; '
-         '(2) L13–L16 strateji/genelleme seviyeleri 6. sınıf için uygun zorlukta mı; (3) 117 özgün görev yeterli mi (165 bütçenin altında); '
+         '(2) L13–L16 strateji/genelleme seviyeleri 6. sınıf için uygun zorlukta mı; (3) 165 özgün görevin zorluk sırası uygun mu; '
          '(4) pilot 3D dilimin 5 seviyesi L1, L4, L5, L6\'ya eşlendi — uygun mu.', '']
     for lv in levels:
         S += [f'## L{lv["level"]} · {lv["title"]}',

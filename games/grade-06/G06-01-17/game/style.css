@@ -224,3 +224,9 @@ html[data-exam="1"] #belt { display: none; }
 #meb .meb-go:disabled { opacity: .5; }
 #end-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 #map-list { max-height: 54vh; }
+/* çizim tahtası: ölçü satırları (− ölçü +) */
+.dimrow { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; text-align: center; font: 700 18px var(--ga-font); }
+#notebook .dimrow .key { min-height: 48px; font-size: 24px; }
+#meb .abcd.key { background: #c8e6c9; border-color: #1b5e20; color: #14401a; min-height: 48px; }
+
+@media (orientation: landscape) and (max-width: 1180px) { html[data-exam="1"] #feedback { bottom: 76px; } } /* sınavda araç çubuğu tek satır: yazı gönder düğmesinin üstüne çıkmasın */

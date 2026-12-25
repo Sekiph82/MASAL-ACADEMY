@@ -216,7 +216,10 @@ LEVELS = {  # level: (tür, ilk id, görev sayısı, izinli bileşenler, bölüm
     16: ('tam', 89, 6, _c('2c 3ğh'), 'C'),
     17: ('vaka', 95, 5, _c('1c 2b 3abcçdefgğh'), 'C'), 18: ('onarim', 100, 6, _c(ALLC), 'C'), 19: ('sinav', 106, 12, _c(ALLC), 'C'),
     # yeni iş atölyeleri (design/YENI_ISLER.md): oyunda sınavdan önce oynanır
-    21: ('atolye', 133, 12, _c(ALLC), 'D'), 22: ('atolye', 145, 12, _c(ALLC), 'D'), 23: ('atolye', 157, 12, _c(ALLC), 'D'), 24: ('atolye', 169, 12, _c(ALLC), 'D'),
+    # atölyeler karışıktır: görev kimlikleri sıralı değil, listeyle verilir
+    **{lvl: ('atolye', ids, 6, _c(ALLC), 'D') for lvl, ids in {
+        21: (133, 145, 175, 134, 146, 176), 22: (135, 147, 136, 148, 177, 137), 23: (157, 150, 169, 140, 158, 154), 24: (159, 151, 170, 143, 180, 160),
+        25: (161, 155, 171, 139, 162, 152), 26: (163, 156, 172, 142, 178, 164), 27: (165, 153, 173, 144, 179, 166), 28: (167, 149, 174, 138, 168, 141)}.items()},
 }
 MEB_LEVEL, MEB_IDS = 20, (118, 132)
 TEACHING = {l for l, v in LEVELS.items() if v[0] in ('tam', 'onarim')}
@@ -280,6 +283,92 @@ class Report:
 
     def w(self, tid, msg):
         self.warnings.append(f'[{tid}] {msg}')
+
+
+BOARD_X0 = {'rect': 0, 'tri': 4, 'para': 4}  # çizim tahtasında tabanın sol ucu (tepe sola da taşabilsin)
+
+
+def sketch_of(p):
+    if p['shape'] == 'rect':
+        return (p['w'], p['h'], 0)
+    return (p['b'], p['h'], 1 if p['shape'] == 'tri' else round((p['s'] ** 2 - p['h'] ** 2) ** 0.5) if p['s'] > p['h'] else 0)
+
+
+def design_solutions(p, area, cons, board):
+    """Tahtadaki bütün köşe yerleşimleri taranır; alan köşe koordinatlarından (ayakkabı bağı) hesaplanır."""
+    shape, (W, H), x0 = p['shape'], board, BOARD_X0[p['shape']]
+    out = set()
+    for b in range(1, W - x0 + 1):
+        for h in range(1, H + 1):
+            shifts = [0] if shape == 'rect' else range(-x0, W - x0 + 1 - (b if shape == 'para' else 0))
+            for sh in shifts:
+                if shape == 'rect':
+                    pts = [(0, 0), (b, 0), (b, h), (0, h)]
+                elif shape == 'tri':
+                    pts = [(0, 0), (b, 0), (sh, h)]
+                else:
+                    pts = [(0, 0), (b, 0), (sh + b, h), (sh, h)]
+                got = abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]))) / 2
+                if got != area:
+                    continue
+                lock = cons.get('lock')
+                if lock and (b if lock in ('w', 'b') else h) != p[lock]:
+                    continue
+                checks = {'square': b == h, 'twice': max(b, h) == 2 * min(b, h), 'maxSide': max(b, h) <= cons.get('maxSide', 0),
+                          'minSide': min(b, h) >= cons.get('minSide', 0), 'maxDiff': abs(b - h) <= cons.get('maxDiff', 0),
+                          'notSame': sorted((b, h)) != sorted(cons.get('notSame', [])), 'differ': True, 'lock': True,
+                          'right': sh in (0, b), 'obtuse': sh < 0 or sh > b, 'slanted': sh != 0}
+                if all(checks[k] for k in cons):
+                    out.add((b, h, sh))
+    return out
+
+
+def check_variants(r, t):
+    """Yeniden ölçüm varyantları asıl görevle aynı işi yapar: aynı adım türleri ve koşullar, yeni sayılar, çözülebilir."""
+    tid, seen = t['id'], {norm(t['question'])}
+    shape_of = lambda inter: [(n['type'], n.get('line'), tuple(sorted(n.get('cons', {}))), bool(n.get('other'))) for n in walk(inter) if n['type'] != 'adimli']
+    for k, v in enumerate(t.get('variants', []), 1):
+        name = f'{tid}-v{k}'
+        if shape_of(v['interaction']) != shape_of(t['interaction']):
+            r.e(name, 'varyant asıl görevle aynı işi ölçmüyor')
+        if norm(v['question']) in seen:
+            r.e(name, 'varyant sorusu yinelenmiş')
+        seen.add(norm(v['question']))
+        if len(v['question'].split()) > 40:
+            r.e(name, 'soru 40 sözcükten uzun')
+        for b in BANNED:
+            if re.search(b, v['question'] + ' ' + v['solution']):
+                r.e(name, f'yasaklı ifade {b}')
+        for n in walk(v['interaction']):
+            p = v['plots'].get(n.get('plot'))
+            if n['type'] == 'tasarla':
+                sols = design_solutions(p, n['area'], n.get('cons', {}), n['board'])
+                if not sols or sketch_of(p) in sols:
+                    r.e(name, 'tasarla: çözüm yok ya da taslak zaten doğru')
+            elif n['type'] == 'bol':
+                part, span = part_fn(p, n['line'])
+                sols = [q for q in range(1, span) if part(q) == n['area']]
+                if len(sols) != 1 or sols == [1]:
+                    r.e(name, f'bol: tek ip yeri yok ({sols})')
+            elif n['type'] == 'sayi' and ev(n['expr'], make_env(v['plots'])) != n['answer']:
+                r.e(name, f"sayi: {n['expr']} ≠ {n['answer']}")
+
+
+def part_fn(p, line):
+    if line == 'slant':
+        return (lambda k: k * p['h']), p['b']
+    if line == 'apex':
+        return (lambda k: k * p['h'] / 2), p['b']
+
+    def col(i):
+        low = p['shape'] == 'L' and i >= p['w'] - p['nw'] or p['shape'] == 'U' and p['nx'] <= i < p['nx'] + p['nw']
+        return p['h'] - p['nh'] if low else p['h']
+
+    def row(j):
+        return p['w'] if p['shape'] == 'rect' or j < p['h'] - p['nh'] else p['w'] - p['nw']
+    if line == 'v':
+        return (lambda k: sum(col(i) for i in range(k))), p['w']
+    return (lambda k: sum(row(j) for j in range(k))), p['h']
 
 
 def walk(inter):
@@ -569,19 +658,13 @@ def check_node(r, tid, node, ctx):
             ctx['sig'].append(('uzat', sig_of(p), tuple(node['to'][k] for k in keys)))
         elif t == 'tasarla':  # ölçüye ve koşula göre çizim: en az bir doğru ölçü var, taslak doğru değil
             p = P[node['plot']]
-            keys = ('w', 'h') if p['shape'] == 'rect' else ('b', 'h')
-            A, cons, mx = node['area'], node.get('cons', {}), node['max']
-            area = (lambda a, b: a * b / 2) if p['shape'] == 'tri' else (lambda a, b: a * b)
-            tests = {'square': lambda d, v: d[0] == d[1], 'twice': lambda d, v: max(d) == 2 * min(d), 'maxSide': lambda d, v: max(d) <= v,
-                     'minSide': lambda d, v: min(d) >= v, 'maxDiff': lambda d, v: abs(d[0] - d[1]) <= v, 'notSame': lambda d, v: sorted(d) != sorted(v),
-                     'differ': lambda d, v: True, 'lock': lambda d, v: d[keys.index(v)] == p[v]}
-            sols = [d for d in ((a, b) for a in range(1, mx[0] + 1) for b in range(1, mx[1] + 1))
-                    if area(*d) == A and all(tests[k](d, v) for k, v in cons.items())]
+            A, cons = node['area'], node.get('cons', {})
+            sols = design_solutions(p, A, cons, node['board'])
             if not sols:
-                r.e(tid, f'tasarla: {A} m² ve koşulları veren ölçü yok')
-            if (p[keys[0]], p[keys[1]]) in sols:
+                r.e(tid, f'tasarla: {A} m² ve koşulları veren çizim yok')
+            if sketch_of(p) in sols:
                 r.e(tid, 'tasarla: taslak zaten doğru çizim')
-            if cons.get('differ') and len({tuple(sorted(d)) for d in sols}) < 2:
+            if cons.get('differ') and len({tuple(sorted(d[:2])) for d in sols}) < 2:
                 r.e(tid, 'tasarla differ: iki farklı biçim yok')
             if 'expr' in node and ev(node['expr'], env) != A:
                 r.e(tid, f'tasarla: expr {node["expr"]} ≠ {A}')
@@ -593,18 +676,7 @@ def check_node(r, tid, node, ctx):
         elif t == 'bol':  # sınır ipi: istenen parça alanını tam olarak bir ip yeri verir
             p = P[node['plot']]
             line, A = node['line'], node['area']
-            if line == 'slant':
-                part, span = (lambda k: k * p['h']), p['b']
-            elif line == 'apex':
-                part, span = (lambda k: k * p['h'] / 2), p['b']
-            else:
-                def col(i):
-                    low = p['shape'] == 'L' and i >= p['w'] - p['nw'] or p['shape'] == 'U' and p['nx'] <= i < p['nx'] + p['nw']
-                    return p['h'] - p['nh'] if low else p['h']
-                def row(j):
-                    return p['w'] if p['shape'] == 'rect' or j < p['h'] - p['nh'] else p['w'] - p['nw']
-                part = (lambda k: sum(col(i) for i in range(k))) if line == 'v' else (lambda k: sum(row(j) for j in range(k)))
-                span = p['w'] if line == 'v' else p['h']
+            part, span = part_fn(p, line)
             sols = [k for k in range(1, span) if part(k) == A]
             if len(sols) != 1 or sols == [1]:
                 r.e(tid, f'bol: tek ve başlangıçtan farklı bir ip yeri olmalı ({sols})')
@@ -736,10 +808,11 @@ def check_task(r, t, part):
         r.e(tid, f'seviye {lvl} yok')
         return None
     kind, first, count, comps, lpart = LEVELS[lvl]
-    if not re.fullmatch(r'\d{3}', tid) or not 0 <= int(tid) - first < count:
-        r.e(tid, f'id seviye {lvl} aralığında değil ({first:03d}–{first + count - 1:03d})')
+    allowed = first if isinstance(first, tuple) else range(first, first + count)
+    if not re.fullmatch(r'\d{3}', tid) or int(tid) not in allowed:
+        r.e(tid, f'id seviye {lvl} görev listesinde değil')
         return None
-    idx = int(tid) - first
+    idx = list(allowed).index(int(tid))
     if part and lpart != part:
         r.e(tid, f'seviye {lvl} bölüm {lpart}, dosya {part}')
     ph = t['phase']
@@ -911,6 +984,8 @@ def validate(paths, partial=False):
                 r.e(f'L{MEB_LEVEL}', f'tasks.json içinde 15 MEB yuvası olmalı ({len(slots)})')
         for t in tasks:
             info = check_task(r, t, part)
+            if t.get('variants'):
+                check_variants(r, t)
             if info:
                 infos.append(info)
     ids = [i['id'] for i in infos]

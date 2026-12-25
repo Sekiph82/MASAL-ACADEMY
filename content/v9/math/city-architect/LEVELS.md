@@ -1,6 +1,6 @@
 # Şehir Mimarı (G06-01-17) — seviyeler ve görevler (tam)
 
-24 seviye · 180 görev (165 özgün + 15 MEB yuvası). Kaynak: [MAT.6.4.1–6.4.3](https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf) s. 95–100 (sha256 `75f52f93672c…`). Şartname: [SPEC.md](SPEC.md). Kısa liste: [LEVEL_LISTESI.md](LEVEL_LISTESI.md). Cevaplar `validate.py` ile hesaplandı. Öğretmen/öğrenci doğrulaması yok.
+28 seviye · 180 görev (165 özgün + 15 MEB yuvası). Kaynak: [MAT.6.4.1–6.4.3](https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf) s. 95–100 (sha256 `75f52f93672c…`). Şartname: [SPEC.md](SPEC.md). Kısa liste: [LEVEL_LISTESI.md](LEVEL_LISTESI.md). Cevaplar `validate.py` ile hesaplandı. Öğretmen/öğrenci doğrulaması yok.
 
 ## L1 · Çim Döşe: Alan = Sıra × Sıradaki Kare
 
@@ -2255,10 +2255,10 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 _yuva · bileşenler: — · hata kodları: —_
 
 - **118** MEB yuvası — havuz sorusu MAT-5-02 (görsel sitede, sınıf girişiyle).
-- **119** MEB yuvası — havuz sorusu MAT-5-05 (görsel sitede, sınıf girişiyle).
+- **119** MEB yuvası — havuz sorusu MAT-5-18 (görsel sitede, sınıf girişiyle).
 - **120** MEB yuvası — havuz sorusu MAT-5-11 (görsel sitede, sınıf girişiyle).
 - **121** MEB yuvası — havuz sorusu bursluluk-2022:MAT:23 (görsel sitede, sınıf girişiyle).
-- **122** MEB yuvası — havuz sorusu MAT-3-12 (görsel sitede, sınıf girişiyle).
+- **122** MEB yuvası — havuz sorusu MAT-5-09 (görsel sitede, sınıf girişiyle).
 - **123** MEB yuvası — havuz sorusu MAT-5-04 (görsel sitede, sınıf girişiyle).
 - **124** MEB yuvası — havuz sorusu MAT-5-07 (görsel sitede, sınıf girişiyle).
 - **125** MEB yuvası — havuz sorusu MAT-5-16 (görsel sitede, sınıf girişiyle).
@@ -2270,21 +2270,24 @@ _yuva · bileşenler: — · hata kodları: —_
 - **131** MEB yuvası — havuz sorusu bursluluk-2022:MAT:24 (görsel sitede, sınıf girişiyle).
 - **132** MEB yuvası — havuz sorusu bursluluk-2017:MAT:20 (görsel sitede, sınıf girişiyle).
 
-## L21 · Çizim Masası: Parselini Kendin Çiz
+## L21 · Atölye 1 — Depo ve Otopark
 
-_Yeni iş atölyesi · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_BOUNDING_BOX, E_CALC, E_PERIMETER, E_PIECE_ONLY_
+_Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3e · hata kodları: E_ADD_SIDES, E_CALC, E_PERIMETER_
 
-### 133 · Depodaki Yirmi Dört · Rehberli · Çizim Masası · kasaba
+### 133 · Depodaki Çim · Rehberli · Çizim Masası · kasaba
 
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: Depoda 24 m² çim var. Taslağı sürükle: çimin hepsini kullanan bir parsel çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: Depoda 24 m² çim var. Çimin hepsini kullanan bir dikdörtgen parsel çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
 - Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
 - Etkileşim (cevap anahtarı):
   - **24 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: Örneğin 6 × 4 = 24 m²; 8 × 3 de olur.
-- İpuçları: Alan = bir sıradaki kare × sıra sayısı. / Çarpımı 24 eden iki sayı ara. / 4 sıra, her sırada 6 kare.
+- Çözüm: Çarpımı 24 eden her iki kenar doğrudur.
+- Yeniden ölçüm 1: Depoda 30 m² çim var. Çimin hepsini kullanan bir dikdörtgen parsel çiz. _(Çarpımı 30 eden her iki kenar doğrudur.)_
+- Yeniden ölçüm 2: Depoda 36 m² çim var. Çimin hepsini kullanan bir dikdörtgen parsel çiz. _(Çarpımı 36 eden her iki kenar doğrudur.)_
+- Yeniden ölçüm 3: Depoda 28 m² çim var. Çimin hepsini kullanan bir dikdörtgen parsel çiz. _(Çarpımı 28 eden her iki kenar doğrudur.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
@@ -2292,189 +2295,22 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_
 
 ### 134 · Havuz Başı Karesi · Rehberli · Çizim Masası · kasaba
 
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
 - Soru: Havuz başına kare biçiminde 36 m²'lik çim isteniyor. Parseli çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
 - Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
 - Etkileşim (cevap anahtarı):
   - **36 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 6 × 6 = 36 m².
-- İpuçları: Karede iki kenar eşittir. / Kendisiyle çarpımı 36 olan sayıyı ara. / 6 sıra, her sırada 6 kare.
+- Çözüm: Kendisiyle çarpımı 36 eden kenarı olan kare.
+- Yeniden ölçüm 1: Havuz başına kare biçiminde 25 m²'lik çim isteniyor. Parseli çiz. _(Kendisiyle çarpımı 25 eden kenarı olan kare.)_
+- Yeniden ölçüm 2: Havuz başına kare biçiminde 49 m²'lik çim isteniyor. Parseli çiz. _(Kendisiyle çarpımı 49 eden kenarı olan kare.)_
+- Yeniden ölçüm 3: Havuz başına kare biçiminde 64 m²'lik çim isteniyor. Parseli çiz. _(Kendisiyle çarpımı 64 eden kenarı olan kare.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
 - Yardım: full
-
-### 135 · Dönüş Payı Olan Otopark · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: 30 m²'lik otopark parseli gerekiyor; arabalar dönebilsin diye her kenar en az 4 m olmalı. Çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **30 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 5 × 6 = 30 m².
-- İpuçları: Alan kenarların çarpımıdır. / 30'u veren çarpanlardan ikisi de 4'ten küçük olmayanı seç. / Bir kenar 5 m ise öbürü 30 ÷ 5.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 136 · İki Kat Uzun Saha · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: Voleybol parseli 32 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **32 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 4 × 8 = 32 m²; 8, 4'ün 2 katıdır.
-- İpuçları: Kısa kenara göre uzun kenarı dene. / Kısa kenar 3 olsa alan 3 × 6 = 18 eder. / Kısa kenar 4, uzun kenar 8.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 137 · Kareye Yakın Bahçe · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: 48 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **48 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 6 × 8 = 48 m²; fark 2 m.
-- İpuçları: Çarpımı 48 eden ikilileri düşün. / 4 × 12'nin farkı büyüktür; daha yakın ikili ara. / 6 m ile 8 m.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 138 · Duvarlar Arasındaki Sera · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: Sera iki duvarın arasına yapılacak: hiçbir kenar 8 m'yi geçmesin. 40 m²'lik parseli çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **40 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 5 × 8 = 40 m².
-- İpuçları: Kenarlar en çok 8 m. / 4 × 10 olmaz: 10, sınırı geçer. / 5 m ile 8 m.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 139 · İki Komşu, İki Biçim · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Verilen alana ve koşula uyan parsel tasarlama (bileşen 2a, 3a, 3c)
-- Soru: İki komşu 18'er m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Birinci komşunun parseli** · `tasarla` [resize]
-  - **İkinci komşuya başka biçim** · `tasarla` [resize]
-- Çözüm: 3 × 6 ve 2 × 9: ikisi de 18 m², biçimleri farklı.
-- İpuçları: Aynı alanın birden çok çarpan ikilisi vardır. / 18 = 3 × 6 = 2 × 9. / Önce 3 × 6, sonra 2 × 9 çiz.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 140 · Komşunun İki Katı · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Başka bir parselin alanını hesaplayıp ona göre tasarlama (bileşen 2a, 3a, 3c)
-- Soru: Komşu parsel 3 m × 7 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen; p2: 3 × 7 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **42** (`2 * rect(3,7)`) · tuzak: 20 `E_PERIMETER`; 21 `E_CALC`
-  - **Siparişe göre çiz** · `tasarla` [resize]
-- Çözüm: 3 × 7 = 21; 2 katı 42 m²: örneğin 6 × 7.
-- İpuçları: Önce komşunun alanını bul. / 3 × 7 = 21 m²; iki katını al. / 42 m² için 6 m ile 7 m.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 141 · Yarı Alanlı Fidanlık · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Başka bir parselin alanını hesaplayıp ona göre tasarlama (bileşen 2a, 3a, 3c)
-- Soru: Eski fidanlık 10 m × 7 m. Yenisi onun yarısı kadar alanda olacak. Yeni alanı hesapla, sonra çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen; p2: 10 × 7 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **35** (`rect(10,7) - rect(5,7)`) · tuzak: 70 `E_CALC`; 17 `E_PERIMETER`
-  - **Siparişe göre çiz** · `tasarla` [resize]
-- Çözüm: 10 × 7 = 70; yarısı 35 m²: 5 × 7.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: none
-
-### 142 · Havuzdan Kalan Kadar · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Başka bir parselin alanını hesaplayıp ona göre tasarlama (bileşen 2a, 3a, 3c)
-- Soru: 9 m × 7 m parkın ortasında 3 m × 3 m havuz var. Çim alanı kadar yeni bir parsel çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen; p2: 9 × 7, havuz 3 × 3
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **54** (`rect(9,7) - rect(3,3)`) · tuzak: 63 `E_CALC`; 72 `E_CALC`
-  - **Siparişe göre çiz** · `tasarla` [resize]
-- Çözüm: 63 − 9 = 54 m²: örneğin 6 × 9.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: none
-
-### 143 · Köşesi Yol Olan Parsel · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Başka bir parselin alanını hesaplayıp ona göre tasarlama (bileşen 2a, 3a, 3c)
-- Soru: 10 m × 6 m parselin 4 m × 3 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen; p2: L: 10 × 6, eksik köşe 4 × 3
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **48** (`rect(10,6) - rect(4,3)`) · tuzak: 60 `E_BOUNDING_BOX`; 36 `E_PIECE_ONLY`
-  - **Siparişe göre çiz** · `tasarla` [resize]
-- Çözüm: 60 − 12 = 48 m²: örneğin 8 × 6.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
-- Yardım: none
-
-### 144 · İki Küçükten Bir Büyük · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Başka bir parselin alanını hesaplayıp ona göre tasarlama (bileşen 2a, 3a, 3c)
-- Soru: 4 m × 9 m ve 5 m × 6 m iki bostan birleşip tek parsel olacak. Toplam alanı hesapla, sonra çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 4 × 3 dikdörtgen; p2: 4 × 9 dikdörtgen; p3: 5 × 6 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **66** (`rect(4,9) + rect(5,6)`) · tuzak: 36 `E_PIECE_ONLY`; 30 `E_PIECE_ONLY`
-  - **Siparişe göre çiz** · `tasarla` [resize]
-- Çözüm: 36 + 30 = 66 m²: örneğin 6 × 11.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
-- Yardım: none
-
-
-## L22 · Sınır İpi: Adil Paylaşım
-
-_Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER_
 
 ### 145 · Kardeş Payı · Rehberli · Sınır İpi · kasaba
 
@@ -2485,8 +2321,11 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Adımlar: Koşulu oku. → İpi kaydır.
 - Etkileşim (cevap anahtarı):
   - **Eşit iki parça** · `bol` [cut]
-- Çözüm: İp soldan 5 m: 5 × 4 = 20 m².
-- İpuçları: Toplam alanın yarısını bul. / 40 m²'nin yarısı 20 m². / Kenar 4 m: 4 × ? = 20.
+- Çözüm: Toplamın yarısı 20 m²; ip soldan 5 m.
+- Yeniden ölçüm 1: 12 m × 5 m bostanı iki kardeş eşit paylaşacak. İpi kaydır. _(Toplamın yarısı 30 m²; ip soldan 6 m.)_
+- Yeniden ölçüm 2: 8 m × 7 m bostanı iki kardeş eşit paylaşacak. İpi kaydır. _(Toplamın yarısı 28 m²; ip soldan 4 m.)_
+- Yeniden ölçüm 3: 14 m × 3 m bostanı iki kardeş eşit paylaşacak. İpi kaydır. _(Toplamın yarısı 21 m²; ip soldan 7 m.)_
+- İpuçları: İpin ayırdığı parçanın alanını kendi ölçüleriyle bul. / Parçanın bir ölçüsü parselle aynıdır; öbürünü ipin yeri belirler. / İstenen alanı bilinen ölçüye bölmek ipin yerini verir.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - Yardım: full
 
@@ -2499,12 +2338,115 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Adımlar: Koşulu oku. → İpi kaydır.
 - Etkileşim (cevap anahtarı):
   - **Eşit iki parça** · `bol` [cut]
-- Çözüm: İp alttan 5 m: 6 × 5 = 30 m².
-- İpuçları: Her parça toplamın yarısıdır. / 60 m²'nin yarısı 30 m². / Kenar 6 m: 6 × ? = 30.
+- Çözüm: Toplamın yarısı 30 m²; ip alttan 5 m.
+- Yeniden ölçüm 1: 8 m × 6 m parseli yatay bir iple iki eşit parçaya ayır. _(Toplamın yarısı 24 m²; ip alttan 3 m.)_
+- Yeniden ölçüm 2: 5 m × 12 m parseli yatay bir iple iki eşit parçaya ayır. _(Toplamın yarısı 30 m²; ip alttan 6 m.)_
+- Yeniden ölçüm 3: 9 m × 4 m parseli yatay bir iple iki eşit parçaya ayır. _(Toplamın yarısı 18 m²; ip alttan 2 m.)_
+- İpuçları: İpin ayırdığı parçanın alanını kendi ölçüleriyle bul. / Parçanın bir ölçüsü parselle aynıdır; öbürünü ipin yeri belirler. / İstenen alanı bilinen ölçüye bölmek ipin yerini verir.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - Yardım: full
 
-### 147 · Otuz Beşlik Sebzelik · Azalan yardım · Sınır İpi · kasaba
+### 175 · Sarı Kask'ın Kısa Çizimi · Rehberli · Çizim Masası · kasaba
+
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: Sipariş 72 m². Sarı Kask 8 m × 6 m çizdi. Eni doğru; yalnız boyu düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 8 × 6 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 8 × 9 = 72 m².
+- Yeniden ölçüm 1: Sipariş 48 m². Sarı Kask 6 m × 5 m çizdi. Eni doğru; yalnız boyu düzelt. _(6 × 8 = 48 m².)_
+- Yeniden ölçüm 2: Sipariş 56 m². Sarı Kask 7 m × 9 m çizdi. Eni doğru; yalnız boyu düzelt. _(7 × 8 = 56 m².)_
+- Yeniden ölçüm 3: Sipariş 63 m². Sarı Kask 9 m × 5 m çizdi. Eni doğru; yalnız boyu düzelt. _(9 × 7 = 63 m².)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: full
+
+### 176 · Mavi Kask'ın Dar Çizimi · Rehberli · Çizim Masası · kasaba
+
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: Sipariş 56 m². Mavi Kask 5 m × 8 m çizdi. Boyu doğru; yalnız eni düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 5 × 8 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 7 × 8 = 56 m².
+- Yeniden ölçüm 1: Sipariş 54 m². Mavi Kask 4 m × 6 m çizdi. Boyu doğru; yalnız eni düzelt. _(9 × 6 = 54 m².)_
+- Yeniden ölçüm 2: Sipariş 49 m². Mavi Kask 5 m × 7 m çizdi. Boyu doğru; yalnız eni düzelt. _(7 × 7 = 49 m².)_
+- Yeniden ölçüm 3: Sipariş 40 m². Mavi Kask 10 m × 5 m çizdi. Boyu doğru; yalnız eni düzelt. _(8 × 5 = 40 m².)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: full
+
+
+## L22 · Atölye 2 — Bahçe Siparişleri
+
+_Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3e · hata kodları: E_ADD_SIDES, E_CALC, E_PERIMETER_
+
+### 135 · Dönüş Payı Olan Otopark · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: 30 m²'lik otopark gerekiyor; arabalar dönebilsin diye her kenar en az 4 m olmalı. Çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **30 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: İki kenarı da en az 4 m olan, çarpımı 30 eden parsel.
+- Yeniden ölçüm 1: 28 m²'lik otopark gerekiyor; arabalar dönebilsin diye her kenar en az 4 m olmalı. Çiz. _(İki kenarı da en az 4 m olan, çarpımı 28 eden parsel.)_
+- Yeniden ölçüm 2: 35 m²'lik otopark gerekiyor; arabalar dönebilsin diye her kenar en az 5 m olmalı. Çiz. _(İki kenarı da en az 5 m olan, çarpımı 35 eden parsel.)_
+- Yeniden ölçüm 3: 40 m²'lik otopark gerekiyor; arabalar dönebilsin diye her kenar en az 5 m olmalı. Çiz. _(İki kenarı da en az 5 m olan, çarpımı 40 eden parsel.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 136 · İki Kat Uzun Saha · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: Voleybol parseli 32 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **32 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Uzun kenarı kısanın 2 katı olan, 32 m²lik parsel.
+- Yeniden ölçüm 1: Voleybol parseli 18 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz. _(Uzun kenarı kısanın 2 katı olan, 18 m²lik parsel.)_
+- Yeniden ölçüm 2: Voleybol parseli 50 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz. _(Uzun kenarı kısanın 2 katı olan, 50 m²lik parsel.)_
+- Yeniden ölçüm 3: Voleybol parseli 72 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz. _(Uzun kenarı kısanın 2 katı olan, 72 m²lik parsel.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 137 · Kareye Yakın Bahçe · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: 48 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **48 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Kenar farkı en çok 2 m olan, çarpımı 48 eden parsel.
+- Yeniden ölçüm 1: 35 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz. _(Kenar farkı en çok 2 m olan, çarpımı 35 eden parsel.)_
+- Yeniden ölçüm 2: 63 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz. _(Kenar farkı en çok 2 m olan, çarpımı 63 eden parsel.)_
+- Yeniden ölçüm 3: 80 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz. _(Kenar farkı en çok 2 m olan, çarpımı 80 eden parsel.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 147 · Sebzelik Payı · Azalan yardım · Sınır İpi · kasaba
 
 - Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
 - Soru: 12 m × 5 m bahçenin solunda 35 m²'lik sebzelik ayır.
@@ -2514,7 +2456,10 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Etkileşim (cevap anahtarı):
   - **Solda 35 m²** · `bol` [cut]
 - Çözüm: İp soldan 7 m: 7 × 5 = 35 m².
-- İpuçları: Sol parça da dikdörtgendir. / Bir kenarı 5 m. / 35 ÷ 5 kaç eder?
+- Yeniden ölçüm 1: 11 m × 4 m bahçenin solunda 28 m²'lik sebzelik ayır. _(İp soldan 7 m: 7 × 4 = 28 m².)_
+- Yeniden ölçüm 2: 13 m × 3 m bahçenin solunda 27 m²'lik sebzelik ayır. _(İp soldan 9 m: 9 × 3 = 27 m².)_
+- Yeniden ölçüm 3: 10 m × 6 m bahçenin solunda 42 m²'lik sebzelik ayır. _(İp soldan 7 m: 7 × 6 = 42 m².)_
+- İpuçları: İpin ayırdığı parçanın alanını kendi ölçüleriyle bul. / Parçanın bir ölçüsü parselle aynıdır; öbürünü ipin yeri belirler. / İstenen alanı bilinen ölçüye bölmek ipin yerini verir.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - Yardım: on_request
 
@@ -2527,23 +2472,56 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Adımlar: Koşulu oku. → İpi kaydır.
 - Etkileşim (cevap anahtarı):
   - **Sol, sağın 2 katı** · `bol` [cut]
-- Çözüm: 48 m² üç eşit paya ayrılır: sol 32, sağ 16 m². İp soldan 8 m.
-- İpuçları: Toplamı üç eşit pay gibi düşün. / 48 ÷ 3 = 16; sol iki pay alır. / Sol parça 32 m²: 32 ÷ 4.
+- Çözüm: 48 m² üç eşit pay: sol 32, sağ 16 m².
+- Yeniden ölçüm 1: 9 m × 5 m parselde sol parça, sağ parçanın 2 katı olsun. _(45 m² üç eşit pay: sol 30, sağ 15 m².)_
+- Yeniden ölçüm 2: 15 m × 3 m parselde sol parça, sağ parçanın 2 katı olsun. _(45 m² üç eşit pay: sol 30, sağ 15 m².)_
+- Yeniden ölçüm 3: 6 m × 7 m parselde sol parça, sağ parçanın 2 katı olsun. _(42 m² üç eşit pay: sol 28, sağ 14 m².)_
+- İpuçları: İpin ayırdığı parçanın alanını kendi ölçüleriyle bul. / Parçanın bir ölçüsü parselle aynıdır; öbürünü ipin yeri belirler. / İstenen alanı bilinen ölçüye bölmek ipin yerini verir.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - Yardım: on_request
 
-### 149 · On Sekiz Fazla · Azalan yardım · Sınır İpi · kasaba
+### 177 · Fazla Çizilen Saha · Azalan yardım · Çizim Masası · kasaba
 
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: 11 m × 6 m parselde sol parça sağdakinden 18 m² büyük olsun.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: 11 × 6 dikdörtgen
-- Adımlar: Koşulu oku. → İpi kaydır.
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: Sipariş 84 m². Çizimde 12 m × 9 m yazıyor; en doğru. Boyu düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 12 × 9 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
 - Etkileşim (cevap anahtarı):
-  - **Sol, sağdan 18 m² büyük** · `bol` [cut]
-- Çözüm: Toplam 66; fazlalık çıkınca 48, yarısı 24. Sol 24 + 18 = 42 m²: ip soldan 7 m.
-- İpuçları: Toplam alanı bul. / 66 − 18 = 48; bunun yarısı küçük parça. / Sol parça 24 + 18 m².
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 12 × 7 = 84 m².
+- Yeniden ölçüm 1: Sipariş 88 m². Çizimde 11 m × 10 m yazıyor; en doğru. Boyu düzelt. _(11 × 8 = 88 m².)_
+- Yeniden ölçüm 2: Sipariş 54 m². Çizimde 9 m × 9 m yazıyor; en doğru. Boyu düzelt. _(9 × 6 = 54 m².)_
+- Yeniden ölçüm 3: Sipariş 50 m². Çizimde 10 m × 8 m yazıyor; en doğru. Boyu düzelt. _(10 × 5 = 50 m².)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+
+## L23 · Atölye 3 — Çiçeklik ve Sebze Tarhı
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 140 · Komşunun İki Katı · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: Komşu parsel 3 m × 7 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen; p2: 3 × 7 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **42** (`2 * rect(3,7)`) · tuzak: 20 `E_PERIMETER`; 21 `E_CALC`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: 3 × 7 = 21; 2 katı 42 m².
+- Yeniden ölçüm 1: Komşu parsel 4 m × 5 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz. _(4 × 5 = 20; 2 katı 40 m².)_
+- Yeniden ölçüm 2: Komşu parsel 4 m × 7 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz. _(4 × 7 = 28; 2 katı 56 m².)_
+- Yeniden ölçüm 3: Komşu parsel 5 m × 6 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz. _(5 × 6 = 30; 2 katı 60 m².)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
 - Yardım: on_request
 
 ### 150 · Tepeden Tabana · Azalan yardım · Sınır İpi · kasaba
@@ -2555,57 +2533,14 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Adımlar: Koşulu oku. → İpi kaydır.
 - Etkileşim (cevap anahtarı):
   - **Eşit iki üçgen** · `bol` [cut]
-- Çözüm: İki parçanın yüksekliği aynı; taban 6 + 6 bölünür: 6 × 6 ÷ 2 = 18 m².
-- İpuçları: İki parçanın yüksekliği aynıdır. / Her parça 18 m² olmalı: taban × 6 ÷ 2. / Taban 6 m.
+- Çözüm: Her parça 6 × 6 ÷ 2 = 18 m².
+- Yeniden ölçüm 1: Tabanı 10 m, yüksekliği 8 m üçgen çiçekliği tepeden inen iple iki eşit parçaya böl. _(Her parça 5 × 8 ÷ 2 = 20 m².)_
+- Yeniden ölçüm 2: Tabanı 14 m, yüksekliği 4 m üçgen çiçekliği tepeden inen iple iki eşit parçaya böl. _(Her parça 7 × 4 ÷ 2 = 14 m².)_
+- Yeniden ölçüm 3: Tabanı 8 m, yüksekliği 10 m üçgen çiçekliği tepeden inen iple iki eşit parçaya böl. _(Her parça 4 × 10 ÷ 2 = 20 m².)_
+- İpuçları: İki üçgenin yüksekliği aynıdır. / Her parçanın alanı taban × yükseklik ÷ 2. / İstenen alanın iki katını yüksekliğe bölmek parçanın tabanını verir.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
 - Yardım: on_request
-
-### 151 · Küçük Köşe Üçgeni · Azalan yardım · Sınır İpi · kasaba
-
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: Tabanı 15 m, yüksekliği 8 m üçgende ipten soldaki parça sağdakinin yarısı kadar olsun.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: üçgen taban 15, yükseklik 8
-- Adımlar: Koşulu oku. → İpi kaydır.
-- Etkileşim (cevap anahtarı):
-  - **Sol, sağın yarısı** · `bol` [cut]
-- Çözüm: Toplam 60; sol 20, sağ 40 m². Sol taban 5 m: 5 × 8 ÷ 2 = 20.
-- İpuçları: Yükseklik iki parçada da 8 m. / 60 m² üç pay: sol bir pay. / Taban × 8 ÷ 2 = 20.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 152 · Eğik İp · Bağımsız · Sınır İpi · kasaba
-
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: Tabanı 14 m, yüksekliği 5 m paralelkenarda, eğik kenara paralel iple solda 30 m² ayır.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: paralelkenar taban 14, yükseklik 5, eğik kenar 13
-- Adımlar: Koşulu oku. → İpi kaydır.
-- Etkileşim (cevap anahtarı):
-  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **70** (`rect(14,5)`) · tuzak: 35 `E_NO_HALF`
-  - **Solda 30 m²** · `bol` [cut]
-- Çözüm: Sol parça tabanı 6 m paralelkenar: 6 × 5 = 30 m².
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: none
-
-### 153 · Yarı Yarıya Tarh · Bağımsız · Sınır İpi · kasaba
-
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: Tabanı 12 m, yüksekliği 7 m paralelkenar tarhı eğik iple iki eşit parçaya böl.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: paralelkenar taban 12, yükseklik 7, eğik kenar 25
-- Adımlar: Koşulu oku. → İpi kaydır.
-- Etkileşim (cevap anahtarı):
-  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **84** (`rect(12,7)`) · tuzak: 42 `E_NO_HALF`; 38 `E_PERIMETER`
-  - **Eşit iki parça** · `bol` [cut]
-- Çözüm: 6 × 7 = 42 m²: ip tabanın ortasından geçer.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: none
 
 ### 154 · Köşeli Parselde Büyük Pay · Bağımsız · Sınır İpi · kasaba
 
@@ -2617,234 +2552,49 @@ _Yeni iş atölyesi · bileşenler: 3a, 3c, 3e · hata kodları: E_BOUNDING_BOX,
 - Etkileşim (cevap anahtarı):
   - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **81** (`rect(12,8) - rect(5,3)`) · tuzak: 96 `E_BOUNDING_BOX`
   - **Solda 61 m²** · `bol` [cut]
-- Çözüm: İlk 7 m: 56 m²; sonraki her metre 5 m². 61 m² için ip soldan 8 m.
+- Çözüm: İp soldan 8 m: solda 61 m².
+- Yeniden ölçüm 1: L parsel: 10 m × 7 m, köşeden 4 m × 3 m eksik. Dik iple solda 50 m² ayır. _(İp soldan 8 m: solda 50 m².)_
+- Yeniden ölçüm 2: L parsel: 11 m × 6 m, köşeden 5 m × 2 m eksik. Dik iple solda 44 m² ayır. _(İp soldan 8 m: solda 44 m².)_
+- Yeniden ölçüm 3: L parsel: 13 m × 7 m, köşeden 6 m × 4 m eksik. Dik iple solda 55 m² ayır. _(İp soldan 9 m: solda 55 m².)_
 - `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - Yardım: none
 
-### 155 · Alttan Elli Altı · Bağımsız · Sınır İpi · kasaba
+### 157 · Üçgen Çiçeklik · Rehberli · Çizim Masası · kasaba
 
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: L parsel: 10 m × 9 m, köşeden 4 m × 4 m eksik. Yatay iple altta 56 m² ayır.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: L: 10 × 9, eksik köşe 4 × 4
-- Adımlar: Koşulu oku. → İpi kaydır.
-- Etkileşim (cevap anahtarı):
-  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **74** (`rect(10,9) - rect(4,4)`) · tuzak: 90 `E_BOUNDING_BOX`
-  - **Altta 56 m²** · `bol` [cut]
-- Çözüm: Alttaki 5 sıra 10'ar: 50 m²; üstte sıra 6 m². İp alttan 6 m.
-- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- Yardım: none
-
-### 156 · Girintili Parselin Ortası · Bağımsız · Sınır İpi · kasaba
-
-- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
-- Soru: U parsel: 12 m × 7 m, üst ortada 4 m × 3 m girinti. Dik iple iki eşit parçaya böl.
-- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
-- Parseller: p1: U: 12 × 7, girinti 4 × 3 (soldan 4)
-- Adımlar: Koşulu oku. → İpi kaydır.
-- Etkileşim (cevap anahtarı):
-  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **72** (`rect(12,7) - rect(4,3)`) · tuzak: 84 `E_BOUNDING_BOX`
-  - **Eşit iki parça** · `bol` [cut]
-- Çözüm: Toplam 72; sol 4 × 7 + 2 × 4 = 36 m². İp soldan 6 m.
-- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- Yardım: none
-
-
-## L23 · Biçim Atölyesi: Aynı Alan, Başka Biçim
-
-_Yeni iş atölyesi · bileşenler: 2b, 2c, 3c · hata kodları: E_CALC, E_NO_HALF, E_PERIMETER_
-
-### 157 · On İkilik Üçgen Tarh · Rehberli · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: 12 m²'lik üçgen çiçeklik isteniyor. Tabanını ve yüksekliğini sürükleyip çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 12 m²'lik üçgen çiçeklik isteniyor. Tabanı ve tepe noktasını sürükleyip çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
 - Parseller: p1: üçgen taban 4, yükseklik 3
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
 - Etkileşim (cevap anahtarı):
   - **12 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: Örneğin taban 6 m, yükseklik 4 m: 6 × 4 ÷ 2 = 12.
-- İpuçları: Üçgen = taban × yükseklik ÷ 2. / Taban × yükseklik 24 olmalı. / Taban 6 m, yükseklik 4 m.
+- Çözüm: Taban × yükseklik = 24 olan her üçgen.
+- Yeniden ölçüm 1: 15 m²'lik üçgen çiçeklik isteniyor. Tabanı ve tepe noktasını sürükleyip çiz. _(Taban × yükseklik = 30 olan her üçgen.)_
+- Yeniden ölçüm 2: 18 m²'lik üçgen çiçeklik isteniyor. Tabanı ve tepe noktasını sürükleyip çiz. _(Taban × yükseklik = 36 olan her üçgen.)_
+- Yeniden ölçüm 3: 21 m²'lik üçgen çiçeklik isteniyor. Tabanı ve tepe noktasını sürükleyip çiz. _(Taban × yükseklik = 42 olan her üçgen.)_
+- İpuçları: Üçgen, aynı tabanlı ve yükseklikli paralelkenarın yarısıdır. / Taban × yükseklik siparişin iki katı olmalı. / Tabanı seç; siparişin iki katını tabana bölünce yükseklik çıkar.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
 - Yardım: full
 
 ### 158 · Eğik Sebze Tarhı · Rehberli · Çizim Masası · kasaba
 
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: 20 m²'lik paralelkenar tarh isteniyor. Tabanını ve yüksekliğini sürükleyip çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 3, yükseklik 4, eğik kenar 5
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 20 m²'lik paralelkenar tarh isteniyor. Köşelerini sürükleyip çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 4, yükseklik 3, eğik kenar 5
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
 - Etkileşim (cevap anahtarı):
   - **20 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: Taban 5 m, yükseklik 4 m: 5 × 4 = 20 m².
-- İpuçları: Paralelkenar = taban × yükseklik. / Çarpımı 20 eden iki sayı ara. / Taban 5 m, yükseklik 4 m.
+- Çözüm: Taban × yükseklik = 20 olan her paralelkenar.
+- Yeniden ölçüm 1: 18 m²'lik paralelkenar tarh isteniyor. Köşelerini sürükleyip çiz. _(Taban × yükseklik = 18 olan her paralelkenar.)_
+- Yeniden ölçüm 2: 28 m²'lik paralelkenar tarh isteniyor. Köşelerini sürükleyip çiz. _(Taban × yükseklik = 28 olan her paralelkenar.)_
+- Yeniden ölçüm 3: 32 m²'lik paralelkenar tarh isteniyor. Köşelerini sürükleyip çiz. _(Taban × yükseklik = 32 olan her paralelkenar.)_
+- İpuçları: Paralelkenarda alan taban × dik yüksekliktir; eğik kenar sayılmaz. / Çarpımı siparişi veren bir taban ve yükseklik düşün. / Tabanı seç; siparişi tabana bölünce yükseklik çıkar.
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
 - Yardım: full
-
-### 159 · Tabanı Sabit Çadır · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Çadır zemininin tabanı 8 m ve değişmiyor. Alan 28 m² olsun: tepe noktasını ayarla.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 8, yükseklik 2
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **28 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 8 × 7 ÷ 2 = 28 m².
-- İpuçları: Taban × yükseklik ÷ 2 = 28. / Taban × yükseklik 56 olmalı. / 56 ÷ 8 kaç eder?
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 160 · Yüksekliği Sabit Yelken · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Yelken gölgeliğin yüksekliği 6 m ve değişmiyor. 27 m² olması için tabanı ayarla.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 3, yükseklik 6
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **27 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 9 × 6 ÷ 2 = 27 m².
-- İpuçları: Taban × yükseklik ÷ 2 = 27. / Taban × 6 = 54 olmalı. / 54 ÷ 6 kaç eder?
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 161 · Tabanı Sabit Rampa · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Paralelkenar rampanın tabanı 7 m. 42 m² olsun: yüksekliği ayarla.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 7, yükseklik 4, eğik kenar 5
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **42 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 7 × 6 = 42 m².
-- İpuçları: Alan = taban × yükseklik. / 7 × ? = 42. / 42 ÷ 7 kaç eder?
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 162 · Yüksekliği Sabit Park Yolu · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Eğik park yerinin yüksekliği 8 m. 72 m² olsun: tabanı ayarla.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 4, yükseklik 8, eğik kenar 10
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **72 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: 9 × 8 = 72 m².
-- İpuçları: Alan = taban × yükseklik. / ? × 8 = 72. / 72 ÷ 8 kaç eder?
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 163 · Dikdörtgenden Üçgene · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: 4 m × 7 m parselle aynı alanda üçgen bir havuz kenarı çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 2, yükseklik 3; p2: 4 × 7 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **28** (`rect(4,7)`) · tuzak: 22 `E_PERIMETER`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: Üçgen: 8 × 7 ÷ 2 = 28 m².
-- İpuçları: Önce dikdörtgenin alanı. / Üçgende taban × yükseklik bunun 2 katı olmalı. / Taban 8 m, yükseklik 7 m.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 164 · Eğik Ama Eşit · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: 5 m × 8 m parselle aynı alanda, ölçüleri farklı bir paralelkenar çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 3, yükseklik 4, eğik kenar 5; p2: 5 × 8 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **40** (`rect(5,8)`) · tuzak: 26 `E_PERIMETER`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: Paralelkenar: 10 × 4 = 40 m².
-- İpuçları: Önce dikdörtgenin alanı. / Taban × yükseklik 40 olmalı ama 5 ile 8 değil. / Taban 10 m, yükseklik 4 m.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 165 · Paralelkenardan Üçgene · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Tabanı 8 m, yüksekliği 5 m paralelkenarla aynı alanda bir üçgen çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 2, yükseklik 4; p2: paralelkenar taban 8, yükseklik 5, eğik kenar 13
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **40** (`para(8,5)`) · tuzak: 20 `E_NO_HALF`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: Üçgen: 16 × 5 ÷ 2 = 40 m².
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: none
-
-### 166 · Üçgenden Paralelkenara · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Tabanı 12 m, yüksekliği 7 m üçgenle aynı alanda bir paralelkenar çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 3, yükseklik 2, eğik kenar 5; p2: üçgen taban 12, yükseklik 7
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **42** (`tri(12,7)`) · tuzak: 84 `E_NO_HALF`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: Paralelkenar: 7 × 6 = 42 m².
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: none
-
-### 167 · Yarısı Kadar Flama · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: 11 m × 8 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 3, yükseklik 2; p2: 11 × 8 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **44** (`tri(11,8)`) · tuzak: 88 `E_NO_HALF`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: 44 m²: taban 11 m, yükseklik 8 m olan üçgen tam yarıdır.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: none
-
-### 168 · Üçgenin İki Katı · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar tasarlama (bileşen 2b, 2c, 3c)
-- Soru: Tabanı 7 m, yüksekliği 6 m üçgenin 2 katı alanda bir paralelkenar çiz.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 3, yükseklik 3, eğik kenar 5; p2: üçgen taban 7, yükseklik 6
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce verilen parsel (m²)** · `sayi` [order] _(gerekçe)_: **42** (`2 * tri(7,6)`) · tuzak: 21 `E_CALC`
-  - **Aynı büyüklükte çiz** · `tasarla` [resize]
-- Çözüm: Üçgen 21; iki katı 42 m²: 7 × 6 paralelkenar.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: none
-
-
-## L24 · Usta Masası: İki Yol ve Düzeltme
-
-_Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
 
 ### 169 · Sarı Usta, Mavi Usta · Rehberli · İki Usta · kasaba
 
@@ -2865,11 +2615,94 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
     - Köşeden köşeye kesim — ✘ `E_BAD_CUT`
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **65** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; * `E_SETUP`
 - Çözüm: Her parçalamada toplam 65 m² çıkar.
-- İpuçları: Kesim eksik köşenin bir kenarı boyunca gider. / Her parça için kenar × kenar. / İki toplam aynı çıkmalı.
+- Yeniden ölçüm 1: Sarı Kask dik, Mavi Kask yatay kesecek. L parseli iki yoldan da hesapla: 9 m × 8 m, eksik köşe 3 m × 4 m. _(Her parçalamada toplam 60 m² çıkar.)_
+- Yeniden ölçüm 2: Sarı Kask dik, Mavi Kask yatay kesecek. L parseli iki yoldan da hesapla: 12 m × 6 m, eksik köşe 5 m × 2 m. _(Her parçalamada toplam 62 m² çıkar.)_
+- Yeniden ölçüm 3: Sarı Kask dik, Mavi Kask yatay kesecek. L parseli iki yoldan da hesapla: 10 m × 9 m, eksik köşe 4 m × 5 m. _(Her parçalamada toplam 70 m² çıkar.)_
+- İpuçları: Kesim eksik köşenin ya da girintinin bir kenarı boyunca gider. / Her parçanın alanını kendi iki kenarıyla bul, sonra topla. / İki kesim de aynı parseli kaplar; toplamlar aynı çıkmalı.
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
 - Yardım: full
+
+
+## L24 · Atölye 4 — Çadır ve Köşe Yolu
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 143 · Köşesi Yol Olan Parsel · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: 10 m × 6 m parselin 4 m × 3 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen; p2: L: 10 × 6, eksik köşe 4 × 3
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **48** (`rect(10,6) - rect(4,3)`) · tuzak: 60 `E_BOUNDING_BOX`; 36 `E_PIECE_ONLY`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: 60 − 12 = 48 m².
+- Yeniden ölçüm 1: 9 m × 8 m parselin 3 m × 4 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz. _(72 − 12 = 60 m².)_
+- Yeniden ölçüm 2: 11 m × 8 m parselin 4 m × 4 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz. _(88 − 16 = 72 m².)_
+- Yeniden ölçüm 3: 8 m × 7 m parselin 4 m × 4 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz. _(56 − 16 = 40 m².)_
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
+- Yardım: none
+
+### 151 · Küçük Köşe Üçgeni · Azalan yardım · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: Tabanı 15 m, yüksekliği 8 m üçgende soldaki parça sağdakinin yarısı kadar olsun. İpi kaydır.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: üçgen taban 15, yükseklik 8
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Sol, sağın yarısı** · `bol` [cut]
+- Çözüm: Sol taban 5 m: 5 × 8 ÷ 2 = 20 m².
+- Yeniden ölçüm 1: Tabanı 12 m, yüksekliği 6 m üçgende soldaki parça sağdakinin yarısı kadar olsun. İpi kaydır. _(Sol taban 4 m: 4 × 6 ÷ 2 = 12 m².)_
+- Yeniden ölçüm 2: Tabanı 9 m, yüksekliği 10 m üçgende soldaki parça sağdakinin yarısı kadar olsun. İpi kaydır. _(Sol taban 3 m: 3 × 10 ÷ 2 = 15 m².)_
+- Yeniden ölçüm 3: Tabanı 18 m, yüksekliği 4 m üçgende soldaki parça sağdakinin yarısı kadar olsun. İpi kaydır. _(Sol taban 6 m: 6 × 4 ÷ 2 = 12 m².)_
+- İpuçları: İki üçgenin yüksekliği aynıdır. / Her parçanın alanı taban × yükseklik ÷ 2. / İstenen alanın iki katını yüksekliğe bölmek parçanın tabanını verir.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
+
+### 159 · Tabanı Sabit Çadır · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Çadır zemininin tabanı 8 m ve değişmiyor. Alan 28 m² olsun: tepe noktasını ayarla.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 8, yükseklik 2
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **28 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: 8 × 7 ÷ 2 = 28 m².
+- Yeniden ölçüm 1: Çadır zemininin tabanı 6 m ve değişmiyor. Alan 27 m² olsun: tepe noktasını ayarla. _(6 × 9 ÷ 2 = 27 m².)_
+- Yeniden ölçüm 2: Çadır zemininin tabanı 10 m ve değişmiyor. Alan 35 m² olsun: tepe noktasını ayarla. _(10 × 7 ÷ 2 = 35 m².)_
+- Yeniden ölçüm 3: Çadır zemininin tabanı 12 m ve değişmiyor. Alan 30 m² olsun: tepe noktasını ayarla. _(12 × 5 ÷ 2 = 30 m².)_
+- İpuçları: Üçgen, aynı tabanlı ve yükseklikli paralelkenarın yarısıdır. / Taban × yükseklik siparişin iki katı olmalı. / Tabanı seç; siparişin iki katını tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
+
+### 160 · Yüksekliği Sabit Yelken · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Yelken gölgeliğin yüksekliği 6 m ve değişmiyor. 27 m² olması için tabanı ayarla.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 3, yükseklik 6
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **27 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: 9 × 6 ÷ 2 = 27 m².
+- Yeniden ölçüm 1: Yelken gölgeliğin yüksekliği 4 m ve değişmiyor. 16 m² olması için tabanı ayarla. _(8 × 4 ÷ 2 = 16 m².)_
+- Yeniden ölçüm 2: Yelken gölgeliğin yüksekliği 8 m ve değişmiyor. 36 m² olması için tabanı ayarla. _(9 × 8 ÷ 2 = 36 m².)_
+- Yeniden ölçüm 3: Yelken gölgeliğin yüksekliği 5 m ve değişmiyor. 20 m² olması için tabanı ayarla. _(8 × 5 ÷ 2 = 20 m².)_
+- İpuçları: Üçgen, aynı tabanlı ve yükseklikli paralelkenarın yarısıdır. / Taban × yükseklik siparişin iki katı olmalı. / Tabanı seç; siparişin iki katını tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
 
 ### 170 · Kesim Yarışması · Azalan yardım · İki Usta · kasaba
 
@@ -2890,10 +2723,130 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
     - Köşeden köşeye kesim — ✘ `E_BAD_CUT`
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **93** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; * `E_SETUP`
 - Çözüm: Her parçalamada toplam 93 m² çıkar.
-- İpuçları: Yatay kesim alttan 5 m'dedir. / Dik kesim soldan 7 m'dedir. / Parçaların alanlarını topla.
+- Yeniden ölçüm 1: 14 m × 8 m L parselin eksik köşesi 5 m × 3 m. Önce yatay, sonra dik keserek iki kez hesapla. _(Her parçalamada toplam 97 m² çıkar.)_
+- Yeniden ölçüm 2: 11 m × 10 m L parselin eksik köşesi 6 m × 5 m. Önce yatay, sonra dik keserek iki kez hesapla. _(Her parçalamada toplam 80 m² çıkar.)_
+- Yeniden ölçüm 3: 15 m × 7 m L parselin eksik köşesi 7 m × 3 m. Önce yatay, sonra dik keserek iki kez hesapla. _(Her parçalamada toplam 84 m² çıkar.)_
+- İpuçları: Kesim eksik köşenin ya da girintinin bir kenarı boyunca gider. / Her parçanın alanını kendi iki kenarıyla bul, sonra topla. / İki kesim de aynı parseli kaplar; toplamlar aynı çıkmalı.
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
+- Yardım: on_request
+
+### 180 · Plana Uymayan Kopya · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: 10 m × 11 m planın 4 m × 5 m köşesi yoktur. Aynı alanlı kopya 15 m × 8 m çizilmiş; eni doğru. Düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 15 × 8 dikdörtgen; p2: L: 10 × 11, eksik köşe 4 × 5
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce planın alanı (m²)** · `sayi` [order] _(gerekçe)_: **90** (`rect(10,11) - rect(4,5)`) · tuzak: 110 `E_BOUNDING_BOX`
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 110 − 20 = 90 m²; 15 × 6 = 90.
+- Yeniden ölçüm 1: 9 m × 10 m planın 3 m × 5 m köşesi yoktur. Aynı alanlı kopya 15 m × 7 m çizilmiş; eni doğru. Düzelt. _(90 − 15 = 75 m²; 15 × 5 = 75.)_
+- Yeniden ölçüm 2: 10 m × 8 m planın 4 m × 4 m köşesi yoktur. Aynı alanlı kopya 8 m × 10 m çizilmiş; eni doğru. Düzelt. _(80 − 16 = 64 m²; 8 × 8 = 64.)_
+- Yeniden ölçüm 3: 12 m × 7 m planın 4 m × 3 m köşesi yoktur. Aynı alanlı kopya 12 m × 8 m çizilmiş; eni doğru. Düzelt. _(84 − 12 = 72 m²; 12 × 6 = 72.)_
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: none
+
+
+## L25 · Atölye 5 — Rampa ve Girinti
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 139 · İki Komşu, İki Biçim · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: İki komşu 18'er m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Birinci komşunun parseli** · `tasarla` [resize]
+  - **İkinci komşuya başka biçim** · `tasarla` [resize]
+- Çözüm: Aynı 18 m² için iki farklı çarpan ikilisi.
+- Yeniden ölçüm 1: İki komşu 20'şer m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz. _(Aynı 20 m² için iki farklı çarpan ikilisi.)_
+- Yeniden ölçüm 2: İki komşu 24'er m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz. _(Aynı 24 m² için iki farklı çarpan ikilisi.)_
+- Yeniden ölçüm 3: İki komşu 30'ar m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz. _(Aynı 30 m² için iki farklı çarpan ikilisi.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 152 · Eğik İp · Bağımsız · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: Tabanı 14 m, yüksekliği 5 m paralelkenarda, eğik kenara paralel iple solda 30 m² ayır.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: paralelkenar taban 14, yükseklik 5, eğik kenar 13
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **70** (`rect(14,5)`) · tuzak: 35 `E_NO_HALF`
+  - **Solda 30 m²** · `bol` [cut]
+- Çözüm: Sol parça tabanı 6 m paralelkenar: 6 × 5 = 30 m².
+- Yeniden ölçüm 1: Tabanı 12 m, yüksekliği 4 m paralelkenarda, eğik kenara paralel iple solda 28 m² ayır. _(Sol parça tabanı 7 m paralelkenar: 7 × 4 = 28 m².)_
+- Yeniden ölçüm 2: Tabanı 11 m, yüksekliği 8 m paralelkenarda, eğik kenara paralel iple solda 32 m² ayır. _(Sol parça tabanı 4 m paralelkenar: 4 × 8 = 32 m².)_
+- Yeniden ölçüm 3: Tabanı 13 m, yüksekliği 6 m paralelkenarda, eğik kenara paralel iple solda 48 m² ayır. _(Sol parça tabanı 8 m paralelkenar: 8 × 6 = 48 m².)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
+### 155 · Alttan Pay · Bağımsız · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: L parsel: 10 m × 9 m, köşeden 4 m × 4 m eksik. Yatay iple altta 56 m² ayır.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: L: 10 × 9, eksik köşe 4 × 4
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **74** (`rect(10,9) - rect(4,4)`) · tuzak: 90 `E_BOUNDING_BOX`
+  - **Altta 56 m²** · `bol` [cut]
+- Çözüm: İp alttan 6 m: altta 56 m².
+- Yeniden ölçüm 1: L parsel: 9 m × 8 m, köşeden 3 m × 3 m eksik. Yatay iple altta 51 m² ayır. _(İp alttan 6 m: altta 51 m².)_
+- Yeniden ölçüm 2: L parsel: 12 m × 7 m, köşeden 5 m × 3 m eksik. Yatay iple altta 55 m² ayır. _(İp alttan 5 m: altta 55 m².)_
+- Yeniden ölçüm 3: L parsel: 8 m × 10 m, köşeden 4 m × 5 m eksik. Yatay iple altta 48 m² ayır. _(İp alttan 7 m: altta 48 m².)_
+- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- Yardım: none
+
+### 161 · Tabanı Sabit Rampa · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Paralelkenar rampanın tabanı 7 m. 42 m² olsun: yüksekliği ayarla.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 7, yükseklik 2, eğik kenar 5
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **42 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: 7 × 6 = 42 m².
+- Yeniden ölçüm 1: Paralelkenar rampanın tabanı 8 m. 40 m² olsun: yüksekliği ayarla. _(8 × 5 = 40 m².)_
+- Yeniden ölçüm 2: Paralelkenar rampanın tabanı 6 m. 54 m² olsun: yüksekliği ayarla. _(6 × 9 = 54 m².)_
+- Yeniden ölçüm 3: Paralelkenar rampanın tabanı 9 m. 36 m² olsun: yüksekliği ayarla. _(9 × 4 = 36 m².)_
+- İpuçları: Paralelkenarda alan taban × dik yüksekliktir; eğik kenar sayılmaz. / Çarpımı siparişi veren bir taban ve yükseklik düşün. / Tabanı seç; siparişi tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
+
+### 162 · Yüksekliği Sabit Park Yolu · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Eğik park yerinin yüksekliği 8 m. 72 m² olsun: tabanı ayarla.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 3, yükseklik 8, eğik kenar 15
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **72 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: 9 × 8 = 72 m².
+- Yeniden ölçüm 1: Eğik park yerinin yüksekliği 5 m. 55 m² olsun: tabanı ayarla. _(11 × 5 = 55 m².)_
+- Yeniden ölçüm 2: Eğik park yerinin yüksekliği 7 m. 63 m² olsun: tabanı ayarla. _(9 × 7 = 63 m².)_
+- Yeniden ölçüm 3: Eğik park yerinin yüksekliği 6 m. 48 m² olsun: tabanı ayarla. _(8 × 6 = 48 m².)_
+- İpuçları: Paralelkenarda alan taban × dik yüksekliktir; eğik kenar sayılmaz. / Çarpımı siparişi veren bir taban ve yükseklik düşün. / Tabanı seç; siparişi tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
 - Yardım: on_request
 
 ### 171 · Üç Yoldan Aynı · Bağımsız · İki Usta · kasaba
@@ -2916,16 +2869,101 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **102** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; * `E_SETUP`
   - **Üçüncü yol: büyükten eksiği çıkar (m²)** · `sayi` [order] _(gerekçe)_: **102** (`rect(12,11) - rect(5,6)`) · tuzak: 132 `E_BOUNDING_BOX`
 - Çözüm: Her parçalamada toplam 102 m² çıkar.
+- Yeniden ölçüm 1: 13 m × 8 m L parselin eksik köşesi 4 m × 5 m. İki kesimle hesapla, sonra çıkararak doğrula. _(Her parçalamada toplam 84 m² çıkar.)_
+- Yeniden ölçüm 2: 10 m × 12 m L parselin eksik köşesi 6 m × 4 m. İki kesimle hesapla, sonra çıkararak doğrula. _(Her parçalamada toplam 96 m² çıkar.)_
+- Yeniden ölçüm 3: 14 m × 9 m L parselin eksik köşesi 8 m × 3 m. İki kesimle hesapla, sonra çıkararak doğrula. _(Her parçalamada toplam 102 m² çıkar.)_
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
 - Yardım: none
 
+
+## L26 · Atölye 6 — Kıyı Siparişleri
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 142 · Havuzdan Kalan Kadar · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: 9 m × 7 m parkın ortasında 3 m × 3 m havuz var. Çim alanı kadar yeni bir parsel çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen; p2: 9 × 7, havuz 3 × 3
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **54** (`rect(9,7) - rect(3,3)`) · tuzak: 63 `E_CALC`; 72 `E_CALC`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: 63 − 9 = 54 m².
+- Yeniden ölçüm 1: 10 m × 8 m parkın ortasında 4 m × 4 m havuz var. Çim alanı kadar yeni bir parsel çiz. _(80 − 16 = 64 m².)_
+- Yeniden ölçüm 2: 9 m × 6 m parkın ortasında 3 m × 2 m havuz var. Çim alanı kadar yeni bir parsel çiz. _(54 − 6 = 48 m².)_
+- Yeniden ölçüm 3: 8 m × 8 m parkın ortasında 2 m × 4 m havuz var. Çim alanı kadar yeni bir parsel çiz. _(64 − 8 = 56 m².)_
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: none
+
+### 156 · Girintili Parselin Ortası · Bağımsız · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: U parsel: 12 m × 7 m, üstte soldan 4 m sonra 4 m × 3 m girinti. Dik iple iki eşit parçaya böl.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: U: 12 × 7, girinti 4 × 3 (soldan 4)
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **72** (`rect(12,7) - rect(4,3)`) · tuzak: 84 `E_BOUNDING_BOX`
+  - **Eşit iki parça** · `bol` [cut]
+- Çözüm: Toplam 72; ip soldan 6 m.
+- Yeniden ölçüm 1: U parsel: 10 m × 6 m, üstte soldan 3 m sonra 4 m × 2 m girinti. Dik iple iki eşit parçaya böl. _(Toplam 52; ip soldan 5 m.)_
+- Yeniden ölçüm 2: U parsel: 14 m × 8 m, üstte soldan 4 m sonra 6 m × 3 m girinti. Dik iple iki eşit parçaya böl. _(Toplam 94; ip soldan 7 m.)_
+- Yeniden ölçüm 3: U parsel: 16 m × 6 m, üstte soldan 5 m sonra 6 m × 2 m girinti. Dik iple iki eşit parçaya böl. _(Toplam 84; ip soldan 8 m.)_
+- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- Yardım: none
+
+### 163 · Dikdörtgenden Üçgene · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 4 m × 7 m parselle aynı alanda üçgen bir havuz kenarı çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 4, yükseklik 3; p2: 4 × 7 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **28** (`rect(4,7)`) · tuzak: 22 `E_PERIMETER`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: Taban × yükseklik = 56 olan üçgen 28 m² olur.
+- Yeniden ölçüm 1: 5 m × 6 m parselle aynı alanda üçgen bir havuz kenarı çiz. _(Taban × yükseklik = 60 olan üçgen 30 m² olur.)_
+- Yeniden ölçüm 2: 6 m × 6 m parselle aynı alanda üçgen bir havuz kenarı çiz. _(Taban × yükseklik = 72 olan üçgen 36 m² olur.)_
+- Yeniden ölçüm 3: 3 m × 8 m parselle aynı alanda üçgen bir havuz kenarı çiz. _(Taban × yükseklik = 48 olan üçgen 24 m² olur.)_
+- İpuçları: Üçgen, aynı tabanlı ve yükseklikli paralelkenarın yarısıdır. / Taban × yükseklik siparişin iki katı olmalı. / Tabanı seç; siparişin iki katını tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 164 · Eğik Ama Eşit · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 5 m × 8 m parselle aynı alanda, ölçüleri farklı ve yana yatık bir paralelkenar çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 4, yükseklik 3, eğik kenar 5; p2: 5 × 8 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **40** (`rect(5,8)`) · tuzak: 26 `E_PERIMETER`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: Taban × yükseklik = 40; ölçüler 5 ve 8 değil.
+- Yeniden ölçüm 1: 4 m × 9 m parselle aynı alanda, ölçüleri farklı ve yana yatık bir paralelkenar çiz. _(Taban × yükseklik = 36; ölçüler 4 ve 9 değil.)_
+- Yeniden ölçüm 2: 6 m × 8 m parselle aynı alanda, ölçüleri farklı ve yana yatık bir paralelkenar çiz. _(Taban × yükseklik = 48; ölçüler 6 ve 8 değil.)_
+- Yeniden ölçüm 3: 4 m × 6 m parselle aynı alanda, ölçüleri farklı ve yana yatık bir paralelkenar çiz. _(Taban × yükseklik = 24; ölçüler 4 ve 6 değil.)_
+- İpuçları: Paralelkenarda alan taban × dik yüksekliktir; eğik kenar sayılmaz. / Çarpımı siparişi veren bir taban ve yükseklik düşün. / Tabanı seç; siparişi tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
 ### 172 · Girintili Avlu · Azalan yardım · İki Usta · kasaba
 
 - Beceri: Aynı alanı iki ayrı parçalamayla bulup sonuçları karşılaştırma (bileşen 3a, 3c, 3ç)
-- Soru: U biçimli avlu: 12 m × 8 m, ortada 4 m × 3 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla.
+- Soru: U biçimli avlu: 12 m × 8 m, soldan 4 m sonra 4 m × 3 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla.
 - Kasabada (`cut`): Parsel önce bir ustanın doğrultusunda, sonra öbür ustanın doğrultusunda kesilir; iki toplam yan yana durur.
 - Parseller: p1: U: 12 × 8, girinti 4 × 3 (soldan 4)
 - Adımlar: Bir yoldan kes ve topla. → Öbür doğrultuda kes, yine topla.
@@ -2941,16 +2979,115 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
     - Köşeden köşeye kesim — ✘ `E_BAD_CUT`
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **84** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; p2w*p2h `E_PIECE_ONLY`; * `E_SETUP`
 - Çözüm: Her parçalamada toplam 84 m² çıkar.
-- İpuçları: Yatay kesim girintinin dibinden geçer. / Dik kesimler girintinin iki kenarından geçer. / Üç parçayı topla.
+- Yeniden ölçüm 1: U biçimli avlu: 10 m × 7 m, soldan 3 m sonra 4 m × 3 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla. _(Her parçalamada toplam 58 m² çıkar.)_
+- Yeniden ölçüm 2: U biçimli avlu: 14 m × 9 m, soldan 5 m sonra 4 m × 4 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla. _(Her parçalamada toplam 110 m² çıkar.)_
+- Yeniden ölçüm 3: U biçimli avlu: 11 m × 8 m, soldan 4 m sonra 3 m × 5 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla. _(Her parçalamada toplam 73 m² çıkar.)_
+- İpuçları: Kesim eksik köşenin ya da girintinin bir kenarı boyunca gider. / Her parçanın alanını kendi iki kenarıyla bul, sonra topla. / İki kesim de aynı parseli kaplar; toplamlar aynı çıkmalı.
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
 - Yardım: on_request
 
+### 178 · Üçgende Yanlış Yükseklik · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: Sipariş 35 m²'lik üçgen. Çizimde taban 10 m doğru, yükseklik 5 m yanlış. Yüksekliği düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 10, yükseklik 5
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 10 × 7 ÷ 2 = 35 m².
+- Yeniden ölçüm 1: Sipariş 24 m²'lik üçgen. Çizimde taban 8 m doğru, yükseklik 4 m yanlış. Yüksekliği düzelt. _(8 × 6 ÷ 2 = 24 m².)_
+- Yeniden ölçüm 2: Sipariş 48 m²'lik üçgen. Çizimde taban 12 m doğru, yükseklik 5 m yanlış. Yüksekliği düzelt. _(12 × 8 ÷ 2 = 48 m².)_
+- Yeniden ölçüm 3: Sipariş 27 m²'lik üçgen. Çizimde taban 6 m doğru, yükseklik 4 m yanlış. Yüksekliği düzelt. _(6 × 9 ÷ 2 = 27 m².)_
+- İpuçları: Üçgen, aynı tabanlı ve yükseklikli paralelkenarın yarısıdır. / Taban × yükseklik siparişin iki katı olmalı. / Tabanı seç; siparişin iki katını tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
+
+
+## L27 · Atölye 7 — Teras ve Kale
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_BAD_CUT, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 144 · Yana Yatık Tarh · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2b, 2c, 3c)
+- Soru: 30 m²'lik tarh yana yatık olsun: dik köşesi olmayan bir paralelkenar çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 4, yükseklik 3, eğik kenar 5
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Aynı taban ve yükseklikli dikdörtgen kaç m² olmalı?** · `sayi` [order] _(gerekçe)_: **30** (`30`)
+  - **30 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Üst kenarı yana kaymış, taban × yükseklik = 30.
+- Yeniden ölçüm 1: 24 m²'lik tarh yana yatık olsun: dik köşesi olmayan bir paralelkenar çiz. _(Üst kenarı yana kaymış, taban × yükseklik = 24.)_
+- Yeniden ölçüm 2: 35 m²'lik tarh yana yatık olsun: dik köşesi olmayan bir paralelkenar çiz. _(Üst kenarı yana kaymış, taban × yükseklik = 35.)_
+- Yeniden ölçüm 3: 45 m²'lik tarh yana yatık olsun: dik köşesi olmayan bir paralelkenar çiz. _(Üst kenarı yana kaymış, taban × yükseklik = 45.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
+### 153 · Yarı Yarıya Tarh · Bağımsız · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: Tabanı 12 m, yüksekliği 7 m paralelkenar tarhı eğik iple iki eşit parçaya böl.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: paralelkenar taban 12, yükseklik 7, eğik kenar 25
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Önce parselin tamamı (m²)** · `sayi` [order] _(gerekçe)_: **84** (`rect(12,7)`) · tuzak: 42 `E_NO_HALF`; 74 `E_PERIMETER`
+  - **Eşit iki parça** · `bol` [cut]
+- Çözüm: 6 × 7 = 42 m²: ip tabanın ortasından geçer.
+- Yeniden ölçüm 1: Tabanı 10 m, yüksekliği 4 m paralelkenar tarhı eğik iple iki eşit parçaya böl. _(5 × 4 = 20 m²: ip tabanın ortasından geçer.)_
+- Yeniden ölçüm 2: Tabanı 8 m, yüksekliği 8 m paralelkenar tarhı eğik iple iki eşit parçaya böl. _(4 × 8 = 32 m²: ip tabanın ortasından geçer.)_
+- Yeniden ölçüm 3: Tabanı 14 m, yüksekliği 6 m paralelkenar tarhı eğik iple iki eşit parçaya böl. _(7 × 6 = 42 m²: ip tabanın ortasından geçer.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: none
+
+### 165 · Paralelkenardan Üçgene · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Tabanı 8 m, yüksekliği 5 m paralelkenarla aynı alanda bir üçgen çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 4, yükseklik 3; p2: paralelkenar taban 8, yükseklik 5, eğik kenar 13
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **40** (`para(8,5)`) · tuzak: 20 `E_NO_HALF`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: Taban × yükseklik = 80 olan üçgen.
+- Yeniden ölçüm 1: Tabanı 6 m, yüksekliği 4 m paralelkenarla aynı alanda bir üçgen çiz. _(Taban × yükseklik = 48 olan üçgen.)_
+- Yeniden ölçüm 2: Tabanı 7 m, yüksekliği 6 m paralelkenarla aynı alanda bir üçgen çiz. _(Taban × yükseklik = 84 olan üçgen.)_
+- Yeniden ölçüm 3: Tabanı 9 m, yüksekliği 4 m paralelkenarla aynı alanda bir üçgen çiz. _(Taban × yükseklik = 72 olan üçgen.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
+### 166 · Üçgenden Paralelkenara · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: Tabanı 12 m, yüksekliği 7 m üçgenle aynı alanda bir paralelkenar çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 4, yükseklik 3, eğik kenar 5; p2: üçgen taban 12, yükseklik 7
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **42** (`tri(12,7)`) · tuzak: 84 `E_NO_HALF`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: Taban × yükseklik = 42 olan paralelkenar.
+- Yeniden ölçüm 1: Tabanı 10 m, yüksekliği 6 m üçgenle aynı alanda bir paralelkenar çiz. _(Taban × yükseklik = 30 olan paralelkenar.)_
+- Yeniden ölçüm 2: Tabanı 8 m, yüksekliği 9 m üçgenle aynı alanda bir paralelkenar çiz. _(Taban × yükseklik = 36 olan paralelkenar.)_
+- Yeniden ölçüm 3: Tabanı 11 m, yüksekliği 6 m üçgenle aynı alanda bir paralelkenar çiz. _(Taban × yükseklik = 33 olan paralelkenar.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
 ### 173 · İki Kuleli Kale · Azalan yardım · İki Usta · kasaba
 
 - Beceri: Aynı alanı iki ayrı parçalamayla bulup sonuçları karşılaştırma (bileşen 3a, 3c, 3ç)
-- Soru: U biçimli kale bahçesi 13 m × 9 m; ortadaki girinti 5 m × 4 m, soldan 4 m sonra. Dik ve yatay kesip karşılaştır.
+- Soru: U biçimli kale bahçesi 13 m × 9 m; girinti 5 m × 4 m, soldan 4 m sonra. Dik ve yatay kesip karşılaştır.
 - Kasabada (`cut`): Parsel önce bir ustanın doğrultusunda, sonra öbür ustanın doğrultusunda kesilir; iki toplam yan yana durur.
 - Parseller: p1: U: 13 × 9, girinti 5 × 4 (soldan 4)
 - Adımlar: Bir yoldan kes ve topla. → Öbür doğrultuda kes, yine topla.
@@ -2966,16 +3103,132 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
     - Köşeden köşeye kesim — ✘ `E_BAD_CUT`
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **97** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; p2w*p2h `E_PIECE_ONLY`; * `E_SETUP`
 - Çözüm: Her parçalamada toplam 97 m² çıkar.
-- İpuçları: Önce girintinin iki kenarından dik kes. / Sonra girintinin dibinden yatay kes. / İki toplam eşit olmalı.
+- Yeniden ölçüm 1: U biçimli kale bahçesi 12 m × 10 m; girinti 5 m × 4 m, soldan 3 m sonra. Dik ve yatay kesip karşılaştır. _(Her parçalamada toplam 100 m² çıkar.)_
+- Yeniden ölçüm 2: U biçimli kale bahçesi 15 m × 8 m; girinti 4 m × 3 m, soldan 6 m sonra. Dik ve yatay kesip karşılaştır. _(Her parçalamada toplam 108 m² çıkar.)_
+- Yeniden ölçüm 3: U biçimli kale bahçesi 11 m × 9 m; girinti 4 m × 5 m, soldan 3 m sonra. Dik ve yatay kesip karşılaştır. _(Her parçalamada toplam 79 m² çıkar.)_
+- İpuçları: Kesim eksik köşenin ya da girintinin bir kenarı boyunca gider. / Her parçanın alanını kendi iki kenarıyla bul, sonra topla. / İki kesim de aynı parseli kaplar; toplamlar aynı çıkmalı.
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
 - Yardım: on_request
 
+### 179 · Paralelkenarda Yanlış Taban · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
+- Soru: Sipariş 54 m²'lik paralelkenar. Yükseklik 6 m doğru, taban 5 m yanlış çizilmiş. Düzelt.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: paralelkenar taban 5, yükseklik 6, eğik kenar 10
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizimi siparişe uydur** · `tasarla` [resize]
+- Çözüm: 9 × 6 = 54 m².
+- Yeniden ölçüm 1: Sipariş 45 m²'lik paralelkenar. Yükseklik 5 m doğru, taban 7 m yanlış çizilmiş. Düzelt. _(9 × 5 = 45 m².)_
+- Yeniden ölçüm 2: Sipariş 64 m²'lik paralelkenar. Yükseklik 8 m doğru, taban 4 m yanlış çizilmiş. Düzelt. _(8 × 8 = 64 m².)_
+- Yeniden ölçüm 3: Sipariş 44 m²'lik paralelkenar. Yükseklik 4 m doğru, taban 6 m yanlış çizilmiş. Düzelt. _(11 × 4 = 44 m².)_
+- İpuçları: Paralelkenarda alan taban × dik yüksekliktir; eğik kenar sayılmaz. / Çarpımı siparişi veren bir taban ve yükseklik düşün. / Tabanı seç; siparişi tabana bölünce yükseklik çıkar.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: on_request
+
+
+## L28 · Atölye 8 — Flama ve Son Hazırlık
+
+_Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_NO_HALF, E_PERIMETER, E_PIECE_ONLY, E_SETUP_
+
+### 138 · Duvarlar Arasındaki Sera · Azalan yardım · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2a, 3a, 3c)
+- Soru: Sera iki duvarın arasına yapılacak: hiçbir kenar 8 m'yi geçmesin. 40 m²'lik parseli çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: 4 × 3 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **40 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Kenarları 8 m sınırını aşmayan, 40 m²lik parsel.
+- Yeniden ölçüm 1: Sera iki duvarın arasına yapılacak: hiçbir kenar 7 m'yi geçmesin. 42 m²'lik parseli çiz. _(Kenarları 7 m sınırını aşmayan, 42 m²lik parsel.)_
+- Yeniden ölçüm 2: Sera iki duvarın arasına yapılacak: hiçbir kenar 9 m'yi geçmesin. 45 m²'lik parseli çiz. _(Kenarları 9 m sınırını aşmayan, 45 m²lik parsel.)_
+- Yeniden ölçüm 3: Sera iki duvarın arasına yapılacak: hiçbir kenar 9 m'yi geçmesin. 54 m²'lik parseli çiz. _(Kenarları 9 m sınırını aşmayan, 54 m²lik parsel.)_
+- İpuçları: Alan, bir sıradaki kare sayısı ile sıra sayısının çarpımıdır. / Siparişi veren iki çarpan düşün; koşulu da oku. / Bir kenarı seç; siparişi o kenara bölünce öbür kenar çıkar.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
+- Yardım: on_request
+
+### 141 · Dik Köşeli Tarh · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Verilen alana ve koşula uyan parsel çizme (bileşen 2b, 2c, 3c)
+- Soru: 24 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 4, yükseklik 3
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizmeden önce: taban × yükseklik kaç olmalı?** · `sayi` [order] _(gerekçe)_: **48** (`24 * 2`) · tuzak: 24 `E_NO_HALF`
+  - **24 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Tepesi taban ucunun tam üstünde, taban × yükseklik = 48.
+- Yeniden ölçüm 1: 15 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 30.)_
+- Yeniden ölçüm 2: 20 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 40.)_
+- Yeniden ölçüm 3: 30 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 60.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
+### 149 · Fazlası Solda · Azalan yardım · Sınır İpi · kasaba
+
+- Beceri: Sınır çizgisinin yerini parçanın alanından bulma (bileşen 3a, 3c, 3e)
+- Soru: 11 m × 6 m parselde sol parça sağdakinden 18 m² büyük olsun.
+- Kasabada (`cut`): İp parselin üstünde 1 metrelik adımlarla kayar; istenen parça oluşunca kazıklar çakılır ve iki komşu yerleşir.
+- Parseller: p1: 11 × 6 dikdörtgen
+- Adımlar: Koşulu oku. → İpi kaydır.
+- Etkileşim (cevap anahtarı):
+  - **Sol, sağdan 18 m² büyük** · `bol` [cut]
+- Çözüm: Sol 42, sağ 24 m².
+- Yeniden ölçüm 1: 13 m × 4 m parselde sol parça sağdakinden 12 m² büyük olsun. _(Sol 32, sağ 20 m².)_
+- Yeniden ölçüm 2: 9 m × 8 m parselde sol parça sağdakinden 24 m² büyük olsun. _(Sol 48, sağ 24 m².)_
+- Yeniden ölçüm 3: 12 m × 5 m parselde sol parça sağdakinden 20 m² büyük olsun. _(Sol 40, sağ 20 m².)_
+- İpuçları: İpin ayırdığı parçanın alanını kendi ölçüleriyle bul. / Parçanın bir ölçüsü parselle aynıdır; öbürünü ipin yeri belirler. / İstenen alanı bilinen ölçüye bölmek ipin yerini verir.
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- Yardım: on_request
+
+### 167 · Yarısı Kadar Flama · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 11 m × 8 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 4, yükseklik 3; p2: 11 × 8 dikdörtgen
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Önce siparişi hesapla (m²)** · `sayi` [order] _(gerekçe)_: **44** (`tri(11,8)`) · tuzak: 88 `E_NO_HALF`
+  - **Siparişe göre çiz** · `tasarla` [resize]
+- Çözüm: Zeminin yarısı 44 m²; taban × yükseklik = 88.
+- Yeniden ölçüm 1: 9 m × 8 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz. _(Zeminin yarısı 36 m²; taban × yükseklik = 72.)_
+- Yeniden ölçüm 2: 10 m × 7 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz. _(Zeminin yarısı 35 m²; taban × yükseklik = 70.)_
+- Yeniden ölçüm 3: 12 m × 5 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz. _(Zeminin yarısı 30 m²; taban × yükseklik = 60.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
+### 168 · Dışarı Taşan Tepe · Bağımsız · Çizim Masası · kasaba
+
+- Beceri: Alan bağıntısını kullanarak üçgen ve paralelkenar çizme (bileşen 2b, 2c, 3c)
+- Soru: 20 m²'lik üçgen kıyıya uzanacak: tepe noktası tabanın dışına taşsın. Üçgeni çiz.
+- Kasabada (`resize`): Çizdiğin parsel köşelerinden sürüklenir; çizim siparişe uyunca kasabaya eklenir.
+- Parseller: p1: üçgen taban 4, yükseklik 3
+- Adımlar: Siparişi oku. → Parseli köşelerinden sürükle.
+- Etkileşim (cevap anahtarı):
+  - **Çizmeden önce: taban × yükseklik kaç olmalı?** · `sayi` [order] _(gerekçe)_: **40** (`20 * 2`) · tuzak: 20 `E_NO_HALF`
+  - **20 m²'lik parseli çiz** · `tasarla` [resize]
+- Çözüm: Tepe dışarıda olsa da taban × yükseklik = 40.
+- Yeniden ölçüm 1: 18 m²'lik üçgen kıyıya uzanacak: tepe noktası tabanın dışına taşsın. Üçgeni çiz. _(Tepe dışarıda olsa da taban × yükseklik = 36.)_
+- Yeniden ölçüm 2: 24 m²'lik üçgen kıyıya uzanacak: tepe noktası tabanın dışına taşsın. Üçgeni çiz. _(Tepe dışarıda olsa da taban × yükseklik = 48.)_
+- Yeniden ölçüm 3: 28 m²'lik üçgen kıyıya uzanacak: tepe noktası tabanın dışına taşsın. Üçgeni çiz. _(Tepe dışarıda olsa da taban × yükseklik = 56.)_
+- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
+- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
+- Yardım: none
+
 ### 174 · Geniş Kıyı Teras · Bağımsız · İki Usta · kasaba
 
 - Beceri: Aynı alanı iki ayrı parçalamayla bulup sonuçları karşılaştırma (bileşen 3a, 3c, 3ç)
-- Soru: U biçimli teras 14 m × 7 m; ortadaki girinti 4 m × 2 m, soldan 5 m sonra. İki kesimle hesapla, çıkararak doğrula.
+- Soru: U biçimli teras 14 m × 7 m; girinti 4 m × 2 m, soldan 5 m sonra. İki kesimle hesapla, çıkararak doğrula.
 - Kasabada (`cut`): Parsel önce bir ustanın doğrultusunda, sonra öbür ustanın doğrultusunda kesilir; iki toplam yan yana durur.
 - Parseller: p1: U: 14 × 7, girinti 4 × 2 (soldan 5)
 - Adımlar: Bir yoldan kes ve topla. → Öbür doğrultuda kes, yine topla.
@@ -2992,105 +3245,13 @@ _Yeni iş atölyesi · bileşenler: 2a, 3a, 3c, 3ç · hata kodları: E_ADD_SIDE
   - **İkinci yolun toplamı** · `islem` [stamp]: öğrenci işlemi parça kenarları ile kurar → **90** · yanlış kalıplar: p0w*p0h `E_PIECE_ONLY`; p1w*p1h `E_PIECE_ONLY`; p2w*p2h `E_PIECE_ONLY`; * `E_SETUP`
   - **Üçüncü yol: büyükten eksiği çıkar (m²)** · `sayi` [order] _(gerekçe)_: **90** (`rect(14,7) - rect(4,2)`) · tuzak: 98 `E_BOUNDING_BOX`
 - Çözüm: Her parçalamada toplam 90 m² çıkar.
+- Yeniden ölçüm 1: U biçimli teras 13 m × 8 m; girinti 6 m × 3 m, soldan 4 m sonra. İki kesimle hesapla, çıkararak doğrula. _(Her parçalamada toplam 86 m² çıkar.)_
+- Yeniden ölçüm 2: U biçimli teras 16 m × 6 m; girinti 5 m × 2 m, soldan 5 m sonra. İki kesimle hesapla, çıkararak doğrula. _(Her parçalamada toplam 86 m² çıkar.)_
+- Yeniden ölçüm 3: U biçimli teras 12 m × 9 m; girinti 5 m × 4 m, soldan 3 m sonra. İki kesimle hesapla, çıkararak doğrula. _(Her parçalamada toplam 88 m² çıkar.)_
 - `E_BAD_CUT` → L4: Kesim bütün parçaları dikdörtgen yapmalı.
 - `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
 - `E_PIECE_ONLY` → L4: Tek parça parselin tamamı değildir: bütün parçaları topla.
 - `E_SETUP` → L1: Her parçanın alanını kendi iki kenarıyla bul, sonra topla.
-- Yardım: none
-
-### 175 · Sarı Kask'ın Kısa Çizimi · Rehberli · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: Sipariş 72 m². Sarı Kask 8 m × 6 m çizdi. Eni doğru; yalnız boyu düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 8 × 6 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 8 × 9 = 72 m².
-- İpuçları: 8 × ? = 72. / 72 ÷ 8 işlemini yap. / Boy 9 m olmalı.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: full
-
-### 176 · Mavi Kask'ın Dar Çizimi · Rehberli · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: Sipariş 56 m². Mavi Kask 5 m × 8 m çizdi. Boyu doğru; yalnız eni düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 5 × 8 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 7 × 8 = 56 m².
-- İpuçları: ? × 8 = 56. / 56 ÷ 8 işlemini yap. / En 7 m olmalı.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: full
-
-### 177 · Fazla Çizilen Saha · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: Sipariş 84 m². Çizimde 12 m × 9 m yazıyor; en doğru. Boyu düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 12 × 9 dikdörtgen
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 12 × 7 = 84 m².
-- İpuçları: 12 × ? = 84. / 84 ÷ 12 işlemini yap. / Boy 7 m olmalı.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
-- Yardım: on_request
-
-### 178 · Üçgende Yanlış Yükseklik · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: Sipariş 35 m²'lik üçgen. Çizimde taban 10 m (doğru), yükseklik 5 m. Yüksekliği düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: üçgen taban 10, yükseklik 5
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 10 × 7 ÷ 2 = 35 m².
-- İpuçları: Taban × yükseklik ÷ 2 = 35. / 10 × ? = 70. / Yükseklik 7 m.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 179 · Paralelkenarda Yanlış Taban · Azalan yardım · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: Sipariş 54 m²'lik paralelkenar. Yükseklik 6 m doğru, taban 5 m yanlış çizilmiş. Düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: paralelkenar taban 5, yükseklik 6, eğik kenar 10
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 9 × 6 = 54 m².
-- İpuçları: Taban × yükseklik = 54. / ? × 6 = 54. / Taban 9 m.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
-- Yardım: on_request
-
-### 180 · Plana Uymayan Kopya · Bağımsız · Çizim Masası · kasaba
-
-- Beceri: Hatalı çizimde hangi ölçünün nasıl değişeceğini bulma (bileşen 2a, 3a, 3c)
-- Soru: 10 m × 11 m planın 4 m × 5 m köşesi yoktur. Aynı alanlı kopya 15 m × 8 m çizilmiş; eni doğru. Düzelt.
-- Kasabada (`resize`): Sarı tutamaklar parselin kenarlarını uzatır; çizim siparişe uyunca ekip çimi serer.
-- Parseller: p1: 15 × 8 dikdörtgen; p2: L: 10 × 11, eksik köşe 4 × 5
-- Adımlar: Siparişi oku. → Parseli sürükleyerek çiz.
-- Etkileşim (cevap anahtarı):
-  - **Önce planın alanı (m²)** · `sayi` [order] _(gerekçe)_: **90** (`rect(10,11) - rect(4,5)`) · tuzak: 110 `E_BOUNDING_BOX`
-  - **Çizimi siparişe uydur** · `tasarla` [resize]
-- Çözüm: 110 − 20 = 90 m²; 15 × 6 = 90.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak alanı vermez. Her sırada kaç kare olduğunu sıra sayısıyla çarp.
-- `E_BOUNDING_BOX` → L4: Eksik köşe parsele ait değildir: parçayı büyük dikdörtgen gibi sayma.
-- `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
-- `E_PERIMETER` → L1: Kenarların toplamı çevredir. Alan, parselin içini kaplayan karelerdir: bir sıradaki kare × sıra sayısı.
 - Yardım: none
 
 

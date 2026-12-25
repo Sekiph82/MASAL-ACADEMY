@@ -42,6 +42,7 @@ function codesOf(x, out = new Set()) {
       else if (k === 'traps') for (const tr of v) out.add(tr.error);
       else codesOf(v, out);
     }
+    if (x.type === 'tasarla' || x.type === 'bol') for (const c of ['E_SLANT_SIDE', 'E_PERIMETER', 'E_ADD_SIDES']) out.add(c);
   }
   return out;
 }
@@ -61,17 +62,19 @@ for (const cl of C.levels) {
   else if (cl.kind === 'sinav') mk('exam', 'exam', ids, cl.title);
   else if (cl.kind === 'atolye') mk('atelier', 'transfer', ids, cl.title);
 }
-// Yeni iş atölyeleri sınavdan önce oynanır; seviye numaraları (kimlikler) eski kayıtlar için değişmez
-LEVELS.sort((a, b) => (a.part === 'exam') - (b.part === 'exam'));
+// Atölyeler mahallelerin arasına dağıtılır (içerik seviyesi → ardından oynandığı içerik seviyesi); seviye kimlikleri değişmez
+const AFTER = { 21: 6, 22: 6, 23: 12, 24: 12, 25: 14, 26: 16, 27: 17, 28: 18 };
+const at = (l) => (AFTER[l.content] ? AFTER[l.content] + 0.5 : l.content);
+LEVELS.sort((a, b) => at(a) - at(b) || a.n - b.n);
 const learnOf = (contentLevel) => LEVELS.find((l) => l.content === contentLevel && (l.part === 'learn' || l.part === 'repair')).id;
 const ERROR_TO_LEVEL = Object.fromEntries(Object.entries(C.errorToLevel).map(([c, lv]) => [c, learnOf(lv)]));
 for (const L of LEVELS) {
   const freq = {};
-  for (const id of L.taskIds) for (const c of codesOf(byId[id].interaction)) freq[c] = (freq[c] || 0) + 1;
+  for (const id of L.taskIds) for (const c of codesOf([byId[id].interaction, ...(byId[id].variants || []).map((v) => v.interaction)])) freq[c] = (freq[c] || 0) + 1;
   const sorted = Object.keys(freq).sort((a, b) => freq[b] - freq[a] || a.localeCompare(b));
   L.fallback = sorted[0] || 'E_CALC';
   L.errorCodes = [...new Set([...sorted, L.fallback, 'E_CALC', ...(L.part === 'exam' ? [] : GEN_CODES[genKind(L.taskIds)] || [])] /* tuzak dışı yanlış sayı = işlem hatası, her seviyede olası */)].sort();
-  L.section = L.content <= 6 ? 'A' : L.content <= 12 ? 'B' : 'C';
+  const c = AFTER[L.content] || L.content; L.section = c <= 6 ? 'A' : c <= 12 ? 'B' : 'C';
   L.outcomes = [...new Set(L.taskIds.flatMap((id) => byId[id].outcomes))].sort().map((o) => OUT[o]);
 }
 
@@ -83,7 +86,7 @@ const out = {
   tasks: Object.fromEntries(tasks.map((t) => [t.id, {
     id: t.id, level: t.level, phase: t.phase, title: t.title, components: t.components, context: t.context, theme: t.theme, surface: t.surface, plots: t.plots, numbers: t.numbers,
     mechanic: t.mechanic, world: t.world || null, question: t.question, steps: t.steps || [], interaction: t.interaction, solution: t.solution,
-    rubric: t.rubric || [], hints: t.hints, feedback: t.feedback, help: t.help,
+    rubric: t.rubric || [], hints: t.hints, feedback: t.feedback, help: t.help, ...(t.variants?.length ? { variants: t.variants } : {}),
   }])),
 };
 writeFileSync(join(game, 'game', 'content-v9.js'),
@@ -95,7 +98,7 @@ const mPath = join(game, 'masal.json');
 const m = JSON.parse(readFileSync(mPath, 'utf8'));
 m.outcomeIds = ['G6-MAT-16', 'G6-MAT-17', 'G6-MAT-18'];
 m.curriculumStatus = 'partially_verified';
-m.curriculumNote = 'TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 165 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.';
+m.curriculumNote = 'TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 165 özgün görev + MEB Masasında havuz sorularına bağlı 15 yuva. Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.';
 m.levels = LEVELS.map((l) => ({ levelId: l.id, title: l.title, phase: l.phase, outcomeIds: l.outcomes, errorCodes: l.errorCodes }));
 m.errorToLevel = ERROR_TO_LEVEL;
 m.rulesDeps = ['content-v9.js'];

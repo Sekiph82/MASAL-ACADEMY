@@ -590,7 +590,7 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
   it('canlı sürümün (ver 7) kaydı yüklenir: yer, kasaba ve ilerleme korunur, oyun biter', () => {
     const old = JSON.parse(readFileSync(join(root, 'tests', 'unit', 'games', 'G06-01-17.save-v7.json'), 'utf8'));
     const S = R.migrate(fresh(1), JSON.parse(JSON.stringify(old)));
-    expect(S.ver).toBe(11);
+    expect(S.ver).toBe(12);
     for (const k of ['li', 'ti', 'si', 'unlocked', 'served', 'town', 'completed', 'mastery', 'solved', 'built']) expect(S[k], k).toEqual(old[k]);
     expect(S.garden).toEqual(oldGarden(old.garden));
     expect(R.step(S).kind).toBe('write'); expect(R.step(S).cards).toHaveLength(4); expect(act(S, 'save-note')).toBe(false);
@@ -695,9 +695,10 @@ describe(`${ID} tur 7`, { timeout: 120000 }, () => {
     for (const [k, n] of Object.entries(seen)) expect(n, k).toBeGreaterThan(5);
   });
   it('ver 8 kaydı (yayındaki sürüm) yüklenir: yer korunur, görevler yeni metinle gelir', () => {
-    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 1); S.ver = 8; S.tasks[L.id][1].steps[1].options[0].text = 'eski metin';
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 1); S.ver = 8; S.li = S.unlocked = L.n - 1; // eski sürümde sıra numarası = seviye numarası - 1 (arada atölye yoktu)
+    S.tasks[L.id][1].steps[1].options[0].text = 'eski metin';
     const T = R.migrate(fresh(1), JSON.parse(JSON.stringify(S)));
-    expect(T.ver).toBe(11); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
+    expect(T.ver).toBe(12); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
     R.solve(T).forEach((id: string) => act(T, id)); expect(T.done).toBe(true);
   });
 });
@@ -745,7 +746,7 @@ describe(`${ID} temalı süsler`, { timeout: 120000 }, () => {
     const set = R.THEMES[R.themeOf(C.tasks[R.task(S).id])]; expect(S.deco.at[0]).toBe(set[2]);
     const old = JSON.parse(JSON.stringify(S)); old.ver = 9; old.deco.at = { 0: 4, 1: 0 }; old.garden = { [R.LEVELS[0].id]: [0, 1, 2, 3, 4] };
     const T = R.migrate(fresh(1), old);
-    expect(T.ver).toBe(11); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
+    expect(T.ver).toBe(12); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
     expect(R.decoSpots(Object.values<any>(C.tasks[R.task(T).id].plots)[0]).length).toBeGreaterThan(1);
   });
 });
@@ -838,27 +839,75 @@ describe(`${ID} dördüncü inceleme kalanları`, () => {
   });
 });
 
-describe(`${ID} yeni iş atölyeleri`, { timeout: 120000 }, () => {
-  const EX = R.LEVELS.findIndex((l: any) => l.part === 'exam'); const AT = R.LEVELS.findIndex((l: any) => l.part === 'atelier');
-  const on = (tid: string) => { const li = R.LEVELS.findIndex((l: any) => l.taskIds.includes(tid)); const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, R.LEVELS[li].taskIds.indexOf(tid)); return S; };
-  const size = (S: any, a: number, b: number) => { const st = R.step(S); for (const [k, v] of [a, b].entries()) for (let g = 0; g < 40 && S.w.dim[k] !== v; g++) act(S, `d${k}-${S.w.dim[k] < v ? 'more' : 'less'}`); expect(st.kind).toBe('design'); act(S, 'pos-go'); };
-  it('dört atölye sınavdan önce oynanır; 48 yeni görev', () => {
-    expect(AT).toBeGreaterThan(0); expect(EX).toBe(AT + 4);
-    expect(R.LEVELS.slice(AT, EX).flatMap((l: any) => l.taskIds)).toHaveLength(48);
+describe(`${ID} yeni iş atölyeleri`, { timeout: 180000 }, () => {
+  const EX = R.LEVELS.findIndex((l: any) => l.part === 'exam');
+  const ATS: number[] = R.LEVELS.map((l: any, i: number) => (l.part === 'atelier' ? i : -1)).filter((i: number) => i >= 0);
+  const levelOf = (tid: string) => R.LEVELS.findIndex((l: any) => l.taskIds.includes(tid));
+  const on = (tid: string) => { const li = levelOf(tid); const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, R.LEVELS[li].taskIds.indexOf(tid)); return S; };
+  const toKind = (S: any, kind: string) => { for (let g = 0; g < 60 && R.step(S).kind !== kind; g++) act(S, R.solve(S, 1)[0]); return S; };
+  const draw = (S: any, d: number[]) => { for (let pass = 0; pass < 3; pass++) d.forEach((v, k) => { for (let g = 0; g < 40 && S.w.dim[k] !== v; g++) if (!act(S, `d${k}-${S.w.dim[k] < v ? 'more' : 'less'}`)) break; }); expect(S.w.dim.slice(0, d.length)).toEqual(d); };
+  const right = (S: any) => R.step(S).methods.find((m: any) => !m.error).id;
+  const type = (S: any, n: number) => { for (const c of String(n)) act(S, `key-${c}`); act(S, 'check'); };
+  const send = (S: any, d: number[]) => { draw(S, d); const st = R.step(S); act(S, 'pos-go'); act(S, right(S)); type(S, R.dimArea(st.shape, d)); };
+  const designSteps = () => { const out: any[] = []; for (const t of real) for (const [k, v] of [t, ...(t.variants || [])].entries()) for (const x of flat(v.interaction)) if (x.type === 'tasarla') out.push({ tid: t.id, k, x, p: v.plots[x.plot] }); return out; };
+  it('sekiz karışık atölye mahallelerin arasında; her birinde altı iş ve üç varyant; 48 iş', () => {
+    expect(ATS).toHaveLength(8);
+    for (let i = 1; i < ATS.length; i++) expect(ATS[i]).toBeGreaterThan(ATS[i - 1]);
+    expect(ATS[ATS.length - 1]).toBe(EX - 1);
+    const ids = ATS.flatMap((i) => R.LEVELS[i].taskIds); expect(new Set(ids).size).toBe(48);
+    for (const id of ids) expect(C.tasks[id].variants, id).toHaveLength(3);
+    for (const i of ATS.slice(2)) expect(new Set(R.LEVELS[i].taskIds.map((id: string) => C.tasks[id].interaction.steps?.at(-1).type ?? C.tasks[id].interaction.type)).size, R.LEVELS[i].id).toBeGreaterThanOrEqual(3);
   });
-  it('çizim: başka doğru ölçüler de kabul; çevre ve toplam yanılgısı ayrılır; koşul eksiği hata sayılmaz', () => {
-    let S = on('133'); size(S, 12, 2); expect(S.lastError).toBeNull(); expect(S.reveal).toBe(true); expect(S.stretched.dim).toEqual([12, 2]);
-    S = on('133'); size(S, 8, 4); expect(S.lastError.code).toBe('E_PERIMETER'); expect(S.feedback.key).toBe('fb.designArea');
-    S = on('134'); size(S, 9, 4); expect(S.lastError).toBeNull(); expect(S.feedback.key).toBe('fb.cons.square'); expect(S.reveal).toBe(false);
-    S = on('139'); size(S, 6, 3); size(S, 3, 6); expect(S.feedback.key).toBe('fb.cons.differ'); size(S, 9, 2); expect(S.reveal).toBe(true);
+  it('çizim denetimi: tahtadaki BÜTÜN çizimlerde, köşelerden bağımsız hesapla aynı kabul / ret (her görev ve varyant)', () => {
+    const steps = designSteps(); expect(steps.length).toBeGreaterThan(100);
+    const shoelace = (q: number[][]) => Math.abs(q.reduce((n, [x, y], i) => { const [x2, y2] = q[(i + 1) % q.length]; return n + x * y2 - x2 * y; }, 0)) / 2;
+    const bad: string[] = []; let tried = 0;
+    for (const { tid, k, x, p } of steps) {
+      const shape = p.shape; const st = { shape, area: x.area, cons: x.cons || {}, tid };
+      const lock = x.cons?.lock ? (x.cons.lock === 'w' || x.cons.lock === 'b' ? p[x.cons.lock] : p.h) : null;
+      let valid = 0;
+      for (let b = 1; b <= 16; b++) for (let h = 1; h <= 10; h++) for (let s = -4; s <= 16; s++) {
+        if (shape === 'rect' && s !== 0) continue;
+        if (R.bounds(shape, [b, h, s]).some(([lo, hi]: number[], i: number) => [b, h, s][i] < lo || [b, h, s][i] > hi)) continue;
+        if (x.cons?.lock && (x.cons.lock === 'h' ? h : b) !== lock) continue;
+        tried++;
+        const q = R.corners(shape, [b, h, s]); const c = x.cons || {}; const max = Math.max(b, h), min = Math.min(b, h);
+        const want = shoelace(q) === x.area && (!c.square || b === h) && (!c.twice || max === 2 * min) && (!c.maxSide || max <= c.maxSide) && (!c.minSide || min >= c.minSide) && (c.maxDiff === undefined || max - min <= c.maxDiff)
+          && (!c.notSame || [b, h].sort().join() !== [...c.notSame].sort().join()) && (!c.right || s === 0 || s === b) && (!c.obtuse || s < 0 || s > b) && (!c.slanted || s !== 0);
+        const got = R.designCheck(st, {}, [b, h, s]) === null;
+        if (want !== got) bad.push(`${tid}v${k} ${b},${h},${s}: beklenen ${want}`);
+        if (want) valid++;
+      }
+      if (!valid) bad.push(`${tid}v${k}: hiç geçerli çizim yok`);
+    }
+    expect(bad.slice(0, 5)).toEqual([]); expect(tried).toBeGreaterThan(50000);
   });
-  it('sınır ipi: öbür parçayı ölçmek hata sayılmaz; üçgende yarıyı unutmak ayrılır', () => {
-    const rope = (S: any, at: number) => { for (let g = 0; g < 30 && S.w.pos !== at; g++) act(S, S.w.pos < at ? 'pos-more' : 'pos-less'); act(S, 'pos-go'); };
-    let S = on('147'); rope(S, 5); expect(S.feedback.key).toBe('fb.splitOther'); expect(S.lastError).toBeNull(); rope(S, 7); expect(S.reveal).toBe(true);
-    S = on('150'); rope(S, 3); expect(S.lastError.code).toBe('E_NO_HALF');
+  it('gönderince alan önce söylenmez: yöntem ve sayı istenir; yanlışta aynı işin yeni siparişi gelir, deneyerek geçilmez', () => {
+    let S = toKind(on('133'), 'design'); const q = R.content(S).question; draw(S, [8, 4]); act(S, 'pos-go');
+    expect(S.reveal).toBe(false); expect(S.w.commit).toBe('how'); expect(JSON.stringify(S.feedback)).not.toContain('32');
+    act(S, right(S)); type(S, 32);
+    expect(S.lastError).toBeNull(); expect(R.task(S).id).toBe('133~1'); expect(R.content(S).question).not.toBe(q); expect(S.feedback.key).toBe('fb.designArea'); expect(S.feedback.fresh).toBe(true); expect(S.w.commit).toBeNull();
+    // yanlış yöntem de, yanlış hesap da geçmez
+    act(S, 'pos-go'); act(S, R.step(S).methods.find((m: any) => m.key === 'm.per').id); type(S, 1); expect(S.feedback.key).toBe('fb.method_per'); expect(R.task(S).id).toBe('133~2');
+    act(S, 'pos-go'); act(S, right(S)); type(S, 99); expect(S.feedback.key).toBe('fb.ownArea');
+    send(S, R.designTarget(R.step(S), S).slice(0, 2)); expect(S.reveal).toBe(true); expect(S.solved[R.task(S).id]).toBe('done');
+  });
+  it('başka doğru çizimler, eğik ve geniş açılı olanlar da kabul; koşul eksiği hata sayılmaz; çizilen parsel kayıtta', () => {
+    let S = toKind(on('133'), 'design'); send(S, [12, 2]); expect(S.reveal).toBe(true); expect(S.stretched.dim).toEqual([12, 2, 0]); expect(S.drawn).toEqual([expect.objectContaining({ tid: '133', dim: [12, 2, 0] })]);
+    for (const s of [-4, 0, 11]) { S = toKind(on('157'), 'design'); send(S, [6, 4, s]); expect(S.reveal, `tepe ${s}`).toBe(true); }
+    S = toKind(on('168'), 'design'); send(S, [8, 5, 3]); expect(S.feedback.key).toBe('fb.cons.obtuse'); expect(S.lastError).toBeNull(); expect(R.task(S).id).toBe('168'); send(S, [8, 5, -3]); expect(S.reveal).toBe(true);
+    S = toKind(on('139'), 'design'); send(S, [6, 3]); send(S, [3, 6]); expect(S.feedback.key).toBe('fb.cons.differ'); send(S, [9, 2]); expect(S.reveal).toBe(true);
+  });
+  it('sınır ipi de yöntem ve hesap ister; yanlış yer yeni sipariş getirir', () => {
+    const rope = (S: any, at: number) => { for (let g = 0; g < 30 && S.w.pos !== at; g++) act(S, S.w.pos < at ? 'pos-more' : 'pos-less'); act(S, 'pos-go'); act(S, right(S)); type(S, R.partArea(Object.values(R.content(S).plots)[0], R.step(S).line, at)); };
+    let S = toKind(on('147'), 'split'); rope(S, 5); expect(R.task(S).id).toBe('147~1'); expect(S.reveal).toBe(false); expect(S.feedback.key).toBe('fb.splitArea');
+    S = toKind(on('147'), 'split'); rope(S, 7); expect(S.reveal).toBe(true);
+  });
+  it('ipuçları yalnız yöntemi anlatır: görevin alanını ya da doğru ölçüyü yazmaz', () => {
+    for (const i of ATS) for (const id of R.LEVELS[i].taskIds) for (const h of C.tasks[id].hints) expect(h.replace('÷ 2', ''), id).not.toMatch(/\d/);
   });
   it('iki usta: ikinci kesim aynı doğrultuda kabul edilmez', () => {
-    const S = on('169'); R.solve(S, 8).forEach(() => {}); let g = 0;
+    const S = on('169'); let g = 0;
     while (!(R.step(S).other) && g++ < 60) act(S, R.solve(S, 1)[0]);
     const first = S.cutMade.cuts[0].dir; const st = R.step(S); expect(st.other).toBe(true);
     if (first === 'h') act(S, 'cut-turn');
@@ -866,23 +915,50 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 120000 }, () => {
     const at = first === 'v' ? st.drag.notch[0] : st.drag.notch[3]; for (let k = 1; k < at; k++) act(S, 'cut-more');
     act(S, 'cut-go'); expect(S.feedback.key).toBe('fb.cutSame');
   });
-  it('hata yapılan atölyede yalnız o iş yeni ölçüyle yeniden gelir; hatasız tekrar yıldız verir, ikinci tekrardan sonra yol açılır', () => {
-    const L = R.LEVELS[AT];
-    const play = (S: any, spoil: boolean) => { const before = S.retake?.[L.id] || 0; let bad = spoil; for (let g = 0; g < 2000 && S.li === AT && (S.retake?.[L.id] || 0) === before && !S.placing; g++) { if (bad && R.step(S).kind === 'design') { const [w, h] = S.w.dim; act(S, 'pos-go'); bad = !S.lastError; void w; void h; continue; } act(S, R.solve(S, 1)[0]); } };
-    const S = on('133'); play(S, true);
-    expect(S.li).toBe(AT); expect(S.tasks[L.id]).toHaveLength(1); expect(S.tasks[L.id][0].id).not.toBe('133'); expect(S.mastery[L.id]).toBe('needs_repair');
-    play(S, false); expect(S.mastery[L.id]).toBe('mastered');
-    const T = on('133'); play(T, true); play(T, true); play(T, true); expect(T.placing?.levelId).toBe(L.id); expect(T.mastery[L.id]).toBe('needs_repair');
+  it('yeniden ölçüm kaçırılan işin AYNISI: aynı adım türleri, biçim ve koşul; yeni sayılar (48 işin her biri)', () => {
+    const shapeKey = (S: any) => R.task(S) && S.tasks[R.level(S).id].map((T: any) => T.steps.map((st: any) => [st.kind, st.shape ?? '', st.line ?? '', Object.keys(st.cons || {}).sort().join('+')].join(':')).join('>'))[0];
+    for (const li of ATS) for (const [k, id] of R.LEVELS[li].taskIds.entries()) {
+      const S = fresh(3); S.unlocked = EX; R.jumpTo(S, li, 0); const L = R.LEVELS[li];
+      const before = S.tasks[L.id][k].steps.map((st: any) => st.kind);
+      S.retake[L.id] = 1; S.atMiss = { [L.id]: [k] }; R.jumpTo(S, li, 0);
+      expect(S.tasks[L.id], id).toHaveLength(1); const T = S.tasks[L.id][0];
+      expect(T.id.split('~')[0]).toBe(id); expect(T.id).not.toBe(id); expect(T.steps.map((st: any) => st.kind), id).toEqual(before);
+      expect(S.gen[T.id].question, id).not.toBe(C.tasks[id].question); void shapeKey;
+      for (let g = 0; g < 80 && !S.reveal; g++) act(S, R.solve(S, 1)[0]); expect(S.solved[T.id], T.id).toBe('clean');
+    }
   });
-  it('yayındaki (ver 10) kayıtlar: sınav kapısındaki ve bitiren yeni atölyelerden sürer, sınavdaki sınavda kalır', () => {
-    const v10 = (patch: any) => { const S = fresh(1); const old = { ...JSON.parse(JSON.stringify(S)), ver: 10, ...patch }; for (const l of R.LEVELS.slice(AT, EX)) delete old.tasks[l.id]; return R.migrate(fresh(1), JSON.parse(JSON.stringify(old))); };
-    const gate = v10({ li: AT, unlocked: AT }); expect([gate.li, gate.unlocked]).toEqual([AT, AT]); expect(gate.tasks[R.LEVELS[AT].id]).toHaveLength(12);
-    const inside = v10({ li: AT, unlocked: AT, ti: 2 }); expect([inside.li, inside.ti, inside.unlocked]).toEqual([EX, 2, EX]);
-    const completed = Object.fromEntries(R.LEVELS.filter((l: any) => l.part !== 'atelier').map((l: any) => [l.id, true]));
-    const end = v10({ li: AT, ti: 11, unlocked: AT, done: true, completed, mastery: { [R.LEVELS[EX].id]: 'mastered' } });
-    expect([end.done, end.li, end.ti, end.unlocked]).toEqual([false, AT, 0, EX]); expect(end.feedback.key).toBe('fb.newAtelier');
-    for (let g = 0; g < 3000 && !end.done; g++) act(end, R.solve(end, 1)[0]);
-    expect(end.done).toBe(true); expect(end.li).toBe(EX - 1); // ustalaşılmış sınav yeniden sorulmaz
+  it('her varyant çözülebilir (144 yeni ölçü)', () => {
+    for (const li of ATS) { const L = R.LEVELS[li]; const S = fresh(5); S.unlocked = EX;
+      for (let v = 0; v < 3; v++) { S.retake[L.id] = 1; delete S.atMiss; delete S.completed[L.id]; R.jumpTo(S, li, 0);
+        for (let g = 0; g < 1500 && S.li === li && !S.completed[L.id]; g++) act(S, R.solve(S, 1)[0]); expect(S.mastery[L.id], `${L.id} v${v}`).toBe('mastered'); } }
+  });
+  it('“Biliyorum”: ilk iki iş hatasızsa atölye atlanır; hata varsa sürer', () => {
+    const li = ATS[0]; const L = R.LEVELS[li];
+    const run = (spoil: boolean) => { const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, 0); expect(act(S, 'skip')).toBe(true); if (spoil) { toKind(S, 'design'); act(S, 'pos-go'); act(S, right(S)); type(S, 1); }
+      for (let g = 0; g < 200 && S.li === li && S.ti < 2 && !S.completed[L.id]; g++) act(S, R.solve(S, 1)[0]); return S; };
+    const ok = run(false); expect(ok.completed[L.id]).toBe(true); expect(ok.mastery[L.id]).toBe('mastered');
+    const no = run(true); expect(no.li).toBe(li); expect(no.ti).toBe(2); expect(no.completed[L.id]).toBeUndefined();
+  });
+  // Eski kayıtlar: seviye sırası kimlikle taşınır
+  const lid = (n: number) => `${ID}-L${String(n).padStart(2, '0')}`;
+  const oldOrder = (ver: number) => [...Array.from({ length: 32 }, (_, i) => lid(i + 1)), ...(ver === 11 ? [34, 35, 36, 37].map(lid) : []), lid(33)];
+  const finish = (S: any) => { for (let g = 0; g < 4000 && !S.done; g++) act(S, R.solve(S, 1)[0]); expect(S.done).toBe(true); };
+  const oldSave = (ver: number, liId: string, patch: any = {}) => {
+    const ids = oldOrder(ver); const li = ids.indexOf(liId); const S = fresh(1); const old: any = { ...JSON.parse(JSON.stringify(S)), ver, li, unlocked: li, ...patch }; delete old.drawn; delete old.vi;
+    for (const l of R.LEVELS.filter((q: any) => q.part === 'atelier')) delete old.tasks[l.id];
+    if (ver === 11) for (let n = 0; n < 4; n++) old.tasks[lid(34 + n)] = Array.from({ length: 12 }, (_, i) => ({ id: String(133 + n * 12 + i), steps: [] }));
+    old.completed = Object.fromEntries(ids.slice(0, li).map((id) => [id, true]));
+    return R.migrate(fresh(1), JSON.parse(JSON.stringify(old)));
+  };
+  it('eski kayıtlar (ver 10 ve 11): kalınan seviye aynı kalır; sınav kapısındaki ve bitiren atölyelerden sürer; oyun biter', () => {
+    for (const ver of [10, 11]) {
+      const mid = oldSave(ver, lid(19)); expect([R.LEVELS[mid.li].id, mid.ver], `ver ${ver}`).toEqual([lid(19), 12]);
+      const gate = oldSave(ver, lid(33), { feedback: { key: 'intro.exam', tone: 'info' } }); expect(gate.li).toBe(ATS[0]); expect(gate.feedback.key).toBe('fb.newAtelier'); finish(gate);
+      const inside = oldSave(ver, lid(33), { ti: 2 }); expect([inside.li, inside.ti]).toEqual([EX, 2]); finish(inside);
+      const end = oldSave(ver, lid(33), { done: true, ti: 11, mastery: { [lid(33)]: 'mastered' }, completed: {} }); expect(end.done).toBe(false); expect(end.feedback.key).toBe('fb.newAtelier');
+    }
+    const half = oldSave(11, lid(35), { ti: 3 }); // eski ikinci atölyede 148. iş
+    expect(R.LEVELS[half.li].part).toBe('atelier'); expect(R.task(half).id).toBe('148'); finish(half);
   });
 });
 

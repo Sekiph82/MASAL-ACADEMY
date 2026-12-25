@@ -133,6 +133,28 @@
       "minutes": 10
     },
     {
+      "id": "G06-01-17-L34",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 1 — Depo ve Otopark",
+      "minutes": 12
+    },
+    {
+      "id": "G06-01-17-L35",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 2 — Bahçe Siparişleri",
+      "minutes": 12
+    },
+    {
       "id": "G06-01-17-L12",
       "kind": "teach",
       "intendedDifficulty": 2,
@@ -264,6 +286,28 @@
       "minutes": 10
     },
     {
+      "id": "G06-01-17-L36",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 3 — Çiçeklik ve Sebze Tarhı",
+      "minutes": 12
+    },
+    {
+      "id": "G06-01-17-L37",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 4 — Çadır ve Köşe Yolu",
+      "minutes": 12
+    },
+    {
       "id": "G06-01-17-L23",
       "kind": "teach",
       "intendedDifficulty": 4,
@@ -310,6 +354,17 @@
       "newConcepts": [],
       "goal": "Kaplama Siparişi: Kaç Kutu, Kaç Rulo? — Ustalık",
       "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L38",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 5 — Rampa ve Girinti",
+      "minutes": 12
     },
     {
       "id": "G06-01-17-L27",
@@ -360,6 +415,17 @@
       "minutes": 4
     },
     {
+      "id": "G06-01-17-L39",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 6 — Kıyı Siparişleri",
+      "minutes": 12
+    },
+    {
       "id": "G06-01-17-L31",
       "kind": "apply",
       "intendedDifficulty": 5,
@@ -369,6 +435,17 @@
       "newConcepts": [],
       "goal": "VAKA 3 — Kasaba Festivali Meydanı",
       "minutes": 10
+    },
+    {
+      "id": "G06-01-17-L40",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Atölye 7 — Teras ve Kale",
+      "minutes": 12
     },
     {
       "id": "G06-01-17-L32",
@@ -382,48 +459,15 @@
       "minutes": 12
     },
     {
-      "id": "G06-01-17-L34",
+      "id": "G06-01-17-L41",
       "kind": "apply",
       "intendedDifficulty": 5,
       "rules": [
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Çizim Masası: Parselini Kendin Çiz",
-      "minutes": 24
-    },
-    {
-      "id": "G06-01-17-L35",
-      "kind": "apply",
-      "intendedDifficulty": 5,
-      "rules": [
-        "K1"
-      ],
-      "newConcepts": [],
-      "goal": "Sınır İpi: Adil Paylaşım",
-      "minutes": 24
-    },
-    {
-      "id": "G06-01-17-L36",
-      "kind": "apply",
-      "intendedDifficulty": 5,
-      "rules": [
-        "K1"
-      ],
-      "newConcepts": [],
-      "goal": "Biçim Atölyesi: Aynı Alan, Başka Biçim",
-      "minutes": 24
-    },
-    {
-      "id": "G06-01-17-L37",
-      "kind": "apply",
-      "intendedDifficulty": 5,
-      "rules": [
-        "K1"
-      ],
-      "newConcepts": [],
-      "goal": "Usta Masası: İki Yol ve Düzeltme",
-      "minutes": 24
+      "goal": "Atölye 8 — Flama ve Son Hazırlık",
+      "minutes": 12
     },
     {
       "id": "G06-01-17-L33",

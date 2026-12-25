@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-17",
-  "date": "2026-12-25T15:40:15.049Z",
+  "date": "2026-12-25T16:44:59.893Z",
   "seed": 1,
-  "runtimeMs": 176119,
+  "runtimeMs": 458228,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 2175,
+    "steps": 2303,
     "finished": "won",
     "notes": []
   },
@@ -35,7 +35,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "levels": 22
+        "levels": 26
       }
     },
     {
@@ -68,6 +68,14 @@
           "loc": "G06-01-17-L11"
         },
         {
+          "msg": "G06-01-17-L34: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L34"
+        },
+        {
+          "msg": "G06-01-17-L35: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L35"
+        },
+        {
           "msg": "G06-01-17-L13: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-17-L13"
         },
@@ -92,12 +100,24 @@
           "loc": "G06-01-17-L22"
         },
         {
+          "msg": "G06-01-17-L36: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L36"
+        },
+        {
+          "msg": "G06-01-17-L37: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L37"
+        },
+        {
           "msg": "G06-01-17-L24: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-17-L24"
         },
         {
           "msg": "G06-01-17-L26: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-17-L26"
+        },
+        {
+          "msg": "G06-01-17-L38: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L38"
         },
         {
           "msg": "G06-01-17-L28: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
@@ -108,24 +128,20 @@
           "loc": "G06-01-17-L30"
         },
         {
+          "msg": "G06-01-17-L39: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L39"
+        },
+        {
           "msg": "G06-01-17-L31: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-17-L31"
         },
         {
-          "msg": "G06-01-17-L34: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
-          "loc": "G06-01-17-L34"
+          "msg": "G06-01-17-L40: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L40"
         },
         {
-          "msg": "G06-01-17-L35: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
-          "loc": "G06-01-17-L35"
-        },
-        {
-          "msg": "G06-01-17-L36: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
-          "loc": "G06-01-17-L36"
-        },
-        {
-          "msg": "G06-01-17-L37: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
-          "loc": "G06-01-17-L37"
+          "msg": "G06-01-17-L41: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L41"
         },
         {
           "msg": "G06-01-17-L33: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
@@ -168,12 +184,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 996,
+        "groups": 1034,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 77,
-        "longestRate": 0.091,
-        "shortestRate": 0.013,
+        "measured": 80,
+        "longestRate": 0.15,
+        "shortestRate": 0.05,
         "contentQa": {
           "game": "city-architect",
           "n": 36,
@@ -226,25 +242,20 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 43.60191005830574,
+          "pitch": 44.690708020204205,
           "fov": 34
         },
         "gltf": [
-          "assets/models/city.glb",
           "assets/models/kit.glb",
+          "assets/models/city.glb",
           "assets/models/character-female-c.glb",
           "assets/models/character-worker.glb",
           "assets/models/character-male-c.glb"
         ],
-        "meshCount": 25,
+        "meshCount": 4,
         "top": [
-          "BufferGeometry r=22.30",
-          "BufferGeometry r=21.24",
-          "BufferGeometry r=21.12",
-          "BufferGeometry r=19.12",
-          "BufferGeometry r=17.01",
-          "BufferGeometry r=17.01",
           "ExtrudeGeometry r=5.19",
+          "ExtrudeGeometry r=4.43",
           "ExtrudeGeometry r=4.43"
         ]
       }
