@@ -150,3 +150,10 @@
 - 01-22: 5-10. bölümler çalışma kâğıdına benziyor; önce yalnız 5. bölüm salonda yeniden yapılıyor.
 - e81a6f9 (MEB onarım hedefleri) 05-10'un yeni sürümünden önce yayınlanmamalı: L05-L10 canlı 8b315e7'de yok.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme.
+
+## 2026-12-26 — Yayın: Batıyor mu? 19 bölüm
+- Sahip onayıyla ("Yayınla"): G06-02-17 69cb54b (öncesi b9e2968). Cloudflare sürümü 7342a317. Öteki 13 oyun değişmedi.
+- 19 bölüm, 110 özgün görev, 20 MEB sorusu. Bağımsız inceleme (ajan) 80/100, kritik hata yok.
+- Oyun yeni ortak köprüyü (e3c1e71) kullanır. 05-10 MEB onarım hedefleri (e81a6f9) pakete alınmadı.
+- Açık: ekran görüntülü uzun denemede sayfa iki kez kapandı, nedeni belirsiz; 2D yedekte deney sahneleri boş; bazı cisim adları gerçek yoğunluğuna uymuyor.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
