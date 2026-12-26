@@ -168,11 +168,11 @@
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
 
 ## 2026-12-26 — yeni sıra, 75 geçme puanı, yedi ajan denemesi
-- **Yayın yok.** Canlıdaki sürümler değişmedi.
+- **Yayın (sahip onayıyla):** G06-05-10 Coğrafya Kâşifi fe1924e, Cloudflare sürümü f9de370f. 13 bölüm, 100 görev, 10 MEB (önce 4 bölüm, 29 görev). Bağımsız inceleme a06c2af: 77, kritik hata yok; sonra üç küçük düzeltme (7a1adca) ve tanıtım notu (fe1924e), bunlar yeniden puanlanmadı. Birim 66/66, verify-games PASS, precheck FAIL 0; canlı dosyalar paketle aynı. Geri dönüş: 8b315e7 ve 8c3725e'deki meb-baglanti/meb-eslesme.
 - **Sahip kararları:** geçme puanı 80 yerine 75 (her alan ≥3, kritik hata yok; docs/GAME_QUALITY.md). Yeni oyun sırası: docs/GITHUB_REPO_LISTESI.md bölüm 7. Aynı anda yedi ajan deneniyor; ilk ölçüm: işlemci ortalama %94, boş bellek 2,6–4 GB.
 - **Bağımsız incelemeler (ajan incelemesi; tablet, öğrenci ya da öğretmen testi değil):**
-  - G06-05-10 Coğrafya Kâşifi 0b32d58: 79, bir kritik hata (üç görevde yanlış yön). 13 bölüm, 100 görev.
+  - G06-05-10 Coğrafya Kâşifi 0b32d58: 79 bildirildi, sonra 75 olarak düzeltildi (toplama hatası); bir kritik hata (üç görevde yanlış yön). 13 bölüm, 100 görev.
   - G06-02-17 Batıyor mu? 79435a8: 74, L18–L19 dilimi 55, kritik hata var. Canlıdaki 69cb54b yerinde. 132 görev.
   - G06-01-22 Takım Menajeri L05 3110868: 73, bir kritik hata (ham metin anahtarı); 154a4d1 ile düzeltildi, yeniden puanlanmadı. 44 görev.
-  - G06-02-01 Uzay Kaptanı L12 6cc337f: 61, iki kritik hata. L13 "Sapanla kur" bırakıldı.
+  - G06-02-01 Uzay Kaptanı L12 6cc337f: 61, iki kritik hata. L13 "Sapanla kur" bırakıldı. f66709e: L12 67, tüm oyun 77, iki yeni kritik hata; canlı 96f337a yerinde.
 - **Yapımda:** bu dört oyunun düzeltmeleri; Renk Laboratuvarı (02-14) bitirme turu; Devre Mühendisi (02-21) ve Mini Oyun Stüdyosu (07-12) plan ve ilk bölüm.

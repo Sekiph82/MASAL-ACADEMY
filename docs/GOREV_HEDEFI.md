@@ -11,7 +11,7 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 | 3 | G06-02-17 Batıyor mu? | 7 | 13 | 19 | 69cb54b yayında (80): 19 bölüm, 110 özgün görev, 20 MEB; hedef ~22 bölüm, 165 özgün; 18-22. bölümler sırada (2026-12-26) |
 | 4 | G06-02-01 Uzay Kaptanı | 7 | 10 | 28 | 11 bölüm; hedef 130 özgün + 20 MEB; 96f337a yayında (80) (2026-12-25) |
 | 5 | G06-02-09 Yaşam Bahçesi | 5 | 13 | 20 | az görev |
-| **SIRADAKİ** | G06-05-10 Coğrafya Kâşifi | 4 | 29 | ölçülmedi | yayında 4 bölümlük sürüm (8b315e7); ana dalda 12 bölüm, 92 özgün görev, 10 MEB; hedef ~22 bölüm, 165 + 15-20 MEB; 74/100 (9f91c4e), düzeltme ve 14. bölüm dilimi sürüyor (2026-12-25) |
+| **SIRADAKİ** | G06-05-10 Coğrafya Kâşifi | 13 | 100 | ölçülmedi | yayında 13 bölüm, 10 MEB (fe1924e, 77/100, 2026-12-26); hedef ~22 bölüm, 165 + 15-20 MEB; sırada iklim bölümü (20–24 görev, plan design/LEVEL_PLAN.md) |
 | 7 | G06-01-09 Süpermarket | 4 | 13 | 77 (üretilmiş) | az bölüm |
 | 8 | G06-01-13 Kristal Madeni | 5 | 13 | 96 (üretilmiş) | az bölüm |
 | 9 | G06-02-13 Aynalar Sarayı | 9 | 27 | 105 | yarı yolda |

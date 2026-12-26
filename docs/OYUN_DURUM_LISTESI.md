@@ -136,7 +136,7 @@
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
-| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. Yayında 4 bölümlük sürüm var; geliştirilen sürüm 13 bölüm, 100 görev, 10 MEB sorusu, 79/100; bir kritik hatası düzeltiliyor. |
+| [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. Yayında 13 bölüm, 100 özgün görev ve 10 MEB sorusu var; 77/100. Sırada iklim bölümü var. |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
 | Genç Girişimci | Yatırım, ürün geliştirme ve pazarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ticaret Kasabası | Üretim, tüketim, ekonomik faaliyetler ve meslekler | 💡 Fikri seçildi | Örnek oyun seçildi: Tidal Workshop. Tasarımı ve yapımı başlamadı. |
