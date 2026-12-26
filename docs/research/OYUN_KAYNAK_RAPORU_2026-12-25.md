@@ -2,7 +2,7 @@
 
 **Sonuç:** 30 oyunumuz için kaynak seçildi. 24 tanesinin daha önce kayıtlı kaynağı yoktu ya da yalnız küçük bir fikri vardı; 6 tanesinde eski eşleşme değişti ya da kesinleşti. En iyi adaylar senin kendi oyunların: Fury Strike ve Slippy zaten tarayıcıda çalışıyor.
 
-**Önce yapılacak 10 oyun değişmedi** (sahip onayı 2026-12-25): Takım Menajeri 01-22, Lazer Labirenti, Karanlık Şehir, Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Holiday Adventure, Toplum Mimarı, Robot Fabrikası.
+**Yapım sırası 2026-12-26'da değişti:** güncel sıra [GITHUB_REPO_LISTESI.md](../GITHUB_REPO_LISTESI.md) dosyasının 7. bölümünde.
 
 **Kullanım kuralı:** Hiçbir oyun lisansı yüzünden elenmedi. Lisanslı kodu lisans metniyle alırız. Lisansı olmayan oyunun kurallarını örnek alır, kodunu kendimiz yazarız. Çizimler ve sesler her durumda bizden.
 

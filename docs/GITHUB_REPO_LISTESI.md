@@ -64,6 +64,25 @@ Zip'lerin lisans kaydı: [UPSTREAM_GAMES.md](licenses/UPSTREAM_GAMES.md). Ayrın
 
 Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OYUN_KAYNAK_RAPORU_2026-12-25.md](research/OYUN_KAYNAK_RAPORU_2026-12-25.md). İndirim Avcısı artık Fury Strike, Takım Menajeri (10-04) artık Tactica FC kullanır; bu iki satırda yukarıdaki ve eski araştırmalardaki eşleşmelerin yerine bu rapor geçer.
 
-**Yeni oyunların sırası (sahip onayı 2026-12-25):** Takım Menajeri (01-22), Lazer Labirenti, Karanlık Şehir, Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Holiday Adventure, Toplum Mimarı, Robot Fabrikası.
+**Yeni oyunların sırası:** aşağıdaki 7. bölümde (sahip kararı 2026-12-26). 25 Aralık sırasının yerine geçer.
 
 **Kaynağı olmayan 44 oyun ve Türkçe eğitim repoları:** [ADAY_LISTESI_2026-12-25.md](research/ADAY_LISTESI_2026-12-25.md). Kültür Yolculuğu, Siber Dedektif, Robot Labirenti ve Matematik Adası için yukarıdaki eski kaynaklar yedek kalır. Lisansı olmayan repolardan kod, metin ve çizim kopyalanmaz; oynanış bizim kodumuz ve çizimlerimizle kurulur.
+
+## 7. Yeni oyunların sırası — sahip kararı 2026-12-26
+
+| Sıra | Oyun | Kaynak | Lisans | Müfredat notu |
+|---|---|---|---|---|
+| 1 | Devre Mühendisi (02-21) | [PhET: Bir Telin Direnci](https://phet.colorado.edu/tr/simulations/resistance-in-a-wire) | 29 Mart 2026'dan önceki sürümler CC BY 4.0, sonrakiler CC BY-NC 4.0. Kaynak yazısı kullanım yerinin yanında durur, PhET logosu değiştirilmez | FB.6.6.2, 6.6.3: direnç ve ayarlanabilir direnç. Uyuyor |
+| 2 | Mini Oyun Stüdyosu (07-12) | [Blockly Games](https://github.com/blockly-games/blockly-games) | Apache-2.0 | BTY.6.2.5–6.2.10, 6.6.2, 6.6.3: ses, video ve oyun geliştirme de var. Blok kodlama tek başına yetmez |
+| 3 | Bilgisayar Toplama (07-01) | [PC Builder](https://github.com/Wissemm697/pc-builder) | MIT | BTY.6.1.1 yenilikçi bilişim cihazlarını istiyor, parça takmayı değil. Görev buna göre uyarlanır |
+| 4 | Dünya Müziği (09-07) | [Chrome Music Lab](https://github.com/googlecreativelab/chrome-music-lab) | Apache-2.0; depo arşivlenmiş | MÜZ.6.2.1, 6.2.5 Türk müziği türlerini ve Atatürk'ün müziğe verdiği önemi istiyor. Dünya haritası yerine Türk müziği türleri |
+| 5 | Spor Hakemi (10-01) | [Arbitro XI](https://github.com/byvlstr/arbitro11) | EPL-2.0: alınan ve değiştirilen dosyaların kodu açık kalır | BES.6.5.1, 6.1.3: kurallar, güvenli ortam ve ilk yardım. İlk yardım eklenir |
+| 6 | Kelime Fabrikası (03-16) | Cut the Rope (yalnız kural fikri) | Ticari oyun; ad, karakter, çizim ve kod alınmaz | DYS.DO.6.1–6.4: kök, yapım eki, çekim eki |
+| 7 | Editör Masal (03-17) | [Block Ninja](https://github.com/ishaanSh06/BlockNinja) | BSD-3-Clause | T.Y.6.18, 6.19: yazım kuralları, metin düzenleme |
+| 8 | Kültür Yolculuğu (05-03) | [OpenMuseum](https://github.com/zDarius21/OpenMuseum) | MIT | SB.6.1.2: kültürel bağlar ve millî değerler. Yalnız eser yerleştirme yetmez |
+| 9 | Bug Hunter (07-11) | Slippy (sahibin kendi oyunu) | Sahibin | BTY.6.6.2: hata ayıklama |
+| 10 | Holiday Adventure (04-10) | Whatajong (mahjong taş eşleme) | MIT; resim ve müzik alınmaz | ENG.6.6: ülkeler, milliyetler, diller ve kültürel etkinlikler. Türkiye ↔ Turkish: ülke ile milliyet ya da dil eşlenir, yalnız üstü açık taşlar |
+
+Lisans bilgileri 1–5, 7 ve 8. sıralar için 2026-12-26'da depolardan ve PhET'in sitesinden okundu. Her oyunun ilk işi: kaynağı gerçekten oynamak, lisansı dosya dosya kontrol etmek, oyunu programdaki çıktıya uyarlamak.
+
+**Bunlardan sonra:** 25 Aralık listesinden kalanlar (Karanlık Şehir, Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Toplum Mimarı, Robot Fabrikası, Lazer Labirenti) ve öneri olarak İndirim Avcısı. Takım Menajeri (01-22) yapımda. Karanlık Şehir ile Devre Mühendisi aynı çıktıyı (FB.6.6.2) paylaşır; Karanlık Şehir başlamadan önce görevleri ayrılmalı.
