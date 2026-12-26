@@ -214,40 +214,47 @@ body.playing #feedback,body.playing #work [data-ga-action="next"],body.playing #
 #hot .stage strong{font-size:1.35rem}#hot .stage p{margin:0;font-size:1.05rem;max-width:34em;color:#dbe8ff}
 #hot .stage .skip{position:absolute;right:14px;top:12px;transform:none;min-height:52px;min-width:120px}
 .stage-sky{position:relative;flex:1;width:100%;min-height:0;container-type:size;overflow:hidden}
-.globe{position:absolute;left:50%;top:56%;width:70cqh;height:70cqh;transform:translate(-50%,-50%);border-radius:50%;background-size:200% 100%;box-shadow:inset -5cqh -4cqh 12cqh #000a,0 0 5cqh #8fcaff66}
+.globe{position:absolute;left:50%;top:57%;width:54cqh;height:54cqh;transform:translate(-50%,-50%);border-radius:50%;background-size:200% 100%;box-shadow:inset -5cqh -4cqh 12cqh #000a,0 0 5cqh #8fcaff66}
 .globe.none{display:none}
-.globe.wide-ring::after,.globe.thin-ring::after{content:"";position:absolute;left:-30%;right:-30%;top:36%;bottom:36%;border-radius:50%;transform:rotate(-14deg)}
-.globe.wide-ring::after{border:4cqh solid #e5c98fcc}.globe.thin-ring::after{border:.5cqh solid #cfe4ffaa}
+.globe.ringed::after{content:"";position:absolute;left:-30%;right:-30%;top:36%;bottom:36%;border-radius:50%;border:var(--ring) solid var(--ringc);transform:rotate(var(--tilt))}
 .stage-moon{position:absolute;left:calc(50% + 40cqh);top:14cqh;width:13cqh;height:13cqh;border-radius:50%;background-size:cover}
+.place-moon .stage-moon{left:calc(50% + 30cqh);top:20cqh;width:30cqh;height:30cqh}
 .load{position:absolute;left:50%;top:24cqh;width:30cqh;height:30cqh;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 1cqh 1cqh #000a)}
-.fate-ok .load{top:30cqh}
-.crate-box{position:absolute;left:calc(50% - 34cqh);top:56cqh;width:16cqh;height:12cqh;background:#8a5f33;border:.6cqh solid #e2b277;border-radius:1cqh}
-.crate-box i{position:absolute;left:-.6cqh;right:-.6cqh;top:-3cqh;height:3cqh;background:#a9784a;border:.6cqh solid #e2b277;border-radius:1cqh;transform-origin:left bottom;transform:rotate(-100deg)}
-.waves{position:absolute;left:50%;top:26cqh;width:30cqh;height:30cqh;transform:translate(-50%,-50%);border:.7cqh solid #7dffc4;border-radius:50%;opacity:.7;box-shadow:0 0 0 5cqh #7dffc433,0 0 0 11cqh #7dffc41a}
-.tool-rover .waves,.tool-lander .waves,.tool-diver .waves,.tool-ringprobe .waves,.tool-sampler .waves,.tool-icebox .waves{display:none}
-.fate-ok.tool-diver .load{top:58cqh;opacity:.55}.fate-ok.tool-ringprobe .load{left:68%;top:46cqh}.fate-ok.tool-rover .load{left:58%}.fate-sink .load{top:62cqh;opacity:.25;transform:translate(-50%,-50%) scale(.55)}.fate-crash .load{top:28cqh;transform:translate(-50%,-50%) rotate(100deg)}
+/* Yer: sert zeminde durur, gaz devinde yanında süzülür, Ay kamerası uyduya, gaz sondası içeri, halka sondası halkaya gider. */
+.place-ground .load{top:33cqh;height:28cqh;object-position:bottom;transform:translate(-50%,-100%)}
+.place-orbit .load{left:calc(50% - 46cqh);top:34cqh}
+.place-moon .load{left:calc(50% + 45cqh);top:23cqh;width:22cqh;height:22cqh;object-position:bottom;transform:translate(-50%,-100%)}
+.place-ring .load{width:24cqh;height:24cqh}
+.place-dive .load{top:57cqh;opacity:.6}
+.waves{position:absolute;left:50%;top:19cqh;width:26cqh;height:26cqh;transform:translate(-50%,-50%);border:.7cqh solid #7dffc4;border-radius:50%;opacity:.55;box-shadow:0 0 0 4cqh #7dffc42a}
+.place-orbit .waves{left:calc(50% - 46cqh);top:34cqh}.place-moon .waves{left:calc(50% + 45cqh);top:14cqh}.place-ring .waves,.place-dive .waves{display:none}
+.fate-sink .load{top:66cqh;opacity:.25;transform:translate(-50%,-50%) scale(.55)}.fate-crash .load{top:32cqh;transform:translate(-50%,-50%) rotate(100deg)}
 .fate-drift .load,.fate-near .load,.fate-size .load{left:calc(50% - 55cqh);top:18cqh;transform:translate(-50%,-50%) rotate(-35deg)}
-.fate-dim .load,.fate-cool .load{filter:grayscale(1) brightness(.55)}.fate-glare .load{filter:brightness(1.9)}.fate-dust .load{filter:sepia(1) brightness(.7)}
-.fate-melt .load{filter:hue-rotate(160deg);transform:translate(-50%,-30%) scale(1.1,.55)}
-.fate-pad .load{left:calc(50% + 46cqh);transform:translate(-50%,-50%) rotate(28deg)}
-.fate-fuel .load,.fate-permit .load,.fate-home .load{top:46cqh;width:52cqh;height:52cqh}.fate-fuel .load{filter:grayscale(.8) brightness(.7)}
+.fate-dim .load,.fate-cool .load,.fate-nosample .load{filter:grayscale(1) brightness(.55)}.fate-glare .load{filter:brightness(1.9)}
+.fate-nosample .load{left:calc(50% - 50cqh);top:24cqh}
+.fate-melt .load{filter:hue-rotate(160deg);height:17cqh;width:36cqh;object-fit:fill}
+.fate-pad .load{left:calc(50% + 46cqh);top:24cqh;transform:translate(-50%,-50%) rotate(28deg)}
+.fate-fuel .load,.fate-permit .load,.fate-homefail .load,.fate-return .load{top:46cqh;width:52cqh;height:52cqh}.fate-fuel .load,.fate-homefail .load{filter:grayscale(.8) brightness(.7)}
 .fate-permit .stage-sky::after{content:"";position:absolute;left:0;right:0;top:74cqh;border-top:1cqh dashed #ffc270}
-.fate-home .globe{width:56cqh;height:56cqh;left:70%}.fate-home .load{left:34%}
+.fate-return .globe{width:56cqh;height:56cqh;left:70%}.fate-return .load{left:56%;scale:.55}
+.fate-homefail .globe{width:24cqh;height:24cqh;left:84%}.fate-homefail .load{left:28%;rotate:-12deg}
+.fate-homefail .stage-moon,.fate-return .stage-moon{display:none}
+.fate-homefail .stage-sky::after{content:"";position:absolute;left:44%;right:22%;top:54cqh;border-top:1cqh dashed #ff8f70}
+.fate-homefail strong{color:#ffb4a4}
+#map p.plan-lost{display:block;grid-column:1/-1;margin:0;color:#ffd9a0}
 @media(prefers-reduced-motion:no-preference){
-.crate-box{animation:box-in .6s ease-in both}@keyframes box-in{from{top:-20cqh}}
-.crate-box i{animation:lid .3s .65s ease-out both}@keyframes lid{from{transform:rotate(0)}}
-.fate-ok .load{animation:unpack .8s .9s ease-out both}@keyframes unpack{0%{opacity:0;left:calc(50% - 26cqh);top:60cqh;scale:.3}}
-.fate-ok .waves{animation:wave .7s 1.7s ease-out 3 both}@keyframes wave{0%{opacity:0;scale:.5}40%{opacity:.9}100%{opacity:0;scale:1.6}}
-.fate-ok.tool-rover .load{animation:unpack .8s .9s ease-out both,drive 1s 1.7s ease-in-out both}@keyframes drive{0%{left:50%}100%{left:58%}}
-.fate-ok.tool-diver .load{animation:unpack .8s .9s ease-out both,dive 1s 1.7s ease-in both}@keyframes dive{0%{top:30cqh;opacity:1}100%{top:58cqh;opacity:.55}}
-.fate-ok.tool-ringprobe .load{animation:unpack .8s .9s ease-out both,through 1s 1.7s ease-in-out both}@keyframes through{0%{left:50%;top:30cqh}100%{left:68%;top:46cqh}}
-.fate-ok.tool-lander .load,.fate-ok.tool-sampler .load,.fate-ok.tool-icebox .load{animation:unpack .8s .9s ease-out both,hop .5s 1.7s ease-out 2}@keyframes hop{50%{translate:0 -4cqh}}
-.fate-sink .load{animation:sink 2s ease-in both}@keyframes sink{0%{top:-6cqh;opacity:1;transform:translate(-50%,-50%) scale(1)}45%{top:36cqh;opacity:1;transform:translate(-50%,-50%) scale(.9)}}
-.fate-crash .load{animation:crash 1.4s ease-in both}@keyframes crash{0%{top:-8cqh;transform:translate(-50%,-50%) rotate(0)}55%{top:30cqh;transform:translate(-50%,-50%) rotate(0)}75%{top:20cqh}}
-.fate-drift .load,.fate-near .load,.fate-size .load,.fate-pad .load{animation:away 2s ease-in-out both}@keyframes away{0%{left:50%;top:-8cqh;transform:translate(-50%,-50%) rotate(0)}40%{left:50%;top:24cqh;transform:translate(-50%,-50%) rotate(0)}}
-.fate-dim .load,.fate-cool .load,.fate-dust .load,.fate-glare .load,.fate-melt .load{animation:arrive 1.2s ease-out both}@keyframes arrive{0%{top:-10cqh;filter:none;transform:translate(-50%,-50%)}60%{top:24cqh;filter:none;transform:translate(-50%,-50%)}}
-.fate-fuel .load,.fate-permit .load{animation:stall 1.8s ease-out both}@keyframes stall{0%{left:5%}60%{left:50%;rotate:0deg}75%{rotate:-8deg}90%{rotate:6deg}}
-.fate-home .load{animation:dockin 1.8s ease-in-out both}@keyframes dockin{0%{left:-8%}100%{left:56%;scale:.55}}
+.fate-ok .load,.fate-delivered .load,.fate-sample .load{animation:land 1.3s cubic-bezier(.3,.7,.4,1) both}@keyframes land{0%{translate:0 -38cqh;opacity:0}30%{opacity:1}100%{translate:0 0}}
+.fate-sample.place-ground .load,.fate-sample.place-orbit .load{animation:land 1.3s ease-out both,dip .5s 1.5s ease-in-out 2}@keyframes dip{50%{translate:0 4cqh}}
+.fate-ok.place-ring .load,.fate-sample.place-ring .load,.fate-delivered.place-ring .load{animation:sweep 1.8s ease-in-out both}@keyframes sweep{0%{translate:-22cqh -6cqh;opacity:0}30%{opacity:1}100%{translate:0 0}}
+.place-orbit:is(.fate-ok,.fate-delivered) .load{animation:land 1.3s ease-out both,bob 1.4s 1.3s ease-in-out infinite}@keyframes bob{50%{translate:0 -2.5cqh}}
+.place-dive .load{animation:dive 2s ease-in both}@keyframes dive{0%{top:-6cqh;opacity:1}45%{top:32cqh;opacity:1}100%{top:57cqh;opacity:.6}}
+.fate-ok .waves,.fate-delivered .waves,.fate-sample .waves{animation:wave .7s 1.4s ease-out 3 both}@keyframes wave{0%{opacity:0;scale:.5}40%{opacity:.8}100%{opacity:0;scale:1.6}}
+.fate-sink .load{animation:sink 2s ease-in both}@keyframes sink{0%{top:-6cqh;opacity:1;transform:translate(-50%,-50%) scale(1)}45%{top:40cqh;opacity:1;transform:translate(-50%,-50%) scale(.9)}}
+.fate-crash .load{animation:crash 1.4s ease-in both}@keyframes crash{0%{top:-8cqh;transform:translate(-50%,-50%) rotate(0)}55%{top:32cqh;transform:translate(-50%,-50%) rotate(0)}75%{top:22cqh}}
+.fate-drift .load,.fate-near .load,.fate-size .load,.fate-pad .load{animation:away 2s ease-in-out both}@keyframes away{0%{left:50%;top:-8cqh;transform:translate(-50%,-50%) rotate(0)}40%{left:50%;top:18cqh;transform:translate(-50%,-50%) rotate(0)}}
+.fate-dim .load,.fate-cool .load,.fate-glare .load,.fate-melt .load,.fate-nosample .load{animation:arrive 1.2s ease-out both}@keyframes arrive{0%{translate:0 -30cqh;filter:none}60%{translate:0 0;filter:none}}
+.fate-fuel .load,.fate-permit .load,.fate-homefail .load{animation:stall 1.8s ease-out both}@keyframes stall{0%{left:5%}75%{rotate:-8deg}90%{rotate:6deg}}
+.fate-return .load{animation:dockin 1.8s ease-in-out both}@keyframes dockin{0%{left:-8%;scale:1}}
 }
-@media(max-height:640px){body[data-mission="route"] aside{gap:4px;padding:6px 10px}body[data-mission="route"] aside h2{font-size:1.1rem;margin:0}body[data-mission="route"] aside p{margin:0;font-size:13.5px;line-height:1.2}body[data-mission="route"] #feedback{font-size:13px;line-height:1.2;padding-block:2px}body[data-mission="route"] #console{padding:5px 8px}body[data-mission="route"] #console .leg{font-size:12.5px;padding:1px 0;line-height:1.18}body[data-mission="route"] #work{gap:4px}body[data-mission="route"] #work button{min-height:48px;font-size:13.5px;line-height:1.1;padding:3px 6px}}
+@media(max-height:640px){body[data-mission="route"] aside{gap:4px;padding:6px 10px}body[data-mission="route"] aside h2{font-size:1.1rem;margin:0}body[data-mission="route"] aside p{margin:0;font-size:13.5px;line-height:1.2}body[data-mission="route"] #feedback{font-size:13px;line-height:1.2;padding-block:2px}body[data-mission="route"] #console{padding:5px 8px}body[data-mission="route"] #console .leg{font-size:13.5px;padding:1px 0;line-height:1.18}body[data-mission="route"] #work{gap:4px}body[data-mission="route"] #work button{min-height:48px;font-size:13.5px;line-height:1.1;padding:3px 6px}}
 @media(max-height:640px){#hot .cargo-fuel{padding:3px 8px;bottom:4px}#hot .cargo-fuel b{font-size:14px;line-height:1.15}#hot .cargo-fuel i{height:8px;margin-top:2px}#hot .cargo-fuel small{font-size:12px;line-height:1.1;margin-top:2px}}

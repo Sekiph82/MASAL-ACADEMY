@@ -18,6 +18,8 @@ def save(im,name):
 sheet=key(Image.open(root/'art/source/codex/cargo-sheet.png'))
 names=['rover','diver','ringprobe','sampler','camera','telescope','panel','thermometer','antenna','lander','icebox','station']
 w,h=sheet.width/4,sheet.height/3
-for i,n in enumerate(names):save(sheet.crop((int(i%4*w),int(i//4*h),int((i%4+1)*w),int((i//4+1)*h))),n)
+for i,n in enumerate(names):n=='sampler' or save(sheet.crop((int(i%4*w),int(i//4*h),int((i%4+1)*w),int((i//4+1)*h))),n)
+scoop=root/'art/source/codex/scoop.png'
+if scoop.exists():save(key(Image.open(scoop)),'scoop')
 ship=root/'art/source/codex/ship.png'
 if ship.exists():save(key(Image.open(ship)),'ship')

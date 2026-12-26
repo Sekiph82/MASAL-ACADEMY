@@ -1,5 +1,5 @@
 import {it,expect,describe} from 'vitest';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gamesDir,root,loadRules} from '../helpers/game-rules';
@@ -440,6 +440,53 @@ describe('Uzay Kaptanı Kargo seferi',()=>{
    const q=missions[0],p=[4,5,6,7].find(p=>RT.fly(q,0,[{c:0,p}]).fail.k==='bad');const m=M.start('UK-1201',0);M.apply(m,'crate-0');M.apply(m,'body-'+p);M.apply(m,'crate-1');M.apply(m,'body-0');
    const res=M.apply(m,'depart');expect(res.code).toBe('E_ROUTE');expect(M.actions(m)).toEqual(['retry']);
    M.apply(m,'retry');expect(m.v).toBe(1);expect(m.legs).toEqual([]);expect(m.wrong).toBe(1);
+ });
+ it('shows a scene that matches what happened, for every plan of every mission and layout',()=>{
+   const tr=json('game/i18n/tr.json'),fates=new Set<string>(),arts=new Set<string>();
+   for(const q of missions)q.variants.forEach((V:any,v:number)=>{
+     const check=(legs:any[])=>{
+       const r=RT.fly(q,v,legs);
+       r.events.forEach((e:any,i:number)=>{
+         const sc=RT.scene(q,v,e),say=tr[sc.say],at=q.id+' '+v+' '+sc.fate+' '+sc.art+' '+sc.where;
+         fates.add(sc.fate);arts.add(sc.art);
+         expect(tr[sc.title],at).toBeTruthy();expect(say,at).toBeTruthy();
+         if(say.includes('{c}'))expect(sc.vars.c,at).toBeTruthy();
+         const failed=i===r.events.length-1&&!!r.fail;
+         expect(['ok','delivered','sample','return'].includes(sc.fate),at).toBe(!failed);
+         if(e.k==='home')expect(sc.fate).toBe(failed?'homefail':'return');
+         if(e.k==='landed')expect(sc.fate).toBe(V.crates[e.c].pick?'delivered':'ok');
+         if(e.k==='picked'){expect(sc.fate).toBe('sample');if(V.crates[e.c].pick==='icering')expect(sc.place,at).toBe('ring');}
+         if(sc.fate==='melt')expect(sc.vars.c,at).toBe(V.crates.find((c:any)=>c.ice).title);
+         // Tekerlekli araç hiçbir zaman sert zemini olmayan bir gezegenin üstünde durmaz.
+         if(sc.place==='ground')expect(sc.gas,at).toBe(false);
+         if(RT.WHEELED.includes(sc.art)&&sc.gas)expect(['sink','pad'],at).toContain(sc.fate);
+         if(failed&&e.k==='bad')expect(tr[(e.pick?'nosample-':'bad-')+e.rule],at).toBeTruthy();
+       });
+       // Yanlış gezegen, yakıt yetmese de kendi nedenini söyler.
+       const free=RT.fly({...q,variants:{[v]:{...V,budget:1e9}}},v,legs);
+       if(free.fail)expect([r.fail.k,r.fail.rule]).toEqual([free.fail.k,free.fail.rule]);
+     };
+     const walk=(legs:any[])=>{
+       if(RT.complete(V,legs)){check(legs);return;}
+       V.crates.forEach((c:any,k:number)=>{if(RT.count(legs,k)===RT.need(c))return;for(const p of all)if(p!==2&&p!==(legs.length?legs.at(-1).p:2))walk([...legs,{c:k,p}]);});
+     };walk([]);
+   });
+   expect([...fates].sort()).toEqual(['cool','crash','delivered','dim','drift','fuel','glare','homefail','melt','near','nosample','ok','pad','permit','return','sample','sink','size']);
+   expect([...arts].filter(a=>a!=='ship').every(a=>existsSync(join(base,'game/assets/art',a+'.webp')))).toBe(true);
+ },180000);
+ it('warns before a plan that lacks fuel, without counting a mistake',()=>{
+   const q=missions[0];
+   let plan:any[]|null=null;
+   const right=(l:any[])=>!RT.fly({...q,variants:[{...q.variants[0],budget:1e9}]},0,l).fail;
+   for(const a of all)for(const b of all)for(const c of [0,1]){if(a===2||b===2||a===b||plan)continue;const l=[{c,p:a},{c:1-c,p:b}];if(right(l)&&RT.view(q,0,l).some((x:any)=>x.after<0))plan=l;}
+   expect(plan).toBeTruthy();
+   const m=M.start(q.id,0);m.legs=plan!.slice();
+   expect(M.apply(m,'depart')).toBeNull();expect(m.msg.k).toBe('c-short');expect(m.wrong).toBe(0);expect(m.fail).toBeNull();
+   expect(M.apply(m,'depart').code).toBeTruthy();expect(m.wrong).toBe(1);
+ });
+ it('brings the next layout of every mission when the level is repeated',()=>{
+   const s=start(11,3),first=s.m.v;R.jumpTo(s,10);R.jumpTo(s,11);
+   expect(first).toBe(0);expect(s.m.v).toBe(1);R.jumpTo(s,10);R.jumpTo(s,11);expect(s.m.v).toBe(2);
  });
  it('cannot be cleared by habit bots or by random taps',()=>{
    // Her bot altı görevin üç düzeninde (18 durum) tam bir plan kurar.

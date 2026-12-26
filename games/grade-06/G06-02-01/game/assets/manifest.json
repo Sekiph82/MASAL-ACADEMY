@@ -702,18 +702,18 @@
       "bytes": 15930
     },
     {
-      "path": "art/sampler.webp",
+      "path": "art/scoop.webp",
       "kind": "image",
       "source": {
         "kind": "generated",
-        "url": "../../art/source/codex/cargo-sheet.png",
+        "url": "../../art/source/codex/scoop.png",
         "author": "MASAL",
         "license": "MASAL-original",
         "tool": "codex imagegen + art/cut_cargo.py",
-        "sha256": "ca22b8c32f14d261f650fc6f5fc4be0037546553ffbf9cfc95415f92e40547d7",
+        "sha256": "ded20bdbc0759268eed95632bda5f0f820e5b16be9c75cbba1db829d5da73685",
         "at": "2026-12-26"
       },
-      "bytes": 18804
+      "bytes": 20084
     },
     {
       "path": "art/ship.webp",

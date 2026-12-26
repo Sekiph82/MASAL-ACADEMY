@@ -351,9 +351,8 @@
      }
      if(events.length)play(s,q,spots,park);else{hush();show.key='';}
    }
-   // Sonucun adı: sahnede sandığın başına ne geldiği.
-   const FATE={solid:'sink',gas:'crash',moon:'drift',nomoon:'glare',ring:'drift',icering:'dust',sunniest:'dim',hottest:'cool',farthest:'near',biggest:'size',second:'size',smallest:'size',beltnext:'near',observer:'drift'};
-   const fateOf=e=>e.k==='landed'||e.k==='picked'||e.ok?'ok':e.k==='bad'?(e.rule==='observer'&&P[e.p].surface==='Gazsal'?'sink':FATE[e.rule]):e.k;
+   // Sonucun adı ve yeri route.js’ten gelir (ORBIT_ROUTE.scene).
+   const sceneOf=(m,q,e)=>window.ORBIT_ROUTE.scene(q,m.v,e),good=f=>['ok','delivered','sample','return'].includes(f);
    function play(s,q,spots,park){
      const m=s.m,events=m.events,key=[s.ti,m.id,m.v,m.wrong,m.solved,events.length].join('|');
      if(show.key!==key){clearTimeout(show.timer);show={key,i:0,flown:-1,timer:0};}
@@ -361,26 +360,29 @@
      for(const [n,e] of events.entries()){
        if(n>show.i)break;
        const a=spots[e.from],b=spots[e.p],u=e.k==='fuel'?Math.min(.9,e.left/e.cost):e.k==='permit'?.5:1;
-       shape('line',{x1:a.x,y1:a.y,x2:a.x+(b.x-a.x)*u,y2:a.y+(b.y-a.y)*u,class:'trail'+(fateOf(e)==='ok'?'':' failed')});
+       shape('line',{x1:a.x,y1:a.y,x2:a.x+(b.x-a.x)*u,y2:a.y+(b.y-a.y)*u,class:'trail'+(good(sceneOf(m,q,e).fate)?'':' failed')});
      }
      if(show.i>=events.length){hush();settleWord(m,spots);return;}
      document.body.classList.add('playing');
-     const e=events[show.i],fate=fateOf(e),stay=reduced.matches;
+     const e=events[show.i],sc=sceneOf(m,q,e),stay=reduced.matches;
      const next=()=>{if(show.key!==key)return;clearTimeout(show.timer);show.i++;act.refresh();};
      const scene=()=>{
-       const box=node(hot,'div','','stage fate-'+fate+(stay?' still':''));
+       const {fate,where,place}=sc;
+       const box=node(hot,'div','','stage fate-'+fate+' place-'+place+(stay?' still':'')+' tool-'+sc.art);
        const sky=node(box,'div','','stage-sky'),globe=node(sky,'div','','globe');
-       const where=fate==='fuel'||fate==='permit'?null:e.p;
-       if(where!=null){globe.style.backgroundImage='url(assets/textures/'+P[where].model+'.webp)';if(where===5)globe.classList.add('wide-ring');else if(where>3)globe.classList.add('thin-ring');
-         if(where>1){const moon=node(sky,'div','','stage-moon');moon.style.backgroundImage='url(assets/textures/mercury.webp)';}}
-       else globe.classList.add('none');
-       const load=node(sky,'img','','load');load.alt='';load.src=art(e.c==null||fate==='fuel'||fate==='permit'||fate==='home'?'ship':q.variants[m.v].crates[e.c].art);
-       if(e.c!=null&&fate!=='fuel'&&fate!=='permit'&&fate!=='home'){
-         const tool=q.variants[m.v].crates[e.c].art;box.classList.add('tool-'+tool);
-         if(fate==='ok'){const crateBox=node(sky,'div','','crate-box');node(crateBox,'i','');node(sky,'div','','waves');}
+       if(where!==null){
+         globe.style.backgroundImage='url(assets/textures/'+P[where].model+'.webp)';
+         if(sc.ring){globe.classList.add('ringed');globe.style.setProperty('--tilt',-sc.ring.tilt+'deg');globe.style.setProperty('--ring',sc.ring.width+'cqh');globe.style.setProperty('--ringc',sc.ring.color);}
+         if(where>1){const moon=node(sky,'div','','stage-moon');moon.style.backgroundImage='url(assets/textures/mercury.webp)';}
+       }else globe.classList.add('none');
+       const load=node(sky,'img','','load');load.alt='';load.src=art(sc.art);
+       if(place==='ring'){ // sonda halkanın üstünde
+         const a=-sc.ring.tilt*Math.PI/180;load.style.left='calc(50% + '+(Math.cos(a)*40).toFixed(1)+'cqh)';load.style.top=(57+Math.sin(a)*40).toFixed(1)+'cqh';
        }
-       node(box,'strong',where==null?t('fx-'+fate):name(where)+' · '+t('fx-'+fate));
-       node(box,'p',t('say-'+fate,{p:name(e.p),c:e.c==null?'':q.variants[m.v].crates[e.c].title}));
+       if(['ok','delivered','sample'].includes(fate))node(sky,'div','','waves');
+       const vars={...sc.vars,p:name(sc.vars.p)};
+       node(box,'strong',where===null||fate==='homefail'?t(sc.title):name(where)+' · '+t(sc.title));
+       node(box,'p',t(sc.say,vars));
        const skip=node(box,'button',t(stay?'go':'skip'),'skip');skip.type='button';skip.onclick=next;
      };
      const to=park(e.p),a=park(e.from),reach=e.k==='fuel'?Math.min(.9,e.left/e.cost):e.k==='permit'?.5:1;
@@ -403,7 +405,7 @@
        if(e.k==='landed'){const g=node(hot,'img','','crate-mark');g.src=art(V.crates[e.c].art);g.alt='';g.style.left=spots[e.p].x-spots[e.p].d*.5-5+'px';g.style.top=spots[e.p].y-spots[e.p].d*.45+'px';
          // Resim bir gezegen adının üstüne düşerse boş yere kayar.
          const r=g.getBoundingClientRect();if([...hot.querySelectorAll('.spot b,.spot.orbit-sun')].some(n=>{const o=n.getBoundingClientRect();return r.left<o.right&&o.left<r.right&&r.top<o.bottom&&o.top<r.bottom;}))settle(g,parseFloat(g.style.left),parseFloat(g.style.top)+22,0);}
-       if(m.fail&&e===m.events[m.events.length-1]){const p=spots[e.p],word=node(hot,'div',t('fx-'+fateOf(e)),'fate fate-'+fateOf(e));settle(word,p.x,p.y,p.d);}
+       if(m.fail&&e===m.events[m.events.length-1]){const p=spots[e.p],f=sceneOf(m,X.byId(m.id),e),word=node(hot,'div',t(f.title),'fate fate-'+f.fate);settle(word,p.x,p.y,p.d);}
      }
      for(const tag of hot.querySelectorAll('.legtag'))settle(tag,parseFloat(tag.style.left),parseFloat(tag.style.top)+22,0);
    }
@@ -442,7 +444,7 @@
        if(m.sel!==null&&q.kind==='route')return t('sel-route');
        if(m.sel!==null&&q.kind!=='refute')return t(q.kind==='model'?'sel-'+m.verb:'sel-venn');
        if(q.kind==='refute'&&m.picks.length)return m.picks.length===1?t('readyFire',{p:name(m.picks[0])}):t('readyHold',{n:m.picks.length});
-       if(s.again&&s.ti===0&&!m.wrong)return t(q.kind==='refute'||q.kind==='venn'?'again-level-log':'again-level');
+       if(s.again&&s.ti===0&&!m.wrong)return t(q.kind==='route'?'again-level-route':q.kind==='refute'||q.kind==='venn'?'again-level-log':'again-level');
        if(s.hint)return t('coach-'+q.kind+(q.mode==='label'?'-label':''));
        return t('idle-'+q.kind+(q.mode==='label'?'-label':''));
      }
@@ -464,9 +466,9 @@
      return t(v.k,{n:v.n});
    }
    function cargoText(m,q,v){
-     if(v.k==='c-again'||v.k==='c-done')return t(v.k);
+     if(v.k==='c-again'||v.k==='c-done'||v.k==='c-short')return t(v.k);
      const e=m.fail,vars={p:name(e.p),c:e.c==null?'':q.variants[m.v].crates[e.c].title,cost:e.cost,left:e.left};
-     return t(e.k==='bad'?'bad-'+e.rule:'lost-'+e.k,vars);
+     return t(e.k==='bad'?(e.pick?'nosample-':'bad-')+e.rule:'lost-'+e.k,vars);
    }
    const fill=i=>({p:name(i),q:i?name(i-1):''});
    const fact=(i,c)=>t((X.has(i,c)?'is-':'not-')+c,fill(i));

@@ -2874,7 +2874,7 @@
         {
           "crates": [
             {
-              "art": "sampler",
+              "art": "scoop",
               "title": "Halka numunesi",
               "need": "Buz ve kaya parçalarından oluşan parlak halkadan alınır; sert zeminde incelenir.",
               "rules": [
@@ -2906,7 +2906,7 @@
         {
           "crates": [
             {
-              "art": "sampler",
+              "art": "scoop",
               "title": "Toprak numunesi",
               "need": "Uydusu olan karasal gezegenden alınır; en büyük gezegenin yanında incelenir.",
               "rules": [
@@ -2939,7 +2939,7 @@
         {
           "crates": [
             {
-              "art": "sampler",
+              "art": "scoop",
               "title": "Gaz numunesi",
               "need": "Bir gaz devinden alınır; Güneş’e en yakın gezegende incelenir.",
               "rules": [

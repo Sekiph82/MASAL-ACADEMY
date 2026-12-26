@@ -23,8 +23,15 @@
    return out;
  }
  // Uçuş: plan baştan sona oynanır; ilk aksayan yerde durur.
+ // Bilim ve kurallar yakıttan önce denetlenir: yanlış gezegen her zaman kendi nedenini söyler. Yakıt yalnız doğru planda biter.
  function fly(q,v,legs){
-   const V=q.variants[v],events=[],picked=[],done={};let at_=HOME,fuel=V.budget,cross=0;
+   const free=run(q,v,legs,1e9),V=q.variants[v];
+   if(!free.fail)return run(q,v,legs,V.budget);
+   let fuel=V.budget;const events=free.events.map(e=>{const x={...e,left:Math.max(0,fuel)};fuel-=e.cost;return x;});
+   return {...free,events,fail:events.at(-1),fuel:Math.max(0,fuel)};
+ }
+ function run(q,v,legs,budget){
+   const V=q.variants[v],events=[],picked=[],done={};let at_=HOME,fuel=budget,cross=0;
    for(const {c,p} of legs){
      const crate=V.crates[c],cost=leg(V.angles,at_,p),base={c,p,from:at_,cost,left:fuel};
      const stop=(k,extra={})=>({events:[...events,{k,...base,...extra}],fail:{k,...base,...extra},fuel,done,solved:false});
@@ -34,7 +41,7 @@
      if(q.twist==='melt'&&p<HOME&&V.crates.some((x,i)=>x.ice&&done[i]===undefined)){fuel-=cost;return stop('melt');}
      fuel-=cost;at_=p;cross+=crossing?1:0;
      if(crate.pick&&!picked.includes(c)){
-       if(!RULES[crate.pick](p))return stop('bad',{rule:crate.pick});
+       if(!RULES[crate.pick](p))return stop('bad',{rule:crate.pick,pick:true});
        picked.push(c);events.push({k:'picked',...base});continue;
      }
      if(Object.values(done).includes(p))return stop('pad');
@@ -50,6 +57,29 @@
    }
    return {events,fail:null,fuel,done,solved};
  }
+ // Sahne: bir uçuş olayında ne gösterilir. Saf veri; çizim board.js’te, sınaması birim testinde.
+ const FATE={solid:'sink',gas:'crash',moon:'drift',nomoon:'glare',ring:'drift',icering:'nosample',sunniest:'dim',hottest:'cool',farthest:'near',biggest:'size',second:'size',smallest:'size',beltnext:'near',observer:'drift'};
+ const WHEELED=['rover','sampler'];
+ // Halkalar: eğiklik view3d.js’teki gezegen eğiklikleriyle aynı; kalınlık Satürn’de belirgin, ötekilerde ince.
+ const RINGS={4:{tilt:3,width:.4,color:'#d8c6a8aa'},5:{tilt:27,width:4,color:'#e5c98fdd'},6:{tilt:98,width:.9,color:'#cfe4ffcc'},7:{tilt:28,width:.4,color:'#cfe4ff99'}};
+ function scene(q,v,e){
+   const V=q.variants[v];let c=e.c??null,fate;
+   if(e.k==='home')fate=e.ok?'return':'homefail';
+   else if(e.k==='landed')fate=V.crates[c].pick?'delivered':'ok';
+   else if(e.k==='picked')fate='sample';
+   else if(e.k==='bad')fate=e.pick?'nosample':FATE[e.rule];
+   else fate=e.k;
+   // Eriyen, o sırada indirilen sandık değil, gemideki buzdur.
+   if(fate==='melt')c=V.crates.findIndex(x=>x.ice);
+   const crate=c===null?null:V.crates[c],art=['fuel','permit','return','homefail'].includes(fate)?'ship':crate.art;
+   const where=fate==='fuel'||fate==='permit'?null:e.p,gas=where!==null&&P[where].surface==='Gazsal';
+   let place='space';
+   if(['ok','delivered','sample'].includes(fate))
+     place=crate.art==='diver'?'dive':crate.art==='ringprobe'||fate==='sample'&&crate.pick==='icering'?'ring':fate==='ok'&&crate.rules.join()==='moon'?'moon':gas?'orbit':'ground';
+   else if(['dim','cool','glare','melt','size','near'].includes(fate))place=gas?'orbit':'ground';
+   return {fate,art,where,gas,place,ring:where===null?null:RINGS[where]??null,title:'fx-'+fate,say:'say-'+fate,
+     vars:{p:e.p,c:crate?crate.title:'',cost:e.cost,left:e.left}};
+ }
  // En az yakıtlı tam plan (yakıt yetmese de yapı doğruysa bulunur). Yoksa null.
  const cache=new Map();
  function best(q,v){
@@ -63,7 +93,7 @@
    })([]);
    cache.set(key,out);return out;
  }
- function load(m,v){Object.assign(m,{v,legs:[],sel:null,fail:null,events:null,solved:false,fuel:null});}
+ function load(m,v){Object.assign(m,{v,legs:[],warned:false,sel:null,fail:null,events:null,solved:false,fuel:null});}
  function start(q,m){load(m,0);return m;}
  const end=m=>m.legs.length?m.legs.at(-1).p:HOME;
  function actions(q,m){
@@ -78,6 +108,9 @@
  // Dönen değer: uçulan bir sefer varsa {code,response}, yoksa null (plan kurmak denetlenmez).
  function apply(q,m,k){
    const n=+k.slice(k.indexOf('-')+1),V=q.variants[m.v];
+   if(k!=='depart')m.warned=false;
+   // Yakıt yetmeyen planda ilk dokunuş yalnız uyarır; yanlış sayılmaz.
+   else if(!m.warned&&!run(q,m.v,m.legs,1e9).fail&&view(q,m.v,m.legs).some(l=>l.after<0)){m.warned=true;m.sel=null;m.msg={k:'c-short',bad:true};return null;}
    if(k==='retry'){load(m,(m.v+1)%q.variants.length);m.msg={k:'c-again'};return null;}
    if(k==='undo'){m.legs.pop();m.sel=null;m.msg=null;return null;}
    if(k.startsWith('crate-')){
@@ -108,5 +141,5 @@
    if(!next)return 'depart';
    return m.sel===next.c?'body-'+next.p:'crate-'+next.c;
  }
- window.ORBIT_ROUTE={HOME,MAP,RULES,at,leg,need,count,complete,view,fly,best,start,actions,apply,expected};
+ window.ORBIT_ROUTE={HOME,MAP,RULES,at,leg,need,count,complete,view,fly,scene,WHEELED,RINGS,best,start,actions,apply,expected};
 })();

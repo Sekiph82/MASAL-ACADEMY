@@ -16,7 +16,8 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const url=`http://127.0.0.1:${server.address().port}/index.html`;
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const problems=[],errors=[];
-const only=process.argv[2];
+// Parça parça koşmak için: görev kimliği (yalnız o görev) ya da PART=c/k/n (aksama fotoğraflarının k. dilimi).
+const only=process.argv[2],slice=process.env.PART?process.env.PART.split('/').slice(1).map(Number):null;
 try{
  for(const [w,h,tag] of [[1400,876,'genis'],[1280,560,'kisa']].filter(x=>!process.env.BOY||x[2]===process.env.BOY)){
   const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'tr-TR'});
@@ -76,7 +77,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.view),'3d');
   const ids=await page.evaluate(()=>ORBIT_DATA.missions.filter(q=>q.kind==='route').map(q=>q.id));
   assert.equal((await read()).queue.length,ids.length,'ziyarette bütün seferler yok');
-  for(const id of only?[only]:ids){
+  for(const id of only?[only]:slice?[]:ids){
     await open(id);await shot(id+'-a');
     await tap('crate-0');await shot(id+'-b-secili');await tap('crate-0');assert.equal((await read()).m.sel,null);
     // Plan kur, sil, yeniden kur.
@@ -100,7 +101,7 @@ try{
           V.crates.forEach((c,k)=>{if(R.count(legs,k)===R.need(c))return;for(let p=0;p<8;p++){if(p===2||p===(legs.length?legs.at(-1).p:2))continue;walk([...legs,{c:k,p}]);}});
         };walk([]);});
       return out;});
-    for(const [key,c] of Object.entries(cases)){
+    for(const [key,c] of Object.entries(cases).filter((_,i)=>!slice||i%slice[1]===slice[0]-1)){
       await open(c.id,c.v);
       await page.evaluate(()=>window.__SCENE_HOLD__=true);
       for(const l of c.legs){await tap('crate-'+l.c).catch(async()=>{});if((await read()).m.sel!==l.c)await tap('crate-'+l.c);await tap('body-'+l.p);}
@@ -108,6 +109,7 @@ try{
       await page.evaluate(()=>{for(let n=0;n<8;n++){const s=__GA__.state(),q=ORBIT_MISSIONS.byId(s.m.id),V=q.variants[s.m.v],R=ORBIT_ROUTE;if(R.complete(V,s.m.legs))break;
         const c=V.crates.findIndex((x,k)=>R.count(s.m.legs,k)<R.need(x));if(s.m.sel!==c)__GA__.step('crate-'+c);const end=__GA__.state().m.legs.at(-1)?.p??2;__GA__.step('body-'+(end===1?0:1));}});
       await frames();await tap('depart');
+      if((await read()).m.msg?.k==='c-short'){await shot('uyari-'+key);await tap('depart');}
       for(let n=0;n<8;n++){const got=await page.waitForSelector('#hot .stage',{timeout:6000}).then(()=>true,()=>false);if(!got)break;
         const last=await page.evaluate(()=>{const s=__GA__.state();return document.querySelector('#hot .stage').className.match(/fate-(\w+)/)[1];});seen.add(last);
         if(last!=='ok'){await sleep(1900);await shot('ad-'+key+'-sahne');}

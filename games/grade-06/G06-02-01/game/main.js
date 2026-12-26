@@ -363,6 +363,8 @@
      node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t(K.S.shaky[l.id]?'passedShaky':'passed'):K.S.review[l.id]?t('revisit'):'':t('locked'));
      b.onclick=()=>{$('map').close();if(R.jumpTo(K.S,li)){K.S.again=false;relay();last='';picked=null;far=false;view?.truth(false);save();refresh();}};
    });
+   // Yarım kalan uçuş planı başka bölüme geçince silinir: önce söylenir.
+   if(K.S.m?.legs?.length&&!K.S.m.solved)node(list,'p',t('planLost'),'plan-lost');
    $('map').showModal();
  };
  $('map-close').onclick=()=>$('map').close();

@@ -51,3 +51,4 @@ Game-Anything 6f511d44e692e95e66f89361a54db726387dbc5b ve Three.js r187 MIT. Yaz
 
 ## Kargo seferi görselleri (26.12.2026)
 `art/source/codex/cargo-sheet.png` (12 araç) ve `ship.png`: yerel Codex ImageGen (ChatGPT oturumu). Kesim: `art/cut_cargo.py` → `game/assets/art/*.webp`. Metin ya da logo içermez. Sahip onayı bekliyor.
+`scoop.png` (tekerleksiz uçan numune toplayıcı) aynı yolla üretildi; numune sandıkları bunu kullanır. Tekerlekli numune aracı kaldırıldı. Sahip onayı bekliyor.

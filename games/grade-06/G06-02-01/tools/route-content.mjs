@@ -31,9 +31,9 @@ const M=[
    [ice('Büyüklükte ikinci gezegende incelenecek.',['second']),dark,camera],
    [ice('En büyük gezegenin yanında incelenecek.',['biggest']),panel,ring]]},
  {title:'Önce numune',goal:'Numuneyi önce al, sonra teslim yerine götür.',slack:1.15,tight:true,sets:[
-   [crate('sampler','Halka numunesi','Buz ve kaya parçalarından oluşan parlak halkadan alınır; sert zeminde incelenir.',['solid'],{pick:'icering'}),diver],
-   [crate('sampler','Toprak numunesi','Uydusu olan karasal gezegenden alınır; en büyük gezegenin yanında incelenir.',['biggest'],{pick:'observer'}),dark],
-   [crate('sampler','Gaz numunesi','Bir gaz devinden alınır; Güneş’e en yakın gezegende incelenir.',['sunniest'],{pick:'gas'}),observer]]},
+   [crate('scoop','Halka numunesi','Buz ve kaya parçalarından oluşan parlak halkadan alınır; sert zeminde incelenir.',['solid'],{pick:'icering'}),diver],
+   [crate('scoop','Toprak numunesi','Uydusu olan karasal gezegenden alınır; en büyük gezegenin yanında incelenir.',['biggest'],{pick:'observer'}),dark],
+   [crate('scoop','Gaz numunesi','Bir gaz devinden alınır; Güneş’e en yakın gezegende incelenir.',['sunniest'],{pick:'gas'}),observer]]},
  {title:'Gidiş dönüş',goal:'Teslimattan sonra Dünya’ya dönecek yakıtı da sakla.',slack:1.04,twist:'return',tight:true,sets:[[antenna,tiny,camera],[diver,thermo,dark],[scope,dark,beacon]]}];
 // ---- ekran denetimi (piksel)
 const VIEWS=[[890,496],[976,797]],TOP=100;

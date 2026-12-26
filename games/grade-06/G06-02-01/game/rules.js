@@ -16,6 +16,8 @@
    s.slip=false;
    if(q.kind){
      s.m=X.start(q.id,s.ti);s.seen.push(q.id);
+     // Kargo seferi yinelenince her görev sıradaki düzeniyle gelir.
+     if(q.kind==='route')s.m.v=((s.visits[s.li]||1)-1)%X.byId(q.id).variants.length;
      Object.assign(s,{step:'mission',order:[],route:[],sensor:null,selected:null,pair:[],prediction:null,err:null,attempted:false,dirty:false,help:false,hint:s.ti===0?2:0,repair:null,moved:false,find:null});
      return;
    }
