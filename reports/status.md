@@ -192,3 +192,12 @@
 - Sahip kararları: Karanlık Şehir, Devre Mühendisi ile birleşti; 02-20 yerine Güneş Kasabası (FB.6.4.7). Editör Masal → Baş Editör (dal: bas-editor). Benzer görevlerle 180'e tamamlanabilir, tekrarlar aynı bölümde art arda gelir; atlama kesinlikle yok (docs/GOREV_HEDEFI.md).
 - Yayındaki dört oyunda atlama düğmeleri kaldırılacak (liste GOREV_HEDEFI.md).
 - Gerçek tablet, öğrenci, öğretmen ve ses testi yapılmadı.
+
+## 2026-12-27 — Claude oturumu: yayın (Batıyor mu?, Coğrafya Kâşifi uçuş düzeltmesi)
+- Sahibin "Yayınla" onayıyla yayınlandı (Cloudflare sürümü b080f124). Paket ile canlı karşılaştırıldı: 1190 dosya, fark yok.
+- Batıyor mu? b6e1fa0: Donma tezgâhı (8 görev), MEB sorusunu geçme düğmesi yalnız görsel açılamayınca. Birim ve ortak oyun testleri 243/243, precheck FAIL 0, verify PASS. Yeni bölüm 76, tüm oyun 80 aldı (c9182fe); sonraki düzeltmeler yeniden puanlanmadı.
+- Coğrafya Kâşifi 91e52ac (fe1924e + 2d3beda; yerel referans refs/yayin/cografya-ucus): Kolay uçuş 6, 7, 8 ve 10. bölümlerde 20/20 uçuşta hedefe vardı.
+- Öğrenci sayfası: Güneş Kasabası kartı (Hazırlanıyor), Baş Editör adı. Uzay Kaptanı canlıdaki eski sürümünde (96f337a).
+- Ajan incelemeleri (çocuk, öğretmen ve tablet denemesi değil): Coğrafya L14 61, Renk Laboratuvarı 65, Takım Menajeri L05 74 / L06 74 / L07 72 / tüm oyun 63, Mini Oyun Stüdyosu 71,5, Bilgisayar Toplama 66. Hepsi düzeltmede.
+- Canlı denetim: Batıyor mu? öğrenci sayfasındaki karttan açıldı, Donma tezgâhında 14 adım oynandı; Coğrafya Kâşifi 7. bölümde 6/6 uçuş vardı; hata yok.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
