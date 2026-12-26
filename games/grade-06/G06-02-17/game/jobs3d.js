@@ -85,14 +85,18 @@ export function createJobs3d(h) {
     for (const dz of [-d / 2, d / 2]) mesh(g, new T.BoxGeometry(w, .035, .035), 0x103d55, x, base + TANK_H, z + dz);
     // Tek tankta etiket tankın solunda: ekranın köşesindeki düğmeler ve yüzen kutu onu kapatmaz.
     if (side) plate(g, [l.name, `${l.m} g · ${l.v} cm³`], 1.15, .38, x - w / 2 - .62, base + 1.25, z);
-    else plate(g, [l.name, `${l.m} g · ${l.v} cm³`], Math.min(1.25, w - .1), .38, x, base + TANK_H + .33, z - d / 2);
+    else plate(g, [l.name, `${l.m} g · ${l.v} cm³`], Math.min(1.25, w - .1), .38, x, base + TANK_H + .17, z - d / 2);
     return { x, z, base, surface: base + 1.2 };
   }
   // Kutunun sıvıdaki tabanı: yüzen yarı dışarıda, askıdaki ortada, batan dipte.
   const rest = (t, r, scale) => ({ float: t.surface - .3 * scale, stay: t.base + .42, sink: t.base + .02 })[r];
+  const away = st => st.crate.position.distanceTo(new T.Vector3(...BOX_HOME)) > .08;
+  // Dar modüller de tutulabilsin: görünmeyen, modülden sığ bir dokunma payı (gerçek yüzey hep önde kalır).
+  function padded(m, w) { const pad = mesh(m, new T.BoxGeometry(Math.max(w, .32), .5, .2), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }), 0, .2, 0); pad.userData.pad = true; return m; }
   // Kutunun içi ve yeri her karede tazelenir; yanlış denemeden sonra 3 saniye sıvıda kalır.
   function fillBox(st, q) {
-    const show = st.shown && !(st.home && !st.shown.keep), list = show ? st.shown.list : st.now.list, sealed = show || st.now.sealed;
+    // Dönüş yolundaki kutu eski içeriğini taşır; yeni içerik tezgâha varınca görünür.
+    const show = !!st.shown && (!st.home || st.shown.keep || away(st)), list = show ? st.shown.list : st.now.list, sealed = show || st.now.sealed;
     const key = JSON.stringify([list, sealed, !!show]);
     if (key === st.drawn) return;
     st.drawn = key;
@@ -105,23 +109,29 @@ export function createJobs3d(h) {
     const groups = layout(q, list);
     groups.forEach((g, n) => {
       const p = q.parts[g.i], w = wide(p), times = g.n > 1 ? g.n + '×' : '';
-      let last;
-      for (let k = 0; k < g.n; k++) { last = module(c, p); last.position.set(g.from + w * (k + .5), .1, 0); }
-      if (st.acts.has('take-' + g.i) && !show) st.carry.push(Object.assign(held(last, 'take-' + g.i, { x: BOX_HOME[0], w: 1.15, y0: BENCH - .1, y1: BENCH + 1.3, z: BOX_HOME[2] }, false), { on: true }));
-      plate(c, [times + p.m + ' g', times + p.v + ' cm³'], Math.max(.42, Math.min(.66, g.to - g.from)), .32, (g.from + g.to) / 2, .66 + (n % 2 ? .34 : 0), .1);
+      for (let k = 0; k < g.n; k++) {
+        const one = module(c, p); one.position.set(g.from + w * (k + .5), .1, 0);
+        if (st.acts.has('take-' + g.i) && !show) st.carry.push(Object.assign(held(padded(one, w), 'take-' + g.i, { x: BOX_HOME[0], w: 1.15, y0: BENCH + .02, y1: BENCH + 1.3, z: BOX_HOME[2] }, false), { on: true }));
+      }
+      plate(c, [times + p.m + ' g', times + p.v + ' cm³'], Math.max(.42, Math.min(.66, g.to - g.from)), .32, (g.from + g.to) / 2, .9 + (n % 2 ? .34 : 0), .1);
     });
-    if (sealed) { // kapak
-      mesh(c, new T.BoxGeometry(W, .05, .58), material(0xc9a36a, .42), 0, .48, 0).renderOrder = 6;
-      for (const x2 of [-W / 2 + .03, W / 2 - .03]) for (const z2 of [-.27, .27]) mesh(c, new T.BoxGeometry(.05, .4, .05), 0x6e4a22, x2, .28, z2);
-      for (const z2 of [-.27, .27]) mesh(c, new T.BoxGeometry(W, .05, .05), 0x6e4a22, 0, .48, z2);
+    if (sealed) { // kapak: kapanırken yukarıdan iner
+      const lid = group(c);
+      mesh(lid, new T.BoxGeometry(W, .05, .58), material(0xc9a36a, .42), 0, .48, 0).renderOrder = 6;
+      for (const x2 of [-W / 2 + .03, W / 2 - .03]) for (const z2 of [-.27, .27]) mesh(lid, new T.BoxGeometry(.05, .4, .05), 0x6e4a22, x2, .28, z2);
+      for (const z2 of [-.27, .27]) mesh(lid, new T.BoxGeometry(W, .05, .05), 0x6e4a22, 0, .48, z2);
+      if (!st.sealedBefore && !show && !h.reduce.matches) { lid.position.y = .55; lid.userData.to = new T.Vector3(0, 0, 0); }
     }
+    st.sealedBefore = sealed;
     if (!show && !st.now.sealed) st.shelf.forEach(({ m }, i) => { if (st.acts.has('part-' + i)) st.carry.push(Object.assign(held(m, 'part-' + i, { x: BOX_HOME[0], w: 1.15, y0: BENCH - .1, y1: BENCH + 1.3, z: BOX_HOME[2] }), { on: true })); });
     else st.shelf.forEach(({ m }) => { m.userData.to = null; });
     if (st.twin) { scrap(st.twin); if (show) for (const o of c.children) st.twin.add(o.clone()); }
   }
   function moveBox(st, now, dt) {
-    if (st.shown && !st.shown.keep && now - st.since > 3200) st.home = true;
+    // Bekleme kutu sıvıya VARINCA başlar; çocuk bir şeye dokunursa kutu hemen döner.
+    if (st.shown && !st.shown.keep && st.arrived && now - st.arrived > 3000) st.home = true;
     fillBox(st, st.q);
+    document.getElementById('hot').classList.toggle('boxaway', !!st.shown && (!st.home || away(st)));
     const show = st.shown && !(st.home && !st.shown.keep), two = !!st.twin, scale = two ? .6 : 1, still = h.reduce.matches;
     [st.crate, st.twin].forEach((c, i) => {
       if (!c) return;
@@ -133,19 +143,31 @@ export function createJobs3d(h) {
       const high = st.tanks[0].base + TANK_H + .3, leaving = !r && c.position.x > -1.9 && c.position.y < high - .15;
       const aim = over ? new T.Vector3(above ? c.position.x : t.x, t.base + TANK_H + .3, above ? c.position.z : t.z) : leaving ? new T.Vector3(c.position.x, high, c.position.z) : to;
       if (still) c.position.copy(to); else c.position.lerp(aim, 1 - Math.exp(-dt * 6));
+      if (!i && r && !st.arrived && c.position.distanceTo(to) < .08) st.arrived = now;
       c.scale.setScalar(r ? scale : 1); c.visible = i === 0 || !!r;
     });
   }
   // Döküm: sürahi kalkar, eğilir, seviye yükselir. Kepçe: girer, yüzenleri alır, tekneye götürür.
   function playSieve(st, now) {
-    const a = st.anim, p = clamp01((now - a.t0) / (a.kind === 'pour' ? 1700 : 2100));
+    const a = st.anim, p = clamp01((now - a.t0) / (a.kind === 'pour' ? (a.from ? 2700 : 1700) : 2100));
     const top = st.base + st.H, set = (c, v) => c.position.copy(v);
     if (a.kind === 'pour') {
-      const j = st.jugs[a.jug], home = j && (j.userData.home = j.userData.home || j.position.clone()), lip = new T.Vector3(st.x - st.r - .05, top + .55, st.z + .1);
-      const f = p < .25 ? p / .25 : p > .8 ? (1 - p) / .2 : 1;
+      const cut = a.from ? .36 : 0;
+      if (p < cut) { // eski sıvı boşaltılır: seviye iner, yüzenler onunla çöker
+        const level = 1 - p / cut, s0 = st.base + st.H * level;
+        st.juice.color.set(a.from); st.skinTop.color.set(a.from); st.stream.visible = false;
+        st.liquid.scale.y = Math.max(.01, level); st.liquid.position.y = st.base + st.H * level / 2; st.surface.position.y = st.ring.position.y = s0;
+        st.pieces.forEach((list, i) => list.forEach((c, n) => c.position.y = a.ys[i][n] > st.base + .1 ? Math.min(a.ys[i][n], Math.max(st.base + .03, s0 - .12)) : a.ys[i][n]));
+        return;
+      }
+      const t = (p - cut) / (1 - cut);
+      st.juice.color.set(a.to); st.skinTop.color.set(a.to);
+      const j = st.jugs[a.jug], home = j && j.userData.home, lip = new T.Vector3(st.x - st.r - .05, top + .55, st.z + .1);
+      if (j) j.userData.to = null;
+      const f = t < .25 ? t / .25 : t > .8 ? (1 - t) / .2 : 1;
       if (j && !a.salt) { j.position.copy(home).lerp(lip, f); j.rotation.z = -1.75 * clamp01((f - .5) * 2); }
-      const level = a.salt ? 1 : clamp01((p - .25) / .55);
-      st.stream.visible = !a.salt && p > .25 && p < .8;
+      const level = a.salt ? 1 : clamp01((t - .25) / .55);
+      st.stream.visible = !a.salt && t > .25 && t < .8;
       const s0 = st.base + st.H * level; st.stream.scale.y = top + .45 - s0; st.stream.position.set(st.x - st.r * .55, (top + .45 + s0) / 2, st.z + .1);
       st.liquid.scale.y = Math.max(.01, level); st.liquid.position.y = st.base + st.H * level / 2; st.surface.position.y = st.ring.position.y = st.base + st.H * level;
       st.pieces.forEach((list, i) => list.forEach((c, n) => { const g = st.goal[i][n], y = g[1] > st.base + .1 && g[0] < st.x + st.r ? Math.min(g[1], Math.max(st.base + .03, s0 - .12)) : g[1]; set(c, new T.Vector3(g[0], y, g[2])); }));
@@ -165,22 +187,22 @@ export function createJobs3d(h) {
       }));
       if (p >= 1) st.ladle.position.set(...L);
     }
-    if (p >= 1) { st.anim = null; st.stream.visible = false; st.settle(); }
+    if (p >= 1) { st.anim = null; st.stream.visible = false; st.settle(); st.after?.(); }
   }
 
   const BUILD = {
     box(q) {
       const g = group(root);
       const two = !!q.also, liquids = [q.liquid, ...(two ? [q.also.liquid] : [])];
-      const tanks = liquids.map((l, i) => tank(g, l, two ? -.68 + i * 1.36 : .02, two ? 1.28 : 2.25, !two));
+      const tanks = liquids.map((l, i) => tank(g, l, two ? -.86 + i * 1.36 : .02, two ? 1.28 : 2.25, !two));
       const crate = group(g); crate.position.set(...BOX_HOME);
       const twin = two ? group(g) : null;
       const shelf = q.way === 'bpredict' ? [] : q.parts.map((p, i) => {
-        const x = -4.05 + i * 1.05, m = module(g, p); m.position.set(x, BENCH, .75);
+        const x = -4.05 + i * 1.05, m = padded(module(g, p), wide(p)); m.position.set(x, BENCH, .75);
         const note = plate(g, [p.m + ' g', p.v + ' cm³'], .6, .34, x, BENCH + .19, 1.12);
         return { m, note };
       });
-      const st = { g, crate, twin, shelf, tanks, carry: [], key: '', drawn: '', shown: null, q, since: 0, home: false, now: { list: [], sealed: false }, acts: new Set() };
+      const st = { g, crate, twin, shelf, tanks, carry: [], key: '', drawn: '', shown: null, q, arrived: 0, home: false, sealedBefore: true, now: { list: [], sealed: false }, acts: new Set() };
       st.fill = () => fillBox(st, q); st.animate = (now, dt) => moveBox(st, now, dt);
       return st;
     },
@@ -200,14 +222,14 @@ export function createJobs3d(h) {
         const e = new T.LineSegments(new T.EdgesGeometry(c.children[0].geometry, 25), new T.LineBasicMaterial({ color: 0x10364b })); e.position.copy(c.children[0].position); c.add(e);
         return clear(c);
       };
-      const pieces = q.kinds.map((k, i) => [...Array(k.n).keys()].map(j => { const c = shape(g, k, i); c.position.set(x, base, z); c.rotation.y = j * 1.1 + i; return c; }));
+      const pieces = q.kinds.map((k, i) => [...Array(k.n).keys()].map(j => { const c = shape(g, k, i); c.position.set(x, base, z); c.rotation.y = j * 1.1 + i; return pick(c, 'kind-' + i); }));
       // Her türün adı ve sayıları kendi teknesinin önünde.
       const tubs = q.kinds.map((k, i) => { const tx = .66, tz = -.95 + i * .9, y = BENCH + (q.kinds.length - 1 - i) * .58; if (y > BENCH + .01) mesh(g, new T.BoxGeometry(.8, y - BENCH, .5), 0x8a5a30, tx, (BENCH + y) / 2, tz); rim(g, tx, y, tz, .86, .2, .55, 0xfffced, .07); plate(g, [k.name, `${k.m} g · ${k.v} cm³`], .82, .34, tx, y + .12, tz + .36, k.color); return [tx, tz, y]; });
       // Sürahiler solda: arkadakiler yüksek rafta; kova görünür kalır.
       const plan = q.way === 'splan', ask = q.way === 'spick';
       const spots = plan ? [[-3.7, 0, .5], [-2.9, 0, .5], [-2.1, 0, .5]] : ask ? [[-3.5, 0, -.3]] : [[-3.9, 0, .5], [-3.25, 0, .5], [-2.6, 0, .5], [-1.95, 0, .5]];
       const jug = (l, pos) => {
-        const j = group(g); j.position.set(pos[0], BENCH + pos[1], pos[2]);
+        const j = group(g); j.position.set(pos[0], BENCH + pos[1], pos[2]); j.userData.home = j.position.clone();
         const body = group(j);
         lathe(body, 0, 0, 0, [[0, 0], [.29, 0], [.33, .5], [.18, .64], [.22, .76]], glass()).renderOrder = 7;
         mesh(body, new T.CylinderGeometry(.28, .26, .46, 24), material(paint(l.color), .88), 0, .24, 0).renderOrder = 5;
@@ -221,13 +243,15 @@ export function createJobs3d(h) {
       mesh(ladle, new T.CircleGeometry(.29, 24), material(0x8aa0b0, .55), 0, .02, 0).rotation.x = -PI / 2;
       mesh(ladle, new T.CylinderGeometry(.055, .055, .5, 10), material(0x103d55), .54, .08, 0).rotation.z = PI / 2;
       if (ask || plan) ladle.visible = false; else clear(ladle);
+      // Doymuş suya atılan tuz dipte beyaz bir yığın kalır.
+      const heap = group(g); heap.visible = false; if (q.salt) for (let i = 0; i < 14; i++) block(heap, .09, 0xffffff, x + .35 + Math.cos(i * 2.4) * .22 * (i % 3), base + (i % 2) * .04, z + .3 + Math.sin(i * 2.4) * .14 * (i % 3));
       const salt = group(g); if (q.salt) { salt.position.set(-2.0, BENCH, 1.3); mesh(salt, new T.CylinderGeometry(.22, .26, .36, 20), material(0xfffced), 0, .18, 0, true); plate(salt, ['tuz'], .36, .2, 0, .2, .28); }
       const over = { x, w: r + .2, y0: BENCH - .1, y1: base + H + 1.2, z };
       // “Dökmeden bil”: her türden bir örnek; yukarı kaldırılan “yüzecek” demektir.
       const samples = ask ? q.kinds.map((k, i) => { const c = shape(g, k, i, .34); c.position.set(-3.95 + i * 1.1, BENCH, .95); return c; }) : [];
       const carry = [...jugs.map((j, i) => held(j, 'jug-' + i, over)), ...(ask || plan ? [] : [held(ladle, 'skim', over)]), ...(q.salt ? [held(salt, 'salt', over)] : []),
         ...samples.map((c, i) => held(c, 'kind-' + i, { x, w: r + .5, y0: base + .6, y1: base + H + 1.8, z }))];
-      const st = { g, liquid, surface, ring, juice, skinTop, pieces, tubs, jugs, jug, spots, stream, ladle, LADLE, samples, carry, x, z, r, H, base, used: '', tried: 0, askName: '', inside: '', tag: null, anim: null, goal: [] };
+      const st = { g, liquid, surface, ring, juice, skinTop, heap, last: null, pieces, tubs, jugs, jug, spots, stream, ladle, LADLE, samples, carry, x, z, r, H, base, used: '', tried: 0, askName: '', inside: '', tag: null, anim: null, goal: [] };
       st.settle = () => {
         liquid.scale.y = 1; liquid.position.y = base + H / 2; surface.position.y = ring.position.y = base + H; stream.visible = false;
         st.pieces.forEach((list, i) => list.forEach((c, n) => slide(c, ...st.goal[i][n])));
@@ -362,7 +386,7 @@ export function createJobs3d(h) {
       const tried = passed || seen || (test && s.step === 'bbuild');
       st.shown = tried ? { list: seen ? seen.box : list, r: seen ? seen.r : test ? test.r : null, r2: test && test.r2, keep: passed } : null;
       const key = JSON.stringify([s.step, list, s.job.test || s.job.seen || 0]);
-      if (key !== st.key) { st.key = key; st.since = performance.now(); st.home = false; }
+      if (key !== st.key) { st.key = key; st.home = false; st.arrived = 0; if (!st.shown) { st.crate.position.set(...BOX_HOME); st.crate.scale.setScalar(1); if (st.twin) st.twin.visible = false; } }
       st.now = { list, sealed: s.step !== 'bbuild' };
       st.acts = acts;
       st.fill();
@@ -375,18 +399,27 @@ export function createJobs3d(h) {
         const view = s.step === 'observe' || s.job.seen ? s.job.seen : null;
         l = view ? q.liquids[view.set % q.liquids.length] : null;
         picked = view ? view.picked : s.job.picked || [];
-        const ask = askOf(s, q), tag = ask.name;
-        if (st.askName !== tag) { st.askName = tag; st.jugs.forEach(j => { st.g.remove(j); scrap(j); }); st.jugs.length = 0; st.jugs.push(st.jug(ask, st.spots[0])); }
       }
       if (q.way === 'splan') {
-        const view = s.job.seen, plan = view && s.step === 'observe' ? view.plan : planOf(s, q), tag = plan.join('');
-        if (st.askName !== tag) { st.askName = tag; st.jugs.forEach(j => { st.g.remove(j); scrap(j); }); st.jugs.length = 0; plan.forEach((li, n) => { const j = st.jug(q.liquids[li], st.spots[n]); st.jugs.push(j); }); }
+        const view = s.job.seen;
         // Yanlış cevaptan sonra planın bozulduğu döküm yapılır.
         l = view ? q.liquids[view.plan[view.fail === 'ok' ? view.plan.length - 1 : view.fail]] : null;
         rest = all;
         if (view) for (let n = 0; n < (view.fail === 'ok' ? view.plan.length - 1 : view.fail); n++) rest = rest.filter(i => !floating(q, rest, q.liquids[view.plan[n]]).includes(i));
       }
-      const up = l ? floating(q, rest, l) : [], out = s.job.out || [];
+      const up = l ? floating(q, rest, l) : [], out = s.job.out || [], was = st.last;
+      // Az önce ne yapıldı: döküm mü, kepçe mi
+      const used = q.way === 'spick' || q.way === 'splan' ? (s.job.seen ? 'v' + s.job.seen.set : '') : s.job.pours ? 'p' + s.job.pours : '';
+      const fresh = !still && !!l && !!used && used !== st.used;
+      if (!used && st.anim?.kind === 'pour') { st.anim = null; st.stream.visible = false; }
+      if (q.way === 'spick' || q.way === 'splan') {
+        // Sürahiler dökülen sorununkidir; döküm bitince sıradaki sorunun sürahileri gelir.
+        const jugsOf = set => q.way === 'spick' ? [q.liquids[set % q.liquids.length]] : q.plans[set % q.plans.length].map(li => q.liquids[li]);
+        const show = set => { const list = jugsOf(set), key = list.map(x => x.name).join(); if (st.askName === key) return; st.askName = key; st.jugs.forEach(j => { st.g.remove(j); scrap(j); }); st.jugs.length = 0; list.forEach((x, n) => st.jugs.push(st.jug(x, st.spots[n]))); };
+        const now2 = s.job.set || 0;
+        st.after = () => show(now2);
+        show(s.job.seen && (s.step === 'observe' || fresh || st.anim?.kind === 'pour') ? s.job.seen.set : now2);
+      }
       st.liquid.visible = st.surface.visible = st.ring.visible = !!l;
       // Kovada ne olduğu kovanın üstünde de yazar.
       const inside = l ? l.name : '';
@@ -401,13 +434,15 @@ export function createJobs3d(h) {
         if (away) { const [tx, tz, ty] = st.tubs[i]; return [tx - .25 + j * .25, ty + .2, tz]; }
         let y = up.includes(i) ? st.base + st.H - .1 : same ? st.base + st.H * .45 + j * .06 : st.base + .03;
         if (q.way === 'spick' && !l && picked.includes(i)) y = st.base + st.H + .34;
+      if (s.job.next && (s.job.mark || []).includes(i)) y = st.base + st.H + .34; // yüzecek diye işaretlenen
         return [st.x + Math.cos(a) * d, y, st.z + Math.sin(a) * d * .8];
       }));
       st.samples.forEach((c, i) => c.position.set(-3.95 + i * 1.1, BENCH + (picked.includes(i) && !l ? .42 : 0), .95));
-      // Az önce ne yapıldı: döküm mü, kepçe mi
-      const used = q.way === 'spick' || q.way === 'splan' ? (s.job.seen ? 'v' + s.job.seen.set : '') : (s.job.used || []).join('') + ':' + (s.job.salt || 0);
-      const tries = s.job.tried?.n || 0;
-      if (!still && l && used !== st.used && used !== ':0') st.anim = { kind: 'pour', t0: now, jug: q.way === 'splan' ? (s.job.seen.fail === 'ok' ? s.job.seen.plan.length - 1 : s.job.seen.fail) : q.way === 'spick' ? 0 : s.job.liq, salt: !!s.job.salt };
+    const tries = s.job.tried?.n || 0;
+      st.heap.visible = !!s.job.full;
+      if (fresh) st.anim = { kind: 'pour', t0: now, jug: q.way === 'splan' ? (s.job.seen.fail === 'ok' ? s.job.seen.plan.length - 1 : s.job.seen.fail) : q.way === 'spick' ? 0 : s.job.liq, salt: !!s.job.salt,
+        to: l.color, from: was && was !== l.color && !s.job.salt ? was : null, ys: st.pieces.map(list => list.map(c => c.position.y)) };
+      if (l) st.last = l.color;
       if (!still && tries > st.tried) st.anim = { kind: 'skim', t0: now, up: s.job.tried.up, ok: s.job.tried.ok };
       st.used = used; st.tried = tries;
       for (const c of st.carry) { c.on = acts.has(c.act); c.mesh.userData.to = null; }

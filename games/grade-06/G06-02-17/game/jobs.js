@@ -63,13 +63,17 @@
     return builds(q).filter(l => boxOk(q, boxSum(q, l))).sort((a, b) => off(a) - off(b))[0];
   }
   // L19: kovadaki sıvı (tuz kaşığı 1 cm³’ü 0,1 g ağırlaştırır) ve içinde kalan türler.
+  // Sofra tuzu suda sınırsız çözünmez: en çok iki kaşık (1 cm³ = 1,2 g); fazlası dibe çöker.
+  const SALT_MAX = 2;
   const salty = n => ({ name: 'Tuzlu su', m: 10 + n, v: 10, color: '#27b36a' });
+  // Seçilmiş ama daha dökülmemiş sıvı.
+  const nextLiquid = (s, q) => !s.job.next ? null : s.job.next.salt ? salty(s.job.next.salt) : q.liquids[s.job.next.liq];
   const sieveLiquid = (s, q) => s.job.liq == null ? null : s.job.salt ? salty(s.job.salt) : q.liquids[s.job.liq];
   const left = (s, q) => q.kinds.map((k, i) => i).filter(i => !(s.job.out || []).includes(i));
   const floating = (q, list, l) => list.filter(i => inLiquid(q.kinds[i], l) === 'float');
   const lightest = (q, list) => list.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
   // Bu sıvılardan biri (tuzlu karışımlar dahil) kalanları ikiye ayırabiliyor mu?
-  const separable = (q, rest) => [...q.liquids, ...(q.salt ? [1, 2, 3, 4, 5].map(salty) : [])].some(l => { const up = floating(q, rest, l).length; return up > 0 && up < rest.length; });
+  const separable = (q, rest) => [...q.liquids, ...(q.salt ? [1, SALT_MAX].map(salty) : [])].some(l => { const up = floating(q, rest, l).length; return up > 0 && up < rest.length; });
   // Tek kepçede istenen küme: genelde yalnız en hafif tür; “dipte bırak” görevinde o tür dışındaki her şey.
   const wanted = (q, rest, up) => q.keep === undefined ? up.length === 1 : up.length === rest.length - 1 && !up.includes(q.keep);
   // Arkadaşın planında karışımı bozan ilk döküm (yoksa plan tutar).
@@ -144,9 +148,10 @@
       actions(s, q) {
         if (s.step === 'spick') return [...q.kinds.map((k, i) => 'kind-' + i), 'pour'];
         if (s.step === 'splan') return [...planOf(s, q).map((x, n) => 'step-' + n), 'step-ok'];
-        const used = s.job.used || [], full = q.pours && used.length >= q.pours;
+        const used = s.job.used || [], full = q.pours && used.length >= q.pours, next = s.job.next;
         return [...(full ? [] : q.liquids.map((x, i) => q.once && used.includes(i) ? null : 'jug-' + i).filter(Boolean)),
-          ...(q.salt && s.job.liq === 0 && (s.job.salt || 0) < 5 ? ['salt'] : []), ...(s.job.liq != null ? ['skim'] : []), 'cannot', ...(q.once && used.length ? ['redo'] : [])];
+          ...(q.salt && !next && s.job.liq === 0 && !s.job.full ? ['salt'] : []),
+          ...(next ? [...left(s, q).map(i => 'kind-' + i), 'pour'] : s.job.liq != null ? ['skim'] : []), 'cannot', ...(q.once && used.length ? ['redo'] : [])];
       },
       apply(s, q, k, ctx) {
         const [a, b] = k.split('-');
@@ -171,17 +176,32 @@
           else s.job.set = (s.job.set || 0) + 1;
           return true;
         }
-        if (a === 'jug') { s.job.liq = Number(b); s.job.salt = 0; s.job.used = [...(s.job.used || []), Number(b)]; s.job.last = null; return true; }
-        if (k === 'salt') { s.job.salt = (s.job.salt || 0) + 1; s.job.last = null; return true; }
+        // Sürahi ya da kaşık yalnız seçer; dökmeden önce yüzecek türler işaretlenir.
+        if (a === 'jug') { s.job.next = { liq: Number(b), salt: 0 }; s.job.mark = []; s.job.last = null; return true; }
+        if (k === 'salt') {
+          if ((s.job.salt || 0) >= SALT_MAX) { s.job.full = true; return true; } // doymuş: bir şey değişmez
+          s.job.next = { liq: s.job.liq, salt: (s.job.salt || 0) + 1 }; s.job.mark = []; s.job.last = null; return true;
+        }
         if (k === 'redo') { s.job = { out: s.job.out }; return true; }
         const rest = left(s, q);
+        if (a === 'kind') { const i = Number(b), m = s.job.mark || []; s.job.mark = m.includes(i) ? m.filter(x => x !== i) : [...m, i]; return true; }
+        if (k === 'pour') {
+          if (!s.job.next) return false;
+          const to = s.job.next, mark = s.job.mark || [];
+          if (!to.salt) s.job.used = [...(s.job.used || []), to.liq];
+          s.job.liq = to.liq; s.job.salt = to.salt; s.job.next = null; s.job.full = false; s.job.pours = (s.job.pours || 0) + 1;
+          const l = sieveLiquid(s, q), up = floating(q, rest, l), miss = rest.find(i => mark.includes(i) !== up.includes(i));
+          s.job.bad = miss ?? null;
+          ctx.check('sieve', l.name + ' · ' + (mark.map(i => q.kinds[i].name).join(' + ') || 'hiçbiri') + ' yüzer', miss === undefined ? null : 'E_SIEVE_MARK');
+          return true;
+        }
         if (k === 'cannot') {
           const ok = !separable(q, rest);
-          s.job.bad = ok ? null : lightest(q, rest); s.job.said = ok;
+          s.job.bad = ok ? null : lightest(q, rest); s.job.said = ok; s.job.next = null;
           if (ctx.check('sieve', 'bu sıvılarla ayrılamaz', ok ? null : 'E_SIEVE_CAN')) ctx.advance();
           return true;
         }
-        if (k !== 'skim' || s.job.liq == null) return false;
+        if (k !== 'skim' || s.job.liq == null || s.job.next) return false;
         const l = sieveLiquid(s, q), up = floating(q, rest, l), ok = wanted(q, rest, up);
         // Yanlış kepçede karışan parçalar kovaya geri döner; tek sorulacak tür, karışan ya da kalkmayan türdür.
         s.job.bad = ok ? null : q.keep !== undefined ? (up.includes(q.keep) ? q.keep : lightest(q, rest.filter(i => i !== q.keep && !up.includes(i)))) : up.length ? up[up.length - 1] : lightest(q, rest);
@@ -202,6 +222,10 @@
         const rest = left(s, q), want = lightest(q, rest), used = s.job.used || [], l = sieveLiquid(s, q);
         if (!separable(q, rest)) return 'cannot';
         const fits = l => { const up = floating(q, rest, l); return wanted(q, rest, up) && (q.keep !== undefined || up[0] === want); };
+        if (s.job.next) {
+          const up = floating(q, rest, nextLiquid(s, q)), mark = s.job.mark || [], i = rest.find(n => mark.includes(n) !== up.includes(n));
+          return i === undefined ? 'pour' : 'kind-' + i;
+        }
         if (l && fits(l)) return 'skim';
         const jug = q.liquids.findIndex((x, i) => (!q.once || !used.includes(i)) && fits(x));
         if (jug >= 0 && (!q.pours || used.length < q.pours)) return 'jug-' + jug;
@@ -413,11 +437,11 @@
   const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tpush', E_TOOL_ROD: 'tpush', E_TOOL_READ: 'tread',
     E_AUDIT_ROW: 'arow', E_AUDIT_CELL: 'acell', E_AUDIT_FIX: 'afix', E_INVERSE: 'build', E_TABLE_ROW: 'build', E_LOAD: 'build',
     E_EQUAL_VOL: 'fill', E_LINE: 'fill', E_EQ_FLIP: 'erank', E_EQ_ORDER: 'erank', E_AMOUNT: 'eplace',
-    E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_BOX_NOTLEAST: 'bbuild', E_BOX_PREDICT: 'bpredict', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve', E_SIEVE_KEEP: 'sieve', E_SIEVE_CAN: 'sieve', E_SIEVE_PREDICT: 'spick', E_SIEVE_PLAN: 'splan',
+    E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_BOX_NOTLEAST: 'bbuild', E_BOX_PREDICT: 'bpredict', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve', E_SIEVE_KEEP: 'sieve', E_SIEVE_CAN: 'sieve', E_SIEVE_MARK: 'sieve', E_SIEVE_PREDICT: 'spick', E_SIEVE_PLAN: 'splan',
     E_SITE_WATER: 's0', E_SITE_LAST: 's0', E_SITE: 's0',
     E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_DROP_UP: 'drop', E_DROP_DOWN: 'drop', E_MEB: 'meb' };
   const own = {};
   for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
     build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', bpredict: 'L18', sieve: 'L19', spick: 'L19', splan: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
-  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, boxOk, sieveLiquid, left, floating, planOf, askOf, separable, layout, wide };
+  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, boxOk, sieveLiquid, nextLiquid, left, floating, planOf, askOf, separable, layout, wide };
 })();

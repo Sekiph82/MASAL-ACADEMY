@@ -199,7 +199,7 @@ def check_sieve(q):
         assert "ok" in fails and len(set(fails)) == len(fails), q["id"]
         return
     if q.get("salt"):
-        liquids += [Fraction(10 + n, 10) for n in range(1, 6)]
+        liquids += [Fraction(10 + n, 10) for n in (1, 2)]  # tuz en çok iki kaşık çözünür
     assert len(set(d)) == len(d), q["id"]
     if "keep" in q:
         want = [i for i in everything if i != q["keep"]]
@@ -224,7 +224,7 @@ def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 132
+    assert len({q["id"] for q in tasks}) == len(tasks) == 127
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:
@@ -251,7 +251,7 @@ def validate():
         pools.setdefault(level, []).append(q)
     for level in ("L08", "L09", "L10", "L11", "L12", "L13", "L14", "L15", "L16", "L17"):
         assert len(pools[level]) == 8, level
-    assert len(pools["L18"]) == 10 and len(pools["L19"]) == 8
+    assert len(pools["L18"]) == 6 and len(pools["L19"]) == 7
     for level in ("L04", "L05", "L06"):
         pool = pools[level]
         assert len(pool) == 4

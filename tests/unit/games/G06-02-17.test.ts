@@ -128,7 +128,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_AMOUNT: ['EH-01', 'eplace', ['gap-0']],
     E_SITE_WATER: ['YI-03', 's0', []], E_SITE_LAST: ['YI-02', 's1', []], E_SITE: ['YI-01', 's2', []],
     E_BATH_FIRST: ['BS-01', 'bath', ['bath-0', 'pour']], E_BATH_SECOND: ['BS-01', 'bath', ['bath-2', 'pour']], E_BATH_THIRD: ['BS-01', 'third', []],
-    E_BOX_NOTLEAST: ['KT-06', 'bbuild', []], E_BOX_PREDICT: ['KT-08', 'bpredict', []], E_SIEVE_KEEP: ['KV-05', 'sieve', []], E_SIEVE_CAN: ['KV-02', 'sieve', []], E_SIEVE_PREDICT: ['KV-07', 'spick', []], E_SIEVE_PLAN: ['KV-08', 'splan', []],
+    E_BOX_NOTLEAST: ['KT-02', 'bbuild', []], E_BOX_PREDICT: ['KT-08', 'bpredict', []], E_SIEVE_KEEP: ['KV-05', 'sieve', []], E_SIEVE_CAN: ['KV-02', 'sieve', []], E_SIEVE_MARK: ['KV-02', 'sieve', []], E_SIEVE_PREDICT: ['KV-07', 'spick', []], E_SIEVE_PLAN: ['KV-08', 'splan', []],
     E_BOX_HEAVY: ['KT', 'bbuild', []], E_BOX_LIGHT: ['KT', 'bbuild', []], E_BOX_BETWEEN: ['KT', 'bbuild', []], E_BOX_LABEL: ['KT-01', 'blabel', []],
     E_SIEVE_MIX: ['KV', 'sieve', []], E_SIEVE_NONE: ['KV', 'sieve', []],
     E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
@@ -227,15 +227,37 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     expect((tr.E_BOX_LABEL as string).length).toBeGreaterThan(40);
     doSteps(s, R.solve(s)); expect(s.done).toBe(true);
   });
+  // '*' = seçilen sıvıda yüzecek türleri doğru işaretle ve dök.
+  const run = (s: any, ids: string[]) => {
+    for (const k of ids) {
+      if (k !== '*') { doSteps(s, [k]); continue; }
+      while (good(s).startsWith('kind-')) doSteps(s, [good(s)]);
+      doSteps(s, ['pour']);
+    }
+    return s;
+  };
+  it('L19: dökmeden işaret yoksa kepçe yoktur; yanlış işaret görevi temiz saymaz; tuz iki kaşıkta doyar', () => {
+    const s = until(bench('KV-02'), 'sieve');
+    doSteps(s, ['jug-0']);
+    const ids = () => R.actions(s).map((a: any) => a.id);
+    expect(ids()).toContain('pour'); expect(ids()).not.toContain('skim');
+    doSteps(s, ['pour']); expect([s.err, s.dirty]).toEqual(['E_SIEVE_MARK', true]);
+    const t = until(bench('KV-04'), 'sieve');
+    run(t, ['jug-0', '*', 'salt', '*', 'salt', '*']);
+    expect([t.job.salt, t.dirty]).toEqual([2, false]);
+    doSteps(t, ['salt']); expect([t.job.salt, t.job.full]).toEqual([2, true]);
+    expect(R.actions(t).map((a: any) => a.id)).not.toContain('salt');
+  });
   it('L19: karışım, boş kepçe, dipte bırakma, erken “ayrılamaz”, tahmin ve plan hataları ayrı açıklanır', () => {
     const cases: [string, string, string, string[]][] = [
-      ['E_SIEVE_MIX', 'KV-02', 'sieve', ['jug-2', 'skim']], ['E_SIEVE_NONE', 'KV-02', 'sieve', ['jug-0', 'skim', 'jug-0', 'skim']],
-      ['E_SIEVE_KEEP', 'KV-05', 'sieve', ['jug-1', 'skim']], ['E_SIEVE_CAN', 'KV-02', 'sieve', ['cannot']],
+      ['E_SIEVE_MIX', 'KV-02', 'sieve', ['jug-2', '*', 'skim']], ['E_SIEVE_NONE', 'KV-02', 'sieve', ['jug-0', '*', 'skim', 'jug-0', '*', 'skim']],
+      ['E_SIEVE_KEEP', 'KV-05', 'sieve', ['jug-1', '*', 'skim']], ['E_SIEVE_CAN', 'KV-02', 'sieve', ['cannot']],
+      ['E_SIEVE_MARK', 'KV-02', 'sieve', ['jug-0', 'pour']],
       ['E_SIEVE_PREDICT', 'KV-07', 'spick', ['pour']], ['E_SIEVE_PLAN', 'KV-08', 'splan', ['step-ok']]
     ];
-    for (const [code, id, step, ids] of cases) missed(doSteps(until(bench(id), step), ids), code, step);
+    for (const [code, id, step, ids] of cases) missed(run(until(bench(id), step), ids), code, step);
     const stuck = until(bench('KV-06'), 'sieve');
-    doSteps(stuck, ['jug-0', 'skim']);
+    run(stuck, ['jug-0', '*', 'skim']);
     expect(good(stuck)).toBe('cannot');
     doSteps(stuck, ['cannot']); expect([stuck.step, stuck.err]).toEqual(['observe', null]);
   });

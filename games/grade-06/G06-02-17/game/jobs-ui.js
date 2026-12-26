@@ -1,7 +1,7 @@
 // L12–L17 ve MEB masasının ekranı. Karar jobs.js’tedir; burada yalnız panel, dünyadaki düğmeler ve Ada’nın cümlesi.
 const SHORT = ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'atest', 'build', 'fill', 'erank', 'bath', 'drop', 'drop2'];
 window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flags, keypad, fmt, next, bridge, rerender, mebbox, flat, pin }) => {
-  const { fills, total, piece, doubled, beadsOf, fits, boxOf, boxSum, sieveLiquid, left, layout, planOf, askOf } = window.SINK_JOBS;
+  const { fills, total, piece, doubled, beadsOf, fits, boxOf, boxSum, sieveLiquid, nextLiquid, left, layout, planOf, askOf } = window.SINK_JOBS;
   const chip = (s, id, txt, key, on) => { const e = spot(btn(hot, id, txt, 'chip soft' + (on ? ' picked' : '')), key); if (on !== undefined) e.setAttribute('aria-pressed', String(on)); return e; };
   const act = (id, txt, key) => spot(btn(hot, id, txt, 'chip go'), key);
   const ledgerHead = () => ['#', 'm · g', t('span') + ' · cm³', 'V', 'g/cm³', t('cell-place')];
@@ -225,8 +225,12 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     const last = s.job.test;
     if (last) lines([[t('lastTry'), last.m + ' g ÷ ' + last.v + ' cm³ = ' + fmt(last.m / last.v)], [l.name, t(last.r)], ...(q.also ? [[q.also.liquid.name, t(last.r2)]] : [])], 'pan thin');
     q.parts.forEach((p, i) => chip(s, 'part-' + i, p.name, 'part' + i).point[4] = 1);
-    layout(q, box).forEach((g, n) => { if (!legal('take-' + g.i)) return; const mid = (g.from + g.to) / 2, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + mid, n % 2 ? 2.7 : 2.35, -.75, [.08, .46, .27][n], n === 2 ? .1 : .36); e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
-    if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t(q.oneChange ? (s.job.box ? 'oneDone' : 'oneHow') : q.only === 'remove' ? 'removeHow' : 'boxHow', { n: q.slots }), 'state');
+    // Çıkarma düğmesi modülünün hemen üstünde; komşular üst üste binmesin diye en az .34 ara.
+    const groups = layout(q, box), xs = groups.map(g => (g.from + g.to) / 2);
+    for (let n = 1; n < xs.length; n++) xs[n] = Math.max(xs[n], xs[n - 1] + .34);
+    const shift = xs.length ? (groups.reduce((a, g) => a + (g.from + g.to) / 2, 0) - xs.reduce((a, b) => a + b, 0)) / xs.length : 0;
+    groups.forEach((g, n) => { if (!legal('take-' + g.i)) return; const x = xs[n] + shift, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + x, 1.41, -.55, .27 + x * .14, .51); e.dataset.take = ''; e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
+    if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t(q.oneChange ? (s.job.box ? 'oneDone' : 'oneHow') : q.only === 'remove' ? 'removeHow' : flat() ? 'boxHowFlat' : 'boxHow', { n: q.slots }), 'state');
     if (legal('redo')) btn(work, 'redo', t('redoBox'));
   }
   function sievePanel(s, q) {
@@ -244,13 +248,19 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
       btn(work, 'step-ok', t('planOk'));
       return;
     }
-    const l = sieveLiquid(s, q), used = s.job.used || [], rest = left(s, q);
+    const l = sieveLiquid(s, q), used = s.job.used || [], rest = left(s, q), next = nextLiquid(s, q);
     el(work, 'p', t(q.keep === undefined ? 'sieveGoal' : 'keepGoal', { name: q.keep === undefined ? '' : q.kinds[q.keep].name }), 'state');
-    lines([[t('inBucket'), l ? l.name + (s.job.salt ? ' · ' + l.m + ' g / ' + l.v + ' cm³' : '') : t('nothing')], [t('leftIn'), rest.map(i => q.kinds[i].name).join(', ')]], 'pan thin');
+    lines([[t('inBucket'), l ? l.name + (s.job.salt ? ' · ' + l.m + ' g / ' + l.v + ' cm³' : '') : t('nothing')], next ? [t('willPour'), next.name + ' · ' + next.m + ' g / ' + next.v + ' cm³'] : [t('leftIn'), rest.map(i => q.kinds[i].name).join(', ')]], 'pan thin');
+    if (s.job.full) el(work, 'p', t('saltFull'), 'state');
     if (q.pours) el(work, 'p', t('pourLeft', { n: q.pours - used.length }), 'state');
-    q.liquids.forEach((x, i) => { if (legal('jug-' + i)) chip(s, 'jug-' + i, x.name, 'jug' + i, s.job.liq === i && !s.job.salt); });
+    q.liquids.forEach((x, i) => { if (legal('jug-' + i)) chip(s, 'jug-' + i, x.name, 'jug' + i, next ? !s.job.next.salt && s.job.next.liq === i : s.job.liq === i && !s.job.salt); });
     if (legal('salt')) chip(s, 'salt', t('addSalt'), 'salt0').point[4] = 1;
-    if (legal('skim')) btn(work, 'skim', t('skim'), 'primary'); else el(work, 'p', t('pourFirst'), 'state');
+    if (next) { // dökmeden önce: yüzecek türler işaretlenir (parçaya ya da adına dokunarak)
+      el(work, 'p', t('markAsk'), 'state');
+      const row = el(work, 'div', '', 'marks');
+      rest.forEach(i => btn(row, 'kind-' + i, q.kinds[i].name, (s.job.mark || []).includes(i) ? 'picked' : '').setAttribute('aria-pressed', String((s.job.mark || []).includes(i))));
+      btn(work, 'pour', t('pourNow'), 'primary');
+    } else if (legal('skim')) btn(work, 'skim', t('skim'), 'primary'); else el(work, 'p', t(flat() ? 'pourFirstFlat' : 'pourFirst'), 'state');
     btn(work, 'cannot', t('cannot'));
     if (legal('redo')) btn(work, 'redo', t('redoPour'));
   }

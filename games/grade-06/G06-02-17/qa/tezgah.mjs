@@ -62,7 +62,7 @@ try {
     const wrong = {
       // L18: bir modülle kapatılınca etikete yanlış sayı; L19: kovadakileri ayırmayan ilk sürahi.
       'box/blabel': () => ['key-9', 'check'],
-      'sieve/sieve': q => [...(() => { const i = q.liquids.findIndex(l => q.kinds.filter(k => k.m * l.v < l.m * k.v).length !== 1); return i < 0 ? ['cannot'] : ['jug-' + i, 'skim']; })()],
+      'sieve/sieve': q => [...(() => { const i = q.liquids.findIndex(l => q.kinds.some(k => k.m * l.v < l.m * k.v)); return i < 0 ? ['cannot'] : ['jug-' + i, 'pour']; })()],
       // L18 indirmeden bil, L19 dökmeden bil ve arkadaşın planı: ilk cevap bilerek yanlış.
       'box/bpredict': q => { const d = (q.base.m + q.start.reduce((a, i) => a + q.parts[i].m, 0)) / (q.base.v + q.start.reduce((a, i) => a + q.parts[i].v, 0)), r = d < q.liquid.m / q.liquid.v ? 'float' : d > q.liquid.m / q.liquid.v ? 'sink' : 'stay'; return ['flag-' + ['float', 'stay', 'sink'].find(f => f !== r), 'let']; },
       'sieve/spick': () => ['pour'], 'sieve/splan': () => ['step-ok'],

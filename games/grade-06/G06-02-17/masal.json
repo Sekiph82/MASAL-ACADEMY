@@ -337,6 +337,7 @@
         "E_SIEVE_MIX",
         "E_SIEVE_NONE",
         "E_SIEVE_KEEP",
+        "E_SIEVE_MARK",
         "E_SIEVE_CAN",
         "E_SIEVE_PREDICT",
         "E_SIEVE_PLAN"
@@ -404,6 +405,7 @@
     "E_SIEVE_NONE": "G06-02-17-L19",
     "E_SIEVE_KEEP": "G06-02-17-L19",
     "E_SIEVE_CAN": "G06-02-17-L19",
+    "E_SIEVE_MARK": "G06-02-17-L19",
     "E_SIEVE_PREDICT": "G06-02-17-L19",
     "E_SIEVE_PLAN": "G06-02-17-L19",
     "E_SITE_WATER": "G06-02-17-L24",

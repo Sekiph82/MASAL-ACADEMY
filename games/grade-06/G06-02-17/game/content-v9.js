@@ -5814,164 +5814,6 @@ window.SINK_TASKS = [
     "rights": "original"
   },
   {
-    "id": "KT-04",
-    "levelId": "G06-02-17-L18",
-    "phase": "partial",
-    "kind": "box",
-    "name": "Denizaltı",
-    "cue": "Kutu yüzüyor. Boyu aynı kalacak; yalnız haznesine su alarak onu suyun ortasında tut.",
-    "liquid": {
-      "name": "Su",
-      "m": 50,
-      "v": 50,
-      "color": "#2f8fe0"
-    },
-    "goal": "stay",
-    "base": {
-      "m": 50,
-      "v": 90
-    },
-    "parts": [
-      {
-        "name": "Su dozu",
-        "m": 10,
-        "v": 0,
-        "n": 6,
-        "color": "#2f8fe0",
-        "mat": "water"
-      }
-    ],
-    "slots": 6,
-    "why": "Denizaltı da böyle dalar: hacmi değişmez, aldığı su kütlesini artırır.",
-    "rights": "original"
-  },
-  {
-    "id": "KT-05",
-    "levelId": "G06-02-17-L18",
-    "phase": "partial",
-    "kind": "box",
-    "name": "Kameralı kutu",
-    "cue": "Kutuda kamera var; kamera çıkarılamaz. Kameralı kutu suyun yüzünde kalmalı.",
-    "liquid": {
-      "name": "Su",
-      "m": 50,
-      "v": 50,
-      "color": "#2f8fe0"
-    },
-    "goal": "float",
-    "base": {
-      "m": 20,
-      "v": 20
-    },
-    "parts": [
-      {
-        "name": "Hava haznesi",
-        "m": 5,
-        "v": 20,
-        "n": 2,
-        "color": "#cfeaf2",
-        "mat": "air"
-      },
-      {
-        "name": "Tahta takoz",
-        "m": 12,
-        "v": 20,
-        "n": 3,
-        "color": "#c9864a",
-        "mat": "wood"
-      }
-    ],
-    "slots": 3,
-    "why": "Kameranın kütlesi ve hacmi de toplama girer; ortalama tüm kutu için hesaplanır.",
-    "rights": "original",
-    "cargo": {
-      "name": "Kamera",
-      "m": 60,
-      "v": 30
-    }
-  },
-  {
-    "id": "KT-06",
-    "levelId": "G06-02-17-L18",
-    "phase": "partial",
-    "kind": "box",
-    "name": "Dar geçit",
-    "cue": "Kutu dar bir geçitten geçecek: suda yüzen kutulardan EN KÜÇÜK HACİMLİ olanı kur.",
-    "liquid": {
-      "name": "Su",
-      "m": 50,
-      "v": 50,
-      "color": "#2f8fe0"
-    },
-    "goal": "float",
-    "base": {
-      "m": 60,
-      "v": 40
-    },
-    "parts": [
-      {
-        "name": "Hava haznesi",
-        "m": 5,
-        "v": 20,
-        "n": 2,
-        "color": "#cfeaf2",
-        "mat": "air"
-      },
-      {
-        "name": "Küçük hazne",
-        "m": 2,
-        "v": 10,
-        "n": 3,
-        "color": "#e8f4f8",
-        "mat": "air"
-      },
-      {
-        "name": "Mantar blok",
-        "m": 4,
-        "v": 10,
-        "n": 1,
-        "color": "#e3c48f",
-        "mat": "cork"
-      }
-    ],
-    "slots": 3,
-    "why": "Yüzmek için gramın cm³’ten az olması yeter; fazladan hacim kutuyu yalnız büyütür.",
-    "rights": "original",
-    "least": "v"
-  },
-  {
-    "id": "KT-07",
-    "levelId": "G06-02-17-L18",
-    "phase": "partial",
-    "kind": "box",
-    "name": "Büyüyen gövde",
-    "cue": "Kutu batıyor ve içindekiler çıkarılamıyor. Gövdeyi büyüterek onu suyun ortasında tut.",
-    "liquid": {
-      "name": "Su",
-      "m": 50,
-      "v": 50,
-      "color": "#2f8fe0"
-    },
-    "goal": "stay",
-    "base": {
-      "m": 70,
-      "v": 40
-    },
-    "parts": [
-      {
-        "name": "Boş gövde halkası",
-        "m": 0,
-        "v": 10,
-        "n": 4,
-        "color": "#c3ccd3",
-        "mat": "frame"
-      }
-    ],
-    "slots": 4,
-    "why": "Kütle aynı kalır, hacim büyür: 1 cm³ başına düşen gram azalır.",
-    "rights": "original"
-  },
-  {
     "id": "KT-08",
     "levelId": "G06-02-17-L18",
     "phase": "partial",
@@ -6144,46 +5986,6 @@ window.SINK_TASKS = [
     }
   },
   {
-    "id": "KV-01",
-    "levelId": "G06-02-17-L19",
-    "phase": "partial",
-    "kind": "sieve",
-    "name": "İskele süpürüntüsü",
-    "cue": "Kovada mantar ile plastik kapak karışmış. Uygun sıvıyı dök, yalnız bir türü kepçeyle al.",
-    "kinds": [
-      {
-        "name": "Mantar",
-        "m": 2,
-        "v": 10,
-        "color": "#b98552",
-        "n": 3
-      },
-      {
-        "name": "Plastik kapak",
-        "m": 11,
-        "v": 10,
-        "color": "#e0564c",
-        "n": 3
-      }
-    ],
-    "liquids": [
-      {
-        "name": "Su",
-        "m": 50,
-        "v": 50,
-        "color": "#2f8fe0"
-      },
-      {
-        "name": "Tuzlu su",
-        "m": 60,
-        "v": 50,
-        "color": "#27b36a"
-      }
-    ],
-    "why": "Sıvı mantardan yoğun, kapaktan az yoğun olunca yalnız mantar yüzer.",
-    "rights": "original"
-  },
-  {
     "id": "KV-02",
     "levelId": "G06-02-17-L19",
     "phase": "partial",
@@ -6303,7 +6105,7 @@ window.SINK_TASKS = [
     "phase": "partial",
     "kind": "sieve",
     "name": "Tuz kaşığı",
-    "cue": "Elinde yalnız su ve tuz var. Her kaşık tuz, suyun 1 cm³’ünü 0,1 g ağırlaştırır. Gereken sıvıyı kendin yap.",
+    "cue": "Elinde yalnız su ve tuz var. Her kaşık tuz, suyun 1 cm³’ünü 0,1 g ağırlaştırır. Tuz bir yere kadar çözünür. Gereken sıvıyı kendin yap.",
     "kinds": [
       {
         "name": "Mum damlası",
@@ -6320,7 +6122,7 @@ window.SINK_TASKS = [
         "n": 3
       },
       {
-        "name": "Kemik düğme",
+        "name": "Reçine düğme",
         "m": 25,
         "v": 20,
         "color": "#c9b08a",

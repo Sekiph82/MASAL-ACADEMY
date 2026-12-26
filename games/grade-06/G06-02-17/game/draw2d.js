@@ -199,6 +199,7 @@
           const k = q.kinds[i], same = l && k.m * l.v === l.m * k.v;
           let y = up.includes(i) ? top + h * .2 : same ? top + h * .58 : top + h - 16;
           if (ask && !l && picked.includes(i)) y = top - 34;
+          if (s.job.next && (s.job.mark || []).includes(i)) y = top - 34;
           for (let j = 0; j < k.n; j++) piece(i, x - w / 2 + 24 + (n * k.n + j) * ((w - 48) / Math.max(1, rest.length * k.n - 1)), y + (j % 2) * 3);
         });
         // Tekneler: her türün adı ve sayıları
@@ -208,6 +209,7 @@
         else if (ask) { const li = q.liquids.indexOf(J.askOf(s, q)); jug(li, 'jug0'); tag(q.liquids[li].name, at('jug0')[0], at('jug0')[1] - 128); }
         else q.liquids.forEach((lq, i) => jug(i, 'jug' + i));
         if (ask) q.kinds.forEach((k, i) => { if (picked.includes(i)) return; const [px, py] = at('kind' + i); piece(i, px, py - 56, 16); });
+        if (s.job.full) for (let n = 0; n < 14; n++) rect(x + w * .2 + (n % 5) * 9, top + h - 10 - (n % 3) * 5, 7, 7, '#fff');
         if (q.salt) { const [px, py] = at('salt0'); rect(px - 22, py - 80, 44, 46, paper); text('tuz', px, py - 52, 16); }
         break;
       }
