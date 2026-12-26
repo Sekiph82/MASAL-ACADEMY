@@ -119,6 +119,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
         if (step.k === 'wall' && !S.made.walls[0].placed.length) spoil = [...step.walls.flatMap((w, i) => w.v.map((v, k) => `col-${i}-${i || k ? v : (v + 1) % 6}`)), 'run'];
         if (step.k === 'stem' && !S.made.stems[0].hung.length) spoil = [...step.sets.flatMap((w, i) => w.v.map((v, k) => `stem-${i}-${i || k ? Math.floor(v / 10) : (Math.floor(v / 10) + 1) % 5}`)), 'run'];
         if (step.k === 'beam' && S.pivot === null) { const want = step.mode === 'add' ? step.answer : step.target; spoil = [`at-${want >= 5 ? (want - 2) * 2 : (want + 2) * 2}`, 'run']; }
+        if (step.k === 'hall' && step.kind === 'match') spoil = [`sel-${step.best}`, `spot-${['far', 'line', 'near'].find((z) => z !== step.open)}`, 'run'];
         if (step.k === 'who') spoil = [`line-${R.season.candidates(S).find((p) => p !== step.best)}`];
       }
       return { good, spoil, match, sig: `L${S.li + 1}T${S.ti + 1}-${S.si}-${step.k}-${S.waitGo ? 'devam' : S.sub || ''}`, k: step.k, li: S.li, seq: S.shotSeq || 0 };
@@ -132,7 +133,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       await shot(`${String(n++).padStart(3, '0')}-${st.sig}`);
     }
     // on maçın her birinde bir kez yanlış seçim; diğer adımlarda her bölüm ve tür için bir kez yanlış iş
-    const key = st.match && ['line', 'choose', 'who', 'guard'].includes(st.k) ? `mac-${st.li}` : st.li >= 4 ? `${st.li}-${st.k}` : null;
+    const key = st.match && ['line', 'choose', 'who', 'guard', 'hall'].includes(st.k) ? `mac-${st.li}` : st.li >= 4 ? `${st.li}-${st.k}` : null;
     if (st.spoil && st.spoil[0] && key && !wrongDone.has(key)) {
       wrongDone.add(key);
       for (const id of st.spoil) await press(id);

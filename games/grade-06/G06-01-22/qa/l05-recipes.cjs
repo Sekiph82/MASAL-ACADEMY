@@ -1,5 +1,6 @@
 // L05 botları, görev türü başına ilk deneme oranı: yalnız görünenle çözen; sahneye bakmadan derdi okuyan;
 // hep aynı düğmeye basan; yanlış seçeneklerin ortak yanına bakan; doğru kurup rastgele cevaplayan; rastgele.
+// Ayrıca: yalnız salona bakan, yalnız adı okuyan.
 // Kullanım (depo kökünden): node games/grade-06/G06-01-22/qa/l05-recipes.cjs [tohum sayısı]
 const fs = require('node:fs'), path = require('node:path');
 const { solve, viewOf, measureOf, zoneOfText } = require('./l05-bot.cjs');
@@ -31,84 +32,96 @@ function measure(play, seeds = N) {
 }
 const visible = (S) => { for (let n = 0; n < 40 && !S.waitGo; n++) if (!act(S, solve(viewOf(R, tr, S)))) break; };
 
-const put = (S, who, zone) => { for (const p of who) { if (S.h.plan[p]) act(S, `sel-${p}`); act(S, `sel-${p}`); act(S, `spot-${zone}`); } };
-const cardsNow = (S) => viewOf(R, tr, S).cards;
-/** Sahneye bakmayan kurulum: sabit oyuncular ve yer; kartı `choose` seçer (yalnız yazılardan). */
-function blind({ who = IDS, zone = 'line', choose = (c) => Object.keys(c)[0], m, run = 'letrun', last = 0, note = 0 }) {
+/** Panoda “kim” tam olarak verilen liste olur. */
+const gather = (S, who) => { for (const p of [...S.h.who]) if (!who.includes(p)) act(S, `sel-${p}`); for (const p of who) if (!S.h.who.includes(p)) act(S, `sel-${p}`); };
+/** Sahneye bakmayan kurulum: sabit oyuncular ve yer; ölçü `m` ya da sabit. Son seçim de sabittir. */
+function blind({ who = IDS, zone = 'line', m, run = 'letrun', last = 0, note = 0, byText = false }) {
   return (S) => {
-    const kind = S.task.steps[0].kind, v = () => viewOf(R, tr, S), meas = m || measureOf(v().worry) || 'basket';
+    const kind = S.task.steps[0].kind, v = () => viewOf(R, tr, S), meas = m || (byText && measureOf(v().worry)) || 'basket';
     if (kind === 'book') { act(S, `note-${note % 4}`); return; }
-    if (kind === 'match') { put(S, [who[0]], zone); act(S, 'run'); return; }
-    if (kind === 'glance' || kind === 'info') { act(S, `sel-${who[0]}`); act(S, 'coach'); return; }
-    const card = () => { const c = cardsNow(S), i = choose(c, v()); if (i !== undefined) act(S, `q-${i}`); };
-    if (S.h.phase === 'run' && run === 'letrun') { for (let n = 0; n < 3 && S.h.hung === false && !S.waitGo; n++) card(); act(S, 'letrun'); }
+    if (kind === 'match') { gather(S, [who[0]]); act(S, `spot-${zone}`); act(S, 'run'); return; }
+    if (kind === 'glance' || kind === 'info') { gather(S, [who[0]]); act(S, 'coach'); return; }
+    if (S.h.phase === 'run' && run === 'letrun') act(S, 'letrun');
     else {
       if (S.h.phase === 'run') act(S, 'stop');
       if (S.waitGo) return;
-      put(S, who, zone); act(S, `m-${meas}`);
-      for (let n = 0; n < 3 && S.h.hung === false; n++) card();
-      act(S, 'run');
+      gather(S, who); act(S, `spot-${zone}`); act(S, `m-${meas}`); act(S, 'run');
     }
     if (S.h.phase === 'read') { const ids = R.actions(S).map((a) => a.id); if (ids.includes('num-0')) act(S, `num-${last % 11}`); else { const lines = ids.filter((i) => i.startsWith('line-')); act(S, lines[last % lines.length]); } }
   };
 }
-/** Derdi okuyan bot: ölçüyü cümleden bulur; kartlardan cümleye uyan ilkini seçer, salona bakmaz. */
-const byWorry = (c, v) => Object.keys(c).find((k) => /10 atış|10’ar/.test(c[k]) && measureOf(c[k]) === measureOf(v.worry)) ?? Object.keys(c)[0];
-/** Yanlış seçeneklerin ortak yanı: kartlarda “10 atış” yazan, en çok paylaşılan, en uzun ya da en kısa. */
-const shape = {
-  research: (c) => Object.keys(c).find((k) => /10 atış|10’ar/.test(c[k])),
-  lastResearch: (c) => Object.keys(c).filter((k) => /10 atış|10’ar/.test(c[k])).at(-1),
-  longest: (c) => Object.keys(c).sort((a, b) => c[b].length - c[a].length)[0],
-  shortest: (c) => Object.keys(c).sort((a, b) => c[a].length - c[b].length)[0],
-  second: (c) => Object.keys(c)[1], third: (c) => Object.keys(c)[2],
-};
 /** Dolu defterde deftere bakmadan: notların ortak/aykırı yanı. */
+const has = (n) => IDS.some((p) => n.includes(R.nameOf(p)));
 const noteShape = {
-  named: (notes) => notes.findIndex((n) => IDS.some((p) => n.includes(R.nameOf(p)))),
-  team: (notes) => notes.findIndex((n) => !IDS.some((p) => n.includes(R.nameOf(p)))),
+  named: (notes) => notes.findIndex(has),
+  lastNamed: (notes) => notes.map(has).lastIndexOf(true),
+  team: (notes) => notes.findIndex((n) => !has(n)),
   majority: (notes) => { const score = notes.map((a) => notes.filter((b) => b !== a && zoneOfText(a) === zoneOfText(b)).length + notes.filter((b) => b !== a && measureOf(a) === measureOf(b)).length); return score.indexOf(Math.max(...score)); },
   longest: (notes) => notes.indexOf(notes.slice().sort((a, b) => b.length - a.length)[0]),
   shortest: (notes) => notes.indexOf(notes.slice().sort((a, b) => a.length - b.length)[0]),
 };
+/** Yalnız adı okuyan: defterde yazan adı taşıyan notu (varsa) seçer; başka yerde defterdeki ada bakar. */
+function nameOnly(seeds) {
+  const list = [];
+  for (const k of [0, 1]) for (const z of H.ZONES) list.push({ name: `ad/${k}/${z}`, ...measure((S) => {
+    if (S.task.steps[0].kind !== 'book') return blind({ zone: z, byText: true })(S);
+    const v = viewOf(R, tr, S), names = v.rows.map((r) => R.nameOf(r.id)), own = names.length === 1
+      ? v.notes.map((n, i) => [n, i]).filter(([n]) => n.includes(names[0])) : v.notes.map((n, i) => [n, i]).filter(([n]) => !has(n));
+    act(S, `note-${own[k % own.length]?.[1] ?? 0}`);
+  }, seeds) });
+  return list;
+}
 
 const best = (list) => Object.fromEntries(KINDS.map((k) => { const top = list.reduce((m, r) => (r.byKind[k] > m.byKind[k] ? r : m)); return [k, [top.byKind[k], top.name]]; }));
+/** Hep aynı düğme: sabit oyuncular, yer, ölçü ve son dokunuş. */
 function sameButton(seeds) {
   const list = [];
-  for (const run of ['letrun', 'stop']) for (const p of IDS) for (const z of H.ZONES) {
+  for (const run of ['letrun', 'stop']) for (const p of IDS) for (const z of H.ZONES) for (const m of H.MEASURES) {
     const i = IDS.indexOf(p) + H.ZONES.indexOf(z);
-    list.push({ name: `${run}/${p}/${z}`, ...measure(blind({ run, who: [p, ...IDS.filter((q) => q !== p)], zone: z, last: i, note: i, choose: (c) => Object.keys(c)[i % Math.max(1, Object.keys(c).length)] }), seeds) });
-    list.push({ name: `${run}/yalnız ${p}/${z}`, ...measure(blind({ run, who: [p], zone: z, last: i, note: i }), seeds) });
+    list.push({ name: `${run}/${p}/${z}/${m}`, ...measure(blind({ run, m, who: [p, ...IDS.filter((q) => q !== p)], zone: z, last: i, note: i }), seeds) });
+    list.push({ name: `${run}/yalnız ${p}/${z}/${m}`, ...measure(blind({ run, m, who: [p], zone: z, last: i, note: i }), seeds) });
   }
   return list;
 }
 function commonWrong(seeds) {
-  const list = [];
-  for (const [n, choose] of Object.entries(shape)) for (const run of ['letrun', 'stop']) list.push({ name: `kart ${n}/${run}`, ...measure(blind({ run, choose }), seeds) });
-  for (const [n, f] of Object.entries(noteShape)) list.push({ name: `not ${n}`, ...measure((S) => { if (S.task.steps[0].kind === 'book') act(S, `note-${Math.max(0, f(viewOf(R, tr, S).notes))}`); }, seeds) });
-  return list;
+  return Object.entries(noteShape).map(([n, f]) => ({ name: `not ${n}`, ...measure((S) => { if (S.task.steps[0].kind === 'book') act(S, `note-${Math.max(0, f(viewOf(R, tr, S).notes))}`); }, seeds) }));
 }
+/** Derdi okuyan, salona bakmayan: ölçüyü cümleden bulur. */
 function wordBots(seeds) {
   const list = [];
-  for (const run of ['letrun', 'stop']) for (const z of H.ZONES) for (const p of IDS) list.push({ name: `${run}/${z}/${p}`, ...measure(blind({ run, zone: z, who: [p, ...IDS.filter((q) => q !== p)], choose: byWorry }), seeds) });
+  for (const run of ['letrun', 'stop']) for (const z of H.ZONES) for (const p of IDS) list.push({ name: `${run}/${z}/${p}`, ...measure(blind({ run, zone: z, who: [p, ...IDS.filter((q) => q !== p)], byText: true }), seeds) });
   return list;
 }
+/** Salona bakan, derdi okumayan: kim ve nereden doğru, ölçü ve cevap rastgele. */
+const hallOnly = (S) => {
+  const st = S.task.steps[0];
+  if (st.kind === 'glance' || st.kind === 'info') { gather(S, [pick(IDS.filter((p) => !st.rest.includes(p)))]); act(S, 'coach'); return; }
+  if (st.kind === 'book') { const v = viewOf(R, tr, S), z = v.rows[0].zone, c = v.notes.map((n, i) => [n, i]).filter(([n]) => zoneOfText(n) === z); act(S, `note-${pick(c)[1]}`); return; }
+  const healthy = IDS.filter((p) => !st.rest.includes(p)), open = H.ZONES.find((z) => !H.scene(S).defense.includes(z));
+  if (st.kind === 'match') { gather(S, [pick(healthy)]); act(S, `spot-${open}`); act(S, 'run'); return; }
+  if (S.h.phase === 'run') { if (rnd(2)) act(S, 'letrun'); else act(S, 'stop'); }
+  if (S.h.phase === 'set') { gather(S, healthy); act(S, `spot-${open}`); act(S, `m-${pick(H.MEASURES)}`); act(S, 'run'); }
+  if (S.h.phase === 'read') { const ids = R.actions(S).map((a) => a.id); if (ids.includes('num-0')) act(S, `num-${rnd(11)}`); else act(S, pick(ids.filter((i) => i.startsWith('line-')))); }
+};
 const randomAnswer = (S) => {
   const kind = S.task.steps[0].kind;
-  if (kind === 'glance' || kind === 'info') { act(S, `sel-${pick(IDS)}`); act(S, 'coach'); return; }
+  if (kind === 'glance' || kind === 'info') { gather(S, [pick(IDS)]); act(S, 'coach'); return; }
   if (kind === 'book') { act(S, `note-${rnd(4)}`); return; }
-  if (kind === 'match') { put(S, [pick(IDS)], pick(H.ZONES)); act(S, 'run'); return; }
+  if (kind === 'match') { gather(S, [pick(IDS)]); act(S, `spot-${pick(H.ZONES)}`); act(S, 'run'); return; }
   for (let n = 0; n < 40 && (S.h.phase === 'set' || S.h.phase === 'run') && !S.waitGo; n++) act(S, [...R.goodActions(S)][0]);
   if (S.h.phase === 'read') { if (kind === 'one') act(S, `num-${rnd(11)}`); else act(S, `line-${pick(IDS.filter((p) => S.h.plan[p]))}`); }
 };
 const randomTaps = (S) => { for (let n = 0; n < 400 && !S.waitGo; n++) { const a = R.actions(S).filter((y) => !['listen', 'hint'].includes(y.id)); R.apply(S, pick(a)); } };
 
-module.exports = { R, tr, H, IDS, KINDS, measure, visible, blind, byWorry, best, sameButton, commonWrong, wordBots, act, start };
+module.exports = { R, tr, H, IDS, KINDS, measure, visible, blind, best, sameButton, commonWrong, wordBots, nameOnly, hallOnly, act, start };
 if (require.main === module) {
   console.log('tohum', N, '| görev', TASKS, '| sıra', KINDS.join(' '));
   const row = (name, r) => console.log(name.padEnd(38), KINDS.map((k) => String(Math.round(r.byKind[k] * 100)).padStart(4)).join(' '), '| ustalık', r.mastery ?? '');
   const top = (name, list) => { const b = best(list); console.log(name.padEnd(38), KINDS.map((k) => String(Math.round(b[k][0] * 100)).padStart(4)).join(' '), '| ustalık', Math.max(...list.map((r) => r.mastery)), `(${list.length} tarif)`); };
   row('yalnız görünenle çözen', measure(visible));
-  top('hep aynı düğme (tür başına en iyi)', sameButton(Math.min(N, 600)));
+  row('yalnız salona bakar (derdi okumaz)', measure(hallOnly));
+  top('yalnız adı okur (en iyi)', nameOnly(Math.min(N, 1500)));
+  top('hep aynı düğme (tür başına en iyi)', sameButton(Math.min(N, 300)));
   top('yanlışların ortak yanı (en iyi)', commonWrong(Math.min(N, 1500)));
   top('derdi okur, salona bakmaz (en iyi)', wordBots(Math.min(N, 800)));
   row('doğru kurulum + rastgele cevap', measure(randomAnswer));

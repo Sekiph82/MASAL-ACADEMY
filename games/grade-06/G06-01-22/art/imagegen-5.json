@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-22/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "coach-faces.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, character, mascot, team or brand. Style: premium hand-painted 2D storybook game art, rich painterly shading, warm light from upper left, clean readable silhouettes, thin dark outlines, saturated colours, for 11-12 year old players, friendly but not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no gradient, no floor. No magenta, pink or purple inside the subjects. Sprite sheet, strict grid of 2 columns x 1 row, each subject fully inside its own cell with wide empty margins. The reference image shows the team coach: a kind elderly brown bear, in a teal tracksuit jacket and whistle. Draw exactly the same bear, head and shoulders, same size and framing in both cells. Cell 1: laughing out loud with joy, eyes closed, one thumb up. Cell 2: comically dismayed, one paw slapped on the forehead, wide eyes, small sheepish open mouth, not angry.",
+   "references": [
+    "games/grade-06/G06-01-22/art/drafts/coach.png"
+   ]
+  }
+ ]
+}

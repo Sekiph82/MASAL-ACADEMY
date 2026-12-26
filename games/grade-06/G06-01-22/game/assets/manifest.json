@@ -8,6 +8,18 @@
       "sha256": "97b3d4b83785a7b65506ede547739f35cda2f74dfd7a2c3d338ef9b164d71695"
     },
     {
+      "path": "assets/art/coach-happy.webp",
+      "source": "codex-imagegen (art/imagegen-5.json, art/cut_l05.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "5fd5f70d8a48204605b2ba73e3067085a395ed668160bd4fa0b12bfe2309a95b"
+    },
+    {
+      "path": "assets/art/coach-oops.webp",
+      "source": "codex-imagegen (art/imagegen-5.json, art/cut_l05.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "c68de949bbb7482d977d9242e51dbb437c013922238c5be2e1ef96fa45a79189"
+    },
+    {
       "path": "assets/art/coach.webp",
       "source": "codex-imagegen (art/imagegen-3.json, art/cut_l05.py ile kesildi)",
       "license": "özgün üretim, sahip izniyle",

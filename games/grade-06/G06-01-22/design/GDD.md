@@ -119,7 +119,7 @@ Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanc
 
 | Bölüm | Çocuğun işi | Maç (o bölümün verisiyle) |
 |---|---|---|
-| L05 | salonu oku (sargılı oyuncu, rakip savunma, koçun derdi), oyuncu taşı ya da koça göster, soruyu panoya as, deftere bak; yardımcının antrenmanını durdurup onar; dolu defterin hangi derde cevap verdiğini seç | maçta aynı karar, rakip koşarken; son topu atacak oyuncu defterden |
+| L05 | salonu oku (sargılı oyuncu, rakip savunma, koçun derdi), soruyu koçun panosunda üç parçadan kur (kim, nereden, ne sayılsın), dene, deftere bak; antrenman gerekmiyorsa koça söyle; yardımcının antrenmanını durdurup onar; dolu defterin hangi derde cevap verdiğini seç | maçta yalnız kim ve nereden, rakip koşarken; karar deftere bakarak verilir |
 | L06 | yardımcının planındaki bozuk yeri düzelt; defter kuralını seç | planı onar, defterle atıcı seç |
 | L07 | rakibin atışını deftere işle; savunmacıları bölgeye koy ya da savunmayı yay | son hücumda rakibi savun (ayrı atış adımı yok) |
 | L08 | serileri nokta olarak sütunlara as; taç (tepe değer) ve bant (açıklık) koy | iki nokta grafiğini kurup tepe değeri büyük olanı seç |
@@ -132,17 +132,21 @@ Koşullar cümlede yazmaz, sahneden gelir: yer = rakip savunmacıların boş bı
 
 Yedi görev; sırası her açılışta karışır (maç sonda):
 
-| Tür | Çocuğun işi | Cevabı değişen şey |
-|---|---|---|
-| Bakış | boya, eldeki topa ya da şişeye bak, koça göster | kimin sargılı olduğu, kimin elinde ne olduğu |
-| Hazır bilgi | forma numarasına ya da duvardaki iş listesine bak | numaralar, liste |
-| Tek oyuncu | top tutanı gönder, soru kartını as, işaretleri say | oyuncu, yer, ölçü, sayı |
-| Deneme | oynayabilen herkesi gönder, soru kartını as, defterden seç | sargılılar, yer, ölçü |
-| Onarım | yardımcının antrenmanı sağlamsa sorusunu asıp sürdür, bozuksa durdur ve düzelt | yarı yarıya sağlam; kusur yer, ölçü ya da oyuncular |
-| Dolu defter | defterin cevap verdiği notu seç | dört not iki yer × iki ölçü; defter yarı yarıya tek oyuncunun |
-| Son hücum | antrenman tablosundan oyuncuyu ve yeri seç; atış sahada görülür (sepet, blok, çember) | sargılılar, boş yer, tablo |
+| Tür | Çocuğun işi | Cevabı değişen şey | Dokunuş |
+|---|---|---|---|
+| Bakış | boya, eldeki topa ya da şişeye bak, koça söyle | kimin sargılı olduğu, kimin elinde ne olduğu | 2 |
+| Hazır bilgi | forma numarasına ya da “Bugünün işleri” listesine bak, koça söyle | numaralar, liste | 2 (liste açılırsa 3) |
+| Tek oyuncu | top tutanı yaz, yeri ve sayılacak şeyi seç, işaretleri say | oyuncu, yer, ölçü, sayı | 5 |
+| Deneme | oynayabilen herkesi yaz, yeri ve sayılacak şeyi seç, defterden söyle | sargılılar, yer, ölçü | 6–7 |
+| Onarım | yardımcının antrenmanı sağlamsa sürdür, bozuksa durdur ve panodaki yanlış parçayı düzelt | yarı yarıya sağlam; kusur yer, ölçü ya da oyuncular | 2 / 4 |
+| Dolu defter | defterin cevap verdiği notu seç | dört not iki yer × iki ölçü; defter yarı yarıya tek oyuncunun, o zaman adlı iki not da onu anar | 1 |
+| Son hücum | antrenman tablosundan oyuncuyu ve yeri seç | sargılılar, boş yer, tablo; üçte bir eşitlik | 3 |
 
-Soru kartları (kazanım 5.1 b): oyuncu sahaya gidince koçun panosunun yanında üç kart belirir; biri derde uyar, biri yanlış yer ya da ölçü sorar, biri araştırma sorusu değildir (bakınca ya da listeden belli). Yanlış kart asılınca nedeni söylenir, kart kalkar, görev ustalığa sayılmaz. Kart asılmadan düdük çalmaz.
+**Koçun panosu (kazanım 5.1 a, b, c).** Soru hazır kart olarak verilmez. Üç parça boş gelir: KİM (oyuncuya dokununca adı yazılır ve sahaya koşar), NEREDEN (yerdeki noktaya dokununca), NE SAYILSIN (panodaki üç düğme). Parçalar tamamlanınca pano soruyu cümle olarak yazar. Aynı şey iki kez girilmez; hiçbir parça kendiliğinden dolmaz. Eksik parçayla düdük çalmaz, hangi parçanın boş olduğu söylenir. Yanlış parça sahada sınanır ve hata kodu yazar.
+
+**Son hücumda dürüstlük.** Yargılanan karardır (sağlam oyuncu, boş yer, tabloda en yüksek sayı; eşitlikte ikisi de). Topun girip girmemesi oyuncunun 10’daki sayısına göre rastgeledir: doğru karar ıskalayabilir, puan ya da ustalık kaybettirmez.
+
+**Güldüren ve bir tur daha istetecek şey.** Atışta hayvanın başında kısa ses balonu (“Cup!”, “Tınn!”, “Ups!”), savunmada “Hop! Geçemez!”; yazılan oyuncu zıplayarak koşar, savunmacı yarım adım geri ve yana çekilir; doğru işte takım ve kenar zıplar, koçun yüzü güler, yanlışta yüzünü buruşturur. Hareket azaltma açıkken koşu, zıplama ve uçuş yoktur. Bu, gerçek çocukla denenmedi.
 
 Eski L05 kaydı (bölüm ortası) ilk görevden başlar; görülmemiş görev ustalığa sayılmaz.
 

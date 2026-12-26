@@ -29,12 +29,12 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const set = (patch) => page.evaluate((patch) => {
     const x = JSON.parse(JSON.stringify(window.__base)), st = x.task.steps[0];
     Object.assign(st, patch.st);
-    Object.assign(x.h, { phase: 'set', plan: {}, sel: null, measure: null, hung: false, demo: false, ran: null }, patch.h);
+    Object.assign(x.h, { phase: 'set', plan: {}, who: [], zone: null, measure: null, demo: false, ran: null }, patch.h);
     window.__GA__.restore(x);
   }, patch);
   const settled = () => page.waitForSelector('.actor .tagname', { timeout: 8000 }).catch(async () => { console.log('SAHNE YOK', errors, await page.evaluate(() => [document.getElementById('board').className, document.getElementById('board').innerHTML.slice(0, 600), document.getElementById('goal').textContent, window.__GA__.state().li, window.__GA__.state().task.kind])); process.exit(2); });
-  // tek tip görev: kartlı bir araştırma görevi
-  await page.evaluate(() => { const st = window.__base.task.steps[0]; st.kind = 'trial'; st.measure = 'basket'; st.worry = 0; st.who = ['diken', 'sirik', 'komur', 'zipir']; st.cards = [{ z: 'far', m: 'basket', p: null, code: null }, { z: 'line', m: 'rim', p: null, code: 'E_Q_ZONE' }, { look: 'ball', code: 'E_Q_LOOK' }]; });
+  // tek tip görev: bir araştırma görevi
+  await page.evaluate(() => { const st = window.__base.task.steps[0]; st.kind = 'trial'; st.measure = 'basket'; st.worry = 0; st.who = ['diken', 'sirik', 'komur', 'zipir']; });
   await page.evaluate(() => document.fonts.ready);
 
   /** Şişenin kendi mavisinden ekranda kalan noktalar ve ortası. */
@@ -72,7 +72,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   let layouts = 0;
   for (const z of ['far', 'line', 'near']) for (const count of [3, 4]) for (const open of [z, z === 'far' ? 'line' : 'far']) {
     const who = IDS.slice(0, count), plan = Object.fromEntries(who.map((p) => [p, z]));
-    await set({ st: { rest: [], bottle: 'diken', ball: 'sirik', open }, h: { plan } });
+    await set({ st: { rest: [], bottle: 'diken', ball: 'sirik', open }, h: { plan, who, zone: z } });
     await page.waitForTimeout(150);
     layouts++;
     const out = await page.evaluate(() => {
@@ -84,6 +84,12 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
           const hit = document.elementFromPoint(r.left + r.width * dx, r.top + r.height * dy)?.closest('.actor')?.getAttribute('aria-label').split(':')[0];
           if (hit !== who) bad.push(`örtülü ${who} <- ${hit}`);
         }
+      }
+      // savunmacı oyuncunun yüzünü ve numarasını kapatmaz: numara rozetinin ortasında başka bir öğe durmaz
+      for (const e of document.querySelectorAll('button.actor')) {
+        const n = e.querySelector('.tagname').getBoundingClientRect();
+        const top = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
+        if (!e.contains(top)) bad.push(`ad örtülü ${e.getAttribute('aria-label').split(':')[0]} <- ${top?.className}`);
       }
       return bad;
     });

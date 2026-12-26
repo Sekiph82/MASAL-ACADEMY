@@ -117,6 +117,9 @@ td:first-child { text-align: left; }
 td .cells { width: max-content; max-width: 250px; min-width: 150px; justify-content: flex-start; }
 .proofs td .cells { min-width: 120px; max-width: 200px; }
 #board .line > span { white-space: nowrap; }
+/* kule altındaki uzun ad (“Kumlu toprak”) iki satıra iner; kartı yana taşırmaz */
+#board .towerbox .line { gap: 4px; }
+#board .towerbox .line > span { white-space: normal; line-height: 1.1; text-align: center; }
 [data-ga-run-history], [data-ga-history-container] { display: none !important; }
 th { font-size: 18px; }
 .rowbtn { display: flex; align-items: center; gap: 6px; min-width: 130px; }
@@ -248,17 +251,25 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 #board.hall .floortile { white-space: nowrap; padding: 0 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; min-width: 0; min-height: 48px; border-radius: 14px; border: 3px solid var(--cream); background: rgba(18,50,54,.82); color: var(--cream); }
 #board.hall button.floortile { background: var(--gold); color: var(--ink); border-color: var(--ink); }
 .benchtag { display: flex; align-items: center; justify-content: center; border: 3px dashed var(--cream); border-radius: 14px; color: var(--cream); font-weight: 700; background: rgba(18,50,54,.55); pointer-events: none !important; }
-.qrow { display: flex; gap: 10px; align-items: stretch; pointer-events: none !important; }
-.qrow > * { pointer-events: auto; }
-.ghost.qcard { max-width: 300px; padding: 6px 10px; background: #fffdf4; color: var(--ink); border: 3px solid #6b4423; border-radius: 8px; font-weight: 700; font-size: 17px; }
-.pboard { flex: 0 1 250px; min-width: 190px; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px 8px; background: #c8965a; border: 6px solid #6b4423; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.3); color: #2b1a0c; font-weight: 700; }
+/* koçun panosu: araştırma sorusunun üç parçası */
+.qboard { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; padding: 6px; background: #c8965a; border: 6px solid #6b4423; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.3); pointer-events: none !important; }
+.qslot { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 6px; border-radius: 8px; border: 3px dashed #6b4423; background: rgba(255,253,244,.55); color: #2b1a0c; text-align: center; font-weight: 700; }
+.qslot.on { border-style: solid; border-color: #1d7a46; background: #fffdf4; }
+.qslot b { font-size: 15px; } .qslot span { font-size: 17px; line-height: 1.15; }
+.qslot:not(.on) span { font-size: 14px; font-weight: 400; }
+.qslot.what { flex: 3 1 340px; }
+.qslot .flips { display: flex; gap: 6px; align-self: stretch; }
+.qslot .flip { flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 2px 4px; font-size: 16px; line-height: 1.1; border-radius: 10px; pointer-events: auto; }
+.qslot div.flip { border: 2px solid #9a7b55; background: #efe6d4; }
+.qslot div.flip.on { border: 4px solid #1d7a46; background: var(--gold); }
+.qline { flex: 1 1 100%; margin: 0; background: #fffdf4; border-radius: 6px; padding: 2px 8px; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.pboard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px 8px; background: #c8965a; border: 6px solid #6b4423; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.3); color: #2b1a0c; font-weight: 700; pointer-events: none !important; }
 .pboard b { font-size: 15px; background: #fffdf4; border-radius: 6px; padding: 0 8px; }
-.pboard span { font-size: 15px; line-height: 1.15; }
-.pboard.pinned { border-color: #1d7a46; }
-.pboard.pinned span { background: #fffdf4; border-radius: 4px; padding: 3px 6px; font-size: 16px; }
-#board.hall .qcard { flex: 1 1 0; min-width: 0; min-height: 72px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 8px; background: #fffdf4; color: var(--ink); border: 3px solid #6b4423; border-radius: 8px; font-size: 17px; font-weight: 700; line-height: 1.18; box-shadow: 0 6px 14px rgba(0,0,0,.28); }
+.pboard span { font-size: 16px; line-height: 1.15; background: #fffdf4; border-radius: 4px; padding: 3px 6px; }
 #board.hall .actor.backrow { align-items: flex-start; }
-.wallist { display: flex; flex-direction: column; align-items: center; gap: 1px; background: #e9f2ef; border: 3px solid #6b4423; border-radius: 6px; padding: 3px 6px; font-size: 15px; font-weight: 700; color: var(--ink); pointer-events: none !important; }
+.wallist { display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(233,242,239,.72); border: 3px solid #6b4423; border-radius: 8px; padding: 0; font-size: 15px; font-weight: 700; color: var(--ink); pointer-events: none !important; }
+.wallist.open { background: #e9f2ef; padding-bottom: 4px; }
+#board.hall .wallist .flap { pointer-events: auto; align-self: stretch; min-height: 48px; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; }
 .wallist b { text-align: center; font-size: 14px; }
 .defender { pointer-events: none !important; }
 .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -271,6 +282,8 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 #world.hall #coach.unhappy::after, #world.hall #coach.pleased::after { position: absolute; left: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; }
 #world.hall #coach.unhappy::after { content: '✗'; background: #d7261e; }
 #world.hall #coach.pleased::after { content: '✓'; background: #1d7a46; }
+#world.hall #coach.pleased { background-image: url(assets/art/coach-happy.webp); }
+#world.hall #coach.unhappy { background-image: url(assets/art/coach-oops.webp); }
 @keyframes hallshake { 25% { margin-left: 8px; } 75% { margin-left: -6px; } }
 #world.hall #controls .stop { background: #e8503f; color: #fff; }
 .bookbtn::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(assets/art/notebook.webp) center / contain no-repeat; }

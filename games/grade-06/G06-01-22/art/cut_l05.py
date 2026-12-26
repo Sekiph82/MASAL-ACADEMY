@@ -34,6 +34,9 @@ meta = json.loads((out / 'art.js').read_text(encoding='utf-8').split('=', 1)[1].
 props = key(src / 'coach.png')
 save(cell(props, 0, 3), 'coach', 240)
 save(cell(props, 1, 3), 'notebook', 120)
+faces = key(src / 'coach-faces.png')
+for col, name in enumerate(['coach-happy', 'coach-oops']):
+    save(cell(faces, col, 2), name, 240)
 rest = key(src / 'rest.png')
 for col, pid in enumerate(['diken', 'sirik', 'komur', 'zipir']):
     ready = meta[pid]['ready']['h']
@@ -43,7 +46,7 @@ for col, pid in enumerate(['diken', 'sirik', 'komur', 'zipir']):
 
 man = here.parent / 'game' / 'assets' / 'manifest.json'
 m = json.loads(man.read_text(encoding='utf-8'))
-new = {f'assets/art/{n}.webp': job for n, job in [('coach', 3), ('notebook', 3), *[(f'{p}-rest', 4) for p in ['diken', 'sirik', 'komur', 'zipir']]]}
+new = {f'assets/art/{n}.webp': job for n, job in [('coach', 3), ('coach-happy', 5), ('coach-oops', 5), ('notebook', 3), *[(f'{p}-rest', 4) for p in ['diken', 'sirik', 'komur', 'zipir']]]}
 m['assets'] = [a for a in m['assets'] if a['path'] not in new and a['path'] != 'assets/art/cart.webp']
 for path, job in new.items():
     m['assets'].append({'path': path, 'source': f'codex-imagegen (art/imagegen-{job}.json, art/cut_l05.py ile kesildi)', 'license': 'özgün üretim, sahip izniyle',

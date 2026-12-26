@@ -17,3 +17,5 @@
 - Kesim: `python art/cut_l05.py` (cut.py'den sonra). Taslaklar insan onayından geçmedi.
 - `coach.png` sha256 32da0f3c04921fd55fe2a4349adc0a5396b29d33e00a824c482c78166f7340f2
 - `rest.png` sha256 f76dd661542131da2f0456438320cd5669ccf82fc054f0736606c741ffa1d01b
+
+- `art/imagegen-5.json` (koçun sevinen ve şaşkın yüzü; referans drafts/coach.png). `run.py` yine `Errno 13` verdi; üretilen PNG `~/.codex/generated_images` altından `drafts/coach-faces.png` olarak kopyalandı. Kesim `python art/cut_l05.py`. İnsan onayından geçmedi.

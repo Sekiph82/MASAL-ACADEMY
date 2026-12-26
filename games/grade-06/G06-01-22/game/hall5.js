@@ -8,15 +8,13 @@
   window.TM_HALL = (H) => {
     const { int, shuffle, pickOne, attempt, say, next, nameOf, IDS } = H;
     const ZONES = ['far', 'line', 'near'], MEASURES = ['basket', 'rim', 'time'];
-    const ERRORS = ['E_GUESS', 'E_NEEDLESS', 'E_GLANCE', 'E_INFO', 'E_GROUP', 'E_ONE', 'E_OFF_TOPIC', 'E_MEASURE', 'E_ASK_PICK', 'E_READ_COUNT', 'E_MISSED', 'E_STOPPED', 'E_Q_ZONE', 'E_Q_MEASURE', 'E_Q_LOOK',
+    const ERRORS = ['E_GUESS', 'E_NEEDLESS', 'E_GLANCE', 'E_INFO', 'E_GROUP', 'E_ONE', 'E_OFF_TOPIC', 'E_MEASURE', 'E_ASK_PICK', 'E_READ_COUNT', 'E_MISSED', 'E_STOPPED',
       'E_MATCH_ZONE', 'E_MATCH_PLAYER', 'E_MATCH_HURT', 'E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO'];
     const KINDS = ['glance', 'info', 'one', 'trial', 'repair', 'book'];
     const PLAN = ['hall1', 'hall2', 'hall3', 'hall4', 'hall5', 'hall6', 'hallMatch'];
     /** Boydan kısaya (çizimdeki boylar). */
     const HEIGHT = ['sirik', 'komur', 'diken', 'zipir'];
     const GLANCE = ['tall', 'small', 'ball', 'bottle'], INFO = ['num', 'balls', 'water'];
-    /** Araştırma sorusu olmayan kartlar: bir bakış ya da duvardaki liste cevaplar. */
-    const LOOK = ['tall', 'ball', 'water'];
     const other = (S, all, not) => pickOne(S, all.filter((x) => x !== not));
 
     const list = (ids) => {
@@ -59,29 +57,13 @@
     }
 
     /**
-     * Koçun panosu için üç kart: biri derde uyar, biri yanlış yer ya da yanlış ölçü sorar, biri araştırma
-     * sorusu değildir. Antrenman gerektirmeyen dertte iki araştırma kartı da gereksizdir.
-     */
-    function cards(S, st) {
-      if (st.kind === 'glance' || st.kind === 'info') {
-        const z = pickOne(S, ZONES), m = pickOne(S, MEASURES);
-        return shuffle(S, [{ z, m, code: 'E_NEEDLESS' }, { z: other(S, ZONES, z), m: other(S, MEASURES, m), code: 'E_NEEDLESS' }, { look: st.variant, code: 'look' }]);
-      }
-      const who = st.kind === 'one' ? st.who[0] : null, right = { z: st.open, m: st.measure, p: who, code: null };
-      // onarımda yanlış kart hep yeri şaşırtır: yer yalnız salonda görünür, derdi okumak yetmez
-      const zone = st.kind === 'repair' || int(S, 0, 1) === 0;
-      const wrong = zone ? { z: other(S, ZONES, st.open), m: st.measure, p: who, code: 'E_Q_ZONE' }
-        : { z: st.open, m: other(S, who ? ['basket', 'rim'] : MEASURES, st.measure), p: who, code: 'E_Q_MEASURE' };
-      return shuffle(S, [right, wrong, { look: pickOne(S, LOOK), code: 'E_Q_LOOK' }]);
-    }
-    /**
      * Dolu defter: dört not iki yer × iki ölçüdür (her değer iki kez geçer); ikisi bir oyuncunun adını anar.
      * Defter yarı yarıya tek oyuncunundur: o zaman doğru not adlı olandır.
      */
     function notesFor(S, st) {
       const z0 = st.open, z1 = other(S, ZONES, z0), m0 = st.measure, m1 = other(S, MEASURES, m0), single = st.who.length === 1;
       const note = (z, m, named) => {
-        const p = !named ? null : single && z === z0 && m === m0 ? st.who[0] : pickOne(S, IDS);
+        const p = !named ? null : single ? st.who[0] : pickOne(S, IDS);
         const code = p && !st.who.includes(p) ? 'E_BOOK_WHO' : !p && single ? 'E_BOOK_WHO' : z !== z0 ? 'E_BOOK_ZONE' : m !== m0 ? 'E_BOOK_MEASURE' : null;
         return { z, m, p, code };
       };
@@ -89,7 +71,7 @@
     }
 
     function build(S, kind) {
-      const resting = kind === 'glance' ? pickOne(S, [0, 1, 1, 2]) : kind === 'repair' || kind === 'book' || kind === 'match' ? 1 : pickOne(S, [0, 1]);
+      const resting = kind === 'glance' ? pickOne(S, [0, 1, 1, 2]) : kind === 'trial' ? pickOne(S, [1, 2]) : kind === 'repair' || kind === 'book' || kind === 'match' ? 1 : pickOne(S, [0, 1]);
       const variant = kind === 'glance' ? pickOne(S, GLANCE) : null;
       // “en uzun / en ufak” sorulduğunda o uçtaki oyuncu yarı yarıya sargılıdır: cevap hep aynı kişi olmaz
       const hurt = (variant === 'tall' || variant === 'small') && int(S, 0, 1) ? (variant === 'tall' ? HEIGHT[0] : HEIGHT.at(-1)) : null;
@@ -110,7 +92,14 @@
       }
       if (st.who.length) { st.data = practiceData(S, st.who, st.open, st.measure); st.best = bestOf(st.data, st.who, st.open, st.measure); }
       // son hücumda sütun karıştırılırsa başka oyuncu çıkar: boş yerin en iyisi her yerde en iyi değildir
-      if (kind === 'match') while (ZONES.every((z) => bestOf(st.data, healthy, z, 'basket') === st.best)) { st.data = practiceData(S, st.who, st.open, 'basket'); st.best = bestOf(st.data, st.who, st.open, 'basket'); }
+      if (kind === 'match') {
+        while (ZONES.every((z) => bestOf(st.data, healthy, z, 'basket') === st.best)) { st.data = practiceData(S, st.who, st.open, 'basket'); st.best = bestOf(st.data, st.who, st.open, 'basket'); }
+        // bazen boş yerde iki oyuncu eşittir: ikisi de doğru seçimdir
+        if (healthy.length > 1 && int(S, 0, 2) === 0) {
+          const twin = pickOne(S, healthy.filter((p) => p !== st.best)), v = value(st.data[st.best][st.open], 'basket');
+          st.data[twin][st.open] = shots(S, v, Math.min(10, v + 1), 22);
+        }
+      }
       if (kind === 'repair') {
         // yardımcının antrenmanı yarı yarıya sağlamdır; bozuksa tek bir kusuru vardır
         const fault = int(S, 0, 1) ? null : pickOne(S, ['zone', 'measure', 'group']);
@@ -122,7 +111,6 @@
         };
       }
       if (kind === 'book') st.notes = notesFor(S, st);
-      else if (kind !== 'match') st.cards = cards(S, st);
       const name = `hall${kind[0].toUpperCase()}${kind.slice(1)}`;
       return { kind: name, hall: true, rows: [], steps: [st], ...(kind === 'match' ? { us: 10, them: 11, team: 1 } : {}) };
     }
@@ -137,10 +125,11 @@
     const rowsOf = (st, plan, measure) => ({ measure, rows: IDS.filter((p) => plan[p]).map((p) => ({ p, zone: plan[p], shots: st.data[p][plan[p]] })) });
     function reset(S) {
       const st = current(S);
-      S.h = { phase: 'set', plan: {}, sel: null, measure: null, hung: false, asked: [], ran: null, pick: null, made: null, mark: null, code: null, demo: false };
-      if (st.kind === 'repair') Object.assign(S.h, { phase: 'run', plan: { ...st.spoil.plan }, measure: st.spoil.measure });
+      // koçun panosunun üç parçası: kim (who), nereden (zone), ne sayılsın (measure)
+      S.h = { phase: 'set', who: [], zone: null, plan: {}, measure: null, ran: null, pick: null, made: null, mark: null, code: null, demo: false };
+      if (st.kind === 'repair') { const ids = IDS.filter((p) => st.spoil.plan[p]); Object.assign(S.h, { phase: 'run', who: ids, zone: st.spoil.plan[ids[0]], plan: { ...st.spoil.plan }, measure: st.spoil.measure }); }
       if (st.kind === 'book') {
-        Object.assign(S.h, { phase: 'book', plan: Object.fromEntries(st.who.map((p) => [p, st.open])), measure: st.measure });
+        Object.assign(S.h, { phase: 'book', who: [...st.who], zone: st.open, plan: Object.fromEntries(st.who.map((p) => [p, st.open])), measure: st.measure });
         S.h.ran = rowsOf(st, S.h.plan, st.measure);
       }
       // ilk antrenman görevinde savunmanın neden önemli olduğu bir kez gösterilir
@@ -157,10 +146,11 @@
       if (st.kind === 'match') return { key: 'hall.match', vars: {} };
       return { key: `hall.${st.kind}`, vars: { w } };
     }
-    /** Kartın yazısı. */
-    function card(c) {
-      if (c.look) return { key: `q.look.${c.look}`, vars: {} };
-      return { key: `q.${c.p ? 'one' : 'team'}.${c.m}`, vars: { z: `s.h.q.${c.z}`, p: c.p ? nameOf(c.p) : '' } };
+    /** Panodaki üç parçadan çıkan araştırma sorusu (üçü de doluysa). */
+    function question(S) {
+      const h = S.h, ids = IDS.filter((p) => h.who.includes(p));
+      if (!ids.length || !h.zone || !h.measure) return null;
+      return { key: `q.${ids.length === 1 ? 'one' : 'team'}.${h.measure}`, vars: { z: `s.h.q.${h.zone}`, p: list(ids) } };
     }
     const note = (n) => ({ key: n.p ? `s.h.note.who.${n.m}` : 's.h.note.team', vars: { z: `s.h.n.${n.z}`, m: `s.h.nm.${n.m}`, p: n.p ? nameOf(n.p) : '' } });
 
@@ -173,7 +163,7 @@
         duty: st.duty,
         worry: worry(S),
         notes: st.notes?.map(note) || null,
-        cards: st.cards?.map(card) || null,
+        question: question(S),
         table: st.kind === 'match' ? IDS.map((p) => ({ p, counts: ZONES.map((z) => value(st.data[p][z], 'basket')) })) : null,
         book: S.h.ran,
       };
@@ -189,7 +179,7 @@
     }
     function judge(S, stepId, code, response) { attempt(S, stepId, !code, code, response); }
     function finish(S, code, key, vars, mark) {
-      S.h.phase = 'done'; S.h.sel = null; S.h.mark = mark || null; S.h.code = code;
+      S.h.phase = 'done'; S.h.mark = mark || null; S.h.code = code;
       if (code) { S.task.failed = true; S.taskWrong = true; }
       return next(S, key, vars);
     }
@@ -198,7 +188,7 @@
       const plan = S.h.plan, ids = IDS.filter((p) => plan[p]), off = ids.filter((p) => plan[p] !== st.open);
       const vars = {
         sent: list(ids), need: list(st.who), sz: off.length ? `s.h.q.${plan[off[0]]}` : '', nz: `s.h.zn.${st.open}`,
-        c: S.h.measure ? `s.h.count.${S.h.measure}` : '', m: st.measure ? `s.h.count.${st.measure}` : '', ...extra,
+        c: S.h.measure ? `s.h.count.${S.h.measure}` : '', m: st.measure ? `s.h.count.${st.measure}` : '', zz: off.length ? `h.zone.${plan[off[0]]}` : '', nzz: `h.zone.${st.open}`, ...extra,
       };
       const mark = code === 'E_GROUP' || code === 'E_ONE' ? { bad: ids.filter((p) => !st.who.includes(p)), need: st.who.filter((p) => !ids.includes(p)) }
         : code === 'E_OFF_TOPIC' ? { bad: off, need: [] } : null;
@@ -206,33 +196,22 @@
       return finish(S, code, key, vars, mark);
     }
 
-    /** Panoya kart asmak: yanlış soru hemen yanıt bulur ve o kart kalkar. */
-    function hang(S, st, i) {
-      const h = S.h, c = st.cards[i];
-      if (c.code === null) { h.hung = i; say(S, st.kind === 'repair' && h.phase === 'run' ? 'fb.h.hungRun' : 'fb.h.hung', 'info'); return; }
-      h.asked.push(i);
-      if (c.code === 'look') { say(S, 'fb.h.lookQ', 'info'); return; }
-      judge(S, 'question', c.code, `${c.look || `${c.z} ${c.m}`}`);
-      if (c.code === 'E_NEEDLESS') return finish(S, c.code, 'why.E_NEEDLESS.q', { need: nameOf(st.target) }, { bad: [], need: [st.target] });
-      S.task.failed = true; S.taskWrong = true;
-      say(S, `why.${c.code}`, 'warn', { sz: c.z ? `s.h.q.${c.z}` : '', c: c.m ? `s.h.count.${c.m}` : '', m: `s.h.count.${st.measure}` });
-    }
-    /** Antrenman doldu; yanlış soru asmışsa görev yine sayılmaz. */
+    /** Panodaki kim + nereden sahaya yansır: seçilen oyuncular o noktaya gider. */
+    const move = (h) => { h.plan = h.zone ? Object.fromEntries(IDS.filter((p) => h.who.includes(p)).map((p) => [p, h.zone])) : {}; };
+    /** Antrenman doldu. */
     const toRead = (S, st) => { S.h.phase = 'read'; say(S, st.kind === 'one' ? 'fb.h.readOne' : 'fb.h.read', 'ok'); };
 
     function apply(S, id) {
       const st = current(S), h = S.h, [verb, arg] = id.split('-');
-      if (verb === 'q' && (h.phase === 'set' || h.phase === 'run')) return hang(S, st, Number(arg));
       if (h.phase === 'run') {
         if (verb === 'stop') {
           if (!st.spoil.fault) {
             judge(S, 'repair', 'E_STOPPED', 'stop');
-            return finish(S, 'E_STOPPED', 'why.E_STOPPED', { need: list(st.who), nz: `s.h.zn.${st.open}`, m: `s.h.count.${st.measure}` }, { bad: [], need: st.who });
+            return finish(S, 'E_STOPPED', 'why.E_STOPPED', { free: `s.h.free.${st.open}`, m: `s.h.count.${st.measure}` }, { bad: [], need: st.who });
           }
           h.phase = 'set'; say(S, 'fb.h.stopped', 'info'); return;
         }
         if (verb !== 'letrun') return;
-        if (h.hung === false) { say(S, 'fb.h.hangRun', 'warn'); return; }
         h.ran = rowsOf(st, h.plan, h.measure);
         judge(S, 'repair', st.spoil.fault ? 'E_MISSED' : null, st.spoil.fault || 'sound');
         if (!st.spoil.fault) return toRead(S, st);
@@ -246,34 +225,34 @@
         const key = !n.code ? 'fb.h.book' : n.code === 'E_BOOK_WHO' && !n.p ? 'why.E_BOOK_WHO.one' : `why.${n.code}`;
         return finish(S, n.code, key, { c: `s.h.count.${st.measure}`, m: `s.h.count.${n.m}`, sz: `s.h.q.${st.open}`, nz: `s.h.q.${n.z}`, p: nameOf(n.p || st.who[0]) });
       }
-      if (h.phase === 'set' && st.kind === 'match') {
-        if (verb === 'sel') { if (h.plan[arg]) { delete h.plan[arg]; h.sel = null; } else h.sel = h.sel === arg ? null : arg; return; }
-        if (verb === 'spot') {
-          if (!h.sel) { say(S, 'fb.h.pickFirst', 'info'); return; }
-          h.plan = { [h.sel]: arg }; h.sel = null; return;
-        }
-        if (verb !== 'run') return;
-        const who = IDS.find((p) => h.plan[p]);
-        if (!who) { say(S, 'fb.h.emptyMatch', 'warn'); return; }
-        const zone = h.plan[who];
-        const code = st.rest.includes(who) ? 'E_MATCH_HURT' : zone !== st.open ? 'E_MATCH_ZONE' : who !== st.best ? 'E_MATCH_PLAYER' : null;
-        judge(S, 'attack', code, `${who}.${zone}`);
-        h.pick = who; h.made = !code;
-        if (!code) S.score += 2;
-        const vars = { name: nameOf(who), bname: nameOf(st.best), v: value(st.data[who][st.open], 'basket'), bv: value(st.data[st.best][st.open], 'basket'), sz: `s.h.q.${zone}`, nz: `s.h.zn.${st.open}`, at: `s.h.q.${st.open}` };
-        return finish(S, code, code ? `why.${code}` : 'fb.h.scored', vars, code ? { bad: [who], need: code === 'E_MATCH_ZONE' ? [] : [st.best] } : { bad: [], need: [who] });
-      }
       if (h.phase === 'set') {
-        if (verb === 'sel') { if (h.plan[arg]) { delete h.plan[arg]; h.sel = null; } else h.sel = h.sel === arg ? null : arg; return; }
-        if (verb === 'spot') {
-          if (!h.sel) { say(S, 'fb.h.pickFirst', 'info'); return; }
-          h.plan[h.sel] = arg; h.sel = null; return;
+        if (verb === 'sel') {
+          // maçta tek atıcı vardır: yeni oyuncu eskisinin yerine geçer
+          h.who = h.who.includes(arg) ? h.who.filter((p) => p !== arg) : st.kind === 'match' ? [arg] : [...h.who, arg];
+          move(h); return;
+        }
+        if (verb === 'spot') { h.zone = arg; move(h); if (!h.who.length) say(S, 'fb.h.pickFirst', 'info'); return; }
+        const ids = IDS.filter((p) => h.who.includes(p));
+        if (st.kind === 'match') {
+          if (verb !== 'run') return;
+          if (!ids.length) { say(S, 'fb.h.emptyMatch', 'warn'); return; }
+          if (!h.zone) { say(S, 'fb.h.noZone', 'warn'); return; }
+          const who = ids[0], zone = h.zone, v = value(st.data[who][zone], 'basket');
+          const bv = value(st.data[st.best][st.open], 'basket'), ties = st.who.filter((p) => value(st.data[p][st.open], 'basket') === bv);
+          const code = st.rest.includes(who) ? 'E_MATCH_HURT' : zone !== st.open ? 'E_MATCH_ZONE' : !ties.includes(who) ? 'E_MATCH_PLAYER' : null;
+          judge(S, 'attack', code, `${who}.${zone}`);
+          // karar veriye göre yargılanır; topun girip girmemesi 10'daki sayıya göre çekilir (savunmadan geçmez)
+          h.pick = who; h.made = zone === st.open && !st.rest.includes(who) && int(S, 0, 9) < v;
+          if (h.made) S.score += 2;
+          const vars = { name: nameOf(who), bname: nameOf(st.best), v, bv, nzz: `h.zone.${st.open}`, at: `s.h.q.${st.open}`, z: `s.h.q.${zone}`, other: nameOf(ties.find((p) => p !== who) || who) };
+          const key = !code ? `fb.h.${h.made ? (ties.length > 1 ? 'tieScored' : 'scored') : ties.length > 1 ? 'tieMissed' : 'missedRight'}`
+            : code === 'E_MATCH_PLAYER' && h.made ? 'why.E_MATCH_PLAYER.lucky' : `why.${code}`;
+          return finish(S, code, key, vars, code ? { bad: [who], need: code === 'E_MATCH_ZONE' ? [] : [st.best] } : { bad: [], need: [who] });
         }
         if (verb === 'm') { h.measure = arg; return; }
-        const ids = IDS.filter((p) => h.plan[p]);
         if (verb === 'coach') {
-          if (!h.sel) return;
-          const who = h.sel; h.pick = who;
+          if (ids.length !== 1) return;
+          const who = ids[0]; h.pick = who;
           if (st.kind !== 'glance' && st.kind !== 'info') {
             judge(S, 'coach', 'E_GUESS', who);
             return finish(S, 'E_GUESS', 'why.E_GUESS', { name: nameOf(who) }, { bad: [who], need: [] });
@@ -286,15 +265,14 @@
         }
         if (verb !== 'run') return;
         if (!ids.length) { say(S, 'fb.h.empty', 'warn'); return; }
+        if (!h.zone) { say(S, 'fb.h.noZone', 'warn'); return; }
         if (!h.measure) { say(S, 'fb.h.noMeasure', 'warn'); return; }
         const looked = st.kind === 'glance' || st.kind === 'info';
-        if (!looked && h.hung === false) { say(S, 'fb.h.hangFirst', 'warn'); return; }
         // antrenman gerçekten atılır: kurulan neyse deftere o yazılır
-        const data = st.data || practiceData(S, ids, h.plan[ids[0]], h.measure);
+        const data = st.data || practiceData(S, ids, h.zone, h.measure);
         h.ran = rowsOf({ data }, h.plan, h.measure);
-        h.sel = null;
         const code = looked ? 'E_NEEDLESS' : fault(S, st);
-        judge(S, 'setup', code, `${ids.map((p) => `${p}.${h.plan[p]}`).join(' ')} ${h.measure}`);
+        judge(S, 'setup', code, `${ids.join(' ')} ${h.zone} ${h.measure}`);
         if (looked) return finish(S, code, 'why.E_NEEDLESS', { need: nameOf(st.target) }, { bad: [], need: [st.target] });
         if (code) return wrong(S, st, code);
         return toRead(S, st);
@@ -317,18 +295,15 @@
     }
     function actions(S, add) {
       const h = S.h, st = current(S);
-      // kartlar ancak çocuk sahaya oyuncu gönderince gelir: hangi dert antrenman ister, önceden belli olmaz
-      const hangable = () => { if (h.hung === false && st.cards && IDS.some((p) => h.plan[p])) st.cards.forEach((_, i) => { if (!h.asked.includes(i)) add(`q-${i}`); }); };
-      if (h.phase === 'run') { add('stop'); add('letrun'); hangable(); }
+      if (h.phase === 'run') { add('stop'); add('letrun'); }
       else if (h.phase === 'book') st.notes.forEach((_, i) => add(`note-${i}`));
       else if (h.phase === 'set') {
         for (const p of IDS) add(`sel-${p}`);
         for (const z of ZONES) add(`spot-${z}`);
         if (st.kind !== 'match') {
-          if (h.sel) add('coach');
+          if (h.who.length === 1) add('coach');
           for (const m of MEASURES) if (h.measure !== m) add(`m-${m}`);
         }
-        hangable();
         add('run');
       } else if (h.phase === 'read') {
         if (st.kind === 'one') for (let n = 0; n <= 10; n++) add(`num-${n}`);
@@ -336,19 +311,20 @@
       }
     }
     function good(S) {
-      const st = current(S), h = S.h, right = () => `q-${st.cards.findIndex((c) => c.code === null)}`;
-      if (h.phase === 'run') return st.spoil.fault ? 'stop' : h.hung === false ? right() : 'letrun';
+      const st = current(S), h = S.h;
+      if (h.phase === 'run') return st.spoil.fault ? 'stop' : 'letrun';
       if (h.phase === 'book') return `note-${st.notes.findIndex((n) => !n.code)}`;
       if (h.phase === 'read') return st.kind === 'one' ? `num-${value(st.data[st.who[0]][st.open], st.measure)}` : `line-${st.best}`;
-      if (st.kind === 'glance' || st.kind === 'info') return h.sel === st.target ? 'coach' : `sel-${st.target}`;
-      if (st.kind === 'match') return h.plan[st.best] === st.open ? 'run' : h.sel === st.best ? `spot-${st.open}` : h.plan[st.best] ? `sel-${st.best}` : `sel-${st.best}`;
-      const off = IDS.find((p) => h.plan[p] && (!st.who.includes(p) || h.plan[p] !== st.open));
-      if (off) return `sel-${off}`;
-      const missing = st.who.find((p) => !h.plan[p]);
-      if (missing) return h.sel === missing ? `spot-${st.open}` : `sel-${missing}`;
-      if (h.measure !== st.measure) return `m-${st.measure}`;
-      return h.hung === false ? right() : 'run';
+      const wanted = st.kind === 'glance' || st.kind === 'info' ? [st.target] : st.kind === 'match' ? [st.best] : st.who;
+      const extra = h.who.find((p) => !wanted.includes(p));
+      if (extra) return `sel-${extra}`;
+      const missing = wanted.find((p) => !h.who.includes(p));
+      if (missing) return `sel-${missing}`;
+      if (st.kind === 'glance' || st.kind === 'info') return 'coach';
+      if (h.zone !== st.open) return `spot-${st.open}`;
+      if (st.kind !== 'match' && h.measure !== st.measure) return `m-${st.measure}`;
+      return 'run';
     }
-    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, tasks, reset, apply, actions, good, worry, card, note, scene, value, list };
+    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, tasks, reset, apply, actions, good, worry, question, note, scene, value, list };
   };
 })();

@@ -105,7 +105,7 @@
     g.save(); g.translate(x, feetY); if (flip) g.scale(-1, 1); g.drawImage(i, -w / 2, -height, w, height); g.restore();
   }
   function drawCrowd() {
-    const s = view.s, cheer = flight?.react && flight.made ? 1 : 0;
+    const s = view.s, cheer = (flight?.react && flight.made) || hallView?.cheering() ? 1 : 0;
     [[430, 1], [640, 2], [850, 3]].forEach(([x, n], i) => {
       const bob = quick() ? 0 : cheer ? Math.abs(Math.sin(now / 90 + i)) * 16 : Math.sin(now / 520 + i * 2.1) * 2.5;
       sprite(`crowd-${n}`, sx(x), sy(262 - bob), 108 * s);
