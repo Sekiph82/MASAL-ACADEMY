@@ -18,7 +18,7 @@ const erodeU = { value: new Vector4() }; // zemin ve su aynı kıyı çekilişin
 const groundVS = `attribute vec2 bake;uniform vec4 erode;varying vec3 P,N;varying vec2 B;void main(){vec3 p=position;if(erode.w>0.){vec2 v=p.xz-erode.xy;float w=(1.-smoothstep(erode.z*.45,erode.z,length(v)+9.*sin(p.x*.13)+7.*sin(p.z*.17)))*step(-.5,p.y)*(1.-smoothstep(3.,7.,p.y));p.y-=erode.w*w;}P=p;N=normal;B=bake;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const groundFS = airGLSL + `
 uniform sampler2D cliff,cliffN,moss,grass,grassN,gravel;
-uniform float clock,season,cutPower;uniform vec4 plots[8];uniform float grow[8];uniform vec4 cut;uniform vec4 aim;uniform vec3 heroShade;
+uniform float clock,season,cutPower,mapK;uniform vec4 plots[8];uniform float grow[8];uniform vec4 cut;uniform vec4 aim;uniform vec3 heroShade;
 varying vec3 P,N;varying vec2 B;
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 void main(){
@@ -83,7 +83,12 @@ void main(){
  float ar=length(P.xz-aim.xy);col+=aim.w*vec3(1.,.80,.35)*(1.-smoothstep(.0,1.3,abs(ar-aim.z*(1.+.04*sin(clock*3.)))));
  vec2 ab=cut.zw-cut.xy,ap=P.xz-cut.xy;float t=clamp(dot(ap,ab)/max(1.,dot(ab,ab)),0.,1.),ld=length(ap-ab*t);
  col=mix(col,vec3(1.,.90,.45),.8*cutPower*step(t,cutPower*1.02)*(1.-smoothstep(.75,1.45,ld)));col+=cutPower*step(t,cutPower*1.02)*vec3(1.,.55,.15)*.14*exp(-ld*.75);
- gl_FragColor=vec4(mist(col,d,dist,h),1.);
+ vec3 seen=mist(col,d,dist,h);
+ // yukarıdan yol çizerken: pus yok; düzlük açık yeşil, yamaç sarıdan kahveye koyulaşır, eş yükselti çizgileri sıklaştıkça dikleşir
+ if(mapK>0.&&h>.3){vec3 g0=normalize(N);float tn=length(g0.xz)/max(.05,g0.y);vec3 ramp=mix(vec3(.55,.70,.30),vec3(.80,.62,.30),smoothstep(.12,.28,tn));ramp=mix(ramp,vec3(.42,.22,.13),smoothstep(.28,.55,tn));
+  float lines=h/7.,ln=1.-smoothstep(0.,1.3,abs(fract(lines-.5)-.5)/max(1e-4,fwidth(lines)));vec3 mc=mix(ramp*(.62+.55*face),col,.22);mc=mix(mc,mc*.62,ln*smoothstep(.06,.14,tn));
+  seen=mix(seen,mc,mapK);}
+ gl_FragColor=vec4(seen,1.);
 }`;
 const waterFS = airGLSL + `
 uniform sampler2D depthMap;uniform float clock;uniform vec4 erode;varying vec3 P;varying vec2 U;varying float K;
@@ -126,7 +131,7 @@ export function createGround(land, M, tier) {
     const r = a * step, c = b * step, k = r * N + c, l = H[r * N + max(0, c - 1)], q = H[r * N + min(N - 1, c + 1)], u = H[max(0, r - 1) * N + c], v = H[min(N - 1, r + 1) * N + c], x = l - q, z = u - v, m = hypot(x, 6, z);
     pos.set([c * 3 - 600, H[k], r * 3 - 600], i * 3); nor.set([x / m, 6 / m, z / m], i * 3); bk[i * 2] = sh[k]; bk[i * 2 + 1] = ao[k];
   }
-  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, aim: { value: new Vector4() }, erode: erodeU, heroShade: { value: { x: 0, y: 0, z: 0 } } };
+  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, mapK: { value: 0 }, aim: { value: new Vector4() }, erode: erodeU, heroShade: { value: { x: 0, y: 0, z: 0 } } };
   const mat = new ShaderMaterial({ uniforms: u, vertexShader: groundVS, fragmentShader: groundFS });
   const add = (idx, P, Nn, B) => { const e = new BufferGeometry(); e.setAttribute('position', P); e.setAttribute('normal', Nn); e.setAttribute('bake', B); e.setIndex(new BufferAttribute(new Uint32Array(idx), 1)); e.computeBoundingSphere(); const m = new Mesh(e, mat); g.add(m); return m; };
   const P = new BufferAttribute(pos, 3), Nn = new BufferAttribute(nor, 3), B = new BufferAttribute(bk, 2, true), T = 5, s = (n - 1) / T; // 25 parça: ekranda olmayan çizilmez

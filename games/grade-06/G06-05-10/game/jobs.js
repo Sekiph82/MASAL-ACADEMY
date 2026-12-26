@@ -14,7 +14,7 @@
   const ROTA = [
     R('r1', 0, 'koy vadi', 'koy vadi kiyi1 ova dsirt yamac', 'koy-kiyi1 vadi-ova kiyi1-ova', 'karayolu'),
     R('r2', 0, 'kiyi2 kuzey', 'kiyi2 kuzey kiyi1 gecit dsirt kiyi', 'kiyi2-kiyi1 kuzey-gecit kiyi1-gecit', 'rayli'),
-    R('r3', 0, 'bvadi3 delta', 'bvadi3 delta bvadi2 ova2 plato2 plato', 'bvadi3-bvadi2 delta-ova2 bvadi2-ova2 plato2-plato', 'karayolu'),
+    R('r3', 0, 'bvadi3 vadi', 'bvadi3 vadi bvadi2 acik plato2 plato', 'bvadi3-bvadi2 bvadi2-acik vadi-acik plato2-plato', 'karayolu'),
     R('r4', 1, 'bati ic', 'bati ic kiyib agiz vadi bdag', 'bati-kiyib ic-agiz kiyib-agiz agiz-vadi', 'karayolu'),
     R('r5', 1, 'bati koy', 'bati koy kiyib kiyid dag ddag', 'bati-kiyib koy-kiyid kiyib-kiyid', 'rayli'),
   ];
@@ -115,14 +115,14 @@
   // Kervan (L14): ürünü yetiştiren yeri bul, yükü al, pazara giden hattı kendin çiz. ends: [kaynak, pazar].
   const KV = (id, w, p, src, dst) => J(id, 'kervan', w, p, { ends: [src, dst], tok: [], put: {} });
   const KERVAN = [
-    KV('v1', 0, 'delta yamac dag koy kiyi1', 'delta', 'koy'),
+    KV('v1', 0, 'delta yamac gecit sirtk kiyi1', 'delta', 'sirtk'),
     KV('v2', 0, 'vadi plato dag koy ova kiyi1', 'vadi', 'koy'),
     KV('v3', 0, 'koy ova plato2 vadi kiyi1', 'koy', 'vadi'),
-    KV('v4', 0, 'ova plato yamac kiyi2 acik', 'ova', 'kiyi2'),
+    KV('v4', 0, 'ova plato yamac kuzey gecit', 'ova', 'kuzey'),
     KV('v5', 1, 'koy plato dag vadi delta', 'koy', 'vadi'),
     KV('v6', 1, 'vadi yamac dag koy delta', 'vadi', 'koy'),
-    KV('v7', 0, 'ova2 yamac dag koy kiyi1', 'ova2', 'koy'),
-    KV('v8', 0, 'delta plato dag kiyi2 acik', 'delta', 'kiyi2'),
+    KV('v7', 0, 'ova yamac dag kiyi3 acik', 'ova', 'kiyi3'),
+    KV('v8', 0, 'delta plato dag kiyi3 acik', 'delta', 'kiyi3'),
   ];
   // Oynanmış örnekler: her işin başında Ela'nın adım adım gösterdiği, puanlanmayan ayrı görev.
   const DEMO = [

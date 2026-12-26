@@ -283,3 +283,24 @@ describe('Coğrafya Kâşifi: Türkiye örnekleri', () => {
     for (const [id, re] of Object.entries(must)) expect(tr[`j.${id}.real`], id).toMatch(re);
   });
 });
+
+describe('Coğrafya Kâşifi: akarsu boyunca yol', () => {
+  // İnceleme bulgusu: yol kıyıdan kıyıya zikzak yapıyor, nehir yatağından geçen çizgi sessizce kabul ediliyordu.
+  const river = land.WORLDS[0].rivers[0].line, at = (i: number) => river[i] as number[];
+  const state = (from: number[]) => ({ done: false, demo: false, step: 'fly', q: ['r1'], qi: 0, ans: { track: [from.map(Math.round)] } }) as any;
+  const mid = Math.floor(river.length / 2), [ax, az] = at(mid), [bx, bz] = at(mid + 1), len = Math.hypot(bx - ax, bz - az), n = [-(bz - az) / len, (bx - ax) / len], side = (p: number[]) => { const c = land.reach(0, p[0], p[1]); return Math.sign((p[0] - c.cx) * c.nx + (p[1] - c.cz) * c.nz); };
+  it('suyun içine çizilen nokta geldiği kıyıya alınır ve söylenir', () => {
+    const c = land.reach(0, ax, az), S = state([ax + n[0] * (c.wide + 30), az + n[1] * (c.wide + 30)]);
+    expect(R.lay(S, ax, az)).toBe(true); const p = S.ans.track.at(-1), d = land.reach(0, p[0], p[1]);
+    expect(d.d).toBeGreaterThan(d.wide); expect(S.wet).toBe(true); expect(side(p)).toBe(side(S.ans.track[0]));
+  });
+  it('karşı kıyıya tek, dik bir köprüyle geçilir', () => {
+    const c = land.reach(0, ax, az), S = state([ax + n[0] * (c.wide + 8), az + n[1] * (c.wide + 8)]);
+    expect(R.lay(S, ax - n[0] * (c.wide + 20), az - n[1] * (c.wide + 20))).toBe(true);
+    const sides = S.ans.track.map(side); expect(sides.filter((s: number, i: number) => i && s !== sides[i - 1])).toHaveLength(1);
+  });
+  it('suyun üstündeki başlangıca dokununca hat oraya kadar silinir', () => {
+    const c = land.reach(0, ax, az), S = state([ax, az]); for (const d of [20, 34, 48]) R.lay(S, ax + n[0] * (c.wide + d), az + n[1] * (c.wide + d));
+    expect(S.ans.track.length).toBeGreaterThan(2); expect(R.lay(S, ax, az)).toBe(true); expect(S.ans.track).toHaveLength(1);
+  });
+});

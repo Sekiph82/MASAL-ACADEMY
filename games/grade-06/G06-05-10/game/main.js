@@ -60,7 +60,8 @@ const drawSection = (c, w, place, mark = false, flip = false) => paintSection(..
 // Haritadaki yer: dünyanın 940 birimlik orta karesi
 const onMap = (w, x, z) => { const c = w ? [16, 40] : [28, 4]; return [0.5 + (x - c[0]) / 960, 0.5 + (z - c[1]) / 960]; };
 // İşlerde harita her görevde döner: düğmelerin yeri ezberlenemez.
-const turn = () => (R.cur(K.S).job && !['intro', 'end'].includes(K.S.step) ? (K.S.rot || 0) % 4 : 0);
+// yol işinde küçük harita büyük görünümle aynı yöndedir: kuzey yukarıda
+const turn = () => (R.cur(K.S).job && !lineJob(R.cur(K.S)) && !['intro', 'end'].includes(K.S.step) ? (K.S.rot || 0) % 4 : 0);
 const chartAt = (u, v) => [[u, v], [1 - v, u], [1 - u, 1 - v], [v, 1 - u]][turn()];
 function drawPaper() {
   const S = K.S, c = $('paper'), [x, W, H] = ready(c), mine = R.cur(S).job ? [] : S.built.filter((b) => b.w === S.w && !b.job);
@@ -109,6 +110,7 @@ function drop(e) {
 }
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 // İlk görevde hattın ucu anında uyarır; sonraki görevlerde yardım azalır ve kusur ancak denetimde görülür.
+let wetSaid = ''; // hat bir kez suya itildiyse o görevde kibar açıklama kalır
 function segmentWarn() {
   const S = K.S, q = R.cur(S); if (!lineJob(q) || S.qi !== 0 || S.ans.track.length < 2) return '';
   const tail = L.line(S.w, S.ans.track).slice(-12);
@@ -187,7 +189,7 @@ function render() {
   document.body.dataset.step = S.step; $('level').textContent = t('ui.level', { n: S.li + 1, total: R.LEVELS.length, name: t('level.' + (S.li + 1)) });
   const intro = S.step === 'intro'; $('goal').toggleAttribute('data-ga-goal', !intro);
   $('request').hidden = (S.step === 'landed' && q.job === 'defter') || S.step === 'intro' || S.step === 'end'; $('count').textContent = S.demo ? t('j.demo.head') : t('ui.request', { n: S.qi + 1, total: S.q.length }); $('goal').textContent = q.job ? t(`j.${q.id}.ask`, vars()) : t('task.' + q.id);
-  const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = q.job ? jobTip() : S.hint ? t(S.hint > 2 ? 'hint.3' : `hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : note || t(free ? 'fb.fly' : S.qi ? 'fb.free' : 'fb.start');
+  const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = q.job ? (wetSaid === q.id && laying() && S.ans.track.length > 1 ? t('j.wet') : jobTip()) : S.hint ? t(S.hint > 2 ? 'hint.3' : `hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : note || t(free ? 'fb.fly' : S.qi ? 'fb.free' : 'fb.start');
   tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
   $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('guide').hidden = !(q.job && fly && S.at && !R.arrived(S) && view); me.hidden = !fly; $('pilot').hidden = !fly;
   const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); document.body.classList.toggle('laying', laying()); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
@@ -222,7 +224,9 @@ $('listen').onclick = () => { api.step('listen'); };
 let chain = Promise.resolve();
 // Üç boyut yoksa uçuş görüntüsü de yoktur: varış hemen sayılır.
 // Parmakla çizilen hat: görünüm Alaz'ın geçtiği noktaları bildirir, kural hattı uzatır.
-function onTrack(x, z) { const S = K.S, q = R.cur(S), had = R.reached(S, q), some = S.ans.track.length > 1; if (!R.lay(S, x, z)) return false; view.trail(S); if (had !== R.reached(S, q) || some !== S.ans.track.length > 1 || segmentWarn() || S.qi === 0) render(); else if (!$('chart').hidden) drawPaper(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); return true; }
+function onTrack(x, z) { const S = K.S, q = R.cur(S), had = R.reached(S, q), some = S.ans.track.length > 1; if (!R.lay(S, x, z)) return false; view.trail(S); if (S.wet && wetSaid !== q.id) { wetSaid = q.id; render(); } if (had !== R.reached(S, q) || some !== S.ans.track.length > 1 || segmentWarn() || S.qi === 0) render(); else if (!$('chart').hidden) drawPaper(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); return true; }
+// Yol üstündeki kısa yolculuk: sonuç kartı küçülür, “Atla” düğmesi çıkar.
+function onRide(on) { document.body.classList.toggle('riding', on); $('skipride')?.remove(); if (on) { const b = el(document.body, 'button', '', t('j.skip')); b.type = 'button'; b.id = 'skipride'; b.onclick = () => view.skipRide(); } }
 const land3d = () => { if (!view && K.S.step === 'fly' && R.cur(K.S).job && K.S.at && !R.arrived(K.S)) api.step('arrive'); };
 function update(instant = false) { render(); if (!view) { if (document.documentElement.dataset.view === '2d') setTimeout(land3d, 0); return; } const c = $('curtain'), swap = view.land?.w !== K.S.w; if (swap && !fast) c.classList.remove('off'); chain = chain.then(async () => { if (swap) await new Promise((r) => setTimeout(r, fast ? 0 : 60)); await view.sync(K.S, instant, dark); if (swap) { render(); } c.classList.add('off'); }).catch((e) => { console.error(e); c.classList.add('off'); }); }
 function save() { if (K.S.demo) return; const s = api.snapshot(); bridge.emit('save', { snapshot: s }); if (!bridge.embedded && !params.has('seed')) store.set('', s); }
@@ -291,7 +295,7 @@ try {
   // Önce arayüz hazır olur; 3B parçalar sayfa yüklendikten sonra gelir.
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
-  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onTrack, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
+  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onTrack, onRide, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
   view.sound.set(prefs.muted); await (chain = chain.then(() => view.sync(K.S, true, dark))); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
 } catch (e) { console.warn('3B açılamadı', e); document.documentElement.dataset.view = '2d'; document.documentElement.dataset.viewReason = 'webgl'; $('tip').textContent = t('ui.no3d'); }
 $('curtain').classList.add('off');

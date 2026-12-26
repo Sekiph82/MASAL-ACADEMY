@@ -147,16 +147,44 @@
     const r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]], den = r[0] * q[1] - r[1] * q[0]; if (!den) return null;
     const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den; return t > 0 && t < 1 && u > 0 && u < 1 ? [Math.round(a[0] + r[0] * t), Math.round(a[1] + r[1] * t)] : null;
   }
+  // Akarsu: yol suyun içinden gitmez. Suya düşen nokta, geldiği kıyıya alınır; karşı kıyıya yalnız tek, dik bir köprüyle geçilir.
+  // Dönen: eklenecek noktalar (köprüde iki kıyı ayağı + nokta) ve kıyıya alınıp alınmadığı.
+  const BANK = 6, FAR = 13; // kıyı payı; karşıya geçmiş saymak için suyun ötesinde gereken pay
+  function shore(w, last, p) {
+    const L = window.GAME_LAND, rivers = L.WORLDS[w].rivers, sideOf = (q, c) => ((q[0] - c.cx) * c.nx + (q[1] - c.cz) * c.nz < 0 ? -1 : 1), bank = (c, k) => [Math.round(c.cx + c.nx * k * (c.wide + BANK)), Math.round(c.cz + c.nz * k * (c.wide + BANK))];
+    const hit = (q, from = last) => { let best = null; for (const r of rivers) for (let i = 0; i < r.line.length - 1; i++) { const x = cross(from, q, r.line[i], r.line[i + 1]); if (x && (!best || near(from, x) < near(from, best))) best = x; } return best; };
+    const c = L.reach(w, p[0], p[1]), wet = c.d < c.wide + BANK - 1, x = hit(p);
+    const o = L.reach(w, last[0], last[1]), afloat = o.d < o.wide; // hattın ucu suyun üstünde (başlangıç noktası akarsuda): kıyı parmağın yanıdır
+    if (!wet && (!x || afloat)) return { add: [p], moved: false };
+    if (x && !wet && c.d >= c.wide + FAR) { // karşıya köprüyle: deltada birkaç kol varsa her biri için bir köprü
+      const add = []; let from = last, at = x; for (let n = 0; at && n < 3; n++) { const m = L.reach(w, at[0], at[1]), k = sideOf(from, m), a = bank(m, k), b = bank(m, -k); add.push(a, b); from = b; const next = hit(p, b); at = next && near(next, at) > 20 ? next : null; }
+      return { add: [...add, p], moved: false };
+    }
+    const k = sideOf(afloat ? p : last, c), q = bank(c, k); const moved = c.d < c.wide - 2 || !!x; // açıklama yalnız parmak gerçekten suya girince; kıyıya değmek sayılmaz
+    return !afloat && hit(q) ? { add: [], moved } : { add: [q], moved };
+  }
   // Hat, çocuğun parmağının çizdiği yerdir. Geri sürüklemek siler; kendini kesen ilmik atılır; B'nin yanına gelince uca bağlanır.
   function lay(S, x, z) {
     const t = cur(S), track = S.ans?.track; if (S.done || S.demo || S.step !== 'fly' || !LINES.has(t?.job) || !track?.length) return false; // kervanda hat yük alınınca başlar
-    let p = [Math.round(x), Math.round(z)]; const d = near(track.at(-1), p); if (d < 10) return false;
+    const raw = [Math.round(x), Math.round(z)], last = track.at(-1); if (near(last, raw) < 10) return false;
+    // geri gidildi: sonrası silinir (dokunulan yer suyun üstünde olabilir, kıyıya almadan önce bakılır)
+    for (let i = 0; i < track.length - 2; i++) if (near(track[i], raw) < 9) { track.length = i + 1; S.err = null; S.wet = false; return true; }
+    const b = spot(t.w, t.ends[1]), end = near(raw, b) < 28, s = end ? { add: [b], moved: false } : shore(t.w, last, raw), p = s.add.at(-1);
+    S.wet = s.moved; if (!p || near(last, p) < 6) return false;
     for (let i = 0; i < track.length - 2; i++) if (near(track[i], p) < 9) { track.length = i + 1; S.err = null; return true; } // geri gidildi: sonrası silinir
-    if (d > 70 || track.length > 600) return false;
+    if (near(last, raw) > 90 || track.length > 600) return false;
     if (reached(S, t)) return false; // B'ye bağlanan hat yalnız geri sürüklenerek ya da silinerek değişir
-    const b = spot(t.w, t.ends[1]); if (near(p, b) < 28) p = b; 
-    for (let i = 0; i < track.length - 2; i++) { const c = cross(track.at(-1), p, track[i], track[i + 1]); if (c) { track.length = i + 1; track.push(c); break; } }
-    track.push(p); S.err = null; return true;
+    for (const q of s.add) {
+      for (let i = 0; i < track.length - 2; i++) { const c = cross(track.at(-1), q, track[i], track[i + 1]); if (c) { track.length = i + 1; track.push(c); break; } }
+      if (near(track.at(-1), q) >= 2) track.push(q);
+    }
+    S.err = null; return true;
+  }
+  function straightTo(w, track, p) {
+    const a = track.at(-1), n = Math.ceil(near(a, p) / 12);
+    for (let i = 1; i < n; i++) { const q = [Math.round(a[0] + (p[0] - a[0]) * i / n), Math.round(a[1] + (p[1] - a[1]) * i / n)]; for (const o of shore(w, track.at(-1), q).add) if (near(track.at(-1), o) >= 9) track.push(o); }
+    for (const o of shore(w, track.at(-1), p).add.slice(0, -1)) if (near(track.at(-1), o) >= 2) track.push(o);
+    track.push(p);
   }
   // Hattın ilk kusuru: dik yokuş ya da uzun deniz geçişi (akarsular köprüyle geçilir).
   const seenLines = new Map(); // arazi sabittir: aynı hat bir kez ölçülür
@@ -171,6 +199,12 @@
     if (p[i].bridge) return true;
     const L = window.GAME_LAND, a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 2)], m = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / m * 6, nz = (b.x - a.x) / m * 6;
     return [1, -1].every((k) => (kind === 'sea' ? L.isSea(w, p[i].x + k * nx, p[i].z + k * nz) : Math.atan(Math.abs(Math.max(0, L.height(w, b.x + k * nx, b.z + k * nz)) - Math.max(0, L.height(w, a.x + k * nx, a.z + k * nz))) / m) * 180 / Math.PI >= 20));
+  }
+  // Çizgide yalnız kuralın saydığı tırmanış kırmızı görünür: kabul edilen yolda kırmızı parça kalmaz.
+  function paint(w, line, build) {
+    const most = build === 'rayli' ? 3 : 4, bad = line.map((p, i) => p.steep >= 20 && wide(w, line, i, 'steep'));
+    for (let i = 0, from = 0; i <= line.length; i++) if (i === line.length || !bad[i]) { if (i - from < most) for (let j = from; j < i; j++) line[j].steep = Math.min(line[j].steep, 19); from = i + 1; }
+    return line;
   }
   function measureLine(w, track, most) {
     const p = window.GAME_LAND.line(w, track); let sea = 0, steep = 0; // tek noktalık sürtünme yol sayılmaz: gerçek tırmanış ya da deniz geçişi aranır
@@ -320,7 +354,7 @@
     if (id === 'demo') { S.demo = true; S.demoQ = S.q; S.q = [demoOf(L.job).id]; S.qi = 0; setTask(S); S.step = 'fly'; S.caption = null; return; }
     if (id === 'demo-next') return demoStep(S);
     if (id === 'arrive') { if (S.at) { S.there = S.at; if (!S.seen.includes(S.at)) S.seen.push(S.at);
-      const q = cur(S); if (LINES.has(q.job) && S.step === 'fly' && S.ans.track.length && !reached(S, q)) { /* bağlanan hat yalnız silinerek değişir */ const p = spot(q.w, S.at), track = S.ans.track; const d = near(track.at(-1), p); if (S.at === q.ends[1] ? d >= 1 : d > 60) { if (S.at !== (S.ans.load || q.ends[0])) track.push(p); /* başa dönmek hattı silmez: silmek ayrı düğmedir */ } } // elle çizilip geçilen durakta hat bükülmez; B'de uca bağlanır
+      const q = cur(S); if (LINES.has(q.job) && S.step === 'fly' && S.ans.track.length && !reached(S, q)) { /* bağlanan hat yalnız silinerek değişir */ const p = spot(q.w, S.at), track = S.ans.track; const d = near(track.at(-1), p); if (S.at === q.ends[1] ? d >= 1 : d > 60) { if (S.at !== (S.ans.load || q.ends[0])) straightTo(q.w, track, p); /* başa dönmek hattı silmez: silmek ayrı düğmedir */ } } // elle çizilip geçilen durakta hat bükülmez; B'de uca bağlanır
       } return; }
     if (id === 'hint') { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); return; }
     if (id.startsWith('fly-')) { const to = siteOf(S, id); if (to !== S.at) S.there = null; S.at = to; if (!S.lit.includes(S.at)) S.lit.push(S.at); S.err = null; return; }
@@ -388,7 +422,7 @@
     return false;
   }
   window.GAME_RULES = {
-    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, evidence, lay, flaw, reached, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
+    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, evidence, lay, paint, flaw, reached, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
     status: (S) => S.done ? 'won' : 'playing', phase: (S) => 'unit-' + (S.li + 1), step: (S) => ({ kind: S.step }),
     structureWitness: () => ({ version: 1, fill: 'none', routes: [1, 2, 3].map((seed) => ({ seed, actions: witness(seed) })) }),
   };

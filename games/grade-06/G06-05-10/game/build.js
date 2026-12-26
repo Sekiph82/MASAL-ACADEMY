@@ -42,7 +42,7 @@ export function createBuilds(lib) {
 
   function make(type, w, land, place, data) {
     let look = null, focus = null; const cut = []; // yakından gösterilecek nokta (tünel ağzı) ya da kadraja alınacak yerler
-    const g = new Group(), b = new Builder(), wd = new Builder(), moving = [], plots = [];
+    const g = new Group(), b = new Builder(), wd = new Builder(), moving = [], plots = []; let ride = null;
     const W = L.WORLDS[w], [cx, cz] = L.at(w, place), r = rng(type.length * 77 + type.charCodeAt(0) * 13 + w), y0 = land.y(cx, cz);
     const river = W.rivers[0].line, off = (d, z0, z1) => { const out = []; for (let i = 0; i < river.length; i++) { const p = river[i], f = river[max(0, i - 1)], e = river[min(river.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz); if (p[1] >= z0 && p[1] <= z1) out.push([p[0] + dz / m * (p[3] + d), p[1] - dx / m * (p[3] + d)]); } return out; };
     // eşit aralıklı yol noktaları
@@ -53,7 +53,7 @@ export function createBuilds(lib) {
     // ---- 5.–12. bölümlerin yapıları
     const flag = (x, z, c, h = 7) => { const y = max(0.3, ground(x, z)); wd.rod([x, y - 0.4, z], [x, y + h, z], 0.18, 0x6b4a2c, 5); b.box(x + 1.5, y + h - 0.9, z, 2.8, 1.7, 0.14, c); };
     const nearRiver = () => { let best = null, d0 = 1e9; for (const r2 of W.rivers) for (let i = 1; i < r2.line.length; i++) { const p = r2.line[i], d = hypot(p[0] - cx, p[1] - cz); if (d < d0) { d0 = d; const q = r2.line[i - 1], m = hypot(p[0] - q[0], p[1] - q[1]) || 1; best = { x: p[0], z: p[1], y: p[2], w: p[3], dx: (p[0] - q[0]) / m, dz: (p[1] - q[1]) / m, line: r2.line, i }; } } return best; };
-    const through = () => { const pts = (data || []).map((k) => (Array.isArray(k) ? k : L.at(w, k))); /* nehri geçen parça köprüdür: kıyıdan kıyıya düz tabliye */ const q = L.line(w, pts.length > 1 ? pts : [[cx, cz - 40], [cx, cz + 40]]).map((p) => ({ ...p, x: p.px, z: p.pz })), deck = (p) => [p.x, p.z, p.bridge ? max(p.h, 1.4) + 1.6 : max(ground(p.x, p.z), 1.4), p.bridge]; return q.flatMap((p, i) => (i ? [deck({ x: (q[i - 1].x + p.x) / 2, z: (q[i - 1].z + p.z) / 2, h: (q[i - 1].h + p.h) / 2, bridge: q[i - 1].bridge && p.bridge }), deck(p)] : [deck(p)])); };
+    const through = () => { const pts = (data || []).map((k) => (Array.isArray(k) ? k : L.at(w, k))); /* nehri geçen parça köprüdür: kıyıdan kıyıya düz tabliye */ const q = L.line(w, pts.length > 1 ? pts : [[cx, cz - 40], [cx, cz + 40]]), deck = (p) => [p.x, p.z, p.bridge ? max(p.h, 1.4) + 1.6 : max(ground(p.x, p.z), 1.4), p.bridge]; return q.flatMap((p, i) => (i ? [deck({ x: (q[i - 1].x + p.x) / 2, z: (q[i - 1].z + p.z) / 2, h: (q[i - 1].h + p.h) / 2, bridge: q[i - 1].bridge && p.bridge }), deck(p)] : [deck(p)])); };
     const downhill = () => { let best = -1e9, ang = 0; for (let k = 0; k < 24; k++) { const a = k * PI / 12, dh = y0 - ground(cx + cos(a) * 70, cz + sin(a) * 70); if (dh > best) { best = dh; ang = a; } } return ang; };
     if (type === 'karayolu' || type === 'rayli') {
       const path = through(), rail = type === 'rayli'; ribbon(b, land, path, rail ? 4.2 : 4.6, rail ? 0xb7a68a : 0x8b8378, 0.5, rail ? null : 0xe9ddbd);
@@ -61,6 +61,15 @@ export function createBuilds(lib) {
       if (rail) { path.forEach((p) => b.box(p[0], p[2] + 0.6, p[1], 0.5, 0.2, 3.2, 0x5b4130)); for (let k = 0; k < 3; k++) drive(car(k ? 0xf2ead8 : 0xb5342a, true), path, 6, 0.3 - k * 0.03); }
       else { drive(car(0xc4412b, true), path, 6, 0.2); drive(car(0x2f7f9c), path, 8, 0.55); drive(car(0xe5a72f, true), path, 5, 0.8); }
       const a = path[0], z = path.at(-1); flag(a[0] + 12, a[1], 0xb5421f, 6); flag(z[0] + 12, z[1], 0x1f7f78, 6);
+      // yolun sonunda izlenen araç: yükü taşıyan kamyon ya da tren, u: yolun kaçta kaçı (0–1); null gizler
+      const len = [0]; for (let i = 1; i < path.length; i++) len.push(len[i - 1] + hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+      let fleet = null;
+      ride = (u) => {
+        if (u == null) { if (fleet) for (const o of fleet) o.visible = false; return null; }
+        if (!fleet) fleet = (rail ? [0xb5342a, 0xf2ead8, 0xf2ead8] : [0xe5a72f]).map((c) => { const o = car(c, true); o.scale.setScalar(2.2); g.add(o); return o; });
+        const at = (d) => { let i = 1; while (i < path.length - 1 && len[i] < d) i++; const p = path[i - 1], q = path[i], f = max(0, min(1, (d - len[i - 1]) / (len[i] - len[i - 1] || 1))); return { x: p[0] + (q[0] - p[0]) * f, y: p[2] + (q[2] - p[2]) * f + 2.3, z: p[1] + (q[1] - p[1]) * f, yaw: Math.atan2(q[0] - p[0], q[1] - p[1]) }; };
+        let lead = null; fleet.forEach((o, i) => { const q = at(max(0, u * len.at(-1) - i * 11.5)); o.visible = true; o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw; lead ||= q; }); return lead;
+      };
     } else if (type === 'akis') { (data || [place]).forEach((k, i) => { const [x, z] = L.at(w, k); flag(x + 12, z, [0x2f7f9c, 0x4aa3bd, 0x7cc4d6, 0xb9e3ec][i % 4], 6 + i); }); }
     else if (type === 'tabela') { wd.rod([cx, y0 - 0.3, cz], [cx, y0 + 4.6, cz], 0.3, 0x6b4a2c, 6); wd.box(cx, y0 + 4.2, cz, 5.2, 1.9, 0.3, 0xf3e2b8); b.box(cx, y0 + 5.3, cz, 5.4, 0.3, 0.5, 0xb5421f); }
     else if (type === 'evler' || type === 'mezra') { villageIn(b, land, r, cx, cz, type === 'evler' ? 20 : 14, type === 'evler' ? 10 : 3, { slope: 1.3 }); }
@@ -149,7 +158,7 @@ export function createBuilds(lib) {
       else for (let k = 0; k < 5; k++) { const [x, z] = dir(8 + k * 4, -12 + 5 * (k % 2)), y = ground(x, z); wd.rod([x, y - 0.3, z], [x, y + 2.6, z], 2, [0xc4412b, 0xf2b632, 0x2f7f9c][k % 3], 4, 0.04); }
     }
     if (b.p.length) b.mesh(g, M.plain); if (wd.p.length) wd.mesh(g, M.wood); g.traverse((o) => { if (o.isMesh) o.userData.build = 1; });
-    return { group: g, plots, cut: cut.length ? cut : null, site: place, at: [cx, cz], focus, look: look && [look[0], look[1], look[3], look[4]], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
+    return { group: g, ride, plots, cut: cut.length ? cut : null, site: place, at: [cx, cz], focus, look: look && [look[0], look[1], look[3], look[4]], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
   }
   return { ready, make };
 }

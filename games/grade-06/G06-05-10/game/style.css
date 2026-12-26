@@ -96,3 +96,5 @@ body.job #pilot{grid-template-columns:repeat(3,minmax(108px,auto));gap:8px}body.
 #pilot button[aria-pressed=true]{background:#ffe29a}
 /* yol çizerken düğmeler sağda tek sütun: yeryüzü ve duraklar açık kalır */
 body.job.laying #pilot{grid-template-columns:148px}body.job.laying #pilot button,body.job.laying #pilot .land{grid-column:1/-1}
+body.riding #card.land{width:auto;gap:10px}body.riding #card.land p,body.riding #card.land canvas,body.riding #card.land .real{display:none}
+#skipride{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);min-height:62px;min-width:160px;padding:10px 30px;border-radius:18px;background:var(--paper);font-size:23px;box-shadow:0 10px 30px #0c253666}

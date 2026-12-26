@@ -36,7 +36,7 @@
       ],
       // sonunda 2 olan yerler aynı şeklin ikinci örneğidir: bağımsız bölüm, daha önce açılmamış yerde ölçer
       sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], vadi2: [10, -325], plato2: [-212, -72], ova2: [-6, 104], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
-      points: { acik: [270, 250], kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
+      points: { acik: [270, 250], kiyi3: [-360, 120], kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
       base(x, z) {
         const fan = 96 * max(0, 1 - abs(x - 64) / 118) ** 0.8, coast = 278 + 20 * sin(x * 0.013 + 1) + 22 * (fbm(x * 0.02, 3) - 0.5) + fan - 88 * exp(-(((x + 272) / 38) ** 4)) + 40 * exp(-(((x + 205) / 24) ** 2)) + 44 * exp(-(((x + 342) / 26) ** 2));
         const inland = coast - z, isFan = ss(0.1, 0.5, fan / 96) * ss(255, 285, z);
@@ -148,18 +148,16 @@
     const hs = out.map(([x, z]) => max(0, height(w, x, z))), wet = out.map(([x, z]) => !isSea(w, x, z) && inRiver(w, x, z)), bridge = out.map(() => false);
     // kısa akarsu geçişi köprüyle aşılır: köprü tabliyesi iki kıyının yüksekliği arasındadır
     for (let i = 0; i < out.length; i++) { if (!wet[i]) continue; let j = i; while (j < out.length && wet[j]) j++; if (j - i <= 14 && i && j < out.length) for (let k = i; k < j; k++) { bridge[k] = true; hs[k] = mix(hs[i - 1], hs[j], (k - i + 1) / (j - i + 1)); } i = j; }
-    return out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2); return { x, z, h: hs[i], bridge: bridge[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / (6 * max(1, i1 - i0))) * 180 / Math.PI, water: isWater(w, x, z), sea: isSea(w, x, z), ...(wet[i] && !bridge[i] ? bank(w, x, z, out, wet, i) : { px: x, pz: z }) }; });
-  }
-  // Akarsu boyunca giden yol suyun içinde değil kıyısında çizilir (yalnız görünüş; ölçüm parmağın çizgisiyle yapılır).
-  function bank(w, x, z, out, wet, i) {
-    let best = null; for (const r of WORLDS[w].rivers) for (let k = 0; k < r.line.length - 1; k++) { const a = r.line[k], b = r.line[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), m = Math.hypot(dx, dz); if (!best || d < best.d) best = { d, cx: a[0] + dx * t, cz: a[1] + dz * t, nx: -dz / m, nz: dx / m, wide: mix(a[3], b[3], t) }; }
-    let j = i; while (j > 0 && wet[j]) j--; if (wet[j]) { j = i; while (j < out.length - 1 && wet[j]) j++; }
-    const side = (out[j][0] - best.cx) * best.nx + (out[j][1] - best.cz) * best.nz < 0 ? -1 : 1, off = best.wide + 7;
-    return { px: best.cx + best.nx * side * off, pz: best.cz + best.nz * side * off };
+    return out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2); return { x, z, h: hs[i], bridge: bridge[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / (6 * max(1, i1 - i0))) * 180 / Math.PI, water: isWater(w, x, z), sea: isSea(w, x, z) }; });
   }
   // Deniz: akarsular oyulmadan önceki arazi su altındaysa. Ovadaki akarsu ve delta kolu deniz sayılmaz.
   const isSea = (w, x, z) => WORLDS[w].base(x, z) < 0;
+  // En yakın akarsu parçası: c orta çizgideki nokta, n kıyıya dik yön, wide yarı genişlik, d uzaklık.
+  function reach(w, x, z) {
+    let best = null; for (const r of WORLDS[w].rivers) for (let k = 0; k < r.line.length - 1; k++) { const a = r.line[k], b = r.line[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), wide = mix(a[3], b[3], t), m = Math.hypot(dx, dz); if (!best || d - wide < best.d - best.wide) best = { d, wide, cx: a[0] + dx * t, cz: a[1] + dz * t, nx: -dz / m, nz: dx / m }; }
+    return best;
+  }
   const inRiver = (w, x, z) => WORLDS[w].rivers.some((r) => { const n = near(r.line, x, z); return n.d < n.w + 6; });
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, reach, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();
