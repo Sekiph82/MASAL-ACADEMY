@@ -155,9 +155,15 @@ export function makeGates(paint) {
       // İki tabela yan yana; her birinde iki ok.
       parts.boards = [];
       task.rows.forEach((row, r) => { const sign = r ? o.clone() : o, k = .56, x = r ? 1.95 : -1.95, day = new Group(); day.add(arrow(row.arrows[0], -1), arrow(row.arrows[1], 1)); sign.add(day); sign.scale.setScalar(k); put(sign, st + 4.2, x, 0); g.add(sign);
-        // Doğru bilinince her tabela kendi fenerinin ışığındaki gibi görünür.
-        const R = window.GAME_RULES, lamp = row.options.find((x) => R.rowOk('sign', row, x)), lit = new Group(), plate = mesh('face-' + lamp, 'flat', (f) => box(f, 0, 3.35, .03, 3.1, 1.05, .06, HEX[lamp]));
-        const shown = [-1, 1].map((dir, i) => { const a = arrow(row.want[i] === 'kara' ? 'siyah' : row.arrows[i], dir); a.position.z = .06; return a; }); lit.add(plate, ...shown); lit.visible = false; sign.add(lit); parts.boards.push({ day, lit });
+        // Fener yakılınca her tabela kendi direğindeki fenerin ışığındaki gibi görünür: tabelayla aynı görünen ok yazılmaz (kaybolur).
+        const lit = new Group(); lit.visible = false; sign.add(lit);
+        const light = (lamp) => {
+          const R = window.GAME_RULES, plate = mesh('face-' + lamp, 'flat', (f) => box(f, 0, 3.35, .03, 3.1, 1.05, .06, HEX[lamp]));
+          lit.clear(); lit.add(plate);
+          row.arrows.forEach((c, i) => { const state = R.signSeen(c, lamp); if (state === 'yok') return; const a = arrow(state === 'kara' ? 'siyah' : c, i ? 1 : -1); a.position.z = .06; lit.add(a); });
+          day.visible = false; lit.visible = true;
+        };
+        parts.boards.push({ day, lit, light });
         row.arrows.forEach((c, i) => { spots[`name-${r}-${i}`] = { p: sign.position.clone().add(new Vector3((i ? 1.9 : -1.9) * k, 4.9 * k, 0)), w: 1.2, d: .8, c }; }); spots[`name-${r}-t`] = { p: sign.position.clone().add(new Vector3(0, 1.75 * k, 0)), w: 1.6, d: .8, label: r + 1 }; });
     }
     return { group: g, spots, parts, st, len, task };

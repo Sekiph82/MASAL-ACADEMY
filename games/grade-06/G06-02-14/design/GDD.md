@@ -58,6 +58,7 @@ Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaç
 
 ## Seçim nesnenin üstünde
 Not, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
+Gece notu ve tabela geçitlerinde tablo yoktur: gece hatırası taşın üstünde, okun istenen hâli tabelanın üstünde yazar. Çocuk Pırıl’ın askısından bir fener alır (kırmızı, yeşil, mavi, beyaz), bir gecenin taşlarına tutar ya da tabela direğine asar; onaydan önce hiçbir şey değişmez. “Fenerleri yak” deyince her sıra ve her tabela kendi fenerinde görünür, kartlara ✓ / ✗ düşer. Yol taşında ışık cümlesi ve oklar `draw.js` içindeki `verdict(yüzey, fener)` işlevinden çıkar; fener seçilen taşın üstüne uçar, ışığı başka taşın üstünden geçmez.
 
 ## Koşu çiçekleri ve gece sonucu
 Üç boyutlu koşuda yol kıyısındaki fener çiçeklerine dokunulabilir: yalnız o anki fenerin ışığını yansıtan çiçek o renkte yanar ve şenlik fenerine katılır; soğuran sönük kalır. Süre, engel, puan ve ustalık kaydı yoktur; sade görünümde koşu ve çiçek yoktur. Gizlen-görün yolundan sonra her zıplama kendi fenerinde yeniden gösterilir: etiket yalnız o an gösterilen taşın yanında durur, bütün sıralar sonuç kartında yazar; "Zıplamaları izle" yeniden oynatır. Koşuda fener tutulan çiçek o ışıkta görüneceği gibi olur: yansıtırsa yanar, soğurursa kararır.

@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, chosen = false, tooSlow = false, slow = { n: 0, t: 0 }, last = 0;
+  let told = new Set(), openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, hand = null, aim = null, saveTimer = 0, seeds = 0, lite = false, chosen = false, tooSlow = false, slow = { n: 0, t: 0 }, last = 0;
   // Hafif görüntü: önce çocuğun seçimi; seçim yoksa az bellekli ya da az çekirdekli cihazda kendiliğinden açılır.
   try { const v = localStorage.getItem(LITE); chosen = v !== null; lite = chosen ? v === '1' : (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) { chosen = true; lite = params.get('q') === 'lite'; }
@@ -91,34 +91,42 @@
     $('plain').hidden = false; $('plain').innerHTML = p.svg; return p.spots;
   }
   // Yol taşında ışığın başına gelen, büyük ve açık: fenerden gelir; taştan göze döner ya da taşta biter.
-  const BEAMC = { kirmizi: '#ff4a3d', yesil: '#35e06f', mavi: '#4f86ff', beyaz: '#ffffff' };
-  const toneOf = (rgb) => BEAMC[R.nameOf(rgb)] || '#ffffff';
+  const BEAMC = { kirmizi: '#ff4a3d', yesil: '#35e06f', mavi: '#4f86ff', beyaz: '#ffffff', sari: '#ffe14d', camgobegi: '#4de8ff', eflatun: '#ff63e0' };
   function fromLantern() {
     if (world) { const [x0, y0, x1, y1] = world.hero(); return [Math.min(innerWidth - 30, x1 - (x1 - x0) * .2), Math.min(innerHeight - 30, y0 + (y1 - y0) * .62)]; }
     const c = [...document.querySelectorAll('#plain .piril circle')].pop(), r = c?.getBoundingClientRect();
     return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : [innerWidth * .16, innerHeight - 40];
   }
+  const lap = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
+  const rectOf = (o) => [o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2];
+  // Fener Pırıl'dan seçilen taşın üstüne uçar ve aşağı tutulur: ışık yolu taşın kendi alanında kalır, başka taşın üstünden geçmez.
   function beam(spots, hit, from, named = true) {
-    const box = $('beam'), at = spots[`stone-${hit.row}-${hit.col}`], row = [0, 1, 2].map((i) => spots[`stone-${hit.row}-${i}`]); if (!at || !row.every(Boolean)) return;
-    const back = R.look(hit.surface, hit.lamp), seen = back.some(Boolean), inn = BEAMC[hit.lamp], [fx, fy] = from, x = at.x, y = at.y, rx = at.w * .56, ry = at.h * .62;
-    const line = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w * 2.4}" stroke-opacity=".3"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
-    let s = `<g class="in" fill="none" stroke-linecap="round">${line(`M${fx} ${fy}L${x} ${y}`, inn, 11)}</g><circle cx="${fx}" cy="${fy}" r="15" fill="${inn}" stroke="#f0c56a" stroke-width="6"/>`;
+    const box = $('beam'), at = spots[`stone-${hit.row}-${hit.col}`]; if (!at) return;
+    const v = D.verdict(hit.surface, hit.lamp), inn = BEAMC[hit.lamp], { x, y, w, h } = at;
+    const size = Math.max(22, Math.min(40, h * .55)), top = y - h / 2 - size * .3, mouth = top + size * .8, foot = y + h * .08;
+    const line = (d, c, wide) => `<path d="${d}" stroke="#12101f" stroke-width="${wide + 4}" stroke-opacity=".75"/><path d="${d}" stroke="${c}" stroke-width="${wide}"/>`;
+    let s = `<g class="in"><path d="M${x - size * .22} ${mouth}L${x - w * .3} ${foot}Q${x} ${foot + h * .16} ${x + w * .3} ${foot}L${x + size * .22} ${mouth}Z" fill="${inn}" fill-opacity=".5"/><g fill="none" stroke-linecap="round">${line(`M${x} ${mouth}L${x} ${foot - 4}`, inn, 5)}</g></g>`;
     s += '<g class="out" fill="none" stroke-linecap="round" stroke-linejoin="round">';
-    if (seen) {
-      const c = toneOf(back);
-      s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${c}" stroke-width="7"/>`;
-      // Yansıyan ışık göze gider: taşın üstünden bize doğru üç ok.
-      for (const e of [-1, 0, 1]) { const x0 = x + e * rx * .62, y0 = y - ry * .5, x1 = x0 + e * 26, y1 = y0 - 46; s += line(`M${x0} ${y0}L${x1} ${y1}M${x1 - 10} ${y1 + 9}L${x1} ${y1}L${x1 + 10} ${y1 + 9}`, c, 5); }
-    } else s += `<ellipse cx="${x}" cy="${y}" rx="${rx * .62}" ry="${ry * .62}" fill="#050309" stroke="${inn}" stroke-width="4" stroke-dasharray="9 8"/>`;
-    box.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}" viewBox="0 0 ${innerWidth} ${innerHeight}">${s}</g></svg>`;
+    if (v.arrows.length) {
+      // Yansıyan ışık göze gider: taşın üstünden bize, aşağıya doğru üç ok; uçları taşın hemen altında kalır.
+      v.arrows.forEach((c, i) => { const e = i - 1, x0 = x + e * w * .12, y0 = foot + 2, x1 = x + e * w * .42, y1 = y + h / 2 + 9, a = Math.atan2(y1 - y0, x1 - x0), tip = (d) => `L${x1 - 9 * Math.cos(a + d)} ${y1 - 9 * Math.sin(a + d)}`; s += line(`M${x0} ${y0}L${x1} ${y1}M${x1} ${y1}${tip(.6)}M${x1} ${y1}${tip(-.6)}`, BEAMC[c], 4); });
+    } else s += `<ellipse cx="${x}" cy="${foot}" rx="${w * .34}" ry="${h * .2}" fill="#050309" stroke="${inn}" stroke-width="3" stroke-dasharray="7 6"/>`;
+    s += '</g>';
+    // Uçan fener: Pırıl'ın elinden taşın üstüne.
+    const lantern = `<g class="fly" style="--dx:${from[0] - x}px;--dy:${from[1] - (top + size / 2)}px"><svg x="${x - size * .4}" y="${top}" width="${size * .8}" height="${size}" viewBox="0 0 48 60">${lampIcon(hit.lamp).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+    box.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}" viewBox="0 0 ${innerWidth} ${innerHeight}">${s}${lantern}</svg>`;
     if (!named) return;
-    const tag = el(box, 'span', seen ? 'say' : 'say eaten', t(seen ? 'beam.back' : 'beam.none', { Lamp: uc(hit.lamp), surface: lc(hit.surface) }));
-    // Ad etiketi fenerin karşı yanında durur: Pırıl'ın ve ışının üstüne binmez.
-    const right = fx < x, w = tag.offsetWidth, far = right ? Math.max(...row.map((o) => o.x + o.w / 2)) : Math.min(...row.map((o) => o.x - o.w / 2)), floor = $('goal').offsetTop + $('goal').offsetHeight + 8;
-    // Yanda yer yoksa (kısa ekranda kıyıdaki taş) etiket taşın üstüne ya da altına geçer: ışığın bittiği yeri örtmez.
-    let left = right ? far + 18 : far - 18 - w, top = y - tag.offsetHeight / 2;
-    if (left < 8 || left > innerWidth - w - 8) { left = x - w / 2; top = y - ry - tag.offsetHeight - 10; if (top < floor) top = y + ry + 10; }
-    Object.assign(tag.style, { left: `${Math.max(8, Math.min(innerWidth - w - 8, left))}px`, top: `${Math.max(floor, Math.min(innerHeight - tag.offsetHeight - 8, top))}px` });
+    const tag = el(box, 'span', v.arrows.length ? 'say' : 'say eaten', t(v.key, { Color: uc(v.color), color: lc(v.color) }));
+    // Cümle taşların ve Pırıl'ın dışında durur: en az örten yer seçilir.
+    const all = Object.entries(spots).filter(([id]) => id.startsWith('stone')).map(([, o]) => rectOf(o)), floor = $('goal').offsetTop + $('goal').offsetHeight + 8;
+    const tw = tag.offsetWidth, th = tag.offsetHeight, x0 = Math.min(...all.map((r) => r[0])), x1 = Math.max(...all.map((r) => r[2])), y0 = Math.min(...all.map((r) => r[1])), y1 = Math.max(...all.map((r) => r[3]));
+    const hero = world ? world.hero() : [from[0] - 50, from[1] - 80, from[0] + 50, from[1] + 40], avoid = [...all, hero, [0, 0, 225, 130]];
+    let best = null;
+    for (const [left, up] of [[x1 + 26, y - th / 2], [x0 - 26 - tw, y - th / 2], [x - tw / 2, y1 + 22], [x - tw / 2, y0 - th - 40], [x1 + 26, y1 + 22], [x0 - 26 - tw, y1 + 22]]) {
+      const l = Math.max(8, Math.min(innerWidth - tw - 8, left)), u = Math.max(floor, Math.min(innerHeight - th - 8, up)), area = [l, u, l + tw, u + th], cost = avoid.reduce((n, r) => n + lap(area, r), 0);
+      if (!best || cost < best.cost) best = { cost, l, u };
+    }
+    Object.assign(tag.style, { left: `${best.l}px`, top: `${best.u}px` });
   }
   const unbeam = () => { $('beam').innerHTML = ''; };
   const hitOf = (S) => { const r = S.result, k = S.tasks[S.ti]; return r && k.kind === 'path' ? { row: r.row, col: r.col, surface: r.surface, lamp: r.lamp } : null; };
@@ -133,21 +141,21 @@
     if (S.step === 'intro') return;
     // Geçildikten sonra taşların üstüne yazı konmaz: gizlen-görün yolunda yalnız o an ekranda gösterilen sıra, taşın yanında adlanır.
     if (S.step === 'crossed' && k.kind === 'path') { if (k.sneak && shown !== null) mark(hot, spots, k, shown); return; }
+    if (S.step === 'crossed' && R.ROWS.includes(k.kind)) { memos(hot, spots, k, [0, 1]); return; }
     if (world && S.step === 'crossed') return;
     drawObjects(S, hot, spots);
     // Yanlış taşta ışın açıklama boyunca sahnede kalır; cümlesi karttadır. Pelerinli geçitte Pırıl taşın üstündedir: kanıtın üstüne çizilmez.
     if (S.step === 'missed' && !k.sneak && hitOf(S)) beam(spots, hitOf(S), fromLantern(), false);
     for (const [id, r] of Object.entries(spots)) {
-      if (id === 'name-stone') continue;
+      if (id === 'name-stone' || R.ROWS.includes(k.kind)) continue;
       const act = L.has(id), label = id.startsWith('name'); if (id.startsWith('src-')) { prop(hot, id, r, k); continue; } if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
       const [, i, j] = id.split('-'), c = r.c || (id.startsWith('stone') ? k.rows[+i][+j] : id.startsWith('cloth') ? id.slice(6) : null);
       const on = id.startsWith('stone') ? k.picks[+i] === +j : id.startsWith('plank') ? !!k.on?.includes(+id.slice(6)) : k.choice === c && id.startsWith('cloth');
-      const name = r.label ? t(k.kind === 'sign' ? 'tag.sign' : 'tag.stone', { n: r.label }) : id.startsWith('plank') ? t('tag.plank', { color: uc(R.BASIC[+id.slice(6)]) }) : uc(c);
+      const name = id.startsWith('plank') ? t('tag.plank', { color: uc(R.BASIC[+id.slice(6)]) }) : uc(c);
       const b = act ? btn(hot, id, undefined, 'spot') : el(hot, 'span', 'spot still'); b.classList.add(id.split('-')[0]); if (on) b.classList.add('on'); if (act) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', name); }
       // Ad etiketi taşın üstünü örtmez: yan şeritlerde yana, ortada alta yazılır.
-      const lane = id.startsWith('stone') || (k.kind === 'clue' && label) ? +j : k.kind === 'lamp' && label ? 0 : null;
-      // Kısa ekranda gece notu sıraları sıkışır: orta taşın adı taşın içine yazılır, alttaki sıraya taşmaz.
-      if (lane !== null && !(k.kind === 'clue' && lane === 1 && innerHeight <= 640)) b.classList.add(['left', 'below', 'right'][lane]);
+      const lane = id.startsWith('stone') ? +j : k.kind === 'lamp' && label ? 0 : null;
+      if (lane !== null) b.classList.add(['left', 'below', 'right'][lane]);
       const h = act ? Math.max(48, r.h) : r.h; Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${r.y - h / 2}px`, width: `${r.w}px`, height: `${h}px` });
       el(b, 'i', 'tag', name); if (after) b.classList.add('after');
     }
@@ -169,59 +177,88 @@
     const from = right ? at.x + at.w / 2 : x + w, to = right ? x : at.x - at.w / 2;
     Object.assign(line.style, { left: `${from}px`, top: `${at.y - 1}px`, width: `${Math.max(0, to - from)}px` });
   }
-  // Masa geçitleri: taşa, tabelaya ya da ışığa dokunulur; seçim o nesnenin yanında görünür.
+  // Gece hatırası taşın kendisinde, okun istenen hâli tabelanın kendisinde durur. `mark`: ışık yandıktan sonra o satır tutuyor mu.
+  function memos(box, spots, k, lit = []) {
+    const ys = k.rows.map((_, r) => spots[`name-${r}-0`]?.y ?? 0);
+    k.rows.forEach((row, r) => {
+      const pick = k.picks[r], check = lit.includes(r) && pick;
+      const chip = (at, up, head, body, ok) => { const c = el(box, 'span', 'memo' + (ok === undefined ? '' : ok ? ' yes' : ' no')); el(c, 'b', '', head); if (body) body(c); if (ok !== undefined) el(c, 'em', '', ok ? '✓' : '✗'); Object.assign(c.style, { left: `${Math.max(4, Math.min(innerWidth - c.offsetWidth - 4, at.x - c.offsetWidth / 2))}px`, top: `${up ? at.y - at.h / 2 - c.offsetHeight - 4 : at.y + at.h / 2 + 6}px` }); return c; };
+      if (k.kind === 'clue') {
+        // Üstteki sıranın hatırası üstte, alttakinin altta: sıralar birbirine karışmaz, taşlar açıkta kalır.
+        const up = ys[r] < ys[1 - r];
+        row.stones.forEach((c, i) => {
+          const at = spots[`name-${r}-${i}`]; if (!at) return; const clue = row.clues.find(([s]) => s === c);
+          chip(at, up, uc(c), clue && ((p) => { const v = el(p, 'span', 'was'); el(v, 'i').style.background = D.paintOf(clue[1]); el(v, 'span', '', t('memo.was', { color: lc(clue[1]) })); }), check && clue ? R.nameOf(R.look(c, pick)) === clue[1] : undefined);
+        });
+        const all = row.stones.map((_, i) => spots[`name-${r}-${i}`]).filter(Boolean); if (!all.length) return;
+        const night = el(box, 'span', 'night', t('row.clue', { n: r + 1 }));
+        Object.assign(night.style, { left: `${Math.max(4, Math.min(...all.map((o) => o.x - o.w / 2)) - night.offsetWidth - 10)}px`, top: `${all[0].y - night.offsetHeight / 2}px` });
+      } else {
+        row.arrows.forEach((c, i) => {
+          const at = spots[`name-${r}-${i}`]; if (!at) return;
+          chip({ ...at, h: 8 }, true, t('memo.arrow', { color: uc(c) }), (p) => el(p, 'span', 'was', t('arrow.' + row.want[i])), check ? R.signSeen(c, pick) === row.want[i] : undefined);
+        });
+        const at = spots[`name-${r}-t`]; if (at) { const n = el(box, 'span', 'night', t('tag.sign', { n: r + 1 })); Object.assign(n.style, { left: `${at.x - n.offsetWidth / 2}px`, top: `${at.y - n.offsetHeight / 2}px` }); }
+      }
+    });
+  }
+  // Işık yanarken (düğmeler gizliyken) hatıralar sahnede kalır ve karşılaştırılır.
+  async function compare(rows) {
+    const id = gen, k = K.S.tasks[K.S.ti], box = $('beam'); box.innerHTML = ''; memos(box, world.rects(), k, rows);
+    await pause(1600); if (id === gen) box.innerHTML = '';
+  }
+  // Fener asılan yer: gece sırası ya da tabela direği. Elde fener varken dokunmak onu asar.
+  function hangs(S, hot, spots, boxOf, put) {
+    const k = S.tasks[S.ti], gate = S.step === 'gate';
+    const all = R.objects(k).map(boxOf), mid = all.reduce((n, b) => n + (b ? (b[0] + b[2]) / 2 : 0), 0) / all.length;
+    for (const o of R.objects(k)) {
+      const box = boxOf(o); if (!box) continue; const [x0, y0, x1, y1] = box;
+      const name = t(`row.${k.kind}`, { n: o.row + 1 }), label = o.value ? t('chip.fener', { color: uc(o.value) }) : t('ui.hang', { where: name });
+      const id = hand ? `pick-${o.row}-${hand}` : null;
+      const make = (cls) => { const b = el(hot, 'button', cls); b.type = 'button'; b.dataset.hang = o.row; if (id) b.dataset.gaAction = id; return b; };
+      if (gate) {
+        const area = make('object' + (aim === o.row ? ' aim' : '')); area.setAttribute('aria-label', `${name}: ${label}`);
+        Object.assign(area.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${Math.max(48, y1 - y0)}px` });
+      }
+      const badge = gate ? make('badge') : el(hot, 'span', 'badge'); badge.classList.toggle('set', !!o.value);
+      if (o.value) el(badge, 'i', 'lamp').innerHTML = lampIcon(o.value);
+      el(badge, 'span', '', label);
+      if (k.kind === 'sign') { const x = (x0 + x1) / 2 - badge.offsetWidth / 2; put(badge, o.row ? Math.max(x, mid + 6) : Math.min(x, mid - badge.offsetWidth - 6), y1 + 14); }
+      else put(badge, x1 + 16, (y0 + y1) / 2 - badge.offsetHeight / 2);
+    }
+    if (gate && hand && world) { const [x0, y0, x1, y1] = world.hero(), h = el(hot, 'span', 'held-lamp'); h.innerHTML = lampIcon(hand); put(h, x1 - (x1 - x0) * .3, y0 + (y1 - y0) * .35); }
+  }
   function drawObjects(S, hot, spots) {
     const k = S.tasks[S.ti], gate = S.step === 'gate'; if (!gate && S.step !== 'missed') return;
     const W = innerWidth, top = $('goal').offsetTop + $('goal').offsetHeight + 6, floor = !$('dock').hidden ? $('dock').offsetTop - 4 : innerHeight - 8;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const put = (e, x, y) => { e.style.left = `${clamp(x, 8, W - e.offsetWidth - 8)}px`; e.style.top = `${clamp(y, top, floor - e.offsetHeight)}px`; };
     const boxOf = (o) => { const rs = o.spots.map((id) => spots[id]).filter(Boolean); if (!rs.length) return null; return [Math.min(...rs.map((r) => r.x - r.w / 2)), Math.min(...rs.map((r) => r.y - r.h / 2)), Math.max(...rs.map((r) => r.x + r.w / 2)), Math.max(...rs.map((r) => r.y + r.h / 2))]; };
+    if (R.ROWS.includes(k.kind)) { hangs(S, hot, spots, boxOf, put); memos(hot, spots, k, S.step !== 'missed' ? [] : k.kind === 'sign' ? [0, 1] : [S.result.row]); return; }
     for (const o of R.objects(k)) {
       const box = boxOf(o); if (!box) continue; const [x0, y0, x1, y1] = box;
-      if (o.ray !== undefined) {
+      {
         const [c, name] = D.RAY[o.ray], b = gate ? btn(hot, o.next, undefined, 'ray-chip') : el(hot, 'span', 'ray-chip');
         b.style.setProperty('--c', c); el(b, 'b', '', t('ray.name', { Color: uc(name) })); el(b, 'span', o.value === null ? 'unset' : '', t(o.value === null ? 'ray.unset' : o.value ? 'ray.back' : 'ray.in'));
-        put(b, (x0 + x1) / 2 + (o.ray - 1) * 128 - b.offsetWidth / 2, y1 + 14); continue;
-      }
-      const lamp = true, name = t(`row.${k.kind}`, { n: o.row + 1 });
-      if (gate) {
-        const area = el(hot, 'button', 'object'); area.type = 'button'; area.dataset.open = o.key; area.setAttribute('aria-expanded', String(open === o.key)); area.setAttribute('aria-label', name);
-        Object.assign(area.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${Math.max(48, y1 - y0)}px` });
-      }
-      const badge = el(hot, gate ? 'button' : 'span', 'badge' + (o.value ? ' set' : '')); if (gate) { badge.type = 'button'; badge.dataset.open = o.key; }
-      if (o.value) { const i = el(badge, 'i', lamp ? 'lamp' : ''); if (lamp) i.innerHTML = lampIcon(o.value); else i.style.background = D.paintOf(o.value); }
-      el(badge, 'span', '', `${name}: ${o.value ? uc(o.value) : t(lamp ? 'ui.pick.lamp' : 'ui.pick.color')}`);
-      // Yan yana iki tabelanın etiketi ortadan iki yana açılır; birbirinin üstüne binmez.
-      if (k.kind === 'sign') { const all = R.objects(k).map(boxOf), mid = all.reduce((n, b) => n + (b[0] + b[2]) / 2, 0) / all.length, x = (x0 + x1) / 2 - badge.offsetWidth / 2; put(badge, o.row ? Math.max(x, mid + 6) : Math.min(x, mid - badge.offsetWidth - 6), y1 + 10); }
-      else put(badge, x1 + (k.kind === 'clue' ? 96 : 14), (y0 + y1) / 2 - badge.offsetHeight / 2);
-      if (gate && open === o.key) {
-        const p = el(hot, 'div', 'picker'); p.setAttribute('role', 'group'); p.setAttribute('aria-label', name);
-        for (const x of o.picks) { const b = btn(p, x.id, undefined, o.value === x.value ? 'on' : ''); b.setAttribute('aria-pressed', String(o.value === x.value)); const i = el(b, 'i', lamp ? 'lamp' : ''); if (lamp) i.innerHTML = lampIcon(x.value); else i.style.background = D.paintOf(x.value); el(b, 'span', '', uc(x.value)); }
-        const above = y0 - p.offsetHeight - 8; put(p, (x0 + x1) / 2 - p.offsetWidth / 2, above >= top ? above : y1 + 8);
+        put(b, (x0 + x1) / 2 + (o.ray - 1) * 128 - b.offsetWidth / 2, y1 + 14);
       }
     }
   }
   const lampIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 9q7-11 14 0" fill="none" stroke="#f0c56a" stroke-width="4"/><rect x="10" y="10" width="28" height="7" rx="3" fill="#d9a441"/><rect x="13" y="18" width="22" height="28" rx="9" fill="${D.paintOf(c)}"/><rect x="9" y="47" width="30" height="8" rx="3" fill="#d9a441"/></svg>`;
   // Süzgeç camı renksiz çizilir; hangi ışığı tuttuğu üstündeki çarpılı renk noktasından okunur.
   const glassIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="8" y="6" width="32" height="48" rx="6" fill="#cfe6ff55" stroke="#dbe9ff" stroke-width="3"/>${c === 'yok' ? '<path d="M14 48L34 12" stroke="#dbe9ff" stroke-width="3"/>' : `<circle cx="24" cy="30" r="11" fill="${D.paintOf(c)}"/><path d="M14 20l20 20M34 20L14 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
-  // Not satırları: karanlıkta görülen ne ise yanında; seçim o satırın fenerine ya da taşın rengine yapılır.
+  // Gece notu: karanlıkta görülen ne ise taşın yanında yazar.
   const chip = (p, label, seenAs, surface) => { const c = el(p, 'span', 'chip'), i = el(c, 'i'); i.style.background = D.paintOf(surface); el(c, 'span', '', cap(label)); const v = el(c, 'b', seenAs === 'siyah' ? 'dark' : '', uc(seenAs)); v.style.setProperty('--c', D.paintOf(seenAs)); };
-  function drawRows(box, k, list) {
-    k.rows.forEach((row, r) => {
-      const line = el(box, 'div', 'note-row'), ev = el(line, 'div', 'evidence');
-      el(ev, 'strong', '', t(`row.${k.kind}`, { n: r + 1 }));
-      if (k.kind === 'clue') for (const [s, v] of row.clues) chip(ev, t('chip.stone', { color: lc(s) }), v, s);
-      else row.arrows.forEach((a, i) => { const c = el(ev, 'span', 'chip'), sw = el(c, 'i'); sw.style.background = D.paintOf(a); el(c, 'span', '', cap(t('chip.arrow', { color: lc(a) }))); el(c, 'strong', 'want', t('arrow.' + row.want[i])); });
-      if (!list) return;
-      const opts = el(line, 'div', 'opts'); opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', t(`row.${k.kind}`, { n: r + 1 }));
-      for (const x of row.options) { const b = btn(opts, `pick-${r}-${x}`, uc(x), k.picks[r] === x ? 'on' : ''); b.style.setProperty('--c', D.paintOf(x)); b.setAttribute('aria-pressed', String(k.picks[r] === x)); }
-    });
-  }
   // Yol kartları: gece notu ya da sıra sıra değişen fener ve istek.
   function drawCards(box, k) {
     if (k.note) { const ev = el(el(box, 'div', 'note-row'), 'div', 'evidence'); el(ev, 'strong', '', t('row.note')); for (const [s, v] of k.note) chip(ev, t('chip.stone', { color: lc(s) }), v, s); return; }
     const at = k.picks.indexOf(null);
     k.lamps.forEach((l, r) => { const c = el(box, 'span', 'chip card' + (r === at ? ' now' : r < at ? ' past' : '')), sw = el(c, 'i'); sw.style.background = D.paintOf(l); el(c, 'span', '', `${t('row.path', { n: r + 1 })}: ${t('chip.fener', { color: lc(l) })}`); el(c, 'strong', 'want', t('want.' + k.want[r])); });
+  }
+  // Pırıl'ın fener askısı: birini al, gecenin taşlarına tut ya da tabela direğine as.
+  function drawRack(box) {
+    el(box, 'strong', '', t('rack.title'));
+    for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz']) { const b = el(box, 'button', 'take' + (hand === c ? ' on' : '')); b.type = 'button'; b.dataset.take = c; b.setAttribute('aria-pressed', String(hand === c)); b.innerHTML = lampIcon(c); el(b, 'span', '', uc(c)); }
   }
   function drawDock(S, L) {
     const d = $('dock'), k = S.tasks[S.ti]; d.replaceChildren(); d.hidden = S.step !== 'gate'; if (d.hidden) return;
@@ -230,7 +267,7 @@
     if (k.kind === 'path' && (k.note || k.sneak)) drawCards(el(row, 'div', k.sneak ? 'notes cards' : 'notes'), k);
     const onObject = R.objects(k).length > 0;
     if (onObject && !asList && !h) d.insertBefore(el(d, 'p', 'cue', t('cue.' + k.kind)), row);
-    if (R.ROWS.includes(k.kind)) drawRows(el(row, 'div', 'notes'), k, asList);
+    if (R.ROWS.includes(k.kind)) drawRack(el(row, 'div', 'rack'));
     else if (k.kind === 'rays') { if (asList) {
       const box = el(row, 'div', 'workshop'); D.RAY.forEach(([c, name], i) => { const line = el(box, 'div', 'ray'); line.style.setProperty('--c', c); el(line, 'b', '', t('ray.name', { Color: uc(name) })); for (const v of [1, 0]) { const b = btn(line, `ray-${i}-${v}`, t(v ? 'ray.back' : 'ray.in'), k.rays[i] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(k.rays[i] === v)); } });
     } } else if (k.kind === 'prism') { if (k.mode === 'filter') {
@@ -238,9 +275,9 @@
     } } else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
-    const go = el(row, 'div', 'go'); if (onObject) { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
+    const go = el(row, 'div', 'go'); if (onObject && k.kind === 'rays') { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
     if (L.has('hint')) btn(go, 'hint', t('ui.hint'), 'soft');
-    if (k.kind !== 'path') { const b = btn(go, L.has('submit') ? 'submit' : null, t(k.kind === 'rays' ? 'ui.place' : 'ui.light'), 'main'); if (!L.has('submit')) b.classList.add('wait'); }
+    if (k.kind !== 'path') { const b = btn(go, L.has('submit') ? 'submit' : null, t(k.kind === 'rays' ? 'ui.place' : R.ROWS.includes(k.kind) ? 'ui.lightall' : 'ui.light'), 'main'); if (!L.has('submit')) b.classList.add('wait'); }
     d.hidden = !d.textContent;
   }
   function drawPanel(S) {
@@ -249,8 +286,8 @@
     if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c ? card(...c) : k.intro === 'prism' ? D.split('beyaz', S.intro ? ['mavi'] : [], t('card.split')) : ''); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result; let lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = k.kind === 'rays' ? r.got : r.surface;
-      if (r.ok) [surf, lamp] = k.kind === 'clue' ? ['beyaz', k.picks[0]] : k.kind === 'sign' ? [k.rows[0].arrows[0], k.picks[0]] : [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
-      if (!(r.ok && k.sneak)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
+      if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
+      if (!(r.ok && k.sneak) && !R.ROWS.includes(k.kind)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
       if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns }));
       const strict = R.level(S).strict;
@@ -282,7 +319,7 @@
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S); fireworks(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
-    if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { open = null; openFor = S.tasks[S.ti].id; }
+    if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { hand = aim = null; openFor = S.tasks[S.ti].id; }
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
     if (!busy) unbeam(); $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
@@ -368,7 +405,7 @@
       if (jumped && !world && S.result?.ok && !sneaked(S)) flash(); return; }
     // Yolda her dokunuş bir zıplama: Pırıl taşa atlar, taş tutar ya da yumuşakça çöker.
     if (jumped) { sound?.jump(); act('hop', () => world.step(S, shine).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
-    else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
+    else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S, compare).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
     else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); return world.travel(S); });
     else { chime.tap(); world.show(S); refresh(); }
@@ -380,9 +417,15 @@
     if (b.dataset.jump !== undefined) { jumpTo(+b.dataset.jump); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
     if (b.id === 'replay') { if (sneaked(K.S)) recap(); else world?.replay(K.S); return; }
-    if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
-    if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
-    if (b.dataset.gaAction?.startsWith('pick-')) open = null;
+    if (b.id === 'list') { asList = !asList; refresh(); return; }
+    if (b.dataset.take) {
+      const c = b.dataset.take; chime.tap();
+      if (aim !== null) { const id = `pick-${aim}-${c}`; aim = hand = null; if (legal().has(id)) api.step(id); else refresh(); return; }
+      hand = hand === c ? null : c; refresh(); return;
+    }
+    // Elde fener yoksa dokunulan yer beklemeye alınır; sonra alınan fener oraya asılır.
+    if (b.dataset.hang !== undefined && !hand) { aim = +b.dataset.hang; chime.tap(); say(t('ui.takefirst')); refresh(); return; }
+    if (b.dataset.hang !== undefined) { const id = b.dataset.gaAction; hand = aim = null; if (legal().has(id)) api.step(id); else refresh(); return; }
     if (b.id === 'restart') { told = new Set(); api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; chosen = true; tooSlow = false; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);

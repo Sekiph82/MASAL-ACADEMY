@@ -42,7 +42,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .spot.left .tag,.spot.right .tag,.spot.below .tag{position:absolute;margin:0}.spot.left .tag{right:100%;top:50%;translate:0 -50%}.spot.right .tag{left:100%;top:50%;translate:0 -50%}.spot.below .tag{top:calc(100% - 7px);left:50%;translate:-50% 0}
 .spot.still.stone.on{border:0;box-shadow:none}
 .cards{grid-auto-flow:column}.chip.card{flex-direction:column;gap:2px;padding:6px 10px;border:4px solid transparent}.chip.card.now{border-color:var(--gold)}.chip.card.past{opacity:.6}.chip .want{font-weight:800}
-#panel.missed,#panel.crossed{left:auto;right:10px;top:72px;bottom:10px;transform:none;width:clamp(340px,30vw,420px);flex-direction:column;justify-content:center;gap:10px;overflow:auto;animation:fade .28s ease-out}
+#panel.missed,#panel.crossed{left:auto;right:10px;top:72px;bottom:auto;max-height:calc(100% - 82px);transform:none;width:clamp(340px,30vw,420px);flex-direction:column;justify-content:center;gap:10px;overflow:auto;animation:fade .28s ease-out}
 #panel.missed figure,#panel.crossed figure{width:min(100%,300px)}#panel.missed .body,#panel.crossed .body{flex:none}
 @keyframes fade{from{opacity:0}}
 .spot.after{border-color:transparent;box-shadow:none}
@@ -75,7 +75,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #tip{z-index:8;position:fixed;z-index:8;left:50%;bottom:90px;transform:translateX(-50%);margin:0;padding:10px 20px;border-radius:14px;background:var(--paper);font-size:18px}
 #tip.flower{bottom:auto;width:max-content;max-width:min(640px,80vw);text-align:center}
 @keyframes up{from{opacity:0;translate:0 24px}}@keyframes spin{to{rotate:1turn}}
-@media (max-height:640px){#goal{font-size:18px;padding:8px 16px}.main,.soft{height:52px;font-size:19px}.choices button{width:96px;font-size:18px}.choices svg{height:40px}#panel{padding:12px 16px;bottom:10px}#panel p{font-size:18px}#panel figure{width:220px}#panel.missed,#panel.crossed{top:70px;bottom:8px;padding:10px 14px;gap:6px}#panel.missed figure,#panel.crossed figure{width:220px}#panel.missed .main,#panel.crossed .main{height:50px}.ray button{min-height:48px}.hint{font-size:18px}.spot .tag{font-size:18px}.notes{padding:7px;gap:5px}.chip{padding:3px 7px}.opts button{min-width:76px}.evidence strong{min-width:58px}#panel h2{font-size:22px}#panel .body{gap:6px}#lanterns .dots{display:none}}
+@media (max-height:640px){#goal{font-size:18px;padding:8px 16px}.main,.soft{height:52px;font-size:19px}.choices button{width:96px;font-size:18px}.choices svg{height:40px}#panel{padding:12px 16px;bottom:10px}#panel p{font-size:18px}#panel figure{width:220px}#panel.missed,#panel.crossed{top:70px;bottom:auto;max-height:calc(100% - 78px);padding:10px 14px;gap:6px}#panel.missed figure,#panel.crossed figure{width:220px}#panel.missed .main,#panel.crossed .main{height:50px}.ray button{min-height:48px}.hint{font-size:18px}.spot .tag{font-size:18px}.notes{padding:7px;gap:5px}.chip{padding:3px 7px}.opts button{min-width:76px}.evidence strong{min-width:58px}#panel h2{font-size:22px}#panel .body{gap:6px}#lanterns .dots{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [data-ga-run-history]{display:none!important}
 body.side #dock{left:auto;width:262px;justify-items:stretch}
@@ -107,3 +107,21 @@ body.side .choices.glasses{display:grid;grid-template-columns:1fr 1fr;gap:6px}bo
 #fx{position:fixed;inset:0;pointer-events:none;z-index:1}#fx[hidden]{display:none}#fx i{position:absolute;width:0;height:0;animation:burst 2.4s ease-out infinite backwards}#fx b{position:absolute;width:10px;height:44px;left:-5px;top:-94px;transform-origin:5px 94px;border-radius:5px;background:linear-gradient(#fff,currentColor 45%,transparent);box-shadow:0 0 14px 3px currentColor}
 @keyframes burst{0%{scale:.1;opacity:0}12%{opacity:1}70%{scale:1;opacity:1}100%{scale:1.15;opacity:0}}
 @media (prefers-reduced-motion:reduce){#fx i{animation:none}}
+/* Fener askısı: Pırıl'ın fenerlerinden biri alınır, taşlara tutulur ya da direğe asılır. */
+.rack{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:22px;background:#171330f2;color:#fff}.rack strong{max-width:96px;font-size:18px;line-height:1.2}
+.take{display:grid;justify-items:center;gap:2px;width:92px;min-height:76px;padding:4px;border-radius:16px;border:3px solid #fff5;background:transparent;color:#fff;font:700 17px/1.2 inherit;font-family:inherit}.take svg{width:32px;height:42px}
+.take.on{border-color:var(--gold);background:#fff2;transform:translateY(-6px)}
+.badge i.lamp{display:block}.object.aim{border-color:var(--gold);border-width:5px}
+.held-lamp{position:absolute;width:44px;height:56px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 10px #fff)}.held-lamp svg{width:100%;height:100%}
+/* Gece hatırası ve okun istenen hâli: nesnenin üstünde küçük kart. */
+.memo,.night{position:absolute;z-index:1;pointer-events:none;border-radius:11px;background:#171330ee;color:#fff;white-space:nowrap;line-height:1.15}
+.memo{display:grid;justify-items:center;gap:1px;min-width:54px;padding:3px 6px 4px;font-size:14px;border:2px solid #b9a8ff}
+.memo b{font-size:14px}.memo .was{display:flex;gap:4px;align-items:center;color:#d9d0ff}.memo .was i{width:13px;height:13px;border-radius:4px;border:1px solid #fff}
+.memo em{position:absolute;right:-8px;top:-9px;width:20px;height:20px;border-radius:50%;font:800 14px/20px inherit;font-style:normal;text-align:center;background:#fff}
+.memo.yes{border-color:#4ddd8b}.memo.yes em{color:#11713f}.memo.no{border-color:#ff6b86}.memo.no em{color:#b3204a}
+.night{padding:6px 10px;font-size:16px;font-weight:700}
+#beam .memo,#beam .night{position:absolute}
+#beam .fly{animation:fly .45s ease-out both}@keyframes fly{from{transform:translate(var(--dx),var(--dy))}}
+#beam .say{white-space:pre;text-align:center;max-width:none}#beam .in{animation:fade .3s .4s ease-out backwards}
+@media (max-height:640px){.rack{gap:5px;padding:5px 8px}.rack strong{font-size:15px;max-width:76px}.take{width:74px;min-height:60px;font-size:15px}.take svg{height:30px}.memo{font-size:13px;min-width:48px;padding:2px 4px}.memo b{font-size:13px}.night{font-size:14px;padding:4px 7px}}
+@media (prefers-reduced-motion:reduce){#beam .fly{animation:none}}

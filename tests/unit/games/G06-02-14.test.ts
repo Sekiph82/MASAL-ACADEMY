@@ -364,3 +364,29 @@ describe(`${ID} masa geçitlerinde nesnede seçim`, () => {
     for (const t of at(1, 3).tasks.filter((x: any) => !['rays', 'sign'].includes(x.kind))) expect(R.objects(t)).toEqual([]);
   });
 });
+
+describe(`${ID} ışın cümlesi, oklar ve kural aynı sonucu söyler`, () => {
+  const win: any = { GAME_RULES: R };
+  new Function('window', readFileSync(join(dir, 'game', 'draw.js'), 'utf8'))(win);
+  const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+  const up = (s: string) => s[0].toLocaleUpperCase('tr-TR') + s.slice(1);
+  const color = (c: string) => tr[`color.${c}`].toLocaleLowerCase('tr-TR');
+  const all = Object.keys(R.COLORS).flatMap((surface) => ['kirmizi', 'yesil', 'mavi', 'beyaz'].map((lamp) => [surface, lamp]));
+  it.each(all)('%s taş, %s fener', (surface, lamp) => {
+    const v = win.RENK_DRAW.verdict(surface, lamp), back: number[] = R.look(surface, lamp), inn: number[] = R.COLORS[lamp];
+    const text: string = tr[v.key].replace('{Color}', up(color(v.color))).replace('{color}', color(v.color)).replace('\n', ' ');
+    const out = R.BASIC.filter((_: string, i: number) => back[i]), eaten = R.BASIC.filter((_: string, i: number) => inn[i] && !back[i]);
+    expect(v.out).toEqual(out);
+    expect(v.eaten).toEqual(eaten);
+    // Oklar yalnız yansıyan ışığın renginde; yansıma yoksa ok yok.
+    expect(v.arrows.length > 0).toBe(R.seen(surface, lamp));
+    for (const c of v.arrows) expect(R.COLORS[c]).toEqual(back);
+    // Cümle: yansıyan ışığın adını söyler; bir kısmı soğurulduysa onu da söyler.
+    expect(text).toContain(up(color(out.length ? R.nameOf(back) : lamp)) + ' ışık');
+    expect(text.includes('yansıdı')).toBe(out.length > 0);
+    expect(text.includes('öbür renkler soğuruldu')).toBe(out.length > 0 && eaten.length > 0);
+    expect(text.includes('kapkara')).toBe(out.length === 0);
+    expect(text.startsWith('Beyaz ışık yansıdı')).toBe(surface === 'beyaz' && lamp === 'beyaz');
+    expect(text.startsWith('Beyaz ışık soğuruldu')).toBe(surface === 'siyah' && lamp === 'beyaz');
+  });
+});

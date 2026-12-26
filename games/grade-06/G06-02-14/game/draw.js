@@ -7,6 +7,15 @@
   const paintOf = (c) => ({ siyah: '#17151d', beyaz: '#f5f3ee', kirmizi: '#e02b20', yesil: '#1fa84c', mavi: '#2757e6' })[c] || css(R.COLORS[c]);
   const DIM = '#0b0912';
   // Işın kartı: fenerden gelen ışınlar yüzeye düşer; yansıyan göze gider, soğurulan yüzeyde biter.
+  // Taşa ışık vurunca ne söylenir ve hangi oklar çizilir: etiket de ok da aynı R.look() sonucundan çıkar.
+  // key: hepsi yansıdı / bir kısmı soğuruldu / hepsi soğuruldu. color: cümlede adı geçen ışık. arrows: dışarı giden oklar.
+  function verdict(surface, lamp) {
+    const back = R.look(surface, lamp), out = R.BASIC.filter((_, i) => back[i]), eaten = R.BASIC.filter((c, i) => R.COLORS[lamp][i] && !back[i]);
+    const tone = out.length ? R.nameOf(back) : null;
+    return { key: !out.length ? 'beam.none' : eaten.length ? 'beam.part' : 'beam.back', color: tone || lamp, out, eaten, arrows: tone ? [tone, tone, tone] : [] };
+  }
+  const LETTER = ['K', 'Y', 'M'];
+  const letter = (x, y, i) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="${RAY[i][0]}" stroke-width="3"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="800" fill="#1b1830">${LETTER[i]}</text>`;
   function rays(surface, lamp, label) {
     const inn = R.COLORS[lamp], back = R.look(surface, lamp), on = [0, 1, 2].filter((i) => inn[i]), shown = back.some(Boolean); let s = '';
     on.forEach((i, k) => {
@@ -14,6 +23,8 @@
       s += `<path d="M66 40L${x} ${y}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
       s += back[i] ? `<path d="M${x} ${y}L${x + 104} 46" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 0"/><path d="M${x + 100} 60l6-16-16 6" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : `<circle cx="${x}" cy="${y + 13}" r="9" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="5 4"/>`;
     });
+    // Işık yalnız renkle anlatılmaz: her ışın gittiği yerde harfiyle yazılır (K kırmızı, Y yeşil, M mavi).
+    on.forEach((i, k) => { const x = 170 + (k - (on.length - 1) / 2) * 34; s += back[i] ? letter(x + 73, 73, i) : letter(x, 149, i); });
     const lampFill = inn.every(Boolean) ? '#fff' : RAY[inn.indexOf(1)][0];
     return `<svg viewBox="0 0 340 190" role="img" aria-label="${label}"><rect width="340" height="190" rx="18" fill="#1b1830"/><path d="M80 128h180l22 26q4 14-14 14H72q-18 0-14-14z" fill="${paintOf(surface)}" stroke="#ffffff66" stroke-width="2"/>${s}<circle cx="52" cy="34" r="19" fill="${lampFill}"/><path d="M42 10h20M46 55h12" stroke="#f0c56a" stroke-width="6" stroke-linecap="round"/><g transform="translate(300 34)"><path d="M-27 0Q0-25 27 0 0 25-27 0z" fill="#fff"/><circle r="9" fill="${shown ? '#3b2a7a' : '#8b87a0'}"/></g></svg>`;
   }
@@ -54,7 +65,7 @@
     s += dark && !party ? `<rect width="${w}" height="${h}" fill="${DIM}"/>` : `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5b7be0"/><stop offset=".45" stop-color="#f3b8a8"/><stop offset="1" stop-color="#3d3a72"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#sky)"/><path d="M0 ${h * .45}Q${w * .2} ${h * .2} ${w * .36} ${h * .45}T${w * .7} ${h * .4}T${w} ${h * .36}V${h}H0z" fill="#4b3f8f"/>`;
     if (party) { bulbs(); s += piril(Math.max(80, w * .08), h * .53, Math.max(.9, Math.min(1.5, h / 520))); return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots }; }
     const hare = t.sneak ? cloaked : piril, road = Math.min(view.width * .5, 640), k0 = Math.max(.7, Math.min(1.15, H / 420)), aside = () => hare(Math.max(60, cx - road * .62 - 40), bottom - 8, k0); if (!dark) s += `<path d="M${cx - road * .62} ${h}L${cx - road * .5} ${top}H${cx + road * .5}L${cx + road * .62} ${h}z" fill="${['path', 'clue', 'lamp', 'rays'].includes(t.kind) ? '#17122e' : '#9bc53d'}"/>`;
-    if (t.kind === 'clue') { const n = t.rows.length, rh = H / n; t.rows.forEach((row, i) => row.stones.forEach((c, k) => { const x = cx + (k - 1) * road * .31, y = bottom - rh * (i + .5), a = road * .26, b = Math.min(rh * .7, 96); s += slab(x, y, a, b, col(c)); spots[`name-${i}-${k}`] = { x, y, w: a, h: b, c }; })); }
+    if (t.kind === 'clue') { const n = t.rows.length, rh = H / n; t.rows.forEach((row, i) => row.stones.forEach((c, k) => { const x = cx + (k - 1) * road * .31, y = bottom - rh * (i + .5), a = road * .26, b = Math.min(rh * .56, 96), own = S.step === 'crossed' && R.look(c, t.picks[i]); s += slab(x, y, a, b, own ? (own.some(Boolean) ? css(own) : DIM) : col(c)); spots[`name-${i}-${k}`] = { x, y, w: a, h: b, c }; })); }
     if (t.kind === 'path') {
       const n = t.rows.length, rh = H / n, at = (i, k) => ({ x: cx + (k - 1) * road * .31, y: bottom - rh * (i + .5) }), passed = t.picks.filter((v) => v !== null).length;
       const fell = S.step === 'missed' ? r : null;
@@ -84,8 +95,8 @@
       return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
     if (t.kind === 'ice') { const am = t.options.map((o) => R.amount(o, t.lamp)), mx = Math.max(...am); t.options.forEach((c, i) => { const x = cx + (i - 1) * road * .36, a = road * .28, full = H * .5, b = night ? full * (1 - .85 * am[i] / mx) : full, y = bottom - 20 - b / 2; s += slab(x, y, a, b, '#bfe8fb') + slab(x, y - b / 2 + 14, a * 1.08, 40, col(c), 'stroke="#ffffff55"'); spots['cloth-' + c] = { x, y: bottom - 20 - full / 2, w: a, h: full }; }); }
-    if (t.kind === 'sign') { const y = top + H * .5, a = Math.min(view.width * .32, 400), b = Math.min(H * .55, 190), k = b / 190; t.rows.forEach((row, r) => { const mx = cx + (r ? 1 : -1) * a * .55; const done = S.result?.ok && S.step !== 'gate'; s += slab(mx, y, a, b, done ? paintOf(t.picks[r]) : col('beyaz')); row.arrows.forEach((c, i) => { const d = i ? 1 : -1, x = mx + d * a * .04; s += `<path d="M${x} ${y - 16 * k}h${d * a * .22}v${-26 * k}l${d * a * .18} ${42 * k} ${d * -a * .18} ${42 * k}v${-26 * k}h${d * -a * .22}z" fill="${done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : paintOf(c)) : col(c)}"/>`; spots[`name-${r}-${i}`] = { x: mx + d * a * .25, y: y - b / 2 + 2, w: 90, h: 30, c }; }); spots[`name-${r}-t`] = { x: mx, y: y + b / 2 - 4, w: 90, h: 30, label: r + 1 }; }); }
+    if (t.kind === 'sign') { const y = top + H * .5, a = Math.min(view.width * .32, 400), b = Math.min(H * .55, 190), k = b / 190; t.rows.forEach((row, r) => { const mx = cx + (r ? 1 : -1) * a * .55; const done = S.result && (S.step === 'crossed' || S.step === 'missed'); s += slab(mx, y, a, b, done ? paintOf(t.picks[r]) : col('beyaz')); row.arrows.forEach((c, i) => { const d = i ? 1 : -1, x = mx + d * a * .04; s += `<path d="M${x} ${y - 16 * k}h${d * a * .22}v${-26 * k}l${d * a * .18} ${42 * k} ${d * -a * .18} ${42 * k}v${-26 * k}h${d * -a * .22}z" fill="${done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : paintOf(c)) : col(c)}"/>`; spots[`name-${r}-${i}`] = { x: mx + d * a * .25, y: y - b / 2 + 2, w: 90, h: 30, c }; }); spots[`name-${r}-t`] = { x: mx, y: y + b / 2 - 4, w: 90, h: 30, label: r + 1 }; }); }
     return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
   }
-  window.RENK_DRAW = { rays, split, plain, paintOf, RAY };
+  window.RENK_DRAW = { verdict, rays, split, plain, paintOf, RAY };
 })();
