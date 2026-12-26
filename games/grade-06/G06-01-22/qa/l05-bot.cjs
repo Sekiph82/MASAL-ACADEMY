@@ -1,78 +1,98 @@
-// L05 “yalnız ekranda görünen” çözücü: bir çocuğun yaptığı gibi cümleyi anlar, salona bakar, kartı ve
-// defteri okur. Oyun durumuna bakmaz; girdi ekrandaki yazılar ve nesnelerdir (tarayıcıda DOM'dan, birim
-// testte sahne modelinden kurulur). Girdi: { worry, actors:[{id,name,injured,ball,bottle,number,zone,selected}],
-// defense:[bölge], duty:{balls,water} (ad), zone ve measure (panodaki), ids:Set(şu an dokunulabilen),
-// rows:[{id,zone,value}], counted:'basket'|'rim'|'time', notes:[yazı], table:[{id,counts}] }. selected = panoda “kim”.
+// L05 “yalnız ekranda görünen” çözücü: bir çocuğun yaptığı gibi tartışmadaki cümleleri anlar, salona ve
+// deftere bakar. Oyun durumuna bakmaz; girdi ekrandaki yazılar ve nesnelerdir (tarayıcıda DOM'dan, birim
+// testte sahne modelinden kurulur). Cümleyi anlamak = cümlenin hangi anlama geldiğini bilmek: sözlük
+// çeviri dosyasından kurulur. Girdi: { actors:[{id,name,injured,ball,bottle,number,zone,selected,score}],
+// claims:[{id,text}], defense:[bölge], duty:{balls,water} (ad), zone ve measure (panodaki), ids:Set (şu an
+// dokunulabilen), pages:[{zone,measure,rows:[{id,v}]}]|null (defter kapalıysa null), table:[{id,counts}] }.
 (() => {
   const ZONES = ['far', 'line', 'near'];
   const TALL = ['sirik', 'komur', 'diken', 'zipir'];
-  const measureOf = (text) => (/çembere/i.test(text) ? 'rim'
-    : /fileden|puan|sayı yapar|sayı getir/.test(text) ? 'basket'
-      : /oyalanmadan|hızlı|çabuk|saniyede/.test(text) ? 'time' : null);
-  const zoneOfText = (text) => (/Uzaktan/i.test(text) ? 'far' : /Faul|Çizgiden/.test(text) ? 'line' : /pota dib/i.test(text) ? 'near' : null);
-  const openOf = (v) => ZONES.find((z) => !v.defense.includes(z));
+  const FITS = { far: ['far'], line: ['line'], near: ['near'], fl: ['far', 'line'], ln: ['line', 'near'] };
+  /** Çeviri dosyasından “cümle → anlam”. */
+  function lexicon(tr) {
+    const out = [];
+    for (const [k, text] of Object.entries(tr)) {
+      let m;
+      const re = () => new RegExp(`^${text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{n}', '(\\d+)')}$`);
+      if ((m = k.match(/^h\.c\.z\.(\w+)\.\d+$/))) out.push({ re: re(), fits: FITS[m[1]] });
+      else if ((m = k.match(/^h\.c\.m\.(\w+)\.\d+$/))) out.push({ re: re(), measure: m[1] });
+      else if (/^h\.c\.third\./.test(k)) out.push({ re: re(), third: true });
+      else if ((m = k.match(/^h\.a\.(\w+)\.\d+\.\d+$/))) out.push({ re: re(), look: m[1] });
+    }
+    return out;
+  }
+  /** Konuşulanların anlamı: { look, n, fits, measure, a, b }. */
+  function read(lex, claims) {
+    const out = {};
+    for (const c of claims) {
+      const e = lex.find((x) => x.re.test(c.text));
+      if (!e) throw new Error(`anlaşılmayan söz: ${c.text}`);
+      if (e.fits) { out.fits = e.fits; out.a = c.id; }
+      if (e.measure) { out.measure = e.measure; out.b = c.id; }
+      if (e.look) { out.look = e.look; (out.speakers ??= []).push(c.id); const n = c.text.match(e.re)[1]; if (n) out.n = Number(n); }
+    }
+    return out;
+  }
+  const winner = (rows, measure) => (rows[0].v === rows[1].v ? null : (measure === 'time' ? rows[0].v < rows[1].v : rows[0].v > rows[1].v) ? rows[0].id : rows[1].id);
 
-  function solve(v) {
-    const { worry, actors, ids } = v;
+  function solve(v, lex) {
+    const { actors, ids } = v;
     const healthy = actors.filter((a) => !a.injured).map((a) => a.id);
     /** Panodaki “kim” istenen listeye getirilir: fazlası silinir, eksiği yazılır. */
     const gather = (want) => {
       const extra = actors.find((a) => a.selected && !want.includes(a.id)), missing = want.find((p) => !actors.find((a) => a.id === p).selected);
       return extra ? `sel-${extra.id}` : missing ? `sel-${missing}` : null;
     };
-    const coach = (who) => gather([who]) || 'coach';
-    const open = openOf(v);
-    if (ids.has('note-0')) {
-      const zone = v.rows[0].zone, one = v.rows.length === 1 ? actors.find((a) => a.id === v.rows[0].id).name : null;
-      return `note-${v.notes.findIndex((n) => measureOf(n) === v.counted && zoneOfText(n) === zone && (one ? n.includes(one) : !actors.some((a) => n.includes(a.name))))}`;
-    }
-    if ([...ids].some((i) => i.startsWith('num-'))) return `num-${v.rows[0].value}`;
-    if ([...ids].some((i) => i.startsWith('line-'))) {
-      const best = v.rows.reduce((m, r) => ((v.counted === 'time' ? r.value < m.value : r.value > m.value) ? r : m), v.rows[0]);
-      return `line-${best.id}`;
-    }
+    if (ids.has('raced')) return 'raced';
     if (v.table) { // son hücum: boş yerin sütununda, oynayabilenlerin en iyisi
-      const k = ZONES.indexOf(open);
+      const open = ZONES.find((z) => !v.defense.includes(z)), k = ZONES.indexOf(open);
       const best = v.table.filter((r) => healthy.includes(r.id)).reduce((m, r) => (r.counts[k] > m.counts[k] ? r : m));
       return gather([best.id]) || (v.zone === open ? 'run' : `spot-${open}`);
     }
-    if (/en uzunu/.test(worry)) return coach(TALL.find((p) => healthy.includes(p)));
-    if (/en ufağı/.test(worry)) return coach(TALL.filter((p) => healthy.includes(p)).at(-1));
-    if (/top tutan/.test(worry)) return coach(actors.find((a) => a.ball).id);
-    if (/su şişesi/.test(worry)) return coach(actors.find((a) => a.bottle).id);
-    const number = worry.match(/(\d+) numaralı/);
-    if (number) return coach(actors.find((a) => a.number === Number(number[1])).id);
-    if (/topları kim/.test(worry)) return coach(actors.find((a) => a.name === v.duty.balls).id);
-    if (/suyu kim/.test(worry)) return coach(actors.find((a) => a.name === v.duty.water).id);
-    // geriye antrenman isteyen dertler kalır
-    const holder = /Topu tutan arkadaş/.test(worry) ? actors.find((a) => a.ball) : null;
-    const who = holder ? [holder.id] : healthy, measure = measureOf(worry);
-    if (ids.has('stop')) { // yardımcının antrenmanı: panodaki soru salona uyuyorsa sürsün, uymuyorsa dursun
-      return gather(who) || v.zone !== open || v.measure !== measure ? 'stop' : 'letrun';
+    const said = read(lex, v.claims);
+    if (ids.has('tie')) return winner(v.shooters.map((id) => ({ id, v: actors.find((a) => a.id === id).score })), v.counted) ? `line-${winner(v.shooters.map((id) => ({ id, v: actors.find((a) => a.id === id).score })), v.counted)}` : 'tie';
+    if (said.look) {
+      const by = {
+        tall: () => TALL.find((p) => healthy.includes(p)), small: () => TALL.filter((p) => healthy.includes(p)).at(-1),
+        ball: () => actors.find((a) => a.ball).id, bottle: () => actors.find((a) => a.bottle).id,
+        num: () => actors.find((a) => a.number === said.n).id,
+        balls: () => actors.find((a) => a.name === v.duty.balls)?.id, water: () => actors.find((a) => a.name === v.duty.water)?.id,
+      };
+      const target = by[said.look]();
+      if (!target) return 'open-list';
+      return gather([target]) || 'coach';
     }
-    return gather(who) || (v.zone !== open ? `spot-${open}` : v.measure !== measure ? `m-${measure}` : 'run');
+    // atış kavgası: savunmanın durmadığı, söze uyan yer; önce defterde hazır sayfa aranır
+    const zone = said.fits.find((z) => !v.defense.includes(z)), who = [said.a, said.b];
+    if (!v.pages) return 'open-book';
+    const i = v.pages.findIndex((p) => p.zone === zone && p.measure === said.measure && p.rows.every((r) => who.includes(r.id)));
+    if (i >= 0) return `note-${i}-${winner(v.pages[i].rows, said.measure) || 'eq'}`;
+    return gather(who) || (v.zone !== zone ? `spot-${zone}` : v.measure !== said.measure ? `m-${said.measure}` : 'run');
   }
 
   /** Kural durumundan ekranda görülenler (birim test ve tarif ölçümü için). */
   function viewOf(R, tr, S) {
-    const H = R.season.hall, sc = H.scene(S), h = S.h;
-    const text = (o) => { const out = (tr[o.key] || o.key).replace(/\{(\w+)\}/g, (_, k) => { const x = (o.vars || {})[k]; return String(x).startsWith('s.') ? tr[x] : x; }); return out; };
-    const book = sc.book;
+    const H = R.season.hall, sc = H.scene(S), h = S.h, st = S.task.steps[0];
+    const text = (o) => (tr[o.key] || o.key).replace(/\{(\w+)\}/g, (_, k) => String((o.vars || {})[k]));
+    const counted = h.ran?.measure;
     return {
-      worry: text(sc.worry),
-      actors: sc.players.map((p) => ({ ...p, name: R.nameOf(p.id), zone: S.task.steps[0].kind === 'book' ? null : h.plan[p.id] || null, selected: h.who.includes(p.id) })),
+      actors: sc.players.map((p) => {
+        const row = h.phase === 'read' && h.ran?.rows.find((r) => r.p === p.id);
+        return { ...p, name: R.nameOf(p.id), zone: h.plan[p.id] || null, selected: h.who.includes(p.id), score: row ? H.value(row.shots, counted) : undefined };
+      }),
+      claims: sc.claims.map((c) => ({ id: c.p, text: text(c) })),
+      shooters: h.phase === 'read' ? h.ran.rows.map((r) => r.p) : [],
+      counted,
       defense: sc.defense,
       duty: { balls: R.nameOf(sc.duty.balls), water: R.nameOf(sc.duty.water) },
       zone: h.zone,
       measure: h.measure,
       ids: new Set(R.actions(S).map((a) => a.id)),
-      rows: book ? book.rows.map((r) => ({ id: r.p, zone: r.zone, value: H.value(r.shots, book.measure) })) : [],
-      counted: book?.measure,
-      notes: sc.notes ? sc.notes.map(text) : [],
+      pages: sc.pages && st.kind !== 'match' ? sc.pages.map((p) => ({ zone: p.z, measure: p.m, rows: p.rows.map((r) => ({ id: r.p, v: r.v })) })) : null,
       table: sc.table ? sc.table.map((r) => ({ id: r.p, counts: r.counts })) : null,
     };
   }
 
-  if (typeof module !== 'undefined') module.exports = { solve, viewOf, measureOf, zoneOfText };
-  else window.L05_BOT = { solve, measureOf, zoneOfText };
+  if (typeof module !== 'undefined') module.exports = { solve, viewOf, lexicon, read, winner, FITS };
+  else window.L05_BOT = { solve, lexicon, read };
 })();

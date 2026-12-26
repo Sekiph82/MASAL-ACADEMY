@@ -81,7 +81,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   await shot('04-kayit');
   const audit = () => page.evaluate(() => {
     const out = [];
-    const vis = [...document.querySelectorAll('button[data-ga-action], #mute, #mapOpen')].filter((e) => e.checkVisibility());
+    const vis = [...document.querySelectorAll('button[data-ga-action], #mute, #mapOpen')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
     for (const e of vis) {
       e.scrollIntoView({ block: 'nearest' });
       const r = e.getBoundingClientRect(), id = e.dataset.gaAction || e.id;
@@ -168,6 +168,8 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       // sürüklemeden hemen sonraki ilk dokunuş kaybolmamalı
       await firstTap(`${st.sig}: ${kind} sürüklemesinden sonra`);
     } else {
+      // L05: defter kapalıyken sayfa düğmesi yoktur
+      if (st.k === 'hall' && kind === 'note') { await page.locator('.bookbtn').first().waitFor({ state: 'visible', timeout: 20000 }); if (!(await page.locator(sel).count())) await page.tap('.bookbtn'); }
       await page.tap(sel, { timeout: 20000 }).catch(async (e) => {
         console.log('TAKILDI', st, errors, await page.evaluate(() => [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction)));
         throw e;

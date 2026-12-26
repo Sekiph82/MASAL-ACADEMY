@@ -119,7 +119,7 @@ Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanc
 
 | Bölüm | Çocuğun işi | Maç (o bölümün verisiyle) |
 |---|---|---|
-| L05 | salonu oku (sargılı oyuncu, rakip savunma, koçun derdi), soruyu koçun panosunda üç parçadan kur (kim, nereden, ne sayılsın), dene, deftere bak; antrenman gerekmiyorsa koça söyle; yardımcının antrenmanını durdurup onar; dolu defterin hangi derde cevap verdiğini seç | maçta yalnız kim ve nereden, rakip koşarken; karar deftere bakarak verilir |
+| L05 | takımdaki tartışmanın nasıl biteceğine karar ver: bakarak, dolu defterden ya da iki oyuncuyu attırarak (kim, nereden, ne sayılsın) | maçta yalnız kim ve nereden, rakip koşarken; karar deftere bakarak verilir |
 | L06 | yardımcının planındaki bozuk yeri düzelt; defter kuralını seç | planı onar, defterle atıcı seç |
 | L07 | rakibin atışını deftere işle; savunmacıları bölgeye koy ya da savunmayı yay | son hücumda rakibi savun (ayrı atış adımı yok) |
 | L08 | serileri nokta olarak sütunlara as; taç (tepe değer) ve bant (açıklık) koy | iki nokta grafiğini kurup tepe değeri büyük olanı seç |
@@ -128,25 +128,26 @@ Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanc
 
 ### L05 kararları (`game/hall5.js`)
 
-Koşullar cümlede yazmaz, sahneden gelir: yer = rakip savunmacıların boş bıraktığı yer; sayılacak şey = koçun derdinden çıkar (dert, tabela düğmelerinin sözünü kullanmaz ve tek ölçüye uyar); oyuncular = kenardaki durumları (sargılı olan oynayamaz). İlk antrenman görevinde savunmacının bloğu bir kez gösterilir.
+Her görev bir tartışmayla açılır; açılış türü belli etmez. İki oyuncu iddialaşır, yarı yarıya üçüncü biri de lafa girer (tarafı değildir). Koçun yönergesi her görevde aynıdır. Çocuk üç yoldan birini seçer: **bakıp söyler**, **defteri açıp sayfadan okur** ya da **iki kişiyi attırır**. Üçü de her görevde açıktır; her görevde dört sayfalık bir defter vardır.
 
-Yedi görev; sırası her açılışta karışır (maç sonda):
+Altı iddia görevi (sırası her açılışta karışır) ve sonda son hücum:
 
-| Tür | Çocuğun işi | Cevabı değişen şey | Dokunuş |
+| Tür (ekranda yazmaz) | Ne zaman | Çocuğun işi | Dokunuş |
 |---|---|---|---|
-| Bakış | boya, eldeki topa ya da şişeye bak, koça söyle | kimin sargılı olduğu, kimin elinde ne olduğu | 2 |
-| Hazır bilgi | forma numarasına ya da “Bugünün işleri” listesine bak, koça söyle | numaralar, liste | 2 (liste açılırsa 3) |
-| Tek oyuncu | top tutanı yaz, yeri ve sayılacak şeyi seç, işaretleri say | oyuncu, yer, ölçü, sayı | 5 |
-| Deneme | oynayabilen herkesi yaz, yeri ve sayılacak şeyi seç, defterden söyle | sargılılar, yer, ölçü | 6–7 |
-| Onarım | yardımcının antrenmanı sağlamsa sürdür, bozuksa durdur ve panodaki yanlış parçayı düzelt | yarı yarıya sağlam; kusur yer, ölçü ya da oyuncular | 2 / 4 |
-| Dolu defter | defterin cevap verdiği notu seç | dört not iki yer × iki ölçü; defter yarı yarıya tek oyuncunun, o zaman adlı iki not da onu anar | 1 |
-| Son hücum | antrenman tablosundan oyuncuyu ve yeri seç | sargılılar, boş yer, tablo; üçte bir eşitlik | 3 |
+| A · bakınca biter (2) | boy, top, şişe, forma, duvardaki liste | haklı olanı seç (konuşan biri ya da bir üçüncü), “Haklı: …” | 2 (liste gerekiyorsa 3) |
+| B · defterde yazıyor (2) | aynı yer, aynı sayılan şey, aynı iki ad | defteri aç, doğru sayfada kazananı ya da “Eşit”i seç | 2 |
+| C · atış gerek (2) | defterdeki sayfalar bir yönden tutmuyor | iki tartışanı seç, yeri ve ölçüyü kur, düdük; skoru oku | 7–8 |
+| Son hücum | | antrenman tablosundan oyuncu ve yer | 3 |
 
-**Koçun panosu (kazanım 5.1 a, b, c).** Soru hazır kart olarak verilmez. Üç parça boş gelir: KİM (oyuncuya dokununca adı yazılır ve sahaya koşar), NEREDEN (yerdeki noktaya dokununca), NE SAYILSIN (panodaki üç düğme). Parçalar tamamlanınca pano soruyu cümle olarak yazar. Aynı şey iki kez girilmez; hiçbir parça kendiliğinden dolmaz. Eksik parçayla düdük çalmaz, hangi parçanın boş olduğu söylenir. Yanlış parça sahada sınanır ve hata kodu yazar.
+**Sözler.** Yer birinin, ölçü ötekinin sözünden çıkar (yer başına en az 10, ölçü başına 8 cümle). Bir kısmı iki yere uyar (“geriden”, “iki sayılık”): savunma birini kapatır, salona bakmak gerekir. Hiçbir cümle düğme yazısını yinelemez.
 
-**Son hücumda dürüstlük.** Yargılanan karardır (sağlam oyuncu, boş yer, tabloda en yüksek sayı; eşitlikte ikisi de). Topun girip girmemesi oyuncunun 10’daki sayısına göre rastgeledir: doğru karar ıskalayabilir, puan ya da ustalık kaybettirmez.
+**Defter.** Her özellik (yer, sayılan şey, ikili) dört sayfada ikişer kez geçer; cevabı olan ve olmayan defter aynı biçimdedir.
 
-**Güldüren ve bir tur daha istetecek şey.** Atışta hayvanın başında kısa ses balonu (“Cup!”, “Tınn!”, “Ups!”), savunmada “Hop! Geçemez!”; yazılan oyuncu zıplayarak koşar, savunmacı yarım adım geri ve yana çekilir; doğru işte takım ve kenar zıplar, koçun yüzü güler, yanlışta yüzünü buruşturur. Hareket azaltma açıkken koşu, zıplama ve uçuş yoktur. Bu, gerçek çocukla denenmedi.
+**Atışma.** İkisi sırayla atar, başlarındaki sayı büyür; yarı yolda “kim kazanır?” diye sorulur (puan yok, geçilebilir). Yarı yol, tahmin ve skor kayda yazılır; kapatılıp açılınca oradan sürer. İlk atışma ağır, sonrakiler hızlıdır; “Sonuca atla” her an vardır. Hareket azaltma açıkken tartışma durağan gösterilir, sayaç adım adım artar. “Az atış yanıltır” yalnız yarıda öndeki sonunda geçildiyse söylenir; 10 atışın “hep böyle” demek olmadığı için iletiler “bu 10 atışta” der.
+
+**Son hücumda dürüstlük.** Tabloda bu bölümde gerçekten atılmış atışlar kullanılır (★). Yargılanan karardır (sağlam oyuncu, boş yer, tabloda en yüksek sayı; eşitlikte ikisi de); topun girip girmemesi 10’daki sayıya göre rastgeledir.
+
+Sonraki turda (henüz yok): tek oyuncunun kendi hakkındaki iddiası (D), herkes hakkındaki iddia ve “Takımı çağır” (E), koçun bozuk kurduğu soruyu onarma (F). Gerçek çocukla denenmedi.
 
 Eski L05 kaydı (bölüm ortası) ilk görevden başlar; görülmemiş görev ustalığa sayılmaz.
 

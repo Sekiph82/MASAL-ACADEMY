@@ -164,11 +164,11 @@
   const worldPerPx = (id) => (R.COURT.floorY - P[id].y) / (ART[id]?.ready.hy || 370);
   const feetX = (id) => P[id].x - ((ART[id]?.ready.hx || 220) - (ART[id]?.ready.cx || 110)) * worldPerPx(id);
   /** Oyuncuyu ekran konumuna çizer; lean = geri yaslanma (radyan), lift = zıplama (piksel). */
-  function drawPlayer(id, x, pose, k, lean = 0, lift = 0, back = 0) {
+  function drawPlayer(id, x, pose, k, lean = 0, lift = 0, back = 0, flip = false) {
     const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = view.floor + 2 - back; // back: arka sıra
     g.fillStyle = 'rgba(40,20,5,.22)'; g.beginPath(); g.ellipse(x, feet - 4, m ? m.w * k * 0.3 : 30, 9 * view.s, 0, 0, 7); g.fill();
     const breath = quick() || flight || drag ? 0 : Math.sin(now / 480 + x) * 0.012;
-    g.save(); g.translate(x, feet - lift); g.rotate(lean);
+    g.save(); g.translate(x, feet - lift); g.rotate(lean); if (flip) g.scale(-1, 1);
     if (ok(img) && m) g.drawImage(img, -m.cx * k, -m.h * k * (1 + breath), m.w * k, m.h * k * (1 + breath));
     else { g.fillStyle = '#f28c28'; g.fillRect(-20, -80, 40, 80); }
     g.restore();
@@ -961,7 +961,7 @@
 
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
   hallView = window.TM_HALL_VIEW({ R, K: () => K, api: { step: (id) => api.step(id) }, t, el, btn, face, board, controls, world, coach, g, sx, sy,
-    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, words, legal: () => legal, draw: () => draw(), render: () => render() });
+    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, still: () => reduced.matches && !params.has('fast'), words, legal: () => legal, draw: () => draw(), render: () => render() });
   function place() {
     const top = coach.offsetHeight + 12;
     board.style.top = `${top}px`;

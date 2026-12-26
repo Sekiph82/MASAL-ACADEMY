@@ -1,5 +1,5 @@
-// L05 “Koçun derdi”: gerçek dokunuş ve sürüklemeyle iki boyda oynanır. Her görevde önce o görevin her yanlış
-// yolu (her hata kodu) denenir, sonra görev doğru çözülür. Karar veren yalnız ekrandakileri okur (l05-bot.cjs:
+// L05 “Koçun derdi”: gerçek dokunuş ve sürüklemeyle iki boyda oynanır. Her türde (bakınca / defterden / atışla /
+// son hücum) önce her yanlış yol (her hata kodu) denenir, sonra görev doğru çözülür. Karar veren yalnız ekrandakileri okur (l05-bot.cjs:
 // yazılar ve ekran okuyucu adları); oyun durumu yalnız sonucu denetlemek için okunur.
 // Kullanım (depo kökünden, sira.sh browser ile): node games/grade-06/G06-01-22/qa/l05.mjs [tohum…]
 import { createServer } from 'node:http';
@@ -31,6 +31,7 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=${seed}&mute`);
   await page.waitForFunction(() => window.__GA__);
   await page.addScriptTag({ content: readFileSync(join(import.meta.dirname, 'l05-bot.cjs'), 'utf8') });
+  await page.evaluate(async () => { window.__lex = window.L05_BOT.lexicon(await (await fetch('i18n/tr.json')).json()); });
   await page.evaluate(() => { const S = window.__GA__.snapshot(); const x = JSON.parse(JSON.stringify(window.__GA__.state())); x.unlocked = 4; window.GAME_RULES.jumpTo(x, 4); window.__GA__.restore({ ...S, ...x, events: [] }); });
   await page.waitForTimeout(600);
   let n = 0, taps = 0, drags = 0;
@@ -45,12 +46,12 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       if (!e.contains(hit)) out.push(`örtülü ${id} <- ${hit?.className || hit?.id}`);
     }
     const box = (s) => [...document.querySelectorAll(s)].map((e) => [e.className || e.id, e.getBoundingClientRect()]);
-    const solid = box('#coach, .counter, .nbook, .pboard, .qboard, .tocoach, .wallist, .notes, #controls button');
+    const solid = box('#coach, .counter, .nbook, .pboard, .qboard, .claims, .guessq, .mine, .tocoach, .wallist, #controls button');
     for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
       const [a, p] = solid[i], [b, q] = solid[j];
       if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`üst üste ${a} / ${b}`);
     }
-    for (const e of document.querySelectorAll('.nbook, .pboard, .qboard, .qline, .wallist, #coach')) if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) out.push(`sığmayan ${e.className || e.id}`);
+    for (const e of document.querySelectorAll('.nbook, .pboard, .qboard, .qline, .wallist, .claim, .page, .pbtn, #coach')) if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) out.push(`sığmayan ${e.className || e.id}`);
     return out;
   });
   const shot = async (name, check = true) => {
@@ -59,42 +60,55 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
   };
   const once = async (name, check) => { if (!shotDone.has(name)) { shotDone.add(name); await shot(name, check); } };
   const state = () => page.evaluate(() => { const S = window.__GA__.state(); const x = S.task.steps[0]; return { li: S.li, ti: S.ti, go: S.waitGo, kind: x.kind, x, h: S.h, fb: S.feedback, failed: !!S.task.failed, mastery: S.mastery }; });
+  /** Defterde bir kez okunan sayfalar akılda kalır (defter kapalıyken de). */
+  let memory = null;
+  const view = async () => {
+    const v = await screen(), key = JSON.stringify([v.claims, v.defense]);
+    if (v.pages) memory = { key, pages: v.pages };
+    else if (memory?.key === key) v.pages = memory.pages;
+    return v;
+  };
   /** Yalnız ekrandan okunan görünüm. */
-  const view = () => page.evaluate((ZONE) => {
+  const screen = () => page.evaluate((ZONE) => {
     const names = { Diken: 'diken', 'Sırık': 'sirik', 'Kömür': 'komur', 'Zıpır': 'zipir' };
     const zoneOf = (t) => ZONE[Object.keys(ZONE).find((z) => t.includes(z))];
+    const measureOf = (t) => (t.includes('Sepete') ? 'basket' : t.includes('Çembere') ? 'rim' : 'time');
     const actors = [...document.querySelectorAll('.actor')].map((e) => {
       const label = e.getAttribute('aria-label'), name = label.split(':')[0], seen = label.slice(label.lastIndexOf('(') + 1, -1).split(', ');
-      const at = seen.find((s) => s.endsWith(' noktasında'));
-      return { id: names[name], name, injured: seen.includes('sakat'), ball: seen.includes('top elinde'), bottle: seen.includes('elinde şişe'), number: Number(seen.find((s) => s.startsWith('forma ')).slice(6)), zone: at ? zoneOf(at) : null, selected: e.getAttribute('aria-pressed') === 'true' };
+      const at = seen.find((s) => s.endsWith(' noktasında')), score = seen.find((s) => s.startsWith('skor '));
+      return { id: names[name], name, injured: seen.includes('sakat'), ball: seen.includes('top elinde'), bottle: seen.includes('elinde şişe'), number: Number(seen.find((s) => s.startsWith('forma ')).slice(6)), zone: at ? zoneOf(at) : null, selected: e.getAttribute('aria-pressed') === 'true', score: score ? Number(score.slice(5)) : undefined };
     });
     const duty = {};
     for (const s of document.querySelectorAll('.wallist span')) { const [job, who] = s.textContent.split(': '); duty[job === 'Toplar' ? 'balls' : job === 'Su' ? 'water' : 'vests'] = who; }
-    const head = document.querySelector('.nhead b')?.textContent || '';
-    const counted = head.includes('sepet') ? 'basket' : /çembere/i.test(head) ? 'rim' : head ? 'time' : undefined;
-    const rows = [...document.querySelectorAll('.nrow')].map((r) => {
-      const label = r.querySelector('.marks').getAttribute('aria-label'), [who, rest] = [label.split(',')[0], label.slice(label.indexOf(',') + 2)];
-      const [zone, list] = rest.split(': '), marks = list.split(', ');
-      return { id: names[who], zone: zoneOf(zone), value: counted === 'time' ? marks.reduce((a, b) => a + Number(b), 0) : marks.filter((m) => (counted === 'basket' ? m === 'sepet' : m !== 'boş')).length };
-    });
+    const claims = [...document.querySelectorAll('.claim > span:last-child')].map((e) => { const i = e.textContent.indexOf(': “'); return { id: names[e.textContent.slice(0, i)], text: e.textContent.slice(i + 3, -1) }; });
+    const pages = document.querySelector('.nbook.pages') ? [...document.querySelectorAll('.page')].map((p) => {
+      const title = p.querySelector('.ptitle').textContent;
+      return { zone: zoneOf(title.split(' · ')[0]), measure: measureOf(title.split(' · ')[1]), rows: [...p.querySelectorAll('.pbtn:not(.eq)')].map((b) => { const [who, v] = b.textContent.split(' '); return { id: names[who], v: Number(v) }; }) };
+    }) : null;
     const current = document.querySelector('.qboard [aria-current]')?.textContent;
+    const where = document.querySelector('.qslot[data-part="where"] span')?.textContent || '';
+    const shooters = actors.filter((a) => a.score !== undefined).map((a) => a.id);
     return {
-      worry: document.getElementById('goal').textContent, actors, duty, rows, counted,
+      actors, duty, claims, pages, shooters, counted: claims.length ? window.L05_BOT.read(window.__lex, claims).measure : undefined,
       defense: [...document.querySelectorAll('.defender')].map((e) => zoneOf(e.getAttribute('aria-label').split(': ')[1])),
-      measure: current ? (current.includes('Sepet') ? 'basket' : current.includes('Çembere') ? 'rim' : 'time') : null,
+      measure: current ? measureOf(current) : null,
+      zone: where.startsWith('Uzak') ? 'far' : where.startsWith('Çizgi') ? 'line' : where.startsWith('Pota') ? 'near' : null,
       ids: [...document.querySelectorAll('[data-ga-action]')].filter((e) => !e.disabled).map((e) => e.dataset.gaAction),
-      notes: [...document.querySelectorAll('[data-note]')].map((e) => e.textContent),
-      zone: (() => { const t = document.querySelector('.qslot[data-part="where"] span')?.textContent || ''; const z = Object.keys(ZONE).find((k) => t.toLocaleLowerCase('tr-TR').includes(k.toLocaleLowerCase('tr-TR').slice(0, 4))); return z ? ZONE[z] : null; })(),
-      table: document.querySelector('.ntable') ? [...document.querySelectorAll('.trow[data-p]')].map((r) => ({ id: r.dataset.p, counts: [...r.querySelectorAll('strong')].map((x) => Number(x.textContent)) })) : null,
+      table: document.querySelector('.ntable') ? [...document.querySelectorAll('.trow[data-p]')].map((r) => ({ id: r.dataset.p, counts: [...r.querySelectorAll('strong')].map((x) => parseInt(x.textContent, 10)) })) : null,
     };
   }, ZONE);
   /** İş listesi kapalı durur: işe bakılacak görevde bir dokunuşla açılır. */
   const openList = async () => { if (await page.locator('.wallist .flap[aria-expanded="false"]').count()) { await page.tap('.wallist .flap'); taps++; await page.waitForTimeout(60); } };
   const closeList = async () => { if (await page.locator('.wallist .flap[aria-expanded="true"]').count()) { await page.tap('.wallist .flap'); taps++; await page.waitForTimeout(60); } };
-  const solve = (v) => page.evaluate((v) => window.L05_BOT.solve({ ...v, ids: new Set(v.ids) }), v);
-  const measureOf = (text) => page.evaluate((t) => window.L05_BOT.measureOf(t), text);
+  const solve = (v) => page.evaluate((v) => window.L05_BOT.solve({ ...v, ids: new Set(v.ids) }, window.__lex), v);
   const BUSY = /Top havada|bloklanır\./;
-  const idle = () => page.waitForFunction((b) => !new RegExp(b).test(document.getElementById('goal').textContent) || window.__GA__.state().waitGo, BUSY.source, { timeout: 40000 });
+  /** Tartışma oynarken denetim yoktur: sahne gelene dek beklenir (ilk ikisinde düğmeyle geçilir). */
+  let skipped = 0;
+  const entered = async () => {
+    const skip = page.locator('.skipper');
+    if (await skip.count()) { if (skipped < 1) { skipped++; await once('tartisma', false); await skip.tap(); taps++; } else { await page.waitForTimeout(900); await once('tartisma-suruyor', false); await skip.waitFor({ state: 'detached', timeout: 20000 }); } }
+  };
+  const idle = async () => { await entered(); await page.waitForFunction((b) => !new RegExp(b).test(document.getElementById('goal').textContent) || window.__GA__.state().waitGo, BUSY.source, { timeout: 40000 }); await entered(); };
   const centre = async (sel) => { const r = await page.locator(sel).first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
   const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
   async function drag(from, to, name) {
@@ -105,7 +119,13 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     drags++;
     await page.waitForTimeout(120);
   }
+  const openBook = async () => { if (!(await page.locator('.nbook.pages').count())) { await page.tap('.bookbtn'); taps++; await page.waitForTimeout(80); } };
+  const closeBook = async () => { if (await page.locator('.bookbtn[aria-expanded="true"]').count()) { await page.tap('.bookbtn'); taps++; await page.waitForTimeout(80); } };
   async function tap(id) {
+    if (id === 'open-book') return openBook();
+    if (id === 'open-list') return openList();
+    if (id.startsWith('note-')) await openBook();
+    else if (!id.startsWith('go') && !id.startsWith('line-') && id !== 'tie') await closeBook();
     await page.tap(`[data-ga-action="${id}"]`, { timeout: 15000 }); taps++;
     await page.waitForTimeout(40);
     const goal = await page.evaluate(() => document.getElementById('goal').textContent);
@@ -117,11 +137,12 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const floorTile = async (zone) => { const box = await page.locator('.floortile').filter({ hasText: Object.keys(ZONE).find((k) => ZONE[k] === zone) }).boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
   /** Panoda “kim”: oyuncuya dokunulur ya da yerdeki noktaya sürüklenir. */
   async function send(p, zone) {
+    await closeBook();
     await drag(await centre(actor(p)), await floorTile(zone), 'surukle-oyuncu');
     const h = (await state()).h;
     if (!h.who.includes(p) || h.zone !== zone) problems.add(`sürükleme ${p} -> ${zone} olmadı`);
   }
-  async function toCoach(p, name) { await drag(await centre(actor(p)), await centre('#coach'), name); await idle(); }
+  async function toCoach(p, name) { await closeBook(); await drag(await centre(actor(p)), await centre('#coach'), name); await idle(); }
   async function gather(who) {
     for (const p of (await state()).h.who) if (!who.includes(p)) await tap(`sel-${p}`);
     for (const p of who) if (!(await state()).h.who.includes(p)) await tap(`sel-${p}`);
@@ -131,52 +152,64 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     if ((await state()).h.zone !== zone) await tap(`spot-${zone}`);
     if (measure && (await state()).h.measure !== measure) await tap(`m-${measure}`);
   }
-  /** Ekrandan okuyan çözücüyle görevi bitirir. */
-  async function finish() {
-    for (let k = 0; k < 60; k++) {
-      await idle();
-      if ((await state()).go) return;
-      await tap(await solve(await view()));
+  /** Atışma: yarı yolda tahmin, sonra sonuç. İlkinde kapatıp açılır: atışma ve tahmin yerinde durmalı. */
+  async function watchRace(label) {
+    await page.waitForSelector('button.guess', { timeout: 40000 });
+    await once(`${label}-yari`, true);
+    if (!seen.has('yeniden')) {
+      seen.add('yeniden');
+      const before = (await state()).h, snap = await page.evaluate(() => window.__GA__.snapshot());
+      // tohumlu adres kayıt tutmaz: sayfa yenilenip anlık görüntü geri yüklenir
+      await page.reload(); await page.waitForFunction(() => window.__GA__);
+      await page.evaluate((s) => window.__GA__.restore({ ...window.GAME_RULES.upgrade(s), events: [] }), snap);
+      await page.waitForSelector('button.guess', { timeout: 40000 });
+      await page.addScriptTag({ content: readFileSync(join(import.meta.dirname, 'l05-bot.cjs'), 'utf8') });
+      await page.evaluate(async () => { window.__lex = window.L05_BOT.lexicon(await (await fetch('i18n/tr.json')).json()); });
+      const after = (await state()).h;
+      if (after.phase !== 'race' || !after.half || JSON.stringify(after.ran) !== JSON.stringify(before.ran)) problems.add('yeniden açılışta atışma yerinde değil');
+      await once('yeniden-yari', true);
     }
+    await page.locator('button.guess').first().tap(); taps++;
+    await page.waitForTimeout(900); await once(`${label}-ikinci-yari`, false);
+    await page.waitForSelector('[data-ga-action="tie"]', { timeout: 40000 });
   }
   /** Görevin yanlış yolları: her biri bir hata koduyla bitmeli. */
   function wrongs(st, v) {
     const kind = st.kind, healthy = v.actors.filter((a) => !a.injured).map((a) => a.id), hurt = v.actors.find((a) => a.injured)?.id;
-    const zoneOff = ['far', 'line', 'near'].find((z) => z !== st.open), mOff = ['basket', 'rim', 'time'].find((m) => m !== st.measure);
-    const holder = v.actors.find((a) => a.ball).id, who = kind === 'one' ? [holder] : healthy;
-    if (kind === 'glance' || kind === 'info') {
+    const count = (p) => st.data[p][st.open].filter((x) => x.r === 2).length;
+    if (kind === 'look') {
+      const other = IDS.find((p) => p !== st.target);
       return [
-        [kind === 'glance' ? 'E_GLANCE' : 'E_INFO', async () => toCoach(IDS.find((p) => p !== st.target), 'surukle-koca')],
+        [['tall', 'small', 'ball', 'bottle'].includes(st.variant) ? 'E_GLANCE' : 'E_INFO', async () => toCoach(other, 'surukle-koca')],
         ['E_NEEDLESS', async () => { await setup([healthy[0]], st.open, 'basket'); await tap('run'); }],
+        ['defter', async () => tap('note-0-eq')],
       ];
     }
-    if (kind === 'repair') return st.spoil.fault ? [['E_MISSED', async () => tap('letrun')]] : [['E_STOPPED', async () => tap('stop')]];
-    if (kind === 'book') return ['E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO'].filter((c) => st.notes.some((x) => x.code === c)).map((c) => [c, async () => tap(`note-${st.notes.findIndex((x) => x.code === c)}`)]);
+    const zoneOff = st.guard?.[0] ?? ['far', 'line', 'near'].find((z) => z !== st.open), mOff = ['basket', 'rim', 'time'].find((m) => m !== st.measure);
     if (kind === 'match') {
-      const go = async (p, z) => { await setup([p], z); await tap('run'); };
-      // eşitlikte iki seçim de doğrudur: yanlış oyuncu en iyiden az sayıda basket atan olmalı
-      const count = (p) => st.data[p][st.open].filter((x) => x.r === 2).length;
+      const off = ['far', 'line', 'near'].find((z) => z !== st.open), go = async (p, z) => { await setup([p], z); await tap('run'); };
       const worse = healthy.find((p) => p !== st.best && count(p) < count(st.best));
-      return [['E_MATCH_ZONE', async () => go(st.best, zoneOff)], ['E_MATCH_HURT', async () => go(st.rest[0], st.open)], ...(worse ? [['E_MATCH_PLAYER', async () => go(worse, st.open)]] : [])];
+      return [['E_MATCH_ZONE', async () => go(st.best, off)], ['E_MATCH_HURT', async () => go(st.rest[0], st.open)], ...(worse ? [['E_MATCH_PLAYER', async () => go(worse, st.open)]] : [])];
     }
-    const list = [
-      ['E_GUESS', async () => { await gather([]); await toCoach(who[0], 'surukle-koca'); }],
-      ['E_OFF_TOPIC', async () => { await setup(who, zoneOff, st.measure); await tap('run'); }],
-      ['E_MEASURE', async () => { await setup(who, st.open, mOff); await tap('run'); }],
-    ];
-    if (kind === 'one') {
-      list.push(['E_GROUP', async () => { await setup([holder, healthy.find((p) => p !== holder)], st.open, st.measure); await tap('run'); }]);
-      list.push(['E_READ_COUNT', async () => { await setup(who, st.open, st.measure); await tap('run'); const r = (await view()).rows[0].value; await once('tek-say', true); await tap(`num-${(r + 1) % 11}`); }]);
-    } else {
-      list.push(['E_ONE', async () => { await setup([who[0]], st.open, st.measure); await tap('run'); }]);
-      if (hurt) list.push(['E_GROUP', async () => { await setup([...who, hurt], st.open, st.measure); await tap('run'); }]);
-      list.push(['E_ASK_PICK', async () => {
-        await setup(who, st.open, st.measure); await tap('run'); await once(`${kind}-defter`, true);
-        if (!seen.has('kapat')) { seen.add('kapat'); await page.tap('.nclose'); taps++; await once('defter-kapali', true); await page.tap('.bookbtn'); taps++; await once('defter-yeniden', true); }
-        const best = await solve(await view());
-        await toCoach(who.find((p) => `line-${p}` !== best), null);
-      }]);
+    const pages = ['E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO'].filter((c) => st.pages.some((x) => x.code === c)).map((c) => [c, async () => tap(`note-${st.pages.findIndex((x) => x.code === c)}-eq`)]);
+    const list = [['E_GUESS', async () => { await gather([]); await toCoach(st.who[0], 'surukle-koca'); }], ...pages];
+    if (kind === 'page') {
+      const i = st.pages.findIndex((p) => !p.code), rows = st.pages[i].rows;
+      list.push(['E_ASK_PICK', async () => tap(`note-${i}-${rows[0].v === rows[1].v ? rows[0].p : 'eq'}`)]);
+      list.push(['E_NEEDLESS', async () => { await setup(st.who, st.open, st.measure); await tap('run'); }]);
+      return list;
     }
+    const third = healthy.find((p) => !st.who.includes(p));
+    list.push(['E_OFF_TOPIC', async () => { await setup(st.who, zoneOff, st.measure); await tap('run'); }]);
+    list.push(['E_MEASURE', async () => { await setup(st.who, st.open, mOff); await tap('run'); }]);
+    list.push(['E_ONE', async () => { await setup([st.who[0]], st.open, st.measure); await tap('run'); }]);
+    if (third) list.push(['E_GROUP', async () => { await setup([st.who[0], third], st.open, st.measure); await tap('run'); }]);
+    if (hurt) list.push(['E_GROUP', async () => { await setup([st.who[0], hurt], st.open, st.measure); await tap('run'); }]);
+    list.push(['E_ASK_PICK', async () => {
+      await setup(st.who, st.open, st.measure); await tap('run'); await watchRace('yanlis-atisma'); await once('atisma-bitti', true);
+      const wrong = st.best ? `line-${st.who.find((p) => p !== st.best)}` : `line-${st.who[0]}`;
+      await tap(wrong);
+    }]);
     return list;
   }
 
@@ -191,11 +224,11 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     await once(`${label}-dert`, true);
     let v = await view();
     // eksik parçayla düdük çalmaz; her eksik kendi yanıtını verir
-    if (!seen.has('yanitlar') && s.kind === 'trial') {
+    if (!seen.has('yanitlar') && s.kind === 'duel') {
       seen.add('yanitlar');
       const open = s.x.open, measure = s.x.measure;
       await tap('run'); replies.add((await state()).fb.key);
-      await tap('sel-' + IDS.find((p) => !v.actors.find((a) => a.id === p).injured));
+      await tap('sel-' + s.x.who[0]);
       await tap('run'); replies.add((await state()).fb.key);
       await tap(`spot-${open}`);
       await tap('run'); replies.add((await state()).fb.key);
@@ -204,11 +237,11 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       const bench = await centre('.benchtag'), on = (await state()).h.who[0];
       await drag(await centre(actor(on)), { x: bench.x, y: bench.y - 90 });
       if ((await state()).h.who.includes(on)) problems.add('kenara sürükleme geri göndermedi');
-      // boş yere bırakılan oyuncu bir şey değiştirmez
       await openList(); await once('is-listesi', true); await closeList();
+      await openBook(); await once('defter-acik', true); await closeBook();
     }
     // önce yanlış yolların her biri
-    const tag = s.kind === 'repair' ? `repair-${s.x.spoil.fault ? 'bozuk' : 'saglam'}` : s.kind;
+    const tag = s.kind;
     if (!seen.has(`yanlis-${tag}`)) {
       seen.add(`yanlis-${tag}`);
       for (let i = 0; ; i++) {
@@ -219,7 +252,7 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
         await act();
         await idle();
         const after = await state();
-        if (!(after.go && after.failed && after.fb.tone === 'warn')) { problems.add(`${label} ${code}: yanlış yol yakalanmadı (${after.fb.key})`); break; }
+        if (!(after.go && after.failed && after.fb.tone === 'warn') && !(code === 'E_ASK_PICK' && after.go && after.failed)) { problems.add(`${label} ${code}: yanlış yol yakalanmadı (${after.fb.key})`); break; }
         codes.add(after.fb.key);
         await once(`${label}-yanlis-${code}`, true);
         await tap('go');
@@ -227,7 +260,6 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     }
     // doğru yol: yalnız ekrandan
     let dragged = 0;
-    if (s.kind === 'glance' || s.kind === 'info') await openList();
     for (let k = 0; k < 60; k++) {
       await idle();
       s = await state();
@@ -236,21 +268,22 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       const id = await solve(v);
       const [verb, p] = id.split('-');
       // ilk oyuncu sürüklenerek boş yere gönderilir
-      if (verb === 'sel' && !s.h.who.includes(p) && v.ids.some((x) => x.startsWith('spot-')) && !['glance', 'info'].includes(s.kind) && dragged < 1) {
+      if (verb === 'sel' && !s.h.who.includes(p) && ['duel', 'match'].includes(s.kind) && dragged < 1) {
         dragged++;
         await send(p, ['far', 'line', 'near'].find((z) => !v.defense.includes(z)));
         continue;
       }
-      if (id === 'run' || id === 'letrun') await once(`${label}-asili`, true);
+      if (id === 'run') await once(`${label}-asili`, true);
       if (id === 'coach') await once(`${label}-secili`, true);
-      if (verb === 'line' || verb === 'num') await once(`${label}-defter`, true);
-      if (verb === 'note') await once(`${label}-notlar`, true);
+      if (verb === 'line' || id === 'tie') await once(`${label}-skor`, true);
+      if (verb === 'note') { await openBook(); await once(`${label}-defter`, true); }
       await tap(id);
-      if (id === 'stop') await once(`${label}-durduruldu`, true);
+      if (id === 'run' && s.kind === 'duel') await watchRace(label);
       if (id === 'run' && s.kind === 'match') { await page.waitForTimeout(100); await once('mac-hucum', false); }
     }
     s = await state();
     if (!s.go || s.failed) problems.add(`${label}: ekrandan okuyan çözücü çözemedi (${s.fb.key})`);
+    await idle(); await page.waitForTimeout(300);
     await once(`${label}-sonuc`, true);
     await tap('go');
   }

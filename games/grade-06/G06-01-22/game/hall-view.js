@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   window.TM_HALL_VIEW = (C) => {
-    const { R, K, api, t, el, btn, face, board, controls, world, coach, g, sx, sy, view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick } = C;
+    const { R, K, api, t, el, btn, face, board, controls, world, coach, g, sx, sy, view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, still } = C;
     const BENCH = { diken: 56, sirik: 155, komur: 254, zipir: 353 }, ZONE = { far: 545, line: 765, near: 985 };
     /**
      * Aynı noktadaki oyuncuların dizilişi: [yatay kayma, arka sıra mı]. Arka sıra zeminde bir adım geridedir
@@ -13,6 +13,7 @@
     const SPOTS = [[[0, 0]], [[-55, 0], [55, 0]], [[-88, 0], [0, 1], [88, 0]], [[-105, 0], [-40, 1], [40, 0], [105, 1]]];
     const BACK = 60, RIM = { x: 1044, y: 294 }, FLY = 780, AFTER = 360, FRONT = 104;
     let anim = null, seenRun = -1, seenShot = -1, seenRival = -1, seenDemo = -1, bookClosed = -1, book = null;
+    let intro = null, seenIntro = -1, seenRace = -1, bookOpen = -1, lift = 0;
     let listOpen = -1, party = null, seenParty = -1, pending = false, lastDraw = 0, voice = null;
     const later = (tone) => { voice = tone; };
     const shown = {}; // ekrandaki konum: hedefe doğru koşar
@@ -41,12 +42,16 @@
 
     /** Her oyuncunun sahadaki yeri (dünya x), arka sırada olup olmadığı. */
     function places() {
-      const h = S().h, plan = h.phase === 'book' || (st().kind === 'book') ? {} : h.plan, out = {};
+      const h = S().h, out = {};
       for (const p of R.IDS) {
+        if (intro) {
+          const i = intro.lines.findIndex((l) => l.p === p);
+          if (i >= 0) { const xs = intro.lines.length > 2 ? [500, 750, 990] : [580, 860]; out[p] = { x: xs[i], back: 0, zone: null, gap: 160, size: intro.size, flip: i === intro.lines.length - 1 }; continue; }
+        }
         if (anim?.demo?.p === p) { out[p] = { x: ZONE[anim.demo.z] - 100, back: 0, zone: null, gap: 98, size: 0.84 }; continue; }
-        const z = plan[p];
+        const z = h.plan[p];
         if (!z) { out[p] = { x: BENCH[p], back: 0, zone: null, gap: 98, size: 0.84 }; continue; }
-        const group = R.IDS.filter((id) => plan[id] === z), [dx, back] = SPOTS[group.length - 1][group.indexOf(p)];
+        const group = R.IDS.filter((id) => h.plan[id] === z), [dx, back] = SPOTS[group.length - 1][group.indexOf(p)];
         out[p] = { x: ZONE[z] + dx, back, zone: z, gap: group.length > 1 ? 108 : 150, rows: group.length > 2, size: group.length > 2 ? 0.78 : 1 };
       }
       return out;
@@ -55,26 +60,47 @@
     const height = (p, pose = 'ready') => (ART[p]?.[pose]?.h || 420) * courtK(p);
 
     // ---------------------------------------------------------------- canlandırma
-    function start(kind, balls) {
-      if (quick() || !balls.length) return;
-      const a = anim = { kind, balls, demo: kind === 'demo' ? { p: balls[0].p, z: balls[0].z } : null, t0: null, time: 0, end: Math.max(...balls.map((b) => b.at)) + FLY + AFTER + (kind === 'demo' ? 700 : 250) };
+    function start(kind, balls, opts = {}) {
+      if ((quick() && !(kind === 'race' && still())) || !balls.length) return;
+      const a = anim = { kind, balls, demo: kind === 'demo' ? { p: balls[0].p, z: balls[0].z } : null, t0: null, time: opts.at || 0, skipTo: opts.at || 0, paused: !!opts.paused, half: opts.half,
+        end: Math.max(...balls.map((b) => b.at + (b.fly || FLY))) + AFTER + (kind === 'demo' ? 700 : 250) };
+      for (const b of balls) if (a.time >= b.at + (b.fly || FLY)) b.heard = true;
       sounds.release();
-      let loud = true;
       const tick = (ts) => {
-        if (anim !== a) return;
-        a.t0 ??= ts;
+        if (anim !== a || a.paused) return;
+        a.t0 ??= ts - a.skipTo;
         a.time = ts - a.t0;
-        for (const b of balls) if (loud && !b.heard && a.time >= b.at + FLY) { b.heard = true; if (b.r === 2) sounds.net(); else if (b.r === 1 || b.r === 'block') sounds.rim(); else sounds.floor(); }
+        // yarı yolda durur: “kim kazanır?” tahmini
+        if (a.half && !S().h.half && a.time >= a.half) { a.time = a.half; a.paused = true; api.step('halftime'); return; }
+        for (const b of balls) if (!b.heard && a.time >= b.at + (b.fly || FLY)) { b.heard = true; if (b.r === 2) sounds.net(); else if (b.r === 1 || b.r === 'block') sounds.rim(); else sounds.floor(); }
         C.draw(); tickBook();
         if (a.time < a.end) return requestAnimationFrame(tick);
-        // yardımcının antrenmanı durdurulana dek döner
-        if (a.kind === 'assist' && active() && S().h.phase === 'run') { a.t0 = null; loud = false; return requestAnimationFrame(tick); }
         anim = null;
+        if (a.kind === 'race') { api.step('raced'); return; }
         // tepki ve ses ancak sonuç görüldükten sonra
         if (voice === 'ok') sounds.ok(); else if (voice === 'warn') sounds.warn();
         voice = null;
         C.render();
       };
+      a.resume = () => { a.paused = false; a.t0 = null; a.skipTo = a.time; requestAnimationFrame(tick); };
+      if (!a.paused) requestAnimationFrame(tick);
+    }
+    /** Atışma: ikisi sırayla atar; skor adım adım büyür, yarıda tahmin sorulur. */
+    function race() {
+      const x = st(), h = S().h, at = places(), [a, b] = x.who, balls = [];
+      // ilk atışma ağırdan, sonrakiler hızlı; hareket azaltıldıysa top uçmaz, sayaç adım adım artar
+      const calm = still(), turn = calm ? 450 : S().duels > 1 ? 340 : 600, fly = calm ? 1 : Math.round(turn * 0.85);
+      for (let k = 0; k < 10; k++) [a, b].forEach((p, i) => { const q = x.data[p][x.open][k]; balls.push({ p, k, r: q.r, fly, from: from(at[p], p), at: 300 + (k * 2 + i) * turn }); });
+      const half = 300 + 10 * turn - 20;
+      start('race', balls, { half, at: h.guess || h.half ? half : 0, paused: h.half && !h.guess });
+    }
+    function startIntro() {
+      const x = st(), long = S().ti === 0, gap = long ? 1700 : 800;
+      const it = intro = { lines: x.claims, gap, t0: null, time: 0, end: gap * (x.claims.length - 1) + (long ? 2600 : 1400), size: 1 };
+      const who = x.claims.map((l) => l.p), room = view().floor - (coach.offsetTop + coach.offsetHeight) - 2 * Math.max(70, 110 * view().s);
+      it.size = Math.max(1, Math.min(1.4, room / Math.max(...who.map((p) => height(p, 'shoot')))));
+      if (still()) { it.time = it.end; return; }
+      const tick = (ts) => { if (intro !== it) return; it.t0 ??= ts; it.time = ts - it.t0; C.draw(); if (it.time < it.end) return requestAnimationFrame(tick); intro = null; C.render(); };
       requestAnimationFrame(tick);
     }
     const from = (at, p) => ({ x: at.x + 22, y: R.PLAYERS[p].y - (at.back ? BACK : 0) });
@@ -85,14 +111,18 @@
       start(kind, balls);
     }
     function sync() {
-      if (!active()) { anim = null; party = null; return; }
+      if (!active()) { anim = null; party = null; intro = null; return; }
       const s = S(), v = s.variant, h = s.h, x = st();
       if (h.phase !== 'done') party = null;
-      if (anim?.kind === 'assist' && h.phase !== 'run') anim = null;
-      // ilk antrenman görevi: savunmanın durduğu yerden atılan top bloklanır (bir kez, kısa)
-      if (h.demo && seenDemo !== v && (h.phase === 'set' || h.phase === 'run')) {
+      if (anim?.kind === 'race' && h.phase !== 'race') anim = null;
+      if (h.phase !== 'set' || x.kind === 'match') intro = null;
+      // her iddia tartışmayla açılır; açılış türünü belli etmez
+      if (x.kind !== 'match' && h.phase === 'set' && seenIntro !== v) { seenIntro = v; bookOpen = -1; if (!quick() || still()) startIntro(); }
+      if (intro) return;
+      // bölümün ilk görevi: savunmanın durduğu yerden atılan top bloklanır (bir kez, kısa)
+      if (h.demo && seenDemo !== v && h.phase === 'set') {
         seenDemo = v;
-        const z = Object.keys(ZONE).find((k) => k !== x.open);
+        const z = x.guard[0];
         start('demo', [{ p: x.ball, z, r: 'block', from: from({ x: ZONE[z] - 100 }, x.ball), at: 500 }]);
       }
       if (anim?.kind === 'demo') return;
@@ -101,11 +131,11 @@
         // rakip koşar, zıplar, atar
         start('rival', [{ r: 2, from: { x: 800, y: 420 }, at: 1100 }]);
       }
-      if (h.phase === 'run' && !anim) {
-        const rows = R.IDS.filter((p) => h.plan[p]).map((p) => ({ p, shots: Array.from({ length: 10 }, (_, i) => ({ r: (i * 3 + p.length) % 3 })) }));
-        practice('assist', rows);
-      }
-      if (h.ran && x.kind !== 'book' && seenRun !== v) { seenRun = v; practice('practice', h.ran.rows); }
+      if (h.ran && seenRun !== v) { seenRun = v; if (!fair()) practice('practice', h.ran.rows); else bookClosed = v; }
+      if (h.phase === 'race') {
+        if (anim?.kind !== 'race' && seenRace !== v) { seenRace = v; race(); }
+        else if (anim?.paused && h.guess) anim.resume();
+      } else seenRace = -1;
       if (h.made !== null && seenShot !== v) {
         seenShot = v;
         // son hücum: seçim sahada görülür — blok, çemberden dönen top ya da sepet
@@ -117,9 +147,11 @@
         seenParty = v; party = performance.now();
       }
     }
+    /** Kurulum kavgaya uydu mu (skor yalnız o zaman sahaya yazılır). */
+    const fair = () => { const x = st(), h = S().h; return x.kind === 'duel' && !!h.ran && (h.phase === 'race' || h.phase === 'read' || (h.phase === 'done' && (!h.code || h.code === 'E_ASK_PICK'))); };
     /** Topun o andaki yeri: el → pota; sonra fileden düşer, çemberden sekerek döner ya da boşa düşer. */
     function ballAt(b, time) {
-      const u = (time - b.at) / FLY;
+      const fly = b.fly || FLY, u = (time - b.at) / fly;
       if (u < 0) return null;
       if (b.r === 'block') { // savunmacının eline çarpar, geri düşer
         const hit = { x: ZONE[b.z] - 20, y: R.COURT.floorY - 215 };
@@ -132,7 +164,7 @@
         const c = { x: (b.from.x + end.x) / 2, y: b.r ? 20 : 90 }, v = 1 - u;
         return { x: v * v * b.from.x + 2 * v * u * c.x + u * u * end.x, y: v * v * b.from.y + 2 * v * u * c.y + u * u * end.y, a: 1 };
       }
-      const w = (time - b.at - FLY) / AFTER;
+      const w = (time - b.at - fly) / (b.fly ? 220 : AFTER);
       if (w > 1) return null;
       const to = b.r === 2 ? { x: RIM.x, y: 470 } : b.r === 1 ? { x: 880, y: 430 } : { x: 915, y: 620 };
       return { x: end.x + (to.x - end.x) * w, y: end.y + (to.y - end.y) * w * w - (b.r === 1 ? Math.sin(w * Math.PI) * 60 : 0), a: 1 - w * 0.5 };
@@ -172,7 +204,7 @@
       }
       // rakip savunma: oyuncu gelince yarım adım geri ve yana çekilir; oyuncu önde kalır
       const blocks = [];
-      Object.keys(ZONE).filter((z) => z !== x.open).forEach((z, i) => {
+      (intro ? [] : guarded()).forEach((z, i) => {
         const blocker = anim?.balls.find((b) => b.r === 'block' && b.z === z);
         const up = blocker ? Math.sin(Math.max(0, Math.min(1, (anim.time - blocker.at) / FLY)) * Math.PI) * 75 : 0;
         const spots = R.IDS.filter((p) => at[p].zone === z).map((p) => at[p].x - ZONE[z]), here = spots.length > 0;
@@ -185,24 +217,25 @@
       const badges = [], says = [];
       order.forEach((p, i) => {
         const q = at[p], hurt = x.rest.includes(p), c = glide(p, q.x, q.back ? BACK : 0, dt), back = c.y * s, px = sx(c.x), foot = floor - back;
-        const chosen = h.who.includes(p) && !q.zone && h.phase === 'set';
+        const chosen = !intro && h.who.includes(p) && !q.zone && h.phase === 'set';
         const throwing = anim && anim.balls.some((b) => b.p === p && anim.time >= b.at - 60 && anim.time < b.at + 240);
         const fan = !hurt && !throwing && !q.zone && cheer;
-        const happy = !hurt && !throwing && (fan || joy || (h.made && h.pick === p && !anim));
+        const settled = fair() && h.phase === 'done' && !anim && !S().task.failed;
+        const happy = !hurt && !throwing && (settled ? x.who.includes(p) && (!x.best || x.best === p) : fan || joy || (h.made && h.pick === p && !anim));
         if (marked.need.includes(p)) { g.fillStyle = 'rgba(255,209,102,.9)'; g.beginPath(); g.ellipse(px, foot - 3, 62 * s, 16 * s, 0, 0, 7); g.fill(); }
         if (marked.bad.includes(p)) ring(px, foot - 3, '#d7261e', s);
         if (chosen) ring(px, foot - 3, '#ffd166', s);
-        const pose = hurt ? 'rest' : throwing ? 'shoot' : happy ? 'happy' : 'ready';
+        const pose = hurt && !intro ? 'rest' : throwing ? 'shoot' : happy ? 'happy' : 'ready';
         const hop = c.moving ? Math.abs(Math.sin(now / 65 + i)) * 18 * s : (fan || joy) && !hurt && !quick() ? Math.abs(Math.sin(now / 95 + i * 1.9)) * 30 * s : chosen ? 12 * s : 0;
-        drawPlayer(p, px, pose, courtK(p) * (q.size || 1), 0, hop, back);
+        drawPlayer(p, px, pose, courtK(p) * (q.size || 1), 0, hop, back, !!q.flip);
         // forma numarası
         let ny = foot - hop - height(p, pose) * (q.size || 1) * (hurt ? 0.5 : 0.43); const nx = px - 4 * s, r = 17 * s;
         if (x.bottle === p) ny = Math.min(ny, foot - 22 - 58 * s * (q.size || 1) - r); // forma sayısı şişenin üstünde kalır
         badges.push({ nx, ny, r, n: x.nums[p] });
-        if (x.ball === p && !anim && !c.moving) { const m = ART[p]?.ready, u = unit(p) * (q.size || 1); drawBall(c.x + ((m?.hx || 220) - (m?.cx || 110)) * u, R.COURT.floorY - (m?.hy || 370) * u - c.y - hop / s, 0.4, 1); }
+        if (x.ball === p && !anim && !intro && !c.moving) { const m = ART[p]?.ready, u = unit(p) * (q.size || 1); drawBall(c.x + ((m?.hx || 220) - (m?.cx || 110)) * u, R.COURT.floorY - (m?.hy || 370) * u - c.y - hop / s, 0.4, 1); }
         // atışa hayvanın tepkisi
         const last = anim?.balls.filter((b) => b.p === p && b.r !== 'block' && anim.time >= b.at + FLY).at(-1);
-        if (last && anim.time < last.at + FLY + 520) says.push([px, bubbleAt(at, p) - floor + foot, t(`h.react.${last.r}`), last.r === 2 ? '#ffd166' : '#fffdf4']);
+        if (last && anim.kind !== 'race' && anim.time < last.at + FLY + 520) says.push([px, bubbleAt(at, p) - floor + foot, t(`h.react.${last.r}`), last.r === 2 ? '#ffd166' : '#fffdf4']);
       });
       // forma sayıları oyunculardan sonra çizilir: yanındaki oyuncu sayıyı örtmez
       for (const { nx, ny, r, n } of badges) {
@@ -210,7 +243,7 @@
         g.fillStyle = '#123236'; g.font = `700 ${Math.max(13, 24 * s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), nx, ny + 1);
       }
       // su şişesi: sahibinin ayağının tam önünde, her şeyin üstünde
-      if (!anim || anim.kind === 'rival') { const b = bottleAt(), c = shown[x.bottle], w = 26 * s * b.size, tall = 46 * s * b.size, bx = sx(c.x), foot = floor - c.y * s - 22;
+      if (!intro && (!anim || anim.kind === 'rival')) { const b = bottleAt(), c = shown[x.bottle], w = 26 * s * b.size, tall = 46 * s * b.size, bx = sx(c.x), foot = floor - c.y * s - 22;
         g.fillStyle = '#3aa7d8'; g.strokeStyle = '#0d3b52'; g.lineWidth = 3 * s;
         g.beginPath(); g.roundRect(bx - w / 2, foot - tall, w, tall, 7 * s); g.fill(); g.stroke();
         g.fillStyle = '#fffdf4'; g.fillRect(bx - w / 2 + 2 * s, foot - tall * 0.6, w - 4 * s, tall * 0.24);
@@ -221,6 +254,7 @@
       for (const { p } of balls) drawBall(p.x, p.y, p.x / 40, p.a);
       for (const [bx, by, text, colour] of says) bubble(bx, by, text, s, colour);
       for (const [bx, by] of blocks) bubble(bx, by, t('h.react.block'), s, '#ffb4a8');
+      if (x.kind !== 'match') talkLayer(at, s, floor);
       // doğru karar, kaçan top: takım küsmez
       if (h.phase === 'done' && h.made === false && !S().task.failed && !anim) {
         const q = at[h.pick];
@@ -234,6 +268,64 @@
       const near = R.IDS.filter((id) => at[id].zone === q.zone);
       const top = Math.min(...near.map((id) => floor - (at[id].back ? BACK * s : 0) - height(id, 'shoot') * (at[id].size || 1) - (at[id].back ? 26 : 0)));
       return top - 24 * s - (near.indexOf(p) % 2) * Math.max(24, 40 * s);
+    }
+    const guarded = () => (st().kind === 'match' ? Object.keys(ZONE).filter((z) => z !== st().open) : st().guard);
+    /** Sözü satırlara böler. */
+    function wrapText(text, max) {
+      const out = [''];
+      for (const word of text.split(' ')) {
+        const next = out.at(-1) ? `${out.at(-1)} ${word}` : word;
+        if (out.at(-1) && g.measureText(next).width > max) out.push(word); else out[out.length - 1] = next;
+      }
+      return out;
+    }
+    /** Atışmanın sahadaki her şeyi: tartışma sözleri, canlı skor, sonuca tepkiler. */
+    function talkLayer(at, s, floor) {
+      const h = S().h, x = st(), placed = [], wide = world.clientWidth;
+      const say = (p, text, side, big = false, fixed = 0) => {
+        const q = at[p], c = shown[p] || { x: q.x }, size = Math.max(14, (big ? 26 : 22) * s), line = size * 1.15;
+        g.font = `700 ${size}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const rows = wrapText(text, Math.max(150, 250 * s)), w = Math.max(...rows.map((r) => g.measureText(r).width)) + 22 * s, hh = rows.length * line + 14 * s;
+        let bx = side < 0 ? sx(c.x) - w / 2 + 40 * s : side > 0 ? sx(c.x) + w / 2 - 40 * s : sx(c.x);
+        bx = Math.min(wide - 6 - w / 2, Math.max(w / 2 + 6, bx));
+        let y = fixed || floor - height(p, 'shoot') * (q.size || 1) - 22 * s - hh / 2;
+        const hits = () => placed.some((o) => Math.abs(o.x - bx) < (o.w + w) / 2 + 4 && Math.abs(o.y - y) < (o.h + hh) / 2 + 4);
+        for (let n = 0; n < 5 && hits(); n++) y -= hh / 2 + 6;
+        placed.push({ x: bx, y, w, h: hh });
+        g.fillStyle = '#fffdf4'; g.strokeStyle = '#123236'; g.lineWidth = 3 * s;
+        g.beginPath(); g.moveTo(sx(c.x) - 9 * s, y + hh / 2 - 1); g.lineTo(sx(c.x), y + hh / 2 + 16 * s); g.lineTo(sx(c.x) + 9 * s, y + hh / 2 - 1); g.fill(); g.stroke();
+        g.beginPath(); g.roundRect(bx - w / 2, y - hh / 2, w, hh, 14 * s); g.fill(); g.stroke();
+        g.fillStyle = '#123236'; rows.forEach((r, i) => g.fillText(r, bx, y - ((rows.length - 1) * line) / 2 + i * line + 1));
+      };
+      if (intro) {
+        const n = intro.lines.length;
+        intro.lines.forEach((l, i) => { if (intro.time >= 200 + i * intro.gap) say(l.p, C.words(l), i === 0 ? -1 : i === n - 1 ? 1 : 0, true); });
+        return;
+      }
+      const racing = anim?.kind === 'race';
+      if (fair()) {
+        x.who.forEach((p, i) => {
+          const done = racing ? anim.balls.filter((q) => q.p === p && anim.time >= q.at + q.fly).length : h.phase === 'race' ? (h.half ? 5 : 0) : 10;
+          const rows = x.data[p][x.open].slice(0, done);
+          const score = x.measure === 'time' ? rows.reduce((n, q) => n + q.t, 0) : rows.filter((q) => (x.measure === 'basket' ? q.r === 2 : q.r > 0)).length;
+          const c = shown[p] || { x: at[p].x }, r = (28 + done * 1.4) * s, bx = sx(c.x) + (i ? 1 : -1) * 30 * s, by = floor - height(p, 'shoot') * (at[p].size || 1) - r - 34 * s;
+          g.fillStyle = '#123236'; g.strokeStyle = '#ffd166'; g.lineWidth = 4 * s; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill(); g.stroke();
+          g.fillStyle = '#ffd166'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.max(18, (30 + done) * s)}px Masal, system-ui`;
+          g.fillText(String(score), bx, by - 3 * s);
+          g.font = `700 ${Math.max(10, 13 * s)}px Masal, system-ui`; g.fillStyle = '#fffdf4';
+          g.fillText(`${done}/10`, bx, by + r * 0.68);
+          if (x.measure === 'time') g.fillText(t('h.sec.short'), bx, by - r * 0.68);
+        });
+      }
+      if (h.phase !== 'done' || anim || x.kind !== 'duel') return;
+      if (fair()) {
+        x.who.forEach((p, i) => say(p, t(!x.best ? 'h.duel.even' : p === x.best ? 'h.duel.win' : 'h.duel.lose'), i ? 1 : -1, false, floor - height(p, 'shoot') - 150 * s));
+        return;
+      }
+      const out = x.who.filter((p) => !h.plan[p]), extra = R.IDS.filter((p) => h.plan[p] && !x.who.includes(p));
+      if (h.code === 'E_GROUP' || h.code === 'E_ONE') { if (extra.length) say(extra[0], t('h.duel.extra'), 1); out.forEach((p) => say(p, t('h.duel.left'), -1)); }
+      else if (h.code === 'E_OFF_TOPIC') say(x.a, t('h.duel.zone'), -1);
+      else if (h.code === 'E_MEASURE') say(x.b, t('h.duel.measure'), 1);
     }
 
     /** Şişenin sahibi ve yatay yeri (dünya). */
@@ -251,8 +343,8 @@
       const d = el(board, 'div', '', css); if (label) { d.setAttribute('role', 'img'); d.setAttribute('aria-label', label); } return d;
     }
     /** Oyuncuda görünen her şey, ekran okuyucu için de yazılır. */
-    const seen = (p) => { const x = st(), z = places()[p].zone; return [z && t('h.at', { z: t(`h.zone.${z}`) }), t('h.number', { n: x.nums[p] }), x.rest.includes(p) && t('h.injured'), x.ball === p && t('h.hasBall'), x.bottle === p && t('h.hasBottle')].filter(Boolean).join(', '); };
-    const below = () => coach.offsetTop + coach.offsetHeight + 6;
+    const seen = (p) => { const x = st(), h = S().h, z = places()[p].zone, row = fair() && h.phase !== 'race' && h.ran.rows.find((r) => r.p === p); return [z && t('h.at', { z: t(`h.zone.${z}`) }), t('h.number', { n: x.nums[p] }), x.rest.includes(p) && t('h.injured'), x.ball === p && t('h.hasBall'), x.bottle === p && t('h.hasBottle'), row && t('h.score', { n: R.season.hall.value(row.shots, h.ran.measure) })].filter(Boolean).join(', '); };
+    const below = () => coach.offsetTop + coach.offsetHeight + 6 + lift;
     const bookWidth = () => Math.max(286, Math.min(330, sx(430)));
 
     function notebook() {
@@ -261,10 +353,8 @@
       place(book, 8, below(), bookWidth());
       const head = el(book, 'div', '', 'nhead');
       el(head, 'b', t('h.bookTitle', { c: t(ran.measure === 'time' ? 'h.sec' : `s.h.count.${ran.measure}`) }), s.task.failed && x.measure && x.measure !== ran.measure ? 'bad' : '');
-      if (x.kind !== 'book') {
-        const close = el(head, 'button', t('h.bookClose'), 'nclose'); close.type = 'button';
-        close.onclick = () => { bookClosed = s.variant; C.render(); };
-      }
+      const close = el(head, 'button', t('h.bookClose'), 'nclose'); close.type = 'button';
+      close.onclick = () => { bookClosed = s.variant; C.render(); };
       for (const r of ran.rows) {
         const line = el(book, 'div', '', `nrow${mark.bad.includes(r.p) ? ' bad' : mark.need.includes(r.p) ? ' need' : ''}`); face(line, r.p);
         el(line, 'span', `${nameOf(r.p)} · ${t(`h.zone.${r.zone}`)}`, 'nwho');
@@ -276,8 +366,7 @@
           const m = el(box, 'i', ran.measure === 'time' ? String(q.t) : '', ran.measure === 'time' ? 'sec' : `${ran.measure}${on ? ' on' : ''}`);
           m.dataset.p = r.p; m.dataset.k = k;
         });
-        // tek oyunculu soruda toplamı hiç yazmayız: işaretleri çocuk sayar
-        if (x.kind !== 'one') el(line, 'strong', String(R.season.hall.value(r.shots, ran.measure)), 'total');
+        el(line, 'strong', String(R.season.hall.value(r.shots, ran.measure)), 'total');
       }
       tickBook();
     }
@@ -288,6 +377,28 @@
       const done = new Set(live ? anim.balls.filter((b) => anim.time >= b.at + FLY).map((b) => `${b.p}-${b.k}`) : []);
       for (const m of book.querySelectorAll('i[data-p]')) m.style.visibility = !live || done.has(`${m.dataset.p}-${m.dataset.k}`) ? 'visible' : 'hidden';
       for (const n of book.querySelectorAll('.total')) n.style.visibility = live ? 'hidden' : 'visible';
+    }
+
+    /** Dolu defter: eski atış sayfaları. Her sayfada iki oyuncunun sayısı; doğru adı ya da “eşit”i seçilir. */
+    function pages(width) {
+      const h = S().h, x = st(), box = el(board, 'div', '', 'nbook pages');
+      place(box, 8, below(), width);
+      el(box, 'b', t('h.bookPages'), 'nhead');
+      R.season.hall.scene(S()).pages.forEach((pg, i) => {
+        const picked = h.phase === 'done' && h.pick === i;
+        const card = el(box, 'div', '', `page${picked ? (S().task.failed ? ' bad' : ' need') : h.phase === 'done' && S().task.failed && x.kind === 'page' && !pg.code ? ' need' : ''}`);
+        card.dataset.page = i;
+        const z = t(`h.zone.${pg.z}`), m = t(`h.m.${pg.m}`);
+        el(card, 'span', t('h.page', { z, m }), 'ptitle');
+        const row = el(card, 'div', '', 'prow');
+        for (const r of pg.rows) {
+          const id = `note-${i}-${r.p}`, label = `${nameOf(r.p)} ${r.v}${pg.m === 'time' ? ` ${t('h.sec.short')}` : ''}`;
+          const b = C.legal().has(id) ? btn(row, id, '', 'pbtn', t('h.pagePick', { z, m, name: label })) : el(row, 'div', '', 'pbtn');
+          face(b, r.p); el(b, 'span', label);
+        }
+        const eq = `note-${i}-eq`;
+        if (C.legal().has(eq)) btn(row, eq, t('h.pageEq'), 'pbtn eq', t('h.pageEqPick', { z, m })); else el(row, 'div', t('h.pageEq'), 'pbtn eq');
+      });
     }
 
     /** Son hücum: antrenmanda toplanmış defter (oyuncu × atış yeri). */
@@ -303,8 +414,9 @@
         row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('h.tableRow', { name: nameOf(r.p), a: r.counts[0], b: r.counts[1], c: r.counts[2] }));
         row.dataset.p = r.p;
         el(row, 'span', nameOf(r.p));
-        for (const n of r.counts) el(row, 'strong', String(n));
+        r.counts.forEach((n, i) => el(row, 'strong', `${n}${r.seen[i] ? '★' : ''}`));
       }
+      if (st().seen.length) el(tb, 'span', t('h.table.seen'), 'tseen');
     }
     /**
      * Koçun panosu: araştırma sorusu üç parçadan kurulur. Kim = sahaya çağrılan oyuncular, nereden = dokunulan
@@ -336,13 +448,20 @@
     }
 
     function render() {
-      const s = S(), h = s.h, x = st(), v = view(), at = places();
+      const s = S(), h = s.h, x = st(), v = view(), at = places(), match = x.kind === 'match';
       board.classList.add('hall');
-      book = null;
+      book = null; lift = 0;
+      controls.style.visibility = intro ? 'hidden' : '';
       const floor = v.floor, step = BACK * v.s;
       const done = h.phase === 'done' && !anim;
       coach.classList.toggle('unhappy', done && !!s.task.failed);
       coach.classList.toggle('pleased', done && !s.task.failed);
+      if (intro) {
+        const go = el(board, 'button', t('h.intro.go'), 'big skipper'); go.type = 'button'; go.onclick = () => { intro = null; C.render(); };
+        place(go, world.clientWidth - 210, floor + 8, 196, Math.min(60, world.clientHeight - floor - 12));
+        for (const [z, c] of Object.entries(ZONE)) place(el(board, 'div', t(`h.sign.${z}`), 'floortile'), sx(c - 105), floor + 8, 210 * v.s, world.clientHeight - floor - 12);
+        return;
+      }
       // oyuncular: ayağının altında adı, gövdesi dokunma alanı. Üç dört kişilik grupta ön sıra ayağın,
       // arka sıra başın hizasındaki bölümünden tutulur; alanlar birbirini örtmez.
       for (const p of R.IDS.slice().sort((a, b) => at[b].back - at[a].back || at[a].x - at[b].x)) {
@@ -358,27 +477,21 @@
         el(b, 'span', nameOf(p), 'tagname');
       }
       // rakip savunmanın yeri (görsel kanvasta; adı ekran okuyucuya)
-      for (const [z, c] of Object.entries(ZONE)) if (z !== x.open) {
+      for (const z of guarded()) {
         const d = el(board, 'div', '', 'defender'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', t('h.defense', { z: t(`h.zone.${z}`) }));
-        place(d, sx(c - 40), floor - 250 * v.s, 90 * v.s, 80 * v.s);
+        place(d, sx(ZONE[z] - 40), floor - 250 * v.s, 90 * v.s, 80 * v.s);
       }
-      // alt şerit: atış bölgeleri ya da (tek oyunculu soruda) sayı topları
-      if (h.phase === 'read' && x.kind === 'one') {
-        const row = el(board, 'div', '', 'numbers'); place(row, 6, floor + 6, sx(1000) - 12, world.clientHeight - floor - 10);
-        el(row, 'span', t('h.count'), 'lbl');
-        for (let n = 0; n <= 10; n++) btn(row, `num-${n}`, String(n), 'ballnum');
-      } else {
-        for (const [z, c] of Object.entries(ZONE)) {
-          const b = hot([`spot-${z}`], 'floortile', t('h.spot', { z: t(`h.zone.${z}`) }));
-          b.textContent = t(`h.zone.${z}`);
-          place(b, sx(c - 85), floor + 8, 170 * v.s, world.clientHeight - floor - 12);
-        }
-        place(el(board, 'div', t('h.bench'), 'benchtag'), sx(10), floor + 14, sx(395) - sx(10), world.clientHeight - floor - 20);
+      // alt şerit: atış bölgeleri; atışlar sürerken sahanın adları
+      for (const [z, c] of Object.entries(ZONE)) {
+        const sign = h.phase === 'race';
+        const b = sign ? el(board, 'div', '', 'floortile') : hot([`spot-${z}`], 'floortile', t('h.spot', { z: t(`h.zone.${z}`) }));
+        b.textContent = t(sign ? `h.sign.${z}` : `h.zone.${z}`);
+        place(b, sx(c - (sign ? 105 : 85)), floor + 8, (sign ? 210 : 170) * v.s, world.clientHeight - floor - 12);
       }
-      const match = x.kind === 'match';
+      place(el(board, 'div', t('h.bench'), 'benchtag'), sx(10), floor + 14, sx(395) - sx(10), world.clientHeight - floor - 20);
       // maçta skor sağ üstte; iş listesi her görevde aynı yerde, kapalı bir kâğıttır
       if (s.task.them !== undefined) el(el(board, 'div', '', 'counter'), 'div', t('score', { a: anim?.kind === 'attack' ? s.score - (h.made ? 2 : 0) : s.score, b: anim?.kind === 'rival' ? s.task.them - 2 : s.task.them }), 'score');
-      {
+      if (h.phase !== 'race') {
         const open = listOpen === s.variant;
         const sheet = el(board, 'div', '', `wallist${open ? ' open' : ''}`);
         const flap = el(sheet, 'button', t(open ? 'h.listOpen' : 'h.listClosed'), 'flap'); flap.type = 'button'; flap.setAttribute('aria-expanded', String(open));
@@ -386,34 +499,44 @@
         if (open) for (const [job, p] of Object.entries(x.duty)) el(sheet, 'span', `${t(`h.list.${job}`)}: ${nameOf(p)}`);
         place(sheet, world.clientWidth - 196, 64, 190);
       }
-      const showBook = !!h.ran && (x.kind === 'book' || bookClosed !== s.variant);
-      if (showBook) notebook();
-      if (match && anim?.kind !== 'rival') table();
       const free = world.clientWidth - 208;
-      if (x.kind === 'book') {
-        const wall = el(board, 'div', '', 'notes');
-        const left = bookWidth() + 18;
-        place(wall, left, below(), Math.min(sx(1010), free) - left);
-        R.season.hall.scene(s).notes.forEach((n, i) => {
-          const text = C.words(n), mine = h.pick === i;
-          const b = C.legal().has(`note-${i}`) ? btn(wall, `note-${i}`, text, 'pin', t('h.note', { text })) : el(wall, 'div', text, `pin${mine ? (x.notes[i].code ? ' bad' : ' need') : h.phase === 'done' && !x.notes[i].code ? ' need' : ''}`);
-          b.dataset.note = i;
-        });
-      } else if (!match) {
-        if (showBook) { const left = bookWidth() + 18; sentence(left, Math.min(300, free - left)); }
-        else coachBoard(Math.min(free, 760), false);
+      // tartışanların sözleri (lafa karışan da): kim bu kavganın tarafı, çocuk seçer
+      if (!match && h.phase === 'set') {
+        const row = el(board, 'div', '', 'claims'); place(row, 8, below(), free);
+        for (const l of x.claims) { const c = el(row, 'div', '', 'claim'); face(c, l.p); el(c, 'span', `${nameOf(l.p)}: “${C.words(l)}”`); }
+        lift = row.offsetHeight + 6;
+      }
+      const reading = h.phase === 'set' && bookOpen === s.variant, showRan = !!h.ran && !fair() && bookClosed !== s.variant;
+      if (showRan) notebook();
+      if (match && anim?.kind !== 'rival') table();
+      if (!match) {
+        if (reading || (h.phase === 'done' && typeof h.pick === 'number' && !h.ran)) pages(Math.min(free, 760));
+        else if (showRan) sentence(bookWidth() + 18, Math.min(300, free - bookWidth() - 18));
+        else if (h.phase === 'set') coachBoard(Math.min(free, 760), false);
       } else if (h.phase === 'set' && anim?.kind !== 'rival') {
         const t2 = board.querySelector('.ntable');
         coachBoard(Math.min(free - bookWidth() - 18, 360), true);
         if (t2) board.querySelector('.qboard').style.left = `${bookWidth() + 18}px`;
       }
-      // antrenman gerektirmeyen dert: seçilen tek oyuncu koça söylenir
-      // düğme her görevde baştan görünür (cevabı ele vermez): bir oyuncu seçilmeden soluktur
-      if (C.legal().has('coach')) btn(controls, 'coach', t('h.coach'), 'big tocoach');
-      else if (!match && h.phase === 'set') el(controls, 'div', t('h.coachHint'), 'tocoach dim');
+      if (h.phase === 'race') {
+        btn(controls, 'raced', t('h.duel.skip'), 'big');
+        if (h.half && !h.guess) {
+          const q = el(board, 'div', t('h.duel.guess'), 'guessq'); place(q, Math.max(8, free / 2 - 240), below(), 480);
+          for (const p of x.who) { const b = btn(board, `guess-${p}`, '', 'guess', t('h.duel.guessName', { p: nameOf(p) })); el(b, 'span', nameOf(p)); const w = Math.max(52, Math.min(132, (at[p].gap - 6) * v.s)); place(b, sx(at[p].x) - w / 2, floor - 240 * v.s, w, 240 * v.s + 4); }
+        }
+      }
+      if (h.guess && h.phase !== 'set') { const m = el(board, 'div', t('h.duel.yours', { p: nameOf(h.guess) }), 'mine'); place(m, world.clientWidth - 208, 132, 196); }
+      if (h.phase === 'read') btn(controls, 'tie', t('h.duel.tie'), 'big');
+      // haklı olanı söyle: düğme her iddiada baştan görünür (cevabı ele vermez), bir oyuncu seçilmeden soluktur
+      const one = R.IDS.filter((p) => h.who.includes(p));
+      if (!match && h.phase === 'set') {
+        if (C.legal().has('coach')) btn(controls, 'coach', t('h.coachName', { name: nameOf(one[0]) }), 'big tocoach');
+        else el(controls, 'div', t('h.coachHint'), 'tocoach dim');
+        const b = el(controls, 'button', t(reading ? 'h.bookClose' : 'h.book'), 'big bookbtn'); b.type = 'button'; b.setAttribute('aria-expanded', String(reading));
+        b.onclick = () => { bookOpen = reading ? -1 : s.variant; C.render(); };
+      }
       if (h.phase === 'set') btn(controls, 'run', t(match ? 'h.attack' : 'h.run'), 'big go');
-      if (h.phase === 'run') { btn(controls, 'stop', t('h.stop'), 'big stop'); btn(controls, 'letrun', t('h.letrun'), 'big'); }
-      if (h.ran && !showBook) { const b = el(controls, 'button', t('h.book'), 'big bookbtn'); b.type = 'button'; b.onclick = () => { bookClosed = -1; C.render(); }; }
+      if (h.ran && !fair() && !showRan && h.phase === 'done') { const b = el(controls, 'button', t('h.book'), 'big bookbtn'); b.type = 'button'; b.onclick = () => { bookClosed = -1; C.render(); }; }
     }
 
     /** Sürüklenen oyuncunun (ya da sorunun) bırakıldığı yer: koç, bir atış bölgesi ya da kenar. */
@@ -432,6 +555,6 @@
       const z = Object.keys(ZONE).reduce((a, b) => (Math.abs(ZONE[b] - wx) < Math.abs(ZONE[a] - wx) ? b : a));
       select(); if (S().h.zone !== z) api.step(`spot-${z}`);
     }
-    return { active, layout, draw, render, sync, drop, cheering, later, busy: () => !!anim && anim.kind !== 'assist' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
+    return { active, layout, draw, render, sync, drop, inIntro: () => !!intro, cheering, later, busy: () => !!anim && anim.kind !== 'race' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
   };
 })();

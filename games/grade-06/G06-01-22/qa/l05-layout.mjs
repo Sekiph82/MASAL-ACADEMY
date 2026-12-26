@@ -23,7 +23,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const page = await (await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, locale: 'tr-TR' })).newPage();
   const errors = [], problems = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=3&mute`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=3&mute&fast`);
   await page.waitForFunction(() => window.__GA__);
   await page.evaluate(() => { const snap = window.__GA__.snapshot(); const x = JSON.parse(JSON.stringify(window.__GA__.state())); x.unlocked = 4; x.blockShown = true; window.GAME_RULES.jumpTo(x, 4); window.__base = { ...snap, ...x, events: [] }; });
   const set = (patch) => page.evaluate((patch) => {
@@ -33,8 +33,8 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     window.__GA__.restore(x);
   }, patch);
   const settled = () => page.waitForSelector('.actor .tagname', { timeout: 8000 }).catch(async () => { console.log('SAHNE YOK', errors, await page.evaluate(() => [document.getElementById('board').className, document.getElementById('board').innerHTML.slice(0, 600), document.getElementById('goal').textContent, window.__GA__.state().li, window.__GA__.state().task.kind])); process.exit(2); });
-  // tek tip görev: bir araştırma görevi
-  await page.evaluate(() => { const st = window.__base.task.steps[0]; st.kind = 'trial'; st.measure = 'basket'; st.worry = 0; st.who = ['diken', 'sirik', 'komur', 'zipir']; });
+  // tek tip görev: bir atışma görevi
+  await page.evaluate(() => { const st = window.__base.task.steps[0]; st.kind = 'duel'; st.measure = 'basket'; st.claims = []; st.pages = []; st.who = ['diken', 'sirik', 'komur', 'zipir']; });
   await page.evaluate(() => document.fonts.ready);
 
   /** Şişenin kendi mavisinden ekranda kalan noktalar ve ortası. */
@@ -72,7 +72,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   let layouts = 0;
   for (const z of ['far', 'line', 'near']) for (const count of [3, 4]) for (const open of [z, z === 'far' ? 'line' : 'far']) {
     const who = IDS.slice(0, count), plan = Object.fromEntries(who.map((p) => [p, z]));
-    await set({ st: { rest: [], bottle: 'diken', ball: 'sirik', open }, h: { plan, who, zone: z } });
+    await set({ st: { rest: [], bottle: 'diken', ball: 'sirik', open, guard: [open === z ? (z === 'far' ? 'line' : 'far') : z] }, h: { plan, who, zone: z } });
     await page.waitForTimeout(150);
     layouts++;
     const out = await page.evaluate(() => {
