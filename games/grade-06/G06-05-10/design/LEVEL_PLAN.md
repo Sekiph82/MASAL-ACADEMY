@@ -98,6 +98,11 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 “Hava olayı / iklim” yalnız giriş metninde bir cümleyle anılır; ayrımı ölçen karar planlanan L16'nındır. Ev tipi (L17), göç ve geçici yerleşme (L15 planı “Sürünün yolu”) burada sorulmaz; iklim tipi adı geçmez (G06-05-09).
 **Oyun hareketi:** her görevde bir deneme bulutu (denizden gelir, tırmanırken yağar, küçülür, ıslak iz bırakır); çocuk iki kartı yerine koyar; denetimde bütün yerlerin bulutu geçer. 6 görev sorulur, 2 yedek.
 
+**Görsel ve öğretim turu (yeni görev yok):**
+- Rehberli adım: ilk görevde çocuk, cevap olmayan bir yol üzerindeki A, B, C noktalarından en çok yağacağını düşündüğüne dokunur, sonra bulutu izler. Tahmin puanlanmaz; sonrasındaki kart koyma öteki görevler gibi sayılır.
+- Yağışın izi toprağın kendisidir: kuru sarı, orta yeşil, gür koyu yeşil; çıplak toprak, çalı, sık ağaç. Renk tek başına taşımaz.
+- Sonuç önce dünyada izlenir (bahçe dolar ya da kurur, harman kuru kalır ya da çamur olur, çiftçi tepki verir), gerekçe yaklaşık 8 saniye sonra görünür.
+
 ### İlk kâğıt planı (dilimden farklı: kova yok, tahmin kartları yerleştirmenin kendisi)
 
 **Neden:** SB.6.2.2 iklim ile yer şekillerinin insan yaşamıyla ilişkisini birlikte sayar. İklim tiplerinin adları G06-05-09'un konusudur; burada yalnız “yer şekli yağışı ve karı nasıl dağıtır, insan buna göre ne yapar” işlenir.

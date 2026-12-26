@@ -1,53 +1,120 @@
-// Bulut deneyi: bulut denizden karaya ilerler; yükseldiği yerde yağmur bırakır, küçülür. Geçtiği yer ıslak kalır.
-import { BufferAttribute, BufferGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
-const { min, max, sqrt, sin, abs } = Math;
-const SPEED = 62; // birim / saniye
+// Bulut deneyi: bulut denizden karaya ilerler; yükseldiği yerde yağmur bırakır, küçülür ve ağarır.
+// Geçtiği yerde toprak ve bitki örtüsü üç basamakta değişir: kuru sarı, orta, gür yeşil. Yalnız 14. bölümde kullanılır.
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RGBAFormat, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+const { min, max, sqrt, sin, abs, floor } = Math;
+const SIZE = 256, HALF = 600, TEXEL = (HALF * 2) / SIZE, WIDE = 46, DROPS = 240, SPLASH = 26, PLANTS = 1400;
+const rnd = (n) => { const u = sin(n * 91.7 + 1.3) * 43758.5; return u - floor(u); };
+const LEVEL = { az: 0, orta: 0.5, bol: 1 };
 
-export function createWeather(stage, land, L) {
-  const group = new Group(); group.renderOrder = 60; stage.add(group);
-  const puff = new SphereGeometry(1, 10, 8), dark = new MeshBasicMaterial({ color: 0xb9c6da, transparent: true, opacity: 0.94 });
-  const wet = new MeshBasicMaterial({ color: 0x37b6ff }), drops = new LineBasicMaterial({ color: 0x9fd8ff });
-  const live = [];
-  const top = (p) => max(0, land.y(p.x, p.z));
-  const bead = new SphereGeometry(1, 7, 5), m4 = new Matrix4(), at = new Vector3(), q4 = new Quaternion(), size = new Vector3(1.4, 2.1, 1.4);
-  const rnd = (n) => { const u = sin(n * 91.7) * 43758.5; return u - Math.floor(u); };
-  function trail(path) { // yere düşen damlalar birikir: çok yağan yerde sık, az yağan yerde seyrek
-    const spots = [], steps = [];
-    for (let i = 1; i < path.length; i++) {
-      const b = path[i], count = b.h > 0 ? min(9, Math.round(b.drop * 230)) : 0;
-      for (let k = 0; k < count; k++) { const x = b.x + (rnd(i * 13 + k) - 0.5) * 34, z = b.z + (rnd(i * 29 + k * 7) - 0.5) * 6; spots.push([x, max(0, land.y(x, z)) + 2.4, z]); }
-      steps.push(spots.length);
-    }
-    const mesh = new InstancedMesh(bead, wet, max(1, spots.length)); spots.forEach((p, i) => mesh.setMatrixAt(i, m4.compose(at.set(...p), q4, size))); mesh.count = 0; mesh.frustumCulled = false; return { mesh, steps };
+const puffVS = 'varying vec3 N,V;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);N=normalize(mat3(m)*normal);V=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+// kenarı yumuşak; kameraya çok yaklaşınca erir: kuş içinden geçerken ekran kapanmaz
+const puffFS = 'uniform vec3 top,under;uniform float size;varying vec3 N,V;void main(){vec3 n=normalize(N);float d=length(V),rim=abs(dot(n,V/d));float a=smoothstep(.02,.75,rim)*.9*smoothstep(size*1.3,size*3.6,d);if(a<.02)discard;vec3 c=mix(under,top,smoothstep(-.55,.75,n.y));gl_FragColor=vec4(c,a);}';
+const rainVS = `attribute vec3 seed;attribute vec2 corner;uniform vec3 mid;uniform float time,radius,ground,amount,slant;varying float A;
+void main(){
+ float f=fract(time*1.25+seed.y);
+ vec3 p=vec3(mid.x+(seed.x-.5)*radius*1.9,mix(mid.y-radius*.35,ground,f),mid.z+(seed.z-.5)*radius*1.3+(f-.5)*slant*26.);
+ vec3 dir=normalize(vec3(0.,-1.,slant*.45));vec3 toCam=cameraPosition-p;float dist=length(toCam);
+ vec3 side=normalize(cross(dir,toCam));
+ p+=side*corner.x*.42+dir*corner.y*9.;
+ A=.78*smoothstep(14.,45.,dist)*(1.-corner.y*.75)*smoothstep(0.,.08,f)*step(fract(seed.x*7.31+seed.z*3.7),amount);
+ gl_Position=A>0.?projectionMatrix*viewMatrix*vec4(p,1.):vec4(2.,2.,2.,1.);
+}`;
+const rainFS = 'varying float A;void main(){gl_FragColor=vec4(.82,.91,1.,A);}';
+
+// Ağaç, çalı ve kuru ot: tek geometri, gölgesi köşe rengine pişirilmiş.
+function plantGeometry(parts) {
+  const pos = [], col = [], c = new Color(), tri = (a, b, d, hex) => { const nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]), l = Math.hypot(nx, ny, nz) || 1, lit = 0.62 + 0.5 * max(0, (nx * 0.5 + ny * 0.7 - nz * 0.3) / l); c.setHex(hex, LinearSRGBColorSpace); for (const p of [a, b, d]) { pos.push(...p); col.push(c.r * lit, c.g * lit, c.b * lit); } };
+  for (const [r0, y0, r1, y1, hex, sides] of parts) for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * 6.2832, b = ((i + 1) / sides) * 6.2832, p = (t, r, y) => [Math.cos(t) * r, y, -Math.sin(t) * r];
+    tri(p(a, r0, y0), p(b, r0, y0), p(b, r1, y1), hex); if (r1 > 0) tri(p(a, r0, y0), p(b, r1, y1), p(a, r1, y1), hex);
   }
-  function send(x, z, w, instant) {
-    const { path, here } = L.cloud(w, x, z), cloud = new Group();
-    for (const [dx, dy, dz, r] of [[0, 0, 0, 1], [-0.95, -0.15, 0.2, 0.7], [0.95, -0.12, -0.15, 0.74], [0.25, 0.35, 0.55, 0.62], [-0.3, 0.2, -0.6, 0.66]]) { const m = new Mesh(puff, dark); m.position.set(dx, dy, dz); m.scale.set(r, r * 0.7, r); cloud.add(m); }
-    const n = 80, rain = new BufferGeometry(); rain.setAttribute('position', new BufferAttribute(new Float32Array(n * 6), 3));
-    const lines = new LineSegments(rain, drops); lines.frustumCulled = false;
-    const mark = trail(path); group.add(cloud, lines, mark.mesh);
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3)); return g;
+}
+
+export function createWeather(stage, land, L, uniforms) {
+  const group = new Group(); stage.add(group);
+  const data = new Uint8Array(SIZE * SIZE * 4), near = new Float32Array(SIZE * SIZE), tex = new DataTexture(data, SIZE, SIZE, RGBAFormat);
+  tex.minFilter = tex.magFilter = LinearFilter; uniforms.rainMap.value = tex;
+  const ball = new SphereGeometry(1, 16, 11), ring = new RingGeometry(0.55, 1, 12).rotateX(-Math.PI / 2);
+  const ringMat = new MeshBasicMaterial({ color: 0xdff0ff, transparent: true, opacity: 0.6, depthWrite: false, side: DoubleSide });
+  const plantMat = new MeshBasicMaterial({ vertexColors: true });
+  const kinds = {
+    tree: plantGeometry([[0.35, 0, 0.3, 2.2, 0x6b4526, 5], [2.3, 1.6, 0, 6.6, 0x35933a, 8], [1.7, 3.8, 0, 8.4, 0x4bac44, 8]]),
+    bush: plantGeometry([[1.5, 0, 1.1, 1.1, 0x55812c, 6], [1.1, 1.1, 0, 2.4, 0x6a9433, 6]]),
+    tuft: plantGeometry([[0.9, 0, 0, 0.9, 0xb8923c, 4]]),
+  };
+  const plants = {}; for (const [k, g] of Object.entries(kinds)) { const m = new InstancedMesh(g, plantMat, PLANTS); m.count = 0; m.frustumCulled = false; group.add(m); plants[k] = m; }
+  const live = [], open = [], m4 = new Matrix4(), at = new Vector3(), q4 = new Quaternion(), size = new Vector3();
+  const top = (x, z) => max(0, land.y(x, z));
+  const wetRiver = (x, z) => L.WORLDS[land.w].rivers.some((r) => { const n = L.near(r.line, x, z); return n.d < n.w + 3; });
+
+  // Yolun her noktasındaki yağış, kuraldaki ölçüyle aynıdır (son 12 adımda bırakılan + kalan suyun payı).
+  const amounts = (path) => path.map((p, i) => { let s = 0; for (let k = max(1, i - 11); k <= i; k++) s += path[k].drop; return s + p.water * 0.12; });
+  function paint(o, upto) {
+    for (let i = o.done + 1; i <= upto; i++) {
+      const p = o.path[i]; if (p.h <= 0) continue;
+      const level = LEVEL[L.rainWord(o.values[i])] * 255, shine = min(1, p.drop / 0.025) * 255;
+      const row = (p.z + HALF) / TEXEL | 0;
+      for (let r = max(0, row - 1); r <= min(SIZE - 1, row + 1); r++) for (let c = max(0, ((p.x - WIDE + HALF) / TEXEL) | 0); c <= min(SIZE - 1, ((p.x + WIDE + HALF) / TEXEL) | 0); c++) {
+        const d = abs((c + 0.5) * TEXEL - HALF - p.x), k = r * SIZE + c; if (d > WIDE || (data[k * 4 + 1] && d > near[k])) continue;
+        near[k] = d; data[k * 4] = level; data[k * 4 + 1] = 255 * min(1, (WIDE - d) / 14); data[k * 4 + 2] = shine; data[k * 4 + 3] = 255;
+      }
+      grow(o.values[i], p, i);
+    }
+    if (upto > o.done) { o.done = upto; tex.needsUpdate = true; }
+  }
+  function put(mesh, x, z, s) { if (mesh.count >= PLANTS) return; mesh.setMatrixAt(mesh.count++, m4.compose(at.set(x, top(x, z) - 0.2, z), q4, size.set(s, s, s))); mesh.instanceMatrix.needsUpdate = true; }
+  function grow(v, p, i) { // gür: sık ve boylu ağaç; orta: seyrek çalı; kuru: çıplak toprakta tek tük sarı ot
+    const word = L.rainWord(v), count = word === 'bol' ? 8 : word === 'orta' ? (i % 2 ? 2 : 0) : (i % 2 ? 0 : 1);
+    for (let k = 0; k < count; k++) {
+      const s = i * 17 + k * 5 + p.x, x = p.x + (rnd(s) - 0.5) * 70, z = p.z + (rnd(s + 2) - 0.5) * 8;
+      if (open.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 900) || land.y(x, z) < 1.5 || land.slope(x, z) > 0.75 || wetRiver(x, z)) continue;
+      put(word === 'bol' ? plants.tree : word === 'orta' ? plants.bush : plants.tuft, x, z, 0.7 + 0.6 * rnd(s + 4));
+    }
+  }
+
+  function send(x, z, w, speed, instant) {
+    const { path, here } = L.cloud(w, x, z), puffs = [[0, 0, 0, 1], [-0.85, -0.12, 0.25, 0.72], [0.9, -0.1, -0.15, 0.76], [0.3, 0.42, 0.45, 0.62], [-0.4, 0.4, -0.3, 0.66], [-0.15, -0.14, -0.8, 0.62], [0.2, -0.16, 0.85, 0.6], [1.5, -0.24, 0.2, 0.46], [-1.5, -0.26, -0.1, 0.48], [0.1, 0.62, -0.1, 0.5], [-1.1, 0.14, -0.4, 0.52], [1.15, 0.18, 0.4, 0.5], [-0.6, -0.2, 0.7, 0.5], [0.75, -0.2, -0.7, 0.52], [1.95, -0.34, -0.15, 0.28], [-1.95, -0.36, 0.15, 0.3]];
+    const u = { top: { value: new Color() }, under: { value: new Color() }, size: { value: 20 } };
+    const cloud = new InstancedMesh(ball, new ShaderMaterial({ uniforms: u, vertexShader: puffVS, fragmentShader: puffFS, transparent: true, depthWrite: false }), puffs.length);
+    puffs.forEach(([dx, dy, dz, r], i) => cloud.setMatrixAt(i, m4.compose(at.set(dx, dy, dz), q4, size.set(r, r * 0.68, r)))); cloud.frustumCulled = false; cloud.renderOrder = 70;
+    const seed = new Float32Array(DROPS * 12), corner = new Float32Array(DROPS * 8), idx = [];
+    for (let n = 0; n < DROPS; n++) { for (let v = 0; v < 4; v++) { seed.set([rnd(n * 3 + 1), rnd(n * 3 + 2), rnd(n * 3 + 3)], (n * 4 + v) * 3); corner.set([v % 2 ? 1 : -1, v < 2 ? 0 : 1], (n * 4 + v) * 2); } idx.push(n * 4, n * 4 + 2, n * 4 + 1, n * 4 + 1, n * 4 + 2, n * 4 + 3); }
+    const rg = new BufferGeometry(); rg.setAttribute('position', new BufferAttribute(new Float32Array(DROPS * 12), 3)); rg.setAttribute('seed', new BufferAttribute(seed, 3)); rg.setAttribute('corner', new BufferAttribute(corner, 2)); rg.setIndex(idx);
+    const ru = { mid: { value: new Vector3() }, time: { value: 0 }, radius: { value: 10 }, ground: { value: 0 }, amount: { value: 0 }, slant: { value: -L.WORLDS[w].seaSide } };
+    const rain = new Mesh(rg, new ShaderMaterial({ uniforms: ru, vertexShader: rainVS, fragmentShader: rainFS, transparent: true, depthWrite: false, side: DoubleSide })); rain.frustumCulled = false; rain.renderOrder = 71;
+    const splash = new InstancedMesh(ring, ringMat, SPLASH); splash.instanceMatrix.setUsage(DynamicDrawUsage); splash.frustumCulled = false; splash.count = 0;
+    group.add(cloud, rain, splash);
     // bulut tepelerin üstünden geçer: yüksekliği çevresindeki en yüksek noktaya göre yumuşar
-    const high = path.map((_, i) => { let h = 0; for (let k = max(0, i - 8); k <= min(path.length - 1, i + 8); k++) h = max(h, top(path[k]) - abs(k - i) * 2.5); return h + 42; });
-    const sea = path.findIndex((p) => p.h > 0), o = { path, here, cloud, lines, mark, high, t: instant ? 1e3 : 0, start: max(0, sea - 10) };
+    const high = path.map((_, i) => { let h = 0; for (let k = max(0, i - 8); k <= min(path.length - 1, i + 8); k++) h = max(h, top(path[k].x, path[k].z) - abs(k - i) * 2.5); return h + 46; });
+    const sea = path.findIndex((p) => p.h > 0), start = max(0, sea - 10), end = min(path.length - 1, here + 30);
+    const o = { path, here, start, end, cloud, mesh: rain, splash, u, ru, high, values: amounts(path), speed, t: instant ? 1e4 : 0, done: -1, k: start, over: false };
     live.push(o); tick(o, 0); return o;
   }
+  const raw = (hex) => new Color().setHex(hex, LinearSRGBColorSpace), full = raw(0xaebbd0), empty = raw(0xffffff), fullUnder = raw(0x6f7e98), emptyUnder = raw(0xdde7f4);
   function tick(o, dt) {
     o.t += dt;
-    const step = 6, k = min(o.path.length - 1, o.start + o.t * SPEED / step), i = k | 0, j = min(o.path.length - 1, i + 1), f = k - i, a = o.path[i], b = o.path[j];
-    const water = a.water + (b.water - a.water) * f, r = 6 + 17 * sqrt(water), y = o.high[i] + (o.high[j] - o.high[i]) * f, x = a.x, z = a.z + (b.z - a.z) * f, done = k >= o.path.length - 1;
-    o.cloud.visible = !done; o.cloud.position.set(x, y, z); o.cloud.scale.setScalar(r);
-    const wetNow = min(1, a.drop / 0.028), count = done || a.h <= 0 ? 0 : Math.round(80 * wetNow), p = o.lines.geometry.attributes.position, ground = top({ x, z });
+    const step = 6, k = min(o.end, o.start + o.t * o.speed / step), i = k | 0, j = min(o.path.length - 1, i + 1), f = k - i, a = o.path[i], b = o.path[j];
+    const water = a.water + (b.water - a.water) * f, r = 6 + 17 * sqrt(water), y = o.high[i] + (o.high[j] - o.high[i]) * f, x = a.x, z = a.z + (b.z - a.z) * f, over = k >= o.end;
+    o.k = k; o.over = over; o.water = water;
+    paint(o, i);
+    o.cloud.visible = o.mesh.visible = o.splash.visible = !over; if (over) return;
+    o.cloud.position.set(x, y, z); o.cloud.scale.setScalar(r); o.u.size.value = r;
+    o.u.top.value.lerpColors(empty, full, water); o.u.under.value.lerpColors(emptyUnder, fullUnder, water);
+    const wet = a.h > 0 ? min(1, a.drop / 0.028) : 0, ground = top(x, z);
+    o.ru.mid.value.set(x, y, z); o.ru.radius.value = r; o.ru.ground.value = ground; o.ru.amount.value = wet; o.ru.time.value = o.t;
+    const count = Math.round(SPLASH * wet); o.splash.count = count;
     for (let n = 0; n < count; n++) {
-      const u = sin(n * 12.9) * 43758.5, v = sin(n * 78.2) * 12543.1, dx = (u - Math.floor(u) - 0.5) * r * 1.9, dz = (v - Math.floor(v) - 0.5) * r * 1.4;
-      const fall = (o.t * 1.9 + n * 0.137) % 1, len = max(8, y - ground), top1 = y - 4 - fall * (len - 4);
-      p.setXYZ(n * 2, x + dx, top1, z + dz); p.setXYZ(n * 2 + 1, x + dx, max(ground, top1 - 6), z + dz);
+      const life = o.t * 2.2 + n * 0.381, cycle = floor(life), px = x + (rnd(n * 7 + cycle) - 0.5) * r * 1.8, pz = z + (rnd(n * 13 + cycle) - 0.5) * r * 1.2, s = 0.4 + 2.2 * (life - cycle);
+      o.splash.setMatrixAt(n, m4.compose(at.set(px, top(px, pz) + 0.7, pz), q4, size.set(s, 1, s)));
     }
-    p.needsUpdate = true; o.lines.geometry.setDrawRange(0, count * 2);
-    o.mark.mesh.count = i ? o.mark.steps[i - 1] : 0;
+    o.splash.instanceMatrix.needsUpdate = true;
   }
+  function drop(o) { group.remove(o.cloud, o.mesh, o.splash); o.cloud.material.dispose(); o.cloud.dispose(); o.mesh.geometry.dispose(); o.mesh.material.dispose(); o.splash.dispose(); }
   return {
+    keep: (spots) => open.push(...spots), // bahçe ve harman yerine ağaç dikilmez
     send, tick: (dt) => live.forEach((o) => tick(o, dt)),
-    clear() { for (const o of live.splice(0)) { group.remove(o.cloud, o.lines, o.mark.mesh); o.lines.geometry.dispose(); o.mark.mesh.dispose(); } },
-    dispose() { this.clear(); stage.remove(group); puff.dispose(); bead.dispose(); for (const m of [dark, wet, drops]) m.dispose(); },
+    clear() { open.length = 0; for (const o of live.splice(0)) drop(o); data.fill(0); near.fill(0); tex.needsUpdate = true; for (const m of Object.values(plants)) m.count = 0; },
+    dispose() { this.clear(); stage.remove(group); ball.dispose(); ring.dispose(); ringMat.dispose(); plantMat.dispose(); tex.dispose(); for (const [k, g] of Object.entries(kinds)) { g.dispose(); plants[k].dispose(); } },
   };
 }

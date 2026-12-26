@@ -127,14 +127,26 @@ function demoTip() {
   return t('j.demo.check');
 }
 // Yardım bölüm içinde azalır: 1. istek adım adım, 2. istek kuralı hatırlatır, sonrakiler yalnız ölçüyü söyler.
+// Bulut bölümünde her an tek kısa cümle.
+function bulutTip(S, q) {
+  const moving = !!view?.cloud?.();
+  if (R.guessing(S, q)) return t('j.bulut.ask');
+  if (moving) return t(S.ans.guess != null ? 'j.bulut.wait' : 'j.bulut.watch');
+  if (S.hint) return t('j.hint.bulut');
+  if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
+  if (S.held) return t('j.bulut.held');
+  if (S.at) return t(S.ans.cloud ? 'j.bulut.place' : 'j.bulut.here', { n: pinName(S.at) });
+  if (S.ans.guess != null && !Object.keys(S.ans.put).length) return S.ans.guess === 1 ? t('j.bulut.hit') : t('j.bulut.miss', { n: 'ABC'[R.guessOrder(S).indexOf(1)] });
+  return t(S.ans.cloud ? 'j.bulut.read' : S.qi === 1 ? 'j.how.bulut' : 'j.first.bulut');
+}
 function jobTip() {
   const S = K.S, q = R.cur(S);
   if (S.demo) return demoTip();
+  if (q.job === 'bulut') return bulutTip(S, q);
   if (S.fixed && !S.at && lineJob(q) && !R.reached(S, q)) return t(S.fixed === 'bas' ? 'j.repair.start' : 'j.repair');
   if (S.hint) return t('j.hint.' + q.job);
   if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
   if (lineJob(q) && R.reached(S, q)) return t('j.reached.' + q.job);
-  if (q.job === 'bulut' && S.ans.cloud && !S.held) return t('j.bulut.watch');
   if (S.at && q.job === 'kervan' && (S.ans.load || S.at === q.ends[1])) return (segmentWarn() ? segmentWarn() + ' ' : '') + t(S.ans.load ? 'j.loaded' : 'j.at.market');
   if (S.at) { const m = L.measure(S.w, ...L.at(S.w, S.at)), warn = segmentWarn(); return (warn ? warn + ' ' : '') + t('j.here', { n: pinName(S.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + (S.qi === 0 ? ' ' + t('j.first.here.' + q.job) : ''); }
   if (S.held) return t('j.held', { name: tokText(q, S.held) });
@@ -165,8 +177,13 @@ function reason() {
 }
 function jobCard(card) {
   const S = K.S, q = R.cur(S), good = !S.err; card.className = 'land job ' + (good ? 'good' : 'bad');
+  if (q.job === 'bulut' && !S.demo && !fast && !prefs.motion && view) { // önce dünyada ne olduğu izlenir, gerekçe sonra okunur
+    const key = [S.li, S.qi, S.stats.land].join(); if (key !== watchKey) { watchKey = key; watchUntil = Date.now() + 8000; setTimeout(render, 8050); /* süre dolunca kart yeniden çizilir: kesit doğru boyda olur */ }
+    card.classList.toggle('watch', Date.now() < watchUntil);
+  }
   el(card, 'h2', '', good ? t('fb.jobGood') : t('fb.jobBad')).dataset.gaConfirmed = S.why?.kind === 'source' ? 'load' : 'check';
   el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : t(`j.${q.id}.ok`, vars()) : reason());
+  if (card.classList.contains('watch')) el(card, 'b', 'look', t('j.bulut.look'));
   const real = `j.${q.id}.real`; if (good && t.has(real)) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t(real)); }
   const c = el(card, 'canvas');
   if (lineJob(q) && S.ans.track.length > 1) { const p = L.line(S.w, S.ans.track); paintSection(...ready(c), S.w, null, { data: Array.from({ length: 91 }, (_, i) => p[Math.round(i / 90 * (p.length - 1))].h) }); } // yolun boyuna kesiti
@@ -179,7 +196,7 @@ function jobCard(card) {
   }
   action(card, 'next', t(good ? 'act.next' : lineJob(q) && S.why?.kind === 'line' && S.miss < 2 ? 'act.fix' : 'act.retry'));
 }
-let shoreBefore = false;
+let shoreBefore = false, watchKey = '', watchUntil = 0;
 function openSections() {
   const S = K.S, g = $('sec-list'); g.replaceChildren();
   R.LEVELS.forEach((l, i) => { const b = el(g, 'button'), open = i <= S.unlocked; b.type = 'button'; b.disabled = !open; if (i === S.li) b.setAttribute('aria-current', 'true'); el(b, 'i', '', String(i + 1)); el(b, 'b', '', t('level.' + (i + 1))); el(b, 'span', S.mastered[l.id] ? 'yes' : '', t(!open ? 'ui.locked' : S.mastered[l.id] ? 'ending.alone' : S.completed[l.id] ? 'ending.done' : 'ui.open')); b.onclick = () => { $('sections').close(); goTo(i); }; });
@@ -202,16 +219,17 @@ function render() {
   if (q.job && wetSaid === q.id && Date.now() < wetUntil && laying() && S.ans.track.length > 1) el(tip, 'span', 'wet', t('j.wet'));
   tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
   $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('guide').hidden = !(q.job && fly && S.at && !R.arrived(S) && view); me.hidden = !fly; $('pilot').hidden = !fly;
-  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); document.body.classList.toggle('laying', laying()); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
+  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); document.body.classList.toggle('bulut', q.job === 'bulut' && S.step !== 'intro'); document.body.classList.toggle('laying', laying()); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
     S.sites.forEach((s, i) => { const [u, v] = pinAt(s), id = 'fly-' + (i + 1); let b; if (S.step === 'fly' && dark(s)) { b = el(pins, 'button', 'dark', '?'); b.type = 'button'; b.setAttribute('aria-label', t('ui.dark')); b.onclick = tapDark; } else if (s === S.at && fly) { b = el(pins, 'button', 'here', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); b.onclick = () => view?.back(); } else if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (S.demo && S.at === s) b.className = 'here'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && !q.job && F(s) === q.site) b.classList.add('glow'); if (want === id) b.classList.add('glow'); b.dataset.place = s; if (job) { if (b.textContent !== '?') b.textContent = pinName(s); const tok = Object.keys(S.ans.put).find((k) => S.ans.put[k] === s), at = S.ans.path.indexOf(s); if (q.job === 'kervan' ? s === q.ends[1] : q.ends?.includes(s)) b.classList.add('end'); /* kervanda kaynağın yeri işaretlenmez */ if (tok) el(b, 'em', '', badge(tok)); else if (at >= 0) el(b, 'em', 'n', String(at + 1)); } }); }
   const pilot = $('pilot'); pilot.replaceChildren();
   if (fly && S.demo) { if (legal.has('demo-next')) action(pilot, 'demo-next', t('j.demo.next'), 'land'); else el(pilot, 'button', '', t('j.wait')).disabled = true; }
   else if (fly) { const extra = (key, fn) => { const b = el(pilot, 'button', '', t(key)); b.type = 'button'; b.onclick = fn; return b; };
-    if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); if (!laying()) extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job && !laying()) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
+    const guess = legal.has('guess-1'); document.body.classList.toggle('guess', guess); if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); if (!laying()) extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job && !laying()) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
     const f = extra('ui.flap', () => { sound(); if (feathers > 0 && view?.gust()) feathers--; else view?.flap(); flapLabel(); }); f.id = 'flap'; flapLabel(); if (!q.job && S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land');
     if (legal.has('back')) action(pilot, 'back', t('j.back'));
     if (legal.has('undo')) action(pilot, 'undo', t(q.job === 'rota' ? 'j.clear' : q.job === 'kervan' ? 'j.drop' : 'j.undo'));
     if (legal.has('load')) action(pilot, 'load', t('j.load'), 'land');
+    if (legal.has('guess-1')) for (const n of [1, 2, 3]) action(pilot, 'guess-' + n, t('j.guess', { n: 'ABC'[n - 1] }), 'guess');
     if (legal.has('cloud')) action(pilot, 'cloud', t('j.cloud'), legal.has('put') ? '' : 'land');
     if (legal.has('put')) action(pilot, 'put', t(q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
     if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : q.job === 'kervan' ? 'j.deliver' : 'j.check'), legal.has('put') ? '' : 'land'); }
@@ -255,10 +273,11 @@ K.on((type, a) => {
 });
 
 // ---- göstergeler
-let tick = 0;
+let tick = 0, cloudWas = false;
 function onFrame(p) {
   if (++tick % 3) return; guide(p); const [u, v] = chartAt(...onMap(K.S.w, p.x, p.z)), r = $('chart'); if (!r.hidden) { me.style.transform = `translate(${Math.max(0.03, Math.min(0.97, u)) * r.clientWidth}px,${Math.max(0.03, Math.min(0.97, v)) * r.clientHeight}px) rotate(${turn() * Math.PI / 2 - p.yaw}rad)`; }
   if (tick % 9 === 0) drawGauge(p);
+  const moving = !!view?.cloud?.(); if (moving !== cloudWas) { cloudWas = moving; gaugeKey = ''; if (K.S.step === 'fly') render(); }
 }
 // Hedef oku: seçilen yer hangi yönde ve ne kadar uzakta. Hava etkisi de burada yazar.
 function guide(p) {
@@ -270,6 +289,15 @@ function guide(p) {
 let gaugeKey = '';
 function drawGauge(p = view?.state()) {
   const S = K.S; if ($('gauge').hidden) return;
+  const cloud = view?.cloud?.(); $('gauge').classList.toggle('cloud', !!cloud);
+  if (cloud) { // bulutla birlikte ilerleyen kesit: üstte arazi ve bulut, altında o ana kadar yağan yağmur
+    $('gauge').dataset.of = 'cloud'; $('g-what').textContent = t('hud.cloud'); const [x, w, H] = ready($('under')), n = cloud.h.length, px = (i) => i / (n - 1) * w, base = H - 34, top = Math.max(80, ...cloud.h), y = (h) => base - h / top * (base - 30);
+    x.fillStyle = '#bfe0f2'; x.beginPath(); x.roundRect(0, 0, w, H, 10); x.fill(); x.beginPath(); x.moveTo(0, base); cloud.h.forEach((h, i) => x.lineTo(px(i), y(h))); x.lineTo(w, base); x.fillStyle = '#b98f5a'; x.fill();
+    x.fillStyle = '#4aa3bd'; cloud.h.forEach((h, i) => { if (h <= 0) x.fillRect(px(i), base - 4, w / n + 1, 4); });
+    x.fillStyle = '#17303c'; x.fillRect(0, base, w, H - base); x.fillStyle = '#5ec2ff'; for (let i = 0; i <= cloud.i; i++) if (cloud.h[i] > 0) x.fillRect(px(i), base + 1, Math.max(2, w / n - 1), Math.min(1, cloud.drop[i] / 0.03) * (H - base - 2));
+    const cx = px(cloud.i), r = 7 + 11 * Math.sqrt(cloud.water), cy = 17, shade = Math.round(255 - 130 * cloud.water); x.fillStyle = `rgb(${shade},${shade + 6},${shade + 18})`; for (const [dx, dy, k] of [[0, -2, 1], [-r, 3, .7], [r, 3, .7]]) { x.beginPath(); x.arc(cx + dx, cy + dy, r * k * .8, 0, 7); x.fill(); }
+    return;
+  }
   const light = here() && !(p && p.site === S.at && (p.mode === 'free' || p.mode === 'steer')), c = $('under'), W = c.clientWidth, H = c.clientHeight; if (!W) return;
   const key = light ? [S.w, S.at, pinName(S.at), W, H].join() : ''; if (light && key === gaugeKey) return; gaugeKey = key;
   $('gauge').dataset.of = light ? 'light' : 'bird'; $('g-what').textContent = light ? t('hud.light', { n: pinName(S.at) }) : t('hud.under');
@@ -289,7 +317,9 @@ const up = (e) => { if (!down || down.id !== e.pointerId) return; const d = down
   const tap = !d.drag && e.type === 'pointerup' && K.S.step === 'fly', s = tap ? view?.pick(e.clientX, e.clientY, d.ink ? 26 : 46) : null; // çizerken sayı yalnız tam üstüne dokununca uçurur
   const go = s && !(d.ink && R.cur(K.S).ends?.includes(s)); // çizim görevinde sayıya dokunmak yol çizmez; hattın iki ucu (A ve B) arazidir
   if (d.held) view.draw(...local(e), go ? 'cancel' : 'up');
-  if (go) { if (s === K.S.at) view.back(); else if (dark(s)) tapDark(); else api.step('fly-' + num(s)); }
+  const spot = tap && R.cur(K.S)?.job === 'bulut' && R.guessing(K.S, R.cur(K.S)) ? view?.spot(e.clientX, e.clientY) : -1;
+  if (spot >= 0) api.step('guess-' + (spot + 1));
+  else if (go) { if (s === K.S.at) view.back(); else if (dark(s)) tapDark(); else api.step('fly-' + num(s)); }
   else if (tap && d.ink && !d.held && view.tap(...local(e)) === 'far') { note = t('j.tap.far'); render(); }
 };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);

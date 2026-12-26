@@ -405,6 +405,7 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     let mastered = 0;
     for (let seed = 1; seed <= 200; seed++) { const S = fresh(seed); S.unlocked = LI; R.jumpTo(S, LI); act(S, 'start'); let r = seed, n = 0; const roll = (k: number) => (r = (r * 48271) % 2147483647) % k;
       while (S.li === LI && !S.done && n++ < 600) { if (S.step !== 'fly') { act(S, 'next'); continue; }
+        if (R.guessing(S, R.cur(S))) act(S, 'guess-' + (roll(3) + 1));
         const first = seed <= 100 ? roll(5) : seed % 5, second = seed <= 100 ? (first + 1 + roll(4)) % 5 : (seed + 2) % 5;
         for (const [k, i] of [[wetCard, first], [dryCard(R.cur(S)), second]] as [string, number][]) { act(S, 'tok-' + (S.toks.indexOf(k) + 1)); act(S, 'fly-' + (i + 1)); act(S, 'arrive'); act(S, 'put'); }
         expect(act(S, 'check')).toBe(true); }
@@ -412,7 +413,7 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     expect(mastered).toBeLessThanOrEqual(1);
   });
   it('her görevde tek deneme bulutu vardır; uçup varmadan gönderilmez, puanlanmaz', () => {
-    const S = fresh(5); S.unlocked = LI; R.jumpTo(S, LI); act(S, 'start'); expect(act(S, 'cloud')).toBe(false); act(S, 'fly-2'); expect(act(S, 'cloud')).toBe(false); act(S, 'arrive'); expect(act(S, 'cloud')).toBe(true);
+    const S = fresh(5); S.unlocked = LI; R.jumpTo(S, LI); act(S, 'start'); S.qi = 1; expect(act(S, 'cloud')).toBe(false); act(S, 'fly-2'); expect(act(S, 'cloud')).toBe(false); act(S, 'arrive'); expect(act(S, 'cloud')).toBe(true);
     expect(S.ans.cloud).toBe(S.sites[1]); expect(S.events).toEqual([]); expect(act(S, 'cloud')).toBe(false); act(S, 'fly-3'); act(S, 'arrive'); expect(act(S, 'cloud')).toBe(false);
   });
   it('yanlışta yerin kendi durumu için metin vardır, hata kodu L15’e bağlanır', () => {
@@ -425,5 +426,15 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     const S = fresh(2); S.unlocked = LI; while (!S.done) act(S, good(S)); const built = S.built.length;
     const old = JSON.parse(JSON.stringify(S)); old.li = 12; old.unlocked = 12; delete old.ans.cloud; old.completed[ID + '-L15'] = undefined;
     expect(R.upgrade(old)).toBe(true); expect([old.li, old.step, old.done, old.unlocked]).toEqual([LI, 'intro', false, 13]); expect(old.built.length).toBeGreaterThanOrEqual(Math.min(built, 6));
+  });
+  it('ilk görevde rehberli adım: cevabı göstermeyen bir yolda en çok yağacak yer seçilir, sonra bulut izlenir', () => {
+    for (const j of jobs) { const p = R.probe(j); expect(p, j.id).toBeTruthy(); expect(Object.values(j.put).flat()).not.toContain(p.pin);
+      for (const a of Object.values<string[]>(j.put).flat()) expect(Math.abs(XY(j.w, p.pin)[0] - XY(j.w, a)[0]), j.id).toBeGreaterThan(60);
+      const [sea, climb, behind] = p.spots.map(([x, z]: number[]) => land.rain(j.w, x, z)); expect(climb - Math.max(sea, behind), j.id).toBeGreaterThanOrEqual(0.12); }
+    const S = fresh(8); S.unlocked = LI; R.jumpTo(S, LI); act(S, 'start');
+    expect(R.actions(S).map((a: any) => a.id).filter((id: string) => id !== 'listen' && id !== 'hint')).toEqual(['guess-1', 'guess-2', 'guess-3']);
+    const right = good(S); expect(right).toMatch(/^guess-/); expect(act(S, right)).toBe(true); expect([S.ans.guess, S.ans.cloud, S.events]).toEqual([1, R.probe(R.cur(S)).pin, []]); expect(act(S, 'cloud')).toBe(false);
+    while (S.step === 'fly') act(S, good(S)); expect(S.clean.length).toBe(1); /* tahmin puanlanmaz; kart koyma öteki görevler gibi sayılır */ act(S, 'next'); expect(R.guessing(S, R.cur(S))).toBe(false);
+    const orders = new Set(Array.from({ length: 30 }, (_, i) => R.guessOrder(fresh(i + 1)).indexOf(1))); expect(orders.size).toBe(3);
   });
 });

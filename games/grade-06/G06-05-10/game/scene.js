@@ -18,7 +18,7 @@ const erodeU = { value: new Vector4() }; // zemin ve su aynı kıyı çekilişin
 const groundVS = `attribute vec2 bake;uniform vec4 erode;varying vec3 P,N;varying vec2 B;void main(){vec3 p=position;if(erode.w>0.){vec2 v=p.xz-erode.xy;float w=(1.-smoothstep(erode.z*.45,erode.z,length(v)+9.*sin(p.x*.13)+7.*sin(p.z*.17)))*step(-.5,p.y)*(1.-smoothstep(3.,7.,p.y));p.y-=erode.w*w;}P=p;N=normal;B=bake;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const groundFS = airGLSL + `
 uniform sampler2D cliff,cliffN,moss,grass,grassN,gravel;
-uniform float clock,season,cutPower,mapK;uniform vec4 plots[8];uniform float grow[8];uniform vec4 cut;uniform vec4 aim;uniform vec3 heroShade;
+uniform float clock,season,cutPower,mapK,rainK;uniform sampler2D rainMap;uniform vec4 plots[8];uniform float grow[8];uniform vec4 cut;uniform vec4 aim;uniform vec3 heroShade;
 varying vec3 P,N;varying vec2 B;
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 void main(){
@@ -71,6 +71,11 @@ void main(){
   else f=mix(c,vec3(.80,.72,.55)*(.8+.4*n2),.75*step(.0,1.-sl*6.));
   c=mix(c,f,m*step(1.,h+.6));
  }
+ // bulut deneyi (yalnız 14. bölüm): yağışın izi toprağın kendisidir: kuru sarı, orta, gür yeşil
+ float shine=0.;
+ if(rainK>0.){vec4 rm=texture2D(rainMap,(P.xz+600.)/1200.);
+  if(rm.g>.01){float lv=floor(rm.r*2.+.5);vec3 g=lv<.5?vec3(.91,.72,.28):lv<1.5?vec3(.50,.62,.18):vec3(.02,.40,.07);
+   float cov=smoothstep(.08,.85,rm.g+(fbm(P.xz*.07)-.5)*.7*(1.-rm.g*.6))*(1.-.7*rk)*(1.-snow)*step(.6,h);c=mix(c,g*(.66+.66*tx),cov*.96);shine=rm.b*cov;c*=1.-.24*shine;}}
  float cloud=smoothstep(.40,.66,fbm(P.xz*.0036+clock*vec2(.0045,.002)));
  float lit=(.10+.90*B.x)*(1.-.55*cloud);
  lit*=1.-heroShade.z*(1.-smoothstep(.4,3.4,length(P.xz-heroShade.xy)));
@@ -79,6 +84,7 @@ void main(){
  vec3 col=c*(amb+lit*face*vec3(1.02,.87,.66));
  float bright=lum(col);col*=bright>.5?(.5+(bright-.5)/(1.+(bright-.5)*2.6))/bright:1.; // güneşe dönük yamaç beyazlayıp ayrıntısını yitirmesin
  col+=snow*lit*.10*vec3(1.,.92,.8);
+ col+=shine*(vec3(.55,.68,.85)*pow(sat(dot(reflect(d,n),sun)),14.)*.55+vec3(.10,.14,.22)*pow(1.-sat(dot(-d,n)),2.)); // ıslak parlaklık
  // iniş halkası ve kesit çizgisi
  float ar=length(P.xz-aim.xy);col+=aim.w*vec3(1.,.80,.35)*(1.-smoothstep(.0,1.3,abs(ar-aim.z*(1.+.04*sin(clock*3.)))));
  vec2 ab=cut.zw-cut.xy,ap=P.xz-cut.xy;float t=clamp(dot(ap,ab)/max(1.,dot(ab,ab)),0.,1.),ld=length(ap-ab*t);
@@ -131,7 +137,7 @@ export function createGround(land, M, tier) {
     const r = a * step, c = b * step, k = r * N + c, l = H[r * N + max(0, c - 1)], q = H[r * N + min(N - 1, c + 1)], u = H[max(0, r - 1) * N + c], v = H[min(N - 1, r + 1) * N + c], x = l - q, z = u - v, m = hypot(x, 6, z);
     pos.set([c * 3 - 600, H[k], r * 3 - 600], i * 3); nor.set([x / m, 6 / m, z / m], i * 3); bk[i * 2] = sh[k]; bk[i * 2 + 1] = ao[k];
   }
-  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, mapK: { value: 0 }, aim: { value: new Vector4() }, erode: erodeU, heroShade: { value: { x: 0, y: 0, z: 0 } } };
+  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, mapK: { value: 0 }, rainK: { value: 0 }, rainMap: { value: null }, aim: { value: new Vector4() }, erode: erodeU, heroShade: { value: { x: 0, y: 0, z: 0 } } };
   const mat = new ShaderMaterial({ uniforms: u, vertexShader: groundVS, fragmentShader: groundFS });
   const add = (idx, P, Nn, B) => { const e = new BufferGeometry(); e.setAttribute('position', P); e.setAttribute('normal', Nn); e.setAttribute('bake', B); e.setIndex(new BufferAttribute(new Uint32Array(idx), 1)); e.computeBoundingSphere(); const m = new Mesh(e, mat); g.add(m); return m; };
   const P = new BufferAttribute(pos, 3), Nn = new BufferAttribute(nor, 3), B = new BufferAttribute(bk, 2, true), T = 5, s = (n - 1) / T; // 25 parça: ekranda olmayan çizilmez
