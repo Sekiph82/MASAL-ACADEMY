@@ -121,6 +121,8 @@ export function makeGates(paint) {
     if (task.kind === 'path') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
     // Gece notu taşları: her sırada iki not taşı ve bir beyaz basamak.
     if (task.kind === 'clue') task.rows.forEach((row, r) => { parts.stones.push(row.stones.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spots[`name-${r}-${i}`] = { p: m.position.clone(), w: 1.6, d: 1.8, c }; return m; })); });
+    // İki gece aynı anda görünür: sahnede tek fener rengi yoktur, her sıranın taşı kendi fenerinde göründüğü renge boyanır.
+    if (task.kind === 'clue') parts.show = (picks) => task.rows.forEach((row, r) => row.stones.forEach((c, i) => { const look = picks ? window.GAME_RULES.nameOf(window.GAME_RULES.look(c, picks[r])) : c, from = stone(look), m = parts.stones[r][i]; m.geometry = from.geometry; m.material = from.material; }));
     if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
     if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
       if (c === 'taslak') spots['name-stone'] = { p: new Vector3(), w: 2, d: 1.7 };

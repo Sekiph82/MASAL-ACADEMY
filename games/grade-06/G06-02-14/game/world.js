@@ -272,6 +272,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   // Yol taşı: basılan taş biraz çöker; isteneni sağlamayan taş yumuşakça aşağı iner.
   function picks(S) {
     const t = S.tasks[S.ti]; if (gate && t.kind === 'prism' && S.step === 'gate') lit(t, false);
+    if (gate && t.kind === 'clue' && S.step === 'gate') gate.parts.show(null);
     if (gate && t.kind === 'sign' && S.step === 'gate') gate.parts.boards.forEach((o) => { o.day.visible = true; o.lit.visible = false; });
     if (!gate || t.kind !== 'path') return;
     const r = S.result;
@@ -321,7 +322,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   }
   // Prizma geçidi akşamdır: ışınlar okunur.
   const DUSK = .6;
-  function day() { U.night.value = 0; if (gate?.task.kind === 'prism') { U.lampColor.value.set(1, 1, 1); U.night.value = DUSK; lit(gate.task, false); } if (gate) { gate.parts.boards?.forEach((o) => { o.day.visible = true; o.lit.visible = false; }); if (gate.parts.owl) { gate.parts.open.visible = false; gate.parts.shut.visible = true; } } }
+  function day() { U.night.value = 0; gate?.parts.show?.(null); if (gate?.task.kind === 'prism') { U.lampColor.value.set(1, 1, 1); U.night.value = DUSK; lit(gate.task, false); } if (gate) { gate.parts.boards?.forEach((o) => { o.day.visible = true; o.lit.visible = false; }); if (gate.parts.owl) { gate.parts.open.visible = false; gate.parts.shut.visible = true; } } }
   const dusk = (lamp, to = 1) => { U.lampColor.value.set(...COL(lamp)); const from = U.night.value; return animate(.8, (t) => { U.night.value = lerp(from, to, ease(t)); }); };
   // Süzgeç geçidinde cam seçilince sahneye konur; ışık yakılınca prizmadan sonrası görünür.
   const lit = (t, on) => { const filter = t.mode === 'filter'; gate.parts.light(filter ? (t.choice && t.choice !== 'yok' ? [t.choice] : []) : t.filters, on, filter && t.choice !== 'yok' ? false : filter); };
@@ -363,8 +364,9 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     show(S); viewTo = view = 1; const g = gate, t = g.task = S.tasks[S.ti], r = S.result, P = g.parts, out = g.st + g.len + 1.5;
     if (Math.abs(run.s - edge(g)) > 1) place(edge(g), side(g));
     if (t.kind === 'clue') {
-      if (!r.ok) { await dusk(r.lamp); await wait(.3); if (compare) await compare([r.row]); }
-      else { for (let i = 0; i < P.stones.length; i++) { await dusk(t.picks[i]); await wait(.3); if (compare) await compare([i]); await hopTo(g.st + 1.7 + i * 2.7, LANES[t.rows[i].stones.indexOf('beyaz')]); } await hopTo(out, 0); }
+      // Ortam renksiz alacakaranlıktır; sıraların rengi kendi fenerlerinden gelir.
+      await dusk('beyaz', .72); P.show(t.picks); await wait(.4); if (compare) await compare([0, 1]);
+      if (r.ok) { for (let i = 0; i < P.stones.length; i++) await hopTo(g.st + 1.7 + i * 2.7, LANES[t.rows[i].stones.indexOf('beyaz')]); await hopTo(out, 0); }
     } else if (t.kind === 'sign') {
       await dusk('beyaz', .72); P.boards.forEach((o, i) => o.light(t.picks[i])); await wait(.5); if (compare) await compare([0, 1]);
       if (r.ok) await hopTo(run.s, run.x);
@@ -386,7 +388,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   }
   async function back(S) { const n = U.night.value; show(S); const g = gate; await animate(.45, (t) => { U.night.value = n * (1 - t); }); day(); picks(S); g.parts.ice.forEach((o) => { if (g.task.kind === 'rays') o.visible = o.userData.c === 'taslak'; else { o.scale.set(1, 1, 1); o.userData.pool.scale.set(.01, 1, .01); } }); place(...spotFor(S)); }
   // Kayıttan dönüş, seviye değişimi, az hareket: hedefe doğrudan yerleş.
-  function settle(S) { clearFlowers(); show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (gate.task.kind === 'prism') lit(S.tasks[S.ti], true); else if (gate.task.kind === 'sign') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.boards.forEach((o, i) => o.light(S.tasks[S.ti].picks[i])); } else if (r?.lamp && gate.task.kind !== 'rays') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
+  function settle(S) { clearFlowers(); show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (gate.task.kind === 'prism') lit(S.tasks[S.ti], true); else if (gate.task.kind === 'clue') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.show(S.tasks[S.ti].picks); } else if (gate.task.kind === 'sign') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.boards.forEach((o, i) => o.light(S.tasks[S.ti].picks[i])); } else if (r?.lamp && gate.task.kind !== 'rays') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
 
   // ---- görüş
   const boxes = new WeakMap(), heroArea = new Box3(), point = V();

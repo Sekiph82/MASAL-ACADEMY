@@ -211,6 +211,8 @@
  "memo.was": "{color}",
  "ui.takefirst": "Önce aşağıdan bir fener al; sonra buraya asılır.",
  "ui.hang": "{where}: fener as",
+  "ui.hung": "{where}: {color} fener",
+  "memo.lit": "{n}. gece\n{color} fener",
  "ui.lightall": "Fenerleri yak",
  "rack.title": "Pırıl’ın fenerleri",
  "cue.sign": "Pırıl’dan bir fener al, bir tabela direğine as. İki tabela da hazır olunca fenerleri yak.",

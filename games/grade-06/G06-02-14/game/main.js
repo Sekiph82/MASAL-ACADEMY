@@ -191,7 +191,7 @@
           chip(at, up, uc(c), clue && ((p) => { const v = el(p, 'span', 'was'); el(v, 'i').style.background = D.paintOf(clue[1]); el(v, 'span', '', t('memo.was', { color: lc(clue[1]) })); }), check && clue ? R.nameOf(R.look(c, pick)) === clue[1] : undefined);
         });
         const all = row.stones.map((_, i) => spots[`name-${r}-${i}`]).filter(Boolean); if (!all.length) return;
-        const night = el(box, 'span', 'night', t('row.clue', { n: r + 1 }));
+        const night = el(box, 'span', 'night', lit.includes(r) && pick ? t('memo.lit', { n: r + 1, color: uc(pick) }) : t('row.clue', { n: r + 1 }));
         Object.assign(night.style, { left: `${Math.max(4, Math.min(...all.map((o) => o.x - o.w / 2)) - night.offsetWidth - 10)}px`, top: `${all[0].y - night.offsetHeight / 2}px` });
       } else {
         row.arrows.forEach((c, i) => {
@@ -210,10 +210,11 @@
   // Fener asılan yer: gece sırası ya da tabela direği. Elde fener varken dokunmak onu asar.
   function hangs(S, hot, spots, boxOf, put) {
     const k = S.tasks[S.ti], gate = S.step === 'gate';
+    if (!gate && k.kind === 'clue') return; // yanınca fenerin adı sıranın yanındaki gece etiketindedir
     const all = R.objects(k).map(boxOf), mid = all.reduce((n, b) => n + (b ? (b[0] + b[2]) / 2 : 0), 0) / all.length;
     for (const o of R.objects(k)) {
       const box = boxOf(o); if (!box) continue; const [x0, y0, x1, y1] = box;
-      const name = t(`row.${k.kind}`, { n: o.row + 1 }), label = o.value ? t('chip.fener', { color: uc(o.value) }) : t('ui.hang', { where: name });
+      const name = t(`row.${k.kind}`, { n: o.row + 1 }), label = o.value ? t('ui.hung', { where: name, color: uc(o.value) }) : t('ui.hang', { where: name });
       const id = hand ? `pick-${o.row}-${hand}` : null;
       const make = (cls) => { const b = el(hot, 'button', cls); b.type = 'button'; b.dataset.hang = o.row; if (id) b.dataset.gaAction = id; return b; };
       if (gate) {
@@ -234,7 +235,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const put = (e, x, y) => { e.style.left = `${clamp(x, 8, W - e.offsetWidth - 8)}px`; e.style.top = `${clamp(y, top, floor - e.offsetHeight)}px`; };
     const boxOf = (o) => { const rs = o.spots.map((id) => spots[id]).filter(Boolean); if (!rs.length) return null; return [Math.min(...rs.map((r) => r.x - r.w / 2)), Math.min(...rs.map((r) => r.y - r.h / 2)), Math.max(...rs.map((r) => r.x + r.w / 2)), Math.max(...rs.map((r) => r.y + r.h / 2))]; };
-    if (R.ROWS.includes(k.kind)) { hangs(S, hot, spots, boxOf, put); memos(hot, spots, k, S.step !== 'missed' ? [] : k.kind === 'sign' ? [0, 1] : [S.result.row]); return; }
+    if (R.ROWS.includes(k.kind)) { hangs(S, hot, spots, boxOf, put); memos(hot, spots, k, S.step === 'missed' ? [0, 1] : []); return; }
     for (const o of R.objects(k)) {
       const box = boxOf(o); if (!box) continue; const [x0, y0, x1, y1] = box;
       {

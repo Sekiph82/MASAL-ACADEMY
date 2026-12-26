@@ -390,3 +390,39 @@ describe(`${ID} ışın cümlesi, oklar ve kural aynı sonucu söyler`, () => {
     expect(text.startsWith('Beyaz ışık soğuruldu')).toBe(surface === 'siyah' && lamp === 'beyaz');
   });
 });
+
+describe(`${ID} iki fener birden: çizilen renk kendi fenerine, nota ve işarete uyar`, () => {
+  const win: any = { GAME_RULES: R };
+  new Function('window', readFileSync(join(dir, 'game', 'draw.js'), 'utf8'))(win);
+  const BASIC: string[] = R.BASIC, LAMPS = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
+  // Çizimdeki dolgu renginden hangi ışığın göze döndüğü okunur.
+  const bits = (fill: string) => (fill.startsWith('#') ? [1, 3, 5].map((i) => parseInt(fill.slice(i, i + 2), 16)) : fill.match(/\d+/g)!.map(Number));
+  const colour = (fill: string) => { const v = bits(fill), top = Math.max(...v); return R.nameOf(v.map((x) => (top > 90 && x > top * .55 ? 1 : 0))); };
+  const draw = (task: any, step: string, night: string | null) => win.RENK_DRAW.plain({ step, ti: 0, li: 2, tasks: [task], result: { ok: step === 'crossed' }, lanterns: 0, blooms: [], done: false }, 1280, 560, night, { top: 90, bottom: 520, width: 1280 }, null).svg as string;
+  const fills = (svg: string, attr: string) => Object.fromEntries([...svg.matchAll(new RegExp(`<(?:rect|path)\\b[^>]*?fill="([^"]+)"[^>]*?data-${attr}="([\\d-]+)"`, 'g'))].map((m) => [m[2], m[1]]));
+  // Bütün gece notu dizilişleri: iki not taşı (sıralı ikili) ve beyaz taşın üç yeri.
+  const layouts = BASIC.flatMap((a) => BASIC.filter((b) => b !== a).flatMap((b) => [0, 1, 2].map((w) => { const s = [a, b]; s.splice(w, 0, 'beyaz'); return { stones: s, two: [a, b] }; })));
+  it('gece notu: her sıra kendi fenerinin rengindedir (geçince de takılınca da)', () => {
+    expect(layouts.length).toBe(18);
+    for (const L of layouts) for (const p0 of LAMPS) for (const p1 of LAMPS) for (const step of ['crossed', 'missed']) {
+      const picks = [p0, p1], rows = picks.map(() => ({ stones: L.stones, clues: L.two.map((c) => [c, R.nameOf(R.look(c, p0))]) }));
+      // takılınca görünüme son fenerin rengi verilse bile sıralar kendi fenerinde kalır
+      const got = fills(draw({ kind: 'clue', rows, picks }, step, step === 'missed' ? p1 : null), 'stone');
+      picks.forEach((lamp, r) => {
+        L.stones.forEach((c, i) => expect(colour(got[`${r}-${i}`]), `${step}: ${c} taş, ${lamp} fener`).toBe(R.nameOf(R.look(c, lamp))));
+        const matches = rows[r].clues.every(([c, v]) => colour(got[`${r}-${L.stones.indexOf(c)}`]) === v);
+        expect(matches).toBe(R.rowOk('clue', rows[r], lamp));
+      });
+    }
+  });
+  it('tabela: her tabela ve oku kendi fenerinin rengindedir', () => {
+    for (const a of BASIC) for (const b of BASIC.filter((x) => x !== a)) for (const p0 of LAMPS) for (const p1 of LAMPS) for (const step of ['crossed', 'missed']) {
+      const rows = [0, 1].map(() => ({ arrows: [a, b], want: ['kara', 'kara'] })), svg = draw({ kind: 'sign', rows, picks: [p0, p1] }, step, step === 'missed' ? p1 : null);
+      const plates = fills(svg, 'sign'), arrows = fills(svg, 'arrow');
+      [p0, p1].forEach((lamp, r) => {
+        expect(colour(plates[`${r}`])).toBe(lamp);
+        [a, b].forEach((c, i) => expect(colour(arrows[`${r}-${i}`]), `${c} ok, ${lamp} fener`).toBe(R.signSeen(c, lamp) === 'kara' ? 'siyah' : c));
+      });
+    }
+  });
+});
