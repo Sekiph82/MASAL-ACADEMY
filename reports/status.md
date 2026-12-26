@@ -157,3 +157,12 @@
 - Oyun yeni ortak köprüyü (e3c1e71) kullanır. 05-10 MEB onarım hedefleri (e81a6f9) pakete alınmadı.
 - Açık: ekran görüntülü uzun denemede sayfa iki kez kapandı, nedeni belirsiz; 2D yedekte deney sahneleri boş; bazı cisim adları gerçek yoğunluğuna uymuyor.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
+
+## 2026-12-26 — Yayın: Şehir Mimarı 41 bölüm
+- Sahip onayıyla ("Yayınla"): G06-01-17 f6cd0c1 (öncesi 74d7c20). Cloudflare sürümü ec511b1f. Öteki 13 oyun değişmedi; 1188 dosya canlıyla eş.
+- 41 bölüm, 165 özgün görev, 15 MEB sorusu. Bağımsız inceleme (ajan) bc87690 için 82,5/100, kritik hata yok; sonraki düzeltmeler (f1f9c90, f6cd0c1) yeniden puanlanmadı.
+- Son kodda birim testleri 187/187. Canlıda öğrenci sayfasındaki karttan açıldı, konsol hatası yok; MEB görselleri girişsiz 401.
+- 05-10 MEB onarım hedefleri (e81a6f9) pakete alınmadı.
+- Açık: 1280x560'ta 165'in örnek paralelkenarı küçük; tam oynanışta 2303 dokunuşun 7'si ilk seferde tutmadı.
+- Sürüyor: 02-17 L18-L19 düzeltmeleri; 05-10 yol çizimi (1c71337 sonrası); 01-22 L05 72/100 (fd7469a), sadeleştiriliyor; 02-01 büyütme.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.

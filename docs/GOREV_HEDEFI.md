@@ -18,7 +18,7 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 | 10 | G06-04-12 Monster Challenge | 7 | 66 | 2479 (üretilmiş) | bölüm az |
 | 11 | G06-01-07 Pizza İmparatorluğu | 16 | ölçülmedi | ölçülmedi | bölüm eklenecek |
 | 12 | G06-01-01 Faktör Fabrikası | 28 | ölçülmedi | planda 115 | görev eksik |
-| 13 | G06-01-17 Şehir Mimarı | 33 | ölçülmedi | planda 132 | yayında 74d7c20 (80,5); ana dalda 165 özgün görev + 15 MEB, 75/100 (934f6f4), iki kritik hata düzeltiliyor (2026-12-25) |
+| 13 | G06-01-17 Şehir Mimarı | 41 | 15 | 165 | yayında f6cd0c1; 82,5/100 (bc87690, sonraki düzeltmeler yeniden puanlanmadı); 165 özgün + 15 MEB (2026-12-26) |
 | 14 | G06-02-04 Kuvvet Arenası | 31 | 200 | 200 | sayı tamam; 2026-12-18 denetiminde 99 görev sahnesiyle uyumsuzdu, düzeltildiği doğrulanacak |
 
 Yayında olmayanlar (G06-01-22, G06-02-14, G06-02-23, G06-03-04) aynı kurala tabidir. G06-01-22 Takım Menajeri: 10 bölüm, 42 özgün görev, MEB yok; 64/100 (fbe59cf), 5. bölüm tek dilim olarak yeniden yapılıyor (2026-12-25).

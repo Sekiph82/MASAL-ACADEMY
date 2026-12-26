@@ -35,7 +35,7 @@
 | Denge Ustası | Bilinen ve bilinmeyen nicelikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Lazer Labirenti | Paralel doğrular, kesenler ve açı ilişkileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Şekil Atölyesi | Dörtgenler, köşegenler ve açı özellikleri | 💡 Fikri seçildi | Örnek oyun seçildi: Rage Room kesme kodu ya da blok yerleştirme. Tasarımı ve yapımı başlamadı. |
-| [Şehir Mimarı](https://era-academy.eraacademy.workers.dev/games/G06-01-17/game/) | Paralelkenar ve üçgen alanları, alan problemleri | 🟢 Oynanıyor, geliştiriliyor | Yayındaki sürüm 80,5/100. Geliştirilen sürümde 165 özgün görev ve 15 MEB sorusu var; 75/100 aldı, düzeltiliyor. |
+| [Şehir Mimarı](https://era-academy.eraacademy.workers.dev/games/G06-01-17/game/) | Paralelkenar ve üçgen alanları, alan problemleri | 🟢 Oynanıyor | Yayında 41 bölüm, 165 özgün görev ve 15 MEB sorusu var; 82,5/100. |
 | Bahçe Tasarımcısı | Dairesel bahçeler, çember uzunluğu, çap ve yay | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
