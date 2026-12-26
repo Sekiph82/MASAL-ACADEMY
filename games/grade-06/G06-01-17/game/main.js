@@ -950,6 +950,8 @@
     for (const card of hot.querySelectorAll('.dim.claim')) { for (const el of movable) { const a = card.getBoundingClientRect(), r = el.getBoundingClientRect(); if (!(r.left < a.right + 4 && r.right > a.left - 4 && r.top < a.bottom + 4 && r.bottom > a.top - 4)) continue; el.style.top = `${parseFloat(el.style.top) + a.bottom + 6 - r.top}px`;
       // kartın altına inen yazı başka bir yazının üstüne gelirse yana kayar
       for (const other of movable) { if (other === el) continue; const q = other.getBoundingClientRect(), m = el.getBoundingClientRect(); if (overlap(q, m)) el.style.left = `${parseFloat(el.style.left) + q.right + 6 - m.left}px`; } } }
+    // "Eldeki çizim" adı ölçü yazısını örtmez: yana kayar
+    const sk = movable.find((q) => q.textContent === t('ui.sketch')); if (sk) for (const other of movable) { if (other === sk) continue; const q = other.getBoundingClientRect(), m = sk.getBoundingClientRect(); if (overlap(q, m)) sk.style.left = `${parseFloat(sk.style.left) + q.right + 6 - m.left}px`; }
     const say = fb.getBoundingClientRect();
     for (const tag of hot.querySelectorAll('.cut-tag')) { const r = tag.getBoundingClientRect(); if (say.height && r.bottom > say.top - 2 && r.left < say.right && r.right > say.left) tag.classList.add('up'); }
   }
