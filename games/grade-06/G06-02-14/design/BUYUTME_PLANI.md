@@ -1,7 +1,7 @@
 # Renk Laboratuvarı: görev sayımı ve büyütme planı (yalnız plan, 26.12.2026)
 
 ## Bugün kaç farklı karar var?
-Kural motoru 3.000 tohumda tarandı. Ham görev anahtarı binlercedir, ama çoğu yalnız renk adı ya da taş sırası değişikliğidir. Renk adları ve sıra yok sayılınca **36 farklı karar** kalır:
+Kural motoru 3.000 tohumda tarandı. Ham görev anahtarı binlercedir, ama çoğu yalnız renk adı ya da taş sırası değişikliğidir. Renk adları ve sıra yok sayılınca kural motorundaki durum sayımı 36 çıkar; bağımsız inceleyen aynı oyunda **23 farklı karar** saydı ve dürüst sayı olarak o alınır (aşağıdaki tablo durum sayımıdır, karar sayısı değil):
 
 | Aile | Farklı karar | FB |
 |---|---|---|
@@ -13,7 +13,7 @@ Kural motoru 3.000 tohumda tarandı. Ham görev anahtarı binlercedir, ama çoğ
 | Tabela | 4 | 6.4.6 |
 | Gece notundan fener | 4 | 6.4.6 |
 
-Bir baştan sona oyunda 16 geçit oynanır.
+Bir baştan sona oyunda 18 geçit oynanır.
 
 ## Büyütme: yalnız karar değişiyorsa yeni görev sayılır
 
@@ -27,7 +27,7 @@ Bir baştan sona oyunda 16 geçit oynanır.
 | Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kurar | 10 | 6.4.4 |
 | Baykuş'un yanlış masalı | Baykuş'un iddiasını çürütecek denemeyi kurar | 12 | 6.4.4–6.4.6 |
 
-Cam kuralı düzeltildikten sonraki dürüst tahmin: tek renk geçiren üç cam köprüde yalnız üç durum verir (üç kalas, tek kalas, hiçbiri), bu yüzden cam ailelerinin çeşitliliği sınırlıdır. Renk adından bağımsız **farklı karar sayısı bugün 36**, bütün aileler yazılınca **60–75** beklenir; 90 beklenmez. Toplam görev yaklaşık **140**; kalanı aynı kararın yeni bağlamda tekrarıdır ve raporda öyle sayılmalıdır. Tahmin, her aile yazıldıkça kural motorunda yeniden sayılarak doğrulanır.
+Cam kuralı düzeltildikten sonraki dürüst tahmin: tek renk geçiren üç cam köprüde yalnız üç durum verir (üç kalas, tek kalas, hiçbiri), bu yüzden cam ailelerinin çeşitliliği sınırlıdır. Renk adından bağımsız **farklı karar sayısı bugün 23** (inceleyen sayımı), bütün aileler yazılınca hedef **70–90**; cam aileleri sınırlı olduğu için alt uca yakın kalma olasılığı yüksektir. Toplam görev yaklaşık **140**; kalanı aynı kararın yeni bağlamda tekrarıdır ve raporda öyle sayılmalıdır. Tahmin, her aile yazıldıkça kural motorunda yeniden sayılarak doğrulanır.
 
 Bölüm sırası: her aile üç bölüm (örnek ve rehberli, bağımsız, yeni bağlam), toplam 21 ve üstü. Çocuğa hepsi zorunlu tutulmaz; bağımsız bölümü ilk denemede geçen ailenin pekiştirmesini atlar.
 

@@ -54,8 +54,11 @@
     function why(S) {
       const r = S.result, k = S.tasks[S.ti], w = words(r, k);
       if (k.kind === 'sign') {
-        if (!r.ok) return t('why.sign', { n: r.row + 1, lamp: lc(r.lamp), a: lc(k.rows[r.row].arrows[0]), b: lc(k.rows[r.row].arrows[1]), sa: t('was.' + r.states[0]), sb: t('was.' + r.states[1]) });
-        return k.rows.map((row, i) => t('ok.sign.row', { n: i + 1, lamp: lc(k.picks[i]), list: row.arrows.map((a) => t('ok.sign.' + R.signSeen(a, k.picks[i]), { a: lc(a), A: uc(a) })).join(' ') })).join(' ');
+        // Her okun başına gelen nedeniyle söylenir; yanlışta ardından tabelanın istediği yazar.
+        const line = (row, i, lamp) => t('ok.sign.row', { n: i + 1, lamp: lc(lamp), list: row.arrows.map((a) => t('ok.sign.' + R.signSeen(a, lamp), { a: lc(a), A: uc(a) })).join(' ') });
+        if (r.ok) return k.rows.map((row, i) => line(row, i, k.picks[i])).join(' ');
+        const row = k.rows[r.row];
+        return join(line(row, r.row, r.lamp), t('why.sign', { a: lc(row.arrows[0]), b: lc(row.arrows[1]), wa: t('want.sign.' + row.want[0]), wb: t('want.sign.' + row.want[1]) }));
       }
       if (k.kind === 'clue') {
         if (!r.ok) return t('why.clue', { ...w, n: r.row + 1 });

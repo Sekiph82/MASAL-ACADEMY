@@ -22,10 +22,14 @@
     { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['rays', { intro: 'rays' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
     { id: G + 2, phase: 'guided', hints: 3, plan: [['lamp', {}], ['path', { rows: 3 }], ['prism', { intro: 'prism', coach: true }], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }], ['sign', { intro: 'sign', coach: true }]] },
     { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['prism', { mode: 'choose' }], ['rays', { reverse: true }]] },
-    { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['prism', { mode: 'double', intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
+    { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 5, plan: [['prism', { mode: 'double', intro: 'four' }], ['path', { rows: 3, sneak: true }], ['prism', { mode: 'double' }], ['ice', { colored: true }], ['prism', { mode: 'double' }]] },
   ];
   const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_WHITE: G + 2, E_PRISM_ADDS: G + 2, E_FILTER: G + 2, E_WHERE: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
+  // Kalas sorusunun dört durumu; her birinin doğru cevabı başkadır:
+  // white: beyaz fener, camın rengi yanar · same: fener camla aynı renk, o renk yanar ·
+  // glass: başka renk fener, sorulan ışık fenerden çıkıp camda kalır · lamp: başka renk fener, sorulan ışık fenerden hiç çıkmaz.
+  const CASES = ['white', 'same', 'glass', 'lamp'];
   const ROWS = ['clue', 'sign'];
 
   // ---- tohumlu rastgelelik (mulberry32)
@@ -85,13 +89,9 @@
         return { mode: 'choose', goal, colour, lamps, lamp: goal === 'dark' ? colour : null, filters: [], options, want: goal === 'dark' ? [] : [colour], choice: null, key: goal + '-' + colour };
       }
       const glass = pick(s, BASIC), others = BASIC.filter((c) => c !== glass);
-      let lamp = 'beyaz', gap = pick(s, others);
-      if (o.mode === 'double') {
-        // %40 beyaz fener (tek kalas; kayıp ışık camda), %20 başka renk fener ve o renk (camda), %40 fenerde hiç olmayan renk.
-        const x = rand(s);
-        if (x >= 0.4) { lamp = pick(s, others); gap = x < 0.6 ? lamp : pick(s, BASIC.filter((c) => c !== lamp)); }
-      }
-      return { mode: 'planks', lamp, filters: [glass], gap, why: null, none: false, coach: !!o.coach, on: [], key: lamp + '-' + glass + '-' + gap };
+      const cas = o.cas || pick(s, CASES), lamp = cas === 'white' ? 'beyaz' : cas === 'same' ? glass : pick(s, others);
+      const gap = cas === 'glass' ? lamp : cas === 'lamp' ? pick(s, BASIC.filter((c) => c !== lamp)) : pick(s, others);
+      return { mode: 'planks', cas, lamp, filters: [glass], gap, why: null, none: false, coach: !!o.coach, on: [], key: lamp + '-' + glass + '-' + gap };
     },
     // reverse: taş iki fenerde nasıl göründüğüyle anlatılır; taş tek renkli ya da beyazdır.
     rays(s, o) {
@@ -173,7 +173,17 @@
   }
   const answerOf = (t) => (t.kind === 'path' ? t.picks.filter((c) => c !== null).map((c, r) => t.rows[r][c]).join('.') : t.kind === 'rays' ? t.rays.join('') : t.mode === 'planks' ? BASIC.filter((_, i) => t.on.includes(i)).join('.') + (t.why ? '+' + t.why : '') : t.mode === 'choose' ? t.lamp + '.' + t.choice : t.picks ? t.picks.join('.') : t.choice);
 
-  const addRound = (s) => { for (const [k, o] of level(s).plan) s.tasks.push(build(s, k, o, s.round > 1)); };
+  // Transfer turu: üç kalas geçidi üç ayrı durumdur. 'same' her turda vardır: "renkli fener → hiçbiri" kestirmesi
+  // hiçbir turu geçemez. Öbür iki yeri white/glass/lamp paylaşır; açıkta kalan sonraki turda mutlaka gelir.
+  function cases(s) {
+    const rest = shuffle(s, CASES.filter((c) => c !== 'same'));
+    if (s.spare && rest[2] === s.spare) [rest[0], rest[2]] = [rest[2], rest[0]];
+    s.spare = rest[2]; return shuffle(s, ['same', rest[0], rest[1]]);
+  }
+  const addRound = (s) => {
+    const deck = level(s).plan.some(([, o]) => o.mode === 'double') ? cases(s) : [];
+    for (const [k, o] of level(s).plan) s.tasks.push(build(s, k, o.mode === 'double' ? { ...o, cas: deck.shift() } : o, s.round > 1));
+  };
   function begin(s, li) {
     Object.assign(s, { li, ti: 0, tasks: [], done: false, round: 1, errs: [], report: null });
     addRound(s);
@@ -199,7 +209,7 @@
   // öbürlerinde seçimler silinir ve taşların yeri karışır.
   function back(s) {
     const t = task(s); s.step = 'gate'; s.result = null;
-    if (level(s).strict) { s.tasks[s.ti] = { ...build(s, t.kind, t.opt, true), slip: true }; return; }
+    if (level(s).strict) { const o = t.opt.cas ? { ...t.opt, cas: pick(s, CASES.filter((c) => c !== t.opt.cas)) } : t.opt; s.tasks[s.ti] = { ...build(s, t.kind, o, true), slip: true }; return; }
     if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r] = shuffle(s, t.rows[r]); } // geçilen sıralar kalır
     else if (ROWS.includes(t.kind)) t.picks = t.picks.map(() => null);
     else if (t.kind === 'rays') t.rays = [null, null, null];
@@ -225,7 +235,17 @@
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: r.total, tasksCorrect: r.total, tasksIndependentCorrect: lv.strict ? r.first : 0 });
     if (s.li === LEVELS.length - 1) s.done = true;
   }
-  function init(seed) { const s = { v: 3, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
+  function init(seed) { const s = { v: 4, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
+
+  // Eski sürüm kaydı: açılan bölümler, ustalık ve fenerler korunur; yalnız yarım kalan iş baştan başlar.
+  function upgrade(old, seed) {
+    if (!old || !(old.v < 4) || !Number.isInteger(old.unlocked)) return null;
+    const s = init(seed);
+    s.unlocked = Math.max(0, Math.min(LEVELS.length - 1, old.unlocked)); s.mastered = { ...old.mastered }; s.completed = { ...old.completed }; s.lanterns = old.lanterns || 0;
+    if (old.blooms) s.blooms = old.blooms.slice();
+    if (LEVELS[old.li] && old.li > 0 && old.li <= s.unlocked) { s.events = []; begin(s, old.li); }
+    return s;
+  }
 
   const INTRO = { white: 2, red: 3, rays: 2, prism: 2, ice: 2, sign: 2, sneak: 2, four: 1 };
   // Baykuş yalnız adı geçen geçitlerde durur.
@@ -316,7 +336,7 @@
     return [];
   }
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, COLORS, BASIC, passes, stopAt, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
+    upgrade, CASES, LEVELS, ERROR_TO_LEVEL, COLORS, BASIC, passes, stopAt, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
     step: (s) => ({ kind: s.step === 'gate' ? task(s).kind : s.step }),
     phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'report' ? 0.97 : s.ti / s.tasks.length)) / LEVELS.length)),

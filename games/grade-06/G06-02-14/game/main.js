@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let told = new Set(), openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, hand = null, aim = null, saveTimer = 0, seeds = 0, lite = false, chosen = false, tooSlow = false, slow = { n: 0, t: 0 }, last = 0;
+  let openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, hand = null, aim = null, saveTimer = 0, seeds = 0, lite = false, chosen = false, tooSlow = false, slow = { n: 0, t: 0 }, last = 0;
   // Hafif görüntü: önce çocuğun seçimi; seçim yoksa az bellekli ya da az çekirdekli cihazda kendiliğinden açılır.
   try { const v = localStorage.getItem(LITE); chosen = v !== null; lite = chosen ? v === '1' : (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) { chosen = true; lite = params.get('q') === 'lite'; }
@@ -285,7 +285,7 @@
     }
   }
   function render() {
-    queued = false; const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
+    queued = false; if (busy !== 'run') flags.replaceChildren(); const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
     document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'prism'].includes(S.tasks[S.ti].kind));
     $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: uc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
@@ -334,16 +334,38 @@
   const unshow = () => { showing++; shown = null; };
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   // Hareket oynarken düğmeler gizlenir. Programla ilerletilirse sahne son duruma yerleşir.
-  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; if ($('tip').className === 'flower') $('tip').hidden = true; refresh();
+  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; drawFlags(); if ($('tip').className === 'flower') $('tip').hidden = true; refresh();
     // Koşu yavaş aktıysa hafif görüntüye koşu bittikten sonra, geçitte geçilir.
     if (tooSlow && !lite) { tooSlow = false; lite = true; await open3d(); say(t('ui.autolite')); } }
 
   // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan parlar; toplanan şenlik fenerine katılır, puan sayılmaz.
-  const runLamp = () => ['kirmizi', 'yesil', 'mavi'][(K.S.ti + K.S.li) % 3];
+  const runLamp = () => ['kirmizi', 'yesil', 'mavi', 'beyaz'][(K.S.ti + K.S.li) % 4];
   function onFlower(c, lit) {
-    const lamp = runLamp();
-    if (lit) { seeds += 1; (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); $('seeds').textContent = `✦ ${seeds}`; sound?.gem(seeds); save(); }
-    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : c === 'siyah' ? 'flower.black' : 'flower.dark', { Surface: uc(c), surface: lc(c), lamp: lc(lamp) }), true); }
+    const lamp = runLamp(); if (!lit) return;
+    seeds += 1; if (lamp !== 'beyaz') (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); $('seeds').textContent = `✦ ${seeds}`; sound?.gem(seeds); save();
+  }
+  // Neden tek cümleyle ve her çiçek rengi için bir kez söylenir (kayda geçer): parlayan ya da kara kalan.
+  function onReveal(list) {
+    const lamp = runLamp(), told = (K.S.told ||= []), f = list.slice().sort((a, b) => b.mine - a.mine).find((x) => !told.includes(x.c + x.lit)); if (!f) return;
+    told.push(f.c + f.lit); save();
+    say(t(f.lit ? 'flower.lit' : f.c === 'siyah' ? 'flower.black' : 'flower.dark', { Surface: uc(f.c), lamp: lc(lamp), got: f.lit ? lc(R.nameOf(R.look(f.c, lamp))) : '' }), true);
+  }
+  // Çiçek adları: karanlıkta rengini etiketten bilir, dokununca Pırıl o şeride geçer. Yalnız sıradaki sıra yazılır.
+  const flags = el(document.body, 'div'); flags.id = 'flags';
+  function drawFlags() {
+    const all = world && busy === 'run' ? world.flowerSpots().filter((f) => f.ahead < 30) : [], row = all.length ? Math.min(...all.map((f) => f.row)) : -1, list = all.filter((f) => f.row === row).sort((a, b) => a.x - b.x);
+    for (const b of [...flags.children]) if (!list.some((f) => f.key === b.dataset.key)) b.remove();
+    const mid = list.length ? list.reduce((n, f) => n + f.sx, 0) / list.length : 0, tags = [];
+    for (const f of list) {
+      let b = flags.querySelector(`[data-key="${f.key}"]`); if (!b) { b = el(flags, 'button', 'flag'); b.type = 'button'; b.dataset.key = f.key; b.dataset.lane = f.x; }
+      const text = t(f.shown ? (f.lit ? 'flower.tag.lit' : 'flower.tag.dark') : 'flower.tag', { color: uc(f.c) }); if (b.textContent !== text) b.textContent = text;
+      b.classList.toggle('on', !!(f.shown && f.lit));
+      tags.push([b, f]);
+    }
+    // Üç etiket yan yana ve üst üste binmeden, çiçeklerin üstünde durur.
+    let x = mid - (tags.reduce((n, [b]) => n + b.offsetWidth + 14, -14)) / 2;
+    const top = Math.max($('goal').offsetTop + $('goal').offsetHeight + 62, Math.min(innerHeight - 60, Math.min(...tags.map(([, f]) => f.sy)) - 52));
+    for (const [b] of tags) { Object.assign(b.style, { left: `${x}px`, top: `${top}px` }); x += b.offsetWidth + 14; }
   }
 
   // ---- ses
@@ -379,7 +401,7 @@
     if (jumped) { sound?.jump(); act('hop', () => world.step(S, shine).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S, compare).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
-    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); world.onFlower = onFlower; return world.travel(S); });
+    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); world.onFlower = onFlower; world.onReveal = onReveal; return world.travel(S); });
     else { chime.tap(); world.show(S); refresh(); }
   });
   document.addEventListener('click', (e) => {
@@ -398,7 +420,7 @@
     // Elde fener yoksa dokunulan yer beklemeye alınır; sonra alınan fener oraya asılır.
     if (b.dataset.hang !== undefined && !hand) { aim = +b.dataset.hang; chime.tap(); say(t('ui.takefirst')); refresh(); return; }
     if (b.dataset.hang !== undefined) { const id = b.dataset.gaAction; hand = aim = null; if (legal().has(id)) api.step(id); else refresh(); return; }
-    if (b.id === 'restart') { told = new Set(); api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
+    if (b.id === 'restart') { api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; chosen = true; tooSlow = false; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
@@ -422,7 +444,8 @@
   // Koşarken sürükle: şerit değiştir; dokun: zıpla.
   let drag = null; const stage = $('world');
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, moved: 0 }; });
-  addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 6.5 / innerWidth); });
+  flags.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-lane]'); if (b && world) world.steerTo(+b.dataset.lane); });
+  addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 10 / innerWidth); });
   addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });
   addEventListener('pointerdown', () => { if (sound && !sound.on) { sound.on = true; sound.unlock(); sound.start(); } startMusic(); }, { capture: true });
@@ -438,12 +461,15 @@
     try {
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
       if (!sound) { sound = createSound(); makeMusic = createMusic; if (muted) sound.toggle(false); }
-      world = await createWorld({ canvas: $('stage'), lite, reduced, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; } });
+      world = await createWorld({ canvas: $('stage'), lite, reduced, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; if (busy === 'run' || flags.firstChild) drawFlags(); } });
       document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
     } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
-  const restore = (s) => { if (s && s.v === 3 && R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); };
+  const restore = (s) => {
+    if (s && s.v === 4) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); return; }
+    const u = R.upgrade(s, 1 + Math.floor(Math.random() * 1e6)); if (u) { api.restore(u); save(); }
+  };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };
   bridge.on('init', (p) => { hush(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); jump(p.startLevelId); });
   bridge.on('start', (p) => jump(p.levelId));
