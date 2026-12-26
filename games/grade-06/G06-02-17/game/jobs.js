@@ -127,7 +127,7 @@
       : q.ask === 'jars' ? [-3.6 + k * 1.35, 1.0, .75]
       : q.ask === 'nets' ? [-3.35 + n * 1.75, k % 2 ? 1.12 : 2.42, .65]
       : q.ask === 'lake' ? [k < 3 ? -3.85 : .55, 2.6 - d * .65, .4]
-      : [-.55, 1.15 + [...q.opts].sort((a, b) => a - b).indexOf(q.opts[k]) * .5, .3];
+      : [-.55, 1.15 + [...q.opts].sort((a, b) => a - b).indexOf(q.opts[k]) * .45, .3];
     return [x, y, z, (x + 4.65) / 6.2, .86 - (y - .83) / 3 * .7];
   };
   const JOBS = {
@@ -157,7 +157,7 @@
       good(s, q) {
         const j = s.job, pick = coldPick(s, q);
         if (pick !== null && !coldCode(q, pick)) return 'chill';
-        if (q.ask === 'mass') { const rest = q.answer - total(s); return rest < 0 ? 'back' : 'add-' + q.blocks.find(x => x <= rest); }
+        if (q.ask === 'mass') { const rest = q.answer - total(s); let r = Math.max(rest, 0), n = (j.blocks || []).length; for (const b of q.blocks) { n += Math.floor(r / b); r %= b; } return rest < 0 || n > 8 ? 'back' : 'add-' + q.blocks.find(x => x <= rest); }
         if (q.ask === 'jars') return 'slot-' + q.jars.findIndex((x, i) => (j.on || []).includes(i) !== (x.solid < x.liquid));
         if (q.ask === 'nets') { const i = q.jars.findIndex((x, i) => j.net?.[i] !== (x.solid < x.liquid ? 0 : 1)); return 'slot-' + (i * 2 + (q.jars[i].solid < q.jars[i].liquid ? 0 : 1)); }
         if (q.ask === 'lake') return j.ice !== 0 ? 'slot-0' : 'slot-5';
@@ -496,10 +496,10 @@
     // MEB masası: soru görseli yalnız sınıf girişiyle açılır; açılamazsa soru sayılmadan geçilir.
     meb: {
       seq: ['meb', 'observe'],
-      // Görseli görünmeyen soruya cevap verilmez: ekran hazır demeden yalnız "geç" vardır.
-      actions: (s, q) => window.SINK_IMAGE_READY && !window.SINK_IMAGE_READY(q) ? ['skip'] : ['meb-A', 'meb-B', 'meb-C', 'meb-D', 'skip'],
+      // Atlama yoktur. "Geç" yalnız görsel açılamayınca vardır; yüklenirken beklenir, görünmeyen soruya cevap verilmez.
+      actions: (s, q) => window.SINK_IMAGE?.(q) === 'none' ? ['skip'] : window.SINK_IMAGE?.(q) === 'wait' ? [] : ['meb-A', 'meb-B', 'meb-C', 'meb-D'],
       apply(s, q, k, ctx) {
-        if (k === 'skip') { ctx.skip(); return true; }
+        if (k === 'skip') { if (window.SINK_IMAGE?.(q) !== 'none') return true; ctx.skip(); return true; }
         if (!k.startsWith('meb-')) return false;
         const a = k.slice(4);
         s.job.given = a;
@@ -508,7 +508,7 @@
         ctx.advance();
         return true;
       },
-      good: (s, q) => window.SINK_IMAGE_READY && !window.SINK_IMAGE_READY(q) ? 'skip' : 'meb-' + q.answer
+      good: (s, q) => window.SINK_IMAGE?.(q) === 'none' ? 'skip' : 'meb-' + q.answer
     }
   };
   const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tpush', E_TOOL_ROD: 'tpush', E_TOOL_READ: 'tread',

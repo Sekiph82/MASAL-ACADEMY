@@ -10,19 +10,22 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
 
   // Soru görseli: blob adresi bir kez istenir.
   const pics = {};
-  window.SINK_IMAGE_READY = q => pics[q.id]?.state === 'ready';
+  // 'wait' yükleniyor · 'ready' görünüyor · 'none' açılamadı · undefined henüz istenmedi (yalnız çözüm yolu hesabı).
+  window.SINK_IMAGE = q => pics[q.id]?.state;
   function picture(q) {
     let c = pics[q.id];
     if (!c) {
       c = pics[q.id] = { state: 'wait' };
       Promise.resolve(bridge.mebImage?.(q.img)).catch(() => null).then(url => { c.url = url; c.state = url ? 'ready' : 'none'; rerender(); });
+      // Cevap hiç gelmezse de “açılamadı” sayılır: çocuk bekleme ekranında kalmaz.
+      setTimeout(() => { if (c.state === 'wait') { c.state = 'none'; rerender(); } }, 15000);
     }
     return c;
   }
   function question(q) {
     const c = picture(q);
     mebbox.hidden = false; mebbox.className = ''; mebbox.replaceChildren();
-    if (c.state === 'ready') { const im = el(mebbox, 'img', ''); im.src = c.url; im.alt = q.source; }
+    if (c.state === 'ready') { const im = el(mebbox, 'img', ''); im.onerror = () => { c.state = 'none'; rerender(); }; im.src = c.url; im.alt = q.source; }
     else el(mebbox, 'p', t(c.state === 'wait' ? 'mebWait' : 'a.mebNone'));
     el(mebbox, 'small', t('mebSource') + ': ' + q.source + (q.solved ? ' · ' + t('mebSolved') : ''));
     return c;
@@ -221,7 +224,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
       el(work, 'h3', t('mebSource'));
       el(work, 'p', q.source + ' · ' + q.topic, 'state');
       if (c.state === 'ready') { const row = el(work, 'div', '', 'abcd'); for (const x of 'ABCD') btn(row, 'meb-' + x, x, '', t('mebNo', { n: x })); }
-      btn(work, 'skip', t('mebSkip'), c.state === 'ready' ? '' : 'primary');
+      if (legal('skip')) btn(work, 'skip', t('mebSkip'), 'primary'); // yalnız görsel açılamayınca
     }
   };
   // L18–L19: sayılar sahnedeki parçaların, teknelerin ve sürahilerin üstündedir; panel yalnız soruyu ve düğmeleri taşır.
@@ -302,7 +305,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     if (q.kind === 'sieve') grid([t('kind'), 'g ÷ cm³', 'g/cm³'], q.kinds.map(k => [[k.name, k.m + ' ÷ ' + k.v, fmt(k.m / k.v)]]));
     if (q.kind === 'cold') {
       if (q.jars) grid([t('liquid'), t('coldLiquidD'), t('coldSolidD')], q.jars.map(x => [[x.name, fmt(x.liquid), fmt(x.solid)]]));
-      else lines([[t('coldWater'), '1 g/cm³'], [t('coldIceName'), '0,92 g/cm³'], ...(q.ask === 'lake' ? [] : [[t('coldSame'), (q.water ?? q.answer) + ' g', 'sum']])], 'pan thin');
+      else lines([[t('coldWater'), '1 g/cm³'], [t('coldIceName'), '0,92 g/cm³'], ...(q.ask === 'lake' ? [] : [[t(q.ask === 'melt' ? 'coldSameMelt' : 'coldSame'), (q.ask === 'melt' || q.ask === 'mass' ? q.answer : q.water ?? q.answer) + ' g', 'sum']])], 'pan thin');
     }
     if (q.kind === 'meb') { question(q); el(work, 'p', t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong'), s.job.given === q.answer ? 'won' : 'state'); }
     next(s);
@@ -326,6 +329,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     // Denemede tutmayan değer: hangi hücrenin denendiğine göre ne görüldüğü söylenir.
     if (s.err === 'E_BOX_LABEL' && !hinted) return t(s.job.miss > 1 ? 'E_BOX_LABEL.sum' : 'E_BOX_LABEL', { unit: s.job.field ? 'cm³' : 'g' });
     if (q.kind === 'cold' && !s.err) { if (hinted) return t((s.hint < 2 ? 'h.cold.' : 'h2.cold.') + q.ask, q); if (s.step === 'cold') return q.cue; return q.why; }
+    if (s.err === 'E_ICE_LINE' && q.ask === 'melt') return t('E_ICE_LINE.melt');
     if (s.err) return t(s.err === 'E_AUDIT_FIX' ? 'E_AUDIT_FIX.' + q.cell : s.err, vars(s, q));
     if (q.kind === 'box' && s.step === 'blabel' && !hinted) return t('a.blabel');
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));

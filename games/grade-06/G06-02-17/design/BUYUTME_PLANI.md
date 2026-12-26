@@ -181,3 +181,21 @@ Birbirine yakın görevler çıkarıldı (KT-04, KT-05, KT-06, KT-07, KV-01): ye
 Toplam 135 + 5 + 7 + 5 = **152**. 165 için kalan 13 göreve şu an dürüst bir karar türü bulunmuyor: yalnız sayıları değiştiren kopya yapılmayacak. Gerçek hedef **yaklaşık 150–155**; yeni bir karar türü bulunursa (ör. öğretmen incelemesinden) eklenir. L20 ve L25 görevleri L08, L14, L15 ile karışmaya yakın; yazılırken benzer çıkan görev düşürülür.
 
 L21 neden L20’den önce: FB.6.5.5 yalnız 3 görevle (L03) temsil ediliyordu; en büyük boşluk buydu.
+
+### Bölüm başına farklı ve tekrar görevleri (tekrar kuralı, 26.12.2026; tekrarlar henüz yazılmadı)
+
+Kural: docs/GOREV_HEDEFI.md “Tekrar kuralı”. Tekrar yalnız aynı bölümde arka arkaya, ustalığa kadar; yeni sayı ya da nesne, doğru cevabın yeri değişir, yardım azalır; atlama yok.
+
+| Bölüm | Farklı | Tekrar | Toplam |
+|---|---:|---:|---:|
+| L01–L07 (ilk bölümler) | 26 | 8 | 34 |
+| L08–L17 (8’er görev; on bölüm) | 80 | 0 | 80 |
+| L18, L19 | 13 | 3 | 16 |
+| L24 | 8 | 0 | 8 |
+| L21 | 8 | 4 | 12 |
+| L20 (plan) | 5 | 3 | 8 |
+| L22 (plan) | 7 | 5 | 12 |
+| L25 (plan) | 5 | 5 | 10 |
+| Toplam | **152** | **28** | **180** |
+
+Farklı görev: bugün yazılı 135 (+17 planlı = 152). Tekrar görevi: bugün 0, planlı 28.

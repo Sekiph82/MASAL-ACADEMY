@@ -212,7 +212,7 @@ export function createJobs3d(h) {
       mesh(g, new T.BoxGeometry(.22, .016, .02), 0x10364b, x + r - .1, from.y, -.2 + r);
     });
     if (q.ask === 'fill' || q.ask === 'mark' || q.ask === 'melt') {
-      const x = -2.3, r = .55, H = 1.9, max = q.ask === 'fill' ? q.cap : q.ask === 'mark' ? 120 : 180;
+      const x = -2.3, r = .55, H = 1.9, max = q.ask === 'fill' ? q.cap : Math.max(...q.opts) * 1.08;
       const water = q.ask === 'fill' ? (now === null ? 0 : q.opts[now]) : q.water;
       const level = q.ask === 'melt' ? (seen ? q.ice * ice : q.ice) : seen ? water / ice : water;
       vessel(g, x, -.2, r, H, max, level, 0x37bfe0, q.ask === 'melt' ? !seen : !!seen);
@@ -232,7 +232,7 @@ export function createJobs3d(h) {
       mesh(beam, new T.BoxGeometry(2.6, .07, .12), 0x103d55, 0, 0, 0);
       const dy = 1.1 * Math.sin(tilt);
       for (const side of [-1, 1]) mesh(g, new T.CylinderGeometry(.55, .5, .07, 32), 0x8aa0b0, cx + side * 1.1, y + .08 + side * dy, -.2, true);
-      const c = cylinder(g, cx - 1.1, -.2, .3, 1.2, 0x37bfe0); c.position.y = y + .12 - dy; c.userData.level((seen ? q.water / ice : q.water) / 60);
+      const c = cylinder(g, cx - 1.1, -.2, .3, 1.2, 0x37bfe0); c.position.y = y + .12 - dy; c.userData.level((seen ? q.water / ice : q.water) / 90);
       if (seen) c.children[1].material = material(0xeaf6ff, .93);
       (s.job.blocks || []).concat(seen ? splitG(pick, q.blocks) : []).forEach((b, i) => block(g, .16 + b * .004, 0xc9a13b, cx + .86 + (i % 3) * .24, y + .12 + dy + Math.floor(i / 3) * .25, -.2));
       plate(g, [seen ? 'buz' : 'su ' + q.water + ' g'], .8, .24, cx - 1.1, BENCH + .18, .45);

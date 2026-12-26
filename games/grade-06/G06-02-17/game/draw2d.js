@@ -218,13 +218,13 @@
         const px = x => (x + 4.65) / 6.2 * W, frost = '#eaf6ff';
         const jar = (x, w, level, max, fill, label) => { const h = level / max * hh; rect(px(x) - w / 2, floor - h, w, h, fill, null); vessel(px(x), floor - hh, w, hh, 0); if (label) tag(label, px(x), floor + 26); };
         if (q.ask === 'fill' || q.ask === 'mark' || q.ask === 'melt') {
-          const max = q.ask === 'fill' ? q.cap : q.ask === 'mark' ? 120 : 180, water = q.ask === 'fill' ? (pick === null ? 0 : q.opts[pick]) : q.water;
+          const max = q.ask === 'fill' ? q.cap : Math.max(...q.opts) * 1.08, water = q.ask === 'fill' ? (pick === null ? 0 : q.opts[pick]) : q.water;
           const level = q.ask === 'melt' ? (seen ? q.ice * ice : q.ice) : seen ? water / ice : water, solid = q.ask === 'melt' ? !seen : !!seen;
           jar(-2.3, W * .16, level, max, solid ? frost : '#37bfe0', solid ? 'buz' : 'su');
           if (pick !== null) { const y = floor - q.opts[pick] / max * hh; line(px(-2.3) - W * .1, y, px(-2.3) + W * .1, y, '#e0562b', 5); }
           if (q.ask === 'fill') tag('şişe ' + q.cap + ' cm³', px(-3.6), floor - hh);
         } else if (q.ask === 'mass') {
-          jar(-3.3, W * .09, seen ? q.water / ice : q.water, 60, seen ? frost : '#37bfe0', seen ? 'buz' : 'su ' + q.water + ' g');
+          jar(-3.3, W * .09, seen ? q.water / ice : q.water, 90, seen ? frost : '#37bfe0', seen ? 'buz' : 'su ' + q.water + ' g');
           tag('kefe: ' + (seen ? pick : pick ?? 0) + ' g', px(-1.4), floor + 26);
           line(px(-3.3), floor + 40, px(-1.4), floor + 40 + (seen ? Math.max(-20, Math.min(20, (pick - q.answer) * 3)) : 0), ink, 7);
         } else if (q.ask === 'tank') {

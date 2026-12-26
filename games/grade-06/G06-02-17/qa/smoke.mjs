@@ -30,7 +30,7 @@ for(const [name,width,height,dpr] of [['sm-x810-landscape',1400,876,2],['compact
  const mode=await page.evaluate(()=>({...document.documentElement.dataset}));console.log(name,mode);
  assert.equal(mode.view,name==='fallback'?'2d':'3d');
  const tap=async id=>page.locator('[data-ga-action="'+id+'"]').first().tap({timeout:20000});
- const shot=async(n,ms=2600)=>{await page.waitForTimeout(name==='compact'?250:ms);await page.screenshot({path:join(import.meta.dirname,'shots',name+'-'+n+'.png'),timeout:180000});};
+ const shot=async(n,ms=2600)=>{if(process.env.NOSHOT)return;await page.waitForTimeout(name==='compact'?250:ms);await page.screenshot({path:join(import.meta.dirname,'shots',name+'-'+n+'.png'),timeout:180000});};
  // Her yasal eylemin görünür, en az 48 px, kırpılmamış ve üstü örtülmemiş düğmesi olmalı.
  const check=async()=>{await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))); // sahne bir kare çizilsin
  assert.equal(await page.evaluate(()=>document.body.dataset.paper==='true'&&document.getElementById('caption').classList.contains('on')),false,'ses yazısı kâğıdın üstünde kaldı');const bad=await page.evaluate(()=>{

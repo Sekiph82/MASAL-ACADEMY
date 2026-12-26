@@ -133,11 +133,11 @@ def check_cold(q):
     if a == 'fill':  # en çok su: buzu kaba tam sığan
         assert q['answer'] == max(x for x in q['opts'] if x / ice <= q['cap']) and q['cap'] in q['opts'], q['id']
     elif a == 'mark':
-        assert q['answer'] == q['water'] / ice and q['water'] in q['opts'] and len(set(q['opts'])) == 4, q['id']
+        assert q['answer'] == q['water'] / ice and q['water'] in q['opts'] and len(set(q['opts'])) == len(q['opts']), q['id']
     elif a == 'melt':
         assert q['answer'] == q['ice'] * ice and q['ice'] in q['opts'], q['id']
     elif a == 'mass':
-        assert q['answer'] == q['water'] and q['water'] % min(q['blocks']) == 0, q['id']
+        assert q['answer'] == q['bottle'] + q['water'] and q['answer'] % min(q['blocks']) == 0, q['id']
     elif a == 'tank':
         need = q['water'] / ice - q['water']
         assert q['answer'] == min(x for x in q['opts'] if x >= need) and min(q['opts']) < need, q['id']

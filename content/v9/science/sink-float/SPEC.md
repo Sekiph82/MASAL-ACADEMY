@@ -56,4 +56,4 @@ tasks.json alanları validate.py içinde denetlenir: d = m ÷ v, sonuç suyla k�
 
 ## L21 Donma tezgâhı (kind `cold`)
 
-Sekiz görev, sekiz ayrı karar (`ask`): fill, mark, melt, mass, tank, jars, nets, lake. Buz 0,92 g/cm³, su 1 g/cm³. Mum ve “M/N sıvısı” sayıları yuvarlanmış deney değeridir; M ve N hayalîdir. FB.6.5.5 (s.135–136); nets FB.6.5.4 (s.135). Her gelişte 4 görev, yıldız için 3 temiz. Yanlış seçim donmuş sonucuyla gösterilir, seçim silinir.
+Sekiz görev, sekiz ayrı karar (`ask`): fill, mark, melt, mass, tank, jars, nets, lake. Buz 0,92 g/cm³, su 1 g/cm³. Mum ve “M/N sıvısı” sayıları yuvarlanmış deney değeridir; M ve N hayalîdir (görev metni bunu söyler). mass görevinde boş şişe + su tartılır (14 + 69 = 83 g). Seçmeli işlerin yanlış seçenekleri gerçek hatalardandır (hacmi aynı bırakma, yanlış yöne hesaplama, farkı yanlış bulma); doğru cevabın yeri işten işe değişir. FB.6.5.5 (s.135–136); nets FB.6.5.4 (s.135). Her gelişte 4 görev, yıldız için 3 temiz. Yanlış seçim donmuş sonucuyla gösterilir, seçim silinir.

@@ -133,8 +133,8 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_SIEVE_MIX: ['KV', 'sieve', []], E_SIEVE_NONE: ['KV', 'sieve', []],
     E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
     E_ICE_BURST: ['BZ-01', 'cold', ['fill-2', 'chill']], E_ICE_LESS: ['BZ-01', 'cold', ['fill-0', 'chill']], E_ICE_SAME: ['BZ-01', 'cold', ['fill-3', 'chill']],
-    E_ICE_SHRINK: ['BZ-02', 'cold', ['fill-0', 'chill']], E_ICE_LINE: ['BZ-02', 'cold', ['fill-3', 'chill']], E_ICE_MELT: ['BZ-03', 'cold', ['fill-3', 'chill']],
-    E_ICE_MASS: ['BZ-04', 'cold', ['add-20', 'chill']], E_ICE_BIG: ['BZ-05', 'cold', ['fill-2', 'chill']], E_ICE_JARS: ['BZ-06', 'cold', ['slot-0', 'chill']],
+    E_ICE_SHRINK: ['BZ-02', 'cold', ['fill-0', 'chill']], E_ICE_LINE: ['BZ-02', 'cold', ['fill-2', 'chill']], E_ICE_MELT: ['BZ-03', 'cold', ['fill-4', 'chill']],
+    E_ICE_MASS: ['BZ-04', 'cold', ['add-20', 'chill']], E_ICE_BIG: ['BZ-05', 'cold', ['fill-3', 'chill']], E_ICE_JARS: ['BZ-06', 'cold', ['slot-0', 'chill']],
     E_ICE_NETS: ['BZ-07', 'cold', ['slot-1', 'slot-2', 'slot-4', 'chill']], E_ICE_SINK: ['BZ-08', 'cold', ['slot-1', 'slot-5', 'chill']], E_ICE_FISH: ['BZ-08', 'cold', ['slot-0', 'slot-3', 'chill']],
     E_MEB: ['MEB', 'meb', []]
   };
@@ -652,11 +652,10 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   it('MEB masası: yalnız MEB kaynaklı sorular, görsel açılmazsa sayılmadan geçilir', () => {
     const li = R.LEVELS.findIndex((l: any) => l.id === L(23));
     expect(R.LEVELS[li].pool).toHaveLength(20);
-    const s = open(li), first = R.task(s);
-    expect(first.source).toMatch(/^MEB /);
-    expect(first).not.toHaveProperty('text');
-    doSteps(s, ['skip']); expect(s.seen[first.id]).toBe(0); expect(s.records).toHaveLength(0);
-    const q = R.task(s);
+    const s = open(li), q = R.task(s);
+    expect(q.source).toMatch(/^MEB /);
+    expect(q).not.toHaveProperty('text');
+    expect(R.actions(s).map((a: any) => a.id)).not.toContain('skip'); // atlama yok
     doSteps(s, ['meb-' + ['A', 'B', 'C', 'D'].find((x) => x !== q.answer)]);
     expect(s.step).toBe('observe'); expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: 'E_MEB' });
     doSteps(s, ['next']); while (!s.port) doSteps(s, [good(s)]);
@@ -682,11 +681,17 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     for (const f of [...manifest.rulesDeps, 'rules.js']) new Function('window', readFileSync(join(root, 'games/grade-06', id, 'game', f), 'utf8'))(win);
     const Q = win.GAME_RULES, s = Q.init(1);
     Q.jumpTo(s, Q.LEVELS.findIndex((l: any) => l.id === L(23)));
-    win.SINK_IMAGE_READY = () => false;
-    expect(Q.actions(s).map((a: any) => a.id)).toEqual(['skip', 'listen']);
+    const ids = () => Q.actions(s).map((a: any) => a.id), first = Q.task(s);
+    win.SINK_IMAGE = () => 'wait'; // yükleniyor: ne cevap ne geç
+    expect(ids()).toEqual(['listen']);
+    Q.apply(s, { id: 'skip' }); expect(Q.task(s).id).toBe(first.id);
+    win.SINK_IMAGE = () => 'ready';
+    expect(ids()).toEqual(['meb-A', 'meb-B', 'meb-C', 'meb-D', 'listen']);
+    Q.apply(s, { id: 'skip' }); expect(Q.task(s).id).toBe(first.id); // görsel açıkken geçilmez
+    win.SINK_IMAGE = () => 'none'; // açılamadı
+    expect(ids()).toEqual(['skip', 'listen']);
     expect([...Q.goodActions(s)]).toEqual(['skip']);
-    win.SINK_IMAGE_READY = () => true;
-    expect(Q.actions(s).map((a: any) => a.id)).toContain('meb-A');
+    Q.apply(s, { id: 'skip' }); expect(s.seen[first.id]).toBe(0); expect(s.records).toHaveLength(0); expect(Q.task(s).id).not.toBe(first.id);
   });
   it('seçmeli işte yanılınca yeniden seçmeden önce sayı yazılır; yanlış sayı cezasızdır', () => {
     const s = until(bench('KS-01'), 'drop'), q = byId['KS-01'];
