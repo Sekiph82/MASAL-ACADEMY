@@ -9,8 +9,8 @@
 | 🟢 Oynanıyor, geliştiriliyor | 6 |
 | 🟠 Yapılıyor | 9 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 51 |
-| ⚪ Başlanmadı | 72 |
+| 💡 Fikri seçildi | 52 |
+| ⚪ Başlanmadı | 71 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -67,7 +67,7 @@
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 21 bölüm, 127 özgün görev ve 20 MEB sorusu var; 80/100. Yeni bölümler eklenecek. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Yeni oyun (02-20) | Konusu seçilecek | ⚪ Başlanmadı | Eski Karanlık Şehir, Devre Mühendisi’nin giriş bölümü oluyor (sahip kararı, 2026-12-26). Yerine yeni bir oyun tasarlanacak. |
+| Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 💡 Fikri seçildi | Sahip seçti (2026-12-26). Eski Karanlık Şehir’in yerine geldi; o, Devre Mühendisi’nin giriş bölümü oluyor. Tasarımı ve yapımı başlamadı. |
 | Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | 🟠 Yapılıyor | PhET "Bir Telin Direnci" üstüne; plan ve ilk bölüm yapılıyor. |
 | Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
