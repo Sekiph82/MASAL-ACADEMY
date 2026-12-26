@@ -74,6 +74,37 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 
 **Bugünkü gerçek sayım (26 Aralık 2026):** 165 özgün görevin **42’si** yapıldı (L01–L04: 12, L05–L10: 30 görev türü; ayrıntı tabloda), MEB **0**. Açık: 123 özgün + 15–20 MEB. Yalnız sayısı ya da tohumu değişen üretim yeni görev sayılmaz. L06 ve L07’nin salona taşınması görevleri oynanır hâle getirdi; görev sayısını artırmadı.
 
+## Farklı görev ve tekrar görevi önerisi (inceleme bekliyor, tekrar yapılmadı)
+
+Sahip kuralı (26 Aralık 2026, `docs/GOREV_HEDEFI.md` “Tekrar kuralı”): tekrar yalnız aynı bölümün içinde, art arda gelir; aynı sorunun kopyası değildir (yeni sayı, nesne ya da durum, doğru cevabın yeri değişir, yardım azalır); öğrenilen bölüm sonraya serpiştirilmez. **Atlama yok:** bölümün planlanan tekrarlarını konuyu bilen de dahil her öğrenci çözer. Bölüm yardımsız doğru çözümle öğrenilmiş sayılır. Aşağıdaki sayılar öneridir; incelemeden önce hiçbir tekrar kurulmaz.
+
+| Bölüm | Planlanan | Farklı görev | Tekrar görevi | Bugün yapılan farklı |
+|---|---:|---:|---:|---:|
+| L01 | 6 | 4 | 2 | 3 |
+| L02 | 8 | 6 | 2 | 3 |
+| L03 | 9 | 6 | 3 | 3 |
+| L04 | 8 | 8 | 0 | 3 |
+| L05 | 7 | 5 | 2 | 5 |
+| L06 | 6 | 5 | 1 | 5 |
+| L07 | 7 | 5 | 2 | 5 |
+| L08 | 8 | 6 | 2 | 5 |
+| L09 | 7 | 5 | 2 | 5 |
+| L10 | 7 | 5 | 2 | 5 |
+| L12 | 10 | 6 | 4 | 0 |
+| L13 | 9 | 6 | 3 | 0 |
+| L14 | 10 | 6 | 4 | 0 |
+| L15 | 10 | 7 | 3 | 0 |
+| L16 | 7 | 6 | 1 | 0 |
+| L17 | 8 | 6 | 2 | 0 |
+| L18 | 7 | 6 | 1 | 0 |
+| L19 | 8 | 6 | 2 | 0 |
+| L20 | 8 | 7 | 1 | 0 |
+| L21 | 8 | 6 | 2 | 0 |
+| L22 | 8 | 5 | 3 | 0 |
+| **Toplam** | **166** | **122** | **44** | **42** |
+
+Not: satırların toplamı 166’dır; seviye planındaki “165” satırlarla bir görev tutmuyor, incelemede düzeltilecek. MEB bölümü (15 yer, 0 soru) bu iki sayının dışındadır. “Farklı görev” burada bölüm içinde farklı karar isteyen kurgudur; bütün oyunda bugün ayırt edilen iş türü 27’dir (aşağıdaki tablo).
+
 ## Kaç gerçekten farklı iş var
 
 | # | İş | Bölüm | Yapıldı mı |
