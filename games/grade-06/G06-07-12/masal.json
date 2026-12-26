@@ -37,17 +37,7 @@
         "E_FAZLAPUAN",
         "E_PUANSIZ",
         "E_DONMUYOR",
-        "E_TITRE",
-        "E_TAHTASIZ",
-        "E_KISA",
-        "E_YARIM",
-        "E_UZUN",
-        "E_SESSIZ",
-        "E_KORO",
-        "E_COKSES",
-        "E_YANLISYILDIZ",
-        "E_YANLISSES",
-        "E_EKSIKSES"
+        "E_TITRE"
       ]
     },
     {
@@ -68,6 +58,41 @@
         "E_FILM_YABANCI",
         "E_FILM_EKSIK",
         "E_FILM_SIRA"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L06",
+      "title": "Köprü ve kutlama",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_TAHTASIZ",
+        "E_KISA",
+        "E_YARIM",
+        "E_UZUN",
+        "E_SESSIZ",
+        "E_KORO",
+        "E_COKSES",
+        "E_YANLISYILDIZ",
+        "E_YANLISSES",
+        "E_EKSIKSES"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L08",
+      "title": "Oyun kartı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_KART_ZIPLA",
+        "E_KART_YILDIZ",
+        "E_KART_KAPI"
       ]
     },
     {
@@ -100,10 +125,26 @@
         "E_KUR_YILDIZ",
         "E_KUR_ZIPLA",
         "E_KUR_HEP",
+        "E_KUR_ERKEN",
         "E_KUR_KAPI",
         "E_KUR_ULAS",
         "E_KUR_PUAN",
-        "E_KUR_SES"
+        "E_KUR_SES",
+        "E_KUR_KOLAY",
+        "E_KUR_ZOR",
+        "E_KUR_AZ"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L07",
+      "title": "Oyuncu testi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_TEST_DUSER"
       ]
     },
     {
@@ -137,16 +178,16 @@
     "E_PUANSIZ": "G06-07-12-L01",
     "E_DONMUYOR": "G06-07-12-L01",
     "E_TITRE": "G06-07-12-L01",
-    "E_TAHTASIZ": "G06-07-12-L01",
-    "E_KISA": "G06-07-12-L01",
-    "E_YARIM": "G06-07-12-L01",
-    "E_UZUN": "G06-07-12-L01",
-    "E_SESSIZ": "G06-07-12-L01",
-    "E_KORO": "G06-07-12-L01",
-    "E_COKSES": "G06-07-12-L01",
-    "E_YANLISYILDIZ": "G06-07-12-L01",
-    "E_YANLISSES": "G06-07-12-L01",
-    "E_EKSIKSES": "G06-07-12-L01",
+    "E_TAHTASIZ": "G06-07-12-L06",
+    "E_KISA": "G06-07-12-L06",
+    "E_YARIM": "G06-07-12-L06",
+    "E_UZUN": "G06-07-12-L06",
+    "E_SESSIZ": "G06-07-12-L06",
+    "E_KORO": "G06-07-12-L06",
+    "E_COKSES": "G06-07-12-L06",
+    "E_YANLISYILDIZ": "G06-07-12-L06",
+    "E_YANLISSES": "G06-07-12-L06",
+    "E_EKSIKSES": "G06-07-12-L06",
     "E_SES_GEC": "G06-07-12-L02",
     "E_SES_OKSURUK": "G06-07-12-L02",
     "E_SES_KESIK": "G06-07-12-L02",
@@ -165,10 +206,18 @@
     "E_KUR_YILDIZ": "G06-07-12-L04",
     "E_KUR_ZIPLA": "G06-07-12-L04",
     "E_KUR_HEP": "G06-07-12-L04",
+    "E_KUR_ERKEN": "G06-07-12-L04",
     "E_KUR_KAPI": "G06-07-12-L04",
     "E_KUR_ULAS": "G06-07-12-L04",
     "E_KUR_PUAN": "G06-07-12-L04",
     "E_KUR_SES": "G06-07-12-L04",
+    "E_KUR_KOLAY": "G06-07-12-L04",
+    "E_KUR_ZOR": "G06-07-12-L04",
+    "E_KUR_AZ": "G06-07-12-L04",
+    "E_TEST_DUSER": "G06-07-12-L07",
+    "E_KART_ZIPLA": "G06-07-12-L08",
+    "E_KART_YILDIZ": "G06-07-12-L08",
+    "E_KART_KAPI": "G06-07-12-L08",
     "E_YANDAN_EZDI": "G06-07-12-L05",
     "E_USTTEN_ITTI": "G06-07-12-L05",
     "E_EZILMEDI": "G06-07-12-L05",

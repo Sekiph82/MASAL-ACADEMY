@@ -1,7 +1,7 @@
 // Gerçek dokunuşla uçtan uca deneme. Kullanım (depo kökünden, tarayıcı sırasıyla):
-//   node games/grade-06/G06-07-12/qa/smoke.mjs [1400x876|1280x560] [1|2|3|4]
-// Parça 1: 1. bölümün ilk yarısı (sürükleme ve yanlış teslimlerle) · 4: ikinci yarısı · 2: 2–3. bölüm · 3: 4–5. bölüm, bitiş, kayıt, fare ve klavye.
-// Bir sıra hakkı 5 dakikayı geçmesin diye üçe bölünmüştür.
+//   node games/grade-06/G06-07-12/qa/smoke.mjs [1400x876|1280x560] [1..8] [1|2]
+// Son sayı: uzun bölümü ikiye böler (1: ilk üç iş, 2: kalanı).
+// Parça n: oynanış sırasındaki n. bölüm (bir sıra hakkı kısa sürsün). 1: sürükleme ve yanlış teslimler de · 8: bitiş, kayıt, fare ve klavye.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
@@ -18,8 +18,8 @@ const server = createServer((q, r) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${server.address().port}/index.html`;
 const sizes = process.argv[2] ? [process.argv[2]] : ['1400x876', '1280x560'];
-const parts = process.argv[3] ? [Number(process.argv[3])] : [1, 4, 2, 3];
-const RANGE = { 1: [0, 1], 4: [0, 1], 2: [1, 3], 3: [3, 5] };
+const parts = process.argv[3] ? [Number(process.argv[3])] : [1, 2, 3, 4, 5, 6, 7, 8];
+const half = Number(process.argv[4]) || 0;
 const browser = await chromium.launch({ args: ['--mute-audio'] });
 let fail = 0; const began = Date.now();
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fail++; };
@@ -46,7 +46,7 @@ for (const size of sizes) for (const part of parts) {
   // parça kutusunun kaydırma çubuğu ekranda görünüyor mu (kod paneli kapalıyken sayılmaz)
   const scrolls = () => page.locator('.blocklyFlyoutScrollbar').evaluateAll((l) => l.some((e) => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getBoundingClientRect().height > 0; }));
   const shot = async (n) => { if (await scrolls()) console.log(`ok? kaydırma çubuğu @ ${size}-${n}`); const w = await world(); if (w < 45) console.log(`ok? dünya %${w} @ ${size}-${n}`); const [a, b] = await acts(); tally[0] += a; tally[1] += b; await page.screenshot({ path: join(shots, `${size}-${n}.png`) }); };
-  const st = () => page.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; return { key: s.done ? 'done' : R.keyOf(s), stage: s.stage, next: R.nextGood(s), prog: s.prog, err: s.fb?.err || null, done: s.done, li: s.li }; });
+  const st = () => page.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; return { key: s.done ? 'done' : R.keyOf(s), stage: s.stage, next: R.nextGood(s), prog: s.prog, err: s.fb?.err || null, done: s.done, li: s.li, ti: s.ti }; });
   const center = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return b && { x: b.x + Math.min(b.width / 2, 40), y: b.y + Math.min(b.height / 2, 22), box: b }; };
   const tap = async (id) => {
     if (/^(bas|son)-/.test(id)) await page.getByRole('button', { name: id.startsWith('bas') ? /Baş makası/ : /Son makası/ }).tap();
@@ -73,15 +73,15 @@ for (const size of sizes) for (const part of parts) {
     check(!(await running()), `${size} oynayış parmakla görüldü`);
   };
   const delivered = () => page.waitForFunction(() => !document.querySelector('#next').hidden || !document.querySelector('#card').hidden || !document.querySelector('#feedback').hidden && !document.querySelector('#play').disabled, null, { timeout: 60000 }).catch(async (e) => { console.log('hatalar', errors.join(' / ')); console.log('takıldı', JSON.stringify(await page.evaluate(() => { const s = window.__GA__.state(); return { drag: window.Blockly.getMainWorkspace().isDragging(), fbh: document.querySelector('#feedback').hidden, fbt: document.querySelector('#feedback').textContent, cue: document.querySelector('#cue').textContent, pd: document.querySelector('#play').disabled, run: s.run, proven: s.proven, tries: s.tries, stale: s.stale, fb: s.fb, prog: s.prog, del: document.querySelector('#deliver').disabled, banner: document.querySelector('#banner').textContent }; }))); await page.screenshot({ path: join(shots, size + '-takildi.png') }); throw e; });
-  const [from, to] = RANGE[part];
+  const from = part - 1, to = part;
   // Kaydı sayfa açılmadan önce, bir kez koy (açık sayfa kapanırken kendi kaydını üstüne yazmasın).
-  if (from || part === 4) {
-    const save = await page.evaluate(([li, stop]) => { const R = window.GAME_RULES, x = R.init(); if (stop) while (!(R.keyOf(x) === stop && x.stage === 'work')) R.apply(x, { id: R.nextGood(x) }); else R.jumpTo(x, li); x.events = []; return JSON.stringify({ v: 3, s: x }); }, [from, part === 4 ? 'kopru' : null]);
+  if (from || half === 2) {
+    const save = await page.evaluate(([li, second]) => { const R = window.GAME_RULES, x = R.init(); R.jumpTo(x, li); if (second) while (!(x.ti === 3 && x.stage === 'work')) R.apply(x, { id: R.nextGood(x) }); x.events = []; return JSON.stringify({ v: 3, s: x }); }, [from, half === 2]);
     await page.addInitScript((v) => { if (!sessionStorage.getItem('yuklendi')) { sessionStorage.setItem('yuklendi', '1'); localStorage.setItem('masal.G06-07-12.kayit', v); } }, save);
     await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.ready);
   }
   await page.waitForTimeout(900);
-  if (part === 1) {
+  if (part === 1 && half !== 2) {
     await shot('01-ilk-ekran');
     check(await page.locator('[data-ga-action="add-jump"]').count() === 0, `${size} hata yakalanmadan raf kilitli`);
     await playRun('02-hatayi-yakaliyorum');
@@ -99,11 +99,14 @@ for (const size of sizes) for (const part of parts) {
   }
   // doğru yol, yalnız dokunarak
   const seen = new Set(); let n = 0, s;
-  while (!(s = await st()).done && s.li < to && !(part === 1 && s.key === 'kopru') && n++ < 200) {
-    if (s.stage === 'work' && !seen.has(s.key)) { seen.add(s.key); await page.waitForTimeout(600); await shot(`10-${s.key}`); }
+  while (!(s = await st()).done && s.li < to && !(half === 1 && s.ti >= 3) && n++ < 200) {
+    if (s.stage === 'work' && !seen.has(s.key)) { seen.add(s.key); await page.waitForTimeout(600); await shot(`10-${s.key}`);
+      // eşya seçmeden yere dokunmak da bir şey yapar
+      if (s.key === 'kur') { await playRun(); await tap('hero-turp'); await tap('slot-1'); await shot('13-once-yer'); continue; }
+    }
     if (s.next === 'play' || s.next === 'seen') {
       await playRun();
-      if (['kopru', 'ses', 'film', 'kur', 'kur2', 'kur3', 'ezme'].includes((await st()).key)) { await page.waitForTimeout(300); await shot(`11-${s.key}-oynadim`); }
+      if (['kopru', 'ses', 'film', 'kur', 'kur2', 'kur3', 'kur4', 'test1', 'kart1', 'ezme'].includes((await st()).key)) { await page.waitForTimeout(300); await shot(`11-${s.key}-oynadim`); }
     } else if (s.next === 'teslim') {
       await shot(`20-${s.key}-hazir`);
       await tap('teslim');
@@ -118,8 +121,8 @@ for (const size of sizes) for (const part of parts) {
       if (s.key === 'kur' && s.next === 'slot-2') await shot('12-sahne-kurma');
     }
   }
-  s = await st(); check(s.done || s.li === to || (part === 1 && s.key === 'kopru'), `${size} parça ${part}: yalnız dokunarak ${seen.size} iş bitti (${[...seen].join(',')})`);
-  if (part === 3) {
+  s = await st(); check(s.done || s.li === to || (half === 1 && s.ti >= 3), `${size} parça ${part}: yalnız dokunarak ${seen.size} iş bitti (${[...seen].join(',')})`);
+  if (part === 8 && half !== 1) {
     await page.waitForTimeout(400); await shot('30-son');
     check(await page.evaluate(() => window.__audio > 0), `${size} ses çalındı`);
     // bitince ve yeniden açınca baştan oynanabilir; hata yeniden yakalanır

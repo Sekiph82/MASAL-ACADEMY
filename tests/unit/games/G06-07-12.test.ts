@@ -12,17 +12,17 @@ const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${R.keyOf(S)}: ${id}`).toContain(id); S.events = []; R.apply(S, { id }); return S.events as any[]; };
 const run = (S: any) => { if (!ids(S).includes('play')) return; act(S, 'play'); act(S, 'seen'); };
 /** Hatayı yakala, çözümü uygula, kendin dene, teslim et. */
-const solve = (S: any) => { for (const id of R.task(S).sol) if (id !== `sel-${S.sel}`) act(S, id); };
+const solve = (S: any) => { if (R.task(S).type === 'card') { for (const l of R.LINES) act(S, `kart-${l}-${R.truthOf(R.keyOf(S))[l]}`); return; } for (const id of R.task(S).sol) if (id !== `sel-${S.sel}`) act(S, id); };
 const fix = (S: any) => { if (!S.found) run(S); solve(S); run(S); return act(S, 'teslim'); };
 const L = (li: number, ti = 0) => { const S = fresh(); R.jumpTo(S, li); for (let i = 0; i < ti; i++) { fix(S); act(S, 'next'); } return S; };
 const b = (k: string, body?: any[], n?: number) => ({ k, ...(n ? { n } : {}), ...(body ? { body } : {}) });
 const full = (key: string, prog: any) => Object.fromEntries(R.T(key).hats.map((h: string) => [h, prog[h] || []]));
 const judge = (key: string, prog: any) => { const t = R.T(key); return R.judgeCode(key, Object.fromEntries(t.hats.map((h: string) => [h, prog[h] || []]))).err; };
 
-const DIFFERENT = ['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz', 'ses', 'film', 'uzay', 'kapi', 'kur', 'ezme'];
+const DIFFERENT = ['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz', 'ses', 'film', 'uzay', 'kapi', 'kur', 'ezme', 'kur3', 'test1', 'kart1'];
 const ORDER = R.LEVELS.flatMap((l: any) => l.tasks);
 describe('akış', () => {
-  it('doğru yol yirmi dört işi sırayla bitirir: 11 farklı, 13 tekrar, atlama yok', () => {
+  it('doğru yol otuz bir işi sırayla bitirir: 14 farklı, 17 tekrar, atlama yok', () => {
     const S = fresh(), events: any[] = [], keys: string[] = [];
     for (let i = 0; i < 600 && !S.done; i++) {
       const id = R.nextGood(S);
@@ -31,14 +31,15 @@ describe('akış', () => {
       events.push(...act(S, id));
     }
     expect(keys).toEqual(ORDER);
-    expect([keys.length, new Set(keys.map((k) => R.T(k).skill)).size]).toEqual([24, 11]);
-    expect(keys.filter((k) => DIFFERENT.includes(k))).toHaveLength(11);
+    expect([keys.length, new Set(keys.map((k) => R.T(k).skill)).size]).toEqual([31, 14]);
+    expect(keys.filter((k) => DIFFERENT.includes(k))).toHaveLength(14);
+    for (const l of R.LEVELS) expect(l.tasks.length).toBeLessThanOrEqual(6);
     // her tekrar kendi becerisinin hemen ardından gelir
     for (const l of R.LEVELS) { const skills = l.tasks.map((k: string) => R.T(k).skill); expect(skills).toEqual([...skills].sort((a, c) => skills.indexOf(a) - skills.indexOf(c))); }
     expect(R.status(S)).toBe('won');
-    expect(events.filter((e) => e.type === 'level_completed').map((e) => [e.payload.tasksTotal, e.payload.tasksIndependentCorrect])).toEqual([[10, 10], [4, 4], [4, 4], [3, 3], [3, 3]]);
+    expect(events.filter((e) => e.type === 'level_completed').map((e) => [e.payload.tasksTotal, e.payload.tasksIndependentCorrect])).toEqual(R.LEVELS.map((l: any) => [l.tasks.length, l.tasks.length]));
     expect(R.structureWitness({ seed: 1 }).fill).toBe(true);
-  });
+  }, 90000);
   it('her görevin doğru yolu vardır; yedek görevlerin de', () => {
     const spare = [...new Set(DIFFERENT.flatMap((k) => [1, 2, 3, 4, 5, 6].map((n) => `${R.T(k).skill}+${n}`)))];
     for (const key of [...ORDER, ...spare]) {
@@ -54,13 +55,24 @@ describe('akış', () => {
     const T = JSON.parse(JSON.stringify(S));
     expect(R.actions(T)).toEqual(R.actions(S));
   });
-  it('eski kayıt (sürüm 2) aynı işte açılır; bitmiş stüdyo yeni bölüme geçer', () => {
+  it('eski kayıt (sürüm 2 ve 3) aynı işte açılır; bitmiş stüdyo yeni bölüme geçer', () => {
     const old = (li: number, ti: number, more: any = {}) => ({ li, ti, visit: {}, prog: {}, solved: {}, events: [], mastered: {}, finished: {}, stage: 'work', found: true, tally: { total: 0, correct: 0, independent: 0 }, ...more });
-    const a = R.migrate(old(0, 2)); expect([R.keyOf(a), a.queue.length]).toEqual(['corap', 10]);
+    const level = (S: any) => R.LEVELS[S.li].id.slice(-3);
+    const a = R.migrate(old(0, 2)); expect([R.keyOf(a), level(a)]).toEqual(['corap', 'L01']);
+    const k = R.migrate(old(0, 3)); expect([R.keyOf(k), level(k)]).toEqual(['kopru', 'L06']);
     expect(R.keyOf(R.migrate(old(1, 1)))).toBe('film');
     expect(R.keyOf(R.migrate(old(2, 1)))).toBe('kapi');
-    const d = R.migrate(old(2, 1, { done: true })); expect([d.done, d.li, R.keyOf(d)]).toEqual([false, 3, 'kur']);
-    expect(R.actions(d).map((x: any) => x.id)).toContain('hero-turp');
+    const d = R.migrate(old(2, 1, { done: true })); expect([d.done, level(d)]).toEqual([false, 'L08']);
+    const v3 = R.migrate(old(0, 6, { queue: ['zipla', 'zipla2', 'yildiz', 'koro', 'corap', 'corap2', 'kopru', 'gecKopru', 'ilkyildiz', 'ilkyildiz2'] }));
+    expect([R.keyOf(v3), level(v3)]).toEqual(['kopru', 'L06']);
+  });
+  it('her yedek iş yeni bir durumdur: planlı işlerin ve birbirinin aynısı değildir', () => {
+    const face = (key: string) => { const t = R.T(key); return JSON.stringify([t.scene, t.start, t.wants, t.clip, t.frames, t.order, t.items, t.testers, t.type === 'card' ? t.prog : null]); };
+    for (const k of DIFFERENT) {
+      const skill = R.T(k).skill, planned = ORDER.filter((x: string) => R.T(x).skill === skill);
+      const all = [...planned, ...[1, 2, 3, 4, 5, 6].map((n) => `${skill}+${n}`)].map(face);
+      expect(new Set(all).size, skill).toBe(all.length);
+    }
   });
 });
 
@@ -107,10 +119,125 @@ describe('davranış: bloklar oyunda ne yapıyorsa o', () => {
     const v = (slots: any[], prog: any = rules, more: any = {}) => R.judgeBuild('kur', full('kur', prog), { hero: 'turp', goal: 'door', slots, ...more }).err;
     expect(v(['crate', 'star', null, null])).toBeNull();
     expect(v(['star', null, 'crate', null])).toBeNull();
+    expect(v(['crate', 'star', null, null], { hat_tap: [b('jump'), b('open_door')], hat_star: rules.hat_star })).toBeNull(); // kapı zaten açık
     expect(v([null, 'star', null, null])).toBe('E_KUR_ENGEL');
     expect(v(['crate', 'star', null, null], { hat_star: rules.hat_star })).toBe('E_KUR_ZIPLA');
     expect(v(['crate', 'star', null, null], { hat_tap: tap })).toBe('E_KUR_PUAN');
     expect(v(['crate', 'star', null, null], rules, { hero: 'sock' })).toBe('E_KUR_KAHRAMAN');
+  });
+});
+
+describe('yeni işler', () => {
+  it('oyuncu testi: başlangıçta biri takılır, rapordaki engel oynayışta gerçekten takıldığı yerdir', () => {
+    for (const key of ['test1', 'test2', 'test3', 'oyuncu+1', 'oyuncu+2', 'oyuncu+3']) {
+      const t = R.T(key), r = R.judgeTest(key, t.items);
+      expect(r.err, key).toBe('E_TEST_DUSER');
+      const sim = R.customerPlay(key, t.prog, null, r.plan, { items: t.items });
+      expect([sim.end, sim.scene.crates.filter((x: number) => x <= sim.hero.x + 40).length], key).toEqual(['crate', r.n]);
+      // yalnız bazı taşımalar çözer
+      let good = 0, all = 0;
+      t.items.forEach((x: any, i: number) => x && t.items.forEach((y: any, j: number) => { if (y) return; const it = [...t.items]; it[j] = x; it[i] = null; all++; if (!R.judgeTest(key, it).err) good++; }));
+      expect(good, key).toBeGreaterThan(0); expect(good / all, key).toBeLessThan(0.45);
+    }
+  }, 120000);
+  it('oyun kartı: doğrusu oyundan okunur, her satırın yanlışı ayrı söylenir; doğru seçenek yer değiştirir', () => {
+    const spots: number[][] = [];
+    for (const key of ['kart1', 'kart2', 'kart3', 'kart+1', 'kart+2', 'kart+3', 'kart+4']) {
+      const want = R.truthOf(key);
+      expect(R.judgeCard(key, want).err, key).toBeNull();
+      for (const l of R.LINES) {
+        expect(tr[`card.${l}.${want[l]}`], `${key} ${l} ${want[l]}`).toBeTruthy();
+        expect(R.judgeCard(key, { ...want, [l]: R.T(key).order[l].find((o: string) => o !== want[l]) }).err).toMatch(/^E_KART_/);
+      }
+      spots.push(R.LINES.map((l: string) => R.T(key).order[l].indexOf(want[l])));
+    }
+    for (let i = 0; i < 3; i++) expect(new Set(spots.map((x) => x[i])).size).toBeGreaterThan(1);
+  });
+  it('duygu siparişi: kolay oyun “sıkıldım” diyeni, zor oyun küçük kardeşi memnun etmez', () => {
+    const rules = { hat_tap: [b('jump')], hat_star: [b('score'), b('remove_star')] };
+    const v = (key: string, slots: any[]) => R.judgeBuild(key, full(key, rules), { hero: 'turp', goal: 'door', slots }).err;
+    expect(v('kur3', ['crate', null, null, 'star'])).toBe('E_KUR_KOLAY');
+    expect(v('kur3', ['crate', 'crate', 'crate', 'star'])).toBeNull();
+    expect(v('kur4', ['star', 'star', 'star', null])).toBeNull();
+    expect(v('kur4', ['crate', 'star', 'star', 'high'])).toBe('E_KUR_ZOR');
+    expect(v('kur4', ['star', 'star', null, null])).toBe('E_KUR_AZ');
+  });
+});
+
+describe('kapı, yıldızlar bitmeden hiçbir dokunuş dizisiyle açılmamalı (bütün sahneler, bütün programlar)', () => {
+  // Bu parçalarla bir programın kapıya etkisi yalnız şunlara bağlıdır: her iki başlıkta zıplama ve açma türü (hep / koşullu) ile yıldızı kaldırma.
+  const opens = (list: any[], star: boolean) => {
+    let removed = false, always = false, late = false, early = false, jump = '';
+    const walk = (l: any[], guarded: boolean, after: boolean) => l.forEach((n) => {
+      if (n.k === 'jump') { const kind = !guarded ? 'her' : after || !star ? 'sonra' : 'once'; if (jump !== 'her') jump = kind === 'her' ? 'her' : jump && jump !== kind ? 'once' : kind; }
+      if (n.k === 'remove_star') removed = true;
+      if (n.k === 'open_door') { if (!guarded) always = true; else if (after) late = true; else early = true; }
+      if (n.body) walk(n.body, guarded || n.k === 'if_all', guarded ? after : removed);
+    });
+    walk(list, false, false);
+    return { jump: jump || 'yok', removed: star && removed, open: always ? 'her' : !star ? (late || early ? 'kosul' : 'yok') : late ? 'sonra' : early ? 'once' : 'yok' };
+  };
+  const OPEN = b('open_door'), ALL = b('if_all', [OPEN]);
+  const TAPS = [false, true].flatMap((j) => [[], [OPEN], [ALL]].map((o) => [...(j ? [b('jump')] : []), ...o]));
+  const STARS = (extra: any[]) => [[b('score'), b('remove_star')], [b('score')]].flatMap((base) => [[], [OPEN]].map((o) => [...o, ...base, ...extra])).concat([[b('score'), b('remove_star'), ...extra, ALL], [b('score'), ALL, b('remove_star'), ...extra], [b('score'), ...extra, ALL], [b('score'), b('remove_star'), OPEN, ...extra]]);
+  const scenes = () => { const out: any[][] = []; for (let n = 0; n < 256; n++) out.push([0, 1, 2, 3].map((i) => [null, 'crate', 'star', 'high'][(n >> (2 * i)) & 3])); return out; };
+  it('indirgeme doğru: 4 bloğa kadar her program, temsilcisiyle aynı sonucu verir', () => {
+    const palette = R.TASKS.kur2.palette, memo = new Map<string, boolean>();
+    const some = [['star', 'star', 'crate', null], ['star', 'crate', 'high', null], ['crate', 'star', null, null]];
+    const early = (prog: any, i: number) => !!R.survey('kur2', full('kur2', prog), { hero: 'sock', goal: 'stars', slots: some[i] }).early;
+    let n = 0;
+    function* lists4(budget: number): Generator<[any[], number]> {
+      yield [[], 0];
+      if (budget <= 0) return;
+      for (const k of palette) for (const [body, used] of k === 'if_all' ? lists4(budget - 1) : [[[], 0] as [any[], number]]) {
+        for (const [rest, more] of lists4(budget - 1 - used)) yield [[k === 'if_all' ? b(k, body) : b(k), ...rest], 1 + used + more];
+      }
+    }
+    const rep = (tap: any, star: any) => ({
+      hat_tap: [...(tap.jump === 'her' ? [b('jump')] : tap.jump === 'yok' ? [] : [b('if_all', [b('jump')])]), ...(tap.open === 'her' ? [OPEN] : tap.open === 'kosul' ? [ALL] : [])],
+      hat_star: [...(star.jump === 'her' ? [b('jump')] : star.jump === 'once' ? [b('if_all', [b('jump')])] : []), ...(star.open === 'her' ? [OPEN] : []), ...(star.open === 'once' ? [ALL] : []), ...(star.removed ? [b('remove_star')] : []), ...(star.open === 'sonra' ? [ALL] : []), ...(star.jump === 'sonra' ? [b('if_all', [b('jump')])] : [])],
+    });
+    const done = new Set<string>();
+    for (const [tap, used] of lists4(4)) for (const [star] of lists4(4 - used)) {
+      const a = opens(tap, false), c = opens(star, true), cls = JSON.stringify([a, c]);
+      // aynı sınıftan her biçim en çok 6 kez, ayrı ayrı denenir
+      const shape = `${cls}|${tap.map((x) => x.k)}|${star.map((x) => x.k)}`;
+      if (done.has(shape)) continue; done.add(shape);
+      if ((memo.get(`n${cls}`) as any) >= 6) continue; memo.set(`n${cls}`, (((memo.get(`n${cls}`) as any) || 0) + 1) as any);
+      for (let i = 0; i < some.length; i++) {
+        const key = `${cls}|${i}`; if (!memo.has(key)) memo.set(key, early(rep(a, c), i));
+        expect(early({ hat_tap: tap, hat_star: star }, i), `${JSON.stringify(tap)} ${JSON.stringify(star)} sahne ${i}`).toBe(memo.get(key));
+        n++;
+      }
+    }
+    console.log(`indirgeme denetimi: ${n} program-sahne`);
+  }, 600000);
+  it.each(['kur2', 'kur3'])('%s: kabul edilen hiçbir program ve sahnede kapı erken açılamaz', (key) => {
+    let judged = 0, accepted = 0;
+    const want = R.TASKS[key].wants;
+    for (const slots of scenes()) {
+      const count = (k: string) => slots.filter((x) => x === k).length, stars = count('star') + count('high');
+      if (!stars || (!want.free && (count('crate') < want.crates || stars < want.stars))) continue;
+      for (const tap of TAPS) for (const star of STARS(want.pling ? [b('sound_pling')] : [])) {
+        const r = R.judgeBuild(key, full(key, { hat_tap: tap, hat_star: star }), { hero: want.hero || 'turp', goal: 'stars', slots });
+        judged++;
+        if (r.err) continue;
+        accepted++;
+        const a = opens(tap, false), c = opens(star, true);
+        const safe = a.open !== 'her' && (c.open !== 'her' || (stars === 1 && c.removed));
+        expect(safe, `${JSON.stringify(slots)} ${JSON.stringify(tap)} ${JSON.stringify(star)}`).toBe(true);
+      }
+    }
+    console.log(key, `${judged} sahne-program yargılandı, ${accepted} kabul`);
+    expect(accepted).toBeGreaterThan(0);
+  }, 600000);
+  it('incelemecinin yolu: erken dokunuş kapıyı açıyorsa sipariş geri döner ve o oynayış gösterilir', () => {
+    const prog = { hat_tap: [b('jump'), OPEN], hat_star: [b('score'), b('remove_star'), b('sound_pling')] }, build = { hero: 'sock', goal: 'stars', slots: ['star', 'star', 'crate', null] };
+    const r = R.judgeBuild('kur2', full('kur2', prog), build);
+    expect(r.err).toBe('E_KUR_ERKEN');
+    let early = false;
+    R.customerPlay('kur2', full('kur2', prog), (s: any) => { if (s.door.open && s.stars.some((x: any) => !x.gone)) early = true; }, r.plan, build);
+    expect(early).toBe(true);
   });
 });
 
@@ -130,7 +257,7 @@ describe('yardım, hata ve ustalık', () => {
     expect(ids(T)).not.toContain('add-jump');
   });
   it('yardımla çözülen becerinin hemen ardından tek başına çözülecek benzeri gelir', () => {
-    const S = L(2); run(S);
+    const S = L(4); run(S);
     for (const [n, id] of ['add-jump', 'add-jump'].entries()) { act(S, id); run(S); expect(act(S, 'teslim')[0].payload.correct).toBe(false); expect(S.help).toBe(n === 1); }
     for (let i = 0; i < 30 && S.stage === 'work'; i++) act(S, R.nextGood(S));
     expect(S.queue).toEqual(['uzay', 'uzay2', 'kapi', 'kapi2']); // planlı benzeri zaten sırada
@@ -140,7 +267,7 @@ describe('yardım, hata ve ustalık', () => {
     expect(R.T('uzay+1').scene.crates).not.toEqual(R.TASKS.uzay.scene.crates);
   });
   it('ipucuyla çözülen bağımsız sayılmaz; bağımsız bölümde tek ipucu', () => {
-    const S = L(2); run(S); act(S, 'hint'); expect(ids(S)).not.toContain('hint');
+    const S = L(4); run(S); act(S, 'hint'); expect(ids(S)).not.toContain('hint');
     solve(S); run(S); expect(act(S, 'teslim')[0].payload.hintLevel).toBe(1);
     expect(S.tally.independent).toBe(0);
   });
@@ -312,7 +439,7 @@ const SAYS: Record<string, (c: C, key: string, prog: any) => boolean> = {
 describe('kaba kuvvet: bütün küçük programlar', () => {
   const KEYS = [...Object.keys(R.TASKS).filter((k) => R.TASKS[k].type === 'code'), 'kopru+1', 'kapi+2', 'ilkyildiz+2'];
   // Köprü görevlerinde seçenek çok: 3 blok; ötekilerde 4 blok.
-  const size = (key: string) => (R.T(key).scene.gap ? 3 : 4);
+  const size = (key: string) => (R.T(key).scene.gap ? 3 : R.T(key).skill === 'ezme' ? 5 : 4);
   it.each(KEYS)('%s: kabul edilen her program dileği yerine getirir, her doğru program kabul edilir, her hata cümlesi doğru', (key) => {
     let accepted = 0, total = 0; const wrong: string[] = [], seenCode: Record<string, number> = {};
     for (const prog of programs(key, size(key))) {

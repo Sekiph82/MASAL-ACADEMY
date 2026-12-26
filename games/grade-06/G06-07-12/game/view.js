@@ -92,7 +92,7 @@ window.StudioView = (() => {
       else sprite(c, 'sock', e.x, G + 4, 108, true, !reduce ? 1 + Math.sin(frame / 4 + e.x) * 0.04 : 1);
     }
     const h = sim.hero;
-    if (h) {
+    if (h && sim.scene.skin !== null) { // kahraman seçilmeden sahne boş durur
       const bonk = sim.end === 'crate' || sim.end === 'blocked';
       const n = bonk || (!h.ground && h.vy > 3) ? 'fall' : !h.ground ? 'jump' : Math.floor(frame / 5) % 2 ? 'run1' : 'run2';
       const cheer = o.cheer && sim.end === 'win', squeeze = bonk && !reduce ? 0.85 : 1;
@@ -108,7 +108,10 @@ window.StudioView = (() => {
     }
     words(c);
     const END = { crate: 'PAT!', fell: 'ŞLOP!', blocked: 'TOK TOK?', left: 'Nereye?!', sockgone: 'Çorap kaçtı!', win: o.cheer ? o.say('ui.cheer') : o.say('ui.gotit') };
-    if (END[sim.end]) { c.textAlign = 'center'; c.font = `900 ${o.cheer ? 64 : 48}px sans-serif`; c.lineWidth = 11; c.strokeStyle = '#22132e'; const ey = Math.max(180, (o.top || 0) - (canvas.height - H - lift) + 56); c.strokeText(END[sim.end], 480, ey); c.fillStyle = sim.end === 'win' ? (o.cheer ? '#ffc43d' : '#fff6e6') : '#ff6b57'; c.fillText(END[sim.end], 480, ey); }
+    // kapıdan geçmek yetmeyebilir: yıldız kaldıysa ya da istek karşılanmadıysa bunu söyler
+    const short = sim.end === 'win' && (sim.stars.some((s) => !s.gone) ? 'ui.winLeft' : o.unmet ? 'ui.winNot' : null);
+    if (short) END.win = o.say(short);
+    if (END[sim.end]) { c.textAlign = 'center'; c.font = `900 ${short ? 36 : o.cheer ? 64 : 48}px sans-serif`; c.lineWidth = 11; c.strokeStyle = '#22132e'; const ey = Math.max(180, (o.top || 0) - (canvas.height - H - lift) + 56); c.strokeText(END[sim.end], 480, ey); c.fillStyle = sim.end === 'win' ? (o.cheer ? '#ffc43d' : '#fff6e6') : '#ff6b57'; c.fillText(END[sim.end], 480, ey); }
     if (o.finger && h) { c.font = '64px sans-serif'; c.textAlign = 'center'; c.fillText('👆', Math.min(900, h.x + 70), 330); }
   }
   function words(c) {

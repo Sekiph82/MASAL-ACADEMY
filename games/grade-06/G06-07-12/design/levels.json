@@ -9,39 +9,51 @@
         "K1"
       ],
       "newConcepts": [
-        "olay",
-        "döngü"
+        "olay"
       ],
-      "goal": "Kuralları onar: olay ve döngü, her biri yeni sahnede tekrar.",
-      "minutes": 10
-    },
-    {
-      "id": "L01b",
-      "kind": "teach",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K1"
-      ],
-      "newConcepts": [
-        "koşul"
-      ],
-      "goal": "1. bölümün son siparişi: koşulla ilk yardımlı buluşma.",
-      "minutes": 2
+      "goal": "Kuralları onar: olay, her biri yeni sahnede tekrar.",
+      "minutes": 7
     },
     {
       "id": "L02",
       "kind": "practice",
       "intendedDifficulty": 2,
       "rules": [
-        "K2",
-        "K3"
+        "K1"
       ],
       "newConcepts": [
         "ses kesme",
         "kare sırası"
       ],
       "goal": "Sesin fazlasını kes, sevinç filmini kur.",
-      "minutes": 3
+      "minutes": 5
+    },
+    {
+      "id": "L06",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "döngü",
+        "koşul"
+      ],
+      "goal": "Köprüyü döngüyle kur, kutlamayı koşula bağla.",
+      "minutes": 6
+    },
+    {
+      "id": "L08",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "oyun kartı"
+      ],
+      "goal": "Oyunu oyna, oyuncu kartını doldur.",
+      "minutes": 5
     },
     {
       "id": "L03",
@@ -51,8 +63,8 @@
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Koşul kullanarak iki siparişi ipucusuz teslim et.",
-      "minutes": 4
+      "goal": "Koşul kullanarak siparişleri ipucusuz teslim et.",
+      "minutes": 5
     },
     {
       "id": "L04",
@@ -64,8 +76,21 @@
       "newConcepts": [
         "sahne kurma"
       ],
-      "goal": "Kendi oyununun ilk sahnesini kur, müşteriye oynat.",
-      "minutes": 7
+      "goal": "Kendi oyununu kur; sonra bir duygu için tasarla.",
+      "minutes": 9
+    },
+    {
+      "id": "L07",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "oyuncu testi"
+      ],
+      "goal": "Test raporunu oku, tek değişiklik yap.",
+      "minutes": 5
     },
     {
       "id": "L05",

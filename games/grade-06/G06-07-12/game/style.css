@@ -119,15 +119,24 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 #desk #monitor.catching:has(#shelf > *) #tapMe{top:auto;bottom:4px;transform:translateX(-50%);padding:8px 22px;font-size:21px}
 /* kendi oyunun: seçim çipleri ve sahnedeki yerler */
 #shelf .chips{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:nowrap}
-#shelf .chips b{display:none}
+#shelf .chips b{color:var(--cream);font-size:15px;min-width:74px;text-align:right}
 #shelf .chips button{font-size:17px;min-height:50px;padding:0 10px;white-space:nowrap}
 #shelf .chips button[aria-pressed="true"]{background:var(--mustard)}
 #slots{position:absolute;left:0;top:0;width:100%;height:0}
 #slots button{position:absolute;transform:translate(-50%,-50%);width:56px;height:56px;min-height:52px;padding:0;border-radius:50%;border:3px dashed var(--ink);background:rgba(255,246,230,.82);box-shadow:none;font-size:20px}
 #slots button[data-kind]:not([data-kind=""]){background:transparent;border-color:rgba(255,246,230,.9)}
 #slots button:active:not(:disabled){transform:translate(-50%,-50%) scale(.94)}
-#monitor.building #screen{height:calc(100% - 200px)}
-#monitor.building #banner{bottom:200px}
+#monitor.building #screen{height:calc(100% - 262px)}
+#slots button.picked{background:var(--mustard);border-style:solid;opacity:.85}
+#infopane{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:10px 12px;overflow:hidden}
+#infopane .pane-title{margin:0}
+#infopane .report{margin:0;padding:0;list-style:none;font-size:19px;display:grid;gap:8px}
+#infopane .report li{background:#fbeed2;border:3px solid var(--ink);border-radius:12px;padding:10px}
+#infopane button{min-height:50px;font-size:17px;padding:4px 10px}
+#infopane .cardline b{display:block;margin-bottom:4px}
+#infopane .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#infopane button[aria-pressed="true"]{background:var(--mustard)}
+#monitor.building #banner{bottom:262px}
 #ask.guide{outline:4px dashed var(--mustard);outline-offset:3px;border-radius:8px;animation:nudge 1.2s ease-in-out infinite}
 #progTag.guide{background:var(--mustard)}
 /* kart */
@@ -163,8 +172,10 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
  #banner{font-size:16px;bottom:64px}
  #shelf .chips{margin-top:4px;gap:4px}#shelf .chips button{font-size:15px;min-height:48px;padding:0 7px}
  #slots button{width:50px;height:50px;min-height:48px;min-width:48px}
- #monitor.building #screen{height:calc(100% - 172px)}
- #monitor.building #banner{bottom:172px}
+ #monitor.building #screen{height:calc(100% - 232px)}
+ #monitor.building #banner{bottom:232px}
+ #shelf .chips b{font-size:13px;min-width:58px}
+ #infopane{gap:5px;padding:6px 10px}#infopane button{min-height:48px;font-size:15px}#infopane .report{font-size:17px}
  #monitor:has(#shelf #wave) #banner{bottom:146px}
  #monitor:has(#shelf #strip) #banner{bottom:166px}
 }

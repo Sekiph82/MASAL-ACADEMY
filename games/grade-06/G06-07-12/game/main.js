@@ -19,9 +19,24 @@
     const custOf = () => R.task(S()).cust;
   const step = (id) => K.api.step(id);
   // Yardımlı ilk buluşma: olay, döngü, koşul.
-  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul', ezme: 'coach.ezme' };
+  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul', ezme: 'coach.ezme', kur3: 'coach.hal', test1: 'coach.test', kart1: 'coach.kart' };
   const coded = (task) => task.type === 'code' || task.type === 'build';
   const talk = (key) => R.T(key).talk || key;
+  /** Müşterinin cümlesi; yedek işlerde parçalarından kurulur. */
+  function askText(key) {
+    const task = R.T(key), id = talk(key);
+    if (id === 'kurY') {
+      const w = task.wants, part = [t(w.hero === 'sock' ? 'kur.sock' : 'kur.turp')];
+      part.push(t('kur.crates', { n: w.crates }));
+      if (w.stars) part.push(t('kur.stars', { n: w.stars }));
+      if (w.high) part.push(t('kur.high', { n: w.high }));
+      if (w.pling) part.push(t('kur.pling'));
+      part.push(t(w.goal === 'stars' ? 'kur.shut' : 'kur.open'));
+      return part.join(' ');
+    }
+    if (id === 'filmY') return t('task.filmY.ask', { story: t(`film.story.${task.story}`), who: task.who.map((x) => t(`film.who.${x}`)).join(` ${t('film.and')} `) });
+    return t(`task.${id}.ask`);
+  }
   // Düğmeler parmak kalkınca çalışır (sürüklemeden hemen sonraki dokunuşta tarayıcı "click" üretmeyebiliyor).
   // Klavye ve programla tıklama (detail 0) "click" ile gelir; böylece bir dokunuş iki kez sayılmaz.
   function press(el, fn) {
@@ -216,10 +231,13 @@
     const s = S(), key = R.keyOf(s), task = R.task(s);
     mode = m; customer = m === 'replay'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
     // ses görevinde kutusuz pistte turpu sen zıplatır, kendi kestiğin sesi duyarsın
-    if (coded(task)) sim = R.makeSim(key, m === 'replay' ? s.delivery.prog : s.prog, task.type === 'build' ? (m === 'replay' ? s.delivery.build : s.build) : undefined);
+    const replay = m === 'replay';
+    if (coded(task)) sim = R.makeSim(key, replay ? s.delivery.prog : s.prog, task.type === 'build' ? (replay ? s.delivery.build : s.build) : undefined);
+    else if (task.type === 'test') sim = R.makeSim(key, task.prog, replay ? s.delivery.build : { items: s.items });
+    else if (task.type === 'card') sim = R.makeSim(key, task.prog);
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
     const plan = m === 'replay' ? s.delivery.plan : null;
-    tapping = m === 'replay' ? R.tapper(task.type === 'build' ? plan : task.type === 'code' ? task.plans[plan] : R.TASKS.zipla.plans[0]) : null;
+    tapping = replay ? R.tapper(task.type === 'code' ? task.plans[plan] : task.type === 'trim' || task.type === 'film' ? R.TASKS.zipla.plans[0] : plan) : null;
     if (task.type === 'film') sim = null;
     banner();
   }
@@ -249,7 +267,14 @@
       }
       if (sim.end) banner();
     } else if (sim.end && mode === 'replay') { if (++hold > 24) verdict(); }
-    V.draw(canvas, sim, frame, { cust: custOf(), say: t, lift: lift(), top: bubbleTop(), finger: mode === 'replay' && finger-- > 0, cheer: customer && !!s.delivery && !s.delivery.err });
+    V.draw(canvas, sim, frame, { cust: custOf(), say: t, lift: lift(), top: bubbleTop(), finger: mode === 'replay' && finger-- > 0, unmet: unmet(s), cheer: customer && !!s.delivery && !s.delivery.err });
+  }
+  /** Kendi oyununda istek karşılanmadıysa bitiş yazısı bunu da söyler. */
+  function unmet(s) {
+    if (mode === 'replay' || s.fb?.err) return !!s.delivery?.err;
+    const task = R.task(s); if (task.type !== 'build' || task.wants.free) return false;
+    const w = task.wants, n = (k) => s.build.slots.filter((x) => x === k).length;
+    return s.build.hero !== w.hero || s.build.goal !== w.goal || n('crate') < w.crates || n('star') + n('high') < w.stars + (w.high || 0) || n('high') < (w.high || 0);
   }
   function filmTick() {
     const s = S(), list = reel?.list || s.film;
@@ -259,7 +284,7 @@
       if (i >= list.length * reel.loops) { const end = reel.done; reel = null; i = 0; mode = 'idle'; banner(); end(); }
     }
     const at = list.length ? i % list.length : 0;
-    V.film(canvas, list[at] === 'keci' ? 'rifki-no' : list[at] || 'f1', `${reel ? '▶ ' : ''}${at + 1}/${list.length}`, custOf(), lift(), bubbleTop());
+    V.film(canvas, frameArt(list[at] || 'f1'), `${reel ? '▶ ' : ''}${at + 1}/${list.length}`, custOf(), lift(), bubbleTop());
   }
   function startRun() {
     if (S().stage === 'work' && !S().run && !step('play')) return false;
@@ -323,6 +348,7 @@
   // ------------------------------------------------------------ film şeridi (film oyun ekranında oynar)
   let filmSig = '';
   const frameSrc = (f) => `assets/${f === 'keci' ? 'rifki-no' : f}.webp`;
+  const frameArt = (f) => (f === 'keci' ? 'rifki-no' : f === 'nevin' || f === 'pitir' ? `${f}-no` : f);
   function filmView(s) {
     const pane = $('filmpane');
     const sig = JSON.stringify([s.film, s.sel, s.cut.length, s.stage, s.found]); if (sig === filmSig && pane.childElementCount && $('shelf').childElementCount) return; filmSig = sig;
@@ -340,16 +366,18 @@
   // ------------------------------------------------------------ kendi oyunun: kahraman, hedef, sahne
   let buildSig = '';
   function buildView(s) {
-    const sig = JSON.stringify([s.build, s.stage]); if (sig === buildSig && $('shelf').childElementCount) return; buildSig = sig;
+    const sig = JSON.stringify([s.build, s.stage]); // seçim bekleyen yer de imzadadır if (sig === buildSig && $('shelf').childElementCount) return; buildSig = sig;
     const chip = (id, key, on) => { const b = h('button', { type: 'button', 'data-ga-action': on ? null : id, 'aria-pressed': String(on) }, t(key)); press(b, () => { if (!on && step(id)) { SFX.plank(); onEdit(); } }); return b; };
     const v = s.build;
+    const row = (name, ...kids) => h('div', { class: 'chips' }, h('b', {}, t(name)), ...kids);
     $('shelf').replaceChildren(
-      h('div', { class: 'chips' }, h('b', {}, t('ui.hero')), chip('hero-turp', 'ui.heroTurp', v.hero === 'turp'), chip('hero-sock', 'ui.heroSock', v.hero === 'sock'), chip('goal-door', 'ui.goalDoor', v.goal === 'door'), chip('goal-stars', 'ui.goalStars', v.goal === 'stars')),
-      h('div', { class: 'chips' }, ...[['crate', 'ui.toolCrate'], ['star', 'ui.toolStar'], ['high', 'ui.toolHigh'], ['none', 'ui.toolNone']].map(([k, key]) => chip(`tool-${k}`, key, v.tool === k))));
+      row('ui.hero', chip('hero-turp', 'ui.heroTurp', v.hero === 'turp'), chip('hero-sock', 'ui.heroSock', v.hero === 'sock')),
+      row('ui.goal', chip('goal-door', 'ui.goalDoor', v.goal === 'door'), chip('goal-stars', 'ui.goalStars', v.goal === 'stars')),
+      row('ui.scene', ...[['crate', 'ui.toolCrate'], ['star', 'ui.toolStar'], ['high', 'ui.toolHigh'], ['none', 'ui.toolNone']].map(([k, key]) => chip(`tool-${k}`, key, v.tool === k))));
     const legal = new Set(K.api.legalActions().map((a) => a.id));
     $('slots').replaceChildren(...R.SLOTS.map((x, i) => {
       const id = `slot-${i}`, b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-label': t('ui.slot', { n: i + 1 }) }, v.slots[i] ? '' : String(i + 1));
-      b.dataset.x = x; b.dataset.kind = v.slots[i] || ''; press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b;
+      b.dataset.x = x; b.dataset.kind = v.slots[i] || ''; b.classList.toggle('picked', v.pick === i); press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b;
     }));
     placeSlots();
   }
@@ -357,6 +385,36 @@
   function placeSlots() {
     const k = (canvas.clientWidth || 960) / 960;
     for (const b of $('slots').children) { b.style.left = `${Number(b.dataset.x) * k}px`; b.style.top = `${(canvas.height - 540 - lift() + (b.dataset.kind === 'high' ? 312 : 412)) * k}px`; }
+  }
+
+  // ------------------------------------------------------------ oyuncu testi ve oyun kartı
+  let infoSig = '';
+  function infoView(s, task) {
+    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.stage, s.found, s.delivery?.n, waiting]);
+    if (sig === infoSig && $('infopane').childElementCount) return; infoSig = sig;
+    const legal = new Set(K.api.legalActions().map((a) => a.id));
+    const btn = (id, label, on, cls) => { const b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-pressed': String(!!on), class: cls }, label); b.disabled = !on && !legal.has(id); press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
+    const reset = h('button', { type: 'button', 'data-ga-action': legal.has('reset') ? 'reset' : null }, t('ui.reset'));
+    reset.disabled = !legal.has('reset'); press(reset, () => { if (step('reset')) { infoSig = ''; onEdit(); } });
+    const pane = $('infopane');
+    if (task.type === 'test') {
+      // rapor: son teslim edilen (yoksa ilk) sahnede oyuncuların ne yaşadığı; taşıma sırasında canlı ön gösterim yoktur
+      const items = !waiting && s.delivery?.key === R.keyOf(s) ? s.delivery.build.items : task.items;
+      const report = s.found ? R.testRun(R.keyOf(s), items).map((r, i) => h('li', {}, h('b', {}, t(`tester.${i}`)), ` ${r.ok ? t('tester.done') : t('tester.fell', { n: r.at })}`)) : [];
+      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.testers')), h('ul', { class: 'report' }, ...report), h('p', { class: 'pane-help' }, t('ui.testHelp')), h('div', { class: 'tools-row' }, reset), h('img', { class: 'bigface', alt: '' }));
+      $('shelf').replaceChildren();
+      $('slots').replaceChildren(...R.SPOTS.map((x, i) => {
+        const b = btn(`yer-${i}`, s.items[i] ? '' : String(i + 1), false);
+        b.setAttribute('aria-label', t('ui.slot', { n: i + 1 })); b.disabled = false;
+        b.dataset.x = x; b.dataset.kind = s.items[i] || ''; b.classList.toggle('picked', s.pick === i);
+        return b;
+      }));
+      placeSlots();
+    } else {
+      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.card')), ...R.LINES.map((l) => h('div', { class: 'cardline' }, h('b', {}, t(`card.${l}`)), h('div', { class: 'opts' }, ...task.order[l].map((o) => btn(`kart-${l}-${o}`, t(`card.${l}.${o}`), s.card[l] === o))))), h('p', { class: 'pane-help' }, t('ui.cardHelp')));
+      $('shelf').replaceChildren(); $('slots').replaceChildren();
+    }
+    for (const f of pane.querySelectorAll('.bigface')) f.src = $('face').src;
   }
 
   // ------------------------------------------------------------ teslim ve yargı
@@ -385,13 +443,15 @@
     if (s.help) return `🛟 ${t(`help.${task.skill}`)}`;
     if (task.type === 'build' && !s.proven) {
       const v = s.build;
-      return t(!v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
+      return t(v.pick != null ? 'coach.kur.pick' : !v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
     }
     if (!s.found) return t(!s.run ? 'coach.catch' : task.type === 'trim' || task.needsTap ? 'coach.catchTap' : 'coach.watch');
     if (s.proven) return t('coach.ready');
     if (K.api.legalActions().some((a) => a.id === 'teslim')) return t('coach.ready');
     const changedProg = K.api.legalActions().some((a) => a.id === 'reset') && !s.stale && (task.type !== 'code' || JSON.stringify(s.prog) !== JSON.stringify(Object.fromEntries(task.hats.map((k) => [k, task.start[k] || []]))));
-    if (CONCEPT[key] && !s.solved[key] && !(changedProg && R.judgeCode(key, s.prog).err === null)) return t(CONCEPT[key]);
+    if (CONCEPT[key] && !s.solved[key] && !(changedProg && task.type === 'code' && R.judgeCode(key, s.prog).err === null)) return t(CONCEPT[key]);
+    if (task.type === 'card') return t('coach.cardFill');
+    if (task.type === 'test') return t(s.pick === null ? 'coach.testPick' : 'coach.testPlace');
     return t(changedProg ? 'coach.try' : 'coach.fix');
   }
   function render() {
@@ -399,9 +459,11 @@
     const task = R.task(s), key = R.keyOf(s), legal = new Set(K.api.legalActions().map((a) => a.id));
     const sig = `${s.li}.${s.ti}.${key}`;
     const fresh = sig !== taskSig;
-    if (fresh) { taskSig = sig; soundSig = filmSig = buildSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); $('slots').replaceChildren(); }
-    $('shelf').hidden = task.type === 'code' || (task.type === 'build' && s.stage !== 'work');
-    $('slots').hidden = task.type !== 'build' || s.stage !== 'work' || waiting;
+    if (fresh) { taskSig = sig; soundSig = filmSig = buildSig = infoSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); $('slots').replaceChildren(); }
+    const info = task.type === 'test' || task.type === 'card';
+    $('shelf').hidden = task.type === 'code' || info || (task.type === 'build' && s.stage !== 'work');
+    $('slots').hidden = !(task.type === 'build' || task.type === 'test') || s.stage !== 'work' || waiting || !s.found;
+    $('infopane').hidden = !info;
     $('monitor').classList.toggle('catching', !s.found && s.stage === 'work');
     $('monitor').classList.toggle('building', task.type === 'build');
     $('codepane').hidden = !coded(task);
@@ -415,6 +477,7 @@
     if (coded(task)) { if (!ws.isDragging()) build(); $('capacity').textContent = t('ui.blocks', { n: R.MAX_BLOCKS - R.count(s.prog) }); }
     if (task.type === 'trim') soundView(s);
     if (task.type === 'film') filmView(s);
+    if (info) infoView(s, task);
     // tekrarla sayısı
     const at = coded(task) && s.sel && R.nodeAt(s, s.sel);
     const rep = at && at.node?.k === 'repeat' ? at.node : null;
@@ -434,11 +497,12 @@
     $('face').src = `assets/${who}${ok ? '' : '-no'}.webp`;
     $('who').textContent = t(`cust.${who}`);
     for (const f of document.querySelectorAll('.bigface')) f.src = $('face').src;
-    $('ask').textContent = t(`task.${talk(key)}.ask`);
+    $('ask').textContent = askText(key);
     const fb = $('feedback');
-    const hintMax = s.li < 2 ? 2 : 1;
+    const hintMax = R.LEVELS[s.li].phase === 'independent' ? 1 : 2;
+    const vars = { n: s.delivery?.num, who: s.delivery?.who === undefined ? '' : t(`tester.${s.delivery.who}`) };
     const own = err && t.has(`err.${err}.${task.skill}`) ? `err.${err}.${task.skill}` : `err.${err}`;
-    const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own) : s.fb ? `${t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
+    const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own, vars) : s.fb ? `${t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
     fb.hidden = !text; fb.textContent = text; fb.className = s.fb?.hint ? 'hint' : err ? '' : 'ok'; fb.dataset.gaConfirmed = text ? 'teslim' : '';
     const cue = $('cue'), say = text && !s.help ? '' : coach(s, key, task);
     cue.textContent = say; cue.classList.toggle('help', !!s.help);
