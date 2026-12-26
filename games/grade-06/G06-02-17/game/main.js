@@ -90,7 +90,7 @@
     }
     if (s.port) {
       const l = R.level(s), n = Number(l.id.slice(-2)), lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
-      return t('a.port' + n + (lack ? 'b' : ''));
+      return t(lack && l.fresh && !R.unseen(K.S, K.S.li) ? 'a.portSeen' : 'a.port' + n + (lack ? 'b' : ''));
     }
     if (window.SINK_JOBS.JOBS[q.kind]) return jobUI.speech(s, q, s.help && last === 'hint');
     if (R.level(s).fresh) return workshopSpeech(s, q);

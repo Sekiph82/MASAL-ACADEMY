@@ -486,6 +486,7 @@
   "endNew": "Yeni bölümler var: {n}.",
   "endFirst": "İlk yeni bölüm: {name}",
   "mebDone": "MEB sorularından {n} / {of} doğru.",
+  "a.portSeen": "Yıldız henüz gelmedi. Görevleri yine deneyebilir ya da haritaya dönebilirsin.",
   "a.port12": "Reis ölçüm masasını sana bıraktı.",
   "a.port12b": "Bu bölümün yıldızı için yeni görevlerle bir daha dene.",
   "a.port13": "Reis defterini artık sana denetletiyor.",
