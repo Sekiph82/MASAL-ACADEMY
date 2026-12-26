@@ -1,0 +1,9 @@
+# Görsel kaynağı
+
+Bütün karakter, nesne ve arka plan çizimleri 26 Aralık 2026'da Codex ImageGen (yerel ChatGPT oturumu) ile bu oyun için üretildi.
+İstemler: `imagegen-1.json` (beş iş; 2–5 numaralı dosyalar aynı işlerin tek tek çalıştırılmış hâli). Kesme: `cut.py`.
+
+`hero.png`: çalıştırıcı, Codex'in üretip kopyaladığı `result.png` dosyasını okurken izin hatası verdi (Windows). Aynı işin ürettiği
+dosya `~/.codex/generated_images/01a2b17d-0b8e-7850-80c9-086f55048ff3/` içinden elle `drafts/hero.png` olarak kopyalandı.
+
+Gerçek kişi, marka, başka oyunun karakteri yok. İstemlerde kişisel veri yok.

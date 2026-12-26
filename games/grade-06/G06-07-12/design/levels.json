@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "olay",
+        "eylem",
+        "döngü"
+      ],
+      "goal": "Dört bozuk kuralı onar.",
+      "minutes": 6
+    },
+    {
+      "id": "L02",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "ses kesme",
+        "kare sırası"
+      ],
+      "goal": "Sesin fazlasını kes, sevinç filmini kur.",
+      "minutes": 3
+    },
+    {
+      "id": "L03",
+      "kind": "assessment",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "koşul"
+      ],
+      "goal": "Koşul kullanarak iki siparişi ipucusuz teslim et.",
+      "minutes": 4
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "world.png",
+   "prompt": "One wide landscape game background 1536x864 for a side-view platform mini game: a cheerful evening sky with soft clouds, rolling layered teal and mustard hills, a few oversized vegetables and mushroom-shaped trees far away, gentle depth haze. The lower fifth is calm, simple distant scenery so that ground tiles can be drawn over it. No characters, no platforms, no objects in the foreground. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

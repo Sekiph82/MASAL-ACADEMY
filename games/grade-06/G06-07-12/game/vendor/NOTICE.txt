@@ -1,0 +1,8 @@
+Üçüncü taraf kod: Blockly 12.3.1 (https://github.com/google/blockly, npm "blockly")
+Copyright Google LLC ve Raspberry Pi Foundation katkıcıları. Lisans: Apache-2.0 (LICENSE-Apache-2.0.txt).
+Alınan dosyalar: blockly_compressed.js (sondaki sourceMappingURL satırı silindi), msg/tr.js -> msg-tr.js,
+media/ (sprites.png, sprites.svg, 1x1.gif, delete-icon.svg, resize-handle.svg, dropdown-arrow.svg, *.cur).
+npm paketi sha256: db4bc842dce079a52e2f9034299c984bf718d226b6f4c131a83e42916986da2e
+
+İncelenen kaynak: Blockly Games, https://github.com/blockly-games/blockly-games, commit
+5d2ff6f39207f7ed31e3d11ba1de277c85efe4c2 (Apache-2.0). Bu oyuna Blockly Games dosyası kopyalanmadı.

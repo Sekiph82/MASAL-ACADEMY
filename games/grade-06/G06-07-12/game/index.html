@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-07-12" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="bar" data-ga-hud>
+  <h1 data-ga-copy="title" data-i18n="title"></h1>
+  <p id="chapter" data-ga-copy="subtitle"></p>
+  <ol id="dots" aria-hidden="true"></ol>
+  <button type="button" id="hint" class="tool" data-ga-action="hint" data-i18n="ui.hint"></button>
+  <button type="button" id="mute" class="tool" aria-pressed="false"></button>
+</header>
+<main id="desk">
+  <section id="left">
+    <div id="monitor" data-ga-world data-ga-art-stage>
+      <canvas id="stage" width="960" height="540" aria-label="Mini oyun ekranı"></canvas>
+      <button type="button" id="screen" aria-label="Oyun ekranına dokun"></button>
+      <p id="banner"></p>
+    </div>
+    <div id="client">
+      <img id="face" alt="">
+      <div id="bubble">
+        <b id="who"></b>
+        <p id="ask" data-ga-goal></p>
+        <p id="feedback" role="status" aria-live="polite" data-ga-feedback hidden></p>
+      </div>
+    </div>
+    <div id="buttons">
+      <button type="button" id="play" data-ga-action="play"></button>
+      <button type="button" id="deliver" data-ga-action="teslim" data-i18n="ui.deliver"></button>
+      <button type="button" id="next" data-ga-action="next" hidden></button>
+    </div>
+  </section>
+  <section id="right">
+    <div id="codepane">
+      <div id="blockly"></div>
+      <div id="codebar">
+        <span id="capacity"></span>
+        <div id="times" hidden></div>
+        <button type="button" id="reset" data-ga-action="reset" data-i18n="ui.reset"></button>
+        <button type="button" id="del" data-ga-action="del" data-i18n="ui.delete"></button>
+      </div>
+    </div>
+    <div id="soundpane" hidden></div>
+    <div id="filmpane" hidden></div>
+  </section>
+</main>
+<section id="card" hidden></section>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="vendor/blockly_compressed.js"></script>
+<script src="vendor/msg-tr.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="view.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

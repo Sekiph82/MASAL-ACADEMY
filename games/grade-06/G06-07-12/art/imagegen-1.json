@@ -1,0 +1,33 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-12/art/drafts",
+ "max_jobs": 5,
+ "jobs": [
+  {
+   "name": "hero.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 2 equal rows of game sprites of ONE original hero character: a small brave radish (round red-coral body, fresh green leaf tuft as hair, big expressive eyes, tiny mustard-yellow scarf-cape, little brown boots), full body, side view facing RIGHT, same size and proportions in every cell. Row 1: (1) running, left foot forward; (2) running, right foot forward; (3) jumping with arms up, joyful; (4) falling, alarmed, leaves flying. Row 2 is a four-step story animation on a tiny mound of brown soil, facing the viewer: (1) only the leaf tuft sticks out of the soil mound; (2) the radish is half out of the soil, eyes peeking open; (3) the radish leaps high out of the soil, soil crumbs flying; (4) the radish stands on the mound proudly holding a golden star over its head. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin around it and touches nothing else. No grid lines, no frames. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "props.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 2 equal rows of game sprites. Row 1: (1) an original grumpy sock monster enemy, a teal-and-cream striped old sock standing upright with a patched heel, two cross eyes and a stitched frowning mouth, side view facing RIGHT, walking; (2) the same sock monster jumping in surprise, eyes wide; (3) one fat glossy golden five-pointed star with a soft rim light. Row 2: (1) a closed round-topped wooden garden door in a stone frame with a small brass lock, front view; (2) the same door and frame standing wide open with warm golden light inside; (3) one short wooden bridge plank seen from the front-side, a horizontal board with two nails. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin around it and touches nothing else. No grid lines, no frames. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "customers.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 2 equal rows of character portraits, head and shoulders with hands, the same three original animal characters in both rows, each identical in design between rows. Column 1: a shaggy cream goat video-game critic with round spectacles and a mustard scarf. Column 2: a tall coral-orange flamingo with big teal headphones. Column 3: a small mint-green axolotl with feathery coral-orange gills and a plum hoodie holding a small game controller. Row 1: all three delighted and laughing. Row 2: the same three comically unimpressed: the goat chewing a paper with half-closed eyes, the flamingo with one raised eyebrow and a flat beak, the axolotl with a puzzled tilted head and open mouth. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin around it and touches nothing else. No grid lines, no frames. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "world.png",
+   "prompt": "One wide landscape game background 1536x864 for a side-view platform mini game: a cheerful evening sky with soft clouds, rolling layered teal and mustard hills, a few oversized vegetables and mushroom-shaped trees far away, gentle depth haze. The lower fifth is calm, simple distant scenery so that ground tiles can be drawn over it. No characters, no platforms, no objects in the foreground. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "studio.png",
+   "prompt": "One wide landscape background 1536x960: a cosy creative game-making studio room seen from the front, deep plum-navy wall, warm desk lamp light, shelves with plants, jars of pencils, a microphone, headphones, a small film clapper with blank black board, paper star decorations, corkboard with blank coloured notes. The centre and the middle of the room are calm, dark and uncluttered so that interface panels can be placed over it; details stay near the edges. No characters, no screens with content. Art style: polished 2D mobile-game illustration with a handmade plasticine-and-gouache feel, chunky rounded shapes, thick dark-plum outline, warm light from upper left, soft cel shading, saturated but tasteful colours (coral, mustard, teal, plum, cream). Humorous and lively, for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

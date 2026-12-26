@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-24T08:39:26.562Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-24T08:39:26.580Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "door.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "6b3e367f7aae2c310c12e6d9081a3e4f3938fb2079dbe32781d34b518718f7a6"
+      }
+    },
+    {
+      "path": "dooropen.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "c7986eb1680c6f0041065e44f62beb8b02f1a58af312f0004a3a5ec8a8e5a27a"
+      }
+    },
+    {
+      "path": "f1.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "1d945f7d62414c633c90b07e5aa7e8f26ddfb925646bead6a9df3a0c14c19f7a"
+      }
+    },
+    {
+      "path": "f2.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "e48cd930961e52ebe6f81a53db8a88b9304c1c445863bc0136831605aef7616e"
+      }
+    },
+    {
+      "path": "f3.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "c068d85adae6c5fccb30c3cd94dd27e098ddede3fda96ec576ad461bad65856a"
+      }
+    },
+    {
+      "path": "f4.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "93e582adf0f2fd6cfdd80d895562156345c0fe8a381c9482630eed155858e95b"
+      }
+    },
+    {
+      "path": "fall.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "144f33dba2f22f2e25b6b0bbe8fbf03cb7b0321b9e6fb5639ac275d4160ba1b7"
+      }
+    },
+    {
+      "path": "jump.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "bb89ce95e43cf8448b539c230ee18eda365f1551c72ec49c1dd8817361c2aef5"
+      }
+    },
+    {
+      "path": "nevin-no.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "676484d6482bd2397602b3c260229f2df92b661ce49e0831560051f22f7e8f5d"
+      }
+    },
+    {
+      "path": "nevin.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "d4f99520a1fff74979b3d642a03ba56d3c2989a8fe9c920f6e2612bc14150c08"
+      }
+    },
+    {
+      "path": "pitir-no.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "4a9e6c66b20df50ac892f9bdb9e4cd14495c650f9ce4f85a2725ac330c3e021f"
+      }
+    },
+    {
+      "path": "pitir.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "6c1050b675d3fc2b60ada65ff264a9cc66ebf9875e785641c08cae4661aeaf75"
+      }
+    },
+    {
+      "path": "plank.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "e33f4c15c077089836e2f14fa93a1c4ec1fb5d24a07c9da58fcbbf75709fd367"
+      }
+    },
+    {
+      "path": "rifki-no.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "1f4161777e50c29a3de6060d0e66418e67174ceb2bd0ec73658077e962e66b33"
+      }
+    },
+    {
+      "path": "rifki.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "66e7e5c936abe1e0cd58c1966e01ef4a3acf2935b843216e850d54e4fb5fb6b7"
+      }
+    },
+    {
+      "path": "run1.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "66cc33db7dedb221cf75e6538c6aa78a10296d40fe35aac39d5ae9f643f0cefc"
+      }
+    },
+    {
+      "path": "run2.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "c50739c1feaa7a05380ac6cb6e75b1dc33b28769d3b9a55800827e53e2226cb2"
+      }
+    },
+    {
+      "path": "sock.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "c0e9a640c6b5b2d6750637aba5de6c34ae1556b0134885e1eacb7f5b94315c1d"
+      }
+    },
+    {
+      "path": "sockjump.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "7ea06590223583afdfc161106507fd18d726917b9f7decf95a00c3ca8b352742"
+      }
+    },
+    {
+      "path": "star.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "48c08a07a70433cce86e2dd2a340cffacd0abf0cfba79265d30349c9d2372359"
+      }
+    },
+    {
+      "path": "studio.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "d133dcb3e18bc86e254ab4376a7696ad0e957ac34dd83c36c5c88b25eacc2336"
+      }
+    },
+    {
+      "path": "world.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T08:40:00.000Z",
+        "sha256": "78437aff3eb322155d11a8677705b401ef592279f13192d0de9bc1db3d9e8129"
+      }
+    }
+  ]
+}

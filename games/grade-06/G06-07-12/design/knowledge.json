@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Blok tabanlı ortamda küçük bir oyunun davranışını onarır; ses ve görüntüyü düzenler.",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Oyundaki her davranış bir olaya bağlı bir eylemdir; koşul ne zaman yapılacağını, döngü kaç kez yapılacağını belirler.",
+      "source": "curriculum/grade-06/outcomes: G6-BTY-23, G6-BTY-24 (BTY.6.6.1-2, s.109)",
+      "boundary": "approximate",
+      "misconception": "Blok ekranda durdukça çalışır; hangi başlığa takıldığı önemli değildir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Bloğu başlığa takıp oyunu parmağıyla oynama",
+      "verification": "tests/unit/games/G06-07-12.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Ses dosyasının gereksiz başı ve sonu kesilirse ses olayla aynı anda duyulur.",
+      "source": "curriculum/grade-06/outcomes: G6-BTY-7 (BTY.6.2.5, s.74)",
+      "boundary": "approximate",
+      "misconception": "Ses geç geliyorsa oyun yavaştır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Ses dalgasında baş ve son makası",
+      "verification": "tests/unit/games/G06-07-12.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Video, sıralı karelerden oluşur; kurguda kare sırası ve fazla kare anlatımı değiştirir.",
+      "source": "curriculum/grade-06/outcomes: G6-BTY-10, G6-BTY-12 (BTY.6.2.8 ve 6.2.10, s.75)",
+      "boundary": "approximate",
+      "misconception": "Karelerin sırası sonucu değiştirmez.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Film şeridinde kes ve sırala",
+      "verification": "tests/unit/games/G06-07-12.test.ts"
+    }
+  ]
+}

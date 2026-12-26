@@ -1,0 +1,123 @@
+{
+  "id": "G06-07-12",
+  "subjectId": "BTY",
+  "title": "Mini Oyun Stüdyosu",
+  "topic": "Mini oyunun kurallarını, sesini ve sahnesini onar",
+  "entry": "games/G06-07-12/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "unverified",
+  "curriculumNote": "TYMM 2026-2027 Bilişim Teknolojileri ve Yazılım, s.74-75 ve 109 (program PDF sha256 432a22b3…31c7). Çıktı metinleri okundu; bu dilim yalnız BTY.6.6.1, 6.6.2 (oluşturma ve değerlendirme), 6.2.5, 6.2.8 ve 6.2.10'un küçük bir bölümüne dokunur. Öğretmen onayı yok.",
+  "outcomeIds": [
+    "G6-BTY-23",
+    "G6-BTY-24",
+    "G6-BTY-7",
+    "G6-BTY-10",
+    "G6-BTY-12"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-07-12-L01",
+      "title": "Kuralları onar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_BOS",
+        "E_OLAY",
+        "E_HEP",
+        "E_EYLEM",
+        "E_SAYAC",
+        "E_PUANSIZ",
+        "E_DONMUYOR",
+        "E_TITRE",
+        "E_KISA",
+        "E_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L02",
+      "title": "Ses ve sahne",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-BTY-7",
+        "G6-BTY-10",
+        "G6-BTY-12"
+      ],
+      "errorCodes": [
+        "E_SES_GEC",
+        "E_SES_KESIK",
+        "E_SES_FAZLA",
+        "E_FILM_YABANCI",
+        "E_FILM_EKSIK",
+        "E_FILM_SIRA"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L03",
+      "title": "Tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_UZAY",
+        "E_KOSUL",
+        "E_ERKEN",
+        "E_KAPALI",
+        "E_KORO",
+        "E_SESSIZ",
+        "E_BOS",
+        "E_OLAY",
+        "E_HEP",
+        "E_EYLEM",
+        "E_SAYAC",
+        "E_PUANSIZ",
+        "E_KISA",
+        "E_UZUN"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_BOS": "G06-07-12-L01",
+    "E_OLAY": "G06-07-12-L01",
+    "E_HEP": "G06-07-12-L01",
+    "E_EYLEM": "G06-07-12-L01",
+    "E_SAYAC": "G06-07-12-L01",
+    "E_PUANSIZ": "G06-07-12-L01",
+    "E_DONMUYOR": "G06-07-12-L01",
+    "E_TITRE": "G06-07-12-L01",
+    "E_KISA": "G06-07-12-L01",
+    "E_UZUN": "G06-07-12-L01",
+    "E_SES_GEC": "G06-07-12-L02",
+    "E_SES_KESIK": "G06-07-12-L02",
+    "E_SES_FAZLA": "G06-07-12-L02",
+    "E_FILM_YABANCI": "G06-07-12-L02",
+    "E_FILM_EKSIK": "G06-07-12-L02",
+    "E_FILM_SIRA": "G06-07-12-L02",
+    "E_UZAY": "G06-07-12-L03",
+    "E_KOSUL": "G06-07-12-L03",
+    "E_ERKEN": "G06-07-12-L03",
+    "E_KAPALI": "G06-07-12-L03",
+    "E_KORO": "G06-07-12-L03",
+    "E_SESSIZ": "G06-07-12-L03"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "flat-vector (Atkinson Hyperlegible, kit.css)",
+      "ga validate",
+      "Blockly 12.3.1 (Apache-2.0, Google; Blockly Games'in kullandığı blok düzenleyicisi): game/vendor/",
+      "Blockly Games 5d2ff6f39207f7ed31e3d11ba1de277c85efe4c2 (Apache-2.0): incelendi; koddan dosya alınmadı"
+    ],
+    "customCodeRationale": "Game-Anything şablonlarında blok düzenleyicisi ve gerçek zamanlı mini oyun yok. Blockly Games'in oyun kodu Closure derlemesine bağlı; mini oyun benzetimi, görevler, ses makası ve film şeridi projeye özgü."
+  },
+  "assetLicenses": [
+    "project-original",
+    "Apache-2.0",
+    "OFL-1.1"
+  ]
+}
