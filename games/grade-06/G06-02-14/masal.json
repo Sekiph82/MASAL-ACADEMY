@@ -92,6 +92,7 @@
     "E_WHITE": "G06-02-14-L02",
     "E_PRISM_ADDS": "G06-02-14-L02",
     "E_FILTER": "G06-02-14-L02",
+    "E_WHERE": "G06-02-14-L02",
     "E_RAYS": "G06-02-14-L01",
     "E_ABSORB": "G06-02-14-L02",
     "E_SAME_COLOR": "G06-02-14-L02",
