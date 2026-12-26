@@ -29,7 +29,7 @@ Bir baştan sona oyunda 18 geçit oynanır.
 
 Cam kuralı düzeltildikten sonraki dürüst tahmin: tek renk geçiren üç cam köprüde yalnız üç durum verir (üç kalas, tek kalas, hiçbiri), bu yüzden cam ailelerinin çeşitliliği sınırlıdır. Renk adından bağımsız **farklı karar sayısı bugün 23** (inceleyen sayımı), bütün aileler yazılınca hedef **70–90**; cam aileleri sınırlı olduğu için alt uca yakın kalma olasılığı yüksektir. Toplam 180 görev, farklı ve tekrar ayrımıyla aşağıdaki tablodadır. Tahmin, her aile yazıldıkça kural motorunda yeniden sayılarak doğrulanır.
 
-Bölüm sırası: her aile üç bölüm (örnek ve rehberli, bağımsız, yeni bağlam), toplam 21 ve üstü. Çocuğa hepsi zorunlu tutulmaz; bağımsız bölümü ilk denemede geçen ailenin pekiştirmesini atlar.
+Bölüm sırası: her aile üç bölüm (örnek ve rehberli, bağımsız, yeni bağlam), toplam 21 ve üstü. Bir bölümün tekrarlarını her öğrenci çözer, atlama yoktur (sahip kararı, 2026-12-26).
 
 ## Bölüm bölüm: farklı görev ve tekrar görevi (öneri; hiçbiri yapılmadı)
 
