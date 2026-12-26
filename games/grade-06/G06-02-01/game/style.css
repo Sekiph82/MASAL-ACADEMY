@@ -210,13 +210,13 @@ body.playing #feedback,body.playing #work [data-ga-action="next"],body.playing #
 #hot img.crate-mark{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;object-fit:contain;border-radius:9px;background:#d9fff0;padding:2px}
 #hot .fate{position:absolute;transform:translate(-50%,-50%);z-index:3;white-space:nowrap;font-weight:700;font-size:max(15px,.85rem);padding:3px 10px;border-radius:12px;background:#4a1d1df2;border:2px solid #ffb08c;color:#ffe3d6}
 /* Büyük sonuç sahnesi */
-#hot .stage{position:absolute;inset:0;z-index:6;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 16px 12px;background:radial-gradient(ellipse at 50% 40%,#1b2c5cfa,#070c1ffc);text-align:center}
-#hot .stage strong{font-size:1.35rem}#hot .stage p{margin:0;font-size:1.05rem;max-width:34em;color:#dbe8ff}
+#hot .stage{position:absolute;inset:0;z-index:6;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 16px 12px;background:linear-gradient(#060b2233,#060b2255 70%,#070c1fee),#0a1230 url(assets/textures/nebula.webp) center/cover;text-align:center}
+#hot .stage strong{font-size:1.35rem}#hot .stage p{margin:0;font-size:1.05rem;max-width:46em;text-wrap:balance;color:#dbe8ff}
 #hot .stage .skip{position:absolute;right:14px;top:12px;transform:none;min-height:52px;min-width:120px}
 .stage-sky{position:relative;flex:1;width:100%;min-height:0;container-type:size;overflow:hidden}
 .globe{position:absolute;left:50%;top:57%;width:54cqh;height:54cqh;transform:translate(-50%,-50%);border-radius:50%;background-size:200% 100%;box-shadow:inset -5cqh -4cqh 12cqh #000a,0 0 5cqh #8fcaff66}
 .globe.none{display:none}
-.globe.ringed::after{content:"";position:absolute;left:-30%;right:-30%;top:36%;bottom:36%;border-radius:50%;border:var(--ring) solid var(--ringc);transform:rotate(var(--tilt))}
+.stage-ring{position:absolute;left:50%;top:57cqh;width:86.4cqh;height:15.12cqh;box-sizing:border-box;border-radius:50%;border:var(--ring) solid var(--ringc);transform:translate(-50%,-50%) rotate(var(--tilt))}.stage-ring.front{clip-path:inset(50% -5% -50% -5%)}
 .stage-moon{position:absolute;left:calc(50% + 40cqh);top:14cqh;width:13cqh;height:13cqh;border-radius:50%;background-size:cover}
 .place-moon .stage-moon{left:calc(50% + 30cqh);top:20cqh;width:30cqh;height:30cqh}
 .load{position:absolute;left:50%;top:24cqh;width:30cqh;height:30cqh;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 1cqh 1cqh #000a)}
@@ -232,7 +232,10 @@ body.playing #feedback,body.playing #work [data-ga-action="next"],body.playing #
 .fate-drift .load,.fate-near .load,.fate-size .load{left:calc(50% - 55cqh);top:18cqh;transform:translate(-50%,-50%) rotate(-35deg)}
 .fate-dim .load,.fate-cool .load,.fate-nosample .load{filter:grayscale(1) brightness(.55)}.fate-glare .load{filter:brightness(1.9)}
 .fate-nosample .load{left:calc(50% - 50cqh);top:24cqh}
-.fate-melt .load{filter:hue-rotate(160deg);height:17cqh;width:36cqh;object-fit:fill}
+.fate-melt .load{opacity:0}.fate-melt .load.melted{opacity:1;height:34cqh;width:44cqh;top:35cqh}
+.place-orbit.fate-melt .load.melted{left:calc(50% - 46cqh);top:52cqh}
+.clouds{position:absolute;left:50%;top:62cqh;width:44cqh;height:12cqh;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 30% 55%,#fff9,transparent 55%),radial-gradient(ellipse at 68% 45%,#fff8,transparent 55%);pointer-events:none}
+.fate-ok.tool-panel .load,.fate-delivered.tool-panel .load{filter:brightness(1.35) drop-shadow(0 0 3cqh #ffe680)}
 .fate-pad .load{left:calc(50% + 46cqh);top:24cqh;transform:translate(-50%,-50%) rotate(28deg)}
 .fate-fuel .load,.fate-permit .load,.fate-homefail .load,.fate-return .load{top:46cqh;width:52cqh;height:52cqh}.fate-fuel .load,.fate-homefail .load{filter:grayscale(.8) brightness(.7)}
 .fate-permit .stage-sky::after{content:"";position:absolute;left:0;right:0;top:74cqh;border-top:1cqh dashed #ffc270}
@@ -252,7 +255,19 @@ body.playing #feedback,body.playing #work [data-ga-action="next"],body.playing #
 .fate-sink .load{animation:sink 2s ease-in both}@keyframes sink{0%{top:-6cqh;opacity:1;transform:translate(-50%,-50%) scale(1)}45%{top:40cqh;opacity:1;transform:translate(-50%,-50%) scale(.9)}}
 .fate-crash .load{animation:crash 1.4s ease-in both}@keyframes crash{0%{top:-8cqh;transform:translate(-50%,-50%) rotate(0)}55%{top:32cqh;transform:translate(-50%,-50%) rotate(0)}75%{top:22cqh}}
 .fate-drift .load,.fate-near .load,.fate-size .load,.fate-pad .load{animation:away 2s ease-in-out both}@keyframes away{0%{left:50%;top:-8cqh;transform:translate(-50%,-50%) rotate(0)}40%{left:50%;top:18cqh;transform:translate(-50%,-50%) rotate(0)}}
-.fate-dim .load,.fate-cool .load,.fate-glare .load,.fate-melt .load,.fate-nosample .load{animation:arrive 1.2s ease-out both}@keyframes arrive{0%{translate:0 -30cqh;filter:none}60%{translate:0 0;filter:none}}
+.fate-dim .load,.fate-cool .load,.fate-glare .load,.fate-nosample .load{animation:arrive 1.2s ease-out both}@keyframes arrive{0%{translate:0 -30cqh;filter:none}60%{translate:0 0;filter:none}}
+.fate-melt .load:not(.melted){animation:thaw 1.6s ease-in both}@keyframes thaw{0%{translate:0 -20cqh;opacity:1}45%{translate:0 0;opacity:1;filter:none}70%{filter:hue-rotate(160deg) brightness(1.2)}100%{opacity:0;scale:1 .7}}
+.fate-melt .load.melted{animation:pool 1.6s ease-in both}@keyframes pool{0%,60%{opacity:0;scale:.9}100%{opacity:1;scale:1}}
+/* Araç yerine varınca bir saniye işini yapar. */
+.fate-ok.tool-antenna .load{animation:land 1.3s ease-out both,turn 1.4s 1.3s ease-in-out infinite}@keyframes turn{30%{rotate:-14deg}70%{rotate:14deg}}
+:is(.fate-ok,.fate-delivered).tool-panel .load{animation:land 1.3s ease-out both,charge 1.2s 1.3s ease-in-out infinite}@keyframes charge{50%{filter:brightness(1.8) drop-shadow(0 0 6cqh #ffe680)}}
+.fate-ok.tool-rover .load{animation:land 1.3s ease-out both,drive 2s 1.3s ease-in-out infinite}@keyframes drive{30%{translate:5cqh 0}70%{translate:-5cqh 0}}
+:is(.fate-ok,.fate-delivered):is(.tool-telescope,.tool-camera) .load{animation:land 1.3s ease-out both,look 1.6s 1.3s ease-in-out infinite}@keyframes look{40%{rotate:-9deg}55%{filter:brightness(1.7) drop-shadow(0 0 4cqh #bfe6ff)}}
+:is(.fate-ok,.fate-delivered).tool-thermometer .load{animation:land 1.3s ease-out both,heat 1.2s 1.3s ease-in-out infinite}@keyframes heat{50%{filter:drop-shadow(0 0 5cqh #ff7a4f) brightness(1.2)}}
+.fate-ok.tool-station.place-orbit .load{animation:land 1.3s ease-out both,spin 6s 1.3s linear infinite}@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fate-ok.tool-lander .load{animation:land 1.3s ease-out both,settle .6s 1.3s ease-in-out 2}@keyframes settle{50%{scale:1.08 .9}}
+.fate-ok.tool-diver .load{animation:dive 2s ease-in both,sway 1.4s 2s ease-in-out infinite}@keyframes sway{30%{rotate:-7deg}70%{rotate:7deg}}
+.clouds{animation:drift 2s ease-in-out infinite alternate}@keyframes drift{from{translate:-7cqh 0}to{translate:7cqh 0}}
 .fate-fuel .load,.fate-permit .load,.fate-homefail .load{animation:stall 1.8s ease-out both}@keyframes stall{0%{left:5%}75%{rotate:-8deg}90%{rotate:6deg}}
 .fate-return .load{animation:dockin 1.8s ease-in-out both}@keyframes dockin{0%{left:-8%;scale:1}}
 }

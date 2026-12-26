@@ -67,7 +67,7 @@ Dünya üs olduğu için durak değildir. Kaynak kısaltmaları: **MEB** = DÖP 
 | Kuşağın hemen dışı | Jüpiter | kuşağın hemen dışında değil | MEB (kuşak Mars–Jüpiter arası); NASA Jupiter |
 | Sert zemin + uydu | Mars | hem sert zeminli hem uydulu değil | yukarıdaki iki satır |
 
-Sahne kuralı: gaz devinde hiçbir araç “yerde” durmaz (yanında süzülür, gaz sondası içine dalar, halka sondası ve halka numunesi halkaya gider); numuneyi tekerleksiz uçan toplayıcı alır. Uçuşta bilim ve oyun kuralları yakıttan önce denetlenir; yalnız doğru ama yakıtı yetmeyen planda yola çıkmadan bir uyarı gelir ve yanlış sayılmaz. Bölüm yinelenince her görevin sıradaki düzeni gelir.
+Yanlış gezegende sahne ve harita aynı tek cümlelik nedeni verir (`ORBIT_ROUTE.why`): yalnız o gezegenin verisi, aranan gezegenin adı yok; birim testi her kural–gezegen çiftinde cümlenin doğruluğunu veriden sınar. Sahne kuralı: gaz devinde hiçbir araç “yerde” durmaz (yanında süzülür, gaz sondası içine dalar, halka sondası ve halka numunesi halkaya gider); numuneyi tekerleksiz uçan toplayıcı alır. Uçuşta bilim ve oyun kuralları yakıttan önce denetlenir; yalnız doğru ama yakıtı yetmeyen planda yola çıkmadan bir uyarı gelir ve yanlış sayılmaz. Bölüm yinelenince her görevin sıradaki düzeni gelir.
 
 Oyun kuralı olan (bilim iddiası olmayan) sınırlar: yakıt miktarı, asteroit kuşağını **bir kez geçme izni** (kuşak tehlikeli ve sık diye gösterilmez, çarpışma yoktur), soğutucunun Dünya yörüngesinin içine yetmemesi, her gezegende tek iskele.
 

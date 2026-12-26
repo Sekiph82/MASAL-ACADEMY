@@ -646,6 +646,20 @@
       "bytes": 14538
     },
     {
+      "path": "art/icemelt.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/icemelt.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "fd9a46f89dff2b27bb97f00bf76d81ef59c07b452131ec003795b706c7ceef08",
+        "at": "2026-12-26"
+      },
+      "bytes": 20122
+    },
+    {
       "path": "art/lander.webp",
       "kind": "image",
       "source": {

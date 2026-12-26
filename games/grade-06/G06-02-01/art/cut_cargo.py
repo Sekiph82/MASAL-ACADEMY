@@ -21,5 +21,7 @@ w,h=sheet.width/4,sheet.height/3
 for i,n in enumerate(names):n=='sampler' or save(sheet.crop((int(i%4*w),int(i//4*h),int((i%4+1)*w),int((i//4+1)*h))),n)
 scoop=root/'art/source/codex/scoop.png'
 if scoop.exists():save(key(Image.open(scoop)),'scoop')
+melt=root/'art/source/codex/icemelt.png'
+if melt.exists():save(key(Image.open(melt)),'icemelt')
 ship=root/'art/source/codex/ship.png'
 if ship.exists():save(key(Image.open(ship)),'ship')

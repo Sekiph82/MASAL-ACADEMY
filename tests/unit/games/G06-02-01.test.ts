@@ -431,7 +431,7 @@ describe('Uzay Kaptanı Kargo seferi',()=>{
    const tr=json('game/i18n/tr.json'),kinds=new Set<string>();
    for(const q of missions)q.variants.forEach((V:any,v:number)=>{
      const walk=(legs:any[])=>{
-       if(legs.length){const r=RT.fly(q,v,legs);if(r.fail){const f=r.fail;kinds.add(f.k);expect(tr[f.k==='bad'?'bad-'+f.rule:'lost-'+f.k],f.k+' '+f.rule).toBeTruthy();if(f.k==='bad')expect(need[f.rule]!(f.p)).toBe(false);return;}}
+       if(legs.length){const r=RT.fly(q,v,legs);if(r.fail){const f=r.fail;kinds.add(f.k);expect(tr[f.k==='bad'?RT.why(f.rule,f.p).key:'lost-'+f.k],f.k+' '+f.rule).toBeTruthy();if(f.k==='bad')expect(need[f.rule]!(f.p)).toBe(false);return;}}
        if(legs.length>=4)return;
        V.crates.forEach((c:any,k:number)=>{if(RT.count(legs,k)===RT.need(c))return;for(const p of all)if(p!==2&&p!==(legs.length?legs.at(-1).p:2))walk([...legs,{c:k,p}]);});
      };walk([]);
@@ -440,6 +440,28 @@ describe('Uzay Kaptanı Kargo seferi',()=>{
    const q=missions[0],p=[4,5,6,7].find(p=>RT.fly(q,0,[{c:0,p}]).fail.k==='bad');const m=M.start('UK-1201',0);M.apply(m,'crate-0');M.apply(m,'body-'+p);M.apply(m,'crate-1');M.apply(m,'body-0');
    const res=M.apply(m,'depart');expect(res.code).toBe('E_ROUTE');expect(M.actions(m)).toEqual(['retry']);
    M.apply(m,'retry');expect(m.v).toBe(1);expect(m.legs).toEqual([]);expect(m.wrong).toBe(1);
+ });
+ it('gives a true reason from the planet’s own data for every wrong planet, without naming the answer',()=>{
+   const tr=json('game/i18n/tr.json'),P=R.planets,names=P.map((p:any)=>p.name),used=new Set<string>();
+   const bigger=(p:number)=>P.filter((x:any)=>x.diameter>P[p].diameter).length+1;
+   // Her cümlenin söylediği olgu, metinden bağımsız olarak veriden sınanır.
+   const truth:Record<string,(p:number)=>boolean>={
+     'why-solid':p=>P[p].surface==='Gazsal','why-gas':p=>P[p].surface==='Karasal','why-moon':p=>P[p].moon==='Uydusuz','why-nomoon':p=>P[p].moon==='Uydulu',
+     'why-ring':p=>P[p].ring==='Halkasız','why-icering-none':p=>P[p].ring==='Halkasız','why-icering-faint':p=>P[p].ring==='Halkalı'&&p!==5,
+     'why-sunniest':p=>P[p].distance>1,'why-hottest':p=>P[p].distance>2,'why-hottest-first':p=>p===0,'why-farthest':p=>P[p].distance<8,
+     'why-biggest':p=>bigger(p)>1,'why-second':p=>bigger(p)!==2,'why-smallest':p=>P.some((x:any)=>x.diameter<P[p].diameter),
+     'why-beltnext-in':p=>p<4,'why-beltnext-out':p=>p>4,
+     'why-observer-nomoon':p=>P[p].surface==='Karasal'&&P[p].moon==='Uydusuz','why-observer-gas':p=>P[p].surface==='Gazsal'&&P[p].moon==='Uydulu'};
+   for(const rule of Object.keys(RT.RULES))for(const p of all){
+     if(p===2||RT.RULES[rule](p))continue;
+     const w=RT.why(rule,p),at=rule+' '+names[p];used.add(w.key);
+     expect(truth[w.key]!(p),at+' '+w.key).toBe(true);
+     if(tr[w.key].includes('{n}'))expect(w.vars.n,at).toBe(P[p].distance);
+     if(tr[w.key].includes('{rank}'))expect(w.vars.rank,at).toBe(bigger(p));
+     const text=tr[w.key].replace('{p}','').replace('{n}',String(w.vars.n)).replace('{rank}',String(w.vars.rank));
+     for(const n of names.filter((n:string)=>n!=='Dünya'))expect(text,at).not.toContain(n);
+   }
+   expect(Object.keys(tr).filter(k=>k.startsWith('why-')).sort()).toEqual([...used].sort());
  });
  it('shows a scene that matches what happened, for every plan of every mission and layout',()=>{
    const tr=json('game/i18n/tr.json'),fates=new Set<string>(),arts=new Set<string>();
@@ -460,7 +482,7 @@ describe('Uzay Kaptanı Kargo seferi',()=>{
          // Tekerlekli araç hiçbir zaman sert zemini olmayan bir gezegenin üstünde durmaz.
          if(sc.place==='ground')expect(sc.gas,at).toBe(false);
          if(RT.WHEELED.includes(sc.art)&&sc.gas)expect(['sink','pad'],at).toContain(sc.fate);
-         if(failed&&e.k==='bad')expect(tr[(e.pick?'nosample-':'bad-')+e.rule],at).toBeTruthy();
+         if(failed&&e.k==='bad'){expect(sc.say,at).toBe('say-bad');expect(tr[sc.why!],at).toBeTruthy();}
        });
        // Yanlış gezegen, yakıt yetmese de kendi nedenini söyler.
        const free=RT.fly({...q,variants:{[v]:{...V,budget:1e9}}},v,legs);

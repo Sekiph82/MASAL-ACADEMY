@@ -62,6 +62,12 @@
  const WHEELED=['rover','sampler'];
  // Halkalar: eğiklik view3d.js’teki gezegen eğiklikleriyle aynı; kalınlık Satürn’de belirgin, ötekilerde ince.
  const RINGS={4:{tilt:3,width:.4,color:'#d8c6a8aa'},5:{tilt:27,width:4,color:'#e5c98fdd'},6:{tilt:98,width:.9,color:'#cfe4ffcc'},7:{tilt:28,width:.4,color:'#cfe4ff99'}};
+ // Yanlış gezegenin nedeni: yalnız o gezegenin verisinden tek cümle; aranan gezegenin adı geçmez.
+ function why(rule,p){
+   const g=P[p],vars={n:g.distance,rank:9-g.size};
+   const key=rule==='icering'?(g.ring==='Halkalı'?'icering-faint':'icering-none'):rule==='hottest'&&p===0?'hottest-first':rule==='beltnext'?(p<4?'beltnext-in':'beltnext-out'):rule==='observer'?(g.moon==='Uydulu'?'observer-gas':'observer-nomoon'):rule;
+   return {key:'why-'+key,vars};
+ }
  function scene(q,v,e){
    const V=q.variants[v];let c=e.c??null,fate;
    if(e.k==='home')fate=e.ok?'return':'homefail';
@@ -77,8 +83,9 @@
    if(['ok','delivered','sample'].includes(fate))
      place=crate.art==='diver'?'dive':crate.art==='ringprobe'||fate==='sample'&&crate.pick==='icering'?'ring':fate==='ok'&&crate.rules.join()==='moon'?'moon':gas?'orbit':'ground';
    else if(['dim','cool','glare','melt','size','near'].includes(fate))place=gas?'orbit':'ground';
-   return {fate,art,where,gas,place,ring:where===null?null:RINGS[where]??null,title:'fx-'+fate,say:'say-'+fate,
-     vars:{p:e.p,c:crate?crate.title:'',cost:e.cost,left:e.left}};
+   const reason=e.k==='bad'?why(e.rule,e.p):null;
+   return {fate,art,where,gas,place,ring:where===null?null:RINGS[where]??null,title:'fx-'+fate,say:reason?'say-bad':'say-'+fate,why:reason?.key??null,
+     vars:{p:e.p,c:crate?crate.title:'',cost:e.cost,left:e.left,...reason?.vars}};
  }
  // En az yakıtlı tam plan (yakıt yetmese de yapı doğruysa bulunur). Yoksa null.
  const cache=new Map();
@@ -141,5 +148,5 @@
    if(!next)return 'depart';
    return m.sel===next.c?'body-'+next.p:'crate-'+next.c;
  }
- window.ORBIT_ROUTE={HOME,MAP,RULES,at,leg,need,count,complete,view,fly,scene,WHEELED,RINGS,best,start,actions,apply,expected};
+ window.ORBIT_ROUTE={HOME,MAP,RULES,at,leg,need,count,complete,view,fly,why,scene,WHEELED,RINGS,best,start,actions,apply,expected};
 })();

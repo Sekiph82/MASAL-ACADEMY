@@ -369,20 +369,23 @@
      const scene=()=>{
        const {fate,where,place}=sc;
        const box=node(hot,'div','','stage fate-'+fate+' place-'+place+(stay?' still':'')+' tool-'+sc.art);
-       const sky=node(box,'div','','stage-sky'),globe=node(sky,'div','','globe');
+       const sky=node(box,'div','','stage-sky'),half=cls=>{if(!sc.ring)return;const r=node(sky,'div','','stage-ring '+cls);r.style.setProperty('--tilt',-sc.ring.tilt+'deg');r.style.setProperty('--ring',sc.ring.width+'cqh');r.style.setProperty('--ringc',sc.ring.color);};
+       half('back');const globe=node(sky,'div','','globe');half('front');
        if(where!==null){
          globe.style.backgroundImage='url(assets/textures/'+P[where].model+'.webp)';
-         if(sc.ring){globe.classList.add('ringed');globe.style.setProperty('--tilt',-sc.ring.tilt+'deg');globe.style.setProperty('--ring',sc.ring.width+'cqh');globe.style.setProperty('--ringc',sc.ring.color);}
          if(where>1){const moon=node(sky,'div','','stage-moon');moon.style.backgroundImage='url(assets/textures/mercury.webp)';}
        }else globe.classList.add('none');
        const load=node(sky,'img','','load');load.alt='';load.src=art(sc.art);
        if(place==='ring'){ // sonda halkanın üstünde
          const a=-sc.ring.tilt*Math.PI/180;load.style.left='calc(50% + '+(Math.cos(a)*40).toFixed(1)+'cqh)';load.style.top=(57+Math.sin(a)*40).toFixed(1)+'cqh';
        }
+       // Eriyen buz: kutu açılır, boşalır, altında su kalır. Sağlam kutu yerini bu resme bırakır.
+       if(fate==='melt'){const w=node(sky,'img','','load melted');w.alt='';w.src=art('icemelt');}
+       if(place==='dive')node(sky,'div','','clouds');
        if(['ok','delivered','sample'].includes(fate))node(sky,'div','','waves');
        const vars={...sc.vars,p:name(sc.vars.p)};
        node(box,'strong',where===null||fate==='homefail'?t(sc.title):name(where)+' · '+t(sc.title));
-       node(box,'p',t(sc.say,vars));
+       node(box,'p',t(sc.say,sc.why?{...vars,why:t(sc.why,vars)}:vars));
        const skip=node(box,'button',t(stay?'go':'skip'),'skip');skip.type='button';skip.onclick=next;
      };
      const to=park(e.p),a=park(e.from),reach=e.k==='fuel'?Math.min(.9,e.left/e.cost):e.k==='permit'?.5:1;
@@ -468,7 +471,8 @@
    function cargoText(m,q,v){
      if(v.k==='c-again'||v.k==='c-done'||v.k==='c-short')return t(v.k);
      const e=m.fail,vars={p:name(e.p),c:e.c==null?'':q.variants[m.v].crates[e.c].title,cost:e.cost,left:e.left};
-     return t(e.k==='bad'?(e.pick?'nosample-':'bad-')+e.rule:'lost-'+e.k,vars);
+     if(e.k!=='bad')return t('lost-'+e.k,vars);
+     const w=window.ORBIT_ROUTE.why(e.rule,e.p);return t('say-bad',{c:vars.c,why:t(w.key,{...vars,...w.vars})});
    }
    const fill=i=>({p:name(i),q:i?name(i-1):''});
    const fact=(i,c)=>t((X.has(i,c)?'is-':'not-')+c,fill(i));
