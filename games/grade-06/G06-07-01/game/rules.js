@@ -183,7 +183,7 @@
       covered: e && e.r === 'covered' ? (b.cikti === 'vr' ? 'virtual' : 'dark') : null,
       does: acted ? b.cikti : null,
       stray: !!e && e.r === 'vague' && b.cikti === 'ar',
-      message: !e || memory || b.cikti !== 'mesaj' ? null : e.arrived ? 'got' : ['nolink', 'range', 'false'].includes(e.r) ? 'lost' : null,
+      message: !e || memory || b.cikti !== 'mesaj' ? null : e.arrived ? 'got' : ['nolink', 'range', 'false'].includes(e.r) ? 'stuck' : null,
       route: memory && e.r === 'right',
     };
   }

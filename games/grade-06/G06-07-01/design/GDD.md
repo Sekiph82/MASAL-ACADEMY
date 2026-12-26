@@ -20,16 +20,16 @@ Onarım ve buluş atölyesi. Sen atölyenin mucidisin; Nermin Teyze, Rıza Dede'
 2. Tezgâhta 3D modülleri yuvalara tak (sürükle ya da dokun). Her modülün açıklaması kartında yazar.
 3. "Dünyada dene": cihaz takıldığı gibi davranır; olay olay izlenir (pompa su verir, mesaj gider ya da yolda kalır, pil gece biter).
 4. Yanlışsa sahne ve tek cümlelik neden gösterilir; parça değiştirilmeden yeniden denenemez.
-5. Teslim: cihazı Buluş Fuarı'nda kullanım alanının standına götür (c), yeni kavramın adını öğren (a).
-6. Bölüm sonu: ziyaretçilere kurduğun cihazlardan uygun olanı ver (a, b).
+5. Teslim: cihazı Buluş Fuarı'nda kullanım alanının standına götür (b, c), alanın gerekçesini ve yeni kavramın adını öğren (a).
+6. Bölüm sonu (sınıflandırma): on gerçek örneği beş teknoloji standına diz (giyilebilir, artırılmış, sanal, yapay zekâ, bulut; biri iki standa da girer). Yanlışlar nedeniyle tepsiye döner. Sonra ziyaretçilere, cihazın yaptığı işe bakarak uygun buluşu ver; kartlarda parça adı yok.
 
 ## Modüller
-Gövde (sabit kutu, bileklik, saydam gözlük, kapalı başlık, tasma) · Algılayıcı (nem, ısı, ışık, mesafe, hareket, mikrofon, kamera, konum) · Beyin (basit kural, yapay zekâ) · Güç (küçük/büyük pil, güneş, priz) · Bağlantı (yok, kısa mesafe, internet) · Hafıza (yok, kart, bulut) · Çıktı (pompa, lamba, hoparlör, mesaj, ekran, artırılmış görüntü, sanal dünya).
+Gövde (sabit kutu, bileklik, saydam gözlük, kapalı başlık, tasma) · Algılayıcı (nem, ısı, ışık, mesafe, sarsıntı, mikrofon, kamera, konum) · Beyin (basit kural, yapay zekâ) · Güç (küçük/büyük pil, güneş, priz) · Bağlantı (yok, kısa mesafe, internet) · Hafıza (yok, kart, bulut) · Çıktı (pompa, lamba, hoparlör, mesaj, ekran, artırılmış görüntü, sanal dünya).
 
 Hiçbir "en güçlü" seçim her işte doğru değildir: yapay zekâ ve kamera pili bitirir, güneş gölgede dolmaz, kamera mahremiyeti çiğneyebilir, sanal gerçeklik gerçeği kapatır.
 
 ## Kural modeli (tek gerçek kaynağı `game/rules.js`)
-`simulate(iş, kurulum)` her olay için: enerji (gün × tüketim ≤ kapasite) → gövde orada mı → algılayıcı ne sezdi → beyin ayırdı mı → bağlantı var ve yetiyor mu → çıktı kişiye ulaştı mı. Sahne, olay satırları ve neden cümlesi yalnız bu sonuçtan üretilir.
+`simulate(iş, kurulum)` her olay için: enerji (gün × tüketim ≤ kapasite) → gövde nerede (kapalı başlık, evde kalan kutu) → algılayıcı ne sezdi → beyin ayırdı mı → bağlantı var ve yetiyor mu → çıktı kişiye ulaştı mı. Sahne, olay satırları ve neden cümlesi yalnız bu sonuçtan üretilir; veterinerin istediği haftalık yol da bütün kurulumdan hesaplanır (tasma, konum, enerji, bulut, internet). Birim testi her iş, her parça birleşimi ve her olayda cümle, resim ve hükmü ayrı yazılmış bir modelle karşılaştırır. T2: depo yakındadır ve internet yoktur; kısa mesafe yeter ("en yeni" parça kazanmaz).
 
 | Hata | Anlamı | Onarım |
 |---|---|---|

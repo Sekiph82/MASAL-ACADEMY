@@ -98,7 +98,7 @@ function bench(S, q) {
 const actor = (name, x, b, height, cls = '') => img(name, `actor ${cls}`, { style: `left:${x}%;bottom:${b}%;height:${height}%`, 'data-actor': name });
 const at = (x, b, cls, ...kids) => h('div', { class: cls, style: `left:${x}%;bottom:${b}%` }, ...kids);
 function phone(q, ev, b) {
-  const msg = R.picture(q, b, ev).message, got = msg === 'got', undelivered = msg === 'lost';
+  const msg = R.picture(q, b, ev).message, got = msg === 'got', undelivered = msg === 'stuck';
   return h('div', { class: `phone ${got ? 'got' : undelivered ? 'undelivered' : ''}` }, face(q.id === 'T3' ? 'elif' : q.who),
     h('div', {}, h('small', {}, t('ui.phone', { who: t(`who.${q.id}`) })), h('b', {}, got ? t(`msg.${q.id}`) : t(undelivered ? 'ui.lost' : 'ui.nomsg'))));
 }
@@ -192,7 +192,7 @@ function world(q, b, res, k) {
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
   if (acted && out === 'lamba') add(at(cx, dev[1] + dev[2] * 0.6, 'beam'));
   if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
-  if (P.message === 'lost') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
+  if (P.message === 'stuck') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
   if (src) add(h('div', { class: 'caption' }, h('b', {}, when(q, src)), h('span', {}, t(`${q.id}.ev.${src.id}`))));
   return W;
 }
