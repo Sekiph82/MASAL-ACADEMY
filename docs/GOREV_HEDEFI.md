@@ -29,12 +29,12 @@ Konu 180 gerçekten farklı görevi taşımıyorsa sayı benzer görevlerle tama
 - Öğrenilen bölümün görevleri sonraki bölümlere serpiştirilmez. Öğrenci o bölüme yalnız kendisi isterse ya da değerlendirmede o konudan yanlış yaparsa döner.
 - Tekrar, aynı sorunun kopyası değildir: aynı beceri, yeni sayı, nesne ya da durumla gelir. Doğru cevabın yeri ve biçimi de değişir.
 - Yanlıştan sonra önce neden açıklanır, sonra benzeri gelir; yardım her benzer görevde azalır. Bölüm, yardımsız doğru çözümle öğrenilmiş sayılır.
-- Tekrarları her öğrenci çözer; konuyu baştan bilen de atlamaz (sahip kararı, 2026-12-26). Bu karar, tekrar görevlerinde CLAUDE.md v8’deki "ustalık/ön test ile atlama" maddesinin önüne geçer.
+- **Atlama kesinlikle yok** (sahip kararı, 2026-12-26): görevleri ve tekrarları her öğrenci çözer, konuyu baştan bilen de. Bu karar CLAUDE.md v8’deki "ustalık/ön test ile atlama" maddesinin önüne geçer.
 - Raporlarda iki sayı ayrı yazılır: "farklı görev" ve "tekrar görevi". Örnek: Mini Oyun Stüdyosu 100 farklı + 80 tekrar.
 
 ## Her oyun için yol
 1. 21 ve üstü bölümlük plan: her bölümde farklı bir iş, resmî öğrenme çıktısı içinde. Çıktı dışı içerik zorunlu kapsama girmez.
-2. İlk dilim ve erken inceleme, sonra içerik. Görülmeyen görev önce gelir; bitiş açıkça söylenir; bilen çocuk atlayabilir.
+2. İlk dilim ve erken inceleme, sonra içerik. Görülmeyen görev önce gelir; bitiş açıkça söylenir; atlama yoktur.
 3. MEB masası: sınıf hesabıyla `giris/meb-eslesme.json`; `docs/MEB_KAYNAKLAR.json` kaynaklı sorular da kesilmiş görselle aynı sayfada (yalnız sınıf girişiyle).
 4. Testler, dokunarak oynama, ekranlara bakma, bağımsız inceleme (75), sahip onayı, yayın.
 
