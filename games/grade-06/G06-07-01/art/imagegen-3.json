@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "bg-balcony.png",
+   "prompt": "Wide background painting, 1536x1024, side view at eye level, the lower third is a calm clear open floor or ground with nothing standing on it, no people, no animals, no electronic devices. A sunny apartment balcony with a railing, a small empty wooden plant stand on the right, view over a friendly town and hills. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich but calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}

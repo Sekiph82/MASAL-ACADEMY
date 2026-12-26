@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "giyilebilir teknoloji",
+        "artırılmış gerçeklik",
+        "yapay zekâ",
+        "bulut depolama"
+      ],
+      "goal": "Yedi ihtiyaca akıllı cihaz kur ve fuarda doğru kişiye ver.",
+      "minutes": 12
+    }
+  ]
+}

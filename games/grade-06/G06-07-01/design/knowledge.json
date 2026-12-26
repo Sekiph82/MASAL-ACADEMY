@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Bir ihtiyaca uyan yenilikçi bilişim cihazını kurar, kavramını ve kullanım alanını belirler.",
+  "learner": "Konuyu hiç bilmeyen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Akıllı cihaz algılar, karar verir, yapar; her parça ihtiyaca göre seçilir.",
+      "source": "BTY.6.1.1 b, program s.69",
+      "boundary": "approximate",
+      "misconception": "En güçlü ve en yeni parça her zaman en iyisidir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Modül takıp dünyada deneme",
+      "verification": "tests/unit/games/G06-07-01.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Yenilikçi teknolojiler kullanım alanlarına göre gruplanır.",
+      "source": "BTY.6.1.1 c, program s.69-70",
+      "boundary": "approximate",
+      "misconception": "Bir teknoloji yalnız bir alanda kullanılır.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Cihazı alan standına taşıma",
+      "verification": "tests/unit/games/G06-07-01.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "concept",
+      "statement": "Giyilebilir teknoloji, artırılmış gerçeklik, yapay zekâ ve bulut depolama ayırt edilir.",
+      "source": "BTY.6.1.1 a, program s.69-70",
+      "boundary": "approximate",
+      "misconception": "Artırılmış ve sanal gerçeklik aynı şeydir.",
+      "misconceptionSource": "Program s.70 bu farkın belirlenmesini ister.",
+      "mechanic": "Ziyaretçiye uygun buluşu verme",
+      "verification": "tests/unit/games/G06-07-01.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+"""Sprite çizelgelerini keser (eflatun zemin saydam olur), arka planları küçültür, varlık manifestini yazar. python art/cut.py"""
+import hashlib, json
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+R = Path(__file__).parent
+OUT = R.parent / 'game/assets'
+D = R / 'drafts'
+NAMES = {
+    'cast1': ['basil', 'basil-dry', 'basil-wet', 'nermin', 'dede', 'dede-sit', 'dede-fall', 'elif', 'sevda', 'sevda-walk', 'cemal', 'efe'],
+    'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
+}
+entries, sizes = [], {}
+
+def add(path, src, note=None):
+    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-26'}}
+    entries.append(e)
+
+for sheet, names in NAMES.items():
+    a = np.array(Image.open(D / f'{sheet}.png').convert('RGB')).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    key = np.minimum(r, b) - g  # eflatun baskınlığı
+    alpha = np.clip((150 - key) * 255 / 110, 0, 255)
+    alpha[key < 40] = 255
+    spill = np.clip(key, 0, None) * (alpha < 255)
+    rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
+    lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
+    H, W = alpha.shape
+    cells = {}
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None or (lab[sl] == i).sum() < 40:
+            continue
+        cy, cx = ndimage.center_of_mass(lab[sl] == i)
+        col, row = int((cx + sl[1].start) // (W / 4)), int((cy + sl[0].start) // (H / 3))
+        cells.setdefault(row * 4 + col, []).append((i, sl))
+    for idx, name in enumerate(names):
+        parts = cells[idx]
+        y0, y1 = min(s[0].start for _, s in parts), max(s[0].stop for _, s in parts)
+        x0, x1 = min(s[1].start for _, s in parts), max(s[1].stop for _, s in parts)
+        keep = np.isin(lab[y0:y1, x0:x1], [i for i, _ in parts])
+        keep = ndimage.binary_dilation(keep, iterations=2)
+        cut = rgba[y0:y1, x0:x1].copy()
+        cut[..., 3] = np.where(keep, cut[..., 3], 0)
+        Image.fromarray(cut).save(OUT / f'{name}.webp', quality=90, method=6)
+        sizes[name] = [x1 - x0, y1 - y0]
+        add(f'{name}.webp', sheet)
+
+for src in sorted(D.glob('bg-*.png')):
+    Image.open(src).convert('RGB').resize((1280, 853)).save(OUT / f'{src.stem}.webp', quality=82, method=6)
+    add(f'{src.stem}.webp', src.stem)
+
+keep_assets = []
+mf = OUT / 'manifest.json'
+old = json.loads(mf.read_text(encoding='utf-8'))['assets'] if mf.exists() else []
+keep_assets = [a for a in old if a['path'].startswith(('style-flat-vector/', 'three/'))]
+mf.write_text(json.dumps({'version': 1, 'assets': keep_assets + entries}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+print(sizes)

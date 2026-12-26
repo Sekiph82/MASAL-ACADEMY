@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "bg-bench.png",
+   "prompt": "Wide background painting, 1536x1024: the back wall of a charming inventor's repair workshop, warm evening light, shelves with jars of screws and blank boxes, a pegboard with small hand tools, a round window, a desk lamp, soft and slightly blurred so foreground objects stand out, bottom third is a plain dark wooden surface. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich but calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}

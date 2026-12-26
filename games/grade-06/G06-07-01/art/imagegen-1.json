@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "cast1.png",
+   "prompt": "Sprite sheet, 1536x1024, one perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no cast shadow on the background, an exact grid of 4 equal columns and 3 equal rows, one item centred in each cell, completely inside its cell with a clear magenta margin of at least 30 pixels on all sides, nothing overlapping between cells, no lines, no frames. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich but calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person. Row 1: (1) a lush healthy green basil plant in a terracotta pot; (2) the same basil plant in the same pot wilted, drooping, brown dry soil; (3) the same pot flooded with water spilling over the rim, plant yellow and soggy; (4) a cheerful middle-aged woman gardener in a straw hat and teal apron, waving. Row 2: (1) a kind old man with white moustache, mustard cardigan and slippers, standing and smiling, full body; (2) the same old man sitting comfortably in a small red armchair; (3) the same old man sitting on the ground after slipping, one hand on his hip, surprised, not hurt badly; (4) a young woman in an office blazer looking at a phone in her hand. Row 3: (1) an adult woman with dark glasses and a white cane, purple coat, standing and waiting, full body; (2) the same woman smiling and stepping forward confidently with the cane; (3) a friendly school caretaker in blue overalls holding a phone; (4) an 11-year-old schoolboy with a backpack looking amazed, full body.",
+   "references": []
+  }
+ ]
+}

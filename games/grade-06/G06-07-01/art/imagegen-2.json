@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "cast2.png",
+   "prompt": "Sprite sheet, 1536x1024, one perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no cast shadow on the background, an exact grid of 4 equal columns and 3 equal rows, one item centred in each cell, completely inside its cell with a clear magenta margin of at least 30 pixels on all sides, nothing overlapping between cells, no lines, no frames. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich but calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person. Row 1: (1) a green outdoor wheeled litter bin, lid closed, tidy; (2) the same bin overflowing with paper and bottles, litter spilling around it; (3) a long blue city bus seen from the side with an empty blank white sign plate above the windows; (4) a yellow delivery truck seen from the side. Row 2: (1) a large sauropod dinosaur SKELETON, bones only, seen from the side facing left, standing; (2) the same sauropod dinosaur ALIVE with green-grey skin in exactly the same pose and same size, facing left; (3) a brown-and-white cow with a small star patch on her forehead, standing calmly; (4) an old woman farmer with a headscarf and a shepherd stick, looking into the distance with her hand above her eyes. Row 3: (1) a man veterinarian in a white coat holding a tablet; (2) a ginger cat sitting; (3) a smiling woman museum guide with a lanyard; (4) a wooden park bench seen from the side.",
+   "references": []
+  }
+ ]
+}
