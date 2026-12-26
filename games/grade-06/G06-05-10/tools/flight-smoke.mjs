@@ -1,7 +1,7 @@
 // Parmakla uçuş denemesi (gerçek dokunuş sürükleme): bir yeri seçer, Alaz'ı oraya sürer, yolda denetim düğmesi olmadığını ve
-// varışın uçarak sayıldığını ölçer; kolay uçuşta da varır. node tools/flight-smoke.mjs <klasör> <g> <y> [bölümler]
+// varışın uçarak sayıldığını ölçer; kolay uçuşta da varır. node tools/flight-smoke.mjs <klasör> <g> <y> [bölümler]  (yol işi 5. bölüm draw-smoke ile denenir: çizerken uçuş düğmeleri yoktur)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { chromium } from '@playwright/test';
-const [out = 'qa/flight', w = 1400, h = 876, a = '5,6,7,8'] = process.argv.slice(2), root = path.join(import.meta.dirname, '..');
+const [out = 'qa/flight', w = 1400, h = 876, a = '6,7,8'] = process.argv.slice(2), root = path.join(import.meta.dirname, '..');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r)); fs.mkdirSync(out, { recursive: true });

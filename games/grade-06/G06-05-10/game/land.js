@@ -145,9 +145,21 @@
     const out = [pts[0]]; let acc = 0;
     for (let i = 1; i < pts.length; i++) { const [u, v] = [pts[i - 1], pts[i]], L2 = Math.hypot(v[0] - u[0], v[1] - u[1]); for (let d = 6 - acc; d <= L2; d += 6) out.push([u[0] + (v[0] - u[0]) * d / L2, u[1] + (v[1] - u[1]) * d / L2]); acc = (acc + L2) % 6; }
     if (acc > 0.5 && pts.length > 1) out.push(pts.at(-1));
-    const hs = out.map(([x, z]) => max(0, height(w, x, z)));
-    return out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2); return { x, z, h: hs[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / (6 * max(1, i1 - i0))) * 180 / Math.PI, water: isWater(w, x, z), sea: height(w, x, z) < 0 }; });
+    const hs = out.map(([x, z]) => max(0, height(w, x, z))), wet = out.map(([x, z]) => !isSea(w, x, z) && inRiver(w, x, z)), bridge = out.map(() => false);
+    // kısa akarsu geçişi köprüyle aşılır: köprü tabliyesi iki kıyının yüksekliği arasındadır
+    for (let i = 0; i < out.length; i++) { if (!wet[i]) continue; let j = i; while (j < out.length && wet[j]) j++; if (j - i <= 14 && i && j < out.length) for (let k = i; k < j; k++) { bridge[k] = true; hs[k] = mix(hs[i - 1], hs[j], (k - i + 1) / (j - i + 1)); } i = j; }
+    return out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2); return { x, z, h: hs[i], bridge: bridge[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / (6 * max(1, i1 - i0))) * 180 / Math.PI, water: isWater(w, x, z), sea: isSea(w, x, z), ...(wet[i] && !bridge[i] ? bank(w, x, z, out, wet, i) : { px: x, pz: z }) }; });
   }
+  // Akarsu boyunca giden yol suyun içinde değil kıyısında çizilir (yalnız görünüş; ölçüm parmağın çizgisiyle yapılır).
+  function bank(w, x, z, out, wet, i) {
+    let best = null; for (const r of WORLDS[w].rivers) for (let k = 0; k < r.line.length - 1; k++) { const a = r.line[k], b = r.line[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), m = Math.hypot(dx, dz); if (!best || d < best.d) best = { d, cx: a[0] + dx * t, cz: a[1] + dz * t, nx: -dz / m, nz: dx / m, wide: mix(a[3], b[3], t) }; }
+    let j = i; while (j > 0 && wet[j]) j--; if (wet[j]) { j = i; while (j < out.length - 1 && wet[j]) j++; }
+    const side = (out[j][0] - best.cx) * best.nx + (out[j][1] - best.cz) * best.nz < 0 ? -1 : 1, off = best.wide + 7;
+    return { px: best.cx + best.nx * side * off, pz: best.cz + best.nz * side * off };
+  }
+  // Deniz: akarsular oyulmadan önceki arazi su altındaysa. Ovadaki akarsu ve delta kolu deniz sayılmaz.
+  const isSea = (w, x, z) => WORLDS[w].base(x, z) < 0;
+  const inRiver = (w, x, z) => WORLDS[w].rivers.some((r) => { const n = near(r.line, x, z); return n.d < n.w + 6; });
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, route, straight, line, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();

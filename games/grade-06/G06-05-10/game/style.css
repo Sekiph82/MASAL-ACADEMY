@@ -94,3 +94,5 @@ body.job #pilot{grid-template-columns:repeat(3,minmax(108px,auto));gap:8px}body.
 @media (max-height:700px){#guide{top:30%}#wind{bottom:150px;font-size:17px}#pilot button[aria-pressed]{font-size:16px}}
 #tray>p{margin:4px 0 0;background:#17303ce0;color:#fff;border-radius:12px;padding:4px 10px;font-size:17px;text-align:center}
 #pilot button[aria-pressed=true]{background:#ffe29a}
+/* yol çizerken düğmeler sağda tek sütun: yeryüzü ve duraklar açık kalır */
+body.job.laying #pilot{grid-template-columns:148px}body.job.laying #pilot button,body.job.laying #pilot .land{grid-column:1/-1}

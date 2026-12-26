@@ -12,6 +12,8 @@ const badge = (tok) => BADGE[tok] || BADGE[tok.replace(/\d$/, '')] || '•';
 // yolda A ve B uçları; kervanda yalnız pazar harflenir (yükün yeri söylenmez)
 const pinName = (s) => { const q = R.cur(K.S); if (q.job === 'kervan') return s === q.ends[1] ? 'P' : String(num(s)); const i = q.ends?.indexOf(s); return i >= 0 ? 'AB'[i] : String(num(s)); };
 const lineJob = (q) => q.job === 'rota' || q.job === 'kervan';
+// Parmakla yol çizme: yol işinde, bir durağa uçulmuyorken.
+const laying = () => { const S = K.S, q = R.cur(S); return !S.demo && S.step === 'fly' && lineJob(q) && (q.job === 'rota' || !!S.ans.load) && (!S.at || R.arrived(S)); };
 const vars = () => Object.fromEntries(K.S.sites.map((s) => [s, num(s)]));
 const claimText = (c) => t('j.claim.' + c[0], { a: num(c[1]), b: num(c[2]), v: Number(c[0] === 'diff' ? c[3] : c[2]).toLocaleString('tr-TR') }); // cümledeki sayı zaten metredir
 // Yanlışın nedeni ölçümün kendisidir; çözüm söylenmez.
@@ -68,9 +70,10 @@ function drawPaper() {
     for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const a = px + (i / k * 2 - 1) * r * 960, d = pz + (j / k * 2 - 1) * r * 960, l = view?.land && S.w === view.land.w ? view.land.y : (m, n) => L.height(S.w, m, n), h = l(a, d), e = (h - l(a - 6, d + 4)) * 9, col = h < 0 ? [88, 160, 184] : h < 22 ? [142, 178, 94] : h < 80 ? [208, 174, 106] : h < 112 ? [168, 142, 120] : [240, 243, 246], f = Math.hypot(i / k * 2 - 1, j / k * 2 - 1), z = (j * k + i) * 4; for (let n = 0; n < 3; n++) im.data[z + n] = col[n] + (h < 0 ? 0 : -e); im.data[z + 3] = 255 * Math.max(0, Math.min(1, (1 - f) * 5)); }
     q.putImageData(im, 0, 0); x.drawImage(o, (u - r) * W, (v - r) * H, 2 * r * W, 2 * r * H); }
   // Yol ve akarsu işinde seçilen sıra haritada çizilir
-  const job = R.cur(S); if (!R.PATHS.has(job.job) || S.step === 'intro') return;
+  const job = R.cur(S); if ((!R.PATHS.has(job.job) && !lineJob(job)) || S.step === 'intro') return;
   const line = lineJob(job) ? S.ans.track : S.ans.path; // yol: çizilen hattın noktaları
-  x.lineWidth = 5; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = job.ends ? '#6d4a35' : '#2f86a3'; x.beginPath(); line.forEach((s, i) => { const [u, v] = pinAt(s); if (i) x.lineTo(u * W, v * H); else x.moveTo(u * W, v * H); }); x.stroke();
+  x.lineWidth = 5; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = lineJob(job) ? '#6d4a35' : '#2f86a3'; const path = (pts) => { x.beginPath(); pts.forEach((s, i) => { const [u, v] = pinAt(s); if (i) x.lineTo(u * W, v * H); else x.moveTo(u * W, v * H); }); x.stroke(); }; path(line);
+  if (lineJob(job) && S.why?.kind === 'line') { x.strokeStyle = '#d8321f'; x.lineWidth = 9; path([S.why.at, S.why.to]); /* hattın kalan kusurlu parçaları da kırmızı */ const pts = window.GAME_LAND.line(S.w, line), bad = (q) => (S.why.code === 'E_WATER' ? q.sea : q.steep >= 20); for (let i = 1; i < pts.length; i++) if (bad(pts[i]) && bad(pts[i - 1])) path([[pts[i - 1].x, pts[i - 1].z], [pts[i].x, pts[i].z]]); }
 }
 
 // ---- işler: kart tepsisi, sonuç kartı
@@ -187,17 +190,19 @@ function render() {
   const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = q.job ? jobTip() : S.hint ? t(S.hint > 2 ? 'hint.3' : `hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : note || t(free ? 'fb.fly' : S.qi ? 'fb.free' : 'fb.start');
   tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
   $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('guide').hidden = !(q.job && fly && S.at && !R.arrived(S) && view); me.hidden = !fly; $('pilot').hidden = !fly;
-  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
+  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); document.body.classList.toggle('laying', laying()); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
     S.sites.forEach((s, i) => { const [u, v] = pinAt(s), id = 'fly-' + (i + 1); let b; if (S.step === 'fly' && dark(s)) { b = el(pins, 'button', 'dark', '?'); b.type = 'button'; b.setAttribute('aria-label', t('ui.dark')); b.onclick = tapDark; } else if (s === S.at && fly) { b = el(pins, 'button', 'here', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); b.onclick = () => view?.back(); } else if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (S.demo && S.at === s) b.className = 'here'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && !q.job && F(s) === q.site) b.classList.add('glow'); if (want === id) b.classList.add('glow'); b.dataset.place = s; if (job) { if (b.textContent !== '?') b.textContent = pinName(s); const tok = Object.keys(S.ans.put).find((k) => S.ans.put[k] === s), at = S.ans.path.indexOf(s); if (q.job === 'kervan' ? s === q.ends[1] : q.ends?.includes(s)) b.classList.add('end'); /* kervanda kaynağın yeri işaretlenmez */ if (tok) el(b, 'em', '', badge(tok)); else if (at >= 0) el(b, 'em', 'n', String(at + 1)); } }); }
   const pilot = $('pilot'); pilot.replaceChildren();
   if (fly && S.demo) { if (legal.has('demo-next')) action(pilot, 'demo-next', t('j.demo.next'), 'land'); else el(pilot, 'button', '', t('j.wait')).disabled = true; }
   else if (fly) { const extra = (key, fn) => { const b = el(pilot, 'button', '', t(key)); b.type = 'button'; b.onclick = fn; return b; };
-    if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
+    if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); if (!laying()) extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job && !laying()) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
     const f = extra('ui.flap', () => { sound(); if (feathers > 0 && view?.gust()) feathers--; else view?.flap(); flapLabel(); }); f.id = 'flap'; flapLabel(); if (!q.job && S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land');
+    if (legal.has('back')) action(pilot, 'back', t('j.back'));
     if (legal.has('undo')) action(pilot, 'undo', t(q.job === 'rota' ? 'j.clear' : q.job === 'kervan' ? 'j.drop' : 'j.undo'));
     if (legal.has('load')) action(pilot, 'load', t('j.load'), 'land');
     if (legal.has('put')) action(pilot, 'put', t(q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
     if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : q.job === 'kervan' ? 'j.deliver' : 'j.check'), legal.has('put') ? '' : 'land'); }
+  if (laying()) { $('flap')?.remove(); $('gauge').hidden = true; const box = (id) => $(id).getBoundingClientRect(), c = stage.getBoundingClientRect(); view?.pad({ l: $('chart').hidden ? 0 : box('chart').right - c.left, t: Math.max(box('request').bottom, $('tip').hidden ? 0 : box('tip').bottom) - c.top, r: c.right - box('pilot').left, b: c.height > 600 ? 40 : 0 }); }
   drawTray(legal); if (!$('tray').hidden) $('tray').style.bottom = (pilot.offsetHeight + 28) + 'px';
   const card = $('card'); card.hidden = fly; card.replaceChildren();
   if (land && q.job) jobCard(card);
@@ -217,7 +222,7 @@ $('listen').onclick = () => { api.step('listen'); };
 let chain = Promise.resolve();
 // Üç boyut yoksa uçuş görüntüsü de yoktur: varış hemen sayılır.
 // Parmakla çizilen hat: görünüm Alaz'ın geçtiği noktaları bildirir, kural hattı uzatır.
-function onTrack(x, z) { const S = K.S, had = R.reached(S, R.cur(S)); if (!R.lay(S, x, z)) return; view.trail(S); if (had || segmentWarn() || S.qi === 0) render(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
+function onTrack(x, z) { const S = K.S, q = R.cur(S), had = R.reached(S, q), some = S.ans.track.length > 1; if (!R.lay(S, x, z)) return false; view.trail(S); if (had !== R.reached(S, q) || some !== S.ans.track.length > 1 || segmentWarn() || S.qi === 0) render(); else if (!$('chart').hidden) drawPaper(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); return true; }
 const land3d = () => { if (!view && K.S.step === 'fly' && R.cur(K.S).job && K.S.at && !R.arrived(K.S)) api.step('arrive'); };
 function update(instant = false) { render(); if (!view) { if (document.documentElement.dataset.view === '2d') setTimeout(land3d, 0); return; } const c = $('curtain'), swap = view.land?.w !== K.S.w; if (swap && !fast) c.classList.remove('off'); chain = chain.then(async () => { if (swap) await new Promise((r) => setTimeout(r, fast ? 0 : 60)); await view.sync(K.S, instant, dark); if (swap) { render(); } c.classList.add('off'); }).catch((e) => { console.error(e); c.classList.add('off'); }); }
 function save() { if (K.S.demo) return; const s = api.snapshot(); bridge.emit('save', { snapshot: s }); if (!bridge.embedded && !params.has('seed')) store.set('', s); }
@@ -261,9 +266,10 @@ function drawGauge(p = view?.state()) {
 
 // ---- dokunma: sürükle = yönlendir, dokun = ışığı seç
 const stage = $('stage'); let down = null;
-stage.addEventListener('pointerdown', (e) => { sound(); if (K.S.step !== 'fly') return; down = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: false }; stage.setPointerCapture(e.pointerId); });
-stage.addEventListener('pointermove', (e) => { if (!down || down.id !== e.pointerId) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.drag && Math.hypot(dx, dy) < 14) return; down.drag = true; const c = (v) => Math.max(-1, Math.min(1, v / 130)); view?.steer({ x: c(dx), y: c(dy) }); });
-const up = (e) => { if (!down || down.id !== e.pointerId) return; const d = down; down = null; view?.steer(null); if (!d.drag && e.type === 'pointerup' && K.S.step === 'fly') { const s = view?.pick(e.clientX, e.clientY); if (s && s === K.S.at) view.back(); else if (s && dark(s)) tapDark(); else if (s) api.step('fly-' + num(s)); } };
+const local = (e) => { const c = stage.getBoundingClientRect(); return [e.clientX - c.left, e.clientY - c.top]; };
+stage.addEventListener('pointerdown', (e) => { sound(); if (K.S.step !== 'fly') return; const ink = !!view?.roadMode(); down = { id: e.pointerId, x: e.clientX, y: e.clientY, drag: false, ink, held: ink && view.draw(...local(e), 'down') }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', (e) => { if (!down || down.id !== e.pointerId) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.drag && Math.hypot(dx, dy) < 14) return; down.drag = true; if (down.ink) { if (down.held) view.draw(...local(e), 'move'); else if (note !== t('j.grab')) { note = t('j.grab'); render(); } return; } const c = (v) => Math.max(-1, Math.min(1, v / 130)); view?.steer({ x: c(dx), y: c(dy) }); });
+const up = (e) => { if (!down || down.id !== e.pointerId) return; const d = down; down = null; view?.steer(null); if (d.held) view.draw(...local(e), 'up'); if (!d.drag && e.type === 'pointerup' && K.S.step === 'fly') { const s = view?.pick(e.clientX, e.clientY); if (s && s === K.S.at) view.back(); else if (s && dark(s)) tapDark(); else if (s) api.step('fly-' + num(s)); } };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 
 $('mute').onclick = () => setMute(!prefs.muted);

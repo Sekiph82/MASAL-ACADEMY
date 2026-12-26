@@ -53,10 +53,11 @@ export function createBuilds(lib) {
     // ---- 5.–12. bölümlerin yapıları
     const flag = (x, z, c, h = 7) => { const y = max(0.3, ground(x, z)); wd.rod([x, y - 0.4, z], [x, y + h, z], 0.18, 0x6b4a2c, 5); b.box(x + 1.5, y + h - 0.9, z, 2.8, 1.7, 0.14, c); };
     const nearRiver = () => { let best = null, d0 = 1e9; for (const r2 of W.rivers) for (let i = 1; i < r2.line.length; i++) { const p = r2.line[i], d = hypot(p[0] - cx, p[1] - cz); if (d < d0) { d0 = d; const q = r2.line[i - 1], m = hypot(p[0] - q[0], p[1] - q[1]) || 1; best = { x: p[0], z: p[1], y: p[2], w: p[3], dx: (p[0] - q[0]) / m, dz: (p[1] - q[1]) / m, line: r2.line, i }; } } return best; };
-    const through = () => { const pts = (data || []).map((k) => (Array.isArray(k) ? k : L.at(w, k))); return even(pts.length > 1 ? pts : [[cx, cz - 40], [cx, cz + 40]]).map(([x, z]) => [x, z, max(ground(x, z), 1.4)]); };
+    const through = () => { const pts = (data || []).map((k) => (Array.isArray(k) ? k : L.at(w, k))); /* nehri geçen parça köprüdür: kıyıdan kıyıya düz tabliye */ const q = L.line(w, pts.length > 1 ? pts : [[cx, cz - 40], [cx, cz + 40]]).map((p) => ({ ...p, x: p.px, z: p.pz })), deck = (p) => [p.x, p.z, p.bridge ? max(p.h, 1.4) + 1.6 : max(ground(p.x, p.z), 1.4), p.bridge]; return q.flatMap((p, i) => (i ? [deck({ x: (q[i - 1].x + p.x) / 2, z: (q[i - 1].z + p.z) / 2, h: (q[i - 1].h + p.h) / 2, bridge: q[i - 1].bridge && p.bridge }), deck(p)] : [deck(p)])); };
     const downhill = () => { let best = -1e9, ang = 0; for (let k = 0; k < 24; k++) { const a = k * PI / 12, dh = y0 - ground(cx + cos(a) * 70, cz + sin(a) * 70); if (dh > best) { best = dh; ang = a; } } return ang; };
     if (type === 'karayolu' || type === 'rayli') {
       const path = through(), rail = type === 'rayli'; ribbon(b, land, path, rail ? 4.2 : 4.6, rail ? 0xb7a68a : 0x8b8378, 0.5, rail ? null : 0xe9ddbd);
+      path.forEach((p, i) => { if (!p[3] || i % 2) return; for (const k of [-1, 1]) b.box(p[0] + k * 2.6, p[2] + 0.2, p[1], 0.7, 1.9, 0.7, 0x6b4a35); if (!(i % 4)) b.box(p[0], p[2] / 2 - 0.6, p[1], 1.4, p[2], 1.4, 0x8d8579); });
       if (rail) { path.forEach((p) => b.box(p[0], p[2] + 0.6, p[1], 0.5, 0.2, 3.2, 0x5b4130)); for (let k = 0; k < 3; k++) drive(car(k ? 0xf2ead8 : 0xb5342a, true), path, 6, 0.3 - k * 0.03); }
       else { drive(car(0xc4412b, true), path, 6, 0.2); drive(car(0x2f7f9c), path, 8, 0.55); drive(car(0xe5a72f, true), path, 5, 0.8); }
       const a = path[0], z = path.at(-1); flag(a[0] + 12, a[1], 0xb5421f, 6); flag(z[0] + 12, z[1], 0x1f7f78, 6);
