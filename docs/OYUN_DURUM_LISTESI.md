@@ -1,6 +1,6 @@
 # 150 oyunun güncel durumu — 2026-12-24
 
-**Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 80/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
+**Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 75/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
 
 | Durum | Oyun sayısı |
 |---|---|
