@@ -224,6 +224,7 @@
  "intro.prism.0": "Beyaz ışık farklı renklerden oluşur. Prizmaya girince bu renkler birbirinden ayrılır. Burada üçünü izliyoruz: kırmızı, yeşil, mavi.",
  "intro.prism.1": "Renkli süzgeç camı yalnız kendi rengindeki ışığı geçirir, öbür renkleri soğurur. Prizma ise yeni renk eklemez, yalnız içeri gireni ayırır.",
  "goal.prism": "{Lamp} fenerin önünde {held} cam var. Yanacak kalasa dokun (yoksa “Hiçbiri yanmaz”). Sonra {gap} ışığın kaldığı yere dokun: fener, cam ya da prizma.",
+ "coach.prism.color": "Birlikte bakalım: {Lamp} fenerden yalnız {lamp} ışık çıkar. {Held} cam yalnız {held} ışığı geçirir. Yanacak kalasa dokun (yoksa “Hiçbiri yanmaz”), sonra sorulan ışığın nerede kaldığını göster.",
  "coach.prism": "Birlikte bakalım: beyaz ışığın içinde kırmızı, yeşil ve mavi var. {Held} cam yalnız {held} ışığı geçirir. O kalasa dokun, sonra öbür ışığın nerede kaldığını göster.",
  "hint.prism.1": "Önce fenerin hangi renkleri gönderdiğine bak, sonra camın hangisini geçirdiğine.",
  "hint.prism.2": "Renkli cam yalnız kendi rengindeki ışığı geçirir, öbür renkleri soğurur.",

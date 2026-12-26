@@ -557,3 +557,11 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     for (const bad of [null, {}, { v: 2 }, R.init(1), 'x']) expect(R.upgrade(bad, 1)).toBeNull();
   });
 });
+
+describe(`${ID} rehber cümlesi`, () => {
+  it('renkli fenerde beyaz ışıktan söz etmez', () => {
+    const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8')), main = readFileSync(join(dir, 'game', 'main.js'), 'utf8');
+    expect(tr['coach.prism']).toContain('beyaz ışığın içinde'); expect(tr['coach.prism.color']).not.toContain('beyaz');
+    expect(main).toContain("k.lamp === 'beyaz' ? 'coach.prism' : 'coach.prism.color'");
+  });
+});

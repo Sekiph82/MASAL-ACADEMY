@@ -28,7 +28,7 @@
   // Rehberli ilk örnekte yardım kendiliğinden görünür, ikinci adımda çekilir.
   function coach(k) {
     if (!k.coach) return '';
-    if (k.kind === 'prism') return t('coach.prism', { Held: SAY.uc(k.filters[0]), held: SAY.lc(k.filters[0]) });
+    if (k.kind === 'prism') return t(k.lamp === 'beyaz' ? 'coach.prism' : 'coach.prism.color', { Held: SAY.uc(k.filters[0]), held: SAY.lc(k.filters[0]), Lamp: SAY.uc(k.lamp), lamp: SAY.lc(k.lamp) });
     if (k.kind === 'sign') return t(k.picks[0] === null ? 'coach.sign' : 'coach.sign.alone');
     const r = k.picks.indexOf(null); return r < 0 ? '' : t(r ? 'coach.sneak.alone' : 'coach.sneak.' + k.want[0], { lamp: lc(k.lamps[0]) });
   }
