@@ -14,7 +14,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const url='http://127.0.0.1:'+server.address().port+'/index.html';
 const browser=await chromium.launch({args:process.env.SMOKE_GPU?['--use-angle=d3d11','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 try{
-for(const [name,width,height,dpr] of [['sm-x810-landscape',1400,876,2],['compact',1280,560,1],['fallback',1280,560,1]]){
+for(const [name,width,height,dpr] of [['sm-x810-landscape',1400,876,2],['compact',1280,560,1],['fallback',1280,560,1]].filter(([n])=>!process.env.SIZE||n===process.env.SIZE)){
  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,isMobile:true,hasTouch:true,locale:'tr-TR',reducedMotion:name==='compact'?'reduce':'no-preference'});
  const page=await ctx.newPage(),errors=[];
  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});

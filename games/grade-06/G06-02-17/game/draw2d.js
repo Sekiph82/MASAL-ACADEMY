@@ -213,6 +213,40 @@
         if (q.salt) { const [px, py] = at('salt0'); rect(px - 22, py - 80, 44, 46, paper); text('tuz', px, py - 52, 16); }
         break;
       }
+      case 'cold': { // donma tezgâhı: düğmelerin yerleriyle aynı düzende düz çizim
+        const seen = s.job.seen, pick = seen ? seen.pick : J.coldPick(s, q), ice = J.ICE, floor = H * .8, hh = H * .42;
+        const px = x => (x + 4.65) / 6.2 * W, frost = '#eaf6ff';
+        const jar = (x, w, level, max, fill, label) => { const h = level / max * hh; rect(px(x) - w / 2, floor - h, w, h, fill, null); vessel(px(x), floor - hh, w, hh, 0); if (label) tag(label, px(x), floor + 26); };
+        if (q.ask === 'fill' || q.ask === 'mark' || q.ask === 'melt') {
+          const max = q.ask === 'fill' ? q.cap : q.ask === 'mark' ? 120 : 180, water = q.ask === 'fill' ? (pick === null ? 0 : q.opts[pick]) : q.water;
+          const level = q.ask === 'melt' ? (seen ? q.ice * ice : q.ice) : seen ? water / ice : water, solid = q.ask === 'melt' ? !seen : !!seen;
+          jar(-2.3, W * .16, level, max, solid ? frost : '#37bfe0', solid ? 'buz' : 'su');
+          if (pick !== null) { const y = floor - q.opts[pick] / max * hh; line(px(-2.3) - W * .1, y, px(-2.3) + W * .1, y, '#e0562b', 5); }
+          if (q.ask === 'fill') tag('şişe ' + q.cap + ' cm³', px(-3.6), floor - hh);
+        } else if (q.ask === 'mass') {
+          jar(-3.3, W * .09, seen ? q.water / ice : q.water, 60, seen ? frost : '#37bfe0', seen ? 'buz' : 'su ' + q.water + ' g');
+          tag('kefe: ' + (seen ? pick : pick ?? 0) + ' g', px(-1.4), floor + 26);
+          line(px(-3.3), floor + 40, px(-1.4), floor + 40 + (seen ? Math.max(-20, Math.min(20, (pick - q.answer) * 3)) : 0), ink, 7);
+        } else if (q.ask === 'tank') {
+          jar(-2.9, W * .1, q.water, q.water, seen ? frost : '#37bfe0', 'boru ' + q.water + ' cm³');
+          if (pick !== null) { const v = q.opts[pick], need = q.water / ice - q.water, h = 12 + v * 2.4, top = floor - hh - h; if (seen) rect(px(-2.9) - 30, top + h * (1 - Math.min(1, need / v)), 60, h * Math.min(1, need / v), frost, null); vessel(px(-2.9), top, 60, h, 0); if (seen && v < need) rect(px(-2.9) - 14, top - 16, 28, 14, frost); }
+        } else if (q.ask === 'jars' || q.ask === 'nets') {
+          q.jars.forEach((j, i) => {
+            const jars = q.ask === 'jars', x = jars ? -3.6 + i * 1.35 : -3.9 + i * 1.75, grows = j.solid < j.liquid;
+            const fill = jars ? ((pick || []).includes(i) ? .84 : 1) : .92, level = jars && seen ? fill * j.liquid / j.solid : fill, w = W * (jars ? .1 : .14);
+            jar(x, w, level, 1.1, j.color, j.name);
+            if (jars && seen && level > 1.02) rect(px(x) - w / 2 - 10, floor - hh, w + 20, 16, j.color);
+            if (!jars) { const n = (seen ? pick : s.job.net)?.[i]; if (n !== undefined) { const y = floor - hh * (n === 0 ? .75 : .08); line(px(x) - w / 2, y, px(x) + w / 2, y, ink, 6); } if (seen) for (let k = 0; k < 4; k++) rect(px(x) - 34 + k * 18, grows ? floor - hh * fill / 1.1 : floor - 16, 14, 14, frost); }
+          });
+        } else {
+          const x = px(-1.65), w = W * .5, ys = [floor - hh + 14, floor - hh * .52, floor - 18];
+          rect(x - w / 2, floor - hh, w, hh, water);
+          const slab = seen ? 0 : s.job.ice, fish = seen ? pick[1] : s.job.fish;
+          if (slab !== undefined) rect(x - w / 2, ys[slab] - 16, w, 32, frost);
+          if (fish !== undefined) { ball(x + 50, ys[fish], 15, '#f08a2a'); rect(x + 18, ys[fish] - 9, 18, 18, '#f08a2a', null); }
+        }
+        break;
+      }
       case 'drop': {
         const x = W * .36, top = H * .1, h = H * .72 - top - 46, third = h / 3, y = [top + 14, top + third, top + 2 * third, top + h - 14];
         q.liquids.forEach((l, i) => { rect(x - 80, top + i * third, 160, third, l.color, null); tag(l.name, x, top + i * third + third / 2 + 6); });

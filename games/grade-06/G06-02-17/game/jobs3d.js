@@ -191,7 +191,106 @@ export function createJobs3d(h) {
     if (p >= 1) { st.anim = null; st.stream.visible = false; st.settle(); st.after?.(); }
   }
 
+  // L21 donma tezgâhı. Seçim yapılınca su/kap değişir; “kışı getirince” (s.job.seen) madde gerçek yerine donar.
+  const COLD_Y = BENCH + .1;
+  function vessel(g, x, z, r, H, max, level, color, ice) {
+    const c = cylinder(g, x, z, r, H, color); c.position.y = COLD_Y; c.userData.level(level / max);
+    if (ice) c.children[1].material = material(0xeaf6ff, .93);
+    rim(g, x, BENCH, z, r * 2 + .12, .1, r * 2 + .1, 0x103d55, .04);
+    return c;
+  }
+  const mark = (g, x, z, r, y, color = 0xe0562b) => { const m = mesh(g, new T.TorusGeometry(r + .06, .025, 8, 40), color, x, y, z); m.rotation.x = PI / 2; return m; };
+  function drawCold(st, s, q) {
+    const seen = s.job.seen, pick = seen ? seen.pick : null, now = seen ? pick : window.SINK_JOBS.coldPick(s, q), ice = window.SINK_JOBS.ICE;
+    const g = st.now; scrap(g);
+    const at = k => window.SINK_JOBS.coldSpot(q, k);
+    // Seçenek düğmesinden kaptaki gerçek yüksekliğe ince bir çizgi.
+    const lead = (x, r, H, max) => q.opts.forEach((v, i) => {
+      const [bx, by, bz] = at(i), from = new T.Vector3(x + r, COLD_Y + v / max * H, -.2), to = new T.Vector3(bx - .28, by, bz), d = to.clone().sub(from);
+      const line = mesh(g, new T.CylinderGeometry(.009, .009, d.length(), 6), 0x10364b, 0, 0, 0);
+      line.position.copy(from).addScaledVector(d, .5); line.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+      mesh(g, new T.BoxGeometry(.22, .016, .02), 0x10364b, x + r - .1, from.y, -.2 + r);
+    });
+    if (q.ask === 'fill' || q.ask === 'mark' || q.ask === 'melt') {
+      const x = -2.3, r = .55, H = 1.9, max = q.ask === 'fill' ? q.cap : q.ask === 'mark' ? 120 : 180;
+      const water = q.ask === 'fill' ? (now === null ? 0 : q.opts[now]) : q.water;
+      const level = q.ask === 'melt' ? (seen ? q.ice * ice : q.ice) : seen ? water / ice : water;
+      vessel(g, x, -.2, r, H, max, level, 0x37bfe0, q.ask === 'melt' ? !seen : !!seen);
+      if (now !== null) mark(g, x, -.2, r, COLD_Y + q.opts[now] / max * H);
+      lead(x, r, H, max);
+      if (q.ask === 'fill') {
+        mark(g, x, -.2, r, COLD_Y + H + .02, 0x10364b);
+        plate(g, ['şişe ' + q.cap + ' cm³'], 1.0, .24, x - 1.25, COLD_Y + H, 0);
+        if (seen && water / ice > q.cap + .5) { const lid = mesh(g, new T.CylinderGeometry(r + .05, r + .05, .09, 32), 0xc9563a, x + .45, COLD_Y + water / ice / max * H + .2, -.2); lid.rotation.z = .5; }
+        plate(g, [now === null ? 'boş' : (seen ? 'buz' : 'su ' + water + ' cm³')], .9, .24, x, BENCH + .2, .6);
+      } else plate(g, [q.ask === 'mark' ? (seen ? 'buz' : 'su ' + q.water + ' cm³') : (seen ? 'su' : 'buz ' + q.ice + ' cm³')], .95, .26, x, BENCH + .2, .6);
+    } else if (q.ask === 'mass') {
+      // Terazi: solda şişe, sağda kefe. Donduktan sonra kol gerçek farka göre yatar.
+      const tilt = seen ? Math.max(-.14, Math.min(.14, (q.answer - pick) * .02)) : 0, cx = -2.3, y = COLD_Y + .5;
+      mesh(g, new T.CylinderGeometry(.09, .2, .5, 20), 0x103d55, cx, BENCH + .25, -.2, true);
+      const beam = group(g); beam.position.set(cx, y, -.2); beam.rotation.z = tilt;
+      mesh(beam, new T.BoxGeometry(2.6, .07, .12), 0x103d55, 0, 0, 0);
+      const dy = 1.1 * Math.sin(tilt);
+      for (const side of [-1, 1]) mesh(g, new T.CylinderGeometry(.55, .5, .07, 32), 0x8aa0b0, cx + side * 1.1, y + .08 + side * dy, -.2, true);
+      const c = cylinder(g, cx - 1.1, -.2, .3, 1.2, 0x37bfe0); c.position.y = y + .12 - dy; c.userData.level((seen ? q.water / ice : q.water) / 60);
+      if (seen) c.children[1].material = material(0xeaf6ff, .93);
+      (s.job.blocks || []).concat(seen ? splitG(pick, q.blocks) : []).forEach((b, i) => block(g, .16 + b * .004, 0xc9a13b, cx + .86 + (i % 3) * .24, y + .12 + dy + Math.floor(i / 3) * .25, -.2));
+      plate(g, [seen ? 'buz' : 'su ' + q.water + ' g'], .8, .24, cx - 1.1, BENCH + .18, .45);
+      plate(g, [(seen ? pick : (now ?? 0)) + ' g'], .6, .24, cx + 1.1, BENCH + .18, .45);
+    } else if (q.ask === 'tank') {
+      const x = -2.9, r = .42, H = 1.6, need = q.water / ice - q.water, chosen = now === null ? null : q.opts[now];
+      vessel(g, x, -.2, r, H, q.water, q.water, 0x37bfe0, !!seen);
+      plate(g, ['boru ' + q.water + ' cm³', seen ? 'buz' : 'su ' + q.water + ' g'], 1.0, .4, x - .98, COLD_Y + .8, 0);
+      if (chosen !== null) {
+        const h2 = .14 + chosen * .022, y = COLD_Y + H + .04, t2 = cylinder(g, x, -.2, .34, h2, 0x37bfe0); t2.position.y = y;
+        t2.userData.level(seen ? Math.min(1, need / chosen) : 0);
+        if (seen) { t2.children[1].material = material(0xeaf6ff, .93); if (chosen < need) { block(g, .26, 0xeaf6ff, x + .2, y + h2 + .05, -.2); block(g, .18, 0xeaf6ff, x - .25, y + h2 + .12, -.1); } }
+      }
+      q.opts.forEach((v, i) => { if (now === i) return; const [bx] = at(i), c = cylinder(g, bx, .1, .24, .14 + v * .022, 0x37bfe0); c.position.y = BENCH + .42; });
+    } else if (q.ask === 'jars' || q.ask === 'nets') {
+      q.jars.forEach((j, i) => {
+        const jars = q.ask === 'jars', x = jars ? -3.6 + i * 1.35 : -3.9 + i * 1.75, r = jars ? .4 : .5, H = 1.45, color = paint(j.color), grows = j.solid < j.liquid;
+        const scooped = jars && (now || []).includes(i), fill = jars ? (scooped ? .84 : 1) : .92;
+        const frozen = jars && !!seen;
+        const c = vessel(g, x, -.2, r, H, 1, frozen ? fill * j.liquid / j.solid : fill, color, false);
+        if (frozen) { c.children[1].material = material(color, .96); if (fill * j.liquid / j.solid > 1.02) for (const dx of [-r, r]) block(g, .14, color, x + dx, COLD_Y + H - .05, .1); }
+        plate(g, [j.name], jars ? 1.0 : 1.1, .26, x, BENCH + (jars ? 1.8 : 1.9), 0, j.color);
+        if (scooped) { mesh(g, new T.SphereGeometry(.14, 16, 10), material(color), x + .42, COLD_Y + H + .2, -.1); mesh(g, new T.CylinderGeometry(.025, .025, .5, 8), 0x103d55, x + .6, COLD_Y + H + .36, -.1).rotation.z = -.85; }
+        if (!jars) {
+          const at2 = (now === null ? s.job.net : seen ? pick : s.job.net)?.[i];
+          c.children[1].material = material(color, .5);
+          if (at2 !== undefined) { const y = COLD_Y + (at2 === 0 ? H * .9 : .14); mark(g, x, -.2, r, y, 0xe0562b); for (const a of [-.6, 0, .6]) mesh(g, new T.BoxGeometry(.02, .02, r * 1.9), 0xe0562b, x, y, -.2).rotation.y = a; }
+          if (seen) for (let n = 0; n < 4; n++) block(g, .17, 0xfff6de, x - .27 + n * .18, COLD_Y + (grows ? H * fill - .1 : .02) + (n % 2) * .04, -.2 + (n % 2) * .16);
+        }
+      });
+    } else {
+      // Göl kesiti: buz seçilen katmana (dondurunca hep yüzeye), balık seçilen derinliğe.
+      const x = -1.65, w = 3.5, H = 2.0, ys = [COLD_Y + H - .14, COLD_Y + H * .52, COLD_Y + .22], j = s.job;
+      mesh(g, new T.BoxGeometry(w + .1, .1, 1.1), 0x8a5a30, x, BENCH + .05, -.3);
+      mesh(g, new T.BoxGeometry(w, H, .9), material(0x2f8fe0, .5), x, COLD_Y + H / 2, -.3).renderOrder = 4;
+      const slab = seen ? 0 : j.ice, fish = seen ? pick[1] : j.fish;
+      if (slab !== undefined) mesh(g, new T.BoxGeometry(w + .04, .28, .94), material(0xeaf6ff, seen ? .96 : .7), x, ys[slab], -.3).renderOrder = 6;
+      if (fish !== undefined) {
+        const f = group(g); f.position.set(x + .5, ys[fish], .25);
+        mesh(f, new T.SphereGeometry(.22, 20, 14), 0xf08a2a, 0, 0, 0).scale.set(1.5, .85, .6);
+        mesh(f, new T.ConeGeometry(.17, .28, 4), 0xf08a2a, -.42, 0, 0).rotation.z = -PI / 2;
+        mesh(f, new T.SphereGeometry(.035, 8, 8), 0x10364b, .2, .05, .15);
+      }
+    }
+  }
+  // Donduktan sonra kefede hangi ağırlıklar var: yanlış denemede de aynı gramla görünür.
+  const splitG = (total, list) => { const out = []; for (const b of list) while (total >= b) { out.push(b); total -= b; } return out; };
+
   const BUILD = {
+    cold(q) {
+      const g = group(root), now = group(g);
+      // Kış bulutu: parmakla kapların üstüne indirilir ya da dokunulur.
+      const cloud = group(g); cloud.position.set(-1.25, 3.25, .5);
+      for (const [dx, dy, r] of [[-.3, 0, .2], [0, .1, .28], [.32, 0, .21]]) mesh(cloud, new T.SphereGeometry(r, 20, 14), material(0xeef7ff, 1), dx, dy, 0);
+      plate(cloud, ['kış ❄'], .62, .22, 0, -.06, .32);
+      const st = { g, now, cloud, key: '', carry: [held(cloud, 'chill', { x: -1.9, w: 2.0, y0: BENCH - .2, y1: 2.9, z: .5 })] };
+      return st;
+    },
     box(q) {
       const g = group(root);
       const two = !!q.also, liquids = [q.liquid, ...(two ? [q.also.liquid] : [])];
@@ -380,6 +479,12 @@ export function createJobs3d(h) {
   };
 
   const UPDATE = {
+    cold(st, s, q) {
+      const legalNow = window.__GA__.legalActions().some(a => a.id === 'chill');
+      st.carry[0].on = legalNow; st.cloud.visible = legalNow;
+      const key = JSON.stringify([s.step, s.job]);
+      if (key !== st.key) { st.key = key; drawCold(st, s, q); }
+    },
     box(st, s, q) {
       const list = boxOf(s, q), acts = new Set(window.__GA__.legalActions().map(a => a.id)), test = s.job.test, seen = q.way === 'bpredict' && s.job.seen;
       const passed = s.step === 'observe';

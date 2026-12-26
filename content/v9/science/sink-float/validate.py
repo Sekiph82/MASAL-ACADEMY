@@ -8,7 +8,7 @@ LEVELS = {
     "L01": ("full", "same"), "L02": ("tune", "full"), "L03": ("ice",),
     "L04": ("full",), "L05": ("sheet",), "L06": ("exam",), "L07": ("taka",),
     "L08": ("cut",), "L09": ("sort",), "L10": ("layer",), "L11": ("proof",),
-    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",), "L24": ("site",), "L18": ("box",), "L19": ("sieve",),
+    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",), "L24": ("site",), "L18": ("box",), "L19": ("sieve",), "L21": ("cold",),
 }
 # Yaklaşık yoğunluk aralıkları (g/cm³). Kaynak ve sınırlar SPEC.md §4.
 REAL = {"log": (.35, .7), "logS": (.35, .7), "marble": (2.4, 2.6), "eraser": (1.1, 1.6),
@@ -127,6 +127,27 @@ def check_drop(q):
     assert len(set(q["targets"])) == 2 and set(q["targets"]) <= {0, 1, 2, 3}, q["id"]
 
 
+def check_cold(q):
+    ice = Fraction(92, 100)
+    a = q['ask']
+    if a == 'fill':  # en çok su: buzu kaba tam sığan
+        assert q['answer'] == max(x for x in q['opts'] if x / ice <= q['cap']) and q['cap'] in q['opts'], q['id']
+    elif a == 'mark':
+        assert q['answer'] == q['water'] / ice and q['water'] in q['opts'] and len(set(q['opts'])) == 4, q['id']
+    elif a == 'melt':
+        assert q['answer'] == q['ice'] * ice and q['ice'] in q['opts'], q['id']
+    elif a == 'mass':
+        assert q['answer'] == q['water'] and q['water'] % min(q['blocks']) == 0, q['id']
+    elif a == 'tank':
+        need = q['water'] / ice - q['water']
+        assert q['answer'] == min(x for x in q['opts'] if x >= need) and min(q['opts']) < need, q['id']
+    elif a in ('jars', 'nets'):
+        kinds = {j['solid'] < j['liquid'] for j in q['jars']}
+        assert kinds == {True, False} and all(j['solid'] != j['liquid'] for j in q['jars']), q['id']
+    else:
+        assert a == 'lake', q['id']
+
+
 def check_site(q):
     liquid = Fraction(q["liquid"]["m"], q["liquid"]["v"])
     for o in q["objects"]:
@@ -217,14 +238,14 @@ def check_sieve(q):
 
 
 NEW = {"box": check_box, "sieve": check_sieve, "cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof,
-       "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "drop": check_drop, "site": check_site}
+       "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "drop": check_drop, "site": check_site, "cold": check_cold}
 
 
 def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 127
+    assert len({q["id"] for q in tasks}) == len(tasks) == 135
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:
@@ -251,7 +272,7 @@ def validate():
         pools.setdefault(level, []).append(q)
     for level in ("L08", "L09", "L10", "L11", "L12", "L13", "L14", "L15", "L16", "L17"):
         assert len(pools[level]) == 8, level
-    assert len(pools["L18"]) == 6 and len(pools["L19"]) == 7
+    assert len(pools["L18"]) == 6 and len(pools["L19"]) == 7 and len(pools["L21"]) == 8
     for level in ("L04", "L05", "L06"):
         pool = pools[level]
         assert len(pool) == 4

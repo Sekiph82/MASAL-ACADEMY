@@ -591,6 +591,28 @@ export async function create(box, reduce, fail, act, relayout) {
     pointers.delete(e.pointerId); drag = false; hand = null; picked = null;
   };
   canvas.onpointercancel = e => { if (picked === 'carry') bench3.release(rayAt(coords(e)), false); pointers.delete(e.pointerId); drag = false; hand = null; picked = null; };
+  // Küçük modülün üstündeki “−” düğmesinden başlayan sürükleme de modülü taşır; kısa dokunuş yine çıkarır.
+  let pull = null, pulled = -1e9;
+  document.getElementById('hot').addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-take]');
+    if (b && !pull && bench3.on) pull = { id: e.pointerId, act: b.dataset.gaAction, x: e.clientX, y: e.clientY, on: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== pull?.id) return;
+    if (!pull.on) { if (Math.hypot(e.clientX - pull.x, e.clientY - pull.y) <= 12) return; if (!bench3.take(pull.act)) { pull = null; return; } pull.on = true; }
+    bench3.carry(rayAt(coords(e)));
+  });
+  const pullEnd = (e, cancel) => {
+    if (e.pointerId !== pull?.id) return;
+    const was = pull; pull = null;
+    if (!was.on) return;
+    pulled = performance.now();
+    const id = bench3.release(rayAt(coords(e)), false); if (id && !cancel) act(id);
+  };
+  window.addEventListener('pointerup', e => pullEnd(e, false));
+  window.addEventListener('pointercancel', e => pullEnd(e, true));
+  // Sürükleme düğmenin üstünde biterse ardından gelen tık ikinci kez çıkarmasın.
+  window.addEventListener('click', e => { if (performance.now() - pulled < 300 && e.target.closest?.('[data-take]')) { pulled = -1e9; e.stopPropagation(); } }, true);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (lost) return; lost = true; fail(); });
   // Serbest deney: oyun bitince raftaki her cisim tanka bırakılabilir.
   function drop(o) {

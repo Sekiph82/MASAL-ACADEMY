@@ -10,7 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(path, p), 'utf8'));
 const manifest = json('masal.json'), tr = json('game/i18n/tr.json');
 const tasks = JSON.parse(readFileSync(join(root, 'content/v9/science/sink-float/tasks.json'), 'utf8')).tasks;
 const L = (n: number) => `${id}-L${String(n).padStart(2, '0')}`;
-const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'drop', 'site', 'box', 'sieve'];
+const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'drop', 'site', 'box', 'sieve', 'cold'];
 const byId = Object.fromEntries(tasks.map((q: any) => [q.id, q]));
 function doSteps(s: any, ids: string[]) {
   for (const k of ids) {
@@ -69,7 +69,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(R.status(s)).toBe('won');
       expect(R.progress(s)).toBe(1);
       expect(Object.keys(s.mastery).sort()).toEqual([L(4), L(5), L(6)]);
-      expect(s.parts).toHaveLength(21);
+      expect(s.parts).toHaveLength(22);
       expect(Object.keys(s.passed).sort()).toEqual(R.ORDER.slice().sort()); // hatasız oyun her bölümden yıldız alır
       expect(new Set(s.records.map((r: any) => r.id)).size).toBe(s.records.length);
     }
@@ -132,6 +132,10 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_BOX_HEAVY: ['KT', 'bbuild', []], E_BOX_LIGHT: ['KT', 'bbuild', []], E_BOX_BETWEEN: ['KT', 'bbuild', []], E_BOX_LABEL: ['KT-01', 'blabel', []],
     E_SIEVE_MIX: ['KV', 'sieve', []], E_SIEVE_NONE: ['KV', 'sieve', []],
     E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
+    E_ICE_BURST: ['BZ-01', 'cold', ['fill-2', 'chill']], E_ICE_LESS: ['BZ-01', 'cold', ['fill-0', 'chill']], E_ICE_SAME: ['BZ-01', 'cold', ['fill-3', 'chill']],
+    E_ICE_SHRINK: ['BZ-02', 'cold', ['fill-0', 'chill']], E_ICE_LINE: ['BZ-02', 'cold', ['fill-3', 'chill']], E_ICE_MELT: ['BZ-03', 'cold', ['fill-3', 'chill']],
+    E_ICE_MASS: ['BZ-04', 'cold', ['add-20', 'chill']], E_ICE_BIG: ['BZ-05', 'cold', ['fill-2', 'chill']], E_ICE_JARS: ['BZ-06', 'cold', ['slot-0', 'chill']],
+    E_ICE_NETS: ['BZ-07', 'cold', ['slot-1', 'slot-2', 'slot-4', 'chill']], E_ICE_SINK: ['BZ-08', 'cold', ['slot-1', 'slot-5', 'chill']], E_ICE_FISH: ['BZ-08', 'cold', ['slot-0', 'slot-3', 'chill']],
     E_MEB: ['MEB', 'meb', []]
   };
   it('her hata kodu sınanıyor ve manifestte', () => {
@@ -593,12 +597,12 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
   });
   it('oyun sırası kimlikten ayrıdır ve oyun kil takayla biter', () => {
-    expect(R.ORDER).toEqual([1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 18, 19, 23, 7].map(L));
+    expect(R.ORDER).toEqual([1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 18, 19, 21, 23, 7].map(L));
     expect(R.LEVELS.slice(0, 7).map((l: any) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map(L)); // eski sıra numaraları aynı
     const s = open(1); while (!s.port) doSteps(s, [good(s)]);
     doSteps(s, ['sail']); expect(R.level(s).id).toBe(L(8));
     const end = open(6); while (!end.done) doSteps(end, [good(end)]);
-    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(20); // yalnız oynadığı bölümün yıldızı var
+    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(21); // yalnız oynadığı bölümün yıldızı var
   });
   it('2. sürüm kaydı kimlikle taşınır: aynı görev ve adım sürer, görülenler korunur', () => {
     // Eski kayıtta SF-04 oku-yaz yolundaydı: yeni yol yalnız yeni başlayan görevlere uygulanır.
@@ -628,6 +632,22 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
     expect(models).toBeGreaterThan(0); expect(models).toBeLessThanOrEqual(3000000);
     expect(sound).toBeGreaterThan(0); expect(sound).toBeLessThanOrEqual(1500000);
+  });
+  it('L21 donma tezgâhı: sekiz ayrı karar; her yanlış seçim donar, görülür ve yeniden seçilir', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.id === L(21)), pool = R.LEVELS[li].pool;
+    expect(pool).toHaveLength(8);
+    expect(new Set(pool.map((id: string) => byId[id].ask)).size).toBe(8);
+    for (const id of pool) {
+      const q = byId[id], s = open(li); s.queue[0] = id;
+      expect(R.actions(s).map((a: any) => a.id)).not.toContain('chill'); // seçim yapılmadan kış gelmez
+      while (s.step === 'cold') doSteps(s, [good(s)]);
+      expect(s.dirty).toBe(false); expect(s.job.seen.code).toBeNull();
+      if (q.opts) q.opts.forEach((x: number, i: number) => {
+        const w = open(li); w.queue[0] = id; doSteps(w, ['fill-' + i, 'chill']);
+        expect(w.step === 'observe', id + ' ' + x).toBe(x === q.answer);
+        if (x !== q.answer) { expect(w.job.seen.code).toMatch(/^E_ICE_/); expect(w.job.pick).toBeUndefined(); while (w.step === 'cold') doSteps(w, [good(w)]); expect(w.dirty).toBe(true); }
+      });
+    }
   });
   it('MEB masası: yalnız MEB kaynaklı sorular, görsel açılmazsa sayılmadan geçilir', () => {
     const li = R.LEVELS.findIndex((l: any) => l.id === L(23));

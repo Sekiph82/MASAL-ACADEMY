@@ -201,6 +201,8 @@ export function createBench(env) {
     const p = onPlane(ray, grip.mesh.position.z);
     if (p) { grip.mesh.userData.hold = Infinity; const at = grip.mesh.parent.worldToLocal(new T.Vector3(p.x, Math.max(BENCH, p.y - .2), grip.mesh.position.z)); grip.mesh.position.x = at.x; grip.mesh.position.y = at.y; }
   }
+  // Nesnenin düğmesinden başlayan sürükleme: aynı eylemin nesnesi tutulur.
+  function take(act) { grip = station?.carry?.find(c => c.act === act && c.on) || null; return !!grip; }
   // still: yerinden oynatmadan dokunuş.
   function release(ray, still) {
     if (!grip) return null;
@@ -232,5 +234,5 @@ export function createBench(env) {
   }
   /* sıradaki cismin ekrandaki yeri için (denetim betikleri) */
   const held = () => q?.kind === 'site' && /^s\d$/.test(state.step) ? station.things[Number(state.step[1])] : null;
-  return { update, tick, pose, hit, markAt, held, carry, release, anchor: act => station?.carry?.find(c => c.act === act && c.on) || null, get on() { return root.visible; } };
+  return { update, tick, pose, hit, markAt, held, carry, release, take, anchor: act => station?.carry?.find(c => c.act === act && c.on) || null, get on() { return root.visible; } };
 }

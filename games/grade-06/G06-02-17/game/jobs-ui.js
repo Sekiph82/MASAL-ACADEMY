@@ -82,7 +82,28 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     add('text', { x: 34, y: 10, 'font-size': 12, fill: '#10364b' }, 'cm³');
   }
 
+  // L21 donma tezgâhı: çizgiler, ağlar ve göl yerleri sahnenin üstünde; panelde veri ve “dondur”.
+  function coldSpots(s, q) {
+    const j = s.job;
+    const put = (id, text, key, on, label) => { if (!legal(id)) return; const [x, y, z, fx, fy] = window.SINK_JOBS.coldSpot(q, key); const e = at(btn(hot, id, text, 'chip soft' + (on ? ' picked' : '')), x, y, z, fx, fy); e.setAttribute('aria-pressed', String(on)); if (label) e.setAttribute('aria-label', label); };
+    if (q.opts) q.opts.forEach((x, i) => put('fill-' + i, x + ' cm³', i, j.pick === i));
+    if (q.ask === 'mass') { q.blocks.forEach((b, i) => put('add-' + b, b + ' g', i, false)); put('back', t('coldBack'), q.blocks.length, false); }
+    if (q.ask === 'jars') q.jars.forEach((x, i) => put('slot-' + i, t('coldSpoon'), i, (j.on || []).includes(i), x.name + ': ' + t('coldSpoon')));
+    if (q.ask === 'nets') q.jars.forEach((x, i) => ['coldUp', 'coldDown'].forEach((k, n) => put('slot-' + (i * 2 + n), t(k), i * 2 + n, j.net?.[i] === n, x.name + ': ' + t(k))));
+    if (q.ask === 'lake') [0, 1, 2, 3, 4, 5].forEach(i => put('slot-' + i, t(i < 3 ? 'coldIce' : 'coldFish'), i, i < 3 ? j.ice === i : j.fish === i - 3, t(i < 3 ? 'coldIce' : 'coldFish') + ' ' + t('coldDepth' + i % 3)));
+  }
+  function coldPanel(s, q) {
+    el(work, 'p', t('cold.' + q.ask, q), 'state');
+    if (['fill', 'mark', 'melt', 'mass', 'tank'].includes(q.ask)) lines([[t('coldWater'), '1 g/cm³'], [t('coldIceName'), '0,92 g/cm³']], 'pan thin');
+    if (q.ask === 'jars' || q.ask === 'nets') grid([t('liquid'), t('coldLiquidD'), t('coldSolidD')], q.jars.map(x => [[x.name, fmt(x.liquid), fmt(x.solid)]]));
+    if (q.ask === 'lake') lines([[t('coldWater'), '1 g/cm³'], [t('coldIceName'), '0,92 g/cm³']], 'pan thin');
+    if (q.ask === 'mass') lines([[t('coldPan'), (s.job.seen ? s.job.seen.pick : total(s)) + ' g', 'sum']]);
+    coldSpots(s, q);
+    if (legal('chill')) btn(work, 'chill', t('coldGo'), 'primary'); else el(work, 'p', t('coldHow.' + q.ask), 'state');
+  }
+
   const steps = {
+    cold: (s, q) => coldPanel(s, q),
     tvessel(s, q) {
       lines([[t('object'), q.name], [t('mouth'), q.width + ' cm'], [t('most'), q.max + ' cm³']]);
       el(work, 'h3', t('vesselQ'));
@@ -279,6 +300,10 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     if (q.kind === 'drop') lines([...q.liquids.map(x => [x.name, fmt(x.d) + ' g/cm³']), ...beadsOf(s, q).map(b => [b.name, fmt(b.d) + ' g/cm³ · ' + t('rest-' + b.rest)])], 'pan thin');
     if (q.kind === 'box') { const o = boxSum(q, boxOf(s, q)); lines([[t('density'), o.m + ' ÷ ' + o.v + ' = ' + fmt(o.m / o.v) + ' g/cm³', 'sum'], ...[q.liquid, ...(q.also ? [q.also.liquid] : [])].map(x => [x.name, x.m + ' ÷ ' + x.v + ' = ' + fmt(x.m / x.v)])]); }
     if (q.kind === 'sieve') grid([t('kind'), 'g ÷ cm³', 'g/cm³'], q.kinds.map(k => [[k.name, k.m + ' ÷ ' + k.v, fmt(k.m / k.v)]]));
+    if (q.kind === 'cold') {
+      if (q.jars) grid([t('liquid'), t('coldLiquidD'), t('coldSolidD')], q.jars.map(x => [[x.name, fmt(x.liquid), fmt(x.solid)]]));
+      else lines([[t('coldWater'), '1 g/cm³'], [t('coldIceName'), '0,92 g/cm³'], ...(q.ask === 'lake' ? [] : [[t('coldSame'), (q.water ?? q.answer) + ' g', 'sum']])], 'pan thin');
+    }
     if (q.kind === 'meb') { question(q); el(work, 'p', t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong'), s.job.given === q.answer ? 'won' : 'state'); }
     next(s);
   }
@@ -294,11 +319,13 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     if (q.kind === 'drop') return { cue: q.cue, where: t('rest-' + q.targets[s.step === 'drop2' ? 1 : 0]), list: q.liquids.map(x => x.name + ' ' + fmt(x.d)).join(', ') };
     if (q.kind === 'box') { const o = boxSum(q, boxOf(s, q)); return { cue: q.cue, m: o.m, v: o.v, d: fmt(o.m / o.v), liquid: q.liquid.name, ld: fmt(q.liquid.m / q.liquid.v) }; }
     if (q.kind === 'sieve') return { cue: q.cue };
+    if (q.kind === 'cold') return { cue: q.cue };
     return { cue: q.cue };
   }
   function speech(s, q, hinted) {
     // Denemede tutmayan değer: hangi hücrenin denendiğine göre ne görüldüğü söylenir.
     if (s.err === 'E_BOX_LABEL' && !hinted) return t(s.job.miss > 1 ? 'E_BOX_LABEL.sum' : 'E_BOX_LABEL', { unit: s.job.field ? 'cm³' : 'g' });
+    if (q.kind === 'cold' && !s.err) { if (hinted) return t((s.hint < 2 ? 'h.cold.' : 'h2.cold.') + q.ask, q); if (s.step === 'cold') return q.cue; return q.why; }
     if (s.err) return t(s.err === 'E_AUDIT_FIX' ? 'E_AUDIT_FIX.' + q.cell : s.err, vars(s, q));
     if (q.kind === 'box' && s.step === 'blabel' && !hinted) return t('a.blabel');
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));

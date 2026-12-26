@@ -342,6 +342,29 @@
         "E_SIEVE_PREDICT",
         "E_SIEVE_PLAN"
       ]
+    },
+    {
+      "levelId": "G06-02-17-L21",
+      "title": "Donma tezgâhı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-28",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_ICE_BURST",
+        "E_ICE_LESS",
+        "E_ICE_SAME",
+        "E_ICE_SHRINK",
+        "E_ICE_LINE",
+        "E_ICE_MELT",
+        "E_ICE_BIG",
+        "E_ICE_MASS",
+        "E_ICE_JARS",
+        "E_ICE_NETS",
+        "E_ICE_SINK",
+        "E_ICE_FISH"
+      ]
     }
   ],
   "errorToLevel": {
@@ -410,7 +433,19 @@
     "E_SIEVE_PLAN": "G06-02-17-L19",
     "E_SITE_WATER": "G06-02-17-L24",
     "E_SITE_LAST": "G06-02-17-L24",
-    "E_SITE": "G06-02-17-L24"
+    "E_SITE": "G06-02-17-L24",
+    "E_ICE_BURST": "G06-02-17-L21",
+    "E_ICE_LESS": "G06-02-17-L21",
+    "E_ICE_SAME": "G06-02-17-L21",
+    "E_ICE_SHRINK": "G06-02-17-L21",
+    "E_ICE_LINE": "G06-02-17-L21",
+    "E_ICE_MELT": "G06-02-17-L21",
+    "E_ICE_BIG": "G06-02-17-L21",
+    "E_ICE_MASS": "G06-02-17-L21",
+    "E_ICE_JARS": "G06-02-17-L21",
+    "E_ICE_NETS": "G06-02-17-L21",
+    "E_ICE_SINK": "G06-02-17-L21",
+    "E_ICE_FISH": "G06-02-17-L21"
   },
   "rulesDeps": [
     "content-v9.js",

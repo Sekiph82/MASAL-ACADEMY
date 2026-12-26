@@ -53,3 +53,7 @@ Tuzlu su, basınç ve kuvvet hesabı kapsam dışıdır. docs/level-plans/GAME_L
 ## 5. Görev sözleşmesi
 
 tasks.json alanları validate.py içinde denetlenir: d = m ÷ v, sonuç suyla kıyastan gelir, kütle 50, 20, 10, 5, 2 g ağırlıklarla kurulabilir, havuz görevleri birbirinden sonuç ve ölçüm yöntemiyle ayrılır. Sıra: `python -B validate.py`, `python -B build.py`, ardından oyunun birim testi. İzinli MEB sorusu ve gecikmeli ölçüm yoktur. Hiçbir görev MEB sorusu olarak sunulmaz.
+
+## L21 Donma tezgâhı (kind `cold`)
+
+Sekiz görev, sekiz ayrı karar (`ask`): fill, mark, melt, mass, tank, jars, nets, lake. Buz 0,92 g/cm³, su 1 g/cm³. Mum ve “M/N sıvısı” sayıları yuvarlanmış deney değeridir; M ve N hayalîdir. FB.6.5.5 (s.135–136); nets FB.6.5.4 (s.135). Her gelişte 4 görev, yıldız için 3 temiz. Yanlış seçim donmuş sonucuyla gösterilir, seçim silinir.

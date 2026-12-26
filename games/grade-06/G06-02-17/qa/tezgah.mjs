@@ -1,4 +1,4 @@
-// Haritadaki bölümler (L01–L06, L08–L19, L23, L24), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
+// Haritadaki bölümler (L01–L06, L08–L19, L21, L23, L24), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -66,6 +66,8 @@ try {
       // L18 indirmeden bil, L19 dökmeden bil ve arkadaşın planı: ilk cevap bilerek yanlış.
       'box/bpredict': q => { const d = (q.base.m + q.start.reduce((a, i) => a + q.parts[i].m, 0)) / (q.base.v + q.start.reduce((a, i) => a + q.parts[i].v, 0)), r = d < q.liquid.m / q.liquid.v ? 'float' : d > q.liquid.m / q.liquid.v ? 'sink' : 'stay'; return ['flag-' + ['float', 'stay', 'sink'].find(f => f !== r), 'let']; },
       'sieve/spick': () => ['pour'], 'sieve/splan': () => ['step-ok'],
+      // L21: seçimden sonra kış getirilir; yanlış seçim donup görülür.
+      'cold/cold': q => [...({ mass: ['add-20'], jars: ['slot-0'], nets: ['slot-1', 'slot-2', 'slot-4'], lake: ['slot-2', 'slot-3'] }[q.ask] || ['fill-' + q.opts.findIndex(x => x !== q.answer)]), 'chill'],
       'cut/saw': q => [q.answer === 3 ? 'mark-6' : 'mark-3', 'cut'],
       'sort/sort': q => ['parcel-0', 'bin-' + [0, 1, 2, 3].find(i => i !== q.parcels[0].answer)],
       'layer/layer': q => [...q.order.slice().reverse().flatMap((l, i) => ['liq-' + l, 'slot-' + i]), 'pour'],
@@ -76,7 +78,7 @@ try {
       'full/match': () => ['cup-10', 'check'], 'sheet/load': () => ['add-10', 'dunk'], 'audit/afix': q => q.cell === 'place' ? ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.fix), 'test'] : ['key-7', 'check', 'test'],
       'equal/eplace': q => ['gap-' + (q.pos + 1) % 3], 'site/s0': q => ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.objects[0].result), 'let'], 'tool/tpush': q => [q.result === 'float' ? 'push-read' : 'push-rod'], 'drop/drop': q => ['bead-' + q.beads.findIndex(b => b.rest !== q.targets[0])]
     };
-    for (const [n, level] of [1, 2, 4, 4, 5, 5, 6, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
+    for (const [n, level] of [1, 2, 4, 4, 5, 5, 6, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
       if (only.length && !only.includes(String(n))) continue;
       // MEB görseli yalnız sitede açılır; burada yer tutucu görsel verilir (soru metni kullanılmaz).
       if (n === 23) await page.evaluate(() => { window.MasalBridge.mebImage = async () => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900"><rect width="700" height="900" fill="#fff" stroke="#234" stroke-width="6"/><text x="60" y="120" font-size="44">yer tutucu görsel</text></svg>'); });

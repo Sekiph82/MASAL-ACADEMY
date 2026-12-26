@@ -86,7 +86,84 @@
   // “Dökmeden bil”: sırayla değişen sıvı.
   const askOf = (s, q) => q.liquids[(s.job.set || 0) % q.liquids.length];
 
+  // L21: donma tezgâhı. Buzun 1 cm³’ü 0,92 g, suyunki 1 g: su donunca kütlesi aynı kalır, hacmi büyür.
+  const ICE = .92;
+  // Seçimden hata koduna; doğruysa null. Seçim: sayı (çizgi / hazne), gram, kap listesi ya da yerler.
+  function coldCode(q, pick) {
+    switch (q.ask) {
+      case 'fill': { const x = q.opts[pick]; return x === q.answer ? null : x === q.cap ? 'E_ICE_SAME' : x / ICE > q.cap + .5 ? 'E_ICE_BURST' : 'E_ICE_LESS'; }
+      case 'mark': { const x = q.opts[pick]; return x === q.answer ? null : x === q.water ? 'E_ICE_SAME' : x < q.water ? 'E_ICE_SHRINK' : 'E_ICE_LINE'; }
+      case 'melt': { const x = q.opts[pick]; return x === q.answer ? null : x === q.ice ? 'E_ICE_SAME' : x > q.ice ? 'E_ICE_MELT' : 'E_ICE_LINE'; }
+      case 'tank': { const x = q.opts[pick]; return x === q.answer ? null : x < q.answer ? 'E_ICE_BURST' : 'E_ICE_BIG'; }
+      case 'mass': return pick === q.answer ? null : 'E_ICE_MASS';
+      case 'jars': return q.jars.every((j, i) => pick.includes(i) === (j.solid < j.liquid)) ? null : 'E_ICE_JARS';
+      case 'nets': return q.jars.every((j, i) => pick[i] === (j.solid < j.liquid ? 0 : 1)) ? null : 'E_ICE_NETS';
+      default: return pick[0] !== 0 ? 'E_ICE_SINK' : pick[1] === 0 ? 'E_ICE_FISH' : null; // göl: [buzun yeri, balığın yeri] 0 = üst
+    }
+  }
+  // Şimdiki seçim; henüz tamam değilse null.
+  function coldPick(s, q) {
+    const j = s.job;
+    if (q.ask === 'mass') return j.blocks?.length ? total(s) : null;
+    if (q.ask === 'jars') return j.on?.length ? j.on : null;
+    if (q.ask === 'nets') return q.jars.every((x, i) => j.net?.[i] !== undefined) ? q.jars.map((x, i) => j.net[i]) : null;
+    if (q.ask === 'lake') return j.ice !== undefined && j.fish !== undefined ? [j.ice, j.fish] : null;
+    return j.pick ?? null;
+  }
+  // Seçim eylemleri: çizgi / hazne fill-i; kap, ağ ve göl yerleri slot-i (ağda i*2 üst, i*2+1 alt; gölde 0–2 buz, 3–5 balık).
+  function coldChoices(s, q) {
+    if (q.ask === 'mass') return [...((s.job.blocks || []).length < 8 ? q.blocks.map(b => 'add-' + b) : []), ...((s.job.blocks || []).length ? ['back'] : [])];
+    if (q.ask === 'jars') return range(q.jars.length).map(i => 'slot-' + i);
+    if (q.ask === 'nets') return range(q.jars.length * 2).map(i => 'slot-' + i);
+    if (q.ask === 'lake') return range(6).map(i => 'slot-' + i);
+    return range(q.opts.length).map(i => 'fill-' + i);
+  }
+
+  // Donma tezgâhının yerleri (dünya birimi; y=.83 tezgâh). 3B sahne, 2B yedek ve düğmeler aynı yerleri kullanır.
+  const coldSpot = (q, k) => {
+    const d = k % 3, n = k >> 1;
+    const [x, y, z] = q.ask === 'mass' ? [-.6 + d * .85, k < 3 ? 2.4 : 1.78, .3]
+      : q.ask === 'tank' ? [-1.25 + k * .75, 1.0, .7]
+      : q.ask === 'jars' ? [-3.6 + k * 1.35, 1.0, .75]
+      : q.ask === 'nets' ? [-3.35 + n * 1.75, k % 2 ? 1.12 : 2.42, .65]
+      : q.ask === 'lake' ? [k < 3 ? -3.85 : .55, 2.6 - d * .65, .4]
+      : [-.55, 1.15 + [...q.opts].sort((a, b) => a - b).indexOf(q.opts[k]) * .5, .3];
+    return [x, y, z, (x + 4.65) / 6.2, .86 - (y - .83) / 3 * .7];
+  };
   const JOBS = {
+    cold: {
+      seq: ['cold', 'observe'],
+      actions: (s, q) => [...coldChoices(s, q), ...(coldPick(s, q) !== null ? ['chill'] : [])],
+      apply(s, q, k, ctx) {
+        const [a, b] = k.split('-'), i = Number(b), j = s.job;
+        if (k !== 'chill') j.seen = null;
+        if (a === 'fill') { j.pick = i; return true; }
+        if (a === 'add') { j.blocks = [...(j.blocks || []), i]; return true; }
+        if (k === 'back') { j.blocks = (j.blocks || []).slice(0, -1); return true; }
+        if (a === 'slot') {
+          if (q.ask === 'jars') j.on = (j.on || []).includes(i) ? j.on.filter(x => x !== i) : [...(j.on || []), i].sort();
+          else if (q.ask === 'nets') j.net = { ...j.net, [i >> 1]: i % 2 };
+          else if (i < 3) j.ice = i; else j.fish = i - 3;
+          return true;
+        }
+        if (k !== 'chill') return false;
+        const pick = coldPick(s, q), code = coldCode(q, pick);
+        const tries = (j.tries || 0) + 1;
+        // Donma görülür (s.job.seen); yanlışta kap çözülür, seçim yeniden yapılır.
+        s.job = { seen: { pick, code }, tries };
+        if (ctx.check('cold', q.ask + ' ' + JSON.stringify(pick), code)) { s.job = { seen: { pick, code }, tries }; ctx.advance(); }
+        return true;
+      },
+      good(s, q) {
+        const j = s.job, pick = coldPick(s, q);
+        if (pick !== null && !coldCode(q, pick)) return 'chill';
+        if (q.ask === 'mass') { const rest = q.answer - total(s); return rest < 0 ? 'back' : 'add-' + q.blocks.find(x => x <= rest); }
+        if (q.ask === 'jars') return 'slot-' + q.jars.findIndex((x, i) => (j.on || []).includes(i) !== (x.solid < x.liquid));
+        if (q.ask === 'nets') { const i = q.jars.findIndex((x, i) => j.net?.[i] !== (x.solid < x.liquid ? 0 : 1)); return 'slot-' + (i * 2 + (q.jars[i].solid < q.jars[i].liquid ? 0 : 1)); }
+        if (q.ask === 'lake') return j.ice !== 0 ? 'slot-0' : 'slot-5';
+        return 'fill-' + q.opts.indexOf(q.answer);
+      }
+    },
     box: {
       seq: ['bbuild', 'blabel', 'observe'],
       actions(s, q) {
@@ -439,9 +516,10 @@
     E_EQUAL_VOL: 'fill', E_LINE: 'fill', E_EQ_FLIP: 'erank', E_EQ_ORDER: 'erank', E_AMOUNT: 'eplace',
     E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_BOX_NOTLEAST: 'bbuild', E_BOX_PREDICT: 'bpredict', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve', E_SIEVE_KEEP: 'sieve', E_SIEVE_CAN: 'sieve', E_SIEVE_MARK: 'sieve', E_SIEVE_PREDICT: 'spick', E_SIEVE_PLAN: 'splan',
     E_SITE_WATER: 's0', E_SITE_LAST: 's0', E_SITE: 's0',
+    E_ICE_BURST: 'cold', E_ICE_LESS: 'cold', E_ICE_SAME: 'cold', E_ICE_SHRINK: 'cold', E_ICE_LINE: 'cold', E_ICE_MELT: 'cold', E_ICE_BIG: 'cold', E_ICE_MASS: 'cold', E_ICE_JARS: 'cold', E_ICE_NETS: 'cold', E_ICE_SINK: 'cold', E_ICE_FISH: 'cold',
     E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_DROP_UP: 'drop', E_DROP_DOWN: 'drop', E_MEB: 'meb' };
   const own = {};
   for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
-    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', bpredict: 'L18', sieve: 'L19', spick: 'L19', splan: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
-  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, boxOk, sieveLiquid, nextLiquid, left, floating, planOf, askOf, separable, layout, wide };
+    cold: 'L21', build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', bpredict: 'L18', sieve: 'L19', spick: 'L19', splan: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
+  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, boxOk, sieveLiquid, nextLiquid, left, floating, planOf, askOf, separable, layout, wide, ICE, coldCode, coldPick, coldSpot };
 })();

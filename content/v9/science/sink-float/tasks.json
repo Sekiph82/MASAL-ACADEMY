@@ -6374,6 +6374,181 @@
           2
         ]
       ]
+    },
+    {
+      "id": "BZ-01",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "fill",
+      "name": "Kışlık şişe",
+      "cap": 150,
+      "opts": [
+        92,
+        138,
+        144,
+        150
+      ],
+      "answer": 138,
+      "cue": "Şişeler kış boyunca dışarıda kalacak. Donunca çatlamasın ama boşuna da yer kalmasın.",
+      "why": "138 g su donunca 138 ÷ 0,92 = 150 cm³ olur: şişe tam dolar. Daha çok su konursa buz sığmaz.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-02",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "mark",
+      "name": "Buz kalıbı",
+      "water": 92,
+      "opts": [
+        85,
+        92,
+        100,
+        108
+      ],
+      "answer": 100,
+      "cue": "Kalıba su koyduk. Buz olunca nereye kadar çıkacağını önceden işaretle.",
+      "why": "Kütle 92 g olarak kalır. 92 ÷ 0,92 = 100 cm³: buz, sudan daha çok yer kaplar.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-03",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "melt",
+      "name": "Eriyen kalıp",
+      "ice": 150,
+      "opts": [
+        120,
+        138,
+        150,
+        163
+      ],
+      "answer": 138,
+      "cue": "Ölçü kabındaki buz eriyecek. Suyun duracağı çizgiyi önceden işaretle.",
+      "why": "Buzun kütlesi 150 × 0,92 = 138 g. Eriyince 138 g su, yani 138 cm³ olur.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-04",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "mass",
+      "name": "Terazideki şişe",
+      "water": 46,
+      "blocks": [
+        20,
+        10,
+        5,
+        2,
+        1
+      ],
+      "answer": 46,
+      "cue": "Şişedeki su donacak. Buz olduğunda teraziyi dengeleyecek ağırlıkları şimdiden kefeye koy.",
+      "why": "Donarken maddeye bir şey eklenmez: kütle 46 g kalır, yalnız hacim 46 cm³’ten 50 cm³’e çıkar.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-05",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "tank",
+      "name": "Donan boru",
+      "water": 138,
+      "opts": [
+        6,
+        12,
+        20,
+        30
+      ],
+      "answer": 12,
+      "cue": "Boru ağzına kadar su dolu. Don vurmadan, patlamayı önleyecek en küçük ek hazneyi tak.",
+      "why": "138 g su buz olunca 150 cm³ yer ister. Boruya 138 cm³ sığar, kalan 12 cm³ hazneye gider.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-06",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "jars",
+      "name": "Kiler kavanozları",
+      "jars": [
+        {
+          "name": "Su",
+          "liquid": 1,
+          "solid": 0.92,
+          "color": "#2f8fe0"
+        },
+        {
+          "name": "Mum",
+          "liquid": 0.8,
+          "solid": 0.9,
+          "color": "#e9c46a"
+        },
+        {
+          "name": "M sıvısı",
+          "liquid": 1.2,
+          "solid": 1.1,
+          "color": "#8e6bbf"
+        },
+        {
+          "name": "N sıvısı",
+          "liquid": 0.9,
+          "solid": 1,
+          "color": "#3a9d6e"
+        }
+      ],
+      "cue": "Ağzına kadar dolu kavanozlar donacak. Donarken taşacak olanlardan birer kaşık al; ötekilere dokunma.",
+      "why": "Katısının 1 cm³’ü sıvısından hafif olan madde donunca daha çok yer kaplar: su ve M sıvısı taşar. Mum ve N sıvısı ise küçülür.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-07",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "nets",
+      "name": "Katıyı yakala",
+      "jars": [
+        {
+          "name": "Su",
+          "liquid": 1,
+          "solid": 0.92,
+          "color": "#2f8fe0"
+        },
+        {
+          "name": "Mum",
+          "liquid": 0.8,
+          "solid": 0.9,
+          "color": "#e9c46a"
+        },
+        {
+          "name": "M sıvısı",
+          "liquid": 1.2,
+          "solid": 1.1,
+          "color": "#8e6bbf"
+        }
+      ],
+      "cue": "Sıvılar soğuyup parça parça katılaşacak. Parçaları yakalayacak ağı her tankta doğru yere as.",
+      "why": "Katı parça kendi sıvısından hafifse yüzeye çıkar, ağırsa dibe iner: buz ve M katısı üstte, mum dipte toplanır.",
+      "rights": "original"
+    },
+    {
+      "id": "BZ-08",
+      "levelId": "G06-02-17-L21",
+      "phase": "partial",
+      "kind": "cold",
+      "ask": "lake",
+      "name": "Kışın göl",
+      "cue": "Sert bir kış geliyor. Buz tabakasının oluşacağı yeri ve balığın kışı geçirebileceği yeri seç.",
+      "why": "Buzun 1 cm³’ü 0,92 g olduğu için yüzeyde kalır. Alttaki su donmadan kalır; canlılar orada yaşamayı sürdürür.",
+      "rights": "original"
     }
   ]
 }
