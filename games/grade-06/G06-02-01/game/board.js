@@ -408,7 +408,7 @@
        if(e.k==='landed'){const g=node(hot,'img','','crate-mark');g.src=art(V.crates[e.c].art);g.alt='';g.style.left=spots[e.p].x-spots[e.p].d*.5-5+'px';g.style.top=spots[e.p].y-spots[e.p].d*.45+'px';
          // Resim bir gezegen adının üstüne düşerse boş yere kayar.
          const r=g.getBoundingClientRect();if([...hot.querySelectorAll('.spot b,.spot.orbit-sun')].some(n=>{const o=n.getBoundingClientRect();return r.left<o.right&&o.left<r.right&&r.top<o.bottom&&o.top<r.bottom;}))settle(g,parseFloat(g.style.left),parseFloat(g.style.top)+22,0);}
-       if(m.fail&&e===m.events[m.events.length-1]){const p=spots[e.p],f=sceneOf(m,X.byId(m.id),e),word=node(hot,'div',t(f.title),'fate fate-'+f.fate);settle(word,p.x,p.y,p.d);}
+       if(m.fail&&e===m.events[m.events.length-1]){const p=spots[e.p],f=sceneOf(m,X.byId(m.id),e),word=node(hot,'div',name(e.p)+': '+t(f.title),'fate fate-'+f.fate);settle(word,p.x,p.y,p.d);}
      }
      for(const tag of hot.querySelectorAll('.legtag'))settle(tag,parseFloat(tag.style.left),parseFloat(tag.style.top)+22,0);
    }
