@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-22",
-  "date": "2026-12-26T07:09:26.281Z",
+  "date": "2026-12-26T16:32:47.261Z",
   "seed": 1,
-  "runtimeMs": 36613,
+  "runtimeMs": 37768,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 465,
+    "steps": 460,
     "finished": "won",
     "notes": []
   },
@@ -92,12 +92,16 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 280,
-        "skipped": 0,
-        "skippedSample": [],
-        "measured": 70,
-        "longestRate": 0.029,
-        "shortestRate": 0.1,
+        "groups": 277,
+        "skipped": 3,
+        "skippedSample": [
+          "G06-01-22-L05:sel-diken/sel-sirik/sel-komur/sel-zipir=-1,-1,-1,-1",
+          "G06-01-22-L05:sel-diken/sel-sirik/sel-komur/sel-zipir=-1,-1,-1,-1",
+          "G06-01-22-L05:m-basket/m-rim/m-time=-1,-1,-1"
+        ],
+        "measured": 67,
+        "longestRate": 0.06,
+        "shortestRate": 0.104,
         "contentQa": null
       }
     },
