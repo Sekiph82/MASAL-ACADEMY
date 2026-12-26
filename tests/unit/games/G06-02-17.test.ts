@@ -30,7 +30,7 @@ function reach(taskId: string, step: string, s = R.init(1)) {
 }
 const open = (i: number, seed = 1) => { const s = R.init(seed); R.jumpTo(s, i); return s; };
 /** Tezgâh bölümünde istenen görevi öne alır. */
-const bench = (taskId: string, seed = 1) => { const s = open(R.LEVELS.findIndex((l: any) => l.id === byId[taskId].levelId), seed); s.queue[0] = taskId; return s; };
+const bench = (taskId: string, seed = 1) => { const s = open(R.LEVELS.findIndex((l: any) => l.id === byId[taskId].levelId), seed); s.queue[0] = taskId; const q = R.task(s); s.way = q.way ?? null; s.step = (R.WAYS[q.way] || R.SEQ[q.kind])[0]; s.job = {}; return s; };
 const good = (s: any) => [...R.goodActions(s)][0] as string;
 const answer = (s: any) => { expect(s.quiz).toBeTruthy(); while (s.quiz) doSteps(s, [good(s)]); return s; };
 function until(s: any, step: string) { while (s.step !== step) doSteps(s, [good(s)]); return s; }
@@ -128,6 +128,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_AMOUNT: ['EH-01', 'eplace', ['gap-0']],
     E_SITE_WATER: ['YI-03', 's0', []], E_SITE_LAST: ['YI-02', 's1', []], E_SITE: ['YI-01', 's2', []],
     E_BATH_FIRST: ['BS-01', 'bath', ['bath-0', 'pour']], E_BATH_SECOND: ['BS-01', 'bath', ['bath-2', 'pour']], E_BATH_THIRD: ['BS-01', 'third', []],
+    E_BOX_NOTLEAST: ['KT-06', 'bbuild', []], E_BOX_PREDICT: ['KT-08', 'bpredict', []], E_SIEVE_KEEP: ['KV-05', 'sieve', []], E_SIEVE_CAN: ['KV-02', 'sieve', []], E_SIEVE_PREDICT: ['KV-07', 'spick', []], E_SIEVE_PLAN: ['KV-08', 'splan', []],
     E_BOX_HEAVY: ['KT', 'bbuild', []], E_BOX_LIGHT: ['KT', 'bbuild', []], E_BOX_BETWEEN: ['KT', 'bbuild', []], E_BOX_LABEL: ['KT-01', 'blabel', []],
     E_SIEVE_MIX: ['KV', 'sieve', []], E_SIEVE_NONE: ['KV', 'sieve', []],
     E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
@@ -173,26 +174,47 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     return s;
   };
   const builds = (q: any) => { const out: number[][] = [[]]; for (let n = 1; n <= q.slots; n++) for (const b of out.filter((x) => x.length === n - 1)) q.parts.forEach((p: any, i: number) => { if ((!b.length || i >= b[b.length - 1]) && b.filter((x) => x === i).length < p.n) out.push([...b, i]); }); return out.slice(1); };
-  it('L18 sızdırmaz kutu: yanlış kurulum kendi nedeniyle döner, düzeltilince çözülür', () => {
-    for (const code of ['E_BOX_HEAVY', 'E_BOX_LIGHT', 'E_BOX_BETWEEN']) {
-      let found = '';
-      for (const q of tasks.filter((x: any) => x.kind === 'box' && !x.start && !x.only)) {
+  /** Yanlış denemenin sözü, hata kaydı ve aynı görevin yine de bitirilebilmesi. */
+  const missed = (s: any, code: string, step: string) => {
+    expect(s.err, code).toBe(code);
+    expect(s.step).toBe(step);
+    expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: code });
+    expect((tr[code] as string).length).toBeGreaterThan(40);
+    expect(tr['s.' + code]).toBeTruthy();
+    doSteps(s, R.solve(s)); expect(s.done).toBe(true);
+    expect(s.records.some((r: any) => r.clean === false)).toBe(true);
+  };
+  it('L18: kuruluş hataları kendi nedeniyle döner (ağır, hafif, iki sıvı arası, en azı değil)', () => {
+    for (const code of ['E_BOX_HEAVY', 'E_BOX_LIGHT', 'E_BOX_BETWEEN', 'E_BOX_NOTLEAST']) {
+      let found = false;
+      for (const q of tasks.filter((x: any) => x.kind === 'box' && !x.start)) {
         for (const b of builds(q)) {
-          const s = until(bench(q.id), 'bbuild');
-          drop(s, b);
+          const s = drop(until(bench(q.id), 'bbuild'), b);
           if (s.err !== code) continue;
-          found = q.id;
-          expect(s.step).toBe('bbuild');
-          expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: code });
-          expect((tr[code] as string).length).toBeGreaterThan(40);
-          expect(tr['s.' + code]).toBeTruthy();
-          doSteps(s, R.solve(s)); expect(s.done, q.id).toBe(true);
-          break;
+          missed(s, code, 'bbuild'); found = true; break;
         }
         if (found) break;
       }
-      expect(found, code).toBeTruthy();
+      expect(found, code).toBe(true);
     }
+  });
+  it('L18 indirmeden bil: her yanlışta başka kutu gelir ve yerleri farklıdır', () => {
+    const seen = new Set<string>(), s = until(bench('KT-08'), 'bpredict'), places = new Set<string>();
+    for (let n = 0; n < 3; n++) {
+      const right = good(s).replace('flag-', '');
+      places.add(right);
+      doSteps(s, ['flag-' + ['float', 'stay', 'sink'].find((f) => f !== right), 'let']);
+      expect(s.err).toBe('E_BOX_PREDICT'); seen.add(JSON.stringify(s.job.seen.box)); answer(s);
+    }
+    expect([seen.size, places.size]).toEqual([3, 3]);
+    doSteps(s, R.solve(s)); expect(s.done).toBe(true);
+  });
+  it('L18 tek değişiklik: bir hamleden sonra yalnız kapat ya da baştan', () => {
+    const s = until(bench('KT-09'), 'bbuild');
+    doSteps(s, ['part-2']);
+    const ids = R.actions(s).map((a: any) => a.id).filter((k: string) => /^(part|take)-/.test(k));
+    expect(ids).toEqual([]);
+    doSteps(s, R.solve(s)); expect(s.done).toBe(true);
   });
   it('L18 etiket: yanlış sayı cezasızdır, her ıskada yardım açılır', () => {
     const s = until(bench('KT-01'), 'bbuild');
@@ -205,26 +227,30 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     expect((tr.E_BOX_LABEL as string).length).toBeGreaterThan(40);
     doSteps(s, R.solve(s)); expect(s.done).toBe(true);
   });
-  it('L19 karışık kova: yanlış sıvı ya karışımı kaldırır ya hiçbir şeyi; ikisi de açıklanır', () => {
-    for (const code of ['E_SIEVE_MIX', 'E_SIEVE_NONE']) {
-      let found = '';
-      for (const q of tasks.filter((x: any) => x.kind === 'sieve')) {
-        for (let i = 0; i < q.liquids.length; i++) {
-          const s = until(bench(q.id), 'sieve');
-          if (!R.actions(s).some((a: any) => a.id === 'jug-' + i)) continue;
-          doSteps(s, ['jug-' + i, 'skim']);
-          if (s.err !== code) continue;
-          found = q.id;
-          expect(s.step).toBe('sieve');
-          expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: code });
-          expect((tr[code] as string).length).toBeGreaterThan(40);
-          expect(tr['s.' + code]).toBeTruthy();
-          doSteps(s, R.solve(s)); expect(s.done, q.id).toBe(true);
-          break;
-        }
-        if (found) break;
+  it('L19: karışım, boş kepçe, dipte bırakma, erken “ayrılamaz”, tahmin ve plan hataları ayrı açıklanır', () => {
+    const cases: [string, string, string, string[]][] = [
+      ['E_SIEVE_MIX', 'KV-02', 'sieve', ['jug-2', 'skim']], ['E_SIEVE_NONE', 'KV-02', 'sieve', ['jug-0', 'skim', 'jug-0', 'skim']],
+      ['E_SIEVE_KEEP', 'KV-05', 'sieve', ['jug-1', 'skim']], ['E_SIEVE_CAN', 'KV-02', 'sieve', ['cannot']],
+      ['E_SIEVE_PREDICT', 'KV-07', 'spick', ['pour']], ['E_SIEVE_PLAN', 'KV-08', 'splan', ['step-ok']]
+    ];
+    for (const [code, id, step, ids] of cases) missed(doSteps(until(bench(id), step), ids), code, step);
+    const stuck = until(bench('KV-06'), 'sieve');
+    doSteps(stuck, ['jug-0', 'skim']);
+    expect(good(stuck)).toBe('cannot');
+    doSteps(stuck, ['cannot']); expect([stuck.step, stuck.err]).toEqual(['observe', null]);
+  });
+  it('L18 ve L19: görülmemiş görev varken görülen geri gelmez; kısa turda da yıldız kazanılır', () => {
+    for (const li of [19, 20]) {
+      const s = open(li, 5), seen: string[] = [], size = R.LEVELS[li].pool.length;
+      let visit = 0;
+      while (seen.length < size) {
+        if (visit++) R.jumpTo(s, li);
+        expect(s.queue.filter((k: string) => seen.includes(k))).toEqual([]);
+        seen.push(...s.queue); delete s.passed[R.LEVELS[li].id];
+        while (!s.port) doSteps(s, [good(s)]);
+        expect(!!s.passed[R.LEVELS[li].id]).toBe(true);
       }
-      expect(found, code).toBeTruthy();
+      expect(visit).toBe(Math.ceil(size / 4));
     }
   });
   it('yeni durum: yardım yoktur, cisim kavanoza konup bırakılır, her ıskanın nedeni söylenir, suyla ya da son okumayla kıyas ayrı tanınır', () => {
@@ -520,18 +546,13 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     for (const rate of Object.values(rates)) expect(rate).toBeLessThan(0.05);
   }, 900_000);
   it('görülmeyen görev önce gelir; havuz bitmeden aynı görev dönmez', () => {
-    for (const li of [3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20]) {
+    for (const li of [3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
       const s = open(li), seen: string[] = [], size = R.LEVELS[li].pool.length, per = s.queue.length;
-      for (let round = 0; round < Math.floor(size / per); round++) {
+      for (let round = 0; round < size / per; round++) {
         if (round) R.jumpTo(s, li);
         for (const k of s.queue) expect(seen, `${R.LEVELS[li].id} ${k}`).not.toContain(k);
         seen.push(...s.queue);
         while (!s.port) doSteps(s, [good(s)]);
-      }
-      if (size % per) { // havuz dörde bölünmüyorsa son turda kalan görevlerin hepsi gelir
-        const left = R.LEVELS[li].pool.filter((k: any) => !seen.includes(k.id ?? k));
-        R.jumpTo(s, li); for (const k of left) expect(s.queue).toContain(k.id ?? k);
-        seen.push(...s.queue.filter((k: string) => !seen.includes(k))); while (!s.port) doSteps(s, [good(s)]);
       }
       expect(new Set(seen).size).toBe(size);
       expect(R.unseen(s, li)).toBe(0);

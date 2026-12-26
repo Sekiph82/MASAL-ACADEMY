@@ -152,36 +152,63 @@
         break;
       }
       case 'box': {
-        const box = J.boxOf(s, q), slot = k => [at('in' + k)[0], at('in' + k)[1] - 42];
-        const piece = (x, y, p, size = 46) => { if (/Demir/.test(p.name)) rect(x - size * .34, y - size / 2, size * .68, size, p.color); else if (/hazne|boş/i.test(p.name)) { rect(x - size / 2, y - size / 2, size, size, paper); rect(x - size / 2 + 9, y - size / 2 + 9, size - 18, size - 18, p.color, null); } else rect(x - size / 2, y - size / 2, size, size, p.color); };
-        // Gövde ve yuvalar
-        const x0 = slot(0)[0] - 40, x1 = slot(1)[0] + 40, y0 = Math.min(...[...Array(q.slots).keys()].map(k => slot(k)[1])) - 34, y1 = slot(0)[1] + 34;
-        for (let k = 0; k < q.slots; k++) { const [x, y] = slot(k); rect(x - 30, y - 30, 60, 60, box[k] === undefined ? '#e7f3f6' : paper); if (box[k] !== undefined) piece(x, y, q.parts[box[k]]); }
-        rect(x0, y1, x1 - x0, 30, '#b98552'); text(q.cargo ? 'gövde + ' + q.cargo.name.toLowerCase() : 'gövde', x1 - (q.cargo ? 62 : 32), y1 + 21, 16);
-        line(x0, y0, x0, y1); line(x1, y0, x1, y1);
-        q.parts.forEach((p, i) => { if (box.filter(x => x === i).length >= p.n) return; const [x, y] = at('part' + i); piece(x, y - 52, p, 40); });
-        // Deneme kavanozları
-        const test = s.job.test;
-        [q.liquid, ...(q.also ? [q.also.liquid] : [])].forEach((l, i) => {
-          const cx = W * (q.also ? .62 + i * .2 : .72), top = H * .2, w = q.also ? W * .15 : W * .24, h = H * .4, r = test && (i ? test.r2 : test.r);
-          vessel(cx, top, w, h, .86, l.color); tag(l.name, cx, top - 10);
-          const y = r ? top + h * { float: .16, stay: .55, sink: .9 }[r] : top - 62;
-          if (r) { rect(cx - 30, y - 20, 60, 40, '#8a5a30'); line(cx - 30, y - 6, cx + 30, y - 6, gold); line(cx - 30, y + 7, cx + 30, y + 7, gold); }
+        const box = J.boxOf(s, q), seen = q.way === 'bpredict' && s.job.seen, test = s.job.test;
+        const tried = s.step === 'observe' || seen, past = test && s.step === 'bbuild';
+        const note = (lines, x, y, w) => { rect(x - w / 2, y, w, lines.length * 20 + 6, paper); lines.forEach((t, i) => text(t, x, y + 20 + i * 20, 16)); };
+        const skin = (p, x, y, w, hh) => {
+          if (p.mat === 'iron') { rect(x, y, w, hh, '#3f464f'); rect(x + w * .2, y - 5, w * .15, 5, '#9aa4ad', null); rect(x + w * .65, y - 5, w * .15, 5, '#9aa4ad', null); return; }
+          rect(x, y, w, hh, p.mat === 'air' ? '#e9fbff' : p.mat === 'frame' ? '#dfe5ea' : p.mat === 'water' ? '#2f8fe0' : p.color);
+          if (p.mat === 'wood') for (const f of [.3, .6, .82]) line(x + 3, y + hh * f, x + w - 3, y + hh * (f - .08), '#6e3f18', 2);
+          if (p.mat === 'cork') for (let i = 0; i < w / 5; i++) rect(x + 4 + i * 5, y + 5 + (i * 13) % (hh - 12), 3, 3, i % 2 ? '#8a6030' : '#fff0cc', null);
+          if (p.mat === 'sand') for (let i = 8; i < w; i += 9) line(x + i, y, x + i, y + hh, '#a8823f', 1);
+          if (p.mat === 'gravel') for (let i = 0; i < w / 7; i++) ball(x + 7 + i * 7, y + 8 + (i * 11) % (hh - 14), 3, '#c8c9cc');
+          if (p.mat === 'air') rect(x + 5, y + 5, w - 10, hh - 10, '#bfeaf6', null);
+        };
+        const u = W * .13, unit = p => J.wide(p) * u;
+        // Kutu: x merkez, y taban
+        const crate = (cx, bottom, list, sealed, scale = 1) => {
+          const w = 2 * u * scale, h2 = 44 * scale;
+          rect(cx - w / 2, bottom - 10 * scale, w, 10 * scale, '#8a5a30');
+          J.layout(q, list).forEach(g2 => { const p = q.parts[g2.i]; for (let k = 0; k < g2.n; k++) skin(p, cx + (g2.from + k * J.wide(p)) * u * scale + 1, bottom - 10 * scale - h2, unit(p) * scale - 2, h2); });
+          if (q.cargo) { rect(cx - w / 2 + 4, bottom - 10 * scale - h2 - 20 * scale, 40 * scale, 20 * scale, ink); ball(cx - w / 2 + 4 + 20 * scale, bottom - 10 * scale - h2 - 10 * scale, 6 * scale, '#8fd3e8'); }
+          if (sealed) { line(cx - w / 2, bottom, cx - w / 2, bottom - h2 - 22 * scale, '#6e4a22', 4); line(cx + w / 2, bottom, cx + w / 2, bottom - h2 - 22 * scale, '#6e4a22', 4); line(cx - w / 2, bottom - h2 - 22 * scale, cx + w / 2, bottom - h2 - 22 * scale, '#6e4a22', 6); }
+        };
+        const shell = () => (q.cargo ? 'gövde + kamera ' : 'gövde ') + (q.base.m + (q.cargo?.m || 0)) + ' g · ' + (q.base.v + (q.cargo?.v || 0)) + ' cm³';
+        const notes = (cx, y, list) => J.layout(q, list).forEach((g2, n, all) => { const p = q.parts[g2.i], times = g2.n > 1 ? g2.n + '×' : ''; note([times + p.m + ' g', times + p.v + ' cm³'], cx + (g2.from + g2.to) / 2 * u, y - (all.length > 2 && n % 2 ? 48 : 0), Math.max(66, Math.min(100, (g2.to - g2.from) * u))); });
+        const list = seen ? seen.box : box, bx = W * .27, by = H * .42;
+        if (!tried) { crate(bx, by, box, s.step !== 'bbuild'); note([shell()], bx, by + 6, 230); notes(bx, by - 118, box); }
+        const two = !!q.also;
+        [q.liquid, ...(two ? [q.also.liquid] : [])].forEach((l, i) => {
+          const cx = W * (two ? .6 + i * .22 : .72), top = H * .2, w = two ? W * .2 : W * .34, h = H * .42, r = seen ? seen.r : test && (i ? test.r2 : test.r);
+          vessel(cx, top, w, h, .82, l.color); note([l.name, l.m + ' g · ' + l.v + ' cm³'], cx, top - 54, Math.min(170, w));
+          if ((tried || past) && r) { const sc = past ? .45 : two ? .55 : .9, y = top + h * { float: .34, stay: .66, sink: .98 }[r]; crate(cx, y, list, true, sc); if (past) tag('son deneme', cx, y - 52 * sc - 12); else if (!i) { const mid = two ? W * .71 : cx; note([shell()], mid, top + h + 6, 230); notes(mid, top + h + 40, list); } }
         });
+        if (q.way !== 'bpredict') q.parts.forEach((p, i) => { if (box.filter(x => x === i).length >= p.n) return; const [x, y] = at('part' + i), w = Math.max(14, unit(p) * .8); skin(p, x - w / 2, y - 96, w, 30); note([p.m + ' g', p.v + ' cm³'], x, y - 62, 76); });
         break;
       }
       case 'sieve': {
-        const x = W * .36, top = H * .12, w = W * .34, h = H * .35, l = J.sieveLiquid(s, q), rest = J.left(s, q), up = l ? J.floating(q, rest, l) : [];
-        vessel(x, top, w, h, l ? .86 : 0, l?.color);
+        const plan = q.way === 'splan', ask = q.way === 'spick', view = s.job.seen;
+        let l = J.sieveLiquid(s, q), rest = J.left(s, q), picked = [];
+        if (ask) { l = view ? q.liquids[view.set % q.liquids.length] : null; picked = view ? view.picked : s.job.picked || []; }
+        if (plan) { l = view ? q.liquids[view.plan[view.fail === 'ok' ? view.plan.length - 1 : view.fail]] : null; if (view) for (let n = 0; n < (view.fail === 'ok' ? view.plan.length - 1 : view.fail); n++) rest = rest.filter(i => !J.floating(q, rest, q.liquids[view.plan[n]]).includes(i)); }
+        const x = W * .55, top = H * .16, w = W * .3, h = H * .46, up = l ? J.floating(q, rest, l) : [];
+        vessel(x, top, w, h, l ? .84 : 0, l?.color);
         tag(l ? l.name : 'kova boş', x, top - 8);
-        const piece = (i, px, py) => { if (i % 2) ball(px, py, 11, q.kinds[i].color); else rect(px - 11, py - 11, 22, 22, q.kinds[i].color); };
+        const piece = (i, px, py, r = 11) => { if (i === 1) ball(px, py, r, q.kinds[i].color); else if (i === 2) { g.beginPath(); g.moveTo(px, py - r - 2); g.lineTo(px + r + 2, py); g.lineTo(px, py + r + 2); g.lineTo(px - r - 2, py); g.closePath(); g.fillStyle = q.kinds[i].color; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); } else rect(px - r, py - r, 2 * r, 2 * r, q.kinds[i].color); };
         rest.forEach((i, n) => {
-          const k = q.kinds[i], same = l && k.m * l.v === l.m * k.v, y = up.includes(i) ? top + h * .15 : same ? top + h * .55 : top + h - 15;
+          const k = q.kinds[i], same = l && k.m * l.v === l.m * k.v;
+          let y = up.includes(i) ? top + h * .2 : same ? top + h * .58 : top + h - 16;
+          if (ask && !l && picked.includes(i)) y = top - 34;
           for (let j = 0; j < k.n; j++) piece(i, x - w / 2 + 24 + (n * k.n + j) * ((w - 48) / Math.max(1, rest.length * k.n - 1)), y + (j % 2) * 3);
         });
-        (s.job.out || []).forEach((i, t) => { const cx = W * .7, cy = H * (.2 + t * .15); rect(cx - 62, cy - 10, 124, 30, paper); for (let j = 0; j < q.kinds[i].n; j++) piece(i, cx - 30 + j * 30, cy + 2); text(q.kinds[i].name, cx, cy + 38, 15); });
-        q.liquids.forEach((lq, i) => { const [px, py] = at('jug' + i); vessel(px, py - 98, 46, 66, .7, lq.color); tag(String.fromCharCode(65 + i), px, py - 62); });
-        if (q.salt) { const [px, py] = at('salt0'); rect(px - 22, py - 80, 44, 50, paper); text('tuz', px, py - 50, 16); }
+        // Tekneler: her türün adı ve sayıları
+        q.kinds.forEach((k, i) => { const cx = W * .86, cy = H * (.14 + i * .21); rect(cx - 78, cy, 156, 84, paper); piece(i, cx - 58, cy + 22); text(k.name, cx + 10, cy + 22, 14); text(k.m + ' g · ' + k.v + ' cm³', cx, cy + 46, 15); if (!rest.includes(i)) for (let j = 0; j < k.n; j++) piece(i, cx - 26 + j * 26, cy + 68, 9); });
+        const jug = (li, key, no) => { const [px, py] = at(key), lq = q.liquids[li]; vessel(px, py - 120, 66, 90, .86, lq.color); rect(px - 29, py - 74, 58, 40, paper); text(lq.m + ' g', px, py - 58, 15); text(lq.v + ' cm³', px, py - 40, 15); };
+        if (plan) (view && s.step === 'observe' ? view.plan : J.planOf(s, q)).forEach((li, n) => jug(li, 'step' + n, n + 1));
+        else if (ask) { const li = q.liquids.indexOf(J.askOf(s, q)); jug(li, 'jug0'); tag(q.liquids[li].name, at('jug0')[0], at('jug0')[1] - 128); }
+        else q.liquids.forEach((lq, i) => jug(i, 'jug' + i));
+        if (ask) q.kinds.forEach((k, i) => { if (picked.includes(i)) return; const [px, py] = at('kind' + i); piece(i, px, py - 56, 16); });
+        if (q.salt) { const [px, py] = at('salt0'); rect(px - 22, py - 80, 44, 46, paper); text('tuz', px, py - 52, 16); }
         break;
       }
       case 'drop': {

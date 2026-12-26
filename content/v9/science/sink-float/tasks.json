@@ -5697,7 +5697,7 @@
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "float",
       "base": {
@@ -5710,14 +5710,16 @@
           "m": 5,
           "v": 20,
           "n": 3,
-          "color": "#cfeaf2"
+          "color": "#cfeaf2",
+          "mat": "air"
         },
         {
           "name": "Demir ağırlık",
           "m": 30,
           "v": 10,
           "n": 1,
-          "color": "#5d646c"
+          "color": "#4d535b",
+          "mat": "iron"
         }
       ],
       "slots": 3,
@@ -5729,38 +5731,49 @@
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "Hafif şamandıra",
-      "cue": "Kutu suda yüzüyor ama göl tabanını ölçecek. Modül takıp onu dibe indir.",
+      "name": "En hafif çapa",
+      "cue": "Kutu dibe insin; ama sonra çekmesi kolay olsun. Batan kutulardan EN HAFİFİNİ kur.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "sink",
       "base": {
         "m": 20,
-        "v": 60
+        "v": 40
       },
       "parts": [
         {
           "name": "Demir ağırlık",
           "m": 30,
           "v": 10,
-          "n": 3,
-          "color": "#5d646c"
+          "n": 1,
+          "color": "#4d535b",
+          "mat": "iron"
         },
         {
-          "name": "Hava haznesi",
-          "m": 5,
-          "v": 20,
+          "name": "Kum torbası",
+          "m": 20,
+          "v": 10,
           "n": 2,
-          "color": "#cfeaf2"
+          "color": "#d9b36a",
+          "mat": "sand"
+        },
+        {
+          "name": "Çakıl kesesi",
+          "m": 15,
+          "v": 5,
+          "n": 1,
+          "color": "#8d8f93",
+          "mat": "gravel"
         }
       ],
       "slots": 3,
-      "why": "Toplam kütle hacme eşit olunca kutu askıda kalır; batması için daha ağır olmalı.",
-      "rights": "original"
+      "why": "Batmak için 1 cm³ başına 1 g’dan fazlası yeter; fazladan kütle yalnız çekmeyi zorlaştırır.",
+      "rights": "original",
+      "least": "m"
     },
     {
       "id": "KT-03",
@@ -5768,12 +5781,12 @@
       "phase": "partial",
       "kind": "box",
       "name": "Akıntı ölçer",
-      "cue": "Kutu suyun ortasında asılı durmalı.",
+      "cue": "Kutu suyun ortasında asılı durmalı. Her modül hem gramı hem cm³’ü değiştirir.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "stay",
       "base": {
@@ -5786,14 +5799,16 @@
           "m": 20,
           "v": 10,
           "n": 3,
-          "color": "#d9b36a"
+          "color": "#d9b36a",
+          "mat": "sand"
         },
         {
           "name": "Tahta takoz",
           "m": 12,
           "v": 20,
           "n": 2,
-          "color": "#c9864a"
+          "color": "#c9864a",
+          "mat": "wood"
         }
       ],
       "slots": 3,
@@ -5805,37 +5820,31 @@
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "Ağır gövde",
-      "cue": "Gövde demirden yapılmış ve dibe gidiyor. Onu suyun ortasında tut.",
+      "name": "Denizaltı",
+      "cue": "Kutu yüzüyor. Boyu aynı kalacak; yalnız haznesine su alarak onu suyun ortasında tut.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "stay",
       "base": {
-        "m": 70,
-        "v": 40
+        "m": 50,
+        "v": 90
       },
       "parts": [
         {
-          "name": "Hava haznesi",
-          "m": 5,
-          "v": 20,
-          "n": 3,
-          "color": "#cfeaf2"
-        },
-        {
-          "name": "Demir ağırlık",
-          "m": 30,
-          "v": 10,
-          "n": 1,
-          "color": "#5d646c"
+          "name": "Su dozu",
+          "m": 10,
+          "v": 0,
+          "n": 6,
+          "color": "#2f8fe0",
+          "mat": "water"
         }
       ],
-      "slots": 3,
-      "why": "Her hazne hacmi 20 cm³, kütleyi 5 g artırır; iki sayı eşitlenince kutu askıda kalır.",
+      "slots": 6,
+      "why": "Denizaltı da böyle dalar: hacmi değişmez, aldığı su kütlesini artırır.",
       "rights": "original"
     },
     {
@@ -5849,7 +5858,7 @@
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "float",
       "base": {
@@ -5862,14 +5871,16 @@
           "m": 5,
           "v": 20,
           "n": 2,
-          "color": "#cfeaf2"
+          "color": "#cfeaf2",
+          "mat": "air"
         },
         {
           "name": "Tahta takoz",
           "m": 12,
           "v": 20,
           "n": 3,
-          "color": "#c9864a"
+          "color": "#c9864a",
+          "mat": "wood"
         }
       ],
       "slots": 3,
@@ -5886,18 +5897,18 @@
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "İki yuvalı kutu",
-      "cue": "Kutuda yalnız iki boş yuva var. Kutuyu suyun yüzüne çıkaracak iki modülü seç.",
+      "name": "Dar geçit",
+      "cue": "Kutu dar bir geçitten geçecek: suda yüzen kutulardan EN KÜÇÜK HACİMLİ olanı kur.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "float",
       "base": {
-        "m": 80,
-        "v": 60
+        "m": 60,
+        "v": 40
       },
       "parts": [
         {
@@ -5905,63 +5916,61 @@
           "m": 5,
           "v": 20,
           "n": 2,
-          "color": "#cfeaf2"
+          "color": "#cfeaf2",
+          "mat": "air"
         },
         {
-          "name": "Tahta takoz",
-          "m": 12,
-          "v": 20,
-          "n": 2,
-          "color": "#c9864a"
+          "name": "Küçük hazne",
+          "m": 2,
+          "v": 10,
+          "n": 3,
+          "color": "#e8f4f8",
+          "mat": "air"
         },
         {
-          "name": "Plastik blok",
-          "m": 22,
-          "v": 20,
-          "n": 2,
-          "color": "#2f9e8f"
+          "name": "Mantar blok",
+          "m": 4,
+          "v": 10,
+          "n": 1,
+          "color": "#e3c48f",
+          "mat": "cork"
         }
       ],
-      "slots": 2,
-      "why": "Az yuva varken hacmi en çok, kütleyi en az artıran modül ortalamayı en çok düşürür.",
-      "rights": "original"
+      "slots": 3,
+      "why": "Yüzmek için gramın cm³’ten az olması yeter; fazladan hacim kutuyu yalnız büyütür.",
+      "rights": "original",
+      "least": "v"
     },
     {
       "id": "KT-07",
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "Aynı gram, farklı boy",
-      "cue": "İki küp de 20 g. Kutu suyun yüzünde kalmalı; iki yuva var.",
+      "name": "Büyüyen gövde",
+      "cue": "Kutu batıyor ve içindekiler çıkarılamıyor. Gövdeyi büyüterek onu suyun ortasında tut.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
-      "goal": "float",
+      "goal": "stay",
       "base": {
-        "m": 60,
-        "v": 30
+        "m": 70,
+        "v": 40
       },
       "parts": [
         {
-          "name": "Dolu küçük küp",
-          "m": 20,
+          "name": "Boş gövde halkası",
+          "m": 0,
           "v": 10,
-          "n": 2,
-          "color": "#6f78c9"
-        },
-        {
-          "name": "Boş büyük küp",
-          "m": 20,
-          "v": 40,
-          "n": 2,
-          "color": "#c3ccd3"
+          "n": 4,
+          "color": "#c3ccd3",
+          "mat": "frame"
         }
       ],
-      "slots": 2,
-      "why": "Kütleler eşitse büyük hacimli küp 1 cm³ başına daha az gram getirir.",
+      "slots": 4,
+      "why": "Kütle aynı kalır, hacim büyür: 1 cm³ başına düşen gram azalır.",
       "rights": "original"
     },
     {
@@ -5969,62 +5978,79 @@
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "Tuzlu koy",
-      "cue": "Koydaki su tuzlu: 50 cm³’ü 60 g geliyor. Kutu bu suyun ortasında asılı kalmalı.",
+      "name": "İndirmeden bil",
+      "cue": "Kutu kurulmuş ve kapatılmış. Suda nerede duracağını önce sen işaretle.",
       "liquid": {
-        "name": "Tuzlu su",
-        "m": 60,
+        "name": "Su",
+        "m": 50,
         "v": 50,
-        "color": "#5fc9b8"
+        "color": "#2f8fe0"
       },
       "goal": "stay",
       "base": {
-        "m": 80,
-        "v": 50
+        "m": 48,
+        "v": 40
       },
       "parts": [
         {
-          "name": "Tahta takoz",
-          "m": 12,
+          "name": "Hava haznesi",
+          "m": 5,
           "v": 20,
           "n": 2,
-          "color": "#c9864a"
-        },
-        {
-          "name": "Mantar blok",
-          "m": 4,
-          "v": 10,
-          "n": 2,
-          "color": "#b98552"
+          "color": "#cfeaf2",
+          "mat": "air"
         },
         {
           "name": "Demir ağırlık",
           "m": 30,
           "v": 10,
           "n": 1,
-          "color": "#5d646c"
+          "color": "#4d535b",
+          "mat": "iron"
+        },
+        {
+          "name": "Tahta takoz",
+          "m": 12,
+          "v": 20,
+          "n": 2,
+          "color": "#c9864a",
+          "mat": "wood"
         }
       ],
       "slots": 3,
-      "why": "Askıda kalmak için kutunun 1 cm³’ü sıvının 1 cm³’ü kadar, yani 1,2 g olmalı.",
-      "rights": "original"
+      "why": "Toplam gramı toplam cm³’e bölünce yer, kutu suya girmeden bilinir.",
+      "rights": "original",
+      "way": "bpredict",
+      "start": [
+        2
+      ],
+      "more": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ]
     },
     {
       "id": "KT-09",
       "levelId": "G06-02-17-L18",
       "phase": "partial",
       "kind": "box",
-      "name": "Fazla yüklü kutu",
-      "cue": "Kutu dolu geldi. Yalnız modül çıkarabilirsin: kutu suyun ortasında asılı kalmalı.",
+      "name": "Tek değişiklik",
+      "cue": "Arkadaşının kurduğu kutu batıyor. TEK bir değişiklik yap: bir modül çıkar ya da ekle. Kutu yüzsün.",
       "liquid": {
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
-      "goal": "stay",
+      "goal": "float",
       "base": {
-        "m": 30,
+        "m": 40,
         "v": 40
       },
       "parts": [
@@ -6033,32 +6059,34 @@
           "m": 30,
           "v": 10,
           "n": 1,
-          "color": "#5d646c"
+          "color": "#4d535b",
+          "mat": "iron"
         },
         {
-          "name": "Kum torbası",
-          "m": 20,
-          "v": 10,
+          "name": "Tahta takoz",
+          "m": 12,
+          "v": 20,
           "n": 1,
-          "color": "#d9b36a"
+          "color": "#c9864a",
+          "mat": "wood"
         },
         {
           "name": "Hava haznesi",
           "m": 5,
           "v": 20,
           "n": 1,
-          "color": "#cfeaf2"
+          "color": "#cfeaf2",
+          "mat": "air"
         }
       ],
       "slots": 3,
-      "why": "Modül çıkarınca kütle de hacim de azalır; hazne çıkarmak kutuyu ağırlaştırır gibi etki eder.",
+      "why": "Ağır modülü çıkarmak da, boş hazne eklemek de ortalamayı küçültür; tek hamle yetecek olanı seçmek gerekir.",
       "rights": "original",
       "start": [
         0,
-        1,
-        2
+        1
       ],
-      "only": "remove"
+      "oneChange": true
     },
     {
       "id": "KT-10",
@@ -6071,7 +6099,7 @@
         "name": "Su",
         "m": 50,
         "v": 50,
-        "color": "#37bfe0"
+        "color": "#2f8fe0"
       },
       "goal": "float",
       "base": {
@@ -6084,21 +6112,24 @@
           "m": 20,
           "v": 10,
           "n": 2,
-          "color": "#d9b36a"
+          "color": "#d9b36a",
+          "mat": "sand"
         },
         {
           "name": "Tahta takoz",
           "m": 12,
           "v": 20,
           "n": 2,
-          "color": "#c9864a"
+          "color": "#c9864a",
+          "mat": "wood"
         },
         {
           "name": "Plastik blok",
           "m": 22,
           "v": 20,
           "n": 2,
-          "color": "#2f9e8f"
+          "color": "#2f9e8f",
+          "mat": "plastic"
         }
       ],
       "slots": 3,
@@ -6109,52 +6140,10 @@
           "name": "Zeytinyağı",
           "m": 45,
           "v": 50,
-          "color": "#e0c23a"
+          "color": "#d9c21f"
         },
         "goal": "sink"
       }
-    },
-    {
-      "id": "KT-11",
-      "levelId": "G06-02-17-L18",
-      "phase": "partial",
-      "kind": "box",
-      "name": "Dolu yuvalar",
-      "cue": "İki yuva da dolu ve kutu batıyor. Bir modülü başkasıyla değiştirerek kutuyu yüzdür.",
-      "liquid": {
-        "name": "Su",
-        "m": 50,
-        "v": 50,
-        "color": "#37bfe0"
-      },
-      "goal": "float",
-      "base": {
-        "m": 88,
-        "v": 40
-      },
-      "parts": [
-        {
-          "name": "Hava haznesi",
-          "m": 5,
-          "v": 20,
-          "n": 2,
-          "color": "#cfeaf2"
-        },
-        {
-          "name": "Büyük hazne",
-          "m": 6,
-          "v": 40,
-          "n": 1,
-          "color": "#e8f4f8"
-        }
-      ],
-      "slots": 2,
-      "why": "Küçük haznenin yerine büyüğü gelince hacim, kütleden daha çok artar.",
-      "rights": "original",
-      "start": [
-        0,
-        0
-      ]
     },
     {
       "id": "KV-01",
@@ -6184,13 +6173,13 @@
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
         },
         {
           "name": "Tuzlu su",
           "m": 60,
           "v": 50,
-          "color": "#5fc9b8"
+          "color": "#27b36a"
         }
       ],
       "why": "Sıvı mantardan yoğun, kapaktan az yoğun olunca yalnız mantar yüzer.",
@@ -6202,13 +6191,13 @@
       "phase": "partial",
       "kind": "sieve",
       "name": "Üçlü karışım",
-      "cue": "Kovada üç tür var. Her seferinde yalnız bir tür yüzecek biçimde sıvı dök ve al.",
+      "cue": "Kovada üç tür var. Her seferinde yalnız bir tür yüzecek biçimde sıvı dök ve al: hangi sırayla?",
       "kinds": [
         {
           "name": "Çam talaşı",
           "m": 5,
           "v": 10,
-          "color": "#e2b36b",
+          "color": "#c9864a",
           "n": 3
         },
         {
@@ -6222,7 +6211,7 @@
           "name": "Cam parçası",
           "m": 25,
           "v": 10,
-          "color": "#8fd3e8",
+          "color": "#dff6ff",
           "n": 3
         }
       ],
@@ -6231,19 +6220,19 @@
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
         },
         {
           "name": "Tuzlu su",
           "m": 60,
           "v": 50,
-          "color": "#5fc9b8"
+          "color": "#27b36a"
         },
         {
           "name": "Şeker şurubu",
           "m": 70,
           "v": 50,
-          "color": "#d98a4a"
+          "color": "#e07b1f"
         }
       ],
       "why": "Önce az yoğun sıvıda en hafif tür alınır, sonra daha yoğun sıvı ortadakini kaldırır.",
@@ -6254,173 +6243,14 @@
       "levelId": "G06-02-17-L19",
       "phase": "partial",
       "kind": "sieve",
-      "name": "Mantar ve mum",
-      "cue": "Mantar, mum ve çakıl karışmış. Su ikisini birden yüzdürür; başka yol bul.",
-      "kinds": [
-        {
-          "name": "Mantar",
-          "m": 2,
-          "v": 10,
-          "color": "#b98552",
-          "n": 3
-        },
-        {
-          "name": "Mum damlası",
-          "m": 9,
-          "v": 10,
-          "color": "#f1dfa8",
-          "n": 3
-        },
-        {
-          "name": "Çakıl",
-          "m": 26,
-          "v": 10,
-          "color": "#8d8f93",
-          "n": 3
-        }
-      ],
-      "liquids": [
-        {
-          "name": "Su",
-          "m": 50,
-          "v": 50,
-          "color": "#37bfe0"
-        },
-        {
-          "name": "Alkol",
-          "m": 40,
-          "v": 50,
-          "color": "#b7a4e0"
-        },
-        {
-          "name": "Şeker şurubu",
-          "m": 70,
-          "v": 50,
-          "color": "#d98a4a"
-        }
-      ],
-      "why": "Alkol mumdan az yoğundur: mum batarken mantar yüzer.",
-      "rights": "original"
-    },
-    {
-      "id": "KV-04",
-      "levelId": "G06-02-17-L19",
-      "phase": "partial",
-      "kind": "sieve",
-      "name": "Asılı kalan kauçuk",
-      "cue": "Mum, kauçuk ve cam karışmış. Kepçe yalnız yüzeydekileri alır.",
-      "kinds": [
-        {
-          "name": "Mum damlası",
-          "m": 9,
-          "v": 10,
-          "color": "#f1dfa8",
-          "n": 3
-        },
-        {
-          "name": "Kauçuk parçası",
-          "m": 12,
-          "v": 10,
-          "color": "#3d4650",
-          "n": 3
-        },
-        {
-          "name": "Cam parçası",
-          "m": 25,
-          "v": 10,
-          "color": "#8fd3e8",
-          "n": 3
-        }
-      ],
-      "liquids": [
-        {
-          "name": "Su",
-          "m": 50,
-          "v": 50,
-          "color": "#37bfe0"
-        },
-        {
-          "name": "Tuzlu su",
-          "m": 60,
-          "v": 50,
-          "color": "#5fc9b8"
-        },
-        {
-          "name": "Şeker şurubu",
-          "m": 70,
-          "v": 50,
-          "color": "#d98a4a"
-        }
-      ],
-      "why": "Kauçuk tuzlu suda askıda kalır; yüzeye çıkması için sıvı ondan yoğun olmalı.",
-      "rights": "original"
-    },
-    {
-      "id": "KV-05",
-      "levelId": "G06-02-17-L19",
-      "phase": "partial",
-      "kind": "sieve",
-      "name": "Plastik atölyesi",
-      "cue": "İki plastik ve cam parçaları karışmış. Yoğunlukları birbirine yakın: dikkatli seç.",
-      "kinds": [
-        {
-          "name": "Plastik kapak",
-          "m": 11,
-          "v": 10,
-          "color": "#e0564c",
-          "n": 3
-        },
-        {
-          "name": "Akrilik boncuk",
-          "m": 13,
-          "v": 10,
-          "color": "#b35c8d",
-          "n": 3
-        },
-        {
-          "name": "Cam parçası",
-          "m": 25,
-          "v": 10,
-          "color": "#8fd3e8",
-          "n": 3
-        }
-      ],
-      "liquids": [
-        {
-          "name": "Su",
-          "m": 50,
-          "v": 50,
-          "color": "#37bfe0"
-        },
-        {
-          "name": "Tuzlu su",
-          "m": 60,
-          "v": 50,
-          "color": "#5fc9b8"
-        },
-        {
-          "name": "Şeker şurubu",
-          "m": 70,
-          "v": 50,
-          "color": "#d98a4a"
-        }
-      ],
-      "why": "Sıvının yoğunluğu iki plastiğin arasında olunca yalnız hafif olan yüzer.",
-      "rights": "original"
-    },
-    {
-      "id": "KV-06",
-      "levelId": "G06-02-17-L19",
-      "phase": "partial",
-      "kind": "sieve",
       "name": "İki döküm hakkı",
-      "cue": "Yalnız iki kez sıvı dökebilirsin ve her sürahi bir kez kullanılır. Hangi ikisi, hangi sırayla?",
+      "cue": "Yalnız iki kez sıvı dökebilirsin; her sürahi bir kez kullanılır. Hangi ikisi, hangi sırayla?",
       "kinds": [
         {
           "name": "Çam talaşı",
           "m": 5,
           "v": 10,
-          "color": "#e2b36b",
+          "color": "#c9864a",
           "n": 3
         },
         {
@@ -6443,25 +6273,25 @@
           "name": "Alkol",
           "m": 40,
           "v": 50,
-          "color": "#b7a4e0"
+          "color": "#9a63d8"
         },
         {
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
         },
         {
           "name": "Tuzlu su",
           "m": 60,
           "v": 50,
-          "color": "#5fc9b8"
+          "color": "#27b36a"
         },
         {
           "name": "Şeker şurubu",
           "m": 70,
           "v": 50,
-          "color": "#d98a4a"
+          "color": "#e07b1f"
         }
       ],
       "why": "İlk döküm yalnız en hafifi, ikinci döküm yalnız ortadakini yüzdürmeli.",
@@ -6470,72 +6300,12 @@
       "pours": 2
     },
     {
-      "id": "KV-07",
-      "levelId": "G06-02-17-L19",
-      "phase": "partial",
-      "kind": "sieve",
-      "name": "Dörtlü karışım",
-      "cue": "Dört tür birbirine girmiş. Kovada tek tür kalana kadar ayır.",
-      "kinds": [
-        {
-          "name": "Mantar",
-          "m": 2,
-          "v": 10,
-          "color": "#b98552",
-          "n": 3
-        },
-        {
-          "name": "Mum damlası",
-          "m": 9,
-          "v": 10,
-          "color": "#f1dfa8",
-          "n": 3
-        },
-        {
-          "name": "Plastik kapak",
-          "m": 11,
-          "v": 10,
-          "color": "#e0564c",
-          "n": 3
-        },
-        {
-          "name": "Cam parçası",
-          "m": 25,
-          "v": 10,
-          "color": "#8fd3e8",
-          "n": 3
-        }
-      ],
-      "liquids": [
-        {
-          "name": "Alkol",
-          "m": 40,
-          "v": 50,
-          "color": "#b7a4e0"
-        },
-        {
-          "name": "Su",
-          "m": 50,
-          "v": 50,
-          "color": "#37bfe0"
-        },
-        {
-          "name": "Tuzlu su",
-          "m": 60,
-          "v": 50,
-          "color": "#5fc9b8"
-        }
-      ],
-      "why": "Sıvılar az yoğundan çok yoğuna kullanılınca her turda bir tür yüzer.",
-      "rights": "original"
-    },
-    {
-      "id": "KV-08",
+      "id": "KV-04",
       "levelId": "G06-02-17-L19",
       "phase": "partial",
       "kind": "sieve",
       "name": "Tuz kaşığı",
-      "cue": "Elinde yalnız su ve tuz var. Her kaşık tuz, suyun 1 cm³’ünü 0,1 g ağırlaştırır.",
+      "cue": "Elinde yalnız su ve tuz var. Her kaşık tuz, suyun 1 cm³’ünü 0,1 g ağırlaştırır. Gereken sıvıyı kendin yap.",
       "kinds": [
         {
           "name": "Mum damlası",
@@ -6564,7 +6334,7 @@
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
         }
       ],
       "why": "Gerektiği kadar tuz eklenir: az tuz kimseyi kaldırmaz, fazla tuz ikisini birden kaldırır.",
@@ -6572,23 +6342,84 @@
       "salt": true
     },
     {
-      "id": "KV-09",
+      "id": "KV-05",
       "levelId": "G06-02-17-L19",
       "phase": "partial",
       "kind": "sieve",
-      "name": "Dar aralık",
-      "cue": "İki plastik boncuk neredeyse aynı yoğunlukta. Tuzlu suyu tam arada tut.",
+      "name": "Camı dipte bırak",
+      "cue": "Camlar kovada kalsın, ötekilerin hepsi TEK kepçede gelsin.",
       "kinds": [
         {
-          "name": "Sert plastik",
-          "m": 23,
-          "v": 20,
-          "color": "#2f9e8f",
+          "name": "Mum damlası",
+          "m": 9,
+          "v": 10,
+          "color": "#f1dfa8",
           "n": 3
         },
         {
-          "name": "Akrilik halka",
+          "name": "Plastik kapak",
+          "m": 11,
+          "v": 10,
+          "color": "#e0564c",
+          "n": 3
+        },
+        {
+          "name": "Cam parçası",
           "m": 25,
+          "v": 10,
+          "color": "#dff6ff",
+          "n": 3
+        }
+      ],
+      "liquids": [
+        {
+          "name": "Alkol",
+          "m": 40,
+          "v": 50,
+          "color": "#9a63d8"
+        },
+        {
+          "name": "Su",
+          "m": 50,
+          "v": 50,
+          "color": "#2f8fe0"
+        },
+        {
+          "name": "Tuzlu su",
+          "m": 60,
+          "v": 50,
+          "color": "#27b36a"
+        }
+      ],
+      "why": "Sıvı en yoğun “hafif” türden de yoğun, camdan az yoğun olunca cam dışındaki her şey yüzer.",
+      "rights": "original",
+      "keep": 2
+    },
+    {
+      "id": "KV-06",
+      "levelId": "G06-02-17-L19",
+      "phase": "partial",
+      "kind": "sieve",
+      "name": "İnatçı ikili",
+      "cue": "Ayırabildiğin türü al. Bu sıvılarla artık ayrılamıyorsa bunu söyle.",
+      "kinds": [
+        {
+          "name": "Çam talaşı",
+          "m": 5,
+          "v": 10,
+          "color": "#c9864a",
+          "n": 3
+        },
+        {
+          "name": "Plastik kapak",
+          "m": 11,
+          "v": 10,
+          "color": "#e0564c",
+          "n": 3
+        },
+        {
+          "name": "Akrilik boncuk",
+          "m": 23,
           "v": 20,
           "color": "#b35c8d",
           "n": 3
@@ -6596,26 +6427,91 @@
       ],
       "liquids": [
         {
+          "name": "Alkol",
+          "m": 40,
+          "v": 50,
+          "color": "#9a63d8"
+        },
+        {
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
+        },
+        {
+          "name": "Tuzlu su",
+          "m": 60,
+          "v": 50,
+          "color": "#27b36a"
         }
       ],
-      "why": "Sıvı iki boncuğun yoğunluğu arasındayken yalnız hafif olan yüzer.",
-      "rights": "original",
-      "salt": true
+      "why": "İki türün yoğunluğu arasına giren sıvı yoksa bu yöntemle ayrılamazlar.",
+      "rights": "original"
     },
     {
-      "id": "KV-10",
+      "id": "KV-07",
       "levelId": "G06-02-17-L19",
       "phase": "partial",
       "kind": "sieve",
-      "name": "Hafifler karışımı",
-      "cue": "Üçü de suda yüzüyor. Onları ayırmak için sudan az yoğun sıvılar gerek.",
+      "name": "Dökmeden bil",
+      "cue": "Sürahi dökülmeden söyle: bu sıvıda hangileri yüzeye çıkacak? Onları yukarı kaldır.",
       "kinds": [
         {
-          "name": "Meşe palamudu maketi",
+          "name": "Çam talaşı",
+          "m": 5,
+          "v": 10,
+          "color": "#c9864a",
+          "n": 3
+        },
+        {
+          "name": "Mum damlası",
+          "m": 9,
+          "v": 10,
+          "color": "#f1dfa8",
+          "n": 3
+        },
+        {
+          "name": "Kauçuk parçası",
+          "m": 12,
+          "v": 10,
+          "color": "#3d4650",
+          "n": 3
+        }
+      ],
+      "liquids": [
+        {
+          "name": "Tuzlu su",
+          "m": 60,
+          "v": 50,
+          "color": "#27b36a"
+        },
+        {
+          "name": "Alkol",
+          "m": 40,
+          "v": 50,
+          "color": "#9a63d8"
+        },
+        {
+          "name": "Şeker şurubu",
+          "m": 70,
+          "v": 50,
+          "color": "#e07b1f"
+        }
+      ],
+      "why": "Yalnız sıvıdan az yoğun olan yüzeye çıkar; eşit yoğunluktaki ortada kalır.",
+      "rights": "original",
+      "way": "spick"
+    },
+    {
+      "id": "KV-08",
+      "levelId": "G06-02-17-L19",
+      "phase": "partial",
+      "kind": "sieve",
+      "name": "Arkadaşın planı",
+      "cue": "Arkadaşın sürahileri sıraya dizdi. Dökmeden incele: ilk hangi döküm karışımı bozacak?",
+      "kinds": [
+        {
+          "name": "Meşe maketi",
           "m": 7,
           "v": 10,
           "color": "#8a5a30",
@@ -6625,21 +6521,14 @@
           "name": "Buz taklidi",
           "m": 17,
           "v": 20,
-          "color": "#cfeaf2",
+          "color": "#dff6ff",
           "n": 3
         },
         {
           "name": "Balmumu topağı",
           "m": 19,
           "v": 20,
-          "color": "#e8c46a",
-          "n": 3
-        },
-        {
-          "name": "Cam parçası",
-          "m": 25,
-          "v": 10,
-          "color": "#8fd3e8",
+          "color": "#e8a33a",
           "n": 3
         }
       ],
@@ -6648,23 +6537,41 @@
           "name": "Alkol",
           "m": 40,
           "v": 50,
-          "color": "#b7a4e0"
+          "color": "#9a63d8"
         },
         {
           "name": "Zeytinyağı",
-          "m": 46,
+          "m": 45,
           "v": 50,
-          "color": "#e0c23a"
+          "color": "#d9c21f"
         },
         {
           "name": "Su",
           "m": 50,
           "v": 50,
-          "color": "#37bfe0"
+          "color": "#2f8fe0"
         }
       ],
-      "why": "Her sıvı yalnız kendisinden az yoğun olanı yüzdürür.",
-      "rights": "original"
+      "why": "Her dökümde kalan türlerden yalnız biri yüzeye çıkmalı.",
+      "rights": "original",
+      "way": "splan",
+      "plans": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
     }
   ]
 }

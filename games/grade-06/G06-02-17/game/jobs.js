@@ -31,44 +31,82 @@
   // L13: çocuğun yazdığı değer gerçek silindirde/tankta denenir; tutmuyorsa gözle görülür.
   const fits = (s, q) => q.cell === 'place' ? s.job.fix === q.fix : Math.abs(s.job.fix - q.fix) < .006;
 
-  // L18: kutu = gövde + (varsa) sabit yük + yuvalardaki modüller.
-  const boxOf = (s, q) => s.job.box || q.start || [];
+  // L18: kutu = gövde (+ varsa yük) + takılan modüller. “İndirmeden bil” görevinde kutu hazır gelir ve sırayla değişir.
+  const sets = q => [q.start, ...(q.more || [])];
+  const boxOf = (s, q) => q.way === 'bpredict' ? sets(q)[(s.job.set || 0) % sets(q).length] : s.job.box || q.start || [];
   const boxSum = (q, list) => list.reduce((a, i) => ({ m: a.m + q.parts[i].m, v: a.v + q.parts[i].v }), { m: q.base.m + (q.cargo?.m || 0), v: q.base.v + (q.cargo?.v || 0) });
   const boxMeets = (q, o) => inLiquid(o, q.liquid) === q.goal && (!q.also || inLiquid(o, q.also.liquid) === q.also.goal);
   const count = (list, i) => list.filter(x => x === i).length;
-  // Hedefi sağlayan, şimdiki kutuya en yakın modül kümesi (çözüm yolu ve denetim için).
-  function boxGoal(s, q) {
-    const now = boxOf(s, q), tops = q.parts.map((p, i) => q.only === 'remove' ? count(q.start, i) : p.n);
-    let best = null;
+  // Kutudaki dizilim: aynı modüller yan yana, eni hacmiyle orantılı (10 cm³ = 0,3). Sahne ve düğmeler aynı yerleri kullanır.
+  const wide = p => p.mat === 'water' ? .2 : .03 * p.v;
+  function layout(q, list) {
+    let x = -list.reduce((a, i) => a + wide(q.parts[i]), 0) / 2;
+    return [...new Set(list)].sort().map(i => { const n = count(list, i), from = x; x += n * wide(q.parts[i]); return { i, n, from, to: x }; });
+  }
+  // Kurulabilecek bütün modül kümeleri; “tek değişiklik” görevinde yalnız bir ekleme ya da çıkarma.
+  function builds(q) {
+    const out = [], tops = q.parts.map((p, i) => q.only === 'remove' ? count(q.start, i) : p.n);
     const walk = (list, from) => {
-      if (boxMeets(q, boxSum(q, list))) {
-        const off = q.parts.reduce((a, p, i) => a + Math.abs(count(list, i) - count(now, i)), 0);
-        if (!best || off < best.off) best = { list: [...list], off };
-      }
+      out.push([...list]);
       if (list.length < q.slots) for (let i = from; i < q.parts.length; i++) if (count(list, i) < tops[i]) walk([...list, i], i);
     };
     walk([], 0);
-    return best.list;
+    const off = list => q.parts.reduce((a, p, i) => a + Math.abs(count(list, i) - count(q.start || [], i)), 0);
+    return q.oneChange ? out.filter(l => off(l) <= 1) : out;
+  }
+  // “En hafif” / “en küçük” istenen görevlerde hedefi sağlayan kutular arasındaki en küçük değer.
+  const least = q => Math.min(...builds(q).map(l => boxSum(q, l)).filter(o => boxMeets(q, o)).map(o => o[q.least]));
+  const boxOk = (q, o) => boxMeets(q, o) && (!q.least || o[q.least] === least(q));
+  // Hedefi sağlayan, şimdiki kutuya en yakın modül kümesi (çözüm yolu ve denetim için).
+  function boxGoal(s, q) {
+    const now = boxOf(s, q), off = list => q.parts.reduce((a, p, i) => a + Math.abs(count(list, i) - count(now, i)), 0);
+    return builds(q).filter(l => boxOk(q, boxSum(q, l))).sort((a, b) => off(a) - off(b))[0];
   }
   // L19: kovadaki sıvı (tuz kaşığı 1 cm³’ü 0,1 g ağırlaştırır) ve içinde kalan türler.
-  const sieveLiquid = (s, q) => s.job.liq == null ? null : s.job.salt ? { name: 'Tuzlu su', m: 10 + s.job.salt, v: 10, color: '#5fc9b8' } : q.liquids[s.job.liq];
+  const salty = n => ({ name: 'Tuzlu su', m: 10 + n, v: 10, color: '#27b36a' });
+  const sieveLiquid = (s, q) => s.job.liq == null ? null : s.job.salt ? salty(s.job.salt) : q.liquids[s.job.liq];
   const left = (s, q) => q.kinds.map((k, i) => i).filter(i => !(s.job.out || []).includes(i));
   const floating = (q, list, l) => list.filter(i => inLiquid(q.kinds[i], l) === 'float');
+  const lightest = (q, list) => list.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
+  // Bu sıvılardan biri (tuzlu karışımlar dahil) kalanları ikiye ayırabiliyor mu?
+  const separable = (q, rest) => [...q.liquids, ...(q.salt ? [1, 2, 3, 4, 5].map(salty) : [])].some(l => { const up = floating(q, rest, l).length; return up > 0 && up < rest.length; });
+  // Tek kepçede istenen küme: genelde yalnız en hafif tür; “dipte bırak” görevinde o tür dışındaki her şey.
+  const wanted = (q, rest, up) => q.keep === undefined ? up.length === 1 : up.length === rest.length - 1 && !up.includes(q.keep);
+  // Arkadaşın planında karışımı bozan ilk döküm (yoksa plan tutar).
+  function planFail(q, plan) {
+    let rest = q.kinds.map((k, i) => i);
+    for (let n = 0; n < plan.length; n++) { const up = floating(q, rest, q.liquids[plan[n]]); if (up.length !== 1) return n; rest = rest.filter(i => i !== up[0]); }
+    return 'ok';
+  }
+  const planOf = (s, q) => q.plans[(s.job.set || 0) % q.plans.length];
+  // “Dökmeden bil”: sırayla değişen sıvı.
+  const askOf = (s, q) => q.liquids[(s.job.set || 0) % q.liquids.length];
 
   const JOBS = {
     box: {
       seq: ['bbuild', 'blabel', 'observe'],
       actions(s, q) {
+        if (s.step === 'bpredict') return ['flag-float', 'flag-stay', 'flag-sink', ...(s.flag ? ['let'] : [])];
         const box = boxOf(s, q);
         if (s.step === 'blabel') return [...pad, ...(s.input ? ['check'] : []), 'open'];
-        return [...(q.only === 'remove' || box.length >= q.slots ? [] : q.parts.map((p, i) => count(box, i) < p.n ? 'part-' + i : null).filter(Boolean)),
-          ...box.map((x, k) => 'take-' + k), ...(s.job.changed ? ['seal'] : []), ...(s.job.box ? ['redo'] : [])];
+        const locked = q.oneChange && s.job.box;
+        return [...(locked || q.only === 'remove' || box.length >= q.slots ? [] : q.parts.map((p, i) => count(box, i) < p.n ? 'part-' + i : null).filter(Boolean)),
+          ...(locked ? [] : [...new Set(box)].sort().map(i => 'take-' + i)), ...(s.job.changed ? ['seal'] : []), ...(s.job.box ? ['redo'] : [])];
       },
       apply(s, q, k, ctx) {
         const [a, b] = k.split('-'), box = boxOf(s, q);
+        if (s.step === 'bpredict') {
+          if (a === 'flag') { s.flag = b; s.job.seen = null; return true; }
+          if (k !== 'let' || !s.flag) return false;
+          const sum = boxSum(q, box), r = inLiquid(sum, q.liquid);
+          s.job.seen = { box, ...sum, r, guess: s.flag };
+          if (ctx.check('bpredict', s.flag, s.flag === r ? null : 'E_BOX_PREDICT')) ctx.advance();
+          else { s.job.set = (s.job.set || 0) + 1; s.flag = null; }
+          return true;
+        }
         if (s.step === 'bbuild') {
           if (a === 'part') { s.job.box = [...box, Number(b)]; s.job.changed = true; s.job.test = null; return true; }
-          if (a === 'take') { s.job.box = box.filter((x, i) => i !== Number(b)); s.job.changed = true; s.job.test = null; return true; }
+          if (a === 'take') { const at = box.lastIndexOf(Number(b)); s.job.box = box.filter((x, k) => k !== at); s.job.changed = true; s.job.test = null; return true; }
           if (k === 'redo') { s.job = {}; return true; }
           if (k === 'seal' && s.job.changed) { s.step = 'blabel'; s.job.field = 0; s.job.miss = 0; s.input = ''; return true; }
           return false;
@@ -81,51 +119,91 @@
         if (Math.abs(num(s.input) - (field ? sum.v : sum.m)) > .006) { s.job.miss++; s.err = 'E_BOX_LABEL'; s.input = ''; return true; }
         s.input = ''; s.job.miss = 0;
         if (!field) { s.job.field = 1; return true; }
-        const r = inLiquid(sum, q.liquid), r2 = q.also && inLiquid(sum, q.also.liquid), ok = boxMeets(q, sum);
+        const r = inLiquid(sum, q.liquid), r2 = q.also && inLiquid(sum, q.also.liquid), meets = boxMeets(q, sum);
         const rank = { float: 0, stay: 1, sink: 2 };
         s.job.test = { ...sum, r, r2 }; s.job.changed = false;
-        if (ctx.check('box', sum.m + ' g / ' + sum.v + ' cm³', ok ? null : q.also ? 'E_BOX_BETWEEN' : rank[r] > rank[q.goal] ? 'E_BOX_HEAVY' : 'E_BOX_LIGHT')) ctx.advance();
+        const code = boxOk(q, sum) ? null : meets ? 'E_BOX_NOTLEAST' : q.also ? 'E_BOX_BETWEEN' : rank[r] > rank[q.goal] ? 'E_BOX_HEAVY' : 'E_BOX_LIGHT';
+        if (ctx.check('box', sum.m + ' g / ' + sum.v + ' cm³', code)) ctx.advance();
         else s.step = 'bbuild';
         return true;
       },
       good(s, q) {
         const sum = boxSum(q, boxOf(s, q));
+        if (s.step === 'bpredict') { const r = inLiquid(sum, q.liquid); return s.flag === r ? 'let' : 'flag-' + r; }
         if (s.step === 'blabel') return typed(s, show(s.job.field ? sum.v : sum.m));
         const want = boxGoal(s, q), box = boxOf(s, q);
         const extra = box.findIndex((x, k) => count(box.slice(0, k + 1), x) > count(want, x));
-        if (extra >= 0) return 'take-' + extra;
         const missing = want.find((x, k) => count(want.slice(0, k + 1), x) > count(box, x));
-        return missing !== undefined ? 'part-' + missing : s.job.changed ? 'seal' : box.length ? 'take-0' : 'part-0';
+        if (q.oneChange && s.job.box && (extra >= 0 || missing !== undefined)) return 'redo';
+        if (extra >= 0) return 'take-' + box[extra];
+        return missing !== undefined ? 'part-' + missing : s.job.changed ? 'seal' : box.length ? 'take-' + box[0] : 'part-0';
       }
     },
     sieve: {
       seq: ['sieve', 'observe'],
       actions(s, q) {
+        if (s.step === 'spick') return [...q.kinds.map((k, i) => 'kind-' + i), 'pour'];
+        if (s.step === 'splan') return [...planOf(s, q).map((x, n) => 'step-' + n), 'step-ok'];
         const used = s.job.used || [], full = q.pours && used.length >= q.pours;
         return [...(full ? [] : q.liquids.map((x, i) => q.once && used.includes(i) ? null : 'jug-' + i).filter(Boolean)),
-          ...(q.salt && s.job.liq === 0 && (s.job.salt || 0) < 5 ? ['salt'] : []), ...(s.job.liq != null ? ['skim'] : []), ...(q.once && used.length ? ['redo'] : [])];
+          ...(q.salt && s.job.liq === 0 && (s.job.salt || 0) < 5 ? ['salt'] : []), ...(s.job.liq != null ? ['skim'] : []), 'cannot', ...(q.once && used.length ? ['redo'] : [])];
       },
       apply(s, q, k, ctx) {
         const [a, b] = k.split('-');
+        if (s.step === 'spick') {
+          if (a === 'kind') { const i = Number(b), p = s.job.picked || []; s.job.picked = p.includes(i) ? p.filter(x => x !== i) : [...p, i]; s.job.seen = null; return true; }
+          if (k !== 'pour') return false;
+          const l = askOf(s, q), picked = s.job.picked || [], up = floating(q, q.kinds.map((x, i) => i), l);
+          const miss = q.kinds.map((x, i) => i).find(i => picked.includes(i) !== up.includes(i));
+          s.job.seen = { set: s.job.set || 0, up, picked }; s.job.bad = miss ?? null;
+          if (ctx.check('spick', l.name + ' → ' + (picked.map(i => q.kinds[i].name).join(' + ') || 'hiçbiri'), miss === undefined ? null : 'E_SIEVE_PREDICT')) ctx.advance();
+          else { s.job.set = (s.job.set || 0) + 1; s.job.picked = []; }
+          return true;
+        }
+        if (s.step === 'splan') {
+          if (a !== 'step') return false;
+          const plan = planOf(s, q), fail = planFail(q, plan), said = b === 'ok' ? 'ok' : Number(b);
+          s.job.seen = { set: s.job.set || 0, plan, fail, said };
+          let rest = q.kinds.map((x, i) => i);
+          for (let n = 0; n < (fail === 'ok' ? plan.length : fail); n++) rest = rest.filter(i => !floating(q, rest, q.liquids[plan[n]]).includes(i));
+          s.job.bad = fail === 'ok' ? rest[0] ?? lightest(q, q.kinds.map((x, i) => i)) : lightest(q, rest);
+          if (ctx.check('splan', String(b), said === fail ? null : 'E_SIEVE_PLAN')) ctx.advance();
+          else s.job.set = (s.job.set || 0) + 1;
+          return true;
+        }
         if (a === 'jug') { s.job.liq = Number(b); s.job.salt = 0; s.job.used = [...(s.job.used || []), Number(b)]; s.job.last = null; return true; }
         if (k === 'salt') { s.job.salt = (s.job.salt || 0) + 1; s.job.last = null; return true; }
         if (k === 'redo') { s.job = { out: s.job.out }; return true; }
+        const rest = left(s, q);
+        if (k === 'cannot') {
+          const ok = !separable(q, rest);
+          s.job.bad = ok ? null : lightest(q, rest); s.job.said = ok;
+          if (ctx.check('sieve', 'bu sıvılarla ayrılamaz', ok ? null : 'E_SIEVE_CAN')) ctx.advance();
+          return true;
+        }
         if (k !== 'skim' || s.job.liq == null) return false;
-        const l = sieveLiquid(s, q), rest = left(s, q), up = floating(q, rest, l), ok = up.length === 1;
+        const l = sieveLiquid(s, q), up = floating(q, rest, l), ok = wanted(q, rest, up);
         // Yanlış kepçede karışan parçalar kovaya geri döner; tek sorulacak tür, karışan ya da kalkmayan türdür.
-        s.job.bad = ok ? null : up.length ? up[up.length - 1] : rest.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
-        s.job.last = up.length;
-        if (ok) s.job.out = [...(s.job.out || []), up[0]];
+        s.job.bad = ok ? null : q.keep !== undefined ? (up.includes(q.keep) ? q.keep : lightest(q, rest.filter(i => i !== q.keep && !up.includes(i)))) : up.length ? up[up.length - 1] : lightest(q, rest);
+        s.job.last = up.length; s.job.tried = { n: (s.job.tried?.n || 0) + 1, up, liq: s.job.liq, ok };
+        if (ok) s.job.out = [...(s.job.out || []), ...up];
         else if (q.once) { s.job.liq = null; s.job.used = []; }
-        if (ctx.check('sieve', l.name + ' → ' + (up.map(i => q.kinds[i].name).join(' + ') || 'boş'), ok ? null : up.length ? 'E_SIEVE_MIX' : 'E_SIEVE_NONE') && left(s, q).length === 1) ctx.advance();
+        const code = ok ? null : q.keep !== undefined ? 'E_SIEVE_KEEP' : up.length ? 'E_SIEVE_MIX' : 'E_SIEVE_NONE';
+        if (ctx.check('sieve', l.name + ' → ' + (up.map(i => q.kinds[i].name).join(' + ') || 'boş'), code) && left(s, q).length === 1) ctx.advance();
         return true;
       },
       good(s, q) {
-        const rest = left(s, q), want = rest.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
-        const only = l => { const up = floating(q, rest, l); return up.length === 1 && up[0] === want; };
-        const used = s.job.used || [], l = sieveLiquid(s, q);
-        if (l && only(l)) return 'skim';
-        const jug = q.liquids.findIndex((x, i) => (!q.once || !used.includes(i)) && only(x));
+        if (s.step === 'spick') {
+          const up = floating(q, q.kinds.map((x, i) => i), askOf(s, q)), picked = s.job.picked || [];
+          const i = q.kinds.map((x, n) => n).find(n => picked.includes(n) !== up.includes(n));
+          return i === undefined ? 'pour' : 'kind-' + i;
+        }
+        if (s.step === 'splan') return 'step-' + planFail(q, planOf(s, q));
+        const rest = left(s, q), want = lightest(q, rest), used = s.job.used || [], l = sieveLiquid(s, q);
+        if (!separable(q, rest)) return 'cannot';
+        const fits = l => { const up = floating(q, rest, l); return wanted(q, rest, up) && (q.keep !== undefined || up[0] === want); };
+        if (l && fits(l)) return 'skim';
+        const jug = q.liquids.findIndex((x, i) => (!q.once || !used.includes(i)) && fits(x));
         if (jug >= 0 && (!q.pours || used.length < q.pours)) return 'jug-' + jug;
         if (q.salt) return s.job.liq === 0 ? 'salt' : 'jug-0';
         return 'redo';
@@ -335,11 +413,11 @@
   const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tpush', E_TOOL_ROD: 'tpush', E_TOOL_READ: 'tread',
     E_AUDIT_ROW: 'arow', E_AUDIT_CELL: 'acell', E_AUDIT_FIX: 'afix', E_INVERSE: 'build', E_TABLE_ROW: 'build', E_LOAD: 'build',
     E_EQUAL_VOL: 'fill', E_LINE: 'fill', E_EQ_FLIP: 'erank', E_EQ_ORDER: 'erank', E_AMOUNT: 'eplace',
-    E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve',
+    E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_BOX_NOTLEAST: 'bbuild', E_BOX_PREDICT: 'bpredict', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve', E_SIEVE_KEEP: 'sieve', E_SIEVE_CAN: 'sieve', E_SIEVE_PREDICT: 'spick', E_SIEVE_PLAN: 'splan',
     E_SITE_WATER: 's0', E_SITE_LAST: 's0', E_SITE: 's0',
     E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_DROP_UP: 'drop', E_DROP_DOWN: 'drop', E_MEB: 'meb' };
   const own = {};
   for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
-    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', sieve: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
-  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, sieveLiquid, left, floating };
+    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', bpredict: 'L18', sieve: 'L19', spick: 'L19', splan: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
+  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, boxOk, sieveLiquid, left, floating, planOf, askOf, separable, layout, wide };
 })();

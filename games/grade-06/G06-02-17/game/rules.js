@@ -42,7 +42,8 @@
     versus: ['pick', 'claim', 'weigh', 'balance', 'immerse', 'match', 'verdict', 'release', 'observe'],
     vsheet: ['verdict', 'method', 'observe'],
     load: ['load', 'observe'],
-    quick: ['read', 'verdict']
+    quick: ['read', 'verdict'],
+    bpredict: ['bpredict', 'observe'], spick: ['spick', 'observe'], splan: ['splan', 'observe'] // L18–L19: indirmeden ya da dökmeden karar
   };
   const seqOf = s => WAYS[s.way] || SEQ[task(s).kind];
   const BLOCKS = [50, 20, 10, 5, 2], LOAD = [10, 5, 2, 1], CUP = [50, 10], SAND = [20, 10, 5], HULLS = [40, 60, 80, 100, 120];
@@ -108,7 +109,9 @@
       // Tekrar gelişte aynı görevler dönmesin: az görülen takım gelir (eşitse birinci).
       const sets = [1, 2].map(n => l.pool.filter(id => (byId[id].set || 1) === n)).filter(x => x.length);
       sets.sort((a, b) => sum(a.map(id => s.seen?.[id] || 0)) - sum(b.map(id => s.seen?.[id] || 0)));
-      s.queue = l.fresh ? unseenFirst(s, l.pool).slice(0, l.count) : [...sets[0]]; s.spare = [];
+      // Görülmemiş görev varken görülen geri gelmez: son turda yalnız kalanlar sorulur (tek görev kalırsa iki).
+      const rest = unseen(s, li), n = l.fresh && l.kind !== 'meb' && rest && rest < l.count ? Math.max(2, rest) : l.count;
+      s.queue = l.fresh ? unseenFirst(s, l.pool).slice(0, n) : [...sets[0]]; s.spare = [];
     }
     s.round[l.id] = round + 1;
     s.unlocked = Math.max(s.unlocked, li);
@@ -227,7 +230,7 @@
     event(s, 'level_completed', { phase: l.phase, tasksTotal: s.levelRecords.length,
       tasksCorrect: s.levelRecords.filter(r => r.clean).length, tasksIndependentCorrect: good });
     if (!s.parts.includes(l.id)) s.parts.push(l.id);
-    const starred = l.measured ? good >= 2 : s.levelRecords.filter(r => r.clean && !r.hinted && r.fresh !== false).length >= l.need;
+    const starred = l.measured ? good >= 2 : s.levelRecords.filter(r => r.clean && !r.hinted && r.fresh !== false).length >= (l.fresh && s.queue.length < l.count ? Math.ceil(s.queue.length * .75) : l.need);
     if (starred) s.passed[l.id] = true;
     s.port = true; s.err = null; s.help = false;
   }
@@ -247,7 +250,8 @@
       case 'drop': case 'drop2': return of(s.job.fell);
       case 'bath': return of(s.err === 'E_BATH_FIRST' ? q.a : q.b);
       case 'third': return of(q.c);
-      case 'sieve': return of(q.kinds[s.job.bad]);
+      case 'sieve': case 'spick': case 'splan': return s.job.bad == null ? null : of(q.kinds[s.job.bad]);
+      case 'bpredict': return of(window.SINK_JOBS.boxSum(q, s.job.seen.box), 'kutunun tamamı');
       case 'atest': return q.cell === 'place' ? { name: q.rows[q.row].name, m: q.m, v: q.v } : null;
       case 's0': case 's1': case 's2': return { ...of(q.objects[Number(step[1])]), advance: true };
       case 'shape': return { name: q.name, mass: boatMass(s) };

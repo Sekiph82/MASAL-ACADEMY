@@ -154,7 +154,7 @@ export function createBench(env) {
     });
   }
 
-  const jobs = createJobs3d({ mesh, rim, lathe, material, group, tag, pick, slide, scrap, root, P, BENCH, TOP, MID, FLOOR, CX, CZ });
+  const jobs = createJobs3d({ reduce, mesh, rim, lathe, material, group, tag, pick, slide, scrap, root, P, BENCH, TOP, MID, FLOOR, CX, CZ });
   const BUILD = { cut: buildCut, sort: buildSort, layer: buildLayer, proof: buildProof, ...Object.fromEntries(Object.entries(jobs.BUILD).map(([k, f]) => [k, () => f(q)])) };
   const UPDATE = { cut: updateCut, sort: updateSort, layer: updateLayer, proof: updateProof, ...Object.fromEntries(Object.entries(jobs.UPDATE).map(([k, f]) => [k, () => f(station, state, q)])) };
   const S = (x, y, z, w, h, p, a) => ({ x, y, z, w, h, p, a });
@@ -185,6 +185,7 @@ export function createBench(env) {
     if (!station) return;
     if (q.kind === 'sort' && state.err && now - since > 900) updateSort();
     const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 7);
+    station.animate?.(now, Math.min(.1, dt));
     root.traverse(o => { if (o.userData.to && !(o.userData.hold > now)) o.position.lerp(o.userData.to, k); });
     if (sim && sinker) {
       if (!reduce.matches) for (let i = 0; i < 6; i++) stepSim(sim, Math.min(.05, dt) / 6);
@@ -198,12 +199,12 @@ export function createBench(env) {
   function carry(ray) {
     if (!grip) return;
     const p = onPlane(ray, grip.mesh.position.z);
-    if (p) { grip.mesh.userData.hold = Infinity; grip.mesh.position.x = p.x; grip.mesh.position.y = Math.max(BENCH, p.y - .2); }
+    if (p) { grip.mesh.userData.hold = Infinity; const at = grip.mesh.parent.worldToLocal(new T.Vector3(p.x, Math.max(BENCH, p.y - .2), grip.mesh.position.z)); grip.mesh.position.x = at.x; grip.mesh.position.y = at.y; }
   }
   // still: yerinden oynatmadan dokunuş.
   function release(ray, still) {
     if (!grip) return null;
-    const c = grip, o = c.over, p = still ? null : onPlane(ray, o.z); grip = null; c.mesh.userData.hold = 0;
+    const c = grip, o = c.over, p = still ? null : onPlane(ray, o.z); grip = null; c.mesh.userData.hold = 0; c.mesh.userData.to = c.home.clone(); if (reduce.matches) c.mesh.position.copy(c.home);
     if (still) return c.act;
     const inside = !!p && Math.abs(p.x - o.x) <= o.w && p.y >= o.y0 && p.y <= o.y1;
     return inside === c.inside ? c.act : null;

@@ -1,7 +1,7 @@
 // L12–L17 ve MEB masasının ekranı. Karar jobs.js’tedir; burada yalnız panel, dünyadaki düğmeler ve Ada’nın cümlesi.
 const SHORT = ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'atest', 'build', 'fill', 'erank', 'bath', 'drop', 'drop2'];
 window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flags, keypad, fmt, next, bridge, rerender, mebbox, flat, pin }) => {
-  const { fills, total, piece, doubled, beadsOf, fits, boxOf, boxSum, sieveLiquid, left } = window.SINK_JOBS;
+  const { fills, total, piece, doubled, beadsOf, fits, boxOf, boxSum, sieveLiquid, left, layout, planOf, askOf } = window.SINK_JOBS;
   const chip = (s, id, txt, key, on) => { const e = spot(btn(hot, id, txt, 'chip soft' + (on ? ' picked' : '')), key); if (on !== undefined) e.setAttribute('aria-pressed', String(on)); return e; };
   const act = (id, txt, key) => spot(btn(hot, id, txt, 'chip go'), key);
   const ledgerHead = () => ['#', 'm · g', t('span') + ' · cm³', 'V', 'g/cm³', t('cell-place')];
@@ -179,6 +179,9 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
       if (s.sel !== null) act('pour', t('pourBath'), 'pour0');
     },
     bbuild: (s, q) => boxPanel(s, q),
+    bpredict: (s, q) => boxPanel(s, q),
+    spick: (s, q) => sievePanel(s, q),
+    splan: (s, q) => sievePanel(s, q),
     blabel: (s, q) => boxPanel(s, q),
     sieve: (s, q) => sievePanel(s, q),
     s0: (s, q) => sitePanel(s, q),
@@ -200,39 +203,55 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
       btn(work, 'skip', t('mebSkip'), c.state === 'ready' ? '' : 'primary');
     }
   };
-  // L18: kutu sahnede kurulur; toplam, etiket yazılana kadar hiçbir yerde görünmez.
-  const gd = (name, m, v) => [name, m, v];
+  // L18–L19: sayılar sahnedeki parçaların, teknelerin ve sürahilerin üstündedir; panel yalnız soruyu ve düğmeleri taşır.
+  function at(e, x, y, z, fx, fy) { pin(e, x, y, z); e.flat = [fx, fy]; return e; }
   function boxPanel(s, q) {
-    const box = boxOf(s, q), labelling = s.step === 'blabel', l = q.liquid;
-    if (!labelling) el(work, 'p', t(q.also ? 'boxGoalTwo' : 'boxGoal-' + q.goal, { liquid: l.name, m: l.m, v: l.v, other: q.also?.liquid.name, om: q.also?.liquid.m, ov: q.also?.liquid.v }), 'state');
-    const inside = [gd(t('shell'), q.base.m, q.base.v), ...(q.cargo ? [gd(q.cargo.name, q.cargo.m, q.cargo.v)] : []), ...box.map(i => gd(q.parts[i].name, q.parts[i].m, q.parts[i].v))];
-    if (labelling) {
-      grid([t('inBox'), 'g', 'cm³'], inside.map(r => [r]));
+    const box = boxOf(s, q), l = q.liquid, goal = () => el(work, 'p', t(q.also ? 'boxGoalTwo' : 'boxGoal-' + q.goal, { liquid: l.name, other: q.also?.liquid.name }), 'state');
+    if (s.step === 'bpredict') {
+      el(work, 'p', t('boxPredict', { liquid: l.name }), 'state');
+      [['float', 2.02, .34], ['stay', 1.46, .48], ['sink', .9, .62]].forEach(([k, y, fy]) => { const e = at(btn(hot, 'flag-' + k, t('at-' + k), 'chip soft' + (s.flag === k ? ' picked' : '')), .02, y, .3, .72, fy); e.setAttribute('aria-pressed', String(s.flag === k)); });
+      if (legal('let')) btn(work, 'let', t('lowerBox'), 'primary'); else el(work, 'p', t('predictHow'), 'state');
+      return;
+    }
+    if (s.step === 'blabel') {
       // Yazım tutmazsa: ilk adım (Ada söyler), sonra toplama işlemi, sonra sonuç.
-      const add = inside.map(r => r[s.job.field ? 2 : 1]).join(' + '), sum = boxSum(q, box)[s.job.field ? 'v' : 'm'];
-      if (s.job.miss > 1) el(work, 'p', add + (s.job.miss > 2 ? ' = ' + sum : ''), 'state');
+      const rows = [q.base, ...(q.cargo ? [q.cargo] : []), ...box.map(i => q.parts[i])], key = s.job.field ? 'v' : 'm';
+      if (s.job.miss > 1) el(work, 'p', rows.map(r => r[key]).join(' + ') + (s.job.miss > 2 ? ' = ' + boxSum(q, box)[key] : ''), 'state');
       el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: t(s.job.field ? 'labelV' : 'labelM') + ' ' + (s.input || '…') + (s.job.field ? ' cm³' : ' g') }));
       keypad(); btn(work, 'open', t('openBox'));
       return;
     }
-    grid([t('module'), 'g', 'cm³'], q.parts.map((p, i) => [gd(p.name, p.m, p.v), box.filter(x => x === i).length >= p.n ? 'done' : '']));
-    grid([t('inBox'), 'g', 'cm³'], inside.map(r => [r]));
+    goal();
     const last = s.job.test;
     if (last) lines([[t('lastTry'), last.m + ' g ÷ ' + last.v + ' cm³ = ' + fmt(last.m / last.v)], [l.name, t(last.r)], ...(q.also ? [[q.also.liquid.name, t(last.r2)]] : [])], 'pan thin');
     q.parts.forEach((p, i) => chip(s, 'part-' + i, p.name, 'part' + i).point[4] = 1);
-    box.forEach((x, k) => chip(s, 'take-' + k, '✕ ' + (k + 1), 'in' + k));
-    if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t('boxHow', { n: q.slots }), 'state');
+    layout(q, box).forEach((g, n) => { if (!legal('take-' + g.i)) return; const mid = (g.from + g.to) / 2, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + mid, n % 2 ? 2.7 : 2.35, -.75, .27 + mid * .13, .3); e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
+    if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t(q.oneChange ? (s.job.box ? 'oneDone' : 'oneHow') : q.only === 'remove' ? 'removeHow' : 'boxHow', { n: q.slots }), 'state');
     if (legal('redo')) btn(work, 'redo', t('redoBox'));
   }
   function sievePanel(s, q) {
-    const rest = left(s, q), l = sieveLiquid(s, q), used = s.job.used || [];
-    grid([t('kind'), 'g', 'cm³'], q.kinds.map((k, i) => [gd(k.name, k.m, k.v), rest.includes(i) ? '' : 'done']));
-    grid([t('liquid'), 'g', 'cm³'], q.liquids.map((x, i) => [gd(x.name, x.m, x.v), s.job.liq === i && !s.job.salt ? 'held' : '']));
-    lines([[t('inBucket'), l ? l.name + (s.job.salt ? ' · ' + l.m + ' g / ' + l.v + ' cm³' : '') : t('nothing')]], 'pan thin');
+    if (s.step === 'spick') {
+      el(work, 'p', t('pickAsk', { liquid: askOf(s, q).name }), 'state');
+      q.kinds.forEach((k, i) => { const on = (s.job.picked || []).includes(i); chip(s, 'kind-' + i, k.name, 'kind' + i, on).point[4] = 1; });
+      btn(work, 'pour', t('pourNow'), 'primary');
+      return;
+    }
+    if (s.step === 'splan') {
+      const plan = planOf(s, q);
+      el(work, 'p', t('planAsk'), 'state');
+      lines(plan.map((li, n) => [t('pourNo', { n: n + 1 }), q.liquids[li].name]), 'pan thin');
+      plan.forEach((li, n) => { chip(s, 'step-' + n, (n + 1) + ' · ' + q.liquids[li].name, 'step' + n); });
+      btn(work, 'step-ok', t('planOk'));
+      return;
+    }
+    const l = sieveLiquid(s, q), used = s.job.used || [], rest = left(s, q);
+    el(work, 'p', t(q.keep === undefined ? 'sieveGoal' : 'keepGoal', { name: q.keep === undefined ? '' : q.kinds[q.keep].name }), 'state');
+    lines([[t('inBucket'), l ? l.name + (s.job.salt ? ' · ' + l.m + ' g / ' + l.v + ' cm³' : '') : t('nothing')], [t('leftIn'), rest.map(i => q.kinds[i].name).join(', ')]], 'pan thin');
     if (q.pours) el(work, 'p', t('pourLeft', { n: q.pours - used.length }), 'state');
-    q.liquids.forEach((x, i) => { if (legal('jug-' + i)) chip(s, 'jug-' + i, x.name, 'jug' + i, s.job.liq === i && !s.job.salt).point[4] = 1; });
+    q.liquids.forEach((x, i) => { if (legal('jug-' + i)) chip(s, 'jug-' + i, x.name, 'jug' + i, s.job.liq === i && !s.job.salt); });
     if (legal('salt')) chip(s, 'salt', t('addSalt'), 'salt0').point[4] = 1;
     if (legal('skim')) btn(work, 'skim', t('skim'), 'primary'); else el(work, 'p', t('pourFirst'), 'state');
+    btn(work, 'cannot', t('cannot'));
     if (legal('redo')) btn(work, 'redo', t('redoPour'));
   }
   function observe(s, base) {
@@ -275,7 +294,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));
     if (q.kind === 'site' && s.job.shown) { const o = q.objects[Number(s.step[1])]; return t('a.siteRight', { name: o.name, d: fmt(o.d), ld: fmt(q.liquid.d) }); }
     if (s.step === 'observe') return q.kind === 'meb' ? t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong')
-      : t({ tool: 'a.observeTool', audit: 'a.observeAudit', crane: 'a.observeCrane', equal: 'a.observeEqual', bath: 'a.observeBath', drop: 'a.observeDrop', site: 'a.observeSite', box: 'a.observeBox', sieve: 'a.observeSieve' }[q.kind], vars(s, q)) + (q.kind === 'tool' ? '' : ' ' + q.why);
+      : t({ tool: 'a.observeTool', audit: 'a.observeAudit', crane: 'a.observeCrane', equal: 'a.observeEqual', bath: 'a.observeBath', drop: 'a.observeDrop', site: 'a.observeSite', box: 'a.observeBox', sieve: q.way === 'spick' ? 'a.observePick' : q.way === 'splan' ? 'a.observePlan' : q.keep !== undefined ? 'a.observeKeep' : s.job.said ? 'a.observeCannot' : 'a.observeSieve' }[q.kind], vars(s, q)) + (q.kind === 'tool' ? '' : ' ' + q.why);
     // Üçüncü görevden sonra yöntem anlatılmaz: yalnız ne isteniyor.
     return t(s.ti >= 2 && SHORT.includes(s.step) ? 's2.' + s.step : 'a.' + s.step, vars(s, q));
   }

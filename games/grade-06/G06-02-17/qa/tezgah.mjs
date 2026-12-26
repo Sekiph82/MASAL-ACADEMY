@@ -62,7 +62,10 @@ try {
     const wrong = {
       // L18: bir modülle kapatılınca etikete yanlış sayı; L19: kovadakileri ayırmayan ilk sürahi.
       'box/blabel': () => ['key-9', 'check'],
-      'sieve/sieve': q => [...(() => { const i = q.liquids.findIndex(l => q.kinds.filter(k => k.m * l.v < l.m * k.v).length !== 1); return ['jug-' + i, 'skim']; })()],
+      'sieve/sieve': q => [...(() => { const i = q.liquids.findIndex(l => q.kinds.filter(k => k.m * l.v < l.m * k.v).length !== 1); return i < 0 ? ['cannot'] : ['jug-' + i, 'skim']; })()],
+      // L18 indirmeden bil, L19 dökmeden bil ve arkadaşın planı: ilk cevap bilerek yanlış.
+      'box/bpredict': q => { const d = (q.base.m + q.start.reduce((a, i) => a + q.parts[i].m, 0)) / (q.base.v + q.start.reduce((a, i) => a + q.parts[i].v, 0)), r = d < q.liquid.m / q.liquid.v ? 'float' : d > q.liquid.m / q.liquid.v ? 'sink' : 'stay'; return ['flag-' + ['float', 'stay', 'sink'].find(f => f !== r), 'let']; },
+      'sieve/spick': () => ['pour'], 'sieve/splan': () => ['step-ok'],
       'cut/saw': q => [q.answer === 3 ? 'mark-6' : 'mark-3', 'cut'],
       'sort/sort': q => ['parcel-0', 'bin-' + [0, 1, 2, 3].find(i => i !== q.parcels[0].answer)],
       'layer/layer': q => [...q.order.slice().reverse().flatMap((l, i) => ['liq-' + l, 'slot-' + i]), 'pour'],
