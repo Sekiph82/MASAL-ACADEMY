@@ -7,7 +7,7 @@
 - **MEB yuvası boş** (0 soru): yayımlanmış soru bulunamadı; uydurulmadı.
 
 ## Tekrar önerisi (yapılmadı; erken incelemeden sonra karar verilir)
-Sahip kuralı (docs/GOREV_HEDEFI.md, "Tekrar kuralı"): benzer görevler sayıyı 180 e doğru doldurabilir, ama yalnız **aynı seviyede art arda** ve seviye kazanılana dek. Her tekrar aynı beceriyi yeni nesne ve durumla çalıştırır, doğru cevabın yeri değişir, yardım her seferinde azalır; aynı soru tekrarlanmaz. Kazanım yardımsız çözmektir; bilen çocuk tekrarları atlar; kazanılmış seviye sonraki seviyelere dağıtılmaz. Tekrar görevi farklı görev sayısına eklenmez.
+Sahip kuralı (docs/GOREV_HEDEFI.md, "Tekrar kuralı"): benzer görevler sayıyı 180 e doğru doldurabilir, ama yalnız **aynı seviyede art arda**. Planlanan tekrarları **her çocuk çözer; atlama yoktur**, konuyu baştan bilen de çözer. Her tekrar aynı beceriyi yeni nesne ve durumla çalıştırır, doğru cevabın yeri değişir, yardım her seferinde azalır; aynı soru tekrarlanmaz. Kazanım yardımsız çözmektir; kazanılmış seviye sonraki seviyelere dağıtılmaz (çocuk ancak kendi isteğiyle ya da bir değerlendirme hatasından sonra döner). Tekrar görevi farklı görev sayısına eklenmez.
 
 | Seviye | Farklı görev | Önerilen tekrar | Toplam |
 |---|---|---|---|
