@@ -146,10 +146,13 @@
     const half = { x: (W / 2) * scale, z: (H / 2) * scale };
     let edge = -half.x - 2.2; // verilen parseller sağdan sola dizilir, alt kenarları tahtayla bir
     const refs = Object.values(c.plots).slice(1).map((q) => {
-      const rs = R.shapeOf(q); const k = Math.min(scale, 5.6 / rs.bw, 5.6 / rs.bh); const x = edge - rs.bw * k, y = half.z - rs.bh * k; edge = x - 2.6;
+      // verilen parsel tahtayla AYNI kare boyuyla çizilir (eşit alanlar eşit görünsün); çok geniş olan tahtanın arkasına alınır
+      const rs = R.shapeOf(q); const k = scale; const above = rs.bw * k > 10;
+      const x = above ? -(rs.bw * k) / 2 : edge - rs.bw * k, y = above ? -half.z - 3.4 - rs.bh * k : half.z - rs.bh * k; if (!above) edge = x - 2.6;
       return { p: q, sh: rs, scale: k, x, y, toW: (mx, my) => [x + mx * k, y + my * k] };
     });
-    return { id: `${T.id}:board`, kind: 'plots', items: [it], refs, left: refs.length ? Math.min(...refs.map((q) => q.x)) - 1.2 : -half.x, scale, half, context: c.context, transfer: c.context !== 'kasaba', board: true };
+    it.board.back = refs.some((q) => q.y + q.sh.bh * q.scale < -half.z); // verilen parsel tahtanın arkasında
+    return { id: `${T.id}:board`, kind: 'plots', items: [it], refs, left: refs.length ? Math.min(...refs.map((q) => q.x)) - 2 : -half.x, far: refs.length ? Math.min(...refs.map((q) => q.y)) - 1.6 : -half.z, scale, half, context: c.context, transfer: c.context !== 'kasaba', board: true };
   }
   // Verilen parsel: kendi ölçüleriyle, kendi ızgarasıyla; çizilen taslakla karışmaz
   function refItem(M, ref, k, label) {
@@ -164,7 +167,8 @@
     if (p.shape === 'para' || p.shape === 'tri') {
       const foot = p.shape === 'tri' ? sh.apex : sh.o; M.stakes.push({ from: toW(foot, 0), to: toW(foot, p.h), state: 'height' });
       label(t('ui.boardB', { b: p.b, u }), at((p.shape === 'tri' ? 0 : 0) + p.b / 2, p.h, 0, 0.7));
-      label(t('ui.boardH', { h: p.h, u }), at(foot / 2, p.h / 2, -1.2, 0), 'h'); // sol kenarın ortasında
+      if (foot < 0 || foot > p.b) M.tapes.push({ a: toW(foot, p.h), b: toW(foot < 0 ? 0 : p.b, p.h), state: 'idle', action: null }); // dışarıya düşen dikme: tabanın uzantısı
+      label(t('ui.boardH', { h: p.h, u }), at(foot, p.h / 2), 'h'); // kesikli dik yüksekliğin ÜSTÜNDE: eğik kenarla karışmaz
       return;
     }
     label(`${p.w} ${u}`, at(sh.bw / 2, sh.bh, 0, 0.7)); label(`${p.h} ${u}`, at(0, sh.bh / 2, -0.8, 0));
@@ -404,7 +408,7 @@
       if (!cutShape) M.grid = (M.grid || []).concat(gridLines(sh).map(([a, b]) => [...W(it, ...a), ...W(it, ...b)]));
       // ölçüler
       if (open) { /* açılışta ölçü kalabalığı yok; alan etiketi yeter */ }
-      else if (p.frame) { label(`1 ${p.big}`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.2]); label(`1 ${p.big}`, [...W(it, -0.9, sh.bh / 2), 0.2]); label(t('ui.smallTile', { u: `1 ${u}` }), [...W(it, 0.5, -0.8), 0.2], 'in'); }
+      else if (p.frame) { label(`1 ${p.big}`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.2]); if (L.items.length === 1 || it === L.items[L.items.length - 1]) label(`1 ${p.big}`, [...W(it, -0.9, sh.bh / 2), 0.2]); if (it === L.items[0]) label(t('ui.smallTile', { u: `1 ${u}` }), [...W(it, sh.bw / 2, sh.bh + 3.2), 0.2], 'in'); } // bir kez, altta: “sıra diz” düğmesi ve “1 m” yazılarıyla çakışmaz
       else if (p.shape === 'para') {
         dimAt('b', val('b'), (sheared ? sh.o : 0) + p.b / 2, p.h + 0.7);
         if (!sheared && !S.w.cutDone) dimAt('s', val('s'), sh.o / 2 - 0.7, p.h * 0.42, 'slant'); else if (toks) dimAt('s', val('s'), sh.o + p.b + 1.5, p.h * 0.2, 'slant');
@@ -581,8 +585,8 @@
     // -------- hata → dünya (SPEC §5)
     if (e) errorWorld(M, L, st, e, S);
     if (L.board) { // tahtada ekip ve çevre yok: çizim bütün ekranı kullanır ve çerçeve her ölçüde aynıdır
-      const hx = L.half.x, hz = L.half.z; M.chars = {}; M.snap = true; M.padBottom = belt.className ? 78 : 0; M.streetZ = -hz - 3.2; M.focus = [0, 0];
-      M.bounds = [Math.min(-hx - 1.6, L.left - 0.4), -hz - 2.4, hx + 1.8, hz + (open ? 3.2 : 2.4)];
+      const hx = L.half.x, hz = L.half.z; M.chars = {}; M.snap = true; M.padBottom = belt.className ? 78 : 0; M.streetZ = Math.min(-hz - 3.2, L.far - 2.6); M.focus = [0, 0];
+      M.bounds = [Math.min(-hx - 1.6, L.left - 0.4), Math.min(-hz - 2.4, L.far - 0.4), hx + 1.8, hz + (open ? 3.2 : 2.4)];
       M.fit = [[M.bounds[0], 0, M.bounds[1]], [M.bounds[2], 0, M.bounds[1]], [M.bounds[0], 0, M.bounds[3]], [M.bounds[2], 0, M.bounds[3]]];
       return M;
     }
@@ -650,8 +654,8 @@
       dash([0, top], [W, top]); const foot = x0 + o;
       M.stakes.push({ from: B(foot, top), to: B(foot, H), state: 'height' });
       if (o < 0 || o > b) dash([foot, H], [x0 + (o < 0 ? 0 : b), H]);
-      label(t('ui.boardH', { h, u }), at2(x0 + Math.min(0, o) - 1.6, H - h / 2, 0.45), 'h'); // biçimin dışında: küçük parselin üstünü örtmez
-      label(t('ui.boardB', { b, u }), at2(x0 + b / 2, H + 0.75, 0.3));
+      label(t('ui.boardH', { h, u }), at2(x0 + Math.min(0, o) - 1.6, H - Math.max(h / 2, 1.5), 0.45), 'h'); // biçimin dışında: küçük parselin üstünü örtmez
+      label(t('ui.boardB', { b, u }), at2(x0 + b / 2, H + 1.4, 0.3)); // tabanın biraz altında: kısa kenarlı biçimde yükseklik yazısıyla çarpışmaz
     } else { label(`${b} ${u}`, at2(b / 2, H + 0.75, 0.3)); label(`${h} ${u}`, at2(b + 1.2, H - h / 2, 0.3)); } // en altta, yükseklik sağ kenarda: küçük parselde üst üste gelmez
     if (open) {
       if (p.shape !== 'rect') { // aynı taban ve yükseklikli başka biçimler: tepe kaysa da alan değişmez
@@ -664,7 +668,7 @@
       return;
     }
     if (st.kind !== 'design') { label(t('ui.sketch'), at2(W / 2, st.kind === 'number' ? H + 2 : -0.9, 0.4), 'order'); return; }
-    label(t('ui.order', { a: st.area }), at2(W / 2, -2.3, 0.4), 'order big');
+    label(t('ui.order', { a: st.area }), at2(it.board.back ? W - 2 : W / 2, it.board.back ? -0.3 : -2.3, 0.4), 'order big'); // arkadaki verilen parselin boş köşesinde
     if (S.w.commit) return;
     const lock = st.cons.lock ? (p.shape === 'rect' ? ['w', 'h'] : ['b', 'h']).indexOf(st.cons.lock) : -1;
     const range = (k, d) => { const [lo, hi] = R.bounds(p.shape, d)[k]; return lock === k ? [d[k]] : Array.from({ length: hi - lo + 1 }, (_, i) => lo + i); };
@@ -674,7 +678,7 @@
       handle({ axes: [axis(0), axis(1)], track, pos: at3(b + 0.9, top - 1), text: '✥', aria: t('ui.gripCorner') });
       return;
     }
-    if (lock !== 0) { const track = range(0, [b, h, o]).map((v) => ({ k: [v], pos: at3(x0 + v + 0.6, H + 2.3) })); handle({ axes: [axis(0)], track, pos: at3(x0 + b + 0.6, H + 2.3), text: '⇔', aria: t('ui.gripBase') }); }
+    if (lock !== 0) { const track = range(0, [b, h, o]).map((v) => ({ k: [v], pos: at3(x0 + v + 2, H + 2.3) })); handle({ axes: [axis(0)], track, pos: at3(x0 + b + 2, H + 2.3), text: '⇔', aria: t('ui.gripBase') }); }
     const track = []; for (const v of range(1, [b, h, o])) for (const q of range(2, [b, v, o])) track.push({ k: [q, v], pos: at3(x0 + q, H - v - 1.1) });
     handle({ axes: [axis(2), axis(1)], track, pos: at3(x0 + o, top - 1.1), text: '✥', aria: t(p.shape === 'tri' ? 'ui.gripTop' : 'ui.gripSide') });
   }
@@ -911,7 +915,7 @@
     // 2B yedekte parsel küçük kalabilir: süs noktaları birbirinin üstüne binmez
     if (!on3d()) { const dots = [...hot.querySelectorAll('.spot-btn')]; for (let pass = 0; pass < 12; pass++) for (let i = 0; i < dots.length; i++) for (let j = 0; j < i; j++) { const A = dots[j].getBoundingClientRect(), B = dots[i].getBoundingClientRect(); const dx = (B.left + B.right - A.left - A.right) / 2, dy = (B.top + B.bottom - A.top - A.bottom) / 2, d = Math.hypot(dx, dy), gap = (A.width + B.width) / 2 + 4 - d; if (gap <= 0) continue; const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [1, 0]; for (const [el, k] of [[dots[j], -gap / 2], [dots[i], gap / 2]]) { el.style.left = `${parseFloat(el.style.left) + ux * k}px`; el.style.top = `${parseFloat(el.style.top) + uy * k}px`; } } }
     const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim, .tok-btn, .grip, .spot-btn')];
-    const movable = [...hot.querySelectorAll('.dim')];
+    const movable = [...hot.querySelectorAll('.dim:not(.claim)')]; // iddia kartı yerinde kalır, altında kalan yazı ondan kaçar
     // karakter gövdeleri de engel: ölçü/isim etiketi bir karakterin üstüne binmez (ekran uzayı çarpışması)
     const hr = hot.getBoundingClientRect(); const bodies = [];
     for (const [who, pos] of Object.entries(curModel?.chars || {})) {
@@ -938,6 +942,14 @@
     }
     const names = [...hot.querySelectorAll('.dim.name')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     for (let i = 1; i < names.length; i++) { const A = names[i - 1].getBoundingClientRect(), B = names[i].getBoundingClientRect(); const ox = A.right + 8 - B.left; if (ox > 0 && A.top < B.bottom && A.bottom > B.top) { names[i - 1].style.left = `${parseFloat(names[i - 1].style.left) - ox / 2}px`; names[i].style.left = `${parseFloat(names[i].style.left) + ox / 2}px`; } }
+    // çok küçük biçimde yazı tutamacın altında kalmaz (yana kayar); taban yazısı yükseklik yazısına binmez (aşağı iner)
+    const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+    for (const el of movable) for (const g of hot.querySelectorAll('.grip')) { const r = el.getBoundingClientRect(), b = g.getBoundingClientRect(); if (!overlap(r, b)) continue; el.style.left = `${parseFloat(el.style.left) + (r.left + r.right < b.left + b.right ? b.left - 4 - r.right : b.right + 4 - r.left)}px`; }
+    const hl = movable.find((q) => q.classList.contains('h')); if (hl) for (const el of movable) { if (el === hl) continue; const r = el.getBoundingClientRect(), b = hl.getBoundingClientRect(); if (overlap(r, b)) el.style.top = `${parseFloat(el.style.top) + b.bottom + 3 - r.top}px`; }
+    // iddia kartı hiçbir ölçü yazısını örtmez: altında kalan yazı kartın hemen altına iner
+    for (const card of hot.querySelectorAll('.dim.claim')) { for (const el of movable) { const a = card.getBoundingClientRect(), r = el.getBoundingClientRect(); if (!(r.left < a.right + 4 && r.right > a.left - 4 && r.top < a.bottom + 4 && r.bottom > a.top - 4)) continue; el.style.top = `${parseFloat(el.style.top) + a.bottom + 6 - r.top}px`;
+      // kartın altına inen yazı başka bir yazının üstüne gelirse yana kayar
+      for (const other of movable) { if (other === el) continue; const q = other.getBoundingClientRect(), m = el.getBoundingClientRect(); if (overlap(q, m)) el.style.left = `${parseFloat(el.style.left) + q.right + 6 - m.left}px`; } } }
     const say = fb.getBoundingClientRect();
     for (const tag of hot.querySelectorAll('.cut-tag')) { const r = tag.getBoundingClientRect(); if (say.height && r.bottom > say.top - 2 && r.left < say.right && r.right > say.left) tag.classList.add('up'); }
   }

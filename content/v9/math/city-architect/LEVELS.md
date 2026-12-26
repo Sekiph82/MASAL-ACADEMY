@@ -3164,10 +3164,10 @@ _Yeni iş atölyesi · bileşenler: 2a, 2b, 2c, 3a, 3c, 3e, 3ç · hata kodları
 - Etkileşim (cevap anahtarı):
   - **Çizmeden önce: taban × yükseklik kaç olmalı?** · `sayi` [order] _(gerekçe)_: **48** (`24 * 2`) · tuzak: 24 `E_NO_HALF`
   - **24 m²'lik parseli çiz** · `tasarla` [resize]
-- Çözüm: Tepesi taban ucunun tam üstünde, taban × yükseklik = 48.
-- Yeniden ölçüm 1: 15 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 30.)_
-- Yeniden ölçüm 2: 20 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 40.)_
-- Yeniden ölçüm 3: 30 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Tepesi taban ucunun tam üstünde, taban × yükseklik = 60.)_
+- Çözüm: Bir köşesi dik; taban × yükseklik = 48.
+- Yeniden ölçüm 1: 15 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Bir köşesi dik; taban × yükseklik = 30.)_
+- Yeniden ölçüm 2: 20 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Bir köşesi dik; taban × yükseklik = 40.)_
+- Yeniden ölçüm 3: 30 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz. _(Bir köşesi dik; taban × yükseklik = 60.)_
 - `E_CALC` → L1: Çizdiğin ölçülerin alanını yeniden hesapla ve siparişle karşılaştır.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır; paralelkenar ise yarıya bölünmez.
 - Yardım: none

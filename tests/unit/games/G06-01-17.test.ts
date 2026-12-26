@@ -938,7 +938,7 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 180000 }, () => {
       expect(R.designCheck({ shape: 'tri', area: x.area, cons: x.cons, tid: id }, {}, d), `${id} ${d.join()}`).toBeNull();
     }
   });
-  const kinds = (T: any) => T.steps.filter((st: any) => st.kind !== 'number' && st.kind !== 'choice').map((st: any) => `${st.kind}:${st.shape || ''}:${st.line || ''}`).join('+') || 'say';
+  const kinds = (T: any) => T.steps.filter((st: any) => st.kind !== 'number' && st.kind !== 'choice').map((st: any) => `${st.kind}:${st.shape || ''}:${st.line || ''}:${Object.keys(st.cons || {}).sort()}`).join('+') || 'say';
   it('“Biliyorum”: atölyedeki HER iş türünden bir iş hatasız yapılmadan yıldız yok; geçilen işler haritadan açılıp oynanır (8 atölye)', () => {
     for (const li of ATS) {
       const L = R.LEVELS[li]; const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, 0); const all = S.tasks[L.id].map(kinds);
@@ -964,6 +964,31 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 180000 }, () => {
       for (let g = 0; g < 900 && !S.completed[L.id]; g++) act(S, R.solve(S, 1)[0]); expect(S.completed[L.id], `ti ${ti}`).toBeTruthy();
     }
   });
+  it('çizim görevlerinin çözüm yazısı, kabul edilen HER çizim için doğrudur (bütün varyantlar)', () => {
+    const bad: string[] = []; let n = 0;
+    const right = (b: number, h: number, sh: number) => sh === 0 || sh === b || sh * (sh - b) + h * h === 0;
+    for (const [tid, base] of Object.entries<any>(C.tasks)) {
+      [base, ...(base.variants || [])].forEach((v: any, k: number) => {
+        const T = { ...base, ...v }; const steps = flat(T.interaction).filter((q: any) => q.type === 'tasarla'); if (steps.length !== 1) return;
+        const x = steps[0]; const shape = T.plots[x.plot].shape; const sol = String(T.solution); const cons = x.cons || {}; const all: number[][] = [];
+        for (let b = 1; b <= 30; b++) for (let h = 1; h <= 30; h++) for (let sh = -30; sh <= (shape === 'rect' ? -30 : 40); sh++) {
+          const d = shape === 'rect' ? [b, h] : [b, h, sh];
+          if (cons.lock && d[cons.lock === 'h' ? 1 : 0] !== T.plots[x.plot][cons.lock]) continue; // sabit ölçü tahtada da değişmez
+          if (!R.designCheck({ shape, area: x.area, cons, tid }, { ...T.plots[x.plot] }, d)) all.push(shape === 'rect' ? [b, h, 0] : d);
+        }
+        if (!all.length) return; n++;
+        const claim = (re: RegExp, ok: (b: number, h: number, sh: number, m: RegExpMatchArray) => boolean) => { const m = sol.match(re); if (m) { const w = all.find(([b, h, sh]) => !ok(b, h, sh, m)); if (w) bad.push(`${tid}~${k}: “${sol}” → ${w.join()}`); } };
+        claim(/tam üstünde/, (b, _h, sh) => sh === 0 || sh === b);
+        claim(/köşesi dik/, right); claim(/yana kaymış/, (_b, _h, sh) => sh !== 0); claim(/dışarıda/, (b, _h, sh) => sh < 0 || sh > b);
+        claim(/kare\./, (b, h) => b === h); claim(/2 katı olan/, (b, h) => Math.max(b, h) === 2 * Math.min(b, h));
+        claim(/en az (\d+) m olan/, (b, h, _s, m) => Math.min(b, h) >= +m[1]); claim(/farkı en çok (\d+)/, (b, h, _s, m) => Math.abs(b - h) <= +m[1]);
+        claim(/(\d+) m sınırını/, (b, h, _s, m) => Math.max(b, h) <= +m[1]); claim(/(\d+) ve (\d+) değil/, (b, h, _s, m) => !((b === +m[1] && h === +m[2]) || (b === +m[2] && h === +m[1])));
+        claim(/[Tt]aban × yükseklik = (\d+)/, (b, h, _s, m) => b * h === +m[1]); claim(/çarpımı (\d+) eden/i, (b, h, _s, m) => b * h === +m[1]);
+        claim(/^(\d+) × (\d+)( ÷ 2)? = \d+ m²\.$/, (b, h, _s, m) => (b === +m[1] && h === +m[2]) || (b === +m[2] && h === +m[1]));
+      });
+    }
+    expect(bad).toEqual([]); expect(n).toBeGreaterThan(80);
+  }, 600000);
   it('sınavdan önce geçit töreninde ya da arsa seçiminde duran eski kayıt açık atölyeye gider', () => {
     const lastCase = R.LEVELS.findIndex((l: any) => l.id === `${ID}-L32`);
     for (const ver of [10, 11]) {

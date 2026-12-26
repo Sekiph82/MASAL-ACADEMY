@@ -876,8 +876,8 @@
       S.done = true; S.feedback = { key: 'fb.finale', tone: 'ok' };
     }
   }
-  // Atölyedeki iş türleri: her türün ilk işi (adım türü + biçim + ip); ön test bunların hepsini sorar
-  const kindOf = (T) => T.steps.filter((st) => st.kind !== 'number' && st.kind !== 'choice').map((st) => `${st.kind}:${st.shape || ''}:${st.line || ''}`).join('+') || 'say';
+  // Atölyedeki iş türleri: her türün ilk işi (adım türü + biçim + ip + çizim koşulu); ön test bunların hepsini sorar
+  const kindOf = (T) => T.steps.filter((st) => st.kind !== 'number' && st.kind !== 'choice').map((st) => `${st.kind}:${st.shape || ''}:${st.line || ''}:${Object.keys(st.cons || {}).sort()}`).join('+') || 'say';
   const kindReps = (list) => list.map((T, i) => [kindOf(T), i]).filter(([k, i]) => list.findIndex((q) => kindOf(q) === k) === i).map(([, i]) => i);
   // Sıradaki seviye: sınavdan önce yapılmamış atölye kalmaz; geriye dönülmüş atölyeden sonra bitmiş seviyeler yeniden oynatılmaz
   function nextIndex(S) {

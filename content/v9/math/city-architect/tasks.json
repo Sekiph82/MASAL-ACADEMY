@@ -16035,7 +16035,7 @@
      }
     ]
    },
-   "solution": "Tepesi taban ucunun tam üstünde, taban × yükseklik = 48.",
+   "solution": "Bir köşesi dik; taban × yükseklik = 48.",
    "rubric": [],
    "hints": [],
    "feedback": {
@@ -16099,7 +16099,7 @@
        }
       ]
      },
-     "solution": "Tepesi taban ucunun tam üstünde, taban × yükseklik = 30."
+     "solution": "Bir köşesi dik; taban × yükseklik = 30."
     },
     {
      "question": "20 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz.",
@@ -16151,7 +16151,7 @@
        }
       ]
      },
-     "solution": "Tepesi taban ucunun tam üstünde, taban × yükseklik = 40."
+     "solution": "Bir köşesi dik; taban × yükseklik = 40."
     },
     {
      "question": "30 m²'lik üçgen tarhın bir köşesi dik olacak. Tepe noktasını ve tabanı sürükleyip çiz.",
@@ -16203,7 +16203,7 @@
        }
       ]
      },
-     "solution": "Tepesi taban ucunun tam üstünde, taban × yükseklik = 60."
+     "solution": "Bir köşesi dik; taban × yükseklik = 60."
     }
    ],
    "theme": "farm"
