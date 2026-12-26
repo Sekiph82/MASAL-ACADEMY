@@ -185,3 +185,10 @@
 - Açık: 1280x560'ta "−" düğmeleri küçük modülleri örtüyor, üstünden sürüklenmiyor; "Su dozu" etiketi "0 cm³" yazıyor; L18'in ek konu olduğu oyun içinde yazmıyor.
 - Diğer ajan incelemeleri: Renk Laboratuvarı 750bee1 63 (iki kritik; e18ce68 ve ff47c97 ile düzeltildi, yeniden incelemede); Mini Oyun Stüdyosu 36ee630 60 (iki kritik); Devre Mühendisi ee455b4 60 (bir kritik); Takım Menajeri L05 9957702 74.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
+
+## 2026-12-26/27 — Claude oturumu: yedi ajanla yapım, kural kararları
+- İncelemeler (ajan incelemesi; çocuk, öğretmen ve tablet denemesi değil): Uzay Kaptanı 80 (yayın onayı bekliyor), Batıyor mu? L21 76 / tüm oyun 80, Renk Laboratuvarı 74, Devre Mühendisi 72 (iki kritik, düzeltildi, yeniden incelenecek), Mini Oyun Stüdyosu 71,5, Takım Menajeri L05 75 / L06 69 / L07 57 (düzeltildi, yeniden incelenecek), Coğrafya Kâşifi L14 52 (düzeltiliyor).
+- Bilgisayar Toplama (G06-07-01) başladı: ilk bölüm, 8 görev.
+- Sahip kararları: Karanlık Şehir, Devre Mühendisi ile birleşti; 02-20 yerine Güneş Kasabası (FB.6.4.7). Editör Masal → Baş Editör (dal: bas-editor). Benzer görevlerle 180'e tamamlanabilir, tekrarlar aynı bölümde art arda gelir; atlama kesinlikle yok (docs/GOREV_HEDEFI.md).
+- Yayındaki dört oyunda atlama düğmeleri kaldırılacak (liste GOREV_HEDEFI.md).
+- Gerçek tablet, öğrenci, öğretmen ve ses testi yapılmadı.

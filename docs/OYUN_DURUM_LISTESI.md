@@ -1,4 +1,4 @@
-# 150 oyunun güncel durumu — 2026-12-24
+# 150 oyunun güncel durumu — 2026-12-27
 
 **Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 75/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
 
@@ -7,10 +7,10 @@
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 2 |
 | 🟢 Oynanıyor, geliştiriliyor | 6 |
-| 🟠 Yapılıyor | 9 |
+| 🟠 Yapılıyor | 10 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 52 |
-| ⚪ Başlanmadı | 71 |
+| ⚪ Başlanmadı | 70 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -40,7 +40,7 @@
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 44 görev; 5. bölümün son incelemesi 73/100. Bölüm "atışma" görevleriyle yeniden kuruluyor. |
+| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 44 görev. Son inceleme: 5. bölüm 75, 6. bölüm 69, 7. bölüm 57; düzeltmeleri yapıldı, yeniden incelenecek. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -48,7 +48,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [Uzay Kaptanı](https://era-academy.eraacademy.workers.dev/games/G06-02-01/game/) | Gezegenler ve güneş sistemi modeli | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. Yeni sürümün yapımı bitti, ilk bağımsız incelemesi yapılıyor. |
+| [Uzay Kaptanı](https://era-academy.eraacademy.workers.dev/games/G06-02-01/game/) | Gezegenler ve güneş sistemi modeli | 🟢 Oynanıyor, geliştiriliyor | Yayında 96f337a. Yeni sürüm 935a9fc incelemede 80/100 aldı; sahip onayı bekliyor. |
 | Gölge Avcısı | Güneş tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ay Görevi | Ay tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Kuvvet Arenası](https://era-academy.eraacademy.workers.dev/games/G06-02-04/game/) | Bileşke, dengelenmiş ve dengelenmemiş kuvvetler | 🟢 Oynanıyor, geliştiriliyor | Yayında eski 2D sürüm var. Baştan yapılan 3D sürüm 67/100 aldı; kritik hataları düzeltiliyor. |
@@ -61,14 +61,14 @@
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
-| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Oynanabilir sürümü var, son inceleme 67,5/100; bitirme turu sürüyor. |
+| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. 24 farklı görev; son inceleme 74/100, kritik hata yok. Yeni bölümler ve tekrar görevleri yapılıyor. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
-| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 21 bölüm, 127 özgün görev ve 20 MEB sorusu var; 80/100. Yeni bölümler eklenecek. |
+| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 21 bölüm, 127 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü 76 aldı, son düzeltmeleri yapılıyor. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 💡 Fikri seçildi | Sahip seçti (2026-12-26). Eski Karanlık Şehir’in yerine geldi; o, Devre Mühendisi’nin giriş bölümü oluyor. Tasarımı ve yapımı başlamadı. |
-| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | 🟠 Yapılıyor | PhET "Bir Telin Direnci" üstüne; plan ve ilk bölüm yapılıyor. |
+| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | 🟠 Yapılıyor | PhET "Bir Telin Direnci" üstüne; 8 iş, son inceleme 72/100, iki çizim hatası düzeltildi. Karanlık Şehir giriş bölümü ekleniyor. |
 | Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -163,7 +163,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | 🟠 Yapılıyor | PC Builder üstüne; ilk bölümün 8 görevi yapıldı, ilk inceleme bekliyor. |
 | Sistem Ustası | Geleceğin bilişim teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Dijital Arşiv | Tablolama, veri düzenleme ve analiz | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ağ Mühendisi | İnternet, ileri arama ve iletişim teknolojileri | 💡 Fikri seçildi | Örnek oyun seçildi: Cable Maze. Tasarımı ve yapımı başlamadı. |
@@ -174,7 +174,7 @@
 | Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; plan ve ilk bölüm yapılıyor. |
+| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; 11 görev, son inceleme 71,5/100, kritik hata yok. İki yeni bölüm yapılıyor. |
 
 ## Görsel Sanatlar (8)
 
