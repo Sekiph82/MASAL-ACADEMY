@@ -85,4 +85,4 @@ Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OY
 
 Lisans bilgileri 1–5, 7 ve 8. sıralar için 2026-12-26'da depolardan ve PhET'in sitesinden okundu. Her oyunun ilk işi: kaynağı gerçekten oynamak, lisansı dosya dosya kontrol etmek, oyunu programdaki çıktıya uyarlamak.
 
-**Bunlardan sonra:** 25 Aralık listesinden kalanlar (Karanlık Şehir, Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Toplum Mimarı, Robot Fabrikası, Lazer Labirenti) ve öneri olarak İndirim Avcısı. Takım Menajeri (01-22) yapımda. Karanlık Şehir ile Devre Mühendisi aynı çıktıyı (FB.6.6.2) paylaşır; Karanlık Şehir başlamadan önce görevleri ayrılmalı.
+**Bunlardan sonra:** 25 Aralık listesinden kalanlar (Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Toplum Mimarı, Robot Fabrikası, Lazer Labirenti) ve öneri olarak İndirim Avcısı. Takım Menajeri (01-22) yapımda. Karanlık Şehir ayrı oyun olmayacak (sahip kararı, 2026-12-26): konusu 5. sınıfa ait (program s.138); devre kurma ve arıza bulma fikri Devre Mühendisi’nin giriş bölümü olur. 02-20 yerine yeni bir oyun tasarlanacak.

@@ -58,7 +58,7 @@ Birden çok tema yazılı oyunlar ilk yazılı temada gösterilir.
 | 02-16 | Buz Krallığı | Maddenin Ayırt Edici Özellikleri | Hâl değişim noktaları ve suyun yoğunluğu | FB.6.5.2, 6.5.5 |
 | 02-17 | Batıyor mu? | Maddenin Ayırt Edici Özellikleri | Yoğunluk hesaplamaları ve deneyleri | FB.6.5.3–6.5.6 |
 | 02-22 | Elektrik Dedektifi | Elektriğin İletimi ve Direnç | İletken ve yalıtkan maddeler | FB.6.6.1 |
-| 02-20 | Karanlık Şehir | Elektriğin İletimi ve Direnç | Ampul parlaklığını etkileyen değişkenler | FB.6.6.2 |
+| 02-20 | Yeni oyun (eski Karanlık Şehir, 2026-12-26’da 02-21 ile birleşti) | seçilecek | seçilecek | seçilecek |
 | 02-21 | Devre Mühendisi | Elektriğin İletimi ve Direnç | Elektriksel direnç ve ayarlanabilir direnç | FB.6.6.2, 6.6.3 |
 | 02-19 | Ekolojik Ev 🔧 | Sürdürülebilir Yaşam ve Etkileşim | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | FB.6.7.3, 6.4.7 |
 | 02-23 | Yeşil Dünya | Sürdürülebilir Yaşam ve Etkileşim | Biyoçeşitlilik, tehditler ve çevre sorunları | FB.6.7.1, 6.7.2, 6.7.4 |
