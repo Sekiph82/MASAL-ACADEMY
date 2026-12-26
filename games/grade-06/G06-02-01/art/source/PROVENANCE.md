@@ -48,3 +48,6 @@ Kenney [Space Kit 1.0](https://opengameart.org/content/space-kit) için 2026-12-
 
 ## Diğer kaynaklar
 Game-Anything 6f511d44e692e95e66f89361a54db726387dbc5b ve Three.js r187 MIT. Yazı tipi Atkinson Hyperlegible Next OFL-1.1. Lisanslar pakette. Ses kaynağı masal-sfx ve yerel audio/recipes.json, tohum 6101. 12 Opus dosyası, 143871 bayt. İnsan dinleme kontrolü bekliyor.
+
+## Kargo seferi görselleri (26.12.2026)
+`art/source/codex/cargo-sheet.png` (12 araç) ve `ship.png`: yerel Codex ImageGen (ChatGPT oturumu). Kesim: `art/cut_cargo.py` → `game/assets/art/*.webp`. Metin ya da logo içermez. Sahip onayı bekliyor.

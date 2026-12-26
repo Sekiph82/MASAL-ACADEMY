@@ -31,8 +31,7 @@
 
 | Kimlik | Ad | Çıktı | Çocuğun yaptığı ve karar | Görünen sonuç | Görev |
 |---|---|---|---|---|---|
-| **L12** | **Kargo seferi** (yapıldı, yeniden) | FB.6.1.1 (s.112–113) | Sandığın ihtiyacından durağı bulur; yakıt, kalkan, buz, numune sırayı karar yapar | sandık iner / gaza gömülür / boşa gider, gemi üsse döner | **8** (on farklı durum bulunamadı) |
-| L13 | Sapanla kur (**taslak, 1 görev**) | FB.6.1.2 a (s.112–113) | Adsız gezegeni görünüşünden tanır, sapanı çekip boş yörüngesine fırlatır | gezegen uçar, yerine oturur ya da o bölgede kalamaz | 6 |
+| **L12** | **Kargo seferi** (yapıldı) | FB.6.1.1 (s.112–113) | Rotanın tamamını planlar, sonra uçurur: ihtiyaçtan durağı bulur; yakıt, geçiş izni, buz, numune, dönüş sırayı karar yapar | büyük sahne: sandık açılır ve araç çalışır, gaza gömülür, boşa gider; gemi üsse döner | **6** |
 | L14 | Meyve modeli (**zenginleştirme**) | s.114 | Meyveleri boya göre yerleştirir | ölçekli boy | sayılmaz |
 | L15 | Model neyi anlatır | FB.6.1.2 a | Ziyaretçinin sorusuna modeli cevap verdirir: büyütür, halka takar, merkezi değiştirir; hangi düzeltmenin gerektiğine karar verir | ziyaretçinin feneri modelde cevabı bulur ya da karanlıkta kalır | 6 |
 | L16 | Halka ve uydu atölyesi | FB.6.1.1 a, c | Sisli gezegene yaklaşıp dolanan parçaları izler; gördüğüne göre uydu yörüngesi ya da halka çizer (kural okumaz, gözler) | çizilen halka dağılır ya da tutar; sis açılınca gerçeğiyle üst üste biner | 6 |
@@ -43,9 +42,36 @@
 | L21 | Güneş merkezde | FB.6.1.2 a | Cismi savurur; neyin çevresinde dolanacağına karar verir | yanlış merkezde cisim kaçar, gölge ve gündüz bozulur | 5 |
 | L22 | Sistem kurtarma | FB.6.1.1–2 | Arızayı onarır, sonra onarılmış modelde kargo uçurur | yanlış onarım kargo rotasını bozar | 6 |
 
-**Kâğıtta değişenler:** L12 (sıra bilmecesi → ihtiyaçlı teslimat), L15, L16, L17 ve L21’in ilk hâli aynı “kural oku, gezegeni göster” zayıflığını taşıyordu; yukarıdaki gibi değiştirildi ve sayıları düşürüldü. L13, L18, L19, L20, L22 eylem ve görünür sonuç içeriyor; L20 ile L22 ilk görevde ayrıca denetlenmeli.
+**L13 “Sapanla kur” bırakıldı:** sapan yalnız bir sayı (yörünge) seçmeyi yineliyordu; yeni karar getirmiyordu.
 
-**Toplam:** 42 + 8 + 6 + 6 + 6 + 4 + 8 + 8 + 8 + 5 + 6 = **107** farklı (L14 hariç). L19 onaylanmazsa 99.
+**Kâğıtta değişenler:** L12 (sıra bilmecesi → ihtiyaçlı teslimat), L15, L16, L17 ve L21’in ilk hâli aynı “kural oku, gezegeni göster” zayıflığını taşıyordu; yukarıdaki gibi değiştirildi ve sayıları düşürüldü. L18, L19, L20, L22 eylem ve görünür sonuç içeriyor; L20 ile L22 ilk görevde ayrıca denetlenmeli.
+
+**Toplam:** 42 + 6 + 6 + 6 + 4 + 8 + 8 + 8 + 5 + 6 = **99** farklı (L14 hariç). L19 onaylanmazsa 91.
+
+## L12 ihtiyaç, kabul edilen gezegen, yanlış metni, kaynak
+
+Dünya üs olduğu için durak değildir. Kaynak kısaltmaları: **MEB** = DÖP 2026–2027 s.113 (yakınlık, uydu/halka var-yok, hacimsel büyüklük, karasal/gazsal); **NASA** = science.nasa.gov “facts” sayfası (26.12.2026’da okundu).
+
+| İhtiyaç | Kabul edilen | Yanlışta söylenen (özet) | Kaynak |
+|---|---|---|---|
+| Sert zemin | Merkür, Venüs, Mars | gazsaldır, basacak zemin yok | MEB; NASA Jupiter/Saturn/Uranus/Neptune: gerçek yüzey yok |
+| Gazın içine dalma | Jüpiter, Satürn, Uranüs, Neptün | karasaldır, sonda zemine çarptı | MEB; aynı NASA sayfaları |
+| Doğal uydu | Mars, Jüpiter, Satürn, Uranüs, Neptün | doğal uydusu yok | MEB; NASA Mercury/Venus: uydu yok, Mars: iki uydu |
+| Uydusuz gökyüzü (+ sert zemin) | Merkür, Venüs | doğal uydusu var | NASA Mercury, Venus |
+| Halka | Jüpiter, Satürn, Uranüs, Neptün | halkasızdır | MEB; NASA Mercury/Venus/Mars: halka yok |
+| Buz ve kaya parçalı parlak halka numunesi | **yalnız Satürn** | böyle bir halka yok | NASA Saturn: buz ve kaya parçaları; Jupiter: küçük koyu toz; Uranus: çoğu dar, koyu; Neptune: toz yayları |
+| Güneş’e en yakın | Merkür | en yakın gezegen değil | MEB; NASA Mercury |
+| En sıcak | Venüs | en sıcak değil | NASA Venus (yaklaşık 467 °C) |
+| Güneş’e en uzak | Neptün | daha dışta gezegen var | MEB; NASA Neptune |
+| En büyük / ikinci / en küçük | Jüpiter / Satürn / Merkür | o sırada değil | MEB; NASA Jupiter, Saturn, Mercury |
+| Kuşağın hemen dışı | Jüpiter | kuşağın hemen dışında değil | MEB (kuşak Mars–Jüpiter arası); NASA Jupiter |
+| Sert zemin + uydu | Mars | hem sert zeminli hem uydulu değil | yukarıdaki iki satır |
+
+Oyun kuralı olan (bilim iddiası olmayan) sınırlar: yakıt miktarı, asteroit kuşağını **bir kez geçme izni** (kuşak tehlikeli ve sık diye gösterilmez, çarpışma yoktur), soğutucunun Dünya yörüngesinin içine yetmemesi, her gezegende tek iskele.
+
+“Az yakıt” görevi “İlk sefer” ile aynı kararı (yakıta göre sıra) sorduğu için çıkarıldı.
+
+Çözülebilirlik: 6 görev × 3 düzen = 18 durumun hepsi birim testinde yakıt sınırı içinde çözülüyor; bir düzenin planı sonraki düzende geçmiyor. Bir ziyarette 6 görevin hepsi gelir; en az 5’i temiz ya da son 3’ü yardımsız doğruysa bölüm geçilir.
 
 ## L02–L07 için not
 
@@ -55,7 +81,7 @@ Canlı sürümdeki bu bölümler de “seç / sırala” türündedir; bu turda 
 
 - Cevap dünyada bir iştir: ateş et, taşı, yerleştir, ele, geri çağır.
 - Eski kimlikler L01–L07 anlamını korur; yeniler sona yazılır. Oyun sırası ayrı listedir (`order`), kayıt kimlikle açılır. Eski kayıtta ulaşılan yere kadarki yeni bölümler de açılır.
-- Yeni bölümde 4 görevin en az 3'ü ilk seferde ve ipucu istemeden doğru olmalı; yoksa görülmemiş görevlerle yinelenir.
+- Yeni bölümde 4 görevin en az 3'ü (L12’de 6 görevin en az 5’i ya da son 3’ü) ilk seferde ve ipucu istemeden doğru olmalı; yoksa görülmemiş görevlerle yinelenir.
 - Yardım azalır: 1. görevde açık yol gösterme, 2. görevde isteğe bağlı ipucu, 3.–4. görevde yok.
 - Yanlışta neden söylenir. Cevap soru cümlesinde verilmez. Özelliğin kendisini soran bölümlerde halka ve uydu önceden görünmez; ilişki soran L12 ve sonrasında sahnede kanıt olarak görünür.
 

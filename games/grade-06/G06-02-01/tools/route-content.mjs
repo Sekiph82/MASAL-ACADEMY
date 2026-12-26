@@ -1,5 +1,5 @@
-// Kargo seferi görevleri. Gezegen açıları aranarak bulunur: iki ekran boyunda adlar üst üste binmez ve yakıt,
-// sırayı gerçek bir karar yapar. Çalıştır: node tools/route-content.mjs [görev sayısı]  → tasks.json
+// Kargo seferi görevleri. Her görevin üç düzeni vardır: ihtiyaçlar, uyan gezegenler ve gezegen yerleri değişir.
+// Açılar aranarak bulunur: adlar üst üste binmez, yakıt sırayı karar yapar. Çalıştır: node tools/route-content.mjs
 import fs from 'node:fs';
 import {resolve} from 'node:path';
 const root=resolve(import.meta.dirname,'..'),file=resolve(root,'../../../content/v9/science/solar-captain/tasks.json');
@@ -7,85 +7,93 @@ const data=JSON.parse(fs.readFileSync(file,'utf8')),w={ORBIT_DATA:data};
 new Function('window',fs.readFileSync(resolve(root,'game/route.js'),'utf8'))(w);
 const R=w.ORBIT_ROUTE,{MAP}=R;
 const crate=(art,title,need,rules,extra={})=>({art,title,need,rules,...extra});
-const rover=crate('rover','Gezgin','Tekerlekli araç: sert zemin ister.',['solid']);
-const rings=crate('probe','Halka sondası','Halkaların arasından geçip ölçecek.',['ring']);
-const balloon=crate('balloon','Ölçüm balonu','Yere inmez, gazın içinde süzülür.',['gas']);
-const panel=crate('panel','Güneş paneli','En güçlü güneş ışığını ister.',['sunniest']);
-const camera=crate('camera','Ay kamerası','Bir doğal uyduya konacak.',['moon']);
+const rover=crate('rover','Gezgin','Tekerlekli araç: basacak sert zemin ister.',['solid']);
+const diver=crate('diver','Gaz sondası','Sert zemini olmayan bir gezegenin içine dalacak.',['gas']);
+const ring=crate('ringprobe','Halka sondası','Halkaların arasından geçip ölçecek.',['ring']);
+const camera=crate('camera','Ay kamerası','Bir gezegenin doğal uydusuna konacak.',['moon']);
+const observer=crate('telescope','Ay gözlemcisi','Sert zeminde durup bir doğal uyduyu izleyecek.',['solid','moon']);
+const dark=crate('telescope','Gece teleskobu','Sert zemin ve uydusuz bir gökyüzü ister.',['solid','nomoon']);
+const panel=crate('panel','Güneş paneli','Güneş’e en yakın gezegende çalışacak.',['sunniest']);
+const thermo=crate('thermometer','Isı ölçer','En sıcak gezegeni ölçecek.',['hottest']);
 const antenna=crate('antenna','Dev anten','En büyük gezegenin yanında çalışacak.',['biggest']);
+const scope=crate('station','İkinci dev istasyonu','Büyüklükte ikinci sıradaki gezegene gidecek.',['second']);
+const gate=crate('station','Kuşak istasyonu','Asteroit kuşağının hemen dışındaki gezegende duracak.',['beltnext']);
+const tiny=crate('lander','Minik iniş aracı','Ayakları en küçük gezegene göre yapıldı.',['smallest']);
+const beacon=crate('antenna','Sınır feneri','Güneş’e en uzak gezegende yanacak.',['farthest']);
+const ice=(where,rules)=>crate('icebox','Buz deneyi',where,rules,{ice:true});
 const M=[
- {title:'İlk sefer',goal:'İki sandığı ihtiyacına uyan gezegene ulaştır.',slack:1.15,crates:[rover,rings]},
- {title:'Tek iskele',goal:'Her gezegende yalnız bir sandıklık iskele var.',slack:1.3,crates:[rover,
-   crate('camera','Ay gözlemcisi','Sert zeminden bir doğal uyduyu izleyecek.',['solid','moon']),balloon]},
- {title:'Az yakıt',goal:'Yakıt ancak iyi bir sıraya yeter.',slack:1.04,tight:true,crates:[balloon,panel,camera]},
- {title:'Tek kalkan',goal:'Kalkan asteroit kuşağını yalnız bir kez geçer.',slack:1.5,twist:'shield',tight:true,crates:[rover,rings,panel]},
- {title:'Eriyen buz',goal:'Buz, Dünya yörüngesinin içine girerse erir.',slack:1.3,twist:'melt',tight:true,crates:[panel,rover,
-   crate('ice','Buz deneyi','Güneş’ten en uzak gezegene gidecek.',['farthest'],{ice:true})]},
- {title:'Önce numune',goal:'Numuneyi önce topla, sonra laboratuvara götür.',slack:1.12,tight:true,crates:[
-   crate('sample','Buz numunesi','Halkadan alınır, sert zeminde incelenir.',['solid'],{pick:'ring'}),balloon]},
- {title:'Gidiş dönüş',goal:'Dünya’ya dönecek yakıtı da sakla.',slack:1.04,twist:'return',tight:true,crates:[antenna,
-   crate('probe','Minik sonda','En küçük gezegene inecek.',['smallest']),camera]},
- {title:'Yol üstü',goal:'Kamera için yakıtı yetiren uyduyu seç.',slack:1.04,tight:true,crates:[antenna,panel,camera]}];
+ {title:'İlk sefer',goal:'Her sandığın işine yarayacağı gezegeni bul, rotanı kur.',slack:1.15,sets:[[rover,ring],[diver,dark],[camera,panel]]},
+ {title:'Tek iskele',goal:'Her gezegende yalnız bir sandıklık iskele var.',slack:1.2,tight:true,sets:[[rover,observer,diver],[gate,scope,ring],[rover,panel,dark]]},
+ {title:'Az yakıt',goal:'Yakıt ancak iyi bir sıraya yeter.',slack:1.04,tight:true,sets:[[diver,panel,camera],[antenna,dark,camera],[thermo,ring,rover]]},
+ {title:'Tek geçiş izni',goal:'Asteroit kuşağının öbür yanına yalnız bir kez geçme iznin var.',slack:1.5,twist:'permit',tight:true,sets:[[rover,ring,tiny],[diver,thermo,camera],[dark,beacon,scope]]},
+ {title:'Soğuk yük',goal:'Buz varken soğutucu, Dünya yörüngesinin içine yetmez.',slack:1.3,twist:'melt',tight:true,sets:[
+   [ice('Güneş’e en uzak gezegende incelenecek.',['farthest']),thermo,rover],
+   [ice('Büyüklükte ikinci gezegende incelenecek.',['second']),dark,camera],
+   [ice('En büyük gezegenin yanında incelenecek.',['biggest']),panel,ring]]},
+ {title:'Önce numune',goal:'Numuneyi önce al, sonra teslim yerine götür.',slack:1.15,tight:true,sets:[
+   [crate('sampler','Halka numunesi','Buz ve kaya parçalarından oluşan parlak halkadan alınır; sert zeminde incelenir.',['solid'],{pick:'icering'}),diver],
+   [crate('sampler','Toprak numunesi','Uydusu olan karasal gezegenden alınır; en büyük gezegenin yanında incelenir.',['biggest'],{pick:'observer'}),dark],
+   [crate('sampler','Gaz numunesi','Bir gaz devinden alınır; Güneş’e en yakın gezegende incelenir.',['sunniest'],{pick:'gas'}),observer]]},
+ {title:'Gidiş dönüş',goal:'Teslimattan sonra Dünya’ya dönecek yakıtı da sakla.',slack:1.04,twist:'return',tight:true,sets:[[antenna,tiny,camera],[diver,thermo,dark],[scope,dark,beacon]]}];
 // ---- ekran denetimi (piksel)
-const VIEWS=[[980,496],[1100,797]],TOP=96;
+const VIEWS=[[890,496],[976,797]],TOP=100;
 function clear(angles,[W,H]){
   const s=Math.min(W/MAP.w,(H-TOP-4)/MAP.h),ox=(W-MAP.w*s)/2,oy=TOP+(H-TOP-MAP.h*s)/2,boxes=[];
   for(let i=0;i<8;i++){
     const p=R.at(angles,i),x=ox+p.x*s,y=oy+p.y*s,r=Math.max(10,MAP.size[i]*s/2);
-    const mine=[[x-r-(i===5||i===6?Math.max(16,r*.6):16),y-r-9,x+r+(i>1?16:0)+(i===5?r*.6:0),y+r],[x-55,y+r+2,x+55,y+r+28]];
-    for(const b of mine)if(b[0]<4||b[2]>W-4||b[1]<TOP||b[3]>H-3||(b[0]<112&&b[3]>H-112)||(b[2]>W-240&&b[3]>H-102))return false;
+    const mine=[[x-r-(i===5||i===6?Math.max(14,r*.6):14),y-r-9,x+r+(i>1?16:0)+(i===5?r*.6:0),y+r],[x-52,y+r+2,x+52,y+r+28]];
+    for(const b of mine)if(b[0]<4||b[2]>W-4||b[1]<TOP||b[3]>H-3||(b[0]<112&&b[3]>H-112)||(b[2]>W-232&&b[3]>H-80))return false;
     boxes.push(mine);
   }
-  const sun=[[ox+MAP.cx*s-42*s-4,oy+MAP.cy*s-42*s-4,ox+MAP.cx*s+42*s+4,oy+MAP.cy*s+42*s+4]];boxes.push(sun);
+  boxes.push([[ox+MAP.cx*s-42*s-4,oy+MAP.cy*s-42*s-4,ox+MAP.cx*s+42*s+4,oy+MAP.cy*s+42*s+4]]);
   const hit=(a,b)=>a[0]<b[2]+3&&b[0]<a[2]+3&&a[1]<b[3]+2&&b[1]<a[3]+2;
   return boxes.every((m,i)=>boxes.slice(i+1).every(n=>m.every(a=>n.every(b=>!hit(a,b)))));
 }
-// ---- yakıt denetimi
-function plans(q,v){ // ihtiyaç ve kuralların izin verdiği bütün tamamlamalar (yakıtsız)
-  const out=[],open={...q,budget:[1e9,1e9,1e9]};
-  (function walk(st,plan){
-    q.crates.forEach((_,c)=>{if(st.done[c]!==undefined)return;for(let p=0;p<8;p++){
-      if(p===2||p===st.at)continue;const r=R.step(open,v,st,c,p);if(r.fail)continue;
-      const next=plan.concat([[c,p]]);
-      if(r.solved)out.push({plan:next,cost:1e9-r.st.fuel});else walk(r.st,next);}});
-  })({...R.fresh(),fuel:1e9},[]);
+function plans(q){ // yapıca doğru bütün tam planlar (yakıtsız)
+  const V=q.variants[0],free={...q,variants:[{...V,budget:1e9}]},out=[];
+  (function walk(legs){
+    if(R.complete(V,legs)){const r=R.fly(free,0,legs);if(r.solved)out.push({plan:legs,cost:1e9-r.fuel});return;}
+    V.crates.forEach((c,k)=>{if(R.count(legs,k)===R.need(c))return;for(let p=0;p<8;p++){
+      if(p===2||p===(legs.length?legs.at(-1).p:2))continue;const next=[...legs,{c:k,p}];if(!R.fly(free,0,next).fail)walk(next);}});
+  })([]);
   return out.sort((a,b)=>a.cost-b.cost);
 }
-function run(q,v,pick){ // bir bot: her adımda pick ile seçilen uçuş
-  let st={...R.fresh(),fuel:q.budget[v]};
-  for(let k=0;k<8;k++){const a=pick(st);if(!a)return false;const r=R.step(q,v,st,...a);if(r.fail)return false;if(r.solved)return true;st=r.st;}
-  return false;
+// İhtiyacı bilen ama her adımda en yakına uçan bot.
+function greedy(q){
+  const V=q.variants[0],loose={...q,twist:null,variants:[{...V,budget:1e9}]},legs=[];
+  while(!R.complete(V,legs)){
+    let out=null;const from=legs.length?legs.at(-1).p:2;
+    V.crates.forEach((c,k)=>{if(R.count(legs,k)===R.need(c))return;for(let p=0;p<8;p++){
+      if(p===2||p===from||R.fly(loose,0,[...legs,{c:k,p}]).fail)continue;const cost=R.leg(V.angles,from,p);if(!out||cost<out.cost)out={cost,l:{c:k,p}};}});
+    if(!out)return false;legs.push(out.l);
+  }
+  return R.fly(q,0,legs).solved;
 }
-const feasible=(q,v,plan)=>{let k=0;return run(q,v,()=>plan[k++]);};
-// İhtiyacı bilen ama hep en yakına uçan bot.
-const greedy=(q,v)=>run(q,v,st=>{let out=null;q.crates.forEach((_,c)=>{if(st.done[c]!==undefined)return;for(let p=0;p<8;p++){
-  if(p===2||p===st.at)continue;const r=R.step({...q,twist:null},v,{...st,fuel:1e9},c,p);if(r.fail)continue;const cost=R.leg(q.layouts[v],st.at,p);if(!out||cost<out.cost)out={cost,a:[c,p]};}});return out?.a;});
-let seed=20261226;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const n=+process.argv[2]||M.length,out=[];
-for(const [k,m] of M.slice(0,n).entries()){
-  const q={id:'UK-12'+String(k+1).padStart(2,'0'),levelId:'G06-02-01-L12',kind:'route',source:'original_design',title:m.title,goal:m.goal,twist:m.twist||null,crates:m.crates,outcomeIds:['G6-FEN-1'],layouts:[],budget:[]};
+let seed=20261227;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const out=[];
+for(const [k,m] of M.entries()){
+  const q={id:'UK-12'+String(k+1).padStart(2,'0'),levelId:'G06-02-01-L12',kind:'route',source:'original_design',title:m.title,goal:m.goal,twist:m.twist||null,outcomeIds:['G6-FEN-1'],variants:[]};
   const bests=[];
-  for(let v=0;v<3;v++){
-    let found=false;
-    for(let t=0;t<2000000&&!found;t++){
+  for(const [v,crates] of m.sets.entries()){
+    let found=null;
+    for(let t=0;t<900000&&!found;t++){
       const angles=Array.from({length:8},()=>Math.round(rand()*360));
       if(!VIEWS.every(view=>clear(angles,view)))continue;
-      q.layouts[v]=angles;
-      const all=plans(q,v);if(!all.length)continue;
-      q.budget[v]=Math.floor(all[0].cost*m.slack);
-      const ok=all.filter(p=>p.cost<=q.budget[v]).length;
-      const free=m.twist&&m.twist!=='return'?plans({...q,twist:null},v):all;
-      if(m.tight&&(greedy(q,v)||ok>Math.max(1,free.length*.3)))continue;
-      if(!m.tight&&ok>all.length*.45)continue;
-      // Aynı uçuş dizisi öteki düzenlerde işe yaramasın: yanlıştan sonra yer değiştirmek yetmez.
-      // Kuralın sırayı belli ettiği görevlerde (kalkan, buz) en iyi uçuş dizisinin değişmesi yeter.
-      if(m.twist==='shield'||m.twist==='melt'?bests.some(b=>String(b)===String(all[0].plan)):bests.some((b,i)=>feasible(q,v,b)||feasible(q,i,all[0].plan)))continue;
-      bests[v]=all[0].plan;found=true;
+      const trial={...q,variants:[{crates,angles,budget:1e9}]};
+      const all=plans(trial);if(!all.length)throw Error(q.id+' düzen '+v+' çözülemez');
+      const budget=Math.floor(all[0].cost*m.slack);trial.variants[0].budget=budget;
+      const ok=all.filter(p=>p.cost<=budget).length;
+      if(m.tight&&t<600000&&(greedy(trial)||ok>Math.max(1,all.length*.3)))continue;
+      // Önceki düzenin planı bu düzende işe yaramasın.
+      if(bests.some(b=>R.fly(trial,0,b).solved))continue;
+      found={crates,angles,budget};bests[v]=all[0].plan;console.log(q.id,v,q.title,'yakıt',budget,'uyan plan',ok+'/'+all.length,'en iyi',all[0].plan.map(l=>l.c+'>'+l.p).join(' '),m.tight&&greedy(trial)?'(yakın bot geçiyor)':'');
     }
     if(!found)throw Error(q.id+' düzen '+v+' bulunamadı');
+    q.variants.push(found);
   }
-  out.push(q);console.log(q.id,q.title,'yakıt',q.budget.join('/'),'en iyi',bests.map(b=>b.map(a=>a.join('>')).join(' ')).join(' | '));
+  out.push(q);
 }
-data.missions=data.missions.filter(q=>q.kind!=='route').concat(out);
-data.repairs.E_PLAN=12;
+data.missions=data.missions.filter(q=>q.kind!=='route'&&q.kind!=='sling').concat(out.filter(q=>q.id!=='UK-1203')); // UK-1203 İlk seferle aynı kararı soruyordu (yakıta göre sıra); üretilir ki sonrakilerin düzeni değişmesin.
+data.levels=data.levels.filter(l=>l.kind!=='sling');
+delete data.repairs.E_SLING;data.repairs.E_PLAN=12;
 fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');

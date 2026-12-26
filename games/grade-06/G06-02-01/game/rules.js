@@ -48,14 +48,14 @@
    if(s.ov!==2){if(s.far>=7)s.far++;s.ov=2;}
    s.seen??=[];s.passed??={};s.review??={};s.shaky??={};s.m??=null;
    // Sıralama biçimindeki yarım Kargo görevi yeni biçimde baştan kurulur.
-   if(s.m&&s.m.drops)s.m=X.start(s.m.id,s.m.k);
+   // Yayımlanmamış ara biçimlerden kalan Kargo görevi yeni biçimde baştan kurulur.
+   if(s.m&&LEVELS[s.li]?.kind==='route'&&(!s.m.legs||s.queue.some(id=>!X.byId(id)))){s.queue=X.draw(LEVELS[s.li].id,s.seed,[]);s.ti=0;s.round=[];s.m=X.start(s.queue[0],0);}
    s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
    return s;
  }
  const open=(s,i)=>ORDER.indexOf(i)<=s.far||i<=s.unlocked;
  function advance(s){
    const pos=ORDER.indexOf(s.li);
-   // Taslak bölüm (oyun sırasında yok, yalnız ?level= ile açılır) bitince oyunun başına dönülür.
    if(pos===LAST)s.done=true;else enter(s,ORDER[pos+1]);
  }
  function jumpTo(s,i){
@@ -145,8 +145,9 @@
    const good=s.round.filter(r=>r.clean).length;
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,tasksCorrect:good,tasksIndependentCorrect:s.round.filter(r=>r.independent).length});
    // Defteri ilk iki görevde açan çocuk en çok 2 temiz toplar; son iki görev ipucusuz doğruysa yineletilmez.
-   const late=['refute','venn','route'].includes(level(s).kind)&&s.round.length===4&&s.round[2].clean&&s.round[3].clean;
-   leave(s,good>=3||late);
+   // Kargo seferinde bütün seferler tek turda gelir: dörtte üçü temiz olmalı ya da son üçü yardımsız doğru.
+   const all=s.round.length,late=level(s).kind==='route'?all>=4&&s.round.slice(-3).every(r=>r.clean):['refute','venn'].includes(level(s).kind)&&all===4&&s.round[2].clean&&s.round[3].clean;
+   leave(s,good>=Math.ceil(all*.7)||late);
  }
  // Kayıt defteri Kural avı ile İki alanda bir ipucudur: ilk iki görevde açılır ve açmak kaydedilir.
  const logHint=s=>!!s.m&&!s.m.solved&&!s.m.help&&s.m.k<=1&&['refute','venn','route'].includes(X.byId(s.m.id).kind);
@@ -246,8 +247,7 @@
    }
    return ['K'+key+':'+(ok?'follow':'violate')];
  }
- // Yayımlanan bölümler LEVELS; taslaklar sonda durur, yalnız ALL içinde (?level= ile açılır).
- window.GAME_RULES={LEVELS:LEVELS.filter(l=>!l.draft),ALL:LEVELS,ORDER,open,upgrade,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
+ window.GAME_RULES={LEVELS,ORDER,open,upgrade,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
    goodActions:s=>new Set([expected(s)]),status:s=>s.done?'won':'playing',
    step:s=>({kind:s.m?'mission-'+level(s).kind:s.step+(task(s).group?'-route':'-swap')}),
    progress:s=>s.done?1:(ORDER.indexOf(s.li)+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/ORDER.length};

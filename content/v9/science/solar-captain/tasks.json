@@ -93,17 +93,6 @@
       "outcomeIds": [
         "G6-FEN-1"
       ]
-    },
-    {
-      "id": "G06-02-01-L13",
-      "phase": "partial",
-      "title": "Sapanla kur",
-      "n": 13,
-      "kind": "sling",
-      "draft": true,
-      "outcomeIds": [
-        "G6-FEN-2"
-      ]
     }
   ],
   "planets": [
@@ -216,8 +205,7 @@
     "E_GROUP": 10,
     "E_CLUE": 11,
     "E_ROUTE": 12,
-    "E_PLAN": 12,
-    "E_SLING": 9
+    "E_PLAN": 12
   },
   "tasks": [
     {
@@ -2364,139 +2352,111 @@
       "goal": "Sondamız bilinmeyen bir gezegenin yanından sinyal veriyor. En çok 4 ölçüm yap, uymayan gezegenleri ele, tek şüpheli kalınca sondayı geri çağır."
     },
     {
-      "id": "US-1301",
-      "levelId": "G06-02-01-L13",
-      "kind": "sling",
-      "source": "original_design",
-      "title": "Eksik üç gezegen",
-      "goal": "Üç gezegenin adı ve yeri silindi. Her birini sapanla kendi boş yörüngesine yerleştir.",
-      "missing": [
-        3,
-        4,
-        6
-      ],
-      "layouts": [
-        {
-          "tray": [
-            6,
-            3,
-            4
-          ],
-          "angles": [
-            136,
-            58,
-            225,
-            null,
-            null,
-            169,
-            null,
-            313
-          ]
-        },
-        {
-          "tray": [
-            4,
-            6,
-            3
-          ],
-          "angles": [
-            132,
-            217,
-            47,
-            null,
-            null,
-            288,
-            null,
-            211
-          ]
-        },
-        {
-          "tray": [
-            3,
-            4,
-            6
-          ],
-          "angles": [
-            135,
-            217,
-            48,
-            null,
-            null,
-            145,
-            null,
-            46
-          ]
-        }
-      ],
-      "outcomeIds": [
-        "G6-FEN-2"
-      ]
-    },
-    {
       "id": "UK-1201",
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
       "title": "İlk sefer",
-      "goal": "İki sandığı ihtiyacına uyan gezegene ulaştır.",
+      "goal": "Her sandığın işine yarayacağı gezegeni bul, rotanı kur.",
       "twist": null,
-      "crates": [
-        {
-          "art": "rover",
-          "title": "Gezgin",
-          "need": "Tekerlekli araç: sert zemin ister.",
-          "rules": [
-            "solid"
-          ]
-        },
-        {
-          "art": "probe",
-          "title": "Halka sondası",
-          "need": "Halkaların arasından geçip ölçecek.",
-          "rules": [
-            "ring"
-          ]
-        }
-      ],
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          135,
-          52,
-          308,
-          252,
-          131,
-          5,
-          283,
-          206
-        ],
-        [
-          138,
-          43,
-          340,
-          259,
-          147,
-          339,
-          195,
-          238
-        ],
-        [
-          133,
-          43,
-          225,
-          135,
-          360,
-          311,
-          266,
-          208
-        ]
-      ],
-      "budget": [
-        37,
-        44,
-        44
+      "variants": [
+        {
+          "crates": [
+            {
+              "art": "rover",
+              "title": "Gezgin",
+              "need": "Tekerlekli araç: basacak sert zemin ister.",
+              "rules": [
+                "solid"
+              ]
+            },
+            {
+              "art": "ringprobe",
+              "title": "Halka sondası",
+              "need": "Halkaların arasından geçip ölçecek.",
+              "rules": [
+                "ring"
+              ]
+            }
+          ],
+          "angles": [
+            135,
+            217,
+            40,
+            307,
+            96,
+            260,
+            212,
+            318
+          ],
+          "budget": 39
+        },
+        {
+          "crates": [
+            {
+              "art": "diver",
+              "title": "Gaz sondası",
+              "need": "Sert zemini olmayan bir gezegenin içine dalacak.",
+              "rules": [
+                "gas"
+              ]
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            }
+          ],
+          "angles": [
+            133,
+            23,
+            183,
+            225,
+            90,
+            68,
+            3,
+            321
+          ],
+          "budget": 33
+        },
+        {
+          "crates": [
+            {
+              "art": "camera",
+              "title": "Ay kamerası",
+              "need": "Bir gezegenin doğal uydusuna konacak.",
+              "rules": [
+                "moon"
+              ]
+            },
+            {
+              "art": "panel",
+              "title": "Güneş paneli",
+              "need": "Güneş’e en yakın gezegende çalışacak.",
+              "rules": [
+                "sunniest"
+              ]
+            }
+          ],
+          "angles": [
+            138,
+            19,
+            198,
+            247,
+            62,
+            180,
+            289,
+            306
+          ],
+          "budget": 33
+        }
       ]
     },
     {
@@ -2507,147 +2467,129 @@
       "title": "Tek iskele",
       "goal": "Her gezegende yalnız bir sandıklık iskele var.",
       "twist": null,
-      "crates": [
-        {
-          "art": "rover",
-          "title": "Gezgin",
-          "need": "Tekerlekli araç: sert zemin ister.",
-          "rules": [
-            "solid"
-          ]
-        },
-        {
-          "art": "camera",
-          "title": "Ay gözlemcisi",
-          "need": "Sert zeminden bir doğal uyduyu izleyecek.",
-          "rules": [
-            "solid",
-            "moon"
-          ]
-        },
-        {
-          "art": "balloon",
-          "title": "Ölçüm balonu",
-          "need": "Yere inmez, gazın içinde süzülür.",
-          "rules": [
-            "gas"
-          ]
-        }
-      ],
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          138,
-          323,
-          74,
-          24,
-          179,
-          232,
-          136,
-          318
-        ],
-        [
-          135,
-          341,
-          209,
-          30,
-          93,
-          283,
-          337,
-          228
-        ],
-        [
-          138,
-          324,
-          48,
-          101,
-          235,
-          188,
-          6,
-          224
-        ]
-      ],
-      "budget": [
-        74,
-        68,
-        65
-      ]
-    },
-    {
-      "id": "UK-1203",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Az yakıt",
-      "goal": "Yakıt ancak iyi bir sıraya yeter.",
-      "twist": null,
-      "crates": [
+      "variants": [
         {
-          "art": "balloon",
-          "title": "Ölçüm balonu",
-          "need": "Yere inmez, gazın içinde süzülür.",
-          "rules": [
-            "gas"
-          ]
+          "crates": [
+            {
+              "art": "rover",
+              "title": "Gezgin",
+              "need": "Tekerlekli araç: basacak sert zemin ister.",
+              "rules": [
+                "solid"
+              ]
+            },
+            {
+              "art": "telescope",
+              "title": "Ay gözlemcisi",
+              "need": "Sert zeminde durup bir doğal uyduyu izleyecek.",
+              "rules": [
+                "solid",
+                "moon"
+              ]
+            },
+            {
+              "art": "diver",
+              "title": "Gaz sondası",
+              "need": "Sert zemini olmayan bir gezegenin içine dalacak.",
+              "rules": [
+                "gas"
+              ]
+            }
+          ],
+          "angles": [
+            132,
+            46,
+            5,
+            319,
+            220,
+            74,
+            345,
+            208
+          ],
+          "budget": 46
         },
         {
-          "art": "panel",
-          "title": "Güneş paneli",
-          "need": "En güçlü güneş ışığını ister.",
-          "rules": [
-            "sunniest"
-          ]
+          "crates": [
+            {
+              "art": "station",
+              "title": "Kuşak istasyonu",
+              "need": "Asteroit kuşağının hemen dışındaki gezegende duracak.",
+              "rules": [
+                "beltnext"
+              ]
+            },
+            {
+              "art": "station",
+              "title": "İkinci dev istasyonu",
+              "need": "Büyüklükte ikinci sıradaki gezegene gidecek.",
+              "rules": [
+                "second"
+              ]
+            },
+            {
+              "art": "ringprobe",
+              "title": "Halka sondası",
+              "need": "Halkaların arasından geçip ölçecek.",
+              "rules": [
+                "ring"
+              ]
+            }
+          ],
+          "angles": [
+            133,
+            219,
+            338,
+            24,
+            161,
+            71,
+            242,
+            330
+          ],
+          "budget": 111
         },
         {
-          "art": "camera",
-          "title": "Ay kamerası",
-          "need": "Bir doğal uyduya konacak.",
-          "rules": [
-            "moon"
-          ]
+          "crates": [
+            {
+              "art": "rover",
+              "title": "Gezgin",
+              "need": "Tekerlekli araç: basacak sert zemin ister.",
+              "rules": [
+                "solid"
+              ]
+            },
+            {
+              "art": "panel",
+              "title": "Güneş paneli",
+              "need": "Güneş’e en yakın gezegende çalışacak.",
+              "rules": [
+                "sunniest"
+              ]
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            }
+          ],
+          "angles": [
+            133,
+            40,
+            358,
+            180,
+            296,
+            341,
+            264,
+            235
+          ],
+          "budget": 58
         }
-      ],
-      "outcomeIds": [
-        "G6-FEN-1"
-      ],
-      "layouts": [
-        [
-          139,
-          10,
-          219,
-          109,
-          4,
-          277,
-          246,
-          224
-        ],
-        [
-          135,
-          53,
-          315,
-          237,
-          4,
-          131,
-          310,
-          204
-        ],
-        [
-          133,
-          34,
-          231,
-          279,
-          111,
-          218,
-          301,
-          323
-        ]
-      ],
-      "budget": [
-        48,
-        69,
-        52
       ]
     },
     {
@@ -2655,74 +2597,131 @@
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Tek kalkan",
-      "goal": "Kalkan asteroit kuşağını yalnız bir kez geçer.",
-      "twist": "shield",
-      "crates": [
-        {
-          "art": "rover",
-          "title": "Gezgin",
-          "need": "Tekerlekli araç: sert zemin ister.",
-          "rules": [
-            "solid"
-          ]
-        },
-        {
-          "art": "probe",
-          "title": "Halka sondası",
-          "need": "Halkaların arasından geçip ölçecek.",
-          "rules": [
-            "ring"
-          ]
-        },
-        {
-          "art": "panel",
-          "title": "Güneş paneli",
-          "need": "En güçlü güneş ışığını ister.",
-          "rules": [
-            "sunniest"
-          ]
-        }
-      ],
+      "title": "Tek geçiş izni",
+      "goal": "Asteroit kuşağının öbür yanına yalnız bir kez geçme iznin var.",
+      "twist": "permit",
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          139,
-          358,
-          220,
-          57,
-          89,
-          326,
-          269,
-          235
-        ],
-        [
-          133,
-          347,
-          55,
-          154,
-          329,
-          179,
-          239,
-          334
-        ],
-        [
-          133,
-          214,
-          9,
-          143,
-          69,
-          336,
-          188,
-          297
-        ]
-      ],
-      "budget": [
-        76,
-        76,
-        97
+      "variants": [
+        {
+          "crates": [
+            {
+              "art": "rover",
+              "title": "Gezgin",
+              "need": "Tekerlekli araç: basacak sert zemin ister.",
+              "rules": [
+                "solid"
+              ]
+            },
+            {
+              "art": "ringprobe",
+              "title": "Halka sondası",
+              "need": "Halkaların arasından geçip ölçecek.",
+              "rules": [
+                "ring"
+              ]
+            },
+            {
+              "art": "lander",
+              "title": "Minik iniş aracı",
+              "need": "Ayakları en küçük gezegene göre yapıldı.",
+              "rules": [
+                "smallest"
+              ]
+            }
+          ],
+          "angles": [
+            135,
+            333,
+            218,
+            4,
+            288,
+            68,
+            23,
+            132
+          ],
+          "budget": 72
+        },
+        {
+          "crates": [
+            {
+              "art": "diver",
+              "title": "Gaz sondası",
+              "need": "Sert zemini olmayan bir gezegenin içine dalacak.",
+              "rules": [
+                "gas"
+              ]
+            },
+            {
+              "art": "thermometer",
+              "title": "Isı ölçer",
+              "need": "En sıcak gezegeni ölçecek.",
+              "rules": [
+                "hottest"
+              ]
+            },
+            {
+              "art": "camera",
+              "title": "Ay kamerası",
+              "need": "Bir gezegenin doğal uydusuna konacak.",
+              "rules": [
+                "moon"
+              ]
+            }
+          ],
+          "angles": [
+            138,
+            49,
+            216,
+            259,
+            140,
+            64,
+            235,
+            315
+          ],
+          "budget": 76
+        },
+        {
+          "crates": [
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            },
+            {
+              "art": "antenna",
+              "title": "Sınır feneri",
+              "need": "Güneş’e en uzak gezegende yanacak.",
+              "rules": [
+                "farthest"
+              ]
+            },
+            {
+              "art": "station",
+              "title": "İkinci dev istasyonu",
+              "need": "Büyüklükte ikinci sıradaki gezegene gidecek.",
+              "rules": [
+                "second"
+              ]
+            }
+          ],
+          "angles": [
+            137,
+            345,
+            230,
+            47,
+            12,
+            328,
+            263,
+            226
+          ],
+          "budget": 169
+        }
       ]
     },
     {
@@ -2730,75 +2729,134 @@
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Eriyen buz",
-      "goal": "Buz, Dünya yörüngesinin içine girerse erir.",
+      "title": "Soğuk yük",
+      "goal": "Buz varken soğutucu, Dünya yörüngesinin içine yetmez.",
       "twist": "melt",
-      "crates": [
-        {
-          "art": "panel",
-          "title": "Güneş paneli",
-          "need": "En güçlü güneş ışığını ister.",
-          "rules": [
-            "sunniest"
-          ]
-        },
-        {
-          "art": "rover",
-          "title": "Gezgin",
-          "need": "Tekerlekli araç: sert zemin ister.",
-          "rules": [
-            "solid"
-          ]
-        },
-        {
-          "art": "ice",
-          "title": "Buz deneyi",
-          "need": "Güneş’ten en uzak gezegene gidecek.",
-          "rules": [
-            "farthest"
-          ],
-          "ice": true
-        }
-      ],
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          134,
-          26,
-          197,
-          82,
-          265,
-          192,
-          328,
-          232
-        ],
-        [
-          135,
-          335,
-          50,
-          207,
-          286,
-          125,
-          239,
-          328
-        ],
-        [
-          133,
-          329,
-          231,
-          36,
-          199,
-          293,
-          169,
-          229
-        ]
-      ],
-      "budget": [
-        85,
-        111,
-        98
+      "variants": [
+        {
+          "crates": [
+            {
+              "art": "icebox",
+              "title": "Buz deneyi",
+              "need": "Güneş’e en uzak gezegende incelenecek.",
+              "rules": [
+                "farthest"
+              ],
+              "ice": true
+            },
+            {
+              "art": "thermometer",
+              "title": "Isı ölçer",
+              "need": "En sıcak gezegeni ölçecek.",
+              "rules": [
+                "hottest"
+              ]
+            },
+            {
+              "art": "rover",
+              "title": "Gezgin",
+              "need": "Tekerlekli araç: basacak sert zemin ister.",
+              "rules": [
+                "solid"
+              ]
+            }
+          ],
+          "angles": [
+            134,
+            35,
+            331,
+            107,
+            267,
+            228,
+            194,
+            324
+          ],
+          "budget": 97
+        },
+        {
+          "crates": [
+            {
+              "art": "icebox",
+              "title": "Buz deneyi",
+              "need": "Büyüklükte ikinci gezegende incelenecek.",
+              "rules": [
+                "second"
+              ],
+              "ice": true
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            },
+            {
+              "art": "camera",
+              "title": "Ay kamerası",
+              "need": "Bir gezegenin doğal uydusuna konacak.",
+              "rules": [
+                "moon"
+              ]
+            }
+          ],
+          "angles": [
+            133,
+            325,
+            44,
+            157,
+            202,
+            4,
+            248,
+            335
+          ],
+          "budget": 88
+        },
+        {
+          "crates": [
+            {
+              "art": "icebox",
+              "title": "Buz deneyi",
+              "need": "En büyük gezegenin yanında incelenecek.",
+              "rules": [
+                "biggest"
+              ],
+              "ice": true
+            },
+            {
+              "art": "panel",
+              "title": "Güneş paneli",
+              "need": "Güneş’e en yakın gezegende çalışacak.",
+              "rules": [
+                "sunniest"
+              ]
+            },
+            {
+              "art": "ringprobe",
+              "title": "Halka sondası",
+              "need": "Halkaların arasından geçip ölçecek.",
+              "rules": [
+                "ring"
+              ]
+            }
+          ],
+          "angles": [
+            135,
+            43,
+            195,
+            14,
+            145,
+            252,
+            208,
+            330
+          ],
+          "budget": 71
+        }
       ]
     },
     {
@@ -2807,66 +2865,110 @@
       "kind": "route",
       "source": "original_design",
       "title": "Önce numune",
-      "goal": "Numuneyi önce topla, sonra laboratuvara götür.",
+      "goal": "Numuneyi önce al, sonra teslim yerine götür.",
       "twist": null,
-      "crates": [
-        {
-          "art": "sample",
-          "title": "Buz numunesi",
-          "need": "Halkadan alınır, sert zeminde incelenir.",
-          "rules": [
-            "solid"
-          ],
-          "pick": "ring"
-        },
-        {
-          "art": "balloon",
-          "title": "Ölçüm balonu",
-          "need": "Yere inmez, gazın içinde süzülür.",
-          "rules": [
-            "gas"
-          ]
-        }
-      ],
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          134,
-          327,
-          232,
-          61,
-          278,
-          106,
-          232,
-          301
-        ],
-        [
-          135,
-          22,
-          315,
-          68,
-          177,
-          105,
-          355,
-          237
-        ],
-        [
-          139,
-          21,
-          214,
-          267,
-          112,
-          58,
-          325,
-          243
-        ]
-      ],
-      "budget": [
-        52,
-        72,
-        50
+      "variants": [
+        {
+          "crates": [
+            {
+              "art": "sampler",
+              "title": "Halka numunesi",
+              "need": "Buz ve kaya parçalarından oluşan parlak halkadan alınır; sert zeminde incelenir.",
+              "rules": [
+                "solid"
+              ],
+              "pick": "icering"
+            },
+            {
+              "art": "diver",
+              "title": "Gaz sondası",
+              "need": "Sert zemini olmayan bir gezegenin içine dalacak.",
+              "rules": [
+                "gas"
+              ]
+            }
+          ],
+          "angles": [
+            135,
+            49,
+            6,
+            118,
+            207,
+            145,
+            343,
+            315
+          ],
+          "budget": 98
+        },
+        {
+          "crates": [
+            {
+              "art": "sampler",
+              "title": "Toprak numunesi",
+              "need": "Uydusu olan karasal gezegenden alınır; en büyük gezegenin yanında incelenir.",
+              "rules": [
+                "biggest"
+              ],
+              "pick": "observer"
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            }
+          ],
+          "angles": [
+            133,
+            2,
+            66,
+            231,
+            167,
+            273,
+            349,
+            226
+          ],
+          "budget": 60
+        },
+        {
+          "crates": [
+            {
+              "art": "sampler",
+              "title": "Gaz numunesi",
+              "need": "Bir gaz devinden alınır; Güneş’e en yakın gezegende incelenir.",
+              "rules": [
+                "sunniest"
+              ],
+              "pick": "gas"
+            },
+            {
+              "art": "telescope",
+              "title": "Ay gözlemcisi",
+              "need": "Sert zeminde durup bir doğal uyduyu izleyecek.",
+              "rules": [
+                "solid",
+                "moon"
+              ]
+            }
+          ],
+          "angles": [
+            135,
+            49,
+            235,
+            269,
+            101,
+            155,
+            189,
+            236
+          ],
+          "budget": 62
+        }
       ]
     },
     {
@@ -2875,148 +2977,131 @@
       "kind": "route",
       "source": "original_design",
       "title": "Gidiş dönüş",
-      "goal": "Dünya’ya dönecek yakıtı da sakla.",
+      "goal": "Teslimattan sonra Dünya’ya dönecek yakıtı da sakla.",
       "twist": "return",
-      "crates": [
-        {
-          "art": "antenna",
-          "title": "Dev anten",
-          "need": "En büyük gezegenin yanında çalışacak.",
-          "rules": [
-            "biggest"
-          ]
-        },
-        {
-          "art": "probe",
-          "title": "Minik sonda",
-          "need": "En küçük gezegene inecek.",
-          "rules": [
-            "smallest"
-          ]
-        },
-        {
-          "art": "camera",
-          "title": "Ay kamerası",
-          "need": "Bir doğal uyduya konacak.",
-          "rules": [
-            "moon"
-          ]
-        }
-      ],
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "layouts": [
-        [
-          135,
-          25,
-          272,
-          189,
-          236,
-          310,
-          203,
-          132
-        ],
-        [
-          135,
-          354,
-          200,
-          292,
-          43,
-          196,
-          308,
-          144
-        ],
-        [
-          139,
-          357,
-          209,
-          313,
-          96,
-          191,
-          0,
-          307
-        ]
-      ],
-      "budget": [
-        71,
-        108,
-        88
-      ]
-    },
-    {
-      "id": "UK-1208",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Yol üstü",
-      "goal": "Kamera için yakıtı yetiren uyduyu seç.",
-      "twist": null,
-      "crates": [
+      "variants": [
         {
-          "art": "antenna",
-          "title": "Dev anten",
-          "need": "En büyük gezegenin yanında çalışacak.",
-          "rules": [
-            "biggest"
-          ]
+          "crates": [
+            {
+              "art": "antenna",
+              "title": "Dev anten",
+              "need": "En büyük gezegenin yanında çalışacak.",
+              "rules": [
+                "biggest"
+              ]
+            },
+            {
+              "art": "lander",
+              "title": "Minik iniş aracı",
+              "need": "Ayakları en küçük gezegene göre yapıldı.",
+              "rules": [
+                "smallest"
+              ]
+            },
+            {
+              "art": "camera",
+              "title": "Ay kamerası",
+              "need": "Bir gezegenin doğal uydusuna konacak.",
+              "rules": [
+                "moon"
+              ]
+            }
+          ],
+          "angles": [
+            134,
+            17,
+            306,
+            91,
+            62,
+            10,
+            256,
+            309
+          ],
+          "budget": 75
         },
         {
-          "art": "panel",
-          "title": "Güneş paneli",
-          "need": "En güçlü güneş ışığını ister.",
-          "rules": [
-            "sunniest"
-          ]
+          "crates": [
+            {
+              "art": "diver",
+              "title": "Gaz sondası",
+              "need": "Sert zemini olmayan bir gezegenin içine dalacak.",
+              "rules": [
+                "gas"
+              ]
+            },
+            {
+              "art": "thermometer",
+              "title": "Isı ölçer",
+              "need": "En sıcak gezegeni ölçecek.",
+              "rules": [
+                "hottest"
+              ]
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            }
+          ],
+          "angles": [
+            137,
+            349,
+            206,
+            76,
+            348,
+            280,
+            190,
+            240
+          ],
+          "budget": 88
         },
         {
-          "art": "camera",
-          "title": "Ay kamerası",
-          "need": "Bir doğal uyduya konacak.",
-          "rules": [
-            "moon"
-          ]
+          "crates": [
+            {
+              "art": "station",
+              "title": "İkinci dev istasyonu",
+              "need": "Büyüklükte ikinci sıradaki gezegene gidecek.",
+              "rules": [
+                "second"
+              ]
+            },
+            {
+              "art": "telescope",
+              "title": "Gece teleskobu",
+              "need": "Sert zemin ve uydusuz bir gökyüzü ister.",
+              "rules": [
+                "solid",
+                "nomoon"
+              ]
+            },
+            {
+              "art": "antenna",
+              "title": "Sınır feneri",
+              "need": "Güneş’e en uzak gezegende yanacak.",
+              "rules": [
+                "farthest"
+              ]
+            }
+          ],
+          "angles": [
+            134,
+            1,
+            72,
+            217,
+            108,
+            311,
+            268,
+            238
+          ],
+          "budget": 130
         }
-      ],
-      "outcomeIds": [
-        "G6-FEN-1"
-      ],
-      "layouts": [
-        [
-          134,
-          25,
-          322,
-          179,
-          114,
-          57,
-          216,
-          321
-        ],
-        [
-          137,
-          326,
-          69,
-          117,
-          251,
-          142,
-          193,
-          227
-        ],
-        [
-          134,
-          332,
-          30,
-          178,
-          350,
-          63,
-          203,
-          302
-        ]
-      ],
-      "budget": [
-        60,
-        50,
-        69
       ]
     }
   ]

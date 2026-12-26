@@ -106,14 +106,15 @@
    if(q.kind==='venn')Object.assign(m,{place:{},names:q.mode==='place'?[q.a,q.b]:['','']});
    if(q.kind==='mystery')Object.assign(m,{reads:[],out:[],arm:null});
    if(q.kind==='route')window.ORBIT_ROUTE.start(q,m);
-   if(q.kind==='sling')window.ORBIT_SLING.start(q,m);
    return m;
  }
  // Seçilebilecek görevler: önce hiç görülmeyenler. İlk gelişte sabit ve kolay görevle başlanır.
  function draw(levelId,seed,seen,count=4){
+   // Kargo seferlerinin hepsi aynı ziyarette, sırayla gelir.
+   if(M.find(q=>q.levelId===levelId)?.kind==='route')return M.filter(q=>q.levelId===levelId).map(q=>q.id);
    const hash=id=>{let h=seed>>>0;for(const c of id)h=Math.imul(h^c.charCodeAt(0),2654435761)>>>0;return h;};
    const times=id=>seen.filter(x=>x===id).length;
-   const pool=M.filter(q=>q.levelId===levelId).sort((a,b)=>times(a.id)-times(b.id)||(a.kind==='route'?0:hash(a.id)-hash(b.id)));
+   const pool=M.filter(q=>q.levelId===levelId).sort((a,b)=>times(a.id)-times(b.id)||hash(a.id)-hash(b.id));
    const first=M.find(q=>q.levelId===levelId);
    if(!times(first.id)){pool.splice(pool.indexOf(first),1);pool.unshift(first);}
    const out=[];
@@ -123,7 +124,6 @@
  function actions(m){
    const q=byId(m.id);
    if(q.kind==='route')return window.ORBIT_ROUTE.actions(q,m);
-   if(q.kind==='sling')return window.ORBIT_SLING.actions(q,m);
    if(m.solved)return ['next'];
    const out=[];
    if(q.kind==='refute'){
@@ -214,7 +214,6 @@
      return null;
    }
    if(q.kind==='route')return window.ORBIT_ROUTE.apply(q,m,k);
-   if(q.kind==='sling')return window.ORBIT_SLING.apply(q,m,k);
    // Kayıp sonda
    if(k.startsWith('scan-')){
      if(m.arm){m.arm=null;return null;}
@@ -239,7 +238,6 @@
  }
  function expected(m){
    const q=byId(m.id);if(q.kind==='route')return window.ORBIT_ROUTE.expected(q,m);
-   if(q.kind==='sling')return window.ORBIT_SLING.expected(q,m);
    if(m.solved)return 'next';
    if(q.kind==='refute'){
      if(m.why!==null)return 'why-'+whyChips(q,m.why).findIndex(x=>x.ok);

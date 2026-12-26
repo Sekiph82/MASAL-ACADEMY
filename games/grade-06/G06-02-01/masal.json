@@ -14,7 +14,6 @@
   "rulesDeps": [
     "content-v9.js",
     "route.js",
-    "sling.js",
     "missions.js"
   ],
   "levels": [
@@ -37,8 +36,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -60,8 +58,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -83,8 +80,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -107,8 +103,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -131,8 +126,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -155,8 +149,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -179,8 +172,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -202,8 +194,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -225,8 +216,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -248,8 +238,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -271,8 +260,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     },
     {
@@ -294,8 +282,7 @@
         "E_GROUP",
         "E_CLUE",
         "E_ROUTE",
-        "E_PLAN",
-        "E_SLING"
+        "E_PLAN"
       ]
     }
   ],
@@ -311,8 +298,7 @@
     "E_GROUP": "G06-02-01-L10",
     "E_CLUE": "G06-02-01-L11",
     "E_ROUTE": "G06-02-01-L12",
-    "E_PLAN": "G06-02-01-L12",
-    "E_SLING": "G06-02-01-L09"
+    "E_PLAN": "G06-02-01-L12"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

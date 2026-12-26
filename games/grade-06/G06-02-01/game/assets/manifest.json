@@ -588,6 +588,188 @@
         "at": "2026-12-19T15:00:00.000Z"
       },
       "bytes": 376430
+    },
+    {
+      "path": "art/antenna.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "0c7b63257a63cd64bcf53486bde5f7d9a128daf6d5308d3dcf4d4888c2df6365",
+        "at": "2026-12-26"
+      },
+      "bytes": 19334
+    },
+    {
+      "path": "art/camera.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "72a61d29476bfd7dfc3c8f201e27846f9c5c1ac26fa3a215f57e523b06fa2c4c",
+        "at": "2026-12-26"
+      },
+      "bytes": 15558
+    },
+    {
+      "path": "art/diver.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "82ea4edfd5536c069fe44d99a5fcf72f2e769a874f86551e05876d87bd2d9283",
+        "at": "2026-12-26"
+      },
+      "bytes": 17036
+    },
+    {
+      "path": "art/icebox.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "76e3dfc59ccb9ed8c4124c8a4b9c8f622a8684f6bdcf39002df41c2508511f5b",
+        "at": "2026-12-26"
+      },
+      "bytes": 14538
+    },
+    {
+      "path": "art/lander.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "f6dd5127a81cbbf111ca997e4038ddadf6132772920cb6497b20b2c060f02e4e",
+        "at": "2026-12-26"
+      },
+      "bytes": 9814
+    },
+    {
+      "path": "art/panel.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "8e4603eba6e88fff143b03d09fd6d95f96299f987af52132446716d2f525d44d",
+        "at": "2026-12-26"
+      },
+      "bytes": 16720
+    },
+    {
+      "path": "art/ringprobe.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "f2d4ab400d71ef7c0e154aa95c08f9f131f1c4557e1f11d2b1dfbb9a0f38149a",
+        "at": "2026-12-26"
+      },
+      "bytes": 13984
+    },
+    {
+      "path": "art/rover.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "738ea96ef008e1bd37b4eba46c669a1b5e6a8d6982f8f917529f60bffe8a5675",
+        "at": "2026-12-26"
+      },
+      "bytes": 15930
+    },
+    {
+      "path": "art/sampler.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "ca22b8c32f14d261f650fc6f5fc4be0037546553ffbf9cfc95415f92e40547d7",
+        "at": "2026-12-26"
+      },
+      "bytes": 18804
+    },
+    {
+      "path": "art/ship.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/ship.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "4bc4c02ddaa1f1378bd8617defc0275e88404a7a877ae1aa8b830350d64b34a2",
+        "at": "2026-12-26"
+      },
+      "bytes": 13948
+    },
+    {
+      "path": "art/station.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "a3db74e32a37f97cd216b69009ca65fec9f4e8abd4da025111b2095c712d03d7",
+        "at": "2026-12-26"
+      },
+      "bytes": 21550
+    },
+    {
+      "path": "art/telescope.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "a45bb743ef8b3da0bf053320a35e490e5fcf06c2e38891dd777ff7e908a3c46e",
+        "at": "2026-12-26"
+      },
+      "bytes": 13708
+    },
+    {
+      "path": "art/thermometer.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "url": "../../art/source/codex/cargo-sheet.png",
+        "author": "MASAL",
+        "license": "MASAL-original",
+        "tool": "codex imagegen + art/cut_cargo.py",
+        "sha256": "ac4284f6912784a4dd3b2a9b92e828b519b9d07fc15dc090a80c0bf2a1ecb7fc",
+        "at": "2026-12-26"
+      },
+      "bytes": 15308
     }
   ]
 }
