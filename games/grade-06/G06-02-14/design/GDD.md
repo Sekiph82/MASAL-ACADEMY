@@ -57,7 +57,7 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Efekt ve müzik için ayrı düğme, sesli okuma için ayrı düğme, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
 
 ## Seçim nesnenin üstünde
-Not, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
+Not, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; seçilen fener ya da renk o nesnenin yanında görünür. Işık (taş ustası) geçidinde "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
 Gece notu ve tabela geçitlerinde tablo yoktur: gece hatırası taşın üstünde, okun istenen hâli tabelanın üstünde yazar. Çocuk Pırıl’ın askısından bir fener alır (kırmızı, yeşil, mavi, beyaz), bir gecenin taşlarına tutar ya da tabela direğine asar; onaydan önce hiçbir şey değişmez. “Fenerleri yak” deyince her sıra ve her tabela kendi fenerinde görünür, kartlara ✓ / ✗ düşer. Yol taşında ışık cümlesi ve oklar `draw.js` içindeki `verdict(yüzey, fener)` işlevinden çıkar; fener seçilen taşın üstüne uçar, ışığı başka taşın üstünden geçmez.
 
 ## Koşu çiçekleri ve gece sonucu
