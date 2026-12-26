@@ -5,11 +5,14 @@
   'use strict';
   window.TM_HALL_VIEW = (C) => {
     const { R, K, api, t, el, btn, face, board, controls, world, coach, g, sx, sy, view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick } = C;
-    const BENCH = { diken: 62, sirik: 160, komur: 258, zipir: 356 }, ZONE = { far: 580, line: 768, near: 956 };
-    /** Aynı noktadaki oyuncuların dizilişi: [yatay kayma, arka sıra mı]. */
-    const SPOTS = [[[0, 0]], [[-62, 0], [62, 0]], [[-106, 0], [0, 1], [106, 0]], [[-122, 0], [-44, 1], [44, 0], [122, 1]]];
-    const BACK = 128, RIM = { x: 1044, y: 294 }, FLY = 780, AFTER = 360;
-    let anim = null, seenRun = -1, seenShot = -1, seenRival = -1, bookClosed = -1, book = null;
+    const BENCH = { diken: 56, sirik: 155, komur: 254, zipir: 353 }, ZONE = { far: 545, line: 765, near: 985 };
+    /**
+     * Aynı noktadaki oyuncuların dizilişi: [yatay kayma, arka sıra mı]. Arka sıra zeminde bir adım geridedir
+     * (ayaklar yerde); grup komşu noktadaki savunmacıya uzanmaz.
+     */
+    const SPOTS = [[[0, 0]], [[-55, 0], [55, 0]], [[-88, 0], [0, 1], [88, 0]], [[-105, 0], [-40, 1], [40, 0], [105, 1]]];
+    const BACK = 60, RIM = { x: 1044, y: 294 }, FLY = 780, AFTER = 360, FRONT = 104;
+    let anim = null, seenRun = -1, seenShot = -1, seenRival = -1, seenDemo = -1, bookClosed = -1, book = null;
 
     const S = () => K().S;
     const active = () => !!S() && !S().done && !!S().task.hall;
@@ -26,10 +29,11 @@
     function places() {
       const h = S().h, plan = h.phase === 'book' || (st().kind === 'book') ? {} : h.plan, out = {};
       for (const p of R.IDS) {
+        if (anim?.demo?.p === p) { out[p] = { x: ZONE[anim.demo.z] - 100, back: 0, zone: null, gap: 98, size: 0.84 }; continue; }
         const z = plan[p];
         if (!z) { out[p] = { x: BENCH[p], back: 0, zone: null, gap: 98, size: 0.84 }; continue; }
         const group = R.IDS.filter((id) => plan[id] === z), [dx, back] = SPOTS[group.length - 1][group.indexOf(p)];
-        out[p] = { x: ZONE[z] + dx, back, zone: z, gap: group.length > 1 ? 112 : 150, rows: group.length > 2, size: group.length > 2 ? 0.8 : 1 };
+        out[p] = { x: ZONE[z] + dx, back, zone: z, gap: group.length > 1 ? 108 : 150, rows: group.length > 2, size: group.length > 2 ? 0.78 : 1 };
       }
       return out;
     }
@@ -39,14 +43,14 @@
     // ---------------------------------------------------------------- canlandırma
     function start(kind, balls) {
       if (quick() || !balls.length) return;
-      const a = anim = { kind, balls, t0: null, time: 0, end: Math.max(...balls.map((b) => b.at)) + FLY + AFTER + 250 };
+      const a = anim = { kind, balls, demo: kind === 'demo' ? { p: balls[0].p, z: balls[0].z } : null, t0: null, time: 0, end: Math.max(...balls.map((b) => b.at)) + FLY + AFTER + (kind === 'demo' ? 700 : 250) };
       sounds.release();
       let loud = true;
       const tick = (ts) => {
         if (anim !== a) return;
         a.t0 ??= ts;
         a.time = ts - a.t0;
-        for (const b of balls) if (loud && !b.heard && a.time >= b.at + FLY) { b.heard = true; if (b.r === 2) sounds.net(); else if (b.r === 1) sounds.rim(); else sounds.floor(); }
+        for (const b of balls) if (loud && !b.heard && a.time >= b.at + FLY) { b.heard = true; if (b.r === 2) sounds.net(); else if (b.r === 1 || b.r === 'block') sounds.rim(); else sounds.floor(); }
         C.draw(); tickBook();
         if (a.time < a.end) return requestAnimationFrame(tick);
         // yardımcının antrenmanı durdurulana dek döner
@@ -67,6 +71,13 @@
       if (!active()) { anim = null; return; }
       const s = S(), v = s.variant, h = s.h, x = st();
       if (anim?.kind === 'assist' && h.phase !== 'run') anim = null;
+      // ilk antrenman görevi: savunmanın durduğu yerden atılan top bloklanır (bir kez, kısa)
+      if (h.demo && seenDemo !== v && (h.phase === 'set' || h.phase === 'run')) {
+        seenDemo = v;
+        const z = Object.keys(ZONE).find((k) => k !== x.open);
+        start('demo', [{ p: x.ball, z, r: 'block', from: from({ x: ZONE[z] - 100 }, x.ball), at: 500 }]);
+      }
+      if (anim?.kind === 'demo') return;
       if (s.task.kind === 'hallMatch' && h.phase === 'set' && !Object.keys(h.plan).length && seenRival !== v) {
         seenRival = v;
         // rakip koşar, zıplar, atar
@@ -79,13 +90,21 @@
       if (h.ran && x.kind !== 'book' && seenRun !== v) { seenRun = v; practice('practice', h.ran.rows); }
       if (h.made !== null && seenShot !== v) {
         seenShot = v;
-        start('shot', [{ p: h.pick, r: h.made ? 2 : 1, from: from(places()[h.pick], h.pick), at: 300 }]);
+        // son hücum: seçim sahada görülür — blok, çemberden dönen top ya da sepet
+        const z = h.plan[h.pick], blocked = z !== x.open;
+        start('attack', [{ p: h.pick, z, r: blocked ? 'block' : h.made ? 2 : 1, from: from(places()[h.pick], h.pick), at: 400 }]);
       }
     }
     /** Topun o andaki yeri: el → pota; sonra fileden düşer, çemberden sekerek döner ya da boşa düşer. */
     function ballAt(b, time) {
       const u = (time - b.at) / FLY;
       if (u < 0) return null;
+      if (b.r === 'block') { // savunmacının eline çarpar, geri düşer
+        const hit = { x: ZONE[b.z] - 20, y: R.COURT.floorY - 215 };
+        if (u <= 0.5) { const k = u * 2; return { x: b.from.x + (hit.x - b.from.x) * k, y: b.from.y + (hit.y - b.from.y) * k - Math.sin(k * Math.PI) * 50, a: 1 }; }
+        const k = Math.min(1, (u - 0.5) / 0.75);
+        return { x: hit.x - 130 * k, y: hit.y + (R.COURT.floorY - 18 - hit.y) * k * k, a: 1 };
+      }
       const end = b.r === 2 ? { x: RIM.x, y: RIM.y - 12 } : b.r === 1 ? { x: 982, y: RIM.y - 14 } : { x: 945, y: 380 };
       if (u <= 1) {
         const c = { x: (b.from.x + end.x) / 2, y: b.r ? 20 : 90 }, v = 1 - u;
@@ -110,7 +129,6 @@
         g.beginPath(); g.ellipse(sx(c), floor - 4, 80 * s, 13 * s, 0, 0, 7); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.stroke();
       }
-      Object.keys(ZONE).filter((z) => z !== x.open).forEach((z, i) => sprite(`rival-${i + 2}`, sx(ZONE[z] + 12), floor - 46 * s, 232 * s));
       if (anim?.kind === 'rival') {
         const run = Math.min(1, anim.time / 850), jump = Math.max(0, Math.min(1, (anim.time - 850) / 500));
         const bob = run < 1 ? Math.abs(Math.sin(anim.time / 75)) * 16 : Math.sin(jump * Math.PI) * 90;
@@ -119,6 +137,7 @@
         if (anim.time < 1100) drawBall(fx - 40, run < 1 ? 560 - Math.abs(Math.sin(anim.time / 110)) * 110 : 420 - bob, anim.time / 90, 1);
       }
       const order = R.IDS.slice().sort((a, b) => at[b].back - at[a].back || at[a].x - at[b].x);
+      const badges = [];
       for (const p of order) {
         const q = at[p], hurt = x.rest.includes(p), back = q.back ? BACK * s : 0, px = sx(q.x), foot = floor - back;
         const throwing = anim && anim.balls.some((b) => b.p === p && anim.time >= b.at - 60 && anim.time < b.at + 240);
@@ -134,21 +153,38 @@
           g.beginPath(); g.moveTo(px - 18, y0 - 22); g.lineTo(px + 18, y0 - 22); g.lineTo(px, y0 + 2); g.closePath(); g.fill(); g.stroke();
         }
         // forma numarası
-        const ny = foot - height(p, pose) * (q.size || 1) * (hurt ? 0.5 : 0.43), nx = px - 4 * s, r = 17 * s;
-        g.fillStyle = '#fffdf4'; g.strokeStyle = '#123236'; g.lineWidth = 2.5 * s; g.beginPath(); g.arc(nx, ny, r, 0, 7); g.fill(); g.stroke();
-        g.fillStyle = '#123236'; g.font = `700 ${Math.max(13, 24 * s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(x.nums[p]), nx, ny + 1);
+        let ny = foot - height(p, pose) * (q.size || 1) * (hurt ? 0.5 : 0.43); const nx = px - 4 * s, r = 17 * s;
+        if (x.bottle === p) ny = Math.min(ny, foot - 22 - 58 * s * (q.size || 1) - r); // forma sayısı şişenin üstünde kalır
+        badges.push({ nx, ny, r, n: x.nums[p] });
         if (x.ball === p && !anim) { const m = ART[p]?.ready, u = unit(p) * (q.size || 1); drawBall(q.x + ((m?.hx || 220) - (m?.cx || 110)) * u, R.COURT.floorY - (m?.hy || 370) * u - (q.back ? BACK : 0), 0.4, 1); }
-        if (x.bottle === p) { // su şişesi, oyuncunun önünde yerde
-          const bx = px + 46 * s, w = 24 * s, tall = 62 * s;
-          g.fillStyle = '#3aa7d8'; g.strokeStyle = '#0d3b52'; g.lineWidth = 3 * s;
-          g.beginPath(); g.roundRect(bx - w / 2, foot - tall, w, tall, 7 * s); g.fill(); g.stroke();
-          g.fillStyle = '#fffdf4'; g.fillRect(bx - w / 2 + 2 * s, foot - tall * 0.6, w - 4 * s, tall * 0.24);
-          g.fillStyle = '#d7261e'; g.beginPath(); g.roundRect(bx - w * 0.3, foot - tall - 12 * s, w * 0.6, 13 * s, 3 * s); g.fill(); g.stroke();
-        }
+      }
+      // forma sayıları oyunculardan sonra çizilir: yanındaki oyuncu sayıyı örtmez
+      for (const { nx, ny, r, n } of badges) {
+        g.fillStyle = '#fffdf4'; g.strokeStyle = '#123236'; g.lineWidth = 2.5 * s; g.beginPath(); g.arc(nx, ny, r, 0, 7); g.fill(); g.stroke();
+        g.fillStyle = '#123236'; g.font = `700 ${Math.max(13, 24 * s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), nx, ny + 1);
+      }
+      // rakip savunma her zaman en öndedir: boş yer her dizilişte okunur
+      Object.keys(ZONE).filter((z) => z !== x.open).forEach((z, i) => {
+        const blocker = anim?.balls.find((b) => b.r === 'block' && b.z === z);
+        const up = blocker ? Math.sin(Math.max(0, Math.min(1, (anim.time - blocker.at) / FLY)) * Math.PI) * 75 : 0;
+        sprite(`rival-${i + 2}`, sx(ZONE[z] + 12), floor - (20 + up) * s, 232 * s);
+      });
+      // su şişesi: sahibinin ayağının tam önünde, her şeyin üstünde (komşunun taburesi örtemez)
+      if (!anim || anim.kind === 'rival') { const b = bottleAt(), w = 26 * s * b.size, tall = 46 * s * b.size, bx = sx(b.x), foot = floor - (b.back ? BACK * s : 0) - 22;
+        g.fillStyle = '#3aa7d8'; g.strokeStyle = '#0d3b52'; g.lineWidth = 3 * s;
+        g.beginPath(); g.roundRect(bx - w / 2, foot - tall, w, tall, 7 * s); g.fill(); g.stroke();
+        g.fillStyle = '#fffdf4'; g.fillRect(bx - w / 2 + 2 * s, foot - tall * 0.6, w - 4 * s, tall * 0.24);
+        g.fillStyle = '#d7261e'; g.beginPath(); g.roundRect(bx - w * 0.3, foot - tall - 12 * s * b.size, w * 0.6, 13 * s * b.size, 3 * s); g.fill(); g.stroke();
       }
       const balls = anim ? anim.balls.map((b) => ({ b, p: ballAt(b, anim.time) })).filter((o) => o.p) : [];
       drawHoop(true);
       for (const { p } of balls) drawBall(p.x, p.y, p.x / 40, p.a);
+    }
+
+    /** Şişenin sahibi ve yatay yeri (dünya). */
+    function bottleAt() {
+      const p = st().bottle, q = places()[p];
+      return { p, x: q.x, back: q.back, size: q.size || 1 };
     }
 
     // ---------------------------------------------------------------- dokunma katmanı
@@ -199,6 +235,37 @@
       for (const n of book.querySelectorAll('.total')) n.style.visibility = live ? 'hidden' : 'visible';
     }
 
+    /** Son hücum: antrenmanda toplanmış defter (oyuncu × atış yeri). */
+    function table() {
+      const tb = el(board, 'div', '', 'nbook ntable');
+      place(tb, 8, below(), bookWidth());
+      el(tb, 'b', t('h.tableTitle'), 'nhead');
+      const head = el(tb, 'div', '', 'trow thead'); el(head, 'span', '');
+      for (const z of Object.keys(ZONE)) el(head, 'span', t(`h.zone.${z}`));
+      const mark = S().h.mark || { bad: [], need: [] };
+      for (const r of R.season.hall.scene(S()).table) {
+        const row = el(tb, 'div', '', `trow${mark.bad.includes(r.p) ? ' bad' : mark.need.includes(r.p) ? ' need' : ''}`);
+        row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('h.tableRow', { name: nameOf(r.p), a: r.counts[0], b: r.counts[1], c: r.counts[2] }));
+        row.dataset.p = r.p;
+        el(row, 'span', nameOf(r.p));
+        for (const n of r.counts) el(row, 'strong', String(n));
+      }
+    }
+    /** Koçun panosu ve soru kartları: kart panoya dokunarak ya da sürükleyerek asılır. */
+    function coachBoard(left, width, withCards) {
+      const s = S(), h = s.h, cards = R.season.hall.scene(s).cards;
+      const row = el(board, 'div', '', 'qrow'); place(row, left, below(), width);
+      const pb = el(row, 'div', '', `pboard${h.hung !== false ? ' pinned' : ''}`);
+      el(pb, 'b', t('h.boardTitle'));
+      el(pb, 'span', h.hung !== false ? C.words(cards[h.hung]) : t(h.phase === 'done' ? 'h.boardNone' : 'h.boardEmpty'));
+      if (!withCards || h.hung !== false) return;
+      cards.forEach((c, i) => {
+        if (!C.legal().has(`q-${i}`)) return;
+        const b = btn(row, `q-${i}`, C.words(c), 'qcard', t('h.cardLabel', { text: C.words(c) }));
+        b.classList.add('drag', 'hallq'); b.dataset.card = i;
+      });
+    }
+
     function render() {
       const s = S(), h = s.h, x = st(), v = view(), at = places();
       board.classList.add('hall');
@@ -207,14 +274,16 @@
       const done = h.phase === 'done' && !anim;
       coach.classList.toggle('unhappy', done && !!s.task.failed);
       coach.classList.toggle('pleased', done && !s.task.failed);
-      // oyuncular: ayağının altında adı, gövdesi dokunma alanı
+      // oyuncular: ayağının altında adı, gövdesi dokunma alanı. Üç dört kişilik grupta ön sıra ayağın,
+      // arka sıra başın hizasındaki bölümünden tutulur; alanlar birbirini örtmez.
       for (const p of R.IDS.slice().sort((a, b) => at[b].back - at[a].back || at[a].x - at[b].x)) {
         const q = at[p], w = Math.max(56, q.gap * v.s), foot = floor - (q.back ? step : 0);
         const full = Math.max(72, height(p, x.rest.includes(p) ? 'rest' : 'ready') * (q.size || 1));
-        const tall = q.rows && !q.back ? Math.max(56, step) : full; // ön sıra arkadakinin ortasını örtmez
+        const cut = Math.max(52, FRONT * v.s);
+        const top = q.rows && !q.back ? floor - cut : foot - full, bottom = q.back ? floor - cut - 2 : foot;
         const label = `${t(h.phase === 'read' ? 'h.send' : q.zone ? 'h.back' : 'h.put', { name: nameOf(p) })} (${seen(p)})`;
-        const b = hot([h.phase === 'read' ? `line-${p}` : `sel-${p}`], `actor${h.sel === p ? ' on' : ''}`, label);
-        place(b, sx(q.x) - w / 2, foot - tall, w, tall);
+        const b = hot([h.phase === 'read' ? `line-${p}` : `sel-${p}`], `actor${h.sel === p ? ' on' : ''}${q.back ? ' backrow' : ''}`, label);
+        place(b, sx(q.x) - w / 2, Math.min(top, bottom - 52), w, Math.max(52, bottom - top));
         if (b.tagName === 'BUTTON') { b.classList.add('drag', 'hallman'); if (h.phase === 'set') b.setAttribute('aria-pressed', String(h.sel === p)); }
         el(b, 'span', nameOf(p), 'tagname');
       }
@@ -237,48 +306,47 @@
         place(el(board, 'div', t('h.bench'), 'benchtag'), sx(10), floor + 14, sx(395) - sx(10), world.clientHeight - floor - 20);
       }
       // koça göster: yalnız bir oyuncu seçiliyken
-      if (C.legal().has('coach')) place(btn(board, 'coach', t('h.coach'), 'tocoach'), 8, below(), 190, 52);
+      if (C.legal().has('coach')) place(btn(board, 'coach', t('h.coach'), 'tocoach'), coach.offsetLeft + coach.offsetWidth + 10, coach.offsetTop + 8, 190, 56);
       // tabela: neyin sayılacağı (ve maçta skor)
-      const side = el(board, 'div', '', 'counter');
-      if (s.task.them !== undefined) el(side, 'div', t('score', { a: s.score, b: anim?.kind === 'rival' ? s.task.them - 2 : s.task.them }), 'score');
-      el(side, 'b', t('h.counter'));
-      for (const m of R.season.hall.MEASURES) {
-        const on = h.measure === m;
-        const b = !on && C.legal().has(`m-${m}`) ? btn(side, `m-${m}`, t(`h.m.${m}`), 'flip') : el(side, 'div', t(`h.m.${m}`), `flip${on ? ' on' : ''}`);
-        if (on) b.setAttribute('aria-current', 'true');
+      const side = el(board, 'div', '', 'counter'), match = x.kind === 'match';
+      if (s.task.them !== undefined) el(side, 'div', t('score', { a: anim?.kind === 'attack' ? s.score - (h.code ? 0 : 2) : s.score, b: anim?.kind === 'rival' ? s.task.them - 2 : s.task.them }), 'score');
+      if (!match) {
+        el(side, 'b', t('h.counter'));
+        for (const m of R.season.hall.MEASURES) {
+          const on = h.measure === m;
+          const b = !on && C.legal().has(`m-${m}`) ? btn(side, `m-${m}`, t(`h.m.${m}`), 'flip') : el(side, 'div', t(`h.m.${m}`), `flip${on ? ' on' : ''}`);
+          if (on) b.setAttribute('aria-current', 'true');
+        }
       }
-      const showBook = !!h.ran && (x.kind === 'book' || bookClosed !== s.variant) && anim?.kind !== 'shot';
-      // duvardaki iş listesi: her görevde aynı yerde durur
-      if (x.kind !== 'book') {
+      const showBook = !!h.ran && (x.kind === 'book' || bookClosed !== s.variant);
+      // duvardaki iş listesi: her görevde tabelanın altında durur
+      {
         const sheet = el(board, 'div', '', 'wallist');
         el(sheet, 'b', t('h.listTitle'));
         for (const [job, p] of Object.entries(x.duty)) el(sheet, 'span', `${t(`h.list.${job}`)}: ${nameOf(p)}`);
-        const left = Math.min(sx(1000) - 300, showBook ? bookWidth() + 18 : 468);
-        place(sheet, left, below(), 300);
-        if (C.legal().has('coach') && left < 210) sheet.style.left = '210px';
+        place(sheet, world.clientWidth - 196, side.offsetTop + side.offsetHeight + 6, 190);
       }
       if (showBook) notebook();
+      if (match) table();
+      const free = world.clientWidth - 208;
       if (x.kind === 'book') {
         const wall = el(board, 'div', '', 'notes');
         const left = bookWidth() + 18;
-        place(wall, left, below(), sx(1010) - left);
+        place(wall, left, below(), Math.min(sx(1010), free) - left);
         R.season.hall.scene(s).notes.forEach((n, i) => {
           const text = C.words(n), mine = h.pick === i;
           const b = C.legal().has(`note-${i}`) ? btn(wall, `note-${i}`, text, 'pin', t('h.note', { text })) : el(wall, 'div', text, `pin${mine ? (x.notes[i].code ? ' bad' : ' need') : h.phase === 'done' && !x.notes[i].code ? ' need' : ''}`);
           b.dataset.note = i;
         });
-      } else if (!showBook && anim?.kind !== 'rival' && (h.phase === 'set' && !C.legal().has('coach'))) {
-        // araştırma sorusu: seçimlerden yazılır, koçun panosuna çocuk asar
-        const text = C.words(R.season.hall.question(s)), can = C.legal().has('hang');
-        const q = can ? btn(board, 'hang', '', 'question') : el(board, 'div', '', `question${h.hung ? ' pinned' : ''}`);
-        el(q, 'span', text);
-        if (can || h.hung) el(q, 'em', t(h.hung ? 'h.hung' : 'h.hang'));
-        if (can) q.classList.add('drag', 'hallq');
-        place(q, 8, below(), Math.min(450, sx(1000) - 320));
+      } else if (!match && anim?.kind !== 'rival' && !C.legal().has('coach')) {
+        if (showBook) { const left = bookWidth() + 18; if (h.hung !== false) coachBoard(left, Math.min(300, free - left), false); }
+        else coachBoard(8, free, h.phase === 'set' || h.phase === 'run');
       }
-      if (h.phase === 'set') btn(controls, 'run', t('h.run'), 'big go');
+      if (h.phase === 'set') btn(controls, 'run', t(match ? 'h.attack' : 'h.run'), 'big go');
       if (h.phase === 'run') { btn(controls, 'stop', t('h.stop'), 'big stop'); btn(controls, 'letrun', t('h.letrun'), 'big'); }
       if (h.ran && !showBook) { const b = el(controls, 'button', t('h.book'), 'big bookbtn'); b.type = 'button'; b.onclick = () => { bookClosed = -1; C.render(); }; }
+      // alçak ekranda Durdur ve Devam etsin eklenince sağ sütun dolar: liste panonun altına, sola geçer
+      if (h.phase === 'run' && world.clientHeight < 600) place(board.querySelector('.wallist'), 8, below() + (board.querySelector('.qrow')?.offsetHeight || 0) + 8, 170);
     }
 
     /** Sürüklenen oyuncunun (ya da sorunun) bırakıldığı yer: koç, bir atış bölgesi ya da kenar. */
@@ -287,7 +355,11 @@
       const bubble = coach.getBoundingClientRect(), target = document.elementFromPoint(ex, ey)?.closest('.tocoach');
       const onCoach = target || (ex >= bubble.left && ex <= bubble.right && ey >= bubble.top && ey <= bubble.bottom + 66);
       const h = S().h;
-      if (verb === 'hang') { if (ey <= bubble.bottom + 10) api.step('hang'); return; }
+      if (verb === 'q') { // kart panoya bırakılınca asılır
+        const pb = board.querySelector('.pboard')?.getBoundingClientRect();
+        if (pb && ex >= pb.left - 12 && ex <= pb.right + 12 && ey >= pb.top - 12 && ey <= pb.bottom + 12) api.step(id);
+        return;
+      }
       if (h.phase === 'read') { if (onCoach || ey < rect.top + v.floor - 160 * v.s) api.step(id); return; }
       const select = () => { if (h.plan[p]) api.step(`sel-${p}`); if (S().h.sel !== p) api.step(`sel-${p}`); };
       if (onCoach) { select(); api.step('coach'); return; }
@@ -297,6 +369,6 @@
       const z = Object.keys(ZONE).reduce((a, b) => (Math.abs(ZONE[b] - wx) < Math.abs(ZONE[a] - wx) ? b : a));
       if (h.plan[p] !== z) { select(); api.step(`spot-${z}`); }
     }
-    return { active, layout, draw, render, sync, drop, busy: () => !!anim && anim.kind !== 'assist' && active(), places };
+    return { active, layout, draw, render, sync, drop, busy: () => !!anim && anim.kind !== 'assist' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
   };
 })();

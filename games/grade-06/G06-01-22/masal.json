@@ -100,6 +100,13 @@
         "E_ASK_PICK",
         "E_READ_COUNT",
         "E_MISSED",
+        "E_STOPPED",
+        "E_Q_ZONE",
+        "E_Q_MEASURE",
+        "E_Q_LOOK",
+        "E_MATCH_ZONE",
+        "E_MATCH_PLAYER",
+        "E_MATCH_HURT",
         "E_BOOK_MEASURE",
         "E_BOOK_ZONE",
         "E_BOOK_WHO"
@@ -232,7 +239,14 @@
     "E_MISSED": "G06-01-22-L05",
     "E_BOOK_MEASURE": "G06-01-22-L05",
     "E_BOOK_ZONE": "G06-01-22-L05",
-    "E_BOOK_WHO": "G06-01-22-L05"
+    "E_BOOK_WHO": "G06-01-22-L05",
+    "E_STOPPED": "G06-01-22-L05",
+    "E_Q_ZONE": "G06-01-22-L05",
+    "E_Q_MEASURE": "G06-01-22-L05",
+    "E_Q_LOOK": "G06-01-22-L05",
+    "E_MATCH_ZONE": "G06-01-22-L05",
+    "E_MATCH_PLAYER": "G06-01-22-L05",
+    "E_MATCH_HURT": "G06-01-22-L05"
   },
   "upstream": {
     "commit": "6f511d4fdcd6a6f6c2bb8ed9b7a9b6d9a2e60a6e",

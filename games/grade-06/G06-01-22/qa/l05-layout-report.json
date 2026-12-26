@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": "1400x876",
+    "bottleCombos": 32,
+    "bottlePixels": [
+      450,
+      453
+    ],
+    "minOwnerMargin": 103,
+    "layouts": 12,
+    "errors": [],
+    "problems": []
+  },
+  {
+    "viewport": "1280x560",
+    "bottleCombos": 32,
+    "bottlePixels": [
+      228,
+      229
+    ],
+    "minOwnerMargin": 77,
+    "layouts": 12,
+    "errors": [],
+    "problems": []
+  }
+]

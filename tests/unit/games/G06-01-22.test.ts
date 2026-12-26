@@ -589,8 +589,11 @@ describe(`${ID} kuralları`, () => {
     const st = R.step(S), k = st.k, start = S.si;
     if (k === 'hall') {
       // veri isteyen dertte tahmin, bakılacak dertte yanlış oyuncu
-      if (S.h.phase === 'run') must(S, 'letrun');
+      const card = () => `q-${st.cards.findIndex((c: any) => c.code === null)}`;
+      // onarımda sağlam antrenmanı durdurmak, bozuğunu sürdürmek yanlıştır
+      if (S.h.phase === 'run') { if (st.spoil.fault) { must(S, card()); must(S, 'letrun'); } else must(S, 'stop'); }
       else if (S.h.phase === 'book') must(S, `note-${st.notes.findIndex((n: any) => n.code)}`);
+      else if (st.kind === 'match') { must(S, `sel-${st.best}`); must(S, `spot-${R.season.hall.ZONES.find((z: string) => z !== st.open)}`); must(S, 'run'); }
       else { must(S, `sel-${st.target ? R.IDS.find((p: string) => p !== st.target) : st.who[0]}`); must(S, 'coach'); }
     } else if (k === 'court') {
       while (R.goodActions(S).values().next().value !== 'run') R.apply(S, good(S));
@@ -663,7 +666,7 @@ describe(`${ID} kuralları`, () => {
       const S = goTo(seed, 4);
       for (let t = 0; t < 7; t++) {
         const st = R.step(S), kind = S.task.kind;
-        variants.add(`${kind} ${st.variant ?? st.measure}${st.spoil ? ` ${st.spoil.fault}` : ''}`);
+        variants.add(`${kind} ${st.variant ?? st.measure}${st.spoil ? ` ${st.spoil.fault ?? 'sound'}` : ''}`);
         if (st.target) (targets[st.variant] ??= new Set()).add(st.target);
         for (let n = 0; n < 40 && !S.waitGo; n++) { const id = bot.solve(bot.viewOf(R, tr, S)); expect(act(S, id), `tohum ${seed} ${kind} ${st.variant} ${id}: ${bot.viewOf(R, tr, S).worry}`).toBe(true); }
         expect([S.waitGo, !!S.task.failed, S.feedback.tone], `tohum ${seed} ${kind} ${st.variant ?? st.measure} ${S.feedback.key}`).toEqual([true, false, 'ok']);
@@ -672,50 +675,79 @@ describe(`${ID} kuralları`, () => {
       expect([S.li, S.mastery[`${ID}-L05`]]).toEqual([5, true]);
     }
     for (const v of ['tall', 'small', 'ball', 'bottle', 'num', 'balls', 'water']) expect(targets[v]?.size, `${v}: cevap değişmeli`).toBeGreaterThan(1);
-    for (const m of ['basket', 'rim', 'time']) for (const k of ['Trial', 'Match', 'Book']) expect(variants, `${k} ${m}`).toContain(`hall${k} ${m}`);
+    for (const m of ['basket', 'rim', 'time']) for (const k of ['Trial', 'Book']) expect(variants, `${k} ${m}`).toContain(`hall${k} ${m}`);
     for (const m of ['basket', 'rim']) expect(variants).toContain(`hallOne ${m}`);
-    for (const f of ['zone', 'measure', 'group']) expect([...variants].some((v) => v.startsWith('hallRepair ') && v.endsWith(f)), f).toBe(true);
+    for (const f of ['zone', 'measure', 'group', 'sound']) expect([...variants].some((v) => v.startsWith('hallRepair ') && v.endsWith(f)), f).toBe(true);
   }, 180_000);
 
   it('L05: her yanlış iş kendi kodunu yazar; ileti gönderileni ve gerekeni adıyla söyler', () => {
     const H = R.season.hall, got = new Set<string>();
     const fill = (f: any) => (tr[f.key] as string).replace(/\{(\w+)\}/g, (_, k) => { const v = f.vars[k]; expect(v, `${f.key} {${k}}`).toBeDefined(); if (!String(v).startsWith('s.')) return String(v); expect(tr[v], v).toBeTruthy(); return tr[v]; });
-    for (let seed = 1; seed <= 80; seed++) {
+    for (let seed = 1; seed <= 120; seed++) {
       const S = goTo(seed, 4);
       for (let t = 0; t < 7; t++) {
         const st = R.step(S), healthy = R.IDS.filter((p: string) => !st.rest.includes(p));
-        const code = (moves: string[], want: string) => {
-          const c = clone(S); let bad: any;
-          for (const m of moves) { must(c, m); bad ??= c.events.find((e: any) => e.type === 'attempt' && !e.payload.correct); }
+        const code = (moves: string[], want: string, from: any = S) => {
+          const c = clone(from); let bad: any;
+          for (const m of moves) { if (m === `m-${c.h.measure}`) continue; must(c, m); bad ??= c.events.find((e: any) => e.type === 'attempt' && !e.payload.correct); }
           expect(bad?.payload.errorCode, `tohum ${seed} ${S.task.kind} ${moves.join(' ')}`).toBe(want);
           got.add(want);
           expect(c.feedback.tone).toBe('warn');
           const text = fill(c.feedback);
-          if (!['E_MEASURE', 'E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO', 'E_MISSED', 'E_OFF_TOPIC'].includes(want)) expect(R.IDS.some((p: string) => text.includes(R.nameOf(p))), text).toBe(true);
+          if (['E_GUESS', 'E_NEEDLESS', 'E_GLANCE', 'E_INFO', 'E_GROUP', 'E_ONE', 'E_ASK_PICK', 'E_STOPPED', 'E_MATCH_PLAYER', 'E_MATCH_HURT'].includes(want)) expect(R.IDS.some((p: string) => text.includes(R.nameOf(p))), text).toBe(true);
           return c;
         };
         const put = (who: string[], zone: string) => who.flatMap((p) => [`sel-${p}`, `spot-${zone}`]);
-        const run = (who: string[], zone: string, m: string) => [...put(who, zone), `m-${m}`, 'hang', 'run'];
+        const card = (want: string | null) => `q-${st.cards.findIndex((c: any) => c.code === want)}`;
+        const has = (want: string) => st.cards.some((c: any) => c.code === want);
+        const run = (who: string[], zone: string, m: string) => [...put(who, zone), `m-${m}`, card(null), 'run'];
+        const zone = H.ZONES.find((z: string) => z !== st.open);
         if (st.kind === 'glance' || st.kind === 'info') {
           code([`sel-${R.IDS.find((p: string) => p !== st.target)}`, 'coach'], st.kind === 'glance' ? 'E_GLANCE' : 'E_INFO');
-          code(run(['diken'], 'far', 'basket'), 'E_NEEDLESS');
+          code([...put(['diken'], 'far'), 'm-basket', 'run'], 'E_NEEDLESS');
+          code([...put(['diken'], 'far'), card('E_NEEDLESS')], 'E_NEEDLESS');
+          // bakınca cevaplanan kart ceza yazmaz, koça göstermeye yönlendirir
+          const c = clone(S); for (const id of [...put(['diken'], 'far'), card('look')]) must(c, id);
+          expect([c.feedback.key, !!c.task.failed, c.waitGo]).toEqual(['fb.h.lookQ', false, false]);
         } else if (st.kind === 'book') {
+          expect(st.notes.filter((n: any) => !n.code)).toHaveLength(1);
           st.notes.forEach((n: any, i: number) => n.code && code([`note-${i}`], n.code));
+        } else if (st.kind === 'match') {
+          code([`sel-${st.best}`, `spot-${zone}`, 'run'], 'E_MATCH_ZONE');
+          code([`sel-${st.rest[0]}`, `spot-${st.open}`, 'run'], 'E_MATCH_HURT');
+          const other = healthy.find((p: string) => p !== st.best), c = code([`sel-${other}`, `spot-${st.open}`, 'run'], 'E_MATCH_PLAYER');
+          expect([c.h.made, c.score]).toEqual([false, S.score]);
         } else {
-          if (st.kind === 'repair') code(['letrun'], 'E_MISSED');
-          else {
-            code([`sel-${st.who[0]}`, 'coach'], 'E_GUESS');
-            const zone = H.ZONES.find((z: string) => z !== st.open), m = H.MEASURES.find((x: string) => x !== st.measure);
-            const off = code(run(st.who, zone, st.measure), 'E_OFF_TOPIC');
-            expect(off.h.mark.bad).toEqual(expect.arrayContaining(st.who));
-            const wrongCount = code(run(st.who, st.open, m), 'E_MEASURE');
-            expect(wrongCount.h.ran.measure).toBe(m);
-            if (st.kind === 'one') code(run([...st.who, healthy.find((p: string) => p !== st.who[0])], st.open, st.measure), 'E_GROUP');
-            else {
-              code(run([st.who[0]], st.open, st.measure), 'E_ONE');
-              if (st.rest.length) code(run([...st.who, st.rest[0]], st.open, st.measure), 'E_GROUP');
+          let base: any = S;
+          if (st.kind === 'repair') {
+            if (!st.spoil.fault) {
+              code(['stop'], 'E_STOPPED');
+              const ok = clone(S); must(ok, 'letrun'); expect([ok.feedback.key, ok.h.phase]).toEqual(['fb.h.hangRun', 'run']);
+              must(ok, card(null)); must(ok, 'letrun'); expect([ok.h.phase, !!ok.task.failed]).toEqual(['read', false]);
+            } else {
+              code([card(null), 'letrun'], 'E_MISSED');
+              base = clone(S); must(base, 'stop');
+              for (const p of R.IDS.filter((q: string) => base.h.plan[q])) must(base, `sel-${p}`);
             }
-            const c = clone(S); for (const id of run(st.who, st.open, st.measure)) must(c, id);
+          }
+          if (st.kind !== 'repair') code([`sel-${st.who[0]}`, 'coach'], 'E_GUESS');
+          if (st.kind !== 'repair' || st.spoil.fault) {
+            for (const want of ['E_Q_ZONE', 'E_Q_MEASURE', 'E_Q_LOOK']) {
+              if (!has(want)) continue;
+              const c = code([...put([st.who[0]], st.open), card(want)], want, base);
+              // yanlış kart kalkar, görev sayılmaz ama oyun sürer
+              expect([c.task.failed, c.waitGo, R.actions(c).some((a: any) => a.id === card(want))]).toEqual([true, false, false]);
+            }
+            const m = H.MEASURES.find((x: string) => x !== st.measure);
+            const off = code(run(st.who, zone, st.measure), 'E_OFF_TOPIC', base);
+            expect(off.h.mark.bad).toEqual(expect.arrayContaining(st.who));
+            expect(code(run(st.who, st.open, m), 'E_MEASURE', base).h.ran.measure).toBe(m);
+            if (st.kind === 'one') code(run([...st.who, healthy.find((p: string) => p !== st.who[0])], st.open, st.measure), 'E_GROUP', base);
+            else {
+              code(run([st.who[0]], st.open, st.measure), 'E_ONE', base);
+              if (st.rest.length) code(run([...st.who, st.rest[0]], st.open, st.measure), 'E_GROUP', base);
+            }
+            const c = clone(base); for (const id of run(st.who, st.open, st.measure)) if (id !== `m-${c.h.measure}`) must(c, id);
             if (st.kind === 'one') {
               const n = H.value(st.data[st.who[0]][st.open], st.measure), w = clone(c); must(w, `num-${(n + 1) % 11}`); got.add('E_READ_COUNT');
               expect(w.feedback.key).toBe(`why.E_READ_COUNT.${st.measure}`); expect(fill(w.feedback)).toContain(String(n));
@@ -735,29 +767,61 @@ describe(`${ID} kuralları`, () => {
     expect([...got].sort()).toEqual([...H.ERRORS].sort());
   }, 180_000);
 
-  it('L05: soru seçimlerden yazılır, panoya asılmadan düdük çalmaz; yer dokunuşu oyuncu yokken yanıt verir', () => {
-    const fill = (q: any) => (tr[q.key] as string).replace(/\{(\w+)\}/g, (_, k) => { const v = q.vars[k]; return String(v).startsWith('s.') ? tr[v] : v; });
-    const S = goTo(3, 4);
-    while (R.step(S).kind !== 'trial') { for (let n = 0; n < 40 && !S.waitGo; n++) R.apply(S, good(S)); must(S, 'go'); }
-    expect(fill(R.season.hall.question(S))).toContain('…?');
-    must(S, 'spot-far'); expect(S.feedback.key).toBe('fb.h.pickFirst');
-    must(S, 'sel-komur'); must(S, 'spot-far');
-    expect(fill(R.season.hall.question(S))).toBe('Sorumuz: Kömür, uzaktan 10 atışta neyi sayacağız?');
-    must(S, 'm-basket'); must(S, 'sel-diken'); must(S, 'spot-near');
-    expect(fill(R.season.hall.question(S))).toBe('Sorumuz: Diken ve Kömür; farklı yerlerden 10’ar atışta en çok kim sepet atar?');
-    must(S, 'run'); expect([S.feedback.key, S.h.phase]).toEqual(['fb.h.hangFirst', 'set']);
-    must(S, 'hang'); expect(S.h.hung).toBe(true);
-    must(S, 'm-rim'); expect(S.h.hung).toBe(false);
+  it('L05: kartlar oyuncu gönderilince gelir, biri araştırma sorusu değildir; doğru kart asılmadan düdük çalmaz', () => {
+    const at = { right: [0, 0, 0], longest: [0, 0, 0] };
+    for (let seed = 1; seed <= 600; seed++) {
+      const S = goTo(seed, 4), st = R.step(S);
+      if (!st.cards) continue;
+      const texts = R.season.hall.scene(S).cards.map((c: any) => (tr[c.key] as string).replace(/\{(\w+)\}/g, (_, k) => { const v = c.vars[k]; return String(v).startsWith('s.') ? tr[v] : v; }));
+      expect(texts).toHaveLength(3);
+      for (const x of texts) expect(x).not.toMatch(/\{|undefined/);
+      if (!['one', 'trial'].includes(st.kind)) continue;
+      const right = st.cards.findIndex((c: any) => c.code === null);
+      at.right[right]!++; at.longest[texts.indexOf([...texts].sort((a, b) => b.length - a.length)[0]!) === right ? 0 : 1]!++;
+      expect(R.actions(S).some((a: any) => a.id.startsWith('q-'))).toBe(false);
+      must(S, `sel-${st.who[0]}`); must(S, `spot-${st.open}`); must(S, `m-${st.measure}`);
+      must(S, 'run'); expect([S.feedback.key, S.h.phase]).toEqual(['fb.h.hangFirst', 'set']);
+      must(S, `q-${right}`); expect([S.h.hung, S.feedback.key]).toEqual([right, 'fb.h.hung']);
+    }
+    const n = at.right[0]! + at.right[1]! + at.right[2]!;
+    for (const k of at.right) expect(k / n).toBeGreaterThan(0.2);
+    expect(at.longest[0]! / n).toBeLessThan(0.65);
   });
 
-  it('L05: sahneye bakmayan, sabit ya da rastgele oynayan ustalık alamaz', () => {
-    expect(recipes.measure(recipes.visible, 100).mastery).toBe(1);
-    for (const z of recipes.H.ZONES) for (const p of R.IDS) {
-      const r = recipes.measure(recipes.words(z, p), 100);
-      expect(r.mastery, `${z} ${p}`).toBe(0);
-      expect(r.task, `${z} ${p}`).toBeLessThan(0.3);
+  it('L05: dertlerin hiçbiri tabela düğmelerinin sözünü kullanmaz ve tek ölçüye uyar', () => {
+    const words = /sepet|potaya|atış süresi|giren|değen/i;
+    for (const [k, v] of Object.entries(tr) as [string, string][]) {
+      if (!/^(s\.h\.w\.|hall\.one\.)/.test(k)) continue;
+      expect(v, k).not.toMatch(words);
+      expect(bot.measureOf(v), k).toBe(k.match(/(basket|rim|time)/)![1]);
     }
-  }, 180_000);
+  });
+
+  it('L05: su şişesi her zaman sağlam bir oyuncunundur; antrenman gösterimi bölümde bir kez olur', () => {
+    let demos = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const S = goTo(seed, 4); let shown = 0;
+      for (let t = 0; t < 7; t++) {
+        const st = R.step(S);
+        expect(st.rest).not.toContain(st.bottle);
+        if (S.h.demo) { shown++; expect(['one', 'trial', 'repair']).toContain(st.kind); demos++; }
+        for (let n = 0; n < 40 && !S.waitGo; n++) R.apply(S, good(S));
+        must(S, 'go');
+      }
+      expect(shown, `tohum ${seed}`).toBe(1);
+    }
+    expect(demos).toBe(100);
+  });
+
+  it('L05: sahneye bakmayan, hep aynı düğmeye basan ya da yanlışların ortak yanına bakan hiçbir türde %40’ı geçemez', () => {
+    expect(recipes.measure(recipes.visible, 200).mastery).toBe(1);
+    for (const [name, list] of [['aynı düğme', recipes.sameButton(300)], ['ortak yan', recipes.commonWrong(300)], ['salona bakmadan', recipes.wordBots(300)]] as [string, any[]][]) {
+      for (const r of list) {
+        expect(r.mastery, `${name} ${r.name}`).toBe(0);
+        for (const k of recipes.KINDS) expect(r.byKind[k], `${name} ${r.name} ${k}`).toBeLessThanOrEqual(0.42);
+      }
+    }
+  }, 300_000);
 
   it('L05–L10: rastgele dokunan bölüm bitiremez', () => {
     let finished = 0;
@@ -803,7 +867,7 @@ describe(`${ID} kuralları`, () => {
   it('eski kayıtlar yüklenir: v1 ve v2 yarım görevi yeniden kurulur, bitmiş dört bölüm 5’ten sürer', () => {
     const mid = goTo(5, 3); delete mid.v; mid.task.limits = ['t1', 'f1']; delete mid.task.claims;
     const a = R.upgrade(mid);
-    expect([a.li, a.ti, a.v]).toEqual([3, mid.ti, 5]);
+    expect([a.li, a.ti, a.v]).toEqual([3, mid.ti, 6]);
     playUntil(a, (s) => s.li === 4);
     const done = { ...goTo(6, 3), done: true }; delete (done as any).v;
     const b = R.upgrade(done);
@@ -814,7 +878,7 @@ describe(`${ID} kuralları`, () => {
       const stuck: any = goTo(8, li); stuck.v = 2; stuck.ti = 4; stuck.si = 1;
       stuck.task = { kind: 'qMatch', rows: [], team: 1, us: 0, them: 2, steps: [{ k: 'sort' }, { k: 'who', review: true, p: ['zipir', 'sirik'] }] };
       const c = R.upgrade(stuck);
-      expect([c.li, c.v, c.si]).toEqual([li, 5, 0]);
+      expect([c.li, c.v, c.si]).toEqual([li, 6, 0]);
       expect(tr[R.goalKey(c)]).toBeTruthy();
       playUntil(c, (s) => s.li > li || s.done);
       expect(c.li > li || c.done).toBe(true);
@@ -823,7 +887,7 @@ describe(`${ID} kuralları`, () => {
     for (const [v, ti, kind] of [[3, 2, 'askNear'], [4, 5, 'hallMatch'], [4, 3, 'hallOne']] as [number, number, string][]) {
       const old: any = goTo(9, 4); old.v = v; old.ti = ti; old.served = 12 + ti; old.run = { total: ti, correct: ti, independent: ti }; old.task = { kind, rows: [], hall: v === 4, steps: [{ k: v === 4 ? 'hall' : 'court' }] };
       const d = R.upgrade(old);
-      expect([d.li, d.ti, d.v, d.served, !!d.task.hall, d.run.total], kind).toEqual([4, 0, 5, 12, true, 0]);
+      expect([d.li, d.ti, d.v, d.served, !!d.task.hall, d.run.total], kind).toEqual([4, 0, 6, 12, true, 0]);
       expect(tr[R.goalKey(d)], kind).toBeTruthy();
       let tasks = 0;
       for (let n = 0; n < 400 && d.li === 4; n++) { const go = d.waitGo; R.apply(d, good(d)); if (go) tasks++; }
@@ -832,6 +896,16 @@ describe(`${ID} kuralları`, () => {
     const six: any = goTo(9, 5); six.v = 4;
     const task = JSON.stringify(six.task);
     expect(JSON.stringify(R.upgrade(six).task)).toBe(task);
+    // 5175e9f kuralıyla gerçekten üretilmiş kayıtlar (L05 4. görev ortası ve L06)
+    const saved = JSON.parse(readFileSync(join(gamesDir, ID, 'qa', 'save-5175e9f.json'), 'utf8'));
+    const e = R.upgrade(saved.mid);
+    expect([e.li, e.ti, e.v, e.served, e.run.total, e.h.phase === 'set' || e.h.phase === 'run' || e.h.phase === 'book']).toEqual([4, 0, 6, saved.mid.served - saved.mid.ti, 0, true]);
+    let tasks = 0;
+    for (let n = 0; n < 400 && e.li === 4; n++) { const go = e.waitGo; R.apply(e, good(e)); if (go) tasks++; }
+    expect([e.li, tasks]).toEqual([5, 7]);
+    const f = R.upgrade(saved.l06);
+    expect([f.li, f.ti, f.v, JSON.stringify(f.task)]).toEqual([5, saved.l06.ti, 6, JSON.stringify(saved.l06.task)]);
+    playUntil(f, (s: any) => s.li > 5);
   });
 
   it('her bölümde erişilebilen her durumun yönergesi, ipucu ve ilerleten bir denetimi vardır (yanlış yollar dâhil)', () => {

@@ -128,7 +128,7 @@ Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanc
 
 ### L05 kararları (`game/hall5.js`)
 
-Koşullar cümlede yazmaz, sahneden gelir: yer = rakip savunmacıların boş bıraktığı yer; sayılacak şey = koçun derdinden çıkar (“atışlarımız hep havayı dövüyor” → potaya değen); oyuncular = kenardaki durumları (sargılı olan oynayamaz).
+Koşullar cümlede yazmaz, sahneden gelir: yer = rakip savunmacıların boş bıraktığı yer; sayılacak şey = koçun derdinden çıkar (dert, tabela düğmelerinin sözünü kullanmaz ve tek ölçüye uyar); oyuncular = kenardaki durumları (sargılı olan oynayamaz). İlk antrenman görevinde savunmacının bloğu bir kez gösterilir.
 
 Yedi görev; sırası her açılışta karışır (maç sonda):
 
@@ -136,22 +136,24 @@ Yedi görev; sırası her açılışta karışır (maç sonda):
 |---|---|---|
 | Bakış | boya, eldeki topa ya da şişeye bak, koça göster | kimin sargılı olduğu, kimin elinde ne olduğu |
 | Hazır bilgi | forma numarasına ya da duvardaki iş listesine bak | numaralar, liste |
-| Tek oyuncu | top tutanı gönder, soruyu as, işaretleri say | oyuncu, yer, ölçü, sayı |
-| Deneme | oynayabilen herkesi gönder, defterden seç | sargılılar, yer, ölçü |
-| Onarım | yardımcının yanlış antrenmanını atışlar sürerken durdur, düzelt | yanlış olan: yer, ölçü ya da oyuncular |
-| Dolu defter | defterin cevap verdiği derdi seç | defter ve dört not |
-| Maç | deneme, rakip hücumdan sonra | sargılılar, yer, ölçü |
+| Tek oyuncu | top tutanı gönder, soru kartını as, işaretleri say | oyuncu, yer, ölçü, sayı |
+| Deneme | oynayabilen herkesi gönder, soru kartını as, defterden seç | sargılılar, yer, ölçü |
+| Onarım | yardımcının antrenmanı sağlamsa sorusunu asıp sürdür, bozuksa durdur ve düzelt | yarı yarıya sağlam; kusur yer, ölçü ya da oyuncular |
+| Dolu defter | defterin cevap verdiği notu seç | dört not iki yer × iki ölçü; defter yarı yarıya tek oyuncunun |
+| Son hücum | antrenman tablosundan oyuncuyu ve yeri seç; atış sahada görülür (sepet, blok, çember) | sargılılar, boş yer, tablo |
 
-Soru şeridi seçimlerden canlı yazılır; koçun panosuna asılmadan düdük çalmaz. Uymayan soru antrenmandan sonra koçu memnun etmez; ileti gönderileni ve gerekeni adıyla söyler.
+Soru kartları (kazanım 5.1 b): oyuncu sahaya gidince koçun panosunun yanında üç kart belirir; biri derde uyar, biri yanlış yer ya da ölçü sorar, biri araştırma sorusu değildir (bakınca ya da listeden belli). Yanlış kart asılınca nedeni söylenir, kart kalkar, görev ustalığa sayılmaz. Kart asılmadan düdük çalmaz.
 
 Eski L05 kaydı (bölüm ortası) ilk görevden başlar; görülmemiş görev ustalığa sayılmaz.
 
 ### L06–L10 için sonraki turun planı (kod yazılmadı)
 
-- **L06:** kararlar sahneden ve veriden okunur; bozukluk sahada görünür; bazı planlar sağlamdır ve dokunulmaz.
-- **L07:** çetele ya da tablo bir sonuca bağlanır (yanlış sayım rakibe basket olarak döner).
-- **L08/L09:** amaç değişir (istikrarlı olan, en iyi tek gün, alışılmış değer); “en büyüğü seç” her zaman tutmaz.
-- **L10:** toplar gerçekten yerleştirilir; yanlış destek tahtayı devirir ve yeni veri getirir.
+Onaylanan kalıp: koşullar salondan okunur; ileti “gönderilen / gereken” der.
+
+- **L06:** planların en az yarısı sağlamdır ve dokunulmaz; bozukluk sahada görünür.
+- **L07:** süre baskısı yok; atışlar durdurulup yeniden izlenebilir; çetele bir sonuca bağlanır (yanlış sayım rakibe basket olarak döner).
+- **L08/L09:** her amaç için başka oyuncu kazanır (istikrarlı, en iyi tek gün, alışılmış değer); amaç cümlesi düğmenin sözünü hiç içermez.
+- **L10:** toplar konmadan önce tahmin yapılır; yanlış destek tahtayı devirir ve yeni veri getirir.
 
 ## Görsel ve ses
 

@@ -567,7 +567,8 @@
 
   function goalText() {
     const S = K.S, st = step(), name = nameOf(st.p) || nameOf(S.chosen) || '';
-    if (flight || hallView?.busy()) return t('goal.flight');
+    if (flight) return t('goal.flight');
+    if (hallView?.busy()) return t(hallView.busyKey());
     // anahtar kurallarda seçilir; böylece her durumun metni testle denetlenir
     const vars = { name, n: st.n, i: st.k === 'choose' ? S.team.length + 1 : st.k === 'play' ? Math.min(S.shotsDone + 1, st.n) : S.shotsDone + 1, N: st.k === 'pages' ? st.target : S.task.base, t: st.target === undefined ? '' : fmt(st.target) };
     if (st.k === 'limit') vars.n = S.task.best ? R.row(S, S.task.best)?.shots?.length : 0;
