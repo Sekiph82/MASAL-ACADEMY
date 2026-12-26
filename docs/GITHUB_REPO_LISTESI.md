@@ -78,7 +78,7 @@ Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OY
 | 4 | Dünya Müziği (09-07) | [Chrome Music Lab](https://github.com/googlecreativelab/chrome-music-lab) | Apache-2.0; depo arşivlenmiş | MÜZ.6.2.1, 6.2.5 Türk müziği türlerini ve Atatürk'ün müziğe verdiği önemi istiyor. Dünya haritası yerine Türk müziği türleri |
 | 5 | Spor Hakemi (10-01) | [Arbitro XI](https://github.com/byvlstr/arbitro11) | EPL-2.0: alınan ve değiştirilen dosyaların kodu açık kalır | BES.6.5.1, 6.1.3: kurallar, güvenli ortam ve ilk yardım. İlk yardım eklenir |
 | 6 | Kelime Fabrikası (03-16) | Cut the Rope (yalnız kural fikri) | Ticari oyun; ad, karakter, çizim ve kod alınmaz | DYS.DO.6.1–6.4: kök, yapım eki, çekim eki |
-| 7 | Editör Masal (03-17) | [Block Ninja](https://github.com/ishaanSh06/BlockNinja) | BSD-3-Clause | T.Y.6.18, 6.19: yazım kuralları, metin düzenleme |
+| 7 | Baş Editör (03-17) | [Block Ninja](https://github.com/ishaanSh06/BlockNinja) | BSD-3-Clause | T.Y.6.18, 6.19: yazım kuralları, metin düzenleme |
 | 8 | Kültür Yolculuğu (05-03) | [OpenMuseum](https://github.com/zDarius21/OpenMuseum) | MIT | SB.6.1.2: kültürel bağlar ve millî değerler. Yalnız eser yerleştirme yetmez |
 | 9 | Bug Hunter (07-11) | Slippy (sahibin kendi oyunu) | Sahibin | BTY.6.6.2: hata ayıklama |
 | 10 | Holiday Adventure (04-10) | Whatajong (mahjong taş eşleme) | MIT; resim ve müzik alınmaz | ENG.6.6: ülkeler, milliyetler, diller ve kültürel etkinlikler. Türkiye ↔ Turkish: ülke ile milliyet ya da dil eşlenir, yalnız üstü açık taşlar |

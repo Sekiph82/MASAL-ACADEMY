@@ -2023,7 +2023,7 @@ Konu: Kök ve ekler. Oyun mekaniği: Sözcük parçalarını birleştir. Hedef: 
 | 21 | Konuya ait izinli ve doğrulanmış MEB değerlendirmesi; yanlış kazanımlarda ilgili seviyeye dön, yeni soruyla ölç. | Kök ve ekler – akademik başarı | assessment | 15 |
 
 
-### G06-03-17 — Editör Masal
+### G06-03-17 — Baş Editör
 
 Konu: Yazım. Oyun mekaniği: Gazete metnini düzelt. Hedef: 180 farklı görev (165 özgün, 15 MEB kaynaklı, izin bekliyor).
 

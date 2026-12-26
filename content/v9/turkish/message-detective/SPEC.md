@@ -123,7 +123,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Mesaj Dedektifi T.O.6.6, T.K.6.22
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12 karşılaştırma, yorum | — | Karakter/metin karşılaştırma tablosu ve bakış açısı yorumu yok. |
 | 15 Kim Kimdir? | T.O.6.11 sınıflandırma, DYS.DO.6.9 | `sinir_cizgisi` | Tek ifadenin kapsamı (içinde/dışında); ölçüt seçme, gruplama, grup adlandırma, öznel-nesnel yok. T.O.6.11 kullanılmaz. |
 | 16 Kelime Fabrikası | DYS kök-ek, ses olayları | -sIz/-mA/-mAz | Yalnız olumsuz anlamın fark edilmesi; ek ayırma/ek türü adlandırma yok. |
-| 17 Editör Masal | T.Y.6.18 yazım (dA, ki, mI) | dA, ki, mI çipleri | Yalnız işlev (vurgu/şart); yazım sorulmaz; metinler yazım bakımından kusursuz. |
+| 17 Baş Editör | T.Y.6.18 yazım (dA, ki, mI) | dA, ki, mI çipleri | Yalnız işlev (vurgu/şart); yazım sorulmaz; metinler yazım bakımından kusursuz. |
 | 18 Noktalama Polisi | noktalama, akıcı okuma | — | Noktalama ve sesli okuma akıcılığı ölçülmez. |
 | 19 Radyo Dedektifi | T.D.6.5 dinlemede yüzey anlam, bütün T.D | yüzey anlam ikizi | Dinleme yok: ses/radyo/pin/frekans aracı yok; metin görünür. Radyo L4 görev 020 okumadaki yönergeyi bu oyuna bağlar — tutarlı. |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.5 yaratıcı yazma; T.Y.6.17 ikincil | yazılı üretim | Üretim yalnız işlevsel kısa metin (not, davetiye, duyuru, mektup); hikâye yazma yok. 20 kendi hikâyesinde bağlantı ifadesini ikincil kullanır. |

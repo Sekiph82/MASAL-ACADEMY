@@ -184,7 +184,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Kanıt Avcısı T.O.6.22, T.O.6.2
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.K.6.11, T.Y.6.7/6.9 | karakter özelliği; T.O.6.12 ön öğrenme | Karakter özelliği **bir ölçüte göre** değerlendirilir; iki karakteri karşılaştırma, yorum, bakış açısıyla yeniden yazma yok. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 | "ölçüt" sözcüğü | Değerlendirme ölçütü ≠ sınıflandırma ölçütü; gruplama, grup adı, öznel/nesnel etiketi yok (betik reddeder). |
 | 16 Kelime Fabrikası | DYS kök-ek | "-A göre, -Abilir" | Ek çözümlemesi yok; DYS ifadeleri yalnız başlangıç. |
-| 17 Editör Masal | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez. |
+| 17 Baş Editör | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez. |
 | 18 Noktalama Polisi | T.Y.6.18 noktalama, T.O.6.2, T.K.6.8 | sözlü ürün | Rubrik noktalama, ses, tonlama, akıcılık ölçmez. |
 | 19 Radyo Dedektifi | bütün T.D, T.K.6.4/6.13/6.14/6.15/6.17/6.24 | değerlendirme/eleştiri ikizleri | Ses kanıtı, pin, frekans, jüri masası yok (defter yasak mekaniği: dinleyici jürisi/eleştirmen masası ses döngüsü); sözlü değerlendirme/eleştiri ürünü yok, sözlü ürün yalnız tartışma; §3 "Okumaya/yazmaya özgülük". |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18 | yazma, 6. tema hazırlıklı konuşma | Taslak-gözden geçirme süreci, kurgu yazma, hazırlıklı konuşma planı yok; ürün tek dizgidir. |

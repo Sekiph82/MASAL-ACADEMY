@@ -160,7 +160,7 @@ OTHER_TOOLS = re.compile(
     r'Modül Rafı|Bağlam Kadranı|Buluş Defteri|Fuar Standı|Test Lambası|Söz Defteri', re.I)
 GAME_NAMES = re.compile(r'Kelime Dedektifi|İki Anlamlı Dünya|Kelime Eşleştirme|Deyimler Ülkesi|Bilgelik Hazinesi|'
                         r'Mesaj Dedektifi|Olay Zinciri|Görev Planlayıcısı|Hikâye Dedektifi|Gizli Mesaj|Yazarlar Kulübü|'
-                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Editör Masal|Noktalama Polisi|'
+                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Baş Editör|Noktalama Polisi|'
                         r'Radyo Dedektifi|Hikâye Stüdyosu|Kanıt Avcısı')
 PRODUCTION = re.compile(r'hikâye(ni|yi)? (yaz|anlat|kur)|öykü(nü|yü)? (yaz|kur)|şiir(ini|i)? yaz|masal(ını|ı)? (yaz|kur)|'
                         r'hayal et(ip)? anlat|taslak|gözden geçir|yayımla|metin yaz', re.I)

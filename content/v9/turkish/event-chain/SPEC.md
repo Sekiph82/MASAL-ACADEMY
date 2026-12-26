@@ -123,7 +123,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Olay Zinciri T.O.6.8 ve T.O.6.13'
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12; T.O.6.13 ve T.O.6.9 ikincil | kahraman | Karakter karşılaştırma tablosu, bakış açısıyla yeniden yazma, karakter profili yok. `ozellik` yalnız tek davranıştan tek özellik (sınırlı bölüm, kanıtlı). |
 | 15 Kim Kimdir? | T.O.6.11 sınıflandırma | `harita` istasyonları | Harita istasyonları **sabit** (kadro/mekân/zaman/olay örgüsü — T.O.6.13.a); ölçüt seçme, grup adlandırma yok. |
 | 16 Kelime Fabrikası | DYS kök-ek | — | Ek/kök yok. |
-| 17 Editör Masal | yazım | — | Yazım sorulmaz; metinler kusursuz. |
+| 17 Baş Editör | yazım | — | Yazım sorulmaz; metinler kusursuz. |
 | 18 Noktalama Polisi | noktalama, akıcı okuma | — | Noktalama/sesli okuma ölçülmez. |
 | 19 Radyo Dedektifi | bütün T.D; T.D.6.6 sesli ipucu, T.D.6.11 radyo tiyatrosu | okuma ikizleri T.O.6.8/6.13 | Ses, döküm gizleme, pin, frekans yok; metin görünür. Radyo §4 tablosu T.D.6.6 ve T.D.6.11 ikizi olarak bu oyunu gösterir — tutarlı. |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.5, T.K.6.6; T.O.6.13 ikincil | hikâye unsurları, geriye dönüş | Hikâye yazma ve geriye dönüş **kurgulama** yok; yalnız okunan metinde belirleme. |

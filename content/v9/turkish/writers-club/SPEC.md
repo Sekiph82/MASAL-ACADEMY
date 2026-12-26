@@ -169,7 +169,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Yazarlar Kulübü T.O.6.14, T.O.6
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.K.6.11, T.Y.6.7/6.9 | karşılaştırma-zıtlık | KZ burada **metin yapısı** (ölçütlü düzen) olarak söküp kurulur; konular bilgilendirici (çalgı, icat, şehir), karakter/metin karşılaştırma tablosu, bakış açısıyla yeniden yazma yok. L14'ün ilk görevi Karakter Tasarımcısı'na atıf yapar. Açık soru §8.3. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 sınıflandırma | tanıtıcı "yön" gözü | Yön etiketleri sabit kalıp gözüdür; ölçüt seçme, gruplama, grup adlandırma yok. |
 | 16 Kelime Fabrikası | DYS kök-ek, ses olayları | hece sayma | Hece sayımı yalnız ölçü içindir; hece yapısı, ses olayı, ünlü uyumu öğretilmez. |
-| 17 Editör Masal | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez; örnek metinler kusursuz. |
+| 17 Baş Editör | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez; örnek metinler kusursuz. |
 | 18 Noktalama Polisi | T.Y.6.18 noktalama, T.O.6.2, T.K.6.8 | şiir okuyuşu, konuşma kaydı | Noktalama, akıcı okuma, ses kullanımı ölçülmez; metronom okuyuş ölçmez, yalnız hece düzenini gösterir. |
 | 19 Radyo Dedektifi | bütün T.D (T.D.6.12, T.D.6.15 ikizler) | yapı ve düşünceyi geliştirme | Ses, pin, frekans yok; metin görünür; §3 "Okuma/yazmaya özgülük". |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18; T.Y.6.3 ikincil | öyküleme yazısı | Kurgu, alışılmışın dışında unsur, plan-taslak-gözden geçirme-paylaşma süreci, hazırlıklı konuşma yapısı yok. Öyküleme yazısı gerçek bir olayın tek dizgisidir. Yasak mekanik: hikâye üretim stüdyosu. |

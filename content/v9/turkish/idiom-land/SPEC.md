@@ -233,7 +233,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Deyimler Ülkesi T.K.6.21 ve T.Y.
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.K.6.11, T.Y.6.7/6.9 | karakter, kişileştirme | Karakter karşılaştırma tablosu, bakış açısıyla yeniden yazma yok; kişileştirme bir **insan dışı varlığa** insana özgü özellik vermektir, karakter betimleme değildir. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 | modül türleri | Unsur modülleri seçilir ama **gruplanmaz/adlandırılmaz**; ölçüte göre sınıflama yok. |
 | 16 Kelime Fabrikası | DYS kök-ek, ses olayları | deyim kalıbının çekimi | Ek çözümlemesi yok; deyimin çekimli biçimi yalnız kalıbın korunup korunmadığıyla (`E_FORM`) denetlenir. |
-| 17 Editör Masal | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez. |
+| 17 Baş Editör | T.Y.6.18 yazım | yazılı ürün | Rubrik yazım ölçmez. |
 | 18 Noktalama Polisi | T.Y.6.18 noktalama, T.O.6.2, T.K.6.8 | konuşturmada tırnak; sözlü ürün | Tırnak yalnız konuşturmanın sözünü gösterir (betik varlığını arar, kuralını puanlamaz); rubrik noktalama, ses, tonlama, akıcılık ölçmez. |
 | 19 Radyo Dedektifi | bütün T.D (T.D.6.16 dinlemede söz sanatı), T.K.6.4/6.13/6.14/6.15/6.17/6.24 | söz sanatları, konuşma | Defter 19 yasakları: "deyim/atasözü anlam eşleştirme" — burada da yok. Ses kanıtı, pin, frekans yok; dinleyip sanat belirleme yok; sözlü ürün yalnız T.K.6.21. |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18 | yazma, örtük ifadeli hikâye | Hikâye/şiir yazma, taslak-gözden geçirme, yaratıcı yazma yok; ürün tek cümle ya da kısa paragraftır. |

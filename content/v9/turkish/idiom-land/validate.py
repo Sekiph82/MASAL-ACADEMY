@@ -161,7 +161,7 @@ OTHER_TOOLS = re.compile(r'\bfener|\bkonak|\bvagon|\bçip\b|\bmercek|\bkanca|\bz
                          r'akşam meydanı|savunma kartı|katkı kartı', re.I)
 GAME_NAMES = re.compile(r'Kelime Dedektifi|İki Anlamlı Dünya|Kelime Eşleştirme|Deyimler Ülkesi|Bilgelik Hazinesi|'
                         r'Mesaj Dedektifi|Olay Zinciri|Görev Planlayıcısı|Hikâye Dedektifi|Gizli Mesaj|Yazarlar Kulübü|'
-                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Editör Masal|Noktalama Polisi|'
+                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Baş Editör|Noktalama Polisi|'
                         r'Radyo Dedektifi|Hikâye Stüdyosu|Kanıt Avcısı')
 NET = re.compile(r'internette ara|google|arama motoru|e-posta (gönder|yaz|at)|sohbet (odası|uygulaması)|canlı sohbet|'
                  r'whatsapp|instagram|tiktok|youtube|https?://|www\.|chatgpt|yapay zekâ uygulamasına (sor|yaz)', re.I)

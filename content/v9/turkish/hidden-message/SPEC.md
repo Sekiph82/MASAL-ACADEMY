@@ -163,7 +163,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Gizli Mesaj T.O.6.15, T.O.6.16, T
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.Y.6.7/6.9 | 4. tema karşılaştırma metinleri | Karşılaştırma içeriği ve yorum ölçülmez; özet yalnız metnin söylediğini kısaltır, bakış açısıyla yeniden yazma yok. |
 | 15 Kim Kimdir? | T.O.6.11, T.Y.6.8 | önemli/önemsiz "sınıflandırır" | Elek sabit ikilidir; ölçüt seçme, grup adlandırma yok. |
 | 16 Kelime Fabrikası | DYS kök-ek | bayrağın kök eşleşmesi | Kök eşleşmesi yalnız betiğin içinde; kök-ek öğretilmez. |
-| 17 Editör Masal | T.Y.6.18 yazım | yazılı özet | Rubrik yazım ölçmez. |
+| 17 Baş Editör | T.Y.6.18 yazım | yazılı özet | Rubrik yazım ölçmez. |
 | 18 Noktalama Polisi | T.Y.6.18 noktalama, T.O.6.2, T.K.6.8 | — | Noktalama, akıcı okuma, ses ölçülmez. |
 | 19 Radyo Dedektifi | bütün T.D + T.K.6.14 | anahtar kelime, bölüm, özet ikizleri | Ses, pin, frekans, "özet makinesi", sözlü özet yok; metin görünür; §3 "Okumaya/yazmaya özgülük". Defter yasak mekaniği: dinleyerek özet. |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18 | yazma | Taslak-gözden geçirme-paylaşma süreci, kurgu, alışılmışın dışında unsur yok; özet tek dizgidir. |

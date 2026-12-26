@@ -90,7 +90,7 @@ OTHER_TOOLS = re.compile(r'\bfener|\bkonak|\bvagon|\bçip\b|iz taşı|\bmercek|\
                          r'özet makinesi|ip panosu|posta kulesi', re.I)
 GAME_NAMES = re.compile(r'Kelime Dedektifi|İki Anlamlı Dünya|Kelime Eşleştirme|Deyimler Ülkesi|Bilgelik Hazinesi|'
                         r'Mesaj Dedektifi|Olay Zinciri|Görev Planlayıcısı|Hikâye Dedektifi|Kanıt Avcısı|Yazarlar Kulübü|'
-                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Editör Masal|Noktalama Polisi|'
+                        r'Sözcük Şehri|Karakter Tasarımcısı|Kim Kimdir|Kelime Fabrikası|Baş Editör|Noktalama Polisi|'
                         r'Radyo Dedektifi|Hikâye Stüdyosu')
 TEACH_TERMS = re.compile(r'bağlaç|bağlantı ifade|bağlantı sözcü|geçiş ifade|geçiş sözcü', re.I)
 NET = re.compile(r'internette ara|google|arama motoru|e-posta (gönder|yaz|at)|sohbet (odası|uygulaması)|canlı sohbet|'

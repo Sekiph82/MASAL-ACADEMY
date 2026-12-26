@@ -93,7 +93,7 @@
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
 | Kelime Fabrikası | Kök, yapım eki ve çekim eki | 💡 Fikri seçildi | Örnek oyun seçildi: Cut the Rope. Tasarımı ve yapımı başlamadı. |
-| Editör Masal | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Baş Editör | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Stüdyosu | Yaratıcı hikâye oluşturma ve anlatma | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |

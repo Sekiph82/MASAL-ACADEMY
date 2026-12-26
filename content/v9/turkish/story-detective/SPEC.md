@@ -152,7 +152,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Hikâye Dedektifi T.O.6.1, 6.3, 6
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12; T.O.6.9 ikincil | karakter özellikleri | Karakter özelliği **çıkarımı** burada (L18); iki karakteri karşılaştırma, özellik tablosu, bakış açısıyla yeniden yazma 14'te. 14 T.O.6.9'u yalnız karşılaştırmaya girdi olarak ikincil kullanır. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 | ölçüt kontrol listesi | Kontrol listesi yalnız materyal seçme ölçütleridir (s. 104); ölçüte göre gruplama/adlandırma yok. |
 | 16 Kelime Fabrikası | DYS kök-ek | — | Ek/kök yok. |
-| 17 Editör Masal | yazım | yazılı ürün | Rapor rubriği yazım ölçmez; metinler kusursuz. |
+| 17 Baş Editör | yazım | yazılı ürün | Rapor rubriği yazım ölçmez; metinler kusursuz. |
 | 18 Noktalama Polisi | T.O.6.2 akıcı okuma, T.K.6.8 | sesli okuma yöntemi | Sesli okuma seçilebilir yöntem; akıcılık, vurgu-tonlama, noktalama ölçülmez. |
 | 19 Radyo Dedektifi | bütün T.D; T.K.6.4/6.13/6.14/6.15/6.17/6.24 | T.D.6.1/6.2/6.3/6.7/6.23 ikizleri | Ses, döküm gizleme, pin, frekans yok; metin görünür; §3 "Okumaya özgülük" tablosu. Radyo SPEC §4 ikiz sütunu eski (bkz. rapor). |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18 | yazılı/sözlü ürün | Kurgu, hikâye yazma, hazırlıklı konuşma, yazma süreci yok; ürün kısa işlevsel metindir ve yalnız tahmin bileşenleriyle değerlendirilir. |

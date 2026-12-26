@@ -83,7 +83,7 @@ Birden çok tema yazılı oyunlar ilk yazılı temada gösterilir.
 | 03-14 | Karakter Tasarımcısı 🔧 | Konuşma | Karakter betimleme, karşılaştırma, zengin söz varlığı | T.K.6.11, 6.20, T.Y.6.15 |
 | 03-15 | Kim Kimdir? 🔧 | Okuma | Metindeki kişileri belirleme ve kişileri karşılaştırma | T.O.6.11, 6.13, T.K.6.11 |
 | 03-16 | Kelime Fabrikası | İşlev Temelli Dil Yapıları | Kök, yapım eki ve çekim eki | DYS.DO.6.1–6.4 |
-| 03-17 | Editör Masal | Yazma | Yazım kuralları, metin düzenleme | T.Y.6.18, 6.19 |
+| 03-17 | Baş Editör | Yazma | Yazım kuralları, metin düzenleme | T.Y.6.18, 6.19 |
 | 03-18 | Noktalama Polisi | Yazma | Noktalama işaretleri | T.Y.6.18 |
 | 03-19 | Radyo Dedektifi | Dinleme | Dinlediğini anlama, çıkarım ve sözlü anlatım | T.D.6.1–6.23, ilgili T.K.6 çıktıları |
 | 03-20 | Hikâye Stüdyosu | Yazma | Yaratıcı hikâye oluşturma ve anlatma | T.Y.6.1–6.5, T.K.6.6, 6.18 |

@@ -136,7 +136,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Kelime Dedektifi T.O.6.5'in **tek
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.K.6.11, T.Y.6.7/6.9 | — | Karşılaştırma tablosu, bakış açısıyla yeniden yazma yok. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 | "Ne?" yuvası (nesne, canlı…) | Eşkâl'in "Ne?" değerleri sabittir; ölçüt seçme, gruplama, grup adlandırma yok. |
 | 16 Kelime Fabrikası | DYS kök-ek, yapım eki işlevi, ses olayları | parçası tanıdık sözcük | Parçadan anlam çıkarma tanık türü değildir; kök/ek adı geçmez (§2.3). |
-| 17 Editör Masal | T.Y.6.18 yazım | Kimlik Kartı | Rubrik yazım ölçmez; metinler kusursuz. |
+| 17 Baş Editör | T.Y.6.18 yazım | Kimlik Kartı | Rubrik yazım ölçmez; metinler kusursuz. |
 | 18 Noktalama Polisi | T.Y.6.18 noktalama, T.O.6.2 akıcı okuma | parantez/virgüllü açıklama tanığı | Noktalama, akıcılık ölçülmez; açıklama tanığının işareti öğretilmez. |
 | 19 Radyo Dedektifi | bütün T.D (T.D.6.4 dinlerken bilinmeyen sözcük, `sozluk` aracı) | tahmin → sözlükte kontrol | Ses, pin, frekans, geri sarma yok; metin görünür; §3 "Okumaya özgülük". |
 | 20 Hikâye Stüdyosu | T.Y.6.1/6.2/6.5/6.19, T.K.6.6/6.18 | yazılı ürün | Yaratıcı yazma yok; Kimlik Kartı çözümleme ürünüdür. |

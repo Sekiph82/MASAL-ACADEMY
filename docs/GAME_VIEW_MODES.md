@@ -88,7 +88,7 @@ Karar: 2026-12-19, Claude; sahip yetkisi: "tüm oyunlar 3D olmak zorunda değil.
 | G06-03-14 | Karakter Tasarımcısı | Sıfatlar | 2.5D |
 | G06-03-15 | Kim Kimdir? | Zamirler | 2D |
 | G06-03-16 | Kelime Fabrikası | Kök ve ekler | 2.5D |
-| G06-03-17 | Editör Masal | Yazım | 2D |
+| G06-03-17 | Baş Editör | Yazım | 2D |
 | G06-03-18 | Noktalama Polisi | Noktalama | 2D |
 | G06-03-19 | Radyo Dedektifi | Dinleme | 2D |
 | G06-03-20 | Hikâye Stüdyosu | Yazma | 2D |

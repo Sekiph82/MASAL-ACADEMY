@@ -59,7 +59,7 @@ Programda dil bilgisi ayrı öğrenme çıktısı **değildir**; "işlev temelli
 | 14 Karakter Tasarımcısı | Sıfatlar (OUT) | T.O.6.10, T.O.6.12, T.K.6.11, T.Y.6.7, T.Y.6.9 | T.O.6.13, T.O.6.9 | İki karakteri/metni özellik tablosunda karşılaştır (benzerlik-farklılık; metinler arası dil: kelime seçimi, cümle uzunluğu) ve bir olayı seçilen karakterin bakış açısıyla genişletip daraltarak yeniden yaz/anlat. | **gerekli** |
 | 15 Kim Kimdir? | Zamirler (OUT) | T.O.6.11, T.K.6.12, T.Y.6.8, DYS.DO.6.9, DYS.KY.6.5 | — | Ölçüt kartı seç (tür, nitelik, gerçek-hayal, öznel-nesnel, öncelik-sonralık) → metindeki kişi/varlık/bilgi kartlarını grupla → grupları adlandır → '-A göre / -A bakımından' yapılarıyla sınıflamayı konuşarak/yazarak sun. | **gerekli** |
 | 16 Kelime Fabrikası | Kök ve ekler (IN) | DYS.DO.6.1, DYS.DO.6.2, DYS.DO.6.3, DYS.DO.6.5, DYS.DO.6.6, DYS.KY.6.2 | DYS.DO.6.4 | Kök + ek parçalarını fabrika bandında birleştir; her ekin anlamı nasıl değiştirdiğini metindeki örnekten keşfet; ünlü uyumu ve ses olaylarını (yumuşama, benzeşme, düşme, türeme, yardımcı ünsüz) makinenin uyarısıyla düzelt; … | — |
-| 17 Editör Masal | Yazım (IN) | T.Y.6.18[Y18-yazım] | T.Y.6.2, T.Y.6.15 | Gazete sayfasında hatalı yazımı bul → hangi kural (Ek 4 büyük harf maddesi, dA/ki/mI, kısaltma eki) olduğunu seç → düzelt ve kuralı kendi cümlesiyle açıkla; ek mi bağlaç mı testini uygula. | — |
+| 17 Baş Editör | Yazım (IN) | T.Y.6.18[Y18-yazım] | T.Y.6.2, T.Y.6.15 | Gazete sayfasında hatalı yazımı bul → hangi kural (Ek 4 büyük harf maddesi, dA/ki/mI, kısaltma eki) olduğunu seç → düzelt ve kuralı kendi cümlesiyle açıkla; ek mi bağlaç mı testini uygula. | — |
 | 18 Noktalama Polisi | Noktalama (IN) | T.O.6.2, T.K.6.8, T.Y.6.18[Y18-noktalama] | — | Yanlış/eksik noktalanmış metni işaretle → her işaretin anlama ve okuyuşa etkisini (durak, vurgu, tonlama) sesli okuyarak dene → kendi okuyuşunu dinleyip akıcılık kontrol listesiyle değerlendir (yerel kayıt). | — |
 | 19 Radyo Dedektifi | Dinleme (IN) | T.D.6.1, T.D.6.2, T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.7, T.D.6.8, T.D.6.9, T.D.6.10, T.D.6.11, T.D.6.12, T.D.6.13, T.D.6.14, T.D.6.15, T.D.6.16, T.D.6.17, T.D.6.18, T.D.6.19, T.D.6.20, T.D.6.21, T.D.6.22, T.D.6.23, T.K.6.4, T.K.6.13, T.K.6.14, T.K.6.15, T.K.6.17, T.K.6.24 | — | Sesli ipuçlarından vakayı çöz: radyo, pin, kartlar, ip panosu, sözlük, frekans, iki kanal, özet makinesi, jüri masası, çözüm ofisi, muhabir mikrofonu, ekran (SABİT, SPEC.md). | — |
 | 20 Hikâye Stüdyosu | Yazma (IN) | T.K.6.6, T.K.6.18, T.Y.6.1, T.Y.6.2, T.Y.6.5, T.Y.6.19 | T.Y.6.3, T.O.6.13, T.Y.6.18, T.Y.6.17 | Stüdyoda hikâye üret: hedef kitle/ortam planı → taslak → gözden geçirme → paylaşma; alışılmışın dışında unsurları kurgulayıp (geriye dönüş, beklenmedik son) yaz ve hazırlıklı sesli anlatım yap; seçki dosyasında süreci değerlendir. | — |
@@ -156,7 +156,7 @@ Programda dil bilgisi ayrı öğrenme çıktısı **değildir**; "işlev temelli
 | T.Y.6.15 | Yazısını zenginleştirecek biçimde söz varlığını kullanabilme | a, b | Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda … | 03 Kelime Eşleştirme | 17 | 55 |
 | T.Y.6.16 | Yazısında açık ve örtük ifadeleri kullanabilme | a, b | Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri … | 04 Deyimler Ülkesi | — | 55 |
 | T.Y.6.17 | Uygun bağlantı ifadelerini kullanabilme | * | Sınırlandırma ifade etme; Varsayım ifade etme; Vurgulama (önem) ifade etme; Kesinlik ifade etme; Şart ifade etme; Zıtlık ifade etme; … | 06 Mesaj Dedektifi | 20 | 55 |
-| T.Y.6.18 | Yazım ve noktalama işaretleriyle ilgili kuralları uygulayabilme | Y18-yazım, Y18-noktalama | Virgül, noktalı virgül, iki nokta, kısa çizgi, eğik çizgi, yay ayraç ve kesme işareti. Büyük harflerin kullanımı, bitişik ve ayrı yazılan … | 17 Editör Masal / 18 Noktalama Polisi | 13, 20 | 56 |
+| T.Y.6.18 | Yazım ve noktalama işaretleriyle ilgili kuralları uygulayabilme | Y18-yazım, Y18-noktalama | Virgül, noktalı virgül, iki nokta, kısa çizgi, eğik çizgi, yay ayraç ve kesme işareti. Büyük harflerin kullanımı, bitişik ve ayrı yazılan … | 17 Baş Editör / 18 Noktalama Polisi | 13, 20 | 56 |
 | T.Y.6.19 | Yazma sürecini değerlendirebilme | a, b | — | 20 Hikâye Stüdyosu | — | 56 |
 
 ## 6. İşlev temelli dil yapıları (Ek 1, s.199) → sahip
@@ -256,7 +256,7 @@ Eylem: **kaldır** (6. sınıf dışı, 7–8. sınıf) · **önceki sınıf tek
 - Fiil çekim ekleri (kip, kişi) — DYS.DO.7.1 (7. sınıf) → *kaldır* (PDF s.200)
 - Ek listesi ezberi / yapım eki terim sınıflaması ezberi — Program: ekler ezberletilmez → *kaldır* (PDF s.199)
 
-**17 Editör Masal** — Yazım
+**17 Baş Editör** — Yazım
 - Birleşik kelimeler, pekiştirmeli kelimeler, ikilemeler, düzeltme işareti — T.Y.7.19 / 8. sınıf notu → *kaldır* (PDF s.56)
 - Hece yapısı, satır sonunda bölme, sayıların yazımı — T.Y.5.16 (5. sınıf) → *önceki sınıf tekrarı* (PDF s.56)
 
@@ -331,7 +331,7 @@ Kod kümesi (91 + 18 DYS = 109), tema listeleri ve tema sayfaları PDF ile **uyu
 9. **04 Deyimler Ülkesi** — örtük↔açık ifade üretimi; 02'den sonra
 10. **05 Bilgelik Hazinesi** — konuşmada söz varlığı + doğaçlama
 11. **03 Kelime Eşleştirme** — yazıda söz varlığı (odak daraltma onayı)
-12. **17 Editör Masal** — yazım (20'nin gözden geçirme adımı buna dayanır)
+12. **17 Baş Editör** — yazım (20'nin gözden geçirme adımı buna dayanır)
 13. **18 Noktalama Polisi** — noktalama + akıcı okuma
 14. **20 Hikâye Stüdyosu** — yazma süreci; 12, 17, 18, 06 ikincil
 15. **16 Kelime Fabrikası** — kök-ek ve ses olayları (DYS; ölçülmez)

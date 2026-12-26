@@ -222,7 +222,7 @@ Defterdeki birincil sahiplik bağlayıcıdır. Bilgelik Hazinesi T.K.6.20, T.K.6
 | 14 Karakter Tasarımcısı | T.O.6.10/6.12, T.K.6.11, T.Y.6.7/6.9 | — | karşılaştırma tablosu, karakter betimleme yok. |
 | 15 Kim Kimdir? | T.O.6.11, T.K.6.12, T.Y.6.8 | — | atasözü grupları öğrenciye **sınıflatılmaz** (grup yalnız betiğin tek-cevap denetimi içindir); ölçüte göre gruplama yok. |
 | 16 Kelime Fabrikası | DYS kök-ek | atasözü kalıbı | ek çözümlemesi yok; kalıp yalnız birebirlikle (`E_FORM`) denetlenir. |
-| 17 Editör Masal / 18 Noktalama Polisi | T.Y.6.18 yazım/noktalama; T.O.6.2, T.K.6.8 ses | sözlü ürün | rubrik yazım, noktalama, ses, tonlama, vurgu, akıcılık ölçmez. |
+| 17 Baş Editör / 18 Noktalama Polisi | T.Y.6.18 yazım/noktalama; T.O.6.2, T.K.6.8 ses | sözlü ürün | rubrik yazım, noktalama, ses, tonlama, vurgu, akıcılık ölçmez. |
 | 19 Radyo Dedektifi | bütün T.D, T.K.6.4/6.13/6.14/6.15/6.17/6.24 | dinleme, soru sorma | Defter 19 yasakları: "deyim/atasözü anlam eşleştirme" — burada da yok. Söz verirken sorulan soru yalnız söz verme aracıdır; soru türü (sözde soru, T.K.6.4) puanlanmaz; ses kanıtı, pin, frekans yok; konuşmayı değerlendirme (T.K.6.24) öz bildirimi yok. |
 | 20 Hikâye Stüdyosu | T.K.6.6, T.K.6.18, T.Y.6.1/6.2/6.5/6.19 | doğaçlama (T.K.6.6 açıklamasında drama tekniği olarak geçer), konuşma | Burada doğaçlama **T.K.6.7 hazırlıksız konuşmadır**: gündelik bir duruma kısa, tutarlı cevap; alışılmışın dışında kurgu, hikâye kurma, rol oynayarak öykü, hazırlıklı konuşma yapılandırma, yazma süreci yok. |
 
