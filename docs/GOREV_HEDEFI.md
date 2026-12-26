@@ -8,7 +8,7 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 |---|---|---|---|---|---|
 | 1 | G06-03-03 Kelime Eşleştirme | 5 → 21 | 16 | 40 cümle → 165 | 21 salon, 240 görev + 20 MEB; c485d03 yayında (80); hedef tamam (2026-12-25) |
 | 2 | G06-02-22 Elektrik Dedektifi | 10 | 57 | 314 (çoğu üretilmiş) | inceleniyor, 11 bölüm daha gerekir |
-| 3 | G06-02-17 Batıyor mu? | 7 | 13 | 19 | 69cb54b yayında (80): 19 bölüm, 110 özgün görev, 20 MEB; hedef ~22 bölüm, 165 özgün; 18-22. bölümler sırada (2026-12-26) |
+| 3 | G06-02-17 Batıyor mu? | 7 | 13 | 21 | 9c41846 yayında (80): 21 bölüm, 127 özgün görev, 20 MEB; hedef 165 özgün, 38 görev eksik (2026-12-26) |
 | 4 | G06-02-01 Uzay Kaptanı | 7 | 10 | 28 | 11 bölüm; hedef 130 özgün + 20 MEB; 96f337a yayında (80) (2026-12-25) |
 | 5 | G06-02-09 Yaşam Bahçesi | 5 | 13 | 20 | az görev |
 | **SIRADAKİ** | G06-05-10 Coğrafya Kâşifi | 13 | 100 | ölçülmedi | yayında 13 bölüm, 10 MEB (fe1924e, 77/100, 2026-12-26); hedef ~22 bölüm, 165 + 15-20 MEB; sırada iklim bölümü (20–24 görev, plan design/LEVEL_PLAN.md) |

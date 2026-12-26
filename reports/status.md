@@ -176,3 +176,12 @@
   - G06-01-22 Takım Menajeri L05 3110868: 73, bir kritik hata (ham metin anahtarı); 154a4d1 ile düzeltildi, yeniden puanlanmadı. 44 görev.
   - G06-02-01 Uzay Kaptanı L12 6cc337f: 61, iki kritik hata. L13 "Sapanla kur" bırakıldı. f66709e: L12 67, tüm oyun 77, iki yeni kritik hata; canlı 96f337a yerinde.
 - **Yapımda:** bu dört oyunun düzeltmeleri; Renk Laboratuvarı (02-14) bitirme turu; Devre Mühendisi (02-21) ve Mini Oyun Stüdyosu (07-12) plan ve ilk bölüm.
+
+## 2026-12-26 — Yayın: Batıyor mu? 21 bölüm
+- Sahip onayıyla ("Yayınla"): G06-02-17 9c41846 (öncesi 69cb54b). Cloudflare sürümü ce7201a4. Öteki 13 oyun değişmedi; 1190 dosya canlıyla eş.
+- 21 bölüm, 127 özgün görev (önce 110), 20 MEB sorusu. Yeni: L18 Sızdırmaz kutu, L19 Karışık kova.
+- Bağımsız inceleme (ajan) cd3218c için 80/100, yeni dilim 78, kritik hata yok. Sonraki iki cümle düzeltmesi (9c41846) yeniden puanlanmadı.
+- Oyunun birim testleri 97/97, precheck FAIL 0, verify PASS. Canlıda öğrenci sayfasındaki karttan açıldı, L18 ve L19 yüklendi, konsol hatası yok.
+- Açık: 1280x560'ta "−" düğmeleri küçük modülleri örtüyor, üstünden sürüklenmiyor; "Su dozu" etiketi "0 cm³" yazıyor; L18'in ek konu olduğu oyun içinde yazmıyor.
+- Diğer ajan incelemeleri: Renk Laboratuvarı 750bee1 63 (iki kritik; e18ce68 ve ff47c97 ile düzeltildi, yeniden incelemede); Mini Oyun Stüdyosu 36ee630 60 (iki kritik); Devre Mühendisi ee455b4 60 (bir kritik); Takım Menajeri L05 9957702 74.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.

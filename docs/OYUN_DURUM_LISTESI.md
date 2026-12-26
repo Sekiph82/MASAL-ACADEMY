@@ -64,7 +64,7 @@
 | Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Oynanabilir sürümü var, son inceleme 67,5/100; bitirme turu sürüyor. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
-| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 19 bölüm, 110 özgün görev ve 20 MEB sorusu var; 80/100. Yeni bölümler ekleniyor. |
+| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 21 bölüm, 127 özgün görev ve 20 MEB sorusu var; 80/100. Yeni bölümler eklenecek. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karanlık Şehir | Ampul parlaklığını etkileyen değişkenler | 💡 Fikri seçildi | Örnek oyun seçildi: Circuit Craftsman ve The Boy’un el feneri tezgâhı. Tasarımı ve yapımı başlamadı. |
