@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve(import.meta.dirname,'../../../..'),dir='games/grade-06/G06-02-01/game/';
-const load=read=>{const w={};for(const f of ['content-v9.js','missions.js','rules.js'])new Function('window',read(f))(w);return w.GAME_RULES;};
+const load=(read,files=['content-v9.js','missions.js','rules.js'])=>{const w={};for(const f of files)new Function('window',read(f))(w);return w.GAME_RULES;};
 const Old=load(f=>execSync('git show 96f337a:'+dir+f,{cwd:root,maxBuffer:1e8}).toString());
-const New=load(f=>readFileSync(resolve(root,dir+f),'utf8'));
+const New=load(f=>readFileSync(resolve(root,dir+f),'utf8'),['content-v9.js','route.js','sling.js','missions.js','rules.js']);
 const step=(R,s)=>{const id=[...R.goodActions(s)][0];R.apply(s,R.actions(s).find(a=>a.id===id));};
 let saves=0,finished=0;
 for(const seed of [1,2,7,19]){

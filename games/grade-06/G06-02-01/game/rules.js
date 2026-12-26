@@ -47,12 +47,15 @@
    // 11 bölümlük kayıt: Kargo seferi oyun sırasında İki alandan sonraya (7. konum) girdi; ulaşılan yer kaymasın.
    if(s.ov!==2){if(s.far>=7)s.far++;s.ov=2;}
    s.seen??=[];s.passed??={};s.review??={};s.shaky??={};s.m??=null;
+   // Sıralama biçimindeki yarım Kargo görevi yeni biçimde baştan kurulur.
+   if(s.m&&s.m.drops)s.m=X.start(s.m.id,s.m.k);
    s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
    return s;
  }
  const open=(s,i)=>ORDER.indexOf(i)<=s.far||i<=s.unlocked;
  function advance(s){
    const pos=ORDER.indexOf(s.li);
+   // Taslak bölüm (oyun sırasında yok, yalnız ?level= ile açılır) bitince oyunun başına dönülür.
    if(pos===LAST)s.done=true;else enter(s,ORDER[pos+1]);
  }
  function jumpTo(s,i){
@@ -243,7 +246,8 @@
    }
    return ['K'+key+':'+(ok?'follow':'violate')];
  }
- window.GAME_RULES={LEVELS,ORDER,open,upgrade,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
+ // Yayımlanan bölümler LEVELS; taslaklar sonda durur, yalnız ALL içinde (?level= ile açılır).
+ window.GAME_RULES={LEVELS:LEVELS.filter(l=>!l.draft),ALL:LEVELS,ORDER,open,upgrade,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
    goodActions:s=>new Set([expected(s)]),status:s=>s.done?'won':'playing',
    step:s=>({kind:s.m?'mission-'+level(s).kind:s.step+(task(s).group?'-route':'-swap')}),
    progress:s=>s.done?1:(ORDER.indexOf(s.li)+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/ORDER.length};

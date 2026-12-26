@@ -191,9 +191,40 @@ body[data-mission="venn"] #helm{left:max(19%,200px)}
 #hot .bubble.play{animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{0%{opacity:0;transform:translateY(-100%) scale(.5)}}
 }
 #hot div.spot.orbit-sun{transform:translate(-50%,-50%);font-size:max(16px,.86rem);line-height:1.15;background:#0b193be6;border:1px solid #ffc270;border-radius:10px;padding:2px 8px;display:block;min-width:0}
-#board .cap.rocks{fill:#d9c2a6}
-#board .trail{fill:none;stroke:#7dffee;stroke-width:3;stroke-dasharray:10 8;stroke-linecap:round}#board .trail.live{stroke:var(--gold)}
-#hot .ship-grip{position:absolute;width:76px;height:76px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;border:2px dashed #ffe08aaa;z-index:3}
-#hot .cargo{position:absolute;left:12px;top:8px;display:flex;align-items:center;gap:8px;background:#0b193be6;border:1px solid #5f82b0;border-radius:14px;padding:6px 12px;font-size:max(16px,.86rem)}
-#hot .cargo b{background:#8a5a22;border:2px solid var(--gold);border-radius:8px;padding:2px 10px;white-space:nowrap}#hot .cargo b.gone{background:none;border-style:dashed}
-#hot .crate-mark{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:8px;background:#8a5a22;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:2}
+/* Kargo seferi: sahne geniş, yan panel dar; sandıklar ve yakıt sahnede. */
+body[data-mission="route"] aside{width:22%;justify-content:flex-start;padding:14px 13px}
+body[data-mission="route"] #helm{top:12px;bottom:auto;right:12px;left:auto}
+#board .trail{fill:none;stroke:#7dffee;stroke-width:3;stroke-dasharray:9 7}#board .trail.failed{stroke:#ffc270}#board .trail.live{stroke:#fff}
+#hot .bay{position:absolute;left:10px;top:8px;right:240px;display:flex;gap:8px;pointer-events:none}
+#hot .bay .crate{position:static;transform:none;pointer-events:auto;flex:0 1 270px;min-width:0;min-height:78px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:6px 10px;text-align:left;border:2px solid #b98d55;background:#2b2118f2;border-radius:12px;color:#fff3df;touch-action:none}
+#hot .bay .crate svg,#hot .crate-mark svg,#hot .payload svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#hot .bay .crate svg{width:38px;height:38px;color:#ffc270}
+#hot .bay .crate b{display:block;font-size:max(16px,.92rem)}#hot .bay .crate small{display:block;line-height:1.2;color:#f1dfc2;font-size:max(14px,.8rem)}
+#hot .bay .crate[aria-pressed="true"]{border-color:var(--cyan);background:#0b414f;box-shadow:0 0 0 3px #6af8e466}
+#hot .bay .crate.gone{opacity:.62;border-style:dashed}
+#hot .fuel{position:absolute;right:10px;bottom:8px;width:220px;padding:6px 10px;border-radius:12px;background:#0b193bf2;border:1px solid #6e91bc}
+#hot .fuel small{display:block;margin-top:4px;line-height:1.2;color:#aec6e8;font-size:13px}#hot .fuel b{display:block;font-size:max(16px,.9rem)}#hot .fuel i{display:flex;height:14px;margin-top:5px;border-radius:7px;background:#25304f;overflow:hidden}
+#hot .fuel u{background:var(--cyan)}#hot .fuel s{background:#ffc270}#hot .fuel.short{border-color:#ff8f70}#hot .fuel.short s{background:#ff6f5e}
+#hot .crate-mark{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:8px;background:#7dffc4;color:#062a1f;display:grid;place-items:center}
+#hot .crate-mark svg{width:22px;height:22px}
+#hot .spot.far b{color:#ffb4a4;border-color:#ff8f70}
+#hot .fate{position:absolute;transform:translate(-50%,-50%);z-index:3;white-space:nowrap;font-weight:700;font-size:max(15px,.85rem);padding:3px 10px;border-radius:12px;background:#4a1d1df2;border:2px solid #ffb08c;color:#ffe3d6}
+#hot .fate.ok{background:#0b4a35f2;border-color:#7dffc4;color:#d5ffec}
+#hot .payload{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;color:#fff3df;filter:drop-shadow(0 1px 3px #000)}
+#hot .payload svg{width:34px;height:34px}
+#hot .payload.sink{opacity:.45;transform:translate(-50%,-30%) scale(.7)}#hot .payload.flat{transform:translate(-50%,-30%) scaleY(.5)}
+#hot .payload.drift{transform:translate(10%,-110%) rotate(35deg)}#hot .payload.dim{opacity:.5}#hot .payload.melt{transform:translate(-50%,-30%) scale(1,.45);color:#9fdcff}
+#hot .payload.bounce{transform:translate(20%,-100%) rotate(25deg)}
+.fx.halo{transform:translate(-50%,-50%);border:3px solid #7dffc4;border-radius:50%;box-shadow:0 0 16px #7dffc4aa}
+@media(prefers-reduced-motion:no-preference){
+#hot .fate.play{animation:appear .3s 1.1s both}#hot .payload.play{animation:appear .2s 1.05s both}.fx.halo.play{animation:appear .4s 1.05s both}
+#hot .payload.sink.play{animation:sinkin 1.3s 1.05s both}#hot .payload.drift.play,#hot .payload.bounce.play{animation:away 1.3s 1.05s both}
+@keyframes appear{from{opacity:0}}@keyframes sinkin{from{opacity:1;transform:translate(-50%,-90%)}}@keyframes away{from{transform:translate(-50%,-50%)}}}
+/* Sapanla kur */
+body[data-mission="sling"] aside{width:22%;justify-content:flex-start;padding:14px 13px}
+body[data-mission="sling"] #helm{top:12px;bottom:auto;right:12px;left:auto}
+#board .orbit.hollow{stroke:#ffc270;stroke-opacity:.6;stroke-dasharray:4 8}#board .orbit.aimed{stroke:#6af8e4;stroke-opacity:1;stroke-width:4;stroke-dasharray:none}
+#board .fork{fill:none;stroke:#b98d55;stroke-width:7;stroke-linecap:round}#board .band{stroke:#ffc270;stroke-width:4}#board .notch{stroke:#cfe0fb;stroke-width:2}#board .cap.tick{font-size:14px}
+#hot .orbit-chip{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:48px;height:48px;min-width:0;padding:0;border-radius:50%;background:#0b193bd9;border:2px solid #ffc270;font-size:1.05rem}
+#hot .orbit-chip.aimed{background:var(--cyan);color:#072133;border-color:#fff}
+#hot .pouch{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px dashed #ffc270aa}

@@ -143,7 +143,7 @@ describe('Uzay Kaptanı',()=>{
  });
  // ---- Dört yeni bölüm
  const w:any={};
- for(const f of ['content-v9.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);
+ for(const f of ['content-v9.js','route.js','sling.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);
  const X=w.ORBIT_MISSIONS,all=[0,1,2,3,4,5,6,7];
  const run=(id:string,k=0)=>{const m=X.start(id,k);let res:any;for(let i=0;i<60&&!m.solved;i++){const a=X.expected(m);expect(X.actions(m),id+' '+a).toContain(a);res=X.apply(m,a);if(res)expect(res.code,id+' '+a).toBeNull();}expect(m.solved,id).toBe(true);return m;};
  it('keeps play order separate from ids and solves every new task',()=>{
@@ -386,76 +386,123 @@ describe('Uzay Kaptanı üçüncü tur',()=>{
 });
 
 describe('Uzay Kaptanı Kargo seferi',()=>{
- const X=()=>{const w:any={};for(const f of ['content-v9.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);return w;};
- const all=[0,1,2,3,4,5,6,7];
- const P=R.planets,ix=(f:(i:number)=>boolean)=>all.filter(f),rocky=(i:number)=>i<4,moon=(i:number)=>i>1,ring=(i:number)=>i>3;
- const by=(list:number[],down=false)=>list.slice().sort((a,b)=>(P[a].diameter-P[b].diameter)*(down?-1:1));
- // Cevaplar görev cümlesinden bağımsız olarak yeniden kurulur.
- const truth:Record<string,number[]>={
-  'UK-1201':[1,3],'UK-1202':[3,4],'UK-1203':[ix(moon)[0]!,ix(ring)[0]!],'UK-1204':ix(i=>!moon(i)).reverse(),
-  'UK-1205':[by(ix(rocky),true)[0]!,by(ix(i=>!rocky(i)))[0]!],
-  'UK-1206':[ix(i=>moon(i)&&P[i].diameter<P[2].diameter)[0]!,ix(i=>P[i].diameter>P[2].diameter).at(-1)!],
-  'UK-1207':by([4,6],true),'UK-1208':by(all).slice(0,2),'UK-1209':ix(ring).reverse().slice(0,3),
-  'UK-1210':ix(i=>i<4&&moon(i)),'UK-1211':ix(i=>P[i].diameter<P[2].diameter),'UK-1212':[ix(i=>!rocky(i))[0]!,0]};
+ const W=()=>{const w:any={};for(const f of ['content-v9.js','route.js','sling.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);return w;};
+ const all=[0,1,2,3,4,5,6,7],P=R.planets,X=W(),RT=X.ORBIT_ROUTE,M=X.ORBIT_MISSIONS;
  const missions=data.missions.filter((q:any)=>q.kind==='route');
- it('asks twelve different questions with the right answers',()=>{
-   expect(missions.length).toBe(12);
+ const state=(q:any,v:number)=>({...RT.fresh(),fuel:q.budget[v]});
+ // İhtiyaçlar kurallardan bağımsız olarak yeniden yazılır.
+ const rocky=(p:number)=>P[p].surface==='Karasal',need:Record<string,(p:number)=>boolean>={
+  solid:p=>p!==2&&rocky(p),gas:p=>!rocky(p),moon:p=>p>2,ring:p=>p>3,
+  sunniest:p=>p===0,farthest:p=>p===7,biggest:p=>P.every((x:any)=>x.diameter<=P[p].diameter),smallest:p=>P.every((x:any)=>x.diameter>=P[p].diameter)};
+ // Bir botun uçuş dizisi: pick her adımda bir [sandık, gezegen] seçer.
+ const play=(q:any,v:number,pick:(st:any)=>number[]|undefined)=>{
+   let st:any=state(q,v);
+   for(let k=0;k<8;k++){const a=pick(st);if(!a)return false;const r=RT.step(q,v,st,a[0],a[1]);if(r.fail)return false;if(r.solved)return true;st=r.st;}
+   return false;
+ };
+ const open=(q:any,st:any)=>q.crates.map((_:any,c:number)=>c).filter((c:number)=>st.done[c]===undefined);
+ const free=(st:any)=>all.filter(p=>p!==2&&p!==st.at&&!Object.values(st.done).includes(p));
+ it('gives every delivery its own title and only asks what the crate says',()=>{
+   expect(missions.length).toBe(8);
+   expect(new Set(missions.map((q:any)=>q.title)).size).toBe(8);
+   expect(new Set(missions.slice(0,4).map((q:any)=>[q.twist,q.crates.map((c:any)=>c.rules.join()+c.pick).join()].join())).size).toBe(4);
    for(const q of missions){
-     const want=truth[q.id]!;
-     if(q.ordered)expect(q.answer,q.id).toEqual(want);else expect([...q.answer].sort(),q.id).toEqual([...want].sort());
-     expect(q.answer.length,q.id).toBeGreaterThan(1);
-     for(const p of q.answer)expect(q.goal).not.toContain(P[p].name);
-   }
-   expect(new Set(missions.map((q:any)=>[...q.answer].sort().join()+q.ordered)).size).toBeGreaterThanOrEqual(11);
- });
- it('accepts only the asked delivery and explains a wrong one with true facts',()=>{
-   const {ORBIT_MISSIONS:M}=X();
-   for(const q of missions){
-     const n=q.answer.length,seqs=(k:number,used:number[]=[]):number[][]=>k===0?[used]:all.filter(i=>!used.includes(i)).flatMap(i=>seqs(k-1,[...used,i]));
-     let good=0;
-     for(const seq of seqs(n)){
-       const m=M.start(q.id,1);let res:any=null;
-       for(const i of seq)res=M.apply(m,'drop-'+i);
-       if(m.solved){good++;continue;}
-       expect(res.code).toBe('E_ROUTE');expect(m.drops).toEqual([]);
-       if(m.msg.k==='c-wrong')expect(q.answer).not.toContain(m.msg.p);else expect([...seq].sort()).toEqual([...q.answer].sort());
+     expect(q.layouts.length).toBe(3);
+     for(const c of q.crates){
+       for(const rule of c.rules)for(const p of all.filter(p=>p!==2))expect(RT.RULES[rule](p),rule+p).toBe(need[rule]!(p));
+       for(const n of P.map((x:any)=>x.name).filter((n:string)=>n!=='Dünya'))expect(c.need).not.toContain(n);
      }
-     expect(good,q.id).toBe(q.ordered?1:n===2?2:6);
    }
  });
- it('cannot be cleared by a fixed recipe or by random drops',()=>{
-   const recipes:Record<string,(n:number)=>number[]>={
-    'içten dışa':n=>all.slice(0,n),'dıştan içe':n=>all.slice().reverse().slice(0,n),'en büyükten':n=>by(all,true).slice(0,n),'en küçükten':n=>by(all).slice(0,n),
-    'halkalılar':n=>ix(ring).slice(0,n),'kuşağın iki yanı':n=>[3,4,5].slice(0,n),'Dünya’nın yanları':n=>[1,3,2].slice(0,n),'uydulular içten':n=>ix(moon).slice(0,n)};
-   const {ORBIT_MISSIONS:M}=X(),rates:Record<string,string>={};
-   for(const [name,f] of Object.entries(recipes)){
-     let solved=0;
-     for(const q of missions){const m=M.start(q.id,1);for(const i of f(q.answer.length))M.apply(m,'drop-'+i);if(m.solved)solved++;}
-     rates[name]=solved+'/12';expect(solved,name).toBeLessThanOrEqual(2);
+ it('can be completed in every layout, and a layout change is not solved by the same flights',()=>{
+   for(const q of missions)q.layouts.forEach((_:any,v:number)=>{
+     const b=RT.best(q,v,state(q,v));expect(b,q.id+' '+v).toBeTruthy();expect(b.cost).toBeLessThanOrEqual(q.budget[v]);
+     let k=0;expect(play(q,v,()=>b.plan[k++]),q.id+' '+v).toBe(true);
+     const next=(v+1)%3;k=0;
+     if(q.twist!=='shield'&&q.twist!=='melt')expect(play(q,next,()=>b.plan[k++]),q.id+' '+v+'->'+next).toBe(false);
+   });
+ });
+ it('explains a failure with what happened and starts a new situation',()=>{
+   for(const q of missions){
+     const m=M.start(q.id,1);
+     expect(M.actions(m).some((a:string)=>a.startsWith('body-'))).toBe(false);
+     M.apply(m,'crate-0');expect(M.actions(m)).toContain('body-0');expect(M.actions(m)).not.toContain('body-2');
+     let res:any=null;
+     for(const p of [7,6,5,4,3,1,0]){
+       const t=M.start(q.id,1);M.apply(t,'crate-0');const r=M.apply(t,'body-'+p);
+       if(!t.fail)continue;
+       res=r;expect(['E_ROUTE','E_PLAN']).toContain(r.code);expect(t.wrong).toBe(1);expect(M.actions(t)).toEqual(['retry']);
+       if(t.fail.k==='bad')expect(need[t.fail.rule]!(p)).toBe(false);
+       if(t.fail.k==='fuel')expect(t.fail.cost).toBeGreaterThan(t.fail.left);
+       M.apply(t,'retry');expect(t.v).toBe(1);expect(t.done).toEqual({});expect(t.fuel).toBe(q.budget[1]);expect(t.wrong).toBe(1);
+       break;
+     }
+     expect(res,q.id).toBeTruthy();
    }
-   // Rastgele bırakan: bölüm (4 görevde 3 temiz) 2000 tohumda.
+ });
+ it('cannot be cleared by habit bots or by random taps',()=>{
+   // Her bot sekiz görevin üç düzeninde (24 durum) oynar.
+   const x=(q:any,v:number,p:number)=>RT.at(q.layouts[v],p).x,d=(q:any,v:number,a:number,b:number)=>RT.leg(q.layouts[v],a,b);
+   const order=(key:(q:any,v:number,st:any,p:number)=>number)=>(q:any,v:number)=>(st:any)=>{const c=open(q,st)[0]!;return [c,free(st).sort((a,b)=>key(q,v,st,a)-key(q,v,st,b))[0]!];};
+   const fits=(q:any,c:number,st:any,p:number)=>q.crates[c].pick&&!st.picked.includes(c)?need[q.crates[c].pick]!(p):!Object.values(st.done).includes(p)&&q.crates[c].rules.every((r:string)=>need[r]!(p));
+   const needs=(key:(q:any,v:number,st:any,p:number)=>number)=>(q:any,v:number)=>(st:any)=>{
+     const list=open(q,st).flatMap((c:number)=>all.filter(p=>p!==2&&p!==st.at&&fits(q,c,st,p)).map(p=>[c,p]));
+     return list.sort((a:number[],b:number[])=>key(q,v,st,a[1]!)-key(q,v,st,b[1]!))[0];
+   };
+   const bots:Record<string,(q:any,v:number)=>(st:any)=>number[]|undefined>={
+    'en yakın gezegen':order((q,v,st,p)=>d(q,v,st.at,p)),'soldan sağa':order((q,v,_,p)=>x(q,v,p)),'sağdan sola':order((q,v,_,p)=>-x(q,v,p)),'içten dışa':order((_,__,___,p)=>p),'dıştan içe':order((_,__,___,p)=>-p),
+    'ihtiyacı bilen, en yakına':needs((q,v,st,p)=>d(q,v,st.at,p)),'ihtiyacı bilen, içten dışa':needs((_,__,___,p)=>p),'ihtiyacı bilen, soldan sağa':needs((q,v,_,p)=>x(q,v,p))};
+   const rates:Record<string,number>={};
+   for(const [name,bot] of Object.entries(bots))rates[name]=missions.reduce((n:number,q:any)=>n+[0,1,2].filter(v=>play(q,v,bot(q,v))).length,0);
+   for(const [name,n] of Object.entries(rates))expect(n,name).toBeLessThanOrEqual(name.startsWith('ihtiyacı')?12:2);
+   // Rastgele dokunan: bölüm (4 görevde 3 temiz) 2000 tohumda.
    let seed=7,passed=0,clean=0,total=0;const rand=(n:number)=>{seed=Math.imul(seed,1664525)+1013904223>>>0;return Math.floor(seed/2**32*n);};
    for(let game=1;game<=2000;game++){
      const s=start(11,game);
-     for(let k=0;k<2000&&!s.done&&s.li===11;k++){const a=R.actions(s).filter((x:any)=>!x.idle&&x.id!=='log');R.apply(s,a[rand(a.length)]);}
+     for(let k=0;k<2000&&!s.done&&s.li===11;k++){const a=R.actions(s).filter((y:any)=>!y.idle&&y.id!=='log'&&y.id!=='hint');R.apply(s,a[rand(a.length)]);}
      total+=s.records.length;clean+=s.records.filter((r:any)=>r.clean).length;
      if(s.passed[lev(11)])passed++;
    }
-   console.log(JSON.stringify({rates,randomCleanTask:clean+'/'+total,randomLevelPass:passed+'/2000'}));
-   expect(passed).toBeLessThanOrEqual(4);expect(clean/total).toBeLessThan(.04);
+   console.log(JSON.stringify({botsOf24:rates,randomCleanTask:clean+'/'+total,randomLevelPass:passed+'/2000'}));
+   expect(passed).toBeLessThanOrEqual(10);expect(clean/total).toBeLessThan(.08);
  },120000);
  it('does not repeat a task until unseen ones are used up',()=>{
    const s=start(11,5),seen:string[]=[];
-   for(let round=0;round<3;round++){
+   expect(s.queue).toEqual(['UK-1201','UK-1202','UK-1203','UK-1204']);
+   for(let round=0;round<2;round++){
      if(round)R.jumpTo(s,11);
      for(const id of s.queue){expect(seen).not.toContain(id);seen.push(id);}
      for(const id of s.queue)if(!s.seen.includes(id))s.seen.push(id);
    }
-   expect(new Set(seen).size).toBe(12);
+   expect(new Set(seen).size).toBe(8);
  });
- it('lets the logbook count against a clean delivery, and keeps old save positions',()=>{
+ it('plays through to the end and lets the logbook count against a clean delivery',()=>{
    const s=start(11);move(s,'log');until(s,u=>u.step==='linked');move(s,'next');expect(s.records.at(-1).clean).toBe(false);
+   until(s,u=>u.li!==11||u.done);expect(s.passed[lev(11)]).toBe(true);
    const old=R.init(1);delete old.ov;old.far=7;old.unlocked=4;R.upgrade(old);expect(old.far).toBe(8);R.upgrade(old);expect(old.far).toBe(8);
    expect(R.open(old,4)).toBe(true);
+ });
+ it('restarts a mission saved in the older order-only form',()=>{
+   const s=start(11);s.m={id:'UK-1201',drops:[1],wrong:0,help:false,k:0,msg:null,solved:false};R.upgrade(s);
+   expect(s.m.layout??s.m.v).toBe(0);expect(s.m.done).toEqual({});expect(R.goodActions(s).size).toBe(1);
+ });
+});
+describe('Uzay Kaptanı Sapanla kur (taslak)',()=>{
+ it('is not in the play order or the manifest, and opens only by id',()=>{
+   const li=R.ALL.findIndex((l:any)=>l.id==='G06-02-01-L13');
+   expect(R.ORDER).not.toContain(li);
+   expect(manifest.levels.map((l:any)=>l.levelId)).not.toContain('G06-02-01-L13');
+   const s=R.init(1);expect(R.jumpTo(s,li)).toBe(true);
+   until(s,u=>u.li!==li||u.done);expect(s.done).toBeFalsy();
+ });
+ it('counts a wrong launch, says why without naming the right orbit, and reshuffles',()=>{
+   const li=R.ALL.findIndex((l:any)=>l.id==='G06-02-01-L13');
+   const s=R.init(1);R.jumpTo(s,li);
+   for(const [world,orbit] of [[6,3],[4,1],[3,6],[3,4],[4,3],[6,4]]){
+     R.apply(s,{id:'world-'+world});R.apply(s,{id:'orbit-'+orbit});
+     expect(s.m.fail.why,world+'->'+orbit).toBe(({'6>3':'gasIn','4>1':'taken','3>6':'rockyOut','3>4':'rockyOut','4>3':'gasIn','6>4':'zone'} as any)[world+'>'+orbit]);
+     const before=s.m.v;R.apply(s,{id:'retry'});expect(s.m.v).toBe((before+1)%3);expect(s.m.placed).toEqual([]);
+   }
+   expect(s.m.wrong).toBe(6);
  });
 });

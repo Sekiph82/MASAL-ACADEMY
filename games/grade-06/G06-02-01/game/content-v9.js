@@ -93,6 +93,17 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ]
+    },
+    {
+      "id": "G06-02-01-L13",
+      "phase": "partial",
+      "title": "Sapanla kur",
+      "n": 13,
+      "kind": "sling",
+      "draft": true,
+      "outcomeIds": [
+        "G6-FEN-2"
+      ]
     }
   ],
   "planets": [
@@ -204,7 +215,9 @@ window.ORBIT_DATA = {
     "E_MODEL": 9,
     "E_GROUP": 10,
     "E_CLUE": 11,
-    "E_ROUTE": 12
+    "E_ROUTE": 12,
+    "E_PLAN": 12,
+    "E_SLING": 9
   },
   "tasks": [
     {
@@ -2351,23 +2364,139 @@ window.ORBIT_DATA = {
       "goal": "Sondamız bilinmeyen bir gezegenin yanından sinyal veriyor. En çok 4 ölçüm yap, uymayan gezegenleri ele, tek şüpheli kalınca sondayı geri çağır."
     },
     {
+      "id": "US-1301",
+      "levelId": "G06-02-01-L13",
+      "kind": "sling",
+      "source": "original_design",
+      "title": "Eksik üç gezegen",
+      "goal": "Üç gezegenin adı ve yeri silindi. Her birini sapanla kendi boş yörüngesine yerleştir.",
+      "missing": [
+        3,
+        4,
+        6
+      ],
+      "layouts": [
+        {
+          "tray": [
+            6,
+            3,
+            4
+          ],
+          "angles": [
+            136,
+            58,
+            225,
+            null,
+            null,
+            169,
+            null,
+            313
+          ]
+        },
+        {
+          "tray": [
+            4,
+            6,
+            3
+          ],
+          "angles": [
+            132,
+            217,
+            47,
+            null,
+            null,
+            288,
+            null,
+            211
+          ]
+        },
+        {
+          "tray": [
+            3,
+            4,
+            6
+          ],
+          "angles": [
+            135,
+            217,
+            48,
+            null,
+            null,
+            145,
+            null,
+            46
+          ]
+        }
+      ],
+      "outcomeIds": [
+        "G6-FEN-2"
+      ]
+    },
+    {
       "id": "UK-1201",
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Dünya’nın yörüngede hemen iki yanındaki iki gezegene birer sandık bırak.",
-      "answer": [
-        1,
-        3
-      ],
-      "ordered": false,
-      "need": "Dünya’nın iki yörünge komşusu",
-      "about": [
-        "order"
+      "title": "İlk sefer",
+      "goal": "İki sandığı ihtiyacına uyan gezegene ulaştır.",
+      "twist": null,
+      "crates": [
+        {
+          "art": "rover",
+          "title": "Gezgin",
+          "need": "Tekerlekli araç: sert zemin ister.",
+          "rules": [
+            "solid"
+          ]
+        },
+        {
+          "art": "probe",
+          "title": "Halka sondası",
+          "need": "Halkaların arasından geçip ölçecek.",
+          "rules": [
+            "ring"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          135,
+          52,
+          308,
+          252,
+          131,
+          5,
+          283,
+          206
+        ],
+        [
+          138,
+          43,
+          340,
+          259,
+          147,
+          339,
+          195,
+          238
+        ],
+        [
+          133,
+          43,
+          225,
+          135,
+          360,
+          311,
+          266,
+          208
+        ]
+      ],
+      "budget": [
+        37,
+        44,
+        44
       ]
     },
     {
@@ -2375,19 +2504,75 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Asteroit kuşağının hemen iki yanındaki gezegenlere sandık bırak. Önce Güneş tarafındakine uğra.",
-      "answer": [
-        3,
-        4
-      ],
-      "ordered": true,
-      "need": "kuşağın iki yanındaki gezegenler, önce Güneş tarafındaki",
-      "about": [
-        "order"
+      "title": "Tek iskele",
+      "goal": "Her gezegende yalnız bir sandıklık iskele var.",
+      "twist": null,
+      "crates": [
+        {
+          "art": "rover",
+          "title": "Gezgin",
+          "need": "Tekerlekli araç: sert zemin ister.",
+          "rules": [
+            "solid"
+          ]
+        },
+        {
+          "art": "camera",
+          "title": "Ay gözlemcisi",
+          "need": "Sert zeminden bir doğal uyduyu izleyecek.",
+          "rules": [
+            "solid",
+            "moon"
+          ]
+        },
+        {
+          "art": "balloon",
+          "title": "Ölçüm balonu",
+          "need": "Yere inmez, gazın içinde süzülür.",
+          "rules": [
+            "gas"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          138,
+          323,
+          74,
+          24,
+          179,
+          232,
+          136,
+          318
+        ],
+        [
+          135,
+          341,
+          209,
+          30,
+          93,
+          283,
+          337,
+          228
+        ],
+        [
+          138,
+          324,
+          48,
+          101,
+          235,
+          188,
+          6,
+          224
+        ]
+      ],
+      "budget": [
+        74,
+        68,
+        65
       ]
     },
     {
@@ -2395,21 +2580,74 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Güneş’ten dışarı doğru giderken karşılaştığın ilk uydulu gezegene, sonra ilk halkalı gezegene sandık bırak.",
-      "answer": [
-        2,
-        4
-      ],
-      "ordered": true,
-      "need": "dışarı doğru ilk uydulu gezegen, sonra ilk halkalı gezegen",
-      "about": [
-        "order",
-        "moon",
-        "ring"
+      "title": "Az yakıt",
+      "goal": "Yakıt ancak iyi bir sıraya yeter.",
+      "twist": null,
+      "crates": [
+        {
+          "art": "balloon",
+          "title": "Ölçüm balonu",
+          "need": "Yere inmez, gazın içinde süzülür.",
+          "rules": [
+            "gas"
+          ]
+        },
+        {
+          "art": "panel",
+          "title": "Güneş paneli",
+          "need": "En güçlü güneş ışığını ister.",
+          "rules": [
+            "sunniest"
+          ]
+        },
+        {
+          "art": "camera",
+          "title": "Ay kamerası",
+          "need": "Bir doğal uyduya konacak.",
+          "rules": [
+            "moon"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          139,
+          10,
+          219,
+          109,
+          4,
+          277,
+          246,
+          224
+        ],
+        [
+          135,
+          53,
+          315,
+          237,
+          4,
+          131,
+          310,
+          204
+        ],
+        [
+          133,
+          34,
+          231,
+          279,
+          111,
+          218,
+          301,
+          323
+        ]
+      ],
+      "budget": [
+        48,
+        69,
+        52
       ]
     },
     {
@@ -2417,20 +2655,74 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Doğal uydusu olmayan iki gezegene sandık bırak. Önce Güneş’ten uzak olanına uğra.",
-      "answer": [
-        1,
-        0
-      ],
-      "ordered": true,
-      "need": "uydusuz iki gezegen, önce Güneş’ten uzak olan",
-      "about": [
-        "order",
-        "moon"
+      "title": "Tek kalkan",
+      "goal": "Kalkan asteroit kuşağını yalnız bir kez geçer.",
+      "twist": "shield",
+      "crates": [
+        {
+          "art": "rover",
+          "title": "Gezgin",
+          "need": "Tekerlekli araç: sert zemin ister.",
+          "rules": [
+            "solid"
+          ]
+        },
+        {
+          "art": "probe",
+          "title": "Halka sondası",
+          "need": "Halkaların arasından geçip ölçecek.",
+          "rules": [
+            "ring"
+          ]
+        },
+        {
+          "art": "panel",
+          "title": "Güneş paneli",
+          "need": "En güçlü güneş ışığını ister.",
+          "rules": [
+            "sunniest"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          139,
+          358,
+          220,
+          57,
+          89,
+          326,
+          269,
+          235
+        ],
+        [
+          133,
+          347,
+          55,
+          154,
+          329,
+          179,
+          239,
+          334
+        ],
+        [
+          133,
+          214,
+          9,
+          143,
+          69,
+          336,
+          188,
+          297
+        ]
+      ],
+      "budget": [
+        76,
+        76,
+        97
       ]
     },
     {
@@ -2438,20 +2730,75 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Önce karasal gezegenlerin en büyüğüne, sonra gazsal gezegenlerin en küçüğüne sandık bırak.",
-      "answer": [
-        2,
-        7
-      ],
-      "ordered": true,
-      "need": "en büyük karasal gezegen, sonra en küçük gazsal gezegen",
-      "about": [
-        "type",
-        "size"
+      "title": "Eriyen buz",
+      "goal": "Buz, Dünya yörüngesinin içine girerse erir.",
+      "twist": "melt",
+      "crates": [
+        {
+          "art": "panel",
+          "title": "Güneş paneli",
+          "need": "En güçlü güneş ışığını ister.",
+          "rules": [
+            "sunniest"
+          ]
+        },
+        {
+          "art": "rover",
+          "title": "Gezgin",
+          "need": "Tekerlekli araç: sert zemin ister.",
+          "rules": [
+            "solid"
+          ]
+        },
+        {
+          "art": "ice",
+          "title": "Buz deneyi",
+          "need": "Güneş’ten en uzak gezegene gidecek.",
+          "rules": [
+            "farthest"
+          ],
+          "ice": true
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          134,
+          26,
+          197,
+          82,
+          265,
+          192,
+          328,
+          232
+        ],
+        [
+          135,
+          335,
+          50,
+          207,
+          286,
+          125,
+          239,
+          328
+        ],
+        [
+          133,
+          329,
+          231,
+          36,
+          199,
+          293,
+          169,
+          229
+        ]
+      ],
+      "budget": [
+        85,
+        111,
+        98
       ]
     },
     {
@@ -2459,21 +2806,67 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Önce Dünya’dan küçük olup doğal uydusu bulunan gezegene, sonra Dünya’dan büyük olup Güneş’e en uzak gezegene sandık bırak.",
-      "answer": [
-        3,
-        7
-      ],
-      "ordered": true,
-      "need": "Dünya’dan küçük uydulu gezegen, sonra Dünya’dan büyük en uzak gezegen",
-      "about": [
-        "order",
-        "size",
-        "moon"
+      "title": "Önce numune",
+      "goal": "Numuneyi önce topla, sonra laboratuvara götür.",
+      "twist": null,
+      "crates": [
+        {
+          "art": "sample",
+          "title": "Buz numunesi",
+          "need": "Halkadan alınır, sert zeminde incelenir.",
+          "rules": [
+            "solid"
+          ],
+          "pick": "ring"
+        },
+        {
+          "art": "balloon",
+          "title": "Ölçüm balonu",
+          "need": "Yere inmez, gazın içinde süzülür.",
+          "rules": [
+            "gas"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          134,
+          327,
+          232,
+          61,
+          278,
+          106,
+          232,
+          301
+        ],
+        [
+          135,
+          22,
+          315,
+          68,
+          177,
+          105,
+          355,
+          237
+        ],
+        [
+          139,
+          21,
+          214,
+          267,
+          112,
+          58,
+          325,
+          243
+        ]
+      ],
+      "budget": [
+        52,
+        72,
+        50
       ]
     },
     {
@@ -2481,20 +2874,74 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Satürn’ün yörüngede iki yanındaki gezegenlere sandık bırak. Önce büyük olanına uğra.",
-      "answer": [
-        4,
-        6
-      ],
-      "ordered": true,
-      "need": "Satürn’ün iki yörünge komşusu, önce büyük olan",
-      "about": [
-        "order",
-        "size"
+      "title": "Gidiş dönüş",
+      "goal": "Dünya’ya dönecek yakıtı da sakla.",
+      "twist": "return",
+      "crates": [
+        {
+          "art": "antenna",
+          "title": "Dev anten",
+          "need": "En büyük gezegenin yanında çalışacak.",
+          "rules": [
+            "biggest"
+          ]
+        },
+        {
+          "art": "probe",
+          "title": "Minik sonda",
+          "need": "En küçük gezegene inecek.",
+          "rules": [
+            "smallest"
+          ]
+        },
+        {
+          "art": "camera",
+          "title": "Ay kamerası",
+          "need": "Bir doğal uyduya konacak.",
+          "rules": [
+            "moon"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
+      ],
+      "layouts": [
+        [
+          135,
+          25,
+          272,
+          189,
+          236,
+          310,
+          203,
+          132
+        ],
+        [
+          135,
+          354,
+          200,
+          292,
+          43,
+          196,
+          308,
+          144
+        ],
+        [
+          139,
+          357,
+          209,
+          313,
+          96,
+          191,
+          0,
+          307
+        ]
+      ],
+      "budget": [
+        71,
+        108,
+        88
       ]
     },
     {
@@ -2502,105 +2949,74 @@ window.ORBIT_DATA = {
       "levelId": "G06-02-01-L12",
       "kind": "route",
       "source": "original_design",
-      "title": "Sefer",
-      "goal": "Sistemdeki en küçük iki gezegene sandık bırak. Önce en küçüğüne uğra.",
-      "answer": [
-        0,
-        3
-      ],
-      "ordered": true,
-      "need": "en küçük iki gezegen, önce en küçüğü",
-      "about": [
-        "size"
-      ],
-      "outcomeIds": [
-        "G6-FEN-1"
-      ]
-    },
-    {
-      "id": "UK-1209",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Sefer",
-      "goal": "Güneş’e en uzak üç halkalı gezegene, dıştan içe doğru sandık bırak.",
-      "answer": [
-        7,
-        6,
-        5
-      ],
-      "ordered": true,
-      "need": "en uzak üç halkalı gezegen, dıştan içe",
-      "about": [
-        "order",
-        "ring"
+      "title": "Yol üstü",
+      "goal": "Kamera için yakıtı yetiren uyduyu seç.",
+      "twist": null,
+      "crates": [
+        {
+          "art": "antenna",
+          "title": "Dev anten",
+          "need": "En büyük gezegenin yanında çalışacak.",
+          "rules": [
+            "biggest"
+          ]
+        },
+        {
+          "art": "panel",
+          "title": "Güneş paneli",
+          "need": "En güçlü güneş ışığını ister.",
+          "rules": [
+            "sunniest"
+          ]
+        },
+        {
+          "art": "camera",
+          "title": "Ay kamerası",
+          "need": "Bir doğal uyduya konacak.",
+          "rules": [
+            "moon"
+          ]
+        }
       ],
       "outcomeIds": [
         "G6-FEN-1"
-      ]
-    },
-    {
-      "id": "UK-1210",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Sefer",
-      "goal": "Asteroit kuşağının Güneş tarafında kalan ve doğal uydusu olan bütün gezegenlere sandık bırak.",
-      "answer": [
-        2,
-        3
       ],
-      "ordered": false,
-      "need": "kuşağın Güneş tarafındaki uydulu gezegenler",
-      "about": [
-        "order",
-        "moon"
+      "layouts": [
+        [
+          134,
+          25,
+          322,
+          179,
+          114,
+          57,
+          216,
+          321
+        ],
+        [
+          137,
+          326,
+          69,
+          117,
+          251,
+          142,
+          193,
+          227
+        ],
+        [
+          134,
+          332,
+          30,
+          178,
+          350,
+          63,
+          203,
+          302
+        ]
       ],
-      "outcomeIds": [
-        "G6-FEN-1"
-      ]
-    },
-    {
-      "id": "UK-1211",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Sefer",
-      "goal": "Dünya’dan küçük bütün gezegenlere, Güneş’e yakından uzağa doğru sandık bırak.",
-      "answer": [
-        0,
-        1,
-        3
-      ],
-      "ordered": true,
-      "need": "Dünya’dan küçük gezegenler, içten dışa",
-      "about": [
-        "order",
-        "size"
-      ],
-      "outcomeIds": [
-        "G6-FEN-1"
-      ]
-    },
-    {
-      "id": "UK-1212",
-      "levelId": "G06-02-01-L12",
-      "kind": "route",
-      "source": "original_design",
-      "title": "Sefer",
-      "goal": "Güneş’ten dışarı doğru ilk gazsal gezegene sandık bırak, sonra dönüp Güneş’e en yakın gezegene uğra.",
-      "answer": [
-        4,
-        0
-      ],
-      "ordered": true,
-      "need": "ilk gazsal gezegen, sonra Güneş’e en yakın gezegen",
-      "about": [
-        "order",
-        "type"
-      ],
-      "outcomeIds": [
-        "G6-FEN-1"
+      "budget": [
+        60,
+        50,
+        69
       ]
     }
   ]

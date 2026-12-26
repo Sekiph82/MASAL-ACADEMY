@@ -13,6 +13,8 @@
   ],
   "rulesDeps": [
     "content-v9.js",
+    "route.js",
+    "sling.js",
     "missions.js"
   ],
   "levels": [
@@ -34,7 +36,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -55,7 +59,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -76,7 +82,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -98,7 +106,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -120,7 +130,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -142,7 +154,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -164,7 +178,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -185,7 +201,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -206,7 +224,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -227,7 +247,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -248,7 +270,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     },
     {
@@ -269,7 +293,9 @@
         "E_MODEL",
         "E_GROUP",
         "E_CLUE",
-        "E_ROUTE"
+        "E_ROUTE",
+        "E_PLAN",
+        "E_SLING"
       ]
     }
   ],
@@ -284,7 +310,9 @@
     "E_MODEL": "G06-02-01-L09",
     "E_GROUP": "G06-02-01-L10",
     "E_CLUE": "G06-02-01-L11",
-    "E_ROUTE": "G06-02-01-L12"
+    "E_ROUTE": "G06-02-01-L12",
+    "E_PLAN": "G06-02-01-L12",
+    "E_SLING": "G06-02-01-L09"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

@@ -260,62 +260,193 @@
        body('p'+i,N[i],x,y,d,{ring:i===5?'big':null,dim:out&&!m.arm});
      });
    }
-   // Kargo seferi: gemiyi parmakla sürükleyip gezegenin üstünde bırakmak sandığı oraya indirir (dokunmak da olur).
+   // Kargo seferi: sandığı gezegene sürükle (ya da sandığa, sonra gezegene dokun); gemi kendi uçar, sonucu gezegende görünür.
+   const ART={rover:'<rect x="6" y="14" width="26" height="12" rx="3"/><circle cx="11" cy="30" r="4"/><circle cx="27" cy="30" r="4"/><path d="M24 14V6h6"/>',
+     probe:'<circle cx="20" cy="20" r="6"/><ellipse cx="20" cy="20" rx="16" ry="6" transform="rotate(-20 20 20)"/>',
+     balloon:'<ellipse cx="20" cy="15" rx="12" ry="11"/><path d="M14 24l4 7M26 24l-4 7"/><rect x="16" y="31" width="8" height="6"/>',
+     panel:'<path d="M5 9h30v18H5zM15 9v18M25 9v18M5 18h30M20 27v9M13 36h14"/>',
+     camera:'<rect x="5" y="13" width="30" height="21" rx="4"/><circle cx="20" cy="24" r="7"/><path d="M13 13l3-6h8l3 6"/>',
+     ice:'<path d="M20 4v32M6 12l28 16M34 12L6 28M15 6l5 5 5-5M15 34l5-5 5 5"/>',
+     sample:'<path d="M15 5h10M17 5v10L8 32a3 3 0 0 0 3 4h18a3 3 0 0 0 3-4l-9-17V5M13 24h14"/>',
+     antenna:'<path d="M8 8a17 17 0 0 0 24 24zM20 20l9-11M20 26v11M12 37h16"/><circle cx="30" cy="8" r="3"/>'};
+   const art=a=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+ART[a]+'</svg>';
+   // Yanlış teslimatta sandığın gezegende yaptığı şey.
+   const FATE={solid:'sink',gas:'flat',moon:'drift',ring:'drift',sunniest:'dim',farthest:'drift',biggest:'drift',smallest:'flat'};
    function route(s,q){
-     const m=s.m,H=h-(h<620?86:112),base=Math.min(H*.2,w*.1),sd=base*1.3,sx=Math.max(w*.065,sd/2+8),sy=H*.53;
-     const xs=[.215,.30,.385,.47,.625,.73,.84,.93];
-     const spots=xs.map((x,i)=>({i,x:w*x,y:H*(i%2?.70:.44),d:size(N[i],base,30)}));
-     for(const p of spots)shape('circle',{cx:sx,cy:sy,r:Math.hypot(p.x-sx,p.y-sy),class:'orbit'});
-     const beltX=w*(xs[3]+xs[4])/2,beltR=Math.hypot(beltX-sx,H*.57-sy);
-     for(let k=0;k<70;k++){const a=(k/69-.5)*Math.min(2.2,H*1.05/beltR),r=beltR+((k*37)%17-8);
-       shape('circle',{cx:sx+r*Math.cos(a),cy:sy+r*Math.sin(a),r:1.6+(k*13)%4,class:'rock'});}
-     words(beltX,H*.95,t('belt-name'),'cap rocks');
-     body('center','sun',sx,sy,sd);
-     const sunName=node(hot,'div',t('sun'),'spot orbit-sun');sunName.style.left=sx+'px';sunName.style.top=sy+'px';
-     words(w*.66,h-34,t('notScale'),'cap');
-     words(w*.66,h-12,t('moonLegend'),'cap');
-     const gun=place(w*.075,h-6),dock={...gun};
-     // Gemi her teslimattan sonra limana döner: hiçbir adı ve gezegeni kapatmaz. Uçulan yol sandık işaretlerinden geçer.
-     const stop=p=>({x:p.x-p.d/2-6,y:p.y-p.d/2-6});
+     const RT=window.ORBIT_ROUTE,{MAP,HOME}=RT,m=s.m,angles=q.layouts[m.v],TOP=96;
+     const sc=Math.min(w/MAP.w,(h-TOP-4)/MAP.h),ox=(w-MAP.w*sc)/2,oy=TOP+(h-TOP-MAP.h*sc)/2;
+     const px=p=>({x:ox+p.x*sc,y:oy+p.y*sc}),c0=px({x:MAP.cx,y:MAP.cy});
+     const spots=[...Array(8).keys()].map(i=>({i,...px(RT.at(angles,i)),d:Math.max(20,MAP.size[i]*sc)}));
+     for(let i=0;i<8;i++)shape('ellipse',{cx:c0.x,cy:c0.y,rx:MAP.rx(i)*sc,ry:MAP.ry(i)*sc,class:'orbit'});
+     for(let k=0;k<150;k++){const a=k*Math.PI*2/150,j=((k*37)%19-9)*.9;
+       shape('circle',{cx:c0.x+(MAP.rx(3.5)+j)*sc*Math.cos(a),cy:c0.y+(MAP.ry(3.5)+j*.6)*sc*Math.sin(a),r:1+(k*13)%3*.7,class:'rock'});}
+     body('center','sun',c0.x,c0.y,84*sc);
+     const sunName=node(hot,'div',t('sun'),'spot orbit-sun');sunName.style.left=c0.x+'px';sunName.style.top=c0.y+'px';
+     const open=!m.solved&&!m.fail,aiming=open&&m.sel!==null;
+     const marks={};
      for(const p of spots){
-       const n=m.drops.indexOf(p.i),can=!m.solved&&n<0;
-       const el=spot(can?'drop-'+p.i:null,p.x,p.y,p.d,name(p.i),{cls:m.solved&&n>=0?'proof':n>=0?'set':'',max:w*.1});
-       if(can)el.setAttribute('aria-label',t('dropOn',{p:name(p.i)}));
-       body('p'+p.i,N[p.i],p.x,p.y,p.d,{ring:p.i===5?'big':p.i>3?'faint':null});
-       if(p.i>1)body('m'+p.i,'moonball',p.x+p.d*(p.i===5?.5:.56)+7,p.y-p.d*.46-4,Math.max(11,base*.11));
-       if(n>=0){const mark=node(hot,'div',String(n+1),'crate-mark');mark.style.left=p.x-p.d/2-6+'px';mark.style.top=p.y-p.d/2-6+'px';}
+       const here=p.i===m.at,cost=aiming&&!here&&p.i!==HOME?RT.leg(angles,m.at,p.i):null;
+       const el=spot(cost!=null?'body-'+p.i:null,p.x,p.y,p.d,name(p.i)+(p.i===HOME?' · '+t('base'):cost!=null?' · '+cost:''),
+         {cls:(cost!=null&&cost>m.fuel?'far':'')+(Object.values(m.done).includes(p.i)?' proof':''),max:w*.12});
+       if(cost!=null)el.setAttribute('aria-label',t('flyTo',{p:name(p.i),n:cost}));
+       marks[p.i]=el;
+       body('p'+p.i,N[p.i],p.x,p.y,p.d,{ring:p.i===5?'big':p.i===6?'tilt':p.i===4||p.i===7?'faint':null});
+       if(p.i>1)body('m'+p.i,'moonball',p.x+p.d*(p.i===5?.62:.54)+6,p.y-p.d*.46-3,Math.max(10,13*sc));
      }
-     const path=[dock,...m.drops.map(i=>stop(spots[i]))];
-     if(path.length>1){shape('polyline',{points:path.map(p=>p.x+','+p.y).join(' '),class:'trail'});}
-     const load=node(hot,'div','','cargo');node(load,'span',t('cargo'));
-     q.answer.forEach((_,k)=>node(load,'b',m.drops[k]!==undefined?(k+1)+' · '+name(m.drops[k]):String(k+1),m.drops[k]!==undefined?'gone':''));
-     if(!m.solved)handle(spots);
-   }
-   function handle(spots){
-     const grip=node(hot,'div','','ship-grip'),home={...crew.ship};
-     const at=p=>{grip.style.left=p.x+'px';grip.style.top=p.y+'px';};at(home);
-     let line=null,ring=null,over=null;
-     const point=e=>{const b=world.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
-     const fly=p=>{Object.assign(crew.ship,p);view?.board(items,crew);const flatShip=hot.querySelector('.crew-flat');if(flatShip){flatShip.style.left=p.x+'px';flatShip.style.top=p.y+'px';}};
-     const under=p=>spots.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=Math.max(o.d/2+18,34)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
-     const end=()=>{line?.remove();ring?.remove();line=ring=null;};
-     grip.addEventListener('pointerdown',e=>{
-       e.preventDefault();grip.setPointerCapture(e.pointerId);end();
-       line=shape('line',{x1:home.x,y1:home.y,x2:home.x,y2:home.y,class:'trail live'});
-       ring=shape('circle',{cx:-99,cy:-99,r:0,class:'aim'});
+     for(const [c,p] of Object.entries(m.done)){
+       const e=node(hot,'div','','crate-mark');e.innerHTML=art(q.crates[c].art);e.style.left=spots[p].x-spots[p].d*.5-5+'px';e.style.top=spots[p].y-spots[p].d*.45+'px';
+     }
+     // Sandık rafı
+     const bay=node(hot,'div','','bay');bay.dataset.n=q.crates.length;
+     const cards=q.crates.map((c,k)=>{
+       const at=m.done[k],able=open&&at===undefined;
+       const el=able?button(bay,'crate-'+k,'','crate'):node(bay,'div','','crate'+(at!==undefined?' gone':''));
+       el.innerHTML=art(c.art);const d=node(el,'span','');node(d,'b',c.title);
+       node(d,'small',at!==undefined?t('delivered',{p:name(at)}):m.picked.includes(k)?t('aboard'):c.need);
+       if(able)el.setAttribute('aria-pressed',String(m.sel===k));
+       return el;
      });
-     grip.addEventListener('pointermove',e=>{
-       if(!line)return;const p=point(e);at(p);fly(p);line.setAttribute('x2',p.x);line.setAttribute('y2',p.y);
-       over=under(p);for(const [k,v] of Object.entries(over?{cx:over.x,cy:over.y,r:over.d/2+11}:{cx:-99,cy:-99,r:0}))ring.setAttribute(k,v);
-     });
-     const drop=e=>{
-       if(!line)return;const target=e.type==='pointerup'?under(point(e)):null;end();
-       if(target&&!grip.dataset.done&&document.querySelector('[data-ga-action="drop-'+target.i+'"]')){act('drop-'+target.i);return;}
-       at(home);fly(home);
+     // Yakıt göstergesi
+     const tank=node(hot,'div','','fuel'),budget=q.budget[m.v],word=node(tank,'b',t('fuel',{n:m.fuel,all:budget})),bar=node(tank,'i','');
+     const fill=node(bar,'u',''),eat=node(bar,'s','');
+     node(tank,'small',t('routeNote'));
+     const preview=cost=>{
+       const left=cost==null?m.fuel:Math.max(0,m.fuel-cost);fill.style.width=left/budget*100+'%';
+       eat.style.width=(m.fuel-left)/budget*100+'%';word.textContent=t(cost==null?'fuel':cost>m.fuel?'fuelShort':'fuelCost',{n:m.fuel,all:budget,c:cost});
+       tank.classList.toggle('short',cost!=null&&cost>m.fuel);
      };
-     grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);
+     preview(null);
+     // Ada limanda, gemi bulunduğu durakta.
+     const z=Math.min(76,Math.max(54,w*.06));
+     const park=i=>({x:spots[i].x-spots[i].d/2-z*.3,y:spots[i].y-spots[i].d*.3});
+     crew={x:z*.7,y:h-8,size:z,ship:park(m.at)};
+     for(const p of spots){const el=marks[p.i];
+       el.addEventListener('pointerenter',()=>{if(aiming&&el.dataset.gaAction)preview(RT.leg(angles,m.at,p.i));});
+       el.addEventListener('pointerleave',()=>preview(null));}
+     if(open)cards.forEach((el,k)=>{if(el.dataset.gaAction)drag(el,k);});
+     function drag(el,k){
+       let from=null,line=null,ring=null,moved=false,over=null;
+       const point=e=>{const b=world.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
+       const under=p=>spots.filter(o=>o.i!==HOME&&o.i!==m.at&&Math.hypot(o.x-p.x,o.y-p.y)<=Math.max(o.d/2+20,34)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+       const end=()=>{line?.remove();ring?.remove();line=ring=from=null;preview(null);};
+       el.addEventListener('pointerdown',e=>{end();moved=false;from={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+       el.addEventListener('pointermove',e=>{
+         if(!from)return;
+         if(!moved&&Math.hypot(e.clientX-from.x,e.clientY-from.y)<14)return;
+         const p=point(e),a=park(m.at);moved=true;
+         if(!line){line=shape('line',{x1:a.x,y1:a.y,class:'trail live'});ring=shape('circle',{class:'aim'});}
+         line.setAttribute('x2',p.x);line.setAttribute('y2',p.y);over=under(p);
+         for(const [key,v] of Object.entries(over?{cx:over.x,cy:over.y,r:over.d/2+11}:{cx:-99,cy:-99,r:0}))ring.setAttribute(key,v);
+         preview(over?RT.leg(angles,m.at,over.i):null);
+       });
+       el.addEventListener('pointerup',e=>{
+         if(!from)return;const target=moved?under(point(e)):null;end();
+         if(target){if(s.m.sel!==k)act('crate-'+k);act('body-'+target.i);}
+       });
+       el.addEventListener('pointercancel',end);
+       el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();}});
+     }
+     const ev=m.event;if(ev)outcome(q,m,ev,spots,park,fill);
    }
-   const painters={refute,model,venn,mystery,route};
+   // Uçuş ve sonucu: gemi durağa uçar; sandık iner, gazda batar, uydusuz gezegende boşa düşer... Başarısız sefer üste döner.
+   function outcome(q,m,ev,spots,park,fill){
+     const HOME=window.ORBIT_ROUTE.HOME,to=spots[ev.p],bad=!!m.fail,a=park(ev.from),b=park(ev.p),home=park(HOME);
+     const reach=ev.k==='fuel'?Math.min(.9,ev.left/ev.cost):ev.k==='shield'?.55:1;
+     const end={x:a.x+(b.x-a.x)*reach,y:a.y+(b.y-a.y)*reach};
+     const trail=shape('line',{x1:a.x,y1:a.y,x2:end.x,y2:end.y,class:'trail'+(bad?' failed':'')});
+     const fate=!bad?'ok':ev.k==='bad'?FATE[ev.rule]:ev.k==='pad'||ev.k==='taken'?'bounce':ev.k;
+     const where=fate==='fuel'||fate==='shield'?end:to,word=bad?node(hot,'div',t('fx-'+fate),'fate '+fate+(fresh?' play':'')):null;
+     if(word){word.classList.remove('play');settle(word,where.x,where.y,fate==='fuel'||fate==='shield'?24:to.d);if(fresh)word.classList.add('play');}
+     if(ev.k==='bad'||ev.k==='pad'||ev.k==='taken'||ev.k==='melt'){
+       const e=node(hot,'div','','payload '+fate+(fresh?' play':''));e.innerHTML=art(q.crates[ev.c].art);e.style.left=to.x+'px';e.style.top=to.y+'px';
+     }else if(!bad){const g=layer('halo',to.x,to.y);g.style.width=g.style.height=to.d+22+'px';}
+     const rest=bad?home:b;
+     if(!fresh){crew.ship={...rest};return;}
+     crew.ship={...a};let start=null;
+     const mix=(p,n,u)=>({x:p.x+(n.x-p.x)*u,y:p.y+(n.y-p.y)*u-Math.sin(u*Math.PI)*26});
+     const fly=p=>{Object.assign(crew.ship,p);view?.board(items,crew);const flatShip=hot.querySelector('.crew-flat');if(flatShip){flatShip.style.left=p.x+'px';flatShip.style.top=p.y+'px';}};
+     run(c=>{
+       start??=c;const u=(c-start)/1.1;
+       if(u<1)fly(mix(a,end,u));
+       else if(!bad||u<2.4)fly(end);
+       else fly(mix(end,home,Math.min(1,u-2.4)));
+       return u<(bad?3.5:1.05);
+     });
+   }
+   // Sonuç yazısı hiçbir adın, Güneş'in, sandık rafının ve yeni sefer düğmesinin üstüne binmeyen yere konur.
+   function settle(word,x,y,d){
+     const box=world.getBoundingClientRect(),taken=[...hot.querySelectorAll('.spot b,.orbit-sun,.bay .crate,.fuel,.orbit-chip')].map(e=>e.getBoundingClientRect());
+     taken.push({left:box.right-240,right:box.right,top:box.top,bottom:box.top+80});
+     for(const it of items)taken.push({left:box.left+it.x-it.r,right:box.left+it.x+it.r,top:box.top+it.y-it.r,bottom:box.top+it.y+it.r});
+     for(const [a,c] of [[x,y-d/2-22],[x,y+d/2+44],[x-d/2-74,y],[x+d/2+74,y],[x,y-d/2-58],[x,y+d/2+78],[x-90,y-d/2-30],[x+90,y-d/2-30]]){
+       word.style.left=a+'px';word.style.top=c+'px';const r=word.getBoundingClientRect();
+       if(r.left>=box.left+2&&r.right<=box.right-2&&r.top>=box.top+2&&r.bottom<=box.bottom-2&&!taken.some(o=>r.left<o.right&&o.left<r.right&&r.top<o.bottom&&o.top<r.bottom))return;
+     }
+   }
+   // Sapanla kur: adsız gezegeni seç, sapanı geriye çek (çektikçe hedef yörünge yanar) ve bırak; yörüngeye dokunmak da olur.
+   function sling(s,q){
+     const m=s.m,S=window.ORBIT_SLING,lay=q.layouts[m.v];
+     const sc=Math.min((w-48)/1000,(h-104)/500),ox=(w-1000*sc)/2,oy=8+(h-104-500*sc)/2,cx=ox+500*sc,cy=oy+250*sc;
+     const rx=i=>(96+56*i)*sc,ry=i=>(52+27*i)*sc,size=i=>Math.max(20,[26,39,42,32,78,64,54,50][i]*sc);
+     const on=(i,a)=>({x:cx+rx(i)*Math.cos(a*Math.PI/180),y:cy+ry(i)*Math.sin(a*Math.PI/180)});
+     const open=!m.solved&&!m.fail,aiming=open&&m.sel!==null,letters='ABC';
+     const label=i=>letters[lay.tray.indexOf(i)];
+     const rings=[...Array(8).keys()].map(i=>shape('ellipse',{cx,cy,rx:rx(i),ry:ry(i),class:'orbit'+(q.missing.includes(i)&&!m.placed.includes(i)?' hollow':'')}));
+     for(let k=0;k<150;k++){const a=k*Math.PI*2/150,j=((k*37)%19-9)*.9;
+       shape('circle',{cx:cx+(rx(3.5)+j*sc)*Math.cos(a),cy:cy+(ry(3.5)+j*.6*sc)*Math.sin(a),r:1+(k*13)%3*.7,class:'rock'});}
+     body('center','sun',cx,cy,84*sc);
+     const sunName=node(hot,'div',t('sun'),'spot orbit-sun');sunName.style.left=cx+'px';sunName.style.top=cy+'px';
+     const world=(i,p,d,el)=>{body('p'+i,N[i],p.x,p.y,d,{ring:i===5?'big':i===6?'tilt':i===4||i===7?'faint':null});if(i>1)body('m'+i,'moonball',p.x+d*(i===5?.62:.54)+6,p.y-d*.46-3,Math.max(10,13*sc));};
+     for(let i=0;i<8;i++){
+       if(q.missing.includes(i)&&!m.placed.includes(i))continue;
+       const a=q.missing.includes(i)?[140,215,40][q.missing.indexOf(i)]:lay.angles[i],p=on(i,a);
+       spot(null,p.x,p.y,size(i),name(i),{cls:m.placed.includes(i)?'proof':'',still:true});world(i,p,size(i));
+     }
+     // Yörünge düğmeleri (sağ uçta): sapan yerine dokunmak isteyen için; nişanı da gösterir.
+     const chips=aiming?[...Array(8).keys()].map(i=>{const c=button(hot,'orbit-'+i,String(i+1),'orbit-chip'),t2=Math.asin(Math.min(.8,26/ry(i)))*(i%2?1:-1);c.style.left=cx+rx(i)*Math.cos(t2)+'px';c.style.top=cy+ry(i)*Math.sin(t2)+'px';c.setAttribute('aria-label',t('orbitN',{n:i+1}));return c;}):[];
+     const light=k=>{rings.forEach((r,i)=>r.classList.toggle('aimed',i===k));chips.forEach((c,i)=>c.classList.toggle('aimed',i===k));};
+     // Tepsi: adsız gezegenler
+     const anchor={x:w*.62,y:h-46},tray=S.waiting(q,m);
+     lay.tray.forEach((i,n)=>{
+       if(m.placed.includes(i))return;
+       const loaded=m.sel===i,d=Math.max(34,Math.min(58,size(i)*.82)),p=loaded?anchor:{x:62+n*114,y:h-32-d/2};
+       if(m.fail&&m.fail.p===i)return;
+       const el=spot(open&&!loaded?'world-'+i:null,p.x,p.y,d,loaded?'':t('worldX',{x:label(i)}),{cls:'tray'});
+       if(open&&!loaded)el.setAttribute('aria-pressed','false');
+       world(i,p,d);
+     });
+     place(-200,h);crew=null;
+     // Sapan
+     const fork=shape('path',{d:`M${anchor.x-26} ${h-6}L${anchor.x} ${anchor.y+26}L${anchor.x+26} ${h-6}M${anchor.x-30} ${anchor.y-14}Q${anchor.x} ${anchor.y+44} ${anchor.x+30} ${anchor.y-14}`,class:'fork'});void fork;
+     if(aiming){
+       words(anchor.x-190,h-14,t('pull'),'cap');
+       const pad=node(hot,'div','','pouch');pad.style.left=anchor.x+'px';pad.style.top=anchor.y+'px';
+       const step=Math.max(22,Math.min(34,(anchor.x-330)/8));
+       for(let k=0;k<8;k++){const x=anchor.x-(k+1)*step-12;shape('line',{x1:x,y1:anchor.y-9,x2:x,y2:anchor.y+9,class:'notch'});words(x,anchor.y-15,String(k+1),'cap tick');}
+       let from=null,k=null,band=null;
+       const pick=e=>{const b=$('world').getBoundingClientRect(),dx=anchor.x-(e.clientX-b.left);return dx<step*.6?null:Math.max(0,Math.min(7,Math.round((dx-12)/step)-1));};
+       const drop=()=>{band?.remove();band=null;from=null;light(null);pad.style.left=anchor.x+'px';};
+       pad.addEventListener('pointerdown',e=>{from=true;pad.setPointerCapture(e.pointerId);band=shape('line',{x1:anchor.x,y1:anchor.y,x2:anchor.x,y2:anchor.y,class:'band'});});
+       pad.addEventListener('pointermove',e=>{if(!from)return;k=pick(e);light(k);const x=anchor.x-(k===null?0:(k+1)*step+12);band.setAttribute('x2',x);pad.style.left=x+'px';
+         const part=items.find(it=>it.key==='p'+m.sel),moon=items.find(it=>it.key==='m'+m.sel);if(part){const off=x-part.x;part.x=x;if(moon)moon.x+=off;view?.board(items,crew);}});
+       pad.addEventListener('pointerup',e=>{if(!from)return;const to=pick(e);drop();if(to!==null)act('orbit-'+to);else{const part=items.find(it=>it.key==='p'+m.sel);if(part){part.x=anchor.x;view?.board(items,crew);}}});
+       pad.addEventListener('pointercancel',drop);
+     }
+     // Yanlış atış: gezegen gittiği yörüngede görünür, neden orada kalamadığı yazılır; doğru atış parlar.
+     const ev=m.event;if(!ev)return;
+     const room=a=>{const p=on(ev.k,a);return Math.min(Math.hypot(p.x-cx,p.y-cy),...[...Array(8).keys()].filter(i=>!q.missing.includes(i)||m.placed.includes(i)).map(i=>{const o=on(i,q.missing.includes(i)?[140,215,40][q.missing.indexOf(i)]:lay.angles[i]);return Math.hypot(p.x-o.x,p.y-o.y)-size(i)/2;}));};
+     const at=on(ev.k,m.fail?[60,90,120,240,270,300,20,160,200,340].sort((a,b)=>room(b)-room(a))[0]:[140,215,40][q.missing.indexOf(ev.p)]),d=size(ev.p);
+     // Fırlatma: gezegen sapandan yörüngesine uçar.
+     const launch=()=>{
+       if(!fresh)return;const parts=items.filter(it=>it.key==='p'+ev.p||it.key==='m'+ev.p).map(it=>({it,x:it.x,y:it.y,dx:anchor.x-at.x,dy:anchor.y-at.y}));let start=null;
+       run(c=>{start??=c;const u=Math.min(1,(c-start)/.8),back=1-u;for(const p of parts){p.it.x=p.x+p.dx*back;p.it.y=p.y+p.dy*back-Math.sin(u*Math.PI)*40;}view?.board(items,crew);return u<1;});
+     };
+     if(m.fail){
+       world(ev.p,at,d);launch();light(ev.k);
+       const word=node(hot,'div',t('sfx-'+ev.why),'fate'+(fresh?' play':''));word.classList.remove('play');settle(word,at.x,at.y,d);if(fresh)word.classList.add('play');
+     }else{const g=layer('halo',at.x,at.y);g.style.width=g.style.height=d+22+'px';launch();}
+   }
+   const painters={refute,model,venn,mystery,route,sling};
    function clear(){stop();items=[];crew=null;view?.board([],null);svg.remove();document.body.removeAttribute('data-mission');}
    function render(s,shownView){
      const q=X.byId(s.m.id);stop();items=[];flat=!shownView;
@@ -347,19 +478,16 @@
    function message(s){
      const m=s.m,q=X.byId(m.id),v=m.msg;
      if(!v){
+       if(m.sel!==null&&q.kind==='route')return t('sel-route');
+       if(m.sel!==null&&q.kind==='sling')return t('sel-sling');
        if(m.sel!==null&&q.kind!=='refute')return t(q.kind==='model'?'sel-'+m.verb:'sel-venn');
        if(q.kind==='refute'&&m.picks.length)return m.picks.length===1?t('readyFire',{p:name(m.picks[0])}):t('readyHold',{n:m.picks.length});
        if(s.again&&s.ti===0&&!m.wrong)return t(q.kind==='refute'||q.kind==='venn'?'again-level-log':'again-level');
        if(s.hint)return t('coach-'+q.kind+(q.mode==='label'?'-label':''));
        return t('idle-'+q.kind+(q.mode==='label'?'-label':''));
      }
-     if(v.k.startsWith('c-')){
-       if(v.k==='c-next')return t(v.k,{n:v.n});
-       const list=v.got.map(name).join(', ');
-       if(v.k==='c-done')return t(v.k,{list,need:q.need});
-       if(v.k==='c-order')return t(v.k,{list,need:q.need});
-       return t(v.k,{list,need:q.need,facts:q.about.map(a=>cargoFact(v.p,a)).join(' ')});
-     }
+     if(v.k.startsWith('c-'))return cargoText(m,q,v);
+     if(v.k.startsWith('s-'))return v.k==='s-again'?t(v.k):v.k==='s-fail'?t('sling-'+m.fail.why,{p:name(m.fail.k),n:m.fail.k+1}):t(m.solved?'s-done':'s-ok',{p:name(m.event.p),n:m.event.k+1});
      const who=c=>q.who&&c;
      if(v.k==='r-broke')return t(v.k,{fact:t('is-'+v.who,fill(v.p)),but:t('not-'+v.must,fill(v.p))});
      if(v.k==='r-fits')return t(v.k,{fact:t('is-'+who(v.who),fill(v.p)),also:t('is-'+v.must,fill(v.p))});
@@ -376,14 +504,11 @@
      if(v.k==='q-found'||v.k==='q-weak')return t(v.k,{p:name(v.p)});
      return t(v.k,{n:v.n});
    }
-   // Yanlış durağın görevle ilgili gerçek bilgisi (veriden üretilir).
-   const BYSIZE=[...Array(8).keys()].sort((a,b)=>P[a].diameter-P[b].diameter);
-   function cargoFact(p,a){
-     if(a==='order')return t('f-order',{p:name(p),n:p+1});
-     if(a==='size')return t('f-size',{p:name(p),n:BYSIZE.indexOf(p)+1});
-     if(a==='type')return t(P[p].surface==='Karasal'?'f-rocky':'f-gas',{p:name(p)});
-     if(a==='moon')return t(P[p].moon==='Uydulu'?'f-moon':'f-nomoon',{p:name(p)});
-     return t(P[p].ring==='Halkalı'?'f-ring':'f-noring',{p:name(p)});
+   function cargoText(m,q,v){
+     if(v.k==='c-again')return t(v.k);
+     const e=m.event,vars={p:name(e.p),c:q.crates[e.c].title,n:m.fuel,cost:e.cost,left:e.left,back:e.back,o:e.other===undefined?'':q.crates[e.other].title};
+     if(v.k==='c-fail')return t(e.k==='bad'?'bad-'+e.rule:'lost-'+e.k,vars);
+     return t(m.solved?'c-done':e.k==='picked'?'c-picked':'c-landed',vars);
    }
    const fill=i=>({p:name(i),q:i?name(i-1):''});
    const fact=(i,c)=>t((X.has(i,c)?'is-':'not-')+c,fill(i));

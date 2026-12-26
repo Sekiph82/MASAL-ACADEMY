@@ -202,7 +202,7 @@ export async function create(box,reduced,layout,fail){
    halo.scale.setScalar(it.tex==='sun'?4.6:3.4);halo.position.z=-1.5;o.add(halo);
    let ring=null;
    if(it.ring){
-     ring=new T.Group();o.add(ring);ring.rotation.set(.42,0,.3);
+     ring=new T.Group();o.add(ring);ring.rotation.set(.42,0,it.ring==='tilt'?1.75:.3);
      if(it.ring==='big'){
        const geo=flatRing(1.28,2.05,128),p=geo.attributes.position,uv=geo.attributes.uv;
        for(let k=0;k<p.count;k++)uv.setXY(k,(Math.hypot(p.getX(k),p.getZ(k))-1.28)/.77,.5);

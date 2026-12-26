@@ -20,7 +20,7 @@ const only=process.argv[2];
 try{
  for(const [w,h,tag] of [[1400,876,'genis'],[1280,560,'kisa']]){
   const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'tr-TR'});
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+  const page=await context.newPage();page.on('pageerror',e=>{errors.push(String(e));console.log('PAGEERR',e.stack);});page.on('console',m=>m.type()==='error'&&console.log('CONSOLE',m.text()));
   const frames=()=>page.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>requestAnimationFrame(k))));
   const read=()=>page.evaluate(()=>__GA__.state());
   async function shot(name){
@@ -29,7 +29,7 @@ try{
    const d=await page.evaluate(`(${domProbe})()`);
    for(const k of ['small','out','occluded','clipped','overlaps','labels'])if(d[k].length)problems.push(tag+' '+name+' '+k+': '+d[k].join(' | '));
    // Sahnedeki adlar birbirinin üstüne binmemeli.
-   const hits=await page.evaluate(()=>{const e=[...document.querySelectorAll('#hot .spot b,#hot .cargo,#hot .crate-mark,#board text.cap,#hot .orbit-sun,#hot .plate,#hot button.zone,#helm button,.claim,.ask,#rack .tool')].filter(x=>x.checkVisibility()).map(x=>[x.textContent,x.getBoundingClientRect()]);
+   const hits=await page.evaluate(()=>{const e=[...document.querySelectorAll('#hot .spot b,#hot .bay .crate,#hot .fuel,#hot .crate-mark,#hot .fate,#board text.cap,#hot .orbit-sun,#hot .plate,#hot button.zone,#helm button,.claim,.ask,#rack .tool')].filter(x=>x.checkVisibility()).map(x=>[x.textContent,x.getBoundingClientRect()]);
      const bad=[];for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++){const a=e[i][1],b=e[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)bad.push(e[i][0]+' ∩ '+e[j][0]);}
      const world=document.getElementById('world').getBoundingClientRect();for(const [t,r] of e)if(r.left<world.left-1||r.right>world.right+1||r.top<world.top-1||r.bottom>world.bottom+1)bad.push('sahne dışı: '+t);
      const aside=document.querySelector('aside');if(aside.scrollHeight>aside.clientHeight+2)bad.push('yan panel taşıyor '+(aside.scrollHeight-aside.clientHeight));
@@ -40,61 +40,45 @@ try{
    const b=await page.locator('[data-ga-action="'+a+'"]').boundingBox();assert(b,'yok '+a);assert(Math.min(b.width,b.height)>=47.5,a+' küçük '+b.width+'x'+b.height);
    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await frames();
   }
-  const good=()=>page.evaluate(()=>[...GAME_RULES.goodActions(__GA__.state())][0]);
    const cdp=await context.newCDPSession(page);
-  const centre=async sel=>{const b=await page.locator(sel).boundingBox();assert(b,'yok '+sel);return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width,h:b.height};};
-  const planet=i=>page.evaluate(i=>{const s=__GA__.state();const el=[...document.querySelectorAll('#hot .spot')].find(e=>e.textContent===ORBIT_DATA.planets[i].name);const b=el.querySelector('i').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};},i);
-  // Gemiyi parmakla sürükle ve bırak.
-  async function drag(i,mid){
-    const a=await centre('#hot .ship-grip'),b=await planet(i);
-    const pt=(x,y)=>[{x,y,id:1}];
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt(a.x,a.y)});
-    for(let k=1;k<=10;k++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pt(a.x+(b.x-a.x)*k/10,a.y+(b.y-a.y)*k/10)});
+  const sleep=ms=>page.waitForTimeout(ms);
+  // Sandığı parmakla sürükleyip gezegenin üstünde bırak.
+  async function drag(c,p,mid){
+    const a=await page.locator('[data-ga-action="crate-'+c+'"]').boundingBox();assert(a,'sandık yok '+c);assert(a.height>=47.5);
+    const b=await page.evaluate(p=>{const s=__GA__.state(),q=ORBIT_MISSIONS.byId(s.m.id),{MAP,at}=ORBIT_ROUTE,w=document.getElementById('world').getBoundingClientRect();
+      const sc=Math.min(w.width/MAP.w,(w.height-100)/MAP.h),o=at(q.layouts[s.m.v],p);return {x:w.x+(w.width-MAP.w*sc)/2+o.x*sc,y:w.y+96+(w.height-96-MAP.h*sc)/2+o.y*sc};},p);
+    const from={x:a.x+a.width/2,y:a.y+a.height/2},pt=(x,y)=>[{x,y,id:1}];
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt(from.x,from.y)});
+    for(let k=1;k<=8;k++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pt(from.x+(b.x-from.x)*k/8,from.y+(b.y-from.y)*k/8)});
     if(mid)await shot(mid);
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await frames();await page.waitForTimeout(150);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await frames();await sleep(150);
   }
-  await page.goto(url+'?seed=1&mute&level=G06-02-01-L12');
-  await page.waitForFunction(()=>document.documentElement.dataset.view);
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.view),'3d');
-  await page.waitForTimeout(700);
-  const task=()=>page.evaluate(()=>ORBIT_MISSIONS.byId(__GA__.state().m.id));
-  let done=0,tasks=0;
-  while(done<6){
-    const s=await read();if(!s.m||s.li!==11||s.done)break;
-    const q=await task(),tag2='g'+done;await shot(tag2+'-1-acilis');tasks++;
-    if(done===0){
-      // Boş yere bırakmak hiçbir şey yapmaz.
-      const a=await centre('#hot .ship-grip');
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a.x,y:a.y,id:1}]});
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+40,y:a.y-260,id:1}]});
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await frames();
-      assert.equal((await read()).m.drops.length,0,'boşluk sandık indirdi');
-      // Yanlış teslimat: istenmeyen gezegenler.
-      const wrong=[7,6,5,4,3,2,1,0].filter(i=>!q.answer.includes(i)).slice(0,q.answer.length);
-      for(const [k,i] of wrong.entries()){await drag(i,k?null:tag2+'-1b-suruklerken');if(k===0&&wrong.length>1){await shot(tag2+'-1c-bir-sandik');await tap('undo');assert.equal((await read()).m.drops.length,0);await drag(i);}}
-      assert.equal((await read()).m.wrong,1,'yanlış sayılmadı');await shot(tag2+'-2-yanlis');
-      // Doğru gezegenler yanlış sırada.
-      if(q.ordered){for(const i of q.answer.slice().reverse())await drag(i);assert.equal((await read()).m.wrong,2);await shot(tag2+'-2b-sira');}
-    }
-    // Sonraki görevlerde biri dokunarak, gerisi sürükleyerek.
-    for(const [k,i] of q.answer.entries()){if(done===1&&k===0){const p=await planet(i);await page.touchscreen.tap(p.x,p.y);await frames();}else await drag(i);}
-    assert((await read()).m.solved,'çözülmedi '+q.id);await shot(tag2+'-3-teslim');
-    await tap('next');await page.waitForTimeout(300);done++;
-  }
-  console.log(tag,'Kargo seferi görev',tasks,'sonraki bölüm sırası',(await read()).li);
-  // On iki görevin her biri: açılış, gerçek sürüklemeyle teslim. Her birinde önce yanlış cevap da denenir.
-  for(let n=1;n<=12;n++){
-    const id='UK-'+(1200+n);
-    await page.goto(url+'?seed=1&mute&level=G06-02-01-L12');await page.waitForFunction(()=>document.documentElement.dataset.view);await page.waitForTimeout(500);
+  const open=async id=>{
+    await page.goto(url+'?seed=1&mute&level=G06-02-01-L12');await page.waitForFunction(()=>document.documentElement.dataset.view);await sleep(400);
     await page.evaluate(id=>{const s=__GA__.snapshot();Object.assign(s,{queue:[id],ti:0,m:ORBIT_MISSIONS.start(id,0),step:'mission'});__GA__.restore(s);},id);await frames();
-    const q=await task();await shot(id+'-a');
-    const bad=q.ordered?q.answer.slice().reverse():[7,6,5,4,3,2,1,0].filter(i=>!q.answer.includes(i)).slice(0,q.answer.length);
-    for(const i of bad)await drag(i);
-    assert.equal((await read()).m.wrong,1,id+' yanlış sayılmadı');await shot(id+'-b-yanlis');
-    for(const i of q.answer)await drag(i);
-    assert((await read()).m.solved,id+' çözülmedi');await shot(id+'-c-teslim');
+  };
+  const ids=await (async()=>{await page.goto(url+'?seed=1&mute&level=G06-02-01-L12');await page.waitForFunction(()=>document.documentElement.dataset.view);
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.view),'3d');return page.evaluate(()=>ORBIT_DATA.missions.filter(q=>q.kind==='route').map(q=>q.id));})();
+  for(const id of only?[only]:ids){
+    await open(id);await shot(id+'-a');
+    const q=await page.evaluate(()=>ORBIT_MISSIONS.byId(__GA__.state().m.id));
+    // Boşa bırakmak hiçbir şey yapmaz; sandığa dokunmak seçer ve her durağın yakıtını gösterir.
+    await tap('crate-0');await shot(id+'-b-secili');await tap('crate-0');assert.equal((await read()).m.sel,null);
+    // Yanlış: sandığın ihtiyacına uymayan, yakıtın yettiği en yakın gezegen.
+    const wrong=await page.evaluate(()=>{const s=__GA__.state(),q=ORBIT_MISSIONS.byId(s.m.id),R=ORBIT_ROUTE,c=q.crates.findIndex(x=>!x.pick),r=q.crates[c].rules[0];
+      const p=[0,1,3,4,5,6,7].filter(i=>!R.RULES[r](i)).sort((a,b)=>R.leg(q.layouts[0],2,a)-R.leg(q.layouts[0],2,b))[0];return [c,p];});
+    await drag(...wrong,id+'-c-suruklerken');await sleep(350);await page.screenshot({path:resolve(out,tag+'-'+id+'-d-ucus.png')});
+    await sleep(3200);assert.equal((await read()).m.wrong,1,id+' yanlış sayılmadı');await shot(id+'-e-yanlis');
+    await tap('retry');assert.equal((await read()).m.v,1);await shot(id+'-f-yeni-durum');
+    for(let k=0;k<6&&!(await read()).m.solved;k++){
+      const step=await page.evaluate(()=>{const s=__GA__.state(),q=ORBIT_MISSIONS.byId(s.m.id);return ORBIT_ROUTE.best(q,s.m.v,{at:s.m.at,fuel:s.m.fuel,done:s.m.done,picked:s.m.picked,cross:s.m.cross}).plan[0];});
+      if(k===1){await tap('crate-'+step[0]);await tap('body-'+step[1]);}else await drag(...step);
+      await sleep(1400);if(k===0&&!(await read()).m.solved)await shot(id+'-g-ara');
+    }
+    assert((await read()).m.solved,'çözülmedi '+q.id);await shot(id+'-h-teslim');
+    void q;
   }
-  console.log(tag,'12 görev sürüklemeyle oynandı');
+  console.log(tag,'görevler sürüklemeyle oynandı');
   await context.close();
  }
 }finally{await browser.close();server.close();}
