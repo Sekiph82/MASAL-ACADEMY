@@ -71,7 +71,9 @@ function startDay(key, from, to, ms) {
     if (!dayRun || dayRun.key !== key || dayRun.done) return;
     dayRun.start ||= now;
     const k = Math.min(1, (now - dayRun.start) / ms);
-    setTime(from + (to - from) * k);
+    // Akşama giden günde son kısım yavaş akar: gün batımı ve ışıkların yanışı görülsün.
+    const mid = 15.5;
+    setTime(to <= 17 ? from + (to - from) * k : k < 0.45 ? from + (mid - from) * (k / 0.45) : mid + (to - mid) * ((k - 0.45) / 0.55));
     if (k >= 1) { finishDay(); return; }
     requestAnimationFrame(step);
   };
@@ -109,11 +111,19 @@ function tray(S, q) {
     : h('button', { type: 'button', class: 'go big', disabled: true }, t(b.dev && b.spot ? 'ui.need.change' : 'ui.need.pick'));
   return [h('div', { class: 'picks' }, devs, aku, turn), run];
 }
+// Sonucu bir insanın söyleyeceği gibi anlat.
+const sayi = (x) => String(x).replace('.', ',');
 function meter(q, res) {
-  if (q.need === 'sicak') return t('res.temp', { v: res.temp ?? 18 });
-  if (q.need === 'gece') return t('res.night', { v: res.night, n: q.hours });
-  if (q.need === 'ogle') return t('res.cook', { v: String(res.cook).replace('.', ',') });
-  return t('res.day', { v: String(Math.round(res.day * 12) / 2).replace('.', ',') });
+  const ok = res.ok ? 'ok' : 'no';
+  if (q.need === 'sicak') return t(`res.temp.${ok}`, { v: res.temp ?? 18 });
+  if (q.need === 'gece') return res.night ? t(`res.night.${ok}`, { v: res.night, n: q.hours }) : t('res.night.none');
+  if (q.need === 'ogle') return res.err === 'E_ULASIM' ? t('res.cook.reach') : res.dev !== 'ocak' ? t('res.cook.none') : t(`res.cook.${ok}`, { v: sayi(res.cook) });
+  return res.dev !== 'panel' ? t('res.day.none') : t('res.day', { v: sayi(Math.round(res.day * 12) / 2) });
+}
+function counter(S) {
+  const base = S.queue.filter((e) => !e.again).length, extra = S.queue.length - base;
+  if (S.ti >= base) return t(S.queue.length - S.ti > 1 ? 'ui.task.more' : 'ui.task.last');
+  return t('ui.task', { n: S.ti + 1, m: base }) + (extra ? ` · ${t('ui.task.extra', { k: extra })}` : '');
 }
 function reason(S, q) {
   const res = S.res;
@@ -136,9 +146,13 @@ function render() {
   const mode = S.done ? 'done' : inDay ? 'day' : S.step;
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
 
-  $('level').textContent = S.step === 'intro' || S.done ? '' : t('ui.task', { n: S.ti + 1, m: S.queue.length });
+  $('level').textContent = S.step === 'intro' || S.done ? '' : counter(S);
   $('progress').replaceChildren(...S.queue.map((e, i) => h('li', { class: `${i < S.records.length ? 'ok' : i === S.ti ? 'now' : ''} ${e.again ? 'again' : ''}` })));
   $('card').replaceChildren(...(['intro', 'done'].includes(mode) ? [] : card(S, q).filter(Boolean)));
+  // Kişinin sözü kartın altında durur; evi, kapıyı ve izlenecek yeri örtmez.
+  $('say').replaceChildren(...(mode === 'result' ? [face(q.who, S.res.ok ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${S.res.ok ? 'ok' : 'no'}`))] : []));
+  $('say').className = mode === 'result' ? (S.res.ok ? 'good' : 'bad') : '';
+  $('say').style.top = `${$('card').getBoundingClientRect().bottom + 10}px`;
 
   const dock = [];
   let fb = '', fbClass = '', goal = '';
@@ -169,7 +183,9 @@ function render() {
     fb = reason(S, q); fbClass = res.ok ? 'good' : 'bad';
     dock.push(h('div', { class: `result ${res.ok ? 'good' : 'bad'}` },
       h('h2', {}, t(res.ok ? 'res.ok.h' : 'res.no.h')),
-      h('p', { class: 'meter' }, meter(q, res)),
+      h('div', { class: 'what' }, h('p', { class: 'meter' }, meter(q, res)),
+        res.ok && (S.miss || S.hint) && R.entry(S).again < 2 ? h('p', { class: 'later' }, t('res.later')) : null),
+      fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay')),
       res.ok ? (q.why ? act('ask', 'go', {}, t('ui.ask')) : act('next', 'go', {}, t(S.ti + 1 < S.queue.length || R.entry(S).again < 2 && (S.miss || S.hint) ? 'ui.next' : 'ui.finish'))) : act('fix', 'go amber', {}, t('ui.fix'))));
     goal = t(`${q.id}.title`);
   } else if (mode === 'why') {
@@ -237,9 +253,6 @@ function paint(mode) {
     }
   }
   if (mode === 'result') {
-    const happy = S.res.ok;
-    const p = view?.castPoint() ? view.project(view.castPoint()) : null;
-    marks.push(h('div', { class: `bubble ${happy ? 'good' : 'bad'}`, style: p ? `left:${p.x}px;top:${p.y}px` : null }, face(q.who, happy ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${happy ? 'ok' : 'no'}`))));
   }
   if (mode === 'watched') {
     [['panel', -5.4], ['panelaku', -1.8], ['isitici', 1.8], ['ocak', 5.4]].forEach(([k, x], i) => {
@@ -273,6 +286,7 @@ function paint(mode) {
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-ga-restart]')) { K.api.reset(K.S.seed + 1); dayRun = null; shadowHour = 10; $('slider').value = '10'; relay(K.S.events); store(); return; }
   if (e.target.closest('[data-skip]')) { finishDay(); return; }
+  if (e.target.closest('[data-replay]')) { dayRun = null; render(); return; }
   const b = e.target.closest('[data-ga-action]');
   if (!b || b.disabled) return;
   K.api.step(b.dataset.gaAction);

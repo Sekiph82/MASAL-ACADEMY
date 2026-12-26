@@ -1,9 +1,9 @@
 // Güneş Kasabası — 3D görünüm (Three.js r187 + GLTFLoader, paket içi; CDN yok). YALNIZ GÖRÜNÜM.
 // Güneşin yeri, gölgeler, panel parlaması, depo ısınması ve akşam sonucu rules.js'teki sunDir/lit/simulate'ten gelir.
-// Modeller (CC0, art/source/PROVENANCE.md): Kenney Mini Characters, Kenney City Kit (çit, saksı, ağaç). Ev ve düzenekler kodla.
+// Modeller (CC0, art/source/PROVENANCE.md): Kenney City Kit (çit, saksı, ağaç). Ev ve düzenekler kodla; kişiler kendi çizimimiz (ayakta duran resimler).
 import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
-import { clone as skClone } from './assets/three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 import * as W from './world3d.js';
 
 const deg = Math.PI / 180;
@@ -11,16 +11,10 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const mix = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), clamp(k));
 const DIR_ROT = { guney: 0, dogu: Math.PI / 2, bati: -Math.PI / 2 };
 const HOUSE_COLORS = { fatma: ['#ffd66b', '#e4663a'], elif: ['#9fd4f2', '#e4663a'], kemal: ['#f7a8b8', '#d9573a'], okul: ['#fff0cf', '#cf4f3c'], hamam: ['#b8e6c4', '#d9643a'] };
-// Sahne: kimler nerede durur. [model, x, z, boy, yön]
-const CAST = {
-  meydan: [['male', -7.4, 1.6, 1.7, 0.5]],
-  fatma: [['female', 1.9, 3.0, 1.55, -0.5], ['male', -2.9, 3.0, 1.05, 0.7]],
-  elif: [['female', 1.6, 3.2, 1.2, -0.4]],
-  kemal: [['male', -1.9, 3.0, 1.65, 0.5]],
-  okul: [['female', -2.2, 3.0, 1.65, 0.5], ['male', 2.0, 3.0, 1.1, -0.5]],
-  hamam: [['worker', 2.2, 3.0, 1.65, -0.5]],
-  yayla: [['worker', 1.6, 2.2, 1.65, 0.6]],
-};
+// Sahne: işi isteyen kişi nerede durur. [x, z, boy]
+const CAST = { meydan: [-7.7, 1.5, 2.3], fatma: [2.1, 3.1, 2.15], elif: [1.7, 3.3, 1.85], kemal: [-1.8, 3.1, 2.25], okul: [-2.2, 3.1, 2.25], hamam: [2.7, 3.1, 2.25], yayla: [1.6, 2.6, 2.25] };
+// Akşam ışığının yere düştüğü noktalar (ev kapısı ve pencereler).
+const DOORS = { fatma: [[-1.5, 0.7], [0.1, 0.8], [1.7, 0.7]], elif: [[-1.5, 0.7], [0.1, 0.8], [1.7, 0.7]], kemal: [[-1.5, 0.7], [0.1, 0.8], [1.7, 0.7]], okul: [[-2, 0.8], [0.1, 0.9], [2, 0.8]], hamam: [[-1.5, 0.7], [0.1, 0.8], [1.7, 0.7]], yayla: [[-0.7, 0.4], [0.9, 0.4]], meydan: [] };
 
 export function create({ canvas, reduced, fast }) {
   let renderer;
@@ -30,13 +24,14 @@ export function create({ canvas, reduced, fast }) {
   } catch { return null; }
   const R = window.GAME_RULES;
   const still = () => reduced.matches || fast;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // gölge yalnız güneş ya da sahne değişince yeniden çizilir
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 400);
-  scene.fog = new THREE.Fog('#bfe6fb', 55, 130);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 400);
+  scene.fog = new THREE.Fog('#bfe6fb', 48, 150);
   const hemi = new THREE.HemisphereLight('#ffffff', '#7fae5a', 1.1); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff3da', 2.3);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
@@ -44,34 +39,31 @@ export function create({ canvas, reduced, fast }) {
   scene.add(sun, sun.target);
 
   // ------------------------------------------------------------ gök
-  const skyUni = { top: { value: new THREE.Color('#2f8fe8') }, low: { value: new THREE.Color('#cdefff') } };
+  const skyUni = { top: { value: new THREE.Color('#1f7fe0') }, mid: { value: new THREE.Color('#62b8f5') }, low: { value: new THREE.Color('#d8f3ff') } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUni,
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 low; varying float h; void main(){ gl_FragColor = vec4(mix(low, top, smoothstep(0.0, 0.42, h)), 1.0); \n #include <colorspace_fragment>\n }' }));
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying float h; void main(){ vec3 c = mix(low, mid, smoothstep(0.0, 0.09, h)); gl_FragColor = vec4(mix(c, top, smoothstep(0.07, 0.3, h)), 1.0); \n #include <colorspace_fragment>\n }' }));
   scene.add(sky);
   const starGeo = new THREE.BufferGeometry();
-  { const R2 = W.rng(5), p = []; for (let i = 0; i < 420; i++) { const a = R2() * Math.PI * 2, y = 0.03 + R2() * 0.9, q = Math.sqrt(1 - y * y); p.push(Math.cos(a) * q * 160, y * 160, Math.sin(a) * q * 160); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); }
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#fff6d8', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }));
+  { const R2 = W.rng(5), p = []; for (let i = 0; i < 700; i++) { const a = R2() * Math.PI * 2, y = 0.02 + R2() * R2() * 0.9, q = Math.sqrt(1 - y * y); p.push(Math.cos(a) * q * 160, y * 160, Math.sin(a) * q * 160); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); }
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#fff6d8', size: 2.8, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }));
   scene.add(stars);
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); const g = q.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   const sprite = (color, s, opacity = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, depthWrite: false, fog: false })); m.scale.set(s, s, 1); return m; };
   const moon = new THREE.Mesh(new THREE.SphereGeometry(3, 20, 14), new THREE.MeshBasicMaterial({ color: '#fff4cf', fog: false }));
-  moon.position.set(-38, 30, -110); scene.add(moon);
+  moon.position.set(-26, 16, -105); scene.add(moon);
+  const moonGlow = sprite('#cfd8ff', 22, 0); moonGlow.position.copy(moon.position); scene.add(moonGlow);
 
   // ------------------------------------------------------------ zemin ve kasaba
   const grass = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d'), R2 = W.rng(9);
     q.fillStyle = '#82c94a'; q.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 5200; i++) { q.fillStyle = ['rgba(176,226,96,.55)', 'rgba(98,170,56,.45)', 'rgba(140,208,80,.6)'][i % 3]; const x = R2() * 512, y = R2() * 512, r = 1 + R2() * 4; q.beginPath(); q.ellipse(x, y, r * 0.45, r, (R2() - 0.5) * 1.2, 0, 7); q.fill(); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(72, 72); t.anisotropy = 8; return t;
   })();
   const town = new THREE.Group(); scene.add(town);
-  // Kasaba bir ada: çimen, kumsal ve deniz; üstte gökyüzü ve karşı tepeler görünür.
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(33, 80), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 72), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; town.add(ground);
-  const beach = new THREE.Mesh(new THREE.CylinderGeometry(33, 36.5, 1.0, 80, 1, true), W.mat('#f2dca2')); beach.position.y = -0.52; town.add(beach);
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(175, 64), W.mat('#39a9df', { roughness: 0.25, metalness: 0.1 }));
-  sea.rotation.x = -Math.PI / 2; sea.position.y = -0.95; town.add(sea);
   const townWindows = [];
   { // dere, köprü, yollar, arka mahalle
     const flat = (color, w, d, x, z, y, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), W.mat(color)); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, ry, 0); m.position.set(x, y, z); m.receiveShadow = true; town.add(m); return m; };
@@ -83,11 +75,11 @@ export function create({ canvas, reduced, fast }) {
     for (let i = -6; i <= 6; i++) W.add(town, W.rbox(0.62, 0.14, 4.8, 0.03), W.mat('#b78458'), -9 + i * 0.0, 0.25 - Math.abs(i) * 0.01, -20.5).position.x = -9 + i * 0.64;
     for (const z of [-22.6, -18.4]) for (let i = -6; i <= 6; i += 3) W.add(town, W.rbox(0.18, 0.9, 0.18, 0.04), W.mat('#8a5a36'), -9 + i * 0.64, 0.65, z);
     const cols = ['#ffd66b', '#9fd4f2', '#f7a8b8', '#b8e6c4', '#ffb98a', '#d6c2f5', '#fff0cf'];
-    const places = [[-13, -9.2], [-7.2, -10.4], [6.4, -10.2], [12.8, -8.6], [-18, -3], [17.6, -2.4], [-1, -25.6], [9.4, -26.4], [-13.6, -26], [20, -16.6], [-21, -16], [1.6, -10.6], [18.4, 6], [-19, 6.4]];
+    const places = [[-13, -9.2], [-7.2, -10.4], [6.4, -10.2], [12.8, -8.6], [-33, -14], [33, -13], [-10, -29], [17, -30], [-27, -27], [30, -26], [-18, -3], [17.6, -2.4], [-1, -25.6], [9.4, -26.4], [-13.6, -26], [20, -16.6], [-21, -16], [1.6, -10.6], [18.4, 6], [-19, 6.4]];
     places.forEach(([x, z], i) => {
       const win = [];
-      const s = i < 4 || i === 11 ? 0.82 : 1;
-      const h = W.house({ x0: -2 * s, x1: 2 * s, z0: -1.6 * s, z1: 1.6 * s, wall: 2.0 * s, ridge: 3.3 * s, color: cols[i % cols.length], roof: i % 3 === 1 ? '#c9502f' : '#e4663a', windows: win });
+      const s = i < 4 || i === 17 ? 0.82 : 1;
+      const h = W.house({ x0: -2 * s, x1: 2 * s, z0: -1.6 * s, z1: 1.6 * s, wall: 2.0 * s, ridge: 3.3 * s, color: cols[i % cols.length], roof: i % 3 === 1 ? '#c9502f' : '#e4663a', windows: win, simple: true });
       h.position.set(x, 0, z); h.rotation.y = x > 14 ? -0.5 : x < -14 ? 0.5 : (x % 2) * 0.05; town.add(h);
       townWindows.push(win);
     });
@@ -99,9 +91,12 @@ export function create({ canvas, reduced, fast }) {
       if (Math.abs(x) < 8 && z > -9) continue;
       town.add(W.bush(x, z, 0.45 + R3() * 0.35, 100 + i, i % 2 ? ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'][i % 4] : null));
     }
-    for (const [x, z, s] of [[-30, -92, 17], [6, -112, 24], [44, -96, 18], [82, -72, 16], [-80, -68, 16]]) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(s, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), W.mat(s > 15 ? '#6db35a' : '#7cc060')); m.scale.y = 0.42; m.position.set(x, -0.3, z); town.add(m);
+    // yuvarlak tepeler: yakın koyu, uzak açık (derinlik)
+    for (const [x, z, r, sy, color] of [[-30, -46, 14, 0.46, '#72bd45'], [2, -54, 17, 0.4, '#86cb52'], [33, -45, 13, 0.5, '#6fb843'], [-58, -52, 20, 0.5, '#7fc54e'], [58, -48, 19, 0.52, '#82c850'],
+      [-34, -88, 30, 0.42, '#8fcf7a'], [14, -96, 34, 0.38, '#9ad587'], [62, -84, 28, 0.46, '#90cd80'], [-84, -70, 30, 0.5, '#97d384']]) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), W.mat(color)); m.scale.y = sy; m.position.set(x, -0.4, z); town.add(m);
     }
+    for (let i = 0; i < 34; i++) { const x = -52 + i * 3.1 + R3() * 2, z = -31 - R3() * 8; town.add(W.roundTree(x, 1.7 + R3() * 0.6, z, 0.9 + R3() * 0.6, 500 + i)); }
     // ön kenar: çiçekler ve çalılar
     for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, x = side * (7.6 + R3() * 8), z = 3.4 + R3() * 7; town.add(W.bush(x, z, 0.35 + R3() * 0.4, 300 + i, ['#ff6f91', '#ffd24a', '#ffffff', '#c58cff'][i % 4])); }
     const petals = ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'].map((c) => new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 6, 5), W.mat(c), 70));
@@ -110,52 +105,114 @@ export function create({ canvas, reduced, fast }) {
   }
   const clouds = new THREE.Group(); scene.add(clouds);
   const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.35, fog: false });
-  for (const [x, y, z, s] of [[-30, 14, -70, 2.6], [8, 19, -80, 3.2], [36, 12, -66, 2.2], [-6, 9, -90, 2]]) {
+  for (const [x, y, z, s] of [[-34, 15, -80, 2.6], [10, 19, -92, 3.2], [40, 13, -76, 2.2], [-8, 16, -110, 2.6], [-60, 20, -88, 3]]) {
     const c = new THREE.Group();
     for (const [dx, dy, r] of [[0, 0, 1.6], [-1.6, -0.3, 1.1], [1.6, -0.3, 1.15], [0.7, 0.55, 1.1], [-0.8, 0.4, 0.95]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cloudMat); m.position.set(dx, dy, 0); c.add(m); }
     c.position.set(x, y, z); c.scale.set(s, s * 0.8, s); clouds.add(c);
   }
 
+  // Kıpırdamayan kasaba parçalarını malzemeye göre tek çizimde birleştir (tablet için çizim sayısı).
+  // Hazır modellerde sıkıştırılmış (tamsayı) köşe verisi olur; dönüştürmeden önce ondalığa çevrilir.
+  const floats = (g) => {
+    for (const [name, a] of Object.entries(g.attributes)) {
+      if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
+      const out = new Float32Array(a.count * a.itemSize);
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+      g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+    }
+    return g;
+  };
+  function mergeStatic(root) {
+    root.updateMatrixWorld(true);
+    const groups = new Map(), old = [];
+    root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o === ground) return;
+      const key = `${o.material.uuid}|${Object.keys(o.geometry.attributes).sort().join()}|${o.castShadow}`;
+      if (!groups.has(key)) groups.set(key, { material: o.material, cast: o.castShadow, list: [] });
+      const g = floats(o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+      g.applyMatrix4(o.matrixWorld); g.clearGroups();
+      groups.get(key).list.push(g); old.push(o);
+    });
+    for (const o of old) o.parent.remove(o);
+    for (const { material, cast, list } of groups.values()) {
+      const merged = mergeGeometries(list);
+      list.forEach((g) => g.dispose());
+      if (!merged) continue;
+      const m = new THREE.Mesh(merged, material); m.castShadow = cast; m.receiveShadow = true; root.add(m);
+    }
+  }
+
   // ------------------------------------------------------------ modeller
   const loader = new GLTFLoader();
   const models = {};
-  const ready = Promise.all([['female', 'character-female-c'], ['male', 'character-male-c'], ['worker', 'character-worker'], ['city', 'city']].map(([k, f]) => loader.loadAsync(`assets/models/${f}.glb`).then((g) => { models[k] = g; })))
-    .then(() => {
-      const find = (n) => models.city.scenes.find((s) => s.name === n);
-      const fence = find('fence-low'), planter = find('planter'), small = find('tree-small');
-      const fit = (src, width, x, z, ry = 0) => { if (!src) return; const o = src.clone(true); const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); o.scale.setScalar(width / Math.max(sz.x, sz.z)); o.position.set(x, -bb.min.y * o.scale.y, z); o.rotation.y = ry; o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); town.add(o); };
-      for (let i = 0; i < 6; i++) { fit(fence, 2.0, -12 + i * 2.05, -7.4); fit(fence, 2.0, 2.0 + i * 2.05, -7.4); }
-      for (const x of [-8.6, 8.6]) { fit(planter, 1.3, x, 4.2); fit(planter, 1.1, x * 1.25, -0.5, 0.4); }
-      for (const [x, z] of [[-11.6, 3], [11.6, 2.6], [-22, -11], [22, -11], [8, -24], [-9, -28]]) fit(small, 1.5, x, z);
-    });
+  const ready = loader.loadAsync('assets/models/city.glb').then((gltf) => {
+    models.city = gltf;
+    const find = (n) => models.city.scenes.find((s) => s.name === n);
+    const fence = find('fence-low'), planter = find('planter'), small = find('tree-small');
+    const fit = (src, width, x, z, ry = 0) => { if (!src) return; const o = src.clone(true); const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); o.scale.setScalar(width / Math.max(sz.x, sz.z)); o.position.set(x, -bb.min.y * o.scale.y, z); o.rotation.y = ry; o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); town.add(o); };
+    for (let i = 0; i < 6; i++) { fit(fence, 2.0, -12 + i * 2.05, -7.4); fit(fence, 2.0, 2.0 + i * 2.05, -7.4); }
+    for (const x of [-8.6, 8.6]) { fit(planter, 1.3, x, 4.2); fit(planter, 1.1, x * 1.25, -0.5, 0.4); }
+    for (const [x, z] of [[-11.6, 3], [11.6, 2.6], [-22, -11], [22, -11], [8, -24], [-9, -28]]) fit(small, 1.5, x, z);
+    mergeStatic(town);
+    renderer.shadowMap.needsUpdate = true;
+  });
+
+  // ------------------------------------------------------------ gün boyu canlılık
+  // Güneşin gökte izlediği yol: noktalar, gölgeyi hesaplayan sunDir'in kendisi.
+  const track = new THREE.Group(); scene.add(track);
+  const ARC = 6.4, arcAt = (t) => { const s = R.sunDir(t); return new THREE.Vector3(s[0] * ARC, s[1] * ARC + 0.4, s[2] * ARC); };
+  {
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff0a0', fog: false }), 25), m = new THREE.Matrix4();
+    for (let i = 0; i <= 24; i++) { m.setPosition(arcAt(6 + i * 0.5)); dots.setMatrixAt(i, m); }
+    track.add(dots);
+  }
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffe35a', fog: false })); track.add(orb);
+  const orbGlow = sprite('#ffd23f', 2.6, 0.9); track.add(orbGlow);
+  const flutter = [];
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: ['#ff7ab0', '#ffd21f', '#8fd0ff'][i % 3], side: THREE.DoubleSide });
+    for (const side of [-1, 1]) { const w = new THREE.Mesh(new THREE.CircleGeometry(0.11, 8), m); w.position.x = side * 0.1; w.userData.side = side; w.rotation.x = -Math.PI / 2; g.add(w); }
+    g.userData = { x: (i % 2 ? 1 : -1) * (3.6 + i * 0.7), z: 1.5 + (i % 3) * 1.4, i }; scene.add(g); flutter.push(g);
+  }
+  const birds = [];
+  { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.6, 0.25, 0, 0, 0, 0, -0.1, -0.08, 0, 0, 0, 0, 0.6, 0.25, 0, 0.1, -0.08, 0], 3));
+    const m = new THREE.MeshBasicMaterial({ color: '#33415c', side: THREE.DoubleSide });
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(geo, m); b.userData.i = i; scene.add(b); birds.push(b); } }
+  const flyGeo = new THREE.BufferGeometry(), flyBase = [];
+  { const R4 = W.rng(17); for (let i = 0; i < 46; i++) flyBase.push([(R4() - 0.5) * 17, 0.35 + R4() * 1.7, -1 + R4() * 8, R4() * 6]); flyGeo.setAttribute('position', new THREE.Float32BufferAttribute(flyBase.flatMap((p) => p.slice(0, 3)), 3)); }
+  const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ color: '#e9ff6a', size: 0.22, map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(flies);
+  // Akşam ışığı: yere yayılan sıcak havuzlar ve iki küçük ışık (kişiyi ve kapıyı aydınlatır).
+  const poolMat = new THREE.MeshBasicMaterial({ map: glowTex, color: '#ffb640', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pool = (x, z, r) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28), poolMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.09, z); m.visible = false; return m; };
+  const warm = [0, 1].map(() => { const l = new THREE.PointLight('#ffb35a', 0, 9, 1.4); scene.add(l); return l; });
+  const shadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); const g = q.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(10,30,10,.55)'); g.addColorStop(1, 'rgba(10,30,10,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const texLoader = new THREE.TextureLoader(), standCache = new Map();
+  const standTex = (who, pose) => {
+    const k = `${who}-${pose}`;
+    if (!standCache.has(k)) { const t = texLoader.load(`assets/stand-${k}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; standCache.set(k, t); }
+    return standCache.get(k);
+  };
 
   // ------------------------------------------------------------ avlu
   let yardG = new THREE.Group(); scene.add(yardG);
-  let cur = null; // { key, job, devices: [...], cast: [...], windows: [...], fx: [...] }
-  const mixers = [];
+  let cur = null; // { key, job, devices: [...], person, windows: [...] }
   function disposeYard() {
     scene.remove(yardG);
-    yardG.traverse((o) => { if (o.isMesh && !o.userData.keep && !o.isSkinnedMesh) o.geometry.dispose(); });
-    yardG = new THREE.Group(); scene.add(yardG); mixers.length = 0;
+    yardG.traverse((o) => { if (o.isMesh && !o.userData.keep) o.geometry.dispose(); });
+    yardG = new THREE.Group(); scene.add(yardG);
   }
-  function character(kind, x, z, height, ry) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; yardG.add(g);
-    const src = models[kind];
-    if (!src) return { g, x, z, act: () => {} };
-    const o = skClone(src.scene);
-    const bb = new THREE.Box3().setFromObject(src.scene), h = bb.max.y - bb.min.y;
-    o.scale.setScalar(height / h); o.position.y = -bb.min.y * (height / h);
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
-    g.add(o);
-    const mixer = new THREE.AnimationMixer(o); mixers.push(mixer);
-    let playing = null;
-    const act = (name) => {
-      const clip = src.animations.find((a) => a.name === name);
-      if (!clip || playing === name) return;
-      mixer.stopAllAction(); mixer.clipAction(clip).play(); playing = name; if (still()) mixer.update(0.2);
-    };
-    act('idle');
-    return { g, x, z, act };
+  // Ayakta duran kişi: üç pozlu resim, kameraya döner, ayağının altında yumuşak gölge.
+  function person(who, x, z, height) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); yardG.add(g);
+    const shade = new THREE.Mesh(new THREE.CircleGeometry(height * 0.32, 24), new THREE.MeshBasicMaterial({ map: shadeTex, transparent: true, depthWrite: false }));
+    shade.rotation.x = -Math.PI / 2; shade.position.y = 0.085; shade.scale.y = 0.6; g.add(shade);
+    const mat = new THREE.MeshBasicMaterial({ map: standTex(who, 'wait'), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
+    const body = new THREE.Mesh(new THREE.PlaneGeometry(height * 2 / 3, height), mat); body.position.y = height / 2; body.renderOrder = 2; g.add(body);
+    standTex(who, 'ok'); standTex(who, 'no');
+    let pose = 'wait';
+    const act = (p) => { if (p !== pose) { pose = p; mat.map = standTex(who, p); } };
+    return { g, body, mat, x, z, height, act };
   }
   function puffs(x, y, z, color, n = 6, size = 0.5) {
     const list = [];
@@ -174,16 +231,17 @@ export function create({ canvas, reduced, fast }) {
   function buildYard(job) {
     disposeYard();
     const name = job.yard, m = job.mirrored ? -1 : 1;
-    const c = { name, job, windows: [], devices: [], cast: [], rings: new Map(), lamps: [], steam: null, cold: null, tub: null, fan: null, cat: null, pot: null, night: [] };
+    const c = { name, job, windows: [], devices: [], person: null, rings: new Map(), lamps: [], pools: [], steam: null, cold: null, tub: null, fan: null, cat: null, night: [] };
+    const still3 = new THREE.Group(); yardG.add(still3);
     for (const o of job.occ) {
-      if (o.art === 'house' || o.art === 'school') yardG.add(W.house({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], ridge: o.max[1] + 1.4, color: HOUSE_COLORS[name][0], roof: HOUSE_COLORS[name][1], chimney: o.art === 'house', windows: c.windows }));
-      else if (o.art === 'hut') yardG.add(W.hut({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], windows: c.windows }));
-      else if (o.art === 'walnut' || o.art === 'tree') yardG.add(W.roundTree(o.c[0], o.c[1], o.c[2], o.r, 11 + Math.round(o.r * 10)));
-      else if (o.art === 'pine') yardG.add(W.pine(o.c[0], o.c[1], o.c[2], o.r, 7));
-      else if (o.art === 'hedge') yardG.add(W.hedge(o));
-      else if (o.art === 'awning') yardG.add(W.awning(o));
-      else if (o.art === 'pergola') yardG.add(W.pergola(o));
-      else if (o.art === 'cliff') yardG.add(W.rock(o.min, o.max, 12));
+      if (o.art === 'house' || o.art === 'school') still3.add(W.house({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], ridge: o.max[1] + 1.4, color: HOUSE_COLORS[name][0], roof: HOUSE_COLORS[name][1], chimney: o.art === 'house', windows: c.windows }));
+      else if (o.art === 'hut') still3.add(W.hut({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], windows: c.windows }));
+      else if (o.art === 'walnut' || o.art === 'tree') still3.add(W.roundTree(o.c[0], o.c[1], o.c[2], o.r, 11 + Math.round(o.r * 10)));
+      else if (o.art === 'pine') still3.add(W.pine(o.c[0], o.c[1], o.c[2], o.r, 7));
+      else if (o.art === 'hedge') still3.add(W.hedge(o));
+      else if (o.art === 'awning') still3.add(W.awning(o));
+      else if (o.art === 'pergola') still3.add(W.pergola(o));
+      else if (o.art === 'cliff') still3.add(W.rock(o.min, o.max, 12));
     }
     if (name === 'okul') { const f = W.flag(); f.position.set(-3.5 * m, 0, 0.3); yardG.add(f); }
     // yerler: ahşap döşeme ve halka
@@ -203,12 +261,11 @@ export function create({ canvas, reduced, fast }) {
     if (name === 'elif') {
       const tb = W.table(); tb.position.set(0.2, 0, 3.2); yardG.add(tb);
       const book = W.add(yardG, W.rbox(0.5, 0.08, 0.36, 0.02), W.mat('#b0413a'), 0.3, 0.82, 3.2); book.rotation.y = 0.3;
-      const l = W.lantern(); l.position.set(-0.6, 0, 3.1); yardG.add(l); c.lamps.push({ g: l, on: false });
+      const l = W.lantern(); l.position.set(-0.6, 0, 3.1); yardG.add(l); const lp = pool(-0.6, 3.1, 2.6); yardG.add(lp); c.lamps.push({ g: l, pool: lp, on: false });
     }
     if (name === 'kemal') {
       const tb = W.table(); tb.position.set(0.1, 0, 3.0); yardG.add(tb);
       for (const [x, z] of [[-0.4, 3.15], [0.1, 2.85], [0.55, 3.15]]) { const b = W.add(yardG, new THREE.CylinderGeometry(0.17, 0.11, 0.12, 20), W.mat('#fff8ec'), x, 0.83, z); b.receiveShadow = true; }
-      const k = W.cat(); k.position.set(2.2 * m, 0, 3.6); k.rotation.y = -0.8 * m; yardG.add(k); c.cat = k;
     }
     if (name === 'okul') {
       const tb = W.table('#e0a96a'); tb.position.set(0, 0, 3.0); yardG.add(tb);
@@ -217,7 +274,7 @@ export function create({ canvas, reduced, fast }) {
     }
     if (name === 'yayla') {
       for (const [x, z] of [[2.9, 2.6], [3.9, 2.9], [3.3, 3.9]]) yardG.add(W.hive(x * m, z));
-      const l = W.lantern(); l.position.set(-0.2, 0, 0.45); yardG.add(l); c.lamps.push({ g: l, on: false });
+      const l = W.lantern(); l.position.set(-0.2, 0, 0.45); yardG.add(l); const lp = pool(-0.2, 0.8, 2.6); yardG.add(lp); c.lamps.push({ g: l, pool: lp, on: false });
     }
     if (name === 'meydan') {
       const items = [['panel', -5.4, false], ['panel', -1.8, true], ['isitici', 1.8, false], ['ocak', 5.4, false]];
@@ -226,7 +283,7 @@ export function create({ canvas, reduced, fast }) {
         const d = makeDevice(dev, false); d.position.set(x, 0.3, dev === 'panel' ? -0.3 : 0); yardG.add(d);
         const entry = { g: d, dev, aku, spot: { p: [x, 0.6, 0], own: false }, dir: 'guney', demo: true };
         if (dev === 'panel') {
-          const l = W.lantern(); l.position.set(x + 0.95, 0.3, 0.7); yardG.add(l); entry.lamp = l;
+          const l = W.lantern(); l.position.set(x + 0.95, 0.3, 0.7); yardG.add(l); entry.lamp = l; entry.pool = pool(x + 0.95, 1.2, 1.7); yardG.add(entry.pool);
           if (aku) { const b = W.battery(); b.position.set(x - 1.0, 0.3, 0.7); yardG.add(b); entry.battery = b; }
         }
         entry.steam = puffs(x, dev === 'isitici' ? 2.0 : 1.75, dev === 'isitici' ? -0.55 : 0, '#ffffff', 5, 0.55);
@@ -234,10 +291,30 @@ export function create({ canvas, reduced, fast }) {
       }
       for (const x of [-9, 9]) yardG.add(W.roundTree(x, 2.4, -2.5, 1.7, 61));
     }
-    for (const [kind, x, z, h, ry] of CAST[name] || []) c.cast.push(character(kind, x * m, z, h, ry * m));
+    const [px, pz, ph] = CAST[name];
+    c.person = person(job.who, px * m, pz, ph);
+    if (name !== 'meydan') {
+      const k = W.cat(); k.position.set(2.6 * m, 0, 4.2); yardG.add(k); c.cat = k;
+      // avluyu dolduran alçak süsler (gölge hesabının yerlerinden uzakta)
+      const X = (x) => x * m;
+      still3.add(W.fence(X(-9.4), 6.2, X(-3.4), 6.2), W.fence(X(3.4), 6.2, X(9.4), 6.2));
+      still3.add(W.patch(X(8.2), 3.9, 5));
+      if (name !== 'yayla') { still3.add(W.bench(X(-7.8), 4.2, 0.35 * m)); const la = W.laundry(X(8.4), 0.2); yardG.add(la); c.laundry = la; still3.add(W.well(X(-8.6), -1.6)); }
+      else still3.add(W.patch(X(-8.2), 4.2, 9));
+      const R5 = W.rng(name.length * 13 + 3);
+      for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; still3.add(W.bush(X(side * (2.2 + R5() * 7.5)), 5.4 + R5() * 0.6 + (i % 3) * 0.55, 0.22 + R5() * 0.16, 700 + i, ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'][i % 4])); }
+    }
+    for (const [x, z] of DOORS[name]) { const p = pool(x * m, z + 0.35, 1.25); yardG.add(p); c.pools.push(p); }
+    mergeStatic(still3);
     c.night = c.windows;
     cur = c;
     return c;
+  }
+  // Yanan lambanın çevresinde yumuşak hale.
+  function halo(lantern, on) {
+    const u = lantern.userData;
+    if (!u.halo) { u.halo = sprite('#ffcf6a', 2.4, 0.85); u.halo.position.copy(u.glowAt || (u.glowAt = new THREE.Vector3(0, 1.55, 0))); lantern.add(u.halo); }
+    u.halo.visible = on;
   }
   function makeDevice(dev, roofed) {
     return dev === 'panel' ? W.panel(roofed) : dev === 'isitici' ? W.heater(roofed) : W.oven();
@@ -275,40 +352,59 @@ export function create({ canvas, reduced, fast }) {
 
   // ------------------------------------------------------------ güneş ve saat
   let time = 10, outcome = null, moodShown = null;
-  const DAY = { top: '#2f8ce6', low: '#cfeeff' }, DUSK = { top: '#4b5fae', low: '#ffb27a' }, NIGHT = { top: '#0b1440', low: '#33468a' };
+  const SKY = { day: ['#1f7fe0', '#62b8f5', '#d8f3ff'], gold: ['#4f74c8', '#ff9e62', '#ffd66e'], dusk: ['#2c2f78', '#c4567e', '#ff9255'], night: ['#050a2a', '#14225e', '#34539a'] };
+  const STOPS = [[5, 'night'], [6.2, 'dusk'], [7.2, 'gold'], [8.6, 'day'], [15, 'day'], [16.9, 'gold'], [18.1, 'dusk'], [19.3, 'night']];
+  function skyAt(t) {
+    let i = 0; while (i < STOPS.length - 2 && t > STOPS[i + 1][0]) i++;
+    const [a, A] = STOPS[i], [b, B] = STOPS[i + 1], k = clamp((t - a) / (b - a));
+    return SKY[A].map((c, n) => mix(c, SKY[B][n], k));
+  }
+  let night = 0;
   function applyTime() {
     const t = time, s = R.sunDir(t), el = s[1];
-    const day = clamp((el + 0.02) / 0.32), dusk = clamp(1 - Math.abs(el) / 0.3);
-    const dark = clamp((-el) / 0.18);
-    skyUni.top.value.copy(mix(NIGHT.top, DAY.top, day)).lerp(new THREE.Color(DUSK.top), dusk * 0.6);
-    skyUni.low.value.copy(mix(NIGHT.low, DAY.low, day)).lerp(new THREE.Color(DUSK.low), dusk * 0.85);
-    scene.fog.color.copy(skyUni.low.value);
+    const [top, mid, low] = skyAt(t);
+    skyUni.top.value.copy(top); skyUni.mid.value.copy(mid); skyUni.low.value.copy(low);
+    scene.fog.color.copy(mid).lerp(low, 0.5);
+    night = clamp((t - 18) / 1.2);
+    const gold = clamp((t - 14.8) / 2) * (1 - night);
     if (el > 0.02) {
-      sun.position.set(s[0] * 40, s[1] * 40, s[2] * 40);
-      sun.color.copy(mix('#ffab5c', '#fff3da', el * 2.6)); sun.intensity = 0.5 + 2.0 * clamp(el * 3.5);
+      sun.position.set(s[0] * 40, Math.max(0.06, s[1]) * 40, s[2] * 40);
+      sun.color.copy(mix('#ff8a34', '#fff3da', (el - 0.08) * 2.2)); sun.intensity = 0.7 + 1.9 * clamp(el * 3.2);
     } else {
-      sun.position.set(-14, 26, 18); sun.color.set('#b9ccff'); sun.intensity = 1.0 * dark + 0.3;
+      sun.position.set(-14, 26, 18); sun.color.set('#8fa6ff'); sun.intensity = 0.15 + 0.5 * night;
     }
-    hemi.intensity = 1.05 + 0.2 * day;
-    hemi.color.copy(mix('#98abf0', '#ffffff', day));
-    stars.material.opacity = dark; moon.visible = dark > 0.2;
-    cloudMat.emissiveIntensity = 0.05 + 0.3 * day; cloudMat.color.copy(mix('#7784b8', '#ffffff', day));
-    const night = t >= 18.4;
-    townWindows.forEach((win, i) => { for (const w of win) w.emissiveIntensity = night && i < litTown ? 0.95 : 0; });
+    hemi.intensity = 1.2 - 0.28 * night - 0.1 * gold;
+    hemi.color.copy(mix('#ffffff', '#ffd9a0', gold)).lerp(new THREE.Color('#6d80e0'), night);
+    hemi.groundColor.copy(mix('#7fae5a', '#1d2a55', night));
+    stars.material.opacity = clamp((t - 18.3) / 0.9); moon.visible = t > 18.6; moonGlow.material.opacity = 0.55 * clamp((t - 18.6) / 0.8);
+    cloudMat.emissiveIntensity = 0.3 * (1 - night) + 0.03; cloudMat.color.copy(mix('#ffffff', '#ffb590', gold)).lerp(new THREE.Color('#46528c'), night);
+    track.visible = t > 5.9 && t < 18.05 && cur?.name !== 'meydan';
+    orb.position.copy(arcAt(clamp(t, 6, 18))); orbGlow.position.copy(orb.position);
+    orb.material.color.copy(mix('#ffb23a', '#ffe35a', el * 2));
+    const dark = t >= 18.4;
+    townWindows.forEach((win, i) => { for (const w of win) w.emissiveIntensity = dark && i < litTown ? 1.6 : 0; });
+    renderer.shadowMap.needsUpdate = true;
     if (!cur) return;
     const job = cur.job;
-    // pencereler: yalnız iş sonucu tuttuysa ya da elektrik/sıcak su evde işe yarıyorsa akşam yanar
-    const lampOn = night && !!outcome && outcome.night > 0 && t < 18.4 + outcome.night;
-    for (const w of cur.night) w.emissiveIntensity = lampOn ? 1 : 0;
-    for (const l of cur.lamps) { l.g.userData.glow.emissiveIntensity = lampOn ? 1.6 : 0; l.on = lampOn; }
+    // pencereler ve lamba: yalnız iş sonucu gece ışık verdiyse ya da akşamki sıcak su tuttuysa yanar
+    const lampOn = dark && !!outcome && outcome.night > 0 && t < 18.4 + outcome.night;
+    const homeOn = lampOn || (dark && !!outcome && outcome.ok);
+    for (const w of cur.night) w.emissiveIntensity = homeOn ? 1.7 : 0;
+    for (const p of cur.pools) p.visible = homeOn;
+    for (const l of cur.lamps) { l.g.userData.glow.emissiveIntensity = lampOn ? 2.4 : 0; l.pool.visible = lampOn; halo(l.g, lampOn); l.on = lampOn; }
+    const lamp = cur.lamps[0];
+    if (lamp) { warm[0].position.set(lamp.g.position.x, 1.9, lamp.g.position.z + 0.3); warm[0].intensity = lampOn ? 14 : 0; }
+    else { warm[0].position.set(cur.person.x * 0.6, 2, 2.2); warm[0].intensity = homeOn ? 9 : 0; }
+    warm[1].position.set(0, 1.7, 1.2); warm[1].intensity = homeOn ? 7 : 0;
+    cur.person.mat.color.copy(mix('#ffffff', '#ffd2a0', gold)).lerp(new THREE.Color(homeOn ? '#ffd9ac' : '#6f7bb8'), night);
     for (const d of cur.devices) animateDevice(d, t, s);
     if (cur.fan) { const on = !!outcome && outcome.dev === 'panel' && outcome.day > 0 && powerNow(cur.devices[0], t) > 0.25; cur.fanOn = on; cur.tablet.material.emissiveIntensity = on ? 0.8 : 0; }
     if (cur.tub) {
       const evening = t >= 18.2 && !!outcome;
-      const warm = evening && outcome.ok && outcome.temp >= R.LIMIT.sicak;
+      const isWarm = evening && outcome.ok && outcome.temp >= R.LIMIT.sicak;
       const temp = outcome?.temp ?? 18;
       cur.tub.userData.water.color.copy(evening ? mix('#6fc9ff', '#ffd9b0', (temp - 22) / 30) : new THREE.Color('#7fd3f7'));
-      cur.steam.on = warm; cur.cold.visible = evening && !warm;
+      cur.steam.on = isWarm; cur.cold.visible = evening && !isWarm;
     }
   }
   let litTown = 0;
@@ -322,7 +418,7 @@ export function create({ canvas, reduced, fast }) {
     const p = R.power(jobX, d.spot, d.dir, t);
     if (d.dev === 'panel') d.g.userData.face.emissiveIntensity = clamp(p) * 0.55;
     if (d.battery) d.battery.userData.leds.forEach((l, i) => { const used = t > 18.4 ? clamp((t - 18.4) / 6) : 0; l.material.emissiveIntensity = stored - used * 0.6 > (i + 0.4) / 3.6 ? 1.2 : 0; });
-    if (d.lamp) d.lamp.userData.glow.emissiveIntensity = (d.aku ? t >= 18.4 && t < 18.4 + nightHours : sunny && p > 0.35) ? 1.6 : 0;
+    if (d.lamp) { const on = d.aku ? t >= 18.4 && t < 18.4 + nightHours : sunny && p > 0.35; d.lamp.userData.glow.emissiveIntensity = on ? 2.4 : 0; d.pool.visible = on && t >= 18.4; halo(d.lamp, on && t >= 18.4); }
     if (d.dev === 'isitici') { d.g.userData.glass.emissiveIntensity = sunny ? clamp(p) * 0.35 : 0; d.g.userData.band.color.copy(mix('#6fb6e8', '#ff5a32', (stored - 0.15) / 0.75)); d.g.userData.band.emissiveIntensity = clamp((stored - 0.5) * 0.9); }
     if (d.dev === 'ocak') {
       const dish = d.g.userData.dish, dir = new THREE.Vector3(s[0], Math.max(0.25, s[1]), s[2]).normalize();
@@ -341,16 +437,18 @@ export function create({ canvas, reduced, fast }) {
     const a = area || { left: 0, top: 0, right: w, bottom: h };
     const fw = Math.max(200, a.right - a.left), fh = Math.max(160, a.bottom - a.top);
     const meydan = cur?.name === 'meydan';
-    const needW = meydan ? 15.5 : 13.2, needH = meydan ? 6.4 : 7.4;
+    const yayla = cur?.name === 'yayla';
+    const needW = meydan ? 16.4 : 14.6, needH = meydan ? 6.6 : 8.0;
     const tan = Math.tan((camera.fov / 2) * deg);
     const dist = Math.max((needH * h) / fh / (2 * tan), (needW * w) / fw / (2 * tan * (w / h)));
-    const az = (cur?.name === 'yayla' ? 76 : meydan ? 6 : 13) * (cur?.job.mirrored ? -1 : 1) * deg;
-    const el = (cur?.name === 'yayla' ? 33 : meydan ? 24 : 26) * deg;
-    const target = new THREE.Vector3(0, meydan ? 0.9 : 1.5, 0.6);
+    // Alçak bakış: ufuk, gök ve güneşin yolu görünür.
+    const az = (yayla ? 66 : meydan ? 4 : 11) * (cur?.job.mirrored ? -1 : 1) * deg;
+    const el = (yayla ? 24 : meydan ? 15 : 16.5) * deg;
+    const target = new THREE.Vector3(0, meydan ? 1.2 : 1.9, 0.8);
     camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist);
     camera.aspect = w / h;
     camera.lookAt(target);
-    camera.setViewOffset(w, h, w / 2 - (a.left + a.right) / 2, h / 2 - (a.top + a.bottom) / 2, w, h);
+    camera.setViewOffset(w, h, w / 2 - (a.left + a.right) / 2, h / 2 - (a.top + a.bottom) / 2 - fh * 0.06, w, h);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
@@ -360,28 +458,55 @@ export function create({ canvas, reduced, fast }) {
   }
 
   // ------------------------------------------------------------ döngü
-  let last = 0, clock = 0, running = true, frames = 0;
+  let last = 0, clock = 0, running = true, frames = 0, busy = 0;
+  // Kedi güneşte yatar: güneş yer değiştirdikçe en yakın güneşli noktaya yürür.
+  const SUNNY = [[2.6, 4.2], [-3.0, 4.3], [4.4, 2.2], [-4.6, 2.4], [0.9, 5.0], [-6.2, 4.6], [5.8, 4.8]];
+  function catGoal() {
+    const m = cur.job.mirrored ? -1 : 1, k = cur.cat;
+    if (time >= 18.2) return [0.9 * m, 1.6];
+    let best = null, far = 1e9;
+    for (const [x, z] of SUNNY) {
+      if (!R.lit(cur.job, { p: [x * m, 0.3, z] }, clamp(time, 7, 17))) continue;
+      const d = (x * m - k.position.x) ** 2 + (z - k.position.z) ** 2;
+      if (d < far) { far = d; best = [x * m, z]; }
+    }
+    return best || [k.position.x, k.position.z];
+  }
   function tick(now) {
     if (!running) return;
     requestAnimationFrame(tick);
-    if (now - last < 30) return;
+    if (now - last < 15) return;
+    const t0 = performance.now();
     const dt = Math.min(0.08, (now - last) / 1000 || 0.03); last = now;
-    if (!still()) clock += dt;
-    if (!still()) { for (const m of mixers) m.update(dt); clouds.children.forEach((c, i) => { c.position.x += dt * (0.25 + i * 0.07); if (c.position.x > 60) c.position.x = -60; }); }
+    const move = !still();
+    if (move) clock += dt;
+    if (move) clouds.children.forEach((c, i) => { c.position.x += dt * (0.25 + i * 0.07); if (c.position.x > 70) c.position.x = -70; });
+    const day = time < 17.8;
+    flutter.forEach((f) => { const u = f.userData; f.visible = day; f.position.set(u.x + Math.sin(clock * 0.7 + u.i * 2) * 1.1, 0.9 + Math.sin(clock * 2.3 + u.i) * 0.25, u.z + Math.cos(clock * 0.9 + u.i) * 0.7); for (const w of f.children) w.rotation.y = w.userData.side * Math.abs(Math.sin(clock * 13 + u.i)) * 1.1; });
+    birds.forEach((b) => { const i = b.userData.i; b.visible = time < 18.6; b.position.set(((clock * 1.6 + i * 3.1 + 14) % 60) - 30, 9.6 + Math.sin(i * 2.2) * 0.9 + Math.sin(clock + i) * 0.2, -26 - i * 1.4); b.scale.set(1, 0.5 + Math.abs(Math.sin(clock * 6 + i)), 1); });
+    flies.material.opacity = night;
+    if (night > 0) { const p = flyGeo.attributes.position; flyBase.forEach(([x, y, z, k], i) => p.setXYZ(i, x + Math.sin(clock * 0.8 + k) * 0.6, y + Math.sin(clock * 1.7 + k * 3) * 0.25, z + Math.cos(clock * 0.6 + k) * 0.5)); p.needsUpdate = true; }
+    orbGlow.scale.setScalar(2.6 + Math.sin(clock * 2) * 0.2);
     if (cur) {
       for (const [id, ring] of cur.rings) { const on = cur.selected === id; ring.material.color.set(on ? '#ffd21f' : '#ffffff'); ring.visible = cur.showRings; const k = on ? 1 + Math.sin(clock * 4) * 0.05 : 1; ring.scale.setScalar(k); ring.material.opacity = on ? 1 : 0.75; }
       const all = [cur.steam, cur.steamDev, ...cur.devices.map((d) => d.steam)].filter(Boolean);
       for (const p of all) for (const s of p.list) { const u = s.userData, k = (clock * 0.45 + u.i) % 1; s.material.opacity = p.on ? 0.75 * Math.sin(k * Math.PI) : 0; s.position.set(u.x + Math.sin(k * 5 + u.i * 9) * 0.18, u.y + k * 1.1, u.z); s.scale.setScalar(u.size * (0.6 + k)); }
-      if (cur.fanOn && !still()) cur.fan.userData.blades.rotation.z += dt * 14;
-      if (cur.cat) { cur.cat.userData.head.rotation.y = Math.sin(clock * 0.9) * 0.35; cur.cat.userData.tail.rotation.y = Math.sin(clock * 2) * 0.2; }
-      const mood = moodShown;
-      cur.cast.forEach((c, i) => {
-        c.g.position.x = c.x + (mood === 'sad' && !still() ? Math.sin(clock * 34 + i) * 0.035 : 0);
-        c.g.position.y = mood === 'happy' && !still() ? Math.abs(Math.sin(clock * 5 + i)) * 0.28 : 0;
-      });
+      if (cur.fanOn && move) cur.fan.userData.blades.rotation.z += dt * 14;
+      if (cur.laundry && move) cur.laundry.userData.cloths.forEach((c, i) => { c.rotation.x = Math.sin(clock * 2.1 + i) * 0.14; });
+      if (cur.cat) {
+        const k = cur.cat, [gx, gz] = catGoal(), dx = gx - k.position.x, dz = gz - k.position.z, d = Math.hypot(dx, dz);
+        if (d > 0.08) { const step = move ? Math.min(d, dt * 1.7) : d; k.position.x += (dx / d) * step; k.position.z += (dz / d) * step; k.position.y = move ? Math.abs(Math.sin(clock * 11)) * 0.07 : 0; k.rotation.y = Math.atan2(dx, dz); }
+        else k.position.y = 0;
+        k.userData.head.rotation.y = Math.sin(clock * 0.9) * 0.35; k.userData.tail.rotation.y = Math.sin(clock * 2) * 0.3;
+      }
+      const p = cur.person, sad = moodShown === 'sad', happy = moodShown === 'happy';
+      p.g.rotation.y = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
+      p.g.position.x = p.x + (sad && move ? Math.sin(clock * 30) * 0.03 : 0);
+      p.body.position.y = p.height / 2 + (happy && move ? Math.abs(Math.sin(clock * 5)) * 0.3 : 0);
+      p.body.scale.y = move && !happy ? 1 + Math.sin(clock * 2.2) * 0.012 : 1;
     }
     renderer.render(scene, camera);
-    frames++;
+    busy += performance.now() - t0; frames++;
   }
   requestAnimationFrame(tick);
   document.addEventListener('visibilitychange', () => { const on = !document.hidden; if (on && !running) { running = true; requestAnimationFrame(tick); } else if (!on) running = false; });
@@ -417,6 +542,7 @@ export function create({ canvas, reduced, fast }) {
       resize();
       const rebuilt = !cur || cur.key !== s.key;
       if (rebuilt) { buildYard(s.job); cur.key = s.key; placed = null; }
+      renderer.shadowMap.needsUpdate = true;
       if (s.job.yard !== 'meydan') place(s.job, s.build);
       cur.selected = s.build?.spot || null; cur.showRings = !!s.rings;
       outcome = s.res; litTown = s.town || 0;
@@ -424,15 +550,14 @@ export function create({ canvas, reduced, fast }) {
       frameCamera(); applyTime();
     },
     setTime(t) { time = t; applyTime(); },
-    mood(m) { moodShown = m; if (cur) for (const c of cur.cast) c.act(m === 'happy' ? 'jump' : 'idle'); },
+    mood(m) { moodShown = m; cur?.person.act(m === 'happy' ? 'ok' : m === 'sad' || m === 'still' ? 'no' : 'wait'); },
     project(p) {
       const v = new THREE.Vector3(p[0], p[1], p[2]).project(camera);
       return { x: ((v.x + 1) / 2) * view.w, y: ((1 - v.y) / 2) * view.h };
     },
     spotPoint(spot) { const p = spotPos(spot); return [p.x, p.y + (spot.roof ? 0.2 : 0.1), p.z + (spot.roof ? 0 : 0.6)]; },
-    castPoint() { const c = cur?.cast[0]; return c ? [c.x, 2.3, c.z] : null; },
-    camera: () => camera,
-    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames }),
+        camera: () => camera,
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, frames, frameMs: frames ? Math.round((busy / frames) * 10) / 10 : 0 }),
     stop() { running = false; },
   };
 }

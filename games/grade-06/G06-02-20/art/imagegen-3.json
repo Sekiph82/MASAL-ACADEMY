@@ -1,0 +1,24 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-20/art/drafts",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "stand_a.png",
+   "size": "1536x1024",
+   "prompt": "Full-body character pose sheet. The attached reference sheet shows head-and-shoulders portraits of the same characters: keep face, hair, hat, clothes and colours exactly. One perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no shadow. Bright polished 3D animated-film style, sunny miniature toy town, warm soft light from upper left. Whole body from hat to shoes, standing, facing the viewer, feet on the same baseline, clear magenta margin of at least 30 pixels around every figure, nothing crosses between cells, no lines, no frames, no props on the ground. Columns are three poses of the same person: column 1 waiting calmly (relaxed, looking at the viewer), column 2 very happy (both arms up, cheering), column 3 comically disappointed (shoulders dropped, sad face, arms hugging the body or hanging). Exactly 2 equal rows and 3 equal columns. Top row: the town headman (column 1 of the reference): about 60, grey moustache, flat brown cap, green waistcoat, brown trousers. Bottom row: the grandmother (column 2): silver hair bun, round glasses, lilac cardigan, long grey-blue skirt, slippers. No text, no letters, no numbers, no logos, no watermark, no real person.",
+   "references": [
+    "games/grade-06/G06-02-20/art/source/people_a.png"
+   ]
+  },
+  {
+   "name": "stand_b.png",
+   "size": "1536x1024",
+   "prompt": "Full-body character pose sheet. The attached reference sheet shows head-and-shoulders portraits of the same characters: keep face, hair, hat, clothes and colours exactly. One perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no shadow. Bright polished 3D animated-film style, sunny miniature toy town, warm soft light from upper left. Whole body from hat to shoes, standing, facing the viewer, feet on the same baseline, clear magenta margin of at least 30 pixels around every figure, nothing crosses between cells, no lines, no frames, no props on the ground. Columns are three poses of the same person: column 1 waiting calmly (relaxed, looking at the viewer), column 2 very happy (both arms up, cheering), column 3 comically disappointed (shoulders dropped, sad face, arms hugging the body or hanging). Exactly 2 equal rows and 3 equal columns. Top row: the girl of 11 (column 3 of the reference): two dark braids, yellow t-shirt, blue jeans, sneakers, holding her book in column 1. Bottom row: the old cook (column 4): white chef hat, white moustache and eyebrows, red neckerchief, white chef jacket, checked trousers, holding a wooden ladle. No text, no letters, no numbers, no logos, no watermark, no real person.",
+   "references": [
+    "games/grade-06/G06-02-20/art/source/people_a.png"
+   ]
+  }
+ ]
+}

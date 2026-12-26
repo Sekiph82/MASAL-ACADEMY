@@ -1,0 +1,16 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-20/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "stand_d.png",
+   "size": "1536x1024",
+   "prompt": "Full-body character pose sheet. The attached reference sheet shows head-and-shoulders portraits of the same characters: keep face, hair, hat, clothes and colours exactly. One perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no shadow. Bright polished 3D animated-film style, sunny miniature toy town, warm soft light from upper left. Whole body from hat to shoes, standing, facing the viewer, feet on the same baseline, clear magenta margin of at least 30 pixels around every figure, nothing crosses between cells, no lines, no frames, no props on the ground. Columns are three poses of the same person: column 1 waiting calmly (relaxed, looking at the viewer), column 2 very happy (both arms up, cheering), column 3 comically disappointed (shoulders dropped, sad face, arms hugging the body or hanging). Exactly 1 row and 3 equal columns, figures large. The mountain beekeeper (column 3 of the reference): about 50, straw hat with rolled veil, sandy beard, blue checked shirt, beige overalls, boots. No text, no letters, no numbers, no logos, no watermark, no real person.",
+   "references": [
+    "games/grade-06/G06-02-20/art/source/people_b.png"
+   ]
+  }
+ ]
+}

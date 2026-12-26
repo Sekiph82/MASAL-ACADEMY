@@ -32,5 +32,6 @@ MEB sorusu: **0** (bu dilimde yok). Özgün işler MEB sorusu diye etiketlenmez.
 
 ## Sanat ve ses
 - Portreler: Codex ImageGen (`art/imagegen-1.json`, `imagegen-2.json`; kesim `art/cut.py`). Kart görseli: `art/drafts/kart/`.
-- 3D: ev, ağaç, düzenek, eşya kodla (`game/world3d.js`). Karakter, çit, saksı, küçük ağaç: Kenney (CC0), `art/source/PROVENANCE.md`.
+- Kişiler: Codex ImageGen ile üç pozlu ayakta resimler (bekliyor, sevinçli, üzgün).
+- 3D: ev, ağaç, düzenek, eşya kodla (`game/world3d.js`). Çit, saksı, küçük ağaç: Kenney (CC0), `art/source/PROVENANCE.md`.
 - Ses: WebAudio ile kodla üretilen kısa tonlar. Müzik yok.

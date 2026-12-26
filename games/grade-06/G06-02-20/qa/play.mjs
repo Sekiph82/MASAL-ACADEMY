@@ -31,7 +31,7 @@ const WRONG = {
   T7: [['panel', 'dam', true, 'guney']],
 };
 const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const problems = [], errors = [];
+const problems = [], errors = [], perf = [];
 const t0 = Date.now();
 try {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'tr-TR' });
@@ -70,7 +70,7 @@ try {
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); };
+  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); const i = await page.evaluate(() => window.__view?.info()); if (i && /kurulum|dogru|dort/.test(name)) perf.push([name, i.calls, i.triangles, i.textures, i.frameMs]); };
   const dayDone = () => page.waitForFunction(() => document.body.dataset.mode !== 'day', null, { timeout: 20000 });
   // Önceki işleri kural motoruyla geç.
   if (from > 0) await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; while (window.__GA__.state().ti < from && n++ < 200) { const s = window.__GA__.state(); window.__GA__.step([...R.goodActions(s)][0]); } }, from);
@@ -115,4 +115,4 @@ try {
 } finally {
   await browser.close(); server.close();
 }
-console.log(JSON.stringify({ mode, from, to, sn: Math.round((Date.now() - t0) / 1000), problems: [...new Set(problems)], errors: [...new Set(errors)] }, null, 1));
+console.log(JSON.stringify({ mode, from, to, sn: Math.round((Date.now() - t0) / 1000), problems: [...new Set(problems)], errors: [...new Set(errors)], perf }));

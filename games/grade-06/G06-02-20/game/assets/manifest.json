@@ -228,39 +228,6 @@
    }
   },
   {
-   "path": "models/character-female-c.glb",
-   "kind": "model",
-   "source": {
-    "kind": "reuse",
-    "url": "https://opengameart.org/content/mini-characters",
-    "author": "Kenney",
-    "license": "CC0-1.0",
-    "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c"
-   }
-  },
-  {
-   "path": "models/character-male-c.glb",
-   "kind": "model",
-   "source": {
-    "kind": "reuse",
-    "url": "https://opengameart.org/content/mini-characters",
-    "author": "Kenney",
-    "license": "CC0-1.0",
-    "sha256": "90f49f939ee9a319dfd361665ecf8855cc403c862a94d9d968aa3e56063a1c5c"
-   }
-  },
-  {
-   "path": "models/character-worker.glb",
-   "kind": "model",
-   "source": {
-    "kind": "reuse",
-    "url": "https://opengameart.org/content/mini-characters",
-    "author": "Kenney",
-    "license": "CC0-1.0",
-    "sha256": "efb17301c4b40b77affe08fae9181ce8dab03f1aa1a4e7430c74b3aec6c0ede1"
-   }
-  },
-  {
    "path": "three/three.module.js",
    "kind": "code",
    "source": {
@@ -313,6 +280,237 @@
     "author": "three.js authors",
     "license": "MIT",
     "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+   }
+  },
+  {
+   "path": "stand-cem-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "449a5dad2f9a2f32c4465943c80d324197ed69006b4fc20dd923e97fb3bbb5ef"
+   }
+  },
+  {
+   "path": "stand-cem-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "ddae318b760755a94da1d1c04f391df3b6e6ad41ec8877495214a23e1cce1b60"
+   }
+  },
+  {
+   "path": "stand-cem-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "e3a87a1bcf7eea9d77218d9aacd5c89b085afddf4ac9b3e01a52286236ec2630"
+   }
+  },
+  {
+   "path": "stand-elif-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "ab081b01dff6b2821595351090953d907638165b06310b4fcec17988d6bf26fd"
+   }
+  },
+  {
+   "path": "stand-elif-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "1f1d49b6c9eb94789c489be2da43f85bcdc4f1faea21acf520d84e746dd614ec"
+   }
+  },
+  {
+   "path": "stand-elif-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "c5ae059c37b3aea0ef4d5f3fdb81fc42ef96fc9ce9ca9436fd2e89d26dfd2b32"
+   }
+  },
+  {
+   "path": "stand-fatma-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "9bb681d9b2d35ea036bbf1832bda08dd7e9e942ce1b79f7e3352f7e5fd857a58"
+   }
+  },
+  {
+   "path": "stand-fatma-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "62af6e7f2d01b44f2648e46832ec4c4b6ec5e12912c6c30ec1369dbb9b013c06"
+   }
+  },
+  {
+   "path": "stand-fatma-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "de32eb1592c400c83ef608b4dc95210e7967d07d0f40ea70c97dc78a57dcfc53"
+   }
+  },
+  {
+   "path": "stand-hasan-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "347fb4d62932ee32ca50b2124f31a0fa9d4d6fcf07951243cdf11c1c3f84e17c"
+   }
+  },
+  {
+   "path": "stand-hasan-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "bf337a7a91f71e8edfa6ff31d11e3614ef05c1c5991ef9f248305aec12d8099f"
+   }
+  },
+  {
+   "path": "stand-hasan-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "720cd24eee82d10c93c93d76cb84af92f59479dd4300c914658939d6d7ef184a"
+   }
+  },
+  {
+   "path": "stand-kemal-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "03d849d228529b9191c0a3dbc192fd8dde06c5836409c787ba9d0854d445c050"
+   }
+  },
+  {
+   "path": "stand-kemal-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "d93d1993264f762d96d11c6b54e7320644922d0e609ee70048198dffb4a945db"
+   }
+  },
+  {
+   "path": "stand-kemal-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "d1bcb11c561eaddd15dbff222306256aa20d3831de124ab4e749071a8dd381cc"
+   }
+  },
+  {
+   "path": "stand-muhtar-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "391ea8d9c7767c3feed0d0d346ecda50c7c1f24a8d47069c284973f2e35ce846"
+   }
+  },
+  {
+   "path": "stand-muhtar-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "f2f05e6e29ccb5387a809acd9b9de102bc999e8badac205cf85d88b8d777109c"
+   }
+  },
+  {
+   "path": "stand-muhtar-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "e65d4aaeb406223a83f84d3931f536567a1957faf5cd8ee7c2ff36f362f2b170"
+   }
+  },
+  {
+   "path": "stand-selin-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "224e9d5a4d8405134be4ac8838550b971ead4270d229e1aee25e95ff965f5208"
+   }
+  },
+  {
+   "path": "stand-selin-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "a595336a11f53e772a566cedd31ff9e2e002da8391b1871a2b0b17501ae7b8e5"
+   }
+  },
+  {
+   "path": "stand-selin-wait.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json..6.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "7dd32b6e88449afcb11e6c267c34c9a46b10faf4f2abf1b8876d33fa372a9e06"
    }
   }
  ]

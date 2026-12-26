@@ -19,7 +19,7 @@ def key(im):
                 px[x, y] = (min(r, g + 40), g, min(b, g + 30), max(0, min(255, alpha)))
     return im
 
-for sheet, names in SHEETS.items():
+for sheet, names in (SHEETS.items() if __name__ == '__main__' else []):
     im = key(Image.open(here / 'source' / sheet))
     cw, ch = im.width / 4, im.height / 2
     for c, name in enumerate(names):
@@ -30,4 +30,5 @@ for sheet, names in SHEETS.items():
             sq = Image.new('RGBA', (side, side))
             sq.paste(cell, ((side - cell.width) // 2, side - cell.height))
             sq.resize((300, 300), Image.LANCZOS).save(out / f'{name}-{mood}.webp', quality=86)
-print('ok')
+if __name__ == '__main__':
+    print('ok')

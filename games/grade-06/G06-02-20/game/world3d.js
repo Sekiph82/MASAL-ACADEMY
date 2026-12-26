@@ -21,7 +21,10 @@ export function add(parent, geo, material, x = 0, y = 0, z = 0, shadow = true) {
   parent.add(m);
   return m;
 }
+// Uzaktaki evler düz kutularla kurulur (üçgen sayısı).
+let plain = false;
 export function rbox(w, h, d, r = 0.06) {
+  if (plain) return new THREE.BoxGeometry(w, h, d);
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
   s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
@@ -34,10 +37,10 @@ export function rbox(w, h, d, r = 0.06) {
 }
 const slab = (p, color, w, h, d, x, y, z, r) => add(p, rbox(w, h, d, r), typeof color === 'string' ? mat(color) : color, x, y, z);
 const cyl = (p, color, rt, rb, h, x, y, z, n = 16) => add(p, new THREE.CylinderGeometry(rt, rb, h, n), typeof color === 'string' ? mat(color) : color, x, y, z);
-const ball = (p, color, r, x, y, z, n = 14) => add(p, new THREE.SphereGeometry(r, n, Math.max(8, n - 4)), typeof color === 'string' ? mat(color) : color, x, y, z);
+const ball = (p, color, r, x, y, z, n = 10) => add(p, new THREE.SphereGeometry(r, n, Math.max(8, n - 4)), typeof color === 'string' ? mat(color) : color, x, y, z);
 
 // Köşe renkli, pürtüklü yaprak/kaya yığını: birçok küre tek geometriye birleştirilir.
-function clump(list, colors, rand, rough = 0.12, detail = 2) {
+function clump(list, colors, rand, rough = 0.12, detail = 1) {
   const parts = list.map(([x, y, z, r]) => {
     const raw = new THREE.IcosahedronGeometry(r, detail);
     raw.deleteAttribute('uv'); raw.deleteAttribute('normal');
@@ -87,27 +90,39 @@ export function bush(x, z, r, seed, flowers) {
   return g;
 }
 export function rock(min, max, seed) {
-  const g = new THREE.Group(), R = rng(seed);
-  const w = max[0] - min[0], h = max[1] - min[1], d = max[2] - min[2];
-  const cx = min[0] + w / 2, cz = min[2] + d / 2, cols = ['#b39a7c', '#c9b295', '#a88f74', '#d3bea0'];
-  // Katmanlı kaya: ölçüler gölge kutusuyla aynı kalır.
-  const layers = 5, lh = h / layers;
-  for (let k = 0; k < layers; k++) {
-    const parts = 3;
-    let x = min[0];
-    for (let i = 0; i < parts; i++) {
-      const pw = i === parts - 1 ? max[0] - x : (w / parts) * (0.8 + R() * 0.4);
-      add(g, rbox(pw + 0.12, lh + 0.06, d * (0.9 + R() * 0.16), 0.22), mat(cols[(k + i) % 4], { flatShading: true }), x + pw / 2, min[1] + lh * (k + 0.5), cz + (R() - 0.5) * 0.12);
-      x += pw;
+  // Yumrulu kaya kütlesi; kapladığı hacim rules.js'teki gölge kutusuyla aynıdır.
+  const R = rng(seed), w = max[0] - min[0], h = max[1] - min[1], d = max[2] - min[2];
+  const tones = ['#a9998a', '#b7a693', '#978879', '#c3b09a'].map((c) => new THREE.Color(c)), moss = new THREE.Color('#6fae45');
+  const lump = (cx, cy, cz, rx, ry, rz) => {
+    const g = mergeVertices((() => { const raw = new THREE.IcosahedronGeometry(1, 3); raw.deleteAttribute('uv'); raw.deleteAttribute('normal'); return raw; })());
+    const p = g.attributes.position, v = new THREE.Vector3(), k1 = R() * 6, k2 = R() * 6;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      // köşeli kırıklar: küreyi kutuya yaklaştır, sonra iri ve ince pürüz ekle
+      const box = 1 / Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z));
+      const f = 0.45 + 0.55 * Math.min(box, 1.32);
+      const n = 1 + 0.16 * Math.sin(v.x * 3.1 + k1) * Math.sin(v.y * 4.2 + k2) + 0.09 * Math.sin(v.z * 7.3 + k1) * Math.sin(v.x * 6.1 + v.y * 5.3);
+      p.setXYZ(i, cx + v.x * rx * f * n, cy + v.y * ry * f * n, cz + v.z * rz * f * n);
     }
-  }
-  add(g, rbox(w + 0.1, 0.22, d + 0.1, 0.1), mat('#74b34a'), cx, max[1] + 0.02, cz);
-  const tufts = [];
-  for (let i = 0; i < 7; i++) tufts.push([min[0] + 0.4 + R() * (w - 0.8), max[1] + 0.2, cz + (R() - 0.5) * d * 0.6, 0.22 + R() * 0.18]);
-  add(g, clump(tufts, LEAF, R, 0.12, 1), leafMat);
-  const foot = [];
-  for (let i = 0; i < 6; i++) foot.push([min[0] + R() * w, 0.18, max[2] + 0.1 + R() * 0.3, 0.22 + R() * 0.22]);
-  add(g, clump(foot, ['#b9a58e', '#a9957f', '#c6b39b'], R, 0.2, 1), leafMat);
+    const flat = g.toNonIndexed(); flat.computeVertexNormals();
+    const q = flat.attributes.position, nor = flat.attributes.normal, col = [];
+    for (let i = 0; i < q.count; i += 3) {
+      const c = nor.getY(i) > 0.75 && q.getY(i) > 0.8 ? moss : tones[Math.floor(R() * tones.length)];
+      for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b);
+    }
+    flat.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return flat;
+  };
+  const parts = [], cz = min[2] + d / 2;
+  const tops = [0.62, 0.9, 1, 0.72, 0.5];
+  tops.forEach((t, i) => {
+    const x = min[0] + (i + 0.5) * (w / tops.length);
+    parts.push(lump(x, (h * t) / 2 - 0.2, cz + (R() - 0.5) * 0.25, (w / tops.length) * 0.78, (h * t) / 2 + 0.15, d * 0.54));
+    parts.push(lump(x + (R() - 0.5) * 0.8, h * t * 0.28, cz + (R() < 0.5 ? -0.5 : 0.5), 0.6 + R() * 0.3, h * 0.2, 0.55 + R() * 0.25));
+  });
+  for (let i = 0; i < 9; i++) parts.push(lump(min[0] + R() * w, 0.16, max[2] + 0.15 + R() * 0.5, 0.2 + R() * 0.25, 0.18 + R() * 0.2, 0.2 + R() * 0.2));
+  const g = new THREE.Group();
+  add(g, mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }));
   return g;
 }
 export function hedge(o) {
@@ -155,7 +170,9 @@ function tileTex(color) {
   return tileCache.get(color);
 }
 // Üçgen alınlıklı, kiremit çatılı ev. Güney yüzü z = z1; çatı mahyası x boyunca. windows: gece yanacak camlar.
-export function house({ x0, x1, z0, z1, wall = 2.4, ridge = 3.8, color = '#ffd66b', roof = '#e2663a', door = '#9a5a36', chimney = true, windows = [] }) {
+const roofMats = new Map();
+export function house({ x0, x1, z0, z1, wall = 2.4, ridge = 3.8, color = '#ffd66b', roof = '#e2663a', door = '#9a5a36', chimney = true, windows = [], simple = false }) {
+  plain = simple;
   const g = new THREE.Group();
   const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   slab(g, color, w, wall, d, cx, wall / 2, cz, 0.08);
@@ -168,8 +185,12 @@ export function house({ x0, x1, z0, z1, wall = 2.4, ridge = 3.8, color = '#ffd66
   // çatı yüzleri
   const run = d / 2, rise = ridge - wall, len = Math.hypot(run, rise), ang = Math.atan2(rise, run), over = 0.32;
   const tex = tileTex(roof);
-  const roofMat = new THREE.MeshStandardMaterial({ map: tex.clone(), roughness: 0.7 });
-  roofMat.map.repeat.set((w + 0.6) / 1.5, (len + over) / 1.5); roofMat.map.needsUpdate = true;
+  // Aynı renk ve ölçüdeki çatılar tek malzemeyi paylaşır (birlikte çizilsin).
+  const roofKey = `${roof}:${w.toFixed(2)}:${len.toFixed(2)}`;
+  if (!roofMats.has(roofKey)) { const map = tex.clone(); map.repeat.set((w + 0.6) / 1.5, (len + over) / 1.5); map.needsUpdate = true; roofMats.set(roofKey, new THREE.MeshStandardMaterial({ map, roughness: 0.7 })); }
+  const roofMat = roofMats.get(roofKey);
+  const houseGlass = new THREE.MeshStandardMaterial({ color: '#8fd0f2', roughness: 0.12, metalness: 0.25, emissive: '#ffc44a', emissiveIntensity: 0 });
+  windows.push(houseGlass);
   for (const side of [1, -1]) {
     const geo = new THREE.BoxGeometry(w + 0.55, 0.16, len + over);
     const m = add(g, geo, roofMat, cx, wall + rise / 2 - (over / 2) * Math.sin(ang) + 0.06, cz + side * (run / 2 + (over / 2) * Math.cos(ang)));
@@ -189,17 +210,16 @@ export function house({ x0, x1, z0, z1, wall = 2.4, ridge = 3.8, color = '#ffd66
   for (const [x, y, z, side] of spots) {
     const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = side * Math.PI / 2; g.add(f);
     slab(f, '#ffffff', 0.92, 0.92, 0.08, 0, 0, 0.02, 0.08);
-    const glass = new THREE.MeshStandardMaterial({ color: '#8fd0f2', roughness: 0.12, metalness: 0.25, emissive: '#ffcc55', emissiveIntensity: 0 });
-    add(f, new THREE.PlaneGeometry(0.72, 0.72), glass, 0, 0, 0.075, false);
+    add(f, new THREE.PlaneGeometry(0.72, 0.72), houseGlass, 0, 0, 0.075, false);
     slab(f, '#ffffff', 0.05, 0.72, 0.04, 0, 0, 0.085, 0.01); slab(f, '#ffffff', 0.72, 0.05, 0.04, 0, 0, 0.085, 0.01);
     for (const s of [-1, 1]) slab(f, roof, 0.18, 0.86, 0.06, s * 0.57, 0, 0.04, 0.03);
-    if (!side) {
+    if (!side && !simple) {
       slab(f, '#a7673f', 0.98, 0.2, 0.26, 0, -0.56, 0.12, 0.04);
       const R = rng(Math.round(x * 100 + 400));
-      for (let i = 0; i < 7; i++) { ball(f, '#4f9d3a', 0.1, -0.39 + i * 0.13, -0.45, 0.14, 8); ball(f, ['#ff6f91', '#ffb02e', '#ff7a45', '#ffffff'][Math.floor(R() * 4)], 0.065, -0.39 + i * 0.13, -0.36, 0.17 + (i % 2) * 0.04, 8); }
+      for (let i = 0; i < 7; i++) { ball(f, '#4f9d3a', 0.1, -0.39 + i * 0.13, -0.45, 0.14, 6); ball(f, ['#ff6f91', '#ffb02e', '#ff7a45', '#ffffff'][Math.floor(R() * 4)], 0.065, -0.39 + i * 0.13, -0.36, 0.17 + (i % 2) * 0.04, 6); }
     }
-    windows.push(glass);
   }
+  plain = false;
   return g;
 }
 export function hut({ x0, x1, z0, z1, wall = 2.4, windows = [] }) {
@@ -378,5 +398,46 @@ export function hive(x, z) {
   slab(g, '#a2714a', 0.74, 0.1, 0.74, 0, 1.06, 0, 0.03);
   for (const s of [-0.22, 0.22]) cyl(g, '#8a5a36', 0.04, 0.04, 0.18, s, 0.09, 0, 6);
   g.position.set(x, 0, z);
+  return g;
+}
+
+// ---------------------------------------------------------------- avlu süsü (gölge hesabına girmeyen alçak parçalar)
+export function fence(x0, z0, x1, z1, color = '#fff3dc') {
+  const g = new THREE.Group(), dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), n = Math.max(2, Math.round(len / 0.42)), ry = -Math.atan2(dz, dx);
+  for (let i = 0; i <= n; i++) { const p = slab(g, color, 0.14, 0.72, 0.07, x0 + (dx * i) / n, 0.36, z0 + (dz * i) / n, 0.05); p.rotation.y = ry; }
+  for (const y of [0.24, 0.52]) { const r = slab(g, color, len, 0.09, 0.05, (x0 + x1) / 2, y, (z0 + z1) / 2, 0.02); r.rotation.y = ry; }
+  return g;
+}
+export function patch(x, z, seed) {
+  const g = new THREE.Group(), R = rng(seed), leaves = [], fruit = [];
+  slab(g, '#9a6a42', 2.6, 0.12, 1.7, x, 0.06, z, 0.05);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) {
+    const px = x - 1.05 + i * 0.42, pz = z - 0.55 + r * 0.55;
+    leaves.push([px, 0.24, pz, 0.15 + R() * 0.05]);
+    if (r !== 1) fruit.push([px + 0.06, 0.3, pz + 0.09, 0.07]); else leaves.push([px, 0.36, pz, 0.1]);
+  }
+  add(g, clump(leaves, ['#5cae3f', '#6cbd45', '#3f8a34'], R, 0.2, 1), leafMat);
+  add(g, clump(fruit, ['#e8503a', '#ff9a2e'], R, 0.03, 1), leafMat);
+  return g;
+}
+export function bench(x, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
+  slab(g, '#b9754a', 1.7, 0.1, 0.5, 0, 0.46, 0, 0.03); slab(g, '#b9754a', 1.7, 0.34, 0.08, 0, 0.82, -0.25, 0.03);
+  for (const x2 of [-0.7, 0.7]) slab(g, '#5c6773', 0.1, 0.62, 0.45, x2, 0.31, -0.05, 0.02);
+  return g;
+}
+export function well(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  cyl(g, '#c9bca6', 0.62, 0.68, 0.7, 0, 0.35, 0, 14); cyl(g, '#4aa7d8', 0.46, 0.46, 0.03, 0, 0.71, 0, 14);
+  for (const x2 of [-0.55, 0.55]) slab(g, '#8a5a36', 0.1, 1.5, 0.1, x2, 0.95, 0, 0.02);
+  const roof = add(g, new THREE.ConeGeometry(0.95, 0.55, 4), mat('#d9573a', { flatShading: true }), 0, 1.95, 0); roof.rotation.y = Math.PI / 4;
+  return g;
+}
+export function laundry(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  for (const x2 of [-1.3, 1.3]) cyl(g, '#8a5a36', 0.05, 0.06, 1.5, x2, 0.75, 0, 8);
+  cyl(g, '#f2ead8', 0.012, 0.012, 2.6, 0, 1.42, 0, 6).rotation.z = Math.PI / 2;
+  const cloths = ['#ff7a8a', '#7fc3ff', '#ffd45c'].map((c, i) => slab(g, c, 0.55, 0.62 - (i % 2) * 0.16, 0.03, -0.78 + i * 0.78, 1.1 + (i % 2) * 0.08, 0, 0.02));
+  g.userData.cloths = cloths;
   return g;
 }
