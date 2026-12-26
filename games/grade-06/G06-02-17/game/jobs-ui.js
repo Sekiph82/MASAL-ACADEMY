@@ -269,8 +269,9 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
   }
   function speech(s, q, hinted) {
     // Denemede tutmayan değer: hangi hücrenin denendiğine göre ne görüldüğü söylenir.
+    if (s.err === 'E_BOX_LABEL' && !hinted) return t(s.job.miss > 1 ? 'E_BOX_LABEL.sum' : 'E_BOX_LABEL', { unit: s.job.field ? 'cm³' : 'g' });
     if (s.err) return t(s.err === 'E_AUDIT_FIX' ? 'E_AUDIT_FIX.' + q.cell : s.err, vars(s, q));
-    if (q.kind === 'box' && s.step === 'blabel' && !hinted) return s.err === 'E_BOX_LABEL' ? t(s.job.miss > 1 ? 'E_BOX_LABEL.sum' : 'E_BOX_LABEL', { unit: s.job.field ? 'cm³' : 'g' }) : t('a.blabel');
+    if (q.kind === 'box' && s.step === 'blabel' && !hinted) return t('a.blabel');
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));
     if (q.kind === 'site' && s.job.shown) { const o = q.objects[Number(s.step[1])]; return t('a.siteRight', { name: o.name, d: fmt(o.d), ld: fmt(q.liquid.d) }); }
     if (s.step === 'observe') return q.kind === 'meb' ? t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong')
