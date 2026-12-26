@@ -43,6 +43,7 @@
         "E_ONE_LAMP",
         "E_WHITE",
         "E_PRISM_ADDS",
+        "E_LOST",
         "E_FILTER",
         "E_SAME_COLOR",
         "E_ABSORB"
@@ -61,6 +62,7 @@
         "E_BLACK",
         "E_KEEPS_COLOR",
         "E_RAYS",
+        "E_LOST",
         "E_FILTER",
         "E_WHITE"
       ]
@@ -77,6 +79,7 @@
       "errorCodes": [
         "E_CLOAK",
         "E_PRISM_ADDS",
+        "E_LOST",
         "E_FILTER",
         "E_ABSORB"
       ]

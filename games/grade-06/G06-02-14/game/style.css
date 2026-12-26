@@ -102,6 +102,13 @@ body.side .hint{font-size:18px;padding:8px 12px}
 .spot.src{border:0;align-items:center}.spot.src .tag{margin:0}
 .choices.glasses button{width:118px}
 body.side .choices.glasses{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.side .choices.glasses button{width:auto}
+/* Cam geçidi: fener ve cam seçimi. Bozuk parça soluk durur, üstünde neden yazar. */
+.choices.lamps button,.choices .broken{width:96px}.choices .broken{display:grid;justify-items:center;align-content:center;color:#fff;font-size:16px;font-weight:700;opacity:.5;border:3px dashed #fff8;border-radius:15px}
+body.side .choices.lamps,body.side .choices.glasses{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px}body.side .choices.lamps button,body.side .choices.glasses button,body.side .choices .broken{width:auto;min-width:0;min-height:74px;padding:3px 1px;font-size:14px;line-height:1.15}body.side .choices.lamps svg,body.side .choices.glasses svg,body.side .choices .broken svg{height:28px}
+body.side[data-kind=prism] #dock{width:300px}body.side .choices.glasses{grid-template-columns:repeat(4,1fr)}
+.choices [data-ga-action=plank-none]{width:auto;min-width:150px;min-height:56px}.ask-lost{margin:0;padding:6px 14px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:18px;text-align:center;justify-self:center;align-self:center;max-width:420px}
+/* Cevap verilebilen düzenek parçası: altın kesik çerçeve. */
+.spot.src.ask{border:4px dashed var(--gold);border-radius:18px;align-items:flex-end}.spot.src.ask .tag{margin-bottom:-15px}.spot.src.ask[data-ga-action=lost-glass]{align-items:flex-start}.spot.src.ask[data-ga-action=lost-glass] .tag{margin:-15px 0 0}.spot.src.ask.on{border-style:solid}
 @media (max-height:640px){body:not(.side) #dock .row{flex-wrap:wrap;row-gap:6px}}
 #lanterns .goals{display:flex;gap:6px;margin-top:5px}#lanterns .goals i{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;box-sizing:border-box}#lanterns .goals i.on{background:currentColor;box-shadow:0 0 8px currentColor}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:1}#fx[hidden]{display:none}#fx i{position:absolute;width:0;height:0;animation:burst 2.4s ease-out infinite backwards}#fx b{position:absolute;width:10px;height:44px;left:-5px;top:-94px;transform-origin:5px 94px;border-radius:5px;background:linear-gradient(#fff,currentColor 45%,transparent);box-shadow:0 0 14px 3px currentColor}
@@ -112,7 +119,8 @@ body.side .choices.glasses{display:grid;grid-template-columns:1fr 1fr;gap:6px}bo
 .take{display:grid;justify-items:center;gap:2px;width:92px;min-height:76px;padding:4px;border-radius:16px;border:3px solid #fff5;background:transparent;color:#fff;font:700 17px/1.2 inherit;font-family:inherit}.take svg{width:32px;height:42px}
 .take.on{border-color:var(--gold);background:#fff2;transform:translateY(-6px)}
 .badge i.lamp{display:block}.object.aim{border-color:var(--gold);border-width:5px}
-.held-lamp{position:absolute;width:44px;height:56px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 10px #fff)}.held-lamp svg{width:100%;height:100%}
+.take{touch-action:none}.held-lamp.ghost{position:fixed;z-index:9}
+.held-lamp{position:absolute;width:80px;height:102px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 10px #fff)}.held-lamp svg{width:100%;height:100%}
 /* Gece hatırası ve okun istenen hâli: nesnenin üstünde küçük kart. */
 .memo,.night{position:absolute;z-index:1;pointer-events:none;border-radius:11px;background:#171330ee;color:#fff;white-space:nowrap;line-height:1.15}
 .memo{display:grid;justify-items:center;gap:1px;min-width:54px;padding:3px 6px 4px;font-size:14px;border:2px solid #b9a8ff}

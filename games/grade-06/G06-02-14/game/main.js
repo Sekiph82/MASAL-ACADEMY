@@ -15,68 +15,26 @@
   const lc = (c) => t('color.' + c), uc = (c) => { const s = lc(c); return s[0].toLocaleUpperCase('tr') + s.slice(1); };
 
   // ---- metinler
-  // "kırmızı ve mavi" gibi listeler.
-  const list = (cs) => (cs.length > 2 ? `${cs.slice(0, -1).map(lc).join(', ')}${t('ui.and')}${lc(cs[cs.length - 1])}` : cs.map(lc).join(t('ui.and')));
-  const held = list;
-  function prismGoal(k) {
-    if (k.mode === 'filter') return k.want.length === 3 ? t('goal.glass.all') : t('goal.glass', { list: list(k.want) });
-    if (!k.filters.length) return t('goal.prism');
-    if (k.lamp !== 'beyaz') return t('goal.prism.lamp', { lamp: uc(k.lamp), held: held(k.filters) });
-    return t(k.filters.length > 1 ? 'goal.prism.two' : 'goal.prism.cut', { held: held(k.filters) });
-  }
-  function prismWhy(r, k) {
-    const w = { lamp: lc(r.lamp), Lamp: uc(r.lamp), held: held(r.filters), got: r.got.length ? list(r.got) : '', want: list(r.want) };
-    if (k.mode === 'filter') return r.ok ? t(r.filters.length ? 'ok.glass' : 'ok.prism', w) : t(r.filters.length ? 'why.glass' : 'why.glass.none', w);
-    if (r.ok) return t(r.lamp !== 'beyaz' ? 'ok.prism.lamp' : r.filters.length > 1 ? 'ok.prism.two' : r.filters.length ? 'ok.prism.cut' : 'ok.prism', w);
-    if (r.code === 'E_PRISM_ADDS') return t('why.prism.adds', w);
-    if (r.code === 'E_WHITE') return t('why.prism.white', w);
-    return t(r.filters.length ? 'why.prism.filter' : 'why.prism.white', w);
-  }
-  function words(r, task) { const c = {}; for (const k of ['lamp', 'surface', 'got', 'target', 'want', 'hide']) { const v = r?.[k] || task?.[k]; if (R.COLORS[v]) { c[k] = lc(v); c[k[0].toUpperCase() + k.slice(1)] = uc(v); } } return c; }
-  function why(S) {
-    const r = S.result, k = S.tasks[S.ti], w = words(r, k);
-    if (R.ROWS.includes(k.kind)) {
-      if (r.ok) return t('ok.' + k.kind, w);
-      const n = { ...w, n: r.row + 1 };
-      if (k.kind === 'sign') { const a = k.rows[r.row].arrows; return t('why.sign', { ...n, a: lc(a[0]), b: lc(a[1]), sa: t('was.' + r.states[0]), sb: t('was.' + r.states[1]) }); }
-      return t('why.' + k.kind, n);
-    }
-    if (k.kind === 'prism') return prismWhy(r, k);
-    if (k.kind === 'path') {
-      if (r.hop) return t('ok.hop');
-      if (r.ok) return t(k.sneak ? 'ok.path.sneak' : k.note ? 'ok.path.note' : r.lamp === 'beyaz' ? 'ok.path.white' : 'ok.path', w);
-      if (k.sneak) return t('why.sneak.' + r.want, w);
-      return t(r.surface === 'siyah' ? 'why.black' : 'why.keeps', w);
-    }
-    if (r.ok) return t({ lamp: k.hide ? 'ok.lamp.only' : 'ok.lamp.white', rays: 'ok.rays.' + r.target, ice: k.lamp === 'beyaz' ? 'ok.ice.' + k.ask : 'ok.ice.color' }[k.kind], w);
-    if (k.kind === 'ice') return t(k.lamp !== 'beyaz' ? 'why.ice.color' : k.ask === 'most' ? (r.surface === 'beyaz' ? 'why.ice.white' : 'why.ice.some') : 'why.ice.' + k.ask, w);
-    if (k.kind === 'rays') return t('why.rays', w) + ' ' + t('need.' + r.target);
-    return t(k.hide && r.surface === k.hide ? 'why.lamp.shown' : 'why.one', w);
-  }
+  // Amaç ve sonuç cümleleri say.js'tedir: sonuç o görevde olanlardan kurulur.
+  const SAY = window.RENK_SAY(t), { why, words, list } = SAY;
   const card = (surface, lamp) => D.rays(surface, lamp, t(R.seen(surface, lamp) ? 'card.back' : 'card.none', { Surface: uc(surface), lamp: lc(lamp) }));
   const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null] };
   function goal(S) {
-    const k = S.tasks[S.ti], w = words(null, k);
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
     if (S.step === 'round') return t('goal.round');
     if (S.step === 'stopped') return t('goal.stopped');
-    if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
-    if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
-    if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
-    if (k.kind === 'prism') return prismGoal(k);
-    if (k.kind === 'ice') return t(k.lamp === 'beyaz' ? 'goal.ice.' + k.ask : 'goal.ice.color', w);
-    return t('goal.' + k.kind, w);
+    return SAY.goal(S.tasks[S.ti]);
   }
   // Rehberli ilk örnekte yardım kendiliğinden görünür, ikinci adımda çekilir.
   function coach(k) {
     if (!k.coach) return '';
-    if (k.kind === 'prism') return t(k.filters.length ? 'coach.prism.cut' : 'coach.prism');
+    if (k.kind === 'prism') return t('coach.prism', { Held: SAY.uc(k.filters[0]), held: SAY.lc(k.filters[0]) });
     if (k.kind === 'sign') return t(k.picks[0] === null ? 'coach.sign' : 'coach.sign.alone');
     const r = k.picks.indexOf(null); return r < 0 ? '' : t(r ? 'coach.sneak.alone' : 'coach.sneak.' + k.want[0], { lamp: lc(k.lamps[0]) });
   }
   function hint(k) {
     const w = words(null, k), n = k.hinted; if (!n) return coach(k);
-    const base = k.kind === 'path' ? (k.sneak ? 'sneak' : k.note ? 'note' : k.lamp === 'beyaz' ? 'path.white' : 'path') : k.kind === 'lamp' ? (k.hide ? 'lamp.only' : 'lamp.mix') : k.kind === 'rays' && k.reverse ? 'rays.rev' : k.kind === 'prism' ? (k.mode === 'filter' ? 'glass' : k.filters.length ? 'prism.cut' : 'prism') : k.kind;
+    const base = k.kind === 'path' ? (k.sneak ? 'sneak' : k.note ? 'note' : k.lamp === 'beyaz' ? 'path.white' : 'path') : k.kind === 'lamp' ? (k.hide ? 'lamp.only' : 'lamp.mix') : k.kind === 'rays' && k.reverse ? 'rays.rev' : k.kind === 'prism' ? (k.mode === 'choose' ? 'choose' : 'prism') : k.kind;
     return t(`hint.${base}.${Math.min(n, 3)}`, { ...w, need: t('need.' + (k.target || 'mavi')) });
   }
 
@@ -148,7 +106,7 @@
     if (S.step === 'missed' && !k.sneak && hitOf(S)) beam(spots, hitOf(S), fromLantern(), false);
     for (const [id, r] of Object.entries(spots)) {
       if (id === 'name-stone' || R.ROWS.includes(k.kind)) continue;
-      const act = L.has(id), label = id.startsWith('name'); if (id.startsWith('src-')) { prop(hot, id, r, k); continue; } if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
+      const act = L.has(id), label = id.startsWith('name'); if (id.startsWith('src-')) { prop(hot, id, r, k, L); continue; } if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
       const [, i, j] = id.split('-'), c = r.c || (id.startsWith('stone') ? k.rows[+i][+j] : id.startsWith('cloth') ? id.slice(6) : null);
       const on = id.startsWith('stone') ? k.picks[+i] === +j : id.startsWith('plank') ? !!k.on?.includes(+id.slice(6)) : k.choice === c && id.startsWith('cloth');
       const name = id.startsWith('plank') ? t('tag.plank', { color: uc(R.BASIC[+id.slice(6)]) }) : uc(c);
@@ -160,12 +118,17 @@
       el(b, 'i', 'tag', name); if (after) b.classList.add('after');
     }
   }
-  // Prizma düzeneğinin parçaları adlarıyla yazılır: fener, süzgeç camları, prizma.
-  function prop(hot, id, r, k) {
-    const glass = k.mode === 'filter' ? (k.choice && k.choice !== 'yok' ? [k.choice] : []) : k.filters;
-    const name = id === 'src-prism' ? t('tag.prism') : id === 'src-lamp' ? t('chip.fener', { color: uc(k.lamp) }) : glass.length ? t('tag.glass', { color: list(glass) }) : '';
+  // Prizma düzeneğinin parçaları adlarıyla yazılır: fener, süzgeç camı, prizma.
+  // Bir rengin ışığının nerede kaldığı sorulurken bu parçalar düğmedir: cevap nesneye dokunarak verilir.
+  function prop(hot, id, r, k, L) {
+    const glass = k.mode === 'choose' ? (k.choice && k.choice !== 'yok' ? [k.choice] : []) : k.filters;
+    const name = id === 'src-prism' ? t('tag.prism') : id === 'src-lamp' ? (k.lamp ? t('chip.fener', { color: uc(k.lamp) }) : t('tag.lamp.none')) : glass.length ? t('tag.glass', { color: uc(glass[0]) }) : '';
     if (!name) return;
-    const b = el(hot, 'span', 'spot still src'); Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${r.y - r.h / 2}px`, width: `${r.w}px`, height: `${r.h}px` }); el(b, 'i', 'tag', name);
+    const where = { 'src-lamp': 'lamp', 'src-prism': 'prism', 'src-glass0': 'glass' }[id], act = !!k.lost && L.has('lost-' + where);
+    const b = act ? btn(hot, 'lost-' + where, undefined, 'spot src ask' + (k.why === where ? ' on' : '')) : el(hot, 'span', 'spot still src');
+    if (act) { b.setAttribute('aria-pressed', String(k.why === where)); b.setAttribute('aria-label', t('lost.tap', { Lost: uc(k.lost), where: name })); }
+    // Dokunma alanı nesnenin kendisini de kapsar: fener ve prizma etiketinin üstünde, cam etiketinin altındadır.
+    const h = act ? r.h + 80 : r.h, top = !act ? r.y - r.h / 2 : where === 'glass' ? r.y - r.h / 2 : r.y + r.h / 2 - h; Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${top}px`, width: `${r.w}px`, height: `${h}px` }); el(b, 'i', 'tag', name);
   }
   // Etiket taşların dışında durur, ince bir çizgiyle gösterdiği taşa bağlanır: ne taşı ne Pırıl'ı örter.
   function mark(hot, spots, k, r) {
@@ -246,8 +209,8 @@
     }
   }
   const lampIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 9q7-11 14 0" fill="none" stroke="#f0c56a" stroke-width="4"/><rect x="10" y="10" width="28" height="7" rx="3" fill="#d9a441"/><rect x="13" y="18" width="22" height="28" rx="9" fill="${D.paintOf(c)}"/><rect x="9" y="47" width="30" height="8" rx="3" fill="#d9a441"/></svg>`;
-  // Süzgeç camı renksiz çizilir; hangi ışığı tuttuğu üstündeki çarpılı renk noktasından okunur.
-  const glassIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="8" y="6" width="32" height="48" rx="6" fill="#cfe6ff55" stroke="#dbe9ff" stroke-width="3"/>${c === 'yok' ? '<path d="M14 48L34 12" stroke="#dbe9ff" stroke-width="3"/>' : `<circle cx="24" cy="30" r="11" fill="${D.paintOf(c)}"/><path d="M14 20l20 20M34 20L14 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
+  // Süzgeç camı geçirdiği renktedir: kırmızı cam kırmızı görünür.
+  const glassIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="8" y="6" width="32" height="48" rx="6" fill="${c === 'yok' ? '#cfe6ff33' : D.paintOf(c)}" stroke="#fff" stroke-width="3"/>${c === 'yok' ? '<path d="M14 48L34 12" stroke="#dbe9ff" stroke-width="3"/>' : '<path d="M16 16v18" stroke="#fff9" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
   // Gece notu: karanlıkta görülen ne ise taşın yanında yazar.
   const chip = (p, label, seenAs, surface) => { const c = el(p, 'span', 'chip'), i = el(c, 'i'); i.style.background = D.paintOf(surface); el(c, 'span', '', cap(label)); const v = el(c, 'b', seenAs === 'siyah' ? 'dark' : '', uc(seenAs)); v.style.setProperty('--c', D.paintOf(seenAs)); };
   // Yol kartları: gece notu ya da sıra sıra değişen fener ve istek.
@@ -271,9 +234,18 @@
     if (R.ROWS.includes(k.kind)) drawRack(el(row, 'div', 'rack'));
     else if (k.kind === 'rays') { if (asList) {
       const box = el(row, 'div', 'workshop'); D.RAY.forEach(([c, name], i) => { const line = el(box, 'div', 'ray'); line.style.setProperty('--c', c); el(line, 'b', '', t('ray.name', { Color: uc(name) })); for (const v of [1, 0]) { const b = btn(line, `ray-${i}-${v}`, t(v ? 'ray.back' : 'ray.in'), k.rays[i] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(k.rays[i] === v)); } });
-    } } else if (k.kind === 'prism') { if (k.mode === 'filter') {
-      const box = el(row, 'div', 'choices glasses'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `glass-${c}`, undefined, on ? 'on' : ''); b.innerHTML = glassIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })); }
-    } } else if (!['path', 'ice'].includes(k.kind)) {
+    } } else if (k.kind === 'prism') {
+      if (k.mode === 'choose') {
+        // Bozuk parça yerinde durur ama seçilemez: neden seçilemediği üstünde yazar.
+        const pickRow = (cls, ids, all, chosenId, icon, label) => { const box = el(row, 'div', 'choices ' + cls); for (const c of all) { const ok = ids.includes(c), on = chosenId === c; if (!ok) { const d = el(box, 'span', 'broken'); d.innerHTML = icon(c); el(d, 'span', '', t('ui.broken')); d.setAttribute('aria-label', `${label(c)}: ${t('ui.broken')}`); continue; } const b = btn(box, `${cls === 'lamps' ? 'source' : 'glass'}-${c}`, undefined, on ? 'on' : ''); b.innerHTML = icon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', label(c)); } };
+        const lampName = (c) => t('chip.fener', { color: uc(c) });
+        if (k.lamps.length > 1) pickRow('lamps', k.lamps, ['kirmizi', 'yesil', 'mavi', 'beyaz'], k.lamp, lampIcon, lampName);
+        pickRow('glasses', k.options, ['yok', ...R.BASIC], k.choice, glassIcon, (c) => (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })));
+      } else {
+        if (k.lost) el(row, 'p', 'ask-lost', t(k.why ? 'cue.lost.set' : 'cue.lost', { Lost: uc(k.lost), where: k.why ? t('where.' + k.why) : '' }));
+        const b = btn(el(row, 'div', 'choices'), 'plank-none', t('ui.none'), k.none ? 'on' : ''); b.setAttribute('aria-pressed', String(!!k.none));
+      }
+    } else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
     const go = el(row, 'div', 'go'); if (onObject && k.kind === 'rays') { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
@@ -366,13 +338,12 @@
     // Koşu yavaş aktıysa hafif görüntüye koşu bittikten sonra, geçitte geçilir.
     if (tooSlow && !lite) { tooSlow = false; lite = true; await open3d(); say(t('ui.autolite')); } }
 
-  // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan yanar; şenlik fenerine katılır, puan sayılmaz.
+  // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan parlar; toplanan şenlik fenerine katılır, puan sayılmaz.
   const runLamp = () => ['kirmizi', 'yesil', 'mavi'][(K.S.ti + K.S.li) % 3];
-  function pickFlower(x, y) {
-    const lamp = runLamp(), c = world.tapFlower(x, y, (s) => R.seen(s, lamp)); if (!c) return false;
-    const lit = R.seen(c, lamp); if (lit) { (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); save(); chime.ok(); } else chime.tap();
+  function onFlower(c, lit) {
+    const lamp = runLamp();
+    if (lit) { seeds += 1; (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); $('seeds').textContent = `✦ ${seeds}`; sound?.gem(seeds); save(); }
     if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : c === 'siyah' ? 'flower.black' : 'flower.dark', { Surface: uc(c), surface: lc(c), lamp: lc(lamp) }), true); }
-    return true;
   }
 
   // ---- ses
@@ -408,7 +379,7 @@
     if (jumped) { sound?.jump(); act('hop', () => world.step(S, shine).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S, compare).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
-    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); return world.travel(S); });
+    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); world.onFlower = onFlower; return world.travel(S); });
     else { chime.tap(); world.show(S); refresh(); }
   });
   document.addEventListener('click', (e) => {
@@ -432,11 +403,27 @@
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
   });
+  // Fener sürüklenerek de asılır: askıdan tut, sıraya ya da direğe bırak. Dokunarak asmak da sürer.
+  let carry = null;
+  const drop = () => { carry?.ghost?.remove(); carry = null; };
+  document.addEventListener('pointerdown', (e) => { const b = e.target.closest?.('[data-take]'); if (b) carry = { c: b.dataset.take, x: e.clientX, y: e.clientY, ghost: null }; });
+  addEventListener('pointermove', (e) => {
+    if (!carry) return;
+    if (!carry.ghost) { if (Math.hypot(e.clientX - carry.x, e.clientY - carry.y) < 14) return; carry.ghost = el(document.body, 'span', 'held-lamp ghost'); carry.ghost.innerHTML = lampIcon(carry.c); }
+    Object.assign(carry.ghost.style, { left: `${e.clientX - 40}px`, top: `${e.clientY - 90}px` });
+  });
+  addEventListener('pointerup', (e) => {
+    if (!carry?.ghost) return drop();
+    const at = document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.('[data-hang]')).find(Boolean), c = carry.c; drop();
+    const id = at ? `pick-${at.dataset.hang}-${c}` : null; hand = aim = null;
+    if (id && legal().has(id)) api.step(id); else refresh();
+  });
+  addEventListener('pointercancel', drop);
   // Koşarken sürükle: şerit değiştir; dokun: zıpla.
   let drag = null; const stage = $('world');
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, moved: 0 }; });
   addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 6.5 / innerWidth); });
-  addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && !pickFlower(e.clientX, e.clientY) && world.hop()) sound?.jump(); drag = null; });
+  addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });
   addEventListener('pointerdown', () => { if (sound && !sound.on) { sound.on = true; sound.unlock(); sound.start(); } startMusic(); }, { capture: true });
 
@@ -451,12 +438,12 @@
     try {
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
       if (!sound) { sound = createSound(); makeMusic = createMusic; if (muted) sound.toggle(false); }
-      world = await createWorld({ canvas: $('stage'), lite, reduced, onGem: () => { seeds += 1; $('seeds').textContent = `✦ ${seeds}`; sound.gem(seeds); }, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; } });
+      world = await createWorld({ canvas: $('stage'), lite, reduced, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; } });
       document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
     } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
-  const restore = (s) => { if (s && s.v === 2 && R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); };
+  const restore = (s) => { if (s && s.v === 3 && R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };
   bridge.on('init', (p) => { hush(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); jump(p.startLevelId); });
   bridge.on('start', (p) => jump(p.levelId));

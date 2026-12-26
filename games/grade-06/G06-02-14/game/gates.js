@@ -89,24 +89,26 @@ export function makeGates(paint) {
     const edges = mesh('prism-edge', 'glow', (f) => { for (const z of [-.35, .35]) f.stroke([...tri, tri[0]].map(([x, y]) => [x, y, z, .06]), 0xdcefff, { sides: 8 }); for (const [x, y] of tri) f.stroke([[x, y, -.35, .06], [x, y, .35, .06]], 0xdcefff, { sides: 8 }); });
     const post = (x, h) => put(mesh('post-' + h, 'wood', (f) => f.stroke([[0, -.2, 0, .16], [0, h * .5, 0, .11], [0, h, 0, .13]], 0x9a7350, { sides: 8 })), mid, x, 0);
     for (const o of [body, edges]) { put(o, mid, X.prism, UP); o.rotation.y = yaw; g.add(o); }
-    const lamp = put(mesh('source-' + task.lamp, 'glow', (f) => { f.oval([0, 0, 0], [.46, .5, .46], mix(R.passes(task.lamp, [])), 0, 20); f.oval([0, .52, 0], [.26, .09, .26], 0xf0c56a, 0, 12); f.oval([0, -.52, 0], [.2, .08, .2], 0xf0c56a, 0, 12); }), mid, X.lamp, UP);
-    g.add(lamp, post(X.lamp, .6), post(X.prism, .45));
+    // Fenerin rengi seçilen geçitte değişir: her renk için ayrı gövde; seçilmeden fener sönüktür.
+    const bulbs = ['siyah', 'kirmizi', 'yesil', 'mavi', 'beyaz'].map((c) => { const o = put(mesh('source-' + c, 'glow', (f) => { f.oval([0, 0, 0], [.46, .5, .46], c === 'siyah' ? 0x4a4560 : mix(R.passes(c, [])), 0, 20); f.oval([0, .52, 0], [.26, .09, .26], 0xf0c56a, 0, 12); f.oval([0, -.52, 0], [.2, .08, .2], 0xf0c56a, 0, 12); }), mid, X.lamp, UP); o.userData.c = c; g.add(o); return o; });
+    g.add(post(X.lamp, .6), post(X.prism, .45));
     spots['src-lamp'] = { p: at(mid - 1.35, X.lamp, .5), w: 1.6, d: .7 }; spots['src-prism'] = { p: at(mid - 1.75, X.prism + .2, .5), w: 1.6, d: .7 };
-    const count = task.mode === 'filter' ? 1 : task.filters.length, xs = count > 1 ? [-3.85, -3.05] : [-3.4];
+    const count = task.mode === 'choose' ? 1 : task.filters.length, xs = count > 1 ? [-3.85, -3.05] : [-3.4];
     if (count) spots['src-glass0'] = { p: at(mid + 1.75, -3.45, 1.2), w: 1.6, d: .7 };
-    const pane = (c, x) => { const m = put(mesh('pane-' + c, 'glass', (f) => box(f, 0, 0, 0, .07, .85, .5, 0xffffff)), mid, x, UP); const frame = put(mesh('frame-' + c, 'glow', (f) => { for (const e of [-1, 1]) { f.stroke([[0, e * .85, -.5, .05], [0, e * .85, .5, .05]], 0xdcefff, { sides: 6 }); f.stroke([[0, -.85, e * .5, .05], [0, .85, e * .5, .05]], 0xdcefff, { sides: 6 }); } f.oval([0, 1.15, 0], [.22, .22, .22], mix([c]), 0, 12); for (const e of [-1, 1]) f.stroke([[.24, 1.15 - .2, -.2 * e, .045], [.24, 1.15 + .2, .2 * e, .045]], 0xffffff, { sides: 5 }); }), mid, x, UP); frame.rotation.y = m.rotation.y = yaw; return [m, frame]; };
+    const pane = (c, x) => { const m = put(mesh('pane-' + c, 'glow', (f) => box(f, 0, 0, 0, .07, .85, .5, HEX[c])), mid, x, UP); const frame = put(mesh('frame-' + c, 'glow', (f) => { for (const e of [-1, 1]) { f.stroke([[0, e * .85, -.5, .05], [0, e * .85, .5, .05]], 0xdcefff, { sides: 6 }); f.stroke([[0, -.85, e * .5, .05], [0, .85, e * .5, .05]], 0xdcefff, { sides: 6 }); } f.oval([0, 1.15, 0], [.22, .22, .22], mix([c]), 0, 12); }), mid, x, UP); frame.rotation.y = m.rotation.y = yaw; return [m, frame]; };
     let lights = [];
     // filters: yoldaki camlar; lit: ışık yakıldı mı; open: yakılmadan önce ışık prizmaya kadar görünsün mü.
-    parts.light = (filters, lit, open = false) => {
+    parts.light = (source, filters, lit, open = false) => {
       lights.forEach((o) => g.remove(o)); lights = [];
+      bulbs.forEach((o) => { o.visible = o.userData.c === source; });
       const slots = [X.lamp + .45, ...filters.map((_, i) => xs[i]), X.prism - .45], upto = lit || open || !filters.length ? slots.length - 1 : 1;
       filters.forEach((c, i) => lights.push(...pane(c, xs[i])));
-      for (let i = 0; i < upto; i++) { const cs = R.passes(task.lamp, filters.slice(0, i)); if (cs.length) lights.push(beam(at(mid, slots[i], UP), at(mid, slots[i + 1], UP), mix(cs), .26)); }
-      const out = lit ? R.passes(task.lamp, filters) : [];
+      for (let i = 0; i < upto; i++) { const cs = R.passes(source, filters.slice(0, i)); if (cs.length) lights.push(beam(at(mid, slots[i], UP), at(mid, slots[i + 1], UP), mix(cs), .26)); }
+      const out = lit ? R.passes(source, filters) : [];
       R.BASIC.forEach((c, i) => { const on = out.includes(c), p = parts.planks[i]; p.on.visible = on; p.off.visible = !on; p.rim.visible = !on; if (on) lights.push(beam(at(mid, X.prism + .45, UP), at(st + 1.7 + i * 2.6, X.plank - HALF, .12), BEAM[i], .2)); });
       lights.forEach((o) => g.add(o));
     };
-    parts.light(task.mode === 'filter' ? [] : task.filters, false, task.mode === 'filter');
+    parts.light(task.lamp || 'siyah', task.filters, false);
   }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
   function build(task, st) {

@@ -20,7 +20,7 @@ Koş → geçitte dur → ışığı düşün → **zıpla** ya da kur → fener
 | Gizlen-görün yolu (transfer) | Fener her sırada değişir; kimi sırada Pırıl'ı gizleyen, kimi sırada gösteren taşa zıplar (Masalcı Baykuş bakar) | FB.6.4.6 |
 | Fener seçimi | Bütün taşları gösteren ya da yalnız bir rengi karanlıkta bırakan feneri bulur | FB.6.4.6 |
 | Taş ustası | Bir taşın hangi ışığı yansıtıp soğuracağını kurar; bağımsız bölümde iki fenerdeki görünüşünden çıkarır | FB.6.4.4, 6.4.6 |
-| Prizma düzeneği (fener → süzgeç camı → prizma → kalaslar) | Rehberli: beyaz ışıktan (kimi kez bir cam tuttuktan sonra) hangi kalaslara ışık düşeceğine dokunur. Bağımsız: istenen kalaslar için fenerin önüne konacak camı seçer. Transfer: iki cam ya da tek renkli fener + cam. Cevap renk adını kopyalamaktan değil, ışığın içindekilerden camın tuttuğunu çıkarmaktan gelir; prizma renk eklemez | FB.6.4.5 |
+| Prizma düzeneği (fener → süzgeç camı → prizma → kalaslar) | Rehberli: beyaz fenerin önündeki camla hangi kalasın yanacağını dokunarak söyler, sonra yanmayan bir rengin ışığının nerede kaldığını nesneye (fener, cam, prizma) dokunarak gösterir. Bağımsız: istenen köprü için fener ve camı birlikte seçer; bir parça bozuktur. Transfer: fener beyaz ya da başka renktedir; kalasları ve kayıp ışığın yerini birlikte bulur | FB.6.4.5, 6.4.6 |
 | Buz | Hangi örtünün altındaki buzun en çok, en az ya da orta derecede eriyeceğini bilir | FB.6.4.4 |
 | Gece notu (ters) | İki taşın görünüşünden yanan feneri çıkarır | FB.6.4.6 |
 | Tabela (rehberli) | Her ok için yazılan isteğe (kapkara, kaybolsun, kendi rengi) uyan feneri seçer | FB.6.4.6 |
@@ -35,7 +35,7 @@ Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletal�
 1. **Işık geri dönerse görünür** (örnek): beyaz ışıkta yol, taş ustası, kırmızı ışıkta yol; adım adım anlatım.
 2. **Fenerin sırları** (rehberli): fener, yol, prizma, buz, gizlen-görün yolu, tabela (6 geçit). Üç ipucu.
 3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, prizmaya cam seçme, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
-4. **Yeni durumlar** (transfer): iki camlı prizma, gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
+4. **Yeni durumlar** (transfer): camlı prizma (kalas ve kayıp ışığın yeri), gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
 
 Tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya da "Tekrar çalış" seçilir. Ceza, can ve süre yoktur.
 
@@ -47,6 +47,24 @@ Her geçilen geçit bir **şenlik feneri** yakar (sol üstte sayılır). Koşuda
 ## Yanlış karar
 Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür geçitlerde Pırıl geçidin önünde bekler. Neden, çizimle ve sözle yandaki kartta gösterilir; kart sahnedeki kanıtı örtmez. Örnek ve rehberli bölümlerde yalnız yanlış sıranın taşları karışır, geçilen sıralar korunur. Bağımsız ve transfer bölümlerinde aynı konudan farklı verili yeni bir geçit gelir.
 
+## Süzgeç camı: doğruluk tablosu
+Kural: renkli süzgeç camı **yalnız kendi rengindeki ışığı geçirir**, öbürlerini soğurur. Prizma renk eklemez. Bir renk kalasa ancak fenerde varsa ve yoldaki cam o renkteyse ulaşır. (K kırmızı, Y yeşil, M mavi; tabloda yanan kalaslar.)
+
+| Fener \\ cam | Camsız | K cam | Y cam | M cam |
+|---|---|---|---|---|
+| Beyaz | K, Y, M | K | Y | M |
+| Kırmızı | K | K | yok | yok |
+| Yeşil | Y | yok | Y | yok |
+| Mavi | M | yok | yok | M |
+
+Art arda iki cam: aynı renktelerse tek cam gibi davranır; farklı renktelerse hiçbir ışık geçmez (oyunda iki camlı geçit yoktur). İstenebilecek köprüler yalnız üç kalas, tek kalas ya da hiçbiridir; iki kalaslı hedef yoktur.
+
+Yanmayan bir rengin ışığı: fenerde yoksa **fenerde** kalmıştır (hiç çıkmadı), fenerde varsa **camda** kalmıştır (soğuruldu). Prizma ışık soğurmaz; "prizma" seçeneği her zaman yanlıştır.
+
+Seçmeli geçit (bağımsız), 9 görev: istenen renk k için "k feneri bozuk" (cevap: beyaz fener + k cam), "k camı kırık" (cevap: k fener, camsız), "yalnız k feneri çalışıyor, köprü karanlık kalsın" (cevap: k dışındaki iki camdan biri).
+
+Transfer geçidi: cam her zaman vardır ve cevap (kalaslar + kayıp ışığın yeri) camsız durumdan farklıdır; fener rengi değişince de değişir. Olasılıklar: beyaz fener %40 (tek kalas, kayıp ışık camda), başka renk fener %60 (karanlık köprü; kayıp ışık %20 camda, %40 fenerde).
+
 ## Bilimsel sınırlar
 - Taşların boyası tek rengi yansıtacak biçimde idealleştirildi. Oyun bunu söyler: gerçek boyalar biraz başka ışık da yansıtır.
 - Boya karıştırmak ile ışık karıştırmak ayrı şeylerdir; oyunda boya karıştırılmaz.
@@ -54,14 +72,14 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 - Buz geçidinde örtüler aynı kumaş, aynı kalınlık ve aynı ışıktadır; yalnız renkleri farklıdır.
 
 ## Rahatlık
-Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Efekt ve müzik için ayrı düğme, sesli okuma için ayrı düğme, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
+Süre yok. Koşu çiçekleri isteğe bağlıdır, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Efekt ve müzik için ayrı düğme, sesli okuma için ayrı düğme, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
 
 ## Seçim nesnenin üstünde
 Not, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; seçilen fener ya da renk o nesnenin yanında görünür. Işık (taş ustası) geçidinde "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
 Gece notu ve tabela geçitlerinde tablo yoktur: gece hatırası taşın üstünde, okun istenen hâli tabelanın üstünde yazar. Çocuk Pırıl’ın askısından bir fener alır (kırmızı, yeşil, mavi, beyaz), bir gecenin taşlarına tutar ya da tabela direğine asar; onaydan önce hiçbir şey değişmez. “Fenerleri yak” deyince her sıra ve her tabela kendi fenerinde görünür, kartlara ✓ / ✗ düşer. İki fener aynı anda gösterildiği için sahnenin ışığı renksiz alacakaranlıktır; her gece sırasının taşları ve her tabela kendi fenerindeki rengine boyanır, sıranın yanında fenerin adı yazar. Doğru da yanlış da olsa sonuçta iki satır birden doğru görünür. Yol taşında ışık cümlesi ve oklar `draw.js` içindeki `verdict(yüzey, fener)` işlevinden çıkar; fener seçilen taşın üstüne uçar, ışığı başka taşın üstünden geçmez.
 
 ## Koşu çiçekleri ve gece sonucu
-Üç boyutlu koşuda yol kıyısındaki fener çiçeklerine dokunulabilir: yalnız o anki fenerin ışığını yansıtan çiçek o renkte yanar ve şenlik fenerine katılır; soğuran sönük kalır. Süre, engel, puan ve ustalık kaydı yoktur; sade görünümde koşu ve çiçek yoktur. Gizlen-görün yolundan sonra her zıplama kendi fenerinde yeniden gösterilir: etiket yalnız o an gösterilen taşın yanında durur, bütün sıralar sonuç kartında yazar; "Zıplamaları izle" yeniden oynatır. Koşuda fener tutulan çiçek o ışıkta görüneceği gibi olur: yansıtırsa yanar, soğurursa kararır.
+Üç boyutlu koşuda üç şeritte sıra sıra çiçekler gündüz renginde durur (en çok üç sıra). Pırıl’ın feneri yaklaşınca ışığı yansıtan çiçek parlar, soğuran kararır. Her sırada yalnız biri parlar (fener renginde ya da beyaz olan); çocuk yaklaşırken onu seçip şeridine geçerek toplar. Koşu çiçek sıraları sürerken yavaşlar. Toplanan çiçek şenlik fenerine katılır. Süre, engel, ceza, puan ve ustalık kaydı yoktur; az hareket ayarında ve sade görünümde koşu yoktur, yani bu kararlar orada oynanmaz. Gizlen-görün yolundan sonra her zıplama kendi fenerinde yeniden gösterilir: etiket yalnız o an gösterilen taşın yanında durur, bütün sıralar sonuç kartında yazar; "Zıplamaları izle" yeniden oynatır.
 
 ## Geçit görüşü
 
