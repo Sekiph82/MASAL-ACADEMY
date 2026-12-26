@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-26T08:24:31.748Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-26T08:24:31.870Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.module.js",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.core.js",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "basil.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "334a00d5a15ca9bc6dc5767da843a4ce739a176852a25619750a5774875586c6",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "basil-dry.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "5acd2a4d2e81684f5b7d53fc4dccbb44616d6666d27450c5e8c161f564e7d6c6",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "basil-wet.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "b4bb10451a955091621139d249a34c7fe7f72dbdbbc2649fad20757314f79939",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "nermin.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "a59ca2ee7ee03ea07d42ea943e17da13f58367cab6754f46c99304d97331405e",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dede.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "2dd8e1cb75374b49df03b771a76f38f7aafae549f867d37985a85dd92c288356",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dede-sit.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "43e36587f6bec18663f6c76c33d4d9e902d34bc3fb99f182c4b03ac19135f516",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dede-fall.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "24b5963c87f1431a3b3c76d68973d80a3f0184aa4aa2f4b1d2b9fe83477d6abc",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "elif.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "f480a77ffeda7fc5077bf49044c2af0e4eca7039fb80a167932d5d9de5a1521a",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "sevda.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "c44271d6e1750adea27957400ab4c5d26fccbba5a8c0cff322e35596a2c6693b",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "sevda-walk.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "b705e01834ac1c4ec722bad5c9a6a89d2b15cc630685443319300ff41b9e2657",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "cemal.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "f2012d5802350a3275f38e9a9b7000aaa43e3d6d94037f100acd42d46c19f2de",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "efe.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "ff0562be348ec45ccdcbe3db4b3707cef612a73a04909ff89df7637ca6eaffde",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bin.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "04404de677254554c53191eb31681c2c4b74204a0fc0e6b3299c32f6a6076f2f",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bin-full.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "93f7d8cfc13f0e1ac56546e0a090b45536e57b8b9a78905db79f8f3612522d99",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bus.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "5c9f1bfa8bd3c90b842b9b0c0d3b52b719ac71e3d2d90be5bd43f167df8f85cb",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "truck.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d47c729dafb9b50e30a793ea0148dcfdaea6f48b1efa46faa4440d357a91c933",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "skeleton.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "38637599036a9fc71dbb493ea61ff6c7a27001e51b8f0cf10f623d15a6ccff6a",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dino.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "b51caf02ff362546b75fff0ca809e17e72510949edf8195361681d381f6e65cb",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "cow.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d685fa2051314ece90caf5ec47a8912945be28953a393fd6dce29e4f79686e6c",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "hatice.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "9217dd8450e08a42772f8532d085de62e2b93bbcd4651ac54ec6c38778112a6b",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "vet.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d5496cb0c51d5ead398a0a2c7f90723ea100aaa80238c354ac14155f9d77da6b",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "cat.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "dd1e1b19e00ce1822ddb80b1cf4c467b5cf2c7ae5f4c661e260edafb1d2ddf41",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "guide.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "44b6f00da4d5687ff3086b1d2d4c48f45e81565acc09f0dc0bd6edc6a113d905",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bench.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "2a2fac36d313c1e2d51077aedd59ad416e0a3d44d4e622a313cb89a5096d20cc",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-balcony.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-balcony.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "edb87078402c13a04e9d993e2336e15e8bda7ad9c1c60b902651a3defc142beb",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-bench.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-bench.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "c8e673b00d2a2ca30ac8a210f2a4d49c0721a82db4f1427aada41485b5fed6b7",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-field.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-field.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "04fa776addac1ef73b91886c631401e3cac3630a1acba42d84d1adbd677c34ac",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-home.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-home.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "5d25117c788d3762937787a3518b719757b4ce2cb12d6cddfae0c5417835dc86",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-museum.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-museum.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "41594409865d552f64cdd1fd6cb2c06e57716de9196eca5594f62b2300df4ae4",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-school.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-school.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "4194ef6f7032a7602b962823280a931b9f866defd00dac04d06d88383c2e946e",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-stop.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-stop.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "9abfed727d6ed0c26228a0b3dbef0919614d73d16dcf3aa6995776a51db84977",
+        "at": "2026-12-26"
+      }
+    }
+  ]
+}

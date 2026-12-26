@@ -1,0 +1,146 @@
+// Gerçek dokunuş ve sürüklemeyle baştan sona oynar, ekran alır ve düzeni ölçer.
+// bash sira.sh browser node games/grade-06/G06-07-01/qa/shots.mjs <1400x876|1280x560|2d|876x1400> [tohum] [ilk-iş] [son-iş]
+// İşler 0–7; uzun koşular 5 dakikayı aşmasın diye parçalanır.
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, sep } from 'node:path';
+
+const dir = join(import.meta.dirname, '../game'), out = join(import.meta.dirname, 'shots');
+mkdirSync(out, { recursive: true });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const server = createServer((req, res) => {
+  const p = join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!p.startsWith(dir + sep) || !existsSync(p) || statSync(p).isDirectory()) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'Content-Type': (MIME[extname(p)] || 'application/octet-stream') + '; charset=utf-8' }); res.end(readFileSync(p));
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const mode = process.argv[2] || '1400x876', seed = Number(process.argv[3]) || 3;
+const [width, height] = (mode === '2d' ? '1280x560' : mode).split('x').map(Number);
+const from = Number(process.argv[4]) || 0, to = process.argv[5] === undefined ? 7 : Number(process.argv[5]);
+const url = `http://127.0.0.1:${server.address().port}/index.html?seed=${seed}&fast=1${mode === '2d' ? '&no3d=1' : ''}`;
+// Sahnede gösterilecek öğretici yanlışlar (iş → parça değişiklikleri).
+const WRONG = {
+  T1: [{ algilayici: 'isi' }, { cikti: 'hoparlor' }],
+  T2: [{ baglanti: 'kisa' }, { cikti: 'lamba' }],
+  T3: [{ beyin: 'kural' }, { govde: 'kutu' }],
+  T4: [{ beyin: 'kural' }, { algilayici: 'mesafe' }, { cikti: 'ekran' }],
+  T5: [{ guc: 'gunes' }, { baglanti: 'kisa' }],
+  T6: [{ govde: 'baslik', cikti: 'vr' }, { algilayici: 'hareket' }],
+  T7: [{ hafiza: 'kart' }, { guc: 'pilk' }, { govde: 'kutu' }],
+};
+const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const problems = [], errors = [];
+try {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'tr-TR' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
+  await page.goto(url);
+  await page.waitForFunction(() => window.__GA__ && document.fonts.status === 'loaded');
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const center = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const dragTo = async (from, to, mid) => { const [a, b] = [await center(from), await center(to)]; await touch('touchStart', ...a); await touch('touchMove', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); await touch('touchMove', ...b); if (mid) await mid(); await touch('touchEnd'); await page.waitForTimeout(120); };
+  const st = () => page.evaluate(() => { const S = window.__GA__.state(); return { id: window.GAME_RULES.JOBS[S.ti].id, ti: S.ti, step: S.step, done: S.done, build: S.build, bay: S.bay }; });
+  const tap = (id) => page.locator(`[data-ga-action="${id}"]`).first().tap();
+  const check = async (at) => {
+    const bad = await page.evaluate(() => {
+      const out = [];
+      for (const b of document.querySelectorAll('button')) {
+        if (!b.offsetWidth || b.disabled || b.closest('[hidden]')) continue;
+        const r = b.getBoundingClientRect(), id = b.dataset.gaAction || b.dataset.info || b.id || b.textContent.slice(0, 30);
+        if (r.width < 47.5 || r.height < 47.5) out.push(`küçük ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        const scroller = b.closest('.log, .end, .intro');
+        if (!scroller) {
+          if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
+          else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
+        }
+      }
+      for (const e of document.querySelectorAll('.cell, .board, .tray, #brief, .log, .intro, .end, .item, .stand, .visitor, .concept, #talk, #bar, .traybar, .phone, .caption')) {
+        if (!e.offsetWidth) continue;
+        if (e.scrollHeight > e.clientHeight + 2) out.push(`taşıyor (dikey) ${e.className || e.id} ${e.scrollHeight - e.clientHeight}`);
+        if (e.scrollWidth > e.clientWidth + 2) out.push(`taşıyor (yatay) ${e.className || e.id} ${e.scrollWidth - e.clientWidth}`);
+      }
+      for (const e of document.querySelectorAll('.log, .world, .trial, #brief, .bench')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)) out.push(`ekrandan taşan ${e.className || e.id} ${Math.round(r.right - innerWidth)}x${Math.round(r.bottom - innerHeight)}`); }
+      for (const e of document.querySelectorAll('[class*="history"]')) if (e.offsetWidth) out.push(`üstte fazladan panel ${e.className}`);
+      const world = document.querySelector('.world');
+      if (world) {
+        const w = world.getBoundingClientRect();
+        const boxes = [...world.querySelectorAll('.phone, .caption, .gadget, .say, .tablet, .actor:not(.ar), .tank, .bus, .screen, .screenview')].map((e) => [e.dataset.actor || e.className, e.getBoundingClientRect()]);
+        for (const [n, r] of boxes) if (r.left < w.left - 2 || r.right > w.right + 2 || r.top < w.top - 2 || r.bottom > w.bottom + 2) out.push(`dünyadan taşan ${n}`);
+        for (const [n, a] of boxes) for (const [m, b] of boxes) {
+          if (n >= m || !/phone|caption|say|screen/.test(n + m)) continue;
+          const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (x > 6 && y > 6 && !(/say|screen/.test(n + m) && /gadget|sevda|bench/.test(n + m))) out.push(`dünyada çakışma ${n} / ${m} ${Math.round(x)}x${Math.round(y)}`);
+        }
+      }
+      return [...new Set(out)];
+    });
+    for (const b of bad) problems.push(`${at}: ${b}`);
+  };
+  const shot = async (n) => { await page.waitForTimeout(900); await check(n); await page.screenshot({ path: join(out, `${mode}-${n}.png`) }); };
+  const setParts = async (parts, useDrag) => {
+    for (const [slot, m] of Object.entries(parts)) {
+      const s = await st();
+      if (s.build[slot] === m) continue;
+      if (s.bay !== slot) await tap('bay-' + slot);
+      if (useDrag) await dragTo(`[data-ga-action="put-${m}"]`, `[data-ga-action="bay-${slot}"]`);
+      else await tap('put-' + m);
+      const now = await st();
+      if (now.build[slot] !== m) throw new Error(`${now.id}: ${m} takılmadı (${useDrag ? 'sürükleme' : 'dokunma'})`);
+    }
+  };
+  if (!from) await shot('00-giris');
+  await tap('start');
+  // Önceki işleri hızla geç.
+  await page.evaluate((ti) => { while (window.__GA__.state().ti < ti) window.__GA__.step([...window.GAME_RULES.goodActions(window.__GA__.state())][0]); }, from);
+  for (let n = from; n <= Math.min(to, 6); n++) {
+    const s = await st(), k = s.id;
+    const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); return { open: q.open, sol: R.solutions(q)[0] }; }, k);
+    const sol = Object.fromEntries(info.open.map((o) => [o, info.sol[o]]));
+    await shot(`${k}-1-bos`);
+    let w = 0;
+    for (const change of WRONG[k]) {
+      await setParts({ ...sol, ...change }, n === 1);
+      if (w === 0) await shot(`${k}-2-kurulu`);
+      await tap('test');
+      const res = await page.evaluate(() => window.__GA__.state().res);
+      if (res.ok) problems.push(`${k}: yanlış kurulum geçti ${JSON.stringify(change)}`);
+      await shot(`${k}-3-yanlis${++w}-${res.err}`);
+      await tap('fix');
+    }
+    await setParts(sol, false);
+    await tap('test');
+    await shot(`${k}-4-dogru`);
+    if (await page.locator('[data-view="1"]').count()) { await page.locator('[data-view="1"]').tap(); await shot(`${k}-5-an2`); }
+    await tap('deliver');
+    await shot(`${k}-6-fuar`);
+    const areas = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())]);
+    const wrongArea = await page.evaluate((ok) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('area-') && !ok.includes(x)), areas);
+    await tap(wrongArea);
+    await check(`${k} yanlış alan`);
+    await dragTo('.hand', `[data-ga-action="${areas[0]}"]`);
+    if ((await st()).step !== 'placed') problems.push(`${k}: cihaz sürüklenerek standa bırakılamadı`);
+    if (n === 0) await shot(`${k}-7-yerlesti`);
+    await tap('next');
+  }
+  if (to >= 7) {
+  await shot('T8-1-ziyaretci');
+  for (let v = 0; v < 5; v++) {
+    const good = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())]);
+    if (v < 2) {
+      const wrong = await page.evaluate((ok) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('give-') && !ok.includes(x)), good);
+      await tap(wrong); await shot(`T8-2-yanlis${v}`);
+    }
+    await tap(good[0]);
+  }
+  await shot('T8-3-son');
+  if (!(await st()).done) problems.push('oyun bitmedi');
+  }
+  console.log(mode, 'bitti', JSON.stringify(await page.evaluate(() => window.__view.info())));
+} catch (e) { problems.push('HATA ' + e.message); }
+finally { await browser.close(); server.close(); }
+console.log(errors.length ? `SAYFA HATASI ${errors.length}\n${[...new Set(errors)].slice(0, 15).join('\n')}` : 'sayfa hatası yok');
+console.log(problems.length ? `SORUN ${problems.length}\n${[...new Set(problems)].join('\n')}` : 'yerleşim sorunu yok');

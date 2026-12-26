@@ -1,0 +1,71 @@
+{
+  "id": "G06-07-01",
+  "subjectId": "BTY",
+  "title": "Bilgisayar Toplama",
+  "topic": "Yenilikçi bilişim cihazı kur ve dene",
+  "entry": "games/G06-07-01/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 Bilişim Teknolojileri ve Yazılım öğretim programı s.69-70, BTY.6.1.1 (program PDF sha256 432a22b3…31c7, metin yerel resmî PDF'ten okundu). Parça takma değil, yenilikçi teknolojileri tanıma, günlük hayatla ilişkilendirme ve kullanım alanına göre gruplandırma. BTY.6.1.2 (gelecek) bu dilimde yok. Öğretmen onayı yok.",
+  "outcomeIds": [
+    "G6-BTY-1"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-07-01-L01",
+      "title": "İlk buluşlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BTY-1"
+      ],
+      "errorCodes": [
+        "E_MERCEK",
+        "E_GIZLI",
+        "E_PRIZ",
+        "E_PIL",
+        "E_YER",
+        "E_ALGI",
+        "E_KARAR",
+        "E_VR",
+        "E_CIKTI",
+        "E_BAG",
+        "E_MENZIL",
+        "E_HAFIZA",
+        "E_ALAN",
+        "E_KAVRAM"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_MERCEK": "G06-07-01-L01",
+    "E_GIZLI": "G06-07-01-L01",
+    "E_PRIZ": "G06-07-01-L01",
+    "E_PIL": "G06-07-01-L01",
+    "E_YER": "G06-07-01-L01",
+    "E_ALGI": "G06-07-01-L01",
+    "E_KARAR": "G06-07-01-L01",
+    "E_VR": "G06-07-01-L01",
+    "E_CIKTI": "G06-07-01-L01",
+    "E_BAG": "G06-07-01-L01",
+    "E_MENZIL": "G06-07-01-L01",
+    "E_HAFIZA": "G06-07-01-L01",
+    "E_ALAN": "G06-07-01-L01",
+    "E_KAVRAM": "G06-07-01-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter yapısı",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "three r187 (3d starter renderer-min)",
+      "ga validate"
+    ],
+    "customCodeRationale": "Modül tezgâhı ve ihtiyaç-dünya benzetimi GA örnek oyunlarında yok; kernel, stil paketi ve paket içi Three.js kullanıldı, parçalar kodla modellendi."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "MIT",
+    "LicenseRef-Codex-ImageGen"
+  ]
+}
