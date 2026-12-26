@@ -111,6 +111,25 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 @media (max-height:700px){#monitor #screen{height:calc(100% - 64px)}#monitor:has(#shelf #wave) #screen{height:calc(100% - 146px)}#monitor:has(#shelf #strip) #screen{height:calc(100% - 166px)}}
 #filmpane .tools-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #filmpane .tools-row button{white-space:nowrap}
+.bigface{flex:1;min-height:0;width:100%;object-fit:contain;animation:bob 2.6s ease-in-out infinite}
+#filmpane{justify-content:flex-start}
+#soundpane .tools-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* yakalama adımında bütün oyun penceresi dokunulur; çağrı parçaların altında durur */
+#desk #monitor.catching:has(#shelf > *) #screen{height:100%}
+#desk #monitor.catching:has(#shelf > *) #tapMe{top:auto;bottom:4px;transform:translateX(-50%);padding:8px 22px;font-size:21px}
+/* kendi oyunun: seçim çipleri ve sahnedeki yerler */
+#shelf .chips{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:nowrap}
+#shelf .chips b{display:none}
+#shelf .chips button{font-size:17px;min-height:50px;padding:0 10px;white-space:nowrap}
+#shelf .chips button[aria-pressed="true"]{background:var(--mustard)}
+#slots{position:absolute;left:0;top:0;width:100%;height:0}
+#slots button{position:absolute;transform:translate(-50%,-50%);width:56px;height:56px;min-height:52px;padding:0;border-radius:50%;border:3px dashed var(--ink);background:rgba(255,246,230,.82);box-shadow:none;font-size:20px}
+#slots button[data-kind]:not([data-kind=""]){background:transparent;border-color:rgba(255,246,230,.9)}
+#slots button:active:not(:disabled){transform:translate(-50%,-50%) scale(.94)}
+#monitor.building #screen{height:calc(100% - 200px)}
+#monitor.building #banner{bottom:200px}
+#ask.guide{outline:4px dashed var(--mustard);outline-offset:3px;border-radius:8px;animation:nudge 1.2s ease-in-out infinite}
+#progTag.guide{background:var(--mustard)}
 /* kart */
 #card{position:absolute;inset:0;overflow:auto;background:linear-gradient(rgba(34,19,46,.35),rgba(34,19,46,.55)),#22132e url(assets/studio.webp) center/cover;display:flex;z-index:80}
 #card>div{width:min(520px,94%);box-sizing:border-box;margin:auto;background:var(--cream);border:5px solid var(--ink);border-radius:26px;padding:22px 24px;text-align:center}
@@ -132,6 +151,7 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
  #desk{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  #zones{font-size:15px}#zones b{height:24px}
  #codebar{padding:4px 8px 6px}
+ #codepane.full #zones{display:none}
  #codebar button{min-height:48px}
  #buttons button{min-height:50px;font-size:17px}
  #soundpane,#filmpane{padding:8px 10px;gap:7px}
@@ -141,6 +161,10 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
  #shelf #strip button{height:92px}#shelf #strip img{height:60px}
  #buttons{bottom:8px}
  #banner{font-size:16px;bottom:64px}
+ #shelf .chips{margin-top:4px;gap:4px}#shelf .chips button{font-size:15px;min-height:48px;padding:0 7px}
+ #slots button{width:50px;height:50px;min-height:48px;min-width:48px}
+ #monitor.building #screen{height:calc(100% - 172px)}
+ #monitor.building #banner{bottom:172px}
  #monitor:has(#shelf #wave) #banner{bottom:146px}
  #monitor:has(#shelf #strip) #banner{bottom:166px}
 }

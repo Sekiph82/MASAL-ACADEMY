@@ -40,12 +40,14 @@
         "E_TITRE",
         "E_TAHTASIZ",
         "E_KISA",
+        "E_YARIM",
         "E_UZUN",
         "E_SESSIZ",
         "E_KORO",
         "E_COKSES",
         "E_YANLISYILDIZ",
-        "E_YANLISSES"
+        "E_YANLISSES",
+        "E_EKSIKSES"
       ]
     },
     {
@@ -59,8 +61,10 @@
       ],
       "errorCodes": [
         "E_SES_GEC",
+        "E_SES_OKSURUK",
         "E_SES_KESIK",
         "E_SES_FAZLA",
+        "E_SES_KUYRUK",
         "E_FILM_YABANCI",
         "E_FILM_EKSIK",
         "E_FILM_SIRA"
@@ -77,27 +81,44 @@
       "errorCodes": [
         "E_UZAY",
         "E_ERKEN",
-        "E_KAPALI",
-        "E_EKSIKSES",
-        "E_BOS",
-        "E_OLAY",
-        "E_HEP",
-        "E_DONDU",
-        "E_TEPKISIZ",
-        "E_GURULTU",
-        "E_FAZLA",
-        "E_FARKLI",
-        "E_SAYAC",
-        "E_FAZLAPUAN",
-        "E_PUANSIZ",
-        "E_KAYBOLMADI",
-        "E_TAHTASIZ",
-        "E_KISA",
-        "E_UZUN",
-        "E_SESSIZ",
-        "E_KORO",
-        "E_COKSES",
-        "E_YANLISSES"
+        "E_GEC",
+        "E_KAPALI"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L04",
+      "title": "Kendi oyunun",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_KUR_KAHRAMAN",
+        "E_KUR_HEDEF",
+        "E_KUR_ENGEL",
+        "E_KUR_YILDIZ",
+        "E_KUR_ZIPLA",
+        "E_KUR_HEP",
+        "E_KUR_KAPI",
+        "E_KUR_ULAS",
+        "E_KUR_PUAN",
+        "E_KUR_SES"
+      ]
+    },
+    {
+      "levelId": "G06-07-12-L05",
+      "title": "Düşman atölyesi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-BTY-23",
+        "G6-BTY-24"
+      ],
+      "errorCodes": [
+        "E_YANDAN_EZDI",
+        "E_USTTEN_ITTI",
+        "E_EZILMEDI",
+        "E_ICINDEN"
       ]
     }
   ],
@@ -118,22 +139,40 @@
     "E_TITRE": "G06-07-12-L01",
     "E_TAHTASIZ": "G06-07-12-L01",
     "E_KISA": "G06-07-12-L01",
+    "E_YARIM": "G06-07-12-L01",
     "E_UZUN": "G06-07-12-L01",
     "E_SESSIZ": "G06-07-12-L01",
     "E_KORO": "G06-07-12-L01",
     "E_COKSES": "G06-07-12-L01",
     "E_YANLISYILDIZ": "G06-07-12-L01",
     "E_YANLISSES": "G06-07-12-L01",
+    "E_EKSIKSES": "G06-07-12-L01",
     "E_SES_GEC": "G06-07-12-L02",
+    "E_SES_OKSURUK": "G06-07-12-L02",
     "E_SES_KESIK": "G06-07-12-L02",
     "E_SES_FAZLA": "G06-07-12-L02",
+    "E_SES_KUYRUK": "G06-07-12-L02",
     "E_FILM_YABANCI": "G06-07-12-L02",
     "E_FILM_EKSIK": "G06-07-12-L02",
     "E_FILM_SIRA": "G06-07-12-L02",
     "E_UZAY": "G06-07-12-L03",
     "E_ERKEN": "G06-07-12-L03",
+    "E_GEC": "G06-07-12-L03",
     "E_KAPALI": "G06-07-12-L03",
-    "E_EKSIKSES": "G06-07-12-L03"
+    "E_KUR_KAHRAMAN": "G06-07-12-L04",
+    "E_KUR_HEDEF": "G06-07-12-L04",
+    "E_KUR_ENGEL": "G06-07-12-L04",
+    "E_KUR_YILDIZ": "G06-07-12-L04",
+    "E_KUR_ZIPLA": "G06-07-12-L04",
+    "E_KUR_HEP": "G06-07-12-L04",
+    "E_KUR_KAPI": "G06-07-12-L04",
+    "E_KUR_ULAS": "G06-07-12-L04",
+    "E_KUR_PUAN": "G06-07-12-L04",
+    "E_KUR_SES": "G06-07-12-L04",
+    "E_YANDAN_EZDI": "G06-07-12-L05",
+    "E_USTTEN_ITTI": "G06-07-12-L05",
+    "E_EZILMEDI": "G06-07-12-L05",
+    "E_ICINDEN": "G06-07-12-L05"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

@@ -13,7 +13,7 @@ window.StudioView = (() => {
     const near = parts.filter((p) => p.life > 14 && Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 60).length;
     parts.push({ x, y: y - near * 38, text, color, life: 32, vx: 0, vy: -1.8 }); if (parts.length > 24) parts.shift();
   };
-  const WORDS = { jump: ['HOP!', '#fff6e6'], score: ['+1', '#ffc43d'], turn: ['DÖN', '#1fb5a8'], sockjump: ['AY!', '#ff6b57'], door: ['KLİK', '#ffc43d'], plank: ['TAK', '#fff6e6'], sound_boing: ['♪ boing', '#1fb5a8'], sound_pling: ['♫ pling', '#ffc43d'] };
+  const WORDS = { jump: ['HOP!', '#fff6e6'], score: ['+1', '#ffc43d'], turn: ['DÖN', '#1fb5a8'], sockjump: ['AY!', '#ff6b57'], door: ['KLİK', '#ffc43d'], plank: ['TAK', '#fff6e6'], squash: ['YASS!', '#ffc43d'], push: ['HOOP!', '#ff6b57'], sound_boing: ['♪ boing', '#1fb5a8'], sound_pling: ['♫ pling', '#ffc43d'] };
   const clampX = (x) => Math.max(90, Math.min(870, x));
   function events(sim, say) {
     if (sim.tapped && sim.events.includes('jump')) pop(clampX(sim.hero.x), sim.hero.y - 150, say('word.olay'), '#fff6e6');
@@ -21,6 +21,7 @@ window.StudioView = (() => {
       // koşul oyunun içinde görünür: soru ve cevabı
       if (e.startsWith('check:')) { const [, k, yes] = e.split(':'); const who = sim.hero; pop(clampX(who ? who.x : 480), (who ? who.y : 300) - 130, `${say(`word.${k}`)} ${say(yes === '1' ? 'word.yes' : 'word.no')}`, yes === '1' ? '#8ef0c8' : '#ffb3a6'); continue; }
       const w = WORDS[e]; if (!w || (e === 'plank' && sim.looped)) continue;
+      if (e === 'squash' || e === 'push') { pop(clampX(sim.hero.x), sim.hero.y - 170, say(`word.${e}`), w[1]); continue; }
       const who = (e === 'sockjump' || (e === 'turn' && sim.sock)) && sim.sock ? sim.sock : sim.hero || sim.sock;
       const x = e === 'door' ? sim.door.x : e === 'plank' ? sim.gap.x + sim.planks * 60 - 30 : who ? who.x : 480;
       pop(clampX(x), e === 'door' ? 300 : e === 'plank' ? 390 : Math.max(120, (who ? who.y : 300) - 95), w[0], w[1]);
@@ -78,24 +79,32 @@ window.StudioView = (() => {
     for (const s of sim.stars) if (!s.gone) sprite(c, 'star', s.x, s.y + 24 + (reduce ? 0 : Math.sin(frame / 7 + s.x) * 4), 48);
     const k = sim.sock;
     if (k) {
-      const sc = window.GAME_RULES.TASKS[sim.key].scene.sock;
+      const sc = sim.scene.sock;
       for (const x of [sc.min - 46, sc.max + 46]) { // duvarlar
         c.fillStyle = '#c4573f'; c.strokeStyle = '#22132e'; c.lineWidth = 4;
         for (let y = G - 30; y >= G - 90; y -= 30) { c.fillRect(x - 16, y, 32, 30); c.strokeRect(x - 16, y, 32, 30); }
       }
       sprite(c, k.y < G - 4 ? 'sockjump' : 'sock', k.x, k.y + 4, 104, k.dir < 0, !reduce && k.y >= G ? 1 + Math.sin(frame / 3) * 0.04 : 1);
     }
+    // düşman çoraplar: ezilince yassılır
+    for (const e of sim.enemies) {
+      if (e.dead) { c.save(); c.translate(e.x, G + 4); c.scale(1.5, 0.28); sprite(c, 'sock', 0, 0, 104, true); c.restore(); }
+      else sprite(c, 'sock', e.x, G + 4, 108, true, !reduce ? 1 + Math.sin(frame / 4 + e.x) * 0.04 : 1);
+    }
     const h = sim.hero;
     if (h) {
       const bonk = sim.end === 'crate' || sim.end === 'blocked';
       const n = bonk || (!h.ground && h.vy > 3) ? 'fall' : !h.ground ? 'jump' : Math.floor(frame / 5) % 2 ? 'run1' : 'run2';
-      const cheer = o.cheer && sim.end === 'win';
-      sprite(c, cheer ? 'f4' : n, h.x, h.y + 6, cheer ? 132 : 108, h.dir < 0, bonk && !reduce ? 0.85 : 1);
+      const cheer = o.cheer && sim.end === 'win', squeeze = bonk && !reduce ? 0.85 : 1;
+      if (sim.scene.skin === 'sock') sprite(c, !h.ground ? 'sockjump' : 'sock', h.x, h.y + 6, 136, h.dir > 0 ? false : true, squeeze);
+      else sprite(c, cheer ? 'f4' : n, h.x, h.y + 8, cheer ? 176 : 144, h.dir < 0, squeeze);
     }
-    if (window.GAME_RULES.TASKS[sim.key].scene.hud) {
-      c.fillStyle = 'rgba(34,19,46,.85)'; c.beginPath(); c.roundRect(14, 470, 190, 54, 27); c.fill();
-      sprite(c, 'star', 46, 516, 40);
-      c.fillStyle = sim.score > 3 ? '#ff6b57' : '#fff6e6'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(`Puan: ${sim.score}`, 76, 508);
+    // puan rozeti oyun alanında durur (alttaki düğmelerin altında kalmaz), konuşma balonunun altında
+    if (sim.scene.hud) {
+      const by = Math.min(250, Math.max(56, (o.top || 0) - (canvas.height - H - lift) + 8));
+      c.fillStyle = 'rgba(34,19,46,.85)'; c.beginPath(); c.roundRect(752, by, 190, 54, 27); c.fill();
+      sprite(c, 'star', 784, by + 46, 40);
+      c.fillStyle = sim.score > sim.stars.length ? '#ff6b57' : '#fff6e6'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(`Puan: ${sim.score}`, 814, by + 38);
     }
     words(c);
     const END = { crate: 'PAT!', fell: 'ŞLOP!', blocked: 'TOK TOK?', left: 'Nereye?!', sockgone: 'Çorap kaçtı!', win: o.cheer ? o.say('ui.cheer') : o.say('ui.gotit') };

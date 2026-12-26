@@ -12,8 +12,8 @@
         "olay",
         "döngü"
       ],
-      "goal": "Dört bozuk kuralı onar: olay ve döngü.",
-      "minutes": 6
+      "goal": "Kuralları onar: olay ve döngü, her biri yeni sahnede tekrar.",
+      "minutes": 10
     },
     {
       "id": "L01b",
@@ -53,6 +53,33 @@
       "newConcepts": [],
       "goal": "Koşul kullanarak iki siparişi ipucusuz teslim et.",
       "minutes": 4
+    },
+    {
+      "id": "L04",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "sahne kurma"
+      ],
+      "goal": "Kendi oyununun ilk sahnesini kur, müşteriye oynat.",
+      "minutes": 7
+    },
+    {
+      "id": "L05",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "üstten basma",
+        "yandan çarpma"
+      ],
+      "goal": "Düşman kurallarını olaylara bağla.",
+      "minutes": 5
     }
   ]
 }

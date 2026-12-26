@@ -16,11 +16,12 @@
   };
   const S = () => K.S;
   const CUSTOMERS = ['rifki', 'nevin', 'pitir'];
-  const ALL = R.LEVELS.flatMap((l) => l.tasks);
-  const custOf = () => R.task(S()).cust;
+    const custOf = () => R.task(S()).cust;
   const step = (id) => K.api.step(id);
   // Yardımlı ilk buluşma: olay, döngü, koşul.
-  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul' };
+  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul', ezme: 'coach.ezme' };
+  const coded = (task) => task.type === 'code' || task.type === 'build';
+  const talk = (key) => R.T(key).talk || key;
   // Düğmeler parmak kalkınca çalışır (sürüklemeden hemen sonraki dokunuşta tarayıcı "click" üretmeyebiliyor).
   // Klavye ve programla tıklama (detail 0) "click" ile gelir; böylece bir dokunuş iki kez sayılmaz.
   function press(el, fn) {
@@ -63,7 +64,7 @@
   press(muteBtn, () => { muted = !muted; write(PREF, muted); syncMute(); });
 
   // ------------------------------------------------------------ Blockly
-  const COLOURS = { hat: '#c4483a', jump: '#1f8f86', turn: '#1f8f86', score: '#b7791f', remove_star: '#b7791f', open_door: '#8a5a2b', plank: '#8a5a2b', sound_boing: '#7a4bb5', sound_pling: '#7a4bb5', repeat: '#2f7d46', if: '#2b62b8' };
+  const COLOURS = { hat: '#c4483a', jump: '#1f8f86', turn: '#1f8f86', score: '#b7791f', remove_star: '#b7791f', open_door: '#8a5a2b', plank: '#8a5a2b', squash: '#1f8f86', push: '#1f8f86', sound_boing: '#7a4bb5', sound_pling: '#7a4bb5', repeat: '#2f7d46', if: '#2b62b8' };
   const hatType = (k) => k;
   const label = (k, n) => t(`block.${k}`, { n });
   for (const k of R.HATS) B.Blocks[hatType(k)] = { init() { this.appendDummyInput().appendField(label(k)); this.appendStatementInput('DO'); this.setColour(COLOURS.hat); this.hat = 'cap'; this.setDeletable(false); this.setMovable(false); } };
@@ -80,7 +81,7 @@
   };
   const theme = B.Theme.defineTheme('studio', { base: B.Themes.Zelos, fontStyle: { family: "'Atkinson Hyperlegible Next', sans-serif", weight: '700', size: 13.5 }, startHats: false });
   let ws = null, wsTask = '', building = false, paths = new Map();
-  const toolbox = (palette) => ({ kind: 'flyoutToolbox', contents: palette.map((type) => ({ kind: 'block', type, gap: innerHeight < 700 ? 8 : 14 })) });
+  const toolbox = (palette) => ({ kind: 'flyoutToolbox', contents: palette.map((type) => ({ kind: 'block', type, gap: innerHeight < 700 ? (palette.length > 5 ? 2 : 8) : 14 })) });
   function inject() {
     // Blockly 12.3.1 kendi içinde kullanımdan kalkan bu yöntemi çağırıp uyarı basıyor; aynı sonucu veren yeni yola bağlanır.
     B.Workspace.prototype.getAllVariables = function () { return this.getVariableMap().getAllVariables(); };
@@ -99,7 +100,7 @@
   const readList = (b) => { const out = []; for (; b; b = b.getNextBlock()) out.push({ k: b.type, ...(b.type === 'repeat' ? { n: b.n } : {}), ...(R.BOXES.includes(b.type) ? { body: readList(b.getInputTargetBlock('DO')) } : {}) }); return out; };
   const readProg = () => Object.fromEntries(R.task(S()).hats.map((k) => [k, readList(ws.getBlockById(k)?.getInputTargetBlock('DO'))]));
   function pull() {
-    if (!ws || ws.isDragging() || R.task(S()).type !== 'code') return;
+    if (!ws || ws.isDragging() || !coded(R.task(S()))) return;
     // Boşta bırakılan blok: bir başlığın üstüne ya da yakınına bırakıldıysa sonuna takılır, değilse rafa döner.
     const hats = R.task(S()).hats.map((k) => ws.getBlockById(k)).filter(Boolean);
     const loose = ws.getTopBlocks(false).filter((b) => !R.HATS.includes(b.type));
@@ -139,13 +140,13 @@
   function layout() {
     if (ws.isDragging()) return;
     const room = ws.getMetrics().viewHeight / ws.scale, gap = innerHeight < 700 ? 8 : 36;
-    let x = 8, y = 18, wide = 0;
+    let x = innerHeight < 700 ? 2 : 8, y = 18, wide = 0;
     B.Events.disable();
     try {
       for (const k of R.task(S()).hats) {
         const hat = ws.getBlockById(k); if (!hat) continue;
         const { width, height } = hat.getHeightWidth();
-        if (y > 18 && y + height > room) { x += wide + 10; y = 18; wide = 0; }
+        if (y > 18 && y + height > room) { x += wide + (innerHeight < 700 ? 2 : 10); y = 18; wide = 0; }
         const p = hat.getRelativeToSurfaceXY(); hat.moveBy(x - p.x, y - p.y);
         y += height + gap; wide = Math.max(wide, width);
       }
@@ -165,7 +166,7 @@
   /** Bloklara eylem kimliği verir: dokunarak ekleme (raf) ve seçme (çalışma alanı). */
   function decorate() {
     const s = S(), open = s.stage === 'work' && s.found; paths = new Map();
-    layout();
+    B.svgResize(ws); layout();
     const walk = (b, p) => { paths.set(b, p); let c = b.getInputTargetBlock('DO'), i = 0; for (; c; c = c.getNextBlock()) walk(c, `${p}.${i++}`); };
     for (const k of R.task(s).hats) { const b = ws.getBlockById(k); if (b) walk(b, k); }
     for (const b of ws.getAllBlocks(false)) {
@@ -182,10 +183,8 @@
     for (const e of document.querySelectorAll('.guide')) e.classList.remove('guide');
     const s = S(), key = R.keyOf(s);
     if (s.done || s.stage !== 'work' || !s.found || !(s.help || (CONCEPT[key] && !s.solved[key]))) return;
-    const id = R.nextGood(s); if (!id) return;
-    if (id === 'seen' || id === 'play') { if (s.found) $('play').classList.add('guide'); return; }
-    const el = document.querySelector(`[data-ga-action="${CSS.escape(id)}"]`); if (!el) return;
-    (el.classList.contains('hit') ? el.parentNode : el).classList.add('guide');
+    // yanıtı değil, soruyu ve çalışılacak yeri gösterir
+    $('ask').classList.add('guide'); $('progTag').classList.add('guide');
   }
   // Dokunma: rafa dokunan blok seçili yere eklenir; çalışma alanında dokunulan blok seçilir.
   let down = null;
@@ -217,9 +216,10 @@
     const s = S(), key = R.keyOf(s), task = R.task(s);
     mode = m; customer = m === 'replay'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
     // ses görevinde kutusuz pistte turpu sen zıplatır, kendi kestiğin sesi duyarsın
-    if (task.type === 'code') sim = R.makeSim(key, m === 'replay' ? s.delivery.prog : s.prog);
+    if (coded(task)) sim = R.makeSim(key, m === 'replay' ? s.delivery.prog : s.prog, task.type === 'build' ? (m === 'replay' ? s.delivery.build : s.build) : undefined);
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
-    tapping = m === 'replay' ? R.tapper(task.type === 'code' ? task.plans[s.delivery.plan] : R.TASKS.zipla.plans[0]) : null;
+    const plan = m === 'replay' ? s.delivery.plan : null;
+    tapping = m === 'replay' ? R.tapper(task.type === 'build' ? plan : task.type === 'code' ? task.plans[plan] : R.TASKS.zipla.plans[0]) : null;
     if (task.type === 'film') sim = null;
     banner();
   }
@@ -233,7 +233,7 @@
   function sawIt() { if (step('seen')) SFX.plank(); }
   function tick() {
     const s = S(); if (!s) return;
-    fit(); frame++;
+    fit(); frame++; if (!$('slots').hidden) placeSlots();
     if (kind() === 'film') return filmTick();
     if (!sim) return;
     if ((mode === 'yours' || mode === 'replay') && !sim.end) {
@@ -314,7 +314,9 @@
       press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } });
       wave.append(b);
     });
-    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.wave')), h('p', { class: 'pane-help' }, t('ui.trimHelp')), h('div', { class: 'tools-row' }, toolBtn('a', 'ui.startCut'), toolBtn('z', 'ui.endCut')));
+    const undo = h('button', { type: 'button', 'data-ga-action': s.found ? 'reset' : null }, t('ui.reset'));
+    undo.disabled = !K.api.legalActions().some((x) => x.id === 'reset'); press(undo, () => { if (step('reset')) { soundSig = ''; onEdit(); } });
+    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.wave')), h('p', { class: 'pane-help' }, t('ui.trimHelp')), h('div', { class: 'tools-row' }, toolBtn('a', 'ui.startCut'), toolBtn('z', 'ui.endCut'), undo), h('img', { class: 'bigface', alt: '' }));
     $('shelf').replaceChildren(wave);
   }
 
@@ -332,7 +334,29 @@
     const act = (id, key) => { const legal = K.api.legalActions().some((a) => a.id === id); const b = h('button', { type: 'button', 'data-ga-action': id }, t(key)); b.disabled = !legal; press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
     $('shelf').replaceChildren(strip);
     pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.strip')),
-      h('div', { class: 'tools-row' }, act('sola', 'ui.left'), act('saga', 'ui.right'), act('kes', 'ui.cut'), act('geri', 'ui.restore')), h('p', { class: 'pane-help' }, t('ui.filmHelp')));
+      h('div', { class: 'tools-row' }, act('sola', 'ui.left'), act('saga', 'ui.right'), act('kes', 'ui.cut'), act('geri', 'ui.restore')), h('p', { class: 'pane-help' }, t('ui.filmHelp')), h('img', { class: 'bigface', alt: '' }));
+  }
+
+  // ------------------------------------------------------------ kendi oyunun: kahraman, hedef, sahne
+  let buildSig = '';
+  function buildView(s) {
+    const sig = JSON.stringify([s.build, s.stage]); if (sig === buildSig && $('shelf').childElementCount) return; buildSig = sig;
+    const chip = (id, key, on) => { const b = h('button', { type: 'button', 'data-ga-action': on ? null : id, 'aria-pressed': String(on) }, t(key)); press(b, () => { if (!on && step(id)) { SFX.plank(); onEdit(); } }); return b; };
+    const v = s.build;
+    $('shelf').replaceChildren(
+      h('div', { class: 'chips' }, h('b', {}, t('ui.hero')), chip('hero-turp', 'ui.heroTurp', v.hero === 'turp'), chip('hero-sock', 'ui.heroSock', v.hero === 'sock'), chip('goal-door', 'ui.goalDoor', v.goal === 'door'), chip('goal-stars', 'ui.goalStars', v.goal === 'stars')),
+      h('div', { class: 'chips' }, ...[['crate', 'ui.toolCrate'], ['star', 'ui.toolStar'], ['high', 'ui.toolHigh'], ['none', 'ui.toolNone']].map(([k, key]) => chip(`tool-${k}`, key, v.tool === k))));
+    const legal = new Set(K.api.legalActions().map((a) => a.id));
+    $('slots').replaceChildren(...R.SLOTS.map((x, i) => {
+      const id = `slot-${i}`, b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-label': t('ui.slot', { n: i + 1 }) }, v.slots[i] ? '' : String(i + 1));
+      b.dataset.x = x; b.dataset.kind = v.slots[i] || ''; press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b;
+    }));
+    placeSlots();
+  }
+  /** Sahnedeki yerler tuvaldeki zeminle aynı noktada durur. */
+  function placeSlots() {
+    const k = (canvas.clientWidth || 960) / 960;
+    for (const b of $('slots').children) { b.style.left = `${Number(b.dataset.x) * k}px`; b.style.top = `${(canvas.height - 540 - lift() + (b.dataset.kind === 'high' ? 312 : 412)) * k}px`; }
   }
 
   // ------------------------------------------------------------ teslim ve yargı
@@ -358,7 +382,11 @@
   let taskSig = '';
   function coach(s, key, task) {
     if (waiting || s.stage !== 'work') return '';
-    if (s.help) return `🛟 ${t(`help.${key}`)}`;
+    if (s.help) return `🛟 ${t(`help.${task.skill}`)}`;
+    if (task.type === 'build' && !s.proven) {
+      const v = s.build;
+      return t(!v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
+    }
     if (!s.found) return t(!s.run ? 'coach.catch' : task.type === 'trim' || task.needsTap ? 'coach.catchTap' : 'coach.watch');
     if (s.proven) return t('coach.ready');
     if (K.api.legalActions().some((a) => a.id === 'teslim')) return t('coach.ready');
@@ -369,21 +397,26 @@
   function render() {
     const s = S(); if (!s) return;
     const task = R.task(s), key = R.keyOf(s), legal = new Set(K.api.legalActions().map((a) => a.id));
-    const sig = `${s.li}.${key}.${s.visit[s.li] || 0}`;
+    const sig = `${s.li}.${s.ti}.${key}`;
     const fresh = sig !== taskSig;
-    if (fresh) { taskSig = sig; soundSig = filmSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); }
-    $('shelf').hidden = task.type === 'code';
-    $('codepane').hidden = task.type !== 'code';
+    if (fresh) { taskSig = sig; soundSig = filmSig = buildSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); $('slots').replaceChildren(); }
+    $('shelf').hidden = task.type === 'code' || (task.type === 'build' && s.stage !== 'work');
+    $('slots').hidden = task.type !== 'build' || s.stage !== 'work' || waiting;
+    $('monitor').classList.toggle('catching', !s.found && s.stage === 'work');
+    $('monitor').classList.toggle('building', task.type === 'build');
+    $('codepane').hidden = !coded(task);
+    $('codepane').classList.toggle('full', coded(task) && task.palette.length > 5);
     $('soundpane').hidden = task.type !== 'trim';
     $('filmpane').hidden = task.type !== 'film';
     $('lock').hidden = s.found || s.stage !== 'work' || s.done;
-    $('play').textContent = t(task.type === 'trim' ? 'ui.listen' : task.type === 'film' ? 'ui.run' : s.found && s.stage === 'work' ? 'ui.try' : 'ui.play');
+    $('play').textContent = t(task.type === 'trim' ? 'ui.listen' : task.type === 'film' ? 'ui.run' : task.type === 'code' && s.found && s.stage === 'work' ? 'ui.try' : 'ui.play');
     if (fresh) newSim('idle');
-    if (task.type === 'code') { if (!ws.isDragging()) build(); $('capacity').textContent = t('ui.blocks', { n: R.MAX_BLOCKS - R.count(s.prog) }); }
+    if (task.type === 'build' && !$('shelf').hidden) buildView(s);
+    if (coded(task)) { if (!ws.isDragging()) build(); $('capacity').textContent = t('ui.blocks', { n: R.MAX_BLOCKS - R.count(s.prog) }); }
     if (task.type === 'trim') soundView(s);
     if (task.type === 'film') filmView(s);
     // tekrarla sayısı
-    const at = task.type === 'code' && s.sel && R.nodeAt(s, s.sel);
+    const at = coded(task) && s.sel && R.nodeAt(s, s.sel);
     const rep = at && at.node?.k === 'repeat' ? at.node : null;
     $('times').hidden = !rep || s.stage !== 'work' || !s.found;
     $('codebar').style.visibility = s.stage === 'work' && s.found ? '' : 'hidden';
@@ -393,19 +426,19 @@
     $('reset').disabled = !legal.has('reset');
     // üst çubuk
     $('chapter').textContent = `${s.li + 1}/${R.LEVELS.length} · ${t(R.LEVELS[s.li].title)}`;
-    const doneBefore = R.LEVELS.slice(0, s.li).reduce((n, l) => n + l.tasks.length, 0) + s.ti;
-    const gaps = R.LEVELS.slice(1).map((_, i) => R.LEVELS.slice(0, i + 1).reduce((n, l) => n + l.tasks.length, 0));
-    $('dots').replaceChildren(...ALL.map((_, i) => h('li', { class: `${i < doneBefore || (i === doneBefore && s.stage !== 'work' && !waiting) ? 'done' : i === doneBefore ? 'on' : ''}${gaps.includes(i) ? ' gap' : ''}` })));
+    // noktalar: bu bölümün işleri (yardım gerektiren beceriye bir iş daha eklenir)
+    $('dots').replaceChildren(...s.queue.map((_, i) => h('li', { class: i < s.ti || (i === s.ti && s.stage !== 'work' && !waiting) ? 'done' : i === s.ti ? 'on' : '' })));
     $('hint').disabled = !legal.has('hint');
     // müşteri
     const who = custOf(), err = !waiting && s.fb?.err, ok = !waiting && s.stage !== 'work';
     $('face').src = `assets/${who}${ok ? '' : '-no'}.webp`;
     $('who').textContent = t(`cust.${who}`);
-    $('ask').textContent = t(`task.${key}.ask`);
+    for (const f of document.querySelectorAll('.bigface')) f.src = $('face').src;
+    $('ask').textContent = t(`task.${talk(key)}.ask`);
     const fb = $('feedback');
     const hintMax = s.li < 2 ? 2 : 1;
-    const own = err && t.has(`err.${err}.${key}`) ? `err.${err}.${key}` : `err.${err}`;
-    const text = waiting ? '' : s.fb?.hint ? t(`hint.${key}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own) : s.fb ? t(`ok.${key}`) : '';
+    const own = err && t.has(`err.${err}.${task.skill}`) ? `err.${err}.${task.skill}` : `err.${err}`;
+    const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own) : s.fb ? `${t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
     fb.hidden = !text; fb.textContent = text; fb.className = s.fb?.hint ? 'hint' : err ? '' : 'ok'; fb.dataset.gaConfirmed = text ? 'teslim' : '';
     const cue = $('cue'), say = text && !s.help ? '' : coach(s, key, task);
     cue.textContent = say; cue.classList.toggle('help', !!s.help);
@@ -431,7 +464,7 @@
     const el = $('card');
     const open = !waiting && (s.stage === 'end' || !!s.done);
     // bölüm kartı açıkken altındaki araçlar görünmez (dokunulamaz, okunmaz)
-    for (const id of ['bar', 'tools', 'buttons', 'shelf']) $(id).style.visibility = open ? 'hidden' : '';
+    for (const id of ['bar', 'tools', 'buttons', 'shelf', 'slots']) $(id).style.visibility = open ? 'hidden' : '';
     const sig = open ? JSON.stringify([s.li, s.done, s.mastered]) : '';
     el.hidden = !open;
     if (!open || el.dataset.sig === sig) { el.dataset.sig = sig; return; }
@@ -445,11 +478,10 @@
       box = h('div', {}, faces, h('h2', {}, t('ui.done')), h('p', {}, t('ui.doneText')), h('div', { class: 'row' }, again));
     } else {
       const lv = R.LEVELS[s.li], clean = s.tally.independent === s.tally.total;
-      box = h('div', {}, faces, h('h2', {}, t('end.title', { title: t(lv.title) })), h('p', {}, t(clean ? 'end.clean' : lv.phase === 'independent' ? 'end.assisted' : 'end.guided')));
+      box = h('div', {}, faces, h('h2', {}, t('end.title', { title: t(lv.title) })), h('p', {}, t(clean ? 'end.clean' : 'end.guided')));
       const row = h('div', { class: 'row' });
       if (s.li + 1 < R.LEVELS.length) row.append(btn('next', 'ui.nextLevel'));
       else row.append(btn('finish', 'ui.finish'));
-      if (lv.alt && !s.mastered[lv.id]) row.append(btn('retry', 'ui.retry'));
       box.append(row);
     }
     el.replaceChildren(box);
@@ -461,7 +493,7 @@
     for (const e of evs) bridge.emit(e.type, e.payload);
   }
   let queued = false, saveTimer = 0;
-  function save() { const s = K.api.snapshot(); s.events = []; s.run = false; write(SAVE, { v: 2, s }); bridge.emit('save', { snapshot: s }); }
+  function save() { const s = K.api.snapshot(); s.events = []; s.run = false; write(SAVE, { v: 3, s }); bridge.emit('save', { snapshot: s }); }
   K.on((ev) => {
     if (ev === 'step') flush();
     if (queued) return; queued = true;
@@ -476,8 +508,8 @@
   inject();
   const seed = Number(params.get('seed')) || 1;
   K.api.reset(seed);
-  const restoreSave = (s) => { if (s && typeof s.li === 'number' && s.prog && s.solved) { s.run = false; K.api.restore(s); return true; } return false; };
-  if (!params.has('seed') && read(SAVE)?.v === 2) restoreSave(read(SAVE).s);
+  const restoreSave = (s) => { if (s && typeof s.li === 'number' && s.prog && s.solved) { s.run = false; R.migrate(s); K.api.restore(s); return true; } return false; };
+  if (!params.has('seed') && [2, 3].includes(read(SAVE)?.v)) restoreSave(read(SAVE).s);
   window.__GA__ = K.api;
   syncMute();
   bridge.on('init', (p) => { if (p.muted !== undefined) { muted = !!p.muted; syncMute(); } if (!restoreSave(p.savedSnapshot) && p.startLevelId) { const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0) { const s = K.api.snapshot(); R.jumpTo(s, i); K.api.restore(s); flush(); } } });
