@@ -13,6 +13,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let muted = !!read(PREF)?.muted;
 const view3d = params.has('no3d') ? null : create3d({ canvas: $('gl'), reduced });
 document.body.classList.toggle('no3d', !view3d);
+document.documentElement.dataset.view = view3d ? '3d' : '2d';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -61,7 +62,7 @@ const builtOf = (id) => R.solutions(R.JOBS.find((q) => q.id === id))[0];
 function brief(S, q) {
   const facts = [1, 2, 3].map((i) => `${q.id}.f${i}`).filter(has);
   return [
-    h('div', { class: 'who' }, face(q.who), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(`ui.phase.${q.phase}`)))),
+    h('div', { class: 'who' }, face(q.id === 'T3' ? 'elif' : q.who), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(`ui.phase.${q.phase}`)))),
     h('p', { class: 'need' }, t(`${q.id}.need`)),
     h('h2', {}, t('ui.facts')),
     h('ul', {}, facts.map((k) => h('li', {}, t(k)))),
@@ -87,10 +88,10 @@ function bench(S, q) {
       h('b', {}, t(`m.${m}`)), h('small', {}, t(`d.${m}`))];
     return used ? h('div', { class: 'cell part used' }, ...kids) : act(`put-${m}`, 'cell part', { 'data-drag': m, 'data-slot': S.bay }, ...kids);
   });
-  return h('div', { class: 'bench' },
-    h('div', { class: `board n${slots.length}` }, sockets),
+  return h('div', { class: 'bench', 'data-ga-world-surface': true },
+    h('div', { class: `board n${slots.length}`, 'data-ga-world-surface': true }, sockets),
     h('div', { class: 'traybar' }, h('b', {}, t('ui.pick', { slot: t(`slot.${S.bay}`) })), h('span', {}, info ? `${t(`m.${info}`)}: ${t(`d.${info}`)}` : t('ui.dragHint'))),
-    h('div', { class: `tray n${options.length}` }, options));
+    h('div', { class: `tray n${options.length}`, 'data-ga-world-surface': true }, options));
 }
 
 // ---------------------------------------------------------------- dünya
@@ -98,16 +99,16 @@ const actor = (name, x, b, height, cls = '') => img(name, `actor ${cls}`, { styl
 const at = (x, b, cls, ...kids) => h('div', { class: cls, style: `left:${x}%;bottom:${b}%` }, ...kids);
 function phone(q, ev, b) {
   const got = ev && ev.arrived && b.cikti === 'mesaj';
-  const lost = ev && !got && b.cikti === 'mesaj' && ['nolink', 'range', 'false'].includes(ev.r);
-  return h('div', { class: `phone ${got ? 'got' : lost ? 'lost' : ''}` }, face(q.id === 'T3' ? 'elif' : q.who),
-    h('div', {}, h('small', {}, t('ui.phone', { who: t(`who.${q.id}`) })), h('b', {}, got ? t(`msg.${q.id}`) : t(lost ? 'ui.lost' : 'ui.nomsg'))));
+  const undelivered = ev && !got && b.cikti === 'mesaj' && ['nolink', 'range', 'false'].includes(ev.r);
+  return h('div', { class: `phone ${got ? 'got' : undelivered ? 'undelivered' : ''}` }, face(q.id === 'T3' ? 'elif' : q.who),
+    h('div', {}, h('small', {}, t('ui.phone', { who: t(`who.${q.id}`) })), h('b', {}, got ? t(`msg.${q.id}`) : t(undelivered ? 'ui.lost' : 'ui.nomsg'))));
 }
 // Yalnız simulate() sonucundaki olay çizilir: yazının söylemediği hiçbir şey sahnede olmaz.
 function world(q, b, res, k) {
   const ev = res && !res.fit ? res.events[k] || null : null;
   const src = ev ? q.events.find((e) => e.id === ev.id) : null;
   const acted = !!ev && ['right', 'false', 'unheard', 'nolink', 'range'].includes(ev.r);
-  const out = b.cikti, W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '' });
+  const out = b.cikti, W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '', 'data-ga-world-surface': true });
   const add = (...x) => W.append(...x.filter(Boolean));
   let dev = [50, 8, 20], follow = false; // cihazın yeri: [x, alt, genişlik]
   const id = ev?.id;
@@ -163,7 +164,7 @@ function world(q, b, res, k) {
   } else if (q.id === 'T7') {
     const pos = { over: [66, 16, 40], far: [78, 30, 26], vet: [66, 16, 40] }[id] || [44, 8, 48];
     if (id !== 'vet') add(actor('cow', pos[0], pos[1], pos[2]), actor('hatice', 25, 5, 46));
-    else add(actor('vet', 30, 0, 62), at(62, 30, `screenview ${ev.r === 'right' ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: ev.r === 'right' ? 'route' : 'blank' }), h('b', {}, t(ev.r === 'right' ? 'vet.ok' : 'vet.no'))));
+    else add(actor('vet', 30, 0, 62), at(66, 30, `screenview ${ev.r === 'right' ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: ev.r === 'right' ? 'route' : 'blank' }), h('b', {}, t(ev.r === 'right' ? 'vet.ok' : 'vet.no'))));
     add(phone(q, id === 'vet' ? null : ev, b));
     follow = b.govde === 'tasma';
     // Boyun: sola bakan ineğin göğsünün üstü.
@@ -268,7 +269,7 @@ function render() {
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
   $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'fair' ? fairView(S) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'shelf' ? t('ui.shelf') : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t('ui.shelf') : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
@@ -297,7 +298,7 @@ function paint() {
   const gl = $('gl'), app = $('app').getBoundingClientRect();
   const list = [...document.querySelectorAll('#stage .pad[data-part]')].map((p) => {
     const r = p.getBoundingClientRect(), key = p.dataset.key;
-    return { key: `${K.S.ti}-${key}`, id: p.dataset.part, slot: p.dataset.slot, x: r.left + r.width / 2 - app.left, y: r.top + r.height / 2 - app.top, size: Math.min(r.width, r.height * 1.15), pop: key === popKey };
+    return { key: `${K.S.ti}-${key}`, id: p.dataset.part, slot: p.dataset.slot, x: r.left + r.width / 2 - app.left, y: r.top + r.height / 2 - app.top, size: Math.min(r.width, r.height * 1.15) * (innerHeight < 700 ? .74 : 1), pop: key === popKey };
   });
   gl.hidden = !list.length;
   view3d.sync(list, Math.round(app.width), Math.round(app.height));

@@ -2,7 +2,7 @@
   "version": 1,
   "beats": [
     {
-      "id": "L01",
+      "id": "L01a",
       "kind": "teach",
       "intendedDifficulty": 2,
       "rules": [
@@ -12,12 +12,26 @@
       ],
       "newConcepts": [
         "giyilebilir teknoloji",
+        "yapay zekâ"
+      ],
+      "goal": "İlk dört ihtiyaca akıllı cihaz kur.",
+      "minutes": 7
+    },
+    {
+      "id": "L01b",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
         "artırılmış gerçeklik",
-        "yapay zekâ",
         "bulut depolama"
       ],
-      "goal": "Yedi ihtiyaca akıllı cihaz kur ve fuarda doğru kişiye ver.",
-      "minutes": 12
+      "goal": "Üç yeni ihtiyacı çöz ve fuarda doğru buluşu ver.",
+      "minutes": 6
     }
   ]
 }
