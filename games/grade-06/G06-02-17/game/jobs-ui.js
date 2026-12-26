@@ -225,7 +225,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     const last = s.job.test;
     if (last) lines([[t('lastTry'), last.m + ' g ÷ ' + last.v + ' cm³ = ' + fmt(last.m / last.v)], [l.name, t(last.r)], ...(q.also ? [[q.also.liquid.name, t(last.r2)]] : [])], 'pan thin');
     q.parts.forEach((p, i) => chip(s, 'part-' + i, p.name, 'part' + i).point[4] = 1);
-    layout(q, box).forEach((g, n) => { if (!legal('take-' + g.i)) return; const mid = (g.from + g.to) / 2, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + mid, n % 2 ? 2.7 : 2.35, -.75, .27 + mid * .13, .3); e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
+    layout(q, box).forEach((g, n) => { if (!legal('take-' + g.i)) return; const mid = (g.from + g.to) / 2, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + mid, n % 2 ? 2.7 : 2.35, -.75, [.08, .46, .27][n], n === 2 ? .1 : .36); e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
     if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t(q.oneChange ? (s.job.box ? 'oneDone' : 'oneHow') : q.only === 'remove' ? 'removeHow' : 'boxHow', { n: q.slots }), 'state');
     if (legal('redo')) btn(work, 'redo', t('redoBox'));
   }

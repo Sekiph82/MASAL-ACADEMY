@@ -174,14 +174,14 @@
           if (sealed) { line(cx - w / 2, bottom, cx - w / 2, bottom - h2 - 22 * scale, '#6e4a22', 4); line(cx + w / 2, bottom, cx + w / 2, bottom - h2 - 22 * scale, '#6e4a22', 4); line(cx - w / 2, bottom - h2 - 22 * scale, cx + w / 2, bottom - h2 - 22 * scale, '#6e4a22', 6); }
         };
         const shell = () => (q.cargo ? 'gövde + kamera ' : 'gövde ') + (q.base.m + (q.cargo?.m || 0)) + ' g · ' + (q.base.v + (q.cargo?.v || 0)) + ' cm³';
-        const notes = (cx, y, list) => J.layout(q, list).forEach((g2, n, all) => { const p = q.parts[g2.i], times = g2.n > 1 ? g2.n + '×' : ''; note([times + p.m + ' g', times + p.v + ' cm³'], cx + (g2.from + g2.to) / 2 * u, y - (all.length > 2 && n % 2 ? 48 : 0), Math.max(66, Math.min(100, (g2.to - g2.from) * u))); });
+        const notes = (cx, y, list) => J.layout(q, list).forEach((g2, n, all) => { const p = q.parts[g2.i], times = g2.n > 1 ? g2.n + '×' : ''; note([times + p.m + ' g', times + p.v + ' cm³'], cx + (n - (all.length - 1) / 2) * 84, y, 76); });
         const list = seen ? seen.box : box, bx = W * .27, by = H * .42;
         if (!tried) { crate(bx, by, box, s.step !== 'bbuild'); note([shell()], bx, by + 6, 230); notes(bx, by - 118, box); }
         const two = !!q.also;
         [q.liquid, ...(two ? [q.also.liquid] : [])].forEach((l, i) => {
-          const cx = W * (two ? .6 + i * .22 : .72), top = H * .2, w = two ? W * .2 : W * .34, h = H * .42, r = seen ? seen.r : test && (i ? test.r2 : test.r);
+          const cx = W * (two ? .6 + i * .22 : .66), top = H * .2, w = two ? W * .2 : W * .34, h = H * .42, r = seen ? seen.r : test && (i ? test.r2 : test.r);
           vessel(cx, top, w, h, .82, l.color); note([l.name, l.m + ' g · ' + l.v + ' cm³'], cx, top - 54, Math.min(170, w));
-          if ((tried || past) && r) { const sc = past ? .45 : two ? .55 : .9, y = top + h * { float: .34, stay: .66, sink: .98 }[r]; crate(cx, y, list, true, sc); if (past) tag('son deneme', cx, y - 52 * sc - 12); else if (!i) { const mid = two ? W * .71 : cx; note([shell()], mid, top + h + 6, 230); notes(mid, top + h + 40, list); } }
+          if ((tried || past) && r) { const sc = past ? .45 : two ? .55 : .9, y = top + h * { float: .34, stay: .66, sink: .98 }[r]; crate(cx, y, list, true, sc); if (past) tag('son deneme', cx, y - 52 * sc - 12); else if (!i) { if (two) { note([shell()], bx, by + 6, 230); notes(bx, by - 60, list); } else { note([shell()], cx, top + h + 6, 230); notes(cx, top + h + 40, list); } } }
         });
         if (q.way !== 'bpredict') q.parts.forEach((p, i) => { if (box.filter(x => x === i).length >= p.n) return; const [x, y] = at('part' + i), w = Math.max(14, unit(p) * .8); skin(p, x - w / 2, y - 96, w, 30); note([p.m + ' g', p.v + ' cm³'], x, y - 62, 76); });
         break;
