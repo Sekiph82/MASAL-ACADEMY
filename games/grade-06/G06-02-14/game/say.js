@@ -6,7 +6,7 @@
   window.RENK_SAY = (t) => {
     const lc = (c) => t('color.' + c), cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1), uc = (c) => cap(lc(c));
     const list = (cs) => (cs.length > 2 ? `${cs.slice(0, -1).map(lc).join(', ')}${t('ui.and')}${lc(cs[cs.length - 1])}` : cs.map(lc).join(t('ui.and')));
-    const words = (r, task) => { const c = {}; for (const k of ['lamp', 'surface', 'got', 'target', 'want', 'hide', 'colour', 'lost']) { const v = r?.[k] || task?.[k]; if (typeof v === 'string' && R.COLORS[v]) { c[k] = lc(v); c[cap(k)] = uc(v); } } return c; };
+    const words = (r, task) => { const c = {}; for (const k of ['lamp', 'surface', 'got', 'target', 'want', 'hide', 'colour', 'gap']) { const v = r?.[k] || task?.[k]; if (typeof v === 'string' && R.COLORS[v]) { c[k] = lc(v); c[cap(k)] = uc(v); } } return c; };
     const join = (...s) => s.filter(Boolean).join(' ');
 
     function goal(k) {
@@ -14,7 +14,7 @@
       if (k.kind === 'prism') {
         if (k.mode === 'choose') return t('goal.choose.' + k.goal, w);
         const held = list(k.filters);
-        return t('goal.prism', { ...w, Lamp: uc(k.lamp), held, lost: lc(k.lost) });
+        return t('goal.prism', { ...w, Lamp: uc(k.lamp), held, gap: lc(k.gap) });
       }
       if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
       if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
@@ -30,15 +30,15 @@
       if (!out.length) return t('path.blocked', w);
       return t(lamp === 'beyaz' ? 'path.cut' : 'path.same', w);
     };
-    const lostLine = (r) => t('lost.' + r.source, { Lost: uc(r.lost), lost: lc(r.lost) });
+    const gapLine = (r) => t('gap.' + r.source, { Gap: uc(r.gap), gap: lc(r.gap) });
     function prism(r, k) {
       if (k.mode === 'choose') {
         const want = r.want.length ? t('want.plank', { want: list(r.want) }) : t('want.none');
         return join(path(r.lamp, r.filters), !r.ok && want);
       }
-      if (r.ok) return join(path(r.lamp, r.filters), r.lost && lostLine(r));
+      if (r.ok) return join(path(r.lamp, r.filters), r.gap && gapLine(r));
       const lead = r.seenOk ? t('lead.where') : t(r.code === 'E_PRISM_ADDS' ? 'lead.adds' : 'lead.planks');
-      return join(lead, path(r.lamp, r.filters), r.lost && lostLine(r));
+      return join(lead, path(r.lamp, r.filters), r.gap && gapLine(r));
     }
 
     // Bastığı taşlar: beyaz taşa basıldıysa o da söylenir, basılmadıysa söylenmez.

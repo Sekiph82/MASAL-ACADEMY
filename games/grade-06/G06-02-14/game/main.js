@@ -124,9 +124,9 @@
     const glass = k.mode === 'choose' ? (k.choice && k.choice !== 'yok' ? [k.choice] : []) : k.filters;
     const name = id === 'src-prism' ? t('tag.prism') : id === 'src-lamp' ? (k.lamp ? t('chip.fener', { color: uc(k.lamp) }) : t('tag.lamp.none')) : glass.length ? t('tag.glass', { color: uc(glass[0]) }) : '';
     if (!name) return;
-    const where = { 'src-lamp': 'lamp', 'src-prism': 'prism', 'src-glass0': 'glass' }[id], act = !!k.lost && L.has('lost-' + where);
-    const b = act ? btn(hot, 'lost-' + where, undefined, 'spot src ask' + (k.why === where ? ' on' : '')) : el(hot, 'span', 'spot still src');
-    if (act) { b.setAttribute('aria-pressed', String(k.why === where)); b.setAttribute('aria-label', t('lost.tap', { Lost: uc(k.lost), where: name })); }
+    const where = { 'src-lamp': 'lamp', 'src-prism': 'prism', 'src-glass0': 'glass' }[id], act = !!k.gap && L.has('gap-' + where);
+    const b = act ? btn(hot, 'gap-' + where, undefined, 'spot src ask' + (k.why === where ? ' on' : '')) : el(hot, 'span', 'spot still src');
+    if (act) { b.setAttribute('aria-pressed', String(k.why === where)); b.setAttribute('aria-label', t('gap.tap', { Gap: uc(k.gap), where: name })); }
     // Dokunma alanı nesnenin kendisini de kapsar: fener ve prizma etiketinin üstünde, cam etiketinin altındadır.
     const h = act ? r.h + 80 : r.h, top = !act ? r.y - r.h / 2 : where === 'glass' ? r.y - r.h / 2 : r.y + r.h / 2 - h; Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${top}px`, width: `${r.w}px`, height: `${h}px` }); el(b, 'i', 'tag', name);
   }
@@ -242,7 +242,7 @@
         if (k.lamps.length > 1) pickRow('lamps', k.lamps, ['kirmizi', 'yesil', 'mavi', 'beyaz'], k.lamp, lampIcon, lampName);
         pickRow('glasses', k.options, ['yok', ...R.BASIC], k.choice, glassIcon, (c) => (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })));
       } else {
-        if (k.lost) el(row, 'p', 'ask-lost', t(k.why ? 'cue.lost.set' : 'cue.lost', { Lost: uc(k.lost), where: k.why ? t('where.' + k.why) : '' }));
+        if (k.gap) el(row, 'p', 'ask-gap', t(k.why ? 'cue.gap.set' : 'cue.gap', { Gap: uc(k.gap), where: k.why ? t('where.' + k.why) : '' }));
         const b = btn(el(row, 'div', 'choices'), 'plank-none', t('ui.none'), k.none ? 'on' : ''); b.setAttribute('aria-pressed', String(!!k.none));
       }
     } else if (!['path', 'ice'].includes(k.kind)) {

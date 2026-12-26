@@ -39,7 +39,7 @@ describe(`${ID} bilim kuralı`, () => {
       for (const g of B) expect(R.passes(l, [g]), `${l} fener + ${g} cam`).toEqual(l === g ? [l] : []);
     }
     for (const l of ['beyaz', ...B]) for (const a of B) for (const b of B) expect(R.passes(l, [a, b]), `${l} + ${a} + ${b}`).toEqual(a === b && (l === 'beyaz' || l === a) ? [a] : []);
-    expect(R.lostAt('beyaz', 'mavi')).toBe('glass'); expect(R.lostAt('kirmizi', 'mavi')).toBe('lamp'); expect(R.lostAt('kirmizi', 'kirmizi')).toBe('glass');
+    expect(R.stopAt('beyaz', 'mavi')).toBe('glass'); expect(R.stopAt('kirmizi', 'mavi')).toBe('lamp'); expect(R.stopAt('kirmizi', 'kirmizi')).toBe('glass');
   });
   it('aynı tohum aynı oyun; tanık yol 40 tohumda bütün bölümleri yanlışsız bitirir', () => {
     expect(JSON.stringify(R.init(7))).toBe(JSON.stringify(R.init(7)));
@@ -104,7 +104,7 @@ describe(`${ID} bilim kuralı`, () => {
   }, 120_000);
   it('rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir', () => {
     const seen: Record<string, Set<string>> = { lamp: new Set(), prism: new Set(), rays: new Set(), ice: new Set() }, count: Record<string, Record<string, number>> = {};
-    const answer = (t: any) => (t.kind === 'rays' ? t.target : t.kind === 'prism' ? R.passes(t.lamp, t.filters).join('+') + t.lost : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
+    const answer = (t: any) => (t.kind === 'rays' ? t.target : t.kind === 'prism' ? R.passes(t.lamp, t.filters).join('+') + t.gap : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
     for (let seed = 1; seed <= 1000; seed++) for (const t of [...at(0, seed).tasks, ...at(1, seed).tasks]) if (seen[t.kind]) { const a = answer(t); seen[t.kind]!.add(a); (count[t.kind] ||= {})[a] = (count[t.kind]![a] || 0) + 1; }
     for (const [kind, set] of Object.entries(seen)) expect(set.size, kind).toBeGreaterThanOrEqual(3);
     for (const [kind, c] of Object.entries(count)) expect(Math.max(...Object.values(c)) / 1000, kind).toBeLessThanOrEqual(0.66);
@@ -117,11 +117,11 @@ describe(`${ID} bilim kuralı`, () => {
   }, 60_000);
   it('prizma geçidi her tohumda üç bölümde de eylemle sorulur; transferde hem fener hem cam gerekir', () => {
     const goals = new Set<string>(), share = { lit: 0, dark: 0, lamp: 0, glass: 0 };
-    const full = (t: any, o: object = {}) => { const x = { ...t, ...o }; return R.passes(x.lamp, x.filters).join() + '|' + R.lostAt(x.lamp, x.lost); };
+    const full = (t: any, o: object = {}) => { const x = { ...t, ...o }; return R.passes(x.lamp, x.filters).join() + '|' + R.stopAt(x.lamp, x.gap); };
     for (let seed = 1; seed <= 1000; seed++) for (const li of [1, 2, 3]) {
       const list = at(li, seed).tasks.filter((t: any) => t.kind === 'prism'); expect(list).toHaveLength(1);
       const t = list[0];
-      if (li === 1) { expect(t.lamp).toBe('beyaz'); expect(t.filters).toHaveLength(1); expect(t.lost).not.toBe(t.filters[0]); }
+      if (li === 1) { expect(t.lamp).toBe('beyaz'); expect(t.filters).toHaveLength(1); expect(t.gap).not.toBe(t.filters[0]); }
       if (li === 2) {
         goals.add(t.goal + '-' + t.colour); expect(t.filters).toEqual([]);
         // Tek başına cam ya da tek başına fener seçimi cevabı belirlemez.
@@ -132,16 +132,16 @@ describe(`${ID} bilim kuralı`, () => {
         const answer = full(t);
         expect(full(t, { filters: [] }), `${t.id} camsız`).not.toBe(answer);
         expect(['beyaz', 'kirmizi', 'yesil', 'mavi'].some((l) => full(t, { lamp: l }) !== answer), `${t.id} fener`).toBe(true);
-        share[R.passes(t.lamp, t.filters).length ? 'lit' : 'dark'] += 1; share[R.lostAt(t.lamp, t.lost) as 'lamp' | 'glass'] += 1;
+        share[R.passes(t.lamp, t.filters).length ? 'lit' : 'dark'] += 1; share[R.stopAt(t.lamp, t.gap) as 'lamp' | 'glass'] += 1;
       }
     }
     expect(goals.size).toBe(9);
     for (const [k, n] of Object.entries(share)) { expect(n, k).toBeGreaterThan(300); expect(n, k).toBeLessThan(700); }
   }, 60_000);
   it('prizma yanlışları doğru hata kodunu verir', () => {
-    const t = { kind: 'prism', mode: 'planks', lamp: 'beyaz', filters: ['mavi'], lost: 'yesil', why: 'glass', on: [2] };
+    const t = { kind: 'prism', mode: 'planks', lamp: 'beyaz', filters: ['mavi'], gap: 'yesil', why: 'glass', on: [2] };
     expect(R.judge(t).ok).toBe(true);
-    expect(R.judge({ ...t, why: 'lamp' }).code).toBe('E_LOST'); expect(R.judge({ ...t, why: 'prism' }).code).toBe('E_LOST');
+    expect(R.judge({ ...t, why: 'lamp' }).code).toBe('E_WHERE'); expect(R.judge({ ...t, why: 'prism' }).code).toBe('E_WHERE');
     expect(R.judge({ ...t, on: [0, 1] }).code).toBe('E_FILTER');
     expect(R.judge({ ...t, lamp: 'kirmizi', on: [0, 2], why: 'lamp' }).code).toBe('E_PRISM_ADDS');
     const dark = { ...t, lamp: 'kirmizi', on: [] as number[], none: true, why: 'lamp' };
@@ -178,7 +178,7 @@ describe(`${ID} bilim kuralı`, () => {
         if (t.lamp === null) return `source-${t.lamps.includes(t.colour) ? t.colour : any(t.lamps as string[])}`;
         return `glass-${t.options.includes(t.colour) ? t.colour : any(t.options as string[])}`;
       }
-      if (t.lost && t.why === null && t.on.length) return 'lost-glass';
+      if (t.gap && t.why === null && t.on.length) return 'gap-glass';
       const named = [t.lamp, ...t.filters], i = [0, 1, 2].findIndex((j) => named.includes(R.BASIC[j]) && !t.on.includes(j));
       return i >= 0 ? `plank-${i}` : `plank-${any([0, 1, 2])}`;
     }
@@ -217,7 +217,7 @@ describe(`${ID} bilim kuralı`, () => {
     const found = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < 4; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'), rnd = prng(seed * 101 + k + li);
-      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'lost'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
+      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'gap'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
       if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
       const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
@@ -455,7 +455,7 @@ describe(`${ID} sonuç kartları doğruyu söyler`, () => {
       expect(count(text, 'kapkara kaldı'), id).toBe(states.filter((x: string) => x === 'kara').length);
       expect(count(text, 'kendi renginde'), id).toBe(states.filter((x: string) => x === 'renkli').length);
     }
-    if (k.kind === 'clue' && r.ok) expect(has('siyah göründü:'), id).toBe(k.rows.some((row: any) => row.clues.some((c: string[]) => c[1] === 'siyah')));
+    if (k.kind === 'clue' && r.ok) expect(has('siyah göründü;'), id).toBe(k.rows.some((row: any) => row.clues.some((c: string[]) => c[1] === 'siyah')));
     if (k.kind === 'path' && !r.hop && r.ok) {
       const trod = k.picks.map((c: number, i: number) => k.rows[i][c]);
       if (k.sneak) { expect(has('gizlendiğin'), id).toBe(k.want.includes('dark')); expect(has('göründüğün'), id).toBe(k.want.includes('seen')); }
@@ -469,7 +469,7 @@ describe(`${ID} sonuç kartları doğruyu söyler`, () => {
       expect(has('üç kalas da yandı'), id).toBe(out.length === 3);
       if (out.length === 1) expect(has(`yalnız ${lc(out[0]!)} kalas yandı`), id).toBe(true);
       if (r.filters.length && out.length) expect(out, id).toEqual(r.filters);
-      if (r.lost) { const inLamp = R.passes(r.lamp, []).includes(r.lost); expect(has('fenerden hiç çıkmadı'), id).toBe(!inLamp); expect(has('camda kaldı'), id).toBe(inLamp); expect(has(`${lc(r.lost)} ışık fenerden`), id).toBe(true); }
+      if (r.gap) { const inLamp = R.passes(r.lamp, []).includes(r.gap); expect(has('fenerden hiç çıkmadı'), id).toBe(!inLamp); expect(has('camda kaldı'), id).toBe(inLamp); expect(has(`${lc(r.gap)} ışık fenerden`), id).toBe(true); }
       if (has('doğru seçtin')) expect(r.got, id).toEqual(r.want);
     }
     return `${k.kind}${k.mode || ''}${r.ok}`;
