@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-02-20" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./assets/three/three.module.js" } }</script>
+</head>
+<body>
+<main id="app" data-ga-world data-ga-art-stage data-ga-world-surface>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="marks"></div>
+</main>
+<header id="bar" data-ga-hud>
+  <div class="plate">
+    <h1 data-ga-copy="title" data-i18n="title"></h1>
+    <p id="level" data-ga-copy="subtitle"></p>
+  </div>
+  <ol id="progress" data-ga-meter="iş" data-ga-min="0"></ol>
+  <div class="tools">
+    <button class="tool" id="hint" type="button" data-ga-action="hint" data-i18n="ui.hint"></button>
+    <button class="tool" id="listen" type="button" data-ga-action="listen" data-i18n="ui.listen"></button>
+    <button class="tool" id="mute" type="button" aria-pressed="false"></button>
+  </div>
+</header>
+<aside id="card"></aside>
+<div id="timebox">
+  <div class="arc"><i id="sundot"></i></div>
+  <p id="clocktext"></p>
+  <label for="slider" data-i18n="ui.shadow"></label>
+  <input id="slider" type="range" min="7" max="17" step="0.5" value="10" />
+</div>
+<div id="talk">
+  <p id="goal" data-ga-goal></p>
+  <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
+</div>
+<div id="dock"></div>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

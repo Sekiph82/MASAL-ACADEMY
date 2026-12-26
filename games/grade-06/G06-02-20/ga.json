@@ -1,0 +1,92 @@
+{
+  "id": "g06-02-20",
+  "title": "Güneş Kasabası",
+  "tagline": "Güneşi yürüt, akşam kasabayı gör",
+  "knowledgeGoal": "Güneş enerjisi düzeneklerini ihtiyaca, yere, gölgeye ve saklama gereğine göre seç; yararını ve sınırını değerlendir.",
+  "genre": "kasaba",
+  "minutes": 10,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "güneş"
+      ],
+      "goal": [
+        "Güneş"
+      ],
+      "firstAction": [
+        "Kasabaya"
+      ],
+      "confirmed": [
+        "elektrik"
+      ],
+      "nextAction": [
+        "Güneşi"
+      ]
+    }
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "toy-miniature",
+    "stylisation": "Sunny miniature town, pastel houses with orange tile roofs, round trees, warm evening lights.",
+    "palette": [
+      "#23304a",
+      "#fffaf0",
+      "#ffb612",
+      "#2f8ce6",
+      "#82c94a",
+      "#e4663a",
+      "#ffd66b",
+      "#1f8a4c"
+    ],
+    "camera": "Tilted perspective over one yard of the town.",
+    "conceit": "Sun craftsman of a small town"
+  },
+  "domain": "Güneş enerjisinin yenilikçi kullanımı",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

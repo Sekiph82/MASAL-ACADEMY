@@ -1,0 +1,319 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "style-flat-vector/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+    "at": "2026-12-26T08:24:31.748Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/OFL.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+    "at": "2026-12-26T08:24:31.870Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+    "at": "2026-12-14T19:10:00.000Z"
+   }
+  },
+  {
+   "path": "cat-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "80e9e3b917fde8c37168f53680359ca813a514d17bd94e617438b3dd540c2dfe"
+   }
+  },
+  {
+   "path": "cat-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "00956c13f56aa5a909c75662d1dfb997626e5e5b27f9e4da26710a33d42ba7f2"
+   }
+  },
+  {
+   "path": "cem-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "fd29b76b71340508b6b413a6e421db16a71c86c549cb62a4d14f7e9f9f531ed8"
+   }
+  },
+  {
+   "path": "cem-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "7a349244938e438c696539a068734d5253c049d41922913689f8f55e60aea5e6"
+   }
+  },
+  {
+   "path": "elif-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "d522a09d6cbf439a8c203a9fe9e7456410f012cc7975b250ac1d0f534079b9d5"
+   }
+  },
+  {
+   "path": "elif-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "15e51d3126e5c7d5646b56ad8cdaaa9266d3006cb6ce5d4a53fde7267d65dd7d"
+   }
+  },
+  {
+   "path": "fatma-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "f6554f34c09d993d691d390bc5e3d3e5b48d7df1e6dc2efef9d64e26f3c4eecc"
+   }
+  },
+  {
+   "path": "fatma-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "0a6869fda84133ca8aaf1fa2d12dd17cf129a717deb1e92f0e6f40afae36c3f3"
+   }
+  },
+  {
+   "path": "hasan-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "bce712c1b12435e535d723ef6eff99991725d2e4c090e49efe5b9404e78bf294"
+   }
+  },
+  {
+   "path": "hasan-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "073bee7c599e2bc92e35010cf55c69fa098e5e218c45be8fd724a2483b118abc"
+   }
+  },
+  {
+   "path": "kemal-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "a2420606c7855a058041bd91932115738ecce13c96b8f9318f29fc2a3b7f00ff"
+   }
+  },
+  {
+   "path": "kemal-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "90843817f10bac2538193183f3cb6d5d2e950b8c504bd78b7ef9e801ff942c71"
+   }
+  },
+  {
+   "path": "muhtar-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "defd3afe94cdc8d0fd054bd15d546e30835f6d24d42b9d12d0f6607645b74a9f"
+   }
+  },
+  {
+   "path": "muhtar-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "b664313e36cea3dac8f5a15b91aa4f62bd1cc6f356f2ea6c507418116366fe52"
+   }
+  },
+  {
+   "path": "selin-no.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "7971fa18398ae313bb124e995fd9e66dc0138768a3c1eb5eaf98e88b86274fb5"
+   }
+  },
+  {
+   "path": "selin-ok.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json, art/imagegen-2.json",
+    "license": "LicenseRef-Codex-ImageGen",
+    "sha256": "3f9b5772197c95000ad699268bcd99193d36a354770c23c84fa0aad10c79c3f4"
+   }
+  },
+  {
+   "path": "models/city.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/city-kit-suburban",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "a71e2ec44860fed4a875e79e0922d0f2aa30f347b88ddd609c62a86e9fea19fb"
+   }
+  },
+  {
+   "path": "models/character-female-c.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://opengameart.org/content/mini-characters",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c"
+   }
+  },
+  {
+   "path": "models/character-male-c.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://opengameart.org/content/mini-characters",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "90f49f939ee9a319dfd361665ecf8855cc403c862a94d9d968aa3e56063a1c5c"
+   }
+  },
+  {
+   "path": "models/character-worker.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://opengameart.org/content/mini-characters",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "efb17301c4b40b77affe08fae9181ce8dab03f1aa1a4e7430c74b3aec6c0ede1"
+   }
+  },
+  {
+   "path": "three/three.module.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT",
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b"
+   }
+  },
+  {
+   "path": "three/three.core.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT",
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b"
+   }
+  },
+  {
+   "path": "three/addons/loaders/GLTFLoader.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT",
+    "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1"
+   }
+  },
+  {
+   "path": "three/addons/utils/BufferGeometryUtils.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT",
+    "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7"
+   }
+  },
+  {
+   "path": "three/addons/utils/SkeletonUtils.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT",
+    "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+   }
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "G06-02-20",
+  "subjectId": "FEN",
+  "title": "Güneş Kasabası",
+  "topic": "Güneş enerjisinin yenilikçi kullanımı",
+  "entry": "games/G06-02-20/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Fen Bilimleri (3-8) programı, FB.6.4.7 (basılı s.127 ve 130), yerel resmî PDF'ten okundu. Yalnız L01 dilimi yapıldı; MEB sorusu yok; öğretmen onayı ve öğrenci denemesi yok.",
+  "outcomeIds": [
+    "G6-FEN-23"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-20-L01",
+      "title": "Kasaba uyanıyor",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-23"
+      ],
+      "errorCodes": [
+        "E_PANEL_SU",
+        "E_SU_PANEL",
+        "E_CIHAZ",
+        "E_GOLGE",
+        "E_GECE",
+        "E_ULASIM",
+        "E_BOSA",
+        "E_YON",
+        "E_FIKIR",
+        "E_GEREKCE"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_PANEL_SU": "G06-02-20-L01",
+    "E_SU_PANEL": "G06-02-20-L01",
+    "E_CIHAZ": "G06-02-20-L01",
+    "E_GOLGE": "G06-02-20-L01",
+    "E_GECE": "G06-02-20-L01",
+    "E_ULASIM": "G06-02-20-L01",
+    "E_BOSA": "G06-02-20-L01",
+    "E_YON": "G06-02-20-L01",
+    "E_FIKIR": "G06-02-20-L01",
+    "E_GEREKCE": "G06-02-20-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter yapısı",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "three r187 + GLTFLoader (3d starter)",
+      "ga validate"
+    ],
+    "customCodeRationale": "Güneş yönü, gölge ve üretim tek kural işlevinden hesaplanan kasaba sahnesi GA örnek oyunlarında yok; kernel, stil paketi ve paket içi Three.js kullanıldı, ev ve düzenekler kodla modellendi."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "MIT",
+    "CC0-1.0",
+    "LicenseRef-Codex-ImageGen"
+  ]
+}

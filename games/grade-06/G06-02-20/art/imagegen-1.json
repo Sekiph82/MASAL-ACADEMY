@@ -1,0 +1,20 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-20/art/drafts",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "people_a.png",
+   "size": "1536x1024",
+   "prompt": "Character portrait sheet, one perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no shadow on the background, an exact grid of 4 equal columns and 2 equal rows, one head-and-shoulders bust centred in each cell with a clear magenta margin of at least 30 pixels on all sides, nothing crossing cells, no lines, no frames. Bright polished 3D animated-film style like a sunny miniature toy town, warm soft light from upper left, friendly, for players aged 11-12, not babyish, original characters. Columns are four persons; top row the person is happy and smiling, bottom row the SAME person in the same clothes is comically disappointed and shivering a little (eyebrows up, mouth wavy). Column 1: a town headman, about 60, round face, grey moustache, flat brown cap, green waistcoat. Column 2: a grandmother about 70 with silver hair bun, round glasses, lilac cardigan. Column 3: a girl of 11 with two short dark braids, yellow t-shirt, holding the edge of a book. Column 4: an old cook with a white chef hat, bushy white eyebrows, red neckerchief. No text, no letters, no numbers, no logos, no watermark, no real person.",
+   "references": []
+  },
+  {
+   "name": "people_b.png",
+   "size": "1536x1024",
+   "prompt": "Character portrait sheet, one perfectly flat uniform pure magenta background (#ff00ff) everywhere, no gradient, no floor, no shadow on the background, an exact grid of 4 equal columns and 2 equal rows, one head-and-shoulders bust centred in each cell with a clear magenta margin of at least 30 pixels on all sides, nothing crossing cells, no lines, no frames. Bright polished 3D animated-film style like a sunny miniature toy town, warm soft light from upper left, friendly, for players aged 11-12, not babyish, original characters. Columns are four characters; top row happy and smiling, bottom row the SAME character in the same clothes comically disappointed (eyebrows up, mouth wavy). Column 1: a young woman teacher with shoulder-length curly auburn hair and a teal blouse. Column 2: a young inventor man with messy black hair, brass goggles on the forehead, orange work apron. Column 3: a mountain beekeeper man about 50, straw hat with rolled-up veil, sandy beard, blue checked shirt. Column 4: a chubby orange tabby cat with a white chest. No text, no letters, no numbers, no logos, no watermark, no real person.",
+   "references": []
+  }
+ ]
+}
