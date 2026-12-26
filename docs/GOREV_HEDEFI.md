@@ -23,10 +23,19 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 
 Yayında olmayanlar (G06-01-22, G06-02-14, G06-02-23, G06-03-04) aynı kurala tabidir. G06-01-22 Takım Menajeri: 10 bölüm, 42 özgün görev, MEB yok; 64/100 (fbe59cf), 5. bölüm tek dilim olarak yeniden yapılıyor (2026-12-25).
 
+## Tekrar kuralı (sahip kararı, 2026-12-26)
+Konu 180 gerçekten farklı görevi taşımıyorsa sayı benzer görevlerle tamamlanabilir. Şartları:
+- Tekrarlar aynı bölümün içinde art arda gelir ve öğrenci o bölümü öğrenene kadar sürer.
+- Öğrenilen bölümün görevleri sonraki bölümlere serpiştirilmez. Öğrenci o bölüme yalnız kendisi isterse ya da değerlendirmede o konudan yanlış yaparsa döner.
+- Tekrar, aynı sorunun kopyası değildir: aynı beceri, yeni sayı, nesne ya da durumla gelir. Doğru cevabın yeri ve biçimi de değişir.
+- Yanlıştan sonra önce neden açıklanır, sonra benzeri gelir; yardım her benzer görevde azalır. Bölüm, yardımsız doğru çözümle öğrenilmiş sayılır.
+- Baştan bilen öğrenci tekrarları çözmeden geçer.
+- Raporlarda iki sayı ayrı yazılır: "farklı görev" ve "tekrar görevi". Örnek: Mini Oyun Stüdyosu 100 farklı + 80 tekrar.
+
 ## Her oyun için yol
 1. 21 ve üstü bölümlük plan: her bölümde farklı bir iş, resmî öğrenme çıktısı içinde. Çıktı dışı içerik zorunlu kapsama girmez.
 2. İlk dilim ve erken inceleme, sonra içerik. Görülmeyen görev önce gelir; bitiş açıkça söylenir; bilen çocuk atlayabilir.
 3. MEB masası: sınıf hesabıyla `giris/meb-eslesme.json`; `docs/MEB_KAYNAKLAR.json` kaynaklı sorular da kesilmiş görselle aynı sayfada (yalnız sınıf girişiyle).
-4. Testler, dokunarak oynama, ekranlara bakma, bağımsız inceleme (80), sahip onayı, yayın.
+4. Testler, dokunarak oynama, ekranlara bakma, bağımsız inceleme (75), sahip onayı, yayın.
 
-Aynı anda en çok dört ajan; bir oyunun dosyalarına tek ajan yazar.
+Aynı anda en çok yedi ajan (2026-12-26 denemesi); bir oyunun dosyalarına tek ajan yazar.
