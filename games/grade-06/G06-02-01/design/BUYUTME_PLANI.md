@@ -1,6 +1,6 @@
 # Uzay Kaptanı büyütme planı
 
-26.12.2026. Hedef: **130 gerçekten farklı özgün görev + 20 MEB sorusu**. “Aynı iş, başka gezegen ya da sayı” bir kez sayılır.
+26.12.2026. Hedef: **yaklaşık 105 gerçekten farklı özgün görev + eşli MEB soruları** (şişirme yok). “Aynı iş, başka gezegen ya da sayı” bir kez sayılır.
 
 ## Şimdiki sayım (dosyalardan; canlı sürüm 96f337a)
 
@@ -16,7 +16,7 @@
 | L11 Kayıp sonda | 10 | 5 | hangi aletlerin kaldığı planı değiştiriyor |
 | **Toplam** | **83** | **42** | önceki planın “yaklaşık 55” tahmini cömertti |
 
-**MEB:** oyun içi ortak durakta bu oyuna 22 soru eşli (`apps/academy/public/giris/meb-eslesme.json` 12, `meb-baglanti.json` 10). Görseller ve metinler depoda değil. Soruların tek tek iki çıktıya uygunluğu bu turda denetlenmedi.
+**MEB:** oyun içi ortak durakta bu oyuna 22 soru eşli (`apps/academy/public/giris/meb-eslesme.json` 12, `meb-baglanti.json` 10). Görseller ve metinler depoda değil. 26.12’de 22 soru tek tek görüldü: açıkça dışarıda kalan yok; **sınırda** olanlar `FEN-1-02` (gezegen–uydu ayrımı), `FEN-1-05` (dönme ve dolanma süreleri; s.113 listesinde yok), `FEN-1-11` (uydu sayıları; program sayıya girmez). Öğretmen baksın.
 
 ## Dayanak (yerel `20268149031570-Fen Bilimleri (3-8) DÖP.pdf`, 2026–2027)
 
@@ -27,23 +27,29 @@
 
 ## Yeni bölümler
 
-“Farklı” sütunu tahmindir ve üst sınırdır. Cevap her bölümde uzayda bir iştir.
+Ölçüt: **“bir kuralı oku, gezegeni göster” görev sayılmaz.** Her bölümde (1) birinin bir ihtiyacı ya da bozulan bir şey vardır, (2) çocuk gemiyle, ışıkla ya da yörüngeyle bir iş yapar, (3) sonuç gezegende ya da uzayda görünür, (4) yanlışın çaresi yer değiştirmek değildir. “Görev” sütunu tahmin ve üst sınırdır.
 
-| Kimlik | Ad | Çıktı (sayfa) | Çocuğun yaptığı | Neden ayrı (bu oyunda ve diğer fen oyunlarında) | Onardığı yanlış | Görev |
-|---|---|---|---|---|---|---|
-| **L12** | **Kargo seferi** (yapıldı) | FB.6.1.1 a–b (s.112–113) | Gemiyi parmakla sürükleyip sandıkları gezegenlere sırayla bırakır | İlişkiyle durak bulma: komşu, “dışarı doğru ilk”, “en küçük”; başka bölümde ya da fen oyununda rota yok | “en büyük en uzaktır”, komşu karışması, uydusuz sanılanlar | 12 |
-| L13 | Sapanla kur | FB.6.1.2 a (s.112–113) | Adsız gezegeni geri çekip doğru yörüngeye fırlatır; ipucu gezegenin kendisindeki boy, halka, uydu | Özelliklerden yere gitme; L09 bozuğu onarır, bu kurar | boy–uzaklık karışması | 8 |
-| L14 | Meyve modeli (**zenginleştirme**) | — (s.114) | Meyveleri boy sırasına göre yörüngeye yerleştirir | ölçekli boy | hepsi aynı boyda | sayılmaz |
-| L15 | Model neyi anlatır | FB.6.1.2 a (s.112–113) | Bir soruya cevap veremeyen modeli büyüterek, halka çizerek, yerini değiştirerek yeterli hâle getirir | Aynı model farklı soru için farklı düzeltme ister | “model her şeyi gösterir” | 8 |
-| L16 | Halka ve uydu atölyesi | FB.6.1.1 a, c (s.112–113) | Gezegenin çevresine parmağıyla uydu yörüngesi ya da halka çizer | Çizme hareketi; koşullu kümeler | halka ile uydu aynı; her gezegenin uydusu var | 8 |
-| L17 | Ayırma ışını | FB.6.1.1 b–c (s.112–113) | Sistemi ikiye ayıran ışını çeker; tek çizgiyle ayrılamıyorsa gezegeni karşıya iter | L10 küme alanı, bu sıra üzerinde sınır | her ölçüt kuşaktan ayrılır | 6 |
-| L18 | Yeni kanıt | FB.6.1.2 b (s.112–113) | Sonda yeni ölçüm getirir; yalnız etkilenen parçayı sürükler, büyütür ya da halka takar | Kanıta göre yenileme; L09’da kanıt yok | kanıtı yok sayma, her şeyi baştan kurma | 10 |
-| L19 | Göktaşı nöbeti (**öğretmen kapsam yanıtı bekliyor**) | FB.6.1.1 uygulaması (s.113) | Kuşaktaki taşı bırakır, atmosferde parlayanı ışınla izler, yere düşeni gezginle toplar | zaman içinde aynı taşın üç adı; başka oyunda yok | gök taşı / meteor / meteorit karışması | 10 |
-| L20 | İkiz sondalar | FB.6.1.1 a (s.112–113) | İki sisli gezegeni ayıracak manevrayı uçurur: dal (zemin), çevresinde dön (uydu), düzlemden geç (halka) | L11 eler; bu, ayıran özelliği seçer ve “ayırmaz” durumunu bulur | ortak özelliği fark sanma | 10 |
-| L21 | Güneş merkezde | FB.6.1.2 a (s.112–113) | Gökcisimlerini neyin çevresinde dolanıyorsa onun yörüngesine savurur | merkez ve dolanma ilişkisi | Güneş Dünya’nın çevresinde dolanır | 8 |
-| L22 | Sistem kurtarma | FB.6.1.1–2 (s.112–113) | Aynı sahnede önce arızayı onarır, sonra kargoyu onarılmış modele göre götürür | iki adım birbirine bağlı | tek özelliğe bakma | 8 |
+| Kimlik | Ad | Çıktı | Çocuğun yaptığı ve karar | Görünen sonuç | Görev |
+|---|---|---|---|---|---|
+| **L12** | **Kargo seferi** (yapıldı, yeniden) | FB.6.1.1 (s.112–113) | Sandığın ihtiyacından durağı bulur; yakıt, kalkan, buz, numune sırayı karar yapar | sandık iner / gaza gömülür / boşa gider, gemi üsse döner | **8** (on farklı durum bulunamadı) |
+| L13 | Sapanla kur (**taslak, 1 görev**) | FB.6.1.2 a (s.112–113) | Adsız gezegeni görünüşünden tanır, sapanı çekip boş yörüngesine fırlatır | gezegen uçar, yerine oturur ya da o bölgede kalamaz | 6 |
+| L14 | Meyve modeli (**zenginleştirme**) | s.114 | Meyveleri boya göre yerleştirir | ölçekli boy | sayılmaz |
+| L15 | Model neyi anlatır | FB.6.1.2 a | Ziyaretçinin sorusuna modeli cevap verdirir: büyütür, halka takar, merkezi değiştirir; hangi düzeltmenin gerektiğine karar verir | ziyaretçinin feneri modelde cevabı bulur ya da karanlıkta kalır | 6 |
+| L16 | Halka ve uydu atölyesi | FB.6.1.1 a, c | Sisli gezegene yaklaşıp dolanan parçaları izler; gördüğüne göre uydu yörüngesi ya da halka çizer (kural okumaz, gözler) | çizilen halka dağılır ya da tutar; sis açılınca gerçeğiyle üst üste biner | 6 |
+| L17 | Ayırma ışını | FB.6.1.1 b–c | Işınla sistemi ikiye böler; hedef iki istasyonun ihtiyacıdır (“bu yana iniş ekibi gidecek”), kural cümlesi değil | yanlış tarafta kalan ekip inemez, geri döner | 4 |
+| L18 | Yeni kanıt | FB.6.1.2 b | Sonda görüntü ve ölçüm getirir; yalnız etkilenen parçayı bulup değiştirir | model yeni ölçümle çakışır ya da fark parlar | 8 |
+| L19 | Göktaşı nöbeti (**öğretmen kapsam yanıtı bekliyor**) | FB.6.1.1 uygulaması | Kuşaktaki taşı bırakır, atmosferde parlayanı ışınla izler, yere düşeni gezginle toplar | aynı taş üç yerde üç ad alır | 8 |
+| L20 | İkiz sondalar | FB.6.1.1 a | İki sisli gezegeni ayıracak manevrayı seçip uçurur | iki sonda aynı ya da farklı veri gönderir | 8 |
+| L21 | Güneş merkezde | FB.6.1.2 a | Cismi savurur; neyin çevresinde dolanacağına karar verir | yanlış merkezde cisim kaçar, gölge ve gündüz bozulur | 5 |
+| L22 | Sistem kurtarma | FB.6.1.1–2 | Arızayı onarır, sonra onarılmış modelde kargo uçurur | yanlış onarım kargo rotasını bozar | 6 |
 
-**Toplam:** 42 + 88 = 130 farklı (L14 hariç). L19 onaylanmazsa 120. Sekiz gezegen ve beş özellik dar bir alan: tahminler şimdiye kadar yüksek çıktı, gerçekçi beklenti 105–115’tir. Eksik kalırsa eksik yazılır.
+**Kâğıtta değişenler:** L12 (sıra bilmecesi → ihtiyaçlı teslimat), L15, L16, L17 ve L21’in ilk hâli aynı “kural oku, gezegeni göster” zayıflığını taşıyordu; yukarıdaki gibi değiştirildi ve sayıları düşürüldü. L13, L18, L19, L20, L22 eylem ve görünür sonuç içeriyor; L20 ile L22 ilk görevde ayrıca denetlenmeli.
+
+**Toplam:** 42 + 8 + 6 + 6 + 6 + 4 + 8 + 8 + 8 + 5 + 6 = **107** farklı (L14 hariç). L19 onaylanmazsa 99.
+
+## L02–L07 için not
+
+Canlı sürümdeki bu bölümler de “seç / sırala” türündedir; bu turda dokunulmadı.
 
 ## Değişmezler
 
