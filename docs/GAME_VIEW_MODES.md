@@ -67,7 +67,7 @@ Karar: 2026-12-19, Claude; sahip yetkisi: "tüm oyunlar 3D olmak zorunda değil.
 | G06-02-17 | Batıyor mu? | Yoğunluk | 3D |
 | G06-02-18 | Termal Mühendis | Isı | 3D |
 | G06-02-19 | Ekolojik Ev | Yalıtım | 3D |
-| G06-02-20 | Karanlık Şehir | Elektrik devreleri | 2.5D |
+| G06-02-20 | Güneş Kasabası | Güneş enerjisinin yenilikçi kullanımı | 2.5D |
 | G06-02-21 | Devre Mühendisi | Elektriksel direnç | 2.5D |
 | G06-02-22 | Elektrik Dedektifi | İletken ve yalıtkan | 2.5D |
 | G06-02-23 | Yeşil Dünya | Çevre | 3D |

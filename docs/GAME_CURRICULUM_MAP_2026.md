@@ -53,12 +53,12 @@ Birden çok tema yazılı oyunlar ilk yazılı temada gösterilir.
 | 02-12 | Işık Dedektifi | Işığın Yansıması ve Renkler | Yansıma ve yansıma kanunları | FB.6.4.1, 6.4.2 |
 | 02-13 | Aynalar Sarayı | Işığın Yansıması ve Renkler | Düz, çukur ve tümsek aynalar | FB.6.4.2, 6.4.3 |
 | 02-14 | Renk Laboratuvarı | Işığın Yansıması ve Renkler | Soğurma, beyaz ışık ve cisimlerin renkleri | FB.6.4.4–6.4.6 |
+| 02-20 | Güneş Kasabası (eski Karanlık Şehir, 2026-12-26’da 02-21 ile birleşti) | Işığın Yansıması ve Renkler | Güneş enerjisinin yenilikçi kullanımı | FB.6.4.7 (destek: 6.4.2, 6.4.4) |
 | 02-15 | Atom Atölyesi 🔧 | Maddenin Ayırt Edici Özellikleri | Tanecik modeliyle genleşme, büzülme ve yoğunluk | FB.6.5.1, 6.5.6 |
 | 02-18 | Termal Mühendis | Maddenin Ayırt Edici Özellikleri | Isının etkisi, genleşme ve büzülme | FB.6.5.1 |
 | 02-16 | Buz Krallığı | Maddenin Ayırt Edici Özellikleri | Hâl değişim noktaları ve suyun yoğunluğu | FB.6.5.2, 6.5.5 |
 | 02-17 | Batıyor mu? | Maddenin Ayırt Edici Özellikleri | Yoğunluk hesaplamaları ve deneyleri | FB.6.5.3–6.5.6 |
 | 02-22 | Elektrik Dedektifi | Elektriğin İletimi ve Direnç | İletken ve yalıtkan maddeler | FB.6.6.1 |
-| 02-20 | Güneş Kasabası (eski Karanlık Şehir, 2026-12-26’da 02-21 ile birleşti) | Işığın Yansıması ve Renkler | Güneş enerjisinin yenilikçi kullanımı | FB.6.4.7 (destek: 6.4.2, 6.4.4) |
 | 02-21 | Devre Mühendisi | Elektriğin İletimi ve Direnç | Elektriksel direnç ve ayarlanabilir direnç | FB.6.6.2, 6.6.3 |
 | 02-19 | Ekolojik Ev 🔧 | Sürdürülebilir Yaşam ve Etkileşim | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | FB.6.7.3, 6.4.7 |
 | 02-23 | Yeşil Dünya | Sürdürülebilir Yaşam ve Etkileşim | Biyoçeşitlilik, tehditler ve çevre sorunları | FB.6.7.1, 6.7.2, 6.7.4 |
