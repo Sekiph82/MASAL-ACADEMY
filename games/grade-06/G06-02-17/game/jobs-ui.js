@@ -229,7 +229,7 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
     const groups = layout(q, box), xs = groups.map(g => (g.from + g.to) / 2);
     for (let n = 1; n < xs.length; n++) xs[n] = Math.max(xs[n], xs[n - 1] + .34);
     const shift = xs.length ? (groups.reduce((a, g) => a + (g.from + g.to) / 2, 0) - xs.reduce((a, b) => a + b, 0)) / xs.length : 0;
-    groups.forEach((g, n) => { if (!legal('take-' + g.i)) return; const x = xs[n] + shift, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + x, 1.41, -.55, .27 + x * .14, .51); e.dataset.take = ''; e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
+    groups.forEach((g, n) => { if (!legal('take-' + g.i)) return; const x = xs[n] + shift, e = at(btn(hot, 'take-' + g.i, '−', 'chip soft'), -3 + x, 1.52, -.55, .27 + x * .14, .51); e.dataset.take = ''; e.setAttribute('aria-label', t('takeOut', { name: q.parts[g.i].name })); });
     if (legal('seal')) btn(work, 'seal', t('sealBox'), 'primary'); else el(work, 'p', t(q.oneChange ? (s.job.box ? 'oneDone' : 'oneHow') : q.only === 'remove' ? 'removeHow' : flat() ? 'boxHowFlat' : 'boxHow', { n: q.slots }), 'state');
     if (legal('redo')) btn(work, 'redo', t('redoBox'));
   }

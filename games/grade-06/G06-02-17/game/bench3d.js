@@ -213,7 +213,8 @@ export function createBench(env) {
     if (!station) return null;
     grip = null;
     if (station.carry) {
-      const found = station.carry.filter(c => c.on).map(c => ({ c, at: ray.intersectObject(c.mesh, true).find(h => h.object.visible) })).filter(x => x.at).sort((a, b) => a.at.distance - b.at.distance)[0];
+      // Görünen parça, komşusunun geniş dokunma alanından önce gelir.
+      const found = station.carry.filter(c => c.on).map(c => { const hits = ray.intersectObject(c.mesh, true).filter(h => h.object.visible && h.object.isMesh), solid = hits.find(h => !h.object.userData.pad); return { c, pad: !solid, at: solid || hits[0] }; }).filter(x => x.at).sort((a, b) => a.pad - b.pad || a.at.distance - b.at.distance)[0];
       if (found) { grip = found.c; return 'carry'; }
     }
     if (q.kind === 'site') return /^s\d$/.test(state.step) && !state.job.shown && ray.intersectObjects([station.things[Number(state.step[1])], station.area], true).length ? 'thing' : null;

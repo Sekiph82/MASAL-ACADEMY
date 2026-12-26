@@ -138,7 +138,7 @@ Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeteri
 
 **L20 yeni öneri (yapılmadı): Aynı tahtadan parçalar** (FB.6.5.3 a, c, ç). Çocuk tek maddeden bir parça keser, silindirde hacmini ölçer, terazide kütlesini ölçüp tabloya yazar; ikinci ve üçüncü parçada teraziye indirmeden önce beklediği gramı kefeye koyacağı ağırlıklarla kurar, sonra parçayı indirir: kefeler dengelenirse tahmin geçerli. Karşı yön de var: istenen gramlık parça için testere çizgisi seçilir. Bir görevde parça başka maddeden çıkar ve tahmin tutmaz (“aynı madde” koşulu).
 
-### L18 ve L19 yapıldı (18 özgün görev, 114 → 132)
+### L18 ve L19 yapıldı (13 özgün karar, 114 → 127)
 
 Önceki turdaki 21 görev içinde aynı kararı farklı sayıyla soranlar vardı; atıldı. Kalanların her biri başka bir karar ister.
 
@@ -147,17 +147,12 @@ Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeteri
 | KT-01 | Yüzen bir kutu kur. |
 | KT-02 | Batan en hafif kutuyu kur. |
 | KT-03 | Dolu modüllerden asılı kalan kutuyu kur. |
-| KT-04 | Yalnız su dozu ekleyerek denizaltıyı askıda tut. |
-| KT-05 | Kamera yükü varken yüzdür. |
-| KT-06 | Yüzen en küçük kutuyu kur. |
-| KT-07 | Yalnız gövdeyi büyüterek askıda tut (kütle aynı). |
 | KT-08 | Kutu inmeden nerede duracağını söyle. |
 | KT-09 | Başkasının kutusunu tek değişiklikle düzelt. |
 | KT-10 | Aynı kutu suda yüzsün, yağda batsın. |
 
 | L19 görev | Karar |
 |---|---|
-| KV-01 | İki tür, tek döküm. |
 | KV-02 | Üç tür: döküm sırasını bul. |
 | KV-03 | İki döküm hakkı: hangi iki sıvı. |
 | KV-04 | Eksik sıvıyı tuzla yap. |
@@ -166,6 +161,8 @@ Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeteri
 | KV-07 | Dökmeden yüzecekleri söyle. |
 | KV-08 | Arkadaşın döküm planının bozulduğu yeri bul. |
 
-Zayıf ayrımlar: KT-05 ile KT-01 aynı hedefi yükle sorar; KT-03 ile KT-07 aynı hedefi farklı araçla sorar; KV-01 ile KV-02 aynı işin kısa ve uzun hali. Görülmemiş görev varken görülen geri gelmez: havuzun sonunda tur kısalır (en az iki görev), yıldız o turun dörtte üçüyle kazanılır.
+Birbirine yakın görevler çıkarıldı (KT-04, KT-05, KT-06, KT-07, KV-01): yerlerine yenisi yazılmadı. L19’da sürahi ya da kaşık yalnız seçer; dökmeden önce yüzecek türler parçalara dokunarak işaretlenir, yanlış işaret görevi temiz saymaz. Görülmemiş görev varken görülen geri gelmez: havuzun sonunda tur kısalır (en az iki görev), yıldız o turun dörtte üçüyle kazanılır.
+
+**Program kapsamı (TYMM Fen, s.132–136):** FB.6.5.3–4 maddelerin yoğunluğunu kütle ÷ hacim ile ister; çok parçalı bir kutunun ortalama yoğunluğunu hesaplamak hiçbir çıktıda adıyla geçmez. FB.6.5.6 (s.136) teknenin taşıdığı yük ile şekli ve hacmi arasında bağ kurdurur. L18 bu yüzden **zenginleştirme** sayılır (FB.6.5.6 üzerine uygulama); öğretmen onayı bekliyor.
 
 **L20 “Aynı tahtadan parçalar” (onaylandı, yalnız plan; yapılmadı).** Kazanım FB.6.5.3. Tek maddeden parça kesilir, hacmi silindirde, kütlesi terazide ölçülür, tabloya yazılır; ikinci ve üçüncü parça aynı tabloya eklenir. Karar türleri: sıradaki parçanın kütlesini tablodan bul; istenen kütle için parçayı nereden keseceğine karar ver; tabloda yanlış ölçülen satırı bul; başka maddeden gelen yabancı parçayı ayır. Görev sayısı ancak farklı kararlar kadar olacak; grafik çizme yok (program s.132–136 istemiyor).

@@ -84,8 +84,8 @@ export function createJobs3d(h) {
     for (const dx of [-w / 2, w / 2]) for (const dz of [-d / 2, d / 2]) mesh(g, new T.BoxGeometry(.04, TANK_H, .04), 0x103d55, x + dx, base + TANK_H / 2, z + dz);
     for (const dz of [-d / 2, d / 2]) mesh(g, new T.BoxGeometry(w, .035, .035), 0x103d55, x, base + TANK_H, z + dz);
     // Tek tankta etiket tankın solunda: ekranın köşesindeki düğmeler ve yüzen kutu onu kapatmaz.
-    if (side) plate(g, [l.name, `${l.m} g · ${l.v} cm³`], 1.15, .38, x - w / 2 - .62, base + 1.25, z);
-    else plate(g, [l.name, `${l.m} g · ${l.v} cm³`], Math.min(1.25, w - .1), .38, x, base + TANK_H + .17, z - d / 2);
+    if (side) plate(g, [l.name, `${l.m} g · ${l.v} cm³`], 1.0, .36, x - w / 2 - .52, base + 1.25, z);
+    else plate(g, [l.name, `${l.m} g · ${l.v} cm³`], Math.min(1.2, w - .1), .38, x, BENCH + .2, z + d / 2 + .65); // tankın önünde: üst düğmeler, çerçeve ve yüzen kutu onu kesmez
     return { x, z, base, surface: base + 1.2 };
   }
   // Kutunun sıvıdaki tabanı: yüzen yarı dışarıda, askıdaki ortada, batan dipte.
@@ -113,7 +113,7 @@ export function createJobs3d(h) {
         const one = module(c, p); one.position.set(g.from + w * (k + .5), .1, 0);
         if (st.acts.has('take-' + g.i) && !show) st.carry.push(Object.assign(held(padded(one, w), 'take-' + g.i, { x: BOX_HOME[0], w: 1.15, y0: BENCH + .02, y1: BENCH + 1.3, z: BOX_HOME[2] }, false), { on: true }));
       }
-      plate(c, [times + p.m + ' g', times + p.v + ' cm³'], Math.max(.42, Math.min(.66, g.to - g.from)), .32, (g.from + g.to) / 2, .9 + (n % 2 ? .34 : 0), .1);
+      plate(c, [times + p.m + ' g', times + p.v + ' cm³'], Math.max(.42, Math.min(.66, g.to - g.from)), .32, (g.from + g.to) / 2, .98 + (n % 2 ? .34 : 0), .1);
     });
     if (sealed) { // kapak: kapanırken yukarıdan iner
       const lid = group(c);
@@ -155,12 +155,13 @@ export function createJobs3d(h) {
       const cut = a.from ? .36 : 0;
       if (p < cut) { // eski sıvı boşaltılır: seviye iner, yüzenler onunla çöker
         const level = 1 - p / cut, s0 = st.base + st.H * level;
-        st.juice.color.set(a.from); st.skinTop.color.set(a.from); st.stream.visible = false;
+        st.juice.color.set(a.from); st.skinTop.color.set(a.from); st.stream.visible = false; if (st.tag) st.tag.visible = false; // eski sıvı boşalırken yeni ad görünmez
         st.liquid.scale.y = Math.max(.01, level); st.liquid.position.y = st.base + st.H * level / 2; st.surface.position.y = st.ring.position.y = s0;
         st.pieces.forEach((list, i) => list.forEach((c, n) => c.position.y = a.ys[i][n] > st.base + .1 ? Math.min(a.ys[i][n], Math.max(st.base + .03, s0 - .12)) : a.ys[i][n]));
         return;
       }
       const t = (p - cut) / (1 - cut);
+      if (st.tag) st.tag.visible = true;
       st.juice.color.set(a.to); st.skinTop.color.set(a.to);
       const j = st.jugs[a.jug], home = j && j.userData.home, lip = new T.Vector3(st.x - st.r - .05, top + .55, st.z + .1);
       if (j) j.userData.to = null;
@@ -253,7 +254,7 @@ export function createJobs3d(h) {
         ...samples.map((c, i) => held(c, 'kind-' + i, { x, w: r + .5, y0: base + .6, y1: base + H + 1.8, z }))];
       const st = { g, liquid, surface, ring, juice, skinTop, heap, last: null, pieces, tubs, jugs, jug, spots, stream, ladle, LADLE, samples, carry, x, z, r, H, base, used: '', tried: 0, askName: '', inside: '', tag: null, anim: null, goal: [] };
       st.settle = () => {
-        liquid.scale.y = 1; liquid.position.y = base + H / 2; surface.position.y = ring.position.y = base + H; stream.visible = false;
+        liquid.scale.y = 1; liquid.position.y = base + H / 2; surface.position.y = ring.position.y = base + H; stream.visible = false; if (st.tag) st.tag.visible = true;
         st.pieces.forEach((list, i) => list.forEach((c, n) => slide(c, ...st.goal[i][n])));
         for (const j of st.jugs) if (j.userData.home) { j.position.copy(j.userData.home); j.rotation.z = 0; }
       };
