@@ -80,7 +80,25 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.
 
-## İklim bölümü — yalnız kâğıt üstünde plan (yapılmadı)
+## İklim bölümü — ilk dilim yapıldı: 14. bölüm “Bulut nereye yağar?” (L15, 8 görev)
+
+**Programın cümlesi (Sosyal Bilgiler DÖP 2026, s. 72, SB.6.2.2):** (b) “Ülkemizdeki doğal ve beşerî çevre özellikleri arasındaki ilişkiyi belirler.” Uygulama metni: “insanın doğal çevre koşullarından nasıl etkilendiği … belirlenir” ve “İklim özellikleri açıklanırken hava durumu ve hava olayı kavramlarına da değinilir.”
+
+| Görev | Arazi durumu (bol yağış / kuru yer) | İkinci kart | Hizmet ettiği cümle |
+|---|---|---|---|
+| c1 | alçak yamaç eteği / kıyıya yakın alçak düzlük | harman | (b) + insanın doğal koşullardan etkilenmesi |
+| c2 | yüksek düz sırt / iç plato | sulanan tarla | (b) |
+| c3 | kıyıya koşut dağın deniz yüzü / dağ ardı plato | harman | (b) |
+| c4 | alçak vadi yamacı / yüksek iç düzlük | sulanan tarla | (b) |
+| c5 | dik kıyı dağı / küçük tepe ardındaki kıyı düzlüğü | harman | (b) |
+| c6 | yüksek ama denize dönük düzlük / yüksek ve dağ ardı | sulanan tarla | (b) |
+| c7 | alçak vadi yamacı / iç plato | harman | (b) |
+| c8 | dik kıyı dağı / kıyıya yakın alçak düzlük | sulanan tarla | (b) |
+
+“Hava olayı / iklim” yalnız giriş metninde bir cümleyle anılır; ayrımı ölçen karar planlanan L16'nındır. Ev tipi (L17), göç ve geçici yerleşme (L15 planı “Sürünün yolu”) burada sorulmaz; iklim tipi adı geçmez (G06-05-09).
+**Oyun hareketi:** her görevde bir deneme bulutu (denizden gelir, tırmanırken yağar, küçülür, ıslak iz bırakır); çocuk iki kartı yerine koyar; denetimde bütün yerlerin bulutu geçer. 6 görev sorulur, 2 yedek.
+
+### İlk kâğıt planı (dilimden farklı: kova yok, tahmin kartları yerleştirmenin kendisi)
 
 **Neden:** SB.6.2.2 iklim ile yer şekillerinin insan yaşamıyla ilişkisini birlikte sayar. İklim tiplerinin adları G06-05-09'un konusudur; burada yalnız “yer şekli yağışı ve karı nasıl dağıtır, insan buna göre ne yapar” işlenir.
 

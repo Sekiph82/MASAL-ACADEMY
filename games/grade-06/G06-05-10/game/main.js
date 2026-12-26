@@ -6,7 +6,7 @@ const prefs = { muted: false, quality: 'auto', easy: false, motion: matchMedia('
 const me = $('me'); let view = null, saveTimer = 0, high = false, feathers = 0, usedSound = false, taps = 0, tapKey = '', note = '', news = '';
 const el = (parent, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
 const action = (parent, id, text, cls) => { const b = el(parent, 'button', cls, text); b.type = 'button'; b.dataset.gaAction = id; b.onclick = () => { sound(); api.step(id); }; return b; };
-const BADGE = { 'yer': '🏠', 'f.vadi': 'Va', 'f.plato': 'Pl', 'f.ova': 'Ov', 'f.delta': 'De', 'f.koy': 'Ko', 'f.yamac': 'Ya', 'f.dag': 'Da', 'p.buyuk': '🏙', 'p.orta': '🏘', 'p.kucuk': '🛖', 'p.saglik': '🚑', 'p.okul': '🏫', 'p.seyrek': '·', 'p.yogun': '👥', 'p.goc': '🧳', 't.taraca': '🪜', 't.kopru': '🌉', 't.dalgakiran': '🪨', 't.sedde': '🧱', 't.tunel': '🚇', 't.teleferik': '🚡', 'x.gol': '💧', 'x.azalan': '📉', 'x.fabrika': '🏭', 'x.heyelan': '⛰', 'x.camur': '🟤', 'x.ulasim': '🚚', 'x.yaz': '☀', 'x.liman': '⚓' };
+const BADGE = { 'yer': '🏠', 'f.vadi': 'Va', 'f.plato': 'Pl', 'f.ova': 'Ov', 'f.delta': 'De', 'f.koy': 'Ko', 'f.yamac': 'Ya', 'f.dag': 'Da', 'p.buyuk': '🏙', 'p.orta': '🏘', 'p.kucuk': '🛖', 'p.saglik': '🚑', 'u.bahce': '🌿', 'u.harman': '🌾', 'u.kanal': '🚜', 'p.okul': '🏫', 'p.seyrek': '·', 'p.yogun': '👥', 'p.goc': '🧳', 't.taraca': '🪜', 't.kopru': '🌉', 't.dalgakiran': '🪨', 't.sedde': '🧱', 't.tunel': '🚇', 't.teleferik': '🚡', 'x.gol': '💧', 'x.azalan': '📉', 'x.fabrika': '🏭', 'x.heyelan': '⛰', 'x.camur': '🟤', 'x.ulasim': '🚚', 'x.yaz': '☀', 'x.liman': '⚓' };
 const badge = (tok) => BADGE[tok] || BADGE[tok.replace(/\d$/, '')] || '•';
 // Yer numaraları metne yer adı yerine yazılır; yol uçları A ve B'dir.
 // yolda A ve B uçları; kervanda yalnız pazar harflenir (yükün yeri söylenmez)
@@ -122,6 +122,7 @@ function demoTip() {
   if (c.id.startsWith('tok-')) return t(q.job === 'defter' ? 'j.demo.stamp' : c.tok.startsWith('e.') ? 'j.demo.ev' : 'j.demo.tok', { name: tokText(q, c.tok) });
   if (c.id.startsWith('draw-')) return t('j.demo.draw', { n: pinName(c.at) });
   if (c.id === 'load') return t('j.demo.load', { n: pinName(c.at) });
+  if (c.id === 'cloud') return t('j.demo.cloud');
   if (c.id === 'put') return t('j.demo.put', { n: pinName(c.at) });
   return t('j.demo.check');
 }
@@ -133,6 +134,7 @@ function jobTip() {
   if (S.hint) return t('j.hint.' + q.job);
   if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
   if (lineJob(q) && R.reached(S, q)) return t('j.reached.' + q.job);
+  if (q.job === 'bulut' && S.ans.cloud && !S.held) return t('j.bulut.watch');
   if (S.at && q.job === 'kervan' && (S.ans.load || S.at === q.ends[1])) return (segmentWarn() ? segmentWarn() + ' ' : '') + t(S.ans.load ? 'j.loaded' : 'j.at.market');
   if (S.at) { const m = L.measure(S.w, ...L.at(S.w, S.at)), warn = segmentWarn(); return (warn ? warn + ' ' : '') + t('j.here', { n: pinName(S.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + (S.qi === 0 ? ' ' + t('j.first.here.' + q.job) : ''); }
   if (S.held) return t('j.held', { name: tokText(q, S.held) });
@@ -152,6 +154,11 @@ function reason() {
   if (w.kind === 'evidence') return t('j.evi.wrong');
   if (w.kind === 'claim') return `${t('j.claim.true')} ${measured(q.claims[w.tok])}`;
   if (w.kind === 'missing') return t('j.koyk.eksik');
+  if (q.job === 'bulut') { // yanlış konan yerin kendi durumu anlatılır; doğru yer söylenmez
+    const p = L.at(S.w, w.at), r = L.rain(S.w, ...p), c = L.cloud(S.w, ...p), slope = L.measure(S.w, ...p).slope;
+    const why = w.tok === 'u.bahce' ? (r >= 0.2 ? 'some' : c.path[c.here].water < 0.55 ? 'behind' : 'flat') : (r > 0.095 ? (r >= 0.2 ? 'wet' : 'mid') : 'slope');
+    return `${t('j.bulut.at', { n: pinName(w.at), s: t('hud.' + L.slopeWord(slope)) })} ${t('j.bulut.no.' + why)}`;
+  }
   if (w.kind === 'ev') return t(`${k}.no.${w.tok}`);
   const m = L.measure(S.w, ...L.at(S.w, w.at || S.landed)), tok = q.job === 'onar' ? 'f.' + F(w.tok.slice(2)) : w.tok;
   return `${w.at ? t('j.here', { n: pinName(w.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + ' ' : ''}${t(`${k}.no.${tok}`)}`;
@@ -205,6 +212,7 @@ function render() {
     if (legal.has('back')) action(pilot, 'back', t('j.back'));
     if (legal.has('undo')) action(pilot, 'undo', t(q.job === 'rota' ? 'j.clear' : q.job === 'kervan' ? 'j.drop' : 'j.undo'));
     if (legal.has('load')) action(pilot, 'load', t('j.load'), 'land');
+    if (legal.has('cloud')) action(pilot, 'cloud', t('j.cloud'), legal.has('put') ? '' : 'land');
     if (legal.has('put')) action(pilot, 'put', t(q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
     if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : q.job === 'kervan' ? 'j.deliver' : 'j.check'), legal.has('put') ? '' : 'land'); }
   if (laying()) { $('flap')?.remove(); $('gauge').hidden = true; const box = (id) => $(id).getBoundingClientRect(), c = stage.getBoundingClientRect(); view?.pad({ l: $('chart').hidden ? 0 : box('chart').right - c.left, t: box('tip').top - c.top + 3 * (parseFloat(getComputedStyle($('tip')).lineHeight) || 25) + 16, // sabit pay: iletinin boyu haritayı oynatmaz

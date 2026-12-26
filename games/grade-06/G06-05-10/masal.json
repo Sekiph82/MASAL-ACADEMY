@@ -6,7 +6,7 @@
   "entry": "games/G06-05-10/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Sosyal Bilgiler 2026 s. 72, SB.6.2.2: Türkiye'nin doğal çevresi ile beşerî özellikleri arasındaki ilişki. Oyun yalnız yer şekilleri bölümünü işler; iklim G06-05-09'dadır. 29 özgün yer seçme isteği ve 71 özgün iş görevi; yayımlanmış MEB soruları bölüm aralarındaki durakta, girişten sonra gelir. İki bölge kurgudur, Türkiye haritası değildir; her doğru inişten sonra Türkiye'den bir örnek yazılır. Öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
+  "curriculumNote": "TYMM Sosyal Bilgiler 2026 s. 72, SB.6.2.2: Türkiye'nin doğal çevresi ile beşerî özellikleri arasındaki ilişki. Oyun yer şekilleri bölümünü işler; iklim yalnız yer şekli–yağış–insan ilişkisi olarak bir deneme bölümünde (8 görev) bulunur, iklim tipleri G06-05-09'dadır. 29 özgün yer seçme isteği ve 79 özgün iş görevi; yayımlanmış MEB soruları bölüm aralarındaki durakta, girişten sonra gelir. İki bölge kurgudur, Türkiye haritası değildir; her doğru inişten sonra Türkiye'den bir örnek yazılır. Öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
   "outcomeIds": [
     "G6-SB-5"
   ],
@@ -170,6 +170,17 @@
         "E_SLOPE",
         "E_WATER"
       ]
+    },
+    {
+      "levelId": "G06-05-10-L15",
+      "title": "Bulut nereye yağar?",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_CLIMATE"
+      ]
     }
   ],
   "errorToLevel": {
@@ -180,7 +191,8 @@
     "E_POP": "G06-05-10-L09",
     "E_EVIDENCE": "G06-05-10-L10",
     "E_ADAPT": "G06-05-10-L11",
-    "E_IMPACT": "G06-05-10-L12"
+    "E_IMPACT": "G06-05-10-L12",
+    "E_CLIMATE": "G06-05-10-L15"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

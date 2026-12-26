@@ -124,6 +124,19 @@
     KV('v7', 0, 'ova yamac dag kiyi3 acik', 'ova', 'kiyi3'),
     KV('v8', 0, 'delta plato dag kiyi3 acik', 'delta', 'kiyi3'),
   ];
+  // Bulut nereye yağar? (L15): denizden gelen bulutun yağışını yer şekline göre kestir, iki ihtiyacı doğru yere koy.
+  // [bol yağmur isteyen yer, az yağışlı düz yer]; ikinci kart harman yeri ya da sulama isteyen tarla.
+  const B = (id, w, p, wet, dry, need) => J(id, 'bulut', w, p, { tok: ['u.bahce', need], put: put({ 'u.bahce': wet, [need]: dry }) });
+  const BULUT = [
+    B('c1', 0, 'p5 kuzey bvadi vadi p1', 'p5', 'p1', 'u.harman'),
+    B('c2', 0, 'p3 kiyi2 delta plato bsirt', 'p3', 'plato', 'u.kanal'),
+    B('c3', 1, 'yamac dag p7 bdag bati', 'yamac', 'p7', 'u.harman'),
+    B('c4', 0, 'bvadi4 dsirt bvadi3 koy p2', 'bvadi3', 'p2', 'u.kanal'),
+    B('c5', 0, 'gecit kiyi3 kiyi1 kiyi birlesim', 'kiyi', 'kiyi3', 'u.harman'),
+    B('c6', 1, 'delta p8 p9 kiyid plato', 'p8', 'plato', 'u.kanal'),
+    B('c7', 0, 'ova acik yamac plato2 bvadi3', 'bvadi3', 'plato2', 'u.harman'),
+    B('c8', 0, 'dsirt gecit kiyi sirtk p1', 'kiyi', 'p1', 'u.kanal'),
+  ];
   // Oynanmış örnekler: her işin başında Ela'nın adım adım gösterdiği, puanlanmayan ayrı görev.
   const DEMO = [
     R('xrota', 0, 'vadi2 ova', 'vadi2 ova vadi dsirt', 'vadi-vadi2 ova-vadi', 'karayolu'),
@@ -135,6 +148,7 @@
     U('xuyum', 0, 'ova2 dsirt koy', 't.sedde t.taraca', { 't.sedde': 'ova2' }),
     E('xetki', 0, 'koy plato ova', { 'x.liman': 'koy' }, 'balikci'),
     KV('xkervan', 0, 'delta dag sirtk gecit', 'delta', 'sirtk'),
+    B('xbulut', 0, 'p5 p2 koy', 'p5', 'p2', 'u.harman'),
   ];
-  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, KERVAN, DEMO };
+  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, KERVAN, BULUT, DEMO };
 })();

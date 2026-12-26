@@ -1,8 +1,8 @@
 {
   "gameId": "G06-05-10",
-  "date": "2026-12-26T11:29:01.457Z",
+  "date": "2026-12-26T12:05:44.109Z",
   "seed": 1,
-  "runtimeMs": 78441,
+  "runtimeMs": 53878,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 503,
+    "steps": 582,
     "finished": "won",
     "notes": []
   },
@@ -44,7 +44,7 @@
         }
       ],
       "data": {
-        "levels": 9
+        "levels": 10
       }
     },
     {
@@ -71,6 +71,10 @@
         {
           "msg": "G06-05-10-L12: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-05-10-L12"
+        },
+        {
+          "msg": "G06-05-10-L15: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L15"
         }
       ]
     },
@@ -113,14 +117,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 150,
-        "skipped": 1,
-        "skippedSample": [
-          "G06-05-10-L02:fly-1/fly-2/fly-3/fly-4/fly-5/fly-6/fly-7=-1,-1,-1,-1,-1,-1,-1"
-        ],
-        "measured": 74,
-        "longestRate": 0.081,
-        "shortestRate": 0.081,
+        "groups": 168,
+        "skipped": 0,
+        "skippedSample": [],
+        "measured": 56,
+        "longestRate": 0.054,
+        "shortestRate": 0.089,
         "contentQa": null
       }
     },
@@ -131,8 +133,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 28,
-          "sm-x810-chrome-ui": 28
+          "sm-x810-landscape": 29,
+          "sm-x810-chrome-ui": 29
         }
       }
     },
@@ -143,6 +145,10 @@
       "reasons": [
         {
           "msg": "sm-x810-chrome-ui: etiket: \"Harita canlandı!\" etiketi #map-btn düğmesini örtüyor",
+          "loc": "son [end]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Yollar vadileri izledi, şehir \" etiketi #map-btn düğmesini örtüyor",
           "loc": "son [end]"
         }
       ]

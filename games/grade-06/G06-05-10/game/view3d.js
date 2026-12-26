@@ -3,6 +3,7 @@ import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, CanvasTexture
 import { Builder, damp, flapStep, foliage, materials, postProcess, windAudio, wingAir } from './aerie/aerie-core.js';
 import { createBird } from './bird.js';
 import { createBuilds } from './build.js';
+import { createWeather } from './weather.js';
 import { createGround, createTrees, loadLand } from './scene.js';
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), { sin, cos, min, max, abs, hypot, PI, atan2 } = Math;
 const cl = (x, a = 0, b = 1) => max(a, min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t), wrap = (a) => atan2(sin(a), cos(a));
@@ -36,7 +37,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
 
   // ---- işler (5.–12. bölüm): parmakla uçuş, arazide yol ve uçuş izi, rüzgâr, çerçeveli bakış
   const trailMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, vertexShader: 'attribute vec3 tint;varying vec3 C;void main(){C=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 C;void main(){gl_FragColor=vec4(C,.92);}' });
-  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null;
+  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null, weather = null, weatherKey = '', cloudLook = null;
   // jobFly: iş uçuşu; dest: varılmayı bekleyen yer (uçarak varılır); wind: uçuşu etkileyen hava
   let before = false, jobFly = false, road = false, dest = null, wind = '', flown = [], flownMesh = null, eroded = 0, lastS = null;
   // pts: {x,z,h,steep,water}; renk: dik yer kırmızı, su mavi
@@ -142,8 +143,8 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function free(o) { o.traverse((q) => q.geometry?.dispose()); }
   async function setWorld(w, sites, start = true) {
     const l = await getLand(w); if (disposed) return; W = w; land = l;
-    if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); live.forEach((b) => b.dispose()); live = []; trees = null; }
-    lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group); mark('zemin'); await rest(); if (W !== w) return;
+    if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); weather.dispose(); weatherKey = ''; cloudLook = null; live.forEach((b) => b.dispose()); live = []; trees = null; }
+    lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group); weather = createWeather(stage, land, L); mark('zemin'); await rest(); if (W !== w) return;
     const S = L.WORLDS[w].sites; trees = createTrees(l, makeTrees, tier, Object.entries(S).map(([k, [x, z]]) => [x, z, { ova: 60, delta: 56, plato: 52, yamac: 58, dag: 40, koy: 34, vadi: 34 }[F(k)]])); stage.add(trees.group); mark('orman');
     markGroup = null; clearTrail(); clearFlown(); clearTags(); stage.add(trailGroup, flownGroup, tagGroup); placeMarks(sites); const st = L.WORLDS[w].start;
     if (start) { pos.set(st.x, st.y, st.z); vel.yaw = st.yaw; vel.turn = 0; camSnap = true; }
@@ -202,11 +203,13 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
         if (!S.err && mouth && S.built.at(-1)?.build === 'tunel') { const [mx, mz, ux, uz] = mouth.look, y = land.y(mx, mz); frameBox = { from: V(mx + ux * 58 + uz * 14, y + 30, mz + uz * 58 - ux * 14), at: V(mx, y + 6, mz) }; } // ağza karşıdan bakış
         if (!S.err && S.built.at(-1)?.build === 'dalgakiran') { const f = live.findLast((b) => b.focus); if (f) frameBox = framing(f.focus, true); }
         if (!S.err && q.build === 'baraj') { frameBox = framing([q.site, S.ans.put['x.gol']], true); later = { t: 4.5, box: framing([S.ans.put['x.azalan']], true) }; } }
+      if (S.step === 'landed' && q.job === 'bulut') frameBox = framing(q.pins, false); // bütün bulutlar birlikte izlenir
       clearTags();
       if (S.step === 'landed' && q.job === 'defter' && !S.demo) { frameBox.from.sub(frameBox.at).multiplyScalar(1.3).add(frameBox.at); frameBox.at.z -= L.WORLDS[W].seaSide * 34; /* etiketler üst panelin altında kalmasın */ const claim = q.claims[S.err ? S.why.tok : q.on[0]], places = R().claimPins(claim); for (const p of places) { const m = L.measure(W, ...L.at(W, p)); tag(p, `${R().claimPins(claim).length > 1 ? (S.sites.indexOf(p) + 1) + ': ' : ''}${(max(0, Math.round(m.h * 2) * 10)).toLocaleString('tr-TR')} m · ${{ flat: 'düz', gentle: 'az eğimli', steep: 'dik' }[L.slopeWord(m.slope)]}`); } frameBox = framing(places, true); }
       if (S.step !== 'landed') later = null; else clearFlown();
       taskKey = key;
     } else { frameBox = S.step === 'intro' && S.li === 3 ? framing(S.sites) : null; taskKey = ''; clearTrail(); clearFlown(); clearTags(); }
+    skies(S, q, instant);
     lastS = S; jobFly = !!q?.job && S.step === 'fly'; road = jobFly && (q.job === 'rota' || (q.job === 'kervan' && !!S.ans.load));
     if (road) { const k = [W, q.id, S.demo].join(); if (k !== roadKey) { roadKey = k; roadPins = S.sites.slice(); roadBox = null; pen = null; } } else { roadKey = ''; roadBox = null; pen = null; }
     marksFor(road); hideRoads(S, q); rideAlong(S, q);
@@ -229,6 +232,15 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     else { takeoff(); site = null; mode = 'tour'; tourA = 0; }
     }
     ground.u.aim.value.w = 0; if (S.step !== 'landed') cutTo = 0;
+  }
+  // Bulut deneyi: uçarken tek deneme bulutu (yandan izlenir), denetimden sonra bütün yerlerin bulutu.
+  function skies(S, q, instant) {
+    const all = q?.job === 'bulut' && S.step === 'landed', one = q?.job === 'bulut' && S.step === 'fly' && S.ans.cloud, next = all || one ? [W, q.id, S.demo, all ? 'all' : one].join() : '';
+    if (next === weatherKey) return; weatherKey = next; weather.clear(); cloudLook = null;
+    if (all) for (const p of q.pins) weather.send(...L.at(W, p), W, instant);
+    if (!one) return; const o = weather.send(...L.at(W, one), W, instant), z0 = o.path[o.start].z, z1 = o.path[min(o.path.length - 1, o.here + 16)].z, len = max(190, abs(z1 - z0)), z = (z0 + z1) / 2, x = o.path[0].x;
+    const high = max(...o.path.slice(o.start, o.here + 16).map((p) => max(0, land.y(x, p.z))));
+    cloudLook = { from: V(x + len * 0.95, high + len * 0.42, z), at: V(x, high * 0.35, z), until: instant ? 0 : f.time + min(14, (o.here - o.start) * 6 / 62 + 6) };
   }
   function takeoff() { if (mode !== 'land' && mode !== 'perch') return; flap = 1.4; vel.climb = 9; const c = V().copy(cam.position).sub(pos); vel.yaw = atan2(c.x, c.z) + 0.5; f.surge = 1; }
   function landAt(s, good, instant) { site = s; ok = good; const m = marks.find((q) => q.s === s); perch = V(m.x, land.y(m.x, m.z) + 0.42, m.z); from = { p: pos.clone(), yaw: vel.yaw }; t0 = f.time; mode = 'land'; const c = L.cut(W, s); ground.u.cut.value.set(c.ax, c.az, c.bx, c.bz); ground.u.cutPower.value = 0; cutTo = good ? 0 : 1; if (instant) { mode = 'perch'; pos.copy(perch); f.land = 1; camSnap = true; if (cutTo) ground.u.cutPower.value = 1; } }
@@ -278,9 +290,9 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function camera(dt) {
     const fw = V(-sin(vel.yaw), 0, -cos(vel.yaw)), rt = V(cos(vel.yaw), 0, -sin(vel.yaw)); let cp, lk, rate = 3.4, fov = 56;
     if (drawing() && !roadBox) { frameRoad(); if (reduced || fast) camSnap = true; }
-    const box = frameBox || (drawing() ? roadBox : null);
+    const box = (cloudLook && f.time < cloudLook.until ? cloudLook : null) || frameBox || (drawing() ? roadBox : null);
     if (ride) { const p = ride.at, fx = sin(p.yaw), fz = cos(p.yaw); cp = V(p.x - fx * 44 + fz * 10, max(p.y, land.y(p.x - fx * 44, p.z - fz * 44)) + 30, p.z - fz * 44 - fx * 10); lk = V(p.x + fx * 16, p.y + 2, p.z + fz * 16); rate = 3; fov = 52; }
-    else if (box) { cp = box.from.clone(); lk = box.at.clone(); rate = 2.6; if (!frameBox) fov = 46; }
+    else if (box) { cp = box.from.clone(); lk = box.at.clone(); rate = 2.6; if (box === roadBox) fov = 46; }
     else if (mode === 'land' || mode === 'perch') {
       const c = ground.u.cut.value, k = f.time - t0, still = reduced ? 0 : 1;
       if (!ok) { const len = hypot(c.z - c.x, c.w - c.y) || 1, nx = -(c.w - c.y) / len, nz = (c.z - c.x) / len, h0 = land.y(perch.x + nx * 90, perch.z + nz * 90), h1 = land.y(perch.x - nx * 90, perch.z - nz * 90), s = h0 <= h1 ? 1 : -1, sw = 0.10 * sin(k * 0.22) * still; cp = V(perch.x + (nx * s + sw * nz) * 98, 0, perch.z + (nz * s - sw * nx) * 98); cp.y = max(perch.y + 46, land.y(cp.x, cp.z) + 16); lk = V(perch.x, perch.y + 4, perch.z); }
@@ -310,6 +322,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function frame(now) {
     raf = requestAnimationFrame(frame); if (paused || !trees) { prev = now; return; } const ms = now - prev; if (soft && ms < gap) return; prev = now; govern(ms); const dt = min(0.05, ms / 1000) || 0.016; f.time += dt;
     if (later && (later.t -= dt) <= 0) { frameBox = later.box; later = null; }
+    weather?.tick(dt);
     { const goal = erodeTo && !before ? 5.5 : 0; if (abs(eroded - goal) > 0.01) eroded += cl(goal - eroded, -dt * 1.1, dt * 1.1); ground.u.erode.value.w = eroded; }
     lib.u.clock.value = f.time; if (mode === 'land' || mode === 'perch') settle(dt); else fly(dt);
     bird.pose(f, f.time); lib.u.beatState.value.set(f.phase, f.amp, f.bank, 0); lib.u.wind.value = f.rush;
