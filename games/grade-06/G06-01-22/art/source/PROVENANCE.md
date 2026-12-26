@@ -10,3 +10,10 @@
 - `players-b.png` sha256 569cf88f65adea7a40e8d1b0ab2984d8abd47133f201d034bf8e01a96533a8ab
 - `spiker.png` sha256 3d2507f9e2efecb6a854039a25ee933fbe39e3b1fb1b1ce8c93f347bc88aefcb
 - `crowd.png` sha256 d23b4544346420ed79984c0d561180d1e27a3f70f3249cb909fa057b68172581
+
+## L05 (ikinci tur)
+- `art/imagegen-3.json` (koç, defter, top arabası) ve `art/imagegen-4.json` (dört oyuncunun sakat/dinlenen duruşu; referans players-a/b).
+- İki işte de `run.py` üretimden sonra `Errno 13 Permission denied` verdi. İş yeniden çalıştırılmadı; üretilen PNG `~/.codex/generated_images` altındaki en yeni klasörden taslak yoluna kopyalandı. Eklentinin yerel iş kaydına dokunulmadı.
+- Kesim: `python art/cut_l05.py` (cut.py'den sonra). Taslaklar insan onayından geçmedi.
+- `coach.png` sha256 32da0f3c04921fd55fe2a4349adc0a5396b29d33e00a824c482c78166f7340f2
+- `rest.png` sha256 f76dd661542131da2f0456438320cd5669ccf82fc054f0736606c741ffa1d01b

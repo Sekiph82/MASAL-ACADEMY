@@ -92,11 +92,17 @@
         "E_GUESS",
         "E_NEEDLESS",
         "E_GLANCE",
+        "E_INFO",
         "E_GROUP",
+        "E_ONE",
         "E_OFF_TOPIC",
         "E_MEASURE",
         "E_ASK_PICK",
-        "E_READ_COUNT"
+        "E_READ_COUNT",
+        "E_MISSED",
+        "E_BOOK_MEASURE",
+        "E_BOOK_ZONE",
+        "E_BOOK_WHO"
       ]
     },
     {
@@ -216,11 +222,17 @@
     "E_GUESS": "G06-01-22-L05",
     "E_NEEDLESS": "G06-01-22-L05",
     "E_GLANCE": "G06-01-22-L05",
+    "E_INFO": "G06-01-22-L05",
     "E_GROUP": "G06-01-22-L05",
+    "E_ONE": "G06-01-22-L05",
     "E_OFF_TOPIC": "G06-01-22-L05",
     "E_MEASURE": "G06-01-22-L05",
     "E_ASK_PICK": "G06-01-22-L05",
-    "E_READ_COUNT": "G06-01-22-L05"
+    "E_READ_COUNT": "G06-01-22-L05",
+    "E_MISSED": "G06-01-22-L05",
+    "E_BOOK_MEASURE": "G06-01-22-L05",
+    "E_BOOK_ZONE": "G06-01-22-L05",
+    "E_BOOK_WHO": "G06-01-22-L05"
   },
   "upstream": {
     "commit": "6f511d4fdcd6a6f6c2bb8ed9b7a9b6d9a2e60a6e",

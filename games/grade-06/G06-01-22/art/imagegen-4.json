@@ -1,0 +1,16 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-22/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "rest.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, character, mascot, team or brand. Style: premium hand-painted 2D storybook game art, rich painterly shading, warm light from upper left, clean readable silhouettes, thin dark outlines, saturated colours, for 11-12 year old players, friendly but not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no gradient, no floor. No magenta, pink or purple inside the subjects. The two attached reference images show the four team characters (hedgehog, stork, badger, squirrel): keep exactly the same characters, faces, proportions and orange jerseys. Sprite sheet, strict grid of 4 columns x 1 row, identical scale, every figure fully inside its own cell with wide empty margins. Each character is injured and not playing today: sitting on a low plain wooden stool, wearing an open teal warm-up jacket over the jersey, one foot wrapped in a thick white bandage resting forward, a blue ice pack held on the knee, gentle disappointed face, side three-quarter view facing right. Cell 1 hedgehog, cell 2 stork, cell 3 badger, cell 4 squirrel. No ball.",
+   "references": [
+    "games/grade-06/G06-01-22/art/drafts/players-a.png",
+    "games/grade-06/G06-01-22/art/drafts/players-b.png"
+   ]
+  }
+ ]
+}

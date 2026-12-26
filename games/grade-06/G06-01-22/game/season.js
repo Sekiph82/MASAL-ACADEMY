@@ -7,7 +7,7 @@
   'use strict';
   window.TM_SEASON = (H) => {
     const { int, shuffle, pickOne, sum, attempt, say, next, nameOf, IDS, fmt } = H;
-    const LEVELS = [5, 6, 7, 8, 9, 10].map((n) => ({ n, phase: n === 5 ? 'model' : n === 10 ? 'independent' : 'guided', count: n === 5 ? 6 : 5 }));
+    const LEVELS = [5, 6, 7, 8, 9, 10].map((n) => ({ n, phase: n === 5 ? 'model' : n === 10 ? 'independent' : 'guided', count: n === 5 ? 7 : 5 }));
     const hall = window.TM_HALL({ int, shuffle, pickOne, attempt, say, next, nameOf, IDS });
     const ERRORS = {
       ...Object.fromEntries(hall.ERRORS.map((code) => [code, 5])),

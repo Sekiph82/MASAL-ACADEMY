@@ -649,7 +649,7 @@
   }
   function hintKey(S) {
     const st = step(S), n = Math.max(1, Math.min(S.taskHint, 3));
-    if (st.k === 'hall') return `hint.${S.h.phase === 'read' ? 'read' : 'hall'}.${n}`;
+    if (st.k === 'hall') return `hint.${S.h.phase === 'set' || S.h.phase === 'done' ? 'hall' : S.h.phase}.${n}`;
     const k = st.k === 'shoot' ? (S.sub === 'aim' ? 'aim' : S.sub === 'mark' ? 'mark' : 'count')
       : st.k === 'table' ? `table.${st.mode}` : st.k;
     return `hint.${st.k === 'table' && st.mode !== 'base' ? `board.${st.mode}` : k}.${n}`;
@@ -951,7 +951,7 @@
     }
   }
 
-  const DECISIVE = new Set(['swap', 'mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say', 'bin', 'sel', 'spot', 'balls', 'note', 'run', 'rec', 'zone', 'spread', 'col', 'tool', 'undo', 'stem', 'mark', 'at', 'coach', 'm', 'num']);
+  const DECISIVE = new Set(['swap', 'mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say', 'bin', 'sel', 'spot', 'balls', 'note', 'run', 'rec', 'zone', 'spread', 'col', 'tool', 'undo', 'stem', 'mark', 'at', 'coach', 'm', 'num', 'hang', 'stop', 'letrun']);
 
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, season, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
@@ -959,7 +959,7 @@
     level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
-      const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 4, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };
+      const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 5, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };
       startLevel(S, 0);
       S.events = [];
       return S;
@@ -969,10 +969,12 @@
     /** Eski kayıt (v1): aynı bölüm ve görev yeni biçimle yeniden kurulur; bitirilmiş dört bölümlük kayıt 5. bölümden sürer. */
     upgrade(S0) {
       const S = JSON.parse(JSON.stringify(S0));
-      if (S.v === 4) return S;
-      // v3'te yalnız L05 değişti; v2 kaydında yalnız ilk dört bölüm aynıdır. Değişen görev yeniden kurulur.
-      if (!S.done && ((S.v === 3 && S.li !== 4) || (S.v === 2 && S.li < 4))) { S.v = 4; return S; }
-      S.v = 4; S.events = []; S.lastShot = null; S.match = null; S.chosen = null;
+      if (S.v === 5) return S;
+      // L05 yeniden kuruldu: yarım kalan L05 ilk görevden başlar (atlanan görevlerle ustalık verilmez)
+      if (!S.done && S.li === 4) { S.v = 5; S.served = Math.max(0, S.served - S.ti); S.lastShot = null; S.match = null; S.order5 = null; startLevel(S, 4); S.events = []; return S; }
+      // v3/v4'te öteki bölümler aynıdır; v2 kaydında yalnız ilk dört bölüm
+      if (!S.done && (S.v >= 3 || (S.v === 2 && S.li < 4))) { S.v = 5; return S; }
+      S.v = 5; S.events = []; S.lastShot = null; S.match = null; S.chosen = null;
       if (S.done && S.li < LEVELS.length - 1) { S.done = false; S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); }
       else if (!S.done) { S.ti = Math.min(S.ti, LEVELS[S.li].count - 1); buildTask(S); say(S, `task.${S.task.kind}`); }
       S.events = [];

@@ -74,7 +74,7 @@
         "Araştırma gerektiren durum",
         "Araştırma sorusu"
       ],
-      "goal": "Koçun derdi için kim, nereden, ne sayılacak: antrenmanı sahada kur ya da bakınca belli olanı göster",
+      "goal": "Koçun derdi: bakınca mı, salondaki listeden mi, yoksa antrenmanla mı çözülür? Sorunu kur, panoya as, antrenmanı yaptır ya da yardımcınınkini onar",
       "minutes": 5
     },
     {

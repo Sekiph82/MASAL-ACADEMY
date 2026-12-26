@@ -1,6 +1,6 @@
 # Takım Menajeri (G06-01-22) — oyun tasarımı
 
-Durum: L01–L10 yapıldı (43 görev). L12–L22 yalnız plan; içerikleri yazılmadı. G6/G7 bağımsız incelemesi yapılmadı.
+Durum: L01–L10 yapıldı (44 görev). L12–L22 yalnız plan; içerikleri yazılmadı. G6/G7 bağımsız incelemesi yapılmadı.
 
 ## Kaynak ve kazanımlar
 
@@ -43,7 +43,7 @@ Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler 
 | L02 | Farklı defterler | guided | 5.1 d,e | canlı atışlar cevabı değiştirir; sayfaları top kulesine dökerek eşitle; maç: tabelayı 20 atışa dönüştür, atıcıyı seç, kanıtla, at | 8 | 3 |
 | L03 | Seri kuleleri | guided | 5.1 d | seri say; kuleleri eşit paylaştır; ortalamayı yaz; iki oyuncunun kulelerini yan yana karşılaştır | 9 | 3 |
 | L04 | Son saniye | independent | 5.1 e,f · 5.2 b | yeni bağlam (fidan); yanlış satırı bulup kulesini kur, seç, kanıtla, at; son maç: tabloyu kur, seç, kanıtla, kayıt notu, at, spikere cevap | 8 | 3 |
-| L05 | Koçun derdi | model | 5.1 a, b (ve c: kim, nereden, ne sayılacak) | koçun derdine göre antrenmanı sahada kur ya da bakınca belli olanı göster | 6 | 5 |
+| L05 | Koçun derdi | model | 5.1 a, b (ve c: kim, nereden, ne sayılacak) | salona ve derde bakıp ne gerektiğine karar ver: göster, ya da soruyu kurup as ve dene | 7 | 5 |
 | L06 | Planı denetle | guided | 5.1 c,g | bozuk antrenman planını sahada düzelt; sağlamsa dokunma | 6 | 5 |
 | L07 | Rakip defteri | guided | 5.1 ç,d (tepe değer) | atış bölgesini deftere işle, en sık bölgeyi savun | 7 | 5 |
 | L08 | Nokta duvarı | guided | 5.1 d | nokta grafiği as; tepe değer ve açıklığı işaretle; kurala göre atıcı seç | 8 | 5 |
@@ -109,7 +109,7 @@ Planlanan farklı iş: 27. Yapılan: 20.
 ## İlk dilimin ön koşul ve sınırları
 
 - L02 ve L04 oran/kat düşünmesi ister (kesir ön becerisi); oyun sayfa tekrarı ile somutlaştırır ama ayrı kesir öğretimi vermez.
-- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 41 göreve karşı 30 görev içerir.
+- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 42 göreve karşı 32 görev içerir (L05: 7).
 
 ## L05–L10: her bölümün işi ve maç durumu
 
@@ -119,15 +119,39 @@ Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanc
 
 | Bölüm | Çocuğun işi | Maç (o bölümün verisiyle) |
 |---|---|---|
-| L05 | oyuncuyu sahada taşı, tabelanın neyi sayacağını seç, düdüğü çal; araştırma sorusu seçimlerden yazılır, defter atışlarla dolar | son topu atacak oyuncu kendi antrenman defterinden seçilir |
+| L05 | salonu oku (sargılı oyuncu, rakip savunma, koçun derdi), oyuncu taşı ya da koça göster, soruyu panoya as, deftere bak; yardımcının antrenmanını durdurup onar; dolu defterin hangi derde cevap verdiğini seç | maçta aynı karar, rakip koşarken; son topu atacak oyuncu defterden |
 | L06 | yardımcının planındaki bozuk yeri düzelt; defter kuralını seç | planı onar, defterle atıcı seç |
 | L07 | rakibin atışını deftere işle; savunmacıları bölgeye koy ya da savunmayı yay | son hücumda rakibi savun (ayrı atış adımı yok) |
 | L08 | serileri nokta olarak sütunlara as; taç (tepe değer) ve bant (açıklık) koy | iki nokta grafiğini kurup tepe değeri büyük olanı seç |
 | L09 | sayıları kök satırlarına as; istenen yaprakları işaretle | iki panoyu kurup ortancası büyük olanı seç |
 | L10 | desteği denge noktasına koy; eksik topu yerleştir | iki tahtayı dengeleyip ortalaması büyük olanı seç |
 
-L05 (ayrı dosya `game/hall5.js`): 6 görev türü — bakınca belli (boy/duruş), tek oyuncu (sayıyı çocuk sayar), üç oyuncu, dört oyuncu, hız, maç; sıra her açılışta karışır. Eksik kalan: 5.1 a yalnız iki durumla (bakınca belli / deneme gerekli) sınanıyor; 5.2 b,c yalnız L01–L04 ve L06 içinde kısmen var.
-- MEB istasyonu için ortak `meb-oyun.js` teması, eşleme listesine bu oyun girince gerekecek (ortak dosya, bu turda dokunulmadı).
+### L05 kararları (`game/hall5.js`)
+
+Koşullar cümlede yazmaz, sahneden gelir: yer = rakip savunmacıların boş bıraktığı yer; sayılacak şey = koçun derdinden çıkar (“atışlarımız hep havayı dövüyor” → potaya değen); oyuncular = kenardaki durumları (sargılı olan oynayamaz).
+
+Yedi görev; sırası her açılışta karışır (maç sonda):
+
+| Tür | Çocuğun işi | Cevabı değişen şey |
+|---|---|---|
+| Bakış | boya, eldeki topa ya da şişeye bak, koça göster | kimin sargılı olduğu, kimin elinde ne olduğu |
+| Hazır bilgi | forma numarasına ya da duvardaki iş listesine bak | numaralar, liste |
+| Tek oyuncu | top tutanı gönder, soruyu as, işaretleri say | oyuncu, yer, ölçü, sayı |
+| Deneme | oynayabilen herkesi gönder, defterden seç | sargılılar, yer, ölçü |
+| Onarım | yardımcının yanlış antrenmanını atışlar sürerken durdur, düzelt | yanlış olan: yer, ölçü ya da oyuncular |
+| Dolu defter | defterin cevap verdiği derdi seç | defter ve dört not |
+| Maç | deneme, rakip hücumdan sonra | sargılılar, yer, ölçü |
+
+Soru şeridi seçimlerden canlı yazılır; koçun panosuna asılmadan düdük çalmaz. Uymayan soru antrenmandan sonra koçu memnun etmez; ileti gönderileni ve gerekeni adıyla söyler.
+
+Eski L05 kaydı (bölüm ortası) ilk görevden başlar; görülmemiş görev ustalığa sayılmaz.
+
+### L06–L10 için sonraki turun planı (kod yazılmadı)
+
+- **L06:** kararlar sahneden ve veriden okunur; bozukluk sahada görünür; bazı planlar sağlamdır ve dokunulmaz.
+- **L07:** çetele ya da tablo bir sonuca bağlanır (yanlış sayım rakibe basket olarak döner).
+- **L08/L09:** amaç değişir (istikrarlı olan, en iyi tek gün, alışılmış değer); “en büyüğü seç” her zaman tutmaz.
+- **L10:** toplar gerçekten yerleştirilir; yanlış destek tahtayı devirir ve yeni veri getirir.
 
 ## Görsel ve ses
 

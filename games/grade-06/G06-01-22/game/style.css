@@ -231,10 +231,9 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 
 /* L05: salon sahnesi. Pano yok; her şey sahanın üstündeki nesnelerdir. */
 #board.hall { inset: 0; top: 0; right: 0; max-width: none; display: block; overflow: hidden; z-index: 1; }
-#board.hall > .nbook.two { width: max-content !important; }
 #board.hall > * { position: absolute; pointer-events: auto; margin: 0; }
 #board.hall:empty { display: none; }
-#world.hall #coach { left: 8px; top: 6px; transform: none; max-width: calc(100% - 220px); text-align: left; min-height: 74px; padding: 8px 18px 8px 92px; display: flex; flex-direction: column; justify-content: center; background: rgba(18,50,54,.95) url(assets/art/spiker-think.webp) 8px center / 70px auto no-repeat; }
+#world.hall #coach { left: 8px; top: 6px; transform: none; max-width: calc(100% - 220px); text-align: left; min-height: 74px; padding: 8px 18px 8px 92px; display: flex; flex-direction: column; justify-content: center; background: rgba(18,50,54,.95) url(assets/art/coach.webp) 4px bottom / 80px auto no-repeat; }
 #world.hall #goal { font-size: 20px; }
 #world.hall #controls { left: auto; right: 6px; bottom: 4px; height: auto; background: none; padding: 0; justify-content: flex-end; }
 #world.hall .side { margin-left: 0; }
@@ -249,7 +248,27 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 #board.hall .floortile { white-space: nowrap; padding: 0 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; min-width: 0; min-height: 48px; border-radius: 14px; border: 3px solid var(--cream); background: rgba(18,50,54,.82); color: var(--cream); }
 #board.hall button.floortile { background: var(--gold); color: var(--ink); border-color: var(--ink); }
 .benchtag { display: flex; align-items: center; justify-content: center; border: 3px dashed var(--cream); border-radius: 14px; color: var(--cream); font-weight: 700; background: rgba(18,50,54,.55); pointer-events: none !important; }
-.question { background: #fffdf4; border: 3px solid #6b4423; border-radius: 14px; padding: 8px 14px; font-weight: 700; font-size: 19px; line-height: 1.25; box-shadow: 0 6px 16px rgba(0,0,0,.25); pointer-events: none !important; }
+#board.hall .question { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; background: #fffdf4; color: var(--ink); border: 3px solid #6b4423; border-radius: 14px; padding: 6px 12px; min-height: 52px; font-weight: 700; font-size: 18px; line-height: 1.22; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+#board.hall button.question { border-style: dashed; }
+.question em { font-style: normal; font-size: 16px; background: var(--gold); border: 2px solid var(--ink); border-radius: 8px; padding: 1px 10px; }
+.question.pinned { transform: rotate(-.6deg); border-color: #1d7a46; }
+.question.pinned em { background: #bfe8c8; }
+.wallist { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 10px; background: #e9f2ef; border: 3px solid #6b4423; border-radius: 6px; padding: 3px 6px; font-size: 15px; font-weight: 700; color: var(--ink); pointer-events: none !important; }
+.wallist b { width: 100%; text-align: center; font-size: 14px; }
+.defender { pointer-events: none !important; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#board.hall .pin { min-height: 72px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px; background: #ffe9a8; color: var(--ink); border: 3px solid #6b4423; border-radius: 6px; font-size: 17px; font-weight: 700; line-height: 1.2; box-shadow: 0 6px 14px rgba(0,0,0,.28); }
+#board.hall .pin.bad { background: #ffd4cf; border-color: #d7261e; border-width: 5px; }
+#board.hall .pin.need { background: #cdeed4; border-color: #1d7a46; border-width: 5px; }
+.nrow.bad { background: #ffd4cf; outline: 2px solid #d7261e; border-radius: 6px; }
+.nrow.need { background: #ffe9a8; outline: 2px solid #b8860b; border-radius: 6px; }
+#world.hall #coach.unhappy { animation: hallshake .5s ease-in-out 2; border-color: #d7261e; }
+#world.hall #coach.unhappy::after, #world.hall #coach.pleased::after { position: absolute; left: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+#world.hall #coach.unhappy::after { content: '✗'; background: #d7261e; }
+#world.hall #coach.pleased::after { content: '✓'; background: #1d7a46; }
+@keyframes hallshake { 25% { margin-left: 8px; } 75% { margin-left: -6px; } }
+#world.hall #controls .stop { background: #e8503f; color: #fff; }
+.bookbtn::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(assets/art/notebook.webp) center / contain no-repeat; }
 #board.hall .tocoach { background: var(--gold); font-size: 19px; }
 .counter { right: 6px; top: 6px; width: 190px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(18,50,54,.95); color: var(--cream); border: 4px solid #6b4423; text-align: center; }
 .counter .score { font-size: 19px; font-weight: 700; color: var(--gold); }
@@ -257,14 +276,14 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 .counter div.flip { border: 2px dashed #8fb; opacity: .85; }
 .counter div.flip.on { background: var(--gold); color: var(--ink); border: 4px solid var(--cream); opacity: 1; font-weight: 700; }
 .nbook { background: #fffdf4; border: 3px solid #6b4423; border-left: 14px solid #8a5a2b; border-radius: 12px; padding: 5px 10px; display: grid; gap: 3px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
-.nbook.two { grid-template-columns: max-content max-content; }
+
 .nhead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 17px; }
 .nhead b.bad { color: #fff; background: var(--red); border-radius: 8px; padding: 0 8px; }
 .nclose { min-height: 48px; min-width: 70px; font-size: 15px; }
-.nrow { display: grid; grid-template-columns: 34px max-content 36px; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
-.nrow .face { grid-row: span 2; width: 34px; height: 34px; }
+.nrow { display: grid; grid-template-columns: 30px max-content 30px; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.nrow .face { grid-row: span 2; width: 30px; height: 30px; }
 .nwho { font-size: 15px; font-weight: 700; white-space: nowrap; }
-.nrow .total { grid-row: span 2; grid-column: 3; grid-row-start: 1; font-size: 26px; min-width: 34px; text-align: right; }
+.nrow .total { grid-row: span 2; grid-column: 3; grid-row-start: 1; font-size: 24px; min-width: 30px; text-align: right; }
 .marks { grid-column: 2; display: flex; gap: 3px; }
 .marks i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #8a7656; font-style: normal; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .marks i.basket.on { background: var(--orange); border-color: #6e3305; }
@@ -276,9 +295,10 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 .bookbtn { background: #e9d3b0; }
 
 @media (max-height: 640px) {
-  #world.hall #coach { min-height: 66px; padding: 4px 12px 4px 78px; background-size: 60px auto; }
+  #world.hall #coach { min-height: 66px; padding: 4px 12px 4px 78px; background-size: 68px auto; }
   #world.hall #goal { font-size: 17px; } #world.hall #feedback { font-size: 15px; }
-  .question { font-size: 17px; padding: 5px 10px; }
+  #board.hall .question { font-size: 16px; padding: 4px 8px; }
+  #board.hall .pin { min-height: 62px; font-size: 16px; }
   .counter { gap: 4px; padding: 5px; width: 180px; } .counter .flip { min-height: 48px; }
   .nbook { padding: 3px 8px; } .nrow .total { font-size: 22px; }
   .stage .card.season { gap: 4px; }

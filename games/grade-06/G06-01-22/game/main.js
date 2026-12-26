@@ -23,7 +23,7 @@
   const ART = window.TM_ART || {};
   let hallCache = null, hallKey = '';
   const art = { hall: load('assets/art/hall.webp') };
-  for (const id of R.IDS) for (const pose of ['ready', 'shoot', 'happy']) art[`${id}-${pose}`] = load(`assets/art/${id}-${pose}.webp`);
+  for (const id of R.IDS) for (const pose of ['ready', 'shoot', 'happy', 'rest']) art[`${id}-${pose}`] = load(`assets/art/${id}-${pose}.webp`);
   for (const id of ['rival-1', 'rival-2', 'rival-3', 'crowd-1', 'crowd-2', 'crowd-3']) if (ART.extra?.[id]) art[id] = load(`assets/art/${id}.webp`);
   const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -164,8 +164,8 @@
   const worldPerPx = (id) => (R.COURT.floorY - P[id].y) / (ART[id]?.ready.hy || 370);
   const feetX = (id) => P[id].x - ((ART[id]?.ready.hx || 220) - (ART[id]?.ready.cx || 110)) * worldPerPx(id);
   /** Oyuncuyu ekran konumuna çizer; lean = geri yaslanma (radyan), lift = zıplama (piksel). */
-  function drawPlayer(id, x, pose, k, lean = 0, lift = 0) {
-    const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = view.floor + 2;
+  function drawPlayer(id, x, pose, k, lean = 0, lift = 0, back = 0) {
+    const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = view.floor + 2 - back; // back: arka sıra
     g.fillStyle = 'rgba(40,20,5,.22)'; g.beginPath(); g.ellipse(x, feet - 4, m ? m.w * k * 0.3 : 30, 9 * view.s, 0, 0, 7); g.fill();
     const breath = quick() || flight || drag ? 0 : Math.sin(now / 480 + x) * 0.012;
     g.save(); g.translate(x, feet - lift); g.rotate(lean);
@@ -513,14 +513,14 @@
   addEventListener('pointerdown', (e) => {
     swallow = false;
     const b = e.target.closest?.('.drag[data-ga-action]');
-    if (b && !b.disabled) lift = { b, hall: b.classList.contains('hallman'), place: b.classList.contains('place'), id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+    if (b && !b.disabled) lift = { b, hall: b.classList.contains('hallman') || b.classList.contains('hallq'), place: b.classList.contains('place'), id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
   }, true);
   addEventListener('pointermove', (e) => {
     if (!lift || e.pointerId !== lift.pid) return;
     if (!lift.ghost) {
       if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) < 14) return;
       // salonda taşınan oyuncunun yüzü parmağın altında görünür
-      if (lift.hall) { lift.ghost = el(document.body, 'div', '', 'ghost hallghost'); face(lift.ghost, lift.id.split('-')[1]); }
+      if (lift.hall && lift.id.startsWith('sel-') || lift.id.startsWith('line-') && lift.hall) { lift.ghost = el(document.body, 'div', '', 'ghost hallghost'); face(lift.ghost, lift.id.split('-')[1]); }
       else {
         const r = lift.b.getBoundingClientRect();
         lift.ghost = lift.b.cloneNode(true);
