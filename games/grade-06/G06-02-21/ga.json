@@ -1,0 +1,92 @@
+{
+  "id": "g06-02-21",
+  "title": "Devre Mühendisi",
+  "tagline": "Teli ayarla, lambayı istenen ışığa getir",
+  "knowledgeGoal": "Telin boyunun, dik kesit alanının, cinsinin ve reostanın lamba parlaklığına etkisini devrede kullan.",
+  "genre": "deney",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "len-5"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "lamba"
+      ],
+      "goal": [
+        "ışığı kıs"
+      ],
+      "firstAction": [
+        "kıskacı"
+      ],
+      "confirmed": [
+        "Kıskaç"
+      ],
+      "nextAction": [
+        "Şalteri"
+      ]
+    }
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "painterly",
+    "stylisation": "Evening workshop: painted rooms lit by the lamp the child tunes, wooden workbench below.",
+    "palette": [
+      "#0d1530",
+      "#141f44",
+      "#fff4da",
+      "#ffc24f",
+      "#6b4326",
+      "#e0813f",
+      "#8f9bab",
+      "#cfc7a8"
+    ],
+    "camera": "Front view of a room above a top-down workbench.",
+    "conceit": "Night-shift lamp workshop"
+  },
+  "domain": "Elektriksel direnç",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

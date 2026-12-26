@@ -1,0 +1,61 @@
+{
+  "id": "G06-02-21",
+  "subjectId": "FEN",
+  "title": "Devre Mühendisi",
+  "topic": "Elektriksel direnç ve reosta",
+  "entry": "games/G06-02-21/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 Fen Bilimleri Öğretim Programı s.138-140: FB.6.6.2 ve FB.6.6.3 metni 2026-12-26 tarihinde resmî PDF'ten okundu. Formül ve Ohm Yasası yok. Oyunun bilim içeriği öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-FEN-31",
+    "G6-FEN-32"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-21-L01",
+      "title": "Akşam vardiyası",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-31",
+        "G6-FEN-32"
+      ],
+      "errorCodes": [
+        "E_LEN",
+        "E_UNCHANGED",
+        "E_THICK",
+        "E_FAIR",
+        "E_SAMEKIND",
+        "E_KIND",
+        "E_COMP",
+        "E_END",
+        "E_RHEO"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_LEN": "G06-02-21-L01",
+    "E_UNCHANGED": "G06-02-21-L01",
+    "E_THICK": "G06-02-21-L01",
+    "E_FAIR": "G06-02-21-L01",
+    "E_SAMEKIND": "G06-02-21-L01",
+    "E_KIND": "G06-02-21-L01",
+    "E_COMP": "G06-02-21-L01",
+    "E_END": "G06-02-21-L01",
+    "E_RHEO": "G06-02-21-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "Direnç tezgâhı, reosta ve lamba sahnesi GA örnek oyunlarında yok; ga init iskelesi, kernel ve stil paketi kullanıldı."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "LicenseRef-Codex-ImageGen"
+  ]
+}

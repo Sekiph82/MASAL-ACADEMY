@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-26T08:24:31.748Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-26T08:24:31.870Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "bedroom.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/scenes.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "c1f5f2a0ea52a509da05690c42002980d4466de5ae5521a5be52b7fab899a287",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "theatre.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/scenes.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "0624038ca74623c6e059e34d537580142b67e0e864150083605eb1ce1a1e7bcb",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bakery.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/scenes.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "16269b5eb4c6d10a2d91c6373a7598e4040f68bca33ecff1c73cf9f04169ec31",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "boat.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/scenes.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "fe1096926710052a77d513d97011aa89eaa153e46b1ec27628fdbc48acd97dc2",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bench.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bench.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "8eb7e87de3535c978946b1415ad7222ebe10650b68adaf4d9f25a38e382e9dab",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "cast.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "0128751649d7c5ab0a08c738a9e3612b87c93fdf0a570cbdfb7f67eaa85f946d",
+        "at": "2026-12-26"
+      }
+    }
+  ]
+}

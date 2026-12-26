@@ -1,0 +1,18 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "cast2.png",
+   "prompt": "Character sprite sheet, 1536x1024, one perfectly flat uniform pure chroma green background (#00ff00) everywhere, no gradient, no blur, no glow, no floor, no shadow on the background, an exact grid of 4 equal columns and 3 equal rows, one character pose centred in each cell, fully inside its cell with margin, nothing overlapping between cells, no lines, no frames. Polished modern animated-film style, clean crisp edges, warm light from upper left, expressive and funny but not babyish, for players aged 11-12, original characters only. Row 1: (1) a chubby baby sleeping peacefully in a blue sleeper, lying on its side; (2) the same baby awake and crying loudly, eyes shut, mouth open, lying on its back; (3) a ginger workshop cat with a small teal scarf, sitting, content smile; (4) the same cat wearing big black sunglasses, unimpressed. Row 2: (1) the same cat squinting and holding a tiny magnifying glass, peering forward; (2) the same cat cheering with both paws up; (3) an older puppeteer with round glasses and a moustache, holding two shadow puppets, happy; (4) the same puppeteer squinting and puzzled, scratching head. Row 3: (1) a cheerful woman baker with a flour-dusted apron holding a tray of bread; (2) the same baker shading eyes with one hand, dazzled and annoyed; (3) an old fisherman with a yellow raincoat and white beard, thumbs up; (4) the same fisherman shrugging, confused. No text, no letters, no numbers, no logos, no watermark. Every character is complete inside its own cell with a clear green margin of at least 30 pixels on all four sides, including the bottom row: half-length busts must end well above the bottom edge of the image.",
+   "references": []
+  },
+  {
+   "name": "bench.png",
+   "prompt": "Wide background painting, 1536x1024: a sturdy old wooden electrician's workbench seen from directly above, warm honey-brown planks filling the whole image, evenly and softly lit, very calm low-contrast centre area with nothing on it, only near the outer edges a few small blurred tools such as pliers, a screwdriver, a coil of cloth tape and brass screws. Polished modern animated-film style. No electric wires, no light bulbs, no batteries, no text, no letters, no numbers, no rulers, no logos, no watermark, no hands.",
+   "references": []
+  }
+ ]
+}

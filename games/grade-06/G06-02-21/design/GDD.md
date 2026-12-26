@@ -1,0 +1,34 @@
+# Devre Mühendisi (G06-02-21): kısa oyun tasarımı
+
+Çıktılar: **FB.6.6.2** (`G6-FEN-31`) ampul parlaklığını etkileyen değişkenler; **FB.6.6.3** (`G6-FEN-32`) ayarlanabilir direnç. Resmî program s.138-140, 2026-12-26'da okundu. Programın sınırı: matematiksel bağlantıya ve Ohm Yasası'na girilmez. Durum: tek oynanabilir bölüm. Öğretmen onayı ve öğrenci denemesi yok.
+
+## Dünya ve rol
+Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşunun lambası: uyuyamayan bebek, gölge oyuncusu, fırıncı, balıkçı. Üstte lambanın aydınlattığı oda, altta tezgâh, sağda deney defteri. Atölyenin kedisi işi yorumlar.
+
+## 30 saniyelik döngü
+1. Sorun görünür: oda fazla aydınlık ya da karanlık, komşu yüzüyle anlatır.
+2. Çocuk devreyi değiştirir: kıskacı tel boyunca sürükler, makara takar, üç tezgâha tel dizer, reostanın ucunu seçer, sürgüyü çeker. Bu sırada lamba sönüktür; canlı önizleme yoktur.
+3. Şalter iner. Oda o parlaklıkla aydınlanır, komşu tepki verir, altta nedeni yazar (boy, kalınlık, cins → direnç → parlaklık).
+4. Yanlışsa devre düzeltilir. Yıldız yalnız ilk şalterde ve ipucusuz doğruya verilir. Ceza, can, süre yok.
+
+## Yanlışlar ve dünyanın cevabı
+| Kod | Yanlış | Görünen |
+|---|---|---|
+| E_LEN | Tel ters yönde değişti | Oda daha da parlar ya da kararır |
+| E_UNCHANGED | Aynı devre | Hiçbir şey değişmez |
+| E_THICK | Kalınlık ters seçildi | Lamba ters yöne gider |
+| E_SAMEKIND / E_FAIR | Deney adil değil | Lambalar yanar ama neyin fark yaptığı anlaşılmaz |
+| E_KIND | Yanlış cins | Oda istenenden parlak ya da loş |
+| E_COMP | Telafi tutmadı | Eski lamba ile yenisi yan yana farklı yanar |
+| E_END | Reostanın ters ucu | Gün batacakken güneş doğar |
+| E_RHEO | Sürgü yanlış yerde | Ay ışığı örneğinden farklı |
+
+## Fizik ve model
+Direnç boyla artar, dik kesit alanıyla azalır, cinse bağlıdır (bakır < demir < nikel-krom); direnç artınca lamba sönükleşir. Parlaklık = (R₀/(R₀+R))². Cinslerin oranı 1:3:9'a **sıkıştırılmıştır** (gerçekte fark daha büyüktür), yoksa bazı farklar ekranda görünmez. Öğrenciye sayı, formül ya da birim sorulmaz. Güvenlik notu: deneyler pille yapılır, prizle asla.
+
+## Komşu oyunlarla sınır
+- **Elektrik Dedektifi (02-22, yayında):** iletken/yalıtkan (FB.6.6.1). Devre Mühendisi'nde yalıtkan yoktur.
+- **Karanlık Şehir (02-20, başlanmadı; o da FB.6.6.2):** öneri: deneyi baştan kurmak (soru, değişen/ölçülen/sabit tutulan, tablo, tahmin-gözlem-açıklama) ve pil/ampul sayısı onda kalsın. Telin direncini karar aracı olarak kullanmak ve reosta (6.6.3) bu oyunda. Sahip onayı gerekir.
+
+## Kaynak oyun kararı
+Kaynak: PhET "Resistance in a Wire" (Bir Telin Direnci). **Dosyası gömülmedi.** Nedenler: kaydırıcı benzetimidir, iş/karar/yanlış tepkisi yoktur ve formülü (R = ρL/A) merkeze koyar; program bunu istemiyor; İngilizce harf sembolleri ve Ω·cm değerleri çocuğa yük; güncel sürüm CC BY-NC. **Alınan:** üç değişkenin aynı telin görünüşünde okunması (boy uzar, tel kalınlaşır, cins görünür). Kod, çizim, ses alınmadı. Kaynak yazısı defterin altında. Sürüm ve özet: `design/KAYNAK.md`.

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "direnç",
+        "reosta"
+      ],
+      "goal": "Yedi akşam işinde lambaları istenen ışığa getir.",
+      "minutes": 8
+    }
+  ]
+}

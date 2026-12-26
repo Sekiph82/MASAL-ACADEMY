@@ -1,0 +1,131 @@
+// Devre Mühendisi (G06-02-21) — kural ve konu testleri. Fizik aşağıda oyun kodundan bağımsız yazılmıştır.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { gamesDir, loadRules, tools } from '../helpers/game-rules';
+
+const ID = 'G06-02-21', dir = join(gamesDir, ID), R = loadRules(ID);
+const fresh = (seed = 1): any => ({ _rng: 1, seed, turn: 0, log: [], ...R.init(seed, tools(seed)) });
+const manifest = JSON.parse(readFileSync(join(dir, 'masal.json'), 'utf8')), tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+const SEEDS = Array.from({ length: 48 }, (_, i) => i + 1);
+const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
+const act = (S: any, id: string) => { expect(ids(S), `${R.task(S).id} ${S.step}: ${id}`).toContain(id); R.apply(S, { id }); return S.events; };
+const good = (S: any): string => [...R.goodActions(S)][0] as string;
+const to = (seed: number, taskId: string) => { const S = fresh(seed); while (R.task(S).id !== taskId) act(S, good(S)); return S; };
+const attempt = (S: any) => act(S, 'switch').find((e: any) => e.type === 'attempt').payload;
+
+describe('fizik', () => {
+  it('direnç boyla artar, dik kesit alanıyla azalır, cinse bağlıdır; direnç artınca lamba sönükleşir', () => {
+    for (const m of ['bakir', 'demir', 'nikel']) for (const th of ['cok', 'ince', 'kalin']) {
+      for (let len = 1; len < 8; len++) expect(R.resistance(m, th, len + 1)).toBeGreaterThan(R.resistance(m, th, len));
+    }
+    for (const m of ['bakir', 'demir', 'nikel']) { expect(R.resistance(m, 'cok', 4)).toBeGreaterThan(R.resistance(m, 'ince', 4)); expect(R.resistance(m, 'ince', 4)).toBeGreaterThan(R.resistance(m, 'kalin', 4)); }
+    expect(R.resistance('nikel', 'ince', 4)).toBeGreaterThan(R.resistance('demir', 'ince', 4));
+    expect(R.resistance('demir', 'ince', 4)).toBeGreaterThan(R.resistance('bakir', 'ince', 4));
+    for (let r = 0; r < 100; r += 3) expect(R.bright(r + 3)).toBeLessThan(R.bright(r));
+  });
+  it('kararların parlaklık farkı ekranda seçilecek kadar büyük', () => {
+    const b = (m: string, th: string, n: number) => R.bright(R.resistance(m, th, n));
+    expect(b('bakir', 'ince', 4) - b('demir', 'ince', 4)).toBeGreaterThan(0.15);
+    expect(b('demir', 'ince', 4) - b('nikel', 'ince', 4)).toBeGreaterThan(0.2);
+    expect(b('demir', 'ince', 4) - b('nikel', 'kalin', 4)).toBeGreaterThan(0.08); // T5: "parlak" yanlışı gözle ayrılır
+  });
+  it('reostada devreye giren tel, takılı uçtan sürgüye kadardır', () => {
+    for (let p = 0; p <= 8; p++) { expect(R.coilLength('a', p)).toBe(p); expect(R.coilLength('b', p)).toBe(8 - p); }
+  });
+});
+
+describe('akış', () => {
+  it('her tohumda doğru yol yedi işi temiz bitirir', () => {
+    for (const seed of SEEDS) {
+      const S = fresh(seed);
+      for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); R.apply(S, { id }); }
+      expect(R.status(S)).toBe('won');
+      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']);
+      expect(S.records.every((r: any) => r.clean)).toBe(true);
+    }
+  });
+  it('aynı tohum aynı görevleri, farklı tohumlar farklı yön ve hedefleri verir', () => {
+    expect(fresh(7).tasks).toEqual(fresh(7).tasks);
+    const uniq = (f: (t: any[]) => string) => new Set(SEEDS.map((s) => f(fresh(s).tasks))).size;
+    expect(uniq((t) => t[1].goal)).toBe(2); expect(uniq((t) => t[3].goal)).toBe(2);
+    expect(uniq((t) => `${t[5].goal}${t[5].slideRight}`)).toBe(4);
+    expect(uniq((t) => `${t[6].end}${t[6].ref}`)).toBeGreaterThanOrEqual(4);
+  });
+  it('doğru cevap hep aynı yerde durmaz', () => {
+    for (const k of ['T2', 'T4', 'T5']) expect(new Set(SEEDS.map((s) => good(to(s, k)))).size, k).toBeGreaterThan(1);
+    expect(new Set(SEEDS.map((s) => good(to(s, 'T6'))))).toEqual(new Set(['end-a', 'end-b']));
+  });
+  it('başlangıç durumu hiçbir işi kendiliğinden çözmez', () => {
+    for (const seed of SEEDS) for (const k of ['T1', 'T2', 'T4', 'T5', 'T7']) expect(R.judge(to(seed, k)).ok, `${seed} ${k}`).toBe(false);
+  });
+});
+
+describe('yanlışlar', () => {
+  const wrongs: [string, string, string[]][] = [
+    ['T1', 'E_LEN', ['len-1']], ['T1', 'E_UNCHANGED', ['len-3']],
+    ['T3', 'E_SAMEKIND', ['demir.ince', 'demir.kalin', 'bakir.ince']], ['T3', 'E_FAIR', ['demir.ince', 'bakir.kalin', 'nikel.ince']],
+  ];
+  it.each(wrongs)('%s: %s', (k, code, picks) => {
+    const S = to(1, k), q = R.task(S);
+    for (const p of picks) act(S, p.includes('.') ? 'put-' + q.rack.indexOf(p) : p);
+    const a = attempt(S);
+    expect(a).toMatchObject({ correct: false, errorCode: code, taskId: k });
+    expect(ids(S)).toContain('fix'); expect(ids(S)).not.toContain('next');
+  });
+  it('adil yarışta ince de kalın da geçerli (eşdeğer cevap)', () => {
+    for (const th of ['ince', 'kalin']) { const S = to(3, 'T3'), q = R.task(S); for (const m of ['nikel', 'bakir', 'demir']) act(S, 'put-' + q.rack.indexOf(`${m}.${th}`)); expect(attempt(S).correct).toBe(true); }
+  });
+  it('kalınlık, cins, telafi ve reosta hataları kendi koduyla düşer', () => {
+    const codes = new Set<string>();
+    for (const seed of SEEDS) for (const k of ['T2', 'T4', 'T5', 'T6', 'T7']) {
+      const base = to(seed, k);
+      const options = ids(base).filter((x) => /^(spool|end|pos)-/.test(x));
+      for (const o of options) {
+        const S = JSON.parse(JSON.stringify(base)); act(S, o);
+        const a = attempt(S);
+        if (!a.correct) { codes.add(a.errorCode); expect(manifest.levels[0].errorCodes).toContain(a.errorCode); const key = feedbackKey(k, R.task(S), S); expect(tr[key], `${seed} ${k} ${o}: ${key}`).toBeTruthy(); }
+      }
+    }
+    expect([...codes].sort()).toEqual(['E_COMP', 'E_END', 'E_KIND', 'E_RHEO', 'E_THICK', 'E_UNCHANGED']);
+  });
+  // main.js'teki anahtar kuralının bağımsız karşılığı: her yanlışın bir açıklaması var.
+  const feedbackKey = (k: string, q: any, S: any) => {
+    const e = S.res.err; let key = `${k}.${e}`;
+    if (e === 'E_UNCHANGED') return key;
+    if (k === 'T2' || k === 'T6') key += '.' + q.goal;
+    if (e === 'E_KIND') key += q.goal === 'min' || S.res.b > R.bright(R.resistance('demir', 'ince', 4)) ? '.bright' : '.dim';
+    if (e === 'E_COMP' || e === 'E_RHEO') key += '.' + S.res.dir;
+    return key;
+  };
+  it('ipucu ya da düzeltmeyle bulunan doğru temiz sayılmaz', () => {
+    const S = to(1, 'T1'); act(S, 'len-1'); act(S, 'switch'); act(S, 'fix'); act(S, 'len-6'); act(S, 'switch'); act(S, 'next');
+    act(S, 'hint'); while (R.task(S).id === 'T2') act(S, good(S));
+    expect(S.records.map((r: any) => r.clean)).toEqual([false, false]);
+  });
+  it('rastgele oyun nadiren temiz vardiya çıkarır', () => {
+    let stars = 0; const N = 200;
+    for (let n = 0; n < N; n++) {
+      const rnd = tools(n + 11), S = fresh(n + 1);
+      for (let i = 0; i < 6000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle && x.id !== 'hint'); R.apply(S, rnd.pick<any>(a)); }
+      expect(S.done).toBe(true);
+      if (S.records.filter((r: any) => r.clean).length >= 6) stars++;
+    }
+    console.log('rastgele: 6+ temiz', stars, '/', N);
+    expect(stars / N).toBeLessThan(0.05);
+  }, 30000);
+});
+
+describe('metin ve varlık', () => {
+  it('öğrenci metninde formül ve Ohm Yasası yok; güvenlik ve kaynak yazısı var', () => {
+    const all = Object.values(tr).join(' ');
+    expect(all).not.toMatch(/Ohm|Ω|R\s*=/);
+    expect(tr['ui.safety']).toMatch(/Prizle asla/); expect(tr['ui.credit']).toMatch(/PhET.*CC BY-NC 4\.0/);
+    expect(manifest.title + tr.title).not.toMatch(/PhET/i);
+  });
+  it('manifestteki her görsel yerinde', () => {
+    const m = JSON.parse(readFileSync(join(dir, 'game/assets/manifest.json'), 'utf8'));
+    for (const a of m.assets) expect(existsSync(join(dir, 'game/assets', a.path)), a.path).toBe(true);
+    for (const f of ['bedroom', 'theatre', 'bakery', 'boat', 'bench', 'cast']) expect(m.assets.some((a: any) => a.path === f + '.webp'), f).toBe(true);
+  });
+});

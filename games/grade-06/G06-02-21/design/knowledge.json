@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "goal": "Ampul parlaklığını telin boyu, dik kesit alanı, cinsi ve reosta ile bilinçli değiştirir.",
+  "learner": "Basit devre kurabilen, direnci bilmeyen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "İletken tel uzadıkça direnç artar, lamba loşlaşır.",
+      "source": "TYMM Fen Bilimleri s.138-140, FB.6.6.2 ve FB.6.6.3",
+      "boundary": "exact",
+      "misconception": "Uzun tel daha çok elektrik taşır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Kıskacı tel boyunca sürükleme",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Telin dik kesit alanı büyüdükçe direnç azalır.",
+      "source": "TYMM Fen Bilimleri s.138-140, FB.6.6.2 ve FB.6.6.3",
+      "boundary": "exact",
+      "misconception": "Kalın tel elektriği daha çok zorlar.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Makara seçip devreye takma",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir değişkenin etkisi, yalnız o değişken farklıyken anlaşılır.",
+      "source": "TYMM Fen Bilimleri s.138-140, FB.6.6.2 ve FB.6.6.3",
+      "boundary": "exact",
+      "misconception": "Ne kadar çok şey değişirse o kadar çok öğrenilir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Üç tezgâha makara dizme",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Aynı boy ve kalınlıkta telin cinsi direnci değiştirir.",
+      "source": "TYMM Fen Bilimleri s.138-140, FB.6.6.2 ve FB.6.6.3",
+      "boundary": "exact",
+      "misconception": "Bütün metaller aynı parlaklığı verir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Deftere bakıp makara seçme",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Reosta, devreye giren tel boyunu değiştiren ayarlanabilir dirençtir.",
+      "source": "TYMM Fen Bilimleri s.138-140, FB.6.6.2 ve FB.6.6.3",
+      "boundary": "exact",
+      "misconception": "Sürgü sağa gidince ışık her zaman kısılır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Uç seçme ve sürgü sürükleme",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
+    }
+  ]
+}
