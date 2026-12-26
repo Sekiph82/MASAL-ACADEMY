@@ -41,12 +41,12 @@ describe('fizik', () => {
 });
 
 describe('akış', () => {
-  it('her tohumda doğru yol sekiz işi ve üç sınav durumunu temiz bitirir', () => {
+  it('her tohumda doğru yol beş hatırlatma, sekiz iş ve üç sınav durumunu temiz bitirir; atlama yok', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
       for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); expect(ids(S)).toContain(id); R.apply(S, { id }); }
       expect(R.status(S)).toBe('won');
-      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E2', 'E3']);
+      expect(S.records.map((r: any) => r.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E2', 'E3']);
       expect(S.mastery).toBe(true);
       expect(S.events.at(-1)).toMatchObject({ type: 'level_completed', payload: { tasksIndependentCorrect: 3 } });
       expect(S.records.every((r: any) => r.clean)).toBe(true);
@@ -55,9 +55,10 @@ describe('akış', () => {
   it('aynı tohum aynı görevleri, farklı tohumlar farklı yön ve hedefleri verir', () => {
     expect(fresh(7).tasks).toEqual(fresh(7).tasks);
     const uniq = (f: (t: any[]) => string) => new Set(SEEDS.map((s) => f(fresh(s).tasks))).size;
-    expect(uniq((t) => t[1].goal)).toBe(2); expect(uniq((t) => t[3].goal)).toBe(2);
-    expect(uniq((t) => `${t[5].goal}${t[5].slideRight}${t[5].part}`)).toBe(8);
-    expect(uniq((t) => `${t[6].end}${t[6].ref}`)).toBeGreaterThanOrEqual(4);
+    const by = (t: any[], id: string) => t.find((x) => x.id === id);
+    expect(uniq((t) => by(t, 'T2').goal)).toBe(2); expect(uniq((t) => by(t, 'T4').goal)).toBe(2);
+    expect(uniq((t) => `${by(t, 'T6').goal}${by(t, 'T6').slideRight}${by(t, 'T6').part}`)).toBe(8);
+    expect(uniq((t) => `${by(t, 'T7').end}${by(t, 'T7').ref}`)).toBeGreaterThanOrEqual(4);
   });
   it('doğru cevap hep aynı yerde durmaz', () => {
     for (const k of ['T1', 'T2', 'T4', 'T5', 'T8']) expect(new Set(SEEDS.map((s) => good(to(s, k)))).size, k).toBeGreaterThan(1);
@@ -91,7 +92,7 @@ describe('yanlışlar', () => {
   it('1. işte hiçbir delik tohumların dörtte birinden fazlasında doğru değil', () => {
     for (let hole = 0; hole <= 8; hole++) {
       let right = 0, offered = 0;
-      for (const seed of SEEDS) { const S = fresh(seed); if (!ids(S).includes('len-' + hole)) continue; offered++; act(S, 'len-' + hole); if (R.judge(S).ok) right++; }
+      for (const seed of SEEDS) { const S = to(seed, 'T1'); if (!ids(S).includes('len-' + hole)) continue; offered++; act(S, 'len-' + hole); if (R.judge(S).ok) right++; }
       expect(right / SEEDS.length, `delik ${hole}`).toBeLessThanOrEqual(0.25);
       expect(offered).toBeGreaterThan(0);
     }
@@ -155,19 +156,50 @@ describe('yanlışlar', () => {
   it('ipucu ya da düzeltmeyle bulunan doğru temiz sayılmaz', () => {
     const S = to(4, 'T1'); act(S, 'len-1'); act(S, 'switch'); act(S, 'fix'); act(S, 'len-6'); act(S, 'switch'); act(S, 'next');
     act(S, 'hint'); while (R.task(S).id === 'T2') act(S, good(S));
-    expect(S.records.map((r: any) => r.clean)).toEqual([false, false]);
+    expect(S.records.filter((r: any) => r.id[0] === 'T').map((r: any) => r.clean)).toEqual([false, false]);
   });
   it('rastgele oyun nadiren temiz vardiya çıkarır', () => {
     let stars = 0; const N = 200;
     for (let n = 0; n < N; n++) {
       const rnd = tools(n + 11), S = fresh(n + 1);
-      for (let i = 0; i < 6000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle && x.id !== 'hint'); R.apply(S, rnd.pick<any>(a)); }
+      for (let i = 0; i < 20000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle && x.id !== 'hint'); R.apply(S, rnd.pick<any>(a)); }
       expect(S.done).toBe(true);
       if (S.mastery) stars++;
     }
     console.log('rastgele: ustalık', stars, '/', N);
     expect(stars / N).toBeLessThan(0.05);
   }, 30000);
+});
+
+describe('Karanlık Şehir (hatırlatma)', () => {
+  it('her arızada yalnız bir yer lambayı yakar; akım yalnız yol tamamken vardır', () => {
+    const faults = new Set<string>(), goals = new Set<string>();
+    for (const seed of SEEDS) for (const k of ['K1', 'K2', 'K3', 'K4', 'K5']) {
+      const base = to(seed, k), q = R.task(base);
+      (k === 'K5' ? goals : faults).add(q.fault || q.goal);
+      expect(R.darkView(base).lit, `${seed} ${k}`).toBe(k === 'K5');
+      expect(ids(base)).not.toContain('switch');
+      const picks = ids(base).filter((x) => x.startsWith('spot-'));
+      let right = 0;
+      for (const p of picks) {
+        const S = JSON.parse(JSON.stringify(base)); act(S, p);
+        const a = attempt(S);
+        if (a.correct) { right++; expect(R.darkView(S)).toMatchObject({ lit: true, gap: null, loose: false, open: false, same: false }); }
+        else { expect(a.errorCode).toBe(k === 'K5' ? 'E_COUNT' : 'E_SPOT'); if (k !== 'K5') expect(R.darkView(S).lit).toBe(false); }
+      }
+      expect(right, `${seed} ${k}`).toBe(1);
+    }
+    expect([...faults].sort()).toEqual(['empty', 'flip', 'lamp', 'same', 'sw', 'w1', 'w2']);
+    expect(goals.size).toBe(3);
+  });
+  it('pil artınca parlaklık artar, seri lamba artınca azalır', () => {
+    expect(R.glowOf(3, 1)).toBeGreaterThan(R.glowOf(2, 1)); expect(R.glowOf(2, 1)).toBeGreaterThan(R.glowOf(1, 1)); expect(R.glowOf(2, 2)).toBeLessThan(R.glowOf(2, 1));
+  });
+  it('6. sınıf sayımına girmez ve atlanmaz', () => {
+    const S = fresh(2); while (!S.done) act(S, good(S));
+    expect(S.records.filter((r: any) => r.id[0] === 'K')).toHaveLength(5);
+    expect(S.events.at(-1).payload.tasksTotal).toBe(S.records.length - 5);
+  });
 });
 
 describe('reostanın iki sahnesi', () => {
@@ -188,11 +220,11 @@ describe('reostanın iki sahnesi', () => {
 describe('ustalık sınavı', () => {
   it('üç durum üç özelliği birlikte ister; iki yön de sorulur, üçüncüde biri sabittir', () => {
     for (const seed of SEEDS) {
-      const [a, b, c] = fresh(seed).tasks.slice(8);
+      const [a, b, c] = fresh(seed).tasks.filter((x: any) => x.kind === 'exam');
       expect(new Set([a.goal, b.goal]).size).toBe(2); expect(a.fixed).toBeNull(); expect(c.fixed).toBeTruthy();
       expect(ids(to(seed, 'E1'))).not.toContain('hint');
     }
-    for (const k of ['m', 't', 'len']) expect(new Set(SEEDS.map((s) => { const q = fresh(s).tasks[8]; return q.order[k].indexOf(R.BEST[q.goal][k]); })).size, k).toBe(3);
+    for (const k of ['m', 't', 'len']) expect(new Set(SEEDS.map((s) => { const q = fresh(s).tasks.find((x: any) => x.kind === 'exam'); return q.order[k].indexOf(R.BEST[q.goal][k]); })).size, k).toBe(3);
   });
   it.each([['len', 'T1'], ['t', 'T2'], ['m', 'T4']])('%s yanlışsa %s işine döner, sonra yeni sınav gelir', (prop, job) => {
     const S = to(5, 'E1');

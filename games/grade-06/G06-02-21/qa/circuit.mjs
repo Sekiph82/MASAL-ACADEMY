@@ -169,6 +169,33 @@ try {
             if (used.size !== seg.length || !here.some((p) => inside(p, plus))) bad2(`halka ${i}: eksi uçtan artı uca tek yönde dolaşılamıyor (${used.size}/${seg.length} parça) ${JSON.stringify(seg.map((g, j) => [used.has(j) ? 1 : 0, Math.round(g.a.x), Math.round(g.a.y), Math.round(g.b.x), Math.round(g.b.y)]))} br=${JSON.stringify(bridges.map((b) => b.pts.map((p) => [Math.round(p.x), Math.round(p.y)])))} m=${Math.round(minus.t)}-${Math.round(minus.b)}`);
           }
         };
+        // Hatırlatma çizimi: lamba ancak çizilen parçalar pilin iki ucunu lambanın üstünden birleştiriyorsa yanar ve
+        // kesik çizgi eksi uçtan (solda) artı uca (sağda) yürür.
+        const dark = (at) => {
+          const svg = document.querySelector('.dboard'), bad2 = (m) => bad.push(`${at}: ${m}`);
+          if (!svg) return bad2('devre çizilmemiş');
+          const lit = svg.dataset.lit === '1', flow = svg.querySelector('.dcur'), bulbs = svg.querySelectorAll('.dbulb');
+          if (!!flow !== lit || [...bulbs].some((b) => b.classList.contains('on') !== lit)) bad2('akım ile lamba uyuşmuyor');
+          const cells = [...svg.querySelectorAll('.dcell')].map((c) => Number(c.dataset.way));
+          const slots = cells.length + svg.querySelectorAll('.dspring').length;
+          const sw = svg.querySelector('.dsw'), n = sw.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+          if ((n[0] === n[2]) !== (sw.dataset.closed === 'true')) bad2('şalterin çizimi durumuyla uyuşmuyor');
+          const ends = (p) => { const l = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(l); return [a, b]; };
+          const edges = [...svg.querySelectorAll('.dw')].map(ends);
+          if (sw.dataset.closed === 'true') edges.push(ends(sw));
+          const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 3;
+          // Duyuna oturan lamba iki yanındaki teli birleştirir.
+          for (const socket of svg.querySelectorAll('.dsocket')) {
+            const bulb = socket.nextElementSibling?.getAttribute('transform') === null;
+            const x = Number(socket.getAttribute('x')), y = Number(socket.getAttribute('y')) + 12;
+            if (bulb || !svg.querySelector('.dbulb[transform]')) edges.push([{ x, y }, { x: x + 52, y }]);
+          }
+          const reach = [{ x: 390, y: 240 }];
+          for (let grew = true; grew;) { grew = false; for (const [a, b] of edges) for (const [p, q] of [[a, b], [b, a]]) if (reach.some((r) => near(r, p)) && !reach.some((r) => near(r, q))) { reach.push(q); grew = true; } }
+          const whole = reach.some((r) => near(r, { x: 610, y: 240 })) && cells.length === slots && cells.reduce((s, c) => s + c, 0) === slots;
+          if (lit !== whole) bad2(`çizime göre yol tam=${whole}, lamba=${lit}`);
+          if (flow) { const [a, b] = ends(flow); if (!near(a, { x: 390, y: 240 }) || !near(b, { x: 610, y: 240 }) || cells.some((c) => c !== 1)) bad2('akımın yönü eksi uçtan artı uca değil'); }
+        };
         const look = async (path) => {
           await frame();
           const S = GA.state();
@@ -183,6 +210,7 @@ try {
             await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
           }
           const q = S.tasks[S.ti], at = `${q.id} ${S.step} [${path}]`;
+          if (q.kind === 'dark') { dark(at); return; }
           const knives = [...document.querySelectorAll('#wires .knife')], flows = [...document.querySelectorAll('#wires .current')];
           const trio = q.kind === 'fair' || q.kind === 'order', loops = trio ? [0, 1, 2] : [0];
           const lamps = trio ? [...document.querySelectorAll('.trio .lamp')] : [document.querySelector('.lamp.main')];

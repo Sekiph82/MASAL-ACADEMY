@@ -24,7 +24,7 @@
   const spool = (id) => { const [m, t] = id.split('.'); return { m, t }; };
   const same = (a, b) => Math.abs(a - b) < 1e-9;
 
-  const ERROR_TO_LEVEL = Object.fromEntries(['E_LEN', 'E_BRIGHT', 'E_DARK', 'E_UNCHANGED', 'E_MUCH', 'E_START', 'E_THICK', 'E_FAIR', 'E_SAMEKIND', 'E_KIND', 'E_COMP', 'E_END', 'E_RHEO', 'E_ORDER', 'E_COMBO'].map((k) => [k, LID]));
+  const ERROR_TO_LEVEL = Object.fromEntries(['E_LEN', 'E_BRIGHT', 'E_DARK', 'E_UNCHANGED', 'E_MUCH', 'E_START', 'E_THICK', 'E_FAIR', 'E_SAMEKIND', 'E_KIND', 'E_COMP', 'E_END', 'E_RHEO', 'E_ORDER', 'E_COMBO', 'E_SPOT', 'E_COUNT'].map((k) => [k, LID]));
 
   // Telafi işi: fener taşınır, tel uzar ya da kısalır; eski ışığı kalınlık geri getirir. Doğru makara her turda başka.
   const TELAFI = [
@@ -50,6 +50,7 @@
     const tc = TELAFI[(v + (v >> 2)) % TELAFI.length];
     const set = ORDER_SETS[(v >> 1) % ORDER_SETS.length];
     return [
+      ...darkTasks(v),
       { id: 'T1', kind: 'len', scene: 'bedroom', wire: 'nikel.ince', start: 2, fix, goal: 'night', rule: 'K1' },
       { id: 'T2', kind: 'spool', scene: 'theatre', len: 4, start: 'nikel.ince', goal: v % 2 ? 'dimmer' : 'brighter', want: v % 2 ? 'nikel.cok' : 'nikel.kalin',
         rack: rot(['nikel.ckalin', 'nikel.kalin', 'nikel.ince', 'nikel.cok'], v % 4), rule: 'K2' },
@@ -81,6 +82,35 @@
   // Eksik kalan özelliği çalıştıran iş.
   const TRAIN = { len: 'T1', t: 'T2', m: 'T4' };
 
+  // Açılış bölümü "Karanlık Şehir": Hatırlatma (5. sınıf, program s.138). 6. sınıf kazanımı sayılmaz.
+  // Arızalı devrede bir yer seçilir, şalterle denenir. Her çocuk beş işin hepsini oynar (sahibin kuralı: atlama yok).
+  const SPOTS = ['w1', 'w2', 'cells', 'sw', 'lamp'];
+  const BRIDGE = { brighter: 'addcell', dimCells: 'addlamp', dimLamp: 'takecell' };
+  const OPTS = ['addcell', 'takecell', 'addlamp'];
+  function darkTasks(v) {
+    const fault = [v % 2 ? 'w1' : 'lamp', (v >> 1) % 2 ? 'sw' : 'empty', 'flip', (v >> 2) % 2 ? 'same' : 'w2'];
+    const jobs = fault.map((f, i) => ({ id: 'K' + (i + 1), kind: 'dark', scene: 'street', fault: f, rule: 'H1' }));
+    const goal = ['brighter', 'dimCells', 'dimLamp'][(v >> 3) % 3];
+    return [...jobs, { id: 'K5', kind: 'dark', scene: 'street', goal, rack: OPTS.map((_, i) => OPTS[(i + v) % 3]), rule: 'H2' }];
+  }
+  const spotOf = (fault) => ({ w1: 'w1', w2: 'w2', same: 'w2', lamp: 'lamp', sw: 'sw', empty: 'cells', flip: 'cells' })[fault];
+  // Pil sayısı artınca parlaklık artar, seri bağlı lamba sayısı artınca azalır.
+  const glowOf = (cells, lamps) => [0, 0.42, 0.72, 1][cells] / (lamps === 2 ? 1.8 : 1);
+  // Ekranda çizilen devre: arıza yalnız doğru yer seçilip şalter indirilince giderilir.
+  function darkView(s) {
+    const q = task(s), c = s.cfg, done = s.step === 'result' && s.res.ok;
+    if (q.id === 'K5') {
+      const n = c.spot === 'addcell' ? 3 : c.spot === 'takecell' ? 1 : 2, lamps = c.spot === 'addlamp' ? 2 : 1;
+      const lit = c.spot === null || s.step === 'result';
+      return { cells: Array(n).fill(1), lamps, gap: null, loose: false, open: !lit, same: false, lit, b: glowOf(n, lamps) };
+    }
+    const f = done ? null : q.fault;
+    const two = q.fault === 'empty' || q.fault === 'flip';
+    const cells = two ? [1, f === 'empty' ? 0 : f === 'flip' ? -1 : 1] : [1];
+    // Deneme şalteri: seçimden sonra "Dene" ile iner; açık şalter arızasında şalterin kendisi arızadır.
+    return { cells, lamps: 1, gap: f === 'w1' || f === 'w2' ? f : null, loose: f === 'lamp', open: f === 'sw', same: f === 'same', lit: done, b: glowOf(two ? 2 : 1, 1) };
+  }
+
   const task = (s) => s.tasks[s.ti];
   const itemBright = (x) => { const { m, t } = spool(x.wire); return bright(resistance(m, t, x.len)); };
   const holeLen = (q, hole) => Math.abs(hole - q.fix);
@@ -96,7 +126,7 @@
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LID, ...payload } });
 
   function freshCfg(q) {
-    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, second: false, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
+    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, spot: null, second: false, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
   }
   function begin(s) { s.cfg = freshCfg(task(s)); s.step = 'build'; s.res = null; s.tries = 0; s.fails = 0; s.hint = 0; }
   function init(seed) {
@@ -121,6 +151,10 @@
   // Karar: doğru mu, hangi hata, lambalar ne kadar parlak. Görünüm yalnız bunu çizer.
   function judge(s) {
     const q = task(s), c = s.cfg;
+    if (q.kind === 'dark') {
+      const ok = c.spot === (q.id === 'K5' ? BRIDGE[q.goal] : spotOf(q.fault));
+      return { ok, err: ok ? null : q.id === 'K5' ? 'E_COUNT' : 'E_SPOT', b: ok ? 0.72 : 0 };
+    }
     if (q.kind === 'len') {
       const { m, t } = spool(q.wire), b = bright(resistance(m, t, c.len)), was = bright(resistance(m, t, q.start));
       const ok = NIGHT.includes(c.len);
@@ -173,6 +207,7 @@
   function built(s) {
     const q = task(s);
     if (q.kind === 'fair' || q.kind === 'order') return s.cfg.slots.length === 3;
+    if (q.kind === 'dark') return s.cfg.spot !== null;
     if (q.kind === 'exam') return Object.values(s.cfg.pick).every((x) => x !== null);
     if (q.kind === 'end') return !!s.cfg.end && s.cfg.pos !== null;
     // Devreye dokunulmadan şalter beklemez: lamba zaten o telle yanıyor.
@@ -188,6 +223,7 @@
       if (q.kind === 'fair' || q.kind === 'order') { q.rack.forEach((id, i) => { if (s.cfg.slots.length < 3 && !s.cfg.slots.includes(id)) ids.push('put-' + i); }); s.cfg.slots.forEach((_, i) => ids.push('take-' + i)); }
       if (q.kind === 'end') { ids.push('end-a', 'end-b'); startPegs(q).forEach((n) => ids.push('pos-' + n)); }
       if (q.kind === 'rheo') for (let n = 0; n <= COIL; n++) ids.push('pos-' + n);
+      if (q.kind === 'dark') (q.id === 'K5' ? q.rack : SPOTS).forEach((x) => ids.push('spot-' + x));
       if (q.kind === 'exam') Object.keys(PICKS).forEach((k) => { if (q.fixed?.prop !== k) q.order[k].forEach((_, i) => ids.push(`pick-${k}-${i}`)); });
       if (q.predict && built(s)) guesses(q).forEach((g) => ids.push('guess-' + g));
       if (!s.hint && !q.solo) ids.push('hint');
@@ -197,12 +233,13 @@
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
 
-  const answer = (s) => { const q = task(s), c = s.cfg; if (q.kind === 'exam') return `${c.pick.m}.${c.pick.t},len=${c.pick.len}`; return q.kind === 'len' ? `len=${c.len}` : q.kind === 'spool' ? c.spool : q.kind === 'fair' || q.kind === 'order' ? c.slots.join(',') : q.kind === 'end' ? `end=${c.end},pos=${c.pos}` : `pos=${c.pos},end=${c.end}`; };
+  const answer = (s) => { const q = task(s), c = s.cfg; if (q.kind === 'dark') return c.spot; if (q.kind === 'exam') return `${c.pick.m}.${c.pick.t},len=${c.pick.len}`; return q.kind === 'len' ? `len=${c.len}` : q.kind === 'spool' ? c.spool : q.kind === 'fair' || q.kind === 'order' ? c.slots.join(',') : q.kind === 'end' ? `end=${c.end},pos=${c.pos}` : `pos=${c.pos},end=${c.end}`; };
 
   function apply(s, a) {
     s.events = [];
     const id = a.id, n = Number(id.split('-')[1]), q = task(s), c = s.cfg;
     if (id === 'listen') return;
+    if (id.startsWith('spot-')) { c.spot = id.slice(5); c.dirty = true; return; }
     if (id.startsWith('pick-')) { const [, k, i] = id.split('-'); c.pick[k] = q.order[k][Number(i)]; return; }
     if (id.startsWith('guess-')) { c.guess = id.slice(6); return; }
     // Devre değişince eski tahmin düşer.
@@ -222,7 +259,7 @@
       event(s, 'attempt', { taskId: q.id, stepId: 'switch', correct: res.ok, errorCode: res.ok ? null : res.err, hintLevel: s.hint, response: answer(s) });
       return;
     }
-    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
+    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'dark') { c.spot = null; c.dirty = false; } if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
     if (id === 'next') {
       // İkinci sahne: kablo öteki uca geçer, sürgü olduğu yerde kalır.
       if (q.kind === 'rheo' && !c.second) {
@@ -231,7 +268,7 @@
       // Temiz: hiçbir şalterde yanlış yok ve ipucusuz. Deftere yalnız devrede görülen sonuç yazılır.
       const clean = s.fails === 0 && !s.hint;
       s.records.push({ id: q.id, clean, round: q.round || 0 });
-      if (q.kind === 'exam') { if (!clean) s.miss.push(...s.res.wrong); } else s.notes.push(q.kind === 'fair' ? { id: q.id, slots: c.slots.slice() } : { id: q.id, move: q.move });
+      if (q.kind === 'exam') { if (!clean) s.miss.push(...s.res.wrong); } else s.notes.push(q.kind === 'dark' ? { id: q.id, fault: q.fault || q.goal } : q.kind === 'fair' ? { id: q.id, slots: c.slots.slice() } : { id: q.id, move: q.move });
       // Sınavın sonu: üçü de doğruysa ustalık; değilse eksik özelliğin işi ve yeni bir sınav (bir kez).
       if (q.id === 'E3') {
         s.mastery = s.records.slice(-3).every((r) => r.clean);
@@ -244,7 +281,8 @@
       if (s.ti + 1 < s.tasks.length) { s.ti += 1; begin(s); return; }
       s.step = 'done'; s.done = true;
       const exam = s.records.filter((r) => r.id[0] === 'E' && r.round === 0);
-      event(s, 'level_completed', { phase: LEVELS[0].phase, tasksTotal: s.records.length, tasksCorrect: s.records.length, tasksIndependentCorrect: exam.filter((r) => r.clean).length });
+      const counted = s.records.filter((r) => r.id[0] !== 'K').length;
+      event(s, 'level_completed', { phase: LEVELS[0].phase, tasksTotal: counted, tasksCorrect: counted, tasksIndependentCorrect: exam.filter((r) => r.clean).length });
     }
   }
 
@@ -254,6 +292,7 @@
     if (s.step !== 'build') return [];
     const q = task(s), legal = actions(s).map((a) => a.id);
     const tryOk = (patch) => judge({ ...s, cfg: { ...s.cfg, ...patch } }).ok;
+    if (q.kind === 'dark') { const want = q.id === 'K5' ? BRIDGE[q.goal] : spotOf(q.fault); return [s.cfg.spot === want ? 'switch' : 'spot-' + want]; }
     if (q.kind === 'exam') {
       const k = Object.keys(PICKS).find((x) => q.fixed?.prop !== x && s.cfg.pick[x] !== BEST[q.goal][x]);
       return k ? [`pick-${k}-${q.order[k].indexOf(BEST[q.goal][k])}`] : ['switch'];
@@ -284,7 +323,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
+    LEVELS, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' ? 0.5 : 0)) / s.tasks.length),

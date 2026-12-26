@@ -15,6 +15,10 @@ Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşu
 
 Sekiz işten sonra üç yeni durum gelir: cins, kalınlık ve boy birlikte seçilir (üçüncüsünde biri sabit). Üçü de ilk seferde doğruysa ustalık; değilse yanlış özelliğin işine dönülür ve bir kez daha sınanır. Ay ışığı işinde kablo ikinci sahnede öteki uca geçer: örnek sayısını uca bakmadan koymak yetmez. Sürgü parmaktayken şalter açıktır.
 
+## Açılış: Karanlık Şehir (Hatırlatma)
+
+Sahip kararı: Karanlık Şehir (02-20) bu oyunun kısa giriş bölümüdür. Pil, ampul ve devre bilgisi 5. sınıfındır (program s.138); ekranda "Hatırlatma" yazar, 6. sınıf kazanımı ve ustalık sayımı dışındadır. Aynı sokak, sakin gece. Beş iş: kopuk tel ya da duyundan çıkmış lamba; açık şalter ya da boş pil yeri; ters pil (iki pilli yuva); lambanın iki teli aynı uçta ya da kopuk tel; pil ya da lamba sayısıyla parlaklığı değiştirme (dirence köprü). Çocuk onarılacak yere dokunur, "Dene" şalterini indirir; arıza yalnız doğru yer seçilince çizimde giderilir. Atlama yoktur (sahip kararı): her çocuk beşini de oynar. Çizim `game/dark.js`, kurallar `game/rules.js`.
+
 ## Sekiz iş ve turdan tura değişen başlangıç
 - İş 1: sabit kıskaç 0, 2, 6 ya da 8. delikte; doğru delik bu yüzden değişir. Kıskaç kayarken bebek ve annesi anında tepki verir (ağlama/huysuzlanma/dalma; gözünü siperleme/huzur/el yordamı).
 - İş 5: dört taşıma durumu (uzaklaşma ×2 ve ×4, yakınlaşma ÷2, iki türlü); doğru makara çok kalın, kalın, ince ya da çok ince.

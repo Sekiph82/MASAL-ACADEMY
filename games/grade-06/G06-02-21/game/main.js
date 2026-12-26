@@ -59,6 +59,7 @@
   const CAST = { // görev → [bekleyen, doğru, yanlış]
     T1: ['babyCry', 'babySleep', 'babyCry'], T2: ['puppPuzzled', 'puppHappy', 'puppPuzzled'], T3: ['catPeer', 'catCheer', 'catGlasses'],
     T4: ['bakerDazzled', 'bakerHappy', 'bakerDazzled'], T5: ['fisherShrug', 'fisherThumb', 'fisherShrug'], T6: ['puppPuzzled', 'puppHappy', 'puppPuzzled'], T7: ['cat', 'catCheer', 'catGlasses'], T8: ['catPeer', 'catCheer', 'catGlasses'],
+    K1: ['catPeer', 'catCheer', 'catGlasses'], K2: ['catPeer', 'catCheer', 'catGlasses'], K3: ['catPeer', 'catCheer', 'catGlasses'], K4: ['catPeer', 'catCheer', 'catGlasses'], K5: ['catPeer', 'catCheer', 'catGlasses'],
     E1: ['catPeer', 'catCheer', 'catGlasses'], E2: ['catPeer', 'catCheer', 'catGlasses'], E3: ['catPeer', 'catCheer', 'catGlasses'],
   };
   const SPRITE3 = { // cast3.webp 3×2
@@ -76,6 +77,7 @@
     return v ? `${q.id}.${part}.${v}` : `${q.id}.${part}`;
   };
   const goalText = (S, q) => {
+    if (q.id === 'K5') return t('K5.goal.' + q.goal);
     if (q.kind === 'exam') {
       if (!q.fixed) return t('exam.goal.' + q.goal);
       const fixed = q.fixed.prop === 'len' ? t('exam.fixed.len', { n: q.fixed.value }) : t(`exam.fixed.${q.fixed.prop}.${q.fixed.value}`);
@@ -85,6 +87,11 @@
   };
   const longer = (q) => q.len > q.ref.len;
   function feedbackText(q, res, cfg) {
+    if (q.kind === 'dark') {
+      const key = q.fault || q.goal;
+      if (res.ok) return t('dark.ok.' + key);
+      return t('dark.no.' + (q.id === 'K5' ? q.goal : cfg.spot));
+    }
     if (q.kind === 'exam') return res.ok ? t('exam.ok') : t('exam.bad', { why: res.wrong.map((k) => t(`exam.why.${k}.${q.goal}`)).join(' ') });
     const said = q.predict ? ` ${t(res.guessed ? 'ui.guess.right' : 'ui.guess.wrong')}` : '';
     const text = () => {
@@ -115,6 +122,7 @@
   let holding = false;
   function sceneLight(S, q) {
     if (holding) return { on: false, b: 0 };
+    if (q.kind === 'dark') { const v = R.darkView(S); return { on: v.lit, b: v.b }; }
     if (S.step !== 'build') {
       if (q.kind === 'end') return { on: true, b: S.res.to, from: S.res.from };
       return { on: true, b: S.res.b };
@@ -228,7 +236,7 @@
     const info = len1 ? t('ui.charges') : t('ui.fixed', { n: q.len });
     const board = h('div', { class: 'board' }, h('p', { class: 'tag' }, `${wireName(id)} · ${info}`), track);
     // İlk işte tek yönlendirme satırı: ne yapılacağı, sonra neyin olduğu ve sıradaki hareket.
-    if (movable && S.ti === 0) board.append(S.cfg.dirty
+    if (movable && q.id === 'T1' && !q.repeat) board.append(S.cfg.dirty
       ? h('p', { class: 'how', 'data-ga-confirmed': `len-${hole}` }, t('ui.moved', { n: len }))
       : h('p', { class: 'how', 'data-ga-prompt': 'len-5', 'data-ga-label-for': 'len-5' }, t('ui.drag')));
     if (movable) board.append(h('div', { class: 'pegs', style: `--n:${R.COIL}` }, R.holes(q).map((n) =>
@@ -327,6 +335,22 @@
         : h('div', { class: `pick ${sel ? 'sel' : 'off'}` }, label(k, v));
     })));
     return h('div', { class: 'board exam' }, track, h('div', { class: 'cols' }, cols));
+  }
+
+  // Karanlık Şehir: büyük devre çizimi; onarılacak yer çizimin üstünden, değişiklik alttaki düğmelerden seçilir.
+  function darkBoard(S, q) {
+    const D = window.DARK_VIEW, build = S.step === 'build';
+    const art = h('div', { class: 'dart' }, D.drawing(R.darkView(S)));
+    if (q.id !== 'K5') for (const id of R.SPOTS) {
+      const [x, y] = D.SPOTS[id], sel = S.cfg.spot === id;
+      const attrs = { style: `left:${(100 * x) / D.W}%;top:${(100 * y) / D.H}%`, 'aria-label': t('dark.spot.' + id), 'aria-pressed': String(sel) };
+      art.append(build ? act('spot-' + id, `dspot ${sel ? 'sel' : ''}`, attrs, h('span', {}, t('dark.spot.' + id)))
+        : h('i', { class: `dspot ${sel ? 'sel' : ''}`, style: attrs.style }, h('span', {}, t('dark.spot.' + id))));
+    }
+    const opts = q.id === 'K5' ? h('div', { class: 'dopts' }, q.rack.map((o) => (build
+      ? act('spot-' + o, `pick ${S.cfg.spot === o ? 'sel' : ''}`, { 'aria-pressed': String(S.cfg.spot === o) }, t('dark.opt.' + o))
+      : h('div', { class: `pick ${S.cfg.spot === o ? 'sel' : 'off'}` }, t('dark.opt.' + o))))) : null;
+    return h('div', { class: 'board dark' }, art, opts);
   }
 
   function rheostat(S, q) {
@@ -479,6 +503,7 @@
   function notebook(S) {
     const items = S.notes.slice().reverse().map((n) => {
       const q = S.tasks.find((x) => x.id === n.id);
+      if (n.fault) return h('li', {}, `${t('ui.dark.banner')}: ${t('dark.note.' + n.fault)}`);
       if (n.slots) {
         if (q.kind === 'order') return h('li', {}, t('T8.note'));
         return h('li', { class: 'data' }, h('span', {}, t('T3.note')), h('div', {}, n.slots
@@ -490,14 +515,18 @@
     // Vardiya bitince defterin yerini özet kartı alır. Son işte defter kapalıdır.
     if (S.step === 'done') { $('notebook').replaceChildren(); return; }
     if (R.task(S).solo) { $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), h('div', { class: 'none' }, h('p', {}, t('ui.solo')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
+    if (R.task(S).kind === 'dark') { $('notebook').replaceChildren(h('h2', {}, t('ui.dark.banner')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.dark.note')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
     $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.empty')), h('p', { class: 'safety' }, t('ui.safety'))));
   }
 
   // ---------------------------------------------------------------- sokak
   // Her biten iş sokakta bir pencere yakar; vardiya sonunda pencereler sırayla yanar ve bütün sokak görünür.
-  const windowsLit = (S) => Math.min(8, S.records.length + (S.step === 'result' && S.res.ok && !(S.tasks[S.ti].kind === 'rheo' && !S.cfg.second) ? 1 : 0));
+  const windowsLit = (S) => {
+    const q = S.tasks[S.ti], now = S.step === 'result' && S.res.ok && q.id[0] === 'T' && !(q.kind === 'rheo' && !S.cfg.second) ? 1 : 0;
+    return Math.min(8, S.records.filter((r) => r.id[0] === 'T').length + now);
+  };
   function house(S, q, i) {
-    const rec = S.records[i], { m, t: th } = R.spool('nikel.ince');
+    const rec = S.records.find((r) => r.id === q.id), { m, t: th } = R.spool('nikel.ince');
     const b = q.kind === 'len' ? R.bright(R.resistance(m, th, R.NIGHT[0])) : 0.72;
     const face = { T1: 'babySleep', T2: 'puppHappy', T3: 'catCheer', T4: 'bakerHappy', T5: 'fisherThumb', T6: 'momCalm', T7: 'cat', T8: 'catCheer' }[q.id];
     return h('li', { class: `house ${rec?.clean ? 'self' : 'again'}`, style: `--i:${i}` }, h('i', { class: 'roof' }),
@@ -510,13 +539,14 @@
     const S = K.S; if (!S) return;
     const q = R.task(S), res = S.step === 'result' ? S.res : null;
     document.body.dataset.task = q.id; document.body.dataset.step = S.step;
+    document.body.dataset.kind = q.kind;
     document.body.dataset.trio = String(q.kind === 'fair' || q.kind === 'order');
-    const jobs = S.tasks.filter((x) => x.kind !== 'exam' && !x.repeat);
-    const where = q.kind === 'exam' ? t('ui.exam', { n: q.id.slice(1) }) : q.repeat ? `${t('ui.repeat')} · ${t(copyKey(q, 'name'))}`
-      : `${t('ui.task', { n: S.ti + 1, total: jobs.length })} · ${t(copyKey(q, 'name'))}`;
+    const jobs = S.tasks.filter((x) => x.kind !== 'exam' && x.kind !== 'dark' && !x.repeat);
+    const where = q.kind === 'dark' ? t('ui.dark', { n: q.id.slice(1) }) : q.kind === 'exam' ? t('ui.exam', { n: q.id.slice(1) }) : q.repeat ? `${t('ui.repeat')} · ${t(copyKey(q, 'name'))}`
+      : `${t('ui.task', { n: jobs.indexOf(q) + 1, total: jobs.length })} · ${t(copyKey(q, 'name'))}`;
     $('level').textContent = where;
     const lit = windowsLit(S);
-    $('progress').replaceChildren(...jobs.map((_, i) => h('li', { class: i < lit ? `lit ${S.step === 'result' && i === S.ti && i === lit - 1 ? 'fresh' : ''}` : i === S.ti ? 'now' : '' }, h('i', {}))));
+    $('progress').replaceChildren(...jobs.map((_, i) => h('li', { class: i < lit ? `lit ${S.step === 'result' && i === jobs.indexOf(q) && i === lit - 1 ? 'fresh' : ''}` : i === jobs.indexOf(q) ? 'now' : '' }, h('i', {}))));
     $('progress').setAttribute('aria-label', t('ui.windows', { n: lit, total: jobs.length }));
     $('goal').textContent = goalText(S, q);
     const fb = $('feedback');
@@ -526,9 +556,9 @@
     $('hint').hidden = S.step !== 'build' || !!S.hint || !!q.solo;
     drawScene(S, q);
     const trio = q.kind === 'fair' || q.kind === 'order';
-    const panel = q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
+    const panel = q.kind === 'dark' ? darkBoard(S, q) : q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
-    $('bench').replaceChildren(...(S.step === 'done' ? [] : [trio ? null : battery(), panel, side(S, q)].filter(Boolean)));
+    $('bench').replaceChildren(...(S.step === 'done' ? [] : [trio || q.kind === 'dark' ? null : battery(), panel, side(S, q)].filter(Boolean)));
     notebook(S);
     wires();
     const end = $('end');
@@ -542,8 +572,8 @@
         return h('li', { class: again.length ? 'again' : 'self' }, h('span', {}, t('ui.learn.' + key)), h('em', {}, again.length ? t('ui.retry', { jobs: again.join(', ') }) : t('ui.self')));
       });
       end.replaceChildren(h('div', { class: 'street' },
-        h('h2', {}, S.records.every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
-        h('ul', { class: 'houses' }, S.tasks.slice(0, 8).map((x, i) => house(S, x, i))),
+        h('h2', {}, S.records.filter((r) => r.id[0] !== 'K').every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
+        h('ul', { class: 'houses' }, S.tasks.filter((x) => x.kind !== 'dark').slice(0, 8).map((x, i) => house(S, x, i))),
         h('p', { class: `mastery ${mastery}` }, t('ui.mastery.' + mastery)),
         h('div', { class: 'below' }, h('h3', {}, t('ui.learned')), h('ul', {}, rows),
           h('p', { class: 'safety' }, t('ui.safety')), h('p', { class: 'credit' }, t('ui.credit')),

@@ -18,7 +18,7 @@ const url = `http://127.0.0.1:${server.address().port}/index.html?seed=${Number(
 const browser = await chromium.launch({ args: ['--mute-audio'] });
 const problems = [];
 try {
-  for (const [name, width, height] of [['1400x876', 1400, 876], ['1280x560', 1280, 560], ['876x1400', 876, 1400]]) {
+  for (const [name, width, height] of [['1400x876', 1400, 876], ['1280x560', 1280, 560], ['876x1400', 876, 1400]].filter((x) => !process.argv[3] || x[0] === process.argv[3])) {
     const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'tr-TR' });
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -51,7 +51,7 @@ try {
           if (w > 4 && h > 4 && !(a === '.sample' && b === '.lamp.small .glass') && !(a === '.sample' && b === '.lamp figcaption')) out.push(`çakışma ${a} / ${b} ${Math.round(w)}x${Math.round(h)}`);
         }
         const bench = document.getElementById('bench').getBoundingClientRect();
-        for (const e of document.querySelectorAll('#bench *')) { const r = e.getBoundingClientRect(); if (r.height && !e.matches('.clip,.clip *,.wire') && (r.bottom > bench.bottom + 1 || r.top < bench.top - 1)) out.push(`tezgâhtan taşan ${e.className}`); }
+        for (const e of document.querySelectorAll('#bench *')) { const r = e.getBoundingClientRect(); if (r.height && !e.matches('.clip,.clip *,.wire,svg *') && (r.bottom > bench.bottom + 1 || r.top < bench.top - 1)) out.push(`tezgâhtan taşan ${e.className}`); }
         const nb = document.getElementById('notebook');
         for (const e of [nb, nb.querySelector('ul')]) if (e && e.scrollHeight > e.clientHeight + 1) out.push(`defter taşıyor ${e.scrollHeight - e.clientHeight}`);
         const card = document.getElementById('end'); if (card.offsetHeight && card.scrollHeight > card.clientHeight + 1) out.push(`bitiş sokağı taşıyor ${card.scrollHeight - card.clientHeight}`);
@@ -64,7 +64,7 @@ try {
     const silentBefore = await page.evaluate(() => window.__sounds);
     let n = 0;
     const seen = new Set(), again = (id) => seen.has(id);
-    while (!(await st()).done && n++ < 24) {
+    while (!(await st()).done && n++ < 32) {
       const s = await st(), k = s.id + (s.cfg.second ? 'b' : s.cfg.pick && again(s.id) ? 't' : '');
       await check(`${k} kur`); await shot(`${k}-1-kur`);
       // Parmakla sürükleme: kıskaç ve makara.
@@ -78,6 +78,19 @@ try {
           assert.deepEqual(await page.evaluate(() => [document.querySelector('.lamp.main').classList.contains('on'), document.querySelectorAll('#wires .current').length, document.querySelectorAll('#bench .used').length]), [false, 0, 0], `${k} sürüklerken devre tutarsız`);
           await check(`${k} sürüklerken`); await shot(`${k}-surukle`);
         });
+      }
+      // Hatırlatma: her arızada önce yanlış yer, sonra doğrusu.
+      if (s.kind === 'dark') {
+        const right = (await good()).slice(5);
+        const wrong = await page.evaluate((right) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('spot-') && x !== 'spot-' + right), right);
+        await tap(wrong); await tap('switch');
+        await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
+        await tap('fix');
+        await tap('spot-' + right); await check(`${k} hazır`); await shot(`${k}-hazir`);
+        await tap('switch');
+        await check(`${k} doğru`); await shot(`${k}-3-dogru`);
+        await tap('next');
+        continue;
       }
       // Sınav: ilk durum bilerek yanlış (tekrar işi ve yeni sınav da oynanır), ötekiler doğru.
       if (s.kind === 'exam') {
@@ -100,7 +113,7 @@ try {
       // Bilerek yanlış: her işte bir kez.
       if (k === 'T1' && !seen.has('T1')) {
         seen.add('T1');
-        const q = await page.evaluate(() => window.__GA__.state().tasks[0]);
+        const q = await page.evaluate(() => window.__GA__.state().tasks.find((x) => x.id === 'T1'));
         // Oda, kıskaç kayarken tepki verir: dört boyda bir kare.
         for (const len of [1, 3, 5, 7]) {
           const hole = [q.fix + len, q.fix - len].find((n) => n >= 0 && n <= 8);
@@ -143,6 +156,7 @@ try {
         assert.equal((await st()).step, 'result', `${k} şalter inmedi`);
       }
       if ((await st()).step === 'result') {
+        await page.waitForTimeout(700); // yanlışta oyuncular sallanır: durunca ölçülür
         await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
         await tap('fix');
         if (s.kind !== 'order' && await page.locator('#hint').isVisible()) { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }

@@ -31,22 +31,24 @@ const BOTS = {
 };
 const N = 2000;
 for (const [name, bot] of Object.entries(BOTS)) {
-  const clean = Array(8).fill(0); let mastery = 0, later = 0, seven = 0, finished = 0;
+  const clean = Array(8).fill(0), dark = Array(5).fill(0); let mastery = 0, later = 0, seven = 0, finished = 0;
   for (let seed = 1; seed <= N; seed++) {
     const rnd = rng(seed * 7919), S = R.init(seed); let acted = false, last = null;
-    for (let i = 0; i < 3000 && !S.done; i++) {
+    for (let i = 0; i < 12000 && !S.done; i++) {
       const ids = R.actions(S).map((a) => a.id).filter((x) => x !== 'listen' && x !== 'hint');
       const id = bot(S, ids, rnd, acted, last);
       last = id;
       R.apply(S, { id });
-      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|pick|guess)-/.test(id));
+      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|pick|spot|guess)-/.test(id));
     }
-    S.records.slice(0, 8).forEach((r, i) => { if (r.clean) clean[i]++; });
-    if (S.done) finished++; if (S.records.slice(0, 8).every((r) => r.clean)) seven++;
+    const main = S.records.filter((r) => r.id[0] === 'T').slice(0, 8);
+    main.forEach((r, i) => { if (r.clean) clean[i]++; });
+    S.records.filter((r) => r.id[0] === 'K').forEach((r, i) => { if (r.clean) dark[i]++; });
+    if (S.done) finished++; if (main.length === 8 && main.every((r) => r.clean)) seven++;
     const first = S.records.filter((r) => r.id[0] === 'E' && r.round === 0);
     if (first.length === 3 && first.every((r) => r.clean)) mastery++; else if (S.mastery) later++;
   }
-  console.log(`${name.padEnd(12)} iş başına temiz: ${clean.map((c, i) => `T${i + 1} ${(100 * c / N).toFixed(0)}%`).join('  ')} | 8/8 ${(100 * seven / N).toFixed(2)}% | ustalık ilk sınavda ${(100 * mastery / N).toFixed(2)}%, tekrarla ${(100 * later / N).toFixed(2)}% | biten ${finished}/${N}`);
+  console.log(`${name.padEnd(12)} iş başına temiz: ${clean.map((c, i) => `T${i + 1} ${(100 * c / N).toFixed(0)}%`).join('  ')} | 8/8 ${(100 * seven / N).toFixed(2)}% | ustalık ilk sınavda ${(100 * mastery / N).toFixed(2)}%, tekrarla ${(100 * later / N).toFixed(2)}% | biten ${finished}/${N} | hatırlatma temiz: ${dark.map((c, i) => `K${i + 1} ${(100 * c / N).toFixed(0)}%`).join(' ')}`);
 }
 
 // Alışkanlık botları: hep aynı yeri ya da aynı tür makarayı seçen oyuncu bir işi kaç tohumda ilk seferde tutturur?

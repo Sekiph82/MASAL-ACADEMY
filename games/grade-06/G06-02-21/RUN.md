@@ -1,6 +1,6 @@
 # Devre Mühendisi (G06-02-21)
 
-Çıktılar: FB.6.6.2 (G6-FEN-31), FB.6.6.3 (G6-FEN-32). Durum: tek oynanabilir bölüm (sekiz iş). Tasarım: `design/GDD.md`, bölüm listesi: `design/BOLUM_PLANI.md`, kaynak oyun: `design/KAYNAK.md`.
+Çıktılar: FB.6.6.2 (G6-FEN-31), FB.6.6.3 (G6-FEN-32). Durum: tek oynanabilir bölüm (beş hatırlatma işi, sekiz iş, üç durumlu usta sınavı). Tasarım: `design/GDD.md`, bölüm listesi: `design/BOLUM_PLANI.md`, kaynak oyun: `design/KAYNAK.md`.
 
 - `game/rules.js`: saf kurallar ve direnç modeli.
 - `game/main.js`: oda, lamba, tezgâh, sürükleme, ses, kayıt, MASAL köprüsü.

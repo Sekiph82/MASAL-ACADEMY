@@ -41,6 +41,6 @@ Kural (`docs/GOREV_HEDEFI.md`, "Tekrar kuralı"): tekrar yalnız kendi bölümü
 | 13 | Usta vardiyası | 0 | 9 | bölüm değil **değerlendirme** sayılmalı: öğrenilen bölümleri karıştırır, tekrar kuralıyla ancak böyle bağdaşır |
 | | **Toplam** | **30** | **135** (126 bölüm içi + 9 değerlendirme) | |
 
-Toplam 165 özgün görev; 180 için kalan 15 izinli MEB sorusudur, bugün 0. Açılıştaki "Karanlık Şehir" (5 iş, 5. sınıf hatırlatması) bu sayıların dışındadır. Dürüst uyarı: 135 tekrar, farklı görevin dört buçuk katıdır ve atlama olmadığı için oyun uzar ve sıkabilir; 100–120 görevde durmak da savunulabilir. Sayı sahibin kararıdır.
+Toplam 165 özgün görev; 180 için kalan 15 izinli MEB sorusudur, bugün 0. Açılıştaki "Karanlık Şehir" (5 iş, 5. sınıf hatırlatması, atlanmaz) yapıldı ve bu sayıların dışındadır. Dürüst uyarı: 135 tekrar, farklı görevin dört buçuk katıdır ve atlama olmadığı için oyun uzar ve sıkabilir; 100–120 görevde durmak da savunulabilir. Sayı sahibin kararıdır.
 
 MEB sorusu metni, görseli ve PDF'i depoya kopyalanmaz. Özgün işler MEB sorusu diye etiketlenmez.
