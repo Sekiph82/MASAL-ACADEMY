@@ -37,7 +37,7 @@ Doğrulanamayan ifade değiştirildi: Marmaris (“dağlarla korunan koy” yeri
 | j.e4.real | Zigana Tüneli, Trabzon ile Gümüşhane arasında dağ geçişini kolaylaştırır. | https://kgm.gov.tr/Sayfalar/KGM/SiteEng/Projeler/ProjelerDetay.aspx?q=104 |
 | j.v1.real | Samsun’daki Bafra Deltası’nda pirinç ekilir. | https://tr.wikipedia.org/wiki/Bafra_Ovas%C4%B1 |
 | j.v2.real | Amasya elması Yeşilırmak Vadisi’ndeki bahçelerle tanınır. | https://kureansiklopedi.com/detay/amasya-misket-elmasi-46cc4 |
-| j.v3.real | Sinop doğal koyuyla balıkçılara sığınak olur. | https://www.yeniakit.com.tr/haber/yuk-gemilerinin-guvenli-siginagi-sinop-dogal-limani--1061450.html |
+| j.v3.real | Fırtınada balıkçı tekneleri Sinop Limanı’na sığınır. | https://www.nefes.com.tr/karadenizde-firtina-alarmi-saatte-75-kilometre-hiza-ulasti-balikci-tekneleri-limanlara-sigindi-171473 (haber, 16.12.2026; sayfa okundu). Önceki kaynak yük gemilerini anlatıyordu, değiştirildi. |
 | j.v4.real | Adana’daki Çukurova pamuk tarımıyla tanınır. | https://tr.wikipedia.org/wiki/%C3%87ukurova |
 | j.v7.real | Konya Ovası Türkiye’nin başlıca tahıl alanlarındandır. | https://cnnturk.com/ekonomi/konyanin-geri-donusu-turkiyenin-tahil-ambarindan-2-2-milyon-ton-rekolte-1831316 |
 | j.v8.real | Edirne’de Meriç Nehri boyundaki düzlüklerde çeltik yetiştirilir. | https://ci.turkpatent.gov.tr/Files/GeographicalSigns/493691a0-b4ca-4c26-9e16-ce2317a699e3.pdf |

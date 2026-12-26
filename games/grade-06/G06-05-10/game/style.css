@@ -21,6 +21,7 @@ body:not([data-step=intro]) #curtain p{top:34vh}
 #goal{font-size:23px;line-height:1.28;text-wrap:pretty}
 #tip{font-size:18px;color:var(--soft);margin-top:4px}
 #tip.hint{color:#0f5f5a}
+#tip .wet{display:block;color:#0d5c86;font-weight:700}
 #tools{display:flex;gap:10px;justify-content:flex-end}
 #tools button,.round{width:56px;height:56px;border-radius:50%;background:var(--paper);box-shadow:0 5px 16px #0c253655;display:grid;place-items:center}
 svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

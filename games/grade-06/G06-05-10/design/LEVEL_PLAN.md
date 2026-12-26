@@ -79,3 +79,26 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 - Arazi iki kurgu bölgedir; Türkiye haritası değildir.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.
+
+## İklim bölümü — yalnız kâğıt üstünde plan (yapılmadı)
+
+**Neden:** SB.6.2.2 iklim ile yer şekillerinin insan yaşamıyla ilişkisini birlikte sayar. İklim tiplerinin adları G06-05-09'un konusudur; burada yalnız “yer şekli yağışı ve karı nasıl dağıtır, insan buna göre ne yapar” işlenir.
+
+**Kaynak (sayfa okundu):** Şensoy ve ark., *Climate of Turkey*, MGM — https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf . Desteklediği: kıyıya koşut dağlar bölgeler arasında büyük iklim farkı yaratır; yağmur bulutları suyunun çoğunu kıyıya bırakır, dağı aşınca iç kesimde yağış azalır; yüksek doğu dağlarında kar uzun süre kalır. **Desteklemediği:** “her şu kadar metrede şu kadar derece” gibi bir sayı; bu yüzden planda sayı yok. Ders kitabındaki sayı kullanılacaksa öğretmen kaynağı gösterilmeli.
+
+**Oyun hareketi — “Bulut deneyi”:** Deniz rüzgârı haritada bir yönden eser ve çocuk onu değiştiremez. Alaz kıyıda bir bulut toplar. Bırakmadan önce çocuk, araziye bakıp yağmur kovalarını koyar (tahmin). Sonra bulut araziyi izleyerek ilerler: her tırmanışta yağmur bırakır ve küçülür, kovalar gözünün önünde dolar. En sonunda çocuk ürünü ya da yapıyı ölçtüğü sonuca göre haritaya sürükler. Metin okuyup seçenek seçme yoktur; iki karar da arazi üzerinde verilir.
+
+**Örnek görev (ayrıntılı), Kuzey kıyısı, rüzgâr denizden (kuzeyden):**
+1. İstek: “Köy bol yağmur isteyen bir bahçe ve kuru kalması gereken bir tahıl ambarı kuracak.” Haritada beş numaralı yer: kıyıya bakan yamaç, delta, dağın denize bakan eteği, dağın arkasındaki iç bölge, batı kıyısı.
+2. Ölçme: çocuk istediği yerlere uçar; yükseltiyi ve eğimi görür. Kesit düğmesi denizden o yere kadar arazinin yandan görünüşünü çizer.
+3. Tahmin: “en çok yağmur” ve “en az yağmur” kovalarını iki yere sürükler.
+4. Deney: bulut bırakılır. Kıyıya bakan yamaçta kova taşar, dağın arkasında dibinde kalır.
+5. Uygulama: bahçe ile ambarı yerlerine sürükler. Yanlışsa dünya gösterir (bahçe kurur / ambar ıslanır) ve neden söylenir: “Bulut suyunu dağa tırmanırken bıraktı; arkaya az su kaldı.”
+
+**Her görevin sorduğu karar:** (a) rüzgârın geldiği yöne göre hangi yamaç bulutu karşılar, hangisi arkada kalır; (b) bu yağış ve karla orada ne yapılabilir.
+
+**Dikkatsiz oyun nasıl kaybeder:** Beş yerden sıralı iki yer rastgele seçilirse iki kova birden 1/20 olasılıkla doğru çıkar. Ustalık yalnız tahmin ve yerleştirme ilk denemede, ipucusuz doğruysa verilir. Yanlışta deney izlenir, görev yedekle değişir; rüzgâr yönü ve numaralar yeniden karılır. “Hep en yüksek yere en çok yağmur” ezberi, zirvenin arkasındaki yüksek yer seçeneğe konarak boşa çıkarılır.
+
+**Dürüst görev sayısı:** İki bölgede birbirinden gerçekten farklı yaklaşık 12 arazi durumu çıkar (kıyı yamacı–dağ arkası, geçit, vadi ağzı, plato arkası, alçak boşluk, kar kalan zirve). Ürün ve yapı isteğiyle bu en çok 20–24 ayrı görev eder. Daha fazlası aynı sorunun tekrarı olur; yeni bölge haritası gerekir.
+
+**Yapmadan önce gerekenler:** bulutun yağış kuralı için birim testi (arazi fonksiyonundan hesaplanır, elle yazılmaz), öğretmen incelemesi (tek yönlü rüzgâr sadeleştirmesi açıkça söylenmeli), G06-05-09 ile çakışma kontrolü.
