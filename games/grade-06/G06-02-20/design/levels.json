@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01a",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "güneş paneli",
+        "güneş kolektörü"
+      ],
+      "goal": "Dört düzeneği izle; banyo ve gece ışığını kur.",
+      "minutes": 5
+    },
+    {
+      "id": "L01b",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "akü",
+        "gölge"
+      ],
+      "goal": "Çorbayı ve okulun elektriğini kur.",
+      "minutes": 5
+    },
+    {
+      "id": "L01c",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "Bir fikri sorgula ve yaylada yeni duruma uygula.",
+      "minutes": 5
+    }
+  ]
+}

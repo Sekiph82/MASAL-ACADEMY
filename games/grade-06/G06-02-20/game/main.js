@@ -95,7 +95,7 @@ function card(S, q) {
     h('div', { class: 'who' }, face(q.who), h('div', {},
       h('b', {}, t(`who.${q.who}`)),
       h('span', { class: `phase p-${q.phase}` }, again ? t('ui.again.badge') : t(`phase.${q.phase}`)))),
-    h('h2', {}, t(`${q.id}.title`)),
+    h('h2', { 'data-ga-goal': true }, t(`${q.id}.title`)),
     h('p', { class: 'need' }, t(`${q.id}.need`)),
     q.kind === 'watch' ? null : h('ul', { 'aria-label': t('ui.facts') }, [h('li', {}, t(`${q.id}.f1`)), h('li', {}, t(`${q.id}.f2`))]),
   ];
@@ -125,7 +125,7 @@ function reason(S, q) {
 }
 
 // ---------------------------------------------------------------- ekran
-let lastAction = null;
+let lastAction = null, lastGoal = '';
 function render() {
   const S = K.S, q = R.job(S);
   const running = S.step === 'result' || S.step === 'watched';
@@ -143,9 +143,10 @@ function render() {
   const dock = [];
   let fb = '', fbClass = '', goal = '';
   if (mode === 'intro') {
-    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', {}, t('intro.h')), h('p', {}, t('intro.p'))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t('ui.start'))));
+    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t('intro.h')), h('p', {}, t('intro.p'))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t('ui.start'))));
     goal = t('intro.h');
   } else if (mode === 'watch') {
+    fb = t('T1.ready'); fbClass = 'hint';
     dock.push(act('run', 'go big', { 'data-ga-prompt': 'run' }, h('i', { class: 'sunicon' }), t('ui.run')));
     goal = t('T1.need');
   } else if (mode === 'day') {
@@ -189,7 +190,7 @@ function render() {
     goal = t('end.h');
   }
   $('dock').replaceChildren(...dock);
-  $('goal').textContent = goal;
+  lastGoal = goal;
   const f = $('feedback');
   f.textContent = fb; f.className = fbClass;
   if (lastAction && fb) f.setAttribute('data-ga-confirmed', lastAction); else f.removeAttribute('data-ga-confirmed');
@@ -239,10 +240,6 @@ function paint(mode) {
     const happy = S.res.ok;
     const p = view?.castPoint() ? view.project(view.castPoint()) : null;
     marks.push(h('div', { class: `bubble ${happy ? 'good' : 'bad'}`, style: p ? `left:${p.x}px;top:${p.y}px` : null }, face(q.who, happy ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${happy ? 'ok' : 'no'}`))));
-    if (q.id === 'T4') {
-      const c = view ? view.project([2.2 * (q.mirrored ? -1 : 1), 1.1, 3.6]) : null;
-      marks.push(h('div', { class: 'catface', style: c ? `left:${c.x}px;top:${c.y}px` : null }, face('cat', happy ? 'ok' : 'no')));
-    }
   }
   if (mode === 'watched') {
     [['panel', -5.4], ['panelaku', -1.8], ['isitici', 1.8], ['ocak', 5.4]].forEach(([k, x], i) => {
@@ -294,7 +291,7 @@ bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 
 function onStep(a) {
   const S = K.S;
-  if (a.id === 'listen') { speak(`${$('card').textContent} ${$('goal').textContent}. ${$('feedback').textContent}`); return; }
+  if (a.id === 'listen') { speak(`${$('card').textContent} ${lastGoal}. ${$('feedback').textContent}`); return; }
   lastAction = a.id;
   if (a.id.startsWith('dev-')) tone([330, 494], 0.06, 'triangle');
   else if (a.id.startsWith('spot-')) tone([523], 0.07, 'triangle');

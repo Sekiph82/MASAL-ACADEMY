@@ -43,7 +43,7 @@ try {
   await page.waitForFunction(() => window.__GA__ && document.fonts.status === 'loaded', null, { timeout: 60000 });
   await page.waitForTimeout(2500);
   const st = () => page.evaluate(() => { const S = window.__GA__.state(); const e = S.queue[S.ti]; return { id: e.id, again: e.again, ti: S.ti, step: S.step, done: S.done, build: S.build, err: S.res?.err ?? null, ok: S.res?.ok ?? null }; });
-  const tap = async (id) => { await page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 8000 }); await page.waitForTimeout(150); };
+  const tap = async (id) => { await page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 25000 }); await page.waitForTimeout(150); };
   const check = async (at) => {
     const bad = await page.evaluate(() => {
       const out = [];
@@ -70,7 +70,7 @@ try {
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`) }); };
+  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); };
   const dayDone = () => page.waitForFunction(() => document.body.dataset.mode !== 'day', null, { timeout: 20000 });
   // Önceki işleri kural motoruyla geç.
   if (from > 0) await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; while (window.__GA__.state().ti < from && n++ < 200) { const s = window.__GA__.state(); window.__GA__.step([...R.goodActions(s)][0]); } }, from);

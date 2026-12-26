@@ -344,8 +344,8 @@ export function create({ canvas, reduced, fast }) {
     const needW = meydan ? 15.5 : 13.2, needH = meydan ? 6.4 : 7.4;
     const tan = Math.tan((camera.fov / 2) * deg);
     const dist = Math.max((needH * h) / fh / (2 * tan), (needW * w) / fw / (2 * tan * (w / h)));
-    const az = (cur?.name === 'yayla' ? 58 : meydan ? 6 : 13) * (cur?.job.mirrored ? -1 : 1) * deg;
-    const el = (meydan ? 24 : 26) * deg;
+    const az = (cur?.name === 'yayla' ? 76 : meydan ? 6 : 13) * (cur?.job.mirrored ? -1 : 1) * deg;
+    const el = (cur?.name === 'yayla' ? 33 : meydan ? 24 : 26) * deg;
     const target = new THREE.Vector3(0, meydan ? 0.9 : 1.5, 0.6);
     camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist);
     camera.aspect = w / h;

@@ -71,6 +71,7 @@
   "T1.label.panelaku": "Panel + akü: elektriği sakladı. Lamba gece de yandı.",
   "T1.label.isitici": "Tüplü kolektör: depodaki su ısındı, akşama sıcak kaldı.",
   "T1.label.ocak": "Çanak ocak: güneşi tencereye topladı. Güneş gidince söndü.",
+  "T1.ready": "Dört düzenek hazır. Güneşi yürüt; hangisi elektrik veriyor, hangisi ısıtıyor, izle.",
   "T1.after": "Panel elektrik verir, kolektör su ısıtır, ocak yemek pişirir. Akü elektriği geceye saklar.",
 
   "T2.title": "Akşam banyosu",
@@ -121,7 +122,7 @@
   "T6.f2": "Hamam akşam saatinde açılıyor.",
   "T6.hint": "Panel elektrik üretir. Suyu hangi düzenek ısıtıyordu? Onu güneşli yere koy.",
   "T6.ok": "Kolektör suyu ısıttı. Fikrin güneş kısmı iyiydi, düzeneği değiştirmek gerekiyordu.",
-  "T6.say.ok": "Vay canına, hamam buhar içinde! Fikrim sayende çalıştı.",
+  "T6.say.ok": "Vay, hamam buhar içinde! Fikrim sayende çalıştı.",
   "T6.say.no": "Eyvah! Hamamda herkes titriyor.",
   "T6.why.bulut": "Bulutlu günde su az ısınır; yedek gerekebilir.",
   "T6.why.gecesicak": "Kolektör gece de güneşten ısı toplamayı sürdürür.",

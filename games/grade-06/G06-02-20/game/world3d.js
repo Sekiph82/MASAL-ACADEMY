@@ -89,14 +89,25 @@ export function bush(x, z, r, seed, flowers) {
 export function rock(min, max, seed) {
   const g = new THREE.Group(), R = rng(seed);
   const w = max[0] - min[0], h = max[1] - min[1], d = max[2] - min[2];
-  const list = [], n = Math.ceil(w / 1.3);
-  for (let i = 0; i < n; i++) {
-    const x = min[0] + (i + 0.5) * (w / n), top = h - 0.3 - R() * 0.5;
-    for (let y = 0.6; y < top; y += 1.15) list.push([x + (R() - 0.5) * 0.3, y, min[2] + d / 2 + (R() - 0.5) * 0.3, Math.min(d, w / n) * 0.62 + R() * 0.18]);
-    list.push([x, top, min[2] + d / 2, Math.min(d, w / n) * 0.52]);
+  const cx = min[0] + w / 2, cz = min[2] + d / 2, cols = ['#b39a7c', '#c9b295', '#a88f74', '#d3bea0'];
+  // Katmanlı kaya: ölçüler gölge kutusuyla aynı kalır.
+  const layers = 5, lh = h / layers;
+  for (let k = 0; k < layers; k++) {
+    const parts = 3;
+    let x = min[0];
+    for (let i = 0; i < parts; i++) {
+      const pw = i === parts - 1 ? max[0] - x : (w / parts) * (0.8 + R() * 0.4);
+      add(g, rbox(pw + 0.12, lh + 0.06, d * (0.9 + R() * 0.16), 0.22), mat(cols[(k + i) % 4], { flatShading: true }), x + pw / 2, min[1] + lh * (k + 0.5), cz + (R() - 0.5) * 0.12);
+      x += pw;
+    }
   }
-  add(g, clump(list, ['#b9a58e', '#a9957f', '#c6b39b', '#9d8a78'], R, 0.2, 1), leafMat);
-  add(g, clump(list.filter((_, i) => i % 5 === 4).map(([x, y, z, r]) => [x, y + r * 0.7, z, r * 0.45]), LEAF, R, 0.12, 1), leafMat);
+  add(g, rbox(w + 0.1, 0.22, d + 0.1, 0.1), mat('#74b34a'), cx, max[1] + 0.02, cz);
+  const tufts = [];
+  for (let i = 0; i < 7; i++) tufts.push([min[0] + 0.4 + R() * (w - 0.8), max[1] + 0.2, cz + (R() - 0.5) * d * 0.6, 0.22 + R() * 0.18]);
+  add(g, clump(tufts, LEAF, R, 0.12, 1), leafMat);
+  const foot = [];
+  for (let i = 0; i < 6; i++) foot.push([min[0] + R() * w, 0.18, max[2] + 0.1 + R() * 0.3, 0.22 + R() * 0.22]);
+  add(g, clump(foot, ['#b9a58e', '#a9957f', '#c6b39b'], R, 0.2, 1), leafMat);
   return g;
 }
 export function hedge(o) {

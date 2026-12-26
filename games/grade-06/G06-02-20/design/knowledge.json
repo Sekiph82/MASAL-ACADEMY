@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Güneş enerjisi kullanım fikirlerini ihtiyaç, yer, gölge, saklama ve sınır açısından sorgular ve gerekçelendirir.",
+  "learner": "Konuyu hiç bilmeyen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Panel elektrik üretir, kolektör su ısıtır, çanak ocak yemek pişirir; düzenek ihtiyaca göre seçilir.",
+      "source": "FB.6.4.7 b, program s.127",
+      "boundary": "approximate",
+      "misconception": "Güneş paneli suyu da ısıtır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Düzeneği yerine koyup günü yürütme",
+      "verification": "tests/unit/games/G06-02-20.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Güneş enerjisinin sınırı vardır: gece yoktur, gölgede ve bulutta azalır; saklamak için ek parça gerekir.",
+      "source": "FB.6.4.7 a, b, program s.127, 130",
+      "boundary": "approximate",
+      "misconception": "Panel gece de üretir; gölge fark etmez.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Gölgeyi inceleyip yer, akü ve yön seçme",
+      "verification": "tests/unit/games/G06-02-20.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir fikir denenmeden sorgulanır ve çıkarım gerekçesiyle söylenir.",
+      "source": "FB.6.4.7 a, c, program s.127",
+      "boundary": "approximate",
+      "misconception": "Güzel görünen fikir doğrudur.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Fikre karar verme ve gerekçe damgası",
+      "verification": "tests/unit/games/G06-02-20.test.ts"
+    }
+  ]
+}

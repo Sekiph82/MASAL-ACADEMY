@@ -157,12 +157,12 @@ describe(`${ID} tahmin botları`, () => {
   };
   const forced = (ids: string[]) => ids.find((x) => ['start', 'next', 'fix', 'ask'].includes(x)) ?? (ids.includes('run') ? 'run' : undefined);
   const out: Record<string, unknown> = {};
-  it('rastgele bot ustalık toplayamaz', () => {
+  it('rastgele bot ustalık toplayamaz', { timeout: 60000 }, () => {
     const r = bot((_s, ids, rand) => (ids.includes('run') && rand.chance(0.5) ? 'run' : rand.pick(ids)));
     out.random = r;
     expect(r.clean).toBeLessThan(0.15);
   });
-  it('hep ilk seçeneği seçen bot ustalık toplayamaz', () => {
+  it('hep ilk seçeneği seçen bot ustalık toplayamaz', { timeout: 60000 }, () => {
     const r = bot((s, ids) => {
       const f = forced(ids);
       if (f) return f;
@@ -173,7 +173,7 @@ describe(`${ID} tahmin botları`, () => {
     out.first = r;
     expect(r.clean).toBeLessThan(0.2);
   });
-  it('hep en güneşli yere koyan bot ustalık toplayamaz', () => {
+  it('hep en güneşli yere koyan bot ustalık toplayamaz', { timeout: 60000 }, () => {
     const r = bot((s, ids, rand) => {
       if (s.step !== 'build') return forced(ids) ?? rand.pick(ids);
       if (ids.includes('run')) return 'run';

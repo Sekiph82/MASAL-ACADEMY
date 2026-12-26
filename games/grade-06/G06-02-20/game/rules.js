@@ -92,8 +92,8 @@
       spots: [ROOF, { id: 'cinar', p: [4.5, 0.6, 0.7], reach: true }, { id: 'duvar', p: [-4.2, 0.6, 0.2], reach: true }],
     },
     yayla: {
-      occ: [box(-2.0, 2.0, 2.4, -3.4, -0.4, { own: true, art: 'hut' }), box(-7.0, 1.0, 7.0, 0.6, 2.6, { art: 'cliff' }), ball(5.6, 2.8, 1.8, 2.0, { art: 'pine' })],
-      spots: [{ id: 'dam', p: [0, 2.9, -1.6], own: true, reach: true, roof: true, flat: true }, { id: 'kaya', p: [-3.6, 0.6, 0.6], reach: true }, { id: 'dere', p: [4.8, 0.6, 0.9], reach: true }],
+      occ: [box(-2.0, 2.0, 2.4, -3.4, -0.4, { own: true, art: 'hut' }), box(-7.0, 1.0, 7.0, 0.6, 2.6, { art: 'cliff' }), ball(0.6, 1.8, -4.6, 2.1, { art: 'pine' })],
+      spots: [{ id: 'dam', p: [0, 2.9, -1.6], own: true, reach: true, roof: true, flat: true }, { id: 'kaya', p: [-3.6, 0.6, 0.6], reach: true }, { id: 'dere', p: [0.2, 0.6, -6.1], reach: true }],
     },
   };
   // Ayna görüntüsü avlu: tekrar görevinde engel ve yerler doğu↔batı yer değiştirir (sabah gölgesi öğleden sonraya döner).
