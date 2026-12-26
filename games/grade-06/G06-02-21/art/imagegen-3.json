@@ -1,0 +1,18 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "cast3.png",
+   "prompt": "Character sprite sheet, 1536x1024, one perfectly flat uniform pure chroma green background (#00ff00) everywhere, no gradient, no blur, no floor, no shadow on the background, an exact grid of 3 equal columns and 2 equal rows (each cell 512x512), one pose centred in each cell, fully inside its cell with at least 30 pixels of clear green margin on all sides, nothing overlapping between cells, no lines, no frames. Polished modern animated-film style, clean crisp edges, warm light from upper left, expressive and funny but not babyish, original characters only. The baby is the SAME baby as in the reference image (blue star sleeper, curly brown hair). The mother is a young woman with a dark hair bun, round face, comfortable mustard cardigan and dark teal pyjama trousers, slippers. Row 1: (1) the baby lying on its back, very sleepy, eyes half closed, thumb in mouth, calm and content; (2) the baby sitting, grumpy and whimpering, eyes squeezed, rubbing one eye with a fist, mouth turned down, not screaming; (3) the mother standing, shading her eyes with one raised hand, dazzled by a too bright light, grimacing. Row 2: (1) the mother standing relaxed, gentle happy smile, eyes looking down, one hand on her heart; (2) the mother leaning far forward, squinting hard, both arms stretched out in front feeling her way in the dark, puzzled; (3) the mother with a finger on her lips saying hush, happy wink. No text, no letters, no numbers, no logos, no watermark.",
+   "references": ["games/grade-06/G06-02-21/art/drafts/ref-baby.png"]
+  },
+  {
+   "name": "street.png",
+   "prompt": "Wide background painting, 1536x1024: a quiet neighbourhood street at dusk seen straight from the front. Deep blue evening sky with a few stars and a small crescent moon in the upper third, distant rooftop silhouettes and trees, and a cobblestone street with a low garden wall and two unlit street lamp posts near the far left and far right edges along the bottom fifth. The whole central area between sky and street is calm, plain, dark and low-contrast, with no houses in the foreground, so that house fronts can be placed on top later. Polished modern animated-film style. No windows lit, no people, no animals, no text, no letters, no numbers, no signs, no logos, no watermark.",
+   "references": []
+  }
+ ]
+}

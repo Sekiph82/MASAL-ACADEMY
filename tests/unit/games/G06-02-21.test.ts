@@ -12,7 +12,11 @@ const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${R.task(S).id} ${S.step}: ${id}`).toContain(id); R.apply(S, { id }); return S.events; };
 const good = (S: any): string => [...R.goodActions(S)][0] as string;
 const to = (seed: number, taskId: string) => { const S = fresh(seed); while (R.task(S).id !== taskId) act(S, good(S)); return S; };
-const attempt = (S: any) => act(S, 'switch').find((e: any) => e.type === 'attempt').payload;
+const attempt = (S: any) => {
+  const g = ids(S).find((x) => x.startsWith('guess-'));
+  if (g && S.cfg.guess === null) act(S, g);
+  return act(S, 'switch').find((e: any) => e.type === 'attempt').payload;
+};
 
 describe('fizik', () => {
   it('direnç boyla artar, dik kesit alanıyla azalır, cinse bağlıdır; direnç artınca lamba sönükleşir', () => {
@@ -37,12 +41,12 @@ describe('fizik', () => {
 });
 
 describe('akış', () => {
-  it('her tohumda doğru yol yedi işi temiz bitirir', () => {
+  it('her tohumda doğru yol sekiz işi temiz bitirir', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
-      for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); R.apply(S, { id }); }
+      for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); expect(ids(S)).toContain(id); R.apply(S, { id }); }
       expect(R.status(S)).toBe('won');
-      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']);
+      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8']);
       expect(S.records.every((r: any) => r.clean)).toBe(true);
     }
   });
@@ -54,7 +58,7 @@ describe('akış', () => {
     expect(uniq((t) => `${t[6].end}${t[6].ref}`)).toBeGreaterThanOrEqual(4);
   });
   it('doğru cevap hep aynı yerde durmaz', () => {
-    for (const k of ['T2', 'T4', 'T5']) expect(new Set(SEEDS.map((s) => good(to(s, k)))).size, k).toBeGreaterThan(1);
+    for (const k of ['T1', 'T2', 'T4', 'T5', 'T8']) expect(new Set(SEEDS.map((s) => good(to(s, k)))).size, k).toBeGreaterThan(1);
     expect(new Set(SEEDS.map((s) => good(to(s, 'T6'))))).toEqual(new Set(['end-a', 'end-b']));
   });
   it('başlangıç durumu hiçbir işi kendiliğinden çözmez', () => {
@@ -64,18 +68,61 @@ describe('akış', () => {
 
 describe('yanlışlar', () => {
   const wrongs: [string, string, string[]][] = [
-    ['T1', 'E_LEN', ['len-1']], ['T1', 'E_UNCHANGED', ['len-2']], ['T1', 'E_BRIGHT', ['len-4']], ['T1', 'E_DARK', ['len-7']],
+    ['T1', 'E_LEN', ['len-1']], ['T1', 'E_UNCHANGED', ['len-2']], ['T1', 'E_BRIGHT', ['len-4']], ['T1', 'E_DARK', ['len-7']], // tohum 4: sabit kıskaç 0'da
     ['T3', 'E_SAMEKIND', ['demir.ince', 'demir.kalin', 'bakir.ince']], ['T3', 'E_FAIR', ['demir.ince', 'bakir.kalin', 'nikel.ince']],
   ];
   it.each(wrongs)('%s: %s', (k, code, picks) => {
-    const S = to(1, k), q = R.task(S);
+    const S = to(4, k), q = R.task(S);
     for (const p of picks) act(S, p.includes('.') ? 'put-' + q.rack.indexOf(p) : p);
     const a = attempt(S);
     expect(a).toMatchObject({ correct: false, errorCode: code, taskId: k });
     expect(ids(S)).toContain('fix'); expect(ids(S)).not.toContain('next');
   });
-  it('adil yarışta ince de kalın da geçerli (eşdeğer cevap)', () => {
-    for (const th of ['ince', 'kalin']) { const S = to(3, 'T3'), q = R.task(S); for (const m of ['nikel', 'bakir', 'demir']) act(S, 'put-' + q.rack.indexOf(`${m}.${th}`)); expect(attempt(S).correct).toBe(true); }
+  it('adil yarış yalnız ince tellerle kurulabilir; üç lamba gözle ayrılır', () => {
+    const S = to(3, 'T3'), q = R.task(S);
+    for (const m of ['nikel', 'bakir', 'demir']) act(S, 'put-' + q.rack.indexOf(`${m}.ince`));
+    expect(attempt(S).correct).toBe(true);
+    const b = [...S.res.lamps].sort((x: number, y: number) => y - x);
+    expect(Math.min(b[0] - b[1], b[1] - b[2])).toBeGreaterThan(0.15);
+    expect(q.rack.filter((x: string) => x.endsWith('.kalin')).length).toBeLessThan(3);
+  });
+  it('1. işte hiçbir delik tohumların dörtte birinden fazlasında doğru değil', () => {
+    for (let hole = 0; hole <= 8; hole++) {
+      let right = 0, offered = 0;
+      for (const seed of SEEDS) { const S = fresh(seed); if (!ids(S).includes('len-' + hole)) continue; offered++; act(S, 'len-' + hole); if (R.judge(S).ok) right++; }
+      expect(right / SEEDS.length, `delik ${hole}`).toBeLessThanOrEqual(0.25);
+      expect(offered).toBeGreaterThan(0);
+    }
+  });
+  it('5. işte hiçbir makara kalınlığı tohumların dörtte birinden fazlasında doğru değil', () => {
+    for (const th of ['ckalin', 'kalin', 'ince', 'cok']) {
+      const right = SEEDS.filter((seed) => { const S = to(seed, 'T5'); act(S, 'spool-' + R.task(S).rack.indexOf('nikel.' + th)); return R.judge(S).ok; }).length;
+      expect(right / SEEDS.length, th).toBeLessThanOrEqual(0.3);
+    }
+  });
+  it('son iş yardımsız: ipucu yok; sıralama fizikle belirli, altı dizilişten biri doğru', () => {
+    for (const seed of SEEDS) {
+      const base = to(seed, 'T8'), q = R.task(base);
+      expect(ids(base)).not.toContain('hint');
+      const b = q.items.map(R.itemBright);
+      expect(b[0] - b[1]).toBeGreaterThan(0.14); expect(b[1] - b[2]).toBeGreaterThan(0.14);
+      let right = 0;
+      for (const p of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+        const S = JSON.parse(JSON.stringify(base)); p.forEach((i) => act(S, 'put-' + i));
+        const a = attempt(S);
+        if (a.correct) right++; else { expect(a.errorCode).toBe('E_ORDER'); expect(R.judge(S).at).toBeGreaterThanOrEqual(0); }
+      }
+      expect(right, `${seed}`).toBe(1);
+    }
+  });
+  it('tahmin puanı etkilemez; devre değişince tahmin düşer', () => {
+    const S = to(1, 'T3'), q = R.task(S);
+    for (const m of ['nikel', 'bakir', 'demir']) act(S, 'put-' + q.rack.indexOf(`${m}.ince`));
+    expect(ids(S)).not.toContain('switch');
+    act(S, 'guess-0'); expect(ids(S)).toContain('switch');
+    act(S, 'take-2'); expect(S.cfg.guess).toBeNull();
+    act(S, 'put-' + q.rack.indexOf('demir.ince')); act(S, 'guess-0');
+    expect(attempt(S).correct).toBe(true); expect(S.res.guessed).toBe(false);
   });
   it('kalınlık, cins, telafi ve reosta hataları kendi koduyla düşer', () => {
     const codes = new Set<string>();
@@ -104,7 +151,7 @@ describe('yanlışlar', () => {
     return key;
   };
   it('ipucu ya da düzeltmeyle bulunan doğru temiz sayılmaz', () => {
-    const S = to(1, 'T1'); act(S, 'len-1'); act(S, 'switch'); act(S, 'fix'); act(S, 'len-6'); act(S, 'switch'); act(S, 'next');
+    const S = to(4, 'T1'); act(S, 'len-1'); act(S, 'switch'); act(S, 'fix'); act(S, 'len-6'); act(S, 'switch'); act(S, 'next');
     act(S, 'hint'); while (R.task(S).id === 'T2') act(S, good(S));
     expect(S.records.map((r: any) => r.clean)).toEqual([false, false]);
   });
@@ -114,9 +161,9 @@ describe('yanlışlar', () => {
       const rnd = tools(n + 11), S = fresh(n + 1);
       for (let i = 0; i < 6000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle && x.id !== 'hint'); R.apply(S, rnd.pick<any>(a)); }
       expect(S.done).toBe(true);
-      if (S.records.filter((r: any) => r.clean).length >= 6) stars++;
+      if (S.records.filter((r: any) => r.clean).length >= 7) stars++;
     }
-    console.log('rastgele: 6+ temiz', stars, '/', N);
+    console.log('rastgele: 7+ temiz', stars, '/', N);
     expect(stars / N).toBeLessThan(0.05);
   }, 30000);
 });
@@ -131,6 +178,6 @@ describe('metin ve varlık', () => {
   it('manifestteki her görsel yerinde', () => {
     const m = JSON.parse(readFileSync(join(dir, 'game/assets/manifest.json'), 'utf8'));
     for (const a of m.assets) expect(existsSync(join(dir, 'game/assets', a.path)), a.path).toBe(true);
-    for (const f of ['bedroom', 'theatre', 'bakery', 'boat', 'bench', 'cast']) expect(m.assets.some((a: any) => a.path === f + '.webp'), f).toBe(true);
+    for (const f of ['cast3', 'street', 'bedroom', 'theatre', 'bakery', 'boat', 'bench', 'cast']) expect(m.assets.some((a: any) => a.path === f + '.webp'), f).toBe(true);
   });
 });

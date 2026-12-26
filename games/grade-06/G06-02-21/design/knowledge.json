@@ -57,6 +57,17 @@
       "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
       "mechanic": "Uç seçme ve sürgü sürükleme",
       "verification": "tests/unit/games/G06-02-21.test.ts"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Boy, kalınlık ve cins birlikte farklıysa her birinin direnci hangi yöne değiştirdiği birlikte düşünülür.",
+      "source": "TYMM Fen Bilimleri s.138-139, FB.6.6.2",
+      "boundary": "exact",
+      "misconception": "Yalnız tek özelliğe bakmak yeter.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Üç teli parlaklık sırasına koyma (yardımsız)",
+      "verification": "tests/unit/games/G06-02-21.test.ts"
     }
   ]
 }

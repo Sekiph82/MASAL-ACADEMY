@@ -58,18 +58,43 @@
   };
   const CAST = { // görev → [bekleyen, doğru, yanlış]
     T1: ['babyCry', 'babySleep', 'babyCry'], T2: ['puppPuzzled', 'puppHappy', 'puppPuzzled'], T3: ['catPeer', 'catCheer', 'catGlasses'],
-    T4: ['bakerDazzled', 'bakerHappy', 'bakerDazzled'], T5: ['fisherShrug', 'fisherThumb', 'fisherShrug'], T6: ['puppPuzzled', 'puppHappy', 'puppPuzzled'], T7: ['cat', 'catCheer', 'catGlasses'],
+    T4: ['bakerDazzled', 'bakerHappy', 'bakerDazzled'], T5: ['fisherShrug', 'fisherThumb', 'fisherShrug'], T6: ['puppPuzzled', 'puppHappy', 'puppPuzzled'], T7: ['cat', 'catCheer', 'catGlasses'], T8: ['catPeer', 'catCheer', 'catGlasses'],
   };
-  const sprite = (name, cls) => { const [x, y] = SPRITE[name]; return h('i', { class: `sprite ${cls}`, 'data-sprite': name, style: `background-position:${x * 100 / 3}% ${y * 50}%`, 'aria-hidden': 'true' }); };
+  const SPRITE3 = { // cast3.webp 3×2
+    babyDrowsy: [0, 0], babyFussy: [1, 0], momDazzled: [2, 0], momCalm: [0, 1], momSquint: [1, 1], momHush: [2, 1],
+  };
+  const sprite = (name, cls) => {
+    const three = SPRITE3[name], [x, y] = three || SPRITE[name];
+    return h('i', { class: `sprite ${three ? 's3' : ''} ${cls}`, 'data-sprite': name, style: `background-position:${x * 100 / (three ? 2 : 3)}% ${y * (three ? 100 : 50)}%`, 'aria-hidden': 'true' });
+  };
+  // Birinci işte oda, kıskaç kaydıkça tepki verir: bebek ve annesi ışığın fazla mı, az mı olduğunu gösterir.
+  const bedroomMood = (len) => (len <= 2 ? ['babyCry', 'momDazzled'] : len < R.NIGHT[0] ? ['babyFussy', 'momDazzled'] : len <= R.NIGHT[1] ? ['babyDrowsy', 'momCalm'] : ['babyDrowsy', 'momSquint']);
 
-  const copyKey = (q, part) => (q.goal && (q.id === 'T2' || q.id === 'T4' || q.id === 'T6') ? `${q.id}.${part}.${q.goal}` : `${q.id}.${part}`);
+  const copyKey = (q, part) => {
+    const v = q.id === 'T2' || q.id === 'T4' || q.id === 'T6' ? q.goal : q.id === 'T5' && part === 'goal' ? q.move : q.id === 'T8' && part === 'goal' ? q.dir : null;
+    return v ? `${q.id}.${part}.${v}` : `${q.id}.${part}`;
+  };
+  const longer = (q) => q.len > q.ref.len;
   function feedbackText(q, res, cfg) {
-    if (res.ok) return t(q.id === 'T2' || q.id === 'T6' ? `${q.id}.ok.${q.goal}` : `${q.id}.ok`, q.id === 'T4' ? { wire: wireName(cfg.spool).toLocaleLowerCase('tr') } : {});
-    if (res.err === 'E_UNCHANGED') return t(`${q.id}.E_UNCHANGED`);
-    let key = `${q.id}.${res.err}`;
-    if (q.id === 'T2' || q.id === 'T6') key += '.' + q.goal;
-    if (['E_KIND', 'E_COMP', 'E_RHEO'].includes(res.err)) key += '.' + res.dir;
-    return t(key);
+    const said = q.predict ? ` ${t(res.guessed ? 'ui.guess.right' : 'ui.guess.wrong')}` : '';
+    const text = () => {
+      if (res.ok) {
+        if (q.id === 'T5') return t(longer(q) ? 'T5.ok.far' : 'T5.ok.near');
+        return t(q.id === 'T2' || q.id === 'T6' ? `${q.id}.ok.${q.goal}` : `${q.id}.ok`, q.id === 'T4' ? { wire: wireName(cfg.spool).toLocaleLowerCase('tr') } : {});
+      }
+      if (res.err === 'E_UNCHANGED') return t(`${q.id}.E_UNCHANGED`);
+      if (res.err === 'E_ORDER') {
+        // Sırası bozuk iki komşu tel arasında ne fark olduğu söylenir.
+        const [a, b] = [q.items[cfg.slots[res.at]], q.items[cfg.slots[res.at + 1]]], x = R.spool(a.wire), y = R.spool(b.wire);
+        const why = [a.len !== b.len ? 'len' : null, x.t !== y.t ? 'thick' : null, x.m !== y.m ? 'kind' : null].filter(Boolean).map((k) => t('T8.why.' + k));
+        return t('T8.E_ORDER', { a: res.at + 1, b: res.at + 2, why: why.join(' ') });
+      }
+      let key = `${q.id}.${res.err}`;
+      if (q.id === 'T2' || q.id === 'T6') key += '.' + q.goal;
+      if (['E_KIND', 'E_COMP', 'E_RHEO'].includes(res.err)) key += '.' + res.dir;
+      return t(key);
+    };
+    return text() + said;
   }
 
   // Lamba yalnız şalter kapalıyken yanar. Devreye dokunulmamışsa şalter kapalıdır (sorun görünür);
@@ -80,7 +105,7 @@
       return { on: true, b: S.res.b };
     }
     if (q.kind === 'len') return { on: true, b: R.judge(S).b };
-    if (S.cfg.dirty || q.kind === 'fair' || q.kind === 'end') return { on: false, b: 0 };
+    if (S.cfg.dirty || q.kind === 'fair' || q.kind === 'order' || q.kind === 'end') return { on: false, b: 0 };
     return { on: true, b: R.judge(S).b };
   }
   const darkness = (b) => (0.84 * (1 - b)).toFixed(3);
@@ -92,11 +117,12 @@
     box.style.setProperty('--v', (L.on ? L.b : 0).toFixed(3));
     if (L.from !== undefined) { box.classList.add('sweep'); box.style.setProperty('--dark-from', darkness(L.from)); }
     box.append(h('i', { class: 'shade', 'data-ga-world-surface': true }));
-    if (q.kind === 'fair') {
+    if (q.kind === 'fair' || q.kind === 'order') {
       const row = h('div', { class: 'trio' });
       for (let i = 0; i < 3; i++) {
-        const id = S.cfg.slots[i];
-        row.append(lamp(res ? res.lamps[i] : 0, !!res, 'small', id ? wireName(id) : t('ui.bench', { n: i + 1 })));
+        const id = S.cfg.slots[i], name = id === undefined ? t(`ui.${q.kind === 'order' ? 'post' : 'bench'}`, { n: i + 1 })
+          : q.kind === 'order' ? itemName(q.items[id]).replace(/, (?=\d)/, '\n') : wireName(id);
+        row.append(lamp(res ? res.lamps[i] : 0, !!res, 'small', name));
       }
       box.append(row);
     } else {
@@ -124,11 +150,20 @@
     }
     // Yazı "parladı / loşlaştı" derken önceki hal yanında durur.
     if (res && hasBefore(q)) box.append(glimpse(q, q.kind === 'end' ? res.from : res.was, t('ui.before'), 'before'));
+    // Ay ışığı doğru kurulunca sahnede ay belirir.
+    if (q.id === 'T7' && res?.ok) box.append(h('i', { class: 'moon', 'aria-hidden': 'true' }));
     const [wait, good, bad] = CAST[q.id];
-    box.append(sprite(res ? (res.ok ? good : bad) : (q.id === 'T4' && q.goal === 'min' ? 'bakerHappy' : wait), 'who'));
+    let who = res ? (res.ok ? good : bad) : (q.id === 'T4' && q.goal === 'min' ? 'bakerHappy' : wait);
+    if (q.id === 'T1') {
+      const [baby, mom] = res?.ok ? ['babySleep', 'momHush'] : bedroomMood(S.cfg.len);
+      who = baby;
+      box.append(sprite(mom, 'who mom'));
+    }
+    box.append(sprite(who, 'who'));
     $('scene').replaceChildren(box);
   }
   const hasBefore = (q) => q.kind === 'len' || q.kind === 'end' || (q.kind === 'spool' && !q.ref);
+  const itemName = (x) => `${wireName(x.wire)}, ${t('ui.units', { n: x.len })}`;
   // Aynı odanın verilen ışıktaki küçük görüntüsü.
   const glimpse = (q, b, text, cls) => h('figure', { class: `glimpse ${cls}` },
     h('div', { class: `view s-${q.scene}`, style: `--v:${b.toFixed(3)}` }, h('i', { class: 'shade', style: `opacity:${darkness(b)}` }), lamp(b, true, 'mini')),
@@ -141,60 +176,120 @@
   // ---------------------------------------------------------------- tezgâh
   const reel = (id) => { const { m, t: th } = R.spool(id); return h('i', { class: `reel w-${m} th-${th}`, 'aria-hidden': 'true' }, h('b', {})); };
   const pct = (n) => `${(n / R.COIL) * 100}%`;
+  // Akımın hızı: direnç büyüdükçe yükler teli daha yavaş geçer (kapalı devrede her yerde aynı hız).
+  const pace = (rw) => `${(0.3 + rw / 40).toFixed(2)}s`;
+  const wireR = (id, len) => { const { m, t: th } = R.spool(id); return R.resistance(m, th, len); };
 
   function wireBoard(S, q) {
-    const id = q.kind === 'len' ? q.wire : S.cfg.spool, { m, t: th } = R.spool(id), len = q.kind === 'len' ? S.cfg.len : q.len;
-    const movable = q.kind === 'len' && S.step === 'build';
+    const len1 = q.kind === 'len';
+    const id = len1 ? q.wire : S.cfg.spool, { m, t: th } = R.spool(id), len = len1 ? S.cfg.len : q.len;
+    const fix = len1 ? q.fix : 0;
+    // Aynı boy sabit kıskacın iki yanında da kurulabilir: kıskaç en son bırakıldığı delikte durur.
+    const hole = len1 ? (S.cfg.hole ?? (fix < R.COIL / 2 ? fix + len : fix - len)) : q.len;
+    const movable = len1 && S.step === 'build';
     const closed = sceneLight(S, q).on;
-    const clip = h('i', { class: `clip right ${movable ? 'movable' : ''}`, style: `left:${pct(len)}`, 'aria-hidden': 'true' });
+    const clip = h('i', { class: `clip right ${movable ? 'movable' : ''}`, style: `left:${pct(hole)}`, 'aria-hidden': 'true' });
+    // Akım yalnız iki kıskacın arasındaki parçadan geçer; noktalar elektrik yükleridir.
+    const span = (a, b) => `left:${pct(Math.min(a, b))};width:${pct(Math.abs(a - b))}`;
+    const live = h('i', { class: `wire live w-${m} th-${th} ${closed ? 'flow' : ''}`, style: `${span(fix, hole)};--pace:${pace(wireR(id, len))}` });
     const track = h('div', { class: 'track' },
-      h('i', { class: `wire w-${m} th-${th}` }),
-      h('i', { class: `wire live w-${m} th-${th} ${closed ? 'flow' : ''}`, style: `width:${pct(len)}` }),
-      h('i', { class: 'clip left', style: 'left:0' }), clip,
+      h('i', { class: `wire w-${m} th-${th}` }), live,
+      h('i', { class: 'clip left', style: `left:${pct(fix)}` }), clip,
       h('div', { class: 'ruler' }, Array.from({ length: R.COIL + 1 }, (_, n) => h('span', { style: `left:${pct(n)}` }, String(n)))));
-    if (movable) drag(track, clip, 1, (n) => { if (n !== S.cfg.len) K.api.step('len-' + n); }, wires);
-    const board = h('div', { class: 'board' }, h('p', { class: 'tag' }, `${wireName(id)} · ${q.kind === 'len' ? t('ui.ruler') : t('ui.fixed', { n: q.len })}`), track);
+    if (movable) {
+      drag(track, clip, 0, R.COIL, (n) => { if (n !== hole && n !== fix) K.api.step('len-' + n); else render(); }, (n) => {
+        // Sürüklerken oda o anki boya göre yanıt verir; karar bırakınca kaydedilir.
+        if (n === fix) return;
+        const how = $('bench').querySelector('.how');
+        if (how) how.textContent = t('ui.moved', { n: R.holeLen(q, n) });
+        live.style.cssText = `${span(fix, n)};--pace:${pace(wireR(id, R.holeLen(q, n)))}`;
+        const kept = S.cfg.len;
+        if (R.holeLen(q, n) !== kept) { S.cfg.len = R.holeLen(q, n); drawScene(S, q); S.cfg.len = kept; }
+        else if ($('scene').firstChild?.dataset.len !== String(kept)) drawScene(S, q);
+        wires();
+      });
+    }
+    const info = len1 ? t('ui.charges') : t('ui.fixed', { n: q.len });
+    const board = h('div', { class: 'board' }, h('p', { class: 'tag' }, `${wireName(id)} · ${info}`), track);
     // İlk işte tek yönlendirme satırı: ne yapılacağı, sonra neyin olduğu ve sıradaki hareket.
     if (movable && S.ti === 0) board.append(S.cfg.dirty
-      ? h('p', { class: 'how', 'data-ga-confirmed': `len-${len}` }, t('ui.moved', { n: len }))
+      ? h('p', { class: 'how', 'data-ga-confirmed': `len-${hole}` }, t('ui.moved', { n: len }))
       : h('p', { class: 'how', 'data-ga-prompt': 'len-5', 'data-ga-label-for': 'len-5' }, t('ui.drag')));
-    if (movable) board.append(h('div', { class: 'pegs', style: `--n:${R.COIL}` }, Array.from({ length: R.COIL }, (_, i) =>
-      act('len-' + (i + 1), `peg ${S.cfg.len === i + 1 ? 'sel' : ''}`, { style: `left:${pct(i + 1)}`, 'aria-label': `${t('ui.ruler')}: ${i + 1}` }, h('i', {})))));
+    if (movable) board.append(h('div', { class: 'pegs', style: `--n:${R.COIL}` }, R.holes(q).map((n) =>
+      act('len-' + n, `peg ${hole === n ? 'sel' : ''}`, { style: `left:${pct(n)}`, 'aria-label': `${t('ui.ruler')}: ${n}` }, h('i', {})))));
     return board;
   }
 
   // Kıskaç ve sürgü parmakla sürüklenir; bırakınca en yakın aralığa oturur.
-  function drag(track, handle, min, done, moved) {
+  function drag(track, handle, min, max, done, moved) {
     handle.addEventListener('pointerdown', (e) => {
       e.preventDefault(); handle.setPointerCapture?.(e.pointerId);
       const box = track.getBoundingClientRect();
-      const at = (x) => Math.max(min, Math.min(R.COIL, Math.round(((x - box.left) / box.width) * R.COIL)));
-      const move = (ev) => { handle.style.left = pct(at(ev.clientX)); handle.classList.add('held'); moved?.(); };
-      const up = (ev) => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.classList.remove('held'); if (ev.type === 'pointerup') done(at(ev.clientX)); };
+      const at = (x) => Math.max(min, Math.min(max, Math.round(((x - box.left) / box.width) * R.COIL)));
+      const move = (ev) => { handle.style.left = pct(at(ev.clientX)); handle.classList.add('held'); moved?.(at(ev.clientX)); };
+      const up = (ev) => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.classList.remove('held'); if (ev.type === 'pointerup') done(at(ev.clientX)); else render(); };
       handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
     });
+  }
+
+  // Makaralar dokunularak da sürüklenerek de takılır. Sürüklenen kopya hedefin üstünde bırakılır.
+  let swallow = false;
+  function carry(button, id, targets) {
+    button.addEventListener('pointerdown', (e) => {
+      const x0 = e.clientX, y0 = e.clientY;
+      let ghost = null;
+      button.setPointerCapture?.(e.pointerId);
+      const zone = () => [...document.querySelectorAll(targets)];
+      const over = (ev) => zone().find((z) => { const r = z.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+      const move = (ev) => {
+        if (!ghost) {
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 12) return;
+          ghost = h('div', { class: 'spool ghost', 'aria-hidden': 'true' }, [...button.children].map((c) => c.cloneNode(true)));
+          ghost.style.width = `${button.offsetWidth}px`;
+          document.body.append(ghost);
+          zone().forEach((z) => z.classList.add('drop'));
+        }
+        ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`;
+        const hit = over(ev);
+        zone().forEach((z) => z.classList.toggle('over', z === hit));
+      };
+      const up = (ev) => {
+        button.removeEventListener('pointermove', move); button.removeEventListener('pointerup', up); button.removeEventListener('pointercancel', up);
+        if (!ghost) return;
+        const hit = ev.type === 'pointerup' && over(ev);
+        ghost.remove(); zone().forEach((z) => z.classList.remove('drop', 'over'));
+        swallow = true; setTimeout(() => { swallow = false; }, 0);
+        if (hit) K.api.step(id);
+      };
+      button.addEventListener('pointermove', move); button.addEventListener('pointerup', up); button.addEventListener('pointercancel', up);
+    });
+    return button;
   }
 
   function spoolRack(S, q) {
     return h('div', { class: 'rack', 'aria-label': t('ui.rack') }, q.rack.map((id, i) => {
       const on = S.cfg.spool === id;
       return S.step === 'build'
-        ? act('spool-' + i, `spool ${on ? 'sel' : ''}`, { 'aria-pressed': String(on) }, reel(id), h('span', {}, wireName(id)), on ? h('small', {}, t('ui.on')) : null)
+        ? carry(act('spool-' + i, `spool ${on ? 'sel' : ''}`, { 'aria-pressed': String(on) }, reel(id), h('span', {}, wireName(id)), on ? h('small', {}, t('ui.on')) : null), 'spool-' + i, '#bench .track')
         : h('div', { class: `spool ${on ? 'sel' : 'off'}` }, reel(id), h('span', {}, wireName(id)));
     }));
   }
 
+  // Adil yarış ve sıralama işi: üç yuvaya makara takılır. Sıralamada her makaranın üstünde hazır sarılmış boy yazar.
   function fairBoard(S, q) {
+    const order = q.kind === 'order';
+    const info = (k) => (order ? { id: q.items[k].wire, text: itemName(q.items[k]) } : { id: k, text: wireName(k) });
     const slots = h('div', { class: 'slots' }, [0, 1, 2].map((i) => {
-      const id = S.cfg.slots[i];
-      const inside = [h('b', {}, t('ui.bench', { n: i + 1 })), id ? reel(id) : null, h('span', {}, id ? `${wireName(id)} · ${q.len} birim` : t('ui.empty.slot'))];
-      return id && S.step === 'build' ? act('take-' + i, 'slot full', {}, ...inside) : h('div', { class: `slot ${id ? 'full' : ''}` }, ...inside);
+      const k = S.cfg.slots[i], x = k === undefined ? null : info(k);
+      const head = order ? t('ui.postRank', { n: i + 1, rank: t(`ui.rank.${q.dir}.${i + 1}`) }) : t('ui.bench', { n: i + 1 });
+      const inside = [h('b', {}, head), x ? reel(x.id) : null, h('span', {}, x ? (order ? x.text : `${x.text} · ${t('ui.units', { n: q.len })}`) : t('ui.empty.slot'))];
+      return x && S.step === 'build' ? act('take-' + i, 'slot full', {}, ...inside) : h('div', { class: `slot ${x ? 'full' : ''} ${i === S.cfg.slots.length ? 'next-slot' : ''}` }, ...inside);
     }));
-    const rack = h('div', { class: 'rack six', 'aria-label': t('ui.rack') }, q.rack.map((id, i) => {
-      const used = S.cfg.slots.includes(id);
+    const rack = h('div', { class: `rack ${order ? 'three' : 'six'}`, 'aria-label': t('ui.rack') }, q.rack.map((k, i) => {
+      const used = S.cfg.slots.includes(k), x = info(k);
       return S.step === 'build' && !used && S.cfg.slots.length < 3
-        ? act('put-' + i, 'spool', {}, reel(id), h('span', {}, wireName(id)))
-        : h('div', { class: 'spool off' }, reel(id), h('span', {}, wireName(id)));
+        ? carry(act('put-' + i, 'spool', {}, reel(x.id), h('span', {}, x.text)), 'put-' + i, '#bench .next-slot')
+        : h('div', { class: 'spool off' }, reel(x.id), h('span', {}, x.text));
     }));
     return h('div', { class: 'fair' }, slots, rack);
   }
@@ -207,9 +302,9 @@
     // Devreye giren sargı şalter kapalıyken boyanır: takılı uçtan sürgüye kadar; gerisi ölü kalır.
     const closed = sceneLight(S, q).on;
     const coil = (p) => R.coilLength(end, p);
-    const used = closed && end ? h('i', { class: `used ${kindEnd ? 'run' : ''} ${end}`, style: `--from:${pct(coil(p0))};--to:${pct(coil(p1))};width:${pct(coil(pos))}` }) : null;
+    const used = closed && end && pos !== null ? h('i', { class: `used ${kindEnd ? 'run' : ''} ${end}`, style: `--from:${pct(coil(p0))};--to:${pct(coil(p1))};width:${pct(coil(pos))}` }) : null;
     const track = h('div', { class: 'track coiltrack' }, h('i', { class: 'rod' }), h('i', { class: 'turns' }), used, knob);
-    if (build && !kindEnd) drag(track, knob, 0, (n) => { if (n !== S.cfg.pos) K.api.step('pos-' + n); }, wires);
+    if (build && !kindEnd) drag(track, knob, 0, R.COIL, (n) => { if (n !== S.cfg.pos) K.api.step('pos-' + n); }, wires);
     const term = (e) => {
       const inside = [h('b', {}, t('ui.term.' + e)), h('small', {}, end === e ? t('ui.clip') : '')];
       return build && kindEnd ? act('end-' + e, `term ${e} ${end === e ? 'sel' : ''}`, { 'aria-pressed': String(end === e) }, ...inside) : h('div', { class: `term ${e} ${end === e ? 'sel' : ''}` }, ...inside);
@@ -227,8 +322,18 @@
       return S.res.ok ? act('next', 'go next', {}, sw(), t(S.ti + 1 < S.tasks.length ? 'ui.next' : 'ui.finish')) : act('fix', 'go fix', {}, sw(), t('ui.fix'));
     }
     const q = R.task(S), ready = R.ready(S);
-    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch')) : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t('ui.wait.' + q.kind));
+    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch'))
+      : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t(q.predict && R.built(S) ? 'ui.wait.guess' : 'ui.wait.' + q.kind));
   }
+  // Şalterden önce tahmin: devre hazır olunca şalterin yanında sorulur.
+  function predictCard(S, q) {
+    if (S.step !== 'build' || !q.predict || !R.built(S)) return null;
+    const label = (g) => (q.kind === 'fair' ? t('ui.benchKind', { n: Number(g) + 1, kind: t('m.' + R.spool(S.cfg.slots[g]).m) }) : t(`${q.id}.guess.${g}`));
+    return h('div', { class: 'predict' }, h('p', {}, t(`${q.id}.predict`)), h('div', {}, R.guesses(q).map((g) =>
+      act('guess-' + g, `guess ${S.cfg.guess === g ? 'sel' : ''}`, { 'aria-pressed': String(S.cfg.guess === g) }, label(g)))));
+  }
+  // Tahmin düğmeleri şalterin üstünde durur: kablolar şaltere yandan geldiği için üstlerinden geçmez.
+  const side = (S, q) => { const card = predictCard(S, q); return card ? h('div', { class: 'side' }, card, lever(S)) : lever(S); };
   const battery = () => h('div', { class: 'battery', 'aria-hidden': 'true' }, h('b', {}, '+'), h('i', {}), h('b', {}, '−'));
 
   // ---------------------------------------------------------------- kablolar
@@ -241,28 +346,41 @@
     const q = R.task(S), origin = $('world').getBoundingClientRect(), on = sceneLight(S, q).on;
     const at = (sel, root = document) => { const e = typeof sel === 'string' ? root.querySelector(sel) : sel; if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top, x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2 }; };
     const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text) e.textContent = text; svg.append(e); return e; };
+    const path = (pts) => 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join(' L');
+    // Akım noktaları: hız devrenin direncine göre.
+    const flow = (pts, loop, rw) => add('path', { d: path(pts), class: 'current', 'data-loop': loop, style: `animation-duration:${pace(rw)}` });
     // Akım yalnız kapalı halkada çizilir; her parça kendi halkasının numarasını taşır (qa/circuit.mjs bunu denetler).
-    const cable = (pts, live, loop = 0) => {
-      const d = 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join(' L');
-      add('path', { d, class: 'cable' });
-      if (live) add('path', { d, class: 'current', 'data-loop': loop });
+    const cable = (pts, live, loop = 0, rw = 0) => {
+      add('path', { d: path(pts), class: 'cable' });
+      if (live) flow(pts, loop, rw);
     };
     const knife = (a, b, y, closed, loop = 0) => {
       const w = b - a, tip = closed ? [b, y] : [a + w * 0.82, y - w * 0.55];
       add('path', { d: `M${a} ${y} L${tip[0]} ${tip[1]}`, class: 'knife', 'data-loop': loop, 'data-closed': closed });
       for (const x of [a, b]) add('circle', { cx: x, cy: y, r: 5, class: 'post' });
     };
-    if (q.kind === 'fair') {
+    if (q.kind === 'fair' || q.kind === 'order') {
       const lamps = document.querySelectorAll('.trio .lamp'), slots = document.querySelectorAll('.slots > *');
+      // Her lamba kendi yuvasının üstünde durur: kablolar komşu lambanın üstünden geçmez.
       lamps.forEach((l, i) => {
-        const g = at('.glass', l), s = at(slots[i]);
-        if (!g || !s) return;
-        const full = !!S.cfg.slots[i], live = on && full, x0 = s.l + 22, x1 = s.r - 22, yl = g.y + 4, ym = (s.t + g.b) / 2 + 14;
+        l.style.left = '0px';
+        if (slots[i]) l.style.left = `${at(slots[i]).x - at(l).x}px`;
+      });
+      lamps.forEach((l, i) => {
+        // Kablolar ampulün camına değil, duyundaki iki uca bağlanır.
+        const cap = at('.cap', l), s = at(slots[i]);
+        if (!cap || !s) return;
+        const k = S.cfg.slots[i], full = k !== undefined, live = on && full;
+        const rw = !full ? 0 : q.kind === 'order' ? wireR(q.items[k].wire, q.items[k].len) : wireR(k, q.len);
+        const x0 = s.l + 22, x1 = s.r - 22, yl = cap.y, ym = (s.t + at('.glass', l).b) / 2 + 14;
         // Sol kolda pil (artı üstte, eksi altta), sağ kolda şalter.
-        cable([[g.l, yl], [x0, yl], [x0, ym - 24]], live, i);
-        cable([[x0, ym + 24], [x0, s.t]], live, i);
-        cable([[g.r, yl], [x1, yl], [x1, ym - 16]], live, i);
-        cable([[x1, ym + 16], [x1, s.t]], live, i);
+        cable([[cap.l + 2, yl], [x0, yl], [x0, ym - 24]], live, i, rw);
+        cable([[x0, ym + 24], [x0, s.t]], live, i, rw);
+        cable([[cap.r - 2, yl], [x1, yl], [x1, ym - 16]], live, i, rw);
+        cable([[x1, ym + 16], [x1, s.t]], live, i, rw);
+        // Devre yuvadaki telden tamamlanır.
+        if (live) flow([[x0, s.t], [x0, s.t + 8], [x1, s.t + 8], [x1, s.t]], i, rw);
+        add('path', { d: path([[x0, s.t], [x0, s.t + 8], [x1, s.t + 8], [x1, s.t]]), class: full ? 'jumper' : 'jumper open' });
         add('rect', { x: x0 - 11, y: ym - 24, width: 22, height: 24, rx: 3, class: 'cell-plus' });
         add('rect', { x: x0 - 11, y: ym, width: 22, height: 24, rx: 3, class: 'cell-minus' });
         add('text', { x: x0, y: ym - 12, class: 'sign plus' }, '+');
@@ -276,44 +394,77 @@
       if (big) knife(big.l + 8, big.r - 8, big.y + 6, on, 'all');
       return;
     }
-    const g = at('.lamp.main .glass'), bat = at('.battery'), sw = at('.go .sw'), bench = at('#bench');
-    if (!g || !bat || !sw) return;
-    const sy = sw.y + 6, a = sw.l + 8, b = sw.r - 8, cap = at('.lamp.main .cap');
+    const bat = at('.battery'), sw = at('.go .sw'), bench = at('#bench'), cap = at('.lamp.main .cap');
+    if (!cap || !bat || !sw) return;
+    // Şaltere gelen kablo düğmenin hemen solundaki boşluktan iner; üstündeki tahmin kartından geçmez.
+    const sy = sw.y + 6, a = sw.l + 8, b = sw.r - 8, gate = at('.go').l - 5;
+    const rheo = q.kind === 'end' || q.kind === 'rheo';
+    const k = rheo ? $('bench').querySelector('.knob') : null, knob = k && at(k);
+    const rw = rheo ? (knob && S.cfg.end ? wireR(q.wire, R.coilLength(S.cfg.end, S.step === 'result' && q.kind === 'end' ? R.farEnd(q, S.cfg.pos) : S.cfg.pos)) : 0)
+      : q.kind === 'len' ? wireR(q.wire, S.cfg.len) : wireR(S.cfg.spool, q.len);
     // Odadaki kablolar tavandan ve duvar kenarından gider: beşiğin, oyuncuların ve örneklerin üstünden geçmez.
     const top = 4, wallL = 6, wallR = bench.r - 6;
-    cable([[cap.l + 4, cap.t + 6], [cap.l + 4, top], [wallL, top], [wallL, bat.t - 10], [bat.x, bat.t - 10], [bat.x, bat.t]], on);
-    cable([[b, sy], [wallR, sy], [wallR, top], [cap.r - 4, top], [cap.r - 4, cap.t + 6]], on);
+    cable([[cap.l + 4, cap.t + 6], [cap.l + 4, top], [wallL, top], [wallL, bat.t - 10], [bat.x, bat.t - 10], [bat.x, bat.t]], on, 0, rw);
+    cable([[b, sy], [wallR, sy], [wallR, top], [cap.r - 4, top], [cap.r - 4, cap.t + 6]], on, 0, rw);
     knife(a, b, sy, on);
-    if (q.kind === 'end' || q.kind === 'rheo') {
-      const end = S.cfg.end, ta = at('.term.a'), tb = at('.term.b'), track = at('.coiltrack'), rodY = track.t + 20, gate = a - 14;
-      if (end === 'a') cable([[bat.r, bat.b - 12], [bat.r + 8, bat.b - 12], [bat.r + 8, ta.y], [ta.l, ta.y]], on);
-      else if (end === 'b') cable([[bat.x, bat.b], [bat.x, bench.b - 7], [tb.x, bench.b - 7], [tb.x, tb.b]], on);
+    if (rheo) {
+      // Reosta yolu kopuksuzdur: pil → takılı uç → sargı → sürgü → çubuk → şalter. Boş uca pil kablosu gitmez.
+      const end = S.cfg.end, ta = at('.term.a'), tb = at('.term.b'), coil = at('.coiltrack .turns'), rod = at('.coiltrack .rod');
+      const cy = coil.y, over = Math.min(ta.t, tb.t) - 9, x1 = rod.r - 4;
+      // Sargının iki ucu kendi bağlantı noktasına sabittir.
+      add('path', { d: path([[ta.r, cy], [coil.l, cy]]), class: 'lead' });
+      add('path', { d: path([[coil.r, cy], [tb.l, cy]]), class: 'lead' });
+      if (end === 'a') cable([[bat.r, bat.b - 12], [bat.r + 8, bat.b - 12], [bat.r + 8, ta.y], [ta.l, ta.y]], on, 0, rw);
+      else if (end === 'b') cable([[bat.x, bat.b], [bat.x, bench.b - 7], [tb.x, bench.b - 7], [tb.x, tb.b]], on, 0, rw);
       else cable([[bat.x, bat.b], [bat.x, bat.b + 18]], false);
-      // Akım sürgüden çubuğa, çubuktan şaltere gider. Sürgünün yeri gidiş sonundaki yeridir.
-      const k = $('bench').querySelector('.knob'), knob = k && { x: track.l + (track.r - track.l) * parseFloat(k.style.left) / 100 };
-      cable([[knob ? knob.x : track.r, rodY], [track.r + 6, rodY], [Math.max(track.r + 6, tb.l - 4), track.t - 2], [gate, track.t - 2], [gate, sy], [a, sy]], on && !!knob);
+      add('circle', { cx: ta.l, cy: ta.y, r: 6, class: end === 'a' ? 'post' : 'socket' });
+      add('circle', { cx: tb.x, cy: tb.b, r: 6, class: end === 'b' ? 'post' : 'socket' });
+      cable([[x1, rod.y], [x1, over], [gate, over], [gate, sy], [a, sy]], on && !!knob, 0, rw);
+      if (on && knob && end) {
+        // Akım yalnız takılı uç ile sürgü arasındaki sargıdan, sonra sürgüden çubuğa geçer.
+        flow(end === 'a' ? [[ta.r, cy], [knob.x, cy]] : [[tb.l, cy], [knob.x, cy]], 0, rw);
+        flow([[knob.x, cy], [knob.x, rod.y], [x1, rod.y]], 0, rw);
+      }
+      // Sürgü kayarken akım da onunla yürür.
+      if (k?.getAnimations().length) requestAnimationFrame(wires);
       return;
     }
-    const left = at('.clip.left'), right = at('.clip.right'), over = right.t - 5;
-    cable([[bat.r, bat.b - 12], [bat.r + 14, bat.b - 12], [bat.r + 14, left.y], [left.l, left.y]], on);
-    cable([[right.x, right.t], [right.x, over], [a - 14, over], [a - 14, sy], [a, sy]], on);
+    const clips = [at('.clip.left'), at('.clip.right')].sort((p, r) => p.x - r.x), [lo, hi] = clips;
+    const over = lo.t - 5;
+    cable([[bat.r, bat.b - 12], [bat.r + 14, bat.b - 12], [bat.r + 14, over], [lo.x, over], [lo.x, lo.t]], on, 0, rw);
+    cable([[hi.x, hi.t], [hi.x, over], [gate, over], [gate, sy], [a, sy]], on, 0, rw);
   }
   addEventListener('resize', () => requestAnimationFrame(wires));
   document.fonts.ready.then(() => wires());
 
+  const meter = (b) => h('span', { class: 'meter', 'aria-label': `${t('ui.light')}: ${Math.round(b * 5)}/5` }, Array.from({ length: 5 }, (_, i) => h('i', { class: b * 5 > i + 0.3 ? 'full' : '' })));
   function notebook(S) {
     const items = S.notes.slice().reverse().map((n) => {
       const q = S.tasks.find((x) => x.id === n.id);
       if (n.slots) {
+        if (q.kind === 'order') return h('li', {}, t('T8.note'));
         return h('li', { class: 'data' }, h('span', {}, t('T3.note')), h('div', {}, n.slots
-          .map((id) => ({ id, b: R.bright(R.resistance(R.spool(id).m, R.spool(id).t, q.len)) }))
-          .map(({ id, b }) => h('figure', {}, lamp(b, true, 'mini'), h('figcaption', {}, t('m.' + R.spool(id).m))))));
+          .map((id) => ({ id, b: R.bright(wireR(id, q.len)) }))
+          .map(({ id, b }) => h('figure', {}, lamp(b, true, 'mini'), meter(b), h('figcaption', {}, t('m.' + R.spool(id).m))))));
       }
-      return h('li', {}, t(q.id === 'T2' ? `T2.note.${q.goal}` : `${q.id}.note`));
+      return h('li', {}, t(q.id === 'T2' ? `T2.note.${q.goal}` : q.id === 'T5' ? (longer(q) ? 'T5.note.far' : 'T5.note.near') : `${q.id}.note`));
     });
-    // Vardiya bitince defterin yerini özet kartı alır.
+    // Vardiya bitince defterin yerini özet kartı alır. Son işte defter kapalıdır.
     if (S.step === 'done') { $('notebook').replaceChildren(); return; }
+    if (R.task(S).solo) { $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), h('div', { class: 'none' }, h('p', {}, t('ui.solo')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
     $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.empty')), h('p', { class: 'safety' }, t('ui.safety'))));
+  }
+
+  // ---------------------------------------------------------------- sokak
+  // Her biten iş sokakta bir pencere yakar; vardiya sonunda pencereler sırayla yanar ve bütün sokak görünür.
+  const windowsLit = (S) => S.records.length + (S.step === 'result' && S.res.ok ? 1 : 0);
+  function house(S, q, i) {
+    const rec = S.records[i], { m, t: th } = R.spool('nikel.ince');
+    const b = q.kind === 'len' ? R.bright(R.resistance(m, th, R.NIGHT[0])) : 0.72;
+    const face = { T1: 'babySleep', T2: 'puppHappy', T3: 'catCheer', T4: 'bakerHappy', T5: 'fisherThumb', T6: 'momCalm', T7: 'cat', T8: 'catCheer' }[q.id];
+    return h('li', { class: `house ${rec?.clean ? 'self' : 'again'}`, style: `--i:${i}` }, h('i', { class: 'roof' }),
+      h('div', { class: `window s-${q.scene}`, style: `--v:${b.toFixed(2)}` }, sprite(face, 'face')),
+      h('b', {}, t(copyKey(q, 'name'))), h('em', {}, t(rec?.clean ? 'ui.self' : 'ui.retryShort')));
   }
 
   // ---------------------------------------------------------------- çizim
@@ -322,32 +473,36 @@
     const q = R.task(S), res = S.step === 'result' ? S.res : null;
     document.body.dataset.task = q.id; document.body.dataset.step = S.step;
     $('level').textContent = `${t('ui.task', { n: Math.min(S.ti + 1, S.tasks.length), total: S.tasks.length })} · ${t(copyKey(q, 'name'))}`;
-    $('progress').replaceChildren(...S.tasks.map((_, i) => h('li', { class: i < S.records.length ? (S.records[i].clean ? 'clean' : 'done') : i === S.ti ? 'now' : '' })));
-    $('progress').setAttribute('aria-label', t('ui.task', { n: S.records.length, total: S.tasks.length }));
+    const lit = windowsLit(S);
+    $('progress').replaceChildren(...S.tasks.map((_, i) => h('li', { class: i < lit ? `lit ${S.step === 'result' && i === lit - 1 ? 'fresh' : ''}` : i === S.ti ? 'now' : '' }, h('i', {}))));
+    $('progress').setAttribute('aria-label', t('ui.windows', { n: lit, total: S.tasks.length }));
     $('goal').textContent = t(copyKey(q, 'goal'));
     const fb = $('feedback');
     const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(`${q.id}.hint`) : '';
     fb.textContent = msg; fb.className = res ? (res.ok ? 'good' : 'bad') : 'tip'; fb.hidden = !msg;
     if (res) fb.setAttribute('data-ga-confirmed', 'switch'); else fb.removeAttribute('data-ga-confirmed');
-    $('hint').hidden = S.step !== 'build' || !!S.hint;
+    $('hint').hidden = S.step !== 'build' || !!S.hint || !!q.solo;
     drawScene(S, q);
-    const panel = q.kind === 'fair' ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
+    const trio = q.kind === 'fair' || q.kind === 'order';
+    const panel = trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
-    $('bench').replaceChildren(...(S.step === 'done' ? [] : [q.kind === 'fair' ? null : battery(), panel, lever(S)].filter(Boolean)));
+    $('bench').replaceChildren(...(S.step === 'done' ? [] : [trio ? null : battery(), panel, side(S, q)].filter(Boolean)));
     notebook(S);
     wires();
     const end = $('end');
     end.hidden = S.step !== 'done';
     if (S.step === 'done') {
       const name = (id) => t(copyKey(S.tasks.find((x) => x.id === id), 'name'));
-      const rows = [['len', ['T1']], ['thick', ['T2', 'T5']], ['kind', ['T3', 'T4']], ['rheo', ['T6', 'T7']]].map(([key, ids]) => {
+      const rows = [['len', ['T1']], ['thick', ['T2', 'T5']], ['kind', ['T3', 'T4']], ['rheo', ['T6', 'T7']], ['both', ['T8']]].map(([key, ids]) => {
         const again = S.records.filter((r) => ids.includes(r.id) && !r.clean).map((r) => name(r.id));
         return h('li', { class: again.length ? 'again' : 'self' }, h('span', {}, t('ui.learn.' + key)), h('em', {}, again.length ? t('ui.retry', { jobs: again.join(', ') }) : t('ui.self')));
       });
-      end.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'head' }, sprite('catCheer', 'big'), h('h2', {}, t('ui.done'))),
-        h('h3', {}, S.records.every((r) => r.clean) ? t('ui.allClean') : t('ui.learned')), h('ul', {}, rows),
-        h('p', { class: 'safety' }, t('ui.safety')), h('p', { class: 'credit' }, t('ui.credit')),
-        h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again'))));
+      end.replaceChildren(h('div', { class: 'street' },
+        h('h2', {}, S.records.every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
+        h('ul', { class: 'houses' }, S.tasks.map((x, i) => house(S, x, i))),
+        h('div', { class: 'below' }, h('h3', {}, t('ui.learned')), h('ul', {}, rows),
+          h('p', { class: 'safety' }, t('ui.safety')), h('p', { class: 'credit' }, t('ui.credit')),
+          h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again')))));
     }
   }
 
@@ -369,9 +524,11 @@
     if (a.id === 'listen') { speak(`${$('goal').textContent} ${$('feedback').textContent}`); return; }
     if (a.id === 'switch') { S.res.ok ? tone([523, 659, 784], 0.13) : tone([220, 165], 0.2, 'triangle'); }
     else if (a.id !== 'hint') tone([420], 0.06, 'triangle');
+    if (a.id === 'next' && K.S.step === 'done') tone([523, 587, 659, 784, 880, 988, 1047], 0.3);
     relay(S.events); store();
   }
   document.addEventListener('click', (e) => {
+    if (swallow) { swallow = false; return; }
     if (e.target.closest('[data-ga-restart]')) { K.api.reset(K.S.seed + 1); relay(K.S.events); store(); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);

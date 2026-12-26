@@ -1,3 +1,18 @@
-rastgele     iş başına temiz: T1 25%  T2 24%  T3 11%  T4 26%  T5 25%  T6 16%  T7 11% | 5+ yıldız 0.3% | 7/7 0.00% | biten 2000/2000
-tekDokunus   iş başına temiz: T1 24%  T2 24%  T3 9%  T4 26%  T5 24%  T6 15%  T7 11% | 5+ yıldız 0.3% | 7/7 0.00% | biten 2000/2000
-hepIlk       iş başına temiz: T1 0%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0% | 5+ yıldız 0.0% | 7/7 0.00% | biten 2000/2000
+rastgele     iş başına temiz: T1 24%  T2 26%  T3 4%  T4 24%  T5 24%  T6 15%  T7 10%  T8 17% | 6+ temiz 0.1% | 8/8 0.00% | biten 1899/2000
+tekDokunus   iş başına temiz: T1 24%  T2 24%  T3 5%  T4 26%  T5 24%  T6 17%  T7 11%  T8 17% | 6+ temiz 0.1% | 8/8 0.00% | biten 2000/2000
+hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 6+ temiz 0.0% | 8/8 0.00% | biten 2000/2000
+1. iş, hep 0. delik: 33% (1500 tohum)
+1. iş, hep 1. delik: 25% (2000 tohum)
+1. iş, hep 2. delik: 33% (1500 tohum)
+1. iş, hep 3. delik: 25% (2000 tohum)
+1. iş, hep 4. delik: 0% (2000 tohum)
+1. iş, hep 5. delik: 25% (2000 tohum)
+1. iş, hep 6. delik: 33% (1500 tohum)
+1. iş, hep 7. delik: 25% (2000 tohum)
+1. iş, hep 8. delik: 33% (1500 tohum)
+5. iş, hep nikel ckalin: 25% (2000 tohum)
+5. iş, hep nikel kalin: 25% (2000 tohum)
+5. iş, hep nikel ince: 25% (2000 tohum)
+5. iş, hep nikel cok: 25% (2000 tohum)
+7. iş, ucu yok sayıp sürgü = örnek boy: 50% (2000 tohum)
+8. iş, rafın sırasıyla takma: 19% (2000 tohum)

@@ -1,32 +1,23 @@
-# Devre Mühendisi: bölüm listesi (22 bölüm)
+# Devre Mühendisi: bölüm listesi
 
-"Karar" sütunu **gerçekten farklı** karar sayısıdır: yalnız sayısı, rengi ya da komşusu değişen iş yeni sayılmaz. Yalnız L01 yapıldı.
+"Karar" sütunu **çocuğun yeni bir şey diye hissedeceği** karar sayısıdır. Sayısı, yönü, komşusu ya da sorulan makarası değişen iş yeni sayılmaz; aynı düşünmeyi isteyen bölümler birleştirildi. Yalnız L01 yapıldı.
 
-| # | Bölüm | İş | Karar |
+| # | Bölüm | İş | Yeni karar |
 |---|---|---|---|
-| 1 | Akşam vardiyası (yapıldı) | Boy, kalınlık, adil yarış, cins, telafi, reosta ucu, reosta eşleme | 7 |
-| 2 | Uzun koridor | Boyu artır/azalt, iki lambadan hangisinin teli uzun | 3 |
-| 3 | Makaracı | Kalınlık: parlat, loşlaştır, eşitle | 3 |
-| 4 | Metal rafı | Cins sırasını kur: en parlak, en loş, ortadaki | 3 |
-| 5 | Sokak lambaları | Resimdeki parlaklık sırasını üç lambaya kur (tek değişken) | 3 |
-| 6 | Kedinin karıştırdığı deney | Adil olmayan düzeneği tek makara değiştirerek düzelt | 4 |
-| 7 | Boyu sına | Boy için adil deney kur | 2 |
-| 8 | Kalınlığı sına | Kesit alanı için adil deney kur | 2 |
-| 9 | Ne değişti? | Önce/sonra tezgâhında değişen özelliği bul ve geri al | 6 |
-| 10 | Taşınan lambalar | Uzayan ya da kısalan teli kalınlıkla telafi et | 4 |
-| 11 | Biten makara | İstenen cins yok: boyla telafi et | 4 |
-| 12 | İnce kalan tel | Kalınlık değişti: boyla ya da cinsle telafi et | 4 |
-| 13 | Işık sıralaması | İki değişkeni farklı üç teli lambalara yerleştir | 6 |
-| 14 | Tahmin panosu | Önce hangi lamba daha parlak işaretle, sonra şalter (TGA) | 4 |
-| 15 | İlk reosta | Devreyi reostaya bağla: hangi iki bağlantı ışığı değiştirir | 3 |
-| 16 | Perde | Uç ve sürgü yönüne göre karartma/aydınlatma | 2 |
-| 17 | Ay ve güneş | Örnek parlaklığı iki uçtan ayarla | 2 |
-| 18 | Kendi reostan | İstenen ışık aralığı için tel cinsi ve kalınlığı seç | 3 |
-| 19 | Radyo düğmesi | Sürgüyü sabit tel yerine koy, teli reosta ile değiştir | 2 |
-| 20 | Festival hazırlığı | Üç müşteri, tek raf: makaraları paylaştır | 3 |
-| 21 | Karanlık arıza | Zincirdeki yanlış teli bul, gerekçesini defterden seç | 3 |
-| 22 | Usta vardiyası (bağımsız) | İpucusuz karışık işler; 1-21'deki karar türlerinin yeni durumları | 0 yeni |
+| 1 | Akşam vardiyası (yapıldı, 8 iş) | Boyla ayarlama (reosta eşleme de aynı düşünme), kalınlık seçme, adil yarış, cins seçme, telafi, reosta ucu + başlangıç, üç teli sıralama | 7 |
+| 2 | Metal rafı ve koridor | Cinslerin sırasını deneyle çıkar; boyu başka bir odada uygula | 2 |
+| 3 | Kedinin karıştırdığı deney | Adil olmayan düzeneği bul, tek makarayla düzelt | 2 |
+| 4 | Deneyi sen kur | Boy ya da kalınlık için: neyi değiştirecek, neyi sabit tutacak, neyi gözleyecek | 2 |
+| 5 | Ne değişti? | Önce/sonra tezgâhında değişen özelliği bul | 3 |
+| 6 | Biten makara | Kalınlık ya da cins değiştiyse boyla telafi et | 2 |
+| 7 | Bilinemez mi? | İki özellik ters yönde etki ediyorsa tahminin neden yetmediğini gör, deney iste | 2 |
+| 8 | İlk reosta | Reostayı devreye kendin bağla: hangi iki bağlantı ışığı değiştirir | 3 |
+| 9 | Kendi reostan | İstenen ışık aralığı için tel cinsi ve kalınlığı seç | 2 |
+| 10 | Düğmeler | Ses, ısı ve perde düğmesini reosta olarak tanı | 1 |
+| 11 | Festival | Üç müşteriye tek raftaki makaraları paylaştır | 2 |
+| 12 | Karanlık arıza | Zincirdeki yanlış teli bul, gerekçesini seç | 2 |
+| 13 | Usta vardiyası (bağımsız) | İpucusuz karışık işler; önceki karar türlerinin yeni durumları | 0 |
 
-**Dürüst sayı: yaklaşık 73 farklı karar.** Hedef 165 + 15 MEB'ti. Bu kazanım çifti üç değişken ve bir reostadan oluşuyor; 165'e yalnız aynı kararı başka sayıyla çoğaltarak ulaşılır, bu yapılmamalı. Öneri: hedef 73 oyun kararı ve izinli kaynaktan en çok 15 MEB sorusu; fazlası için sahip kararı.
+**Dürüst sayı: yaklaşık 30 farklı karar** (cömert sayımla 40). Önceki "73" abartılıydı: eşitleme/telafi bölümleri, adil deney bölümleri ve reosta eşleme birden çok kez sayılmıştı. Hedef 165 + 15 MEB'ti; bu kazanım çifti üç özellik ve bir reostadan oluşuyor. 180 göreve ancak aynı kararın başka sayı ve sahneyle tekrarıyla ulaşılır; bu tekrarlar alıştırma olarak ayrı yazılmalı, farklı görev diye sayılmamalı. Sahip kararı gerekir. MEB sorusu: 0.
 
 MEB sorusu metni, görseli ve PDF'i depoya kopyalanmaz. Özgün işler MEB sorusu diye etiketlenmez.

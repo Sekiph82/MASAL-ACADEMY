@@ -20,4 +20,12 @@
 
 **Sonuç: kod alınmadı.** Kaynak depo GPL-3.0'dır (alınan parça oyunun kodunu da GPL'e bağlar) ve PhET'in scenery/kite/axon çatısı olmadan çalışmaz; CC BY 4.0 olan derlenmiş dosya ise küçültülmüş tek pakettir, içinden tel çizimi ayrıca alınamaz. Teldeki silindir gölgesi bu oyunda CSS ile kendimizce yapıldı.
 
-FB.6.6.2 bölüşümü: pil ve lamba sayısıyla bütün deney kurma Karanlık Şehir'de kalır; bu oyun telin boyu, kalınlığı, cinsi ve reostayı işler.
+## Pil ve ampul sayısı hangi sınıfın konusu?
+
+Resmî TYMM Fen Bilimleri Öğretim Programı (dosya SHA-256 `a56aab9c…1eeb97`), 2026-12-26'da okundu.
+
+FB.6.6'nın "Temel Kabuller" bölümü, **s.138**: "Pil ve ampul sayısındaki değişikliğin devredeki ampul parlaklığını değiştirdiğini bildikleri kabul edilmektedir."
+
+**Sonuç: 6. sınıf konusu değil, 5. sınıfın.** FB.5.6.3 (s.104 ve s.106) pil ve ampul sayısını bağımsız değişken olarak denetletir. 6. sınıfta FB.6.6.2 telin uzunluğu, dik kesit alanı ve cinsini (s.139; matematiksel bağlantıya girilmez), FB.6.6.3 reostayı (s.140) işler; pil ve ampul sayısı yalnız köprü kurmak için anılır (s.138).
+
+Sahip kararı için: Karanlık Şehir'in (02-20) aday seviye planı (devre elemanları, kapalı devre, anahtar) 6. sınıf çıktılarında karşılık bulmuyor; `outcome_ids` alanı boş. "Pil ve ampul sayısı onda kalsın" biçimindeki eski önerimiz yanlıştı. Seçenekler: Karanlık Şehir'i ayrı 6. sınıf oyunu olarak açmayıp devre kurma ve arıza bulma fikrini bu oyunun ön değerlendirme/giriş bölümü yapmak, ya da 5. sınıf tekrarı diye açıkça etiketlemek.

@@ -20,14 +20,16 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=1`);
   await page.waitForFunction(() => window.__GA__ && document.fonts.status === 'loaded');
   await page.waitForTimeout(600);
+  // Oyuncuların duruşu boya göre değişir; oda ışığı onlarsız ölçülür.
+  await page.addStyleTag({ content: '.sprite { visibility: hidden; }' });
   for (const m of ['bakir', 'demir', 'nikel']) for (const t of ['cok', 'ince', 'kalin', 'ckalin']) for (let len = 1; len <= 8; len++) {
     const areas = await page.evaluate(([wire, n]) => {
       const snap = window.__GA__.snapshot();
       snap.tasks[0].wire = wire; snap.cfg.len = n; snap.cfg.dirty = true;
       window.__GA__.restore(snap);
       return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
-        const box = (s) => document.querySelector(s).getBoundingClientRect(), sc = box('#scene'), g = box('.lamp.main .glass'), c = box('.sprite.who');
-        done({ room: [sc.x + sc.width * 0.04, sc.y + sc.height * 0.35, sc.width * 0.24, sc.height * 0.4], lamp: [g.x + 8, g.y + 10, g.width - 16, g.height - 20], actor: [c.x + c.width * 0.3, c.y + c.height * 0.35, c.width * 0.4, c.height * 0.4] });
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), sc = box('#scene'), g = box('.lamp.main .glass');
+        done({ room: [sc.x + sc.width * 0.04, sc.y + sc.height * 0.35, sc.width * 0.24, sc.height * 0.4], lamp: [g.x + 8, g.y + 10, g.width - 16, g.height - 20] });
       })));
     }, [`${m}.${t}`, len]);
     await page.waitForTimeout(60);
@@ -47,10 +49,10 @@ try {
   }
 } finally { await browser.close(); server.close(); }
 
-console.log('tel            boy  direnç   oda  lamba  oyuncu   (0–255 ortalama ışık)');
-for (const r of rows) console.log(`${r.wire.padEnd(14)} ${r.len}  ${String(r.rw).padStart(6)}  ${r.room.toFixed(1).padStart(5)}  ${r.lamp.toFixed(1).padStart(5)}  ${r.actor.toFixed(1).padStart(6)}`);
+console.log('tel            boy  direnç   oda  lamba   (0–255 ortalama ışık)');
+for (const r of rows) console.log(`${r.wire.padEnd(14)} ${r.len}  ${String(r.rw).padStart(6)}  ${r.room.toFixed(1).padStart(5)}  ${r.lamp.toFixed(1).padStart(5)}`);
 const sorted = rows.slice().sort((a, b) => a.rw - b.rw);
-for (const k of ['room', 'lamp', 'actor']) for (let i = 1; i < sorted.length; i++) {
+for (const k of ['room', 'lamp']) for (let i = 1; i < sorted.length; i++) {
   const a = sorted[i - 1], b = sorted[i], same = a.rw === b.rw;
   if (same ? Math.abs(a[k] - b[k]) > 1.5 : b[k] > a[k] + 0.8) problems.push(`${k}: ${a.wire} ${a.len} (${a.rw}) → ${b.wire} ${b.len} (${b.rw}): ${a[k].toFixed(1)} → ${b[k].toFixed(1)}`);
 }

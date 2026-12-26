@@ -44,7 +44,7 @@ try {
           else if (!b.disabled && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
         }
         const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).map((e) => [s, e.getBoundingClientRect()]);
-        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.glimpse.before'), ...box('.arrow'), ...box('.coiltrack .turns'), ...box('.sprite.who'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
+        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.glimpse.before'), ...box('.arrow'), ...box('.coiltrack .turns'), ...box('.sprite.who:not(.mom)'), ...box('.sprite.mom'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
         for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
           const [a, p] = cards[i], [b, q] = cards[j];
           const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -54,7 +54,7 @@ try {
         for (const e of document.querySelectorAll('#bench *')) { const r = e.getBoundingClientRect(); if (r.height && !e.matches('.clip,.clip *,.wire') && (r.bottom > bench.bottom + 1 || r.top < bench.top - 1)) out.push(`tezgâhtan taşan ${e.className}`); }
         const nb = document.getElementById('notebook');
         for (const e of [nb, nb.querySelector('ul')]) if (e && e.scrollHeight > e.clientHeight + 1) out.push(`defter taşıyor ${e.scrollHeight - e.clientHeight}`);
-        const card = document.querySelector('#end .card'); if (card?.offsetHeight && card.scrollHeight > card.clientHeight + 1) out.push(`bitiş kartı taşıyor ${card.scrollHeight - card.clientHeight}`);
+        const card = document.getElementById('end'); if (card.offsetHeight && card.scrollHeight > card.clientHeight + 1) out.push(`bitiş sokağı taşıyor ${card.scrollHeight - card.clientHeight}`);
         for (const e of document.querySelectorAll('#bar > *')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.bottom > 61)) out.push(`üst şerit taşıyor ${e.id || e.tagName}`); }
         return [...new Set(out)];
       });
@@ -63,33 +63,59 @@ try {
     if (name === '876x1400') { await check('dikey açılış'); await shot('T1-kur'); assert.deepEqual(errors, []); await ctx.close(); continue; }
     const silentBefore = await page.evaluate(() => window.__sounds);
     let n = 0;
-    while (!(await st()).done && n++ < 20) {
+    while (!(await st()).done && n++ < 24) {
       const s = await st(), k = s.id;
       await check(`${k} kur`); await shot(`${k}-1-kur`);
+      // Parmakla sürükleme: kıskaç ve makara.
+      const cdp = await ctx.newCDPSession(page);
+      const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const dragTo = async (x0, y0, x1, y1, mid) => { await touch('touchStart', x0, y0); await touch('touchMove', (x0 + x1) / 2, (y0 + y1) / 2); await touch('touchMove', x1, y1); if (mid) await mid(); await touch('touchEnd'); await page.waitForTimeout(150); };
       // Bilerek yanlış: her işte bir kez.
       if (k === 'T1') {
-        // Kıskaç parmakla sürüklenir (2 → 3).
-        const c = await page.locator('.clip.movable').boundingBox(), tr = await page.locator('.track').boundingBox();
-        const cdp = await ctx.newCDPSession(page);
-        const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-        await touch('touchStart', c.x + c.width / 2, c.y + 20); await touch('touchMove', tr.x + tr.width * 3 / 8, c.y + 20); await touch('touchEnd');
-        await page.waitForTimeout(150);
-        assert.equal((await st()).cfg.len, 3, 'sürükleme kıskacı taşımadı');
+        const q = await page.evaluate(() => window.__GA__.state().tasks[0]);
+        // Oda, kıskaç kayarken tepki verir: dört boyda bir kare.
+        for (const len of [1, 3, 5, 7]) {
+          const hole = [q.fix + len, q.fix - len].find((n) => n >= 0 && n <= 8);
+          if (hole === undefined) continue;
+          const c = await page.locator('.clip.movable').boundingBox(), tr = await page.locator('.track').boundingBox();
+          await dragTo(c.x + c.width / 2, c.y + 20, tr.x + tr.width * hole / 8, c.y + 20, async () => { await check(`${k} sürüklerken ${len}`); await shot(`${k}-canli-${len}`); });
+          assert.equal((await st()).cfg.len, len, 'sürükleme kıskacı taşımadı');
+        }
+        const hole3 = [q.fix + 3, q.fix - 3].find((n) => n >= 0 && n <= 8);
+        await tap('len-' + hole3);
         await tap('switch');
         assert.equal((await st()).step, 'result', 'sürüklemeden sonraki dokunuş yutuldu');
-      } else if (s.kind === 'fair') { for (const want of ['demir.ince', 'bakir.kalin', 'nikel.ince']) { const i = await page.evaluate((w) => window.__GA__.state().tasks[2].rack.indexOf(w), want); await tap('put-' + i); } await tap('switch'); }
-      else {
+      } else {
         const wrong = await page.evaluate(() => {
-          const R = window.GAME_RULES, S = window.__GA__.state(), ids = window.__GA__.legalActions().map((a) => a.id).filter((x) => /^(spool|end|pos)-/.test(x));
-          const sets = S.tasks[S.ti].kind === 'end' ? ids.filter((x) => x[0] === 'e').flatMap((e) => ids.filter((x) => x[0] === 'p').map((p) => [e, p])) : ids.map((x) => [x]);
-          return sets.find((set) => { const c = JSON.parse(JSON.stringify(S)); set.forEach((id) => R.apply(c, { id })); const res = R.judge(c); return !res.ok && res.err !== 'E_UNCHANGED'; });
+          const R = window.GAME_RULES, S = window.__GA__.state(), q = S.tasks[S.ti];
+          const copy = () => JSON.parse(JSON.stringify(S));
+          if (q.kind === 'fair') return ['demir.ince', 'bakir.kalin', 'nikel.ince'].map((w) => 'put-' + q.rack.indexOf(w));
+          if (q.kind === 'order') {
+            const bad = [[1, 0, 2], [0, 2, 1]][0];
+            return (q.dir === 'down' ? bad : [0, 1, 2]).map((i) => 'put-' + q.rack.indexOf(i));
+          }
+          const ids = window.__GA__.legalActions().map((a) => a.id).filter((x) => /^(spool|end|pos)-/.test(x));
+          const sets = q.kind === 'end' ? ids.filter((x) => x[0] === 'e').flatMap((e) => ids.filter((x) => x[0] === 'p').map((p) => [e, p])) : ids.map((x) => [x]);
+          return sets.find((set) => { const c = copy(); set.forEach((id) => R.apply(c, { id })); const res = R.judge(c); return !res.ok && res.err !== 'E_UNCHANGED'; });
         });
-        for (const id of wrong) await tap(id);
-        await check(`${k} kurulu`); await shot(`${k}-kurulu`); await tap('switch');
+        let first = true;
+        for (const id of wrong) {
+          if (first && (s.kind === 'spool' || s.kind === 'fair' || s.kind === 'order')) {
+            const from = await page.locator(`[data-ga-action="${id}"]`).boundingBox(), to = await page.locator(s.kind === 'spool' ? '#bench .track' : '#bench .next-slot').boundingBox();
+            await dragTo(from.x + from.width / 2, from.y + from.height / 2, to.x + to.width / 2, to.y + to.height / 2, async () => { if (k === 'T2') await shot(`${k}-surukle`); });
+            assert.ok(await page.evaluate(() => { const c = window.__GA__.state().cfg; return c.dirty; }), `${k} makara sürüklenmedi`);
+            first = false;
+          } else await tap(id);
+        }
+        const guess = await page.evaluate(() => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('guess-')));
+        await check(`${k} kurulu`); await shot(`${k}-kurulu`);
+        if (guess) await tap(guess);
+        await tap('switch');
+        assert.equal((await st()).step, 'result', `${k} şalter inmedi`);
       }
       await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
       await tap('fix');
-      await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`);
+      if (s.kind !== 'order') { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }
       for (let i = 0; i < 8 && (await st()).step === 'build'; i++) {
         const next = await good();
         if (next === 'switch') { await check(`${k} hazır`); await shot(`${k}-hazir`); }
@@ -98,7 +124,7 @@ try {
       await check(`${k} doğru`); await shot(`${k}-3-dogru`);
       await tap('next');
     }
-    await check('son'); await shot('son');
+    await page.waitForTimeout(5200); await check('son'); await shot('son');
     assert.equal((await st()).done, true);
     assert.ok((await page.evaluate(() => window.__sounds)) > silentBefore, 'ses açıkken bip yok');
     // Ses kapalı: hiçbir kaynak başlamaz.

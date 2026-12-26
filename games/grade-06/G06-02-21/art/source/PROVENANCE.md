@@ -3,3 +3,5 @@
 Araç: codex-imagegen (ChatGPT oturumlu Codex CLI), 2026-12-26. İstemler: `art/imagegen-1.json` (dört sahne), `art/imagegen-2.json` (karakterler, tezgâh). Ham çıktılar `art/drafts/`; kesim ve yeşil zemin temizliği `art/cut.py`. Dosya özetleri `game/assets/manifest.json` içindedir. İlk karakter denemesi araç hatasıyla yarım kaldı (zemin saydam değildi); o görsel kullanılmadı.
 
 PhET'ten ya da başka bir oyundan görsel, ses veya kod alınmadı (bkz. `design/KAYNAK.md`). Sesler oyunda WebAudio ile üretilir.
+
+2026-12-26, ikinci tur: anne ve bebek pozları (`cast3.png`, istem `art/imagegen-3.json`, başvuru `ref-baby.png`) ve akşam sokağı (`street.png`, istem `art/imagegen-4.json`). Araç iki işte de görseli üretti, fakat sarmalayıcı `result.png` dosyasını Windows izin hatası yüzünden okuyamadı; dosyalar aracın kendi çıktı klasöründen (`~/.codex/generated_images/`) elle kopyalandı.

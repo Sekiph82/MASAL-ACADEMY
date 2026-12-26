@@ -10,13 +10,14 @@
         "K2",
         "K3",
         "K4",
-        "K5"
+        "K5",
+        "K6"
       ],
       "newConcepts": [
         "direnç",
         "reosta"
       ],
-      "goal": "Yedi akşam işinde lambaları istenen ışığa getir.",
+      "goal": "Sekiz akşam işinde lambaları istenen ışığa getir.",
       "minutes": 8
     }
   ]

@@ -11,6 +11,14 @@ Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşu
 3. Şalter iner. Oda o parlaklıkla aydınlanır, komşu tepki verir, altta nedeni yazar (boy, kalınlık, cins → direnç → parlaklık).
 4. Yanlışsa devre düzeltilir. Yıldız yalnız ilk şalterde ve ipucusuz doğruya verilir. Ceza, can, süre yok.
 
+## Sekiz iş ve turdan tura değişen başlangıç
+- İş 1: sabit kıskaç 0, 2, 6 ya da 8. delikte; doğru delik bu yüzden değişir. Kıskaç kayarken bebek ve annesi anında tepki verir (ağlama/huysuzlanma/dalma; gözünü siperleme/huzur/el yordamı).
+- İş 5: dört taşıma durumu (uzaklaşma ×2 ve ×4, yakınlaşma ÷2, iki türlü); doğru makara çok kalın, kalın, ince ya da çok ince.
+- İş 3, 5, 6: şalterden önce tahmin sorulur; puanı etkilemez.
+- İş 8 (yardımsız): boyu, kalınlığı ve cinsi farklı üç teli parlaklık sırasına koyma; ipucu ve defter kapalı.
+- "Direnç" sözcüğü, çocuk yüklerin (sarı noktalar) uzun telde yavaşladığını gördükten sonra defterde tanımlanır.
+- Her biten iş üst şeritteki sokakta bir pencere yakar; vardiya sonunda sekiz pencere sırayla yanan akşam sokağı görünür.
+
 ## Yanlışlar ve dünyanın cevabı
 | Kod | Yanlış | Görünen |
 |---|---|---|
@@ -25,13 +33,14 @@ Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşu
 | E_COMP | Telafi tutmadı | Eski lamba ile yenisi yan yana farklı yanar |
 | E_END | Reostanın ters ucu | Gün batacakken güneş doğar |
 | E_RHEO | Sürgü yanlış yerde | Ay ışığı örneğinden farklı |
+| E_ORDER | Sıralama tutmadı | Direkler yanar; sırası bozuk iki tel arasındaki fark söylenir |
 
 ## Fizik ve model
 Direnç boyla artar, dik kesit alanıyla azalır, cinse bağlıdır (bakır < demir < nikel-krom); direnç artınca lamba sönükleşir. Parlaklık = (R₀/(R₀+R))². Cinslerin oranı 1:3:9'a **sıkıştırılmıştır** (gerçekte fark daha büyüktür), yoksa bazı farklar ekranda görünmez. Öğrenciye sayı, formül ya da birim sorulmaz. Güvenlik notu: deneyler pille yapılır, prizle asla.
 
 ## Komşu oyunlarla sınır
 - **Elektrik Dedektifi (02-22, yayında):** iletken/yalıtkan (FB.6.6.1). Devre Mühendisi'nde yalıtkan yoktur.
-- **Karanlık Şehir (02-20, başlanmadı; o da FB.6.6.2):** öneri: deneyi baştan kurmak (soru, değişen/ölçülen/sabit tutulan, tablo, tahmin-gözlem-açıklama) ve pil/ampul sayısı onda kalsın. Telin direncini karar aracı olarak kullanmak ve reosta (6.6.3) bu oyunda. Sahip onayı gerekir.
+- **Karanlık Şehir (02-20, başlanmadı):** aday planı 5. sınıf konularına (FB.5.6) dayanıyor; ayrıntı ve seçenekler `KAYNAK.md`. Sahip kararı gerekir.
 
 ## Kaynak oyun kararı
 Kaynak: PhET "Resistance in a Wire" (Bir Telin Direnci). **Dosyası gömülmedi.** Nedenler: kaydırıcı benzetimidir, iş/karar/yanlış tepkisi yoktur ve formülü (R = ρL/A) merkeze koyar; program bunu istemiyor; İngilizce harf sembolleri ve Ω·cm değerleri çocuğa yük; güncel sürüm CC BY-NC. **Alınan:** üç değişkenin aynı telin görünüşünde okunması (boy uzar, tel kalınlaşır, cins görünür). Kod, çizim, ses alınmadı. Kaynak yazısı defterin altında. Sürüm ve özet: `design/KAYNAK.md`.

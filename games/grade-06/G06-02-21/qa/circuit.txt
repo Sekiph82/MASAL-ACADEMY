@@ -1,1 +1,4 @@
-devre tutarlı: 8752 çizilmiş durum
+tek tohumlar (1,3,5,7):
+devre tutarlı: 5792 çizilmiş durum
+çift tohumlar (2,4,6,8):
+devre tutarlı: 5792 çizilmiş durum

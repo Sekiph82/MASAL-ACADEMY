@@ -111,6 +111,30 @@
         "sha256": "0128751649d7c5ab0a08c738a9e3612b87c93fdf0a570cbdfb7f67eaa85f946d",
         "at": "2026-12-26"
       }
+    },
+    {
+      "path": "cast3.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/cast3.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "aa7249a7071e3cd3ff19cbf23a76e9440b95a27dfc2e0a20cf5c6731b3a542c1",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "street.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/street.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d9a7582654425606be18aa5dbe532d3c979023dd6a70a5a38ab2a76c943ac76e",
+        "at": "2026-12-26"
+      }
     }
   ]
 }
