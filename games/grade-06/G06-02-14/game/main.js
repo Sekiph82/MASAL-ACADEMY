@@ -4,9 +4,10 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
-  try { lite = localStorage.getItem(LITE) === '1'; } catch { /* depolama kapalı olabilir */ }
-  if (params.get('q')) lite = params.get('q') === 'lite';
+  let told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, chosen = false, tooSlow = false, slow = { n: 0, t: 0 }, last = 0;
+  // Hafif görüntü: önce çocuğun seçimi; seçim yoksa az bellekli ya da az çekirdekli cihazda kendiliğinden açılır.
+  try { const v = localStorage.getItem(LITE); chosen = v !== null; lite = chosen ? v === '1' : (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4; } catch { /* depolama kapalı olabilir */ }
+  if (params.get('q')) { chosen = true; lite = params.get('q') === 'lite'; }
   const el = (p, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; p.append(e); return e; };
   const btn = (p, id, text, cls) => { const b = el(p, 'button', cls, text); b.type = 'button'; if (id) b.dataset.gaAction = id; else b.setAttribute('aria-disabled', 'true'); return b; };
   const legal = () => new Set(api.legalActions().map((a) => a.id));
@@ -89,6 +90,43 @@
     const p = D.plain(S, innerWidth, innerHeight, k.kind === 'rays' ? null : night, view, shown);
     $('plain').hidden = false; $('plain').innerHTML = p.svg; return p.spots;
   }
+  // Yol taşında ışığın başına gelen, büyük ve açık: fenerden gelir; taştan göze döner ya da taşta biter.
+  const BEAMC = { kirmizi: '#ff4a3d', yesil: '#35e06f', mavi: '#4f86ff', beyaz: '#ffffff' };
+  const toneOf = (rgb) => BEAMC[R.nameOf(rgb)] || '#ffffff';
+  function fromLantern() {
+    if (world) { const [x0, y0, x1, y1] = world.hero(); return [Math.min(innerWidth - 30, x1 - (x1 - x0) * .2), Math.min(innerHeight - 30, y0 + (y1 - y0) * .62)]; }
+    const c = [...document.querySelectorAll('#plain .piril circle')].pop(), r = c?.getBoundingClientRect();
+    return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : [innerWidth * .16, innerHeight - 40];
+  }
+  function beam(spots, hit, from, named = true) {
+    const box = $('beam'), at = spots[`stone-${hit.row}-${hit.col}`], row = [0, 1, 2].map((i) => spots[`stone-${hit.row}-${i}`]); if (!at || !row.every(Boolean)) return;
+    const back = R.look(hit.surface, hit.lamp), seen = back.some(Boolean), inn = BEAMC[hit.lamp], [fx, fy] = from, x = at.x, y = at.y, rx = at.w * .56, ry = at.h * .62;
+    const line = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w * 2.4}" stroke-opacity=".3"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+    let s = `<g class="in" fill="none" stroke-linecap="round">${line(`M${fx} ${fy}L${x} ${y}`, inn, 11)}</g><circle cx="${fx}" cy="${fy}" r="15" fill="${inn}" stroke="#f0c56a" stroke-width="6"/>`;
+    s += '<g class="out" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+    if (seen) {
+      const c = toneOf(back);
+      s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${c}" stroke-width="7"/>`;
+      // Yansıyan ışık göze gider: taşın üstünden bize doğru üç ok.
+      for (const e of [-1, 0, 1]) { const x0 = x + e * rx * .62, y0 = y - ry * .5, x1 = x0 + e * 26, y1 = y0 - 46; s += line(`M${x0} ${y0}L${x1} ${y1}M${x1 - 10} ${y1 + 9}L${x1} ${y1}L${x1 + 10} ${y1 + 9}`, c, 5); }
+    } else s += `<ellipse cx="${x}" cy="${y}" rx="${rx * .62}" ry="${ry * .62}" fill="#050309" stroke="${inn}" stroke-width="4" stroke-dasharray="9 8"/>`;
+    box.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}" viewBox="0 0 ${innerWidth} ${innerHeight}">${s}</g></svg>`;
+    if (!named) return;
+    const tag = el(box, 'span', seen ? 'say' : 'say eaten', t(seen ? 'beam.back' : 'beam.none', { Lamp: uc(hit.lamp), surface: lc(hit.surface) }));
+    // Ad etiketi fenerin karşı yanında durur: Pırıl'ın ve ışının üstüne binmez.
+    const right = fx < x, w = tag.offsetWidth, far = right ? Math.max(...row.map((o) => o.x + o.w / 2)) : Math.min(...row.map((o) => o.x - o.w / 2)), floor = $('goal').offsetTop + $('goal').offsetHeight + 8;
+    // Yanda yer yoksa (kısa ekranda kıyıdaki taş) etiket taşın üstüne ya da altına geçer: ışığın bittiği yeri örtmez.
+    let left = right ? far + 18 : far - 18 - w, top = y - tag.offsetHeight / 2;
+    if (left < 8 || left > innerWidth - w - 8) { left = x - w / 2; top = y - ry - tag.offsetHeight - 10; if (top < floor) top = y + ry + 10; }
+    Object.assign(tag.style, { left: `${Math.max(8, Math.min(innerWidth - w - 8, left))}px`, top: `${Math.max(floor, Math.min(innerHeight - tag.offsetHeight - 8, top))}px` });
+  }
+  const unbeam = () => { $('beam').innerHTML = ''; };
+  const hitOf = (S) => { const r = S.result, k = S.tasks[S.ti]; return r && k.kind === 'path' ? { row: r.row, col: r.col, surface: r.surface, lamp: r.lamp } : null; };
+  // Zıplamadan önce fener taşa vurur; kısa bir an durulur.
+  async function shine() {
+    const hit = hitOf(K.S), id = gen; if (!hit) return;
+    beam(world.rects(), hit, fromLantern()); await pause(1500); if (id === gen) unbeam();
+  }
   function drawHot(S, L) {
     const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti], after = S.step === 'crossed' || S.step === 'missed';
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
@@ -97,6 +135,8 @@
     if (S.step === 'crossed' && k.kind === 'path') { if (k.sneak && shown !== null) mark(hot, spots, k, shown); return; }
     if (world && S.step === 'crossed') return;
     drawObjects(S, hot, spots);
+    // Yanlış taşta ışın açıklama boyunca sahnede kalır; cümlesi karttadır. Pelerinli geçitte Pırıl taşın üstündedir: kanıtın üstüne çizilmez.
+    if (S.step === 'missed' && !k.sneak && hitOf(S)) beam(spots, hitOf(S), fromLantern(), false);
     for (const [id, r] of Object.entries(spots)) {
       if (id === 'name-stone') continue;
       const act = L.has(id), label = id.startsWith('name'); if (id.startsWith('src-')) { prop(hot, id, r, k); continue; } if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
@@ -244,10 +284,10 @@
     $('load').hidden = !loading || S.step !== 'intro';
     if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { open = null; openFor = S.tasks[S.ti].id; }
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
-    $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
+    if (!busy) unbeam(); $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
     const n = $('levels'); n.hidden = !mapOpen; n.replaceChildren(); $('map').setAttribute('aria-expanded', String(mapOpen));
-    if (mapOpen) { R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(n, on ? 'level-' + i : null, `${i + 1}. ${t('level.' + i)}${S.mastered[l.id] ? ' ★' : S.completed[l.id] ? ' ✓' : ''}`, on || i === S.li || S.done ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (S.done) { b.removeAttribute('aria-disabled'); b.dataset.jump = i; } }); if (world || lite) { const q = el(n, 'button', 'soft', t(lite ? 'ui.full' : 'ui.lite')); q.type = 'button'; q.id = 'quality'; } }
+    if (mapOpen) { R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(n, on ? 'level-' + i : null, `${i + 1}. ${t('level.' + i)}${S.mastered[l.id] ? ' ★' : S.completed[l.id] ? ' ✓' : ''}`, on || i === S.li || S.done ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (S.done) { b.removeAttribute('aria-disabled'); b.dataset.jump = i; } }); if (world || lite) { const q = el(n, 'button', 'soft', t(lite ? 'ui.lite.on' : 'ui.lite.off')); q.type = 'button'; q.id = 'quality'; q.setAttribute('aria-pressed', String(lite)); } }
   }
   // Şenlik fenerleri: her geçitte bir tane artar; koşuda yakılan çiçekler kendi ışık renginde eklenir.
   // Kırmızı, yeşil ve mavi fenerde birer çiçek yakmak şenlikte havai fişek açar: süre yok, kayıp yok.
@@ -266,6 +306,9 @@
     ['kirmizi', 'yesil', 'mavi', 'kirmizi', 'mavi', 'yesil'].forEach((c, i) => { const b = el(box, 'i'); Object.assign(b.style, { left: `${8 + i * 11}%`, top: `${16 + (i % 3) * 14}%`, color: `rgb(${R.COLORS[c].map((x) => x * 255)})`, animationDelay: `${i * .35}s` }); for (let k = 0; k < 12; k++) el(b, 'b').style.rotate = `${k * 30}deg`; });
   }
   function jumpTo(i) { const s = api.snapshot(); if (!R.jumpTo(s, i)) return; mapOpen = false; api.restore(s); for (const e of s.events) bridge.emit(e.type, e.payload); save(); }
+  // Sade görünümde hareket yoktur: tutan taşta ışın bir an gösterilir.
+  let flashing = 0;
+  function flash() { const me = ++flashing, hit = hitOf(K.S); queueMicrotask(() => setTimeout(() => { if (!hit || me !== flashing || world) return; beam(spotsOf(K.S), hit, fromLantern()); setTimeout(() => { if (me === flashing && K.S.step !== 'missed') unbeam(); }, 1500); }, 30)); }
   // Gizlen-görün sonucu: her zıplama kendi fenerinde, Pırıl o taşta, etiket yanında gösterilir.
   let shown = null, showing = 0;
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -281,7 +324,9 @@
   const unshow = () => { showing++; shown = null; };
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   // Hareket oynarken düğmeler gizlenir. Programla ilerletilirse sahne son duruma yerleşir.
-  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; if ($('tip').className === 'flower') $('tip').hidden = true; refresh(); }
+  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; if ($('tip').className === 'flower') $('tip').hidden = true; refresh();
+    // Koşu yavaş aktıysa hafif görüntüye koşu bittikten sonra, geçitte geçilir.
+    if (tooSlow && !lite) { tooSlow = false; lite = true; await open3d(); say(t('ui.autolite')); } }
 
   // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan yanar; şenlik fenerine katılır, puan sayılmaz.
   const runLamp = () => ['kirmizi', 'yesil', 'mavi'][(K.S.ti + K.S.li) % 3];
@@ -319,9 +364,10 @@
     const settled = S.step === 'missed' || S.step === 'crossed';
     if (!sneaked(S) || a.id.startsWith('stone-')) unshow();
     const jumped = a.id.startsWith('stone-'), judged = a.id === 'submit' || jumped;
-    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (judged) chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); if (judged && sneaked(S)) recap(); return; }
+    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (judged) chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); if (judged && sneaked(S)) recap();
+      if (jumped && !world && S.result?.ok && !sneaked(S)) flash(); return; }
     // Yolda her dokunuş bir zıplama: Pırıl taşa atlar, taş tutar ya da yumuşakça çöker.
-    if (jumped) { sound?.jump(); act('hop', () => world.step(S).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
+    if (jumped) { sound?.jump(); act('hop', () => world.step(S, shine).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
     else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); return world.travel(S); });
@@ -338,7 +384,7 @@
     if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
     if (b.dataset.gaAction?.startsWith('pick-')) open = null;
     if (b.id === 'restart') { told = new Set(); api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
-    if (b.id === 'quality') { lite = !lite; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
+    if (b.id === 'quality') { lite = !lite; chosen = true; tooSlow = false; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
   });
@@ -361,7 +407,7 @@
     try {
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
       if (!sound) { sound = createSound(); makeMusic = createMusic; if (muted) sound.toggle(false); }
-      world = await createWorld({ canvas: $('stage'), lite, reduced, onGem: () => { seeds += 1; $('seeds').textContent = `✦ ${seeds}`; sound.gem(seeds); }, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(); if (moving && last) { slow.n++; slow.t += n - last; if (!lite && slow.n === 150 && slow.t / 150 > 34) { say(t('ui.slow')); } } last = moving ? n : 0; } });
+      world = await createWorld({ canvas: $('stage'), lite, reduced, onGem: () => { seeds += 1; $('seeds').textContent = `✦ ${seeds}`; sound.gem(seeds); }, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; } });
       document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
     } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
   }

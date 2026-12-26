@@ -332,12 +332,15 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   async function walkTo(s, x) { const s0 = run.s, x0 = run.x, time = Math.max(.5, Math.abs(s - s0) / 6.5); run.idle = 0; await animate(time, (t) => { run.s = lerp(s0, s, t); run.x = run.target = lerp(x0, x, ease(Math.min(1, t * 2))); run.seconds = .001 + t * time * .46; }); Object.assign(run, { seconds: 0, idle: 1 }); }
 
   // Bir zıplama: fener yanar, Pırıl taşa atlar. Taş ışığı isteneni yapmıyorsa yumuşakça çöker ve Pırıl geri süzülür.
-  async function step(S) {
+  async function step(S, shine) {
     show(S); viewTo = view = 1; const g = gate, t = S.tasks[S.ti], r = S.result, s = perch(r.row), x = LANES[r.col], out = g.st + g.len + 1.5;
     const from = r.row ? [perch(r.row - 1), LANES[t.picks[r.row - 1]]] : [edge(g), side(g)];
     place(...from);
     const stone = g.parts.stones[r.row][r.col]; if (!r.ok) stone.userData.up = 0;
-    await dusk(r.lamp); await hopTo(s, x);
+    await dusk(r.lamp);
+    // Fener taşa vurur: yansıdı mı, soğuruldu mu önce görülür, sonra zıplanır.
+    if (shine) await shine();
+    await hopTo(s, x);
     if (r.ok) { await wait(.35); if (r.hop) { await animate(.45, (k) => { U.night.value = 1 - k; }); } else if (!t.sneak) await hopTo(out, 0); return; }
     if (t.sneak && r.want === 'dark') { g.parts.open.visible = true; g.parts.shut.visible = false; }
     if (t.sneak) { await wait(.6); return; }
