@@ -166,3 +166,18 @@ Birbirine yakın görevler çıkarıldı (KT-04, KT-05, KT-06, KT-07, KV-01): ye
 **Program kapsamı (TYMM Fen, s.132–136):** FB.6.5.3–4 maddelerin yoğunluğunu kütle ÷ hacim ile ister; çok parçalı bir kutunun ortalama yoğunluğunu hesaplamak hiçbir çıktıda adıyla geçmez. FB.6.5.6 (s.136) teknenin taşıdığı yük ile şekli ve hacmi arasında bağ kurdurur. L18 bu yüzden **zenginleştirme** sayılır (FB.6.5.6 üzerine uygulama); öğretmen onayı bekliyor.
 
 **L20 “Aynı tahtadan parçalar” (onaylandı, yalnız plan; yapılmadı).** Kazanım FB.6.5.3. Tek maddeden parça kesilir, hacmi silindirde, kütlesi terazide ölçülür, tabloya yazılır; ikinci ve üçüncü parça aynı tabloya eklenir. Karar türleri: sıradaki parçanın kütlesini tablodan bul; istenen kütle için parçayı nereden keseceğine karar ver; tabloda yanlış ölçülen satırı bul; başka maddeden gelen yabancı parçayı ayır. Görev sayısı ancak farklı kararlar kadar olacak; grafik çizme yok (program s.132–136 istemiyor).
+
+## 26.12.2026: 127 → 165 için güncel plan
+
+Şu an: **135** özgün görev (L21 dahil) + 20 MEB (ayrı). Kaynak: TYMM Fen DÖP s.132, 134–136.
+
+| Bölüm | Görev | Kazanım / sayfa | Görevin istediği yeni karar | Durum |
+|---|---:|---|---|---|
+| L21 Donma tezgâhı | 8 | FB.6.5.5 s.135–136; ağ görevi FB.6.5.4 s.135 | taşmadan en çok suyu koy; buzun çizgisini işaretle; eriyen suyun çizgisini işaretle; donan şişeyi dengeleyecek kütleyi kur; en küçük ek hazneyi seç; taşacak kavanozlardan kaşık al; ağı yüzen/batan katıya göre as; buzun ve balığın yerini seç | yapıldı, inceleme bekliyor |
+| L20 Aynı tahtadan parçalar | 5 | FB.6.5.3 s.134–135 | tablodan sıradaki kütleyi kur; istenen kütle için kesme yerini seç; istenen hacim için kütle kur; yanlış ölçülen satırı yeniden ölç; yabancı parçayı ayır | plan (onaylı) |
+| L22 Taka yükleme | 7 | FB.6.5.6 s.136 | sığacak sandıkları seç; yük için en küçük gövdeyi seç; su alan takadan yük indir; güvenlik çizgisine kadar yükle; iki takaya yükü paylaştır; gövdeyi genişlet ya da yük azalt; arkadaşın tasarımını tek değişiklikle düzelt | plan |
+| L25 Eşit hacim denemesi | 5 | FB.6.5.4 s.135 | hipotezi sınayacak iki kabı seç; kalan değişkeni eşitle; sonucu çürüten örneği bul ve tart; bilinmeyen sıvıyı tart ve rafına koy; tahmin edilen katman sırasını dökerek sına | plan |
+
+Toplam 135 + 5 + 7 + 5 = **152**. 165 için kalan 13 göreve şu an dürüst bir karar türü bulunmuyor: yalnız sayıları değiştiren kopya yapılmayacak. Gerçek hedef **yaklaşık 150–155**; yeni bir karar türü bulunursa (ör. öğretmen incelemesinden) eklenir. L20 ve L25 görevleri L08, L14, L15 ile karışmaya yakın; yazılırken benzer çıkan görev düşürülür.
+
+L21 neden L20’den önce: FB.6.5.5 yalnız 3 görevle (L03) temsil ediliyordu; en büyük boşluk buydu.
