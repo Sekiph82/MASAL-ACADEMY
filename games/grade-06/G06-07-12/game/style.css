@@ -6,14 +6,14 @@ body{display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer;min-height:52px;min-width:52px;border:3px solid var(--ink);border-radius:16px;background:var(--cream);color:var(--ink);font-weight:800;box-shadow:0 4px 0 var(--ink);padding:0 18px;margin:0}
 button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:disabled{background:#cfc6d8;color:#3d3150;box-shadow:none;cursor:default}
-#desk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}
+#desk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.46fr) minmax(0,1fr)}
 #left{min-height:0;min-width:0;display:flex}
 /* oyun penceresi ekranın sol yanının tamamı; müşteri kendi manzarasının göğünde konuşur */
 #monitor{position:relative;flex:1;min-width:0;overflow:hidden;background:#123;border-right:5px solid var(--ink)}
 #stage{display:block;width:100%;height:100%}
 #screen{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;box-shadow:none;border-radius:0;padding:0}
 #screen:active:not(:disabled){transform:none;box-shadow:none}
-#banner{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:99px;background:rgba(34,19,46,.88);color:var(--cream);font-weight:800;white-space:nowrap;pointer-events:none;font-size:18px}
+#banner{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:99px;background:rgba(34,19,46,.88);color:var(--cream);font-weight:800;white-space:nowrap;pointer-events:none;font-size:18px}
 #banner:empty{display:none}
 #tapMe{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);padding:14px 26px;border-radius:99px;border:4px solid var(--ink);background:var(--mustard);color:var(--ink);font-size:24px;font-weight:800;white-space:nowrap}
 #client{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
@@ -54,8 +54,8 @@ button:disabled{background:#cfc6d8;color:#3d3150;box-shadow:none;cursor:default}
 #times button[aria-pressed="true"]{background:var(--mustard)}
 #lock{position:absolute;inset:0;border-radius:18px;background:rgba(34,19,46,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 #lock p{margin:0;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:10px 16px;font-weight:800;font-size:19px;text-align:center}
-#buttons{display:flex;gap:10px;flex:none;padding-bottom:4px}
-#buttons button{flex:1;font-size:19px;min-height:56px;padding:0 10px}
+#buttons{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:12px;justify-content:center}
+#buttons button{flex:0 1 320px;font-size:19px;min-height:56px;padding:0 10px}
 #play{background:var(--mustard)}
 #deliver{background:#c2362b;color:#fff}
 #deliver:disabled{background:#cfc6d8;color:#3d3150}
@@ -90,6 +90,27 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 #strip img{height:94px;max-width:100%;object-fit:contain}
 #strip small{font-size:18px}
 #strip button[aria-pressed="true"]{background:var(--mustard);transform:translateY(-6px)}
+/* raf: ses parçaları ve film kareleri oyun ekranının önünde durur */
+#shelf{position:absolute;left:12px;right:12px;bottom:78px}
+#shelf #wave{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;height:92px;background:none;padding:0;min-height:0}
+#shelf #wave button{background:#3d2a5c;border:3px solid var(--ink);border-radius:10px;height:92px;min-height:0}
+#shelf #wave button.keep{background:#6d4ba6}
+#shelf #wave button.now{background:var(--coral)}
+#shelf #strip{background:none;border:0;padding:0;justify-content:center}
+#shelf #strip button{height:112px;max-width:150px}
+#shelf #strip img{height:78px}
+#monitor:has(#shelf #wave) #banner{bottom:180px}
+#monitor:has(#shelf #strip) #banner{bottom:200px}
+#monitor:has(#shelf #strip) #tapMe{top:auto;bottom:16px;transform:translateX(-50%)}
+/* ses ve film işlerinde sağ tarafta az denetim var: oyun penceresi büyür */
+@media (min-width:901px){#desk:has(#shelf:not([hidden])){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+/* dokunma alanı düğmelerin ve rafın üstünde biter */
+#monitor #screen{height:calc(100% - 76px)}
+#monitor:has(#shelf #wave) #screen{height:calc(100% - 176px)}
+#monitor:has(#shelf #strip) #screen{height:calc(100% - 196px)}
+@media (max-height:700px){#monitor #screen{height:calc(100% - 64px)}#monitor:has(#shelf #wave) #screen{height:calc(100% - 146px)}#monitor:has(#shelf #strip) #screen{height:calc(100% - 166px)}}
+#filmpane .tools-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#filmpane .tools-row button{white-space:nowrap}
 /* kart */
 #card{position:absolute;inset:0;overflow:auto;background:linear-gradient(rgba(34,19,46,.35),rgba(34,19,46,.55)),#22132e url(assets/studio.webp) center/cover;display:flex;z-index:80}
 #card>div{width:min(520px,94%);box-sizing:border-box;margin:auto;background:var(--cream);border:5px solid var(--ink);border-radius:26px;padding:22px 24px;text-align:center}
@@ -115,7 +136,13 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
  #buttons button{min-height:50px;font-size:17px}
  #soundpane,#filmpane{padding:8px 10px;gap:7px}
  .pane-title{font-size:18px}.pane-help{font-size:15px}
- #strip{padding:6px}#strip button{height:100px}#strip img{height:68px}
+ #shelf{bottom:66px}
+ #shelf #wave,#shelf #wave button{height:72px}
+ #shelf #strip button{height:92px}#shelf #strip img{height:60px}
+ #buttons{bottom:8px}
+ #banner{font-size:16px;bottom:64px}
+ #monitor:has(#shelf #wave) #banner{bottom:146px}
+ #monitor:has(#shelf #strip) #banner{bottom:166px}
 }
 @media (orientation:portrait){
  #desk{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}

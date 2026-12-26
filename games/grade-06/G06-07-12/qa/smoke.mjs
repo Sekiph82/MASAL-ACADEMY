@@ -37,7 +37,9 @@ for (const size of sizes) {
     let n = 0; for (let i = 0; i < 48; i++) for (let j = 0; j < 27; j++) n += layer((i + 0.5) * innerWidth / 48, (j + 0.5) * innerHeight / 27);
     return Math.round(100 * n / 1296);
   });
-  const shot = async (n) => { const w = await world(); if (w < 45) console.log(`ok? dünya %${w} @ ${size}-${n}`); await page.screenshot({ path: join(shots, `${size}-${n}.png`) }); };
+  const acts = () => page.evaluate(() => { let n = 0, inW = 0; for (const el of document.querySelectorAll('[data-ga-action]')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.visibility === 'hidden' || el.disabled) continue; n++; if (el instanceof SVGElement || el.closest('#monitor')) inW++; } return [n, inW]; });
+  const tally = [0, 0];
+  const shot = async (n) => { const w = await world(); if (w < 45) console.log(`ok? dünya %${w} @ ${size}-${n}`); const [a, b] = await acts(); tally[0] += a; tally[1] += b; await page.screenshot({ path: join(shots, `${size}-${n}.png`) }); };
   const st = () => page.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; return { key: s.done ? 'done' : R.keyOf(s), stage: s.stage, next: R.nextGood(s), prog: s.prog, err: s.fb?.err || null, done: s.done, li: s.li }; });
   const center = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return b && { x: b.x + Math.min(b.width / 2, 40), y: b.y + Math.min(b.height / 2, 22), box: b }; };
   const tap = async (id) => {
@@ -51,7 +53,7 @@ for (const size of sizes) {
     const t = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     await t('touchStart', a.x, a.y); for (let i = 1; i <= 14; i++) { await t('touchMove', a.x + (b.x - a.x) * i / 14, a.y + (b.y - a.y) * i / 14); await page.waitForTimeout(16); } await t('touchEnd'); await page.waitForTimeout(250);
   };
-  const screen = async () => { const c = await page.locator('#screen').boundingBox(); await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height * 0.72); };
+  const screen = async () => { const c = await page.locator('#screen').boundingBox(); await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height * 0.52); };
   const running = () => page.evaluate(() => window.__GA__.state().run);
   /** "Sen oyna": parmakla başlat, gerekiyorsa koşarken dokun, oynayış görülene kadar bekle. */
   const playRun = async (during) => {
@@ -124,6 +126,7 @@ for (const size of sizes) {
   check((await st()).prog.hat_tap?.[0]?.k === 'jump', `${size} fare tıklamasıyla blok seçili başlığa eklendi`);
   await page.locator('#play').focus(); await page.keyboard.press('Enter'); check(await running(), `${size} klavyeyle düğme çalışıyor`);
   await page.locator('#reset').click();
+  console.log(`dünyadaki eylem payı %${Math.round(100 * tally[1] / tally[0])}`);
   check(!outside.length, `${size} dış istek yok ${outside.join(' ')}`);
   check(!missing.length, `${size} eksik dosya yok ${missing.join(' ')}`);
   check(!errors.length, `${size} sayfa hatası/uyarısı yok ${errors.slice(0, 4).join(' | ')}`);

@@ -42,12 +42,13 @@ window.StudioView = (() => {
     const c = canvas.getContext('2d'), W = 960, H = 540, G = 440;
     c.setTransform(1, 0, 0, 1, 0, 0);
     scenery(c, canvas, o.cust);
-    c.translate(0, canvas.height - H);
+    const lift = o.lift || 0;
+    c.translate(0, canvas.height - H - lift);
     age = sim.n;
     // muhallebi çukuru ve zemin
     const gap = sim.gap;
     const slab = (x, w) => {
-      c.fillStyle = '#8a4b2f'; c.fillRect(x, G, w, H - G);
+      c.fillStyle = '#8a4b2f'; c.fillRect(x, G, w, H - G + lift);
       c.fillStyle = '#2fae66'; c.fillRect(x, G, w, 18);
       c.fillStyle = '#5fd18a'; for (let i = x + 12; i < x + w - 8; i += 34) { c.beginPath(); c.arc(i, G + 4, 9, Math.PI, 0); c.fill(); }
       c.fillStyle = '#6e3823'; for (let i = x + 20; i < x + w - 16; i += 70) { c.beginPath(); c.arc(i, G + 55 + (i % 3) * 8, 7, 0, 7); c.fill(); }
@@ -98,7 +99,7 @@ window.StudioView = (() => {
     }
     words(c);
     const END = { crate: 'PAT!', fell: 'ŞLOP!', blocked: 'TOK TOK?', left: 'Nereye?!', sockgone: 'Çorap kaçtı!', win: o.cheer ? o.say('ui.cheer') : o.say('ui.gotit') };
-    if (END[sim.end]) { c.textAlign = 'center'; c.font = `900 ${o.cheer ? 64 : 48}px sans-serif`; c.lineWidth = 11; c.strokeStyle = '#22132e'; c.strokeText(END[sim.end], 480, 180); c.fillStyle = sim.end === 'win' ? (o.cheer ? '#ffc43d' : '#fff6e6') : '#ff6b57'; c.fillText(END[sim.end], 480, 180); }
+    if (END[sim.end]) { c.textAlign = 'center'; c.font = `900 ${o.cheer ? 64 : 48}px sans-serif`; c.lineWidth = 11; c.strokeStyle = '#22132e'; const ey = Math.max(180, (o.top || 0) - (canvas.height - H - lift) + 56); c.strokeText(END[sim.end], 480, ey); c.fillStyle = sim.end === 'win' ? (o.cheer ? '#ffc43d' : '#fff6e6') : '#ff6b57'; c.fillText(END[sim.end], 480, ey); }
     if (o.finger && h) { c.font = '64px sans-serif'; c.textAlign = 'center'; c.fillText('👆', Math.min(900, h.x + 70), 330); }
   }
   function words(c) {
@@ -107,13 +108,15 @@ window.StudioView = (() => {
     for (const p of parts) { if (!reduce) p.y += p.vy; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
   }
   /** Film görevinde ekranın kendisi sinema: seçilen kare kendi manzarasında oynar. */
-  function film(canvas, frameName, label, cust) {
+  function film(canvas, frameName, label, cust, lift = 0, top = 0) {
     const c = canvas.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0); scenery(c, canvas, cust); c.translate(0, canvas.height - 540);
-    c.fillStyle = '#22132e'; c.beginPath(); c.roundRect(230, 110, 500, 370, 28); c.fill();
-    c.fillStyle = '#fff6e6'; c.beginPath(); c.roundRect(246, 126, 468, 338, 18); c.fill();
-    const i = img[frameName]; if (i?.naturalWidth) { const k = Math.min(420 / i.naturalWidth, 320 / i.naturalHeight); c.drawImage(i, 480 - i.naturalWidth * k / 2, 455 - i.naturalHeight * k, i.naturalWidth * k, i.naturalHeight * k); }
-    if (label) { c.fillStyle = '#22132e'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(label, 264, 162); }
+    c.setTransform(1, 0, 0, 1, 0, 0); scenery(c, canvas, cust); c.translate(0, canvas.height - 540 - lift);
+    // kart konuşma balonunun altında başlar
+    const y = Math.min(280, Math.max(110, top - (canvas.height - 540 - lift) + 8));
+    c.fillStyle = '#22132e'; c.beginPath(); c.roundRect(230, y, 500, 480 - y, 28); c.fill();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.roundRect(246, y + 16, 468, 448 - y, 18); c.fill();
+    const i = img[frameName]; if (i?.naturalWidth) { const k = Math.min(420 / i.naturalWidth, (430 - y) / i.naturalHeight); c.drawImage(i, 480 - i.naturalWidth * k / 2, 455 - i.naturalHeight * k, i.naturalWidth * k, i.naturalHeight * k); }
+    if (label) { c.fillStyle = '#22132e'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(label, 264, y + 52); }
     words(c);
   }
   return { ready, draw, film, events, word, clear: () => { parts = []; }, img };

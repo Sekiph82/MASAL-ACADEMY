@@ -1,8 +1,8 @@
 {
   "gameId": "G06-07-12",
-  "date": "2026-12-26T12:06:43.781Z",
+  "date": "2026-12-26T20:02:47.859Z",
   "seed": 1,
-  "runtimeMs": 16258,
+  "runtimeMs": 41958,
   "declares3D": false,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 45,
+    "steps": 87,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 5,
-    "WARN": 6,
+    "PASS": 6,
+    "WARN": 5,
     "FAIL": 0
   },
   "checks": [
@@ -35,7 +35,7 @@
       "status": "WARN",
       "reasons": [
         {
-          "msg": "G06-07-12-L03: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "msg": "G06-07-12-L03: yanlış cevap enjekte edilemedi (violate etiketli eylem yok)",
           "loc": "G06-07-12-L03"
         }
       ],
@@ -46,13 +46,8 @@
     {
       "id": 2,
       "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "G06-07-12-L03: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
-          "loc": "G06-07-12-L03"
-        }
-      ]
+      "status": "PASS",
+      "reasons": []
     },
     {
       "id": 3,
@@ -93,14 +88,14 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 18,
-        "skipped": 9,
+        "groups": 21,
+        "skipped": 12,
         "skippedSample": [
           "G06-07-12-L01:add-repeat/add-plank/add-jump/add-sound_boing=0,17,5,14",
           "G06-07-12-L01:add-repeat/add-plank/add-jump/add-sound_boing=0,17,5,14",
-          "G06-07-12-L02:son-4/son-5/son-6/son-7/son-8/son-9=-1,-1,-1,-1,-1,-1",
-          "G06-07-12-L03:sel-hat_tap/sel-hat_tap.0/sel-hat_always=0,5,0",
-          "G06-07-12-L03:add-if_ground/add-if_air/add-jump=0,0,5"
+          "G06-07-12-L01:sel-hat_star/sel-hat_star.0/sel-hat_star.1/sel-hat_star.2/sel-hat_always=0,41,28,14,0",
+          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling/add-score/add-remove_star=0,0,14,13,14",
+          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling/add-score/add-remove_star=0,0,14,13,14"
         ],
         "measured": 9,
         "longestRate": 0,

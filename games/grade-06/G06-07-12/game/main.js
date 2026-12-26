@@ -203,15 +203,19 @@
   // ------------------------------------------------------------ mini oyun ekranı
   // idle: ilk kare durur · ready: ilk dokunuşu bekler · yours: çocuk oynar · replay: müşteri oynar
   const canvas = $('stage');
+  let customer = false; // ekrandaki oynayış müşterinin mi (kutlama yalnız onun başarılı oynayışında)
+  // sahnenin önündeki parça rafı kadar oyun yukarı alınır
+  const lift = () => ((36 + ($('shelf').hidden ? 0 : $('shelf').offsetHeight + 8)) * 960) / (canvas.clientWidth || 960);
   let sim = null, mode = 'idle', tapping = null, tapNow = false, frame = 0, hold = 0, finger = 0, reel = null, noTap = false;
   const kind = () => R.task(S()).type;
+  const bubbleTop = () => ((($('bubble').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top) * 960) / (canvas.clientWidth || 960));
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     const want = Math.max(540, Math.round(960 * h / w)); if (canvas.height !== want) canvas.height = want;
   }
   function newSim(m) {
     const s = S(), key = R.keyOf(s), task = R.task(s);
-    mode = m; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
+    mode = m; customer = m === 'replay'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
     // ses görevinde kutusuz pistte turpu sen zıplatır, kendi kestiğin sesi duyarsın
     if (task.type === 'code') sim = R.makeSim(key, m === 'replay' ? s.delivery.prog : s.prog);
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
@@ -223,7 +227,7 @@
     const s = S();
     $('banner').textContent = mode === 'replay' ? t('ui.playing', { name: t(`cust.${custOf()}`) })
       : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' ? t('ui.idle') : '')
-      : noTap ? t('ui.tapWhileRunning') : sim?.end ? t('ui.again') : '';
+      : noTap ? t('ui.tapWhileRunning') : sim?.end && s.stage === 'work' ? t('ui.again') : '';
   }
   /** Çocuk oynayışını gördü: hata yakalandı ya da onarım denendi. */
   function sawIt() { if (step('seen')) SFX.plank(); }
@@ -245,7 +249,7 @@
       }
       if (sim.end) banner();
     } else if (sim.end && mode === 'replay') { if (++hold > 24) verdict(); }
-    V.draw(canvas, sim, frame, { cust: custOf(), say: t, finger: mode === 'replay' && finger-- > 0, cheer: mode === 'replay' && !!s.delivery && !s.delivery.err });
+    V.draw(canvas, sim, frame, { cust: custOf(), say: t, lift: lift(), top: bubbleTop(), finger: mode === 'replay' && finger-- > 0, cheer: customer && !!s.delivery && !s.delivery.err });
   }
   function filmTick() {
     const s = S(), list = reel?.list || s.film;
@@ -255,7 +259,7 @@
       if (i >= list.length * reel.loops) { const end = reel.done; reel = null; i = 0; mode = 'idle'; banner(); end(); }
     }
     const at = list.length ? i % list.length : 0;
-    V.film(canvas, list[at] === 'keci' ? 'rifki-no' : list[at] || 'f1', `${reel ? '▶ ' : ''}${at + 1}/${list.length}`, custOf());
+    V.film(canvas, list[at] === 'keci' ? 'rifki-no' : list[at] || 'f1', `${reel ? '▶ ' : ''}${at + 1}/${list.length}`, custOf(), lift(), bubbleTop());
   }
   function startRun() {
     if (S().stage === 'work' && !S().run && !step('play')) return false;
@@ -289,18 +293,18 @@
     const s = S(), task = R.task(s); const [a, z] = s.trim, run = sim;
     for (let i = a, at = 0; i < z; i++, at++) setTimeout(() => {
       if (sim !== run) return;
-      $('soundpane').querySelectorAll('#wave button').forEach((b, j) => b.classList.toggle('now', j === i));
+      $('shelf').querySelectorAll('#wave button').forEach((b, j) => b.classList.toggle('now', j === i));
       const piece = task.clip[i], head = i === a || task.clip[i - 1] !== piece;
       if (head && piece === 'boing') SFX.boing();
       if (head && piece === 'oksuruk') SFX.cough();
       if (head && run.hero) V.word(run.hero.x + 40, run.hero.y - 130, { sus: '…', boing: '♪ BOİNG', oksuruk: 'ÖHÖ!' }[piece], piece === 'oksuruk' ? '#ff6b57' : '#fff6e6');
     }, at * 160);
-    setTimeout(() => $('soundpane').querySelectorAll('#wave button').forEach((b) => b.classList.remove('now')), (z - a) * 160 + 120);
+    setTimeout(() => $('shelf').querySelectorAll('#wave button').forEach((b) => b.classList.remove('now')), (z - a) * 160 + 120);
   }
   let tool = 'a', soundSig = '';
   function soundView(s) {
     const pane = $('soundpane'), task = R.task(s), [a, z] = s.trim;
-    const sig = `${a},${z},${tool},${s.stage},${s.found}`; if (sig === soundSig && pane.childElementCount) return; soundSig = sig;
+    const sig = `${a},${z},${tool},${s.stage},${s.found}`; if (sig === soundSig && pane.childElementCount && $('shelf').childElementCount) return; soundSig = sig;
     const toolBtn = (k, key) => { const b = h('button', { type: 'button', 'aria-pressed': String(tool === k) }, `✂ ${t(key)}`); press(b, () => { tool = k; soundView(S()); }); return b; };
     const wave = h('div', { id: 'wave' });
     task.clip.forEach((piece, i) => {
@@ -310,7 +314,8 @@
       press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } });
       wave.append(b);
     });
-    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.wave')), h('p', { class: 'pane-help' }, t('ui.trimHelp')), h('div', { class: 'tools-row' }, toolBtn('a', 'ui.startCut'), toolBtn('z', 'ui.endCut')), wave);
+    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.wave')), h('p', { class: 'pane-help' }, t('ui.trimHelp')), h('div', { class: 'tools-row' }, toolBtn('a', 'ui.startCut'), toolBtn('z', 'ui.endCut')));
+    $('shelf').replaceChildren(wave);
   }
 
   // ------------------------------------------------------------ film şeridi (film oyun ekranında oynar)
@@ -318,14 +323,15 @@
   const frameSrc = (f) => `assets/${f === 'keci' ? 'rifki-no' : f}.webp`;
   function filmView(s) {
     const pane = $('filmpane');
-    const sig = JSON.stringify([s.film, s.sel, s.cut.length, s.stage, s.found]); if (sig === filmSig && pane.childElementCount) return; filmSig = sig;
+    const sig = JSON.stringify([s.film, s.sel, s.cut.length, s.stage, s.found]); if (sig === filmSig && pane.childElementCount && $('shelf').childElementCount) return; filmSig = sig;
     const strip = h('div', { id: 'strip' });
     s.film.forEach((f, i) => {
       const b = h('button', { type: 'button', 'data-ga-action': s.found ? `kare-${i}` : null, 'aria-pressed': String(s.sel === i) }, h('img', { src: frameSrc(f), alt: '' }), h('small', {}, t('ui.frame', { n: i + 1 })));
       press(b, () => step(`kare-${i}`)); strip.append(b);
     });
     const act = (id, key) => { const legal = K.api.legalActions().some((a) => a.id === id); const b = h('button', { type: 'button', 'data-ga-action': id }, t(key)); b.disabled = !legal; press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
-    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.strip')), strip,
+    $('shelf').replaceChildren(strip);
+    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.strip')),
       h('div', { class: 'tools-row' }, act('sola', 'ui.left'), act('saga', 'ui.right'), act('kes', 'ui.cut'), act('geri', 'ui.restore')), h('p', { class: 'pane-help' }, t('ui.filmHelp')));
   }
 
@@ -365,7 +371,8 @@
     const task = R.task(s), key = R.keyOf(s), legal = new Set(K.api.legalActions().map((a) => a.id));
     const sig = `${s.li}.${key}.${s.visit[s.li] || 0}`;
     const fresh = sig !== taskSig;
-    if (fresh) { taskSig = sig; soundSig = filmSig = ''; tool = 'a'; waiting = false; }
+    if (fresh) { taskSig = sig; soundSig = filmSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); }
+    $('shelf').hidden = task.type === 'code';
     $('codepane').hidden = task.type !== 'code';
     $('soundpane').hidden = task.type !== 'trim';
     $('filmpane').hidden = task.type !== 'film';
@@ -424,7 +431,7 @@
     const el = $('card');
     const open = !waiting && (s.stage === 'end' || !!s.done);
     // bölüm kartı açıkken altındaki araçlar görünmez (dokunulamaz, okunmaz)
-    for (const id of ['bar', 'tools', 'buttons']) $(id).style.visibility = open ? 'hidden' : '';
+    for (const id of ['bar', 'tools', 'buttons', 'shelf']) $(id).style.visibility = open ? 'hidden' : '';
     const sig = open ? JSON.stringify([s.li, s.done, s.mastered]) : '';
     el.hidden = !open;
     if (!open || el.dataset.sig === sig) { el.dataset.sig = sig; return; }

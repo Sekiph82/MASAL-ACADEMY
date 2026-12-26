@@ -14,6 +14,12 @@
     <div id="monitor" data-ga-world data-ga-art-stage>
       <canvas id="stage" width="960" height="960" aria-label="Mini oyun ekranı"></canvas>
       <button type="button" id="screen" aria-label="Oyun ekranına dokun"><span id="tapMe" data-i18n="ui.playMe" hidden></span></button>
+      <div id="shelf" hidden></div>
+      <div id="buttons">
+        <button type="button" id="play" data-ga-action="play"></button>
+        <button type="button" id="deliver" data-ga-action="teslim" data-i18n="ui.deliver"></button>
+        <button type="button" id="next" data-ga-action="next" hidden></button>
+      </div>
       <div id="client">
         <img id="face" alt="">
         <div id="bubble">
@@ -49,12 +55,7 @@
       </div>
       <div id="soundpane" hidden></div>
       <div id="filmpane" hidden></div>
-      <div id="lock" hidden><p data-i18n="ui.lockTag"></p></div>
-    </div>
-    <div id="buttons">
-      <button type="button" id="play" data-ga-action="play"></button>
-      <button type="button" id="deliver" data-ga-action="teslim" data-i18n="ui.deliver"></button>
-      <button type="button" id="next" data-ga-action="next" hidden></button>
+      <div id="lock" hidden></div>
     </div>
     <section id="card" hidden></section>
   </section>
