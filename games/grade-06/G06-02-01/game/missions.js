@@ -105,6 +105,7 @@
    if(q.kind==='model')Object.assign(m,{model:freshModel(q),verb:'swap'});
    if(q.kind==='venn')Object.assign(m,{place:{},names:q.mode==='place'?[q.a,q.b]:['','']});
    if(q.kind==='mystery')Object.assign(m,{reads:[],out:[],arm:null});
+   if(q.kind==='route')Object.assign(m,{drops:[]});
    return m;
  }
  // Seçilebilecek görevler: önce hiç görülmeyenler. İlk gelişte sabit ve kolay görevle başlanır.
@@ -138,8 +139,9 @@
      else{if(m.reads.length<q.scans)out.push(...tools(q,m).map(t=>'scan-'+t));out.push(...ALL.map(i=>'out-'+i),'send');
        if(m.reads.length>=q.scans&&suspects(m).length>1)out.push('again');}
    }
-   // Kural avı ve İki alanda ipucu kayıt defteridir (rules.js).
-   if(m.k===1&&!m.help&&q.kind!=='refute'&&q.kind!=='venn')out.push('hint');
+   if(q.kind==='route'){out.push(...ALL.filter(i=>!m.drops.includes(i)).map(i=>'drop-'+i));if(m.drops.length)out.push('undo');}
+   // Kural avı, İki alan ve Kargo seferinde ipucu kayıt defteridir (rules.js).
+   if(m.k===1&&!m.help&&!['refute','venn','route'].includes(q.kind))out.push('hint');
    return out;
  }
  // Yanıtı denetler. Dönen değer: {code, stepId, response} ya da denetim yoksa null.
@@ -208,6 +210,17 @@
      }
      return null;
    }
+   if(q.kind==='route'){
+     if(k==='undo'){m.drops.pop();m.msg=null;return null;}
+     m.drops.push(+arg);
+     const left=q.answer.length-m.drops.length;
+     if(left){m.msg={k:'c-next',n:left};return null;}
+     const got=m.drops.slice(),response=got.join('.'),p=got.find(i=>!q.answer.includes(i));
+     const ok=p===undefined&&(!q.ordered||got.every((v,i)=>v===q.answer[i]));
+     if(ok)return verdict(null,'cargo',response,{k:'c-done',got});
+     m.drops=[];
+     return verdict('E_ROUTE','cargo',response,p===undefined?{k:'c-order',got}:{k:'c-wrong',got,p});
+   }
    // Kayıp sonda
    if(k.startsWith('scan-')){
      if(m.arm){m.arm=null;return null;}
@@ -255,6 +268,10 @@
      const answer=[q.a,q.b];
      const bad=m.names.findIndex((n,i)=>n&&n!==answer[i]);if(bad>=0)return 'clear-'+bad;
      const empty=m.names.indexOf('');return empty<0?'lock':'name-'+answer[empty];
+   }
+   if(q.kind==='route'){
+     const off=m.drops.some((v,i)=>q.ordered?v!==q.answer[i]:!q.answer.includes(v));
+     return off?'undo':'drop-'+(q.ordered?q.answer[m.drops.length]:q.answer.find(i=>!m.drops.includes(i)));
    }
    const left=suspects(m);
    if(left.length>1){

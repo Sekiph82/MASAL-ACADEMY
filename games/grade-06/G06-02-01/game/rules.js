@@ -39,11 +39,13 @@
    s.round=[]; begin(s);emit(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},review:{},shaky:{},events:[],records:[],network:[],log:[],find:null};
+   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},review:{},shaky:{},ov:2,events:[],records:[],network:[],log:[],find:null};
    enter(s,0);return s;
  }
  // Eski (7 bölümlük) kayıt: ulaşılan yere kadarki her bölüm, aradaki yeni bölümlerle birlikte açılır.
  function upgrade(s){
+   // 11 bölümlük kayıt: Kargo seferi oyun sırasında İki alandan sonraya (7. konum) girdi; ulaşılan yer kaymasın.
+   if(s.ov!==2){if(s.far>=7)s.far++;s.ov=2;}
    s.seen??=[];s.passed??={};s.review??={};s.shaky??={};s.m??=null;
    s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
    return s;
@@ -140,11 +142,11 @@
    const good=s.round.filter(r=>r.clean).length;
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,tasksCorrect:good,tasksIndependentCorrect:s.round.filter(r=>r.independent).length});
    // Defteri ilk iki görevde açan çocuk en çok 2 temiz toplar; son iki görev ipucusuz doğruysa yineletilmez.
-   const late=['refute','venn'].includes(level(s).kind)&&s.round.length===4&&s.round[2].clean&&s.round[3].clean;
+   const late=['refute','venn','route'].includes(level(s).kind)&&s.round.length===4&&s.round[2].clean&&s.round[3].clean;
    leave(s,good>=3||late);
  }
  // Kayıt defteri Kural avı ile İki alanda bir ipucudur: ilk iki görevde açılır ve açmak kaydedilir.
- const logHint=s=>!!s.m&&!s.m.solved&&!s.m.help&&s.m.k<=1&&['refute','venn'].includes(X.byId(s.m.id).kind);
+ const logHint=s=>!!s.m&&!s.m.solved&&!s.m.help&&s.m.k<=1&&['refute','venn','route'].includes(X.byId(s.m.id).kind);
  function apply(s,a){
    const k=a.id,q=task(s);
    s.events=[];

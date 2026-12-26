@@ -154,7 +154,7 @@
     {
       "id": "G06-02-01-L11",
       "kind": "practice",
-      "intendedDifficulty": 4,
+      "intendedDifficulty": 5,
       "rules": [
         "K1",
         "K2",
@@ -164,6 +164,21 @@
         "Kayıp sonda"
       ],
       "goal": "Sondamız bilinmeyen bir gezegenin yanından sinyal veriyor. En çok 4 ölçüm yap, uymayan gezegenleri ele, tek şüpheli kalınca sondayı geri çağır.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-01-L12",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Kargo seferi"
+      ],
+      "goal": "Dünya’nın yörüngede hemen iki yanındaki iki gezegene birer sandık bırak.",
       "minutes": 4
     }
   ]

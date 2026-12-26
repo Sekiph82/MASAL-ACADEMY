@@ -33,7 +33,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -53,7 +54,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -73,7 +75,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -94,7 +97,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -115,7 +119,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -136,7 +141,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -157,7 +163,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -177,7 +184,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -197,7 +205,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -217,7 +226,8 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
       ]
     },
     {
@@ -237,7 +247,29 @@
         "E_RULE",
         "E_MODEL",
         "E_GROUP",
-        "E_CLUE"
+        "E_CLUE",
+        "E_ROUTE"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L12",
+      "title": "Kargo seferi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE",
+        "E_ROUTE"
       ]
     }
   ],
@@ -251,7 +283,8 @@
     "E_RULE": "G06-02-01-L08",
     "E_MODEL": "G06-02-01-L09",
     "E_GROUP": "G06-02-01-L10",
-    "E_CLUE": "G06-02-01-L11"
+    "E_CLUE": "G06-02-01-L11",
+    "E_ROUTE": "G06-02-01-L12"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

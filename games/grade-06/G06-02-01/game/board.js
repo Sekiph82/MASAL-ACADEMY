@@ -1,7 +1,7 @@
 // Yeni bölümlerin sahnesi: gezegenleri 3B olarak yerleştirir, üstüne dokunulacak düğmeleri koyar.
 (() => {
  'use strict';
- window.ORBIT_BOARD=({R,t,$,node,button,reduced,still})=>{
+ window.ORBIT_BOARD=({R,t,$,node,button,reduced,still,act})=>{
    const X=window.ORBIT_MISSIONS,P=R.planets,N=X.NAMES,world=$('world'),hot=$('hot');
    const MINI=[.18,.265,.285,.215,.52,.43,.37,.345];
    const BODY={sun:{tex:'sun',rel:.62},pluto:{tex:'mercury',rel:.14},moonball:{tex:'moonball',rel:.14}};
@@ -260,7 +260,61 @@
        body('p'+i,N[i],x,y,d,{ring:i===5?'big':null,dim:out&&!m.arm});
      });
    }
-   const painters={refute,model,venn,mystery};
+   // Kargo seferi: gemiyi parmakla sürükleyip gezegenin üstünde bırakmak sandığı oraya indirir (dokunmak da olur).
+   function route(s,q){
+     const m=s.m,H=h-(h<620?86:112),base=Math.min(H*.2,w*.1),sd=base*1.3,sx=Math.max(w*.065,sd/2+8),sy=H*.53;
+     const xs=[.215,.30,.385,.47,.625,.73,.84,.93];
+     const spots=xs.map((x,i)=>({i,x:w*x,y:H*(i%2?.70:.44),d:size(N[i],base,30)}));
+     for(const p of spots)shape('circle',{cx:sx,cy:sy,r:Math.hypot(p.x-sx,p.y-sy),class:'orbit'});
+     const beltX=w*(xs[3]+xs[4])/2,beltR=Math.hypot(beltX-sx,H*.57-sy);
+     for(let k=0;k<70;k++){const a=(k/69-.5)*Math.min(2.2,H*1.05/beltR),r=beltR+((k*37)%17-8);
+       shape('circle',{cx:sx+r*Math.cos(a),cy:sy+r*Math.sin(a),r:1.6+(k*13)%4,class:'rock'});}
+     words(beltX,H*.95,t('belt-name'),'cap rocks');
+     body('center','sun',sx,sy,sd);
+     const sunName=node(hot,'div',t('sun'),'spot orbit-sun');sunName.style.left=sx+'px';sunName.style.top=sy+'px';
+     words(w*.66,h-34,t('notScale'),'cap');
+     words(w*.66,h-12,t('moonLegend'),'cap');
+     const gun=place(w*.075,h-6),dock={...gun};
+     const park=p=>({x:p.x-6,y:p.y-p.d/2-crew.size*.45});
+     for(const p of spots){
+       const n=m.drops.indexOf(p.i),can=!m.solved&&n<0;
+       const el=spot(can?'drop-'+p.i:null,p.x,p.y,p.d,name(p.i),{cls:m.solved&&n>=0?'proof':n>=0?'set':'',max:w*.1});
+       if(can)el.setAttribute('aria-label',t('dropOn',{p:name(p.i)}));
+       body('p'+p.i,N[p.i],p.x,p.y,p.d,{ring:p.i===5?'big':p.i>3?'faint':null});
+       if(p.i>1)body('m'+p.i,'moonball',p.x+p.d*(p.i===5?.5:.56)+7,p.y-p.d*.46-4,Math.max(11,base*.11));
+       if(n>=0){const mark=node(hot,'div',String(n+1),'crate-mark');mark.style.left=p.x-p.d/2-6+'px';mark.style.top=p.y-p.d/2-6+'px';}
+     }
+     const path=[dock,...m.drops.map(i=>park(spots[i]))];
+     if(path.length>1){shape('polyline',{points:path.map(p=>p.x+','+p.y).join(' '),class:'trail'});Object.assign(crew.ship,path[path.length-1]);}
+     const load=node(hot,'div','','cargo');node(load,'span',t('cargo'));
+     q.answer.forEach((_,k)=>node(load,'b',m.drops[k]!==undefined?(k+1)+' · '+name(m.drops[k]):String(k+1),m.drops[k]!==undefined?'gone':''));
+     if(!m.solved)handle(spots);
+   }
+   function handle(spots){
+     const grip=node(hot,'div','','ship-grip'),home={...crew.ship};
+     const at=p=>{grip.style.left=p.x+'px';grip.style.top=p.y+'px';};at(home);
+     let line=null,ring=null,over=null;
+     const point=e=>{const b=world.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
+     const fly=p=>{Object.assign(crew.ship,p);view?.board(items,crew);const flatShip=hot.querySelector('.crew-flat');if(flatShip){flatShip.style.left=p.x+'px';flatShip.style.top=p.y+'px';}};
+     const under=p=>spots.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=Math.max(o.d/2+18,34)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+     const end=()=>{line?.remove();ring?.remove();line=ring=null;};
+     grip.addEventListener('pointerdown',e=>{
+       e.preventDefault();grip.setPointerCapture(e.pointerId);end();
+       line=shape('line',{x1:home.x,y1:home.y,x2:home.x,y2:home.y,class:'trail live'});
+       ring=shape('circle',{cx:-99,cy:-99,r:0,class:'aim'});
+     });
+     grip.addEventListener('pointermove',e=>{
+       if(!line)return;const p=point(e);at(p);fly(p);line.setAttribute('x2',p.x);line.setAttribute('y2',p.y);
+       over=under(p);for(const [k,v] of Object.entries(over?{cx:over.x,cy:over.y,r:over.d/2+11}:{cx:-99,cy:-99,r:0}))ring.setAttribute(k,v);
+     });
+     const drop=e=>{
+       if(!line)return;const target=e.type==='pointerup'?under(point(e)):null;end();
+       if(target&&!grip.dataset.done&&document.querySelector('[data-ga-action="drop-'+target.i+'"]')){act('drop-'+target.i);return;}
+       at(home);fly(home);
+     };
+     grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);
+   }
+   const painters={refute,model,venn,mystery,route};
    function clear(){stop();items=[];crew=null;view?.board([],null);svg.remove();document.body.removeAttribute('data-mission');}
    function render(s,shownView){
      const q=X.byId(s.m.id);stop();items=[];flat=!shownView;
@@ -298,6 +352,13 @@
        if(s.hint)return t('coach-'+q.kind+(q.mode==='label'?'-label':''));
        return t('idle-'+q.kind+(q.mode==='label'?'-label':''));
      }
+     if(v.k.startsWith('c-')){
+       if(v.k==='c-next')return t(v.k,{n:v.n});
+       const list=v.got.map(name).join(', ');
+       if(v.k==='c-done')return t(v.k,{list,need:q.need});
+       if(v.k==='c-order')return t(v.k,{list,need:q.need});
+       return t(v.k,{list,need:q.need,facts:q.about.map(a=>cargoFact(v.p,a)).join(' ')});
+     }
      const who=c=>q.who&&c;
      if(v.k==='r-broke')return t(v.k,{fact:t('is-'+v.who,fill(v.p)),but:t('not-'+v.must,fill(v.p))});
      if(v.k==='r-fits')return t(v.k,{fact:t('is-'+who(v.who),fill(v.p)),also:t('is-'+v.must,fill(v.p))});
@@ -313,6 +374,15 @@
      if(v.k==='q-contradict')return t(v.k,{p:name(v.p),read:readText(v.read)});
      if(v.k==='q-found'||v.k==='q-weak')return t(v.k,{p:name(v.p)});
      return t(v.k,{n:v.n});
+   }
+   // Yanlış durağın görevle ilgili gerçek bilgisi (veriden üretilir).
+   const BYSIZE=[...Array(8).keys()].sort((a,b)=>P[a].diameter-P[b].diameter);
+   function cargoFact(p,a){
+     if(a==='order')return t('f-order',{p:name(p),n:p+1});
+     if(a==='size')return t('f-size',{p:name(p),n:BYSIZE.indexOf(p)+1});
+     if(a==='type')return t(P[p].surface==='Karasal'?'f-rocky':'f-gas',{p:name(p)});
+     if(a==='moon')return t(P[p].moon==='Uydulu'?'f-moon':'f-nomoon',{p:name(p)});
+     return t(P[p].ring==='Halkalı'?'f-ring':'f-noring',{p:name(p)});
    }
    const fill=i=>({p:name(i),q:i?name(i-1):''});
    const fact=(i,c)=>t((X.has(i,c)?'is-':'not-')+c,fill(i));

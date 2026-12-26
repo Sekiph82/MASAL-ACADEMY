@@ -58,8 +58,8 @@
    distance:'<circle cx="9" cy="20" r="5"/><path d="M9 8v3M9 29v3M18 14a9 9 0 0 1 0 12M24 10a15 15 0 0 1 0 20M30 6a21 21 0 0 1 0 28"/>',
    size:'<circle cx="20" cy="17" r="10"/><path d="M6 6v29M34 6v29M6 31h28M10 28l-4 3 4 3M30 28l4 3-4 3"/>'};
  window.ORBIT_ICONS=Object.fromEntries(Object.entries(ICONS).map(([k,d])=>[k,'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>']));
- const board=window.ORBIT_BOARD({R,t,$,node,button,reduced,still:()=>paused});
- const pos=i=>R.ORDER.indexOf(i)+1;
+ const board=window.ORBIT_BOARD({R,t,$,node,button,reduced,still:()=>paused,act});
+ const pos=i=>R.ORDER.indexOf(i)+1,LOGGED=['refute','venn','route'];
  function reasonFor(s){
    if(s.sensor!==R.task(s).metric)return t('E_METHOD')+' '+t('what-'+s.sensor);
    const c=R.clue(s);if(!c)return t(s.err);
@@ -238,9 +238,9 @@
    $('center').hidden=paper||!view||!!mission;
    if(mission){
      const good=s.round.filter(r=>r.clean).length;
-     if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t(q.kind==='refute'||q.kind==='venn'?'cleanCount-log':'cleanCount',{n:good}),'tally');
+     if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t(LOGGED.includes(q.kind)?'cleanCount-log':'cleanCount',{n:good}),'tally');
      // Kayıt defteri: Kural avı ve İki alanda ilk iki görevde ipucu (açmak kaydedilir); Kayıp sondada görevin verisi.
-     const probe=q.kind==='mystery',hinted=q.kind==='refute'||q.kind==='venn';
+     const probe=q.kind==='mystery',hinted=LOGGED.includes(q.kind);
      if(!s.m.solved&&(probe||hinted&&(s.m.k<=1||s.m.help))){
        const unused=hinted&&!s.m.help,cls=s.m.wrong?'call':'';
        const b=unused?button($('work'),'log',t('hintLog'),cls):node($('work'),'button',t('logbook'),cls);
@@ -252,9 +252,9 @@
    for(const {id} of api.legalActions()){
      if(id==='listen'){button($('listen'),id,t(id));continue;}
      if(mission){
-       if(!['next','hint','fire','holds','sound','lock','send','again'].includes(id)&&!id.startsWith('name-'))continue;
-       const label=id.startsWith('name-')?t('crit-'+id.slice(5)):t(id==='hint'&&(q.kind==='refute'||q.kind==='venn')?'hintLog':id);
-       button(id==='hint'?work:$('helm'),id,label,id==='hint'?'':id==='holds'||id.startsWith('name-')?'plain':'prime');continue;
+       if(!['next','hint','fire','holds','sound','lock','send','again','undo'].includes(id)&&!id.startsWith('name-'))continue;
+       const label=id.startsWith('name-')?t('crit-'+id.slice(5)):t(id==='hint'&&LOGGED.includes(q.kind)?'hintLog':id==='next'&&q.kind==='route'?'next-route':id);
+       button(id==='hint'?work:$('helm'),id,label,id==='hint'?'':id==='holds'||id==='undo'||id.startsWith('name-')?'plain':'prime');continue;
      }
      if(id.startsWith('body-')||id.startsWith('tool-'))continue;
      const key=id==='confirm'&&!s.li?'gotIt':id==='confirm'&&paper?'submit':id==='next'&&paper?(s.ti+1===s.queue.length?'finish':'examNext'):id;

@@ -83,6 +83,16 @@
       "outcomeIds": [
         "G6-FEN-1"
       ]
+    },
+    {
+      "id": "G06-02-01-L12",
+      "phase": "partial",
+      "title": "Kargo seferi",
+      "n": 12,
+      "kind": "route",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
     }
   ],
   "planets": [
@@ -193,7 +203,8 @@
     "E_RULE": 8,
     "E_MODEL": 9,
     "E_GROUP": 10,
-    "E_CLUE": 11
+    "E_CLUE": 11,
+    "E_ROUTE": 12
   },
   "tasks": [
     {
@@ -979,6 +990,7 @@
     4,
     9,
     10,
+    12,
     5,
     11,
     6,
@@ -2337,6 +2349,259 @@
         "G6-FEN-1"
       ],
       "goal": "Sondamız bilinmeyen bir gezegenin yanından sinyal veriyor. En çok 4 ölçüm yap, uymayan gezegenleri ele, tek şüpheli kalınca sondayı geri çağır."
+    },
+    {
+      "id": "UK-1201",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Dünya’nın yörüngede hemen iki yanındaki iki gezegene birer sandık bırak.",
+      "answer": [
+        1,
+        3
+      ],
+      "ordered": false,
+      "need": "Dünya’nın iki yörünge komşusu",
+      "about": [
+        "order"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1202",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Asteroit kuşağının hemen iki yanındaki gezegenlere sandık bırak. Önce Güneş tarafındakine uğra.",
+      "answer": [
+        3,
+        4
+      ],
+      "ordered": true,
+      "need": "kuşağın iki yanındaki gezegenler, önce Güneş tarafındaki",
+      "about": [
+        "order"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1203",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Güneş’ten dışarı doğru giderken karşılaştığın ilk uydulu gezegene, sonra ilk halkalı gezegene sandık bırak.",
+      "answer": [
+        2,
+        4
+      ],
+      "ordered": true,
+      "need": "dışarı doğru ilk uydulu gezegen, sonra ilk halkalı gezegen",
+      "about": [
+        "order",
+        "moon",
+        "ring"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1204",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Doğal uydusu olmayan iki gezegene sandık bırak. Önce Güneş’ten uzak olanına uğra.",
+      "answer": [
+        1,
+        0
+      ],
+      "ordered": true,
+      "need": "uydusuz iki gezegen, önce Güneş’ten uzak olan",
+      "about": [
+        "order",
+        "moon"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1205",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Önce karasal gezegenlerin en büyüğüne, sonra gazsal gezegenlerin en küçüğüne sandık bırak.",
+      "answer": [
+        2,
+        7
+      ],
+      "ordered": true,
+      "need": "en büyük karasal gezegen, sonra en küçük gazsal gezegen",
+      "about": [
+        "type",
+        "size"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1206",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Önce Dünya’dan küçük olup doğal uydusu bulunan gezegene, sonra Dünya’dan büyük olup Güneş’e en uzak gezegene sandık bırak.",
+      "answer": [
+        3,
+        7
+      ],
+      "ordered": true,
+      "need": "Dünya’dan küçük uydulu gezegen, sonra Dünya’dan büyük en uzak gezegen",
+      "about": [
+        "order",
+        "size",
+        "moon"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1207",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Satürn’ün yörüngede iki yanındaki gezegenlere sandık bırak. Önce büyük olanına uğra.",
+      "answer": [
+        4,
+        6
+      ],
+      "ordered": true,
+      "need": "Satürn’ün iki yörünge komşusu, önce büyük olan",
+      "about": [
+        "order",
+        "size"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1208",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Sistemdeki en küçük iki gezegene sandık bırak. Önce en küçüğüne uğra.",
+      "answer": [
+        0,
+        3
+      ],
+      "ordered": true,
+      "need": "en küçük iki gezegen, önce en küçüğü",
+      "about": [
+        "size"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1209",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Güneş’e en uzak üç halkalı gezegene, dıştan içe doğru sandık bırak.",
+      "answer": [
+        7,
+        6,
+        5
+      ],
+      "ordered": true,
+      "need": "en uzak üç halkalı gezegen, dıştan içe",
+      "about": [
+        "order",
+        "ring"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1210",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Asteroit kuşağının Güneş tarafında kalan ve doğal uydusu olan bütün gezegenlere sandık bırak.",
+      "answer": [
+        2,
+        3
+      ],
+      "ordered": false,
+      "need": "kuşağın Güneş tarafındaki uydulu gezegenler",
+      "about": [
+        "order",
+        "moon"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1211",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Dünya’dan küçük bütün gezegenlere, Güneş’e yakından uzağa doğru sandık bırak.",
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "ordered": true,
+      "need": "Dünya’dan küçük gezegenler, içten dışa",
+      "about": [
+        "order",
+        "size"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
+    },
+    {
+      "id": "UK-1212",
+      "levelId": "G06-02-01-L12",
+      "kind": "route",
+      "source": "original_design",
+      "title": "Sefer",
+      "goal": "Güneş’ten dışarı doğru ilk gazsal gezegene sandık bırak, sonra dönüp Güneş’e en yakın gezegene uğra.",
+      "answer": [
+        4,
+        0
+      ],
+      "ordered": true,
+      "need": "ilk gazsal gezegen, sonra Güneş’e en yakın gezegen",
+      "about": [
+        "order",
+        "type"
+      ],
+      "outcomeIds": [
+        "G6-FEN-1"
+      ]
     }
   ]
 }
