@@ -157,7 +157,7 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
     const need = (k: string, pins: string[]) => { expect(tr[k], k).toBeTruthy(); for (const v of tr[k].match(/\{(\w+)\}/g) ?? []) if (!['{n}', '{m}', '{s}', '{a}', '{b}', '{v}', '{name}'].includes(v)) expect(pins, k + v).toContain(v.slice(1, -1)); };
     for (const j of JOBS) { const k = 'j.' + j.id; need(k + '.ask', j.pins); need('j.how.' + j.job, j.pins); need('j.hint.' + j.job, j.pins);
       if (j.job === 'defter') { for (const c of j.tok) need('j.claim.' + j.claims[c][0], []); for (const x of ['m', 'sea.yes', 'sea.no', 'river.yes', 'river.no', 'true', 'false', 'first']) need('j.claim.' + x, []); continue; }
-      need(k + '.ok', j.pins);
+      if (j.job !== 'bulut') need(k + '.ok', j.pins); // bulut bölümünde doğru cevabın cümlesi modelden kurulur
       if (j.job === 'bulut') { for (const tok of j.tok) need('j.tok.' + tok, j.pins); continue; } // yanlışın nedeni yerin durumundan seçilir (14. bölüm testleri)
       if (j.job === 'rota' || j.job === 'akarsu' || j.job === 'kervan') need(k + '.no', j.pins);
       for (const tok of j.tok) { need('j.tok.' + tok, j.pins);
@@ -366,6 +366,8 @@ describe('Coğrafya Kâşifi: akarsu boyunca yol', () => {
       'j.u8.ask': () => { north('u8')(); expect(x(1, 'bdag')).toBeLessThan(x(1, 'delta') - 100); },
       'j.e7.ask': north('e7'),
       'j.e7.ok': () => { const river = land.WORLDS[1].rivers[0].line; expect(river[0][1], 'akarsu güneyden gelir').toBeGreaterThan(river.at(-1)[1]); expect(z(1, 'ic')).toBeGreaterThan(z(1, 'vadi')); },
+      // bulut bölümü: cümledeki yön görevin rüzgârıdır; kuzey kıyısında deniz kuzeydedir
+      'j.c2.ask': () => expect(job('c2').wind).toBe('bati'), 'j.c3.ask': north('c3'), 'j.c6.ask': () => expect(job('c6').wind).toBe('bati'), 'j.c7.ask': () => expect(job('c7').wind).toBe('bati'), 'j.c10.ask': () => expect(job('c10').wind).toBe('bati'),
       'j.e8.ask': () => expect(z(0, 'kuzey')).toBeLessThan(z(0, 'ova') - 200),
       'j.v7.ask': westOfSouthCoast('v7'), 'j.v8.ask': westOfSouthCoast('v8'),
       'j.d9.ask': () => expect(z(0, 'kuzey')).toBeLessThan(z(0, 'gecit') - 200),
@@ -374,7 +376,7 @@ describe('Coğrafya Kâşifi: akarsu boyunca yol', () => {
     expect(said.sort(), 'yön sözü geçen her metnin bir denetimi vardır').toEqual(Object.keys(CHECK).sort());
     for (const k of said) CHECK[k]!();
     // yönün kendisi de sınanır: cümle değişirse denetim yenilenmelidir
-    const WORDS: Record<string, string> = { 'j.r4.ask': 'Kuzey kıyısının batı ucundan', 'j.v7.ask': 'Güney kıyısının batısındaki', 'j.v8.ask': 'Güney kıyısının batısındaki', 'j.r2.ask': 'kuzeydeki köye', 'j.r5.ask': 'Batı ucundan', 'j.u8.ask': 'batıdaki dağ köyü', 'j.e7.ok': 'Güneyden gelen' };
+    const WORDS: Record<string, string> = { 'j.r4.ask': 'Kuzey kıyısının batı ucundan', 'j.v7.ask': 'Güney kıyısının batısındaki', 'j.v8.ask': 'Güney kıyısının batısındaki', 'j.r2.ask': 'kuzeydeki köye', 'j.r5.ask': 'Batı ucundan', 'j.u8.ask': 'batıdaki dağ köyü', 'j.e7.ok': 'Güneyden gelen', 'j.c2.ask': 'batıdan eser', 'j.c3.ask': 'Kuzey kıyısında', 'j.c6.ask': 'batı rüzgârıyla', 'j.c7.ask': 'batıdan yağmur', 'j.c10.ask': 'batı rüzgârıyla' };
     for (const [k, w] of Object.entries(WORDS)) expect(tr[k], k).toContain(w);
     for (const k of said.filter((q) => !(q in WORDS))) expect(tr[k], k).not.toMatch(/batı|doğu|güney/i);
   });
@@ -382,24 +384,61 @@ describe('Coğrafya Kâşifi: akarsu boyunca yol', () => {
 
 describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
   const jobs = JOBS.filter((j) => j.job === 'bulut'), LI = R.LEVELS.findIndex((l: any) => l.id === ID + '-L15');
-  // Sınayanın kendi ölçütü: denizden yere kadar 4 birimde bir tırmanış toplanır.
-  const climb = (w: number, p: string) => { const [x, z] = XY(w, p), s = land.WORLDS[w].seaSide; let q = z; while (land.height(w, x, q) > 0) q += s * 4; const h: number[] = []; for (let t = q; (t - z) * s > 0; t -= s * 4) h.push(Math.max(0, land.height(w, x, t))); h.push(Math.max(0, land.height(w, x, z)));
-    let near = 0, before = 0; for (let i = 1; i < h.length; i++) { const d = Math.max(0, h[i]! - h[i - 1]!); if (i > h.length - 19) near += d; else before += d; } return { near, before, score: near * Math.max(0, 1 - before / 150) }; };
+  // Sınayanın kendi ölçütü (oyunun modelinden bağımsız): rüzgârın geldiği yönde 4 birimde bir arazi okunur.
+  const DIR = (j: any): [number, number] => (j.wind === 'bati' ? [1, 0] : j.wind === 'dogu' ? [-1, 0] : [0, -land.WORLDS[j.w].seaSide]);
+  const look = (j: any, p: string) => { const [x, z] = XY(j.w, p), [dx, dz] = DIR(j); const n = Math.round((x * dx + z * dz + 560) / 4); // rüzgârın alana girdiği kenardan
+    const h: number[] = []; for (let k = n; k >= 0; k--) h.push(Math.max(0, land.height(j.w, x - dx * k * 4, z - dz * k * 4)));
+    const here = h.at(-1)!; return { ridge: Math.max(...h) - here, climb: here - Math.min(...h.slice(-19)) }; };
   const wetCard = 'u.bahce', dryCard = (j: any) => j.tok.find((t: string) => t !== wetCard) as string;
-  it('8 ayrı görev sona eklenir; eski bölümlerin sırası değişmez', () => {
-    expect(jobs).toHaveLength(8); expect(LI).toBe(R.LEVELS.length - 1); expect(LI).toBe(13); expect(R.LEVELS[12].id).toBe(ID + '-L14');
-    expect(new Set(jobs.map((j) => [...j.pins].sort().join() + j.w)).size).toBe(8); expect(new Set(jobs.map((j) => j.put[wetCard][0] + j.w)).size).toBeGreaterThanOrEqual(5); expect(new Set(jobs.map((j) => j.put[dryCard(j)][0] + j.w)).size).toBeGreaterThanOrEqual(5);
+  const demo = R.demoOf('bulut');
+  it('10 ayrı görev sona eklenir, her açılışta 8’i sorulur ve hepsine sıra gelir; eski bölümlerin sırası değişmez', () => {
+    expect(jobs).toHaveLength(10); expect(LI).toBe(R.LEVELS.length - 1); expect(LI).toBe(13); expect(R.LEVELS[12].id).toBe(ID + '-L14');
+    expect(new Set(jobs.map((j) => [...j.pins].sort().join() + j.w)).size).toBe(10); expect(new Set(jobs.map((j) => j.put[wetCard][0] + j.w)).size).toBe(10); expect(new Set(jobs.map((j) => j.put[dryCard(j)][0] + j.w)).size).toBe(10);
+    expect(new Set(jobs.map((j) => j.w + j.wind)).size).toBeGreaterThanOrEqual(4);
+    const S = fresh(1); S.unlocked = LI; const asked = new Set<string>(); for (let k = 0; k < 3; k++) { R.jumpTo(S, LI); expect(S.q).toHaveLength(8); S.q.forEach((id: string) => asked.add(id)); } expect([...asked].sort()).toEqual(jobs.map((j) => j.id).sort());
   });
-  it('cevap araziden bağımsızca doğrulanır: bahçe yamaç yağışı en çok olan, kuru iş dağ ardındaki tek düzlük', () => {
-    for (const j of jobs) { const best = [...j.pins].sort((a: string, b: string) => climb(j.w, b).score - climb(j.w, a).score)[0]; expect(j.put[wetCard], j.id).toEqual([best]);
-      expect(j.pins.filter((p: string) => spot(j.w, p).slope <= 5 && climb(j.w, p).before > 50), j.id).toEqual(j.put[dryCard(j)]); }
+  it('kendinden belirgin yüksek bir sırtın ardındaki hiçbir yer yağışlı değildir (bütün yerler, bütün rüzgârlar)', () => {
+    let lee = 0;
+    for (const w of [0, 1]) for (const p of Object.keys({ ...land.WORLDS[w].sites, ...land.WORLDS[w].points })) for (const wind of ['deniz', 'bati', 'dogu']) {
+      if (look({ w, wind }, p).ridge < 10) continue; lee++; const [x, z] = XY(w, p); expect(land.rain(w, x, z, wind), `${w} ${p} ${wind}`).toBeLessThanOrEqual(0.09); } // 10 birim = 200 m
+    expect(lee).toBeGreaterThan(40);
   });
-  it('tek bir belirtiye ya da alışkanlığa bakan oyuncu ustalık alamaz', () => {
-    const sea = (j: any, p: string) => { const [x, z] = XY(j.w, p), s = land.WORLDS[j.w].seaSide; let d = 0; while (land.height(j.w, x, z + s * d) > 0) d += 4; return d; };
-    const by: Record<string, (j: any, p: string) => number> = { enYuksek: (j, p) => spot(j.w, p).h, enAlcak: (j, p) => -spot(j.w, p).h, denizeYakin: (j, p) => -sea(j, p), denizdenUzak: sea, enDik: (j, p) => spot(j.w, p).slope, enDuz: (j, p) => -spot(j.w, p).slope,
-      duzAlcak: (j, p) => (spot(j.w, p).slope <= 5 ? 1e4 : 0) - spot(j.w, p).h, duzYuksek: (j, p) => (spot(j.w, p).slope <= 5 ? 1e4 : 0) + spot(j.w, p).h }; // tırmanışı okumak öğretilen kuralın kendisidir, alışkanlık sayılmaz
-    const pick = (j: any, k: string) => [...j.pins].sort((a: string, b: string) => by[k]!(j, b) - by[k]!(j, a))[0];
-    for (const a of Object.keys(by)) for (const b of Object.keys(by)) { const won = jobs.filter((j) => j.put[wetCard][0] === pick(j, a) && j.put[dryCard(j)][0] === pick(j, b)).length; expect(won, `${a}+${b}`).toBeLessThanOrEqual(3); } // ustalık: 6 görevde en az 4
+  it('her görevde tek bahçe yeri ve tek kuru düzlük vardır', () => {
+    for (const j of [...jobs, demo]) { const rain = (p: string) => { const [x, z] = XY(j.w, p); return land.rain(j.w, x, z, j.wind); };
+      expect(j.pins.filter((p: string) => rain(p) >= 0.22), j.id).toEqual(j.put[wetCard]); expect(j.pins.filter((p: string) => rain(p) <= 0.09 && spot(j.w, p).slope <= 5), j.id).toEqual(j.put[dryCard(j)]);
+      const g = look(j, j.put[wetCard][0]); expect(g.ridge, j.id).toBeLessThan(10); expect(g.climb, j.id).toBeGreaterThanOrEqual(10); }
+  });
+  it('her cümle yerin durumundan kurulur: söylediği şey arazide doğrudur', () => {
+    const seen = new Set<string>();
+    for (const j of [...jobs, demo]) for (const p of j.pins) for (const tok of j.tok) {
+      const v = R.told(j, tok, p), f = R.facts(j, p), o = look(j, p), tag = `${j.id} ${p} ${tok} ${v.key}`, k = v.key.slice('j.bulut.'.length); seen.add(k);
+      expect([v.climb, v.ridge, v.left], tag).toEqual([f.climb, f.ridge, f.left]); expect(tr[v.key], tag).toBeTruthy();
+      expect(k.startsWith('ok.'), tag).toBe(j.put[tok].includes(p));
+      if (k === 'no.behind' || k === 'ok.lee') expect(o.ridge, tag).toBeGreaterThanOrEqual(7);
+      if (k === 'ok.spent') expect(o.ridge, tag).toBeLessThan(10);
+      if (k === 'no.flat') expect(o.climb, tag).toBeLessThan(7);
+      if (k === 'ok.garden' || k === 'no.wet') expect(o.climb, tag).toBeGreaterThanOrEqual(4);
+      if (k === 'no.slope') expect(spot(j.w, p).slope, tag).toBeGreaterThan(5);
+      if (k === 'no.spent') expect(f.left, tag).toBeLessThan(50);
+    }
+    for (const k of ['ok.garden', 'ok.lee', 'ok.spent', 'no.behind', 'no.flat', 'no.wet', 'no.slope']) expect(seen, k).toContain(k);
+    for (const k of ['j.bulut.climate', 'j.need.u.harman', 'j.need.u.kanal']) expect(tr[k], k).toBeTruthy();
+    expect(tr['level.14']).toMatch(/^Ek konu/); expect(tr['intro.14.text']).toMatch(/iklim/);
+  });
+  it('bulutu izlemeden kullanılan kestirme kurallar en çok 3 görev çözer (6 görev gerekir)', () => {
+    const sea = (j: any, p: string) => { const [x, z] = XY(j.w, p), s = land.WORLDS[j.w].seaSide; let d = 0; while (land.height(j.w, x, z + s * d) > 0) d += 6; return d; };
+    const h = (j: any, p: string) => spot(j.w, p).h, X = (j: any, p: string) => XY(j.w, p)[0], Z = (j: any, p: string) => XY(j.w, p)[1], up = (j: any, p: string) => -(X(j, p) * DIR(j)[0] + Z(j, p) * DIR(j)[1]);
+    const best = (j: any, pins: string[], f: (j: any, p: string) => number) => [...pins].sort((a, b) => f(j, b) - f(j, a))[0]!;
+    const high = (j: any) => { const q = j.pins.filter((p: string) => land.height(j.w, ...XY(j.w, p)) > 10); return q.length ? q : j.pins; };
+    const G: Record<string, (j: any) => string> = { denizeYakinYuksek: (j) => best(j, high(j), (a, p) => -sea(a, p)), ruzgaraYakinYuksek: (j) => best(j, high(j), up), enYuksek: (j) => best(j, j.pins, h), ikinciYuksek: (j) => [...j.pins].sort((a: string, b: string) => h(j, b) - h(j, a))[1]!,
+      enAlcak: (j) => best(j, j.pins, (a, p) => -h(a, p)), denizeYakin: (j) => best(j, j.pins, (a, p) => -sea(a, p)), denizdenUzak: (j) => best(j, j.pins, sea), enDik: (j) => best(j, j.pins, (a, p) => spot(a.w, p).slope),
+      sol: (j) => best(j, j.pins, (a, p) => -X(a, p)), sag: (j) => best(j, j.pins, X), ust: (j) => best(j, j.pins, (a, p) => -Z(a, p)), alt: (j) => best(j, j.pins, Z) };
+    const flat = (j: any) => { const q = j.pins.filter((p: string) => spot(j.w, p).slope <= 5); return q.length ? q : j.pins; };
+    const F: Record<string, (j: any) => string> = { denizdenBakincaDaginArdi: (j) => best(j, flat(j), (a, p) => look({ w: a.w, wind: 'deniz' }, p).ridge), denizdenUzak: (j) => best(j, flat(j), sea), denizeYakin: (j) => best(j, flat(j), (a, p) => -sea(a, p)), enAlcak: (j) => best(j, flat(j), (a, p) => -h(a, p)),
+      enYuksek: (j) => best(j, flat(j), h), sol: (j) => best(j, flat(j), (a, p) => -X(a, p)), sag: (j) => best(j, flat(j), X), ust: (j) => best(j, flat(j), (a, p) => -Z(a, p)), alt: (j) => best(j, flat(j), Z), enDuz: (j) => best(j, flat(j), (a, p) => -spot(a.w, p).slope) };
+    let worst = 0;
+    for (const [a, g] of Object.entries(G)) for (const [b, f] of Object.entries(F)) { const won = jobs.filter((j) => j.put[wetCard][0] === g(j) && j.put[dryCard(j)][0] === f(j)).length; worst = Math.max(worst, won); expect(won, `${a}+${b}`).toBeLessThanOrEqual(3); }
+    console.log(`kestirme kural çiftleri: ${Object.keys(G).length * Object.keys(F).length}, en çok çözülen görev: ${worst}/8; bahçe kuralı tek başına en çok ${Math.max(...Object.values(G).map((g) => jobs.filter((j) => j.put[wetCard][0] === g(j)).length))}/8`);
   });
   it('rastgele yerleştiren ya da hep aynı numaraları seçen oyuncu ustalık alamaz', () => {
     let mastered = 0;
@@ -417,7 +456,7 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     expect(S.ans.cloud).toBe(S.sites[1]); expect(S.events).toEqual([]); expect(act(S, 'cloud')).toBe(false); act(S, 'fly-3'); act(S, 'arrive'); expect(act(S, 'cloud')).toBe(false);
   });
   it('yanlışta yerin kendi durumu için metin vardır, hata kodu L15’e bağlanır', () => {
-    for (const k of ['some', 'behind', 'flat', 'wet', 'mid', 'slope']) expect(tr['j.bulut.no.' + k], k).toBeTruthy();
+    for (const k of ['some', 'behind', 'flat', 'spent', 'wet', 'mid', 'slope']) expect(tr['j.bulut.no.' + k], k).toBeTruthy();
     for (const k of ['j.cloud', 'j.bulut.at', 'j.bulut.watch', 'j.demo.cloud', 'j.demo.bulut']) expect(tr[k], k).toBeTruthy();
     expect(R.ERROR_TO_LEVEL.E_CLIMATE).toBe(ID + '-L15'); expect(manifest.errorToLevel.E_CLIMATE).toBe(ID + '-L15');
     expect(jobs.filter((j) => tr[`j.${j.id}.real`]).map((j) => j.id)).toEqual(['c3', 'c4', 'c5', 'c7']);
@@ -429,8 +468,8 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
   });
   it('ilk görevde rehberli adım: cevabı göstermeyen bir yolda en çok yağacak yer seçilir, sonra bulut izlenir', () => {
     for (const j of jobs) { const p = R.probe(j); expect(p, j.id).toBeTruthy(); expect(Object.values(j.put).flat()).not.toContain(p.pin);
-      for (const a of Object.values<string[]>(j.put).flat()) expect(Math.abs(XY(j.w, p.pin)[0] - XY(j.w, a)[0]), j.id).toBeGreaterThan(60);
-      const [sea, climb, behind] = p.spots.map(([x, z]: number[]) => land.rain(j.w, x, z)); expect(climb - Math.max(sea, behind), j.id).toBeGreaterThanOrEqual(0.12); }
+      for (const a of Object.values<string[]>(j.put).flat()) expect(Math.abs((XY(j.w, p.pin)[0] - XY(j.w, a)[0]) * DIR(j)[1] - (XY(j.w, p.pin)[1] - XY(j.w, a)[1]) * DIR(j)[0]), j.id).toBeGreaterThan(60);
+      const [sea, climb, behind] = p.spots.map(([x, z]: number[]) => land.rain(j.w, x, z, j.wind)); expect(climb - Math.max(sea, behind), j.id).toBeGreaterThanOrEqual(0.12); }
     const S = fresh(8); S.unlocked = LI; R.jumpTo(S, LI); act(S, 'start');
     expect(R.actions(S).map((a: any) => a.id).filter((id: string) => id !== 'listen' && id !== 'hint')).toEqual(['guess-1', 'guess-2', 'guess-3']);
     const right = good(S); expect(right).toMatch(/^guess-/); expect(act(S, right)).toBe(true); expect([S.ans.guess, S.ans.cloud, S.events]).toEqual([1, R.probe(R.cur(S)).pin, []]); expect(act(S, 'cloud')).toBe(false);

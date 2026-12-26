@@ -30,12 +30,12 @@ try {
   await easy();
   const dryKey = s.cur.tok.find((t) => t !== 'u.bahce');
   await place('u.bahce', s.cur.put[dryKey][0]); await place(dryKey, s.cur.put['u.bahce'][0]); await check('denetim öncesi'); await tap('check'); await results('3-yanlis'); await check('yanlış'); await tap('next');
-  for (let q = 0; q < 6; q++) {
+  for (let q = 0; q < 8; q++) {
     s = await state(); if (s.li !== 13 || s.step !== 'fly') break;
     let x = await good(); if (x.startsWith('guess-')) { await shot('4-tahmin'); await check('tahmin'); await tap(x); await shot('4-tahmin-sonra', 14000); }
     else if (s.qi === 1) { await fly(s.cur.put['u.bahce'][0]); await tap('cloud'); await shot('4-ucusta-a', 3000); await shot('4-ucusta-b', 3000); await shot('4-ucusta-c', 14000); }
     s = await state(); const k = s.cur.tok.find((t) => t !== 'u.bahce'); await place('u.bahce', s.cur.put['u.bahce'][0]); await place(k, s.cur.put[k][0]); await tap('check');
-    if (q < 2) await results(`5-${s.cur.id}-dogru`); else await shot(`5-${s.cur.id}-dogru`, 7000); await check('doğru ' + s.cur.id); await tap('next');
+    if (q < 3) await results(`5-${s.cur.id}-dogru`); else await shot(`5-${s.cur.id}-dogru`, 7000); await check('doğru ' + s.cur.id); await tap('next');
   }
   s = await state(); console.log('son', s.li, s.step);
   await p.evaluate(() => { const G = __GA__, s = G.snapshot(); s.unlocked = 13; s.done = false; GAME_RULES.jumpTo(s, 13); s.events = []; G.restore(s); });

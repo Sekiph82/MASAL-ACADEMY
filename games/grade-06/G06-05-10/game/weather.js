@@ -1,6 +1,6 @@
 // Bulut deneyi: bulut denizden karaya ilerler; yükseldiği yerde yağmur bırakır, küçülür ve ağarır.
 // Geçtiği yerde toprak ve bitki örtüsü üç basamakta değişir: kuru sarı, orta, gür yeşil. Yalnız 14. bölümde kullanılır.
-import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RGBAFormat, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RGBAFormat, RingGeometry, ShaderMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 const { min, max, sqrt, sin, abs, floor } = Math;
 const SIZE = 256, HALF = 600, TEXEL = (HALF * 2) / SIZE, WIDE = 46, DROPS = 240, SPLASH = 26, PLANTS = 1400;
 const rnd = (n) => { const u = sin(n * 91.7 + 1.3) * 43758.5; return u - floor(u); };
@@ -9,11 +9,11 @@ const LEVEL = { az: 0, orta: 0.5, bol: 1 };
 const puffVS = 'varying vec3 N,V;void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);N=normalize(mat3(m)*normal);V=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 // kenarı yumuşak; kameraya çok yaklaşınca erir: kuş içinden geçerken ekran kapanmaz
 const puffFS = 'uniform vec3 top,under;uniform float size;varying vec3 N,V;void main(){vec3 n=normalize(N);float d=length(V),rim=abs(dot(n,V/d));float a=smoothstep(.02,.75,rim)*.9*smoothstep(size*1.3,size*3.6,d);if(a<.02)discard;vec3 c=mix(under,top,smoothstep(-.55,.75,n.y));gl_FragColor=vec4(c,a);}';
-const rainVS = `attribute vec3 seed;attribute vec2 corner;uniform vec3 mid;uniform float time,radius,ground,amount,slant;varying float A;
+const rainVS = `attribute vec3 seed;attribute vec2 corner;uniform vec3 mid;uniform vec2 slant;uniform float time,radius,ground,amount;varying float A;
 void main(){
  float f=fract(time*1.25+seed.y);
- vec3 p=vec3(mid.x+(seed.x-.5)*radius*1.9,mix(mid.y-radius*.35,ground,f),mid.z+(seed.z-.5)*radius*1.3+(f-.5)*slant*26.);
- vec3 dir=normalize(vec3(0.,-1.,slant*.45));vec3 toCam=cameraPosition-p;float dist=length(toCam);
+ vec3 p=vec3(mid.x+(seed.x-.5)*radius*1.6+(f-.5)*slant.x*26.,mix(mid.y-radius*.35,ground,f),mid.z+(seed.z-.5)*radius*1.6+(f-.5)*slant.y*26.);
+ vec3 dir=normalize(vec3(slant.x*.45,-1.,slant.y*.45));vec3 toCam=cameraPosition-p;float dist=length(toCam);
  vec3 side=normalize(cross(dir,toCam));
  p+=side*corner.x*.42+dir*corner.y*9.;
  A=.78*smoothstep(14.,45.,dist)*(1.-corner.y*.75)*smoothstep(0.,.08,f)*step(fract(seed.x*7.31+seed.z*3.7),amount);
@@ -48,54 +48,52 @@ export function createWeather(stage, land, L, uniforms) {
   const top = (x, z) => max(0, land.y(x, z));
   const wetRiver = (x, z) => L.WORLDS[land.w].rivers.some((r) => { const n = L.near(r.line, x, z); return n.d < n.w + 3; });
 
-  // Yolun her noktasındaki yağış, kuraldaki ölçüyle aynıdır (son 12 adımda bırakılan + kalan suyun payı).
-  const amounts = (path) => path.map((p, i) => { let s = 0; for (let k = max(1, i - 11); k <= i; k++) s += path[k].drop; return s + p.water * 0.12; });
+  // Toprağın izi kuraldaki yağışın kendisidir (path[i].rain): her noktanın çevresi boyanır, en yakın nokta kazanır.
   function paint(o, upto) {
     for (let i = o.done + 1; i <= upto; i++) {
       const p = o.path[i]; if (p.h <= 0) continue;
-      const level = LEVEL[L.rainWord(o.values[i])] * 255, shine = min(1, p.drop / 0.025) * 255;
-      const row = (p.z + HALF) / TEXEL | 0;
-      for (let r = max(0, row - 1); r <= min(SIZE - 1, row + 1); r++) for (let c = max(0, ((p.x - WIDE + HALF) / TEXEL) | 0); c <= min(SIZE - 1, ((p.x + WIDE + HALF) / TEXEL) | 0); c++) {
-        const d = abs((c + 0.5) * TEXEL - HALF - p.x), k = r * SIZE + c; if (d > WIDE || (data[k * 4 + 1] && d > near[k])) continue;
-        near[k] = d; data[k * 4] = level; data[k * 4 + 1] = 255 * min(1, (WIDE - d) / 14); data[k * 4 + 2] = shine; data[k * 4 + 3] = 255;
+      const level = LEVEL[L.rainWord(p.rain)] * 255, shine = min(1, p.drop / 0.025) * 255;
+      for (let r = max(0, ((p.z - WIDE + HALF) / TEXEL) | 0); r <= min(SIZE - 1, ((p.z + WIDE + HALF) / TEXEL) | 0); r++) for (let c = max(0, ((p.x - WIDE + HALF) / TEXEL) | 0); c <= min(SIZE - 1, ((p.x + WIDE + HALF) / TEXEL) | 0); c++) {
+        const d = Math.hypot((c + 0.5) * TEXEL - HALF - p.x, (r + 0.5) * TEXEL - HALF - p.z), k = r * SIZE + c; if (d > WIDE || (data[k * 4 + 1] && d > near[k])) continue;
+        near[k] = d; data[k * 4] = level; data[k * 4 + 1] = 255 * min(1, (WIDE - d) / 20); data[k * 4 + 2] = shine; data[k * 4 + 3] = 255;
       }
-      grow(o.values[i], p, i);
+      grow(p, i, o.dir);
     }
     if (upto > o.done) { o.done = upto; tex.needsUpdate = true; }
   }
   function put(mesh, x, z, s) { if (mesh.count >= PLANTS) return; mesh.setMatrixAt(mesh.count++, m4.compose(at.set(x, top(x, z) - 0.2, z), q4, size.set(s, s, s))); mesh.instanceMatrix.needsUpdate = true; }
-  function grow(v, p, i) { // gür: sık ve boylu ağaç; orta: seyrek çalı; kuru: çıplak toprakta tek tük sarı ot
-    const word = L.rainWord(v), count = word === 'bol' ? 8 : word === 'orta' ? (i % 2 ? 2 : 0) : (i % 2 ? 0 : 1);
+  function grow(p, i, [dx, dz]) { // gür: sık ve boylu ağaç; orta: seyrek çalı; kuru: çıplak toprakta tek tük sarı ot
+    const word = L.rainWord(p.rain), count = word === 'bol' ? 8 : word === 'orta' ? (i % 2 ? 2 : 0) : (i % 2 ? 0 : 1);
     for (let k = 0; k < count; k++) {
-      const s = i * 17 + k * 5 + p.x, x = p.x + (rnd(s) - 0.5) * 70, z = p.z + (rnd(s + 2) - 0.5) * 8;
+      const s = i * 17 + k * 5 + p.x, across = (rnd(s) - 0.5) * 70, along = (rnd(s + 2) - 0.5) * 8, x = p.x + dz * across + dx * along, z = p.z - dx * across + dz * along;
       if (open.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 900) || land.y(x, z) < 1.5 || land.slope(x, z) > 0.75 || wetRiver(x, z)) continue;
       put(word === 'bol' ? plants.tree : word === 'orta' ? plants.bush : plants.tuft, x, z, 0.7 + 0.6 * rnd(s + 4));
     }
   }
 
-  function send(x, z, w, speed, instant) {
-    const { path, here } = L.cloud(w, x, z), puffs = [[0, 0, 0, 1], [-0.85, -0.12, 0.25, 0.72], [0.9, -0.1, -0.15, 0.76], [0.3, 0.42, 0.45, 0.62], [-0.4, 0.4, -0.3, 0.66], [-0.15, -0.14, -0.8, 0.62], [0.2, -0.16, 0.85, 0.6], [1.5, -0.24, 0.2, 0.46], [-1.5, -0.26, -0.1, 0.48], [0.1, 0.62, -0.1, 0.5], [-1.1, 0.14, -0.4, 0.52], [1.15, 0.18, 0.4, 0.5], [-0.6, -0.2, 0.7, 0.5], [0.75, -0.2, -0.7, 0.52], [1.95, -0.34, -0.15, 0.28], [-1.95, -0.36, 0.15, 0.3]];
+  function send(x, z, w, wind, speed, instant) {
+    const { path, here, dir } = L.cloud(w, x, z, wind), puffs = [[0, 0, 0, 1], [-0.85, -0.12, 0.25, 0.72], [0.9, -0.1, -0.15, 0.76], [0.3, 0.42, 0.45, 0.62], [-0.4, 0.4, -0.3, 0.66], [-0.15, -0.14, -0.8, 0.62], [0.2, -0.16, 0.85, 0.6], [1.5, -0.24, 0.2, 0.46], [-1.5, -0.26, -0.1, 0.48], [0.1, 0.62, -0.1, 0.5], [-1.1, 0.14, -0.4, 0.52], [1.15, 0.18, 0.4, 0.5], [-0.6, -0.2, 0.7, 0.5], [0.75, -0.2, -0.7, 0.52], [1.95, -0.34, -0.15, 0.28], [-1.95, -0.36, 0.15, 0.3]];
     const u = { top: { value: new Color() }, under: { value: new Color() }, size: { value: 20 } };
     const cloud = new InstancedMesh(ball, new ShaderMaterial({ uniforms: u, vertexShader: puffVS, fragmentShader: puffFS, transparent: true, depthWrite: false }), puffs.length);
     puffs.forEach(([dx, dy, dz, r], i) => cloud.setMatrixAt(i, m4.compose(at.set(dx, dy, dz), q4, size.set(r, r * 0.68, r)))); cloud.frustumCulled = false; cloud.renderOrder = 70;
     const seed = new Float32Array(DROPS * 12), corner = new Float32Array(DROPS * 8), idx = [];
     for (let n = 0; n < DROPS; n++) { for (let v = 0; v < 4; v++) { seed.set([rnd(n * 3 + 1), rnd(n * 3 + 2), rnd(n * 3 + 3)], (n * 4 + v) * 3); corner.set([v % 2 ? 1 : -1, v < 2 ? 0 : 1], (n * 4 + v) * 2); } idx.push(n * 4, n * 4 + 2, n * 4 + 1, n * 4 + 1, n * 4 + 2, n * 4 + 3); }
     const rg = new BufferGeometry(); rg.setAttribute('position', new BufferAttribute(new Float32Array(DROPS * 12), 3)); rg.setAttribute('seed', new BufferAttribute(seed, 3)); rg.setAttribute('corner', new BufferAttribute(corner, 2)); rg.setIndex(idx);
-    const ru = { mid: { value: new Vector3() }, time: { value: 0 }, radius: { value: 10 }, ground: { value: 0 }, amount: { value: 0 }, slant: { value: -L.WORLDS[w].seaSide } };
+    const ru = { mid: { value: new Vector3() }, time: { value: 0 }, radius: { value: 10 }, ground: { value: 0 }, amount: { value: 0 }, slant: { value: new Vector2(...dir) } };
     const rain = new Mesh(rg, new ShaderMaterial({ uniforms: ru, vertexShader: rainVS, fragmentShader: rainFS, transparent: true, depthWrite: false, side: DoubleSide })); rain.frustumCulled = false; rain.renderOrder = 71;
     const splash = new InstancedMesh(ring, ringMat, SPLASH); splash.instanceMatrix.setUsage(DynamicDrawUsage); splash.frustumCulled = false; splash.count = 0;
     group.add(cloud, rain, splash);
     // bulut tepelerin üstünden geçer: yüksekliği çevresindeki en yüksek noktaya göre yumuşar
     const high = path.map((_, i) => { let h = 0; for (let k = max(0, i - 8); k <= min(path.length - 1, i + 8); k++) h = max(h, top(path[k].x, path[k].z) - abs(k - i) * 2.5); return h + 46; });
-    const sea = path.findIndex((p) => p.h > 0), start = max(0, sea - 10), end = min(path.length - 1, here + 30);
-    const o = { path, here, start, end, cloud, mesh: rain, splash, u, ru, high, values: amounts(path), speed, t: instant ? 1e4 : 0, done: -1, k: start, over: false };
+    const sea = path.findIndex((p) => p.h > 0), start = max(0, sea - 10, here - 60), end = min(path.length - 1, here + 30);
+    const o = { path, here, dir, start, end, cloud, mesh: rain, splash, u, ru, high, speed, t: instant ? 1e4 : 0, done: start - 1, k: start, over: false };
     live.push(o); tick(o, 0); return o;
   }
   const raw = (hex) => new Color().setHex(hex, LinearSRGBColorSpace), full = raw(0xaebbd0), empty = raw(0xffffff), fullUnder = raw(0x6f7e98), emptyUnder = raw(0xdde7f4);
   function tick(o, dt) {
     o.t += dt;
     const step = 6, k = min(o.end, o.start + o.t * o.speed / step), i = k | 0, j = min(o.path.length - 1, i + 1), f = k - i, a = o.path[i], b = o.path[j];
-    const water = a.water + (b.water - a.water) * f, r = 6 + 17 * sqrt(water), y = o.high[i] + (o.high[j] - o.high[i]) * f, x = a.x, z = a.z + (b.z - a.z) * f, over = k >= o.end;
+    const water = a.water + (b.water - a.water) * f, r = 6 + 17 * sqrt(water), y = o.high[i] + (o.high[j] - o.high[i]) * f, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, over = k >= o.end;
     o.k = k; o.over = over; o.water = water;
     paint(o, i);
     o.cloud.visible = o.mesh.visible = o.splash.visible = !over; if (over) return;

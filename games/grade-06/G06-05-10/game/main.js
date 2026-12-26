@@ -67,6 +67,10 @@ function drawPaper() {
   const S = K.S, c = $('paper'), [x, W, H] = ready(c), mine = R.cur(S).job ? [] : S.built.filter((b) => b.w === S.w && !b.job);
   $('north').firstElementChild.style.transform = `rotate(${turn() * 90}deg)`;
   x.fillStyle = '#f3e2b8'; x.fillRect(0, 0, W, H); x.strokeStyle = '#c9a87866'; x.lineWidth = 1; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(i * W / 6, 0); x.lineTo(i * W / 6, H); x.moveTo(0, i * H / 6); x.lineTo(W, i * H / 6); x.stroke(); }
+  const blow = R.cur(S).wind; if (blow) { // rüzgârın geldiği kenarda üç ok
+    const [dx, dz] = L.heading(S.w, blow), a = chartAt(0.5, 0.5), b = chartAt(0.5 + dx * 0.1, 0.5 + dz * 0.1), ux = Math.sign(Math.round((b[0] - a[0]) * 100)), uy = Math.sign(Math.round((b[1] - a[1]) * 100));
+    x.save(); x.strokeStyle = x.fillStyle = '#2f7fae'; x.lineWidth = 3.5; for (const off of [-0.26, 0, 0.26]) { const cx = W * (0.5 - ux * 0.43 + uy * off), cy = H * (0.5 - uy * 0.43 + ux * off); x.beginPath(); x.moveTo(cx - ux * 9, cy - uy * 9); x.lineTo(cx + ux * 5, cy + uy * 5); x.stroke(); x.beginPath(); x.moveTo(cx + ux * 12, cy + uy * 12); x.lineTo(cx + ux * 2 - uy * 6, cy + uy * 2 + ux * 6); x.lineTo(cx + ux * 2 + uy * 6, cy + uy * 2 - ux * 6); x.fill(); }
+    x.restore(); }
   for (const b of mine) { const [px, pz] = L.at(S.w, b.site), [u, v] = onMap(S.w, px, pz), r = 0.135, k = 44, o = document.createElement('canvas'); o.width = o.height = k; const q = o.getContext('2d'), im = q.createImageData(k, k);
     for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const a = px + (i / k * 2 - 1) * r * 960, d = pz + (j / k * 2 - 1) * r * 960, l = view?.land && S.w === view.land.w ? view.land.y : (m, n) => L.height(S.w, m, n), h = l(a, d), e = (h - l(a - 6, d + 4)) * 9, col = h < 0 ? [88, 160, 184] : h < 22 ? [142, 178, 94] : h < 80 ? [208, 174, 106] : h < 112 ? [168, 142, 120] : [240, 243, 246], f = Math.hypot(i / k * 2 - 1, j / k * 2 - 1), z = (j * k + i) * 4; for (let n = 0; n < 3; n++) im.data[z + n] = col[n] + (h < 0 ? 0 : -e); im.data[z + 3] = 255 * Math.max(0, Math.min(1, (1 - f) * 5)); }
     q.putImageData(im, 0, 0); x.drawImage(o, (u - r) * W, (v - r) * H, 2 * r * W, 2 * r * H); }
@@ -158,6 +162,9 @@ function jobTip() {
   return t(ends || 'j.free');
 }
 // Yanlışın nedeni: ölçülen yer + bu işin gerekçesi
+// Bulut bölümünün cümleleri sabit değildir: her biri yağış modelinin o yer için verdiği sonuçtan kurulur.
+const said = (v, need) => t(v.key, { climb: v.climb.toLocaleString('tr-TR'), ridge: v.ridge.toLocaleString('tr-TR'), left: v.left, need });
+function cloudOk(S, q) { return Object.entries(S.ans.put).sort(([a]) => (a === 'u.bahce' ? -1 : 1)).map(([tok, at]) => said(R.told(q, tok, at), tok === 'u.bahce' ? '' : t('j.need.' + tok))).join(' ') + ' ' + t('j.bulut.climate'); }
 function reason() {
   const S = K.S, q = R.cur(S), w = S.why, k = 'j.' + q.id;
   if (w.kind === 'source') return t(k + '.no');
@@ -167,9 +174,7 @@ function reason() {
   if (w.kind === 'claim') return `${t('j.claim.true')} ${measured(q.claims[w.tok])}`;
   if (w.kind === 'missing') return t('j.koyk.eksik');
   if (q.job === 'bulut') { // yanlış konan yerin kendi durumu anlatılır; doğru yer söylenmez
-    const p = L.at(S.w, w.at), r = L.rain(S.w, ...p), c = L.cloud(S.w, ...p), slope = L.measure(S.w, ...p).slope;
-    const why = w.tok === 'u.bahce' ? (r >= 0.2 ? 'some' : c.path[c.here].water < 0.55 ? 'behind' : 'flat') : (r > 0.095 ? (r >= 0.2 ? 'wet' : 'mid') : 'slope');
-    return `${t('j.bulut.at', { n: pinName(w.at), s: t('hud.' + L.slopeWord(slope)) })} ${t('j.bulut.no.' + why)}`;
+    return `${t('j.bulut.at', { n: pinName(w.at), s: t('hud.' + L.slopeWord(L.measure(S.w, ...L.at(S.w, w.at)).slope)) })} ${said(R.told(q, w.tok, w.at))}`;
   }
   if (w.kind === 'ev') return t(`${k}.no.${w.tok}`);
   const m = L.measure(S.w, ...L.at(S.w, w.at || S.landed)), tok = q.job === 'onar' ? 'f.' + F(w.tok.slice(2)) : w.tok;
@@ -182,7 +187,7 @@ function jobCard(card) {
     card.classList.toggle('watch', Date.now() < watchUntil);
   }
   el(card, 'h2', '', good ? t('fb.jobGood') : t('fb.jobBad')).dataset.gaConfirmed = S.why?.kind === 'source' ? 'load' : 'check';
-  el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : t(`j.${q.id}.ok`, vars()) : reason());
+  el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : q.job === 'bulut' ? cloudOk(S, q) : t(`j.${q.id}.ok`, vars()) : reason());
   if (card.classList.contains('watch')) el(card, 'b', 'look', t('j.bulut.look'));
   const real = `j.${q.id}.real`; if (good && t.has(real)) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t(real)); }
   const c = el(card, 'canvas');
@@ -291,11 +296,12 @@ function drawGauge(p = view?.state()) {
   const S = K.S; if ($('gauge').hidden) return;
   const cloud = view?.cloud?.(); $('gauge').classList.toggle('cloud', !!cloud);
   if (cloud) { // bulutla birlikte ilerleyen kesit: üstte arazi ve bulut, altında o ana kadar yağan yağmur
-    $('gauge').dataset.of = 'cloud'; $('g-what').textContent = t('hud.cloud'); const [x, w, H] = ready($('under')), n = cloud.h.length, px = (i) => i / (n - 1) * w, base = H - 34, top = Math.max(80, ...cloud.h), y = (h) => base - h / top * (base - 30);
-    x.fillStyle = '#bfe0f2'; x.beginPath(); x.roundRect(0, 0, w, H, 10); x.fill(); x.beginPath(); x.moveTo(0, base); cloud.h.forEach((h, i) => x.lineTo(px(i), y(h))); x.lineTo(w, base); x.fillStyle = '#b98f5a'; x.fill();
-    x.fillStyle = '#4aa3bd'; cloud.h.forEach((h, i) => { if (h <= 0) x.fillRect(px(i), base - 4, w / n + 1, 4); });
-    x.fillStyle = '#17303c'; x.fillRect(0, base, w, H - base); x.fillStyle = '#5ec2ff'; for (let i = 0; i <= cloud.i; i++) if (cloud.h[i] > 0) x.fillRect(px(i), base + 1, Math.max(2, w / n - 1), Math.min(1, cloud.drop[i] / 0.03) * (H - base - 2));
-    const cx = px(cloud.i), r = 7 + 11 * Math.sqrt(cloud.water), cy = 17, shade = Math.round(255 - 130 * cloud.water); x.fillStyle = `rgb(${shade},${shade + 6},${shade + 18})`; for (const [dx, dy, k] of [[0, -2, 1], [-r, 3, .7], [r, 3, .7]]) { x.beginPath(); x.arc(cx + dx, cy + dy, r * k * .8, 0, 7); x.fill(); }
+    $('gauge').dataset.of = 'cloud'; $('g-what').textContent = t('hud.cloud'); const [x, w, H] = ready($('under')), n = cloud.h.length, px = (i) => (cloud.flip ? n - 1 - i : i) / (n - 1) * w, low = 24, base = H - low - 2, top = Math.max(80, ...cloud.h), y = (h) => base - h / top * Math.max(8, base - 32), most = Math.max(0.5, ...cloud.rain);
+    x.fillStyle = '#bfe0f2'; x.beginPath(); x.roundRect(0, 0, w, H, 10); x.fill(); x.beginPath(); x.moveTo(px(0), base); cloud.h.forEach((h, i) => x.lineTo(px(i), y(h))); x.lineTo(px(n - 1), base); x.fillStyle = '#b98f5a'; x.fill();
+    x.fillStyle = '#4aa3bd'; cloud.h.forEach((h, i) => { if (h <= 0) x.fillRect(px(i) - w / n / 2, base - 4, w / n + 1, 4); });
+    // alttaki çubuklar toprağın aldığı yağıştır: rengi de yerdeki izle aynı (kuru sarı, orta, gür)
+    x.fillStyle = '#17303c'; x.fillRect(0, base, w, H - base); for (let i = 0; i <= cloud.i; i++) if (cloud.h[i] > 0) { const word = L.rainWord(cloud.rain[i]); x.fillStyle = word === 'bol' ? '#2f9e3a' : word === 'orta' ? '#9db84a' : '#e8b847'; const bar = Math.max(3, cloud.rain[i] / most * low); x.fillRect(px(i) - w / n / 2, H - bar, Math.max(2, w / n - 0.5), bar); }
+    const cx = Math.max(24, Math.min(w - 24, px(cloud.i))), r = 6 + 8 * Math.sqrt(cloud.water), cy = 15, shade = Math.round(255 - 130 * cloud.water); x.fillStyle = `rgb(${shade},${shade + 6},${shade + 18})`; for (const [dx, dy, k] of [[0, -2, 1], [-r, 2, .7], [r, 2, .7]]) { x.beginPath(); x.arc(cx + dx, cy + dy, r * k * .8, 0, 7); x.fill(); }
     return;
   }
   const light = here() && !(p && p.site === S.at && (p.mode === 'free' || p.mode === 'steer')), c = $('under'), W = c.clientWidth, H = c.clientHeight; if (!W) return;

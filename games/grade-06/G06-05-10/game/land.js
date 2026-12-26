@@ -36,7 +36,7 @@
       ],
       // sonunda 2 olan yerler aynı şeklin ikinci örneğidir: bağımsız bölüm, daha önce açılmamış yerde ölçer
       sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], vadi2: [10, -325], plato2: [-212, -72], ova2: [-6, 104], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
-      points: { p1: [-180, 140], p2: [-140, -300], p3: [-260, -20], p5: [-300, 20], acik: [270, 250], kiyi3: [-360, 120], kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
+      points: { m1: [-260, -20], m2: [-420, -180], m3: [-20, -420], m4: [-380, 180], m5: [420, -300], n1: [180, -220], n2: [-180, -140], n3: [-20, 100], n4: [340, -340], n5: [420, -180], n6: [-260, 100], n7: [380, 260], n8: [180, -180], n9: [-420, -380], n10: [-60, -420], n11: [-420, -100], n12: [-180, -260], n13: [300, -180], n14: [-300, -140], n15: [100, -220], n16: [-340, -100], n17: [260, -420], n18: [-140, 100], p1: [-180, 140], p2: [-140, -300], p3: [-260, -20], p5: [-300, 20], acik: [270, 250], kiyi3: [-360, 120], kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
       base(x, z) {
         const fan = 96 * max(0, 1 - abs(x - 64) / 118) ** 0.8, coast = 278 + 20 * sin(x * 0.013 + 1) + 22 * (fbm(x * 0.02, 3) - 0.5) + fan - 88 * exp(-(((x + 272) / 38) ** 4)) + 40 * exp(-(((x + 205) / 24) ** 2)) + 44 * exp(-(((x + 342) / 26) ** 2));
         const inland = coast - z, isFan = ss(0.1, 0.5, fan / 96) * ss(255, 285, z);
@@ -59,7 +59,7 @@
         river([[42, -178, 0.2, 8], [4, -226, 0.1, 6], [-24, -290, 0, 7]], 1), river([[42, -178, 0.2, 8], [48, -240, 0.1, 7], [40, -306, 0, 8]], 1), river([[42, -178, 0.2, 8], [90, -222, 0.1, 6], [118, -282, 0, 7]], 1),
       ],
       sites: { vadi: [15, 58], plato: [-250, 330], delta: [24, -236], koy: [298, -115], yamac: [-190, -112], dag: [170, 140] },
-      points: { p6: [100, -60], p7: [-100, 300], p8: [140, -60], p9: [-300, -20], gecit1: [35, 20], ic: [22, 250], agiz: [18, -130], bati: [-260, -160], kiyib: [-90, -165], kiyid: [150, -165], bdag: [-190, 60], ddag: [220, 0] },
+      points: { m1: [-300, 140], m2: [140, -20], m3: [170, 140], m4: [-260, 20], m5: [-380, 20], n1: [-60, -20], n2: [260, 420], n3: [-420, -60], n4: [180, 100], n5: [-140, 260], n6: [260, -20], n7: [300, 380], n8: [-180, -180], n9: [-20, 260], n10: [-380, 220], n11: [420, 420], n12: [-420, 420], n13: [220, 260], n14: [-180, 180], p6: [100, -60], p7: [-100, 300], p8: [140, -60], p9: [-300, -20], gecit1: [35, 20], ic: [22, 250], agiz: [18, -130], bati: [-260, -160], kiyib: [-90, -165], kiyid: [150, -165], bdag: [-190, 60], ddag: [220, 0] },
       base(x, z) {
         const fan = 104 * max(0, 1 - abs(x - 46) / 122) ** 0.8, coast = -186 + 13 * sin(x * 0.017) + 18 * (fbm(x * 0.024, 7) - 0.5) - fan + 78 * exp(-(((x - 300) / 36) ** 4)) - 40 * exp(-(((x - 366) / 24) ** 2)) - 36 * exp(-(((x - 236) / 24) ** 2));
         const inland = z - coast, isFan = ss(0.1, 0.5, fan / 104) * ss(-165, -195, z);
@@ -89,22 +89,31 @@
     const ring = []; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; ring.push(height(w, x + 95 * cos(a), z + 95 * sin(a))); }
     return { h, m: Math.round(h * 2) * 10, slope: Math.atan(hypot(gx, gz)) * 180 / Math.PI, ring, wet: W_near(w, x, z) };
   }
-  // Bulut deneyi: rüzgâr denizden karaya dümdüz eser (bilinçli sadeleştirme). Bulut yükseldiği yerde suyunu bırakır;
-  // dağı aştığında suyu azalmıştır. Deneme bölgesi küçültülmüş bir örnektir, gerçek bir yerin yağış ölçüsü değildir.
-  const STEP = 6, AFTER = 240;
+  // Bulut deneyi (14. bölüm): tek yağış modeli. Bulut rüzgâr yolunda ilerler; zemin onu yükselttiği yerde suyunu bırakır.
+  // Daha önce ulaştığı en yüksek sırtın belirgin altındaki yer yağış gölgesidir: orada az yağar. Bırakılan su geri gelmez.
+  // Yerlerin yağışı, yandan görünüş, toprağın rengi, kartların denetimi ve cümleler hep bu sonucu okur.
+  // Deneme bölgesi küçültülmüş bir örnektir, gerçek bir yerin yağış ölçüsü değildir.
+  const STEP = 6, AFTER = 240, SHADOW = 8, EDGE = 560; // SHADOW: 160 m; EDGE: rüzgârın deney alanına girdiği sınır
   const clouds = new Map();
-  function cloud(w, x, z) {
-    const key = w + ':' + x + ':' + z; if (clouds.has(key)) return clouds.get(key);
-    const s = WORLDS[w].seaSide; let from = z; for (let d = 0; d < 900 && height(w, x, from) > 0; d += STEP) from = z + s * (d + STEP);
-    const path = [], upto = Math.round(abs(from - z) / STEP); let water = 1, last = 0;
-    for (let i = 0; i <= upto + AFTER / STEP; i++) {
-      const q = from - s * i * STEP - s * (abs(from - z) - upto * STEP), h = max(0, height(w, x, q));
-      const drop = i ? water * min(0.5, max(0, h - last) * 0.012 + 0.004) : 0; water -= drop; last = h; path.push({ x, z: q, h, drop, water });
+  // Rüzgârın gittiği yön. 'deniz': denizden karaya; 'bati' ve 'dogu': o yönden eser.
+  const heading = (w, wind) => wind === 'bati' ? [1, 0] : wind === 'dogu' ? [-1, 0] : [0, -WORLDS[w].seaSide];
+  function cloud(w, x, z, wind = 'deniz') {
+    const key = [w, x, z, wind].join(); if (clouds.has(key)) return clouds.get(key);
+    const [dx, dz] = heading(w, wind);
+    // Aynı rüzgâr çizgisindeki bütün yerler aynı yolu okur: başlangıç yere göre değil, alanın kenarına göredir.
+    const n = Math.round((x * dx + z * dz + EDGE) / STEP), across = dx ? z : x;
+    const path = []; let water = 1, last = 0, peak = 0, from = 0;
+    for (let i = 0; i <= n + AFTER / STEP; i++) {
+      const along = i * STEP - EDGE, px = dx ? along * dx : across, pz = dz ? along * dz : across, h = max(0, height(w, px, pz));
+      const climb = i ? max(0, h - max(last, peak - SHADOW)) : 0; peak = max(peak, h); const lee = peak - h > SHADOW;
+      const drop = i && h > 0 && !lee ? water * min(0.5, climb * 0.012 + 0.004) : 0; water -= drop; last = h; // denizin üstünde yağış sayılmaz
+      path.push({ x: px, z: pz, h, drop, water, lee, peak });
+      let rain = water * 0.07; if (lee) from = i + 1; else { rain = water * 0.12; for (let k = max(from, i - 11); k <= i; k++) rain += path[k].drop; }
+      path[i].rain = rain;
     }
-    const out = { path, here: upto }; clouds.set(key, out); return out;
+    const out = { path, here: n, wind, dir: [dx, dz] }; clouds.set(key, out); return out;
   }
-  // Bir yere düşen yağış: oraya gelmeden hemen önceki tırmanışta bırakılan su ile kalan suyun her yere düşen payı.
-  function rain(w, x, z) { const { path, here } = cloud(w, x, z); let near12 = 0; for (let i = max(1, here - 11); i <= here; i++) near12 += path[i].drop; return near12 + path[here].water * 0.12; }
+  function rain(w, x, z, wind) { const { path, here } = cloud(w, x, z, wind); return path[here].rain; }
   const rainWord = (v) => v >= 0.22 ? 'bol' : v <= 0.09 ? 'az' : 'orta';
   const formOf = (place) => place.replace(/\d$/, '');
   // Yer adı → koordinat (yer şekli örnekleri ve işlerde kullanılan ek noktalar)
@@ -176,5 +185,5 @@
   }
   const inRiver = (w, x, z) => WORLDS[w].rivers.some((r) => { const n = near(r.line, x, z); return n.d < n.w + 6; });
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, reach, height, measure, cloud, rain, rainWord, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, reach, height, measure, cloud, rain, rainWord, heading, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();

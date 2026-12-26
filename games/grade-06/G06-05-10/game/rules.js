@@ -54,7 +54,7 @@
     jobLevel(11, J.UYUM, 'independent', 1, ['E_ADAPT']),
     jobLevel(12, J.ETKI, 'transfer', 1, ['E_IMPACT']),
     jobLevel(14, J.KERVAN, 'transfer', 1, ['E_ADAPT', 'E_SLOPE', 'E_WATER']),
-    jobLevel(15, J.BULUT, 'independent', 1, ['E_CLIMATE']),
+    jobLevel(15, J.BULUT, 'independent', 1, ['E_CLIMATE'], 8), // 10 görevden 8’i sorulur; 2’si yeniden ölçüm yedeği
   ];
   const ERROR_TO_LEVEL = { E_HEIGHT: ID + '-L02', E_SLOPE: ID + '-L02', E_WATER: ID + '-L01', E_FLOW: ID + '-L08', E_POP: ID + '-L09', E_EVIDENCE: ID + '-L10', E_ADAPT: ID + '-L11', E_IMPACT: ID + '-L12', E_CLIMATE: ID + '-L15' };
   const SITES = [['vadi', 'plato', 'ova', 'delta', 'koy', 'yamac', 'dag'], ['vadi', 'plato', 'delta', 'koy', 'yamac', 'dag']];
@@ -237,15 +237,28 @@
   const probes = new Map();
   function probe(t) {
     if (probes.has(t.id)) return probes.get(t.id);
-    const L = window.GAME_LAND, W = L.WORLDS[t.w], answers = Object.values(t.put).flat(), far = (p) => answers.every((q) => Math.abs(L.at(t.w, p)[0] - L.at(t.w, q)[0]) > 60); let best = null;
-    for (const pin of Object.keys({ ...W.sites, ...W.points }).filter((p) => !answers.includes(p) && far(p))) {
-      const { path } = L.cloud(t.w, ...L.at(t.w, pin)), sea = path.findIndex((p) => p.h > 0), first = sea + 3;
-      const v = path.map((p, i) => { let n = 0; for (let k = Math.max(1, i - 11); k <= i; k++) n += path[k].drop; return n + p.water * 0.12; }); // kuraldaki yağış ölçüsü
-      let top = first; for (let i = first; i < path.length - 24; i++) if (v[i] > v[top]) top = i;
-      const after = top + 22, gap = v[top] - Math.max(v[first], v[after] ?? 1); // yamaç, kıyıdan ve arkasından açıkça çok yağmalı
-      if (top - first >= 12 && gap >= 0.12 && (!best || (t.pins.includes(pin) ? 1 : 0) + gap > best.score)) best = { pin, score: (t.pins.includes(pin) ? 1 : 0) + gap, spots: [first, top, after].map((i) => [path[i].x, path[i].z]) };
+    const L = window.GAME_LAND, W = L.WORLDS[t.w], answers = Object.values(t.put).flat(); let best = null;
+    const [dx, dz] = L.heading(t.w, t.wind), aside = (p) => answers.every((q) => Math.abs((L.at(t.w, p)[0] - L.at(t.w, q)[0]) * dz - (L.at(t.w, p)[1] - L.at(t.w, q)[1]) * dx) > 60); // yol, cevap yerlerinden geçmez
+    for (const pin of Object.keys({ ...W.sites, ...W.points }).filter((p) => !answers.includes(p) && aside(p))) {
+      const { path, here } = L.cloud(t.w, ...L.at(t.w, pin), t.wind), first = Math.max(path.findIndex((p) => p.h > 0) + 3, here - 50);
+      let top = first; for (let i = first; i < path.length - 24; i++) if (path[i].rain > path[top].rain) top = i;
+      const after = top + 22, gap = path[top].rain - Math.max(path[first].rain, path[after]?.rain ?? 1); // yamaç, öncesinden ve sonrasından açıkça çok yağmalı
+      const spots = [first, top, after].map((i) => path[i] && [path[i].x, path[i].z]);
+      if (top - first >= 12 && gap >= 0.12 && spots.every((q) => Math.max(Math.abs(q[0]), Math.abs(q[1])) < 500) && (!best || (t.pins.includes(pin) ? 1 : 0) + gap > best.score)) best = { pin, score: (t.pins.includes(pin) ? 1 : 0) + gap, spots };
     }
     probes.set(t.id, best); return best;
+  }
+  // Bir yerin bulut deneyindeki durumu (tek yağış modelinden) ve oraya konan kart için söylenecek cümle.
+  function facts(t, place) {
+    const L = window.GAME_LAND, { path, here } = L.cloud(t.w, ...L.at(t.w, place), t.wind), p = path[here], m = (v) => Math.round(v * 2) * 10;
+    let low = p.h; for (let k = Math.max(0, here - 12); k < here; k++) low = Math.min(low, path[k].h);
+    return { rain: p.rain, word: L.rainWord(p.rain), climb: m(p.h - low), ridge: m(p.peak - p.h), lee: p.lee, left: Math.round(p.water * 100), slope: L.measure(t.w, ...L.at(t.w, place)).slope };
+  }
+  function told(t, tok, place) {
+    const f = facts(t, place), say = (key) => ({ key: 'j.bulut.' + key, climb: f.climb, ridge: f.ridge, left: f.left });
+    if (tok === 'u.bahce') return say(f.word === 'bol' ? 'ok.garden' : f.lee ? 'no.behind' : f.climb < 100 ? 'no.flat' : f.left < 50 ? 'no.spent' : 'no.some');
+    if (f.word !== 'az') return say(f.climb >= 100 ? 'no.wet' : 'no.mid');
+    return say(f.slope > 5 ? 'no.slope' : f.lee ? 'ok.lee' : 'ok.spent');
   }
   const guessing = (S, t) => t.job === 'bulut' && S.qi === 0 && !S.demo && !S.ans.cloud && !!probe(t);
   // A, B, C harflerinin yol üstündeki sırası kayda göre değişir; yamaç sırası: order.indexOf(1).
@@ -467,7 +480,7 @@
     return false;
   }
   window.GAME_RULES = {
-    upgrade, judge, edge, probe, guessOrder, guessing, JOBS, DEMOS, demoOf, claimPins, evidence, lay, paint, flaw, reached, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
+    upgrade, judge, edge, facts, told, probe, guessOrder, guessing, JOBS, DEMOS, demoOf, claimPins, evidence, lay, paint, flaw, reached, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
     status: (S) => S.done ? 'won' : 'playing', phase: (S) => 'unit-' + (S.li + 1), step: (S) => ({ kind: S.step }),
     structureWitness: () => ({ version: 1, fill: 'none', routes: [1, 2, 3].map((seed) => ({ seed, actions: witness(seed) })) }),
   };
