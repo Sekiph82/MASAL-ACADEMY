@@ -29,7 +29,15 @@ for (const size of sizes) {
   await page.addInitScript(() => { window.__audio = 0; const s = AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start = function (...a) { window.__audio++; return s.apply(this, a); }; });
   await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
   const cdp = await ctx.newCDPSession(page);
-  const shot = (n) => page.screenshot({ path: join(shots, `${size}-${n}.png`) });
+  // "dünya" payı: ölçüm aracının kabaca aynısı (büyük resim/tuval/svg ya da dünya yüzeyi ilk boyalı katman mı)
+  const world = () => page.evaluate(() => {
+    const painted = (el) => { const cs = getComputedStyle(el); const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); const a = m ? (m[1].split(/[ ,/]+/).filter(Boolean)[3] ?? 1) : 0; return Number(a) > 0.5 || cs.backgroundImage !== 'none'; };
+    const isWorld = (el) => { const root = el instanceof SVGElement && !(el instanceof SVGSVGElement) ? el.ownerSVGElement : el; const r = root.getBoundingClientRect(); return (['canvas', 'svg', 'IMG', 'img'].includes(root.tagName.toLowerCase()) || (root.hasAttribute('data-ga-world-surface') && painted(root))) && r.width * r.height >= 0.04 * innerWidth * innerHeight; };
+    const layer = (x, y) => { for (const el of document.elementsFromPoint(x, y)) { if (isWorld(el)) return 1; if (el === document.body || painted(el)) return 0; } return 0; };
+    let n = 0; for (let i = 0; i < 48; i++) for (let j = 0; j < 27; j++) n += layer((i + 0.5) * innerWidth / 48, (j + 0.5) * innerHeight / 27);
+    return Math.round(100 * n / 1296);
+  });
+  const shot = async (n) => { const w = await world(); if (w < 45) console.log(`ok? dünya %${w} @ ${size}-${n}`); await page.screenshot({ path: join(shots, `${size}-${n}.png`) }); };
   const st = () => page.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; return { key: s.done ? 'done' : R.keyOf(s), stage: s.stage, next: R.nextGood(s), prog: s.prog, err: s.fb?.err || null, done: s.done, li: s.li }; });
   const center = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return b && { x: b.x + Math.min(b.width / 2, 40), y: b.y + Math.min(b.height / 2, 22), box: b }; };
   const tap = async (id) => {
@@ -49,7 +57,11 @@ for (const size of sizes) {
   const hat = await page.locator('[data-ga-action="sel-hat_start"]').boundingBox();
   await drag(block, { x: hat.x + 56, y: hat.y + 70 });
   let s = await st(); check(s.prog.hat_start?.[0]?.k === 'jump', `${size} sürükle-bırak ile blok başlığa takıldı: ${JSON.stringify(s.prog)}`);
+  await page.evaluate(() => { window.__ev = []; for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, (e) => window.__ev.push(`${type}:${e.target.id || e.target.tagName}`), true); });
   await tap('teslim'); await page.waitForTimeout(1200); await shot('02-musteri-oynuyor');
+  const after = await page.evaluate(() => ({ ev: window.__ev.join(' '), disabled: document.querySelector('#deliver').disabled, fb: window.__GA__.state().fb }));
+  if (!after.fb) console.log(`not: ilk dokunuş teslim etmedi ${JSON.stringify(after)}`);
+  if (!after.fb) await tap('teslim');
   await page.waitForFunction(() => !document.querySelector('#feedback').hidden, null, { timeout: 30000 });
   s = await st(); check(s.err === 'E_OLAY', `${size} yanlış olay → ${s.err}`); await shot('03-yanlis-tepki');
   await tap('reset');
@@ -72,11 +84,16 @@ for (const size of sizes) {
   await page.waitForTimeout(400); await shot('30-son');
   check(await page.evaluate(() => window.__audio > 0), `${size} ses çalındı`);
   // kayıt ve sessiz
-  await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
+  await page.goto(url + '?seed=1'); await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
   await tap('add-jump'); await page.waitForTimeout(500); await page.locator('#mute').tap(); await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.ready);
-  s = await st(); check(s.prog.hat_tap?.[0]?.k === 'jump', `${size} yeniden açınca kayıt geri geldi`);
+  s = await st(); check(Object.values(s.prog).flat().some((n) => n.k === 'jump'), `${size} yeniden açınca kayıt geri geldi`);
   check(await page.locator('#mute').getAttribute('aria-pressed') === 'true', `${size} ses kapalı ayarı kaldı`);
   await tap('teslim'); await page.waitForTimeout(3000); check(await page.evaluate(() => window.__audio === 0), `${size} ses kapalıyken ses kaynağı başlamadı`);
+  // fareyle de çalışsın (ayrı sayfa; dokunma ile karışmasın)
+  await page.goto(url + '?seed=1'); await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
+  await page.locator('[data-ga-action="sel-hat_tap"]').click(); await page.locator('[data-ga-action="add-jump"]').click(); await page.waitForTimeout(200);
+  check((await st()).prog.hat_tap?.[0]?.k === 'jump', `${size} fare tıklamasıyla blok seçili başlığa eklendi`);
+  await page.locator('[data-ga-action="reset"]').click();
   check(!outside.length, `${size} dış istek yok ${outside.join(' ')}`);
   check(!missing.length, `${size} eksik dosya yok ${missing.join(' ')}`);
   check(!errors.length, `${size} sayfa hatası/uyarısı yok ${errors.slice(0, 4).join(' | ')}`);

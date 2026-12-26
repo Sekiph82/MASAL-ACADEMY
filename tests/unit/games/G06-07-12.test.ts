@@ -93,7 +93,7 @@ describe('yardım, hata ve ustalık', () => {
   it('yanlış teslimden sonra değişiklik olmadan yeniden teslim edilemez; ilk seferde olmayan bağımsız sayılmaz', () => {
     const S = L(2);
     expect(ids(S), 'dokunulmamış oyun teslim edilemez').not.toContain('teslim');
-    act(S, 'add-sound_boing');
+    act(S, 'add-jump');
     const e = act(S, 'teslim')[0].payload; expect([e.correct, e.errorCode]).toEqual([false, 'E_UZAY']);
     expect(ids(S)).not.toContain('teslim');
     for (let i = 0; i < 20 && S.stage === 'work'; i++) act(S, R.nextGood(S));

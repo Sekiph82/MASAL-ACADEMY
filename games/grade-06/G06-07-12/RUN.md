@@ -11,3 +11,5 @@ Doğrulama (kök dizinden):
 - `npx vitest run tests/unit/games.test.ts tests/unit/games/G06-07-12.test.ts`
 - `node games/grade-06/G06-07-12/qa/smoke.mjs` (tarayıcı sırasıyla)
 - `npm run precheck -- G06-07-12`, `node scripts/verify-games.mjs G06-07-12`
+
+Bilinen eksikler: tablette elle deneme ve öğrenci/öğretmen denemesi yapılmadı. Ön kontrolün 1–4, 9 ve 11. maddeleri uyarı verir (sayısal girdi/pay-payda denetimi bu oyuna uymaz; sınav bölümü yok). Deneme (smoke) betiği dokunuşla sürükle-bırak sonrası ilk “teslim” dokunuşunu kaçırırsa bunu “not:” satırıyla yazar.

@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "sel-hat_tap"
+    "firstAction": "play"
   },
   "firstlook": {
     "tr": {
@@ -39,7 +39,7 @@
         "Turp"
       ],
       "firstAction": [
-        "ekrana dokununca"
+        "Sen oyna"
       ],
       "confirmed": [
         "Dokundum"

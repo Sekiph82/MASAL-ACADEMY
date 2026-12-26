@@ -34,11 +34,11 @@
     ses: { type: 'trim', clip: ['sus', 'sus', 'sus', 'boing', 'boing', 'boing', 'sus', 'oksuruk', 'oksuruk', 'sus'] },
     film: { type: 'film', frames: ['f3', 'keci', 'f1', 'f4', 'f2'] },
     uzay: {
-      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['if_ground', 'if_air', 'if_score1', 'jump', 'sound_boing'],
+      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['if_ground', 'if_air', 'jump'],
       start: { hat_tap: [b('jump')] }, scene: { hero: 60, crates: [330, 640], door: 880, open: true }, taps: [265, 290, 315, 575, 600, 625],
     },
     kapi: {
-      type: 'code', hats: ['hat_start', 'hat_star', 'hat_always'], palette: ['if_score3', 'if_score1', 'if_ground', 'open_door', 'score', 'remove_star'],
+      type: 'code', hats: ['hat_start', 'hat_star', 'hat_always'], palette: ['if_score3', 'if_score1', 'open_door', 'score', 'remove_star'],
       start: { hat_star: [b('score'), b('remove_star'), b('open_door')] }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: false, hud: true }, taps: [],
     },
     // Bağımsız bölümde hata yapılırsa yeniden açılışta gelen farklı görevler.
@@ -330,6 +330,8 @@
     if (S.hint < (lv(S).phase === 'independent' ? 1 : 2)) out.push({ id: 'hint', label: 'ipucu' });
     if (snap(S) !== fresh(keyOf(S))) out.push({ id: 'reset', label: 'baştan al' });
     if (canDeliver(S)) out.push({ id: 'teslim', label: 'müşteriye teslim et' });
+    // tür = eylemin fiili (hedef değil): ekle, seç, dinle…
+    for (const a of out) a.type = a.id.split('-')[0];
     return out;
   }
   const taskId = (S) => `${lv(S).id}-${keyOf(S)}`;

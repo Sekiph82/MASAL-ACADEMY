@@ -63,14 +63,16 @@
     saveExtraState() { return k === 'repeat' ? { n: this.n } : null; },
     loadExtraState(x) { if (x?.n) this.setTimes(x.n); },
   };
-  const theme = B.Theme.defineTheme('studio', { base: B.Themes.Zelos, fontStyle: { family: "'Atkinson Hyperlegible Next', sans-serif", weight: '700', size: 12 }, startHats: false });
+  const theme = B.Theme.defineTheme('studio', { base: B.Themes.Zelos, fontStyle: { family: "'Atkinson Hyperlegible Next', sans-serif", weight: '700', size: 13.5 }, startHats: false });
   let ws = null, wsTask = '', building = false, paths = new Map();
-  const toolbox = (palette) => ({ kind: 'flyoutToolbox', contents: palette.map((type) => ({ kind: 'block', type, gap: 14 })) });
+  const toolbox = (palette) => ({ kind: 'flyoutToolbox', contents: palette.map((type) => ({ kind: 'block', type, gap: innerHeight < 700 ? 8 : 14 })) });
   function inject() {
+    // Blockly 12.3.1 kendi içinde kullanımdan kalkan bu yöntemi çağırıp uyarı basıyor; aynı sonucu veren yeni yola bağlanır.
+    B.Workspace.prototype.getAllVariables = function () { return this.getVariableMap().getAllVariables(); };
     const small = innerHeight < 700;
     ws = B.inject($('blockly'), {
       renderer: 'zelos', theme, sounds: false, media: 'vendor/media/', trashcan: false, contextMenu: false, comments: false, collapse: false, disable: false,
-      toolbox: toolbox(R.TASKS.zipla.palette), move: { scrollbars: false, drag: false, wheel: false }, zoom: { startScale: small ? 0.72 : 0.95 },
+      toolbox: toolbox(R.TASKS.zipla.palette), move: { scrollbars: false, drag: false, wheel: false }, zoom: { startScale: 1 },
     });
     B.config.snapRadius = 60; B.config.connectingSnapRadius = 80;
     ws.addChangeListener((e) => {
@@ -110,45 +112,68 @@
       ws.clear(); wsTask = key;
       const make = (type) => { const b = ws.newBlock(type, R.HATS.includes(type) ? type : undefined); b.initSvg(); return b; };
       const attach = (conn, list) => { for (const node of list) { const b = make(node.k); if (node.k === 'repeat') b.setTimes(node.n); b.render(); conn.connect(b.previousConnection); if (node.body) attach(b.getInput('DO').connection, node.body); conn = b.nextConnection; } };
-      let y = 14;
       for (const k of task.hats) {
         const hat = make(k); hat.render(); attach(hat.getInput('DO').connection, s.prog[k]);
-        hat.moveBy(14, y + 14); y += hat.getHeightWidth().height + (innerHeight < 700 ? 24 : 40);
       }
       ws.render();
     } finally { B.Events.enable(); building = false; }
     B.svgResize(ws);
     decorate();
   }
+  /** Başlıkları alt alta dizer; sığmayan yeni sütuna geçer (kısa ekranda hiçbiri kesilmesin). */
+  function layout() {
+    if (ws.isDragging()) return;
+    const room = ws.getMetrics().viewHeight / ws.scale, gap = innerHeight < 700 ? 20 : 36;
+    let x = 8, y = 28, wide = 0;
+    B.Events.disable();
+    try {
+      for (const k of R.task(S()).hats) {
+        const hat = ws.getBlockById(k); if (!hat) continue;
+        const { width, height } = hat.getHeightWidth();
+        if (y > 28 && y + height > room) { x += wide + 10; y = 28; wide = 0; }
+        const p = hat.getRelativeToSurfaceXY(); hat.moveBy(x - p.x, y - p.y);
+        y += height + gap; wide = Math.max(wide, width);
+      }
+    } finally { B.Events.enable(); }
+  }
+  /** Eylem kimliğini bloğa yazar. İçi boşluklu blokta hedef üst şerittir; ortadaki boşluk ya da çocuk blok onu örtmesin. */
+  function mark(b, id) {
+    const g = b.getSvgRoot();
+    let target = g;
+    if (b.getInput('DO')) {
+      g.removeAttribute('data-ga-action');
+      target = g.querySelector(':scope > rect.hit') || g.insertBefore(document.createElementNS('http://www.w3.org/2000/svg', 'rect'), g.querySelector(':scope > g.blocklyDraggable'));
+      for (const [k, v] of Object.entries({ class: 'hit', width: Math.max(50, b.width), height: 50, y: R.HATS.includes(b.type) ? -6 : 0, fill: 'transparent' })) target.setAttribute(k, String(v));
+    }
+    if (id) target.setAttribute('data-ga-action', id); else target.removeAttribute('data-ga-action');
+  }
   /** Bloklara eylem kimliği verir: dokunarak ekleme (raf) ve seçme (çalışma alanı). */
   function decorate() {
     const s = S(); paths = new Map();
+    layout();
     const walk = (b, p) => { paths.set(b, p); let c = b.getInputTargetBlock('DO'), i = 0; for (; c; c = c.getNextBlock()) walk(c, `${p}.${i++}`); };
     for (const k of R.task(s).hats) { const b = ws.getBlockById(k); if (b) walk(b, k); }
     for (const b of ws.getAllBlocks(false)) {
       const g = b.getSvgRoot(), p = paths.get(b);
       g.classList.toggle('picked', p === s.sel);
-      if (p) g.setAttribute('data-ga-action', `sel-${p}`); else g.removeAttribute('data-ga-action');
-      g.removeAttribute('data-ga-prompt');
+      const id = p && s.stage === 'work' ? `sel-${p}` : null;
+      mark(b, id);
     }
-    for (const b of ws.getFlyout().getWorkspace().getTopBlocks(false)) b.getSvgRoot().setAttribute('data-ga-action', `add-${b.type}`);
-    // ilk ekranda tek yönlendirme
-    if (R.keyOf(s) === 'zipla' && s.stage === 'work') {
-      const tap = ws.getBlockById('hat_tap');
-      if (tap && !s.prog.hat_tap.length) (s.sel === 'hat_tap' ? ws.getFlyout().getWorkspace().getTopBlocks(false).find((b) => b.type === 'jump') : tap)?.getSvgRoot().setAttribute('data-ga-prompt', s.sel === 'hat_tap' ? 'add-jump' : 'sel-hat_tap');
-    }
+    for (const b of ws.getFlyout().getWorkspace().getTopBlocks(false)) mark(b, s.stage === 'work' ? `add-${b.type}` : null);
+    // ilk ekranda tek yönlendirme: önce bozuk oyunu kendin dene (hangi bloğun nereye gideceğini söylemez)
+    if (R.keyOf(s) === 'zipla' && s.stage === 'work' && !R.HATS.some((k) => s.prog[k]?.length) && $('cue').hidden) $('play').setAttribute('data-ga-prompt', 'play');
+    else $('play').removeAttribute('data-ga-prompt');
   }
   // Dokunma: rafa dokunan blok seçili yere eklenir; çalışma alanında dokunulan blok seçilir.
   let down = null;
   const host = $('blockly');
-  host.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; }, true);
-  host.addEventListener('click', (e) => {
-    const el = e.target.closest?.('[data-ga-action]');
-    if (!el || (down && e.clientX && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14)) return;
-    const id = el.getAttribute('data-ga-action');
-    if (step(id) && !id.startsWith('sel-')) { onEdit(); SFX.plank(); }
-    down = null;
-  });
+  // click yerine pointerup: Blockly fare hareketini yakalayıp click olayını yutabiliyor.
+  host.addEventListener('pointerdown', (e) => { const el = e.target.closest?.('[data-ga-action]'); down = el && { id: el.getAttribute('data-ga-action'), x: e.clientX, y: e.clientY }; }, true);
+  window.addEventListener('pointerup', (e) => {
+    const d = down; down = null;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return;
+    setTimeout(() => { if (step(d.id) && !d.id.startsWith('sel-')) { onEdit(); SFX.plank(); } }, 0);
+  }, true);
   $('del').addEventListener('click', () => { if (step('del')) onEdit(); });
   $('reset').addEventListener('click', () => { if (step('reset')) { soundSig = filmSig = ''; onEdit(); } });
 
@@ -200,6 +225,8 @@
   $('play').addEventListener('click', () => {
     audio();
     if (!step('play')) return;
+    $('banner').dataset.gaConfirmed = 'play';
+    if (R.keyOf(S()) === 'zipla') { $('cue').hidden = false; $('play').removeAttribute('data-ga-prompt'); }
     const type = R.task(S()).type;
     if (type === 'code') newSim('ready');
     else if (type === 'trim') { playClip(); newSim('replayOwn'); }
@@ -230,7 +257,7 @@
     const pane = $('soundpane'), task = R.task(s), [a, z] = s.trim;
     const sig = `${a},${z},${tool},${s.stage}`; if (sig === soundSig && pane.childElementCount) return; soundSig = sig;
     const toolBtn = (k, key) => { const b = h('button', { type: 'button', 'aria-pressed': String(tool === k) }, `✂ ${t(key)}`); b.onclick = () => { tool = k; soundView(S()); }; return b; };
-    const wave = h('div', { id: 'wave' });
+    const wave = h('div', { id: 'wave', 'data-ga-world-surface': '' });
     task.clip.forEach((piece, i) => {
       const id = tool === 'a' ? `bas-${i}` : `son-${i + 1}`;
       const b = h('button', { type: 'button', 'data-ga-action': id, class: i >= a && i < z ? 'keep' : '', 'aria-label': t('ui.piece', { n: i + 1 }) });
@@ -247,13 +274,13 @@
   function filmView(s) {
     const pane = $('filmpane');
     const sig = JSON.stringify([s.film, s.sel, s.cut.length, s.stage]); if (sig === filmSig && pane.childElementCount) return; filmSig = sig;
-    const strip = h('div', { id: 'strip' });
+    const strip = h('div', { id: 'strip', 'data-ga-world-surface': '' });
     s.film.forEach((f, i) => {
       const b = h('button', { type: 'button', 'data-ga-action': `kare-${i}`, 'aria-pressed': String(s.sel === i) }, h('img', { src: frameSrc(f), alt: '' }), h('small', {}, t('ui.frame', { n: i + 1 })));
       b.onclick = () => step(`kare-${i}`); strip.append(b);
     });
     const act = (id, key) => { const b = h('button', { type: 'button', 'data-ga-action': id }, t(key)); b.disabled = !K.api.legalActions().some((a) => a.id === id); b.onclick = () => { if (step(id)) SFX.plank(); }; return b; };
-    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.strip')), h('div', { id: 'preview' }, h('img', { id: 'screenFilm', src: frameSrc(s.film[0] || 'f1'), alt: '' })), strip,
+    pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.strip')), h('div', { id: 'preview', 'data-ga-world-surface': '' }, h('img', { id: 'screenFilm', src: frameSrc(s.film[0] || 'f1'), alt: '' })), strip,
       h('div', { class: 'tools-row' }, act('sola', 'ui.left'), act('saga', 'ui.right'), act('kes', 'ui.cut'), act('geri', 'ui.restore')), h('p', { class: 'pane-help' }, t('ui.filmHelp')));
   }
   setInterval(() => { const s = S(); if (s?.film && R.task(s).type === 'film') { const img = document.getElementById('screenFilm'); if (img && s.film.length) img.src = frameSrc(s.film[filmAt++ % s.film.length]); } }, 420);
@@ -302,7 +329,9 @@
     // tekrarla sayısı
     const at = task.type === 'code' && s.sel && R.nodeAt(s, s.sel);
     const rep = at && at.node?.k === 'repeat' ? at.node : null;
-    $('times').hidden = !rep;
+    $('times').hidden = !rep || s.stage !== 'work';
+    $('codebar').style.visibility = s.stage === 'work' ? '' : 'hidden';
+    if (R.keyOf(s) !== 'zipla') $('cue').hidden = true;
     if (rep) $('times').replaceChildren(t('ui.times'), ...R.TIMES.map((n) => { const b = h('button', { type: 'button', 'data-ga-action': `times-${n}`, 'aria-pressed': String(rep.n === n) }, String(n)); b.onclick = () => { if (step(`times-${n}`)) { onEdit(); render(); } }; return b; }));
     $('capacity').hidden = !!rep;
     $('del').disabled = !legal.has('del');
@@ -331,7 +360,10 @@
   }
   function card(s) {
     const el = $('card');
-    if (waiting || (s.stage !== 'end' && !s.done)) { el.hidden = true; return; }
+    // bölüm kartı açıkken altındaki araçlar görünmez (dokunulamaz, okunmaz)
+    const open = !waiting && (s.stage === 'end' || !!s.done);
+    for (const id of ['codepane', 'soundpane', 'filmpane']) $(id).style.visibility = open ? 'hidden' : '';
+    if (!open) { el.hidden = true; return; }
     const btn = (id, key, cls) => { const b = h('button', { type: 'button', 'data-ga-action': id, class: cls }, t(key)); b.onclick = () => { if (step(id)) render(); }; return b; };
     const faces = h('div', { class: 'faces' }, ...CUSTOMERS.map((c) => h('img', { src: `assets/${c}.webp`, alt: '' })));
     let box;
