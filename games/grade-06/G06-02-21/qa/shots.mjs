@@ -44,7 +44,7 @@ try {
           else if (!b.disabled && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
         }
         const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).map((e) => [s, e.getBoundingClientRect()]);
-        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.glimpse.before'), ...box('.sprite.who'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
+        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.glimpse.before'), ...box('.arrow'), ...box('.coiltrack .turns'), ...box('.sprite.who'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
         for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
           const [a, p] = cards[i], [b, q] = cards[j];
           const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -89,7 +89,7 @@ try {
       }
       await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
       await tap('fix');
-      if (k === 'T1') { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }
+      await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`);
       for (let i = 0; i < 8 && (await st()).step === 'build'; i++) {
         const next = await good();
         if (next === 'switch') { await check(`${k} hazır`); await shot(`${k}-hazir`); }

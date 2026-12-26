@@ -162,7 +162,6 @@ body[data-step="result"] #goal { display: none; }
 .arrow { text-align: center; margin-top: 6px; min-height: 30px; font-size: 20px; text-shadow: 0 2px 4px #000; }
 
 .go { flex: none; width: clamp(150px, 14vw, 200px); min-height: 88px; padding: 10px 14px; border-radius: 22px; border: 3px solid #fff3; font-size: 21px; color: var(--ink); background: linear-gradient(#ffe29a, #f4a832); box-shadow: 0 6px 0 #8d5516, 0 12px 24px #0007; }
-.go.lever i { display: block; width: 16px; height: 46px; margin: 0 auto 6px; border-radius: 8px; background: linear-gradient(90deg, #dde3f2, #7c859c); transform: rotate(-30deg); }
 .go:disabled { cursor: default; color: #d9cbb4; background: #4a3320; box-shadow: none; }
 .go.fix { background: linear-gradient(#ffd9cc, #f08a68); }
 
@@ -203,7 +202,9 @@ body[data-step="result"] #goal { display: none; }
   .two .track { height: 78px; margin-bottom: 0; }
   .two .tag { margin-bottom: 0; }
   .board .tag { margin-bottom: 0; }
-  #goal:has(+ #feedback.tip:not([hidden])) { display: none; }
+  /* İpucu açıkken görev de okunur: iki satır geniş ve alçak durur. */
+  #talk:has(> #feedback.tip:not([hidden])) { max-width: calc(100% - 40px); margin-top: 2px; gap: 2px; }
+  #talk:has(> #feedback.tip:not([hidden])) > p { padding-block: 1px; line-height: 1.2; }
   .board { gap: 2px; }
   .board .track { height: 74px; }
   .two .track { height: 74px; }
@@ -299,3 +300,8 @@ body[data-step="result"] #goal { display: none; }
 .sample.pair .lamp.mini { transform: none; margin: 0; }
 @media (max-height: 640px) { .sample.pair .view { width: 84px; height: 56px; } .sample.pair .view .lamp.mini { left: 24px; top: 2px; } .sample.pair { padding: 2px; } }
 .board .coiltrack { height: 92px; }
+.cell-plus { fill: #f7cf6a; stroke: #24150b; stroke-width: 2; }
+.cell-minus { fill: #2b3150; stroke: #fff8; stroke-width: 2; }
+.sign { font: 800 18px/1 system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.sign.plus { fill: #2a1c0d; }
+.sign.minus { fill: #fff; }

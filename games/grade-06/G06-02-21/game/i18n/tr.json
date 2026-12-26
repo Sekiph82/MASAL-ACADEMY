@@ -2,7 +2,6 @@
   "title": "Devre Mühendisi",
   "ui.task": "İş {n}/{total}",
   "ui.switch": "Şalteri indir",
-  "ui.switch.wait": "Önce devreyi kur",
   "ui.next": "Sıradaki iş",
   "ui.finish": "Vardiyayı bitir",
   "ui.fix": "Devreyi düzelt",
@@ -122,5 +121,10 @@
   "T6.E_START.brighter": "Aydınlandı ama istenen ışıkta başlamadı: başta devreye giren tel farklı olmalıydı.",
   "T6.note": "Reostada sürgü, devredeki telin boyunu değiştirir.",
   "ui.atStart": "Başta",
-  "ui.atEnd": "Sonda"
+  "ui.atEnd": "Sonda",
+  "ui.wait.len": "Önce kıskacı kaydır",
+  "ui.wait.spool": "Önce makarayı değiştir",
+  "ui.wait.fair": "Önce üç makara tak",
+  "ui.wait.end": "Önce ucu ve deliği seç",
+  "ui.wait.rheo": "Önce sürgüyü çek"
 }

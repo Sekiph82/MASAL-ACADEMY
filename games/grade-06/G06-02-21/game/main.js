@@ -227,7 +227,7 @@
       return S.res.ok ? act('next', 'go next', {}, sw(), t(S.ti + 1 < S.tasks.length ? 'ui.next' : 'ui.finish')) : act('fix', 'go fix', {}, sw(), t('ui.fix'));
     }
     const q = R.task(S), ready = R.ready(S);
-    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch')) : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t('ui.switch.wait'));
+    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch')) : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t('ui.wait.' + q.kind));
   }
   const battery = () => h('div', { class: 'battery', 'aria-hidden': 'true' }, h('b', {}, '+'), h('i', {}), h('b', {}, '−'));
 
@@ -240,15 +240,16 @@
     if (!S || S.step === 'done') return;
     const q = R.task(S), origin = $('world').getBoundingClientRect(), on = sceneLight(S, q).on;
     const at = (sel, root = document) => { const e = typeof sel === 'string' ? root.querySelector(sel) : sel; if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top, x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2 }; };
-    const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); svg.append(e); return e; };
-    const cable = (pts, live) => {
+    const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text) e.textContent = text; svg.append(e); return e; };
+    // Akım yalnız kapalı halkada çizilir; her parça kendi halkasının numarasını taşır (qa/circuit.mjs bunu denetler).
+    const cable = (pts, live, loop = 0) => {
       const d = 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join(' L');
       add('path', { d, class: 'cable' });
-      if (live) add('path', { d, class: 'current' });
+      if (live) add('path', { d, class: 'current', 'data-loop': loop });
     };
-    const knife = (a, b, y, closed) => {
+    const knife = (a, b, y, closed, loop = 0) => {
       const w = b - a, tip = closed ? [b, y] : [a + w * 0.82, y - w * 0.55];
-      add('path', { d: `M${a} ${y} L${tip[0]} ${tip[1]}`, class: 'knife' });
+      add('path', { d: `M${a} ${y} L${tip[0]} ${tip[1]}`, class: 'knife', 'data-loop': loop, 'data-closed': closed });
       for (const x of [a, b]) add('circle', { cx: x, cy: y, r: 5, class: 'post' });
     };
     if (q.kind === 'fair') {
@@ -256,23 +257,32 @@
       lamps.forEach((l, i) => {
         const g = at('.glass', l), s = at(slots[i]);
         if (!g || !s) return;
-        const full = !!S.cfg.slots[i], x0 = s.l + 22, x1 = s.r - 22, yl = g.y + 4, ym = (s.t + g.b) / 2 + 14;
-        cable([[g.l, yl], [x0, yl], [x0, s.t]], on && full);
-        cable([[g.r, yl], [x1, yl], [x1, ym - 16]], on && full);
-        cable([[x1, ym + 12], [x1, s.t]], on && full);
-        add('rect', { x: x0 - 9, y: ym - 15, width: 18, height: 30, rx: 3, class: 'cell' });
-        add('rect', { x: x0 - 4, y: ym - 20, width: 8, height: 5, class: 'cell-top' });
-        add('path', { d: on && full ? `M${x1} ${ym + 12} L${x1} ${ym - 16}` : `M${x1} ${ym + 12} L${x1 + 17} ${ym - 10}`, class: 'knife' });
-        for (const y of [ym - 16, ym + 12]) add('circle', { cx: x1, cy: y, r: 4, class: 'post' });
+        const full = !!S.cfg.slots[i], live = on && full, x0 = s.l + 22, x1 = s.r - 22, yl = g.y + 4, ym = (s.t + g.b) / 2 + 14;
+        // Sol kolda pil (artı üstte, eksi altta), sağ kolda şalter.
+        cable([[g.l, yl], [x0, yl], [x0, ym - 24]], live, i);
+        cable([[x0, ym + 24], [x0, s.t]], live, i);
+        cable([[g.r, yl], [x1, yl], [x1, ym - 16]], live, i);
+        cable([[x1, ym + 16], [x1, s.t]], live, i);
+        add('rect', { x: x0 - 11, y: ym - 24, width: 22, height: 24, rx: 3, class: 'cell-plus' });
+        add('rect', { x: x0 - 11, y: ym, width: 22, height: 24, rx: 3, class: 'cell-minus' });
+        add('text', { x: x0, y: ym - 12, class: 'sign plus' }, '+');
+        add('text', { x: x0, y: ym + 12, class: 'sign minus' }, '−');
+        const tip = live ? [x1, ym - 16] : [x1 + 20, ym - 9];
+        add('path', { d: `M${x1} ${ym + 16} L${tip[0]} ${tip[1]}`, class: 'knife', 'data-loop': i, 'data-closed': live });
+        for (const y of [ym - 16, ym + 16]) add('circle', { cx: x1, cy: y, r: 5, class: 'post' });
       });
+      // Üç şalteri birlikte indiren büyük kol.
+      const big = at('.go .sw');
+      if (big) knife(big.l + 8, big.r - 8, big.y + 6, on, 'all');
       return;
     }
     const g = at('.lamp.main .glass'), bat = at('.battery'), sw = at('.go .sw'), bench = at('#bench');
     if (!g || !bat || !sw) return;
-    const ly = g.y + 2, sy = sw.y + 6, a = sw.l + 8, b = sw.r - 8;
-    // lamba → pil ve şalter → lamba
-    cable([[g.l, ly], [bat.x, ly], [bat.x, bat.t]], on);
-    cable([[b, sy], [b + 14, sy], [b + 14, ly], [g.r, ly]], on);
+    const sy = sw.y + 6, a = sw.l + 8, b = sw.r - 8, cap = at('.lamp.main .cap');
+    // Odadaki kablolar tavandan ve duvar kenarından gider: beşiğin, oyuncuların ve örneklerin üstünden geçmez.
+    const top = 4, wallL = 6, wallR = bench.r - 6;
+    cable([[cap.l + 4, cap.t + 6], [cap.l + 4, top], [wallL, top], [wallL, bat.t - 10], [bat.x, bat.t - 10], [bat.x, bat.t]], on);
+    cable([[b, sy], [wallR, sy], [wallR, top], [cap.r - 4, top], [cap.r - 4, cap.t + 6]], on);
     knife(a, b, sy, on);
     if (q.kind === 'end' || q.kind === 'rheo') {
       const end = S.cfg.end, ta = at('.term.a'), tb = at('.term.b'), track = at('.coiltrack'), rodY = track.t + 20, gate = a - 14;
