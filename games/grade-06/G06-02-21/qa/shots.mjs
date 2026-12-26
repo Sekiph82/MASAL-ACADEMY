@@ -30,7 +30,7 @@ try {
     const st = () => page.evaluate(() => { const S = window.__GA__.state(); return { id: S.tasks[S.ti].id, kind: S.tasks[S.ti].kind, step: S.step, done: S.done, cfg: S.cfg }; });
     const tap = (id) => page.locator(`[data-ga-action="${id}"]`).first().tap();
     const good = () => page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
-    const shot = async (n) => { await page.waitForTimeout(n.includes('T6') && !n.includes('kur') ? 2700 : 650); await page.screenshot({ path: join(out, `${name}-${n}.png`) }); };
+    const shot = async (n) => { await page.waitForTimeout(n.includes('T6') && !n.includes('kur') && !n.includes('hazir') ? 2700 : 650); await page.screenshot({ path: join(out, `${name}-${n}.png`) }); };
     // Yerleşim denetimi: düğmeler ≥48 px, ekranda, örtülü değil; yazılar kutusundan taşmıyor; kartlar üst üste değil.
     const check = async (at) => {
       const bad = await page.evaluate(() => {
@@ -44,7 +44,7 @@ try {
           else if (!b.disabled && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
         }
         const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth).map((e) => [s, e.getBoundingClientRect()]);
-        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.sprite.who'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
+        const cards = [...box('#goal'), ...box('#feedback'), ...box('.sample'), ...box('.glimpse.before'), ...box('.sprite.who'), ...box('.lamp.main .glass'), ...box('.lamp.small .glass'), ...box('.lamp figcaption')];
         for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
           const [a, p] = cards[i], [b, q] = cards[j];
           const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -53,7 +53,8 @@ try {
         const bench = document.getElementById('bench').getBoundingClientRect();
         for (const e of document.querySelectorAll('#bench *')) { const r = e.getBoundingClientRect(); if (r.height && !e.matches('.clip,.clip *,.wire') && (r.bottom > bench.bottom + 1 || r.top < bench.top - 1)) out.push(`tezgâhtan taşan ${e.className}`); }
         const nb = document.getElementById('notebook');
-        if (nb.scrollHeight > nb.clientHeight + 1) out.push(`defter taşıyor ${nb.scrollHeight - nb.clientHeight}`);
+        for (const e of [nb, nb.querySelector('ul')]) if (e && e.scrollHeight > e.clientHeight + 1) out.push(`defter taşıyor ${e.scrollHeight - e.clientHeight}`);
+        const card = document.querySelector('#end .card'); if (card?.offsetHeight && card.scrollHeight > card.clientHeight + 1) out.push(`bitiş kartı taşıyor ${card.scrollHeight - card.clientHeight}`);
         for (const e of document.querySelectorAll('#bar > *')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.bottom > 61)) out.push(`üst şerit taşıyor ${e.id || e.tagName}`); }
         return [...new Set(out)];
       });
@@ -67,24 +68,33 @@ try {
       await check(`${k} kur`); await shot(`${k}-1-kur`);
       // Bilerek yanlış: her işte bir kez.
       if (k === 'T1') {
-        // Kıskaç parmakla sürüklenir (3 → 2).
+        // Kıskaç parmakla sürüklenir (2 → 3).
         const c = await page.locator('.clip.movable').boundingBox(), tr = await page.locator('.track').boundingBox();
         const cdp = await ctx.newCDPSession(page);
         const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-        await touch('touchStart', c.x + c.width / 2, c.y + 20); await touch('touchMove', tr.x + tr.width * 2 / 8, c.y + 20); await touch('touchEnd');
+        await touch('touchStart', c.x + c.width / 2, c.y + 20); await touch('touchMove', tr.x + tr.width * 3 / 8, c.y + 20); await touch('touchEnd');
         await page.waitForTimeout(150);
-        assert.equal((await st()).cfg.len, 2, 'sürükleme kıskacı taşımadı');
+        assert.equal((await st()).cfg.len, 3, 'sürükleme kıskacı taşımadı');
         await tap('switch');
         assert.equal((await st()).step, 'result', 'sürüklemeden sonraki dokunuş yutuldu');
       } else if (s.kind === 'fair') { for (const want of ['demir.ince', 'bakir.kalin', 'nikel.ince']) { const i = await page.evaluate((w) => window.__GA__.state().tasks[2].rack.indexOf(w), want); await tap('put-' + i); } await tap('switch'); }
       else {
-        const wrong = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); return window.__GA__.legalActions().filter((a) => /^(spool|end|pos)-/.test(a.id)).map((a) => a.id).find((id) => { const c = JSON.parse(JSON.stringify(S)); R.apply(c, { id }); const res = R.judge(c); return !res.ok && res.err !== 'E_UNCHANGED'; }); });
-        await tap(wrong); await tap('switch');
+        const wrong = await page.evaluate(() => {
+          const R = window.GAME_RULES, S = window.__GA__.state(), ids = window.__GA__.legalActions().map((a) => a.id).filter((x) => /^(spool|end|pos)-/.test(x));
+          const sets = S.tasks[S.ti].kind === 'end' ? ids.filter((x) => x[0] === 'e').flatMap((e) => ids.filter((x) => x[0] === 'p').map((p) => [e, p])) : ids.map((x) => [x]);
+          return sets.find((set) => { const c = JSON.parse(JSON.stringify(S)); set.forEach((id) => R.apply(c, { id })); const res = R.judge(c); return !res.ok && res.err !== 'E_UNCHANGED'; });
+        });
+        for (const id of wrong) await tap(id);
+        await check(`${k} kurulu`); await shot(`${k}-kurulu`); await tap('switch');
       }
       await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
       await tap('fix');
       if (k === 'T1') { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }
-      for (let i = 0; i < 6 && (await st()).step === 'build'; i++) await tap(await good());
+      for (let i = 0; i < 8 && (await st()).step === 'build'; i++) {
+        const next = await good();
+        if (next === 'switch') { await check(`${k} hazır`); await shot(`${k}-hazir`); }
+        await tap(next);
+      }
       await check(`${k} doğru`); await shot(`${k}-3-dogru`);
       await tap('next');
     }
@@ -95,7 +105,7 @@ try {
     await page.locator('#end [data-ga-restart]').tap();
     await page.locator('#mute').tap();
     const quiet = await page.evaluate(() => window.__sounds);
-    for (let i = 0; i < 8 && !(await st()).done; i++) await tap(await good());
+    for (let i = 0; i < 6 && !(await st()).done; i++) await tap(await good());
     await page.locator('#listen').tap();
     assert.equal(await page.evaluate(() => window.__sounds), quiet, 'ses kapalıyken kaynak başladı');
     assert.deepEqual(errors, []);

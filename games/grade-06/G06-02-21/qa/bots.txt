@@ -1,3 +1,3 @@
-rastgele     iş başına temiz: T1 57%  T2 24%  T3 10%  T4 26%  T5 20%  T6 52%  T7 9% | 5+ yıldız 1.2% | 7/7 0.00% | biten 2000/2000
-tekDokunus   iş başına temiz: T1 62%  T2 36%  T3 9%  T4 32%  T5 25%  T6 49%  T7 11% | 5+ yıldız 2.0% | 7/7 0.00% | biten 2000/2000
-hepIlk       iş başına temiz: T1 0%  T2 33%  T3 0%  T4 33%  T5 25%  T6 50%  T7 0% | 5+ yıldız 0.0% | 7/7 0.00% | biten 2000/2000
+rastgele     iş başına temiz: T1 25%  T2 24%  T3 11%  T4 26%  T5 25%  T6 16%  T7 11% | 5+ yıldız 0.3% | 7/7 0.00% | biten 2000/2000
+tekDokunus   iş başına temiz: T1 24%  T2 24%  T3 9%  T4 26%  T5 24%  T6 15%  T7 11% | 5+ yıldız 0.3% | 7/7 0.00% | biten 2000/2000
+hepIlk       iş başına temiz: T1 0%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0% | 5+ yıldız 0.0% | 7/7 0.00% | biten 2000/2000

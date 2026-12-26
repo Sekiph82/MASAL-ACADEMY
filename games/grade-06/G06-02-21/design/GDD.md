@@ -7,13 +7,16 @@ Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşu
 
 ## 30 saniyelik döngü
 1. Sorun görünür: oda fazla aydınlık ya da karanlık, komşu yüzüyle anlatır.
-2. Çocuk devreyi değiştirir: kıskacı tel boyunca sürükler, makara takar, üç tezgâha tel dizer, reostanın ucunu seçer, sürgüyü çeker. Bu sırada lamba sönüktür; canlı önizleme yoktur.
+2. Çocuk devreyi değiştirir: kıskacı tel boyunca sürükler, makara takar, üç tezgâha tel dizer, reostanın ucunu seçer, sürgüyü çeker. Pil, şalter, devredeki tel ve lamba tezgâhtan odaya uzanan tek halka olarak çizilir; akım yalnız devrede kalan telden geçer. İlk işte kıskaç çalışan devrede kaydırılır (ışık anında değişir, karar: hangi loşluk yeter); öteki işlerde devre değiştirilirken şalter açılır, sonuç şalter inince görülür. Gün doğumu/batımında reostanın ucu ile sürgünün başlayacağı delik birlikte seçilir.
 3. Şalter iner. Oda o parlaklıkla aydınlanır, komşu tepki verir, altta nedeni yazar (boy, kalınlık, cins → direnç → parlaklık).
 4. Yanlışsa devre düzeltilir. Yıldız yalnız ilk şalterde ve ipucusuz doğruya verilir. Ceza, can, süre yok.
 
 ## Yanlışlar ve dünyanın cevabı
 | Kod | Yanlış | Görünen |
 |---|---|---|
+| E_BRIGHT / E_DARK | İlk işte istenen loşluk aşılmadı ya da geçildi | Bebek uyumaz ya da annesi beşiği seçemez |
+| E_MUCH | Kalınlık doğru yönde ama fazla | Işık örneği geçer |
+| E_START | Sürgünün başlayacağı yer yanlış | Gün istenen ışıkta başlamaz |
 | E_LEN | Tel ters yönde değişti | Oda daha da parlar ya da kararır |
 | E_UNCHANGED | Aynı devre | Hiçbir şey değişmez |
 | E_THICK | Kalınlık ters seçildi | Lamba ters yöne gider |

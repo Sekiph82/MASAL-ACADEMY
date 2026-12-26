@@ -22,11 +22,12 @@ describe('fizik', () => {
     for (const m of ['bakir', 'demir', 'nikel']) { expect(R.resistance(m, 'cok', 4)).toBeGreaterThan(R.resistance(m, 'ince', 4)); expect(R.resistance(m, 'ince', 4)).toBeGreaterThan(R.resistance(m, 'kalin', 4)); }
     expect(R.resistance('nikel', 'ince', 4)).toBeGreaterThan(R.resistance('demir', 'ince', 4));
     expect(R.resistance('demir', 'ince', 4)).toBeGreaterThan(R.resistance('bakir', 'ince', 4));
-    for (let r = 0; r < 100; r += 3) expect(R.bright(r + 3)).toBeLessThan(R.bright(r));
+    for (let r = 0; r <= 141; r += 3) expect(R.bright(r + 3)).toBeLessThan(R.bright(r));
   });
   it('kararların parlaklık farkı ekranda seçilecek kadar büyük', () => {
     const b = (m: string, th: string, n: number) => R.bright(R.resistance(m, th, n));
     expect(b('bakir', 'ince', 4) - b('demir', 'ince', 4)).toBeGreaterThan(0.15);
+    for (let n = 1; n < 8; n++) expect(b('nikel', 'ince', n) - b('nikel', 'ince', n + 1), `boy ${n}`).toBeGreaterThanOrEqual(0.049);
     expect(b('demir', 'ince', 4) - b('nikel', 'ince', 4)).toBeGreaterThan(0.2);
     expect(b('demir', 'ince', 4) - b('nikel', 'kalin', 4)).toBeGreaterThan(0.08); // T5: "parlak" yanlışı gözle ayrılır
   });
@@ -49,7 +50,7 @@ describe('akış', () => {
     expect(fresh(7).tasks).toEqual(fresh(7).tasks);
     const uniq = (f: (t: any[]) => string) => new Set(SEEDS.map((s) => f(fresh(s).tasks))).size;
     expect(uniq((t) => t[1].goal)).toBe(2); expect(uniq((t) => t[3].goal)).toBe(2);
-    expect(uniq((t) => `${t[5].goal}${t[5].slideRight}`)).toBe(4);
+    expect(uniq((t) => `${t[5].goal}${t[5].slideRight}${t[5].part}`)).toBe(8);
     expect(uniq((t) => `${t[6].end}${t[6].ref}`)).toBeGreaterThanOrEqual(4);
   });
   it('doğru cevap hep aynı yerde durmaz', () => {
@@ -57,13 +58,13 @@ describe('akış', () => {
     expect(new Set(SEEDS.map((s) => good(to(s, 'T6'))))).toEqual(new Set(['end-a', 'end-b']));
   });
   it('başlangıç durumu hiçbir işi kendiliğinden çözmez', () => {
-    for (const seed of SEEDS) for (const k of ['T1', 'T2', 'T4', 'T5', 'T7']) expect(R.judge(to(seed, k)).ok, `${seed} ${k}`).toBe(false);
+    for (const seed of SEEDS) for (const k of ['T1', 'T2', 'T4', 'T5', 'T7']) { expect(R.judge(to(seed, k)).ok, `${seed} ${k}`).toBe(false); expect(ids(to(seed, k)), `${seed} ${k}`).not.toContain('switch'); }
   });
 });
 
 describe('yanlışlar', () => {
   const wrongs: [string, string, string[]][] = [
-    ['T1', 'E_LEN', ['len-1']], ['T1', 'E_UNCHANGED', ['len-3']],
+    ['T1', 'E_LEN', ['len-1']], ['T1', 'E_UNCHANGED', ['len-2']], ['T1', 'E_BRIGHT', ['len-4']], ['T1', 'E_DARK', ['len-7']],
     ['T3', 'E_SAMEKIND', ['demir.ince', 'demir.kalin', 'bakir.ince']], ['T3', 'E_FAIR', ['demir.ince', 'bakir.kalin', 'nikel.ince']],
   ];
   it.each(wrongs)('%s: %s', (k, code, picks) => {
@@ -80,22 +81,26 @@ describe('yanlışlar', () => {
     const codes = new Set<string>();
     for (const seed of SEEDS) for (const k of ['T2', 'T4', 'T5', 'T6', 'T7']) {
       const base = to(seed, k);
-      const options = ids(base).filter((x) => /^(spool|end|pos)-/.test(x));
+      const picks = ids(base).filter((x) => /^(spool|end|pos)-/.test(x));
+      const options = k === 'T6' ? picks.filter((x) => x.startsWith('end')).flatMap((e) => picks.filter((x) => x.startsWith('pos')).map((p) => [e, p])) : picks.map((p) => [p]);
+      let right = 0;
       for (const o of options) {
-        const S = JSON.parse(JSON.stringify(base)); act(S, o);
+        const S = JSON.parse(JSON.stringify(base)); o.forEach((x) => act(S, x));
         const a = attempt(S);
-        if (!a.correct) { codes.add(a.errorCode); expect(manifest.levels[0].errorCodes).toContain(a.errorCode); const key = feedbackKey(k, R.task(S), S); expect(tr[key], `${seed} ${k} ${o}: ${key}`).toBeTruthy(); }
+        if (a.correct) right++;
+        else { codes.add(a.errorCode); expect(manifest.levels[0].errorCodes).toContain(a.errorCode); const key = feedbackKey(k, R.task(S), S); expect(tr[key], `${seed} ${k} ${o}: ${key}`).toBeTruthy(); }
       }
+      // Her kararda rastgele bir seçimin tutma olasılığı en çok dörtte birdir.
+      expect(right / options.length, `${seed} ${k}`).toBeLessThanOrEqual(0.25);
     }
-    expect([...codes].sort()).toEqual(['E_COMP', 'E_END', 'E_KIND', 'E_RHEO', 'E_THICK', 'E_UNCHANGED']);
+    expect([...codes].sort()).toEqual(['E_COMP', 'E_END', 'E_KIND', 'E_MUCH', 'E_RHEO', 'E_START', 'E_THICK', 'E_UNCHANGED']);
   });
   // main.js'teki anahtar kuralının bağımsız karşılığı: her yanlışın bir açıklaması var.
   const feedbackKey = (k: string, q: any, S: any) => {
     const e = S.res.err; let key = `${k}.${e}`;
     if (e === 'E_UNCHANGED') return key;
     if (k === 'T2' || k === 'T6') key += '.' + q.goal;
-    if (e === 'E_KIND') key += q.goal === 'min' || S.res.b > R.bright(R.resistance('demir', 'ince', 4)) ? '.bright' : '.dim';
-    if (e === 'E_COMP' || e === 'E_RHEO') key += '.' + S.res.dir;
+    if (e === 'E_KIND' || e === 'E_COMP' || e === 'E_RHEO') key += '.' + S.res.dir;
     return key;
   };
   it('ipucu ya da düzeltmeyle bulunan doğru temiz sayılmaz', () => {

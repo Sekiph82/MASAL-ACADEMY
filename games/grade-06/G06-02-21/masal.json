@@ -22,26 +22,34 @@
       ],
       "errorCodes": [
         "E_LEN",
+        "E_BRIGHT",
+        "E_DARK",
         "E_UNCHANGED",
         "E_THICK",
+        "E_MUCH",
         "E_FAIR",
         "E_SAMEKIND",
         "E_KIND",
         "E_COMP",
         "E_END",
+        "E_START",
         "E_RHEO"
       ]
     }
   ],
   "errorToLevel": {
     "E_LEN": "G06-02-21-L01",
+    "E_BRIGHT": "G06-02-21-L01",
+    "E_DARK": "G06-02-21-L01",
     "E_UNCHANGED": "G06-02-21-L01",
     "E_THICK": "G06-02-21-L01",
+    "E_MUCH": "G06-02-21-L01",
     "E_FAIR": "G06-02-21-L01",
     "E_SAMEKIND": "G06-02-21-L01",
     "E_KIND": "G06-02-21-L01",
     "E_COMP": "G06-02-21-L01",
     "E_END": "G06-02-21-L01",
+    "E_START": "G06-02-21-L01",
     "E_RHEO": "G06-02-21-L01"
   },
   "upstream": {

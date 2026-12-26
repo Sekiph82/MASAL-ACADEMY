@@ -6,4 +6,4 @@ PASS G06-02-21
   ✓ restart      PASS    reset and snapshot/restore are exact
   ✓ readability  PASS    42 text elements readable (canvas text not checked)
   ✓ onboarding   PASS    shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
-  ✓ world        PASS    world 47% of screen, actions in the world, median 40 words
+  ✓ world        PASS    world 61% of screen, actions in the world, median 41 words

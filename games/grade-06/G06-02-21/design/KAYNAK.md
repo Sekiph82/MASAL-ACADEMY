@@ -13,3 +13,11 @@
 **Gördüklerimiz:** tek ekran; özdirenç, uzunluk, kesit alanı kaydırıcıları; R = ρL/A formülü (harfler değerle büyüyüp küçülür); boyu ve kalınlığı değişen silindir tel, içinde özdirençle sıklaşan noktalar; sayısal direnç değeri. Görev, lamba, hata ve amaç yok.
 
 **Alınan:** değişkenin telin görünüşünde okunması fikri. **Alınmayan:** kod, çizim, ses, formül, logo, ad. Gömme kararı ve nedenleri `GDD.md` içindedir.
+
+## Eski sürümden kod alma denetimi (2026-12-26)
+
+29 Mart 2026'dan önce yayımlanan derlenmiş benzetimler CC BY 4.0'dır (phet.colorado.edu/en/licensing/html). Tel çiziminin kaynağına baktık: `WireNode.ts`, commit `21e4daec5ed2e0d7cec29b662ef258fd38bb72ec`.
+
+**Sonuç: kod alınmadı.** Kaynak depo GPL-3.0'dır (alınan parça oyunun kodunu da GPL'e bağlar) ve PhET'in scenery/kite/axon çatısı olmadan çalışmaz; CC BY 4.0 olan derlenmiş dosya ise küçültülmüş tek pakettir, içinden tel çizimi ayrıca alınamaz. Teldeki silindir gölgesi bu oyunda CSS ile kendimizce yapıldı.
+
+FB.6.6.2 bölüşümü: pil ve lamba sayısıyla bütün deney kurma Karanlık Şehir'de kalır; bu oyun telin boyu, kalınlığı, cinsi ve reostayı işler.

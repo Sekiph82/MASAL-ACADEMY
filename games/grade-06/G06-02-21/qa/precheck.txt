@@ -3,7 +3,7 @@
 > node scripts/precheck-game.mjs G06-02-21
 
 
-Ön kontrol G06-02-21 — 16.4 sn
+Ön kontrol G06-02-21 — 9.4 sn
 ┌─────────┬────┬──────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
 │ (index) │ #  │ denetim                                                      │ durum  │ neden                                                                                        │
 ├─────────┼────┼──────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -13,7 +13,7 @@
 │ 3       │ 4  │ 'Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)'            │ 'WARN' │ 'İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı'                │
 │ 4       │ 5  │ 'Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)'          │ 'PASS' │ ''                                                                                           │
 │ 5       │ 6  │ 'Dokunma hedefleri ≥48 CSS px (her adım türü)'               │ 'PASS' │ ''                                                                                           │
-│ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'WARN' │ 'sm-x810-chrome-ui: etiket: "Tel uzadı → direnç arttı → lam" ekran dışına taşıyor'           │
+│ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'PASS' │ ''                                                                                           │
 │ 7       │ 8  │ 'Can/kalp/kayıp durumu veya zorlayıcı ödül yok'              │ 'PASS' │ ''                                                                                           │
 │ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'PASS' │ ''                                                                                           │
 │ 9       │ 10 │ '3D gerçekliği'                                              │ 'PASS' │ 'Oyun 3D bildirmiyor (game/view3d.js yok); uygulanmadı'                                      │
@@ -33,10 +33,7 @@
   - İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı
   - İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)  @ games/grade-06/G06-02-21/game
 
-[WARN] 7. Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)
-  - sm-x810-chrome-ui: etiket: "Tel uzadı → direnç arttı → lam" ekran dışına taşıyor  @ undefined [G|build|hint,pos,switch]
-
 [WARN] 11. Sınav seviyesi: ipucu, dünya dekoru, çözüm yok
   - phase='exam' seviye yok  @ rules.js LEVELS
 
-Rapor: reports\evidence\precheck-G06-02-21.json  (PASS 5 · WARN 6 · FAIL 0)
+Rapor: reports\evidence\precheck-G06-02-21.json  (PASS 6 · WARN 5 · FAIL 0)

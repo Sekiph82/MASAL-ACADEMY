@@ -46,10 +46,10 @@
 
   // ---------------------------------------------------------------- lamba ve sahne
   function lamp(b, on, cls = '', label = '') {
-    const glow = on ? Math.min(1, 0.12 + b) : 0;
-    const hue = 24 + 26 * b, light = 55 + 35 * b;
+    const glow = on ? b : 0;
+    const hue = 18 + 34 * b, light = 36 + 58 * b;
     return h('figure', { class: `lamp ${cls} ${on ? 'on' : ''}`, style: `--b:${glow.toFixed(3)};--hot:hsl(${hue} 100% ${light}%)`, 'data-bright': on ? b.toFixed(3) : '0' },
-      h('i', { class: 'halo', 'data-ga-world-surface': true }), h('i', { class: 'cord' }), h('i', { class: 'cap' }), h('i', { class: 'glass' }, h('i', { class: 'coil' })),
+      h('i', { class: 'halo', 'data-ga-world-surface': true }), h('i', { class: 'cap' }), h('i', { class: 'glass' }, h('i', { class: 'coil' })),
       label ? h('figcaption', {}, label) : null);
   }
   const SPRITE = { // cast.webp 4×3: [sütun, satır]
@@ -64,32 +64,33 @@
 
   const copyKey = (q, part) => (q.goal && (q.id === 'T2' || q.id === 'T4' || q.id === 'T6') ? `${q.id}.${part}.${q.goal}` : `${q.id}.${part}`);
   function feedbackText(q, res, cfg) {
-    if (res.ok) return t(q.id === 'T2' || q.id === 'T6' ? `${q.id}.ok.${q.goal}` : `${q.id}.ok`, q.id === 'T4' ? { wire: t('m.' + R.spool(cfg.spool).m).toLocaleLowerCase('tr') } : {});
+    if (res.ok) return t(q.id === 'T2' || q.id === 'T6' ? `${q.id}.ok.${q.goal}` : `${q.id}.ok`, q.id === 'T4' ? { wire: wireName(cfg.spool).toLocaleLowerCase('tr') } : {});
     if (res.err === 'E_UNCHANGED') return t(`${q.id}.E_UNCHANGED`);
     let key = `${q.id}.${res.err}`;
     if (q.id === 'T2' || q.id === 'T6') key += '.' + q.goal;
-    if (res.err === 'E_KIND') key += q.goal === 'min' || res.b > midBright(q) ? '.bright' : '.dim';
-    if (res.err === 'E_COMP' || res.err === 'E_RHEO') key += '.' + res.dir;
+    if (['E_KIND', 'E_COMP', 'E_RHEO'].includes(res.err)) key += '.' + res.dir;
     return t(key);
   }
-  const midBright = (q) => R.bright(R.resistance('demir', 'ince', q.len));
 
-  // Sahnedeki parlaklık: şalter inmişse karar, devreye dokunulmamışsa şu anki tel, yeni kurulurken karanlık.
+  // Lamba yalnız şalter kapalıyken yanar. Devreye dokunulmamışsa şalter kapalıdır (sorun görünür);
+  // tel değiştirilirken açılır. İlk işte kıskaç çalışan devrede kaydırılır: ışık anında değişir.
   function sceneLight(S, q) {
     if (S.step !== 'build') {
       if (q.kind === 'end') return { on: true, b: S.res.to, from: S.res.from };
       return { on: true, b: S.res.b };
     }
+    if (q.kind === 'len') return { on: true, b: R.judge(S).b };
     if (S.cfg.dirty || q.kind === 'fair' || q.kind === 'end') return { on: false, b: 0 };
     return { on: true, b: R.judge(S).b };
   }
+  const darkness = (b) => (0.84 * (1 - b)).toFixed(3);
 
   function drawScene(S, q) {
     const L = sceneLight(S, q), res = S.step === 'result' ? S.res : null;
     const box = h('div', { class: `room s-${q.scene} ${res ? (res.ok ? 'good' : 'bad') : ''}`, 'data-ga-world-surface': true });
-    const dark = L.on ? 0.68 * (1 - L.b) : 0.62;
-    box.style.setProperty('--dark', dark.toFixed(3));
-    if (L.from !== undefined) { box.classList.add('sweep'); box.style.setProperty('--dark-from', (0.68 * (1 - L.from)).toFixed(3)); }
+    box.style.setProperty('--dark', L.on ? darkness(L.b) : '0.780');
+    box.style.setProperty('--v', (L.on ? L.b : 0).toFixed(3));
+    if (L.from !== undefined) { box.classList.add('sweep'); box.style.setProperty('--dark-from', darkness(L.from)); }
     box.append(h('i', { class: 'shade', 'data-ga-world-surface': true }));
     if (q.kind === 'fair') {
       const row = h('div', { class: 'trio' });
@@ -99,22 +100,39 @@
       }
       box.append(row);
     } else {
-      const main = lamp(L.b, L.on, 'main', q.kind === 'spool' && q.goal === 'same' || q.id === 'T7' ? t('ui.new') : '');
-      if (L.from !== undefined) main.style.setProperty('--b-from', Math.min(1, 0.12 + L.from).toFixed(3));
+      const label = res && hasBefore(q) ? t('ui.now') : (q.kind === 'spool' && q.ref) || q.id === 'T7' ? t('ui.new') : '';
+      const main = lamp(L.b, L.on, 'main', label);
+      if (L.from !== undefined) main.style.setProperty('--b-from', Math.max(0.03, L.from).toFixed(3));
       box.append(main);
     }
-    if (q.kind === 'spool' && q.goal === 'same') {
-      const { m, t: th } = R.spool(q.ref.wire);
-      box.append(h('div', { class: 'sample' }, lamp(R.bright(R.resistance(m, th, q.ref.len)), true, 'small'), sampleWire(q.ref.wire, q.ref.len, t('ui.old', { wire: wireName(q.ref.wire), n: q.ref.len }))));
+    if (q.kind === 'spool') {
+      if (q.ref) {
+        const { m, t: th } = R.spool(q.ref.wire);
+        box.append(h('div', { class: 'sample' }, lamp(R.bright(R.resistance(m, th, q.ref.len)), true, 'small'), sampleWire(q.ref.wire, q.ref.len, t('ui.old', { wire: wireName(q.ref.wire), n: q.ref.len }))));
+      } else {
+        const { m, t: th } = R.spool(q.want);
+        box.append(glimpse(q, R.bright(R.resistance(m, th, q.len)), t('ui.want'), 'sample want'));
+      }
     }
     if (q.kind === 'rheo') {
       const { m, t: th } = R.spool(q.wire);
       box.append(h('div', { class: 'sample' }, lamp(R.bright(R.resistance(m, th, q.ref)), true, 'small'), sampleWire(q.wire, q.ref, t('ui.sampleWire', { wire: wireName(q.wire), n: q.ref }))));
     }
+    if (q.kind === 'end') {
+      const { m, t: th } = R.spool(q.wire), want = R.wantCoil(q).map((n) => R.bright(R.resistance(m, th, n)));
+      box.append(h('div', { class: 'sample pair' }, glimpse(q, want[0], t('ui.atStart'), 'want'), glimpse(q, want[1], t('ui.atEnd'), 'want')));
+    }
+    // Yazı "parladı / loşlaştı" derken önceki hal yanında durur.
+    if (res && hasBefore(q)) box.append(glimpse(q, q.kind === 'end' ? res.from : res.was, t('ui.before'), 'before'));
     const [wait, good, bad] = CAST[q.id];
     box.append(sprite(res ? (res.ok ? good : bad) : (q.id === 'T4' && q.goal === 'min' ? 'bakerHappy' : wait), 'who'));
     $('scene').replaceChildren(box);
   }
+  const hasBefore = (q) => q.kind === 'len' || q.kind === 'end' || (q.kind === 'spool' && !q.ref);
+  // Aynı odanın verilen ışıktaki küçük görüntüsü.
+  const glimpse = (q, b, text, cls) => h('figure', { class: `glimpse ${cls}` },
+    h('div', { class: `view s-${q.scene}`, style: `--v:${b.toFixed(3)}` }, h('i', { class: 'shade', style: `opacity:${darkness(b)}` }), lamp(b, true, 'mini')),
+    h('figcaption', {}, text));
   // Örnek telin boyu aralıklar sayılarak okunur.
   const sampleWire = (id, n, text) => h('div', { class: 'swire' },
     h('div', { class: `marks w-${R.spool(id).m} th-${R.spool(id).t}` }, Array.from({ length: n }, (_, i) => h('i', {}, String(i + 1)))),
@@ -127,13 +145,14 @@
   function wireBoard(S, q) {
     const id = q.kind === 'len' ? q.wire : S.cfg.spool, { m, t: th } = R.spool(id), len = q.kind === 'len' ? S.cfg.len : q.len;
     const movable = q.kind === 'len' && S.step === 'build';
+    const closed = sceneLight(S, q).on;
     const clip = h('i', { class: `clip right ${movable ? 'movable' : ''}`, style: `left:${pct(len)}`, 'aria-hidden': 'true' });
     const track = h('div', { class: 'track' },
       h('i', { class: `wire w-${m} th-${th}` }),
-      h('i', { class: `wire live w-${m} th-${th} ${S.step === 'result' ? 'flow' : ''}`, style: `width:${pct(len)}` }),
+      h('i', { class: `wire live w-${m} th-${th} ${closed ? 'flow' : ''}`, style: `width:${pct(len)}` }),
       h('i', { class: 'clip left', style: 'left:0' }), clip,
       h('div', { class: 'ruler' }, Array.from({ length: R.COIL + 1 }, (_, n) => h('span', { style: `left:${pct(n)}` }, String(n)))));
-    if (movable) drag(track, clip, 1, (n) => { if (n !== S.cfg.len) K.api.step('len-' + n); });
+    if (movable) drag(track, clip, 1, (n) => { if (n !== S.cfg.len) K.api.step('len-' + n); }, wires);
     const board = h('div', { class: 'board' }, h('p', { class: 'tag' }, `${wireName(id)} · ${q.kind === 'len' ? t('ui.ruler') : t('ui.fixed', { n: q.len })}`), track);
     // İlk işte tek yönlendirme satırı: ne yapılacağı, sonra neyin olduğu ve sıradaki hareket.
     if (movable && S.ti === 0) board.append(S.cfg.dirty
@@ -145,12 +164,12 @@
   }
 
   // Kıskaç ve sürgü parmakla sürüklenir; bırakınca en yakın aralığa oturur.
-  function drag(track, handle, min, done) {
+  function drag(track, handle, min, done, moved) {
     handle.addEventListener('pointerdown', (e) => {
       e.preventDefault(); handle.setPointerCapture?.(e.pointerId);
       const box = track.getBoundingClientRect();
       const at = (x) => Math.max(min, Math.min(R.COIL, Math.round(((x - box.left) / box.width) * R.COIL)));
-      const move = (ev) => { handle.style.left = pct(at(ev.clientX)); handle.classList.add('held'); };
+      const move = (ev) => { handle.style.left = pct(at(ev.clientX)); handle.classList.add('held'); moved?.(); };
       const up = (ev) => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.classList.remove('held'); if (ev.type === 'pointerup') done(at(ev.clientX)); };
       handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
     });
@@ -181,35 +200,99 @@
   }
 
   function rheostat(S, q) {
-    const build = S.step === 'build', end = S.cfg.end;
-    const [p0, p1] = q.kind === 'end' ? R.sliderPath(q) : [S.cfg.pos, S.cfg.pos];
-    const pos = q.kind === 'end' ? (build ? p0 : p1) : S.cfg.pos;
-    const knob = h('i', { class: `knob ${build && q.kind === 'rheo' ? 'movable' : ''} ${!build && q.kind === 'end' ? 'run' : ''}`, style: `left:${pct(pos)};--from:${pct(p0)};--to:${pct(p1)}`, 'aria-hidden': 'true' }, h('em', {}, t('ui.slider')));
-    // Devreye giren sargı yalnız şalterden sonra boyanır: karar önce verilir.
-    const used = !build && end ? h('i', { class: `used ${q.kind === 'end' ? 'run' : ''} ${end}`, style: `--from:${pct(end === 'a' ? p0 : R.COIL - p0)};--to:${pct(end === 'a' ? p1 : R.COIL - p1)};width:${pct(end === 'a' ? pos : R.COIL - pos)}` }) : null;
+    const build = S.step === 'build', end = S.cfg.end, kindEnd = q.kind === 'end';
+    const p0 = S.cfg.pos, p1 = kindEnd && p0 !== null ? R.farEnd(q, p0) : p0;
+    const pos = kindEnd && !build ? p1 : p0;
+    const knob = pos === null ? null : h('i', { class: `knob ${build && !kindEnd ? 'movable' : ''} ${!build && kindEnd ? 'run' : ''}`, style: `left:${pct(pos)};--from:${pct(p0)};--to:${pct(p1)}`, 'aria-hidden': 'true' }, h('em', {}, t('ui.slider')));
+    // Devreye giren sargı şalter kapalıyken boyanır: takılı uçtan sürgüye kadar; gerisi ölü kalır.
+    const closed = sceneLight(S, q).on;
+    const coil = (p) => R.coilLength(end, p);
+    const used = closed && end ? h('i', { class: `used ${kindEnd ? 'run' : ''} ${end}`, style: `--from:${pct(coil(p0))};--to:${pct(coil(p1))};width:${pct(coil(pos))}` }) : null;
     const track = h('div', { class: 'track coiltrack' }, h('i', { class: 'rod' }), h('i', { class: 'turns' }), used, knob);
-    if (build && q.kind === 'rheo') drag(track, knob, 0, (n) => { if (n !== S.cfg.pos) K.api.step('pos-' + n); });
+    if (build && !kindEnd) drag(track, knob, 0, (n) => { if (n !== S.cfg.pos) K.api.step('pos-' + n); }, wires);
     const term = (e) => {
       const inside = [h('b', {}, t('ui.term.' + e)), h('small', {}, end === e ? t('ui.clip') : '')];
-      return build && q.kind === 'end' ? act('end-' + e, `term ${e} ${end === e ? 'sel' : ''}`, { 'aria-pressed': String(end === e) }, ...inside) : h('div', { class: `term ${e} ${end === e ? 'sel' : ''}` }, ...inside);
+      return build && kindEnd ? act('end-' + e, `term ${e} ${end === e ? 'sel' : ''}`, { 'aria-pressed': String(end === e) }, ...inside) : h('div', { class: `term ${e} ${end === e ? 'sel' : ''}` }, ...inside);
     };
     const mid = h('div', { class: 'coilbox' }, track);
-    if (build && q.kind === 'rheo') mid.append(h('div', { class: 'pegs', style: `--n:${R.COIL + 1}` }, Array.from({ length: R.COIL + 1 }, (_, n) =>
-      act('pos-' + n, `peg ${S.cfg.pos === n ? 'sel' : ''}`, { style: `left:${pct(n)}`, 'aria-label': `${t('ui.slider')}: ${n}` }, h('i', {})))));
-    else mid.append(h('p', { class: 'arrow' }, q.kind === 'end' ? t(q.slideRight ? 'ui.slideRight' : 'ui.slideLeft') : ''));
+    const peg = (n) => act('pos-' + n, `peg ${S.cfg.pos === n ? 'sel' : ''}`, { style: `left:${pct(n)}`, 'aria-label': `${t('ui.slider')}: ${n}` }, h('i', {}));
+    if (build) mid.append(h('div', { class: `pegs ${kindEnd ? 'starts' : ''}`, style: `--n:${R.COIL + 1}` }, (kindEnd ? R.startPegs(q) : Array.from({ length: R.COIL + 1 }, (_, n) => n)).map(peg)));
+    if (kindEnd) mid.append(h('p', { class: 'arrow' }, t(q.slideRight ? 'ui.slideRight' : 'ui.slideLeft')));
     return h('div', { class: 'board' }, h('p', { class: 'tag' }, t('ui.rheostat')), h('div', { class: 'rheo' }, term('a'), mid, term('b')));
   }
 
   function lever(S) {
+    const sw = () => h('i', { class: 'sw', 'aria-hidden': 'true' });
     if (S.step === 'result') {
-      return S.res.ok ? act('next', 'go next', {}, t(S.ti + 1 < S.tasks.length ? 'ui.next' : 'ui.finish')) : act('fix', 'go fix', {}, t('ui.fix'));
+      return S.res.ok ? act('next', 'go next', {}, sw(), t(S.ti + 1 < S.tasks.length ? 'ui.next' : 'ui.finish')) : act('fix', 'go fix', {}, sw(), t('ui.fix'));
     }
-    const ready = R.ready(S);
-    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 && S.cfg.dirty ? 'switch' : null }, h('i', { 'aria-hidden': 'true' }), t('ui.switch')) : h('button', { type: 'button', class: 'go lever', disabled: true }, h('i', {}), t('ui.switch.wait'));
+    const q = R.task(S), ready = R.ready(S);
+    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch')) : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t('ui.switch.wait'));
   }
+  const battery = () => h('div', { class: 'battery', 'aria-hidden': 'true' }, h('b', {}, '+'), h('i', {}), h('b', {}, '−'));
+
+  // ---------------------------------------------------------------- kablolar
+  // Ekrandaki parçaların yerinden tek halka çizilir: pil → devredeki tel → şalter → lamba → pil. Adil yarışta üç ayrı halka.
+  const NS = 'http://www.w3.org/2000/svg';
+  function wires() {
+    const svg = $('wires'), S = K.S;
+    svg.replaceChildren();
+    if (!S || S.step === 'done') return;
+    const q = R.task(S), origin = $('world').getBoundingClientRect(), on = sceneLight(S, q).on;
+    const at = (sel, root = document) => { const e = typeof sel === 'string' ? root.querySelector(sel) : sel; if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top, x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2 }; };
+    const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); svg.append(e); return e; };
+    const cable = (pts, live) => {
+      const d = 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join(' L');
+      add('path', { d, class: 'cable' });
+      if (live) add('path', { d, class: 'current' });
+    };
+    const knife = (a, b, y, closed) => {
+      const w = b - a, tip = closed ? [b, y] : [a + w * 0.82, y - w * 0.55];
+      add('path', { d: `M${a} ${y} L${tip[0]} ${tip[1]}`, class: 'knife' });
+      for (const x of [a, b]) add('circle', { cx: x, cy: y, r: 5, class: 'post' });
+    };
+    if (q.kind === 'fair') {
+      const lamps = document.querySelectorAll('.trio .lamp'), slots = document.querySelectorAll('.slots > *');
+      lamps.forEach((l, i) => {
+        const g = at('.glass', l), s = at(slots[i]);
+        if (!g || !s) return;
+        const full = !!S.cfg.slots[i], x0 = s.l + 22, x1 = s.r - 22, yl = g.y + 4, ym = (s.t + g.b) / 2 + 14;
+        cable([[g.l, yl], [x0, yl], [x0, s.t]], on && full);
+        cable([[g.r, yl], [x1, yl], [x1, ym - 16]], on && full);
+        cable([[x1, ym + 12], [x1, s.t]], on && full);
+        add('rect', { x: x0 - 9, y: ym - 15, width: 18, height: 30, rx: 3, class: 'cell' });
+        add('rect', { x: x0 - 4, y: ym - 20, width: 8, height: 5, class: 'cell-top' });
+        add('path', { d: on && full ? `M${x1} ${ym + 12} L${x1} ${ym - 16}` : `M${x1} ${ym + 12} L${x1 + 17} ${ym - 10}`, class: 'knife' });
+        for (const y of [ym - 16, ym + 12]) add('circle', { cx: x1, cy: y, r: 4, class: 'post' });
+      });
+      return;
+    }
+    const g = at('.lamp.main .glass'), bat = at('.battery'), sw = at('.go .sw'), bench = at('#bench');
+    if (!g || !bat || !sw) return;
+    const ly = g.y + 2, sy = sw.y + 6, a = sw.l + 8, b = sw.r - 8;
+    // lamba → pil ve şalter → lamba
+    cable([[g.l, ly], [bat.x, ly], [bat.x, bat.t]], on);
+    cable([[b, sy], [b + 14, sy], [b + 14, ly], [g.r, ly]], on);
+    knife(a, b, sy, on);
+    if (q.kind === 'end' || q.kind === 'rheo') {
+      const end = S.cfg.end, ta = at('.term.a'), tb = at('.term.b'), track = at('.coiltrack'), rodY = track.t + 20, gate = a - 14;
+      if (end === 'a') cable([[bat.r, bat.b - 12], [bat.r + 8, bat.b - 12], [bat.r + 8, ta.y], [ta.l, ta.y]], on);
+      else if (end === 'b') cable([[bat.x, bat.b], [bat.x, bench.b - 7], [tb.x, bench.b - 7], [tb.x, tb.b]], on);
+      else cable([[bat.x, bat.b], [bat.x, bat.b + 18]], false);
+      // Akım sürgüden çubuğa, çubuktan şaltere gider. Sürgünün yeri gidiş sonundaki yeridir.
+      const k = $('bench').querySelector('.knob'), knob = k && { x: track.l + (track.r - track.l) * parseFloat(k.style.left) / 100 };
+      cable([[knob ? knob.x : track.r, rodY], [track.r + 6, rodY], [Math.max(track.r + 6, tb.l - 4), track.t - 2], [gate, track.t - 2], [gate, sy], [a, sy]], on && !!knob);
+      return;
+    }
+    const left = at('.clip.left'), right = at('.clip.right'), over = right.t - 5;
+    cable([[bat.r, bat.b - 12], [bat.r + 14, bat.b - 12], [bat.r + 14, left.y], [left.l, left.y]], on);
+    cable([[right.x, right.t], [right.x, over], [a - 14, over], [a - 14, sy], [a, sy]], on);
+  }
+  addEventListener('resize', () => requestAnimationFrame(wires));
+  document.fonts.ready.then(() => wires());
 
   function notebook(S) {
-    const items = S.notes.map((n) => {
+    const items = S.notes.slice().reverse().map((n) => {
       const q = S.tasks.find((x) => x.id === n.id);
       if (n.slots) {
         return h('li', { class: 'data' }, h('span', {}, t('T3.note')), h('div', {}, n.slots
@@ -240,15 +323,19 @@
     drawScene(S, q);
     const panel = q.kind === 'fair' ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
-    $('bench').replaceChildren(...(S.step === 'done' ? [] : [panel, lever(S)]));
+    $('bench').replaceChildren(...(S.step === 'done' ? [] : [q.kind === 'fair' ? null : battery(), panel, lever(S)].filter(Boolean)));
     notebook(S);
+    wires();
     const end = $('end');
     end.hidden = S.step !== 'done';
     if (S.step === 'done') {
-      end.replaceChildren(h('div', { class: 'card' }, h('h2', {}, t('ui.done')), sprite('catCheer', 'big'),
-        h('p', { class: 'stars', 'aria-hidden': 'true' }, S.records.map((r) => (r.clean ? '★' : '☆')).join(' ')),
-        h('p', {}, t('ui.stars', { n: S.records.filter((r) => r.clean).length, total: S.tasks.length })),
-        h('p', {}, t('ui.conclusion')),
+      const name = (id) => t(copyKey(S.tasks.find((x) => x.id === id), 'name'));
+      const rows = [['len', ['T1']], ['thick', ['T2', 'T5']], ['kind', ['T3', 'T4']], ['rheo', ['T6', 'T7']]].map(([key, ids]) => {
+        const again = S.records.filter((r) => ids.includes(r.id) && !r.clean).map((r) => name(r.id));
+        return h('li', { class: again.length ? 'again' : 'self' }, h('span', {}, t('ui.learn.' + key)), h('em', {}, again.length ? t('ui.retry', { jobs: again.join(', ') }) : t('ui.self')));
+      });
+      end.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'head' }, sprite('catCheer', 'big'), h('h2', {}, t('ui.done'))),
+        h('h3', {}, S.records.every((r) => r.clean) ? t('ui.allClean') : t('ui.learned')), h('ul', {}, rows),
         h('p', { class: 'safety' }, t('ui.safety')), h('p', { class: 'credit' }, t('ui.credit')),
         h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again'))));
     }

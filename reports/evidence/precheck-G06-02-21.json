@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-21",
-  "date": "2026-12-26T12:00:09.160Z",
+  "date": "2026-12-26T13:14:43.765Z",
   "seed": 1,
-  "runtimeMs": 16450,
+  "runtimeMs": 9401,
   "declares3D": false,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 23,
+    "steps": 24,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 5,
-    "WARN": 6,
+    "PASS": 6,
+    "WARN": 5,
     "FAIL": 0
   },
   "checks": [
@@ -92,12 +92,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 5,
+        "groups": 6,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 5,
+        "measured": 6,
         "longestRate": 0,
-        "shortestRate": 0.2,
+        "shortestRate": 0.167,
         "contentQa": null
       }
     },
@@ -108,21 +108,16 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 11,
-          "sm-x810-chrome-ui": 11
+          "sm-x810-landscape": 14,
+          "sm-x810-chrome-ui": 14
         }
       }
     },
     {
       "id": 7,
       "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "sm-x810-chrome-ui: etiket: \"Tel uzadı → direnç arttı → lam\" ekran dışına taşıyor",
-          "loc": "undefined [G|build|hint,pos,switch]"
-        }
-      ]
+      "status": "PASS",
+      "reasons": []
     },
     {
       "id": 8,
