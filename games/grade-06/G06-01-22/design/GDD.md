@@ -70,7 +70,9 @@ Hedef ortalama için eksik seriyi bulmak, repodaki resmî program metninde (TYMM
 
 MAT.6.5.1 d süreç bileşeni "kök-yaprak gösterimi, nokta grafiği" ve "aritmetik ortalama, ortanca, tepe değer ve açıklık" araçlarını adıyla sayar (program s.105); öğrenme-öğretme uygulamaları ortanca, tepe değer ve açıklığı ayrıca işler (s.108). Repo kaydı: `curriculum/grade-06/outcomes/MAT.json`; kaynak PDF: `yerel/MEB-kaynak/`. L12, L13, L14 zorunlu kapsamdadır.
 
-MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). İzinli ve eşlemesi doğrulanmış MEB sorusu olmadan doldurulmaz; özgün soru MEB diye etiketlenmez. Toplam bütçe 165 + 15 = 180.
+MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). İzinli ve eşlemesi doğrulanmış MEB sorusu olmadan doldurulmaz; özgün soru MEB diye etiketlenmez. Toplam bütçe 165 özgün + 15–20 MEB = 180–185.
+
+**Bugünkü gerçek sayım (26 Aralık 2026):** 165 özgün görevin **42’si** yapıldı (L01–L04: 12, L05–L10: 30 görev türü; ayrıntı tabloda), MEB **0**. Açık: 123 özgün + 15–20 MEB. Yalnız sayısı ya da tohumu değişen üretim yeni görev sayılmaz. L06 ve L07’nin salona taşınması görevleri oynanır hâle getirdi; görev sayısını artırmadı.
 
 ## Kaç gerçekten farklı iş var
 
@@ -109,11 +111,13 @@ Planlanan farklı iş: 27. Yapılan: 20.
 ## İlk dilimin ön koşul ve sınırları
 
 - L02 ve L04 oran/kat düşünmesi ister (kesir ön becerisi); oyun sayfa tekrarı ile somutlaştırır ama ayrı kesir öğretimi vermez.
-- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 42 göreve karşı 32 görev içerir (L05: 7).
+- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 42 göreve karşı tabloda 30 farklı görev içerir (L05 bir oturumda 7 görev oynatır, bunların 5’i farklıdır).
 
 ## L05–L10: her bölümün işi ve maç durumu
 
 Kurallar `game/season.js` içindedir. Cevap sahada yapılan iştir. Yanlış işte neden açıklanır ve aynı görev yeni verilerle gelir; ceza ve süre yoktur. Yanlış yapılan görev o turda bağımsız sayılmaz; ustalık, bölüm yeni verilerle yanlışsız ve ipucusuz oynanınca verilir.
+
+**Salon görünümü:** L05 (`game/hall-view.js`) ile L06–L07 (`game/hall-day.js`) salonda oynanır; pano ya da tablo salonu örtmez. L06’nın istatistik kararı “bu plandan çıkacak veri soruya cevap verir mi?”: oyuncular yerde, her birinin ayağında top sepeti, üstte yazıcı cümlesi vardır; uygulanınca atışlar uçar ve her başın üstünde yalnız yazıcının yazdığı kadar ✔/✕ birikir. L07’nin kararı “en sık bölge hangisi (eşitlik var mı)?”: rakip zeminde atar, kayıt zeminde top yığını olarak birikir, savunmacı olarak kendi oyuncularımız bölgeye geçer ve hücum oynanır. L08–L10 henüz eski pano görünümündedir.
 
 Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanca 5.1 d bileşenindedir (s.105); kök-yaprakta tekrar eden veri, boş yaprak ve kökten küçük veri s.108'de anılır.
 

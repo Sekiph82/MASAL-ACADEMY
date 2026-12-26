@@ -18,7 +18,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const seed = Number(process.argv[2] || 3);
 const browser = await chromium.launch();
 const report = [];
-for (const [w, h] of [[1400, 876], [1280, 560]]) {
+for (const [w, h] of [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZE || String(w) === process.env.SIZE)) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, locale: 'tr-TR' });
   const page = await ctx.newPage(), errors = [], problems = new Set();
   page.on('pageerror', (e) => errors.push(String(e.message)));
@@ -103,6 +103,9 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const seen = new Set(), wrongDone = new Set(), wrongMatches = {};
   let taps = 0, n = 5; const dragged = new Set();
   const press = async (id) => { await page.tap(`[data-ga-action="${id}"]`, { timeout: 15000 }); await watchFlight(''); taps++; };
+  // uzun sezon kuyrukta parça parça koşar: FROM/TO bölüm sırası (0–9)
+  const FROM = Number(process.env.FROM || 0), TO = Number(process.env.TO || 9);
+  if (FROM) { await page.evaluate((li) => { const snap = window.__GA__.snapshot(), x = JSON.parse(JSON.stringify(window.__GA__.state())); x.unlocked = li; window.GAME_RULES.jumpTo(x, li); window.__GA__.restore({ ...snap, ...x, events: [] }); }, FROM); await page.waitForTimeout(700); }
   for (; taps < 4000; taps++) {
     const st = await page.evaluate(() => {
       const S = window.__GA__.state(), R = window.GAME_RULES;
@@ -124,7 +127,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       }
       return { good, spoil, match, sig: `L${S.li + 1}T${S.ti + 1}-${S.si}-${step.k}-${S.waitGo ? 'devam' : S.sub || ''}`, k: step.k, li: S.li, seq: S.shotSeq || 0 };
     });
-    if (st.done) break;
+    if (st.done || st.li > TO) break;
     const fresh = !seen.has(st.sig);
     if (fresh) {
       seen.add(st.sig);
@@ -156,7 +159,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       await firstTap(`${st.sig}: oyuncu sürüklemesinden sonra`);
       continue;
     }
-    const isDrag = st.k !== 'hall' && (['pick', 'line'].includes(kind) && st.good !== 'pick-tie' || ['proof', 'limit', 'say'].includes(kind));
+    const isDrag = st.k !== 'hall' && !(await page.evaluate(() => document.getElementById('world').classList.contains('hall'))) && (['pick', 'line'].includes(kind) && st.good !== 'pick-tie' || ['proof', 'limit', 'say'].includes(kind));
     if (isDrag && !dragged.has(kind)) {
       dragged.add(kind);
       const from = await centre(sel);
@@ -186,6 +189,6 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   await ctx.close();
 }
 await browser.close(); server.close();
-writeFileSync(join(import.meta.dirname, 'touch-report.json'), JSON.stringify(report, null, 2) + '\n');
+writeFileSync(join(import.meta.dirname, `touch-report${process.env.SIZE ? `-${process.env.SIZE}` : ''}${process.env.FROM || process.env.TO ? `-b${process.env.FROM || 0}` : ''}.json`), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
 process.exit(report.some((r) => r.status !== 'won' || r.errors.length || r.problems.length || !r.firstShot || Object.keys(r.wrongMatches).length !== 10) ? 1 : 0);

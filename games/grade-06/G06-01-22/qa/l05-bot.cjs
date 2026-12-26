@@ -17,7 +17,7 @@
       if ((m = k.match(/^h\.c\.z\.(\w+)\.\d+$/))) out.push({ re: re(), fits: FITS[m[1]] });
       else if ((m = k.match(/^h\.c\.m\.(\w+)\.\d+$/))) out.push({ re: re(), measure: m[1] });
       else if (/^h\.c\.third\./.test(k)) out.push({ re: re(), third: true });
-      else if ((m = k.match(/^h\.a\.(\w+)\.\d+\.\d+$/))) out.push({ re: re(), look: m[1] });
+      else if ((m = k.match(/^h\.a\.(\w+)\.(\w+)\.\d+$/))) out.push({ re: re(), look: m[1], fact: m[1] === 'num' ? m[2] : null });
     }
     return out;
   }
@@ -29,7 +29,7 @@
       if (!e) throw new Error(`anlaşılmayan söz: ${c.text}`);
       if (e.fits) { out.fits = e.fits; out.a = c.id; }
       if (e.measure) { out.measure = e.measure; out.b = c.id; }
-      if (e.look) { out.look = e.look; (out.speakers ??= []).push(c.id); const n = c.text.match(e.re)[1]; if (n) out.n = Number(n); }
+      if (e.look) { out.look = e.look; (out.speakers ??= []).push(c.id); if (e.fact) out.fact = e.fact; }
     }
     return out;
   }
@@ -53,20 +53,22 @@
     if (ids.has('tie')) return winner(v.shooters.map((id) => ({ id, v: actors.find((a) => a.id === id).score })), v.counted) ? `line-${winner(v.shooters.map((id) => ({ id, v: actors.find((a) => a.id === id).score })), v.counted)}` : 'tie';
     if (said.look) {
       const by = {
-        tall: () => TALL.find((p) => healthy.includes(p)), small: () => TALL.filter((p) => healthy.includes(p)).at(-1),
-        ball: () => actors.find((a) => a.ball).id, bottle: () => actors.find((a) => a.bottle).id,
-        num: () => actors.find((a) => a.number === said.n).id,
+        // “benden uzun yalnız bir kişi” = boyda ikinci; sayı özelliği kimin formasında tutuyorsa o
+        tall: () => TALL.filter((p) => healthy.includes(p))[1], small: () => TALL.filter((p) => healthy.includes(p)).at(-2),
+        num: () => said.fact,
         balls: () => actors.find((a) => a.name === v.duty.balls)?.id, water: () => actors.find((a) => a.name === v.duty.water)?.id,
       };
       const target = by[said.look]();
       if (!target) return 'open-list';
+      // haklı olan iddiacılardan biri değilse önce “ikisi de yanılıyor” denir
+      if (!said.speakers.includes(target) !== !!v.none) return 'none';
       return gather([target]) || 'coach';
     }
     // atış kavgası: savunmanın durmadığı, söze uyan yer; önce defterde hazır sayfa aranır
     const zone = said.fits.find((z) => !v.defense.includes(z)), who = [said.a, said.b];
     if (!v.pages) return 'open-book';
     const i = v.pages.findIndex((p) => p.zone === zone && p.measure === said.measure && p.rows.every((r) => who.includes(r.id)));
-    if (i >= 0) return `note-${i}-${winner(v.pages[i].rows, said.measure) || 'eq'}`;
+    if (i >= 0) return `note-${i}`;
     return gather(who) || (v.zone !== zone ? `spot-${zone}` : v.measure !== said.measure ? `m-${said.measure}` : 'run');
   }
 
@@ -74,14 +76,16 @@
   function viewOf(R, tr, S) {
     const H = R.season.hall, sc = H.scene(S), h = S.h, st = S.task.steps[0];
     const text = (o) => (tr[o.key] || o.key).replace(/\{(\w+)\}/g, (_, k) => String((o.vars || {})[k]));
-    const counted = h.ran?.measure;
+    const pg = h.pin === null || h.pin === undefined ? null : st.pages[h.pin];
+    const counted = pg ? pg.m : h.ran?.measure;
     return {
       actors: sc.players.map((p) => {
-        const row = h.phase === 'read' && h.ran?.rows.find((r) => r.p === p.id);
-        return { ...p, name: R.nameOf(p.id), zone: h.plan[p.id] || null, selected: h.who.includes(p.id), score: row ? H.value(row.shots, counted) : undefined };
+        const row = h.phase === 'read' && !pg && h.ran?.rows.find((r) => r.p === p.id), pv = h.phase === 'read' && pg?.rows.find((r) => r.p === p.id);
+        return { ...p, name: R.nameOf(p.id), zone: h.plan[p.id] || null, selected: h.who.includes(p.id), score: pv ? pv.v : row ? H.value(row.shots, counted) : undefined };
       }),
       claims: sc.claims.map((c) => ({ id: c.p, text: text(c) })),
-      shooters: h.phase === 'read' ? h.ran.rows.map((r) => r.p) : [],
+      shooters: h.phase === 'read' ? Object.keys(h.plan) : [],
+      none: h.none,
       counted,
       defense: sc.defense,
       duty: { balls: R.nameOf(sc.duty.balls), water: R.nameOf(sc.duty.water) },

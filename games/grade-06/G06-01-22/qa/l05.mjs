@@ -20,9 +20,11 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [3, 4];
 const browser = await chromium.launch();
+// tek kuyruk çağrısı kısa kalsın: SIZE=1400 ya da SIZE=1280 yalnız o boyu koşar
+const sizes = [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZE || String(w) === process.env.SIZE);
 const report = [];
 const IDS = ['diken', 'sirik', 'komur', 'zipir'], ZONE = { Uzak: 'far', 'Çizgi': 'line', 'Pota dibi': 'near' };
-for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
+for (const seed of seeds) for (const [w, h] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, locale: 'tr-TR' });
   const page = await ctx.newPage(), errors = [], problems = new Set(), cdp = await ctx.newCDPSession(page);
   page.on('pageerror', (e) => errors.push(e.message));
@@ -46,7 +48,7 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       if (!e.contains(hit)) out.push(`örtülü ${id} <- ${hit?.className || hit?.id}`);
     }
     const box = (s) => [...document.querySelectorAll(s)].map((e) => [e.className || e.id, e.getBoundingClientRect()]);
-    const solid = box('#coach, .counter, .nbook, .pboard, .qboard, .claims, .guessq, .mine, .tocoach, .wallist, #controls button');
+    const solid = box('#coach, .counter, .nbook, .pincard, .pboard, .qboard, .claims, .guessq, .mine, .tocoach, .wallist, #controls button');
     for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
       const [a, p] = solid[i], [b, q] = solid[j];
       if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`üst üste ${a} / ${b}`);
@@ -89,9 +91,10 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     const where = document.querySelector('.qslot[data-part="where"] span')?.textContent || '';
     const shooters = actors.filter((a) => a.score !== undefined).map((a) => a.id);
     return {
-      actors, duty, claims, pages, shooters, counted: claims.length ? window.L05_BOT.read(window.__lex, claims).measure : undefined,
+      actors, duty, claims, pages, shooters, counted: claims.length ? window.L05_BOT.read(window.__lex, claims).measure : document.querySelector('.pincard') ? measureOf(document.querySelector('.pincard').textContent) : undefined,
       defense: [...document.querySelectorAll('.defender')].map((e) => zoneOf(e.getAttribute('aria-label').split(': ')[1])),
       measure: current ? measureOf(current) : null,
+      none: !!document.querySelector('.nonebtn[aria-pressed="true"]'),
       zone: where.startsWith('Uzak') ? 'far' : where.startsWith('Çizgi') ? 'line' : where.startsWith('Pota') ? 'near' : null,
       ids: [...document.querySelectorAll('[data-ga-action]')].filter((e) => !e.disabled).map((e) => e.dataset.gaAction),
       table: document.querySelector('.ntable') ? [...document.querySelectorAll('.trow[data-p]')].map((r) => ({ id: r.dataset.p, counts: [...r.querySelectorAll('strong')].map((x) => parseInt(x.textContent, 10)) })) : null,
@@ -178,11 +181,13 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
     const kind = st.kind, healthy = v.actors.filter((a) => !a.injured).map((a) => a.id), hurt = v.actors.find((a) => a.injured)?.id;
     const count = (p) => st.data[p][st.open].filter((x) => x.r === 2).length;
     if (kind === 'look') {
-      const other = IDS.find((p) => p !== st.target);
+      const claimant = st.claimants.find((p) => p !== st.target), outsider = IDS.find((p) => !st.claimants.includes(p) && p !== st.target);
+      const code = ['tall', 'small'].includes(st.variant) ? 'E_GLANCE' : 'E_INFO';
       return [
-        [['tall', 'small', 'ball', 'bottle'].includes(st.variant) ? 'E_GLANCE' : 'E_INFO', async () => toCoach(other, 'surukle-koca')],
+        [code, async () => toCoach(claimant, 'surukle-koca')],
+        [code, async () => { await tap('none'); await toCoach(outsider); }],
         ['E_NEEDLESS', async () => { await setup([healthy[0]], st.open, 'basket'); await tap('run'); }],
-        ['defter', async () => tap('note-0-eq')],
+        ['defter', async () => tap('note-0')],
       ];
     }
     const zoneOff = st.guard?.[0] ?? ['far', 'line', 'near'].find((z) => z !== st.open), mOff = ['basket', 'rim', 'time'].find((m) => m !== st.measure);
@@ -191,12 +196,11 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       const worse = healthy.find((p) => p !== st.best && count(p) < count(st.best));
       return [['E_MATCH_ZONE', async () => go(st.best, off)], ['E_MATCH_HURT', async () => go(st.rest[0], st.open)], ...(worse ? [['E_MATCH_PLAYER', async () => go(worse, st.open)]] : [])];
     }
-    const pages = ['E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO'].filter((c) => st.pages.some((x) => x.code === c)).map((c) => [c, async () => tap(`note-${st.pages.findIndex((x) => x.code === c)}-eq`)]);
+    const pages = ['E_BOOK_MEASURE', 'E_BOOK_ZONE', 'E_BOOK_WHO'].filter((c) => st.pages.some((x) => x.code === c)).map((c) => [c, async () => tap(`note-${st.pages.findIndex((x) => x.code === c)}`)]);
     const list = [['E_GUESS', async () => { await gather([]); await toCoach(st.who[0], 'surukle-koca'); }], ...pages];
     if (kind === 'page') {
       const i = st.pages.findIndex((p) => !p.code), rows = st.pages[i].rows;
-      list.push(['E_ASK_PICK', async () => tap(`note-${i}-${rows[0].v === rows[1].v ? rows[0].p : 'eq'}`)]);
-      list.push(['E_NEEDLESS', async () => { await setup(st.who, st.open, st.measure); await tap('run'); }]);
+      list.push(['E_ASK_PICK', async () => { await tap(`note-${i}`); await once('sayfa-panoda', true); await tap(rows[0].v === rows[1].v ? `line-${rows[0].p}` : 'tie'); }]);
       return list;
     }
     const third = healthy.find((p) => !st.who.includes(p));
@@ -278,6 +282,8 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
       if (verb === 'line' || id === 'tie') await once(`${label}-skor`, true);
       if (verb === 'note') { await openBook(); await once(`${label}-defter`, true); }
       await tap(id);
+      if (verb === 'note') { await page.waitForTimeout(500); await once(`${label}-canlandirma`, false); await page.waitForTimeout(1200); await once(`${label}-pano`, true); }
+      if (id === 'coach' && s.kind === 'look') { await page.waitForTimeout(1500); await once(`${label}-sahada`, true); }
       if (id === 'run' && s.kind === 'duel') await watchRace(label);
       if (id === 'run' && s.kind === 'match') { await page.waitForTimeout(100); await once('mac-hucum', false); }
     }
@@ -293,7 +299,7 @@ for (const seed of seeds) for (const [w, h] of [[1400, 876], [1280, 560]]) {
 }
 await browser.close(); server.close();
 // koşu tamamlandı: yalnız bu koşunun görüntüleri kalır
-for (const f of readdirSync(shots)) if (statSync(join(shots, f)).mtimeMs < began - 2000) rmSync(join(shots, f), { force: true });
-writeFileSync(join(import.meta.dirname, 'l05-report.json'), `${JSON.stringify(report, null, 2)}\n`);
+for (const f of readdirSync(shots)) if (sizes.some(([w]) => f.startsWith(`${w}x`)) && statSync(join(shots, f)).mtimeMs < began - 2000) rmSync(join(shots, f), { force: true });
+writeFileSync(join(import.meta.dirname, `l05-report${process.env.SIZE ? `-${process.env.SIZE}` : ''}.json`), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));
 process.exit(report.some((r) => r.level !== 6 || r.errors.length || r.problems.length) ? 1 : 0);

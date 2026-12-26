@@ -2,7 +2,7 @@
 // bakan; hep “A haklı” diyen; hep aynı işi yapan (bak / defter / atış); defterde biçime bakan; rastgele.
 // Kullanım (depo kökünden): node games/grade-06/G06-01-22/qa/l05-recipes.cjs [tohum sayısı]
 const fs = require('node:fs'), path = require('node:path');
-const { solve, viewOf, lexicon, read, winner } = require('./l05-bot.cjs');
+const { solve, viewOf, lexicon, read } = require('./l05-bot.cjs');
 const win = {}, dir = path.join(__dirname, '..', 'game');
 for (const f of ['hall5.js', 'season.js', 'rules.js']) new Function('window', fs.readFileSync(path.join(dir, f), 'utf8'))(win);
 const tr = JSON.parse(fs.readFileSync(path.join(dir, 'i18n', 'tr.json'), 'utf8'));
@@ -36,11 +36,13 @@ const visible = (S) => { for (let n = 0; n < 40 && !S.waitGo; n++) if (!act(S, s
 /** Panoda “kim” tam olarak verilen liste olur. */
 const gather = (S, who) => { for (const p of [...S.h.who]) if (!who.includes(p)) act(S, `sel-${p}`); for (const p of who) if (!S.h.who.includes(p)) act(S, `sel-${p}`); };
 const shootAt = (S, who, zone, measure) => { gather(S, who); act(S, `spot-${zone}`); act(S, `m-${measure}`); act(S, 'run'); act(S, 'raced'); };
-const say = (S, p) => { gather(S, [p]); act(S, 'coach'); };
+const say = (S, p, none = false) => { if (S.h.none !== none) act(S, 'none'); gather(S, [p]); act(S, 'coach'); };
 const answer = (S) => pick([...IDS.filter((p) => S.h.plan[p]).map((p) => `line-${p}`), 'tie']);
 const healthyOf = (st) => IDS.filter((p) => !st.rest.includes(p));
 const openOf = (S) => H.ZONES.filter((z) => !H.scene(S).defense.includes(z));
-const randomPage = (S) => act(S, `note-${rnd(4)}-${pick([...IDS, 'eq', 'eq'])}`) || act(S, pick(R.actions(S).filter((a) => a.id.startsWith('note-'))).id);
+const randomPage = (S) => { act(S, `note-${rnd(4)}`); if (S.h.phase === 'read') act(S, answer(S)); };
+/** Üç seçenekten biri: iddiacılardan biri ya da “ikisi de yanılıyor” deyip başkası. */
+const guessClaim = (S, speakers) => { const k = rnd(3); if (k < 2) return say(S, speakers[k]); say(S, pick(IDS.filter((p) => !speakers.includes(p))), true); };
 /** Maç görevi her botta aynı (tablo okumadan): rastgele oyuncu, rastgele yer. */
 const matchGuess = (S) => { gather(S, [pick(IDS)]); act(S, `spot-${pick(H.ZONES)}`); act(S, 'run'); };
 
@@ -49,7 +51,7 @@ const wordsOnly = (reads) => (S) => {
   const st = S.task.steps[0];
   if (st.kind === 'match') return matchGuess(S);
   const said = read(lex, viewOf(R, tr, S).claims);
-  if (said.look) return say(S, pick(said.speakers));
+  if (said.look) return guessClaim(S, said.speakers);
   shootAt(S, [said.a, said.b], pick(said.fits), said.measure);
   if (S.h.phase === 'read') act(S, reads ? [...R.goodActions(S)][0] : answer(S));
 };
@@ -58,7 +60,7 @@ const hallOnly = (S) => {
   const st = S.task.steps[0];
   if (st.kind === 'match') { gather(S, [pick(healthyOf(st))]); act(S, `spot-${openOf(S)[0]}`); act(S, 'run'); return; }
   const way = rnd(3);
-  if (way === 0) return say(S, pick(healthyOf(st)));
+  if (way === 0) return say(S, pick(healthyOf(st)), rnd(3) === 0);
   if (way === 1) return randomPage(S);
   const who = [...healthyOf(st)].sort(() => rnd(3) - 1).slice(0, 2);
   shootAt(S, who, pick(openOf(S)), pick(H.MEASURES));
@@ -69,17 +71,17 @@ const alwaysA = (S) => {
   const st = S.task.steps[0];
   if (st.kind === 'match') return matchGuess(S);
   if (st.kind === 'look') { const v = viewOf(R, tr, S); return say(S, read(lex, v.claims).speakers[0]); }
-  if (st.kind === 'page') { const i = st.pages.findIndex((p) => !p.code); act(S, `note-${i}-${st.a}`); return; }
+  if (st.kind === 'page') { act(S, `note-${st.pages.findIndex((p) => !p.code)}`); act(S, `line-${st.a}`); return; }
   shootAt(S, st.who, st.open, st.measure); act(S, `line-${st.a}`);
 };
 /** Hep aynı tür iş: bakıp söyle / defterden / atışla. */
-const onlyLook = (S) => { if (S.task.steps[0].kind === 'match') return matchGuess(S); say(S, pick(healthyOf(S.task.steps[0]))); };
+const onlyLook = (S) => { if (S.task.steps[0].kind === 'match') return matchGuess(S); say(S, pick(healthyOf(S.task.steps[0])), rnd(3) === 0); };
 const onlyBook = (S) => {
   if (S.task.steps[0].kind === 'match') return matchGuess(S);
   const v = viewOf(R, tr, S), said = read(lex, v.claims);
   if (said.look) return randomPage(S);
   const id = solve(v, lex);
-  if (id.startsWith('note-')) act(S, id); else randomPage(S);
+  if (id.startsWith('note-')) { act(S, id); if (S.h.phase === 'read') act(S, solve(viewOf(R, tr, S), lex)); } else randomPage(S);
 };
 const onlyShoot = (S) => {
   const st = S.task.steps[0];
@@ -98,7 +100,8 @@ const shape = {
 const shapes = (seeds) => Object.entries(shape).map(([name, f]) => ({ name, ...measure((S) => {
   if (S.task.steps[0].kind === 'match') return matchGuess(S);
   const pages = viewOf(R, tr, S).pages, i = f(pages);
-  act(S, `note-${i}-${winner(pages[i].rows, pages[i].measure) || 'eq'}`);
+  act(S, `note-${i}`);
+  if (S.h.phase === 'read') act(S, solve(viewOf(R, tr, S), lex));
 }, seeds) }));
 const randomTaps = (S) => { for (let n = 0; n < 400 && !S.waitGo; n++) { const a = R.actions(S).filter((y) => !['listen', 'hint'].includes(y.id)); R.apply(S, pick(a)); } };
 

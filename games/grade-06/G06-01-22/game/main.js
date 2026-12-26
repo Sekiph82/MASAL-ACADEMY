@@ -572,6 +572,8 @@
     // anahtar kurallarda seçilir; böylece her durumun metni testle denetlenir
     const vars = { name, n: st.n, i: st.k === 'choose' ? S.team.length + 1 : st.k === 'play' ? Math.min(S.shotsDone + 1, st.n) : S.shotsDone + 1, N: st.k === 'pages' ? st.target : S.task.base, t: st.target === undefined ? '' : fmt(st.target) };
     if (st.k === 'limit') vars.n = S.task.best ? R.row(S, S.task.best)?.shots?.length : 0;
+    const day = hallView?.goal();
+    if (day) return day;
     if (st.k === 'hall') return words({ key: R.goalKey(S), vars: R.season.hall.worry(S).vars });
     return t(R.goalKey(S), vars);
   }
@@ -656,7 +658,7 @@
       return;
     }
     if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
-    if (st.k === 'hall') return hallView.render();
+    if (st.k === 'hall' || hallView.active()) return hallView.render();
     if (R.season.KINDS.has(st.k)) return seasonBoard(S, st);
     if (st.k === 'play') {
       board.classList.add('corner');
@@ -773,84 +775,13 @@
   // ---- L05–L10: cevap sahada yapılan iştir
   const SVG = 'http://www.w3.org/2000/svg';
   function sv(parent, tag, attrs, text) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; parent.append(e); return e; }
-  const spotName = (z) => t(`s.spot.${z}`);
   /** Dokununca iş yapan alan; iş şu an yapılamıyorsa düz kutu. */
   function hit(parent, id, css, label) {
     if (legal.has(id) && !K.S.waitGo) return btn(parent, id, '', css, label);
     const d = el(parent, 'div', '', css); if (label) d.setAttribute('aria-label', label); return d;
   }
-  function tallyMarks(parent, n) {
-    const box = el(parent, 'span', '', 'tally');
-    box.setAttribute('aria-label', String(n));
-    for (let i = 0; i < n; i += 5) el(box, 'i', '', `five n${Math.min(5, n - i)}`);
-  }
-  /** Küçük saha: pota sağda; top atışın yapıldığı bölgede. */
-  function courtPic(parent, zone, i) {
-    const s = sv(parent, 'svg', { viewBox: '0 0 600 200', class: 'courtpic', role: 'img', 'aria-label': t('shotAt', { spot: spotName(zone) }) });
-    sv(s, 'rect', { x: 2, y: 2, width: 596, height: 196, rx: 12, class: 'floor' });
-    sv(s, 'path', { d: 'M598 20 H520 A120 100 0 0 0 520 180 H598', class: 'mark' });
-    sv(s, 'path', { d: 'M598 62 H400 V138 H598', class: 'mark' });
-    sv(s, 'path', { d: 'M598 6 H430 A200 120 0 0 0 430 194 H598', class: 'mark' });
-    sv(s, 'circle', { cx: 565, cy: 100, r: 14, class: 'ring' });
-    const x = { far: 130, line: 400, near: 500 }[zone], y = 100 + ((i * 37) % 60) - 30;
-    sv(s, 'circle', { cx: x, cy: y, r: 20, class: 'spot' });
-  }
   function ask(parent, text, sub) { const p = el(parent, 'p', text, 'ask'); if (sub) el(parent, 'p', sub, 'note'); return p; }
 
-  /** Antrenman sahası: oyuncuyu seç, yerine gönder, top sayısını ve not tutmayı kur. */
-  function courtScene(c, S, st) {
-    const lay = el(c, 'div', '', 'pitch');
-    const bench = el(lay, 'div', '', 'bench'); bench.dataset.drop = 'spot-bench';
-    el(bench, 'b', t('bench'));
-    const token = (parent, p, entry) => {
-      const row_ = el(parent, 'div', '', 'token2');
-      const b = hit(row_, `sel-${p}`, `who2${S.sel === p ? ' on' : ''}`, nameOf(p)); face(b, p); el(b, 'span', nameOf(p));
-      if (b.tagName === 'BUTTON') { b.setAttribute('aria-pressed', String(S.sel === p)); b.classList.add('drag', 'place'); }
-      if (entry) { const n = hit(row_, `balls-${p}`, 'balls', t('ballsOf', { name: nameOf(p), n: entry.balls })); n.textContent = t('balls', { n: entry.balls }); }
-    };
-    for (const p of R.IDS) if (!S.plan[p]) token(bench, p);
-    if (legal.has('spot-bench')) { const b = btn(bench, 'spot-bench', t('toBench'), 'send'); b.dataset.drop = 'spot-bench'; }
-    for (const z of R.season.SPOTS) {
-      const zone = el(lay, 'div', '', `zone z-${z}`); zone.dataset.drop = `spot-${z}`;
-      const head = hit(zone, `spot-${z}`, 'send', spotName(z)); head.textContent = spotName(z);
-      for (const p of R.IDS) if (S.plan[p]?.spot === z) token(zone, p, S.plan[p]);
-    }
-    const side = el(lay, 'div', '', 'sidecard');
-    ask(side, t(`req.${S.task.kind.startsWith('fix') ? 'fix' : 'ask'}`, { spot: spotName(st.need.spot).toLocaleLowerCase('tr'), who: st.need.who.map(nameOf).join(', ') }));
-    if (st.level6) {
-      el(side, 'b', t('noteHead'));
-      for (const n of R.season.NOTES) { const b = hit(side, `note-${n}`, `chip${S.note === n ? ' on' : ''}`, t(`s.note.${n}`)); b.textContent = t(`s.note.${n}`); if (S.note === n) b.setAttribute('aria-pressed', 'true'); }
-    }
-    if (!S.waitGo) btn(controls, 'run', t('runPractice'), 'big go');
-  }
-  /** Antrenmandan çıkan defter: hangi oyuncu nereden kaç atış yaptı, neyi not ettik. */
-  function notebook(parent, data) {
-    const box = el(parent, 'div', '', 'notebook'); el(box, 'b', t('ledger'));
-    if (!data.length) el(box, 'p', t('emptyBook'), 'note');
-    for (const r of data) { const line = who(box, r.p); el(line, 'span', spotName(r.spot), 'tag'); cells(line, r.shots, 0, r.shots.length > 10 ? 'small' : ''); el(line, 'span', t('bookCount', { h: r.shots.filter(Boolean).length, n: r.shots.length })); }
-  }
-  function watchScene(c, S, st) {
-    const done = S.at >= st.seq.length;
-    ask(c, t('watchAsk'), t('watchCount', { i: Math.min(S.at + 1, st.seq.length), n: st.seq.length }));
-    if (!done) courtPic(c, st.seq[S.at], S.at);
-    const row_ = el(c, 'div', '', 'notes3');
-    for (const z of R.season.SPOTS) { const b = hit(row_, `rec-${z}`, 'bigbin', spotName(z)); el(b, 'b', spotName(z)); tallyMarks(b, S.rec.filter((x) => x === z).length); }
-  }
-  function guardScene(c, S, st) {
-    ask(c, t(S.task.kind === 'scoutMatch' ? 'guardMatchAsk' : 'guardAsk'));
-    const row_ = el(c, 'div', '', 'notes3');
-    for (const z of R.season.SPOTS) {
-      const on = S.guards.includes(z), b = hit(row_, `zone-${z}`, `bigbin guard${on ? ' on' : ''}`, t(on ? 'guardOn' : 'guardOff', { spot: spotName(z) }));
-      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(on));
-      el(b, 'b', spotName(z)); el(b, 'small', t('rivalNote')); tallyMarks(b, S.rec.filter((x) => x === z).length);
-      if (on) { const d = el(b, 'span', '', 'defenders'); face(d, 'komur'); face(d, 'sirik'); }
-      if (S.waitGo && S.attack) {
-        const shots = el(b, 'span', '', 'shots'); el(shots, 'small', t('realShots'));
-        st.seq.filter((x) => x === z).forEach(() => el(shots, 'i', '', S.attack.blocked && on ? 'blocked' : ''));
-      }
-    }
-    if (!S.waitGo) { btn(controls, 'spread', t('spread'), 'big'); btn(controls, 'run', t('runGuard'), 'big go'); }
-  }
   /** Nokta duvarı: her seri için sayısının sütununa bir nokta asılır. */
   function wallBoard(parent, S, i, data, ask_, live) {
     const w = S.made.walls[i], one = el(parent, 'div', '', 'wallbig');
@@ -939,11 +870,9 @@
   }
   /** Seçim: az önce toplanan ya da kurulan veriye bakıp oyuncuyu çizgiye gönder. */
   function whoScene(c, S, st) {
-    const court = S.task.steps[0];
-    ask(c, st.show.type === 'data' ? t('who.data', { spot: spotName(court.need.spot).toLocaleLowerCase('tr') }) : st.rule ? t(`s.rule.${st.rule}`, { n: st.need }) : t(`who.${st.show.type}`));
+    ask(c, st.rule ? t(`s.rule.${st.rule}`, { n: st.need }) : t(`who.${st.show.type}`));
     const box = el(c, 'div', '', 'walls');
-    if (st.show.type === 'data') notebook(box, S.made.data);
-    else if (st.show.type === 'walls') S.made.walls.forEach((w, i) => wallBoard(box, S, i, w.placed, null, false));
+    if (st.show.type === 'walls') S.made.walls.forEach((w, i) => wallBoard(box, S, i, w.placed, null, false));
     else if (st.show.type === 'stems') S.task.steps[0].sets.forEach((w, i) => stemBoard(box, S, i, w.v, false));
     else if (st.show.type === 'pivots') for (const s of S.task.steps.filter((x) => x.k === 'beam')) { const one = el(box, 'div', '', 'wallbig'); who(one, s.p); beam(one, s.values, S.made.pivots[s.p] ?? null); el(one, 'b', t('pivotWas', { v: fmt(S.made.pivots[s.p]) })); }
     if (!S.waitGo) {
@@ -954,14 +883,21 @@
   function seasonBoard(S, st) {
     board.classList.add('stage');
     const c = card(t(`task.${S.task.kind}`), 'season');
-    ({ court: courtScene, watch: watchScene, guard: guardScene, wall: wallScene, stem: stemScene, beam: beamScene, who: whoScene })[st.k](c, S, st);
-    // antrenman bittiğinde defter sahada kalır: kurulan planın sonucu görülür
-    if (st.k === 'court' && S.waitGo && S.made.data) { c.querySelector('.pitch').remove(); notebook(c, S.made.data); }
+    ({ wall: wallScene, stem: stemScene, beam: beamScene, who: whoScene })[st.k](c, S, st);
   }
 
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
-  hallView = window.TM_HALL_VIEW({ R, K: () => K, api: { step: (id) => api.step(id) }, t, el, btn, face, board, controls, world, coach, g, sx, sy,
-    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, still: () => reduced.matches && !params.has('fast'), words, legal: () => legal, draw: () => draw(), render: () => render() });
+  const hallCtx = { R, K: () => K, api: { step: (id) => api.step(id) }, t, el, btn, face, board, controls, world, coach, g, sx, sy,
+    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, still: () => reduced.matches && !params.has('fast'), words, legal: () => legal, draw: () => draw(), render: () => render() };
+  // L05 tartışması ve L06–L07 günü aynı salonda oynanır; o an hangisi sahnedeyse o çizer
+  const claimHall = window.TM_HALL_VIEW(hallCtx), dayHall = window.TM_HALL_DAY(hallCtx);
+  const scene = () => (dayHall.active() ? dayHall : claimHall);
+  hallView = {
+    active: () => claimHall.active() || dayHall.active(),
+    sync: () => { claimHall.sync(); dayHall.sync(); },
+    goal: () => (dayHall.active() ? dayHall.goal() : null),
+    ...Object.fromEntries(['layout', 'draw', 'render', 'drop', 'inIntro', 'cheering', 'later', 'busy', 'busyKey'].map((k) => [k, (...a) => scene()[k](...a)])),
+  };
   function place() {
     const top = coach.offsetHeight + 12;
     board.style.top = `${top}px`;
