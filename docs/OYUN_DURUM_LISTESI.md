@@ -40,7 +40,7 @@
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 42 özgün görev; 64/100 aldı. 5. bölüm yeniden yapılıyor. |
+| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 44 görev; 5. bölümün son incelemesi 73/100. Bölüm "atışma" görevleriyle yeniden kuruluyor. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -61,14 +61,14 @@
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
-| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Kuralları yazıldı, 3D dünyası yapılıyor. |
+| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Oynanabilir sürümü var, son inceleme 67,5/100; bitirme turu sürüyor. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 19 bölüm, 110 özgün görev ve 20 MEB sorusu var; 80/100. Yeni bölümler ekleniyor. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karanlık Şehir | Ampul parlaklığını etkileyen değişkenler | 💡 Fikri seçildi | Örnek oyun seçildi: Circuit Craftsman ve The Boy’un el feneri tezgâhı. Tasarımı ve yapımı başlamadı. |
-| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | 🟠 Yapılıyor | PhET "Bir Telin Direnci" üstüne; plan ve ilk bölüm yapılıyor. |
 | Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -136,7 +136,7 @@
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
-| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. Yayında 4 bölümlük sürüm var; geliştirilen sürüm 12 bölüm, 92 özgün görev, 10 MEB sorusu, 74/100, düzeltiliyor. |
+| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. Yayında 4 bölümlük sürüm var; geliştirilen sürüm 13 bölüm, 100 görev, 10 MEB sorusu, 79/100; bir kritik hatası düzeltiliyor. |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
 | Genç Girişimci | Yatırım, ürün geliştirme ve pazarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ticaret Kasabası | Üretim, tüketim, ekonomik faaliyetler ve meslekler | 💡 Fikri seçildi | Örnek oyun seçildi: Tidal Workshop. Tasarımı ve yapımı başlamadı. |
@@ -174,7 +174,7 @@
 | Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; plan ve ilk bölüm yapılıyor. |
 
 ## Görsel Sanatlar (8)
 

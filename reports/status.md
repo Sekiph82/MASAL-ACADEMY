@@ -166,3 +166,13 @@
 - Açık: 1280x560'ta 165'in örnek paralelkenarı küçük; tam oynanışta 2303 dokunuşun 7'si ilk seferde tutmadı.
 - Sürüyor: 02-17 L18-L19 düzeltmeleri; 05-10 yol çizimi (1c71337 sonrası); 01-22 L05 72/100 (fd7469a), sadeleştiriliyor; 02-01 büyütme.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
+
+## 2026-12-26 — yeni sıra, 75 geçme puanı, yedi ajan denemesi
+- **Yayın yok.** Canlıdaki sürümler değişmedi.
+- **Sahip kararları:** geçme puanı 80 yerine 75 (her alan ≥3, kritik hata yok; docs/GAME_QUALITY.md). Yeni oyun sırası: docs/GITHUB_REPO_LISTESI.md bölüm 7. Aynı anda yedi ajan deneniyor; ilk ölçüm: işlemci ortalama %94, boş bellek 2,6–4 GB.
+- **Bağımsız incelemeler (ajan incelemesi; tablet, öğrenci ya da öğretmen testi değil):**
+  - G06-05-10 Coğrafya Kâşifi 0b32d58: 79, bir kritik hata (üç görevde yanlış yön). 13 bölüm, 100 görev.
+  - G06-02-17 Batıyor mu? 79435a8: 74, L18–L19 dilimi 55, kritik hata var. Canlıdaki 69cb54b yerinde. 132 görev.
+  - G06-01-22 Takım Menajeri L05 3110868: 73, bir kritik hata (ham metin anahtarı); 154a4d1 ile düzeltildi, yeniden puanlanmadı. 44 görev.
+  - G06-02-01 Uzay Kaptanı L12 6cc337f: 61, iki kritik hata. L13 "Sapanla kur" bırakıldı.
+- **Yapımda:** bu dört oyunun düzeltmeleri; Renk Laboratuvarı (02-14) bitirme turu; Devre Mühendisi (02-21) ve Mini Oyun Stüdyosu (07-12) plan ve ilk bölüm.
