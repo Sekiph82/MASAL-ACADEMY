@@ -31,7 +31,7 @@
 "ui.day": "{n}. gün",
 "ui.works": "Cihaz işini gördü!",
 "ui.fails": "Bir şey ters gitti",
-"ui.shelf": "Buluş Fuarı: bu cihaz hangi alanda işe yarıyor? Onu o alanın standına götür.",
+"ui.shelf": "Buluş Fuarı: bu cihaz hangi işe yarıyor? (Haberi nasıl yolladığı değil.) O alanın standına götür.",
 "ui.placed": "Standa yerleşti",
 "ui.newWord": "Yeni kavram",
 "ui.phone": "{who} telefonu",

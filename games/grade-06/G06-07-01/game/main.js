@@ -117,7 +117,7 @@ function world(q, b, res, k) {
   const P = R.picture(q, b, ev), acted = !!P.does;
   const out = b.cikti, W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '', 'data-ga-world-surface': true });
   const add = (...x) => W.append(...x.filter(Boolean));
-  let dev = [50, 8, 20], follow = false, wear = null; // cihazın yeri: [x, alt, genişlik]
+  let dev = [50, 8, 20], follow = false, wear = null, inset = null; // cihazın yeri: [x, alt, genişlik]
   const id = ev?.id;
   if (q.id === 'T1') {
     // Su, cihazdan saksının üstüne akar.
@@ -141,10 +141,10 @@ function world(q, b, res, k) {
     add(phone(q, ev, b));
     if (id === 'fallyard') W.style.setProperty('--bg', 'url(assets/bg-garden.webp)');
     follow = b.govde !== 'kutu';
-    if (follow) wear = { sit: [33, 30], fallhome: [31, 18], fallyard: [53, 20] }[id] || [39, 33];
-    if (!follow && id === 'fallyard') add(at(13, 90, 'tag', t('ui.boxHome')));
-    dev = follow ? [88, 6, 17] : [11, 40, 17];
-    if (!follow) add(at(11, 39, 'ledge'));
+    if (follow) wear = { sit: [31, 32], fallhome: [23, 14], fallyard: [45, 16] }[id] || [38, 37];
+    if (!follow && id === 'fallyard') inset = t('ui.boxHome');
+    dev = follow || inset ? [88, 6, 17] : [11, 40, 17];
+    if (!follow && !inset) add(at(11, 39, 'ledge'));
   } else if (q.id === 'T4') {
     const waiting = !(ev && ev.r === 'right' && id === 'bus12');
     if (id === 'bus7' || id === 'bus12') add(h('div', { class: 'bus', 'data-actor': 'bus' }, img('bus', ''), h('b', {}, id === 'bus7' ? '7' : '12')));
@@ -181,12 +181,12 @@ function world(q, b, res, k) {
     follow = b.govde === 'tasma' && id !== 'vet';
     // Boyun: sola bakan ineğin göğsünün üstü.
     if (follow) wear = [pos[0] - pos[2] * 0.14, pos[1] + pos[2] * 0.43];
-    dev = [b.govde === 'tasma' ? 91 : 9, 6, 16];
-    if (b.govde === 'kutu') add(at(9, 26, 'tag', t('ui.barn')));
+    dev = [91, 6, 16];
+    if (b.govde === 'kutu') inset = t('ui.barn');
   }
   // Cihaz: takılan parçalarıyla aynen; pili bittiyse soluk ve "kapalı".
   const dead = P.dead;
-  add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : null));
+  add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow || inset ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : inset ? h('b', {}, inset) : null));
   if (wear) add(h('div', { class: `wear w-${b.govde} ${dead ? 'dead' : ''}`, style: `left:${wear[0]}%;bottom:${wear[1]}%`, html: WEAR[b.govde] }));
   const cx = wear ? wear[0] : dev[0], top = wear ? wear[1] + 5 : dev[1] + dev[2] * 0.9;
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));

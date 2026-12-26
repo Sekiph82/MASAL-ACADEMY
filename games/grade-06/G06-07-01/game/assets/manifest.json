@@ -393,6 +393,18 @@
       }
     },
     {
+      "path": "bg-garden.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-garden.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "def61009059088ce1fc7e0a7acdfb581402e3212a20d531e009dea3c9f6688bf",
+        "at": "2026-12-26"
+      }
+    },
+    {
       "path": "bg-home.webp",
       "kind": "image",
       "source": {

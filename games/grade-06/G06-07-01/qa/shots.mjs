@@ -80,7 +80,7 @@ try {
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (n) => { await page.waitForTimeout(900); await check(n); await page.screenshot({ path: join(out, `${mode}-${n}.png`) }); };
+  const shot = async (n) => { await page.waitForTimeout(900); await check(n); await page.screenshot({ path: join(out, `${mode}-${n}.png`), timeout: 75000, animations: 'disabled' }); };
   const setParts = async (parts, useDrag) => {
     for (const [slot, m] of Object.entries(parts)) {
       const s = await st();

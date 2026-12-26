@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "bg-garden.png",
+   "prompt": "Wide background painting, 1536x1024, landscape: the small back garden of a warm family house on a sunny afternoon, seen from the lawn: soft green grass filling the whole lower half as an open flat area where a character can sit, flower beds and a low wooden fence at the sides, the open back door and part of the house wall visible on the left edge in the distance, one fruit tree. No people, no animals. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich but calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}
