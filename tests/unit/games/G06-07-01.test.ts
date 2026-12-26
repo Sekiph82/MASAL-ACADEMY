@@ -19,7 +19,7 @@ describe('doğruluk tablosu', () => {
   it('her işin tek doğru kurulumu var ve beklenen parçalardan oluşuyor', () => {
     const want: Record<string, string> = {
       T1: 'nem,pompa', T2: 'kisa,mesaj', T3: 'bileklik,hareket,yz', T4: 'kamera,yz,hoparlor',
-      T5: 'mesafe,kural,pilb,ag', T6: 'gozluk,kamera,ar', T7: 'tasma,konum,gunes,ag,bulut',
+      T5: 'mesafe,kural,pilb,ag', T6: 'gozluk,kamera,ar', T7: 'tasma,konum,gunes,ag,bulut', T9: 'mesafe,kural,lamba',
     };
     for (const q of BUILDS) expect(R.solutions(q).map((b: any) => q.open.map((k: string) => b[k]).join(',')), q.id).toEqual([want[q.id]]);
   });
@@ -30,7 +30,7 @@ describe('doğruluk tablosu', () => {
     ['T4', { beyin: 'kural' }, 'E_KARAR'], ['T4', { algilayici: 'mesafe' }, 'E_ALGI'], ['T4', { algilayici: 'isik' }, 'E_ALGI'], ['T4', { cikti: 'ekran' }, 'E_CIKTI'], ['T4', { cikti: 'lamba' }, 'E_CIKTI'],
     ['T5', { beyin: 'yz' }, 'E_PIL'], ['T5', { guc: 'pilk' }, 'E_PIL'], ['T5', { guc: 'gunes' }, 'E_PIL'], ['T5', { guc: 'priz' }, 'E_PRIZ'], ['T5', { baglanti: 'kisa' }, 'E_MENZIL'], ['T5', { algilayici: 'kamera' }, 'E_GIZLI'], ['T5', { algilayici: 'isi' }, 'E_ALGI'],
     ['T6', { govde: 'baslik', cikti: 'vr' }, 'E_VR'], ['T6', { cikti: 'vr' }, 'E_MERCEK'], ['T6', { govde: 'kutu' }, 'E_MERCEK'], ['T6', { govde: 'kutu', cikti: 'hoparlor' }, 'E_YER'], ['T6', { algilayici: 'hareket' }, 'E_ALGI'], ['T6', { cikti: 'hoparlor' }, 'E_CIKTI'],
-    ['T7', { govde: 'kutu' }, 'E_YER'], ['T7', { algilayici: 'mesafe' }, 'E_ALGI'], ['T7', { algilayici: 'hareket' }, 'E_ALGI'], ['T7', { guc: 'pilk' }, 'E_PIL'], ['T7', { guc: 'pilb' }, 'E_PIL'], ['T7', { guc: 'priz' }, 'E_PRIZ'], ['T7', { baglanti: 'kisa' }, 'E_MENZIL'], ['T7', { hafiza: 'kart' }, 'E_HAFIZA'], ['T7', { hafiza: 'hyok' }, 'E_HAFIZA'],
+    ['T7', { govde: 'kutu' }, 'E_YER'], ['T7', { algilayici: 'mesafe' }, 'E_ALGI'], ['T7', { algilayici: 'hareket' }, 'E_ALGI'], ['T7', { guc: 'pilk' }, 'E_PIL'], ['T7', { guc: 'pilb' }, 'E_PIL'], ['T7', { guc: 'priz' }, 'E_PRIZ'], ['T7', { baglanti: 'kisa' }, 'E_MENZIL'], ['T7', { hafiza: 'kart' }, 'E_HAFIZA'], ['T7', { hafiza: 'hyok' }, 'E_HAFIZA'], ['T9', { algilayici: 'ses' }, 'E_ALGI'], ['T9', { algilayici: 'isik' }, 'E_ALGI'],
   ] as [string, object, string][])('%s %o → %s', (id, parts, code) => expect(sim(id, parts).err).toBe(code));
   it('yapay zekâ ve güneş her yerde doğru değil', () => {
     expect(sim('T5', { beyin: 'yz' }).ok).toBe(false);
@@ -82,17 +82,17 @@ describe('doğruluk tablosu', () => {
 });
 
 describe('akış', () => {
-  it('her tohumda doğru yol sekiz işi bitirir ve yardımsız sayılır', () => {
+  it('her tohumda doğru yol dokuz işi bitirir ve yardımsız sayılır', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
       const events: any[] = [];
       for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); events.push(...act(S, id)); }
       expect(R.status(S)).toBe('won');
-      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8']);
+      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T8']);
       expect(S.records.every((r: any) => r.clean)).toBe(true);
       expect(events.filter((e) => e.type === 'level_completed')).toHaveLength(1);
     }
-  });
+  }, 40000);
   it('doğru parça tepside hep aynı yerde durmaz; raf ve ziyaretçi sırası da değişir', () => {
     for (const q of BUILDS) for (const slot of q.open) {
       const right = R.solutions(q)[0][slot];
@@ -134,34 +134,60 @@ describe('akış', () => {
 
 describe('fuar', () => {
   const atFair = (seed: number) => { const S = fresh(seed); while (R.job(S).id !== 'T8') act(S, [...R.goodActions(S)][0] as string); return S; };
-  it('örnekler standlara dizilir; yanlış olanlar tepsiye döner ve ustalık sayılmaz', () => {
+  const place = (S: any, at: (x: any) => string) => { for (const x of R.cards(S.round)) { expect(ids(S)).not.toContain('open'); act(S, 'pick-' + x.id); act(S, 'stand-' + at(x)); } return act(S, 'open'); };
+  it('önce beş kullanım alanı, sonra teknoloji türü; yanlış her kart nedeniyle tepsiye döner', () => {
     const S = atFair(5);
-    for (const x of R.SAMPLES) { expect(ids(S)).not.toContain('open'); act(S, 'pick-' + x.id); act(S, 'stand-giyilebilir'); }
-    const ev = act(S, 'open');
-    expect(ev.find((e: any) => e.type === 'attempt').payload).toMatchObject({ stepId: 'sort', correct: false, errorCode: 'E_KAVRAM' });
-    expect(S.step).toBe('sort');
-    expect(S.back).toHaveLength(R.SAMPLES.filter((x: any) => !x.ok.includes('giyilebilir')).length);
-    expect(S.sort.saat).toBe('giyilebilir');
+    expect(R.ROUNDS.area).toEqual(['saglik', 'egitim', 'uretim', 'eglence', 'iletisim']);
+    const ev = place(S, () => 'saglik');
+    expect(ev.find((e: any) => e.type === 'attempt').payload).toMatchObject({ stepId: 'sort-area', correct: false, errorCode: 'E_ALAN' });
+    expect(S.back).toHaveLength(R.SAMPLES.filter((x: any) => !x.area.includes('saglik')).length);
+    for (const x of S.back) expect(tr[`zn.${x.at}`]).toBeTruthy();
+    expect(S.sort.saat).toBe('saglik');
     expect(R.validSave(JSON.parse(JSON.stringify(S)))).toBe(true);
     while (!S.done) act(S, [...R.goodActions(S)][0] as string);
     expect(S.records.at(-1).clean).toBe(false);
   });
-  it('iki türe de giren örnek her iki standda kabul edilir', () => {
-    for (const kind of ['giyilebilir', 'yz']) {
+  it('iki alana ya da iki türe de giren örnek her iki standda kabul edilir', () => {
+    for (const pick of [0, 1]) {
       const S = atFair(6);
-      for (const x of R.SAMPLES) { act(S, 'pick-' + x.id); act(S, 'stand-' + (x.id === 'yazan' ? kind : x.ok[0])); }
-      act(S, 'open');
+      place(S, (x) => x.area[pick] ?? x.area[0]);
+      expect(S.round).toBe('kind');
+      place(S, (x) => x.kind[pick] ?? x.kind[0]);
       expect(S.step).toBe('build');
     }
+  });
+  it('her örneğin ve her standın metni var; her türün en az bir örneği var', () => {
+    for (const x of R.SAMPLES) { expect(tr[`x.${x.id}`]).toBeTruthy(); expect(tr[`x2.${x.id}`]).toBeTruthy(); }
+    for (const k of R.USES) { expect(tr[`z.${k}`]).toBeTruthy(); expect(R.SAMPLES.some((x: any) => x.area[0] === k)).toBe(true); }
+    for (const k of R.KINDS) { expect(tr[`kn.${k}`]).toBeTruthy(); expect(R.SAMPLES.some((x: any) => x.kind?.[0] === k)).toBe(true); }
   });
   it('ziyaretçinin sözü ile doğru kartın yazısı ortak kelime taşımaz; kartta parça adı yok', () => {
     const stems = (text: string) => new Set((text.toLocaleLowerCase('tr').match(/\p{L}{4,}/gu) ?? []).map((w) => w.slice(0, 4)));
     const parts = (Object.values(R.MODULES).flat() as string[]).map((m) => tr[`m.${m}`].toLocaleLowerCase('tr')).filter((n) => n.length > 3);
     for (const d of R.DEVICES) for (const name of parts) expect(tr[`do.${d}`].toLocaleLowerCase('tr'), `${d} ${name}`).not.toContain(name);
-    for (const v of R.JOBS[7].visitors) for (const d of v.ok) {
+    for (const v of job('T8').visitors) for (const d of v.ok) {
       const card = stems(`${tr[`${d}.name`]} ${tr[`do.${d}`]}`);
       expect([...stems(tr[`T8.v.${v.id}`])].filter((w) => card.has(w)), `${v.id} ${d}`).toEqual([]);
     }
+  });
+});
+
+describe('onarım işi', () => {
+  const atRepair = () => { const S = fresh(3); while (R.job(S).id !== 'T9') act(S, [...R.goodActions(S)][0] as string); return S; };
+  it('bozuk cihazın belirtisiyle başlar ve yalnız bir parça değişir', () => {
+    const S = atRepair();
+    expect(S.step).toBe('result');
+    expect(S.res.err).toBe('E_ALGI');
+    act(S, 'fix');
+    act(S, 'bay-cikti'); act(S, 'put-mesaj');
+    act(S, 'bay-algilayici'); act(S, 'put-mesafe');
+    expect(S.build).toMatchObject({ algilayici: 'mesafe', beyin: 'kural', cikti: 'lamba' });
+    act(S, 'test');
+    expect(S.res.ok).toBe(true);
+  });
+  it('suçsuz parçayı değiştirmek belirtiyi sürdürür', () => {
+    const q = job('T9');
+    for (const parts of [{ beyin: 'yz' }, { cikti: 'hoparlor' }, { cikti: 'mesaj' }]) expect(R.simulate(q, { ...q.fixed, ...q.given, ...parts }).err).toBe('E_ALGI');
   });
 });
 
@@ -231,7 +257,7 @@ describe('kayıt', () => {
 describe('paket', () => {
   it('manifest hata kodları kurallarla aynı; yardımsız ve transfer işleri var', () => {
     expect(manifest.levels[0].errorCodes).toEqual(R.CODES);
-    expect(R.JOBS.map((q: any) => q.phase)).toEqual(['guided', 'guided', 'guided', 'independent', 'independent', 'independent', 'transfer', 'transfer']);
+    expect(R.JOBS.map((q: any) => q.phase)).toEqual(['guided', 'guided', 'guided', 'independent', 'independent', 'independent', 'transfer', 'transfer', 'transfer']);
     expect(new Set(BUILDS.map((q: any) => q.scene)).size).toBeGreaterThanOrEqual(3);
   });
   it('varlık manifestindeki her dosya var', () => {

@@ -69,6 +69,266 @@
       }
     },
     {
+      "path": "audio/camera.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "683be180b436d3806fb54c23b1c43168626d1fe8c710907520c562c5d3d72c25"
+      }
+    },
+    {
+      "path": "audio/correct_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "070ec7129b77b3efb22a75af51362b3a7cf0640d5f4200e633b5dab05dd14eb5"
+      }
+    },
+    {
+      "path": "audio/correct_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "e25af250f74bf535a01e4ed0270f438663d3ba5c0da472ac181b743dba26a536"
+      }
+    },
+    {
+      "path": "audio/drop_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "9b0893b59885c791543bacedf6602ab860e2864e42517a051a4d49615a32dca8"
+      }
+    },
+    {
+      "path": "audio/drop_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "a1de8ddf8f87e1da51d8c514715d1d8c7e02070924176879d60bab305d2b7224"
+      }
+    },
+    {
+      "path": "audio/drop_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "44f60d8e83a49ebff86650ad24f9f75c05a489237ec5fe38e3850bdaddbc2f33"
+      }
+    },
+    {
+      "path": "audio/lamp.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "efbeb28d2e82a6042bf25639a83a7b5c17611758b090aa7cdbd4021d5e91ad58"
+      }
+    },
+    {
+      "path": "audio/lens-fizz.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "356180bcaef23d7c690acbbb791b28141c68cfb9d5ec01fb1e903b3d45c2a43d"
+      }
+    },
+    {
+      "path": "audio/level-complete.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "dc2d4f1e7a2080fe8776dc724268f635a0dd7d447742d9a6605d75f29fcc4f1d"
+      }
+    },
+    {
+      "path": "audio/msg-stuck.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "1d8bd6885acb1b2cbc1fb15fd3c540b5ddfb1737345d19266a8f31bfb9a00b51"
+      }
+    },
+    {
+      "path": "audio/msg.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "02527f73aced4423f7360df747ffe2ba3f5afa6c1bebae8d4b63c3ebd4599acf"
+      }
+    },
+    {
+      "path": "audio/pop_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "fc47d4eee7f0a5f2a596b013b8e238df5dcbbdd97c677220a85c9f4f3df1702d"
+      }
+    },
+    {
+      "path": "audio/pop_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "f6476304e8d8eb31364afd79b6e9bf81598f8082b8c88099cba4f11a3836abe3"
+      }
+    },
+    {
+      "path": "audio/pop_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "fd62d305ebe6712a601cb7a1438ce79081a1c2ac22d48c312b59a3d5c0fd2073"
+      }
+    },
+    {
+      "path": "audio/pop_v4.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "8bc41065b3e1e8f47b4d4c3cdf9ab00d38370bb8cf6dbfc9cfeb1094ea8e5cf3"
+      }
+    },
+    {
+      "path": "audio/power-down.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "ad3a7edc145d5288eee3c7a9a45d73b6be09d0a601d458aa26c6d3bd5d66ab09"
+      }
+    },
+    {
+      "path": "audio/reveal.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "9ed55c5dfeb7b2200a199ecce380e633d7fc6214ea96c40ed71119085d68aace"
+      }
+    },
+    {
+      "path": "audio/select_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "5ffbca139839c8418639ce245b7aede80f1037cf0cd7b4205f9674ae73b1951f"
+      }
+    },
+    {
+      "path": "audio/select_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "9a5525d4ad8111eb9779ae07fcc3c39d266166fb64fbeb3c32b5b3cf3938c4e0"
+      }
+    },
+    {
+      "path": "audio/select_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "04c584c90fada5a76a8d8d85c5a37f4c7078fdf9797987afc407030a454c9a9c"
+      }
+    },
+    {
+      "path": "audio/speaker.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "5b672a792696ad41304909ea750f0aed8087fe3258478529a776d99b57ddc5fa"
+      }
+    },
+    {
+      "path": "audio/try-again.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "236399858eda8995965439f218233aa64eb07b1763a7f140f298bdf74cd92fae"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "b94a286683dd85db41f6a8b48b34c04c98748108b2d4421108564972db2db25a"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "da29d884c12ed437dcef52f1a6e43be58f5776cc6a2fc818e6af946b898095a7"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "f3ba4c533eaa1db9526534df558dc3a5f114e852fba29ec122d23c48bb851ef4"
+      }
+    },
+    {
+      "path": "audio/water.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx sfxgen (sentez, üçüncü taraf kayıt yok)",
+        "license": "MASAL-original",
+        "sha256": "a39e18225d2de63f6e47beb76c399e614d8747ffe9416b20700de1d23e953a41"
+      }
+    },
+    {
       "path": "basil.webp",
       "kind": "image",
       "source": {
@@ -209,6 +469,126 @@
         "draft": "art/drafts/cast1.png",
         "license": "LicenseRef-Codex-ImageGen",
         "sha256": "ff0562be348ec45ccdcbe3db4b3707cef612a73a04909ff89df7637ca6eaffde",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-saglik.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "7b32eaaa2ca63407b138815bb394c0a1e3ffb3aba855ac43b53215c42ad93938",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-egitim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "934304d75e513f18974ca77669352e801f89d76d7e649cd9b29c85151f7ce428",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-uretim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "7bbad925b50ca6c8c0bd730f4132ce96a1fcc397b8ee3fdcdaa9cd3b44d73663",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-eglence.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "45029c6373fe4b7e538adb2911f8de600ffe86d5809b8cf4bcb19259bbf01142",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-iletisim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "9ba284d8c861c841487b41df63102c0c73a0d07c4521fc5216be8d69ec2710bd",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-giyilebilir.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d0e4aa31cc0e0fa7776b919b806c0206cec3d8417bff03912d8040441d722f24",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-artirilmis.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "a065016e3bb6c390d725bdb1fe22751e7128a456b78631434d6c79f5779692b8",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-sanal.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "cda17244b4372abf2935c9e5fb06d723e91dff672a7d65a77b8dced5437f655e",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-yz.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "cd6d2eaa3c7d998c2748a8bb2ac48d6395beb6daf386dff896dd8836c07b1896",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "em-bulut.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/emblems.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "5d96f53deb37a3c5cb42298c65dd4a4b391c0d9a6cf9a6dcfccef945e9f67fc9",
         "at": "2026-12-26"
       }
     },
@@ -357,6 +737,90 @@
       }
     },
     {
+      "path": "dev-T1.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "09b25a9698a1b4df2697e2409a1338a83cd610c7935e76b0b23fcd2673a4eb9a",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T2.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "711dc86b8fe9c126c16bbea9824fa0d6d5d725b490b1858263fded655d92da3e",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T3.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "29c321bd5499959f7a845b79ed1e0a119841cd46f195fd45af3c4728d824b13c",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T4.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d8db5a15b4aa37230ebdac53b72fc15f6a1848299d7ae075b25e602b9712e0a7",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T5.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "a44ed3fd30107d1c10562ce3b0c2fdabad48da47201e79df56bae77af32eb95c",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T6.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "bad4d4b954de03dcf77b3625247f951bc3b3b38360a164f4ee0a13bb60f0d31d",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "dev-T7.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/devcards.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "ce0f9e023cf45ec9037ecc3fee7718d17b250ad5e4ed3760a4b416ae3e2c0974",
+        "at": "2026-12-26"
+      }
+    },
+    {
       "path": "bg-balcony.webp",
       "kind": "image",
       "source": {
@@ -377,6 +841,18 @@
         "draft": "art/drafts/bg-bench.png",
         "license": "LicenseRef-Codex-ImageGen",
         "sha256": "c8e673b00d2a2ca30ac8a210f2a4d49c0721a82db4f1427aada41485b5fed6b7",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-fair.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-fair.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "75cec18630744919b645fe216f166ba5e5cf328afb41702d744b86080bd1999e",
         "at": "2026-12-26"
       }
     },

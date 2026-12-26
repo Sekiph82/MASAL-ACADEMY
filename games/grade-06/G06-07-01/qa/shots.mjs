@@ -17,17 +17,18 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const mode = process.argv[2] || '1400x876', seed = Number(process.argv[3]) || 3;
 const [width, height] = (mode === '2d' ? '1280x560' : mode === '2d1400' ? '1400x876' : mode).split('x').map(Number);
-const from = Number(process.argv[4]) || 0, to = process.argv[5] === undefined ? 7 : Number(process.argv[5]);
+const from = Number(process.argv[4]) || 0, to = process.argv[5] === undefined ? 8 : Number(process.argv[5]);
 const url = `http://127.0.0.1:${server.address().port}/index.html?seed=${seed}&fast=1${mode.startsWith('2d') ? '&no3d=1' : ''}`;
 // Sahnede gösterilecek öğretici yanlışlar (iş → parça değişiklikleri).
 const WRONG = {
   T1: [{ algilayici: 'isi' }, { cikti: 'hoparlor' }],
   T2: [{ baglanti: 'ag' }, { cikti: 'lamba' }],
-  T3: [{ beyin: 'kural' }, { govde: 'kutu' }],
+  T3: [{ beyin: 'kural' }, { govde: 'kutu' }, { algilayici: 'kamera' }],
   T4: [{ beyin: 'kural' }, { algilayici: 'mesafe' }, { cikti: 'ekran' }],
   T5: [{ guc: 'gunes' }, { baglanti: 'kisa' }],
-  T6: [{ govde: 'baslik', cikti: 'vr' }, { algilayici: 'hareket' }],
+  T6: [{ govde: 'baslik', cikti: 'vr' }, { algilayici: 'hareket' }, { govde: 'kutu', cikti: 'ar' }],
   T7: [{ hafiza: 'kart' }, { guc: 'pilk' }, { govde: 'kutu' }],
+  T9: [{ algilayici: 'isik' }],
 };
 const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [], errors = [];
@@ -68,7 +69,7 @@ try {
       const world = document.querySelector('.world');
       if (world) {
         const w = world.getBoundingClientRect();
-        const boxes = [...world.querySelectorAll('.phone, .caption, .gadget, .say, .tablet, .actor:not(.ar), .tank, .bus, .screen, .screenview, .wear, .tag')].map((e) => [e.dataset.actor || e.className, e.getBoundingClientRect()]);
+        const boxes = [...world.querySelectorAll('.phone, .caption, .gadget, .say, .tablet, .actor:not(.ar), .tank, .bus, .screen, .screenview, .wear, .tag, .spy, .tv')].map((e) => [e.dataset.actor || e.className, e.getBoundingClientRect()]);
         for (const [n, r] of boxes) if (r.left < w.left - 2 || r.right > w.right + 2 || r.top < w.top - 2 || r.bottom > w.bottom + 2) out.push(`dünyadan taşan ${n}`);
         for (const [n, a] of boxes) for (const [m, b] of boxes) {
           if (n >= m || !/phone|caption|say|screen/.test(n + m)) continue;
@@ -96,8 +97,10 @@ try {
   await tap('start');
   // Önceki işleri hızla geç.
   await page.evaluate((ti) => { while (window.__GA__.state().ti < ti) window.__GA__.step([...window.GAME_RULES.goodActions(window.__GA__.state())][0]); }, from);
-  for (let n = from; n <= Math.min(to, 6); n++) {
+  for (let n = from; n <= Math.min(to, 7); n++) {
     const s = await st(), k = s.id;
+    // Onarım işi belirtiyle açılır.
+    if (s.step === 'result') { await shot(`${k}-0-belirti`); await tap('fix'); }
     const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); return { open: q.open, sol: R.solutions(q)[0] }; }, k);
     const sol = Object.fromEntries(info.open.map((o) => [o, info.sol[o]]));
     await shot(`${k}-1-bos`);
@@ -126,19 +129,22 @@ try {
     if (n === 0) await shot(`${k}-7-yerlesti`);
     await tap('next');
   }
-  if (to >= 7) {
+  if (to >= 8) {
   await shot('T8-0-stand-bos');
-  const samples = await page.evaluate(() => window.GAME_RULES.SAMPLES.map((x) => ({ id: x.id, ok: x.ok })));
-  for (const [i, x] of samples.entries()) {
-    // İlk turda iki kart bilerek yanlış standa: ay gezisi ve ödev hizmeti giyilebilire.
-    const kind = i === 4 || i === 9 ? 'giyilebilir' : x.ok[0];
-    if (i === 0) await dragTo(`[data-ga-action="pick-${x.id}"]`, `.kind[data-kind="${kind}"]`);
-    else { await tap('pick-' + x.id); await tap('stand-' + kind); }
+  for (const round of ['area', 'kind']) {
+    const list = await page.evaluate((r) => window.GAME_RULES.cards(r).map((x) => ({ id: x.id, ok: x[r] })), round);
+    const wrong = round === 'area' ? 'saglik' : 'giyilebilir';
+    for (const [i, x] of list.entries()) {
+      // İlk turda üç kart bilerek yanlış standa: nedenleri kartta okunur.
+      const at = i < 3 && !x.ok.includes(wrong) ? wrong : x.ok[0];
+      if (i === 0) await dragTo(`[data-ga-action="pick-${x.id}"]`, `.kind[data-kind="${at}"]`);
+      else { await tap('pick-' + x.id); await tap('stand-' + at); }
+    }
+    await shot(`T8-0-${round}-dizildi`);
+    await tap('open');
+    if ((await st()).step === 'sort') await shot(`T8-0-${round}-geri`);
+    while (await page.evaluate((r) => { const S = window.__GA__.state(); return S.step === 'sort' && S.round === r; }, round)) await tap(await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]));
   }
-  await shot('T8-0-stand-dizildi');
-  await tap('open');
-  await shot('T8-0-stand-geri');
-  while ((await st()).step === 'sort') await tap(await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]));
   await shot('T8-1-ziyaretci');
   for (let v = 0; v < 5; v++) {
     const good = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())]);

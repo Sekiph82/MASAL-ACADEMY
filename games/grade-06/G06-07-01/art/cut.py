@@ -10,6 +10,7 @@ OUT = R.parent / 'game/assets'
 D = R / 'drafts'
 NAMES = {
     'cast1': ['basil', 'basil-dry', 'basil-wet', 'nermin', 'dede', 'dede-sit', 'dede-fall', 'elif', 'sevda', 'sevda-walk', 'cemal', 'efe'],
+    'emblems': ['em-saglik', 'em-egitim', 'em-uretim', 'em-eglence', 'em-iletisim', 'em-giyilebilir', 'em-artirilmis', 'em-sanal', 'em-yz', 'em-bulut'],
     'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
 }
 entries, sizes = [], {}
@@ -27,14 +28,15 @@ for sheet, names in NAMES.items():
     spill = np.clip(key, 0, None) * (alpha < 255)
     rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
     lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
+    cols, rows = (5, 2) if sheet == 'emblems' else (4, 3)
     H, W = alpha.shape
     cells = {}
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
         if sl is None or (lab[sl] == i).sum() < 40:
             continue
         cy, cx = ndimage.center_of_mass(lab[sl] == i)
-        col, row = int((cx + sl[1].start) // (W / 4)), int((cy + sl[0].start) // (H / 3))
-        cells.setdefault(row * 4 + col, []).append((i, sl))
+        col, row = int((cx + sl[1].start) // (W / cols)), int((cy + sl[0].start) // (H / rows))
+        cells.setdefault(row * cols + col, []).append((i, sl))
     for idx, name in enumerate(names):
         parts = cells[idx]
         y0, y1 = min(s[0].start for _, s in parts), max(s[0].stop for _, s in parts)
@@ -47,6 +49,14 @@ for sheet, names in NAMES.items():
         sizes[name] = [x1 - x0, y1 - y0]
         add(f'{name}.webp', sheet)
 
+# Bitmiş buluş resimleri: 4x2 kare; beyaz aralıklar kesilir.
+cards = Image.open(D / 'devcards.png').convert('RGB')
+cw, ch = cards.width / 4, cards.height / 2
+for i, name in enumerate(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']):
+    x, y = (i % 4) * cw, (i // 4) * ch
+    cards.crop((int(x + 12), int(y + 12), int(x + cw - 12), int(y + ch - 18))).resize((384, int(384 * (ch - 30) / (cw - 24)))).save(OUT / f'dev-{name}.webp', quality=84, method=6)
+    add(f'dev-{name}.webp', 'devcards')
+
 for src in sorted(D.glob('bg-*.png')):
     Image.open(src).convert('RGB').resize((1280, 853)).save(OUT / f'{src.stem}.webp', quality=82, method=6)
     add(f'{src.stem}.webp', src.stem)
@@ -54,6 +64,6 @@ for src in sorted(D.glob('bg-*.png')):
 keep_assets = []
 mf = OUT / 'manifest.json'
 old = json.loads(mf.read_text(encoding='utf-8'))['assets'] if mf.exists() else []
-keep_assets = [a for a in old if a['path'].startswith(('style-flat-vector/', 'three/'))]
+keep_assets = [a for a in old if a['path'].startswith(('style-flat-vector/', 'three/', 'audio/'))]
 mf.write_text(json.dumps({'version': 1, 'assets': keep_assets + entries}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(sizes)

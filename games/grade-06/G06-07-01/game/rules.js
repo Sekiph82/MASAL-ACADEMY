@@ -86,22 +86,38 @@
         hareket: { kural: { on: ['near', 'over', 'far'] } },
       },
       reach: { mesaj: true }, far: true, sun: true },
+    // Onarım: hazır kurulmuş cihaz yanlış çalışıyor; yalnız BİR parça değiştirilebilir.
+    { id: 'T9', phase: 'transfer', scene: 'home', who: 'elif', area: ['saglik'],
+      open: ['algilayici', 'beyin', 'cikti'], fixed: { govde: 'kutu', guc: 'pilb', baglanti: 'yok' },
+      given: { algilayici: 'ses', beyin: 'kural', cikti: 'lamba' },
+      tray: { algilayici: ['ses', 'mesafe', 'isik'], beyin: ['kural', 'yz'], cikti: ['lamba', 'hoparlor', 'mesaj'] },
+      events: [{ id: 'tv', day: 1, want: false }, { id: 'empty', day: 2, want: false }, { id: 'walk1', day: 3, want: true }, { id: 'walk2', day: 9, want: true }],
+      sense: {
+        ses: { kural: { on: ['tv'] } },
+        mesafe: { kural: { on: ['walk1', 'walk2'] } },
+        isik: { kural: { on: ['empty', 'walk1', 'walk2'] } },
+      },
+      reach: { lamba: true } },
     // Buluş Fuarı: kurduğu cihazları ziyaretçinin ihtiyacına göre verir (kavram ve tür).
     { id: 'T8', phase: 'transfer', kind: 'fair', scene: 'museum', visitors: [
       { id: 'saglik', ok: ['T3'] }, { id: 'ar', ok: ['T6'] }, { id: 'bulut', ok: ['T7'] }, { id: 'ogrenen', ok: ['T3', 'T4', 'T6'] }, { id: 'giyilen', ok: ['T3', 'T6'] },
     ] },
   ];
-  // Fuarın ilk adımı: örnekleri teknoloji türüne göre standlara dizmek. ok: kabul edilen türler (ilki asıl).
+  // Fuarın iki turu: önce kullanım alanına göre standlar (BTY.6.1.1 c), sonra aynı örneklerin bir bölümü teknoloji türüne göre (a, b).
+  // area / kind: kabul edilen standlar (ilki asıl).
   const KINDS = ['giyilebilir', 'artirilmis', 'sanal', 'yz', 'bulut'];
+  const USES = ['saglik', 'egitim', 'uretim', 'eglence', 'iletisim'];
   const SAMPLES = [
-    { id: 'saat', ok: ['giyilebilir'] }, { id: 'tisort', ok: ['giyilebilir'] },
-    { id: 'koltuk', ok: ['artirilmis'] }, { id: 'motor', ok: ['artirilmis'] },
-    { id: 'ay', ok: ['sanal'] }, { id: 'yangin', ok: ['sanal'] },
-    { id: 'kedi', ok: ['yz'] }, { id: 'yazan', ok: ['giyilebilir', 'yz'] },
-    { id: 'foto', ok: ['bulut'] }, { id: 'odev', ok: ['bulut'] },
+    { id: 'saat', area: ['saglik'], kind: ['giyilebilir'] }, { id: 'tisort', area: ['saglik'] },
+    { id: 'ameliyat', area: ['saglik', 'egitim'] }, { id: 'kalp', area: ['egitim'] }, { id: 'odev', area: ['egitim'] },
+    { id: 'motor', area: ['uretim'] }, { id: 'elma', area: ['uretim'], kind: ['yz'] },
+    { id: 'ay', area: ['eglence'], kind: ['sanal'] }, { id: 'ejderha', area: ['eglence'], kind: ['artirilmis'] },
+    { id: 'yazan', area: ['iletisim'], kind: ['giyilebilir', 'yz'] }, { id: 'album', area: ['iletisim', 'eglence'], kind: ['bulut'] },
   ];
-  const samples = (s) => shuffle(SAMPLES, s.seed, 203);
-  const wrongSamples = (s) => SAMPLES.filter((x) => s.sort[x.id] && !x.ok.includes(s.sort[x.id]));
+  const ROUNDS = { area: USES, kind: KINDS };
+  const cards = (round) => SAMPLES.filter((x) => x[round]);
+  const samples = (s) => shuffle(cards(s.round), s.seed, s.round === 'kind' ? 204 : 203);
+  const wrongSamples = (s) => cards(s.round).filter((x) => s.sort[x.id] && !x[s.round].includes(s.sort[x.id]));
   const DEVICES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
   // Günde harcanan enerji: akıllı beyin, kamera, konum ve internet daha çok harcar.
@@ -210,7 +226,7 @@
   const salt = (q, slot) => Number(q.id.slice(1)) * 16 + SLOTS.indexOf(slot);
   const tray = (s, slot) => shuffle(JOBS[s.ti].tray[slot], s.seed, salt(JOBS[s.ti], slot));
   const shelf = (s) => shuffle(DEVICES, s.seed, 201 + (s.visit || 0) * 17 + (s.visitTries || 0) * 5);
-  const visitors = (s) => shuffle(JOBS[7].visitors, s.seed, 202);
+  const visitors = (s) => shuffle(JOBS.find((q) => q.kind === 'fair').visitors, s.seed, 202);
   const job = (s) => JOBS[s.ti];
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LID, ...payload } });
 
@@ -220,7 +236,9 @@
     s.build = q.kind === 'fair' ? {} : { ...q.fixed };
     s.bay = q.kind === 'fair' ? null : q.open[0];
     s.visit = 0; s.last = null; s.visitTries = 0;
-    if (q.kind === 'fair') { s.step = 'sort'; s.sort = {}; s.pick = null; s.opens = 0; s.back = []; }
+    if (q.kind === 'fair') { s.step = 'sort'; s.round = 'area'; s.sort = {}; s.pick = null; s.opens = 0; s.back = []; }
+    // Onarım işi belirtiyle başlar: hazır cihaz önce izlenir.
+    if (q.given) { s.build = { ...q.fixed, ...q.given }; s.step = 'result'; s.res = simulate(q, s.build); }
   }
   function init(seed) {
     const s = { v: 1, seed: seed || 1, ti: 0, records: [], events: [], done: false };
@@ -239,9 +257,9 @@
     const q = job(s);
     if (s.step === 'intro') ids.push('start');
     else if (s.step === 'sort') {
-      SAMPLES.forEach((x) => ids.push('pick-' + x.id));
-      if (s.pick) KINDS.forEach((k) => ids.push('stand-' + k));
-      if (SAMPLES.every((x) => s.sort[x.id])) ids.push('open');
+      cards(s.round).forEach((x) => ids.push('pick-' + x.id));
+      if (s.pick) ROUNDS[s.round].forEach((k) => ids.push('stand-' + k));
+      if (cards(s.round).every((x) => s.sort[x.id])) ids.push('open');
     } else if (s.step === 'build' && q.kind === 'fair') shelf(s).forEach((d) => ids.push('give-' + d));
     else if (s.step === 'build') {
       q.open.forEach((k) => ids.push('bay-' + k));
@@ -272,6 +290,8 @@
     if (head === 'bay') { s.bay = arg; return; }
     if (head === 'put') {
       const slot = SLOT_OF[arg];
+      // Onarımda tek parça değişir: başka yuvaya dokunulunca öbürleri hazır hâline döner.
+      if (q.given) q.open.forEach((k) => { if (k !== slot) s.build[k] = q.given[k]; });
       s.build[slot] = arg; s.dirty = true;
       // Sıradaki boş yuvanın tepsisi kendiliğinden açılır; hepsi doluysa aynı yerde kalır.
       s.bay = q.open.find((k) => !s.build[k]) || slot;
@@ -299,12 +319,13 @@
     if (id === 'open') {
       const wrong = wrongSamples(s);
       s.opens += 1;
-      event(s, 'attempt', { taskId: q.id, stepId: 'sort', correct: !wrong.length, errorCode: wrong.length ? 'E_KAVRAM' : null, hintLevel: 0, response: SAMPLES.map((x) => `${x.id}=${s.sort[x.id]}`).join(',') });
-      // Yanlış dizilenler tepsiye döner; ziyaretçi nedenini söyler.
-      s.back = wrong.map((x) => ({ id: x.id, kind: s.sort[x.id] }));
+      event(s, 'attempt', { taskId: q.id, stepId: `sort-${s.round}`, correct: !wrong.length, errorCode: wrong.length ? (s.round === 'area' ? 'E_ALAN' : 'E_KAVRAM') : null, hintLevel: 0, response: cards(s.round).map((x) => `${x.id}=${s.sort[x.id]}`).join(',') });
+      // Yanlış dizilenler tepsiye döner; her kart kendi nedenini taşır.
+      s.back = wrong.map((x) => ({ id: x.id, at: s.sort[x.id] }));
       wrong.forEach((x) => delete s.sort[x.id]);
       s.pick = null;
-      if (!wrong.length) s.step = 'build';
+      if (wrong.length) return;
+      if (s.round === 'area') { s.round = 'kind'; s.sort = {}; } else s.step = 'build';
       return;
     }
     if (head === 'give') {
@@ -313,7 +334,7 @@
       if (!ok) { s.last = { v: v.id, d: arg, ok: false }; s.visitTries += 1; return; }
       s.last = { v: v.id, d: arg, ok: true }; s.visit += 1;
       if (s.visit < q.visitors.length) return;
-      s.records.push({ id: q.id, phase: q.phase, clean: !s.visitTries && s.opens === 1 });
+      s.records.push({ id: q.id, phase: q.phase, clean: !s.visitTries && s.opens === 2 });
       finishTask(s);
     }
   }
@@ -322,7 +343,7 @@
   function combos(q) {
     return q.open.reduce((list, k) => list.flatMap((b) => q.tray[k].map((m) => ({ ...b, [k]: m }))), [{ ...q.fixed }]);
   }
-  const solutions = (q) => combos(q).filter((b) => simulate(q, b).ok);
+  const solutions = (q) => combos(q).filter((b) => simulate(q, b).ok && (!q.given || q.open.filter((k) => b[k] !== q.given[k]).length === 1));
   function goodList(s) {
     const q = job(s);
     if (s.done) return [];
@@ -331,8 +352,8 @@
     if (s.step === 'shelf') return q.area.map((a) => 'area-' + a);
     if (s.step === 'placed') return ['next'];
     if (s.step === 'sort') {
-      const x = SAMPLES.find((y) => !y.ok.includes(s.sort[y.id]));
-      return !x ? ['open'] : s.pick === x.id ? ['stand-' + x.ok[0]] : ['pick-' + x.id];
+      const x = cards(s.round).find((y) => !y[s.round].includes(s.sort[y.id]));
+      return !x ? ['open'] : s.pick === x.id ? ['stand-' + x[s.round][0]] : ['pick-' + x.id];
     }
     if (q.kind === 'fair') return visitors(s)[s.visit].ok.map((d) => 'give-' + d);
     const sol = solutions(q)[0];
@@ -353,12 +374,12 @@
     if (!s || s.v !== 1 || !Number.isInteger(s.ti) || !JOBS[s.ti] || !Array.isArray(s.records) || typeof s.build !== 'object') return false;
     if (!['intro', 'build', 'result', 'shelf', 'placed', 'sort', 'done'].includes(s.step)) return false;
     const q = JOBS[s.ti];
-    if (q.kind === 'fair') return !!s.sort && Array.isArray(s.back) && s.visit >= 0 && s.visit <= q.visitors.length;
+    if (q.kind === 'fair') return !!s.sort && !!ROUNDS[s.round] && Array.isArray(s.back) && s.visit >= 0 && s.visit <= q.visitors.length;
     return q.open.includes(s.bay) && Object.entries(s.build).every(([k, m]) => SLOT_OF[m] === k) && (s.step !== 'result' || !!s.res);
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, CODES, KINDS, SAMPLES, samples, lineKey, picture, reasonKey, SLOTS, MODULES, SLOT_OF, AREAS, JOBS, DEVICES, drain, capacity, misfit, simulate, combos, solutions,
+    LEVELS, ERROR_TO_LEVEL, CODES, KINDS, USES, ROUNDS, SAMPLES, cards, samples, lineKey, picture, reasonKey, SLOTS, MODULES, SLOT_OF, AREAS, JOBS, DEVICES, drain, capacity, misfit, simulate, combos, solutions,
     tray, shelf, visitors, job, filled, hintable, validSave, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
@@ -369,7 +390,7 @@
       if (a.id === 'test') return [`K1:${simulate(q, s.build).ok ? 'follow' : 'violate'}`];
       if (a.id.startsWith('area-')) return [`K2:${q.area.includes(a.id.slice(5)) ? 'follow' : 'violate'}`];
       if (a.id.startsWith('give-')) return [`K3:${visitors(s)[s.visit].ok.includes(a.id.slice(5)) ? 'follow' : 'violate'}`];
-      if (a.id === 'open') return [`K3:${wrongSamples(s).length ? 'violate' : 'follow'}`];
+      if (a.id === 'open') return [`${s.round === 'area' ? 'K2' : 'K3'}:${wrongSamples(s).length ? 'violate' : 'follow'}`];
       return [];
     },
   };

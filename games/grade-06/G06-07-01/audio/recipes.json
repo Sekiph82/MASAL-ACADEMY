@@ -1,0 +1,357 @@
+{
+ "version": 1,
+ "sounds": [
+  {
+   "name": "water",
+   "category": "world",
+   "dur": 0.9,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.8,
+     "gain": 0.5,
+     "filter": {
+      "type": "bandpass",
+      "f0": 900,
+      "f1": 1800,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.5599999999999999,
+      "s": 0.3,
+      "r": 0.1
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 420,
+     "start": 0.1,
+     "dur": 0.12,
+     "gain": 0.15,
+     "env": {
+      "a": 0.005,
+      "d": 0.096,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 700
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 520,
+     "start": 0.4,
+     "dur": 0.12,
+     "gain": 0.15,
+     "env": {
+      "a": 0.005,
+      "d": 0.096,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 860
+    }
+   ],
+   "caption": "Su akıyor"
+  },
+  {
+   "name": "msg",
+   "category": "feedback",
+   "dur": 0.45,
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 880,
+     "start": 0,
+     "dur": 0.14,
+     "gain": 0.35,
+     "env": {
+      "a": 0.005,
+      "d": 0.11200000000000002,
+      "s": 0,
+      "r": 0.03
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 1175,
+     "start": 0.13,
+     "dur": 0.24,
+     "gain": 0.35,
+     "env": {
+      "a": 0.005,
+      "d": 0.192,
+      "s": 0,
+      "r": 0.03
+     }
+    }
+   ],
+   "caption": "Mesaj geldi"
+  },
+  {
+   "name": "msg-stuck",
+   "category": "feedback",
+   "dur": 0.5,
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "triangle",
+     "freq": 440,
+     "start": 0,
+     "dur": 0.18,
+     "gain": 0.3,
+     "env": {
+      "a": 0.005,
+      "d": 0.144,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 330
+    },
+    {
+     "type": "tone",
+     "wave": "triangle",
+     "freq": 330,
+     "start": 0.2,
+     "dur": 0.24,
+     "gain": 0.25,
+     "env": {
+      "a": 0.005,
+      "d": 0.192,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 260
+    }
+   ],
+   "caption": "Olmadı"
+  },
+  {
+   "name": "power-down",
+   "category": "world",
+   "dur": 0.7,
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "triangle",
+     "freq": 520,
+     "start": 0,
+     "dur": 0.6,
+     "gain": 0.35,
+     "env": {
+      "a": 0.005,
+      "d": 0.48,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 90
+    },
+    {
+     "type": "noise",
+     "color": "brown",
+     "start": 0.3,
+     "dur": 0.3,
+     "gain": 0.1,
+     "filter": {
+      "type": "lowpass",
+      "f0": 900,
+      "f1": 200,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.21,
+      "s": 0.3,
+      "r": 0.1
+     }
+    }
+   ],
+   "caption": "Cihaz kapandı"
+  },
+  {
+   "name": "speaker",
+   "category": "world",
+   "dur": 0.5,
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "square",
+     "freq": 660,
+     "start": 0,
+     "dur": 0.1,
+     "gain": 0.3,
+     "env": {
+      "a": 0.005,
+      "d": 0.08000000000000002,
+      "s": 0,
+      "r": 0.03
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "square",
+     "freq": 990,
+     "start": 0.12,
+     "dur": 0.1,
+     "gain": 0.25,
+     "env": {
+      "a": 0.005,
+      "d": 0.08000000000000002,
+      "s": 0,
+      "r": 0.03
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "square",
+     "freq": 830,
+     "start": 0.24,
+     "dur": 0.18,
+     "gain": 0.25,
+     "env": {
+      "a": 0.005,
+      "d": 0.144,
+      "s": 0,
+      "r": 0.03
+     }
+    }
+   ],
+   "caption": "Cihaz ses verdi"
+  },
+  {
+   "name": "lamp",
+   "category": "world",
+   "dur": 0.25,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.05,
+     "gain": 0.5,
+     "filter": {
+      "type": "highpass",
+      "f0": 3000,
+      "f1": 3000,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.034999999999999996,
+      "s": 0.3,
+      "r": 0.1
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 1500,
+     "start": 0.02,
+     "dur": 0.18,
+     "gain": 0.2,
+     "env": {
+      "a": 0.005,
+      "d": 0.144,
+      "s": 0,
+      "r": 0.03
+     }
+    }
+   ],
+   "caption": "Lamba yandı"
+  },
+  {
+   "name": "camera",
+   "category": "world",
+   "dur": 0.4,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0,
+     "dur": 0.06,
+     "gain": 0.6,
+     "filter": {
+      "type": "bandpass",
+      "f0": 2500,
+      "f1": 2500,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.041999999999999996,
+      "s": 0.3,
+      "r": 0.1
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "start": 0.14,
+     "dur": 0.08,
+     "gain": 0.5,
+     "filter": {
+      "type": "bandpass",
+      "f0": 1800,
+      "f1": 1800,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.055999999999999994,
+      "s": 0.3,
+      "r": 0.1
+     }
+    }
+   ],
+   "caption": "Kamera çekti"
+  },
+  {
+   "name": "lens-fizz",
+   "category": "world",
+   "dur": 0.6,
+   "layers": [
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0,
+     "dur": 0.5,
+     "gain": 0.35,
+     "filter": {
+      "type": "bandpass",
+      "f0": 3000,
+      "f1": 400,
+      "q": 0.8
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.35,
+      "s": 0.3,
+      "r": 0.1
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "saw",
+     "freq": 300,
+     "start": 0,
+     "dur": 0.4,
+     "gain": 0.15,
+     "env": {
+      "a": 0.005,
+      "d": 0.32000000000000006,
+      "s": 0,
+      "r": 0.03
+     },
+     "freq_end": 120
+    }
+   ],
+   "caption": "Görüntü bozuldu"
+  }
+ ]
+}

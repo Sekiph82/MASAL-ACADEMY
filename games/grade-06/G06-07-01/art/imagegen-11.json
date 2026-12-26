@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "devcards.png",
+   "prompt": "A contact sheet, 1536x1024, exactly 4 columns and 2 rows of equal square illustrations separated by thin plain white gutters. Each square shows one home-made invention box (a small teal electronic box with simple wires) ALREADY WORKING in its place, big and clearly readable at thumbnail size. Row 1: (1) the box beside a basil plant pot, a hose pouring water into the pot; (2) the box clipped on top of a tall transparent water tank that is almost empty, a small radio wave going to a phone; (3) a teal wristband on an old man's wrist while he sits on the floor, a phone beside lighting up with a red alert heart; (4) the box with a camera lens and solar panel on a bus stop pole, a blue bus arriving, sound waves from a small speaker. Row 2: (5) the box mounted on the lid of an overflowing green school rubbish bin; (6) smart glasses on a boy looking at a dinosaur skeleton that appears covered with a glowing living dinosaur; (7) a teal collar with a location pin on a brown and white cow in a mountain meadow; (8) the box on a hallway wall lighting a warm night lamp as an old man walks by in the dark. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}

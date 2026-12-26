@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "emblems.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 5 columns and 2 rows, one centred object per cell with wide magenta margin, no shadows on the background. Row 1: (1) a stethoscope with a red heart; (2) a stack of books with a small globe; (3) an orange factory robot arm holding a gear; (4) a game controller with a colourful balloon; (5) two phones exchanging round speech bubbles with no writing in them. Row 2: (6) a smartwatch on a strap; (7) a phone showing a floating 3D cube above its screen; (8) a virtual reality headset; (9) a friendly round robot head with a glowing brain shape; (10) a fluffy white cloud holding several small photo cards. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}
