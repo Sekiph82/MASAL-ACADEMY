@@ -18,14 +18,14 @@ const act = (S: any, id: string) => { expect(ids(S), `${R.job(S).id} ${S.step}: 
 describe('doğruluk tablosu', () => {
   it('her işin tek doğru kurulumu var ve beklenen parçalardan oluşuyor', () => {
     const want: Record<string, string> = {
-      T1: 'nem,pompa', T2: 'ag,mesaj', T3: 'bileklik,hareket,yz', T4: 'kamera,yz,hoparlor',
+      T1: 'nem,pompa', T2: 'kisa,mesaj', T3: 'bileklik,hareket,yz', T4: 'kamera,yz,hoparlor',
       T5: 'mesafe,kural,pilb,ag', T6: 'gozluk,kamera,ar', T7: 'tasma,konum,gunes,ag,bulut',
     };
     for (const q of BUILDS) expect(R.solutions(q).map((b: any) => q.open.map((k: string) => b[k]).join(',')), q.id).toEqual([want[q.id]]);
   });
   it.each([
     ['T1', { algilayici: 'isi' }, 'E_ALGI'], ['T1', { algilayici: 'isik' }, 'E_ALGI'], ['T1', { cikti: 'hoparlor' }, 'E_CIKTI'],
-    ['T2', { baglanti: 'yok' }, 'E_BAG'], ['T2', { baglanti: 'kisa' }, 'E_MENZIL'], ['T2', { cikti: 'lamba' }, 'E_CIKTI'],
+    ['T2', { baglanti: 'yok' }, 'E_BAG'], ['T2', { baglanti: 'ag' }, 'E_BAG'], ['T6', { govde: 'baslik', cikti: 'hoparlor' }, 'E_VR'], ['T2', { cikti: 'lamba' }, 'E_CIKTI'],
     ['T3', { beyin: 'kural' }, 'E_KARAR'], ['T3', { govde: 'kutu' }, 'E_YER'], ['T3', { algilayici: 'kamera' }, 'E_GIZLI'], ['T3', { algilayici: 'ses' }, 'E_ALGI'], ['T3', { algilayici: 'ses', beyin: 'kural' }, 'E_KARAR'],
     ['T4', { beyin: 'kural' }, 'E_KARAR'], ['T4', { algilayici: 'mesafe' }, 'E_ALGI'], ['T4', { algilayici: 'isik' }, 'E_ALGI'], ['T4', { cikti: 'ekran' }, 'E_CIKTI'], ['T4', { cikti: 'lamba' }, 'E_CIKTI'],
     ['T5', { beyin: 'yz' }, 'E_PIL'], ['T5', { guc: 'pilk' }, 'E_PIL'], ['T5', { guc: 'gunes' }, 'E_PIL'], ['T5', { guc: 'priz' }, 'E_PRIZ'], ['T5', { baglanti: 'kisa' }, 'E_MENZIL'], ['T5', { algilayici: 'kamera' }, 'E_GIZLI'], ['T5', { algilayici: 'isi' }, 'E_ALGI'],
@@ -37,25 +37,44 @@ describe('doğruluk tablosu', () => {
     expect(sim('T5', { guc: 'gunes' }).ok).toBe(false);
     expect(sim('T7', { guc: 'gunes' }).ok).toBe(true);
   });
-  it('yerine ulaşmayan hiçbir şey "ulaştı" sayılmaz (sahne telefona mesaj düşürmez)', () => {
-    for (const q of BUILDS) for (const b of R.combos(q)) for (const e of R.simulate(q, b).events) {
-      if (b.cikti === 'mesaj' && b.baglanti !== 'ag' && !(b.baglanti === 'kisa' && !q.far)) expect(e.arrived, `${q.id} ${JSON.stringify(b)} ${e.id}`).toBe(false);
-      if (['missed', 'quiet', 'dead', 'away', 'vague', 'nolink', 'range', 'unheard'].includes(e.r)) expect(e.arrived).toBe(false);
-    }
-  });
-  it('her kurulumda her sonuç için Türkçe metin var', () => {
-    for (const q of BUILDS) {
-      expect(tr[`${q.id}.ok`], q.id).toBeTruthy();
-      for (const e of q.events) expect(tr[`${q.id}.ev.${e.id}`], `${q.id}.${e.id}`).toBeTruthy();
-      for (const b of R.combos(q)) {
-        const res = R.simulate(q, b);
-        for (const e of res.events) { expect(tr[`r.${e.r}`], e.r).toBeTruthy(); }
-        if (res.ok) continue;
-        const slot = ({ E_ALGI: 'algilayici', E_KARAR: 'algilayici', E_CIKTI: 'cikti', E_YER: 'algilayici', E_PIL: 'guc', E_HAFIZA: 'hafiza', E_MERCEK: 'cikti' } as any)[res.err];
-        const key = `${q.id}.${res.err}`;
-        expect(tr[`${key}.${b[slot]}`] ?? tr[key], `${key} ${JSON.stringify(b)}`).toBeTruthy();
+  // Kurallardan bağımsız yazılmış tek cihaz modeli: her iş, her parça birleşimi, her olay.
+  const DRAIN = (b: any) => 1 + (b.beyin === 'yz' ? 2 : 0) + (b.baglanti === 'ag' ? 1 : 0) + (b.algilayici === 'kamera' ? 2 : 0) + (b.algilayici === 'konum' ? 1 : 0);
+  const CAP = (q: any, b: any) => ({ pilk: 6, pilb: 30, gunes: q.sun ? 9999 : 4, priz: q.socket ? 9999 : 0 } as any)[b.guc];
+  const NET = (q: any, b: any) => b.baglanti === 'ag' && !q.noweb;
+  it('her olayın cümlesi, resmi ve hükmü aynı cihaz modeline uyar', () => {
+    let seen = 0;
+    for (const q of BUILDS) for (const b of R.combos(q)) {
+      const res = R.simulate(q, b);
+      expect(res.ok).toBe(!res.fit && res.events.every((e: any) => e.r === 'right' || e.r === 'quiet'));
+      for (const e of res.events) {
+        seen++;
+        const ev = q.events.find((x: any) => x.id === e.id), where = `${q.id} ${JSON.stringify(b)} ${e.id} ${e.r}`;
+        const P = R.picture(q, b, e), key = R.lineKey(q, b, e), text = tr[key];
+        expect(text, `${where} ${key}`).toBeTruthy();
+        const powered = ev.day * DRAIN(b) <= CAP(q, b);
+        expect(e.r === 'dead', where).toBe(!powered);
+        expect(P.dead, where).toBe(!powered);
+        expect(!!e.code, where).toBe(e.r !== 'right' && e.r !== 'quiet');
+        const reaches = b.cikti !== 'mesaj' || NET(q, b) || (b.baglanti === 'kisa' && !q.far);
+        expect(P.message === 'got', where).toBe(b.cikti === 'mesaj' && e.id !== 'vet' && powered && reaches && (e.r === 'right' || e.r === 'false'));
+        if (e.id === 'vet') {
+          const route = powered && b.govde === 'tasma' && b.algilayici === 'konum' && b.hafiza === 'bulut' && NET(q, b);
+          expect(e.r === 'right', where).toBe(route);
+          expect(P.route, where).toBe(route);
+          expect(key === 'r.vetok', where).toBe(route);
+          expect(P.does, where).toBeNull();
+          continue;
+        }
+        expect(P.route).toBe(false);
+        expect(e.r === 'covered', where).toBe(powered && b.govde === 'baslik');
+        expect(!!P.covered, where).toBe(e.r === 'covered');
+        if (P.does) { expect(powered && b.govde !== 'baslik', where).toBe(true); expect(P.does).toBe(b.cikti); expect(e.r === 'away' || e.r === 'missed' || e.r === 'quiet').toBe(false); }
+        if (text.includes('{did}')) expect(P.does, where).toBe(b.cikti);
+        if (e.r === 'right') { expect(ev.want, where).toBe(true); expect(reaches && q.reach[b.cikti], where).toBe(true); expect(b.govde === 'kutu' && ev.away, where).toBeFalsy(); }
+        if (e.r === 'quiet') expect(ev.want, where).toBe(false);
       }
     }
+    expect(seen).toBeGreaterThan(1000);
   });
   it('bütün parçaların adı ve açıklaması var', () => {
     for (const m of Object.values(R.MODULES).flat() as string[]) { expect(tr[`m.${m}`], m).toBeTruthy(); expect(tr[`d.${m}`], m).toBeTruthy(); }
@@ -105,10 +124,44 @@ describe('akış', () => {
     expect(S.step).toBe('shelf');
     act(S, 'area-uretim'); act(S, 'next');
     while (R.job(S).id !== 'T8') act(S, [...R.goodActions(S)][0] as string);
+    while (S.step === 'sort') act(S, [...R.goodActions(S)][0] as string);
     const ok = [...R.goodActions(S)] as string[], bad = ids(S).find((x) => x.startsWith('give-') && !ok.includes(x))!;
     act(S, bad);
     expect(S.visit).toBe(0);
     expect(tr[`T8.no.${S.last.v}`]).toBeTruthy();
+  });
+});
+
+describe('fuar', () => {
+  const atFair = (seed: number) => { const S = fresh(seed); while (R.job(S).id !== 'T8') act(S, [...R.goodActions(S)][0] as string); return S; };
+  it('örnekler standlara dizilir; yanlış olanlar tepsiye döner ve ustalık sayılmaz', () => {
+    const S = atFair(5);
+    for (const x of R.SAMPLES) { expect(ids(S)).not.toContain('open'); act(S, 'pick-' + x.id); act(S, 'stand-giyilebilir'); }
+    const ev = act(S, 'open');
+    expect(ev.find((e: any) => e.type === 'attempt').payload).toMatchObject({ stepId: 'sort', correct: false, errorCode: 'E_KAVRAM' });
+    expect(S.step).toBe('sort');
+    expect(S.back).toHaveLength(R.SAMPLES.filter((x: any) => !x.ok.includes('giyilebilir')).length);
+    expect(S.sort.saat).toBe('giyilebilir');
+    expect(R.validSave(JSON.parse(JSON.stringify(S)))).toBe(true);
+    while (!S.done) act(S, [...R.goodActions(S)][0] as string);
+    expect(S.records.at(-1).clean).toBe(false);
+  });
+  it('iki türe de giren örnek her iki standda kabul edilir', () => {
+    for (const kind of ['giyilebilir', 'yz']) {
+      const S = atFair(6);
+      for (const x of R.SAMPLES) { act(S, 'pick-' + x.id); act(S, 'stand-' + (x.id === 'yazan' ? kind : x.ok[0])); }
+      act(S, 'open');
+      expect(S.step).toBe('build');
+    }
+  });
+  it('ziyaretçinin sözü ile doğru kartın yazısı ortak kelime taşımaz; kartta parça adı yok', () => {
+    const stems = (text: string) => new Set((text.toLocaleLowerCase('tr').match(/\p{L}{4,}/gu) ?? []).map((w) => w.slice(0, 4)));
+    const parts = (Object.values(R.MODULES).flat() as string[]).map((m) => tr[`m.${m}`].toLocaleLowerCase('tr')).filter((n) => n.length > 3);
+    for (const d of R.DEVICES) for (const name of parts) expect(tr[`do.${d}`].toLocaleLowerCase('tr'), `${d} ${name}`).not.toContain(name);
+    for (const v of R.JOBS[7].visitors) for (const d of v.ok) {
+      const card = stems(`${tr[`${d}.name`]} ${tr[`do.${d}`]}`);
+      expect([...stems(tr[`T8.v.${v.id}`])].filter((w) => card.has(w)), `${v.id} ${d}`).toEqual([]);
+    }
   });
 });
 
@@ -138,6 +191,11 @@ describe('tahmin eden botlar', () => {
       total++; if (R.simulate(q, { ...q.fixed, ...b }).ok) pass++;
     }
     expect(pass / total).toBeLessThan(0.2); // yedi işte ortalama birden az/yaklaşık bir iş
+  });
+  it('en yeni görünen parçayı seçmek işlerin yarısından fazlasını daha sade parçaya kaptırır', () => {
+    const newest = ['yz', 'ag', 'gunes', 'bulut', 'kamera', 'ar'];
+    const wins = BUILDS.filter((q: any) => { const sol = R.solutions(q)[0]; const open = q.open.filter((k: string) => q.tray[k].some((m: string) => newest.includes(m))); return open.length && open.every((k: string) => newest.includes(sol[k])); }).map((q: any) => q.id);
+    expect(wins).toEqual(['T4', 'T6', 'T7']);
   });
   it('rastgele eylem seçen bot yardımsız ustalık kazanamaz', () => {
     for (const seed of SEEDS.slice(0, 20)) {

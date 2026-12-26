@@ -98,23 +98,31 @@ function bench(S, q) {
 const actor = (name, x, b, height, cls = '') => img(name, `actor ${cls}`, { style: `left:${x}%;bottom:${b}%;height:${height}%`, 'data-actor': name });
 const at = (x, b, cls, ...kids) => h('div', { class: cls, style: `left:${x}%;bottom:${b}%` }, ...kids);
 function phone(q, ev, b) {
-  const got = ev && ev.arrived && b.cikti === 'mesaj';
-  const undelivered = ev && !got && b.cikti === 'mesaj' && ['nolink', 'range', 'false'].includes(ev.r);
+  const msg = R.picture(q, b, ev).message, got = msg === 'got', undelivered = msg === 'lost';
   return h('div', { class: `phone ${got ? 'got' : undelivered ? 'undelivered' : ''}` }, face(q.id === 'T3' ? 'elif' : q.who),
     h('div', {}, h('small', {}, t('ui.phone', { who: t(`who.${q.id}`) })), h('b', {}, got ? t(`msg.${q.id}`) : t(undelivered ? 'ui.lost' : 'ui.nomsg'))));
 }
+// Kişinin üstüne takılan gövde: bileklik, gözlük, başlık, tasma.
+const WEAR = {
+  bileklik: '<svg viewBox="0 0 60 34"><ellipse cx="30" cy="17" rx="24" ry="11" fill="none" stroke="#1f3a37" stroke-width="8"/><rect x="19" y="18" width="22" height="14" rx="4" fill="#2fbf9b" stroke="#fff" stroke-width="2"/></svg>',
+  gozluk: '<svg viewBox="0 0 80 30"><g fill="#9fe8ff66" stroke="#1d1830" stroke-width="4"><rect x="6" y="6" width="28" height="19" rx="9"/><rect x="46" y="6" width="28" height="19" rx="9"/></g><path d="M34 13q6-6 12 0M6 12L0 8M74 12l6-4" fill="none" stroke="#1d1830" stroke-width="4"/></svg>',
+  baslik: '<svg viewBox="0 0 80 40"><rect x="4" y="5" width="72" height="30" rx="14" fill="#2a2440" stroke="#8f86b8" stroke-width="4"/><path d="M14 16h52" stroke="#6fd0ff" stroke-width="4"/></svg>',
+  tasma: '<svg viewBox="0 0 70 50"><path d="M6 8q28 34 58 4" fill="none" stroke="#b7352b" stroke-width="10" stroke-linecap="round"/><rect x="24" y="24" width="22" height="18" rx="5" fill="#2fbf9b" stroke="#fff" stroke-width="3"/></svg>',
+};
+const when = (q, src) => (has(`${q.id}.t.${src.id}`) ? t(`${q.id}.t.${src.id}`) : t('ui.day', { n: src.day }));
 // Yalnız simulate() sonucundaki olay çizilir: yazının söylemediği hiçbir şey sahnede olmaz.
 function world(q, b, res, k) {
   const ev = res && !res.fit ? res.events[k] || null : null;
   const src = ev ? q.events.find((e) => e.id === ev.id) : null;
-  const acted = !!ev && ['right', 'false', 'unheard', 'nolink', 'range'].includes(ev.r);
+  const P = R.picture(q, b, ev), acted = !!P.does;
   const out = b.cikti, W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '', 'data-ga-world-surface': true });
   const add = (...x) => W.append(...x.filter(Boolean));
-  let dev = [50, 8, 20], follow = false; // cihazın yeri: [x, alt, genişlik]
+  let dev = [50, 8, 20], follow = false, wear = null; // cihazın yeri: [x, alt, genişlik]
   const id = ev?.id;
   if (q.id === 'T1') {
     // Su, cihazdan saksının üstüne akar.
-    if (acted && out === 'pompa') add(h('div', { class: 'water', style: 'left:32%;bottom:24%' }, Array.from({ length: 11 }, (_, i) => h('i', { style: `--i:${i}` }))));
+    if (out === 'pompa') add(h('div', { class: `hose ${acted ? 'on' : ''}`, html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="pipe" d="M27 84 C 38 92, 42 70, 43 52 S 50 38, 54 44"/><path class="flow" d="M27 84 C 38 92, 42 70, 43 52 S 50 38, 54 44"/></svg>' }));
+    if (acted && out === 'pompa') add(h('div', { class: 'water', style: 'left:52.5%;bottom:40%' }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--i:${i}` }))));
     const wet = id === 'hotwet' || id === 'rain';
     const watered = acted && out === 'pompa';
     add(actor(!ev ? 'basil' : watered ? (wet ? 'basil-wet' : 'basil') : wet ? 'basil' : 'basil-dry', 56, 9, 46));
@@ -123,17 +131,19 @@ function world(q, b, res, k) {
   } else if (q.id === 'T2') {
     const level = id === 'low' ? 26 : id === 'empty' ? 7 : 82;
     add(h('div', { class: 'tank', style: `--level:${level}%`, 'data-level': level }, h('i', {})), actor('basil', 66, 8, 36), phone(q, ev, b));
-    dev = [27, 50, 20];
+    dev = [27, 53, 20];
   } else if (q.id === 'T3') {
     if (id === 'sit') add(actor('dede-sit', 30, 7, 50));
     else if (id === 'fallhome') add(actor('dede-fall', 36, 6, 40));
-    else if (id === 'fallyard') add(actor('dede-fall', 76, 14, 34));
+    else if (id === 'fallyard') add(actor('dede-fall', 58, 8, 40));
     else add(actor('dede', 44, 8, 54));
     if (id === 'cup') add(at(62, 9, 'cup', h('i', {}), h('i', {}), h('i', {})));
     add(phone(q, ev, b));
+    if (id === 'fallyard') W.style.setProperty('--bg', 'url(assets/bg-garden.webp)');
     follow = b.govde !== 'kutu';
-    const where = { sit: [40, 27], fallhome: [46, 16], fallyard: [85, 21] }[id] || [52, 30];
-    dev = follow ? [where[0], where[1], 12] : [11, 40, 17];
+    if (follow) wear = { sit: [33, 30], fallhome: [31, 18], fallyard: [53, 20] }[id] || [39, 33];
+    if (!follow && id === 'fallyard') add(at(13, 90, 'tag', t('ui.boxHome')));
+    dev = follow ? [88, 6, 17] : [11, 40, 17];
     if (!follow) add(at(11, 39, 'ledge'));
   } else if (q.id === 'T4') {
     const waiting = !(ev && ev.r === 'right' && id === 'bus12');
@@ -153,47 +163,45 @@ function world(q, b, res, k) {
     const real = acted && out === 'ar';
     add(actor('skeleton', 55, 33, 46));
     if (real) add(actor('dino', 55, 33, 46, 'ar'));
-    if (ev && ev.r === 'vague' && out === 'ar') add(actor('dino', window_ ? 30 : 68, window_ ? 52 : 38, window_ ? 22 : 40, 'ar stray'));
-    if (ev && out === 'vr' && (ev.r === 'covered' || ev.r === 'false')) add(h('div', { class: 'virtual' }, img('dino', '')));
+    if (P.stray) add(actor('dino', window_ ? 30 : 68, window_ ? 52 : 38, window_ ? 22 : 40, 'ar stray'));
+    if (P.covered) add(h('div', { class: P.covered === 'virtual' ? 'virtual' : 'virtual dark' }, P.covered === 'virtual' ? img('dino', '') : null));
     add(actor('efe', walking ? 66 : window_ ? 30 : 17, 5, 46));
     if (walking) add(actor('bench', 77, 4, 24));
     if (walking && ev.r === 'covered') add(at(72, 46, 'say', t('say.bump')));
     follow = b.govde !== 'kutu';
-    dev = follow ? [walking ? 57 : window_ ? 39 : 26, 38, 11] : [90, 10, 15];
+    if (follow) wear = [walking ? 66 : window_ ? 30 : 17, b.govde === 'gozluk' ? 41 : 43];
+    dev = follow ? [88, 6, 16] : [90, 10, 15];
     if (acted && out === 'hoparlor') add(at(dev[0], dev[1] + 16, 'arcs'));
   } else if (q.id === 'T7') {
-    const pos = { over: [66, 16, 40], far: [78, 30, 26], vet: [66, 16, 40] }[id] || [44, 8, 48];
+    const pos = { over: [76, 14, 36], far: [84, 28, 24], vet: [76, 14, 36] }[id] || [44, 8, 44];
+    if (id !== 'vet') add(h('div', { class: 'fence' }), at(61, 3, 'tag', t('ui.fence')));
     if (id !== 'vet') add(actor('cow', pos[0], pos[1], pos[2]), actor('hatice', 25, 5, 46));
-    else add(actor('vet', 30, 0, 62), at(66, 30, `screenview ${ev.r === 'right' ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: ev.r === 'right' ? 'route' : 'blank' }), h('b', {}, t(ev.r === 'right' ? 'vet.ok' : 'vet.no'))));
+    else add(actor('vet', 30, 0, 62), at(66, 30, `screenview ${P.route ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: P.route ? 'route' : 'blank' }), h('b', {}, t(P.route ? 'vet.ok' : 'vet.no'))));
     add(phone(q, id === 'vet' ? null : ev, b));
-    follow = b.govde === 'tasma';
+    follow = b.govde === 'tasma' && id !== 'vet';
     // Boyun: sola bakan ineğin göğsünün üstü.
-    dev = follow ? (id === 'vet' ? [88, 8, 16] : [pos[0] - pos[2] * 0.13, pos[1] + pos[2] * 0.36, pos[2] * 0.25]) : [10, 24, 17];
-    if (id === 'vet') follow = false;
+    if (follow) wear = [pos[0] - pos[2] * 0.14, pos[1] + pos[2] * 0.43];
+    dev = [b.govde === 'tasma' ? 91 : 9, 6, 16];
+    if (b.govde === 'kutu') add(at(9, 26, 'tag', t('ui.barn')));
   }
   // Cihaz: takılan parçalarıyla aynen; pili bittiyse soluk ve "kapalı".
-  const dead = ev && ev.r === 'dead';
-  add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow ? 'follow' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', { class: 'on' }, t(`on.${q.id}`)) : null));
-  const cx = dev[0], top = dev[1] + dev[2] * 0.9;
+  const dead = P.dead;
+  add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : null));
+  if (wear) add(h('div', { class: `wear w-${b.govde} ${dead ? 'dead' : ''}`, style: `left:${wear[0]}%;bottom:${wear[1]}%`, html: WEAR[b.govde] }));
+  const cx = wear ? wear[0] : dev[0], top = wear ? wear[1] + 5 : dev[1] + dev[2] * 0.9;
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
   if (acted && out === 'lamba') add(at(cx, dev[1] + dev[2] * 0.6, 'beam'));
-  if (ev && ev.arrived && out === 'mesaj') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
-  if (ev && !ev.arrived && out === 'mesaj' && ['nolink', 'range', 'false'].includes(ev.r)) add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
-  if (src) add(h('div', { class: 'caption' }, h('b', {}, t('ui.day', { n: src.day })), h('span', {}, t(`${q.id}.ev.${src.id}`))));
+  if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
+  if (P.message === 'lost') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
+  if (src) add(h('div', { class: 'caption' }, h('b', {}, when(q, src)), h('span', {}, t(`${q.id}.ev.${src.id}`))));
   return W;
 }
 
-function line(q, b, e) {
-  if (e.r === 'right' && e.id === 'vet') return t('r.vetok');
-  if (e.r === 'false' && !e.arrived && b.cikti === 'mesaj') return t('r.falselost');
-  return t(`r.${e.r}`, { did: t(`did.${b.cikti}`) });
-}
+const line = (q, b, e) => t(R.lineKey(q, b, e), { did: t(`did.${b.cikti}`) });
 function reason(q, b, res) {
   if (res.ok) return t(`${q.id}.ok`);
-  const slot = { E_ALGI: 'algilayici', E_KARAR: 'algilayici', E_CIKTI: 'cikti', E_YER: 'algilayici', E_PIL: 'guc', E_HAFIZA: 'hafiza', E_MERCEK: 'cikti' }[res.err];
-  const gun = res.events.find((e) => e.r === 'dead')?.day;
-  const key = `${q.id}.${res.err}`, long = slot && `${key}.${b[slot]}`;
-  return t(long && has(long) ? long : key, { gun });
+  const { key, long } = R.reasonKey(q, b, res);
+  return t(long && has(long) ? long : key, { gun: res.events.find((e) => e.r === 'dead')?.day });
 }
 
 // ---------------------------------------------------------------- deneme oynatımı
@@ -221,7 +229,7 @@ function trial(S, q) {
     if (!replay.done && i > replay.k) return h('li', { class: 'hidden' });
     const src = q.events.find((x) => x.id === e.id);
     return h('li', {}, h('button', { type: 'button', class: `moment ${e.code ? 'no' : 'yes'} ${i === replay.k ? 'on' : ''}`, 'data-view': i },
-      h('i', { class: 'mark' }, e.code ? '✕' : '✓'), h('span', {}, h('b', {}, `${t('ui.day', { n: src.day })} · ${t(`${q.id}.ev.${e.id}`)}`), h('small', {}, line(q, b, e)))));
+      h('i', { class: 'mark' }, e.code ? '✕' : '✓'), h('span', {}, h('b', {}, `${when(q, src)} · ${t(`${q.id}.ev.${e.id}`)}`), h('small', {}, line(q, b, e)))));
   });
   return h('div', { class: 'trial' }, world(q, b, res, replay.k),
     h('div', { class: 'log' }, h('h2', {}, t(replay.done ? (res.ok ? 'ui.works' : 'ui.fails') : 'ui.trial')),
@@ -234,14 +242,26 @@ function shelfView(S, q) {
   return h('div', { class: `expo ${placed ? 'done' : ''}` },
     h('div', { class: 'hand', 'data-drag': placed ? null : 'device' }, deviceImg(S.build), h('b', {}, t(`${q.id}.name`))),
     placed
-      ? h('div', { class: 'concept' }, h('h2', {}, t('ui.placed')), h('p', { class: 'stand', html: icon(S.records.at(-1).area) }), h('p', {}, h('b', {}, t(`area.${S.records.at(-1).area}`))), h('h3', {}, t('ui.newWord')), h('p', { class: 'word' }, t(`${q.id}.concept`)))
+      ? h('div', { class: 'concept' }, h('h2', {}, t('ui.placed')), h('p', { class: 'stand', html: icon(S.records.at(-1).area) }), h('p', {}, h('b', {}, t(`area.${S.records.at(-1).area}`))), h('p', {}, t(`why.${q.id}.${S.records.at(-1).area}`)), h('h3', {}, t('ui.newWord')), h('p', { class: 'word' }, t(`${q.id}.concept`)))
       : h('div', { class: 'stands' }, R.AREAS.map((a) => act(`area-${a}`, 'stand', { 'data-area': a }, h('i', { html: icon(a) }), h('b', {}, t(`area.${a}`))))));
 }
 function fairView(S) {
   const v = R.visitors(S)[S.visit];
   return h('div', { class: 'fair' },
     h('div', { class: 'visitor' }, face(['nermin', 'guide', 'vet', 'cemal', 'elif'][['saglik', 'ar', 'bulut', 'ogrenen', 'giyilen'].indexOf(v.id)]), h('p', {}, t(`T8.v.${v.id}`)), h('span', {}, `${S.visit + 1} / 5`)),
-    h('div', { class: 'shelf' }, R.shelf(S).map((d) => act(`give-${d}`, 'item', {}, deviceImg(builtOf(d)), h('b', {}, t(`${d}.name`)), h('small', {}, PARTS.map((k) => builtOf(d)[k]).filter((m) => m && !['yok', 'hyok'].includes(m)).map((m) => t(`m.${m}`)).join(' · '))))));
+    h('div', { class: 'shelf' }, R.shelf(S).map((d) => act(`give-${d}`, 'item', {}, deviceImg(builtOf(d)), h('b', {}, t(`${d}.name`)), h('small', {}, t(`do.${d}`))))));
+}
+function sortView(S) {
+  const chip = (x, short) => {
+    const back = S.back.find((y) => y.id === x.id);
+    return act(`pick-${x.id}`, `sample ${S.pick === x.id ? 'on' : ''} ${back ? 'back' : ''}`, { 'data-drag': x.id, 'data-sample': x.id, 'aria-pressed': String(S.pick === x.id) }, t(`${short ? 'x2' : 'x'}.${x.id}`));
+  };
+  const list = R.samples(S);
+  return h('div', { class: 'sort', 'data-ga-world-surface': true },
+    h('div', { class: 'samples' }, list.map((x) => (S.sort[x.id] ? null : chip(x, false)))),
+    h('div', { class: 'kinds' }, R.KINDS.map((k) => h('div', { class: 'kind', 'data-kind': k },
+      S.pick ? act(`stand-${k}`, 'sign', {}, h('b', {}, t(`k.${k}`)), h('small', {}, t(`kd.${k}`))) : h('div', { class: 'sign' }, h('b', {}, t(`k.${k}`)), h('small', {}, t(`kd.${k}`))),
+      h('div', { class: 'placed' }, list.map((x) => (S.sort[x.id] === k ? chip(x, true) : null)))))));
 }
 
 // ---------------------------------------------------------------- ekran
@@ -259,7 +279,7 @@ const endView = (S) => {
 let lastAction = null;
 function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
-  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
+  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
   $('level').textContent = `${t(`${q.id}.name`)} · ${t(`ui.phase.${q.phase}`)}`;
   $('progress').replaceChildren(...R.JOBS.map((j, i) => h('li', { class: i < S.records.length ? 'ok' : i === S.ti ? 'now' : '' }, String(i + 1))));
@@ -267,9 +287,9 @@ function render() {
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
-  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'fair' ? fairView(S) : endView(S));
+  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t('ui.shelf') : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t('ui.shelf') : mode === 'sort' ? t('ui.sortGoal') : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
@@ -277,13 +297,20 @@ function render() {
   if (mode === 'result') { text = replay.done ? reason(q, S.build, S.res) : ''; tone_ = replay.done ? (S.res.ok ? 'good' : 'bad') : ''; }
   if (mode === 'shelf' && S.last === 'E_ALAN') { text = t(`${q.id}.area`); tone_ = 'bad'; }
   if (mode === 'fair' && S.last) { text = S.last.ok ? t(`T8.ok.${S.last.v}`) : t(`T8.no.${S.last.v}`, { dev: t(`${S.last.d}.name`) }); tone_ = S.last.ok ? 'good' : 'bad'; }
+  if (mode === 'sort') {
+    const miss = S.back[0];
+    text = miss ? t('ui.back', { card: t(`x2.${miss.id}`), stand: t(`k.${miss.kind}`), why: t(`kn.${miss.kind}`), n: S.back.length }) : t('ui.sortPick');
+    tone_ = miss ? 'bad' : '';
+  }
   fb.textContent = text; fb.className = tone_;
   if (lastAction && text) fb.setAttribute('data-ga-confirmed', lastAction); else fb.removeAttribute('data-ga-confirmed');
 
   const go = [];
   if (mode === 'intro') go.push(act('start', 'go', { 'data-ga-prompt': 'start' }, t('ui.start')));
   if (mode === 'build') go.push(S.dirty && R.filled(S) ? act('test', 'go', {}, t('ui.test')) : h('button', { type: 'button', class: 'go', disabled: true }, t(R.filled(S) ? 'ui.changeSomething' : 'ui.needMore')));
-  if (mode === 'result') go.push(S.res.ok ? act('deliver', 'go', {}, t('ui.deliver')) : act('fix', 'go amber', {}, t('ui.fix')));
+  if (mode === 'result' && !replay.done) go.push(h('button', { type: 'button', class: 'go', disabled: true }, t('ui.watching')));
+  if (mode === 'sort') { const left = R.SAMPLES.filter((x) => !S.sort[x.id]).length; go.push(left ? h('button', { type: 'button', class: 'go', disabled: true }, t('ui.sortLeft', { n: left })) : act('open', 'go', {}, t('ui.open'))); }
+  if (mode === 'result' && replay.done) go.push(S.res.ok ? act('deliver', 'go', {}, t('ui.deliver')) : act('fix', 'go amber', {}, t('ui.fix')));
   if (S.step === 'placed') go.push(act('next', 'go', {}, t('ui.next')));
   if (mode === 'done') go.push(h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again')));
   $('go').replaceChildren(...go);
@@ -312,8 +339,9 @@ document.addEventListener('pointerdown', (e) => {
 });
 function ghost(x, y) {
   const app = $('app').getBoundingClientRect();
-  if (view3d && drag.id !== 'device') { $('gl').hidden = false; view3d.drag(drag.id, drag.slot, x - app.left, y - app.top, 130); return; }
-  if (!drag.ghost) { drag.ghost = h('div', { class: 'ghost' }, drag.id === 'device' ? deviceImg(K.S.build) : h('i', { html: icon(drag.id) })); document.body.append(drag.ghost); }
+  const sample = !!drag.el.dataset.sample;
+  if (view3d && drag.id !== 'device' && !sample) { $('gl').hidden = false; view3d.drag(drag.id, drag.slot, x - app.left, y - app.top, 130); return; }
+  if (!drag.ghost) { drag.ghost = h('div', { class: 'ghost' }, drag.id === 'device' ? deviceImg(K.S.build) : sample ? h('b', {}, t(`x2.${drag.id}`)) : h('i', { html: icon(drag.id) })); document.body.append(drag.ghost); }
   drag.ghost.style.transform = `translate(${x}px, ${y}px)`;
 }
 document.addEventListener('pointermove', (e) => {
@@ -329,7 +357,8 @@ function drop(e, cancel) {
   swallow = true; setTimeout(() => { swallow = false; }, 60);
   if (!cancel) {
     const over = document.elementFromPoint(e.clientX, e.clientY);
-    if (d.id === 'device') { const s = over?.closest('[data-area]'); if (s) K.api.step(`area-${s.dataset.area}`); } else if (over?.closest('.board')) { popKey = `s-${d.slot}`; K.api.step(`put-${d.id}`); }
+    if (d.el.dataset.sample) { const k = over?.closest('[data-kind]'); if (k) { K.api.step(`pick-${d.id}`); K.api.step(`stand-${k.dataset.kind}`); } }
+    else if (d.id === 'device') { const s = over?.closest('[data-area]'); if (s) K.api.step(`area-${s.dataset.area}`); } else if (over?.closest('.board')) { popKey = `s-${d.slot}`; K.api.step(`put-${d.id}`); }
   }
   paint();
 }
@@ -363,11 +392,16 @@ bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 
 function onStep(a) {
   const S = K.S;
-  if (a.id === 'listen') { speak(`${$('goal').textContent} ${$('feedback').textContent}`); return; }
+  if (a.id === 'listen') {
+    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
+    speak([$('goal').textContent, ...read, $('feedback').textContent].join('. '));
+    return;
+  }
   lastAction = a.id;
   if (a.id.startsWith('put-')) { info = a.id.slice(4); tone([190, 640], 0.05, 'square'); }
   else if (a.id.startsWith('bay-')) { info = null; tone([420], 0.05, 'triangle'); }
   else if (a.id.startsWith('area-') || a.id.startsWith('give-')) { (S.last === 'E_ALAN' || (S.last && S.last.ok === false)) ? tone([220, 165], 0.18, 'triangle') : tone([523, 784], 0.12); }
+  else if (a.id === 'open') { S.back.length ? tone([220, 165], 0.18, 'triangle') : tone([523, 659, 784], 0.12); }
   else if (a.id !== 'hint') tone([520], 0.07, 'triangle');
   if (a.id === 'fix') S.lastText = reason(R.job(S), S.build, R.simulate(R.job(S), S.build));
   if (a.id === 'next' || a.id === 'test') info = null;
