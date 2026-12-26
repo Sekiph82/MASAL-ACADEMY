@@ -275,7 +275,8 @@
      words(w*.66,h-34,t('notScale'),'cap');
      words(w*.66,h-12,t('moonLegend'),'cap');
      const gun=place(w*.075,h-6),dock={...gun};
-     const park=p=>({x:p.x-6,y:p.y-p.d/2-crew.size*.45});
+     // Gemi her teslimattan sonra limana döner: hiçbir adı ve gezegeni kapatmaz. Uçulan yol sandık işaretlerinden geçer.
+     const stop=p=>({x:p.x-p.d/2-6,y:p.y-p.d/2-6});
      for(const p of spots){
        const n=m.drops.indexOf(p.i),can=!m.solved&&n<0;
        const el=spot(can?'drop-'+p.i:null,p.x,p.y,p.d,name(p.i),{cls:m.solved&&n>=0?'proof':n>=0?'set':'',max:w*.1});
@@ -284,8 +285,8 @@
        if(p.i>1)body('m'+p.i,'moonball',p.x+p.d*(p.i===5?.5:.56)+7,p.y-p.d*.46-4,Math.max(11,base*.11));
        if(n>=0){const mark=node(hot,'div',String(n+1),'crate-mark');mark.style.left=p.x-p.d/2-6+'px';mark.style.top=p.y-p.d/2-6+'px';}
      }
-     const path=[dock,...m.drops.map(i=>park(spots[i]))];
-     if(path.length>1){shape('polyline',{points:path.map(p=>p.x+','+p.y).join(' '),class:'trail'});Object.assign(crew.ship,path[path.length-1]);}
+     const path=[dock,...m.drops.map(i=>stop(spots[i]))];
+     if(path.length>1){shape('polyline',{points:path.map(p=>p.x+','+p.y).join(' '),class:'trail'});}
      const load=node(hot,'div','','cargo');node(load,'span',t('cargo'));
      q.answer.forEach((_,k)=>node(load,'b',m.drops[k]!==undefined?(k+1)+' · '+name(m.drops[k]):String(k+1),m.drops[k]!==undefined?'gone':''));
      if(!m.solved)handle(spots);
