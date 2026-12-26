@@ -426,32 +426,64 @@ body[data-trio="false"] #talk > #feedback { grid-column: 3; grid-row: 1; justify
   .mastery { padding-block: 0; border-width: 1px; }
 }
 
-/* Karanlık Şehir: gece sakin; devre çizimi büyük, her arıza görünür */
-body[data-kind="dark"] #world { grid-template-rows: minmax(0, 1fr) clamp(300px, 56vh, 470px); }
+
+/* Karanlık Şehir: gece sokağı ve büyük devre çizimi; defter kapalı, sahne bütün genişlikte */
+body[data-kind="dark"] #app { grid-template-columns: minmax(0, 1fr); }
+body[data-kind="dark"] #notebook { display: none; }
+body[data-kind="dark"] #world { grid-template-rows: minmax(0, 1fr) clamp(290px, 53vh, 470px); }
+.town { background: #131f78; }
+.street-art { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1536 / 460; background: url("assets/town-night.webp") center / 100% 100%; }
+.glow { position: absolute; inset: 0; background: url("assets/town-lit.webp") center / 100% 100%; }
+.glow.fresh { animation: lamps-on 1.1s ease-out; }
+@keyframes lamps-on { from { opacity: 0; } 30% { opacity: .9; } 45% { opacity: .2; } }
+.toon { position: absolute; bottom: 5%; width: 7%; aspect-ratio: 1; translate: -50% 0; background: url("assets/cast.webp") no-repeat; background-size: 400% 300%; filter: drop-shadow(0 5px 6px #0008); transform-origin: 50% 100%; }
+.toon.dance { animation: dance 1.2s ease-in-out infinite; }
+.toon.peek { animation: peek 2.6s ease-in-out infinite; }
+.toon.swing { bottom: 14%; transform-origin: 50% -90%; animation: swing 2.2s ease-in-out infinite; }
+@keyframes dance { 0%, 100% { transform: rotate(-9deg); } 25% { transform: translateY(-14%) rotate(0); } 50% { transform: rotate(9deg); } 75% { transform: translateY(-14%) rotate(0); } }
+@keyframes peek { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12%); } 55% { transform: translateY(0) scale(1.06, .94); } }
+@keyframes swing { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
 .board.dark { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.dart { border-radius: 18px; background: #131b3cf2; border: 2px solid #44528a; position: relative; aspect-ratio: 1000 / 300; width: min(100%, 1000px); margin-block: auto; }
+.board.dark .how { font-size: 17px; line-height: 1.2; padding: 1px 12px; border-radius: 8px; background: #24150be6; }
+.dart { border-radius: 18px; background: #131b3cf2; border: 2px solid #44528a; position: relative; aspect-ratio: 1000 / 300; width: min(100%, 1180px); margin-block: auto; touch-action: none; }
 .dboard { display: block; width: 100%; height: 100%; overflow: visible; }
-.dw { fill: none; stroke: #f0a35a; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-.dfray { fill: none; stroke: #ffe08a; stroke-width: 4.5; stroke-linecap: round; }
-.dsw { stroke: #dfe6ff; stroke-width: 10; stroke-linecap: round; }
+.dw { fill: none; stroke: #f0a35a; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.dfray { fill: none; stroke: #ffe08a; stroke-width: 5; stroke-linecap: round; }
+.dsw { stroke: #eef2ff; stroke-width: 13; stroke-linecap: round; }
 .dpost { fill: #8b93b8; stroke: #241536; stroke-width: 3; }
-.dholder { fill: #1b2752; stroke: #8b93b8; stroke-width: 3; }
-.dbody { fill: #2f7f6f; stroke: #0b1436; stroke-width: 2; }
+.dholder { fill: #2a376b; stroke: #aab4e0; stroke-width: 3; }
+.dbody { fill: #d9e0f5; stroke: #0b1436; stroke-width: 2; }
+.dred { fill: #e0493f; }
+.dblue { fill: #2f6fd0; }
 .dnub { fill: #ffd977; }
-.dsign { fill: #fff; font-size: 26px; font-weight: 800; text-anchor: middle; }
-.dspring { fill: none; stroke: #9aa4cc; stroke-width: 4; }
+.dsign { fill: #fff; font-size: 30px; font-weight: 800; text-anchor: middle; }
+.dhole { fill: #05081a; stroke: #6673ac; stroke-width: 2; stroke-dasharray: 7 6; }
+.dtab { fill: #cfd6f2; }
+.dspare { filter: drop-shadow(0 0 7px #ffd977); }
+.dfree { fill: #05081a; stroke: #ffd977; stroke-width: 4; }
+.dplug { fill: #f0a35a; stroke: #241536; stroke-width: 3; }
 .dsocket { fill: #8b93b8; stroke: #241536; stroke-width: 3; }
-.dglass { fill: #3a466f; stroke: #dfe6ff; stroke-width: 3; }
-.dfil { fill: none; stroke: #241536; stroke-width: 3; }
-.dbase { fill: #b9a06a; stroke: #241536; stroke-width: 2; }
+.dglass { fill: #46548a; stroke: #eef2ff; stroke-width: 3.5; }
+.dfil { fill: none; stroke: #11183a; stroke-width: 3.5; }
+.dbase { fill: #d3b76c; stroke: #241536; stroke-width: 2; }
 .dhalo { fill: #ffd977; filter: blur(14px); }
-.dcur { fill: none; stroke: #fff6c8; stroke-width: 5; }
-.dspot { position: absolute; transform: translate(-50%, -50%); width: 76px; height: 64px; padding: 0; border-radius: 16px; border: 3px dashed #ffffff55; background: transparent; }
-.dspot span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -12px); padding: 0 8px; border-radius: 8px; background: #24150be6; font-size: 15px; white-space: nowrap; }
-.dspot.sel { border: 3px solid var(--amber); box-shadow: 0 0 0 4px #ffc24f55; }
+.dcur { fill: none; stroke: #fff6c8; stroke-width: 6; }
+.dname { fill: #fff; font-size: 23px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1030; stroke-width: 6; }
+.dfinger { fill: #ffffff33; stroke: #fff; stroke-width: 3; }
+.dspot { position: absolute; transform: translate(-50%, -50%); min-width: 56px; min-height: 56px; padding: 0; border-radius: 16px; border: 3px dashed #ffffff30; background: transparent; touch-action: none; }
+.dspot.sel { border: 4px solid var(--amber); box-shadow: 0 0 0 4px #ffc24f55; }
 .dopts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .dopts .pick { min-width: 180px; padding-inline: 14px; }
 @media (max-height: 640px) {
-  body[data-kind="dark"] #world { grid-template-rows: minmax(0, 1fr) 320px; }
-  .dart { width: min(100%, 760px); }
+  body[data-kind="dark"] #world { grid-template-rows: minmax(0, 1fr) 290px; }
+  .board.dark { gap: 2px; }
+  .board.dark .how { font-size: 15px; }
+  .dart { width: min(100%, 800px); }
+  .dname { font-size: 27px; }
+  body[data-kind="dark"] #goal { font-size: 17px; padding: 5px 14px; }
 }
+.board.dark .how { color: #fff; }
+.board.dark:has(.dopts) .dart { width: min(100%, 1000px); }
+@media (max-height: 640px) { .board.dark:has(.dopts) .dart { width: min(100%, 640px); } }
+.board.dark .how { font-size: 18px; }
+.toon.waiting { filter: brightness(.75) drop-shadow(0 5px 6px #000a); }

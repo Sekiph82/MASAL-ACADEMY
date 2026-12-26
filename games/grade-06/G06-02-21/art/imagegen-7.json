@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "town2-night.png",
+   "prompt": "Edit the reference image. Keep the same art style, night sky, moon, stars, pavement, the same five places in the same left to right order, each centred in its own fifth of the width. Change only their heights so that all five are equally LOW and compact: the tall street lamp next to the house becomes a short lamp post no taller than the house roof; the clock tower becomes a short squat clock house with a big round blank clock face under a small roof, no taller than the bakery roof. Nothing on the ground may rise above the bakery roof line. All lights stay off. No people, no animals, no text, no letters, no numbers, no signs, no logos, no watermark.",
+   "references": [
+    "games/grade-06/G06-02-21/art/drafts/town-night.png"
+   ]
+  }
+ ]
+}

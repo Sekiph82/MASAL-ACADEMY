@@ -152,7 +152,8 @@
   function judge(s) {
     const q = task(s), c = s.cfg;
     if (q.kind === 'dark') {
-      const ok = c.spot === (q.id === 'K5' ? BRIDGE[q.goal] : spotOf(q.fault));
+      // Yanlış uca takılı tel, telinden de pil ucundan da tutulup düzeltilebilir: ikisi de doğrudur.
+      const ok = c.spot === (q.id === 'K5' ? BRIDGE[q.goal] : spotOf(q.fault)) || (q.fault === 'same' && c.spot === 'cells');
       return { ok, err: ok ? null : q.id === 'K5' ? 'E_COUNT' : 'E_SPOT', b: ok ? 0.72 : 0 };
     }
     if (q.kind === 'len') {

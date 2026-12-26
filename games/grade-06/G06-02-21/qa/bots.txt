@@ -1,5 +1,5 @@
-rastgele     iş başına temiz: T1 25%  T2 25%  T3 6%  T4 23%  T5 25%  T6 16%  T7 1%  T8 17% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 19% K2 20% K3 20% K4 21% K5 33%
-tekDokunus   iş başına temiz: T1 26%  T2 26%  T3 5%  T4 25%  T5 26%  T6 16%  T7 1%  T8 18% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 20% K2 20% K3 19% K4 20% K5 33%
+rastgele     iş başına temiz: T1 25%  T2 24%  T3 5%  T4 23%  T5 25%  T6 16%  T7 1%  T8 17% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 19% K2 20% K3 20% K4 31% K5 33%
+tekDokunus   iş başına temiz: T1 26%  T2 26%  T3 5%  T4 25%  T5 25%  T6 16%  T7 1%  T8 17% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 20% K2 20% K3 19% K4 31% K5 32%
 hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 50% K2 0% K3 0% K4 0% K5 38%
 1. iş, hep 0. delik: 33% (1500 tohum)
 1. iş, hep 1. delik: 25% (2000 tohum)

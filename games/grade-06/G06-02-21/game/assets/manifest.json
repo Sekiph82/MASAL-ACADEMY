@@ -135,6 +135,30 @@
         "sha256": "d9a7582654425606be18aa5dbe532d3c979023dd6a70a5a38ab2a76c943ac76e",
         "at": "2026-12-26"
       }
+    },
+    {
+      "path": "town-night.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/town2-night.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "876082235694ece5444990c2f01753a133db92339eb9f1c6974fe70a168ee4ca",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "town-lit.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/town2-lit.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "983f992c4c86e98ef701d71256d524c068826a8eb9cfb59c6b8f9239813d9248",
+        "at": "2026-12-26"
+      }
     }
   ]
 }

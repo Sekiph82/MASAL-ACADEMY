@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "len-5"
+    "firstAction": "spot-lamp"
   },
   "firstlook": {
     "tr": {

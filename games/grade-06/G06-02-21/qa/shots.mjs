@@ -86,9 +86,13 @@ try {
         await tap(wrong); await tap('switch');
         await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
         await tap('fix');
-        await tap('spot-' + right); await check(`${k} hazır`); await shot(`${k}-hazir`);
-        await tap('switch');
-        await check(`${k} doğru`); await shot(`${k}-3-dogru`);
+        // İlk dört iş parça parmakla onarılır (sürükleme şalteri de indirir); köprü işi dokunarak seçilir.
+        if (k !== 'K5') {
+          const b = await page.locator(`[data-ga-action="spot-${right}"]`).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+          await dragTo(x, y, x + 100, y + 6, async () => shot(`${k}-surukle`));
+        } else { await tap('spot-' + right); await check(`${k} hazır`); await shot(`${k}-hazir`); await tap('switch'); }
+        assert.deepEqual(await page.evaluate(() => [window.__GA__.state().step, window.__GA__.state().res.ok]), ['result', true], `${k} onarılmadı`);
+        await page.waitForTimeout(900); await check(`${k} doğru`); await shot(`${k}-3-dogru`);
         await tap('next');
         continue;
       }

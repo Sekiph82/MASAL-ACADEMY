@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "town-night.png",
+   "prompt": "Wide background painting for a children's game, 1536x1024: a cosy small-town street at night seen straight from the front, flat side-view like a theatre backdrop, polished modern animated-film style. Everything important sits in the horizontal band between 45 percent and 85 percent of the image height; above is only deep blue starry sky with a crescent moon, below is only cobblestone pavement. All buildings are low, one storey with small roofs. Five clearly recognisable places stand side by side on one ground line, each exactly centred in its own fifth of the width, in this order from left to right: (1) a tall old street lamp next to a small cosy house; (2) a bakery shop front with a big display window full of bread and a striped awning; (3) a little playground with a swing and a slide and one small lamp post; (4) a bus stop shelter with a bench and a small lamp under its roof; (5) a town square clock tower with a big round blank clock face (no numbers). ALL LIGHTS ARE OFF: every lamp, window and the clock face are unlit and dark. It is night but clearly readable: rich deep blue and violet moonlight, soft rim light on every object, never black. No people, no animals, no text, no letters, no numbers, no signs with writing, no logos, no watermark.",
+   "references": []
+  }
+ ]
+}

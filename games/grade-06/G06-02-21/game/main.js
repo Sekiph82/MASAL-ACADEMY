@@ -78,6 +78,7 @@
   };
   const goalText = (S, q) => {
     if (q.id === 'K5') return t('K5.goal.' + q.goal);
+    if (q.kind === 'dark' && S.step === 'build' && S.cfg.spot) return `${t(q.id + '.goal')} ${t('dark.go')}`;
     if (q.kind === 'exam') {
       if (!q.fixed) return t('exam.goal.' + q.goal);
       const fixed = q.fixed.prop === 'len' ? t('exam.fixed.len', { n: q.fixed.value }) : t(`exam.fixed.${q.fixed.prop}.${q.fixed.value}`);
@@ -89,7 +90,7 @@
   function feedbackText(q, res, cfg) {
     if (q.kind === 'dark') {
       const key = q.fault || q.goal;
-      if (res.ok) return t('dark.ok.' + key);
+      if (res.ok) return `${t('dark.ok.' + key)} ${t('dark.fun.' + q.id)}`;
       return t('dark.no.' + (q.id === 'K5' ? q.goal : cfg.spot));
     }
     if (q.kind === 'exam') return res.ok ? t('exam.ok') : t('exam.bad', { why: res.wrong.map((k) => t(`exam.why.${k}.${q.goal}`)).join(' ') });
@@ -134,6 +135,7 @@
   const darkness = (b) => (0.84 * (1 - b)).toFixed(3);
 
   function drawScene(S, q) {
+    if (q.kind === 'dark') { $('scene').replaceChildren(town(S, q)); return; }
     const L = sceneLight(S, q), res = S.step === 'result' ? S.res : null;
     const box = h('div', { class: `room s-${q.scene} ${res ? (res.ok ? 'good' : 'bad') : ''}`, 'data-ga-world-surface': true });
     box.style.setProperty('--dark', L.on ? darkness(L.b) : '0.780');
@@ -337,20 +339,74 @@
     return h('div', { class: 'board exam' }, track, h('div', { class: 'cols' }, cols));
   }
 
-  // Karanlık Şehir: büyük devre çizimi; onarılacak yer çizimin üstünden, değişiklik alttaki düğmelerden seçilir.
+  // Karanlık Şehir sokağı: beş tanınır yer yan yana. Onarılan yerin ışığı yanar ve sonraki işlerde de yanık kalır.
+  const PLACES = [ // [sol %, sağ %, oyuncu, oyuncunun yeri %, hareket]
+    [0, 21.5, 'catCheer', 15.5, 'dance'], [21.5, 41, 'bakerHappy', 36, 'peek'], [41, 61, 'puppHappy', 46.5, 'swing'], [61, 80, 'fisherThumb', 71, 'peek'], [80, 100, 'catGlasses', 82, 'dance'],
+  ];
+  const toon = (who, x, move) => { const e = sprite(who, move); e.classList.replace('sprite', 'toon'); e.style.left = `${x}%`; return e; };
+  function town(S, q) {
+    const view = R.darkView(S), res = S.step === 'result' ? S.res : null;
+    const box = h('div', { class: 'room town', 'data-ga-world-surface': true });
+    const art = h('div', { class: 'street-art' });
+    PLACES.forEach(([from, to, who, x, move], i) => {
+      const id = 'K' + (i + 1), now = q.id === id, done = S.records.some((r) => r.id === id);
+      const glow = done ? 1 : now && view.lit ? 0.25 + 0.75 * view.b : 0;
+      // Sırası gelen yerde sahibi karanlıkta bekler: nerenin onarılacağı buradan anlaşılır.
+      if (!glow) { if (now) art.append(toon(who, x, 'peek waiting')); return; }
+      const fresh = now && res?.ok;
+      const mask = `linear-gradient(90deg, transparent ${from - 2}%, #000 ${from + 1}%, #000 ${to - 1}%, transparent ${to + 2}%)`;
+      art.append(h('i', { class: `glow ${fresh ? 'fresh' : ''}`, 'data-place': id, style: `opacity:${glow.toFixed(2)};-webkit-mask-image:${mask};mask-image:${mask}` }));
+      if (done || fresh) art.append(toon(who, x, move));
+    });
+    box.append(art);
+    return box;
+  }
+
+  // Karanlık Şehir: büyük devre çizimi. Parçaya dokunulup şalter indirilir ya da parça parmakla onarılır (o da şalteri indirir).
   function darkBoard(S, q) {
     const D = window.DARK_VIEW, build = S.step === 'build';
-    const art = h('div', { class: 'dart' }, D.drawing(R.darkView(S)));
+    const view = { ...R.darkView(S), names: q.id === 'K5' ? null : Object.fromEntries(R.SPOTS.map((id) => [id, t('dark.spot.' + id)])) };
+    const art = h('div', { class: 'dart' }, D.drawing(view));
     if (q.id !== 'K5') for (const id of R.SPOTS) {
-      const [x, y] = D.SPOTS[id], sel = S.cfg.spot === id;
-      const attrs = { style: `left:${(100 * x) / D.W}%;top:${(100 * y) / D.H}%`, 'aria-label': t('dark.spot.' + id), 'aria-pressed': String(sel) };
-      art.append(build ? act('spot-' + id, `dspot ${sel ? 'sel' : ''}`, attrs, h('span', {}, t('dark.spot.' + id)))
-        : h('i', { class: `dspot ${sel ? 'sel' : ''}`, style: attrs.style }, h('span', {}, t('dark.spot.' + id))));
+      const [x, y, w, ht] = D.SPOTS[id], sel = S.cfg.spot === id;
+      const attrs = { style: `left:${(100 * x) / D.W}%;top:${(100 * y) / D.H}%;width:${(100 * w) / D.W}%;height:${(100 * ht) / D.H}%`, 'aria-label': t('dark.spot.' + id), 'aria-pressed': String(sel) };
+      const spot = build ? act('spot-' + id, `dspot ${sel ? 'sel' : ''}`, attrs) : h('i', { class: `dspot ${sel ? 'sel' : ''}`, style: attrs.style });
+      if (build) mend(spot, id, art, view);
+      art.append(spot);
     }
     const opts = q.id === 'K5' ? h('div', { class: 'dopts' }, q.rack.map((o) => (build
       ? act('spot-' + o, `pick ${S.cfg.spot === o ? 'sel' : ''}`, { 'aria-pressed': String(S.cfg.spot === o) }, t('dark.opt.' + o))
       : h('div', { class: `pick ${S.cfg.spot === o ? 'sel' : 'off'}` }, t('dark.opt.' + o))))) : null;
-    return h('div', { class: 'board dark' }, art, opts);
+    // Açılışta ne yapılacağı tek satırda; seçimden sonra satır seçimi söyler, sıradaki hareket şalterdir.
+    const first = build && S.cfg.spot === null;
+    const how = q.id === 'K5' ? null : first
+      ? h('p', { class: 'how', 'data-ga-prompt': 'spot', 'data-ga-label-for': 'spot-lamp' }, t('dark.how'))
+      : h('p', { class: 'how', 'data-ga-confirmed': `spot-${S.cfg.spot}` }, build ? t('dark.chosen', { part: t('dark.spot.' + S.cfg.spot) }) : t('dark.how'));
+    return h('div', { class: 'board dark' }, how, art, opts);
+  }
+
+  // El hareketi: parçayı tutup sürüklemek onu onarır gibi oynatır; bırakınca şalter iner ve sonuç görülür.
+  function mend(button, id, art, view) {
+    button.addEventListener('pointerdown', (e) => {
+      const x0 = e.clientX, y0 = e.clientY;
+      let far = 0, moved = false;
+      button.setPointerCapture?.(e.pointerId);
+      const move = (ev) => {
+        far = Math.max(far, Math.hypot(ev.clientX - x0, ev.clientY - y0));
+        if (far < 12) return;
+        moved = true;
+        const r = art.getBoundingClientRect(), D = window.DARK_VIEW;
+        const next = D.drawing(view, { spot: id, x: ((ev.clientX - r.left) * D.W) / r.width, y: ((ev.clientY - r.top) * D.H) / r.height, p: Math.min(1, far / 90) });
+        art.querySelector('svg').replaceWith(next);
+      };
+      const up = (ev) => {
+        button.removeEventListener('pointermove', move); button.removeEventListener('pointerup', up); button.removeEventListener('pointercancel', up);
+        if (!moved) return;
+        swallow = true; setTimeout(() => { swallow = false; }, 0);
+        if (ev.type === 'pointerup' && far >= 40) { K.api.step('spot-' + id); K.api.step('switch'); } else render();
+      };
+      button.addEventListener('pointermove', move); button.addEventListener('pointerup', up); button.addEventListener('pointercancel', up);
+    });
   }
 
   function rheostat(S, q) {
@@ -384,7 +440,7 @@
     }
     const q = R.task(S), ready = R.ready(S);
     return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch'))
-      : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t(q.predict && R.built(S) ? 'ui.wait.guess' : 'ui.wait.' + q.kind));
+      : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t(q.predict && R.built(S) ? 'ui.wait.guess' : q.id === 'K5' ? 'ui.wait.bridge' : 'ui.wait.' + q.kind));
   }
   // Şalterden önce tahmin: devre hazır olunca şalterin yanında sorulur.
   function predictCard(S, q) {
@@ -501,9 +557,8 @@
 
   const meter = (b) => h('span', { class: 'meter', 'aria-label': `${t('ui.light')}: ${Math.round(b * 5)}/5` }, Array.from({ length: 5 }, (_, i) => h('i', { class: b * 5 > i + 0.3 ? 'full' : '' })));
   function notebook(S) {
-    const items = S.notes.slice().reverse().map((n) => {
+    const items = S.notes.filter((n) => !n.fault).reverse().map((n) => {
       const q = S.tasks.find((x) => x.id === n.id);
-      if (n.fault) return h('li', {}, `${t('ui.dark.banner')}: ${t('dark.note.' + n.fault)}`);
       if (n.slots) {
         if (q.kind === 'order') return h('li', {}, t('T8.note'));
         return h('li', { class: 'data' }, h('span', {}, t('T3.note')), h('div', {}, n.slots
@@ -515,7 +570,6 @@
     // Vardiya bitince defterin yerini özet kartı alır. Son işte defter kapalıdır.
     if (S.step === 'done') { $('notebook').replaceChildren(); return; }
     if (R.task(S).solo) { $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), h('div', { class: 'none' }, h('p', {}, t('ui.solo')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
-    if (R.task(S).kind === 'dark') { $('notebook').replaceChildren(h('h2', {}, t('ui.dark.banner')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.dark.note')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
     $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.empty')), h('p', { class: 'safety' }, t('ui.safety'))));
   }
 

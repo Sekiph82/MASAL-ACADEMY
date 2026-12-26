@@ -187,7 +187,8 @@ describe('Karanlık Şehir (hatırlatma)', () => {
         if (a.correct) { right++; expect(R.darkView(S)).toMatchObject({ lit: true, gap: null, loose: false, open: false, same: false }); }
         else { expect(a.errorCode).toBe(k === 'K5' ? 'E_COUNT' : 'E_SPOT'); if (k !== 'K5') expect(R.darkView(S).lit).toBe(false); }
       }
-      expect(right, `${seed} ${k}`).toBe(1);
+      // Yanlış uca takılı tel, telden de pil ucundan da onarılır.
+      expect(right, `${seed} ${k}`).toBe(q.fault === 'same' ? 2 : 1);
     }
     expect([...faults].sort()).toEqual(['empty', 'flip', 'lamp', 'same', 'sw', 'w1', 'w2']);
     expect(goals.size).toBe(3);

@@ -38,8 +38,12 @@ sheet.save(OUT / 'cast.webp', quality=88, method=6)
 keyed('cast3.png').save(OUT / 'cast3.webp', quality=88, method=6)
 Image.open(D / 'street.png').convert('RGB').resize((1280, 854)).save(OUT / 'street.webp', quality=82, method=6)
 
+# Karanlık Şehir: aynı yerleşimli gece ve ışıklı sokak; yalnız yapıların olduğu şerit kesilir.
+for n in ['night', 'lit']:
+    Image.open(D / f'town2-{n}.png').convert('RGB').crop((0, 400, 1536, 860)).save(OUT / f'town-{n}.webp', quality=80, method=6)
+
 manifest = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8'))
 manifest['assets'] = [a for a in manifest['assets'] if a['path'].startswith('style-flat-vector/')]
-for n, src in [('bedroom', 'scenes'), ('theatre', 'scenes'), ('bakery', 'scenes'), ('boat', 'scenes'), ('bench', 'bench'), ('cast', 'cast2'), ('cast3', 'cast3'), ('street', 'street')]:
+for n, src in [('bedroom', 'scenes'), ('theatre', 'scenes'), ('bakery', 'scenes'), ('boat', 'scenes'), ('bench', 'bench'), ('cast', 'cast2'), ('cast3', 'cast3'), ('street', 'street'), ('town-night', 'town2-night'), ('town-lit', 'town2-lit')]:
     manifest['assets'].append({'path': f'{n}.webp', 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / f'{n}.webp').read_bytes()).hexdigest(), 'at': '2026-12-26'}})
 (OUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

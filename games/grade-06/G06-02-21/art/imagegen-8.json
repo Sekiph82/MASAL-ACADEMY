@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "town2-lit.png",
+   "prompt": "Edit the reference image. Keep EXACTLY the same composition, camera, size, every building, object and position, pixel for pixel; change only the lighting: now every lamp is switched on with a warm golden glow (the short street lamp and the small house window and door light, the bakery display window glowing warmly, the playground lamp post lighting the swing and slide, the lamp inside the bus stop shelter, the big round face of the clock house glowing warm cream, still with no numbers and no hands). Warm pools of light on the pavement under each place. The sky, moon and stars stay the same night blue. No people, no animals, no text, no letters, no numbers, no signs, no logos, no watermark.",
+   "references": [
+    "games/grade-06/G06-02-21/art/drafts/town2-night.png"
+   ]
+  }
+ ]
+}
