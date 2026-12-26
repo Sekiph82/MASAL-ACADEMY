@@ -3,8 +3,29 @@
 ## Sayı: dürüst durum
 - **Şimdi oynanabilir: 8 iş** (L01): 7 kurma işi ve 1 fuar işi (5 ziyaretçi). Ayrıca 7 stand yerleştirme adımı ayrı iş sayılmadı.
 - **Planlı toplam: 109 farklı karar** (8 yazılı + 101 yalnız başlık düzeyinde). Planlı satırlar henüz tasarlanıp sınanmadı.
-- Proje hedefi 150–200 (165 özgün + 15–20 MEB). **Bu hedefe bu tasarımla ulaşılmıyor.** Kazanım tek (BTY.6.1.1, 4 ders saati); daha fazlasını ad/sayı değiştirerek üretmek dürüst olmaz.
+- Proje hedefi 150–200 (165 özgün + 15–20 MEB). **Farklı karar sayısı bu hedefe ulaşmıyor**; aşağıdaki tekrar önerisi ayrı sayılır. Kazanım tek (BTY.6.1.1, 4 ders saati); daha fazlasını ad/sayı değiştirerek üretmek dürüst olmaz.
 - **MEB yuvası boş** (0 soru): yayımlanmış soru bulunamadı; uydurulmadı.
+
+## Tekrar önerisi (yapılmadı; erken incelemeden sonra karar verilir)
+Sahip kuralı (docs/GOREV_HEDEFI.md, "Tekrar kuralı"): benzer görevler sayıyı 180 e doğru doldurabilir, ama yalnız **aynı seviyede art arda** ve seviye kazanılana dek. Her tekrar aynı beceriyi yeni nesne ve durumla çalıştırır, doğru cevabın yeri değişir, yardım her seferinde azalır; aynı soru tekrarlanmaz. Kazanım yardımsız çözmektir; bilen çocuk tekrarları atlar; kazanılmış seviye sonraki seviyelere dağıtılmaz. Tekrar görevi farklı görev sayısına eklenmez.
+
+| Seviye | Farklı görev | Önerilen tekrar | Toplam |
+|---|---|---|---|
+| L01 | 8 | 6 | 14 |
+| L02 | 10 | 8 | 18 |
+| L03 | 10 | 8 | 18 |
+| L04 | 8 | 6 | 14 |
+| L05 | 9 | 7 | 16 |
+| L06 | 8 | 4 | 12 |
+| L07 | 11 | 6 | 17 |
+| L08 | 10 | 6 | 16 |
+| L09 | 8 | 5 | 13 |
+| L10 | 8 | 6 | 14 |
+| L11 | 10 | 6 | 16 |
+| L12 | 10 | 3 | 13 |
+| **Toplam** | **110** | **71** | **181** |
+
+MEB yuvası boş (0). Öneriyle 181 görev olur; 150–200 aralığındadır, ama 71 tanesi tekrardır ve hiçbiri yazılmadı.
 
 ## L01 İlk buluşlar (yazılmış ve oynanabilir)
 | İş | Aşama | Yeni karar | Tipik yanlış → neden (hata) → onarım |
