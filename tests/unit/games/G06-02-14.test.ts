@@ -514,37 +514,40 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     'rastgele çift': (_, r) => [r() < 0.25 ? [] : [BASIC[Math.floor(r() * 3)]!], r() < 0.5 ? 'lamp' : 'glass'],
   };
   const answer = (s: any, lit: string[], why: string) => { BASIC.forEach((c, i) => { if (lit.includes(c)) act(s, `plank-${i}`); }); if (!lit.length) act(s, 'plank-none'); act(s, `gap-${why}`); act(s, 'submit'); };
-  // Bir deneme = bölümün bir turu; tutmazsa yeni tur.
+  // Yalnız kaçırılan geçit geri gelir; ölçü, bölüm bitene kadar kalas geçitlerine verilen cevap sayısıdır.
   const rounds = (bot: (typeof bots)[string], seed: number, max: number) => {
-    const s = at(3, seed), rnd = prng(seed * 13 + 1); let gates = 0, hit = 0;
-    for (let g = 0; g < 2000; g++) {
-      if (s.step === 'report') return { round: s.round, gates, hit };
-      if (s.step === 'round') { if (s.round >= max) break; act(s, 'more'); continue; }
+    const s = at(3, seed), rnd = prng(seed * 13 + 1); let answers = 0, gates = 0, hit = 0;
+    for (let g = 0; g < 400; g++) {
+      if (s.step === 'report') return { passed: true, answers, gates, hit };
       if (s.step === 'gate' && R.task(s).kind === 'prism') {
-        const t = R.task(s), fresh = !t.retest || !t.slip, [lit, why] = bot(t, rnd); answer(s, lit, why);
-        const ok = s.step === 'crossed'; if (fresh) { gates++; if (ok) hit++; } continue;
+        if (answers >= max) break;
+        const fresh = !R.task(s).retest, [lit, why] = bot(R.task(s), rnd); answer(s, lit, why); answers++;
+        if (fresh) { gates++; if (s.step === 'crossed') hit++; } continue;
       }
       act(s, R.expected(s));
     }
-    return { round: 0, gates, hit };
+    return { passed: false, answers, gates, hit };
   };
-  it('ezberci oyuncu transfer bölümünü altı turda bile nadiren geçer; tek geçitte şansı 4’te 1 dolayındadır', () => {
+  it('ezberci oyuncu transfer bölümünü az cevapta geçemez; tek geçitte şansı 4’te 1 dolayındadır', () => {
     const out: Record<string, any> = {};
     for (const [name, bot] of Object.entries(bots)) {
-      let g = 0, h = 0; const win = [0, 0, 0];
-      for (let seed = 1; seed <= 600; seed++) { const r = rounds(bot, seed, 6); g += r.gates; h += r.hit; if (r.round) [1, 3, 6].forEach((n, i) => { if (r.round <= n) win[i]!++; }); }
-      out[name] = { 'geçit ilk deneme %': +((100 * h) / g).toFixed(1), 'bölüm 1 turda %': win[0]! / 6, '3 turda %': win[1]! / 6, '6 turda %': win[2]! / 6 };
+      let gates = 0, hit = 0; const win = [0, 0, 0];
+      for (let seed = 1; seed <= 600; seed++) { const r = rounds(bot, seed, 24); gates += r.gates; hit += r.hit; if (r.passed) [5, 8, 24].forEach((n, i) => { if (r.answers <= n) win[i]!++; }); }
+      out[name] = { 'geçit ilk deneme %': +((100 * hit) / gates).toFixed(1), '5 cevapta %': +(win[0]! / 6).toFixed(1), '8 cevapta %': +(win[1]! / 6).toFixed(1), '24 cevapta %': +(win[2]! / 6).toFixed(1) };
     }
     console.log('transfer ezberci sayıları:', JSON.stringify(out));
-    for (const [name, r] of Object.entries(out)) { expect(r['6 turda %'], name).toBeLessThanOrEqual(10); }
+    for (const [name, r] of Object.entries(out)) { expect(r['geçit ilk deneme %'], name).toBeLessThanOrEqual(40); expect(r['8 cevapta %'], name).toBeLessThanOrEqual(10); }
   }, 120_000);
-  it('yeni deneme ve yeni tur yeni durum getirir', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const s = play(at(3, seed), (x) => x.step === 'gate'), before = R.task(s).cas, round1 = s.tasks.filter((t: any) => t.cas).map((t: any) => t.cas);
-      answer(s, BASIC, 'prism'); act(s, 'retry'); expect(R.task(s).cas).not.toBe(before);
-      play(s, (x) => x.step === 'round'); act(s, 'more');
-      const next = s.tasks.slice(-5).filter((t: any) => t.cas).map((t: any) => t.cas);
-      expect(new Set(next).size).toBe(3); expect(next).toContain(R.CASES.find((c: string) => !round1.includes(c)));
+  it('kaçırılan geçit tek başına benzeriyle döner; temiz geçitler biter; iki yanılgıda iki temiz çözüm gerekir', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const s = play(at(3, seed), (x) => x.step === 'gate'), ti = s.ti, first = R.task(s);
+      const wrong = () => { const t = R.task(s), lit = BASIC.filter((c) => !R.passes(t.lamp, t.filters).includes(c)); answer(s, lit, 'lamp'); expect(s.step).toBe('missed'); act(s, 'retry'); };
+      wrong(); expect(R.task(s)).toMatchObject({ cas: first.cas, again: true, slip: false }); expect(R.task(s).key).not.toBe(first.key); expect(R.task(s).owe).toBe(false);
+      wrong(); expect(R.task(s).owe).toBe(true);
+      const solveOne = () => { while (s.step !== 'crossed') act(s, R.expected(s)); act(s, 'run'); };
+      solveOne(); expect(s.ti).toBe(ti); expect(R.task(s).cas).toBe(first.cas); solveOne(); expect(s.ti).toBe(ti + 1);
+      play(s, (x) => x.step === 'report' || x.step === 'round');
+      expect(s.step).toBe('report'); expect(s.tasks).toHaveLength(5); expect(s.report).toMatchObject({ first: 4, total: 5, clean: 5 }); expect(s.mastered['G06-02-14-L04']).toBeUndefined();
     }
   }, 60_000);
   it('eski sürüm kaydında açılan bölümler ve ustalık korunur; yarım iş baştan başlar', () => {

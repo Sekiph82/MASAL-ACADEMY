@@ -22,7 +22,7 @@
     { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['rays', { intro: 'rays' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
     { id: G + 2, phase: 'guided', hints: 3, plan: [['lamp', {}], ['path', { rows: 3 }], ['prism', { intro: 'prism', coach: true }], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }], ['sign', { intro: 'sign', coach: true }]] },
     { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['prism', { mode: 'choose' }], ['rays', { reverse: true }]] },
-    { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 5, plan: [['prism', { mode: 'double', intro: 'four' }], ['path', { rows: 3, sneak: true }], ['prism', { mode: 'double' }], ['ice', { colored: true }], ['prism', { mode: 'double' }]] },
+    { id: G + 4, phase: 'transfer', hints: 1, strict: true, single: true, need: 5, plan: [['prism', { mode: 'double', intro: 'four' }], ['path', { rows: 3, sneak: true }], ['prism', { mode: 'double' }], ['ice', { colored: true }], ['prism', { mode: 'double' }]] },
   ];
   const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_WHITE: G + 2, E_PRISM_ADDS: G + 2, E_FILTER: G + 2, E_WHERE: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
@@ -209,6 +209,7 @@
   // öbürlerinde seçimler silinir ve taşların yeri karışır.
   function back(s) {
     const t = task(s); s.step = 'gate'; s.result = null;
+    if (level(s).single) { const miss = (t.miss || 0) + 1; s.tasks[s.ti] = { ...similar(s, t), miss, owe: miss > 1 }; return; }
     if (level(s).strict) { const o = t.opt.cas ? { ...t.opt, cas: pick(s, CASES.filter((c) => c !== t.opt.cas)) } : t.opt; s.tasks[s.ti] = { ...build(s, t.kind, o, true), slip: true }; return; }
     if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r] = shuffle(s, t.rows[r]); } // geçilen sıralar kalır
     else if (ROWS.includes(t.kind)) t.picks = t.picks.map(() => null);
@@ -217,13 +218,16 @@
     else { t.choice = null; if (t.stones) t.stones = shuffle(s, t.stones); if (t.kind !== 'prism') t.options = shuffle(s, t.options); }
     t.id = `${t.id.split('~')[0]}~${t.tries}`; t.fail = null;
   }
+  // Aktarma bölümü: yalnız kaçırılan geçit, aynı durumun yeni renkli benzeriyle geri gelir; temiz geçitler biter.
+  // Aynı yerde ikinci kez yanılana üst üste iki temiz çözüm gerekir: deneyerek geçilmesin.
+  function similar(s, t) { let next; do next = build(s, t.kind, t.opt, true); while (next.key === t.key); return { ...next, again: true }; }
   function tally(s) {
     // Rapor bütün turları sayar (hata sonrası temiz tur ustalık vermez); geçiş şartı yalnız son tura bakar.
     const lv = level(s), list = s.tasks, round = lv.strict ? s.tasks.slice(-lv.plan.length) : s.tasks;
     const count = {}; for (const e of s.errs) count[ERROR_TO_LEVEL[e]] = (count[ERROR_TO_LEVEL[e]] || 0) + 1;
     const repair = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null;
     // Rapor notu ile "Tekrar çalış" düğmesi aynı bölümü göstersin.
-    return { total: list.length, first: list.filter((t) => !t.slip && !t.hinted).length, clean: round.filter((t) => !t.slip).length, of: round.length, need: lv.need || 0, repair, code: s.errs.find((e) => ERROR_TO_LEVEL[e] === repair) || null };
+    return { total: list.length, first: list.filter((t) => !t.slip && !t.hinted && !t.again).length, clean: round.filter((t) => !t.slip).length, of: round.length, need: lv.need || 0, repair, code: s.errs.find((e) => ERROR_TO_LEVEL[e] === repair) || null };
   }
   function finish(s) {
     const lv = level(s), r = tally(s);
@@ -297,7 +301,7 @@
     else if (k === 'submit') light(s);
     else if (k === 'hint') { t.hinted += 1; ev(s, 'hint_used', { taskId: t.id, hintLevel: t.hinted }); }
     else if (k === 'retry') back(s);
-    else if (k === 'run') { s.result = null; if (s.ti + 1 >= s.tasks.length) finish(s); else { s.ti += 1; s.step = task(s).intro ? 'intro' : 'gate'; s.intro = 0; } }
+    else if (k === 'run') { s.result = null; if (t.owe && !t.slip) { s.tasks[s.ti] = { ...similar(s, t), miss: t.miss, owe: false }; s.step = 'gate'; } else if (s.ti + 1 >= s.tasks.length) finish(s); else { s.ti += 1; s.step = task(s).intro ? 'intro' : 'gate'; s.intro = 0; } }
     else if (k === 'stop') s.step = 'stopped';
     else if (k === 'more') { s.round += 1; s.report = null; addRound(s); s.ti += 1; s.step = 'gate'; }
     else begin(s, k === 'onward' ? s.li + 1 : k === 'again' ? s.li : k === 'repair' ? LEVELS.findIndex((l) => l.id === s.report.repair) : +x);

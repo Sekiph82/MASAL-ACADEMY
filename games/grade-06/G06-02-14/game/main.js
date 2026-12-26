@@ -262,10 +262,10 @@
       if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
       if (!(r.ok && k.sneak) && !R.ROWS.includes(k.kind)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
-      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns }));
+      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && k.owe) el(b, 'p', 'gain', t('ok.owe'));
       const strict = R.level(S).strict;
       if (r.ok && k.kind === 'path' && (world || k.sneak)) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
-      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
+      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
     if (S.step === 'report' || S.step === 'round') {
@@ -288,7 +288,7 @@
     queued = false; if (busy !== 'run') flags.replaceChildren(); const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
     document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'prism'].includes(S.tasks[S.ti].kind));
-    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: uc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
+    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: lc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S); fireworks(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
@@ -344,11 +344,11 @@
     const lamp = runLamp(); if (!lit) return;
     seeds += 1; if (lamp !== 'beyaz') (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); $('seeds').textContent = `✦ ${seeds}`; sound?.gem(seeds); save();
   }
-  // Neden tek cümleyle ve her çiçek rengi için bir kez söylenir (kayda geçer): parlayan ya da kara kalan.
+  // Seçilen çiçeğin sonucu nedeniyle birlikte söylenir: parlayan da kara kalan da.
   function onReveal(list) {
-    const lamp = runLamp(), told = (K.S.told ||= []), f = list.slice().sort((a, b) => b.mine - a.mine).find((x) => !told.includes(x.c + x.lit)); if (!f) return;
-    told.push(f.c + f.lit); save();
-    say(t(f.lit ? 'flower.lit' : f.c === 'siyah' ? 'flower.black' : 'flower.dark', { Surface: uc(f.c), lamp: lc(lamp), got: f.lit ? lc(R.nameOf(R.look(f.c, lamp))) : '' }), true);
+    const lamp = runLamp(), f = list.find((x) => x.mine); if (!f) return;
+    const key = !f.lit ? (f.c === 'siyah' ? 'black' : 'dark') : f.c === 'beyaz' ? 'white' : lamp === 'beyaz' ? 'sun' : 'lit';
+    say(t('flower.' + key, { Surface: uc(f.c), surface: lc(f.c), lamp: lc(lamp) }), true);
   }
   // Çiçek adları: karanlıkta rengini etiketten bilir, dokununca Pırıl o şeride geçer. Yalnız sıradaki sıra yazılır.
   const flags = el(document.body, 'div'); flags.id = 'flags';
@@ -359,11 +359,11 @@
     for (const f of list) {
       let b = flags.querySelector(`[data-key="${f.key}"]`); if (!b) { b = el(flags, 'button', 'flag'); b.type = 'button'; b.dataset.key = f.key; b.dataset.lane = f.x; }
       const text = t(f.shown ? (f.lit ? 'flower.tag.lit' : 'flower.tag.dark') : 'flower.tag', { color: uc(f.c) }); if (b.textContent !== text) b.textContent = text;
-      b.classList.toggle('on', !!(f.shown && f.lit));
+      b.classList.toggle('on', !!(f.shown && f.lit)); b.classList.toggle('mine', !!f.mine);
       tags.push([b, f]);
     }
     // Üç etiket yan yana ve üst üste binmeden, çiçeklerin üstünde durur.
-    let x = mid - (tags.reduce((n, [b]) => n + b.offsetWidth + 14, -14)) / 2;
+    const wide = tags.reduce((n, [b]) => n + b.offsetWidth + 14, -14); let x = Math.max(8, Math.min(innerWidth - wide - 8, mid - wide / 2)); // etiket ekrandan taşmaz
     const top = Math.max($('goal').offsetTop + $('goal').offsetHeight + 62, Math.min(innerHeight - 60, Math.min(...tags.map(([, f]) => f.sy)) - 52));
     for (const [b] of tags) { Object.assign(b.style, { left: `${x}px`, top: `${top}px` }); x += b.offsetWidth + 14; }
   }
@@ -444,7 +444,7 @@
   // Koşarken sürükle: şerit değiştir; dokun: zıpla.
   let drag = null; const stage = $('world');
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, moved: 0 }; });
-  flags.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-lane]'); if (b && world) world.steerTo(+b.dataset.lane); });
+  flags.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-lane]'); if (b && world) world.choose(b.dataset.key); });
   addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 10 / innerWidth); });
   addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });

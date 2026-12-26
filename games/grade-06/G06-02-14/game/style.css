@@ -138,3 +138,4 @@ body.side[data-kind=prism] #dock{width:300px}body.side .choices.glasses{grid-tem
 /* Koşu çiçeği adları: dokununca o şeride geçilir. */
 .flag{position:fixed;z-index:6;min-width:96px;min-height:48px;padding:4px 12px;border:2px solid #ffffffaa;border-radius:14px;background:#14102bd9;color:#fff;font:inherit;font-weight:700;touch-action:none;white-space:nowrap}
 .flag.on{border-color:#ffe95a;background:#2b2450}
+.flag.mine{border-width:4px}

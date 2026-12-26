@@ -300,43 +300,55 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
   // Koşu karanlık geçittir: yalnız Pırıl'ın feneri yanar. Her sırada üç şeritte birer çiçek durur; adı etiketinde yazar.
   // Fener ışığının konisi dışındaki çiçek karanlıktır. Koniye giren, taşlarla aynı kurala (R.seen) göre parlar ya da kara kalır.
   // Parlayacağı önceden bilip şeridine geçen onu toplar; engel ve ceza yok.
-  const FLOWER_LIGHT = 12, FLOWER_SIZE = 1.45, RUN_HERO = .72, BASIC_TONES = ['kirmizi', 'yesil', 'mavi'];
+  const RUN_NIGHT = .84, FLOWER_LIGHT = 12, FLOWER_SIZE = 1.45, RUN_HERO = .72, BASIC_TONES = ['kirmizi', 'yesil', 'mavi'];
   const cone = new Mesh(new ConeGeometry(3.2, 1, 28, 1, true).translate(0, -.5, 0).rotateX(-Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, opacity: .14 }));
   cone.visible = false; cone.frustumCulled = false; scene.add(cone);
   let flowers = [];
   const clearFlowers = () => { flowers.forEach((o) => scene.remove(o)); flowers = []; cone.visible = false; };
   function plant(from, to, seed, lamp) {
     const others = BASIC_TONES.filter((c) => c !== lamp).concat('siyah');
-    for (let s = from + 16, row = 0; s < to - 6 && row < 3; s += 11, row++) {
+    const first = from + 10, rows = clamp(Math.floor((to - 4 - first) / 9) + 1, 2, 3), gap = Math.min(11, (to - 4 - first) / (rows - 1));
+    for (let row = 0; row < rows; row++) {
+      const s = first + row * gap;
       // Beyaz fenerde yalnız siyah kara kalır: her sırada bir parlayan, iki siyah çiçek vardır.
       const white = lamp === 'beyaz', lane = (seed + row * 2) % 3, good = white ? [...BASIC_TONES, 'beyaz'][(seed + row) % 4] : (seed + row) % 2 ? 'beyaz' : lamp;
       for (let l = 0, k = 0; l < 3; l++) {
         const c = l === lane ? good : white ? 'siyah' : others[(seed + row + k++) % 3], o = gates.flower(c, lamp);
-        surface(s, LANES[l], o.position); o.scale.setScalar(FLOWER_SIZE); Object.assign(o.userData, { s, x: LANES[l], row, key: row + '-' + l, shown: false, taken: false }); o.visible = true; o.userData.off.visible = false; o.userData.dark.visible = true; scene.add(o); flowers.push(o);
+        surface(s, LANES[l], o.position); o.scale.setScalar(FLOWER_SIZE); Object.assign(o.userData, { s, x: LANES[l], row, key: row + '-' + l, shown: false, taken: false, mine: false }); o.visible = true; o.userData.off.visible = false; o.userData.dark.visible = true; scene.add(o); flowers.push(o);
       }
     }
   }
-  function bloom(lit) {
+  // Parlama ya da karalık, Pırıl şeridini seçmeden görünmez: seçimle sıranın üçü birden açılır, yalnız seçilen toplanır.
+  const WAIT = 8;
+  const nextFlower = () => flowers.find((o) => o.userData.s > run.s && !o.userData.shown)?.userData;
+  function choose(key) {
+    const pick = nextFlower() && flowers.find((o) => o.userData.key === key)?.userData;
+    if (!leg || !pick || pick.row !== nextFlower().row || flowers.some((o) => o.userData.shown && o.userData.s > run.s)) return;
+    pick.mine = true; run.target = pick.x;
     const fresh = [];
+    for (const o of flowers) { const u = o.userData; if (u.row !== pick.row) continue; u.shown = true; u.lit = window.GAME_RULES.seen(u.c, api.runLamp); if (u.lit) { u.dark.visible = false; u.on.visible = true; } fresh.push({ c: u.c, lit: u.lit, mine: u.mine }); }
+    api.onReveal?.(fresh);
+  }
+  function bloom() {
     for (const o of flowers) {
       const u = o.userData;
-      if (!u.shown && u.s - run.s < FLOWER_LIGHT) { u.shown = true; u.lit = lit(u.c); if (u.lit) { u.dark.visible = false; u.on.visible = true; } fresh.push({ c: u.c, lit: u.lit, mine: Math.abs(u.x - run.x) < 1.1 }); }
-      if (!u.taken && Math.abs(u.s - run.s) < .9 && Math.abs(u.x - run.x) < 1.1) { u.taken = true; const got = lit(u.c); if (got) o.visible = false; api.onFlower?.(u.c, got); }
+      if (u.s - run.s < 2.4) o.visible = false; // yanından geçilen çiçek ekranı kapatmasın
+      if (u.mine && !u.taken && u.s - run.s < 2.4) { u.taken = true; if (u.lit) o.visible = false; api.onFlower?.(u.c, u.lit); }
     }
-    if (fresh.length) api.onReveal?.(fresh);
   }
   async function travel(S) {
     show(S); clearFlowers(); const to = edge(gate), SIDE = side(gate); tween = null; Object.assign(run, { height: 0, jumpTime: 0, seconds: 0 }); day(); viewTo = 0;
     if (run.s > to + .5 || to - run.s > 130) place(Math.max(to - 40, START[S.li]));
+    if (to - run.s >= 3 && to - run.s < 28) place(to - 28); // en az iki çiçek sırası
     if (reduced || to - run.s < 3) { place(to, SIDE); view = viewTo = 1; day(); return; }
     run.seconds = 0; run.idle = 0;
     U.lampColor.value.set(...COL(api.runLamp)); cone.material.color.setRGB(...COL(api.runLamp)); cone.material.opacity = api.runLamp === 'beyaz' ? .12 : .22;
-    await animate(.6, (t) => { U.night.value = ease(t); });
+    await animate(.6, (t) => { U.night.value = RUN_NIGHT * ease(t); });
     // Çiçekler karanlık çökünce belirir: gün ışığında kapkara çiçek görünmez.
     plant(run.s, to, S.ti + S.li, api.runLamp); cone.visible = true;
     await new Promise((done) => { leg = { to, x: SIDE, done }; });
     viewTo = 1; clearFlowers();
-    if (gate.task.kind === 'prism') await dusk('beyaz', DUSK); else await animate(.6, (t) => { U.night.value = 1 - ease(t); });
+    if (gate.task.kind === 'prism') await dusk('beyaz', DUSK); else await animate(.6, (t) => { U.night.value = RUN_NIGHT * (1 - ease(t)); });
     await wait(.3);
   }
   // Prizma geçidi akşamdır: ışınlar okunur.
@@ -487,11 +499,11 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     if (lite && !leg && !tween && (odd = !odd)) return; prev = now; clock += reduced ? dt * .35 : dt;
     if (leg) {
       // Çiçek sırası beklerken koşu yavaşlar: renge bakıp şerit seçmeye zaman kalır.
-      const rem = leg.to - run.s, top = Math.min(speedAt(run.seconds + .05), flowers.some((o) => o.userData.s > run.s) ? 4.5 : Infinity), v = Math.min(top, Math.sqrt(2 * 17 * Math.max(0, rem)) + .8), step = Math.min(rem, v * dt);
-      run.s += step; run.seconds += dt * Math.min(1, v / top); run.x += (run.target - run.x) * -Math.expm1(-9 * dt);
+      const rem = leg.to - run.s, top = Math.min(speedAt(run.seconds + .05), flowers.some((o) => o.userData.s > run.s) ? 4.5 : Infinity), v = Math.min(top, Math.sqrt(2 * 17 * Math.max(0, rem)) + .8), ahead = nextFlower(), step = Math.min(rem, v * dt, ahead ? Math.max(0, ahead.s - WAIT - run.s) : Infinity);
+      run.s += step; run.idle = ahead && !step ? 1 : 0; run.seconds = ahead && !step ? 0 : run.seconds + dt * Math.min(1, v / top); run.x += (run.target - run.x) * -Math.expm1(-9 * dt);
       if (rem < 4) run.target += (leg.x - run.target) * -Math.expm1(-5 * dt);
       if (run.jumpTime) { run.jumpTime = Math.max(0, run.jumpTime - dt); const k = run.jumpTime / flight; run.height = 4 * 1.5 * k * (1 - k); if (!run.jumpTime) run.height = 0; }
-      bloom((c) => window.GAME_RULES.seen(c, api.runLamp));
+      bloom();
       if (rem < .02) { const { done } = leg; leg = null; Object.assign(run, { s: run.s, height: 0, jumpTime: 0, seconds: 0, idle: 1 }); done(); }
     }
     // Şenlikte sevinç zıplaması.
@@ -554,9 +566,9 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     lift = l0; shift = s0; return out;
   }
   const api = {
-    lite, runLamp: 'yesil', paused: false, travel, step, reveal, showRow, replay, flowerSpots: () => flowers.filter((o) => !o.userData.taken && o.userData.s > run.s).map((o) => { const u = o.userData, p = project(b.copy(o.position).add(d.set(0, 2.2 * FLOWER_SIZE + .2, 0))); return { key: u.key, row: u.row, c: u.c, x: u.x, ahead: u.s - run.s, shown: u.shown, lit: u.lit, sx: p.x, sy: p.y }; }),
-    steerTo: (x) => { run.target = x; }, back, settle, show, picks, rects, resize, place,
-    steer: (dx) => { run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
+    lite, runLamp: 'yesil', paused: false, travel, step, reveal, showRow, replay, flowerSpots: () => flowers.filter((o) => !o.userData.taken && o.userData.s > run.s).map((o) => { const u = o.userData, p = project(b.copy(o.position).add(d.set(0, 2.2 * FLOWER_SIZE + .2, 0))); return { key: u.key, row: u.row, c: u.c, x: u.x, ahead: u.s - run.s, mine: u.mine, shown: u.shown, lit: u.lit, sx: p.x, sy: p.y }; }),
+    choose, back, settle, show, picks, rects, resize, place,
+    steer: (dx) => { if (flowers.some((o) => o.userData.s > run.s)) return; run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
     hero: () => heroBox(run.s, run.x), probe, contrast,
     // Denetim için: Pırıl'ı istenen taşa koyar ve o sıranın fenerini seçer.
     perchOn: (r, i, lamp) => { place(stoneAt(r), LANES[i]); U.lampColor.value.set(...COL(lamp)); },
