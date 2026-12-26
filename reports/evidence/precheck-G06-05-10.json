@@ -1,0 +1,209 @@
+{
+  "gameId": "G06-05-10",
+  "date": "2026-12-26T11:29:01.457Z",
+  "seed": 1,
+  "runtimeMs": 78441,
+  "declares3D": true,
+  "viewports": [
+    {
+      "name": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2
+    },
+    {
+      "name": "sm-x810-chrome-ui",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2
+    }
+  ],
+  "solver": {
+    "steps": 503,
+    "finished": "won",
+    "notes": []
+  },
+  "summary": {
+    "PASS": 4,
+    "WARN": 7,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "G06-05-10-L07: yanlış cevap enjekte edilemedi (violate etiketli eylem yok)",
+          "loc": "G06-05-10-L07"
+        },
+        {
+          "msg": "G06-05-10-L14: yanlış cevap enjekte edilemedi (violate etiketli eylem yok)",
+          "loc": "G06-05-10-L14"
+        }
+      ],
+      "data": {
+        "levels": 9
+      }
+    },
+    {
+      "id": 2,
+      "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "G06-05-10-L08: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L08"
+        },
+        {
+          "msg": "G06-05-10-L09: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L09"
+        },
+        {
+          "msg": "G06-05-10-L10: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L10"
+        },
+        {
+          "msg": "G06-05-10-L11: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L11"
+        },
+        {
+          "msg": "G06-05-10-L12: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-05-10-L12"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
+        }
+      ],
+      "data": {
+        "probes": 0,
+        "unsupported": 0,
+        "multiChecks": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı"
+        },
+        {
+          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
+          "loc": "games/grade-06/G06-05-10/game"
+        }
+      ],
+      "data": {
+        "probed": 0,
+        "declared": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "groups": 150,
+        "skipped": 1,
+        "skippedSample": [
+          "G06-05-10-L02:fly-1/fly-2/fly-3/fly-4/fly-5/fly-6/fly-7=-1,-1,-1,-1,-1,-1,-1"
+        ],
+        "measured": 74,
+        "longestRate": 0.081,
+        "shortestRate": 0.081,
+        "contentQa": null
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dokunma hedefleri ≥48 CSS px (her adım türü)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "states": {
+          "sm-x810-landscape": 28,
+          "sm-x810-chrome-ui": 28
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Harita canlandı!\" etiketi #map-btn düğmesini örtüyor",
+          "loc": "son [end]"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Can/kalp/kayıp durumu veya zorlayıcı ödül yok",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 9,
+      "name": "Ses kapatma düğmesi var ve çalışıyor",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğrulandı",
+          "loc": "#mute"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "camera": {
+          "perspective": true,
+          "pitch": 18.36028969028197,
+          "fov": 56
+        },
+        "gltf": [
+          "assets/models/boat-sail-a.glb"
+        ],
+        "meshCount": 139,
+        "top": [
+          "BufferGeometry(Uzak arazi) r=2550.41",
+          "SphereGeometry r=600.00",
+          "BufferGeometry(Akarsu) r=393.06",
+          "BufferGeometry(Akarsu) r=323.26",
+          "BufferGeometry(Arazi) r=215.00",
+          "BufferGeometry(Arazi) r=215.00",
+          "BufferGeometry(Arazi) r=215.00",
+          "BufferGeometry(Arazi) r=215.00"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "phase='exam' seviye yok",
+          "loc": "rules.js LEVELS"
+        }
+      ],
+      "data": {
+        "examLevels": []
+      }
+    }
+  ]
+}

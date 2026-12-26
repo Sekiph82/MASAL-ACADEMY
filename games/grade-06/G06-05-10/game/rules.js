@@ -317,7 +317,7 @@
   // Çizim görevinde ilk yanlışta görev ve hattın kusursuz bölümü kalır; onarılan görev ustalık saymaz (wrongs > 0).
   function repair(S, t) {
     const a = S.ans;
-    if (S.why?.kind === 'source') { a.load = null; a.track = []; } else { a.track = trim(t, a.track); S.fixed = true; }
+    if (S.why?.kind === 'source') { a.load = null; a.track = []; } else { a.track = trim(t, a.track); S.fixed = a.track.length < 5 ? 'bas' : true; }
   }
   // Oynanmış örnek: her dokunuş bir adım gösterir; sonunda bölümün başına dönülür.
   function demoStep(S) {

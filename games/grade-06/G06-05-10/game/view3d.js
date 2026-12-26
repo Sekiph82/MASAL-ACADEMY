@@ -237,7 +237,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function bearing(place) { const [x, z] = L.at(W, place), s = F(place), sea = L.WORLDS[W].seaSide; if (s === 'vadi') return 0.2; if (s === 'delta' || s === 'koy') return (sea > 0 ? 0 : PI) + 0.35; if (s === 'yamac' || s === 'dag') return atan2(land.y(x - 14, z) - land.y(x + 14, z), land.y(x, z - 14) - land.y(x, z + 14)) + 0.55; return s === 'plato' ? -0.7 : 0.6; }
   const cruise = (x, z) => { let h = max(0, land.y(x, z)); const a = vel.yaw; for (const d of [18, 40, 70]) h = max(h, land.y(x - sin(a) * d, z - cos(a) * d) - d * 0.12); return h; };
   function fly(dt) {
-    if (drawing()) { // Alaz kalemin biraz gerisinden gelir: ne hedefi örter ne de hattı etkiler
+    if (drawing() && lastS.ans.track.length) { // Alaz kalemin biraz gerisinden gelir: ne hedefi örter ne de hattı etkiler
       const tr = lastS.ans.track, a = tr[max(0, tr.length - 4)], b = tr.at(-1), k = 1 - Math.exp(-4 * dt), tx = a[0], tz = a[1] + (tr.length < 4 ? L.WORLDS[W].seaSide * 34 : 0);
       pos.x += (tx - pos.x) * k; pos.z += (tz - pos.z) * k; pos.y += (flat(pos.x, pos.z) + 16 - pos.y) * k; if (tr.length > 1) vel.yaw += wrap(atan2(tr.at(-2)[0] - b[0], tr.at(-2)[1] - b[1]) - vel.yaw) * k; vel.turn = 0; vel.speed = 0; wind = '';
       f.bank = damp(f.bank, 0, 4, dt); f.tilt = damp(f.tilt, 0, 4, dt); f.rush = damp(f.rush, 0, 3, dt); f.land = damp(f.land, 0, 3, dt); flapStep(f, dt, { flap: false }, 0.2, 0, 0); hero.position.copy(pos); hero.rotation.set(0, vel.yaw, 0, 'YXZ'); return; }

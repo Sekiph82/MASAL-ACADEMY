@@ -129,7 +129,7 @@ function demoTip() {
 function jobTip() {
   const S = K.S, q = R.cur(S);
   if (S.demo) return demoTip();
-  if (S.fixed && !S.at && lineJob(q) && !R.reached(S, q)) return t('j.repair');
+  if (S.fixed && !S.at && lineJob(q) && !R.reached(S, q)) return t(S.fixed === 'bas' ? 'j.repair.start' : 'j.repair');
   if (S.hint) return t('j.hint.' + q.job);
   if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
   if (lineJob(q) && R.reached(S, q)) return t('j.reached.' + q.job);
@@ -228,7 +228,7 @@ $('listen').onclick = () => { api.step('listen'); };
 let chain = Promise.resolve();
 // Üç boyut yoksa uçuş görüntüsü de yoktur: varış hemen sayılır.
 // Parmakla çizilen hat: görünüm Alaz'ın geçtiği noktaları bildirir, kural hattı uzatır.
-function onTrack(x, z) { const S = K.S, q = R.cur(S), had = R.reached(S, q), some = S.ans.track.length > 1; if (!R.lay(S, x, z)) return false; view.trail(S); if (note) { note = ''; render(); } if (S.wet && wetSaid !== q.id) { wetSaid = q.id; wetUntil = Date.now() + 6000; setTimeout(render, 6100); render(); } if (had !== R.reached(S, q) || some !== S.ans.track.length > 1 || segmentWarn() || S.qi === 0) render(); else if (!$('chart').hidden) drawPaper(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); return true; }
+function onTrack(x, z) { const S = K.S, q = R.cur(S), had = R.reached(S, q), some = S.ans.track.length > 1; if (!R.lay(S, x, z)) return false; view.trail(S); if (note) { note = ''; render(); } if (S.wet && wetSaid !== q.id) { wetSaid = q.id; wetUntil = Date.now() + 6000; setTimeout(() => { if (K.S.step === 'fly') render(); }, 6100); render(); } if (had !== R.reached(S, q) || some !== S.ans.track.length > 1 || segmentWarn() || S.qi === 0) render(); else if (!$('chart').hidden) drawPaper(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); return true; }
 // Yol üstündeki kısa yolculuk: sonuç kartı küçülür, “Atla” düğmesi çıkar.
 function onRide(on) { document.body.classList.toggle('riding', on); $('skipride')?.remove(); if (on) { const b = el(document.body, 'button', '', t('j.skip')); b.type = 'button'; b.id = 'skipride'; b.onclick = () => view.skipRide(); } }
 const land3d = () => { if (!view && K.S.step === 'fly' && R.cur(K.S).job && K.S.at && !R.arrived(K.S)) api.step('arrive'); };

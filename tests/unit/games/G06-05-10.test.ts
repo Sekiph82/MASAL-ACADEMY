@@ -327,10 +327,11 @@ describe('Coğrafya Kâşifi: akarsu boyunca yol', () => {
     return { S, job };
   };
   it('onarım: ilk yanlışta görev ve hattın kusursuz bölümü kalır, onarılan görev ustalık saymaz; ikinci yanlışta görev değişir', () => {
-    for (const id of ['r1', 'r3', 'r5', 'v1', 'v4', 'v7', 'v8']) {
+    for (const id of ['r1', 'r2', 'r3', 'r4', 'r5', 'v1', 'v4', 'v5', 'v7', 'v8']) {
       const { S, job } = lineSetup(id), B = () => 'draw-' + (S.sites.indexOf(job.ends[1]) + 1);
       act(S, B()); act(S, 'check'); expect(S.err, id).toBeTruthy(); const full = S.ans.track.length;
-      act(S, 'next'); expect([R.cur(S).id, S.step, S.fixed], id).toEqual([id, 'fly', true]);
+      act(S, 'next'); expect([R.cur(S).id, S.step], id).toEqual([id, 'fly']);
+      expect(S.fixed, id + ' ileti kalan parçaya uyar').toBe(S.ans.track.length < 5 ? 'bas' : true);
       expect(S.ans.track.length, id).toBeLessThan(full); expect(R.flaw(job.w, S.ans.track, job.build), id).toBeNull(); if (job.job === 'kervan') expect(S.ans.load).toBe(job.ends[0]);
       let k = 0; const copy = JSON.parse(JSON.stringify(S)); while (copy.step === 'fly' && k++ < 60) act(copy, good(copy)); expect([copy.step, copy.err], id + ' onarılabilir').toEqual(['landed', null]); expect(copy.clean, 'onarılan görev temiz sayılmaz').not.toContain(id);
       act(S, B()); act(S, 'check'); if (S.err) { act(S, 'next'); expect(R.cur(S).id, id).not.toBe(id); }

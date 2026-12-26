@@ -731,6 +731,7 @@
  "j.tok.x.liman": "Gemiler yanaşır",
  "j.xetki.no.x.liman": "Burada deniz yok.",
  "j.repair": "Hattı ilk hatalı yerden kestim. Kalan ucundan devam et.",
+ "j.repair.start": "Hat daha başında hatalıydı. Başlangıç noktasından başka bir yöne çiz.",
  "j.tap.far": "Çok uzak: her dokunuş kısa bir parça çeker. Hattın ucuna daha yakın dokun.",
  "j.demo.draw": "{n} numaraya doğru çiziyorum.",
  "act.fix": "Çizgini onar"
