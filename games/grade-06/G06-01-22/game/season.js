@@ -188,18 +188,16 @@
         { k: 'who', p: order.map((s) => s.p), best: a, code: 'E_BALANCE_PICK', show: { type: 'pivots' } }, { k: 'play', n: 2 }] };
     }
 
-    /** Yanlıştan sonra gelen plan hep bozuktur: hiç bakmadan “yaptır”a basmak işi bitirmez. */
-    const retry = (S) => !!S.task?.failed;
-    /** Dört plandan biri sağlamdır: “bozuk yok” da bir cevaptır. */
-    const maybe = (S, flaw) => (!retry(S) && !int(S, 0, 3) ? [] : [flaw]);
+    /** Dört plandan biri sağlamdır (yanlıştan sonra gelen de): “bozuk yok” da bir cevaptır. */
+    const maybe = (S, flaw) => (!int(S, 0, 3) ? [] : [flaw]);
     const anySpot = (S) => pickOne(S, SPOTS), someone = (S) => int(S, 2, 4);
     const tasks = {
       fixSpot: (S) => court(S, 'fixSpot', true, someone(S), anySpot(S), maybe(S, 'spot')),
       fixCount: (S) => court(S, 'fixCount', true, someone(S), anySpot(S), maybe(S, 'count')),
       fixNote: (S) => court(S, 'fixNote', true, someone(S), anySpot(S), maybe(S, 'note')),
       // bazen plan zaten adildir: her planda bir şey değiştirmek de yanlış olur
-      fixMixed: (S) => court(S, 'fixMixed', true, someone(S), anySpot(S), retry(S) ? pickOne(S, [['who', 'spot'], ['who'], ['count', 'note']]) : pickOne(S, [[], ['who', 'spot'], ['who'], ['count', 'note']])),
-      fixMatch: (S) => court(S, 'fixMatch', true, pickOne(S, [2, 3]), anySpot(S), retry(S) ? pickOne(S, [['spot'], ['count'], ['note'], ['who']]) : pickOne(S, [[], ['spot'], ['count'], ['note'], ['who']]), true),
+      fixMixed: (S) => court(S, 'fixMixed', true, someone(S), anySpot(S), pickOne(S, [[], ['who', 'spot'], ['who'], ['count', 'note']])),
+      fixMatch: (S) => court(S, 'fixMatch', true, pickOne(S, [2, 3]), anySpot(S), pickOne(S, [[], ['spot'], ['count'], ['note'], ['who']]), true),
 
       scoutOne: (S) => scout(S, 'scoutOne', 'one'),
       scoutTwo: (S) => scout(S, 'scoutTwo', 'two'),
@@ -489,6 +487,6 @@
       const can = candidates(S);
       return `line-${can.includes(st.best) ? st.best : can[0]}`;
     }
-    return { hall, LEVELS, ERRORS, PLAN, tasks, KINDS, SPOTS, STEMS, NOTES, reset, apply, actions, good, afterPlay, candidates, median, modes, mean, range, topZones };
+    return { planFault, hall, LEVELS, ERRORS, PLAN, tasks, KINDS, SPOTS, STEMS, NOTES, reset, apply, actions, good, afterPlay, candidates, median, modes, mean, range, topZones };
   };
 })();

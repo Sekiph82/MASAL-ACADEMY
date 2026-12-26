@@ -424,7 +424,7 @@
       R.season.hall.scene(S()).pages.forEach((pg, i) => {
         const picked = h.phase === 'done' && h.pick === i;
         const css = `page${picked ? (S().task.failed ? ' bad' : ' need') : h.phase === 'done' && S().task.failed && x.kind === 'page' && !pg.code ? ' need' : ''}`;
-        const z = t(`h.zone.${pg.z}`), m = t(`h.m.${pg.m}`), words = pg.rows.map((r) => `${nameOf(r.p)} ${r.v}${r.n && r.n !== 10 ? `/${r.n}` : ''}${pg.m === 'time' ? ` ${t('h.sec.short')}` : ''}`);
+        const z = t(`h.zone.${pg.z}`), m = t(`h.m.${pg.m}`), words = pg.rows.map((r) => `${nameOf(r.p)} ${r.n && r.n !== 10 ? `${r.n} atışta ` : ''}${r.v}${pg.m === 'time' ? ` ${t('h.sec.short')}` : ''}`);
         const id = `note-${i}`;
         const card = C.legal().has(id) ? btn(box, id, '', css, t('h.pagePick', { z, m, name: words.join(', ') })) : el(box, 'div', '', css);
         card.dataset.page = i;
@@ -462,7 +462,7 @@
         row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('h.tableRow', { name: nameOf(r.p), a: r.counts[0], b: r.counts[1], c: r.counts[2] }));
         row.dataset.p = r.p;
         el(row, 'span', nameOf(r.p));
-        r.counts.forEach((n, i) => el(row, 'strong', `${n}${r.shots[i] === 10 ? '' : `/${r.shots[i]}`}${r.seen[i] ? '★' : ''}`));
+        r.counts.forEach((n, i) => { const c = el(row, 'strong', `${n}${r.seen[i] ? '★' : ''}`); if (r.shots[i] !== 10) el(c, 'small', ` ${r.shots[i]} atışta`); });
       }
       if (st().seen.length) el(tb, 'span', t('h.table.seen'), 'tseen');
     }

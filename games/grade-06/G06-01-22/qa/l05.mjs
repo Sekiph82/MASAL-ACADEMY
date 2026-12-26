@@ -85,7 +85,7 @@ for (const seed of seeds) for (const [w, h] of sizes) {
     const claims = [...document.querySelectorAll('.claim > span:last-child')].map((e) => { const i = e.textContent.indexOf(': “'); return { id: names[e.textContent.slice(0, i)], text: e.textContent.slice(i + 3, -1) }; });
     const pages = document.querySelector('.nbook.pages') ? [...document.querySelectorAll('.page')].map((p) => {
       const title = p.querySelector('.ptitle').textContent;
-      return { zone: zoneOf(title.split(' · ')[0]), measure: measureOf(title.split(' · ')[1]), rows: [...p.querySelectorAll('.pbtn:not(.eq)')].map((b) => { const [who, v] = b.textContent.split(' '), [k, n] = v.split('/'); return { id: names[who], v: Number(k) / Number(n || 10) }; }) };
+      return { zone: zoneOf(title.split(' · ')[0]), measure: measureOf(title.split(' · ')[1]), rows: [...p.querySelectorAll('.pbtn:not(.eq)')].map((b) => { const m = b.textContent.match(/^(\S+) (?:(\d+) atışta )?(\d+)/); return { id: names[m[1]], v: Number(m[3]) / Number(m[2] || 10) }; }) };
     }) : null;
     const current = document.querySelector('.qboard [aria-current]')?.textContent;
     const where = document.querySelector('.qslot[data-part="where"] span')?.textContent || '';
@@ -102,7 +102,7 @@ for (const seed of seeds) for (const [w, h] of sizes) {
       none: !!document.querySelector('.nonebtn[aria-pressed="true"]'),
       zone: where.startsWith('Uzak') ? 'far' : where.startsWith('Çizgi') ? 'line' : where.startsWith('Pota') ? 'near' : null,
       ids: [...document.querySelectorAll('[data-ga-action]')].filter((e) => !e.disabled).map((e) => e.dataset.gaAction),
-      table: document.querySelector('.ntable') ? [...document.querySelectorAll('.trow[data-p]')].map((r) => ({ id: r.dataset.p, counts: [...r.querySelectorAll('strong')].map((x) => { const [k, n] = x.textContent.replace('★', '').split('/'); return Number(k) / Number(n || 10); }) })) : null,
+      table: document.querySelector('.ntable') ? [...document.querySelectorAll('.trow[data-p]')].map((r) => ({ id: r.dataset.p, counts: [...r.querySelectorAll('strong')].map((x) => { const m = x.textContent.replace('★', '').match(/^(\d+)(?: (\d+) atışta)?/); return Number(m[1]) / Number(m[2] || 10); }) })) : null,
     };
   }, ZONE);
   /** İş listesi kapalı durur: işe bakılacak görevde bir dokunuşla açılır. */

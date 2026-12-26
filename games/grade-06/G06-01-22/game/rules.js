@@ -407,8 +407,60 @@
     // kuleye dökülen seri sayıları kayıttan gelir (canlı seri dahil)
     if (st.k === 'level') S.cols[st.p] = row(S, st.p).series.map((x) => x * 2);
   }
+  // ------------------------------------------------------------ L05–L07: öğrenilene dek aynı bölümde
+  // Yardımsız ve yanlışsız çözülmeyen iş türü aynı bölümde yeni verilerle yeniden gelir; atlama yoktur.
+  // Bir turda en çok CAP iş; dolunca koç kuralı hatırlatır, kalan işler sonraki turda yine gelir.
+  const CAP = 10;
+  const learns = (li) => li >= 4 && li <= 6;
+  /** Bölümün kalan işleri (plan sırası). Eski kayıtta yoksa bulunulan yerden kurulur. */
+  function owedOf(S) {
+    const lv = LEVELS[S.li];
+    S.owed ??= {};
+    if (!S.owed[lv.id]) {
+      const all = Array.from({ length: lv.count }, (_, i) => i), from = Math.min(S.ti, lv.count - 1);
+      // eski turda yanlış yapılan işin hangisi olduğu bilinmiyorsa öncekiler de yeniden istenir
+      const missed = S.run.correct < S.run.total;
+      S.owed[lv.id] = { todo: missed ? [...all.slice(from), ...all.slice(0, from)] : all.slice(from), missed: {}, tries: 1 };
+    }
+    return S.owed[lv.id];
+  }
+  /** Bozuk planı bir kez kaçıran, sağlam plana “bozuk yok” diyerek geçemez: bozuğunu da düzeltmelidir. */
+  const soundAgain = (S, o) => { const x = S.task.steps[0]; return !!o.missed[S.ti] && x.k === 'court' && x.level6 && !season.planFault(x, x.init, x.note); };
+  function learnNext(S) {
+    const lv = level(S), o = owedOf(S), clean = !S.taskWrong && !S.taskHint;
+    if (clean) { S.run.total += 1; S.run.correct += 1; S.run.independent += 1; }
+    if (clean && !soundAgain(S, o)) {
+      o.todo = o.todo.filter((i) => i !== S.ti); S.served += 1; emit(S, 'served', null);
+    } else {
+      if (!clean) { S.run.total += 1; if (!S.taskWrong) S.run.correct += 1; o.missed[S.ti] = 1; }
+      o.todo = [...o.todo.filter((i) => i !== S.ti), S.ti];
+    }
+    if (!o.todo.length) { delete S.owed[lv.id]; return false; }
+    if (o.tries >= CAP) return rest(S);
+    o.tries += 1; S.ti = o.todo[0]; buildTask(S); say(S, `task.${S.task.kind}`);
+    return true;
+  }
+  /** Tur doldu: koç kuralı söyler, kalan işlerle yeni tur açılır. */
+  function rest(S) {
+    const o = owedOf(S), id = level(S).id.slice(-3);
+    o.tries = 1; o.todo.forEach((i) => { if (i === S.ti && (S.taskWrong || S.taskHint)) o.missed[i] = 1; });
+    startLevel(S, S.li);
+    say(S, `fb.rest.${id}`, 'info', { n: o.todo.length });
+    return true;
+  }
   function startLevel(S, li) {
-    S.li = li; S.ti = 0; S.run = { total: 0, correct: 0, independent: 0 }; S.carry = null;
+    // başka bölüme geçerken yanlış yapılmış açık iş unutulmaz
+    const was = S.task && LEVELS[S.li] && S.owed?.[LEVELS[S.li].id];
+    if (was && (S.taskWrong || S.taskHint) && !S.waitGo) was.missed[S.ti] = 1;
+    S.li = li; S.ti = 0; S.run = { total: 0, correct: 0, independent: 0 }; S.carry = null; S.task = null; S.taskHint = 0; S.taskWrong = false;
+    if (learns(li)) {
+      const id = LEVELS[li].id;
+      S.owed ??= {};
+      S.newRun = !S.owed[id];
+      if (S.newRun) S.owed[id] = { todo: Array.from({ length: LEVELS[li].count }, (_, i) => i), missed: {}, tries: 1 };
+      else S.owed[id].tries = 1;
+      S.ti = S.owed[id].todo[0];
+    }
     buildTask(S);
     say(S, `intro.${level(S).id.slice(-3)}`);
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
@@ -487,22 +539,26 @@
   function finishTask(S) {
     // L05–L10: yanlışlı görev sayılmaz; aynı görev yeni verilerle gelir (ceza ve süre yok)
     if (S.task.failed) {
+      if (learns(S.li)) { const o = owedOf(S); o.missed[S.ti] = 1; if (o.tries >= CAP) { rest(S); return; } o.tries += 1; }
       S.fresh = (S.fresh || 0) + 1;
       // görev bir kez yanlış yapıldıysa bu turda bağımsız sayılmaz; ustalık bölüm yeni verilerle temiz oynanınca gelir
       buildTask(S, true);
       say(S, 'fb.again', 'info');
       return;
     }
-    const run = S.run;
-    run.total += 1;
-    if (!S.taskWrong) { run.correct += 1; if (S.taskHint === 0) run.independent += 1; }
-    S.served += 1;
-    emit(S, 'served', null);
-    if (S.task.kind === 'record') S.carry = row(S, 'diken').shots.slice();
-    const lv = level(S);
-    if (S.ti + 1 < lv.count) { S.ti += 1; buildTask(S); say(S, `task.${S.task.kind}`); return; }
+    const run = S.run, lv = level(S), learning = learns(S.li);
+    if (learning) { if (learnNext(S)) return; }
+    else {
+      run.total += 1;
+      if (!S.taskWrong) { run.correct += 1; if (S.taskHint === 0) run.independent += 1; }
+      S.served += 1;
+      emit(S, 'served', null);
+      if (S.task.kind === 'record') S.carry = row(S, 'diken').shots.slice();
+      if (S.ti + 1 < lv.count) { S.ti += 1; buildTask(S); say(S, `task.${S.task.kind}`); return; }
+    }
     S.completed[lv.id] = true;
-    S.mastery[lv.id] = S.mastery[lv.id] || run.independent === run.total;
+    // öğrenmeli bölüm ancak her iş türü yardımsız çözülünce biter
+    S.mastery[lv.id] = S.mastery[lv.id] || learning || run.independent === run.total;
     emit(S, 'level_completed', { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent });
     if (lv.phase === 'model' || lv.phase === 'guided') emit(S, 'tutorial_completed', { levelId: lv.id });
     if (S.li + 1 < LEVELS.length) { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); }
@@ -956,7 +1012,7 @@
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, season, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
     simulate, fly, speedOf, fmt, lcm, nameOf,
-    level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
+    learns, taskNumber: (S) => (learns(S.li) && S.owed?.[level(S).id] ? Math.min(level(S).count, level(S).count - S.owed[level(S).id].todo.length + 1) : Math.min(S.ti + 1, level(S).count)), level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
       const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 9, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };

@@ -688,9 +688,103 @@ describe(`${ID} kuralları`, () => {
     if (process.env.BLIND) console.log({ n, turned, ties });
   }, 120_000);
 
+  it('L05–L07: yardımsız çözülmeyen iş aynı bölümde yeni verilerle döner; bölüm hepsi öğrenilmeden bitmez', () => {
+    for (const li of [4, 5, 6]) for (const how of ['yanlış', 'ipucu']) for (const seed of [1, 2, 3, 4]) {
+      const S = goTo(seed, li), id = R.LEVELS[li].id, count = R.LEVELS[li].count, first = S.ti, data = JSON.stringify(S.task.steps);
+      if (how === 'yanlış') { spoil(S); while (!S.waitGo) R.apply(S, good(S)); } else { must(S, 'hint'); while (!S.waitGo) R.apply(S, good(S)); }
+      must(S, 'go');
+      let seen = 1, again = false;
+      for (let n = 0; n < 3000 && S.li === li; n++) {
+        if (S.waitGo) { seen++; expect(S.mastery[id]).toBeFalsy(); if (S.ti === first && JSON.stringify(S.task.steps) !== data) again = true; }
+        R.apply(S, good(S));
+      }
+      expect(again, `${id} ${how} ${seed}`).toBe(true);
+      expect(seen).toBeGreaterThan(count);
+      expect([S.li, S.completed[id], S.mastery[id]], `${id} ${how} ${seed}`).toEqual([li + 1, true, true]);
+    }
+  }, 180_000);
+
+  it('L05–L07: bir turda en çok on iş; koç kuralı söyler, kalan işler sonraki turda gelir; kayıtlar yaşar', () => {
+    for (const li of [4, 5, 6]) {
+      const S = goTo(5, li), id = R.LEVELS[li].id;
+      let built = 1, rested = 0;
+      for (let n = 0; n < 40 && !rested; n++) {
+        must(S, 'hint'); while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
+        if (String(S.feedback.key).startsWith('fb.rest.')) rested = built; else built++;
+        expect(S.li).toBe(li);
+      }
+      expect(rested).toBe(10);
+      expect(S.owed[id].todo.length).toBeGreaterThan(0);
+      // başka bölüme gidip dönmek borcu silmez
+      const back = JSON.parse(JSON.stringify(S)); R.jumpTo(back, 0); R.jumpTo(back, li);
+      expect(back.owed[id].todo).toEqual(S.owed[id].todo);
+      for (let n = 0; n < 3000 && back.li === li; n++) R.apply(back, good(back));
+      expect([back.completed[id], back.mastery[id]]).toEqual([true, true]);
+      // eski kayıt: borç listesi yok, bölümün ortasında
+      const old = goTo(5, li);
+      while (!old.waitGo) R.apply(old, good(old)); must(old, 'go');
+      spoil(old); delete old.owed; old.run.correct = 0; old.run.total = 1;
+      for (let n = 0; n < 3000 && old.li === li; n++) R.apply(old, good(old));
+      expect([old.li, old.completed[id]], id).toEqual([li + 1, true]);
+    }
+  }, 180_000);
+
+  it('L06: yanlıştan sonra gelen plan da dörtte bir sağlamdır; bozuk planı kaçıran hep “yaptır” diyerek bölümü bitiremez', () => {
+    let after = 0, sound = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const S = goTo(seed, 5);
+      spoil(S); while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
+      const x = R.step(S);
+      if (x.k !== 'court' || S.task.kind === 'fixMatch') continue;
+      after++; if (!R.season.planFault(x, x.init, x.note)) sound++;
+    }
+    expect(sound / after).toBeGreaterThan(0.17);
+    expect(sound / after).toBeLessThan(0.34);
+    let done = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const S = goTo(seed, 5);
+      for (let n = 0; n < 200 && S.li === 5; n++) {
+        const ids = R.actions(S).map((a: any) => a.id);
+        const id = S.waitGo ? 'go' : ids.includes('run') ? 'run' : ids.find((v: string) => v.startsWith('line-'))!;
+        if (!id) break;
+        must(S, id);
+      }
+      if (S.completed[R.LEVELS[5].id]) done++;
+    }
+    if (process.env.BLIND) console.log({ sound: sound / after, blindRunDone: done });
+    expect(done / 200).toBeLessThanOrEqual(0.02);
+  }, 180_000);
+
+  it('L05: cümlelerde oran yazımı ve sayıya ek yoktur; her hücre “N atışta …” diye yazılır', () => {
+    const H = R.season.hall, bad = /\d\s*\/\s*\d|\d[’'][dt][ae]/;
+    const text = (S: any) => { const f = S.feedback; return String(tr[f.key] ?? f.key).replace(/\{(\w+)\}/g, (_, k) => String(f.vars?.[k])); };
+    let sentences = 0, long = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const S = goTo(seed, 4);
+      for (let n = 0; n < 500 && S.li === 4; n++) {
+        const st = R.step(S);
+        // her sayfa işinde yeniden attırılır: hücreler 20 ve 30 atışa uzar
+        if (!S.waitGo && st.kind === 'page' && S.h.phase === 'set' && !S.h.who.length) {
+          for (const id of [`sel-${st.who[0]}`, `sel-${st.who[1]}`, `spot-${st.open}`, `m-${st.measure}`, 'run']) if (id !== `m-${S.h.measure}`) must(S, id);
+          continue;
+        }
+        if (!S.waitGo && st.kind === 'match' && st.who.length > 1) {
+          const c = clone(S), p = st.who.find((q: string) => q !== st.best)!;
+          for (const id of [`sel-${p}`, `spot-${st.open}`, 'run']) must(c, id);
+          expect(text(c), `${seed}`).not.toMatch(bad); sentences++;
+        }
+        R.apply(S, good(S)); expect(text(S), `${seed} ${S.feedback.key}`).not.toMatch(bad); sentences++;
+      }
+      for (const p of Object.values(S.nb || {}) as any[]) for (const row of Object.values(p) as any[]) for (const m of H.MEASURES) { const line = H.tally(H.value(row, m), row.length, m); expect(line).not.toMatch(bad); expect(line.startsWith(`${row.length} atışta `)).toBe(true); if (row.length > 10) long++; }
+    }
+    expect(long).toBeGreaterThan(100);
+    for (const [k, v] of Object.entries(tr) as [string, string][]) expect(v, k).not.toMatch(/\{(v|lv|bv)\}\s*(saniye|sn\b)|[’']d[ae] \{(v|lv|bv)\}|\{(v|lv|bv)\}\s*\/|\/\s*\{(v|lv|bv)\}/);
+  }, 180_000);
+
   it('ustalık: yanlışlı ya da ipuçlu turda verilmez; bölüm yeni verilerle temiz oynanınca verilir', () => {
     const finish = (S: any, li: number) => { for (let n = 0; n < 3000 && S.li === li && !S.done; n++) R.apply(S, good(S)); };
-    for (const li of [4, 7, 9]) {
+    // L05–L07 ayrı kuralla (aşağıda): kaçan iş aynı bölümde geri gelir
+    for (const li of [7, 9]) {
       const S = goTo(3, li), id = R.LEVELS[li].id, data = JSON.stringify(S.task.steps);
       spoil(S); while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
       finish(S, li);

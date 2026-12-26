@@ -935,7 +935,7 @@
     board.textContent = ''; controls.textContent = ''; board.className = '';
     const li = S.li;
     $('levelName').textContent = `${li + 1}/${R.LEVELS.length} · ${t(`level.${li + 1}`)}`;
-    $('progress').textContent = t('progress', { a: Math.min(S.ti + 1, R.level(S).count), b: R.level(S).count });
+    $('progress').textContent = t('progress', { a: R.taskNumber(S), b: R.level(S).count });
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
     const lower = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));

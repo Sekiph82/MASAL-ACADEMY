@@ -319,6 +319,7 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 .trow { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.25fr; align-items: center; text-align: center; font-size: 16px; font-weight: 700; min-height: 24px; border-bottom: 1px solid #d9c7a3; }
 .trow.thead { font-size: 14px; }
 .trow strong { font-size: 19px; }
+.trow strong small { font-size: 13px; font-weight: 700; }
 .trow.bad { background: #ffd4cf; outline: 2px solid #d7261e; }
 .trow.need { background: #ffe9a8; outline: 2px solid #b8860b; }
 .nhead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 17px; }
@@ -413,14 +414,14 @@ tr.tired { opacity: .5; }
 }
 /* L06–L07: salonda antrenman ve gözlem (hall-day.js) */
 #board.hall .rack { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 2px; min-width: 0; min-height: 48px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); color: var(--ink); font-size: 16px; z-index: 2; box-shadow: 0 3px 0 rgba(18,50,54,.4); }
-#board.hall .rack small { font-size: 12px; font-weight: 700; }
-#board.hall .scribe { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; }
-#board.hall .scribe > b { align-self: center; background: var(--ink); color: var(--cream); border-radius: 10px; padding: 8px 10px; font-size: 15px; }
-#board.hall .scribe .flip { min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 4px 14px; }
-#board.hall .daycount { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 8px 12px; font-weight: 700; text-align: center; }
+#board.hall .rack small { font-size: 16px; font-weight: 700; text-align: center; }
+#controls .scribe { display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 100%; }
+#controls .scribe > b { background: var(--ink); color: var(--cream); border-radius: 10px; padding: 4px 8px; font-size: 16px; text-align: center; }
+#controls .scribe .flip { min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 4px 14px; }
+#controls .daycount { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 8px 12px; font-weight: 700; text-align: center; }
 #board.hall button.floortile.on { background: var(--ink); color: var(--cream); }
-#board.hall .scribe button.flip { min-width: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 16px; }
-#board.hall .scribe div.flip { border: 4px solid #1d7a46; border-radius: 10px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 16px; }
+#controls .scribe button.flip { min-width: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 16px; }
+#controls .scribe div.flip { border: 4px solid #1d7a46; border-radius: 10px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 16px; }
 #board.hall button.benchtag { pointer-events: auto !important; border: 3px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 18px; min-height: 48px; }
 /* alçak ekranda sağ sütun uzun: “Düşünüyorum” iş listesine değmesin diye alta, İpucu’nun yanına iner */
 @media (max-height: 640px) { #world.hall [data-ga-action="listen"] { right: calc(100% + 8px); bottom: 0; white-space: nowrap; } }

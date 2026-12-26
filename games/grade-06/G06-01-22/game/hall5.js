@@ -40,8 +40,9 @@
     const value = (row, measure) => (measure === 'basket' ? row.filter((x) => x.r === 2).length : measure === 'rim' ? row.filter((x) => x.r > 0).length : row.reduce((a, x) => a + x.t, 0));
     /** Atış başına: defterde bir hücre 10 ya da (yeniden atılınca) 20+ atışlık olabilir. */
     const rate = (row, measure) => value(row, measure) / row.length;
-    /** Yazılan sayı: 10 atışta yalın, daha çok atışta “sayı/atış”. */
-    const shown = (row, measure) => (row.length === 10 ? value(row, measure) : `${value(row, measure)}/${row.length}`);
+    /** Cümleye yazılan sonuç: kaç atışta ne kadar. “14/20” gibi oran yazımı ve sayıya ek yoktur. */
+    const tally = (k, n, measure) => (measure === 'time' ? `${n} atışta toplam ${k} saniye` : measure === 'rim' ? `${n} atışta ${k} kez çembere değdi` : `${n} atışta ${k} isabet`);
+    const said = (row, measure) => tally(value(row, measure), row.length, measure);
     const bestOf = (data, who, zone, measure) => who.reduce((m, p) => ((measure === 'time' ? rate(data[p][zone], measure) < rate(data[m][zone], measure) : rate(data[p][zone], measure) > rate(data[m][zone], measure)) ? p : m), who[0]);
     /**
      * Her noktada her oyuncunun sayıları farklıdır (aralarında en az 2 sepet / 4 saniye). İstenen ölçüde en iyi
@@ -193,7 +194,8 @@
     }
     /** Görev sırası her bölüm açılışında karışır; yanlıştan sonra aynı türden yeni bir iddia gelir. */
     function kindAt(S, i) {
-      if (!S.order5 || S.order5.length !== KINDS.length || (i === 0 && !(S.task?.hall && S.task.failed))) { S.order5 = shuffle(S, KINDS); S.seen5 = {}; S.nb = newBook(S); }
+      if (!S.order5 || S.order5.length !== KINDS.length || (S.newRun && i === 0)) { S.order5 = shuffle(S, KINDS); S.seen5 = {}; S.nb = newBook(S); }
+      S.newRun = false;
       return S.order5[i];
     }
     const tasks = Object.fromEntries(PLAN.map((name, i) => [name, (S) => build(S, name === 'hallMatch' ? 'match' : kindAt(S, i))]));
@@ -316,7 +318,7 @@
           judge(S, 'attack', code, `${who}.${zone}`);
           // karar veriye göre yargılanır; topun girip girmemesi 10'daki sayıya göre çekilir (savunmadan geçmez)
           h.pick = who; h.made = zone === st.open && !st.rest.includes(who) && int(S, 0, cell.length - 1) < value(cell, 'basket');
-          const v = shown(cell, 'basket'), bv = shown(st.data[st.best][st.open], 'basket');
+          const v = said(cell, 'basket'), bv = said(st.data[st.best][st.open], 'basket');
           if (h.made) S.score += 2;
           const vars = { name: nameOf(who), bname: nameOf(st.best), v, bv, nzz: `s.h.zn.${st.open}`, us: S.score, them: S.task.them, at: `s.h.q.${st.open}`, z: `s.h.q.${zone}`, other: nameOf(ties.find((p) => p !== who) || who) };
           const key = !code ? `fb.h.${h.made ? (ties.length > 1 ? 'tieScored' : 'scored') : ties.length > 1 ? 'tieMissed' : 'missedRight'}`
@@ -380,7 +382,7 @@
       if (h.phase !== 'read' || (verb !== 'tie' && (verb !== 'line' || !h.plan[arg]))) return;
       const [a, b] = st.who, pg = h.pin === null ? null : st.pages[h.pin];
       const sum = h.sum, row = (p) => (pg ? pg.rows : sum?.rows)?.find((r) => r.p === p);
-      const v = (p) => { const r = row(p); if (!r) return value(st.data[p][st.open], st.measure); const k = pg ? r.v : r.total; return (r.n || 10) === (pg ? 10 : sum.rows[0].n) ? k : `${k}/${r.n}`; };
+      const v = (p) => { const r = row(p); return r ? tally(pg ? r.v : r.total, r.n || 10, pg ? pg.m : st.measure) : said(st.data[p][st.open], st.measure); };
       const win = pg ? winner(pg, pg.m) : st.best;
       const pick = verb === 'tie' ? null : arg, code = pick === win ? null : 'E_ASK_PICK';
       h.pick = pg ? h.pin : pick || 'tie';
@@ -428,6 +430,6 @@
       if (st.kind !== 'match' && h.measure !== st.measure) return `m-${st.measure}`;
       return 'run';
     }
-    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list, rate };
+    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list, rate, tally };
   };
 })();
