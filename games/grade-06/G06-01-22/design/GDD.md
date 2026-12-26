@@ -50,7 +50,7 @@ Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler 
 | L09 | Kök-yaprak panosu | guided | 5.1 d | sayıları as (tekrar, tek basamak, boş kök); ortanca, tepe değer, açıklık işaretle | 7 | 5 |
 | L10 | Denge tahtası | independent | 5.1 d,e | desteği ortalamaya koy; eksik topu yerleştir; ortalaması büyük olanı seç | 7 | 5 |
 | L12 | Ortadaki oyuncu | guided | 5.1 d | sırala, ortancayı bul (tek/çift sayıda veri) | 10 | — |
-| L13 | En sık skor | guided | 5.1 d | tepe değer; birden çok tepe değer; kategorik veride tepe değer | 9 | — |
+| L13 | En sık skor | guided | 5.1 d | tepe değer; birden çok tepe değer; kategorik veride tepe değer | 8 | — |
 | L14 | İniş çıkış | guided | 5.1 d,e | açıklığı bul; aynı ortalamalı iki oyuncunun yayılışını karşılaştır | 10 | — |
 | L15 | Hangi özet? | partial | 5.1 d | amaca göre ortalama/ortanca/tepe değer/açıklık seç; aşırı değerin etkisini atışla gör | 10 | — |
 | L16 | Hangi gösterim? | partial | 5.1 d | soruya uygun gösterimi seç ve gerekçesini kartla göster | 7 | — |
@@ -74,36 +74,38 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 
 **Bugünkü gerçek sayım (26 Aralık 2026):** 165 özgün görevin **42’si** yapıldı (L01–L04: 12, L05–L10: 30 görev türü; ayrıntı tabloda), MEB **0**. Açık: 123 özgün + 15–20 MEB. Yalnız sayısı ya da tohumu değişen üretim yeni görev sayılmaz. L06 ve L07’nin salona taşınması görevleri oynanır hâle getirdi; görev sayısını artırmadı.
 
-## Farklı görev ve tekrar görevi önerisi (inceleme bekliyor, tekrar yapılmadı)
+## Farklı görev ve tekrar görevi (dürüst sayım)
 
-Sahip kuralı (26 Aralık 2026, `docs/GOREV_HEDEFI.md` “Tekrar kuralı”): tekrar yalnız aynı bölümün içinde, art arda gelir; aynı sorunun kopyası değildir (yeni sayı, nesne ya da durum, doğru cevabın yeri değişir, yardım azalır); öğrenilen bölüm sonraya serpiştirilmez. **Atlama yok:** bölümün planlanan tekrarlarını konuyu bilen de dahil her öğrenci çözer. Bölüm yardımsız doğru çözümle öğrenilmiş sayılır. Aşağıdaki sayılar öneridir; incelemeden önce hiçbir tekrar kurulmaz.
+Kural (`docs/GOREV_HEDEFI.md` “Tekrar kuralı”): tekrar yalnız aynı bölümün içinde art arda gelir; aynı sorunun kopyası değildir; atlama yoktur. Daha önce yazılan “122 farklı” iyimserdi: bölüm içinde gerçekten ayrı karar isteyen kurgu sayısı yapılan bölümlerde 3–5’tir, yapılmayanlarda da en çok 3 varsayıldı. Bağımsız inceleme 27 iş türünün 20’sini, bugün 44 görevi yapılmış sayıyor (tablodaki “yapılan” L05’in iki yinelemesini saymaz: 42).
 
 | Bölüm | Planlanan | Farklı görev | Tekrar görevi | Bugün yapılan farklı |
 |---|---:|---:|---:|---:|
-| L01 | 6 | 4 | 2 | 3 |
-| L02 | 8 | 6 | 2 | 3 |
-| L03 | 9 | 6 | 3 | 3 |
-| L04 | 8 | 8 | 0 | 3 |
+| L01 | 6 | 3 | 3 | 3 |
+| L02 | 8 | 3 | 5 | 3 |
+| L03 | 9 | 3 | 6 | 3 |
+| L04 | 8 | 3 | 5 | 3 |
 | L05 | 7 | 5 | 2 | 5 |
 | L06 | 6 | 5 | 1 | 5 |
 | L07 | 7 | 5 | 2 | 5 |
-| L08 | 8 | 6 | 2 | 5 |
+| L08 | 8 | 5 | 3 | 5 |
 | L09 | 7 | 5 | 2 | 5 |
 | L10 | 7 | 5 | 2 | 5 |
-| L12 | 10 | 6 | 4 | 0 |
-| L13 | 9 | 6 | 3 | 0 |
-| L14 | 10 | 6 | 4 | 0 |
-| L15 | 10 | 7 | 3 | 0 |
-| L16 | 7 | 6 | 1 | 0 |
-| L17 | 8 | 6 | 2 | 0 |
-| L18 | 7 | 6 | 1 | 0 |
-| L19 | 8 | 6 | 2 | 0 |
-| L20 | 8 | 7 | 1 | 0 |
-| L21 | 8 | 6 | 2 | 0 |
-| L22 | 8 | 5 | 3 | 0 |
-| **Toplam** | **166** | **122** | **44** | **42** |
+| L12 | 10 | 3 | 7 | 0 |
+| L13 | 8 | 3 | 5 | 0 |
+| L14 | 10 | 3 | 7 | 0 |
+| L15 | 10 | 3 | 7 | 0 |
+| L16 | 7 | 3 | 4 | 0 |
+| L17 | 8 | 3 | 5 | 0 |
+| L18 | 7 | 3 | 4 | 0 |
+| L19 | 8 | 3 | 5 | 0 |
+| L20 | 8 | 3 | 5 | 0 |
+| L21 | 8 | 3 | 5 | 0 |
+| L22 | 8 | 3 | 5 | 0 |
+| **Toplam** | **165** | **75** | **90** | **42** |
 
-Not: satırların toplamı 166’dır; seviye planındaki “165” satırlarla bir görev tutmuyor, incelemede düzeltilecek. MEB bölümü (15 yer, 0 soru) bu iki sayının dışındadır. “Farklı görev” burada bölüm içinde farklı karar isteyen kurgudur; bütün oyunda bugün ayırt edilen iş türü 27’dir (aşağıdaki tablo).
+MEB için 15 yer (0 soru) ile toplam hedef 180: **75 farklı + 90 tekrar + 15 MEB**.
+
+Bugün kurulu olan tekrar: yalnız L05–L07. Yardımsız ve yanlışsız çözülmeyen iş türü aynı bölümde yeni verilerle geri gelir; bir turda en çok 10 iş, sonra koç kuralı söyler ve kalan işler yeni turda gelir. Bunlar sayısı çocuğa göre değişen tekrarlardır; tablodaki planlı tekrarlar henüz kurulmadı.
 
 ## Kaç gerçekten farklı iş var
 
