@@ -1,30 +1,49 @@
 // Mini oyun ekranı: benzetimi çizer. Kurallar rules.js'te; burada yalnız görüntü ve küçük efektler.
 window.StudioView = (() => {
   'use strict';
-  const names = ['world', 'studio', 'run1', 'run2', 'jump', 'fall', 'f1', 'f2', 'f3', 'f4', 'sock', 'sockjump', 'star', 'door', 'dooropen', 'plank',
+  const names = ['bg-rifki', 'bg-nevin', 'bg-pitir', 'studio', 'run1', 'run2', 'jump', 'fall', 'f1', 'f2', 'f3', 'f4', 'sock', 'sockjump', 'star', 'door', 'dooropen', 'plank',
     'rifki', 'nevin', 'pitir', 'rifki-no', 'nevin-no', 'pitir-no'];
   const img = {};
   const ready = Promise.all(names.map((n) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = `assets/${n}.webp`; img[n] = i; })));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let parts = [];
-  const pop = (x, y, text, color) => { parts.push({ x, y, text, color, life: 28, vx: (Math.random() - 0.5) * 2, vy: -2.6 }); if (parts.length > 40) parts.shift(); };
+  let parts = [], age = 0;
+  // Aynı söz havadayken yenisi basılmaz (üst üste binip okunmaz oluyordu).
+  const pop = (x, y, text, color) => {
+    if (parts.some((p) => p.text === text && p.life > 14 && Math.abs(p.x - x) < 120)) return;
+    const near = parts.filter((p) => p.life > 14 && Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 60).length;
+    parts.push({ x, y: y - near * 38, text, color, life: 32, vx: 0, vy: -1.8 }); if (parts.length > 24) parts.shift();
+  };
   const WORDS = { jump: ['HOP!', '#fff6e6'], score: ['+1', '#ffc43d'], turn: ['DÖN', '#1fb5a8'], sockjump: ['AY!', '#ff6b57'], door: ['KLİK', '#ffc43d'], plank: ['TAK', '#fff6e6'], sound_boing: ['♪ boing', '#1fb5a8'], sound_pling: ['♫ pling', '#ffc43d'] };
-  function events(sim) {
+  const clampX = (x) => Math.max(90, Math.min(870, x));
+  function events(sim, say) {
+    if (sim.tapped && sim.events.includes('jump')) pop(clampX(sim.hero.x), sim.hero.y - 150, say('word.olay'), '#fff6e6');
     for (const e of sim.events) {
-      const w = WORDS[e]; if (!w) continue;
+      // koşul oyunun içinde görünür: soru ve cevabı
+      if (e.startsWith('check:')) { const [, k, yes] = e.split(':'); const who = sim.hero; pop(clampX(who ? who.x : 480), (who ? who.y : 300) - 130, `${say(`word.${k}`)} ${say(yes === '1' ? 'word.yes' : 'word.no')}`, yes === '1' ? '#8ef0c8' : '#ffb3a6'); continue; }
+      const w = WORDS[e]; if (!w || (e === 'plank' && sim.looped)) continue;
       const who = (e === 'sockjump' || (e === 'turn' && sim.sock)) && sim.sock ? sim.sock : sim.hero || sim.sock;
       const x = e === 'door' ? sim.door.x : e === 'plank' ? sim.gap.x + sim.planks * 60 - 30 : who ? who.x : 480;
-      pop(Math.max(60, Math.min(900, x)) + (Math.random() - 0.5) * 30, e === 'door' ? 300 : e === 'plank' ? 420 : Math.max(90, (who ? who.y : 300) - 90), w[0], w[1]);
+      pop(clampX(x), e === 'door' ? 300 : e === 'plank' ? 390 : Math.max(120, (who ? who.y : 300) - 95), w[0], w[1]);
     }
+    if (sim.events.some((e) => e.startsWith('loop:'))) sim.looped = true;
   }
+  const word = (x, y, text, color) => pop(clampX(x), y, text, color);
   const sprite = (c, n, x, y, h, flip, squash = 1) => {
     const i = img[n]; if (!i || !i.naturalWidth) { c.fillStyle = '#ff6b57'; c.fillRect(x - h / 3, y - h, h * 0.66, h); return; }
     const w = h * i.naturalWidth / i.naturalHeight;
     c.save(); c.translate(x, y); c.scale(flip ? -1 : 1, 1); c.drawImage(i, -w / (2 * squash), -h * squash, w / squash, h * squash); c.restore();
   };
-  function draw(canvas, sim, frame, overlay) {
+  // Manzara bütün pencereyi doldurur; oyun alanı (960×540) pencerenin altına oturur.
+  function scenery(c, canvas, cust) {
+    const bg = img[`bg-${cust}`], H = canvas.height, side = Math.max(960, H + 60);
+    if (bg?.naturalWidth) c.drawImage(bg, (960 - side) / 2, H + 60 - side, side, side); else { c.fillStyle = '#5aa9c9'; c.fillRect(0, 0, 960, H); }
+  }
+  function draw(canvas, sim, frame, o) {
     const c = canvas.getContext('2d'), W = 960, H = 540, G = 440;
-    if (img.world?.naturalWidth) c.drawImage(img.world, 0, 0, W, H); else { c.fillStyle = '#5aa9c9'; c.fillRect(0, 0, W, H); }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    scenery(c, canvas, o.cust);
+    c.translate(0, canvas.height - H);
+    age = sim.n;
     // muhallebi çukuru ve zemin
     const gap = sim.gap;
     const slab = (x, w) => {
@@ -40,10 +59,13 @@ window.StudioView = (() => {
       for (let x = 0; x <= gap.w; x += 8) c.lineTo(gap.x + x, G + 50 + Math.sin((x + frame * 3) / 17) * 5);
       c.lineTo(gap.x + gap.w, H); c.lineTo(gap.x, H); c.fill();
       slab(-10, gap.x + 10); slab(gap.x + gap.w, W - gap.x - gap.w + 10);
-      for (let k = 0; k < sim.planks; k++) {
+      // döngü görünür: tahtalar tek tek konur ve sayılır
+      const shown = sim.looped ? Math.min(sim.planks, Math.floor(age / 7) + 1) : sim.planks;
+      for (let k = 0; k < shown; k++) {
         const fits = gap.w / 60, over = k - fits;
         const x = over < 0 ? gap.x + k * 60 : gap.x + gap.w - 34, y = over < 0 ? G - 2 : G - 26 - over * 26;
         if (img.plank?.naturalWidth) c.drawImage(img.plank, x - 2, y, 64, 24); else { c.fillStyle = '#c98a45'; c.fillRect(x, y, 60, 20); }
+        if (sim.looped && over < 0) { c.fillStyle = '#22132e'; c.beginPath(); c.arc(x + 30, y - 18, 15, 0, 7); c.fill(); c.fillStyle = '#ffc43d'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText(String(k + 1), x + 30, y - 10); }
       }
     } else slab(-10, W + 20);
     if (sim.door) sprite(c, sim.door.open ? 'dooropen' : 'door', sim.door.x + 26, G + 4, 150);
@@ -66,19 +88,33 @@ window.StudioView = (() => {
     if (h) {
       const bonk = sim.end === 'crate' || sim.end === 'blocked';
       const n = bonk || (!h.ground && h.vy > 3) ? 'fall' : !h.ground ? 'jump' : Math.floor(frame / 5) % 2 ? 'run1' : 'run2';
-      sprite(c, sim.end === 'win' ? 'f4' : n, h.x, h.y + 6, sim.end === 'win' ? 132 : 108, h.dir < 0, bonk && !reduce ? 0.85 : 1);
+      const cheer = o.cheer && sim.end === 'win';
+      sprite(c, cheer ? 'f4' : n, h.x, h.y + 6, cheer ? 132 : 108, h.dir < 0, bonk && !reduce ? 0.85 : 1);
     }
     if (window.GAME_RULES.TASKS[sim.key].scene.hud) {
-      c.fillStyle = 'rgba(34,19,46,.85)'; c.beginPath(); c.roundRect(14, 14, 190, 54, 27); c.fill();
-      sprite(c, 'star', 46, 60, 40);
-      c.fillStyle = sim.score > 3 ? '#ff6b57' : '#fff6e6'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(`Puan: ${sim.score}`, 76, 52);
+      c.fillStyle = 'rgba(34,19,46,.85)'; c.beginPath(); c.roundRect(14, 470, 190, 54, 27); c.fill();
+      sprite(c, 'star', 46, 516, 40);
+      c.fillStyle = sim.score > 3 ? '#ff6b57' : '#fff6e6'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(`Puan: ${sim.score}`, 76, 508);
     }
+    words(c);
+    const END = { crate: 'PAT!', fell: 'ŞLOP!', blocked: 'TOK TOK?', left: 'Nereye?!', sockgone: 'Çorap kaçtı!', win: o.cheer ? o.say('ui.cheer') : o.say('ui.gotit') };
+    if (END[sim.end]) { c.textAlign = 'center'; c.font = `900 ${o.cheer ? 64 : 48}px sans-serif`; c.lineWidth = 11; c.strokeStyle = '#22132e'; c.strokeText(END[sim.end], 480, 180); c.fillStyle = sim.end === 'win' ? (o.cheer ? '#ffc43d' : '#fff6e6') : '#ff6b57'; c.fillText(END[sim.end], 480, 180); }
+    if (o.finger && h) { c.font = '64px sans-serif'; c.textAlign = 'center'; c.fillText('👆', Math.min(900, h.x + 70), 330); }
+  }
+  function words(c) {
     c.textAlign = 'center'; c.font = '900 30px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#22132e';
     parts = parts.filter((p) => p.life-- > 0);
-    for (const p of parts) { if (!reduce) { p.x += p.vx; p.y += p.vy; p.vy += 0.08; } c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
-    const END = { crate: 'PAT!', fell: 'ŞLOP!', blocked: 'TOK TOK?', left: 'Nereye?!', sockgone: 'Çorap kaçtı!', win: 'YAŞA!' };
-    if (END[sim.end]) { c.font = '900 64px sans-serif'; c.lineWidth = 12; c.strokeText(END[sim.end], 480, 170); c.fillStyle = sim.end === 'win' ? '#ffc43d' : '#ff6b57'; c.fillText(END[sim.end], 480, 170); }
-    if (overlay?.finger && h) { c.font = '64px sans-serif'; c.fillText('👆', Math.min(900, h.x + 70), 300); }
+    for (const p of parts) { if (!reduce) p.y += p.vy; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
   }
-  return { ready, draw, events, clear: () => { parts = []; }, img };
+  /** Film görevinde ekranın kendisi sinema: seçilen kare kendi manzarasında oynar. */
+  function film(canvas, frameName, label, cust) {
+    const c = canvas.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0); scenery(c, canvas, cust); c.translate(0, canvas.height - 540);
+    c.fillStyle = '#22132e'; c.beginPath(); c.roundRect(230, 110, 500, 370, 28); c.fill();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.roundRect(246, 126, 468, 338, 18); c.fill();
+    const i = img[frameName]; if (i?.naturalWidth) { const k = Math.min(420 / i.naturalWidth, 320 / i.naturalHeight); c.drawImage(i, 480 - i.naturalWidth * k / 2, 455 - i.naturalHeight * k, i.naturalWidth * k, i.naturalHeight * k); }
+    if (label) { c.fillStyle = '#22132e'; c.font = '800 30px sans-serif'; c.textAlign = 'left'; c.fillText(label, 264, 162); }
+    words(c);
+  }
+  return { ready, draw, film, events, word, clear: () => { parts = []; }, img };
 })();

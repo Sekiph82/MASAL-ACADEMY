@@ -42,6 +42,10 @@ sheet('customers.png',3,2,['rifki','nevin','pitir','rifki-no','nevin-no','pitir-
 for name,size,out in (('world.png',(960,540),'world'),('studio.png',(1400,876),'studio')):
     p=os.path.join(HERE,'drafts',name)
     if os.path.exists(p): Image.open(p).convert('RGB').resize(size,Image.LANCZOS).save(os.path.join(OUT,out+'.webp'),quality=80,method=6)
+# Her müşterinin kendi manzarası
+for n in ('rifki','nevin','pitir'):
+    p=os.path.join(HERE,'drafts','bg-'+n+'.png')
+    if os.path.exists(p): Image.open(p).convert('RGB').resize((1080,1080),Image.LANCZOS).save(os.path.join(OUT,'bg-'+n+'.webp'),quality=80,method=6)
 print(sorted(os.listdir(OUT)))
 
 # Film kareleri aynı tuvalde, tabana hizalı ve aynı ölçekte

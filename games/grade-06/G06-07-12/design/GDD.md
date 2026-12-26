@@ -4,7 +4,9 @@
 
 **Rol:** Stüdyonun tek geliştiricisi sensin. Yarım ya da bozuk gelen mini oyunu müşterinin istediği gibi çalışır hâle getirir, önce kendin oynar, sonra teslim edersin.
 
-**30 saniyelik döngü:** ekranda bozuk oyun kendiliğinden oynar (hata görülür) → müşteri isteğini söyler → blok / ses makası / film şeridiyle değiştir → oyunu parmağınla oyna → teslim et → müşteri oynar, tepki verir.
+**30 saniyelik döngü:** müşteri isteğini söyler → “Sen oyna”: hatayı kendi parmağınla yakala (raf o ana kadar kilitli) → blok / ses makası / film şeridiyle değiştir → onardığını parmağınla dene → teslim et → müşteri gerçek bir çocuk gibi oynar (yanlış anda, birkaç kez, gerekmeden de dokunur) ve bütün davranış istenenle karşılaştırılır. Teslim edilmiş siparişin tekrarında yakalama ve deneme adımları istenmez. İki başarısız teslimden sonra yardım açılır; o sipariş ustalık sayılmaz.
+
+**Sahne:** oyun penceresi ekranın sol yanının tamamıdır; her müşterinin kendi manzarası vardır (Rıfkı: dağ köyü, Nevin: gün batımı lagünü, Pıtır: mağara bahçesi).
 
 **Yanlış, kırmızı çarpı değil davranıştır:**
 
@@ -19,7 +21,7 @@
 | Kare sırası bozuk | Turp toprağa geri girer, arada keçi belirir |
 | Yerde mi diye bakılmadı | Turp dokundukça uzaya çıkar |
 
-**Öğretim sırası:** rehberli (olay, eylem, döngü) → azaltılmış yardım (ses, görüntü) → tek başına (koşul; tek ipucu). Tek başına bölümünde hata olursa aynı bölüm farklı görevlerle yeniden gelir. Yanlış teslimden sonra değişiklik yapmadan yeniden teslim edilemez.
+**Öğretim sırası:** rehberli (olay, döngü ve koşulun her biri için bir yardımlı adım, çalışan oyunda görünür) → azaltılmış yardım (ses, görüntü) → tek başına (koşul; tek ipucu). Tek başına bölümünde hata olursa aynı bölüm farklı görevlerle yeniden gelir. Yanlış teslimden sonra değişiklik yapmadan yeniden teslim edilemez.
 
 **Komşu oyunlarla sınır:**
 - Robot Labirenti (07-08): yol için komut sırası onundur. Burada yol programlanmaz.

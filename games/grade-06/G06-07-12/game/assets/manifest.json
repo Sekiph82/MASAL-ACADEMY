@@ -272,14 +272,36 @@
       }
     },
     {
-      "path": "world.webp",
+      "path": "bg-rifki.webp",
       "kind": "background",
       "source": {
         "kind": "generated",
         "tool": "Codex ImageGen (ChatGPT oturumu)",
         "license": "project-original",
-        "at": "2026-12-26T08:40:00.000Z",
-        "sha256": "78437aff3eb322155d11a8677705b401ef592279f13192d0de9bc1db3d9e8129"
+        "at": "2026-12-26T13:40:00Z",
+        "sha256": "1f6f1419c935cd32c8fd5b8215e3ba69c6e156890750abb51bab946c7d5f5340"
+      }
+    },
+    {
+      "path": "bg-nevin.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T13:40:00Z",
+        "sha256": "15adcd5ef1a08f7074b504d3293cdb8d166e32b849f0659db051b690efc6bfbd"
+      }
+    },
+    {
+      "path": "bg-pitir.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-26T13:40:00Z",
+        "sha256": "b13c115b7887b21469cdba42c1989ef7be81a4ee5b4ae2b4de298e6f86de6ea4"
       }
     }
   ]

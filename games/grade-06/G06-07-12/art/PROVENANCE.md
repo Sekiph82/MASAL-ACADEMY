@@ -7,3 +7,5 @@ Bütün karakter, nesne ve arka plan çizimleri 26 Aralık 2026'da Codex ImageGe
 dosya `~/.codex/generated_images/01a2b17d-0b8e-7850-80c9-086f55048ff3/` içinden elle `drafts/hero.png` olarak kopyalandı.
 
 Gerçek kişi, marka, başka oyunun karakteri yok. İstemlerde kişisel veri yok.
+
+Müşteri manzaraları (`assets/bg-rifki|nevin|pitir.webp`): 26 Aralık 2026, Codex ImageGen, `imagegen-bg-*.json`, birer birer. Eski ortak `world.webp` kaldırıldı.

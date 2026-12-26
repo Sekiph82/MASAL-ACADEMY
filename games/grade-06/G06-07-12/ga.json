@@ -96,22 +96,15 @@
         "events": [
           {
             "kind": "click",
-            "target": "[data-ga-action=\"sel-hat_tap\"]"
-          },
-          {
-            "kind": "click",
-            "target": "[data-ga-action=\"add-jump\"]"
+            "target": "[data-ga-action=\"play\"]"
           }
         ],
         "expect": {
           "source": "state",
           "path": [
-            "prog",
-            "hat_tap",
-            "0",
-            "k"
+            "run"
           ],
-          "equals": "jump"
+          "equals": true
         }
       }
     ]

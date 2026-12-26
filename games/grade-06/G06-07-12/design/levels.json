@@ -12,8 +12,21 @@
         "olay",
         "döngü"
       ],
-      "goal": "Dört bozuk kuralı onar.",
+      "goal": "Dört bozuk kuralı onar: olay ve döngü.",
       "minutes": 6
+    },
+    {
+      "id": "L01b",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "koşul"
+      ],
+      "goal": "1. bölümün son siparişi: koşulla ilk yardımlı buluşma.",
+      "minutes": 2
     },
     {
       "id": "L02",
@@ -37,9 +50,7 @@
       "rules": [
         "K1"
       ],
-      "newConcepts": [
-        "koşul"
-      ],
+      "newConcepts": [],
       "goal": "Koşul kullanarak iki siparişi ipucusuz teslim et.",
       "minutes": 4
     }

@@ -17,7 +17,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${server.address().port}/index.html`;
 const sizes = process.argv[2] ? [process.argv[2]] : ['1400x876', '1280x560'];
 const browser = await chromium.launch({ args: ['--mute-audio'] });
-let fail = 0;
+let fail = 0; const began = Date.now();
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fail++; };
 for (const size of sizes) {
   const [w, h] = size.split('x').map(Number);
@@ -51,53 +51,83 @@ for (const size of sizes) {
     const t = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     await t('touchStart', a.x, a.y); for (let i = 1; i <= 14; i++) { await t('touchMove', a.x + (b.x - a.x) * i / 14, a.y + (b.y - a.y) * i / 14); await page.waitForTimeout(16); } await t('touchEnd'); await page.waitForTimeout(250);
   };
-  await page.waitForTimeout(1500); await shot('01-ilk-ekran');
-  // 1. görev: yanlış yere sürükle (oyun başlayınca) → komik yanlış → teslim → baştan al
-  const block = await center('[data-ga-action="add-jump"]');
-  const hat = await page.locator('[data-ga-action="sel-hat_start"]').boundingBox();
-  await drag(block, { x: hat.x + 56, y: hat.y + 70 });
+  const screen = async () => { const c = await page.locator('#screen').boundingBox(); await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height * 0.72); };
+  const running = () => page.evaluate(() => window.__GA__.state().run);
+  /** "Sen oyna": parmakla başlat, gerekiyorsa koşarken dokun, oynayış görülene kadar bekle. */
+  const playRun = async (during) => {
+    await tap('play');
+    const film = (await st()).key === 'film';
+    if (!film) await screen();
+    for (let i = 0; i < 60 && await running(); i++) {
+      await page.waitForTimeout(450);
+      if (!film && await running()) { await screen(); if (i === 2 && during) await shot(during); }
+    }
+    check(!(await running()), `${size} oynayış parmakla görüldü`);
+  };
+  const delivered = () => page.waitForFunction(() => !document.querySelector('#next').hidden || !document.querySelector('#card').hidden || !document.querySelector('#feedback').hidden && !document.querySelector('#play').disabled, null, { timeout: 60000 }).catch(async (e) => { console.log('hatalar', errors.join(' / ')); console.log('takıldı', JSON.stringify(await page.evaluate(() => { const s = window.__GA__.state(); return { drag: window.Blockly.getMainWorkspace().isDragging(), fbh: document.querySelector('#feedback').hidden, fbt: document.querySelector('#feedback').textContent, cue: document.querySelector('#cue').textContent, pd: document.querySelector('#play').disabled, run: s.run, proven: s.proven, tries: s.tries, stale: s.stale, fb: s.fb, prog: s.prog, del: document.querySelector('#deliver').disabled, banner: document.querySelector('#banner').textContent }; }))); await page.screenshot({ path: join(shots, size + '-takildi.png') }); throw e; });
+  await page.waitForTimeout(900); await shot('01-ilk-ekran');
+  check(await page.locator('[data-ga-action="add-jump"]').count() === 0, `${size} hata yakalanmadan raf kilitli`);
+  await playRun('02-hatayi-yakaliyorum');
+  await page.waitForTimeout(500); await shot('03-yakaladim-olay-adimi');
+  // 1. görev: yanlış yere sürükle (oyun başlayınca) → kendin dene → teslim → yanlış tepki
+  const drop = async (hatId) => {
+    const block = await center('[data-ga-action="add-jump"]');
+    const hat = await page.locator(`[data-ga-action="sel-${hatId}"]`).boundingBox();
+    await drag(block, { x: hat.x + 56, y: hat.y + 60 });
+  };
+  await drop('hat_start');
   let s = await st(); check(s.prog.hat_start?.[0]?.k === 'jump', `${size} sürükle-bırak ile blok başlığa takıldı: ${JSON.stringify(s.prog)}`);
-  await page.evaluate(() => { window.__ev = []; for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, (e) => window.__ev.push(`${type}:${e.target.id || e.target.tagName}`), true); });
-  await tap('teslim'); await page.waitForTimeout(1200); await shot('02-musteri-oynuyor');
-  const after = await page.evaluate(() => ({ ev: window.__ev.join(' '), disabled: document.querySelector('#deliver').disabled, fb: window.__GA__.state().fb }));
-  if (!after.fb) console.log(`not: ilk dokunuş teslim etmedi ${JSON.stringify(after)}`);
-  if (!after.fb) await tap('teslim');
-  await page.waitForFunction(() => !document.querySelector('#feedback').hidden, null, { timeout: 30000 });
-  s = await st(); check(s.err === 'E_OLAY', `${size} yanlış olay → ${s.err}`); await shot('03-yanlis-tepki');
+  await playRun(); await tap('teslim'); await page.waitForTimeout(1500); await shot('04-musteri-oynuyor');
+  await delivered(); s = await st(); check(s.err === 'E_OLAY', `${size} yanlış olay → ${s.err}`); await shot('05-yanlis-tepki');
+  await tap('reset'); await tap('sel-hat_always'); await tap('add-jump'); await playRun(); await tap('teslim'); await delivered();
+  s = await st(); check(s.err === 'E_HEP', `${size} her an → ${s.err}`); await page.waitForTimeout(300); await shot('06-iki-yanlis-yardim');
   await tap('reset');
-  // tekrarlanan doğru yol, yalnız dokunarak
+  // doğru yol, yalnız dokunarak
   const seen = new Set(); let n = 0;
-  while (!(s = await st()).done && n++ < 120) {
-    if (!seen.has(s.key)) { seen.add(s.key); await page.waitForTimeout(900); await shot(`10-${seen.size}-${s.key}`); }
-    if (s.next === 'teslim') {
-      if (s.key === 'zipla') {
-        await tap('play'); const c = await page.locator('#screen').boundingBox(); const mid = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
-        await page.touchscreen.tap(mid.x, mid.y); await page.waitForTimeout(700); await page.touchscreen.tap(mid.x, mid.y); await page.waitForTimeout(250); await shot('11-kendim-oynuyorum');
-      }
+  while (!(s = await st()).done && n++ < 160) {
+    if (s.stage === 'work' && !seen.has(s.key)) { seen.add(s.key); await page.waitForTimeout(700); await shot(`10-${seen.size}-${s.key}`); }
+    if (s.next === 'play' || s.next === 'seen') {
+      await playRun();
+      const now = await st();
+      if (['kopru', 'ilkyildiz', 'ses', 'film'].includes(now.key)) { await page.waitForTimeout(300); await shot(`11-${now.key}-yakaladim`); }
+    } else if (s.next === 'teslim') {
       await shot(`20-${s.key}-hazir`);
       await tap('teslim');
-      await page.waitForFunction(() => !document.querySelector('#next').hidden || !document.querySelector('#card').hidden, null, { timeout: 30000 });
-      await shot(`21-${s.key}-teslim`);
-    } else await tap(s.next);
+      await page.waitForTimeout(s.key === 'ilkyildiz' ? 1400 : 900); await shot(`21-${s.key}-musteride`);
+      await delivered(); await page.waitForTimeout(250);
+      await shot(`22-${s.key}-teslim`);
+    } else {
+      await tap(s.next);
+      if (s.key === 'ilkyildiz' && s.next === 'add-if_score1') await shot('12-kosul-adimi');
+      if (s.key === 'kopru' && s.next === 'add-repeat') await shot('12-dongu-adimi');
+    }
   }
-  check(s.done, `${size} yalnız dokunarak sekiz görev bitti (${[...seen].join(',')})`);
+  check(s.done, `${size} yalnız dokunarak dokuz görev bitti (${[...seen].join(',')})`);
   await page.waitForTimeout(400); await shot('30-son');
   check(await page.evaluate(() => window.__audio > 0), `${size} ses çalındı`);
+  // bitince ve yeniden açınca baştan oynanabilir
+  await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.ready); await page.waitForTimeout(400);
+  check(await page.locator('#again').isVisible(), `${size} yeniden açınca "Baştan oyna" var`); await shot('31-yeniden-acilis');
+  await page.locator('#again').tap(); await page.waitForTimeout(600);
+  s = await st(); check(!s.done && s.key === 'zipla' && await page.locator('[data-ga-action="add-jump"]').count() === 1, `${size} baştan oynanıyor, yakalama adımı tekrar istenmiyor`); await shot('32-bastan');
   // kayıt ve sessiz
   await page.goto(url + '?seed=1'); await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
-  await tap('add-jump'); await page.waitForTimeout(500); await page.locator('#mute').tap(); await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.ready);
+  await playRun(); await tap('add-jump'); await page.waitForTimeout(500); await page.locator('#mute').tap(); await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.ready);
   s = await st(); check(Object.values(s.prog).flat().some((n) => n.k === 'jump'), `${size} yeniden açınca kayıt geri geldi`);
   check(await page.locator('#mute').getAttribute('aria-pressed') === 'true', `${size} ses kapalı ayarı kaldı`);
-  await tap('teslim'); await page.waitForTimeout(3000); check(await page.evaluate(() => window.__audio === 0), `${size} ses kapalıyken ses kaynağı başlamadı`);
+  await playRun(); check(await page.evaluate(() => window.__audio === 0), `${size} ses kapalıyken ses kaynağı başlamadı`);
   // fareyle de çalışsın (ayrı sayfa; dokunma ile karışmasın)
   await page.goto(url + '?seed=1'); await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.waitForFunction(() => document.documentElement.dataset.ready);
+  await page.locator('[data-ga-action="play"]:visible').click(); await page.locator('#screen').click({ position: { x: 100, y: 400 } });
+  for (let i = 0; i < 40 && await running(); i++) { await page.waitForTimeout(400); if (await running()) await page.locator('#screen').click({ position: { x: 100, y: 400 } }); }
   await page.locator('[data-ga-action="sel-hat_tap"]').click(); await page.locator('[data-ga-action="add-jump"]').click(); await page.waitForTimeout(200);
   check((await st()).prog.hat_tap?.[0]?.k === 'jump', `${size} fare tıklamasıyla blok seçili başlığa eklendi`);
-  await page.locator('[data-ga-action="reset"]').click();
+  await page.locator('#play').focus(); await page.keyboard.press('Enter'); check(await running(), `${size} klavyeyle düğme çalışıyor`);
+  await page.locator('#reset').click();
   check(!outside.length, `${size} dış istek yok ${outside.join(' ')}`);
   check(!missing.length, `${size} eksik dosya yok ${missing.join(' ')}`);
   check(!errors.length, `${size} sayfa hatası/uyarısı yok ${errors.slice(0, 4).join(' | ')}`);
   await ctx.close();
 }
 await browser.close(); server.close();
-console.log(fail ? `${fail} HATA` : 'TAMAM'); process.exit(fail ? 1 : 0);
+console.log(`süre ${Math.round((Date.now() - began) / 1000)} sn`); console.log(fail ? `${fail} HATA` : 'TAMAM'); process.exit(fail ? 1 : 0);

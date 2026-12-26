@@ -1,7 +1,7 @@
 // Mini Oyun Stüdyosu (G06-07-12) — saf kurallar ve küçük oyunun benzetimi. DOM yok, saat yok, rastgelelik yok.
 // Çocuk bir mini oyunun kurallarını (olay + eylem + koşul + döngü), sesini ve sahne şeridini onarır.
-// "Teslim et": stüdyonun müşterisi oyunu sabit bir dokunuş planıyla oynar; sonuç davranıştan okunur,
-// blokların metninden değil. Aynı davranışı veren her program kabul edilir.
+// "Teslim et": müşteri oyunu gerçek bir çocuk gibi oynar (iyi ve kötü anlarda, birkaç kez, gerekmediğinde de dokunur).
+// Her oynayışın bütün davranışı istenen oyunla adım adım karşılaştırılır; blokların metnine bakılmaz.
 (() => {
   'use strict';
   const GROUND = 440, TILE = 60, SPEED = 5, VY = -17, G = 1.25, HW = 46, HH = 66, MAXSTEP = 420;
@@ -13,96 +13,118 @@
   const b = (k, body, n) => ({ k, ...(k === 'repeat' ? { n: n || 2 } : {}), ...(BOXES.includes(k) ? { body: body || [] } : {}) });
 
   // ------------------------------------------------------------ görevler
-  // taps: müşterinin ekrana dokunduğu yerler (kahramanın x konumu).
+  // plans: müşterinin oynayışları. x: kahramanın konumuna göre dokunuş, after: ondan kaç adım sonra bir daha (havada),
+  // n: adım numarasına göre, every: düzenli aralıkla. İlk plan "doğru oynayış"tır. show: başarılı teslimde gösterilen.
+  // wish: istenen davranışı veren programlar (hepsinden biriyle birebir aynı davranan program kabul edilir).
+  // deco: istenen olayın üstüne ses eklemek serbest; null ise ses görevin kendisidir.
+  const jumpPlans = (x) => [{ x }, {}, { x, after: [5, 11] }, { n: [2, 3, 20, 21, 50, 90] }, { every: 9 }];
+  const idlePlans = (first) => [first, {}, { n: [1, 2, 3, 30, 31, 60] }, { every: 9 }];
+  const rep3 = (k, n) => [b('repeat', [b(k)], n)];
+  const jump = () => [b('jump')];
+  const collect = (...more) => [b('score'), b('remove_star'), ...more];
   const TASKS = {
     zipla: {
-      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['jump', 'turn', 'sound_boing', 'sound_pling'],
-      start: {}, scene: { hero: 60, crates: [330, 640], door: 880, open: true }, taps: [265, 575],
+      type: 'code', cust: 'rifki', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['jump', 'turn', 'sound_boing', 'sound_pling'],
+      start: {}, scene: { hero: 60, crates: [330, 640], door: 880, open: true }, plans: jumpPlans([265, 575]), show: 0, needsTap: true, deco: 'hat_tap',
+      wish: [{ hat_tap: jump() }],
     },
     yildiz: {
-      type: 'code', hats: ['hat_tap', 'hat_star', 'hat_always'], palette: ['score', 'remove_star', 'jump', 'sound_pling'],
-      start: { hat_tap: [b('jump')] }, scene: { hero: 60, stars: [[280, 412], [500, 330], [760, 412]], door: 880, open: true, hud: true }, taps: [420],
+      type: 'code', cust: 'nevin', hats: ['hat_tap', 'hat_star', 'hat_always'], palette: ['score', 'remove_star', 'jump', 'sound_pling'],
+      start: { hat_tap: jump() }, scene: { hero: 60, stars: [[280, 412], [500, 330], [760, 412]], door: 880, open: true, hud: true }, plans: jumpPlans([420]), show: 0, deco: 'hat_star',
+      wish: [{ hat_tap: jump(), hat_star: collect() }],
     },
     corap: {
-      type: 'code', hats: ['hat_start', 'hat_wall', 'hat_always'], palette: ['turn', 'jump', 'sound_boing', 'sound_pling'],
-      start: {}, scene: { sock: { x: 480, min: 250, max: 720 } }, taps: [],
+      type: 'code', cust: 'pitir', hats: ['hat_start', 'hat_wall', 'hat_always'], palette: ['turn', 'jump', 'sound_boing', 'sound_pling'],
+      start: {}, scene: { sock: { x: 480, min: 250, max: 720 } }, plans: idlePlans({ n: [40, 110] }), show: 0, deco: 'hat_wall',
+      wish: [{ hat_wall: [b('turn')] }, { hat_start: [b('turn')], hat_wall: [b('turn')] }],
     },
     kopru: {
-      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_star'], palette: ['repeat', 'plank', 'jump', 'sound_boing'],
-      start: {}, scene: { hero: 60, gap: { x: 360, w: 240 }, door: 880, open: true }, taps: [],
+      type: 'code', cust: 'rifki', hats: ['hat_start', 'hat_tap', 'hat_star'], palette: ['repeat', 'plank', 'jump', 'sound_boing'],
+      start: {}, scene: { hero: 60, gap: { x: 360, w: 240 }, door: 880, open: true }, plans: idlePlans({ x: [200, 600] }), show: 0, deco: 'hat_start',
+      wish: [{ hat_start: rep3('plank', 4) }],
     },
-    ses: { type: 'trim', clip: ['sus', 'sus', 'sus', 'boing', 'boing', 'boing', 'sus', 'oksuruk', 'oksuruk', 'sus'] },
-    film: { type: 'film', frames: ['f3', 'keci', 'f1', 'f4', 'f2'] },
+    // Koşulla ilk, yardımlı buluşma.
+    ilkyildiz: {
+      type: 'code', cust: 'nevin', hats: ['hat_start', 'hat_star', 'hat_always'], palette: ['if_score1', 'if_score3', 'sound_pling', 'score', 'remove_star'],
+      start: { hat_star: collect(b('sound_pling')) }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: true, hud: true }, plans: idlePlans({ x: [180] }), show: 0, deco: null,
+      wish: [{ hat_star: collect(b('if_score1', [b('sound_pling')])) }],
+    },
+    ses: { type: 'trim', cust: 'pitir', clip: ['sus', 'sus', 'sus', 'boing', 'boing', 'boing', 'sus', 'oksuruk', 'oksuruk', 'sus'] },
+    film: { type: 'film', cust: 'nevin', frames: ['f3', 'keci', 'f1', 'f4', 'f2'] },
     uzay: {
-      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['if_ground', 'if_air', 'jump'],
-      start: { hat_tap: [b('jump')] }, scene: { hero: 60, crates: [330, 640], door: 880, open: true }, taps: [265, 290, 315, 575, 600, 625],
+      type: 'code', cust: 'pitir', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['if_ground', 'if_air', 'jump'],
+      start: { hat_tap: jump() }, scene: { hero: 60, crates: [330, 640], door: 880, open: true }, plans: jumpPlans([265, 575]), show: 2, needsTap: true, deco: 'hat_tap',
+      wish: [{ hat_tap: [b('if_ground', jump())] }],
     },
     kapi: {
-      type: 'code', hats: ['hat_start', 'hat_star', 'hat_always'], palette: ['if_score3', 'if_score1', 'open_door', 'score', 'remove_star'],
-      start: { hat_star: [b('score'), b('remove_star'), b('open_door')] }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: false, hud: true }, taps: [],
+      type: 'code', cust: 'rifki', hats: ['hat_start', 'hat_star', 'hat_always'], palette: ['if_score3', 'if_score1', 'open_door', 'score', 'remove_star'],
+      start: { hat_star: collect(b('open_door')) }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: false, hud: true }, plans: idlePlans({ x: [200] }), show: 0, deco: 'hat_star',
+      wish: [{ hat_star: collect(b('if_score3', [b('open_door')])) }, { hat_star: collect(), hat_always: [b('if_score3', [b('open_door')])] }],
     },
     // Bağımsız bölümde hata yapılırsa yeniden açılışta gelen farklı görevler.
     koro: {
-      type: 'code', hats: ['hat_tap', 'hat_star', 'hat_always'], palette: ['score', 'remove_star', 'sound_pling', 'sound_boing'],
-      start: { hat_star: [b('score'), b('remove_star')], hat_always: [b('sound_pling')] }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: true, hud: true }, taps: [],
+      type: 'code', cust: 'nevin', hats: ['hat_tap', 'hat_star', 'hat_always'], palette: ['score', 'remove_star', 'sound_pling', 'sound_boing'],
+      start: { hat_star: collect(), hat_always: [b('sound_pling')] }, scene: { hero: 60, stars: [[280, 412], [500, 412], [720, 412]], door: 880, open: true, hud: true }, plans: idlePlans({ x: [200, 620] }), show: 0, deco: null,
+      wish: [{ hat_star: collect(b('sound_pling')) }],
     },
     gecKopru: {
-      type: 'code', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['repeat', 'plank', 'jump', 'sound_boing'],
-      start: { hat_tap: [b('repeat', [b('plank')], 2)] }, scene: { hero: 60, gap: { x: 420, w: 180 }, door: 880, open: true }, taps: [],
+      type: 'code', cust: 'pitir', hats: ['hat_start', 'hat_tap', 'hat_always'], palette: ['repeat', 'plank', 'jump', 'sound_boing'],
+      start: { hat_tap: rep3('plank', 2) }, scene: { hero: 60, gap: { x: 420, w: 180 }, door: 880, open: true }, plans: idlePlans({ x: [200, 620] }), show: 0, deco: 'hat_start',
+      wish: [{ hat_start: rep3('plank', 3) }],
     },
   };
 
   const LEVELS = [
-    { id: 'G06-07-12-L01', phase: 'guided', title: 'level.1', tasks: ['zipla', 'yildiz', 'corap', 'kopru'], outcomes: ['G6-BTY-23', 'G6-BTY-24'] },
+    { id: 'G06-07-12-L01', phase: 'guided', title: 'level.1', tasks: ['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz'], outcomes: ['G6-BTY-23', 'G6-BTY-24'] },
     { id: 'G06-07-12-L02', phase: 'partial', title: 'level.2', tasks: ['ses', 'film'], outcomes: ['G6-BTY-7', 'G6-BTY-10', 'G6-BTY-12'] },
     { id: 'G06-07-12-L03', phase: 'independent', title: 'level.3', tasks: ['uzay', 'kapi'], alt: ['koro', 'gecKopru'], outcomes: ['G6-BTY-23', 'G6-BTY-24'] },
   ];
   const ERROR_TO_LEVEL = {};
   const L1 = LEVELS[0].id, L2 = LEVELS[1].id, L3 = LEVELS[2].id;
-  for (const [lv, codes] of [[L1, ['E_BOS', 'E_OLAY', 'E_HEP', 'E_EYLEM', 'E_SAYAC', 'E_PUANSIZ', 'E_DONMUYOR', 'E_TITRE', 'E_KISA', 'E_UZUN']],
+  for (const [lv, codes] of [[L1, ['E_BOS', 'E_OLAY', 'E_HEP', 'E_DONDU', 'E_TEPKISIZ', 'E_GURULTU', 'E_FAZLA', 'E_FARKLI', 'E_SAYAC', 'E_KAYBOLMADI', 'E_FAZLAPUAN', 'E_PUANSIZ', 'E_DONMUYOR', 'E_TITRE', 'E_TAHTASIZ', 'E_KISA', 'E_UZUN', 'E_SESSIZ', 'E_KORO', 'E_COKSES', 'E_YANLISYILDIZ', 'E_YANLISSES']],
     [L2, ['E_SES_GEC', 'E_SES_KESIK', 'E_SES_FAZLA', 'E_FILM_YABANCI', 'E_FILM_EKSIK', 'E_FILM_SIRA']],
-    [L3, ['E_UZAY', 'E_KOSUL', 'E_ERKEN', 'E_KAPALI', 'E_KORO', 'E_SESSIZ']]]) for (const c of codes) ERROR_TO_LEVEL[c] = lv;
+    [L3, ['E_UZAY', 'E_ERKEN', 'E_KAPALI', 'E_EKSIKSES']]]) for (const c of codes) ERROR_TO_LEVEL[c] = lv;
 
   // ------------------------------------------------------------ benzetim
   function makeSim(key, prog) {
     const t = TASKS[key], sc = t.scene;
     return {
-      key, prog, n: 0, end: null, events: [],
+      key, prog, n: 0, end: null, events: [], acts: [], touched: [],
       hero: sc.hero === undefined ? null : { x: sc.hero, y: GROUND, vy: 0, dir: 1, ground: true },
       sock: sc.sock ? { x: sc.sock.x, y: GROUND, vy: 0, dir: 1, out: false } : null,
       stars: (sc.stars || []).map(([x, y]) => ({ x, y, gone: false })),
       crates: sc.crates || [], gap: sc.gap || null, planks: 0,
       door: sc.door ? { x: sc.door, open: !!sc.open, openedAt: null } : null,
       score: 0, waiting: 0,
-      tr: { jumps: 0, airJumps: 0, tapJumps: 0, otherJumps: 0, taps: 0, turns: 0, sockOut: false, sockJumps: 0, sounds: {}, scoreOutside: 0, plankOutside: 0, turnedHero: false },
     };
   }
   function run(sim, hat, star) {
+    const did = (ev) => sim.acts.push({ hat, ev });
     const exec = (list) => {
       for (const node of list || []) {
         const h = sim.hero;
-        if (node.k === 'repeat') { for (let i = 0; i < node.n; i++) exec(node.body); continue; }
-        if (node.k === 'if_ground') { if (h && h.ground) exec(node.body); continue; }
-        if (node.k === 'if_air') { if (h && !h.ground) exec(node.body); continue; }
-        if (node.k === 'if_score3') { if (sim.score === 3) exec(node.body); continue; }
-        if (node.k === 'if_score1') { if (sim.score === 1) exec(node.body); continue; }
+        if (node.k === 'repeat') { for (let i = 0; i < node.n; i++) { sim.events.push(`loop:${i + 1}:${node.n}`); exec(node.body); } continue; }
+        if (BOXES.includes(node.k)) {
+          const yes = node.k === 'if_ground' ? !!(h && h.ground) : node.k === 'if_air' ? !!(h && !h.ground) : sim.score === (node.k === 'if_score3' ? 3 : 1);
+          sim.events.push(`check:${node.k}:${yes ? 1 : 0}`);
+          if (yes) exec(node.body);
+          continue;
+        }
         if (node.k === 'jump') {
-          if (hat === 'hat_wall' && sim.sock) { sim.sock.vy = VY * 0.8; sim.tr.sockJumps++; sim.events.push('sockjump'); continue; }
-          if (!h) { if (sim.sock && sim.sock.y >= GROUND) { sim.sock.vy = VY * 0.8; sim.tr.sockJumps++; } continue; }
-          sim.tr.jumps++; if (!h.ground) sim.tr.airJumps++;
-          if (hat === 'hat_tap') sim.tr.tapJumps++; else sim.tr.otherJumps++;
-          h.vy = VY; h.ground = false; sim.events.push('jump'); continue;
+          const who = sim.sock && (hat === 'hat_wall' || !h) ? sim.sock : h;
+          if (!who || (who === sim.sock && who.y < GROUND)) continue;
+          who.vy = who === sim.sock ? VY * 0.8 : VY; who.ground = false; did('jump'); sim.events.push(who === sim.sock ? 'sockjump' : 'jump'); continue;
         }
         if (node.k === 'turn') {
           const who = sim.sock && (hat === 'hat_wall' || !h) ? sim.sock : h;
-          if (who) { who.dir *= -1; if (who === sim.sock) sim.tr.turns++; else sim.tr.turnedHero = true; sim.events.push('turn'); }
+          if (who) { who.dir *= -1; did('turn'); sim.events.push('turn'); }
           continue;
         }
-        if (node.k === 'score') { sim.score++; if (hat !== 'hat_star') sim.tr.scoreOutside++; sim.events.push('score'); continue; }
-        if (node.k === 'remove_star') { if (star) star.gone = true; continue; }
-        if (node.k === 'open_door') { if (sim.door && !sim.door.open) { sim.door.open = true; sim.door.openedAt = sim.score; sim.events.push('door'); } continue; }
-        if (node.k === 'plank') { if (sim.gap && sim.planks < 12) { sim.planks++; if (hat !== 'hat_start') sim.tr.plankOutside++; sim.events.push('plank'); } continue; }
-        if (node.k.startsWith('sound_')) { sim.tr.sounds[hat] = (sim.tr.sounds[hat] || 0) + 1; sim.events.push(node.k); }
+        if (node.k === 'score') { sim.score++; did('score'); sim.events.push('score'); continue; }
+        if (node.k === 'remove_star') { if (star) { star.gone = true; did('take'); } continue; }
+        if (node.k === 'open_door') { if (sim.door && !sim.door.open) { sim.door.open = true; sim.door.openedAt = sim.score; did('door'); sim.events.push('door'); } continue; }
+        if (node.k === 'plank') { if (sim.gap && sim.planks < 12) { sim.planks++; did('plank'); sim.events.push('plank'); } continue; }
+        if (node.k.startsWith('sound_')) { did(node.k); sim.events.push(node.k); }
       }
     };
     exec(sim.prog[hat]);
@@ -112,10 +134,11 @@
   const pile = (sim) => (sim.gap ? Math.max(0, sim.planks - sim.gap.w / TILE) : 0);
   /** Bir adım ilerletir (1/30 sn). tap: bu adımda ekrana dokunuldu mu. */
   function stepSim(sim, tap) {
-    sim.events = [];
+    sim.events = []; sim.acts = []; sim.tapped = false;
     if (sim.end) return sim;
+    sim.stood = !!(sim.hero && sim.hero.ground);
     if (sim.n === 0) run(sim, 'hat_start');
-    if (tap) { sim.tr.taps++; run(sim, 'hat_tap'); }
+    if (tap) { sim.tapped = true; sim.taps = (sim.taps || 0) + 1; run(sim, 'hat_tap'); }
     run(sim, 'hat_always');
     const h = sim.hero;
     if (h) {
@@ -124,7 +147,7 @@
       h.vy += G; h.y += h.vy;
       const hole = onGap(sim, h.x);
       if (!hole && h.y >= GROUND && h.y - h.vy <= GROUND + 1) { h.y = GROUND; h.vy = 0; h.ground = true; } else h.ground = false;
-      for (const s of sim.stars) if (!s.gone && Math.abs(s.x - h.x) < 34 && Math.abs(s.y - (h.y - HH / 2)) < 52) run(sim, 'hat_star', s);
+      sim.stars.forEach((s, i) => { if (s.gone || Math.abs(s.x - h.x) >= 34 || Math.abs(s.y - (h.y - HH / 2)) >= 52) return; if (!sim.touched.includes(i)) sim.touched.push(i); sim.acts.push({ hat: 'hat_star', ev: 'touch', star: i }); run(sim, 'hat_star', s); });
       for (const c of sim.crates) if (Math.abs(c - h.x) < 34 && h.y > GROUND - 44) sim.end = 'crate';
       if (h.y > 620) sim.end = 'fell';
       if (h.x < -30) sim.end = 'left';
@@ -139,81 +162,152 @@
       k.x += SPEED * 1.4 * k.dir;
       if (inside && (k.x > max || k.x < min)) run(sim, 'hat_wall');
       k.vy += G; k.y = Math.min(GROUND, k.y + k.vy); if (k.y >= GROUND) k.vy = 0;
-      if (k.x < min - 40 || k.x > max + 40) sim.tr.sockOut = true;
+      if (k.x < min - 40 || k.x > max + 40) k.out = true;
       if (k.x < -60 || k.x > 1020) sim.end = 'sockgone';
     }
     sim.n++;
     if (!sim.end && sim.n >= (k ? 300 : MAXSTEP)) sim.end = 'time';
     return sim;
   }
-  /** Müşterinin oynayışı. Her adımda cb(sim) çağrılabilir. */
-  function customerPlay(key, prog, cb) {
-    const sim = makeSim(key, prog), taps = [...TASKS[key].taps];
-    while (!sim.end) {
-      let tap = false;
-      if (sim.hero && taps.length && sim.hero.x >= taps[0]) { taps.shift(); tap = true; }
-      stepSim(sim, tap);
-      if (cb) cb(sim, tap);
-    }
+  /** Plana göre bu adımda dokunulacak mı. */
+  function tapper(plan) {
+    const xs = [...(plan.x || [])], later = [];
+    return (sim) => {
+      let tap = !!(plan.n && plan.n.includes(sim.n)) || !!(plan.every && sim.n && sim.n % plan.every === 0);
+      if (sim.hero && xs.length && sim.hero.x >= xs[0]) { xs.shift(); tap = true; for (const d of plan.after || []) later.push(sim.n + d); }
+      return later.includes(sim.n) || tap;
+    };
+  }
+  /** Müşterinin oynayışı. Her adımda cb(sim) çağrılır; cb false dönerse durur. */
+  function customerPlay(key, prog, cb, plan) {
+    const t = TASKS[key], sim = makeSim(key, prog), tap = tapper(t.plans[plan ?? t.show]);
+    while (!sim.end) { stepSim(sim, tap(sim)); if (cb && cb(sim) === false) break; }
     return sim;
   }
 
   const count = (prog) => { let n = 0; const w = (l) => { for (const x of l || []) { n++; if (x.body) w(x.body); } }; for (const h of HATS) w(prog[h]); return n; };
-  const has = (prog, hat, k) => { const w = (l) => (l || []).some((x) => x.k === k || (x.body && w(x.body))); return w(prog[hat]); };
+  const full = (t, prog) => Object.fromEntries(t.hats.map((h) => [h, prog[h] || []]));
 
   // ------------------------------------------------------------ yargı
-  function judgeCode(key, prog) {
-    const s = customerPlay(key, prog), tr = s.tr, ok = (cond, err) => (cond ? null : err);
-    const empty = count(prog) === 0;
-    let err = null;
-    if (key === 'zipla' || key === 'uzay') {
-      const good = s.end === 'win' && tr.airJumps === 0 && tr.otherJumps === 0 && tr.tapJumps >= 2;
-      if (!good) {
-        if (tr.turnedHero) err = 'E_EYLEM';
-        else if (key === 'uzay' && tr.airJumps > 0) err = 'E_UZAY';
-        else if (has(prog, 'hat_always', 'jump')) err = 'E_HEP';
-        else if (key === 'uzay') err = 'E_KOSUL';
-        else if (empty) err = 'E_BOS';
-        else if (has(prog, 'hat_start', 'jump')) err = 'E_OLAY';
-        else err = 'E_EYLEM';
-      }
-    } else if (key === 'yildiz' || key === 'koro') {
-      const taken = s.stars.every((x) => x.gone);
-      if (empty) err = 'E_BOS';
-      else if (tr.scoreOutside) err = 'E_OLAY';
-      else if (s.score > 3) err = 'E_SAYAC';
-      else if (s.score < 3 || !taken) err = taken || s.score === 0 ? 'E_PUANSIZ' : 'E_EYLEM';
-      else if (s.end !== 'win') err = 'E_EYLEM';
-      else if (key === 'koro') {
-        const inStar = tr.sounds.hat_star || 0, all = Object.values(tr.sounds).reduce((a, c) => a + c, 0);
-        err = !all ? 'E_SESSIZ' : ok(inStar === all && all === 3, 'E_KORO');
-      }
-    } else if (key === 'corap') {
-      if (!(tr.turns >= 2 && tr.turns <= 6 && !tr.sockOut)) {
-        if (empty) err = 'E_BOS';
-        else if (tr.turns > 6) err = 'E_TITRE';
-        else if (!has(prog, 'hat_wall', 'turn')) err = has(prog, 'hat_wall', 'jump') ? 'E_EYLEM' : has(prog, 'hat_start', 'turn') || has(prog, 'hat_always', 'turn') ? 'E_OLAY' : 'E_DONMUYOR';
-        else err = 'E_TITRE';
-      }
-    } else if (key === 'kopru' || key === 'gecKopru') {
-      const need = TASKS[key].scene.gap.w / TILE;
-      if (!(s.end === 'win' && s.planks === need && !tr.plankOutside)) {
-        if (tr.plankOutside || has(prog, 'hat_tap', 'plank') || has(prog, 'hat_star', 'plank') || has(prog, 'hat_always', 'plank')) err = 'E_OLAY';
-        else if (s.planks === 0) err = empty ? 'E_BOS' : 'E_EYLEM';
-        else if (s.planks < need) err = 'E_KISA';
-        else if (s.planks > need) err = 'E_UZUN';
-        else err = 'E_EYLEM';
-      }
-    } else if (key === 'kapi') {
-      if (!(s.end === 'win' && s.door.openedAt === 3 && s.score === 3)) {
-        if (s.score > 3 || tr.scoreOutside) err = 'E_SAYAC';
-        else if (s.score < 3 && s.end !== 'win') err = 'E_PUANSIZ';
-        else if (s.door.openedAt !== null && s.door.openedAt < 3) err = 'E_ERKEN';
-        else if (!s.door.open) err = 'E_KAPALI';
-        else err = 'E_KOSUL';
-      }
+  // Bir adımda oyuncunun görüp duyabildiği her şey.
+  function seen(sim) {
+    const t = TASKS[sim.key], h = sim.hero, k = sim.sock;
+    const sounds = sim.acts.filter((a) => a.ev.startsWith('sound_') && a.hat !== t.deco).map((a) => a.ev).join();
+    return `${h ? `${Math.round(h.x)},${Math.round(h.y)},${h.dir}` : ''}|${k ? `${Math.round(k.x)},${Math.round(k.y)},${k.dir}` : ''}|${sim.stars.map((x) => +x.gone).join('')}|${sim.score}|${sim.door ? +sim.door.open : ''}|${sim.planks}|${sounds}|${sim.end || ''}`;
+  }
+  const wished = new Map();
+  const traceOf = (key, prog, plan) => { const out = []; customerPlay(key, prog, (s) => { out.push(seen(s)); }, plan); return out; };
+  function wish(key, w, plan) {
+    const id = `${key}.${w}.${plan}`;
+    if (!wished.has(id)) wished.set(id, traceOf(key, full(TASKS[key], TASKS[key].wish[w]), plan));
+    return wished.get(id);
+  }
+  function same(key, prog, plan, want) {
+    let i = 0, ok = true;
+    const sim = customerPlay(key, prog, (s) => { ok = seen(s) === want[i++]; return ok; }, plan);
+    return ok && i === want.length && !!sim.end;
+  }
+  const order = (t) => [t.show, ...t.plans.map((_, i) => i).filter((i) => i !== t.show)];
+  /** Programın ayrıştığı ilk oynayış; hiç ayrışmıyorsa null. */
+  function failingPlan(key, prog) {
+    const t = TASKS[key]; let worst = null;
+    for (let w = 0; w < t.wish.length; w++) {
+      const bad = order(t).find((p) => !same(key, prog, p, wish(key, w, p)));
+      if (bad === undefined) return null;
+      worst ??= bad;
     }
-    return { err, end: s.end, score: s.score, planks: s.planks };
+    return worst;
+  }
+  /** Müşterinin bütün oynayışlarında gördükleri: hata metni yalnız bunlardan seçilir. */
+  function facts(key, prog) {
+    const t = TASKS[key], f = { by: {}, stood: 0, noJump: 0, airJump: 0, turned: false, out: false, flips: 0, sayac: false, stays: false, extra: false, short: false, early: false, shut: false, plings: 0, plingTwice: false, plingElsewhere: false, plingMissing: false, boing: false, noise: false, planks: null };
+    const by = (ev, hat) => { (f.by[ev] ||= new Set()).add(hat); };
+    t.plans.forEach((plan, p) => {
+      let flips = 0, dir = 1; const plingAt = [];
+      const sim = customerPlay(key, prog, (s) => {
+        for (const a of s.acts) {
+          if (a.ev === 'touch') continue;
+          by(a.ev, a.hat);
+          if (a.ev === 'plank' && a.hat === 'hat_always' && s.n > 1) f.later = true;
+          if (a.ev.startsWith('sound_') && a.hat !== t.deco && t.deco) f.noise = true;
+          if (a.ev === 'sound_boing' && !t.deco) f.boing = true;
+          if (a.ev === 'sound_pling' && !t.deco) { f.plings++; plingAt.push(s.acts.find((x) => x.ev === 'touch')?.star ?? -1); }
+        }
+        const jumped = s.acts.some((a) => a.ev === 'jump' && a.hat === 'hat_tap');
+        if (s.tapped && s.stood && !jumped) f.noJump++;
+        if (s.tapped && !s.stood && jumped) f.airJump++;
+        if (s.hero && s.hero.dir < 0) f.turned = true;
+        if (s.sock && s.sock.dir !== dir) { dir = s.sock.dir; flips++; }
+      }, p);
+      f.flips = Math.max(f.flips, flips);
+      if (sim.sock?.out) f.out = true;
+      if (sim.stars.length) {
+        const touched = sim.touched.length, stays = sim.touched.some((i) => !sim.stars[i].gone);
+        if (stays) f.stays = true;
+        if (sim.score > touched) { if (stays) f.sayac = true; else f.extra = true; }
+        if (sim.score < touched) f.short = true;
+        if (!t.deco) {
+          if (plingAt.some((i, n) => i >= 0 && plingAt.indexOf(i) !== n)) f.plingTwice = true;
+          if (key === 'koro' && sim.touched.some((i) => !plingAt.includes(i))) f.plingMissing = true;
+          if (key === 'ilkyildiz') { if (plingAt.length > 1) f.plingTwice = true; if (plingAt.length === 1 && plingAt[0] !== sim.touched[0]) f.plingElsewhere = true; }
+        }
+      }
+      if (sim.door && !t.scene.open) { if (sim.door.openedAt !== null && sim.door.openedAt < 3) f.early = true; if (!sim.door.open) f.shut = true; }
+      if (sim.gap && p === 1) f.planks = sim.planks;
+    });
+    return f;
+  }
+  const from = (f, ev, hat) => !!f.by[ev]?.has(hat);
+  const other = (f, ev, hat) => [...(f.by[ev] || [])].some((h) => h !== hat);
+  function diagnose(key, prog) {
+    if (!count(prog)) return 'E_BOS';
+    const t = TASKS[key], f = facts(key, prog), noise = f.noise ? 'E_GURULTU' : 'E_FARKLI';
+    if (t.scene.hero !== undefined && f.turned) return 'E_DONDU';
+    if (key === 'zipla' || key === 'uzay') {
+      if (from(f, 'jump', 'hat_always')) return 'E_HEP';
+      if (from(f, 'jump', 'hat_start')) return 'E_OLAY';
+      if (key === 'uzay' && f.airJump) return 'E_UZAY';
+      if (f.noJump) return 'E_TEPKISIZ';
+      return noise;
+    }
+    if (key === 'corap') {
+      if (f.out) return 'E_DONMUYOR';
+      if (f.flips > 6) return 'E_TITRE';
+      return f.by.jump ? 'E_FAZLA' : noise;
+    }
+    if (t.scene.gap) {
+      const need = t.scene.gap.w / TILE;
+      if (from(f, 'plank', 'hat_tap')) return 'E_OLAY';
+      if (f.later) return 'E_HEP';
+      if (!f.planks) return 'E_TAHTASIZ';
+      if (f.planks < need) return 'E_KISA';
+      if (f.planks > need) return 'E_UZUN';
+      return f.by.jump ? 'E_FAZLA' : noise;
+    }
+    if (other(f, 'score', 'hat_star')) return 'E_OLAY';
+    if (f.sayac) return 'E_SAYAC';
+    if (f.extra) return 'E_FAZLAPUAN';
+    if (f.short) return 'E_PUANSIZ';
+    if (f.stays) return 'E_KAYBOLMADI';
+    if (f.early) return 'E_ERKEN';
+    if (f.shut) return 'E_KAPALI';
+    if (!t.deco) {
+      if (f.boing) return 'E_YANLISSES';
+      if (!f.plings) return 'E_SESSIZ';
+      if (other(f, 'sound_pling', 'hat_star')) return 'E_KORO';
+      if (f.plingTwice) return 'E_COKSES';
+      if (f.plingElsewhere) return 'E_YANLISYILDIZ';
+      if (f.plingMissing) return 'E_EKSIKSES';
+    }
+    if (t.start.hat_tap?.some((n) => n.k === 'jump') && f.noJump) return 'E_TEPKISIZ';
+    if (other(f, 'jump', 'hat_tap')) return 'E_FAZLA';
+    return noise;
+  }
+  /** plan: teslim ekranında gösterilecek oynayış (hata varsa hatanın göründüğü). */
+  function judgeCode(key, prog) {
+    const p = full(TASKS[key], prog), bad = failingPlan(key, p);
+    if (bad === null) return { err: null, plan: TASKS[key].show };
+    return { err: diagnose(key, p), plan: bad };
   }
   function judgeTrim(a, z) {
     if (a < 3) return 'E_SES_GEC';
@@ -236,7 +330,9 @@
 
   function loadTask(S) {
     const t = task(S);
-    S.prog = {}; S.sel = null; S.fb = null; S.stage = 'work'; S.hint = 0; S.tries = 0; S.stale = false; S.tested = false;
+    S.prog = {}; S.sel = null; S.fb = null; S.stage = 'work'; S.hint = 0; S.tries = 0; S.stale = false; S.help = false;
+    // önce hatayı kendi parmağıyla yakalar; daha önce teslim ettiği siparişte bu adım istenmez
+    S.found = !!S.solved?.[keyOf(S)]; S.run = false; S.proven = false;
     if (t.type === 'code') { for (const h of t.hats) S.prog[h] = clone(t.start[h] || []); S.sel = t.hats.find((h) => !S.prog[h].length) || t.hats[0]; }
     if (t.type === 'trim') { S.trim = [0, t.clip.length]; S.tool = 'a'; }
     if (t.type === 'film') { S.film = [...t.frames]; S.sel = null; S.cut = []; }
@@ -266,10 +362,10 @@
     if (at.node && !at.node.body) at.parent.splice(at.i + 1, 0, block); else at.list.push(block);
     if (block.body) S.sel = paths(S).find((x) => x.node === block).path;
   }
-  const changed = (S) => { S.stale = false; S.fb = null; };
+  const changed = (S) => { S.stale = false; S.fb = null; S.run = false; S.proven = false; };
   /** Blok düzenleyicisinden gelen programı uygular (sürükle-bırak). Geçersizse yok sayılır. */
   function setProgram(S, prog) {
-    const t = task(S); if (t.type !== 'code' || S.stage !== 'work' || S.done) return false;
+    const t = task(S); if (t.type !== 'code' || S.stage !== 'work' || S.done || !S.found) return false;
     let n = 0;
     const clean = (l, depth) => (Array.isArray(l) ? l : []).filter((x) => x && t.palette.includes(x.k) && n++ < MAX_BLOCKS && depth < 3)
       .map((x) => b(x.k, x.body ? clean(x.body, depth + 1) : [], TIMES.includes(x.n) ? x.n : 2));
@@ -282,7 +378,7 @@
 
   const startProg = (key) => { const t = TASKS[key]; const p = {}; for (const h of t.hats) p[h] = clone(t.start[h] || []); return JSON.stringify(p); };
   function canDeliver(S) {
-    if (S.stage !== 'work' || S.stale) return false;
+    if (S.stage !== 'work' || S.stale || !(S.proven || S.solved?.[keyOf(S)])) return false;
     const t = task(S);
     if (t.type === 'code') return JSON.stringify(S.prog) !== startProg(keyOf(S));
     if (t.type === 'trim') return S.trim[0] !== 0 || S.trim[1] !== t.clip.length;
@@ -290,7 +386,7 @@
   }
 
   function init() {
-    const S = { unlocked: 0, visit: {}, mastered: {}, finished: {}, events: [], delivery: null };
+    const S = { unlocked: 0, visit: {}, mastered: {}, finished: {}, solved: {}, events: [], delivery: null };
     startLevel(S, 0);
     return S;
   }
@@ -306,19 +402,22 @@
       return out;
     }
     const t = task(S);
+    out.push(S.run ? { id: 'seen', label: 'oynayışı bitir' } : { id: 'play', label: t.type === 'trim' ? 'dinle' : t.type === 'film' ? 'oynat' : 'sen oyna' });
+    const hintable = S.hint < (lv(S).phase === 'independent' ? 1 : 2);
+    if (!S.found) {
+      for (const a of out) a.type = a.id.split('-')[0];
+      return out;
+    }
     if (t.type === 'code') {
-      out.push({ id: 'play', label: 'sen oyna' });
       if (count(S.prog) < MAX_BLOCKS) for (const k of t.palette) out.push({ id: `add-${k}`, label: k });
       for (const p of paths(S)) if (p.path !== S.sel) out.push({ id: `sel-${p.path}`, label: p.path });
       const at = S.sel && nodeAt(S, S.sel);
       if (at && (at.node || at.list.length)) out.push({ id: 'del', label: 'sök' });
       if (at && at.node && at.node.k === 'repeat') for (const n of TIMES) if (n !== at.node.n) out.push({ id: `times-${n}`, label: String(n) });
     } else if (t.type === 'trim') {
-      out.push({ id: 'play', label: 'dinle' });
       for (let i = 0; i < t.clip.length; i++) if (i !== S.trim[0] && i < S.trim[1]) out.push({ id: `bas-${i}`, label: `baş ${i}` });
       for (let i = 1; i <= t.clip.length; i++) if (i !== S.trim[1] && i > S.trim[0]) out.push({ id: `son-${i}`, label: `son ${i}` });
     } else {
-      out.push({ id: 'play', label: 'oynat' });
       for (let i = 0; i < S.film.length; i++) out.push({ id: `kare-${i}`, label: `kare ${i + 1}` });
       if (S.sel !== null) {
         if (S.sel > 0) out.push({ id: 'sola', label: 'sola al' });
@@ -327,7 +426,7 @@
       }
       if (S.cut.length) out.push({ id: 'geri', label: 'geri koy' });
     }
-    if (S.hint < (lv(S).phase === 'independent' ? 1 : 2)) out.push({ id: 'hint', label: 'ipucu' });
+    if (hintable) out.push({ id: 'hint', label: 'ipucu' });
     if (snap(S) !== fresh(keyOf(S))) out.push({ id: 'reset', label: 'baştan al' });
     if (canDeliver(S)) out.push({ id: 'teslim', label: 'müşteriye teslim et' });
     // tür = eylemin fiili (hedef değil): ekle, seç, dinle…
@@ -338,16 +437,18 @@
 
   function deliver(S) {
     const t = task(S), key = keyOf(S);
-    let err, info = {};
+    let err, info = { plan: 0 };
     if (t.type === 'code') { const r = judgeCode(key, S.prog); err = r.err; info = r; }
     else if (t.type === 'trim') err = judgeTrim(S.trim[0], S.trim[1]);
     else err = judgeFilm(S.film);
     const response = t.type === 'code' ? JSON.stringify(S.prog) : t.type === 'trim' ? S.trim.join('-') : S.film.join('-');
     emit(S, 'attempt', { levelId: lv(S).id, taskId: taskId(S), stepId: 'teslim', correct: !err, errorCode: err, hintLevel: S.hint, response: response.slice(0, 200) });
-    S.delivery = { key, prog: t.type === 'code' ? clone(S.prog) : null, err, n: (S.delivery?.n || 0) + 1, end: info.end || null };
+    S.delivery = { key, prog: t.type === 'code' ? clone(S.prog) : null, err, plan: info.plan, n: (S.delivery?.n || 0) + 1 };
     S.fb = { err, key };
     S.tries++;
-    if (err) { S.stale = true; return; }
+    // iki başarısız teslimden sonra güçlü yardım açılır; bu sipariş artık ustalık sayılmaz (ilk seferde değil)
+    if (err) { S.stale = true; S.run = false; S.help = S.tries >= 2; return; }
+    (S.solved ||= {})[key] = true;
     S.stage = 'solved';
     S.tally.correct++;
     if (S.tries === 1 && S.hint === 0) S.tally.independent++;
@@ -374,9 +475,10 @@
     }
     if (id === 'retry') { S.visit[S.li] = (S.visit[S.li] || 0) + 1; return startLevel(S, S.li); }
     if (id === 'finish') { S.done = true; return; }
-    if (id === 'play') { S.tested = true; return; }
+    if (id === 'play') { S.run = true; return; }
+    if (id === 'seen') { if (!S.run) return; S.run = false; if (!S.found) S.found = true; else S.proven = true; return; }
     if (id === 'teslim') return deliver(S);
-    if (id === 'reset') { const { tries, hint, fb } = S; loadTask(S); Object.assign(S, { tries, hint, fb: null }); return; }
+    if (id === 'reset') { const { tries, hint, help, found } = S; loadTask(S); Object.assign(S, { tries, hint, help, found, fb: null }); return; }
     if (id === 'hint') { S.hint++; emit(S, 'hint_used', { levelId: lv(S).id, taskId: taskId(S), hintLevel: S.hint }); S.fb = { hint: S.hint, key: keyOf(S) }; return; }
     if (id.startsWith('add-')) { insert(S, id.slice(4)); return changed(S); }
     if (id.startsWith('sel-')) { S.sel = id.slice(4); return; }
@@ -403,6 +505,7 @@
     yildiz: ['sel-hat_star', 'add-score', 'add-remove_star'],
     corap: ['sel-hat_wall', 'add-turn'],
     kopru: ['sel-hat_start', 'add-repeat', 'times-4', 'add-plank'],
+    ilkyildiz: ['sel-hat_star.2', 'del', 'add-if_score1', 'add-sound_pling'],
     ses: ['bas-3', 'son-6'],
     film: ['kare-1', 'kes', 'kare-1', 'sola', 'kare-3', 'sola', 'sola'],
     uzay: ['sel-hat_tap.0', 'del', 'add-if_ground', 'add-jump'],
@@ -416,17 +519,16 @@
     if (S.stage === 'solved') return 'next';
     if (S.stage === 'end') return lv(S).alt && !S.mastered[lv(S).id] ? 'retry' : S.li + 1 < LEVELS.length ? 'next' : 'finish';
     const key = keyOf(S), t = task(S), legal = new Set(actions(S).map((a) => a.id));
-    if (legal.has('teslim')) {
-      const good = t.type === 'code' ? !judgeCode(key, S.prog).err : t.type === 'trim' ? !judgeTrim(...S.trim) : !judgeFilm(S.film);
-      if (good) return 'teslim';
-    }
+    if (!S.found) return S.run ? 'seen' : 'play';
+    const good = t.type === 'code' ? !judgeCode(key, S.prog).err : t.type === 'trim' ? !judgeTrim(...S.trim) : !judgeFilm(S.film);
+    if (good) return legal.has('teslim') ? 'teslim' : S.run ? 'seen' : 'play';
     // çözümü baştan oynatıp bulunulan duruma denk gelen adımı ara
-    const probe = clone(S); probe.events = []; loadTask(probe); const want = snap(S);
+    const probe = clone(S); probe.events = []; loadTask(probe); probe.found = true; const want = snap(S);
     for (const id of SOLUTION[key]) { if (snap(probe) === want && legal.has(id)) return id; apply(probe, { id }); probe.events = []; }
     // yoldan sapıldıysa görev baştan alınır
     return 'reset';
   }
-  const fresh = (key) => { const S = { li: 0, ti: 0, visit: {}, events: [] }; LEVELS.forEach((l, li) => { for (const [list, visit] of [[l.tasks, 0], [l.alt, 1]]) { const ti = list ? list.indexOf(key) : -1; if (ti >= 0) Object.assign(S, { li, ti, visit: { [li]: visit } }); } }); loadTask(S); return snap(S); };
+  const fresh = (key) => { const S = { li: 0, ti: 0, visit: {}, solved: {}, events: [] }; LEVELS.forEach((l, li) => { for (const [list, visit] of [[l.tasks, 0], [l.alt, 1]]) { const ti = list ? list.indexOf(key) : -1; if (ti >= 0) Object.assign(S, { li, ti, visit: { [li]: visit } }); } }); loadTask(S); return snap(S); };
   const snap = (S) => JSON.stringify([S.prog, S.sel, task(S).type === 'trim' ? S.trim : null, task(S).type === 'film' ? S.film : null]);
 
   function structureWitness(S0) {
@@ -437,14 +539,16 @@
 
   const api = {
     LEVELS, TASKS, ERROR_TO_LEVEL, TIMES, MAX_BLOCKS, BOXES, LEAVES, KINDS, HATS, SOLUTION, GROUND, TILE, SPEED,
-    init, actions, apply, makeSim, stepSim, customerPlay, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
+    init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
+    /** Bitmiş stüdyoyu baştan açar; teslim edilmiş siparişler ve ustalık kaydı durur. */
+    restart: (S) => { S.done = false; S.delivery = null; startLevel(S, 0); return true; },
     jumpTo: (S, li) => { if (li < 0 || li >= LEVELS.length) return false; if (S.li === li && (S.finished[LEVELS[li].id])) S.visit[li] = (S.visit[li] || 0) + 1; startLevel(S, li); return true; },
     status: (S) => (S.done ? 'won' : 'playing'),
     progress: (S) => { if (S.done) return 1; const all = LEVELS.reduce((n, l) => n + l.tasks.length, 0); const before = LEVELS.slice(0, S.li).reduce((n, l) => n + l.tasks.length, 0); return (before + S.ti + (S.stage === 'work' ? 0 : 1)) / all; },
     phase: (S) => LEVELS[S.li].id.slice(-3),
     step: (S) => ({ kind: `${S.stage}:${S.done ? '' : keyOf(S)}` }),
     goodActions: (S) => { const id = nextGood(S); return new Set(id ? [id] : []); },
-    tags: (S, a) => (['idle', 'play', 'next', 'finish', 'retry', 'hint', 'reset'].includes(a.id) ? [] : a.id === nextGood(S) ? ['K1:follow'] : ['K1:violate']),
+    tags: (S, a) => (['idle', 'play', 'seen', 'next', 'finish', 'retry', 'hint', 'reset'].includes(a.id) ? [] : a.id === nextGood(S) ? ['K1:follow'] : ['K1:violate']),
   };
   if (typeof window !== 'undefined') window.GAME_RULES = api; else globalThis.GAME_RULES = api;
 })();
