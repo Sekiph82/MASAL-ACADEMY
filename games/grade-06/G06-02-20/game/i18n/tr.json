@@ -90,6 +90,7 @@
   "T3.hint": "Gece güneş yok. Elektrik üreten düzeneğin yanına saklayan bir şey ekle ve güneşli yer seç.",
   "T3.ok": "Panel gündüz elektrik üretti, akü sakladı. Lamba gece boyunca yandı.",
   "T3.say.ok": "Bir bölüm daha! Lambam hâlâ pırıl pırıl.",
+  "T3.say.short": "Lambam kitabın en heyecanlı yerinde söndü!",
   "T3.say.no": "Karanlıkta kitabı ters tutmuşum!",
 
   "T4.title": "Öğle çorbası",
@@ -108,6 +109,7 @@
   "T5.hint": "Elektriği hemen kullanacaksan saklamaya gerek var mı? Sabah da öğlen de güneş alan yeri bul.",
   "T5.ok": "Panel ders boyunca güneş aldı ve elektrik hemen kullanıldı.",
   "T5.say.ok": "Vantilatör dönüyor, keseden de boşa para çıkmadı!",
+  "T5.say.waste": "Vantilatör dönüyor ama akü öylece duruyor; keseye yazık!",
   "T5.say.no": "Derslik fırın gibi, usta. Bir daha bakalım.",
   "T5.why.gunduz": "Okul yalnız gündüz açık; elektriği hemen kullanır.",
   "T5.why.gecetoplar": "Panel gece de ay ışığından elektrik toplar.",
@@ -138,6 +140,7 @@
   "T7.hint": "Saati kaydır: kaya damı saat kaçta gölgeliyor? Paneli, güneşin gölgesiz geldiği saatlerdeki tarafa çevir.",
   "T7.ok": "Kaya öğleye doğru damı gölgeliyor. Panel sabah güneşine döndüğü için akü yeterince doldu.",
   "T7.say.ok": "Lamba gece boyu yandı; arılar da ben de rahat ettik.",
+  "T7.say.short": "Lamba nöbet bitmeden söndü; kovanı ağaç sanıp selam verdim.",
   "T7.say.no": "Zifiri karanlık! Kovanı ağaç sanıp selam verdim.",
 
   "res.ok.h": "İşe yaradı!",
@@ -152,6 +155,7 @@
   "res.cook.reach": "Güneş yetiyordu ama tencereye ulaşılamadı.",
   "res.cook.none": "Tencere soğuk kaldı.",
   "res.day": "6 ders saatinin {v} saatinde güneş aldı.",
+  "res.day.waste": "Akü gün boyu dolu kaldı, hiç kullanılmadı.",
   "res.day.none": "Derslikte elektrik yoktu.",
   "res.later": "Bu işi sonda bir kez daha, başka bir avluda yapacağız.",
   "ui.replay": "Yeniden izle",

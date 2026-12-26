@@ -101,6 +101,10 @@ try {
     await tap('run'); await dayDone(); s = await st();
     if (!s.ok) problems.push(`${id}: doğru kurulum başarısız ${s.err}`);
     await shot(`${id}-dogru`);
+    if (s.id === 'T2' || s.id === 'T3') { // gün batımı karesi
+      const night = await page.evaluate(() => window.__GA__.state().res && (window.__view.time(17.3), true));
+      if (night) { await shot(`${id}-gunbatimi`); await page.evaluate(() => window.__view.time(19.8)); }
+    }
     if ((await page.locator('[data-ga-action="ask"]').count())) {
       await tap('ask'); await shot(`${id}-gerekce`);
       const good = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); return R.WHY[S.queue[S.ti].id]; });

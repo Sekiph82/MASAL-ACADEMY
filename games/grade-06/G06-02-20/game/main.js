@@ -54,6 +54,10 @@ function syncMute() { const b = $('mute'); b.setAttribute('aria-pressed', String
 let dayRun = null; // { key, from, to, start, ms, done }
 let shadowHour = 10;
 const END = { sicak: 19.6, gece: 20.2, ogle: 13.2, gunduz: 15.2 };
+// Lamba erken söndüyse saat, söndüğü ana kadar ilerler: çocuk söndüğünü görür.
+const endOf = (q, res) => (q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : END[q.need]);
+// Kişinin sözü olan biteni anlatmalı.
+const sayKey = (q, res) => (res.ok ? 'ok' : q.need === 'gece' && res.night > 0 ? 'short' : q.need === 'gunduz' && res.err === 'E_BOSA' ? 'waste' : 'no');
 const clockText = (x) => `${String(Math.floor(x)).padStart(2, '0')}.${String(Math.floor((x % 1) * 4) * 15).padStart(2, '0')}`;
 function setTime(x) {
   view?.setTime(x);
@@ -116,6 +120,7 @@ const sayi = (x) => String(x).replace('.', ',');
 function meter(q, res) {
   const ok = res.ok ? 'ok' : 'no';
   if (q.need === 'sicak') return t(`res.temp.${ok}`, { v: res.temp ?? 18 });
+  if (res.err === 'E_BOSA' && res.dev === 'panel') return t('res.day.waste');
   if (q.need === 'gece') return res.night ? t(`res.night.${ok}`, { v: res.night, n: q.hours }) : t('res.night.none');
   if (q.need === 'ogle') return res.err === 'E_ULASIM' ? t('res.cook.reach') : res.dev !== 'ocak' ? t('res.cook.none') : t(`res.cook.${ok}`, { v: sayi(res.cook) });
   return res.dev !== 'panel' ? t('res.day.none') : t('res.day', { v: sayi(Math.round(res.day * 12) / 2) });
@@ -140,7 +145,7 @@ function render() {
   const S = K.S, q = R.job(S);
   const running = S.step === 'result' || S.step === 'watched';
   const dayKey = `${S.seed}:${S.ti}:${S.tries}:${S.step}`;
-  if (running) startDay(dayKey, 7, S.step === 'watched' ? 20 : END[q.need], S.step === 'watched' ? 9000 : 7500);
+  if (running) startDay(dayKey, 7, S.step === 'watched' ? 20 : endOf(q, S.res), S.step === 'watched' ? 9000 : 7500);
   else if (S.step !== 'why' && S.step !== 'said') dayRun = null;
   const inDay = running && dayRun && !dayRun.done;
   const mode = S.done ? 'done' : inDay ? 'day' : S.step;
@@ -150,7 +155,7 @@ function render() {
   $('progress').replaceChildren(...S.queue.map((e, i) => h('li', { class: `${i < S.records.length ? 'ok' : i === S.ti ? 'now' : ''} ${e.again ? 'again' : ''}` })));
   $('card').replaceChildren(...(['intro', 'done'].includes(mode) ? [] : card(S, q).filter(Boolean)));
   // Kişinin sözü kartın altında durur; evi, kapıyı ve izlenecek yeri örtmez.
-  $('say').replaceChildren(...(mode === 'result' ? [face(q.who, S.res.ok ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${S.res.ok ? 'ok' : 'no'}`))] : []));
+  $('say').replaceChildren(...(mode === 'result' ? [face(q.who, S.res.ok ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${sayKey(q, S.res)}`))] : []));
   $('say').className = mode === 'result' ? (S.res.ok ? 'good' : 'bad') : '';
   $('say').style.top = `${$('card').getBoundingClientRect().bottom + 10}px`;
 
@@ -237,13 +242,12 @@ function paint(mode) {
       town: S.records.length * 2,
     });
     if (mode === 'day') { /* saati gün akışı sürer */ }
-    else if (mode === 'result' || mode === 'said') setTime(END[q.need]);
-    else if (mode === 'why') setTime(END[q.need]);
+    else if (['result', 'said', 'why'].includes(mode)) setTime(endOf(q, S.res));
     else if (mode === 'watched') setTime(20);
     else if (mode === 'intro' || mode === 'done') setTime(mode === 'done' ? 19.6 : 9.5);
     else setTime(mode === 'watch' ? 9 : shadowHour);
     view.mood(evening ? (S.res.ok && !cloudy ? 'happy' : cloudy ? 'still' : 'sad') : null);
-  } else setTime(evening ? END[q.need] : shadowHour);
+  } else setTime(evening ? endOf(q, S.res) : shadowHour);
 
   if (mode === 'build' && q.kind !== 'watch') {
     for (const s of q.spots) {
@@ -326,7 +330,7 @@ K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); 
 K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
 if (keep) load(read(SAVE));
 syncMute(); render();
-window.__view = { info: () => view?.info() ?? null, camera: () => view?.camera() };
+window.__view = { info: () => view?.info() ?? null, camera: () => view?.camera(), time: (x) => setTime(x) }; // yalnız ekran denetimi
 window.__GA__ = K.api;
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
 relay(K.S.events);
