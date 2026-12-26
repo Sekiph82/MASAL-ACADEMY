@@ -1,8 +1,8 @@
 {
   "gameId": "G06-07-12",
-  "date": "2026-12-26T20:02:47.859Z",
+  "date": "2026-12-26T22:36:21.738Z",
   "seed": 1,
-  "runtimeMs": 41958,
+  "runtimeMs": 30758,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 87,
+    "steps": 261,
     "finished": "won",
     "notes": []
   },
@@ -88,18 +88,18 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 21,
-        "skipped": 12,
+        "groups": 83,
+        "skipped": 17,
         "skippedSample": [
-          "G06-07-12-L01:add-repeat/add-plank/add-jump/add-sound_boing=0,17,5,14",
-          "G06-07-12-L01:add-repeat/add-plank/add-jump/add-sound_boing=0,17,5,14",
+          "G06-07-12-L01:sel-hat_tap/sel-hat_star/sel-hat_star.0/sel-hat_star.1=0,0,27,14",
+          "G06-07-12-L01:sel-hat_tap/sel-hat_tap.0/sel-hat_tap.0.0/sel-hat_always=0,0,17,0",
           "G06-07-12-L01:sel-hat_star/sel-hat_star.0/sel-hat_star.1/sel-hat_star.2/sel-hat_always=0,41,28,14,0",
-          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling/add-score/add-remove_star=0,0,14,13,14",
-          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling/add-score/add-remove_star=0,0,14,13,14"
+          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling=0,0,14",
+          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling=0,0,14"
         ],
-        "measured": 9,
-        "longestRate": 0,
-        "shortestRate": 0.111,
+        "measured": 25,
+        "longestRate": 0.04,
+        "shortestRate": 0.12,
         "contentQa": null
       }
     },
