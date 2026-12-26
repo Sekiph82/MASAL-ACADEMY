@@ -117,8 +117,9 @@ for (const [w, h] of [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZ
       if (!S.waitGo && S.li < 4) { if (match && ['line', 'choose'].includes(step.k)) spoil = [acts.find((a) => /^(line|pick)-/.test(a) && !R.goodActions(S).has(a))]; }
       else if (!S.waitGo) {
         if (step.k === 'court' && good === 'run') spoil = [`sel-${step.need.who[0]}`, 'spot-bench', 'run'];
-        if (step.k === 'watch' && S.at === 0) spoil = [`rec-${R.season.SPOTS.find((z) => z !== step.seq[0])}`];
-        if (step.k === 'guard' && S.guards.length === 0) { const top = R.season.topZones(step.seq); spoil = [...R.season.SPOTS.filter((z) => top.length % 3 === 0 || !top.includes(z)).map((z) => `zone-${z}`), 'run']; }
+        // sıra önemsiz: yanlış defter için bütün atışlar tek bölgeye yazılır
+        if (step.k === 'watch' && S.at === 0) spoil = step.seq.map(() => 'rec-far');
+        if (step.k === 'guard' && S.guards.length === 0) { const top = R.season.topZones(step.seq); spoil = [...R.season.SPOTS.filter((z) => (top.length === 0 ? z === 'far' : top.length === 3 || !top.includes(z))).map((z) => `zone-${z}`), 'run']; }
         if (step.k === 'wall' && !S.made.walls[0].placed.length) spoil = [...step.walls.flatMap((w, i) => w.v.map((v, k) => `col-${i}-${i || k ? v : (v + 1) % 6}`)), 'run'];
         if (step.k === 'stem' && !S.made.stems[0].hung.length) spoil = [...step.sets.flatMap((w, i) => w.v.map((v, k) => `stem-${i}-${i || k ? Math.floor(v / 10) : (Math.floor(v / 10) + 1) % 5}`)), 'run'];
         if (step.k === 'beam' && S.pivot === null) { const want = step.mode === 'add' ? step.answer : step.target; spoil = [`at-${want >= 5 ? (want - 2) * 2 : (want + 2) * 2}`, 'run']; }

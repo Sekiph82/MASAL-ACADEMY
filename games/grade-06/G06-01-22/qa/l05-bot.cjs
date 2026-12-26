@@ -81,7 +81,9 @@
     return {
       actors: sc.players.map((p) => {
         const row = h.phase === 'read' && !pg && h.ran?.rows.find((r) => r.p === p.id), pv = h.phase === 'read' && pg?.rows.find((r) => r.p === p.id);
-        return { ...p, name: R.nameOf(p.id), zone: h.plan[p.id] || null, selected: h.who.includes(p.id), score: pv ? pv.v : row ? H.value(row.shots, counted) : undefined };
+        // eski + yeni kartı varsa karar toplamdandır; sayılar atış başına karşılaştırılır
+        const sum = h.phase === 'read' && h.sum?.rows.find((r) => r.p === p.id);
+        return { ...p, name: R.nameOf(p.id), zone: h.plan[p.id] || null, selected: h.who.includes(p.id), score: sum ? sum.total / sum.n : pv ? pv.v / (pv.n || 10) : row ? H.value(row.shots, counted) / row.shots.length : undefined };
       }),
       claims: sc.claims.map((c) => ({ id: c.p, text: text(c) })),
       shooters: h.phase === 'read' ? Object.keys(h.plan) : [],
@@ -92,8 +94,8 @@
       zone: h.zone,
       measure: h.measure,
       ids: new Set(R.actions(S).map((a) => a.id)),
-      pages: sc.pages && st.kind !== 'match' ? sc.pages.map((p) => ({ zone: p.z, measure: p.m, rows: p.rows.map((r) => ({ id: r.p, v: r.v })) })) : null,
-      table: sc.table ? sc.table.map((r) => ({ id: r.p, counts: r.counts })) : null,
+      pages: sc.pages && st.kind !== 'match' ? sc.pages.map((p) => ({ zone: p.z, measure: p.m, rows: p.rows.map((r) => ({ id: r.p, v: r.v / (r.n || 10) })) })) : null,
+      table: sc.table ? sc.table.map((r) => ({ id: r.p, counts: r.counts.map((n, i) => n / r.shots[i]) })) : null,
     };
   }
 

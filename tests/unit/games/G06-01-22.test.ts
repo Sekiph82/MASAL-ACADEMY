@@ -597,11 +597,12 @@ describe(`${ID} kuralları`, () => {
       while (R.goodActions(S).values().next().value !== 'run') R.apply(S, good(S));
       must(S, `sel-${st.need.who[0]}`); must(S, 'spot-bench'); must(S, 'run');
     } else if (k === 'watch') {
-      must(S, `rec-${R.season.SPOTS.find((z: string) => z !== st.seq[0])}`);
-      while (R.step(S).k === 'watch') R.apply(S, good(S));
+      // sıra önemsizdir; yanlış defter = bölge sayıları tutmaz (hepsi tek bölgeye yazılır)
+      while (R.step(S).k === 'watch') must(S, 'rec-far');
     } else if (k === 'guard') {
       const top = R.season.topZones(st.seq);
-      for (const z of R.season.SPOTS) if (top.length === 3 || top.length === 0 || !top.includes(z)) must(S, `zone-${z}`);
+      // üçü eşitse tek bölgeyi savunmak yanlıştır; yoksa en sık olmayanlar da seçilir
+      for (const z of R.season.SPOTS) if (top.length === 0 ? z === 'far' : top.length === 3 || !top.includes(z)) must(S, `zone-${z}`);
       must(S, 'run');
     } else if (k === 'wall') {
       st.walls.forEach((w: any, i: number) => w.v.forEach((v: number, n: number) => must(S, `col-${i}-${n || i ? v : (v + 1) % 6}`)));
@@ -641,6 +642,51 @@ describe(`${ID} kuralları`, () => {
     expect(kinds.size).toBe(29);
     expect([...steps].sort()).toEqual(['beam', 'court', 'guard', 'hall', 'stem', 'wall', 'watch', 'who']);
   }, 180_000);
+
+  it('L07: bir, iki ve üç bölge eşitliğinde doğru olan her savunma, her dokunuş sırasıyla kabul edilir; ötekiler edilmez', () => {
+    const SP = R.season.SPOTS as string[];
+    const orders: string[][] = [[]];
+    for (const a of SP) { orders.push([a]); for (const b of SP) if (b !== a) { orders.push([a, b]); for (const c of SP) if (c !== a && c !== b) orders.push([a, b, c]); } }
+    const sizes = new Set<number>();
+    for (let seed = 1; seed <= 60; seed++) walk(seed, (S, st) => {
+      if (st.k !== 'guard') return;
+      const top: string[] = R.season.topZones(st.seq), want = [...(top.length ? top : SP)].sort().join();
+      sizes.add(want.split(',').length);
+      for (const order of orders.slice(1)) {
+        const c = clone(S); c.rec = st.seq.slice().reverse(); c.guards = [];
+        for (const z of order) must(c, `zone-${z}`);
+        must(c, 'run');
+        expect(!c.task.failed, `${st.seq} ${order}`).toBe([...order].sort().join() === want);
+      }
+      const sp = clone(S); sp.rec = st.seq.slice(); must(sp, 'spread');
+      expect(!sp.task.failed, `${st.seq} yay`).toBe(want.split(',').length === 3);
+    });
+    expect([...sizes].sort()).toEqual([1, 2, 3]);
+  }, 180_000);
+
+  it('L05: gereksiz yeniden atış eskileri silmez, toplamla yargılanır, iş ilk denemede çözülmüş sayılmaz', () => {
+    const H = R.season.hall; let turned = 0, ties = 0, n = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      const S = goTo(seed, 4);
+      playUntil(S, (s) => R.step(s).kind === 'page');
+      const st = R.step(S), old = st.who.map((p: string) => S.nb[p][st.open].slice());
+      expect(old[0].length).toBe(old[1].length);
+      for (const id of [`sel-${st.who[0]}`, `sel-${st.who[1]}`, `spot-${st.open}`, `m-${st.measure}`, 'run']) if (id !== `m-${S.h.measure}`) must(S, id);
+      st.who.forEach((p: string, i: number) => expect(S.nb[p][st.open].slice(0, old[i].length), `${seed}`).toEqual(old[i]));
+      const total = st.who.map((p: string) => H.value(S.nb[p][R.step(S).open], st.measure));
+      expect(S.h.sum.rows.map((r: any) => r.total)).toEqual(total);
+      const better = total[0] === total[1] ? null : st.who[(st.measure === 'time' ? total[0] < total[1] : total[0] > total[1]) ? 0 : 1];
+      expect(R.step(S).best, `${seed}`).toBe(better);
+      expect(S.taskWrong).toBe(true);
+      n++; if (S.h.sum.turned) turned++; if (!better) ties++;
+      must(S, 'raced'); must(S, better ? `line-${better}` : 'tie');
+      expect(S.task.failed).toBeFalsy();
+      expect(S.feedback.key.startsWith(S.h.sum.turned ? 'fb.h.dup.turn' : 'fb.h.dup'), S.feedback.key).toBe(true);
+      const correct = S.run.correct; must(S, 'go'); expect(S.run.correct).toBe(correct);
+    }
+    expect(turned).toBeGreaterThan(0); expect(ties).toBeGreaterThan(0);
+    if (process.env.BLIND) console.log({ n, turned, ties });
+  }, 120_000);
 
   it('ustalık: yanlışlı ya da ipuçlu turda verilmez; bölüm yeni verilerle temiz oynanınca verilir', () => {
     const finish = (S: any, li: number) => { for (let n = 0; n < 3000 && S.li === li && !S.done; n++) R.apply(S, good(S)); };
@@ -878,7 +924,8 @@ describe(`${ID} kuralları`, () => {
         if (st.kind === 'match') for (const row of sc.table!) expect(row.counts, `${seed} maç`).toEqual(H.ZONES.map((z: string) => H.value(S.nb[row.p][z], 'basket')));
         for (const p of R.IDS) for (const z of H.ZONES) expect(H.value(S.nb[p][z], 'rim')).toBeGreaterThanOrEqual(H.value(S.nb[p][z], 'basket'));
         for (let n = 0; n < 40 && !S.waitGo; n++) R.apply(S, good(S));
-        if (S.h.ran) for (const r of S.h.ran.rows) expect(S.nb[r.p][r.zone]).toEqual(r.shots);
+        // yeni atışlar eskilerin üstüne eklenir, hiçbir kayıt silinmez
+        if (S.h.ran) for (const r of S.h.ran.rows) { expect(S.nb[r.p][r.zone].slice(-10)).toEqual(r.shots); expect(S.nb[r.p][r.zone].length % 10).toBe(0); }
         must(S, 'go');
       }
     }
@@ -914,14 +961,14 @@ describe(`${ID} kuralları`, () => {
     expect(recipes.measure(recipes.visible, 200).mastery).toBe(1);
     const res = Object.fromEntries(Object.entries(recipes.BOTS as Record<string, any>).map(([k, f]) => [k, recipes.measure(f, k === 'rastgele dokunuş' ? 200 : 2000)]));
     if (process.env.BLIND) console.log(res);
-    expect(res['yalnız söz (cevap rastgele)'].quarrels).toBeLessThanOrEqual(0.25);
+    expect(res['yalnız söz (cevap rastgele)'].quarrels).toBeLessThanOrEqual(0.21);
     expect(res['hep “A haklı”'].quarrels).toBeLessThanOrEqual(0.4);
     expect(res['yalnız salon'].quarrels).toBeLessThanOrEqual(0.2);
     // sözün tümünü anlayıp deftere hiç bakmayan: defterlik kavgalar ve üçüncü kişili iddialar yakalar
-    expect(res['yalnız söz (skoru okur)'].quarrels).toBeLessThanOrEqual(0.55);
+    expect(res['yalnız söz (skoru okur)'].quarrels).toBeLessThanOrEqual(0.4);
     for (const k of ['hep bakıp söyler', 'hep defterden']) expect(res[k].quarrels, k).toBeLessThanOrEqual(0.34);
     // defterlik soruda yeniden atmak yanlış sayılmaz; bakılacak iki görev yine kaçar
-    expect(res['hep atış'].quarrels).toBeLessThanOrEqual(0.67);
+    expect(res['hep atış'].quarrels).toBeLessThanOrEqual(0.34);
     for (const r of Object.values(res) as any[]) expect(r.mastery).toBeLessThanOrEqual(0.002);
     for (const r of recipes.shapes(1000)) { expect(r.byKind.Page, r.name).toBeLessThanOrEqual(0.3); expect(r.mastery, r.name).toBe(0); }
   }, 300_000);

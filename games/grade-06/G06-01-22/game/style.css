@@ -403,6 +403,7 @@ tr.tired { opacity: .5; }
 /* L05: defter sayfası tek düğmedir; söylenen sahada denenir */
 #board.hall .nbook.pages .page { display: grid; gap: 3px; justify-items: stretch; align-content: start; text-align: center; font: inherit; color: var(--ink); pointer-events: auto; }
 #board.hall .nbook.pages .pin { font-size: 14px; font-weight: 700; }
+#board.hall .sumcard { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
 #board.hall .pincard { background: var(--cream); border: 3px solid #6b4423; border-radius: 10px; padding: 6px 10px; font-weight: 700; color: var(--ink); text-align: center; pointer-events: none; }
 .nonebtn.on { background: #ffd166; outline: 3px solid var(--ink); }
 @media (max-height: 640px) {

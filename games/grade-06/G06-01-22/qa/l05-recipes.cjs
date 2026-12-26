@@ -22,7 +22,7 @@ function measure(play, seeds = N) {
     // her sıradaki görevin yalnız ilk denemesi sayılır; yanlışta gelen tekrar doğru çözülüp geçilir
     for (let t = 0; t < TASKS && S.li === 4; t++) {
       const kind = S.task.kind.slice(4), ti = S.ti; play(S);
-      const good = S.waitGo && !S.task.failed; byKind[kind] ??= [0, 0]; byKind[kind][0] += good ? 1 : 0; byKind[kind][1]++;
+      const good = S.waitGo && !S.task.failed && !S.taskWrong; byKind[kind] ??= [0, 0]; byKind[kind][0] += good ? 1 : 0; byKind[kind][1]++;
       if (kind !== 'Match') { tasks++; ok += good ? 1 : 0; }
       clean += good ? 1 : 0;
       for (let n = 0; n < 5 && S.li === 4 && S.ti === ti; n++) finishRight(S);

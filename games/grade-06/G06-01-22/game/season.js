@@ -110,7 +110,7 @@
     // ------------------------------------------------------------ L07 rakip gözlemi
     function scout(S, kind, shape, extra = {}) {
       const zones = shuffle(S, SPOTS);
-      const [a, b, c] = shape === 'one' ? pickOne(S, [[5, 2, 2], [4, 3, 2], [6, 2, 1]]) : shape === 'two' ? pickOne(S, [[4, 4, 1], [4, 4, 2], [3, 3, 1]]) : [3, 3, 3];
+      const [a, b, c] = shape === 'one' ? pickOne(S, [[4, 1, 1], [3, 2, 1], [4, 2, 1]]) : shape === 'two' ? pickOne(S, [[3, 3, 1], [2, 2, 1], [3, 3, 2]]) : [2, 2, 2];
       const seq = shuffle(S, [...many(a, () => zones[0]), ...many(b, () => zones[1]), ...many(c, () => zones[2])]);
       return { kind, rows: [], steps: [{ k: 'watch', seq }, { k: 'guard', seq }], ...extra };
     }
@@ -188,14 +188,18 @@
         { k: 'who', p: order.map((s) => s.p), best: a, code: 'E_BALANCE_PICK', show: { type: 'pivots' } }, { k: 'play', n: 2 }] };
     }
 
+    /** Yanlıştan sonra gelen plan hep bozuktur: hiç bakmadan “yaptır”a basmak işi bitirmez. */
+    const retry = (S) => !!S.task?.failed;
+    /** Dört plandan biri sağlamdır: “bozuk yok” da bir cevaptır. */
+    const maybe = (S, flaw) => (!retry(S) && !int(S, 0, 3) ? [] : [flaw]);
     const anySpot = (S) => pickOne(S, SPOTS), someone = (S) => int(S, 2, 4);
     const tasks = {
-      fixSpot: (S) => court(S, 'fixSpot', true, someone(S), anySpot(S), ['spot']),
-      fixCount: (S) => court(S, 'fixCount', true, someone(S), anySpot(S), ['count']),
-      fixNote: (S) => court(S, 'fixNote', true, someone(S), anySpot(S), ['note']),
+      fixSpot: (S) => court(S, 'fixSpot', true, someone(S), anySpot(S), maybe(S, 'spot')),
+      fixCount: (S) => court(S, 'fixCount', true, someone(S), anySpot(S), maybe(S, 'count')),
+      fixNote: (S) => court(S, 'fixNote', true, someone(S), anySpot(S), maybe(S, 'note')),
       // bazen plan zaten adildir: her planda bir şey değiştirmek de yanlış olur
-      fixMixed: (S) => court(S, 'fixMixed', true, someone(S), anySpot(S), pickOne(S, [[], ['who', 'spot'], ['who'], ['count', 'note']])),
-      fixMatch: (S) => court(S, 'fixMatch', true, pickOne(S, [2, 3]), anySpot(S), pickOne(S, [[], ['spot'], ['count'], ['note'], ['who']]), true),
+      fixMixed: (S) => court(S, 'fixMixed', true, someone(S), anySpot(S), retry(S) ? pickOne(S, [['who', 'spot'], ['who'], ['count', 'note']]) : pickOne(S, [[], ['who', 'spot'], ['who'], ['count', 'note']])),
+      fixMatch: (S) => court(S, 'fixMatch', true, pickOne(S, [2, 3]), anySpot(S), retry(S) ? pickOne(S, [['spot'], ['count'], ['note'], ['who']]) : pickOne(S, [[], ['spot'], ['count'], ['note'], ['who']]), true),
 
       scoutOne: (S) => scout(S, 'scoutOne', 'one'),
       scoutTwo: (S) => scout(S, 'scoutTwo', 'two'),
@@ -283,29 +287,35 @@
         const note = st.level6 ? S.note : 'every', fault = planFault(st, S.plan, note);
         S.made.fault = fault ? st.code[fault] : null;
         S.made.data = collect(S, st, S.plan, note);
+        const few = fault === 'count' && new Set(Object.values(S.plan).map((e) => e.balls)).size === 1;
         judge(S, 'court', S.made.fault, `${Object.entries(S.plan).map(([p, e]) => `${p}.${e.spot}.${e.balls}`).join(' ')} ${note}`);
         const vars = { spot: `s.spot.${st.need.spot}`, who: st.need.who.map(nameOf).join(', ') };
         S.made.vars = vars;
         // maçta plan sessizce uygulanır: sonucu defter ve saha gösterir
         if (hasPick(S)) { if (S.made.fault) { S.task.failed = true; S.taskWrong = true; } return next(S, 'fb.collected', vars); }
+        if (few && st.level6) { S.task.failed = true; S.taskWrong = true; return next(S, 'why.E_PLAN_COUNT.few', vars); }
         return finish(S, S.made.fault, st.level6 ? 'fb.planOk' : 'fb.askOk', vars);
       }
       if (st.k === 'watch') {
-        if (part[0] !== 'rec') return;
+        if (part[0] !== 'rec' || S.at >= st.seq.length) return;
         S.rec.push(arg); S.at += 1;
         if (S.at < st.seq.length) { say(S, 'fb.noted', 'info', { left: st.seq.length - S.at }); return; }
         return next(S, 'fb.scouted');
       }
       if (st.k === 'guard') {
         if (part[0] === 'zone') { S.guards = S.guards.includes(arg) ? S.guards.filter((z) => z !== arg) : [...S.guards, arg]; return; }
-        if (id === 'spread') { S.guards = []; S.spread = true; } else if (id !== 'run') return;
+        // yaymak = üç bölgeye birer savunmacı; hangi sırayla konduğu önemli değildir
+        if (id === 'spread') S.guards = [...SPOTS]; else if (id !== 'run') return;
         if (id === 'run' && !S.guards.length) { say(S, 'fb.emptyGuard', 'warn'); return; }
-        const wrongAt = st.seq.findIndex((z, i) => S.rec[i] !== z);
-        const code = wrongAt >= 0 ? 'E_CLASS' : same(S.guards.map((z) => SPOTS.indexOf(z)), topZones(st.seq).map((z) => SPOTS.indexOf(z))) ? null : 'E_MOST';
+        // dalga hâlinde atılır: atışların sırası değil, her bölgeden kaç tane yazıldığı önemlidir
+        const off = SPOTS.some((z) => count(S.rec, z) !== count(st.seq, z)), top = topZones(st.seq);
+        const code = off ? 'E_CLASS' : same(S.guards.map((z) => SPOTS.indexOf(z)), (top.length ? top : SPOTS).map((z) => SPOTS.indexOf(z))) ? null : 'E_MOST';
+        const blocked = st.seq.filter((z) => S.guards.includes(z)).length;
         S.attack = { blocked: !code };
         if (code && S.task.them !== undefined) S.task.them = S.score + 1; else if (!code && S.task.them !== undefined) S.task.them = S.score - 1;
         judge(S, 'guard', code, S.guards.join(' ') || 'spread');
-        return finish(S, code, 'fb.blocked', { i: wrongAt + 1, far: count(st.seq, 'far'), line: count(st.seq, 'line'), near: count(st.seq, 'near') });
+        return finish(S, code, 'fb.blocked', { b: blocked, s: st.seq.length - blocked, far: count(st.seq, 'far'), line: count(st.seq, 'line'), near: count(st.seq, 'near'),
+          rfar: count(S.rec, 'far'), rline: count(S.rec, 'line'), rnear: count(S.rec, 'near') });
       }
       if (st.k === 'wall') {
         const walls = S.made.walls;
@@ -440,10 +450,10 @@
         if (low) return `balls-${low}`;
         return st.level6 && S.note !== 'every' ? 'note-every' : 'run';
       }
-      if (st.k === 'watch') return `rec-${st.seq[S.at]}`;
+      if (st.k === 'watch') { const owed = st.seq.slice(); for (const z of S.rec) { const i = owed.indexOf(z); if (i >= 0) owed.splice(i, 1); } return `rec-${owed[0] || st.seq[S.at]}`; }
       if (st.k === 'guard') {
         const top = topZones(st.seq);
-        if (!top.length) return 'spread';
+        if (!top.length) return S.guards.length === 3 ? 'run' : 'spread';
         const extra = S.guards.find((z) => !top.includes(z)) || top.find((z) => !S.guards.includes(z));
         return extra ? `zone-${extra}` : 'run';
       }

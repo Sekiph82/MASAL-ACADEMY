@@ -38,7 +38,11 @@
       return flags.map((r, i) => ({ r, t: time[i] }));
     }
     const value = (row, measure) => (measure === 'basket' ? row.filter((x) => x.r === 2).length : measure === 'rim' ? row.filter((x) => x.r > 0).length : row.reduce((a, x) => a + x.t, 0));
-    const bestOf = (data, who, zone, measure) => who.reduce((m, p) => ((measure === 'time' ? value(data[p][zone], measure) < value(data[m][zone], measure) : value(data[p][zone], measure) > value(data[m][zone], measure)) ? p : m), who[0]);
+    /** Atış başına: defterde bir hücre 10 ya da (yeniden atılınca) 20+ atışlık olabilir. */
+    const rate = (row, measure) => value(row, measure) / row.length;
+    /** Yazılan sayı: 10 atışta yalın, daha çok atışta “sayı/atış”. */
+    const shown = (row, measure) => (row.length === 10 ? value(row, measure) : `${value(row, measure)}/${row.length}`);
+    const bestOf = (data, who, zone, measure) => who.reduce((m, p) => ((measure === 'time' ? rate(data[p][zone], measure) < rate(data[m][zone], measure) : rate(data[p][zone], measure) > rate(data[m][zone], measure)) ? p : m), who[0]);
     /**
      * Her noktada her oyuncunun sayıları farklıdır (aralarında en az 2 sepet / 4 saniye). İstenen ölçüde en iyi
      * olan, öteki iki ölçünün en az birinde en iyi değildir: yanlış şeyi sayan defter yanlış oyuncuyu gösterir.
@@ -65,7 +69,7 @@
       for (let tries = 0; tries < 400; tries++) {
         const nb = Object.fromEntries(IDS.map((p) => [p, {}]));
         for (const z of ZONES) {
-          const b = shuffle(S, pickOne(S, [[1, 3, 5, 7], [3, 3, 5, 7], [1, 5, 5, 7], [2, 4, 6, 8]])), r = shuffle(S, [2, 4, 6, 8]), sec = shuffle(S, pickOne(S, [[16, 22, 28, 34], [16, 22, 22, 34], [19, 19, 25, 31]]));
+          const b = shuffle(S, pickOne(S, [[1, 3, 5, 7], [3, 3, 5, 7], [1, 5, 5, 7], [3, 5, 7, 7]])), r = shuffle(S, [2, 4, 6, 8]), sec = shuffle(S, pickOne(S, [[16, 22, 28, 34], [16, 22, 22, 34], [19, 19, 25, 31]]));
           IDS.forEach((p, i) => { nb[p][z] = shots(S, b[i], Math.min(10, b[i] + Math.max(0, r[i] - 2)), sec[i]); });
         }
         // kim kenarda kalırsa kalsın: bir noktanın en iyisi her noktanın en iyisi değildir
@@ -109,10 +113,20 @@
     /** Atış kavgası: yer birinin, ölçü ötekinin sözünden çıkar. `page` görevinde defterde hazır cevabı vardır. */
     function quarrel(S, kind) {
       const st = { k: 'hall', kind, ...hallState(S, pickOne(S, [0, 1])), measure: pickOne(S, MEASURES) };
-      const healthy = IDS.filter((p) => !st.rest.includes(p)), [a, b] = shuffle(S, healthy);
-      const place = pickOne(S, int(S, 0, 9) < 8 ? ['fl', 'ln'] : ZONES), fits = FITS[place];
-      st.open = pickOne(S, fits);
+      const healthy = IDS.filter((p) => !st.rest.includes(p));
+      let [a, b] = shuffle(S, healthy);
+      // defter sorusunda iki oyuncunun o noktadaki atış sayısı eşit olsun (yeniden atılan hücre 20 atışlıktır):
+      // uyan ikili yoksa söz başka bir yer için kurulur
+      const many = (p) => S.nb[p][st.open].length;
+      const pairs = () => healthy.flatMap((p, i) => healthy.slice(i + 1).map((q) => [p, q])).filter(([p, q]) => many(p) === many(q));
+      let place, fits;
+      for (let n = 0; n < 20; n++) {
+        place = pickOne(S, int(S, 0, 9) < 8 ? ['fl', 'ln'] : ZONES); fits = FITS[place];
+        st.open = pickOne(S, fits);
+        if (kind !== 'page' || pairs().length) break;
+      }
       st.guard = [fits.length > 1 ? fits.find((z) => z !== st.open) : other(S, ZONES, st.open)];
+      if (kind === 'page' && many(a) !== many(b)) [a, b] = shuffle(S, pairs())[0] || [a, b];
       st.who = IDS.filter((p) => p === a || p === b); st.fits = fits;
       talk(S, st, { p: a, key: `h.c.z.${place}.${int(S, 0, PLACE[place] - 1)}` }, { p: b, key: `h.c.m.${st.measure}.${int(S, 0, WORDS - 1)}` });
       const tie = int(S, 0, 4) === 0;
@@ -148,15 +162,15 @@
       const k = pickOne(S, [1, 2, 4]), base = [0, k, 7 ^ k, 7], shift = exact ? 0 : pickOne(S, [1, 2, 4].filter((x) => x !== k));
       const list = base.map((bits) => {
         const w = bits ^ shift, zone = w & 2 ? z2 : z, measure = w & 4 ? m2 : m, who = w & 1 ? pair2 : [a, b];
-        const rows = who.map((p) => ({ p, v: value(S.nb[p][zone], measure) })).sort((i, j) => IDS.indexOf(i.p) - IDS.indexOf(j.p));
+        const rows = who.map((p) => ({ p, v: value(S.nb[p][zone], measure), n: S.nb[p][zone].length })).sort((i, j) => IDS.indexOf(i.p) - IDS.indexOf(j.p));
         return { z: zone, m: measure, rows, code: w & 1 ? 'E_BOOK_WHO' : w & 2 ? 'E_BOOK_ZONE' : w & 4 ? 'E_BOOK_MEASURE' : null };
       });
       return shuffle(S, list);
     }
     /** Pages: kazanan (eşitse null). */
     const winner = (page, measure) => {
-      const [x, y] = page.rows;
-      return x.v === y.v ? null : (measure === 'time' ? x.v < y.v : x.v > y.v) ? x.p : y.p;
+      const [x, y] = page.rows, i = x.v / (x.n || 10), j = y.v / (y.n || 10);
+      return i === j ? null : (measure === 'time' ? i < j : i > j) ? x.p : y.p;
     };
     /** Son hücumun tablosu bölümün defteridir; bu bölümde atılan atışlar yıldızlıdır. */
     function matchState(S) {
@@ -165,6 +179,9 @@
       const seen = S.seen5 || {};
       st.seen = st.who.flatMap((p) => ZONES.filter((z) => seen[p]?.[z]).map((z) => `${p}.${z}`));
       st.data = JSON.parse(JSON.stringify(S.nb));
+      // son hücum atış sayısı eşit olan bir noktada sorulur (varsa)
+      const even = (z) => new Set(st.who.map((p) => st.data[p][z].length)).size === 1;
+      if (!even(st.open)) st.open = ZONES.find(even) || st.open;
       st.best = bestOf(st.data, st.who, st.open, 'basket');
       return st;
     }
@@ -186,7 +203,7 @@
     function reset(S) {
       const st = current(S);
       // koçun panosunun üç parçası: kim (who), nereden (zone), ne sayılsın (measure)
-      S.h = { phase: 'set', who: [], zone: null, plan: {}, measure: null, ran: null, pick: null, made: null, mark: null, code: null, demo: false, half: false, guess: null, none: false, pin: null, proof: null, dup: false };
+      S.h = { phase: 'set', who: [], zone: null, plan: {}, measure: null, ran: null, pick: null, made: null, mark: null, code: null, demo: false, half: false, guess: null, none: false, pin: null, proof: null, dup: false, sum: null };
       // bölümün ilk görevinde savunmanın neden önemli olduğu bir kez gösterilir (tür ne olursa olsun)
       if (st.kind !== 'match' && !S.blockShown) { S.h.demo = true; S.blockShown = true; }
     }
@@ -212,7 +229,7 @@
         claims: st.claims || [],
         pages: st.pages?.map((p) => ({ z: p.z, m: p.m, rows: p.rows })) || null,
         question: question(S),
-        table: st.kind === 'match' ? IDS.map((p) => ({ p, counts: ZONES.map((z) => value(st.data[p][z], 'basket')), seen: ZONES.map((z) => st.seen.includes(`${p}.${z}`)) })) : null,
+        table: st.kind === 'match' ? IDS.map((p) => ({ p, counts: ZONES.map((z) => value(st.data[p][z], 'basket')), shots: ZONES.map((z) => st.data[p][z].length), seen: ZONES.map((z) => st.seen.includes(`${p}.${z}`)) })) : null,
         book: S.h.ran,
       };
     }
@@ -293,12 +310,13 @@
           if (verb !== 'run') return;
           if (!ids.length) { say(S, 'fb.h.emptyMatch', 'warn'); return; }
           if (!h.zone) { say(S, 'fb.h.noZone', 'warn'); return; }
-          const who = ids[0], zone = h.zone, v = value(st.data[who][zone], 'basket');
-          const bv = value(st.data[st.best][st.open], 'basket'), ties = st.who.filter((p) => value(st.data[p][st.open], 'basket') === bv);
+          const who = ids[0], zone = h.zone, cell = st.data[who][zone];
+          const top = rate(st.data[st.best][st.open], 'basket'), ties = st.who.filter((p) => rate(st.data[p][st.open], 'basket') === top);
           const code = st.rest.includes(who) ? 'E_MATCH_HURT' : zone !== st.open ? 'E_MATCH_ZONE' : !ties.includes(who) ? 'E_MATCH_PLAYER' : null;
           judge(S, 'attack', code, `${who}.${zone}`);
           // karar veriye göre yargılanır; topun girip girmemesi 10'daki sayıya göre çekilir (savunmadan geçmez)
-          h.pick = who; h.made = zone === st.open && !st.rest.includes(who) && int(S, 0, 9) < v;
+          h.pick = who; h.made = zone === st.open && !st.rest.includes(who) && int(S, 0, cell.length - 1) < value(cell, 'basket');
+          const v = shown(cell, 'basket'), bv = shown(st.data[st.best][st.open], 'basket');
           if (h.made) S.score += 2;
           const vars = { name: nameOf(who), bname: nameOf(st.best), v, bv, nzz: `s.h.zn.${st.open}`, us: S.score, them: S.task.them, at: `s.h.q.${st.open}`, z: `s.h.q.${zone}`, other: nameOf(ties.find((p) => p !== who) || who) };
           const key = !code ? `fb.h.${h.made ? (ties.length > 1 ? 'tieScored' : 'scored') : ties.length > 1 ? 'tieMissed' : 'missedRight'}`
@@ -335,16 +353,22 @@
         const code = st.kind === 'look' ? 'E_NEEDLESS' : fault(S, st);
         // yeni veri toplamak yanlış değildir: sayfa hazır olsa da kurulum doğruysa atışlar yapılır
         if (st.kind === 'page' && !code) {
+          // yeni atışlar defterdekilerin üstüne eklenir; soru hepsine birlikte bakılarak yargılanır
+          const old = Object.fromEntries(st.who.map((p) => [p, { [st.open]: S.nb[p][st.open] }]));
           st.data = practiceData(S, st.who, st.open, st.measure);
-          st.best = bestOf(st.data, st.who, st.open, st.measure);
-          const v = (p) => value(st.data[p][st.open], st.measure);
-          if (st.who.every((p) => v(p) === v(st.best))) st.best = null;
+          const all = Object.fromEntries(st.who.map((p) => [p, { [st.open]: old[p][st.open].concat(st.data[p][st.open]) }]));
+          const lead = (d) => { const [x, y] = st.who.map((p) => rate(d[p][st.open], st.measure)); return x === y ? null : bestOf(d, st.who, st.open, st.measure); };
+          st.best = lead(all);
           st.early = null; h.dup = true;
+          h.sum = { turned: lead(old) !== st.best, rows: st.who.map((p) => ({ p, old: value(old[p][st.open], st.measure), oldN: old[p][st.open].length,
+            add: value(st.data[p][st.open], st.measure), total: value(all[p][st.open], st.measure), n: all[p][st.open].length })) };
+          // gereksiz atışma cezasızdır ama iş ilk denemede çözülmüş sayılmaz
+          S.taskWrong = true;
         }
         const data = st.data && st.who.every((p) => h.plan[p]) && ids.length === 2 && h.zone === st.open ? st.data : practiceData(S, ids, h.zone, h.measure);
         h.ran = rowsOf({ data }, h.plan, h.measure);
         S.seen5 ??= {};
-        for (const r of h.ran.rows) { (S.seen5[r.p] ??= {})[r.zone] = r.shots; S.nb[r.p][r.zone] = r.shots; }
+        for (const r of h.ran.rows) { (S.seen5[r.p] ??= {})[r.zone] = r.shots; S.nb[r.p][r.zone] = S.nb[r.p][r.zone].concat(r.shots); }
         judge(S, 'setup', code, `${ids.join(' ')} ${h.zone} ${h.measure}`);
         if (st.kind === 'look') return finish(S, code, `why.E_NEEDLESS.${st.variant}`, {}, null);
         if (code) return wrong(S, st, code);
@@ -355,7 +379,8 @@
       }
       if (h.phase !== 'read' || (verb !== 'tie' && (verb !== 'line' || !h.plan[arg]))) return;
       const [a, b] = st.who, pg = h.pin === null ? null : st.pages[h.pin];
-      const v = (p) => (pg ? pg.rows.find((r) => r.p === p).v : value(st.data[p][st.open], st.measure));
+      const sum = h.sum, row = (p) => (pg ? pg.rows : sum?.rows)?.find((r) => r.p === p);
+      const v = (p) => { const r = row(p); if (!r) return value(st.data[p][st.open], st.measure); const k = pg ? r.v : r.total; return (r.n || 10) === (pg ? 10 : sum.rows[0].n) ? k : `${k}/${r.n}`; };
       const win = pg ? winner(pg, pg.m) : st.best;
       const pick = verb === 'tie' ? null : arg, code = pick === win ? null : 'E_ASK_PICK';
       h.pick = pg ? h.pin : pick || 'tie';
@@ -364,9 +389,10 @@
       const vars = { name: nameOf(win || a), v: v(win || a), lname: nameOf(lose || b), lv: v(lose || b) };
       // “az atış yanıltır” yalnız yarıda öndeki gerçekten değiştiyse söylenir
       const swung = !pg && !!win && !!st.early && st.early !== win;
-      const where = pg ? 'page' : 'duel';
-      const key = code ? (!win ? 'why.E_ASK_PICK.tie' : `why.E_ASK_PICK.${where}${t}`)
-        : h.dup ? `fb.h.dup${win ? t : '.tie'}`
+      const where = pg ? 'page' : sum ? 'dup' : 'duel';
+      if (sum) vars.n = sum.rows[0].n;
+      const key = code ? (!win ? `why.E_ASK_PICK.${sum ? 'dup.' : ''}tie` : `why.E_ASK_PICK.${where}${t}`)
+        : h.dup ? `fb.h.dup${sum?.turned ? '.turn' : ''}${win ? t : '.tie'}`
           : !win ? `fb.h.${where}.tie` : pg ? `fb.h.page${t}` : swung ? `fb.h.duel.swing${t}` : `fb.h.duel.win${t}`;
       if (st.early) vars.early = nameOf(st.early);
       return finish(S, code, key, vars, code ? { bad: pick ? [pick] : [], need: win ? [win] : st.who } : { bad: [], need: win ? [win] : st.who });
@@ -402,6 +428,6 @@
       if (st.kind !== 'match' && h.measure !== st.measure) return `m-${st.measure}`;
       return 'run';
     }
-    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list };
+    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list, rate };
   };
 })();

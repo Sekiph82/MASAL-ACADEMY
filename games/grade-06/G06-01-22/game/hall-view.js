@@ -424,7 +424,7 @@
       R.season.hall.scene(S()).pages.forEach((pg, i) => {
         const picked = h.phase === 'done' && h.pick === i;
         const css = `page${picked ? (S().task.failed ? ' bad' : ' need') : h.phase === 'done' && S().task.failed && x.kind === 'page' && !pg.code ? ' need' : ''}`;
-        const z = t(`h.zone.${pg.z}`), m = t(`h.m.${pg.m}`), words = pg.rows.map((r) => `${nameOf(r.p)} ${r.v}${pg.m === 'time' ? ` ${t('h.sec.short')}` : ''}`);
+        const z = t(`h.zone.${pg.z}`), m = t(`h.m.${pg.m}`), words = pg.rows.map((r) => `${nameOf(r.p)} ${r.v}${r.n && r.n !== 10 ? `/${r.n}` : ''}${pg.m === 'time' ? ` ${t('h.sec.short')}` : ''}`);
         const id = `note-${i}`;
         const card = C.legal().has(id) ? btn(box, id, '', css, t('h.pagePick', { z, m, name: words.join(', ') })) : el(box, 'div', '', css);
         card.dataset.page = i;
@@ -441,6 +441,14 @@
       place(d, 8, below(), Math.min(420, world.clientWidth - 224));
     }
 
+    /** Yeniden atılan soruda eski ve yeni satır yan yana kalır; karar toplamdan verilir. */
+    function sumCard() {
+      const h = S().h, d = el(board, 'div', '', 'pincard sumcard');
+      el(d, 'b', t('h.sum.title'));
+      for (const r of h.sum.rows) el(d, 'span', t(st().measure === 'time' ? 'h.sum.row.time' : 'h.sum.row', { name: nameOf(r.p), o: r.old, on: r.oldN, a: r.add, t: r.total, n: r.n })).dataset.p = r.p;
+      place(d, 8, below(), Math.min(520, world.clientWidth - 224));
+    }
+
     /** Son hücum: antrenmanda toplanmış defter (oyuncu × atış yeri). */
     function table() {
       const tb = el(board, 'div', '', 'nbook ntable');
@@ -454,7 +462,7 @@
         row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('h.tableRow', { name: nameOf(r.p), a: r.counts[0], b: r.counts[1], c: r.counts[2] }));
         row.dataset.p = r.p;
         el(row, 'span', nameOf(r.p));
-        r.counts.forEach((n, i) => el(row, 'strong', `${n}${r.seen[i] ? '★' : ''}`));
+        r.counts.forEach((n, i) => el(row, 'strong', `${n}${r.shots[i] === 10 ? '' : `/${r.shots[i]}`}${r.seen[i] ? '★' : ''}`));
       }
       if (st().seen.length) el(tb, 'span', t('h.table.seen'), 'tseen');
     }
@@ -551,6 +559,7 @@
       if (match && anim?.kind !== 'rival') table();
       if (!match) {
         if (reading || (h.phase === 'done' && typeof h.pick === 'number' && h.pin === null)) pages(world.clientHeight < 640 ? free - 14 : Math.min(free, 760));
+        else if (h.sum && h.phase !== 'set' && h.phase !== 'race') sumCard();
         else if (pinned()) pinCard();
         else if (showRan) sentence(bookWidth() + 18, Math.min(300, free - bookWidth() - 18));
         else if (h.phase === 'set') coachBoard(Math.min(free, 760), false);
