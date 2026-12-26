@@ -11,7 +11,8 @@ window.SINK_JOB_UI = ({ R, legal, t, el, btn, hot, work, lines, grid, spot, flag
   // Soru görseli: blob adresi bir kez istenir.
   const pics = {};
   // 'wait' yükleniyor · 'ready' görünüyor · 'none' açılamadı · undefined henüz istenmedi (yalnız çözüm yolu hesabı).
-  window.SINK_IMAGE = q => pics[q.id]?.state;
+  // Oyun site dışında tek başına açıkken görsel hiç gelemez: baştan 'none'.
+  window.SINK_IMAGE = q => pics[q.id]?.state || (bridge.embedded ? undefined : 'none');
   function picture(q) {
     let c = pics[q.id];
     if (!c) {
