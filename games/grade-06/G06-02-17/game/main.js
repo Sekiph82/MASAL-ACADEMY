@@ -236,7 +236,7 @@
     }
   };
 
-  const jobUI = window.SINK_JOB_UI({ R, t, el, btn, hot, work, lines, grid, spot, flags: () => flags(), keypad: () => keypad(), fmt, next, bridge, rerender: () => refresh(), mebbox: $('mebbox'), flat: () => !view, pin: (e, x, y, z) => pin(e, x, y, z) });
+  const jobUI = window.SINK_JOB_UI({ R, legal: id => legal(id), t, el, btn, hot, work, lines, grid, spot, flags: () => flags(), keypad: () => keypad(), fmt, next, bridge, rerender: () => refresh(), mebbox: $('mebbox'), flat: () => !view, pin: (e, x, y, z) => pin(e, x, y, z) });
   function facts(s, q, parts) {
     const box = el(work, 'div', '', 'facts');
     for (const [k, val] of [['mass', parts.m && q.m + ' g'], ['volume', parts.v && q.v + ' cm³'], ['density', parts.d && fmt(q.d) + ' g/cm³']]) {
@@ -525,7 +525,7 @@
   function render() {
     const s = K.S, q = R.task(s), kind = s.done ? 'done' : s.port ? 'port' : s.step, paper = !s.done && !s.port && ['sheet', 'exam'].includes(q.kind);
     if (document.body.classList.contains('fold') && last && last !== 'listen') fold(false);
-    document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind) || !!s.quiz);
+    document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density', 'blabel'].includes(kind) || !!s.quiz);
     work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren(); $('mebbox').hidden = true;
     $('feedback').textContent = speech(s, q);
     $('guide').className = s.err ? 'warn' : ['observe', 'port', 'done'].includes(kind) ? 'ok' : '';
@@ -643,7 +643,7 @@
     view?.dispose(); view = null; $('stage').hidden = false; $('center').hidden = true;
     document.documentElement.dataset.view = '2d'; document.documentElement.dataset.reason = String(why); render();
   }
-  window.__SINK__ = { stats: () => view?.stats(), specimen: () => view?.specimen(), grab: () => view?.grab(), openLevel };
+  window.__SINK__ = { stats: () => view?.stats(), specimen: () => view?.specimen(), grab: () => view?.grab(), carryPoint: id => view?.carryPoint(id), openLevel };
   window.__VIEW3D__ = { camera: () => view?.camera() };
   if (params.get('view') === '2d') backup('2d');
   else try {

@@ -11,7 +11,7 @@
     { id: G + 'L07', phase: 'partial' },
     // Sonradan eklenenler sona yazılır: eski kimliklerin sırası ve anlamı değişmez. Oyun sırası ORDER’dadır.
     { id: G + 'L08', phase: 'partial' }, { id: G + 'L09', phase: 'partial' }, { id: G + 'L10', phase: 'partial' }, { id: G + 'L11', phase: 'partial' },
-    ...[12, 13, 14, 15, 16, 17, 23, 24].map(n => ({ id: G + 'L' + n, phase: 'partial' }))
+    ...[12, 13, 14, 15, 16, 17, 23, 24, 18, 19].map(n => ({ id: G + 'L' + n, phase: 'partial' }))
   ].map(l => {
     const pool = tasks.filter(q => q.levelId === l.id).map(q => q.id);
     const measured = ['independent', 'transfer', 'exam'].includes(l.phase);
@@ -20,7 +20,7 @@
     // Yıldız için ilk seferde ve ipucusuz doğru sayısı.
     return { ...l, pool, kind, measured, fresh, count, need: measured ? 2 : Math.ceil(count * .75), n: 1 };
   });
-  const ORDER = [1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 23, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
+  const ORDER = [1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 18, 19, 23, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
   const at = id => LEVELS.findIndex(l => l.id === id);
   const SEQ = {
     full: ['pick', 'claim', 'weigh', 'balance', 'immerse', 'read', 'density', 'verdict', 'release', 'observe'],
@@ -247,6 +247,7 @@
       case 'drop': case 'drop2': return of(s.job.fell);
       case 'bath': return of(s.err === 'E_BATH_FIRST' ? q.a : q.b);
       case 'third': return of(q.c);
+      case 'sieve': return of(q.kinds[s.job.bad]);
       case 'atest': return q.cell === 'place' ? { name: q.rows[q.row].name, m: q.m, v: q.v } : null;
       case 's0': case 's1': case 's2': return { ...of(q.objects[Number(step[1])]), advance: true };
       case 'shape': return { name: q.name, mass: boatMass(s) };

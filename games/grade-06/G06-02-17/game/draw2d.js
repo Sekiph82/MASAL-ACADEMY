@@ -151,6 +151,39 @@
         });
         break;
       }
+      case 'box': {
+        const box = J.boxOf(s, q), slot = k => [at('in' + k)[0], at('in' + k)[1] - 42];
+        const piece = (x, y, p, size = 46) => { if (/Demir/.test(p.name)) rect(x - size * .34, y - size / 2, size * .68, size, p.color); else if (/hazne|boş/i.test(p.name)) { rect(x - size / 2, y - size / 2, size, size, paper); rect(x - size / 2 + 9, y - size / 2 + 9, size - 18, size - 18, p.color, null); } else rect(x - size / 2, y - size / 2, size, size, p.color); };
+        // Gövde ve yuvalar
+        const x0 = slot(0)[0] - 40, x1 = slot(1)[0] + 40, y0 = Math.min(...[...Array(q.slots).keys()].map(k => slot(k)[1])) - 34, y1 = slot(0)[1] + 34;
+        for (let k = 0; k < q.slots; k++) { const [x, y] = slot(k); rect(x - 30, y - 30, 60, 60, box[k] === undefined ? '#e7f3f6' : paper); if (box[k] !== undefined) piece(x, y, q.parts[box[k]]); }
+        rect(x0, y1, x1 - x0, 30, '#b98552'); text(q.cargo ? 'gövde + ' + q.cargo.name.toLowerCase() : 'gövde', x1 - (q.cargo ? 62 : 32), y1 + 21, 16);
+        line(x0, y0, x0, y1); line(x1, y0, x1, y1);
+        q.parts.forEach((p, i) => { if (box.filter(x => x === i).length >= p.n) return; const [x, y] = at('part' + i); piece(x, y - 52, p, 40); });
+        // Deneme kavanozları
+        const test = s.job.test;
+        [q.liquid, ...(q.also ? [q.also.liquid] : [])].forEach((l, i) => {
+          const cx = W * (q.also ? .62 + i * .2 : .72), top = H * .2, w = q.also ? W * .15 : W * .24, h = H * .4, r = test && (i ? test.r2 : test.r);
+          vessel(cx, top, w, h, .86, l.color); tag(l.name, cx, top - 10);
+          const y = r ? top + h * { float: .16, stay: .55, sink: .9 }[r] : top - 62;
+          if (r) { rect(cx - 30, y - 20, 60, 40, '#8a5a30'); line(cx - 30, y - 6, cx + 30, y - 6, gold); line(cx - 30, y + 7, cx + 30, y + 7, gold); }
+        });
+        break;
+      }
+      case 'sieve': {
+        const x = W * .36, top = H * .12, w = W * .34, h = H * .35, l = J.sieveLiquid(s, q), rest = J.left(s, q), up = l ? J.floating(q, rest, l) : [];
+        vessel(x, top, w, h, l ? .86 : 0, l?.color);
+        tag(l ? l.name : 'kova boş', x, top - 8);
+        const piece = (i, px, py) => { if (i % 2) ball(px, py, 11, q.kinds[i].color); else rect(px - 11, py - 11, 22, 22, q.kinds[i].color); };
+        rest.forEach((i, n) => {
+          const k = q.kinds[i], same = l && k.m * l.v === l.m * k.v, y = up.includes(i) ? top + h * .15 : same ? top + h * .55 : top + h - 15;
+          for (let j = 0; j < k.n; j++) piece(i, x - w / 2 + 24 + (n * k.n + j) * ((w - 48) / Math.max(1, rest.length * k.n - 1)), y + (j % 2) * 3);
+        });
+        (s.job.out || []).forEach((i, t) => { const cx = W * .7, cy = H * (.2 + t * .15); rect(cx - 62, cy - 10, 124, 30, paper); for (let j = 0; j < q.kinds[i].n; j++) piece(i, cx - 30 + j * 30, cy + 2); text(q.kinds[i].name, cx, cy + 38, 15); });
+        q.liquids.forEach((lq, i) => { const [px, py] = at('jug' + i); vessel(px, py - 98, 46, 66, .7, lq.color); tag(String.fromCharCode(65 + i), px, py - 62); });
+        if (q.salt) { const [px, py] = at('salt0'); rect(px - 22, py - 80, 44, 50, paper); text('tuz', px, py - 50, 16); }
+        break;
+      }
       case 'drop': {
         const x = W * .36, top = H * .1, h = H * .72 - top - 46, third = h / 3, y = [top + 14, top + third, top + 2 * third, top + h - 14];
         q.liquids.forEach((l, i) => { rect(x - 80, top + i * third, 160, third, l.color, null); tag(l.name, x, top + i * third + third / 2 + 6); });

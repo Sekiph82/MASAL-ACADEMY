@@ -10,7 +10,7 @@ const PAINT = [0x2f9e8f, 0xd9754c, 0x6f78c9, 0xc9a13b, 0xb35c8d];
 const zones = bench => ({ float: bench + SITE.base + SITE.H - .02, stay: bench + SITE.base + SITE.H * .46, sink: bench + SITE.base + .04 });
 
 export function createJobs3d(h) {
-  const { piece, doubled, beadsOf } = window.SINK_JOBS;
+  const { piece, doubled, beadsOf, boxOf, sieveLiquid, left, floating } = window.SINK_JOBS;
   const { mesh, rim, lathe, material, group, tag, pick, slide, scrap, root, P, BENCH, TOP, MID, FLOOR, CX, CZ } = h;
   const glass = () => material(0xd8fbff, .26);
   const yourPlace = window.SINK_TEXT?.('yourPlace') || 'Senin yerin';
@@ -27,7 +27,75 @@ export function createJobs3d(h) {
   const block = (g, side, color, x, y, z) => mesh(g, new T.BoxGeometry(side, side, side), material(color), x, y + side / 2, z, true);
   const ball = (g, r, color, x, y, z) => mesh(g, new T.SphereGeometry(r, 24, 16), material(color, 1, { roughness: .3 }), x, y, z, true);
 
+  const paint = hex => parseInt(hex.slice(1), 16);
+  // Elle taşınan nesne: act = bırakılınca (ya da dokununca) olan eylem, over = bırakılacak yer (düzlem z, x aralığı, y aralığı).
+  const held = (mesh, act, over, inside = true) => ({ mesh, act, over, inside, on: false, home: mesh.position.clone() });
+  // Modül: hazne saydam, ağırlık koyu silindir, diğerleri dolu blok.
+  function module(g, p, s = .5) {
+    const c = group(g);
+    if (/hazne|boş/i.test(p.name)) { mesh(c, new T.BoxGeometry(s, s, s), material(paint(p.color), .75), 0, s / 2, 0).renderOrder = 6; for (const x of [-1, 1]) mesh(c, new T.BoxGeometry(.04, s, .04), 0x10364b, x * s / 2, s / 2, s / 2); for (const y of [0, s]) mesh(c, new T.BoxGeometry(s + .04, .04, .04), 0x10364b, 0, y, s / 2); }
+    else if (/Demir/.test(p.name)) mesh(c, new T.CylinderGeometry(s * .42, s * .5, s * .8, 20), material(paint(p.color), 1, { metalness: .5 }), 0, s * .4, 0, true);
+    else { const small = /küçük/i.test(p.name) ? .6 : 1; mesh(c, new T.BoxGeometry(s * small, s * small, s * small), material(paint(p.color)), 0, s * small / 2, 0, true); }
+    return c;
+  }
   const BUILD = {
+    box(q) {
+      const g = group(root), cx = -3.05, cz = -.35, rows = Math.ceil(q.slots / 2);
+      // Kutunun iskeleti: altta gövde, üstünde modül yuvaları.
+      rim(g, cx, BENCH, cz, 1.7, .42, .75, 0x8a5a30, .08);
+      tag(g, q.cargo ? 'gövde + ' + q.cargo.name.toLowerCase() : 'gövde', q.cargo ? 1.35 : .7, .26, cx, BENCH + .22, cz + .42);
+      if (q.cargo) { block(g, .3, 0x10364b, cx + .68, BENCH + .42, cz); ball(g, .09, 0x8fd3e8, cx + .68, BENCH + .57, cz + .17); }
+      for (const x of [-.78, 0, .78]) mesh(g, new T.BoxGeometry(.05, rows * .66, .05), 0x103d55, cx + x, BENCH + .42 + rows * .33, cz + .3);
+      for (let r = 1; r <= rows; r++) mesh(g, new T.BoxGeometry(1.6, .05, .05), 0x103d55, cx, BENCH + .42 + r * .66, cz + .3);
+      const cell = k => [cx - .39 + (k % 2) * .78, BENCH + .48 + Math.floor(k / 2) * .66, cz];
+      const inBox = [...Array(q.slots).keys()].map(k => q.parts.map(p => { const m = module(g, p); m.position.set(...cell(k)); m.visible = false; return m; }));
+      const shelf = q.parts.map((p, i) => { const m = module(g, p); m.position.set(P["part" + i][0], BENCH, 1.0); return m; });
+      const carry = [
+        ...shelf.map((m, i) => held(m, 'part-' + i, { x: cx, w: 1.1, y0: BENCH - .1, y1: BENCH + .6 + rows * .66, z: cz })),
+        ...inBox.map((list, k) => { const c = group(g); c.position.set(...cell(k)); list.forEach(m => { c.add(m); m.position.set(0, 0, 0); }); return held(c, 'take-' + k, { x: cx, w: 1.1, y0: BENCH - .1, y1: BENCH + .6 + rows * .66, z: cz }, false); })
+      ];
+      // Deneme kavanozları: kutunun küçüğü suya burada indirilir.
+      const jars = [q.liquid, ...(q.also ? [q.also.liquid] : [])].map((l, i) => {
+        const x = q.also ? -1.2 + i * 1.5 : -.55, r = q.also ? .62 : .8, H = 1.55, base = BENCH + .1;
+        rim(g, x, BENCH, cz, r * 2 + .2, .1, r * 2, 0x103d55, .05);
+        lathe(g, x, base, cz, [[0, 0], [r, 0], [r, H + .25], [r + .05, H + .31]], glass()).renderOrder = 7;
+        mesh(g, new T.CylinderGeometry(r - .03, r - .03, H, 36), material(paint(l.color), .42), x, base + H / 2, cz).renderOrder = 4;
+        mesh(g, new T.TorusGeometry(r - .02, .02, 8, 48), material(0x10364b), x, base + H, cz).rotation.x = PI / 2;
+        tag(g, l.name, Math.min(1.3, r * 2), .3, x, base + H + .42, cz);
+        const sample = group(g); block(sample, .42, 0x8a5a30, 0, 0, 0); for (const y of [.13, .29]) mesh(sample, new T.BoxGeometry(.44, .03, .44), 0xffc13a, 0, y, 0);
+        sample.position.set(x, base + H + .15, cz); sample.visible = false;
+        return { sample, x, base, H };
+      });
+      return { g, inBox, shelf, carry, jars, cz };
+    },
+    sieve(q) {
+      const g = group(root), x = -2.45, z = -.3, r = .98, H = 1.45, base = BENCH + .1;
+      rim(g, x, BENCH, z, r * 2 + .2, .1, r * 2, 0x103d55, .05);
+      lathe(g, x, base, z, [[0, 0], [r, 0], [r, H + .35], [r + .06, H + .42]], glass()).renderOrder = 7;
+      const juice = material(0x37bfe0, .58), liquid = mesh(g, new T.CylinderGeometry(r - .03, r - .03, H, 36), juice, x, base + H / 2, z); liquid.renderOrder = 4; liquid.visible = false;
+      const pieces = q.kinds.map((k, i) => [...Array(k.n).keys()].map(j => {
+        const c = group(g), s = .22;
+        if (i % 2) mesh(c, new T.SphereGeometry(s * .62, 18, 12), material(paint(k.color)), 0, s / 2, 0, true); else block(c, s, paint(k.color), 0, 0, 0);
+        c.rotation.y = j * 1.1 + i; c.position.set(x, base, z); return c;
+      }));
+      // Tek tür kalınca biter: tür sayısından bir eksik tekne.
+      const tubs = [...Array(q.kinds.length - 1).keys()].map(t => { const tx = -.55 + (t % 2) * 1.05, tz = -.75 + Math.floor(t / 2) * .95; rim(g, tx, BENCH, tz, .9, .22, .7, 0xfffced, .08); return [tx, tz]; });
+      const over = { x, w: r + .25, y0: BENCH - .1, y1: base + H + 1, z };
+      const jugs = q.liquids.map((l, i) => {
+        const j = group(g); j.position.set(P["jug" + i][0], BENCH, 1.0);
+        lathe(j, 0, 0, 0, [[0, 0], [.27, 0], [.31, .46], [.17, .58], [.2, .68]], glass()).renderOrder = 7;
+        mesh(j, new T.CylinderGeometry(.26, .24, .4, 24), material(paint(l.color), .9), 0, .21, 0);
+        tag(j, String.fromCharCode(65 + i), .3, .3, 0, .28, .34); return j;
+      });
+      const ladle = group(g); ladle.position.set(.55, BENCH + .04, .95);
+      mesh(ladle, new T.TorusGeometry(.26, .04, 8, 32), material(0x103d55), 0, .03, 0).rotation.x = PI / 2;
+      mesh(ladle, new T.CircleGeometry(.25, 24), material(0x8aa0b0, .5), 0, .03, 0).rotation.x = -PI / 2;
+      mesh(ladle, new T.CylinderGeometry(.035, .035, .7, 10), material(0x8a5a30), .55, .06, 0).rotation.z = PI / 2;
+      tag(ladle, 'kepçe', .6, .24, .1, .36, .1);
+      const salt = group(g); if (q.salt) { salt.position.set(P.salt0[0], BENCH, 1.0); mesh(salt, new T.CylinderGeometry(.24, .28, .4, 20), material(0xfffced), 0, .2, 0, true); tag(salt, 'tuz', .42, .24, 0, .24, .3); }
+      const carry = [...jugs.map((j, i) => held(j, 'jug-' + i, over)), held(ladle, 'skim', over), ...(q.salt ? [held(salt, 'salt', over)] : [])];
+      return { g, liquid, pieces, tubs, carry, x, z, r, H, base };
+    },
     tool(q) {
       const g = group(root);
       const vessels = q.vessels.map((v, i) => pick(cylinder(g, P['vessel' + i][0], -.1, .18 + v.width * .055, .5 + v.cap / 250), 'vessel-' + i));
@@ -147,6 +215,33 @@ export function createJobs3d(h) {
   };
 
   const UPDATE = {
+    box(st, s, q) {
+      const list = boxOf(s, q), acts = new Set(window.__GA__.legalActions().map(a => a.id));
+      st.inBox.forEach((slot, k) => slot.forEach((m, i) => { m.visible = list[k] === i; }));
+      st.shelf.forEach((m, i) => { m.visible = list.filter(x => x === i).length < q.parts[i].n; });
+      for (const c of st.carry) { c.on = acts.has(c.act); c.mesh.userData.to = c.home.clone(); }
+      const test = s.job.test;
+      st.jars.forEach((j, i) => {
+        const r = test && (i ? test.r2 : test.r);
+        j.sample.visible = !!r;
+        if (r) slide(j.sample, j.x, { float: j.base + j.H - .2, stay: j.base + j.H * .42, sink: j.base + .02 }[r], st.cz);
+        else j.sample.position.set(j.x, j.base + j.H + .15, st.cz);
+      });
+    },
+    sieve(st, s, q) {
+      const l = sieveLiquid(s, q), rest = left(s, q), acts = new Set(window.__GA__.legalActions().map(a => a.id)), up = l ? floating(q, rest, l) : [];
+      st.liquid.visible = !!l; if (l) st.liquid.material.color.set(l.color);
+      st.pieces.forEach((list, i) => list.forEach((c, j) => {
+        const out = (s.job.out || []).indexOf(i);
+        if (out >= 0) { const [tx, tz] = st.tubs[out]; return slide(c, tx - .24 + j * .24, BENCH + .22, tz); }
+        // Kovada: türler yan yana dağılır; sıvı varsa yüzen yüzeyde, askıdaki ortada, batan dipte durur.
+        const a = (i * q.kinds[0].n + j) / (q.kinds.length * q.kinds[0].n) * 2 * PI + i, d = st.r * (.34 + .34 * (j % 2));
+        const k = q.kinds[i], same = l && k.m * l.v === l.m * k.v;
+        const y = up.includes(i) ? st.base + st.H - .12 : same ? st.base + st.H * .45 + j * .08 : st.base + .03;
+        slide(c, st.x + Math.cos(a) * d, y, st.z + Math.sin(a) * d * .8);
+      }));
+      for (const c of st.carry) { c.on = acts.has(c.act); c.mesh.userData.to = c.home.clone(); }
+    },
     tool(st, s, base) {
       const q = piece(s, base);
       const skin = st.thing.children[0]; skin.material.color.setHex(q.result === 'float' ? 0xc9864a : 0x6b6f78); skin.scale.setScalar(Math.min(.34, .1 + q.width * .035) / Math.min(.34, .1 + base.width * .035));

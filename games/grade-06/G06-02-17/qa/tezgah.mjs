@@ -1,4 +1,4 @@
-// Haritadaki bölümler (L01–L06, L08–L17, L23, L24), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
+// Haritadaki bölümler (L01–L06, L08–L19, L23, L24), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -60,6 +60,9 @@ try {
     };
     // Bilerek yapılan ilk yanlışlar: [görev türü/adım] → dokunuşlar
     const wrong = {
+      // L18: bir modülle kapatılınca etikete yanlış sayı; L19: kovadakileri ayırmayan ilk sürahi.
+      'box/blabel': () => ['key-9', 'check'],
+      'sieve/sieve': q => [...(() => { const i = q.liquids.findIndex(l => q.kinds.filter(k => k.m * l.v < l.m * k.v).length !== 1); return ['jug-' + i, 'skim']; })()],
       'cut/saw': q => [q.answer === 3 ? 'mark-6' : 'mark-3', 'cut'],
       'sort/sort': q => ['parcel-0', 'bin-' + [0, 1, 2, 3].find(i => i !== q.parcels[0].answer)],
       'layer/layer': q => [...q.order.slice().reverse().flatMap((l, i) => ['liq-' + l, 'slot-' + i]), 'pour'],
@@ -70,7 +73,7 @@ try {
       'full/match': () => ['cup-10', 'check'], 'sheet/load': () => ['add-10', 'dunk'], 'audit/afix': q => q.cell === 'place' ? ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.fix), 'test'] : ['key-7', 'check', 'test'],
       'equal/eplace': q => ['gap-' + (q.pos + 1) % 3], 'site/s0': q => ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.objects[0].result), 'let'], 'tool/tpush': q => [q.result === 'float' ? 'push-read' : 'push-rod'], 'drop/drop': q => ['bead-' + q.beads.findIndex(b => b.rest !== q.targets[0])]
     };
-    for (const [n, level] of [1, 2, 4, 4, 5, 5, 6, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 24, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
+    for (const [n, level] of [1, 2, 4, 4, 5, 5, 6, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
       if (only.length && !only.includes(String(n))) continue;
       // MEB görseli yalnız sitede açılır; burada yer tutucu görsel verilir (soru metni kullanılmaz).
       if (n === 23) await page.evaluate(() => { window.MasalBridge.mebImage = async () => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900"><rect width="700" height="900" fill="#fff" stroke="#234" stroke-width="6"/><text x="60" y="120" font-size="44">yer tutucu görsel</text></svg>'); });
@@ -84,7 +87,7 @@ try {
         const key = at + (s.way || '');
         if (!done.has(key)) {
           done.add(key); await page.waitForTimeout(1600); faults += await check(n + ' ' + at); await shot(n + '-' + (s.way ? s.way + '-' : '') + s.step, 300);
-          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + (s.way ? s.way + '-' : '') + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); if (q.kind !== 'site' && !await page.evaluate(() => window.GAME_RULES.exam(window.__GA__.state()))) assert.ok((await state()).err, at + ' hata beklendi'); if ((await state()).quiz) { // yanlıştan sonra sayı sorusu: bir kez yanlış sayı da denenir
+          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + (s.way ? s.way + '-' : '') + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); if (q.kind !== 'site' && q.kind !== 'box' && !await page.evaluate(() => window.GAME_RULES.exam(window.__GA__.state()))) assert.ok((await state()).err, at + ' hata beklendi'); if ((await state()).quiz) { // yanlıştan sonra sayı sorusu: bir kez yanlış sayı da denenir
               for (const k of ['key-9', 'key-9', 'check']) await tap(k); await shot(n + '-' + s.step + '-sayi', 600); faults += await check(n + ' ' + at + ' sayı');
               assert.equal((await state()).err, 'E_QUIZ'); if (at === 'proof/proof') while ((await state()).quiz) await tap(await good()); }
             if (at === 'proof/proof' || at === 'tool/tvessel') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
@@ -114,6 +117,15 @@ try {
           await shot(n + '-surukle', 600); faults += await check(n + ' sürükleme');
         }
         const g = await good();
+        // L18/L19 (3B): modül, sürahi ve kepçe bir kez parmakla taşınır.
+        if (!flat && ((q.kind === 'box' && /^part-/.test(g)) || (q.kind === 'sieve' && (/^jug-/.test(g) || g === 'skim'))) && !done.has('carry' + g.split('-')[0])) {
+          done.add('carry' + g.split('-')[0]); await page.waitForTimeout(1600);
+          const w = await page.locator('#world').boundingBox(), p = await page.evaluate(id => window.__SINK__.carryPoint(id), g);
+          const before = JSON.stringify((await state()).job);
+          await drag([w.x + p.from[0], w.y + p.from[1]], [w.x + p.to[0], w.y + p.to[1]]); await page.waitForTimeout(300);
+          const moved = JSON.stringify((await state()).job) !== before; console.log(name, 'sürükleme', g, '→', moved); assert.ok(moved, g + ' sürüklenmedi');
+          await shot(n + '-surukle-' + g.split('-')[0], 900); continue;
+        }
         // paket ve kap bir kez de doğrudan 3B nesneye dokunularak seçilir
         if (!flat && (g === 'parcel-1' || g === 'liq-' + q.order?.[1]) && !done.has('3d' + n)) {
           done.add('3d' + n); await page.waitForTimeout(1200);

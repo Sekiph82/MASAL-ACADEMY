@@ -31,7 +31,106 @@
   // L13: çocuğun yazdığı değer gerçek silindirde/tankta denenir; tutmuyorsa gözle görülür.
   const fits = (s, q) => q.cell === 'place' ? s.job.fix === q.fix : Math.abs(s.job.fix - q.fix) < .006;
 
+  // L18: kutu = gövde + (varsa) sabit yük + yuvalardaki modüller.
+  const boxOf = (s, q) => s.job.box || q.start || [];
+  const boxSum = (q, list) => list.reduce((a, i) => ({ m: a.m + q.parts[i].m, v: a.v + q.parts[i].v }), { m: q.base.m + (q.cargo?.m || 0), v: q.base.v + (q.cargo?.v || 0) });
+  const boxMeets = (q, o) => inLiquid(o, q.liquid) === q.goal && (!q.also || inLiquid(o, q.also.liquid) === q.also.goal);
+  const count = (list, i) => list.filter(x => x === i).length;
+  // Hedefi sağlayan, şimdiki kutuya en yakın modül kümesi (çözüm yolu ve denetim için).
+  function boxGoal(s, q) {
+    const now = boxOf(s, q), tops = q.parts.map((p, i) => q.only === 'remove' ? count(q.start, i) : p.n);
+    let best = null;
+    const walk = (list, from) => {
+      if (boxMeets(q, boxSum(q, list))) {
+        const off = q.parts.reduce((a, p, i) => a + Math.abs(count(list, i) - count(now, i)), 0);
+        if (!best || off < best.off) best = { list: [...list], off };
+      }
+      if (list.length < q.slots) for (let i = from; i < q.parts.length; i++) if (count(list, i) < tops[i]) walk([...list, i], i);
+    };
+    walk([], 0);
+    return best.list;
+  }
+  // L19: kovadaki sıvı (tuz kaşığı 1 cm³’ü 0,1 g ağırlaştırır) ve içinde kalan türler.
+  const sieveLiquid = (s, q) => s.job.liq == null ? null : s.job.salt ? { name: 'Tuzlu su', m: 10 + s.job.salt, v: 10, color: '#5fc9b8' } : q.liquids[s.job.liq];
+  const left = (s, q) => q.kinds.map((k, i) => i).filter(i => !(s.job.out || []).includes(i));
+  const floating = (q, list, l) => list.filter(i => inLiquid(q.kinds[i], l) === 'float');
+
   const JOBS = {
+    box: {
+      seq: ['bbuild', 'blabel', 'observe'],
+      actions(s, q) {
+        const box = boxOf(s, q);
+        if (s.step === 'blabel') return [...pad, ...(s.input ? ['check'] : []), 'open'];
+        return [...(q.only === 'remove' || box.length >= q.slots ? [] : q.parts.map((p, i) => count(box, i) < p.n ? 'part-' + i : null).filter(Boolean)),
+          ...box.map((x, k) => 'take-' + k), ...(s.job.changed ? ['seal'] : []), ...(s.job.box ? ['redo'] : [])];
+      },
+      apply(s, q, k, ctx) {
+        const [a, b] = k.split('-'), box = boxOf(s, q);
+        if (s.step === 'bbuild') {
+          if (a === 'part') { s.job.box = [...box, Number(b)]; s.job.changed = true; s.job.test = null; return true; }
+          if (a === 'take') { s.job.box = box.filter((x, i) => i !== Number(b)); s.job.changed = true; s.job.test = null; return true; }
+          if (k === 'redo') { s.job = {}; return true; }
+          if (k === 'seal' && s.job.changed) { s.step = 'blabel'; s.job.field = 0; s.job.miss = 0; s.input = ''; return true; }
+          return false;
+        }
+        // Etiket: suya indirmeden önce toplam kütle ve toplam hacim yazılır. Yazım hatası cezasızdır.
+        if (a === 'key') { type(s, k); return true; }
+        if (k === 'open') { s.step = 'bbuild'; s.input = ''; return true; }
+        if (k !== 'check') return false;
+        const sum = boxSum(q, box), field = s.job.field;
+        if (Math.abs(num(s.input) - (field ? sum.v : sum.m)) > .006) { s.job.miss++; s.err = 'E_BOX_LABEL'; s.input = ''; return true; }
+        s.input = ''; s.job.miss = 0;
+        if (!field) { s.job.field = 1; return true; }
+        const r = inLiquid(sum, q.liquid), r2 = q.also && inLiquid(sum, q.also.liquid), ok = boxMeets(q, sum);
+        const rank = { float: 0, stay: 1, sink: 2 };
+        s.job.test = { ...sum, r, r2 }; s.job.changed = false;
+        if (ctx.check('box', sum.m + ' g / ' + sum.v + ' cm³', ok ? null : q.also ? 'E_BOX_BETWEEN' : rank[r] > rank[q.goal] ? 'E_BOX_HEAVY' : 'E_BOX_LIGHT')) ctx.advance();
+        else s.step = 'bbuild';
+        return true;
+      },
+      good(s, q) {
+        const sum = boxSum(q, boxOf(s, q));
+        if (s.step === 'blabel') return typed(s, show(s.job.field ? sum.v : sum.m));
+        const want = boxGoal(s, q), box = boxOf(s, q);
+        const extra = box.findIndex((x, k) => count(box.slice(0, k + 1), x) > count(want, x));
+        if (extra >= 0) return 'take-' + extra;
+        const missing = want.find((x, k) => count(want.slice(0, k + 1), x) > count(box, x));
+        return missing !== undefined ? 'part-' + missing : s.job.changed ? 'seal' : box.length ? 'take-0' : 'part-0';
+      }
+    },
+    sieve: {
+      seq: ['sieve', 'observe'],
+      actions(s, q) {
+        const used = s.job.used || [], full = q.pours && used.length >= q.pours;
+        return [...(full ? [] : q.liquids.map((x, i) => q.once && used.includes(i) ? null : 'jug-' + i).filter(Boolean)),
+          ...(q.salt && s.job.liq === 0 && (s.job.salt || 0) < 5 ? ['salt'] : []), ...(s.job.liq != null ? ['skim'] : []), ...(q.once && used.length ? ['redo'] : [])];
+      },
+      apply(s, q, k, ctx) {
+        const [a, b] = k.split('-');
+        if (a === 'jug') { s.job.liq = Number(b); s.job.salt = 0; s.job.used = [...(s.job.used || []), Number(b)]; s.job.last = null; return true; }
+        if (k === 'salt') { s.job.salt = (s.job.salt || 0) + 1; s.job.last = null; return true; }
+        if (k === 'redo') { s.job = { out: s.job.out }; return true; }
+        if (k !== 'skim' || s.job.liq == null) return false;
+        const l = sieveLiquid(s, q), rest = left(s, q), up = floating(q, rest, l), ok = up.length === 1;
+        // Yanlış kepçede karışan parçalar kovaya geri döner; tek sorulacak tür, karışan ya da kalkmayan türdür.
+        s.job.bad = ok ? null : up.length ? up[up.length - 1] : rest.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
+        s.job.last = up.length;
+        if (ok) s.job.out = [...(s.job.out || []), up[0]];
+        else if (q.once) { s.job.liq = null; s.job.used = []; }
+        if (ctx.check('sieve', l.name + ' → ' + (up.map(i => q.kinds[i].name).join(' + ') || 'boş'), ok ? null : up.length ? 'E_SIEVE_MIX' : 'E_SIEVE_NONE') && left(s, q).length === 1) ctx.advance();
+        return true;
+      },
+      good(s, q) {
+        const rest = left(s, q), want = rest.reduce((x, y) => q.kinds[x].m * q.kinds[y].v <= q.kinds[y].m * q.kinds[x].v ? x : y);
+        const only = l => { const up = floating(q, rest, l); return up.length === 1 && up[0] === want; };
+        const used = s.job.used || [], l = sieveLiquid(s, q);
+        if (l && only(l)) return 'skim';
+        const jug = q.liquids.findIndex((x, i) => (!q.once || !used.includes(i)) && only(x));
+        if (jug >= 0 && (!q.pours || used.length < q.pours)) return 'jug-' + jug;
+        if (q.salt) return s.job.liq === 0 ? 'salt' : 'jug-0';
+        return 'redo';
+      }
+    },
     tool: {
       seq: ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'observe'],
       actions: s => ({ tvessel: () => range(3).map(i => 'vessel-' + i), twater: () => range(3).map(i => 'water-' + i), tdip: () => ['dip'], tpush: () => ['push-rod', 'push-read'],
@@ -236,10 +335,11 @@
   const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tpush', E_TOOL_ROD: 'tpush', E_TOOL_READ: 'tread',
     E_AUDIT_ROW: 'arow', E_AUDIT_CELL: 'acell', E_AUDIT_FIX: 'afix', E_INVERSE: 'build', E_TABLE_ROW: 'build', E_LOAD: 'build',
     E_EQUAL_VOL: 'fill', E_LINE: 'fill', E_EQ_FLIP: 'erank', E_EQ_ORDER: 'erank', E_AMOUNT: 'eplace',
+    E_BOX_HEAVY: 'bbuild', E_BOX_LIGHT: 'bbuild', E_BOX_BETWEEN: 'bbuild', E_BOX_LABEL: 'blabel', E_SIEVE_MIX: 'sieve', E_SIEVE_NONE: 'sieve',
     E_SITE_WATER: 's0', E_SITE_LAST: 's0', E_SITE: 's0',
     E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_DROP_UP: 'drop', E_DROP_DOWN: 'drop', E_MEB: 'meb' };
   const own = {};
   for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
-    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
-  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits };
+    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bbuild: 'L18', blabel: 'L18', sieve: 'L19', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
+  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits, boxOf, boxSum, sieveLiquid, left, floating };
 })();

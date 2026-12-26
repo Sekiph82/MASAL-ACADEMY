@@ -308,6 +308,33 @@
         "E_SITE_LAST",
         "E_SITE"
       ]
+    },
+    {
+      "levelId": "G06-02-17-L18",
+      "title": "Sızdırmaz kutu",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_BOX_HEAVY",
+        "E_BOX_LIGHT",
+        "E_BOX_BETWEEN",
+        "E_BOX_LABEL"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L19",
+      "title": "Karışık kova",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_SIEVE_MIX",
+        "E_SIEVE_NONE"
+      ]
     }
   ],
   "errorToLevel": {
@@ -361,6 +388,12 @@
     "E_DROP_UP": "G06-02-17-L17",
     "E_DROP_DOWN": "G06-02-17-L17",
     "E_TOOL_ROD": "G06-02-17-L12",
+    "E_BOX_HEAVY": "G06-02-17-L18",
+    "E_BOX_LIGHT": "G06-02-17-L18",
+    "E_BOX_BETWEEN": "G06-02-17-L18",
+    "E_BOX_LABEL": "G06-02-17-L18",
+    "E_SIEVE_MIX": "G06-02-17-L19",
+    "E_SIEVE_NONE": "G06-02-17-L19",
     "E_SITE_WATER": "G06-02-17-L24",
     "E_SITE_LAST": "G06-02-17-L24",
     "E_SITE": "G06-02-17-L24"

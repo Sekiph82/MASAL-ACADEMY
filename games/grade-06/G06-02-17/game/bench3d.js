@@ -164,6 +164,7 @@ export function createBench(env) {
     // Banyoda sıvı dökülünce ve üçüncü cisimde bakış tanka gider.
     if (task.kind === 'bath' && (s.step !== 'bath' || s.job.wrong)) return S(3.3, 1.85, 0, 5.2, 3.9, .12, 0);
     if (task.kind === 'meb') return S(.2, 1.7, 0, 9, 5.4, .3, 0);
+    if (task.kind === 'box' || task.kind === 'sieve') return S(-1.55, 1.38, .2, 6.4, 3.9, .42, 0); // ön raf kısa ekranda da görünür
     if (jobs.BUILD[task.kind]) return S(-1.55, 1.8, .1, 6.2, 3.7, .34, 0);
     if (task.kind === 'layer') return S(-1.35, 2.15, 0, 8.3, 4.3, .2, 0);
     return s.step === 'proof' ? S(-.1, 1.5, .2, 10, 5.4, .42, .05) : S(2.9, 2.1, 0, 8.6, 6, .2, .04);
@@ -191,8 +192,29 @@ export function createBench(env) {
     }
   }
   // Dokunulan nesnenin eylemi; testere sürüklenirken çubuk boyunca en yakın çizgi.
+  // Elle taşıma: tutulan nesne parmağı izler; bırakıldığı yer eylemi belirler.
+  let grip = null;
+  const onPlane = (ray, z) => ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -z), new T.Vector3());
+  function carry(ray) {
+    if (!grip) return;
+    const p = onPlane(ray, grip.mesh.position.z);
+    if (p) { grip.mesh.userData.hold = Infinity; grip.mesh.position.x = p.x; grip.mesh.position.y = Math.max(BENCH, p.y - .2); }
+  }
+  // still: yerinden oynatmadan dokunuş.
+  function release(ray, still) {
+    if (!grip) return null;
+    const c = grip, o = c.over, p = still ? null : onPlane(ray, o.z); grip = null; c.mesh.userData.hold = 0;
+    if (still) return c.act;
+    const inside = !!p && Math.abs(p.x - o.x) <= o.w && p.y >= o.y0 && p.y <= o.y1;
+    return inside === c.inside ? c.act : null;
+  }
   function hit(ray) {
     if (!station) return null;
+    grip = null;
+    if (station.carry) {
+      const found = station.carry.filter(c => c.on).map(c => ({ c, at: ray.intersectObject(c.mesh, true).find(h => h.object.visible) })).filter(x => x.at).sort((a, b) => a.at.distance - b.at.distance)[0];
+      if (found) { grip = found.c; return 'carry'; }
+    }
     if (q.kind === 'site') return /^s\d$/.test(state.step) && !state.job.shown && ray.intersectObjects([station.things[Number(state.step[1])], station.area], true).length ? 'thing' : null;
     const found = ray.intersectObject(root, true).find(h => h.object.visible && h.object.userData.act);
     return found?.object.userData.act || null;
@@ -208,5 +230,5 @@ export function createBench(env) {
   }
   /* sıradaki cismin ekrandaki yeri için (denetim betikleri) */
   const held = () => q?.kind === 'site' && /^s\d$/.test(state.step) ? station.things[Number(state.step[1])] : null;
-  return { update, tick, pose, hit, markAt, held, get on() { return root.visible; } };
+  return { update, tick, pose, hit, markAt, held, carry, release, anchor: act => station?.carry?.find(c => c.act === act && c.on) || null, get on() { return root.visible; } };
 }

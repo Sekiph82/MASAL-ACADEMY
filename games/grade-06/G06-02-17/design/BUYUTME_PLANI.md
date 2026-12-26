@@ -91,9 +91,8 @@ Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10
 
 | | Özgün görev |
 |---|---:|
-| Şimdi (L01–L17, L24) | 114 |
-| L01–L11 hedefe tamamlanınca (32 eksik) | 138 |
-| L18–L22 (31) | 169 |
+| Şimdi (L01–L19, L24) | 135 |
+| L20–L22 (30, inceleme bekliyor) | 165 |
 | **Toplam hedef** | **165** |
 | MEB sorusu (ayrı) | 20 |
 
@@ -125,7 +124,7 @@ L12–L17 ve MEB masası bağımsız incelemeye verilir. Sonra L18–L22 ve L01�
 
 Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeterince tekrar gelişle yıldız hâlâ mümkündür.
 
-## L18–L22 planı (onay bekliyor, yapılmadı): 51 özgün görev, 114 → 165
+## L18–L22 planı (L18–L19 yapıldı; L20–L22 inceleme bekliyor): 114 → 165
 
 | Seviye | Kazanılan | Çocuğun işi | Var olanlardan farkı | Görev |
 |---|---|---|---|---:|
@@ -135,5 +134,13 @@ Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeteri
 | L21 Kes, ez, birleştir | Şekil ve parça boyu yoğunluğu değiştirmez; oyuk açmak ortalamayı değiştirir | İşlemden önce terazide ve silindirde ne okunacağını ayarlar, sonra işlem yapılır | L08 kütleyi buldurur; burada iki okuma birden önceden kurulur | 10 |
 | L22 Adil deney | Tek değişkenli karşılaştırma | Raftan iki cismi deney tezgâhına sürükler (yalnız bir özellik farklı olmalı), bırakır, sonucu deftere bağlar | L11’de iddiayı çürüten tek parça seçilir; burada deney kurulur | 10 |
 
-L20 grafik okuma 6. sınıf çıktısını aşabilir; başlamadan önce resmî programdan doğrulanacak, aşıyorsa “zenginleştirme” diye ayrılacak.
+**L20 kaynak denetimi (26.12.2026).** `yerel/MEB-kaynak/20268149031570-Fen Bilimleri (3-8) DÖP.pdf` s.132–136: FB.6.5.3–FB.6.5.6 bileşenlerinde ve öğretim yaşantılarında grafik çizme/okuma yok. Geçen ifadeler: “Saf bir maddenin kütlesi arttıkça hacminin de aynı oranda artacağı belirtilerek yoğunluk kavramı açıklanır” (s.134) ve “kütle-hacim-yoğunluk tabloları oluşturarak analiz etmeleri” (s.135, OB7). Bu yüzden grafik çıkarıldı.
+
+**L20 yeni öneri (yapılmadı): Aynı tahtadan parçalar** (FB.6.5.3 a, c, ç). Çocuk tek maddeden bir parça keser, silindirde hacmini ölçer, terazide kütlesini ölçüp tabloya yazar; ikinci ve üçüncü parçada teraziye indirmeden önce beklediği gramı kefeye koyacağı ağırlıklarla kurar, sonra parçayı indirir: kefeler dengelenirse tahmin geçerli. Karşı yön de var: istenen gramlık parça için testere çizgisi seçilir. Bir görevde parça başka maddeden çıkar ve tahmin tutmaz (“aynı madde” koşulu).
+
+### L18 ve L19 yapıldı (21 özgün görev, 114 → 135)
+
+- L18: 11 görev. Modül raftan kutunun yuvasına sürüklenir ya da dokunulur; kapak kapanınca toplam kütle ve hacim etikete yazılır (cezasız, adım adım yardım); kutunun küçüğü sıvı kavanozuna iner. Toplam ve yoğunluk indirmeden önce görünmez.
+- L19: 10 görev. Sürahi kovaya, kepçe yüzenlerin üstüne sürüklenir. İki tür birden gelirse parçalar kovaya döner; tek döküm haklı görevlerde kova yeniden hazırlanır.
+- L18’de 11, L19’da 10 görev var; havuz dörde bölünmediği için üçüncü gelişte kalan görevlere daha önce görülenler eklenir.
 

@@ -8,7 +8,7 @@ LEVELS = {
     "L01": ("full", "same"), "L02": ("tune", "full"), "L03": ("ice",),
     "L04": ("full",), "L05": ("sheet",), "L06": ("exam",), "L07": ("taka",),
     "L08": ("cut",), "L09": ("sort",), "L10": ("layer",), "L11": ("proof",),
-    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",), "L24": ("site",),
+    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",), "L24": ("site",), "L18": ("box",), "L19": ("sieve",),
 }
 # Yaklaşık yoğunluk aralıkları (g/cm³). Kaynak ve sınırlar SPEC.md §4.
 REAL = {"log": (.35, .7), "logS": (.35, .7), "marble": (2.4, 2.6), "eraser": (1.1, 1.6),
@@ -138,7 +138,45 @@ def check_site(q):
     assert any(o["result"] != place(Fraction(o["m"], o["after"]) / liquid) for o in q["objects"]), q["id"]
 
 
-NEW = {"cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof,
+def pos(m, v, liquid):
+    a, b = m * liquid["v"], liquid["m"] * v
+    return "float" if a < b else "sink" if a > b else "stay"
+
+
+def check_box(q):
+    start = q.get("start", [])
+    cargo = q.get("cargo", {"m": 0, "v": 0})
+    from itertools import product
+
+    def meets(counts):
+        m = q["base"]["m"] + cargo["m"] + sum(n * p["m"] for n, p in zip(counts, q["parts"]))
+        v = q["base"]["v"] + cargo["v"] + sum(n * p["v"] for n, p in zip(counts, q["parts"]))
+        also = q.get("also")
+        return pos(m, v, q["liquid"]) == q["goal"] and (not also or pos(m, v, also["liquid"]) == also["goal"])
+
+    first = [start.count(i) for i in range(len(q["parts"]))]
+    assert len(start) <= q["slots"] and not meets(first), q["id"]  # başlangıç kutusu hedefi sağlamaz
+    tops = [first[i] if q.get("only") == "remove" else p["n"] for i, p in enumerate(q["parts"])]
+    ways = [c for c in product(*[range(t + 1) for t in tops]) if sum(c) <= q["slots"]]
+    good = [c for c in ways if meets(c)]
+    assert good and len(good) < len(ways), q["id"]
+
+
+def check_sieve(q):
+    d = [Fraction(k["m"], k["v"]) for k in q["kinds"]]
+    liquids = [Fraction(x["m"], x["v"]) for x in q["liquids"]]
+    if q.get("salt"):
+        liquids += [Fraction(10 + n, 10) for n in range(1, 6)]
+    assert len(set(d)) == len(d), q["id"]
+    rest = sorted(d)
+    while len(rest) > 1:  # her turda yalnız en hafifi yüzdüren bir sıvı vardır
+        assert any(rest[0] < x <= rest[1] for x in liquids), q["id"]
+        rest = rest[1:]
+    # Rastgele sıvı seçmek yetmez: en az bir sıvı birden çok türü yüzdürür ya da hiçbirini.
+    assert any(sum(y < x for y in d) != 1 for x in liquids), q["id"]
+
+
+NEW = {"box": check_box, "sieve": check_sieve, "cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof,
        "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "drop": check_drop, "site": check_site}
 
 
@@ -146,7 +184,7 @@ def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 114
+    assert len({q["id"] for q in tasks}) == len(tasks) == 135
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:
@@ -173,6 +211,7 @@ def validate():
         pools.setdefault(level, []).append(q)
     for level in ("L08", "L09", "L10", "L11", "L12", "L13", "L14", "L15", "L16", "L17"):
         assert len(pools[level]) == 8, level
+    assert len(pools["L18"]) == 11 and len(pools["L19"]) == 10
     for level in ("L04", "L05", "L06"):
         pool = pools[level]
         assert len(pool) == 4
