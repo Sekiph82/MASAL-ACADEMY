@@ -9,12 +9,15 @@ const rng = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>
 const pick = (rnd, a) => a[Math.floor(rnd() * a.length)];
 // acted: son düzeltmeden beri bir seçim yapıldı mı. T3'te üç tezgâh dolunca, öteki işlerde tek seçimden sonra şalter iner.
 const choices = (ids) => ids.filter((x) => x !== 'switch' && !x.startsWith('take-') && !x.startsWith('guess-'));
+// Sınavda sıradaki boş sütun.
+const column = (S) => ['m', 't', 'len'].find((k) => S.cfg.pick[k] === null);
 const hurried = (choose) => (S, ids, rnd, acted, last) => {
   if (S.step === 'result') return ids[0];
   if (ids.includes('switch') && (acted || ['fair', 'order'].includes(R.task(S).kind))) return 'switch';
   // Tahmin puanı etkilemez: rastgele geçilir.
   if (acted && !ids.includes('switch') && ids.some((x) => x.startsWith('guess-'))) return pick(rnd, ids.filter((x) => x.startsWith('guess-')));
   // Gün batımı/doğumu işinde iki seçim var: uç ve başlangıç yeri.
+  if (R.task(S).kind === 'exam') { const k = column(S); return k ? choose(S, ids.filter((x) => x.startsWith(`pick-${k}-`)), rnd) : 'switch'; }
   if (R.task(S).kind === 'end') { const e = ids.filter((x) => x.startsWith('end-')), p = ids.filter((x) => x.startsWith('pos-')); return choose(S, last?.startsWith('end-') ? p : e, rnd); }
   return choose(S, choices(ids), rnd);
 };
@@ -28,7 +31,7 @@ const BOTS = {
 };
 const N = 2000;
 for (const [name, bot] of Object.entries(BOTS)) {
-  const clean = Array(8).fill(0); let five = 0, seven = 0, finished = 0;
+  const clean = Array(8).fill(0); let mastery = 0, later = 0, seven = 0, finished = 0;
   for (let seed = 1; seed <= N; seed++) {
     const rnd = rng(seed * 7919), S = R.init(seed); let acted = false, last = null;
     for (let i = 0; i < 3000 && !S.done; i++) {
@@ -36,13 +39,14 @@ for (const [name, bot] of Object.entries(BOTS)) {
       const id = bot(S, ids, rnd, acted, last);
       last = id;
       R.apply(S, { id });
-      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|guess)-/.test(id));
+      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|pick|guess)-/.test(id));
     }
-    S.records.forEach((r, i) => { if (r.clean) clean[i]++; });
-    const c = S.records.filter((r) => r.clean).length;
-    if (S.done) finished++; if (c >= 6) five++; if (c === 8) seven++;
+    S.records.slice(0, 8).forEach((r, i) => { if (r.clean) clean[i]++; });
+    if (S.done) finished++; if (S.records.slice(0, 8).every((r) => r.clean)) seven++;
+    const first = S.records.filter((r) => r.id[0] === 'E' && r.round === 0);
+    if (first.length === 3 && first.every((r) => r.clean)) mastery++; else if (S.mastery) later++;
   }
-  console.log(`${name.padEnd(12)} iş başına temiz: ${clean.map((c, i) => `T${i + 1} ${(100 * c / N).toFixed(0)}%`).join('  ')} | 6+ temiz ${(100 * five / N).toFixed(1)}% | 8/8 ${(100 * seven / N).toFixed(2)}% | biten ${finished}/${N}`);
+  console.log(`${name.padEnd(12)} iş başına temiz: ${clean.map((c, i) => `T${i + 1} ${(100 * c / N).toFixed(0)}%`).join('  ')} | 8/8 ${(100 * seven / N).toFixed(2)}% | ustalık ilk sınavda ${(100 * mastery / N).toFixed(2)}%, tekrarla ${(100 * later / N).toFixed(2)}% | biten ${finished}/${N}`);
 }
 
 // Alışkanlık botları: hep aynı yeri ya da aynı tür makarayı seçen oyuncu bir işi kaç tohumda ilk seferde tutturur?
@@ -60,5 +64,28 @@ const winsWith = (taskId, pickAction) => {
 };
 for (let hole = 0; hole <= 8; hole++) console.log(`1. iş, hep ${hole}. delik: ${winsWith('T1', (q) => (R.holes(q).includes(hole) ? [`len-${hole}`] : null))}`);
 for (const th of ['ckalin', 'kalin', 'ince', 'cok']) console.log(`5. iş, hep nikel ${th}: ${winsWith('T5', (q) => [`spool-${q.rack.indexOf('nikel.' + th)}`])}`);
-console.log(`7. iş, ucu yok sayıp sürgü = örnek boy: ${winsWith('T7', (q) => [`pos-${q.ref}`])}`);
+{
+  let both = 0;
+  for (let seed = 1; seed <= N; seed++) {
+    const S = R.init(seed);
+    while (R.task(S).id !== 'T7') R.apply(S, { id: [...R.goodActions(S)][0] });
+    const q = R.task(S), first = R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref } }).ok;
+    while (!S.cfg.second) R.apply(S, { id: [...R.goodActions(S)][0] });
+    if (first && R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref2 } }).ok) both++;
+  }
+  console.log(`7. iş, ucu yok sayıp sürgü = örnek sayısı (iki sahne de): ${(100 * both / N).toFixed(0)}%`);
+  let coin = 0; const rnd = rng(5);
+  for (let seed = 1; seed <= N; seed++) if (rnd() < 0.5 && rnd() < 0.5) coin++;
+  console.log(`7. iş, sayıyı tutturup ucu yazı tura atan (her sahnede iki ayna delikten biri): ${(100 * coin / N).toFixed(0)}%`);
+}
 console.log(`8. iş, rafın sırasıyla takma: ${winsWith('T8', (q) => ['put-0', 'put-1', 'put-2'])}`);
+
+// Sınav alışkanlıkları: üç özellikten bir ya da ikisini bilen, ötekileri rastgele seçen oyuncu ilk sınavda ustalık alır mı?
+for (const [label, known] of [['hiçbirini', []], ['yalnız boyu', ['len']], ['yalnız kalınlığı', ['t']], ['yalnız cinsi', ['m']], ['boy+kalınlık', ['len', 't']], ['boy+cins', ['len', 'm']], ['kalınlık+cins', ['t', 'm']]]) {
+  let pass = 0; const M = 20000;
+  for (let seed = 1; seed <= M; seed++) {
+    const rnd = rng(seed * 104729);
+    pass += R.examTasks(seed, 0).every((q) => ['m', 't', 'len'].every((k) => q.fixed?.prop === k || (known.includes(k) ? true : q.order[k][Math.floor(rnd() * 3)] === R.BEST[q.goal][k]))) ? 1 : 0;
+  }
+  console.log(`sınav, ${label} bilen: ${(100 * pass / M).toFixed(1)}%`);
+}

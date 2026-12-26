@@ -34,7 +34,8 @@
         "E_END",
         "E_START",
         "E_RHEO",
-        "E_ORDER"
+        "E_ORDER",
+        "E_COMBO"
       ]
     }
   ],
@@ -52,7 +53,8 @@
     "E_END": "G06-02-21-L01",
     "E_START": "G06-02-21-L01",
     "E_RHEO": "G06-02-21-L01",
-    "E_ORDER": "G06-02-21-L01"
+    "E_ORDER": "G06-02-21-L01",
+    "E_COMBO": "G06-02-21-L01"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

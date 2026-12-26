@@ -1,6 +1,6 @@
-rastgele     iş başına temiz: T1 24%  T2 26%  T3 4%  T4 24%  T5 24%  T6 15%  T7 10%  T8 17% | 6+ temiz 0.1% | 8/8 0.00% | biten 1899/2000
-tekDokunus   iş başına temiz: T1 24%  T2 24%  T3 5%  T4 26%  T5 24%  T6 17%  T7 11%  T8 17% | 6+ temiz 0.1% | 8/8 0.00% | biten 2000/2000
-hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 6+ temiz 0.0% | 8/8 0.00% | biten 2000/2000
+rastgele     iş başına temiz: T1 24%  T2 26%  T3 4%  T4 24%  T5 24%  T6 15%  T7 1%  T8 17% | 8/8 0.20% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 1859/2000
+tekDokunus   iş başına temiz: T1 24%  T2 24%  T3 5%  T4 26%  T5 24%  T6 17%  T7 1%  T8 18% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000
+hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000
 1. iş, hep 0. delik: 33% (1500 tohum)
 1. iş, hep 1. delik: 25% (2000 tohum)
 1. iş, hep 2. delik: 33% (1500 tohum)
@@ -14,5 +14,13 @@ hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  
 5. iş, hep nikel kalin: 25% (2000 tohum)
 5. iş, hep nikel ince: 25% (2000 tohum)
 5. iş, hep nikel cok: 25% (2000 tohum)
-7. iş, ucu yok sayıp sürgü = örnek boy: 50% (2000 tohum)
+7. iş, ucu yok sayıp sürgü = örnek sayısı (iki sahne de): 0%
+7. iş, sayıyı tutturup ucu yazı tura atan (her sahnede iki ayna delikten biri): 25%
 8. iş, rafın sırasıyla takma: 19% (2000 tohum)
+sınav, hiçbirini bilen: 0.0%
+sınav, yalnız boyu bilen: 0.3%
+sınav, yalnız kalınlığı bilen: 0.3%
+sınav, yalnız cinsi bilen: 0.3%
+sınav, boy+kalınlık bilen: 6.0%
+sınav, boy+cins bilen: 5.9%
+sınav, kalınlık+cins bilen: 6.3%

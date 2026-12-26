@@ -63,15 +63,43 @@ try {
     if (name === '876x1400') { await check('dikey açılış'); await shot('T1-kur'); assert.deepEqual(errors, []); await ctx.close(); continue; }
     const silentBefore = await page.evaluate(() => window.__sounds);
     let n = 0;
+    const seen = new Set(), again = (id) => seen.has(id);
     while (!(await st()).done && n++ < 24) {
-      const s = await st(), k = s.id;
+      const s = await st(), k = s.id + (s.cfg.second ? 'b' : s.cfg.pick && again(s.id) ? 't' : '');
       await check(`${k} kur`); await shot(`${k}-1-kur`);
       // Parmakla sürükleme: kıskaç ve makara.
       const cdp = await ctx.newCDPSession(page);
       const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
       const dragTo = async (x0, y0, x1, y1, mid) => { await touch('touchStart', x0, y0); await touch('touchMove', (x0 + x1) / 2, (y0 + y1) / 2); await touch('touchMove', x1, y1); if (mid) await mid(); await touch('touchEnd'); await page.waitForTimeout(150); };
+      // Reostada sürgü parmaktayken devre açıktır: lamba, boyalı sargı ve noktalar aynı anda söner.
+      if (s.kind === 'rheo') {
+        const c = await page.locator('#bench .knob').boundingBox(), tr = await page.locator('.coiltrack').boundingBox();
+        await dragTo(c.x + c.width / 2, c.y + c.height / 2, tr.x + tr.width * 0.8, c.y + c.height / 2, async () => {
+          assert.deepEqual(await page.evaluate(() => [document.querySelector('.lamp.main').classList.contains('on'), document.querySelectorAll('#wires .current').length, document.querySelectorAll('#bench .used').length]), [false, 0, 0], `${k} sürüklerken devre tutarsız`);
+          await check(`${k} sürüklerken`); await shot(`${k}-surukle`);
+        });
+      }
+      // Sınav: ilk durum bilerek yanlış (tekrar işi ve yeni sınav da oynanır), ötekiler doğru.
+      if (s.kind === 'exam') {
+        const wrong = !seen.has(s.id) && s.id === 'E1';
+        seen.add(s.id);
+        for (let i = 0; i < 3; i++) {
+          let id = await good();
+          if (wrong && i === 0) id = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), q = S.tasks[S.ti]; return 'pick-len-' + q.order.len.findIndex((v) => v !== R.BEST[q.goal].len); });
+          if (id === 'switch') break;
+          await tap(id);
+        }
+        while ((await good()) !== 'switch') await tap(await good());
+        await check(`${k} hazır`); await shot(`${k}-hazir`);
+        await tap('switch');
+        assert.equal((await st()).step, 'result', `${k} şalter inmedi`);
+        await check(`${k} sonuç`); await shot(`${k}-3-sonuc`);
+        await tap('next');
+        continue;
+      }
       // Bilerek yanlış: her işte bir kez.
-      if (k === 'T1') {
+      if (k === 'T1' && !seen.has('T1')) {
+        seen.add('T1');
         const q = await page.evaluate(() => window.__GA__.state().tasks[0]);
         // Oda, kıskaç kayarken tepki verir: dört boyda bir kare.
         for (const len of [1, 3, 5, 7]) {
@@ -85,7 +113,8 @@ try {
         await tap('len-' + hole3);
         await tap('switch');
         assert.equal((await st()).step, 'result', 'sürüklemeden sonraki dokunuş yutuldu');
-      } else {
+      } else if (!seen.has(s.id) || s.cfg.second) {
+        seen.add(s.id);
         const wrong = await page.evaluate(() => {
           const R = window.GAME_RULES, S = window.__GA__.state(), q = S.tasks[S.ti];
           const copy = () => JSON.parse(JSON.stringify(S));
@@ -113,9 +142,11 @@ try {
         await tap('switch');
         assert.equal((await st()).step, 'result', `${k} şalter inmedi`);
       }
-      await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
-      await tap('fix');
-      if (s.kind !== 'order') { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }
+      if ((await st()).step === 'result') {
+        await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
+        await tap('fix');
+        if (s.kind !== 'order' && await page.locator('#hint').isVisible()) { await tap('hint'); await check(`${k} ipucu`); await shot(`${k}-ipucu`); }
+      }
       for (let i = 0; i < 8 && (await st()).step === 'build'; i++) {
         const next = await good();
         if (next === 'switch') { await check(`${k} hazır`); await shot(`${k}-hazir`); }

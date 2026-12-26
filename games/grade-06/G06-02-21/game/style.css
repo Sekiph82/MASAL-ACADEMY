@@ -381,3 +381,47 @@ body[data-step="result"] #goal { display: none; }
 }
 
 .side .guess { padding-inline: 2px; white-space: nowrap; font-size: 17px; }
+
+/* parlak sahnede lamba seçilsin */
+.lamp.on .glass { outline: 3px solid #241536; outline-offset: 1px; }
+
+/* yazılar lambanın kablolarının iki yanında durur */
+body[data-trio="false"] #talk { justify-self: stretch; max-width: none; margin-inline: 14px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); align-items: start; }
+body[data-trio="false"] #talk > #goal { grid-column: 1; grid-row: 1; justify-self: end; }
+body[data-trio="false"] #talk > #feedback { grid-column: 3; grid-row: 1; justify-self: start; }
+
+/* usta sınavı */
+.exam .track.mini { height: 40px; margin: 0 40px; }
+.track.mini .wire { top: 20px; }
+.track.mini .clip { top: 6px; height: 28px; }
+.track.mini .clip::after { display: none; }
+.cols { display: flex; justify-content: center; gap: 10px; }
+.col { flex: 1; max-width: 190px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.col b { align-self: center; padding: 0 10px; border-radius: 8px; background: #24150be6; line-height: 1.2; }
+.pick { min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 2px 4px; border-radius: 12px; border: 2px solid #c99a5b; background: #2c1b0fe6; }
+.pick.sel { border-color: #fff; background: #7a3b1f; box-shadow: 0 0 0 3px #ffc24f88; }
+.pick.off { opacity: .45; }
+.mastery { padding: 4px 14px; border-radius: 12px; background: #0b1436ee; border: 2px solid var(--amber); }
+.mastery.yes { border-color: var(--good); color: var(--good); }
+@media (max-height: 640px) {
+  .exam { gap: 0; }
+  .exam .track.mini { height: 30px; }
+  .track.mini .wire { top: 15px; }
+  .track.mini .clip { top: 2px; height: 26px; }
+  .col { gap: 2px; }
+  .col b { line-height: 1.1; }
+  .mastery { padding: 1px 10px; }
+}
+@media (max-height: 640px) {
+  body[data-trio="false"] #feedback { font-size: 16px; line-height: 1.2; padding-block: 4px; }
+  body[data-trio="false"] #talk { margin-inline: 8px; }
+  .street { gap: 2px; }
+  .street h2 { margin-block: 0; }
+  .mastery { margin-block: 0; line-height: 1.2; }
+  .street .below { margin-top: 0; }
+}
+@media (max-height: 640px) {
+  .street { padding-block: 0 2px; gap: 1px; }
+  .street .below { padding-block: 2px; gap: 1px; }
+  .mastery { padding-block: 0; border-width: 1px; }
+}

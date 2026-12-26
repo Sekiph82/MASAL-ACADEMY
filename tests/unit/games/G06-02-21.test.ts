@@ -41,12 +41,14 @@ describe('fizik', () => {
 });
 
 describe('akış', () => {
-  it('her tohumda doğru yol sekiz işi temiz bitirir', () => {
+  it('her tohumda doğru yol sekiz işi ve üç sınav durumunu temiz bitirir', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
       for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); expect(ids(S)).toContain(id); R.apply(S, { id }); }
       expect(R.status(S)).toBe('won');
-      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8']);
+      expect(S.records.map((r: any) => r.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E2', 'E3']);
+      expect(S.mastery).toBe(true);
+      expect(S.events.at(-1)).toMatchObject({ type: 'level_completed', payload: { tasksIndependentCorrect: 3 } });
       expect(S.records.every((r: any) => r.clean)).toBe(true);
     }
   });
@@ -161,17 +163,66 @@ describe('yanlışlar', () => {
       const rnd = tools(n + 11), S = fresh(n + 1);
       for (let i = 0; i < 6000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle && x.id !== 'hint'); R.apply(S, rnd.pick<any>(a)); }
       expect(S.done).toBe(true);
-      if (S.records.filter((r: any) => r.clean).length >= 7) stars++;
+      if (S.mastery) stars++;
     }
-    console.log('rastgele: 7+ temiz', stars, '/', N);
+    console.log('rastgele: ustalık', stars, '/', N);
     expect(stars / N).toBeLessThan(0.05);
+  }, 30000);
+});
+
+describe('reostanın iki sahnesi', () => {
+  it('ikinci sahnede kablo öteki uca geçer; örnek sayısını uca bakmadan koymak en çok dörtte bir tutar', () => {
+    let both = 0;
+    for (const seed of SEEDS) {
+      const S = to(seed, 'T7'), q = R.task(S), end = S.cfg.end;
+      let right = R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref } }).ok;
+      act(S, good(S)); act(S, 'switch'); expect(S.res.ok).toBe(true); act(S, 'next');
+      expect(R.task(S).id).toBe('T7'); expect(S.cfg.end).not.toBe(end); expect(ids(S)).not.toContain('switch');
+      right = right && R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref2 } }).ok;
+      if (right) both++;
+    }
+    expect(both / SEEDS.length).toBeLessThanOrEqual(0.3);
+  });
+});
+
+describe('ustalık sınavı', () => {
+  it('üç durum üç özelliği birlikte ister; iki yön de sorulur, üçüncüde biri sabittir', () => {
+    for (const seed of SEEDS) {
+      const [a, b, c] = fresh(seed).tasks.slice(8);
+      expect(new Set([a.goal, b.goal]).size).toBe(2); expect(a.fixed).toBeNull(); expect(c.fixed).toBeTruthy();
+      expect(ids(to(seed, 'E1'))).not.toContain('hint');
+    }
+    for (const k of ['m', 't', 'len']) expect(new Set(SEEDS.map((s) => { const q = fresh(s).tasks[8]; return q.order[k].indexOf(R.BEST[q.goal][k]); })).size, k).toBe(3);
+  });
+  it.each([['len', 'T1'], ['t', 'T2'], ['m', 'T4']])('%s yanlışsa %s işine döner, sonra yeni sınav gelir', (prop, job) => {
+    const S = to(5, 'E1');
+    for (let i = 0; i < 3; i++) { const q = R.task(S); if (q.fixed?.prop !== prop) { const g = q.order[prop].findIndex((v: any) => v !== R.BEST[q.goal][prop]); act(S, `pick-${prop}-${g}`); }
+      for (let n = 0; n < 4 && !(S.cfg.pick.m && S.cfg.pick.t && S.cfg.pick.len); n++) { const k = ['m', 't', 'len'].find((x) => S.cfg.pick[x] === null)!; act(S, `pick-${k}-${R.task(S).order[k].indexOf(R.BEST[q.goal][k])}`); }
+      act(S, 'switch'); expect(ids(S)).toEqual(expect.arrayContaining(['next'])); expect(ids(S)).not.toContain('fix'); act(S, 'next'); }
+    expect(S.mastery).toBe(false);
+    expect(R.task(S)).toMatchObject({ id: job, repeat: true });
+    while (!S.done) act(S, good(S));
+    expect(S.mastery).toBe(true);
+    expect(S.events.at(-1).payload.tasksIndependentCorrect).toBeLessThan(3);
+  });
+  it('tek özelliği bilen ustalığa ulaşamaz; her şeyi rastgele seçen de', () => {
+    for (const known of ['len', 't', 'm']) {
+      let pass = 0; const N = 600;
+      for (let n = 1; n <= N; n++) {
+        const rnd = tools(n * 31), S = to(n, 'E1');
+        for (let i = 0; i < 3; i++) { const q = R.task(S); for (const k of ['m', 't', 'len']) if (q.fixed?.prop !== k) act(S, `pick-${k}-${k === known ? q.order[k].indexOf(R.BEST[q.goal][k]) : rnd.pick<number>([0, 1, 2])}`); act(S, 'switch'); act(S, 'next'); }
+        if (S.mastery) pass++;
+      }
+      expect(pass / N, known).toBeLessThan(0.1);
+    }
   }, 30000);
 });
 
 describe('metin ve varlık', () => {
   it('öğrenci metninde formül ve Ohm Yasası yok; güvenlik ve kaynak yazısı var', () => {
     const all = Object.values(tr).join(' ');
-    expect(all).not.toMatch(/Ohm|Ω|R\s*=/);
+    expect(all).not.toMatch(/Ohm Yasası|Ohm kanunu|R\s*=|V\s*=|I\s*=|[0-9]\s*(Ω|ohm)/i);
+    expect(tr['ui.rheostat']).toMatch(/birimi ohm, Ω/); // program s.140: direncin birimi verilir, hesap yapılmaz
     expect(tr['ui.safety']).toMatch(/Prizle asla/); expect(tr['ui.credit']).toMatch(/PhET.*CC BY-NC 4\.0/);
     expect(manifest.title + tr.title).not.toMatch(/PhET/i);
   });
