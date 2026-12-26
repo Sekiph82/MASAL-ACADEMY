@@ -32,12 +32,13 @@ for(const [name,width,height,dpr] of [['sm-x810-landscape',1400,876,2],['compact
  const tap=async id=>page.locator('[data-ga-action="'+id+'"]').first().tap({timeout:20000});
  const shot=async(n,ms=2600)=>{await page.waitForTimeout(name==='compact'?250:ms);await page.screenshot({path:join(import.meta.dirname,'shots',name+'-'+n+'.png'),timeout:180000});};
  // Her yasal eylemin görünür, en az 48 px, kırpılmamış ve üstü örtülmemiş düğmesi olmalı.
- const check=async()=>{assert.equal(await page.evaluate(()=>document.body.dataset.paper==='true'&&document.getElementById('caption').classList.contains('on')),false,'ses yazısı kâğıdın üstünde kaldı');const bad=await page.evaluate(()=>{
+ const check=async()=>{await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))); // sahne bir kare çizilsin
+ assert.equal(await page.evaluate(()=>document.body.dataset.paper==='true'&&document.getElementById('caption').classList.contains('on')),false,'ses yazısı kâğıdın üstünde kaldı');const bad=await page.evaluate(()=>{
   const bs=[...document.querySelectorAll('button')].filter(b=>b.offsetWidth);
   const legal=window.__GA__.legalActions().map(a=>a.id),state=window.__GA__.state();
   const missing=legal.filter(id=>!bs.some(b=>b.dataset.gaAction===id));
   for(const b of bs){
-   const r=b.getBoundingClientRect();if(r.width<47.98||r.height<47.98||r.top<0||r.left<0||r.right>innerWidth+.2||r.bottom>innerHeight+.2||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))missing.push([b.textContent,r.toJSON()]);
+   const r=b.getBoundingClientRect();if(r.width<47.98||r.height<47.98||r.top<0||r.left<0||r.right>innerWidth+.2||r.bottom>innerHeight+.2||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);missing.push([b.textContent,r.toJSON(),getComputedStyle(b).visibility,e&&(e.id||e.className||e.tagName),document.getElementById('hot').className]);}
   }
   return [state.li+1,state.ti+1,state.step,missing];
  });if(bad[3].length)throw Error(JSON.stringify(bad));};

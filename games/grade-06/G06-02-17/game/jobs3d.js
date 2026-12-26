@@ -387,7 +387,7 @@ export function createJobs3d(h) {
       const tried = passed || seen || (test && s.step === 'bbuild');
       st.shown = tried ? { list: seen ? seen.box : list, r: seen ? seen.r : test ? test.r : null, r2: test && test.r2, keep: passed } : null;
       const key = JSON.stringify([s.step, list, s.job.test || s.job.seen || 0]);
-      if (key !== st.key) { st.key = key; st.home = false; st.arrived = 0; if (!st.shown) { st.crate.position.set(...BOX_HOME); st.crate.scale.setScalar(1); if (st.twin) st.twin.visible = false; } }
+      if (key !== st.key) { st.key = key; st.home = false; st.arrived = 0; if (!st.shown) { st.crate.position.set(...BOX_HOME); st.crate.scale.setScalar(1); if (st.twin) st.twin.visible = false; document.getElementById('hot').classList.remove('boxaway'); } }
       st.now = { list, sealed: s.step !== 'bbuild' };
       st.acts = acts;
       st.fill();
