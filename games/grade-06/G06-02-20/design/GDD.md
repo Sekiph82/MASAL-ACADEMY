@@ -1,0 +1,44 @@
+# Güneş Kasabası — oyun tasarımı (G06-02-20, FB.6.4.7)
+
+## Fantezi ve rol
+Sen kasabanın **güneş ustasısın**. Yakıt pahalandı; kasabalılar akşam sıcak su, gece ışık, ateşsiz çorba istiyor.
+Düzeneği seçip yerine koyuyorsun, güneşi yürütüyorsun ve akşam kimin penceresinin yandığını görüyorsun.
+
+## Çekirdek döngü (yaklaşık 1 dakika)
+İhtiyacı dinle → saati kaydırıp gölgeye bak → düzenek + yer (gerekirse akü, panel yönü) → "Güneşi yürüt" →
+güneş döner, gölgeler yürür, akşam olur → kişi sevinir ya da komik bir sonuçla karşılaşır → neden açıklanır → değiştir ya da sıradaki.
+Cevap dünyadaki eylemdir; soru–şık yalnız "gerekçemi söyle" damgasında vardır.
+
+## Kavram yanılgıları ve dünya tepkisi
+| Hata kodu | Yanılgı | Görünen sonuç |
+|---|---|---|
+| E_PANEL_SU | Panel suyu ısıtır | küvette buz küpleri, Nine titrer |
+| E_SU_PANEL | Kolektör elektrik verir | lamba/vantilatör durur |
+| E_CIHAZ | Her güneş düzeneği her işi yapar | çiğ çorba, soğuk su, karanlık |
+| E_GOLGE | Gölge önemsiz | gölge düzeneğin üstünden geçer, akü ışıkları yanmaz |
+| E_GECE | Panel gece de üretir | karanlık bahçe |
+| E_ULASIM | En güneşli yer her zaman en iyi | ocak damda, Dede aşağıda |
+| E_BOSA | Daha çok parça daha iyi | akü boşa durur, altın gider |
+| E_YON | Güney her durumda en iyi | kaya gölgesinde güney paneli yetmez |
+| E_FIKIR | Güzel fikir denenmeden doğrudur | fikir denenir, hamam soğuk |
+| E_GEREKCE | Doğru kurulum, yanlış neden | damga neden yanlış olduğunu açıklar; ustalık sayılmaz |
+
+## Aşamalar (L01)
+model (izle: dört düzenek aynı güneşte) → guided (banyo, gece okuması; ipucu açık) → independent (çorba, okul; ipucu iki yanlıştan sonra)
+→ transfer (Cem'in fikrini sorgula, yayla nöbeti; yeni durum).
+Yanlışlı ya da ipuçlu biten iş, bölüm sonunda **ayna görüntüsü avluda** yeniden gelir (gölge sabahtan öğleden sonraya döner,
+doğru yön değişir), en çok iki kez. Atlama yok. Ustalık = ilk denemede, ipuçsuz.
+
+## Tahmine karşı
+Her kurulumda 3 düzenek × 3 yer × akü (yaylada × 3 yön). Başarısız denemeden sonra bir şey değişmeden yeniden yürütülemez.
+Yer düğmeleri güneş bilgisi taşımaz; yerleştirirken canlı üretim göstergesi yoktur (cevap sızmaz). Gölgeyi saat çubuğuyla
+çocuk kendisi inceler.
+
+## Uzun döngü
+Her biten iş kasabanın arka mahallesinde akşam yanan pencereleri artırır. Sonraki bölümlerde yeni düzenekler (sera, kurutucu,
+güneşli sulama, aynalı kule) kasabaya eklenir. Zorlayıcı seri, rastgele ödül, süre yok.
+
+## Juice ve erişilebilirlik
+Seçilen kart yükselip parlar; yer halkası nabız atar; gün akarken saat ve güneş yayı; akşam pencereler, buhar, buz, sevinç/titreme.
+Hareket azaltma açıksa gün anında biter. "Akşama sar" düğmesi bekletmez. Ses kapatılır; "Dinle" metni okur. Dokunma ≥48 px.
+3D açılmazsa aynı oyun düz zeminde oynanır.
