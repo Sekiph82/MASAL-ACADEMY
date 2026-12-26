@@ -340,7 +340,7 @@ document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.cl
 document.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
   if (e.target.closest('[data-ga-restart]')) { K.api.reset(K.S.seed + 1); relay(K.S.events); store(); return; }
-  const moment = e.target.closest('[data-view]');
+  const moment = e.target.closest('.moment[data-view]');
   if (moment) { clearTimeout(replay.timer); replay.done = true; replay.k = Number(moment.dataset.view); render(); return; }
   const fixed = e.target.closest('[data-info]');
   if (fixed) { info = fixed.dataset.info; tone([330], 0.05); render(); return; }
