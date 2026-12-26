@@ -15,6 +15,8 @@
     /** Boydan kısaya (çizimdeki boylar). */
     const HEIGHT = ['sirik', 'komur', 'diken', 'zipir'];
     const GLANCE = ['tall', 'small', 'ball', 'bottle'], INFO = ['num', 'balls', 'water'];
+    /** Her oyuncunun forması hep aynıdır. */
+    const JERSEY = { diken: 7, sirik: 12, komur: 5, zipir: 9 };
     const other = (S, all, not) => pickOne(S, all.filter((x) => x !== not));
 
     const list = (ids) => {
@@ -51,9 +53,9 @@
     /** Salon her görevde aynı biçimde dolar; hangi görev olduğu görünüşten anlaşılmaz. */
     function hallState(S, resting, hurt = null) {
       const drawn = shuffle(S, IDS).slice(0, resting), rest = !hurt ? drawn : [hurt, ...drawn.filter((p) => p !== hurt)].slice(0, Math.max(1, resting)), healthy = IDS.filter((p) => !rest.includes(p));
-      const [ball, bottle] = shuffle(S, healthy), jerseys = shuffle(S, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+      const [ball, bottle] = shuffle(S, healthy);
       const [balls, water, vests] = shuffle(S, IDS);
-      return { rest, ball, bottle, nums: Object.fromEntries(IDS.map((p, i) => [p, jerseys[i]])), duty: { balls, water, vests }, open: pickOne(S, ZONES) };
+      return { rest, ball, bottle, nums: { ...JERSEY }, duty: { balls, water, vests }, open: pickOne(S, ZONES) };
     }
 
     /**
@@ -188,11 +190,14 @@
       const plan = S.h.plan, ids = IDS.filter((p) => plan[p]), off = ids.filter((p) => plan[p] !== st.open);
       const vars = {
         sent: list(ids), need: list(st.who), sz: off.length ? `s.h.q.${plan[off[0]]}` : '', nz: `s.h.zn.${st.open}`,
-        c: S.h.measure ? `s.h.count.${S.h.measure}` : '', m: st.measure ? `s.h.count.${st.measure}` : '', zz: off.length ? `h.zone.${plan[off[0]]}` : '', nzz: `h.zone.${st.open}`, ...extra,
+        c: S.h.measure ? `s.h.count.${S.h.measure}` : '', m: st.measure ? `s.h.count.${st.measure}` : '', ...extra,
       };
       const mark = code === 'E_GROUP' || code === 'E_ONE' ? { bad: ids.filter((p) => !st.who.includes(p)), need: st.who.filter((p) => !ids.includes(p)) }
         : code === 'E_OFF_TOPIC' ? { bad: off, need: [] } : null;
-      const key = code === 'E_GROUP' && st.kind === 'one' ? 'why.E_GROUP.one' : `why.${code}`;
+      // sargılı yoksa “sargılılar oynayamaz” denmez: eksik kalan adıyla söylenir
+      const missing = st.who.filter((p) => !ids.includes(p));
+      const key = code === 'E_GROUP' && st.kind === 'one' ? 'why.E_GROUP.one' : code === 'E_GROUP' && !ids.some((p) => st.rest.includes(p)) ? 'why.E_GROUP.missing' : `why.${code}`;
+      if (missing.length) vars.left = list(missing);
       return finish(S, code, key, vars, mark);
     }
 
@@ -207,7 +212,7 @@
         if (verb === 'stop') {
           if (!st.spoil.fault) {
             judge(S, 'repair', 'E_STOPPED', 'stop');
-            return finish(S, 'E_STOPPED', 'why.E_STOPPED', { free: `s.h.free.${st.open}`, m: `s.h.count.${st.measure}` }, { bad: [], need: st.who });
+            return finish(S, 'E_STOPPED', 'why.E_STOPPED', { at: `s.h.q.${st.open}`, did: `s.h.did.${st.measure}` }, { bad: [], need: st.who });
           }
           h.phase = 'set'; say(S, 'fb.h.stopped', 'info'); return;
         }
@@ -244,7 +249,7 @@
           // karar veriye göre yargılanır; topun girip girmemesi 10'daki sayıya göre çekilir (savunmadan geçmez)
           h.pick = who; h.made = zone === st.open && !st.rest.includes(who) && int(S, 0, 9) < v;
           if (h.made) S.score += 2;
-          const vars = { name: nameOf(who), bname: nameOf(st.best), v, bv, nzz: `h.zone.${st.open}`, at: `s.h.q.${st.open}`, z: `s.h.q.${zone}`, other: nameOf(ties.find((p) => p !== who) || who) };
+          const vars = { name: nameOf(who), bname: nameOf(st.best), v, bv, nzz: `s.h.zn.${st.open}`, us: S.score, them: S.task.them, at: `s.h.q.${st.open}`, z: `s.h.q.${zone}`, other: nameOf(ties.find((p) => p !== who) || who) };
           const key = !code ? `fb.h.${h.made ? (ties.length > 1 ? 'tieScored' : 'scored') : ties.length > 1 ? 'tieMissed' : 'missedRight'}`
             : code === 'E_MATCH_PLAYER' && h.made ? 'why.E_MATCH_PLAYER.lucky' : `why.${code}`;
           return finish(S, code, key, vars, code ? { bad: [who], need: code === 'E_MATCH_ZONE' ? [] : [st.best] } : { bad: [], need: [who] });

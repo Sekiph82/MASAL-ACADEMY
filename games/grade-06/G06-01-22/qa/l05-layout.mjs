@@ -7,9 +7,9 @@ import { extname, join, normalize } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const game = join(import.meta.dirname, '..', 'game'), shots = join(import.meta.dirname, 'shots', 'l05-layout');
-// klasörün kendisi silinmez (başka bir kabuk içinde durabilir)
-if (existsSync(shots)) for (const f of readdirSync(shots)) rmSync(join(shots, f), { force: true });
+// eski görüntüler koşu başında silinmez: yarıda kalan koşu klasörü boşaltmasın (sonda ayıklanır)
 mkdirSync(shots, { recursive: true });
+const began = Date.now();
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer((req, res) => {
   const p = normalize(join(game, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
@@ -99,6 +99,8 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   report.push({ viewport: `${w}x${h}`, bottleCombos: combos, bottlePixels: [minPixels, maxPixels], minOwnerMargin: Math.round(minMargin), layouts, errors, problems });
 }
 await browser.close(); server.close();
+// koşu tamamlandı: yalnız bu koşunun görüntüleri kalır
+for (const f of readdirSync(shots)) if (statSync(join(shots, f)).mtimeMs < began - 2000) rmSync(join(shots, f), { force: true });
 writeFileSync(join(import.meta.dirname, 'l05-layout-report.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));
 process.exit(report.some((r) => r.errors.length || r.problems.length) ? 1 : 0);

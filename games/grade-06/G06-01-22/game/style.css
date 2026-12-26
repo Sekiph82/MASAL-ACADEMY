@@ -267,6 +267,9 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 .pboard b { font-size: 15px; background: #fffdf4; border-radius: 6px; padding: 0 8px; }
 .pboard span { font-size: 16px; line-height: 1.15; background: #fffdf4; border-radius: 4px; padding: 3px 6px; }
 #board.hall .actor.backrow { align-items: flex-start; }
+/* arka sıradakinin adı yüzünü örtmesin: başının üstünde durur */
+#board.hall .actor.backrow .tagname { transform: translateY(-105%); }
+#world.hall #controls .tocoach.dim { box-sizing: border-box; max-width: 200px; padding: 6px 10px; border: 3px dashed #6b4423; border-radius: 14px; background: rgba(255,248,232,.85); color: #5b4a33; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
 .wallist { display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(233,242,239,.72); border: 3px solid #6b4423; border-radius: 8px; padding: 0; font-size: 15px; font-weight: 700; color: var(--ink); pointer-events: none !important; }
 .wallist.open { background: #e9f2ef; padding-bottom: 4px; }
 #board.hall .wallist .flap { pointer-events: auto; align-self: stretch; min-height: 48px; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; }
@@ -285,7 +288,7 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 #world.hall #coach.pleased { background-image: url(assets/art/coach-happy.webp); }
 #world.hall #coach.unhappy { background-image: url(assets/art/coach-oops.webp); }
 @keyframes hallshake { 25% { margin-left: 8px; } 75% { margin-left: -6px; } }
-#world.hall #controls .stop { background: #e8503f; color: #fff; }
+#world.hall #controls .stop { background: #e8503f; color: #fff; min-width: 200px; min-height: 56px; padding: 8px 14px; font-size: 20px; }
 .bookbtn::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(assets/art/notebook.webp) center / contain no-repeat; }
 #board.hall .tocoach { background: var(--gold); font-size: 19px; }
 .counter { right: 6px; top: 6px; width: 190px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(18,50,54,.95); color: var(--cream); border: 4px solid #6b4423; text-align: center; }

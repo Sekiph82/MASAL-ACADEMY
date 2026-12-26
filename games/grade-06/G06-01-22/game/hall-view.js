@@ -13,7 +13,8 @@
     const SPOTS = [[[0, 0]], [[-55, 0], [55, 0]], [[-88, 0], [0, 1], [88, 0]], [[-105, 0], [-40, 1], [40, 0], [105, 1]]];
     const BACK = 60, RIM = { x: 1044, y: 294 }, FLY = 780, AFTER = 360, FRONT = 104;
     let anim = null, seenRun = -1, seenShot = -1, seenRival = -1, seenDemo = -1, bookClosed = -1, book = null;
-    let listOpen = -1, party = null, seenParty = -1, pending = false, lastDraw = 0;
+    let listOpen = -1, party = null, seenParty = -1, pending = false, lastDraw = 0, voice = null;
+    const later = (tone) => { voice = tone; };
     const shown = {}; // ekrandaki konum: hedefe doğru koşar
     function again() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; C.draw(); }); } }
     /** Konum hedefe yumuşakça yaklaşır; hareket azaltılmışsa doğrudan hedeftedir. */
@@ -69,6 +70,9 @@
         // yardımcının antrenmanı durdurulana dek döner
         if (a.kind === 'assist' && active() && S().h.phase === 'run') { a.t0 = null; loud = false; return requestAnimationFrame(tick); }
         anim = null;
+        // tepki ve ses ancak sonuç görüldükten sonra
+        if (voice === 'ok') sounds.ok(); else if (voice === 'warn') sounds.warn();
+        voice = null;
         C.render();
       };
       requestAnimationFrame(tick);
@@ -77,16 +81,12 @@
     function practice(kind, rows) {
       const at = places(), balls = [];
       // oyuncular sırayla birer top atar
-      for (let k = 0; k < 10; k++) rows.forEach((row, i) => balls.push({ p: row.p, k, r: row.shots[k].r, from: from(at[row.p], row.p), at: (k * rows.length + i) * (rows.length > 2 ? 85 : 130) }));
+      for (let k = 0; k < 10; k++) rows.forEach((row, i) => balls.push({ p: row.p, k, r: row.shots[k].r, from: from(at[row.p], row.p), at: (k * rows.length + i) * Math.max(120, Math.ceil(580 / rows.length)) }));
       start(kind, balls);
     }
     function sync() {
       if (!active()) { anim = null; party = null; return; }
       const s = S(), v = s.variant, h = s.h, x = st();
-      // doğru çözülen görevde takım kısa bir sevinç yaşar
-      if (h.phase === 'done' && !s.task.failed && !anim && seenParty !== v && !quick()) {
-        seenParty = v; party = performance.now();
-      }
       if (h.phase !== 'done') party = null;
       if (anim?.kind === 'assist' && h.phase !== 'run') anim = null;
       // ilk antrenman görevi: savunmanın durduğu yerden atılan top bloklanır (bir kez, kısa)
@@ -111,6 +111,10 @@
         // son hücum: seçim sahada görülür — blok, çemberden dönen top ya da sepet
         const z = h.plan[h.pick], blocked = z !== x.open;
         start('attack', [{ p: h.pick, z, r: blocked ? 'block' : h.made ? 2 : 1, from: from(places()[h.pick], h.pick), at: 400 }]);
+      }
+      // doğru çözülen görevde takım kısa bir sevinç yaşar; top havadayken ya da boşa gittiyse değil
+      if (h.phase === 'done' && !s.task.failed && h.made !== false && !anim && seenParty !== v && !quick()) {
+        seenParty = v; party = performance.now();
       }
     }
     /** Topun o andaki yeri: el → pota; sonra fileden düşer, çemberden sekerek döner ya da boşa düşer. */
@@ -198,7 +202,7 @@
         if (x.ball === p && !anim && !c.moving) { const m = ART[p]?.ready, u = unit(p) * (q.size || 1); drawBall(c.x + ((m?.hx || 220) - (m?.cx || 110)) * u, R.COURT.floorY - (m?.hy || 370) * u - c.y - hop / s, 0.4, 1); }
         // atışa hayvanın tepkisi
         const last = anim?.balls.filter((b) => b.p === p && b.r !== 'block' && anim.time >= b.at + FLY).at(-1);
-        if (last && anim.time < last.at + FLY + 520) says.push([px, foot - height(p, pose) * (q.size || 1) - 44 * s, t(`h.react.${last.r}`), last.r === 2 ? '#ffd166' : '#fffdf4']);
+        if (last && anim.time < last.at + FLY + 520) says.push([px, bubbleAt(at, p) - floor + foot, t(`h.react.${last.r}`), last.r === 2 ? '#ffd166' : '#fffdf4']);
       });
       // forma sayıları oyunculardan sonra çizilir: yanındaki oyuncu sayıyı örtmez
       for (const { nx, ny, r, n } of badges) {
@@ -217,6 +221,19 @@
       for (const { p } of balls) drawBall(p.x, p.y, p.x / 40, p.a);
       for (const [bx, by, text, colour] of says) bubble(bx, by, text, s, colour);
       for (const [bx, by] of blocks) bubble(bx, by, t('h.react.block'), s, '#ffb4a8');
+      // doğru karar, kaçan top: takım küsmez
+      if (h.phase === 'done' && h.made === false && !S().task.failed && !anim) {
+        const q = at[h.pick];
+        if (q) bubble(sx(q.x), bubbleAt(at, h.pick), t('h.react.sorry'), s, '#cdeed4');
+      }
+    }
+
+    /** Tepki balonunun yüksekliği: o noktadaki en uzun başın ve ad etiketinin üstünde; yan yana olanlar kademeli. */
+    function bubbleAt(at, p) {
+      const s = view().s, floor = view().floor, q = at[p];
+      const near = R.IDS.filter((id) => at[id].zone === q.zone);
+      const top = Math.min(...near.map((id) => floor - (at[id].back ? BACK * s : 0) - height(id, 'shoot') * (at[id].size || 1) - (at[id].back ? 26 : 0)));
+      return top - 24 * s - (near.indexOf(p) % 2) * Math.max(24, 40 * s);
     }
 
     /** Şişenin sahibi ve yatay yeri (dünya). */
@@ -391,7 +408,9 @@
         if (t2) board.querySelector('.qboard').style.left = `${bookWidth() + 18}px`;
       }
       // antrenman gerektirmeyen dert: seçilen tek oyuncu koça söylenir
+      // düğme her görevde baştan görünür (cevabı ele vermez): bir oyuncu seçilmeden soluktur
       if (C.legal().has('coach')) btn(controls, 'coach', t('h.coach'), 'big tocoach');
+      else if (!match && h.phase === 'set') el(controls, 'div', t('h.coachHint'), 'tocoach dim');
       if (h.phase === 'set') btn(controls, 'run', t(match ? 'h.attack' : 'h.run'), 'big go');
       if (h.phase === 'run') { btn(controls, 'stop', t('h.stop'), 'big stop'); btn(controls, 'letrun', t('h.letrun'), 'big'); }
       if (h.ran && !showBook) { const b = el(controls, 'button', t('h.book'), 'big bookbtn'); b.type = 'button'; b.onclick = () => { bookClosed = -1; C.render(); }; }
@@ -413,6 +432,6 @@
       const z = Object.keys(ZONE).reduce((a, b) => (Math.abs(ZONE[b] - wx) < Math.abs(ZONE[a] - wx) ? b : a));
       select(); if (S().h.zone !== z) api.step(`spot-${z}`);
     }
-    return { active, layout, draw, render, sync, drop, cheering, busy: () => !!anim && anim.kind !== 'assist' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
+    return { active, layout, draw, render, sync, drop, cheering, later, busy: () => !!anim && anim.kind !== 'assist' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
   };
 })();

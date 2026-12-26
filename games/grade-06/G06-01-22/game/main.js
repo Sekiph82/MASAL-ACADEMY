@@ -1003,7 +1003,8 @@
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
     const lower = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));
-    fb.textContent = f && !hallView?.busy() ? t(f.key, lower) + (f.vars?.again ? ` ${t('again')}` : '') : '';
+    const said = (text) => text.charAt(0).toLocaleUpperCase('tr') + text.slice(1);
+    fb.textContent = f && !hallView?.busy() ? said(t(f.key, lower)) + (f.vars?.again ? ` ${t('again')}` : '') : '';
     fb.dataset.tone = f?.tone || 'info';
     renderBoard(S, st);
     // Boş geçiş: süre yok, çocuk düşünebilir.
@@ -1050,6 +1051,7 @@
   const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); };
   function relay() { for (const e of K.S.events) if (e.type !== 'served') bridge.emit(e.type, e.payload); if (K.S.done && K.S.events.length) bridge.emit('game_completed', {}); K.S.events = []; }
   const schedule = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
+  let speak = false;
   K.on((ev, a) => {
     if (ev === 'step') {
       demoOff = true;
@@ -1058,13 +1060,15 @@
       else if ((K.S.replay || 0) !== shownReplay) { sounds.warn(); startFlight(); } // yanlış kayıt: aynı atış yeniden gösterilir
       else if (a.id !== 'listen') {
         if (/^(take|put|page|unpage|unit|aim|sel-|spot-|balls-|note-|tool-|undo-)/.test(a.id)) sounds.move();
-        else if (!/^(key|focus)/.test(a.id)) announce();
+        else if (!/^(key|focus)/.test(a.id)) speak = true;
       }
       persist();
     } else { flight = null; drag = null; demoOff = false; shownSeq = K.S.shotSeq || 0; }
     shownReplay = K.S.replay || 0;
     document.querySelector('[data-ga-feedback]').dataset.gaConfirmed = ev === 'step' ? a.id : '';
     schedule();
+    // salonda atış sürüyorsa sevinç ya da uyarı sesi top indikten sonra çalar
+    if (speak) { speak = false; queueMicrotask(() => (hallView?.busy() ? hallView.later(K.S.feedback?.tone) : announce())); }
   });
   function restore(snap) { if (snap && snap.task && Array.isArray(snap.task.rows) && snap.cols && !Array.isArray(snap.cols)) { api.restore({ ...R.upgrade(snap), events: [] }); return true; } return false; }
   const levelIndex = (id) => R.LEVELS.findIndex((l) => l.id === id);

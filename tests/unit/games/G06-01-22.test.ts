@@ -854,6 +854,31 @@ describe(`${ID} kuralları`, () => {
     }
   }, 300_000);
 
+  it('L01–L10: hiçbir geri bildirimde ya da yönergede çevrilmemiş anahtar (h.zone.far gibi) ya da boş yer kalmaz', () => {
+    /** main.js’in yaptığı gibi: s.… değerleri çevrilir, sonra yer tutucular doldurulur. */
+    const text = (key: string, vars: Record<string, any> = {}): string => {
+      const value = (v: any) => (typeof v === 'string' && v.startsWith('s.') ? (tr[v] as string).replace(/\{(\w+)\}/g, (_, k) => String(vars[k])) : v);
+      return (tr[key] as string).replace(/\{(\w+)\}/g, (all, k) => { const v = vars[k] ?? vars[k.replace(/_(gen|acc|dat|loc)$/, '')]; return v === undefined ? all : String(value(v)); });
+    };
+    const raw = /\b[a-z]+\.[a-z]+|\{\w+\}/i, bad = new Set<string>(), seen = new Set<string>();
+    const rnd = (() => { let x = 11; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
+    for (let seed = 1; seed <= 80; seed++) for (let li = 0; li < R.LEVELS.length; li++) {
+      const S = goTo(seed, li);
+      for (let n = 0; n < 600 && S.li === li && !S.done; n++) {
+        const all = R.actions(S).filter((a: any) => a.id !== 'listen');
+        R.apply(S, rnd() < 0.3 ? all[Math.floor(rnd() * all.length)] : good(S));
+        const f = S.feedback;
+        if (!f) continue;
+        seen.add(f.key);
+        const said = text(f.key, f.vars);
+        if (raw.test(said)) bad.add(`${f.key}: ${said}`);
+        if (li === 4) { const w = R.season.hall.worry(S), goal = text(R.goalKey(S), w.vars); if (raw.test(goal)) bad.add(`${R.goalKey(S)}: ${goal}`); }
+      }
+    }
+    expect([...bad].slice(0, 12)).toEqual([]);
+    expect([...seen]).toContain('why.E_MATCH_ZONE');
+  }, 300_000);
+
   it('L05–L10: rastgele dokunan bölüm bitiremez', () => {
     let finished = 0;
     for (let seed = 1; seed <= 40; seed++) for (let li = 4; li < 10; li++) {
