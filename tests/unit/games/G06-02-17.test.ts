@@ -678,7 +678,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     doSteps(s, ['key-9', 'key-9', 'check']);
     expect(s.err).toBe('E_QUIZ'); expect(s.quiz).toBeTruthy(); expect(s.errors.length).toBe(slips);
     answer(s); expect(s.step).toBe('drop'); expect(s.err).toBeNull();
-    for (const k of ['E_QUIZ', 'E_QUIZ.mass', 'a.quiz', 'a.quizMass', 'quizHead', 'quizHeadMass']) expect(tr[k], k).toBeTruthy();
+    for (const k of ['E_QUIZ', 'E_QUIZ.given', 'E_QUIZ.mass', 'a.quiz', 'a.quizMass', 'quizHead', 'quizHeadMass']) expect(tr[k], k).toBeTruthy();
   });
   it('sayı tutmazsa merdiven: ilk adım, başka bir örnek birlikte, sonunda sonuç gösterilir; duvar yok', () => {
     const s = until(bench('KS-01'), 'drop'), q = byId['KS-01'];

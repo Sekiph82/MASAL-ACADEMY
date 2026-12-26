@@ -83,7 +83,7 @@
     if (s.quiz && !s.port) {
       const z = s.quiz;
       if (z.ex) return t(z.ex.shown ? 'quizExShown' : 'quizEx', { goal: z.ex.goal });
-      if (s.err === 'E_QUIZ') return z.shown ? t('quizShown', { goal: z.goal }) : z.mass ? t('E_QUIZ.mass') : t('E_QUIZ', { m: z.m, v: z.v });
+      if (s.err === 'E_QUIZ') return z.shown ? t('quizShown', { goal: z.goal }) : z.mass ? t('E_QUIZ.mass') : t(q.kind === 'box' || q.kind === 'sieve' ? 'E_QUIZ.given' : 'E_QUIZ', { m: z.m, v: z.v });
       if (z.tried) return t('quizBack');
       if (!z.code) return t('a.shapeOk', v);
       return speech({ ...s, quiz: null, err: z.code }, q) + ' ' + t(z.mass ? 'a.quizMass' : 'a.quiz');
