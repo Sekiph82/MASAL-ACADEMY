@@ -64,6 +64,33 @@ eski L20 (L12’yi yineliyordu; yerine “Su yükselmeden”). L19, L20 ve L22�
 Eski plandaki “İki aday” (yarar–sakınca) 14 ve 17’nin görevlerine, “Bölge planı” 21’e katıldı (aynı işi yineliyorlardı).
 İklim tipleri öğretilmez; yalnız hava koşullarının yaşama ve nüfusa etkisi işlenir (G06-05-09 henüz yapılmadığı için; SB.6.2.2 iklim ve yer şekillerini birlikte sayar).
 
+## Tekrar önerisi (sahip kuralı 2026-12-26) — yalnız plan, henüz tekrar yazılmadı
+
+Kural (ORTAK.md, docs/GOREV_HEDEFI.md): benzer görev yalnız aynı bölümün içinde art arda gelir, bölüm yardımsız çözülene dek sürer, sonraki bölümlere serpiştirilmez. **Atlama yoktur:** planlanan tekrarları konuyu bilen dahil her çocuk çözer. Tekrar aynı sorunun kopyası değildir: yeni yer, yeni yön veya yeni durum; doğru yer değişir; yardım her seferinde azalır.
+
+“Farklı görev” bugün yazılmış, birbirinden ayrı görev sayısıdır (bölüm havuzu; bir oynanışta bir kısmı sorulur). “Önerilen tekrar” her çocuğun o bölümde ek olarak çözeceği sayıdır.
+
+| Bölüm | Farklı görev | Önerilen tekrar |
+|---|---|---|
+| L01 (1) Model | 1 | — |
+| L02 (2) Rehberli | 4 | — |
+| L03 (3) Bağımsız | 10 | 4 |
+| L04 (4) Transfer | 10 | 4 |
+| L05 (5) Yol döşeme | 5 | 3 |
+| L06 (6) Onarım | 6 | 3 |
+| L07 (7) Defter | 12 | 4 |
+| L08 (8) Akarsu boyunca yol | 7 | 5 |
+| L09 (9) Nüfus | 9 | 5 |
+| L10 (10) Köy kurma | 8 | 6 |
+| L11 (11) Uyum | 8 | 6 |
+| L12 (12) Değişim/etki | 8 | 6 |
+| L14 (13) Kervan | 8 | 6 |
+| L15 (14) Ek konu: bulut | 10 | 4 |
+| **Toplam** | **106** | **56** |
+
+Tekrarların değişen yanı: 5–9. bölümlerde başka bölgede başka hat veya yer çifti; 10–13. bölümlerde yeni köy/ihtiyaç durumu; 14. bölümde rüzgâr yönü ve doğru yerin yeri. İlk iki bölüm gösterim ve rehberliktir, tekrar istemez.
+Bu öneriyle 106 farklı + 56 tekrar = 162 görev eder. 180 hedefine kalan 18 görev tekrarla doldurulmaz; yazılmamış bölümlerin farklı işleriyle tamamlanmalıdır. İnceleme onayından önce tekrar yazılmaz.
+
 ## Rastgele dokunmaya karşı
 Yol çizgisi boydan boya az eğimli olmalı (düz gidiş her yol görevinde dik yere çarpar); kervanda ayrıca doğru kaynak seçilmeli; sıra işlerinde birden çok durak art arda doğru olmalı; kart işlerinde bütün kartlar birlikte doğru olmalı; kanıt işlerinde hem yer hem işaretler.
 Kart koymak ve defter damgası için Alaz’ın o yere gerçekten varması gerekir. Yanlış denetimden sonra bölümde yedek varsa **başka görev** gelir;
@@ -80,28 +107,28 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.
 
-## İklim bölümü — ilk dilim yapıldı: 14. bölüm “Bulut nereye yağar?” (L15, 8 görev)
+## İklim bölümü — ilk dilim yapıldı: 14. bölüm “Bulut nereye yağar?” (L15, 10 görev, 8’i sorulur)
 
 **Programın cümlesi (Sosyal Bilgiler DÖP 2026, s. 72, SB.6.2.2):** (b) “Ülkemizdeki doğal ve beşerî çevre özellikleri arasındaki ilişkiyi belirler.” Uygulama metni: “insanın doğal çevre koşullarından nasıl etkilendiği … belirlenir” ve “İklim özellikleri açıklanırken hava durumu ve hava olayı kavramlarına da değinilir.”
 
-| Görev | Arazi durumu (bol yağış / kuru yer) | İkinci kart | Hizmet ettiği cümle |
+**Ek konu (zenginleştirme):** yamaç yağışının oluşumu (yükselen havanın yağış bırakması, dağ ardının az yağış alması) SB.6.2.2 metninin ötesindedir; oyunda “Ek konu” diye adlanır. Ölçülen ana karar programın sorduğudur: iklim ve yer şekli, insanların nerede tarım yapıp yerleştiğini etkiler. Görevler tek yağmur (hava olayı) ile yıllar süren yağış düzenini (iklim) ayrı söyler.
+
+**Tek yağış modeli (`game/land.js` → `cloud`):** bulut rüzgâr çizgisinde alanın kenarından ilerler; zemin yükselttikçe su bırakır; daha önce ulaştığı en yüksek sırtın 160 m'den fazla altındaki yer az alır; bırakılan su geri gelmez. Yandan görünüş, toprağın rengi, kart denetimi, cümleler ve sınamalar aynı sonucu okur.
+
+| Görev | Rüzgâr | Bölge | İkinci kart |
 |---|---|---|---|
-| c1 | alçak yamaç eteği / kıyıya yakın alçak düzlük | harman | (b) + insanın doğal koşullardan etkilenmesi |
-| c2 | yüksek düz sırt / iç plato | sulanan tarla | (b) |
-| c3 | kıyıya koşut dağın deniz yüzü / dağ ardı plato | harman | (b) |
-| c4 | alçak vadi yamacı / yüksek iç düzlük | sulanan tarla | (b) |
-| c5 | dik kıyı dağı / küçük tepe ardındaki kıyı düzlüğü | harman | (b) |
-| c6 | yüksek ama denize dönük düzlük / yüksek ve dağ ardı | sulanan tarla | (b) |
-| c7 | alçak vadi yamacı / iç plato | harman | (b) |
-| c8 | dik kıyı dağı / kıyıya yakın alçak düzlük | sulanan tarla | (b) |
+| c1 | deniz | güney | harman |
+| c2 | batı | güney | sulanan tarla |
+| c3 | deniz | kuzey kıyısı | harman |
+| c4 | deniz | kuzey kıyısı | sulanan tarla |
+| c5 | deniz | güney | harman |
+| c6 | batı | kuzey kıyısı | sulanan tarla |
+| c7 | batı | güney | harman |
+| c8 | deniz | güney | sulanan tarla |
+| c9 | deniz | güney | harman |
+| c10 | batı | kuzey kıyısı | sulanan tarla |
 
-“Hava olayı / iklim” yalnız giriş metninde bir cümleyle anılır; ayrımı ölçen karar planlanan L16'nındır. Ev tipi (L17), göç ve geçici yerleşme (L15 planı “Sürünün yolu”) burada sorulmaz; iklim tipi adı geçmez (G06-05-09).
-**Oyun hareketi:** her görevde bir deneme bulutu (denizden gelir, tırmanırken yağar, küçülür, ıslak iz bırakır); çocuk iki kartı yerine koyar; denetimde bütün yerlerin bulutu geçer. 6 görev sorulur, 2 yedek.
-
-**Görsel ve öğretim turu (yeni görev yok):**
-- Rehberli adım: ilk görevde çocuk, cevap olmayan bir yol üzerindeki A, B, C noktalarından en çok yağacağını düşündüğüne dokunur, sonra bulutu izler. Tahmin puanlanmaz; sonrasındaki kart koyma öteki görevler gibi sayılır.
-- Yağışın izi toprağın kendisidir: kuru sarı, orta yeşil, gür koyu yeşil; çıplak toprak, çalı, sık ağaç. Renk tek başına taşımaz.
-- Sonuç önce dünyada izlenir (bahçe dolar ya da kurur, harman kuru kalır ya da çamur olur, çiftçi tepki verir), gerekçe yaklaşık 8 saniye sonra görünür.
+**Oyun hareketi:** on görevden sekizi sorulur; kalan ikisi yanlıştan sonraki yeniden ölçüm yedeğidir, yeniden oynayışta sıraya girer. Her görevde bir deneme bulutu; çocuk iki kartı yerine koyar; denetimde bütün yerlerin bulutu geçer. Rüzgârın geldiği yön küçük haritada okla gösterilir. İlk görevde rehberli tahmin (A, B, C) puanlanmaz. Yağışın izi toprağın kendisidir (kuru sarı, orta, gür). Sonuç önce dünyada izlenir, gerekçe sonra görünür; her cümle modelin o yer için verdiği sayıdan kurulur.
 
 ### İlk kâğıt planı (dilimden farklı: kova yok, tahmin kartları yerleştirmenin kendisi)
 
