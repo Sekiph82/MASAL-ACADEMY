@@ -296,7 +296,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
       let ty = top + clear;
       if (mode === 'goto' && m) {
         const toward = atan2(pos.x - m.x, pos.z - m.z);
-        if (dist > 74) { want = cl(wrap(toward - vel.yaw) * 1.5, -0.95, 0.95); speed = dist > 170 ? 60 : 40; } else { const side = sin(vel.yaw - toward) >= 0 ? 1 : -1, tang = toward + side * (PI / 2 + cl((50 - dist) / 40, -0.7, 0.5)); want = cl(wrap(tang - vel.yaw) * 1.6, -0.9, 0.9); speed = 25; ty = max(top + 14, m.y + 34); }
+        if (dist > 74 || dest) { want = cl(wrap(toward - vel.yaw) * 1.5, -0.95, 0.95); speed = dist > 170 ? 60 : dist > 74 ? 40 : 25; } /* hedefe varana dek doğrudan uçar; yoksa 50 birimlik halkada sonsuza dek döner */ else { const side = sin(vel.yaw - toward) >= 0 ? 1 : -1, tang = toward + side * (PI / 2 + cl((50 - dist) / 40, -0.7, 0.5)); want = cl(wrap(tang - vel.yaw) * 1.6, -0.9, 0.9); speed = 25; ty = max(top + 14, m.y + 34); }
       } else if (jobFly) { speed = dest ? 27 : road ? 0 : 22; want = dest || road ? 0 : 0.42; if (road && !dest) vel.speed = 0; } // bırakınca düz süzülür; hedef yoksa yavaşça döner
       else { want = 0.075 * sin(f.time * 0.23) + 0.05; if (mode === 'tour') { want = 0.10; ty = top + 48; } }
       climb = cl((ty - pos.y) * 0.75, -15, 18);
