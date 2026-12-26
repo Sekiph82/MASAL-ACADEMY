@@ -2,20 +2,68 @@
   {
     "viewport": "1400x876",
     "seed": 3,
-    "taps": 79,
-    "dragged": 2,
+    "taps": 198,
+    "drags": 18,
     "level": 6,
     "mastery": false,
+    "wrongKeys": [
+      "why.E_ASK_PICK.basket",
+      "why.E_ASK_PICK.rim",
+      "why.E_BOOK_MEASURE",
+      "why.E_BOOK_WHO",
+      "why.E_BOOK_ZONE",
+      "why.E_GLANCE.small",
+      "why.E_GROUP",
+      "why.E_GROUP.one",
+      "why.E_GUESS",
+      "why.E_INFO.num",
+      "why.E_MEASURE",
+      "why.E_MISSED",
+      "why.E_NEEDLESS",
+      "why.E_OFF_TOPIC",
+      "why.E_ONE",
+      "why.E_READ_COUNT.basket"
+    ],
+    "replies": [
+      "fb.h.pickFirst",
+      "fb.h.empty",
+      "fb.h.noMeasure",
+      "fb.h.hangFirst"
+    ],
     "errors": [],
     "problems": []
   },
   {
     "viewport": "1280x560",
     "seed": 3,
-    "taps": 79,
-    "dragged": 2,
+    "taps": 198,
+    "drags": 18,
     "level": 6,
     "mastery": false,
+    "wrongKeys": [
+      "why.E_ASK_PICK.basket",
+      "why.E_ASK_PICK.rim",
+      "why.E_BOOK_MEASURE",
+      "why.E_BOOK_WHO",
+      "why.E_BOOK_ZONE",
+      "why.E_GLANCE.small",
+      "why.E_GROUP",
+      "why.E_GROUP.one",
+      "why.E_GUESS",
+      "why.E_INFO.num",
+      "why.E_MEASURE",
+      "why.E_MISSED",
+      "why.E_NEEDLESS",
+      "why.E_OFF_TOPIC",
+      "why.E_ONE",
+      "why.E_READ_COUNT.basket"
+    ],
+    "replies": [
+      "fb.h.pickFirst",
+      "fb.h.empty",
+      "fb.h.noMeasure",
+      "fb.h.hangFirst"
+    ],
     "errors": [],
     "problems": []
   }

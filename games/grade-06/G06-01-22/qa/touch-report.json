@@ -7,19 +7,19 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 3240,
-    "taps": 657,
+    "firstShotMs": 12867,
+    "taps": 653,
     "status": "won",
     "wrongMatches": {
       "L1": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
       "L2": "Zıpır takımda. Şimdi ikinci atıcı!",
       "L3": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
       "L4": "Sırık en çok isabet yazan, ama daha çok da atmış. Aynı atış sayısında karşılaştır. Yeni sayılarla bir daha bakalım.",
-      "L6": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L7": "Atışları say: uzak 4, çizgi 4, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
+      "L6": "Diken çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L7": "Atışları say: uzak 5, çizgi 2, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
       "L8": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L9": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L10": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
+      "L9": "Diken çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L10": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
     },
     "errors": [],
     "problems": [
@@ -34,19 +34,19 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 2885,
-    "taps": 657,
+    "firstShotMs": 4526,
+    "taps": 653,
     "status": "won",
     "wrongMatches": {
       "L1": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
       "L2": "Zıpır takımda. Şimdi ikinci atıcı!",
       "L3": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
       "L4": "Sırık en çok isabet yazan, ama daha çok da atmış. Aynı atış sayısında karşılaştır. Yeni sayılarla bir daha bakalım.",
-      "L6": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L7": "Atışları say: uzak 4, çizgi 4, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
+      "L6": "Diken çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L7": "Atışları say: uzak 5, çizgi 2, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
       "L8": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L9": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
-      "L10": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
+      "L9": "Diken çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L10": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
     },
     "errors": [],
     "problems": []
