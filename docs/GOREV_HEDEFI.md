@@ -32,6 +32,14 @@ Konu 180 gerçekten farklı görevi taşımıyorsa sayı benzer görevlerle tama
 - **Atlama kesinlikle yok** (sahip kararı, 2026-12-26): görevleri ve tekrarları her öğrenci çözer, konuyu baştan bilen de. Bu karar CLAUDE.md v8’deki "ustalık/ön test ile atlama" maddesinin önüne geçer.
 - Raporlarda iki sayı ayrı yazılır: "farklı görev" ve "tekrar görevi". Örnek: Mini Oyun Stüdyosu 100 farklı + 80 tekrar.
 
+### Atlaması kaldırılacak oyunlar (sırada, ajan yeri boşalınca)
+- [ ] G06-01-17 Şehir Mimarı: "Biliyorum" düğmesi (öğretim ve atölye), "Açığım yok: atölyeyi atla", vakayı erken bitirme.
+- [ ] G06-01-01 Faktör Fabrikası: öğrenme vardiyasını "Ustalık sınaması" ile geçme.
+- [ ] G06-03-03 Kelime Eşleştirme: "Biliyorsan atla: ön deneme".
+- [ ] G06-02-17 Batıyor mu?: MEB sorusunu geçme düğmesi yalnız soru görseli açılamadığında kalır.
+
+Eski kayıtlar bozulmamalı; atlanmış bölümler açık kalır ama tamamlanmamış sayılır. Animasyonu hızlı geçme görev atlamak değildir, kalabilir.
+
 ## Her oyun için yol
 1. 21 ve üstü bölümlük plan: her bölümde farklı bir iş, resmî öğrenme çıktısı içinde. Çıktı dışı içerik zorunlu kapsama girmez.
 2. İlk dilim ve erken inceleme, sonra içerik. Görülmeyen görev önce gelir; bitiş açıkça söylenir; atlama yoktur.
