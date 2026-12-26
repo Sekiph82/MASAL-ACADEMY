@@ -18,7 +18,7 @@
   // Amaç ve sonuç cümleleri say.js'tedir: sonuç o görevde olanlardan kurulur.
   const SAY = window.RENK_SAY(t), { why, words, list } = SAY;
   const card = (surface, lamp) => D.rays(surface, lamp, t(R.seen(surface, lamp) ? 'card.back' : 'card.none', { Surface: uc(surface), lamp: lc(lamp) }));
-  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null] };
+  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null], window: [['beyaz', 'kirmizi'], ['yesil', 'beyaz']], camp: [['siyah', 'beyaz'], ['sari', 'beyaz']] };
   function goal(S) {
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
     if (S.step === 'round') return t('goal.round');
@@ -220,6 +220,8 @@
     k.lamps.forEach((l, r) => { const c = el(box, 'span', 'chip card' + (r === at ? ' now' : r < at ? ' past' : '')), sw = el(c, 'i'); sw.style.background = D.paintOf(l); el(c, 'span', '', `${t('row.path', { n: r + 1 })}: ${t('chip.fener', { color: lc(l) })}`); el(c, 'strong', 'want', t('want.' + k.want[r])); });
   }
   // Pırıl'ın fener askısı: birini al, gecenin taşlarına tut ya da tabela direğine as.
+  const clothIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M8 14q16-10 32 0l-3 34q-6-6-9 2q-4-8-9 0q-3-8-8-2z" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
+  const stoneIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="5" y="18" width="38" height="26" rx="10" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
   function drawRack(box) {
     el(box, 'strong', '', t('rack.title'));
     for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz']) { const b = el(box, 'button', 'take' + (hand === c ? ' on' : '')); b.type = 'button'; b.dataset.take = c; b.setAttribute('aria-pressed', String(hand === c)); b.innerHTML = lampIcon(c); el(b, 'span', '', uc(c)); }
@@ -244,6 +246,13 @@
       } else {
         if (k.gap) el(row, 'p', 'ask-gap', t(k.why ? 'cue.gap.set' : 'cue.gap', { Gap: uc(k.gap), where: k.why ? t('where.' + k.why) : '' }));
         const b = btn(el(row, 'div', 'choices'), 'plank-none', t('ui.none'), k.none ? 'on' : ''); b.setAttribute('aria-pressed', String(!!k.none));
+      }
+    } else if (k.kind === 'window' || k.kind === 'camp') {
+      const what = R.optType(k), box = el(row, 'div', 'choices');
+      for (const c of k.options) {
+        const on = k.choice === c, b = btn(box, `${what}-${c}`, undefined, on ? 'on' : '');
+        b.innerHTML = what === 'lamp' ? lampIcon(c) : what === 'glass' ? glassIcon(c) : what === 'cloth' ? clothIcon(c) : stoneIcon(c); b.setAttribute('aria-pressed', String(on));
+        el(b, 'span', '', what === 'glass' ? (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })) : what === 'cloth' ? t('ui.cloth', { color: uc(c) }) : uc(c));
       }
     } else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
@@ -288,7 +297,7 @@
     queued = false; if (busy !== 'run') flags.replaceChildren(); const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
     document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'prism'].includes(S.tasks[S.ti].kind));
-    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: lc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
+    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' && !S.tasks[S.ti].rep ? t('goal.run', { lamp: lc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S); fireworks(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
@@ -467,7 +476,7 @@
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => {
-    if (s && s.v === 4) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); return; }
+    if (s && s.v === 4) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
     const u = R.upgrade(s, 1 + Math.floor(Math.random() * 1e6)); if (u) { api.restore(u); save(); }
   };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };

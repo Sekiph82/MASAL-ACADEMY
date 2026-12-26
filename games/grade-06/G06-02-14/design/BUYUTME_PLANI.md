@@ -13,60 +13,30 @@ Kural motoru 3.000 tohumda tarandı. Ham görev anahtarı binlercedir, ama çoğ
 | Tabela | 4 | 6.4.6 |
 | Gece notundan fener | 4 | 6.4.6 |
 
-Bir baştan sona oyunda 18 geçit oynanır.
+Bu sayım büyütmeden önceki dört bölümündür.
 
-## Büyütme: yalnız karar değişiyorsa yeni görev sayılır
+## Büyütme planı: yaklaşık 65 farklı karar + 115 tekrar
 
-| Yeni aile | Çocuğun yaptığı | Hedef görev | FB |
-|---|---|---|---|
-| Kılık değiştiren taş | İki fenerdeki görünüşten taşın gündüz rengini seçip sandığa koyar | 12 | 6.4.6 |
-| Fener dizisi | Taşlar sabit; her sıraya köprüyü ayakta tutacak feneri yerleştirir | 14 | 6.4.6 |
-| Pencereden bakış | Taşa süzgeç camının arkasından bakar; camdan hangi ışık geçer, taş nasıl görünür | 10 | 6.4.5, 6.4.6 |
-| Sahne ışıkçısı | Kostümlerden istenenleri gösterip istenenleri karartacak feneri (gerekirse camı) kurar | 10 | 6.4.6 |
-| Kamp kurma | Yazın serin çadır, kışın sıcak kova: yüzey seçip sonucu dener | 14 | 6.4.4 |
-| Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kurar | 10 | 6.4.4 |
-| Baykuş'un yanlış masalı | Baykuş'un iddiasını çürütecek denemeyi kurar | 12 | 6.4.4–6.4.6 |
+Sayım birimi **karar**dır: yol, gece notu ve tabela geçitlerinde her sıra bir karar, öbür geçitler birer karardır. Yalnız renk adı ya da taş sırası değişen karar tekrar sayılır. İnceleyenin görüşü 60–70 farklı kararın dürüst olduğudur; hedef 65 farklı + 115 tekrar = 180.
 
-Cam kuralı düzeltildikten sonraki dürüst tahmin: tek renk geçiren üç cam köprüde yalnız üç durum verir (üç kalas, tek kalas, hiçbiri), bu yüzden cam ailelerinin çeşitliliği sınırlıdır. Renk adından bağımsız **farklı karar sayısı bugün 23** (inceleyen sayımı), bütün aileler yazılınca hedef **70–90**; cam aileleri sınırlı olduğu için alt uca yakın kalma olasılığı yüksektir. Toplam 180 görev, farklı ve tekrar ayrımıyla aşağıdaki tablodadır. Tahmin, her aile yazıldıkça kural motorunda yeniden sayılarak doğrulanır.
+Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölümün içinde art arda gelir ve bölüm yardımsız çözülene kadar sürer; öğrenilen bölüm sonraki bölümlere serpiştirilmez. Tekrar aynı soru değildir: yeni renk, nesne ya da durum gelir, doğru cevabın yeri değişir, yardım azalır, sahne ya da engel değişir. **Planlanan tekrarları her çocuk çözer; oyunda hiçbir atlama yoktur.** Ustalık = yardımsız çözüm.
 
-Bölüm sırası: her aile üç bölüm (örnek ve rehberli, bağımsız, yeni bağlam), toplam 21 ve üstü. Bir bölümün tekrarlarını her öğrenci çözer, atlama yoktur (sahip kararı, 2026-12-26).
+| Bölüm | Çocuğun işi | Farklı | Tekrar | Toplam | FB | Durum |
+|---|---|---|---|---|---|---|
+| 1. Işık geri dönerse görünür | Zıpla, taşın ışığını kur | 6 | 10 | 16 | 6.4.4, 6.4.6 | yapıldı |
+| 2. Fenerin sırları | Fener seç, zıpla, prizma, buz, gizlen, tabela | 9 | 14 | 23 | 6.4.4–6.4.6 | yapıldı |
+| 3. Işık yanmadan bil | Notlu yol, gece notu, cam seç, ters taş | 5 | 10 | 15 | 6.4.5, 6.4.6 | yapıldı |
+| 4. Yeni durumlar | Camlı prizma, gizlen, renkli ışıkta buz | 3 | 8 | 11 | 6.4.4–6.4.6 | yapıldı |
+| 5. Renkli pencere | Camın arkasındaki taşın nasıl görüneceğini bil; istenen görüntü için camı seç | 7 | 11 | 18 | 6.4.5, 6.4.6 | yapıldı |
+| 6. Şenlik kampı | Serin çadır ve sıcak çorba kazanı için örtü seç; renkli ışıkta yeniden düşün | 7 | 11 | 18 | 6.4.4 | yapıldı |
+| 7. Fener dizisi | Taşlar sabit; her sıraya köprüyü tutacak feneri as | 6 | 11 | 17 | 6.4.6 | plan |
+| 8. Sahne ışıkçısı | İstenen kostümleri gösterip karartacak fener ve camı kur | 6 | 11 | 17 | 6.4.6 | plan |
+| 9. Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kur | 5 | 10 | 15 | 6.4.4 | plan |
+| 10. Baykuş'un yanlış masalı | Baykuş'un iddiasını çürütecek denemeyi kur | 6 | 10 | 16 | 6.4.4–6.4.6 | plan |
+| 11. Vadi şenliği | Karışık yeni durumlar, bağımsız aktarma | 5 | 9 | 14 | 6.4.4–6.4.6 | plan |
+| **Toplam** | | **65** | **115** | **180** | | |
 
-## Bölüm bölüm: farklı görev ve tekrar görevi (öneri; hiçbiri yapılmadı)
-
-Sahip kuralı (docs/GOREV_HEDEFI.md, “Tekrar kuralı”): konu 180 gerçekten farklı görev taşımıyorsa benzer görevler sayıyı tamamlayabilir, ama yalnız aynı bölümün içinde art arda ve çocuk o bölümü yardımsız çözene kadar. Öğrenilen bölümün görevleri sonraki bölümlere serpiştirilmez; çocuk ancak kendisi isterse ya da değerlendirmede o konudan yanlış yaparsa döner. Tekrar aynı soru değildir: aynı beceri yeni renk, nesne ya da durumla gelir, doğru cevabın yeri değişir, yardım her seferinde azalır. Baştan bilen çocuk tekrarları çözmeden geçer. İnceleme bitmeden tekrar görevi yazılmaz.
-
-İlk dört satırda farklı görev toplamı inceleyenin bugünkü sayısıdır (23); bölümlere dağılımı benim tahminimdir. Öbür satırlar plandır.
-
-| Bölüm | Farklı görev | Tekrar görevi | Toplam |
-|---|---|---|---|
-| 1. Işık geri dönerse görünür (var) | 6 | 6 | 12 |
-| 2. Fenerin sırları (var) | 9 | 9 | 18 |
-| 3. Işık yanmadan bil (var) | 5 | 10 | 15 |
-| 4. Yeni durumlar (var) | 3 | 7 | 10 |
-| 5. Kılık değiştiren taş: örnek ve rehberli | 2 | 2 | 4 |
-| 6. Kılık değiştiren taş: bağımsız | 3 | 3 | 6 |
-| 7. Kılık değiştiren taş: yeni bağlam | 3 | 3 | 6 |
-| 8. Fener dizisi: örnek ve rehberli | 2 | 3 | 5 |
-| 9. Fener dizisi: bağımsız | 3 | 4 | 7 |
-| 10. Fener dizisi: yeni bağlam | 3 | 3 | 6 |
-| 11. Pencereden bakış: örnek ve rehberli | 2 | 3 | 5 |
-| 12. Pencereden bakış: bağımsız | 3 | 4 | 7 |
-| 13. Pencereden bakış: yeni bağlam | 3 | 3 | 6 |
-| 14. Sahne ışıkçısı: örnek ve rehberli | 2 | 3 | 5 |
-| 15. Sahne ışıkçısı: bağımsız | 3 | 4 | 7 |
-| 16. Sahne ışıkçısı: yeni bağlam | 3 | 3 | 6 |
-| 17. Kamp kurma: örnek ve rehberli | 3 | 3 | 6 |
-| 18. Kamp kurma: bağımsız | 3 | 4 | 7 |
-| 19. Kamp kurma: yeni bağlam | 3 | 3 | 6 |
-| 20. Adil deney: örnek ve rehberli | 2 | 3 | 5 |
-| 21. Adil deney: bağımsız | 3 | 4 | 7 |
-| 22. Adil deney: yeni bağlam | 2 | 3 | 5 |
-| 23. Baykuş'un yanlış masalı: örnek ve rehberli | 3 | 3 | 6 |
-| 24. Baykuş'un yanlış masalı: bağımsız | 3 | 4 | 7 |
-| 25. Baykuş'un yanlış masalı: yeni bağlam | 3 | 3 | 6 |
-| **Toplam (25 bölüm)** | **80** | **100** | **180** |
-
-Tekrarsız en kısa yol, her bölümü ilk denemede geçen çocuk için farklı görevlerdir. MEB soruları bu sayıların dışındadır.
+5.–11. bölümlerin farklı karar sayıları her aile yazıldıkça kural motorunda yeniden sayılır. Cam kuralı yüzünden cam ailelerinin çeşitliliği sınırlıdır.
 
 ## Yayımlanmış MEB soruları
 Toplanmış yerel kaynakların metni (çıkmış sınavlar, kavrama testleri, 2022–23 beceri temelli sorular) ışık sözcükleriyle tarandı. Bu oyunun konusuna giren **yalnız 2 soru** bulundu ve ikisi de bağlı (2026 bursluluk, 8. ve 10. soru). Görsel olarak taranmış sayfalar metin aramasında çıkmayabilir. 15–20 hedefi bu kaynaklarla tutturulamaz; yeni resmî kaynak gerekir. Soru uydurulmaz, özgün görev MEB sorusu diye etiketlenmez.

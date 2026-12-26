@@ -12,7 +12,7 @@ const BEAM = [0xff1810, 0x10e020, 0x2858ff];
 // Süzgeçten sonraki ışığın rengi: geçen ışıkların karışımı.
 const mix = (cs) => (cs.length === 3 ? 0xffffff : cs.reduce((n, c) => n | { kirmizi: 0xff2010, yesil: 0x10ff20, mavi: 0x2040ff }[c], 0));
 const rowGap = (t) => t.rows.length * 2.7 + .7;
-export const GAP = { path: rowGap, clue: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, ice: () => 0, sign: () => 0 };
+export const GAP = { path: rowGap, clue: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, ice: () => 0, sign: () => 0, window: () => 0, camp: () => 0 };
 
 const matte = `
   float g=wash(objectP.xz*7.+objectP.y*3.);
@@ -40,6 +40,7 @@ export function makeGates(paint) {
   marked.fragmentShader = marked.fragmentShader.replace('uniform float mark;', `${woven} col=mix(col,vec3(1.,0.,1.),mark);`).replace('void main() {', 'uniform float mark; void main() {');
   marked.uniforms = { ...marked.uniforms, mark: { value: 0 } };
   const M = {
+    ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['tint-' + c, paint(`col=ink; opacity=.3;`, { fog: false, raw: true, translucent: true })])),
     black: paint(inky, { fog: false, raw: true }),
     matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
@@ -110,6 +111,50 @@ export function makeGates(paint) {
     };
     parts.light(task.lamp || 'siyah', task.filters, false);
   }
+  // Tekrar geçitlerinde sahne değişir: fener ipi, kristaller ya da dev mantarlar.
+  function decor(n, st, g) {
+    for (const e of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const tone = SPECTRUM[(i + n + (e > 0 ? 3 : 0)) % SPECTRUM.length], kind = n % 3;
+      const m = mesh(`decor-${kind}-${tone}`, 'flat', (f) => {
+        if (kind === 0) { f.stroke([[0, -.3, 0, .08], [0, 2.3, 0, .06]], 0x8a6242, { sides: 6 }); f.oval([0, 2.7, 0], [.38, .46, .38], tone, 0, 14); }
+        else if (kind === 1) { for (const [x, h] of [[0, 2.4], [.45, 1.5], [-.4, 1.1]]) f.stroke([[x, -.2, 0, .3], [x * 1.3, h * .7, 0, .22], [x * 1.5, h, 0, .01]], tone, { sides: 5 }); }
+        else { f.stroke([[0, -.2, 0, .24], [0, 1.4, 0, .18]], 0xf0dfc2, { sides: 9 }); f.oval([0, 1.6, 0], [.85, .42, .85], tone, 0, 20); }
+      });
+      g.add(put(m, st - .5 + i * 3.1, e * (6.3 + (i % 2) * .6), 0)); m.scale.setScalar(.8);
+    }
+  }
+  // Renkli pencere: ahşap çerçeve, önde cam, arkada taşlar. Yanınca taşlar camdan geçen ışığın rengini alır.
+  function windowFrame(task, st, g, parts) {
+    const n = task.stones.length, x = (i) => (i - (n - 1) / 2) * 2.1, W = n * 1.05 + .45;
+    const frame = put(mesh('window-frame-' + n, 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * W, -.3, 0, .2], [e * W, 3.1, 0, .16]], 0x8a6242, { sides: 9 }); f.stroke([[-W, 3.1, 0, .16], [W, 3.1, 0, .16]], 0x8a6242, { sides: 9 }); }), st + 2.4, 0, 0);
+    g.add(frame);
+    const stones = task.stones.map((c, i) => { const m = put(stone(c), st + 4, x(i), .5); m.rotation.x = .5; g.add(m); return m; });
+    let panes = [], lamp = null;
+    const add = (list, o) => { list.push(o); g.add(o); };
+    parts.pane = (glass, down = false) => { panes.forEach((o) => g.remove(o)); panes = []; if (!glass || glass === 'yok') return; add(panes, put(mesh('window-glass-' + n + glass, 'tint-' + glass, (f) => box(f, 0, 0, 0, W - .1, 1.15, .03, HEX[glass])), st + (down ? 4.7 : 2.4), 0, down ? 1.1 : 3.3)); };
+    parts.bulb = (c) => { if (lamp) g.remove(lamp); lamp = c ? put(mesh('window-bulb-' + c, 'glow', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(window.GAME_RULES.passes(c, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); }), st + 3, W + .7, 2.6) : null; if (lamp) g.add(lamp); };
+    parts.see = (glass, light) => { parts.pane(glass, !!light); parts.bulb(light); task.stones.forEach((c, i) => { const out = light ? window.GAME_RULES.through(c, light, glass || 'yok') : null, from = !out ? stone(c) : out === 'siyah' ? stone('siyah') : mesh('seen-' + out, 'glow', (f) => slab(f, .86, .2, 1.02, HEX[out])); stones[i].geometry = from.geometry; stones[i].material = from.material; }); };
+    parts.reset = () => { parts.see(task.glass || null, null); parts.bulb(task.lamp); };
+    parts.reset();
+  }
+  // Şenlik kampı: serin kalacaksa çadır, ısınacaksa çorba kazanı. Yanında güneş ya da fener ve bir ısı çubuğu.
+  function camp(task, st, g, parts) {
+    const tent = ['cool', 'coolc', 'lampcool'].includes(task.ask);
+    const shape = (c) => mesh(`camp-${tent}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
+      const tint = HEX[c] ?? 0x8f8c99;
+      if (tent) f.grid(40, 8, (u, v) => { const a = u * tau, k = 1 + .07 * Math.cos(a * 8), r = 1.7 * (1 - v) * k + .02; f.point(r * Math.sin(a), 2.5 * v, r * Math.cos(a), u, v, tint); }, true);
+      else { f.grid(40, 12, (u, v) => { const a = u * tau, r = .45 + 1.05 * Math.sin(Math.PI * (.12 + .7 * v)); f.point(r * Math.sin(a), .15 + 1.6 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.85, 0], [1.05, .2, 1.05], tint, 0, 20); f.oval([0, 2.12, 0], [.18, .16, .18], tint, 0, 10); }
+    });
+    let body = null;
+    parts.cloth = (c) => { if (body) g.remove(body); body = put(shape(c || 'taslak'), st + 2.6, -.9, 0); g.add(body); };
+    let lamp = null;
+    parts.bulb = (c) => { if (lamp) g.remove(lamp); lamp = c ? put(mesh('camp-light-' + c, 'glow', (f) => f.oval([0, 0, 0], [.55, .55, .55], mix(window.GAME_RULES.passes(c, [])), 0, 20)), st + 3, -3.6, 3.4) : null; if (lamp) g.add(lamp); };
+    g.add(put(mesh('thermo', 'glow', (f) => { box(f, 0, 1.5, 0, .22, 1.5, .08, 0xf2f2f2); f.oval([0, 0, .06], [.36, .36, .14], 0xe0342a, 0, 14); }), st + 2.4, 1.7, .2));
+    const bar = put(mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .12, .11, .5, .03, 0xe0342a)), st + 2.4, 1.7, .4); g.add(bar);
+    parts.heat = (n) => { bar.scale.y = .2 + 2.7 * n; };
+    parts.reset = () => { parts.cloth(task.cloth || task.choice); parts.bulb(task.lamp); parts.heat(0); };
+    parts.reset();
+  }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
   function build(task, st) {
     const g = new Group(), spots = {}, parts = { stones: [], planks: [], ice: [] };
@@ -131,6 +176,9 @@ export function makeGates(paint) {
       const m = mesh('big-' + c, skin(c), (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); if (c === 'taslak') spots['name-stone'].p.copy(m.position); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
     }
     if (task.kind === 'prism') prism(task, st, g, spot, spots, parts);
+    if (task.kind === 'window') windowFrame(task, st, g, parts);
+    if (task.kind === 'camp') camp(task, st, g, parts);
+    if (task.rep) decor(task.rep, st, g);
     if (task.kind === 'ice') task.options.forEach((c, i) => {
       const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, skin(c), (f) => f.grid(30, 14, (u, v) => {
         const a = u * tau, k = (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (-1 / 6), t = Math.min(1, v * 1.8), drop = Math.max(0, v - .5) * 2;

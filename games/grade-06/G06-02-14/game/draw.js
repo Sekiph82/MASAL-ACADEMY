@@ -102,6 +102,20 @@
       return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
     if (t.kind === 'ice') { const am = t.options.map((o) => R.amount(o, t.lamp)), mx = Math.max(...am); t.options.forEach((c, i) => { const x = cx + (i - 1) * road * .36, a = road * .28, full = H * .5, b = night ? full * (1 - .85 * am[i] / mx) : full, y = bottom - 20 - b / 2; s += slab(x, y, a, b, '#bfe8fb') + slab(x, y - b / 2 + 14, a * 1.08, 40, col(c), 'stroke="#ffffff55"'); spots['cloth-' + c] = { x, y: bottom - 20 - full / 2, w: a, h: full }; }); }
+    if (t.kind === 'window') {
+      // Pencere: taşlar camın arkasındadır; sonuçta camdan geçen ışık görünür.
+      const settled = S.step === 'missed' || S.step === 'crossed', glass = settled ? r?.glass : t.glass ?? (t.choice && t.choice !== 'yok' ? t.choice : null), n = t.stones.length, y = top + H * .45, a = Math.min(150, road * .3), wide = n * (a + 20) + 40;
+      t.stones.forEach((c, i) => { const x = cx + (i - (n - 1) / 2) * (a + 20), seen = settled ? R.through(c, r.lamp, r.glass || 'yok') : null; s += slab(x, y, a, a * .6, seen ? (seen === 'siyah' ? DIM : paintOf(seen)) : paintOf(c), seen ? '' : 'stroke="#ffffff66"'); });
+      // Yanmadan önce cam yukarıdadır: taş kendi rengiyle görünür. Yanınca taşın önüne iner.
+      s += `<rect x="${cx - wide / 2}" y="${settled ? y - a * .55 : y - a * .92}" width="${wide}" height="${settled ? a * 1.1 : a * .5}" rx="14" fill="${glass && glass !== 'yok' ? paintOf(glass) : '#cfe6ff'}" fill-opacity="${settled ? .12 : glass && glass !== 'yok' ? .75 : .2}" stroke="#8a6242" stroke-width="10"/>`;
+    }
+    if (t.kind === 'camp') {
+      const settled = S.step === 'missed' || S.step === 'crossed', tent = ['cool', 'coolc', 'lampcool'].includes(t.ask), cloth = t.cloth || t.choice, fill = cloth ? col(cloth) : '#8f8c99', lit = settled ? r.lamp : t.lamp, y = bottom - 40, hh = Math.min(150, H * .5), x = cx - 40;
+      s += tent ? `<path d="M${x - hh * .8} ${y}L${x} ${y - hh}L${x + hh * .8} ${y}Z" fill="${fill}" stroke="#fff" stroke-width="3"/>` : `<path d="M${x - hh * .55} ${y - hh * .6}h${hh * 1.1}q0 ${hh * .7} ${-hh * .55} ${hh * .62}q${-hh * .55} 0 ${-hh * .55} ${-hh * .62}Z" fill="${fill}" stroke="#fff" stroke-width="3"/>`;
+      if (lit) s += `<circle cx="${x - hh}" cy="${y - hh}" r="22" fill="${paintOf(lit)}" stroke="#f0c56a" stroke-width="4"/>`;
+      const heat = settled ? R.amount(r.cloth, r.lamp) / 3 : 0;
+      s += `<rect x="${x + hh}" y="${y - hh}" width="20" height="${hh}" rx="10" fill="#fff"/><rect x="${x + hh + 4}" y="${y - 8 - (hh - 12) * heat}" width="12" height="${4 + (hh - 12) * heat}" rx="6" fill="#e0342a"/>`;
+    }
     if (t.kind === 'sign') { const y = top + H * .5, a = signWide(view), b = Math.min(H * .55, 190), k = b / 190; t.rows.forEach((row, r) => { const mx = cx + (r ? 1 : -1) * a * .55; const done = own; s += slab(mx, y, a, b, done ? paintOf(t.picks[r]) : col('beyaz'), `data-sign="${r}"`); row.arrows.forEach((c, i) => { const d = i ? 1 : -1, x = mx + d * a * .04; s += `<path d="M${x} ${y - 16 * k}h${d * a * .22}v${-26 * k}l${d * a * .18} ${42 * k} ${d * -a * .18} ${42 * k}v${-26 * k}h${d * -a * .22}z" fill="${done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : paintOf(c)) : col(c)}" ${edge(done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : '') : col(c))} data-arrow="${r}-${i}"/>`; spots[`name-${r}-${i}`] = { x: mx + d * a * .25, y: y - b / 2 + 2, w: 90, h: 30, c }; }); spots[`name-${r}-t`] = { x: mx, y: y + b / 2 - 4, w: 90, h: 30, label: r + 1 }; }); }
     return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
   }

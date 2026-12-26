@@ -16,6 +16,11 @@
         const held = list(k.filters);
         return t('goal.prism', { ...w, Lamp: uc(k.lamp), held, gap: lc(k.gap) });
       }
+      if (k.kind === 'window') {
+        const v = { Lamp: k.lamp ? uc(k.lamp) : '', stone: k.stones.map(lc).join(t('ui.and')), glass: k.glass ? lc(k.glass) : '', target: k.target ? lc(k.target) : '' };
+        return t('goal.window.' + (['only', 'none', 'through'].includes(k.ask) ? k.ask : 'see'), v);
+      }
+      if (k.kind === 'camp') return t('goal.camp.' + k.ask, { lamp: k.lamp ? lc(k.lamp) : '', cloth: k.cloth ? lc(k.cloth) : '' });
       if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
       if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
       if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
@@ -51,8 +56,19 @@
       return join(t('ok.path', { lamp: lc(r.lamp) }), white);
     }
 
+    // Pencere: her taş için önce taşın geri gönderdiği, sonra camın geçirdiği ışık.
+    function windowLine(c, lamp, glass) {
+      const back = R.nameOf(R.look(c, lamp)), out = R.through(c, lamp, glass), v = { Stone: uc(c), lamp: lc(lamp), glass: glass === 'yok' ? '' : lc(glass), Glass: glass === 'yok' ? '' : uc(glass), back: lc(back), seen: lc(out) };
+      return t(back === 'siyah' ? 'window.dark' : glass === 'yok' ? 'window.open' : out === 'siyah' ? 'window.blocked' : 'window.pass', v);
+    }
+    // Kamp: her seçenek için kaç ana rengin soğurulduğu yazılır; karşılaştırma görünür olur.
+    function campLines(k) {
+      return k.options.map((o) => (k.lamp ? t('camp.cloth', { Name: uc(o), lamp: lc(k.lamp), n: t('camp.n.' + R.amount(o, k.lamp)) }) : t('camp.lamp', { Name: uc(o), cloth: lc(k.cloth), n: t('camp.n.' + R.amount(k.cloth, o)) }))).join(' ');
+    }
     function why(S) {
       const r = S.result, k = S.tasks[S.ti], w = words(r, k);
+      if (k.kind === 'window') return k.stones.map((c) => windowLine(c, r.lamp, r.glass || 'yok')).join(' ');
+      if (k.kind === 'camp') return join(campLines(k), t(['cool', 'coolc', 'lampcool'].includes(k.ask) ? 'camp.rule.cool' : k.ask === 'mid' ? 'camp.rule.mid' : 'camp.rule.warm'));
       if (k.kind === 'sign') {
         // Her okun başına gelen nedeniyle söylenir; yanlışta ardından tabelanın istediği yazar.
         const line = (row, i, lamp) => t('ok.sign.row', { n: i + 1, lamp: lc(lamp), list: row.arrows.map((a) => t('ok.sign.' + R.signSeen(a, lamp), { a: lc(a), A: uc(a) })).join(' ') });

@@ -31,13 +31,16 @@ Baykuş korkutucu değildir: gördüğü herkese çok uzun masallar anlatır, P�
 
 Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletalı pelerin** giyer: ışığı soğuran taşta taştan ayırt edilemez, yansıtan taşta koyu bir şekil olarak görünür (beyaz tüy tek başına gizlenemez). Taşa konunca Pırıl pelerinin altında büzülür (kulaklar yatık), silueti taşın çizgisinin içinde kalır; ayrılırken doğrulur. Pelerinli geçitte yanlış taş çökmez; Pırıl üstünde kalır. Tabela ve gizlen-görün ilk kez 2. bölümde, azalan yardımla denenir.
 
-## Akış (yaklaşık 7–9 dakika, 18 geçit; aynı türden iki geçit art arda gelmez)
+## Akış (6 bölüm, 79 geçit, 101 karar; hiçbir şey atlanmaz)
 1. **Işık geri dönerse görünür** (örnek): beyaz ışıkta yol, taş ustası, kırmızı ışıkta yol; adım adım anlatım.
 2. **Fenerin sırları** (rehberli): fener, yol, prizma, buz, gizlen-görün yolu, tabela (6 geçit). Üç ipucu.
-3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, prizmaya cam seçme, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
-4. **Yeni durumlar** (transfer): camlı prizma, gizlen-görün yolu, camlı prizma, renkli ışıkta buz, camlı prizma. Beşi de ilk denemede; bu kural bölümün açılış kartında söylenir.
+3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, prizmaya cam seçme, ters taş ustası. Tek ipucu.
+4. **Yeni durumlar** (transfer): camlı prizma, gizlen-görün yolu, camlı prizma, renkli ışıkta buz, camlı prizma.
 
-Üçüncü bölümde tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya da "Tekrar çalış" seçilir. Ceza, can ve süre yoktur.
+5. **Renkli pencere** (bağımsız): taşa renkli camın arkasından bakılır. Önce taşın hangi ışığı geri gönderdiği, sonra camın hangisini geçirdiği düşünülür; kimi geçitte istenen görüntü için cam ya da fener seçilir. Yanmadan önce cam yukarıdadır (taş kendi rengiyle görünür), yanınca taşın arkasına iner ve taş camdan görünen renge döner.
+6. **Şenlik kampı** (aktarma): serin çadır, sıcak çorba kazanı ve ılık hamur için örtü seçilir; gece kampında renkli fenerle yeniden düşünülür ya da örtü verilip fener seçilir. Isı çubuğu soğurulan ana renk sayısına göre yükselir.
+
+**Tekrarlar:** her geçitten hemen sonra aynı işin tekrarları gelir (yeni renk ya da nesne, giriş kartı ve koçluk yok, ikinci tekrardan sonra ipucu yok, sahne süsü değişir). Tekrar geçidinden önce çiçek koşusu yinelenmez; Pırıl kısa bir yürüyüşle varır. Tekrarların hepsini her çocuk çözer. 3., 4., 5. ve 6. bölümde ve bütün tekrarlarda kaçırılan geçit benzeriyle tek başına geri gelir. Ceza, can ve süre yoktur.
 
 ## Amaç ve final
 Her geçilen geçit bir **şenlik feneri** yakar (sol üstte sayılır). Koşuda yakılan çiçekler de kendi ışık renginde bu fenerlere katılır. Kırmızı, yeşil ve mavi fenerde birer çiçek yakılırsa şenlikte havai fişek açar; yakılmazsa hiçbir şey kaybedilmez. Oyunun sonunda fenerler yolun üstünde asılı görünür ve Pırıl şenlikte zıplar.
@@ -85,5 +88,8 @@ Gece notu ve tabela geçitlerinde tablo yoktur: gece hatırası taşın üstünd
 
 Kamera ile taş, kalas, tabela, örtü, baykuş ya da Pırıl arasında kalan manzara parçaları geçit açıkken çizilmez (kenarı noktalı geçişle yumuşar). Yol geçidinde Pırıl küçülür.
 
-## Aktarma bölümünde kaçırılan geçit
-Dördüncü bölümde temiz geçilen geçitler biter. Kaçırılan geçit, aynı durumun yeni renklerle benzeri olarak tek başına geri gelir. Aynı yerde ikinci kez yanılana üst üste iki temiz çözüm gerekir. Ustalık yine yalnız bütün geçitleri ilk denemede geçene yazılır.
+## Kaçırılan geçit
+Üçüncü bölümden sonra temiz geçilen geçitler biter. Kaçırılan geçit, aynı durumun yeni renklerle benzeri olarak tek başına geri gelir. Aynı yerde ikinci kez yanılana üst üste iki temiz çözüm gerekir. Ustalık yine yalnız bütün geçitleri ilk denemede geçene yazılır.
+
+## Sayım (bugün)
+101 karar: 37 farklı + 64 tekrar (hedef 65 + 115 = 180; bkz. BUYUTME_PLANI.md). Kamp bölümünde güneş altındaki üç örtü sorusu 2. bölümdeki buz sorusuna yakındır; yeni olan renkli fenerle ısınma ve fener seçmedir.

@@ -83,6 +83,29 @@
         "E_FILTER",
         "E_ABSORB"
       ]
+    },
+    {
+      "levelId": "G06-02-14-L05",
+      "title": "Renkli pencere",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-21",
+        "G6-FEN-22"
+      ],
+      "errorCodes": [
+        "E_WINDOW"
+      ]
+    },
+    {
+      "levelId": "G06-02-14-L06",
+      "title": "Şenlik kampı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-20"
+      ],
+      "errorCodes": [
+        "E_HEAT"
+      ]
     }
   ],
   "errorToLevel": {
@@ -96,7 +119,9 @@
     "E_RAYS": "G06-02-14-L01",
     "E_ABSORB": "G06-02-14-L02",
     "E_SAME_COLOR": "G06-02-14-L02",
-    "E_CLOAK": "G06-02-14-L02"
+    "E_CLOAK": "G06-02-14-L02",
+    "E_WINDOW": "G06-02-14-L05",
+    "E_HEAT": "G06-02-14-L06"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
