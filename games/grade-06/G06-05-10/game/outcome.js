@@ -2,7 +2,7 @@
 // Her parça kendi zemin yüksekliğine oturur: yamaçta havada kalan bir tabla yoktur.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, LinearSRGBColorSpace, Mesh, MeshBasicMaterial } from 'three';
 import { Builder } from './aerie/aerie-core.js';
-const { sin, cos, max, min, abs, hypot } = Math, S = 1.4;
+const { sin, cos, max, min, abs, hypot } = Math;
 
 // garden: 2 dolgun, 1 cılız, 0 kurumuş. floor ve canal: 'dry' | 'mud' | 'slope'.
 export function createOutcome(stage, land, mat, items, still, make) {
@@ -10,7 +10,7 @@ export function createOutcome(stage, land, mat, items, still, make) {
   const mesh = (b, parent) => b.mesh(parent, mat);
   let t = 0; if (!still) for (const it of items) it.delay = 1e9; // büyüme, sahnesi gösterilince başlar
   for (const [i, it] of items.entries()) {
-    const [x, z] = it.at, g = new Group(); g.position.set(x, 0, z); root.add(g);
+    const [x, z] = it.at, S = it.scale ?? 1.4, g = new Group(); g.position.set(x, 0, z); root.add(g);
     const wild = (px, pz) => max(0, land.y(x + px * S, z + pz * S));
     // Her sahne düz bir seki üstündedir: eğimde toprak havada asılı kalmaz, yırtılmaz; altını taş duvar tutar.
     const R = it.kind === 'garden' ? 17.5 : 16.5, rim = [];

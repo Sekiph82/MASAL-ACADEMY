@@ -276,9 +276,11 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
       const wet = 'u.bahce', dry = q.tok.find((t) => t !== wet), at = (tok) => L.at(W, S.ans.put[tok]), rain = (tok) => L.rain(W, ...at(tok), q.wind);
       // sahne akarsuyun üstüne kurulmaz: en yakın kuru yere kayar
       const wide = (x, z) => L.WORLDS[W].rivers.some((r) => { const q = L.near(r.line, x, z); return q.d < q.w + 26; });
-      const bank = ([x, z]) => { let best = [x, z], score = Infinity; const word = L.rainWord(L.rain(W, x, z, q.wind)); for (let d = 0; d <= 180; d += 6) for (let k = 0; k < 24; k++) { const px = x + cos(k * PI / 12) * d, pz = z + sin(k * PI / 12) * d; if (max(abs(px), abs(pz)) > 540 || wide(px, pz)) continue; const h = [land.y(px, pz)]; for (const r of [8, 16, 24]) for (let i = 0; i < 16; i++) h.push(land.y(px + cos(i * PI / 8) * r, pz + sin(i * PI / 8) * r)); const low = min(...h); const v = (max(...h) - low) + d * 0.02 + (low < 1 ? 100 : 0) + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 40); /* görüntü, yerin yağışıyla çelişmez */ if (v < score) { score = v; best = [px, pz]; } } return best; };
-      const items = [{ tok: wet, kind: 'garden', at: bank(at(wet)), side: sea, state: { bol: 2, orta: 1, az: 0 }[L.rainWord(rain(wet))] },
-        { tok: dry, kind: dry === 'u.kanal' ? 'canal' : 'floor', at: bank(at(dry)), side: sea, state: rain(dry) > 0.095 ? 'mud' : L.measure(W, ...at(dry)).slope > 5 ? 'slope' : 'dry' }];
+      // Sahne için yakındaki en düz yer (yağış sözü değişmeden); hiçbir yer yeterince düz değilse sahne küçültülür.
+      const flattest = ([x, z], rings) => { let best = [x, z], score = Infinity, range = 0; const word = L.rainWord(L.rain(W, x, z, q.wind)); for (let d = 0; d <= 180; d += 6) for (let k = 0; k < 24; k++) { const px = x + cos(k * PI / 12) * d, pz = z + sin(k * PI / 12) * d; if (max(abs(px), abs(pz)) > 540 || wide(px, pz)) continue; const h = [land.y(px, pz)]; for (const r of rings) for (let i = 0; i < 16; i++) h.push(land.y(px + cos(i * PI / 8) * r, pz + sin(i * PI / 8) * r)); const low = min(...h), v = (max(...h) - low) + d * 0.02 + (low < 1 ? 100 : 0) + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 40); if (v < score) { score = v; range = max(...h) - low; best = [px, pz]; } } return { at: best, range }; };
+      const bank = (spot) => { const big = flattest(spot, [8, 16, 24, 32]); return big.range <= 11 ? { at: big.at } : { at: flattest(spot, [6, 12, 18, 23]).at, scale: 1 }; };
+      const items = [{ tok: wet, kind: 'garden', ...bank(at(wet)), side: sea, state: { bol: 2, orta: 1, az: 0 }[L.rainWord(rain(wet))] },
+        { tok: dry, kind: dry === 'u.kanal' ? 'canal' : 'floor', ...bank(at(dry)), side: sea, state: rain(dry) > 0.095 ? 'mud' : L.measure(W, ...at(dry)).slope > 5 ? 'slope' : 'dry' }];
       if (S.why?.tok) items.sort((a, b) => (b.tok === S.why.tok) - (a.tok === S.why.tok)); // yanlış olan önce gösterilir
       const close = ([x, z]) => { const y = max(0, land.y(x, z)), up = max(y, land.y(x, z + sea * 45), land.y(x, z + sea * 80)); return { from: V(x - sea * 13, up + 58, z + sea * 58), at: V(x - sea * 14, y + 2, z) }; };
       // iki sahne sırayla gösterilir; hangi sahnenin göründüğünü kart belirler (show)
@@ -298,7 +300,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     const put = lastS.ans.put, path = (tok) => L.cloud(W, ...L.at(W, put[tok]), q.wind), garden = path('u.bahce'), p = garden.path;
     let crest = garden.here; for (let i = garden.here; i < min(p.length, garden.here + 60); i++) { if (p[i].h > p[crest].h) crest = i; if (i > garden.here && L.rainWord(p[i].rain) === 'az') break; }
     let dryAt = -1; for (let i = crest; i < min(p.length, crest + 30) && dryAt < 0; i++) if (L.rainWord(p[i].rain) === 'az') dryAt = i;
-    const home = scenes.find((s) => s.tok === 'u.bahce').at, centre = dryAt < 0 ? home : [(home[0] + p[dryAt].x) / 2, (home[1] + p[dryAt].z) / 2], [x, z] = centre, y = max(0, land.y(x, z)), [sx, sz] = viewSide(garden.dir);
+    const home = scenes.find((s) => s.tok === 'u.bahce').at, centre = dryAt < 0 ? home : [home[0] * 0.6 + p[dryAt].x * 0.4, home[1] * 0.6 + p[dryAt].z * 0.4], [x, z] = centre, y = max(0, land.y(x, z)), [sx, sz] = viewSide(garden.dir);
     const far = max(1, hypot(home[0] - x, home[1] - z) / 100); ground.u.clearK.value = 1; clearTags(); shots = [{ box: clearView(V(x + sx * 150 * far, y + 105 * far, z + sz * 150 * far), V(x, y * 0.7, z)), until: Infinity, years: true }];
     weather.season(W, q.wind, now, centre, greenTrees); outcome?.replay();
   }
