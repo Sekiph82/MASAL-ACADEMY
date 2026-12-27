@@ -177,7 +177,7 @@ function world(q, b, res, k) {
   } else if (q.id === 'T5') {
     const full = id === 'full' || id === 'again';
     add(actor(full ? 'bin-full' : 'bin', 36, 10, full ? 45 : 41), phone(q, ev, b));
-    dev = [36, full ? 50 : 46, 17];
+    dev = [36, full ? 27 : 26, 14];
   } else if (q.id === 'T6') {
     const walking = id === 'walk', window_ = id === 'window';
     const real = acted && out === 'ar';
