@@ -372,6 +372,7 @@ export function treeCrowns(balls, { house = false } = {}) {
   const low = [...balls].sort((a, b) => a.c[1] - b.c[1])[0];
   let [tx, ty, tz] = low.c;
   if (house && Math.abs(tx) < 3.5 && tz > -4) { tx = (tx < 0 ? -1 : 1) * 3.45; tz = Math.min(tz, 0.4); }
+  if (!house && balls.length === 1) tx -= 1.3; // tek ağaç: gövde altındaki düzeneğin içinden geçmesin
   cyl(g, '#8a5a36', 0.11, 0.18, ty, tx, ty / 2, tz, 9);
   const from = new THREE.Vector3(tx, ty - 0.2, tz);
   for (const { c } of balls) {

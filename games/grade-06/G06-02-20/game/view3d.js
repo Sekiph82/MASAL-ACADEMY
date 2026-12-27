@@ -277,6 +277,7 @@ export function create({ canvas, reduced, fast }) {
       still3.add(tree);
     }
     c.pads = job.spots.filter((sp) => !sp.roof).map((sp) => sp.p);
+    if (job.idea === 'agac') c.pads.push([0.3, 0.15, 1.6]); // gölgedeki panel tacın içinden seçilsin
     c.roofShade = roofOverlay(job);
     if (name === 'okul') { const f = W.flag(); f.position.set(-3.5, 0, 0.3); yardG.add(f); }
     // yerler: ahşap döşeme ve halka

@@ -138,7 +138,7 @@ try {
     if ((await page.locator('[data-ga-action="ask"]').count())) {
       await tap('ask'); await shot(`${id}-gerekce`);
       const good = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); return R.WHY[S.queue[S.ti].id]; });
-      await tap(`why-${good[1]}`); await shot(`${id}-gerekce-yanlis`);
+      if (!s.again) { await tap(`why-${good[1]}`); await shot(`${id}-gerekce-yanlis`); }
       await tap(`why-${good[0]}`); await shot(`${id}-gerekce-dogru`);
     }
     await tap('next'); s = await st();
