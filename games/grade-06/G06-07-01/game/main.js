@@ -133,7 +133,7 @@ function figure(name, x, b, height, part) {
 // ['s',anahtar,x,alt] söz balonu, ['p',sınıf,x,alt] çizilmiş eşya; 'sun','dusk','rain','heat' hava.
 const CAST = {
   S1: { dev: [11, 34, 15], lamp: [62, 56], base: [['a', 'hatice', 34, 5, 46]], ev: { noon: ['sun', ['s', 'woof', 74, 30]], coolnoon: ['sun'], hotdusk: ['dusk', 'heat'], cooldusk: ['dusk'] } },
-  S2: { dev: [12, 36, 15], lamp: [50, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 52]] } },
+  S2: { dev: [12, 36, 15], lamp: [40, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 60]] } },
   S3: { dev: [42, 30, 14], lamp: [58, 58], base: [['p', 'coop', 70, 6]], ev: { sunnycool: ['sun'], hotnoon: ['sun', 'heat'], hens: [['s', 'hens', 62, 44]], hotcloud: ['dusk dim', 'heat'] } },
   C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 70, 6]], open: [['p', 'gate', 70, 6]], open2: [['p', 'gate', 70, 6]] } },
   C2: { dev: [44, 34, 14], lamp: [58, 66], base: [['a', 'elif', 16, 4, 58]], ev: { nobody: [['p', 'door', 74, 8]], guest: [['p', 'door', 74, 8], ['a', 'hatice', 74, 8, 48]], guest2: [['p', 'door', 74, 8], ['a', 'guide', 74, 8, 52]] } },
