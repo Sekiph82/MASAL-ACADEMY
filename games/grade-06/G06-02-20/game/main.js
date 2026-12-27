@@ -1,5 +1,6 @@
 // Güneş Kasabası — görünüm ve dokunma. Kurallar rules.js'te; 3D view3d.js'te. Burada DOM, ses, gün akışı, kayıt, köprü.
 import { create as create3d } from './view3d.js';
+import { create as createPlan } from './plan2d.js';
 
 const t = await window.GAI18n;
 const R = window.GAME_RULES, K = window.GAKernel(R);
@@ -12,11 +13,12 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = params.has('fast');
 let muted = !!read(PREF)?.muted;
-const view = params.has('no3d') ? null : create3d({ canvas: $('gl'), reduced, fast });
-document.body.classList.toggle('no3d', !view);
-document.documentElement.dataset.view = view ? '3d' : '2d';
+const scene3d = params.has('no3d') ? null : create3d({ canvas: $('gl'), reduced, fast });
+const view = scene3d || createPlan({ canvas: $('plan') });
+document.body.classList.toggle('no3d', !scene3d);
+document.documentElement.dataset.view = scene3d ? '3d' : '2d';
 let loaded = 0;
-view?.ready.then(() => { loaded = 1; render(); }).catch(() => { loaded = 2; render(); });
+view.ready.then(() => { loaded = 1; render(); }).catch(() => { loaded = 2; render(); });
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -54,27 +56,28 @@ function syncMute() { const b = $('mute'); b.setAttribute('aria-pressed', String
 let dayRun = null; // { key, from, to, start, ms, done }
 let shadowHour = 10;
 const END = { sicak: 19.6, gece: 20.2, ogle: 13.2, gunduz: 15.2 };
+const endHour = (q, res) => (q.need === 'gunduz' ? (q.when === 'sabah' ? 12.2 : 17) : END[q.need]);
 // Lamba erken söndüyse saat, söndüğü ana kadar ilerler: çocuk söndüğünü görür.
-const endOf = (q, res) => (q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : END[q.need]);
-// Kişinin sözü olan biteni anlatmalı.
-const sayKey = (q, res) => (res.ok ? 'ok' : q.need === 'gece' && res.night > 0 ? 'short' : q.need === 'gunduz' && res.err === 'E_BOSA' ? 'waste' : 'no');
+const endOf = (q, res) => (q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : endHour(q, res));
+const BLOCKED = ['E_ULASIM', 'E_YOL', 'E_ONARIM'];
+// Fikir sahnesi: karar ve neden tamamlanınca fikrin çalışan hali gösterilir.
+const IDEA_HOUR = { golgelik: 13, lamba: 20, altpanel: 20 };
+// Kişinin sözü olan biteni anlatmalı (sonuçla aynı alanlardan).
+const sayKey = (q, res) => {
+  if (res.ok) return res.waste ? 'waste' : 'ok';
+  if (BLOCKED.includes(res.err)) return 'block';
+  if (q.need === 'gece' && res.night > 0) return 'short';
+  return q.need === 'sicak' && res.temp >= 30 && res.temp < R.LIMIT.sicak ? 'warm' : 'no';
+};
 const clockText = (x) => `${String(Math.floor(x)).padStart(2, '0')}.${String(Math.floor((x % 1) * 4) * 15).padStart(2, '0')}`;
 function setTime(x) {
-  view?.setTime(x);
+  view.setTime(x);
   $('clocktext').textContent = t('ui.clock', { h: clockText(x) });
   const k = Math.min(1, Math.max(0, (x - 6) / 12)), a = Math.PI * (1 - k);
   const sun = $('sundot');
-  sun.style.left = `${50 + Math.cos(a) * 42}%`; sun.style.bottom = `${x > 18 || x < 6 ? 0 : Math.sin(a) * 76}%`;
+  sun.style.left = `${50 - Math.cos(a) * 42}%`; // kamerayla aynı yön: doğu sağda, batı solda
+  sun.style.bottom = `${x > 18 || x < 6 ? 0 : Math.sin(a) * 76}%`;
   document.body.classList.toggle('night', x > 18.2);
-}
-// 3D yoksa gölge çizilemez: her yerin altında seçili saatteki güneş/gölge yazar (görünen gölgeyle aynı hesap).
-function sunTags() {
-  if (view) return;
-  const q = R.job(K.S);
-  for (const s of q.spots || []) {
-    const b = document.querySelector(`[data-ga-action="spot-${s.id}"] small`);
-    if (b) b.textContent = t(R.lit(q, s, shadowHour) ? 'ui.lit' : 'ui.dark');
-  }
 }
 function startDay(key, from, to, ms) {
   if (dayRun?.key === key) return;
@@ -97,22 +100,25 @@ function finishDay() {
   if (!dayRun || dayRun.done) return;
   dayRun.done = true; render();
   const S = K.S;
-  if (S.res) S.res.ok ? tone([523, 659, 784, 1047], 0.13) : tone([294, 233, 196], 0.2, 'triangle');
+  if (S.res) !S.res.ok ? tone([294, 233, 196], 0.2, 'triangle') : S.res.waste ? tone([523, 659, 523], 0.13) : tone([523, 659, 784, 1047], 0.13);
   else tone([659, 784], 0.12);
 }
 
 // ---------------------------------------------------------------- parçalar
 const coins = (n) => h('span', { class: 'coins', 'aria-label': t('ui.coin', { n }) }, Array.from({ length: n }, () => h('i')));
-const thumb = (d) => (view ? h('img', { class: 'thumb', src: view.thumb(d), alt: '', draggable: 'false' }) : h('i', { class: `thumb flat ${d}` }));
+const thumb = (d) => h('img', { class: 'thumb', src: view.thumb(d), alt: '', draggable: 'false' });
 function card(S, q) {
   const again = R.entry(S).again;
+  const idea = q.kind === 'idea';
+  const key = idea ? `idea.${q.idea}` : q.id;
+  const facts = q.kind === 'watch' ? [] : idea ? ['f1', 'f2'] : q.when ? [`f1.${q.when}`, 'f2'] : q.turn && q.spots[0].profile !== 'sabah' && q.spots[0].profile !== 'ogleden' ? ['f1.open', 'f2'] : ['f1', 'f2'];
   return [
     h('div', { class: 'who' }, face(q.who), h('div', {},
       h('b', {}, t(`who.${q.who}`)),
       h('span', { class: `phase p-${q.phase}` }, again ? t('ui.again.badge') : t(`phase.${q.phase}`)))),
-    h('h2', { 'data-ga-goal': true }, t(`${q.id}.title`)),
-    h('p', { class: 'need' }, t(`${q.id}.need`)),
-    q.kind === 'watch' ? null : h('ul', { 'aria-label': t('ui.facts') }, [h('li', {}, t(`${q.id}.f1`)), h('li', {}, t(`${q.id}.f2`))]),
+    h('h2', { 'data-ga-goal': true }, t(`${key}.title`)),
+    h('p', { class: 'need' }, t(q.when ? `${q.id}.need.${q.when}` : `${key}.need`)),
+    q.kind === 'watch' ? null : h('ul', { 'aria-label': t('ui.facts') }, facts.map((f) => h('li', {}, t(`${key}.${f}`)))),
   ];
 }
 function tray(S, q) {
@@ -124,30 +130,27 @@ function tray(S, q) {
     : h('button', { type: 'button', class: 'go big', disabled: true }, t(b.dev && b.spot ? 'ui.need.change' : 'ui.need.pick'));
   return [h('div', { class: 'picks' }, devs, aku, turn), run];
 }
-// Sonucu bir insanın söyleyeceği gibi anlat.
+// Sonucu bir insanın söyleyeceği gibi anlat. Sayı, cümle, ses ve resim aynı sonuç kaydından çıkar.
 const sayi = (x) => String(x).replace('.', ',');
 function meter(q, res) {
-  const ok = res.ok ? 'ok' : 'no';
-  if (q.need === 'sicak') return t(`res.temp.${ok}`, { v: res.temp ?? 18 });
-  if (res.err === 'E_BOSA' && res.dev === 'panel') return t('res.day.waste');
-  if (q.need === 'gece') return res.night ? t(`res.night.${ok}`, { v: res.night, n: q.hours }) : t('res.night.none');
-  if (q.need === 'ogle') return res.err === 'E_ULASIM' ? t('res.cook.reach') : res.dev !== 'ocak' ? t('res.cook.none') : t(`res.cook.${ok}`, { v: sayi(res.cook) });
-  return res.dev !== 'panel' ? t('res.day.none') : t('res.day', { v: sayi(Math.round(res.day * 12) / 2) });
-}
-function counter(S) {
-  const base = S.queue.filter((e) => !e.again).length, extra = S.queue.length - base;
-  if (S.ti >= base) return t(S.queue.length - S.ti > 1 ? 'ui.task.more' : 'ui.task.last');
-  return t('ui.task', { n: S.ti + 1, m: base }) + (extra ? ` · ${t('ui.task.extra', { k: extra })}` : '');
+  if (BLOCKED.includes(res.err)) return t('res.blocked');
+  if (q.need === 'sicak') return t(res.temp >= R.LIMIT.sicak ? 'res.temp.ok' : res.temp >= 30 ? 'res.temp.warm' : 'res.temp.cold', { v: res.temp });
+  if (q.need === 'gece') return res.night ? t(res.ok ? 'res.night.ok' : 'res.night.no', { v: res.night, n: q.hours }) : t('res.night.none');
+  if (q.need === 'ogle') return res.dev !== 'ocak' ? t('res.cook.none') : t(res.ok ? 'res.cook.ok' : 'res.cook.no', { v: sayi(res.cook) });
+  const [from, to] = R.WHEN[q.when];
+  return res.dev !== 'panel' ? t('res.day.none') : t('res.day', { from, to, v: sayi(res.day) });
 }
 function reason(S, q) {
   const res = S.res;
+  if (res.waste) return t(`res.waste.${q.need}`);
   if (res.ok) return t(`${q.id}.ok`);
-  if (q.idea && S.tries === 1 && res.err === 'E_PANEL_SU' && res.dev === q.idea.dev && res.spot === q.idea.spot) return t('err.E_FIKIR');
   if (res.err === 'E_CIHAZ') return t(q.need === 'ogle' ? `err.E_CIHAZ.ogle.${res.dev}` : `err.E_CIHAZ.${q.need}`);
-  if (res.err === 'E_BOSA') return t(q.need === 'gunduz' && res.dev === 'panel' ? 'err.E_BOSA.gunduz' : 'err.E_BOSA.other');
-  return t(`err.${res.err}`, { spot: t(`spot.${res.spot}`) });
+  return t(`err.${res.err}`, { spot: t(`spot.${res.spot}`), v: sayi(res.sun) });
 }
-
+function counter(S) {
+  const order = R.JOBS.map((j) => j.id);
+  return t('ui.task', { n: order.indexOf(R.entry(S).id) + 1, m: order.length }) + (R.entry(S).again ? ` · ${t('ui.task.again')}` : '');
+}
 // ---------------------------------------------------------------- ekran
 let lastAction = null, lastGoal = '';
 function render() {
@@ -163,11 +166,6 @@ function render() {
   $('level').textContent = S.step === 'intro' || S.done ? '' : counter(S);
   $('progress').replaceChildren(...S.queue.map((e, i) => h('li', { class: `${i < S.records.length ? 'ok' : i === S.ti ? 'now' : ''} ${e.again ? 'again' : ''}` })));
   $('card').replaceChildren(...(['intro', 'done'].includes(mode) ? [] : card(S, q).filter(Boolean)));
-  // Kişinin sözü kartın altında durur; evi, kapıyı ve izlenecek yeri örtmez.
-  $('say').replaceChildren(...(mode === 'result' ? [face(q.who, S.res.ok ? 'ok' : 'no'), h('p', {}, t(`${q.id}.say.${sayKey(q, S.res)}`))] : []));
-  $('say').className = mode === 'result' ? (S.res.ok ? 'good' : 'bad') : '';
-  $('say').style.top = `${$('card').getBoundingClientRect().bottom + 10}px`;
-
   const dock = [];
   let fb = '', fbClass = '', goal = '';
   if (mode === 'intro') {
@@ -185,37 +183,52 @@ function render() {
     dock.push(act('next', 'go big', {}, t('ui.next')));
     goal = t('T1.title');
   } else if (mode === 'verdict') {
-    dock.push(h('div', { class: 'verdict' }, act('idea-yes', 'go', {}, t('ui.idea.yes')), act('idea-no', 'go amber', {}, t('ui.idea.no'))));
-    goal = t('ui.idea.goal');
+    dock.push(h('div', { class: 'why' }, h('h2', {}, t('ui.idea.goal')), h('div', {}, R.VERDICTS.map((v) => act(`idea-${v}`, `stamp short ${S.last === v ? 'no' : ''}`, {}, t(`ui.idea.${v}`))))));
+    if (S.last) { fb = t(`idea.${q.idea}.v.${S.last}`); fbClass = 'bad'; }
+    goal = t(`idea.${q.idea}.title`);
+  } else if (mode === 'reason' || mode === 'more') {
+    const part = mode === 'reason' ? 'why' : 'more', head = t(mode === 'reason' ? `ui.reason.${R.IDEAS[q.idea].verdict}` : `idea.${q.idea}.q`);
+    dock.push(h('div', { class: 'why' }, h('h2', {}, head),
+      h('div', {}, R.stamps(S, part).map((w) => act(`why-${w}`, `stamp ${S.last === w ? 'no' : ''}`, {}, t(`idea.${q.idea}.${part}.${w}`))))));
+    if (S.last) { fb = t(`idea.${q.idea}.no.${S.last}`); fbClass = 'bad'; }
+    else { fb = t(mode === 'reason' ? 'ui.idea.right' : 'ui.idea.right2'); fbClass = 'hint'; }
+    goal = head;
   } else if (mode === 'build') {
     dock.push(...tray(S, q));
     if (S.hint) { fb = t(`${q.id}.hint`); fbClass = 'hint'; }
-    else if (S.last) { fb = t(q.need === 'gece' && S.last === 'E_GECE' ? 'err.E_GECE' : S.last === 'E_GOLGE' ? 'T2.f2' : 'ui.need.change'); }
+    else if (S.last) fb = t(S.last === 'E_BOSA' ? 'ui.fix.waste' : 'ui.need.change');
     goal = t(`${q.id}.title`);
   } else if (mode === 'result') {
-    const res = S.res;
-    fb = reason(S, q); fbClass = res.ok ? 'good' : 'bad';
-    dock.push(h('div', { class: `result ${res.ok ? 'good' : 'bad'}` },
-      h('h2', {}, t(res.ok ? 'res.ok.h' : 'res.no.h')),
-      h('div', { class: 'what' }, h('p', { class: 'meter' }, meter(q, res)),
-        res.ok && (S.miss || S.hint) && R.entry(S).again < 2 ? h('p', { class: 'later' }, t('res.later')) : null),
-      fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay')),
-      res.ok ? (q.why ? act('ask', 'go', {}, t('ui.ask')) : act('next', 'go', {}, t(S.ti + 1 < S.queue.length || R.entry(S).again < 2 && (S.miss || S.hint) ? 'ui.next' : 'ui.finish'))) : act('fix', 'go amber', {}, t('ui.fix'))));
+    const res = S.res, mark = res.waste ? 'waste' : res.ok ? 'good' : 'bad';
+    const next = S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish';
+    // Sonuç tek yerde, kişinin hemen altında: sözü, sayı ve neden.
+    dock.push(h('div', { class: `result ${mark}` },
+      face(q.who, res.ok ? 'ok' : 'no'),
+      h('div', { class: 'what' },
+        h('h2', {}, t(res.waste ? 'res.waste.h' : res.ok ? 'res.ok.h' : 'res.no.h')),
+        h('p', { class: 'quote' }, `“${t(`${q.id}.say.${sayKey(q, res)}`)}”`),
+        h('p', { class: 'meter' }, meter(q, res)),
+        h('p', { class: 'because', 'data-ga-feedback-text': true }, reason(S, q))),
+      h('div', { class: 'acts' },
+        !res.ok || res.waste ? act('fix', 'go amber', {}, t(res.waste ? 'ui.fix.noaku' : 'ui.fix')) : null,
+        res.ok ? (q.why ? act('ask', 'go', {}, t('ui.ask')) : act('next', 'go', {}, t(next))) : null,
+        fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay')))));
     goal = t(`${q.id}.title`);
   } else if (mode === 'why') {
     const q0 = R.WHY[q.id][0];
-    dock.push(h('div', { class: 'why' }, h('h2', {}, t(q.id === 'T6' ? 'ui.why.T6' : 'ui.why')),
+    dock.push(h('div', { class: 'why' }, h('h2', {}, t('ui.why')),
       h('div', {}, R.whys(S).map((w) => act(`why-${w}`, `stamp ${S.last === w && w !== q0 ? 'no' : ''}`, {}, t(`${q.id}.why.${w}`))))));
     if (S.last) { fb = t(`${q.id}.no.${S.last}`); fbClass = 'bad'; }
-    goal = t(q.id === 'T6' ? 'ui.why.T6' : 'ui.why');
+    goal = t('ui.why');
   } else if (mode === 'said') {
-    fb = t(`${q.id}.said`, { t: S.res.cloudTemp }); fbClass = 'good';
-    dock.push(act('next', 'go big', {}, t('ui.next')));
-    goal = t(`${q.id}.title`);
+    fb = t(q.kind === 'idea' ? `idea.${q.idea}.said` : `${q.id}.said`); fbClass = 'good';
+    dock.push(act('next', 'go big', {}, t(S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish')));
+    goal = t(q.kind === 'idea' ? `idea.${q.idea}.title` : `${q.id}.title`);
   } else if (mode === 'done') {
     const solo = S.records.filter((r) => r.id !== 'T1');
+    const left = R.JOBS.filter((j) => j.kind !== 'watch' && !solo.filter((r) => r.id === j.id).at(-1)?.clean).map((j) => t(j.kind === 'idea' ? 'end.idea' : `${j.id}.title`));
     dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, h('h2', {}, t('end.h')), h('p', {}, t('end.p')),
-      h('p', {}, h('b', {}, t('end.count', { n: solo.filter((r) => r.clean).length, m: solo.length }))), h('p', { class: 'limit' }, t('end.limit'))),
+      h('p', {}, h('b', {}, t('end.count', { n: solo.filter((r) => r.clean).length, m: solo.length }))), left.length ? h('p', {}, t('end.left', { list: [...new Set(left)].join(', ') })) : null, h('p', { class: 'limit' }, t('end.limit'))),
     h('button', { type: 'button', class: 'go big', 'data-ga-restart': true }, t('ui.restart'))));
     goal = t('end.h');
   }
@@ -225,8 +238,8 @@ function render() {
   f.textContent = fb; f.className = fbClass;
   if (lastAction && fb) f.setAttribute('data-ga-confirmed', lastAction); else f.removeAttribute('data-ga-confirmed');
   $('hint').hidden = !(mode === 'build' && R.hintable(S));
-  $('timebox').hidden = !['build', 'verdict', 'why', 'day', 'result'].includes(mode);
-  $('slider').disabled = !['build', 'verdict'].includes(mode);
+  $('timebox').hidden = !['build', 'why', 'day', 'result'].includes(mode);
+  $('slider').disabled = mode !== 'build';
   $('slider').hidden = mode === 'day';
   paint(mode);
 }
@@ -240,44 +253,41 @@ function paint(mode) {
   // Sahne alanı yalnız alttaki raftan etkilenir: üstteki açıklama gökyüzünün üstünde durur, kamera yerinden oynamaz.
   const bottom = centered ? innerHeight * 0.66 : dockBox.height ? dockBox.top : innerHeight - 90;
   const area = { left: cardBox.width ? cardBox.right : 0, top, right: innerWidth, bottom };
+  const idea = q.kind === 'idea';
   const evening = mode === 'result' || mode === 'said';
   const job = S.step === 'intro' ? R.jobOf({ id: 'T1', again: 0 }) : q;
-  const cloudy = mode === 'said' && q.id === 'T6';
-  const res = evening && S.res ? (cloudy ? { ...S.res, ok: false, temp: S.res.cloudTemp } : S.res) : mode === 'why' || mode === 'day' ? S.res : null;
-  if (view) {
-    view.sync({
-      key: `${S.seed}:${job.id}:${R.entry(S).again}:${loaded}:${S.step === 'intro' ? 'i' : 'j'}`,
-      job, build: job.kind === 'watch' ? null : S.build, res, rings: mode === 'build', area,
-      town: S.records.length * 2,
-    });
-    if (mode === 'day') { /* saati gün akışı sürer */ }
-    else if (['result', 'said', 'why'].includes(mode)) setTime(endOf(q, S.res));
-    else if (mode === 'watched') setTime(20);
-    else if (mode === 'intro' || mode === 'done') setTime(mode === 'done' ? 19.6 : 9.5);
-    else setTime(mode === 'watch' ? 9 : shadowHour);
-    view.mood(evening ? (S.res.ok && !cloudy ? 'happy' : cloudy ? 'still' : 'sad') : null);
-  } else setTime(evening ? endOf(q, S.res) : shadowHour);
+  const res = idea ? { solved: mode === 'said', night: mode === 'said' && q.idea !== 'altpanel' ? 6 : 0, ok: mode === 'said' && q.idea !== 'altpanel', temp: 18 }
+    : evening && S.res ? S.res : mode === 'why' || mode === 'day' ? S.res : null;
+  view.sync({
+    key: `${S.seed}:${job.id}:${R.entry(S).again}:${loaded}:${S.step === 'intro' ? 'i' : 'j'}`,
+    job, build: job.kind ? null : S.build, res, rings: mode === 'build', area,
+    town: S.records.length * 2,
+  });
+  if (mode === 'day') { /* saati gün akışı sürer */ }
+  else if (idea) setTime(mode === 'said' ? IDEA_HOUR[q.idea] : 11);
+  else if (['result', 'why'].includes(mode)) setTime(endOf(q, S.res));
+  else if (mode === 'said') setTime(endHour(q, S.res));
+  else if (mode === 'watched') setTime(20);
+  else if (mode === 'intro' || mode === 'done') setTime(mode === 'done' ? 19.6 : 9.5);
+  else setTime(mode === 'watch' ? 9 : shadowHour);
+  view.mood(idea ? (mode === 'said' ? 'happy' : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
 
   if (mode === 'build' && q.kind !== 'watch') {
     for (const s of q.spots) {
-      const p = view ? view.project(view.spotPoint(s)) : null;
+      const p = view.project(view.spotPoint(s));
       const on = S.build.spot === s.id;
-      marks.push(act(`spot-${s.id}`, `spot ${on ? 'on' : ''}`, { 'aria-pressed': String(on), 'aria-label': t('ui.spot', { name: t(`spot.${s.id}`) }), style: p ? `left:${p.x}px;top:${p.y}px` : null }, t(`spot.${s.id}`), view ? null : h('small')));
+      marks.push(act(`spot-${s.id}`, `spot ${on ? 'on' : ''}`, { 'aria-pressed': String(on), 'aria-label': t('ui.spot', { name: t(`spot.${s.id}`) }), style: `left:${p.x}px;top:${p.y}px` }, t(`spot.${s.id}`)));
     }
-  }
-  if (mode === 'result') {
   }
   if (mode === 'watched') {
     [['panel', -5.4], ['panelaku', -1.8], ['isitici', 1.8], ['ocak', 5.4]].forEach(([k, x], i) => {
-      const p = view ? view.project([x, 0.2, 1.9]) : null;
-      marks.push(h('div', { class: `label n${i}`, style: p ? `left:${p.x}px;top:${p.y}px` : null }, t(`T1.label.${k}`)));
+      const p = view.project([x, 0.2, 1.9]);
+      marks.push(h('div', { class: `label n${i}`, style: `left:${p.x}px;top:${p.y}px` }, t(`T1.label.${k}`)));
     });
   }
   $('marks').replaceChildren(...marks);
-  sunTags();
   // Etiketler panellerin altında kalmasın.
   for (const el of $('marks').children) {
-    if (!view) break;
     const r = el.getBoundingClientRect();
     let dx = 0, dy = 0;
     if (r.left < area.left + 6) dx = area.left + 6 - r.left;
@@ -305,7 +315,7 @@ document.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   K.api.step(b.dataset.gaAction);
 });
-$('slider').addEventListener('input', (e) => { shadowHour = Number(e.target.value); setTime(shadowHour); sunTags(); });
+$('slider').addEventListener('input', (e) => { shadowHour = Number(e.target.value); setTime(shadowHour); });
 $('mute').addEventListener('click', () => { muted = !muted; write(PREF, { muted }); if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 
 // ---------------------------------------------------------------- köprü ve kayıt
@@ -324,7 +334,7 @@ function onStep(a) {
   if (a.id.startsWith('dev-')) tone([330, 494], 0.06, 'triangle');
   else if (a.id.startsWith('spot-')) tone([523], 0.07, 'triangle');
   else if (a.id === 'aku' || a.id === 'turn') tone([262, 392], 0.06, 'square', 0.04);
-  else if (a.id.startsWith('why-')) S.step === 'said' ? tone([523, 784], 0.12) : tone([220, 165], 0.18, 'triangle');
+  else if (a.id.startsWith('why-') || a.id.startsWith('idea-')) S.last ? tone([220, 165], 0.18, 'triangle') : tone([523, 784], 0.12);
   else if (a.id !== 'run') tone([440], 0.07, 'triangle');
   if (a.id === 'next') { shadowHour = 10; $('slider').value = '10'; dayRun = null; }
   relay(S.events); store();
@@ -340,7 +350,7 @@ K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); 
 K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
 if (keep) load(read(SAVE));
 syncMute(); render();
-window.__view = { info: () => view?.info() ?? null, camera: () => view?.camera(), time: (x) => setTime(x) }; // yalnız ekran denetimi
+window.__view = { info: () => view.info(), camera: () => view.camera(), time: (x) => setTime(x), shadeAt: (x, z) => view.shadeAt(x, z) }; // yalnız ekran denetimi
 window.__GA__ = K.api;
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
 relay(K.S.events);

@@ -11,6 +11,7 @@
 <body>
 <main id="app" data-ga-world data-ga-art-stage data-ga-world-surface>
   <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="plan" aria-hidden="true"></canvas>
   <div id="marks"></div>
 </main>
 <header id="bar" data-ga-hud>
@@ -26,9 +27,8 @@
   </div>
 </header>
 <aside id="card"></aside>
-<aside id="say"></aside>
 <div id="timebox">
-  <div class="arc"><i id="sundot"></i></div>
+  <div class="arc"><b class="w">B</b><i id="sundot"></i><b class="e">D</b></div>
   <p id="clocktext"></p>
   <label for="slider" data-i18n="ui.shadow"></label>
   <input id="slider" type="range" min="7" max="17" step="0.5" value="10" />

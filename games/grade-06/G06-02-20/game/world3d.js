@@ -392,12 +392,57 @@ export function flag(color = '#e8574a') {
   g.userData.cloth = f;
   return g;
 }
+// Hasır örgü arı kovanı (kubbeli), önünde uçuş deliği ve arılar.
 export function hive(x, z) {
   const g = new THREE.Group();
-  for (let i = 0; i < 3; i++) slab(g, i % 2 ? '#f2c14e' : '#ffdc7a', 0.62 - i * 0.02, 0.26, 0.62, 0, 0.3 + i * 0.27, 0, 0.05);
-  slab(g, '#a2714a', 0.74, 0.1, 0.74, 0, 1.06, 0, 0.03);
-  for (const s of [-0.22, 0.22]) cyl(g, '#8a5a36', 0.04, 0.04, 0.18, s, 0.09, 0, 6);
+  slab(g, '#8a5a36', 0.95, 0.12, 0.85, 0, 0.26, 0, 0.03);
+  for (const s of [-0.35, 0.35]) slab(g, '#6f4326', 0.1, 0.24, 0.7, s, 0.12, 0, 0.02);
+  const rings = [0.4, 0.42, 0.4, 0.35, 0.27, 0.16];
+  rings.forEach((r, i) => { const t = add(g, new THREE.TorusGeometry(Math.max(0.05, r - 0.08), 0.085, 8, 24), mat(i % 2 ? '#d99a32' : '#f0b84a'), 0, 0.4 + i * 0.12, 0); t.rotation.x = Math.PI / 2; });
+  ball(g, '#e2a63c', 0.13, 0, 1.08, 0, 10);
+  const hole = add(g, new THREE.CircleGeometry(0.09, 14), mat('#3a2412'), 0, 0.47, 0.435, false); hole.scale.y = 0.75;
+  for (const [bx, by, bz] of [[0.45, 0.9, 0.35], [-0.5, 0.65, 0.3], [0.15, 1.3, 0.2]]) { const b = ball(g, '#ffd21f', 0.05, bx, by, bz, 8); b.scale.x = 1.4; ball(g, '#2b2f38', 0.035, bx - 0.05, by, bz, 6); }
   g.position.set(x, 0, z);
+  return g;
+}
+// İki yönde de dolu, sık çit: gölge kutusunun tamamını kaplar.
+export function wall(o) {
+  const g = new THREE.Group(), R = rng(Math.round(o.min[0] * 31 + o.min[2] * 7 + 997));
+  const [x0, y0, z0] = o.min, [x1, h, z1] = o.max, list = [];
+  const r = Math.min(0.46, (x1 - x0) * 0.62);
+  for (let z = z0 + r; z <= z1 - r * 0.6; z += r * 1.25) for (let y = y0 + r * 0.8; y <= h - r * 0.6; y += r * 1.3) list.push([(x0 + x1) / 2 + (R() - 0.5) * 0.08, y, z + (R() - 0.5) * 0.1, r]);
+  add(g, clump(list, ['#3f8a3a', '#4a9a40', '#56a845'], R, 0.14, 1), leafMat);
+  if (y0 > 0.5) for (const z of [z0 + 0.3, z1 - 0.3]) cyl(g, '#8a5a36', 0.08, 0.1, y0, (x0 + x1) / 2, y0 / 2, z, 8);
+  return g;
+}
+export function cart(x, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
+  slab(g, '#c9773f', 1.1, 0.34, 0.66, 0, 0.55, 0, 0.05); slab(g, '#e8c170', 0.9, 0.2, 0.5, 0, 0.78, 0, 0.08);
+  for (const s of [-0.38, 0.38]) { const w = cyl(g, '#4a3424', 0.27, 0.27, 0.1, -0.1, 0.27, s, 14); w.rotation.x = Math.PI / 2; }
+  for (const s of [-0.24, 0.24]) slab(g, '#8a5a36', 0.8, 0.06, 0.06, 0.86, 0.6, s, 0.02);
+  return g;
+}
+export function ladder(x, z, height) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.x = -0.22;
+  for (const s of [-0.28, 0.28]) slab(g, '#d9a35e', 0.09, height, 0.09, s, height / 2, 0, 0.02);
+  for (let y = 0.35; y < height; y += 0.38) slab(g, '#d9a35e', 0.56, 0.07, 0.07, 0, y, 0, 0.02);
+  return g;
+}
+export function solarRoof(o) {
+  const g = new THREE.Group(), [x0, y0, z0] = o.min, [x1, y1, z1] = o.max, tex = cellTex();
+  for (const x of [x0 + 0.1, x1 - 0.1]) for (const z of [z0 + 0.1, z1 - 0.1]) cyl(g, metal('#aab6c4'), 0.06, 0.07, y0, x, y0 / 2, z, 8);
+  slab(g, metal(), x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0.03);
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.18, metalness: 0.35 });
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const f = add(g, new THREE.PlaneGeometry((x1 - x0) / 2 - 0.1, (z1 - z0) / 2 - 0.1), m, x0 + (i + 0.5) * (x1 - x0) / 2, y1 + 0.01, z0 + (j + 0.5) * (z1 - z0) / 2, false); f.rotation.x = -Math.PI / 2; }
+  return g;
+}
+// Yön tabelası (Doğu / Batı).
+export function sign(text, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  cyl(g, '#8a5a36', 0.05, 0.06, 0.9, 0, 0.45, 0, 8);
+  const t = canvasTex(192, 80, (q) => { q.fillStyle = '#fffaf0'; q.fillRect(0, 0, 192, 80); q.strokeStyle = '#8a5a36'; q.lineWidth = 8; q.strokeRect(4, 4, 184, 72); q.fillStyle = '#23304a'; q.font = 'bold 44px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(text, 96, 42); });
+  const m = new THREE.MeshBasicMaterial({ map: t });
+  add(g, new THREE.PlaneGeometry(1.2, 0.5), m, 0, 1.08, 0.02, false);
   return g;
 }
 

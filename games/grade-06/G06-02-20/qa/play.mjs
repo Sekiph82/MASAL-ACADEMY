@@ -1,6 +1,6 @@
 // Gerçek dokunuşla oynar, ekran alır ve düzeni ölçer.
 // bash sira.sh browser node games/grade-06/G06-02-20/qa/play.mjs <1400x876|1280x560|2d> [ilk-iş] [son-iş] [çıkış-klasörü]
-// İşler 0–6 (T1–T7). Önceki işler kural motoruyla hızlı geçilir; seçilen işler dokunularak oynanır.
+// İşler 1–8 (T1–T8). Önceki işler kural motoruyla hızlı geçilir; seçilen işler dokunularak oynanır.
 // Uzun koşuları parçalara bölün (her koşu ~1-2 dakika).
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -9,7 +9,7 @@ import { extname, join, sep } from 'node:path';
 
 const dir = join(import.meta.dirname, '../game');
 const mode = process.argv[2] || '1400x876';
-const from = Number(process.argv[3] ?? 0), to = Number(process.argv[4] ?? 6);
+const from = Number(process.argv[3] ?? 1), to = Number(process.argv[4] ?? 8), seed = Number(process.argv[6] ?? 3);
 const out = process.argv[5] || join(import.meta.dirname, 'shots');
 mkdirSync(out, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.glb': 'model/gltf-binary' };
@@ -20,16 +20,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const [width, height] = (mode === '2d' ? '1280x560' : mode).split('x').map(Number);
-const url = `http://127.0.0.1:${server.address().port}/index.html?seed=3&fast=1${mode === '2d' ? '&no3d=1' : ''}`;
-// İşlerde gösterilecek öğretici yanlışlar: [düzenek, yer, akü, yön]
-const WRONG = {
-  T2: [['panel', 'cati', false], ['isitici', 'cinar', false]],
-  T3: [['panel', 'bahce', false], ['panel', 'sacak', true]],
-  T4: [['ocak', 'cati', false], ['ocak', 'asma', false]],
-  T5: [['panel', 'cati', true]],
-  T6: [],
-  T7: [['panel', 'dam', true, 'guney']],
-};
+const url = `http://127.0.0.1:${server.address().port}/index.html?seed=${seed}&fast=1${mode === '2d' ? '&no3d=1' : ''}`;
 const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [], errors = [], perf = [];
 const t0 = Date.now();
@@ -65,46 +56,76 @@ try {
           if (x > 4 && y > 4) out.push(`çakışma ${n} / ${m} ${Math.round(x)}x${Math.round(y)}`);
         }
       }
-      for (const e of document.querySelectorAll('#card, .pick, .result, .stamp, .hello, #feedback')) if (vis(e) && (e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3)) out.push(`içten taşıyor ${e.id || e.className}`);
+      for (const e of document.querySelectorAll('#card, .pick, .result, .stamp, .hello, #feedback, .why')) if (vis(e) && (e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3)) out.push(`içten taşıyor ${e.id || e.className}`);
       return out;
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); const i = await page.evaluate(() => window.__view?.info()); if (i && /kurulum|dogru|dort/.test(name)) perf.push([name, i.calls, i.triangles, i.textures, i.frameMs]); };
+  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); const i = await page.evaluate(() => window.__view?.info()); if (i && /kurulum|dogru|dort|sonuc/.test(name)) perf.push([name, i.calls, i.triangles, i.textures, i.frameMs]); };
   const dayDone = () => page.waitForFunction(() => document.body.dataset.mode !== 'day', null, { timeout: 20000 });
-  // Önceki işleri kural motoruyla geç.
-  if (from > 0) await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; while (window.__GA__.state().ti < from && n++ < 200) { const s = window.__GA__.state(); window.__GA__.step([...R.goodActions(s)][0]); } }, from);
+  const num = (x) => Number(x.id.slice(1));
+  // Ekrandaki gölge resmi, kuralın aynı soruya verdiği yanıtla karşılaştırılır (10, 12, 14).
+  const shadeCheck = async (at) => {
+    for (const hour of [10, 12, 14]) {
+      const bad = await page.evaluate((hour) => {
+        const el = document.getElementById('slider'); el.value = String(hour); el.dispatchEvent(new Event('input', { bubbles: true }));
+        const R = window.GAME_RULES, q = R.job(window.__GA__.state());
+        return q.spots.filter((p) => !p.roof && window.__view.shadeAt(p.p[0], p.p[2]) === R.lit(q, p, hour)).map((p) => `${p.id}@${hour}`);
+      }, hour);
+      for (const b of bad) problems.push(`${at}: gölge resmi kuralla uyuşmuyor ${b}`);
+      if (hour !== 10) await shot(`${at}-saat${hour}`);
+    }
+    await page.evaluate(() => { const el = document.getElementById('slider'); el.value = '10'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  };
+  if (from > 1) await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; const id = () => { const s = window.__GA__.state(); return Number(s.queue[s.ti].id.slice(1)); }; while (id() < from && n++ < 200) window.__GA__.step([...R.goodActions(window.__GA__.state())][0]); }, from);
   else { await shot('00-giris'); await tap('start'); await shot('01-izle'); await tap('run'); await dayDone(); await shot('02-dort-duzenek'); await tap('next'); }
   let s = await st();
   const setBuild = async (w) => {
     const [dev, spot, aku, dr] = w;
+    s = await st();
     if (s.build.dev !== dev) await tap(`dev-${dev}`);
     await tap(`spot-${spot}`);
     if ((await st()).build.aku !== !!aku) await tap('aku');
     if (dr) for (let i = 0; i < 3 && (await st()).build.dir !== dr; i++) await tap('turn');
     s = await st();
   };
-  while (!s.done && s.ti <= to) {
-    const id = `${s.ti}-${s.id}${s.again ? 'r' + s.again : ''}`;
-    if (s.step === 'verdict') { await shot(`${id}-fikir`); await tap('idea-no'); s = await st(); }
+  const run = async () => { await tap('run'); await dayDone(); s = await st(); };
+  const idea = () => page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), k = R.job(S).idea; return { k, ...R.IDEAS[k], all: R.VERDICTS }; });
+  while (!s.done && num(s) <= to) {
+    const id = `${s.id}${s.again ? 'r' + s.again : ''}`;
+    if (s.step === 'verdict') {
+      const k = await idea();
+      await shot(`${id}-fikir-${k.k}`);
+      if (!s.again) { await tap(`idea-${k.all.find((v) => v !== k.verdict)}`); await shot(`${id}-karar-yanlis`); }
+      await tap(`idea-${k.verdict}`); await shot(`${id}-neden`);
+      await tap(`why-${k.why[0]}`); await shot(`${id}-yarar`);
+      await tap(`why-${k.more[0]}`); await shot(`${id}-sonuc`);
+      await tap('next'); s = await st(); continue;
+    }
     await shot(`${id}-kurulum`);
+    await shadeCheck(id);
+    const plan = await page.evaluate(() => {
+      const R = window.GAME_RULES, q = R.job(window.__GA__.state()), sol = R.solutions(q)[0];
+      const other = q.spots.filter((p) => p.id !== sol.spot).map((p) => ({ p, r: R.simulate(q, { ...sol, spot: p.id }) }));
+      const device = R.DEVICES.find((d) => d !== sol.dev);
+      return { sol: [sol.dev, sol.spot, sol.aku, q.turn ? sol.dir : null], wrong: [[device, sol.spot, false], ...other.map((o) => [sol.dev, o.p.id, sol.aku, q.turn ? sol.dir : null])], waste: q.need === 'gece' ? null : [sol.dev, sol.spot, true] };
+    });
     let n = 0;
-    for (const w of s.again ? [] : WRONG[s.id] || []) {
-      await setBuild(w);
-      await tap('run'); await dayDone(); s = await st();
+    if (!s.again) for (const w of plan.wrong) {
+      await setBuild(w); await run();
+      if (s.ok) { problems.push(`${id}: yanlış sanılan kurulum geçti ${w}`); break; }
       await shot(`${id}-yanlis${++n}-${s.err}`);
       await tap('fix'); s = await st();
     }
-    const sol = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); return R.solutions(R.job(S))[0]; });
-    await setBuild([sol.dev, sol.spot, sol.aku, sol.dir]);
-    if (!n) { await shot(`${id}-secili`); }
-    await tap('run'); await dayDone(); s = await st();
+    if (!s.again && plan.waste) {
+      await setBuild(plan.waste); await run();
+      await shot(`${id}-israf`);
+      await tap('fix'); s = await st();
+    }
+    await setBuild(plan.sol); await run();
     if (!s.ok) problems.push(`${id}: doğru kurulum başarısız ${s.err}`);
     await shot(`${id}-dogru`);
-    if (s.id === 'T2' || s.id === 'T3') { // gün batımı karesi
-      const night = await page.evaluate(() => window.__GA__.state().res && (window.__view.time(17.3), true));
-      if (night) { await shot(`${id}-gunbatimi`); await page.evaluate(() => window.__view.time(19.8)); }
-    }
+    if (s.id === 'T2') { await page.evaluate(() => window.__view.time(17.3)); await shot(`${id}-gunbatimi`); await page.evaluate(() => window.__view.time(19.8)); }
     if ((await page.locator('[data-ga-action="ask"]').count())) {
       await tap('ask'); await shot(`${id}-gerekce`);
       const good = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); return R.WHY[S.queue[S.ti].id]; });
