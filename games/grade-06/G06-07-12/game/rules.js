@@ -79,8 +79,8 @@
   // [kutular, yıldızlar, havada mı, kapı açık mı, yanlış satır, yanlış değeri]
   const CARDS = [
     [[300], [580], true, false, 'yildiz', 'yer'], [[300, 580], [440], false, true, 'kutu', '1'], [[580], [300], true, false, 'kapi', 'acik'],
-    [[440], [300, 720], false, true, 'yildiz', 'hava'], [[300, 720], [580], true, false, 'kutu', '1'], [[720], [300, 440], true, false, 'yildiz', 'yer'],
-    [[440, 720], [300], true, false, 'kapi', 'acik'], [[300, 440, 580], [720], false, true, 'kutu', '2'], [[580], [300], false, true, 'yildiz', 'hava'],
+    [[440, 580], [300, 720], false, true, 'yildiz', 'hava'], [[300, 720], [580], true, false, 'kutu', '1'], [[720], [300, 440], true, false, 'yildiz', 'yer'],
+    [[440, 720], [300], true, false, 'kapi', 'acik'], [[300, 440, 580], [720], false, true, 'kutu', '2'], [[440, 580], [300], false, true, 'yildiz', 'hava'],
   ];
   const RULES_SOL = ['sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star'];
   const BOTH = ['sel-hat_stomp', 'add-squash', 'sel-hat_bump', 'add-push'];
@@ -234,7 +234,7 @@
     ['02', ['E_SES_GEC', 'E_SES_OKSURUK', 'E_SES_KESIK', 'E_SES_FAZLA', 'E_SES_KUYRUK', 'E_FILM_YABANCI', 'E_FILM_EKSIK', 'E_FILM_SIRA']],
     ['03', ['E_UZAY', 'E_ERKEN', 'E_GEC', 'E_KAPALI']],
     ['04', ['E_KUR_KAHRAMAN', 'E_KUR_HEDEF', 'E_KUR_ENGEL', 'E_KUR_YILDIZ', 'E_KUR_ZIPLA', 'E_KUR_HEP', 'E_KUR_ERKEN', 'E_KUR_KALDI', 'E_KUR_BOSPUAN', 'E_KUR_COKPUAN', 'E_KUR_KAPI', 'E_KUR_ULAS', 'E_KUR_PUAN', 'E_KUR_SES', 'E_KUR_KOLAY', 'E_KUR_ZOR', 'E_KUR_AZ']],
-    ['07', ['E_TEST_DUSER']], ['08', ['E_KART_YILDIZ', 'E_KART_KUTU', 'E_KART_KAPI']],
+    ['07', ['E_TEST_DUSER']], ['08', ['E_KART_CARPTI', 'E_KART_KAPALI', 'E_KART_YILDIZ', 'E_KART_BOSA']],
     ['05', ['E_YANDAN_EZDI', 'E_USTTEN_ITTI', 'E_EZILMEDI', 'E_ICINDEN']]]) for (const c of codes) ERROR_TO_LEVEL[c] = L(no);
 
   // ------------------------------------------------------------ benzetim
@@ -405,7 +405,7 @@
   }
   /**
    * İstek, tek bir oynayışta değil BÜTÜN oynayışlarda aranır. Her adımda tutması gerekenler (bir satır bir özellik):
-   *  HEP: kahraman yalnız dokununca zıplar.          ZIPLA: engel varsa, yerdeyken her dokunuş zıplatır.
+   *  HEP: kahraman yalnız dokununca zıplar.          ZIPLA: yerdeyken her dokunuş zıplatır (dokunuş görünür bir şey yapar).
    *  KALDI: değilen yıldız hemen kaybolur.           BOSPUAN: puan yıldıza değmeden artmaz.
    *  COKPUAN: bir yıldız bir puandan fazla vermez.   PUAN: alınan her yıldız puanı bir artırır.
    *  SES: pling isteniyorsa her yıldızda ve yalnız yıldızda çalar; istenmiyorsa yıldızsız pling olmaz.
@@ -413,13 +413,13 @@
    * Kurala uymayan ilk oynayışı ({err, taps}) ve bütün yıldızlarla bitiren bir oynayışı (win) döndürür.
    */
   function survey(key, prog, build, wants = {}) {
-    const start = makeSim(key, prog, build), shut = !start.scene.open, hurdles = start.crates.length > 0;
+    const start = makeSim(key, prog, build), shut = !start.scene.open;
     let bad = null, win = null;
     explore(fork(start), (s, taps) => {
       const gone = s.stars.filter((x) => x.gone).length, touch = s.acts.filter((a) => a.ev === 'touch'), took = s.acts.some((a) => a.ev === 'take');
       const jumped = s.acts.some((a) => a.ev === 'jump'), pling = s.acts.some((a) => a.ev === 'sound_pling');
       const err = jumped && !s.tapped ? 'E_KUR_HEP'
-        : hurdles && s.tapped && s.stood && !jumped ? 'E_KUR_ZIPLA'
+        : s.tapped && s.stood && !jumped ? 'E_KUR_ZIPLA'
           : touch.some((a) => !s.stars[a.star].gone) ? 'E_KUR_KALDI'
             : s.score > gone ? (touch.length ? 'E_KUR_COKPUAN' : 'E_KUR_BOSPUAN')
               : s.score < gone ? 'E_KUR_PUAN'
@@ -664,7 +664,7 @@
     return bad < 0 ? { err: null, plan: runs[runs.length - 1].plan, runs } : { err: 'E_TEST_DUSER', plan: runs[bad].plan, who: bad, n: runs[bad].at, runs };
   }
   // ---- oyun kartı: yeni oyuncu kartta yazana uyarak oynar; yanıltan satır oynayışta görünür
-  const LINES = ['yildiz', 'kutu', 'kapi'], CODE = { yildiz: 'E_KART_YILDIZ', kutu: 'E_KART_KUTU', kapi: 'E_KART_KAPI' };
+  const LINES = ['yildiz', 'kutu', 'kapi'];
   const OPTIONS = { yildiz: ['yer', 'hava'], kutu: ['1', '2', '3'], kapi: ['acik', 'hepsi'] };
   function truthOf(key) {
     const sc = T(key).scene;
@@ -678,9 +678,28 @@
     if (c.yildiz === 'hava') for (const [x, y] of sc.stars) if (y > 400 || c.kapi === 'hepsi') xs.push(x - 68);
     return { x: xs.sort((a, z) => a - z) };
   }
+  /** Karta uyan oyuncunun başına gelen; yanlış satır adıyla söylenmez. */
+  function outcome(key, c) {
+    const s = customerPlay(key, T(key).prog, null, cardPlan(key, c));
+    return s.end === 'crate' ? 'E_KART_CARPTI' : s.end !== 'win' ? 'E_KART_KAPALI' : s.stars.some((x) => !x.gone) ? 'E_KART_YILDIZ' : null;
+  }
   function judgeCard(key, chosen) {
-    const want = truthOf(key), wrong = LINES.find((l) => chosen[l] !== want[l]);
-    return { err: wrong ? CODE[wrong] : null, plan: cardPlan(key, chosen) };
+    const want = truthOf(key), right = LINES.every((l) => chosen[l] === want[l]);
+    return { err: right ? null : outcome(key, chosen) || 'E_KART_BOSA', plan: cardPlan(key, chosen) };
+  }
+  /** Bu oyunda oyuncuyu takılmaya götürebilen yanlış satırlar; art arda gelen ikisi hep ayrı satırdır. */
+  const plantCache = new Map();
+  function plants(key) {
+    if (!plantCache.has(key)) {
+      const want = truthOf(key), out = [T(key).wrong];
+      for (const l of LINES) {
+        if (l === out[0][0]) continue;
+        const v = OPTIONS[l].find((x) => x !== want[l] && outcome(key, { ...want, [l]: x }));
+        if (v) out.push([l, v]);
+      }
+      plantCache.set(key, out);
+    }
+    return plantCache.get(key);
   }
   function judgeTrim(a, z, clip = TASKS.ses.clip) {
     const from0 = clip.indexOf('boing'), to = clip.lastIndexOf('boing') + 1;
@@ -711,7 +730,7 @@
     S.found = t.type === 'build' || !!S.solved?.[keyOf(S)]; S.run = false; S.proven = false;
     if (t.type === 'build') S.build = emptyBuild();
     if (t.type === 'test') { S.items = [...t.items]; S.pick = null; S.moved = false; }
-    if (t.type === 'card') { S.card = cardStart(keyOf(S)); S.watched = false; }
+    if (t.type === 'card') { S.card = cardStart(keyOf(S), plantNo(S)); S.watched = false; }
     if (t.type === 'code' || t.type === 'build') { for (const h of t.hats) S.prog[h] = clone(t.start[h] || []); S.sel = t.hats.find((h) => !S.prog[h].length) || t.hats[0]; }
     if (t.type === 'trim') { S.trim = [0, t.clip.length]; S.tool = 'a'; }
     if (t.type === 'film') { S.film = [...t.frames]; S.sel = null; S.cut = []; }
@@ -756,10 +775,11 @@
   }
 
   const startProg = (key) => { const t = T(key); const p = {}; for (const h of t.hats) p[h] = clone(t.start[h] || []); return JSON.stringify(p); };
-  const cardStart = (key) => ({ ...truthOf(key), [T(key).wrong[0]]: T(key).wrong[1] });
+  const cardStart = (key, n = 0) => { const p = plants(key), [l, v] = p[n % p.length]; return { ...truthOf(key), [l]: v }; };
+  const plantNo = (S) => S.plants?.[keyOf(S)] || 0;
   /** Karttaki yanlış satırı doğrusuna getiren dokunuşlar. */
-  function cardSol(key) {
-    const [l, v] = T(key).wrong, o = OPTIONS[l], out = ['izle'];
+  function cardSol(key, n = 0) {
+    const p = plants(key), [l, v] = p[n % p.length], o = OPTIONS[l], out = ['izle'];
     for (let i = o.indexOf(v); o[i] !== truthOf(key)[l]; i = (i + 1) % o.length) out.push(`kart-${l}`);
     return out;
   }
@@ -767,7 +787,7 @@
     const t = task(S);
     if (S.stage !== 'work' || S.stale) return false;
     // oyun kartında oyunu bir kez oynamak yeter
-    if (t.type === 'card') return !!(S.found && S.watched) && LINES.some((l) => S.card[l] !== cardStart(keyOf(S))[l]);
+    if (t.type === 'card') return !!(S.found && S.watched) && LINES.some((l) => S.card[l] !== cardStart(keyOf(S), plantNo(S))[l]);
     if (!(S.proven || S.solved?.[keyOf(S)])) return false;
     if (t.type === 'test') return S.moved;
     if (t.type === 'code') return JSON.stringify(S.prog) !== startProg(keyOf(S));
@@ -777,7 +797,7 @@
   }
 
   function init() {
-    const S = { v: 4, unlocked: 0, mastered: {}, finished: {}, solved: {}, events: [], delivery: null };
+    const S = { v: 5, unlocked: 0, mastered: {}, finished: {}, solved: {}, events: [], delivery: null };
     startLevel(S, 0);
     return S;
   }
@@ -831,7 +851,7 @@
       if (S.cut.length) out.push({ id: 'geri', label: 'geri koy' });
     }
     if (hintable) out.push({ id: 'hint', label: 'ipucu' });
-    if (snap(S) !== fresh(keyOf(S))) out.push({ id: 'reset', label: 'baştan al' });
+    if (snap(S) !== fresh(keyOf(S), S.plants)) out.push({ id: 'reset', label: 'baştan al' });
     if (canDeliver(S)) out.push({ id: 'teslim', label: 'müşteriye teslim et' });
     // tür = eylemin fiili (hedef değil): ekle, seç, dinle…
     for (const a of out) a.type = a.id.split('-')[0];
@@ -849,7 +869,12 @@
     S.fb = { err, key };
     S.tries++;
     // iki başarısız teslimden sonra güçlü yardım açılır; bu sipariş artık ustalık sayılmaz (ilk seferde değil)
-    if (err) { S.stale = true; S.run = false; S.help = S.tries >= 2; return; }
+    if (err) {
+      S.stale = true; S.run = false; S.help = S.tries >= 2;
+      // kartta: yanlış değiştirince sıradaki oyuncu başka bir yanıltıcı satırla gelir
+      if (t.type === 'card') { (S.plants ||= {})[key] = plantNo(S) + 1; S.watched = false; }
+      return;
+    }
     (S.solved ||= {})[key] = true;
     // yardımla çözülen beceri, hemen ardından gelen benzer bir işte tek başına çözülür (atlama yok)
     const next = S.queue[S.ti + 1];
@@ -898,7 +923,8 @@
       if (S.items[i]) { S.pick = S.pick === i ? null : i; return; }
       S.items[i] = S.items[S.pick]; S.items[S.pick] = null; S.pick = null; S.moved = true; return changed(S);
     }
-    if (id === 'izle') { S.watched = true; return; }
+    // yeni oyuncu her seferinde güncel (yanlış satırlı) kartla oynar
+    if (id === 'izle') { S.watched = true; S.card = cardStart(keyOf(S), plantNo(S)); S.fb = null; S.stale = false; return; }
     if (id.startsWith('kart-')) { const l = id.slice(5), o = OPTIONS[l]; S.card[l] = o[(o.indexOf(S.card[l]) + 1) % o.length]; return changed(S); }
     if (id.startsWith('add-')) { insert(S, id.slice(4)); return changed(S); }
     if (id.startsWith('sel-')) { S.sel = id.slice(4); return; }
@@ -928,15 +954,16 @@
     if (S.stage === 'end') return S.li + 1 < LEVELS.length ? 'next' : 'finish';
     const key = keyOf(S), t = task(S), legal = new Set(actions(S).map((a) => a.id));
     if (!S.found) return S.run ? 'seen' : 'play';
+    if (t.type === 'card' && S.found && !S.watched) return 'izle';
     const good = !verdictOf(S).err;
     if (good) return legal.has('teslim') ? 'teslim' : S.run ? 'seen' : 'play';
     // çözümü baştan oynatıp bulunulan duruma denk gelen adımı ara
     const probe = clone(S); probe.events = []; loadTask(probe); probe.found = true; const want = snap(S);
-    for (const id of t.type === 'card' ? cardSol(key) : t.sol) { if (snap(probe) === want && legal.has(id)) return id; apply(probe, { id }); probe.events = []; }
+    for (const id of t.type === 'card' ? cardSol(key, plantNo(S)) : t.sol) { if (snap(probe) === want && legal.has(id)) return id; apply(probe, { id }); probe.events = []; }
     // yoldan sapıldıysa görev baştan alınır
     return 'reset';
   }
-  const fresh = (key) => { const S = { li: 0, ti: 0, queue: [key], solved: {}, events: [] }; loadTask(S); return snap(S); };
+  const fresh = (key, plants) => { const S = { li: 0, ti: 0, queue: [key], solved: {}, events: [], plants }; loadTask(S); return snap(S); };
   const snap = (S) => JSON.stringify([S.prog, S.sel, task(S).type === 'trim' ? S.trim : null, task(S).type === 'film' ? S.film : null, task(S).type === 'build' ? S.build : null, task(S).type === 'test' ? [S.items, S.pick] : null, task(S).type === 'card' ? S.card : null]);
 
   /** Eski (v2) kayıt: aynı işte kalınır; bitirilmiş stüdyo yeni bölümle açılır. */
@@ -944,6 +971,23 @@
   const at = (id) => LEVELS.findIndex((l) => l.id === L(id));
   const home = (key) => LEVELS.findIndex((l) => l.tasks.some((k) => k === key));
   function migrate(S) {
+    if (S.v === 5) return S;
+    upgrade(S);
+    S.v = 5;
+    // eski kayıttaki oyun kartının alanları başkaydı: iş baştan yüklenir
+    if (!S.done && task(S).type === 'card') loadTask(S);
+    return S;
+  }
+  /** Kayıt gösterilebilir mi: bozuk kayıtta boş ekran yerine baştan başlanır. */
+  function usable(S) {
+    const int = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
+    if (!int(S.li, LEVELS.length) || !Array.isArray(S.queue) || !int(S.ti, S.queue.length) || !['work', 'solved', 'end'].includes(S.stage) || !S.tally || !S.solved) return false;
+    if (!S.queue.every((k) => typeof k === 'string' && (TASKS[k] || (/^[a-z]+\+\d+$/.test(k) && Object.values(TASKS).some((x) => x.skill === k.split('+')[0]))))) return false;
+    const t = task(S);
+    return (t.type !== 'build' || Array.isArray(S.build?.slots)) && (t.type !== 'test' || Array.isArray(S.items)) && (t.type !== 'card' || LINES.every((l) => OPTIONS[l].includes(S.card?.[l])))
+      && (t.type !== 'trim' || Array.isArray(S.trim)) && (t.type !== 'film' || Array.isArray(S.film)) && !!S.prog;
+  }
+  function upgrade(S) {
     if (S.queue) {
       if (S.v === 4) return S;
       // sürüm 3: bölüm sırası değişti; eldeki işin bölümü bulunur
@@ -973,7 +1017,7 @@
 
   const api = {
     LEVELS, TASKS, ERROR_TO_LEVEL, TIMES, MAX_BLOCKS, BOXES, LEAVES, KINDS, HATS, SOLUTION, GROUND, TILE, SPEED,
-    T, SLOTS, SPOTS, sceneOf, testScene, explore, survey, fewest, testRun, judgeTest, truthOf, judgeCard, cardPlan, cardStart, cardSol, OPTIONS, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
+    T, SLOTS, SPOTS, sceneOf, testScene, explore, survey, fewest, testRun, judgeTest, truthOf, judgeCard, cardPlan, cardStart, cardSol, plants, usable, OPTIONS, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
     /** Bitmiş stüdyoyu baştan açar; teslim edilmiş siparişler ve ustalık kaydı durur. */
     restart: (S) => { S.done = false; S.delivery = null; S.solved = {}; startLevel(S, 0); return true; },
     jumpTo: (S, li) => { if (li < 0 || li >= LEVELS.length) return false; startLevel(S, li); return true; },

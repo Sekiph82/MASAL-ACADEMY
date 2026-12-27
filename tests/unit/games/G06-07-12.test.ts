@@ -12,7 +12,7 @@ const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${R.keyOf(S)}: ${id}`).toContain(id); S.events = []; R.apply(S, { id }); return S.events as any[]; };
 const run = (S: any) => { if (!ids(S).includes('play')) return; act(S, 'play'); act(S, 'seen'); };
 /** Hatayı yakala, çözümü uygula, kendin dene, teslim et. */
-const solve = (S: any) => { if (R.task(S).type === 'card') { for (const id of R.cardSol(R.keyOf(S))) if (id !== 'izle' || !S.watched) act(S, id); return; } for (const id of R.task(S).sol) if (id !== `sel-${S.sel}`) act(S, id); };
+const solve = (S: any) => { if (R.task(S).type === 'card') { for (const id of R.cardSol(R.keyOf(S), S.plants?.[R.keyOf(S)] || 0)) if (id !== 'izle' || !S.watched) act(S, id); return; } for (const id of R.task(S).sol) if (id !== `sel-${S.sel}`) act(S, id); };
 const fix = (S: any) => { if (!S.found) run(S); solve(S); run(S); return act(S, 'teslim'); };
 const L = (li: number, ti = 0) => { const S = fresh(); R.jumpTo(S, li); for (let i = 0; i < ti; i++) { fix(S); act(S, 'next'); } return S; };
 const b = (k: string, body?: any[], n?: number) => ({ k, ...(n ? { n } : {}), ...(body ? { body } : {}) });
@@ -151,6 +151,13 @@ describe('yeni işler', () => {
       expect(play(want), key).toBe(true);
       expect(play(bad), `${key} yanlış kart da geçiyor`).toBe(false);
       expect(R.LINES.filter((l: string) => bad[l] !== want[l])).toEqual([t.wrong[0]]);
+      const p = R.plants(key);
+      expect(p.length, `${key} tek yanıltıcı satır`).toBeGreaterThan(1);
+      for (let n = 0; n < p.length * 2; n++) {
+        expect(play(R.cardStart(key, n)), `${key} ${n}`).toBe(false);
+        const diff = (i: number) => R.LINES.find((l: string) => R.cardStart(key, i)[l] !== want[l]);
+        expect(diff(n)).not.toBe(diff(n + 1));
+      }
       lines.add(t.wrong[0]);
       for (const l of R.LINES) for (const o of R.OPTIONS[l]) {
         expect(tr[`card.${l}.${o}`]).toBeTruthy();
@@ -158,6 +165,27 @@ describe('yeni işler', () => {
       }
     }
     expect(lines.size).toBe(3);
+  });
+  it('oyun kartı: yanlış teslimden sonra başka satır yanıltır, yeniden izlemek gerekir, hata satırı adıyla söylemez', () => {
+    const S = fresh(); R.jumpTo(S, R.LEVELS.findIndex((l: any) => l.id.endsWith('L08'))); run(S); act(S, 'izle');
+    const key = R.keyOf(S), first = { ...S.card }, want = R.truthOf(key);
+    const other = R.LINES.find((l: string) => first[l] === want[l]);
+    act(S, `kart-${other}`); const e = act(S, 'teslim')[0].payload;
+    expect(e.correct).toBe(false); expect(tr[`err.${e.errorCode}`]).not.toMatch(/satır/);
+    expect(ids(S)).toContain('izle'); expect(ids(S)).not.toContain('teslim'); expect(ids(S).some((x: string) => x.startsWith('kart-'))).toBe(false);
+    act(S, 'izle');
+    expect(R.LINES.find((l: string) => S.card[l] !== want[l])).not.toBe(R.LINES.find((l: string) => first[l] !== want[l]));
+    solve(S); expect(act(S, 'teslim')[0].payload.correct).toBe(true);
+  });
+  it('eski ve bozuk kayıt: kart işi yeni alanlarla yeniden yüklenir, bozuk kayıt geri çevrilir', () => {
+    const S = fresh(); R.jumpTo(S, R.LEVELS.findIndex((l: any) => l.id.endsWith('L08')));
+    const old = { ...JSON.parse(JSON.stringify(S)), v: 4, card: { jump: null, star: null, door: null }, fb: { err: 'E_KART_ZIPLA' } };
+    R.migrate(old); expect([old.v, old.fb, R.usable(old)]).toEqual([5, null, true]);
+    for (const bad of [{ li: 99 }, { queue: ['yok'] }, { queue: ['yok+1'] }, { ti: 9 }, { stage: 'x' }, { card: undefined }]) expect(R.usable({ ...old, ...bad }), JSON.stringify(bad)).toBe(false);
+  });
+  it('dokunuşu hiçbir şey yapmayan oyun her siparişte geri döner', () => {
+    const dead = { hat_tap: [], hat_star: [b('score'), b('remove_star')] };
+    expect(R.judgeBuild('kur4', full('kur4', dead), { hero: 'sock', goal: 'door', slots: ['star', 'star', 'star', null] }).err).toBe('E_KUR_ZIPLA');
   });
   it('oyun kartı: önce oyun oynanır, sonra karta uyan oyuncu izlenir; satıra ancak ondan sonra dokunulur', () => {
     const S = fresh(); R.jumpTo(S, R.LEVELS.findIndex((l: any) => l.id.endsWith('L08')));
@@ -258,7 +286,7 @@ describe('istek, tek oynayışta değil bütün oynayışlarda aranır (yargıda
   // Her satır bir özellik. Denetim yargının aramasını kullanmaz: dokunuş dizilerini tek tek oynatır.
   const RULES: Record<string, (s: any, x: any, w: any) => boolean> = {
     E_KUR_HEP: (s) => !s.tapped && s.acts.some((a: any) => a.ev === 'jump'), // yalnız dokununca zıplar
-    E_KUR_ZIPLA: (s) => s.tapped && s.stood && s.crates.length > 0 && !s.acts.some((a: any) => a.ev === 'jump'), // engel varsa her dokunuş zıplatır
+    E_KUR_ZIPLA: (s) => s.tapped && s.stood && !s.acts.some((a: any) => a.ev === 'jump'), // yerdeyken her dokunuş zıplatır
     E_KUR_KALDI: (s) => s.acts.some((a: any) => a.ev === 'touch' && !s.stars[a.star].gone), // değilen yıldız kaybolur
     E_KUR_BOSPUAN: (s, x) => s.score > x.gone && !s.acts.some((a: any) => a.ev === 'touch'), // puan yıldızsız artmaz
     E_KUR_COKPUAN: (s, x) => s.score > x.gone && s.acts.some((a: any) => a.ev === 'touch'), // yıldız bir puandan fazla vermez

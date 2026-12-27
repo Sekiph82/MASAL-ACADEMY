@@ -52,7 +52,7 @@
       "newConcepts": [
         "oyun kartı"
       ],
-      "goal": "Oyunu oyna, oyuncu kartını doldur.",
+      "goal": "Oyunu oyna, oyuncu kartındaki yanıltan satırı düzelt.",
       "minutes": 5
     },
     {

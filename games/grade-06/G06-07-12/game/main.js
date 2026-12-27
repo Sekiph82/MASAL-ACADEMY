@@ -231,7 +231,7 @@
     mode = m; customer = m === 'replay' || m === 'show'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
     // ses görevinde kutusuz pistte turpu sen zıplatır, kendi kestiğin sesi duyarsın
     const replay = m === 'replay';
-    const shown = m === 'show' ? R.cardPlan(key, R.cardStart(key)) : null;
+    const shown = m === 'show' ? R.cardPlan(key, s.card) : null;
     if (coded(task)) sim = R.makeSim(key, replay ? s.delivery.prog : s.prog, task.type === 'build' ? (replay ? s.delivery.build : s.build) : undefined);
     else if (task.type === 'test') sim = R.makeSim(key, task.prog, replay ? s.delivery.build : { items: s.items });
     else if (task.type === 'card') sim = R.makeSim(key, task.prog);
@@ -588,7 +588,19 @@
   inject();
   const seed = Number(params.get('seed')) || 1;
   K.api.reset(seed);
-  const restoreSave = (s) => { if (s && typeof s.li === 'number' && s.prog && s.solved) { s.run = false; R.migrate(s); K.api.restore(s); return true; } return false; };
+  // bozuk ya da tanınmayan kayıt boş ekran bırakmaz: baştan başlanır
+  const restoreSave = (s) => {
+    if (!(s && typeof s.li === 'number' && s.prog && s.solved)) return false;
+    try {
+      s.run = false; R.migrate(s);
+      if (!R.usable(s)) return false;
+      K.api.restore(s); render(); return true;
+    } catch (e) {
+      console.info('kayıt açılamadı, baştan başlanıyor', e.message);
+      K.api.reset(Number(params.get('seed')) || 1); taskSig = ''; wsTask = '';
+      return false;
+    }
+  };
   if (!params.has('seed') && [2, 3].includes(read(SAVE)?.v)) restoreSave(read(SAVE).s);
   window.__GA__ = K.api;
   syncMute();

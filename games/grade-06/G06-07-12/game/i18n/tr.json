@@ -347,9 +347,7 @@
  "card.kutu.3": "Yolda 3 kutu var: 3 kez atlayacaksın.",
  "card.kapi.acik": "Kapı baştan açık: hemen girebilirsin.",
  "card.kapi.hepsi": "Kapı kilitli: bütün yıldızları topla, açılır.",
- "err.E_KART_YILDIZ": "Yıldız satırına uydum; yıldızlar kartta yazdığı yerde değil.",
- "err.E_KART_KUTU": "Kutu satırındaki sayı oyundakiyle aynı değil.",
- "err.E_KART_KAPI": "Kapı satırına uydum; bu oyunda kapı öyle değil.",
+ "err.E_KART_YILDIZ": "Karta uydum, kapıdan geçtim ama yıldız kaldı.",
  "err.E_KUR_KALDI": "Yıldıza değdim ama yerinde duruyor.",
  "err.E_KUR_COKPUAN": "Bir yıldız bana birden fazla puan verdi.",
  "err.E_KUR_BOSPUAN": "Yıldıza değmeden puan arttı.",
@@ -367,5 +365,8 @@
  "skill.hal": "Kendi tasarımın",
  "skill.oyuncu": "Oyuncu testi",
  "skill.kart": "Oyun kartı",
- "skill.ezme": "Düşman atölyesi"
+ "skill.ezme": "Düşman atölyesi",
+ "err.E_KART_CARPTI": "Karta uydum ve kutuya çarptım.",
+ "err.E_KART_KAPALI": "Karta uydum, kapıya vardım ama açılmadı.",
+ "err.E_KART_BOSA": "Kapıdan geçtim ama kartta anlatılan bir şey oyunda hiç olmadı."
 }

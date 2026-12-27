@@ -10,8 +10,10 @@ window.StudioView = (() => {
   // Aynı söz havadayken yenisi basılmaz (üst üste binip okunmaz oluyordu).
   const pop = (x, y, text, color) => {
     if (parts.some((p) => p.text === text && p.life > 14 && Math.abs(p.x - x) < 120)) return;
-    const near = parts.filter((p) => p.life > 14 && Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 60).length;
-    parts.push({ x, y: y - near * 38, text, color, life: 32, vx: 0, vy: -1.8 }); if (parts.length > 24) parts.shift();
+    // havadaki sözlerin hiçbirine değmeyen ilk yükseklik
+    const hit = (at) => parts.some((p) => p.life > 0 && Math.abs(p.x - x) < 170 && Math.abs(p.y - at) < 40);
+    let at = y; while (hit(at)) at -= 40;
+    parts.push({ x, y: at, text, color, life: 32, vx: 0, vy: -1.8 }); if (parts.length > 24) parts.shift();
   };
   const WORDS = { jump: ['HOP!', '#fff6e6'], score: ['+1', '#ffc43d'], turn: ['DÖN', '#1fb5a8'], sockjump: ['AY!', '#ff6b57'], door: ['KLİK', '#ffc43d'], plank: ['TAK', '#fff6e6'], squash: ['YASS!', '#ffc43d'], push: ['HOOP!', '#ff6b57'], sound_boing: ['♪ boing', '#1fb5a8'], sound_pling: ['♫ pling', '#ffc43d'] };
   const clampX = (x) => Math.max(90, Math.min(870, x));
