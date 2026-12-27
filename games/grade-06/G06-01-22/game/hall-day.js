@@ -231,7 +231,7 @@
       const free = world.clientWidth - 208;
       const rows = x.k === 'who' || (x.k === 'court' && s.waitGo) ? data() : null;
       for (const p of R.IDS) {
-        const q = at[p], w = Math.max(56, (q.zone ? 132 : 98) * v.s), full = Math.max(72, height(p, q.size)), row = rows?.find((r) => r.p === p);
+        const q = at[p], w = Math.max(56, (q.zone ? 132 : 98) * v.s), full = Math.max(x.k === 'court' && s.plan[p] ? 150 : 72, height(p, q.size)), row = rows?.find((r) => r.p === p);
         const where = q.zone ? t('h.at', { z: zoneName(q.zone) }) : t('h.bench');
         let id = null, label = `${nameOf(p)} (${where}${row ? `, ${said(row)}` : ''})`;
         if (x.k === 'court') { id = `sel-${p}`; label = `${t('d.pick', { name: nameOf(p) })} (${where}${row ? `, ${said(row)}` : ''})`; }
@@ -248,8 +248,6 @@
           b.textContent = t('d.recShort', { z: zoneName(z) });
           place(b, sx(c - 105), floor + 8, 210 * v.s, world.clientHeight - floor - 12);
         }
-        const w = wave();
-        el(controls, 'div', t('d.wave', { i: Math.floor(w.from / WAVE) + 1, n: Math.ceil(x.seq.length / WAVE), a: s.at - w.from, b: w.shots.length }), 'daycount');
         if (!quick()) { const again = el(controls, 'button', t('d.replay'), 'big'); again.type = 'button'; again.onclick = () => { replay += 1; C.render(); }; }
       } else if (x.k === 'guard') {
         for (const [z, c] of Object.entries(ZONE)) {
@@ -287,7 +285,7 @@
         place(b, sx(c - 85), floor + 8, 170 * v.s, world.clientHeight - floor - 12);
       }
       const bench = hot(s.sel && s.plan[s.sel] ? 'spot-bench' : null, 'benchtag', t('toBench'));
-      bench.textContent = t(s.sel && s.plan[s.sel] ? 'toBench' : 'h.bench');
+      bench.textContent = t(s.sel && s.plan[s.sel] ? 'toBench' : 'h.bench'); bench.dataset.drop = 'spot-bench';
       place(bench, sx(10), floor + 8, sx(395) - sx(10), world.clientHeight - floor - 12);
       if (!s.waitGo) {
         const row = el(controls, 'div', '', 'scribe');

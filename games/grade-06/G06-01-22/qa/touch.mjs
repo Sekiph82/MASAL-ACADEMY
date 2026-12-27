@@ -116,7 +116,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZ
       let spoil = null;
       if (!S.waitGo && S.li < 4) { if (match && ['line', 'choose'].includes(step.k)) spoil = [acts.find((a) => /^(line|pick)-/.test(a) && !R.goodActions(S).has(a))]; }
       else if (!S.waitGo) {
-        if (step.k === 'court' && good === 'run') spoil = [`sel-${step.need.who[0]}`, 'spot-bench', 'run'];
+        if (step.k === 'court' && good === 'run') spoil = [`sel-${Object.keys(S.plan)[0]}`, 'spot-bench', 'run'];
         // sıra önemsiz: yanlış defter için bütün atışlar tek bölgeye yazılır
         if (step.k === 'watch' && S.at === 0) spoil = step.seq.map(() => 'rec-far');
         if (step.k === 'guard' && S.guards.length === 0) { const top = R.season.topZones(step.seq); spoil = [...R.season.SPOTS.filter((z) => (top.length === 0 ? z === 'far' : top.length === 3 || !top.includes(z))).map((z) => `zone-${z}`), 'run']; }
@@ -156,7 +156,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZ
       const from = await centre(`[data-ga-action="sel-${who}"]`), to = await centre(`[data-drop="${st.good}"]`);
       await drag(from, { x: to.x, y: to.y + 60 }, `${String(n++).padStart(3, '0')}-surukle-yer`);
       await page.waitForTimeout(150);
-      if (await page.evaluate((v) => `spot-${window.__GA__.state().plan[v[0]]?.spot}` !== v[1], [who, st.good])) problems.add(`${st.sig}: oyuncu sürükleme ${st.good} yapmadı`);
+      if (await page.evaluate((v) => `spot-${window.__GA__.state().plan[v[0]]?.spot || 'bench'}` !== v[1], [who, st.good])) problems.add(`${st.sig}: oyuncu sürükleme ${st.good} yapmadı`);
       await firstTap(`${st.sig}: oyuncu sürüklemesinden sonra`);
       continue;
     }

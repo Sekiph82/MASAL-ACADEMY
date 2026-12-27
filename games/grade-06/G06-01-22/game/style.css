@@ -425,3 +425,9 @@ tr.tired { opacity: .5; }
 #board.hall button.benchtag { pointer-events: auto !important; border: 3px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 18px; min-height: 48px; }
 /* alçak ekranda sağ sütun uzun: “Düşünüyorum” iş listesine değmesin diye alta, İpucu’nun yanına iner */
 @media (max-height: 640px) { #world.hall [data-ga-action="listen"] { right: calc(100% + 8px); bottom: 0; white-space: nowrap; } }
+.trow strong { white-space: nowrap; }
+@media (max-height: 640px) {
+  #board.hall .ntable .trow { min-height: 20px; font-size: 15px; line-height: 1.15; }
+  #board.hall .ntable .trow strong { font-size: 16px; }
+  #board.hall .ntable .trow.thead { font-size: 13px; }
+}
