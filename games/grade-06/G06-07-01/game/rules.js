@@ -109,7 +109,7 @@
   const USES = ['saglik', 'egitim', 'uretim', 'eglence', 'iletisim'];
   const SAMPLES = [
     { id: 'saat', area: ['saglik'], kind: ['giyilebilir'] }, { id: 'tisort', area: ['saglik'] },
-    { id: 'ameliyat', area: ['saglik', 'egitim'] }, { id: 'kalp', area: ['egitim'] }, { id: 'odev', area: ['egitim'] },
+    { id: 'ameliyat', area: ['saglik', 'egitim'] }, { id: 'nefes', area: ['egitim'] }, { id: 'odev', area: ['egitim'] },
     { id: 'motor', area: ['uretim'] }, { id: 'elma', area: ['uretim'], kind: ['yz'] },
     { id: 'ay', area: ['eglence'], kind: ['sanal'] }, { id: 'ejderha', area: ['eglence'], kind: ['artirilmis'] },
     { id: 'yazan', area: ['iletisim'], kind: ['giyilebilir', 'yz'] }, { id: 'album', area: ['iletisim', 'eglence'], kind: ['bulut'] },
