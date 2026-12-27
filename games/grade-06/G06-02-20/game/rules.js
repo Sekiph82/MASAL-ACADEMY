@@ -176,7 +176,7 @@
     if (base.kind === 'idea') {
       const idea = entry.idea || IDEA_IDS[0];
       const occ = idea === 'golgelik' ? [box(-2.2, 2.2, 2.4, -0.4, 2.4, { y0: 2.2, art: 'solar' })]
-        : idea === 'agac' ? [{ k: 'ball', c: [0.3, 3.1, 2.0], r: 1.7, art: 'tree', side: -1 }] : [];
+        : idea === 'agac' ? [{ k: 'ball', c: [0.3, 2.6, 3.0], r: 2, art: 'tree', side: -1 }] : [];
       return { ...base, idea, occ, spots: [], again: entry.again };
     }
     if (!base.need) return { ...base, occ: [], spots: [], again: entry.again };

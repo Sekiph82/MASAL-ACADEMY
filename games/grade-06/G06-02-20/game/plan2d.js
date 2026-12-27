@@ -94,7 +94,7 @@ export function create({ canvas }) {
     }
     if (job.yard === 'elif') { rect(-0.4, 2.8, 0.9, 3.6, '#c98d58', '#7c5032'); lamp(-0.9, 3.2, night && !!res && res.night > 0 && time < 18.4 + res.night); }
     if (job.yard === 'kemal') { rect(-0.6, 2.6, 0.8, 3.4, '#c98d58', '#7c5032'); for (const x of [-0.3, 0.1, 0.5]) disc(x, 3.0, 0.14, '#fff8ec', '#7c5032', 1); }
-    if (job.yard === 'okul') { rect(-0.9, 2.6, 0.9, 3.5, '#e0a96a', '#7c5032'); disc(-0.35, 3.0, 0.3, '#ffb02e', '#2b2f38', 2); rect(0.15, 2.8, 0.7, 3.2, res && res.day > 0 ? '#7fe3ff' : '#2b3444'); text('okul', 0, -2, 18); }
+    if (job.yard === 'okul') { rect(-0.9, 2.6, 0.9, 3.5, '#e0a96a', '#7c5032'); disc(-0.35, 3.0, 0.3, '#ffb02e', '#2b2f38', 2); rect(0.15, 2.8, 0.7, 3.2, res && res.day > 0 ? '#7fe3ff' : '#2b3444'); text('okul', -1.7, -3, 18); }
     if (job.yard === 'yayla') { for (const x of [-1.1, 0, 1.1]) { disc(x, 3.6, 0.3, '#f0b84a', '#8a5a36', 2); disc(x, 3.72, 0.07, '#3a2412'); } lamp(-0.2, 0.5, night && !!res && res.night > 0 && time < 18.4 + res.night); }
     if (job.yard === 'meydan') {
       [['panel', -5.4, false], ['panel', -1.8, true], ['isitici', 1.8, false], ['ocak', 5.4, false]].forEach(([d, x, aku]) => {
@@ -118,10 +118,10 @@ export function create({ canvas }) {
     // bitiş: yardım edilen bütün evler
     if (job.yard === 'final') {
       [['fatma', -6.4, 'isitici'], ['elif', -3.2, 'panel'], ['kemal', 0, 'ocak'], ['selin', 3.2, 'panel'], ['hasan', 6.4, 'panel']].forEach(([who, x, dev]) => {
-        rect(x - 1.2, -2.6, x + 1.2, -0.8, '#e4663a', '#7c3a20'); rect(x - 0.7, -1.3, x - 0.2, -0.85, '#ffd45c'); rect(x + 0.2, -1.3, x + 0.7, -0.85, '#ffd45c');
-        lamp(x, 0.1, true); device(dev, x, 1.3, 0.8);
+        rect(x - 1.2, -4.2, x + 1.2, -2.4, '#e4663a', '#7c3a20'); rect(x - 0.7, -2.9, x - 0.2, -2.45, '#ffd45c'); rect(x + 0.2, -2.9, x + 0.7, -2.45, '#ffd45c');
+        lamp(x, -1.5, true); device(dev, x, -0.3, 0.8);
         const i = face(who, 'ok');
-        if (i.complete && i.naturalWidth) { const ph = 2.2 * k, pw = ph * i.naturalWidth / i.naturalHeight; q.drawImage(i, X(x) - pw / 2, Z(4.4) - ph, pw, ph); }
+        if (i.complete && i.naturalWidth) { const ph = 2.2 * k, pw = ph * i.naturalWidth / i.naturalHeight; q.drawImage(i, X(x) - pw / 2, Z(2.2) - ph, pw, ph); }
       });
       if (night) { q.fillStyle = 'rgba(12,20,56,.1)'; q.fillRect(0, 0, w, h); }
       return;

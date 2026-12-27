@@ -305,6 +305,12 @@ function paint(mode) {
     if (r.bottom > bottom - 4) dy = bottom - 4 - r.bottom;
     if (dx || dy) { el.style.left = `${parseFloat(el.style.left) + dx}px`; el.style.top = `${parseFloat(el.style.top) + dy}px`; }
   }
+  // İki satırlık yol gösterme yazısı yer düğmesini örtmesin.
+  const toast = $('feedback').getBoundingClientRect();
+  for (const el of $('marks').children) {
+    const r = el.getBoundingClientRect();
+    if (toast.height && r.top < toast.bottom + 6 && r.bottom > toast.top && r.left < toast.right && r.right > toast.left) el.style.top = `${parseFloat(el.style.top) + toast.bottom + 6 - r.top}px`;
+  }
   // Yer düğmeleri birbirinin üstüne binmesin.
   const spots = [...$('marks').querySelectorAll('.spot')];
   for (let pass = 0; pass < 4; pass++) for (const a of spots) for (const b of spots) {
