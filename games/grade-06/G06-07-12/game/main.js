@@ -244,7 +244,7 @@
   function banner() {
     const s = S();
     $('banner').textContent = mode === 'replay' ? t('ui.playing', { name: t(`cust.${custOf()}`) })
-      : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' ? t('ui.idle') : '')
+      : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' && !(kind() === 'build' && !(s.build.hero && s.build.goal)) ? t('ui.idle') : '')
       : noTap ? t('ui.tapWhileRunning') : sim?.end && s.stage === 'work' ? t('ui.again') : '';
   }
   /** Çocuk oynayışını gördü: hata yakalandı ya da onarım denendi. */
@@ -512,10 +512,12 @@
     $('play').hidden = ok || catching;
     $('deliver').hidden = ok || catching;
     $('hint').hidden = catching;
-    const tapMe = catching && !s.run;
+    // kendi oyununda kahraman ve bitiş seçilmeden oynanacak bir şey yoktur
+    const unready = task.type === 'build' && !(s.build.hero && s.build.goal);
+    const tapMe = catching && !s.run && !unready;
     $('tapMe').hidden = !tapMe;
     if (tapMe) $('screen').setAttribute('data-ga-action', 'play'); else $('screen').removeAttribute('data-ga-action');
-    $('play').disabled = waiting;
+    $('play').disabled = waiting || unready;
     $('deliver').disabled = !legal.has('teslim') || waiting;
     $('next').hidden = !(ok && s.stage === 'solved');
     $('next').textContent = t('ui.next');

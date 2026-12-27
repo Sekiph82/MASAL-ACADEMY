@@ -1,8 +1,8 @@
 {
   "gameId": "G06-07-12",
-  "date": "2026-12-26T22:36:21.738Z",
+  "date": "2026-12-27T00:37:40.979Z",
   "seed": 1,
-  "runtimeMs": 30758,
+  "runtimeMs": 66458,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 261,
+    "steps": 322,
     "finished": "won",
     "notes": []
   },
@@ -88,18 +88,18 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 83,
-        "skipped": 17,
+        "groups": 102,
+        "skipped": 23,
         "skippedSample": [
           "G06-07-12-L01:sel-hat_tap/sel-hat_star/sel-hat_star.0/sel-hat_star.1=0,0,27,14",
-          "G06-07-12-L01:sel-hat_tap/sel-hat_tap.0/sel-hat_tap.0.0/sel-hat_always=0,0,17,0",
-          "G06-07-12-L01:sel-hat_star/sel-hat_star.0/sel-hat_star.1/sel-hat_star.2/sel-hat_always=0,41,28,14,0",
-          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling=0,0,14",
-          "G06-07-12-L01:add-if_score1/add-if_score3/add-sound_pling=0,0,14"
+          "G06-07-12-L02:son-4/son-5/son-6/son-7/son-8/son-9=-1,-1,-1,-1,-1,-1",
+          "G06-07-12-L02:son-3/son-4/son-5/son-6/son-7/son-8/son-9=-1,-1,-1,-1,-1,-1,-1",
+          "G06-07-12-L06:sel-hat_tap/sel-hat_tap.0/sel-hat_tap.0.0/sel-hat_always=0,0,17,0",
+          "G06-07-12-L06:sel-hat_star/sel-hat_star.0/sel-hat_star.1/sel-hat_star.2/sel-hat_always=0,41,28,14,0"
         ],
-        "measured": 25,
-        "longestRate": 0.04,
-        "shortestRate": 0.12,
+        "measured": 28,
+        "longestRate": 0,
+        "shortestRate": 0.143,
         "contentQa": null
       }
     },
