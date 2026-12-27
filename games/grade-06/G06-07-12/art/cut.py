@@ -46,6 +46,12 @@ for name,size,out in (('world.png',(960,540),'world'),('studio.png',(1400,876),'
 for n in ('rifki','nevin','pitir'):
     p=os.path.join(HERE,'drafts','bg-'+n+'.png')
     if os.path.exists(p): Image.open(p).convert('RGB').resize((1080,1080),Image.LANCZOS).save(os.path.join(OUT,'bg-'+n+'.webp'),quality=80,method=6)
+# Büyüme turu 1 (yeni üç bölüm)
+sheet('customers2.png',4,2,['paytak','baykus','kirpi','robi','paytak-no','baykus-no','kirpi-no','robi-no'],260)
+sheet('fruits.png',4,2,['it-elmaK','it-elmaY','it-elmaS','it-domates','it-topK','it-armutY','it-armutS','it-topY'],150)
+for n in ('paytak','baykus','kirpi'):
+    p=os.path.join(HERE,'drafts','bg-'+n+'.png')
+    if os.path.exists(p): Image.open(p).convert('RGB').resize((1080,1080),Image.LANCZOS).save(os.path.join(OUT,'bg-'+n+'.webp'),quality=80,method=6)
 print(sorted(os.listdir(OUT)))
 
 # Film kareleri aynı tuvalde, tabana hizalı ve aynı ölçekte
