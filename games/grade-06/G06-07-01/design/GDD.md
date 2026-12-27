@@ -20,7 +20,7 @@ Onarım ve buluş atölyesi. Sen atölyenin mucidisin; Nermin Teyze, Rıza Dede'
 2. Tezgâhta 3D modülleri yuvalara tak (sürükle ya da dokun). Her modülün açıklaması kartında yazar.
 3. "Dünyada dene": cihaz takıldığı gibi davranır; olay olay izlenir (pompa su verir, mesaj gider ya da yolda kalır, pil gece biter).
 4. Yanlışsa sahne ve tek cümlelik neden gösterilir; parça değiştirilmeden yeniden denenemez.
-5. Teslim: cihazı Buluş Fuarı'nda kullanım alanının standına götür (b, c), alanın gerekçesini ve yeni kavramın adını öğren (a).
+5. Teslim: yeni buluşun resmini Buluş Fuarı'ndaki boyalı stantlardan birine götür (işe göre iki ya da üç stant; ulaşım yalnız doğru olabildiği işte), stant görevlisine nedenini söyle (b, c); buluş tezgâha konur, ziyaretçiler gelir, fuar büyür; yeni kavramın adı görünür (a). Tekrar işleri doğrudan teslim edilir.
 6. Onarım (T9): hazır kurulmuş bir cihaz yanlış çalışır; belirti izlenir, yalnız bir parça değiştirilir.
 7. Bölüm sonu (sınıflandırma): önce on bir örneği beş kullanım alanı standına diz (sağlık, eğitim, sanayi, eğlence, iletişim; BTY.6.1.1 c), sonra altısını teknoloji türüne göre (a, b). Her yanlış kart nedenini kendi üstünde taşıyarak tepsiye döner. Sonra ziyaretçilere, cihazın yaptığı işe bakarak uygun buluşu ver; kartlarda parça adı yok.
 
@@ -47,7 +47,7 @@ Hiçbir "en güçlü" seçim her işte doğru değildir: yapay zekâ ve kamera p
 İlk dilimde bütün kodlar tek seviyeye (L01) eşlenir; onarım seviyeleri yazıldıkça eşleme taşınacak.
 
 ## Destek ve ustalık
-İlk üç iş rehberli (ipucu açık); dört–altıncı bağımsız (ipucu ancak iki yanlıştan sonra); yedinci yeni durum (ipucu yok); sekizinci fuar. Ustalık yalnız ilk denemede ve ipucusuz işten sayılır. Rastgele denemede her yanlış bir denemeyi harcar; parça değiştirmeden tekrar yok.
+İlk üç iş rehberli (ipucu açık); dört–altıncı bağımsız (ipucu ancak iki yanlıştan sonra); yedinci yeni durum (ipucu yok); sekizinci onarım; dokuzuncu fuar. Beceri tekrarları asıl işin hemen ardından gelir (bkz. SEVIYE_PLANI). Ustalık yalnız ilk denemede ve ipucusuz işten sayılır. Rastgele denemede her yanlış bir denemeyi harcar; parça değiştirmeden tekrar yok.
 
 ## Komşu oyunlar
 Devre Mühendisi (02-21) direnç ve devreyi, Mini Oyun Stüdyosu (07-12) oyun yapımını işler. Burada devre kurulmaz, kod yazılmaz: ihtiyaçtan teknoloji seçilir.

@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "stalls.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 3 columns and 2 rows, one whole wooden fair booth per cell seen straight from the front, wide magenta margin around each, no ground shadow, no people. Every booth has the same size and build: two wooden posts, a striped cloth awning on top, a blank wooden sign board under the awning, and a wide EMPTY wooden counter in the lower third. Themed decoration on the posts and behind the counter, counter top left empty. Row 1: (1) health booth, teal and white awning, stethoscope and first aid cabinet with a green leaf cross; (2) school booth, blue awning, books, globe, chalkboard; (3) farm and factory booth, orange and green awning, gears, crates of vegetables, small robot arm. Row 2: (4) travel and environment booth, yellow awning, bus stop sign, bicycle wheel, recycling bin; (5) communication booth, purple awning, antenna, telephones, envelopes; (6) fun and games booth, red awning, balloons, game controller, bunting. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}

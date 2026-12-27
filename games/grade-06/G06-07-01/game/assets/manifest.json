@@ -473,6 +473,78 @@
       }
     },
     {
+      "path": "stall-saglik.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "7efe6432f2f0c0059cf3b6f40aa8ceb747a3553c2c60e26fe4b29ab948a5102b",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "stall-egitim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "4a9b1eaa579bd67ec07cff4714462510062a997d294f07b3a315df5694c33adf",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "stall-uretim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "b6cc598f6e9c75c864583bc786fca6748aa4ff67e80d410c51515e2b3de5a470",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "stall-ulasim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "456861c7bb0a1553ea2923c9534ea001a55feda8df2ff68990dab45ce70787f5",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "stall-iletisim.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "08f60d332d1fa6c061ff4444be5f3a214970ecf94b8240e147075144da82a7de",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "stall-eglence.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/stalls.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "cbeea64b6495a1332a206ff1957d0c48cda578f97b75c04955ca7a0d11206ad1",
+        "at": "2026-12-26"
+      }
+    },
+    {
       "path": "em-saglik.webp",
       "kind": "image",
       "source": {
@@ -841,6 +913,18 @@
         "draft": "art/drafts/bg-bench.png",
         "license": "LicenseRef-Codex-ImageGen",
         "sha256": "c8e673b00d2a2ca30ac8a210f2a4d49c0721a82db4f1427aada41485b5fed6b7",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "bg-corridor.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/bg-corridor.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "df6b0e2a3ce295679a745b73c1b11e938db9911b436263cd496cad9c2b466bba",
         "at": "2026-12-26"
       }
     },

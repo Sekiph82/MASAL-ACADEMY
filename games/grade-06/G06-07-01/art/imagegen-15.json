@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "bg-corridor.png",
+   "prompt": "Wide 3:2 painted background 1536x1024, seen straight from the side at eye height: a narrow home corridor at night, warm but dim, wooden floor, pale green wall, a closed bedroom door on the left and a bathroom door on the right, a small rug, a framed landscape picture, a bare stretch of wall in the middle where a lamp could hang. No lamp, no light fixture, no shelf, no people, no animals. Polished modern animated-film style, clean crisp shapes, warm soft light from upper left, rich calm colours, for players aged 11-12, not babyish, original design. No text, no letters, no numbers, no logos, no watermark, no brand, no real person.",
+   "references": []
+  }
+ ]
+}

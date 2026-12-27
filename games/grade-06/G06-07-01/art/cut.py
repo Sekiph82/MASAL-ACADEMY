@@ -10,6 +10,7 @@ OUT = R.parent / 'game/assets'
 D = R / 'drafts'
 NAMES = {
     'cast1': ['basil', 'basil-dry', 'basil-wet', 'nermin', 'dede', 'dede-sit', 'dede-fall', 'elif', 'sevda', 'sevda-walk', 'cemal', 'efe'],
+    'stalls': ['stall-saglik', 'stall-egitim', 'stall-uretim', 'stall-ulasim', 'stall-iletisim', 'stall-eglence'],
     'emblems': ['em-saglik', 'em-egitim', 'em-uretim', 'em-eglence', 'em-iletisim', 'em-giyilebilir', 'em-artirilmis', 'em-sanal', 'em-yz', 'em-bulut'],
     'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
 }
@@ -28,7 +29,7 @@ for sheet, names in NAMES.items():
     spill = np.clip(key, 0, None) * (alpha < 255)
     rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
     lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
-    cols, rows = (5, 2) if sheet == 'emblems' else (4, 3)
+    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2)}.get(sheet, (4, 3))
     H, W = alpha.shape
     cells = {}
     for i, sl in enumerate(ndimage.find_objects(lab), 1):

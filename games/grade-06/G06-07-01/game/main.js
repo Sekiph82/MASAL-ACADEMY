@@ -61,10 +61,11 @@ const builtOf = (id) => R.solutions(R.JOBS.find((q) => q.id === id))[0];
 const devPic = (id, cls = '') => img(`dev-${id}`, `devpic ${cls}`);
 
 // ---------------------------------------------------------------- tezgâh
+const faceOf = (q) => (q.id === 'T3' ? 'elif' : q.id === 'A3' ? 'guide' : q.who);
 function brief(S, q) {
   const facts = [1, 2, 3].map((i) => `${q.id}.f${i}`).filter(has);
   return [
-    h('div', { class: 'who' }, face(q.id === 'T3' ? 'elif' : q.who), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(`ui.phase.${q.phase}`)))),
+    h('div', { class: 'who' }, face(faceOf(q)), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)))),
     h('p', { class: 'need' }, t(`${q.id}.need`)),
     h('h2', {}, t('ui.facts')),
     h('ul', {}, facts.map((k) => h('li', {}, t(k)))),
@@ -101,8 +102,8 @@ const actor = (name, x, b, height, cls = '') => img(name, `actor ${cls}`, { styl
 const at = (x, b, cls, ...kids) => h('div', { class: cls, style: `left:${x}%;bottom:${b}%` }, ...kids);
 function phone(q, ev, b) {
   const msg = R.picture(q, b, ev).message, got = msg === 'got', undelivered = msg === 'stuck';
-  return h('div', { class: `phone ${got ? 'got' : undelivered ? 'undelivered' : ''}` }, face(q.id === 'T3' ? 'elif' : q.who),
-    h('div', {}, h('small', {}, t('ui.phone', { who: t(`who.${q.id}`) })), h('b', {}, got ? t(`msg.${q.id}`) : t(undelivered ? 'ui.lost' : 'ui.nomsg'))));
+  return h('div', { class: `phone ${got ? 'got' : undelivered ? 'undelivered' : ''}` }, face(faceOf(q)),
+    h('div', {}, h('small', {}, has(`who.${q.id}`) ? t('ui.phone', { who: t(`who.${q.id}`) }) : t('ui.phoneAny')), h('b', {}, got ? t(`msg.${q.id}`) : t(undelivered ? 'ui.lost' : 'ui.nomsg'))));
 }
 // Kişinin üstüne takılan gövde: bileklik, gözlük, başlık, tasma.
 const WEAR = {
@@ -127,6 +128,42 @@ function figure(name, x, b, height, part) {
   return h('div', { class: 'actor worn', 'data-actor': name, style: `left:${x}%;bottom:${b}%;height:${height}%;aspect-ratio:${w}/${hh}` },
     img(name, ''), h('i', { class: `wear ${part.dead ? 'dead' : ''}`, style: `left:${ax * 100}%;top:${ay * 100}%;width:${aw * 100}%;--turn:${turn}deg`, html: WEAR[part.id] }));
 }
+
+// Tekrar işlerinin sahnesi: her olayda ne olduğu resimde okunur. Öğeler: ['a',ad,x,alt,boy] figür,
+// ['s',anahtar,x,alt] söz balonu, ['p',sınıf,x,alt] çizilmiş eşya; 'sun','dusk','rain','heat' hava.
+const CAST = {
+  S1: { dev: [11, 34, 15], lamp: [62, 56], base: [['a', 'hatice', 34, 5, 46]], ev: { noon: ['sun', ['s', 'woof', 74, 30]], coolnoon: ['sun'], hotdusk: ['dusk', 'heat'], cooldusk: ['dusk'] } },
+  S2: { dev: [12, 36, 15], lamp: [50, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 52]] } },
+  S3: { dev: [42, 30, 14], lamp: [58, 58], base: [['p', 'coop', 70, 6]], ev: { sunnycool: ['sun'], hotnoon: ['sun', 'heat'], hens: [['s', 'hens', 62, 44]], hotcloud: ['dusk dim', 'heat'] } },
+  C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 70, 6]], open: [['p', 'gate', 70, 6]], open2: [['p', 'gate', 70, 6]] } },
+  C2: { dev: [44, 34, 14], lamp: [58, 66], base: [['a', 'elif', 16, 4, 58]], ev: { nobody: [['p', 'door', 74, 8]], guest: [['p', 'door', 74, 8], ['a', 'hatice', 74, 8, 48]], guest2: [['p', 'door', 74, 8], ['a', 'guide', 74, 8, 52]] } },
+  C3: { dev: [46, 34, 14], lamp: [34, 66], base: [['a', 'bench', 26, 4, 22]], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
+  D1: { dev: [13, 34, 15], lamp: [30, 56], base: [['p', 'line', 74, 36]], ev: { cat: [['a', 'cat', 56, 8, 22]], cow: [['a', 'cow', 56, 8, 46]], wash: [['p', 'wind', 58, 50]], cow2: [['a', 'cow', 42, 8, 46]] } },
+  D2: { dev: [46, 40, 14], lamp: [30, 66], base: [['p', 'stairs', 72, 4]], ev: { nobody: ['dusk dim'], step: ['dusk dim', ['a', 'efe', 54, 4, 56]], radio: ['dusk dim', ['p', 'radio', 30, 6], ['s', 'tune', 30, 26]], step2: ['dusk dim', ['a', 'dede', 54, 4, 56]] } },
+  D3: { dev: [44, 36, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 36, 60]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
+  A1: { dev: [46, 34, 14], lamp: [34, 62], base: [['a', 'dede-sit', 18, 4, 52], ['p', 'door', 74, 8]], ev: { nobody: ['dusk dim'], guest: ['dusk dim', ['a', 'nermin', 74, 8, 52]], rain: ['dusk dim', 'rain'], guest2: ['dusk dim', ['a', 'efe', 74, 8, 46]] } },
+  A2: { dev: [34, 8, 20], lamp: [70, 62], base: [['a', 'sevda', 80, 5, 54]], ev: { hotwet: ['sun', ['a', 'basil', 55, 9, 44]], cooldry: [['a', 'basil-dry', 55, 9, 44]], rain: ['rain', ['a', 'basil', 55, 9, 44]], hotdry: ['sun', ['a', 'basil-dry', 55, 9, 44]] }, idle: [['a', 'basil', 55, 9, 44]] },
+  A3: { dev: [44, 30, 14], lamp: [88, 60], base: [['a', 'skeleton', 74, 30, 46], ['a', 'guide', 18, 4, 46]], ev: { empty: [], near: [['a', 'efe', 62, 4, 46]], cough: [['a', 'cemal', 88, 8, 36], ['s', 'cough', 80, 46]], near2: [['a', 'efe', 62, 4, 46], ['a', 'sevda', 86, 4, 48]] } },
+  P1: { dev: [30, 40, 14], lamp: [70, 60], base: [['a', 'cow', 78, 6, 34]], ev: { full: ['sun', ['p', 'trough full', 48, 6]], low: ['sun', ['p', 'trough low', 48, 6]], full2: ['rain', ['p', 'trough full', 48, 6]], low2: ['sun', ['p', 'trough low', 48, 6]] }, idle: [['p', 'trough full', 48, 6]] },
+  P2: { dev: [20, 36, 14], lamp: [70, 62], base: [['p', 'glass', 68, 8], ['a', 'basil', 68, 14, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
+  P3: { dev: [28, 34, 14], lamp: [70, 62], base: [['a', 'sevda', 76, 5, 52]], ev: { none: [['p', 'post', 48, 6]], letter: [['p', 'post has', 48, 6]], none2: ['sun', ['p', 'post', 48, 6]], letter2: [['p', 'post has', 48, 6]] }, idle: [['p', 'post', 48, 6]] },
+};
+// Gerçek bir lamba: kol, başlık, ampul; yalnız cihaz yaktıysa ışır.
+const LAMP = '<svg viewBox="0 0 100 100"><path d="M46 4h8v26h-8z" fill="#5a4632"/><path d="M24 62q0-34 26-34t26 34z" fill="#d9a441" stroke="#5a4632" stroke-width="4"/><ellipse class="bulb" cx="50" cy="68" rx="14" ry="12"/></svg>';
+const lamp = (x, b, on) => h('div', { class: `lamp ${on ? 'on' : ''}`, style: `left:${x}%;bottom:${b}%`, html: LAMP });
+function extra([kind, a, x, b, height]) {
+  if (kind === 'a') return actor(a, x, b, height);
+  if (kind === 's') return at(x, b, 'say', t(`say.x.${a}`));
+  return at(x, b, `prop ${a}`, h('i', {}));
+}
+function repeatWorld(q, b, ev, W) {
+  const cast = CAST[q.id], P = R.picture(q, b, ev), add = (...x) => W.append(...x.filter(Boolean));
+  const here = ev ? cast.ev[ev.id] : cast.idle || Object.values(cast.ev)[0];
+  const items = [...cast.base, ...here];
+  items.filter((x) => typeof x !== 'string').forEach((x) => add(extra(x)));
+  items.filter((x) => typeof x === 'string').forEach((x) => add(h('i', { class: x.startsWith('dusk') ? x.replace('dusk', 'night') : x })));
+  return { cast, P };
+}
 const when = (q, src) => (has(`${q.id}.t.${src.id}`) ? t(`${q.id}.t.${src.id}`) : t('ui.day', { n: src.day }));
 // Yalnız simulate() sonucundaki olay çizilir: yazının söylemediği hiçbir şey sahnede olmaz.
 function world(q, b, res, k) {
@@ -139,7 +176,17 @@ function world(q, b, res, k) {
   // Takılabilir gövde kişinin ya da hayvanın üstünde çizilir.
   const part = BODY && b.govde !== 'kutu' && WEAR[b.govde] ? { id: b.govde, dead: P.dead } : null;
   const id = ev?.id;
-  if (q.id === 'T1') {
+  if (q.rep) {
+    const { cast } = repeatWorld(q, b, ev, W);
+    dev = cast.dev;
+    if (out === 'mesaj') add(phone(q, ev, b));
+    if (acted && out === 'ekran') add(at(dev[0], dev[1] + 24, 'screen text', t(`say.${q.id}`)));
+    if (acted && out === 'hoparlor') add(at(dev[0], dev[1] + (q.id === 'A2' ? 46 : 28), 'say', has(`say.${q.id}`) ? t(`say.${q.id}`) : t('say.beep')));
+    if (acted && out === 'pompa') add(at(dev[0], dev[1] + 16, 'splash'));
+    // Cihaz yerden gelen bir ayağa vidalı; dışarıda lamba direkte durur, içeride tavandan sarkar.
+    add(h('i', { class: 'leg', style: `left:${dev[0]}%;height:${dev[1] - 5}%` }), at(dev[0], dev[1] - 2, 'mount'));
+    if (out === 'lamba') { const [x, y] = cast.lamp, outdoor = ['garden', 'field'].includes(q.scene); add(h('i', outdoor ? { class: 'leg lamppost', style: `left:${x + 6.5}%;height:${y + 9}%` } : { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` }), outdoor ? h('i', { class: 'arm', style: `left:${x}%;bottom:${y + 13}%` }) : null); }
+  } else if (q.id === 'T1') {
     // Su, cihazdan saksının üstüne akar.
     if (out === 'pompa') add(h('div', { class: `hose ${acted ? 'on' : ''}`, html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="pipe" d="M38 86 C 46 90, 45 70, 45 56 S 51 40, 54 45"/><path class="flow" d="M38 86 C 46 90, 45 70, 45 56 S 51 40, 54 45"/></svg>' }));
     if (acted && out === 'pompa') add(h('div', { class: 'water', style: 'left:52.5%;bottom:40%' }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--i:${i}` }))));
@@ -151,7 +198,8 @@ function world(q, b, res, k) {
   } else if (q.id === 'T2') {
     const level = id === 'low' ? 26 : id === 'empty' ? 7 : 82;
     add(h('div', { class: 'tank', style: `--level:${level}%`, 'data-level': level }, h('i', {})), actor('basil', 66, 8, 36), phone(q, ev, b));
-    dev = [27, 43, 17];
+    dev = [33, 40, 16];
+    add(at(33, 39, 'mount'));
   } else if (q.id === 'T3') {
     if (id === 'sit') add(figure('dede-sit', 34, 7, 56, part));
     else if (id === 'fallhome') add(figure('dede-fall', 40, 5, 46, part));
@@ -202,12 +250,14 @@ function world(q, b, res, k) {
     if (b.govde === 'kutu') inset = t('ui.barn');
   }
   else if (q.id === 'T9') {
+    // Koridor: dede yürür, salondan film sesi gelir; lamba duvarda, cihaz rafta.
     const walk = id === 'walk1' || id === 'walk2', tv = id === 'tv';
-    if (tv) add(figure('dede-sit', 30, 7, 52, null), h('div', { class: 'tv', style: 'left:72%;bottom:12%' }, h('i', {}), h('i', {})), at(72, 46, 'say', t('say.tv')));
-    else if (walk) add(figure('dede', id === 'walk1' ? 40 : 58, 6, 56, null));
-    if (id) add(h('i', { class: `night ${tv ? 'dim' : ''}` }));
-    dev = [13, 40, 17];
-    add(at(13, 39, 'ledge'));
+    W.style.setProperty('--bg', 'url(assets/bg-corridor.webp)');
+    if (walk) add(figure('dede', id === 'walk1' ? 40 : 62, 5, 62, null));
+    if (tv) add(at(68, 40, 'say', t('say.tv')));
+    add(h('i', { class: 'cord', style: 'left:52%;bottom:76%' }), h('i', { class: `night ${tv ? 'dim' : ''}` }), lamp(52, 62, acted && out === 'lamba'));
+    dev = [20, 42, 13];
+    add(at(20, 41, 'mount'));
   }
   // Takılan parça bu gövdeye uymuyor ya da mercek özel hayata giriyorsa bu da dünyada oynar.
   if (res?.fit && res.err === 'E_GIZLI') {
@@ -225,7 +275,7 @@ function world(q, b, res, k) {
   add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow || inset ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : inset ? h('b', {}, inset) : null));
   const cx = dev[0], top = dev[1] + dev[2] * 0.9;
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
-  if (acted && out === 'lamba') add(at(cx, dev[1] + dev[2] * 0.6, 'beam'));
+  if (out === 'lamba' && q.id !== 'T9') { const spot = q.rep ? CAST[q.id].lamp : [dev[0] + 14, 60]; add(lamp(spot[0], spot[1], acted)); }
   if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
   if (P.message === 'stuck') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
   if (src) add(h('div', { class: 'caption' }, h('b', {}, when(q, src)), h('span', {}, t(`${q.id}.ev.${src.id}`))));
@@ -236,7 +286,7 @@ const line = (q, b, e) => t(R.lineKey(q, b, e), { did: t(`did.${b.cikti}`) });
 function reason(q, b, res) {
   if (res.ok) return t(`${q.id}.ok`);
   const { key, long } = R.reasonKey(q, b, res);
-  if (q.given && b.algilayici === q.given.algilayici && (b.beyin !== q.given.beyin || b.cikti !== q.given.cikti)) return t(`${q.id}.same`);
+  if (q.given && b.algilayici === q.given.algilayici) return t(b.beyin !== q.given.beyin || b.cikti !== q.given.cikti ? `${q.id}.same` : `${q.id}.start`);
   return t(long && has(long) ? long : key, { gun: res.events.find((e) => e.r === 'dead')?.day });
 }
 
@@ -274,13 +324,30 @@ function trial(S, q) {
 }
 
 // ---------------------------------------------------------------- fuar
+// Biten buluşun resmi; onarılan lamba koridordaki hâliyle.
+const product = (id, cls = '') => (id === 'T9' ? h('span', { class: `devpic lampfix ${cls}`, role: 'img', 'aria-label': t('T9.name') }, lamp(50, 24, true)) : devPic(id, cls));
+const KEEPER = { saglik: 'elif', egitim: 'guide', uretim: 'hatice', ulasim: 'cemal', iletisim: 'sevda', eglence: 'efe' };
+const VISITOR = { T1: 'nermin', T2: 'efe', T3: 'elif', T4: 'sevda', T5: 'cemal', T6: 'guide', T7: 'vet', T9: 'dede' };
+const booth = (a, ...kids) => [img(`stall-${a}`, 'booth'), h('b', { class: 'board-sign' }, t(`area.${a}`)), ...kids];
 function shelfView(S, q) {
-  const placed = S.step === 'placed';
-  return h('div', { class: `expo ${placed ? 'done' : ''}` },
-    h('div', { class: 'hand', 'data-drag': placed ? null : 'device' }, deviceImg(S.build), h('b', {}, t(`${q.id}.name`))),
-    placed
-      ? h('div', { class: 'concept' }, h('h2', {}, t('ui.placed')), h('p', { class: 'stand', html: icon(S.records.at(-1).area) }), h('p', {}, h('b', {}, t(`area.${S.records.at(-1).area}`))), h('p', {}, t(`why.${q.id}.${S.records.at(-1).area}`)), h('h3', {}, t('ui.newWord')), h('p', { class: 'word' }, t(`${q.id}.concept`)))
-      : h('div', { class: 'stands' }, R.AREAS.map((a) => act(`area-${a}`, 'stand', { 'data-area': a }, h('i', { html: icon(a) }), h('b', {}, t(`area.${a}`))))));
+  const hand = (drag) => h('div', { class: 'hand', 'data-drag': drag }, product(q.id), h('b', {}, t(`${q.id}.name`)));
+  if (S.step === 'shelf') return h('div', { class: 'expo' }, hand('device'),
+    h('div', { class: `stalls n${q.stalls.length}` }, R.stalls(S).map((a) => act(`area-${a}`, 'stall', { 'data-area': a }, ...booth(a)))));
+  if (S.step === 'why') return h('div', { class: 'expo why' },
+    h('div', { class: 'stall big' }, ...booth(S.area, product(q.id, 'onstall'), img(KEEPER[S.area], 'keeper'))),
+    h('div', { class: 'whys' }, h('h2', {}, t('ui.why')), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.${S.area}` : `why.${q.id}.${w}`)))));
+  // Yerleşti: içinde buluş olan her stant açık, ziyaretçiler birikir; fuar gözle görülür büyür.
+  const shown = S.records.filter((r) => r.area);
+  return h('div', { class: 'expo grown' },
+    h('p', { class: 'count' }, t('ui.fairGrows', { n: shown.length }), ' ', h('em', {}, `${t('ui.newWord')}: ${t(`${q.id}.concept`)}`)),
+    h('div', { class: 'street' }, R.AREAS.map((a) => {
+      const here = shown.filter((r) => r.area === a), fresh = shown.at(-1).area === a;
+      if (!here.length) return h('div', { class: 'stall closed' });
+      return h('div', { class: `stall ${fresh ? 'fresh' : ''}` }, ...booth(a,
+        h('span', { class: 'goods' }, here.map((r) => product(r.id))),
+        h('span', { class: 'crowd' }, here.slice(-3).map((r) => img(VISITOR[r.id], 'guest'))),
+        fresh ? h('span', { class: 'react' }, t(`ui.react.${a}`)) : null));
+    })));
 }
 function fairView(S) {
   const v = R.visitors(S)[S.visit];
@@ -315,30 +382,39 @@ const introView = () => h('div', { class: 'intro' },
 const endView = (S) => {
   const solo = S.records.filter((r) => r.phase !== 'guided');
   return h('div', { class: 'end' }, h('h2', {}, t('ui.end.h')), h('p', {}, t('ui.end.p')),
-    h('div', { class: 'gallery' }, R.DEVICES.map((d) => h('figure', {}, devPic(d), h('figcaption', {}, t(`${d}.name`))))),
+    h('div', { class: 'gallery' }, [...R.DEVICES, 'T9'].map((d) => h('figure', {}, product(d), h('figcaption', {}, t(`${d}.name`))))),
     h('p', {}, t('ui.end.count', { n: solo.filter((r) => r.clean).length, m: solo.length })), h('p', { class: 'safety' }, t('ui.end.safety')));
 };
+
+const restView = (S) => h('div', { class: 'end rest' }, h('h2', {}, t('ui.rest.h')),
+  h('p', {}, t('ui.rest.p', { n: S.records.length, m: R.PLANNED.length - S.records.filter((r) => R.PLANNED.some((q) => q.id === r.id)).length })),
+  h('div', { class: 'gallery' }, S.records.filter((r) => r.area).map((r) => h('figure', {}, product(r.id), h('figcaption', {}, t(`${r.id}.name`))))));
+// Oyundan çıkış: sitede kabuk değerlendirme sayfasına geçer; tek başına açıldıysa oyun listesine gider.
+const leaveButton = (cls) => h('button', { type: 'button', class: `go ${cls}`, 'data-leave': true }, t('ui.out'));
 
 let lastAction = null;
 function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
-  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
+  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
-  $('level').textContent = `${t(`${q.id}.name`)} · ${t(`ui.phase.${q.phase}`)}`;
-  $('progress').replaceChildren(...R.JOBS.map((j, i) => h('li', { class: i < S.records.length ? 'ok' : i === S.ti ? 'now' : '' }, String(i + 1))));
+  const done = new Set(S.records.map((r) => r.id)), nth = Math.min(R.PLANNED.length, R.PLANNED.filter((j) => done.has(j.id)).length + (done.has(q.id) || S.done ? 0 : 1));
+  $('level').textContent = `${t('ui.job', { n: nth, m: R.PLANNED.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
+  $('progress').replaceChildren(...R.PLANNED.map((j) => h('li', { class: done.has(j.id) ? 'ok' : j.id === q.id ? 'now' : '' })));
   $('progress').setAttribute('aria-label', t('ui.progress'));
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
-  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : endView(S));
+  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t('ui.shelf') : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t(S.step === 'why' ? 'ui.whyGoal' : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
   if (mode === 'build') { text = S.hint ? t(`${q.id}.hint`) : S.last ? t('ui.changeSomething') : R.filled(S) ? '' : t('ui.needMore'); tone_ = S.hint ? 'hint' : ''; }
   if (mode === 'result') { text = replay.done ? reason(q, S.build, S.res) : ''; tone_ = replay.done ? (S.res.ok ? 'good' : 'bad') : ''; }
-  if (mode === 'shelf' && S.last === 'E_ALAN') { text = t(`${q.id}.area`); tone_ = 'bad'; }
+  if (mode === 'shelf' && S.step === 'shelf' && S.last === 'E_ALAN') { text = t(`${q.id}.area`); tone_ = 'bad'; }
+  if (mode === 'shelf' && S.step === 'why' && S.last) { text = t(`whyno.${S.last}`); tone_ = 'bad'; }
+  if (mode === 'build' && S.reverted) { text = t('ui.reverted'); tone_ = 'hint'; }
   if (mode === 'fair' && S.last) { text = S.last.ok ? t(`T8.ok.${S.last.v}`) : t(`T8.no.${S.last.v}`, { dev: t(`${S.last.d}.name`) }); tone_ = S.last.ok ? 'good' : 'bad'; }
   if (mode === 'sort') {
     const miss = S.back[0];
@@ -355,7 +431,8 @@ function render() {
   if (mode === 'sort') { const left = R.cards(S.round).filter((x) => !S.sort[x.id]).length; go.push(left ? h('button', { type: 'button', class: 'go', disabled: true }, t('ui.sortLeft', { n: left })) : act('open', 'go', {}, t(S.round === 'area' ? 'ui.check' : 'ui.open'))); }
   if (mode === 'result' && replay.done) go.push(S.res.ok ? act('deliver', 'go', {}, t('ui.deliver')) : act('fix', 'go amber', {}, t('ui.fix')));
   if (S.step === 'placed') go.push(act('next', 'go', {}, t('ui.next')));
-  if (mode === 'done') go.push(h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again')));
+  if (mode === 'rest') go.push(act('resume', 'go', {}, t('ui.resume')), leaveButton('amber'));
+  if (mode === 'done') go.push(leaveButton(''), h('button', { type: 'button', class: 'go amber', 'data-ga-restart': true }, t('ui.again')));
   $('go').replaceChildren(...go);
   $('hint').hidden = !(mode === 'build' && R.hintable(S));
   paint();
@@ -368,7 +445,7 @@ function paint() {
   const gl = $('gl'), app = $('app').getBoundingClientRect();
   const list = [...document.querySelectorAll('#stage .pad[data-part]')].map((p) => {
     const r = p.getBoundingClientRect(), key = p.dataset.key;
-    return { key: `${K.S.ti}-${key}`, id: p.dataset.part, slot: p.dataset.slot, x: r.left + r.width / 2 - app.left, y: r.top + r.height / 2 - app.top, size: Math.min(r.width, r.height * 1.15) * (innerHeight < 700 ? .74 : 1), pop: key === popKey };
+    return { key: `${K.S.ti}-${key}`, id: p.dataset.part, slot: p.dataset.slot, x: r.left + r.width / 2 - app.left, y: r.top + r.height / 2 - app.top, size: key.startsWith('t-') ? Math.min(r.width * .9, r.height * .9) : Math.min(r.width, r.height * 1.15) * (innerHeight < 700 ? .74 : 1), pop: key === popKey };
   });
   gl.hidden = !list.length;
   view3d.sync(list, Math.round(app.width), Math.round(app.height));
@@ -407,10 +484,16 @@ function drop(e, cancel) {
 }
 document.addEventListener('pointerup', (e) => drop(e, false));
 document.addEventListener('pointercancel', (e) => drop(e, true));
-document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end, .placed')) e.preventDefault(); }, { passive: false, capture: true });
+document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end, .placed, .whys')) e.preventDefault(); }, { passive: false, capture: true });
 
 document.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
+  if (e.target.closest('[data-leave]')) {
+    store();
+    if (bridge.embedded) bridge.emit('game_completed', { levelsCompleted: K.S.done ? 1 : 0, levelsTotal: 1 });
+    else location.href = new URL('../../../giris/ogrenci-oyunlar.html', location.href).href;
+    return;
+  }
   if (e.target.closest('[data-ga-restart]')) { K.api.reset(K.S.seed + 1); relay(K.S.events); store(); return; }
   const moment = e.target.closest('.moment[data-view]');
   if (moment) { clearTimeout(replay.timer); replay.done = true; replay.k = Number(moment.dataset.view); eventSound(R.job(K.S), K.S.build, K.S.res.events[replay.k]); render(); return; }
@@ -428,7 +511,7 @@ $('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted
 const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
 const keep = !bridge.embedded && !params.has('seed');
 const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-const load = (snap) => { if (R.validSave(snap)) K.api.restore(snap); };
+const load = (snap) => { const s = R.upgrade(snap); if (s) K.api.restore(s); };
 bridge.on('init', (p) => { muted = !!p.muted; audio.setMuted(muted); syncMute(); load(p.savedSnapshot); });
 bridge.on('set_muted', (p) => { muted = !!p.muted; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
@@ -436,7 +519,7 @@ bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 function onStep(a) {
   const S = K.S;
   if (a.id === 'listen') {
-    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
+    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .whys h2, .reason, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
     speak([$('goal').textContent, ...read, $('feedback').textContent].join('. '));
     return;
   }
@@ -445,6 +528,7 @@ function onStep(a) {
   if (a.id.startsWith('put-')) { info = a.id.slice(4); play('drop'); }
   else if (a.id.startsWith('bay-')) { info = null; play('select'); }
   else if (a.id.startsWith('area-') || a.id.startsWith('give-')) { if (S.done) play('level-complete'); else (S.last === 'E_ALAN' || (S.last && S.last.ok === false)) ? no() : yes(); }
+  else if (a.id.startsWith('why-')) { S.step === 'placed' ? yes() : no(); }
   else if (a.id === 'open') { S.back.length ? no() : yes(); }
   else if (a.id !== 'test') play('ui-tap');
   if (a.id === 'fix') S.lastText = reason(R.job(S), S.build, R.simulate(R.job(S), S.build));
