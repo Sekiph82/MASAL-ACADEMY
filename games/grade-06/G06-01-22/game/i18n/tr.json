@@ -813,5 +813,14 @@
  "d.point": "SAYI!",
  "fb.rest.L05": "Koç: bu turluk yeter. Önce ne gerektiğine bak: bakmak mı, defter mi, atış mı? Kalan iş sayısı: {n}.",
  "fb.rest.L06": "Koç: adil planda herkes aynı yerden, aynı sayıda (en az 10) atar ve hepsi yazılır. Kalan iş sayısı: {n}.",
- "fb.rest.L07": "Koç: her atışı kendi bölgesine yaz, sonra en çok top olan bölgeyi kapat; eşitse hepsini. Kalan iş sayısı: {n}."
+ "fb.rest.L07": "Koç: her atışı kendi bölgesine yaz, sonra en çok top olan bölgeyi kapat; eşitse hepsini. Kalan iş sayısı: {n}.",
+ "st.tickets": "Maç kâğıdı",
+ "st.send": "{name}: çizgiye",
+ "st.beamData": "Toplar:",
+ "st.beamAdd": "Destek {t}. Toplar:",
+ "st.board.built": "Grafik hazır",
+ "st.board.mode": "Tepe değer {v}",
+ "st.board.range": "Açıklık {v}",
+ "st.board.median": "Ortanca {v}",
+ "st.board.mean": "Ortalama {v}"
 }

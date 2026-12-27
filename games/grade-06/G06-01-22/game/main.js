@@ -25,6 +25,7 @@
   const art = { hall: load('assets/art/hall.webp') };
   for (const id of R.IDS) for (const pose of ['ready', 'shoot', 'happy', 'rest']) art[`${id}-${pose}`] = load(`assets/art/${id}-${pose}.webp`);
   for (const id of ['rival-1', 'rival-2', 'rival-3', 'crowd-1', 'crowd-2', 'crowd-3']) if (ART.extra?.[id]) art[id] = load(`assets/art/${id}.webp`);
+  for (const id of ['bench', 'rack', 'plank', 'wedge']) art[id] = load(`assets/art/${id}.webp`);
   const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
   // ---- ses: kodla üretilen kısa sesler; ilk dokunuştan önce ve kapalıyken hiçbir kaynak başlamaz
@@ -111,6 +112,9 @@
       sprite(`crowd-${n}`, sx(x), sy(262 - bob), 108 * s);
     });
   }
+  function drawBenches() {
+    for (const x of [430, 640, 850]) sprite('bench', sx(x), sy(296), 46 * view.s);
+  }
   function drawScore() {
     const s = view.s, w = Math.max(150, 215 * s), h = Math.max(36, 50 * s), y = 8, S = K.S;
     const text = inMatch() ? t('score', { a: S.score, b: S.task.them }) : t('scorePractice');
@@ -151,8 +155,8 @@
     g.beginPath(); g.ellipse(sx(mid), sy(H.rimY), half * s, 13 * s, 0, 0, Math.PI); g.stroke();
     g.beginPath(); g.moveTo(sx(H.rimRight), sy(H.rimY)); g.lineTo(sx(H.backboard.x), sy(H.rimY)); g.stroke();
   }
-  function drawBall(x, y, rot = 0, alpha = 1) {
-    const r = R.BALL.radius * view.s;
+  function drawBall(x, y, rot = 0, alpha = 1, k = 1) {
+    const r = R.BALL.radius * view.s * k;
     g.save(); g.globalAlpha = alpha; g.translate(sx(x), sy(y)); g.rotate(rot);
     g.fillStyle = '#e87b17'; g.strokeStyle = '#5a2905'; g.lineWidth = 2.5 * view.s;
     g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
@@ -240,7 +244,7 @@
     if (!view.w) return;
     const S = K.S, st = step();
     g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.clearRect(0, 0, view.w, view.h);
-    drawHall(); drawCrowd();
+    drawHall(); drawCrowd(); drawBenches();
     if (hallView?.active()) { drawHoop(false); hallView.draw(); return; }
     drawScore(); drawHoop(false);
     const who = shooter();
@@ -659,7 +663,6 @@
     }
     if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
     if (st.k === 'hall' || hallView.active()) return hallView.render();
-    if (R.season.KINDS.has(st.k)) return seasonBoard(S, st);
     if (st.k === 'play') {
       board.classList.add('corner');
       const r = R.row(S, S.chosen), c = card(t('playTitle', { name: nameOf(S.chosen) }), 'playcard');
@@ -772,130 +775,17 @@
     }
   }
 
-  // ---- L05–L10: cevap sahada yapılan iştir
-  const SVG = 'http://www.w3.org/2000/svg';
-  function sv(parent, tag, attrs, text) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; parent.append(e); return e; }
-  /** Dokununca iş yapan alan; iş şu an yapılamıyorsa düz kutu. */
-  function hit(parent, id, css, label) {
-    if (legal.has(id) && !K.S.waitGo) return btn(parent, id, '', css, label);
-    const d = el(parent, 'div', '', css); if (label) d.setAttribute('aria-label', label); return d;
-  }
-  function ask(parent, text, sub) { const p = el(parent, 'p', text, 'ask'); if (sub) el(parent, 'p', sub, 'note'); return p; }
-
-  /** Nokta duvarı: her seri için sayısının sütununa bir nokta asılır. */
-  function wallBoard(parent, S, i, data, ask_, live) {
-    const w = S.made.walls[i], one = el(parent, 'div', '', 'wallbig');
-    const head = el(one, 'div', '', 'line');
-    if (w.p) who(head, w.p);
-    if (live) {
-      const list = el(head, 'span', '', 'series'); list.setAttribute('aria-label', t('seriesList', { list: data.join(' · ') }));
-      el(list, 'small', t('seriesHits'));
-      data.forEach((v, k) => el(list, 'span', String(v), `card2${k < w.placed.length ? ' used' : k === w.placed.length ? ' next' : ''}`));
-      if (w.placed.length) btn(head, `undo-${i}`, t('undo'), 'undo');
-    }
-    const cols = el(one, 'div', '', 'cols');
-    for (let v = 0; v <= 5; v++) {
-      const n = w.placed.filter((x) => x === v).length, crown = w.crown.includes(v), tape = w.tape.includes(v);
-      const b = live ? hit(cols, `col-${i}-${v}`, 'dotbin', t('dotCol', { v, n })) : el(cols, 'div', '', 'dotbin');
-      el(b, 'span', crown ? '👑' : '', 'crown');
-      const col = el(b, 'span', '', 'dotcol'); for (let k = 0; k < n; k++) el(col, 'i');
-      el(b, 'b', String(v), tape ? 'taped' : '');
-    }
-  }
-  function wallScene(c, S, st) {
-    ask(c, t(`wallAsk.${st.ask || 'hang'}`), S.task.steps[1]?.k === 'who' ? t(`s.rule.${S.task.steps[1].rule}`, { n: S.task.steps[1].need }) : '');
-    const box = el(c, 'div', '', 'walls');
-    st.walls.forEach((w, i) => wallBoard(box, S, i, w.v, st.ask, !S.waitGo));
-    if (!S.waitGo) {
-      for (const tool of ['dot', st.ask === 'mode' ? 'crown' : st.ask === 'range' ? 'tape' : null]) if (tool) {
-        if (S.tool === tool) { const b = el(controls, 'button', t(`tool.${tool}`), 'big on'); b.type = 'button'; b.disabled = true; b.setAttribute('aria-pressed', 'true'); }
-        else btn(controls, `tool-${tool}`, t(`tool.${tool}`), 'big');
-      }
-      btn(controls, 'run', t('runWall'), 'big go');
-    }
-  }
-  /** Kök-yaprak panosu: önce her sayı kökünün satırına asılır, sonra istenen yapraklar işaretlenir. */
-  function stemBoard(parent, S, i, data, live) {
-    const w = S.made.stems[i], one = el(parent, 'div', '', `wallbig stemboard${live ? '' : ' read'}`);
-    const head = el(one, 'div', '', 'line');
-    if (w.p) who(head, w.p);
-    if (live) {
-      const next = data[w.hung.length];
-      el(head, 'span', next === undefined ? t('markNow') : t('nextScore', { v: next }), 'nextnum');
-      if (w.hung.length) btn(head, `undo-${i}`, t('undo'), 'undo');
-    }
-    el(one, 'small', t('stemHead'));
-    for (const s of R.season.STEMS) {
-      const row_ = el(one, 'div', '', 'stemrow');
-      const stem = live ? hit(row_, `stem-${i}-${s}`, 'stemkey', t('stemKeyLabel', { s })) : el(row_, 'div', '', 'stemkey');
-      stem.textContent = `${s} |`;
-      const leaves = w.hung.map((h, k) => ({ h, k, leaf: data[k] % 10 })).filter((x) => x.h === s).sort((a, b) => a.leaf - b.leaf);
-      for (const x of leaves) {
-        const on = w.marks.includes(x.k);
-        const b = live ? hit(row_, `mark-${i}-${x.k}`, `leaf${on ? ' on' : ''}`, t('leafLabel', { s, y: x.leaf })) : el(row_, 'div', '', `leaf${on ? ' on' : ''}`);
-        b.textContent = String(x.leaf);
-      }
-    }
-  }
-  function stemScene(c, S, st) {
-    ask(c, t(`stemAsk.${st.ask}`), t('stemKeyNote'));
-    const box = el(c, 'div', '', 'walls');
-    st.sets.forEach((w, i) => stemBoard(box, S, i, w.v, !S.waitGo));
-    if (!S.waitGo) btn(controls, 'run', t('runStem'), 'big go');
-  }
-  /** Denge tahtası: her top bir veri; destek altındaki yere konur. */
-  function beam(parent, values, pivot, tip = 0, added = null) {
-    const W = 1100, x = (v) => 50 + v * 100, tall = Math.max(...values.map((v) => values.filter((u) => u === v).length), added === null ? 1 : 2);
-    const base = tall * 34 + 40, H = base + 100;
-    const s = sv(parent, 'svg', { viewBox: `0 0 ${W} ${H}`, class: 'beam', role: 'img', 'aria-label': t('listLabel', { list: values.join(' · ') }) });
-    const g2 = sv(s, 'g', { transform: pivot === null || !tip ? '' : `rotate(${tip * 3.5} ${x(pivot)} ${base + 6})` });
-    sv(g2, 'rect', { x: 20, y: base, width: W - 40, height: 14, rx: 6, class: 'plank' });
-    for (let v = 0; v <= 10; v++) sv(g2, 'text', { x: x(v), y: base + 46, class: 'tick' }, v);
-    const n = {};
-    const ball = (v, css) => { n[v] = (n[v] || 0) + 1; sv(g2, 'circle', { cx: x(v), cy: base - 17 - (n[v] - 1) * 34, r: 16, class: css }); };
-    for (const v of values) ball(v, 'spot');
-    if (added !== null) ball(added, 'spot added');
-    if (pivot !== null) sv(s, 'path', { d: `M${x(pivot)} ${base + 54} l-28 40 h56 z`, class: 'fulcrum' });
-  }
-  function beamScene(c, S, st) {
-    const add = st.mode === 'add';
-    if (st.p) who(c, st.p);
-    ask(c, add ? t('beamAddAsk', { t: fmt(st.target) }) : t('beamAsk'), t('beamData', { list: st.values.join(' · ') }));
-    beam(c, st.values, add ? st.target : S.pivot, S.waitGo ? S.tip : 0, add ? S.pivot : null);
-    if (!S.waitGo) {
-      const row_ = el(c, 'div', '', `stops${add ? ' add' : ''}`);
-      for (let h = 0; h <= 20; h += add ? 2 : 1) { const b = btn(row_, `at-${h}`, fmt(h / 2), `stop${S.pivot === h / 2 ? ' on' : ''}`, t(add ? 'ballAt' : 'pivotAt', { v: fmt(h / 2) })); b.setAttribute('aria-pressed', String(S.pivot === h / 2)); }
-      btn(controls, 'run', t('runBeam'), 'big go');
-    }
-  }
-  /** Seçim: az önce toplanan ya da kurulan veriye bakıp oyuncuyu çizgiye gönder. */
-  function whoScene(c, S, st) {
-    ask(c, st.rule ? t(`s.rule.${st.rule}`, { n: st.need }) : t(`who.${st.show.type}`));
-    const box = el(c, 'div', '', 'walls');
-    if (st.show.type === 'walls') S.made.walls.forEach((w, i) => wallBoard(box, S, i, w.placed, null, false));
-    else if (st.show.type === 'stems') S.task.steps[0].sets.forEach((w, i) => stemBoard(box, S, i, w.v, false));
-    else if (st.show.type === 'pivots') for (const s of S.task.steps.filter((x) => x.k === 'beam')) { const one = el(box, 'div', '', 'wallbig'); who(one, s.p); beam(one, s.values, S.made.pivots[s.p] ?? null); el(one, 'b', t('pivotWas', { v: fmt(S.made.pivots[s.p]) })); }
-    if (!S.waitGo) {
-      const zone = el(c, 'div', t('dropLine'), 'dropzone'); zone.id = 'line';
-      for (const p of R.season.candidates(S)) lineButton(controls, `line-${p}`, p).dataset.target = 'line';
-    }
-  }
-  function seasonBoard(S, st) {
-    board.classList.add('stage');
-    const c = card(t(`task.${S.task.kind}`), 'season');
-    ({ wall: wallScene, stem: stemScene, beam: beamScene, who: whoScene })[st.k](c, S, st);
-  }
 
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
   const hallCtx = { R, K: () => K, api: { step: (id) => api.step(id) }, t, el, btn, face, board, controls, world, coach, g, sx, sy,
-    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, still: () => reduced.matches && !params.has('fast'), words, legal: () => legal, draw: () => draw(), render: () => render() };
+    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, art, nameOf, sounds, quick, still: () => reduced.matches && !params.has('fast'), words, legal: () => legal, draw: () => draw(), render: () => render() };
   // L05 tartışması ve L06–L07 günü aynı salonda oynanır; o an hangisi sahnedeyse o çizer
-  const claimHall = window.TM_HALL_VIEW(hallCtx), dayHall = window.TM_HALL_DAY(hallCtx);
-  const scene = () => (dayHall.active() ? dayHall : claimHall);
+  const claimHall = window.TM_HALL_VIEW(hallCtx), dayHall = window.TM_HALL_DAY(hallCtx), statHall = window.TM_HALL_STATS(hallCtx);
+  const scene = () => (statHall.active() ? statHall : dayHall.active() ? dayHall : claimHall);
   hallView = {
-    active: () => claimHall.active() || dayHall.active(),
-    sync: () => { claimHall.sync(); dayHall.sync(); },
-    goal: () => (dayHall.active() ? dayHall.goal() : null),
+    active: () => claimHall.active() || dayHall.active() || statHall.active(),
+    sync: () => { claimHall.sync(); dayHall.sync(); statHall.sync(); },
+    goal: () => (statHall.active() || dayHall.active() ? scene().goal() : null),
     ...Object.fromEntries(['layout', 'draw', 'render', 'drop', 'inIntro', 'cheering', 'later', 'busy', 'busyKey', 'hurry'].map((k) => [k, (...a) => scene()[k]?.(...a)])),
   };
   function place() {

@@ -8,6 +8,12 @@
       "sha256": "97b3d4b83785a7b65506ede547739f35cda2f74dfd7a2c3d338ef9b164d71695"
     },
     {
+      "path": "assets/art/bench.webp",
+      "source": "codex-imagegen (art/imagegen-6.json, art/cut_props.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "71eaa89373e3c2bb437a2ff05e5928c8a485fefdf1a6c50d9d439db0d71a132d"
+    },
+    {
       "path": "assets/art/coach-happy.webp",
       "source": "codex-imagegen (art/imagegen-5.json, art/cut_l05.py ile kesildi)",
       "license": "özgün üretim, sahip izniyle",
@@ -116,6 +122,18 @@
       "sha256": "0b8471e1186b3463780b23c3038ce04c294e03ca6a2996a60a8f9875fe8859a8"
     },
     {
+      "path": "assets/art/plank.webp",
+      "source": "codex-imagegen (art/imagegen-6.json, art/cut_props.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "303c99b7dad14e55202b2d9d830ce927421dd3968670d50d16bfd7b111390c6c"
+    },
+    {
+      "path": "assets/art/rack.webp",
+      "source": "codex-imagegen (art/imagegen-6.json, art/cut_props.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "c734184e92467f683737126217f653943cd4b4005b9395e45fb9846fdb4bac60"
+    },
+    {
       "path": "assets/art/rival-1.webp",
       "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
       "license": "özgün üretim, sahip izniyle",
@@ -174,6 +192,12 @@
       "source": "codex-imagegen (art/imagegen-1.json, art/cut.py ile kesildi)",
       "license": "özgün üretim, sahip izniyle",
       "sha256": "0cb988120f2ea32f9e3c1633c12e4e05c908a38d90536a45308533a8bdcb05df"
+    },
+    {
+      "path": "assets/art/wedge.webp",
+      "source": "codex-imagegen (art/imagegen-6.json, art/cut_props.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "3aa9adcc37ae494f31ba08d9b2a6c8cac8ff3e02507749b536f7cd9d3bea4e57"
     },
     {
       "path": "assets/art/zipir-face.webp",

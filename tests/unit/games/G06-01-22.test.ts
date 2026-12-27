@@ -1322,7 +1322,6 @@ describe(`${ID} kuralları`, () => {
   }, 180_000);
 
   it('karar verilen her adım verisini gösterir: her seçim görselinin çizicisi vardır', () => {
-    const main = readFileSync(join(gamesDir, ID, 'game', 'main.js'), 'utf8');
     const types = new Set<string>();
     for (let seed = 1; seed <= 10; seed++) walk(seed, (S, st) => {
       if (st.k === 'who') { expect(st.show, `${S.task.kind} verisiz soru`).toBeTruthy(); types.add(st.show.type); }
@@ -1331,8 +1330,9 @@ describe(`${ID} kuralları`, () => {
     expect([...types].sort()).toEqual(['data', 'pivots', 'stems', 'walls']);
     // toplanan veri (L06) salonda, başların üstünde çizilir; antrenman ve gözlem de oradadır
     const day = readFileSync(join(gamesDir, ID, 'game', 'hall-day.js'), 'utf8');
-    for (const type of types) expect(type === 'data' ? day : main, type).toContain(type === 'data' ? "show?.type === 'data'" : `show.type === '${type}'`);
-    for (const scene of ['wall', 'stem', 'beam', 'who']) expect(main).toContain(`${scene}: ${scene}Scene`);
+    const stats = readFileSync(join(gamesDir, ID, 'game', 'hall-stats.js'), 'utf8');
+    for (const type of types) expect(type === 'data' ? day : stats, type).toContain(type === 'data' ? "show?.type === 'data'" : `'${type}'`);
+    for (const k of ['wall', 'stem', 'beam', 'who']) expect(stats).toContain(`x.k === '${k}'`);
     for (const k of ['court', 'watch', 'guard']) expect(day).toContain(`x.k === '${k}'`);
   });
 });

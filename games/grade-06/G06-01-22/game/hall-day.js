@@ -33,7 +33,7 @@
      */
     function spread(entries) {
       const list = entries.slice().sort((a, b) => ZONE[a.z] - ZONE[b.z] || R.IDS.indexOf(a.p) - R.IDS.indexOf(b.p));
-      const gap = 138, lo = 455, hi = 1075;
+      const gap = 152, lo = 420, hi = 1070;
       for (const z of Object.keys(ZONE)) {
         const group = list.filter((e) => e.z === z);
         group.forEach((e, i) => { e.x = ZONE[z] + (i - (group.length - 1) / 2) * gap; });
@@ -52,7 +52,7 @@
       const on = spread(entries), out = {};
       // savunmacı noktanın sağında bekler: orada atan rakibin üstüne binmez
       const aside = x.k === 'guard' ? 70 : 0;
-      for (const p of R.IDS) out[p] = on[p] ? { x: on[p].x + aside, zone: on[p].z, size: 0.9 } : { x: BENCH[p], zone: null, size: 0.8 };
+      for (const p of R.IDS) out[p] = on[p] ? { x: on[p].x + aside, zone: on[p].z, size: 0.82 } : { x: BENCH[p], zone: null, size: 0.8 };
       return out;
     }
     const height = (p, size) => (ART[p]?.ready?.h || 420) * courtK(p) * size;

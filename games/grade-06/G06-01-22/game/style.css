@@ -419,7 +419,7 @@ tr.tired { opacity: .5; }
 #controls .scribe > b { background: var(--ink); color: var(--cream); border-radius: 10px; padding: 4px 8px; font-size: 16px; text-align: center; }
 #controls .scribe .flip { min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 4px 14px; }
 #controls .daycount { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 8px 12px; font-weight: 700; text-align: center; }
-#board.hall button.floortile.on { background: var(--ink); color: var(--cream); }
+#board.hall button.floortile.on { background: var(--teal); color: #fff; border: 5px solid var(--gold); box-shadow: 0 5px 0 var(--ink); }
 #controls .scribe button.flip { min-width: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 16px; }
 #controls .scribe div.flip { border: 4px solid #1d7a46; border-radius: 10px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 16px; }
 #board.hall button.benchtag { pointer-events: auto !important; border: 3px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 18px; min-height: 48px; }
@@ -434,3 +434,31 @@ tr.tired { opacity: .5; }
 [data-ga-action].guide { outline: 7px solid #ff5a1f; outline-offset: 2px; animation: guide 1.1s ease-in-out infinite; }
 @keyframes guide { 50% { outline-color: #ffd166; outline-offset: 7px; } }
 @media (prefers-reduced-motion: reduce) { [data-ga-action].guide { animation: none; } }
+/* L08–L10 salonu: kuleler, raf, tahterevalli */
+#board.hall .conecol { background: none; border: 3px dashed rgba(18,50,54,.45); border-radius: 16px; box-shadow: none; padding: 0 0 4px; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+#board.hall button.conecol { border-color: var(--ink); background: rgba(255,209,102,.16); }
+#board.hall .conecol b { font-size: 22px; background: var(--cream); border: 2px solid var(--ink); border-radius: 10px; padding: 0 10px; color: var(--ink); }
+#board.hall .conecol.taped b { background: var(--gold); }
+#board.hall .undoball, #board.hall .stopper, #board.hall .stemtag, #board.hall .sendcard { border: 3px solid var(--ink); border-radius: 12px; font-weight: 700; color: var(--ink); background: var(--cream); padding: 0; min-width: 0; }
+#board.hall .stopper { font-size: 17px; background: var(--gold); box-shadow: 0 4px 0 var(--ink); }
+#board.hall .stopper.on { background: var(--teal); color: var(--cream); }
+#board.hall .stemtag { font-size: 24px; display: flex; align-items: center; justify-content: center; background: #ffe9a8; }
+#board.hall button.stemtag { box-shadow: 0 4px 0 var(--ink); background: var(--gold); }
+#board.hall .shelf { display: flex; align-items: center; gap: 4px; pointer-events: none; }
+#board.hall .shelf > * { pointer-events: auto; }
+.leafball { width: 52px; height: 52px; min-width: 48px; min-height: 48px; flex: 0 0 auto; border-radius: 50%; border: 3px solid #4a2c12; background: radial-gradient(circle at 35% 30%, #ffb35c, #e2560f 75%); color: #fff; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0; text-shadow: 0 1px 3px #4a2c12; }
+button.leafball { box-shadow: 0 4px 0 var(--ink); }
+.leafball.on { outline: 5px solid var(--gold); background: radial-gradient(circle at 35% 30%, #fff1b8, #ffc329 75%); color: var(--ink); text-shadow: none; }
+#board.hall .sendcard { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; }
+#board.hall button.sendcard { background: var(--gold); box-shadow: 0 5px 0 var(--ink); }
+#board.hall .sendcard .face { width: 44px; height: 44px; }
+#board.hall .tickets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 4px 8px; background: #fffdf4; border: 3px solid #6b4423; border-radius: 12px; color: var(--ink); font-weight: 700; font-size: 16px; }
+.tickets .face { width: 34px; height: 34px; }
+.tickets span { min-width: 32px; padding: 1px 4px; text-align: center; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font-size: 21px; }
+.tickets span.used { opacity: .35; } .tickets span.next { background: var(--gold); outline: 3px solid var(--ink); }
+#board.hall div.conecol { border-color: transparent; }
+/* yalnız basılabilen kutular düğme gibi görünür; ötekiler düz etikettir */
+#board.hall div.floortile { background: rgba(255,248,232,.82); color: var(--ink); border: 3px dashed rgba(18,50,54,.45); }
+#board.hall button.floortile { box-shadow: 0 5px 0 var(--ink); }
+/* denge tahtasında destek düğmeleri sağa kadar uzanır: denetimler onların üstünde durur */
+#world.hall:has(.stopper) #controls { bottom: 72px; }

@@ -81,6 +81,16 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 - İpucu, gereksiz atış ve koçlu iş yüzünden gelen tekrarda koç nedenini söyler. Bir turda en çok 10 iş; puan ve kalan işler sonraki tura taşınır.
 - Model sonucu (gerçek çocuk değil): 40 işte: kurulumu bilip sonucu hep “A” diyen bot yaklaşık %5, öteki kör botlar %0 ustalık alır; işlerin %30’unda yanılan oyuncunun iş sayısı ortanca / en zor onda bir: L05 12/25, L06 9/23, L07 8/17.
 
+## L08–L10 salon sahneleri: üçer fikir ve seçilen (27 Aralık 2026)
+
+| Seviye | Fikirler | Seçilen ve nedeni |
+|---|---|---|
+| L08 nokta grafiği, tepe değer, açıklık | (1) **Top kuleleri:** her serinin topu o sayının konisinin üstüne dizilir; en yüksek kuleye taç, iki uçtaki koniye ip. (2) Tribün koltukları: her seri bir seyirciyi o sayının sırasına oturtur. (3) Sayı kapıları: oyuncu her seri için kapıdan top geçirir, kapıdaki sayaç döner. | (1). Kule zaten nokta grafiğidir; asma, tepe değer, açıklık ve kurala göre oyuncu seçme görevlerinin hepsi aynı nesneyle yapılır. (2) seyirciyi sayıyla karıştırır, (3) dağılımın biçimini göstermez. |
+| L09 kök-yaprak, ortanca, tepe değer, açıklık | (1) **Top rafı:** raf gözü onlar basamağı, göze konan topun üstündeki sayı birler basamağı. (2) Soyunma dolapları: forma numarası dolaba asılır. (3) Skor merdiveni: oyuncu basamaklara kart dizer. | (1). Boş göz, tek basamaklı sayı ve tekrar eden yaprak gözle görülür; ortanca ve uçlar rafta toplara dokunarak işaretlenir. (2) sayıyı kimlik gibi gösterir, (3) kökü saklar. |
+| L10 ortalama = denge | (1) **Tahterevalli:** toplar sayı cetvelindeki yerlerinde, destek kamasını çocuk koyar. (2) İki sepetli terazi: toplar kefelere paylaştırılır. (3) Halat çekme: her veri bir oyuncu, düğümün yeri ortalama. | (1). Uzaklık doğrudan tahtada okunur; destek koyma, eksik top koyma ve ortalaması büyük olanı seçme aynı düzenekle olur. (2) uzaklığı göstermez, (3) kalabalık olur. |
+
+Her seviyenin işi ve sonucu ayrıdır: L08 toplar atıcıdan kuleye uçar, L09 toplar raf gözüne yerleşir, L10 tahta dengede kalır ya da devrilir ve toplar yuvarlanır. Doğruda oyuncu zıplar, koç sevinir, seyirci ayağa kalkar ve tabeladaki sonuç yanar; yanlışta kuleler ya da raf sallanır, tahta devrilir, koç başını tutar ve nedeni söylenir.
+
 ## Farklı görev ve tekrar görevi (dürüst sayım)
 
 Kural (`docs/GOREV_HEDEFI.md` “Tekrar kuralı”): tekrar yalnız aynı bölümün içinde art arda gelir; aynı sorunun kopyası değildir; atlama yoktur. Daha önce yazılan “122 farklı” iyimserdi: bölüm içinde gerçekten ayrı karar isteyen kurgu sayısı yapılan bölümlerde 3–5’tir, yapılmayanlarda da en çok 3 varsayıldı. Bağımsız inceleme 27 iş türünün 20’sini, bugün 44 görevi yapılmış sayıyor (tablodaki “yapılan” L05’in iki yinelemesini saymaz: 42).
@@ -157,7 +167,7 @@ Planlanan farklı iş: 27. Yapılan: 20.
 
 Kurallar `game/season.js` içindedir. Cevap sahada yapılan iştir. Yanlış işte neden açıklanır ve aynı görev yeni verilerle gelir; ceza ve süre yoktur. Yanlış yapılan görev o turda bağımsız sayılmaz; ustalık, bölüm yeni verilerle yanlışsız ve ipucusuz oynanınca verilir.
 
-**Salon görünümü:** L05 (`game/hall-view.js`) ile L06–L07 (`game/hall-day.js`) salonda oynanır; pano ya da tablo salonu örtmez. L06’nın istatistik kararı “bu plandan çıkacak veri soruya cevap verir mi?”: oyuncular yerde, her birinin ayağında top sepeti, üstte yazıcı cümlesi vardır; uygulanınca atışlar uçar ve her başın üstünde yalnız yazıcının yazdığı kadar ✔/✕ birikir. L07’nin kararı “en sık bölge hangisi (eşitlik var mı)?”: rakip zeminde atar, kayıt zeminde top yığını olarak birikir, savunmacı olarak kendi oyuncularımız bölgeye geçer ve hücum oynanır. L08–L10 henüz eski pano görünümündedir.
+**Salon görünümü:** L05 (`game/hall-view.js`) ile L06–L07 (`game/hall-day.js`) salonda oynanır; pano ya da tablo salonu örtmez. L06’nın istatistik kararı “bu plandan çıkacak veri soruya cevap verir mi?”: oyuncular yerde, her birinin ayağında top sepeti, üstte yazıcı cümlesi vardır; uygulanınca atışlar uçar ve her başın üstünde yalnız yazıcının yazdığı kadar ✔/✕ birikir. L07’nin kararı “en sık bölge hangisi (eşitlik var mı)?”: rakip zeminde atar, kayıt zeminde top yığını olarak birikir, savunmacı olarak kendi oyuncularımız bölgeye geçer ve hücum oynanır. L08–L10 salon görünümü `hall-stats.js` dosyasındadır.
 
 Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanca 5.1 d bileşenindedir (s.105); kök-yaprakta tekrar eden veri, boş yaprak ve kökten küçük veri s.108'de anılır.
 
