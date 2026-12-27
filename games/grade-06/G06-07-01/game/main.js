@@ -151,7 +151,7 @@ function world(q, b, res, k) {
   } else if (q.id === 'T2') {
     const level = id === 'low' ? 26 : id === 'empty' ? 7 : 82;
     add(h('div', { class: 'tank', style: `--level:${level}%`, 'data-level': level }, h('i', {})), actor('basil', 66, 8, 36), phone(q, ev, b));
-    dev = [27, 47, 17];
+    dev = [27, 43, 17];
   } else if (q.id === 'T3') {
     if (id === 'sit') add(figure('dede-sit', 34, 7, 56, part));
     else if (id === 'fallhome') add(figure('dede-fall', 40, 5, 46, part));
@@ -195,7 +195,7 @@ function world(q, b, res, k) {
     const pos = { over: [76, 14, 36], far: [84, 28, 24], vet: [76, 14, 36] }[id] || [44, 8, 44];
     if (id !== 'vet') add(h('div', { class: 'fence' }), at(61, 3, 'tag', t('ui.fence')));
     if (id !== 'vet') add(figure('cow', pos[0], pos[1], pos[2], part), actor('hatice', 25, 5, 46));
-    else add(figure('cow', 84, 6, 40, part), actor('vet', 24, 0, 62), at(53, 34, `screenview ${P.route ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: P.route ? 'route' : 'blank' }), h('b', {}, t(P.route ? 'vet.ok' : 'vet.no'))));
+    else add(figure('cow', 87, 6, 34, part), actor('vet', 20, 0, 62), at(56, 34, `screenview ${P.route ? 'ok' : 'none'}`, h('small', {}, t('vet.screen')), h('i', { class: P.route ? 'route' : 'blank' }), h('b', {}, t(P.route ? 'vet.ok' : 'vet.no'))));
     add(phone(q, id === 'vet' ? null : ev, b));
     follow = b.govde === 'tasma';
     dev = [91, id === 'vet' ? 52 : 4, 15];
@@ -213,12 +213,12 @@ function world(q, b, res, k) {
   if (res?.fit && res.err === 'E_GIZLI') {
     const who = q.id === 'T3' ? 'dede' : 'efe';
     if (q.id === 'T5') add(actor('efe', 70, 5, 46));
-    add(h('div', { class: 'spy', style: 'left:73%;bottom:42%' }, h('b', {}, t('ui.rec')), img(q.id === 'T3' ? 'dede' : who, '')), at(q.id === 'T5' ? 66 : 44, 66, 'say', t(`say.private.${q.id}`)), at(dev[0], dev[1] + dev[2], 'recdot'));
+    add(h('div', { class: 'spy', style: 'left:80%;bottom:40%' }, h('b', {}, t('ui.rec')), img(q.id === 'T3' ? 'dede' : who, '')), at(32, 66, 'say', t(`say.private.${q.id}`)), at(dev[0], dev[1] + dev[2], 'recdot'));
   }
   if (res?.fit && res.err === 'E_MERCEK') {
     if (b.govde === 'baslik') add(h('div', { class: 'virtual dark' }));
     else add(h('div', { class: `ghostpic ${b.cikti}`, style: b.govde === 'kutu' ? 'left:84%;bottom:30%' : 'left:28%;bottom:52%' }, img('dino', '')));
-    add(at(44, 62, 'say', t(`say.lens.${b.govde === 'baslik' ? 'baslik' : b.govde === 'kutu' ? 'kutu' : 'gozluk'}`)));
+    add(at(40, 10, 'say', t(`say.lens.${b.govde === 'baslik' ? 'baslik' : b.govde === 'kutu' ? 'kutu' : 'gozluk'}`)));
   }
   // Cihaz: takılan parçalarıyla aynen; pili bittiyse soluk ve "kapalı".
   const dead = P.dead;

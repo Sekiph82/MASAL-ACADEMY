@@ -178,7 +178,7 @@ img { -webkit-user-drag: none; }
 .sample.back { background: #ffe0d8; border-color: #d9483b; }
 .kinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; min-height: 0; }
 /* Ahşap tezgâh ve çizgili tente. */
-.kind { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 0 6px 8px; border-radius: 16px; background: linear-gradient(#0000 0 58%, #a86b3a 58% 62%, #7a4a2a 62%), #2c2150cc; box-shadow: 0 6px 0 #4a2c18; overflow: hidden; }
+.kind { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 0 6px 8px; border-radius: 16px; background: linear-gradient(#0000 0 76%, #c98a4ee6 76% 80%, #7a4a2ae6 80%), #2c215059; box-shadow: 0 6px 0 #4a2c18; overflow: hidden; }
 .sign { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 66px; margin: 0 -6px; padding: 16px 4px 6px; background: repeating-linear-gradient(90deg, #d9483b 0 24px, #fff3dc 24px 48px) top / 100% 14px no-repeat, linear-gradient(#f6c36a, #e9a04a); color: var(--ink); text-align: center; line-height: 1.1; }
 .emblem { width: auto; height: clamp(40px, 9vh, 84px); filter: drop-shadow(0 3px 3px #0006); }
 .sign b { font-size: 18px; }
@@ -197,7 +197,7 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
 
 /* direk, gece, televizyon, uymayan parça */
 .pole { position: absolute; left: 11%; bottom: 8%; width: 1.4%; height: 32%; transform: translateX(-50%); background: linear-gradient(90deg, #4b5560, #aab4c0, #4b5560); border-radius: 4px; }
-.night { position: absolute; inset: 0; background: #0a1030c4; pointer-events: none; }
+.night { position: absolute; inset: 0; background: #0a103099; pointer-events: none; }
 .night.dim { background: #20164a55; }
 .tv { position: absolute; width: 18%; aspect-ratio: 16 / 10; transform: translateX(-50%); background: #111; border: 4px solid #333; border-radius: 8px; box-shadow: 0 0 22px #6fd0ff99; }
 .tv i { position: absolute; inset: 12%; background: linear-gradient(120deg, #6fd0ff, #c59bff); animation: flick .4s steps(2) infinite; }
@@ -212,7 +212,12 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
 
 /* boyalı fuar salonu */
 .sort, .fair, .expo { background: linear-gradient(#1b123055, #1b123099), url(assets/bg-fair.webp) center / cover; border-radius: 18px; padding: 8px; }
-.devpic { width: 100%; min-height: 0; flex: 1 1 0; object-fit: cover; border-radius: 10px; }
+.devpic { min-height: 0; object-fit: cover; border-radius: 10px; }
+/* Fuar rafı: resim solda bütün görünür, yazı sağda. */
+.shelf .item { display: grid; grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 8px; }
+.shelf .item .devpic { grid-row: 1 / 3; width: 100%; height: 100%; object-fit: contain; }
+.shelf .item b { align-self: end; }
+.shelf .item small { align-self: start; }
 .gallery .devpic { flex: none; width: 108px; height: 108px; }
 
 /* ------------------------------------------------ fuar */
