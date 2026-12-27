@@ -935,7 +935,7 @@
     board.textContent = ''; controls.textContent = ''; board.className = '';
     const li = S.li;
     $('levelName').textContent = `${li + 1}/${R.LEVELS.length} · ${t(`level.${li + 1}`)}`;
-    $('progress').textContent = t('progress', { a: R.taskNumber(S), b: R.level(S).count });
+    $('progress').textContent = R.learns(S.li) ? t('progress.streak', R.streak(S)) : t('progress', { a: Math.min(S.ti + 1, R.level(S).count), b: R.level(S).count });
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
     const lower = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));
@@ -946,6 +946,11 @@
     // Boş geçiş: süre yok, çocuk düşünebilir.
     if (legal.has('listen')) btn(controls, 'listen', t('think'), 'side');
     if (legal.has('hint')) { const b = btn(controls, 'hint', t('hint'), 'side'); b.title = t('hint'); if (legal.has('listen')) b.style.marginLeft = '0'; }
+    // koçla birlikte yapılan iş: sıradaki doğru yer parlar
+    if (S.guide && !hallView?.busy()) {
+      const id = [...R.goodActions(S)][0];
+      (document.querySelector(`[data-ga-action="${id}"]`) || (id?.startsWith('note-') && document.querySelector('.bookbtn')))?.classList.add('guide');
+    }
     board.scrollTop = scroll;
     place(); draw();
     // atışlar sürerken düğmeler bekler

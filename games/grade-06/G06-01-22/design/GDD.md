@@ -74,6 +74,15 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 
 **Bugünkü gerçek sayım (26 Aralık 2026):** 165 özgün görevin **42’si** yapıldı (L01–L04: 12, L05–L10: 30 görev türü; ayrıntı tabloda), MEB **0**. Açık: 123 özgün + 15–20 MEB. Yalnız sayısı ya da tohumu değişen üretim yeni görev sayılmaz. L06 ve L07’nin salona taşınması görevleri oynanır hâle getirdi; görev sayısını artırmadı.
 
+## L05–L07 ustalık kuralı (27 Aralık 2026)
+
+- Ustalık = her iş türü yardımsız çözülmüş **ve** son işler üst üste yardımsız (L05: 5, L06 ve L07: 4). Ekranda “Üst üste a/b” yazar.
+- Yanlış ya da ipucu seriyi sıfırlar. Yanlışta koç nedeni söyler ve sıradaki iş başka bir durumdan gelir; kaçırılan tür sonra yine gelir.
+- Arka arkaya iki yanlışta bir iş koçla birlikte yapılır (sıradaki doğru yer parlar); bu iş sayılmaz.
+- İpucu, gereksiz yeniden atış ve koçla yapılan iş yüzünden tekrar gelen işte koç nedenini söyler.
+- Bir turda en çok 10 iş; seri ve kalan işler sonraki tura taşınır.
+- Birim test modeli (gerçek çocuk değil): kör oynayan botlar 40 işte en çok %2,3 ustalık alır; işlerin %30’unda yanılan oyuncunun ortanca iş sayısı L05 17, L06 12, L07 10 (%90: 41, 31, 25).
+
 ## Farklı görev ve tekrar görevi (dürüst sayım)
 
 Kural (`docs/GOREV_HEDEFI.md` “Tekrar kuralı”): tekrar yalnız aynı bölümün içinde art arda gelir; aynı sorunun kopyası değildir; atlama yoktur. Daha önce yazılan “122 farklı” iyimserdi: bölüm içinde gerçekten ayrı karar isteyen kurgu sayısı yapılan bölümlerde 3–5’tir, yapılmayanlarda da en çok 3 varsayıldı. Bağımsız inceleme 27 iş türünün 20’sini, bugün 44 görevi yapılmış sayıyor (tablodaki “yapılan” L05’in iki yinelemesini saymaz: 42).
