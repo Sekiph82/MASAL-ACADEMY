@@ -289,7 +289,7 @@ export function create({ canvas, reduced, fast }) {
       ring.position.set(p.x, p.y + 0.14, p.z);
       yardG.add(ring); c.rings.set(s.id, ring);
       // yeri kullanılamaz yapan şey görünür
-      if (s.block === 'yol') { const road = W.add(yardG, new THREE.PlaneGeometry(3.4, 1.5), W.mat('#b9925c'), p.x, 0.082, p.z + 0.2, false); road.rotation.x = -Math.PI / 2; yardG.add(W.cart(p.x + (p.x > 0 ? 0.9 : -0.9), p.z + 0.9, p.x > 0 ? 0.3 : Math.PI - 0.3)); }
+      if (s.block === 'yol') { const road = W.add(yardG, new THREE.PlaneGeometry(3.4, 1.5), W.mat('#b9925c'), p.x, 0.082, p.z + 0.2, false); road.rotation.x = -Math.PI / 2; yardG.add(W.cart(p.x + (p.x > 0 ? 0.9 : -0.9), p.z + 0.9, p.x > 0 ? 0.3 : Math.PI - 0.3), W.sign('yol', p.x + (p.x > 0 ? 1.85 : -1.85), p.z - 0.2)); }
       if (s.block === 'onarim') { const tarp = W.add(yardG, W.rbox(1.5, 0.08, 1.2, 0.03), W.mat('#3f86d9'), p.x - 0.6, p.y + 0.08, p.z + 0.15); tarp.rotation.x = s.flat ? 0 : 35 * deg; yardG.add(W.ladder(p.x - 1.5, 0.75, 2.9)); }
       if (s.block === 'merdiven') yardG.add(W.ladder(p.x + 0.9, 0.75, 3.0));
     }
@@ -365,7 +365,8 @@ export function create({ canvas, reduced, fast }) {
       if (who === 'elif' || who === 'hasan') { const l = W.lantern(); l.position.set(x + 1.0, 0, z + 2.2); yardG.add(l); const lp = pool(x + 1.0, z + 2.5, 2.0); yardG.add(lp); c.lamps.push({ g: l, pool: lp, on: false }); }
       const dev = who === 'fatma' ? 'isitici' : who === 'kemal' ? 'ocak' : 'panel';
       const d = makeDevice(dev, false); d.scale.setScalar(0.8); d.position.set(x + (who === 'kemal' ? 1.2 : 1.4), 0, z + (who === 'fatma' ? 0.7 : who === 'kemal' ? 2.3 : 0.9)); yardG.add(d);
-      if (who === 'elif' || who === 'hasan' || who === 'selin') { const b = W.battery(); b.position.set(x + 2.3, 0, z + 1.8); yardG.add(b); b.userData.leds.forEach((l) => { l.material.emissiveIntensity = 1.2; }); }
+      if (who === 'elif' || who === 'hasan') { const b = W.battery(); // Selin'in dersliği aküsüz (T5)
+        b.position.set(x + 2.3, 0, z + 1.8); yardG.add(b); b.userData.leds.forEach((l) => { l.material.emissiveIntensity = 1.2; }); }
       if (who === 'kemal') { const tb = W.table(); tb.position.set(x + 0.9, 0, z + 1.0); tb.scale.setScalar(0.8); yardG.add(tb); }
     });
     c.person = { g: new THREE.Group(), body: new THREE.Mesh(), mat: new THREE.MeshBasicMaterial(), x: 0, z: 0, height: 2, act() {} };
@@ -406,6 +407,7 @@ export function create({ canvas, reduced, fast }) {
   function place(job, b) {
     const spot = job.spots.find((s) => s.id === b.spot);
     const key = `${b.dev}@${b.spot}:${b.aku}:${b.dir}`;
+    if (spot?.block === 'onarim') b = { ...b, dev: null, aku: false }; // onarımdaki çatıya düzenek konmaz
     if (placed && placed.key === key && placed.yard === yardG) return;
     if (placed && placed.yard === yardG) for (const o of placed.objects) yardG.remove(o);
     placed = null; cur.devices = []; cur.steamDev = null;

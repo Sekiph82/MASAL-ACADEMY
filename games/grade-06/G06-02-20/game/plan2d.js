@@ -119,7 +119,8 @@ export function create({ canvas }) {
     if (job.yard === 'final') {
       [['fatma', -6.4, 'isitici'], ['elif', -3.2, 'panel'], ['kemal', 0, 'ocak'], ['selin', 3.2, 'panel'], ['hasan', 6.4, 'panel']].forEach(([who, x, dev]) => {
         rect(x - 1.2, -4.2, x + 1.2, -2.4, '#e4663a', '#7c3a20'); rect(x - 0.7, -2.9, x - 0.2, -2.45, '#ffd45c'); rect(x + 0.2, -2.9, x + 0.7, -2.45, '#ffd45c');
-        lamp(x, -1.5, true); device(dev, x, -0.3, 0.8);
+        device(dev, x, -0.3, 0.8);
+        if (who === 'elif' || who === 'hasan') { lamp(x + 0.8, -1.2, true); device('aku', x - 0.9, 0.4); }
         const i = face(who, 'ok');
         if (i.complete && i.naturalWidth) { const ph = 2.2 * k, pw = ph * i.naturalWidth / i.naturalHeight; q.drawImage(i, X(x) - pw / 2, Z(2.2) - ph, pw, ph); }
       });
@@ -128,7 +129,7 @@ export function create({ canvas }) {
     }
     // kurulan düzenek
     const spot = build && job.spots.find((s) => s.id === build.spot);
-    if (spot) {
+    if (spot && spot.block !== 'onarim') {
       if (build.dev) device(build.dev, spot.p[0], spot.p[2], spot.roof ? 0.85 : 1);
       if (build.aku) device('aku', spot.p[0] + (spot.p[0] > 0 ? -1.2 : 1.2), spot.p[2] + 0.6);
     }

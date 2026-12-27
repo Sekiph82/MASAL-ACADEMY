@@ -279,7 +279,7 @@ function paint(mode) {
   else if (mode === 'watched') setTime(20);
   else if (mode === 'intro') setTime(9.5);
   else setTime(mode === 'watch' ? 9 : shadowHour);
-  view.mood(mode === 'done' || mode === 'rest' ? null : idea ? (mode === 'said' ? 'happy' : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
+  view.mood(mode === 'done' || mode === 'rest' ? null : idea ? (mode === 'said' ? (works ? 'happy' : 'still') : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
 
   if (mode === 'build') {
     for (const s of q.spots) {
