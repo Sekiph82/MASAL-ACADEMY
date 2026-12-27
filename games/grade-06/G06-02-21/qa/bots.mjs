@@ -39,7 +39,7 @@ for (const [name, bot] of Object.entries(BOTS)) {
       const id = bot(S, ids, rnd, acted, last);
       last = id;
       R.apply(S, { id });
-      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|pick|spot|guess)-/.test(id));
+      acted = S.step === 'build' && (R.task(S).kind === 'end' ? /^(pos|guess)-/.test(id) : /^(len|spool|put|pos|pick|spot|guess|try|ans|seg|part|post|coil)-/.test(id));
     }
     const main = S.records.filter((r) => r.id[0] === 'T').slice(0, 8);
     main.forEach((r, i) => { if (r.clean) clean[i]++; });
@@ -90,4 +90,37 @@ for (const [label, known] of [['hiçbirini', []], ['yalnız boyu', ['len']], ['y
     pass += R.examTasks(seed, 0).every((q) => ['m', 't', 'len'].every((k) => q.fixed?.prop === k || (known.includes(k) ? true : q.order[k][Math.floor(rnd() * 3)] === R.BEST[q.goal][k]))) ? 1 : 0;
   }
   console.log(`sınav, ${label} bilen: ${(100 * pass / M).toFixed(1)}%`);
+}
+
+// "Hep en uzun" ve "hep en kalın" alışkanlığı: her işte seçilebilen en uzun ya da en kalın tel. İlk seferde tutma oranı.
+{
+  const AREA = R.AREA, M = 600, jobs = ['T1', 'T2', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3', 'M1', 'M2', 'M3'];
+  const spool = (id) => R.spool(id);
+  const top = (list, score) => list.map((x, i) => [score(x), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0][1];
+  const habit = (by, S) => {
+    const q = R.task(S), size = (w) => (by === 'len' ? w.len ?? 0 : AREA[w.t]);
+    if (q.kind === 'len') return [`len-${R.holes(q)[top(R.holes(q), (n) => R.holeLen(q, n))]}`];
+    if (q.kind === 'spool') return [`spool-${top(q.rack, (id) => (by === 'len' ? 0 : AREA[spool(id).t]))}`];
+    if (q.kind === 'order') { const o = q.rack.slice().sort((a, b) => size({ ...q.items[b], t: spool(q.items[b].wire).t }) - size({ ...q.items[a], t: spool(q.items[a].wire).t })); return o.map((i) => `put-${q.rack.indexOf(i)}`); }
+    if (q.kind === 'exam') return ['m', 't', 'len'].filter((k) => q.fixed?.prop !== k).map((k) => `pick-${k}-${k === 'm' ? 0 : top(q.order[k], (v) => (k === 't' ? AREA[v] : v))}`);
+    if (q.kind === 'end') return ['end-a', 'pos-' + R.startPegs(q)[0]];
+    if (q.kind === 'rheo') return ['pos-8'];
+    if (q.kind === 'hid') return [`try-${top(q.rack, size)}`, `ans-${q.hide === 'm' ? 0 : top(q.answers, (v) => (q.hide === 't' ? AREA[v] : v))}`];
+    if (q.kind === 'seg') return [`seg-${top(q.segs, size)}`, `part-${top(q.rack, size)}`];
+    return ['post-a', 'post-b', `coil-${top(q.coils, (id) => AREA[spool(id).t])}`];
+  };
+  for (const [label, by] of [['hep en uzun', 'len'], ['hep en kalın', 't']]) {
+    const out = [];
+    for (const id of jobs) {
+      let win = 0;
+      for (let seed = 1; seed <= M; seed++) {
+        const S = R.init(seed);
+        while (R.task(S).id !== id || S.step === 'rest') R.apply(S, { id: [...R.goodActions(S)][0] });
+        for (const a of habit(by, S)) R.apply(S, { id: a });
+        if (R.judge(S).ok) win++;
+      }
+      out.push(`${id} ${(100 * win / M).toFixed(0)}%`);
+    }
+    console.log(`${label}: ${out.join('  ')}`);
+  }
 }

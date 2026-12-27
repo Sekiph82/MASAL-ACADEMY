@@ -1,46 +1,57 @@
-# Devre Mühendisi: bölüm listesi
+# Devre Mühendisi: bölüm planı (2026-12-27)
 
-"Karar" sütunu **çocuğun yeni bir şey diye hissedeceği** karar sayısıdır. Sayısı, yönü, komşusu ya da sorulan makarası değişen iş yeni sayılmaz; aynı düşünmeyi isteyen bölümler birleştirildi. Yalnız L01 yapıldı.
+Sayım kuralı: **farklı görev** = çocuğun başka bir şey düşünmesini isteyen iş (yalnız sayısı, yeri ya da sırası değişen iş sayılmaz). **Tekrar** = aynı düşünme, yeni durum. Sekiz işlik vardiya ayrıca sayılır: T1–T8'de eşitleme ile kalınlık seçme ve iki reosta işi aynı düşünmeye yakın olduğu için 7.
 
-| # | Bölüm | İş | Yeni karar |
-|---|---|---|---|
-| 1 | Akşam vardiyası (yapıldı, 8 iş) | Boyla ayarlama (reosta eşleme de aynı düşünme), kalınlık seçme, adil yarış, cins seçme, telafi, reosta ucu + başlangıç, üç teli sıralama | 7 |
-| 2 | Metal rafı ve koridor | Cinslerin sırasını deneyle çıkar; boyu başka bir odada uygula | 2 |
-| 3 | Kedinin karıştırdığı deney | Adil olmayan düzeneği bul, tek makarayla düzelt | 2 |
-| 4 | Deneyi sen kur | Boy ya da kalınlık için: neyi değiştirecek, neyi sabit tutacak, neyi gözleyecek | 2 |
-| 5 | Ne değişti? | Önce/sonra tezgâhında değişen özelliği bul | 3 |
-| 6 | Biten makara | Kalınlık ya da cins değiştiyse boyla telafi et | 2 |
-| 7 | Bilinemez mi? | İki özellik ters yönde etki ediyorsa tahminin neden yetmediğini gör, deney iste | 2 |
-| 8 | İlk reosta | Reostayı devreye kendin bağla: hangi iki bağlantı ışığı değiştirir | 3 |
-| 9 | Kendi reostan | İstenen ışık aralığı için tel cinsi ve kalınlığı seç | 2 |
-| 10 | Düğmeler | Ses, ısı ve perde düğmesini reosta olarak tanı | 1 |
-| 11 | Festival | Üç müşteriye tek raftaki makaraları paylaştır | 2 |
-| 12 | Karanlık arıza | Zincirdeki yanlış teli bul, gerekçesini seç | 2 |
-| 13 | Usta vardiyası (bağımsız) | İpucusuz karışık işler; önceki karar türlerinin yeni durumları | 0 |
+## Bugün yapılan (oyunda)
 
-**Dürüst sayı: yaklaşık 30 farklı karar** (cömert sayımla 40). Önceki "73" abartılıydı: eşitleme/telafi bölümleri, adil deney bölümleri ve reosta eşleme birden çok kez sayılmıştı. Bu kazanım çifti üç özellik ve bir reostadan oluşuyor; hedefe ancak tekrarla ulaşılır. MEB sorusu: 0.
-
-## Tekrar önerisi (yapılmadı; incelemeden önce tekrar görevi kurulmayacak)
-
-Kural (`docs/GOREV_HEDEFI.md`, "Tekrar kuralı"): tekrar yalnız kendi bölümünün içinde, öğrettiği işin hemen arkasından gelir; aynı soru olmaz; yardım azalır; **her çocuk hepsini çözer, atlama yok**.
-
-| # | Bölüm | Farklı görev | Tekrar görevi | Tekrarda ne değişir |
+| # | Bölüm | Eylem | Farklı | Tekrar (en az) |
 |---|---|---|---|---|
-| 1 | Akşam vardiyası | 7 | 28 | sabit kıskacın yeri, raf sırası, parlak/loş yönü, örnek boy, reosta ucu |
-| 2 | Metal rafı ve koridor | 2 | 10 | cins çifti, boy, oda |
-| 3 | Kedinin karıştırdığı deney | 2 | 10 | bozulan özellik, bozulan lamba |
-| 4 | Deneyi sen kur | 2 | 10 | incelenen özellik, raftaki makaralar |
-| 5 | Ne değişti? | 3 | 12 | değişen özellik ve yönü |
-| 6 | Biten makara | 2 | 10 | biten makara, istenen ışık |
-| 7 | Bilinemez mi? | 2 | 8 | ters etki eden özellik çifti |
-| 8 | İlk reosta | 3 | 12 | bağlantı yerleri, sargının yönü |
-| 9 | Kendi reostan | 2 | 8 | istenen ışık aralığı |
-| 10 | Düğmeler | 1 | 2 | ses, ısı, perde (yalnız üç gerçek örnek var) |
-| 11 | Festival | 2 | 8 | müşteri istekleri, raf |
-| 12 | Karanlık arıza | 2 | 8 | yanlış telin yeri |
-| 13 | Usta vardiyası | 0 | 9 | bölüm değil **değerlendirme** sayılmalı: öğrenilen bölümleri karıştırır, tekrar kuralıyla ancak böyle bağdaşır |
-| | **Toplam** | **30** | **135** (126 bölüm içi + 9 değerlendirme) | |
+| 0 | Karanlık Şehir (5. sınıf hatırlatması) | arıza onarma | 5 (sayım dışı) | 0 |
+| 1 | Akşam vardiyası | boy, kalınlık, cins, telafi, reosta ucu, sıralama | 7 | 0 (yanlışta 1 tur) |
+| — | Usta sınavı (değerlendirme) | üç özelliği birlikte seçme | 3 (ayrı) | — |
+| 2 | Kapalı kutu | gizli teli deneyle bulma ve kanıtlama | 3 | 1 |
+| 3 | Loş cadde | arızalı parçayı bulup değiştirme | 3 | 1 |
+| 4 | Müzik büfesi | reostayı kendin bağlama, sargı seçme | 4 | 0 |
+| | **Toplam (6. sınıf)** | | **17** | **2**; yanlış yapan bölüm içinde yenilerini oynar |
 
-Toplam 165 özgün görev; 180 için kalan 15 izinli MEB sorusudur, bugün 0. Açılıştaki "Karanlık Şehir" (5 iş, 5. sınıf hatırlatması, atlanmaz) yapıldı ve bu sayıların dışındadır. Dürüst uyarı: 135 tekrar, farklı görevin dört buçuk katıdır ve atlama olmadığı için oyun uzar ve sıkabilir; 100–120 görevde durmak da savunulabilir. Sayı sahibin kararıdır.
+## Tekrar kuralı (2–4. bölümlerde uygulandı)
+Bölümün ilk işi gösterimli, ikincisi hatırlatmalı, sonrakiler yardımsızdır. En az dört iş vardır; yardımsız ve ilk denemede çözülen bir iş yoksa aynı bölümde yeni durum gelir (iki kez takılınca araya bir hatırlatmalı iş). Atlama yoktur. Her on işte bir durak vardır. 1. bölümde henüz uygulanmadı.
 
-MEB sorusu metni, görseli ve PDF'i depoya kopyalanmaz. Özgün işler MEB sorusu diye etiketlenmez.
+## Planlanan (21 bölüm; 1. bölüm üçe ayrılır, hiçbir oturum on işi geçmez)
+
+| # | Bölüm | Eylem | Farklı | Tekrar |
+|---|---|---|---|---|
+| 0 | Karanlık Şehir | yapıldı (sayım dışı) | (5) | — |
+| 1 | Boy ve kalınlık | ayarla, seç, eşitle (T1, T2, T5) | 3 | 5 |
+| 2 | Cins ve adil yarış | T3, T4 | 2 | 6 |
+| 3 | Reosta ucu ve sıralama | T6–T8 | 3 | 5 |
+| 4 | Kapalı kutu | yapıldı | 3 | 5 |
+| 5 | Loş cadde | yapıldı | 3 | 5 |
+| 6 | Müzik büfesi | yapıldı | 4 | 4 |
+| 7 | Ölçüm defteri | küçük tablodan teli seçme | 3 | 5 |
+| 8 | Sütun grafiği | grafikten hangi tel olduğunu okuma | 3 | 5 |
+| 9 | Grafiği sen çiz | ölçtüğünü sütunlara yerleştirme | 3 | 5 |
+| 10 | Deneyi tasarla | neyi değiştireceğini, neyi sabit tutacağını seçme | 3 | 5 |
+| 11 | Kedinin karıştırdığı deney | adil olmayan düzeneği düzeltme | 3 | 5 |
+| 12 | Tost makinesi | gövde teli ile ısıtıcı teli seçme (öğretmen onayı gerekir: ısı program dışına taşmamalı) | 2 | 5 |
+| 13 | Biten makara | başka bir özellikle telafi | 3 | 5 |
+| 14 | Bilinemez mi? | ters etki eden iki özellik için deney isteme | 2 | 6 |
+| 15 | Evdeki düğmeler | gerçek araçta reostayı tanıma | 3 | 4 |
+| 16 | Tiyatro ışığı | istenen aralığa göre sargı teli ve boyu | 3 | 5 |
+| 17 | Kısılmayan lamba | reostalı devrede bağlantı arızası | 3 | 5 |
+| 18 | Festival | tek raftaki makaraları üç işe paylaştırma | 3 | 5 |
+| 19 | Neden? | iki direği karşılaştırıp gerekçe seçme | 3 | 5 |
+| 20 | Usta vardiyası (değerlendirme) | karışık, yardımsız | 3 | 5 |
+| | **Toplam** | | **58** | **100** |
+
+58 farklı + 100 tekrar = 158; usta sınavının 3 işi ve 17 MEB sorusuyla **178**. Planlanan bölümler henüz yazılmadı; "farklı" sayıları tahmindir.
+
+## MEB soruları (yerel kaynakta bulunan; metin ve görsel depoya girmez, bağlanmadı)
+
+Fen 6, ODSGM beceri temelli, `6_fen_7` (cevap dizinden): soru/sayfa/cevap — 9/5/D, 10/6/D, 12/7/B, 13/8/C, 14/8/C, 15/9/A, 16/10/D, 17/11/A, 18/11/A.
+
+Kazanım kavrama testi 31 (yayımlanmış anahtar yerelde yok; cevaplar benim çözümüm, onay bekler): 1/1/C, 2/1/B, 4/1/B, 5/1/B, 6/1/A, 7/2/C, 8/2/A, 10/2/D, 12/2/A.
+
+Kazanım kavrama testi 32 (aynı koşul): 1/1/D, 4/1/D, 5/2/B, 7/2/D.
+
+Toplam 22 direnç sorusu. **Ayarlanabilir direnç (reosta) sorusu bulunamadı.** Elenenler: `6_fen_7` 11 (renk bandı) ve 19 (akım–ısı). Ölçü aleti (31/8) ve "doğru/ters orantı" anlatımı (7/10) bağlanmadan önce öğretmen bakmalı.

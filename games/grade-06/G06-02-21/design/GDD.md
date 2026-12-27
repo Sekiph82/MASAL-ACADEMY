@@ -1,6 +1,6 @@
 # Devre Mühendisi (G06-02-21): kısa oyun tasarımı
 
-Çıktılar: **FB.6.6.2** (`G6-FEN-31`) ampul parlaklığını etkileyen değişkenler; **FB.6.6.3** (`G6-FEN-32`) ayarlanabilir direnç. Resmî program s.138-140, 2026-12-26'da okundu. Programın sınırı: matematiksel bağlantıya ve Ohm Yasası'na girilmez. Durum: tek oynanabilir bölüm. Öğretmen onayı ve öğrenci denemesi yok.
+Çıktılar: **FB.6.6.2** (`G6-FEN-31`) ampul parlaklığını etkileyen değişkenler; **FB.6.6.3** (`G6-FEN-32`) ayarlanabilir direnç. Resmî program s.138-140, 2026-12-26'da okundu. Programın sınırı: matematiksel bağlantıya ve Ohm Yasası'na girilmez. Durum: akşam vardiyası ve ikinci sokağın üç bölümü oynanabilir. Öğretmen onayı ve öğrenci denemesi yok.
 
 ## Dünya ve rol
 Mahallenin akşam atölyesinde nöbetçi devre mühendisisin. Her iş bir komşunun lambası: uyuyamayan bebek, gölge oyuncusu, fırıncı, balıkçı. Üstte lambanın aydınlattığı oda, altta tezgâh, sağda deney defteri. Atölyenin kedisi işi yorumlar.
@@ -27,6 +27,13 @@ Sahip kararı: Karanlık Şehir (02-20) bu oyunun kısa giriş bölümüdür. Pi
 - "Direnç" sözcüğü, çocuk yüklerin (sarı noktalar) uzun telde yavaşladığını gördükten sonra defterde tanımlanır.
 - Her biten iş üst şeritteki sokakta bir pencere yakar; vardiya sonunda sekiz pencere sırayla yanan akşam sokağı görünür.
 
+## İkinci sokak: üç bölüm (2026-12-27)
+- **Kapalı kutu (antikacı):** kutudaki telin bir özelliği saklı (cins, kalınlık ya da boy). Çocuk raftan makara takar, iki lambayı karşılaştırır, cevabı seçip kutuyu açar. Doğru cevap ancak adil bir deneyle kanıtlanmışsa sayılır. Kutu açılınca antikacının vitrini yanar.
+- **Loş cadde (direkler):** dört parçalı tek hat; bir parça tek özellikte farklı ve direği loşlaştırıyor, biri zararsız biçimde farklı. Parça ve yedek tel seçilir. Onarılınca üç direk yanar.
+- **Müzik büfesi:** reostanın üç bağlantısından ikisi ve sargı teli seçilir; sürgü kayarken radyonun sesi ya da lambanın ışığı değişir. Büfe aydınlanır.
+- Bölüm içi tekrar: ilk iş gösterimli, ikincisi hatırlatmalı, sonrakiler yardımsız; yardımsız bir iş ilk denemede çözülene kadar yeni durum gelir. Atlama yok. Sayılar `BOLUM_PLANI.md`.
+- Çizim `game/lab.js`, sokak görseli `street2-night/lit`.
+
 ## Yanlışlar ve dünyanın cevabı
 | Kod | Yanlış | Görünen |
 |---|---|---|
@@ -41,6 +48,9 @@ Sahip kararı: Karanlık Şehir (02-20) bu oyunun kısa giriş bölümüdür. Pi
 | E_COMP | Telafi tutmadı | Eski lamba ile yenisi yan yana farklı yanar |
 | E_END | Reostanın ters ucu | Gün batacakken güneş doğar |
 | E_RHEO | Sürgü yanlış yerde | Ay ışığı örneğinden farklı |
+| E_KANIT / E_GIZLI | Kutu cevabı kanıtsız ya da yanlış | Kutu açılmaz; hangi ışığın beklendiği söylenir |
+| E_YER / E_PARCA | Yanlış parça ya da dirençli yedek | Direk loş kalır |
+| E_SLIDE / E_TERS / E_ARALIK | İki uç, ters uç ya da yanlış sargı | Sürgü işe yaramaz, ters ya da az/çok değiştirir |
 | E_ORDER | Sıralama tutmadı | Direkler yanar; sırası bozuk iki tel arasındaki fark söylenir |
 
 ## Fizik ve model

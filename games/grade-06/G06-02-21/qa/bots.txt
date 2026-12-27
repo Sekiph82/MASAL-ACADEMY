@@ -1,15 +1,15 @@
-rastgele     iş başına temiz: T1 24%  T2 24%  T3 5%  T4 23%  T5 25%  T6 16%  T7 1%  T8 18% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 19% K2 20% K3 21% K4 39% K5 33%
-tekDokunus   iş başına temiz: T1 26%  T2 25%  T3 5%  T4 24%  T5 25%  T6 17%  T7 1%  T8 17% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 20% K2 20% K3 21% K4 41% K5 34%
-hepIlk       iş başına temiz: T1 25%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 2000/2000 | hatırlatma temiz: K1 50% K2 0% K3 0% K4 50% K5 38%
-1. iş, hep 0. delik: 33% (1500 tohum)
-1. iş, hep 1. delik: 25% (2000 tohum)
-1. iş, hep 2. delik: 33% (1500 tohum)
-1. iş, hep 3. delik: 25% (2000 tohum)
+rastgele     iş başına temiz: T1 24%  T2 26%  T3 5%  T4 23%  T5 25%  T6 17%  T7 1%  T8 18% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 1559/2000 | hatırlatma temiz: K1 22% K2 19% K3 20% K4 29% K5 32%
+tekDokunus   iş başına temiz: T1 23%  T2 25%  T3 4%  T4 25%  T5 24%  T6 17%  T7 1%  T8 17% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 1993/2000 | hatırlatma temiz: K1 19% K2 19% K3 19% K4 28% K5 33%
+hepIlk       iş başına temiz: T1 0%  T2 25%  T3 0%  T4 25%  T5 25%  T6 25%  T7 0%  T8 19% | 8/8 0.00% | ustalık ilk sınavda 0.00%, tekrarla 0.00% | biten 0/2000 | hatırlatma temiz: K1 25% K2 0% K3 16% K4 26% K5 34%
+1. iş, hep 0. delik: 0% (1333 tohum)
+1. iş, hep 1. delik: 0% (2000 tohum)
+1. iş, hep 2. delik: 50% (1334 tohum)
+1. iş, hep 3. delik: 33% (2000 tohum)
 1. iş, hep 4. delik: 0% (2000 tohum)
-1. iş, hep 5. delik: 25% (2000 tohum)
-1. iş, hep 6. delik: 33% (1500 tohum)
-1. iş, hep 7. delik: 25% (2000 tohum)
-1. iş, hep 8. delik: 33% (1500 tohum)
+1. iş, hep 5. delik: 33% (2000 tohum)
+1. iş, hep 6. delik: 33% (2000 tohum)
+1. iş, hep 7. delik: 33% (2000 tohum)
+1. iş, hep 8. delik: 50% (1333 tohum)
 5. iş, hep nikel ckalin: 25% (2000 tohum)
 5. iş, hep nikel kalin: 25% (2000 tohum)
 5. iş, hep nikel ince: 25% (2000 tohum)
@@ -24,3 +24,5 @@ sınav, yalnız cinsi bilen: 0.3%
 sınav, boy+kalınlık bilen: 6.0%
 sınav, boy+cins bilen: 5.9%
 sınav, kalınlık+cins bilen: 6.3%
+hep en uzun: T1 33%  T2 25%  T4 25%  T5 25%  T6 25%  T7 0%  T8 23%  E1 0%  E3 8%  B1 11%  B2 11%  B3 9%  C1 8%  C2 5%  C3 6%  M1 0%  M2 0%  M3 0%
+hep en kalın: T1 33%  T2 0%  T4 0%  T5 25%  T6 25%  T7 0%  T8 23%  E1 0%  E3 8%  B1 6%  B2 6%  B3 6%  C1 5%  C2 7%  C3 4%  M1 0%  M2 0%  M3 0%

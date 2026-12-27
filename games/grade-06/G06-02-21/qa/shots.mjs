@@ -1,5 +1,5 @@
-// Gerçek dokunuş ve sürüklemeyle oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum] [boyut] [K|T|E]  (sira.sh browser ile)
-// Üçüncü değer verilirse yalnız o oturum oynanır (K bölüm, T sekiz iş, E sınav): her koşu iki dakikanın altında kalır.
+// Gerçek dokunuş ve sürüklemeyle oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum] [boyut] [K|T|E|B|C|M]  (sira.sh browser ile)
+// Üçüncü değer verilirse yalnız o oturum oynanır (K bölüm, T sekiz iş, E sınav, B kapalı kutu, C loş cadde, M müzik büfesi): her koşu iki dakikanın altında kalır.
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -68,14 +68,15 @@ try {
     const part = process.argv[4];
     if (part) await page.evaluate(async (part) => {
       const R = window.GAME_RULES, G = window.__GA__;
-      const at = () => { const S = G.state(); return S.tasks[S.ti].id[0] === part && S.step === 'build'; };
+      const at = () => { const S = G.state(); return S.tasks[S.ti].id[0] === part && (S.step === 'build' || S.step === 'rest'); };
       while (!at() && !G.state().done) { G.step([...R.goodActions(G.state())][0]); await Promise.resolve(); }
     }, part);
     while (!(await st()).done && n++ < 40) {
       const s = await st();
+      if (part && 'BCM'.includes(part) && s.id[0] !== part) break;
       if (s.step === 'rest') {
         await check(`durak-${s.id}`); await shot(`durak-${s.id}`);
-        if (part) break;
+        if (part && s.id[0] !== part) break;
         await tap('resume');
         continue;
       }
@@ -92,6 +93,38 @@ try {
           assert.deepEqual(await page.evaluate(() => [document.querySelector('.lamp.main').classList.contains('on'), document.querySelectorAll('#wires .current').length, document.querySelectorAll('#bench .used').length]), [false, 0, 0], `${k} sürüklerken devre tutarsız`);
           await check(`${k} sürüklerken`); await shot(`${k}-surukle`);
         });
+      }
+      // İkinci sokak: ilk iki işte bilerek yanlış, sonra doğrusu; bir kez de parmakla sürükleyerek.
+      if (['hid', 'seg', 'knob'].includes(s.kind)) {
+        if (s.id.endsWith('1') || s.id.endsWith('2')) {
+          const wrong = await page.evaluate(() => {
+            const S = window.__GA__.state(), q = S.tasks[S.ti];
+            if (q.kind === 'seg') return ['seg-' + ((q.bad + 1) % 4), 'part-0'];
+            if (q.kind === 'knob') return ['post-a', 'post-b', 'coil-0'];
+            const at = q.rack.findIndex((w) => ['m', 't', 'len'].every((k) => w[k] === q.box[k]));
+            const other = q.rack.findIndex((w, i) => i !== at && ['m', 't', 'len'].every((k) => k === q.hide || w[k] === q.box[k]));
+            return ['try-' + other, 'ans-' + q.answers.indexOf(q.rack[other][q.hide])];
+          });
+          if (s.kind !== 'knob') {
+            const from = await page.locator(`[data-ga-action="${s.kind === 'hid' ? wrong[0] : wrong[1]}"]`).boundingBox();
+            if (s.kind === 'seg') await tap(wrong[0]);
+            const to = await page.locator(s.kind === 'hid' ? '#bench .next-slot' : `[data-ga-action="${wrong[0]}"]`).boundingBox();
+            await dragTo(from.x + from.width / 2, from.y + from.height / 2, to.x + to.width / 2, to.y + to.height / 2);
+            assert.ok(await page.evaluate(() => { const c = window.__GA__.state().cfg; return c.tried.length || c.part !== null; }), `${k} sürükleme almadı`);
+            if (s.kind === 'hid') await tap(wrong[1]);
+          } else for (const id of wrong) await tap(id);
+          await check(`${k} kurulu`); await shot(`${k}-kurulu`);
+          await tap('switch');
+          await page.waitForTimeout(2300); await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
+          await tap('fix');
+        }
+        for (let i = 0; i < 8 && (await good()) !== 'switch'; i++) await tap(await good());
+        await check(`${k} hazır`); await shot(`${k}-hazir`);
+        await tap('switch');
+        assert.equal(await page.evaluate(() => window.__GA__.state().res.ok), true, `${k} doğru yol tutmadı`);
+        await page.waitForTimeout(2300); await check(`${k} doğru`); await shot(`${k}-3-dogru`);
+        await tap('next');
+        continue;
       }
       // Hatırlatma: her arızada önce yanlış yer, sonra doğrusu.
       if (s.kind === 'dark') {
@@ -190,7 +223,7 @@ try {
       await check(`${k} doğru`); await shot(`${k}-3-dogru`);
       await tap('next');
     }
-    if (part && part !== 'E') { assert.deepEqual(errors, []); console.log(name, part, 'tamam'); await ctx.close(); continue; }
+    if (part && part !== 'M') { assert.deepEqual(errors, []); console.log(name, part, 'tamam'); await ctx.close(); continue; }
     await page.waitForTimeout(5200); await check('son'); await shot('son');
     assert.equal((await st()).done, true);
     assert.ok((await page.evaluate(() => window.__sounds)) > silentBefore, 'ses açıkken bip yok');

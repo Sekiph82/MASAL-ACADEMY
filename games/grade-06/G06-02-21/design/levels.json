@@ -19,6 +19,56 @@
       ],
       "goal": "Sekiz akşam işinde lambaları istenen ışığa getir.",
       "minutes": 8
+    },
+    {
+      "id": "L02",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6"
+      ],
+      "newConcepts": [
+        "kanıt"
+      ],
+      "goal": "Kapalı kutudaki telin saklı özelliğini adil deneyle bul.",
+      "minutes": 6
+    },
+    {
+      "id": "L03",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6"
+      ],
+      "newConcepts": [
+        "hatta toplam direnç"
+      ],
+      "goal": "Loş hattaki suçlu parçayı bulup uygun telle değiştir.",
+      "minutes": 6
+    },
+    {
+      "id": "L04",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K5",
+        "K6"
+      ],
+      "newConcepts": [
+        "sürgü ucu"
+      ],
+      "goal": "Reostayı bir uç ve sürgüyle bağla, sargı telini istenen aralığa göre seç.",
+      "minutes": 6
     }
   ]
 }

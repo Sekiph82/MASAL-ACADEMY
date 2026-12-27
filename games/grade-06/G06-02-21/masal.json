@@ -39,6 +39,44 @@
         "E_SPOT",
         "E_COUNT"
       ]
+    },
+    {
+      "levelId": "G06-02-21-L02",
+      "title": "Kapalı kutu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-31"
+      ],
+      "errorCodes": [
+        "E_KANIT",
+        "E_GIZLI"
+      ]
+    },
+    {
+      "levelId": "G06-02-21-L03",
+      "title": "Loş cadde",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-31"
+      ],
+      "errorCodes": [
+        "E_YER",
+        "E_PARCA"
+      ]
+    },
+    {
+      "levelId": "G06-02-21-L04",
+      "title": "Müzik büfesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-32",
+        "G6-FEN-31"
+      ],
+      "errorCodes": [
+        "E_SLIDE",
+        "E_TERS",
+        "E_ARALIK"
+      ]
     }
   ],
   "errorToLevel": {
@@ -58,7 +96,14 @@
     "E_ORDER": "G06-02-21-L01",
     "E_COMBO": "G06-02-21-L01",
     "E_SPOT": "G06-02-21-L01",
-    "E_COUNT": "G06-02-21-L01"
+    "E_COUNT": "G06-02-21-L01",
+    "E_KANIT": "G06-02-21-L02",
+    "E_GIZLI": "G06-02-21-L02",
+    "E_YER": "G06-02-21-L03",
+    "E_PARCA": "G06-02-21-L03",
+    "E_SLIDE": "G06-02-21-L04",
+    "E_TERS": "G06-02-21-L04",
+    "E_ARALIK": "G06-02-21-L04"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

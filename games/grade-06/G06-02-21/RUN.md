@@ -4,6 +4,7 @@
 
 - `game/rules.js`: saf kurallar ve direnç modeli.
 - `game/main.js`: oda, lamba, tezgâh, sürükleme, ses, kayıt, MASAL köprüsü.
+- `game/lab.js`: ikinci sokağın üç bölümü (kapalı kutu, loş cadde, müzik büfesi). Kayıt biçimi v3; canlı sürümün (v2) kaydı açılır.
 
 Doğrulama (kök dizinden):
 

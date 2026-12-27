@@ -73,10 +73,12 @@
   const bedroomMood = (len) => (len <= 2 ? ['babyCry', 'momDazzled'] : len < R.NIGHT[0] ? ['babyFussy', 'momDazzled'] : len <= R.NIGHT[1] ? ['babyDrowsy', 'momCalm'] : ['babyDrowsy', 'momSquint']);
 
   const copyKey = (q, part) => {
+    if (q.lid) return `${q.kind}.${part}`;
     const v = q.id === 'T2' || q.id === 'T4' || q.id === 'T6' ? q.goal : q.id === 'T5' && part === 'goal' ? q.move : q.id === 'T8' && part === 'goal' ? q.dir : null;
     return v ? `${q.id}.${part}.${v}` : `${q.id}.${part}`;
   };
   const goalText = (S, q) => {
+    if (q.lid) return lab.goal(q);
     if (q.id === 'K5') return t('K5.goal.' + q.goal);
     if (q.kind === 'dark' && S.step === 'build' && S.cfg.spot) return `${t(q.id + '.goal')} ${t('dark.go')}`;
     if (q.kind === 'exam') {
@@ -88,6 +90,7 @@
   };
   const longer = (q) => q.len > q.ref.len;
   function feedbackText(q, res, cfg) {
+    if (q.lid) return lab.feedback(q, res, cfg);
     if (q.kind === 'dark') {
       const key = q.fault || q.goal;
       if (res.ok) return `${t('dark.ok.' + key)} ${t('dark.fun.' + q.id)}`;
@@ -123,6 +126,8 @@
   let holding = false;
   function sceneLight(S, q) {
     if (holding) return { on: false, b: 0 };
+    // İkinci sokak: kutudaki ve direkteki tel zaten devrededir; büfede devre "Dene" ile kapanır.
+    if (q.lid) return { on: q.kind !== 'knob' || !!S.res, b: S.res ? S.res.b : 0.6 };
     if (q.kind === 'dark') { const v = R.darkView(S); return { on: v.lit, b: v.b }; }
     if (S.res) {
       if (q.kind === 'end') return { on: true, b: S.res.to, from: S.res.from };
@@ -136,6 +141,7 @@
 
   function drawScene(S, q) {
     if (q.kind === 'dark') { $('scene').replaceChildren(town(S, q)); return; }
+    if (q.lid) { $('scene').replaceChildren(lab.scene(S, q)); return; }
     const L = sceneLight(S, q), res = S.step === 'result' ? S.res : null;
     const box = h('div', { class: `room s-${q.scene} ${res ? (res.ok ? 'good' : 'bad') : ''}`, 'data-ga-world-surface': true });
     box.style.setProperty('--dark', L.on ? darkness(L.b) : '0.780');
@@ -289,7 +295,7 @@
         const hit = ev.type === 'pointerup' && over(ev);
         ghost.remove(); zone().forEach((z) => z.classList.remove('drop', 'over'));
         swallow = true; setTimeout(() => { swallow = false; }, 0);
-        if (hit) K.api.step(id);
+        if (hit) { if (hit.dataset.gaAction) K.api.step(hit.dataset.gaAction); K.api.step(id); }
       };
       button.addEventListener('pointermove', move); button.addEventListener('pointerup', up); button.addEventListener('pointercancel', up);
     });
@@ -454,7 +460,7 @@
       return S.res.ok || q.kind === 'exam' ? act('next', 'go next', {}, sw(), t(label)) : act('fix', 'go fix', {}, sw(), t('ui.fix'));
     }
     const q = R.task(S), ready = R.ready(S);
-    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : 'ui.switch'))
+    return ready ? act('switch', 'go lever', { 'data-ga-prompt': S.ti === 0 ? 'switch' : null }, sw(), t(q.kind === 'len' ? 'ui.keep' : q.lid ? `${q.kind}.go` : 'ui.switch'))
       : h('button', { type: 'button', class: 'go lever', disabled: true }, sw(), t(q.predict && R.built(S) ? 'ui.wait.guess' : q.id === 'K5' ? 'ui.wait.bridge' : 'ui.wait.' + q.kind));
   }
   // Şalterden önce tahmin: devre hazır olunca şalterin yanında sorulur.
@@ -465,8 +471,10 @@
       act('guess-' + g, `guess ${S.cfg.guess === g ? 'sel' : ''}`, { 'aria-pressed': String(S.cfg.guess === g) }, label(g)))));
   }
   // Tahmin düğmeleri şalterin üstünde durur: kablolar şaltere yandan geldiği için üstlerinden geçmez.
-  const side = (S, q) => { const card = predictCard(S, q); return card ? h('div', { class: 'side' }, card, lever(S)) : lever(S); };
+  const side = (S, q) => { const card = q.kind === 'hid' ? lab.answers(S, q) : predictCard(S, q); return card ? h('div', { class: 'side' }, card, lever(S)) : lever(S); };
   const battery = () => h('div', { class: 'battery', 'aria-hidden': 'true' }, h('b', {}, '+'), h('i', {}), h('b', {}, '−'));
+
+  const lab = window.LAB({ h, act, t, lamp: (...a) => lamp(...a), meter: (b) => meter(b), reel: (id) => reel(id), sprite, carry: (...a) => carry(...a), R });
 
   // ---------------------------------------------------------------- kablolar
   // Ekrandaki parçaların yerinden tek halka çizilir: pil → devredeki tel → şalter → lamba → pil. Adil yarışta üç ayrı halka.
@@ -491,7 +499,7 @@
       add('path', { d: `M${a} ${y} L${tip[0]} ${tip[1]}`, class: 'knife', 'data-loop': loop, 'data-closed': closed });
       for (const x of [a, b]) add('circle', { cx: x, cy: y, r: 5, class: 'post' });
     };
-    if (q.kind === 'fair' || q.kind === 'order') {
+    if (q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid') {
       const lamps = document.querySelectorAll('.trio .lamp'), slots = document.querySelectorAll('.slots > *');
       // Her lamba kendi yuvasının üstünde durur: kablolar komşu lambanın üstünden geçmez.
       lamps.forEach((l, i) => {
@@ -502,8 +510,10 @@
         // Kablolar ampulün camına değil, duyundaki iki uca bağlanır.
         const cap = at('.cap', l), s = at(slots[i]);
         if (!cap || !s) return;
-        const k = S.cfg.slots[i], full = k !== undefined, live = on && full;
-        const rw = !full ? 0 : q.kind === 'order' ? wireR(q.items[k].wire, q.items[k].len) : wireR(k, q.len);
+        const k = S.cfg.slots[i], tested = S.cfg.now ?? null;
+        const full = q.kind === 'hid' ? i === 0 || tested !== null : k !== undefined, live = on && full;
+        const hidWire = q.kind === 'hid' && full ? (i === 0 ? q.box : q.rack[tested]) : null;
+        const rw = !full ? 0 : hidWire ? R.resistance(hidWire.m, hidWire.t, hidWire.len) : q.kind === 'order' ? wireR(q.items[k].wire, q.items[k].len) : wireR(k, q.len);
         const x0 = s.l + 22, x1 = s.r - 22, yl = cap.y, ym = (s.t + at('.glass', l).b) / 2 + 14;
         // Sol kolda pil (artı üstte, eksi altta), sağ kolda şalter.
         cable([[cap.l + 2, yl], [x0, yl], [x0, ym - 24]], live, i, rw);
@@ -527,6 +537,7 @@
       if (big) knife(big.l + 8, big.r - 8, big.y + 6, on, 'all');
       return;
     }
+    if (q.lid) { lab.wires(S, q, { at, cable, knife, on, bench: at('#bench') }); return; }
     const bat = at('.battery'), sw = at('.go .sw'), bench = at('#bench'), cap = at('.lamp.main .cap');
     if (!cap || !bat || !sw) return;
     // Şaltere gelen kablo düğmenin hemen solundaki boşluktan iner; üstündeki tahmin kartından geçmez.
@@ -574,6 +585,7 @@
   function notebook(S) {
     const items = S.notes.filter((n) => !n.fault).reverse().map((n) => {
       const q = S.tasks.find((x) => x.id === n.id);
+      if (q.lid) return h('li', {}, lab.note(q));
       if (n.slots) {
         if (q.kind === 'order') return h('li', {}, t('T8.note'));
         return h('li', { class: 'data' }, h('span', {}, t('T3.note')), h('div', {}, n.slots
@@ -582,9 +594,20 @@
       }
       return h('li', {}, t(q.id === 'T2' ? `T2.note.${q.goal}` : q.id === 'T5' ? (longer(q) ? 'T5.note.far' : 'T5.note.near') : `${q.id}.note`));
     });
+    // İkinci sokakta defter uzamasın: en yeni beş not kalır.
+    if (R.task(S).lid) items.splice(5);
     // Vardiya bitince defterin yerini özet kartı alır. Son işte defter kapalıdır.
     if (S.step === 'done') { $('notebook').replaceChildren(); return; }
-    if (R.task(S).solo) { $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), h('div', { class: 'none' }, h('p', {}, t('ui.solo')), h('p', { class: 'safety' }, t('ui.safety')))); return; }
+    const now = R.task(S);
+    if (now.solo) {
+      // Yardımsız işte not açılmaz; sütunda nerede olunduğu durur (doğru ya da yanlış bilgisi vermez).
+      const group = S.tasks.filter((x) => (now.kind === 'exam' ? x.kind === 'exam' && x.round === now.round : x.lid ? x.lid === now.lid : x.id === now.id));
+      const done = (x) => S.records.some((r) => r.id === x.id && r.round === (x.round || 0));
+      const steps = group.length > 1 ? h('ol', { class: 'steps' }, group.map((x, i) => h('li', { class: done(x) ? 'done' : x.id === now.id ? 'now' : '' },
+        h('b', {}, t(now.kind === 'exam' ? 'ui.stepExam' : 'ui.stepJob', { n: i + 1 })), h('span', {}, t(done(x) ? 'ui.stepDone' : x.id === now.id ? 'ui.stepNow' : 'ui.stepWait'))))) : null;
+      $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), h('div', { class: 'none' }, h('p', {}, t(now.kind === 'exam' ? 'ui.solo' : 'ui.soloJob')), steps, h('p', { class: 'safety' }, t('ui.safety'))));
+      return;
+    }
     $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.empty')), h('p', { class: 'safety' }, t('ui.safety'))));
   }
 
@@ -607,26 +630,30 @@
   // Oturum arası: ne bitti, sırada ne var; süre ve ödül baskısı yok. Çocuk burada bırakabilir.
   function rest(S, q) {
     const card = $('rest');
+    // Aydınlanmış sokakta meydan saati de yanar: yüzü, sayıları ve kolları görünür.
+    const art = (kind) => (kind === 'jobs' ? h('div', { class: 'rest-town', 'aria-hidden': 'true' }, clock(1)) : q.lid ? h('div', { class: 'rest-town two', 'aria-hidden': 'true' }) : null);
     card.hidden = S.step !== 'rest';
     if (card.hidden) { card.replaceChildren(); return; }
-    const next = R.sitting(q);
+    const next = restKey(q);
     card.replaceChildren(h('div', { class: 'rest-card' },
       h('h2', {}, t(`rest.${next}.title`)),
-      next === 'jobs' ? h('div', { class: 'rest-town', 'aria-hidden': 'true' }) : null,
+      art(next),
       h('p', {}, t(`rest.${next}.text`)),
       keep || bridge.embedded ? h('p', { class: 'saved' }, t('rest.saved')) : null,
       act('resume', 'go', {}, t('rest.go'))));
   }
 
+  // Yeni bölümün durağı kendi adıyla; on işi geçen bölümde "sürüyor" durağı.
+  const restKey = (q) => (q.lid ? (q.n >= R.SITTING ? 'more' : q.kind) : R.sitting(q));
   // ---------------------------------------------------------------- çizim
   function render() {
     const S = K.S; if (!S) return;
     const q = R.task(S), res = S.step === 'result' ? S.res : null;
     document.body.dataset.task = q.id; document.body.dataset.step = S.step;
     document.body.dataset.kind = q.kind;
-    document.body.dataset.trio = String(q.kind === 'fair' || q.kind === 'order');
-    const jobs = S.tasks.filter((x) => x.kind !== 'exam' && x.kind !== 'dark' && !x.repeat);
-    const where = q.kind === 'dark' ? t('ui.dark', { n: q.id.slice(1) }) : q.kind === 'exam' ? t('ui.exam', { n: q.id.slice(1) }) : q.repeat ? `${t('ui.repeat')} · ${t(copyKey(q, 'name'))}`
+    document.body.dataset.trio = String(q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid');
+    const jobs = S.tasks.filter((x) => x.kind !== 'exam' && x.kind !== 'dark' && !x.repeat && !x.lid);
+    const where = q.lid ? t('ui.place', { name: t(`${q.kind}.name`), n: q.n + 1 }) : q.kind === 'dark' ? t('ui.dark', { n: q.id.slice(1) }) : q.kind === 'exam' ? t('ui.exam', { n: q.id.slice(1) }) : q.repeat ? `${t('ui.repeat')} · ${t(copyKey(q, 'name'))}`
       : `${t('ui.task', { n: jobs.indexOf(q) + 1, total: jobs.length })} · ${t(copyKey(q, 'name'))}`;
     $('level').textContent = where;
     const lit = windowsLit(S);
@@ -634,14 +661,14 @@
     $('progress').setAttribute('aria-label', t('ui.windows', { n: lit, total: jobs.length }));
     $('goal').textContent = goalText(S, q);
     const fb = $('feedback');
-    const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(`${q.id}.hint`) : '';
+    const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(q.lid ? `${q.kind}.${q.help === 2 ? 'show' : 'hint'}` : `${q.id}.hint`) : q.lid && q.help === 1 ? t(`${q.kind}.remind`) : '';
     fb.textContent = msg; fb.className = res ? (res.ok ? 'good' : 'bad') : 'tip'; fb.hidden = !msg;
     if (res) fb.setAttribute('data-ga-confirmed', 'switch'); else fb.removeAttribute('data-ga-confirmed');
     $('hint').hidden = S.step !== 'build' || !!S.hint || !!q.solo;
-    if (S.step === 'rest') { $('goal').textContent = t(`rest.${R.sitting(q)}.title`); }
+    if (S.step === 'rest') { $('goal').textContent = t(`rest.${restKey(q)}.title`); }
     drawScene(S, q);
-    const trio = q.kind === 'fair' || q.kind === 'order';
-    const panel = q.kind === 'dark' ? darkBoard(S, q) : q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
+    const trio = q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid';
+    const panel = q.lid ? lab.board(S, q) : q.kind === 'dark' ? darkBoard(S, q) : q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
     rest(S, q);
     $('bench').replaceChildren(...(S.step === 'done' || S.step === 'rest' ? [] : [trio || q.kind === 'dark' ? null : battery(), panel, side(S, q)].filter(Boolean)));
@@ -652,16 +679,17 @@
     if (S.step === 'done') {
       const name = (id) => t(copyKey(S.tasks.find((x) => x.id === id), 'name'));
       const exam = S.records.filter((r) => r.id[0] === 'E');
+      const shown = (r) => S.tasks.find((x) => x.id === r.id)?.help === 2;
       const mastery = !S.mastery ? 'no' : exam.length > 3 ? 'later' : 'yes';
       const rows = [['len', ['T1']], ['thick', ['T2', 'T5']], ['kind', ['T3', 'T4']], ['rheo', ['T6', 'T7']], ['both', ['T8']]].map(([key, ids]) => {
         const again = S.records.filter((r) => ids.includes(r.id) && !r.clean).map((r) => name(r.id));
         return h('li', { class: again.length ? 'again' : 'self' }, h('span', {}, t('ui.learn.' + key)), h('em', {}, again.length ? t('ui.retry', { jobs: again.join(', ') }) : t('ui.self')));
       });
       end.replaceChildren(h('div', { class: 'street' },
-        h('h2', {}, S.records.filter((r) => r.id[0] !== 'K').every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
+        h('h2', {}, S.records.filter((r) => r.id[0] !== 'K' && !shown(r)).every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
         h('ul', { class: 'houses' }, S.tasks.filter((x) => x.kind !== 'dark').slice(0, 8).map((x, i) => house(S, x, i))),
         h('p', { class: `mastery ${mastery}` }, t('ui.mastery.' + mastery)),
-        h('div', { class: 'below' }, h('h3', {}, t('ui.learned')), h('ul', {}, rows),
+        h('div', { class: 'below' }, h('h3', {}, t('ui.learned')), h('ul', {}, rows, h('li', { class: 'self' }, h('span', {}, t('ui.learn.street')), h('em', {}, t('ui.solved')))),
           h('p', { class: 'safety' }, t('ui.safety')), h('p', { class: 'credit' }, t('ui.credit')),
           h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('ui.again')))));
     }

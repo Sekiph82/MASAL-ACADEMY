@@ -38,7 +38,7 @@ try {
           const conductors = [...document.querySelectorAll('#wires .cable, #wires .lead, #wires .jumper:not(.open), #wires .knife[data-closed="true"]:not([data-loop="all"])')];
           const open = [...document.querySelectorAll('#wires .knife[data-closed="false"], #wires .jumper.open')];
           const $ = (s) => document.querySelector(s);
-          const trio = q.kind === 'fair' || q.kind === 'order', rheo = q.kind === 'end' || q.kind === 'rheo';
+          const trio = q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid', rheo = q.kind === 'end' || q.kind === 'rheo';
           // devre: iki pil ucu arasında yol var mı? parts: içinden akım geçen parçalar; drop: o parça yokmuş gibi bak.
           const path = (from, to, parts, drop) => {
             const nodes = conductors.map((c) => ({ pts: ends(c) }));
@@ -68,7 +68,7 @@ try {
               const cap = document.querySelectorAll('.trio .lamp .cap')[i];
               const signs = [...document.querySelectorAll('#wires .cell-plus')][i], minus = [...document.querySelectorAll('#wires .cell-minus')][i];
               const parts = [{ name: 'lamba', box: rect(cap) }];
-              const full = S.cfg.slots[i] !== undefined, on = document.querySelectorAll('.trio .lamp')[i].classList.contains('on');
+              const full = q.kind === 'hid' ? i === 0 || (S.cfg.now ?? null) !== null : S.cfg.slots[i] !== undefined, on = document.querySelectorAll('.trio .lamp')[i].classList.contains('on');
               const got = path(rect(signs, 1), rect(minus, 1), parts);
               if (got !== (full && on)) bad2(`yuva ${i}: kopuksuz yol=${got}, dolu=${full}, yanıyor=${on}`);
               if (got && path(rect(signs, 1), rect(minus, 1), parts, 'lamba')) bad2(`yuva ${i}: lamba devre dışı kalmış (kısa devre)`);
@@ -78,7 +78,14 @@ try {
             const on = $('.lamp.main').classList.contains('on');
             const parts = [{ name: 'lamba', box: rect($('.lamp.main .cap')) }];
             let want = on;
-            if (rheo) {
+            if (q.kind === 'seg') {
+              document.querySelectorAll('.chain > *').forEach((e, i) => parts.push({ name: 'parça ' + (i + 1), box: rect(e) }));
+              if (parts.length !== 5) bad2('hatta dört parça yok');
+            } else if (q.kind === 'knob') {
+              const two = S.cfg.posts.map((p) => rect($('.knob-board .term.' + p)));
+              if (two.length === 2) parts.push({ name: 'sargı', box: { l: Math.min(two[0].l, two[1].l), r: Math.max(two[0].r, two[1].r), t: Math.min(two[0].t, two[1].t), b: Math.max(two[0].b, two[1].b) } });
+              want = on && two.length === 2;
+            } else if (rheo) {
               const knob = $('#bench .knob');
               parts.push({ name: 'uç a', box: rect($('.term.a')) }, { name: 'uç b', box: rect($('.term.b')) }, { name: 'sargı', box: rect($('.coiltrack .turns')), slide: true }, { name: 'çubuk', box: rect($('.coiltrack .rod')), slide: true });
               if (knob) parts.push({ name: 'sürgü', box: rect(knob), slide: true });
@@ -99,7 +106,8 @@ try {
             // Sürgü takılı uca dayalıysa devreye sargı girmez: o zaman yol sargısız da tamamdır.
             const pos = rheo && S.cfg.end && S.cfg.pos !== null ? (S.step === 'result' && q.kind === 'end' ? window.GAME_RULES.farEnd(q, S.cfg.pos) : S.cfg.pos) : null;
             const coiled = pos !== null && window.GAME_RULES.coilLength(S.cfg.end, pos) > 0;
-            if (got) for (const name of rheo ? ['lamba', 'uç ' + S.cfg.end, ...(coiled ? ['sargı'] : []), 'sürgü'] : ['lamba', 'tel']) if (path(plus, minus, parts, name)) bad2(`"${name}" olmadan da devre tamam görünüyor`);
+            if (got && (q.kind === 'seg' || q.kind === 'knob')) for (const p of parts) if (path(plus, minus, parts, p.name)) bad2(`"${p.name}" olmadan da devre tamam görünüyor`);
+            if (got && q.kind !== 'seg' && q.kind !== 'knob') for (const name of rheo ? ['lamba', 'uç ' + S.cfg.end, ...(coiled ? ['sargı'] : []), 'sürgü'] : ['lamba', 'tel']) if (path(plus, minus, parts, name)) bad2(`"${name}" olmadan da devre tamam görünüyor`);
           }
           // Hiçbir kablo, bağlı olmadığı bir parçanın üstünden geçmesin.
           const things = [...document.querySelectorAll('.term, .lamp .cap, .lamp .glass, .battery, #bench .spool, #bench .slot, #bench .clip, #bench .knob, .coiltrack .turns, .sample, .glimpse.before, .predict, #notebook')].filter((e) => !e.closest('#notebook') || e.id === 'notebook').map((e) => ({ e, box: rect(e, -2) }));
@@ -122,7 +130,7 @@ try {
           const inside = (p, o) => p.x >= o.l && p.x <= o.r && p.y >= o.t && p.y <= o.b;
           const ends = (path) => { const n = path.getTotalLength(), a = path.getPointAtLength(0), b = path.getPointAtLength(n); return [a, b]; };
           const bad2 = (m) => bad.push(`${q.id} ${S.step}: yön: ${m}`);
-          const trio = q.kind === 'fair' || q.kind === 'order';
+          const trio = q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid';
           for (const i of loops) {
             const flows = [...document.querySelectorAll(`#wires .current[data-loop="${i}"]`)];
             if (!flows.length) continue;
@@ -131,7 +139,8 @@ try {
             const along = flows.map((f) => { const n = f.getTotalLength(), pts = []; for (let d = 0; d < n; d += 2) pts.push(f.getPointAtLength(d)); pts.push(f.getPointAtLength(n)); return pts; });
             const covered = (br) => along.some((line) => br.pts.every((e) => line.some((p) => Math.hypot(p.x - e.x, p.y - e.y) < 3)));
             const bridges = [...document.querySelectorAll('#wires .lead, #wires .jumper:not(.open), #wires .knife[data-closed="true"]:not([data-loop="all"])')].map((c) => ({ pts: ends(c) })).filter((br) => !covered(br));
-            const boxes = [...document.querySelectorAll(trio ? '.trio .lamp .cap' : '.lamp.main .cap, .term')].map((e) => rect(e));
+            const boxes = [...document.querySelectorAll(trio ? '.trio .lamp .cap' : q.kind === 'knob' ? '.lamp.main .cap' : '.lamp.main .cap, .term, .chain > *')].map((e) => rect(e));
+            if (q.kind === 'knob' && S.cfg.posts.length === 2) { const [x, y] = S.cfg.posts.map((p) => rect(document.querySelector('.knob-board .term.' + p))); boxes.push({ l: Math.min(x.l, y.l), r: Math.max(x.r, y.r), t: Math.min(x.t, y.t), b: Math.max(x.b, y.b) }); }
             let minus, plus;
             if (trio) { minus = rect(document.querySelectorAll('#wires .cell-minus')[i], 2); plus = rect(document.querySelectorAll('#wires .cell-plus')[i], 2); }
             else {
@@ -212,7 +221,7 @@ try {
           const q = S.tasks[S.ti], at = `${q.id} ${S.step} [${path}]`;
           if (q.kind === 'dark') { dark(at); return; }
           const knives = [...document.querySelectorAll('#wires .knife')], flows = [...document.querySelectorAll('#wires .current')];
-          const trio = q.kind === 'fair' || q.kind === 'order', loops = trio ? [0, 1, 2] : [0];
+          const trio = q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid', loops = q.kind === 'hid' ? [0, 1] : trio ? [0, 1, 2] : [0];
           const lamps = trio ? [...document.querySelectorAll('.trio .lamp')] : [document.querySelector('.lamp.main')];
           for (const i of loops) {
             const lit = lamps[i].classList.contains('on'), flow = flows.some((f) => f.dataset.loop === String(i));
@@ -223,7 +232,7 @@ try {
             else { const n = knife.getAttribute('d').match(/-?[\d.]+/g).map(Number); const straight = trio ? Math.abs(n[0] - n[2]) < 0.5 : Math.abs(n[1] - n[3]) < 0.5; if (straight !== closed) bad.push(`${at}: şalterin çizimi durumuyla uyuşmuyor`); }
           }
           const any = lamps.some((l) => l.classList.contains('on'));
-          if (trio) { const big = knives.find((k) => k.dataset.loop === 'all'); if (!big || (big.dataset.closed === 'true') !== any) bad.push(`${at}: büyük kol lambalarla uyuşmuyor`); }
+          if (trio && q.kind !== 'hid') { const big = knives.find((k) => k.dataset.loop === 'all'); if (!big || (big.dataset.closed === 'true') !== any) bad.push(`${at}: büyük kol lambalarla uyuşmuyor`); }
           if (!!document.querySelector('.wire.flow, .used') && !any) bad.push(`${at}: lamba sönükken telde akım`);
           // Düğmenin içinde ikinci bir şalter resmi kalmasın.
           const sw = document.querySelector('.go .sw'), css = sw && getComputedStyle(sw);
@@ -241,7 +250,7 @@ try {
         const restart = GA.snapshot.bind(GA);
         GA.reset(seed);
         let guard = 0;
-        while (!GA.state().done && guard++ < 60) {
+        while (!GA.state().done && guard++ < 80) {
           if (GA.state().step === 'rest') { GA.step('resume'); continue; }
           const base = restart(), legal = () => GA.legalActions().map((a) => a.id).filter((id) => !['listen', 'hint', 'switch', 'next', 'fix'].includes(id) && !id.startsWith('guess-'));
           await look('başlangıç');
@@ -252,6 +261,9 @@ try {
               // Sınavda her sütundan bir seçim yeter: cins, kalınlık, boy sırasıyla.
               const col = (x) => ['m', 't', 'len'].indexOf(x.split('-')[1]);
               if (id.startsWith('pick-') && path.length && (col(id) <= col(path[path.length - 1]) || id.split('-')[2] !== path[0].split('-')[2])) continue;
+              // Büfede sıra: iki bağlantı (sırası fark etmez), sonra sargı.
+              const rank = (x) => ['post-a', 'post-b', 'post-c'].indexOf(x);
+              if (path.length && rank(id) >= 0 && (rank(path[path.length - 1]) < 0 || rank(id) <= rank(path[path.length - 1]))) continue;
               const snap = GA.snapshot();
               GA.step(id); await look([...path, id].join(' '));
               const q = GA.state().tasks[GA.state().ti];
@@ -265,7 +277,7 @@ try {
                 GA.restore(before);
               }
               GA.restore(unguessed);
-              const more = q.kind === 'fair' || q.kind === 'order' || q.kind === 'exam' ? depth < 2 : q.kind === 'end' ? depth < 1 : false;
+              const more = q.kind === 'fair' || q.kind === 'order' || q.kind === 'exam' || q.kind === 'knob' ? depth < 2 : q.kind === 'end' || q.kind === 'hid' || q.kind === 'seg' ? depth < 1 : false;
               if (more) await walk([...path, id], depth + 1);
               GA.restore(snap);
             }
