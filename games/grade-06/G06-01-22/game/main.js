@@ -896,7 +896,7 @@
     active: () => claimHall.active() || dayHall.active(),
     sync: () => { claimHall.sync(); dayHall.sync(); },
     goal: () => (dayHall.active() ? dayHall.goal() : null),
-    ...Object.fromEntries(['layout', 'draw', 'render', 'drop', 'inIntro', 'cheering', 'later', 'busy', 'busyKey'].map((k) => [k, (...a) => scene()[k](...a)])),
+    ...Object.fromEntries(['layout', 'draw', 'render', 'drop', 'inIntro', 'cheering', 'later', 'busy', 'busyKey', 'hurry'].map((k) => [k, (...a) => scene()[k]?.(...a)])),
   };
   function place() {
     const top = coach.offsetHeight + 12;
@@ -960,7 +960,10 @@
   document.addEventListener('click', (e) => {
     if (swallow) { swallow = false; return; }
     const b = e.target.closest('[data-ga-action]');
-    if (b && !paused && !flight && !hallView?.busy()) api.step(b.dataset.gaAction);
+    if (b && !paused && !flight && !hallView?.busy()) {
+      if (b.dataset.gaAction === 'raced' && hallView?.hurry()) return;
+      api.step(b.dataset.gaAction);
+    }
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || flight) return;

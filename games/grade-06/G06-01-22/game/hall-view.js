@@ -72,6 +72,9 @@
       const tick = (ts) => {
         if (anim !== a || a.paused) return;
         a.t0 ??= ts - a.skipTo;
+        // “Hızlandır”: sahne atlanmaz, saati hızlanır; her atış ve sonuç görülür
+        if (a.rate && a.last) a.t0 -= (ts - a.last) * (a.rate - 1);
+        a.last = ts;
         a.time = ts - a.t0;
         // yarı yolda durur: “kim kazanır?” tahmini
         if (a.half && !S().h.half && a.time >= a.half) { a.time = a.half; a.paused = true; api.step('halftime'); return; }
@@ -85,7 +88,7 @@
         voice = null;
         C.render();
       };
-      a.resume = () => { a.paused = false; a.t0 = null; a.skipTo = a.time; requestAnimationFrame(tick); };
+      a.resume = () => { a.paused = false; a.t0 = null; a.last = 0; a.skipTo = a.time; requestAnimationFrame(tick); };
       if (!a.paused) requestAnimationFrame(tick);
     }
     /** Atışma: ikisi sırayla atar; skor adım adım büyür, yarıda tahmin sorulur. */
@@ -99,11 +102,11 @@
     }
     function startIntro() {
       const x = st(), long = S().ti === 0, gap = long ? 1700 : 800;
-      const it = intro = { lines: x.claims, gap, t0: null, time: 0, end: gap * (x.claims.length - 1) + (long ? 2600 : 1400), size: 1 };
+      const it = intro = { lines: x.claims, gap, time: 0, end: gap * (x.claims.length - 1) + (long ? 2600 : 1400), size: 1 };
       const who = x.claims.map((l) => l.p), room = view().floor - (coach.offsetTop + coach.offsetHeight) - 2 * Math.max(70, 110 * view().s);
       it.size = Math.max(1, Math.min(1.4, room / Math.max(...who.map((p) => height(p, 'shoot')))));
       if (still()) { it.time = it.end; return; }
-      const tick = (ts) => { if (intro !== it) return; it.t0 ??= ts; it.time = ts - it.t0; C.draw(); if (it.time < it.end) return requestAnimationFrame(tick); intro = null; C.render(); };
+      const tick = (ts) => { if (intro !== it) return; it.time += (ts - (it.last ?? ts)) * (it.rate || 1); it.last = ts; C.draw(); if (it.time < it.end) return requestAnimationFrame(tick); intro = null; C.render(); };
       requestAnimationFrame(tick);
     }
     const from = (at, p) => ({ x: at.x + 22, y: R.PLAYERS[p].y - (at.back ? BACK : 0) });
@@ -505,7 +508,7 @@
       coach.classList.toggle('unhappy', done && !!s.task.failed);
       coach.classList.toggle('pleased', done && !s.task.failed);
       if (intro) {
-        const go = el(board, 'button', t('h.intro.go'), 'big skipper'); go.type = 'button'; go.onclick = () => { intro = null; C.render(); };
+        const go = el(board, 'button', t('h.intro.go'), 'big skipper'); go.type = 'button'; go.onclick = () => { intro.rate = 5; go.disabled = true; };
         place(go, world.clientWidth - 210, floor + 8, 196, Math.min(60, world.clientHeight - floor - 12));
         for (const [z, c] of Object.entries(ZONE)) place(el(board, 'div', t(`h.sign.${z}`), 'floortile'), sx(c - 105), floor + 8, 210 * v.s, world.clientHeight - floor - 12);
         return;
@@ -606,6 +609,13 @@
       const z = Object.keys(ZONE).reduce((a, b) => (Math.abs(ZONE[b] - wx) < Math.abs(ZONE[a] - wx) ? b : a));
       select(); if (S().h.zone !== z) api.step(`spot-${z}`);
     }
-    return { active, layout, draw, render, sync, drop, inIntro: () => !!intro, cheering, later, busy: () => !!anim && anim.kind !== 'race' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
+    /** Süren atışmayı hızlandırır; sonuna kadar oynar. Oynayan bir şey yoksa false. */
+    function hurry() {
+      if (anim?.kind !== 'race') return false;
+      anim.rate = 8;
+      if (anim.paused) anim.resume();
+      return true;
+    }
+    return { active, layout, draw, render, sync, drop, hurry, inIntro: () => !!intro, cheering, later, busy: () => !!anim && anim.kind !== 'race' && active(), busyKey: () => (anim?.kind === 'demo' ? 'h.demo' : 'goal.flight'), places, bottleAt };
   };
 })();
