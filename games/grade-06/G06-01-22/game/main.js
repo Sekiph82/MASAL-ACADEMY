@@ -961,7 +961,7 @@
     if (swallow) { swallow = false; return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !paused && !flight && !hallView?.busy()) {
-      if (b.dataset.gaAction === 'raced' && hallView?.hurry()) return;
+      if (b.dataset.gaAction === 'raced' && hallView?.hurry()) { b.disabled = true; return; }
       api.step(b.dataset.gaAction);
     }
   });

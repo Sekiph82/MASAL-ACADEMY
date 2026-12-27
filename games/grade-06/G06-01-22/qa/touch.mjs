@@ -174,6 +174,12 @@ for (const [w, h] of [[1400, 876], [1280, 560]].filter(([w]) => !process.env.SIZ
     } else {
       // L05: defter kapalıyken sayfa düğmesi yoktur
       if (st.k === 'hall' && kind === 'note') { await page.locator('.bookbtn').first().waitFor({ state: 'visible', timeout: 20000 }); if (!(await page.locator(sel).count())) await page.tap('.bookbtn'); }
+      // “Hızlandır” atışmayı sonuna kadar oynatır: bir kez dokunulur, atışlar bitene dek beklenir
+      if (st.good === 'raced') {
+        await page.tap(sel, { timeout: 5000 }).catch(() => {});
+        await page.waitForFunction(() => window.__GA__.state().h.phase !== 'race' || window.__GA__.state().h.half && !window.__GA__.state().h.guess && document.querySelector('[data-ga-action="raced"]:not([disabled])'), null, { timeout: 30000 });
+        continue;
+      }
       await page.tap(sel, { timeout: 20000 }).catch(async (e) => {
         console.log('TAKILDI', st, errors, await page.evaluate(() => [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction)));
         throw e;
