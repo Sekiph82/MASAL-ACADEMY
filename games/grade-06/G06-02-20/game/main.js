@@ -67,6 +67,15 @@ function setTime(x) {
   sun.style.left = `${50 + Math.cos(a) * 42}%`; sun.style.bottom = `${x > 18 || x < 6 ? 0 : Math.sin(a) * 76}%`;
   document.body.classList.toggle('night', x > 18.2);
 }
+// 3D yoksa gölge çizilemez: her yerin altında seçili saatteki güneş/gölge yazar (görünen gölgeyle aynı hesap).
+function sunTags() {
+  if (view) return;
+  const q = R.job(K.S);
+  for (const s of q.spots || []) {
+    const b = document.querySelector(`[data-ga-action="spot-${s.id}"] small`);
+    if (b) b.textContent = t(R.lit(q, s, shadowHour) ? 'ui.lit' : 'ui.dark');
+  }
+}
 function startDay(key, from, to, ms) {
   if (dayRun?.key === key) return;
   dayRun = { key, from, to, ms, start: 0, done: false };
@@ -253,7 +262,7 @@ function paint(mode) {
     for (const s of q.spots) {
       const p = view ? view.project(view.spotPoint(s)) : null;
       const on = S.build.spot === s.id;
-      marks.push(act(`spot-${s.id}`, `spot ${on ? 'on' : ''}`, { 'aria-pressed': String(on), 'aria-label': t('ui.spot', { name: t(`spot.${s.id}`) }), style: p ? `left:${p.x}px;top:${p.y}px` : null }, t(`spot.${s.id}`)));
+      marks.push(act(`spot-${s.id}`, `spot ${on ? 'on' : ''}`, { 'aria-pressed': String(on), 'aria-label': t('ui.spot', { name: t(`spot.${s.id}`) }), style: p ? `left:${p.x}px;top:${p.y}px` : null }, t(`spot.${s.id}`), view ? null : h('small')));
     }
   }
   if (mode === 'result') {
@@ -265,6 +274,7 @@ function paint(mode) {
     });
   }
   $('marks').replaceChildren(...marks);
+  sunTags();
   // Etiketler panellerin altında kalmasın.
   for (const el of $('marks').children) {
     if (!view) break;
@@ -295,7 +305,7 @@ document.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   K.api.step(b.dataset.gaAction);
 });
-$('slider').addEventListener('input', (e) => { shadowHour = Number(e.target.value); setTime(shadowHour); });
+$('slider').addEventListener('input', (e) => { shadowHour = Number(e.target.value); setTime(shadowHour); sunTags(); });
 $('mute').addEventListener('click', () => { muted = !muted; write(PREF, { muted }); if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 
 // ---------------------------------------------------------------- köprü ve kayıt

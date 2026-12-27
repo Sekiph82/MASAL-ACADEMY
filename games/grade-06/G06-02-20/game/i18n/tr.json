@@ -17,6 +17,8 @@
   "ui.need.pick": "Bir düzenek ve bir yer seç",
   "ui.need.change": "Bir şeyi değiştir, sonra dene",
   "ui.spot": "Yer: {name}",
+  "ui.lit": "güneşte",
+  "ui.dark": "gölgede",
   "ui.shadow": "Gölgeye bak",
   "ui.clock": "Saat {h}",
   "ui.coin": "{n} altın",
