@@ -697,7 +697,7 @@
  "j.guide": "{n} numaraya uzaklık: {m} km",
  "j.easy.on": "Kolay uçuş: açık",
  "j.easy.off": "Kolay uçuş",
- "j.wind.sirt": "Sırt rüzgârı: karşıdan esiyor, Alaz yavaşladı ve yükseliyor.",
+ "j.wind.sirt": "Yamaç rüzgârı: karşıdan esiyor, Alaz yavaşladı ve yükseliyor.",
  "j.wind.sicak": "Sıcak hava: Alaz’ı taşıyor.",
  "j.free": "Uç, ölç ve karar ver.",
  "j.first.rota": "Beyaz halkadan tut ve parmağınla yolu çiz. Geri sürüklersen silinir. Sürükleyemiyorsan hattın ucuna yakın araziye kısa kısa dokun. Dik yamaçtan geçme.",
@@ -775,9 +775,9 @@
  "j.bulut.read": "Toprak ne renk? Kartları koy.",
  "j.bulut.held": "Yerine uç, sonra koy.",
  "j.bulut.ask": "Bulut en çok nerede yağacak?",
- "j.bulut.wait": "İzle: en çok nerede yağacak?",
- "j.bulut.hit": "Bildin: yamaca tırmanırken en çok yağdı.",
- "j.bulut.miss": "En çok {n} noktasında yağdı: hava orada tırmandı.",
+ "j.bulut.wait": "İzle: ölçekler doluyor. Senin tahminin: {n}.",
+ "j.bulut.hit": "Bildin! Yağmur en çok {n} noktasında yağdı: hava orada yamaca tırmanırken soğudu ve suyunu bıraktı.",
+ "j.bulut.miss": "Sen {m} dedin; yağmur en çok {n} noktasında yağdı: hava orada yamaca tırmanırken soğudu ve suyunu bıraktı.",
  "j.guess": "{n}",
  "hud.cloud": "Bulutun yolu: yükselti ve yağış",
  "j.bulut.look": "Bak: ne oldu?",
@@ -793,5 +793,6 @@
  "j.need.u.bahce": "Bahçe",
  "j.bulut.head": "{n} numara · {what}:",
  "j.bulut.years": "Yıllar geçti: bulutun tırmandığı yamaçlar yeşerdi, sırtların ardı sarardı.",
- "j.bulut.chip": "Yıllar sonra"
+ "j.bulut.chip": "Yıllar sonra",
+ "j.bulut.wind": "rüzgâr →"
 }

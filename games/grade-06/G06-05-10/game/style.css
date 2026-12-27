@@ -111,4 +111,7 @@ body.guess #pilot>:not(.guess):not([data-ga-action=hint]),body.guess #tray,body.
 body.job.guess #pilot [data-ga-action=hint]{grid-column:1/-1}
 
 #card .chips{display:flex;gap:10px;margin:0 0 10px}#card .chips button{min-width:56px;min-height:48px;padding:0 16px;border-radius:24px;border:3px solid #b5521f;background:#fff6dc;color:#3a2115;font:700 20px inherit}#card .chips button[aria-pressed=true]{background:#b5521f;color:#fff}
-@media(max-height:620px){#card:has(.chips) canvas{height:64px}#card:has(.chips) .real{margin:0 0 6px;font-size:16px}}
+@media(max-height:620px){body:has(#card .chips) #request{visibility:hidden}#card:has(.chips) canvas{height:92px}#card:has(.chips) .real{margin:0 0 6px;font-size:16px}}
+/* bulut kesiti açıkken rüzgâr yazısı onun üstünde durur */
+body.bulut:has(#gauge.cloud:not([hidden])) #wind{bottom:196px}
+@media(max-height:700px){body.bulut:has(#gauge.cloud:not([hidden])) #wind{bottom:162px}}

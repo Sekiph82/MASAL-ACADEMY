@@ -15,7 +15,7 @@ try {
   const tags = async (when, count, tries = 6) => { const bad = await p.evaluate((n) => { const at = window.__VIEW3D__.tagPoints(), out = []; if (at.length !== n) out.push(`etiket sayısı ${at.length}`); at.forEach(([x, y], i) => { for (const [dx, dy] of [[0, 0], [-16, 0], [16, 0], [0, -16], [0, 16]]) { const e = document.elementFromPoint(x + dx, y + dy); if (!e || e.tagName !== 'CANVAS' || e.closest('#chart, #gauge, #card')) { out.push(`etiket ${i} örtülü ya da dışarıda (${x},${y}) ${e ? e.id || e.tagName : 'yok'}`); break; } } }); return out; }, count); if (bad.length && tries > 0 && !when.startsWith('bulut')) { await p.waitForTimeout(1500); return tags(when, count, tries - 1); } /* kamera yerine oturana dek */ problems.push(...bad.map((m) => `${job} ${w}x${h} ${when}: ${m} [${tries}]`)); if (tries < 6) console.log('beklendi', when, 6 - tries); };
   await shot('1-harf', 2500); await tags('tahmin', 3);
   await p.locator('[data-ga-action="guess-1"]').click(); await shot('2-bulut', 1800); await tags('bulut', 3); await shot('3-bulut', 2200); await tags('bulut sürerken', 3);
-  await p.waitForTimeout(6000);
+  await p.waitForFunction(() => !window.__VIEW3D__.cloud(), null, { timeout: 90000 }); await shot('3c-olcekler', 1500); await tags('ölçekler', 3);
   await p.evaluate((wrong) => { const G = __GA__, t = GAME_RULES.cur(G.state()), [a, c] = t.tok, put = { [a]: t.put[a][0], [c]: t.put[c][0] }; if (wrong) [put[a], put[c]] = [put[c], put[a]];
     for (const tok of t.tok) { const S = G.state(); G.step('tok-' + (S.toks.indexOf(tok) + 1)); if (G.state().at !== put[tok]) G.step('fly-' + (G.state().sites.indexOf(put[tok]) + 1)); G.step('arrive'); G.step('put'); } G.step('check'); }, mode === 'ters');
   await shot('4-genis', 1200);
@@ -23,7 +23,7 @@ try {
   await p.waitForFunction(() => [...document.querySelectorAll('#card .chips button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true') >= 1, null, { timeout: 120000 });
   const scene = async (i, name, count) => { await p.locator('#card .chips button').nth(i).click(); await p.waitForTimeout(2500); await tags(name, count); await shot(name, 0); };
   await scene(0, '5-yer1', 1); await scene(1, '6-yer2', 1);
-  if (mode !== 'ters') await scene(2, '7-yillar', 2);
+  if (mode !== 'ters') { await scene(2, '7-yillar', 0); await shot('8-yillar', 5000); }
   if (!(await p.locator('[data-ga-action="next"]').count())) problems.push(`${job}: Devam düğmesi yok`);
 } catch (e) { problems.push(`${job} durdu: ` + String(e.message).slice(0, 300)); } finally { await b.close(); srv.close(); }
 console.log(job, `${w}x${h}`, 'sorun', problems.length, 'hata', errors.length); for (const m of [...problems, ...errors.slice(0, 4)]) console.log(m);

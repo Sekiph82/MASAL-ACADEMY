@@ -5,13 +5,19 @@ import { Builder } from './aerie/aerie-core.js';
 const { sin, cos, max, min, abs, hypot } = Math, S = 1.4;
 
 // garden: 2 dolgun, 1 cılız, 0 kurumuş. floor ve canal: 'dry' | 'mud' | 'slope'.
-export function createOutcome(stage, land, mat, items, still) {
+export function createOutcome(stage, land, mat, items, still, make) {
   const root = new Group(); stage.add(root); const moving = [], flatMat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const mesh = (b, parent) => b.mesh(parent, mat);
   let t = 0; if (!still) for (const it of items) it.delay = 1e9; // büyüme, sahnesi gösterilince başlar
   for (const [i, it] of items.entries()) {
     const [x, z] = it.at, g = new Group(); g.position.set(x, 0, z); root.add(g);
-    const ground = (px, pz) => max(0, land.y(x + px * S, z + pz * S));
+    const wild = (px, pz) => max(0, land.y(x + px * S, z + pz * S));
+    // Her sahne düz bir seki üstündedir: eğimde toprak havada asılı kalmaz, yırtılmaz; altını taş duvar tutar.
+    const R = it.kind === 'garden' ? 17.5 : 16.5, rim = [];
+    if (it.kind === 'canal') { const c = [[-20.5, -18.5], [18, -18.5], [18, 18.5], [-20.5, 18.5]]; for (let e = 0; e < 4; e++) for (let k = 0; k < 12; k++) { const a = c[e], b = c[(e + 1) % 4]; rim.push([a[0] + (b[0] - a[0]) * k / 12, a[1] + (b[1] - a[1]) * k / 12]); } }
+    else for (let k = 0; k < 40; k++) rim.push([cos(k * Math.PI / 20) * R, sin(k * Math.PI / 20) * R]);
+    let level = wild(0, 0); for (const [px, pz] of rim) for (const q of [1, 0.66, 0.33]) level = max(level, wild(px * q, pz * q));
+    const ground = () => level;
     // toprağa serili yamalar (toprak, su): araziyi izler
     const pos = [], col = [], c = new Color();
     const vertex = (px, pz, lift) => { const y = ground(px, pz), shade = max(0.62, min(1.12, 1 - (ground(px + 1.5, pz + 1.5) - y) * 0.14)); pos.push(px * S, y + lift, pz * S); col.push(c.r * shade, c.g * shade, c.b * shade); };
@@ -24,13 +30,20 @@ export function createOutcome(stage, land, mat, items, still) {
       rod: (a, d, r0, color, seg, r1) => b.rod(P(a), P(d), r0 * S, color, seg, r1 == null ? undefined : r1 * S),
       ball: (dx, dy, dz, rx, ry, rz, color, su, sv) => b.ball(...P([dx, dy, dz]), rx * S, ry * S, rz * S, color, su, sv) }; };
     const good = it.kind === 'garden' ? it.state === 2 : it.state === 'dry';
+    const top = good ? 0x5d9a3c : 0xc2a066;
+    rim.forEach((a, k) => { const b = rim[(k + 1) % rim.length]; c.setHex(top, LinearSRGBColorSpace); vertex(0, 0, 0.2); vertex(a[0], a[1], 0.2); vertex(b[0], b[1], 0.2);
+      const foot = (p) => { const k = 1 + min(0.9, (level - wild(p[0], p[1])) / (R * 1.1)); return [p[0] * k, p[1] * k]; }, v = (p, y, hex) => { c.setHex(hex, LinearSRGBColorSpace); pos.push(p[0] * S, y, p[1] * S); col.push(c.r, c.g, c.b); };
+      const fa = foot(a), fb = foot(b), ya = wild(fa[0], fa[1]) - 1.5, yb = wild(fb[0], fb[1]) - 1.5, high = good ? 0x4f7f35 : 0xa8885a, deep = good ? 0x3d5f2c : 0x86693f;
+      v(a, level + 0.3, high); v(b, level + 0.3, high); v(fb, yb, deep); v(a, level + 0.3, high); v(fb, yb, deep); v(fa, ya, deep); });
     if (it.kind === 'garden') {
       disc(0, 0, 16, it.state === 2 ? 0x6b4526 : it.state === 1 ? 0x8a6a40 : 0xc9a86a, 0.5);
       for (let k = 0; k < 18; k++) { const a = k * 0.349; at(base, cos(a) * 16, sin(a) * 16).rod([0, -1, 0], [0, 3, 0], 0.45, 0x8a5a2e, 5); }
+      const leafy = [];
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { if (abs(a) + abs(b) > 3 || (b > 0 && a === 2)) continue; const o = at(crop, a * 5.4, b * 5.4);
-        if (it.state === 2) { o.rod([0, 0, 0], [0, 3, 0], 0.35, 0x6b4a2c, 5); o.ball(0, 4, 0, 2.5, 2.3, 2.5, 0x2e8a2c, 8, 6); for (let f = 0; f < 4; f++) { const t = f * 1.7 + a; o.ball(cos(t) * 2.1, 4 + 0.7 * sin(f * 2), sin(t) * 2.1, 0.7, 0.7, 0.7, 0xe0352b, 6, 5); } }
+        if (it.state === 2) { leafy.push([a * 5.4 * S, level + 2.7 * S, b * 5.4 * S, 8.4, 0.9 + ((a + b) & 1) * 0.18, 0]); for (let f = 0; f < 3; f++) { const t = f * 2.1 + a + b; o.ball(cos(t) * 1.7, 4.6 + 0.8 * sin(f * 2), sin(t) * 1.7, 0.55, 0.55, 0.55, 0xe0352b, 6, 5); } } // öteki bölümlerin ağaçları
         else if (it.state === 1) { o.ball(0, 1.4, 0, 1.4, 1.3, 1.4, 0x8d9b3c, 7, 5); if ((a + b) & 1) o.ball(1, 1.8, 0.8, 0.45, 0.45, 0.45, 0xd9872b, 5, 4); }
         else { o.rod([0, 0, 0], [0.5, 4.2, 0], 0.5, 0x5a3a1c, 5); o.rod([0.5, 4.2, 0], [2.4, 2.4, 0.4], 0.32, 0x5a3a1c, 4); o.rod([0.3, 2.8, 0], [-1.6, 3.6, -0.5], 0.25, 0x5a3a1c, 4); o.ball(2.5, 2, 0.4, 1, 0.45, 1, 0xa8772f, 5, 4); } }
+      if (leafy.length) make(crops, leafy);
     } else if (it.kind === 'floor') {
       const mud = it.state === 'mud';
       disc(0, 0, 15, mud ? 0x4a3524 : 0xd9ccab, 0.5);
@@ -39,9 +52,9 @@ export function createOutcome(stage, land, mat, items, still) {
       for (let k = 0; k < 7; k++) { const a = k * 0.9, r = k ? 8 : 0, px = cos(a) * r, pz = sin(a) * r, o = at(crop, px, pz);
         if (it.state === 'dry') { o.rod([0, 0.5, 0], [0, 5.4, 0], 2.1, 0xe8b53c, 9, 0.6); o.rod([0, 2.6, 0], [0, 3.3, 0], 1.55, 0x9a5a1c, 9, 1.45); o.ball(0, 5.8, 0, 1.3, 0.8, 1.3, 0xf6d570, 7, 5); }
         else if (mud) o.rod([-2.4 * cos(a * 2), 1, -2.4 * sin(a * 2)], [2.4 * cos(a * 2), 1.2, 2.4 * sin(a * 2)], 1.1, 0x8b7a54, 7, 0.7);
-        else { const hx = ground(8, 0) < ground(-8, 0) ? 1 : -1; at(crop, px * 0.5 + hx * k * 2.6, pz).rod([0, 1.2, 0], [hx * 4, 0.9, 1], 1.2, 0xd8a83a, 7, 0.6); } }
+        else { const hx = wild(8, 0) < wild(-8, 0) ? 1 : -1; at(crop, px * 0.5 + hx * k * 2.6, pz).rod([0, 1.2, 0], [hx * 4, 0.9, 1], 1.2, 0xd8a83a, 7, 0.6); } }
     } else { // sulanan tarla: ana ark, sıralar arasında küçük arklar, sıra sıra ürün
-      const flood = it.state === 'mud', down = ground(10, 0) < ground(-10, 0) ? 1 : -1;
+      const flood = it.state === 'mud', down = wild(10, 0) < wild(-10, 0) ? 1 : -1;
       strip(0, -15, 0, 15, 30, flood ? 0x4a3524 : 0x7a5634, 0.5);
       strip(-17, -17, -17, 17, 4.2, 0x3fa0d8, 0.95); strip(-18.9, -17, -18.9, 17, 1, 0xb9a98a, 1.2); strip(-15.1, -17, -15.1, 17, 1, 0xb9a98a, 1.2);
       for (let row = -2; row <= 2; row++) { const pz = row * 6.4; strip(-15, pz + 3.2, 14, pz + 3.2, 1.3, 0x3fa0d8, 0.85);
@@ -65,5 +78,5 @@ export function createOutcome(stage, land, mat, items, still) {
       if (good) { man.position.y = foot + abs(sin(t * 4 + i)) * 1.6; arms.rotation.z = 0.12 * sin(t * 8); } else { head.rotation.y = 0.45 * sin(t * 3); } });
   }
   const tick = (dt) => { t += dt; for (const f of moving) f(t); }; tick(0);
-  return { tick, show(i) { if (items[i] && items[i].delay > t) items[i].delay = t; }, dispose() { stage.remove(root); root.traverse((o) => o.geometry?.dispose()); flatMat.dispose(); } };
+  return { tick, replay() { for (const it of items) it.delay = t; }, show(i) { if (items[i] && items[i].delay > t) items[i].delay = t; }, dispose() { stage.remove(root); root.traverse((o) => o.geometry?.dispose()); flatMat.dispose(); } };
 }
