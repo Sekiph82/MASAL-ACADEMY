@@ -48,6 +48,7 @@ const [view, W, H] = [process.argv[2], +process.argv[3], +process.argv[4]], shot
         if (view === '3d') objs = Object.entries(window.__RENK__.world.rects()).filter(([id]) => id.startsWith('obj-')).map(([id, o]) => [id, [o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2]]);
         else objs = [...document.querySelectorAll('#plain [data-pane], #plain [data-cover], #plain [data-heat]')].map((e) => [e.getAttributeNames().find((a) => a.startsWith('data-')), box(e.getBoundingClientRect())]);
         const bad = [];
+        if (view === '3d') { const h = window.__RENK__.world.hero(); for (const [id, a] of objs) { const x = Math.min(a[2], h[2]) - Math.max(a[0], h[0]), y = Math.min(a[3], h[3]) - Math.max(a[1], h[1]); if (x > 6 && y > 6) bad.push(`${id} under Pırıl ${Math.round(x)}x${Math.round(y)}`); } }
         for (const [id, a] of objs) {
           if (a[0] < -1 || a[1] < -1 || a[2] > innerWidth + 1 || a[3] > innerHeight + 1) bad.push(`${id} off screen ${a.map(Math.round)}`);
           for (const [name, b] of cover) { const x = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), y = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (x > 2 && y > 2) bad.push(`${id} under ${name} ${Math.round(x)}x${Math.round(y)}`); }

@@ -220,7 +220,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
       g.fit = { pos: pose.pos, rot: pose.rot, lift: ((box[1] + box[3]) / 2 - (top + bottom) / 2) / H, shift: ((box[0] + box[2]) / 2 - (left + right) / 2) / W };
       gatePos.copy(g.fit.pos); gateQ.copy(g.fit.rot); if (fresh) { eye.copy(gatePos); eyeQ.copy(gateQ); }
       stand(g, g.base.dir, step);
-      if (view >= 1 && !leg) place(g.stand.s, g.stand.x);
+      if (viewTo === 1 && !leg) place(g.stand.s, g.stand.x);
     }
     gatePos.copy(g.fit.pos); gateQ.copy(g.fit.rot); liftTo = g.fit.lift; shiftTo = g.fit.shift;
   }
@@ -234,7 +234,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     }
     return box;
   }
-  const PLANK_HERO = .65, TABLE_HERO = 1.22; // taş ve kalasların yanında küçük, masa geçitlerinde büyük
+  const PLANK_HERO = .65, TABLE_HERO = 1.22, FRAME_HERO = .8; // taş ve kalasların yanında küçük, masa geçitlerinde büyük
   // Masa geçitlerinde nesnenin yanında duran seçim etiketlerinin kapladığı yer: Pırıl oraya da durmaz.
   function tags(g, rects) {
     const list = Object.values(rects), kind = g.task.kind; if (!list.length || !['sign', 'clue', 'rays'].includes(kind)) return [];
@@ -247,7 +247,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, base = gatePos.clone(), side = aside(g), [uw, uh] = g.task.note ? [760, 160] : g.task.sneak ? [900, 180] : UI[g.task.kind], pw = panelWidth(), views = framed(g) ? [now === 'missed' || now === 'crossed' ? 'missed' : 'gate'] : ['gate', 'missed'];
     let best = null;
     // Kalas geçidinde Pırıl küçülür ve iyice yana çekilir: hiçbir kalasın, dokunma çerçevesinin üstüne gelemez.
-    const planks = g.task.kind === 'prism', offs = planks ? [-1.35, -.5, .4, 2, 4, 6, 8] : [-1.35, -.5, .4], xs = planks ? [-6.6, -7.4, 4.8, 5.6, 6.4, 7.2] : [-2.75, -3.5, -4.3, -5.1, 3.4, 4.3, 5.1];
+    const planks = g.task.kind === 'prism', offs = planks ? [-1.35, -.5, .4, 2, 4, 6, 8] : framed(g) ? [-3, -1.35, -.5, .4, 2, 4, 6] : [-1.35, -.5, .4], xs = planks ? [-6.6, -7.4, 4.8, 5.6, 6.4, 7.2] : framed(g) ? [-3.5, -4.3, -5.1, -6, -7, -8, 4.3, 5.1, 6, 7, 8] : [-2.75, -3.5, -4.3, -5.1, 3.4, 4.3, 5.1];
     // Kalas geçidinde kamera geri çekilmez: kalaslar küçülür, dokunma çerçeveleri üst üste biner.
     for (const back of planks || framed(g) ? [0] : [0, 1.5, 3, 4.5]) {
       gatePos.copy(base).addScaledVector(dir, -back); gatePos.y += back * .35; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
@@ -255,10 +255,11 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
       for (const off of offs) for (const x of xs) {
         let cost = back * 500 + Math.abs(x) * 20 + (off + 1.35) * 30 + (x > 0 ? 60 : 0);
         for (const v of shots) {
-          const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : g.task.kind === 'path' ? 1 : TABLE_HERO), wide = box[2] - box[0], tall = box[3] - box[1];
+          const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : framed(g) ? FRAME_HERO : g.task.kind === 'path' ? 1 : TABLE_HERO), wide = box[2] - box[0], tall = box[3] - box[1];
           cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * (g.task.kind === 'sign' || planks ? 8 : 2) + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
-          for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks ? 400 : 4);
+          for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks || framed(g) ? 400 : 4);
           for (const q of tags(g, rects)) cost += overlap(box, q) * 8;
+          if (framed(g)) for (const e of document.querySelectorAll('#wish figure, #goal')) { const r = e.getBoundingClientRect(); cost += overlap(box, [r.left, r.top, r.right, r.bottom]) * 40; }
         }
         if (!best || cost < best.cost) best = { cost, back, s: g.st + off, x };
       }
@@ -554,7 +555,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     const nozzle = pose(actor, facing, Math.atan2(b.y - a.y, 4), lean, run, clock, run.height, 0, run.items);
     if (cone.visible) { surface(s + FLOWER_LIGHT, run.x, b); b.y += .9; cone.position.copy(nozzle); cone.scale.set(1, 1, cone.position.distanceTo(b)); cone.lookAt(b); }
     // Yol geçidinde Pırıl küçülür: ilerideki taşları örtmesin.
-    heroRoot.scale.setScalar(gate && !party ? 1 + ((gate.task.kind === 'path' ? .85 : gate.task.kind === 'prism' ? PLANK_HERO : TABLE_HERO) - 1) * ease(clamp(view, 0, 1)) : 1);
+    heroRoot.scale.setScalar(gate && !party ? 1 + ((gate.task.kind === 'path' ? .85 : gate.task.kind === 'prism' ? PLANK_HERO : framed(gate) ? FRAME_HERO : TABLE_HERO) - 1) * ease(clamp(view, 0, 1)) : 1);
     if (flowers.length) heroRoot.scale.setScalar(RUN_HERO); // çiçekler Pırıl'ın arkasında kalmasın
     // Baykuş'lu yol geçidinde pelerin yukarıdan iner ve Pırıl'ı bütünüyle örter.
     const wear = !!(gate && !party && !leg && gate.task.sneak && view > .5);
@@ -602,7 +603,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     lite, runLamp: 'yesil', paused: false, travel, step, reveal, showRow, replay, flowerSpots: () => flowers.filter((o) => !o.userData.taken && o.userData.s > run.s).map((o) => { const u = o.userData, p = project(b.copy(o.position).add(d.set(0, 2.2 * FLOWER_SIZE + .2, 0))); return { key: u.key, row: u.row, c: u.c, x: u.x, ahead: u.s - run.s, mine: u.mine, shown: u.shown, lit: u.lit, sx: p.x, sy: p.y }; }),
     choose, back, settle, show, picks, rects, resize, place,
     steer: (dx) => { if (flowers.some((o) => o.userData.s > run.s)) return; run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
-    hero: () => heroBox(run.s, run.x), probe, contrast,
+    hero: () => heroBox(run.s, run.x, framed(gate) ? FRAME_HERO : 1), probe, contrast,
     // Denetim için: Pırıl'ı istenen taşa koyar ve o sıranın fenerini seçer.
     perchOn: (r, i, lamp) => { place(stoneAt(r), LANES[i]); U.lampColor.value.set(...COL(lamp)); },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, w: canvas.width, h: canvas.height, scale: resolution.scale, s: run.s }),
