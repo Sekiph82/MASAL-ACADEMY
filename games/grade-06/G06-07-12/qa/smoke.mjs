@@ -116,6 +116,8 @@ for (const size of sizes) for (const part of parts) {
       await shot(`22-${s.key}-teslim`);
     } else {
       await tap(s.next);
+      if (s.next === 'izle') { await page.waitForTimeout(1600); await shot(`14-${s.key}-izle`); }
+      if (s.next === 'next' && (await st()).stage === 'end') { await page.waitForTimeout(500); await shot(`23-bolum${part}-vitrin`); }
       if (s.key === 'ilkyildiz' && s.next === 'add-if_score1') await shot('12-kosul-adimi');
       if (s.key === 'kopru' && s.next === 'add-repeat') await shot('12-dongu-adimi');
       if (s.key === 'kur' && s.next === 'slot-2') await shot('12-sahne-kurma');

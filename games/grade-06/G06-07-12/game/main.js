@@ -15,7 +15,6 @@
     e.append(...kids); return e;
   };
   const S = () => K.S;
-  const CUSTOMERS = ['rifki', 'nevin', 'pitir'];
     const custOf = () => R.task(S()).cust;
   const step = (id) => K.api.step(id);
   // Yardımlı ilk buluşma: olay, döngü, koşul.
@@ -229,21 +228,22 @@
   }
   function newSim(m) {
     const s = S(), key = R.keyOf(s), task = R.task(s);
-    mode = m; customer = m === 'replay'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
+    mode = m; customer = m === 'replay' || m === 'show'; hold = 0; lastSound = 0; finger = 0; reel = null; noTap = false; V.clear();
     // ses görevinde kutusuz pistte turpu sen zıplatır, kendi kestiğin sesi duyarsın
     const replay = m === 'replay';
+    const shown = m === 'show' ? R.cardPlan(key, R.cardStart(key)) : null;
     if (coded(task)) sim = R.makeSim(key, replay ? s.delivery.prog : s.prog, task.type === 'build' ? (replay ? s.delivery.build : s.build) : undefined);
     else if (task.type === 'test') sim = R.makeSim(key, task.prog, replay ? s.delivery.build : { items: s.items });
     else if (task.type === 'card') sim = R.makeSim(key, task.prog);
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
     const plan = m === 'replay' ? s.delivery.plan : null;
-    tapping = replay ? R.tapper(task.type === 'code' ? task.plans[plan] : task.type === 'trim' || task.type === 'film' ? R.TASKS.zipla.plans[0] : plan) : null;
+    tapping = shown ? R.tapper(shown) : replay ? R.tapper(task.type === 'code' ? task.plans[plan] : task.type === 'trim' || task.type === 'film' ? R.TASKS.zipla.plans[0] : plan) : null;
     if (task.type === 'film') sim = null;
     banner();
   }
   function banner() {
     const s = S();
-    $('banner').textContent = mode === 'replay' ? t('ui.playing', { name: t(`cust.${custOf()}`) })
+    $('banner').textContent = mode === 'replay' || mode === 'show' ? t('ui.playing', { name: t(`cust.${custOf()}`) })
       : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' && !(kind() === 'build' && !(s.build.hero && s.build.goal)) ? t('ui.idle') : '')
       : noTap ? t('ui.tapWhileRunning') : sim?.end && s.stage === 'work' ? t('ui.again') : '';
   }
@@ -254,9 +254,9 @@
     fit(); frame++; if (!$('slots').hidden) placeSlots();
     if (kind() === 'film') return filmTick();
     if (!sim) return;
-    if ((mode === 'yours' || mode === 'replay') && !sim.end) {
+    if ((mode === 'yours' || mode === 'replay' || mode === 'show') && !sim.end) {
       let tap = tapNow; tapNow = false;
-      if (mode === 'replay') tap = tapping(sim);
+      if (mode === 'replay' || mode === 'show') tap = tapping(sim);
       if (tap) finger = 8;
       R.stepSim(sim, tap); V.events(sim, t); playEvents(sim);
       if (kind() === 'trim' && sim.events.includes('jump')) playClip();
@@ -267,6 +267,7 @@
       }
       if (sim.end) banner();
     } else if (sim.end && mode === 'replay') { if (++hold > 24) verdict(); }
+    else if (sim.end && mode === 'show' && ++hold === 45) { mode = 'idle'; banner(); render(); }
     V.draw(canvas, sim, frame, { cust: custOf(), say: t, lift: lift(), top: bubbleTop(), finger: mode === 'replay' && finger-- > 0, unmet: unmet(s), cheer: customer && !!s.delivery && !s.delivery.err });
   }
   /** Kendi oyununda istek karşılanmadıysa bitiş yazısı bunu da söyler. */
@@ -293,7 +294,7 @@
   $('screen').addEventListener('pointerdown', (e) => {
     e.preventDefault(); audio();
     if (kind() === 'film') { if (!S().found && !reel) playFilm(); return; }
-    if (mode === 'replay') { while (sim && !sim.end) R.stepSim(sim, tapping(sim)); hold = 25; return; }
+    if (mode === 'replay' || mode === 'show') { while (sim && !sim.end) R.stepSim(sim, tapping(sim)); hold = mode === 'replay' ? 25 : 44; return; }
     if (mode === 'ready') { mode = 'yours'; banner(); return; }
     if (mode === 'idle' && !S().found) { if (startRun()) $('banner').dataset.gaConfirmed = 'play'; return; }
     if (mode !== 'yours' || sim.end) { if (startRun()) { mode = 'yours'; banner(); } return; }
@@ -390,7 +391,7 @@
   // ------------------------------------------------------------ oyuncu testi ve oyun kartı
   let infoSig = '';
   function infoView(s, task) {
-    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.stage, s.found, s.delivery?.n, waiting]);
+    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.watched, s.stage, s.found, s.delivery?.n, waiting]);
     if (sig === infoSig && $('infopane').childElementCount) return; infoSig = sig;
     const legal = new Set(K.api.legalActions().map((a) => a.id));
     const btn = (id, label, on, cls) => { const b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-pressed': String(!!on), class: cls }, label); b.disabled = !on && !legal.has(id); press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
@@ -411,7 +412,11 @@
       }));
       placeSlots();
     } else {
-      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.card')), ...R.LINES.map((l) => h('div', { class: 'cardline' }, h('b', {}, t(`card.${l}`)), h('div', { class: 'opts' }, ...task.order[l].map((o) => btn(`kart-${l}-${o}`, t(`card.${l}.${o}`), s.card[l] === o))))), h('p', { class: 'pane-help' }, t('ui.cardHelp')));
+      const watch = h('button', { type: 'button', class: 'watch', 'data-ga-action': legal.has('izle') ? 'izle' : null }, t('ui.watch'));
+      // karta göre oynayış yargılanmaz; yalnız gösterilir
+      press(watch, () => { if (mode === 'show') return; step('izle'); audio(); infoSig = ''; newSim('show'); render(); });
+      watch.disabled = !s.found || s.stage !== 'work' || waiting;
+      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.card')), h('div', { class: 'cardlines' }, ...R.LINES.map((l) => btn(`kart-${l}`, t(`card.${l}.${s.card[l]}`), false, 'cardline'))), watch, h('p', { class: 'pane-help' }, t(s.watched ? 'ui.cardHelp' : 'ui.cardLocked')));
       $('shelf').replaceChildren(); $('slots').replaceChildren();
     }
     for (const f of pane.querySelectorAll('.bigface')) f.src = $('face').src;
@@ -446,11 +451,13 @@
       return t(v.pick != null ? 'coach.kur.pick' : !v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
     }
     if (!s.found) return t(!s.run ? 'coach.catch' : task.type === 'trim' || task.needsTap ? 'coach.catchTap' : 'coach.watch');
+    // kartta sıra: oyna → karta uyan oyuncuyu izle → yanıltan satırı değiştir → teslim
+    if (task.type === 'card' && !R.canDeliver(s)) return t(s.watched ? 'coach.cardFill' : 'coach.cardWatch');
     if (s.proven) return t('coach.ready');
     if (K.api.legalActions().some((a) => a.id === 'teslim')) return t('coach.ready');
     const changedProg = K.api.legalActions().some((a) => a.id === 'reset') && !s.stale && (task.type !== 'code' || JSON.stringify(s.prog) !== JSON.stringify(Object.fromEntries(task.hats.map((k) => [k, task.start[k] || []]))));
     if (CONCEPT[key] && !s.solved[key] && !(changedProg && task.type === 'code' && R.judgeCode(key, s.prog).err === null)) return t(CONCEPT[key]);
-    if (task.type === 'card') return t('coach.cardFill');
+    if (task.type === 'card') return t(s.watched ? 'coach.cardFill' : 'coach.cardWatch');
     if (task.type === 'test') return t(s.pick === null ? 'coach.testPick' : 'coach.testPlace');
     return t(changedProg ? 'coach.try' : 'coach.fix');
   }
@@ -536,15 +543,22 @@
     if (!open || el.dataset.sig === sig) { el.dataset.sig = sig; return; }
     el.dataset.sig = sig;
     const btn = (id, key, cls) => { const b = h('button', { type: 'button', 'data-ga-action': id, class: cls }, t(key)); press(b, () => { if (step(id)) render(); }); return b; };
-    const faces = h('div', { class: 'faces' }, ...CUSTOMERS.map((c) => h('img', { src: `assets/${c}.webp`, alt: '' })));
+    // vitrin: bu çocuğun teslim ettiği oyunlar, her biri kendi manzarası, kahramanı ve müşterisiyle
+    const tile = (key) => {
+      const task = R.T(key), sock = task.skill === 'corap' || task.wants?.hero === 'sock';
+      return h('figure', { class: 'tile' }, h('div', { class: 'shot', style: `background-image:url(assets/bg-${task.cust}.webp)` },
+        h('img', { src: `assets/${sock ? 'sock' : 'run1'}.webp`, alt: '' }), h('img', { class: 'who', src: `assets/${task.cust}.webp`, alt: '' })),
+        h('figcaption', {}, t(`skill.${task.skill}`)));
+    };
+    const gallery = (keys) => h('div', { class: 'gallery' }, ...keys.map(tile));
     let box;
     if (s.done) {
       const again = h('button', { type: 'button', id: 'again' }, t('ui.restart'));
       press(again, () => { const snap = K.api.snapshot(); R.restart(snap); taskSig = ''; wsTask = ''; K.api.restore(snap); flush(); render(); save(); });
-      box = h('div', {}, faces, h('h2', {}, t('ui.done')), h('p', {}, t('ui.doneText')), h('div', { class: 'row' }, again));
+      box = h('div', {}, h('h2', {}, t('ui.done')), h('p', {}, t('ui.doneText')), gallery(R.LEVELS.flatMap((l) => l.tasks)), h('div', { class: 'row' }, again));
     } else {
       const lv = R.LEVELS[s.li], clean = s.tally.independent === s.tally.total;
-      box = h('div', {}, faces, h('h2', {}, t('end.title', { title: t(lv.title) })), h('p', {}, t(clean ? 'end.clean' : 'end.guided')));
+      box = h('div', {}, h('h2', {}, t('end.title', { title: t(lv.title) })), h('p', {}, t(clean ? 'end.clean' : 'end.guided')), gallery(s.queue));
       const row = h('div', { class: 'row' });
       if (s.li + 1 < R.LEVELS.length) row.append(btn('next', 'ui.nextLevel'));
       else row.append(btn('finish', 'ui.finish'));

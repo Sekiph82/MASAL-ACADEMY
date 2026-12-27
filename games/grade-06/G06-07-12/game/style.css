@@ -52,12 +52,12 @@ button:disabled{background:#cfc6d8;color:#3d3150;box-shadow:none;cursor:default}
 #times{display:flex;gap:5px;align-items:center;font-weight:800;margin-right:auto}
 #times button{padding:0;width:50px;min-width:48px}
 #times button[aria-pressed="true"]{background:var(--mustard)}
-#lock{position:absolute;inset:0;border-radius:18px;background:rgba(34,19,46,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#lock{position:absolute;inset:0;border-radius:18px;background:rgba(34,19,46,.14);display:flex;align-items:center;justify-content:center;padding:16px}
 #lock p{margin:0;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:10px 16px;font-weight:800;font-size:19px;text-align:center}
 #buttons{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:12px;justify-content:center}
 #buttons button{flex:0 1 320px;font-size:19px;min-height:56px;padding:0 10px}
 #play{background:var(--mustard)}
-#deliver{background:#c2362b;color:#fff}
+#deliver{background:#17705f;color:#fff}
 #deliver:disabled{background:#cfc6d8;color:#3d3150}
 [data-ga-prompt]{animation:nudge 1.2s ease-in-out infinite}
 button.guide{outline:5px solid var(--mustard);outline-offset:2px;animation:nudge 1.2s ease-in-out infinite}
@@ -133,19 +133,26 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 #infopane .report{margin:0;padding:0;list-style:none;font-size:19px;display:grid;gap:8px}
 #infopane .report li{background:#fbeed2;border:3px solid var(--ink);border-radius:12px;padding:10px}
 #infopane button{min-height:50px;font-size:17px;padding:4px 10px}
-#infopane .cardline b{display:block;margin-bottom:4px}
-#infopane .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#infopane .cardlines{display:grid;gap:8px}
+#infopane button.cardline{text-align:left;padding:10px 12px;line-height:1.25;min-height:64px}
+#infopane button.cardline:disabled{background:#fbeed2;color:var(--ink)}
+#infopane button.watch{background:var(--mustard)}
+#infopane button.watch:disabled{background:#cfc6d8}
 #infopane button[aria-pressed="true"]{background:var(--mustard)}
 #monitor.building #banner{bottom:262px}
 #ask.guide{outline:4px dashed var(--mustard);outline-offset:3px;border-radius:8px;animation:nudge 1.2s ease-in-out infinite}
 #progTag.guide{background:var(--mustard)}
 /* kart */
 #card{position:absolute;inset:0;overflow:auto;background:linear-gradient(rgba(34,19,46,.35),rgba(34,19,46,.55)),#22132e url(assets/studio.webp) center/cover;display:flex;z-index:80}
-#card>div{width:min(520px,94%);box-sizing:border-box;margin:auto;background:var(--cream);border:5px solid var(--ink);border-radius:26px;padding:22px 24px;text-align:center}
+#card .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}
+#card .tile{margin:0;width:120px}
+#card .shot{position:relative;height:72px;border:3px solid var(--ink);border-radius:12px;background-size:cover;background-position:center bottom;overflow:hidden}
+#card .shot img{position:absolute;bottom:2px;left:8px;width:44px;height:44px;object-fit:contain}
+#card .shot img.who{left:auto;right:4px;width:38px;height:38px}
+#card figcaption{font-size:13px;font-weight:800;line-height:1.2;margin-top:2px}
+#card>div{width:min(900px,96%);box-sizing:border-box;margin:auto;background:var(--cream);border:5px solid var(--ink);border-radius:26px;padding:22px 24px;text-align:center}
 #card h2{margin:0 0 8px;font-size:28px;color:var(--plum)}
 #card p{font-size:20px;margin:0 0 18px}
-#card .faces{display:flex;justify-content:center;gap:12px}
-#card .faces img{width:100px;height:100px;object-fit:contain}
 #card .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 @media (max-height:700px){
  #right{gap:5px;padding:5px 8px}

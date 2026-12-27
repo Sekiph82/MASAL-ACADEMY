@@ -70,11 +70,18 @@
   const feel = (cust, feeling, want, sol) => ({ type: 'build', skill: 'hal', cust, hats: ['hat_tap', 'hat_star'], palette: ['jump', 'score', 'remove_star', 'open_door', 'if_all'], start: {}, wants: { free: true, feeling, ...want }, sol });
   // oyuncu testi: hazır bir bölüm, art arda hızlı basamayan oyuncular; tek bir eşyanın yeri değiştirilir
   const trial = (cust, items, testers, move) => ({ type: 'test', skill: 'oyuncu', cust, items, testers, hats: ['hat_tap'], prog: { hat_tap: [b('jump')] }, sol: [`yer-${move[0]}`, `yer-${move[1]}`] });
-  // oyun kartı: oyunu oyna, kartı oyunda olana göre doldur
-  const card = (cust, prog, open, stars, order) => {
-    const t = { type: 'card', skill: 'kart', cust, hats: ['hat_tap', 'hat_star', 'hat_always'], prog, scene: { hero: 60, stars: COINS(stars), door: 880, open, hud: true }, order };
-    return t;
-  };
+  // oyun kartı: kartta bir satır oyunu yanlış anlatır; yeni oyuncu karta uyunca takılır
+  const card = (cust, [crates, stars, high, open, line, value]) => ({
+    type: 'card', skill: 'kart', cust, hats: ['hat_tap', 'hat_star'],
+    prog: { hat_tap: [b('jump')], hat_star: [b('score'), b('remove_star'), ...(open ? [] : [b('if_all', [b('open_door')])])] },
+    scene: { hero: 60, crates, stars: stars.map((x) => [x, high ? 312 : 412]), door: 880, open, hud: true }, wrong: [line, value],
+  });
+  // [kutular, yıldızlar, havada mı, kapı açık mı, yanlış satır, yanlış değeri]
+  const CARDS = [
+    [[300], [580], true, false, 'yildiz', 'yer'], [[300, 580], [440], false, true, 'kutu', '1'], [[580], [300], true, false, 'kapi', 'acik'],
+    [[440], [300, 720], false, true, 'yildiz', 'hava'], [[300, 720], [580], true, false, 'kutu', '1'], [[720], [300, 440], true, false, 'yildiz', 'yer'],
+    [[440, 720], [300], true, false, 'kapi', 'acik'], [[300, 440, 580], [720], false, true, 'kutu', '2'], [[580], [300], false, true, 'yildiz', 'hava'],
+  ];
   const RULES_SOL = ['sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star'];
   const BOTH = ['sel-hat_stomp', 'add-squash', 'sel-hat_bump', 'add-push'];
   const TASKS = {
@@ -111,9 +118,9 @@
     test1: trial('rifki', ['crate', null, null, 'crate', 'crate', null], [40, 30], [4, 5]),
     test2: trial('nevin', [null, 'crate', 'crate', null, null, 'crate'], [44, 32], [1, 0]),
     test3: trial('pitir', [null, null, 'crate', 'crate', 'crate', null], [36, 28], [3, 0]),
-    kart1: card('pitir', { hat_tap: jump(), hat_star: collect() }, true, [300, 500, 700], { jump: ['yok', 'dokun', 'kendi'], star: ['ses', 'puan', 'yok'], door: ['ilk', 'hepsi', 'acik'] }),
-    kart2: card('rifki', { hat_always: [b('if_ground', jump())], hat_star: [b('remove_star'), b('sound_pling'), b('if_all', [b('open_door')])] }, false, [200, 620], { jump: ['kendi', 'yok', 'dokun'], star: ['puan', 'yok', 'ses'], door: ['hepsi', 'acik', 'ilk'] }),
-    kart3: card('nevin', { hat_star: collect(b('open_door')) }, false, [320, 560, 760], { jump: ['dokun', 'kendi', 'yok'], star: ['yok', 'ses', 'puan'], door: ['acik', 'ilk', 'hepsi'] }),
+    kart1: card('pitir', CARDS[0]),
+    kart2: card('rifki', CARDS[1]),
+    kart3: card('nevin', CARDS[2]),
     ezme: foe('pitir', [480], { hat_stomp: [b('push')], hat_bump: [b('squash')] }, ['sel-hat_stomp.0', 'del', 'sel-hat_bump.0', 'del', ...BOTH]),
     ezme2: foe('nevin', [360, 640], { hat_bump: [b('push')] }, ['sel-hat_stomp', 'add-squash']),
     ezme3: foe('rifki', [560], {}, BOTH),
@@ -125,11 +132,14 @@
     // kısa (üç karelik) ve uzun hikâyeler; araya bir ya da iki yabancı kare
     const story = n % 4 < 2 ? all : n % 4 === 2 ? ['f1', 'f2', 'f3'] : ['f2', 'f3', 'f4'];
     const order = back ? [...story].reverse() : story;
-    const frames = [...order];
-    for (let i = frames.length - 1, r = n + 1; i > 0; i--) { r = (r * 5 + 3) % 17; const j = r % (i + 1); [frames[i], frames[j]] = [frames[j], frames[i]]; }
-    if (frames.join() === order.join()) frames.reverse();
+    // karışık sıra: sıradaki yedek, aynı hikâyenin başka bir karışımını getirir
+    const perms = (l) => (l.length < 2 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((r) => [x, ...r])));
+    const mixes = perms(order).filter((x) => x.join() !== order.join());
     const extra = [INTRUDERS[(n - 1) % 4], ...(n % 3 === 0 ? [INTRUDERS[n % 4]] : [])];
-    extra.forEach((x, i) => frames.splice((n + i * 2) % (frames.length + 1), 0, x));
+    const build = (k) => { const f = [...mixes[k % mixes.length]]; extra.forEach((x, i) => f.splice((n + i * 2) % (f.length + 1), 0, x)); return f; };
+    let k = 1 + Math.floor((n - 1) / 4) * 3 + n, frames = build(k);
+    // planlı filmlerle aynı kareler gelmez
+    while ([TASKS.film, TASKS.film2].some((x) => x.frames.join() === frames.join())) frames = build(++k);
     const out = movie(cust, frames, order, filmSol(frames, order));
     out.talk = 'filmY'; out.who = extra;
     out.story = back ? 'geri' : n % 4 < 2 ? 'ileri' : n % 4 === 2 ? 'cikis' : 'yildiz';
@@ -158,10 +168,10 @@
   }
   const HAL_VARS = [
     ['anne', { maxJumps: 0, minStars: 3 }, ['hero-turp', 'goal-door', 'tool-star', 'slot-0', 'slot-1', 'slot-2', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
-    ['usta', { minJumps: 3, minHigh: 1 }, ['hero-turp', 'goal-door', 'tool-crate', 'slot-0', 'slot-1', 'tool-high', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
+    ['usta', { minJumps: 3, minHigh: 1 }, ['hero-turp', 'goal-door', 'tool-crate', 'slot-0', 'slot-1', 'slot-2', 'tool-high', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
     ['acele', { minJumps: 1, maxJumps: 1, minStars: 2 }, ['hero-sock', 'goal-door', 'tool-crate', 'slot-1', 'tool-star', 'slot-0', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
     ['dede', { maxJumps: 2, minStars: 3 }, ['hero-turp', 'goal-door', 'tool-star', 'slot-0', 'slot-1', 'slot-2', 'tool-crate', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
-    ['kisa', { minJumps: 2, minStars: 3 }, ['hero-sock', 'goal-door', 'tool-crate', 'slot-0', 'tool-high', 'slot-2', 'tool-star', 'slot-1', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
+    ['kisa', { minJumps: 2, minStars: 2 }, ['hero-sock', 'goal-door', 'tool-crate', 'slot-0', 'slot-2', 'tool-star', 'slot-1', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
     ['gok', { minHigh: 2, maxJumps: 2 }, ['hero-turp', 'goal-door', 'tool-high', 'slot-0', 'slot-3', 'sel-hat_tap', 'add-jump', 'sel-hat_star', 'add-score', 'add-remove_star']],
   ];
   // yedek oyuncu testi sahneleri (her biri: eşyalar, oyuncuların bekleme süreleri, bir doğru taşıma)
@@ -179,7 +189,7 @@
   const NEXT = { rifki: 'nevin', nevin: 'pitir', pitir: 'rifki' };
   function spare(key) {
     if (spares.has(key)) return spares.get(key);
-    const [skill, num] = key.split('+'), n = Number(num), d = [25, -10, 10, -15, 15, -5, 5, 20][(n - 1) % 8];
+    const [skill, num] = key.split('+'), n = Number(num), d = [25, -10, 10, -15, 15, -5, 5, 35][(n - 1) % 8];
     const last = Object.values(TASKS).filter((x) => x.skill === skill).pop();
     let cust = last.cust; for (let i = 0; i < n; i++) cust = NEXT[cust];
     let out;
@@ -196,7 +206,7 @@
     else if (skill === 'kur') { const v = KUR_VARS[(n - 1) % KUR_VARS.length]; out = make(cust, v, buildSol(v)); out.talk = 'kurY'; }
     else if (skill === 'hal') { const [feeling, want, sol] = HAL_VARS[(n - 1) % HAL_VARS.length]; out = feel(cust, feeling, want, sol); out.talk = `hal.${feeling}`; }
     else if (skill === 'oyuncu') { const v = TEST_VARS[(n - 1) % TEST_VARS.length]; out = trial(cust, v[0], v[1], v[2]); out.talk = 'test'; }
-    else if (skill === 'kart') { const k = TASKS[['kart2', 'kart3', 'kart1'][n % 3]], shift = (n % 2 ? 5 : -5) * (1 + Math.floor((n - 1) / 3) % 3); out = card(cust, k.prog, k.scene.open, k.scene.stars.map((x) => x[0] + shift), k.order); out.talk = 'kart'; }
+    else if (skill === 'kart') { out = card(cust, CARDS[3 + ((n - 1) % 6)]); out.talk = 'kart'; }
     // müşterinin cümlesi sayıyla uyuşmalı
     out.talk ||= skill === 'ilkyildiz' ? (n % 2 ? 'ilkyildiz' : 'ilkyildiz2') : skill === 'kapi' ? (n % 2 ? 'kapi' : 'kapi2') : skill;
     spares.set(key, out);
@@ -223,8 +233,8 @@
     ['06', ['E_TAHTASIZ', 'E_KISA', 'E_YARIM', 'E_UZUN', 'E_SESSIZ', 'E_KORO', 'E_COKSES', 'E_YANLISYILDIZ', 'E_YANLISSES', 'E_EKSIKSES']],
     ['02', ['E_SES_GEC', 'E_SES_OKSURUK', 'E_SES_KESIK', 'E_SES_FAZLA', 'E_SES_KUYRUK', 'E_FILM_YABANCI', 'E_FILM_EKSIK', 'E_FILM_SIRA']],
     ['03', ['E_UZAY', 'E_ERKEN', 'E_GEC', 'E_KAPALI']],
-    ['04', ['E_KUR_KAHRAMAN', 'E_KUR_HEDEF', 'E_KUR_ENGEL', 'E_KUR_YILDIZ', 'E_KUR_ZIPLA', 'E_KUR_HEP', 'E_KUR_ERKEN', 'E_KUR_KAPI', 'E_KUR_ULAS', 'E_KUR_PUAN', 'E_KUR_SES', 'E_KUR_KOLAY', 'E_KUR_ZOR', 'E_KUR_AZ']],
-    ['07', ['E_TEST_DUSER']], ['08', ['E_KART_ZIPLA', 'E_KART_YILDIZ', 'E_KART_KAPI']],
+    ['04', ['E_KUR_KAHRAMAN', 'E_KUR_HEDEF', 'E_KUR_ENGEL', 'E_KUR_YILDIZ', 'E_KUR_ZIPLA', 'E_KUR_HEP', 'E_KUR_ERKEN', 'E_KUR_KALDI', 'E_KUR_BOSPUAN', 'E_KUR_COKPUAN', 'E_KUR_KAPI', 'E_KUR_ULAS', 'E_KUR_PUAN', 'E_KUR_SES', 'E_KUR_KOLAY', 'E_KUR_ZOR', 'E_KUR_AZ']],
+    ['07', ['E_TEST_DUSER']], ['08', ['E_KART_YILDIZ', 'E_KART_KUTU', 'E_KART_KAPI']],
     ['05', ['E_YANDAN_EZDI', 'E_USTTEN_ITTI', 'E_EZILMEDI', 'E_ICINDEN']]]) for (const c of codes) ERROR_TO_LEVEL[c] = L(no);
 
   // ------------------------------------------------------------ benzetim
@@ -393,13 +403,73 @@
     }
     return false;
   }
-  /** Kurulan oyunda: kapının yıldızlar bitmeden açıldığı bir oynayış (varsa) ve bütün yıldızlarla bitiren en az dokunuşlu oynayış (varsa). */
-  function survey(key, prog, build) {
-    const start = makeSim(key, prog, build), shut = !start.scene.open;
-    let early = null, win = null;
-    if (shut) explore(fork(start), (s, taps) => { if (s.door.open && s.stars.some((x) => !x.gone)) { early = taps; return true; } return false; });
-    explore(fork(start), (s, taps) => { if (s.end === 'win' && s.stars.every((x) => x.gone)) { win = taps; return true; } return false; });
-    return { early, win };
+  /**
+   * İstek, tek bir oynayışta değil BÜTÜN oynayışlarda aranır. Her adımda tutması gerekenler (bir satır bir özellik):
+   *  HEP: kahraman yalnız dokununca zıplar.          ZIPLA: engel varsa, yerdeyken her dokunuş zıplatır.
+   *  KALDI: değilen yıldız hemen kaybolur.           BOSPUAN: puan yıldıza değmeden artmaz.
+   *  COKPUAN: bir yıldız bir puandan fazla vermez.   PUAN: alınan her yıldız puanı bir artırır.
+   *  SES: pling isteniyorsa her yıldızda ve yalnız yıldızda çalar; istenmiyorsa yıldızsız pling olmaz.
+   *  ERKEN: kapalı kapı yıldızlar bitmeden açılmaz.  KAPI: bütün yıldızlar alınınca kapı açılır.
+   * Kurala uymayan ilk oynayışı ({err, taps}) ve bütün yıldızlarla bitiren bir oynayışı (win) döndürür.
+   */
+  function survey(key, prog, build, wants = {}) {
+    const start = makeSim(key, prog, build), shut = !start.scene.open, hurdles = start.crates.length > 0;
+    let bad = null, win = null;
+    explore(fork(start), (s, taps) => {
+      const gone = s.stars.filter((x) => x.gone).length, touch = s.acts.filter((a) => a.ev === 'touch'), took = s.acts.some((a) => a.ev === 'take');
+      const jumped = s.acts.some((a) => a.ev === 'jump'), pling = s.acts.some((a) => a.ev === 'sound_pling');
+      const err = jumped && !s.tapped ? 'E_KUR_HEP'
+        : hurdles && s.tapped && s.stood && !jumped ? 'E_KUR_ZIPLA'
+          : touch.some((a) => !s.stars[a.star].gone) ? 'E_KUR_KALDI'
+            : s.score > gone ? (touch.length ? 'E_KUR_COKPUAN' : 'E_KUR_BOSPUAN')
+              : s.score < gone ? 'E_KUR_PUAN'
+                : (!wants.free && ((pling && !touch.length) || (wants.pling && took && !pling))) ? 'E_KUR_SES'
+                  : shut && s.door.open && gone < s.stars.length ? 'E_KUR_ERKEN'
+                    : shut && !s.door.open && s.stars.length && gone === s.stars.length ? 'E_KUR_KAPI' : null;
+      if (err) { bad = { err, taps }; return true; }
+      if (!win && s.end === 'win' && gone === s.stars.length) win = taps;
+      return false;
+    });
+    return { bad, win };
+  }
+  /**
+   * Kapıya varan, en çok max zıplamalı en az zıplamalı oynayışın dokunuş adımları (yoksa null). all: bütün yıldızlar da toplanmalı.
+   * Kurallar survey'den geçtiği için (her dokunuş zıplatır, kendiliğinden zıplama yok, değilen yıldız alınır) sonuç yalnız
+   * sahneye bağlıdır; adım adım bütün yükseklik ve hızlar yuvarlanmadan taranır.
+   */
+  function fewest(build, max, all) {
+    // az zıplamadan çoğa: ilk bulunan en azdır ve arama küçük kalır
+    for (let k = 0; k <= max; k++) { const found = within(build, k, all); if (found) return found; }
+    return null;
+  }
+  function within(build, max, all) {
+    const sc = sceneOf(build), every = (1 << sc.stars.length) - 1, shut = !sc.open;
+    let states = new Map([[0, { y: GROUND, vy: 0, mask: 0, used: 0, taps: null }]]), best = null;
+    for (let n = 0, x = sc.hero + SPEED; states.size && n < MAXSTEP; n++, x += SPEED) {
+      const next = new Map();
+      for (const st of states.values()) {
+        for (let tap = 0; tap <= (st.used < max ? 1 : 0); tap++) {
+          const used = st.used + tap, vy = (tap ? VY : st.vy) + G;
+          let y = st.y + vy, v = vy, mask = st.mask;
+          if (y >= GROUND && y - v <= GROUND + 1) { y = GROUND; v = 0; }
+          if (best && used >= best.used) continue;
+          for (let i = 0; i < sc.stars.length; i++) if (Math.abs(sc.stars[i][0] - x) < 34 && Math.abs(sc.stars[i][1] - (y - HH / 2)) < 52) mask |= 1 << i;
+          if (sc.crates.some((c) => Math.abs(c - x) < 34 && y > GROUND - 44)) continue;
+          const open = !shut || mask === every;
+          if (!open && x >= sc.door - 52) continue;
+          const taps = tap ? { n, prev: st.taps } : st.taps;
+          if (open && x >= sc.door) { if (!all || mask === every) best = { used, taps }; continue; }
+          const id = (((y * 4 + 8000) * 1024 + (v * 4 + 512)) * 16 + mask);
+          const old = next.get(id);
+          if (!old || old.used > used) next.set(id, { y, vy: v, mask, used, taps });
+        }
+      }
+      states = next;
+    }
+    if (!best) return null;
+    const out = [];
+    for (let t = best.taps; t; t = t.prev) out.unshift(t.n);
+    return out;
   }
 
   // ------------------------------------------------------------ yargı
@@ -540,7 +610,13 @@
     for (let m = (1 << spots.length) - 1; m >= 0; m--) out.push({ x: spots.filter((_, i) => m & (1 << i)) });
     return out;
   }
+  const judged = new Map();
   function judgeBuild(key, prog, build) {
+    const id = JSON.stringify([key, prog, build.hero, build.goal, build.slots]);
+    if (!judged.has(id)) { if (judged.size > 4000) judged.clear(); judged.set(id, weigh(key, prog, build)); }
+    return judged.get(id);
+  }
+  function weigh(key, prog, build) {
     const t = T(key), w = t.wants, p = full(t, prog), n = (k) => build.slots.filter((x) => x === k).length;
     const stars = n('star') + n('high');
     const idle = { x: [] };
@@ -550,36 +626,23 @@
       if (n('crate') < w.crates) return { err: 'E_KUR_ENGEL', plan: idle };
       if (stars < w.stars + (w.high || 0) || n('high') < (w.high || 0)) return { err: 'E_KUR_YILDIZ', plan: idle };
     } else if (stars < Math.max(w.minStars || 0, build.goal === 'stars' ? 1 : 0) || n('high') < (w.minHigh || 0)) return { err: 'E_KUR_AZ', plan: idle };
-    const { early, win } = survey(key, p, build);
-    const plays = [...(win ? [{ n: win }] : []), ...buildPlans(build)].map((plan) => {
-      const f = { auto: 0, noJump: 0, pling: 0, plingElsewhere: false };
-      const sim = customerPlay(key, p, (s) => {
-        const touch = s.acts.some((a) => a.ev === 'touch');
-        for (const a of s.acts) {
-          if (a.ev === 'jump' && !s.tapped) f.auto++;
-          if (a.ev === 'sound_pling') { if (touch) f.pling++; else f.plingElsewhere = true; }
-        }
-        if (s.tapped && s.stood && !s.acts.some((a) => a.ev === 'jump')) f.noJump++;
-      }, plan, build);
-      return { plan, sim, f, got: sim.stars.filter((_, i) => sim.touched.includes(i)).length };
-    });
-    const quiet = plays.find((x) => x.plan.x && !x.plan.x.length);
-    // en çok yıldız alıp kazanan oynayış müşterinin oynayışıdır
-    const best = plays.slice().sort((a, c) => (c.sim.end === 'win') - (a.sim.end === 'win') || c.got - a.got)[0];
-    const bad = (err, x = best) => ({ err, plan: x.plan });
-    if (quiet.f.auto) return bad('E_KUR_HEP', quiet);
-    if (best.sim.crates.length && plays.every((x) => !x.f.auto) && plays.some((x) => x.f.noJump)) return bad('E_KUR_ZIPLA', plays.find((x) => x.f.noJump));
-    // kapı hiçbir oynayışta yıldızlar bitmeden açılamamalı: gösterilen oynayış tam da o yoldur
-    if (early) return { err: 'E_KUR_ERKEN', plan: { n: early } };
-    const touched = best.sim.touched.length, stays = best.sim.touched.some((i) => !best.sim.stars[i].gone);
-    if (touched && (stays || best.sim.score !== touched)) return bad('E_KUR_PUAN');
-    if (!win && !(best.sim.end === 'win' && best.got === best.sim.stars.length)) return bad(build.goal === 'stars' && plays.some((x) => x.got === x.sim.stars.length && !x.sim.door.open) ? 'E_KUR_KAPI' : 'E_KUR_ULAS');
-    if (!w.free && (w.pling ? best.f.pling < best.got || best.f.plingElsewhere : best.f.plingElsewhere)) return bad('E_KUR_SES');
-    // duygu siparişi: zorluk, bütün yıldızlarla bitirmek için gereken en az zıplama sayısıdır
-    if ((w.minJumps !== undefined || w.maxJumps !== undefined) && !win) return bad('E_KUR_ULAS');
-    if (w.minJumps !== undefined && win.length < w.minJumps) return { err: 'E_KUR_KOLAY', plan: best.plan, n: win.length };
-    if (w.maxJumps !== undefined && win.length > w.maxJumps) return { err: 'E_KUR_ZOR', plan: best.plan, n: win.length };
-    return { err: null, plan: best.plan, n: win?.length };
+    const { bad, win } = survey(key, p, build, w);
+    // gösterilen oynayış, kuralın bozulduğu yolun kendisidir
+    if (bad) return { err: bad.err, plan: { n: bad.taps } };
+    let best = win && { n: win };
+    if (!best) best = buildPlans(build).find((plan) => { const s = customerPlay(key, p, null, plan, build); return s.end === 'win' && s.stars.every((x) => x.gone); }) || null;
+    if (!best) return { err: 'E_KUR_ULAS', plan: idle };
+    // zorluk: kapıya varmak için en az kaç zıplama gerektiği, bütün dokunuş dizileri aranarak bulunur
+    if (w.minJumps !== undefined) {
+      const short = fewest(build, w.minJumps - 1, false);
+      if (short) return { err: 'E_KUR_KOLAY', plan: { n: short }, n: short.length };
+    }
+    if (w.maxJumps !== undefined) {
+      const all = fewest(build, w.maxJumps, true);
+      if (!all) return { err: 'E_KUR_ZOR', plan: best, n: w.maxJumps };
+      best = { n: all };
+    }
+    return { err: null, plan: best };
   }
   // ---- oyuncu testi: her oyuncu kendi hızında basabildiği bütün dizileri dener
   function testRun(key, items) {
@@ -600,22 +663,24 @@
     const runs = testRun(key, items), bad = runs.findIndex((r) => !r.ok);
     return bad < 0 ? { err: null, plan: runs[runs.length - 1].plan, runs } : { err: 'E_TEST_DUSER', plan: runs[bad].plan, who: bad, n: runs[bad].at, runs };
   }
-  // ---- oyun kartı: cümlelerin doğrusu oyun oynanarak bulunur
-  const truths = new Map();
+  // ---- oyun kartı: yeni oyuncu kartta yazana uyarak oynar; yanıltan satır oynayışta görünür
+  const LINES = ['yildiz', 'kutu', 'kapi'], CODE = { yildiz: 'E_KART_YILDIZ', kutu: 'E_KART_KUTU', kapi: 'E_KART_KAPI' };
+  const OPTIONS = { yildiz: ['yer', 'hava'], kutu: ['1', '2', '3'], kapi: ['acik', 'hepsi'] };
   function truthOf(key) {
-    if (truths.has(key)) return truths.get(key);
-    const t = T(key), shown = { n: [8, 45, 90] };
-    let auto = false, tapped = false, pling = false, gotAll = 0, openedAt = null;
-    customerPlay(key, t.prog, (s) => { for (const a of s.acts) if (a.ev === 'jump') { if (s.tapped) tapped = true; else auto = true; } if (s.events.includes('sound_pling')) pling = true; if (s.door.open && openedAt === null && s.n > 1) openedAt = s.stars.filter((x) => x.gone).length; gotAll = s.stars.length; }, shown);
-    const sim = customerPlay(key, t.prog, null, shown);
-    const out = { jump: auto ? 'kendi' : tapped ? 'dokun' : 'yok', star: sim.score ? 'puan' : pling ? 'ses' : 'yok', door: t.scene.open ? 'acik' : openedAt === gotAll ? 'hepsi' : openedAt === 1 ? 'ilk' : 'kapali' };
-    truths.set(key, out);
-    return out;
+    const sc = T(key).scene;
+    return { yildiz: sc.stars.some((x) => x[1] < 400) ? 'hava' : 'yer', kutu: String(sc.crates.length), kapi: sc.open ? 'acik' : 'hepsi' };
   }
-  const LINES = ['jump', 'star', 'door'], CODE = { jump: 'E_KART_ZIPLA', star: 'E_KART_YILDIZ', door: 'E_KART_KAPI' };
+  function cardPlan(key, c) {
+    const sc = T(key).scene, n = Number(c.kutu);
+    const xs = sc.crates.slice(0, n).map((x) => x - 65);
+    for (let i = sc.crates.length; i < n; i++) xs.push(sc.crates[sc.crates.length - 1] + 90 + 60 * (i - sc.crates.length));
+    // havadaki yıldıza yalnız "hepsini topla" diyen kart zıplatır
+    if (c.yildiz === 'hava') for (const [x, y] of sc.stars) if (y > 400 || c.kapi === 'hepsi') xs.push(x - 68);
+    return { x: xs.sort((a, z) => a - z) };
+  }
   function judgeCard(key, chosen) {
     const want = truthOf(key), wrong = LINES.find((l) => chosen[l] !== want[l]);
-    return wrong ? { err: CODE[wrong], plan: { n: [8, 45, 90] } } : { err: null, plan: { n: [8, 45, 90] } };
+    return { err: wrong ? CODE[wrong] : null, plan: cardPlan(key, chosen) };
   }
   function judgeTrim(a, z, clip = TASKS.ses.clip) {
     const from0 = clip.indexOf('boing'), to = clip.lastIndexOf('boing') + 1;
@@ -646,7 +711,7 @@
     S.found = t.type === 'build' || !!S.solved?.[keyOf(S)]; S.run = false; S.proven = false;
     if (t.type === 'build') S.build = emptyBuild();
     if (t.type === 'test') { S.items = [...t.items]; S.pick = null; S.moved = false; }
-    if (t.type === 'card') S.card = { jump: null, star: null, door: null };
+    if (t.type === 'card') { S.card = cardStart(keyOf(S)); S.watched = false; }
     if (t.type === 'code' || t.type === 'build') { for (const h of t.hats) S.prog[h] = clone(t.start[h] || []); S.sel = t.hats.find((h) => !S.prog[h].length) || t.hats[0]; }
     if (t.type === 'trim') { S.trim = [0, t.clip.length]; S.tool = 'a'; }
     if (t.type === 'film') { S.film = [...t.frames]; S.sel = null; S.cut = []; }
@@ -691,11 +756,18 @@
   }
 
   const startProg = (key) => { const t = T(key); const p = {}; for (const h of t.hats) p[h] = clone(t.start[h] || []); return JSON.stringify(p); };
+  const cardStart = (key) => ({ ...truthOf(key), [T(key).wrong[0]]: T(key).wrong[1] });
+  /** Karttaki yanlış satırı doğrusuna getiren dokunuşlar. */
+  function cardSol(key) {
+    const [l, v] = T(key).wrong, o = OPTIONS[l], out = ['izle'];
+    for (let i = o.indexOf(v); o[i] !== truthOf(key)[l]; i = (i + 1) % o.length) out.push(`kart-${l}`);
+    return out;
+  }
   function canDeliver(S) {
     const t = task(S);
     if (S.stage !== 'work' || S.stale) return false;
     // oyun kartında oyunu bir kez oynamak yeter
-    if (t.type === 'card') return S.found && LINES.every((l) => S.card[l]);
+    if (t.type === 'card') return !!(S.found && S.watched) && LINES.some((l) => S.card[l] !== cardStart(keyOf(S))[l]);
     if (!(S.proven || S.solved?.[keyOf(S)])) return false;
     if (t.type === 'test') return S.moved;
     if (t.type === 'code') return JSON.stringify(S.prog) !== startProg(keyOf(S));
@@ -737,7 +809,9 @@
     if (t.type === 'test') {
       if (!S.moved) S.items.forEach((x, i) => { if (S.pick === null ? !!x : i !== S.pick && !x) out.push({ id: `yer-${i}`, label: `yer ${i + 1}` }); });
     } else if (t.type === 'card') {
-      for (const l of LINES) for (const o of t.order[l]) if (S.card[l] !== o) out.push({ id: `kart-${l}-${o}`, label: o });
+      // önce yeni oyuncu karta göre oynarken izlenir; sonra satıra dokundukça cümlesi değişir
+      if (!S.watched) out.push({ id: 'izle', label: 'karta göre oynat' });
+      else for (const l of LINES) out.push({ id: `kart-${l}`, label: `${l} satırını değiştir` });
     } else if (t.type === 'code' || t.type === 'build') {
       if (count(S.prog) < MAX_BLOCKS) for (const k of t.palette) out.push({ id: `add-${k}`, label: k });
       for (const p of paths(S)) if (p.path !== S.sel) out.push({ id: `sel-${p.path}`, label: p.path });
@@ -824,7 +898,8 @@
       if (S.items[i]) { S.pick = S.pick === i ? null : i; return; }
       S.items[i] = S.items[S.pick]; S.items[S.pick] = null; S.pick = null; S.moved = true; return changed(S);
     }
-    if (id.startsWith('kart-')) { const [, l, o] = id.split('-'); S.card[l] = o; return changed(S); }
+    if (id === 'izle') { S.watched = true; return; }
+    if (id.startsWith('kart-')) { const l = id.slice(5), o = OPTIONS[l]; S.card[l] = o[(o.indexOf(S.card[l]) + 1) % o.length]; return changed(S); }
     if (id.startsWith('add-')) { insert(S, id.slice(4)); return changed(S); }
     if (id.startsWith('sel-')) { S.sel = id.slice(4); return; }
     if (id === 'del') {
@@ -845,8 +920,7 @@
   }
 
   // ------------------------------------------------------------ doğru yol (testler, ön kontrol, ga tanığı)
-  for (const [k, t] of Object.entries(TASKS)) if (t.type === 'card') t.sol = null; // doğrusu oyundan okunur
-  const SOLUTION = Object.fromEntries(Object.entries(TASKS).map(([k, t]) => [k, t.sol || LINES.map((l) => `kart-${l}-${truthOf(k)[l]}`)]));
+  const SOLUTION = Object.fromEntries(Object.entries(TASKS).map(([k, t]) => [k, t.sol]));
   /** Bulunulan durumdan bir sonraki doğru eylem (önek uyumluysa). */
   function nextGood(S) {
     if (S.done) return null;
@@ -854,12 +928,11 @@
     if (S.stage === 'end') return S.li + 1 < LEVELS.length ? 'next' : 'finish';
     const key = keyOf(S), t = task(S), legal = new Set(actions(S).map((a) => a.id));
     if (!S.found) return S.run ? 'seen' : 'play';
-    if (t.type === 'card' && !canDeliver(S)) return t.sol ? null : `kart-${LINES.find((l) => !S.card[l])}-${truthOf(key)[LINES.find((l) => !S.card[l])]}`;
     const good = !verdictOf(S).err;
     if (good) return legal.has('teslim') ? 'teslim' : S.run ? 'seen' : 'play';
     // çözümü baştan oynatıp bulunulan duruma denk gelen adımı ara
     const probe = clone(S); probe.events = []; loadTask(probe); probe.found = true; const want = snap(S);
-    for (const id of t.sol || []) { if (snap(probe) === want && legal.has(id)) return id; apply(probe, { id }); probe.events = []; }
+    for (const id of t.type === 'card' ? cardSol(key) : t.sol) { if (snap(probe) === want && legal.has(id)) return id; apply(probe, { id }); probe.events = []; }
     // yoldan sapıldıysa görev baştan alınır
     return 'reset';
   }
@@ -900,7 +973,7 @@
 
   const api = {
     LEVELS, TASKS, ERROR_TO_LEVEL, TIMES, MAX_BLOCKS, BOXES, LEAVES, KINDS, HATS, SOLUTION, GROUND, TILE, SPEED,
-    T, SLOTS, SPOTS, sceneOf, testScene, explore, survey, testRun, judgeTest, truthOf, judgeCard, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
+    T, SLOTS, SPOTS, sceneOf, testScene, explore, survey, fewest, testRun, judgeTest, truthOf, judgeCard, cardPlan, cardStart, cardSol, OPTIONS, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
     /** Bitmiş stüdyoyu baştan açar; teslim edilmiş siparişler ve ustalık kaydı durur. */
     restart: (S) => { S.done = false; S.delivery = null; S.solved = {}; startLevel(S, 0); return true; },
     jumpTo: (S, li) => { if (li < 0 || li >= LEVELS.length) return false; startLevel(S, li); return true; },

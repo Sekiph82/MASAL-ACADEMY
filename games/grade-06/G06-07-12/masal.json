@@ -90,8 +90,8 @@
         "G6-BTY-24"
       ],
       "errorCodes": [
-        "E_KART_ZIPLA",
         "E_KART_YILDIZ",
+        "E_KART_KUTU",
         "E_KART_KAPI"
       ]
     },
@@ -126,6 +126,9 @@
         "E_KUR_ZIPLA",
         "E_KUR_HEP",
         "E_KUR_ERKEN",
+        "E_KUR_KALDI",
+        "E_KUR_BOSPUAN",
+        "E_KUR_COKPUAN",
         "E_KUR_KAPI",
         "E_KUR_ULAS",
         "E_KUR_PUAN",
@@ -207,6 +210,9 @@
     "E_KUR_ZIPLA": "G06-07-12-L04",
     "E_KUR_HEP": "G06-07-12-L04",
     "E_KUR_ERKEN": "G06-07-12-L04",
+    "E_KUR_KALDI": "G06-07-12-L04",
+    "E_KUR_BOSPUAN": "G06-07-12-L04",
+    "E_KUR_COKPUAN": "G06-07-12-L04",
     "E_KUR_KAPI": "G06-07-12-L04",
     "E_KUR_ULAS": "G06-07-12-L04",
     "E_KUR_PUAN": "G06-07-12-L04",
@@ -215,8 +221,8 @@
     "E_KUR_ZOR": "G06-07-12-L04",
     "E_KUR_AZ": "G06-07-12-L04",
     "E_TEST_DUSER": "G06-07-12-L07",
-    "E_KART_ZIPLA": "G06-07-12-L08",
     "E_KART_YILDIZ": "G06-07-12-L08",
+    "E_KART_KUTU": "G06-07-12-L08",
     "E_KART_KAPI": "G06-07-12-L08",
     "E_YANDAN_EZDI": "G06-07-12-L05",
     "E_USTTEN_ITTI": "G06-07-12-L05",
