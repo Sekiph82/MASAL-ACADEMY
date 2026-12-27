@@ -5,12 +5,12 @@
 | Durum | Oyun sayısı |
 |---|---|
 | ✅ Bitti (80+) | 0 |
-| 🟢 Oynanıyor | 2 |
-| 🟢 Oynanıyor, geliştiriliyor | 7 |
-| 🟠 Yapılıyor | 9 |
+| 🟢 Oynanıyor | 3 |
+| 🟢 Oynanıyor, geliştiriliyor | 12 |
+| 🟠 Yapılıyor | 7 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 52 |
-| ⚪ Başlanmadı | 70 |
+| 💡 Fikri seçildi | 51 |
+| ⚪ Başlanmadı | 67 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -27,11 +27,11 @@
 | Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. pizza-imparatorlugu dalında daha yeni görevler ve testler var, henüz birleştirilmedi. |
 | Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | 📝 Görevleri yazıldı | 200 görevi 15 Aralık’ta yazıldı (pastane-ustasi dalında). Oyunun yapımına başlanmadı. |
-| Süpermarket | Ondalık gösterim ve basamak değerleri | 🟠 Yapılıyor | Fruit Merge uyarlaması. İlk bölümü kendi dalında yapılıyor. |
+| [Süpermarket](https://era-academy.eraacademy.workers.dev/games/G06-01-09/game/) | Ondalık gösterim ve basamak değerleri | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 71/100; büyütülecek. |
 | İndirim Avcısı | Yüzde hesaplamaları | 💡 Fikri seçildi | Örnek oyun seçildi: Bubble Shooter. Tasarımı ve yapımı başlamadı. |
 | Sayı Gezgini | Ondalık sayıların modellenmesi ve karşılaştırılması | 💡 Fikri seçildi | Doodle Jump tarzı tırmanma oyunu seçildi, deneme çizimleri hazır. Oyun başlamadı. |
 | Robot Kodları | Cebirsel ifadeler ve algoritmalar | 💡 Fikri seçildi | Örnek oyun seçildi: Latent Legends motoru. Tasarımı ve yapımı başlamadı. |
-| Kristal Madeni | Sayı ve şekil örüntüleri | 🟠 Yapılıyor | Match-3 uyarlaması. İlk bölümü kendi dalında yapılıyor. |
+| [Kristal Madeni](https://era-academy.eraacademy.workers.dev/games/G06-01-13/game/) | Sayı ve şekil örüntüleri | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 72,5/100; büyütülecek. |
 | Denge Ustası | Bilinen ve bilinmeyen nicelikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Lazer Labirenti | Paralel doğrular, kesenler ve açı ilişkileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Şekil Atölyesi | Dörtgenler, köşegenler ve açı özellikleri | 💡 Fikri seçildi | Örnek oyun seçildi: Rage Room kesme kodu ya da blok yerleştirme. Tasarımı ve yapımı başlamadı. |
@@ -40,7 +40,7 @@
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 44 görev, MEB yok. Son inceleme: 5. bölüm 74, 6. bölüm 74, 7. bölüm 72, tüm oyun 63; bir önemli hata düzeltiliyor. |
+| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 68/100; bir önemli hata (sayaçlar) düzeltiliyor, son üç bölüm yeniden yapılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -56,20 +56,20 @@
 | Yarış Mühendisi | Sürat ve hız | 💡 Fikri seçildi | Örnek oyun seçildi: yarış oyunu. Tasarımı ve yapımı başlamadı. |
 | Trafik Kontrolü | Hareket yönü, sürat ve hız karşılaştırmaları | 💡 Fikri seçildi | Örnek oyun seçildi: Cabsolutely (şimdilik ertelendi). Tasarımı ve yapımı başlamadı. |
 | Mikro Yolculuk | Eşeyli ve eşeysiz üreme, canlıların gelişimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Yaşam Bahçesi | Bitkilerde üreme, büyüme ve çimlenme | 🟠 Yapılıyor | Liquid Bloom uyarlaması. Yapımı yeni başladı. |
+| [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
-| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. 6 bölüm, 37 farklı görev ve 64 tekrar; son inceleme 65/100. İlk dört bölüm iyi, 5. ve 6. bölüm yeniden yapılıyor. |
+| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. 6 bölüm, 26 farklı görev ve 36 tekrar; son inceleme 65/100. 5. ve 6. bölüm yeniden yapıldı, görüntü düzeltmesinden sonra incelenecek. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 🟠 Yapılıyor | Sahip seçti (2026-12-26). İlk bölümün 7 görevi oynanıyor; karakterler ve akşam sahnesi düzeltiliyor, ilk inceleme bekliyor. |
+| Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 🟠 Yapılıyor | Sahip seçti (2026-12-26). İlk bölümün 7 işi oynanıyor; ilk inceleme 50/100, önemli hatalar düzeltiliyor. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; 77/100. Plan 180 görev; yeni bölümler yapılıyor. |
-| Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
+| [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm. Son inceleme 71,5/100. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
@@ -79,7 +79,7 @@
 |---|---|---|---|
 | Kelime Dedektifi | Bağlamdan sözcük anlamı çıkarma | 📝 Görevleri yazıldı | 105 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | İki Anlamlı Dünya | Gerçek, mecaz ve örtük anlam | 📝 Görevleri yazıldı | 146 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Kelime Eşleştirme | Eş ve zıt anlamlı sözcükler | 🟠 Yapılıyor | Pac-Man uyarlaması. İlk bölümü kendi dalında yapılıyor. |
+| [Kelime Eşleştirme](https://era-academy.eraacademy.workers.dev/games/G06-03-03/game/) | Eş ve zıt anlamlı sözcükler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 21 salon, 240 görev ve 20 MEB sorusu. 80/100. |
 | Deyimler Ülkesi | Deyimleri bağlam içinde kullanma | 🟠 Yapılıyor | İlk oynanabilir bölümü var, 101 görevi yazıldı. Geliştiriliyor, henüz yayında değil. |
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -163,7 +163,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | 🟠 Yapılıyor | PC Builder üstüne; ilk bölümün 8 görevi yapıldı, son inceleme 66/100, önemli hata yok; düzeltmeleri yapılıyor. |
+| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | 🟠 Yapılıyor | PC Builder üstüne; 9 farklı görev, tekrar yok; son inceleme 71/100, önemli hata yok; düzeltmeleri ve ilk tekrarları yapılıyor. |
 | Sistem Ustası | Geleceğin bilişim teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Dijital Arşiv | Tablolama, veri düzenleme ve analiz | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ağ Mühendisi | İnternet, ileri arama ve iletişim teknolojileri | 💡 Fikri seçildi | Örnek oyun seçildi: Cable Maze. Tasarımı ve yapımı başlamadı. |
@@ -174,7 +174,7 @@
 | Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; 5 bölüm, 11 farklı görev ve 13 tekrar; son inceleme 71,5/100, bir önemli hata düzeltiliyor. |
+| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; 8 bölüm, 14 farklı görev ve 17 tekrar; son inceleme 70/100, iki önemli hata düzeltiliyor. |
 
 ## Görsel Sanatlar (8)
 
@@ -209,7 +209,7 @@
 | Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Basketbol Koçu | Pas, top sürme, şut ve taktikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 68/100; bir önemli hata (sayaçlar) düzeltiliyor, son üç bölüm yeniden yapılacak. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
