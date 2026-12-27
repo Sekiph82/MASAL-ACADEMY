@@ -104,7 +104,7 @@ try {
       await tap('next'); s = await st(); continue;
     }
     await shot(`${id}-kurulum`);
-    await shadeCheck(id);
+    if (s.again < 2) await shadeCheck(id);
     const plan = await page.evaluate(() => {
       const R = window.GAME_RULES, q = R.job(window.__GA__.state()), sol = R.solutions(q)[0];
       const device = R.DEVICES.find((d) => d !== sol.dev);

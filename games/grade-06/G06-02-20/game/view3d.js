@@ -261,7 +261,7 @@ export function create({ canvas, reduced, fast }) {
   function buildYard(job) {
     disposeYard();
     const name = job.yard;
-    const c = { name, job, windows: [], devices: [], person: null, rings: new Map(), lamps: [], pools: [], steam: null, cold: null, tub: null, fan: null, cat: null, night: [], roofShade: null, wavers: [] };
+    const c = { name, job, windows: [], devices: [], person: null, rings: new Map(), lamps: [], pools: [], steam: null, cold: null, tub: null, fan: null, cat: null, night: [], roofShade: null, wavers: [], crowns: [], pads: [] };
     const still3 = new THREE.Group(); yardG.add(still3);
     const crowns = new Map();
     for (const o of job.occ) {
@@ -270,7 +270,13 @@ export function create({ canvas, reduced, fast }) {
       else if (o.art === 'tree') { const k = `${o.spot}:${o.side}`; if (!crowns.has(k)) crowns.set(k, []); crowns.get(k).push(o); }
       else if (o.art === 'solar') yardG.add(W.solarRoof(o));
     }
-    for (const list of crowns.values()) still3.add(W.treeCrowns(list));
+    const house = job.occ.some((o) => o.art === 'house' || o.art === 'hut');
+    for (const list of crowns.values()) {
+      const tree = W.treeCrowns(list, { house });
+      for (const m of tree.children.filter((x) => x.userData.ball)) { yardG.add(m); c.crowns.push(m); } // taçlar ayrı kalır
+      still3.add(tree);
+    }
+    c.pads = job.spots.filter((sp) => !sp.roof).map((sp) => sp.p);
     c.roofShade = roofOverlay(job);
     if (name === 'okul') { const f = W.flag(); f.position.set(-3.5, 0, 0.3); yardG.add(f); }
     // yerler: ahşap döşeme ve halka
@@ -522,6 +528,19 @@ export function create({ canvas, reduced, fast }) {
     const name = cur?.name;
     return { az: (name === 'meydan' || name === 'final' ? 4 : name === 'fikir' ? 11 : 0) * deg, el: (name === 'yayla' ? 27 : name === 'meydan' ? 15 : name === 'final' ? 20 : 25) * deg };
   }
+  function clearView() {
+    if (!cur?.crowns.length) return;
+    for (const m of cur.crowns) {
+      const b = m.userData.ball;
+      const hides = cur.pads.some((p) => [-0.9, 0, 0.9].some((dx) => [0.2, 0.9].some((h) => {
+        const o = [p[0] + dx - b.c[0], h - b.c[1], p[2] - b.c[2]];
+        const d = camera.position.clone().sub(new THREE.Vector3(p[0] + dx, h, p[2])).normalize();
+        const along = o[0] * d.x + o[1] * d.y + o[2] * d.z, disc = along * along - (o[0] ** 2 + o[1] ** 2 + o[2] ** 2 - b.r ** 2);
+        return disc > 0 && -along + Math.sqrt(disc) > 0;
+      })));
+      W.seeThrough(m, hides);
+    }
+  }
   function frameCamera() {
     const { w, h } = view;
     const a = area || { left: 0, top: 0, right: w, bottom: h };
@@ -539,6 +558,7 @@ export function create({ canvas, reduced, fast }) {
     camera.setViewOffset(w, h, w / 2 - (a.left + a.right) / 2, h / 2 - (a.top + a.bottom) / 2 - fh * 0.06, w, h);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    clearView();
   }
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;

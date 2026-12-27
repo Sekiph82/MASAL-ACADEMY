@@ -62,6 +62,8 @@ function clump(list, colors, rand, rough = 0.12, detail = 1) {
   });
   return mergeGeometries(parts);
 }
+// Kameranın gördüğü yeri örten taç yarı saydam çizilir: düzenek ve halka arkasından seçilir.
+const seeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, transparent: true, opacity: 0.45, depthWrite: false });
 const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
 const LEAF = ['#4f9d3a', '#5cae3f', '#6cbd45', '#478f38'];
 
@@ -353,22 +355,23 @@ export function hive(x, z) {
   g.position.set(x, 0, z);
   return g;
 }
+export function seeThrough(mesh, on) { mesh.material = on ? seeMat : leafMat; mesh.castShadow = !on; mesh.renderOrder = on ? 2 : 0; }
 // Ağaçlar: her taç rules.js'teki gölge küresidir (aynı merkez, aynı yarıçap).
-export function treeCrowns(balls) {
+export function treeCrowns(balls, { house = false } = {}) {
   const g = new THREE.Group(), R = rng(Math.round(balls[0].c[0] * 31 + balls[0].c[2] * 7 + 991));
-  const list = [];
-  for (const { c: [x, y, z], r } of balls) {
-    list.push([x, y, z, r * 0.9]);
+  for (const ball_ of balls) {
+    const [x, y, z] = ball_.c, r = ball_.r, list = [[x, y, z, r * 0.9]];
     for (let i = 0; i < 9; i++) {
       const a = R() * Math.PI * 2, u = R() * 2 - 1, q = Math.sqrt(1 - u * u);
       list.push([x + Math.cos(a) * q * r * 0.66, y + u * r * 0.66, z + Math.sin(a) * q * r * 0.66, r * (0.3 + R() * 0.1)]);
     }
+    const m = add(g, clump(list, ['#4f9d3a', '#5cae3f', '#6cbd45'], R, 0.07, 2), leafMat);
+    m.userData.ball = ball_; m.userData.keepMaterial = true;
   }
-  add(g, clump(list, ['#4f9d3a', '#5cae3f', '#6cbd45'], R, 0.07, 2), leafMat);
   // gövde ve dallar: tacı evin önüne düşen ağaç, gövdesini evin yanından uzatır (kapıyı ve leğeni kesmez).
   const low = [...balls].sort((a, b) => a.c[1] - b.c[1])[0];
   let [tx, ty, tz] = low.c;
-  if (Math.abs(tx) < 3.5 && tz > -4) { tx = (tx < 0 ? -1 : 1) * 3.45; tz = Math.min(tz, 0.4); }
+  if (house && Math.abs(tx) < 3.5 && tz > -4) { tx = (tx < 0 ? -1 : 1) * 3.45; tz = Math.min(tz, 0.4); }
   cyl(g, '#8a5a36', 0.11, 0.18, ty, tx, ty / 2, tz, 9);
   const from = new THREE.Vector3(tx, ty - 0.2, tz);
   for (const { c } of balls) {
