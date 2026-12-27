@@ -109,7 +109,7 @@
         const x0 = cx + (n > 1 ? 0 : wish / 2) - (n * size + (n - 1) * gap) / 2 + i * (size + gap), glass = R.glassOf(t, i);
         spots['obj-' + i] = { x: x0 + size / 2, y: y0 + size / 2, w: size, h: size };
         s += `<rect x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="#2a2440"/>`;
-        p.stones.forEach((c, k) => { const out = R.through(c, lamp || 'beyaz', glass); s += `<rect data-cell="${i}-${k}" x="${x0 + size * .06 + (k % 5) * cell + cell * .05}" y="${y0 + size * .06 + Math.floor(k / 5) * cell + cell * .05}" width="${cell * .9}" height="${cell * .9}" rx="${cell * .2}" fill="${out === 'siyah' ? DIM : paintOf(out)}" stroke="#8d83c8" stroke-width="2"/>`; });
+        p.stones.forEach((c, k) => { const out = R.blind(t) && S.step === 'gate' ? c : R.through(c, lamp || 'beyaz', glass); s += `<rect data-cell="${i}-${k}" x="${x0 + size * .06 + (k % 5) * cell + cell * .05}" y="${y0 + size * .06 + Math.floor(k / 5) * cell + cell * .05}" width="${cell * .9}" height="${cell * .9}" rx="${cell * .2}" fill="${out === 'siyah' ? DIM : paintOf(out)}" stroke="#8d83c8" stroke-width="2"/>`; });
         s += `<rect data-pane="${i}" x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="${glass === 'yok' ? '#cfe6ff' : paintOf(glass)}" fill-opacity="${glass === 'yok' ? .04 : .24}" stroke="${p.glass && p.glass !== 'yok' ? '#f0c56a' : '#8a6242'}" stroke-width="12" pointer-events="none"/>`;
       });
       if (lamp) s += `<circle cx="${cx + (n > 1 ? 0 : wish / 2)}" cy="${y0 - 26}" r="18" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;

@@ -233,7 +233,7 @@ describe(`${ID} bilim kuralı`, () => {
       if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
       const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
-      expect(s.step).toBe('missed'); act(s, 'retry'); expect(s.step).toBe('gate'); expect(R.ready(R.task(s))).toBe(false);
+      expect(s.step).toBe('missed'); act(s, 'retry'); expect(['gate', 'rest']).toContain(s.step); expect(R.ready(R.task(s))).toBe(false);
     }
     expect([...found].sort()).toEqual(Object.keys(R.ERROR_TO_LEVEL).sort());
   }, 30000);
@@ -620,13 +620,19 @@ describe(`${ID} vitrin ve gece kampı`, () => {
     });
     expect(top).toHaveLength(4); expect(top).toEqual([...top].sort((a, b) => b - a));
   });
-  it('uzun bölüm en çok on geçitlik oturumlara bölünür', () => {
-    for (let li = 0; li < R.LEVELS.length; li++) {
-      const s = at(li, 3); let run = 0, longest = 0, rests = 0;
-      play(s, (x) => { if (x.step === 'crossed') longest = Math.max(longest, ++run); if (x.step === 'rest') { rests++; run = 0; } return x.step === 'report'; });
-      expect(longest, `bölüm ${li + 1}`).toBeLessThanOrEqual(10); expect(rests).toBe(R.sittings(R.size(R.LEVELS[li])).length);
+  it('bir oturum, yanlışlar ve bölüm geçişleri de sayılarak, en çok on cevaptır', () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const s = R.init(seed), rnd = prng(seed * 7); let run = 0, longest = 0, rests = 0;
+      for (let g = 0; g < 4000 && !s.done; g++) {
+        if (s.step === 'rest') { rests++; run = 0; }
+        let id = R.expected(s);
+        if (s.step === 'gate' && rnd() < .08) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); id = a[Math.floor(rnd() * a.length)].id; }
+        act(s, id);
+        if (s.events.some((x: any) => x.type === 'attempt')) longest = Math.max(longest, ++run);
+      }
+      expect(s.done, `tohum ${seed}`).toBe(true); expect(longest).toBeLessThanOrEqual(R.SIT); expect(rests).toBeGreaterThan(4);
     }
-  });
+  }, 120_000);
   it('feneri sabit sanan ya da hep beyaz seçen kazanamaz: fener cevabı geçitten geçide değişir', () => {
     const lamps = new Set(gates(4, 60).filter((t) => !t.lamp).flatMap((t) => R.solutions(t).map((c: any) => c.lamp)));
     expect([...lamps].sort()).toEqual(['beyaz', ...BASIC].sort());
@@ -655,7 +661,11 @@ describe(`${ID} vitrin ve gece kampı`, () => {
         const t = R.task(s), before = R.answerKey(t);
         for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); act(s, any(rnd, a.map((x: any) => x.id))); }
         if (s.step !== 'missed') break;
-        act(s, 'retry'); expect(R.answerKey(R.task(s)), `${li}/${seed}`).not.toBe(before); if (li > 3) expect(R.task(s).owe).toBe(true);
+        // Kamp: aynı bulmaca bir kez daha denenir; ikinci yanılgıda başka cevaplı benzeri gelir.
+        const again = t.kind === 'camp' && !t.second;
+        act(s, 'retry'); if (s.step === 'rest') act(s, 'resume');
+        if (again) { expect(R.answerKey(R.task(s))).toBe(before); expect(R.task(s).second).toBe(true); expect(R.ready(R.task(s))).toBe(false); continue; }
+        expect(R.answerKey(R.task(s)), `${li}/${seed}`).not.toBe(before); if (li > 3) expect(R.task(s).owe).toBe(true);
       }
     }
   }, 120_000);
@@ -694,6 +704,33 @@ describe(`${ID} vitrin ve gece kampı`, () => {
       expect(first / fresh, name).toBeLessThan(0.4); expect(win[0]! / 400, name).toBeLessThanOrEqual(0.01); expect(win[1]! / 400, name).toBeLessThanOrEqual(0.03);
     }
   }, 120_000);
+});
+
+describe(`${ID} eleme, görüntü ve ikinci deneme`, () => {
+  it('sabah okumaları "serin renkli örtünün rengi, yoksa beyaz" diye okunarak çoğu kez çözülemez', () => {
+    let hit = 0, n = 0;
+    for (let seed = 1; seed <= 300; seed++) for (const t of at(5, seed).tasks.filter((x: any) => x.mode === 'which')) {
+      const guess = t.items.find((x: any) => x.cover && x.cover !== 'beyaz' && x.cover !== 'siyah' && x.want === 0)?.cover || 'beyaz';
+      n++; if (R.solutions(t).some((c: any) => c.lamp === guess)) hit++;
+      if (t.rep) expect(R.solutions(t)[0].lamp).not.toBe('beyaz');
+    }
+    expect(hit / n).toBeLessThan(0.55);
+  });
+  it('gece görüntüsünde sol kanat hep okunur, sağ kanat seyrek kararır; önizleme ilk cevaptan sonra açılır', () => {
+    let dark = 0, n = 0;
+    for (let seed = 1; seed <= 300; seed++) for (const t of at(4, seed).tasks.filter((x: any) => x.mode === 'photo')) {
+      expect(t.panes[0].shape.some(Boolean)).toBe(true); n++; if (!t.panes[1].shape.some(Boolean)) dark++;
+      expect(R.blind(t)).toBe(true); expect(R.blind({ ...t, tries: 1 })).toBe(false);
+    }
+    expect(dark / n).toBeGreaterThan(0.1); expect(dark / n).toBeLessThan(0.35);
+  });
+  it('kampta yanlış kart sıradaki bakışı söyler; aynı bulmaca ikinci kez çözülse de benzeri gelir', () => {
+    const s = play(at(5, 4), (x) => x.step === 'gate'), t = R.task(s), goal = R.solutions(t)[0];
+    const keys = R.freeKeys(t); let all: any[] = [{}]; for (const k of keys) all = all.flatMap((ch) => R.choices(t, k).map((v: string) => ({ ...ch, [k]: v })));
+    const bad = all.find((ch) => !R.fits(t, ch) && new Set(keys.filter((k: string) => k[0] === 'c').map((k: string) => ch[k])).size === keys.filter((k: string) => k[0] === 'c').length);
+    for (const k of keys) act(s, `${k}-${bad[k]}`); act(s, 'submit'); expect(goal).toBeTruthy(); expect(s.step).toBe('missed'); act(s, 'retry'); expect(R.task(s).second).toBe(true);
+    play(s, (x) => x.step === 'crossed'); act(s, 'run'); expect(s.step).toBe('gate'); expect(s.ti).toBe(0); expect(R.task(s).second).toBeUndefined(); expect(R.task(s).again).toBe(true);
+  });
 });
 
 describe(`${ID} rehber cümlesi`, () => {

@@ -359,5 +359,11 @@
  "camp.wanted.want": "İstenen: {want}.",
  "camp.wanted.which": "Sabah: {want}.",
  "camp.rule": "Soğurulan ışık ısıtır; yansıyan ışık ısıtmaz.",
- "ok.over": "Doğru! Ama deneye deneye bulundu. Yeni bir vitrinde ilk ayarında kur."
+ "ok.over": "Doğru! Ama deneye deneye bulundu. Yeni bir vitrinde ilk ayarında kur.",
+ "vit.blind": "Önce kendin düşün. Feneri yakınca göreceksin.",
+ "ok.second": "İkinci denemede oldu. Şimdi bunun bir benzerini çöz.",
+ "camp.next.dress": "Sıradaki bakış: {thing}. Örtünün rengi fenerin rengiyle aynı mı? Aynıysa ışığı geri gönderir, farklıysa soğurur.",
+ "camp.next.noon": "Sıradaki bakış: {thing}. Beyaz ışıkta üç ana renk var. Bu örtü kaç tanesini soğurur?",
+ "camp.next.lamp": "Sıradaki bakış: önce örtüsü takılı eşyalar. İstenen sıcaklık için örtü bu ışığı geri mi göndermeli, soğurmalı mı?",
+ "camp.next.which": "Sıradaki bakış: önce takılı örtülerin sabah sıcaklığı. Serin kalan renkli örtü yoksa fener hangi renklerden olamaz?"
 }

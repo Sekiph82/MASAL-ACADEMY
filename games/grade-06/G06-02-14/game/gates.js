@@ -143,7 +143,7 @@ export function makeGates(paint) {
     });
     let panes = [], lamp = null; const shown = task.panes.map((_, i) => R.glassOf(task, i));
     parts.tick = (now, still) => panes.forEach((o) => { const u = o.userData; if (u.from === null) return; if (u.from < 0) u.from = now; const k = still ? 1 : Math.min(1, (now - u.from) / .45); o.position.y = u.y + (1 - k) ** 2 * 1.7 * K; if (k === 1) u.from = null; });
-    parts.see = (light, glasses) => {
+    parts.see = (light, glasses, blind) => {
       panes.forEach((o) => g.remove(o)); panes = [];
       if (lamp) g.remove(lamp);
       lamp = light ? big(mesh('window-bulb-' + light, 'glow', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(R.passes(light, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); }), st + 3.85, 0, 3.35) : null; if (lamp) g.add(lamp);
@@ -157,11 +157,11 @@ export function makeGates(paint) {
           big(o, st + 3.7, mid(i), 0); o.userData = { y: o.position.y, from: shown[i] === glass ? null : -1 }; panes.push(o); g.add(o);
         }
         shown[i] = glass;
-        p.stones.forEach((c, k) => { const out = R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, out === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
+        p.stones.forEach((c, k) => { const out = blind ? c : R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, out === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
       });
     };
     parts.at = task.panes.map((_, i) => big(new Group(), st + 4, mid(i), 1.5));
-    parts.reset = () => parts.see(R.lampOf(task), task.panes.map((_, i) => R.glassOf(task, i)));
+    parts.reset = () => parts.see(R.lampOf(task), task.panes.map((_, i) => R.glassOf(task, i)), R.blind(task));
     // Ekranda tam görünmesi gereken parçaların köşeleri: kamera bunlara göre kurulur, denetim de bunları yansıtır.
     parts.frames = [...task.panes.map((_, i) => ['obj-' + i, corners(big(new Group(), st + 3.7, mid(i), 0), K, -1.47, 1.47, .06, 2.96)]), ['obj-lamp', corners(big(new Group(), st + 3.85, 0, 3.35), K, -.36, .36, -.4, .52)], ...task.panes.map((_, i) => ['obj-cells-' + i, corners(big(new Group(), st + 4, mid(i), 0), K, -1.215, 1.215, .295, 2.725)])];
     parts.reset();

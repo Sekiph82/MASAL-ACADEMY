@@ -242,7 +242,8 @@
     k.panes.forEach((p, i) => {
       const f = el(box, 'figure'), two = k.panes.length > 1; el(f, 'figcaption', '', t(p.photo ? 'vit.seen.pane' : two ? 'vit.want.pane' : 'vit.want', { pane: t(paneName(k, i)) }));
       f.insertAdjacentHTML('beforeend', picture(p.shape, t(p.photo ? 'vit.seen.pane' : 'vit.picture', { pane: t(paneName(k, i)) }), p.photo));
-      if (!i) el(f, 'p', 'moves' + (k.moves > R.moveLimit(k) ? ' over' : ''), t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
+      if (!i && R.blind(k)) el(f, 'p', 'moves', t('vit.blind'));
+      else if (!i) el(f, 'p', 'moves' + (k.moves > R.moveLimit(k) ? ' over' : ''), t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
     });
   }
   function placeWish(spots) {
@@ -315,10 +316,11 @@
       if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
       if (!(r.ok && k.sneak) && !R.ROWS.includes(k.kind)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
-      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && (k.owe || k.over)) el(b, 'p', 'gain', t(k.over ? 'ok.over' : 'ok.owe'));
+      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && !k.second && (k.owe || k.over)) el(b, 'p', 'gain', t(k.over ? 'ok.over' : 'ok.owe'));
+      if (r.ok && k.second && !k.over && !k.owe) el(b, 'p', 'gain', t('ok.second'));
       const strict = R.level(S).strict;
       if (r.ok && k.kind === 'path' && (world || k.sneak)) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
-      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe || k.over ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
+      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe || k.over || k.second ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict && !(k.kind === 'camp' && !k.second) ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
     if (S.step === 'rest') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('rest.title')); el(b, 'p', '', t('rest.text', { n: S.tasks.length - S.ti })); b.append(f); btn(f, 'resume', t('rest.more'), 'main'); }

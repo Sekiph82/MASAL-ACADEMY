@@ -62,12 +62,14 @@
         return join(t(shine.length ? 'window.line' : 'window.nothing', { pane: where, how, list: list(shine) }), !r.ok && (more || less ? join(more && t('window.more', { n: more }), less && t('window.less', { n: less })) : p.photo ? t('window.diff', { n: p.stones.filter((c, j) => R.through(c, r.lamp, glass) !== p.photo[j]).length }) : t('window.same')));
       }));
     }
+    // Yanlışta kart sıradaki bakışı söyler: hangi termometreden başlanacağını ve ne sorulacağını; cevabı değil.
+    const next = (r, k) => { const i = k.items.findIndex((x, j) => R.heat(r.covers[j], r.lamp) !== x.want); return t('camp.next.' + (['dress', 'noon', 'which'].includes(k.mode) ? k.mode : 'lamp'), { thing: t('thing.' + k.items[Math.max(0, i)].thing).toLocaleLowerCase('tr') }); };
     // Kamp: her eşya için örtünün bu fenerde kaç ana rengi soğurduğu ve sonucu yazılır.
     function campLines(r, k) {
       return [t('camp.lit', { Lamp: uc(r.lamp) }), ...k.items.map((item, i) => {
         const cover = r.covers[i], heat = R.heat(cover, r.lamp);
         return t('camp.line', { Thing: t('thing.' + item.thing), color: lc(cover), heat: t('heat.' + heat) }) + (!r.ok && heat !== item.want ? ' ' + t('camp.wanted.' + (k.mode === 'which' ? 'which' : 'want'), { want: t('heat.' + item.want) }) : '');
-      }), t('camp.rule')].join('\n');
+      }), t('camp.rule'), ...(r.ok ? [] : [next(r, k)])].join('\n');
     }
     function why(S) {
       const r = S.result, k = S.tasks[S.ti], w = words(r, k);

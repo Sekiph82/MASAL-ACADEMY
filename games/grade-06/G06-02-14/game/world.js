@@ -297,7 +297,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
   function picks(S) {
     const t = S.tasks[S.ti]; if (gate && t.kind === 'prism' && S.step === 'gate') lit(t, false);
     if (gate && t.kind === 'clue' && S.step === 'gate') gate.parts.show(null);
-    if (gate && t.kind === 'window' && S.step === 'gate') gate.parts.see(window.GAME_RULES.lampOf(t), t.panes.map((_, i) => window.GAME_RULES.glassOf(t, i)));
+    if (gate && t.kind === 'window' && S.step === 'gate') gate.parts.see(window.GAME_RULES.lampOf(t), t.panes.map((_, i) => window.GAME_RULES.glassOf(t, i)), window.GAME_RULES.blind(t));
     // Kampta cevaptan önce de gecedir (ay ışığı): örtüler kendi renginde seçilir, ısı yalnız fener yanınca ölçülür.
     if (gate && t.kind === 'camp' && S.step === 'gate') { gate.parts.set(window.GAME_RULES.lampOf(t), t.items.map((_, i) => window.GAME_RULES.coverOf(t, i))); gate.parts.heat(null); moonlight(); }
     if (gate && t.kind === 'sign' && S.step === 'gate') gate.parts.boards.forEach((o) => { o.day.visible = true; o.lit.visible = false; });
