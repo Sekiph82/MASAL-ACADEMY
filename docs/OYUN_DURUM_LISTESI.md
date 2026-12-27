@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 13 |
-| 🟠 Yapılıyor | 6 |
+| 🟢 Oynanıyor, geliştiriliyor | 14 |
+| 🟠 Yapılıyor | 5 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
 | ⚪ Başlanmadı | 67 |
@@ -61,7 +61,7 @@
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
-| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. 6 bölüm, 26 farklı görev ve 36 tekrar; son inceleme 65/100. 5. ve 6. bölüm yeniden yapıldı, görüntü düzeltmesinden sonra incelenecek. |
+| [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 6 bölüm, 33 farklı görev ve 55 tekrar; 76/100. MEB sorusu yok; yeni bölümler yapımda. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |

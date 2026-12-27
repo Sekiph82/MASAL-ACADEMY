@@ -207,3 +207,5 @@
 - Gece incelemeleri: Güneş Kasabası 50, Coğrafya 14. bölüm 69, Takım Menajeri 68, Mini Oyun Stüdyosu 70, Bilgisayar Toplama 71; hepsi düzeltmede, yayınlanmadı.
 - Mini Oyun Stüdyosu 2d84ceb ilk kez yayınlandı (sürüm 94512c36). İnceleme 75,5/100 (00b83cb), önemli hata yok; sonraki dört düzeltme yeniden puanlanmadı. Birim 54/54 (yayınlanan sürüm, ayrı kopyada), paket ile canlı eş (1294 dosya). Paketteki ve canlıdaki oyun betikle iki parça halinde (1-3 ve 4-8. bölümler) oynandı, hata yok. MEB sorusu yok; tablet, öğrenci, öğretmen ve ses denemesi yapılmadı.
 - İncelemeler (ajan): Renk Laboratuvarı 71 (bir önemli hata, düzeltildi, yeniden incelemede), Güneş Kasabası 69.
+- Renk Laboratuvarı f814265 ilk kez yayınlandı (sürüm d5028f01). İnceleme 76/100, önemli hata yok. Birim 84/84 (yayınlanan sürüm, ayrı kopyada), paket ile canlı eş (1355 dosya). Paketteki ve canlıdaki oyunda altı bölümün ilk geçitleri betikle oynandı, hata yok. MEB sorusu yok; tablet, öğrenci, öğretmen ve ses denemesi yapılmadı.
+- Devre Mühendisi yeni üç bölüm d4461f0: inceleme 78/100 (Loş cadde 61); düzeltmeler sürüyor, yayınlanmadı.
