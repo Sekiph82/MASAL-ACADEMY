@@ -120,15 +120,15 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 | c1 | deniz | güney | harman |
 | c2 | batı | güney | sulanan tarla |
 | c3 | deniz | kuzey kıyısı | harman |
-| c4 | deniz | kuzey kıyısı | sulanan tarla |
-| c5 | deniz | güney | harman |
-| c6 | batı | kuzey kıyısı | sulanan tarla |
-| c7 | batı | güney | harman |
-| c8 | deniz | güney | sulanan tarla |
-| c9 | deniz | güney | harman |
-| c10 | batı | kuzey kıyısı | sulanan tarla |
+| c4 | deniz | güney | sulanan tarla |
+| c5 | batı | güney | harman |
+| c6 | deniz | kuzey kıyısı | sulanan tarla |
+| c7 | deniz | güney | harman |
+| c8 | deniz | kuzey kıyısı | sulanan tarla |
+| c9 | batı | güney | harman |
+| c10 | deniz | güney | sulanan tarla |
 
-**Oyun hareketi:** on görevden sekizi sorulur; kalan ikisi yanlıştan sonraki yeniden ölçüm yedeğidir, yeniden oynayışta sıraya girer. Her görevde bir deneme bulutu; çocuk iki kartı yerine koyar; denetimde bütün yerlerin bulutu geçer. Rüzgârın geldiği yön küçük haritada okla gösterilir. İlk görevde rehberli tahmin (A, B, C) puanlanmaz. Yağışın izi toprağın kendisidir (kuru sarı, orta, gür). Sonuç önce dünyada izlenir, gerekçe sonra görünür; her cümle modelin o yer için verdiği sayıdan kurulur.
+**Oyun hareketi:** on görevden sekizi sorulur; kalan ikisi yanlıştan sonraki yeniden ölçüm yedeğidir. Her görev bulutla başlar: çocuk en çok yağışı nerede beklediğini A, B, C ile söyler ve bulutun tırmanıp yağışını bırakmasını izler; rüzgârın okları haritada ancak bundan sonra görünür, görev metni yönü söylemez. Sonra iki kart yerine konur. Sonuçta iki yer sırayla, numarası ve kendi cümlesiyle gösterilir; doğruysa “yıllar geçer”: bölge kendi yağışının rengini alır. Önerilen her yer (doğru, yanlış, örnek) 1.400 m'nin altında ve az eğimlidir; kar üstünde bahçe sorulmaz (birim testi).
 
 ### İlk kâğıt planı (dilimden farklı: kova yok, tahmin kartları yerleştirmenin kendisi)
 
