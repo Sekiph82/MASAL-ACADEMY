@@ -409,10 +409,15 @@
     if (st.k === 'level') S.cols[st.p] = row(S, st.p).series.map((x) => x * 2);
   }
   // ------------------------------------------------------------ L05–L07: öğrenilene dek aynı bölümde
-  // Ustalık = her iş türü yardımsız çözülmüş VE son NEED iş üst üste yardımsız. Yanlış ya da ipucu seriyi
-  // sıfırlar ve sıradaki iş başka bir durumdan gelir; iki yanlış üst üste olunca bir iş koçla birlikte yapılır
-  // (sayılmaz). Atlama yoktur; bir turda en çok CAP iş, seri ve kalan işler sonraki tura taşınır.
-  const CAP = 10, NEED = { 4: 5, 5: 4, 6: 4 };
+  // Ustalık = her iş türü yardımsız çözülmüş VE son işlerin çoğu yardımsız (L05: son 8 işte 6 puan,
+  // L06–L07: son 5 işte 4; yardımsız 1, koçla yapılan yarım).
+  // Yanlışta koç nedeni söyler ve sıradaki iş başka bir durumdan gelir; iki yanlış üst üste olunca bir iş
+  // birlikte yapılır. Atlama yoktur; bir turda en çok CAP iş, puan ve kalan işler sonraki tura taşınır.
+  // [gereken puan, bakılan son iş]: L05'te tahminle geçmek daha kolay olduğu için pencere daha uzundur
+  const CAP = 10, WINDOW = { 4: [6, 8], 5: [4, 5], 6: [4, 5] };
+  /** Son işlerin yardımsız puanı: yardımsız 1, koçla birlikte yarım, yanlış ya da ipucu 0. */
+  const score = (o) => o.win.reduce((a, b) => a + b, 0);
+  const mark = (o, v, li) => { o.win = [...o.win, v].slice(-WINDOW[li][1]); };
   const learns = (li) => li >= 4 && li <= 6;
   /** Bölümün kalan işleri (plan sırası). Eski kayıtta yoksa bulunulan yerden kurulur. */
   function owedOf(S) {
@@ -425,7 +430,7 @@
       S.owed[lv.id] = { todo: missed ? [...all.slice(from), ...all.slice(0, from)] : all.slice(from), missed: {}, tries: 1 };
     }
     const o = S.owed[lv.id];
-    o.streak ??= 0; o.errs ??= 0;
+    o.win ??= Array(Math.min(WINDOW[S.li][1], o.streak || 0)).fill(1); delete o.streak; o.errs ??= 0;
     return o;
   }
   /** Seri henüz yetmiyorsa bölümün öteki durumlarından yeni işler eklenir (önce kaçırılanlar). */
@@ -449,7 +454,7 @@
   /** Yanlışla biten iş: seri sıfırlanır, yardım edilir, başka bir durum gelir. */
   function learnMiss(S) {
     const o = owedOf(S);
-    o.missed[S.ti] = 1; o.streak = 0; o.errs += 1;
+    o.missed[S.ti] = 1; mark(o, 0, S.li); o.errs += 1;
     o.todo = [...o.todo.filter((i) => i !== S.ti), S.ti];
     if (o.todo.length < 2) refill(S, o, 1);
     deal(S, o, 'fb.another');
@@ -460,34 +465,34 @@
     o.todo = o.todo.filter((i) => i !== S.ti);
     S.run.total += 1;
     if (clean) {
-      S.run.correct += 1; S.run.independent += 1; o.streak += 1; o.errs = 0;
+      S.run.correct += 1; S.run.independent += 1; mark(o, 1, S.li); o.errs = 0;
       if (soundAgain(S, o)) o.todo.push(S.ti); else { S.served += 1; emit(S, 'served', null); }
     } else {
       if (!S.taskWrong) S.run.correct += 1;
-      // koçla yapılan iş seriyi ne artırır ne bozar; ipucu seriyi sıfırlar; gereksiz atış yalnız sayılmaz
-      if (guided) o.errs = 0; else if (S.taskHint) o.streak = 0;
+      // koçla yapılan iş yarım sayılır; ipuçlu iş sayılmaz (0); gereksiz atış hesaba girmez
+      if (guided) { mark(o, 0.5, S.li); o.errs = 0; } else if (S.taskHint) mark(o, 0, S.li);
       o.missed[S.ti] = 1; o.todo.push(S.ti);
     }
     if (o.todo.length === 1 && o.todo[0] === S.ti) refill(S, o, 1);
     if (!o.todo.length) {
-      if (o.streak >= NEED[S.li]) { delete S.owed[lv.id]; return false; }
-      refill(S, o, NEED[S.li] - o.streak);
+      if (score(o) >= WINDOW[S.li][0]) { delete S.owed[lv.id]; return false; }
+      refill(S, o, 1);
     }
     const sound = clean && o.todo.includes(S.ti) && soundAgain(S, o);
-    return deal(S, o, sound ? 'fb.why.sound' : why, { n: NEED[S.li] - o.streak });
+    return deal(S, o, sound ? 'fb.why.sound' : why);
   }
   /** Tur doldu: koç kuralı söyler, kalan işlerle yeni tur açılır. */
   function rest(S) {
     const o = owedOf(S), id = level(S).id.slice(-3);
     o.tries = 1;
     startLevel(S, S.li);
-    say(S, `fb.rest.${id}`, 'info', { n: Math.max(o.todo.length, NEED[S.li] - o.streak) });
+    say(S, `fb.rest.${id}`, 'info', { n: Math.max(1, o.todo.length) });
     return true;
   }
   function startLevel(S, li) {
     // başka bölüme geçerken yanlış yapılmış açık iş unutulmaz
     const was = S.task && LEVELS[S.li] && S.owed?.[LEVELS[S.li].id];
-    if (was && (S.taskWrong || S.taskHint) && !S.waitGo) { was.missed[S.ti] = 1; was.streak = 0; }
+    if (was && (S.taskWrong || S.taskHint) && !S.waitGo) { was.missed[S.ti] = 1; if (was.win) mark(was, 0, S.li); }
     S.li = li; S.ti = 0; S.run = { total: 0, correct: 0, independent: 0 }; S.carry = null; S.task = null; S.taskHint = 0; S.taskWrong = false;
     if (learns(li)) {
       const id = LEVELS[li].id;
@@ -1049,7 +1054,7 @@
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, season, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
     simulate, fly, speedOf, fmt, lcm, nameOf,
-    learns, streak: (S) => ({ a: Math.min(NEED[S.li] || 0, S.owed?.[level(S).id]?.streak || 0), b: NEED[S.li] || 0 }), level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
+    learns, streak: (S) => ({ a: Math.min(WINDOW[S.li]?.[0] || 0, Math.floor(score({ win: S.owed?.[level(S).id]?.win || [] }))), b: WINDOW[S.li]?.[0] || 0 }), level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
       const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 9, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };

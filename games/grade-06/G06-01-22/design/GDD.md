@@ -76,12 +76,10 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 
 ## L05–L07 ustalık kuralı (27 Aralık 2026)
 
-- Ustalık = her iş türü yardımsız çözülmüş **ve** son işler üst üste yardımsız (L05: 5, L06 ve L07: 4). Ekranda “Üst üste a/b” yazar.
-- Yanlış ya da ipucu seriyi sıfırlar. Yanlışta koç nedeni söyler ve sıradaki iş başka bir durumdan gelir; kaçırılan tür sonra yine gelir.
-- Arka arkaya iki yanlışta bir iş koçla birlikte yapılır (sıradaki doğru yer parlar); bu iş sayılmaz.
-- İpucu, gereksiz yeniden atış ve koçla yapılan iş yüzünden tekrar gelen işte koç nedenini söyler.
-- Bir turda en çok 10 iş; seri ve kalan işler sonraki tura taşınır.
-- Birim test modeli (gerçek çocuk değil): kör oynayan botlar 40 işte en çok %2,3 ustalık alır; işlerin %30’unda yanılan oyuncunun ortanca iş sayısı L05 17, L06 12, L07 10 (%90: 41, 31, 25).
+- Ustalık = her iş türü yardımsız çözülmüş **ve** son işlerin çoğu yardımsız: L05 son 8 işte 6 puan, L06–L07 son 5 işte 4 puan. Yardımsız iş 1, koçla yapılan yarım, yanlış ya da ipuçlu iş 0; gereksiz yeniden atış hesaba girmez. Ekranda “Yardımsız a/b”.
+- Yanlışta koç nedeni söyler ve sıradaki iş başka bir durumdan gelir; kaçırılan tür sonra yine gelir. Arka arkaya iki yanlışta bir iş birlikte yapılır (sıradaki doğru yer parlar).
+- İpucu, gereksiz atış ve koçlu iş yüzünden gelen tekrarda koç nedenini söyler. Bir turda en çok 10 iş; puan ve kalan işler sonraki tura taşınır.
+- Model sonucu (gerçek çocuk değil): 40 işte: kurulumu bilip sonucu hep “A” diyen bot yaklaşık %5, öteki kör botlar %0 ustalık alır; işlerin %30’unda yanılan oyuncunun iş sayısı ortanca / en zor onda bir: L05 12/25, L06 9/23, L07 8/17.
 
 ## Farklı görev ve tekrar görevi (dürüst sayım)
 

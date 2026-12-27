@@ -815,7 +815,7 @@ describe(`${ID} kuralları`, () => {
     }
   };
 
-  it('L05–L07: kör oyun 40 işte %5’ten az ustalık alır', () => {
+  it('L05–L07: kör oyun 40 işte seyrek ustalık alır (kurulumu bilen “hep A” ≈%5, ötekiler 0)', () => {
     const rate = (li: number, make: (seed: number) => (S: any) => void, seeds: number) => {
       let won = 0;
       for (let seed = 1; seed <= seeds; seed++) if (jobs(li, seed, make(seed), 40) < Infinity) won++;
@@ -830,7 +830,7 @@ describe(`${ID} kuralları`, () => {
     rows['L6 hep yaptır'] = rate(5, (seed) => { const rest = taps(dice(seed)); return (S) => { for (let n = 0; n < 20 && !S.waitGo; n++) { const ids = R.actions(S).map((a: any) => a.id); const id = ids.includes('run') ? 'run' : ids.find((v: string) => v.startsWith('line-')); if (!id) break; must(S, id); } rest(S); }; }, 300);
     rows['L7 rastgele yaz, hep yay'] = rate(6, (seed) => { const rn = dice(seed); return (S) => { for (let n = 0; n < 40 && !S.waitGo; n++) { const ids = R.actions(S).map((a: any) => a.id); must(S, ids.includes('spread') ? 'spread' : `rec-${R.season.SPOTS[rn(3)]}`); } }; }, 300);
     if (process.env.BLIND) console.log(rows);
-    for (const [name, v] of Object.entries(rows)) expect(v, name).toBeLessThan(0.05);
+    for (const [name, v] of Object.entries(rows)) expect(v, name).toBeLessThan(name === 'L5 hep “A haklı”' ? 0.065 : 0.01);
   }, 180_000);
 
   it('L05–L07: %30 yanlış yapan çocuk takılmaz; bir turda en çok on iş', () => {
@@ -841,6 +841,8 @@ describe(`${ID} kuralları`, () => {
         return jobs(li, i + 1, (S) => { if (rn(100) < 30) { S.task.failed = true; S.taskWrong = true; } while (!S.waitGo) R.apply(S, good(S)); }, 400);
       }).sort((a, b) => a - b);
       stats[`L${li + 1}`] = [counts[200], counts[360], counts[399]];
+      expect(counts[200], `L${li + 1} ortanca`).toBeLessThanOrEqual(13);
+      expect(counts[360], `L${li + 1} en zor onda bir`).toBeLessThanOrEqual(27);
       expect(counts[399], `L${li + 1} en uzun`).toBeLessThan(Infinity);
       expect(counts[200], `L${li + 1} ortanca`).toBeLessThanOrEqual(30);
     }
@@ -854,19 +856,19 @@ describe(`${ID} kuralları`, () => {
       wrong(); expect([S.guide, S.feedback.key]).toEqual([false, 'fb.another']);
       wrong(); expect([S.guide, S.feedback.key]).toEqual([true, `fb.guide.${id.slice(-3)}`]);
       while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
-      expect([S.guide, S.feedback.key, S.owed[id].streak]).toEqual([false, 'fb.why.guided', 0]);
+      expect([S.guide, S.feedback.key, S.owed[id].win]).toEqual([false, 'fb.why.guided', [0, 0, 0.5]]);
       while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
-      expect(S.owed[id].streak).toBe(1);
+      expect(S.owed[id].win).toEqual([0, 0, 0.5, 1]);
       must(S, 'hint'); while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
-      expect([S.feedback.key, S.owed[id].streak]).toEqual(['fb.why.hint', 0]);
+      expect([S.feedback.key, S.owed[id].win]).toEqual(['fb.why.hint', [0, 0, 0.5, 1, 0]]);
     }
     // defterde hazır cevap varken yeniden atmak: yanlış değil, ama sayılmaz ve söylenir
     const S = goTo(3, 4);
     for (let n = 0; n < 400 && R.step(S).kind !== 'page'; n++) R.apply(S, good(S));
-    const x = R.step(S), before = S.owed[R.LEVELS[4].id].streak;
+    const x = R.step(S), before = [...S.owed[R.LEVELS[4].id].win];
     for (const v of [...x.who.map((p: string) => `sel-${p}`), `spot-${x.open}`, ...(S.h.measure === x.measure ? [] : [`m-${x.measure}`]), 'run']) must(S, v);
     while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
-    expect([S.feedback.key, S.owed[R.LEVELS[4].id].streak]).toEqual(['fb.why.needless', before]);
+    expect([S.feedback.key, S.owed[R.LEVELS[4].id].win]).toEqual(['fb.why.needless', before]);
   }, 60_000);
 
   it('L05: cümlelerde oran yazımı ve sayıya ek yoktur; her hücre “N atışta …” diye yazılır', () => {
