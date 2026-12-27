@@ -132,7 +132,7 @@ function figure(name, x, b, height, part) {
 // Tekrar işlerinin sahnesi: her olayda ne olduğu resimde okunur. Öğeler: ['a',ad,x,alt,boy] figür,
 // ['s',anahtar,x,alt] söz balonu, ['p',sınıf,x,alt] çizilmiş eşya; 'sun','dusk','rain','heat' hava.
 const CAST = {
-  S1: { dev: [11, 34, 15], lamp: [62, 56], base: [['a', 'hatice', 34, 5, 46]], ev: { noon: ['sun', ['s', 'woof', 74, 30]], coolnoon: ['sun'], hotdusk: ['dusk', 'heat'], cooldusk: ['dusk'] } },
+  S1: { dev: [11, 34, 15], lamp: [62, 52], base: [['p', 'path', 62, 0], ['a', 'hatice', 34, 5, 46]], ev: { noon: ['sun', ['s', 'woof', 74, 30]], coolnoon: ['sun'], hotdusk: ['dusk', 'heat'], cooldusk: ['dusk'] } },
   S2: { dev: [12, 36, 15], lamp: [40, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 60]] } },
   S3: { dev: [42, 30, 14], lamp: [58, 58], base: [['p', 'coop', 70, 6]], ev: { sunnycool: ['sun'], hotnoon: ['sun', 'heat'], hens: [['s', 'hens', 62, 44]], hotcloud: ['dusk dim', 'heat'] } },
   C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 70, 6]], open: [['p', 'gate', 70, 6]], open2: [['p', 'gate', 70, 6]] } },
@@ -140,10 +140,15 @@ const CAST = {
   C3: { dev: [46, 34, 14], lamp: [34, 66], base: [['a', 'bench', 26, 4, 22]], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
   D1: { dev: [13, 34, 15], lamp: [30, 56], base: [['p', 'line', 74, 36]], ev: { cat: [['a', 'cat', 56, 8, 22]], cow: [['a', 'cow', 56, 8, 46]], wash: [['p', 'wind', 58, 50]], cow2: [['a', 'cow', 42, 8, 46]] } },
   D2: { dev: [46, 40, 14], lamp: [30, 66], base: [['p', 'stairs', 72, 4]], ev: { nobody: ['dusk dim'], step: ['dusk dim', ['a', 'efe', 54, 4, 56]], radio: ['dusk dim', ['p', 'radio', 30, 6], ['s', 'tune', 30, 26]], step2: ['dusk dim', ['a', 'dede', 54, 4, 56]] } },
-  D3: { dev: [44, 36, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 36, 60]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
+  D3: { dev: [44, 36, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 12, 58]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
   A1: { dev: [46, 34, 14], lamp: [34, 62], base: [['a', 'dede-sit', 18, 4, 52], ['p', 'door', 74, 8]], ev: { nobody: ['dusk dim'], guest: ['dusk dim', ['a', 'nermin', 74, 8, 52]], rain: ['dusk dim', 'rain'], guest2: ['dusk dim', ['a', 'efe', 74, 8, 46]] } },
   A2: { dev: [34, 8, 20], lamp: [70, 62], base: [['a', 'sevda', 80, 5, 54]], ev: { hotwet: ['sun', ['a', 'basil', 55, 9, 44]], cooldry: [['a', 'basil-dry', 55, 9, 44]], rain: ['rain', ['a', 'basil', 55, 9, 44]], hotdry: ['sun', ['a', 'basil-dry', 55, 9, 44]] }, idle: [['a', 'basil', 55, 9, 44]] },
-  A3: { dev: [44, 30, 14], lamp: [88, 60], base: [['a', 'skeleton', 74, 30, 46], ['a', 'guide', 18, 4, 46]], ev: { empty: [], near: [['a', 'efe', 62, 4, 46]], cough: [['a', 'cemal', 88, 8, 36], ['s', 'cough', 80, 46]], near2: [['a', 'efe', 62, 4, 46], ['a', 'sevda', 86, 4, 48]] } },
+  A3: { dev: [31, 24, 13], lamp: [66, 66], sign: [87, 26], base: [['a', 'skeleton', 62, 30, 46], ['a', 'guide', 15, 4, 40]], ev: { empty: [], near: [['a', 'efe', 48, 3, 42]], cough: [['a', 'cemal', 68, 4, 36], ['s', 'cough', 62, 44]], near2: [['a', 'efe', 46, 3, 42], ['a', 'sevda', 68, 3, 44]] } },
+  S4: { dev: [42, 40, 13], lamp: [58, 66], base: [['p', 'cradle', 70, 6]], ev: { quiet: [], cry: [['s', 'cry', 72, 34]], warm: ['heat'], cry2: [['s', 'cry', 72, 34]] } },
+  C4: { dev: [40, 26, 14], lamp: [30, 56], base: [], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
+  D4: { dev: [44, 40, 13], lamp: [58, 66], base: [['p', 'washer', 72, 6]], ev: { dry: [['p', 'radio', 22, 8]], flood: [['p', 'puddle', 66, 4]], steam: ['heat'], flood2: [['p', 'puddle', 66, 4]] } },
+  A4: { dev: [46, 40, 13], lamp: [34, 66], base: [['a', 'sevda', 18, 4, 56], ['p', 'door', 76, 8]], ev: { nobody: [], guest: [['a', 'nermin', 76, 8, 52]], radio: [['p', 'radio', 34, 8], ['s', 'tune2', 30, 24]], guest2: [['a', 'guide', 76, 8, 44]] } },
+  P4: { dev: [30, 40, 14], lamp: [72, 56], base: [['p', 'hive', 56, 8]], ev: { mild: [], hot: ['sun', 'heat'], visit: [['a', 'cow', 80, 6, 26]], hot2: ['sun', 'heat'] } },
   P1: { dev: [30, 40, 14], lamp: [70, 60], base: [['a', 'cow', 78, 6, 34]], ev: { full: ['sun', ['p', 'trough full', 48, 6]], low: ['sun', ['p', 'trough low', 48, 6]], full2: ['rain', ['p', 'trough full', 48, 6]], low2: ['sun', ['p', 'trough low', 48, 6]] }, idle: [['p', 'trough full', 48, 6]] },
   P2: { dev: [20, 36, 14], lamp: [70, 62], base: [['p', 'glass', 68, 8], ['a', 'basil', 68, 14, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
   P3: { dev: [28, 34, 14], lamp: [70, 62], base: [['a', 'sevda', 76, 5, 52]], ev: { none: [['p', 'post', 48, 6]], letter: [['p', 'post has', 48, 6]], none2: ['sun', ['p', 'post', 48, 6]], letter2: [['p', 'post has', 48, 6]] }, idle: [['p', 'post', 48, 6]] },
@@ -159,7 +164,9 @@ function extra([kind, a, x, b, height]) {
 function repeatWorld(q, b, ev, W) {
   const cast = CAST[q.id], P = R.picture(q, b, ev), add = (...x) => W.append(...x.filter(Boolean));
   const here = ev ? cast.ev[ev.id] : cast.idle || Object.values(cast.ev)[0];
-  const items = [...cast.base, ...here];
+  // Konuşan saksı seslendiyse Sevda Abla sular: fesleğen canlanır (kuru hâli solarak kalkar).
+  const fresh = q.id === 'A2' && ev?.r === 'right';
+  const items = [...cast.base, ...here.map((x) => (fresh && x[1] === 'basil-dry' ? ['a', 'basil', ...x.slice(2)] : x))];
   items.filter((x) => typeof x !== 'string').forEach((x) => add(extra(x)));
   items.filter((x) => typeof x === 'string').forEach((x) => add(h('i', { class: x.startsWith('dusk') ? x.replace('dusk', 'night') : x })));
   return { cast, P };
@@ -180,12 +187,13 @@ function world(q, b, res, k) {
     const { cast } = repeatWorld(q, b, ev, W);
     dev = cast.dev;
     if (out === 'mesaj') add(phone(q, ev, b));
-    if (acted && out === 'ekran') add(at(dev[0], dev[1] + 24, 'screen text', t(`say.${q.id}`)));
+    if (acted && out === 'ekran') { const [x, y] = cast.sign || [dev[0], dev[1] + 24]; if (cast.sign) add(h('i', { class: 'plinth thin', style: `left:${x}%;height:${y - 4}%` })); add(at(x, y, 'screen text', t(`say.${q.id}`))); }
     if (acted && out === 'hoparlor') add(at(dev[0], dev[1] + (q.id === 'A2' ? 46 : 28), 'say', has(`say.${q.id}`) ? t(`say.${q.id}`) : t('say.beep')));
     if (acted && out === 'pompa') add(at(dev[0], dev[1] + 16, 'splash'));
-    // Cihaz yerden gelen bir ayağa vidalı; dışarıda lamba direkte durur, içeride tavandan sarkar.
-    add(h('i', { class: 'leg', style: `left:${dev[0]}%;height:${dev[1] - 5}%` }), at(dev[0], dev[1] - 2, 'mount'));
-    if (out === 'lamba') { const [x, y] = cast.lamp, outdoor = ['garden', 'field'].includes(q.scene); add(h('i', outdoor ? { class: 'leg lamppost', style: `left:${x + 6.5}%;height:${y + 9}%` } : { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` }), outdoor ? h('i', { class: 'arm', style: `left:${x}%;bottom:${y + 13}%` }) : null); }
+    // Cihaz dışarıda yere çakılı ayakta, evde duvar rafında, müzede kaidede; bahçede lamba yol boyundaki direkte.
+    const outdoor = ['garden', 'field', 'balcony', 'stop'].includes(q.scene), plinth = q.scene === 'museum';
+    add(plinth ? h('i', { class: 'plinth', style: `left:${dev[0]}%;height:${dev[1] - 4}%` }) : outdoor ? h('i', { class: 'leg', style: `left:${dev[0]}%;height:${dev[1] - 5}%` }) : null, at(dev[0], dev[1] - 2, 'mount'));
+    if (ev && q.id === 'A2' && ev.r === 'right') add(actor('basil-dry', 55, 9, 44, 'wilting'));
   } else if (q.id === 'T1') {
     // Su, cihazdan saksının üstüne akar.
     if (out === 'pompa') add(h('div', { class: `hose ${acted ? 'on' : ''}`, html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="pipe" d="M38 86 C 46 90, 45 70, 45 56 S 51 40, 54 45"/><path class="flow" d="M38 86 C 46 90, 45 70, 45 56 S 51 40, 54 45"/></svg>' }));
@@ -268,14 +276,18 @@ function world(q, b, res, k) {
   if (res?.fit && res.err === 'E_MERCEK') {
     if (b.govde === 'baslik') add(h('div', { class: 'virtual dark' }));
     else add(h('div', { class: `ghostpic ${b.cikti}`, style: b.govde === 'kutu' ? 'left:84%;bottom:30%' : 'left:28%;bottom:52%' }, img('dino', '')));
-    add(at(40, 10, 'say', t(`say.lens.${b.govde === 'baslik' ? 'baslik' : b.govde === 'kutu' ? 'kutu' : 'gozluk'}`)));
+    add(at(34, 10, 'say', t(`say.lens.${b.govde === 'baslik' ? 'baslik' : b.govde === 'kutu' ? 'kutu' : 'gozluk'}`)));
   }
   // Cihaz: takılan parçalarıyla aynen; pili bittiyse soluk ve "kapalı".
   const dead = P.dead;
   add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow || inset ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : inset ? h('b', {}, inset) : null));
   const cx = dev[0], top = dev[1] + dev[2] * 0.9;
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
-  if (out === 'lamba' && q.id !== 'T9') { const spot = q.rep ? CAST[q.id].lamp : [dev[0] + 14, 60]; add(lamp(spot[0], spot[1], acted)); }
+  if (out === 'lamba' && q.id !== 'T9') {
+    const [x, y] = q.rep ? CAST[q.id].lamp : [dev[0] + 14, 60];
+    if (q.rep && ['garden', 'field'].includes(q.scene)) add(h('div', { class: `streetlamp ${acted ? 'on' : ''}`, style: `left:${x}%;height:${y}%` }, h('i', {}), h('b', {})));
+    else { if (q.rep) add(h('i', { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` })); add(lamp(x, y, acted)); }
+  }
   if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
   if (P.message === 'stuck') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
   if (src) add(h('div', { class: 'caption' }, h('b', {}, when(q, src)), h('span', {}, t(`${q.id}.ev.${src.id}`))));
@@ -386,16 +398,20 @@ const endView = (S) => {
     h('p', {}, t('ui.end.count', { n: solo.filter((r) => r.clean).length, m: solo.length })), h('p', { class: 'safety' }, t('ui.end.safety')));
 };
 
+// Yedek de yardımsız çözülmediyse: beceri bir örnekle anlatılır, sonra bir benzer iş daha.
+const lessonView = (q) => h('div', { class: 'end lesson' }, h('h2', {}, t('ui.lesson.h')), h('p', {}, t(`ui.lesson.${q.skill}.p`)), h('p', { class: 'safety' }, t(`ui.lesson.${q.skill}.e`)));
 const restView = (S) => h('div', { class: 'end rest' }, h('h2', {}, t('ui.rest.h')),
   h('p', {}, t('ui.rest.p', { n: S.records.length, m: R.PLANNED.length - S.records.filter((r) => R.PLANNED.some((q) => q.id === r.id)).length })),
-  h('div', { class: 'gallery' }, S.records.filter((r) => r.area).map((r) => h('figure', {}, product(r.id), h('figcaption', {}, t(`${r.id}.name`))))));
+  h('div', { class: 'gallery' }, S.records.filter((r) => r.area).map((r) => h('figure', {}, product(r.id), h('figcaption', {}, t(`${r.id}.name`))))),
+  // Bitmemiş oyun kabuğa "bitti" diye bildirilmez: çıkış kabuğun kendi Geri düğmesidir.
+  bridge.embedded ? h('p', { class: 'safety' }, t('ui.rest.leave')) : null);
 // Oyundan çıkış: sitede kabuk değerlendirme sayfasına geçer; tek başına açıldıysa oyun listesine gider.
 const leaveButton = (cls) => h('button', { type: 'button', class: `go ${cls}`, 'data-leave': true }, t('ui.out'));
 
 let lastAction = null;
 function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
-  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
+  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
   const done = new Set(S.records.map((r) => r.id)), nth = Math.min(R.PLANNED.length, R.PLANNED.filter((j) => done.has(j.id)).length + (done.has(q.id) || S.done ? 0 : 1));
   $('level').textContent = `${t('ui.job', { n: nth, m: R.PLANNED.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
@@ -404,9 +420,9 @@ function render() {
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
-  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : endView(S));
+  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : mode === 'lesson' ? lessonView(q) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t(S.step === 'why' ? 'ui.whyGoal' : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t(S.step === 'why' ? 'ui.whyGoal' : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'lesson' ? t(`${q.id}.need`) : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
@@ -431,7 +447,8 @@ function render() {
   if (mode === 'sort') { const left = R.cards(S.round).filter((x) => !S.sort[x.id]).length; go.push(left ? h('button', { type: 'button', class: 'go', disabled: true }, t('ui.sortLeft', { n: left })) : act('open', 'go', {}, t(S.round === 'area' ? 'ui.check' : 'ui.open'))); }
   if (mode === 'result' && replay.done) go.push(S.res.ok ? act('deliver', 'go', {}, t('ui.deliver')) : act('fix', 'go amber', {}, t('ui.fix')));
   if (S.step === 'placed') go.push(act('next', 'go', {}, t('ui.next')));
-  if (mode === 'rest') go.push(act('resume', 'go', {}, t('ui.resume')), leaveButton('amber'));
+  if (mode === 'rest') { go.push(act('resume', 'go', {}, t('ui.resume'))); if (!bridge.embedded) go.push(leaveButton('amber')); }
+  if (mode === 'lesson') go.push(act('learn', 'go', {}, t('ui.learn')));
   if (mode === 'done') go.push(leaveButton(''), h('button', { type: 'button', class: 'go amber', 'data-ga-restart': true }, t('ui.again')));
   $('go').replaceChildren(...go);
   $('hint').hidden = !(mode === 'build' && R.hintable(S));
@@ -490,7 +507,8 @@ document.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
   if (e.target.closest('[data-leave]')) {
     store();
-    if (bridge.embedded) bridge.emit('game_completed', { levelsCompleted: K.S.done ? 1 : 0, levelsTotal: 1 });
+    // Kabukta bu düğme yalnız oyun bitince görünür.
+    if (bridge.embedded) { if (K.S.done) bridge.emit('game_completed', { levelsCompleted: 1, levelsTotal: 1 }); }
     else location.href = new URL('../../../giris/ogrenci-oyunlar.html', location.href).href;
     return;
   }
@@ -546,7 +564,15 @@ K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); 
 K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
 if (keep) load(read(SAVE));
 syncMute(); render();
-window.__view = { info: () => view3d?.info() ?? null };
+window.__view = {
+  info: () => view3d?.info() ?? null,
+  // Yerleşim denetimi (qa/layout.mjs): verilen kurulumun k. olayını sahneye çizer; oyun durumuna dokunmaz.
+  world(id, build, k) {
+    const q = R.JOBS.find((x) => x.id === id);
+    document.body.dataset.mode = 'result'; $('brief').replaceChildren();
+    $('stage').replaceChildren(h('div', { class: 'trial' }, world(q, build, R.simulate(q, build), k), h('div', { class: 'log' })));
+  },
+};
 window.__GA__ = K.api;
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
 relay(K.S.events);

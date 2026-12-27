@@ -1,7 +1,7 @@
 # Seviye planı — G06-07-01
 
 ## Sayı: dürüst durum
-- **Şimdi oynanabilir: 9 farklı + 10 tekrar** (L01). Ayrıca 5 yedek benzer iş yazıldı; yalnız zincirin son tekrarı ilk denemede yardımsız çözülmezse gelir (en çok 24 iş).
+- **Şimdi oynanabilir: 9 farklı + 10 tekrar** (L01). Ayrıca 10 yedek benzer iş yazıldı: son planlı tekrar yardımlıysa 1. yedek; o da yardımlıysa beceri anlatılır ve 2. yedek gelir. En uzun zincir 5 iştir, en uzun oyun 29 iş.
 - **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 55 farklı ve 106 tekrar yalnız plandır.
 - Önceki 110 farklı sayısı şişkindi: aynı kurma kararı başka nesneyle yeniden sayılmıştı. Bağımsız erken inceleme 50–70 farklı görev öngördü; 64 bu aralıktadır.
 - **MEB yuvası boş** (0 soru): yayımlanmış soru bulunamadı; uydurulmadı.
@@ -42,15 +42,15 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 | T8 Buluş Fuarı | yeni durum | örnekleri önce kullanım alanına, sonra teknoloji türüne göre standlara dizme; ihtiyaç → yapılan iş | yanlış stand ya da yanlış buluş (E_KAVRAM → L10) |
 
 ### L01 tekrar zincirleri (asıl işin hemen ardından; atlama yok)
-| Beceri | Asıl iş | Tekrar 1 (ipucu iki yanlıştan sonra) | Tekrar 2 (ipucu yok) | Yedek |
-|---|---|---|---|---|
-| Algıla | T1 | S1 Yol Lambası (ışık, lamba) | S2 Sessizlik Işığı (mikrofon, lamba) | S3 Kümes (ısı) |
-| Bağlantı | T2 | C1 Ağıl Kapısı (internet) | C2 Kapı Habercisi (kısa mesafe) | C3 Depo Kapısı |
-| Karar | T3 | D1 Bostan (kamera + yapay zekâ) | D2 Merdiven (basit kural, küçük pil) | D3 İmdat |
-| Yap | T4 | A1 Kapı Işığı (lamba) | A2 Konuşan Saksı (hoparlör) | A3 Eser Etiketi (ekran) |
-| Güç | T5 | P1 Yalak (güneş) | P2 Sera (fiş) | P3 Posta (büyük pil) |
+| Beceri | Asıl iş | Tekrar 1 (ipucu iki yanlıştan sonra) | Tekrar 2 (ipucu yok) | Yedek 1 (ipucu yok) | Yedek 2 (ders sonrası) |
+|---|---|---|---|---|---|
+| Algıla | T1 | S1 Yol Lambası (ışık, lamba) | S2 Sessizlik Işığı (mikrofon, lamba) | S3 Kümes (ısı) | S4 Bebek (mikrofon) |
+| Bağlantı | T2 | C1 Ağıl Kapısı (internet) | C2 Kapı Habercisi (kısa mesafe) | C3 Depo Kapısı | C4 Atölye Kapısı |
+| Karar | T3 | D1 Bostan (kamera + yapay zekâ) | D2 Merdiven (basit kural, küçük pil) | D3 İmdat | D4 Su Baskını |
+| Yap | T4 | A1 Kapı Işığı (lamba) | A2 Konuşan Saksı (hoparlör) | A3 Eser Etiketi (ekran) | A4 Kapıdaki Ses |
+| Güç | T5 | P1 Yalak (güneş) | P2 Sera (fiş) | P3 Posta (büyük pil) | P4 Arı Kovanı (güneş) |
 
-Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdürür). Yedek de yardımlı çözülürse oyun ilerler: o beceri öğrenilmiş sayılmaz.
+Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdürür). 2. yedek de yardımlı çözülürse oyun ilerler: o beceri öğrenilmiş sayılmaz.
 
 ## L02 Algıla: doğru şeyi ölç (rehberli→yarı yardımlı, 6 farklı + 11 tekrar; planlandı, yazılmadı)
 

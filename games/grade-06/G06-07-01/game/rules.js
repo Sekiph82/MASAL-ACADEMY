@@ -38,11 +38,18 @@
       events: [{ id: 'read', day: 1, want: false }, { id: 'shout', day: 1, want: true }, { id: 'sunny', day: 2, want: false }, { id: 'chatter', day: 2, want: true }],
       sense: { ses: { kural: { on: ['shout', 'chatter'] } }, isik: { kural: { on: ['sunny'] } } },
       reach: { lamba: true }, socket: true }),
-    rep('S3', 'T1', 'sense', 'transfer', { scene: 'field', who: 'hatice', extra: true,
+    rep('S3', 'T1', 'sense', 'transfer', { scene: 'field', who: 'hatice', extra: 1,
       open: ['algilayici', 'cikti'], fixed: box({ beyin: 'kural', guc: 'pilb', baglanti: 'ag' }),
       tray: { algilayici: ['isi', 'isik', 'ses'], cikti: ['mesaj', 'lamba', 'hoparlor'] },
       events: [{ id: 'sunnycool', day: 1, want: false }, { id: 'hotnoon', day: 3, want: true }, { id: 'hens', day: 6, want: false }, { id: 'hotcloud', day: 9, want: true }],
       sense: { isi: { kural: { on: ['hotnoon', 'hotcloud'] } }, isik: { kural: { on: ['sunnycool', 'hotnoon'] } }, ses: { kural: { on: ['hens'] } } },
+      reach: { mesaj: true }, far: true }),
+    // Yedek de yardımsız çözülmezse: önce beceri anlatılır (lesson), sonra bir benzer iş daha.
+    rep('S4', 'T1', 'sense', 'independent', { scene: 'home', who: 'elif', extra: 2,
+      open: ['algilayici', 'cikti'], fixed: box({ beyin: 'kural', guc: 'pilb', baglanti: 'ag' }),
+      tray: { algilayici: ['ses', 'isik', 'isi'], cikti: ['lamba', 'mesaj', 'hoparlor'] },
+      events: [{ id: 'quiet', day: 1, want: false }, { id: 'cry', day: 2, want: true }, { id: 'warm', day: 4, want: false }, { id: 'cry2', day: 6, want: true }],
+      sense: { ses: { kural: { on: ['cry', 'cry2'] } }, isik: { kural: { on: ['quiet', 'cry', 'warm'] } }, isi: { kural: { on: ['warm'] } } },
       reach: { mesaj: true }, far: true }),
   ];
   const LINK = [
@@ -58,12 +65,18 @@
       events: [{ id: 'nobody', day: 1, want: false }, { id: 'guest', day: 1, want: true }, { id: 'guest2', day: 3, want: true }],
       sense: { mesafe: { kural: { on: ['guest', 'guest2'] } } },
       reach: { mesaj: true }, noweb: true }),
-    rep('C3', 'T2', 'connection', 'transfer', { scene: 'school', who: 'cemal', extra: true,
+    rep('C3', 'T2', 'connection', 'transfer', { scene: 'school', who: 'cemal', extra: 1,
       open: ['baglanti', 'cikti'], fixed: box({ algilayici: 'mesafe', beyin: 'kural', guc: 'pilb' }),
       tray: { baglanti: ['yok', 'kisa', 'ag'], cikti: ['hoparlor', 'mesaj', 'lamba'] },
       events: [{ id: 'shut', day: 1, want: false }, { id: 'open', day: 2, want: true }, { id: 'open2', day: 6, want: true }],
       sense: { mesafe: { kural: { on: ['open', 'open2'] } } },
       reach: { mesaj: true }, far: true }),
+    rep('C4', 'T2', 'connection', 'independent', { scene: 'garden', who: 'cemal', extra: 2,
+      open: ['baglanti', 'cikti'], fixed: box({ algilayici: 'mesafe', beyin: 'kural', guc: 'pilb' }),
+      tray: { baglanti: ['ag', 'kisa', 'yok'], cikti: ['hoparlor', 'lamba', 'mesaj'] },
+      events: [{ id: 'shut', day: 1, want: false }, { id: 'open', day: 3, want: true }, { id: 'open2', day: 8, want: true }],
+      sense: { mesafe: { kural: { on: ['open', 'open2'] } } },
+      reach: { mesaj: true }, noweb: true }),
   ];
   const DECIDE = [
     rep('D1', 'T3', 'decide', 'independent', { scene: 'garden', who: 'hatice',
@@ -78,12 +91,18 @@
       events: [{ id: 'nobody', day: 1, want: false }, { id: 'step', day: 2, want: true }, { id: 'radio', day: 4, want: false }, { id: 'step2', day: 5, want: true }],
       sense: { mesafe: { kural: { on: ['step', 'step2'] } }, isik: { kural: { on: ['nobody', 'step', 'radio', 'step2'] } }, ses: { kural: { on: ['radio'] } } },
       reach: { lamba: true } }),
-    rep('D3', 'T3', 'decide', 'transfer', { scene: 'home', who: 'elif', extra: true,
+    rep('D3', 'T3', 'decide', 'transfer', { scene: 'home', who: 'elif', extra: 1,
       open: ['algilayici', 'beyin', 'cikti'], fixed: box({ guc: 'pilb', baglanti: 'ag' }),
       tray: { algilayici: ['ses', 'mesafe', 'isik'], beyin: ['kural', 'yz'], cikti: ['mesaj', 'lamba', 'hoparlor'] },
       events: [{ id: 'show', day: 1, want: false }, { id: 'help', day: 2, want: true }, { id: 'song', day: 3, want: false }, { id: 'help2', day: 4, want: true }],
       sense: { ses: { kural: { on: ['show', 'help', 'song', 'help2'] }, yz: { on: ['help', 'help2'] } }, mesafe: { kural: { on: ['song'] } } },
       reach: { mesaj: true }, far: true }),
+    rep('D4', 'T3', 'decide', 'independent', { scene: 'home', who: 'elif', extra: 2,
+      open: ['algilayici', 'beyin', 'cikti'], fixed: box({ guc: 'pilk', baglanti: 'yok' }),
+      tray: { algilayici: ['isi', 'nem', 'ses'], beyin: ['yz', 'kural'], cikti: ['mesaj', 'hoparlor', 'lamba'] },
+      events: [{ id: 'dry', day: 1, want: false }, { id: 'flood', day: 2, want: true }, { id: 'steam', day: 4, want: false }, { id: 'flood2', day: 5, want: true }],
+      sense: { nem: { kural: { on: ['flood', 'flood2'] } }, isi: { kural: { on: ['steam'] } }, ses: { kural: { on: ['dry'] } } },
+      reach: { hoparlor: true } }),
   ];
   const ACT = [
     rep('A1', 'T4', 'act', 'independent', { scene: 'home', who: 'dede',
@@ -98,12 +117,18 @@
       events: [{ id: 'hotwet', day: 1, want: false }, { id: 'cooldry', day: 3, want: true }, { id: 'rain', day: 6, want: false }, { id: 'hotdry', day: 9, want: true }],
       sense: { nem: { kural: { on: ['cooldry', 'hotdry'] } }, isi: { kural: { on: ['hotwet', 'hotdry'] } }, isik: { kural: { on: ['hotwet', 'cooldry', 'hotdry'] } } },
       reach: { hoparlor: true } }),
-    rep('A3', 'T4', 'act', 'transfer', { scene: 'museum', who: 'efe', extra: true,
+    rep('A3', 'T4', 'act', 'transfer', { scene: 'museum', who: 'efe', extra: 1,
       open: ['algilayici', 'cikti'], fixed: box({ beyin: 'kural', guc: 'priz', baglanti: 'yok' }),
       tray: { algilayici: ['mesafe', 'isi', 'ses'], cikti: ['hoparlor', 'ekran', 'lamba'] },
       events: [{ id: 'empty', day: 1, want: false }, { id: 'near', day: 1, want: true }, { id: 'cough', day: 2, want: false }, { id: 'near2', day: 2, want: true }],
       sense: { mesafe: { kural: { on: ['near', 'near2'] } }, ses: { kural: { on: ['cough'] } } },
       reach: { ekran: true }, socket: true }),
+    rep('A4', 'T4', 'act', 'independent', { scene: 'home', who: 'sevda', extra: 2,
+      open: ['algilayici', 'cikti'], fixed: box({ beyin: 'kural', guc: 'priz', baglanti: 'yok' }),
+      tray: { algilayici: ['isik', 'mesafe', 'ses'], cikti: ['lamba', 'ekran', 'hoparlor'] },
+      events: [{ id: 'nobody', day: 1, want: false }, { id: 'guest', day: 1, want: true }, { id: 'radio', day: 3, want: false }, { id: 'guest2', day: 4, want: true }],
+      sense: { mesafe: { kural: { on: ['guest', 'guest2'] } }, isik: { kural: { on: ['nobody', 'guest', 'radio', 'guest2'] } }, ses: { kural: { on: ['radio'] } } },
+      reach: { hoparlor: true }, socket: true }),
   ];
   const POWER = [
     rep('P1', 'T5', 'power', 'independent', { scene: 'field', who: 'hatice',
@@ -118,12 +143,18 @@
       events: [{ id: 'mild', day: 1, want: false }, { id: 'hot', day: 20, want: true }, { id: 'noisy', day: 40, want: false }, { id: 'hot2', day: 60, want: true }],
       sense: { isi: { kural: { on: ['hot', 'hot2'] } }, ses: { kural: { on: ['noisy'] } } },
       reach: { mesaj: true }, far: true, socket: true }),
-    rep('P3', 'T5', 'power', 'transfer', { scene: 'stop', who: 'sevda', extra: true,
+    rep('P3', 'T5', 'power', 'transfer', { scene: 'stop', who: 'sevda', extra: 1,
       open: ['algilayici', 'guc'], fixed: box({ beyin: 'kural', baglanti: 'ag', cikti: 'mesaj' }),
       tray: { algilayici: ['mesafe', 'isik', 'isi'], guc: ['pilk', 'pilb', 'gunes', 'priz'] },
       events: [{ id: 'none', day: 1, want: false }, { id: 'letter', day: 4, want: true }, { id: 'none2', day: 7, want: false }, { id: 'letter2', day: 9, want: true }],
       sense: { mesafe: { kural: { on: ['letter', 'letter2'] } }, isik: { kural: { on: ['none', 'letter', 'none2', 'letter2'] } }, isi: { kural: { on: ['none2'] } } },
       reach: { mesaj: true }, far: true }),
+    rep('P4', 'T5', 'power', 'independent', { scene: 'field', who: 'hatice', extra: 2,
+      open: ['algilayici', 'guc'], fixed: box({ beyin: 'kural', baglanti: 'ag', cikti: 'mesaj' }),
+      tray: { algilayici: ['isik', 'isi', 'mesafe'], guc: ['pilk', 'pilb', 'gunes', 'priz'] },
+      events: [{ id: 'mild', day: 1, want: false }, { id: 'hot', day: 15, want: true }, { id: 'visit', day: 30, want: false }, { id: 'hot2', day: 45, want: true }],
+      sense: { isi: { kural: { on: ['hot', 'hot2'] } }, isik: { kural: { on: ['mild', 'hot', 'hot2'] } }, mesafe: { kural: { on: ['visit'] } } },
+      reach: { mesaj: true }, far: true, sun: true }),
   ];
   // Asıl işlerin standları: kabul edilen alan(lar) + en az bir akla yatkın yanlış. Ulaşım yalnız doğru olabildiği işlerde.
   const BASE = [
@@ -359,6 +390,7 @@
     // Onarım işi belirtiyle başlar: hazır cihaz önce izlenir.
     if (q.given) { s.build = { ...q.fixed, ...q.given }; s.step = 'result'; s.res = simulate(q, s.build); }
     // Eski kayıttan taşınan yarım fuar kaldığı yerden sürer.
+    if (q.extra === 2) s.step = 'lesson';
     if (q.kind === 'fair' && s.fairKeep) { Object.assign(s, s.fairKeep); delete s.fairKeep; }
   }
   // Sıradaki iş: kaydı olmayan ilk iş. Yedek benzer görev yalnız son tekrar yardımsız çözülmediyse gelir.
@@ -367,8 +399,9 @@
     return JOBS.findIndex((q) => {
       if (done.has(q.id)) return false;
       if (!q.extra) return true;
-      const last = PLANNED.filter((x) => x.rep === q.rep).at(-1);
-      return done.has(last.id) && !done.get(last.id).clean;
+      // 1. yedek: son planlı tekrar yardımlıysa; 2. yedek: 1. yedek de yardımlıysa.
+      const chain = JOBS.filter((x) => x.rep === q.rep), prev = chain[chain.indexOf(q) - 1];
+      return done.has(prev.id) && !done.get(prev.id).clean;
     });
   }
   function init(seed) {
@@ -402,6 +435,7 @@
     else if (s.step === 'why') reasons(s).forEach((w) => ids.push('why-' + w));
     else if (s.step === 'placed') ids.push('next');
     else if (s.step === 'rest') ids.push('resume');
+    else if (s.step === 'lesson') ids.push('learn');
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
 
@@ -455,6 +489,7 @@
       s.records.push({ id: q.id, phase: q.phase, clean: s.tries === 1 && !s.hint });
       finishTask(s); return;
     }
+    if (id === 'learn') { s.step = 'build'; return; }
     if (id === 'resume') { s.step = s.resumeAt; s.sat = 0; return; }
     if (head === 'why') {
       const ok = arg === 'ok';
@@ -510,6 +545,7 @@
     if (s.step === 'shelf') return q.area.map((a) => 'area-' + a);
     if (s.step === 'why') return ['why-ok'];
     if (s.step === 'rest') return ['resume'];
+    if (s.step === 'lesson') return ['learn'];
     if (s.step === 'placed') return ['next'];
     if (s.step === 'sort') {
       const x = cards(s.round).find((y) => !y[s.round].includes(s.sort[y.id]));
@@ -532,7 +568,7 @@
   // Eski ya da bozuk kayıt: oyun çökmesin, baştan başlasın.
   function validSave(s) {
     if (!s || s.v !== 1 || !Number.isInteger(s.ti) || !JOBS[s.ti] || s.jid !== JOBS[s.ti].id || !Array.isArray(s.records) || typeof s.build !== 'object') return false;
-    if (!['intro', 'build', 'result', 'shelf', 'why', 'placed', 'sort', 'rest', 'done'].includes(s.step)) return false;
+    if (!['intro', 'build', 'result', 'shelf', 'why', 'placed', 'sort', 'rest', 'lesson', 'done'].includes(s.step)) return false;
     const q = JOBS[s.ti];
     if (q.kind === 'fair') return ['done', 'rest'].includes(s.step) || (!!s.sort && !!ROUNDS[s.round] && Array.isArray(s.back) && s.visit >= 0 && s.visit <= q.visitors.length);
     return q.open.includes(s.bay) && Object.entries(s.build).every(([k, m]) => SLOT_OF[m] === k) && (s.step !== 'result' || !!s.res) && (s.step !== 'why' || !!s.area);

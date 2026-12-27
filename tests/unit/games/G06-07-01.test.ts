@@ -23,6 +23,7 @@ describe('doğruluk tablosu', () => {
       S1: 'isik,lamba', S2: 'ses,lamba', S3: 'isi,mesaj', C1: 'ag,mesaj', C2: 'kisa,mesaj', C3: 'ag,mesaj',
       D1: 'kamera,yz,mesaj', D2: 'mesafe,kural,lamba', D3: 'ses,yz,mesaj', A1: 'mesafe,lamba', A2: 'nem,hoparlor', A3: 'mesafe,ekran',
       P1: 'mesafe,gunes', P2: 'isi,priz', P3: 'mesafe,pilb',
+      S4: 'ses,mesaj', C4: 'kisa,mesaj', D4: 'nem,kural,hoparlor', A4: 'mesafe,hoparlor', P4: 'isi,gunes',
     };
     for (const q of BUILDS) expect(R.solutions(q).map((b: any) => q.open.map((k: string) => b[k]).join(',')), q.id).toEqual([want[q.id]]);
   });
@@ -102,8 +103,8 @@ describe('akış', () => {
     expect(planned).toEqual(ORDER);
     for (const base of ['T1', 'T2', 'T3', 'T4', 'T5']) {
       const chain = R.JOBS.filter((q: any) => q.rep === base);
-      expect(chain.map((q: any) => q.phase)).toEqual(['independent', 'transfer', 'transfer']);
-      expect(chain.map((q: any) => !!q.extra)).toEqual([false, false, true]);
+      expect(chain.map((q: any) => q.phase)).toEqual(['independent', 'transfer', 'transfer', 'independent']);
+      expect(chain.map((q: any) => q.extra || 0)).toEqual([0, 0, 1, 2]);
       expect(new Set(chain.map((q: any) => q.skill)).size).toBe(1);
       expect(planned.indexOf(chain[0].id)).toBe(planned.indexOf(base) + 1);
       const sol = [job(base), ...chain].map((q: any) => R.solutions(q)[0]);
@@ -120,7 +121,29 @@ describe('akış', () => {
     while (R.job(S).id === 'S2') act(S, [...R.goodActions(S)][0] as string);
     expect(R.job(S).id).toBe('S3');
     while (R.job(S).id === 'S3') act(S, [...R.goodActions(S)][0] as string);
+    // Yedek yardımsız çözüldü: ikinci yedek gelmez.
     expect(R.job(S).id).toBe('T2');
+  });
+  it('yedek de yardımlıysa beceri anlatılır ve bir benzer iş daha gelir; zincir en çok beş iştir', () => {
+    const S = fresh(5);
+    const miss = (id: string) => {
+      const sol = R.solutions(job(id))[0], bad = job(id).tray.algilayici.find((m: string) => m !== sol.algilayici);
+      for (const k of job(id).open) { act(S, 'bay-' + k); act(S, 'put-' + (k === 'algilayici' ? bad : sol[k])); }
+      act(S, 'test'); act(S, 'fix');
+      while (R.job(S).id === id) act(S, [...R.goodActions(S)][0] as string);
+    };
+    while (R.job(S).id !== 'S2') act(S, [...R.goodActions(S)][0] as string);
+    miss('S2');
+    miss('S3');
+    expect(R.job(S).id).toBe('S4');
+    expect(S.step).toBe('lesson');
+    expect(ids(S).filter((x) => x !== 'listen')).toEqual(['learn']);
+    expect(R.upgrade(JSON.parse(JSON.stringify(S))).step).toBe('lesson');
+    act(S, 'learn');
+    miss('S4');
+    expect(R.job(S).id).toBe('T2');
+    expect(S.records.filter((r: any) => ['T1', 'S1', 'S2', 'S3', 'S4'].includes(r.id))).toHaveLength(5);
+    for (const skill of new Set(R.JOBS.filter((q: any) => q.rep).map((q: any) => q.skill))) for (const k of ['p', 'e']) expect(tr[`ui.lesson.${skill}.${k}`], `${skill}.${k}`).toBeTruthy();
   });
   it('bir oturumda en çok on iş: sonra durak; sürdürünce kaldığı yerden', () => {
     const S = fresh(8);
@@ -284,7 +307,7 @@ describe('tahmin eden botlar', () => {
   it('en yeni görünen parçayı seçmek işlerin çoğunu daha sade parçaya kaptırır', () => {
     const newest = ['yz', 'ag', 'gunes', 'bulut', 'kamera', 'ar'];
     const wins = BUILDS.filter((q: any) => { const sol = R.solutions(q)[0]; const open = q.open.filter((k: string) => q.tray[k].some((m: string) => newest.includes(m))); return open.length && open.every((k: string) => newest.includes(sol[k])); }).map((q: any) => q.id);
-    expect(wins).toEqual(['C1', 'C3', 'D1', 'D3', 'T4', 'P1', 'T6', 'T7']);
+    expect(wins).toEqual(['C1', 'C3', 'D1', 'D3', 'T4', 'P1', 'P4', 'T6', 'T7']);
   });
   it('rastgele eylem seçen bot yardımsız ustalık kazanamaz', () => {
     for (const seed of SEEDS.slice(0, 20)) {
@@ -295,7 +318,8 @@ describe('tahmin eden botlar', () => {
         x = (Math.imul(x, 48271) + 11) >>> 0;
         R.apply(S, { id: list[(x >>> 9) % list.length] });
       }
-      expect(S.records.filter((r: any) => r.clean && r.phase !== 'guided').length, `tohum ${seed}`).toBeLessThanOrEqual(3);
+      const open = S.records.filter((r: any) => r.phase !== 'guided');
+      expect(open.filter((r: any) => r.clean).length / Math.max(1, open.length), `tohum ${seed}`).toBeLessThanOrEqual(.35);
     }
   });
 });

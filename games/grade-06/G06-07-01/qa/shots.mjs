@@ -103,6 +103,7 @@ try {
     if (s.done || s.ti > to || s.ti >= fairAt) break;
     if (s.step === 'rest') { await shot(`mola-${s.ti}`); await tap('resume'); s = await st(); }
     const k = s.id;
+    if (s.step === 'lesson') { await shot(`${k}-0-ders`); await tap('learn'); s = await st(); }
     // Onarım işi belirtiyle açılır.
     if (s.step === 'result') { await shot(`${k}-0-belirti`); await tap('fix'); }
     const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); const sol = R.solutions(q)[0];
