@@ -201,3 +201,5 @@
 - Ajan incelemeleri (çocuk, öğretmen ve tablet denemesi değil): Coğrafya L14 61, Renk Laboratuvarı 65, Takım Menajeri L05 74 / L06 74 / L07 72 / tüm oyun 63, Mini Oyun Stüdyosu 71,5, Bilgisayar Toplama 66. Hepsi düzeltmede.
 - Canlı denetim: Batıyor mu? öğrenci sayfasındaki karttan açıldı, Donma tezgâhında 14 adım oynandı; Coğrafya Kâşifi 7. bölümde 6/6 uçuş vardı; hata yok.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
+- Sahip 2026-12-27 gecesi incelemeyi geçen oyunların sorulmadan yayınlanmasına izin verdi.
+- Uzay Kaptanı 935a9fc yayınlandı (sürüm 882cc5c6): 12. bölüm Kargo seferi. Birim 44/44, canlı ile paket eş (1205 dosya), canlıda 4 bölüm hatasız açıldı. Önceki sürüm: 96f337a.

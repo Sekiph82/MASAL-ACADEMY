@@ -48,7 +48,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [Uzay Kaptanı](https://era-academy.eraacademy.workers.dev/games/G06-02-01/game/) | Gezegenler ve güneş sistemi modeli | 🟢 Oynanıyor, geliştiriliyor | Yayında 96f337a. Yeni sürüm 935a9fc incelemede 80/100 aldı; sahip onayı bekliyor. |
+| [Uzay Kaptanı](https://era-academy.eraacademy.workers.dev/games/G06-02-01/game/) | Gezegenler ve güneş sistemi modeli | 🟢 Oynanıyor, geliştiriliyor | Yayında 12 bölüm ve 89 özgün görev var; 80/100. Yeni "Kargo seferi" bölümü 27 Aralık'ta yayınlandı. |
 | Gölge Avcısı | Güneş tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ay Görevi | Ay tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Kuvvet Arenası](https://era-academy.eraacademy.workers.dev/games/G06-02-04/game/) | Bileşke, dengelenmiş ve dengelenmemiş kuvvetler | 🟢 Oynanıyor, geliştiriliyor | Yayında eski 2D sürüm var. Baştan yapılan 3D sürüm 67/100 aldı; kritik hataları düzeltiliyor. |
