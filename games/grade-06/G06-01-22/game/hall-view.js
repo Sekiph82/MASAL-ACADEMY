@@ -93,8 +93,8 @@
       const x = st(), h = S().h, at = places(), [a, b] = x.who, balls = [];
       // ilk atışma ağırdan, sonrakiler hızlı; hareket azaltıldıysa top uçmaz, sayaç adım adım artar
       const calm = still(), turn = calm ? 450 : S().duels > 1 ? 340 : 600, fly = calm ? 1 : Math.round(turn * 0.85);
-      for (let k = 0; k < 10; k++) [a, b].forEach((p, i) => { const q = x.data[p][x.open][k]; balls.push({ p, k, r: q.r, fly, from: from(at[p], p), at: 300 + (k * 2 + i) * turn }); });
-      const half = 300 + 10 * turn - 20;
+      for (let k = 0; k < x.data[a][x.open].length; k++) [a, b].forEach((p, i) => { const q = x.data[p][x.open][k]; balls.push({ p, k, r: q.r, fly, from: from(at[p], p), at: 300 + (k * 2 + i) * turn }); });
+      const half = 300 + x.data[a][x.open].length * turn - 20;
       start('race', balls, { half, at: h.guess || h.half ? half : 0, paused: h.half && !h.guess });
     }
     function startIntro() {
@@ -110,7 +110,7 @@
     function practice(kind, rows) {
       const at = places(), balls = [];
       // oyuncular sırayla birer top atar
-      for (let k = 0; k < 10; k++) rows.forEach((row, i) => balls.push({ p: row.p, k, r: row.shots[k].r, from: from(at[row.p], row.p), at: (k * rows.length + i) * Math.max(120, Math.ceil(580 / rows.length)) }));
+      for (let k = 0; k < rows[0].shots.length; k++) rows.forEach((row, i) => balls.push({ p: row.p, k, r: row.shots[k].r, from: from(at[row.p], row.p), at: (k * rows.length + i) * Math.max(120, Math.ceil(580 / rows.length)) }));
       start(kind, balls);
     }
     function sync() {
@@ -324,16 +324,16 @@
       const racing = anim?.kind === 'race', pg = pinned();
       if (fair()) {
         x.who.forEach((p, i) => {
-          const done = racing ? anim.balls.filter((q) => q.p === p && anim.time >= q.at + q.fly).length : h.phase === 'race' ? (h.half ? 5 : 0) : 10;
-          const rows = x.data[p][x.open].slice(0, done);
-          const score = x.measure === 'time' ? rows.reduce((n, q) => n + q.t, 0) : rows.filter((q) => (x.measure === 'basket' ? q.r === 2 : q.r > 0)).length;
-          scoreDisc(p, i, String(score), `${done}/10`, done, at, floor, s, x.measure === 'time' ? t('h.sec.short') : '');
+          const total = x.data[p][x.open].length;
+          const done = racing ? anim.balls.filter((q) => q.p === p && anim.time >= q.at + q.fly).length : h.phase === 'race' ? (h.half ? Math.floor(total / 2) : 0) : total;
+          const score = R.season.hall.disc(x.data[p][x.open].slice(0, done), x.measure).v;
+          scoreDisc(p, i, String(score), `${done}/${total}`, done, at, floor, s, x.measure === 'time' ? t('h.sec.short') : '');
         });
       }
       if (pg) {
         const k = Math.min(1, (performance.now() - actAt) / 1500);
         if (k < 1) again();
-        pg.rows.forEach((r, i) => scoreDisc(r.p, i, String(Math.round(r.v * k)), pg.m === 'time' ? t('h.sec.short') : '10', 10, at, floor, s, ''));
+        pg.rows.forEach((r, i) => { const d = R.season.hall.pageDisc(r); scoreDisc(r.p, i, String(Math.round(d.v * k)), t('h.disc.shots', { n: d.n }), 10, at, floor, s, pg.m === 'time' ? t('h.sec.short') : ''); });
       }
       proofLayer(at, s, floor);
       if (h.phase !== 'done' || anim || h.pin !== null || (x.kind !== 'duel' && !h.dup)) return;

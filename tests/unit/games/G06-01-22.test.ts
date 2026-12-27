@@ -755,6 +755,45 @@ describe(`${ID} kuralları`, () => {
     expect(done / 200).toBeLessThanOrEqual(0.02);
   }, 180_000);
 
+  it('gösterilen hiçbir parça bütününden büyük değildir; sayaçtaki toplam kayıttan gelir (bütün bölümler, çok tohum)', () => {
+    const H = R.season.hall, view = readFileSync(join(gamesDir, ID, 'game', 'hall-view.js'), 'utf8');
+    expect(view).not.toMatch(/\/10\b|'10'|k < 10/); // görünümde sabit toplam kalmadı
+    const bad: string[] = [];
+    let long = 0, pages = 0;
+    const look = (S: any, where: string) => {
+      const x = S.task?.steps?.[S.si];
+      if (x?.k !== 'hall') return;
+      const scene = H.scene(S);
+      for (const pg of x.pages || []) for (const r of pg.rows) {
+        const d = H.pageDisc(r);
+        pages += 1;
+        if (d.n > 10) long += 1;
+        if (d.n !== r.n || (pg.m !== 'time' && d.v > d.n)) bad.push(`${where} sayfa ${d.v}/${d.n}`);
+      }
+      for (const row of scene.table || []) row.counts.forEach((v: number, i: number) => { if (v > row.shots[i]) bad.push(`${where} tablo ${v}/${row.shots[i]}`); });
+      for (const r of S.h?.sum?.rows || []) if (r.oldN > r.n || (x.measure !== 'time' && (r.old > r.oldN || r.add > r.n - r.oldN || r.total > r.n))) bad.push(`${where} toplam`);
+      for (const r of S.h?.ran?.rows || []) if (H.disc(r.shots, 'basket').v > r.shots.length) bad.push(`${where} atış`);
+      for (const m of String(R.ek ? JSON.stringify(S.feedback?.vars || {}) : '').matchAll(/(\d+) atışta (\d+) (?:isabet|kez)/g)) if (+m[2] > +m[1]) bad.push(`${where} cümle ${m[0]}`);
+    };
+    for (let seed = 1; seed <= 60; seed++) {
+      let x = seed * 7919;
+      const rn = (n: number) => (x = (x * 48271) % 2147483647) % n;
+      for (let li = 0; li < 10; li++) {
+        const S = goTo(seed, li);
+        for (let n = 0; n < 260 && !S.done && S.li === li; n++) {
+          look(S, `tohum ${seed} L${li + 1}`);
+          const all = R.actions(S).filter((a: any) => !a.idle && a.id !== 'hint');
+          if (!all.length) break;
+          const notes = all.filter((a: any) => a.id.startsWith('note-'));
+          R.apply(S, li === 4 && notes.length && !rn(3) ? notes[rn(notes.length)] : rn(100) < 75 ? good(S) : all[rn(all.length)]);
+        }
+      }
+    }
+    expect([...new Set(bad)].slice(0, 5)).toEqual([]);
+    expect(pages).toBeGreaterThan(1000);
+    expect(long, 'yirmi atışlık sayfalar da sınandı').toBeGreaterThan(50);
+  });
+
   it('L05: cümlelerde oran yazımı ve sayıya ek yoktur; her hücre “N atışta …” diye yazılır', () => {
     const H = R.season.hall, bad = /\d\s*\/\s*\d|\d[’'][dt][ae]/;
     const text = (S: any) => { const f = S.feedback; return String(tr[f.key] ?? f.key).replace(/\{(\w+)\}/g, (_, k) => String(f.vars?.[k])); };

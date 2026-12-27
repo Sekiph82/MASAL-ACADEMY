@@ -43,6 +43,9 @@
     /** Cümleye yazılan sonuç: kaç atışta ne kadar. “14/20” gibi oran yazımı ve sayıya ek yoktur. */
     const tally = (k, n, measure) => (measure === 'time' ? `${n} atışta toplam ${k} saniye` : measure === 'rim' ? `${n} atışta ${k} kez çembere değdi` : `${n} atışta ${k} isabet`);
     const said = (row, measure) => tally(value(row, measure), row.length, measure);
+    /** Sahadaki sayaç: sayı ve bu sayının kaç atışta toplandığı. Toplam hep kaydın kendisinden gelir. */
+    const disc = (rows, measure) => ({ v: value(rows, measure), n: rows.length });
+    const pageDisc = (r) => ({ v: r.v, n: r.n || 10 });
     const bestOf = (data, who, zone, measure) => who.reduce((m, p) => ((measure === 'time' ? rate(data[p][zone], measure) < rate(data[m][zone], measure) : rate(data[p][zone], measure) > rate(data[m][zone], measure)) ? p : m), who[0]);
     /**
      * Her noktada her oyuncunun sayıları farklıdır (aralarında en az 2 sepet / 4 saniye). İstenen ölçüde en iyi
@@ -430,6 +433,6 @@
       if (st.kind !== 'match' && h.measure !== st.measure) return `m-${st.measure}`;
       return 'run';
     }
-    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list, rate, tally };
+    return { ZONES, MEASURES, ERRORS, KINDS, PLAN, HEIGHT, PLACE, FITS, WORDS, THIRD, PAIRS, tasks, reset, apply, actions, good, worry, question, scene, value, winner, list, rate, tally, disc, pageDisc };
   };
 })();
