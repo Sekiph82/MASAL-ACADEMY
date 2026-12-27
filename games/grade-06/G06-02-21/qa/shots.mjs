@@ -105,6 +105,11 @@ try {
             const other = q.rack.findIndex((w, i) => i !== at && ['m', 't', 'len'].every((k) => k === q.hide || w[k] === q.box[k]));
             return ['try-' + other, 'ans-' + q.answers.indexOf(q.rack[other][q.hide])];
           });
+          // Loş caddede deney lambası iki tele bağlanır: suçluya ve bir sağlam parçaya.
+          if (s.kind === 'seg') {
+            const bad = await page.evaluate(() => { const S = window.__GA__.state(); return S.tasks[S.ti].bad; });
+            for (const id of [`seg-${bad}`, 'probe', wrong[0], 'probe']) await tap(id);
+          }
           if (s.kind !== 'knob') {
             const from = await page.locator(`[data-ga-action="${s.kind === 'hid' ? wrong[0] : wrong[1]}"]`).boundingBox();
             if (s.kind === 'seg') await tap(wrong[0]);
@@ -120,6 +125,8 @@ try {
         }
         for (let i = 0; i < 8 && (await good()) !== 'switch'; i++) await tap(await good());
         await check(`${k} hazır`); await shot(`${k}-hazir`);
+        const pager = page.locator('#notebook .pager');
+        if (await pager.count()) { await pager.click(); await check(`${k} eski notlar`); await shot(`${k}-eski-notlar`); await pager.click(); }
         await tap('switch');
         assert.equal(await page.evaluate(() => window.__GA__.state().res.ok), true, `${k} doğru yol tutmadı`);
         await page.waitForTimeout(2300); await check(`${k} doğru`); await shot(`${k}-3-dogru`);

@@ -2,6 +2,8 @@
 // Burada yalnız çizim vardır; karar rules.js'tedir. main.js yardımcılarını verir.
 window.LAB = (u) => {
   const { h, act, t, lamp, meter, reel, sprite, R } = u;
+  // Radyo ve büfe lambası ayaklı tahta tezgâhta durur.
+  const stall = () => h('i', { class: 'stall', 'aria-hidden': 'true' });
   const lit = (w) => R.bright(R.resistance(w.m, w.t, w.len));
   const lower = (s) => s.toLocaleLowerCase('tr');
   const word = (k, v) => (k === 'm' ? t('m.' + v) : k === 't' ? t('t.' + v) : t('ui.units', { n: v }));
@@ -37,8 +39,12 @@ window.LAB = (u) => {
         lamp(test ? lit(test) : 0, !!test, 'small', t('hid.testLamp'))));
     } else if (q.kind === 'seg') {
       const v = R.judge(S), now = res ? res.b : v.was;
-      box.append(h('div', { class: 'sample' }, lamp(v.want, true, 'small'), h('p', {}, t('seg.sound'))));
-      box.append(lamp(now, true, 'main', res?.ok ? t('seg.fixed') : t('seg.dim')));
+      box.append(h('div', { class: 'sample' }, lamp(v.want, true, 'small'), h('p', {}, t('seg.sound')), meter(v.want)));
+      const main = lamp(now, true, 'main', res?.ok ? t('seg.fixed') : t('seg.dim'));
+      // Arızalı direk gözle de belirgin loştur: cam kararır, hale söner, çubuklar azalır.
+      main.classList.toggle('faint', now < v.want - 0.05);
+      main.querySelector('figcaption').append(meter(now));
+      box.append(main);
     } else {
       const want = { m: null, coil: R.RANGE[q.range] };
       const goalAt = (pos) => { const { m, t: th } = R.spool(want.coil); return R.bright(R.resistance(m, th, R.coilLength(q.dir === 'down' ? 'a' : 'b', pos))); };
@@ -50,15 +56,16 @@ window.LAB = (u) => {
       else device = h('figure', { class: `lamp main radio ${on ? 'on' : ''}`, style: `--b:${b.toFixed(3)}`, 'data-bright': b.toFixed(3) }, h('i', { class: 'cap' }), h('i', { class: 'horn' }),
         on ? h('span', { class: 'notes' }, '♪ ♫ ♪') : null, h('figcaption', {}, t('knob.device.radio')));
       if (on) { box.classList.add('sweep'); device.style.setProperty('--b-from', Math.max(0.03, res.from).toFixed(3)); device.style.setProperty('--from', Math.max(0.05, res.from).toFixed(3)); }
-      box.append(device);
+      box.append(stall(), device);
     }
     const who = q.kind === 'hid' ? ['catPeer', 'catCheer', 'catGlasses'] : q.kind === 'seg' ? ['puppPuzzled', 'puppHappy', 'puppPuzzled'] : ['bakerDazzled', 'bakerHappy', 'bakerDazzled'];
     box.append(sprite(who[res ? (res.ok ? 1 : 2) : 0], 'who'));
     return box;
   }
 
-  // Tel parçası: boy genişlikten, kalınlık çizgiden, cins renkten okunur; aynı bilgi yazıyla da durur.
-  const piece = (w) => [h('i', { class: `bit w-${w.m} th-${w.t}`, style: `--len:${w.len}`, 'aria-hidden': 'true' }), h('span', {}, wireText(w))];
+  // Tel parçası okumadan anlaşılır: boy sayılabilen dilimlerden, kalınlık çizgiden, cins metalin renginden; altında kısa yazı durur.
+  const short = (w) => `${t('m.' + w.m)} · ${t('t.' + w.t)} · ${w.len}`;
+  const piece = (w) => [h('i', { class: `bit w-${w.m} th-${w.t}`, style: `--len:${w.len}`, 'aria-hidden': 'true' }), h('span', {}, short(w))];
 
   function hidBoard(S, q) {
     const build = S.step === 'build', c = S.cfg, test = c.now === undefined || c.now === null ? null : q.rack[c.now];
@@ -67,9 +74,9 @@ window.LAB = (u) => {
       h('div', { class: 'slot full box' }, h('b', {}, t('hid.box')), h('span', {}, known)),
       h('div', { class: `slot next-slot ${test ? 'full' : ''}` }, h('b', {}, t('hid.test')), h('span', {}, test ? wireText(test) : t('ui.empty.slot'))));
     const rack = h('div', { class: 'rack five', 'aria-label': t('ui.rack') }, q.rack.map((w, i) => {
-      const inside = [reel(`${w.m}.${w.t}`), h('span', {}, wireText(w)), c.tried.includes(i) ? lamp(lit(w), true, 'mini') : null];
-      return build ? u.carry(act('try-' + i, `spool ${c.now === i ? 'sel' : ''}`, { 'aria-pressed': String(c.now === i) }, ...inside), 'try-' + i, '#bench .next-slot')
-        : h('div', { class: `spool ${c.now === i ? 'sel' : 'off'}` }, ...inside);
+      const inside = [...piece(w), c.tried.includes(i) ? lamp(lit(w), true, 'mini') : null], name = { 'aria-label': wireText(w) };
+      return build ? u.carry(act('try-' + i, `spool wcard ${c.now === i ? 'sel' : ''}`, { 'aria-pressed': String(c.now === i), ...name }, ...inside), 'try-' + i, '#bench .next-slot')
+        : h('div', { class: `spool wcard ${c.now === i ? 'sel' : 'off'}`, ...name }, ...inside);
     }));
     return h('div', { class: 'fair hid' }, slots, rack);
   }
@@ -84,13 +91,16 @@ window.LAB = (u) => {
     const build = S.step === 'build', c = S.cfg;
     const chain = h('div', { class: 'chain' }, q.segs.map((w, i) => {
       const changed = c.seg === i && c.part !== null, now = changed ? q.rack[c.part] : w;
-      const inside = [h('b', {}, t('seg.part', { n: i + 1 })), ...piece(now)];
+      const inside = [h('b', {}, t('seg.part', { n: i + 1 })), ...piece(now), c.probed.includes('s' + i) && !changed ? lamp(lit(w), true, 'mini') : null];
       const cls = `seg ${c.seg === i ? 'sel' : ''} ${changed ? 'new' : ''}`;
       return build ? act('seg-' + i, cls, { 'aria-pressed': String(c.seg === i) }, ...inside) : h('div', { class: cls }, ...inside);
     }));
-    const parts = h('div', { class: 'parts', 'aria-label': t('seg.box') }, h('b', {}, t('seg.box')), q.rack.map((w, i) => (build
-      ? u.carry(act('part-' + i, `seg ${c.part === i ? 'sel' : ''}`, { 'aria-pressed': String(c.part === i) }, ...piece(w)), 'part-' + i, '#bench .chain > *')
-      : h('div', { class: `seg ${c.part === i ? 'sel' : 'off'}` }, ...piece(w)))));
+    const spare = (w, i) => [...piece(w), c.probed.includes('p' + i) ? lamp(lit(w), true, 'mini') : null];
+    const left = R.PROBES - c.probed.length, ready = build && c.last && left > 0 && !c.probed.includes(c.last);
+    const tester = [t('seg.probe'), h('small', {}, t('seg.probes', { n: left }))];
+    const parts = h('div', { class: 'parts', 'aria-label': t('seg.box') }, ready ? act('probe', 'tester', {}, ...tester) : h('div', { class: 'tester off' }, ...tester), h('b', {}, t('seg.box')), q.rack.map((w, i) => (build
+      ? u.carry(act('part-' + i, `seg ${c.part === i ? 'sel' : ''}`, { 'aria-pressed': String(c.part === i) }, ...spare(w, i)), 'part-' + i, '#bench .chain > *')
+      : h('div', { class: `seg ${c.part === i ? 'sel' : 'off'}` }, ...spare(w, i)))));
     return h('div', { class: 'board seg-board' }, chain, parts);
   }
 
@@ -123,9 +133,9 @@ window.LAB = (u) => {
     if (q.kind === 'seg') {
       if (res.ok) return t('seg.ok.' + q.fault);
       if (res.err === 'E_PARCA') return t('seg.no.part', { wire: lower(wireText(q.rack[c.part])) });
-      const w = q.segs[c.seg], g = R.GOOD;
-      const why = w.len < g.len ? 'short' : w.t === 'ckalin' ? 'thick' : w.m === 'bakir' && g.m !== 'bakir' ? 'copper' : 'same';
-      return t('seg.no.where.' + why, { n: c.seg + 1 });
+      const w = q.segs[c.seg];
+      const why = w.len <= 2 ? 'short' : w.t === 'kalin' || w.t === 'ckalin' ? 'thick' : w.m === 'bakir' ? 'copper' : 'same';
+      return t('seg.no.where.' + why, { n: c.seg + 1, wire: lower(wireText(w)) });
     }
     if (res.ok) return t('knob.ok.' + q.range);
     if (res.err === 'E_SLIDE') return t('knob.no.slide');

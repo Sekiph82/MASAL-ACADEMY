@@ -578,8 +578,8 @@
     cable([[bat.r, bat.b - 12], [bat.r + 14, bat.b - 12], [bat.r + 14, over], [lo.x, over], [lo.x, lo.t]], on, 0, rw);
     cable([[hi.x, hi.t], [hi.x, over], [gate, over], [gate, sy], [a, sy]], on, 0, rw);
   }
-  addEventListener('resize', () => requestAnimationFrame(wires));
-  document.fonts.ready.then(() => wires());
+  addEventListener('resize', () => requestAnimationFrame(() => { pageNotes(); wires(); }));
+  document.fonts.ready.then(() => { pageNotes(); wires(); });
 
   const meter = (b) => h('span', { class: 'meter', 'aria-label': `${t('ui.light')}: ${Math.round(b * 5)}/5` }, Array.from({ length: 5 }, (_, i) => h('i', { class: b * 5 > i + 0.3 ? 'full' : '' })));
   function notebook(S) {
@@ -594,8 +594,6 @@
       }
       return h('li', {}, t(q.id === 'T2' ? `T2.note.${q.goal}` : q.id === 'T5' ? (longer(q) ? 'T5.note.far' : 'T5.note.near') : `${q.id}.note`));
     });
-    // İkinci sokakta defter uzamasın: en yeni beş not kalır.
-    if (R.task(S).lid) items.splice(5);
     // Vardiya bitince defterin yerini özet kartı alır. Son işte defter kapalıdır.
     if (S.step === 'done') { $('notebook').replaceChildren(); return; }
     const now = R.task(S);
@@ -609,6 +607,33 @@
       return;
     }
     $('notebook').replaceChildren(h('h2', {}, t('ui.notebook')), items.length ? h('ul', {}, items) : h('div', { class: 'none' }, h('p', {}, t('ui.empty')), h('p', { class: 'safety' }, t('ui.safety'))));
+    if (noteCount !== items.length) { noteCount = items.length; notePage = 0; }
+    pageNotes();
+  }
+  // Defterde yalnız tam sığan notlar görünür, en yenisi üstte; eskiler düğmeyle sayfa sayfa açılır.
+  let notePage = 0, noteCount = 0;
+  function pageNotes() {
+    const box = $('notebook'), ul = box.querySelector('ul');
+    if (!ul) return;
+    box.querySelector('.pager')?.remove();
+    const notes = [...ul.children];
+    notes.forEach((li) => { li.hidden = false; });
+    if (ul.scrollHeight <= ul.clientHeight + 1) return;
+    const button = h('button', { type: 'button', class: 'pager' }, t('ui.older'));
+    box.append(button);
+    // Durak kartı açıkken düğme altta kalır: gösterilmez.
+    if (K.S.step === 'rest') button.hidden = true;
+    const gap = parseFloat(getComputedStyle(ul).rowGap) || 0, room = ul.clientHeight;
+    const pages = [[]];
+    let used = 0;
+    for (const li of notes) {
+      const need = li.offsetHeight + (used ? gap : 0);
+      if (used && used + need > room) { pages.push([li]); used = li.offsetHeight; } else { pages[pages.length - 1].push(li); used += need; }
+    }
+    const page = notePage % pages.length;
+    notes.forEach((li) => { li.hidden = !pages[page].includes(li); });
+    button.textContent = t(page === pages.length - 1 ? 'ui.newest' : 'ui.older');
+    button.addEventListener('click', () => { notePage = page + 1; pageNotes(); wires(); });
   }
 
   // ---------------------------------------------------------------- sokak
@@ -656,9 +681,14 @@
     const where = q.lid ? t('ui.place', { name: t(`${q.kind}.name`), n: q.n + 1 }) : q.kind === 'dark' ? t('ui.dark', { n: q.id.slice(1) }) : q.kind === 'exam' ? t('ui.exam', { n: q.id.slice(1) }) : q.repeat ? `${t('ui.repeat')} · ${t(copyKey(q, 'name'))}`
       : `${t('ui.task', { n: jobs.indexOf(q) + 1, total: jobs.length })} · ${t(copyKey(q, 'name'))}`;
     $('level').textContent = where;
-    const lit = windowsLit(S);
-    $('progress').replaceChildren(...jobs.map((_, i) => h('li', { class: i < lit ? `lit ${S.step === 'result' && i === jobs.indexOf(q) && i === lit - 1 ? 'fresh' : ''}` : i === jobs.indexOf(q) ? 'now' : '' }, h('i', {}))));
-    $('progress').setAttribute('aria-label', t('ui.windows', { n: lit, total: jobs.length }));
+    // İkinci sokakta üstteki evler o sokağın işlerini gösterir: her biten iş bir pencere yakar.
+    const street = q.lid ? S.tasks.filter((x) => x.lid) : jobs;
+    const solvedNow = S.step === 'result' && S.res.ok;
+    const isLit = (x, i) => (q.lid ? S.records.some((r) => r.id === x.id) || (solvedNow && x === q) : i < windowsLit(S));
+    const lit = street.filter(isLit).length;
+    $('progress').replaceChildren(...street.map((x, i) => h('li', { class: isLit(x, i) ? `lit ${solvedNow && x === q ? 'fresh' : ''}` : x === q ? 'now' : '' }, h('i', {}))));
+    $('progress').classList.toggle('long', street.length > 12);
+    $('progress').setAttribute('aria-label', t(q.lid ? 'ui.windows.street' : 'ui.windows', { n: lit, total: street.length }));
     $('goal').textContent = goalText(S, q);
     const fb = $('feedback');
     const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(q.lid ? `${q.kind}.${q.help === 2 ? 'show' : 'hint'}` : `${q.id}.hint`) : q.lid && q.help === 1 ? t(`${q.kind}.remind`) : '';

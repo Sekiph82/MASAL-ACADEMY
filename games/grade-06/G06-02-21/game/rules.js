@@ -52,18 +52,32 @@
     const traps = [0, 2].map((i) => ({ ...fair[i], ...other }));
     return { kind: 'hid', scene: 'curio', hide, value, box: { ...base, [hide]: value }, rack: shuffled([...fair, ...traps], v, 42 + n), answers: VALUES[hide] };
   }
-  // Loş direk: dört parçalı tek yol. Parçaların üçü aynı; biri tek özellikte farklı ve lambayı loşlaştırıyor,
-  // biri de zararsız biçimde farklı (daha kısa ya da daha kalın).
-  const GOOD = { m: 'demir', t: 'kalin', len: 2 };
-  const FAULT = { len: { m: 'demir', t: 'kalin', len: 8 }, t: { m: 'demir', t: 'cok', len: 2 }, m: { m: 'nikel', t: 'kalin', len: 2 } };
+  // Loş direk: dört parçanın dördü de farklı; biri akıma belirgin biçimde çok zorluk çıkarır. Görünüşe aldanmamak için
+  // her tel deney lambasında denenebilir. Takımlarda "en uzun", "en ince" ya da "nikel-krom" alışkanlığı üçte birden fazla tutmaz.
+  const wire = (m, t, len) => ({ m, t, len });
+  const CHAINS = {
+    len: [
+      [wire('nikel', 'kalin', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2), wire('bakir', 'ince', 4)],
+      [wire('demir', 'ince', 8), wire('nikel', 'ckalin', 2), wire('bakir', 'cok', 2), wire('demir', 'ckalin', 6)],
+    ],
+    t: [
+      [wire('demir', 'cok', 6), wire('bakir', 'ince', 4), wire('nikel', 'ckalin', 2), wire('bakir', 'kalin', 8)],
+      [wire('nikel', 'cok', 2), wire('bakir', 'ince', 8), wire('nikel', 'ckalin', 2), wire('bakir', 'kalin', 6)],
+    ],
+    m: [
+      [wire('nikel', 'ince', 4), wire('bakir', 'cok', 2), wire('bakir', 'kalin', 6), wire('nikel', 'ckalin', 2)],
+      [wire('nikel', 'ince', 6), wire('bakir', 'ince', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2)],
+    ],
+  };
+  // Yedekler boşlukla aynı boydadır; ilki sağlam direk kadar parlatan tel, ötekiler akımı fazla zorlayan teller.
+  const PROBES = 2;
+  const SPARES = [['bakir.ince', 'nikel.kalin', 'demir.cok'], ['bakir.kalin', 'demir.cok', 'nikel.ince'], ['demir.ckalin', 'nikel.kalin', 'nikel.ince']];
   function segJob(v, n) {
     const fault = ['len', 't', 'm'][(mix(v, 50, 3) + n) % 3];
-    const bad = mix(v, 51 + n, 4), decoy = (bad + 1 + mix(v, 52 + n, 3)) % 4;
-    const harmless = [{ ...GOOD, len: 1 }, { ...GOOD, t: 'ckalin' }, { ...GOOD, m: 'bakir' }][mix(v, 53 + n, 3)];
-    const segs = [0, 1, 2, 3].map((i) => (i === bad ? FAULT[fault] : i === decoy ? harmless : GOOD));
-    const fix = n % 2 ? { ...GOOD, m: 'bakir' } : GOOD;
-    const wrong = shuffled(Object.values(FAULT), v, 54 + n).slice(0, 2);
-    return { kind: 'seg', scene: 'avenue', fault, bad, segs, rack: shuffled([fix, ...wrong], v, 55 + n) };
+    const [culprit, ...others] = CHAINS[fault][(mix(v, 51, 2) + Math.floor(n / 3)) % 2];
+    const segs = shuffled([culprit, ...others], v, 52 + n), bad = segs.indexOf(culprit);
+    const rack = SPARES[(mix(v, 53, SPARES.length) + n) % SPARES.length].map((id) => ({ ...spool(id), len: culprit.len }));
+    return { kind: 'seg', set: 2, scene: 'avenue', fault, bad, segs, good: rack[0], rack: shuffled(rack, v, 54 + n) };
   }
   // Ses ve ışık düğmesi: reostanın hangi iki bağlantısı ve hangi teli? Yön ve aralık her işte değişir.
   const KNOBS = [['radio', 'down', 'full'], ['lamp', 'up', 'half'], ['radio', 'up', 'slight'], ['lamp', 'down', 'full'], ['radio', 'down', 'half'], ['lamp', 'up', 'slight']];
@@ -203,11 +217,11 @@
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LID, ...payload } });
 
   function freshCfg(q) {
-    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, spot: null, second: false, tried: [], answer: null, seg: null, part: null, posts: [], coil: null, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
+    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, spot: null, second: false, tried: [], probed: [], last: null, answer: null, seg: null, part: null, posts: [], coil: null, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
   }
   function begin(s) { const q = task(s); s.cfg = freshCfg(q); s.step = 'build'; s.res = null; s.tries = 0; s.fails = 0; s.hint = q.help === 2 ? 1 : 0; }
   function init(seed) {
-    const s = { v: 3, seed: seed || 1, tasks: [...makeTasks(seed || 1), ...extraTasks((seed || 1) >>> 0)], ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
+    const s = { v: 4, seed: seed || 1, tasks: [...makeTasks(seed || 1), ...extraTasks((seed || 1) >>> 0)], ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
     begin(s);
     event(s, 'level_started', { phase: LEVELS[0].phase });
     return s;
@@ -220,7 +234,8 @@
   // Açılış bölümünden önceki kayıtlar baştan başlar: bölümü her çocuk oynar (sahibin kuralı).
   function migrate(snap) {
     if (!snap || !Array.isArray(snap.tasks) || !snap.tasks[snap.ti] || !snap.cfg) return null;
-    if (snap.v === 3) return snap;
+    if (snap.v === 4) return snap;
+    if (snap.v === 3) return renew(snap);
     if (snap.v === 2) return grow(snap);
     if (snap.v !== 1) return null;
     const seed = snap.seed || 1, restart = () => ({ ...snap, ...init(seed) });
@@ -236,10 +251,23 @@
     if (!s.done) { begin(s); s.fails = snap.fails || 0; s.hint = snap.hint || 0; }
     return grow(s);
   }
+  // Loş cadde yeniden kuruldu: ilk sürümün (v3) direk işleri aynı kimlik ve yardımla yenisiyle değişir;
+  // yarım kalan direk işi baştan açılır (yanlış sayısı ve ipucu korunur), bitenler bitmiş kalır.
+  function renew(snap) {
+    const s = JSON.parse(JSON.stringify(snap)), level = EXTRA.find((l) => l.kind === 'seg');
+    s.v = 4; s.events = [];
+    s.tasks = s.tasks.map((q) => (q.kind === 'seg' && !q.set ? extraJob((s.seed || 1) >>> 0, level, q.n, q.help) : q));
+    if (!s.done && task(s).kind === 'seg') {
+      // Doğru çözülmüş ama ilerlenmemiş iş yeniden sorulmaz: sıradakine geçilir.
+      if (s.step === 'result' && s.res?.ok) { apply(s, { id: 'next' }); s.events = []; }
+      else { const { fails, hint, step } = s; begin(s); s.fails = fails; s.hint = hint; if (step === 'rest') s.step = 'rest'; }
+    }
+    return s;
+  }
   // Yeni bölümler eski kayda sona eklenir: yarım iş olduğu yerde sürer; biten oyun yeni bölümlerden açılır.
   function grow(snap) {
     const s = JSON.parse(JSON.stringify(snap));
-    s.v = 3; s.events = [];
+    s.v = 4; s.events = [];
     const added = s.tasks.length;
     s.tasks.push(...extraTasks((s.seed || 1) >>> 0));
     if (s.done) { s.done = false; s.ti = added; begin(s); s.step = 'rest'; }
@@ -259,22 +287,36 @@
   const sampleLen = (s) => (s.cfg.second ? task(s).ref2 : task(s).ref);
 
   // Karar: doğru mu, hangi hata, lambalar ne kadar parlak. Görünüm yalnız bunu çizer.
+  // Formül kullanmadan bilinen: hangi tel akımı daha çok zorlar? Bütün farklar aynı yöne bakıyorsa bellidir (1 ya da -1),
+  // fark yoksa aynıdır (0), farklar ters yönlere bakıyorsa bakarak bilinemez (null).
+  const PUSH = { m: (x, y) => RHO[x] - RHO[y], t: (x, y) => AREA[y] - AREA[x], len: (x, y) => x - y };
+  function harder(a, b) {
+    const ways = new Set(['m', 't', 'len'].map((k) => Math.sign(PUSH[k](a[k], b[k]))).filter((x) => x !== 0));
+    return ways.size === 0 ? 0 : ways.size === 1 ? [...ways][0] : null;
+  }
+  // Denenen her makarada görülen sonuçla çelişen olasılık elenir.
+  function possible(q, tried) {
+    return q.answers.filter((value) => tried.every((i) => {
+      const w = q.rack[i], known = harder({ ...q.box, [q.hide]: value }, w);
+      const seen = Math.sign(resistance(q.box.m, q.box.t, q.box.len) - resistance(w.m, w.t, w.len));
+      return known === null || known === seen;
+    }));
+  }
+
   function judge(s) {
     const q = task(s), c = s.cfg;
     if (q.kind === 'hid') {
       const lit = (w) => bright(resistance(w.m, w.t, w.len)), b = lit(q.box);
-      // Kanıt: ya kutuyla aynı olan adil makara denendi ya da öteki iki hal elendi.
-      const fair = (w) => ['m', 't', 'len'].every((k) => k === q.hide || w[k] === q.box[k]);
-      const seen = new Set(c.tried.map((i) => q.rack[i]).filter(fair).map((w) => w[q.hide]));
-      const proof = seen.has(q.value) || q.answers.filter((x) => x !== q.value).every((x) => seen.has(x));
+      // Kanıt: şimdiye dek görülen karşılaştırmalar (daha loş, aynı, daha parlak) geriye tek olasılık bırakıyor.
+      const left = possible(q, c.tried), proof = left.length === 1 && left[0] === q.value;
       const right = c.answer === q.value, ok = right && proof;
       return { ok, err: ok ? null : right ? 'E_KANIT' : 'E_GIZLI', right, proof, b };
     }
     if (q.kind === 'seg') {
-      const rOf = (w) => resistance(w.m, w.t, w.len), ref = 4 * rOf(GOOD);
+      const rOf = (w) => resistance(w.m, w.t, w.len), sum = (list) => list.reduce((a, w) => a + rOf(w), 0);
       const now = q.segs.map((w, i) => (i === c.seg && c.part !== null ? q.rack[c.part] : w));
-      const total = now.reduce((a, w) => a + rOf(w), 0), was = q.segs.reduce((a, w) => a + rOf(w), 0);
-      const ok = c.seg === q.bad && rOf(q.rack[c.part] || FAULT.len) <= rOf(GOOD);
+      const total = sum(now), was = sum(q.segs), ref = sum(q.segs.map((w, i) => (i === q.bad ? q.good : w)));
+      const ok = c.seg === q.bad && c.part !== null && rOf(q.rack[c.part]) <= rOf(q.good);
       return { ok, err: ok ? null : c.seg !== q.bad ? 'E_YER' : 'E_PARCA', b: bright(total), was: bright(was), want: bright(ref) };
     }
     if (q.kind === 'knob') {
@@ -363,7 +405,7 @@
       if (q.kind === 'rheo') for (let n = 0; n <= COIL; n++) ids.push('pos-' + n);
       if (q.kind === 'dark') (q.id === 'K5' ? q.rack : SPOTS).forEach((x) => ids.push('spot-' + x));
       if (q.kind === 'hid') { q.rack.forEach((_, i) => ids.push('try-' + i)); if (s.cfg.tried.length) q.answers.forEach((_, i) => ids.push('ans-' + i)); }
-      if (q.kind === 'seg') { q.segs.forEach((_, i) => ids.push('seg-' + i)); q.rack.forEach((_, i) => ids.push('part-' + i)); }
+      if (q.kind === 'seg') { q.segs.forEach((_, i) => ids.push('seg-' + i)); q.rack.forEach((_, i) => ids.push('part-' + i)); if (s.cfg.last && !s.cfg.probed.includes(s.cfg.last) && s.cfg.probed.length < PROBES) ids.push('probe'); }
       if (q.kind === 'knob') { q.posts.forEach((p) => { if (s.cfg.posts.length < 2 || s.cfg.posts.includes(p)) ids.push('post-' + p); }); q.coils.forEach((_, i) => ids.push('coil-' + i)); }
       if (q.kind === 'exam') Object.keys(PICKS).forEach((k) => { if (q.fixed?.prop !== k) q.order[k].forEach((_, i) => ids.push(`pick-${k}-${i}`)); });
       if (q.predict && built(s)) guesses(q).forEach((g) => ids.push('guess-' + g));
@@ -383,8 +425,10 @@
     if (id === 'resume') { s.step = 'build'; return; }
     if (id.startsWith('try-')) { c.now = n; if (!c.tried.includes(n)) c.tried.push(n); return; }
     if (id.startsWith('ans-')) { c.answer = q.answers[n]; return; }
-    if (id.startsWith('seg-')) { c.seg = n; return; }
-    if (id.startsWith('part-')) { c.part = n; return; }
+    // Deney lambası son dokunulan tele bağlanır (hakkı sınırlıdır); gördüğü ışık telin üstünde kalır.
+    if (id === 'probe') { c.probed.push(c.last); return; }
+    if (id.startsWith('seg-')) { c.seg = n; c.last = 's' + n; return; }
+    if (id.startsWith('part-')) { c.part = n; c.last = 'p' + n; return; }
     if (id.startsWith('post-')) { const p = id.slice(5); c.posts = c.posts.includes(p) ? c.posts.filter((x) => x !== p) : [...c.posts, p]; return; }
     if (id.startsWith('coil-')) { c.coil = q.coils[n]; return; }
     if (id.startsWith('spot-')) { c.spot = id.slice(5); c.dirty = true; return; }
@@ -407,7 +451,7 @@
       event(s, 'attempt', { levelId: q.lid || LID, taskId: q.id, stepId: 'switch', correct: res.ok, errorCode: res.ok ? null : res.err, hintLevel: s.hint, response: answer(s) });
       return;
     }
-    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'dark') { c.spot = null; c.dirty = false; } if (q.kind === 'hid') c.answer = null; if (q.kind === 'seg') { c.seg = null; c.part = null; } if (q.kind === 'knob') { c.posts = []; c.coil = null; } if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
+    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'dark') { c.spot = null; c.dirty = false; } if (q.kind === 'hid') c.answer = null; if (q.kind === 'seg') { c.seg = null; c.part = null; c.last = null; } if (q.kind === 'knob') { c.posts = []; c.coil = null; } if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
     if (id === 'next') {
       // İkinci sahne: kablo öteki uca geçer, sürgü olduğu yerde kalır.
       if (q.kind === 'rheo' && !c.second) {
@@ -461,7 +505,7 @@
     }
     if (q.kind === 'seg') {
       if (s.cfg.seg !== q.bad) return ['seg-' + q.bad];
-      const fit = q.rack.findIndex((w) => resistance(w.m, w.t, w.len) <= resistance(GOOD.m, GOOD.t, GOOD.len));
+      const fit = q.rack.findIndex((w) => resistance(w.m, w.t, w.len) <= resistance(q.good.m, q.good.t, q.good.len));
       return [s.cfg.part === fit ? 'switch' : 'part-' + fit];
     }
     if (q.kind === 'knob') {
@@ -502,7 +546,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, EXTRA, MIN, SITTING, GOOD, FAULT, RANGE, extraTasks, extraJob, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, broken, repair, works, migrate, sitting, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
+    LEVELS, EXTRA, MIN, SITTING, PROBES, CHAINS, SPARES, harder, possible, RANGE, extraTasks, extraJob, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, broken, repair, works, migrate, sitting, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: (s) => (s && task(s).lid) || LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' ? 0.5 : 0)) / s.tasks.length),

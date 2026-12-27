@@ -325,28 +325,82 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
     }
     for (const [key, [ok, total]] of Object.entries(rate)) expect(ok / total, key).toBeLessThanOrEqual(0.34);
   }, 30000);
-  it('kutunun cevabı kanıtsız kabul edilmez; denenen makara kanıttır', () => {
-    for (const seed of SEEDS) {
-      const S = to(seed, 'B1'), q = R.task(S); if (S.step === 'rest') act(S, 'resume');
-      const fit = (v: any) => q.rack.findIndex((w: any) => w[q.hide] === v && ['m', 't', 'len'].every((k) => k === q.hide || w[k] === q.box[k]));
-      const T = JSON.parse(JSON.stringify(S)); act(T, 'try-' + fit(q.answers.find((v: any) => v !== q.value))); act(T, 'ans-' + q.answers.indexOf(q.value));
-      expect(attempt(T)).toMatchObject({ correct: false, errorCode: 'E_KANIT' });
-      act(S, 'try-' + fit(q.value)); act(S, 'ans-' + q.answers.indexOf(q.value));
-      expect(attempt(S).correct).toBe(true);
-      // Yanıltıcı makaraların hiçbiri kutuyla aynı ışığı vermez.
-      const b = (w: any) => R.bright(R.resistance(w.m, w.t, w.len));
-      expect(q.rack.filter((w: any) => Math.abs(b(w) - b(q.box)) < 0.03)).toHaveLength(1);
+  it('kutunun cevabı yalnız denemeler tek olasılık bıraktığında kabul edilir: her kutu, her deneme takımı, her cevap', () => {
+    // Oyundan bağımsız hesap: r = özdirenç × boy / kesit. Çocuk sayıları değil yalnız yönleri bilir.
+    const rho: any = { bakir: 1, demir: 3, nikel: 9 }, area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
+    const r = (w: any) => rho[w.m] * w.len / area[w.t];
+    const knows = (x: any, y: any) => { const d = [rho[x.m] - rho[y.m], area[y.t] - area[x.t], x.len - y.len].map(Math.sign).filter(Boolean); return d.length === 0 ? 0 : d.every((v) => v === d[0]) ? d[0] : null; };
+    const seenBoxes = new Set<string>();
+    let beyondFair = 0;
+    for (const seed of SEEDS) for (const id of ['B1', 'B2', 'B3', 'B4']) {
+      const base = to(seed, id); if (base.step === 'rest') act(base, 'resume');
+      const q = R.task(base);
+      seenBoxes.add(`${q.hide}:${JSON.stringify(q.box)}`);
+      for (let set = 1; set < 32; set++) {
+        const tried = [0, 1, 2, 3, 4].filter((i) => set & (1 << i));
+        const left = (cmp: (x: any, y: any) => number | null) => q.answers.filter((v: any) => tried.every((i) => { const k = cmp({ ...q.box, [q.hide]: v }, q.rack[i]); return k === null || k === Math.sign(r(q.box) - r(q.rack[i])); }));
+        const mine = left(knows), exact = left((x, y) => Math.sign(r(x) - r(y)));
+        const fairSet = tried.every((i) => ['m', 't', 'len'].every((k) => k === q.hide || q.rack[i][k] === q.box[k]));
+        if (fairSet) expect(mine).toEqual(exact);
+        for (const [n, v] of q.answers.entries()) {
+          const S = JSON.parse(JSON.stringify(base)); for (const i of tried) act(S, 'try-' + i); act(S, 'ans-' + n);
+          const a = attempt(S);
+          expect(a.correct, `${seed} ${id} ${tried} ${v}`).toBe(mine.length === 1 && mine[0] === v && v === q.value);
+          if (!a.correct) expect(a.errorCode).toBe(v === q.value ? 'E_KANIT' : 'E_GIZLI');
+          if (a.correct && fairSet && !tried.some((i) => q.rack[i][q.hide] === q.value)) beyondFair++;
+          if (a.correct) expect(exact).toEqual([q.value]);
+        }
+      }
     }
+    expect(seenBoxes.size).toBeGreaterThanOrEqual(9);
+    expect(beyondFair).toBeGreaterThan(0);
+  }, 60000);
+  it('nikel-krom 6 kutusu: 4 ile denemede kutu daha loşsa 6 cevabı kanıtlıdır', () => {
+    let found = 0;
+    for (const seed of SEEDS) {
+      const S = to(seed, 'B1'); if (S.step === 'rest') act(S, 'resume');
+      const q = R.task(S); if (q.hide !== 'len' || q.value !== 6) continue;
+      act(S, 'try-' + q.rack.findIndex((w: any) => w.len === 4 && w.m === q.box.m && w.t === q.box.t)); act(S, 'ans-' + q.answers.indexOf(6));
+      expect(attempt(S).correct).toBe(true); found++;
+    }
+    expect(found).toBeGreaterThan(0);
   });
-  it('loş direkte yalnız suçlu parça ve direnci küçük tel lambayı sağlam direk kadar yakar', () => {
-    for (const seed of SEEDS) for (const k of ['C1', 'C2', 'C3']) {
+  it('loş direkte dört parça farklıdır, yalnız biri akımı çok zorlar ve yalnız uygun yedek lambayı sağlam direk kadar yakar', () => {
+    const faults = new Set<string>();
+    for (const seed of SEEDS) for (const k of ['C1', 'C2', 'C3', 'C4']) {
       const base = to(seed, k); if (base.step === 'rest') act(base, 'resume');
+      const q = R.task(base), res = q.segs.map((w: any) => R.resistance(w.m, w.t, w.len));
+      faults.add(q.fault);
+      expect(new Set(q.segs.map((w: any) => `${w.m}.${w.t}.${w.len}`)).size).toBe(4);
+      const order = [...res].sort((x: number, y: number) => y - x);
+      expect(order[0] / order[1], `${seed} ${k}`).toBeGreaterThanOrEqual(4);
+      expect(res[q.bad]).toBe(Math.max(...res));
       let right = 0;
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
         const S = JSON.parse(JSON.stringify(base)); act(S, 'seg-' + i); act(S, 'part-' + j);
-        const ok = attempt(S).correct; if (ok) { right++; expect(S.res.b).toBeGreaterThanOrEqual(S.res.want); } else expect(S.res.b, `${seed} ${k} ${i} ${j}`).toBeLessThan(S.res.want);
+        const ok = attempt(S).correct;
+        if (ok) { right++; expect(S.res.b).toBeGreaterThanOrEqual(S.res.want); } else expect(S.res.b, `${seed} ${k} ${i} ${j}`).toBeLessThan(S.res.want);
       }
       expect(right, `${seed} ${k}`).toBe(1);
+      expect(R.judge(base).want - R.judge(base).was, `${seed} ${k}`).toBeGreaterThan(0.18);
+    }
+    expect(faults.size).toBe(3);
+  });
+  it('deney lambası iki kez bağlanır ve ancak bir tele dokunulunca', () => {
+    const S = to(3, 'C1'); if (S.step === 'rest') act(S, 'resume');
+    expect(ids(S)).not.toContain('probe');
+    act(S, 'seg-0'); act(S, 'probe'); expect(ids(S)).not.toContain('probe');
+    act(S, 'part-1'); act(S, 'probe'); act(S, 'seg-2');
+    expect(ids(S)).not.toContain('probe');
+    expect(S.cfg.probed).toEqual(['s0', 'p1']);
+  });
+  it('görünüşe göre alışkanlık suçluyu üçte birden fazla bulamaz (en uzun, en ince, nikel olan, en küçük lamba değil ilk kart)', () => {
+    const area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
+    const habits: Record<string, (w: any) => number> = { uzun: (w) => w.len, ince: (w) => -area[w.t], nikel: (w) => +(w.m === 'nikel'), kalin: (w) => area[w.t], kisa: (w) => -w.len };
+    const jobs = SEEDS.flatMap((s) => fresh(s).tasks.filter((q: any) => q.kind === 'seg'));
+    for (const [name, score] of Object.entries(habits)) {
+      const rate = jobs.reduce((sum: number, q: any) => { const top = Math.max(...q.segs.map(score)), pick = q.segs.filter((w: any) => score(w) === top); return sum + (pick.includes(q.segs[q.bad]) ? 1 / pick.length : 0); }, 0) / jobs.length;
+      expect(rate, name).toBeLessThanOrEqual(0.5);
     }
   });
   it('reostada yalnız bir uç, sürgü ve doğru sargı birlikte işe yarar', () => {
@@ -360,11 +414,21 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
       expect(right).toBe(1); expect(new Set(codes)).toEqual(new Set(['E_SLIDE', 'E_TERS', 'E_ARALIK']));
     }
   });
+  it('önceki sürümün (v3) kaydında loş cadde işleri yeniden kurulur; yardım düzeni ve ilerleme korunur', () => {
+    const S = to(7, 'C2'); if (S.step === 'rest') act(S, 'resume');
+    const old = JSON.parse(JSON.stringify(S)); old.v = 3;
+    old.tasks = old.tasks.map((q: any) => (q.kind === 'seg' ? { id: q.id, lid: q.lid, n: q.n, help: q.help, solo: q.solo, rule: q.rule, kind: 'seg', scene: q.scene, fault: 'len', bad: 0, segs: [], rack: [] } : q));
+    old.cfg.tried = [];
+    const a = R.migrate(old);
+    expect([a.v, a.ti, R.task(a).id, R.task(a).help, R.task(a).set, a.step]).toEqual([4, S.ti, 'C2', 1, 2, 'build']);
+    expect(a.cfg.probed).toEqual([]);
+    while (R.task(a).id === 'C2') act(a, good(a));
+  });
   it('canlı sürümün (v2) kaydı açılır: yarım iş sürer, biten oyun yeni bölümlerden açılır', () => {
     const S = fresh(4); while (R.task(S).id !== 'T3') act(S, good(S));
     const old = { ...JSON.parse(JSON.stringify(S)), v: 2, tasks: S.tasks.filter((q: any) => !q.lid) };
     const a = R.migrate(old);
-    expect([a.v, a.ti, R.task(a).id, a.tasks.length]).toEqual([3, S.ti, 'T3', 28]);
+    expect([a.v, a.ti, R.task(a).id, a.tasks.length]).toEqual([4, S.ti, 'T3', 28]);
     const done = { ...old, done: true, step: 'done', ti: old.tasks.length - 1 };
     const b = R.migrate(done);
     expect([b.done, b.step, R.task(b).id]).toEqual([false, 'rest', 'B1']);
