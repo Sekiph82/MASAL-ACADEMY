@@ -38,7 +38,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
 
   // ---- işler (5.–12. bölüm): parmakla uçuş, arazide yol ve uçuş izi, rüzgâr, çerçeveli bakış
   const trailMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, vertexShader: 'attribute vec3 tint;varying vec3 C;void main(){C=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 C;void main(){gl_FragColor=vec4(C,.92);}' });
-  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null, weather = null, weatherKey = '', outcome = null, flew = null, shots = [], spotsNow = [], scenes = [], gauges = [];
+  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null, weather = null, weatherKey = '', outcome = null, flew = null, shots = [], spotsNow = [], scenes = [], gauges = [], level = null, seated = [];
   // jobFly: iş uçuşu; dest: varılmayı bekleyen yer (uçarak varılır); wind: uçuşu etkileyen hava
   let before = false, jobFly = false, road = false, dest = null, wind = '', flown = [], flownMesh = null, eroded = 0, lastS = null;
   // pts: {x,z,h,steep,water}; renk: dik yer kırmızı, su mavi
@@ -162,7 +162,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function free(o) { o.traverse((q) => q.geometry?.dispose()); }
   async function setWorld(w, sites, start = true) {
     const l = await getLand(w); if (disposed) return; W = w; land = l;
-    if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); endSkies(); weather.dispose(); weatherKey = ''; live.forEach((b) => b.dispose()); live = []; trees = null; }
+    if (stage) { scene.remove(stage); endSkies(); ground.dispose(); trees.dispose(); weather.dispose(); weatherKey = ''; live.forEach((b) => b.dispose()); live = []; trees = null; }
     lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group); weather = createWeather(stage, land, L, ground.u); mark('zemin'); await rest(); if (W !== w) return;
     const S = L.WORLDS[w].sites; trees = createTrees(l, makeTrees, tier, Object.entries(S).map(([k, [x, z]]) => [x, z, { ova: 60, delta: 56, plato: 52, yamac: 58, dag: 40, koy: 34, vadi: 34 }[F(k)]])); stage.add(trees.group); mark('orman');
     markGroup = null; clearTrail(); clearFlown(); clearTags(); stage.add(trailGroup, flownGroup, tagGroup); placeMarks(sites); const st = L.WORLDS[w].start;
@@ -253,7 +253,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     ground.u.aim.value.w = 0; if (S.step !== 'landed') cutTo = 0;
   }
   // Bulut deneyi (14. bölüm): tahmin işaretleri, tek deneme bulutu (yandan, bulutla birlikte izlenir), sonuçta bütün bulutlar, bahçe ve harman.
-  function endSkies() { weather?.clear(); outcome?.dispose(); outcome = null; flew = null; shots = []; if (spotsNow.length) clearTags(); spotsNow = []; scenes = []; if (ground) ground.u.clearK.value = 0; }
+  function endSkies() { if (level) { level(); level = null; trees?.reseat(seated); } weather?.clear(); outcome?.dispose(); outcome = null; flew = null; shots = []; if (spotsNow.length) clearTags(); spotsNow = []; scenes = []; if (ground) ground.u.clearK.value = 0; }
   function skies(S, q, instant) {
     const bulut = q?.job === 'bulut' && (S.step === 'fly' || S.step === 'landed'), all = bulut && S.step === 'landed', one = bulut && S.step === 'fly' && S.ans.cloud, guess = bulut && S.step === 'fly' && R().guessing(S, q);
     ground.u.rainK.value = bulut ? 1 : 0;
@@ -274,19 +274,32 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
       if (!still) { flew = o; if (box) shots = [{ box, until: Infinity }]; } else if (box) shots = [{ box, until: Infinity }]; }
     if (all) {
       const wet = 'u.bahce', dry = q.tok.find((t) => t !== wet), at = (tok) => L.at(W, S.ans.put[tok]), rain = (tok) => L.rain(W, ...at(tok), q.wind);
-      // sahne akarsuyun üstüne kurulmaz: en yakın kuru yere kayar
-      const wide = (x, z) => L.WORLDS[W].rivers.some((r) => { const q = L.near(r.line, x, z); return q.d < q.w + 26; });
-      // Sahne için yakındaki en düz yer (yağış sözü değişmeden); hiçbir yer yeterince düz değilse sahne küçültülür.
-      const flattest = ([x, z], rings) => { let best = [x, z], score = Infinity, range = 0; const word = L.rainWord(L.rain(W, x, z, q.wind)); for (let d = 0; d <= 180; d += 6) for (let k = 0; k < 24; k++) { const px = x + cos(k * PI / 12) * d, pz = z + sin(k * PI / 12) * d; if (max(abs(px), abs(pz)) > 540 || wide(px, pz)) continue; const h = [land.y(px, pz)]; for (const r of rings) for (let i = 0; i < 16; i++) h.push(land.y(px + cos(i * PI / 8) * r, pz + sin(i * PI / 8) * r)); const low = min(...h), v = (max(...h) - low) + d * 0.02 + (low < 1 ? 100 : 0) + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 40); if (v < score) { score = v; range = max(...h) - low; best = [px, pz]; } } return { at: best, range }; };
-      const bank = (spot) => { const big = flattest(spot, [8, 16, 24, 32]); return big.range <= 11 ? { at: big.at } : { at: flattest(spot, [6, 12, 18, 23]).at, scale: 1 }; };
-      const items = [{ tok: wet, kind: 'garden', ...bank(at(wet)), side: sea, state: { bol: 2, orta: 1, az: 0 }[L.rainWord(rain(wet))] },
-        { tok: dry, kind: dry === 'u.kanal' ? 'canal' : 'floor', ...bank(at(dry)), side: sea, state: rain(dry) > 0.095 ? 'mud' : L.measure(W, ...at(dry)).slope > 5 ? 'slope' : 'dry' }];
+      // Sahne, iğnenin kendisine kurulur: arazi orada seki yapılır. Ancak iğnenin dibi suysa en yakın kuru yere kayar;
+      // yeni yer aynı yağış sözünü taşır ve yüksekliği iğneninkine olabildiğince yakındır.
+      const seat = ([x, z], r1, taken) => {
+        const word = L.rainWord(L.rain(W, x, z, q.wind)), h0 = land.y(x, z); let best = [x, z], score = Infinity;
+        for (let d = 0; d <= 180 && d < score; d += 6) for (let k = 0; k < (d ? 24 : 1); k++) {
+          const px = x + cos(k * PI / 12) * d, pz = z + sin(k * PI / 12) * d;
+          if (max(abs(px), abs(pz)) > 540 || L.WORLDS[W].rivers.some((r) => { const n = L.near(r.line, px, pz); return n.d < n.w + r1; }) || taken.some((o) => hypot(px - o.at[0], pz - o.at[1]) < r1 + o.r1 + 6)) continue;
+          const hs = [land.y(px, pz)]; for (const r of [r1 / 2, r1]) for (let i = 0; i < 16; i++) hs.push(land.y(px + cos(i * PI / 8) * r, pz + sin(i * PI / 8) * r));
+          if (min(...hs) <= 0.8) continue;
+          const v = d + abs(hs[0] - h0) * 4 + max(0, max(...hs) - min(...hs) - 30) * 4 + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 1000);
+          if (v < score) { score = v; best = [px, pz]; }
+        }
+        return best;
+      };
+      const items = [{ tok: wet, kind: 'garden', side: sea, state: { bol: 2, orta: 1, az: 0 }[L.rainWord(rain(wet))] },
+        { tok: dry, kind: dry === 'u.kanal' ? 'canal' : 'floor', side: sea, state: rain(dry) > 0.095 ? 'mud' : L.measure(W, ...at(dry)).slope > 5 ? 'slope' : 'dry' }];
+      items.forEach((it, i) => { it.r1 = { garden: 27, floor: 26, canal: 41 }[it.kind]; it.r2 = min(it.r1 * 3, it.r1 + 55); it.at = seat(at(it.tok), it.r1, items.slice(0, i)); it.level = land.y(...it.at); });
+      // duvar: sekinin kenarında, arazinin gerçekten alçaldığı yaylarda
+      for (const it of items) { const rim = it.r1 + (tier > 0 ? 3.5 : 6.5), n = Math.round(rim * 2 * PI / 2.3); it.wall = [...Array(n).keys()].map((k) => [it.at[0] + cos(k / n * 2 * PI) * rim, it.at[1] + sin(k / n * 2 * PI) * rim]).filter(([px, pz]) => { const out = land.y(it.at[0] + (px - it.at[0]) * 1.3, it.at[1] + (pz - it.at[1]) * 1.3); return it.level - out > 2.5 && land.y(px, pz) > 0.8; }); }
+      seated = items.map((it) => [it.at[0], it.at[1], it.r2 + 6]); level = ground.terrace(items.map((it) => ({ x: it.at[0], z: it.at[1], r1: it.r1, r2: it.r2, level: it.level })));
       if (S.why?.tok) items.sort((a, b) => (b.tok === S.why.tok) - (a.tok === S.why.tok)); // yanlış olan önce gösterilir
       const close = ([x, z]) => { const y = max(0, land.y(x, z)), up = max(y, land.y(x, z + sea * 45), land.y(x, z + sea * 80)); return { from: V(x - sea * 13, up + 58, z + sea * 58), at: V(x - sea * 14, y + 2, z) }; };
       // iki sahne sırayla gösterilir; hangi sahnenin göründüğünü kart belirler (show)
       scenes = items.map((it) => ({ tok: it.tok, at: it.at, box: close(it.at), label: S.sites.indexOf(S.ans.put[it.tok]) + 1 }));
       const clearing = scenes.flatMap(({ at: [x, z] }) => [[x, z, 50], [x - sea * 6, z + sea * 26, 34], [x - sea * 13, z + sea * 52, 34]]); // sahne ve kameranın görüş yolu
-      trees.cut(clearing); weather.keep([...items.map((it) => it.at), ...clearing]);
+      trees.cut(clearing); trees.reseat(seated); weather.keep([...items.map((it) => it.at), ...clearing]);
       for (const p of q.pins) weather.send(...L.at(W, p), W, q.wind, 150, still);
       outcome = createOutcome(stage, land, lib.M.plain, items, still, greenTrees); wideScene(q); if (S.err == null && still) yearsView(q, true);
     }

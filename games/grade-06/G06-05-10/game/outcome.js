@@ -1,8 +1,8 @@
 // Bulut bölümünün sonucu: bahçe büyür ya da kurur; harman kuru kalır ya da çamur olur; sulanan tarla arkıyla yeşerir ya da su basar.
-// Her parça kendi zemin yüksekliğine oturur: yamaçta havada kalan bir tabla yoktur.
+// Sahnenin altındaki arazi seki yapılır: yamaçta havada kalan bir tabla ya da ayrı bir tümsek yoktur.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, LinearSRGBColorSpace, Mesh, MeshBasicMaterial } from 'three';
 import { Builder } from './aerie/aerie-core.js';
-const { sin, cos, max, min, abs, hypot } = Math;
+const { sin, cos, max, min, abs, hypot } = Math, S = 1.4;
 
 // garden: 2 dolgun, 1 cılız, 0 kurumuş. floor ve canal: 'dry' | 'mud' | 'slope'.
 export function createOutcome(stage, land, mat, items, still, make) {
@@ -10,14 +10,10 @@ export function createOutcome(stage, land, mat, items, still, make) {
   const mesh = (b, parent) => b.mesh(parent, mat);
   let t = 0; if (!still) for (const it of items) it.delay = 1e9; // büyüme, sahnesi gösterilince başlar
   for (const [i, it] of items.entries()) {
-    const [x, z] = it.at, S = it.scale ?? 1.4, g = new Group(); g.position.set(x, 0, z); root.add(g);
+    const [x, z] = it.at, g = new Group(); g.position.set(x, 0, z); root.add(g);
     const wild = (px, pz) => max(0, land.y(x + px * S, z + pz * S));
-    // Her sahne düz bir seki üstündedir: eğimde toprak havada asılı kalmaz, yırtılmaz; altını taş duvar tutar.
-    const R = it.kind === 'garden' ? 17.5 : 16.5, rim = [];
-    if (it.kind === 'canal') { const c = [[-20.5, -18.5], [18, -18.5], [18, 18.5], [-20.5, 18.5]]; for (let e = 0; e < 4; e++) for (let k = 0; k < 12; k++) { const a = c[e], b = c[(e + 1) % 4]; rim.push([a[0] + (b[0] - a[0]) * k / 12, a[1] + (b[1] - a[1]) * k / 12]); } }
-    else for (let k = 0; k < 40; k++) rim.push([cos(k * Math.PI / 20) * R, sin(k * Math.PI / 20) * R]);
-    let level = wild(0, 0); for (const [px, pz] of rim) for (const q of [1, 0.66, 0.33]) level = max(level, wild(px * q, pz * q));
-    const ground = () => level;
+    // Arazi burada seki yapılmıştır (scene.js terrace): sahne düz zemine oturur, altında ayrı bir tabla yoktur.
+    const level = wild(0, 0), ground = () => level;
     // toprağa serili yamalar (toprak, su): araziyi izler
     const pos = [], col = [], c = new Color();
     const vertex = (px, pz, lift) => { const y = ground(px, pz), shade = max(0.62, min(1.12, 1 - (ground(px + 1.5, pz + 1.5) - y) * 0.14)); pos.push(px * S, y + lift, pz * S); col.push(c.r * shade, c.g * shade, c.b * shade); };
@@ -30,11 +26,8 @@ export function createOutcome(stage, land, mat, items, still, make) {
       rod: (a, d, r0, color, seg, r1) => b.rod(P(a), P(d), r0 * S, color, seg, r1 == null ? undefined : r1 * S),
       ball: (dx, dy, dz, rx, ry, rz, color, su, sv) => b.ball(...P([dx, dy, dz]), rx * S, ry * S, rz * S, color, su, sv) }; };
     const good = it.kind === 'garden' ? it.state === 2 : it.state === 'dry';
-    const top = good ? 0x5d9a3c : 0xc2a066;
-    rim.forEach((a, k) => { const b = rim[(k + 1) % rim.length]; c.setHex(top, LinearSRGBColorSpace); vertex(0, 0, 0.2); vertex(a[0], a[1], 0.2); vertex(b[0], b[1], 0.2);
-      const foot = (p) => { const k = 1 + min(0.9, (level - wild(p[0], p[1])) / (R * 1.1)); return [p[0] * k, p[1] * k]; }, v = (p, y, hex) => { c.setHex(hex, LinearSRGBColorSpace); pos.push(p[0] * S, y, p[1] * S); col.push(c.r, c.g, c.b); };
-      const fa = foot(a), fb = foot(b), ya = wild(fa[0], fa[1]) - 1.5, yb = wild(fb[0], fb[1]) - 1.5, high = good ? 0x4f7f35 : 0xa8885a, deep = good ? 0x3d5f2c : 0x86693f;
-      v(a, level + 0.3, high); v(b, level + 0.3, high); v(fb, yb, deep); v(a, level + 0.3, high); v(fb, yb, deep); v(fa, ya, deep); });
+    // aşağı yanda, sekiyi tutan alçak taş duvar: yalnız arazinin gerçekten alçaldığı yaylarda
+    for (const [k, a] of (it.wall || []).entries()) { const [px, pz] = [(a[0] - x) / S, (a[1] - z) / S]; for (let row = 0; row < 3; row++) { const s = 1 + 0.22 * sin(k * 7.1 + row * 3.7); base.ball(px * S + (row % 2) * 0.9, level - 1.3 + row * 0.78, pz * S + (row % 2) * 0.5, 1.45 * s, 0.52, 1.45 * s, [0x77756c, 0x8b877b, 0x66665f][(k + row * 2) % 3], 6, 4); } }
     if (it.kind === 'garden') {
       disc(0, 0, 16, it.state === 2 ? 0x6b4526 : it.state === 1 ? 0x8a6a40 : 0xc9a86a, 0.5);
       for (let k = 0; k < 18; k++) { const a = k * 0.349; at(base, cos(a) * 16, sin(a) * 16).rod([0, -1, 0], [0, 3, 0], 0.45, 0x8a5a2e, 5); }

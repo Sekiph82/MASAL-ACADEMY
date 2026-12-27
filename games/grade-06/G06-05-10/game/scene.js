@@ -155,7 +155,23 @@ export function createGround(land, M, tier) {
   const rmat = new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS, defines: { RIVER: 1 }, side: DoubleSide, transparent: true, depthWrite: false });
   for (const r of W.rivers) { const p = [], t = [], idx = [], runs = [], toSea = land.y(...r.line.at(-1)) < 1; let run = 0, end = 0; r.line.forEach((a, i) => { if (end) return; end = i > 3 && land.y(a[0] - a[3] - 10, a[1]) < 0 && land.y(a[0] + a[3] + 10, a[1]) < 0; const f = r.line[max(0, i - 1)], e = r.line[min(r.line.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz), w = a[3] + 2.4; if (i) run += hypot(a[0] - f[0], a[1] - f[1]); for (const s2 of [-1, 1]) { p.push(a[0] - dz / m * w * s2, a[2] + 0.12, a[1] + dx / m * w * s2); t.push(s2, run); runs.push(run); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
     const e = new BufferGeometry(); e.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); e.setAttribute('uv', new BufferAttribute(new Float32Array(t), 2)); e.setAttribute('fade', new BufferAttribute(new Float32Array(runs.map((v) => toSea ? smooth(2, 46, run - v) : 1)), 1)); e.setIndex(idx); const m = new Mesh(e, rmat); m.name = 'Akarsu'; g.add(m); }
-  return { group: g, u, sea, dispose() { g.traverse((o) => o.geometry?.dispose()); dm.dispose(); mat.dispose(); rmat.dispose(); } };
+  // Seki: çiftçi gibi arazinin kendisi düzlenir. r1 içi tek kot, r2'ye kadar geniş ve yumuşak etek; aşağı yanda duvarlık alçak basamak.
+  // Yükseklik ızgarası da değişir (ağaç, bitki ve sahne aynı yere oturur); dönen işlev araziyi eski haline getirir.
+  function terrace(list) {
+    const old = new Map(), oldBk = new Map(), ss = (t) => t * t * (3 - 2 * t), wet = (x, z) => W.rivers.some((r) => { const q = L.near(r.line, x, z); return q.d < q.w + 7; });
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const x = c * 3 - 600, z = r * 3 - 600, k = r * N + c, h = H[k]; let sum = 0, add = 0, most = 0;
+      for (const t of list) { const d = hypot(x - t.x, z - t.z); if (d >= t.r2) continue; const core = t.r1 + step * 3, f = d <= core ? 1 : 1 - ss((d - core) / (t.r2 - core)), want = d <= core || h >= t.level ? t.level : max(h, t.level - 2.6); sum += f; add += f * ((d <= core ? t.level : h + (want - h) * 1) - h); most = max(most, f); }
+      if (!most || h <= 0.6 || wet(x, z)) continue;
+      old.set(k, h); H[k] = h + add / max(1, sum);
+    }
+    const shade = (k) => { const r = (k / N) | 0, c = k % N; if (r % step || c % step) return; const i = (r / step) * n + c / step, l = H[r * N + max(0, c - 1)], q = H[r * N + min(N - 1, c + 1)], u = H[max(0, r - 1) * N + c], v = H[min(N - 1, r + 1) * N + c], x = l - q, z = u - v, m = hypot(x, 6, z); pos[i * 3 + 1] = H[k]; nor.set([x / m, 6 / m, z / m], i * 3); };
+    const refresh = () => { for (const k of old.keys()) for (const j of [k, k - 1, k + 1, k - N, k + N]) if (j >= 0 && j < N * N) shade(j); P.needsUpdate = Nn.needsUpdate = B.needsUpdate = true; };
+    for (const k of old.keys()) { const r = (k / N) | 0, c = k % N; if (r % step || c % step) continue; const i = (r / step) * n + c / step, f = min(1, Math.abs(H[k] - old.get(k)) / 3); oldBk.set(i, [bk[i * 2], bk[i * 2 + 1]]); for (const j of [0, 1]) bk[i * 2 + j] += (225 - bk[i * 2 + j]) * f; }
+    refresh();
+    return () => { for (const [k, h] of old) H[k] = h; for (const [i, v] of oldBk) bk.set(v, i * 2); refresh(); };
+  }
+  return { group: g, u, sea, terrace, dispose() { g.traverse((o) => o.geometry?.dispose()); dm.dispose(); mat.dispose(); rmat.dispose(); } };
 }
 
 // Ağaçlar 120 birimlik parçalarda; yakın parça yaprak kümeli, uzak parça sade çizilir.
@@ -179,5 +195,7 @@ export function createTrees(land, make, tier, clear) {
   const list = [...chunks].map(([key, a]) => { const [i, j] = key.split('|').map(Number), c = { x: (i + 0.5) * S - 600, z: (j + 0.5) * S - 600, near: new Group(), far: new Group(), a }; fill(c); g.add(c.near, c.far); return c; });
   // Yapı yeri: [x, z, yarıçap] dairelerindeki ağaçlar kaldırılır (tünel ağzı ve yolu ağaçsız kalır).
   const cut = (zones) => { for (const c of list) { const left = c.a.filter(([x, , z]) => !zones.some(([a, b, r]) => hypot(x - a, z - b) < r)); if (left.length !== c.a.length) { c.a = left; fill(c); } } };
-  return { group: g, count: n, make, cut, move(p, tier) { for (const c of list) { const nr = hypot(p.x - c.x, p.z - c.z) < [130, 160, 225][tier]; for (const o of c.near.children) if (o.userData.leaf) o.visible = tier > 0; c.near.visible = nr; c.far.visible = !nr; } }, dispose() { g.traverse((o) => o.geometry?.dispose()); } };
+  // Arazi değişince (seki) ağaçlar yeni zemine oturur.
+  const reseat = (zones) => { for (const c of list) { let moved = false; for (const t of c.a) { if (!zones.some(([a, b, r]) => hypot(t[0] - a, t[2] - b) < r)) continue; const y = land.y(t[0], t[2]) + t[3] * (t[5] ? 0.36 : 0.32); if (y !== t[1]) { t[1] = y; moved = true; } } if (moved) fill(c); } };
+  return { group: g, count: n, make, cut, reseat, move(p, tier) { for (const c of list) { const nr = hypot(p.x - c.x, p.z - c.z) < [130, 160, 225][tier]; for (const o of c.near.children) if (o.userData.leaf) o.visible = tier > 0; c.near.visible = nr; c.far.visible = !nr; } }, dispose() { g.traverse((o) => o.geometry?.dispose()); } };
 }
