@@ -10,29 +10,31 @@ güneş döner, gölgeler yürür, akşam olur → kişi sevinir ya da komik bir
 Cevap dünyadaki eylemdir; soru–şık yalnız "gerekçemi söyle" damgasında vardır.
 
 ## Kavram yanılgıları ve dünya tepkisi
-| Hata kodu | Yanılgı | Görünen sonuç |
+| Kod | Yanılgı | Görünen sonuç |
 |---|---|---|
-| E_PANEL_SU | Panel suyu ısıtır | küvette buz küpleri, Nine titrer |
+| E_PANEL_SU | Panel suyu ısıtır | leğende buz |
 | E_SU_PANEL | Kolektör elektrik verir | lamba/vantilatör durur |
-| E_CIHAZ | Her güneş düzeneği her işi yapar | çiğ çorba, soğuk su, karanlık |
-| E_GOLGE | Gölge önemsiz | gölge düzeneğin üstünden geçer, akü ışıkları yanmaz |
+| E_CIHAZ | Her düzenek her işi yapar | çiğ çorba, soğuk su |
+| E_GOLGE | Gölge önemsiz | yerdeki gölge düzeneğin üstünde, iş yarım |
+| E_SAAT | Güneş alan her yer olur | ihtiyaç saatinde yer gölgede |
 | E_GECE | Panel gece de üretir | karanlık bahçe |
-| E_ULASIM | En güneşli yer her zaman en iyi | ocak damda, Dede aşağıda |
-| E_BOSA | Daha çok parça daha iyi | akü boşa durur, altın gider |
-| E_YON | Güney her durumda en iyi | kaya gölgesinde güney paneli yetmez |
-| E_FIKIR | Güzel fikir denenmeden doğrudur | fikir denenir, hamam soğuk |
-| E_GEREKCE | Doğru kurulum, yanlış neden | damga neden yanlış olduğunu açıklar; ustalık sayılmaz |
+| E_ULASIM / E_YOL / E_ONARIM | En güneşli yer her zaman iyi | merdiven, araba yolu, onarımdaki çatı |
+| E_BOSA | Daha çok parça daha iyi | iş görür ama "akü boşa, 2 altın" (yanlış değil, israf) |
+| E_YON | Güney her zaman en iyi | kaya gölgesinde güney yetmez |
+| E_FIKIR / E_GEREKCE | Güzel fikir sorgulanmaz; doğru karar yeter | neden yanlış olduğu anlatılır, ustalık sayılmaz |
+
+## Gölge = kural
+Yerdeki her gölge `rules.js` içindeki `shadeMap` ile boyanır; o da sonuç hesabının sorduğu `lit()` işlevidir.
+Ekran kartının kendi gölgesi kapalıdır. Birim testi her iş, düzen, yer ve saat için resmi kuralla karşılaştırır.
 
 ## Aşamalar (L01)
-model (izle: dört düzenek aynı güneşte) → guided (banyo, gece okuması; ipucu açık) → independent (çorba, okul; ipucu iki yanlıştan sonra)
-→ transfer (Cem'in fikrini sorgula, yayla nöbeti; yeni durum).
-Yanlışlı ya da ipuçlu biten iş, bölüm sonunda **ayna görüntüsü avluda** yeniden gelir (gölge sabahtan öğleden sonraya döner,
-doğru yön değişir), en çok iki kez. Atlama yok. Ustalık = ilk denemede, ipuçsuz.
+model (izle) → guided (banyo, gece okuması; ipucu açık) → independent (çorba, derslik; ipucu iki yanlıştan sonra)
+→ transfer (iki yeni fikir, yayla). İlk denemede ya da yardımsız çözülemeyen iş **hemen ardından**, doğru yeri
+farklı olan başka bir avlu düzeniyle gelir (en çok 2 kez, oturum en çok 11 iş). Atlama yok.
 
 ## Tahmine karşı
-Her kurulumda 3 düzenek × 3 yer × akü (yaylada × 3 yön). Başarısız denemeden sonra bir şey değişmeden yeniden yürütülemez.
-Yer düğmeleri güneş bilgisi taşımaz; yerleştirirken canlı üretim göstergesi yoktur (cevap sızmaz). Gölgeyi saat çubuğuyla
-çocuk kendisi inceler.
+3 düzenek × 3 yer × akü (yaylada × 3 yön). Her düzende tek doğru yer var; çatı/dam düzenlerin en çok üçte birinde
+doğrudur. Yanlış denemeden sonra bir şey değişmeden yeniden yürütülemez. İhtiyaç metni düzeneğin adını söylemez.
 
 ## Uzun döngü
 Her biten iş kasabanın arka mahallesinde akşam yanan pencereleri artırır. Sonraki bölümlerde yeni düzenekler (sera, kurutucu,
@@ -41,4 +43,4 @@ güneşli sulama, aynalı kule) kasabaya eklenir. Zorlayıcı seri, rastgele öd
 ## Juice ve erişilebilirlik
 Seçilen kart yükselip parlar; yer halkası nabız atar; gün akarken saat ve güneş yayı; akşam pencereler, buhar, buz, sevinç/titreme.
 Hareket azaltma açıksa gün anında biter. "Akşama sar" düğmesi bekletmez. Ses kapatılır; "Dinle" metni okur. Dokunma ≥48 px.
-3D açılmazsa aynı oyun düz zeminde oynanır.
+3D açılmazsa aynı oyun kuşbakışı planda oynanır: gölge, düzenek, kişi ve sonuç çizilir.

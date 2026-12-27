@@ -228,7 +228,7 @@ function render() {
     const solo = S.records.filter((r) => r.id !== 'T1');
     const left = R.JOBS.filter((j) => j.kind !== 'watch' && !solo.filter((r) => r.id === j.id).at(-1)?.clean).map((j) => t(j.kind === 'idea' ? 'end.idea' : `${j.id}.title`));
     dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, h('h2', {}, t('end.h')), h('p', {}, t('end.p')),
-      h('p', {}, h('b', {}, t('end.count', { n: solo.filter((r) => r.clean).length, m: solo.length }))), left.length ? h('p', {}, t('end.left', { list: [...new Set(left)].join(', ') })) : null, h('p', { class: 'limit' }, t('end.limit'))),
+      h('p', {}, h('b', {}, t('end.count', { n: R.JOBS.filter((j) => j.kind !== 'watch' && solo.find((r) => r.id === j.id)?.clean).length, m: R.JOBS.filter((j) => j.kind !== 'watch').length }))), left.length ? h('p', {}, t('end.left', { list: [...new Set(left)].join(', ') })) : null, h('p', { class: 'limit' }, t('end.limit'))),
     h('button', { type: 'button', class: 'go big', 'data-ga-restart': true }, t('ui.restart'))));
     goal = t('end.h');
   }

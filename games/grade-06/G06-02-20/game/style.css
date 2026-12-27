@@ -99,7 +99,7 @@ button:disabled { cursor: default; }
 [data-mode="intro"] #dock, [data-mode="done"] #dock { left: 12px; bottom: 24px; }
 [data-mode="intro"] #progress, [data-mode="intro"] #timebox { display: none; }
 .verdict { display: flex; gap: 18px; }
-.result { display: flex; align-items: center; gap: 14px; max-width: 900px; padding: 10px 16px; background: var(--paper); border: 4px solid #8fd3a5; border-radius: 24px; box-shadow: 0 10px 28px rgba(10, 20, 50, .35); animation: pop .35s ease-out; }
+.result { display: flex; align-items: center; gap: 14px; max-width: 900px; padding: 10px 16px; background: var(--paper); border: 4px solid #8fd3a5; border-radius: 24px; box-shadow: 0 10px 28px rgba(10, 20, 50, .35); }
 .result.bad { border-color: #e79a86; }
 .result.waste { border-color: #f2b01e; background: #fff8e2; }
 .result > .face { width: 92px; height: 92px; flex: none; align-self: flex-start; }
@@ -167,6 +167,8 @@ button:disabled { cursor: default; }
 #plan { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .no3d #gl { display: none; }
 .no3d #plan { display: block; }
+
+.no3d .label { width: 138px; font-size: 14px; padding: 6px; }
 
 /* Çekirdeğin geçmiş paneli (İngilizce) bu oyunda gösterilmez. */
 [data-ga-run-history], [data-ga-history-container], [data-ga-history], [data-ga-history-label] { display: none !important; }

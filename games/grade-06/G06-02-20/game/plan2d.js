@@ -8,7 +8,7 @@ export function create({ canvas }) {
   let state = null, time = 10, mood = null, area = { left: 0, top: 0, right: 800, bottom: 500 }, k = 40, ox = 0, oy = 0;
   const faces = new Map();
   const face = (who, pose) => {
-    const src = `assets/${who}-${pose}.webp`;
+    const src = `assets/stand-${who}-${pose}.webp`;
     if (!faces.has(src)) { const i = new Image(); i.onload = () => draw(); i.src = src; faces.set(src, i); }
     return faces.get(src);
   };
@@ -118,7 +118,7 @@ export function create({ canvas }) {
     // kişi
     const pos = { meydan: [-7.3, 2.4], fikir: [-3.4, 3.2], yayla: [2.6, 2.2], fatma: [1.9, 3.3] }[job.yard] || [-2.2, 3.4];
     const i = face(job.who, mood === 'happy' ? 'ok' : mood ? 'no' : 'wait');
-    if (i.complete && i.naturalWidth) { q.save(); q.beginPath(); q.arc(X(pos[0]), Z(pos[1]), 0.8 * k, 0, 7); q.fillStyle = '#ffd98a'; q.fill(); q.clip(); q.drawImage(i, X(pos[0]) - 0.8 * k, Z(pos[1]) - 0.8 * k, 1.6 * k, 1.6 * k); q.restore(); }
+    if (i.complete && i.naturalWidth) { const ph = 2.3 * k, pw = ph * i.naturalWidth / i.naturalHeight; disc(pos[0], pos[1] + 0.3, 0.5, 'rgba(255,217,138,.8)'); q.drawImage(i, X(pos[0]) - pw / 2, Z(pos[1] + 0.45) - ph, pw, ph); }
     if (job.yard !== 'meydan') { text('Batı', -7.6, 3.9, 17); text('Doğu', 7.6, 3.9, 17); }
     if (night) { q.fillStyle = 'rgba(12,20,56,.18)'; q.fillRect(0, 0, w, h); }
   }

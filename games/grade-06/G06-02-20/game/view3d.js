@@ -239,9 +239,15 @@ export function create({ canvas, reduced, fast }) {
       if (o.art === 'house') still3.add(W.house({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], ridge: o.max[1] + 1.4, color: HOUSE_COLORS[name][0], roof: HOUSE_COLORS[name][1], chimney: name !== 'okul', windows: c.windows }));
       else if (o.art === 'hut') still3.add(W.hut({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: o.max[1], windows: c.windows }));
       else if (o.art === 'hedge') still3.add(W.wall(o));
-      else if (o.art === 'canopy') still3.add(W.awning(o));
-      else if (o.art === 'cliff') still3.add(W.rock(o.min, o.max, 12));
-      else if (o.art === 'solar') still3.add(W.solarRoof(o));
+      else if (o.art === 'canopy') {
+        // Tente yarı saydam: altındaki yer ve boyalı gölge görünür.
+        const tent = W.awning(o);
+        tent.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.62; m.material.depthWrite = false; } });
+        yardG.add(tent);
+      }
+      // İnce yan engeller selvi, geniş engel kaya görünür (ölçü aynı).
+      else if (o.art === 'cliff') still3.add(o.max[0] - o.min[0] < 1 ? W.wall(o) : W.rock(o.min, o.max, 12));
+      else if (o.art === 'solar') yardG.add(W.solarRoof(o));
     }
     if (name === 'okul') { const f = W.flag(); f.position.set(-3.5, 0, 0.3); yardG.add(f); }
     // yerler: ahşap döşeme ve halka
@@ -470,7 +476,10 @@ export function create({ canvas, reduced, fast }) {
     const yayla = cur?.name === 'yayla', meydan = cur?.name === 'meydan';
     // Damı kapatan kaya bir yandaysa kamera öteki yana geçer (dam görünsün).
     const roofSun = yayla ? cur.job.spots[0].profile : null;
-    return { az: (yayla ? (roofSun === 'sabah' ? 38 : roofSun === 'ogleden' ? -38 : 8) : meydan ? 4 : 11) * deg, el: (yayla ? 27 : meydan ? 15 : 23) * deg };
+    // Selviler batı köşesini çevreliyorsa kamera o yandan bakar, köşenin zemini görünsün.
+    const walled = (side) => cur?.job.spots?.some((s) => !s.roof && (s.profile === 'az' || s.profile === 'tam') && s.p[0] * side > 0);
+    const yardAz = walled(-1) ? (walled(1) ? 0 : -9) : 11;
+    return { az: (yayla ? (roofSun === 'sabah' ? 38 : roofSun === 'ogleden' ? -38 : 8) : meydan ? 4 : yardAz) * deg, el: (yayla ? 27 : meydan ? 15 : 23) * deg };
   }
   function frameCamera() {
     const { w, h } = view;

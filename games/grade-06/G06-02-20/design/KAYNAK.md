@@ -18,7 +18,7 @@ MEB sorusu: **0** (bu dilimde yok). Özgün işler MEB sorusu diye etiketlenmez.
 
 ## Fizik modeli (rules.js)
 - Güneş yönü: 39° enlem, ekinoks (06.00 doğu, 12.00 güneyde 51°, 18.00 batı). Standart güneş konumu bağıntısı, kendi kodumuz.
-- Gölge: güneşe giden ışın, avludaki kutu/küre engellere çarpıyorsa yer gölgededir. 3D sahne aynı güneşten ve aynı ölçülerden gölge çizer.
+- Gölge: güneşe giden ışın avludaki kutu engellere çarpıyorsa yer gölgededir. Yerdeki gölge resmi aynı işlevle (`rules.js` `shadeMap`) boyanır; ekran kartı gölgesi kapalıdır.
 - Panel/kolektör: 35° eğik yüzeye gelen güneş (yüzey dikmesi · güneş yönü) + küçük dağınık gök ışığı. Aynı işlev resmi (parlama, akü ışıkları),
   sayıları (su sıcaklığı, lamba saati) ve yargıyı üretir.
 - Sadeleştirmeler (oyun sayıları, ölçüm değildir): su sıcaklığı 18–58 °C doğrusal; lamba saati payla doğru orantılı (en çok 6);

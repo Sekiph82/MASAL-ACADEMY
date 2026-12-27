@@ -407,12 +407,20 @@ export function hive(x, z) {
 }
 // İki yönde de dolu, sık çit: gölge kutusunun tamamını kaplar.
 export function wall(o) {
+  // Selvi sırası: gölge kutusunu dolduran ince ağaçlar; tepeye doğru sivrilir.
   const g = new THREE.Group(), R = rng(Math.round(o.min[0] * 31 + o.min[2] * 7 + 997));
   const [x0, y0, z0] = o.min, [x1, h, z1] = o.max, list = [];
-  const r = Math.min(0.46, (x1 - x0) * 0.62);
-  for (let z = z0 + r; z <= z1 - r * 0.6; z += r * 1.25) for (let y = y0 + r * 0.8; y <= h - r * 0.6; y += r * 1.3) list.push([(x0 + x1) / 2 + (R() - 0.5) * 0.08, y, z + (R() - 0.5) * 0.1, r]);
-  add(g, clump(list, ['#3f8a3a', '#4a9a40', '#56a845'], R, 0.14, 1), leafMat);
-  if (y0 > 0.5) for (const z of [z0 + 0.3, z1 - 0.3]) cyl(g, '#8a5a36', 0.08, 0.1, y0, (x0 + x1) / 2, y0 / 2, z, 8);
+  const r = Math.min(0.5, (x1 - x0) * 0.68), cx = (x0 + x1) / 2, tall = h - y0;
+  const n = Math.max(1, Math.round((z1 - z0) / (r * 1.7))), dz = (z1 - z0) / n;
+  for (let i = 0; i < n; i++) {
+    const z = z0 + dz * (i + 0.5), top = h - R() * 0.25;
+    for (let y = y0 + r * 0.7; y <= top; y += r * 0.55) {
+      const t = (y - y0) / tall, w = r * (t < 0.45 ? 0.8 + t * 0.45 : 1 - (t - 0.45) * 1.45);
+      list.push([cx + (R() - 0.5) * 0.06, y, z + (R() - 0.5) * 0.08, Math.max(0.14, w)]);
+    }
+    cyl(g, '#8a5a36', 0.08, 0.11, y0 + 0.4, cx, (y0 + 0.4) / 2, z, 8);
+  }
+  add(g, clump(list, ['#2f7a3c', '#388844', '#41944a'], R, 0.16, 1), leafMat);
   return g;
 }
 export function cart(x, z, ry = 0) {
@@ -433,7 +441,7 @@ export function solarRoof(o) {
   for (const x of [x0 + 0.1, x1 - 0.1]) for (const z of [z0 + 0.1, z1 - 0.1]) cyl(g, metal('#aab6c4'), 0.06, 0.07, y0, x, y0 / 2, z, 8);
   slab(g, metal(), x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0.03);
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.18, metalness: 0.35 });
-  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const f = add(g, new THREE.PlaneGeometry((x1 - x0) / 2 - 0.1, (z1 - z0) / 2 - 0.1), m, x0 + (i + 0.5) * (x1 - x0) / 2, y1 + 0.01, z0 + (j + 0.5) * (z1 - z0) / 2, false); f.rotation.x = -Math.PI / 2; }
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const f = add(g, new THREE.PlaneGeometry((x1 - x0) / 2 - 0.1, (z1 - z0) / 2 - 0.1), m, x0 + (i + 0.5) * (x1 - x0) / 2, y1 + 0.07, z0 + (j + 0.5) * (z1 - z0) / 2, false); f.rotation.x = -Math.PI / 2; }
   return g;
 }
 // Yön tabelası (Doğu / Batı).

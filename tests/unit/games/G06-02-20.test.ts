@@ -86,7 +86,8 @@ describe(`${ID} güneş ve gölge`, () => {
     for (const id of Object.keys(R.LAYOUTS)) for (const [seed, again] of variants(id)) {
       const q = R.jobOf({ id, again }, seed);
       const yayla = id === 'T7', roofSun = q.spots[0].profile;
-      const az = ((yayla ? (roofSun === 'sabah' ? 38 : roofSun === 'ogleden' ? -38 : 8) : 11) * Math.PI) / 180, el = ((yayla ? 27 : 23) * Math.PI) / 180;
+      const walled = (side: number) => q.spots.some((s: any) => !s.roof && (s.profile === 'az' || s.profile === 'tam') && s.p[0] * side > 0);
+      const az = ((yayla ? (roofSun === 'sabah' ? 38 : roofSun === 'ogleden' ? -38 : 8) : walled(-1) ? (walled(1) ? 0 : -9) : 11) * Math.PI) / 180, el = ((yayla ? 27 : 23) * Math.PI) / 180;
       const d = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
       for (const sp of q.spots) for (const o of q.occ.filter((x: any) => !(sp.own && x.own))) {
         expect(blocks(sp.p, d, o), `${id}/${q.layout} ${sp.id} örten ${o.art}`).toBe(false);
