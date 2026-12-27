@@ -203,3 +203,5 @@
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB soruları.
 - Sahip 2026-12-27 gecesi incelemeyi geçen oyunların sorulmadan yayınlanmasına izin verdi.
 - Uzay Kaptanı 935a9fc yayınlandı (sürüm 882cc5c6): 12. bölüm Kargo seferi. Birim 44/44, canlı ile paket eş (1205 dosya), canlıda 4 bölüm hatasız açıldı. Önceki sürüm: 96f337a.
+- Devre Mühendisi 9cc3bbe ilk kez yayınlandı (sürüm 77f843d0). İnceleme 77/100, önemli hata yok; sonraki düzeltmeler yeniden puanlanmadı. Birim 35/35, verify-games PASS (yapımcı), paket ile canlı eş (1236 dosya). Paketteki ve canlıdaki oyun baştan sona betikle oynandı (66 adım), hata yok. Tablet, öğrenci, öğretmen ve ses denenmedi. MEB sorusu henüz yok.
+- Gece incelemeleri: Güneş Kasabası 50, Coğrafya 14. bölüm 69, Takım Menajeri 68, Mini Oyun Stüdyosu 70, Bilgisayar Toplama 71; hepsi düzeltmede, yayınlanmadı.

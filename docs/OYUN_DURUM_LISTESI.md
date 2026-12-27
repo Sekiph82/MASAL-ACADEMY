@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 2 |
-| 🟢 Oynanıyor, geliştiriliyor | 6 |
-| 🟠 Yapılıyor | 10 |
+| 🟢 Oynanıyor, geliştiriliyor | 7 |
+| 🟠 Yapılıyor | 9 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 52 |
 | ⚪ Başlanmadı | 70 |
@@ -68,7 +68,7 @@
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 🟠 Yapılıyor | Sahip seçti (2026-12-26). İlk bölümün 7 görevi oynanıyor; karakterler ve akşam sahnesi düzeltiliyor, ilk inceleme bekliyor. |
-| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | 🟠 Yapılıyor | PhET "Bir Telin Direnci" üstüne; 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; son inceleme 77/100, önemli hata yok. Küçük düzeltmelerden sonra yayın onayına sunulacak. |
+| [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; 77/100. Plan 180 görev; yeni bölümler yapılıyor. |
 | Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
