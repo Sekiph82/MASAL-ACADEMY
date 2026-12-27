@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 14 |
-| 🟠 Yapılıyor | 5 |
+| 🟢 Oynanıyor, geliştiriliyor | 15 |
+| 🟠 Yapılıyor | 4 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
 | ⚪ Başlanmadı | 67 |
