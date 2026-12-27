@@ -29,20 +29,23 @@ Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölü
 | 4. Yeni durumlar | Camlı prizma, gizlen, renkli ışıkta buz | 3 | 8 | 11 | 6.4.4–6.4.6 | yapıldı |
 | 5. Renkli vitrin | İstenen resmi fener ve camlarla kur; taşların rengini okuyarak düşün | 5 | 7 | 12 | 6.4.5, 6.4.6 | yapıldı |
 | 6. Gece kampı | Fener ve örtü rengini birlikte düşünerek istenen sıcaklığı kur | 5 | 6 | 11 | 6.4.4 | yapıldı |
-| 7. Fener dizisi | Taşlar sabit; her sıraya köprüyü tutacak feneri as | 6 | 11 | 17 | 6.4.6 | plan |
-| 8. Sahne ışıkçısı | İstenen kostümleri gösterip karartacak fener ve camı kur | 6 | 11 | 17 | 6.4.6 | plan |
-| 9. Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kur | 5 | 10 | 15 | 6.4.4 | plan |
-| 10. Baykuş'un yanlış masalı | Baykuş'un iddiasını çürütecek denemeyi kur | 6 | 10 | 16 | 6.4.4–6.4.6 | plan |
-| 11. Vadi şenliği | Karışık yeni durumlar, bağımsız aktarma | 5 | 9 | 14 | 6.4.4–6.4.6 | plan |
-| **Toplam (yazılan 1–6)** | | **33** | **55** | **88** | | |
-| **Toplam (planlanan 7–11)** | | **28** | **51** | **79** | | |
-| **Genel toplam** | | **61** | **106** | **167** | | |
+| 7. Adil deney | İkinci kazanı, yalnız sorulan şey farklı olacak biçimde kur (örtü, fener, uzaklık) | 3 | 6 | 9 | 6.4.4 | yapıldı |
+| 8. Baykuş'un iddiası | İddiayı bozan taşla feneri bul, ne görüneceğini de söyle | 4 | 6 | 10 | 6.4.4, 6.4.6 | yapıldı |
+| 9. Çorba yarışı | Fenerler yanmadan kazanları ısınma sırasına diz | 3 | 5 | 8 | 6.4.4 | yapıldı |
+| **Toplam (yazılan 1–9)** | | **43** | **72** | **115** | | |
 
-**Açık:** 180 hedefine 13 görev eksik; hangi aileden geleceği henüz belli değil. Yanılan çocuğa gelen ek geçitler sayıma girmez.
+Geçit birimiyle bir turda 93 geçit oynanır: **38 farklı + 55 tekrar** (bölümlere göre 10, 15, 9, 9, 12, 11, 9, 10, 8). Karar sayısı geçit sayısından büyüktür (yol, gece notu, tabela geçitlerinde birden çok karar vardır). Bir oturum yanlışlar ve bölüm geçişleri sayılarak en çok on cevaptır. Yanılan çocuğa gelen ek geçitler sayıma girmez.
 
-Geçit birimiyle bugün bir turda 66 geçit oynanır: **28 farklı + 38 tekrar** (bölümlere göre 10, 15, 9, 9, 12, 11; on geçitten uzun bölüm arada dinlenme kartıyla ikiye bölünür). Geçit sayısı karar sayısından küçüktür, çünkü yol, gece notu ve tabela geçitlerinde birden çok karar vardır.
-
-7.–11. bölümlerin farklı karar sayıları her aile yazıldıkça kural motorunda yeniden sayılır. Cam kuralı yüzünden cam ailelerinin çeşitliliği sınırlıdır.
+**Hedef 180'den 130'a indirilmeli (öneri, sahibin kararı):** FB.6.4.4–6.4.6 içinde gerçekten farklı ya da işe yarar tekrarlarla 180 doldurulamaz. Kalan makul iş bir bitiş bölümüdür (karışık yeni durumlar, yaklaşık 14 karar; toplam yaklaşık 129). Eski plandaki "Fener dizisi" ve "Sahne ışıkçısı" var olan işlerin yeni giysisi olacağı için çıkarıldı.
 
 ## Yayımlanmış MEB soruları
-Toplanmış yerel kaynakların metni (çıkmış sınavlar, kavrama testleri, 2022–23 beceri temelli sorular) ışık sözcükleriyle tarandı. Bu oyunun konusuna giren **yalnız 2 soru** bulundu ve ikisi de bağlı (2026 bursluluk, 8. ve 10. soru). Görsel olarak taranmış sayfalar metin aramasında çıkmayabilir. 15–20 hedefi bu kaynaklarla tutturulamaz; yeni resmî kaynak gerekir. Soru uydurulmaz, özgün görev MEB sorusu diye etiketlenmez.
+Yalnız numaralar; soru metni ve görseli depoda yoktur. Bursluluk (6. sınıf, A kitapçığı) 2017 ve 2022–2026 ile kavrama testlerinin metni ışık sözcükleriyle tarandı; görsel olarak taranmış sayfalar metin aramasında çıkmayabilir. Cevaplar kitapçığın sonundaki resmî anahtardandır. Sayfa = PDF sayfası.
+
+| Sınav | Fen soru no | Sayfa | Cevap | Kazanım | Bu oyunda |
+|---|---|---|---|---|---|
+| Bursluluk 2026 | 8 | 21 | A | FB.6.4.4 (soğurma) | bağlı, L01 |
+| Bursluluk 2026 | 10 | 23 | D | FB.6.4.6 (renkli ışıkta görünüş) | bağlı, L03 |
+
+Konuya komşu olup bu oyunun kazanımında olmayanlar (yansıma, FB.6.4.1–6.4.2; ayna oyunu G06-02-13 için): 2026 soru 6 (s. 20, D) ve 7 (s. 21, D); 2017 soru 3 (s. 11, C) ve 4 (s. 11, C).
+
+Bu oyunun konusunda bulunan soru **2** tanedir; 15–20 hedefi bu kaynaklarla tutturulamaz. Soru uydurulmaz, özgün görev MEB sorusu diye etiketlenmez.

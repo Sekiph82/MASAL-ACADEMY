@@ -96,3 +96,10 @@ Bir turda oynanan: 10 + 15 + 9 + 9 + 10 + 9 = 62 geçit. Vitrin ve kamp havuzu �
 
 **Vitrinde ters soru:** dün geceki renkli görüntü ve sağ kanadın camı verilir; fener ve sol kanadın camı bulunur.
 **Oturum:** on geçitten uzun bölüm dinlenme kartıyla bölünür; kayıt korunur, atlama yoktur.
+
+## Üç yeni iş (bölüm 7–9, 2026-12-27)
+- **7. Adil deney:** A kazanı hazır; çocuk B kazanını kurar (örtü, fener, uzaklık). Yalnız sorulan şey farklı olmalı ve iki termometre ayrışmalı. Yanlışta nedeni yazılır: birden çok şey değişti, sorulan değişmedi ya da fark çıkmadı.
+- **8. Baykuş'un iddiası:** Baykuş "her zaman böyledir" der; çocuk iddiayı bozan taşla feneri seçer ve ne görüneceğini de söyler.
+- **9. Çorba yarışı:** üç kazanın örtüsü ve feneri görünür; yakmadan önce en sıcaktan en serine sıra söylenir.
+- Gece görüntüsünde canlı önizleme ilk kendi cevabından sonra açılır. Gece kampında aynı bulmaca bir kez daha denenir, ardından benzeri gelir. Bir oturum en çok on cevaptır.
+
