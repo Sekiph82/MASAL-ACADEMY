@@ -124,7 +124,7 @@
   function sceneLight(S, q) {
     if (holding) return { on: false, b: 0 };
     if (q.kind === 'dark') { const v = R.darkView(S); return { on: v.lit, b: v.b }; }
-    if (S.step !== 'build') {
+    if (S.res) {
       if (q.kind === 'end') return { on: true, b: S.res.to, from: S.res.from };
       return { on: true, b: S.res.b };
     }
@@ -343,6 +343,18 @@
   const PLACES = [ // [sol %, sağ %, oyuncu, oyuncunun yeri %, hareket]
     [0, 21.5, 'catCheer', 15.5, 'dance'], [21.5, 41, 'bakerHappy', 36, 'peek'], [41, 61, 'puppHappy', 46.5, 'swing'], [61, 80, 'fisherThumb', 71, 'peek'], [80, 100, 'catGlasses', 82, 'dance'],
   ];
+  // Karanlıkta sırası gelen yerin sahibi merakla ya da üzgün bekler.
+  const WAITING = ['catPeer', 'bakerDazzled', 'puppPuzzled', 'fisherShrug', 'catPeer'];
+  // Meydan saati: beşinci işten önce loş, sonra aydınlık; o işte lambanın parlaklığını izler.
+  function clock(light) {
+    const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text) e.textContent = text; return e; };
+    const svg = el('svg', { viewBox: '-50 -50 100 100', class: `clock ${light > 0.5 ? 'bright' : ''}`, 'data-light': light.toFixed(2), 'aria-hidden': 'true' });
+    svg.append(el('circle', { r: 47, class: 'cface' }), el('circle', { r: 47, class: 'cglow', opacity: light.toFixed(2) }));
+    for (const [n, x, y] of [[12, 0, -26], [3, 32, 8], [6, 0, 40], [9, -32, 8]]) svg.append(el('text', { x, y }, String(n)));
+    // Saat sekiz: akşam.
+    svg.append(el('path', { d: 'M0 0 L-16 9', class: 'chour' }), el('path', { d: 'M0 0 L0 -23', class: 'cmin' }), el('circle', { r: 4, class: 'cpin' }));
+    return svg;
+  }
   const toon = (who, x, move) => { const e = sprite(who, move); e.classList.replace('sprite', 'toon'); e.style.left = `${x}%`; return e; };
   function town(S, q) {
     const view = R.darkView(S), res = S.step === 'result' ? S.res : null;
@@ -352,12 +364,13 @@
       const id = 'K' + (i + 1), now = q.id === id, done = S.records.some((r) => r.id === id);
       const glow = done ? 1 : now && view.lit ? 0.25 + 0.75 * view.b : 0;
       // Sırası gelen yerde sahibi karanlıkta bekler: nerenin onarılacağı buradan anlaşılır.
-      if (!glow) { if (now) art.append(toon(who, x, 'peek waiting')); return; }
+      if (!glow) { if (now) art.append(toon(WAITING[i], x, 'peek waiting')); return; }
       const fresh = now && res?.ok;
       const mask = `linear-gradient(90deg, transparent ${from - 2}%, #000 ${from + 1}%, #000 ${to - 1}%, transparent ${to + 2}%)`;
       art.append(h('i', { class: `glow ${fresh ? 'fresh' : ''}`, 'data-place': id, style: `opacity:${glow.toFixed(2)};-webkit-mask-image:${mask};mask-image:${mask}` }));
       if (done || fresh) art.append(toon(who, x, move));
     });
+    art.append(clock(S.records.some((r) => r.id === 'K5') ? 1 : q.id === 'K5' && view.lit ? view.b : 0));
     box.append(art);
     return box;
   }
@@ -367,9 +380,11 @@
     const D = window.DARK_VIEW, build = S.step === 'build';
     const view = { ...R.darkView(S), names: q.id === 'K5' ? null : Object.fromEntries(R.SPOTS.map((id) => [id, t('dark.spot.' + id)])) };
     const art = h('div', { class: 'dart' }, D.drawing(view));
-    if (q.id !== 'K5') for (const id of R.SPOTS) {
-      const [x, y, w, ht] = D.SPOTS[id], sel = S.cfg.spot === id;
-      const attrs = { style: `left:${(100 * x) / D.W}%;top:${(100 * y) / D.H}%;width:${(100 * w) / D.W}%;height:${(100 * ht) / D.H}%`, 'aria-label': t('dark.spot.' + id), 'aria-pressed': String(sel) };
+    // Her dokunma kutusu kendi parçasının üstündedir; boş yuvanın yanında duran yedek pilin de ayrı kutusu vardır.
+    const boxes = R.SPOTS.map((id) => [id, id]).concat(view.cells.includes(0) ? [['cells', 'spare']] : []);
+    if (q.id !== 'K5') for (const [id, at] of boxes) {
+      const [x, y, w, ht] = D.SPOTS[at], sel = S.cfg.spot === id;
+      const attrs = { style: `left:${(100 * x) / D.W}%;top:${(100 * y) / D.H}%;width:${(100 * w) / D.W}%;height:${(100 * ht) / D.H}%`, 'aria-label': t('dark.spot.' + at), 'aria-pressed': String(sel) };
       const spot = build ? act('spot-' + id, `dspot ${sel ? 'sel' : ''}`, attrs) : h('i', { class: `dspot ${sel ? 'sel' : ''}`, style: attrs.style });
       if (build) mend(spot, id, art, view);
       art.append(spot);
@@ -459,7 +474,7 @@
   function wires() {
     const svg = $('wires'), S = K.S;
     svg.replaceChildren();
-    if (!S || S.step === 'done') return;
+    if (!S || S.step === 'done' || S.step === 'rest') return;
     const q = R.task(S), origin = $('world').getBoundingClientRect(), on = sceneLight(S, q).on;
     const at = (sel, root = document) => { const e = typeof sel === 'string' ? root.querySelector(sel) : sel; if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top, x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2 }; };
     const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text) e.textContent = text; svg.append(e); return e; };
@@ -588,6 +603,21 @@
       h('b', {}, t(copyKey(q, 'name'))), h('em', {}, t(rec?.clean ? 'ui.self' : 'ui.retryShort')));
   }
 
+  // ---------------------------------------------------------------- durak
+  // Oturum arası: ne bitti, sırada ne var; süre ve ödül baskısı yok. Çocuk burada bırakabilir.
+  function rest(S, q) {
+    const card = $('rest');
+    card.hidden = S.step !== 'rest';
+    if (card.hidden) { card.replaceChildren(); return; }
+    const next = R.sitting(q);
+    card.replaceChildren(h('div', { class: 'rest-card' },
+      h('h2', {}, t(`rest.${next}.title`)),
+      next === 'jobs' ? h('div', { class: 'rest-town', 'aria-hidden': 'true' }) : null,
+      h('p', {}, t(`rest.${next}.text`)),
+      keep || bridge.embedded ? h('p', { class: 'saved' }, t('rest.saved')) : null,
+      act('resume', 'go', {}, t('rest.go'))));
+  }
+
   // ---------------------------------------------------------------- çizim
   function render() {
     const S = K.S; if (!S) return;
@@ -608,11 +638,13 @@
     fb.textContent = msg; fb.className = res ? (res.ok ? 'good' : 'bad') : 'tip'; fb.hidden = !msg;
     if (res) fb.setAttribute('data-ga-confirmed', 'switch'); else fb.removeAttribute('data-ga-confirmed');
     $('hint').hidden = S.step !== 'build' || !!S.hint || !!q.solo;
+    if (S.step === 'rest') { $('goal').textContent = t(`rest.${R.sitting(q)}.title`); }
     drawScene(S, q);
     const trio = q.kind === 'fair' || q.kind === 'order';
     const panel = q.kind === 'dark' ? darkBoard(S, q) : q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
-    $('bench').replaceChildren(...(S.step === 'done' ? [] : [trio || q.kind === 'dark' ? null : battery(), panel, side(S, q)].filter(Boolean)));
+    rest(S, q);
+    $('bench').replaceChildren(...(S.step === 'done' || S.step === 'rest' ? [] : [trio || q.kind === 'dark' ? null : battery(), panel, side(S, q)].filter(Boolean)));
     notebook(S);
     wires();
     const end = $('end');
@@ -642,8 +674,7 @@
   const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
   const keep = !bridge.embedded && !params.has('seed');
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-  const usable = (s) => !!s && s.v === 1 && Array.isArray(s.tasks) && !!s.tasks[s.ti] && !!s.cfg;
-  const load = (snap) => { if (usable(snap)) { try { K.api.restore(snap); } catch { /* bozuk kayıt: baştan */ } } };
+  const load = (snap) => { try { const s = R.migrate(snap); if (s) K.api.restore(s); } catch { /* bozuk kayıt: baştan */ } };
   bridge.on('init', (p) => { muted = !!p.muted; syncMute(); load(p.savedSnapshot); });
   bridge.on('set_muted', (p) => { muted = !!p.muted; if (muted) window.speechSynthesis?.cancel(); syncMute(); });
   bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });

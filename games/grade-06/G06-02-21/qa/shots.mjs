@@ -1,4 +1,5 @@
-// Gerçek dokunuş ve sürüklemeyle baştan sona oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum]  (sira.sh browser ile)
+// Gerçek dokunuş ve sürüklemeyle oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum] [boyut] [K|T|E]  (sira.sh browser ile)
+// Üçüncü değer verilirse yalnız o oturum oynanır (K bölüm, T sekiz iş, E sınav): her koşu iki dakikanın altında kalır.
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -64,8 +65,21 @@ try {
     const silentBefore = await page.evaluate(() => window.__sounds);
     let n = 0;
     const seen = new Set(), again = (id) => seen.has(id);
-    while (!(await st()).done && n++ < 32) {
-      const s = await st(), k = s.id + (s.cfg.second ? 'b' : s.cfg.pick && again(s.id) ? 't' : '');
+    const part = process.argv[4];
+    if (part) await page.evaluate(async (part) => {
+      const R = window.GAME_RULES, G = window.__GA__;
+      const at = () => { const S = G.state(); return S.tasks[S.ti].id[0] === part && S.step === 'build'; };
+      while (!at() && !G.state().done) { G.step([...R.goodActions(G.state())][0]); await Promise.resolve(); }
+    }, part);
+    while (!(await st()).done && n++ < 40) {
+      const s = await st();
+      if (s.step === 'rest') {
+        await check(`durak-${s.id}`); await shot(`durak-${s.id}`);
+        if (part) break;
+        await tap('resume');
+        continue;
+      }
+      const k = s.id + (s.cfg.second ? 'b' : s.cfg.pick && again(s.id) ? 't' : '');
       await check(`${k} kur`); await shot(`${k}-1-kur`);
       // Parmakla sürükleme: kıskaç ve makara.
       const cdp = await ctx.newCDPSession(page);
@@ -82,13 +96,16 @@ try {
       // Hatırlatma: her arızada önce yanlış yer, sonra doğrusu.
       if (s.kind === 'dark') {
         const right = (await good()).slice(5);
-        const wrong = await page.evaluate((right) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('spot-') && x !== 'spot-' + right), right);
+        const wrong = await page.evaluate(() => {
+          const R = window.GAME_RULES, S = window.__GA__.state();
+          return window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('spot-') && !R.judge({ ...S, cfg: { ...S.cfg, spot: x.slice(5) } }).ok);
+        });
         await tap(wrong); await tap('switch');
         await check(`${k} yanlış`); await shot(`${k}-2-yanlis`);
         await tap('fix');
         // İlk dört iş parça parmakla onarılır (sürükleme şalteri de indirir); köprü işi dokunarak seçilir.
         if (k !== 'K5') {
-          const b = await page.locator(`[data-ga-action="spot-${right}"]`).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+          const b = await page.locator(`[data-ga-action="spot-${right}"]`).last().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
           await dragTo(x, y, x + 100, y + 6, async () => shot(`${k}-surukle`));
         } else { await tap('spot-' + right); await check(`${k} hazır`); await shot(`${k}-hazir`); await tap('switch'); }
         assert.deepEqual(await page.evaluate(() => [window.__GA__.state().step, window.__GA__.state().res.ok]), ['result', true], `${k} onarılmadı`);
@@ -173,6 +190,7 @@ try {
       await check(`${k} doğru`); await shot(`${k}-3-dogru`);
       await tap('next');
     }
+    if (part && part !== 'E') { assert.deepEqual(errors, []); console.log(name, part, 'tamam'); await ctx.close(); continue; }
     await page.waitForTimeout(5200); await check('son'); await shot('son');
     assert.equal((await st()).done, true);
     assert.ok((await page.evaluate(() => window.__sounds)) > silentBefore, 'ses açıkken bip yok');

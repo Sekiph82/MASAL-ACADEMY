@@ -249,7 +249,7 @@
   "dark.no.dimLamp": "İstenen bu değil: tek lamba kalacak. Pil sayısını düşün.",
   "K1.hint": "Pilin bir ucundan parmağınla yola çık. Lambadan geçip öteki uca varabiliyor musun?",
   "K2.hint": "Yolun kesildiği yeri ara: telde, şalterde, pil yuvasında.",
-  "K3.hint": "Pillerin + ve − işaretlerine bak.",
+  "K3.hint": "Yolu pilin bir ucundan ötekine izle; pillerin + ve − işaretlerine de bak.",
   "K4.hint": "Lambanın iki telinin pilde nereye vardığına bak.",
   "K5.hint": "Pil sayısı ve lamba sayısı parlaklığı değiştirir.",
   "dark.how": "Arızalı parçayı parmağınla onar ya da ona dokunup dene.",
@@ -259,5 +259,14 @@
   "dark.fun.K4": "Durakta bekleyen artık otobüsü görebilecek.",
   "dark.fun.K5": "Bütün sokak ışıl ışıl! Ama bir evde ışık fazla parlak: bebek uyuyamıyor.",
   "dark.chosen": "Seçtiğin parça: {part}.",
-  "dark.go": "Şimdi şalteri indir."
+  "dark.go": "Şimdi şalteri indir.",
+  "dark.spot.spare": "Yedek pil",
+  "rest.jobs.title": "Sokak aydınlandı!",
+  "rest.jobs.text": "Beş yerin ışığını onardın. Sırada sekiz iş var: lambanın parlaklığını bu kez sen ayarlayacaksın.",
+  "rest.exam.title": "Sekiz iş tamam",
+  "rest.exam.text": "Sırada üç soruluk ustalık sınavı var. İpucu ve defter yok; acelesi de yok.",
+  "rest.again.title": "Sınav bitti",
+  "rest.again.text": "Eksik kalan konuyu bir kez daha çalışalım; ardından üç yeni soru gelecek.",
+  "rest.saved": "Kaydedildi. Burada durabilirsin; döndüğünde buradan sürer.",
+  "rest.go": "Devam et"
 }

@@ -89,6 +89,9 @@
   const OPTS = ['addcell', 'takecell', 'addlamp'];
   function darkTasks(v) {
     const fault = [v % 2 ? 'w1' : 'lamp', (v >> 1) % 2 ? 'sw' : 'empty', 'flip', (v >> 2) % 2 ? 'same' : 'w2'];
+    // Üçüncü işin arızası oyundan oyuna değişir: bir oyunda ters pil, ötekinde o oyunun başka işlerinde çıkmayan bir arıza.
+    const free = ['lamp', 'sw', 'w1', 'w2'].filter((f) => !fault.includes(f));
+    if (v % 2) fault[2] = free[(v >> 1) % free.length];
     const jobs = fault.map((f, i) => ({ id: 'K' + (i + 1), kind: 'dark', scene: 'street', fault: f, rule: 'H1' }));
     const goal = ['brighter', 'dimCells', 'dimLamp'][(v >> 3) % 3];
     return [...jobs, { id: 'K5', kind: 'dark', scene: 'street', goal, rack: OPTS.map((_, i) => OPTS[(i + v) % 3]), rule: 'H2' }];
@@ -96,19 +99,39 @@
   const spotOf = (fault) => ({ w1: 'w1', w2: 'w2', same: 'w2', lamp: 'lamp', sw: 'sw', empty: 'cells', flip: 'cells' })[fault];
   // Pil sayısı artınca parlaklık artar, seri bağlı lamba sayısı artınca azalır.
   const glowOf = (cells, lamps) => [0, 0.42, 0.72, 1][cells] / (lamps === 2 ? 1.8 : 1);
-  // Ekranda çizilen devre: arıza yalnız doğru yer seçilip şalter indirilince giderilir.
+  // Devrenin kendisi: telin uçları pilin hangi ucunda ('-' sol, '+' sağ), kopukluk, lamba, şalter, piller.
+  // Parkta (K3) iki pil vardır; fırında (K2) yalnız pil eksikse ikinci yuva görünür.
+  function broken(q) {
+    const f = q.fault, two = q.id === 'K3' || f === 'empty';
+    return { left: '-', right: f === 'same' ? '-' : '+', gap: f === 'w1' || f === 'w2' ? f : null, loose: f === 'lamp', open: f === 'sw',
+      cells: two ? [1, f === 'empty' ? 0 : f === 'flip' ? -1 : 1] : [1] };
+  }
+  // Seçilen yerde eliyle yapılabilecek onarım. Orada bozuk bir şey yoksa devre değişmez.
+  function repair(c, spot) {
+    const n = { ...c, cells: c.cells.slice() }, sameEnd = c.left === c.right, other = (e) => (e === '-' ? '+' : '-');
+    if (spot === 'sw') n.open = false;
+    if (spot === 'lamp') n.loose = false;
+    if (spot === 'w1') { if (c.gap === 'w1') n.gap = null; else if (sameEnd) n.left = other(c.left); }
+    if (spot === 'w2') { if (c.gap === 'w2') n.gap = null; else if (sameEnd) n.right = other(c.right); }
+    if (spot === 'cells') {
+      if (c.cells.some((x) => x !== 1)) n.cells = c.cells.map(() => 1);
+      else if (sameEnd) n.right = other(c.right);
+    }
+    return n;
+  }
+  // Lamba, yol tamamsa, iki teli pilin ayrı uçlarındaysa ve piller birbirini götürmüyorsa yanar.
+  const works = (c) => !c.gap && !c.loose && !c.open && c.left !== c.right && c.cells.every((x) => x !== 0) && c.cells.reduce((a, x) => a + x, 0) !== 0;
+  // Ekranda çizilen devre: arıza yalnız onaran yer seçilip şalter indirilince giderilir.
   function darkView(s) {
     const q = task(s), c = s.cfg, done = s.step === 'result' && s.res.ok;
     if (q.id === 'K5') {
       const n = c.spot === 'addcell' ? 3 : c.spot === 'takecell' ? 1 : 2, lamps = c.spot === 'addlamp' ? 2 : 1;
       const lit = c.spot === null || s.step === 'result';
-      return { cells: Array(n).fill(1), lamps, gap: null, loose: false, open: !lit, same: false, lit, b: glowOf(n, lamps) };
+      return { cells: Array(n).fill(1), lamps, gap: null, loose: false, open: !lit, same: false, swapped: false, lit, b: glowOf(n, lamps) };
     }
-    const f = done ? null : q.fault;
-    const two = q.fault === 'empty' || q.fault === 'flip';
-    const cells = two ? [1, f === 'empty' ? 0 : f === 'flip' ? -1 : 1] : [1];
-    // Deneme şalteri: seçimden sonra "Dene" ile iner; açık şalter arızasında şalterin kendisi arızadır.
-    return { cells, lamps: 1, gap: f === 'w1' || f === 'w2' ? f : null, loose: f === 'lamp', open: f === 'sw', same: f === 'same', lit: done, b: glowOf(two ? 2 : 1, 1) };
+    const now = done ? repair(broken(q), c.spot) : broken(q);
+    // same: iki tel de sol uçta; swapped: onarım sol teli sağ uca taşıdı.
+    return { cells: now.cells, lamps: 1, gap: now.gap, loose: now.loose, open: now.open, same: now.left === now.right, swapped: now.left === '+' && now.right === '-', lit: done, b: glowOf(now.cells.length, 1) };
   }
 
   const task = (s) => s.tasks[s.ti];
@@ -130,9 +153,32 @@
   }
   function begin(s) { s.cfg = freshCfg(task(s)); s.step = 'build'; s.res = null; s.tries = 0; s.fails = 0; s.hint = 0; }
   function init(seed) {
-    const s = { v: 1, seed: seed || 1, tasks: makeTasks(seed || 1), ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
+    const s = { v: 2, seed: seed || 1, tasks: makeTasks(seed || 1), ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
     begin(s);
     event(s, 'level_started', { phase: LEVELS[0].phase });
+    return s;
+  }
+
+  // Oturumlar: açılış bölümü, sekiz iş, sınav (ustalık yoksa bir de tekrar). Aralarında sakin bir durak vardır.
+  const sitting = (q) => (q.kind === 'dark' ? 'chapter' : q.repeat || q.round === 1 ? 'again' : q.kind === 'exam' ? 'exam' : 'jobs');
+
+  // Eski kayıt: görev tanımları kayıtta durduğu için bugünküyle yenilenir ve yarım kalan iş baştan kurulur.
+  // Açılış bölümünden önceki kayıtlar baştan başlar: bölümü her çocuk oynar (sahibin kuralı).
+  function migrate(snap) {
+    if (!snap || !Array.isArray(snap.tasks) || !snap.tasks[snap.ti] || !snap.cfg) return null;
+    if (snap.v === 2) return snap;
+    if (snap.v !== 1) return null;
+    const seed = snap.seed || 1, restart = () => ({ ...snap, ...init(seed) });
+    if (snap.tasks[0].id !== 'K1') return restart();
+    const base = makeTasks(seed), again = makeTasks(seed + 101), second = examTasks(seed >>> 0, 1);
+    const tasks = snap.tasks.map((q) => {
+      if (q.repeat) { const x = again.find((y) => y.id === q.id); return x && { ...x, repeat: true }; }
+      return (q.round === 1 ? second : base).find((y) => y.id === q.id);
+    });
+    if (tasks.some((q) => !q)) return restart();
+    const s = { ...snap, v: 2, tasks, events: [] };
+    // İpucu ve yanlış sayısı korunur: yeniden yüklemek işi "temiz" yapmaz.
+    if (!s.done) { begin(s); s.fails = snap.fails || 0; s.hint = snap.hint || 0; }
     return s;
   }
 
@@ -152,8 +198,8 @@
   function judge(s) {
     const q = task(s), c = s.cfg;
     if (q.kind === 'dark') {
-      // Yanlış uca takılı tel, telinden de pil ucundan da tutulup düzeltilebilir: ikisi de doğrudur.
-      const ok = c.spot === (q.id === 'K5' ? BRIDGE[q.goal] : spotOf(q.fault)) || (q.fault === 'same' && c.spot === 'cells');
+      // Onarım adıyla değil devreyle ölçülür: seçilen yerde yapılan iş lambayı yakıyorsa doğrudur.
+      const ok = q.id === 'K5' ? c.spot === BRIDGE[q.goal] : works(repair(broken(q), c.spot));
       return { ok, err: ok ? null : q.id === 'K5' ? 'E_COUNT' : 'E_SPOT', b: ok ? 0.72 : 0 };
     }
     if (q.kind === 'len') {
@@ -217,6 +263,7 @@
 
   function actions(s) {
     const ids = [];
+    if (s.step === 'rest') ids.push('resume');
     if (s.step === 'build') {
       const q = task(s);
       if (q.kind === 'len') holes(q).forEach((n) => ids.push('len-' + n));
@@ -240,6 +287,7 @@
     s.events = [];
     const id = a.id, n = Number(id.split('-')[1]), q = task(s), c = s.cfg;
     if (id === 'listen') return;
+    if (id === 'resume') { s.step = 'build'; return; }
     if (id.startsWith('spot-')) { c.spot = id.slice(5); c.dirty = true; return; }
     if (id.startsWith('pick-')) { const [, k, i] = id.split('-'); c.pick[k] = q.order[k][Number(i)]; return; }
     if (id.startsWith('guess-')) { c.guess = id.slice(6); return; }
@@ -279,7 +327,7 @@
           s.tasks.push(...jobs, ...examTasks(s.seed >>> 0, 1));
         }
       }
-      if (s.ti + 1 < s.tasks.length) { s.ti += 1; begin(s); return; }
+      if (s.ti + 1 < s.tasks.length) { s.ti += 1; begin(s); if (sitting(q) !== sitting(task(s))) s.step = 'rest'; return; }
       s.step = 'done'; s.done = true;
       const exam = s.records.filter((r) => r.id[0] === 'E' && r.round === 0);
       const counted = s.records.filter((r) => r.id[0] !== 'K').length;
@@ -289,6 +337,7 @@
 
   // Doğrulama için: bulunulan durumdan sonraki doğru eylem.
   function goodList(s) {
+    if (s.step === 'rest') return ['resume'];
     if (s.step === 'result') return [s.res.ok || task(s).kind === 'exam' ? 'next' : 'fix'];
     if (s.step !== 'build') return [];
     const q = task(s), legal = actions(s).map((a) => a.id);
@@ -324,7 +373,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
+    LEVELS, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, broken, repair, works, migrate, sitting, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' ? 0.5 : 0)) / s.tasks.length),

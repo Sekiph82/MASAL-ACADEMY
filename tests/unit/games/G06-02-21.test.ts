@@ -11,7 +11,7 @@ const SEEDS = Array.from({ length: 48 }, (_, i) => i + 1);
 const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${R.task(S).id} ${S.step}: ${id}`).toContain(id); R.apply(S, { id }); return S.events; };
 const good = (S: any): string => [...R.goodActions(S)][0] as string;
-const to = (seed: number, taskId: string) => { const S = fresh(seed); while (R.task(S).id !== taskId) act(S, good(S)); return S; };
+const to = (seed: number, taskId: string) => { const S = fresh(seed); while (R.task(S).id !== taskId || S.step === 'rest') act(S, good(S)); return S; };
 const attempt = (S: any) => {
   const g = ids(S).find((x) => x.startsWith('guess-'));
   if (g && S.cfg.guess === null) act(S, g);
@@ -187,11 +187,29 @@ describe('Karanlık Şehir (hatırlatma)', () => {
         if (a.correct) { right++; expect(R.darkView(S)).toMatchObject({ lit: true, gap: null, loose: false, open: false, same: false }); }
         else { expect(a.errorCode).toBe(k === 'K5' ? 'E_COUNT' : 'E_SPOT'); if (k !== 'K5') expect(R.darkView(S).lit).toBe(false); }
       }
-      // Yanlış uca takılı tel, telden de pil ucundan da onarılır.
-      expect(right, `${seed} ${k}`).toBe(q.fault === 'same' ? 2 : 1);
+      // Yanlış uca takılı tel: iki telden biri (ya da pil ucundaki fiş) boş uca taşınınca devre tamamlanır.
+      expect(right, `${seed} ${k}`).toBe(q.fault === 'same' ? 3 : 1);
     }
     expect([...faults].sort()).toEqual(['empty', 'flip', 'lamp', 'same', 'sw', 'w1', 'w2']);
     expect(goals.size).toBe(3);
+  });
+  it('her onarım devreye bakılarak ölçülür; yanan her çizimde teller pilin ayrı uçlarındadır', () => {
+    for (const seed of SEEDS) for (const k of ['K1', 'K2', 'K3', 'K4']) {
+      const base = to(seed, k), q = R.task(base);
+      for (const p of R.SPOTS) {
+        const S = JSON.parse(JSON.stringify(base)); act(S, 'spot-' + p); act(S, 'switch');
+        expect(S.res.ok, `${seed} ${k} ${p}`).toBe(R.works(R.repair(R.broken(q), p)));
+      }
+      expect(R.works(R.broken(q))).toBe(false);
+    }
+  });
+  it('üçüncü işin arızası ardışık oyunlarda değişir', () => {
+    for (let seed = 1; seed < 40; seed++) expect(fresh(seed).tasks[2].fault, `${seed}`).not.toBe(fresh(seed + 1).tasks[2].fault);
+  });
+  it('bölüm, sekiz iş ve sınav arasında durak vardır; durakta yalnız devam edilir', () => {
+    const S = fresh(3), rests: string[] = [];
+    while (!S.done) { if (S.step === 'rest') { rests.push(`${R.task(S).id}`); expect(ids(S)).toEqual(['resume', 'listen']); } act(S, good(S)); }
+    expect(rests).toEqual(['T1', 'E1']);
   });
   it('pil artınca parlaklık artar, seri lamba artınca azalır', () => {
     expect(R.glowOf(3, 1)).toBeGreaterThan(R.glowOf(2, 1)); expect(R.glowOf(2, 1)).toBeGreaterThan(R.glowOf(1, 1)); expect(R.glowOf(2, 2)).toBeLessThan(R.glowOf(2, 1));

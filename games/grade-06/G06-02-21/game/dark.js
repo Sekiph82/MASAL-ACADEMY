@@ -7,8 +7,8 @@
   const BOX = { l: 390, r: 610, y: 240 }, LAMP = { x: 500, y: 70 }, SW = { x: 860, top: 128, bot: 192 };
   const LEFT = 150, TOP = LAMP.y, LOW = BOX.y, UNDER = 285;
   // Dokunma alanları: [x, y, genişlik, yükseklik]; adların yerleri.
-  const SPOTS = { w1: [LEFT, 155, 110, 130], lamp: [LAMP.x, 46, 110, 104], w2: [700, TOP, 150, 100], sw: [890, 160, 130, 110], cells: [450, LOW, 340, 100] };
-  const LABELS = { w1: [78, 162], lamp: [612, 26], w2: [705, 28], sw: [950, 166], cells: [500, 190] };
+  const SPOTS = { w1: [LEFT, 155, 90, 120], lamp: [LAMP.x, 42, 96, 92], w2: [700, TOP, 130, 80], sw: [868, 160, 96, 90], cells: [500, LOW, 236, 80], spare: [285, 190, 116, 64] };
+  const LABELS = { w1: [66, 162], lamp: [612, 26], w2: [705, 134], sw: [956, 166], cells: [500, 190] };
   const NS = 'http://www.w3.org/2000/svg';
   const s = (tag, attrs = {}, ...kids) => {
     const e = document.createElementNS(NS, tag);
@@ -22,15 +22,20 @@
   // view: { cells: [1 | -1 | 0, ...], lamps, gap: 'w1'|'w2'|null, loose, open, same, lit, b }
   // drag: parmak parçanın üstündeyken { spot, x, y, p }; p 0..1 onarımın ne kadarının yapıldığıdır. Lamba yanmaz: yanması şalterle.
   function drawing(view, drag) {
-    const { cells, lamps, gap, loose, open, same, lit, b } = view;
+    const { cells, lamps, gap, loose, open, same, swapped, lit, b } = view;
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'dboard', 'data-lit': lit ? '1' : '0', 'aria-hidden': 'true' });
     const lx = lamps === 2 ? [420, 580] : [LAMP.x];
     const at = (spot) => (drag && drag.spot === spot ? drag.p : 0);
-    // Sol kol: pilin sol ucundan lambaya. Kopuk telin uçları parmakla birbirine yaklaşır.
+    // Aynı uç arızasında sürüklenen telin ucu parmağı izler; hangi tel tutulursa o.
+    const moving = same && drag ? (drag.spot === 'w1' ? 'left' : drag.spot === 'w2' || drag.spot === 'cells' ? 'right' : null) : null;
+    // Onarım sol teli sağ uca taşıdıysa tel pil yuvasının üstünden öbür yana gider.
+    const OVER = 150, left = moving === 'left' ? [[drag.x, drag.y], [LEFT, LOW]]
+      : swapped ? [[BOX.r, LOW], [BOX.r + 34, LOW], [BOX.r + 34, OVER], [LEFT, OVER]] : [[BOX.l, LOW], [LEFT, LOW]];
+    // Sol kol: pilden lambaya. Kopuk telin uçları parmakla birbirine yaklaşır.
     if (gap === 'w1') {
       const k = 44 * at('w1');
       svg.append(wire([[BOX.l, LOW], [LEFT, LOW], [LEFT, 199 - k]]), wire([[LEFT, 111 + k], [LEFT, TOP], [lx[0] - 26, TOP]]), frayed(LEFT, 199 - k, 0), frayed(LEFT, 111 + k, 180));
-    } else svg.append(wire([[BOX.l, LOW], [LEFT, LOW], [LEFT, TOP], [lx[0] - 26, TOP]]));
+    } else svg.append(wire([...left, [LEFT, TOP], [lx[0] - 26, TOP]]));
     if (lx.length === 2) svg.append(wire([[lx[0] + 26, TOP], [lx[1] - 26, TOP]]));
     // Sağ kol: lambadan şaltere, şalterden pile. Aynı uca bağlanmış arızada tel pilin altından sol uca döner.
     const from = lx[lx.length - 1] + 26;
@@ -38,11 +43,10 @@
       const k = 49 * at('w2');
       svg.append(wire([[from, TOP], [650 + k, TOP]]), wire([[750 - k, TOP], [SW.x, TOP], [SW.x, SW.top]]), frayed(650 + k, TOP, 90), frayed(750 - k, TOP, 270));
     } else svg.append(wire([[from, TOP], [SW.x, TOP], [SW.x, SW.top]]));
-    const moving = same && drag && (drag.spot === 'w2' || drag.spot === 'cells');
-    const tail = moving ? [[SW.x, SW.bot], [SW.x, UNDER], [drag.x, drag.y]]
-      : same ? [[SW.x, SW.bot], [SW.x, UNDER], [BOX.l - 34, UNDER], [BOX.l - 34, LOW + 18], [BOX.l, LOW + 18]] : [[SW.x, SW.bot], [SW.x, LOW], [BOX.r, LOW]];
+    // Sol uç boşaldıysa (sol tel öbür yana taşındıysa) sağ tel doğrudan o uca oturur.
+    const end = swapped ? LOW : LOW + 18, under = [[SW.x, SW.bot], [SW.x, UNDER], [BOX.l - 34, UNDER], [BOX.l - 34, end], [BOX.l, end]];
+    const tail = moving === 'right' ? [[SW.x, SW.bot], [SW.x, UNDER], [drag.x, drag.y]] : same || swapped ? under : [[SW.x, SW.bot], [SW.x, LOW], [BOX.r, LOW]];
     svg.append(wire(tail));
-    if (same) svg.append(s('circle', { cx: BOX.r, cy: LOW, r: 10, class: 'dfree' }), moving ? s('circle', { cx: drag.x, cy: drag.y, r: 12, class: 'dplug' }) : s('circle', { cx: BOX.l, cy: LOW + 18, r: 9, class: 'dplug' }));
     // Şalter: açıkken kolu havadadır.
     const shut = open ? at('sw') : 1;
     svg.append(s('path', { d: d([[SW.x, SW.bot], open ? [SW.x + 58 * (1 - shut), SW.top + 22 * (1 - shut)] : [SW.x, SW.top]]), class: 'dsw', 'data-closed': String(!open) }),
@@ -75,6 +79,12 @@
       const p = drag && drag.spot === 'cells' ? drag : { x: 285, y: 190 };
       const spare = cell(p.x - 55, p.y, 110, 1); spare.setAttribute('class', 'dspare'); svg.append(spare);
     }
+    // Aynı uca takılı iki tel: boş uç halkayla, fazladan takılan uç kırmızı fişle, yuvanın üstünde görünür.
+    if (same) {
+      svg.append(s('circle', { cx: BOX.r + 6, cy: LOW, r: 13, class: 'dfree' }));
+      if (moving) svg.append(s('circle', { cx: drag.x, cy: drag.y, r: 14, class: 'dplug' }));
+      if (moving !== 'right') svg.append(s('circle', { cx: BOX.l - 6, cy: LOW + 18, r: 13, class: 'dplug' }));
+    }
     // Lamba(lar): duy sabittir; gevşek lamba duyundan kalkık ve yana yatıktır, çevrildikçe oturur.
     lx.forEach((x) => {
       svg.append(s('rect', { x: x - 26, y: TOP - 12, width: 52, height: 24, rx: 5, class: 'dsocket' }));
@@ -87,7 +97,10 @@
       svg.append(bulb);
     });
     // Akım: yalnız yol tamamken, pilin eksi ucundan (sol) çıkıp artı ucuna (sağ) döner.
-    if (lit) svg.append(s('path', { d: d([[BOX.l, LOW], [LEFT, LOW], [LEFT, TOP], [SW.x, TOP], [SW.x, LOW], [BOX.r, LOW]]), class: 'current dcur', style: `animation-duration:${(1.1 - 0.7 * b).toFixed(2)}s` }));
+    const flow = swapped
+      ? [[BOX.l, LOW], [BOX.l - 34, LOW], [BOX.l - 34, UNDER], [SW.x, UNDER], [SW.x, TOP], [LEFT, TOP], [LEFT, OVER], [BOX.r + 34, OVER], [BOX.r + 34, LOW], [BOX.r, LOW]]
+      : [[BOX.l, LOW], [LEFT, LOW], [LEFT, TOP], [SW.x, TOP], [SW.x, LOW], [BOX.r, LOW]];
+    if (lit) svg.append(s('path', { d: d(flow), class: 'current dcur', style: `animation-duration:${(1.1 - 0.7 * b).toFixed(2)}s` }));
     // Parça adları parçaların yanında durur, üstünde değil.
     for (const [id, [x, y]] of Object.entries(LABELS)) {
       const text = view.names?.[id];

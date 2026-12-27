@@ -199,7 +199,7 @@ try {
         const look = async (path) => {
           await frame();
           const S = GA.state();
-          if (S.done) return;
+          if (S.done || S.step === 'rest') return;
           count++;
           // Sürgü kayarken ölçülmez: kayma bitirilir, kablolar yeni yere göre çizilir.
           const sliding = document.querySelector('#bench .knob.run');
@@ -241,7 +241,8 @@ try {
         const restart = GA.snapshot.bind(GA);
         GA.reset(seed);
         let guard = 0;
-        while (!GA.state().done && guard++ < 40) {
+        while (!GA.state().done && guard++ < 60) {
+          if (GA.state().step === 'rest') { GA.step('resume'); continue; }
           const base = restart(), legal = () => GA.legalActions().map((a) => a.id).filter((id) => !['listen', 'hint', 'switch', 'next', 'fix'].includes(id) && !id.startsWith('guess-'));
           await look('başlangıç');
           // Her seçim, ardından gelen ikinci ve üçüncü seçimler ve şalter.

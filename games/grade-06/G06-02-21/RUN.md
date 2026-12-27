@@ -13,3 +13,5 @@ Doğrulama (kök dizinden):
 - `node games/grade-06/G06-02-21/qa/light.mjs`: oda, lamba ve oyuncu ışığının piksel ölçümü (bütün cins, kalınlık, boylar)
 - `node games/grade-06/G06-02-21/qa/circuit.mjs`: her işte ve her durumda ekrandaki akım, yanan lamba ve kapalı şalter birbirini tutuyor mu; odadaki kablo oyuncunun üstünden geçiyor mu
 - `npm run precheck -- G06-02-21`, `node scripts/verify-games.mjs G06-02-21`
+
+- Oturumlar (2026-12-27): bölüm (5), sekiz iş ve sınav arasında kayıtlı durak ekranı. Eski kayıtlar: `node games/grade-06/G06-02-21/qa/saves.mjs`.

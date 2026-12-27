@@ -12,7 +12,7 @@ const choices = (ids) => ids.filter((x) => x !== 'switch' && !x.startsWith('take
 // Sınavda sıradaki boş sütun.
 const column = (S) => ['m', 't', 'len'].find((k) => S.cfg.pick[k] === null);
 const hurried = (choose) => (S, ids, rnd, acted, last) => {
-  if (S.step === 'result') return ids[0];
+  if (S.step === 'result' || S.step === 'rest') return ids[0];
   if (ids.includes('switch') && (acted || ['fair', 'order'].includes(R.task(S).kind))) return 'switch';
   // Tahmin puanı etkilemez: rastgele geçilir.
   if (acted && !ids.includes('switch') && ids.some((x) => x.startsWith('guess-'))) return pick(rnd, ids.filter((x) => x.startsWith('guess-')));
@@ -56,7 +56,7 @@ const winsWith = (taskId, pickAction) => {
   let win = 0, n = 0;
   for (let seed = 1; seed <= N; seed++) {
     const S = R.init(seed);
-    while (R.task(S).id !== taskId) R.apply(S, { id: [...R.goodActions(S)][0] });
+    while (R.task(S).id !== taskId || S.step === 'rest') R.apply(S, { id: [...R.goodActions(S)][0] });
     const q = R.task(S), ids = pickAction(q);
     if (!ids) continue;
     for (const id of ids) R.apply(S, { id });
@@ -70,7 +70,7 @@ for (const th of ['ckalin', 'kalin', 'ince', 'cok']) console.log(`5. iş, hep ni
   let both = 0;
   for (let seed = 1; seed <= N; seed++) {
     const S = R.init(seed);
-    while (R.task(S).id !== 'T7') R.apply(S, { id: [...R.goodActions(S)][0] });
+    while (R.task(S).id !== 'T7' || S.step === 'rest') R.apply(S, { id: [...R.goodActions(S)][0] });
     const q = R.task(S), first = R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref } }).ok;
     while (!S.cfg.second) R.apply(S, { id: [...R.goodActions(S)][0] });
     if (first && R.judge({ ...S, cfg: { ...S.cfg, pos: q.ref2 } }).ok) both++;
