@@ -153,3 +153,11 @@ body[data-kind=camp] .bench{max-width:1180px}body[data-kind=camp] .choices.mini 
 @media (max-width:1100px){body[data-kind=camp] .choices.mini button{width:48px}.choices.mini button{width:62px;font-size:14px}.bench{max-width:860px}}
 
 #panel p{white-space:pre-line}
+
+/* Deney, iddia ve yarış masası */
+.bench.lab .fixedpart svg{display:inline-block}
+.bench.lab .pot{display:grid;justify-items:center;gap:2px;min-width:200px;max-width:240px;padding:8px 10px;font-size:15px;line-height:1.2}
+.bench.lab .pot svg{width:44px;height:40px;display:inline-block}
+.bench.lab .pot .rank{font-style:normal;font-weight:800;font-size:22px;color:#ffd35a;min-height:26px}
+body[data-kind=test] .bench{max-width:1200px}body[data-kind=test] .choices.mini button,body[data-kind=claim] .choices.mini button{width:54px;font-size:13px}
+@media (max-width:1300px){body[data-kind=test] .choices.mini button,body[data-kind=claim] .choices.mini button{width:48px}.bench.lab .pickset{padding:6px 7px}}

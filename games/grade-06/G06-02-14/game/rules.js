@@ -26,11 +26,18 @@
     { id: G + 5, phase: 'independent', hints: 1, strict: true, streak: true, plan: [['window', { mode: 'one', intro: 'window', rep: 1 }], ['window', { mode: 'two', rep: 2 }], ['window', { mode: 'stuck', rep: 2, mix: ['bare', 'stuck'] }], ['window', { mode: 'bare', rep: 1, mix: ['stuck'] }], ['window', { mode: 'photo', rep: 1 }]] },
     { id: G + 6, phase: 'transfer', hints: 1, strict: true, streak: true, plan: [['camp', { mode: 'dress', intro: 'camp', rep: 1, mix: ['noon'] }], ['camp', { mode: 'lamp', rep: 2 }], ['camp', { mode: 'third', rep: 2 }], ['camp', { mode: 'noon' }], ['camp', { mode: 'which', rep: 1 }]] },
   ];
+  // Üç yeni iş: deney kur (7), bir iddiayı çürüt (8), sonucu önceden sırala (9).
+  LEVELS.push(
+    { id: G + 7, phase: 'independent', hints: 1, strict: true, plan: [['test', { ask: 'ortu', intro: 'test', rep: 2 }], ['test', { ask: 'uzaklik', rep: 2 }], ['test', { ask: 'fener', rep: 2 }]] },
+    { id: G + 8, phase: 'independent', hints: 1, strict: true, plan: [['claim', { claim: 'her', intro: 'claim', rep: 2 }], ['claim', { claim: 'yalniz', rep: 1 }], ['claim', { claim: 'beyaz', rep: 1 }], ['claim', { claim: 'kara', rep: 2 }]] },
+    { id: G + 9, phase: 'transfer', hints: 1, strict: true, plan: [['race', { intro: 'race', rep: 1 }], ['race', { trap: true, rep: 2 }], ['race', { cool: true, rep: 2 }]] },
+  );
+  const LABS = ['test', 'claim', 'race'], PICK = ['window', 'camp', 'test', 'claim']; // PICK: parçaları tek tek seçilen geçitler
   // Bir bölümün planlı karar sayısı: her asıl geçit ve hemen ardından gelen tekrarları. Atlama yoktur.
   const size = (lv) => lv.plan.reduce((n, [, o]) => n + 1 + (o.rep || 0), 0);
   // Bir oturumda en çok on geçit: uzun bölüm eşit parçalara bölünür, arada dinlenme kartı gelir.
   const sittings = (n) => { const k = Math.ceil(n / 10); return Array.from({ length: k - 1 }, (_, i) => Math.round((n * (i + 1)) / k)); };
-  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_WHITE: G + 2, E_PRISM_ADDS: G + 2, E_FILTER: G + 2, E_WHERE: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2, E_WINDOW: G + 5, E_HEAT: G + 6 };
+  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_WHITE: G + 2, E_PRISM_ADDS: G + 2, E_FILTER: G + 2, E_WHERE: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2, E_WINDOW: G + 5, E_HEAT: G + 6, E_FAIR: G + 7, E_CLAIM: G + 8, E_ORDER: G + 9 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
   // Kalas sorusunun dört durumu; her birinin doğru cevabı başkadır:
   // white: beyaz fener, camın rengi yanar · same: fener camla aynı renk, o renk yanar ·
@@ -195,13 +202,46 @@
     const items = list.map(([cover, want], i) => ({ thing: things[i], cover, want }));
     return { mode: o.mode, lamp, items, choice: {}, moves: 0, key: o.mode + (lamp || '') + items.map((x) => (x.cover || 'bos') + x.want).join('') };
   };
+  // Adil deney: A kazanı kurulu; B'yi çocuk kurar. Sorulan tek şey farklı olmalı ve termometreler ayrışmalı.
+  const DIST = ['yakin', 'uzak'], PARTS = { ortu: 'c', fener: 'l', uzaklik: 'd' };
+  const warmth = (v) => heat(v.c, v.l) * (v.d === 'uzak' ? .5 : 1);
+  make.test = (s, o) => {
+    let a;
+    do a = { c: pick(s, COVERS), l: pick(s, LAMPS), d: pick(s, DIST) };
+    while ((o.ask === 'uzaklik' && !heat(a.c, a.l)) || (o.ask === 'fener' && a.c === 'beyaz'));
+    return { ask: o.ask, a, thing: pick(s, THINGS), choice: {}, moves: 0, key: o.ask + a.c + a.l + a.d };
+  };
+  // Baykuş'un iddiası: iddiayı bozan taşla feneri bul ve ne göreceğini de önceden söyle.
+  const CLAIMS = {
+    her: (x, c, l) => c === x && !seen(x, l), // "{X} taş her fenerde görünür."
+    yalniz: (x, c, l) => c === x && l === x, // "{X} taşı yalnız beyaz fener gösterir."
+    beyaz: (x, c, l) => c === 'beyaz' && l === x, // "Beyaz taş {X} fenerde de beyaz görünür."
+    kara: (x, c, l) => l === x && c !== 'siyah' && !seen(c, l), // "{X} fenerde kapkara görünen taş siyah boyalıdır."
+  };
+  make.claim = (s, o) => { const x = pick(s, BASIC); return { claim: o.claim, x, choice: {}, moves: 0, key: o.claim + x }; };
+  // Çorba yarışı: her kazanın örtüsü ve feneri görünür; hangisi en çok ısınır, sırayla seçilir.
+  make.race = (s, o) => {
+    const at = (n, black) => {
+      if (n === 0) { const l = pick(s, BASIC); return o.cool ? { cover: l, lamp: l } : rand(s) < .5 ? { cover: 'beyaz', lamp: pick(s, LAMPS) } : { cover: l, lamp: l }; }
+      if (n === 1) { const l = pick(s, BASIC); return { cover: black ? 'siyah' : pick(s, [...BASIC.filter((c) => c !== l), 'siyah']), lamp: l }; }
+      return { cover: n === 2 ? pick(s, BASIC) : 'siyah', lamp: 'beyaz' };
+    };
+    // trap: siyah örtü renkli fenerin altında, renkli örtü beyaz fenerin altında ("siyah hep en sıcaktır" yanılır).
+    const levels = o.trap ? [0, 1, 2] : o.cool ? [0, ...shuffle(s, [1, 2, 3]).slice(0, 2)] : shuffle(s, [0, 1, 2, 3]).slice(0, 3);
+    const things = shuffle(s, THINGS), pots = shuffle(s, levels.map((n) => at(n, o.trap))).map((v, i) => ({ thing: things[i], ...v }));
+    return { pots, order: [], key: pots.map((v) => v.cover + v.lamp).join('') };
+  };
+  const ranking = (t) => t.pots.map((_, i) => i).sort((a, b) => heat(t.pots[b].cover, t.pots[b].lamp) - heat(t.pots[a].cover, t.pots[a].lamp));
   // Serbest parçalar: 'lamp' fener, 'g0'/'g1' kanat camı, 'c0'..'c2' örtü.
-  const freeKeys = (t) => [...(t.lamp ? [] : ['lamp']), ...(t.kind === 'window' ? t.panes.flatMap((p, i) => (p.glass ? [] : ['g' + i])) : t.items.flatMap((x, i) => (x.cover ? [] : ['c' + i])))];
-  const choices = (t, k) => (k === 'lamp' ? LAMPS : k[0] === 'g' ? ['yok', ...BASIC] : COVERS.filter((c) => !t.items.some((x) => x.cover === c)));
+  const LABKEYS = { test: ['c', 'l', 'd'], claim: ['s', 'l', 'p'] };
+  const freeKeys = (t) => LABKEYS[t.kind] || [...(t.lamp ? [] : ['lamp']), ...(t.kind === 'window' ? t.panes.flatMap((p, i) => (p.glass ? [] : ['g' + i])) : t.items.flatMap((x, i) => (x.cover ? [] : ['c' + i])))];
+  const choices = (t, k) => (t.kind === 'test' ? { c: COVERS, l: LAMPS, d: DIST }[k] : t.kind === 'claim' ? { s: COVERS, l: LAMPS, p: COVERS }[k] : k === 'lamp' ? LAMPS : k[0] === 'g' ? ['yok', ...BASIC] : COVERS.filter((c) => !t.items.some((x) => x.cover === c)));
   const lampOf = (t, ch = t.choice) => t.lamp || ch.lamp || null;
   const glassOf = (t, i, ch = t.choice) => t.panes[i].glass || ch['g' + i] || 'yok';
   const coverOf = (t, i, ch = t.choice) => t.items[i].cover || ch['c' + i] || null;
   function fits(t, ch) {
+    if (t.kind === 'claim') return !!(ch.s && ch.l && ch.p) && CLAIMS[t.claim](t.x, ch.s, ch.l) && ch.p === nameOf(look(ch.s, ch.l));
+    if (t.kind === 'test') return !!(ch.c && ch.l && ch.d) && ['c', 'l', 'd'].every((k) => (ch[k] !== t.a[k]) === (k === PARTS[t.ask])) && warmth(ch) !== warmth(t.a);
     const lamp = lampOf(t, ch); if (!lamp) return false;
     if (t.kind === 'window') return t.panes.every((p, i) => p.stones.every((c, j) => { const out = through(c, lamp, glassOf(t, i, ch)); return p.photo ? out === p.photo[j] : (out !== 'siyah') === p.shape[j]; }));
     return t.items.every((x, i) => coverOf(t, i, ch) && heat(coverOf(t, i, ch), lamp) === x.want);
@@ -237,7 +277,8 @@
   }
   function ready(t) {
     if (t.kind === 'path') return false; // yolda her dokunuş bir zıplamadır
-    if (t.kind === 'window' || t.kind === 'camp') return freeKeys(t).every((k) => t.choice[k]);
+    if (PICK.includes(t.kind)) return freeKeys(t).every((k) => t.choice[k]);
+    if (t.kind === 'race') return t.order.length === t.pots.length;
     if (ROWS.includes(t.kind)) return t.picks.every((x) => x !== null);
     if (t.kind === 'rays') return t.rays.every((x) => x !== null);
     if (t.kind === 'prism' && t.mode === 'planks') return (t.on.length > 0 || t.none) && (!t.gap || t.why !== null);
@@ -265,12 +306,15 @@
       return { ok, lamp: t.lamp, filters: t.filters, got, want, code, seenOk, gap: t.gap || null, source };
     }
     if (t.kind === 'window') return { ok: fits(t, t.choice), mode: t.mode, lamp: lampOf(t), glasses: t.panes.map((_, i) => glassOf(t, i)), code: 'E_WINDOW' };
+    if (t.kind === 'test') return { ok: fits(t, t.choice), ask: t.ask, lamp: 'beyaz', a: t.a, b: { ...t.choice }, code: 'E_FAIR' };
+    if (t.kind === 'claim') { const c = t.choice; return { ok: fits(t, c), lamp: c.l, surface: c.s, got: nameOf(look(c.s, c.l)), guess: c.p, broke: CLAIMS[t.claim](t.x, c.s, c.l), code: 'E_CLAIM' }; }
+    if (t.kind === 'race') return { ok: t.order.every((v, i) => v === ranking(t)[i]), lamp: 'beyaz', order: t.order.slice(), code: 'E_ORDER' };
     if (t.kind === 'camp') return { ok: fits(t, t.choice), mode: t.mode, lamp: lampOf(t), covers: t.items.map((_, i) => coverOf(t, i)), code: 'E_HEAT' };
     const ok = correctOption(t, t.choice), x = t.choice;
     if (t.kind === 'lamp') { const row = t.stones.findIndex((c) => seen(c, x) === (c === t.hide)); return { ok, lamp: x, row, surface: t.stones[row], code: 'E_ONE_LAMP' }; }
     return { ok, lamp: t.lamp, surface: x, code: 'E_ABSORB' };
   }
-  const answerOf = (t) => (t.kind === 'window' || t.kind === 'camp' ? freeKeys(t).map((k) => t.choice[k]).join('.') : t.kind === 'path' ? t.picks.filter((c) => c !== null).map((c, r) => t.rows[r][c]).join('.') : t.kind === 'rays' ? t.rays.join('') : t.mode === 'planks' ? BASIC.filter((_, i) => t.on.includes(i)).join('.') + (t.why ? '+' + t.why : '') : t.mode === 'choose' ? t.lamp + '.' + t.choice : t.picks ? t.picks.join('.') : t.choice);
+  const answerOf = (t) => (t.kind === 'race' ? t.order.join('') : PICK.includes(t.kind) ? freeKeys(t).map((k) => t.choice[k]).join('.') : t.kind === 'path' ? t.picks.filter((c) => c !== null).map((c, r) => t.rows[r][c]).join('.') : t.kind === 'rays' ? t.rays.join('') : t.mode === 'planks' ? BASIC.filter((_, i) => t.on.includes(i)).join('.') + (t.why ? '+' + t.why : '') : t.mode === 'choose' ? t.lamp + '.' + t.choice : t.picks ? t.picks.join('.') : t.choice);
 
   // Transfer turu: üç kalas geçidi üç ayrı durumdur. 'same' her turda vardır: "renkli fener → hiçbiri" kestirmesi
   // hiçbir turu geçemez. Öbür iki yeri white/glass/lamp paylaşır; açıkta kalan sonraki turda mutlaka gelir.
@@ -331,7 +375,8 @@
   // Bir geçidin doğru cevabı: yeniden gelen geçitte az önce gösterilen cevap yinelenmez.
   function answerKey(t) {
     if (t.kind === 'path') return t.rows.map((row, r) => t.lamps[r] + row.findIndex((c) => safe(t, r, c))).join();
-    if (t.kind === 'window' || t.kind === 'camp') return JSON.stringify(solutions(t));
+    if (PICK.includes(t.kind)) return JSON.stringify(solutions(t));
+    if (t.kind === 'race') return ranking(t).map((i) => t.pots[i].cover + t.pots[i].lamp).join();
     if (ROWS.includes(t.kind)) return t.rows.map((row) => row.options.find((x) => rowOk(t.kind, row, x))).join();
     if (t.kind === 'rays') return t.target;
     if (t.mode === 'planks') return passes(t.lamp, t.filters).join() + (t.gap ? stopAt(t.lamp, t.gap) : '');
@@ -377,9 +422,9 @@
   // Yeni bölümler eklenmeden biten kayıt: kazanılanlar kalır, oyun yeni bölümle sürer.
   function adopt(s) { if (s.done && s.li < LEVELS.length - 1) { s.done = false; s.unlocked = Math.max(s.unlocked, s.li + 1); } return s; }
 
-  const INTRO = { window: 2, camp: 2, white: 2, red: 3, rays: 2, prism: 2, ice: 2, sign: 2, sneak: 2, four: 1 };
+  const INTRO = { window: 2, camp: 2, test: 2, claim: 2, race: 2, white: 2, red: 3, rays: 2, prism: 2, ice: 2, sign: 2, sneak: 2, four: 1 };
   // Baykuş yalnız adı geçen geçitlerde durur.
-  const owl = (t) => !!t.sneak || t.kind === 'sign' || (t.kind === 'lamp' && !!t.hide);
+  const owl = (t) => !!t.sneak || t.kind === 'sign' || t.kind === 'claim' || (t.kind === 'lamp' && !!t.hide);
   // Bu tur tutacak mı: son geçitten sonraki düğme buna göre adlandırılır.
   const enough = (s) => !level(s).strict || s.tasks.slice(-size(level(s))).every((t) => !t.slip);
   // Masada nesne seçimi: prizmada 'glass', buzda 'cloth', taş yolunda 'lamp'.
@@ -399,7 +444,8 @@
       if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r].forEach((_, c) => ids.push(`stone-${r}-${c}`)); }
       else if (ROWS.includes(t.kind)) t.rows.forEach((row, r) => row.options.forEach((x) => ids.push(`pick-${r}-${x}`)));
       else if (t.kind === 'rays') [0, 1, 2].forEach((i) => ids.push(`ray-${i}-1`, `ray-${i}-0`));
-      else if (t.kind === 'window' || t.kind === 'camp') freeKeys(t).forEach((k) => choices(t, k).forEach((v) => ids.push(`${k}-${v}`)));
+      else if (t.kind === 'race') t.pots.forEach((_, i) => ids.push('pot-' + i));
+      else if (PICK.includes(t.kind)) freeKeys(t).forEach((k) => choices(t, k).forEach((v) => ids.push(`${k}-${v}`)));
       else if (t.mode === 'planks') { BASIC.forEach((_, i) => ids.push('plank-' + i)); ids.push('plank-none'); if (t.gap) ids.push('gap-lamp', 'gap-glass', 'gap-prism'); }
       else { if (t.mode === 'choose' && t.lamps.length > 1) t.lamps.forEach((x) => ids.push('source-' + x)); t.options.forEach((x) => ids.push(`${optType(t)}-${x}`)); }
       if (ready(t)) ids.push('submit');
@@ -419,8 +465,9 @@
     const [k, x, y] = a.id.split('-'), t = task(s); s.events = [];
     if (k === 'listen') return;
     if (k === 'next') { s.intro += 1; if (s.intro >= INTRO[t.intro]) { s.step = 'gate'; s.intro = 0; } }
-    else if ((t.kind === 'window' || t.kind === 'camp') && y === undefined && x !== undefined) {
-      if (t.choice[k] !== x) { if (k[0] === 'c') for (const o of Object.keys(t.choice)) if (o[0] === 'c' && t.choice[o] === x) delete t.choice[o]; t.choice[k] = x; t.moves += 1; }
+    else if (k === 'pot') t.order = toggle(t.order, +x);
+    else if (PICK.includes(t.kind) && y === undefined && x !== undefined) {
+      if (t.choice[k] !== x) { if (t.kind === 'camp' && k[0] === 'c') for (const o of Object.keys(t.choice)) if (o[0] === 'c' && t.choice[o] === x) delete t.choice[o]; t.choice[k] = x; t.moves += 1; }
     }
     else if (k === 'stone') { if (s.step === 'gate' && t.picks[+x] === null) hop(s, +x, +y); }
     else if (k === 'pick') t.picks[+x] = y;
@@ -466,14 +513,15 @@
       const lamp = t.lamps.find((l) => t.options.some((g) => correctOption({ ...t, lamp: l }, g)));
       return t.lamp !== lamp ? 'source-' + lamp : 'glass-' + t.options.find((g) => correctOption(t, g));
     }
-    if (t.kind === 'window' || t.kind === 'camp') {
+    if (t.kind === 'race') { const want = ranking(t), i = t.order.findIndex((v, j) => v !== want[j]); return i >= 0 ? 'pot-' + t.order[i] : t.order.length < want.length ? 'pot-' + want[t.order.length] : 'submit'; }
+    if (PICK.includes(t.kind)) {
       const keys = freeKeys(t), all = solutions(t), goal = all.find((ch) => keys.every((k) => !t.choice[k] || t.choice[k] === ch[k])) || all[0], k = keys.find((x) => t.choice[x] !== goal[x]);
       return k ? `${k}-${goal[k]}` : 'submit';
     }
     if (t.choice !== null && correctOption(t, t.choice)) return 'submit';
     return `${optType(t)}-${t.options.find((x) => correctOption(t, x))}`;
   }
-  function solve(state) { const s = JSON.parse(JSON.stringify(state)), route = []; while (!s.done && route.length < 400) { const id = expected(s); if (!actions(s).some((a) => a.id === id)) throw new Error(`${level(s).id}: ${id}`); route.push(id); apply(s, { id }); } return route; }
+  function solve(state) { const s = JSON.parse(JSON.stringify(state)), route = []; while (!s.done && route.length < 900) { const id = expected(s); if (!actions(s).some((a) => a.id === id)) throw new Error(`${level(s).id}: ${id}`); route.push(id); apply(s, { id }); } return route; }
   function tags(s, a) {
     const [k, x, y] = a.id.split('-'), t = task(s), tag = (n, ok) => [`K${n}:${ok ? 'follow' : 'violate'}`];
     if (k === 'stone') return tag(1, safe(t, +x, t.rows[+x][+y]));
@@ -481,14 +529,15 @@
     if (k === 'plank') return tag(3, x === 'none' ? !passes(t.lamp, t.filters).length : passes(t.lamp, t.filters).includes(BASIC[+x]) !== t.on.includes(+x));
     if (k === 'gap') return tag(3, x === stopAt(t.lamp, t.gap));
     if (k === 'source') return tag(3, t.options.some((g) => correctOption({ ...t, lamp: x }, g)));
-    if (t.kind === 'window' || t.kind === 'camp') return freeKeys(t).includes(k) ? tag(t.kind === 'window' ? 3 : 4, solutions(t).some((ch) => ch[k] === x)) : [];
+    if (k === 'pot') return tag(4, ranking(t)[t.order.length] === +x);
+    if (PICK.includes(t.kind)) return freeKeys(t).includes(k) ? tag(t.kind === 'window' || t.kind === 'claim' ? 3 : 4, solutions(t).some((ch) => ch[k] === x)) : [];
     if (k === 'glass') return tag(3, correctOption(t, x));
     if (k === 'lamp' || k === 'cloth') return tag({ lamp: 1, ice: 4 }[t.kind], correctOption(t, x));
     if (k === 'ray') return tag(2, +y === COLORS[t.target][+x]);
     return [];
   }
   window.GAME_RULES = {
-    upgrade, adopt, size, through, CASES, SHAPES, COVERS, heat, mercury, sittings, freeKeys, choices, lampOf, glassOf, coverOf, fits, solutions, moveLimit, blind, SIT, answerKey, LEVELS, ERROR_TO_LEVEL, COLORS, BASIC, passes, stopAt, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
+    upgrade, adopt, size, through, CASES, SHAPES, COVERS, heat, mercury, sittings, freeKeys, choices, lampOf, glassOf, coverOf, fits, solutions, moveLimit, LABS, warmth, ranking, DIST, blind, SIT, answerKey, LEVELS, ERROR_TO_LEVEL, COLORS, BASIC, passes, stopAt, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
     step: (s) => ({ kind: s.step === 'gate' ? task(s).kind : s.step }),
     phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'report' ? 0.97 : s.ti / s.tasks.length)) / LEVELS.length)),

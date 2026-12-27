@@ -8,8 +8,8 @@ import { gamesDir, loadRules } from '../helpers/game-rules';
 const ID = 'G06-02-14', dir = join(gamesDir, ID), R = loadRules(ID);
 const manifest = JSON.parse(readFileSync(join(dir, 'masal.json'), 'utf8'));
 const act = (s: any, id: string) => { if (!R.actions(s).some((a: any) => a.id === id)) throw new Error(`yasal değil: ${id}`); R.apply(s, { id }); };
-const play = (s: any, until: (s: any) => boolean) => { let g = 0; while (!until(s) && g++ < 400) act(s, R.expected(s)); return s; };
-const at = (li: number, seed = 1) => { const s = R.init(seed); s.unlocked = 5; R.jumpTo(s, li); return s; };
+const play = (s: any, until: (s: any) => boolean) => { let g = 0; while (!until(s) && g++ < 900) act(s, R.expected(s)); return s; };
+const at = (li: number, seed = 1) => { const s = R.init(seed); s.unlocked = 8; R.jumpTo(s, li); return s; };
 const gate = (s: any, kind: string) => play(s, (x) => x.step === 'gate' && R.task(x).kind === kind);
 
 describe(`${ID} bilim kuralı`, () => {
@@ -46,9 +46,9 @@ describe(`${ID} bilim kuralı`, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = R.init(seed), events: any[] = [];
       for (const id of R.solve(s)) { if (R.tags(s, { id }).some((x: string) => x.endsWith(':violate'))) throw new Error(`tanık yanlış: ${id}`); act(s, id); events.push(...s.events); }
-      expect(R.status(s)).toBe('won'); expect(Object.keys(s.mastered)).toHaveLength(4);
-      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(66); expect(tries.every((e) => e.payload.correct)).toBe(true);
-      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(66); expect(s.lanterns).toBe(66);
+      expect(R.status(s)).toBe('won'); expect(Object.keys(s.mastered)).toHaveLength(7);
+      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(93); expect(tries.every((e) => e.payload.correct)).toBe(true);
+      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(93); expect(s.lanterns).toBe(93);
     }
   }, 60_000);
   it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var; vitrin ve kampın her geçidi çözülür', () => {
@@ -227,9 +227,9 @@ describe(`${ID} bilim kuralı`, () => {
   }, 120_000);
   it('her hata kodu doğru yanlıştan doğar ve seviyenin listesindedir', () => {
     const found = new Set<string>();
-    for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < 6; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
+    for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < R.LEVELS.length; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'), rnd = prng(seed * 101 + k + li);
-      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'gap', 'g0', 'g1', 'c0', 'c1', 'c2'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
+      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'gap', 'g0', 'g1', 'c0', 'c1', 'c2', 'c', 'l', 'd', 's', 'p', 'pot'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
       if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
       const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
@@ -548,8 +548,8 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     }
   }, 60_000);
   it('yeni bölümler: her geçitte tek doğru fizikten çıkar; tekrarlar art arda gelir, aynısı yinelenmez, atlanmaz', () => {
-    expect(R.LEVELS.map((l: any) => R.size(l))).toEqual([10, 15, 9, 9, 12, 11]);
-    for (let seed = 1; seed <= 200; seed++) for (let li = 0; li < 6; li++) {
+    expect(R.LEVELS.map((l: any) => R.size(l))).toEqual([10, 15, 9, 9, 12, 11, 9, 10, 8]);
+    for (let seed = 1; seed <= 200; seed++) for (let li = 0; li < R.LEVELS.length; li++) {
       const list = at(li, seed).tasks; expect(new Set(list.map((t: any) => t.kind + t.key)).size, `${li}/${seed}`).toBe(list.length);
       list.forEach((t: any, i: number) => { if (t.rep) { expect(t.kind).toBe(list[i - 1].kind); expect(t.intro).toBeNull(); expect(!!t.coach).toBe(false); } });
     }
@@ -567,7 +567,10 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     // Eski vitrin ve kamp görevi içeren sürüm 4 kaydı: görevler yenilenir, açılan bölümler ve fenerler kalır.
     const v4 = R.upgrade({ v: 4, li: 4, ti: 3, step: 'gate', unlocked: 4, mastered: {}, completed: {}, lanterns: 43, tasks: [{ kind: 'window', ask: 'pass' }] }, 3);
     expect(v4).toMatchObject({ v: 7, li: 4, ti: 0, unlocked: 4, lanterns: 43, done: false }); expect(v4.tasks).toHaveLength(12); expect(R.solve(v4).length).toBeGreaterThan(12);
-    expect(R.upgrade({ v: 4, li: 5, unlocked: 5, done: true }, 1)).toMatchObject({ v: 7, li: 5, unlocked: 5 });
+    expect(R.upgrade({ v: 4, li: 5, unlocked: 5, done: true }, 1)).toMatchObject({ v: 7, li: 5, unlocked: 6 });
+    // Altı bölümlük sürümde (v7, sayaçsız) biten kayıt açılır: kazanılanlar kalır, yedinci bölüm açılır.
+    const six = JSON.parse(JSON.stringify(play(at(5, 3), (x) => x.step === 'report'))); delete six.sat; six.done = true; six.unlocked = 5;
+    R.adopt(six); expect(six).toMatchObject({ done: false, unlocked: 6, li: 5 }); act(six, 'onward'); expect(six.li).toBe(6); play(six, (x) => x.step === 'report'); expect(six.report.total).toBe(9);
   });
 });
 
@@ -730,6 +733,61 @@ describe(`${ID} eleme, görüntü ve ikinci deneme`, () => {
     const bad = all.find((ch) => !R.fits(t, ch) && new Set(keys.filter((k: string) => k[0] === 'c').map((k: string) => ch[k])).size === keys.filter((k: string) => k[0] === 'c').length);
     for (const k of keys) act(s, `${k}-${bad[k]}`); act(s, 'submit'); expect(goal).toBeTruthy(); expect(s.step).toBe('missed'); act(s, 'retry'); expect(R.task(s).second).toBe(true);
     play(s, (x) => x.step === 'crossed'); act(s, 'run'); expect(s.step).toBe('gate'); expect(s.ti).toBe(0); expect(R.task(s).second).toBeUndefined(); expect(R.task(s).again).toBe(true);
+  });
+});
+
+describe(`${ID} deney, iddia ve çorba yarışı`, () => {
+  const all = (t: any) => R.freeKeys(t).reduce((list: any[], k: string) => list.flatMap((ch) => R.choices(t, k).map((v: string) => ({ ...ch, [k]: v }))), [{}]);
+  it('adil deney: her doğru düzen yalnız sorulanı değiştirir ve termometreler ayrışır; rastgele düzen nadiren tutar', () => {
+    let good = 0, n = 0; const asks = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) for (const t of at(6, seed).tasks) {
+      asks.add(t.ask); const list = all(t), ok = list.filter((ch: any) => R.fits(t, ch)); expect(ok.length).toBeGreaterThan(0); good += ok.length; n += list.length;
+      for (const ch of ok) { expect(['c', 'l', 'd'].filter((k) => ch[k] !== t.a[k])).toEqual([{ ortu: 'c', fener: 'l', uzaklik: 'd' }[t.ask as string]]); expect(R.warmth(ch)).not.toBe(R.warmth(t.a)); }
+    }
+    expect([...asks].sort()).toEqual(['fener', 'ortu', 'uzaklik']); expect(good / n).toBeLessThan(0.1);
+  });
+  it('iddia: yalnız iddiayı bozan ve ne görüneceğini doğru söyleyen deneme geçer', () => {
+    const claims = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) for (const t of at(7, seed).tasks) {
+      claims.add(t.claim); const list = all(t), ok = list.filter((ch: any) => R.fits(t, ch)); expect(ok.length).toBeGreaterThan(0); expect(ok.length / list.length).toBeLessThan(0.1);
+      for (const ch of ok) {
+        const shows = R.nameOf(R.look(ch.s, ch.l)); expect(ch.p).toBe(shows);
+        if (t.claim === 'her') { expect(ch.s).toBe(t.x); expect(shows).toBe('siyah'); }
+        if (t.claim === 'yalniz') { expect(ch.s).toBe(t.x); expect(ch.l).toBe(t.x); expect(shows).toBe(t.x); }
+        if (t.claim === 'beyaz') { expect(ch.s).toBe('beyaz'); expect(shows).toBe(t.x); }
+        if (t.claim === 'kara') { expect(ch.l).toBe(t.x); expect(ch.s).not.toBe('siyah'); expect(shows).toBe('siyah'); }
+      }
+    }
+    expect([...claims].sort()).toEqual(['beyaz', 'her', 'kara', 'yalniz']);
+  });
+  it('çorba yarışı: sıralama tektir, sıcaklıklar ayrıdır; siyah her zaman birinci değildir', () => {
+    let blackNotFirst = 0, n = 0;
+    for (let seed = 1; seed <= 100; seed++) for (const t of at(8, seed).tasks) {
+      const heats = t.pots.map((p: any) => R.heat(p.cover, p.lamp)); expect(new Set(heats).size).toBe(3);
+      const black = t.pots.findIndex((p: any) => p.cover === 'siyah'); if (black >= 0) { n++; if (R.ranking(t)[0] !== black) blackNotFirst++; }
+    }
+    expect(blackNotFirst / n).toBeGreaterThan(0.25);
+    const s = play(at(8, 2), (x) => x.step === 'gate'), t = R.task(s), want = R.ranking(t);
+    for (const i of [want[1], want[0], want[2]]) act(s, `pot-${i}`); act(s, 'submit'); expect(s.step).toBe('missed'); expect(s.events[0].payload.errorCode).toBe('E_ORDER');
+  });
+  it('yeni geçitlerin amaç ve sonuç cümleleri eksiksiz kurulur ve o denemeyi anlatır', () => {
+    const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+    const tt = (k: string, v: any = {}) => { expect(tr[k], k).toBeTruthy(); return tr[k].replace(/\{(\w+)\}/g, (_: string, n: string) => { expect(v[n], `${k}:${n}`).not.toBeUndefined(); return v[n]; }); };
+    const win: any = { GAME_RULES: R }; new Function('window', readFileSync(join(dir, 'game', 'say.js'), 'utf8'))(win); const SAY = win.RENK_SAY(tt); let x = 11; const rnd = () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (const li of [6, 7, 8]) for (let seed = 1; seed <= 40; seed++) {
+      const s = at(li, seed); play(s, (x) => x.step === 'gate');
+      for (let n = 0; n < 8 && s.step === 'gate'; n++) {
+        const t = R.task(s); SAY.goal(t);
+        if (rnd() < 0.5) for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); act(s, a[Math.floor(rnd() * a.length)].id); }
+        else play(s, (x) => x.step !== 'gate');
+        if (!s.result) break;
+        const text = SAY.why(s); expect(text).not.toMatch(/undefined|\{|NaN/);
+        if (t.kind === 'test') expect(text.includes(tr['test.ok'].split(':')[1])).toBe(s.result.ok);
+        if (t.kind === 'claim') expect(text.includes(tr['claim.ok'])).toBe(s.result.ok);
+        if (t.kind === 'race') expect(text.includes(tr['race.ok'])).toBe(s.result.ok);
+        play(s, (x) => x.step === 'gate' || x.step === 'report' || x.step === 'round');
+      }
+    }
   });
 });
 

@@ -12,7 +12,7 @@ const BEAM = [0xff1810, 0x10e020, 0x2858ff];
 // Süzgeçten sonraki ışığın rengi: geçen ışıkların karışımı.
 const mix = (cs) => (cs.length === 3 ? 0xffffff : cs.reduce((n, c) => n | { kirmizi: 0xff2010, yesil: 0x10ff20, mavi: 0x2040ff }[c], 0));
 const rowGap = (t) => t.rows.length * 2.7 + .7;
-export const GAP = { path: rowGap, clue: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, ice: () => 0, sign: () => 0, window: () => 0, camp: () => 0 };
+export const GAP = { path: rowGap, clue: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, ice: () => 0, sign: () => 0, window: () => 0, camp: () => 0, test: () => 0, claim: () => 0, race: () => 0 };
 
 const matte = `
   float g=wash(objectP.xz*7.+objectP.y*3.);
@@ -166,16 +166,17 @@ export function makeGates(paint) {
     parts.frames = [...task.panes.map((_, i) => ['obj-' + i, corners(big(new Group(), st + 3.7, mid(i), 0), K, -1.47, 1.47, .06, 2.96)]), ['obj-lamp', corners(big(new Group(), st + 3.85, 0, 3.35), K, -.36, .36, -.4, .52)], ...task.panes.map((_, i) => ['obj-cells-' + i, corners(big(new Group(), st + 4, mid(i), 0), K, -1.215, 1.215, .295, 2.725)])];
     parts.reset();
   }
-  // Gece kampı: çorba kazanı, çadır, sepet. Her birinin yanında ısı çubuğu; altın çentik istenen sıcaklıktır.
-  function camp(task, st, g, parts) {
-    const R = window.GAME_RULES, K = 1.25, at = (i) => (i - 1) * 3.35, level = (n) => .05 + 2.8 * R.mercury(n);
-    const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
-    const shape = (thing, c) => mesh(`camp-${thing}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
+  // Kamp eşyaları: kazan, çadır, sepet (örtü rengiyle).
+  const shape = (thing, c) => mesh(`camp-${thing}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
       const tint = HEX[c] ?? 0x8f8c99;
       if (thing === 'cadir') f.grid(40, 8, (u, v) => { const a = u * tau, k = 1 + .07 * Math.cos(a * 8), r = 1.25 * (1 - v) * k + .02; f.point(r * Math.sin(a), 1.9 * v, r * Math.cos(a), u, v, tint); }, true);
       else if (thing === 'kazan') { f.grid(40, 12, (u, v) => { const a = u * tau, r = .35 + .75 * Math.sin(Math.PI * (.12 + .7 * v)); f.point(r * Math.sin(a), .1 + 1.15 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.34, 0], [.76, .15, .76], tint, 0, 20); f.oval([0, 1.55, 0], [.13, .12, .13], tint, 0, 10); }
       else { f.grid(36, 6, (u, v) => { const a = u * tau, r = (.7 + .3 * v) * (1 + .04 * Math.cos(a * 18)); f.point(r * Math.sin(a), .1 + .95 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.1, 0], [1.02, .26, 1.02], tint, 0, 20); }
     });
+  // Gece kampı: çorba kazanı, çadır, sepet. Her birinin yanında ısı çubuğu; altın çentik istenen sıcaklıktır.
+  function camp(task, st, g, parts) {
+    const R = window.GAME_RULES, K = 1.25, at = (i) => (i - 1) * 3.35, level = (n) => .05 + 2.8 * R.mercury(n);
+    const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
     const bodies = [], stems = [], bars = task.items.map((item, i) => {
       const stem = big(new Group(), st + 2.6, at(i) + 1.5, .25), bar = mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .08, .08, .5, .03, 0xe0342a));
       stem.add(mesh('thermo-' + item.want, 'glow', (f) => { box(f, 0, 1.45, 0, .16, 1.4, .05, 0xf2f2f2); f.oval([0, 0, .06], [.28, .28, .1], 0xe0342a, 0, 14); for (let n = 0; n < 4; n++) box(f, .26, level(n), .06, .08, .025, .03, 0xd8d4ee); box(f, 0, level(item.want), .14, .42, .09, .05, 0xffd000); for (const e of [-.42, .42]) f.oval([e, level(item.want), .14], [.14, .14, .08], 0xffd000, 0, 10); }), bar);
@@ -194,6 +195,47 @@ export function makeGates(paint) {
     parts.reset = () => { parts.set(R.lampOf(task), task.items.map((_, i) => R.coverOf(task, i))); parts.heat(null); };
     parts.frames = [...task.items.map((_, i) => ['obj-' + i, [...corners(big(new Group(), st + 2.6, at(i) - .15), K, -1.3, 1.3, 0, 2), ...corners(stems[i], K, -.5, .5, -.3, 2.86)]]), ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.45), K, -.45, .45, -.45, .45)]];
     // Termometreler ekrana dik durur (kameraya döner); köşeleri de ona göre yeniden hesaplanır.
+    parts.face = (q) => stems.forEach((o, i) => { o.quaternion.copy(q); parts.frames[i][1].slice(4).forEach((p, c) => p.set([-.5, .5][c % 2], [-.3, 2.86][c >> 1], 0).multiplyScalar(K).applyQuaternion(q).add(o.position)); });
+    parts.reset();
+  }
+  // Deney masası, iddia taşı, çorba yarışı. Her eşyanın kendi feneri ve (claim dışında) kendi termometresi vardır.
+  function lab(task, st, g, parts) {
+    const R = window.GAME_RULES, K = 1.25, n = task.kind === 'test' ? 2 : task.kind === 'race' ? task.pots.length : 1;
+    const at = (i) => (n === 1 ? 0 : (i - (n - 1) / 2) * (n === 2 ? 5 : 3.35)), level = (v) => .05 + 2.8 * R.mercury(v);
+    const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
+    const bulb = (c, lit) => mesh(`lab-bulb-${c}-${lit}`, lit ? 'glow' : 'matte', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(R.passes(c, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); });
+    const stems = [], bars = task.kind === 'claim' ? [] : Array.from({ length: n }, (_, i) => {
+      const stem = big(new Group(), st + 2.6, at(i) + 1.5, .25), bar = mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .08, .08, .5, .03, 0xe0342a));
+      stem.add(mesh('thermo-plain', 'glow', (f) => { box(f, 0, 1.45, 0, .16, 1.4, .05, 0xf2f2f2); f.oval([0, 0, .06], [.28, .28, .1], 0xe0342a, 0, 14); for (let v = 0; v < 4; v++) box(f, .26, level(v), .06, .08, .025, .03, 0xd8d4ee); }), bar);
+      g.add(stem); stems.push(stem); return bar;
+    });
+    if (task.kind === 'claim') { const base = mesh('plinth', 'wood', (f) => box(f, 0, .3, 0, 1.3, .3, .8, 0x8a6242)); g.add(big(base, st + 2.6, 0)); }
+    let made = [];
+    const add = (o, s, x, up) => { big(o, s, x, up); made.push(o); g.add(o); };
+    parts.values = (t) => (t.kind === 'test' ? [R.warmth(t.a), t.choice.c && t.choice.l && t.choice.d ? R.warmth(t.choice) : 0] : t.kind === 'race' ? t.pots.map((p) => R.heat(p.cover, p.lamp)) : []);
+    // lit: fenerler yandı. Yanmadan önce eşyalar ve fenerlerin camı kendi renginde durur.
+    parts.lab = (t, lit) => {
+      made.forEach((o) => g.remove(o)); made = [];
+      if (t.kind === 'claim') {
+        const { s, l } = t.choice;
+        const shown = !s ? 'taslak' : lit && l ? R.nameOf(R.look(s, l)) : s;
+        add(mesh(`claim-stone-${shown}`, skin(shown), (f) => slab(f, 1.1, .7, .9, HEX[shown] ?? 0x8f8c99)), st + 2.6, 0, 1.3);
+        if (l) add(bulb(l, lit), st + 2.6, 0, 3.4);
+        if (parts.owl) { parts.open.visible = !!(lit && R.fits(t, t.choice)); parts.shut.visible = !parts.open.visible; }
+        return;
+      }
+      const list = t.kind === 'test' ? [{ thing: t.thing, cover: t.a.c, lamp: t.a.l, d: t.a.d }, { thing: t.thing, cover: t.choice.c, lamp: t.choice.l, d: t.choice.d }] : t.pots;
+      list.forEach((v, i) => {
+        add(shape(v.thing, v.cover || 'taslak'), st + 2.6, at(i) - .15, 0);
+        // Uzaktaki fener yukarıda ve küçüktür.
+        if (v.lamp) { add(bulb(v.lamp, lit), st + 2.6, at(i) - .15, v.d === 'uzak' ? 4 : 2.9); if (v.d === 'uzak') made[made.length - 1].scale.multiplyScalar(.7); }
+      });
+    };
+    parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = level(values ? values[i] : 0); });
+    parts.at = Array.from({ length: n }, (_, i) => big(new Group(), st + 2.6, at(i)));
+    parts.reset = () => { parts.lab(task, false); parts.heat(null); };
+    parts.frames = task.kind === 'claim' ? [['obj-0', corners(big(new Group(), st + 2.6, 0), K, -1.5, 1.5, 0, 2.2)], ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.4), K, -.45, .45, -.45, .55)]]
+      : [...Array.from({ length: n }, (_, i) => ['obj-' + i, [...corners(big(new Group(), st + 2.6, at(i) - .15), K, -1.3, 1.3, 0, 2), ...corners(stems[i], K, -.5, .5, -.3, 2.86)]]), ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.5), K, -1, 1, -.4, .9)]];
     parts.face = (q) => stems.forEach((o, i) => { o.quaternion.copy(q); parts.frames[i][1].slice(4).forEach((p, c) => p.set([-.5, .5][c % 2], [-.3, 2.86][c >> 1], 0).multiplyScalar(K).applyQuaternion(q).add(o.position)); });
     parts.reset();
   }
@@ -220,6 +262,7 @@ export function makeGates(paint) {
     if (task.kind === 'prism') prism(task, st, g, spot, spots, parts);
     if (task.kind === 'window') windowFrame(task, st, g, parts);
     if (task.kind === 'camp') camp(task, st, g, parts);
+    if (window.GAME_RULES.LABS.includes(task.kind)) lab(task, st, g, parts);
     for (const [id, pts] of parts.frames || []) spots[id] = { pts };
     if (task.rep) decor(task.rep, st, g);
     if (task.kind === 'ice') task.options.forEach((c, i) => {
@@ -240,7 +283,7 @@ export function makeGates(paint) {
       });
       const open = mesh('eyes', 'flat', (f) => { for (const e of [-1, 1]) { f.oval([e * .2, 1.24, .42], [.13, .13, .07], 0x241a14, 0, 14); f.oval([e * .2 + .04, 1.29, .48], [.035, .035, .02], 0xffffff, 0, 8); } });
       const shut = mesh('lids', 'flat', (f) => { for (const e of [-1, 1]) f.stroke([[e * .2 - .15, 1.25, .45, .012], [e * .2, 1.17, .49, .022], [e * .2 + .15, 1.25, .45, .012]], 0x3a281c, { sides: 5 }); });
-      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; const ox = task.kind === 'sign' ? -4.9 : -4.3, os = task.kind === 'sign' ? st + 3 : st + len * .62; put(o, os, ox, 1.1); o.rotation.y = .5; perch.scale.set(1, .65, 1); g.add(put(perch, os, ox, 0), o); spots.owl = { p: o.position.clone().add(new Vector3(0, 1.1, 0)), w: 1.6, tall: 2.2 }; Object.assign(parts, { owl: o, open, shut });
+      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; const ox = task.kind === 'sign' ? -4.9 : task.kind === 'claim' ? -3.6 : -4.3, os = task.kind === 'sign' ? st + 3 : task.kind === 'claim' ? st + 2.6 : st + len * .62; put(o, os, ox, 1.1); o.rotation.y = .5; perch.scale.set(1, .65, 1); g.add(put(perch, os, ox, 0), o); spots.owl = { p: o.position.clone().add(new Vector3(0, 1.1, 0)), w: 1.6, tall: 2.2 }; Object.assign(parts, { owl: o, open, shut });
     }
     if (task.kind === 'sign') {
       const board = mesh('board', 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * 3.3, -.4, -.1, .15], [e * 3.3, 2, -.1, .12], [e * 3.3, 4.6, -.1, .1]], 0x8a6242, { sides: 9 }); });

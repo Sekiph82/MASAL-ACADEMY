@@ -128,6 +128,31 @@
       if (lamp) s += `<circle cx="${cx}" cy="${top + 38}" r="22" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;
       return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
+    if (R.LABS.includes(t.kind)) {
+      // Deney, iddia, yarış: eşyalar ay ışığında kendi renginde; fenerler yanınca sonuç görünür.
+      const settled = S.step === 'missed' || S.step === 'crossed', hh = Math.min(140, H * .42), y = bottom - 46;
+      s = `<rect width="${w}" height="${h}" fill="#141232"/><path d="M0 ${bottom - 26}Q${w / 2} ${bottom - 60} ${w} ${bottom - 26}V${h}H0z" fill="#26305a"/>`;
+      const lantern = (x, ly, c) => `<circle cx="${x}" cy="${ly}" r="18" fill="${paintOf(c)}" fill-opacity="${settled ? 1 : .6}" stroke="#f0c56a" stroke-width="5"/>`;
+      const thing = (kind, x, fill, i) => { const line = `fill="${fill}" stroke="#c9c2ee" stroke-width="3"`; return kind === 'cadir' ? `<path data-cover="${i}" d="M${x - hh * .62} ${y}L${x} ${y - hh}L${x + hh * .62} ${y}Z" ${line}/>` : kind === 'kazan' ? `<path data-cover="${i}" d="M${x - hh * .52} ${y - hh * .62}h${hh * 1.04}q0 ${hh * .7} ${-hh * .52} ${hh * .62}q${-hh * .52} 0 ${-hh * .52} ${-hh * .62}Z" ${line}/>` : `<path data-cover="${i}" d="M${x - hh * .56} ${y - hh * .56}h${hh * 1.12}l${-hh * .14} ${hh * .56}h${-hh * .84}Z" ${line}/>`; };
+      if (t.kind === 'claim') {
+        const { s: stone, l } = t.choice, shown = stone && settled && l ? R.nameOf(R.look(stone, l)) : stone, x = cx;
+        s += `<rect x="${x - hh * .8}" y="${y - 24}" width="${hh * 1.6}" height="28" rx="8" fill="#8a6242"/><rect data-cover="0" x="${x - hh * .6}" y="${y - 24 - hh * .8}" width="${hh * 1.2}" height="${hh * .8}" rx="${hh * .24}" fill="${!shown ? '#8f8c99' : shown === 'siyah' ? DIM : paintOf(shown)}" stroke="#c9c2ee" stroke-width="3"/>`;
+        if (l) s += lantern(x, y - hh * 1.25, l);
+        spots['obj-0'] = { x, y: y - hh / 2, w: hh * 1.8, h: hh };
+      } else {
+        const list = t.kind === 'test' ? [{ thing: t.thing, cover: t.a.c, lamp: t.a.l, d: t.a.d }, { thing: t.thing, cover: t.choice.c, lamp: t.choice.l, d: t.choice.d }] : t.pots;
+        const step = Math.min(view.width * (list.length === 2 ? .4 : .3), 340), heats = settled ? (t.kind === 'test' ? [R.warmth(t.a), R.warmth(t.choice)] : t.pots.map((p) => R.heat(p.cover, p.lamp))) : [];
+        list.forEach((v, i) => {
+          const x = cx + (i - (list.length - 1) / 2) * step - 20;
+          s += thing(v.thing, x, v.cover ? (settled && v.lamp ? (R.look(v.cover, v.lamp).some(Boolean) ? css(R.look(v.cover, v.lamp)) : DIM) : paintOf(v.cover)) : '#8f8c99', i);
+          if (v.lamp) s += lantern(x, v.d === 'uzak' ? y - hh * 1.6 : y - hh * 1.2, v.lamp);
+          const tx = x + hh * .7, at = (n) => y - 4 - (hh - 8) * R.mercury(n), heat = heats[i] || 0;
+          s += `<rect x="${tx}" y="${y - hh}" width="20" height="${hh}" rx="10" fill="#fff"/>${[0, 1, 2, 3].map((n) => `<path d="M${tx + 20} ${at(n)}h9" stroke="#d8d4ee" stroke-width="3"/>`).join('')}<rect data-heat="${i}" x="${tx + 4}" y="${at(heat)}" width="12" height="${y - 4 - at(heat)}" rx="6" fill="#e0342a"/>`;
+          spots['obj-' + i] = { x: x + hh * .1, y: y - hh / 2, w: hh * 1.6, h: hh };
+        });
+      }
+      return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
+    }
     if (t.kind === 'ice') { const am = t.options.map((o) => R.amount(o, t.lamp)), mx = Math.max(...am); t.options.forEach((c, i) => { const x = cx + (i - 1) * road * .36, a = road * .28, full = H * .5, b = night ? full * (1 - .85 * am[i] / mx) : full, y = bottom - 20 - b / 2; s += slab(x, y, a, b, '#bfe8fb') + slab(x, y - b / 2 + 14, a * 1.08, 40, col(c), 'stroke="#ffffff55"'); spots['cloth-' + c] = { x, y: bottom - 20 - full / 2, w: a, h: full }; }); }
     if (t.kind === 'sign') { const y = top + H * .5, a = signWide(view), b = Math.min(H * .55, 190), k = b / 190; t.rows.forEach((row, r) => { const mx = cx + (r ? 1 : -1) * a * .55; const done = own; s += slab(mx, y, a, b, done ? paintOf(t.picks[r]) : col('beyaz'), `data-sign="${r}"`); row.arrows.forEach((c, i) => { const d = i ? 1 : -1, x = mx + d * a * .04; s += `<path d="M${x} ${y - 16 * k}h${d * a * .22}v${-26 * k}l${d * a * .18} ${42 * k} ${d * -a * .18} ${42 * k}v${-26 * k}h${d * -a * .22}z" fill="${done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : paintOf(c)) : col(c)}" ${edge(done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : '') : col(c))} data-arrow="${r}-${i}"/>`; spots[`name-${r}-${i}`] = { x: mx + d * a * .25, y: y - b / 2 + 2, w: 90, h: 30, c }; }); spots[`name-${r}-t`] = { x: mx, y: y + b / 2 - 4, w: 90, h: 30, label: r + 1 }; }); }
     return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };

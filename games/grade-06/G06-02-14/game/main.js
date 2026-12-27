@@ -13,12 +13,13 @@
   const legal = () => new Set(api.legalActions().map((a) => a.id));
   const cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
   const lc = (c) => t('color.' + c), uc = (c) => { const s = lc(c); return s[0].toLocaleUpperCase('tr') + s.slice(1); };
+  const uc0 = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
 
   // ---- metinler
   // Amaç ve sonuç cümleleri say.js'tedir: sonuç o görevde olanlardan kurulur.
   const SAY = window.RENK_SAY(t), { why, words, list } = SAY;
   const card = (surface, lamp) => D.rays(surface, lamp, t(R.seen(surface, lamp) ? 'card.back' : 'card.none', { Surface: uc(surface), lamp: lc(lamp) }));
-  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null], window: [null, null], camp: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi']] };
+  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null], window: [null, null], camp: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi']], test: [['siyah', 'beyaz'], ['beyaz', 'beyaz']], claim: [['beyaz', 'kirmizi'], ['yesil', 'kirmizi']], race: [['siyah', 'beyaz'], ['siyah', 'kirmizi']] };
   function goal(S) {
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
     if (S.step === 'round') return t('goal.round');
@@ -48,7 +49,7 @@
     const column = document.body.classList.contains('side');
     // Vitrin ve kamp, sonuçta da seçim anındaki yerinde durur.
     if (dock && !column) lastBottom = dock.offsetTop - 22;
-    const still = ['window', 'camp'].includes(k.kind) && !dock && lastBottom;
+    const still = ['window', 'camp', ...R.LABS].includes(k.kind) && !dock && lastBottom;
     const view = { top: $('goal').offsetTop + $('goal').offsetHeight + 16, bottom: dock && !column ? dock.offsetTop - 22 : still || innerHeight - 24, width: side ? $('panel').offsetLeft - 8 : column && dock ? dock.offsetLeft - 8 : innerWidth };
     const p = D.plain(S, innerWidth, innerHeight, k.kind === 'rays' ? null : night, view, shown);
     $('plain').hidden = false; $('plain').innerHTML = p.svg; return p.spots;
@@ -272,6 +273,26 @@
     });
     if (k.items.filter((x) => !x.cover).length > 1) el(box, 'p', 'moves', t('camp.once'));
   }
+  const swatch = (c) => `<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="6" y="5" width="36" height="30" rx="10" fill="${D.paintOf(c)}" stroke="${c === 'siyah' ? '#8d83c8' : '#fff'}" stroke-width="3"/></svg>`;
+  const distIcon = (d) => `<svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="${d === 'yakin' ? 26 : 9}" cy="20" r="7" fill="#ffd35a"/><path d="M34 8h9v24h-9z" fill="#8d86a8" stroke="#fff" stroke-width="2"/></svg>`;
+  const fixedSet = (box, title, icon, name) => { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = icon; el(f, 'span', '', name); };
+  function drawLab(row, k) {
+    const box = el(row, 'div', 'bench lab');
+    if (k.kind === 'test') {
+      fixedSet(box, t('lab.a'), clothIcon(k.a.c) + lampIcon(k.a.l) + distIcon(k.a.d), t('lab.setup', { color: lc(k.a.c), lamp: lc(k.a.l), dist: t('lab.' + k.a.d) }));
+      pickSet(box, 'c', t('lab.b.c'), R.choices(k, 'c'), k.choice.c, clothIcon, uc, (c) => t('ui.cloth', { color: uc(c) }));
+      pickSet(box, 'l', t('lab.b.l'), R.choices(k, 'l'), k.choice.l, lampIcon, uc, (c) => t('chip.fener', { color: uc(c) }));
+      pickSet(box, 'd', t('lab.b.d'), R.DIST, k.choice.d, distIcon, (d) => uc0(t('lab.' + d)), (d) => t('lab.' + d));
+    } else if (k.kind === 'claim') {
+      const seenName = (c) => (c === 'siyah' ? uc0(t('lab.kara')) : uc(c));
+      pickSet(box, 's', t('lab.s'), R.choices(k, 's'), k.choice.s, swatch, uc, (c) => `${uc(c)} ${t('lab.s').toLocaleLowerCase('tr')}`);
+      pickSet(box, 'l', t('lab.l'), R.choices(k, 'l'), k.choice.l, lampIcon, uc, (c) => t('chip.fener', { color: uc(c) }));
+      pickSet(box, 'p', t('lab.p'), R.choices(k, 'p'), k.choice.p, swatch, seenName, seenName);
+    } else {
+      k.pots.forEach((v, i) => { const at = k.order.indexOf(i), label = t('lab.pot', { Thing: t('thing.' + v.thing), color: lc(v.cover), lamp: lc(v.lamp) }), b = btn(box, `pot-${i}`, undefined, 'pot' + (at >= 0 ? ' on' : '')); b.innerHTML = clothIcon(v.cover) + lampIcon(v.lamp); el(b, 'span', '', label); el(b, 'i', 'rank', at >= 0 ? `${at + 1}.` : ''); b.setAttribute('aria-pressed', String(at >= 0)); });
+      el(box, 'p', 'moves', k.order.length === k.pots.length ? t('lab.full') : k.order.length ? t('lab.order', { n: k.order.length + 1 }) : t('lab.first'));
+    }
+  }
   function drawRack(box) {
     el(box, 'strong', '', t('rack.title'));
     for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz']) { const b = el(box, 'button', 'take' + (hand === c ? ' on' : '')); b.type = 'button'; b.dataset.take = c; b.setAttribute('aria-pressed', String(hand === c)); b.innerHTML = lampIcon(c); el(b, 'span', '', uc(c)); }
@@ -299,6 +320,7 @@
       }
     } else if (k.kind === 'window') drawVitrine(row, k);
     else if (k.kind === 'camp') drawCamp(row, k);
+    else if (R.LABS.includes(k.kind)) drawLab(row, k);
     else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
@@ -313,7 +335,7 @@
     if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c ? card(...c) : k.intro === 'window' ? D.order(S.intro, ['lamp', 'stone', 'glass', 'eye'].map((x) => t('order.' + x))) : k.intro === 'prism' ? D.split('beyaz', S.intro ? ['mavi'] : [], t('card.split')) : ''); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result; let lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = k.kind === 'rays' ? r.got : r.surface;
-      if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
+      if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ claim: r.surface, path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
       if (!(r.ok && k.sneak) && !R.ROWS.includes(k.kind)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
       if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && !k.second && (k.owe || k.over)) el(b, 'p', 'gain', t(k.over ? 'ok.over' : 'ok.owe'));

@@ -21,8 +21,8 @@ import { buildDuo } from './hero.js';
 import { GAP, LANES, makeGates } from './gates.js';
 
 const R = window.GAME_RULES;
-const STATIONS = [[44, 98], [150, 184, 218, 252, 286, 320, 354, 388], [436, 486, 540, 596, 652, 702], [806, 842, 878, 914, 950, 986], [524, 560, 596, 632], [1010, 1046, 1082, 1118]];
-const START = [4, 118, 410, 778, 500, 990];
+const STATIONS = [[44, 98], [150, 184, 218, 252, 286, 320, 354, 388], [436, 486, 540, 596, 652, 702], [806, 842, 878, 914, 950, 986], [524, 560, 596, 632], [1010, 1046, 1082, 1118], [524, 560, 596, 632], [436, 486, 540, 596], [1010, 1046, 1082, 1118]];
+const START = [4, 118, 410, 778, 500, 990, 500, 410, 990];
 const COL = (c) => R.COLORS[c];
 const ease = (t) => t * t * (3 - 2 * t);
 
@@ -203,7 +203,8 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     g.fit = { z: best.z, lift: ((y0 + y1) / 2 - (top + bottom) / 2) / H, shift: ((x0 + x1) / 2 - right / 2) / W };
   }
   // Vitrin ve gece kampı: nesnenin bütünü başlık ile düğmelerin (sonuçta yan panelin) arasında, olabildiğince büyük durur.
-  const framed = (g) => !!(g && (g.task.kind === 'window' || g.task.kind === 'camp'));
+  const framed = (g) => !!(g && (g.task.kind === 'window' || g.task.kind === 'camp' || window.GAME_RULES.LABS.includes(g.task.kind)));
+  const lab = (g) => window.GAME_RULES.LABS.includes(g?.task.kind), nightly = (g) => g?.task.kind === 'camp' || lab(g); // ay ışığında seçilen geçitler
   function reframe(g, step) {
     const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, goal = document.getElementById('goal'), dock = document.getElementById('dock'), panel = document.getElementById('panel'), card = document.querySelector('#wish figure');
     const done = step === 'missed' || step === 'crossed' || step === 'report' || step === 'round', side = card ? card.offsetWidth + 18 : 0;
@@ -225,7 +226,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     gatePos.copy(g.fit.pos); gateQ.copy(g.fit.rot); liftTo = g.fit.lift; shiftTo = g.fit.shift;
   }
   // Pırıl'ın geçitte duracağı yer: tamamı ekranda, hiçbir taşın, örtünün, etiketin ve düğmenin üstünde değil.
-  const UI = { path: [220, 90], rays: [600, 250], clue: [930, 200], sign: [1000, 150], lamp: [720, 130], prism: [720, 130], ice: [330, 100], window: [900, 150], camp: [900, 150] };
+  const UI = { path: [220, 90], rays: [600, 250], clue: [930, 200], sign: [1000, 150], lamp: [720, 130], prism: [720, 130], ice: [330, 100], window: [900, 150], camp: [900, 150], test: [900, 150], claim: [900, 150], race: [900, 150] };
   const overlap = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
   function heroBox(s, x, k = 1) {
     const base = surface(s, x, V()), f = centre(s + 2.6, V()).sub(centre(s - 1.4, V())).setY(0).normalize(), r = V(-f.z, 0, f.x), box = [1e9, 1e9, -1e9, -1e9];
@@ -300,6 +301,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     if (gate && t.kind === 'window' && S.step === 'gate') gate.parts.see(window.GAME_RULES.lampOf(t), t.panes.map((_, i) => window.GAME_RULES.glassOf(t, i)), window.GAME_RULES.blind(t));
     // Kampta cevaptan önce de gecedir (ay ışığı): örtüler kendi renginde seçilir, ısı yalnız fener yanınca ölçülür.
     if (gate && t.kind === 'camp' && S.step === 'gate') { gate.parts.set(window.GAME_RULES.lampOf(t), t.items.map((_, i) => window.GAME_RULES.coverOf(t, i))); gate.parts.heat(null); moonlight(); }
+    if (gate && window.GAME_RULES.LABS.includes(t.kind) && S.step === 'gate') { gate.parts.lab(t, false); gate.parts.heat(null); moonlight(); }
     if (gate && t.kind === 'sign' && S.step === 'gate') gate.parts.boards.forEach((o) => { o.day.visible = true; o.lit.visible = false; });
     if (!gate || t.kind !== 'path') return;
     const r = S.result;
@@ -377,13 +379,13 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     plant(run.s, to, S.ti + S.li, api.runLamp); cone.visible = true;
     await new Promise((done) => { leg = { to, x: SIDE, done }; });
     viewTo = 1; clearFlowers();
-    if (gate.task.kind === 'prism') await dusk('beyaz', DUSK); else if (gate.task.kind === 'camp') { const from = U.night.value; moonlight(); await animate(.6, (t) => { U.night.value = lerp(from, MOON, ease(t)); }); } else await animate(.6, (t) => { U.night.value = RUN_NIGHT * (1 - ease(t)); });
+    if (gate.task.kind === 'prism') await dusk('beyaz', DUSK); else if (nightly(gate)) { const from = U.night.value; moonlight(); await animate(.6, (t) => { U.night.value = lerp(from, MOON, ease(t)); }); } else await animate(.6, (t) => { U.night.value = RUN_NIGHT * (1 - ease(t)); });
     await wait(.3);
   }
   // Prizma geçidi akşamdır: ışınlar okunur.
   const DUSK = .55, MOON = .74;
   function moonlight() { U.lampColor.value.set(.7, .76, 1); U.night.value = MOON; }
-  function day() { U.night.value = 0; gate?.parts.show?.(null); gate?.parts.reset?.(); if (gate?.task.kind === 'camp') moonlight(); if (gate?.task.kind === 'prism') { U.lampColor.value.set(1, 1, 1); U.night.value = DUSK; lit(gate.task, false); } if (gate) { gate.parts.boards?.forEach((o) => { o.day.visible = true; o.lit.visible = false; }); if (gate.parts.owl) { gate.parts.open.visible = false; gate.parts.shut.visible = true; } } }
+  function day() { U.night.value = 0; gate?.parts.show?.(null); gate?.parts.reset?.(); if (nightly(gate)) moonlight(); if (gate?.task.kind === 'prism') { U.lampColor.value.set(1, 1, 1); U.night.value = DUSK; lit(gate.task, false); } if (gate) { gate.parts.boards?.forEach((o) => { o.day.visible = true; o.lit.visible = false; }); if (gate.parts.owl) { gate.parts.open.visible = false; gate.parts.shut.visible = true; } } }
   const dusk = (lamp, to = 1) => { U.lampColor.value.set(...COL(lamp)); const from = U.night.value; return animate(.8, (t) => { U.night.value = lerp(from, to, ease(t)); }); };
   // Süzgeç geçidinde cam seçilince sahneye konur; ışık yakılınca prizmadan sonrası görünür.
   const lit = (t, on) => { const choose = t.mode === 'choose'; gate.parts.light(t.lamp || 'siyah', choose ? (t.choice && t.choice !== 'yok' ? [t.choice] : []) : t.filters, on, choose && t.choice === 'yok'); };
@@ -445,6 +447,8 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
       P.see(r.lamp, r.glasses); await dusk(r.lamp, .5); await wait(.9); if (r.ok) await hopTo(run.s, run.x);
     } else if (t.kind === 'camp') {
       P.set(r.lamp, r.covers); await dusk(r.lamp, .6); const n = r.covers.map((c) => R.heat(c, r.lamp)); await animate(1.4, (k) => P.heat(n.map((v) => v * ease(k)))); if (r.ok) await hopTo(run.s, run.x);
+    } else if (window.GAME_RULES.LABS.includes(t.kind)) {
+      P.lab(t, true); await dusk(r.lamp, .6); const v = P.values(t); await animate(1.4, (k) => P.heat(v.map((x) => x * ease(k)))); if (r.ok) await hopTo(run.s, run.x);
     } else if (t.kind === 'ice') {
       await dusk(t.lamp, t.lamp === 'beyaz' ? .72 : 1); const amounts = t.options.map((o) => R.amount(o, t.lamp)), max = Math.max(...amounts);
       await animate(1.9, (k) => P.ice.forEach((o, i) => { const melt = .05 + .87 * amounts[i] / max * ease(k); o.scale.set(1 + .06 * melt, 1 - melt, 1 + .06 * melt); o.userData.pool.scale.set(.01 + 1.1 * melt, 1, .01 + 1.1 * melt); }));
@@ -453,7 +457,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
   }
   async function back(S) { const n = U.night.value; show(S); const g = gate; await animate(.45, (t) => { U.night.value = n * (1 - t); }); day(); picks(S); g.parts.ice.forEach((o) => { if (g.task.kind === 'rays') o.visible = o.userData.c === 'taslak'; else { o.scale.set(1, 1, 1); o.userData.pool.scale.set(.01, 1, .01); } }); place(...spotFor(S)); }
   // Kayıttan dönüş, seviye değişimi, az hareket: hedefe doğrudan yerleş.
-  function settle(S) { clearFlowers(); show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (gate.task.kind === 'prism') lit(S.tasks[S.ti], true); else if (gate.task.kind === 'clue') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.show(S.tasks[S.ti].picks); } else if (gate.task.kind === 'window') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = .5; gate.parts.see(r.lamp, r.glasses); } else if (gate.task.kind === 'camp') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = .6; gate.parts.set(r.lamp, r.covers); gate.parts.heat(r.covers.map((c) => window.GAME_RULES.heat(c, r.lamp))); } else if (gate.task.kind === 'sign') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.boards.forEach((o, i) => o.light(S.tasks[S.ti].picks[i])); } else if (r?.lamp && gate.task.kind !== 'rays') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
+  function settle(S) { clearFlowers(); show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (gate.task.kind === 'prism') lit(S.tasks[S.ti], true); else if (gate.task.kind === 'clue') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.show(S.tasks[S.ti].picks); } else if (gate.task.kind === 'window') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = .5; gate.parts.see(r.lamp, r.glasses); } else if (gate.task.kind === 'camp') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = .6; gate.parts.set(r.lamp, r.covers); gate.parts.heat(r.covers.map((c) => window.GAME_RULES.heat(c, r.lamp))); } else if (lab(gate)) { U.lampColor.value.set(...COL(r.lamp)); U.night.value = .6; gate.parts.lab(S.tasks[S.ti], true); gate.parts.heat(gate.parts.values(S.tasks[S.ti])); } else if (gate.task.kind === 'sign') { U.lampColor.value.set(1, 1, 1); U.night.value = .72; gate.parts.boards.forEach((o, i) => o.light(S.tasks[S.ti].picks[i])); } else if (r?.lamp && gate.task.kind !== 'rays') { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
 
   // ---- görüş
   const boxes = new WeakMap(), heroArea = new Box3(), point = V();

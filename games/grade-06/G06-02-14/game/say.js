@@ -18,6 +18,9 @@
       }
       if (k.kind === 'window') return t('goal.window.' + k.mode);
       if (k.kind === 'camp') return t('goal.camp.' + (['noon', 'dress', 'which'].includes(k.mode) ? k.mode : 'lamp'), { lamp: k.lamp ? lc(k.lamp) : '' });
+      if (k.kind === 'test') return t('goal.test.' + k.ask, { thing: t('thing.' + k.thing).toLocaleLowerCase('tr') });
+      if (k.kind === 'claim') return t('goal.claim', { claim: t('claim.' + k.claim, { X: uc(k.x), x: lc(k.x) }) });
+      if (k.kind === 'race') return t('goal.race');
       if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
       if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
       if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
@@ -71,10 +74,28 @@
         return t('camp.line', { Thing: t('thing.' + item.thing), color: lc(cover), heat: t('heat.' + heat) }) + (!r.ok && heat !== item.want ? ' ' + t('camp.wanted.' + (k.mode === 'which' ? 'which' : 'want'), { want: t('heat.' + item.want) }) : '');
       }), t('camp.rule'), ...(r.ok ? [] : [next(r, k)])].join('\n');
     }
+    const setup = (v) => t('lab.setup', { color: lc(v.c), lamp: lc(v.l), dist: t('lab.' + v.d) });
+    function testLines(r) {
+      const diff = ['c', 'l', 'd'].filter((k) => r.a[k] !== r.b[k]), want = { ortu: 'c', fener: 'l', uzaklik: 'd' }[r.ask];
+      const lead = r.ok ? t('test.ok', { part: t('part.' + want) }) : diff.length > 1 ? t('test.many', { list: diff.map((k) => t('part.' + k)).join(t('ui.and')) }) : diff.includes(want) ? t('test.same') : t('test.none', { part: t('part.' + want) });
+      const h = (v) => t('heat.' + Math.ceil(R.warmth(v)));
+      return [t('test.a', { setup: setup(r.a), heat: h(r.a) }), t('test.b', { setup: setup(r.b), heat: h(r.b) }), lead].join('\n');
+    }
+    function claimLines(r, k) {
+      const seenNow = t('claim.seen', { Surface: uc(r.surface), lamp: lc(r.lamp), got: lc(r.got) });
+      return [seenNow, t(r.ok ? 'claim.ok' : !r.broke ? 'claim.holds' : 'claim.guess', { guess: lc(r.guess) })].join('\n');
+    }
+    function raceLines(r, k) {
+      const rows = R.ranking(k).map((i, n) => { const v = k.pots[i]; return t('race.line', { n: n + 1, Thing: t('thing.' + v.thing), color: lc(v.cover), lamp: lc(v.lamp), heat: t('heat.' + R.heat(v.cover, v.lamp)) }); });
+      return [...rows, t(r.ok ? 'race.ok' : 'race.next')].join('\n');
+    }
     function why(S) {
       const r = S.result, k = S.tasks[S.ti], w = words(r, k);
       if (k.kind === 'window') return windowLines(r, k);
       if (k.kind === 'camp') return campLines(r, k);
+      if (k.kind === 'test') return testLines(r);
+      if (k.kind === 'claim') return claimLines(r, k);
+      if (k.kind === 'race') return raceLines(r, k);
       if (k.kind === 'sign') {
         // Her okun başına gelen nedeniyle söylenir; yanlışta ardından tabelanın istediği yazar.
         const line = (row, i, lamp) => t('ok.sign.row', { n: i + 1, lamp: lc(lamp), list: row.arrows.map((a) => t('ok.sign.' + R.signSeen(a, lamp), { a: lc(a), A: uc(a) })).join(' ') });
