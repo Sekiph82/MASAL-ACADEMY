@@ -550,12 +550,12 @@
         h('img', { src: `assets/${sock ? 'sock' : 'run1'}.webp`, alt: '' }), h('img', { class: 'who', src: `assets/${task.cust}.webp`, alt: '' })),
         h('figcaption', {}, t(`skill.${task.skill}`)));
     };
-    const gallery = (keys) => h('div', { class: 'gallery' }, ...keys.map(tile));
+    const gallery = (keys) => h('div', { class: keys.length > 8 ? 'gallery many' : 'gallery' }, ...keys.map(tile));
     let box;
     if (s.done) {
       const again = h('button', { type: 'button', id: 'again' }, t('ui.restart'));
       press(again, () => { const snap = K.api.snapshot(); R.restart(snap); taskSig = ''; wsTask = ''; K.api.restore(snap); flush(); render(); save(); });
-      box = h('div', {}, h('h2', {}, t('ui.done')), h('p', {}, t('ui.doneText')), gallery(R.LEVELS.flatMap((l) => l.tasks)), h('div', { class: 'row' }, again));
+      box = h('div', {}, h('h2', {}, t('ui.done')), h('p', {}, t('ui.doneText')), gallery(R.LEVELS.flatMap((l) => l.tasks).filter((k, i, all) => all.findIndex((x) => R.T(x).skill === R.T(k).skill) === i)) /* her oyun türünden bir örnek: kaydırmadan sığar */, h('div', { class: 'row' }, again));
     } else {
       const lv = R.LEVELS[s.li], clean = s.tally.independent === s.tally.total;
       box = h('div', {}, h('h2', {}, t('end.title', { title: t(lv.title) })), h('p', {}, t(clean ? 'end.clean' : 'end.guided')), gallery(s.queue));

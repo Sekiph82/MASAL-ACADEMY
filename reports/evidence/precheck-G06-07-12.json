@@ -1,8 +1,8 @@
 {
   "gameId": "G06-07-12",
-  "date": "2026-12-27T00:37:40.979Z",
+  "date": "2026-12-27T02:21:20.634Z",
   "seed": 1,
-  "runtimeMs": 66458,
+  "runtimeMs": 43821,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 322,
+    "steps": 319,
     "finished": "won",
     "notes": []
   },
@@ -88,7 +88,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 102,
+        "groups": 96,
         "skipped": 23,
         "skippedSample": [
           "G06-07-12-L01:sel-hat_tap/sel-hat_star/sel-hat_star.0/sel-hat_star.1=0,0,27,14",
@@ -97,9 +97,9 @@
           "G06-07-12-L06:sel-hat_tap/sel-hat_tap.0/sel-hat_tap.0.0/sel-hat_always=0,0,17,0",
           "G06-07-12-L06:sel-hat_star/sel-hat_star.0/sel-hat_star.1/sel-hat_star.2/sel-hat_always=0,41,28,14,0"
         ],
-        "measured": 28,
-        "longestRate": 0,
-        "shortestRate": 0.143,
+        "measured": 25,
+        "longestRate": 0.04,
+        "shortestRate": 0.08,
         "contentQa": null
       }
     },

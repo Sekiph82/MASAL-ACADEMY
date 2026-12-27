@@ -145,7 +145,9 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 /* kart */
 #card{position:absolute;inset:0;overflow:auto;background:linear-gradient(rgba(34,19,46,.35),rgba(34,19,46,.55)),#22132e url(assets/studio.webp) center/cover;display:flex;z-index:80}
 #card .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}
+@media (max-height:700px){#card>div{padding:10px 14px}#card h2{font-size:22px}#card p{font-size:15px;margin-bottom:8px}#card .gallery{gap:5px;margin-bottom:8px}#card .many .shot{height:36px}#card .many .shot img{width:24px;height:24px}}
 #card .tile{margin:0;width:120px}
+#card .many .tile{width:82px}#card .many .shot{height:44px}#card .many .shot img{width:30px;height:30px}#card .many figcaption{font-size:11px}
 #card .shot{position:relative;height:72px;border:3px solid var(--ink);border-radius:12px;background-size:cover;background-position:center bottom;overflow:hidden}
 #card .shot img{position:absolute;bottom:2px;left:8px;width:44px;height:44px;object-fit:contain}
 #card .shot img.who{left:auto;right:4px;width:38px;height:38px}
