@@ -1,20 +1,20 @@
 # Seviye planı — G06-07-01
 
 ## Sayı: dürüst durum
-- **Şimdi oynanabilir: 8 iş** (L01): 7 kurma işi ve 1 fuar işi (10 örnek sınıflandırma + 5 ziyaretçi). Tekrar görevi yapılmadı (0).
-- **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 8 farklı görev yazılı; 56 farklı ve 116 tekrar yalnız plandır.
+- **Şimdi oynanabilir: 9 iş** (L01): 7 kurma, 1 onarım ve 1 fuar işi (11 örnek kullanım alanına göre, 6'sı ayrıca teknoloji türüne göre; 5 ziyaretçi). Tekrar görevi yapılmadı (0).
+- **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 9 farklı görev yazılı; 55 farklı ve 116 tekrar yalnız plandır.
 - Önceki 110 farklı sayısı şişkindi: aynı kurma kararı başka nesneyle yeniden sayılmıştı. Bağımsız erken inceleme 50–70 farklı görev öngördü; 64 bu aralıktadır.
 - **MEB yuvası boş** (0 soru): yayımlanmış soru bulunamadı; uydurulmadı.
 
 ## Farklı görev türleri
-Kur (ihtiyaçtan cihaz; var) · Sınıfla (teknoloji türü, kullanım alanı; fuarda ve alan standında var) · Onar (hazır gelen yanlış cihazda bozuk parçayı bul; yok) · İki müşteri (aynı cihaz hangisine uyar, neden; yok) · Bütçe (sınırlı parça puanıyla gereksizi çıkar; yok). Her yeni tür önce bir dilimde oynanıp sınanmadan sayılmaz.
+Kur (ihtiyaçtan cihaz; var) · Sınıfla (teknoloji türü, kullanım alanı; fuarda ve alan standında var) · Onar (hazır gelen yanlış cihazda tek parçayı değiştir; 1 görev: T9) · İki müşteri (aynı cihaz hangisine uyar, neden; yok) · Bütçe (sınırlı parça puanıyla gereksizi çıkar; yok). İki müşteri ve Bütçe yapılıp sınanmadan 64 güvence değildir; yalnız Kur ve Sınıfla ile inceleme 35–45 görev öngördü. Her yeni tür önce bir dilimde oynanıp sınanmadan sayılmaz.
 
 ## Tekrar kuralı
 Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art arda** gelir; **her çocuk hepsini çözer, atlama yoktur**. Her tekrar aynı beceriyi yeni sayı, nesne ya da durumla çalıştırır, doğru cevabın yeri değişir, yardım azalır; aynı soru tekrarlanmaz. Ustalık yardımsız çözmektir. Kazanılmış seviye sonraki seviyelere dağıtılmaz (çocuk ancak kendi isteğiyle ya da bir değerlendirme hatasından sonra döner). Tekrar farklı görev sayısına eklenmez.
 
 | Seviye | Farklı görev | Tekrar görevi | Toplam |
 |---|---|---|---|
-| L01 | 8 | 12 | 20 |
+| L01 | 9 | 12 | 21 |
 | L02 | 6 | 11 | 17 |
 | L03 | 6 | 11 | 17 |
 | L04 | 5 | 9 | 14 |
@@ -25,7 +25,7 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 | L09 | 4 | 8 | 12 |
 | L10 | 5 | 10 | 15 |
 | L11 | 5 | 8 | 13 |
-| L12 | 5 | 8 | 13 |
+| L12 | 4 | 8 | 12 |
 | **Toplam** | **64** | **116** | **180** |
 
 ## L01 İlk buluşlar (yazılmış ve oynanabilir)
@@ -38,7 +38,8 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 | T5 Dolu Kutu Habercisi | bağımsız | fazla güç israftır; gölge, priz, menzil | yapay zekâ pili bitirir (E_PIL → L04) |
 | T6 Müze Gözlüğü | bağımsız | artırılmış ile sanal gerçeklik ayrımı | sanal başlık salonu kapatır (E_VR → L08) |
 | T7 İz Tasması | yeni durum | konum, güneş, internet, bulut birlikte | kart kasabadan görülmez (E_HAFIZA → L06) |
-| T8 Buluş Fuarı | yeni durum | örnekleri teknolojisine göre standlara dizme; ihtiyaç → yapılan iş | yanlış stand ya da yanlış buluş (E_KAVRAM → L10) |
+| T9 Gece Lambası | yeni durum (onarım) | belirtiden suçlu parçayı bul; tek parça değişir | suçsuz parça değişir, belirti sürer (E_ALGI → L02) |
+| T8 Buluş Fuarı | yeni durum | örnekleri önce kullanım alanına, sonra teknoloji türüne göre standlara dizme; ihtiyaç → yapılan iş | yanlış stand ya da yanlış buluş (E_KAVRAM → L10) |
 
 ## L02 Algıla: doğru şeyi ölç (rehberli→yarı yardımlı, 6 farklı + 11 tekrar; planlandı, yazılmadı)
 
@@ -121,9 +122,8 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 - Okul servisi iniş uyarısı
 - Orman yangını gözcüsü
 
-## L12 Yeni durum: bozuk cihazı onar, iki derdi birleştir (transfer, 5 farklı + 8 tekrar; planlandı, yazılmadı)
+## L12 Yeni durum: bozuk cihazı onar, iki derdi birleştir (transfer, 4 farklı + 8 tekrar; planlandı, yazılmadı)
 
-- Sulayıcı hep suluyor: hangi parça yanlış
 - Düşme habercisi yazın susuyor
 - Tasmadan mesaj gelmiyor
 - Kamera şikâyeti: aynı işi kamerasız yap

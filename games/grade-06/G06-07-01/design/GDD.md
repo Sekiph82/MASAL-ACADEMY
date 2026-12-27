@@ -21,7 +21,8 @@ Onarım ve buluş atölyesi. Sen atölyenin mucidisin; Nermin Teyze, Rıza Dede'
 3. "Dünyada dene": cihaz takıldığı gibi davranır; olay olay izlenir (pompa su verir, mesaj gider ya da yolda kalır, pil gece biter).
 4. Yanlışsa sahne ve tek cümlelik neden gösterilir; parça değiştirilmeden yeniden denenemez.
 5. Teslim: cihazı Buluş Fuarı'nda kullanım alanının standına götür (b, c), alanın gerekçesini ve yeni kavramın adını öğren (a).
-6. Bölüm sonu (sınıflandırma): on gerçek örneği beş teknoloji standına diz (giyilebilir, artırılmış, sanal, yapay zekâ, bulut; biri iki standa da girer). Yanlışlar nedeniyle tepsiye döner. Sonra ziyaretçilere, cihazın yaptığı işe bakarak uygun buluşu ver; kartlarda parça adı yok.
+6. Onarım (T9): hazır kurulmuş bir cihaz yanlış çalışır; belirti izlenir, yalnız bir parça değiştirilir.
+7. Bölüm sonu (sınıflandırma): önce on bir örneği beş kullanım alanı standına diz (sağlık, eğitim, sanayi, eğlence, iletişim; BTY.6.1.1 c), sonra altısını teknoloji türüne göre (a, b). Her yanlış kart nedenini kendi üstünde taşıyarak tepsiye döner. Sonra ziyaretçilere, cihazın yaptığı işe bakarak uygun buluşu ver; kartlarda parça adı yok.
 
 ## Modüller
 Gövde (sabit kutu, bileklik, saydam gözlük, kapalı başlık, tasma) · Algılayıcı (nem, ısı, ışık, mesafe, sarsıntı, mikrofon, kamera, konum) · Beyin (basit kural, yapay zekâ) · Güç (küçük/büyük pil, güneş, priz) · Bağlantı (yok, kısa mesafe, internet) · Hafıza (yok, kart, bulut) · Çıktı (pompa, lamba, hoparlör, mesaj, ekran, artırılmış görüntü, sanal dünya).
