@@ -134,9 +134,10 @@ try {
   for (const round of ['area', 'kind']) {
     const list = await page.evaluate((r) => window.GAME_RULES.cards(r).map((x) => ({ id: x.id, ok: x[r] })), round);
     const wrong = round === 'area' ? 'saglik' : 'giyilebilir';
+    // Üç kart bilerek yanlış standa: nedenleri kartta okunur.
+    const astray = list.filter((x) => !x.ok.includes(wrong)).slice(0, 3).map((x) => x.id);
     for (const [i, x] of list.entries()) {
-      // İlk turda üç kart bilerek yanlış standa: nedenleri kartta okunur.
-      const at = i < 3 && !x.ok.includes(wrong) ? wrong : x.ok[0];
+      const at = astray.includes(x.id) ? wrong : x.ok[0];
       if (i === 0) await dragTo(`[data-ga-action="pick-${x.id}"]`, `.kind[data-kind="${at}"]`);
       else { await tap('pick-' + x.id); await tap('stand-' + at); }
     }
