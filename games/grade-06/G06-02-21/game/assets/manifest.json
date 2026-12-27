@@ -159,6 +159,30 @@
         "sha256": "983f992c4c86e98ef701d71256d524c068826a8eb9cfb59c6b8f9239813d9248",
         "at": "2026-12-26"
       }
+    },
+    {
+      "path": "street2-night.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/street2-night.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "4e7097d6601fbc5f05cfb6d5b40a0d8319e5a16d71273c9ae1fbef9591efbd30",
+        "at": "2026-12-26"
+      }
+    },
+    {
+      "path": "street2-lit.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/street2-lit.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "43c6afe8d53e064dde5d16e9f1140a73d8c950aa3c17fd1b6d0c3aa8b623e72c",
+        "at": "2026-12-26"
+      }
     }
   ]
 }

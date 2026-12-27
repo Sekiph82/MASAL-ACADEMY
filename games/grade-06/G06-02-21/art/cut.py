@@ -42,8 +42,12 @@ Image.open(D / 'street.png').convert('RGB').resize((1280, 854)).save(OUT / 'stre
 for n in ['night', 'lit']:
     Image.open(D / f'town2-{n}.png').convert('RGB').crop((0, 400, 1536, 860)).save(OUT / f'town-{n}.webp', quality=80, method=6)
 
+# İkinci sokak (antikacı, direkler, büfe): aynı çizimin gece ve ışıklı hali.
+for n in ['night', 'lit']:
+    Image.open(D / f'street2-{n}.png').convert('RGB').crop((0, 440, 1536, 900)).save(OUT / f'street2-{n}.webp', quality=80, method=6)
+
 manifest = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8'))
 manifest['assets'] = [a for a in manifest['assets'] if a['path'].startswith('style-flat-vector/')]
-for n, src in [('bedroom', 'scenes'), ('theatre', 'scenes'), ('bakery', 'scenes'), ('boat', 'scenes'), ('bench', 'bench'), ('cast', 'cast2'), ('cast3', 'cast3'), ('street', 'street'), ('town-night', 'town2-night'), ('town-lit', 'town2-lit')]:
+for n, src in [('bedroom', 'scenes'), ('theatre', 'scenes'), ('bakery', 'scenes'), ('boat', 'scenes'), ('bench', 'bench'), ('cast', 'cast2'), ('cast3', 'cast3'), ('street', 'street'), ('town-night', 'town2-night'), ('town-lit', 'town2-lit'), ('street2-night', 'street2-night'), ('street2-lit', 'street2-lit')]:
     manifest['assets'].append({'path': f'{n}.webp', 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / f'{n}.webp').read_bytes()).hexdigest(), 'at': '2026-12-26'}})
 (OUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

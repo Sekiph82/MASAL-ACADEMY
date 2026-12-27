@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "street2-night.png",
+   "prompt": "Draw a second night street of the same town, in exactly the same illustration style, camera, horizon line, palette, building scale and night sky as the reference image. Wide side view. Three clearly separate places from left to right, each taking about one third of the width, all with every lamp switched OFF (dark windows): LEFT a small curiosity shop with a big display window in which stands one closed wooden box with a brass lid; MIDDLE an open stretch of pavement with a low fence, a tree and three tall identical old street lamp posts in a row, their lanterns dark; RIGHT a tiny music kiosk with a striped awning, a large old-fashioned radio with a horn speaker on its counter and a small bench beside it. Keep all objects in the lower half of the picture, on the same ground line as the reference. No people, no animals, no text, no letters, no numbers, no signs, no musical note symbols, no logos, no watermark.",
+   "references": [
+    "games/grade-06/G06-02-21/art/drafts/town2-night.png"
+   ]
+  }
+ ]
+}

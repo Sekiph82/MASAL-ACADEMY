@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-21/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "street2-lit.png",
+   "prompt": "Edit the reference image. Keep EXACTLY the same composition, camera, size, every building, object and position, pixel for pixel; change only the lighting: now every lamp is switched on with a warm golden glow (the curiosity shop window lights the wooden box, all three street lanterns glow and cast pools of light on the pavement, the music kiosk is lit under its awning). The sky, moon and stars stay the same night blue. No people, no animals, no text, no letters, no numbers, no signs, no musical note symbols, no logos, no watermark.",
+   "references": [
+    "games/grade-06/G06-02-21/art/drafts/street2-night.png"
+   ]
+  }
+ ]
+}
