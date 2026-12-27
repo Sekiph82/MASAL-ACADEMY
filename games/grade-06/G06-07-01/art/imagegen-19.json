@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props3.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 3 columns and 1 row, one object per cell, straight front view. (1) a small garden greenhouse: white painted frame with a pitched roof and glazing bars, the panes completely empty so that the flat magenta shows through every pane, no glass reflections, no plants, wide open front; (2) a plain straight upright wooden post, square timber, with a small stone foot; (3) a plain cream stone museum pedestal with a flat top. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, not cropped, wide magenta margin around it so objects never touch each other or the edges, no ground shadow, no people, no animals. No text, no letters, no numbers, no logos, no watermark, no brand. Every object is small inside its cell: no part may come closer than 80 pixels to the image border, including the greenhouse roof and base.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props1.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 3 columns and 2 rows, one object per cell, straight front view slightly from above. Row 1: the same long wooden animal drinking trough on short legs three times at identical size and angle: (1) completely empty and dry, (2) half filled with clear blue water, (3) filled to the brim with clear blue water. Row 2: (4) a red country post box on a wooden post, flap closed, empty; (5) the identical post box with a white envelope sticking out of the slot and its little flag raised; (6) a wooden beehive with a small pitched roof and an entrance slot. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, not cropped, wide magenta margin around it so objects never touch each other or the edges, no ground shadow, no people, no animals. No text, no letters, no numbers, no logos, no watermark, no brand.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png"
+   ]
+  }
+ ]
+}

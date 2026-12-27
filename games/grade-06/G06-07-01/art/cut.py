@@ -10,6 +10,9 @@ OUT = R.parent / 'game/assets'
 D = R / 'drafts'
 NAMES = {
     'cast1': ['basil', 'basil-dry', 'basil-wet', 'nermin', 'dede', 'dede-sit', 'dede-fall', 'elif', 'sevda', 'sevda-walk', 'cemal', 'efe'],
+    'props1': ['prop-trough-empty', 'prop-trough-half', 'prop-trough-full', 'prop-post', 'prop-post-has', 'prop-hive'],
+    'props2': ['prop-cradle', 'prop-washer', 'prop-door-shut', 'prop-door-open', 'prop-shelf', 'prop-shelter'],
+    'props3': ['prop-glass', 'prop-pole', 'prop-pedestal'],
     'stalls': ['stall-saglik', 'stall-egitim', 'stall-uretim', 'stall-ulasim', 'stall-iletisim', 'stall-eglence'],
     'emblems': ['em-saglik', 'em-egitim', 'em-uretim', 'em-eglence', 'em-iletisim', 'em-giyilebilir', 'em-artirilmis', 'em-sanal', 'em-yz', 'em-bulut'],
     'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
@@ -17,7 +20,7 @@ NAMES = {
 entries, sizes = [], {}
 
 def add(path, src, note=None):
-    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-26'}}
+    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-27' if src.startswith('props') else '2026-12-26'}}
     entries.append(e)
 
 for sheet, names in NAMES.items():
@@ -29,7 +32,7 @@ for sheet, names in NAMES.items():
     spill = np.clip(key, 0, None) * (alpha < 255)
     rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
     lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
-    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2)}.get(sheet, (4, 3))
+    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2), 'props1': (3, 2), 'props2': (3, 2), 'props3': (3, 1)}.get(sheet, (4, 3))
     H, W = alpha.shape
     cells = {}
     for i, sl in enumerate(ndimage.find_objects(lab), 1):

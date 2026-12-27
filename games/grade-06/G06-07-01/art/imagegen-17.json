@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props2.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 3 columns and 2 rows, one object per cell, straight front view. Row 1: (1) a wooden baby cradle on rockers with a soft cream blanket and pillow, a sleeping baby barely visible is NOT wanted, the cradle has no child in it; (2) a white front loading washing machine with a round glass door; (3) a closed wooden house door in its door frame. Row 2: (4) the identical door and frame standing open, door leaf swung inward, dim warm dark interior seen through the doorway; (5) a wooden wall shelf: a thick shelf board seen slightly from above on a flat wooden back panel that hangs on a wall, two solid triangular brackets under the board, the top of the board empty and wide; (6) a small outdoor wooden shelter box with a pitched roof and open front, flat wide empty floor, much wider than tall, no post under it. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, not cropped, wide magenta margin around it so objects never touch each other or the edges, no ground shadow, no people, no animals. No text, no letters, no numbers, no logos, no watermark, no brand.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png"
+   ]
+  }
+ ]
+}

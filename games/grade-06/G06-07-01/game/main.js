@@ -136,30 +136,39 @@ const CAST = {
   S2: { dev: [12, 36, 15], lamp: [40, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 60]] } },
   S3: { dev: [42, 30, 14], lamp: [58, 58], base: [['p', 'coop', 70, 6]], ev: { sunnycool: ['sun'], hotnoon: ['sun', 'heat'], hens: [['s', 'hens', 62, 44]], hotcloud: ['dusk dim', 'heat'] } },
   C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 70, 6]], open: [['p', 'gate', 70, 6]], open2: [['p', 'gate', 70, 6]] } },
-  C2: { dev: [44, 34, 14], lamp: [58, 66], base: [['a', 'elif', 16, 4, 58]], ev: { nobody: [['p', 'door', 74, 8]], guest: [['p', 'door', 74, 8], ['a', 'hatice', 74, 8, 48]], guest2: [['p', 'door', 74, 8], ['a', 'guide', 74, 8, 52]] } },
+  C2: { dev: [50, 54, 14], lamp: [58, 66], base: [['a', 'elif', 16, 4, 58]], ev: { nobody: [], guest: [['a', 'hatice', 74, 8, 48]], guest2: [['a', 'guide', 74, 8, 52]] } },
   C3: { dev: [46, 34, 14], lamp: [34, 66], base: [['a', 'bench', 26, 4, 22]], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
   D1: { dev: [13, 34, 15], lamp: [30, 56], base: [['p', 'line', 74, 36]], ev: { cat: [['a', 'cat', 56, 8, 22]], cow: [['a', 'cow', 56, 8, 46]], wash: [['p', 'wind', 58, 50]], cow2: [['a', 'cow', 42, 8, 46]] } },
-  D2: { dev: [46, 40, 14], lamp: [30, 66], base: [['p', 'stairs', 72, 4]], ev: { nobody: ['dusk dim'], step: ['dusk dim', ['a', 'efe', 54, 4, 56]], radio: ['dusk dim', ['p', 'radio', 30, 6], ['s', 'tune', 30, 26]], step2: ['dusk dim', ['a', 'dede', 54, 4, 56]] } },
-  D3: { dev: [44, 36, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 12, 58]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
-  A1: { dev: [46, 34, 14], lamp: [34, 62], base: [['a', 'dede-sit', 18, 4, 52], ['p', 'door', 74, 8]], ev: { nobody: ['dusk dim'], guest: ['dusk dim', ['a', 'nermin', 74, 8, 52]], rain: ['dusk dim', 'rain'], guest2: ['dusk dim', ['a', 'efe', 74, 8, 46]] } },
+  D2: { dev: [50, 54, 14], lamp: [30, 66], base: [['p', 'stairs', 72, 4]], ev: { nobody: ['dusk dim'], step: ['dusk dim', ['a', 'efe', 68, 4, 56]], radio: ['dusk dim', ['p', 'radio', 30, 6], ['s', 'tune', 30, 26]], step2: ['dusk dim', ['a', 'dede', 68, 4, 56]] } },
+  D3: { dev: [50, 54, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 12, 58]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
+  A1: { dev: [50, 54, 14], lamp: [34, 62], base: [['a', 'dede-sit', 18, 4, 52], ], ev: { nobody: ['dusk dim'], guest: ['dusk dim', ['a', 'nermin', 74, 8, 52]], rain: ['dusk dim', 'rain'], guest2: ['dusk dim', ['a', 'efe', 74, 8, 46]] } },
   A2: { dev: [34, 8, 20], lamp: [70, 62], base: [['a', 'sevda', 80, 5, 54]], ev: { hotwet: ['sun', ['a', 'basil', 55, 9, 44]], cooldry: [['a', 'basil-dry', 55, 9, 44]], rain: ['rain', ['a', 'basil', 55, 9, 44]], hotdry: ['sun', ['a', 'basil-dry', 55, 9, 44]] }, idle: [['a', 'basil', 55, 9, 44]] },
   A3: { dev: [31, 24, 13], lamp: [66, 66], sign: [87, 26], base: [['a', 'skeleton', 62, 30, 46], ['a', 'guide', 15, 4, 40]], ev: { empty: [], near: [['a', 'efe', 48, 3, 42]], cough: [['a', 'cemal', 68, 4, 36], ['s', 'cough', 62, 44]], near2: [['a', 'efe', 46, 3, 42], ['a', 'sevda', 68, 3, 44]] } },
-  S4: { dev: [42, 40, 13], lamp: [58, 66], base: [['p', 'cradle', 70, 6]], ev: { quiet: [], cry: [['s', 'cry', 72, 34]], warm: ['heat'], cry2: [['s', 'cry', 72, 34]] } },
+  S4: { dev: [50, 54, 13], lamp: [58, 66], base: [['p', 'cradle', 70, 6]], ev: { quiet: [], cry: [['s', 'cry', 72, 34]], warm: ['heat'], cry2: [['s', 'cry', 72, 34]] } },
   C4: { dev: [40, 26, 14], lamp: [30, 56], base: [], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
-  D4: { dev: [44, 40, 13], lamp: [58, 66], base: [['p', 'washer', 72, 6]], ev: { dry: [['p', 'radio', 22, 8]], flood: [['p', 'puddle', 66, 4]], steam: ['heat'], flood2: [['p', 'puddle', 66, 4]] } },
-  A4: { dev: [46, 40, 13], lamp: [34, 66], base: [['a', 'sevda', 18, 4, 56], ['p', 'door', 76, 8]], ev: { nobody: [], guest: [['a', 'nermin', 76, 8, 52]], radio: [['p', 'radio', 34, 8], ['s', 'tune2', 30, 24]], guest2: [['a', 'guide', 76, 8, 44]] } },
+  D4: { dev: [50, 54, 13], lamp: [58, 66], base: [['p', 'washer', 72, 6]], ev: { dry: [['p', 'radio', 22, 8]], flood: [['p', 'puddle', 66, 4]], steam: ['heat'], flood2: [['p', 'puddle', 66, 4]] } },
+  A4: { dev: [50, 54, 13], lamp: [34, 66], base: [['a', 'sevda', 18, 4, 56], ], ev: { nobody: [], guest: [['a', 'nermin', 76, 8, 52]], radio: [['p', 'radio', 34, 8], ['s', 'tune2', 30, 24]], guest2: [['a', 'guide', 76, 8, 44]] } },
   P4: { dev: [30, 40, 14], lamp: [72, 56], base: [['p', 'hive', 56, 8]], ev: { mild: [], hot: ['sun', 'heat'], visit: [['a', 'cow', 80, 6, 26]], hot2: ['sun', 'heat'] } },
-  P1: { dev: [30, 40, 14], lamp: [70, 60], base: [['a', 'cow', 78, 6, 34]], ev: { full: ['sun', ['p', 'trough full', 48, 6]], low: ['sun', ['p', 'trough low', 48, 6]], full2: ['rain', ['p', 'trough full', 48, 6]], low2: ['sun', ['p', 'trough low', 48, 6]] }, idle: [['p', 'trough full', 48, 6]] },
+  P1: { dev: [30, 40, 14], lamp: [70, 60], base: [['a', 'cow', 78, 6, 34]], ev: { full: ['sun', ['p', 'trough full', 48, 6]], low: ['sun', ['p', 'trough low', 48, 6]], full2: ['rain', ['p', 'trough full', 48, 6]], low2: ['sun', ['p', 'trough dry', 48, 6]] }, idle: [['p', 'trough full', 48, 6]] },
   P2: { dev: [20, 36, 14], lamp: [70, 62], base: [['p', 'glass', 68, 8], ['a', 'basil', 68, 14, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
   P3: { dev: [28, 34, 14], lamp: [70, 62], base: [['a', 'sevda', 76, 5, 52]], ev: { none: [['p', 'post', 48, 6]], letter: [['p', 'post has', 48, 6]], none2: ['sun', ['p', 'post', 48, 6]], letter2: [['p', 'post has', 48, 6]] }, idle: [['p', 'post', 48, 6]] },
 };
 // Gerçek bir lamba: kol, başlık, ampul; yalnız cihaz yaktıysa ışır.
 const LAMP = '<svg viewBox="0 0 100 100"><path d="M46 4h8v26h-8z" fill="#5a4632"/><path d="M24 62q0-34 26-34t26 34z" fill="#d9a441" stroke="#5a4632" stroke-width="4"/><ellipse class="bulb" cx="50" cy="68" rx="14" ry="12"/></svg>';
 const lamp = (x, b, on) => h('div', { class: `lamp ${on ? 'on' : ''}`, style: `left:${x}%;bottom:${b}%`, html: LAMP });
+const PROP = { door: 'door-open', 'door shut': 'door-shut', 'trough full': 'trough-full', 'trough low': 'trough-half', 'trough dry': 'trough-empty', post: 'post', 'post has': 'post-has', hive: 'hive', glass: 'glass', cradle: 'cradle', washer: 'washer' };
 function extra([kind, a, x, b, height]) {
   if (kind === 'a') return actor(a, x, b, height);
   if (kind === 's') return at(x, b, 'say', t(`say.x.${a}`));
-  return at(x, b, `prop ${a}`, h('i', {}));
+  return at(x, b, `prop ${a}`, PROP[a] ? img(`prop-${PROP[a]}`, '') : h('i', {}));
+}
+// Cihazı taşıyan boyalı parça: dışarıda direk üstünde küçük çatılı kutu, içeride duvara asılı raf, müzede kaide.
+const part3 = (name, cls, style) => img(name, `stand ${cls}`, { style });
+function holder(q, [x, y, w]) {
+  const top = y + 1.5;
+  if (q.scene === 'museum') return [part3('prop-pedestal', 'pedestal', `left:${x}%;width:${w * .85}%;height:${top - 3.5}%`)];
+  if (q.scene === 'home') return [part3('prop-shelf', 'shelf', `left:${x}%;bottom:${top}%;width:${w * 1.55}%`)];
+  return [part3('prop-pole', 'pole-post', `left:${x}%;height:${y - 5}%`), part3('prop-shelter', 'shelter', `left:${x}%;bottom:${top}%;width:${w * 1.5}%`)];
 }
 function repeatWorld(q, b, ev, W) {
   const cast = CAST[q.id], P = R.picture(q, b, ev), add = (...x) => W.append(...x.filter(Boolean));
@@ -187,12 +196,11 @@ function world(q, b, res, k) {
     const { cast } = repeatWorld(q, b, ev, W);
     dev = cast.dev;
     if (out === 'mesaj') add(phone(q, ev, b));
-    if (acted && out === 'ekran') { const [x, y] = cast.sign || [dev[0], dev[1] + 24]; if (cast.sign) add(h('i', { class: 'plinth thin', style: `left:${x}%;height:${y - 4}%` })); add(at(x, y, 'screen text', t(`say.${q.id}`))); }
+    if (acted && out === 'ekran') { const [x, y] = cast.sign || [dev[0], dev[1] + 24]; if (cast.sign) add(part3('prop-pole', 'pole-post', `left:${x}%;height:${y - 4}%`)); add(at(x, y, 'screen text', t(`say.${q.id}`))); }
     if (acted && out === 'hoparlor') add(at(dev[0], dev[1] + (q.id === 'A2' ? 46 : 28), 'say', has(`say.${q.id}`) ? t(`say.${q.id}`) : t('say.beep')));
     if (acted && out === 'pompa') add(at(dev[0], dev[1] + 16, 'splash'));
-    // Cihaz dışarıda yere çakılı ayakta, evde duvar rafında, müzede kaidede; bahçede lamba yol boyundaki direkte.
-    const outdoor = ['garden', 'field', 'balcony', 'stop'].includes(q.scene), plinth = q.scene === 'museum';
-    add(plinth ? h('i', { class: 'plinth', style: `left:${dev[0]}%;height:${dev[1] - 4}%` }) : outdoor ? h('i', { class: 'leg', style: `left:${dev[0]}%;height:${dev[1] - 5}%` }) : null, at(dev[0], dev[1] - 2, 'mount'));
+    // Cihazın taşıyıcısı boyalı; bahçede lamba yol boyundaki direkte.
+    add(...holder(q, dev));
     if (ev && q.id === 'A2' && ev.r === 'right') add(actor('basil-dry', 55, 9, 44, 'wilting'));
   } else if (q.id === 'T1') {
     // Su, cihazdan saksının üstüne akar.
@@ -206,8 +214,8 @@ function world(q, b, res, k) {
   } else if (q.id === 'T2') {
     const level = id === 'low' ? 26 : id === 'empty' ? 7 : 82;
     add(h('div', { class: 'tank', style: `--level:${level}%`, 'data-level': level }, h('i', {})), actor('basil', 66, 8, 36), phone(q, ev, b));
-    dev = [33, 40, 16];
-    add(at(33, 39, 'mount'));
+    dev = [47, 40, 14];
+    add(...holder(q, dev));
   } else if (q.id === 'T3') {
     if (id === 'sit') add(figure('dede-sit', 34, 7, 56, part));
     else if (id === 'fallhome') add(figure('dede-fall', 40, 5, 46, part));
@@ -219,14 +227,14 @@ function world(q, b, res, k) {
     follow = b.govde !== 'kutu';
     if (!follow && id === 'fallyard') inset = t('ui.boxHome');
     dev = follow || inset ? [88, 6, 17] : [11, 40, 17];
-    if (!follow && !inset) add(at(11, 39, 'ledge'));
+    if (!follow && !inset) add(...holder(q, dev));
   } else if (q.id === 'T4') {
     const waiting = !(ev && ev.r === 'right' && id === 'bus12');
     if (id === 'bus7' || id === 'bus12') add(h('div', { class: 'bus', 'data-actor': 'bus' }, img('bus', ''), h('b', {}, id === 'bus7' ? '7' : '12')));
     if (id === 'truck') add(actor('truck', 64, 21, 30));
-    add(actor(waiting ? 'sevda' : 'sevda-walk', waiting ? 28 : 40, 5, 52));
-    add(h('i', { class: 'pole' }));
-    dev = [11, 37, 17];
+    add(actor(waiting ? 'sevda' : 'sevda-walk', waiting ? 31 : 42, 5, 52));
+    dev = [13, 37, 14];
+    add(...holder(q, dev));
     if (acted && out === 'hoparlor') add(at(20, 60, 'say', t(`say.${id}`)));
     if (ev && ev.r === 'vague') add(at(20, 60, 'say', out === 'hoparlor' ? t('say.some') : '?'));
     if (ev && ev.r === 'unheard' && out === 'ekran') add(at(20, 60, 'screen', id === 'bus7' ? '7' : '12'));
@@ -261,11 +269,13 @@ function world(q, b, res, k) {
     // Koridor: dede yürür, salondan film sesi gelir; lamba duvarda, cihaz rafta.
     const walk = id === 'walk1' || id === 'walk2', tv = id === 'tv';
     W.style.setProperty('--bg', 'url(assets/bg-corridor.webp)');
-    if (walk) add(figure('dede', id === 'walk1' ? 40 : 62, 5, 62, null));
-    if (tv) add(at(68, 40, 'say', t('say.tv')));
+    if (walk) add(figure('dede', id === 'walk1' ? 49 : 63, 5, 62, null));
+    // Film sesi salonun (sağdaki) kapısından gelir: kapı altında ışık, ses balonu kapıdan çıkar.
     add(h('i', { class: 'cord', style: 'left:52%;bottom:76%' }), h('i', { class: `night ${tv ? 'dim' : ''}` }), lamp(52, 62, acted && out === 'lamba'));
-    dev = [20, 42, 13];
-    add(at(20, 41, 'mount'));
+    // Işık ve ses balonu gece karartmasının üstünde kalır.
+    if (tv) add(h('i', { class: 'doorlight' }), at(80, 47, 'say fromdoor', t('say.tv')));
+    dev = [34, 42, 13];
+    add(...holder(q, dev));
   }
   // Takılan parça bu gövdeye uymuyor ya da mercek özel hayata giriyorsa bu da dünyada oynar.
   if (res?.fit && res.err === 'E_GIZLI') {

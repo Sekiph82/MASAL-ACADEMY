@@ -473,6 +473,186 @@
       }
     },
     {
+      "path": "prop-trough-empty.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "7735f3820d00786d1092de05dfb849e81e696f29c2e6ddf2fd1d3eecaadac0af",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-trough-half.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "bd28cca89c70eea8c912cadd69de4176ccff1279f37816a62dd56fdb7c96c004",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-trough-full.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "f1b459528282d536a509b17fb7dd3ab5420abeaed7c44985c0997a398012a873",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-post.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "debdb2fdd41f7cc64ed831107591753a8187834d1cb688fa6b9bf09648e4cdf1",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-post-has.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "e66aea1226df17161ca88040d693ff8ee6d91a794188e208d5fea2ac0082c763",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-hive.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props1.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d5c96c6910592197c1d5631dbb98dd45e01d57ca10f8cf41afca9855ea444f14",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-cradle.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "2fff39ad318b207f780be09594c9e9b4ba7a3431413eff50cbfa14ac7a44d3cc",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-washer.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "2818710082d6c358f8799276185ab6db6fdec78095f678443e835139cec38e78",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-door-shut.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "4c8b0091a9160608b2052c4d14581852ce3c639d935df5a0014dc24afe69b675",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-door-open.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "99a5a0fb993208977bf75bff5a37f46c63f691dfe7257353bf14afdd0aea44d5",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-shelf.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "36c3df22a5646bdd826a0cdcc9d727c9e38d155bf12f994d0f29c7349a783603",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-shelter.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props2.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "6d75119210d95e1884b323d236c43c16c388a8d96977be8e169c87ef960f8479",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-glass.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props3.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "6364bbe8b2b1bb7b37f3cdac525c8e2b6881683b003e8a86da35f2b2d6108068",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-pole.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props3.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "76ceacf4bc8b6ee9f08f45dfbf84ba70c722a23a25f0bc453911f3936f369abb",
+        "at": "2026-12-27"
+      }
+    },
+    {
+      "path": "prop-pedestal.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/props3.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "75f5715066451aba7c309d51f3f4417c55e241c87a4c9a884517f5c59bec4736",
+        "at": "2026-12-27"
+      }
+    },
+    {
       "path": "stall-saglik.webp",
       "kind": "image",
       "source": {
