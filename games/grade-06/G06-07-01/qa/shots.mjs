@@ -53,7 +53,7 @@ try {
         if (!b.offsetWidth || b.disabled || b.closest('[hidden]')) continue;
         const r = b.getBoundingClientRect(), id = b.dataset.gaAction || b.dataset.info || b.id || b.textContent.slice(0, 30);
         if (r.width < 47.5 || r.height < 47.5) out.push(`küçük ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
-        const scroller = b.closest('.log, .end, .intro');
+        const scroller = b.closest('.log, .end, .intro, .placed');
         if (!scroller) {
           if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
           else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);

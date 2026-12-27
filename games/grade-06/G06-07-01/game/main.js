@@ -407,7 +407,7 @@ function drop(e, cancel) {
 }
 document.addEventListener('pointerup', (e) => drop(e, false));
 document.addEventListener('pointercancel', (e) => drop(e, true));
-document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end')) e.preventDefault(); }, { passive: false, capture: true });
+document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end, .placed')) e.preventDefault(); }, { passive: false, capture: true });
 
 document.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }

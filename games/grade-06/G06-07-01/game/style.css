@@ -171,7 +171,7 @@ img { -webkit-user-drag: none; }
 
 /* ------------------------------------------------ teknoloji standları */
 .sort { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-.samples { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; min-height: 58px; align-items: stretch; }
+.samples { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; min-height: 0; align-items: stretch; }
 .sample { display: flex; flex-direction: column; justify-content: center; gap: 2px; background: var(--paper); color: var(--ink); border-radius: 12px; padding: 4px 8px; font-size: 18px; line-height: 1.12; border: 3px solid transparent; touch-action: none; }
 .sample em { font-style: normal; font-weight: 700; color: #a8261a; border-top: 2px solid #d9483b55; padding-top: 2px; }
 .sample.on { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber); }
@@ -274,6 +274,10 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
   #progress li { font-size: 13px; width: 26px; height: 26px; }
   .intro li i { width: 48px; height: 48px; }
   .sample, .sign b { font-size: 14px; }
+  .placed { gap: 2px; }
+  .placed .sample { padding: 2px 4px; border-width: 2px; }
+  .kind .sign { min-height: 40px; padding-top: 14px; }
+  .kind .emblem { height: 24px; }
   .emblem { height: 34px; }
   .samples { gap: 4px; }
   .gallery .devpic { width: 62px; height: 62px; }
