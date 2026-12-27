@@ -38,7 +38,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
 
   // ---- işler (5.–12. bölüm): parmakla uçuş, arazide yol ve uçuş izi, rüzgâr, çerçeveli bakış
   const trailMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, vertexShader: 'attribute vec3 tint;varying vec3 C;void main(){C=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 C;void main(){gl_FragColor=vec4(C,.92);}' });
-  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null, weather = null, weatherKey = '', outcome = null, flew = null, shots = [], spotsNow = [];
+  const trailGroup = new Group(), flownGroup = new Group(), tagGroup = new Group(); let frameBox = null, trailKey = '', later = null, weather = null, weatherKey = '', outcome = null, flew = null, shots = [], spotsNow = [], scenes = [];
   // jobFly: iş uçuşu; dest: varılmayı bekleyen yer (uçarak varılır); wind: uçuşu etkileyen hava
   let before = false, jobFly = false, road = false, dest = null, wind = '', flown = [], flownMesh = null, eroded = 0, lastS = null;
   // pts: {x,z,h,steep,water}; renk: dik yer kırmızı, su mavi
@@ -80,9 +80,6 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     const mat = new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { m: { value: new CanvasTexture(c) } }, vertexShader: 'varying vec2 U;void main(){U=uv;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);float s=max(7.,-p.z*.055);p.xy+=position.xy*s;gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform sampler2D m;varying vec2 U;void main(){vec4 c=texture2D(m,U);if(c.a<.02)discard;gl_FragColor=c;}' });
     const o = new Mesh(discGeo, mat); o.position.set(spot[0], max(0, land.y(...spot)) + 20, spot[1]); o.renderOrder = 95; o.frustumCulled = false; tagGroup.add(o);
   }
-  // A, B, C etiketi bir panelin altında kalacaksa gizlenir; yarısı görünen etiket yazının altında okunmaz.
-  function clearTagsUnderPanels() { const c = canvas.getBoundingClientRect(), boxes = ['chart', 'gauge', 'request', 'tip', 'hud', 'pilot', 'tray'].map((id) => document.getElementById(id)).filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width);
-    for (const o of tagGroup.children) { const p = o.position.clone().project(cam), x = (p.x + 1) / 2 * c.width + c.left, y = (1 - p.y) / 2 * c.height + c.top; o.visible = !boxes.some((r) => x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24); } }
   function clearTags() { for (const o of tagGroup.children.slice()) { tagGroup.remove(o); o.material.uniforms.m.value.dispose(); o.material.dispose(); } }
   function tag(place, text) {
     const c = document.createElement('canvas'); c.width = 420; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#fff6dcf2'; x.beginPath(); x.roundRect(4, 4, 412, 88, 24); x.fill(); x.lineWidth = 7; x.strokeStyle = '#b5521f'; x.stroke(); x.fillStyle = '#3a2115'; x.font = '700 44px "Atkinson Hyperlegible Next", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 210, 50, 390);
@@ -217,7 +214,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
       if (S.step !== 'landed') later = null; else clearFlown();
       taskKey = key;
     } else { frameBox = S.step === 'intro' && S.li === 3 ? framing(S.sites) : null; taskKey = ''; clearTrail(); clearFlown(); clearTags(); }
-    if (q?.job === 'bulut' && (S.step !== 'fly' || (!R().guessing(S, q) && (S.ans.guess == null || Object.keys(S.ans.put).length)))) clearTags(); // A, B, C kart konana dek kalır
+    if (q?.job === 'bulut' && S.step === 'fly' && !R().guessing(S, q) && (S.ans.guess == null || Object.keys(S.ans.put).length)) clearTags(); // A, B, C kart konana dek kalır
     skies(S, q, instant);
     lastS = S; jobFly = !!q?.job && S.step === 'fly'; road = jobFly && (q.job === 'rota' || (q.job === 'kervan' && !!S.ans.load));
     if (road) { const k = [W, q.id, S.demo].join(); if (k !== roadKey) { roadKey = k; roadPins = S.sites.slice(); roadBox = null; pen = null; } } else { roadKey = ''; roadBox = null; pen = null; }
@@ -243,36 +240,67 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     ground.u.aim.value.w = 0; if (S.step !== 'landed') cutTo = 0;
   }
   // Bulut deneyi (14. bölüm): tahmin işaretleri, tek deneme bulutu (yandan, bulutla birlikte izlenir), sonuçta bütün bulutlar, bahçe ve harman.
-  function endSkies() { weather?.clear(); outcome?.dispose(); outcome = null; flew = null; shots = []; spotsNow = []; }
+  function endSkies() { weather?.clear(); outcome?.dispose(); outcome = null; flew = null; shots = []; if (spotsNow.length) clearTags(); spotsNow = []; scenes = []; }
   function skies(S, q, instant) {
     const bulut = q?.job === 'bulut' && (S.step === 'fly' || S.step === 'landed'), all = bulut && S.step === 'landed', one = bulut && S.step === 'fly' && S.ans.cloud, guess = bulut && S.step === 'fly' && R().guessing(S, q);
     ground.u.rainK.value = bulut ? 1 : 0;
     const next = bulut ? [W, q.id, S.demo, S.qi, all ? 'all' : one || (guess ? 'guess' : '')].join() : '';
     if (next === weatherKey) return; weatherKey = next; endSkies(); if (!bulut) return;
-    const still = instant || reduced || fast, sea = L.WORLDS[W].seaSide;
-    if (guess) { // üç nokta yol üstünde; yandan bakılır
-      const p = R().probe(q), order = R().guessOrder(S); spotsNow = order.map((k) => p.spots[k]); spotsNow.forEach((spot, i) => spotTag(spot, 'ABC'[i]));
-      shots = [{ box: aside(p.spots, L.heading(W, q.wind)), until: Infinity }];
-    }
-    if (one) { const o = weather.send(...L.at(W, one), W, q.wind, 34, still); if (!still) flew = o; }
+    const still = instant || reduced || fast, sea = L.WORLDS[W].seaSide, around = q.pins.map((p) => [...L.at(W, p), 36]);
+    trees.cut(around); weather.keep(around); // işin yerleri ağaçsızdır: kuş, bahçe ve tarla görünür
+    const probeLine = () => { const p = R().probe(q), order = R().guessOrder(S); spotsNow = order.map((k) => p.spots[k]); clearTags(); spotsNow.forEach((spot, i) => spotTag(spot, 'ABC'[i])); return fitted(p.spots, L.heading(W, q.wind)); };
+    if (guess) shots = [{ box: probeLine(), until: Infinity }]; // üç nokta yol üstünde; yandan bakılır
+    if (one) { // bulut geçerken kamera oynamaz: üç harf de ekranda kalır
+      const box = !S.demo && S.ans.guess != null ? probeLine() : null, o = weather.send(...L.at(W, one), W, q.wind, 34, still);
+      if (!still) { flew = o; if (box) shots = [{ box, until: Infinity }]; } else if (box) shots = [{ box, until: Infinity }]; }
     if (all) {
       const wet = 'u.bahce', dry = q.tok.find((t) => t !== wet), at = (tok) => L.at(W, S.ans.put[tok]), rain = (tok) => L.rain(W, ...at(tok), q.wind);
       // sahne akarsuyun üstüne kurulmaz: en yakın kuru yere kayar
       const wide = (x, z) => L.WORLDS[W].rivers.some((r) => { const q = L.near(r.line, x, z); return q.d < q.w + 26; });
-      const bank = ([x, z]) => { let best = [x, z], score = Infinity; const word = L.rainWord(L.rain(W, x, z, q.wind)); for (let d = 0; d <= 60; d += 6) for (let k = 0; k < 16; k++) { const px = x + cos(k * PI / 8) * d, pz = z + sin(k * PI / 8) * d; if (wide(px, pz)) continue; const h = [land.y(px, pz), ...Array.from({ length: 8 }, (_, i) => land.y(px + cos(i * PI / 4) * 22, pz + sin(i * PI / 4) * 22))], low = min(...h); const v = (max(...h) - low) + d * 0.08 + (low < 1 ? 100 : 0) + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 40); /* görüntü, yerin yağışıyla çelişmez */ if (v < score) { score = v; best = [px, pz]; } } return best; };
+      const bank = ([x, z]) => { let best = [x, z], score = Infinity; const word = L.rainWord(L.rain(W, x, z, q.wind)); for (let d = 0; d <= 96; d += 6) for (let k = 0; k < 16; k++) { const px = x + cos(k * PI / 8) * d, pz = z + sin(k * PI / 8) * d; if (wide(px, pz)) continue; const h = [land.y(px, pz), ...Array.from({ length: 8 }, (_, i) => land.y(px + cos(i * PI / 4) * 22, pz + sin(i * PI / 4) * 22))], low = min(...h); const v = (max(...h) - low) + d * 0.05 + (low < 1 ? 100 : 0) + (L.rainWord(L.rain(W, px, pz, q.wind)) === word ? 0 : 40); /* görüntü, yerin yağışıyla çelişmez */ if (v < score) { score = v; best = [px, pz]; } } return best; };
       const items = [{ tok: wet, kind: 'garden', at: bank(at(wet)), side: sea, state: { bol: 2, orta: 1, az: 0 }[L.rainWord(rain(wet))] },
         { tok: dry, kind: dry === 'u.kanal' ? 'canal' : 'floor', at: bank(at(dry)), side: sea, state: rain(dry) > 0.095 ? 'mud' : L.measure(W, ...at(dry)).slope > 5 ? 'slope' : 'dry' }];
       if (S.why?.tok) items.sort((a, b) => (b.tok === S.why.tok) - (a.tok === S.why.tok)); // yanlış olan önce gösterilir
       const close = ([x, z]) => { const y = max(0, land.y(x, z)), up = max(y, land.y(x, z + sea * 45), land.y(x, z + sea * 80)); return { from: V(x - sea * 13, up + 58, z + sea * 58), at: V(x - sea * 14, y + 2, z) }; };
-      weather.keep(items.map((it) => it.at)); for (const p of q.pins) weather.send(...L.at(W, p), W, q.wind, 150, still);
-      if (!still) { items.forEach((it, i) => { it.delay = 4.5 + i * 4.5; }); shots = [{ box: framing(q.pins), until: f.time + 4.5 }, { box: close(items[0].at), until: f.time + 9 }, { box: close(items[1].at), until: f.time + 13.5 }, { box: framing(q.pins), until: Infinity }]; }
-      else shots = [{ box: framing(q.pins), until: Infinity }];
-      outcome = createOutcome(stage, land, lib.M.plain, items, still);
+      // iki sahne sırayla gösterilir; hangi sahnenin göründüğünü kart belirler (show)
+      scenes = items.map((it) => ({ tok: it.tok, at: it.at, box: close(it.at), label: S.sites.indexOf(S.ans.put[it.tok]) + 1 }));
+      const clearing = scenes.flatMap(({ at: [x, z] }) => [[x, z, 50], [x - sea * 6, z + sea * 26, 34], [x - sea * 13, z + sea * 52, 34]]); // sahne ve kameranın görüş yolu
+      trees.cut(clearing); weather.keep([...items.map((it) => it.at), ...clearing]);
+      for (const p of q.pins) weather.send(...L.at(W, p), W, q.wind, 150, still);
+      outcome = createOutcome(stage, land, lib.M.plain, items, still); wideScene(q); if (S.err == null && still) weather.season(W, q.wind, true);
     }
   }
+  const numberTags = (list) => { clearTags(); for (const s of list) spotTag(s.at, String(s.label)); };
+  function wideScene(q) { shots = [{ box: wide(q.pins), until: Infinity }]; numberTags(scenes); }
   // Yandan bakış yönü: rüzgâra dik. Denizden gelen bulutta doğudan, yan rüzgârda deniz tarafından bakılır.
   const viewSide = ([dx]) => (dx ? [0, L.WORLDS[W].seaSide] : [1, 0]);
-  function aside(spots, dir) { const [px, pz] = viewSide(dir), x = spots.reduce((a, q) => a + q[0], 0) / 3, z = spots.reduce((a, q) => a + q[1], 0) / 3, len = max(220, hypot(spots[2][0] - spots[0][0], spots[2][1] - spots[0][1])) * (canvas.clientHeight < 650 ? 1.3 : 1) /* alçak ekranda üç harf panellerin arasında kalsın */, high = max(...spots.map(([a, b]) => max(0, land.y(a, b)))); return clearView(V(x + px * len * 1.05, high + len * 0.6, z + pz * len * 1.05), V(x, high * 0.3, z)); }
+  // A, B, C yandan bakışta panellerin arasındaki boş alana sığacak biçimde ölçülerek yerleştirilir: hiçbir harf örtülmez.
+  const probeCam = new PerspectiveCamera(56, 1.6, 0.5, 2200);
+  function fitted(spots, dir) {
+    const [px, pz] = viewSide(dir), mean = (k) => spots.reduce((a, q) => a + q[k], 0) / 3, x = mean(0), z = mean(1), high = max(...spots.map(([a, b]) => max(0, land.y(a, b))));
+    const c = canvas.getBoundingClientRect(), len = max(220, hypot(spots[2][0] - spots[0][0], spots[2][1] - spots[0][1]));
+    const { l, t } = freeCorner(c); // altta bulutun kesiti durur
+    return fit(spots, V(px * len * 1.05, len * 0.6 + high * 0.6, pz * len * 1.05), V(x, high * 0.4, z), { l, t, r: c.width - (c.width < 1300 ? 380 : 420), b: c.height - 210 });
+  }
+  // Sonuç görünümü: iki yer küçük haritanın, istek kutusunun ve sağdaki kartın arasında kalır.
+  function wide(places) {
+    const spots = places.map((p) => L.at(W, p)), b = framing(places), c = canvas.getBoundingClientRect(), { l, t } = freeCorner(c);
+    return fit(spots, b.from.clone().sub(b.at), b.at, { l, t, r: c.width - 510, b: c.height - 60 }, 1); // sonuçta görüntü karta yer açmak için kaydırılır
+  }
+  function freeCorner(c) { const box = (id) => document.getElementById(id)?.getBoundingClientRect(), chart = box('chart'), top = box('request'); return { l: (chart?.width ? chart.right - c.left : 0) + 50, t: (top?.height ? top.bottom - c.top : 130) + 40 }; }
+  function fit(spots, dirV, at, { l, t, r, b }, shift = 0) {
+    const c = canvas.getBoundingClientRect();
+    probeCam.fov = 46; probeCam.aspect = c.width / c.height; probeCam.setViewOffset(c.width, c.height, c.width * 0.11 * shift, c.height * 0.03 * shift, c.width, c.height); let from = at.clone().add(dirV), dist = 1;
+    for (let n = 0; n < 14; n++) {
+      from = at.clone().addScaledVector(dirV, dist); clearView(from, at); probeCam.position.copy(from); probeCam.lookAt(at); probeCam.updateMatrixWorld();
+      const q = spots.map(([a, d]) => V(a, max(0, land.y(a, d)) + 20, d).project(probeCam)).map((p) => [(p.x + 1) / 2 * c.width, (1 - p.y) / 2 * c.height]), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+      const wide = (Math.max(...xs) - Math.min(...xs)) / (r - l), tall = (Math.max(...ys) - Math.min(...ys)) / (b - t), grow = max(wide, tall);
+      if (grow > 1) dist *= min(1.35, grow * 1.03); else if (grow < 0.6 && dist > 0.75) dist *= 0.92;
+      const focal = c.height / 2 / Math.tan(probeCam.fov * PI / 360), d = from.distanceTo(at), dx = (Math.min(...xs) + Math.max(...xs)) / 2 - (l + r) / 2, dy = (Math.min(...ys) + Math.max(...ys)) / 2 - (t + b) / 2;
+      at.addScaledVector(V().setFromMatrixColumn(probeCam.matrixWorld, 0), dx * d / focal).addScaledVector(V().setFromMatrixColumn(probeCam.matrixWorld, 1), -dy * d / focal);
+    }
+    from = at.clone().addScaledVector(dirV, dist); clearView(from, at); return { from, at };
+  }
   // Araya giren tepe görüşü kapatmasın: bakış çizgisi zeminin üstünde kalana dek kamera yükselir.
   function clearView(from, at) { for (let k = 0.15; k <= 1; k += 0.05) { const x = at.x + (from.x - at.x) * k, z = at.z + (from.z - at.z) * k, short = land.y(x, z) + 14 - (at.y + (from.y - at.y) * k); if (short > 0) from.y += short / k; } return { from, at }; }
   // Deneme bulutu yandan, bulutla birlikte ilerleyerek izlenir.
@@ -280,8 +308,8 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     if (flew) {
       if (flew.over) { // bulut geçti: bıraktığı iz bir süre yukarıdan gösterilir
         flew.after ??= f.time + 1.5;
-        if (f.time > flew.after) { const at = (i) => [flew.path[i].x, flew.path[i].z]; shots = [{ box: framing([at(flew.start), at(min(flew.path.length - 1, flew.here + 16))]), until: f.time + 4.5 }]; flew = null; } }
-      if (flew) { const p = flew.cloud.position, g = max(0, land.y(p.x, p.z)), [px, pz] = viewSide(flew.dir); let from = g + 110; for (const d of [40, 80, 120]) from = max(from, land.y(p.x + px * d, p.z + pz * d) + 40); return clearView(V(p.x + px * 175, from, p.z + pz * 175), V(p.x, g * 0.6 + 14, p.z)); }
+        if (f.time > flew.after) { if (spotsNow.length) { clearTags(); spotsNow = []; } const at = (i) => [flew.path[i].x, flew.path[i].z]; shots = [{ box: framing([at(flew.start), at(min(flew.path.length - 1, flew.here + 16))]), until: f.time + 4.5 }]; flew = null; } }
+      if (flew && !shots.length) { const p = flew.cloud.position, g = max(0, land.y(p.x, p.z)), [px, pz] = viewSide(flew.dir); let from = g + 110; for (const d of [40, 80, 120]) from = max(from, land.y(p.x + px * d, p.z + pz * d) + 40); return clearView(V(p.x + px * 175, from, p.z + pz * 175), V(p.x, g * 0.6 + 14, p.z)); }
     }
     return shots.find((s) => f.time < s.until)?.box || null;
   }
@@ -365,7 +393,6 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   function frame(now) {
     raf = requestAnimationFrame(frame); if (paused || !trees) { prev = now; return; } const ms = now - prev; if (soft && ms < gap) return; prev = now; govern(ms); const dt = min(0.05, ms / 1000) || 0.016; f.time += dt;
     if (later && (later.t -= dt) <= 0) { frameBox = later.box; later = null; }
-    if (spotsNow.length) clearTagsUnderPanels();
     weather?.tick(dt); outcome?.tick(dt); if (markGroup) markGroup.visible = !flew && !outcome && !spotsNow.length; // bulut ve sonuç izlenirken numaralar önü kapatmaz
     { const goal = erodeTo && !before ? 5.5 : 0; if (abs(eroded - goal) > 0.01) eroded += cl(goal - eroded, -dt * 1.1, dt * 1.1); ground.u.erode.value.w = eroded; }
     lib.u.clock.value = f.time; if (mode === 'land' || mode === 'perch') settle(dt); else fly(dt);
@@ -397,6 +424,11 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
     back() { if (site && (mode === 'free' || mode === 'steer')) { mode = 'goto'; stick = null; } }, gust() { if (!['free', 'goto', 'steer'].includes(mode)) return false; gust = 3; flap = 1.3; f.surge = 1; return true; },
     flap() { if (mode === 'free' || mode === 'goto' || mode === 'steer') { flap = 1.3; f.surge = max(f.surge, 0.5); } }, setHigh(v) { high = v; },
     setTier(v) { auto = v === 'auto'; const n = v === 'light' ? 0 : v === 'full' ? 2 : tier; if (n !== tier) { tier = n; scale = 1; resize(); onTier(tier); } },
+    // Sonuç sahneleri: i = 0 ya da 1 o kartın yerine yaklaşır ve yalnız onun numarası görünür; -1 ikisini birlikte, yukarıdan gösterir.
+    scenes: () => scenes.map(({ tok, label }) => ({ tok, label })),
+    show(i) { const s = scenes[i]; if (!s) { if (lastS) wideScene(R().cur(lastS)); return; } shots = [{ box: s.box, until: Infinity }]; numberTags([s]); outcome?.show(i); },
+    season() { const q = lastS && R().cur(lastS); if (!q) return; wideScene(q); weather.season(W, q.wind, false); },
+    tagPoints() { const c = canvas.getBoundingClientRect(); return tagGroup.children.map((o) => { const p = o.position.clone().project(cam); return [Math.round((p.x + 1) / 2 * c.width + c.left), Math.round((1 - p.y) / 2 * c.height + c.top)]; }); },
     cloud() { return flew && { h: flew.path.slice(flew.start, flew.end + 1).map((p) => p.h), rain: flew.path.slice(flew.start, flew.end + 1).map((p) => p.rain), flip: (flew.dir[0] ? flew.dir[0] * viewSide(flew.dir)[1] : -flew.dir[1]) < 0, i: flew.k - flew.start, water: flew.water }; },
     spot(px, py) { const c = canvas.getBoundingClientRect(); let best = -1, gap = 70; spotsNow.forEach(([x, z], i) => { const p = V(x, max(0, land.y(x, z)) + 26, z).project(cam), d = hypot((p.x + 1) / 2 * c.width + c.left - px, (1 - p.y) / 2 * c.height + c.top - py); if (p.z < 1 && d < gap) { gap = d; best = i; } }); return best; },
     sound: { start() { audio.init(); audio.event('start'); }, set(m) { if (m !== muted) { muted = m; audio.toggle(true); } }, event(e, d = {}) { audio.event(e, d); } },

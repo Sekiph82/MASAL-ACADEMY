@@ -128,16 +128,16 @@
   // [bol yağmur isteyen yer, az yağışlı düz yer]; ikinci kart harman yeri ya da sulama isteyen tarla.
   const B = (id, w, p, wet, dry, need, wind = 'deniz') => J(id, 'bulut', w, p, { wind, tok: ['u.bahce', need], put: put({ 'u.bahce': wet, [need]: dry }) });
   const BULUT = [
-    B('c1', 0, 'n3 n1 n4 n2 delta', 'n1', 'n2', 'u.harman', 'deniz'),
-    B('c2', 0, 'n5 n6 p2 n7 plato2', 'n5', 'p2', 'u.kanal', 'bati'),
-    B('c3', 1, 'n4 n2 n5 n3 n1', 'n1', 'n2', 'u.harman', 'deniz'),
-    B('c4', 1, 'n7 n9 n8 n6 n3', 'n6', 'n7', 'u.kanal', 'deniz'),
-    B('c5', 0, 'n10 n9 n8 acik plato', 'n8', 'plato', 'u.harman', 'deniz'),
-    B('c6', 1, 'n12 n10 n13 n11 n14', 'n10', 'n11', 'u.kanal', 'bati'),
-    B('c7', 0, 'n11 n13 n12 n14 kiyi2', 'n11', 'n12', 'u.harman', 'bati'),
-    B('c8', 0, 'n17 n16 bsirt bvadi2 n15', 'n15', 'n16', 'u.kanal', 'deniz'),
-    B('c9', 0, 'm1 m4 m2 m5 m3', 'm1', 'm2', 'u.harman', 'deniz'),
-    B('c10', 1, 'm4 m2 m5 m3 m1', 'm1', 'm2', 'u.kanal', 'bati'),
+    B('c1', 0, 'k1 k4 k2 k5 k3', 'k1', 'k2', 'u.harman', 'deniz'),
+    B('c2', 0, 'k7 k10 k8 k6 k9', 'k6', 'k7', 'u.kanal', 'bati'),
+    B('c3', 1, 'k3 k1 k4 k2 k5', 'k1', 'k2', 'u.harman', 'deniz'),
+    B('c4', 0, 'k14 k12 k15 k13 k11', 'k11', 'k12', 'u.kanal', 'deniz'),
+    B('c5', 0, 'k20 k18 k16 k19 k17', 'k16', 'k17', 'u.harman', 'bati'),
+    B('c6', 1, 'k6 k9 k7 k10 k8', 'k6', 'k7', 'u.kanal', 'deniz'),
+    B('c7', 0, 'k22 k25 k23 k21 k24', 'k21', 'k22', 'u.harman', 'deniz'),
+    B('c8', 1, 'k13 k11 k14 k12 k15', 'k11', 'k12', 'u.kanal', 'deniz'),
+    B('c9', 0, 'k29 k27 k30 k28 k26', 'k26', 'k27', 'u.harman', 'bati'),
+    B('c10', 0, 'k35 k33 k31 k34 k32', 'k31', 'k32', 'u.kanal', 'deniz'),
   ];
   // Oynanmış örnekler: her işin başında Ela'nın adım adım gösterdiği, puanlanmayan ayrı görev.
   const DEMO = [
@@ -150,7 +150,7 @@
     U('xuyum', 0, 'ova2 dsirt koy', 't.sedde t.taraca', { 't.sedde': 'ova2' }),
     E('xetki', 0, 'koy plato ova', { 'x.liman': 'koy' }, 'balikci'),
     KV('xkervan', 0, 'delta dag sirtk gecit', 'delta', 'sirtk'),
-    B('xbulut', 0, 'n18 p2 vadi', 'n18', 'p2', 'u.harman'),
+    B('xbulut', 0, 'k36 k37 k38', 'k36', 'k37', 'u.harman'),
   ];
   window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, KERVAN, BULUT, DEMO };
 })();

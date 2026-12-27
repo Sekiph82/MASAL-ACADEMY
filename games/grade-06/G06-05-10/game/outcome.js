@@ -8,6 +8,7 @@ const { sin, cos, max, min, abs, hypot } = Math, S = 1.4;
 export function createOutcome(stage, land, mat, items, still) {
   const root = new Group(); stage.add(root); const moving = [], flatMat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const mesh = (b, parent) => b.mesh(parent, mat);
+  let t = 0; if (!still) for (const it of items) it.delay = 1e9; // büyüme, sahnesi gösterilince başlar
   for (const [i, it] of items.entries()) {
     const [x, z] = it.at, g = new Group(); g.position.set(x, 0, z); root.add(g);
     const ground = (px, pz) => max(0, land.y(x + px * S, z + pz * S));
@@ -60,9 +61,9 @@ export function createOutcome(stage, land, mat, items, still) {
     for (const s of [-1, 1]) arm.rod([s * 1.2, 0, 0], good ? [s * 3.4, 2.8, 0] : [s * 1.8, -3, 0.5 * it.side], 0.42, 0xe2aa7e, 6); arms.position.set(0, 6, 0);
     mesh(body, man); mesh(arm, arms); mesh(hb, head); man.add(arms, head);
     if (!good) { head.position.set(0, 7, 0.9 * it.side); head.rotation.x = 0.45 * it.side; man.rotation.x = 0.1 * it.side; }
-    moving.push((now) => { const t = now - (it.delay || 0), grow = still ? 1 : min(1, max(0.02, (t - 0.2) / 2.4)); crops.position.y = (grow - 1) * 8; if (still) return;
+    moving.push((now) => { const t = now - (it.delay || 0), grow = still ? 1 : min(1, max(0.02, (t - 0.2) / 2.4)); crops.position.y = (grow - 1) * 8; if (still || t < 0) return;
       if (good) { man.position.y = foot + abs(sin(t * 4 + i)) * 1.6; arms.rotation.z = 0.12 * sin(t * 8); } else { head.rotation.y = 0.45 * sin(t * 3); } });
   }
-  let t = 0; const tick = (dt) => { t += dt; for (const f of moving) f(t); }; tick(0);
-  return { tick, dispose() { stage.remove(root); root.traverse((o) => o.geometry?.dispose()); flatMat.dispose(); } };
+  const tick = (dt) => { t += dt; for (const f of moving) f(t); }; tick(0);
+  return { tick, show(i) { if (items[i] && items[i].delay > t) items[i].delay = t; }, dispose() { stage.remove(root); root.traverse((o) => o.geometry?.dispose()); flatMat.dispose(); } };
 }

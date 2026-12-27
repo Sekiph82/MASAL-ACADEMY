@@ -66,11 +66,24 @@ export function createWeather(stage, land, L, uniforms) {
     const word = L.rainWord(p.rain), count = word === 'bol' ? 8 : word === 'orta' ? (i % 2 ? 2 : 0) : (i % 2 ? 0 : 1);
     for (let k = 0; k < count; k++) {
       const s = i * 17 + k * 5 + p.x, across = (rnd(s) - 0.5) * 70, along = (rnd(s + 2) - 0.5) * 8, x = p.x + dz * across + dx * along, z = p.z - dx * across + dz * along;
-      if (open.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 900) || land.y(x, z) < 1.5 || land.slope(x, z) > 0.75 || wetRiver(x, z)) continue;
+      if (open.some(([a, b, r = 34]) => (x - a) ** 2 + (z - b) ** 2 < r * r) || land.y(x, z) < 1.5 || land.slope(x, z) > 0.75 || wetRiver(x, z)) continue;
       put(word === 'bol' ? plants.tree : word === 'orta' ? plants.bush : plants.tuft, x, z, 0.7 + 0.6 * rnd(s + 4));
     }
   }
 
+  // Yıllar geçer: rüzgârın yönünde ilerleyen bir çizgiyle bütün bölge kendi yağışının rengini alır (yamaç yeşerir, dağ ardı sararır).
+  let years = null;
+  function season(w, wind, now) {
+    const [dx, dz] = L.heading(w, wind), level = new Float32Array(SIZE * SIZE).fill(-1);
+    for (let line = 0; line < SIZE; line++) { const across = (line + 0.5) * TEXEL - HALF, path = L.cloud(w, dx ? dx * HALF : across, dz ? dz * HALF : across, wind).path;
+      for (let k = 0; k < SIZE; k++) { const c = dx ? k : line, r = dx ? line : k, x = (c + 0.5) * TEXEL - HALF, z = (r + 0.5) * TEXEL - HALF, p = path[Math.round((x * dx + z * dz + 560) / 6)]; if (p && p.h > 0) level[r * SIZE + c] = LEVEL[L.rainWord(p.rain)]; } }
+    years = { level, dx, dz, front: -HALF }; if (now) { spread(HALF); years = null; }
+  }
+  function spread(front) {
+    const { level, dx, dz } = years;
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const k = r * SIZE + c; if (level[k] < 0 || ((c + 0.5) * TEXEL - HALF) * dx + ((r + 0.5) * TEXEL - HALF) * dz > front) continue; data[k * 4] = level[k] * 255; data[k * 4 + 1] = 255; data[k * 4 + 2] = 0; data[k * 4 + 3] = 255; near[k] = 0; }
+    tex.needsUpdate = true;
+  }
   function send(x, z, w, wind, speed, instant) {
     const { path, here, dir } = L.cloud(w, x, z, wind), puffs = [[0, 0, 0, 1], [-0.85, -0.12, 0.25, 0.72], [0.9, -0.1, -0.15, 0.76], [0.3, 0.42, 0.45, 0.62], [-0.4, 0.4, -0.3, 0.66], [-0.15, -0.14, -0.8, 0.62], [0.2, -0.16, 0.85, 0.6], [1.5, -0.24, 0.2, 0.46], [-1.5, -0.26, -0.1, 0.48], [0.1, 0.62, -0.1, 0.5], [-1.1, 0.14, -0.4, 0.52], [1.15, 0.18, 0.4, 0.5], [-0.6, -0.2, 0.7, 0.5], [0.75, -0.2, -0.7, 0.52], [1.95, -0.34, -0.15, 0.28], [-1.95, -0.36, 0.15, 0.3]];
     const u = { top: { value: new Color() }, under: { value: new Color() }, size: { value: 20 } };
@@ -110,9 +123,10 @@ export function createWeather(stage, land, L, uniforms) {
   }
   function drop(o) { group.remove(o.cloud, o.mesh, o.splash); o.cloud.material.dispose(); o.cloud.dispose(); o.mesh.geometry.dispose(); o.mesh.material.dispose(); o.splash.dispose(); }
   return {
-    keep: (spots) => open.push(...spots), // bahçe ve harman yerine ağaç dikilmez
-    send, tick: (dt) => live.forEach((o) => tick(o, dt)),
-    clear() { open.length = 0; for (const o of live.splice(0)) drop(o); data.fill(0); near.fill(0); tex.needsUpdate = true; for (const m of Object.values(plants)) m.count = 0; },
+    keep: (spots) => open.push(...spots), // işin yerlerine ve kameranın görüş yoluna ağaç dikilmez
+    season,
+    send, tick: (dt) => { live.forEach((o) => tick(o, dt)); if (years) { years.front += dt * 260; spread(years.front); if (years.front > HALF) years = null; } },
+    clear() { years = null; open.length = 0; for (const o of live.splice(0)) drop(o); data.fill(0); near.fill(0); tex.needsUpdate = true; for (const m of Object.values(plants)) m.count = 0; },
     dispose() { this.clear(); stage.remove(group); ball.dispose(); ring.dispose(); ringMat.dispose(); plantMat.dispose(); tex.dispose(); for (const [k, g] of Object.entries(kinds)) { g.dispose(); plants[k].dispose(); } },
   };
 }

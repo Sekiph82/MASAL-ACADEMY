@@ -54,7 +54,7 @@ function paintSection(x, W, H, w, place, { mini = false, mark = false, flip = fa
   x.textAlign = 'center'; x.textBaseline = 'middle';
   if (sea) { let run = 0, best = 0, end = 0; p.forEach((h, i) => { run = h < 0 ? run + 1 : 0; if (run > best) { best = run; end = i; } }); x.font = `600 ${mini ? 16 : 18}px "Atkinson Hyperlegible Next"`; const s = t('ui.sea'); if (best / n * W > x.measureText(s).width + 6) { x.fillStyle = '#fff'; x.strokeStyle = '#17506b'; x.lineWidth = 3; const a = put(end - best / 2 + 0.5), b = H - base / 2 + 1; x.strokeText(s, a, b); x.fillText(s, a, b); } }
   if (mark && !koy) { const h = Math.max(0, p[(n - 1) / 2 | 0]), a = W / 2, b = y(h); x.setLineDash([5, 5]); x.lineWidth = 2; x.strokeStyle = '#3a2115'; x.beginPath(); x.moveTo(a, b); x.lineTo(a, y(0)); x.stroke(); x.setLineDash([]); x.fillStyle = '#b5421f'; x.beginPath(); x.arc(a, b, mini ? 6 : 7, 0, 7); x.fill();
-    if (!mini) { x.font = '600 18px "Atkinson Hyperlegible Next"'; const s = t('ui.metre', { m: metre(h) }), wd = x.measureText(s).width + 16, by = b > 52 ? b - 42 : b + 14; x.fillStyle = '#fff6df'; x.beginPath(); x.roundRect(a - wd / 2, by, wd, 28, 8); x.fill(); x.fillStyle = '#3a2115'; x.fillText(s, a, by + 15); } }
+    if (!mini) { x.font = '600 18px "Atkinson Hyperlegible Next"'; const s = t('ui.metre', { m: metre(h) }), wd = x.measureText(s).width + 16, by = b > 42 ? Math.max(2, b - 40) : Math.max(2, Math.min(b + 12, H - 30)); x.fillStyle = '#fff6df'; x.beginPath(); x.roundRect(a - wd / 2, by, wd, 28, 8); x.fill(); x.fillStyle = '#3a2115'; x.fillText(s, a, by + 15); } }
 }
 const drawSection = (c, w, place, mark = false, flip = false) => paintSection(...ready(c), w, place, { mark, flip });
 // Haritadaki yer: dünyanın 940 birimlik orta karesi
@@ -67,7 +67,7 @@ function drawPaper() {
   const S = K.S, c = $('paper'), [x, W, H] = ready(c), mine = R.cur(S).job ? [] : S.built.filter((b) => b.w === S.w && !b.job);
   $('north').firstElementChild.style.transform = `rotate(${turn() * 90}deg)`;
   x.fillStyle = '#f3e2b8'; x.fillRect(0, 0, W, H); x.strokeStyle = '#c9a87866'; x.lineWidth = 1; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(i * W / 6, 0); x.lineTo(i * W / 6, H); x.moveTo(0, i * H / 6); x.lineTo(W, i * H / 6); x.stroke(); }
-  const blow = R.cur(S).wind; if (blow) { // rüzgârın geldiği kenarda üç ok
+  const blow = S.ans?.cloud && R.cur(S)?.wind; if (blow) { // bulut izlendikten sonra rüzgârın geldiği kenarda üç ok
     const [dx, dz] = L.heading(S.w, blow), a = chartAt(0.5, 0.5), b = chartAt(0.5 + dx * 0.1, 0.5 + dz * 0.1), ux = Math.sign(Math.round((b[0] - a[0]) * 100)), uy = Math.sign(Math.round((b[1] - a[1]) * 100));
     x.save(); x.strokeStyle = x.fillStyle = '#2f7fae'; x.lineWidth = 3.5; for (const off of [-0.26, 0, 0.26]) { const cx = W * (0.5 - ux * 0.43 + uy * off), cy = H * (0.5 - uy * 0.43 + ux * off); x.beginPath(); x.moveTo(cx - ux * 9, cy - uy * 9); x.lineTo(cx + ux * 5, cy + uy * 5); x.stroke(); x.beginPath(); x.moveTo(cx + ux * 12, cy + uy * 12); x.lineTo(cx + ux * 2 - uy * 6, cy + uy * 2 + ux * 6); x.lineTo(cx + ux * 2 + uy * 6, cy + uy * 2 - ux * 6); x.fill(); }
     x.restore(); }
@@ -164,7 +164,25 @@ function jobTip() {
 // Yanlışın nedeni: ölçülen yer + bu işin gerekçesi
 // Bulut bölümünün cümleleri sabit değildir: her biri yağış modelinin o yer için verdiği sonuçtan kurulur.
 const said = (v, need) => t(v.key, { climb: v.climb.toLocaleString('tr-TR'), ridge: v.ridge.toLocaleString('tr-TR'), left: v.left, need });
-function cloudOk(S, q) { return Object.entries(S.ans.put).sort(([a]) => (a === 'u.bahce' ? -1 : 1)).map(([tok, at]) => said(R.told(q, tok, at), tok === 'u.bahce' ? '' : t('j.need.' + tok))).join(' ') + ' ' + t('j.bulut.climate'); }
+// Kart ve görüntü hep aynı yeri anlatır: önce yanlış konan (ya da bahçe), sonra öteki; her biri numarasıyla. Sonra, doğruysa, yıllar geçer.
+const tour = { key: '', ix: -1, timer: 0 };
+const order = (S) => Object.keys(S.ans.put).sort((a, b) => (b === S.why?.tok) - (a === S.why?.tok) || (b === 'u.bahce') - (a === 'u.bahce'));
+function toured(ix) { tour.ix = ix; if (ix === 2) view?.season(); else view?.show(ix); render(); }
+function playTour(S) {
+  const key = [S.li, S.qi, S.stats.wrong, S.q[S.qi], Object.values(S.ans.put).join()].join(); if (key === tour.key) return;
+  tour.key = key; tour.ix = -1; clearTimeout(tour.timer); if (prefs.motion) { tour.ix = 0; setTimeout(() => view?.show(0), 0); return; }
+  const next = (ix, wait) => { tour.timer = setTimeout(() => { if (K.S.step !== 'landed' || tour.key !== key) return; toured(ix); if (ix === 0) next(1, 6500); else if (ix === 1 && !K.S.err) next(2, 6500); }, wait); };
+  next(0, 2500);
+}
+function cloudCard(card, S, q) {
+  const toks = order(S), line = (tok) => { const at = S.ans.put[tok]; return `${t('j.bulut.head', { n: pinName(at), what: t('j.need.' + tok) })} ${said(R.told(q, tok, at), t('j.need.' + tok))}`; };
+  if (fast || !view) { for (const tok of toks) el(card, 'p', '', line(tok)); el(card, 'p', '', t('j.bulut.climate')); return; }
+  playTour(S);
+  if (tour.ix < 0) { el(card, 'b', 'look', t('j.bulut.look')); return; }
+  if (tour.ix < 2) el(card, 'p', 'scene', line(toks[tour.ix])).dataset.at = S.ans.put[toks[tour.ix]]; else el(card, 'p', 'scene', `${t('j.bulut.years')} ${t('j.bulut.climate')}`);
+  const chips = el(card, 'div', 'chips');
+  [...toks.map((tok) => pinName(S.ans.put[tok])), ...(S.err ? [] : [t('j.bulut.chip')])].forEach((label, i) => { const b = el(chips, 'button', '', label); b.type = 'button'; b.setAttribute('aria-pressed', String(tour.ix === i)); b.onclick = () => { clearTimeout(tour.timer); toured(i); }; });
+}
 function reason() {
   const S = K.S, q = R.cur(S), w = S.why, k = 'j.' + q.id;
   if (w.kind === 'source') return t(k + '.no');
@@ -173,22 +191,15 @@ function reason() {
   if (w.kind === 'evidence') return t('j.evi.wrong');
   if (w.kind === 'claim') return `${t('j.claim.true')} ${measured(q.claims[w.tok])}`;
   if (w.kind === 'missing') return t('j.koyk.eksik');
-  if (q.job === 'bulut') { // yanlış konan yerin kendi durumu anlatılır; doğru yer söylenmez
-    return `${t('j.bulut.at', { n: pinName(w.at), s: t('hud.' + L.slopeWord(L.measure(S.w, ...L.at(S.w, w.at)).slope)) })} ${said(R.told(q, w.tok, w.at))}`;
-  }
   if (w.kind === 'ev') return t(`${k}.no.${w.tok}`);
   const m = L.measure(S.w, ...L.at(S.w, w.at || S.landed)), tok = q.job === 'onar' ? 'f.' + F(w.tok.slice(2)) : w.tok;
   return `${w.at ? t('j.here', { n: pinName(w.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + ' ' : ''}${t(`${k}.no.${tok}`)}`;
 }
 function jobCard(card) {
   const S = K.S, q = R.cur(S), good = !S.err; card.className = 'land job ' + (good ? 'good' : 'bad');
-  if (q.job === 'bulut' && !S.demo && !fast && !prefs.motion && view) { // önce dünyada ne olduğu izlenir, gerekçe sonra okunur
-    const key = [S.li, S.qi, S.stats.land].join(); if (key !== watchKey) { watchKey = key; watchUntil = Date.now() + 8000; setTimeout(render, 8050); /* süre dolunca kart yeniden çizilir: kesit doğru boyda olur */ }
-    card.classList.toggle('watch', Date.now() < watchUntil);
-  }
   el(card, 'h2', '', good ? t('fb.jobGood') : t('fb.jobBad')).dataset.gaConfirmed = S.why?.kind === 'source' ? 'load' : 'check';
-  el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : q.job === 'bulut' ? cloudOk(S, q) : t(`j.${q.id}.ok`, vars()) : reason());
-  if (card.classList.contains('watch')) el(card, 'b', 'look', t('j.bulut.look'));
+  if (q.job === 'bulut' && !S.demo) cloudCard(card, S, q);
+  else el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : t(`j.${q.id}.ok`, vars()) : reason());
   const real = `j.${q.id}.real`; if (good && t.has(real)) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t(real)); }
   const c = el(card, 'canvas');
   if (lineJob(q) && S.ans.track.length > 1) { const p = L.line(S.w, S.ans.track); paintSection(...ready(c), S.w, null, { data: Array.from({ length: 91 }, (_, i) => p[Math.round(i / 90 * (p.length - 1))].h) }); } // yolun boyuna kesiti
@@ -201,7 +212,7 @@ function jobCard(card) {
   }
   action(card, 'next', t(good ? 'act.next' : lineJob(q) && S.why?.kind === 'line' && S.miss < 2 ? 'act.fix' : 'act.retry'));
 }
-let shoreBefore = false, watchKey = '', watchUntil = 0;
+let shoreBefore = false;
 function openSections() {
   const S = K.S, g = $('sec-list'); g.replaceChildren();
   R.LEVELS.forEach((l, i) => { const b = el(g, 'button'), open = i <= S.unlocked; b.type = 'button'; b.disabled = !open; if (i === S.li) b.setAttribute('aria-current', 'true'); el(b, 'i', '', String(i + 1)); el(b, 'b', '', t('level.' + (i + 1))); el(b, 'span', S.mastered[l.id] ? 'yes' : '', t(!open ? 'ui.locked' : S.mastered[l.id] ? 'ending.alone' : S.completed[l.id] ? 'ending.done' : 'ui.open')); b.onclick = () => { $('sections').close(); goTo(i); }; });

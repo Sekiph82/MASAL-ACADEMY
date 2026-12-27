@@ -260,7 +260,7 @@
     if (f.word !== 'az') return say(f.climb >= 100 ? 'no.wet' : 'no.mid');
     return say(f.slope > 5 ? 'no.slope' : f.lee ? 'ok.lee' : 'ok.spent');
   }
-  const guessing = (S, t) => t.job === 'bulut' && S.qi === 0 && !S.demo && !S.ans.cloud && !!probe(t);
+  const guessing = (S, t) => t.job === 'bulut' && !S.demo && !S.ans.cloud && !!probe(t); // her iş bulutu izleyerek başlar
   // A, B, C harflerinin yol üstündeki sırası kayda göre değişir; yamaç sırası: order.indexOf(1).
   const guessOrder = (S) => { const a = [0, 1, 2]; let r = (S.salt + S.stats.wrong * 7 + 5) >>> 0; for (let i = 2; i > 0; i--) { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; const j = (r >>> 16) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function jobActions(S, t) {
@@ -268,7 +268,7 @@
     const a = S.toks.map((tok, i) => ({ id: 'tok-' + (i + 1), tok })).filter((x) => t.job !== 'defter' || (S.ans.on.length ? x.tok === S.ans.on[0] || EVI.includes(x.tok) : !EVI.includes(x.tok))); // damgadan sonra yalnız damgalı cümle ve kanıtları
     S.sites.forEach((s, i) => { if (s !== S.at) a.push({ id: 'fly-' + (i + 1), site: s }); });
     if (canPut(S, t)) a.push({ id: 'put' });
-    if (t.job === 'bulut' && arrived(S) && !S.ans.cloud) a.push({ id: 'cloud' }); // her görevde tek deneme bulutu
+    if (t.job === 'bulut' && S.demo && arrived(S) && !S.ans.cloud) a.push({ id: 'cloud' }); // yalnız örnekte; öğrencinin bulutu işin ilk adımıdır
     if (t.job === 'kervan' && arrived(S) && !S.ans.load && S.at !== t.ends[1]) a.push({ id: 'load' });
     // düz parça eylemi yalnız oynanmış örnek ve çözüm tanığı içindir: ekranda düğmesi yoktur, sayıya dokunmak yol çizmez
     if (LINES.has(t.job) && S.ans.track?.length && !reached(S, t) && !flying(S)) S.sites.forEach((s, i) => { if (near(S.ans.track.at(-1), spot(t.w, s)) >= 2) a.push({ id: 'draw-' + (i + 1), site: s, idle: true }); });
