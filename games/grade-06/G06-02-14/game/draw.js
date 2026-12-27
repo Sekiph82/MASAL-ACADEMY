@@ -104,14 +104,15 @@
     if (t.kind === 'window') {
       // Vitrin: göz (ekran) → cam → taşlar. Cam hiç yer değiştirmez; taşlar camdan görünen rengiyle çizilir.
       s = `<rect width="${w}" height="${h}" fill="#1b1740"/>`;
-      const n = t.panes.length, size = Math.min(H * .78, view.width * (n > 1 ? .3 : .4), 340), gap = 48, cell = size / 3.3, y0 = top + (H - size) / 2 + 18, lamp = R.lampOf(t);
+      const n = t.panes.length, wish = Math.max(152, Math.min(196, h * .19 + 20)) + 18, gap = 48, size = Math.min(H * .78, (view.width - (n > 1 ? 2 : 1) * wish - (n - 1) * gap - 20) / n, 340), cell = size / 5.45, y0 = top + (H - size) / 2 + 18, lamp = R.lampOf(t);
       t.panes.forEach((p, i) => {
-        const x0 = cx - (n * size + (n - 1) * gap) / 2 + i * (size + gap), glass = R.glassOf(t, i);
+        const x0 = cx + (n > 1 ? 0 : wish / 2) - (n * size + (n - 1) * gap) / 2 + i * (size + gap), glass = R.glassOf(t, i);
+        spots['obj-' + i] = { x: x0 + size / 2, y: y0 + size / 2, w: size, h: size };
         s += `<rect x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="#2a2440"/>`;
-        p.stones.forEach((c, k) => { const out = R.through(c, lamp || 'beyaz', glass); s += `<rect data-cell="${i}-${k}" x="${x0 + size * .065 + (k % 3) * cell * 1.04}" y="${y0 + size * .065 + Math.floor(k / 3) * cell * 1.04}" width="${cell * .9}" height="${cell * .9}" rx="${cell * .2}" fill="${out === 'siyah' ? DIM : paintOf(out)}" stroke="#8d83c8" stroke-width="2"/>`; });
+        p.stones.forEach((c, k) => { const out = R.through(c, lamp || 'beyaz', glass); s += `<rect data-cell="${i}-${k}" x="${x0 + size * .05 + (k % 5) * cell * 1.09}" y="${y0 + size * .05 + Math.floor(k / 5) * cell * 1.09}" width="${cell * .9}" height="${cell * .9}" rx="${cell * .2}" fill="${out === 'siyah' ? DIM : paintOf(out)}" stroke="#8d83c8" stroke-width="2"/>`; });
         s += `<rect data-pane="${i}" x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="${glass === 'yok' ? '#cfe6ff' : paintOf(glass)}" fill-opacity="${glass === 'yok' ? .04 : .24}" stroke="${p.glass && p.glass !== 'yok' ? '#f0c56a' : '#8a6242'}" stroke-width="12" pointer-events="none"/>`;
       });
-      if (lamp) s += `<circle cx="${cx}" cy="${y0 - 26}" r="18" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;
+      if (lamp) s += `<circle cx="${cx + (n > 1 ? 0 : wish / 2)}" cy="${y0 - 26}" r="18" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;
       return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
     if (t.kind === 'camp') {
@@ -121,7 +122,7 @@
       t.items.forEach((item, i) => {
         const x = cx + (i - 1) * step - 20, cover = R.coverOf(t, i), back = cover && settled ? R.look(cover, lamp) : null, fill = !cover ? '#8f8c99' : back ? (back.some(Boolean) ? css(back) : DIM) : paintOf(cover), line = 'stroke="#c9c2ee" stroke-width="3"';
         s += item.thing === 'cadir' ? `<path data-cover="${i}" d="M${x - hh * .62} ${y}L${x} ${y - hh}L${x + hh * .62} ${y}Z" fill="${fill}" ${line}/>` : item.thing === 'kazan' ? `<path data-cover="${i}" d="M${x - hh * .52} ${y - hh * .62}h${hh * 1.04}q0 ${hh * .7} ${-hh * .52} ${hh * .62}q${-hh * .52} 0 ${-hh * .52} ${-hh * .62}Z" fill="${fill}" ${line}/>` : `<path data-cover="${i}" d="M${x - hh * .56} ${y - hh * .56}h${hh * 1.12}l${-hh * .14} ${hh * .56}h${-hh * .84}Z" fill="${fill}" ${line}/>`;
-        const tx = x + hh * .7, full = hh - 16, at = (v) => y - 8 - full * (.08 + .46 * v), heat = settled ? R.heat(cover, lamp) : 0;
+        spots['obj-' + i] = { x: x + hh * .1, y: y - hh / 2, w: hh * 1.6, h: hh }; const tx = x + hh * .7, full = hh - 16, at = (v) => y - 8 - full * (.08 + .46 * v), heat = settled ? R.heat(cover, lamp) : 0;
         s += `<rect x="${tx}" y="${y - hh}" width="20" height="${hh}" rx="10" fill="#fff"/><rect data-heat="${i}" x="${tx + 4}" y="${at(heat)}" width="12" height="${y - 4 - at(heat)}" rx="6" fill="#e0342a"/><path d="M${tx - 8} ${at(item.want)}h36" stroke="#ffb000" stroke-width="6" stroke-linecap="round"/>`;
       });
       if (lamp) s += `<circle cx="${cx}" cy="${top + 38}" r="22" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;

@@ -94,7 +94,7 @@
     beam(world.rects(), hit, fromLantern()); await pause(1500); if (id === gen) unbeam();
   }
   function drawHot(S, L) {
-    const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti], after = S.step === 'crossed' || S.step === 'missed';
+    const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti]; placeWish(spots); const after = S.step === 'crossed' || S.step === 'missed';
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
     if (S.step === 'intro') return;
     // Geçildikten sonra taşların üstüne yazı konmaz: gizlen-görün yolunda yalnız o an ekranda gösterilen sıra, taşın yanında adlanır.
@@ -222,7 +222,7 @@
   // Pırıl'ın fener askısı: birini al, gecenin taşlarına tut ya da tabela direğine as.
   const clothIcon = (c) => `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M8 7q16-9 32 0l-3 25q-6-6-9 2q-4-8-9 0q-3-8-8-2z" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
   // İstenen görüntü bir resimdir: altın kareler parlamalı, koyu kareler karanlık kalmalı. Renk adı söylenmez.
-  const picture = (shape, label) => `<svg viewBox="0 0 66 66" role="img" aria-label="${label}">${shape.map((on, i) => `<rect x="${3 + (i % 3) * 21}" y="${3 + Math.floor(i / 3) * 21}" width="18" height="18" rx="5" fill="${on ? '#ffd35a' : '#14101f'}" stroke="${on ? '#fff' : '#6d649c'}" stroke-width="2"/>`).join('')}</svg>`;
+  const picture = (shape, label) => `<svg viewBox="0 0 66 66" role="img" aria-label="${label}">${shape.map((on, i) => `<rect x="${2 + (i % 5) * 12.6}" y="${2 + Math.floor(i / 5) * 12.6}" width="11.2" height="11.2" rx="3" fill="${on ? '#ffd35a' : '#14101f'}" stroke="${on ? '#fff' : '#6d649c'}" stroke-width="2"/>`).join('')}</svg>`;
   // Bir seçim kümesi: başlık ve düğmeler. Düğme kimliği kural motorunun eylemidir.
   function pickSet(box, key, title, list, chosen, icon, name, label) {
     const set = el(box, 'div', 'pickset'); el(set, 'strong', '', title); const line = el(set, 'div', 'choices mini');
@@ -231,16 +231,29 @@
   }
   const lampSet = (box, k) => { if (k.lamp) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', t('vit.lamp')); const f = el(c, 'span', 'fixedpart'); f.innerHTML = lampIcon(k.lamp); el(f, 'span', '', uc(k.lamp)); return; } pickSet(box, 'lamp', t('vit.lamp'), R.choices(k, 'lamp'), k.choice.lamp, lampIcon, uc, (c) => t('chip.fener', { color: uc(c) })); };
   const glassName = (c) => (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) }));
+  // İstenen resim vitrinin yanında durur (kamera ona yer bırakır); iki kanatta her resim kendi kanadının yanındadır.
+  function drawWish(S) {
+    const box = $('wish'), k = S.tasks?.[S.ti]; box.replaceChildren(); box.hidden = !!busy || S.done || k?.kind !== 'window' || !['gate', 'missed', 'crossed'].includes(S.step); if (box.hidden) return;
+    k.panes.forEach((p, i) => {
+      const f = el(box, 'figure'), two = k.panes.length > 1; el(f, 'figcaption', '', two ? t('vit.want.pane', { pane: t(paneName(k, i)) }) : t('vit.want'));
+      f.insertAdjacentHTML('beforeend', picture(p.shape, t('vit.picture', { pane: t(paneName(k, i)) })));
+      if (!i) el(f, 'p', 'moves' + (k.moves > R.moveLimit(k) ? ' over' : ''), t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
+    });
+  }
+  function placeWish(spots) {
+    [...$('wish').children].forEach((f, i, all) => {
+      const o = spots['obj-' + i]; if (!o) return; const w = f.offsetWidth, h = f.offsetHeight, x = i ? o.x + o.w / 2 + 8 : o.x - o.w / 2 - w - 8;
+      f.style.left = `${Math.max(6, Math.min(innerWidth - w - 6, x))}px`; f.style.top = `${Math.max($('goal').offsetTop + $('goal').offsetHeight + 6, o.y - h / 2)}px`;
+    });
+  }
   function drawVitrine(row, k) {
-    const box = el(row, 'div', 'bench'), goal = el(box, 'div', 'pickset goal'); el(goal, 'strong', '', t('vit.want'));
-    const pics = el(goal, 'div', 'pics'); k.panes.forEach((p, i) => { const f = el(pics, 'figure'); f.innerHTML = picture(p.shape, t('vit.picture', { pane: t(paneName(k, i)) })); if (k.panes.length > 1) el(f, 'figcaption', '', t(paneName(k, i))); });
+    const box = el(row, 'div', 'bench');
     lampSet(box, k);
     k.panes.forEach((p, i) => {
       const title = t(k.panes.length > 1 ? `vit.glass.${i}` : 'vit.glass');
       if (p.glass) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = glassIcon(p.glass); el(f, 'span', '', t(p.glass === 'yok' ? 'vit.noglass' : 'vit.stuck', { color: lc(p.glass === 'yok' ? 'beyaz' : p.glass) })); }
       else pickSet(box, 'g' + i, title, R.choices(k, 'g' + i), k.choice['g' + i], glassIcon, (c) => (c === 'yok' ? t('ui.glass.none') : uc(c)), glassName);
     });
-    el(box, 'p', 'moves', t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
   }
   const paneName = (k, i) => (k.panes.length > 1 ? `vit.pane.${i}` : 'vit.pane');
   function drawCamp(row, k) {
@@ -329,7 +342,7 @@
     $('load').hidden = !loading || S.step !== 'intro';
     if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { hand = aim = null; openFor = S.tasks[S.ti].id; }
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
-    if (!busy) unbeam(); $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
+    if (!busy) unbeam(); $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; drawWish(S); if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
     const n = $('levels'); n.hidden = !mapOpen; n.replaceChildren(); $('map').setAttribute('aria-expanded', String(mapOpen));
     if (mapOpen) { R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(n, on ? 'level-' + i : null, `${i + 1}. ${t('level.' + i)}${S.mastered[l.id] ? ' ★' : S.completed[l.id] ? ' ✓' : ''}`, on || i === S.li || S.done ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (S.done) { b.removeAttribute('aria-disabled'); b.dataset.jump = i; } }); if (world || lite) { const q = el(n, 'button', 'soft', t(lite ? 'ui.lite.on' : 'ui.lite.off')); q.type = 'button'; q.id = 'quality'; q.setAttribute('aria-pressed', String(lite)); } }
@@ -504,7 +517,7 @@
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => {
-    if (s && s.v === 5) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
+    if (s && s.v === 6) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
     const u = R.upgrade(s, 1 + Math.floor(Math.random() * 1e6)); if (u) { api.restore(u); save(); }
   };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };

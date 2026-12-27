@@ -15,9 +15,9 @@ Kural motoru 3.000 tohumda tarandı. Ham görev anahtarı binlercedir, ama çoğ
 
 Bu sayım büyütmeden önceki dört bölümündür.
 
-## Büyütme planı: yaklaşık 65 farklı karar + 115 tekrar
+## Büyütme planı: yazılan ve planlanan
 
-Sayım birimi **karar**dır: yol, gece notu ve tabela geçitlerinde her sıra bir karar, öbür geçitler birer karardır. Yalnız renk adı ya da taş sırası değişen karar tekrar sayılır. İnceleyenin görüşü 60–70 farklı kararın dürüst olduğudur; hedef 65 farklı + 115 tekrar = 180.
+Sayım birimi **karar**dır: yol, gece notu ve tabela geçitlerinde her sıra bir karar, öbür geçitler birer karardır. Yalnız renk adı ya da taş sırası değişen karar tekrar sayılır. 180 bir hedeftir; aşağıdaki tablo bugün ona ulaşmaz.
 
 Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölümün içinde art arda gelir ve bölüm yardımsız çözülene kadar sürer; öğrenilen bölüm sonraki bölümlere serpiştirilmez. Tekrar aynı soru değildir: yeni renk, nesne ya da durum gelir, doğru cevabın yeri değişir, yardım azalır, sahne ya da engel değişir. **Planlanan tekrarları her çocuk çözer; oyunda hiçbir atlama yoktur.** Ustalık = yardımsız çözüm.
 
@@ -27,16 +27,22 @@ Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölü
 | 2. Fenerin sırları | Fener seç, zıpla, prizma, buz, gizlen, tabela | 9 | 14 | 23 | 6.4.4–6.4.6 | yapıldı |
 | 3. Işık yanmadan bil | Notlu yol, gece notu, cam seç, ters taş | 5 | 10 | 15 | 6.4.5, 6.4.6 | yapıldı |
 | 4. Yeni durumlar | Camlı prizma, gizlen, renkli ışıkta buz | 3 | 8 | 11 | 6.4.4–6.4.6 | yapıldı |
-| 5. Renkli vitrin | İstenen resmi fener ve camlarla kur; taşların rengini okuyarak düşün | 4 tür | havuzdan | 10 oynanan + yanılana ek | 6.4.5, 6.4.6 | yapıldı |
-| 6. Gece kampı | Fener ve örtü rengini birlikte düşünerek istenen sıcaklığı kur | 4 tür | havuzdan | 9 oynanan + yanılana ek | 6.4.4 | yapıldı |
+| 5. Renkli vitrin | İstenen resmi fener ve camlarla kur; taşların rengini okuyarak düşün | 4 | 6 | 10 | 6.4.5, 6.4.6 | yapıldı |
+| 6. Gece kampı | Fener ve örtü rengini birlikte düşünerek istenen sıcaklığı kur | 4 | 5 | 9 | 6.4.4 | yapıldı |
 | 7. Fener dizisi | Taşlar sabit; her sıraya köprüyü tutacak feneri as | 6 | 11 | 17 | 6.4.6 | plan |
 | 8. Sahne ışıkçısı | İstenen kostümleri gösterip karartacak fener ve camı kur | 6 | 11 | 17 | 6.4.6 | plan |
 | 9. Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kur | 5 | 10 | 15 | 6.4.4 | plan |
 | 10. Baykuş'un yanlış masalı | Baykuş'un iddiasını çürütecek denemeyi kur | 6 | 10 | 16 | 6.4.4–6.4.6 | plan |
 | 11. Vadi şenliği | Karışık yeni durumlar, bağımsız aktarma | 5 | 9 | 14 | 6.4.4–6.4.6 | plan |
-| **Toplam** | | **65** | **115** | **180** | | |
+| **Toplam (yazılan 1–6)** | | **31** | **53** | **84** | | |
+| **Toplam (planlanan 7–11)** | | **28** | **51** | **79** | | |
+| **Genel toplam** | | **59** | **104** | **163** | | |
 
-5.–11. bölümlerin farklı karar sayıları her aile yazıldıkça kural motorunda yeniden sayılır. Cam kuralı yüzünden cam ailelerinin çeşitliliği sınırlıdır.
+**Açık:** 180 hedefine 17 görev eksik; hangi aileden geleceği henüz belli değil. Yanılan çocuğa gelen ek geçitler sayıma girmez.
+
+Geçit birimiyle bugün bir turda 62 geçit oynanır: **26 farklı + 36 tekrar** (bölümlere göre 10, 15, 9, 9, 10, 9). Geçit sayısı karar sayısından küçüktür, çünkü yol, gece notu ve tabela geçitlerinde birden çok karar vardır.
+
+7.–11. bölümlerin farklı karar sayıları her aile yazıldıkça kural motorunda yeniden sayılır. Cam kuralı yüzünden cam ailelerinin çeşitliliği sınırlıdır.
 
 ## Yayımlanmış MEB soruları
 Toplanmış yerel kaynakların metni (çıkmış sınavlar, kavrama testleri, 2022–23 beceri temelli sorular) ışık sözcükleriyle tarandı. Bu oyunun konusuna giren **yalnız 2 soru** bulundu ve ikisi de bağlı (2026 bursluluk, 8. ve 10. soru). Görsel olarak taranmış sayfalar metin aramasında çıkmayabilir. 15–20 hedefi bu kaynaklarla tutturulamaz; yeni resmî kaynak gerekir. Soru uydurulmaz, özgün görev MEB sorusu diye etiketlenmez.

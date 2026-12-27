@@ -127,20 +127,26 @@
   const signSeen = (arrow, lamp) => (lamp === 'beyaz' ? 'renkli' : seen(arrow, lamp) ? 'yok' : 'kara');
   // Renkli vitrin: fener taşı aydınlatır, taşın geri gönderdiği ışığın camdan yalnız kendi rengi geçer.
   const through = (stone, lamp, glass) => nameOf(look(stone, lamp).map((x, i) => x * (glass === 'yok' ? 1 : COLORS[glass][i])));
-  // Vitrindeki resimler (3×3, soldan sağa, üstten alta).
-  const SHAPES = { arti: '010111010', carpi: '101010101', ok: '010111101', baklava: '010101010', te: '111010010', merdiven: '100110111', kose: '100100111', ha: '101111101', ucgen: '000010111' };
+  // Vitrindeki resimler (5×5, soldan sağa, üstten alta): çocuğun bir bakışta tanıdığı biçimler.
+  const SHAPES = Object.fromEntries(Object.entries({
+    kalp: '01010 11111 11111 01110 00100', ok: '00100 01110 10101 00100 00100', balik: '00000 10110 11111 10110 00000', ev: '00100 01110 11111 11011 11011',
+    agac: '00100 01110 11111 00100 00100', yelkenli: '00100 00110 00100 11111 01110', mantar: '01110 11111 11111 00100 01110', ay: '00111 01100 11000 01100 00111',
+    yildiz: '00100 01110 11111 01110 01010', a: '01110 10001 11111 10001 10001', e: '11111 10000 11110 10000 11111', m: '10001 11011 10101 10001 10001',
+  }).map(([k, v]) => [k, v.replaceAll(' ', '')]));
   // Bir kanat: resmin taşları hedef renk ya da beyaz (ikisi de en az bir kez), dışı başka renkler ya da siyah (en az iki renkli).
   // Böylece resmin taşlarını yalnız hedef renk yakar; hedef rengi taşlardan okumak gerekir, beyaz taşlar şaşırtır.
   function pane(s, colour, shape, glass) {
     const bits = [...SHAPES[shape]].map((b) => b === '1'), n = bits.filter(Boolean).length, white = Math.max(1, Math.floor(n / 3));
     const inside = shuffle(s, [...Array(white).fill('beyaz'), ...Array(n - white).fill(colour)]);
-    const others = shuffle(s, BASIC.filter((c) => c !== colour)), outside = shuffle(s, [...others, ...Array.from({ length: 7 - n }, () => pick(s, [...others, 'siyah']))].slice(0, 9 - n));
+    const others = shuffle(s, BASIC.filter((c) => c !== colour)), outside = shuffle(s, [...others, ...others, ...Array.from({ length: bits.length - n - 4 }, () => pick(s, [...others, 'siyah']))]);
     return { stones: bits.map((b) => (b ? inside.pop() : outside.pop())), shape: bits, colour, name: shape, glass };
   }
   // one: tek kanat, beyaz fener, cam seçilir. two: iki kanat, iki cam. stuck: sağ cam sıkışık renkli, fener ve sol cam seçilir.
   // bare: sağ kanatta cam yok, fener ve sol cam seçilir (beyaz fener yetmez).
+  // Bir turda aynı resim yinelenmez; hepsi görülünce baştan başlanır.
   make.window = (s, o) => {
-    const [a, b] = shuffle(s, BASIC), [x, y] = shuffle(s, Object.keys(SHAPES));
+    const names = Object.keys(SHAPES), seen = s.shapes || [], fresh = names.filter((k) => !seen.includes(k));
+    const [a, b] = shuffle(s, BASIC), [x, y] = shuffle(s, fresh.length > 1 ? fresh : names);
     const panes = o.mode === 'one' ? [pane(s, a, x, null)] : o.mode === 'two' ? [pane(s, a, x, null), pane(s, b, y, null)] : o.mode === 'stuck' ? [pane(s, a, x, null), pane(s, b, y, b)] : [pane(s, a, x, null), pane(s, a, y, 'yok')];
     return { mode: o.mode, lamp: o.mode === 'one' || o.mode === 'two' ? 'beyaz' : null, panes, choice: {}, moves: 0, key: o.mode + panes.map((p) => p.colour[0] + p.name).join('') };
   };
@@ -184,6 +190,7 @@
     let t, guard = 0; const here = (x) => s.tasks.some((y) => y.kind === kind && y.key === x.key);
     do { t = make[kind](s, o); guard++; } while ((guard < 30 && s.usedKeys.includes(kind + t.key)) || (guard < 90 && here(t)));
     s.usedKeys.push(kind + t.key);
+    if (kind === 'window') { const names = [...(s.shapes || []), ...t.panes.map((p) => p.name)]; s.shapes = names.length > Object.keys(SHAPES).length - 2 ? t.panes.map((p) => p.name) : names; }
     return { kind, ...t, id: `${level(s).id}-${kind}-${t.key}${retest ? '-t' + s.usedKeys.length : ''}`, opt: o, intro: retest ? null : o.intro || null, retest: !!retest, rep: o.rep || 0, hinted: 0, tries: 0, slip: false, fail: null };
   }
 
@@ -253,7 +260,7 @@
     }
   };
   function begin(s, li) {
-    Object.assign(s, { li, ti: 0, tasks: [], done: false, round: 1, errs: [], report: null });
+    Object.assign(s, { li, ti: 0, tasks: [], done: false, round: 1, errs: [], report: null, result: null });
     addRound(s);
     s.step = s.tasks[0].intro ? 'intro' : 'gate'; s.intro = 0;
     ev(s, 'level_started', { phase: level(s).phase });
@@ -318,11 +325,11 @@
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: r.total, tasksCorrect: r.total, tasksIndependentCorrect: lv.strict ? r.first : 0 });
     if (s.li === LEVELS.length - 1) s.done = true;
   }
-  function init(seed) { const s = { v: 5, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
+  function init(seed) { const s = { v: 6, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], shapes: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
 
   // Eski sürüm kaydı: açılan bölümler, ustalık ve fenerler korunur; yalnız yarım kalan iş baştan başlar.
   function upgrade(old, seed) {
-    if (!old || !(old.v < 5) || !Number.isInteger(old.unlocked)) return null;
+    if (!old || !(old.v < 6) || !Number.isInteger(old.unlocked)) return null;
     const s = init(seed);
     s.unlocked = Math.max(0, Math.min(LEVELS.length - 1, old.unlocked)); s.mastered = { ...old.mastered }; s.completed = { ...old.completed }; s.lanterns = old.lanterns || 0;
     if (old.blooms) s.blooms = old.blooms.slice();

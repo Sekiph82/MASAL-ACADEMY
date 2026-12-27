@@ -559,15 +559,15 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
   it('eski sürüm kaydında açılan bölümler ve ustalık korunur; yarım iş baştan başlar', () => {
     const old = { v: 2, li: 2, ti: 2, step: 'gate', unlocked: 3, mastered: { 'G06-02-14-L03': true }, completed: { 'G06-02-14-L01': { first: 3, total: 3 } }, lanterns: 11, blooms: ['mavi'], tasks: [{ kind: 'prism', mode: 'double' }] };
     const s = R.upgrade(JSON.parse(JSON.stringify(old)), 5);
-    expect(s).toMatchObject({ v: 5, li: 2, ti: 0, unlocked: 3, mastered: old.mastered, completed: old.completed, lanterns: 11, blooms: ['mavi'], done: false });
+    expect(s).toMatchObject({ v: 6, li: 2, ti: 0, unlocked: 3, mastered: old.mastered, completed: old.completed, lanterns: 11, blooms: ['mavi'], done: false });
     expect(s.tasks).toHaveLength(9); expect(R.actions(s).map((a: any) => a.id)).toEqual(expect.arrayContaining(['level-0', 'level-1', 'level-3']));
     play(s, (x) => x.step === 'report'); expect(s.report.total).toBe(9);
     expect(R.upgrade({ v: 3, li: 0, unlocked: 0 }, 1)).toMatchObject({ li: 0, unlocked: 0 });
     for (const bad of [null, {}, { v: 2 }, R.init(1), 'x']) expect(R.upgrade(bad, 1)).toBeNull();
     // Eski vitrin ve kamp görevi içeren sürüm 4 kaydı: görevler yenilenir, açılan bölümler ve fenerler kalır.
     const v4 = R.upgrade({ v: 4, li: 4, ti: 3, step: 'gate', unlocked: 4, mastered: {}, completed: {}, lanterns: 43, tasks: [{ kind: 'window', ask: 'pass' }] }, 3);
-    expect(v4).toMatchObject({ v: 5, li: 4, ti: 0, unlocked: 4, lanterns: 43, done: false }); expect(v4.tasks).toHaveLength(10); expect(R.solve(v4).length).toBeGreaterThan(10);
-    expect(R.upgrade({ v: 4, li: 5, unlocked: 5, done: true }, 1)).toMatchObject({ v: 5, li: 5, unlocked: 5 });
+    expect(v4).toMatchObject({ v: 6, li: 4, ti: 0, unlocked: 4, lanterns: 43, done: false }); expect(v4.tasks).toHaveLength(10); expect(R.solve(v4).length).toBeGreaterThan(10);
+    expect(R.upgrade({ v: 4, li: 5, unlocked: 5, done: true }, 1)).toMatchObject({ v: 6, li: 5, unlocked: 5 });
   });
 });
 

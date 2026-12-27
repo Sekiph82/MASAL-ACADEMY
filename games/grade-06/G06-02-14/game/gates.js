@@ -43,7 +43,8 @@ export function makeGates(paint) {
     ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['tint-' + c, paint(`col=ink; opacity=.3;`, { fog: false, raw: true, translucent: true })])),
     ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['pane-' + c, paint(`col=ink; opacity=.1;`, { fog: false, raw: true, translucent: true })])),
     black: paint(inky, { fog: false, raw: true }),
-    matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
+    // dim: karanlık geçitte yansıyan ışığın çarpanı (kaynakta 1.12). Sıfır yansıma sıfır kalır.
+    matte: paint(matte, { fog: false, dim: '1.7' }), wood: paint(wood, { fog: false, dim: '1.7' }), flat: paint(flat, { fog: false, dim: '1.7' }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
     // Köprü kalasları gündüz koyu mavi cam olarak belirgindir; karanlıkta saydamlaşır.
     pane: paint(`float e=1.-abs(dot(n,V)); col=mix(mix(vec3(.16,.34,.62),vec3(.62,.72,.84),night),vec3(.95,.98,1.),e)*(.75+.25*n.y); opacity=mix(.86,.34+.4*e,night);`, { fog: false, translucent: true, dim: '.14' }),
@@ -126,6 +127,8 @@ export function makeGates(paint) {
   }
   // Renkli vitrin: göz (kamera) → cam → taşlar; fener camın arkasında, taşların önünde durur. Cam hiç yer değiştirmez.
   // Taşlar her an camdan görünen rengiyle çizilir: canlı görüntü taşlarla aynı kuraldan (through) çıkar.
+  // Bir parçanın dünya köşeleri: yerleşmiş grubun konumundan yana ve yukarı (ölçek K ile).
+  const corners = (o, K, x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => new Vector3(o.position.x + x * K, o.position.y + y * K, o.position.z));
   function windowFrame(task, st, g, parts) {
     const R = window.GAME_RULES, n = task.panes.length, K = n === 1 ? 1.3 : 1.35, mid = (i) => (n === 1 ? 0 : i ? 1.55 : -1.55);
     // Vitrin büyük çizilir: ölçek ve yan/yükseklik uzaklıkları birlikte K ile çarpılır.
@@ -135,7 +138,7 @@ export function makeGates(paint) {
       // Taşların arkasındaki koyu levha: kapkara taş da yerinde görünür.
       const back = big(mesh('window-back', 'glow', (f) => box(f, 0, 1.51, 0, 1.3, 1.3, .03, 0x2a2440)), st + 4.15, mid(i), 0);
       g.add(wood, back);
-      return p.stones.map((c, k) => { const m = big(mesh('cell-' + c, 'glow', (f) => box(f, 0, 0, 0, .36, .36, .06, HEX[c])), st + 4, mid(i) + (k % 3 - 1) * .83, 2.34 - Math.floor(k / 3) * .83); g.add(m); return m; });
+      return p.stones.map((c, k) => { const m = big(mesh('cell-' + c, c === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[c])), st + 4, mid(i) + (k % 5 - 2) * .5, 2.51 - Math.floor(k / 5) * .5); g.add(m); return m; });
     });
     let panes = [], lamp = null;
     parts.see = (light, glasses) => {
@@ -145,11 +148,13 @@ export function makeGates(paint) {
       task.panes.forEach((p, i) => {
         const glass = glasses[i];
         if (glass !== 'yok') { const o = big(mesh('window-glass-' + glass, 'pane-' + glass, (f) => box(f, 0, 1.51, 0, 1.28, 1.28, .02, HEX[glass])), st + 3.7, mid(i), 0); panes.push(o); g.add(o); }
-        p.stones.forEach((c, k) => { const out = R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, 'glow', (f) => box(f, 0, 0, 0, .36, .36, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
+        p.stones.forEach((c, k) => { const out = R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, out === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
       });
     };
     parts.at = task.panes.map((_, i) => big(new Group(), st + 4, mid(i), 1.5));
     parts.reset = () => parts.see(R.lampOf(task), task.panes.map((_, i) => R.glassOf(task, i)));
+    // Ekranda tam görünmesi gereken parçaların köşeleri: kamera bunlara göre kurulur, denetim de bunları yansıtır.
+    parts.frames = [...task.panes.map((_, i) => ['obj-' + i, corners(big(new Group(), st + 3.7, mid(i), 0), K, -1.47, 1.47, .06, 2.96)]), ['obj-lamp', corners(big(new Group(), st + 3.85, 0, 3.35), K, -.36, .36, -.4, .52)]];
     parts.reset();
   }
   // Gece kampı: çorba kazanı, çadır, sepet. Her birinin yanında ısı çubuğu; altın çentik istenen sıcaklıktır.
@@ -177,6 +182,7 @@ export function makeGates(paint) {
     parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = K * level(values ? values[i] : 0); });
     parts.at = task.items.map((_, i) => { const o = new Group(); return big(o, st + 2.6, at(i)); });
     parts.reset = () => { parts.set(R.lampOf(task), task.items.map((_, i) => R.coverOf(task, i))); parts.heat(null); };
+    parts.frames = [...task.items.map((_, i) => ['obj-' + i, [...corners(big(new Group(), st + 2.6, at(i) - .15), K, -1.3, 1.3, 0, 2), ...corners(big(new Group(), st + 2.6, at(i) + 1.1, .25), K, -.5, .5, -.3, 2.86)]]), ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.45), K, -.45, .45, -.45, .45)]];
     parts.reset();
   }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
@@ -202,8 +208,7 @@ export function makeGates(paint) {
     if (task.kind === 'prism') prism(task, st, g, spot, spots, parts);
     if (task.kind === 'window') windowFrame(task, st, g, parts);
     if (task.kind === 'camp') camp(task, st, g, parts);
-    // Pırıl'ın duracağı yer seçilirken vitrin kanatları ve kamp eşyaları örtülmesin diye yerleri bildirilir.
-    if (task.kind === 'window' || task.kind === 'camp') parts.at.forEach((o, i) => spot('thing-' + i, o, task.kind === 'camp' ? 2.4 : 3.2, task.kind === 'camp' ? 2 : 3));
+    for (const [id, pts] of parts.frames || []) spots[id] = { pts };
     if (task.rep) decor(task.rep, st, g);
     if (task.kind === 'ice') task.options.forEach((c, i) => {
       const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, skin(c), (f) => f.grid(30, 14, (u, v) => {
