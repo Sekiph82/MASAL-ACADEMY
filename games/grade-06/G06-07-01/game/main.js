@@ -213,7 +213,7 @@ function world(q, b, res, k) {
   if (res?.fit && res.err === 'E_GIZLI') {
     const who = q.id === 'T3' ? 'dede' : 'efe';
     if (q.id === 'T5') add(actor('efe', 70, 5, 46));
-    add(h('div', { class: 'spy', style: 'left:80%;bottom:40%' }, h('b', {}, t('ui.rec')), img(q.id === 'T3' ? 'dede' : who, '')), at(6, 68, 'say', t(`say.private.${q.id}`)), at(dev[0], dev[1] + dev[2], 'recdot'));
+    add(h('div', { class: 'spy', style: 'left:80%;bottom:40%' }, h('b', {}, t('ui.rec')), img(q.id === 'T3' ? 'dede' : who, '')), at(18, 68, 'say', t(`say.private.${q.id}`)), at(dev[0], dev[1] + dev[2], 'recdot'));
   }
   if (res?.fit && res.err === 'E_MERCEK') {
     if (b.govde === 'baslik') add(h('div', { class: 'virtual dark' }));
