@@ -211,7 +211,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     const left = 10 + side, right = (done && panel && !panel.hidden ? panel.offsetLeft : W) - 10 - (card && g.task.panes?.length > 1 ? side : 0);
     const key = [W, H, top, bottom, left, right, done].join(); if (g.key !== key) {
       const from = g.base.pos.clone().sub(look), boxOf = () => Object.entries(rectsAt(g, 0, 0, pose)).filter(([id]) => id.startsWith('obj-')).reduce((b, [, o]) => [Math.min(b[0], o.x - o.w / 2), Math.min(b[1], o.y - o.h / 2), Math.max(b[2], o.x + o.w / 2), Math.max(b[3], o.y + o.h / 2)], [1e9, 1e9, -1e9, -1e9]);
-      let pose, box;
+      let pose, box; m.lookAt(g.base.pos, look, d.set(0, 1, 0)); g.parts.face?.(q1.setFromRotationMatrix(m));
       for (const z of [.5, .58, .66, .74, .82, .9, 1, 1.1, 1.22, 1.35, 1.5, 1.7, 1.95, 2.25, 2.6]) {
         const pos = look.clone().addScaledVector(from, z); m.lookAt(pos, look, d.set(0, 1, 0)); pose = { pos, rot: new Quaternion().setFromRotationMatrix(m) }; box = boxOf();
         if (box[2] - box[0] <= right - left && box[3] - box[1] <= bottom - top) break;
@@ -585,7 +585,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     jewels.instanceMatrix.needsUpdate = true;
     // Geçitte renkli güneş huzmeleri söner: siyah taş kahverengiye, mavi taş mora kaymaz.
     if (gate && view > 0) { const l = U.skylight.value, v = 1 - view; l.set(l.x * v, l.y * v, l.z * v, lerp(l.w, 1 / .68, view)); }
-    open(); renderer.info.reset(); shadows(scene); lens.render(scene, reduced ? 0 : moving * .55 * (1 - k), 0);
+    gate?.parts.tick?.(clock, reduced); open(); renderer.info.reset(); shadows(scene); lens.render(scene, reduced ? 0 : moving * .55 * (1 - k), 0);
     onFrame({ run, step: pose.step, slide: slideAt(s) * moving, moving: !!leg });
   }
   const project = (p) => { a.copy(p).project(camera); return { x: (a.x * .5 + .5) * canvas.clientWidth, y: (.5 - a.y * .5) * canvas.clientHeight }; };

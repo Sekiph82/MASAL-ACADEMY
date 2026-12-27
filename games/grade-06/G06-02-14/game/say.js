@@ -17,7 +17,7 @@
         return t('goal.prism', { ...w, Lamp: uc(k.lamp), held, gap: lc(k.gap) });
       }
       if (k.kind === 'window') return t('goal.window.' + k.mode);
-      if (k.kind === 'camp') return t('goal.camp.' + (k.mode === 'noon' ? 'noon' : k.mode === 'dress' ? 'dress' : 'lamp'), { lamp: k.lamp ? lc(k.lamp) : '' });
+      if (k.kind === 'camp') return t('goal.camp.' + (['noon', 'dress', 'which'].includes(k.mode) ? k.mode : 'lamp'), { lamp: k.lamp ? lc(k.lamp) : '' });
       if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
       if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
       if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
@@ -59,15 +59,15 @@
         const glass = r.glasses[i], lit = p.stones.map((c) => R.through(c, r.lamp, glass) !== 'siyah'), shine = [...new Set(p.stones.filter((c, j) => lit[j]))];
         const more = lit.filter((v, j) => v && !p.shape[j]).length, less = lit.filter((v, j) => !v && p.shape[j]).length;
         const where = t(k.panes.length > 1 ? `vit.pane.${i}` : 'vit.pane'), how = glass === 'yok' ? t('window.noglass') : t('window.glass', { glass: lc(glass) });
-        return join(t(shine.length ? 'window.line' : 'window.nothing', { pane: where, how, list: list(shine) }), !r.ok && (more || less ? join(more && t('window.more', { n: more }), less && t('window.less', { n: less })) : t('window.same')));
+        return join(t(shine.length ? 'window.line' : 'window.nothing', { pane: where, how, list: list(shine) }), !r.ok && (more || less ? join(more && t('window.more', { n: more }), less && t('window.less', { n: less })) : p.photo ? t('window.diff', { n: p.stones.filter((c, j) => R.through(c, r.lamp, glass) !== p.photo[j]).length }) : t('window.same')));
       }));
     }
     // Kamp: her eşya için örtünün bu fenerde kaç ana rengi soğurduğu ve sonucu yazılır.
     function campLines(r, k) {
-      return join(t('camp.lit', { Lamp: uc(r.lamp) }), ...k.items.map((item, i) => {
+      return [t('camp.lit', { Lamp: uc(r.lamp) }), ...k.items.map((item, i) => {
         const cover = r.covers[i], heat = R.heat(cover, r.lamp);
-        return join(t('camp.line', { Thing: t('thing.' + item.thing), color: lc(cover), n: t('camp.n.' + R.amount(cover, r.lamp)), heat: t('heat.' + heat) }), !r.ok && heat !== item.want && t('camp.wanted', { want: t('heat.' + item.want) }));
-      }), t('camp.rule'));
+        return t('camp.line', { Thing: t('thing.' + item.thing), color: lc(cover), heat: t('heat.' + heat) }) + (!r.ok && heat !== item.want ? ' ' + t('camp.wanted.' + (k.mode === 'which' ? 'which' : 'want'), { want: t('heat.' + item.want) }) : '');
+      }), t('camp.rule')].join('\n');
     }
     function why(S) {
       const r = S.result, k = S.tasks[S.ti], w = words(r, k);

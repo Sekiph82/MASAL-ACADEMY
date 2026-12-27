@@ -38,7 +38,7 @@ const [view, W, H] = [process.argv[2], +process.argv[3], +process.argv[4]], shot
       }, [gate, step]);
       if (!info) continue;
       await page.waitForTimeout(view === '3d' ? 450 : 150);
-      const found = await page.evaluate((view) => {
+      const found = await page.evaluate(([view, info]) => {
         const box = (r) => [r.left, r.top, r.right, r.bottom], seen = (e) => e && !e.hidden && e.getClientRects().length;
         const goal = document.getElementById('goal'), cover = [['goal', box(goal.getBoundingClientRect())]];
         for (const e of document.querySelectorAll('#dock > *, #dock .row > *')) if (seen(e) && !e.classList.contains('row')) cover.push(['dock', box(e.getBoundingClientRect())]);
@@ -46,16 +46,20 @@ const [view, W, H] = [process.argv[2], +process.argv[3], +process.argv[4]], shot
         for (const e of document.querySelectorAll('#wish figure')) if (seen(e)) cover.push(['wish', box(e.getBoundingClientRect())]);
         let objs;
         if (view === '3d') objs = Object.entries(window.__RENK__.world.rects()).filter(([id]) => id.startsWith('obj-')).map(([id, o]) => [id, [o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2]]);
-        else objs = [...document.querySelectorAll('#plain [data-pane], #plain [data-cover], #plain [data-heat]')].map((e) => [e.getAttributeNames().find((a) => a.startsWith('data-')), box(e.getBoundingClientRect())]);
+        else objs = [...document.querySelectorAll('#plain [data-pane], #plain [data-cell], #plain [data-cover], #plain [data-heat]')].map((e) => [e.getAttributeNames().find((a) => a.startsWith('data-')) + '-' + e.getAttributeNames().filter((a) => a.startsWith('data-')).map((a) => e.getAttribute(a)).join(), box(e.getBoundingClientRect())]);
         const bad = [];
+        // Çerçevenin içindeki taşlar da denetlenir: her taş kendi kanadının içinde (düz görünümde kenar çizgisinin de içinde) kalır.
+        const by = Object.fromEntries(objs), inner = view === '3d' ? -1 : 6, cells = objs.filter(([id]) => /^(obj-cells-|data-cell-)/.test(id));
+        for (const [id, a] of cells) { const f = by[view === '3d' ? 'obj-' + id.split('-')[2] : 'data-pane-' + id.split('-')[2]]; if (!f || a[0] < f[0] + inner || a[1] < f[1] + inner || a[2] > f[2] - inner || a[3] > f[3] - inner) bad.push(`${id} outside its frame ${a.map(Math.round)} / ${f && f.map(Math.round)}`); }
+        if (info === 'window' && cells.length < (view === '3d' ? 1 : 25)) bad.push('no cells');
         if (view === '3d') { const h = window.__RENK__.world.hero(); for (const [id, a] of objs) { const x = Math.min(a[2], h[2]) - Math.max(a[0], h[0]), y = Math.min(a[3], h[3]) - Math.max(a[1], h[1]); if (x > 6 && y > 6) bad.push(`${id} under Pırıl ${Math.round(x)}x${Math.round(y)}`); } }
         for (const [id, a] of objs) {
           if (a[0] < -1 || a[1] < -1 || a[2] > innerWidth + 1 || a[3] > innerHeight + 1) bad.push(`${id} off screen ${a.map(Math.round)}`);
           for (const [name, b] of cover) { const x = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), y = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (x > 2 && y > 2) bad.push(`${id} under ${name} ${Math.round(x)}x${Math.round(y)}`); }
         }
-        const panes = objs.filter(([id]) => /^obj-\d|data-pane|data-cover/.test(id)).map(([, a]) => a[3] - a[1]);
+        const panes = objs.filter(([id]) => /^obj-\d|^data-pane|^data-cover/.test(id)).map(([, a]) => a[3] - a[1]);
         return { bad, n: objs.length, size: panes.length ? Math.min(...panes) : 1e9, wish: document.querySelector('#wish svg')?.getBoundingClientRect().width || 0 };
-      }, view);
+      }, [view, info.kind]);
       checked++; smallest = Math.min(smallest, found.size);
       if (!found.n) bad.push(`L${li + 1} g${gate} ${step}: no object`);
       for (const b of found.bad) bad.push(`L${li + 1} g${gate} ${info.mode} ${step}: ${b}`);

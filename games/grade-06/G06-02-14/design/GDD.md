@@ -38,7 +38,7 @@ Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletal�
 4. **Yeni durumlar** (transfer): camlı prizma, gizlen-görün yolu, camlı prizma, renkli ışıkta buz, camlı prizma.
 
 5. **Renkli vitrin** (bağımsız): festival vitrininde istenen resim yakılır. Sıra her zaman göz → cam → taş; fener camın arkasından taşları aydınlatır. Resim renk adı söylenmeden gösterilir; resimdeki taşlar tek renkli ya da beyaz, dışındakiler başka renkli ya da siyahtır. Cam ve fener seçildikçe görüntü canlı değişir. Dört tür: tek kanat (cam); iki kanat (iki cam); sağ cam sıkışık (fener + sol cam, cevap beyaz fener); sağda cam yok (fener + sol cam, cevap renkli fener). Parça sayısından fazla ayarla (iki parçada bir düzeltme hakkı var) bulunan çözüm temiz sayılmaz, yeni vitrin gelir.
-6. **Gece kampı** (aktarma): ay ışığında kazan, çadır ve sepete örtü seçilir; her eşya için serin, ılık ya da sıcak istenir. Sıcaklık = örtünün o fenerde soğurduğu ana renk sayısı (0, 1, 2+). Örtüler yalnız kırmızı, yeşil, mavi, beyaz, siyah; her biri bir kez kullanılır. Dört tür: fener verilmiş, üç örtü seçilir; iki örtü serili, fener ve üçüncü örtü seçilir; iki serili örtü ılık istenir (fener hiçbirinin rengi olmayan üçüncü renktir); beyaz ışıkta serin ve sıcak. Isı çubuğu ve sahne yalnız fener yanınca cevap verir.
+6. **Gece kampı** (aktarma): ay ışığında kazan, çadır ve sepete örtü seçilir; her eşya için serin, ılık, sıcak ya da çok sıcak istenir. Sıcaklık = örtünün o fenerde soğurduğu ana renk sayısı (0, 1, 2, 3); beyaz ışıkta siyah örtü renkli örtülerden daha çok ısınır. Örtüler yalnız kırmızı, yeşil, mavi, beyaz, siyah; her biri bir kez kullanılır. Dört tür: fener verilmiş, üç örtü seçilir; iki örtü serili, fener ve üçüncü örtü seçilir; iki serili örtü ılık istenir (fener hiçbirinin rengi olmayan üçüncü renktir); beyaz ışıkta serin, sıcak ve çok sıcak. Ters soru: sabah ölçülen sıcaklıklar gösterilir, fener ve bilinmeyen örtü bulunur (tek çözümlü). Isı çubuğu ve sahne yalnız fener yanınca cevap verir.
 
 **Tekrarlar:** her geçitten hemen sonra aynı işin tekrarları gelir (yeni renk ya da nesne, giriş kartı ve koçluk yok, ikinci tekrardan sonra ipucu yok, sahne süsü değişir). Tekrar geçidinden önce çiçek koşusu yinelenmez; Pırıl kısa bir yürüyüşle varır. Tekrarların hepsini her çocuk çözer. 3., 4., 5. ve 6. bölümde ve bütün tekrarlarda kaçırılan geçit benzeriyle tek başına geri gelir. Ceza, can ve süre yoktur.
 
@@ -93,3 +93,6 @@ Kamera ile taş, kalas, tabela, örtü, baykuş ya da Pırıl arasında kalan ma
 
 ## Sayım (bugün)
 Bir turda oynanan: 10 + 15 + 9 + 9 + 10 + 9 = 62 geçit. Vitrin ve kamp havuzu üreteçle kurulur (dörder tür; resim, renk ve istek değişir); bir turda vitrinden 10, kamptan 9 geçit oynanır, öğrenemeyene aynı türden yenileri art arda gelir ve yeni oyunda başka takım çıkar. Hedef 180 için bkz. BUYUTME_PLANI.md.
+
+**Vitrinde ters soru:** dün geceki renkli görüntü ve sağ kanadın camı verilir; fener ve sol kanadın camı bulunur.
+**Oturum:** on geçitten uzun bölüm dinlenme kartıyla bölünür; kayıt korunur, atlama yoktur.

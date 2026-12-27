@@ -43,6 +43,7 @@ export function makeGates(paint) {
     ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['tint-' + c, paint(`col=ink; opacity=.3;`, { fog: false, raw: true, translucent: true })])),
     ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['pane-' + c, paint(`col=ink; opacity=.1;`, { fog: false, raw: true, translucent: true })])),
     black: paint(inky, { fog: false, raw: true }),
+    shine: paint(`col=ink; opacity=.45;`, { fog: false, raw: true, translucent: true }),
     // dim: karanlık geçitte yansıyan ışığın çarpanı (kaynakta 1.12). Sıfır yansıma sıfır kalır.
     matte: paint(matte, { fog: false, dim: '1.7' }), wood: paint(wood, { fog: false, dim: '1.7' }), flat: paint(flat, { fog: false, dim: '1.7' }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
@@ -140,26 +141,34 @@ export function makeGates(paint) {
       g.add(wood, back);
       return p.stones.map((c, k) => { const m = big(mesh('cell-' + c, c === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[c])), st + 4, mid(i) + (k % 5 - 2) * .5, 2.51 - Math.floor(k / 5) * .5); g.add(m); return m; });
     });
-    let panes = [], lamp = null;
+    let panes = [], lamp = null; const shown = task.panes.map((_, i) => R.glassOf(task, i));
+    parts.tick = (now, still) => panes.forEach((o) => { const u = o.userData; if (u.from === null) return; if (u.from < 0) u.from = now; const k = still ? 1 : Math.min(1, (now - u.from) / .45); o.position.y = u.y + (1 - k) ** 2 * 1.7 * K; if (k === 1) u.from = null; });
     parts.see = (light, glasses) => {
       panes.forEach((o) => g.remove(o)); panes = [];
       if (lamp) g.remove(lamp);
       lamp = light ? big(mesh('window-bulb-' + light, 'glow', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(R.passes(light, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); }), st + 3.85, 0, 3.35) : null; if (lamp) g.add(lamp);
       task.panes.forEach((p, i) => {
         const glass = glasses[i];
-        if (glass !== 'yok') { const o = big(mesh('window-glass-' + glass, 'pane-' + glass, (f) => box(f, 0, 1.51, 0, 1.28, 1.28, .02, HEX[glass])), st + 3.7, mid(i), 0); panes.push(o); g.add(o); }
+        if (glass !== 'yok') { // Renkli cam: saydam levha, parlak kenar, iki ışık çizgisi ve üstte tutamak. Yeni seçilen cam yukarıdan iner.
+          const o = new Group();
+          o.add(mesh('window-glass-' + glass, 'pane-' + glass, (f) => box(f, 0, 1.51, 0, 1.28, 1.28, .02, HEX[glass])),
+            mesh('window-rim-' + glass, 'glow', (f) => { for (const e of [-1.23, 1.23]) box(f, e, 1.51, .05, .06, 1.28, .04, HEX[glass]); for (const y of [.29, 2.73]) box(f, 0, y, .05, 1.28, .06, .04, HEX[glass]); box(f, 0, 2.93, .05, .3, .13, .05, HEX[glass]); }),
+            mesh('window-shine', 'shine', (f) => { f.stroke([[-1.05, 1.75, .07, .025], [-.45, 2.55, .07, .085]], 0xffffff, { sides: 4 }); f.stroke([[-.85, 1.35, .07, .012], [-.3, 2.08, .07, .04]], 0xffffff, { sides: 4 }); }));
+          big(o, st + 3.7, mid(i), 0); o.userData = { y: o.position.y, from: shown[i] === glass ? null : -1 }; panes.push(o); g.add(o);
+        }
+        shown[i] = glass;
         p.stones.forEach((c, k) => { const out = R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, out === 'siyah' ? 'black' : 'glow', (f) => box(f, 0, 0, 0, .215, .215, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
       });
     };
     parts.at = task.panes.map((_, i) => big(new Group(), st + 4, mid(i), 1.5));
     parts.reset = () => parts.see(R.lampOf(task), task.panes.map((_, i) => R.glassOf(task, i)));
     // Ekranda tam görünmesi gereken parçaların köşeleri: kamera bunlara göre kurulur, denetim de bunları yansıtır.
-    parts.frames = [...task.panes.map((_, i) => ['obj-' + i, corners(big(new Group(), st + 3.7, mid(i), 0), K, -1.47, 1.47, .06, 2.96)]), ['obj-lamp', corners(big(new Group(), st + 3.85, 0, 3.35), K, -.36, .36, -.4, .52)]];
+    parts.frames = [...task.panes.map((_, i) => ['obj-' + i, corners(big(new Group(), st + 3.7, mid(i), 0), K, -1.47, 1.47, .06, 2.96)]), ['obj-lamp', corners(big(new Group(), st + 3.85, 0, 3.35), K, -.36, .36, -.4, .52)], ...task.panes.map((_, i) => ['obj-cells-' + i, corners(big(new Group(), st + 4, mid(i), 0), K, -1.215, 1.215, .295, 2.725)])];
     parts.reset();
   }
   // Gece kampı: çorba kazanı, çadır, sepet. Her birinin yanında ısı çubuğu; altın çentik istenen sıcaklıktır.
   function camp(task, st, g, parts) {
-    const R = window.GAME_RULES, K = 1.25, at = (i) => (i - 1) * 2.75, level = (n) => .65 + 1.05 * n;
+    const R = window.GAME_RULES, K = 1.25, at = (i) => (i - 1) * 3.35, level = (n) => .05 + 2.8 * R.mercury(n);
     const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
     const shape = (thing, c) => mesh(`camp-${thing}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
       const tint = HEX[c] ?? 0x8f8c99;
@@ -167,10 +176,10 @@ export function makeGates(paint) {
       else if (thing === 'kazan') { f.grid(40, 12, (u, v) => { const a = u * tau, r = .35 + .75 * Math.sin(Math.PI * (.12 + .7 * v)); f.point(r * Math.sin(a), .1 + 1.15 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.34, 0], [.76, .15, .76], tint, 0, 20); f.oval([0, 1.55, 0], [.13, .12, .13], tint, 0, 10); }
       else { f.grid(36, 6, (u, v) => { const a = u * tau, r = (.7 + .3 * v) * (1 + .04 * Math.cos(a * 18)); f.point(r * Math.sin(a), .1 + .95 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.1, 0], [1.02, .26, 1.02], tint, 0, 20); }
     });
-    const bodies = [], bars = task.items.map((item, i) => {
-      const x = at(i) + 1.1;
-      g.add(big(mesh('thermo-' + item.want, 'glow', (f) => { box(f, 0, 1.45, 0, .16, 1.4, .05, 0xf2f2f2); f.oval([0, 0, .06], [.28, .28, .1], 0xe0342a, 0, 14); box(f, 0, level(item.want), .14, .42, .09, .05, 0xffd000); for (const e of [-.42, .42]) f.oval([e, level(item.want), .14], [.14, .14, .08], 0xffd000, 0, 10); }), st + 2.6, x, .25));
-      const bar = big(mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .08, .08, .5, .03, 0xe0342a)), st + 2.6, x, .25); g.add(bar); return bar;
+    const bodies = [], stems = [], bars = task.items.map((item, i) => {
+      const stem = big(new Group(), st + 2.6, at(i) + 1.5, .25), bar = mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .08, .08, .5, .03, 0xe0342a));
+      stem.add(mesh('thermo-' + item.want, 'glow', (f) => { box(f, 0, 1.45, 0, .16, 1.4, .05, 0xf2f2f2); f.oval([0, 0, .06], [.28, .28, .1], 0xe0342a, 0, 14); for (let n = 0; n < 4; n++) box(f, .26, level(n), .06, .08, .025, .03, 0xd8d4ee); box(f, 0, level(item.want), .14, .42, .09, .05, 0xffd000); for (const e of [-.42, .42]) f.oval([e, level(item.want), .14], [.14, .14, .08], 0xffd000, 0, 10); }), bar);
+      g.add(stem); stems.push(stem); return bar;
     });
     let lamp = null;
     parts.set = (light, covers) => {
@@ -179,10 +188,13 @@ export function makeGates(paint) {
       if (lamp) g.remove(lamp);
       lamp = light ? big(mesh('camp-light-' + light, 'glow', (f) => f.oval([0, 0, 0], [.42, .42, .42], mix(R.passes(light, [])), 0, 20)), st + 2.6, 0, 3.45) : null; if (lamp) g.add(lamp);
     };
-    parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = K * level(values ? values[i] : 0); });
+    // which (ters soru): sabah ölçülen sıcaklık seçim boyunca görünür.
+    parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = level(values ? values[i] : task.mode === 'which' ? task.items[i].want : 0); });
     parts.at = task.items.map((_, i) => { const o = new Group(); return big(o, st + 2.6, at(i)); });
     parts.reset = () => { parts.set(R.lampOf(task), task.items.map((_, i) => R.coverOf(task, i))); parts.heat(null); };
-    parts.frames = [...task.items.map((_, i) => ['obj-' + i, [...corners(big(new Group(), st + 2.6, at(i) - .15), K, -1.3, 1.3, 0, 2), ...corners(big(new Group(), st + 2.6, at(i) + 1.1, .25), K, -.5, .5, -.3, 2.86)]]), ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.45), K, -.45, .45, -.45, .45)]];
+    parts.frames = [...task.items.map((_, i) => ['obj-' + i, [...corners(big(new Group(), st + 2.6, at(i) - .15), K, -1.3, 1.3, 0, 2), ...corners(stems[i], K, -.5, .5, -.3, 2.86)]]), ['obj-lamp', corners(big(new Group(), st + 2.6, 0, 3.45), K, -.45, .45, -.45, .45)]];
+    // Termometreler ekrana dik durur (kameraya döner); köşeleri de ona göre yeniden hesaplanır.
+    parts.face = (q) => stems.forEach((o, i) => { o.quaternion.copy(q); parts.frames[i][1].slice(4).forEach((p, c) => p.set([-.5, .5][c % 2], [-.3, 2.86][c >> 1], 0).multiplyScalar(K).applyQuaternion(q).add(o.position)); });
     parts.reset();
   }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}

@@ -23,6 +23,7 @@
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
     if (S.step === 'round') return t('goal.round');
     if (S.step === 'stopped') return t('goal.stopped');
+    if (S.step === 'rest') return t('goal.rest');
     return SAY.goal(S.tasks[S.ti]);
   }
   // Rehberli ilk örnekte yardım kendiliğinden görünür, ikinci adımda çekilir.
@@ -40,11 +41,15 @@
 
   // ---- görünüm
   // Sonuç paneli yanda durur: kanıt (taşlar, kalaslar, tabelalar) hiçbir boyutta altında kalmaz.
+  let lastBottom = 0;
   function spotsOf(S) {
     if (world) { $('plain').hidden = true; return world.rects(); }
     const k = S.tasks[S.ti], settled = S.step === 'missed' || S.step === 'crossed', night = settled ? (shown !== null && k.sneak ? k.lamps[shown] : S.result?.lamp) : null, dock = !$('dock').hidden ? $('dock') : null, side = settled && !$('panel').hidden;
     const column = document.body.classList.contains('side');
-    const view = { top: $('goal').offsetTop + $('goal').offsetHeight + 16, bottom: dock && !column ? dock.offsetTop - 22 : innerHeight - 24, width: side ? $('panel').offsetLeft - 8 : column && dock ? dock.offsetLeft - 8 : innerWidth };
+    // Vitrin ve kamp, sonuçta da seçim anındaki yerinde durur.
+    if (dock && !column) lastBottom = dock.offsetTop - 22;
+    const still = ['window', 'camp'].includes(k.kind) && !dock && lastBottom;
+    const view = { top: $('goal').offsetTop + $('goal').offsetHeight + 16, bottom: dock && !column ? dock.offsetTop - 22 : still || innerHeight - 24, width: side ? $('panel').offsetLeft - 8 : column && dock ? dock.offsetLeft - 8 : innerWidth };
     const p = D.plain(S, innerWidth, innerHeight, k.kind === 'rays' ? null : night, view, shown);
     $('plain').hidden = false; $('plain').innerHTML = p.svg; return p.spots;
   }
@@ -94,7 +99,7 @@
     beam(world.rects(), hit, fromLantern()); await pause(1500); if (id === gen) unbeam();
   }
   function drawHot(S, L) {
-    const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti]; placeWish(spots); const after = S.step === 'crossed' || S.step === 'missed';
+    const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped', 'rest'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti]; placeWish(spots); const after = S.step === 'crossed' || S.step === 'missed';
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
     if (S.step === 'intro') return;
     // Geçildikten sonra taşların üstüne yazı konmaz: gizlen-görün yolunda yalnız o an ekranda gösterilen sıra, taşın yanında adlanır.
@@ -222,7 +227,7 @@
   // Pırıl'ın fener askısı: birini al, gecenin taşlarına tut ya da tabela direğine as.
   const clothIcon = (c) => `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M8 7q16-9 32 0l-3 25q-6-6-9 2q-4-8-9 0q-3-8-8-2z" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
   // İstenen görüntü bir resimdir: altın kareler parlamalı, koyu kareler karanlık kalmalı. Renk adı söylenmez.
-  const picture = (shape, label) => `<svg viewBox="0 0 66 66" role="img" aria-label="${label}">${shape.map((on, i) => `<rect x="${2 + (i % 5) * 12.6}" y="${2 + Math.floor(i / 5) * 12.6}" width="11.2" height="11.2" rx="3" fill="${on ? '#ffd35a' : '#14101f'}" stroke="${on ? '#fff' : '#6d649c'}" stroke-width="2"/>`).join('')}</svg>`;
+  const picture = (shape, label, seen) => `<svg viewBox="0 0 66 66" role="img" aria-label="${label}">${shape.map((on, i) => `<rect x="${2 + (i % 5) * 12.6}" y="${2 + Math.floor(i / 5) * 12.6}" width="11.2" height="11.2" rx="3" fill="${seen ? (on ? D.paintOf(seen[i]) : '#07050c') : on ? '#ffd35a' : '#14101f'}" stroke="${on ? '#fff' : '#6d649c'}" stroke-width="2"/>`).join('')}</svg>`;
   // Bir seçim kümesi: başlık ve düğmeler. Düğme kimliği kural motorunun eylemidir.
   function pickSet(box, key, title, list, chosen, icon, name, label) {
     const set = el(box, 'div', 'pickset'); el(set, 'strong', '', title); const line = el(set, 'div', 'choices mini');
@@ -235,8 +240,8 @@
   function drawWish(S) {
     const box = $('wish'), k = S.tasks?.[S.ti]; box.replaceChildren(); box.hidden = !!busy || S.done || k?.kind !== 'window' || !['gate', 'missed', 'crossed'].includes(S.step); if (box.hidden) return;
     k.panes.forEach((p, i) => {
-      const f = el(box, 'figure'), two = k.panes.length > 1; el(f, 'figcaption', '', two ? t('vit.want.pane', { pane: t(paneName(k, i)) }) : t('vit.want'));
-      f.insertAdjacentHTML('beforeend', picture(p.shape, t('vit.picture', { pane: t(paneName(k, i)) })));
+      const f = el(box, 'figure'), two = k.panes.length > 1; el(f, 'figcaption', '', t(p.photo ? 'vit.seen.pane' : two ? 'vit.want.pane' : 'vit.want', { pane: t(paneName(k, i)) }));
+      f.insertAdjacentHTML('beforeend', picture(p.shape, t(p.photo ? 'vit.seen.pane' : 'vit.picture', { pane: t(paneName(k, i)) }), p.photo));
       if (!i) el(f, 'p', 'moves' + (k.moves > R.moveLimit(k) ? ' over' : ''), t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
     });
   }
@@ -251,7 +256,7 @@
     lampSet(box, k);
     k.panes.forEach((p, i) => {
       const title = t(k.panes.length > 1 ? `vit.glass.${i}` : 'vit.glass');
-      if (p.glass) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = glassIcon(p.glass); el(f, 'span', '', t(p.glass === 'yok' ? 'vit.noglass' : 'vit.stuck', { color: lc(p.glass === 'yok' ? 'beyaz' : p.glass) })); }
+      if (p.glass) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = glassIcon(p.glass); el(f, 'span', '', t(p.glass === 'yok' ? 'vit.noglass' : k.mode === 'photo' ? 'vit.known' : 'vit.stuck', { color: lc(p.glass === 'yok' ? 'beyaz' : p.glass) })); }
       else pickSet(box, 'g' + i, title, R.choices(k, 'g' + i), k.choice['g' + i], glassIcon, (c) => (c === 'yok' ? t('ui.glass.none') : uc(c)), glassName);
     });
   }
@@ -260,7 +265,7 @@
     const box = el(row, 'div', 'bench');
     lampSet(box, k);
     k.items.forEach((item, i) => {
-      const title = t('camp.want', { Thing: t('thing.' + item.thing), want: t('heat.' + item.want) });
+      const title = t(k.mode === 'which' ? 'camp.seen' : 'camp.want', { Thing: t('thing.' + item.thing), want: t('heat.' + item.want) });
       if (item.cover) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = clothIcon(item.cover); el(f, 'span', '', t('camp.fixed', { color: lc(item.cover) })); }
       else pickSet(box, 'c' + i, title, R.choices(k, 'c' + i), k.choice['c' + i], clothIcon, uc, (c) => t('ui.cloth', { color: uc(c) }));
     });
@@ -316,6 +321,7 @@
       btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe || k.over ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
+    if (S.step === 'rest') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('rest.title')); el(b, 'p', '', t('rest.text', { n: S.tasks.length - S.ti })); b.append(f); btn(f, 'resume', t('rest.more'), 'main'); }
     if (S.step === 'report' || S.step === 'round') {
       const r = S.report, b = body(), L = legal(), strict = R.level(S).strict, round = S.step === 'round';
       el(b, 'h2', '', t(round ? 'round.title' : S.done ? 'report.end' : 'report.title'));
@@ -449,7 +455,7 @@
     if (jumped) { sound?.jump(); act('hop', () => world.step(S, shine).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S, compare).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
-    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); world.onFlower = onFlower; world.onReveal = onReveal; return world.travel(S); });
+    else if (a.id === 'more' || a.id === 'resume' || (a.id === 'run' && !['report', 'round', 'rest'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); world.onFlower = onFlower; world.onReveal = onReveal; return world.travel(S); });
     else { chime.tap(); world.show(S); refresh(); }
   });
   document.addEventListener('click', (e) => {
@@ -517,7 +523,7 @@
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => {
-    if (s && s.v === 6) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
+    if (s && s.v === 7) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
     const u = R.upgrade(s, 1 + Math.floor(Math.random() * 1e6)); if (u) { api.restore(u); save(); }
   };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };
