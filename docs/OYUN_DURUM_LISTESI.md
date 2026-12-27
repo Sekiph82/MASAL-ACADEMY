@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 12 |
-| 🟠 Yapılıyor | 7 |
+| 🟢 Oynanıyor, geliştiriliyor | 13 |
+| 🟠 Yapılıyor | 6 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
 | ⚪ Başlanmadı | 67 |
@@ -174,7 +174,7 @@
 | Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟠 Yapılıyor | Blockly Games üstüne; 8 bölüm, 14 farklı görev ve 17 tekrar; son inceleme 70/100, iki önemli hata düzeltiliyor. |
+| [Mini Oyun Stüdyosu](https://era-academy.eraacademy.workers.dev/games/G06-07-12/game/) | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 8 bölüm, 14 farklı görev ve 17 tekrar; 75,5/100. MEB sorusu yok; yeni bölümler yapımda. |
 
 ## Görsel Sanatlar (8)
 
