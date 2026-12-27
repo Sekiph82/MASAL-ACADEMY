@@ -62,7 +62,7 @@
         const glass = r.glasses[i], lit = p.stones.map((c) => R.through(c, r.lamp, glass) !== 'siyah'), shine = [...new Set(p.stones.filter((c, j) => lit[j]))];
         const more = lit.filter((v, j) => v && !p.shape[j]).length, less = lit.filter((v, j) => !v && p.shape[j]).length;
         const where = t(k.panes.length > 1 ? `vit.pane.${i}` : 'vit.pane'), how = glass === 'yok' ? t('window.noglass') : t('window.glass', { glass: lc(glass) });
-        return join(t(shine.length ? 'window.line' : 'window.nothing', { pane: where, how, list: list(shine) }), !r.ok && (more || less ? join(more && t('window.more', { n: more }), less && t('window.less', { n: less })) : p.photo ? t('window.diff', { n: p.stones.filter((c, j) => R.through(c, r.lamp, glass) !== p.photo[j]).length }) : t('window.same')));
+        return join(t(shine.length ? 'window.line' : 'window.nothing', { pane: where, how, list: list(shine) }), !r.ok && (more || less ? join(more && t('window.more', { n: more }), less && t('window.less', { n: less })) : p.photo && p.stones.some((c, j) => R.through(c, r.lamp, glass) !== p.photo[j]) ? t('window.diff', { n: p.stones.filter((c, j) => R.through(c, r.lamp, glass) !== p.photo[j]).length }) : t('window.same')));
       }));
     }
     // Yanlışta kart sıradaki bakışı söyler: hangi termometreden başlanacağını ve ne sorulacağını; cevabı değil.
