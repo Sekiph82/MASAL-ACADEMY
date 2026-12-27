@@ -101,23 +101,44 @@
       if (filters.length) spots['src-glass0'] = { x: xs.slice(1, -1).reduce((n, x) => n + x, 0) / filters.length, y: y - 108, w: 90, h: 36 };
       return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
-    if (t.kind === 'ice') { const am = t.options.map((o) => R.amount(o, t.lamp)), mx = Math.max(...am); t.options.forEach((c, i) => { const x = cx + (i - 1) * road * .36, a = road * .28, full = H * .5, b = night ? full * (1 - .85 * am[i] / mx) : full, y = bottom - 20 - b / 2; s += slab(x, y, a, b, '#bfe8fb') + slab(x, y - b / 2 + 14, a * 1.08, 40, col(c), 'stroke="#ffffff55"'); spots['cloth-' + c] = { x, y: bottom - 20 - full / 2, w: a, h: full }; }); }
     if (t.kind === 'window') {
-      // Pencere: taşlar camın arkasındadır; sonuçta camdan geçen ışık görünür.
-      const settled = S.step === 'missed' || S.step === 'crossed', glass = settled ? r?.glass : t.glass ?? (t.choice && t.choice !== 'yok' ? t.choice : null), n = t.stones.length, y = top + H * .45, a = Math.min(150, road * .3), wide = n * (a + 20) + 40;
-      t.stones.forEach((c, i) => { const x = cx + (i - (n - 1) / 2) * (a + 20), seen = settled ? R.through(c, r.lamp, r.glass || 'yok') : null; s += slab(x, y, a, a * .6, seen ? (seen === 'siyah' ? DIM : paintOf(seen)) : paintOf(c), seen ? '' : 'stroke="#ffffff66"'); });
-      // Yanmadan önce cam yukarıdadır: taş kendi rengiyle görünür. Yanınca taşın önüne iner.
-      s += `<rect x="${cx - wide / 2}" y="${settled ? y - a * .55 : y - a * .92}" width="${wide}" height="${settled ? a * 1.1 : a * .5}" rx="14" fill="${glass && glass !== 'yok' ? paintOf(glass) : '#cfe6ff'}" fill-opacity="${settled ? .12 : glass && glass !== 'yok' ? .75 : .2}" stroke="#8a6242" stroke-width="10"/>`;
+      // Vitrin: göz (ekran) → cam → taşlar. Cam hiç yer değiştirmez; taşlar camdan görünen rengiyle çizilir.
+      s = `<rect width="${w}" height="${h}" fill="#1b1740"/>`;
+      const n = t.panes.length, size = Math.min(H * .78, view.width * (n > 1 ? .3 : .4), 340), gap = 48, cell = size / 3.3, y0 = top + (H - size) / 2 + 18, lamp = R.lampOf(t);
+      t.panes.forEach((p, i) => {
+        const x0 = cx - (n * size + (n - 1) * gap) / 2 + i * (size + gap), glass = R.glassOf(t, i);
+        s += `<rect x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="#2a2440"/>`;
+        p.stones.forEach((c, k) => { const out = R.through(c, lamp || 'beyaz', glass); s += `<rect data-cell="${i}-${k}" x="${x0 + size * .065 + (k % 3) * cell * 1.04}" y="${y0 + size * .065 + Math.floor(k / 3) * cell * 1.04}" width="${cell * .9}" height="${cell * .9}" rx="${cell * .2}" fill="${out === 'siyah' ? DIM : paintOf(out)}" stroke="#8d83c8" stroke-width="2"/>`; });
+        s += `<rect data-pane="${i}" x="${x0}" y="${y0}" width="${size}" height="${size}" rx="16" fill="${glass === 'yok' ? '#cfe6ff' : paintOf(glass)}" fill-opacity="${glass === 'yok' ? .04 : .24}" stroke="${p.glass && p.glass !== 'yok' ? '#f0c56a' : '#8a6242'}" stroke-width="12" pointer-events="none"/>`;
+      });
+      if (lamp) s += `<circle cx="${cx}" cy="${y0 - 26}" r="18" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;
+      return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
     if (t.kind === 'camp') {
-      const settled = S.step === 'missed' || S.step === 'crossed', tent = ['cool', 'coolc', 'lampcool'].includes(t.ask), cloth = t.cloth || t.choice, fill = cloth ? col(cloth) : '#8f8c99', lit = settled ? r.lamp : t.lamp, y = bottom - 40, hh = Math.min(150, H * .5), x = cx - 40;
-      s += tent ? `<path d="M${x - hh * .8} ${y}L${x} ${y - hh}L${x + hh * .8} ${y}Z" fill="${fill}" stroke="#fff" stroke-width="3"/>` : `<path d="M${x - hh * .55} ${y - hh * .6}h${hh * 1.1}q0 ${hh * .7} ${-hh * .55} ${hh * .62}q${-hh * .55} 0 ${-hh * .55} ${-hh * .62}Z" fill="${fill}" stroke="#fff" stroke-width="3"/>`;
-      if (lit) s += `<circle cx="${x - hh}" cy="${y - hh}" r="22" fill="${paintOf(lit)}" stroke="#f0c56a" stroke-width="4"/>`;
-      const heat = settled ? R.amount(r.cloth, r.lamp) / 3 : 0;
-      s += `<rect x="${x + hh}" y="${y - hh}" width="20" height="${hh}" rx="10" fill="#fff"/><rect x="${x + hh + 4}" y="${y - 8 - (hh - 12) * heat}" width="12" height="${4 + (hh - 12) * heat}" rx="6" fill="#e0342a"/>`;
+      // Gece kampı: cevaptan önce ay ışığında örtüler kendi renginde; fener yanınca yansıttıkları görünür.
+      s = `<rect width="${w}" height="${h}" fill="#141232"/><circle cx="${w - 90}" cy="${top + 40}" r="24" fill="#f4efd2"/><path d="M0 ${bottom - 26}Q${w / 2} ${bottom - 70} ${w} ${bottom - 26}V${h}H0z" fill="#26305a"/>`;
+      const settled = S.step === 'missed' || S.step === 'crossed', lamp = settled ? r.lamp : R.lampOf(t), hh = Math.min(150, H * .46), y = bottom - 46, step = Math.min(view.width * .3, 330);
+      t.items.forEach((item, i) => {
+        const x = cx + (i - 1) * step - 20, cover = R.coverOf(t, i), back = cover && settled ? R.look(cover, lamp) : null, fill = !cover ? '#8f8c99' : back ? (back.some(Boolean) ? css(back) : DIM) : paintOf(cover), line = 'stroke="#c9c2ee" stroke-width="3"';
+        s += item.thing === 'cadir' ? `<path data-cover="${i}" d="M${x - hh * .62} ${y}L${x} ${y - hh}L${x + hh * .62} ${y}Z" fill="${fill}" ${line}/>` : item.thing === 'kazan' ? `<path data-cover="${i}" d="M${x - hh * .52} ${y - hh * .62}h${hh * 1.04}q0 ${hh * .7} ${-hh * .52} ${hh * .62}q${-hh * .52} 0 ${-hh * .52} ${-hh * .62}Z" fill="${fill}" ${line}/>` : `<path data-cover="${i}" d="M${x - hh * .56} ${y - hh * .56}h${hh * 1.12}l${-hh * .14} ${hh * .56}h${-hh * .84}Z" fill="${fill}" ${line}/>`;
+        const tx = x + hh * .7, full = hh - 16, at = (v) => y - 8 - full * (.08 + .46 * v), heat = settled ? R.heat(cover, lamp) : 0;
+        s += `<rect x="${tx}" y="${y - hh}" width="20" height="${hh}" rx="10" fill="#fff"/><rect data-heat="${i}" x="${tx + 4}" y="${at(heat)}" width="12" height="${y - 4 - at(heat)}" rx="6" fill="#e0342a"/><path d="M${tx - 8} ${at(item.want)}h36" stroke="#ffb000" stroke-width="6" stroke-linecap="round"/>`;
+      });
+      if (lamp) s += `<circle cx="${cx}" cy="${top + 38}" r="22" fill="${paintOf(lamp)}" stroke="#f0c56a" stroke-width="5"/>`;
+      return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
     }
+    if (t.kind === 'ice') { const am = t.options.map((o) => R.amount(o, t.lamp)), mx = Math.max(...am); t.options.forEach((c, i) => { const x = cx + (i - 1) * road * .36, a = road * .28, full = H * .5, b = night ? full * (1 - .85 * am[i] / mx) : full, y = bottom - 20 - b / 2; s += slab(x, y, a, b, '#bfe8fb') + slab(x, y - b / 2 + 14, a * 1.08, 40, col(c), 'stroke="#ffffff55"'); spots['cloth-' + c] = { x, y: bottom - 20 - full / 2, w: a, h: full }; }); }
     if (t.kind === 'sign') { const y = top + H * .5, a = signWide(view), b = Math.min(H * .55, 190), k = b / 190; t.rows.forEach((row, r) => { const mx = cx + (r ? 1 : -1) * a * .55; const done = own; s += slab(mx, y, a, b, done ? paintOf(t.picks[r]) : col('beyaz'), `data-sign="${r}"`); row.arrows.forEach((c, i) => { const d = i ? 1 : -1, x = mx + d * a * .04; s += `<path d="M${x} ${y - 16 * k}h${d * a * .22}v${-26 * k}l${d * a * .18} ${42 * k} ${d * -a * .18} ${42 * k}v${-26 * k}h${d * -a * .22}z" fill="${done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : paintOf(c)) : col(c)}" ${edge(done ? (R.signSeen(c, t.picks[r]) === 'kara' ? DIM : '') : col(c))} data-arrow="${r}-${i}"/>`; spots[`name-${r}-${i}`] = { x: mx + d * a * .25, y: y - b / 2 + 2, w: 90, h: 30, c }; }); spots[`name-${r}-t`] = { x: mx, y: y + b / 2 - 4, w: 90, h: 30, label: r + 1 }; }); }
     return { svg: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`, spots };
   }
-  window.RENK_DRAW = { verdict, rays, split, plain, paintOf, RAY };
+  // Giriş resmi: ışığın yolu sırayla. Fener taşı aydınlatır, taştan dönen ışık camdan geçip göze gelir.
+  function order(page, names) {
+    const x = [42, 128, 214, 298], y = 78, arrow = (a, b, c) => `<path d="M${a} ${y}H${b}m-9-7l9 7-9 7" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const glass = page ? '#e02b20' : '#cfe6ff';
+    let s = arrow(x[0] + 24, x[1] - 30, '#fff') + arrow(x[1] + 30, x[2] - 16, '#ff6a5d') + arrow(x[2] + 16, x[3] - 30, page ? '#ff3b30' : '#ff6a5d');
+    s += `<circle cx="${x[0]}" cy="${y}" r="20" fill="#fff" stroke="#f0c56a" stroke-width="6"/><rect x="${x[1] - 24}" y="${y - 24}" width="48" height="48" rx="12" fill="#e02b20" stroke="#fff" stroke-width="3"/><rect x="${x[2] - 10}" y="${y - 44}" width="20" height="88" rx="6" fill="${glass}" fill-opacity=".6" stroke="#fff" stroke-width="3"/><g transform="translate(${x[3]} ${y})"><path d="M-28 0Q0-26 28 0 0 26-28 0z" fill="#fff"/><circle r="10" fill="#3b2a7a"/></g>`;
+    names.forEach((n, i) => { s += `<text x="${x[i]}" y="152" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">${n}</text>`; });
+    return `<svg viewBox="0 0 340 176" role="img" aria-label="${names.join(' → ')}"><rect width="340" height="176" rx="18" fill="#1b1830"/>${s}</svg>`;
+  }
+  window.RENK_DRAW = { order, verdict, rays, split, plain, paintOf, RAY };
 })();

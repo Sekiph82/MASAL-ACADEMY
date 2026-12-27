@@ -27,8 +27,8 @@ Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölü
 | 2. Fenerin sırları | Fener seç, zıpla, prizma, buz, gizlen, tabela | 9 | 14 | 23 | 6.4.4–6.4.6 | yapıldı |
 | 3. Işık yanmadan bil | Notlu yol, gece notu, cam seç, ters taş | 5 | 10 | 15 | 6.4.5, 6.4.6 | yapıldı |
 | 4. Yeni durumlar | Camlı prizma, gizlen, renkli ışıkta buz | 3 | 8 | 11 | 6.4.4–6.4.6 | yapıldı |
-| 5. Renkli pencere | Camın arkasındaki taşın nasıl görüneceğini bil; istenen görüntü için camı seç | 7 | 11 | 18 | 6.4.5, 6.4.6 | yapıldı |
-| 6. Şenlik kampı | Serin çadır ve sıcak çorba kazanı için örtü seç; renkli ışıkta yeniden düşün | 7 | 11 | 18 | 6.4.4 | yapıldı |
+| 5. Renkli vitrin | İstenen resmi fener ve camlarla kur; taşların rengini okuyarak düşün | 4 tür | havuzdan | 10 oynanan + yanılana ek | 6.4.5, 6.4.6 | yapıldı |
+| 6. Gece kampı | Fener ve örtü rengini birlikte düşünerek istenen sıcaklığı kur | 4 tür | havuzdan | 9 oynanan + yanılana ek | 6.4.4 | yapıldı |
 | 7. Fener dizisi | Taşlar sabit; her sıraya köprüyü tutacak feneri as | 6 | 11 | 17 | 6.4.6 | plan |
 | 8. Sahne ışıkçısı | İstenen kostümleri gösterip karartacak fener ve camı kur | 6 | 11 | 17 | 6.4.6 | plan |
 | 9. Adil deney | Yalnız rengin etkisini gösteren iki düzeneği kur | 5 | 10 | 15 | 6.4.4 | plan |

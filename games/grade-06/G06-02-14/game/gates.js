@@ -41,6 +41,7 @@ export function makeGates(paint) {
   marked.uniforms = { ...marked.uniforms, mark: { value: 0 } };
   const M = {
     ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['tint-' + c, paint(`col=ink; opacity=.3;`, { fog: false, raw: true, translucent: true })])),
+    ...Object.fromEntries(['kirmizi', 'yesil', 'mavi'].map((c) => ['pane-' + c, paint(`col=ink; opacity=.1;`, { fog: false, raw: true, translucent: true })])),
     black: paint(inky, { fog: false, raw: true }),
     matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
@@ -123,36 +124,59 @@ export function makeGates(paint) {
       g.add(put(m, st - .5 + i * 3.1, e * (6.3 + (i % 2) * .6), 0)); m.scale.setScalar(.8);
     }
   }
-  // Renkli pencere: ahşap çerçeve, önde cam, arkada taşlar. Yanınca taşlar camdan geçen ışığın rengini alır.
+  // Renkli vitrin: göz (kamera) → cam → taşlar; fener camın arkasında, taşların önünde durur. Cam hiç yer değiştirmez.
+  // Taşlar her an camdan görünen rengiyle çizilir: canlı görüntü taşlarla aynı kuraldan (through) çıkar.
   function windowFrame(task, st, g, parts) {
-    const n = task.stones.length, x = (i) => (i - (n - 1) / 2) * 2.1, W = n * 1.05 + .45;
-    const frame = put(mesh('window-frame-' + n, 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * W, -.3, 0, .2], [e * W, 3.1, 0, .16]], 0x8a6242, { sides: 9 }); f.stroke([[-W, 3.1, 0, .16], [W, 3.1, 0, .16]], 0x8a6242, { sides: 9 }); }), st + 2.4, 0, 0);
-    g.add(frame);
-    const stones = task.stones.map((c, i) => { const m = put(stone(c), st + 4, x(i), .5); m.rotation.x = .5; g.add(m); return m; });
+    const R = window.GAME_RULES, n = task.panes.length, K = n === 1 ? 1.3 : 1.35, mid = (i) => (n === 1 ? 0 : i ? 1.55 : -1.55);
+    // Vitrin büyük çizilir: ölçek ve yan/yükseklik uzaklıkları birlikte K ile çarpılır.
+    const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
+    const cells = task.panes.map((p, i) => {
+      const wood = big(mesh(`window-frame-${p.glass && p.glass !== 'yok' ? 'stuck' : 'free'}`, 'wood', (f) => { const c = p.glass && p.glass !== 'yok' ? 0xf0c56a : 0x8a6242; for (const e of [-1.36, 1.36]) f.stroke([[e, -.3, 0, .13], [e, 2.84, 0, .11]], c, { sides: 9 }); for (const y of [.18, 2.84]) f.stroke([[-1.36, y, 0, .11], [1.36, y, 0, .11]], c, { sides: 9 }); }), st + 3.7, mid(i), 0);
+      // Taşların arkasındaki koyu levha: kapkara taş da yerinde görünür.
+      const back = big(mesh('window-back', 'glow', (f) => box(f, 0, 1.51, 0, 1.3, 1.3, .03, 0x2a2440)), st + 4.15, mid(i), 0);
+      g.add(wood, back);
+      return p.stones.map((c, k) => { const m = big(mesh('cell-' + c, 'glow', (f) => box(f, 0, 0, 0, .36, .36, .06, HEX[c])), st + 4, mid(i) + (k % 3 - 1) * .83, 2.34 - Math.floor(k / 3) * .83); g.add(m); return m; });
+    });
     let panes = [], lamp = null;
-    const add = (list, o) => { list.push(o); g.add(o); };
-    parts.pane = (glass, down = false) => { panes.forEach((o) => g.remove(o)); panes = []; if (!glass || glass === 'yok') return; add(panes, put(mesh('window-glass-' + n + glass, 'tint-' + glass, (f) => box(f, 0, 0, 0, W - .1, 1.15, .03, HEX[glass])), st + (down ? 4.7 : 2.4), 0, down ? 1.1 : 3.3)); };
-    parts.bulb = (c) => { if (lamp) g.remove(lamp); lamp = c ? put(mesh('window-bulb-' + c, 'glow', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(window.GAME_RULES.passes(c, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); }), st + 3, W + .7, 2.6) : null; if (lamp) g.add(lamp); };
-    parts.see = (glass, light) => { parts.pane(glass, !!light); parts.bulb(light); task.stones.forEach((c, i) => { const out = light ? window.GAME_RULES.through(c, light, glass || 'yok') : null, from = !out ? stone(c) : out === 'siyah' ? stone('siyah') : mesh('seen-' + out, 'glow', (f) => slab(f, .86, .2, 1.02, HEX[out])); stones[i].geometry = from.geometry; stones[i].material = from.material; }); };
-    parts.reset = () => { parts.see(task.glass || null, null); parts.bulb(task.lamp); };
+    parts.see = (light, glasses) => {
+      panes.forEach((o) => g.remove(o)); panes = [];
+      if (lamp) g.remove(lamp);
+      lamp = light ? big(mesh('window-bulb-' + light, 'glow', (f) => { f.oval([0, 0, 0], [.34, .38, .34], mix(R.passes(light, [])), 0, 16); f.oval([0, .42, 0], [.2, .08, .2], 0xf0c56a, 0, 10); }), st + 3.85, 0, 3.35) : null; if (lamp) g.add(lamp);
+      task.panes.forEach((p, i) => {
+        const glass = glasses[i];
+        if (glass !== 'yok') { const o = big(mesh('window-glass-' + glass, 'pane-' + glass, (f) => box(f, 0, 1.51, 0, 1.28, 1.28, .02, HEX[glass])), st + 3.7, mid(i), 0); panes.push(o); g.add(o); }
+        p.stones.forEach((c, k) => { const out = R.through(c, light || 'beyaz', glass), from = mesh('cell-' + out, 'glow', (f) => box(f, 0, 0, 0, .36, .36, .06, HEX[out])); cells[i][k].geometry = from.geometry; cells[i][k].material = from.material; });
+      });
+    };
+    parts.at = task.panes.map((_, i) => big(new Group(), st + 4, mid(i), 1.5));
+    parts.reset = () => parts.see(R.lampOf(task), task.panes.map((_, i) => R.glassOf(task, i)));
     parts.reset();
   }
-  // Şenlik kampı: serin kalacaksa çadır, ısınacaksa çorba kazanı. Yanında güneş ya da fener ve bir ısı çubuğu.
+  // Gece kampı: çorba kazanı, çadır, sepet. Her birinin yanında ısı çubuğu; altın çentik istenen sıcaklıktır.
   function camp(task, st, g, parts) {
-    const tent = ['cool', 'coolc', 'lampcool'].includes(task.ask);
-    const shape = (c) => mesh(`camp-${tent}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
+    const R = window.GAME_RULES, K = 1.25, at = (i) => (i - 1) * 2.75, level = (n) => .65 + 1.05 * n;
+    const big = (o, s, x, up = 0) => { put(o, s, x * K, up * K).scale.setScalar(K); return o; };
+    const shape = (thing, c) => mesh(`camp-${thing}-${c}`, c === 'siyah' ? 'black' : 'matte', (f) => {
       const tint = HEX[c] ?? 0x8f8c99;
-      if (tent) f.grid(40, 8, (u, v) => { const a = u * tau, k = 1 + .07 * Math.cos(a * 8), r = 1.7 * (1 - v) * k + .02; f.point(r * Math.sin(a), 2.5 * v, r * Math.cos(a), u, v, tint); }, true);
-      else { f.grid(40, 12, (u, v) => { const a = u * tau, r = .45 + 1.05 * Math.sin(Math.PI * (.12 + .7 * v)); f.point(r * Math.sin(a), .15 + 1.6 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.85, 0], [1.05, .2, 1.05], tint, 0, 20); f.oval([0, 2.12, 0], [.18, .16, .18], tint, 0, 10); }
+      if (thing === 'cadir') f.grid(40, 8, (u, v) => { const a = u * tau, k = 1 + .07 * Math.cos(a * 8), r = 1.25 * (1 - v) * k + .02; f.point(r * Math.sin(a), 1.9 * v, r * Math.cos(a), u, v, tint); }, true);
+      else if (thing === 'kazan') { f.grid(40, 12, (u, v) => { const a = u * tau, r = .35 + .75 * Math.sin(Math.PI * (.12 + .7 * v)); f.point(r * Math.sin(a), .1 + 1.15 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.34, 0], [.76, .15, .76], tint, 0, 20); f.oval([0, 1.55, 0], [.13, .12, .13], tint, 0, 10); }
+      else { f.grid(36, 6, (u, v) => { const a = u * tau, r = (.7 + .3 * v) * (1 + .04 * Math.cos(a * 18)); f.point(r * Math.sin(a), .1 + .95 * v, r * Math.cos(a), u, v, tint); }, true); f.oval([0, 1.1, 0], [1.02, .26, 1.02], tint, 0, 20); }
     });
-    let body = null;
-    parts.cloth = (c) => { if (body) g.remove(body); body = put(shape(c || 'taslak'), st + 2.6, -.9, 0); g.add(body); };
+    const bodies = [], bars = task.items.map((item, i) => {
+      const x = at(i) + 1.1;
+      g.add(big(mesh('thermo-' + item.want, 'glow', (f) => { box(f, 0, 1.45, 0, .16, 1.4, .05, 0xf2f2f2); f.oval([0, 0, .06], [.28, .28, .1], 0xe0342a, 0, 14); box(f, 0, level(item.want), .14, .42, .09, .05, 0xffd000); for (const e of [-.42, .42]) f.oval([e, level(item.want), .14], [.14, .14, .08], 0xffd000, 0, 10); }), st + 2.6, x, .25));
+      const bar = big(mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .08, .08, .5, .03, 0xe0342a)), st + 2.6, x, .25); g.add(bar); return bar;
+    });
     let lamp = null;
-    parts.bulb = (c) => { if (lamp) g.remove(lamp); lamp = c ? put(mesh('camp-light-' + c, 'glow', (f) => f.oval([0, 0, 0], [.55, .55, .55], mix(window.GAME_RULES.passes(c, [])), 0, 20)), st + 3, -3.6, 3.4) : null; if (lamp) g.add(lamp); };
-    g.add(put(mesh('thermo', 'glow', (f) => { box(f, 0, 1.5, 0, .22, 1.5, .08, 0xf2f2f2); f.oval([0, 0, .06], [.36, .36, .14], 0xe0342a, 0, 14); }), st + 2.4, 1.7, .2));
-    const bar = put(mesh('thermo-bar', 'glow', (f) => box(f, 0, .5, .12, .11, .5, .03, 0xe0342a)), st + 2.4, 1.7, .4); g.add(bar);
-    parts.heat = (n) => { bar.scale.y = .2 + 2.7 * n; };
-    parts.reset = () => { parts.cloth(task.cloth || task.choice); parts.bulb(task.lamp); parts.heat(0); };
+    parts.set = (light, covers) => {
+      bodies.forEach((o) => g.remove(o)); bodies.length = 0;
+      task.items.forEach((item, i) => { const o = big(shape(item.thing, covers[i] || 'taslak'), st + 2.6, at(i) - .15, 0); bodies.push(o); g.add(o); });
+      if (lamp) g.remove(lamp);
+      lamp = light ? big(mesh('camp-light-' + light, 'glow', (f) => f.oval([0, 0, 0], [.42, .42, .42], mix(R.passes(light, [])), 0, 20)), st + 2.6, 0, 3.45) : null; if (lamp) g.add(lamp);
+    };
+    parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = K * level(values ? values[i] : 0); });
+    parts.at = task.items.map((_, i) => { const o = new Group(); return big(o, st + 2.6, at(i)); });
+    parts.reset = () => { parts.set(R.lampOf(task), task.items.map((_, i) => R.coverOf(task, i))); parts.heat(null); };
     parts.reset();
   }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
@@ -178,6 +202,8 @@ export function makeGates(paint) {
     if (task.kind === 'prism') prism(task, st, g, spot, spots, parts);
     if (task.kind === 'window') windowFrame(task, st, g, parts);
     if (task.kind === 'camp') camp(task, st, g, parts);
+    // Pırıl'ın duracağı yer seçilirken vitrin kanatları ve kamp eşyaları örtülmesin diye yerleri bildirilir.
+    if (task.kind === 'window' || task.kind === 'camp') parts.at.forEach((o, i) => spot('thing-' + i, o, task.kind === 'camp' ? 2.4 : 3.2, task.kind === 'camp' ? 2 : 3));
     if (task.rep) decor(task.rep, st, g);
     if (task.kind === 'ice') task.options.forEach((c, i) => {
       const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, skin(c), (f) => f.grid(30, 14, (u, v) => {

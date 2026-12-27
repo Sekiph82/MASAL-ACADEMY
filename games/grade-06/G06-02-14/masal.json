@@ -86,7 +86,7 @@
     },
     {
       "levelId": "G06-02-14-L05",
-      "title": "Renkli pencere",
+      "title": "Renkli vitrin",
       "phase": "independent",
       "outcomeIds": [
         "G6-FEN-21",
@@ -98,7 +98,7 @@
     },
     {
       "levelId": "G06-02-14-L06",
-      "title": "Şenlik kampı",
+      "title": "Gece kampı",
       "phase": "transfer",
       "outcomeIds": [
         "G6-FEN-20"

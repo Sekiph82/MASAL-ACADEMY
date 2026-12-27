@@ -18,7 +18,7 @@
   // Amaç ve sonuç cümleleri say.js'tedir: sonuç o görevde olanlardan kurulur.
   const SAY = window.RENK_SAY(t), { why, words, list } = SAY;
   const card = (surface, lamp) => D.rays(surface, lamp, t(R.seen(surface, lamp) ? 'card.back' : 'card.none', { Surface: uc(surface), lamp: lc(lamp) }));
-  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null], window: [['beyaz', 'kirmizi'], ['yesil', 'beyaz']], camp: [['siyah', 'beyaz'], ['sari', 'beyaz']] };
+  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null], window: [null, null], camp: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi']] };
   function goal(S) {
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
     if (S.step === 'round') return t('goal.round');
@@ -220,8 +220,39 @@
     k.lamps.forEach((l, r) => { const c = el(box, 'span', 'chip card' + (r === at ? ' now' : r < at ? ' past' : '')), sw = el(c, 'i'); sw.style.background = D.paintOf(l); el(c, 'span', '', `${t('row.path', { n: r + 1 })}: ${t('chip.fener', { color: lc(l) })}`); el(c, 'strong', 'want', t('want.' + k.want[r])); });
   }
   // Pırıl'ın fener askısı: birini al, gecenin taşlarına tut ya da tabela direğine as.
-  const clothIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M8 14q16-10 32 0l-3 34q-6-6-9 2q-4-8-9 0q-3-8-8-2z" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
-  const stoneIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="5" y="18" width="38" height="26" rx="10" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
+  const clothIcon = (c) => `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M8 7q16-9 32 0l-3 25q-6-6-9 2q-4-8-9 0q-3-8-8-2z" fill="${D.paintOf(c)}" stroke="#fff" stroke-width="3"/></svg>`;
+  // İstenen görüntü bir resimdir: altın kareler parlamalı, koyu kareler karanlık kalmalı. Renk adı söylenmez.
+  const picture = (shape, label) => `<svg viewBox="0 0 66 66" role="img" aria-label="${label}">${shape.map((on, i) => `<rect x="${3 + (i % 3) * 21}" y="${3 + Math.floor(i / 3) * 21}" width="18" height="18" rx="5" fill="${on ? '#ffd35a' : '#14101f'}" stroke="${on ? '#fff' : '#6d649c'}" stroke-width="2"/>`).join('')}</svg>`;
+  // Bir seçim kümesi: başlık ve düğmeler. Düğme kimliği kural motorunun eylemidir.
+  function pickSet(box, key, title, list, chosen, icon, name, label) {
+    const set = el(box, 'div', 'pickset'); el(set, 'strong', '', title); const line = el(set, 'div', 'choices mini');
+    for (const c of list) { const b = btn(line, `${key}-${c}`, undefined, chosen === c ? 'on' : ''); b.innerHTML = icon(c); b.setAttribute('aria-pressed', String(chosen === c)); b.setAttribute('aria-label', label(c)); el(b, 'span', '', name(c)); }
+    return set;
+  }
+  const lampSet = (box, k) => { if (k.lamp) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', t('vit.lamp')); const f = el(c, 'span', 'fixedpart'); f.innerHTML = lampIcon(k.lamp); el(f, 'span', '', uc(k.lamp)); return; } pickSet(box, 'lamp', t('vit.lamp'), R.choices(k, 'lamp'), k.choice.lamp, lampIcon, uc, (c) => t('chip.fener', { color: uc(c) })); };
+  const glassName = (c) => (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) }));
+  function drawVitrine(row, k) {
+    const box = el(row, 'div', 'bench'), goal = el(box, 'div', 'pickset goal'); el(goal, 'strong', '', t('vit.want'));
+    const pics = el(goal, 'div', 'pics'); k.panes.forEach((p, i) => { const f = el(pics, 'figure'); f.innerHTML = picture(p.shape, t('vit.picture', { pane: t(paneName(k, i)) })); if (k.panes.length > 1) el(f, 'figcaption', '', t(paneName(k, i))); });
+    lampSet(box, k);
+    k.panes.forEach((p, i) => {
+      const title = t(k.panes.length > 1 ? `vit.glass.${i}` : 'vit.glass');
+      if (p.glass) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = glassIcon(p.glass); el(f, 'span', '', t(p.glass === 'yok' ? 'vit.noglass' : 'vit.stuck', { color: lc(p.glass === 'yok' ? 'beyaz' : p.glass) })); }
+      else pickSet(box, 'g' + i, title, R.choices(k, 'g' + i), k.choice['g' + i], glassIcon, (c) => (c === 'yok' ? t('ui.glass.none') : uc(c)), glassName);
+    });
+    el(box, 'p', 'moves', t(k.moves > R.moveLimit(k) ? 'vit.moves.over' : 'vit.moves', { n: k.moves, max: R.moveLimit(k) }));
+  }
+  const paneName = (k, i) => (k.panes.length > 1 ? `vit.pane.${i}` : 'vit.pane');
+  function drawCamp(row, k) {
+    const box = el(row, 'div', 'bench');
+    lampSet(box, k);
+    k.items.forEach((item, i) => {
+      const title = t('camp.want', { Thing: t('thing.' + item.thing), want: t('heat.' + item.want) });
+      if (item.cover) { const c = el(box, 'div', 'pickset fixed'); el(c, 'strong', '', title); const f = el(c, 'span', 'fixedpart'); f.innerHTML = clothIcon(item.cover); el(f, 'span', '', t('camp.fixed', { color: lc(item.cover) })); }
+      else pickSet(box, 'c' + i, title, R.choices(k, 'c' + i), k.choice['c' + i], clothIcon, uc, (c) => t('ui.cloth', { color: uc(c) }));
+    });
+    if (k.items.filter((x) => !x.cover).length > 1) el(box, 'p', 'moves', t('camp.once'));
+  }
   function drawRack(box) {
     el(box, 'strong', '', t('rack.title'));
     for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz']) { const b = el(box, 'button', 'take' + (hand === c ? ' on' : '')); b.type = 'button'; b.dataset.take = c; b.setAttribute('aria-pressed', String(hand === c)); b.innerHTML = lampIcon(c); el(b, 'span', '', uc(c)); }
@@ -247,14 +278,9 @@
         if (k.gap) el(row, 'p', 'ask-gap', t(k.why ? 'cue.gap.set' : 'cue.gap', { Gap: uc(k.gap), where: k.why ? t('where.' + k.why) : '' }));
         const b = btn(el(row, 'div', 'choices'), 'plank-none', t('ui.none'), k.none ? 'on' : ''); b.setAttribute('aria-pressed', String(!!k.none));
       }
-    } else if (k.kind === 'window' || k.kind === 'camp') {
-      const what = R.optType(k), box = el(row, 'div', 'choices');
-      for (const c of k.options) {
-        const on = k.choice === c, b = btn(box, `${what}-${c}`, undefined, on ? 'on' : '');
-        b.innerHTML = what === 'lamp' ? lampIcon(c) : what === 'glass' ? glassIcon(c) : what === 'cloth' ? clothIcon(c) : stoneIcon(c); b.setAttribute('aria-pressed', String(on));
-        el(b, 'span', '', what === 'glass' ? (c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })) : what === 'cloth' ? t('ui.cloth', { color: uc(c) }) : uc(c));
-      }
-    } else if (!['path', 'ice'].includes(k.kind)) {
+    } else if (k.kind === 'window') drawVitrine(row, k);
+    else if (k.kind === 'camp') drawCamp(row, k);
+    else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
     const go = el(row, 'div', 'go'); if (onObject && k.kind === 'rays') { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
@@ -265,16 +291,16 @@
   function drawPanel(S) {
     const p = $('panel'), k = S.tasks[S.ti]; p.replaceChildren(); p.hidden = S.step === 'gate'; p.className = S.step + (S.done ? ' done' : ''); if (p.hidden) return;
     const pic = (html) => { if (html) { const f = el(p, 'figure'); f.innerHTML = html; } }, body = () => el(p, 'div', 'body');
-    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c ? card(...c) : k.intro === 'prism' ? D.split('beyaz', S.intro ? ['mavi'] : [], t('card.split')) : ''); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
+    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c ? card(...c) : k.intro === 'window' ? D.order(S.intro, ['lamp', 'stone', 'glass', 'eye'].map((x) => t('order.' + x))) : k.intro === 'prism' ? D.split('beyaz', S.intro ? ['mavi'] : [], t('card.split')) : ''); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result; let lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = k.kind === 'rays' ? r.got : r.surface;
       if (r.ok && !R.ROWS.includes(k.kind)) [surf, lamp] = [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
       if (!(r.ok && k.sneak) && !R.ROWS.includes(k.kind)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
-      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && k.owe) el(b, 'p', 'gain', t('ok.owe'));
+      if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns })); if (r.ok && (k.owe || k.over)) el(b, 'p', 'gain', t(k.over ? 'ok.over' : 'ok.owe'));
       const strict = R.level(S).strict;
       if (r.ok && k.kind === 'path' && (world || k.sneak)) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
-      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
+      btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (k.owe || k.over ? 'ui.newgate' : S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
     if (S.step === 'report' || S.step === 'round') {
@@ -453,7 +479,9 @@
   // Koşarken sürükle: şerit değiştir; dokun: zıpla.
   let drag = null; const stage = $('world');
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, moved: 0 }; });
-  flags.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-lane]'); if (b && world) world.choose(b.dataset.key); });
+  // Etiket dokunarak, tıklayarak ve klavyeyle (Enter, boşluk) seçilir; aynı seçimin iki kez gelmesi sonucu değiştirmez.
+  const chooseFlag = (e) => { const b = e.target.closest('[data-lane]'); if (b && world) world.choose(b.dataset.key); };
+  flags.addEventListener('pointerdown', chooseFlag); flags.addEventListener('click', chooseFlag);
   addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 10 / innerWidth); });
   addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });
@@ -476,7 +504,7 @@
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => {
-    if (s && s.v === 4) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
+    if (s && s.v === 5) { if (R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(R.adopt(s)); return; }
     const u = R.upgrade(s, 1 + Math.floor(Math.random() * 1e6)); if (u) { api.restore(u); save(); }
   };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };

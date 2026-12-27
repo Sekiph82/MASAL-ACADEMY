@@ -47,13 +47,13 @@ describe(`${ID} bilim kuralı`, () => {
       const s = R.init(seed), events: any[] = [];
       for (const id of R.solve(s)) { if (R.tags(s, { id }).some((x: string) => x.endsWith(':violate'))) throw new Error(`tanık yanlış: ${id}`); act(s, id); events.push(...s.events); }
       expect(R.status(s)).toBe('won'); expect(Object.keys(s.mastered)).toHaveLength(4);
-      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(79); expect(tries.every((e) => e.payload.correct)).toBe(true);
-      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(79); expect(s.lanterns).toBe(79);
+      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(62); expect(tries.every((e) => e.payload.correct)).toBe(true);
+      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(62); expect(s.lanterns).toBe(62);
     }
   }, 60_000);
-  it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var', () => {
+  it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var; vitrin ve kampın her geçidi çözülür', () => {
     for (let seed = 1; seed <= 60; seed++) for (let li = 0; li < 6; li++) for (const t of at(li, seed).tasks) {
-      if (t.kind === 'window' || t.kind === 'camp') expect(t.options.filter((x: string) => R.judge({ ...t, choice: x }).ok), t.id).toHaveLength(1);
+      if (t.kind === 'window' || t.kind === 'camp') { const n = R.solutions(t).length, all = R.freeKeys(t).reduce((a: number, k: string) => a * R.choices(t, k).length, 1); expect(n, t.id).toBeGreaterThan(0); expect(n / all, t.id).toBeLessThanOrEqual(0.25); continue; }
       if (t.kind === 'path') t.rows.forEach((row: string[], r: number) => expect(row.filter((c) => R.seen(c, t.lamps[r]) === (t.want[r] === 'seen')), t.id).toHaveLength(1));
       if (t.mode === 'choose') expect(t.lamps.flatMap((lamp: string) => t.options.filter((x: string) => R.judge({ ...t, lamp, choice: x }).ok)), t.id).toHaveLength(t.goal === 'dark' ? 2 : 1);
       else if (t.options) expect(t.options.filter((x: string) => R.judge({ ...t, choice: x }).ok), t.id).toHaveLength(1);
@@ -229,7 +229,7 @@ describe(`${ID} bilim kuralı`, () => {
     const found = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < 6; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'), rnd = prng(seed * 101 + k + li);
-      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'gap', 'see'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
+      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick', 'source', 'gap', 'g0', 'g1', 'c0', 'c1', 'c2'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
       if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
       const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
@@ -539,23 +539,19 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     for (let seed = 1; seed <= 100; seed++) {
       const s = play(at(3, seed), (x) => x.step === 'gate'), ti = s.ti, first = R.task(s);
       const wrong = () => { const t = R.task(s), lit = BASIC.filter((c) => !R.passes(t.lamp, t.filters).includes(c)); answer(s, lit, 'lamp'); expect(s.step).toBe('missed'); act(s, 'retry'); };
-      wrong(); expect(R.task(s)).toMatchObject({ cas: first.cas, again: true, slip: false }); expect(R.task(s).key).not.toBe(first.key); expect(R.task(s).owe).toBe(false);
+      wrong(); expect(R.answerKey(R.task(s))).not.toBe(R.answerKey(first)); expect(R.task(s)).toMatchObject({ again: true, slip: false }); expect(R.task(s).key).not.toBe(first.key); expect(R.task(s).owe).toBe(false);
       wrong(); expect(R.task(s).owe).toBe(true);
       const solveOne = () => { while (s.step !== 'crossed') act(s, R.expected(s)); act(s, 'run'); };
-      solveOne(); expect(s.ti).toBe(ti); expect(R.task(s).cas).toBe(first.cas); solveOne(); expect(s.ti).toBe(ti + 1);
+      const was = R.answerKey(R.task(s)); solveOne(); expect(s.ti).toBe(ti); expect(R.answerKey(R.task(s))).not.toBe(was); solveOne(); expect(s.ti).toBe(ti + 1);
       play(s, (x) => x.step === 'report' || x.step === 'round');
       expect(s.step).toBe('report'); expect(s.tasks).toHaveLength(9); expect(s.report).toMatchObject({ first: 8, total: 9, clean: 9 }); expect(s.mastered['G06-02-14-L04']).toBeUndefined();
     }
   }, 60_000);
   it('yeni bölümler: her geçitte tek doğru fizikten çıkar; tekrarlar art arda gelir, aynısı yinelenmez, atlanmaz', () => {
-    expect(R.LEVELS.map((l: any) => R.size(l))).toEqual([10, 15, 9, 9, 18, 18]);
+    expect(R.LEVELS.map((l: any) => R.size(l))).toEqual([10, 15, 9, 9, 10, 9]);
     for (let seed = 1; seed <= 200; seed++) for (let li = 0; li < 6; li++) {
       const list = at(li, seed).tasks; expect(new Set(list.map((t: any) => t.kind + t.key)).size, `${li}/${seed}`).toBe(list.length);
       list.forEach((t: any, i: number) => { if (t.rep) { expect(t.kind).toBe(list[i - 1].kind); expect(t.intro).toBeNull(); expect(!!t.coach).toBe(false); } });
-      for (const t of list) if (t.kind === 'window' && ['pass', 'block', 'white', 'lamp'].includes(t.ask)) {
-        const back = R.look(t.stones[0], t.lamp), out = back.map((x: number, i: number) => x && R.COLORS[t.glass][i]);
-        expect(R.through(t.stones[0], t.lamp, t.glass)).toBe(R.nameOf(out));
-      }
     }
     // Yardımsız çözülmeden bölüm bitmez: atlama eylemi yoktur.
     const s = at(4, 3); expect(R.actions(s).map((a: any) => a.id).filter((id: string) => /skip|run|more|onward/.test(id))).toEqual([]);
@@ -563,12 +559,105 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
   it('eski sürüm kaydında açılan bölümler ve ustalık korunur; yarım iş baştan başlar', () => {
     const old = { v: 2, li: 2, ti: 2, step: 'gate', unlocked: 3, mastered: { 'G06-02-14-L03': true }, completed: { 'G06-02-14-L01': { first: 3, total: 3 } }, lanterns: 11, blooms: ['mavi'], tasks: [{ kind: 'prism', mode: 'double' }] };
     const s = R.upgrade(JSON.parse(JSON.stringify(old)), 5);
-    expect(s).toMatchObject({ v: 4, li: 2, ti: 0, unlocked: 3, mastered: old.mastered, completed: old.completed, lanterns: 11, blooms: ['mavi'], done: false });
+    expect(s).toMatchObject({ v: 5, li: 2, ti: 0, unlocked: 3, mastered: old.mastered, completed: old.completed, lanterns: 11, blooms: ['mavi'], done: false });
     expect(s.tasks).toHaveLength(9); expect(R.actions(s).map((a: any) => a.id)).toEqual(expect.arrayContaining(['level-0', 'level-1', 'level-3']));
     play(s, (x) => x.step === 'report'); expect(s.report.total).toBe(9);
     expect(R.upgrade({ v: 3, li: 0, unlocked: 0 }, 1)).toMatchObject({ li: 0, unlocked: 0 });
     for (const bad of [null, {}, { v: 2 }, R.init(1), 'x']) expect(R.upgrade(bad, 1)).toBeNull();
+    // Eski vitrin ve kamp görevi içeren sürüm 4 kaydı: görevler yenilenir, açılan bölümler ve fenerler kalır.
+    const v4 = R.upgrade({ v: 4, li: 4, ti: 3, step: 'gate', unlocked: 4, mastered: {}, completed: {}, lanterns: 43, tasks: [{ kind: 'window', ask: 'pass' }] }, 3);
+    expect(v4).toMatchObject({ v: 5, li: 4, ti: 0, unlocked: 4, lanterns: 43, done: false }); expect(v4.tasks).toHaveLength(10); expect(R.solve(v4).length).toBeGreaterThan(10);
+    expect(R.upgrade({ v: 4, li: 5, unlocked: 5, done: true }, 1)).toMatchObject({ v: 5, li: 5, unlocked: 5 });
   });
+});
+
+describe(`${ID} vitrin ve gece kampı`, () => {
+  const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+  const prng = (seed: number) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const BASIC = ['kirmizi', 'yesil', 'mavi'];
+  const any = <T,>(r: () => number, a: T[]) => a[Math.floor(r() * a.length)]!;
+  const gates = (li: number, seeds: number) => Array.from({ length: seeds }, (_, i) => at(li, i + 1).tasks).flat() as any[];
+  it('vitrin: resim yalnız taşların rengi okunarak yakılır; istenende renk adı yoktur ve cevap fener + camların fiziğidir', () => {
+    for (const t of gates(4, 120)) {
+      expect(t.panes.length).toBe(t.mode === 'one' ? 1 : 2);
+      for (const p of t.panes) {
+        p.stones.forEach((c: string, i: number) => { if (p.shape[i]) expect([p.colour, 'beyaz']).toContain(c); else expect([p.colour, 'beyaz']).not.toContain(c); });
+        expect(p.stones.filter((c: string, i: number) => p.shape[i] && c === 'beyaz').length).toBeGreaterThan(0);
+      }
+      for (const ch of R.solutions(t)) t.panes.forEach((p: any, i: number) => p.stones.forEach((c: string, j: number) => {
+        const back = R.look(c, R.lampOf(t, ch)), glass = R.glassOf(t, i, ch), out = glass === 'yok' ? back : back.map((x: number, n: number) => x * R.COLORS[glass][n]);
+        expect(out.some(Boolean)).toBe(p.shape[j]);
+      }));
+    }
+    for (const [k, v] of Object.entries(tr)) if (/^goal\.window/.test(k)) expect(v as string).not.toMatch(/kırmızı|yeşil|mavi/i);
+  });
+  it('feneri sabit sanan ya da hep beyaz seçen kazanamaz: fener cevabı geçitten geçide değişir', () => {
+    const lamps = new Set(gates(4, 60).filter((t) => !t.lamp).flatMap((t) => R.solutions(t).map((c: any) => c.lamp)));
+    expect([...lamps].sort()).toEqual(['beyaz', ...BASIC].sort());
+    expect(new Set(gates(5, 60).filter((t) => !t.lamp).flatMap((t) => R.solutions(t).map((c: any) => c.lamp)))).toEqual(new Set(['beyaz', ...BASIC]));
+  });
+  it('kampta yalnız ana renkler, beyaz ve siyah vardır; sıcaklık fener ile örtüden birlikte çıkar', () => {
+    expect([...R.COVERS].sort()).toEqual(['beyaz', ...BASIC, 'siyah'].sort());
+    for (const t of gates(5, 120)) {
+      const all = R.solutions(t); expect(all.length).toBeGreaterThan(0);
+      for (const ch of all) { const covers = t.items.map((_: any, i: number) => R.coverOf(t, i, ch)); expect(new Set(covers).size).toBe(3); covers.forEach((c: string, i: number) => expect(R.heat(c, R.lampOf(t, ch))).toBe(t.items[i].want)); }
+      // Üçüncü renk geçidi: fener, serili örtülerden hiçbirinin rengi değildir.
+      if (t.mode === 'third') for (const ch of all) expect(t.items.map((x: any) => x.cover)).not.toContain(ch.lamp);
+      if (t.mode === 'third') for (const ch of all) expect(BASIC).toContain(ch.lamp);
+    }
+  });
+  it('canlı vitrinde deneyerek bulunan temiz sayılmaz: yeni vitrin gelir, bölüm ilerlemez', () => {
+    const s = play(at(4, 8), (x) => x.step === 'gate'), t = R.task(s), goal = R.solutions(t)[0], wrong = R.choices(t, 'g0').filter((g: string) => g !== goal.g0);
+    act(s, `g0-${wrong[0]}`); act(s, `g0-${wrong[1]}`); act(s, `g0-${goal.g0}`); act(s, 'submit');
+    expect(s.step).toBe('crossed'); expect(R.task(s).over).toBe(true);
+    act(s, 'run'); expect(s.step).toBe('gate'); expect(s.ti).toBe(0); expect(R.task(s).moves).toBe(0); expect(R.answerKey(R.task(s))).not.toBe(R.answerKey(t));
+  });
+  it('yeniden gelen her geçidin cevabı bir öncekinden farklıdır; yanılınca üst üste iki temiz çözüm gerekir', () => {
+    for (let seed = 1; seed <= 30; seed++) for (let li = 2; li < 6; li++) {
+      const s = play(at(li, seed), (x) => x.step === 'gate'), rnd = prng(seed * 17 + li);
+      for (let n = 0; n < 6 && s.step === 'gate'; n++) {
+        const t = R.task(s), before = R.answerKey(t);
+        for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); act(s, any(rnd, a.map((x: any) => x.id))); }
+        if (s.step !== 'missed') break;
+        act(s, 'retry'); expect(R.answerKey(R.task(s)), `${li}/${seed}`).not.toBe(before); if (li > 3) expect(R.task(s).owe).toBe(true);
+      }
+    }
+  }, 120_000);
+  // Ezberciler: sahneye bakmadan ya da tek kuralla cevap verir. Ölçü, kaç cevapta bölümü bitirebildikleri.
+  // Her örtü bir kez: kalıp dolu örtüyü isterse sıradaki boş örtü seçilir.
+  const fill = (s: any, choose: (t: any, k: string) => string) => { for (const k of R.freeKeys(R.task(s))) { let v = choose(R.task(s), k); const t = R.task(s); if (k[0] === 'c' && (!v || Object.values(t.choice).includes(v))) v = R.choices(t, k).find((c: string) => !Object.values(t.choice).includes(c)); act(s, `${k}-${v}`); } act(s, 'submit'); };
+  const run = (li: number, seed: number, max: number, choose: (t: any, k: string, r: () => number) => string) => {
+    const s = at(li, seed), rnd = prng(seed * 29 + li); let answers = 0, first = 0, fresh = 0;
+    for (let g = 0; g < 1000 && s.step !== 'report'; g++) {
+      if (s.step === 'gate') { if (answers >= max) break; const t = R.task(s); answers++; fill(s, (x, k) => choose(x, k, rnd)); if (!t.retest) { fresh++; if ((s.step as string) === 'crossed') first++; } continue; }
+      act(s, R.expected(s));
+    }
+    return { passed: s.step === 'report', first, fresh };
+  };
+  const bots: [number, string, (t: any, k: string, r: () => number) => string][] = [
+    [4, 'rastgele', (t, k, r) => any(r, R.choices(t, k))],
+    [4, 'beyaz fener + rastgele cam', (_, k, r) => (k === 'lamp' ? 'beyaz' : any(r, BASIC))],
+    [4, 'beyaz fener + cam yok', (_, k) => (k === 'lamp' ? 'beyaz' : 'yok')],
+    [5, 'rastgele', (t, k, r) => any(r, R.choices(t, k).filter((c: string) => k === 'lamp' || !Object.values(t.choice).includes(c)))],
+    [5, 'fener = serin istenen örtünün rengi, örtüler açıktan koyuya', (t, k) => {
+      if (k === 'lamp') return t.items.find((x: any) => x.cover && x.want === 0)?.cover || 'beyaz';
+      const free = t.items.map((x: any, i: number) => ({ x, k: 'c' + i })).filter((o: any) => !o.x.cover).sort((a: any, b: any) => a.x.want - b.x.want);
+      const left = R.choices(t, k).sort((a: string, b: string) => ['beyaz', 'kirmizi', 'yesil', 'mavi', 'siyah'].indexOf(a) - ['beyaz', 'kirmizi', 'yesil', 'mavi', 'siyah'].indexOf(b));
+      const at2 = free.findIndex((o: any) => o.k === k); return left[at2 === 0 ? 0 : left.length - free.length + at2]!;
+    }],
+    [5, 'fener = bir örtünün rengi, serine beyaz, sıcağa siyah', (t, k) => {
+      if (k === 'lamp') return t.items.find((x: any) => x.cover)?.cover || 'beyaz';
+      const want = t.items[+k[1]!].want; return want === 0 ? 'beyaz' : want === 2 ? 'siyah' : R.choices(t, k).find((c: string) => c !== 'beyaz' && c !== 'siyah' && c !== t.choice.lamp)!;
+    }],
+  ];
+  it('rastgele ve kalıp oyuncuları vitrini ve kampı kısa yoldan bitiremez', () => {
+    for (const [li, name, bot] of bots) {
+      let first = 0, fresh = 0; const win = [0, 0];
+      for (let seed = 1; seed <= 400; seed++) { const a = run(li, seed, 15, bot), b = run(li, seed, 30, bot); first += a.first; fresh += a.fresh; if (a.passed) win[0]!++; if (b.passed) win[1]!++; }
+      console.log(`L${li + 1} ${name}: ilk deneme %${((100 * first) / fresh).toFixed(1)}, 15 cevapta bölüm %${(win[0]! / 4).toFixed(1)}, 30 cevapta %${(win[1]! / 4).toFixed(1)}`);
+      expect(first / fresh, name).toBeLessThan(0.4); expect(win[0]! / 400, name).toBeLessThanOrEqual(0.01); expect(win[1]! / 400, name).toBeLessThanOrEqual(0.03);
+    }
+  }, 120_000);
 });
 
 describe(`${ID} rehber cümlesi`, () => {

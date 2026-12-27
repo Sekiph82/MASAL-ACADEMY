@@ -139,3 +139,13 @@ body.side[data-kind=prism] #dock{width:300px}body.side .choices.glasses{grid-tem
 .flag{position:fixed;z-index:6;min-width:96px;min-height:48px;padding:4px 12px;border:2px solid #ffffffaa;border-radius:14px;background:#14102bd9;color:#fff;font:inherit;font-weight:700;touch-action:none;white-space:nowrap}
 .flag.on{border-color:#ffe95a;background:#2b2450}
 .flag.mine{border-width:4px}
+/* Vitrin ve kamp tezgâhı */
+.bench{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px;max-width:1040px}
+.pickset{display:grid;justify-items:center;align-content:start;gap:4px;padding:7px 9px;border-radius:18px;background:#171330e6;color:#fff}
+.pickset strong{font-size:17px}.choices.mini{padding:0;gap:6px;background:none}
+.choices.mini button{width:74px;min-height:72px;padding:4px 2px;font-size:15px;line-height:1.15}.choices.mini svg{height:36px}
+.fixedpart{display:grid;justify-items:center;gap:3px;font-size:16px;font-weight:700}.fixedpart svg{height:40px}
+.pics{display:flex;gap:10px}.pics figure{margin:0;display:grid;justify-items:center;gap:2px;font-size:16px;font-weight:700}.pics svg{width:66px;height:66px}
+.moves{margin:0;text-align:center;align-self:center}.bench .moves{flex-basis:auto;width:fit-content;max-width:100%;padding:3px 14px;border-radius:12px;background:#171330e6;color:#fff;font-size:16px;font-weight:700}
+body[data-kind=camp] .bench{max-width:1180px}body[data-kind=camp] .choices.mini button{width:58px}
+@media (max-width:1100px){body[data-kind=camp] .choices.mini button{width:48px}.choices.mini button{width:62px;font-size:14px}.bench{max-width:760px}}
