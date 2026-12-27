@@ -93,6 +93,7 @@ try {
   const idea = () => page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), k = R.job(S).idea; return { k, ...R.IDEAS[k], all: R.VERDICTS }; });
   while (!s.done && num(s) <= to) {
     const id = `${s.id}${s.again ? 'r' + s.again : ''}`;
+    if (s.step === 'rest') { await shot(`${id}-mola`); await tap('next'); s = await st(); continue; }
     if (s.step === 'verdict') {
       const k = await idea();
       await shot(`${id}-fikir-${k.k}`);
@@ -106,23 +107,31 @@ try {
     await shadeCheck(id);
     const plan = await page.evaluate(() => {
       const R = window.GAME_RULES, q = R.job(window.__GA__.state()), sol = R.solutions(q)[0];
-      const other = q.spots.filter((p) => p.id !== sol.spot).map((p) => ({ p, r: R.simulate(q, { ...sol, spot: p.id }) }));
       const device = R.DEVICES.find((d) => d !== sol.dev);
-      return { sol: [sol.dev, sol.spot, sol.aku, q.turn ? sol.dir : null], wrong: [[device, sol.spot, false], ...other.map((o) => [sol.dev, o.p.id, sol.aku, q.turn ? sol.dir : null])], waste: q.need === 'gece' ? null : [sol.dev, sol.spot, true] };
+      const places = q.spots.filter((p) => p.id !== sol.spot).map((p) => [sol.dev, p.id, sol.aku, q.turn ? sol.dir : null]);
+      if (q.turn) places.unshift([sol.dev, sol.spot, sol.aku, R.DIRS.find((d) => d !== sol.dir)]);
+      return { sol: [sol.dev, sol.spot, sol.aku, q.turn ? sol.dir : null], device: [device, sol.spot, false], place: places[q.turn ? 0 : places.length - 1], waste: q.need === 'gece' ? null : [sol.dev, sol.spot, true] };
     });
-    let n = 0;
-    if (!s.again) for (const w of plan.wrong) {
-      await setBuild(w); await run();
-      if (s.ok) { problems.push(`${id}: yanlış sanılan kurulum geçti ${w}`); break; }
-      await shot(`${id}-yanlis${++n}-${s.err}`);
+    if (!s.again) {
+      await setBuild(plan.device); await run();
+      if (s.ok) problems.push(`${id}: yanlış sanılan düzenek geçti`);
+      await shot(`${id}-yanlis1-${s.err}`);
+      await tap('fix');
+      await setBuild(plan.place); await run();
+      if (s.ok) problems.push(`${id}: yanlış sanılan yer geçti ${plan.place}`);
+      await shot(`${id}-yanlis2-${s.err}`);
       await tap('fix'); s = await st();
+      if (s.again !== 1) problems.push(`${id}: yer yanlışında avlu yeniden dağıtılmadı`);
+      continue;
     }
-    if (!s.again && plan.waste) {
+    if (s.again === 1 && plan.waste) {
       await setBuild(plan.waste); await run();
       await shot(`${id}-israf`);
       await tap('fix'); s = await st();
-    }
-    await setBuild(plan.sol); await run();
+      if (s.build.aku) problems.push(`${id}: Aküsüz kur aküyü sökmedi`);
+      await run();
+      if (!s.ok) problems.push(`${id}: aküsüz yürütme başarısız ${s.err}`);
+    } else { await setBuild(plan.sol); await run(); }
     if (!s.ok) problems.push(`${id}: doğru kurulum başarısız ${s.err}`);
     await shot(`${id}-dogru`);
     if (s.id === 'T2') { await page.evaluate(() => window.__view.time(17.3)); await shot(`${id}-gunbatimi`); await page.evaluate(() => window.__view.time(19.8)); }

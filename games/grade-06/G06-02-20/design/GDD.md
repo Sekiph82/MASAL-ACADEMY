@@ -20,7 +20,7 @@ Cevap dünyadaki eylemdir; soru–şık yalnız "gerekçemi söyle" damgasında 
 | E_GECE | Panel gece de üretir | karanlık bahçe |
 | E_ULASIM / E_YOL / E_ONARIM | En güneşli yer her zaman iyi | merdiven, araba yolu, onarımdaki çatı |
 | E_BOSA | Daha çok parça daha iyi | iş görür ama "akü boşa, 2 altın" (yanlış değil, israf) |
-| E_YON | Güney her zaman en iyi | kaya gölgesinde güney yetmez |
+| E_YON | Güney her zaman en iyi | ağaç sabahı ya da öğleden sonrayı kapatınca güney yetmez |
 | E_FIKIR / E_GEREKCE | Güzel fikir sorgulanmaz; doğru karar yeter | neden yanlış olduğu anlatılır, ustalık sayılmaz |
 
 ## Gölge = kural
@@ -29,15 +29,18 @@ Ekran kartının kendi gölgesi kapalıdır. Birim testi her iş, düzen, yer ve
 
 ## Aşamalar (L01)
 model (izle) → guided (banyo, gece okuması; ipucu açık) → independent (çorba, derslik; ipucu iki yanlıştan sonra)
-→ transfer (iki yeni fikir, yayla). İlk denemede ya da yardımsız çözülemeyen iş **hemen ardından**, doğru yeri
-farklı olan başka bir avlu düzeniyle gelir (en çok 2 kez, oturum en çok 11 iş). Atlama yok.
+→ transfer (iki yeni fikir, yayla). Yardımsız ve yanlışsız çözülemeyen iş **hemen ardından**, yeniden dağıtılmış
+avluyla gelir; öğrenilene kadar sürer. İki yanlışlı turdan sonra bir tur birlikte kurulur (üç adımlık yol kartı), sonra
+yine tek başına. Oturum en çok 10 iş, sonra mola. Atlama yok.
 
 ## Tahmine karşı
-3 düzenek × 3 yer × akü (yaylada × 3 yön). Her düzende tek doğru yer var; çatı/dam düzenlerin en çok üçte birinde
-doğrudur. Yanlış denemeden sonra bir şey değişmeden yeniden yürütülemez. İhtiyaç metni düzeneğin adını söylemez.
+3 düzenek × 3 yer × akü (yaylada × 3 yön). Her düzende tek doğru kurulum var; doğru yer önce eşit olasılıkla çekilir,
+engeller ona göre dizilir. **Yer yanlışsa avlu kapanır**: neden açıklanır, ağaçlar ve güneşli yer yeniden dağıtılır;
+aynı avluda sıradaki yer denenemez. Yaylada panelin yönü her düzende sonucu değiştirir. Yeni doğru yer öncekinden
+bağımsız çekilir (öncekini dışlamak "aynı yere yine dokun" alışkanlığını ödüllendirirdi).
 
 ## Uzun döngü
-Her biten iş kasabanın arka mahallesinde akşam yanan pencereleri artırır. Sonraki bölümlerde yeni düzenekler (sera, kurutucu,
+Bitiş sahnesi: yardım edilen beş ev akşam ışıklı, su buharlı, herkes el sallıyor. Sonraki bölümlerde yeni düzenekler (sera, kurutucu,
 güneşli sulama, aynalı kule) kasabaya eklenir. Zorlayıcı seri, rastgele ödül, süre yok.
 
 ## Juice ve erişilebilirlik

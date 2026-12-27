@@ -89,50 +89,6 @@ export function bush(x, z, r, seed, flowers) {
   }
   return g;
 }
-export function rock(min, max, seed) {
-  // Yumrulu kaya kütlesi; kapladığı hacim rules.js'teki gölge kutusuyla aynıdır.
-  const R = rng(seed), w = max[0] - min[0], h = max[1] - min[1], d = max[2] - min[2];
-  const tones = ['#a9998a', '#b7a693', '#978879', '#c3b09a'].map((c) => new THREE.Color(c)), moss = new THREE.Color('#6fae45');
-  const lump = (cx, cy, cz, rx, ry, rz) => {
-    const g = mergeVertices((() => { const raw = new THREE.IcosahedronGeometry(1, 3); raw.deleteAttribute('uv'); raw.deleteAttribute('normal'); return raw; })());
-    const p = g.attributes.position, v = new THREE.Vector3(), k1 = R() * 6, k2 = R() * 6;
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      // köşeli kırıklar: küreyi kutuya yaklaştır, sonra iri ve ince pürüz ekle
-      const box = 1 / Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z));
-      const f = 0.45 + 0.55 * Math.min(box, 1.32);
-      const n = 1 + 0.16 * Math.sin(v.x * 3.1 + k1) * Math.sin(v.y * 4.2 + k2) + 0.09 * Math.sin(v.z * 7.3 + k1) * Math.sin(v.x * 6.1 + v.y * 5.3);
-      p.setXYZ(i, cx + v.x * rx * f * n, cy + v.y * ry * f * n, cz + v.z * rz * f * n);
-    }
-    const flat = g.toNonIndexed(); flat.computeVertexNormals();
-    const q = flat.attributes.position, nor = flat.attributes.normal, col = [];
-    for (let i = 0; i < q.count; i += 3) {
-      const c = nor.getY(i) > 0.75 && q.getY(i) > 0.8 ? moss : tones[Math.floor(R() * tones.length)];
-      for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b);
-    }
-    flat.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    return flat;
-  };
-  const parts = [], cz = min[2] + d / 2;
-  const tops = [0.62, 0.9, 1, 0.72, 0.5];
-  tops.forEach((t, i) => {
-    const x = min[0] + (i + 0.5) * (w / tops.length);
-    parts.push(lump(x, (h * t) / 2 - 0.2, cz + (R() - 0.5) * 0.25, (w / tops.length) * 0.78, (h * t) / 2 + 0.15, d * 0.54));
-    parts.push(lump(x + (R() - 0.5) * 0.8, h * t * 0.28, cz + (R() < 0.5 ? -0.5 : 0.5), 0.6 + R() * 0.3, h * 0.2, 0.55 + R() * 0.25));
-  });
-  for (let i = 0; i < 9; i++) parts.push(lump(min[0] + R() * w, 0.16, max[2] + 0.15 + R() * 0.5, 0.2 + R() * 0.25, 0.18 + R() * 0.2, 0.2 + R() * 0.2));
-  const g = new THREE.Group();
-  add(g, mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }));
-  return g;
-}
-export function hedge(o) {
-  const g = new THREE.Group(), R = rng(Math.round(o.min[0] * 31 + 997));
-  const list = [];
-  const [x0, , z0] = o.min, [x1, h, z1] = o.max;
-  for (let x = x0 + 0.4; x <= x1 - 0.3; x += 0.55) for (let y = 0.4; y <= h - 0.3; y += 0.6) list.push([x + (R() - 0.5) * 0.15, y, (z0 + z1) / 2 + (R() - 0.5) * 0.25, 0.46]);
-  add(g, clump(list, ['#3f8a3a', '#4a9a40', '#56a845'], R, 0.14, 1), leafMat);
-  return g;
-}
 export function pine(cx, cy, cz, r, seed) {
   const g = new THREE.Group();
   cyl(g, '#7c5032', r * 0.1, r * 0.16, cy, cx, cy / 2, cz, 10);
@@ -238,14 +194,6 @@ export function hut({ x0, x1, z0, z1, wall = 2.4, windows = [] }) {
     slab(f, '#fff0d8', 0.05, 0.6, 0.04, 0, 0, 0.085, 0.01);
     windows.push(glass);
   }
-  return g;
-}
-export function awning(o) {
-  const g = new THREE.Group(), [x0, , z0] = o.min, [x1, y1, z1] = o.max, w = x1 - x0, d = z1 - z0;
-  const n = 7;
-  for (let i = 0; i < n; i++) slab(g, i % 2 ? '#fff6e6' : '#e8574a', w / n + 0.005, 0.14, d, x0 + (i + 0.5) * (w / n), y1 - 0.07, (z0 + z1) / 2, 0.03);
-  for (let i = 0; i < n; i++) { const s = ball(g, i % 2 ? '#fff6e6' : '#e8574a', w / n / 2, x0 + (i + 0.5) * (w / n), y1 - 0.1, z1, 10); s.scale.set(1, 0.9, 0.3); }
-  for (const x of [x0 + 0.08, x1 - 0.08]) cyl(g, '#8a5a36', 0.06, 0.07, y1, x, y1 / 2, z1 - 0.1, 8);
   return g;
 }
 export function pergola(o) {
@@ -405,22 +353,31 @@ export function hive(x, z) {
   g.position.set(x, 0, z);
   return g;
 }
-// İki yönde de dolu, sık çit: gölge kutusunun tamamını kaplar.
-export function wall(o) {
-  // Selvi sırası: gölge kutusunu dolduran ince ağaçlar; tepeye doğru sivrilir.
-  const g = new THREE.Group(), R = rng(Math.round(o.min[0] * 31 + o.min[2] * 7 + 997));
-  const [x0, y0, z0] = o.min, [x1, h, z1] = o.max, list = [];
-  const r = Math.min(0.5, (x1 - x0) * 0.68), cx = (x0 + x1) / 2, tall = h - y0;
-  const n = Math.max(1, Math.round((z1 - z0) / (r * 1.7))), dz = (z1 - z0) / n;
-  for (let i = 0; i < n; i++) {
-    const z = z0 + dz * (i + 0.5), top = h - R() * 0.25;
-    for (let y = y0 + r * 0.7; y <= top; y += r * 0.55) {
-      const t = (y - y0) / tall, w = r * (t < 0.45 ? 0.8 + t * 0.45 : 1 - (t - 0.45) * 1.45);
-      list.push([cx + (R() - 0.5) * 0.06, y, z + (R() - 0.5) * 0.08, Math.max(0.14, w)]);
+// Ağaçlar: her taç rules.js'teki gölge küresidir (aynı merkez, aynı yarıçap).
+export function treeCrowns(balls) {
+  const g = new THREE.Group(), R = rng(Math.round(balls[0].c[0] * 31 + balls[0].c[2] * 7 + 991));
+  const list = [];
+  for (const { c: [x, y, z], r } of balls) {
+    list.push([x, y, z, r * 0.9]);
+    for (let i = 0; i < 9; i++) {
+      const a = R() * Math.PI * 2, u = R() * 2 - 1, q = Math.sqrt(1 - u * u);
+      list.push([x + Math.cos(a) * q * r * 0.66, y + u * r * 0.66, z + Math.sin(a) * q * r * 0.66, r * (0.3 + R() * 0.1)]);
     }
-    cyl(g, '#8a5a36', 0.08, 0.11, y0 + 0.4, cx, (y0 + 0.4) / 2, z, 8);
   }
-  add(g, clump(list, ['#2f7a3c', '#388844', '#41944a'], R, 0.16, 1), leafMat);
+  add(g, clump(list, ['#4f9d3a', '#5cae3f', '#6cbd45'], R, 0.07, 2), leafMat);
+  // gövde ve dallar: tacı evin önüne düşen ağaç, gövdesini evin yanından uzatır (kapıyı ve leğeni kesmez).
+  const low = [...balls].sort((a, b) => a.c[1] - b.c[1])[0];
+  let [tx, ty, tz] = low.c;
+  if (Math.abs(tx) < 3.5 && tz > -4) { tx = (tx < 0 ? -1 : 1) * 3.45; tz = Math.min(tz, 0.4); }
+  cyl(g, '#8a5a36', 0.11, 0.18, ty, tx, ty / 2, tz, 9);
+  const from = new THREE.Vector3(tx, ty - 0.2, tz);
+  for (const { c } of balls) {
+    const to = new THREE.Vector3(...c), d = to.clone().sub(from), len = d.length();
+    if (len < 0.4) continue;
+    const limb = cyl(g, '#8a5a36', 0.05, 0.09, len, 0, 0, 0, 7);
+    limb.position.copy(from).addScaledVector(d, 0.5);
+    limb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  }
   return g;
 }
 export function cart(x, z, ry = 0) {

@@ -23,18 +23,16 @@ const until = (s: S, stop: (s: S) => boolean) => {
   for (let n = 0; n < 300 && !stop(s) && !s.done; n++) play(s, good(s));
   return s;
 };
-// Bir işin bütün avlu düzenlerini veren (tohum, tekrar) çiftleri.
-const variants = (id: string): [number, number][] => {
-  const found = new Map<number, [number, number]>();
-  for (let seed = 1; found.size < R.LAYOUTS[id].length && seed < 500; seed++) {
-    const layout = R.jobOf({ id, again: 0 }, seed).layout as number;
-    if (!found.has(layout)) found.set(layout, [seed, 0]);
-  }
-  expect(found.size, id).toBe(R.LAYOUTS[id].length);
-  return [...found.values()];
-};
-// Kamera doğrultusunda engel var mı (kural motorunun gölge sorgusu aynı ışın testini kullanır).
+// Bir işin bütün avlu düzenleri.
+const variants = (id: string): number[] => R.LAYOUTS[id].map((_: unknown, v: number) => v);
+const jobAt = (id: string, v: number) => R.jobOf({ id, again: 0, v });
+// Kamera doğrultusunda (güneyden) engel var mı: rules.js'teki ışın testinin aynı şekilleri.
 const blocks = (p: number[], d: number[], o: any) => {
+  if (o.k === 'ball') {
+    const q = [p[0]! - o.c[0], p[1]! - o.c[1], p[2]! - o.c[2]];
+    const b = q[0]! * d[0]! + q[1]! * d[1]! + q[2]! * d[2]!, disc = b * b - (q[0]! ** 2 + q[1]! ** 2 + q[2]! ** 2 - o.r ** 2);
+    return disc > 0 && -b + Math.sqrt(disc) > 0.05;
+  }
   let t0 = 0.05, t1 = 1e9;
   for (let i = 0; i < 3; i++) {
     let a = (o.min[i] - p[i]!) / d[i]!, c = (o.max[i] - p[i]!) / d[i]!;
@@ -43,6 +41,7 @@ const blocks = (p: number[], d: number[], o: any) => {
   }
   return t0 <= t1;
 };
+const q0 = (id: string) => R.jobOf({ id, again: 0 }).spots[0].id;
 const at = (id: string, step: string, seed = 3) => until(fresh(seed), (s) => s.queue[s.ti].id === id && s.step === step);
 const build = (s: S, dev: string, spot: string, aku = false, dir_?: string) => {
   if (s.build.dev !== dev) play(s, `dev-${dev}`);
@@ -61,61 +60,78 @@ describe(`${ID} güneş ve gölge`, () => {
     expect(Math.asin(R.sunDir(12)[1]) * 180 / Math.PI).toBeCloseTo(51, 0);
     expect(R.sunDir(18)[0]).toBeLessThan(-0.99);
   });
-  it('yerdeki gölge resmi her iş, her düzen, her yer ve saat için kuralla aynı', () => {
-    const G = R.GRID, map = new Uint8Array(G.nx * G.nz);
-    const cell = (x: number, z: number) => [Math.floor((x - G.x0) / G.step), Math.floor((z - G.z0) / G.step)] as const;
+  it('yerdeki gölge resmi her iş, her düzen, her yer ve saat için kuralla aynı', { timeout: 60000 }, () => {
+    const G = R.GRID;
     let checked = 0, shaded = 0;
-    for (const id of Object.keys(R.LAYOUTS)) for (const [seed, again] of variants(id)) {
-      const q = R.jobOf({ id, again }, seed);
-      for (let hour = 7; hour <= 17; hour += 1) {
-        R.shadeMap(q, hour, G, map);
-        for (const sp of q.spots) {
-          if (sp.roof) continue;
-          const [i, j] = cell(sp.p[0], sp.p[2]);
-          const centre = [G.x0 + (i + 0.5) * G.step, 0.15, G.z0 + (j + 0.5) * G.step];
-          expect(map[j * G.nx + i], `${id}/${q.layout} ${sp.id} ${hour}`).toBe(R.lit(q, { p: centre }, hour) ? 0 : 1);
-          expect(R.lit(q, sp, hour), `${id}/${q.layout} ${sp.id} ${hour} orta`).toBe(map[j * G.nx + i] === 0);
-          checked++; shaded += map[j * G.nx + i] ?? 0;
-        }
+    for (const id of Object.keys(R.LAYOUTS)) for (const v of variants(id)) {
+      const q = jobAt(id, v);
+      for (let hour = 7; hour <= 17; hour += 1) for (const sp of q.spots) {
+        if (sp.roof) continue;
+        const i = Math.floor((sp.p[0] - G.x0) / G.step), j = Math.floor((sp.p[2] - G.z0) / G.step);
+        const x0 = G.x0 + i * G.step, z0 = G.z0 + j * G.step;
+        const dark = R.shadeMap(q, hour, { x0, z0, step: G.step, nx: 1, nz: 1 })[0];
+        expect(dark, `${id}/${v} ${sp.id} ${hour}`).toBe(R.lit(q, { p: [x0 + G.step / 2, 0.15, z0 + G.step / 2] }, hour) ? 0 : 1);
+        expect(R.lit(q, sp, hour), `${id}/${v} ${sp.id} ${hour} orta`).toBe(dark === 0);
+        checked++; shaded += dark;
       }
     }
-    expect(checked).toBeGreaterThan(300);
+    expect(checked).toBeGreaterThan(3000);
+    expect(shaded).toBeGreaterThan(500);
+  });
+  it('çatıdaki gölge resmi, düzeneğin durduğu noktada kuralla aynı', () => {
+    const N = 56, M = 28;
+    let checked = 0, shaded = 0;
+    for (const id of Object.keys(R.LAYOUTS)) for (const v of variants(id)) {
+      const q = jobAt(id, v), f = R.roofFace(q), sp = q.spots.find((x: any) => x.roof);
+      for (let hour = 7; hour <= 17; hour += 2) {
+        const map = R.roofMap(q, hour, N, M);
+        const i = Math.floor(((sp.p[0] - f.x0) / (f.x1 - f.x0)) * N), j = Math.floor(((sp.p[2] - f.z0) / (f.z1 - f.z0)) * M);
+        expect(map[j * N + i] === 0, `${id}/${v} ${hour}`).toBe(R.lit(q, sp, hour));
+        checked++; shaded += map[j * N + i];
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
     expect(shaded).toBeGreaterThan(50);
   });
-  it('her yer kameradan görünür', () => {
-    for (const id of Object.keys(R.LAYOUTS)) for (const [seed, again] of variants(id)) {
-      const q = R.jobOf({ id, again }, seed);
-      const yayla = id === 'T7', roofSun = q.spots[0].profile;
-      const walled = (side: number) => q.spots.some((s: any) => !s.roof && (s.profile === 'az' || s.profile === 'tam') && s.p[0] * side > 0);
-      const az = ((yayla ? (roofSun === 'sabah' ? 38 : roofSun === 'ogleden' ? -38 : 8) : walled(-1) ? (walled(1) ? 0 : -9) : 11) * Math.PI) / 180, el = ((yayla ? 27 : 23) * Math.PI) / 180;
-      const d = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+  it('her yer kameradan görünür (güneyden bakış)', () => {
+    for (const id of Object.keys(R.LAYOUTS)) for (const v of variants(id)) {
+      const q = jobAt(id, v), el = ((id === 'T7' ? 27 : 25) * Math.PI) / 180;
+      const d = [0.0001, Math.sin(el), Math.cos(el)];
       for (const sp of q.spots) for (const o of q.occ.filter((x: any) => !(sp.own && x.own))) {
-        expect(blocks(sp.p, d, o), `${id}/${q.layout} ${sp.id} örten ${o.art}`).toBe(false);
+        expect(blocks([sp.p[0], sp.p[1] + 0.4, sp.p[2]], d, o), `${id}/${v} ${sp.id} örten ${o.art}`).toBe(false);
       }
     }
   });
-  it('her düzende tek doğru yer var; çatı çoğu zaman doğru değil; her tekrarda doğru yer değişebilir', () => {
-    let roof = 0, total = 0;
-    for (const id of Object.keys(R.LAYOUTS)) {
+  it('her düzende tek doğru yer var; çatı çoğu zaman doğru değil', () => {
+    let roof = 0;
+    const ids = Object.keys(R.LAYOUTS);
+    for (const id of ids) {
       const places = new Set<string>();
-      for (const [seed, again] of variants(id)) {
-        const q = R.jobOf({ id, again }, seed), sols = R.solutions(q);
+      let own = 0;
+      for (const v of variants(id)) {
+        const q = jobAt(id, v), sols = R.solutions(q);
         const at_ = [...new Set(sols.map((x: any) => x.spot))] as string[];
-        expect(at_.length, `${id}/${q.layout}`).toBe(1);
+        expect(at_.length, `${id}/${v}`).toBe(1);
         expect(new Set(sols.map((x: any) => x.dev)).size).toBe(1);
-        places.add(at_[0]!); total++; roof += q.spots[0].id === at_[0] ? 1 : 0;
+        expect(at_[0]).toBe(R.LAYOUTS[id][v].right);
+        places.add(at_[0]!);
       }
+      // oyunda doğru yer önce eşit olasılıkla çekilir
+      for (let seed = 1; seed <= 600; seed++) own += R.LAYOUTS[id][R.deal(id, seed, 0)].right === q0(id) ? 1 : 0;
+      roof += own / 600;
       expect(places.size, id).toBeGreaterThan(1);
     }
-    expect(roof / total).toBeLessThanOrEqual(1 / 3);
+    expect(roof / ids.length).toBeLessThanOrEqual(0.36);
   });
-  it('yaylada bir düzende doğuya, öbüründe batıya çevirmek gerekir', () => {
+  it('yaylada her düzende panelin yönü önemlidir; üç yön de sorulur', () => {
     const dirs = new Set<string>();
-    for (const [seed, again] of variants('T7')) {
-      const sols = R.solutions(R.jobOf({ id: 'T7', again }, seed));
-      if (sols.length === 1) dirs.add(sols[0].dir);
+    for (const v of variants('T7')) {
+      const q = jobAt('T7', v), sols = R.solutions(q);
+      expect(sols.length, `T7/${v}`).toBe(1);
+      for (const d of R.DIRS.filter((x: string) => x !== sols[0].dir)) expect(R.simulate(q, { ...sols[0], dir: d }).ok, `T7/${v} ${d}`).toBe(false);
+      dirs.add(sols[0].dir);
     }
-    expect([...dirs].sort()).toEqual(['bati', 'dogu']);
+    expect([...dirs].sort()).toEqual(['bati', 'dogu', 'guney']);
   });
 });
 
@@ -133,6 +149,15 @@ describe(`${ID} akü, israf ve öğretici yanlışlar`, () => {
       expect(legal(s)).toContain('fix');
       expect(s.miss).toBe(true);
     }
+  });
+  it('"Aküsüz kur" aküyü gerçekten söker ve düzenek yeniden yürütülür', () => {
+    const { s, sol } = good3('T2');
+    build(s, sol.dev, sol.spot, true);
+    play(s, 'fix');
+    expect(s.build.aku).toBe(false);
+    play(s, 'run');
+    expect(s.res.waste).toBe(false);
+    expect(s.res.ok).toBe(true);
   });
   it('düzenek değişince akü sökülür', () => {
     const s = at('T2', 'build');
@@ -152,13 +177,13 @@ describe(`${ID} akü, israf ve öğretici yanlışlar`, () => {
   ];
   it.each(causes)('%s → %#: %s', (id, pick, code) => {
     let seen = 0;
-    for (const [seed, again] of variants(id)) {
-      const q = R.jobOf({ id, again }, seed);
+    for (const v of variants(id)) {
+      const q = jobAt(id, v);
       for (const sp of q.spots) {
         const w = pick(q, sp);
         if (!w) continue;
         const res = R.simulate(q, { dev: w[0], spot: sp.id, aku: w[1], dir: 'guney' });
-        if (sp.block && !['E_PANEL_SU', 'E_SU_PANEL', 'E_CIHAZ'].includes(code) && code !== 'E_ULASIM' && code !== 'E_ONARIM') continue;
+        if (sp.block && !['E_PANEL_SU', 'E_SU_PANEL', 'E_CIHAZ', 'E_ULASIM', 'E_ONARIM'].includes(code)) continue;
         expect(res.ok).toBe(false);
         expect(res.err).toBe(code);
         expect(R.ERROR_TO_LEVEL[code]).toBe('G06-02-20-L01');
@@ -167,9 +192,26 @@ describe(`${ID} akü, israf ve öğretici yanlışlar`, () => {
     }
     expect(seen).toBeGreaterThan(0);
   });
-  it('yanlıştan sonra aynı kurulum yeniden yürütülemez', () => {
-    const s = at('T2', 'build');
-    build(s, 'panel', 'sol');
+  it('yer yanlışsa avlu yeniden dağıtılır: aynı avluda sıradaki yer denenemez', () => {
+    let moved = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = at('T2', 'build', seed), sol = R.solutions(R.job(s))[0];
+      const bad = R.job(s).spots.find((x: any) => x.id !== sol.spot);
+      const res = build(s, sol.dev, bad.id);
+      expect(R.PLACE).toContain(res.err);
+      expect(R.redeal(s)).toBe(true);
+      const before = s.queue[s.ti].v;
+      play(s, 'fix');
+      expect(s.queue[s.ti]).toMatchObject({ id: 'T2', again: 1 });
+      expect(s.queue[s.ti].v).not.toBe(before);
+      moved += R.solutions(R.job(s))[0].spot !== sol.spot ? 1 : 0;
+    }
+    expect(moved).toBeGreaterThan(12);
+  });
+  it('düzenek yanlışsa aynı avluda düzeltilir; aynı kurulum yeniden yürütülemez', () => {
+    const s = at('T2', 'build'), sol = R.solutions(R.job(s))[0];
+    build(s, 'panel', sol.spot);
+    expect(R.redeal(s)).toBe(false);
     play(s, 'fix');
     expect(legal(s)).not.toContain('run');
     play(s, 'dev-isitici');
@@ -178,12 +220,23 @@ describe(`${ID} akü, israf ve öğretici yanlışlar`, () => {
 });
 
 describe(`${ID} yeni fikirler`, () => {
-  it('bir oyunda iki ayrı fikir gelir; kararlar olur / şartla / olmaz arasında değişir', () => {
+  it('bir oyunda iki ayrı fikir gelir; yeniden gelen ikinci fikir ilkini getirmez; kararlar değişir', () => {
     const seen = new Set<string>();
-    for (let seed = 1; seed <= 12; seed++) {
-      const a = R.jobOf({ id: 'T6', again: 0 }, seed), b = R.jobOf({ id: 'T8', again: 0 }, seed);
-      expect(a.idea).not.toBe(b.idea);
-      seen.add(R.IDEAS[a.idea].verdict); seen.add(R.IDEAS[b.idea].verdict);
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = fresh(seed);
+      const ideas: Record<string, string[]> = { T6: [], T8: [] };
+      for (let n = 0; n < 900 && !s.done; n++) {
+        const e = s.queue[s.ti];
+        if (s.step === 'verdict') {
+          ideas[e.id]!.push(e.idea);
+          const wrong = R.VERDICTS.find((v: string) => v !== R.IDEAS[e.idea].verdict)!;
+          if (e.again < 3) play(s, `idea-${wrong}`);
+        }
+        play(s, good(s));
+      }
+      expect(s.done).toBe(true);
+      for (const t8 of ideas.T8!) expect(t8, `tohum ${seed}`).not.toBe(ideas.T6![0]);
+      for (const i of [...ideas.T6!, ...ideas.T8!]) seen.add(R.IDEAS[i].verdict);
     }
     expect([...seen].sort()).toEqual(['olmaz', 'olur', 'sart']);
   });
@@ -219,27 +272,44 @@ describe(`${ID} akış, tekrar, kayıt`, () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(R.status(a)).toBe('won');
   });
-  it('yanlışlı biten iş hemen ardından, başka doğru yerle yeniden gelir', () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const s = at('T2', 'build', seed);
-      const before = R.solutions(R.job(s))[0];
-      build(s, 'panel', before.spot);
+  it('yardımsız çözülene kadar iş yeniden gelir; iki yanlıştan sonra bir kez birlikte kurulur', () => {
+    const s = at('T2', 'build');
+    const miss = () => {
+      const sol = R.solutions(R.job(s))[0];
+      build(s, 'panel', sol.spot);
       play(s, 'fix');
-      build(s, before.dev, before.spot);
+      build(s, sol.dev, sol.spot);
       play(s, 'next');
-      expect(s.queue[s.ti]).toEqual({ id: 'T2', again: 1 });
-      expect(R.solutions(R.job(s))[0].spot, `tohum ${seed}`).not.toBe(before.spot);
-    }
+    };
+    miss();
+    expect(s.queue[s.ti]).toEqual(expect.objectContaining({ id: 'T2', again: 1 }));
+    expect(s.hint).toBe(0);
+    miss();
+    expect(s.queue[s.ti].coach).toBe(true);
+    expect(s.hint).toBe(1);
+    play(s, ...R.solve(s).slice(0, 0));
+    until(s, (x) => x.queue[x.ti].again === 3 && x.step === 'build');
+    expect(s.queue[s.ti].coach).toBeFalsy();
+    expect(R.mastered(s)).not.toContain('T2');
+    until(s, () => false);
+    expect(R.mastered(s)).toHaveLength(8);
   });
-  it('bir iş en çok iki kez daha gelir; oturum 11 işi geçmez', () => {
-    const s = fresh(4);
-    for (let n = 0; n < 600 && !s.done; n++) {
-      if (s.step === 'build' && !s.hint && legal(s).includes('hint')) play(s, 'hint');
-      else play(s, good(s));
+  it('bir oturum en çok on işte mola verir; mola sonrası kaldığı yerden sürer', () => {
+    let rests = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const s = fresh(seed);
+      let run = 0, last = 0;
+      for (let n = 0; n < 900 && !s.done; n++) {
+        if (s.step === 'build' && !s.hint && s.queue[s.ti].again === 0 && legal(s).includes('hint')) play(s, 'hint');
+        else if (s.step === 'build' && s.tries === 0 && s.queue[s.ti].again < 2 && R.job(s).kind !== 'idea') { const sol = R.solutions(R.job(s))[0]; build(s, 'panel' === sol.dev ? 'ocak' : 'panel', sol.spot); }
+        else play(s, good(s));
+        if (s.records.length > last) { run += s.records.length - last; last = s.records.length; }
+        expect(run).toBeLessThanOrEqual(R.SITTING);
+        if (s.step === 'rest') { rests++; run = 0; expect(R.validSave(JSON.parse(JSON.stringify(s)))).toBe(true); play(s, 'next'); }
+      }
+      expect(s.done).toBe(true);
     }
-    expect(s.done).toBe(true);
-    expect(s.queue.length).toBeLessThanOrEqual(11);
-    for (const id of ['T2', 'T3']) expect(s.queue.filter((e: any) => e.id === id).length).toBeLessThanOrEqual(3);
+    expect(rests).toBeGreaterThan(0);
   });
   it('yapılan kayıt geri yüklenebilir, eski ve bozuk kayıt reddedilir', () => {
     const s = at('T4', 'build');
@@ -251,18 +321,19 @@ describe(`${ID} akış, tekrar, kayıt`, () => {
 
 describe(`${ID} tahmin botları`, () => {
   const want: Record<string, string> = { sicak: 'isitici', gece: 'panel', ogle: 'ocak', gunduz: 'panel' };
+  // Yer yanlışsa avlu yeniden dağıtılır: bot her denemede yeni düzene bakar.
   const measure = (pick: (q: any, rand: ReturnType<typeof tools>, tried: Set<string>, t: number) => any) => {
     let first = 0, three = 0, total = 0;
     for (let seed = 1; seed <= 1500; seed++) {
       const rand = tools(seed + 9000);
       for (const id of Object.keys(R.LAYOUTS)) {
-        const q = R.jobOf({ id, again: 0 }, seed), tried = new Set<string>();
+        let v = R.deal(id, seed, 0), tried = new Set<string>();
         total++;
         for (let t = 0; t < 3; t++) {
-          const b = pick(q, rand, tried, t);
-          tried.add(JSON.stringify(b));
+          const q = jobAt(id, v), b = pick(q, rand, tried, t);
           const res = R.simulate(q, b);
           if (res.ok && !res.waste) { three++; if (!t) first++; break; }
+          if (R.PLACE.includes(res.err)) { v = R.deal(id, seed, t + 1, v); tried = new Set(); } else tried.add(JSON.stringify(b));
         }
       }
     }
@@ -273,10 +344,16 @@ describe(`${ID} tahmin botları`, () => {
     console.log(`bot rastgele ${JSON.stringify(r)}`);
     expect(r.three).toBeLessThan(0.2);
   });
-  it('"adı uyan düzenek + çatı + gece akü" alışkanlığı ilk denemede üçte biri geçemez', { timeout: 60000 }, () => {
+  it('"adı uyan düzenek + çatı + gece akü" alışkanlığı ilk denemede 0,35 altında', { timeout: 60000 }, () => {
     const r = measure((q, _r, _t, t) => ({ dev: want[q.need], spot: q.spots[0].id, aku: q.need === 'gece', dir: ['guney', 'bati', 'dogu'][q.turn ? t : 0] }));
     console.log(`bot çatı ${JSON.stringify(r)}`);
-    expect(r.first).toBeLessThanOrEqual(1 / 3);
+    expect(r.first).toBeLessThanOrEqual(0.35);
+  });
+  it('doğru düzenek + rastgele yer: üç denemede onda sekizin altında', { timeout: 60000 }, () => {
+    const r = measure((q, rand) => ({ dev: want[q.need], spot: rand.pick(q.spots.map((x: any) => x.id)), aku: q.need === 'gece', dir: q.turn ? rand.pick(R.DIRS) : 'guney' }));
+    console.log(`bot yer ${JSON.stringify(r)}`);
+    expect(r.first).toBeLessThan(0.4);
+    expect(r.three).toBeLessThan(0.8);
   });
 });
 

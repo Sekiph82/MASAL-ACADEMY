@@ -63,20 +63,23 @@ export function create({ canvas }) {
       const house = job.occ.find((o) => o.art === 'house' || o.art === 'hut');
       if (house) q.rect(X(house.min[0]), Z(house.min[2]), (house.max[0] - house.min[0]) * k, (house.max[2] - house.min[2]) * k);
       q.clip('evenodd');
+      q.filter = 'blur(2px)';
       q.drawImage(shade, X(G.x0), Z(G.z0), G.nx * G.step * k, G.nz * G.step * k);
+      q.filter = 'none';
       q.restore();
     }
+    // çatının güney yüzü: gölgesi aynı lit() ile
+    const f = up ? R.roofFace(job) : null;
+    if (f) {
+      const nx = 40, nz = 16, map = R.roofMap(job, time, nx, nz);
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (map[j * nx + i]) rect(f.x0 + (i / nx) * (f.x1 - f.x0), f.z0 + (j / nz) * (f.z1 - f.z0), f.x0 + ((i + 1.08) / nx) * (f.x1 - f.x0), f.z0 + ((j + 1.08) / nz) * (f.z1 - f.z0), 'rgba(14,30,70,.45)');
+    }
     for (const o of job.occ) {
-      if (o.art === 'hedge') rect(o.min[0], o.min[2], o.max[0], o.max[2], '#3f8a3a', '#245a24');
-      else if (o.art === 'cliff') rect(o.min[0], o.min[2], o.max[0], o.max[2], '#97887a', '#5f5348');
-      else if (o.art === 'canopy' || o.art === 'solar') {
-        rect(o.min[0], o.min[2], o.max[0], o.max[2], o.art === 'solar' ? 'rgba(28,76,180,.45)' : 'rgba(232,87,74,.35)', o.art === 'solar' ? '#1c4cb4' : '#b8432f');
-        text(o.art === 'solar' ? 'panel çatı' : 'tente', (o.min[0] + o.max[0]) / 2, o.min[2] + 0.35, 14);
-      }
+      if (o.art === 'solar') { rect(o.min[0], o.min[2], o.max[0], o.max[2], 'rgba(28,76,180,.45)', '#1c4cb4'); text('panel çatı', (o.min[0] + o.max[0]) / 2, o.min[2] + 0.35, 14); }
+      else if (o.art === 'tree') { disc(o.c[0], o.c[2], o.r, 'rgba(63,138,58,.62)', '#2f6e2c', 2); }
     }
     for (const s of job.spots) if (s.roof) {
-      const lit = !up || R.lit(job, s, time);
-      disc(s.p[0], s.p[2], 0.9, lit ? '#ffd9a8' : '#7b6a86', '#fff', 3);
+      disc(s.p[0], s.p[2], 0.9, null, '#fff', 3);
       if (s.block === 'onarim') { rect(s.p[0] - 1.1, s.p[2] - 0.2, s.p[0] - 0.1, s.p[2] + 0.6, '#3f86d9', '#1d4f8c'); text('onarımda', s.p[0] + 0.2, s.p[2] + 0.85, 14); }
       if (s.block === 'merdiven') text('merdivenle', s.p[0], s.p[2] + 1.1, 14);
     }
@@ -102,12 +105,26 @@ export function create({ canvas }) {
     }
     if (job.yard === 'fikir') {
       if (job.idea === 'golgelik') { rect(-1.2, 0.6, 0.2, 1.4, '#c9773f', '#4a3424'); rect(0.6, 0.0, 1.8, 0.4, '#b9754a'); lamp(3.0, 2.4, night); }
+      else if (job.idea === 'sulama') { device('panel', -1.6, 1.2); disc(1.4, 0.6, 0.8, '#8fb8d8', '#2f5f8a'); text('depo', 1.4, 0.6, 15); for (let i = 0; i < 7; i++) disc(0.4 + (i % 4) * 0.8, 3.0 + Math.floor(i / 4) * 0.8, 0.22, '#ff8a45', '#3f8a3a', 2); }
+      else if (job.idea === 'agac') { device('panel', 0.3, 1.6); }
+      else if (job.idea === 'dolap') { device('panel', -1.6, 1.2); rect(0.8, 0.8, 1.8, 1.8, '#f2f6fa', '#8c99a8'); text('aşı', 1.3, 1.3, 16, '#c2322a'); if (res?.solved) device('aku', -0.2, 2.2); }
       else {
         const px = job.idea === 'lamba' ? -1.5 : 0.6, pz = job.idea === 'lamba' ? 0.8 : 2.4;
         lamp(0.6, 1.0, night && !!res?.solved);
         device('panel', px, pz);
         if (job.idea === 'lamba' && res?.solved) device('aku', -0.4, 2.2);
       }
+    }
+    // bitiş: yardım edilen bütün evler
+    if (job.yard === 'final') {
+      [['fatma', -6.4, 'isitici'], ['elif', -3.2, 'panel'], ['kemal', 0, 'ocak'], ['selin', 3.2, 'panel'], ['hasan', 6.4, 'panel']].forEach(([who, x, dev]) => {
+        rect(x - 1.2, -2.6, x + 1.2, -0.8, '#e4663a', '#7c3a20'); rect(x - 0.7, -1.3, x - 0.2, -0.85, '#ffd45c'); rect(x + 0.2, -1.3, x + 0.7, -0.85, '#ffd45c');
+        lamp(x, 0.1, true); device(dev, x, 1.3, 0.8);
+        const i = face(who, 'ok');
+        if (i.complete && i.naturalWidth) { const ph = 2.2 * k, pw = ph * i.naturalWidth / i.naturalHeight; q.drawImage(i, X(x) - pw / 2, Z(4.4) - ph, pw, ph); }
+      });
+      if (night) { q.fillStyle = 'rgba(12,20,56,.1)'; q.fillRect(0, 0, w, h); }
+      return;
     }
     // kurulan düzenek
     const spot = build && job.spots.find((s) => s.id === build.spot);

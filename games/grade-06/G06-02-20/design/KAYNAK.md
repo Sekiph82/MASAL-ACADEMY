@@ -7,7 +7,7 @@ Metin `pdftotext` ile okundu (26 Aralık 2026). Sayfa numaraları basılı numar
 | Sayfa | İçerik | Oyunda karşılığı |
 |---|---|---|
 | 127 | FB.6.4.7: güneş enerjisinin günlük hayat ve teknolojideki yenilikçi uygulamalarına ilişkin eleştirel düşünebilme; a) fikirleri sorgular, b) akıl yürütür, c) ulaştığı çıkarımları yansıtır | a: "Cem'in fikri" (denemeden önce karar); b: düzenek + yer + akü + yön seçimi; c: gerekçe damgası ve sınır cümlesi |
-| 128 | Performans görevi: güneş enerjisinin gelecekte kullanımı için fikir | son bölüm planı (LEVEL_PLAN L21) |
+| 128 | Performans görevi: güneş enerjisinin gelecekte kullanımı için fikir | son bölüm planı (LEVEL_PLAN L09) |
 | 130 | Tartışma, günlük hayattan örnek, yararların sorgulanması, özgün fikir | kasabalıların ihtiyacı; her kurulumun görünen yararı ve sınırı |
 | 127, 129 | FB.6.4.2–6.4.3 aynalar (yansıma; düz, çukur, tümsek ayna) | çanak ocak (çukur ayna); ileride aynalı kule |
 | 129 | FB.6.4.4 soğurma | koyu renkli tüp/yüzey (ileride) |
@@ -18,10 +18,10 @@ MEB sorusu: **0** (bu dilimde yok). Özgün işler MEB sorusu diye etiketlenmez.
 
 ## Fizik modeli (rules.js)
 - Güneş yönü: 39° enlem, ekinoks (06.00 doğu, 12.00 güneyde 51°, 18.00 batı). Standart güneş konumu bağıntısı, kendi kodumuz.
-- Gölge: güneşe giden ışın avludaki kutu engellere çarpıyorsa yer gölgededir. Yerdeki gölge resmi aynı işlevle (`rules.js` `shadeMap`) boyanır; ekran kartı gölgesi kapalıdır.
+- Gölge: güneşe giden ışın avludaki engellere (ağaç tacı küre, ev gövdesi ve üçgen çatı, kulübe, güneş gölgeliği) çarpıyorsa yer gölgededir. Yerdeki gölge resmi aynı işlevle (`rules.js` `shadeMap`) boyanır; ekran kartı gölgesi kapalıdır.
 - Panel/kolektör: 35° eğik yüzeye gelen güneş (yüzey dikmesi · güneş yönü) + küçük dağınık gök ışığı. Aynı işlev resmi (parlama, akü ışıkları),
   sayıları (su sıcaklığı, lamba saati) ve yargıyı üretir.
-- Sadeleştirmeler (oyun sayıları, ölçüm değildir): su sıcaklığı 18–58 °C doğrusal; lamba saati payla doğru orantılı (en çok 6);
+- Sadeleştirmeler (oyun sayıları, ölçüm değildir): su sıcaklığı 18–58 °C doğrusal; lamba saati payla doğru orantılı (9 × pay, en çok 6);
   depo ısı kaybı ve panel sıcaklığı yok; bulut tek çarpanla. Çanak ocak için yalnız 10.00–13.00 doğrudan güneş sayılır.
 
 ## İncelenen dış kaynaklar (yalnız fikir; kod, görsel, ses alınmadı)

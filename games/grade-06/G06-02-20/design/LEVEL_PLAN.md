@@ -1,47 +1,51 @@
 # Güneş Kasabası — bölüm planı
 
-## Dürüst sayım (ilk bağımsız incelemeden sonra düzeltildi)
-Konu tek öğrenme çıktısıdır (FB.6.4.7). Gerçekten farklı görev sayısı **yaklaşık 45** (inceleyenin tahmini 35–55).
-180'e tamamlayan **yaklaşık 135 tekrar**: aynı bölümde art arda, başka doğru yerle, yardımsız çözülene kadar.
-Önceki plandaki "93 farklı" iyimserdi: aynı seçimin yeni kılıkları farklı görev sayılmaz. Atlama yoktur.
+## Dürüst sayım
+Konu **tek** öğrenme çıktısıdır: FB.6.4.7 (güneş enerjisi uygulamalarına ilişkin fikirleri sorgular, akıl yürütür,
+çıkarımını söyler). Bu çıktı 180 gerçekten farklı görev taşımaz.
 
-**Başka çıktıya ait, bu oyunun sayımından çıkarılan:** aynalı kule (FB.6.4.2), çanak ocağın odağı (FB.6.4.3),
-koyu/açık yüzeyin soğurması (FB.6.4.4). Bu oyunda yalnız hazır bilgi olarak geçebilir.
+| | Farklı görev | Durum |
+|---|---|---|
+| L01 | 8 (1 yalnız izleme, 7 karar) | yapıldı |
+| L02–L09 | 31 | yalnız planda, hiçbiri yapılmadı |
+| **Toplam** | **39** | |
 
-## Şu an yapılan (yalnız L01)
-| | Sayı |
-|---|---|
-| Farklı görev | 8 (biri yalnız izleme; 7 karar görevi) |
-| Aynı görevin avlu düzeni | 17 (banyo 3, gece 3, çorba 3, derslik 4, yayla 4) + 3 yeni fikir |
-| Planlı tekrar | 0; yalnız ilk denemede çözülemeyen görev hemen ardından, başka düzenle gelir (en çok 2 kez, oturum en çok 11 iş) |
+Sahibe açık öneri: sayıyı 180'e tamamlamayalım. Her bölümde aynı eylem yeni durumla 2–3 kez art arda oynanırsa
+toplam **yaklaşık 80–110 görev** olur; bunun üstü aynı sorunun kopyası olur. Sahip yine de 180 isterse bu, farklı
+görev değil tekrar görevidir ve raporda ayrı yazılır. Atlama yoktur. MEB bölümü: yok (0); kaynak ve kullanım hakkı
+doğrulanınca ayrı eklenir.
 
-11 iş sınırı dolduğunda kalan işler tekrarlanmaz; bitiş ekranı "bir daha çalışılacak" diye adlarını yazar.
-
-## L01 görevleri
+## L01 (yapıldı)
 | Görev | Aşama | Karar |
 |---|---|---|
 | T1 Aynı güneş | izle | — |
-| T2 Akşam banyosu | birlikte | sıcak su: düzenek + gölgesiz, yol/onarım olmayan yer |
+| T2 Akşam banyosu | birlikte | sıcak su: düzenek + güneşli, kullanılabilir yer |
 | T3 Gece okuması | birlikte | ışık: düzenek + saklama + yer |
-| T4 Öğle çorbası | sıra sende | 10–13 güneşi ve ulaşılabilir yer; çatı hiçbir zaman |
-| T5 Derslik | sıra sende | sabah mı öğleden sonra mı güneş alan yer; akü israfı; gerekçe |
+| T4 Öğle çorbası | sıra sende | 10–13 güneşi ve ulaşılabilir yer |
+| T5 Derslik | sıra sende | sabah mı ikindi mi güneş alan yer; akü israfı; gerekçe |
 | T6 Yeni fikir | yeni durum | olur / şartla / olmaz + neden + yarar ya da sınır |
-| T7 Yayla nöbeti | yeni durum | kaya gölgesi: damın yönü (doğu/batı) ya da başka yer |
-| T8 İkinci fikir | yeni durum | başka bir fikir, başka karar |
+| T7 Yayla nöbeti | yeni durum | yer **ve** panelin yönü (doğu/güney/batı) |
+| T8 İkinci fikir | yeni durum | başka bir fikir (T6'nın ilki hiç gelmez) |
 
-## Sonraki bölümler (yazılmadı)
-Yeni bölüm yeni bir **eylem** getirmeli; yalnız yeni kişi/avlu tekrar sayılır.
+Tekrar düzeni: yardımsız ve yanlışsız çözülmeyen görev hemen ardından yeni dağıtılmış avluyla gelir; öğrenilene
+kadar. İki yanlışlı turdan sonra bir tur birlikte kurulur, sonra yine tek başına. Bir oturumda en çok 10 görev,
+sonra mola (kayıt saklanır). Yer yanlışında aynı avluda sıradaki yer denenemez.
 
-| # | Bölüm | Yeni eylem | Farklı |
-|---|---|---|---|
-| L02 | Kablo yolu | panelden eve kablo yolunu çiz (kısa, yoldan geçmeyen) | 5 |
-| L03 | Günün sırası | hangi iş hangi saatte: kartları güne yerleştir | 5 |
-| L04 | Bulutlu hafta | yedek planı: neyi ertele, neye yedek koy | 5 |
-| L05 | Kese ve liste | sınırlı altınla ihtiyaçları sırala, gerekçele | 5 |
-| L06 | Uzak yerler | ada, fener, yayla: ihtiyaç listesinden sistem kur | 5 |
-| L07 | Fikir meclisi | fikri kur, dene, bozulan yerini düzelt | 6 |
-| L08 | İki iş bir yer | yarar–zarar kefesi: kim kazanır, kim kaybeder | 4 |
-| L09 | Kasabanın yarını | kendi fikrini parçalardan kur ve savun | 3 |
-| | **L02–L09** | | **38** |
+## L02–L09 (plan; inceleme görmeden yapılmaz)
+"Kapsam": **içinde** = FB.6.4.7'nin kendisi; **sınırda** = başka bir beceriyi araç olarak kullanır, ölçülen karar
+yine güneş uygulaması hakkındadır.
 
-L01 ile toplam farklı: 8 + 38 = **46**. MEB bölümü: yok (0); kaynak ve hak doğrulanınca ayrı eklenir.
+| # | Bölüm ve yeni eylem | Görevler (somut) | Sayı | Kapsam |
+|---|---|---|---|---|
+| L02 | **Adil deneme**: iki aynı ısıtıcı kur, yalnız bir şeyi değiştir, termometreyi oku | güneş/gölge; doğuya/güneye bakan tüp; iki şeyi birden değiştiren Cem'in denemesini yakala; ölçüme uyan sonucu seç; "panel yönü önemli mi?" sorusuna hangi deneme yanıt verir | 5 | sınırda (ölçme ve değişken); renk/soğurma **kullanılmaz** (FB.6.4.4) |
+| L03 | **Az güneşli günü planla**: iş kartlarını saat şeridine koy, akü göstergesi dolup boşalsın | açık gün; öğlen bulutu; bütün gün bulut (neyi ertele); pazar günü + gece nöbeti | 4 | içinde |
+| L04 | **Sokak bütçesi**: sabit altınla panel, akü ve lamba al; sokağı akşam yürüt | kısa sokak; uzun sokak (lamba sayısı–yanma süresi); hat olan ve olmayan sokak; bakım payı ayırma | 4 | içinde (yarar–sınır) |
+| L05 | **İlan denetçisi**: güneş ürünü ilanının her cümlesine "denenir / abartı / yanlış" damgası bas, kanıtını seç | "gece de üretir" paneli; "hiç bakım istemez" lambası; "her evi ısıtır" tüpü; aküsüz "kesintisiz" fener; doğru ama eksik bir ilan | 5 | içinde (sorgulama) |
+| L06 | **İki köy, küçük grafik**: ay ay güneşli saat çubuklarını oku, iki köye ayrı karar ver | hangisine büyük akü; "yazın yetti, kışın da yeter" iddiası; aynı sistem iki köyde | 3 | sınırda (grafik okuma) |
+| L07 | **Bozuk düzeni onar**: kurulu ama çalışmayan sistemi gözle, hatayı bul, tek parçayı düzelt, yeniden yürüt | tozlu panel; büyüyen ağacın gölgesi; ters yöne dönmüş panel; eksik/eski akü; iki hatalı sistem | 5 | içinde (akıl yürütme) |
+| L08 | **Kim kazanır, kim etkilenir**: güneş tarlasını tarlaya, çatılara ya da otoparka koy; kasabalıların görüşünü tart | çiftçinin tarlası; okul çatısı; pazar gölgeliği | 3 | içinde |
+| L09 | **Kendi fikrini kur ve savun**: parçalardan sistem kur, meclisin iki itirazını yanıtla | kasabaya bir fikir; başka yere (ada, fener) uyarlama | 2 | içinde (performans görevi) |
+| | **L02–L09** | | **31** | |
+
+Çıkarılanlar ve nedeni: "kablo yolu çiz" (devre konusu, bu çıktı değil); aynalı kule (FB.6.4.2); çanak ocağın
+odağı (FB.6.4.3); koyu/açık yüzey (FB.6.4.4); yakıt türleri (Ekolojik Ev oyununun konusu).

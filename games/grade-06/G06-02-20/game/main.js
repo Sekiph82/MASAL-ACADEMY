@@ -61,7 +61,8 @@ const endHour = (q, res) => (q.need === 'gunduz' ? (q.when === 'sabah' ? 12.2 : 
 const endOf = (q, res) => (q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : endHour(q, res));
 const BLOCKED = ['E_ULASIM', 'E_YOL', 'E_ONARIM'];
 // Fikir sahnesi: karar ve neden tamamlanınca fikrin çalışan hali gösterilir.
-const IDEA_HOUR = { golgelik: 13, lamba: 20, altpanel: 20 };
+const IDEA_HOUR = { golgelik: 13, lamba: 20, altpanel: 20, sulama: 17, agac: 13, dolap: 20 };
+const IDEA_NIGHT = ['lamba', 'dolap']; // doğru çözülünce gece ışığı/soğutması süren fikirler
 // Kişinin sözü olan biteni anlatmalı (sonuçla aynı alanlardan).
 const sayKey = (q, res) => {
   if (res.ok) return res.waste ? 'waste' : 'ok';
@@ -111,7 +112,7 @@ function card(S, q) {
   const again = R.entry(S).again;
   const idea = q.kind === 'idea';
   const key = idea ? `idea.${q.idea}` : q.id;
-  const facts = q.kind === 'watch' ? [] : idea ? ['f1', 'f2'] : q.when ? [`f1.${q.when}`, 'f2'] : q.turn && q.spots[0].profile !== 'sabah' && q.spots[0].profile !== 'ogleden' ? ['f1.open', 'f2'] : ['f1', 'f2'];
+  const facts = q.kind === 'watch' ? [] : idea ? ['f1', 'f2'] : q.when ? [`f1.${q.when}`, 'f2'] : ['f1', 'f2'];
   return [
     h('div', { class: 'who' }, face(q.who), h('div', {},
       h('b', {}, t(`who.${q.who}`)),
@@ -119,6 +120,7 @@ function card(S, q) {
     h('h2', { 'data-ga-goal': true }, t(`${key}.title`)),
     h('p', { class: 'need' }, t(q.when ? `${q.id}.need.${q.when}` : `${key}.need`)),
     q.kind === 'watch' ? null : h('ul', { 'aria-label': t('ui.facts') }, facts.map((f) => h('li', {}, t(`${key}.${f}`)))),
+    R.entry(S).coach ? h('div', { class: 'coach' }, h('b', {}, t('coach.h')), h('ol', {}, ['1', '2', '3'].map((n) => h('li', {}, t(idea ? `coach.idea.${n}` : `coach.${q.need}.${n}`))))) : null,
   ];
 }
 function tray(S, q) {
@@ -149,7 +151,7 @@ function reason(S, q) {
 }
 function counter(S) {
   const order = R.JOBS.map((j) => j.id);
-  return t('ui.task', { n: order.indexOf(R.entry(S).id) + 1, m: order.length }) + (R.entry(S).again ? ` · ${t('ui.task.again')}` : '');
+  return t('ui.task', { n: order.indexOf(R.entry(S).id) + 1, m: order.length }) + (R.entry(S).again ? ` · ${t(R.entry(S).coach ? 'ui.task.coach' : 'ui.task.again')}` : '');
 }
 // ---------------------------------------------------------------- ekran
 let lastAction = null, lastGoal = '';
@@ -163,14 +165,18 @@ function render() {
   const mode = S.done ? 'done' : inDay ? 'day' : S.step;
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
 
-  $('level').textContent = S.step === 'intro' || S.done ? '' : counter(S);
-  $('progress').replaceChildren(...S.queue.map((e, i) => h('li', { class: `${i < S.records.length ? 'ok' : i === S.ti ? 'now' : ''} ${e.again ? 'again' : ''}` })));
-  $('card').replaceChildren(...(['intro', 'done'].includes(mode) ? [] : card(S, q).filter(Boolean)));
+  $('level').textContent = S.step === 'intro' || S.step === 'rest' || S.done ? '' : counter(S);
+  const known = R.mastered(S);
+  $('progress').replaceChildren(...R.JOBS.map((j) => h('li', { class: known.includes(j.id) ? 'ok' : j.id === R.entry(S).id ? 'now' : '' })));
+  $('card').replaceChildren(...(['intro', 'done', 'rest'].includes(mode) ? [] : card(S, q).filter(Boolean)));
   const dock = [];
   let fb = '', fbClass = '', goal = '';
   if (mode === 'intro') {
     dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t('intro.h')), h('p', {}, t('intro.p'))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t('ui.start'))));
     goal = t('intro.h');
+  } else if (mode === 'rest') {
+    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t('rest.h')), h('p', {}, t('rest.p', { n: known.length, m: R.JOBS.length }))), act('next', 'go big', {}, t('rest.go'))));
+    goal = t('rest.h');
   } else if (mode === 'watch') {
     fb = t('T1.ready'); fbClass = 'hint';
     dock.push(act('run', 'go big', { 'data-ga-prompt': 'run' }, h('i', { class: 'sunicon' }), t('ui.run')));
@@ -201,6 +207,7 @@ function render() {
   } else if (mode === 'result') {
     const res = S.res, mark = res.waste ? 'waste' : res.ok ? 'good' : 'bad';
     const next = S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish';
+    const moved = R.redeal(S); // yer yanlışsa aynı avluda deneme yok
     // Sonuç tek yerde, kişinin hemen altında: sözü, sayı ve neden.
     dock.push(h('div', { class: `result ${mark}` },
       face(q.who, res.ok ? 'ok' : 'no'),
@@ -208,9 +215,10 @@ function render() {
         h('h2', {}, t(res.waste ? 'res.waste.h' : res.ok ? 'res.ok.h' : 'res.no.h')),
         h('p', { class: 'quote' }, `“${t(`${q.id}.say.${sayKey(q, res)}`)}”`),
         h('p', { class: 'meter' }, meter(q, res)),
-        h('p', { class: 'because', 'data-ga-feedback-text': true }, reason(S, q))),
+        h('p', { class: 'because', 'data-ga-feedback-text': true }, reason(S, q)),
+        moved ? h('p', { class: 'meter' }, t('ui.newyard')) : null),
       h('div', { class: 'acts' },
-        !res.ok || res.waste ? act('fix', 'go amber', {}, t(res.waste ? 'ui.fix.noaku' : 'ui.fix')) : null,
+        !res.ok || res.waste ? act('fix', 'go amber', {}, t(res.waste ? 'ui.fix.noaku' : moved ? 'ui.fix.newyard' : 'ui.fix')) : null,
         res.ok ? (q.why ? act('ask', 'go', {}, t('ui.ask')) : act('next', 'go', {}, t(next))) : null,
         fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay')))));
     goal = t(`${q.id}.title`);
@@ -225,11 +233,8 @@ function render() {
     dock.push(act('next', 'go big', {}, t(S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish')));
     goal = t(q.kind === 'idea' ? `idea.${q.idea}.title` : `${q.id}.title`);
   } else if (mode === 'done') {
-    const solo = S.records.filter((r) => r.id !== 'T1');
-    const left = R.JOBS.filter((j) => j.kind !== 'watch' && !solo.filter((r) => r.id === j.id).at(-1)?.clean).map((j) => t(j.kind === 'idea' ? 'end.idea' : `${j.id}.title`));
-    dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, h('h2', {}, t('end.h')), h('p', {}, t('end.p')),
-      h('p', {}, h('b', {}, t('end.count', { n: R.JOBS.filter((j) => j.kind !== 'watch' && solo.find((r) => r.id === j.id)?.clean).length, m: R.JOBS.filter((j) => j.kind !== 'watch').length }))), left.length ? h('p', {}, t('end.left', { list: [...new Set(left)].join(', ') })) : null, h('p', { class: 'limit' }, t('end.limit'))),
-    h('button', { type: 'button', class: 'go big', 'data-ga-restart': true }, t('ui.restart'))));
+    dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, h('h2', {}, t('end.h')), h('p', {}, t('end.p')), h('p', {}, h('b', {}, t('end.good'))), h('p', { class: 'limit' }, t('end.limit'))),
+      h('button', { type: 'button', class: 'go big', 'data-ga-restart': true }, t('ui.restart'))));
     goal = t('end.h');
   }
   $('dock').replaceChildren(...dock);
@@ -249,30 +254,34 @@ function paint(mode) {
   const S = K.S, q = R.job(S);
   const marks = [];
   const top = $('bar').getBoundingClientRect().bottom, cardBox = $('card').getBoundingClientRect(), dockBox = $('dock').getBoundingClientRect();
-  const centered = mode === 'intro' || mode === 'done';
+  const centered = mode === 'intro' || mode === 'done' || mode === 'rest';
   // Sahne alanı yalnız alttaki raftan etkilenir: üstteki açıklama gökyüzünün üstünde durur, kamera yerinden oynamaz.
   const bottom = centered ? innerHeight * 0.66 : dockBox.height ? dockBox.top : innerHeight - 90;
   const area = { left: cardBox.width ? cardBox.right : 0, top, right: innerWidth, bottom };
   const idea = q.kind === 'idea';
   const evening = mode === 'result' || mode === 'said';
-  const job = S.step === 'intro' ? R.jobOf({ id: 'T1', again: 0 }) : q;
-  const res = idea ? { solved: mode === 'said', night: mode === 'said' && q.idea !== 'altpanel' ? 6 : 0, ok: mode === 'said' && q.idea !== 'altpanel', temp: 18 }
+  const job = S.step === 'intro' || mode === 'rest' ? R.jobOf({ id: 'T1', again: 0 })
+    : mode === 'done' ? { id: 'final', yard: 'final', who: 'muhtar', occ: [], spots: [], again: 0 } : q;
+  const works = mode === 'said' && R.IDEAS[q.idea]?.verdict !== 'olmaz';
+  const res = mode === 'done' ? { ok: true, night: 6, solved: true, temp: 58 } : idea && mode !== 'rest' ? { solved: works, night: works && IDEA_NIGHT.includes(q.idea) ? 6 : 0, ok: works, temp: 18 }
     : evening && S.res ? S.res : mode === 'why' || mode === 'day' ? S.res : null;
   view.sync({
-    key: `${S.seed}:${job.id}:${R.entry(S).again}:${loaded}:${S.step === 'intro' ? 'i' : 'j'}`,
-    job, build: job.kind ? null : S.build, res, rings: mode === 'build', area,
+    key: `${S.seed}:${job.id}:${job.again}:${job.layout ?? job.idea}:${loaded}:${mode === 'rest' ? 'm' : S.step === 'intro' ? 'i' : 'j'}`,
+    job, build: job.kind || job !== q ? null : S.build, res, rings: mode === 'build', area,
     town: S.records.length * 2,
   });
   if (mode === 'day') { /* saati gün akışı sürer */ }
+  else if (mode === 'done') setTime(19.6);
+  else if (mode === 'rest') setTime(9.5);
   else if (idea) setTime(mode === 'said' ? IDEA_HOUR[q.idea] : 11);
   else if (['result', 'why'].includes(mode)) setTime(endOf(q, S.res));
   else if (mode === 'said') setTime(endHour(q, S.res));
   else if (mode === 'watched') setTime(20);
-  else if (mode === 'intro' || mode === 'done') setTime(mode === 'done' ? 19.6 : 9.5);
+  else if (mode === 'intro') setTime(9.5);
   else setTime(mode === 'watch' ? 9 : shadowHour);
-  view.mood(idea ? (mode === 'said' ? 'happy' : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
+  view.mood(mode === 'done' || mode === 'rest' ? null : idea ? (mode === 'said' ? 'happy' : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
 
-  if (mode === 'build' && q.kind !== 'watch') {
+  if (mode === 'build') {
     for (const s of q.spots) {
       const p = view.project(view.spotPoint(s));
       const on = S.build.spot === s.id;
@@ -336,7 +345,7 @@ function onStep(a) {
   else if (a.id === 'aku' || a.id === 'turn') tone([262, 392], 0.06, 'square', 0.04);
   else if (a.id.startsWith('why-') || a.id.startsWith('idea-')) S.last ? tone([220, 165], 0.18, 'triangle') : tone([523, 784], 0.12);
   else if (a.id !== 'run') tone([440], 0.07, 'triangle');
-  if (a.id === 'next') { shadowHour = 10; $('slider').value = '10'; dayRun = null; }
+  if (a.id === 'next' || (a.id === 'fix' && !S.res)) { shadowHour = 10; $('slider').value = '10'; dayRun = null; }
   relay(S.events); store();
 }
 let queued = false;
