@@ -67,7 +67,7 @@
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Güneş Kasabası (02-20) | Güneş enerjisinin yenilikçi kullanımı | 🟠 Yapılıyor | Sahip seçti (2026-12-26). İlk bölümün 7 işi oynanıyor; ilk inceleme 50/100, önemli hatalar düzeltiliyor. |
+| [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 1. bölüm, 8 iş ve tekrarları; 76/100. MEB sorusu yok; 2-9. bölümler sırada. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; 77/100. Plan 180 görev; yeni bölümler yapılıyor. |
 | [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm. Son inceleme 71,5/100. |
 | Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
