@@ -105,6 +105,45 @@
       ],
       "goal": "Düşman kurallarını olaylara bağla.",
       "minutes": 5
+    },
+    {
+      "id": "L09",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "özel blok"
+      ],
+      "goal": "Ortak dansı bir kez tarif et, olaylarda çağır.",
+      "minutes": 6
+    },
+    {
+      "id": "L10",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "öneri denetimi"
+      ],
+      "goal": "Yardımcının önerisini dene; al, alma ya da değiştir.",
+      "minutes": 6
+    },
+    {
+      "id": "L11",
+      "kind": "assessment",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "örnekten öğrenme"
+      ],
+      "goal": "Tanıyıcıya örnek fotoğraf seç, sonucu sına.",
+      "minutes": 6
     }
   ]
 }

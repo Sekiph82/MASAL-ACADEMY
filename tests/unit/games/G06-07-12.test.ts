@@ -19,20 +19,21 @@ const b = (k: string, body?: any[], n?: number) => ({ k, ...(n ? { n } : {}), ..
 const full = (key: string, prog: any) => Object.fromEntries(R.T(key).hats.map((h: string) => [h, prog[h] || []]));
 const judge = (key: string, prog: any) => { const t = R.T(key); return R.judgeCode(key, Object.fromEntries(t.hats.map((h: string) => [h, prog[h] || []]))).err; };
 
-const DIFFERENT = ['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz', 'ses', 'film', 'uzay', 'kapi', 'kur', 'ezme', 'kur3', 'test1', 'kart1'];
+const DIFFERENT = ['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz', 'ses', 'film', 'uzay', 'kapi', 'kur', 'ezme', 'kur3', 'test1', 'kart1',
+  'dans1', 'dans2', 'dans3', 'oneri1', 'oneri2', 'oneri3', 'tani1', 'tani2'];
 const ORDER = R.LEVELS.flatMap((l: any) => l.tasks);
 describe('akış', () => {
-  it('doğru yol otuz bir işi sırayla bitirir: 14 farklı, 17 tekrar, atlama yok', () => {
+  it('doğru yol kırk üç işi sırayla bitirir: 22 farklı, 21 tekrar, atlama yok', () => {
     const S = fresh(), events: any[] = [], keys: string[] = [];
-    for (let i = 0; i < 600 && !S.done; i++) {
+    for (let i = 0; i < 1500 && !S.done; i++) {
       const id = R.nextGood(S);
       expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true);
       if (id === 'teslim') keys.push(R.keyOf(S));
       events.push(...act(S, id));
     }
     expect(keys).toEqual(ORDER);
-    expect([keys.length, new Set(keys.map((k) => R.T(k).skill)).size]).toEqual([31, 14]);
-    expect(keys.filter((k) => DIFFERENT.includes(k))).toHaveLength(14);
+    expect([keys.length, new Set(keys.map((k) => R.T(k).skill)).size]).toEqual([43, 17]);
+    expect(keys.filter((k) => DIFFERENT.includes(k))).toHaveLength(22);
     for (const l of R.LEVELS) expect(l.tasks.length).toBeLessThanOrEqual(6);
     // her tekrar kendi becerisinin hemen ardından gelir
     for (const l of R.LEVELS) { const skills = l.tasks.map((k: string) => R.T(k).skill); expect(skills).toEqual([...skills].sort((a, c) => skills.indexOf(a) - skills.indexOf(c))); }
@@ -62,12 +63,12 @@ describe('akış', () => {
     const k = R.migrate(old(0, 3)); expect([R.keyOf(k), level(k)]).toEqual(['kopru', 'L06']);
     expect(R.keyOf(R.migrate(old(1, 1)))).toBe('film');
     expect(R.keyOf(R.migrate(old(2, 1)))).toBe('kapi');
-    const d = R.migrate(old(2, 1, { done: true })); expect([d.done, level(d)]).toEqual([false, 'L08']);
+    const d = R.migrate(old(2, 1, { done: true })); expect([d.done, level(d)]).toEqual([false, 'L09']);
     const v3 = R.migrate(old(0, 6, { queue: ['zipla', 'zipla2', 'yildiz', 'koro', 'corap', 'corap2', 'kopru', 'gecKopru', 'ilkyildiz', 'ilkyildiz2'] }));
     expect([R.keyOf(v3), level(v3)]).toEqual(['kopru', 'L06']);
   });
   it('yedek iş ne planlı işlerin aynısıdır ne de art arda tekrar eder (aynı durum en erken 6 yedek sonra döner)', () => {
-    const face = (key: string) => { const t = R.T(key); return JSON.stringify([t.scene, t.start, t.wants, t.clip, t.frames, t.order, t.items, t.testers, t.wrong, t.type === 'card' ? t.prog : null]); };
+    const face = (key: string) => { const t = R.T(key); return JSON.stringify([t.scene, t.start, t.wants, t.clip, t.frames, t.order, t.items, t.testers, t.wrong, t.type === 'card' ? t.prog : null, t.want, t.target, t.lines?.map((l: any) => [l.hat, l.list, l.alt])]); };
     for (const k of DIFFERENT) {
       const skill = R.T(k).skill, planned = ORDER.filter((x: string) => R.T(x).skill === skill).map(face);
       const spares = Array.from({ length: 24 }, (_, n) => face(`${skill}+${n + 1}`));
@@ -180,7 +181,7 @@ describe('yeni işler', () => {
   it('eski ve bozuk kayıt: kart işi yeni alanlarla yeniden yüklenir, bozuk kayıt geri çevrilir', () => {
     const S = fresh(); R.jumpTo(S, R.LEVELS.findIndex((l: any) => l.id.endsWith('L08')));
     const old = { ...JSON.parse(JSON.stringify(S)), v: 4, card: { jump: null, star: null, door: null }, fb: { err: 'E_KART_ZIPLA' } };
-    R.migrate(old); expect([old.v, old.fb, R.usable(old)]).toEqual([5, null, true]);
+    R.migrate(old); expect([old.v, old.fb, R.usable(old)]).toEqual([6, null, true]);
     for (const bad of [{ li: 99 }, { queue: ['yok'] }, { queue: ['yok+1'] }, { ti: 9 }, { stage: 'x' }, { card: undefined }]) expect(R.usable({ ...old, ...bad }), JSON.stringify(bad)).toBe(false);
   });
   it('dokunuşu hiçbir şey yapmayan oyun her siparişte geri döner', () => {
@@ -571,7 +572,7 @@ const SAYS: Record<string, (c: C, key: string, prog: any) => boolean> = {
 };
 
 describe('kaba kuvvet: bütün küçük programlar', () => {
-  const KEYS = [...Object.keys(R.TASKS).filter((k) => R.TASKS[k].type === 'code'), 'kopru+1', 'kapi+2', 'ilkyildiz+2'];
+  const KEYS = [...Object.keys(R.TASKS).filter((k) => R.TASKS[k].type === 'code' && !R.TASKS[k].events), 'kopru+1', 'kapi+2', 'ilkyildiz+2'];
   // Köprü görevlerinde seçenek çok: 3 blok; ötekilerde 4 blok.
   const size = (key: string) => (R.T(key).scene.gap ? 3 : R.T(key).skill === 'ezme' ? 5 : 4);
   it.each(KEYS)('%s: kabul edilen her program dileği yerine getirir, her doğru program kabul edilir, her hata cümlesi doğru', (key) => {
@@ -587,4 +588,127 @@ describe('kaba kuvvet: bütün küçük programlar', () => {
     expect(wrong).toEqual([]);
     console.log(key, `≤${size(key)} blok: ${total} program, ${accepted} doğru`);
   }, 120000);
+});
+
+// ---------------------------------------------------------------- yeni üç iş türü: bağımsız kaba kuvvet ve bozulmuş yargılar
+const li = (no: string) => R.LEVELS.findIndex((l: any) => l.id.endsWith(no));
+/** Bir oyunun her adımda görülen/duyulan davranışı (kural dosyasındaki karşılaştırmayı kullanmaz). */
+const behave = (key: string, prog: any, taps: number[]) => {
+  const sim = R.makeSim(key, prog), out: string[] = [];
+  while (!sim.end) { R.stepSim(sim, taps.includes(sim.n)); out.push(`${Math.round(sim.hero.x)},${Math.round(sim.hero.y)},${sim.score},${sim.stars.map((x: any) => +x.gone).join('')},${sim.acts.filter((a: any) => a.ev !== 'touch').map((a: any) => a.ev).sort().join('+')}`); }
+  return out.join(';');
+};
+/** n adet bloğu verilen yuvalara dağıtmanın bütün yolları (yuva içinde sıra önemsiz). */
+function* multisets(slots: number, cap: number, at = 0): Generator<number[]> {
+  if (at === slots) { yield []; return; }
+  for (let n = 0; n <= cap; n++) for (const rest of multisets(slots, cap - n, at + 1)) yield [n, ...rest];
+}
+describe('kendi bloğun', () => {
+  const PLANS = [[30, 55], [3, 9], []];
+  it('blok hakkı içindeki her program tek tek oynatılır: yargı yalnız isteneni yapanları kabul eder, hepsi tarifi kullanır', () => {
+    for (const key of ['dans1', 'dans3', 'dans4']) {
+      const t = R.T(key), hats: string[] = t.hats;
+      const slots = hats.flatMap((h) => t.palette.filter((k: string) => !(h === 'hat_fn' && k === 'call')).map((k: string) => [h, k]));
+      const want = Object.fromEntries(hats.map((h) => [h, (t.want[h] || []).map((k: string) => b(k))]));
+      const ref = PLANS.map((p) => behave(key, want, p));
+      let good = 0, withoutFn = 0, all = 0; const wrong: string[] = [];
+      for (const counts of multisets(slots.length, t.cap)) {
+        const prog: any = Object.fromEntries(hats.map((h) => [h, []]));
+        counts.forEach((n, i) => { for (let j = 0; j < n; j++) prog[slots[i][0]].push(b(slots[i][1])); });
+        const real = PLANS.every((p, i) => behave(key, prog, p) === ref[i]);
+        all++;
+        if (real) { good++; if (!prog.hat_fn.length) withoutFn++; }
+        if (real !== (R.judgeDance(key, prog).err === null)) wrong.push(JSON.stringify(prog));
+      }
+      expect(wrong.slice(0, 3), key).toEqual([]);
+      expect(good, key).toBeGreaterThan(0); expect(withoutFn, `${key}: kopyalayarak da geçiliyor`).toBe(0);
+      expect(good / all, key).toBeLessThan(0.01);
+    }
+  }, 600000);
+  it('boş, eksik ve fazla dans ayrı ayrı söylenir; tarifin içinden tarif çağrılamaz', () => {
+    const S = fresh(); R.jumpTo(S, li('L09'));
+    expect(ids(S)).not.toContain('teslim'); run(S);
+    act(S, 'add-jump'); expect(S.prog.hat_fn).toHaveLength(1);
+    expect(ids(S)).not.toContain('add-call');
+    const code = (p: any) => R.judgeDance('dans1', full('dans1', p)).err;
+    const two = [b('jump'), b('sound_pling')];
+    expect([code({}), code({ hat_fn: [b('jump')], hat_start: [b('call')], hat_tap: [b('call')], hat_flag: [b('call')] }), code({ hat_fn: two, hat_start: [b('call'), b('call')], hat_tap: [b('call')], hat_flag: [b('call')] })]).toEqual(['E_DANS_SESSIZ', 'E_DANS_EKSIK', 'E_DANS_FAZLA']);
+  });
+});
+describe('Robi’nin önerisi', () => {
+  const KEYS = ['oneri1', 'oneri2', 'oneri3', 'oneri4', ...[1, 2, 3, 4, 5, 6].map((n) => `oneri+${n}`)];
+  // koşarken, kutu önünde, havada bir daha ve art arda dokunuşlar
+  const plans = (key: string) => { const xs = (R.T(key).scene.crates || []).map((c: number) => Math.round((c - 65 - 60) / 5)); return [[], xs, xs.flatMap((n: number) => [n, n + 6]), [5, 11, 40, 46], [20]]; };
+  it('her damga seçimi oynatılır: yargı oyunun davranışıyla aynı; kabul edilen seçim azdır ve hepsini almak geçmez', () => {
+    for (const key of KEYS) {
+      const t = R.T(key), ref = plans(key).map((p) => behave(key, t.want, p));
+      const n = t.lines.length, names = ['al', 'at', 'degis']; let good = 0; const wrong: string[] = [];
+      for (let m = 0; m < 3 ** n; m++) {
+        const stamps = Array.from({ length: n }, (_, i) => names[Math.floor(m / 3 ** i) % 3]);
+        const real = plans(key).every((p, i) => behave(key, R.assemble(key, stamps), p) === ref[i]);
+        if (real) good++;
+        if (real !== (R.judgeReview(key, stamps).err === null)) wrong.push(stamps.join());
+      }
+      expect(wrong, key).toEqual([]);
+      expect(good, key).toBeGreaterThan(0); expect(good / 3 ** n, key).toBeLessThanOrEqual(2 / 27);
+      expect(R.judgeReview(key, Array(n).fill('al')).err, key).not.toBeNull();
+      // doğru satır da vardır: her şeyi reddetmek geçmez
+      expect(R.judgeReview(key, Array(n).fill('at')).err, key).not.toBeNull();
+    }
+  }, 600000);
+  it('bilgi toplayan satır alınırsa hata bunu söyler; damgasız satırla teslim edilemez', () => {
+    expect(R.judgeReview('oneri3', ['al', 'degis', 'al', 'al']).err).toBe('E_ONERI_BILGI');
+    const S = fresh(); R.jumpTo(S, li('L10')); run(S); act(S, 'damga-0'); run(S);
+    expect(ids(S)).not.toContain('teslim');
+  });
+  it('bozulmuş yargı yakalanır: yalnız dokunma olayına bakan yargı yanlış oyunu geçirir', () => {
+    const lazy = (key: string, s: string[]) => JSON.stringify(R.assemble(key, s).hat_tap) === JSON.stringify(R.T(key).want.hat_tap);
+    const s = ['al', 'al', 'al'];
+    expect(lazy('oneri1', s)).toBe(true); expect(R.judgeReview('oneri1', s).err).not.toBeNull();
+  });
+});
+describe('tanıyıcı', () => {
+  // testin kendi tablosu: biçim, sap, renk (kural dosyasındaki tablo ve sınıflayıcı kullanılmaz)
+  const F: Record<string, string> = { elmaK: 'rlk', elmaY: 'rly', elmaS: 'rls', domates: 'rck', topK: 'rnk', armutY: 'ply', armutS: 'pls', topY: 'rny' };
+  const WANT: Record<string, string[]> = { elma: ['elmaK', 'elmaY', 'elmaS'], armut: ['armutY', 'armutS'], meyve: ['elmaK', 'elmaY', 'elmaS', 'domates', 'armutY', 'armutS'], kirmizi: ['elmaK', 'domates', 'topK'], top: ['topK', 'topY'] };
+  const all = () => { let out: Record<string, string>[] = [{}]; for (const id of Object.keys(F)) out = out.flatMap((a) => [a, { ...a, [id]: 'evet' }, { ...a, [id]: 'hayir' }]).filter((a) => Object.keys(a).length <= 4); return out; };
+  const takes = (a: Record<string, string>, x: string, width = 3) => {
+    const sim = Object.keys(a).map((k) => [a[k], [...F[k]].slice(0, width).filter((c, i) => c === F[x][i]).length] as const);
+    const max = Math.max(0, ...sim.map((s) => s[1])), near = sim.filter((s) => s[1] === max);
+    return near.length > 0 && near.every((s) => s[0] === 'evet');
+  };
+  const KEYS = ['tani1', 'tani2', 'tani3', 'tani4', ...[1, 2, 3, 4, 5, 6].map((n) => `tani+${n}`)];
+  it('bütün albümler ve bütün ürünler: yargı bağımsız hesapla aynı; doğru albüm azdır ve yol ona götürür', () => {
+    const albums = all(); expect(albums.length).toBe(1697);
+    for (const key of KEYS) {
+      const t = R.T(key), want = WANT[t.target]; let good = 0, blind = 0; const wrong: string[] = [];
+      for (const a of albums) {
+        const real = Object.keys(F).every((x) => takes(a, x) === want.includes(x));
+        if (real) good++;
+        if (real !== (R.judgeTrain(key, a).err === null)) wrong.push(JSON.stringify(a));
+        // bozulmuş makine: yalnız biçime ve sapa bakan (renksiz) sınıflayıcı başka sonuç verir
+        if (real !== Object.keys(F).every((x) => takes(a, x, 2) === want.includes(x))) blind++;
+      }
+      expect(wrong.slice(0, 3), key).toEqual([]);
+      expect(good, key).toBeGreaterThan(0); expect(good / albums.length, key).toBeLessThan(0.1); expect(blind, key).toBeGreaterThan(0);
+      expect(R.judgeTrain(key, t.start).err, `${key}: hazır albüm zaten doğru`).not.toBeNull();
+      expect(R.judgeTrain(key, t.to).err, key).toBeNull();
+    }
+  }, 600000);
+  it('tek renk örnek yetmez; albüm dört fotoğraf alır', () => {
+    expect(R.judgeTrain('tani1', { elmaK: 'evet', topK: 'hayir', armutY: 'hayir' }).err).toBe('E_TANI_KACTI');
+    const S = fresh(); R.jumpTo(S, li('L11')); run(S);
+    act(S, 'ornek-elmaY'); act(S, 'ornek-elmaS');
+    expect(ids(S)).not.toContain('ornek-domates'); expect(ids(S)).toContain('ornek-elmaK');
+  });
+});
+describe('canlı kayıtlar (sürüm 5)', () => {
+  it('bitirilmiş stüdyo yeni bölümlerle, yarım kalan iş olduğu yerde açılır', () => {
+    for (const [no, done] of [['L08', false], ['L04', false], ['L05', true]] as const) {
+      const S = fresh(); R.jumpTo(S, li(no));
+      const old = { ...JSON.parse(JSON.stringify(S)), v: 5, done };
+      R.migrate(old);
+      expect([old.v, R.LEVELS[old.li].id.slice(-3), old.done, R.usable(old)]).toEqual([6, done ? 'L09' : no, false, true]);
+    }
+  });
 });

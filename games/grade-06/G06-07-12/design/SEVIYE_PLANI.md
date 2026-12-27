@@ -1,36 +1,65 @@
-# Seviye planı — yaklaşık 150 görev (70 farklı + 78 tekrar)
+# Seviye planı — 22 farklı + 21 tekrar yapıldı; hedef yaklaşık 94 farklı + 84 tekrar (tahmin)
 
-**Farklı görev:** çalışan oyunda elle yapılan ve sonucu oyunun davranışından görülen ayrı bir karar. **Tekrar:** aynı beceri, yeni müşteri, sahne ve sayıyla, azalan yardımla. Tekrarlar kendi bölümünde arka arkaya gelir; sonraki bölümlere serpiştirilmez; atlama yoktur (sahip kararı, 2026-12-26). Yardımla (ipucu ya da iki yanlıştan sonraki yardım) çözülen becerinin hemen ardından tek başına çözülecek bir benzeri gelir; bunlar aşağıdaki sayılara girmez.
+**Farklı görev:** çalışan oyunda elle yapılan ve sonucu oyunun davranışından görülen ayrı bir karar. **Tekrar:** aynı beceri, yeni durum, doğru yanıtın yeri başka, azalan yardımla; kendi bölümünde arka arkaya. Atlama yoktur. Yardımla çözülen becerinin hemen ardından tek başına çözülecek bir benzeri gelir (sayılara girmez). Bir oturumda (bölümde) en çok on, burada en çok altı iş.
 
-**Yapılan: 14 farklı + 17 tekrar = 31 görev (8 bölüm). Gerisi plandır ve sayıları tahmindir.** Bağımsız inceleme, eldeki iş türleriyle dürüstçe yaklaşık 40 farklı ve 40 tekrar çıkacağını söyledi; plan buna indirildi. 180 hedefi bu oyunda dürüstçe tutmuyor: aşağıdaki yeni iş türleriyle birlikte toplam yaklaşık 150. Bir bölümde bir oynanışta en çok altı iş vardır.
+**Yapılan: 11 bölüm, 43 görev (22 farklı + 21 tekrar).** Gerisi plandır, sayıları tahmindir. Eldeki sekiz iş türünden dürüstçe yaklaşık 40 farklı + 40 tekrar çıkar (bağımsız inceleme). 180 hedefine yaklaşmak yalnız yeni iş türleriyle olur; aşağıdaki sayılar yazıldıkça düşebilir.
 
-**Yedek (yardımdan sonraki benzer) işler** bu sayılara girmez. Aynı beceride aynı durum art arda gelmez; en erken 6 yedek sonra döner ve planlı bir işin aynısı olmaz.
+## İş türleri
 
-## Eldeki iş türleri (40 farklı + 40 tekrar)
+Kazanımlar `BTY.json` ve programdan (s. 74–75, 109): 6.6.1 bileşenleri kullanma, 6.6.2 süreci yönetme, 6.6.3 yapay zekâ destekli ürün (programda var; `BTY.json`’da henüz kaydı yok), 6.2.5–7 ses, 6.2.8–10 video.
 
-| Bölüm | Farklı | Tekrar | Yapılan | Kararlar |
+| İş türü | Çocuk ne yapar | Kazanım | Farklı (yapılan/hedef) | Tekrar (hedef) |
 | --- | --- | --- | --- | --- |
-| Kuralları onar (L01) | 5 | 5 | 3 + 3 | zıplamayı olaya bağlama · yıldızda iki eylem · nöbetçiyi döndürme |
-| Ses ve sahne (L02) | 4 | 4 | 2 + 2 | sesi kırpma · film karesi ayıklama ve sıralama |
-| Köprü ve kutlama (L06) | 4 | 4 | 2 + 2 | köprüyü döngüyle kurma · sesi koşula alma |
-| Tek başına (L03) | 3 | 3 | 2 + 2 | yerdeyse koşulu · koşulun eylem sırasındaki yeri |
-| Kendi oyunun (L04) | 6 | 6 | 2 + 2 | listeye göre kurma · bir duygu ya da sorun için tasarlama |
-| Oyuncu testi (L07) | 6 | 8 | 1 + 2 | raporu okuma, tek değişiklik, yeniden sınama |
-| Oyun kartı (L08) | 3 | 3 | 1 + 2 | karta uyan oyuncuyu izleme, yanıltan satırı düzeltme |
-| Düşman atölyesi (L05) | 4 | 4 | 1 + 2 | üstten basma ile yandan çarpmayı ayırma |
-| Kontrol, puan ve kazanma | 5 | 3 | – | basılı tut–bırak · sıfırlama · kapıyı puana bağlama |
+| Kuralı onar | olay, eylem, koşul, döngü bloklarını düzeltir | 6.6.1 | 5 / 12 | 12 |
+| Ses ve kare onar | kırpar, kare ayıklar ve sıralar | 6.2.5, 6.2.8 | 2 / 6 | 6 |
+| Kendi oyununu kur | sahne + kural; istek bütün oynayışlarda | 6.6.2 | 3 / 8 | 8 |
+| Oyuncu testi | rapora bakıp tek değişiklik | 6.6.2ç | 2 / 6 | 6 |
+| Oyun kartı | yeni oyuncuyu izler, yanıltan satırı düzeltir | 6.6.2ç | 1 / 4 | 4 |
+| Düşman kuralı | üstten/yandan olayları | 6.6.1 | 1 / 4 | 4 |
+| **Kendi bloğun** | tarifi bir kez yazar, olaylarda çağırır | 6.6.1 (fonksiyon) | 3 / 6 | 5 |
+| **Öneri denetimi** | uydurma yardımcının satırını dener: al, alma, değiştir; bilgi toplayanı almaz | 6.6.3ç | 3 / 6 | 5 |
+| **Tanıyıcıya örnek** | örnek seçer, yanlış etiketi bulur, sonucu sınar | 6.6.3c–ç | 2 / 7 | 6 |
+| Gereksinim ve araç seçimi | ürünün ne istediğini ve hangi bileşenin uyduğunu seçer, ürün eksik çalışınca görür | 6.6.3a–b | 0 / 5 | 4 |
+| İki sürümü yarıştır | A ve B’yi aynı oyunculara oynatır | 6.6.2ç | 0 / 5 | 4 |
+| Sayaç ve değişken | can, hız, puan değerini kurar, etkisini görür | 6.6.1 (değişken) | 0 / 6 | 5 |
+| Adım adım izle | bloğu adım adım çalıştırıp hatalı adımı bulur | 6.6.2 | 0 / 5 | 4 |
+| Planlama tahtası | işleri sıraya koyar; bekleyen iş yüzünden oyun eksik açılır | 6.6.2a | 0 / 4 | 3 |
+| Ses kurgusu | parçaları planlar, izinli kaynağı seçer, üretir | 6.2.6–7 | 0 / 5 | 4 |
+| Video kurgusu | plan kartlarını kurup filmi ona göre yapar | 6.2.9–10 | 0 / 5 | 4 |
+| **Toplam** | | | **22 / 94** | **84** |
 
-## Yeni iş türleri (henüz yok; 30 farklı + 38 tekrar)
+## Bölümler
 
-| Yeni eylem | Farklı | Tekrar | Çocuk ne yapar |
+| No | Bölüm | Tür | Durum |
 | --- | --- | --- | --- |
-| İki sürümü yarıştır | 8 | 10 | aynı oyunculara A ve B sürümünü oynatır, istenen ölçüye göre birini seçip geliştirir |
-| Kare çizelgesi | 8 | 10 | kareleri zaman çizgisine dizer, süresini ayarlar, animasyonu oyunda izler |
-| Bölüm haritası | 8 | 10 | bölümleri sıraya sürükler, deneme oyuncusunun nerede bıraktığını izler |
-| Ekip günü | 6 | 8 | işleri sıraya koyar; bekleyen iş yüzünden oyunun eksik açıldığını görür |
+| 1 | Kuralları onar (L01) | onar | yapıldı 3+3 |
+| 2 | Ses ve sahne (L02) | ses/kare | yapıldı 2+2 |
+| 3 | Köprü ve kutlama (L06) | onar | yapıldı 2+2 |
+| 4 | Oyun kartı (L08) | kart | yapıldı 1+2 |
+| 5 | Tek başına (L03) | onar | yapıldı 2+2 |
+| 6 | Kendi oyunun (L04) | kur | yapıldı 3+1 |
+| 7 | Oyuncu testi (L07) | test | yapıldı 1+2 |
+| 8 | Düşman atölyesi (L05) | düşman | yapıldı 1+2 |
+| 9 | Kendi bloğun (L09) | fonksiyon | yapıldı 3+1 |
+| 10 | Robi’nin önerisi (L10) | öneri | yapıldı 3+1 |
+| 11 | Tanıyıcı (L11) | örnek | yapıldı 2+2 |
+| 12 | Sayaç ustası | değişken | plan |
+| 13 | Adım adım | izleme | plan |
+| 14 | A mı B mi | karşılaştırma | plan |
+| 15 | Ne gerek, hangi araç | gereksinim | plan |
+| 16 | Planlama tahtası | planlama | plan |
+| 17 | Ses kurgusu | ses | plan |
+| 18 | Film planı | video | plan |
+| 19 | Kontrol ve kazanma | onar | plan |
+| 20 | Kendi oyunun II | kur | plan |
+| 21 | Tanıyıcı II: ses komutu | örnek | plan |
+| 22 | Robi II: koşullu öneriler | öneri | plan |
+| 23 | Kendi bloğun II: bloğu parametreyle yinele | fonksiyon | plan |
+| 24 | Test II: iki rapor | test | plan |
+| 25 | Son proje: yardımcılı oyun (gereksinim → yapım → sınama) | hepsi | plan |
 
-Toplam plan: 70 farklı + 78 tekrar = 148.
+25 bölüm, bölüm başına en çok altı iş: en çok 150 planlı iş. 178’lik hedef için bazı türler ikinci bölüm ister; yazılırken gerçek sayı bildirilir.
 
-Kazanım boşluğu: BTY.6.2.6–6.2.7 (planlama, biçim, izin) ve 6.2.9 (film planı) bu oyunda tam karşılanmaz; öğretmen etkinliği ya da başka bir araç gerekir.
+**Yapay zekâ konusu, gerçek servis olmadan:** Robi oyunun içinde “uydurma yardımcı” diye tanıtılır (gerçek yapay zekâ değil, yanılabilir). Tanıyıcı açık bir kuraldır: en çok benzeyen fotoğraf (biçim, sap, renk) ne diyorsa o; eşitlikte “değil” kazanır. Ekranda neye benzettiği gösterilir.
 
-MEB sorusu: bu ders için projenin MEB soru dizininde soru yok; 26 Aralık 2026 web aramasında da ÖDSGM’nin yayımladığı bir 6. sınıf Bilişim soru seti bulunamadı. MEB yuvası boş; uydurulmadı.
+MEB sorusu: bu ders için projenin MEB soru dizininde soru yok; MEB yuvası boş; uydurulmadı.

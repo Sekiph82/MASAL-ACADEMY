@@ -1,7 +1,7 @@
 // Gerçek dokunuşla uçtan uca deneme. Kullanım (depo kökünden, tarayıcı sırasıyla):
-//   node games/grade-06/G06-07-12/qa/smoke.mjs [1400x876|1280x560] [1..8] [1|2]
+//   node games/grade-06/G06-07-12/qa/smoke.mjs [1400x876|1280x560] [1..11] [1|2]
 // Son sayı: uzun bölümü ikiye böler (1: ilk üç iş, 2: kalanı).
-// Parça n: oynanış sırasındaki n. bölüm (bir sıra hakkı kısa sürsün). 1: sürükleme ve yanlış teslimler de · 8: bitiş, kayıt, fare ve klavye.
+// Parça n: oynanış sırasındaki n. bölüm (bir sıra hakkı kısa sürsün). 1: sürükleme ve yanlış teslimler de · 11: bitiş, kayıt, fare ve klavye.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
@@ -18,7 +18,7 @@ const server = createServer((q, r) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${server.address().port}/index.html`;
 const sizes = process.argv[2] ? [process.argv[2]] : ['1400x876', '1280x560'];
-const parts = process.argv[3] ? [Number(process.argv[3])] : [1, 2, 3, 4, 5, 6, 7, 8];
+const parts = process.argv[3] ? [Number(process.argv[3])] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const half = Number(process.argv[4]) || 0;
 const browser = await chromium.launch({ args: ['--mute-audio'] });
 let fail = 0; const began = Date.now();
@@ -106,7 +106,7 @@ for (const size of sizes) for (const part of parts) {
     }
     if (s.next === 'play' || s.next === 'seen') {
       await playRun();
-      if (['kopru', 'ses', 'film', 'kur', 'kur2', 'kur3', 'kur4', 'test1', 'kart1', 'ezme'].includes((await st()).key)) { await page.waitForTimeout(300); await shot(`11-${s.key}-oynadim`); }
+      if (['kopru', 'ses', 'film', 'kur', 'kur2', 'kur3', 'kur4', 'test1', 'kart1', 'ezme', 'dans1', 'oneri1', 'tani1'].includes((await st()).key)) { await page.waitForTimeout(300); await shot(`11-${s.key}-oynadim`); }
     } else if (s.next === 'teslim') {
       await shot(`20-${s.key}-hazir`);
       await tap('teslim');
@@ -124,7 +124,7 @@ for (const size of sizes) for (const part of parts) {
     }
   }
   s = await st(); check(s.done || s.li === to || (half === 1 && s.ti >= 3), `${size} parça ${part}: yalnız dokunarak ${seen.size} iş bitti (${[...seen].join(',')})`);
-  if (part === 8 && half !== 1) {
+  if (part === 11 && half !== 1) {
     await page.waitForTimeout(400); await shot('30-son');
     check(await page.evaluate(() => window.__audio > 0), `${size} ses çalındı`);
     // bitince ve yeniden açınca baştan oynanabilir; hata yeniden yakalanır

@@ -18,7 +18,7 @@
     const custOf = () => R.task(S()).cust;
   const step = (id) => K.api.step(id);
   // Yardımlı ilk buluşma: olay, döngü, koşul.
-  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul', ezme: 'coach.ezme', kur3: 'coach.hal', test1: 'coach.test', kart1: 'coach.kart' };
+  const CONCEPT = { zipla: 'coach.olay', kopru: 'coach.dongu', ilkyildiz: 'coach.kosul', ezme: 'coach.ezme', kur3: 'coach.hal', test1: 'coach.test', kart1: 'coach.kart', dans1: 'coach.dans', oneri1: 'coach.oneri', tani1: 'coach.tani' };
   const coded = (task) => task.type === 'code' || task.type === 'build';
   const talk = (key) => R.T(key).talk || key;
   /** Müşterinin cümlesi; yedek işlerde parçalarından kurulur. */
@@ -78,10 +78,10 @@
   press(muteBtn, () => { muted = !muted; write(PREF, muted); syncMute(); });
 
   // ------------------------------------------------------------ Blockly
-  const COLOURS = { hat: '#c4483a', jump: '#1f8f86', turn: '#1f8f86', score: '#b7791f', remove_star: '#b7791f', open_door: '#8a5a2b', plank: '#8a5a2b', squash: '#1f8f86', push: '#1f8f86', sound_boing: '#7a4bb5', sound_pling: '#7a4bb5', repeat: '#2f7d46', if: '#2b62b8' };
+  const COLOURS = { hat: '#c4483a', call: '#c4483a', ask_name: '#7a4bb5', jump: '#1f8f86', turn: '#1f8f86', score: '#b7791f', remove_star: '#b7791f', open_door: '#8a5a2b', plank: '#8a5a2b', squash: '#1f8f86', push: '#1f8f86', sound_boing: '#7a4bb5', sound_pling: '#7a4bb5', repeat: '#2f7d46', if: '#2b62b8' };
   const hatType = (k) => k;
   const label = (k, n) => t(`block.${k}`, { n });
-  for (const k of R.HATS) B.Blocks[hatType(k)] = { init() { this.appendDummyInput().appendField(label(k)); this.appendStatementInput('DO'); this.setColour(COLOURS.hat); this.hat = 'cap'; this.setDeletable(false); this.setMovable(false); } };
+  for (const k of R.HATS) B.Blocks[hatType(k)] = { init() { this.appendDummyInput().appendField(label(k)); this.appendStatementInput('DO'); this.setColour(k === 'hat_fn' ? '#2f7d46' : COLOURS.hat); this.hat = 'cap'; this.setDeletable(false); this.setMovable(false); } };
   for (const k of R.KINDS) B.Blocks[k] = {
     init() {
       if (k === 'repeat') { this.n = 2; this.appendDummyInput().appendField(new B.FieldLabelSerializable(label(k, 2)), 'L'); }
@@ -219,6 +219,7 @@
   let customer = false; // ekrandaki oynayış müşterinin mi (kutlama yalnız onun başarılı oynayışında)
   // sahnenin önündeki parça rafı kadar oyun yukarı alınır
   const lift = () => ((36 + ($('shelf').hidden ? 0 : $('shelf').offsetHeight + 8)) * 960) / (canvas.clientWidth || 960);
+  let lastBelt = null; // tanıyıcının son denenen albümü
   let sim = null, mode = 'idle', tapping = null, tapNow = false, frame = 0, hold = 0, finger = 0, reel = null, noTap = false;
   const kind = () => R.task(S()).type;
   const bubbleTop = () => ((($('bubble').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top) * 960) / (canvas.clientWidth || 960));
@@ -235,16 +236,17 @@
     if (coded(task)) sim = R.makeSim(key, replay ? s.delivery.prog : s.prog, task.type === 'build' ? (replay ? s.delivery.build : s.build) : undefined);
     else if (task.type === 'test') sim = R.makeSim(key, task.prog, replay ? s.delivery.build : { items: s.items });
     else if (task.type === 'card') sim = R.makeSim(key, task.prog);
+    else if (task.type === 'review') sim = R.makeSim(key, replay ? s.delivery.prog : R.assemble(key, s.stamps));
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
     const plan = m === 'replay' ? s.delivery.plan : null;
     tapping = shown ? R.tapper(shown) : replay ? R.tapper(task.type === 'code' ? task.plans[plan] : task.type === 'trim' || task.type === 'film' ? R.TASKS.zipla.plans[0] : plan) : null;
-    if (task.type === 'film') sim = null;
+    if (task.type === 'film' || task.type === 'train') sim = null;
     banner();
   }
   function banner() {
     const s = S();
     $('banner').textContent = mode === 'replay' || mode === 'show' ? t('ui.playing', { name: t(`cust.${custOf()}`) })
-      : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' && !(kind() === 'build' && !(s.build.hero && s.build.goal)) ? t('ui.idle') : '')
+      : mode === 'ready' ? `👆 ${t('ui.tapToPlay')}` : mode === 'idle' ? (s.stage === 'work' && s.found && kind() !== 'film' && kind() !== 'train' && !(kind() === 'build' && !(s.build.hero && s.build.goal)) ? t('ui.idle') : '')
       : noTap ? t('ui.tapWhileRunning') : sim?.end && s.stage === 'work' ? t('ui.again') : '';
   }
   /** Çocuk oynayışını gördü: hata yakalandı ya da onarım denendi. */
@@ -253,6 +255,7 @@
     const s = S(); if (!s) return;
     fit(); frame++; if (!$('slots').hidden) placeSlots();
     if (kind() === 'film') return filmTick();
+    if (kind() === 'train') return beltTick();
     if (!sim) return;
     if ((mode === 'yours' || mode === 'replay' || mode === 'show') && !sim.end) {
       let tap = tapNow; tapNow = false;
@@ -287,6 +290,26 @@
     const at = list.length ? i % list.length : 0;
     V.film(canvas, frameArt(list[at] || 'f1'), `${reel ? '▶ ' : ''}${at + 1}/${list.length}`, custOf(), lift(), bubbleTop());
   }
+  // ------------------------------------------------------------ tanıyıcı bandı (oyun ekranında)
+  const BELT = 30; // bir ürünün taramadan geçme süresi (kare)
+  function beltTick() {
+    const s = S(), task = R.task(s), ids = Object.keys(R.ITEMS);
+    let n = 0;
+    if (reel) {
+      n = reel.n++;
+      if (n >= ids.length * BELT + 24) { const end = reel.done; reel.list = null; const album = reel.album; reel = null; mode = 'idle'; lastBelt = album; banner(); end(); return; }
+    }
+    const album = reel?.album || lastBelt;
+    const results = album ? ids.map((id) => R.classify(album, id)) : null;
+    const at = reel ? Math.min(ids.length, Math.floor(n / BELT)) : results ? ids.length : 0;
+    if (reel && n % BELT === BELT - 8 && at < ids.length) (results[at].yes ? SFX.pling : SFX.plank)();
+    V.belt(canvas, { ids, results, at, step: reel ? (n % BELT) / BELT : 1, running: !!reel, cust: custOf(), lift: lift(), top: bubbleTop(), say: t });
+  }
+  function playBelt() {
+    if (!step('play')) return;
+    $('banner').dataset.gaConfirmed = 'play';
+    mode = 'yours'; reel = { album: { ...S().album }, n: 0, done: sawIt };
+  }
   function startRun() {
     if (S().stage === 'work' && !S().run && !step('play')) return false;
     newSim('ready'); return true;
@@ -294,6 +317,7 @@
   $('screen').addEventListener('pointerdown', (e) => {
     e.preventDefault(); audio();
     if (kind() === 'film') { if (!S().found && !reel) playFilm(); return; }
+    if (kind() === 'train') { if (reel) reel.n = 1e6; else if (!S().found) playBelt(); return; }
     if (mode === 'replay' || mode === 'show') { while (sim && !sim.end) R.stepSim(sim, tapping(sim)); hold = mode === 'replay' ? 25 : 44; return; }
     if (mode === 'ready') { mode = 'yours'; banner(); return; }
     if (mode === 'idle' && !S().found) { if (startRun()) $('banner').dataset.gaConfirmed = 'play'; return; }
@@ -308,9 +332,10 @@
   press($('play'), () => {
     audio();
     if (kind() === 'film') return playFilm();
+    if (kind() === 'train') return reel ? undefined : playBelt();
     if (startRun()) $('banner').dataset.gaConfirmed = 'play';
   });
-  function onEdit() { reel = null; newSim('idle'); render(); }
+  function onEdit() { reel = null; lastBelt = null; newSim('idle'); render(); }
 
   // ------------------------------------------------------------ ses makası
   const WAVE = { sus: 'M4 50H96', boing: 'M4 50Q14 4 24 50T44 50T64 50Q74 20 84 50T96 50', oksuruk: 'M4 50L18 14L28 84L40 30L52 70L64 8L76 90L86 40L96 50' };
@@ -391,7 +416,7 @@
   // ------------------------------------------------------------ oyuncu testi ve oyun kartı
   let infoSig = '';
   function infoView(s, task) {
-    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.watched, s.stage, s.found, s.delivery?.n, waiting]);
+    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.watched, s.stamps, s.album, s.stage, s.found, s.delivery?.n, waiting]);
     if (sig === infoSig && $('infopane').childElementCount) return; infoSig = sig;
     const legal = new Set(K.api.legalActions().map((a) => a.id));
     const btn = (id, label, on, cls) => { const b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-pressed': String(!!on), class: cls }, label); b.disabled = !on && !legal.has(id); press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
@@ -411,6 +436,27 @@
         return b;
       }));
       placeSlots();
+    } else if (task.type === 'review') {
+      // uydurma yardımcının satırları: her birine dokundukça damga değişir
+      const say = (list) => list.map((x) => (x.body ? `${t(`block.${x.k}`)} → ${say(x.body)}` : t(`block.${x.k}`))).join(', ');
+      const lines = task.lines.map((l, i) => {
+        const stamp = s.stamps[i], b = btn(`damga-${i}`, '', false, `suggest ${stamp || 'none'}`);
+        b.append(h('small', {}, t(`block.${l.hat}`)), h('span', {}, say(stamp === 'degis' ? l.alt : l.list)), h('em', {}, t(`stamp.${stamp || 'none'}`)));
+        return b;
+      });
+      pane.replaceChildren(h('div', { class: 'helper' }, h('img', { src: 'assets/robi.webp', alt: '' }), h('div', {}, h('h2', { class: 'pane-title' }, t('ui.helper')), h('p', {}, t('ui.helperNote')))),
+        h('div', { class: 'cardlines' }, ...lines), h('p', { class: 'pane-help' }, t('ui.stampHelp')), h('div', { class: 'tools-row' }, reset));
+      $('shelf').replaceChildren(); $('slots').replaceChildren();
+    } else if (task.type === 'train') {
+      const used = Object.values(s.album).filter(Boolean).length;
+      const cards = Object.keys(R.ITEMS).map((id) => {
+        const v = s.album[id], b = btn(`ornek-${id}`, '', false, `photo ${v || 'none'}`);
+        b.setAttribute('aria-label', t(`item.${id}`));
+        b.append(h('img', { src: `assets/it-${id}.webp`, alt: '' }), h('small', {}, t(`item.${id}`)), h('em', {}, t(`label.${v || 'none'}`)));
+        return b;
+      });
+      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.album', { n: used, max: R.ALBUM })), h('div', { class: 'photos' }, ...cards), h('p', { class: 'pane-help' }, t('ui.albumHelp')), h('div', { class: 'tools-row' }, reset));
+      $('shelf').replaceChildren(); $('slots').replaceChildren();
     } else {
       const watch = h('button', { type: 'button', class: 'watch', 'data-ga-action': legal.has('izle') ? 'izle' : null }, t('ui.watch'));
       // karta göre oynayış yargılanmaz; yalnız gösterilir
@@ -427,7 +473,8 @@
   press($('deliver'), () => {
     if (!step('teslim')) return;
     audio(); waiting = true;
-    if (kind() === 'film') { mode = 'replay'; reel = { list: [...S().film], n: 0, loops: 2, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
+    if (kind() === 'train') { mode = 'replay'; reel = { album: { ...S().delivery.album }, n: 0, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
+    else if (kind() === 'film') { mode = 'replay'; reel = { list: [...S().film], n: 0, loops: 2, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
     else newSim('replay');
     render();
   });
@@ -435,7 +482,7 @@
     if (!waiting) return;
     waiting = false;
     const s = S(); (s.delivery.err ? SFX.no : SFX.ok)();
-    if (kind() !== 'film') { mode = 'yours'; hold = 0; banner(); }
+    if (kind() !== 'film' && kind() !== 'train') { mode = 'yours'; hold = 0; banner(); }
     render();
   }
   press($('next'), () => { if (step('next')) render(); });
@@ -451,6 +498,8 @@
       return t(v.pick != null ? 'coach.kur.pick' : !v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
     }
     if (!s.found) return t(!s.run ? 'coach.catch' : task.type === 'trim' || task.needsTap ? 'coach.catchTap' : 'coach.watch');
+    if (task.type === 'review' && !R.canDeliver(s)) return t(s.stamps.every(Boolean) ? 'coach.try' : 'coach.stamp');
+    if (task.type === 'train' && !R.canDeliver(s)) return t(K.api.legalActions().some((a) => a.id === 'reset') ? 'coach.try' : 'coach.album');
     // kartta sıra: oyna → karta uyan oyuncuyu izle → yanıltan satırı değiştir → teslim
     if (task.type === 'card' && !R.canDeliver(s)) return t(s.watched ? 'coach.cardFill' : 'coach.cardWatch');
     if (s.proven) return t('coach.ready');
@@ -466,8 +515,8 @@
     const task = R.task(s), key = R.keyOf(s), legal = new Set(K.api.legalActions().map((a) => a.id));
     const sig = `${s.li}.${s.ti}.${key}`;
     const fresh = sig !== taskSig;
-    if (fresh) { taskSig = sig; soundSig = filmSig = buildSig = infoSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); $('slots').replaceChildren(); }
-    const info = task.type === 'test' || task.type === 'card';
+    if (fresh) { lastBelt = null; taskSig = sig; soundSig = filmSig = buildSig = infoSig = ''; tool = 'a'; waiting = false; $('shelf').replaceChildren(); $('slots').replaceChildren(); }
+    const info = ['test', 'card', 'review', 'train'].includes(task.type);
     $('shelf').hidden = task.type === 'code' || info || (task.type === 'build' && s.stage !== 'work');
     $('slots').hidden = !(task.type === 'build' || task.type === 'test') || s.stage !== 'work' || waiting || !s.found;
     $('infopane').hidden = !info;
@@ -475,13 +524,14 @@
     $('monitor').classList.toggle('building', task.type === 'build');
     $('codepane').hidden = !coded(task);
     $('codepane').classList.toggle('full', coded(task) && task.palette.length > 5);
+    $('codepane').classList.toggle('wide', coded(task) && task.hats.length > 3);
     $('soundpane').hidden = task.type !== 'trim';
     $('filmpane').hidden = task.type !== 'film';
     $('lock').hidden = s.found || s.stage !== 'work' || s.done;
-    $('play').textContent = t(task.type === 'trim' ? 'ui.listen' : task.type === 'film' ? 'ui.run' : task.type === 'code' && s.found && s.stage === 'work' ? 'ui.try' : 'ui.play');
+    $('play').textContent = t(task.type === 'trim' ? 'ui.listen' : task.type === 'film' || task.type === 'train' ? 'ui.run' : task.type === 'code' && s.found && s.stage === 'work' ? 'ui.try' : 'ui.play');
     if (fresh) newSim('idle');
     if (task.type === 'build' && !$('shelf').hidden) buildView(s);
-    if (coded(task)) { if (!ws.isDragging()) build(); $('capacity').textContent = t('ui.blocks', { n: R.MAX_BLOCKS - R.count(s.prog) }); }
+    if (coded(task)) { if (!ws.isDragging()) build(); $('capacity').textContent = t('ui.blocks', { n: R.capOf(task) - R.count(s.prog) }); }
     if (task.type === 'trim') soundView(s);
     if (task.type === 'film') filmView(s);
     if (info) infoView(s, task);
@@ -507,7 +557,8 @@
     $('ask').textContent = askText(key);
     const fb = $('feedback');
     const hintMax = R.LEVELS[s.li].phase === 'independent' ? 1 : 2;
-    const vars = { n: s.delivery?.num, who: s.delivery?.who === undefined ? '' : t(`tester.${s.delivery.who}`) };
+    const num = s.delivery?.num;
+    const vars = { n: typeof num === 'string' ? t(num.startsWith('hat_') ? `block.${num}` : `item.${num}`) : num, who: s.delivery?.who === undefined ? '' : t(`tester.${s.delivery.who}`) };
     const own = err && t.has(`err.${err}.${task.skill}`) ? `err.${err}.${task.skill}` : `err.${err}`;
     const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own, vars) : s.fb ? `${t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
     fb.hidden = !text; fb.textContent = text; fb.className = s.fb?.hint ? 'hint' : err ? '' : 'ok'; fb.dataset.gaConfirmed = text ? 'teslim' : '';
