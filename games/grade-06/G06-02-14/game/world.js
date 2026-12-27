@@ -610,7 +610,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onFra
     hero: () => heroBox(run.s, run.x, framed(gate) ? FRAME_HERO : 1), probe, contrast,
     // Denetim için: Pırıl'ı istenen taşa koyar ve o sıranın fenerini seçer.
     perchOn: (r, i, lamp) => { place(stoneAt(r), LANES[i]); U.lampColor.value.set(...COL(lamp)); },
-    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, w: canvas.width, h: canvas.height, scale: resolution.scale, s: run.s }),
+    stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, w: canvas.width, h: canvas.height, scale: resolution.scale, s: run.s }),
     dispose() { alive = false; renderer.dispose(); renderer.forceContextLoss(); },
   };
 

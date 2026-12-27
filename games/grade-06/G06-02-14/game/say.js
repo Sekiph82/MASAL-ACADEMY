@@ -78,7 +78,7 @@
     function testLines(r) {
       const diff = ['c', 'l', 'd'].filter((k) => r.a[k] !== r.b[k]), want = { ortu: 'c', fener: 'l', uzaklik: 'd' }[r.ask];
       const lead = r.ok ? t('test.ok', { part: t('part.' + want) }) : diff.length > 1 ? t('test.many', { list: diff.map((k) => t('part.' + k)).join(t('ui.and')) }) : diff.includes(want) ? t('test.same') : t('test.none', { part: t('part.' + want) });
-      const h = (v) => t('heat.' + Math.ceil(R.warmth(v)));
+      const h = (v) => t('warm.' + R.warmth(v) * 2);
       return [t('test.a', { setup: setup(r.a), heat: h(r.a) }), t('test.b', { setup: setup(r.b), heat: h(r.b) }), lead].join('\n');
     }
     function claimLines(r, k) {

@@ -101,6 +101,8 @@
   }
   function drawHot(S, L) {
     const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped', 'rest'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti]; placeWish(spots); const after = S.step === 'crossed' || S.step === 'missed';
+    // Deneyde hangisinin hazır, hangisinin çocuğun kurduğu eşya olduğu üstünde yazar.
+    if (k.kind === 'test' && S.step !== 'intro') for (const i of [0, 1]) { const o = spots['obj-' + i]; if (o) { const tag = el(hot, 'span', 'pottag', t('lab.tag.' + i)); tag.style.left = `${o.x - o.w * .1}px`; tag.style.top = `${o.y + o.h / 2}px`; } }
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
     if (S.step === 'intro') return;
     // Geçildikten sonra taşların üstüne yazı konmaz: gizlen-görün yolunda yalnız o an ekranda gösterilen sıra, taşın yanında adlanır.
@@ -535,6 +537,7 @@
     const v = params.get('view'); if (v === '2d') return false; const c = document.createElement('canvas').getContext('webgl2'); if (!c) return false; if (v === '3d') return true;
     const x = c.getExtension('WEBGL_debug_renderer_info'), name = x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; c.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(name);
   }
+  let lost = 0;
   async function open3d() {
     loading = true; gen++; busy = false; const old = world; world = null; render(); if (old) { old.dispose(); const c = $('stage').cloneNode(); $('stage').replaceWith(c); }
     await new Promise((r) => setTimeout(r, 60));
@@ -542,6 +545,8 @@
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
       if (!sound) { sound = createSound(); makeMusic = createMusic; if (muted) sound.toggle(false); }
       world = await createWorld({ canvas: $('stage'), lite, reduced, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(), dt = n - last; if (moving && last && dt < 500) { slow.n++; slow.t += dt; if (slow.n === 45) { if (!lite && !chosen && slow.t / 45 > 34) tooSlow = true; slow = { n: 0, t: 0 }; } } last = moving ? n : 0; if (busy === 'run' || flags.firstChild) drawFlags(); } });
+      // Tabletin belleği azalınca ekran kartı bağlamı düşebilir: ölü sayfa kalmaz, sahne yeniden kurulur; üçüncüde düz görünüme geçilir.
+      const canvas = $('stage'); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (canvas !== $('stage') || loading) return; save(); if (++lost < 3) { open3d(); return; } const dead = world; world = null; busy = false; gen++; dead?.dispose(); document.documentElement.dataset.view = '2d'; refresh(); }, { once: true });
       document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
     } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
   }

@@ -161,3 +161,4 @@ body[data-kind=camp] .bench{max-width:1180px}body[data-kind=camp] .choices.mini 
 .bench.lab .pot .rank{font-style:normal;font-weight:800;font-size:22px;color:#ffd35a;min-height:26px}
 body[data-kind=test] .bench{max-width:1200px}body[data-kind=test] .choices.mini button,body[data-kind=claim] .choices.mini button{width:54px;font-size:13px}
 @media (max-width:1300px){body[data-kind=test] .choices.mini button,body[data-kind=claim] .choices.mini button{width:48px}.bench.lab .pickset{padding:6px 7px}}
+.pottag{position:fixed;transform:translate(-50%,-30%);padding:3px 12px;border-radius:12px;background:#171330e6;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;pointer-events:none}

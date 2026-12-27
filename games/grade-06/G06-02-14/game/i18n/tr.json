@@ -426,5 +426,13 @@
  "hint.claim.3": "İddianın söylediğinin tersini göstermeyi ara: görünmeyen, ya da başka renkte görünen.",
  "hint.race.1": "Her kazan için say: fener kaç ana renk gönderiyor?",
  "hint.race.2": "Örtü kendi rengini geri gönderir, öbür renkleri soğurur.",
- "hint.race.3": "Siyah hep en sıcak değildir: fener ne gönderiyorsa siyah ancak onu soğurur."
+ "hint.race.3": "Siyah hep en sıcak değildir: fener ne gönderiyorsa siyah ancak onu soğurur.",
+ "warm.0": "serin",
+ "warm.1": "az ılık",
+ "warm.2": "ılık",
+ "warm.3": "epey ılık",
+ "warm.4": "sıcak",
+ "warm.6": "çok sıcak",
+ "lab.tag.0": "A: hazır",
+ "lab.tag.1": "B: senin"
 }

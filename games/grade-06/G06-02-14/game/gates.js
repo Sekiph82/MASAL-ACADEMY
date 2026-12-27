@@ -228,7 +228,7 @@ export function makeGates(paint) {
       list.forEach((v, i) => {
         add(shape(v.thing, v.cover || 'taslak'), st + 2.6, at(i) - .15, 0);
         // Uzaktaki fener yukarıda ve küçüktür.
-        if (v.lamp) { add(bulb(v.lamp, lit), st + 2.6, at(i) - .15, v.d === 'uzak' ? 4 : 2.9); if (v.d === 'uzak') made[made.length - 1].scale.multiplyScalar(.7); }
+        if (v.lamp) { add(bulb(v.lamp, lit), st + 2.6, at(i) - .15, v.d === 'uzak' ? 3.5 : 2.5); if (v.d === 'uzak') made[made.length - 1].scale.multiplyScalar(.7); }
       });
     };
     parts.heat = (values) => bars.forEach((bar, i) => { bar.scale.y = level(values ? values[i] : 0); });
