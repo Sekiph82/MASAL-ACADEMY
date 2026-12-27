@@ -74,7 +74,7 @@ button:disabled { cursor: default; }
 #timebox { position: fixed; right: 12px; top: 74px; width: 208px; padding: 8px 12px 6px; background: var(--paper); border: 3px solid var(--edge); border-radius: 20px; text-align: center; z-index: 3; }
 .arc { position: relative; height: 52px; margin: 0 6px; }
 .arc::before { content: ""; position: absolute; inset: 8px 8% -40px; border: 3px dashed #e3bd68; border-radius: 50%; clip-path: inset(0 0 50% 0); }
-.arc b { position: absolute; bottom: -2px; font-size: 15px; color: #8a5a00; }
+.arc b { position: absolute; bottom: -4px; font-size: 18px; color: #8a5a00; }
 .arc .w { left: -8px; }
 .arc .e { right: -8px; }
 #sundot { position: absolute; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle, #fff6b0, #ffb612); box-shadow: 0 0 14px #ffc93c; }
