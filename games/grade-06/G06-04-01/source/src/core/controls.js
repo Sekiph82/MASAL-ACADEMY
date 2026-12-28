@@ -76,6 +76,7 @@ export function createControls(ctx) {
   }
   function onCanvasClick() {
     if (!state.enabled) return;
+    if (matchMedia('(pointer: coarse)').matches) return;
     if (!state.locked) {
       dom.requestPointerLock?.();
     } else {
@@ -168,6 +169,7 @@ export function createControls(ctx) {
   return {
     update,
     state,
+    queueInteract() { if (state.enabled) interactQueued = true; },
     enable() { state.enabled = true; },
     disable() { state.enabled = false; state.keys.clear(); state.vel.set(0, 0, 0); },
     lookAt(target) {

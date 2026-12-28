@@ -472,3 +472,8 @@ body.nohud .hud { display: none !important; }
 
 /* no-hud QA mode hides every piece of chrome */
 body.nohud #ui { display: none !important; }
+.era-touch { position: fixed; z-index: 3; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; width: min(96vw, 650px); }
+.era-touch[hidden] { display: none; }
+.era-touch button { width: 58px; height: 58px; border: 2px solid #9c86b5; border-radius: 18px; background: #fffaf0ed; box-shadow: 0 4px 0 #7c6785; color: #47375d; font: 700 25px system-ui; touch-action: none; }
+.era-touch button[aria-pressed=true] { background: #cfb9e9; transform: translateY(2px); }
+.sound-toggle { min-width: 52px; min-height: 52px; }

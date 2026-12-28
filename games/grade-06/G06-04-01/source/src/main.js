@@ -10,6 +10,9 @@ import { buildFurniture } from './world/furniture.js';
 import { buildDecor } from './world/decor.js';
 import { createControls } from './core/controls.js';
 import { createGame } from './game/game.js';
+import { configureRenderer } from '../../game/era-graphics.js';
+import { installTabletControls } from './tablet.js';
+import { installLearning } from './learning.js';
 
 window.__ERRORS__ = [];
 window.addEventListener('error', (e) => window.__ERRORS__.push(String(e.message || e.error)));
@@ -21,6 +24,7 @@ const canvas = document.getElementById('app');
 
 const pipeline = createRenderPipeline({ canvas, quality: ['high', 'med', 'low'].includes(quality) ? quality : 'high', forceQuality: params.get('force') === '1' });
 const { renderer, scene, camera } = pipeline;
+configureRenderer(THREE, renderer, { quality: pipeline.quality === 'high' ? 'HIGH' : 'LOW', toneMapping: false, colorSpace: false });
 setMaxAnisotropy(pipeline.maxAniso);
 pipeline.setSize(window.innerWidth, window.innerHeight);
 
@@ -75,6 +79,8 @@ const controls = createControls(ctx);
 ctx.controls = controls;
 const game = createGame(ctx);
 ctx.game = game;
+installTabletControls(ctx);
+installLearning(ctx);
 
 // camera start
 controls.state.pos.set(0.35, 0, 1.62);

@@ -608,6 +608,7 @@ export function createGame(ctx) {
   }
 
   function requestLock() {
+    if (matchMedia('(pointer: coarse)').matches) return;
     const dom = ctx.renderer?.domElement;
     if (!dom || document.pointerLockElement === dom) return;
     try {
