@@ -12,6 +12,9 @@ const expectedFields = [
 ];
 const issues = [];
 const levels = plan.primary_levels;
+if (!visualContract.scope?.includes('Every image and rendered visual') || !visualContract.scope.includes('level previews and thumbnails')) {
+  issues.push('visual contract must explicitly cover every visual asset across the game and all levels');
+}
 if (levels.length !== 180) issues.push(`expected 180 primary rows, found ${levels.length}`);
 for (const [index, level] of levels.entries()) {
   const missing = expectedFields.filter((field) => {
@@ -21,7 +24,8 @@ for (const [index, level] of levels.entries()) {
   if (missing.length) issues.push(`${level.level_id || `row-${index + 1}`} missing ${missing.join(', ')}`);
   if (level.visual_contract_id !== visualContract.id) issues.push(`${level.level_id || `row-${index + 1}`} does not bind to ${visualContract.id}`);
 }
-if (plan.visual_contract?.id !== visualContract.id || plan.visual_contract?.applies_to !== 'all 180 primary levels and their remediation scenes') {
+if (plan.visual_contract?.id !== visualContract.id || plan.visual_contract?.applies_to !== 'all 180 primary levels and their remediation scenes' ||
+    !plan.visual_contract?.covers_assets?.includes('every rendered image and visual asset in every level')) {
   issues.push('plan-level visual consistency contract is missing or incomplete');
 }
 

@@ -10,12 +10,15 @@ export const DETAILS_LEVEL_ID = 'G06-04-01-L005';
 export const DETAILS_TASK_ID = 'G06-04-01-L005-listen-for-details';
 export const TRANSFER_LEVEL_ID = 'G06-04-01-L006';
 export const TRANSFER_TASK_ID = 'G06-04-01-L006-independent-listening-details';
+export const MEANING_LEVEL_ID = 'G06-04-01-L007';
+export const MEANING_TASK_ID = 'G06-04-01-L007-check-classify-compare-listening-clues';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
   visitorClue: 'E_VISITOR_GUIDE_CLUE', visitorPrediction: 'E_ENG_6_1_L1_3',
   listeningTopic: 'E_ENG_6_1_L2_1', listeningDetail: 'E_ENG_6_1_L2_2',
   listeningTransfer: 'E_ENG_6_1_L2_3',
+  listeningMeaning: 'E_ENG_6_1_L3_1',
 });
 
 export const ACTION = Object.freeze({
@@ -66,13 +69,25 @@ export const ACTION = Object.freeze({
   PICK_TRANSFER_TIME: 'pick-transfer-time-ten',
   PICK_TRANSFER_PLACE: 'pick-transfer-place-garden',
   PICK_TRANSFER_ITEM: 'pick-transfer-item-banner',
+  START_MEANING: 'start-listening-meaning-model',
+  PLAY_MEANING: 'play-republic-day-meaning-announcement',
+  MEANING_HEARD: 'republic-day-meaning-announcement-heard',
+  PREDICT_MEANING_CELEBRATION: 'predict-meaning-celebration',
+  PREDICT_MEANING_LESSON: 'predict-meaning-lesson',
+  PREDICT_MEANING_LUNCH: 'predict-meaning-lunch',
+  CLASSIFY_MEANING_FLAG: 'classify-meaning-flag-team',
+  CLASSIFY_MEANING_LIBRARY: 'classify-meaning-library-group',
+  CLASSIFY_MEANING_ANTHEM: 'classify-meaning-national-anthem',
+  CLASSIFY_MEANING_LUNCH: 'classify-meaning-lunch-tray',
+  COMPARE_MEANING_CELEBRATION: 'compare-meaning-celebration-clues',
+  COMPARE_MEANING_LIBRARY: 'compare-meaning-library-clue',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -145,6 +160,22 @@ export const rules = Object.freeze({
     if (state.stage === 'listening-transfer-item') return [
       { id: ACTION.PICK_TRANSFER_ITEM }, { id: 'pick-transfer-item-notebook' }, { id: 'pick-transfer-item-lunch-tray' }, { id: ACTION.PLAY_TRANSFER },
     ];
+    if (state.stage === 'listening-transfer-complete') return [{ id: ACTION.START_MEANING }];
+    if (state.stage === 'listening-meaning-prediction') return [
+      { id: ACTION.PREDICT_MEANING_CELEBRATION }, { id: ACTION.PREDICT_MEANING_LESSON }, { id: ACTION.PREDICT_MEANING_LUNCH },
+    ];
+    if (state.stage === 'listening-meaning-ready') return [{ id: ACTION.PLAY_MEANING }];
+    if (state.stage === 'listening-meaning-playing') return [{ id: ACTION.PLAY_MEANING }, { id: ACTION.MEANING_HEARD }];
+    if (state.stage === 'listening-meaning-classify-flag') return [
+      { id: ACTION.CLASSIFY_MEANING_FLAG }, { id: ACTION.CLASSIFY_MEANING_LIBRARY }, { id: ACTION.PLAY_MEANING },
+    ];
+    if (state.stage === 'listening-meaning-classify-anthem') return [
+      { id: ACTION.CLASSIFY_MEANING_ANTHEM }, { id: ACTION.CLASSIFY_MEANING_LUNCH }, { id: ACTION.PLAY_MEANING },
+    ];
+    if (state.stage === 'listening-meaning-compare') return [
+      { id: ACTION.COMPARE_MEANING_CELEBRATION }, { id: ACTION.COMPARE_MEANING_LIBRARY },
+    ];
+    if (state.stage === 'listening-meaning-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -209,6 +240,19 @@ export const rules = Object.freeze({
       case ACTION.PICK_TRANSFER_ITEM: state.stage = 'listening-transfer-complete'; break;
       case 'pick-transfer-item-notebook':
       case 'pick-transfer-item-lunch-tray': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_MEANING:
+        state.stage = 'listening-meaning-prediction'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PREDICT_MEANING_CELEBRATION: state.stage = 'listening-meaning-ready'; break;
+      case ACTION.PREDICT_MEANING_LESSON:
+      case ACTION.PREDICT_MEANING_LUNCH: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.PLAY_MEANING: state.stage = 'listening-meaning-playing'; state.announcementPlayed = true; break;
+      case ACTION.MEANING_HEARD: if (state.stage === 'listening-meaning-playing') { state.announcementHeard = true; state.stage = 'listening-meaning-classify-flag'; } break;
+      case ACTION.CLASSIFY_MEANING_FLAG: state.stage = 'listening-meaning-classify-anthem'; break;
+      case ACTION.CLASSIFY_MEANING_LIBRARY:
+      case ACTION.CLASSIFY_MEANING_LUNCH: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.CLASSIFY_MEANING_ANTHEM: state.stage = 'listening-meaning-compare'; break;
+      case ACTION.COMPARE_MEANING_CELEBRATION: state.stage = 'listening-meaning-complete'; break;
+      case ACTION.COMPARE_MEANING_LIBRARY: state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -237,8 +281,8 @@ function isSnapshot(snapshot) {
     visitorClues.every((id) => id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP) &&
     (!['classroom-predict', 'classroom-complete'].includes(stage) || predictionClues.length === 2) &&
     (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
-    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete'].includes(stage) || announcementPlayed) &&
-    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete'].includes(stage) || announcementHeard) &&
+    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'].includes(stage) || announcementPlayed) &&
+    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'].includes(stage) || announcementHeard) &&
     turn >= stageIndex + mistakes + Number(hintShown) &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
@@ -339,8 +383,8 @@ export function installAcademy({
   api.step = (action) => !awaitingInit && !paused && kernelStep(action);
   api.structureWitness = () => ({
     version: 1,
-    fill: TRANSFER_LEVEL_ID,
-    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR, ACTION.START_VISITOR, ACTION.HEAR_BELL, ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.PREDICT_TOUR, ACTION.START_LISTENING, ACTION.PLAY_ANNOUNCEMENT, ACTION.ANNOUNCEMENT_HEARD, ACTION.PICK_TOPIC_ASSEMBLY, ACTION.START_DETAILS, ACTION.PLAY_DETAILS_ANNOUNCEMENT, ACTION.DETAILS_ANNOUNCEMENT_HEARD, ACTION.PICK_TIME_NINE, ACTION.PICK_PLACE_HALL, ACTION.START_TRANSFER, ACTION.PLAY_TRANSFER, ACTION.TRANSFER_HEARD, ACTION.PICK_TRANSFER_TIME, ACTION.PICK_TRANSFER_PLACE, ACTION.PICK_TRANSFER_ITEM] }],
+    fill: MEANING_LEVEL_ID,
+    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR, ACTION.START_VISITOR, ACTION.HEAR_BELL, ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.PREDICT_TOUR, ACTION.START_LISTENING, ACTION.PLAY_ANNOUNCEMENT, ACTION.ANNOUNCEMENT_HEARD, ACTION.PICK_TOPIC_ASSEMBLY, ACTION.START_DETAILS, ACTION.PLAY_DETAILS_ANNOUNCEMENT, ACTION.DETAILS_ANNOUNCEMENT_HEARD, ACTION.PICK_TIME_NINE, ACTION.PICK_PLACE_HALL, ACTION.START_TRANSFER, ACTION.PLAY_TRANSFER, ACTION.TRANSFER_HEARD, ACTION.PICK_TRANSFER_TIME, ACTION.PICK_TRANSFER_PLACE, ACTION.PICK_TRANSFER_ITEM, ACTION.START_MEANING, ACTION.PREDICT_MEANING_CELEBRATION, ACTION.PLAY_MEANING, ACTION.MEANING_HEARD, ACTION.CLASSIFY_MEANING_FLAG, ACTION.CLASSIFY_MEANING_ANTHEM, ACTION.COMPARE_MEANING_CELEBRATION] }],
   });
 
   function beginClassroomDirect() {
@@ -397,6 +441,17 @@ export function installAcademy({
     }
     ctxLocation('classroom');
     bridge.emit('level_started', { levelId: TRANSFER_LEVEL_ID, phase: 'independent' });
+    onStart();
+  }
+
+  function beginMeaningDirect() {
+    const current = api.state();
+    if (current.stage === 'listening-meaning-complete' || !STAGES.slice(STAGES.indexOf('listening-meaning-prediction')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'listening-meaning-prediction', turn: Math.max(current.turn, STAGES.indexOf('listening-meaning-prediction')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-listening-meaning-model');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: MEANING_LEVEL_ID, phase: 'model' });
     onStart();
   }
 
@@ -497,6 +552,12 @@ export function installAcademy({
         flushSave();
       }
     }
+    if ([ACTION.PREDICT_MEANING_CELEBRATION, ACTION.PREDICT_MEANING_LESSON, ACTION.PREDICT_MEANING_LUNCH, ACTION.CLASSIFY_MEANING_FLAG, ACTION.CLASSIFY_MEANING_LIBRARY, ACTION.CLASSIFY_MEANING_ANTHEM, ACTION.CLASSIFY_MEANING_LUNCH, ACTION.COMPARE_MEANING_CELEBRATION, ACTION.COMPARE_MEANING_LIBRARY].includes(id)) {
+      const correct = [ACTION.PREDICT_MEANING_CELEBRATION, ACTION.CLASSIFY_MEANING_FLAG, ACTION.CLASSIFY_MEANING_ANTHEM, ACTION.COMPARE_MEANING_CELEBRATION].includes(id);
+      const stepId = id.startsWith('predict-') ? 'check-first-scene-prediction' : id.startsWith('classify-') ? 'classify-heard-evidence' : 'compare-scene-and-listening-evidence';
+      bridge.emit('attempt', { levelId: MEANING_LEVEL_ID, taskId: MEANING_TASK_ID, stepId, correct, errorCode: correct ? null : ERROR_CODES.listeningMeaning, hintLevel: 0, response: id });
+      if (id === ACTION.COMPARE_MEANING_CELEBRATION) bridge.emit('level_completed', { levelId: MEANING_LEVEL_ID, phase: 'model', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+    }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
       bridge.emit('level_started', { levelId: LISTENING_LEVEL_ID, phase: PHASE });
@@ -506,8 +567,10 @@ export function installAcademy({
       bridge.emit('level_started', { levelId: DETAILS_LEVEL_ID, phase: 'guided' });
     }
     if (id === ACTION.START_TRANSFER) bridge.emit('level_started', { levelId: TRANSFER_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_MEANING) beginMeaningDirect();
     if (id === ACTION.PLAY_ANNOUNCEMENT || id === ACTION.PLAY_DETAILS_ANNOUNCEMENT) globalThis.__ctx?.lessonPlayAnnouncement?.();
     if (id === ACTION.PLAY_TRANSFER) globalThis.__ctx?.lessonPlayTransferAnnouncement?.();
+    if (id === ACTION.PLAY_MEANING) globalThis.__ctx?.lessonPlayMeaningAnnouncement?.();
       scheduleSave();
     }
     if (reason === 'reset') scheduleSave();
@@ -524,6 +587,7 @@ export function installAcademy({
     if (startLevelId === LISTENING_LEVEL_ID) beginListeningDirect();
     else if (startLevelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     else if (startLevelId === TRANSFER_LEVEL_ID) beginTransferDirect();
+    else if (startLevelId === MEANING_LEVEL_ID) beginMeaningDirect();
     else if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
     else if (startLevelId === LEVEL_ID) onStart();
@@ -536,6 +600,7 @@ export function installAcademy({
     if (!awaitingInit && levelId === LISTENING_LEVEL_ID) beginListeningDirect();
     if (!awaitingInit && levelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     if (!awaitingInit && levelId === TRANSFER_LEVEL_ID) beginTransferDirect();
+    if (!awaitingInit && levelId === MEANING_LEVEL_ID) beginMeaningDirect();
   });
   bridge.on('pause', () => { paused = true; flushSave(); onPause(); });
   bridge.on('resume', () => { paused = false; onResume(); });
@@ -548,7 +613,7 @@ export function installAcademy({
     announceReady() {
       if (ready) return;
       ready = true;
-      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID] });
+      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID] });
     },
   };
 }

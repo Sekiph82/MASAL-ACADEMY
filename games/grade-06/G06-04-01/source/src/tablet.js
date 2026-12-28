@@ -9,7 +9,7 @@ export function installTabletControls(ctx) {
     ['KeyA', '◀', 'Move left'], ['KeyD', '▶', 'Move right'],
     ['look-left', '↶', 'Look left'], ['look-right', '↷', 'Look right'],
     ['look-up', '⇧', 'Look up'], ['look-down', '⇩', 'Look down'],
-    ['use', '✋', 'Use nearby object']
+    ['use', 'Use', 'Use nearby object']
   ];
   for (const [action, text, label] of controls) {
     const button = document.createElement('button');

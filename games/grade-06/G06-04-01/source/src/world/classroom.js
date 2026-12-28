@@ -57,6 +57,52 @@ export function buildClassroom(ctx) {
     pin.position.set(x, 1.73, -1.906); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
   });
 
+  // L007 reveals two tactile, in-world evidence cards on the same classroom board.
+  // Their timber frames, textured paper, warm pins and restrained palette match the Cozy Room set.
+  const meaningClueBoard = new THREE.Group();
+  meaningClueBoard.name = 'republic-day-meaning-clue-board';
+  meaningClueBoard.position.x = 0.26; // keep both evidence cards clear of the left-side learning panel
+  meaningClueBoard.visible = false;
+  root.add(meaningClueBoard);
+  const meaningRed = new THREE.MeshStandardMaterial({ color: 0xb83f39, roughness: 0.82, map: textureLib.get('fabric').map });
+  const meaningInk = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.78 });
+  for (const x of [-0.53, 0.53]) {
+    addBox(`meaning-card-frame-${x}`, 0.88, 0.58, 0.035, M.woodDark, x, 1.60, -1.875, meaningClueBoard);
+    addBox(`meaning-card-paper-${x}`, 0.80, 0.50, 0.018, paper, x, 1.60, -1.848, meaningClueBoard);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), M.brass);
+    pin.position.set(x, 1.82, -1.827); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); meaningClueBoard.add(pin);
+  }
+  // Celebration card: a small flag and two hanging ribbon strips.
+  addBox('meaning-flag-cloth', 0.40, 0.26, 0.018, meaningRed, -0.53, 1.62, -1.819, meaningClueBoard, 0.006);
+  addBox('meaning-ribbon-left', 0.055, 0.16, 0.022, coral, -0.68, 1.40, -1.814, meaningClueBoard, 0.01);
+  addBox('meaning-ribbon-right', 0.055, 0.16, 0.022, softBlue, -0.38, 1.40, -1.814, meaningClueBoard, 0.01);
+  const crescentOuter = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), M.offWhite);
+  crescentOuter.position.set(-0.56, 1.62, -1.802); crescentOuter.userData.noOutline = true; crescentOuter.layers.set(1); meaningClueBoard.add(crescentOuter);
+  const crescentCutout = new THREE.Mesh(new THREE.SphereGeometry(0.061, 16, 12), meaningRed);
+  crescentCutout.position.set(-0.532, 1.638, -1.788); crescentCutout.userData.noOutline = true; crescentCutout.layers.set(1); meaningClueBoard.add(crescentCutout);
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const radius = i % 2 ? 0.028 : 0.060;
+    const angle = -Math.PI / 2 + i * Math.PI / 5;
+    const x = -0.43 + Math.cos(angle) * radius;
+    const y = 1.62 + Math.sin(angle) * radius;
+    if (i === 0) starShape.moveTo(x, y); else starShape.lineTo(x, y);
+  }
+  starShape.closePath();
+  const flagStar = new THREE.Mesh(new THREE.ShapeGeometry(starShape), M.offWhite);
+  flagStar.position.z = -1.785; flagStar.userData.noOutline = true; flagStar.layers.set(1); meaningClueBoard.add(flagStar);
+
+  // Choir card: paper score lines with raised, rounded music notes.
+  for (let i = 0; i < 4; i++) addBox(`meaning-score-line-${i}`, 0.50, 0.012, 0.008, M.woodMid, 0.53, 1.48 + i * 0.075, -1.820, meaningClueBoard, 0.004);
+  for (const x of [0.38, 0.61]) {
+    const noteHead = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), meaningInk);
+    noteHead.scale.set(1.25, 0.78, 0.72); noteHead.position.set(x, 1.57, -1.802); noteHead.userData.noOutline = true; noteHead.layers.set(1); meaningClueBoard.add(noteHead);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.23, 8), meaningInk);
+    stem.position.set(x + 0.043, 1.675, -1.800); stem.userData.noOutline = true; stem.layers.set(1); meaningClueBoard.add(stem);
+  }
+  addBox('meaning-note-beam', 0.27, 0.025, 0.018, meaningInk, 0.515, 1.79, -1.800, meaningClueBoard, 0.008);
+  ctx.setMeaningClueBoard = (visible) => { meaningClueBoard.visible = !!visible; };
+
   // Large framed window, pale blue glass and gathered warm curtains on the left wall.
   addBox('classroom-window-recess', 0.045, 1.26, 1.36, M.woodDark, -1.93, 1.54, -0.94);
   addBox('classroom-window-glass', 0.025, 1.12, 1.20, softBlue, -1.898, 1.54, -0.94);

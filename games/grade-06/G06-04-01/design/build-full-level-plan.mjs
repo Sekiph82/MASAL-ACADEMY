@@ -284,6 +284,35 @@ Object.assign(listeningTransfer, {
   review_status: 'review_required',
 });
 
+// L007 models the first three official L3 listening processes; it does not claim the later inference or transfer components.
+const listeningMeaningModel = levels.find((row) => row.level_id === 'G06-04-01-L007');
+Object.assign(listeningMeaningModel, {
+  section: 'School Life / Listening / Observe and model / Republic Day preparation evidence',
+  process_component: ['ENG.6.1.L3.a', 'ENG.6.1.L3.b', 'ENG.6.1.L3.c'],
+  knowledge: 'Check an initial prediction against surrounding visual clues, classify significant heard details and compare those details in a Republic Day preparation context.',
+  skill: 'Use one complete original announcement and the classroom scene to model checking a prediction, classifying details and comparing the evidence.',
+  game_mechanic: 'In the shared Cozy Room classroom, inspect the Republic Day celebration clues and place an initial prediction. Listen to one complete original announcement, classify two heard celebration details, then compare them with the scene and the first prediction. Wrong choices keep the current step open and explain the conflicting clue.',
+  student_action: 'Select the initial Republic Day preparation prediction from the flag and choir scene; listen to the whole original announcement; classify the flag-team and national-anthem details; then compare both with the first prediction. A library detail in the same announcement is a contrast case, not a celebration clue.',
+  correct_answer_or_rubric: 'Model path is complete when the initial celebration prediction is checked, the flag-team and choir details are classified correctly, and the learner selects that both details support the prediction. This is a model demonstration of L3.a–c only and awards no independent mastery.',
+  error_code: 'E_ENG_6_1_L3_1',
+  remediation_level_id: 'G06-04-01-L007-R',
+  remediation: {
+    id: 'G06-04-01-L007-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner accepts the first prediction without checking the heard details, or classifies the library clue as part of the Republic Day preparation.',
+    repair_action: 'Replay the whole announcement; mark the celebration details and the library contrast separately; compare the two celebration clues with the first scene prediction one step at a time.',
+    retry_rule: 'This modeled repair does not award independent mastery. A later unseen task must be completed without the modeled answers.',
+  },
+  independent_application: 'Later guided and independent levels will use new school evidence and unseen content to connect related details, infer meaning and internalise the meaning without model answers.',
+  difficulty: '1/5 proposed; audio and age review required',
+  official_source: 'https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752',
+  official_outcome_description: curriculumByCode.get('ENG.6.1.L3.')?.description || '',
+  source_registry_id: 'G6-ING-3',
+  design_signature: 'ENG.6.1.L3.|model|Republic Day prep classroom scene|check classify compare listening clues|L3',
+  voice_recording: 'not used',
+  review_status: 'review_required',
+});
+
 const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
 if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
 const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
@@ -439,12 +468,13 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 6,
+  implemented_primary_level_count: 7,
   accepted_primary_level_count: 0,
   visual_contract: {
     id: visualContractId,
     source: 'games/grade-06/G06-04-01/design/visual-consistency-contract.json',
     applies_to: 'all 180 primary levels and their remediation scenes',
+    covers_assets: 'every rendered image and visual asset in every level, including characters, props, textures, learning cards, diagrams, icons, buttons, HUD, feedback, previews and thumbnails',
     status: 'binding_plan_rule; visual acceptance remains per implemented level',
   },
   teacher_approved_count: 0,
@@ -456,7 +486,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. L004 targets ENG.6.1.L2.a by identifying the topic after listening to an entire original announcement. L005 separately targets ENG.6.1.L2.b by replaying that whole item and finding its time and place details. Neither L004 nor L005 provides independent transfer. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
+    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. L004 models ENG.6.1.L2.a whole-item topic comprehension; L005 guides ENG.6.1.L2.b repeat listening for details; L006 independently transfers detail listening to a new announcement. L007 models ENG.6.1.L3.a-c by checking a first prediction, classifying two heard details and comparing them with the scene. These model/guided levels do not provide independent mastery for their outcomes. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',

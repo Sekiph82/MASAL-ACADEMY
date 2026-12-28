@@ -157,6 +157,21 @@ try {
   assert.equal(transferCompletion.phase, 'independent');
   assert.equal(transferCompletion.tasksCorrect, 3);
   assert.equal(transferCompletion.tasksIndependentCorrect, 3, 'new announcement transfer is independent evidence');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('start-listening-meaning-model');
+    window.__GA__.step('predict-meaning-celebration');
+    window.__GA__.step('play-republic-day-meaning-announcement');
+    window.__ctx.lessonMeaningAudio.pause();
+    window.__ctx.lessonMeaningAudio.dispatchEvent(new Event('ended'));
+    window.__GA__.step('classify-meaning-flag-team');
+    window.__GA__.step('classify-meaning-national-anthem');
+    window.__GA__.step('compare-meaning-celebration-clues');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed' && message.payload.levelId === 'G06-04-01-L007'));
+  const meaningCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L007'));
+  assert.equal(meaningCompletion.phase, 'model');
+  assert.equal(meaningCompletion.tasksCorrect, 4);
+  assert.equal(meaningCompletion.tasksIndependentCorrect, 0, 'L007 models L3 a-c and does not claim independent mastery');
   assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'partial level sequence never marks the whole game complete');
   await page.evaluate(() => { window.events.length = 0; document.querySelector('iframe').src = '/game/?q=low&direct-level=1'; });
   const directFrame = await page.waitForFrame(candidate => candidate.url().includes('direct-level=1'));
@@ -172,8 +187,15 @@ try {
   await transferFrame.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-ready' && window.__ctx.lessonLocation === 'classroom', {timeout: 10000});
   const directTransferStart = await page.evaluate(() => window.events.filter(message => message.type === 'level_started').map(message => message.payload));
   assert.ok(directTransferStart.some(message => message.levelId === 'G06-04-01-L006' && message.phase === 'independent'), `direct Academy L006 start: ${JSON.stringify(directTransferStart)}`);
+  await page.evaluate(() => { window.events.length = 0; document.querySelector('iframe').src = '/game/?q=low&direct-meaning=1'; });
+  const meaningFrame = await page.waitForFrame(candidate => candidate.url().includes('direct-meaning=1'));
+  await meaningFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
+  await sendInit(4, null, false, 'G06-04-01-L007');
+  await meaningFrame.waitForFunction(() => window.__GA__.state().stage === 'listening-meaning-prediction' && window.__ctx.lessonLocation === 'classroom', {timeout: 10000});
+  const directMeaningStart = await page.evaluate(() => window.events.filter(message => message.type === 'level_started').map(message => message.payload));
+  assert.ok(directMeaningStart.some(message => message.levelId === 'G06-04-01-L007' && message.phase === 'model'), `direct Academy L007 start: ${JSON.stringify(directMeaningStart)}`);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, topicCompletion, detailsCompletion, transferCompletion, directStart, directTransferStart, gameCompleted: false, restoreEvents, errors}));
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, topicCompletion, detailsCompletion, transferCompletion, meaningCompletion, directStart, directTransferStart, directMeaningStart, gameCompleted: false, restoreEvents, errors}));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
