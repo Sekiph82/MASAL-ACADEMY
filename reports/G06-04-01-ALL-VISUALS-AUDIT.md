@@ -99,3 +99,7 @@ Read-only MEB HTML cross-check against the plan found 46 official parent outcome
 ## Targeted regression test — 2026-12-28
 
 Command: `npm run test -- tests/unit/games/G06-04-01.test.ts` → 1 test file passed, 2 tests passed. These checks cover manifest level/error mapping and curriculum metadata. They do not test gameplay, rendered visuals, tablet acceptance, the full plan's semantic accuracy or hosted package parity.
+
+## Live playtest route and limits — 2026-12-28
+
+Build under test: hosted `.../games/G06-04-01/game/index.html`, Chromium in-app browser at 1280x720; the iframe's current bundle hash is `5bd31f453036280b4c08a1779f97520b300f32692b4acf083070631baf9fd5af`. Input was scripted through accessible Playwright controls, not a physical touch device. Route: open `/?oyun=G06-04-01` → enter room → choose `Turn on the desk lamp` → on the clue-pair step choose `Kitaplar + sessiz raflar`. Observed: lamp interaction advances to a guided clue question; the incorrect pair yields an explanatory correction and a retry question. This confirms one correction path on the hosted L001 flow only. It is not a completion, full rules, persistence, stress or SM-X810 test. The 1280x720 screenshot shows the lesson card covering much of the left world view; assess target visibility at the required tablet profile before treating this as a defect. Hosted bundle lag remains the highest-priority integration issue because the current worktree's L008-L010 do not exist in this tested build.
