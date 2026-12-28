@@ -9,7 +9,7 @@ import * as ERA from './era-graphics.js';
 const settings = { quality: 'HIGH', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches };
 ERA.configureRenderer(THREE, renderer, settings);
 const maps = ERA.createNoiseMaps(THREE, { seed: 17, size: 128, cells: 8 });
-const mat = ERA.createMaterial(THREE, { ...maps, color: 0xc8b5a2, roughness: .7, clearcoat: .1 }, settings);
+const mat = ERA.createMaterial(THREE, { map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, color: 0xc8b5a2, roughness: .7, clearcoat: .1 }, settings);
 // Uygun olduğunda: ERA.configureDirectionalShadow(keyLight, settings);
 // Sahne kapanırken: mat.dispose(); maps.dispose();
 ```
@@ -33,7 +33,7 @@ const mat = ERA.createMaterial(THREE, { ...maps, color: 0xc8b5a2, roughness: .7,
 
 ## Performans ve kabul
 LOW/HIGH/ULTRA kalite profilleri, DPR tavanı, gölge boyutu, yansıma ve efekt kapıları ortak. HIGH başlangıç adayı; gerçek SM-X810 ölçümüne göre LOW/HIGH seçilir; ULTRA cihaz onayı olmadan varsayılan değil. Bilimsel renk/açı/ışın/ısı modelini görsel efekt değiştirmez. Reduced motion ve dokunmatik erişilebilirliği korunur. Her oyun en az 120 ardışık frame süresiyle p95, en kötü kare, 60 fps bütçe aşımı sayısını kaydeder (60 FPS hedef; fiziksel cihaz sonucu ayrıdır). `recommendQuality` öneridir, simülasyonu otomatik değiştirmez. Aynı an/çözünürlük/kamera ile öncesi/sonrası; kullanılan ve N/A teknikler, varlık/bağımlılık lisansları, bellek ve performans kaydı; kaynak baseline ve regresyon testleri zorunlu. G0–G7 ve GAME_CONTRACT korunur; sadece görsel iyileştirme akademik kapının yerine geçmez.
-Yerel smoke: `node scripts/test-era-graphics.mjs`. Bu test GPU veya tablet testi değildir. Bu hazırlıkta yedi mantık kontrolü bağımsız JS ortamında geçti. Tam smoke, tarayıcı/WebGL ve gerçek tablet testi açık; hiçbir oyun entegrasyonu tamamlanmış sayılmaz.
+Yerel smoke: `node scripts/test-era-graphics.mjs`. Bu test GPU veya tablet testi değildir. Bu hazırlıkta 15 smoke kontrolünün tamamı aynı kaynak kodu ile bağımsız JS ortamında (mock renderer ve eşdeğer assert) geçti. Node ortamında tam smoke komutu, tarayıcı/WebGL ve gerçek tablet testi açık; hiçbir oyun entegrasyonu tamamlanmış sayılmaz.
 
 ## Ajan kuralları
 Claude ve Codex her yeni/yenilenen oyunda bu kit'i kullanır. 3D özellik yalnız pedagojik ve performans açısından uygun olduğunda etkinleştirilir. Codex kendi atanmış oyunlarında ayrıca kurulu `$game-design` (kaynak koruyan tasarım), `$game-art-direction` (eşleşen önce/sonra), `$game-playtest` (gerçek kontrol/regresyon) skill'lerinin üçünü zorunlu kullanır; kurulum veya çağrı engeli raporlanır, başarılı kullanım uydurulmaz. Claude için bu üç skill zorunlu değildir. Codex oyun listesi sahip onayı gelene kadar GAME_OWNERSHIP değişmez.
