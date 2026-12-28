@@ -1,5 +1,12 @@
-# v6 durum
-53 ana görev; 150 müfredat doğrulaması bekleyen tasarım adayı. Hiçbir oyun kodlanmış veya G7 geçmiş olarak kabul edilmedi. Upstream, resmi MEB kaynakları ve cihaz testleri bekliyor.
+# Geliştirme checkpoint — 2026-12-28
+Onaylı 10 oyun hedefi açık; yalnızca `G06-04-01 My Daily Adventure` üzerinde sırayla çalışılıyor. Bu oyunda şu anda 5 oynanabilir seviye var (L001 model, L002 rehberli sınıf tahmini, L003 bağımsız ziyaretçi aktarımı, L004 tam duyurunun ana konusunu bulma, L005 dikkatli tekrar dinleyip saat/yer ayrıntılarını bulma); 0 kabul edildi. 180 aday planın 46/46 resmi çıktı ve 166/166 süreç bileşeni yapısal olarak kapsanıyor, ancak tüm adaylar uzman incelemesi bekliyor. 20/20 gerçek MEB sorusunun kullanım/yeniden yayımlama hakkı, fiziksel SM-X810, öğretmen/öğrenci incelemesi ve G0–G7 kapıları açık. Son branch: `my-daily-adventure`.
+
+## 2026-12-28 — My Daily Adventure L004/L005 dinleme adımları
+- Resmî MEB School Life tanımı tekrar doğrulandı: ENG.6.1.L2.a bütün içeriği dinleyerek konuyu kavrama; L2.b bütün içeriği dikkatle yeniden dinleyerek önemli ayrıntıları tanıma. L004 yalnızca L2.a’yı, L005 yalnızca L2.b’yi hedefliyor. Kaynak: https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752 .
+- L004: öğrenci sınıf interkomundan özgün, hayalî duyurunun tamamını dinleyip ana konuyu seçiyor (school assembly/library/lunch). L005: aynı duyuruyu tekrar dinleyip 9 o’clock ve main hall ayrıntılarını sırayla buluyor. Yanlış cevaplar açıklama veriyor. Öğrenci konuşmuyor, sesi kaydedilmiyor veya puanlanmıyor.
+- Yerel Chromium dokunmatik akışı PASS: L001–L005; WAV yerelde yüklendi, metadata 9.0 sn, 48 kHz stereo PCM; QA oynatma zaman çizgisini ve `ended` olayını simüle ediyor, ses niteliğini insan kulağıyla doğrulamıyor. Görsel kare temp dosyasında incelendi; metin ve üç cevap düğmesi görünür.
+- Academy bridge PASS: L004 model 1/1, bağımsız=0; L005 guided 2/2, bağımsız=0; eski v3 save sessiz restore edildi; doğrudan Academy L004 start route doğru sınıf sahnesine geçti; bu beş seviye dizisi `game_completed` üretmiyor.
+- Sesin insan tarafından dinlenmesi/yaş uygunluğu ve öğretmen dil incelemesi, gerçek SM-X810, öğrenci doğrulaması, G0–G7, diğer 175 hedef seviye ve ayrı 20 MEB sorusunun kaynak/hak doğrulaması açık.
 
 ## 2026-12-28 — My Daily Adventure L001 ve plan denetimi (güncel checkpoint)
 - İlk oynanabilir rehberli model akışı `G06-04-01-L001` kimliğiyle uygulanıyor: gerçek masa lambası etkileşimi sonrası okul görsel ipuçlarını assembly bağlamına eşleştirme ve destekleyici ipuçlarını seçme. Uygulandı: 1; kabul edildi: 0. Yanlış cevaplar açıklamalı ve yeniden denenebilir; bu model aşaması bağımsız ustalık kanıtı değildir.
@@ -281,3 +288,12 @@
 - İlk test denemesi 4189'da başka eski sunucuya bağlandı ve eski bundle'ı kullandı. Mevcut sunucuya dokunmadan bu worktree `4190` portunda ayrı sunuldu; doğrulama bu izole port üzerinden yapıldı.
 - Canlı Worker paketi SHA-256 yeni yerel bundle ile eşleşiyor: `26ea6a8c22190a3b6593ae62f72c03817423d15b73c3cef0af2281db695854b6`. Worker `cbd9b5b1-01b2-40fb-b6b2-3b164877de39` yayımlandı; canlı `qa/first-action.mjs` PASS: başlangıçta yatak lambası açıktı fakat etkileşimde aynı kaldı, L001 `find-lamp` aşamasında kaldı; masa lambası ise aşamayı ilerletti.
 - Açık kapılar değişmedi: 3 oynanabilir / 0 kabul edilmiş; 0/20 MEB soru yeniden kullanım hakkı doğrulanmış; gerçek SM-X810, öğretmen/öğrenci kabulü ve G0–G7 kanıtları yok.
+
+## 2026-12-28 — görsel dil tutarlılığı (L001–L005)
+- Kullanıcı geri bildirimiyle Cozy Room ana yatak odası referans alınarak sınıf ve okul girişi sahneleri aynı dokulu ahşap, yumuşak sıva, krem/teal/coral vurgu ve sıcak ışık ailesine taşındı. Sınıfta çerçeveli tebeşir tahtası, kitaplık, poster, pencere, masa üstü çalışma materyalleri ve ahşap mobilya kullanılıyor; ziyaretçi alanında da aynı materyallerle harita, kimlik panosu, zil ve karşılama masası sunuluyor.
+- L001–L005 öğrenme paneli krem cam/ahşap tonlarına yaklaştırıldı; yeni oda ve giriş sahnelerinin özel ışıkları kısıldı. Üç sahnenin L001–L005 boyunca tutarlı olmasını `ga.json` görsel standardı kaydediyor.
+- Görsel kanıt: `games/grade-06/G06-04-01/qa/classroom-cozy-1400x876.png` ve `games/grade-06/G06-04-01/qa/visitor-cozy-1400x876.png`.
+- PASS: `node source/build.mjs`; `GAME_URL=http://127.0.0.1:4191/?q=low node qa/learning-touch.mjs` (L001–L005, dokunmatik emülasyon, sıfır JS hatası); `npm run typecheck`; `npm run build`; `npx vitest run tests/unit/games.test.ts tests/unit/games/G06-04-01.test.ts` (141/141).
+- Tam `npm test` paketi bu oturumda uzun süre ilerlemediği için kesildi; erken çıktıda G06-02-04, G06-02-17, G06-02-01 ve sandbox form testlerinde bağımsız hatalar vardı. Bu oyun için bulunan manifest aşama/alan ve ortak test eksikleri düzeltildi, ilgili 141 test geçti. Diğer oyunun dosyalarına dokunulmadı.
+- Kabul durumu değişmedi: 5 oynanabilir aday / 0 kabul edilmiş; 0/20 yeniden kullanım hakkı doğrulanmış MEB sorusu; fiziksel SM-X810, öğretmen/öğrenci ve G0–G7 kapıları açık.
+- Live preview update after the visual pass: Worker `d13c1639-0e69-4da2-a169-a6843905f980`; game bundle SHA-256 `47a89cfdb8dbcc22b68e433cd213b034ae9431126f825c059948a478d5e85b6c` matches local; direct game entry and `/?oyun=my-daily-adventure` return 200. Remote L001–L005 touch replay PASS in Chromium emulation; no page errors.

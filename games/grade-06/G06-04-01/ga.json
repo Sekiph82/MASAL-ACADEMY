@@ -2,7 +2,7 @@
   "id": "G06-04-01",
   "title": "My Daily Adventure",
   "tagline": "Okul ipuçlarını keşfet ve bildiklerinle eşleştir.",
-  "knowledgeGoal": "Connect school-life clues, make a guided classroom prediction, then independently combine an audio bell cue with visitor-guide visuals; no spoken response or recording is required.",
+  "knowledgeGoal": "Connect school clues, predict in a guided classroom task, independently use visitor evidence, then identify an announcement's whole-item topic and carefully replay it for time and place details; no learner speech or recording is required.",
   "genre": "first-person room exploration",
   "minutes": 4,
   "entry": "game/index.html",
@@ -23,18 +23,22 @@
   "levels": [
     {"id": "G06-04-01-L001", "title": "Connect school clues", "phase": "model", "outcomeIds": ["ENG.6.1.L1."]},
     {"id": "G06-04-01-L002", "title": "Predict a classroom activity", "phase": "guided", "outcomeIds": ["ENG.6.1.L1."]},
-    {"id": "G06-04-01-L003", "title": "Predict a visitor's next step", "phase": "independent_transfer", "outcomeIds": ["ENG.6.1.L1."]}
+    {"id": "G06-04-01-L003", "title": "Predict a visitor's next step", "phase": "transfer", "outcomeIds": ["ENG.6.1.L1."]},
+    {"id": "G06-04-01-L004", "title": "Listen for an announcement's main topic", "phase": "model", "outcomeIds": ["ENG.6.1.L2."]},
+    {"id": "G06-04-01-L005", "title": "Replay and find announcement details", "phase": "guided", "outcomeIds": ["ENG.6.1.L2."]}
   ],
   "anim": {"cases": [
     {"id": "school-clue-match", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly"], "action": "choose-flag-evidence"},
     {"id": "classroom-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards"], "action": "predict-pair-survey"},
-    {"id": "visitor-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map"], "action": "predict-school-tour"}
+    {"id": "visitor-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map"], "action": "predict-school-tour"},
+    {"id": "announcement-topic", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard"], "action": "pick-topic-assembly"},
+    {"id": "announcement-details", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine"], "action": "pick-place-main-hall"}
   ]},
   "art": {"line": "in_progress", "staging": {"cases": [{"id": "era-room-school-clues", "actor": "student", "seed": 1, "prefix": [], "action": "use-desk-lamp"}]}},
   "life": {"cast": "solo"},
   "engine": "plain",
-  "style": {"pack": "flat-vector"},
-  "look": {"dimension": "3d", "style": "stylised room exploration", "stylisation": "Bright teal, cobalt, coral and gold room with warm wood and a welcoming student scale.", "palette": ["#71b7d1", "#17345c", "#ffd34e", "#ff795e", "#f4eddf"], "camera": "First-person room view", "conceit": "A room becomes an interactive English learning space"},
+  "style": {"pack": "cozy-room-3d"},
+  "look": {"dimension": "3d", "style": "cozy stylised room exploration", "stylisation": "One consistent Cozy Room visual language across the bedroom, classroom and school entrance: warm textured wood, soft plaster and fabric materials, rounded authored props, golden-hour lighting, and selective teal, coral and sky-blue accents.", "palette": ["#f6ead7", "#315348", "#d38c4c", "#d88369", "#a8d7e4"], "camera": "First-person room view", "conceit": "A room becomes an interactive English learning space"},
   "domain": "English listening preparation prototype",
   "platforms": ["tablet"],
   "orientation": "landscape",

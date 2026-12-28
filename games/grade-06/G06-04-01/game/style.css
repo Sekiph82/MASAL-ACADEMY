@@ -379,23 +379,23 @@ body.nohud .hud { display: none !important; }
 .lesson-panel {
   position: fixed; top: clamp(96px, 12vh, 132px); left: clamp(14px, 1.8vw, 28px); z-index: 80;
   width: min(440px, calc(100vw - 28px)); padding: 16px 18px;
-  border: 2px solid #39d6ca; border-radius: 18px;
-  background: linear-gradient(145deg, #122b4b 0%, #1b4166 62%, #233a70 100%);
-  color: #f3f7ff; box-shadow: 0 16px 38px rgba(3, 14, 34, 0.5), 0 0 22px rgba(46, 225, 211, 0.12);
+  border: 2px solid rgba(255,255,255,.88); border-top: 5px solid #b47a45; border-radius: 20px;
+  background: linear-gradient(155deg, rgba(255,250,239,.98), rgba(246,239,227,.97));
+  color: #3b3157; box-shadow: 0 16px 38px rgba(55, 38, 25, 0.32), inset 0 1px 0 #fff;
   font: 600 17px/1.5 var(--font); pointer-events: auto;
 }
-.lesson-badge { margin-bottom: 8px; color: #71e6dc; font-size: 0.72em; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
-.lesson-panel [data-ga-prompt] { margin: 0 0 12px !important; color: #f4f7ff; }
+.lesson-badge { margin-bottom: 8px; color: #317f7c; font-size: 0.72em; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
+.lesson-panel [data-ga-prompt] { margin: 0 0 12px !important; color: #3b3157; }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.68); border-radius: 12px; background: linear-gradient(135deg, #ffd34e, #ff9d42); color: #172d4d; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.2); pointer-events: auto; }
+.lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.92); border-radius: 14px; background: linear-gradient(135deg, #f4c96d, #e9a16d); color: #49334a; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 5px 12px rgba(85,55,34,0.18), inset 0 1px 0 rgba(255,255,255,.55); pointer-events: auto; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
-.lesson-panel-school { width: min(500px, calc(100vw - 28px)); border-color: #62e9d7; }
+.lesson-choice:focus-visible { outline: 3px solid #52beb3; outline-offset: 3px; }
+.lesson-panel-school { width: min(500px, calc(100vw - 28px)); }
 .lesson-panel-school .lesson-model {
   display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px;
-  border: 1px solid rgba(255, 223, 95, 0.74); border-radius: 14px;
-  background: linear-gradient(130deg, rgba(255, 205, 67, 0.2), rgba(26, 136, 210, 0.26));
-  color: #fff7d5; line-height: 1.4;
+  border: 1px solid rgba(184, 133, 72, 0.42); border-radius: 14px;
+  background: linear-gradient(130deg, rgba(247,224,182,.76), rgba(216,236,229,.78));
+  color: #493b52; line-height: 1.4;
 }
 .lesson-panel-school .lesson-model-icon { flex: 0 0 auto; font-size: 1.7em; line-height: 1; }
 .lesson-choice-grid { display: grid; grid-template-columns: minmax(0, 1fr); }

@@ -5,6 +5,14 @@ export function installLearning(ctx, academy) {
   if (!deskLamp || typeof deskLamp.onUse !== 'function' || !academy?.api) return false;
 
   const panel = document.createElement('section');
+  const announcementAudio = new Audio('assets/audio/school-assembly-announcement.wav');
+  announcementAudio.preload = 'auto';
+  ctx.lessonAnnouncementAudio = announcementAudio;
+  announcementAudio.addEventListener('ended', () => {
+    const stage = academy.api.state().stage;
+    if (stage === 'listening-topic-playing') academy.api.step('school-announcement-heard');
+    else if (stage === 'listening-details-playing') academy.api.step('details-announcement-heard');
+  });
   panel.className = 'lesson-panel lesson-panel-school';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
   panel.dataset.gaLearning = '';
@@ -18,6 +26,12 @@ export function installLearning(ctx, academy) {
   const prompt = document.createElement('p');
   prompt.setAttribute('aria-live', 'polite');
   prompt.dataset.gaPrompt = '';
+  ctx.lessonPlayAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    announcementAudio.currentTime = 0;
+    const playback = announcementAudio.play();
+    playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Yeniden dinleme düğmesine dokun.'; });
+  };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
   panel.append(badge, model, prompt, choices);
@@ -25,6 +39,7 @@ export function installLearning(ctx, academy) {
 
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
+    if (ui.pauseOpen && !announcementAudio.paused) announcementAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
@@ -38,7 +53,13 @@ export function installLearning(ctx, academy) {
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
-      else academy.api.step(id);
+      else if (id === 'play-school-announcement' || id === 'play-details-announcement') {
+        if (ctx.game.audio.isMuted) {
+          prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
+          return;
+        }
+        academy.api.step(id);
+      } else academy.api.step(id);
     });
     choices.append(button);
   }
@@ -48,8 +69,9 @@ export function installLearning(ctx, academy) {
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const inClassroom = state.stage.startsWith('classroom-');
     const inVisitorHall = state.stage.startsWith('visitor-');
-    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom ? 'classroom' : 'home');
-    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict'].includes(state.stage);
+    const inListening = state.stage.startsWith('listening-');
+    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
+    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place'].includes(state.stage);
     if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
     choices.replaceChildren();
 
@@ -171,8 +193,83 @@ export function installLearning(ctx, academy) {
       return;
     }
 
-    model.innerHTML = '<span class="lesson-model-icon">✅ 🔔 🪪 🗺️</span><span>The new visitor context matched the school-bell, visitor-badge and map clues.</span>';
-    prompt.textContent = 'Bağımsız tahmin ve kanıt seçimi tamamlandı. Cevap iki uygun ipucuyla destekleniyor.';
+    if (state.stage === 'visitor-complete') {
+      model.innerHTML = '<span class="lesson-model-icon">✅ 🔔 🪪 🗺️</span><span>İlk üç adım tamamlandı. Şimdi okul anonsunu baştan sona dinleyip ana konusunu bulacaksın; konuşma veya kayıt yok.</span>';
+      prompt.textContent = 'Bir okul gününde zil çalar; ardından duyurunun bütününü dinleyerek ne hakkında olduğunu bul.';
+      addAction('Start the school announcement level', 'start-listening-main-topic');
+      return;
+    }
+
+    if (state.stage === 'listening-topic-ready') {
+      model.innerHTML = '<span class="lesson-model-icon">🔊 🏫</span><span><b>Dinleme yolu:</b> Önce duyurunun tamamını dinle. Ana konu, metnin en çok ne hakkında olduğudur; tek bir saati veya yeri seçmek değildir.</span>';
+      prompt.textContent = 'Okul anonsunu baştan sona dinle. Dinlerken hangi okul etkinliğinden söz edildiğini düşün.';
+      addAction('▶ Listen to the whole announcement', 'play-school-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-topic-playing') {
+      model.innerHTML = '<span class="lesson-model-icon">🔊 🎧</span><span>Duyurunun tamamını dinle. Bütün mesajın ana fikrini aklında tut; ayrıntı soruları sonraki adımda gelecek.</span>';
+      prompt.textContent = 'Duyuru bitince ana konu seçenekleri açılır.';
+      addAction('↻ Replay announcement', 'play-school-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-topic-answer') {
+      model.innerHTML = '<span class="lesson-model-icon">🧠 → 🏫</span><span>Ana konu, duyurunun bütününde tekrar eden asıl olaydır. Saat ve yer bilgileri tek başına ana konu değildir.</span>';
+      prompt.textContent = state.listeningMistakes ? 'Seçimin duyurunun bütününü anlatmıyor. Ayrıntı olan saat ve yeri bir kenara bırak; duyurunun asıl etkinliğini bul.' : 'Duyurunun tamamı en çok hangi okul konusu hakkında?';
+      addAction('🏫 A school assembly', 'pick-topic-assembly');
+      addAction('📚 A library visit', 'pick-topic-library');
+      addAction('🍽️ A lunch break', 'pick-topic-lunch');
+      return;
+    }
+
+    if (state.stage === 'listening-topic-complete') {
+      model.innerHTML = '<span class="lesson-model-icon">✅ 🏫</span><span>Ana konu okul toplantısı/töreni. “Main topic” duyurunun genel olarak ne hakkında olduğuna cevap verir.</span>';
+      prompt.textContent = 'Şimdi aynı duyuruyu yeniden dinleyip iki önemli ayrıntıyı bul: saat ve yer.';
+      addAction('Continue to the detail clues', 'start-guided-listening-details');
+      return;
+    }
+
+    if (state.stage === 'listening-details-ready') {
+      model.innerHTML = '<span class="lesson-model-icon">🔁 🕘 📍</span><span><b>Rehberli tekrar:</b> Duyuruyu bir kez daha dikkatle dinle. Sonra önce saati, ardından yeri seç.</span>';
+      prompt.textContent = 'Ayrıntı bulmak için duyurunun tamamını tekrar dinle.';
+      addAction('▶ Replay the announcement for details', 'play-details-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-details-playing') {
+      model.innerHTML = '<span class="lesson-model-icon">🎧 🕘 📍</span><span>Bu kez özellikle “ne zaman?” ve “nerede?” bilgilerini dinle.</span>';
+      prompt.textContent = 'Duyuru bitince önce saat, sonra yer seçimi açılacak.';
+      addAction('↻ Replay announcement', 'play-details-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-details-time') {
+      model.innerHTML = '<span class="lesson-model-icon">🕘</span><span>Duyurudaki sayısal zaman bilgisini bul. Ana konu sorusundan farklı olarak bu, tek bir ayrıntıdır.</span>';
+      prompt.textContent = state.listeningMistakes ? 'Bu saat duyuruda geçmiyor. Zil sonrası verilen zamanı yeniden hatırla.' : 'Okul toplantısı saat kaçta başlayacak?';
+      addAction('9 o’clock', 'pick-time-nine');
+      addAction('8 o’clock', 'pick-time-eight');
+      addAction('10 o’clock', 'pick-time-ten');
+      return;
+    }
+
+    if (state.stage === 'listening-details-place') {
+      model.innerHTML = '<span class="lesson-model-icon">📍</span><span>Şimdi duyuruda adı geçen yeri bul. Saat ve yer, ana konuyu destekleyen iki ayrı ayrıntıdır.</span>';
+      prompt.textContent = state.listeningMistakes ? 'Bu yer duyuruda söylenmedi. Ana salon ile sınıf ve kütüphaneyi ayırt ederek tekrar seç.' : 'Okul toplantısı nerede yapılacak?';
+      addAction('🏛️ Main hall', 'pick-place-main-hall');
+      addAction('🪑 Classroom', 'pick-place-classroom');
+      addAction('📚 Library', 'pick-place-library');
+      return;
+    }
+
+    if (state.stage === 'listening-details-complete') {
+      model.innerHTML = '<span class="lesson-model-icon">✅ 🏫 🕘 📍</span><span>Okul toplantısı · 9 o’clock · main hall. Ana konuyu ve iki önemli ayrıntıyı ayırdın.</span>';
+      prompt.textContent = 'Rehberli dinleme adımı tamamlandı. Bu başarı bağımsız aktarım kanıtı sayılmaz.';
+      return;
+    }
+
+    model.innerHTML = '<span class="lesson-model-icon">✨</span><span>Öğrenme adımı tamamlandı.</span>';
+    prompt.textContent = 'Bir sonraki seviye yeni bir okul bağlamında bağımsız uygulama yaptıracak.';
   }
 
   const originalOnUse = deskLamp.onUse;

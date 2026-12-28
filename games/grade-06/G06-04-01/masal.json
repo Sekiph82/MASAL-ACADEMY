@@ -2,12 +2,12 @@
   "id": "G06-04-01",
   "subjectId": "ING",
   "title": "My Daily Adventure",
-  "topic": "School Life: connect familiar school knowledge to visual clues before listening",
+  "topic": "School Life: visual prediction, classroom activity, visitor guidance and school announcements",
   "entry": "games/G06-04-01/game/index.html",
   "status": "in_development",
-  "curriculumStatus": "draft_mapped_review_required",
-  "curriculumNote": "L001 is an in-development model-stage prototype mapped to ENG.6.1.L1.a/b. The mapping and task still require expert review; it is not an accepted level or independent mastery evidence.",
-  "outcomeIds": ["G6-ING-1"],
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, and L005 guides ENG.6.1.L2.b repeated listening for details. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
+  "outcomeIds": ["G6-ING-1", "G6-ING-2"],
   "levels": [
     {
       "levelId": "G06-04-01-L001",
@@ -15,11 +15,21 @@
       "phase": "model",
       "outcomeIds": ["G6-ING-1"],
       "errorCodes": ["E_SCHOOL_EVENT_CONTEXT", "E_SCHOOL_EVENT_EVIDENCE"]
-    }
+    },
+    {"levelId":"G06-04-01-L002","title":"Predict a classroom activity","phase":"guided","outcomeIds":["G6-ING-1"],"errorCodes":["E_CLASSROOM_PREDICTION_CLUE","E_CLASSROOM_PREDICTION"]},
+    {"levelId":"G06-04-01-L003","title":"Predict a visitor's next step","phase":"transfer","outcomeIds":["G6-ING-1"],"errorCodes":["E_VISITOR_GUIDE_CLUE","E_ENG_6_1_L1_3"]},
+    {"levelId":"G06-04-01-L004","title":"Listen for the announcement's main topic","phase":"model","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_1"]},
+    {"levelId":"G06-04-01-L005","title":"Replay and find announcement details","phase":"guided","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_2"]}
   ],
   "errorToLevel": {
     "E_SCHOOL_EVENT_CONTEXT": "G06-04-01-L001",
-    "E_SCHOOL_EVENT_EVIDENCE": "G06-04-01-L001"
+    "E_SCHOOL_EVENT_EVIDENCE": "G06-04-01-L001",
+    "E_CLASSROOM_PREDICTION_CLUE": "G06-04-01-L002",
+    "E_CLASSROOM_PREDICTION": "G06-04-01-L002",
+    "E_VISITOR_GUIDE_CLUE": "G06-04-01-L003",
+    "E_ENG_6_1_L1_3": "G06-04-01-L003",
+    "E_ENG_6_1_L2_1": "G06-04-01-L004",
+    "E_ENG_6_1_L2_2": "G06-04-01-L005"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",
@@ -27,5 +37,6 @@
     "components": ["Three.js room and interaction system", "original Cozy Room controls and collision handling"],
     "customCodeRationale": "Guided MASAL lesson, ERA branding, touch controls and learning UI are project integration work."
   },
-  "assetLicenses": ["MIT", "OFL-1.1", "project-original"]
+  "assetLicenses": ["MIT", "OFL-1.1", "project-original"],
+  "assetSources": ["Original generated speech; provenance and review status in game/assets/audio/ASSET_SOURCE.md"]
 }

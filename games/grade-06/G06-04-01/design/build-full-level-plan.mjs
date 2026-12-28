@@ -211,6 +211,51 @@ Object.assign(visitorPrediction, {
   design_signature: 'ENG.6.1.L1.|independent_transfer|school entrance|visitor guide with bell and map|L1',
 });
 
+// L004 practises whole-item topic comprehension; L005 separately targets careful repeat listening for details.
+const announcementTopic = levels.find((row) => row.level_id === 'G06-04-01-L004');
+Object.assign(announcementTopic, {
+  section: 'School Life / Dinleme / Observe and model / school assembly announcement',
+  process_component: ['ENG.6.1.L2.a'],
+  knowledge: 'School roles and routines; understand the topic of one complete spoken school announcement before attending to individual details.',
+  skill: 'Comprehend the topic of the whole listening item by listening to it as a whole.',
+  game_mechanic: 'In a 3D classroom, listen to one original school-intercom announcement from beginning to end. Choose its main topic from assembly, library and lunch contexts. A correct choice unlocks the next listening step; wrong choices explain why a single detail is not the whole topic.',
+  student_action: 'Tap Play, listen to the whole fictional school announcement, then select the school event it is mainly about. No speaking or audio recording is requested.',
+  correct_answer_or_rubric: 'Correct response: school assembly. Pass only after the full announcement ends and the learner identifies its whole-item topic; a choice made before listening does not count.',
+  error_code: 'E_ENG_6_1_L2_1',
+  remediation_level_id: 'G06-04-01-L004-R',
+  remediation: {
+    id: 'G06-04-01-L004-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner selects a time or place detail as if it were the topic of the whole announcement.',
+    repair_action: 'Replay the complete announcement and contrast the school event with one time and one place detail, then ask the learner to choose the whole-item topic again.',
+    retry_rule: 'The repaired model response does not count as independent mastery.',
+  },
+  independent_application: 'A later unseen school announcement in a different location will ask the learner to identify a new whole-item topic without a model.',
+  design_signature: 'ENG.6.1.L2.a|model|classroom intercom|whole announcement main topic|L2',
+});
+
+const announcementDetails = levels.find((row) => row.level_id === 'G06-04-01-L005');
+Object.assign(announcementDetails, {
+  section: 'School Life / Dinleme / Guided world action / school assembly announcement',
+  process_component: ['ENG.6.1.L2.b'],
+  knowledge: 'After understanding the whole announcement topic, listen carefully again to locate significant time and place details.',
+  skill: 'Recognise significant details and components within the whole current content by listening to it again carefully.',
+  game_mechanic: 'Replay the same complete original school announcement in the 3D classroom. Guided stages isolate one detail at a time: choose the stated time, then the stated place. Wrong answers explain the detail category and allow another response.',
+  student_action: 'Replay the complete announcement, choose 9 o’clock from three times, then choose the main hall from three school locations. No speaking or recording is required.',
+  correct_answer_or_rubric: 'Correct answers: 9 o’clock and main hall, in that order, after a complete replay. Pass requires both details; a correct guess before replay is not accepted.',
+  error_code: 'E_ENG_6_1_L2_2',
+  remediation_level_id: 'G06-04-01-L005-R',
+  remediation: {
+    id: 'G06-04-01-L005-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner confuses the announcement time or location with a plausible but unstated alternative.',
+    repair_action: 'Replay the same complete item, direct attention to the relevant question word (when/where), and retry one detail at a time.',
+    retry_rule: 'This guided repair does not award independent mastery; a later unseen announcement is required.',
+  },
+  independent_application: 'A later independent transfer level will use a different original announcement and require both a new time and location without hints.',
+  design_signature: 'ENG.6.1.L2.b|guided|classroom intercom|replay time then place|L2',
+});
+
 const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
 if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
 const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
@@ -364,7 +409,7 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 3,
+  implemented_primary_level_count: 5,
   accepted_primary_level_count: 0,
   teacher_approved_count: 0,
   student_validated_count: 0,
@@ -375,7 +420,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
+    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. L004 targets ENG.6.1.L2.a by identifying the topic after listening to an entire original announcement. L005 separately targets ENG.6.1.L2.b by replaying that whole item and finding its time and place details. Neither L004 nor L005 provides independent transfer. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',

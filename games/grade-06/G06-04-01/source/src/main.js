@@ -104,7 +104,7 @@ ctx.setLessonLocation = (location) => {
   if (inClassroom || inVisitorHall) {
     ctx.setLamp('desk', false);
     controls.state.pos.set(0, 0, inClassroom ? 1.55 : 1.62);
-    controls.lookAt(inClassroom ? new THREE.Vector3(0, 1.0, -0.20) : new THREE.Vector3(0, 1.45, -1.82));
+    controls.lookAt(inClassroom ? new THREE.Vector3(0, 1.0, -0.20) : new THREE.Vector3(0, 1.18, -1.82));
   }
 };
 ctx.classroomRoot = classroomRoot;

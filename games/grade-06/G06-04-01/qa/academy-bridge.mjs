@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../source/package.json', import.meta.url));
 const puppeteer = require('puppeteer-core');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff'};
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.woff': 'font/woff'};
 const server = createServer(async (request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, 'http://local.test').pathname);
   const requested = resolve(root, `.${pathname}`);
@@ -43,12 +43,12 @@ try {
   await frame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
   await page.waitForFunction(() => window.events.some(message => message.type === 'ready'), {timeout: 10000});
 
-  const sendInit = (seq, savedSnapshot, muted) => page.evaluate(({seq, savedSnapshot, muted}) => {
+  const sendInit = (seq, savedSnapshot, muted, startLevelId = null) => page.evaluate(({seq, savedSnapshot, muted, startLevelId}) => {
     document.querySelector('iframe').contentWindow.postMessage({
       channel: 'masal-sdk', v: 1, gameId: 'G06-04-01', seq, type: 'init',
-      payload: {locale: 'tr', muted, savedSnapshot, startLevelId: null}
+      payload: {locale: 'tr', muted, savedSnapshot, startLevelId}
     }, location.origin);
-  }, {seq, savedSnapshot, muted});
+  }, {seq, savedSnapshot, muted, startLevelId});
 
   await sendInit(0, null, true);
   await new Promise(resolve => setTimeout(resolve, 300));
@@ -74,6 +74,9 @@ try {
   delete savedV3Snapshot.visitorClues;
   delete savedV3Snapshot.visitorMistakes;
   delete savedV3Snapshot.visitorBellHeard;
+  delete savedV3Snapshot.announcementPlayed;
+  delete savedV3Snapshot.announcementHeard;
+  delete savedV3Snapshot.listeningMistakes;
   await sendInit.call(null, 1, savedV3Snapshot, false);
   await restoredFrame.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 10000});
   await new Promise(resolve => setTimeout(resolve, 350));
@@ -111,14 +114,45 @@ try {
     window.__GA__.step('select-campus-map');
     window.__GA__.step('predict-school-tour');
   });
-  await page.waitForFunction(() => window.events.some(message => message.type === 'game_completed'));
   const visitorCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L003'));
   assert.ok(visitorCompletion, 'independent visitor level completion emitted');
   assert.equal(visitorCompletion.phase, 'independent');
   assert.equal(visitorCompletion.tasksCorrect, 3);
   assert.equal(visitorCompletion.tasksIndependentCorrect, 3);
+  assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'L003 completes a level but not the 180-level game');
+  await restoredFrame.evaluate(() => {
+    window.__ctx.game.audio.setMuted(false);
+    window.__GA__.step('start-listening-main-topic');
+    window.__GA__.step('play-school-announcement');
+    window.__ctx.lessonAnnouncementAudio.pause();
+    window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended'));
+    window.__GA__.step('pick-topic-assembly');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed' && message.payload.levelId === 'G06-04-01-L004'));
+  const topicCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L004'));
+  assert.equal(topicCompletion.tasksIndependentCorrect, 0, 'whole-item topic model is not independent mastery');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('start-guided-listening-details');
+    window.__GA__.step('play-details-announcement');
+    window.__ctx.lessonAnnouncementAudio.pause();
+    window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended'));
+    window.__GA__.step('pick-time-nine');
+    window.__GA__.step('pick-place-main-hall');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed' && message.payload.levelId === 'G06-04-01-L005'));
+  const detailsCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L005'));
+  assert.equal(detailsCompletion.phase, 'guided');
+  assert.equal(detailsCompletion.tasksIndependentCorrect, 0, 'guided detail practice is not independent transfer');
+  assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'partial level sequence never marks the whole game complete');
+  await page.evaluate(() => { window.events.length = 0; document.querySelector('iframe').src = '/game/?q=low&direct-level=1'; });
+  const directFrame = await page.waitForFrame(candidate => candidate.url().includes('direct-level=1'));
+  await directFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
+  await sendInit(2, null, false, 'G06-04-01-L004');
+  await directFrame.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-ready' && window.__ctx.lessonLocation === 'classroom', {timeout: 10000});
+  const directStart = await page.evaluate(() => window.events.filter(message => message.type === 'level_started').map(message => message.payload));
+  assert.ok(directStart.some(message => message.levelId === 'G06-04-01-L004'), `direct Academy level start: ${JSON.stringify(directStart)}`);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before game completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, gameCompleted: true, restoreEvents, errors}));
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, topicCompletion, detailsCompletion, directStart, gameCompleted: false, restoreEvents, errors}));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

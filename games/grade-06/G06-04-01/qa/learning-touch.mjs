@@ -1,5 +1,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(new URL('../source/package.json', import.meta.url));
 const puppeteer = require('puppeteer-core');
@@ -74,7 +76,7 @@ try {
   await (await page.$('[data-ga-action="start-visitor-prediction"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-clues');
   assert.deepEqual(await page.evaluate(() => ({location:window.__ctx.lessonLocation, visible:window.__ctx.visitorRoot.visible, sound:typeof window.__ctx.game.audio.schoolBell})), {location:'visitor',visible:true,sound:'function'}, 'new visitor scene and requested audio clue load');
-  await page.screenshot({path: new URL('./visitor-scene-1400x876.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')});
+  await page.screenshot({path: join(tmpdir(), `mda-visitor-scene-${process.pid}.png`)});
   await (await page.$('[data-ga-action="hear-school-bell"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().visitorBellHeard);
   await (await page.$('[data-ga-action="select-visitor-flag"]')).tap();
@@ -85,10 +87,41 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-predict');
   await (await page.$('[data-ga-action="predict-school-tour"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-complete');
-  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L003');
-  assert.equal(await page.evaluate(() => window.__GA__.status()), 'won');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'a partial route does not mark the 180-level game complete');
+  await (await page.$('[data-ga-action="start-listening-main-topic"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-ready' && window.__ctx.lessonLocation === 'classroom');
+  await (await page.$('[data-ga-action="play-school-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-playing');
+  await page.waitForFunction(() => window.__ctx.lessonAnnouncementAudio.readyState >= 2, {timeout: 10000});
+  const announcement = await page.evaluate(() => ({source: new URL(window.__ctx.lessonAnnouncementAudio.src).pathname, duration: window.__ctx.lessonAnnouncementAudio.duration}));
+  assert.match(announcement.source, /school-assembly-announcement\.wav$/);
+  assert.ok(announcement.duration >= 8 && announcement.duration <= 10, `original announcement duration: ${announcement.duration}`);
+  await page.evaluate(() => { window.__ctx.lessonAnnouncementAudio.pause(); window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-answer');
+  await page.screenshot({path: join(tmpdir(), 'mda-listening-topic-qa.png')});
+  await (await page.$('[data-ga-action="pick-topic-library"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /asıl etkinliğini bul/i, 'wrong topic feedback distinguishes topic from a detail');
+  await (await page.$('[data-ga-action="pick-topic-assembly"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-complete');
+  await (await page.$('[data-ga-action="start-guided-listening-details"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-ready');
+  await (await page.$('[data-ga-action="play-details-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-playing');
+  await page.waitForFunction(() => window.__ctx.lessonAnnouncementAudio.readyState >= 2, {timeout: 10000});
+  await page.evaluate(() => { window.__ctx.lessonAnnouncementAudio.pause(); window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-time');
+  await (await page.$('[data-ga-action="pick-time-eight"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  await (await page.$('[data-ga-action="pick-time-nine"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-place');
+  await (await page.$('[data-ga-action="pick-place-library"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  await (await page.$('[data-ga-action="pick-place-main-hall"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
+  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L005');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues'], device: 'Chromium touch emulation; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
+  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues', 'L004 whole announcement topic', 'L005 guided replay for time and place details'], announcement, device: 'Chromium touch emulation; audio playback timeline and state simulated; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
 } finally {
   await browser.close();
 }
