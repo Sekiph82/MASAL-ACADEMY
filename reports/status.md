@@ -6,7 +6,8 @@
 - 180 satırlı aday plan yeniden üretildi. Yapısal denetim: 46/46 resmi çıktı kodu, 166/166 süreç bileşeni, 10 öğretmen sınav konusu sıralı, ayrı 20 MEB yuvası boş, tam tekrar denetiminde 0 yinelenen öğrenci eylemi ve 0 yinelenen bağımsız uygulama. Okul yaşamı ve sınıf yaşamı dinleme hazırlığı görevleri farklı görsel eylemlere ayrıldı. Bu otomatik denetim semantik özgünlük veya uzman doğruluğu kanıtlamaz; tüm satırlar inceleme gerektirir.
 - Çıktı-süreç eşlemesi de denetleniyor: resmî çıktının bileşen kodu başka bir çıktının seviyesine yazılırsa doğrulayıcı hata verir. ENG.6.1.L1 için üç plan satırı a/b, c ve d bileşenlerini sırayla kapsıyor.
 - Yerel Chromium/SwiftShader kontrolleri PASS: source build, plan build/validate, `qa/first-action.mjs`, `qa/learning-touch.mjs`, `qa/learning-mouse.mjs`, `qa/academy-bridge.mjs`, `qa/tablet-smoke.mjs`. Touch emülasyonu sahne sürüklemesinin yaw/pitch değiştirdiğini ve yön/hareket düğmelerini doğrular; SM-X810 fiziksel test değildir. `learning-touch` kamera staging kullanır; normal navigasyon kanıtı olarak sayılmaz.
-- Açık kapılar: 0/20 yeniden kullanım hakkı doğrulanmış MEB sorusu; öğretmen/dil uzmanı ve gerçek öğrenci incelemesi yok; SM-X810 kabulü yok; G0–G7 tamam değil. Önceden yayınlanan manuel inceleme preview'ı bu L001 checkpoint'i içermiyor.
+- Önizleme `npx wrangler deploy` ile Worker `era-academy` sürümü `b5a4bd17-9dce-4a9e-a612-42c132e06a2f` olarak güncellendi. Canlı katalog 200 ve L001→G6-ING-1 eşlemesini gösteriyor; oyun HTML/bundle 200; `qa/first-action.mjs` canlı URL'de PASS. Bu manuel inceleme önizlemesidir.
+- Açık kapılar: 0/20 yeniden kullanım hakkı doğrulanmış MEB sorusu; öğretmen/dil uzmanı ve gerçek öğrenci incelemesi yok; SM-X810 kabulü yok; G0–G7 tamam değil.
 - Devam: resmi süreç bileşeniyle satır satır plan denetimi ve gerçek oynanabilir görevlerin geliştirilmesi; eksik hak/cihaz/insan doğrulamasını açık tut.
 
 ## 2026-12-28 — My Daily Adventure tam seviye taslak planı
