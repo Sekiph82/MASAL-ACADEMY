@@ -15,14 +15,22 @@ try {
   await page.waitForFunction(() => window.__APP_READY__, {timeout: 120000});
   await page.waitForSelector('[data-touch-action="KeyW"]', {visible: true});
   const before = await page.evaluate(() => ({x: window.__ctx.controls.state.pos.x, z: window.__ctx.controls.state.pos.z, yaw: window.__ctx.controls.state.yaw}));
+  const canvas = await page.$('#app');
+  const canvasBox = await canvas.boundingBox();
+  const cdp = await page.createCDPSession();
+  await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:canvasBox.x+canvasBox.width*.62,y:canvasBox.y+canvasBox.height*.5}]});
+  await cdp.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:canvasBox.x+canvasBox.width*.70,y:canvasBox.y+canvasBox.height*.43}]});
+  await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+  const dragLook = await page.evaluate(() => ({yaw: window.__ctx.controls.state.yaw, pitch: window.__ctx.controls.state.pitch}));
+  assert.notEqual(dragLook.yaw, before.yaw, 'canvas swipe turns the view');
+  assert.notEqual(dragLook.pitch, -0.05, 'canvas swipe tilts the view');
   const rotate = await page.$('[data-touch-action="look-left"]');
   await rotate.tap();
   const turn = await page.evaluate(() => window.__ctx.controls.state.yaw);
-  assert.ok(turn > before.yaw, 'touch rotates camera');
+  assert.ok(turn > dragLook.yaw, 'touch rotate button still works after drag-look');
   const button = await page.$('[data-touch-action="KeyW"]');
   const box = await button.boundingBox();
   assert.ok(box.width >= 48 && box.height >= 48, 'touch target');
-  const cdp = await page.createCDPSession();
   await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: box.x + box.width/2, y: box.y + box.height/2}]});
   await new Promise(r => setTimeout(r, 2000));
   await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
@@ -32,5 +40,5 @@ try {
   assert.ok(!after.keys.includes('KeyW'), 'release clears movement');
   assert.deepEqual(errors, []);
   await page.screenshot({path: new URL('./tablet-touch-1400x876.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')});
-  console.log(JSON.stringify({pass: true, device: 'Chromium touch emulation, SwiftShader', viewport: '1400x876 DPR 1', before, turn, after, errors}));
+  console.log(JSON.stringify({pass: true, device: 'Chromium touch emulation, SwiftShader', viewport: '1400x876 DPR 1', before, dragLook, turn, after, errors}));
 } finally { await browser.close(); }

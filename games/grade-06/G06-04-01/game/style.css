@@ -391,6 +391,9 @@ body.nohud .hud { display: none !important; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
 
+/* Keep the previous-run summary out of the active lesson area. */
+html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; }
+
 .keygrid {
   margin-top: clamp(16px, 2.6vh, 28px);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.42em 0.55em;
@@ -500,4 +503,6 @@ body.nohud #ui { display: none !important; }
 .era-touch[hidden] { display: none; }
 .era-touch button { width: 58px; height: 58px; border: 2px solid #9c86b5; border-radius: 18px; background: #fffaf0ed; box-shadow: 0 4px 0 #7c6785; color: #47375d; font: 700 25px system-ui; touch-action: none; }
 .era-touch button[aria-pressed=true] { background: #cfb9e9; transform: translateY(2px); }
+.era-touch-hint { flex: 0 0 100%; text-align: center; color: #fff; text-shadow: 0 2px 4px #10213a; font-size: 13px; font-weight: 700; pointer-events: none; }
+@media (pointer: coarse) { #app { touch-action: none; } }
 .sound-toggle { min-width: 52px; min-height: 52px; }

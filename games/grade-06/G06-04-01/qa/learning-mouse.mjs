@@ -21,6 +21,14 @@ try {
   await page.click('[data-action="start"]');
   await page.waitForFunction(() => window.__ctx.game.state.started && !!document.pointerLockElement);
   assert.equal(await page.$eval('#boot .boot-logo', image => image.getAttribute('src')), 'assets/era/logo-era.webp');
+  await page.evaluate(() => {
+    const history = document.createElement('aside');
+    history.dataset.gaRunHistory = '';
+    history.textContent = 'Last five games';
+    document.body.append(history);
+  });
+  await page.waitForFunction(() => window.__ctx.game.state.started && document.querySelector('[data-ga-run-history]')?.hidden);
+  assert.equal(await page.$eval('[data-ga-run-history]', el => getComputedStyle(el).display), 'none', 'history does not cover active lesson');
 
   await page.evaluate(() => window.__GA__.step('use-light-switch'));
   await page.waitForFunction(() => window.__GA__.state().stage === 'name-switch' && !document.pointerLockElement);

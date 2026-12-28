@@ -223,3 +223,4 @@
 ## 2026-12-28 — My Daily Adventure continuation
 - Extended `teacher-speaking-topics-levels.json` so all 20 proposed main/repair rows carry the corresponding exact user-provided exam prompt and source label. Structural check confirmed 20 rows, all 14 required matrix fields, ten distinct prompt strings, and resolving repair links. This is design evidence only; playable and accepted counts remain 0.
 - Commits `94e548e` and `acd23c1` are pushed to `origin/my-daily-adventure`. Continue with official outcome/process alignment and implementation of distinct classroom/school interactions; do not treat the topic rows as playable levels or as MEB questions.
+- Tablet look correction: added touch-drag camera look on the 3D canvas, a visible “Sahneyi sürükle: etrafa bak” hint, and explicit first-task E/tablet-use directions. Local build, mouse question test, and Chromium touch smoke passed; canvas swipe changed yaw and pitch. No physical Tab S9+ claim.

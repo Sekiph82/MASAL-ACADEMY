@@ -22,6 +22,8 @@ export function installLearning(ctx, academy) {
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    const runHistory = document.querySelector('[data-ga-run-history]');
+    if (runHistory) runHistory.hidden = !ui.completeOpen;
   });
 
   function addAction(label, id, onClick) {
@@ -45,7 +47,7 @@ export function installLearning(ctx, academy) {
     }
     actions.replaceChildren();
     if (state.stage === 'find-switch') {
-      text.textContent = 'Işık anahtarı “light switch” demektir. Örnek: “This is a light switch.” (Bu bir ışık anahtarıdır.) Kapının yanındaki anahtarı bulup kullan.';
+      text.textContent = 'Işık anahtarı “light switch” demektir. Örnek: “This is a light switch.” (Bu bir ışık anahtarıdır.) Ekranın altındaki “Ceiling light” hedefi görünürken E’ye bas; tablette “Nesneyi kullan” düğmesine dokun. Sonra soru açılacak.';
       const useControl = document.querySelector('[data-touch-action="use"]');
       if (useControl) useControl.dataset.gaAction = 'use-light-switch';
       return;
