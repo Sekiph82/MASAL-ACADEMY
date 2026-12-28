@@ -391,6 +391,10 @@ body.nohud .hud { display: none !important; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
 
+/* The generic Game-Anything run history is useful after a run, but overlaps
+   the first lesson card when its last-five-games list is restored mid-play. */
+html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; }
+
 .keygrid {
   margin-top: clamp(16px, 2.6vh, 28px);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.42em 0.55em;
