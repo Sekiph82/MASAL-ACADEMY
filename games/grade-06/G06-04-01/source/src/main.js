@@ -9,6 +9,7 @@ import { setupLighting } from './world/lighting.js';
 import { buildFurniture } from './world/furniture.js';
 import { buildDecor } from './world/decor.js';
 import { buildClassroom } from './world/classroom.js';
+import { buildVisitorHall } from './world/visitor-hall.js';
 import { createControls } from './core/controls.js';
 import { createGame } from './game/game.js';
 import { configureRenderer } from '../../game/era-graphics.js';
@@ -78,8 +79,12 @@ const homeColliders = ctx.colliders.slice();
 ctx.colliders.length = 0;
 const classroomRoot = buildClassroom(ctx);
 const classroomColliders = ctx.colliders.slice();
+ctx.colliders.length = 0;
+const visitorRoot = buildVisitorHall(ctx);
+const visitorColliders = ctx.colliders.slice();
 ctx.colliders.splice(0, ctx.colliders.length, ...homeColliders);
 classroomRoot.visible = false;
+visitorRoot.visible = false;
 ctx.lessonLocation = 'home';
 
 // quick soft contact shadows for grounding (builders can add their own)
@@ -87,20 +92,23 @@ ctx.lessonLocation = 'home';
 const controls = createControls(ctx);
 ctx.controls = controls;
 ctx.setLessonLocation = (location) => {
-  const next = location === 'classroom' ? 'classroom' : 'home';
+  const next = ['classroom', 'visitor'].includes(location) ? location : 'home';
   if (ctx.lessonLocation === next) return;
   ctx.lessonLocation = next;
   const inClassroom = next === 'classroom';
-  for (const root of homeRoots) root.visible = !inClassroom;
+  const inVisitorHall = next === 'visitor';
+  for (const root of homeRoots) root.visible = next === 'home';
   classroomRoot.visible = inClassroom;
-  ctx.colliders.splice(0, ctx.colliders.length, ...(inClassroom ? classroomColliders : homeColliders));
-  if (inClassroom) {
+  visitorRoot.visible = inVisitorHall;
+  ctx.colliders.splice(0, ctx.colliders.length, ...(inClassroom ? classroomColliders : inVisitorHall ? visitorColliders : homeColliders));
+  if (inClassroom || inVisitorHall) {
     ctx.setLamp('desk', false);
-    controls.state.pos.set(0, 0, 1.55);
-    controls.lookAt(new THREE.Vector3(0, 1.0, -0.20));
+    controls.state.pos.set(0, 0, inClassroom ? 1.55 : 1.62);
+    controls.lookAt(inClassroom ? new THREE.Vector3(0, 1.0, -0.20) : new THREE.Vector3(0, 1.45, -1.82));
   }
 };
 ctx.classroomRoot = classroomRoot;
+ctx.visitorRoot = visitorRoot;
 ctx.homeRoots = homeRoots;
 const game = createGame(ctx);
 ctx.game = game;

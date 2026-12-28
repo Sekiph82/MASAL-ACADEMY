@@ -96,3 +96,12 @@ This section supersedes earlier counts and prototype-only notes above: L001 and 
 - PASS: source build, full-plan validator, Academy bridge, learning touch (both levels), learning mouse, tablet smoke (swipe-look, turn buttons, movement, release), first action/bedside regression, desktop file entry, Academy production build, and both local Academy route aliases with pointer lock. All browser checks are Chromium/SwiftShader and touch emulation.
 - Current plan count: 180 draft candidates, 46/46 official outcomes and 166/166 process components structurally represented; 2 implemented, 0 accepted. Every candidate remains review-required. 0/20 MEB question rights; no physical SM-X810, student, or teacher acceptance; G0–G7 and full game remain open.
 - Deployed follow-up preview Worker `13da9601-a1d1-48c1-a160-8eeaed439310`. Live catalog lists both levels; remote game bundle SHA-256 matches local (`e70cfeae…fab92ee5`). Both Academy aliases acquire pointer lock in Chromium; live direct first-action passes with bedside lamp not advancing and desk lamp advancing; live two-level classroom touch flow also passes.
+
+## 2026-12-28 — L003 independent audio-visual visitor prediction
+
+- Added L003 for ENG.6.1.L1.d in a separate school entrance scene: learner requests a synthetic school bell sound, chooses visitor badge and campus map among unrelated clues, and predicts a school tour without a hint or spoken response.
+- The learning bridge distinguishes model, guided and independent phases. L003 emits 3/3 independent tasks only after evidence selection and prediction; `game_completed` is deferred until L003. Added silent migration of saved v3 snapshots into v4.
+- Changed visitor-scene lighting after inspecting the first screenshot; current map, badge and bell are readable in `qa/visitor-scene-1400x876.png`.
+- Local PASS: source build; full-level planner and validator; bridge including v3 restore; full L001–L003 touch flow; mouse answer; tablet swipe/look/move/release; first-action bedside-lamp regression; Academy production build and both route aliases with pointer lock.
+- Deployed Worker `605c3008-9ee2-47e6-94db-4787dcfb637e`. Live PASS: title slug and ID aliases with pointer lock; live three-level touch flow; catalog has L001–L003; remote bundle SHA-256 matches local (`1df76d43…3b13b6`). Chromium emulation only.
+- Status remains 3 implemented / 0 accepted of 180 review-required candidate rows. Rights-verified MEB questions 0/20; physical SM-X810, student/teacher acceptance and G0–G7 gates remain unverified.

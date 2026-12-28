@@ -47,8 +47,9 @@ export function installLearning(ctx, academy) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const inClassroom = state.stage.startsWith('classroom-');
-    ctx.setLessonLocation?.(inClassroom ? 'classroom' : 'home');
-    ctx.lessonAnswerOpen = state.stage === 'match-event' || state.stage === 'match-evidence' || state.stage === 'classroom-clues' || state.stage === 'classroom-predict';
+    const inVisitorHall = state.stage.startsWith('visitor-');
+    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom ? 'classroom' : 'home');
+    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict'].includes(state.stage);
     if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
     choices.replaceChildren();
 
@@ -133,8 +134,45 @@ export function installLearning(ctx, academy) {
       return;
     }
 
-    model.innerHTML = '<span class="lesson-model-icon">🎉</span><span>İki karşılıklı sıra ve soru kartları, “ask and answer in pairs” tahminini destekledi.</span>';
-    prompt.textContent = 'Tahminin görsel ipuçlarıyla eşleşti. Bu, rehberli bir uygulamadır; tek başına ustalık kanıtı değildir.';
+    if (state.stage === 'classroom-complete') {
+      model.innerHTML = '<span class="lesson-model-icon">🎉</span><span>İki karşılıklı sıra ve soru kartları, “ask and answer in pairs” tahminini destekledi.</span>';
+      prompt.textContent = 'Tahminin görsel ipuçlarıyla eşleşti. Okul girişinde şimdi yeni bir görevi tek başına dene.';
+      addAction('Start the visitor guide challenge', 'start-visitor-prediction');
+      return;
+    }
+
+    if (state.stage === 'visitor-clues') {
+      model.innerHTML = '<span class="lesson-model-icon">🔔 + 🗺️ + 🪪</span><span>Yeni okul girişi: zil sesi, ziyaretçi kartı ve yerleşke haritası. Önce dinle, sonra kanıtları kendin seç.</span>';
+      prompt.textContent = state.visitorBellHeard
+        ? state.visitorMistakes
+          ? 'Bayrak tören ipucu, yemek tepsisi öğün molası ipucudur. Ziyaretçi kartı ve okul haritasını birlikte bul.'
+          : 'Zil sesini duydun. Ziyaretçiye okulda yardım edileceğini gösteren iki kanıtı seç.'
+        : 'Sahne çevresindeki ses ve görüntü ipuçlarını incele. Zil sesini dinlemek için düğmeye dokun.';
+      for (const action of legalActions) {
+        if (action.id === 'hear-school-bell') addAction('🔔 Hear the school bell', action.id);
+        if (action.id === 'select-visitor-badge') addAction('🪪 Visitor badge', action.id);
+        if (action.id === 'select-campus-map') addAction('🗺️ School map', action.id);
+        if (action.id === 'select-visitor-flag') addAction('🏳️ Celebration flag', action.id);
+        if (action.id === 'select-visitor-lunch') addAction('🍽️ Lunch tray', action.id);
+      }
+      return;
+    }
+
+    if (state.stage === 'visitor-predict') {
+      model.innerHTML = '<span class="lesson-model-icon">🔔 + 🪪 + 🗺️</span><span>School bell, visitor badge and a map point to a visitor arriving during the school day.</span>';
+      prompt.textContent = state.visitorMistakes
+        ? 'Kanıtları yeniden karşılaştır: ziyaretçi kartı ve harita, okulda yön bulmaya yardım edilmesini gösteriyor.'
+        : 'İpuçlarını kullanarak içerik başlamadan önce yeni öğrencinin sıradaki okul deneyimini tahmin et.';
+      for (const action of legalActions) {
+        if (action.id === 'predict-school-tour') addAction('🗺️ A student shows the visitor around school', action.id);
+        if (action.id === 'predict-visitor-assembly') addAction('🏫 The visitor joins an assembly', action.id);
+        if (action.id === 'predict-visitor-lunch') addAction('🍽️ The visitor joins the lunch line', action.id);
+      }
+      return;
+    }
+
+    model.innerHTML = '<span class="lesson-model-icon">✅ 🔔 🪪 🗺️</span><span>The new visitor context matched the school-bell, visitor-badge and map clues.</span>';
+    prompt.textContent = 'Bağımsız tahmin ve kanıt seçimi tamamlandı. Cevap iki uygun ipucuyla destekleniyor.';
   }
 
   const originalOnUse = deskLamp.onUse;

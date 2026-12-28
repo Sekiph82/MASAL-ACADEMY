@@ -189,6 +189,28 @@ Object.assign(classroomPrediction, {
   design_signature: 'ENG.6.1.L1.|guided|classroom|class leader pair survey|L1',
 });
 
+// L003 is an unseen visitor-guide transfer task using both an original bell cue and entrance visuals.
+const visitorPrediction = levels.find((row) => row.level_id === 'G06-04-01-L003');
+Object.assign(visitorPrediction, {
+  section: 'School Life / Listening preparation / Independent new context / visitor guide at the school entrance',
+  knowledge: 'School routines and welcoming a visitor; use an audio bell cue together with visitor and map visuals before the announcement begins.',
+  skill: 'Independently combine surrounding audio and visual evidence to predict a likely school visitor action in a new context.',
+  game_mechanic: 'Enter a distinct 3D school entrance. On request, listen to a short school-bell sound; inspect a visitor badge and campus map among unrelated celebration and lunch clues; select the two supporting clues and make an unseen prediction without hints.',
+  student_action: 'Without a hint, listen to the school bell, select the visitor badge and campus map, then predict that a student will show the visitor around school.',
+  correct_answer_or_rubric: 'Pass only after the learner requests the sound cue, independently selects both the visitor badge and campus map, then predicts a school tour. A guess without both relevant visual clues does not pass.',
+  error_code: 'E_ENG_6_1_L1_3',
+  remediation_level_id: 'G06-04-01-L003-R',
+  remediation: {
+    id: 'G06-04-01-L003-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner predicts from the bell alone or selects celebration/lunch evidence instead of visitor evidence.',
+    repair_action: 'Present a fresh entrance scene; contrast one audio cue with visitor, map, celebration and lunch visuals, then ask the learner to select a supported prediction.',
+    retry_rule: 'The repair is scaffolded and cannot award independent mastery; use another unseen visitor scene for later independent evidence.',
+  },
+  independent_application: 'In a different school-area visitor scene, combine a new sound cue with unseen entrance/wayfinding evidence, select the two supporting clues and predict the visitor’s next action without a hint or spoken response.',
+  design_signature: 'ENG.6.1.L1.|independent_transfer|school entrance|visitor guide with bell and map|L1',
+});
+
 const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
 if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
 const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
@@ -342,7 +364,7 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 2,
+  implemented_primary_level_count: 3,
   accepted_primary_level_count: 0,
   teacher_approved_count: 0,
   student_validated_count: 0,
@@ -353,7 +375,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task; implementation counts require playable task-specific routes and accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
+    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',

@@ -2,7 +2,7 @@
   "id": "G06-04-01",
   "title": "My Daily Adventure",
   "tagline": "Okul ipuçlarını keşfet ve bildiklerinle eşleştir.",
-  "knowledgeGoal": "Connect familiar school-life knowledge to clues, then make a guided classroom prediction; no spoken response or recording is required.",
+  "knowledgeGoal": "Connect school-life clues, make a guided classroom prediction, then independently combine an audio bell cue with visitor-guide visuals; no spoken response or recording is required.",
   "genre": "first-person room exploration",
   "minutes": 4,
   "entry": "game/index.html",
@@ -16,17 +16,19 @@
       "about": ["okul yaşamı", "sınıf etkinliği", "görsel ipuçları"],
       "goal": ["önceki okul bilgini görsel ipuçlarıyla bağla"],
       "firstAction": ["E to use the desk lamp, or tap the tablet's Use button"],
-      "confirmed": ["okul etkinliği bağlamını ve sınıfta yapılacak etkinliği görsel ipuçlarıyla tahmin et"],
-      "nextAction": ["önce okul toplantısı örneğini tamamla, sonra sınıf tahmini için iki ipucunu seç"]
+      "confirmed": ["okul etkinliği bağlamını, sınıf tahminini ve yeni ziyaretçi sahnesindeki ses-görsel kanıtları birleştir"],
+      "nextAction": ["önce okul toplantısı örneğini tamamla, sonra sınıf ve ziyaretçi görevlerinde kanıtları kendin seç"]
     }
   },
   "levels": [
     {"id": "G06-04-01-L001", "title": "Connect school clues", "phase": "model", "outcomeIds": ["ENG.6.1.L1."]},
-    {"id": "G06-04-01-L002", "title": "Predict a classroom activity", "phase": "guided", "outcomeIds": ["ENG.6.1.L1."]}
+    {"id": "G06-04-01-L002", "title": "Predict a classroom activity", "phase": "guided", "outcomeIds": ["ENG.6.1.L1."]},
+    {"id": "G06-04-01-L003", "title": "Predict a visitor's next step", "phase": "independent_transfer", "outcomeIds": ["ENG.6.1.L1."]}
   ],
   "anim": {"cases": [
     {"id": "school-clue-match", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly"], "action": "choose-flag-evidence"},
-    {"id": "classroom-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards"], "action": "predict-pair-survey"}
+    {"id": "classroom-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards"], "action": "predict-pair-survey"},
+    {"id": "visitor-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map"], "action": "predict-school-tour"}
   ]},
   "art": {"line": "in_progress", "staging": {"cases": [{"id": "era-room-school-clues", "actor": "student", "seed": 1, "prefix": [], "action": "use-desk-lamp"}]}},
   "life": {"cast": "solo"},

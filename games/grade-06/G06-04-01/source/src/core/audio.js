@@ -338,6 +338,14 @@ export function createAudio() {
     tone({ t0: 0.28, freq: hz(36), dur: 1.1, gain: 0.03, type: 'triangle' });
   }
 
+  function schoolBell() {
+    if (!ac || muted) return;
+    // A short synthetic school-bell strike: two inharmonic partials with a slow ring-out.
+    tone({ t0: 0, freq: 880, dur: 0.95, gain: 0.065, type: 'sine', harmonic: 2, attack: 0.006 });
+    tone({ t0: 0.012, freq: 1174, dur: 0.82, gain: 0.035, type: 'triangle', harmonic: 2, attack: 0.008 });
+    tone({ t0: 0.035, freq: 1760, dur: 0.60, gain: 0.018, type: 'sine', harmonic: 2, attack: 0.004 });
+  }
+
   function pickup() {
     if (!ac || muted) return;
     // bright little sparkle run + airy shimmer
@@ -408,7 +416,7 @@ export function createAudio() {
       try { ac?.close(); } catch { /* noop */ }
       started = false; ac = null;
     },
-    click, footstep, cloth, chime, pickup, sparkle, toggle, completion, confirm, whoosh,
+    click, footstep, cloth, chime, schoolBell, pickup, sparkle, toggle, completion, confirm, whoosh,
     setMuted,
     setVolume,
     setAmbient,

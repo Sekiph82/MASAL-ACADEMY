@@ -70,10 +70,25 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-predict');
   await (await page.$('[data-ga-action="predict-pair-survey"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-complete');
-  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L002');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'guided practice is not the final independent check');
+  await (await page.$('[data-ga-action="start-visitor-prediction"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-clues');
+  assert.deepEqual(await page.evaluate(() => ({location:window.__ctx.lessonLocation, visible:window.__ctx.visitorRoot.visible, sound:typeof window.__ctx.game.audio.schoolBell})), {location:'visitor',visible:true,sound:'function'}, 'new visitor scene and requested audio clue load');
+  await page.screenshot({path: new URL('./visitor-scene-1400x876.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')});
+  await (await page.$('[data-ga-action="hear-school-bell"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().visitorBellHeard);
+  await (await page.$('[data-ga-action="select-visitor-flag"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().visitorMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /Bayrak tören ipucu.*yemek tepsisi öğün molası/is);
+  await (await page.$('[data-ga-action="select-visitor-badge"]')).tap();
+  await (await page.$('[data-ga-action="select-campus-map"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-predict');
+  await (await page.$('[data-ga-action="predict-school-tour"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-complete');
+  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L003');
   assert.equal(await page.evaluate(() => window.__GA__.status()), 'won');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom clue pair → guided prediction'], device: 'Chromium touch emulation; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
+  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues'], device: 'Chromium touch emulation; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
 } finally {
   await browser.close();
 }

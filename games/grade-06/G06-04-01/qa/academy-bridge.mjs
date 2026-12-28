@@ -70,7 +70,11 @@ try {
   });
   const restoredFrame = await page.waitForFrame(candidate => candidate.url().includes('restore=1'));
   await restoredFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
-  await sendInit.call(null, 1, savedSnapshot, false);
+  const savedV3Snapshot = {...savedSnapshot, lessonVersion: 3};
+  delete savedV3Snapshot.visitorClues;
+  delete savedV3Snapshot.visitorMistakes;
+  delete savedV3Snapshot.visitorBellHeard;
+  await sendInit.call(null, 1, savedV3Snapshot, false);
   await restoredFrame.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 10000});
   await new Promise(resolve => setTimeout(resolve, 350));
   const restoreEvents = await page.evaluate(() => window.events.map(message => message.type));
@@ -92,15 +96,29 @@ try {
     window.__GA__.step('select-question-cards');
     window.__GA__.step('predict-pair-survey');
   });
-  await page.waitForFunction(() => window.events.some(message => message.type === 'game_completed'));
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed' && message.payload.levelId === 'G06-04-01-L002'));
   const levelCompletions = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload));
   const classroomCompletion = levelCompletions.find(message => message.levelId === 'G06-04-01-L002');
   assert.ok(classroomCompletion, `guided classroom completion emitted: ${JSON.stringify(levelCompletions)}`);
   assert.equal(classroomCompletion.phase, 'guided');
   assert.equal(classroomCompletion.tasksCorrect, 3);
   assert.equal(classroomCompletion.tasksIndependentCorrect, 0, 'guided work does not claim independent mastery');
+  assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'L002 does not finish before independent transfer');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('start-visitor-prediction');
+    window.__GA__.step('hear-school-bell');
+    window.__GA__.step('select-visitor-badge');
+    window.__GA__.step('select-campus-map');
+    window.__GA__.step('predict-school-tour');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'game_completed'));
+  const visitorCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L003'));
+  assert.ok(visitorCompletion, 'independent visitor level completion emitted');
+  assert.equal(visitorCompletion.phase, 'independent');
+  assert.equal(visitorCompletion.tasksCorrect, 3);
+  assert.equal(visitorCompletion.tasksIndependentCorrect, 3);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted after lesson action', restore: 'silent and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, gameCompleted: true, restoreEvents, errors}));
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before game completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, gameCompleted: true, restoreEvents, errors}));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

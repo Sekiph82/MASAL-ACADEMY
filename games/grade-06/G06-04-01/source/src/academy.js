@@ -2,9 +2,12 @@ export const LEVEL_ID = 'G06-04-01-L001';
 export const TASK_ID = 'G06-04-01-L001-connect-school-clues';
 export const CLASSROOM_LEVEL_ID = 'G06-04-01-L002';
 export const CLASSROOM_TASK_ID = 'G06-04-01-L002-predict-classroom-activity';
+export const VISITOR_LEVEL_ID = 'G06-04-01-L003';
+export const VISITOR_TASK_ID = 'G06-04-01-L003-predict-visitor-guide';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
+  visitorClue: 'E_VISITOR_GUIDE_CLUE', visitorPrediction: 'E_ENG_6_1_L1_3',
 });
 
 export const ACTION = Object.freeze({
@@ -25,19 +28,29 @@ export const ACTION = Object.freeze({
   PREDICT_LIBRARY: 'predict-quiet-reading',
   PREDICT_ASSEMBLY: 'predict-assembly',
   CLASSROOM_HINT: 'show-classroom-clue-hint',
+  START_VISITOR: 'start-visitor-prediction',
+  HEAR_BELL: 'hear-school-bell',
+  VISITOR_BADGE: 'select-visitor-badge',
+  CAMPUS_MAP: 'select-campus-map',
+  VISITOR_FLAG: 'select-visitor-flag',
+  VISITOR_LUNCH: 'select-visitor-lunch',
+  PREDICT_TOUR: 'predict-school-tour',
+  PREDICT_VISITOR_ASSEMBLY: 'predict-visitor-assembly',
+  PREDICT_VISITOR_LUNCH: 'predict-visitor-lunch',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
-const SNAPSHOT_VERSION = 3;
+const SNAPSHOT_VERSION = 4;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete'];
-const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes'];
-const LEGACY_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes'].includes(key));
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete'];
+const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard'];
+const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard'].includes(key));
+const V3_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['visitorClues', 'visitorMistakes', 'visitorBellHeard'].includes(key));
 
 export const rules = Object.freeze({
   init() {
-    return { lessonVersion: SNAPSHOT_VERSION, stage: 'find-lamp', mistakes: 0, classroomMistakes: 0, hintShown: false, supportUsed: false, predictionClues: [] };
+    return { lessonVersion: SNAPSHOT_VERSION, stage: 'find-lamp', mistakes: 0, classroomMistakes: 0, visitorMistakes: 0, visitorBellHeard: false, hintShown: false, supportUsed: false, predictionClues: [], visitorClues: [] };
   },
   actions(state) {
     if (state.stage === 'find-lamp') return [{ id: ACTION.USE_LAMP }];
@@ -64,6 +77,16 @@ export const rules = Object.freeze({
       if (!state.hintShown) options.push({ id: ACTION.CLASSROOM_HINT });
       return options;
     }
+    if (state.stage === 'classroom-complete') return [{ id: ACTION.START_VISITOR }];
+    if (state.stage === 'visitor-clues') {
+      if (!state.visitorBellHeard) return [{ id: ACTION.HEAR_BELL }];
+      const selected = new Set(state.visitorClues);
+      return [ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.VISITOR_FLAG, ACTION.VISITOR_LUNCH]
+        .filter((id) => !selected.has(id)).map((id) => ({ id }));
+    }
+    if (state.stage === 'visitor-predict') return [
+      { id: ACTION.PREDICT_TOUR }, { id: ACTION.PREDICT_VISITOR_ASSEMBLY }, { id: ACTION.PREDICT_VISITOR_LUNCH },
+    ];
     return [];
   },
   apply(state, { id }) {
@@ -88,9 +111,21 @@ export const rules = Object.freeze({
       case ACTION.PREDICT_LIBRARY:
       case ACTION.PREDICT_ASSEMBLY: state.mistakes += 1; state.classroomMistakes += 1; break;
       case ACTION.CLASSROOM_HINT: state.hintShown = true; state.supportUsed = true; break;
+      case ACTION.START_VISITOR: state.stage = 'visitor-clues'; state.visitorBellHeard = false; state.visitorClues = []; break;
+      case ACTION.HEAR_BELL: state.visitorBellHeard = true; break;
+      case ACTION.VISITOR_BADGE:
+      case ACTION.CAMPUS_MAP:
+        state.visitorClues.push(id);
+        if (state.visitorClues.length === 2) state.stage = 'visitor-predict';
+        break;
+      case ACTION.VISITOR_FLAG:
+      case ACTION.VISITOR_LUNCH: state.mistakes += 1; state.visitorMistakes += 1; break;
+      case ACTION.PREDICT_TOUR: state.stage = 'visitor-complete'; break;
+      case ACTION.PREDICT_VISITOR_ASSEMBLY:
+      case ACTION.PREDICT_VISITOR_LUNCH: state.mistakes += 1; state.visitorMistakes += 1; break;
     }
   },
-  status: (state) => state.stage === 'classroom-complete' ? 'won' : 'playing',
+  status: (state) => state.stage === 'visitor-complete' ? 'won' : 'playing',
   progress: (state) => STAGES.indexOf(state.stage) / (STAGES.length - 1),
   phase: () => PHASE,
   tags(_state, { id }) {
@@ -104,28 +139,42 @@ function isSnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return false;
   if (Object.keys(snapshot).length !== SNAPSHOT_KEYS.length ||
       !SNAPSHOT_KEYS.every((key) => Object.hasOwn(snapshot, key))) return false;
-  const { _rng, seed, turn, log, lessonVersion, stage, mistakes, classroomMistakes, hintShown, supportUsed, predictionClues } = snapshot;
+  const { _rng, seed, turn, log, lessonVersion, stage, mistakes, classroomMistakes, visitorMistakes, visitorBellHeard, hintShown, supportUsed, predictionClues, visitorClues } = snapshot;
   const stageIndex = STAGES.indexOf(stage);
   return lessonVersion === SNAPSHOT_VERSION && stageIndex >= 0 &&
     Number.isInteger(seed) && seed > 0 && seed <= 0xffffffff && _rng === (Math.imul(seed, 2654435761) >>> 0) &&
     Array.isArray(log) && log.length === 0 && Number.isSafeInteger(turn) &&
-    Number.isSafeInteger(mistakes) && mistakes >= 0 && Number.isSafeInteger(classroomMistakes) && classroomMistakes >= 0 && typeof hintShown === 'boolean' && typeof supportUsed === 'boolean' &&
+    Number.isSafeInteger(mistakes) && mistakes >= 0 && Number.isSafeInteger(classroomMistakes) && classroomMistakes >= 0 && Number.isSafeInteger(visitorMistakes) && visitorMistakes >= 0 && typeof visitorBellHeard === 'boolean' && typeof hintShown === 'boolean' && typeof supportUsed === 'boolean' &&
     Array.isArray(predictionClues) && predictionClues.length <= 2 && new Set(predictionClues).size === predictionClues.length &&
     predictionClues.every((id) => id === ACTION.PAIR_DESKS || id === ACTION.QUESTION_CARDS) &&
+    Array.isArray(visitorClues) && visitorClues.length <= 2 && new Set(visitorClues).size === visitorClues.length &&
+    visitorClues.every((id) => id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP) &&
     (!['classroom-predict', 'classroom-complete'].includes(stage) || predictionClues.length === 2) &&
+    (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
     turn >= stageIndex + mistakes + Number(hintShown) &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
 
-function isLegacySnapshot(snapshot) {
+function isV2Snapshot(snapshot) {
   return !!snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot) &&
-    snapshot.lessonVersion === 2 && Object.keys(snapshot).length === LEGACY_SNAPSHOT_KEYS.length &&
-    LEGACY_SNAPSHOT_KEYS.every((key) => Object.hasOwn(snapshot, key)) &&
+    snapshot.lessonVersion === 2 && Object.keys(snapshot).length === V2_SNAPSHOT_KEYS.length &&
+    V2_SNAPSHOT_KEYS.every((key) => Object.hasOwn(snapshot, key)) &&
     ['find-lamp', 'match-event', 'match-evidence', 'complete'].includes(snapshot.stage) &&
     Number.isInteger(snapshot.seed) && snapshot.seed > 0 && snapshot.seed <= 0xffffffff &&
     snapshot._rng === (Math.imul(snapshot.seed, 2654435761) >>> 0) && Array.isArray(snapshot.log) && snapshot.log.length === 0 &&
     Number.isSafeInteger(snapshot.turn) && Number.isSafeInteger(snapshot.mistakes) && snapshot.mistakes >= 0 &&
     typeof snapshot.hintShown === 'boolean' && typeof snapshot.supportUsed === 'boolean';
+}
+
+function isV3Snapshot(snapshot) {
+  return !!snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot) &&
+    snapshot.lessonVersion === 3 && Object.keys(snapshot).length === V3_SNAPSHOT_KEYS.length &&
+    V3_SNAPSHOT_KEYS.every((key) => Object.hasOwn(snapshot, key)) &&
+    ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete'].includes(snapshot.stage) &&
+    Number.isInteger(snapshot.seed) && snapshot.seed > 0 && snapshot.seed <= 0xffffffff &&
+    snapshot._rng === (Math.imul(snapshot.seed, 2654435761) >>> 0) && Array.isArray(snapshot.log) && snapshot.log.length === 0 &&
+    Number.isSafeInteger(snapshot.turn) && Number.isSafeInteger(snapshot.mistakes) && snapshot.mistakes >= 0 && Number.isSafeInteger(snapshot.classroomMistakes) && snapshot.classroomMistakes >= 0 &&
+    Array.isArray(snapshot.predictionClues) && typeof snapshot.hintShown === 'boolean' && typeof snapshot.supportUsed === 'boolean';
 }
 
 /** Lesson state uses the upstream Game-Anything kernel; Cozy Room still owns scene interactions. */
@@ -179,7 +228,8 @@ export function installAcademy({
   }
 
   api.restore = (snapshot) => {
-    if (isLegacySnapshot(snapshot)) snapshot = { ...snapshot, lessonVersion: SNAPSHOT_VERSION, predictionClues: [], classroomMistakes: 0 };
+    if (isV2Snapshot(snapshot)) snapshot = { ...snapshot, lessonVersion: SNAPSHOT_VERSION, predictionClues: [], classroomMistakes: 0, visitorClues: [], visitorMistakes: 0, visitorBellHeard: false };
+    else if (isV3Snapshot(snapshot)) snapshot = { ...snapshot, lessonVersion: SNAPSHOT_VERSION, visitorClues: [], visitorMistakes: 0, visitorBellHeard: false };
     if (!isSnapshot(snapshot)) return false;
     kernelRestore(snapshot);
     return true;
@@ -188,19 +238,31 @@ export function installAcademy({
   api.step = (action) => !awaitingInit && !paused && kernelStep(action);
   api.structureWitness = () => ({
     version: 1,
-    fill: CLASSROOM_LEVEL_ID,
-    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR] }],
+    fill: VISITOR_LEVEL_ID,
+    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR, ACTION.START_VISITOR, ACTION.HEAR_BELL, ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.PREDICT_TOUR] }],
   });
 
   function beginClassroomDirect() {
     const current = api.state();
     if (current.stage === 'find-lamp') {
-      kernelRestore({ ...current, stage: 'classroom-clues', predictionClues: [] });
+      kernelRestore({ ...current, stage: 'classroom-clues', turn: Math.max(current.turn, STAGES.indexOf('classroom-clues')), predictionClues: [] });
       scheduleSave();
       scheduleRender('start-classroom-level');
     }
     ctxLocation('classroom');
     bridge.emit('level_started', { levelId: CLASSROOM_LEVEL_ID, phase: CLASSROOM_PHASE });
+    onStart();
+  }
+
+  function beginVisitorDirect() {
+    const current = api.state();
+    if (current.stage === 'find-lamp' || current.stage === 'match-event' || current.stage === 'match-evidence' || current.stage === 'complete' || current.stage.startsWith('classroom-')) {
+      kernelRestore({ ...current, stage: 'visitor-clues', turn: Math.max(current.turn, STAGES.indexOf('visitor-clues')), visitorClues: [], visitorBellHeard: false });
+      scheduleSave();
+      scheduleRender('start-visitor-level');
+    }
+    ctxLocation('visitor');
+    bridge.emit('level_started', { levelId: VISITOR_LEVEL_ID, phase: 'independent' });
     onStart();
   }
 
@@ -219,6 +281,11 @@ export function installAcademy({
         ctxLocation('classroom');
         bridge.emit('level_started', { levelId: CLASSROOM_LEVEL_ID, phase: CLASSROOM_PHASE });
       }
+      if (id === ACTION.START_VISITOR) {
+        ctxLocation('visitor');
+        bridge.emit('level_started', { levelId: VISITOR_LEVEL_ID, phase: 'independent' });
+      }
+      if (id === ACTION.HEAR_BELL) globalThis.__ctx?.game?.audio?.schoolBell?.();
       if (id === ACTION.HINT) bridge.emit('hint_used', { levelId: LEVEL_ID, taskId: TASK_ID, hintLevel: 2 });
       if (id === ACTION.CLASSROOM_HINT) bridge.emit('hint_used', { levelId: CLASSROOM_LEVEL_ID, taskId: CLASSROOM_TASK_ID, hintLevel: 1 });
       if ([ACTION.ASSEMBLY, ACTION.LIBRARY, ACTION.LUNCH, ACTION.FLAG_EVIDENCE, ACTION.BOOK_EVIDENCE, ACTION.TRAY_EVIDENCE].includes(id)) {
@@ -263,6 +330,17 @@ export function installAcademy({
         });
         if (correct) {
           bridge.emit('level_completed', { levelId: CLASSROOM_LEVEL_ID, phase: CLASSROOM_PHASE, tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+        }
+      }
+      if ([ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.VISITOR_FLAG, ACTION.VISITOR_LUNCH].includes(id)) {
+        const correct = id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP;
+        bridge.emit('attempt', { levelId: VISITOR_LEVEL_ID, taskId: VISITOR_TASK_ID, stepId: 'identify-audio-visual-visitor-clues', correct, errorCode: correct ? null : ERROR_CODES.visitorClue, hintLevel: 0, response: id });
+      }
+      if ([ACTION.PREDICT_TOUR, ACTION.PREDICT_VISITOR_ASSEMBLY, ACTION.PREDICT_VISITOR_LUNCH].includes(id)) {
+        const correct = id === ACTION.PREDICT_TOUR;
+        bridge.emit('attempt', { levelId: VISITOR_LEVEL_ID, taskId: VISITOR_TASK_ID, stepId: 'predict-before-listening-from-context', correct, errorCode: correct ? null : ERROR_CODES.visitorPrediction, hintLevel: 0, response: id });
+        if (correct) {
+          bridge.emit('level_completed', { levelId: VISITOR_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 3 });
           flushSave();
           bridge.emit('game_completed', { gameId: 'G06-04-01' });
         }
@@ -279,13 +357,16 @@ export function installAcademy({
     if (savedSnapshot !== null) api.restore(savedSnapshot);
     awaitingInit = false;
     if (api.state().stage.startsWith('classroom-')) ctxLocation('classroom');
+    else if (api.state().stage.startsWith('visitor-')) ctxLocation('visitor');
     if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
+    else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
     else if (startLevelId === LEVEL_ID) onStart();
     scheduleRender('init');
   });
   bridge.on('start', ({ levelId }) => {
     if (!awaitingInit && levelId === LEVEL_ID) onStart();
     if (!awaitingInit && levelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
+    if (!awaitingInit && levelId === VISITOR_LEVEL_ID) beginVisitorDirect();
   });
   bridge.on('pause', () => { paused = true; flushSave(); onPause(); });
   bridge.on('resume', () => { paused = false; onResume(); });
@@ -298,7 +379,7 @@ export function installAcademy({
     announceReady() {
       if (ready) return;
       ready = true;
-      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID] });
+      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID] });
     },
   };
 }
