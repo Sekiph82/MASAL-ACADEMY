@@ -11,3 +11,7 @@ Nihai rapor: 10 oyun ayrı durum, branch/commit, çalışan build, özgün level
 ## Proje içi ajan yönlendirmesi
 
 `.codex/README.md` içindeki rol ve model eşlemesini uygula. Yalnız bir oyuna odaklan. Özel ajan tanımının varlığı fiilî model yönlendirmesi kanıtı değildir; oturum kanıtını ve sorunları raporla. Model ya da özel ajan başlatılamazsa desteklenen modelle devam et, gerçek dış bağımlılığı ayrı kaydet.
+
+## Luna First model yönlendirmesi
+
+Güncel sahip tercihi önceki model atamalarının yerini alır. Yeni oturumda ana model ve varsayılan ajan `gpt-6-luna` medium, standart hızdır. Normal işler önce Luna ile yürütülür. Anlamlı farklı denemeler başarısızsa yalnız ilgili iş Luna → Terra → Sol → Astra sırasıyla yükseltilir. Aynı anda en fazla bir alt ajan kullanılır. Ayrıntı ve doğrulama durumu `.codex/README.md` içindedir. Mevcut aktif oturumun modelini yapılandırma dosyası değiştirmez. Kullanım yüzdelerini ölçmeden gerçekleşmiş gibi sunma.

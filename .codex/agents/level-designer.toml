@@ -1,6 +1,6 @@
 name = "level-designer"
 description = "Design and implement distinct playable educational levels with concrete learning steps, feedback, and independent transfer."
-model = "gpt-6.1-terra"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Design and implement distinct playable educational levels with concrete learning steps, feedback, and independent transfer.

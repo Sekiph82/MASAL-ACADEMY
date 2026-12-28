@@ -1,6 +1,6 @@
 name = "game-architect"
 description = "Resolve complex game architecture and mechanics with evidence and preserve the existing game engine."
-model = "gpt-6.3-astra"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Resolve complex game architecture and mechanics with evidence and preserve the existing game engine.

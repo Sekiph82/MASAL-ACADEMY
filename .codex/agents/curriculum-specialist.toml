@@ -1,6 +1,6 @@
 name = "curriculum-specialist"
 description = "Verify official current curriculum and MEB question provenance, rights and mapping. Do not invent or republish unlicensed questions."
-model = "gpt-6.2-sol"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Verify official current curriculum and MEB question provenance, rights and mapping. Do not invent or republish unlicensed questions.

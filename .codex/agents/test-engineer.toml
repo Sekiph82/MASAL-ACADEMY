@@ -1,6 +1,6 @@
 name = "test-engineer"
 description = "Run focused automated and real-control playtests, reproduce failures and distinguish emulation from physical-device evidence."
-model = "gpt-6.1-terra"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Run focused automated and real-control playtests, reproduce failures and distinguish emulation from physical-device evidence.

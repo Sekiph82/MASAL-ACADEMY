@@ -1,6 +1,6 @@
 name = "integration-engineer"
 description = "Integrate the assigned game with existing ERA SDK, offline saves and assessment interfaces. Request shared-platform changes instead of editing them."
-model = "gpt-6.2-sol"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Integrate the assigned game with existing ERA SDK, offline saves and assessment interfaces. Request shared-platform changes instead of editing them.

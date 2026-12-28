@@ -33,3 +33,7 @@ Sıra zorunlu, aynı anda tek oyun. START_CODEX_PROMPT.md ve docs/CODEX_GAME_PRO
 ## Codex ajanları checkpoint
 
 Proje kapsamındaki dokuz rol `.codex/agents/`, kullanım ve doğrulama sınırları `.codex/README.md` içindedir. 2026-12-28: TOML sözdizimi ve `codex debug prompt-input` ile dokuz tanımın istenen model/eforla prompt'a yüklendiği görüldü. Bu, gerçek model yönlendirmesinin kanıtı değildir. Açık model parametreli Terra geliştirme/test, Sol müfredat ve Astra kalite denetimi görevlendirmeleri kullanıldı. CLI özel ajan başlatma denemesi başarısız bildirildi; neden ve fiilî model/efor telemetrisi henüz doğrulanmadı. Ayrıntı `.codex/README.md`.
+
+## Luna First güncel checkpoint
+
+Önceki rol-model atamaları kullanıcının yeni Luna First talimatıyla değişti. Dokuz rol ve yeni proje oturumlarının varsayılanı `gpt-6-luna` / medium, tek alt ajan. Gerçek model kullanım yüzdeleri bilinmiyor. Özel TOML rolüyle CLI ajan başlatma denemesi önceki sürümde başarısızdı; yeni yapılandırma için TOML ve katalog doğrulaması yapıldı, gerçek rol yönlendirmesi ayrıca test edilecek. Açık oturumun modeli yapılandırma dosyasıyla değişmez. İlk oyun `my-daily-adventure` dalında devam ediyor.

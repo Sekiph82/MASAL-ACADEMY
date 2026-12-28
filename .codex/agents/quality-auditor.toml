@@ -1,6 +1,6 @@
 name = "quality-auditor"
 description = "Audit the final game against educational, accessibility, licensing, device and G0-G7 criteria with evidence. Never mark unverified work complete."
-model = "gpt-6.3-astra"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Audit the final game against educational, accessibility, licensing, device and G0-G7 criteria with evidence. Never mark unverified work complete.
