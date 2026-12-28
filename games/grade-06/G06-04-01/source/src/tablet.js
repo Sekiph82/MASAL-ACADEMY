@@ -3,13 +3,13 @@ export function installTabletControls(ctx) {
   const coarse = matchMedia('(pointer: coarse)');
   const dock = document.createElement('nav');
   dock.className = 'era-touch';
-  dock.setAttribute('aria-label', 'Oda kontrolleri');
+  dock.setAttribute('aria-label', 'Game controls');
   const controls = [
-    ['KeyW', '▲', 'İleri git'], ['KeyS', '▼', 'Geri git'],
-    ['KeyA', '◀', 'Sola ilerle'], ['KeyD', '▶', 'Sağa ilerle'],
-    ['look-left', '↶', 'Sola bak'], ['look-right', '↷', 'Sağa bak'],
-    ['look-up', '⇧', 'Yukarı bak'], ['look-down', '⇩', 'Aşağı bak'],
-    ['use', '✋', 'Nesneyi kullan']
+    ['KeyW', '▲', 'Move forward'], ['KeyS', '▼', 'Move backward'],
+    ['KeyA', '◀', 'Move left'], ['KeyD', '▶', 'Move right'],
+    ['look-left', '↶', 'Look left'], ['look-right', '↷', 'Look right'],
+    ['look-up', '⇧', 'Look up'], ['look-down', '⇩', 'Look down'],
+    ['use', '✋', 'Use nearby object']
   ];
   for (const [action, text, label] of controls) {
     const button = document.createElement('button');
@@ -33,7 +33,7 @@ export function installTabletControls(ctx) {
   }
   const lookHint = document.createElement('span');
   lookHint.className = 'era-touch-hint';
-  lookHint.textContent = 'Sahneyi sürükle: etrafa bak';
+  lookHint.textContent = 'Swipe the scene to look around';
   dock.append(lookHint);
 
   // Touch drag on the 3D canvas is the tablet equivalent of mouse-look.

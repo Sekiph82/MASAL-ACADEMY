@@ -39,8 +39,9 @@ export function App() {
       // Öğrenci Genel Bakış "Devam Et": ?oyun=<id> o oyunu doğrudan açar (bilinmeyen kimlik yok sayılır).
       const q = new URLSearchParams(window.location.search);
       const want = q.get('oyun');
+      const slug = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       for (const s of want ? c.subjects : []) {
-        const g = s.games.find((x) => x.id === want);
+        const g = s.games.find((x) => x.id === want || slug(x.title) === want);
         // ?seviye=<levelId>: değerlendirme/görev ekranının önerdiği seviye (oyun yalnız açık seviyeye atlar)
         if (g) { setView({ kind: 'game', subject: s, game: g, startLevelId: q.get('seviye') }); break; }
       }

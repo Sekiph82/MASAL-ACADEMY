@@ -34,6 +34,24 @@ for (const level of levels) {
   if (!validForOutcome) continue;
   const misplaced = level.process_component.filter((component) => !validForOutcome.has(component));
   if (misplaced.length) issues.push(`${level.level_id} maps components outside ${level.official_outcome_code}: ${misplaced.join(', ')}`);
+  if (String(level.student_action).trim().toLowerCase() === String(level.independent_application).trim().toLowerCase()) {
+    issues.push(`${level.level_id} repeats its guided student action as the independent application`);
+  }
+}
+const stageOrder = ['model', 'guided', 'independent_transfer'];
+for (const code of officialCodes) {
+  // The first 138 rows are the 46-outcome model/guided/transfer scaffold.
+  // Later rows add curriculum detail and the separate teacher-prompt sequence.
+  const rows = levels.slice(0, officialCodes.size * stageOrder.length)
+    .filter((level) => level.official_outcome_code === code);
+  if (rows.length !== 3) {
+    issues.push(`${code} must have one planned model, guided and independent-transfer row; found ${rows.length}`);
+    continue;
+  }
+  const phases = rows.map((row) => row.design_signature.split('|')[1]);
+  if (phases.some((phase, index) => phase !== stageOrder[index])) {
+    issues.push(`${code} does not have model → guided → independent-transfer rows in order`);
+  }
 }
 
 const teacher = levels.filter((row) => row.teacher_prompt);

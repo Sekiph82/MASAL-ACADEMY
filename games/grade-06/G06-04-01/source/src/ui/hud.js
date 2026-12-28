@@ -148,7 +148,7 @@ export function createUI(handlers = {}) {
           <div class="keygrid">
             ${MODE_HINTS.map((h) => `<div class="krow"><span class="hint-keys">${h.keys.map(kbd).join('')}</span><span>${h.text}</span></div>`).join('')}
           </div>
-          <div class="intro-foot">Dokunmatik düğmelerle hareket et. Sahneyi sürükleyerek etrafına bak.</div>
+          <div class="intro-foot">Move with touch buttons. Swipe the scene to look around.</div>
         </div>
       </div>
     </div>

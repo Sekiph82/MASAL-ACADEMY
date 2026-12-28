@@ -125,8 +125,8 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
         className="game-frame"
         title={game.title}
         src={`${import.meta.env.BASE_URL}${game.entry}`}
-        sandbox="allow-scripts allow-same-origin"
-        allow="fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+        allow="fullscreen; pointer-lock"
       />
     </section>
   );

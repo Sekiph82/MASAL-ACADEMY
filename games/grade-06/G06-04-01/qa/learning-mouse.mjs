@@ -32,7 +32,7 @@ try {
 
   await page.evaluate(() => {
     const ctx = window.__ctx;
-    const lamp = ctx.interactables.find(item => item.id === 'bedLamp').object;
+    const lamp = ctx.interactables.find(item => item.id === 'deskLamp').object;
     const world = lamp.getWorldPosition(new ctx.THREE.Vector3());
     ctx.controls.state.pos.set(world.x, 0, world.z + 0.72);
     ctx.controls.state.vel.set(0, 0, 0);

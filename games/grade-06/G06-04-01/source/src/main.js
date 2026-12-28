@@ -95,9 +95,10 @@ if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
 academy.announceReady();
 
 // camera start
-controls.state.pos.set(-0.44, 0, -1.0);
-ctx.setLamp('bed', false);
-const firstLessonTarget = ctx.interactables.find((item) => item.id === 'bedLamp');
+// Start within reach of the first lesson object so touch Use and desktop E both work immediately.
+controls.state.pos.set(0.65, 0, 0.82);
+ctx.setLamp('desk', false);
+const firstLessonTarget = ctx.interactables.find((item) => item.id === 'deskLamp');
 if (firstLessonTarget) controls.lookAt(firstLessonTarget.object.getWorldPosition(new THREE.Vector3()));
 else { controls.state.yaw = 0.20; controls.state.pitch = -0.045; }
 controls.enable();

@@ -24,22 +24,22 @@ try {
   assert.match(await page.$eval(panel, element => element.innerText), /okul hakkında bildiklerini zihninde hatırla/i);
   assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'find-lamp');
 
-  // Stage the camera on the real upstream bedside lamp, then use the tablet control.
+  // Stage the camera on the real upstream desk lamp, then use the tablet control.
   const staged = await page.evaluate(() => {
     const ctx = window.__ctx;
-    const lamp = ctx.interactables.find(item => item.id === 'bedLamp');
+    const lamp = ctx.interactables.find(item => item.id === 'deskLamp');
     const world = lamp.object.getWorldPosition(new ctx.THREE.Vector3());
     ctx.controls.state.pos.set(world.x, 0, world.z + 0.72);
     ctx.controls.state.vel.set(0, 0, 0);
     ctx.controls.lookAt(world);
-    return {target: world.toArray(), before: ctx.lights.lampState.bed};
+    return {target: world.toArray(), before: ctx.lights.lampState.desk};
   });
   assert.equal(staged.before, false, 'lamp begins off for this action');
   await page.waitForSelector('[data-touch-action="use"]', {visible: true});
   await new Promise(resolve => setTimeout(resolve, 350));
   await (await page.$('[data-touch-action="use"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 10000});
-  assert.equal(await page.evaluate(() => window.__ctx.lights.lampState.bed), true, 'real upstream lamp turns on');
+  assert.equal(await page.evaluate(() => window.__ctx.lights.lampState.desk), true, 'real upstream desk lamp turns on');
   assert.match(await page.$eval(panel, element => element.innerText), /library visit/i, 'worked visual model is shown');
   assert.ok(await page.$('[data-ga-action="choose-assembly"]'));
 

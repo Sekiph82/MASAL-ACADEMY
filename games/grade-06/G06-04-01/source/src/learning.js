@@ -1,7 +1,7 @@
 // First MEB-mapped prototype: connect familiar school knowledge to visual clues.
 // This is the preparation/model stage; it does not claim independent mastery.
 export function installLearning(ctx, academy) {
-  const deskLamp = ctx.interactables.find((item) => item.id === 'bedLamp');
+  const deskLamp = ctx.interactables.find((item) => item.id === 'deskLamp');
   if (!deskLamp || typeof deskLamp.onUse !== 'function' || !academy?.api) return false;
 
   const panel = document.createElement('section');
@@ -37,7 +37,7 @@ export function installLearning(ctx, academy) {
     button.textContent = label;
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
-      if (id === 'use-desk-lamp') ctx.controls.queueInteract();
+      if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
       else academy.api.step(id);
     });
     choices.append(button);
@@ -53,9 +53,9 @@ export function installLearning(ctx, academy) {
     const useControl = document.querySelector('[data-touch-action="use"]');
     if (state.stage === 'find-lamp') {
       if (useControl) useControl.dataset.gaAction = 'use-desk-lamp';
-      model.innerHTML = '<span class="lesson-model-icon">💡</span><span>Okul ipuçlarını görmek için masa lambasını yak. Dokunmatik ekranda “Nesneyi kullan” düğmesine bas.</span>';
+      model.innerHTML = '<span class="lesson-model-icon">💡</span><span>Turn on the desk lamp to reveal the school clues. Tabletteki ✋ Use düğmesini kullanabilirsin.</span>';
       prompt.textContent = 'Önce okul hakkında bildiklerini zihninde hatırla. Birazdan resim ipuçlarını bu bilgilerle eşleştireceksin; konuşmana veya bir şey kaydetmene gerek yok.';
-      addAction('Masa lambasını yak', 'use-desk-lamp');
+      addAction('Turn on the desk lamp', 'use-desk-lamp');
       return;
     }
     if (useControl) delete useControl.dataset.gaAction;
