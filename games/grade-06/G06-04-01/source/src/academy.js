@@ -22,12 +22,11 @@ export const rules = Object.freeze({
     return { lessonVersion: SNAPSHOT_VERSION, stage: 'find-switch', mistakes: 0, hintShown: false };
   },
   actions(state) {
-    const idle = { id: ACTION.IDLE, idle: true };
-    if (state.stage === 'find-switch') return [{ id: ACTION.USE_SWITCH }, idle];
+    if (state.stage === 'find-switch') return [{ id: ACTION.USE_SWITCH }];
     if (state.stage === 'complete') return [];
     const choices = [{ id: ACTION.ANSWER_SWITCH }, { id: ACTION.ANSWER_WINDOW }];
     if (!state.hintShown) choices.push({ id: ACTION.HINT });
-    return [...choices, idle];
+    return choices;
   },
   apply(state, { id }) {
     switch (id) {

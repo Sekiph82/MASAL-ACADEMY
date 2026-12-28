@@ -1,0 +1,30 @@
+{
+  "id": "G06-04-01",
+  "subjectId": "ING",
+  "title": "My Daily Adventure",
+  "topic": "Room exploration and light-switch vocabulary (manual review prototype)",
+  "entry": "games/G06-04-01/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "unverified",
+  "curriculumNote": "One guided room interaction is implemented for manual prototype review. It is not mapped to an accepted MEB outcome, is not a complete game, and has no rights-verified MEB questions.",
+  "outcomeIds": [],
+  "levels": [
+    {
+      "levelId": "G06-04-01-L01",
+      "title": "Find and name the light switch",
+      "phase": "model",
+      "outcomeIds": [],
+      "errorCodes": ["E_LIGHT_SWITCH_WINDOW"]
+    }
+  ],
+  "errorToLevel": {
+    "E_LIGHT_SWITCH_WINDOW": "G06-04-01-L01"
+  },
+  "upstream": {
+    "repository": "https://github.com/kiuckhuang/cozy-room",
+    "commit": "92816c185f0454721ba20f9ee13d923faea4e56d",
+    "components": ["Three.js room and interaction system", "original Cozy Room controls and collision handling"],
+    "customCodeRationale": "Guided MASAL lesson, ERA branding, touch controls and learning UI are project integration work."
+  },
+  "assetLicenses": ["MIT", "OFL-1.1", "project-original"]
+}

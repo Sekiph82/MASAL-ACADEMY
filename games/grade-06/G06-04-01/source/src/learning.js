@@ -50,6 +50,7 @@ export function installLearning(ctx, academy) {
       text.textContent = 'Işık anahtarı “light switch” demektir. Örnek: “This is a light switch.” (Bu bir ışık anahtarıdır.) Ekranın altındaki “Ceiling light” hedefi görünürken E’ye bas; tablette “Nesneyi kullan” düğmesine dokun. Sonra soru açılacak.';
       const useControl = document.querySelector('[data-touch-action="use"]');
       if (useControl) useControl.dataset.gaAction = 'use-light-switch';
+      addAction('Nesneyi kullan', 'use-light-switch', () => ctx.controls.queueInteract());
       return;
     }
     const useControl = document.querySelector('[data-touch-action="use"]');

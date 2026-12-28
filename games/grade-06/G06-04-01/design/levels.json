@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-04-01-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": ["K1:follow"],
+      "newConcepts": ["room exploration", "light switch"],
+      "goal": "Ekrandaki hedefi gör ve ışığı değiştiren nesneyle etkileş.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-04-01-L01",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": ["K1:follow", "K1:violate"],
+      "newConcepts": [],
+      "goal": "Işık anahtarı ile pencere sözcüklerini eşleştir; yanlış seçimde anlam ipucunu kullan.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-04-01-L01",
+      "kind": "climax",
+      "intendedDifficulty": 2,
+      "rules": ["K1:follow"],
+      "newConcepts": [],
+      "goal": "Işığın değiştiğini gözlemle ve doğru nesne adıyla örnek cümleyi doğrula.",
+      "minutes": 1
+    }
+  ]
+}

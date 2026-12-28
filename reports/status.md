@@ -1,6 +1,13 @@
 # v6 durum
 53 ana görev; 150 müfredat doğrulaması bekleyen tasarım adayı. Hiçbir oyun kodlanmış veya G7 geçmiş olarak kabul edilmedi. Upstream, resmi MEB kaynakları ve cihaz testleri bekliyor.
 
+## 2026-12-28 — My Daily Adventure tablet ve kapsam devamı
+- MEB resmî School Life ve Classroom Life sayfaları tekrar açıldı. Kapsam 46 çıktı / 166 süreç bileşeni. Mevcut `level-outcome-matrix.json` 135 taslak satırında 45 çıktı / 164 bileşen var; ENG.6.2.S6.a/b yalnızca 17 elle yazılmış inceleme adayında bulunuyor. Otomatik satırların 0'ı ve elle yazılmışların 0'ı kabul edildi; tam 150–180 farklı plan halen açık.
+- İlk L01 prototipi bir gerçek dünya etkileşimi (tavan ışık anahtarını kullan) ile öğrenme sorusuna geçiyor. `node qa/first-action.mjs` geçti: başlangıç aşaması `find-switch` → dokunma eyleminden sonra `name-switch`, JS hatası yok.
+- Tablet görünümü kontrolü: `node qa/tablet-smoke.mjs` geçti; touch emülasyonu sahne sürüklemesinde yaw ve pitch değişimini, yön düğmesini, ≥48 CSS px hareket hedefini ve bırakınca hareketin durmasını doğruladı. Gerçek SM-X810 testi değildir.
+- `npm run build` ve `npm run typecheck` geçti. Build kataloğu 150 adayı ve 23 oynanabilir oyunu listeliyor; bu, G06-04-01 için tam müfredat veya yayın kabulü anlamına gelmez.
+- Açık: tüm seviye planı; 20 gerçek MEB sorusunun kaynak/kullanım hakkı (0/20); ERA/Game-Anything/G0–G7 tam kanıtı; fiziksel cihaz, öğrenci ve öğretmen incelemesi; prod deploy. Yayın önceki isteğe açıkça yetkilendirilmişti, fakat kullanıcının daha sonraki “önce tüm level planı” sıralaması doğrultusunda tam plan netleşmeden deploy edilmedi.
+
 ## 2026-12-28 — My Daily Adventure Luna First devam checkpoint'i
 - Aktif oyun dalı `my-daily-adventure`; oyun `in_progress`. MEB'nin 2026–2027 School Life (ENG.6.1) ve Classroom Life (ENG.6.2) tema sayfaları kontrol edildi. Görev eşleştirme haritası bu iki temayı oyuna atıyor. Kaynak: [School Life](https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752), [Classroom Life](https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753).
 - 135 otomatik matris kaydının tamamı `review_required`, kabul 0; aynı/çok benzer eylemler özgün level sayılmayacak. 17 elle yazılmış tasarım adayı da yalnız inceleme bekliyor, oynanabilir/öğretmen onaylı değil. ENG.6.2.S6.a/b için RC17 eklendi; kapsam/süreç bileşeni denetimi hâlâ açık. Dosyalar: `games/grade-06/G06-04-01/design/level-outcome-matrix.json`, `games/grade-06/G06-04-01/design/reviewed-level-candidates.json`.

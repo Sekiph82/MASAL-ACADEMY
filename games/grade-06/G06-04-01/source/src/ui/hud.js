@@ -141,7 +141,7 @@ export function createUI(handlers = {}) {
           <div class="intro-eyebrow">İngilizce günlük yaşam macerası</div>
           <h1 class="intro-title">My Daily Adventure</h1>
           <p class="intro-sub">Odayı keşfet ve nesnelerle İngilizce öğren.<br><b>Başlangıçta ışık anahtarını bulmayı dene.</b></p>
-          <button class="btn intro-start" type="button" data-action="start">
+          <button class="btn intro-start" type="button" data-action="start" data-ga-ui="start">
             ${ICONS.spark}<span>Odaya gir</span>
             <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
           </button>

@@ -96,8 +96,9 @@ academy.announceReady();
 
 // camera start
 controls.state.pos.set(0.35, 0, 1.62);
-controls.state.yaw = 0.20;
-controls.state.pitch = -0.045;
+const firstLessonTarget = ctx.interactables.find((item) => item.id === 'ceilingSwitch');
+if (firstLessonTarget) controls.lookAt(firstLessonTarget.object.getWorldPosition(new THREE.Vector3()));
+else { controls.state.yaw = 0.20; controls.state.pitch = -0.045; }
 controls.enable();
 
 // -------- fixed views for QA / screenshots --------
