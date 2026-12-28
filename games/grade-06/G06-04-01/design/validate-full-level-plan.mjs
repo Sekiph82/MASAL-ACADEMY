@@ -1,0 +1,96 @@
+import { readFile, writeFile } from 'node:fs/promises';
+
+const root = new URL('../../../../', import.meta.url);
+const dir = new URL('games/grade-06/G06-04-01/design/', root);
+const plan = JSON.parse(await readFile(new URL('full-level-plan.json', dir), 'utf8'));
+const registry = JSON.parse(await readFile(new URL('official-process-register.json', dir), 'utf8'));
+const expectedFields = [
+  'level_id', 'section', 'official_outcome_code', 'process_component', 'knowledge', 'skill',
+  'game_mechanic', 'student_action', 'correct_answer_or_rubric', 'error_code',
+  'remediation_level_id', 'independent_application', 'difficulty', 'official_source',
+];
+const issues = [];
+const levels = plan.primary_levels;
+if (levels.length !== 180) issues.push(`expected 180 primary rows, found ${levels.length}`);
+for (const [index, level] of levels.entries()) {
+  const missing = expectedFields.filter((field) => {
+    const value = level[field];
+    return value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
+  });
+  if (missing.length) issues.push(`${level.level_id || `row-${index + 1}`} missing ${missing.join(', ')}`);
+}
+
+const officialCodes = new Set(registry.outcomes.map((row) => row.official_code));
+const officialComponents = new Set(registry.outcomes.flatMap((row) => row.process_components));
+const plannedCodes = new Set(levels.map((row) => row.official_outcome_code));
+const plannedComponents = new Set(levels.flatMap((row) => row.process_component));
+const missingCodes = [...officialCodes].filter((code) => !plannedCodes.has(code));
+const missingComponents = [...officialComponents].filter((code) => !plannedComponents.has(code));
+if (missingCodes.length) issues.push(`missing official outcomes: ${missingCodes.join(', ')}`);
+if (missingComponents.length) issues.push(`missing official process components: ${missingComponents.join(', ')}`);
+
+const teacher = levels.filter((row) => row.teacher_prompt);
+const expectedPrompts = [
+  'Can you describe your school?',
+  'What time does your school start and finish?',
+  'What is your favourite school activity? Why?',
+  'What are the rules at your school?',
+  'What is your responsibility at school?',
+  'Can you describe your classroom?',
+  'Do you prefer working in pairs or in groups? Why?',
+  'How do you ask your teacher for permission?',
+  'What must students do when the teacher is speaking?',
+  "What mustn't students do during the lesson?",
+];
+if (teacher.length !== 10) issues.push(`expected 10 teacher prompts, found ${teacher.length}`);
+for (let i = 0; i < expectedPrompts.length; i += 1) {
+  if (teacher[i]?.teacher_prompt !== expectedPrompts[i]) issues.push(`teacher prompt ${i + 1} is missing or out of order`);
+  if (teacher[i]?.voice_recording !== 'not required') issues.push(`teacher prompt ${i + 1} must not require recording`);
+}
+if (plan.meb_assessment_slots.length !== 20) issues.push(`expected 20 separate MEB slots, found ${plan.meb_assessment_slots.length}`);
+if (plan.meb_assessment_slots.some((slot) => slot.question_text || slot.answer_key || slot.status !== 'blocked_pending_official_source_and_republication_rights')) {
+  issues.push('MEB slots must stay empty until official source and reproduction rights are verified');
+}
+if (plan.implemented_primary_level_count !== 0 || plan.accepted_primary_level_count !== 0) {
+  issues.push('draft primary levels must not be recorded as implemented or accepted');
+}
+
+function duplicateGroups(field) {
+  const groups = new Map();
+  for (const level of levels) {
+    const text = String(level[field] || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!text) continue;
+    const ids = groups.get(text) || [];
+    ids.push(level.level_id);
+    groups.set(text, ids);
+  }
+  return [...groups.entries()].filter(([, ids]) => ids.length > 1).map(([value, ids]) => ({
+    count: ids.length,
+    level_ids: ids,
+    sample: value.slice(0, 180),
+  }));
+}
+
+const repeatedActions = duplicateGroups('student_action');
+const repeatedApplications = duplicateGroups('independent_application');
+const result = {
+  status: issues.length ? 'invalid_draft_structure' : 'structurally_complete_review_required',
+  primary_levels: levels.length,
+  official_outcomes: { planned: plannedCodes.size, expected: officialCodes.size, missing: missingCodes },
+  process_components: { planned: plannedComponents.size, expected: officialComponents.size, missing: missingComponents },
+  teacher_prompt_sequence: teacher.map((row) => ({ level_id: row.level_id, prompt: row.teacher_prompt })),
+  meb_items: { separate_slots: plan.meb_assessment_slots.length, rights_verified: plan.summary.rights_verified_meb_questions },
+  implementation_and_acceptance: { implemented: plan.implemented_primary_level_count, accepted: plan.accepted_primary_level_count },
+  duplicate_text_audit: {
+    repeated_student_action_groups: repeatedActions.length,
+    repeated_student_action_rows: repeatedActions.reduce((sum, group) => sum + group.count, 0),
+    repeated_independent_application_groups: repeatedApplications.length,
+    repeated_independent_application_rows: repeatedApplications.reduce((sum, group) => sum + group.count, 0),
+    sample_repeated_actions: repeatedActions.slice(0, 5),
+    sample_repeated_applications: repeatedApplications.slice(0, 5),
+  },
+  issues,
+};
+await writeFile(new URL('full-level-plan-validation.json', dir), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+console.log(JSON.stringify(result, null, 2));
+if (issues.length) process.exitCode = 1;

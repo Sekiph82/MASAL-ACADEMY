@@ -1,6 +1,12 @@
 # v6 durum
 53 ana görev; 150 müfredat doğrulaması bekleyen tasarım adayı. Hiçbir oyun kodlanmış veya G7 geçmiş olarak kabul edilmedi. Upstream, resmi MEB kaynakları ve cihaz testleri bekliyor.
 
+## 2026-12-28 — My Daily Adventure tam seviye taslak planı
+- `games/grade-06/G06-04-01/design/full-level-plan.json` 180 birincil aday içeriyor: 138 resmi çıktı odaklı model/rehberli/bağımsız görev, öğretmenin verdiği 10 konu için art arda 10 sınıf-okul görevi (L139–L148) ve 32 özgün bütünleştirme görevi. Bunlar plan kaydıdır; 180 oynanabilir level değildir. Uygulanmış/akademik olarak kabul edilmiş birincil seviye sayısı 0; ışık anahtarı prototipi bu sayıya dahil değil.
+- Yapısal doğrulama: `node games/grade-06/G06-04-01/design/build-full-level-plan.mjs` PASS; `node games/grade-06/G06-04-01/design/validate-full-level-plan.mjs` `structurally_complete_review_required`: 46/46 resmî çıktı kodu, 166/166 süreç bileşeni, 10 prompt sırası ve 20 ayrı MEB soru yuvası. 0/20 gerçek MEB sorusunun yeniden kullanım hakkı doğrulandı. Tekrar metni grubu 0; bu otomatik kontrol anlamsal özgünlük veya akademik doğruluğu kanıtlamaz.
+- Her aday, resmî 2026–2027 çıktı kodu/açıklaması, süreç bileşeni, mekanik, öğrenci eylemi, rubrik, hata, telafi dalı, bağımsız aktarım ve kaynak taşıyor. `review_status=review_required`; öğretmen/alan uzmanı incelemesi, soru kullanım hakkı, oynanabilir uygulama ve G0–G7 kanıtları açık.
+- Sıradaki iş: taslak görevlerin MEB çıktı ve süreç anlamlarına göre satır satır içerik incelemesini yürüt; sonraki uygulanabilir oyun adımlarına devam et. Fiziksel SM-X810, gerçek öğrenci ve öğretmen kabulü yok.
+
 ## 2026-12-28 — My Daily Adventure tablet ve kapsam devamı
 - MEB resmî School Life ve Classroom Life sayfaları tekrar açıldı. Kapsam 46 çıktı / 166 süreç bileşeni. Mevcut `level-outcome-matrix.json` 135 taslak satırında 45 çıktı / 164 bileşen var; ENG.6.2.S6.a/b yalnızca 17 elle yazılmış inceleme adayında bulunuyor. Otomatik satırların 0'ı ve elle yazılmışların 0'ı kabul edildi; tam 150–180 farklı plan halen açık.
 - İlk L01 prototipi bir gerçek dünya etkileşimi (tavan ışık anahtarını kullan) ile öğrenme sorusuna geçiyor. `node qa/first-action.mjs` geçti: başlangıç aşaması `find-switch` → dokunma eyleminden sonra `name-switch`, JS hatası yok.

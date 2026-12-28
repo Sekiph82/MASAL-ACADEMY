@@ -1,0 +1,73 @@
+{
+  "status": "structurally_complete_review_required",
+  "primary_levels": 180,
+  "official_outcomes": {
+    "planned": 46,
+    "expected": 46,
+    "missing": []
+  },
+  "process_components": {
+    "planned": 166,
+    "expected": 166,
+    "missing": []
+  },
+  "teacher_prompt_sequence": [
+    {
+      "level_id": "G06-04-01-L139",
+      "prompt": "Can you describe your school?"
+    },
+    {
+      "level_id": "G06-04-01-L140",
+      "prompt": "What time does your school start and finish?"
+    },
+    {
+      "level_id": "G06-04-01-L141",
+      "prompt": "What is your favourite school activity? Why?"
+    },
+    {
+      "level_id": "G06-04-01-L142",
+      "prompt": "What are the rules at your school?"
+    },
+    {
+      "level_id": "G06-04-01-L143",
+      "prompt": "What is your responsibility at school?"
+    },
+    {
+      "level_id": "G06-04-01-L144",
+      "prompt": "Can you describe your classroom?"
+    },
+    {
+      "level_id": "G06-04-01-L145",
+      "prompt": "Do you prefer working in pairs or in groups? Why?"
+    },
+    {
+      "level_id": "G06-04-01-L146",
+      "prompt": "How do you ask your teacher for permission?"
+    },
+    {
+      "level_id": "G06-04-01-L147",
+      "prompt": "What must students do when the teacher is speaking?"
+    },
+    {
+      "level_id": "G06-04-01-L148",
+      "prompt": "What mustn't students do during the lesson?"
+    }
+  ],
+  "meb_items": {
+    "separate_slots": 20,
+    "rights_verified": 0
+  },
+  "implementation_and_acceptance": {
+    "implemented": 0,
+    "accepted": 0
+  },
+  "duplicate_text_audit": {
+    "repeated_student_action_groups": 0,
+    "repeated_student_action_rows": 0,
+    "repeated_independent_application_groups": 0,
+    "repeated_independent_application_rows": 0,
+    "sample_repeated_actions": [],
+    "sample_repeated_applications": []
+  },
+  "issues": []
+}

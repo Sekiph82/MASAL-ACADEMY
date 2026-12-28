@@ -1,0 +1,322 @@
+import { readFile, writeFile } from 'node:fs/promises';
+
+const root = new URL('../../../../', import.meta.url);
+const dir = new URL('games/grade-06/G06-04-01/design/', root);
+const registry = JSON.parse(await readFile(new URL('official-process-register.json', dir), 'utf8'));
+const teacherPlan = JSON.parse(await readFile(new URL('teacher-speaking-topics-levels.json', dir), 'utf8'));
+const curriculumRecords = JSON.parse(await readFile(new URL('curriculum/grade-06/outcomes/ING.json', root), 'utf8'));
+const curriculumByCode = new Map(curriculumRecords.map((row) => [row.official_code, row]));
+
+const descriptors = {
+  L1: ['prepare to listen and predict', 'read the scene before the clip; connect one known idea to a visual clue; predict the likely school or classroom event'],
+  L2: ['comprehend a whole listening/watch item and locate details', 'listen to the complete fictional announcement, then replay once and identify its main event and two details'],
+  L3: ['derive meaning from listening/watch evidence', 'classify two heard clues, compare them with the scene and infer what the character should do next'],
+  L4: ['reflect on a listening/watch process', 'choose which evidence changed the initial prediction and communicate a supported reflection'],
+  P1: ['notice, practise and select target pronunciation and intonation', 'listen to an original short line, repeat its target phrase to a teacher/partner, recognise the contour in a different context and use a short phrase in an in-person task; no recording or machine speech score'],
+  R1: ['prepare to read', 'inspect the notice layout, pictures and familiar words; activate a related idea and predict its purpose'],
+  R2: ['skim and scan for main components and details', 'skim the heading for purpose, then scan a separate notice for a named role, action, place or time'],
+  R3: ['derive meaning from reading evidence', 'classify and compare text details, connect a clue to a consequence and support an inference'],
+  R4: ['reflect, share and revise after reading', 'make a supported reflection about an original text and revise a small poster or message after checking its evidence'],
+  V1: ['select and use contextual target vocabulary', 'connect a word to its scene, distinguish it from a near-miss and use it in a new school or classroom context'],
+  G1: ['notice, recognise and use target grammar chunks in context', 'compare an original sentence with its time, role or place cue, then construct a new meaningful sentence without naming grammar rules'],
+  W1: ['prepare for a writing task', 'recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate'],
+  W2: ['understand the components of a writing model', 'inspect an original model card and identify its purpose, order and two details'],
+  W3: ['research, draft and organise writing materials', 'gather details from a fictional source card, draft a message and arrange the supporting visual material'],
+  W4: ['construct an individual written message', 'select a fitting format, order the information and compose a clear original message with target chunks'],
+  W5: ['reconstruct information for a new written context', 'select useful facts from one source and reorganise them into a new message for a different reader'],
+  W6: ['reflect on and revise writing', 'compare a first draft with an evidence checklist, explain one change and produce a revised version'],
+  S1: ['prepare for a speaking-expression task', 'recall a fictional scene and identify the audience and purpose before planning a verbal message'],
+  S2: ['use a model for planned verbal content', 'inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used'],
+  S3: ['organise new verbal content and supporting materials', 'select a message form, order its ideas and arrange supporting picture or word cards before presenting'],
+  S4: ['construct clear verbal content', 'select accurate target chunks and organise a short original message; optional in-person delivery is teacher-reviewed, never recorded or machine-scored'],
+  S5: ['reorganise information for a new communicative context', 'rebuild the same facts for a different fictional audience and choose which evidence belongs in the message'],
+  S6: ['reflect on and communicate a thought about a speaking-expression process', 'connect a fictional task event to evidence and a supported reflection; teacher or peer sharing is in person and not recorded'],
+};
+
+const themes = {
+  'School Life': {
+    scene: 'school entry, corridors, assembly area and celebration board',
+    examples: ['class leader', 'quiet entry', 'school assembly', 'visitor guide', 'Republic Day preparation', 'student responsibility'],
+    grammar: 'articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions',
+  },
+  'Classroom Life': {
+    scene: 'classroom, study corner, group tables and class noticeboard',
+    examples: ['study diary', 'pair task', 'group activity', 'classroom rule', 'cardinal numbers 100–500', 'ordinal numbers 1–50'],
+    grammar: 'present progressive, simple vs progressive, question tags, possessive adjectives, adverb order and how often',
+  },
+};
+
+const stages = [
+  { name: 'Observe and model', phase: 'model', verb: 'inspect', mode: 'evidence hunt', difficulty: 1 },
+  { name: 'Guided world action', phase: 'guided', verb: 'build', mode: 'touch-first construction', difficulty: 2 },
+  { name: 'Independent new context', phase: 'independent_transfer', verb: 'transfer', mode: 'unseen open response', difficulty: 3 },
+];
+
+function short(code) { return code.slice(code.lastIndexOf('.', code.length - 2) + 1).replace(/\.$/, ''); }
+function suffixesForStage(components, index) {
+  const base = Math.ceil(components.length / 3);
+  const start = index * base;
+  const slice = components.slice(start, index === 2 ? components.length : start + base);
+  return slice.length ? slice : [components.at(-1)];
+}
+function numbered(id) { return `G06-04-01-L${String(id).padStart(3, '0')}`; }
+function makeBaseLevel(outcome, stage, index, id) {
+  const key = short(outcome.official_code);
+  const [focus, actionCore] = descriptors[key];
+  const theme = themes[outcome.theme];
+  const outcomeIndex = registry.outcomes.findIndex((row) => row.official_code === outcome.official_code);
+  const example = theme.examples[(outcomeIndex * 2 + index) % theme.examples.length];
+  const components = suffixesForStage(outcome.process_components, index);
+  const levelId = numbered(id);
+  const curriculum = curriculumByCode.get(outcome.official_code);
+  if (!curriculum?.description) throw new Error(`Missing official curriculum statement for ${outcome.official_code}`);
+  const knowledge = `${curriculum.description} Scope: ${outcome.scope} Language context: ${theme.grammar}`;
+  const skill = `${focus}: use ${example} evidence in ${theme.scene}, then distinguish the same idea in a fresh fictional context.`;
+  const sceneVariant = `${theme.scene}; task focus: ${example}`;
+  const mechanic = `${stage.mode}: ${stage.verb} a ${example} evidence path in ${sceneVariant}; ${actionCore}. The world state visibly changes only after the learner supplies the relevant clue or language choice.`;
+  const studentAction = key === 'P1'
+    ? index === 0
+      ? `In the ${example} scene, listen to an original model, point to the positive/negative contour clue, then repeat its target phrase to a teacher or partner without any recording.`
+      : index === 1
+        ? `Practise a ${example} phrase with a teacher/partner, compare it with a new original context and choose which contour matches the intended statement.`
+        : `In an unseen ${example} context, say one short target phrase to a teacher/partner and identify the evidence for its intonation; the app stores no audio.`
+    : index === 0
+      ? `Inspect the ${example} scene, select one visible or written clue and place a prediction token; then ${actionCore}.`
+      : index === 1
+        ? `Use the worked ${example} example, then ${actionCore}; complete each required choice or arrangement yourself and point to the clue supporting it.`
+        : `With help hidden, solve an unseen ${example} situation in another part of the school day; ${actionCore} and explain the clue used.`;
+  const rubric = key.startsWith('P')
+    ? 'Pass when the selected intonation pattern matches the original model and a new context, and an in-person teacher/partner rubric confirms the learner repeated and used the target phrase understandably. The app records choices only, never audio; a non-voice accommodation is practice evidence and does not claim oral mastery.'
+    : key.startsWith('S')
+      ? 'Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.'
+      : `Pass when the learner completes the ${focus} action, uses the ${example} clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.`;
+  const error = `E_${outcome.official_code.replaceAll('.', '_').replace(/_$/, '')}_${index + 1}`;
+  return {
+    level_id: levelId,
+    section: `${outcome.theme} / ${outcome.topic} / ${stage.name} / ${example}`,
+    official_outcome_code: outcome.official_code,
+    process_component: components,
+    knowledge,
+    skill,
+    game_mechanic: mechanic,
+    student_action: studentAction,
+    correct_answer_or_rubric: rubric,
+    error_code: error,
+    remediation_level_id: `${levelId}-R`,
+    remediation: {
+      id: `${levelId}-R`,
+      counts_toward_primary_level_target: false,
+      misconception: `The learner chose or arranged a response without checking the ${example} evidence for ${focus}.`,
+      repair_action: `Show a new contrasting ${example} clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to ${levelId}.`,
+      retry_rule: 'A repaired response does not award independent mastery; the learner later completes a separate unseen task.',
+    },
+    independent_application: `Without a model, solve a new ${example} situation in a different ${outcome.theme.toLowerCase()} location; use new evidence to ${actionCore}. The learner must make the world decision and give one evidence-based reason.`,
+    difficulty: `${stage.difficulty}/5 proposed; language and age review required`,
+    official_source: outcome.official_theme_url,
+    official_outcome_description: curriculum.description,
+    source_registry_id: outcome.outcome_id,
+    design_signature: `${outcome.official_code}|${stage.phase}|${theme.scene}|${example}|${key}`,
+    voice_recording: 'not used',
+    review_status: 'review_required',
+  };
+}
+
+const levels = [];
+for (const outcome of registry.outcomes) {
+  stages.forEach((stage, index) => {
+    levels.push(makeBaseLevel(outcome, stage, index, levels.length + 1));
+  });
+}
+
+const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
+if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
+const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
+const promptLevels = teacherRows.map((row, index) => {
+  const id = 139 + index;
+  const levelId = numbered(id);
+  const matchingRepair = teacherRepairRows.find((repair) => repair.teacher_prompt === row.teacher_prompt);
+  return {
+    ...row,
+    level_id: levelId,
+    correct_answer_or_rubric: row.answer_rubric,
+    official_outcome_description: curriculumByCode.get(row.official_outcome_code)?.description || '',
+    teacher_prompt_track: index < 5 ? 'Option 1 · School Life' : 'Option 2 · Classroom Life',
+    prompt_source_type: 'user-provided English teacher exam topic; not an MEB question',
+    design_signature: `teacher-prompt|${levelId}|${row.teacher_prompt}`,
+    game_mechanic: row.game_mechanic,
+    remediation_level_id: `${levelId}-R`,
+    remediation: {
+      id: `${levelId}-R`,
+      counts_toward_primary_level_target: false,
+      mechanic: matchingRepair?.game_mechanic || 'Show a new clue and a different visual response route.',
+      student_action: matchingRepair?.student_action || 'Repair the specific misconception with a new fictional example, then retry the main prompt.',
+      correct_answer_or_rubric: matchingRepair?.answer_rubric || 'Accept a coherent, evidence-supported response; no microphone, audio capture or speech scoring.',
+    },
+    voice_recording: 'not required',
+    review_status: 'review_required',
+  };
+});
+
+const integrations = [
+  ['School arrival route', 'ENG.6.1.L1.', ['ENG.6.1.L1.c', 'ENG.6.1.L1.d'], 'Predict which entrance route fits a quiet-arrival picture and a short original bell cue; then verify against the scene.', 'Choose a route, inspect two clues and revise a prediction when the visual evidence conflicts.', 'Correct route matches both time and quiet-entry clues; changing after seeing evidence is credited.'],
+  ['Who leads which duty?', 'ENG.6.1.V1.', ['ENG.6.1.V1.b', 'ENG.6.1.V1.c'], 'Sort fictional school roles by the responsibility evidence on their task cards.', 'Drag a leader, helper and visitor guide to different responsibility stations and connect each to a verb.', 'Each role must match its described action; a title alone is insufficient evidence.'],
+  ['Before the assembly', 'ENG.6.1.G1.', ['ENG.6.1.G1.g', 'ENG.6.1.G1.h'], 'Build a short routine using before/regularly and a present-simple action.', 'Arrange a greeting, quiet entry and assembly action in the order shown by a fictional schedule.', 'Order and language chunk both match the schedule; no speed bonus.'],
+  ['A school that has / does not have', 'ENG.6.1.G1.', ['ENG.6.1.G1.e', 'ENG.6.1.G1.i'], 'Use there is/there are to describe evidence on an unseen school map.', 'Place one singular and two plural facility tokens, then build a sentence for a visiting student.', 'Number agreement and mapped places are both correct.'],
+  ['The visitor asks where', 'ENG.6.1.G1.', ['ENG.6.1.G1.h', 'ENG.6.1.G1.j'], 'Match a who/where/when question to the clue it requests.', 'Route three fictional questions to the matching notice detail and compose one new answer.', 'The chosen detail answers the requested question word and is supported by the notice.'],
+  ['Republic Day evidence board', 'ENG.6.1.R3.', ['ENG.6.1.R3.b', 'ENG.6.1.R3.e'], 'Infer a celebration role from an original school poster and two evidence cards.', 'Compare a ceremony poster with a role card and connect the role to a supported action.', 'The inference follows the displayed evidence; the task does not assume a learner’s identity or beliefs.'],
+  ['Celebration timeline', 'ENG.6.1.W3.', ['ENG.6.1.W3.a', 'ENG.6.1.W3.c'], 'Organise original, fictional celebration information into a readable timeline card.', 'Choose a date card, sequence three events and select one relevant drawing/icon for the final poster.', 'Date, sequence and visual all match the fictional source cards.'],
+  ['Classroom pair-work choice', 'ENG.6.2.S3.', ['ENG.6.2.S3.a', 'ENG.6.2.S3.b'], 'Plan a short response comparing pair and group work from a fictional task situation.', 'Arrange a claim, one reason and a task clue into a message board; voice is not required for this teacher topic.', 'The preference is linked to a relevant task reason; accept either option when supported.'],
+  ['Classroom routine versus now', 'ENG.6.2.G1.', ['ENG.6.2.G1.g', 'ENG.6.2.G1.h'], 'Distinguish a repeated study habit from a live classroom action.', 'Place diary and live-scene cards on HABIT and NOW tracks, then build their sentence chunks.', 'Time cue and grammar chunk agree for both events.'],
+  ['How often study planner', 'ENG.6.2.G1.', ['ENG.6.2.G1.i', 'ENG.6.2.G1.j'], 'Ask and answer how often about a fictional study routine.', 'Place frequency markers on a weekly study board and build one supported question and answer.', 'Question asks frequency and response matches the board; no personal routine is requested.'],
+  ['Class materials belong to whom?', 'ENG.6.2.G1.', ['ENG.6.2.G1.e', 'ENG.6.2.G1.g'], 'Use possessive adjectives with fictional classroom materials.', 'Match a student avatar to a diary, then choose the phrase that shows whose item it is.', 'Possessive adjective matches the fictional owner and noun.'],
+  ['Adverb placement rail', 'ENG.6.2.G1.', ['ENG.6.2.G1.f', 'ENG.6.2.G1.h'], 'Arrange normally/firstly and action chunks into a clear routine sentence.', 'Move adverb tiles to the sentence rail and compare meaning before and after the move.', 'Word order is grammatical and preserves the intended routine meaning.'],
+  ['Question-tag confirmation', 'ENG.6.2.G1.', ['ENG.6.2.G1.g', 'ENG.6.2.G1.h'], 'Choose a question tag that confirms a fictional habit or current action.', 'Pair a statement card with a matching tag and use a timeline clue to distinguish present from now.', 'Tag agrees with the statement and the time context.'],
+  ['Numbers 100–500 in the resource room', 'ENG.6.2.V1.', ['ENG.6.2.V1.c', 'ENG.6.2.V1.f'], 'Use cardinal numbers in a fictional classroom resource inventory.', 'Count grouped books on shelves and select or arrange the matching written quantity.', 'Numeral and quantity match the visible groups; no time limit.'],
+  ['Silent teacher instruction', 'ENG.6.2.R2.', ['ENG.6.2.R2.b', 'ENG.6.2.R2.c'], 'Scan an original classroom card to identify what students do while the teacher speaks.', 'Find the action phrase and place its icon on a quiet-listening scene.', 'Action matches the card; the task does not require a spoken answer.'],
+  ['Safe classroom rules', 'ENG.6.2.G1.', ['ENG.6.2.G1.h', 'ENG.6.2.G1.i'], 'Choose a respectful classroom action from fictional rules.', 'Place do / do not action cards in a classroom scene and build the matching short rule.', 'Rule preserves the source meaning and attaches to the correct scene. Must/mustn’t is teacher-prompt enrichment pending approval.'],
+  ['Study table reset', 'ENG.6.2.W4.', ['ENG.6.2.W4.a', 'ENG.6.2.W4.c'], 'Create a clear, short study reminder from a new classroom situation.', 'Select audience, order two actions and compose a readable note from original sentence tiles.', 'The note includes the required action and uses an appropriate target chunk.'],
+  ['A schedule conflict', 'ENG.6.1.R3.', ['ENG.6.1.R3.c', 'ENG.6.1.R3.d'], 'Compare two school notices and infer which activity can happen first.', 'Overlay two event cards on the day timeline and identify the non-conflicting order.', 'The selected order respects both notices; the reason cites the time evidence.'],
+  ['The missing helper', 'ENG.6.1.L3.', ['ENG.6.1.L3.e', 'ENG.6.1.L3.f'], 'Infer a helpful next action from a fictional assembly scene and audio cue.', 'Combine one heard cue and one visible task card to choose a suitable role action.', 'The action follows both clues; unsupported guesses do not pass.'],
+  ['A respectful permission request', 'ENG.6.2.S3.', ['ENG.6.2.S3.b', 'ENG.6.2.S3.c'], 'Organise a permission request for a classroom situation using a visual sentence builder.', 'Arrange context, request and respectful closing cards; no microphone is needed.', 'The request is clear and context-appropriate. Exact permission chunk is teacher-review enrichment.'],
+  ['Feedback from a classmate', 'ENG.6.2.W5.', ['ENG.6.2.W5.a', 'ENG.6.2.W5.b'], 'Reorganise a peer’s fictional study note into a useful message for a new reader.', 'Choose which details to retain and write a short hand-off card for a group task.', 'The new message keeps relevant facts and changes the order for its audience.'],
+  ['A short Republic Day invitation', 'ENG.6.1.W4.', ['ENG.6.1.W4.b', 'ENG.6.1.W4.d'], 'Write an original, clear invitation using a fictional school celebration schedule.', 'Select who/when/where details and arrange them in an invitation layout.', 'All requested details are present and agree with source cards.'],
+  ['Question the class notice', 'ENG.6.1.G1.', ['ENG.6.1.G1.g', 'ENG.6.1.G1.h'], 'Use who/what/where/when to ask for a missing notice detail.', 'Tap the missing field, select a matching question word and build one question tile.', 'Question word matches the missing information and the answer key is in the notice.'],
+  ['Poster revision studio', 'ENG.6.1.W6.', ['ENG.6.1.W6.a', 'ENG.6.1.W6.c'], 'Revise an original school-routine poster after checking its evidence and clarity.', 'Compare draft and checklist, mark one justified improvement and produce a clean version.', 'The revised product improves an identified issue without changing supported facts.'],
+  ['Class routine mini-game', 'ENG.6.2.W3.', ['ENG.6.2.W3.b', 'ENG.6.2.W3.c'], 'Design one original ordering challenge about classroom routines and numbers.', 'Choose three action cards, place ordinal markers and write a short rule for another player.', 'The rule allows a peer to solve the order and the numbers match the board.'],
+  ['Classroom materials count', 'ENG.6.2.L3.', ['ENG.6.2.L3.b', 'ENG.6.2.L3.e'], 'Classify spoken number clues and infer which shelf needs a restock.', 'Listen to a fictional count, group item tokens and choose a shelf based on the total.', 'Grouping and shelf choice match the heard count; visual tally backs the inference.'],
+  ['Review diary evidence', 'ENG.6.2.R4.', ['ENG.6.2.R4.a', 'ENG.6.2.R4.c'], 'Reflect on a fictional study diary and revise a short response using a text clue.', 'Choose one evidence phrase, draft a response and revise it after revealing a missing detail.', 'Reflection cites the diary and the revision fixes the stated gap.'],
+  ['Build a class activity guide', 'ENG.6.2.W5.', ['ENG.6.2.W5.a', 'ENG.6.2.W5.b'], 'Turn two source cards into a clear guide for a different fictional group.', 'Select, reorder and rewrite the activity instructions for a new audience.', 'The guide preserves key steps and shares them in a useful sequence.'],
+  ['Hear the negative statement contour', 'ENG.6.2.P1.', ['ENG.6.2.P1.a', 'ENG.6.2.P1.c'], 'Recognise negative-statement intonation in a fresh classroom line.', 'Listen to two original versions, select the negative contour and connect it to the written meaning.', 'Audio contour and negative meaning match; no speaking or recording is required.'],
+  ['Try a new school day', 'ENG.6.1.W5.', ['ENG.6.1.W5.a', 'ENG.6.1.W5.b'], 'Transfer school-routine details from a timetable into an original message for a visitor.', 'Choose relevant details and create a brief visitor card for an unfamiliar school map.', 'The message uses accurate facts and adapts them for the visitor.'],
+  ['Ordinal activity itinerary', 'ENG.6.2.V1.', ['ENG.6.2.V1.c', 'ENG.6.2.V1.g'], 'Use ordinal numbers to put a fictional classroom activity itinerary in the requested position.', 'Place five task cards on an ordinal route, then find a new requested position between first and fiftieth.', 'All placements count from the marked start and match the ordinal clues.'],
+  ['A routine, a live action and a reason', 'ENG.6.2.G1.', ['ENG.6.2.G1.g', 'ENG.6.2.G1.i'], 'Integrate a routine and a current action in a fictional study scene.', 'Read a diary clue, inspect an animated now-action and build two sentences that preserve the difference.', 'Present simple matches the repeated routine, present progressive matches the current action, and each sentence uses its time evidence.'],
+];
+
+const independentTransfers = [
+  'On a new arrival route, compare a different bell cue with two entrance signs and choose where the fictional helper should go first.',
+  'Use three new role cards to assign a different set of school duties, then justify one assignment with its action clue.',
+  'Rebuild an unfamiliar morning schedule from three shuffled routine cards and explain which language cue places the assembly last.',
+  'Use a second fictional campus map with a missing facility to build one there is and one there are sentence from unseen clues.',
+  'On a new visitor notice, choose whether who, where or when is missing, then write the matching question tile.',
+  'Infer a different celebration helper role from a new poster and two conflicting evidence cards; discard the unsupported clue.',
+  'Turn a new fictional celebration schedule into an event timeline with a different order and a relevant original icon.',
+  'Given a different classroom task, choose pair or group work, then build a claim and reason from the new task constraints.',
+  'Sort a new diary entry and live classroom snapshot into HABIT and NOW, then repair one deliberately swapped sentence.',
+  'Read a new fictional weekly study board, place frequency markers and build a matching how-often question and answer.',
+  'Match three new classroom objects to fictional owners, then rebuild one sentence after the avatar and item are swapped.',
+  'Repair a new routine sentence by moving the adverb tile; use the scene sequence to explain why the new order fits.',
+  'Pair a fresh classroom statement with its question tag, then use its time clue to decide whether it describes a habit or now.',
+  'Count a differently grouped set of resource-room books and choose which shelf needs restocking from a new target quantity.',
+  'Scan a different classroom instruction card and move the matching action icon into a new quiet-listening scene.',
+  'Apply an unseen fictional class rule to a new scene and build either a positive or negative action tile that preserves its meaning.',
+  'Write a new study reminder for a different audience, using only the actions required by the new classroom situation.',
+  'Resolve a different pair of overlapping school notices by moving both events on a day timeline and citing the time clue.',
+  'Hear a new original assembly cue, combine it with a different visible task card and choose the next helpful role action.',
+  'Arrange a new classroom permission situation into context, request and closing cards, then select a respectful alternative route.',
+  'Reorganise a different fictional peer note for a younger reader and remove one detail that no longer helps the task.',
+  'Create a new invitation from an unseen schedule, then cross-check the who, when and where fields against the source.',
+  'Find a different missing fact in a school notice, construct the question word that requests it and verify the answer.',
+  'Revise a new routine poster by spotting a mismatch between its picture and text, then produce a corrected draft.',
+  'Design a different classroom ordering puzzle for a peer using new action cards and ordinal markers.',
+  'Listen to a new fictional resource count, group the tokens in another arrangement and choose a shelf using a tally.',
+  'Review a new study diary response, identify one unsupported claim and rewrite it using a specific evidence phrase.',
+  'Convert two new activity source cards into a guide for a different group; preserve the essential steps while reordering them.',
+  'Compare a new pair of original classroom lines, identify the negative statement contour and match it to its written meaning.',
+  'Build a visitor card from a different school day route, then remove details that do not help the visitor navigate.',
+  'Place a new set of classroom activities on an ordinal route and locate a requested position from a different starting marker.',
+  'In a new study scene, separate one repeated habit from one live action and build two sentences with evidence for each.',
+];
+
+const integrationLevels = integrations.map(([title, code, components, knowledge, action, rubric], index) => {
+  const levelId = numbered(149 + index);
+  const outcome = registry.outcomes.find((row) => row.official_code === code);
+  if (!outcome || components.some((component) => !outcome.process_components.includes(component))) {
+    throw new Error(`Invalid integration mapping for ${title}`);
+  }
+  const theme = themes[outcome.theme];
+  return {
+    level_id: levelId,
+    section: `${outcome.theme} / integrated mission / ${title}`,
+    official_outcome_code: code,
+    process_component: components,
+    knowledge,
+    skill: `Combine the listed ${outcome.topic} process components with an original world action; preserve the evidence link and explain why the selected action fits.`,
+    game_mechanic: `Integrated world mission: ${action} Scene reference: ${theme.scene}. This scene and its lesson interaction are planned, not implemented in the current prototype.`,
+    student_action: action,
+    correct_answer_or_rubric: rubric,
+    error_code: `E_INT_${String(index + 1).padStart(2, '0')}`,
+    remediation_level_id: `${levelId}-R`,
+    remediation: {
+      id: `${levelId}-R`, counts_toward_primary_level_target: false,
+      misconception: 'The selected response is not supported by the current scene or source clue.',
+      repair_action: 'Reveal one fresh contrast clue, have the learner compare both possibilities and retry with a different response path.',
+      retry_rule: 'Do not award independent mastery from a repaired attempt.',
+    },
+    independent_application: independentTransfers[index],
+    difficulty: `${Math.min(5, 3 + Math.floor(index / 12))}/5 proposed; teacher review required`,
+    official_source: outcome.official_theme_url,
+    official_outcome_description: curriculumByCode.get(code)?.description || '',
+    source_registry_id: outcome.outcome_id,
+    design_signature: `integrated|${title}|${code}|${components.join(',')}`,
+    voice_recording: 'not used',
+    review_status: 'review_required',
+  };
+});
+
+const primaryLevels = [...levels, ...promptLevels, ...integrationLevels];
+if (primaryLevels.length !== 180) throw new Error(`Expected exactly 180 primary levels, found ${primaryLevels.length}`);
+if (new Set(primaryLevels.map((row) => row.level_id)).size !== 180) throw new Error('Duplicate primary level IDs');
+if (new Set(primaryLevels.map((row) => row.design_signature)).size !== 180) throw new Error('Duplicate design signatures');
+
+const plannedCodes = new Set(primaryLevels.map((row) => row.official_outcome_code));
+const plannedComponents = new Set(primaryLevels.flatMap((row) => row.process_component));
+const missingCodes = registry.outcomes.map((row) => row.official_code).filter((code) => !plannedCodes.has(code));
+const missingComponents = registry.outcomes.flatMap((row) => row.process_components).filter((code) => !plannedComponents.has(code));
+if (missingCodes.length || missingComponents.length) throw new Error(`Coverage gap: ${missingCodes.join(', ')} ${missingComponents.join(', ')}`);
+
+const plan = {
+  game_id: 'G06-04-01',
+  title: 'My Daily Adventure',
+  school_year: '2026-2027',
+  status: 'full_draft_plan_review_required_not_implemented',
+  primary_level_target: 180,
+  primary_level_count: primaryLevels.length,
+  implemented_primary_level_count: 0,
+  accepted_primary_level_count: 0,
+  teacher_approved_count: 0,
+  student_validated_count: 0,
+  player_promise: 'Explore an ordinary school day, use evidence to make a helpful choice, and build English messages that still work in a new school or classroom.',
+  play_loop: ['explore a place or artefact', 'notice a language or evidence clue', 'make a meaningful world change', 'repair a misconception with a new example', 'apply the idea without hints in a different context'],
+  plan_rules: [
+    'All 180 rows are primary planned levels, not implemented levels or student-learning evidence.',
+    'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
+    'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
+    'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
+    'The first playable light-switch prototype is not counted as an accepted curriculum level because its outcome mapping is unverified and the home-room object is outside the official target vocabulary list.',
+    'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
+    'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
+    'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',
+  ],
+  source_register: 'games/grade-06/G06-04-01/design/official-process-register.json',
+  primary_levels: primaryLevels,
+  meb_assessment_slots: Array.from({ length: 20 }, (_, index) => ({
+    slot_id: `G06-04-01-MEB-${String(index + 1).padStart(2, '0')}`,
+    status: 'blocked_pending_official_source_and_republication_rights',
+    source_url: null,
+    question_text: null,
+    answer_key: null,
+    learning_outcome_code: null,
+    note: 'Do not fill with an original question and call it an MEB question. Add only a source- and rights-verified real item.',
+  })),
+  summary: {
+    official_outcomes_covered_in_draft: plannedCodes.size,
+    official_process_components_covered_in_draft: plannedComponents.size,
+    unique_level_ids: new Set(primaryLevels.map((row) => row.level_id)).size,
+    unique_design_signatures: new Set(primaryLevels.map((row) => row.design_signature)).size,
+    rights_verified_meb_questions: 0,
+    next_gate: 'content expert language review, rights review, playable implementation and G0-G7 evidence',
+  },
+};
+
+await writeFile(new URL('full-level-plan.json', dir), `${JSON.stringify(plan, null, 2)}\n`, 'utf8');
+console.log(JSON.stringify(plan.summary, null, 2));
