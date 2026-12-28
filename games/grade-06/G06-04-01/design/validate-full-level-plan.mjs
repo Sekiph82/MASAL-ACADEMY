@@ -4,6 +4,7 @@ const root = new URL('../../../../', import.meta.url);
 const dir = new URL('games/grade-06/G06-04-01/design/', root);
 const plan = JSON.parse(await readFile(new URL('full-level-plan.json', dir), 'utf8'));
 const registry = JSON.parse(await readFile(new URL('official-process-register.json', dir), 'utf8'));
+const visualContract = JSON.parse(await readFile(new URL('visual-consistency-contract.json', dir), 'utf8'));
 const expectedFields = [
   'level_id', 'section', 'official_outcome_code', 'process_component', 'knowledge', 'skill',
   'game_mechanic', 'student_action', 'correct_answer_or_rubric', 'error_code',
@@ -18,6 +19,10 @@ for (const [index, level] of levels.entries()) {
     return value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
   });
   if (missing.length) issues.push(`${level.level_id || `row-${index + 1}`} missing ${missing.join(', ')}`);
+  if (level.visual_contract_id !== visualContract.id) issues.push(`${level.level_id || `row-${index + 1}`} does not bind to ${visualContract.id}`);
+}
+if (plan.visual_contract?.id !== visualContract.id || plan.visual_contract?.applies_to !== 'all 180 primary levels and their remediation scenes') {
+  issues.push('plan-level visual consistency contract is missing or incomplete');
 }
 
 const officialCodes = new Set(registry.outcomes.map((row) => row.official_code));
@@ -106,6 +111,12 @@ const result = {
   official_outcomes: { planned: plannedCodes.size, expected: officialCodes.size, missing: missingCodes },
   process_components: { planned: plannedComponents.size, expected: officialComponents.size, missing: missingComponents },
   teacher_prompt_sequence: teacher.map((row) => ({ level_id: row.level_id, prompt: row.teacher_prompt })),
+  visual_contract: {
+    id: visualContract.id,
+    planned_levels_bound: levels.filter((row) => row.visual_contract_id === visualContract.id).length,
+    planned_levels_total: levels.length,
+    acceptance_note: 'Plan binding is not per-level visual acceptance; implemented levels still need matched gameplay-size review evidence.',
+  },
   meb_items: { separate_slots: plan.meb_assessment_slots.length, rights_verified: plan.summary.rights_verified_meb_questions },
   implementation_and_acceptance: { implemented: plan.implemented_primary_level_count, accepted: plan.accepted_primary_level_count },
   duplicate_text_audit: {

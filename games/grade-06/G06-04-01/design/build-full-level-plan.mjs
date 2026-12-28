@@ -392,6 +392,8 @@ const integrationLevels = integrations.map(([title, code, components, knowledge,
 });
 
 const primaryLevels = [...levels, ...promptLevels, ...integrationLevels];
+const visualContractId = 'G06-04-01-COZY-ROOM-VISUALS-v1';
+for (const row of primaryLevels) row.visual_contract_id = visualContractId;
 if (primaryLevels.length !== 180) throw new Error(`Expected exactly 180 primary levels, found ${primaryLevels.length}`);
 if (new Set(primaryLevels.map((row) => row.level_id)).size !== 180) throw new Error('Duplicate primary level IDs');
 if (new Set(primaryLevels.map((row) => row.design_signature)).size !== 180) throw new Error('Duplicate design signatures');
@@ -411,6 +413,12 @@ const plan = {
   primary_level_count: primaryLevels.length,
   implemented_primary_level_count: 5,
   accepted_primary_level_count: 0,
+  visual_contract: {
+    id: visualContractId,
+    source: 'games/grade-06/G06-04-01/design/visual-consistency-contract.json',
+    applies_to: 'all 180 primary levels and their remediation scenes',
+    status: 'binding_plan_rule; visual acceptance remains per implemented level',
+  },
   teacher_approved_count: 0,
   student_validated_count: 0,
   player_promise: 'Explore an ordinary school day, use evidence to make a helpful choice, and build English messages that still work in a new school or classroom.',

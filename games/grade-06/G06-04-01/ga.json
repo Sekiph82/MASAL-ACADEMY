@@ -37,7 +37,7 @@
   "art": {"line": "in_progress", "staging": {"cases": [{"id": "era-room-school-clues", "actor": "student", "seed": 1, "prefix": [], "action": "use-desk-lamp"}]}},
   "life": {"cast": "solo"},
   "engine": "plain",
-  "style": {"pack": "cozy-room-3d"},
+  "style": {"pack": "cozy-room-3d", "contract": "G06-04-01-COZY-ROOM-VISUALS-v1"},
   "look": {"dimension": "3d", "style": "cozy stylised room exploration", "stylisation": "One consistent Cozy Room visual language across the bedroom, classroom and school entrance: warm textured wood, soft plaster and fabric materials, rounded authored props, golden-hour lighting, and selective teal, coral and sky-blue accents.", "palette": ["#f6ead7", "#315348", "#d38c4c", "#d88369", "#a8d7e4"], "camera": "First-person room view", "conceit": "A room becomes an interactive English learning space"},
   "domain": "English listening preparation prototype",
   "platforms": ["tablet"],

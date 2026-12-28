@@ -53,6 +53,12 @@
       "prompt": "What mustn't students do during the lesson?"
     }
   ],
+  "visual_contract": {
+    "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+    "planned_levels_bound": 180,
+    "planned_levels_total": 180,
+    "acceptance_note": "Plan binding is not per-level visual acceptance; implemented levels still need matched gameplay-size review evidence."
+  },
   "meb_items": {
     "separate_slots": 20,
     "rights_verified": 0

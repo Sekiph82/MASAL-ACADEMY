@@ -7,6 +7,12 @@
   "primary_level_count": 180,
   "implemented_primary_level_count": 5,
   "accepted_primary_level_count": 0,
+  "visual_contract": {
+    "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+    "source": "games/grade-06/G06-04-01/design/visual-consistency-contract.json",
+    "applies_to": "all 180 primary levels and their remediation scenes",
+    "status": "binding_plan_rule; visual acceptance remains per implemented level"
+  },
   "teacher_approved_count": 0,
   "student_validated_count": 0,
   "player_promise": "Explore an ordinary school day, use evidence to make a helpful choice, and build English messages that still work in a new school or classroom.",
@@ -58,7 +64,8 @@
       "source_registry_id": "G6-ING-1",
       "design_signature": "ENG.6.1.L1.|model|school entry, corridors, assembly area and celebration board|school assembly|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L002",
@@ -88,7 +95,8 @@
       "source_registry_id": "G6-ING-1",
       "design_signature": "ENG.6.1.L1.|guided|classroom|class leader pair survey|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L003",
@@ -118,7 +126,8 @@
       "source_registry_id": "G6-ING-1",
       "design_signature": "ENG.6.1.L1.|independent_transfer|school entrance|visitor guide with bell and map|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L004",
@@ -148,7 +157,8 @@
       "source_registry_id": "G6-ING-2",
       "design_signature": "ENG.6.1.L2.a|model|classroom intercom|whole announcement main topic|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L005",
@@ -178,7 +188,8 @@
       "source_registry_id": "G6-ING-2",
       "design_signature": "ENG.6.1.L2.b|guided|classroom intercom|replay time then place|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L006",
@@ -208,7 +219,8 @@
       "source_registry_id": "G6-ING-2",
       "design_signature": "ENG.6.1.L2.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L007",
@@ -240,7 +252,8 @@
       "source_registry_id": "G6-ING-3",
       "design_signature": "ENG.6.1.L3.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L008",
@@ -271,7 +284,8 @@
       "source_registry_id": "G6-ING-3",
       "design_signature": "ENG.6.1.L3.|guided|school entry, corridors, assembly area and celebration board|student responsibility|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L009",
@@ -302,7 +316,8 @@
       "source_registry_id": "G6-ING-3",
       "design_signature": "ENG.6.1.L3.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L010",
@@ -332,7 +347,8 @@
       "source_registry_id": "G6-ING-4",
       "design_signature": "ENG.6.1.L4.|model|school entry, corridors, assembly area and celebration board|class leader|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L011",
@@ -362,7 +378,8 @@
       "source_registry_id": "G6-ING-4",
       "design_signature": "ENG.6.1.L4.|guided|school entry, corridors, assembly area and celebration board|quiet entry|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L012",
@@ -392,7 +409,8 @@
       "source_registry_id": "G6-ING-4",
       "design_signature": "ENG.6.1.L4.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L013",
@@ -423,7 +441,8 @@
       "source_registry_id": "G6-ING-5",
       "design_signature": "ENG.6.1.P1.|model|school entry, corridors, assembly area and celebration board|school assembly|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L014",
@@ -454,7 +473,8 @@
       "source_registry_id": "G6-ING-5",
       "design_signature": "ENG.6.1.P1.|guided|school entry, corridors, assembly area and celebration board|visitor guide|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L015",
@@ -484,7 +504,8 @@
       "source_registry_id": "G6-ING-5",
       "design_signature": "ENG.6.1.P1.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L016",
@@ -515,7 +536,8 @@
       "source_registry_id": "G6-ING-6",
       "design_signature": "ENG.6.1.R1.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L017",
@@ -545,7 +567,8 @@
       "source_registry_id": "G6-ING-6",
       "design_signature": "ENG.6.1.R1.|guided|school entry, corridors, assembly area and celebration board|student responsibility|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L018",
@@ -575,7 +598,8 @@
       "source_registry_id": "G6-ING-6",
       "design_signature": "ENG.6.1.R1.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L019",
@@ -605,7 +629,8 @@
       "source_registry_id": "G6-ING-7",
       "design_signature": "ENG.6.1.R2.|model|school entry, corridors, assembly area and celebration board|class leader|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L020",
@@ -635,7 +660,8 @@
       "source_registry_id": "G6-ING-7",
       "design_signature": "ENG.6.1.R2.|guided|school entry, corridors, assembly area and celebration board|quiet entry|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L021",
@@ -665,7 +691,8 @@
       "source_registry_id": "G6-ING-7",
       "design_signature": "ENG.6.1.R2.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L022",
@@ -696,7 +723,8 @@
       "source_registry_id": "G6-ING-8",
       "design_signature": "ENG.6.1.R3.|model|school entry, corridors, assembly area and celebration board|school assembly|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L023",
@@ -727,7 +755,8 @@
       "source_registry_id": "G6-ING-8",
       "design_signature": "ENG.6.1.R3.|guided|school entry, corridors, assembly area and celebration board|visitor guide|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L024",
@@ -758,7 +787,8 @@
       "source_registry_id": "G6-ING-8",
       "design_signature": "ENG.6.1.R3.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L025",
@@ -788,7 +818,8 @@
       "source_registry_id": "G6-ING-9",
       "design_signature": "ENG.6.1.R4.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L026",
@@ -818,7 +849,8 @@
       "source_registry_id": "G6-ING-9",
       "design_signature": "ENG.6.1.R4.|guided|school entry, corridors, assembly area and celebration board|student responsibility|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L027",
@@ -848,7 +880,8 @@
       "source_registry_id": "G6-ING-9",
       "design_signature": "ENG.6.1.R4.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L028",
@@ -880,7 +913,8 @@
       "source_registry_id": "G6-ING-10",
       "design_signature": "ENG.6.1.V1.|model|school entry, corridors, assembly area and celebration board|class leader|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L029",
@@ -911,7 +945,8 @@
       "source_registry_id": "G6-ING-10",
       "design_signature": "ENG.6.1.V1.|guided|school entry, corridors, assembly area and celebration board|quiet entry|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L030",
@@ -942,7 +977,8 @@
       "source_registry_id": "G6-ING-10",
       "design_signature": "ENG.6.1.V1.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L031",
@@ -975,7 +1011,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "ENG.6.1.G1.|model|school entry, corridors, assembly area and celebration board|school assembly|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L032",
@@ -1007,7 +1044,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "ENG.6.1.G1.|guided|school entry, corridors, assembly area and celebration board|visitor guide|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L033",
@@ -1039,7 +1077,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "ENG.6.1.G1.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L034",
@@ -1069,7 +1108,8 @@
       "source_registry_id": "G6-ING-12",
       "design_signature": "ENG.6.1.W1.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L035",
@@ -1099,7 +1139,8 @@
       "source_registry_id": "G6-ING-12",
       "design_signature": "ENG.6.1.W1.|guided|school entry, corridors, assembly area and celebration board|student responsibility|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L036",
@@ -1129,7 +1170,8 @@
       "source_registry_id": "G6-ING-12",
       "design_signature": "ENG.6.1.W1.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L037",
@@ -1159,7 +1201,8 @@
       "source_registry_id": "G6-ING-13",
       "design_signature": "ENG.6.1.W2.|model|school entry, corridors, assembly area and celebration board|class leader|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L038",
@@ -1189,7 +1232,8 @@
       "source_registry_id": "G6-ING-13",
       "design_signature": "ENG.6.1.W2.|guided|school entry, corridors, assembly area and celebration board|quiet entry|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L039",
@@ -1219,7 +1263,8 @@
       "source_registry_id": "G6-ING-13",
       "design_signature": "ENG.6.1.W2.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L040",
@@ -1249,7 +1294,8 @@
       "source_registry_id": "G6-ING-14",
       "design_signature": "ENG.6.1.W3.|model|school entry, corridors, assembly area and celebration board|school assembly|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L041",
@@ -1279,7 +1325,8 @@
       "source_registry_id": "G6-ING-14",
       "design_signature": "ENG.6.1.W3.|guided|school entry, corridors, assembly area and celebration board|visitor guide|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L042",
@@ -1309,7 +1356,8 @@
       "source_registry_id": "G6-ING-14",
       "design_signature": "ENG.6.1.W3.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L043",
@@ -1340,7 +1388,8 @@
       "source_registry_id": "G6-ING-15",
       "design_signature": "ENG.6.1.W4.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L044",
@@ -1370,7 +1419,8 @@
       "source_registry_id": "G6-ING-15",
       "design_signature": "ENG.6.1.W4.|guided|school entry, corridors, assembly area and celebration board|student responsibility|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L045",
@@ -1400,7 +1450,8 @@
       "source_registry_id": "G6-ING-15",
       "design_signature": "ENG.6.1.W4.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L046",
@@ -1430,7 +1481,8 @@
       "source_registry_id": "G6-ING-16",
       "design_signature": "ENG.6.1.W5.|model|school entry, corridors, assembly area and celebration board|class leader|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L047",
@@ -1460,7 +1512,8 @@
       "source_registry_id": "G6-ING-16",
       "design_signature": "ENG.6.1.W5.|guided|school entry, corridors, assembly area and celebration board|quiet entry|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L048",
@@ -1490,7 +1543,8 @@
       "source_registry_id": "G6-ING-16",
       "design_signature": "ENG.6.1.W5.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L049",
@@ -1520,7 +1574,8 @@
       "source_registry_id": "G6-ING-17",
       "design_signature": "ENG.6.1.W6.|model|school entry, corridors, assembly area and celebration board|school assembly|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L050",
@@ -1550,7 +1605,8 @@
       "source_registry_id": "G6-ING-17",
       "design_signature": "ENG.6.1.W6.|guided|school entry, corridors, assembly area and celebration board|visitor guide|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L051",
@@ -1580,7 +1636,8 @@
       "source_registry_id": "G6-ING-17",
       "design_signature": "ENG.6.1.W6.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L052",
@@ -1610,7 +1667,8 @@
       "source_registry_id": "G6-ING-18",
       "design_signature": "ENG.6.1.S1.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L053",
@@ -1640,7 +1698,8 @@
       "source_registry_id": "G6-ING-18",
       "design_signature": "ENG.6.1.S1.|guided|school entry, corridors, assembly area and celebration board|student responsibility|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L054",
@@ -1670,7 +1729,8 @@
       "source_registry_id": "G6-ING-18",
       "design_signature": "ENG.6.1.S1.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L055",
@@ -1700,7 +1760,8 @@
       "source_registry_id": "G6-ING-19",
       "design_signature": "ENG.6.1.S2.|model|school entry, corridors, assembly area and celebration board|class leader|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L056",
@@ -1730,7 +1791,8 @@
       "source_registry_id": "G6-ING-19",
       "design_signature": "ENG.6.1.S2.|guided|school entry, corridors, assembly area and celebration board|quiet entry|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L057",
@@ -1760,7 +1822,8 @@
       "source_registry_id": "G6-ING-19",
       "design_signature": "ENG.6.1.S2.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L058",
@@ -1791,7 +1854,8 @@
       "source_registry_id": "G6-ING-20",
       "design_signature": "ENG.6.1.S3.|model|school entry, corridors, assembly area and celebration board|school assembly|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L059",
@@ -1822,7 +1886,8 @@
       "source_registry_id": "G6-ING-20",
       "design_signature": "ENG.6.1.S3.|guided|school entry, corridors, assembly area and celebration board|visitor guide|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L060",
@@ -1852,7 +1917,8 @@
       "source_registry_id": "G6-ING-20",
       "design_signature": "ENG.6.1.S3.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L061",
@@ -1883,7 +1949,8 @@
       "source_registry_id": "G6-ING-21",
       "design_signature": "ENG.6.1.S4.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L062",
@@ -1913,7 +1980,8 @@
       "source_registry_id": "G6-ING-21",
       "design_signature": "ENG.6.1.S4.|guided|school entry, corridors, assembly area and celebration board|student responsibility|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L063",
@@ -1943,7 +2011,8 @@
       "source_registry_id": "G6-ING-21",
       "design_signature": "ENG.6.1.S4.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L064",
@@ -1973,7 +2042,8 @@
       "source_registry_id": "G6-ING-22",
       "design_signature": "ENG.6.1.S5.|model|school entry, corridors, assembly area and celebration board|class leader|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L065",
@@ -2003,7 +2073,8 @@
       "source_registry_id": "G6-ING-22",
       "design_signature": "ENG.6.1.S5.|guided|school entry, corridors, assembly area and celebration board|quiet entry|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L066",
@@ -2033,7 +2104,8 @@
       "source_registry_id": "G6-ING-22",
       "design_signature": "ENG.6.1.S5.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L067",
@@ -2063,7 +2135,8 @@
       "source_registry_id": "G6-ING-23",
       "design_signature": "ENG.6.1.S6.|model|school entry, corridors, assembly area and celebration board|school assembly|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L068",
@@ -2093,7 +2166,8 @@
       "source_registry_id": "G6-ING-23",
       "design_signature": "ENG.6.1.S6.|guided|school entry, corridors, assembly area and celebration board|visitor guide|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L069",
@@ -2123,7 +2197,8 @@
       "source_registry_id": "G6-ING-23",
       "design_signature": "ENG.6.1.S6.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L070",
@@ -2154,7 +2229,8 @@
       "source_registry_id": "G6-ING-24",
       "design_signature": "ENG.6.2.L1.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L071",
@@ -2184,7 +2260,8 @@
       "source_registry_id": "G6-ING-24",
       "design_signature": "ENG.6.2.L1.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L072",
@@ -2214,7 +2291,8 @@
       "source_registry_id": "G6-ING-24",
       "design_signature": "ENG.6.2.L1.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|L1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L073",
@@ -2244,7 +2322,8 @@
       "source_registry_id": "G6-ING-25",
       "design_signature": "ENG.6.2.L2.|model|classroom, study corner, group tables and class noticeboard|study diary|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L074",
@@ -2274,7 +2353,8 @@
       "source_registry_id": "G6-ING-25",
       "design_signature": "ENG.6.2.L2.|guided|classroom, study corner, group tables and class noticeboard|pair task|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L075",
@@ -2304,7 +2384,8 @@
       "source_registry_id": "G6-ING-25",
       "design_signature": "ENG.6.2.L2.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|L2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L076",
@@ -2336,7 +2417,8 @@
       "source_registry_id": "G6-ING-26",
       "design_signature": "ENG.6.2.L3.|model|classroom, study corner, group tables and class noticeboard|group activity|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L077",
@@ -2367,7 +2449,8 @@
       "source_registry_id": "G6-ING-26",
       "design_signature": "ENG.6.2.L3.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L078",
@@ -2398,7 +2481,8 @@
       "source_registry_id": "G6-ING-26",
       "design_signature": "ENG.6.2.L3.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|L3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L079",
@@ -2428,7 +2512,8 @@
       "source_registry_id": "G6-ING-27",
       "design_signature": "ENG.6.2.L4.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L080",
@@ -2458,7 +2543,8 @@
       "source_registry_id": "G6-ING-27",
       "design_signature": "ENG.6.2.L4.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L081",
@@ -2488,7 +2574,8 @@
       "source_registry_id": "G6-ING-27",
       "design_signature": "ENG.6.2.L4.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|L4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L082",
@@ -2519,7 +2606,8 @@
       "source_registry_id": "G6-ING-28",
       "design_signature": "ENG.6.2.P1.|model|classroom, study corner, group tables and class noticeboard|study diary|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L083",
@@ -2550,7 +2638,8 @@
       "source_registry_id": "G6-ING-28",
       "design_signature": "ENG.6.2.P1.|guided|classroom, study corner, group tables and class noticeboard|pair task|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L084",
@@ -2580,7 +2669,8 @@
       "source_registry_id": "G6-ING-28",
       "design_signature": "ENG.6.2.P1.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|P1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L085",
@@ -2611,7 +2701,8 @@
       "source_registry_id": "G6-ING-29",
       "design_signature": "ENG.6.2.R1.|model|classroom, study corner, group tables and class noticeboard|group activity|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L086",
@@ -2641,7 +2732,8 @@
       "source_registry_id": "G6-ING-29",
       "design_signature": "ENG.6.2.R1.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L087",
@@ -2671,7 +2763,8 @@
       "source_registry_id": "G6-ING-29",
       "design_signature": "ENG.6.2.R1.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|R1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L088",
@@ -2701,7 +2794,8 @@
       "source_registry_id": "G6-ING-30",
       "design_signature": "ENG.6.2.R2.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L089",
@@ -2731,7 +2825,8 @@
       "source_registry_id": "G6-ING-30",
       "design_signature": "ENG.6.2.R2.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L090",
@@ -2761,7 +2856,8 @@
       "source_registry_id": "G6-ING-30",
       "design_signature": "ENG.6.2.R2.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|R2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L091",
@@ -2792,7 +2888,8 @@
       "source_registry_id": "G6-ING-31",
       "design_signature": "ENG.6.2.R3.|model|classroom, study corner, group tables and class noticeboard|study diary|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L092",
@@ -2823,7 +2920,8 @@
       "source_registry_id": "G6-ING-31",
       "design_signature": "ENG.6.2.R3.|guided|classroom, study corner, group tables and class noticeboard|pair task|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L093",
@@ -2854,7 +2952,8 @@
       "source_registry_id": "G6-ING-31",
       "design_signature": "ENG.6.2.R3.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|R3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L094",
@@ -2884,7 +2983,8 @@
       "source_registry_id": "G6-ING-32",
       "design_signature": "ENG.6.2.R4.|model|classroom, study corner, group tables and class noticeboard|group activity|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L095",
@@ -2914,7 +3014,8 @@
       "source_registry_id": "G6-ING-32",
       "design_signature": "ENG.6.2.R4.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L096",
@@ -2944,7 +3045,8 @@
       "source_registry_id": "G6-ING-32",
       "design_signature": "ENG.6.2.R4.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|R4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L097",
@@ -2976,7 +3078,8 @@
       "source_registry_id": "G6-ING-33",
       "design_signature": "ENG.6.2.V1.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L098",
@@ -3007,7 +3110,8 @@
       "source_registry_id": "G6-ING-33",
       "design_signature": "ENG.6.2.V1.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L099",
@@ -3038,7 +3142,8 @@
       "source_registry_id": "G6-ING-33",
       "design_signature": "ENG.6.2.V1.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|V1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L100",
@@ -3071,7 +3176,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "ENG.6.2.G1.|model|classroom, study corner, group tables and class noticeboard|study diary|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L101",
@@ -3103,7 +3209,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "ENG.6.2.G1.|guided|classroom, study corner, group tables and class noticeboard|pair task|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L102",
@@ -3135,7 +3242,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "ENG.6.2.G1.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|G1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L103",
@@ -3165,7 +3273,8 @@
       "source_registry_id": "G6-ING-35",
       "design_signature": "ENG.6.2.W1.|model|classroom, study corner, group tables and class noticeboard|group activity|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L104",
@@ -3195,7 +3304,8 @@
       "source_registry_id": "G6-ING-35",
       "design_signature": "ENG.6.2.W1.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L105",
@@ -3225,7 +3335,8 @@
       "source_registry_id": "G6-ING-35",
       "design_signature": "ENG.6.2.W1.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|W1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L106",
@@ -3255,7 +3366,8 @@
       "source_registry_id": "G6-ING-36",
       "design_signature": "ENG.6.2.W2.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L107",
@@ -3285,7 +3397,8 @@
       "source_registry_id": "G6-ING-36",
       "design_signature": "ENG.6.2.W2.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L108",
@@ -3315,7 +3428,8 @@
       "source_registry_id": "G6-ING-36",
       "design_signature": "ENG.6.2.W2.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|W2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L109",
@@ -3345,7 +3459,8 @@
       "source_registry_id": "G6-ING-37",
       "design_signature": "ENG.6.2.W3.|model|classroom, study corner, group tables and class noticeboard|study diary|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L110",
@@ -3375,7 +3490,8 @@
       "source_registry_id": "G6-ING-37",
       "design_signature": "ENG.6.2.W3.|guided|classroom, study corner, group tables and class noticeboard|pair task|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L111",
@@ -3405,7 +3521,8 @@
       "source_registry_id": "G6-ING-37",
       "design_signature": "ENG.6.2.W3.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|W3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L112",
@@ -3436,7 +3553,8 @@
       "source_registry_id": "G6-ING-38",
       "design_signature": "ENG.6.2.W4.|model|classroom, study corner, group tables and class noticeboard|group activity|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L113",
@@ -3466,7 +3584,8 @@
       "source_registry_id": "G6-ING-38",
       "design_signature": "ENG.6.2.W4.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L114",
@@ -3496,7 +3615,8 @@
       "source_registry_id": "G6-ING-38",
       "design_signature": "ENG.6.2.W4.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|W4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L115",
@@ -3526,7 +3646,8 @@
       "source_registry_id": "G6-ING-39",
       "design_signature": "ENG.6.2.W5.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L116",
@@ -3556,7 +3677,8 @@
       "source_registry_id": "G6-ING-39",
       "design_signature": "ENG.6.2.W5.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L117",
@@ -3586,7 +3708,8 @@
       "source_registry_id": "G6-ING-39",
       "design_signature": "ENG.6.2.W5.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|W5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L118",
@@ -3616,7 +3739,8 @@
       "source_registry_id": "G6-ING-40",
       "design_signature": "ENG.6.2.W6.|model|classroom, study corner, group tables and class noticeboard|study diary|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L119",
@@ -3646,7 +3770,8 @@
       "source_registry_id": "G6-ING-40",
       "design_signature": "ENG.6.2.W6.|guided|classroom, study corner, group tables and class noticeboard|pair task|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L120",
@@ -3676,7 +3801,8 @@
       "source_registry_id": "G6-ING-40",
       "design_signature": "ENG.6.2.W6.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|W6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L121",
@@ -3706,7 +3832,8 @@
       "source_registry_id": "G6-ING-41",
       "design_signature": "ENG.6.2.S1.|model|classroom, study corner, group tables and class noticeboard|group activity|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L122",
@@ -3736,7 +3863,8 @@
       "source_registry_id": "G6-ING-41",
       "design_signature": "ENG.6.2.S1.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L123",
@@ -3766,7 +3894,8 @@
       "source_registry_id": "G6-ING-41",
       "design_signature": "ENG.6.2.S1.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|S1",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L124",
@@ -3796,7 +3925,8 @@
       "source_registry_id": "G6-ING-42",
       "design_signature": "ENG.6.2.S2.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L125",
@@ -3826,7 +3956,8 @@
       "source_registry_id": "G6-ING-42",
       "design_signature": "ENG.6.2.S2.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L126",
@@ -3856,7 +3987,8 @@
       "source_registry_id": "G6-ING-42",
       "design_signature": "ENG.6.2.S2.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|S2",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L127",
@@ -3887,7 +4019,8 @@
       "source_registry_id": "G6-ING-43",
       "design_signature": "ENG.6.2.S3.|model|classroom, study corner, group tables and class noticeboard|study diary|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L128",
@@ -3918,7 +4051,8 @@
       "source_registry_id": "G6-ING-43",
       "design_signature": "ENG.6.2.S3.|guided|classroom, study corner, group tables and class noticeboard|pair task|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L129",
@@ -3948,7 +4082,8 @@
       "source_registry_id": "G6-ING-43",
       "design_signature": "ENG.6.2.S3.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|S3",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L130",
@@ -3979,7 +4114,8 @@
       "source_registry_id": "G6-ING-44",
       "design_signature": "ENG.6.2.S4.|model|classroom, study corner, group tables and class noticeboard|group activity|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L131",
@@ -4009,7 +4145,8 @@
       "source_registry_id": "G6-ING-44",
       "design_signature": "ENG.6.2.S4.|guided|classroom, study corner, group tables and class noticeboard|classroom rule|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L132",
@@ -4039,7 +4176,8 @@
       "source_registry_id": "G6-ING-44",
       "design_signature": "ENG.6.2.S4.|independent_transfer|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|S4",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L133",
@@ -4069,7 +4207,8 @@
       "source_registry_id": "G6-ING-45",
       "design_signature": "ENG.6.2.S5.|model|classroom, study corner, group tables and class noticeboard|cardinal numbers 100–500|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L134",
@@ -4099,7 +4238,8 @@
       "source_registry_id": "G6-ING-45",
       "design_signature": "ENG.6.2.S5.|guided|classroom, study corner, group tables and class noticeboard|ordinal numbers 1–50|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L135",
@@ -4129,7 +4269,8 @@
       "source_registry_id": "G6-ING-45",
       "design_signature": "ENG.6.2.S5.|independent_transfer|classroom, study corner, group tables and class noticeboard|study diary|S5",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L136",
@@ -4159,7 +4300,8 @@
       "source_registry_id": "G6-ING-46",
       "design_signature": "ENG.6.2.S6.|model|classroom, study corner, group tables and class noticeboard|study diary|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L137",
@@ -4189,7 +4331,8 @@
       "source_registry_id": "G6-ING-46",
       "design_signature": "ENG.6.2.S6.|guided|classroom, study corner, group tables and class noticeboard|pair task|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L138",
@@ -4219,7 +4362,8 @@
       "source_registry_id": "G6-ING-46",
       "design_signature": "ENG.6.2.S6.|independent_transfer|classroom, study corner, group tables and class noticeboard|group activity|S6",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L139",
@@ -4254,7 +4398,8 @@
         "student_action": "Match a new landmark clue to a facility silhouette, then resume G06-04-01-EX-S01.",
         "correct_answer_or_rubric": "The facility matches both the text clue and the visible landmark. The repair route supplies a new clue, not the original answer."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L140",
@@ -4288,7 +4433,8 @@
         "student_action": "Order an unseen pair of times, attach opening/closing tags and return to G06-04-01-EX-S02.",
         "correct_answer_or_rubric": "The earlier time is tagged as the opening and the later time as closing, using only the displayed fictional schedule."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L141",
@@ -4322,7 +4468,8 @@
         "student_action": "Choose the reason supported by a new scene clue and then return to G06-04-01-EX-S03.",
         "correct_answer_or_rubric": "The selected reason is supported by the activity scene; a preference is not graded by which activity the learner chooses."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L142",
@@ -4358,7 +4505,8 @@
         "student_action": "Match a new sign to its meaning and return to G06-04-01-EX-S04 with a different school location.",
         "correct_answer_or_rubric": "The sentence direction agrees with the sign. The rule chunk's curriculum status remains subject to teacher approval."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L143",
@@ -4393,7 +4541,8 @@
         "student_action": "Use the new station clue to repair one role-duty mismatch, then return to G06-04-01-EX-S05.",
         "correct_answer_or_rubric": "Both the role and its duty fit the station clue; unrelated but plausible duties are not accepted for this specific fictional scenario."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L144",
@@ -4428,7 +4577,8 @@
         "student_action": "Map one newly revealed object from the scene to its plan location and resume G06-04-01-EX-C01.",
         "correct_answer_or_rubric": "The selected plan location matches the sightline and the object clue."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L145",
@@ -4463,7 +4613,8 @@
         "student_action": "Select a supported arrangement-reason pair and return to G06-04-01-EX-C02.",
         "correct_answer_or_rubric": "The reason follows from the shown task constraint and supports the selected preference."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L146",
@@ -4499,7 +4650,8 @@
         "student_action": "Build a different request from the model scenario and return to G06-04-01-EX-C03.",
         "correct_answer_or_rubric": "The request is in a comprehensible order, asks for the action shown and has a fitting response; the exact target phrase remains teacher-review pending."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L147",
@@ -4535,7 +4687,8 @@
         "student_action": "Use a new scene clue to choose a fitting turn-taking action, then return to G06-04-01-EX-C04.",
         "correct_answer_or_rubric": "The action fits the depicted moment and does not interrupt the active speaker; sentence-form scoring awaits teacher review."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L148",
@@ -4571,7 +4724,8 @@
         "student_action": "Select one supported prohibited action from an unseen scene, then return to G06-04-01-EX-C05.",
         "correct_answer_or_rubric": "The selected action is supported by the scene and the negative meaning is preserved. Exact target grammar remains teacher-review pending."
       },
-      "voice_recording": "not required"
+      "voice_recording": "not required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L149",
@@ -4602,7 +4756,8 @@
       "source_registry_id": "G6-ING-1",
       "design_signature": "integrated|School arrival route|ENG.6.1.L1.|ENG.6.1.L1.c,ENG.6.1.L1.d",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L150",
@@ -4633,7 +4788,8 @@
       "source_registry_id": "G6-ING-10",
       "design_signature": "integrated|Who leads which duty?|ENG.6.1.V1.|ENG.6.1.V1.b,ENG.6.1.V1.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L151",
@@ -4664,7 +4820,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "integrated|Before the assembly|ENG.6.1.G1.|ENG.6.1.G1.g,ENG.6.1.G1.h",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L152",
@@ -4695,7 +4852,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "integrated|A school that has / does not have|ENG.6.1.G1.|ENG.6.1.G1.e,ENG.6.1.G1.i",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L153",
@@ -4726,7 +4884,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "integrated|The visitor asks where|ENG.6.1.G1.|ENG.6.1.G1.h,ENG.6.1.G1.j",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L154",
@@ -4757,7 +4916,8 @@
       "source_registry_id": "G6-ING-8",
       "design_signature": "integrated|Republic Day evidence board|ENG.6.1.R3.|ENG.6.1.R3.b,ENG.6.1.R3.e",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L155",
@@ -4788,7 +4948,8 @@
       "source_registry_id": "G6-ING-14",
       "design_signature": "integrated|Celebration timeline|ENG.6.1.W3.|ENG.6.1.W3.a,ENG.6.1.W3.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L156",
@@ -4819,7 +4980,8 @@
       "source_registry_id": "G6-ING-43",
       "design_signature": "integrated|Classroom pair-work choice|ENG.6.2.S3.|ENG.6.2.S3.a,ENG.6.2.S3.b",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L157",
@@ -4850,7 +5012,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|Classroom routine versus now|ENG.6.2.G1.|ENG.6.2.G1.g,ENG.6.2.G1.h",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L158",
@@ -4881,7 +5044,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|How often study planner|ENG.6.2.G1.|ENG.6.2.G1.i,ENG.6.2.G1.j",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L159",
@@ -4912,7 +5076,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|Class materials belong to whom?|ENG.6.2.G1.|ENG.6.2.G1.e,ENG.6.2.G1.g",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L160",
@@ -4943,7 +5108,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|Adverb placement rail|ENG.6.2.G1.|ENG.6.2.G1.f,ENG.6.2.G1.h",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L161",
@@ -4974,7 +5140,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|Question-tag confirmation|ENG.6.2.G1.|ENG.6.2.G1.g,ENG.6.2.G1.h",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L162",
@@ -5005,7 +5172,8 @@
       "source_registry_id": "G6-ING-33",
       "design_signature": "integrated|Numbers 100–500 in the resource room|ENG.6.2.V1.|ENG.6.2.V1.c,ENG.6.2.V1.f",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L163",
@@ -5036,7 +5204,8 @@
       "source_registry_id": "G6-ING-30",
       "design_signature": "integrated|Silent teacher instruction|ENG.6.2.R2.|ENG.6.2.R2.b,ENG.6.2.R2.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L164",
@@ -5067,7 +5236,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|Safe classroom rules|ENG.6.2.G1.|ENG.6.2.G1.h,ENG.6.2.G1.i",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L165",
@@ -5098,7 +5268,8 @@
       "source_registry_id": "G6-ING-38",
       "design_signature": "integrated|Study table reset|ENG.6.2.W4.|ENG.6.2.W4.a,ENG.6.2.W4.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L166",
@@ -5129,7 +5300,8 @@
       "source_registry_id": "G6-ING-8",
       "design_signature": "integrated|A schedule conflict|ENG.6.1.R3.|ENG.6.1.R3.c,ENG.6.1.R3.d",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L167",
@@ -5160,7 +5332,8 @@
       "source_registry_id": "G6-ING-3",
       "design_signature": "integrated|The missing helper|ENG.6.1.L3.|ENG.6.1.L3.e,ENG.6.1.L3.f",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L168",
@@ -5191,7 +5364,8 @@
       "source_registry_id": "G6-ING-43",
       "design_signature": "integrated|A respectful permission request|ENG.6.2.S3.|ENG.6.2.S3.b,ENG.6.2.S3.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L169",
@@ -5222,7 +5396,8 @@
       "source_registry_id": "G6-ING-39",
       "design_signature": "integrated|Feedback from a classmate|ENG.6.2.W5.|ENG.6.2.W5.a,ENG.6.2.W5.b",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L170",
@@ -5253,7 +5428,8 @@
       "source_registry_id": "G6-ING-15",
       "design_signature": "integrated|A short Republic Day invitation|ENG.6.1.W4.|ENG.6.1.W4.b,ENG.6.1.W4.d",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L171",
@@ -5284,7 +5460,8 @@
       "source_registry_id": "G6-ING-11",
       "design_signature": "integrated|Question the class notice|ENG.6.1.G1.|ENG.6.1.G1.g,ENG.6.1.G1.h",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L172",
@@ -5315,7 +5492,8 @@
       "source_registry_id": "G6-ING-17",
       "design_signature": "integrated|Poster revision studio|ENG.6.1.W6.|ENG.6.1.W6.a,ENG.6.1.W6.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L173",
@@ -5346,7 +5524,8 @@
       "source_registry_id": "G6-ING-37",
       "design_signature": "integrated|Class routine mini-game|ENG.6.2.W3.|ENG.6.2.W3.b,ENG.6.2.W3.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L174",
@@ -5377,7 +5556,8 @@
       "source_registry_id": "G6-ING-26",
       "design_signature": "integrated|Classroom materials count|ENG.6.2.L3.|ENG.6.2.L3.b,ENG.6.2.L3.e",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L175",
@@ -5408,7 +5588,8 @@
       "source_registry_id": "G6-ING-32",
       "design_signature": "integrated|Review diary evidence|ENG.6.2.R4.|ENG.6.2.R4.a,ENG.6.2.R4.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L176",
@@ -5439,7 +5620,8 @@
       "source_registry_id": "G6-ING-39",
       "design_signature": "integrated|Build a class activity guide|ENG.6.2.W5.|ENG.6.2.W5.a,ENG.6.2.W5.b",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L177",
@@ -5470,7 +5652,8 @@
       "source_registry_id": "G6-ING-28",
       "design_signature": "integrated|Hear the negative statement contour|ENG.6.2.P1.|ENG.6.2.P1.a,ENG.6.2.P1.c",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L178",
@@ -5501,7 +5684,8 @@
       "source_registry_id": "G6-ING-16",
       "design_signature": "integrated|Try a new school day|ENG.6.1.W5.|ENG.6.1.W5.a,ENG.6.1.W5.b",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L179",
@@ -5532,7 +5716,8 @@
       "source_registry_id": "G6-ING-33",
       "design_signature": "integrated|Ordinal activity itinerary|ENG.6.2.V1.|ENG.6.2.V1.c,ENG.6.2.V1.g",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {
       "level_id": "G06-04-01-L180",
@@ -5563,7 +5748,8 @@
       "source_registry_id": "G6-ING-34",
       "design_signature": "integrated|A routine, a live action and a reason|ENG.6.2.G1.|ENG.6.2.G1.g,ENG.6.2.G1.i",
       "voice_recording": "not used",
-      "review_status": "review_required"
+      "review_status": "review_required",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     }
   ],
   "meb_assessment_slots": [
