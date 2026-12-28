@@ -16,6 +16,7 @@ describe('My Daily Adventure contract metadata', () => {
   it('keeps the listening outcomes separate and the complete game open', () => {
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L004'))?.phase).toBe('model');
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L005'))?.phase).toBe('guided');
+    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L006'))?.phase).toBe('independent');
     expect(manifest.status).toBe('in_development');
     expect(manifest.curriculumStatus).toBe('partially_verified');
   });

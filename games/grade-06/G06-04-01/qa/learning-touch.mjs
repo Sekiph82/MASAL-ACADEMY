@@ -119,9 +119,33 @@ try {
   await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
   await (await page.$('[data-ga-action="pick-place-main-hall"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
-  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L005');
+  await page.waitForSelector('[data-ga-action="start-independent-listening-transfer"]', {visible: true});
+  await (await page.$('[data-ga-action="start-independent-listening-transfer"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-ready');
+  await (await page.$('[data-ga-action="play-republic-day-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-playing');
+  await page.waitForFunction(() => window.__ctx.lessonTransferAudio.readyState >= 2, {timeout: 10000});
+  const transferAnnouncement = await page.evaluate(() => ({source: new URL(window.__ctx.lessonTransferAudio.src).pathname, duration: window.__ctx.lessonTransferAudio.duration}));
+  assert.match(transferAnnouncement.source, /republic-day-assembly-announcement\.wav$/);
+  assert.ok(transferAnnouncement.duration > 5, `new announcement duration: ${transferAnnouncement.duration}`);
+  await page.evaluate(() => { window.__ctx.lessonTransferAudio.pause(); window.__ctx.lessonTransferAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-time');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L006-transfer-1400x876.png')});
+  await (await page.$('[data-ga-action="pick-transfer-time-nine"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  await (await page.$('[data-ga-action="pick-transfer-time-ten"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-place');
+  await (await page.$('[data-ga-action="pick-transfer-place-main-hall"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  await (await page.$('[data-ga-action="pick-transfer-place-garden"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-item');
+  await (await page.$('[data-ga-action="pick-transfer-item-notebook"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  await (await page.$('[data-ga-action="pick-transfer-item-banner"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-complete');
+  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L006');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues', 'L004 whole announcement topic', 'L005 guided replay for time and place details'], announcement, device: 'Chromium touch emulation; audio playback timeline and state simulated; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
+  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues', 'L004 whole announcement topic', 'L005 guided replay for time and place details', 'L006 independent transfer: new announcement time, place and object'], announcement, transferAnnouncement, device: 'Chromium touch emulation; audio playback timeline and state simulated; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
 } finally {
   await browser.close();
 }

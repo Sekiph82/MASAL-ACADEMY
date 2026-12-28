@@ -6,12 +6,18 @@ export function installLearning(ctx, academy) {
 
   const panel = document.createElement('section');
   const announcementAudio = new Audio('assets/audio/school-assembly-announcement.wav');
+  const transferAudio = new Audio('assets/audio/republic-day-assembly-announcement.wav');
   announcementAudio.preload = 'auto';
+  transferAudio.preload = 'auto';
   ctx.lessonAnnouncementAudio = announcementAudio;
+  ctx.lessonTransferAudio = transferAudio;
   announcementAudio.addEventListener('ended', () => {
     const stage = academy.api.state().stage;
     if (stage === 'listening-topic-playing') academy.api.step('school-announcement-heard');
     else if (stage === 'listening-details-playing') academy.api.step('details-announcement-heard');
+  });
+  transferAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'listening-transfer-playing') academy.api.step('republic-day-announcement-heard');
   });
   panel.className = 'lesson-panel lesson-panel-school';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
@@ -32,6 +38,12 @@ export function installLearning(ctx, academy) {
     const playback = announcementAudio.play();
     playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Yeniden dinleme düğmesine dokun.'; });
   };
+  ctx.lessonPlayTransferAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    transferAudio.currentTime = 0;
+    const playback = transferAudio.play();
+    playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Yeniden dinleme düğmesine dokun.'; });
+  };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
   panel.append(badge, model, prompt, choices);
@@ -40,6 +52,7 @@ export function installLearning(ctx, academy) {
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
     if (ui.pauseOpen && !announcementAudio.paused) announcementAudio.pause();
+    if (ui.pauseOpen && !transferAudio.paused) transferAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
@@ -53,7 +66,7 @@ export function installLearning(ctx, academy) {
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
-      else if (id === 'play-school-announcement' || id === 'play-details-announcement') {
+      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
           return;
@@ -71,7 +84,7 @@ export function installLearning(ctx, academy) {
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
-    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place'].includes(state.stage);
+    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item'].includes(state.stage);
     if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
     choices.replaceChildren();
 
@@ -264,7 +277,58 @@ export function installLearning(ctx, academy) {
 
     if (state.stage === 'listening-details-complete') {
       model.innerHTML = '<span class="lesson-model-icon">✅ 🏫 🕘 📍</span><span>Okul toplantısı · 9 o’clock · main hall. Ana konuyu ve iki önemli ayrıntıyı ayırdın.</span>';
-      prompt.textContent = 'Rehberli dinleme adımı tamamlandı. Bu başarı bağımsız aktarım kanıtı sayılmaz.';
+      prompt.textContent = 'Bu rehberli örnek bağımsız başarı sayılmaz. Şimdi yeni bir okul anonsunda duyduğun ayrıntıları kendin bul.';
+      addAction('Yeni bağımsız anonsa geç', 'start-independent-listening-transfer');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-ready') {
+      model.innerHTML = '<span class="lesson-model-icon">🎧 🏳️</span><span><b>Yeni bağımsız görev:</b> Bu kez cevap ipucu yok. Anonsu baştan sona dinle; sonra duyduğun ayrıntıları yeni okul bağlamında seç.</span>';
+      prompt.textContent = 'Republic Day hazırlık anonsunu dinlemeye hazır mısın? Konuşmana veya ses kaydetmene gerek yok.';
+      addAction('▶ Yeni anonsu dinle', 'play-republic-day-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-playing') {
+      model.innerHTML = '<span class="lesson-model-icon">🔊 🎧</span><span>Mesajın tamamını dinle. Zamanı, yeri ve getirilmesi istenen eşyayı aklında tut.</span>';
+      prompt.textContent = 'Anons bittiğinde üç ayrıntıyı sırayla bulacaksın.';
+      addAction('↻ Baştan tekrar dinle', 'play-republic-day-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-time') {
+      model.innerHTML = '<span class="lesson-model-icon">🕘</span><span>İpucu ve çalışılmış örnek yok. Duyduğun bilgiyi seçeneklerle karşılaştır; istersen anonsu tekrar dinle.</span>';
+      prompt.textContent = 'Bağımsız görev · Anons saat kaçta başlayacağını söylüyor?';
+      addAction('10 in the morning', 'pick-transfer-time-ten');
+      addAction('9 in the morning', 'pick-transfer-time-nine');
+      addAction('11 in the morning', 'pick-transfer-time-eleven');
+      addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-place') {
+      model.innerHTML = '<span class="lesson-model-icon">📍</span><span>Şimdi yeni bağlamdaki yer ayrıntısını bul. Önceki leveldeki cevapları burada kullanamazsın.</span>';
+      prompt.textContent = state.listeningMistakes ? 'Bu yer seçimi anonsla eşleşmedi. Duyduğun yer adını hatırla veya anonsu yeniden dinle.' : 'Bağımsız görev · Republic Day assembly nerede yapılacak?';
+      addAction('School garden', 'pick-transfer-place-garden');
+      addAction('Main hall', 'pick-transfer-place-main-hall');
+      addAction('Classroom', 'pick-transfer-place-classroom');
+      addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-item') {
+      model.innerHTML = '<span class="lesson-model-icon">🎒</span><span>Son olarak, öğrencilerden yanlarında getirmeleri istenen eşyayı duyduğun mesajdan seç.</span>';
+      prompt.textContent = state.listeningMistakes ? 'Bu eşya anonsla eşleşmedi. Eşya ayrıntısını yeniden kontrol edebilirsin.' : 'Bağımsız görev · Öğrenciler yanlarında ne getirmeli?';
+      addAction('A blue class banner', 'pick-transfer-item-banner');
+      addAction('A notebook', 'pick-transfer-item-notebook');
+      addAction('A lunch tray', 'pick-transfer-item-lunch-tray');
+      addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
+      return;
+    }
+
+    if (state.stage === 'listening-transfer-complete') {
+      model.innerHTML = '<span class="lesson-model-icon">✅ 🏳️ 🕙 🌿</span><span>Yeni anonsun ayrıntılarını bağımsız buldun: 10 in the morning · school garden · blue class banner.</span>';
+      prompt.textContent = 'Bu yeni bağlamdaki üç doğru ayrıntı, bağımsız aktarım denemesini tamamladı. Bu otomatik oyun kanıtı öğretmen veya öğrenci kabulü yerine geçmez.';
       return;
     }
 

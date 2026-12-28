@@ -6,7 +6,7 @@
   "entry": "games/G06-04-01/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, and L005 guides ENG.6.1.L2.b repeated listening for details. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
+  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, L005 guides ENG.6.1.L2.b repeated listening for details, and L006 independently transfers detail listening to a new announcement. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
   "outcomeIds": ["G6-ING-1", "G6-ING-2"],
   "levels": [
     {
@@ -19,7 +19,8 @@
     {"levelId":"G06-04-01-L002","title":"Predict a classroom activity","phase":"guided","outcomeIds":["G6-ING-1"],"errorCodes":["E_CLASSROOM_PREDICTION_CLUE","E_CLASSROOM_PREDICTION"]},
     {"levelId":"G06-04-01-L003","title":"Predict a visitor's next step","phase":"transfer","outcomeIds":["G6-ING-1"],"errorCodes":["E_VISITOR_GUIDE_CLUE","E_ENG_6_1_L1_3"]},
     {"levelId":"G06-04-01-L004","title":"Listen for the announcement's main topic","phase":"model","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_1"]},
-    {"levelId":"G06-04-01-L005","title":"Replay and find announcement details","phase":"guided","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_2"]}
+    {"levelId":"G06-04-01-L005","title":"Replay and find announcement details","phase":"guided","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_2"]},
+    {"levelId":"G06-04-01-L006","title":"Find details in a new announcement","phase":"independent","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_3"]}
   ],
   "errorToLevel": {
     "E_SCHOOL_EVENT_CONTEXT": "G06-04-01-L001",
@@ -29,7 +30,8 @@
     "E_VISITOR_GUIDE_CLUE": "G06-04-01-L003",
     "E_ENG_6_1_L1_3": "G06-04-01-L003",
     "E_ENG_6_1_L2_1": "G06-04-01-L004",
-    "E_ENG_6_1_L2_2": "G06-04-01-L005"
+    "E_ENG_6_1_L2_2": "G06-04-01-L005",
+    "E_ENG_6_1_L2_3": "G06-04-01-L006"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",

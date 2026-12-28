@@ -143,6 +143,20 @@ try {
   const detailsCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L005'));
   assert.equal(detailsCompletion.phase, 'guided');
   assert.equal(detailsCompletion.tasksIndependentCorrect, 0, 'guided detail practice is not independent transfer');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('start-independent-listening-transfer');
+    window.__GA__.step('play-republic-day-announcement');
+    window.__ctx.lessonTransferAudio.pause();
+    window.__ctx.lessonTransferAudio.dispatchEvent(new Event('ended'));
+    window.__GA__.step('pick-transfer-time-ten');
+    window.__GA__.step('pick-transfer-place-garden');
+    window.__GA__.step('pick-transfer-item-banner');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed' && message.payload.levelId === 'G06-04-01-L006'));
+  const transferCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L006'));
+  assert.equal(transferCompletion.phase, 'independent');
+  assert.equal(transferCompletion.tasksCorrect, 3);
+  assert.equal(transferCompletion.tasksIndependentCorrect, 3, 'new announcement transfer is independent evidence');
   assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'partial level sequence never marks the whole game complete');
   await page.evaluate(() => { window.events.length = 0; document.querySelector('iframe').src = '/game/?q=low&direct-level=1'; });
   const directFrame = await page.waitForFrame(candidate => candidate.url().includes('direct-level=1'));
@@ -151,8 +165,15 @@ try {
   await directFrame.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-ready' && window.__ctx.lessonLocation === 'classroom', {timeout: 10000});
   const directStart = await page.evaluate(() => window.events.filter(message => message.type === 'level_started').map(message => message.payload));
   assert.ok(directStart.some(message => message.levelId === 'G06-04-01-L004'), `direct Academy level start: ${JSON.stringify(directStart)}`);
+  await page.evaluate(() => { window.events.length = 0; document.querySelector('iframe').src = '/game/?q=low&direct-transfer=1'; });
+  const transferFrame = await page.waitForFrame(candidate => candidate.url().includes('direct-transfer=1'));
+  await transferFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
+  await sendInit(3, null, false, 'G06-04-01-L006');
+  await transferFrame.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-ready' && window.__ctx.lessonLocation === 'classroom', {timeout: 10000});
+  const directTransferStart = await page.evaluate(() => window.events.filter(message => message.type === 'level_started').map(message => message.payload));
+  assert.ok(directTransferStart.some(message => message.levelId === 'G06-04-01-L006' && message.phase === 'independent'), `direct Academy L006 start: ${JSON.stringify(directTransferStart)}`);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, topicCompletion, detailsCompletion, directStart, gameCompleted: false, restoreEvents, errors}));
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted before completion', restore: 'v3 migrated silently and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, visitorCompletion: {phase: visitorCompletion.phase, tasksCorrect: visitorCompletion.tasksCorrect, tasksIndependentCorrect: visitorCompletion.tasksIndependentCorrect}, topicCompletion, detailsCompletion, transferCompletion, directStart, directTransferStart, gameCompleted: false, restoreEvents, errors}));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

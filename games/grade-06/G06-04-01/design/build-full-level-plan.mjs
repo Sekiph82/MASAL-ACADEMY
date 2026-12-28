@@ -256,6 +256,34 @@ Object.assign(announcementDetails, {
   design_signature: 'ENG.6.1.L2.b|guided|classroom intercom|replay time then place|L2',
 });
 
+const listeningTransfer = levels.find((row) => row.level_id === 'G06-04-01-L006');
+Object.assign(listeningTransfer, {
+  section: 'School Life / Listening / Independent transfer / new Republic Day assembly announcement',
+  process_component: ['ENG.6.1.L2.b'],
+  knowledge: 'A new complete school announcement contains a different time, place and requested object. Details must be found by listening carefully again, not recalled from the guided example.',
+  skill: 'Independently locate and verify three significant details in a new whole listening item after replaying it carefully.',
+  game_mechanic: 'In the same Cozy Room classroom art family, play a new original Republic Day announcement. Without worked answers or hints, replay the whole item if needed, then identify its time, place and requested object in sequence. Wrong choices keep the current question open and never reveal the answer.',
+  student_action: 'Listen to the full new announcement, then select 10 in the morning, school garden and a blue class banner from three choices in each category. Replay is always available; speech and recording are not used.',
+  correct_answer_or_rubric: 'Independent pass requires the full clip to finish and all three new details to be selected: 10 in the morning; school garden; blue class banner. A wrong response does not reveal the answer. Each answer must follow a completed play-through; optional replay returns to the first detail.',
+  error_code: 'E_ENG_6_1_L2_3',
+  remediation_level_id: 'G06-04-01-L006-R',
+  remediation: {
+    id: 'G06-04-01-L006-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner transfers the time, location or requested object from the earlier assembly example instead of locating the new detail.',
+    repair_action: 'Use a separate future announcement with one category highlighted at a time and a worked question-word cue, then later return to an unseen independent announcement.',
+    retry_rule: 'The current level does not count as independent mastery after remediation; use a new unseen clip for the independent recheck.',
+  },
+  independent_application: 'In a later unseen announcement with a different school event, independently replay the full item and identify a new time, place and requested object without hints.',
+  difficulty: '3/5 proposed; English voice and age review required',
+  official_source: 'https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752',
+  official_outcome_description: curriculumByCode.get('ENG.6.1.L2.')?.description || '',
+  source_registry_id: 'G6-ING-2',
+  design_signature: 'ENG.6.1.L2.b|independent_transfer|new Republic Day announcement|time place object|L2',
+  voice_recording: 'not used',
+  review_status: 'review_required',
+});
+
 const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
 if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
 const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
@@ -411,7 +439,7 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 5,
+  implemented_primary_level_count: 6,
   accepted_primary_level_count: 0,
   visual_contract: {
     id: visualContractId,
