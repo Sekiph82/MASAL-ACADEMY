@@ -2,7 +2,7 @@
   "id": "G06-04-01",
   "title": "My Daily Adventure",
   "tagline": "Okul ipuçlarını keşfet ve bildiklerinle eşleştir.",
-  "knowledgeGoal": "Connect familiar school-life knowledge to visual clues before listening; no spoken response or recording is required.",
+  "knowledgeGoal": "Connect familiar school-life knowledge to clues, then make a guided classroom prediction; no spoken response or recording is required.",
   "genre": "first-person room exploration",
   "minutes": 4,
   "entry": "game/index.html",
@@ -13,14 +13,21 @@
   "onboarding": {"firstAction": "use-desk-lamp"},
   "firstlook": {
     "tr": {
-      "about": ["okul yaşamı", "görsel ipuçları"],
+      "about": ["okul yaşamı", "sınıf etkinliği", "görsel ipuçları"],
       "goal": ["önceki okul bilgini görsel ipuçlarıyla bağla"],
       "firstAction": ["E to use the desk lamp, or tap the tablet's Use button"],
-      "confirmed": ["okul etkinliği bağlamını iki ipucuyla eşleştir"],
-      "nextAction": ["kitap+raf örneğini gör, sonra okul toplantısı ipuçlarını seç"]
+      "confirmed": ["okul etkinliği bağlamını ve sınıfta yapılacak etkinliği görsel ipuçlarıyla tahmin et"],
+      "nextAction": ["önce okul toplantısı örneğini tamamla, sonra sınıf tahmini için iki ipucunu seç"]
     }
   },
-  "anim": {"cases": [{"id": "school-clue-match", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly"], "action": "choose-flag-evidence"}]},
+  "levels": [
+    {"id": "G06-04-01-L001", "title": "Connect school clues", "phase": "model", "outcomeIds": ["ENG.6.1.L1."]},
+    {"id": "G06-04-01-L002", "title": "Predict a classroom activity", "phase": "guided", "outcomeIds": ["ENG.6.1.L1."]}
+  ],
+  "anim": {"cases": [
+    {"id": "school-clue-match", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly"], "action": "choose-flag-evidence"},
+    {"id": "classroom-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards"], "action": "predict-pair-survey"}
+  ]},
   "art": {"line": "in_progress", "staging": {"cases": [{"id": "era-room-school-clues", "actor": "student", "seed": 1, "prefix": [], "action": "use-desk-lamp"}]}},
   "life": {"cast": "solo"},
   "engine": "plain",

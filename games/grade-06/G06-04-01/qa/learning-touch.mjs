@@ -53,10 +53,27 @@ try {
   await (await page.$('[data-ga-action="choose-flag-evidence"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'complete');
   assert.match(await page.$eval(panel, element => element.innerText), /görsel ipucunu okul yaşamı hakkında bildiklerinle bağladın/);
-  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L001');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'a model level does not complete the full game');
+  await (await page.$('[data-ga-action="start-classroom-prediction"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-clues');
+  const classroom = await page.evaluate(() => ({
+    location: window.__ctx.lessonLocation,
+    classroomVisible: window.__ctx.classroomRoot.visible,
+    homeHidden: window.__ctx.homeRoots.every(root => !root.visible),
+  }));
+  assert.deepEqual(classroom, {location: 'classroom', classroomVisible: true, homeHidden: true}, 'L002 moves play into the 3D classroom');
+  await (await page.$('[data-ga-action="select-national-day-flag"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().classroomMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /bayrak kutlama hazırlığını/i);
+  await (await page.$('[data-ga-action="select-paired-desks"]')).tap();
+  await (await page.$('[data-ga-action="select-question-cards"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-predict');
+  await (await page.$('[data-ga-action="predict-pair-survey"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-complete');
+  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L002');
   assert.equal(await page.evaluate(() => window.__GA__.status()), 'won');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, activity: 'school visual clue → school context → evidence pair', device: 'Chromium touch emulation; not real Android', viewport: '1400x876 DPR 1', staged, errors}));
+  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom clue pair → guided prediction'], device: 'Chromium touch emulation; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
 } finally {
   await browser.close();
 }

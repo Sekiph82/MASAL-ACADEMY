@@ -8,6 +8,7 @@ import { buildRoom } from './world/room.js';
 import { setupLighting } from './world/lighting.js';
 import { buildFurniture } from './world/furniture.js';
 import { buildDecor } from './world/decor.js';
+import { buildClassroom } from './world/classroom.js';
 import { createControls } from './core/controls.js';
 import { createGame } from './game/game.js';
 import { configureRenderer } from '../../game/era-graphics.js';
@@ -69,16 +70,38 @@ ctx.addContactShadow = (x, z, w, d, opacity = 0.32, y = 0.007) => {
 };
 
 // world
-buildRoom(ctx);
+const homeRoots = [buildRoom(ctx)];
 // re-apply current mood sky (room registered backdrop materials after lighting init)
 ctx.mood.set('golden', true);
-buildFurniture(ctx);
-buildDecor(ctx);
+homeRoots.push(buildFurniture(ctx), buildDecor(ctx));
+const homeColliders = ctx.colliders.slice();
+ctx.colliders.length = 0;
+const classroomRoot = buildClassroom(ctx);
+const classroomColliders = ctx.colliders.slice();
+ctx.colliders.splice(0, ctx.colliders.length, ...homeColliders);
+classroomRoot.visible = false;
+ctx.lessonLocation = 'home';
 
 // quick soft contact shadows for grounding (builders can add their own)
 // controls + game
 const controls = createControls(ctx);
 ctx.controls = controls;
+ctx.setLessonLocation = (location) => {
+  const next = location === 'classroom' ? 'classroom' : 'home';
+  if (ctx.lessonLocation === next) return;
+  ctx.lessonLocation = next;
+  const inClassroom = next === 'classroom';
+  for (const root of homeRoots) root.visible = !inClassroom;
+  classroomRoot.visible = inClassroom;
+  ctx.colliders.splice(0, ctx.colliders.length, ...(inClassroom ? classroomColliders : homeColliders));
+  if (inClassroom) {
+    ctx.setLamp('desk', false);
+    controls.state.pos.set(0, 0, 1.55);
+    controls.lookAt(new THREE.Vector3(0, 1.0, -0.20));
+  }
+};
+ctx.classroomRoot = classroomRoot;
+ctx.homeRoots = homeRoots;
 const game = createGame(ctx);
 ctx.game = game;
 installTabletControls(ctx);
@@ -95,8 +118,8 @@ if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
 academy.announceReady();
 
 // camera start
-// Start within reach of the first lesson object so touch Use and desktop E both work immediately.
-controls.state.pos.set(0.65, 0, 0.82);
+// Start on the clear floor in front of the desk, within reach of the first lesson object.
+controls.state.pos.set(0.30, 0, 1.60);
 ctx.setLamp('desk', false);
 const firstLessonTarget = ctx.interactables.find((item) => item.id === 'deskLamp');
 if (firstLessonTarget) controls.lookAt(firstLessonTarget.object.getWorldPosition(new THREE.Vector3()));

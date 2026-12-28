@@ -167,6 +167,28 @@ for (const outcome of registry.outcomes) {
   });
 }
 
+// L002 is the playable guided follow-up to L001, not another generic visual-match row.
+const classroomPrediction = levels.find((row) => row.level_id === 'G06-04-01-L002');
+Object.assign(classroomPrediction, {
+  section: 'School Life / Listening preparation / Guided prediction / class leader in a classroom',
+  knowledge: 'School roles and responsibilities; a class leader prepares a pair-survey activity. The learner predicts what the scene is preparing for from pictures and context, without speaking or translating.',
+  skill: 'Use recognised relationships among classroom seating, activity cards and a class leader to predict a likely upcoming school activity.',
+  game_mechanic: 'The player enters a bright 3D classroom, selects two related physical scene clues before seeing the prediction choices, then predicts the activity. Correct clue selections reveal the prediction step; an unsupported clue does not advance the task.',
+  student_action: 'Select the two clues that belong together (two desks facing each other and school-activity question cards), then predict that the class leader is preparing students to ask and answer in pairs.',
+  correct_answer_or_rubric: 'Pass when the learner first selects both the facing desks and activity question cards, then chooses “Ask and answer in pairs”. The student need not speak or record. A guess without the two clue selections does not pass.',
+  error_code: 'E_CLASSROOM_PREDICTION',
+  remediation_level_id: 'G06-04-01-L002-R',
+  remediation: {
+    id: 'G06-04-01-L002-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner predicts from one striking object or combines clues from unrelated school contexts.',
+    repair_action: 'Contrast the paired seating and question cards with a celebration flag and a quiet-reading shelf; let the learner select the matching pair, then predict again from a fresh class-leader setup.',
+    retry_rule: 'A repaired guided response is not independent mastery; a later unseen classroom prediction is required.',
+  },
+  independent_application: 'In an unseen school scene, inspect a visitor guide, a campus map and a quiet-entry sign; predict the likely next school action without hints and select two supporting clues.',
+  design_signature: 'ENG.6.1.L1.|guided|classroom|class leader pair survey|L1',
+});
+
 const teacherRows = teacherPlan.levels.filter((row) => !row.level_id.endsWith('-R'));
 if (teacherRows.length !== 10) throw new Error(`Expected 10 teacher prompt levels, found ${teacherRows.length}`);
 const teacherRepairRows = teacherPlan.levels.filter((row) => row.level_id.endsWith('-R'));
@@ -320,7 +342,7 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 1,
+  implemented_primary_level_count: 2,
   accepted_primary_level_count: 0,
   teacher_approved_count: 0,
   student_validated_count: 0,
@@ -331,7 +353,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'L001 has a model-stage playable implementation connected to a real scene lamp and a two-step visual-clue task; implementation count is 1 and accepted count is 0 until semantic, academic, tablet and G0-G7 review passes.',
+    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task; implementation counts require playable task-specific routes and accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',

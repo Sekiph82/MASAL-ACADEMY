@@ -46,7 +46,9 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    ctx.lessonAnswerOpen = state.stage === 'match-event' || state.stage === 'match-evidence';
+    const inClassroom = state.stage.startsWith('classroom-');
+    ctx.setLessonLocation?.(inClassroom ? 'classroom' : 'home');
+    ctx.lessonAnswerOpen = state.stage === 'match-event' || state.stage === 'match-evidence' || state.stage === 'classroom-clues' || state.stage === 'classroom-predict';
     if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
     choices.replaceChildren();
 
@@ -91,8 +93,48 @@ export function installLearning(ctx, academy) {
       return;
     }
 
-    model.innerHTML = '<span class="lesson-model-icon">✨</span><span>İki görsel ipucunu okul yaşamı hakkında bildiklerinle bağladın.</span>';
-    prompt.textContent = 'Harika! Önceki okul bilgini kullandın ve seçimini iki görsel ipucuyla destekledin. Sonraki görevde bir okul duyurusunu dinleyip tahminini kontrol edeceksin.';
+    if (state.stage === 'complete') {
+      model.innerHTML = '<span class="lesson-model-icon">✨</span><span>İki görsel ipucunu okul yaşamı hakkında bildiklerinle bağladın.</span>';
+      prompt.textContent = 'Şimdi sınıfta yeni bir tahmin görevi açılıyor. Önceki örnekte olduğu gibi konuşman veya mikrofon kullanman gerekmiyor.';
+      addAction('Open the classroom prediction', 'start-classroom-prediction');
+      return;
+    }
+
+    if (state.stage === 'classroom-clues') {
+      model.innerHTML = '<span class="lesson-model-icon">🪑 ↔️ 🪑 + 🃏</span><span><b>Sınıf ipuçları:</b> Karşılıklı iki sıra ve etkinlik soru kartları, birlikte yapılacak bir çalışmayı düşündürür. Bayrak ve raflar başka bağlamlara aittir.</span>';
+      prompt.textContent = state.hintShown
+        ? 'İpucu: Birbirine bakan iki sıra ile soru kartları aynı sınıf etkinliğini destekliyor. Bu iki ipucunu seç.'
+        : state.classroomMistakes
+          ? 'Bu ipucu çifti uyuşmadı. Bayrak kutlama hazırlığını, kitap rafı ise sessiz okumayı düşündürür. Birbirine bakan sıraları ve soru kartlarını bul.'
+          : 'Sınıf panosunu incele. Bir etkinlik tahmini yapmak için birbiriyle ilişkili iki ipucunu seç.';
+      for (const action of legalActions) {
+        if (action.id === 'select-paired-desks') addAction('🪑 İki sıra karşılıklı', action.id);
+        if (action.id === 'select-question-cards') addAction('🃏 Etkinlik soru kartları', action.id);
+        if (action.id === 'select-national-day-flag') addAction('🏳️ Kutlama bayrağı', action.id);
+        if (action.id === 'select-library-books') addAction('📚 Sessiz okuma rafı', action.id);
+        if (action.id === 'show-classroom-clue-hint') addAction('İpuçlarını göster', action.id);
+      }
+      return;
+    }
+
+    if (state.stage === 'classroom-predict') {
+      model.innerHTML = '<span class="lesson-model-icon">🪑 ↔️ 🪑 + 🃏❓</span><span>İki sıra karşılıklı; soru kartları masada. Bu düzen, öğrencilerin birbirine soru soracağı bir çalışmayı düşündürüyor.</span>';
+      prompt.textContent = state.hintShown
+        ? 'Tahminini tamamla: karşılıklı sıralar ve soru kartları hangi etkinlikle en iyi eşleşiyor?'
+        : state.classroomMistakes
+          ? 'Tahmin bu ipuçlarıyla eşleşmedi. Raflar görünmüyor ve öğrenciler bayrak töreninde toplanmıyor; soru kartları karşılıklı çalışmayı destekliyor.'
+          : 'İki seçtiğin ipucuna göre sıradaki sınıf etkinliği ne olabilir? En iyi tahmini seç.';
+      for (const action of legalActions) {
+        if (action.id === 'predict-pair-survey') addAction('🧑‍🤝‍🧑 Ask and answer in pairs', action.id);
+        if (action.id === 'predict-quiet-reading') addAction('📚 Read quietly alone', action.id);
+        if (action.id === 'predict-assembly') addAction('🏫 Prepare a school assembly', action.id);
+        if (action.id === 'show-classroom-clue-hint') addAction('İpuçlarını tekrar göster', action.id);
+      }
+      return;
+    }
+
+    model.innerHTML = '<span class="lesson-model-icon">🎉</span><span>İki karşılıklı sıra ve soru kartları, “ask and answer in pairs” tahminini destekledi.</span>';
+    prompt.textContent = 'Tahminin görsel ipuçlarıyla eşleşti. Bu, rehberli bir uygulamadır; tek başına ustalık kanıtı değildir.';
   }
 
   const originalOnUse = deskLamp.onUse;

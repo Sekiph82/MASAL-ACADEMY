@@ -76,8 +76,31 @@ try {
   const restoreEvents = await page.evaluate(() => window.events.map(message => message.type));
   assert.deepEqual(restoreEvents, ['ready'], 'restore is silent: no replayed attempt, level start or save');
   assert.equal(await restoredFrame.evaluate(() => window.__ctx.game.audio.isMuted), false, 'host mute command applies');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('choose-assembly');
+    window.__GA__.step('choose-flag-evidence');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'level_completed'));
+  const modelCompletion = await page.evaluate(() => window.events.find(message => message.type === 'level_completed').payload);
+  assert.equal(modelCompletion.phase, 'model');
+  assert.equal(modelCompletion.tasksCorrect, 2);
+  assert.equal(modelCompletion.tasksIndependentCorrect, 0, 'a worked/model stage never awards independent mastery');
+  assert.ok(!(await page.evaluate(() => window.events.some(message => message.type === 'game_completed'))), 'L001 is not the end of the two-level preview');
+  await restoredFrame.evaluate(() => {
+    window.__GA__.step('start-classroom-prediction');
+    window.__GA__.step('select-paired-desks');
+    window.__GA__.step('select-question-cards');
+    window.__GA__.step('predict-pair-survey');
+  });
+  await page.waitForFunction(() => window.events.some(message => message.type === 'game_completed'));
+  const levelCompletions = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload));
+  const classroomCompletion = levelCompletions.find(message => message.levelId === 'G06-04-01-L002');
+  assert.ok(classroomCompletion, `guided classroom completion emitted: ${JSON.stringify(levelCompletions)}`);
+  assert.equal(classroomCompletion.phase, 'guided');
+  assert.equal(classroomCompletion.tasksCorrect, 3);
+  assert.equal(classroomCompletion.tasksIndependentCorrect, 0, 'guided work does not claim independent mastery');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted after lesson action', restore: 'silent and state-preserving', restoreEvents, errors}));
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted after lesson action', restore: 'silent and state-preserving', modelCompletion: {phase: modelCompletion.phase, tasksCorrect: modelCompletion.tasksCorrect, tasksIndependentCorrect: modelCompletion.tasksIndependentCorrect}, classroomCompletion: {phase: classroomCompletion.phase, tasksCorrect: classroomCompletion.tasksCorrect, tasksIndependentCorrect: classroomCompletion.tasksIndependentCorrect}, gameCompleted: true, restoreEvents, errors}));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
