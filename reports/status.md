@@ -1,6 +1,11 @@
 # v6 durum
 53 ana görev; 150 müfredat doğrulaması bekleyen tasarım adayı. Hiçbir oyun kodlanmış veya G7 geçmiş olarak kabul edilmedi. Upstream, resmi MEB kaynakları ve cihaz testleri bekliyor.
 
+## 2026-12-28 — My Daily Adventure Luna First devam checkpoint'i
+- Aktif oyun dalı `my-daily-adventure`; oyun `in_progress`. MEB'nin 2026–2027 School Life (ENG.6.1) ve Classroom Life (ENG.6.2) tema sayfaları kontrol edildi. Görev eşleştirme haritası bu iki temayı oyuna atıyor. Kaynak: [School Life](https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752), [Classroom Life](https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753).
+- 135 otomatik matris kaydının tamamı `review_required`, kabul 0; aynı/çok benzer eylemler özgün level sayılmayacak. 17 elle yazılmış tasarım adayı da yalnız inceleme bekliyor, oynanabilir/öğretmen onaylı değil. ENG.6.2.S6.a/b için RC17 eklendi; kapsam/süreç bileşeni denetimi hâlâ açık. Dosyalar: `games/grade-06/G06-04-01/design/level-outcome-matrix.json`, `games/grade-06/G06-04-01/design/reviewed-level-candidates.json`.
+- Luna ajanı çalışma kotasına ulaştı ve durdu; ücretli yükseltme/kredi alınmadı. Oyun durumu değiştirilmedi; yeni level sayısı/akademik kabul iddia edilmiyor. Sonraki adım, Luna tekrar kullanılabilir olduğunda matris satırlarını 46 çıktının ve resmî sayfalardaki tüm süreç bileşenlerinin karşısında doğrulamak; sonra gerçekten farklı 150–180 görev planlamak. Güncel MEB soru hak doğrulaması 0/20, gerçek SM-X810/öğrenci/öğretmen doğrulaması 0; G0–G7 açık.
+
 ## 2026-12-15 — Claude oturumu: Kuvvet Arenası v9
 - G06-02-04, `content/v9/science/force-arena/tasks.json` ile birebir yeniden kuruldu: 31 seviye, 200 görev, 13 etkileşim türü, model/rehberli/bağımsız sınav, hata→seviye, tekrar ölçüm varyantları.
 - Görseller proje sahibinin master görseli ve sprite sheet'inden (GA assets import, owner-authorized). Kullanım şartları kaydı açık.
