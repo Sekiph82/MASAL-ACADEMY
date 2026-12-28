@@ -1,6 +1,6 @@
 # CHECKPOINT
 
-- Aktif GOAL: GOAL.md (tek geliştirici)
+- Aktif GOAL: GOAL.md (iki ajan)
 - Çalışma alanı: MASAL-ACADEMY; oyun adına göre branch, entegrasyon main.
 - Aktif görev: KA-M1..M6 Kuvvet Arenası ERA Academy yeniden geliştirme (branch `kuvvet-arenasi`; hedef docs/goals/KUVVET_ARENASI_ERA.md). Önceki v9 taslağı yedek: yerel/yedekler/2026-12-15-kuvvet-v9-uncommitted + git stash.
 - Son başarılı testler (2026-12-15): vitest ortak + G06-01-07; Playwright 56/56 (2026-12-14); ga validate G06-01-07 7 PASS
@@ -29,3 +29,6 @@
 - Sırada: G06-02-22 on bölüm (sahip isteği, plan `games/grade-06/G06-02-22/design/ON_BOLUM_PLANI.md`), ajan yeri boşalınca başlar. G06-02-14 r5 incelemesi ve G06-01-17 düzeltmesi sürüyor.
 - G06-02-14 r5: 67,5 GEÇMEDİ (kritik yok, sınır 70). Sırada: beyaz ışık kazanımı (G6-FEN-21) için belirgin prizma, bağımsız ve transfer görevi; Pırıl'ı örten etiketler; tekrarlayan masa geçitleri. G06-02-22 on bölüm yapımı başladı.
 - G06-01-17: kalan bulguların düzeltmesi bitti (8c2520c, 137 test, e2e 12/12; eski kayıt sınandı). Bağımsız inceleme sırada; o geçmeden ve sahip onaylamadan canlıdaki 9d3742a değişmez. G06-02-14 tur 6 düzeltmesi başladı.
+
+## 2026-12-28 — Onaylı Codex üretim kapsamı
+Güncel sahiplik `GAME_OWNERSHIP.json`: 140 Claude, 10 Codex; eski 75/75 tarihîdir. Codex yalnız `tasks-codex.md` sırasındaki oyunları geliştirir; Claude ortak platform ve kendi 140 oyununu yürütür. Codex'in her oyunu 150–180 gerçekten farklı özgün oynanabilir level/görev + ayrı 20 gerçek MEB sorusu hedefler. Eski 165+15 hedefi bu on oyun için geçersiz; soru kaynağı, uygunluk ve kullanım hakkı şart, eksik soru sayısı BLOCKED. `docs/CODEX_GAME_PRODUCTION.md`, `START_CODEX_PROMPT.md` ve `docs/ERA_GAME_GRAPHICS.md` bağlayıcıdır. Ortak grafik kit her iki ajan için; üç Futurepedia skill'i yalnız Codex oyunları için zorunludur.

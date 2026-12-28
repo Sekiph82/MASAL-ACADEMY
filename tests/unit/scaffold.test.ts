@@ -20,6 +20,11 @@ describe.skipIf(!existsSync(ga))('oyun iskelesi', () => {
     expect(r.stderr).toMatch(/sahibi claude/);
   });
 
+  it('Codex ve Claude atamaları çapraz kullanılamaz', () => {
+    expect(run('G06-04-01', '--owner', 'claude').status).toBe(1);
+    expect(run('G06-01-07', '--owner', 'codex').status).toBe(1);
+  });
+
   it('iskele eksiksiz, yer tutucusuz ve doğru yolla bitirilebilir', { timeout: 120_000 }, () => {
     execFileSync(process.execPath, [script, 'G06-01-01', '--owner', 'claude', '--out', out], { stdio: 'pipe' });
     const dir = join(out, 'G06-01-01');
