@@ -7,3 +7,7 @@ Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekt
 Sırayla 1→10, aynı anda yalnız tek oyun. Her kaynak oyunu önce çalıştır ve mümkün olan en fazla lisanslı kod, mekanik ve varlığı koru. Starter + üç Revision + After First Build talimatlarını docs/CODEX_GAME_PRODUCTION.md'den uygula. $game-design, $game-art-direction, $game-playtest üçü ve ERA Game Graphics Kit zorunlu. ERA Academy eğitim/teknik kalite, G0–G7 ve gerçek testler korunur. Kullanıcı onayı her oyun/revizyonda beklenmez; 1. oyun bitince 2.ye, böylece 10'a kadar ilerle. Gerçek engel (izinli MEB, gerçek cihaz, öğretmen vb.) varsa yapılabilen tüm işleri tamamla, açık BLOCKED kaydı bırak, diğer oyuna geç, son turda tekrar denetle. Kota/oturum kesintisinde checkpoint bırak, devamda ilk açık adımdan sürdür. Claude'un 140 oyununu/ortak platformu değiştirme; ortak ihtiyacı kanıtlı isteğe dönüştür. Kendi oyun dallarına normal push, Claude'a entegrasyon teslimi. Yetkisiz dağıtım, Actions ve ücretli API yok.
 
 Nihai rapor: 10 oyun ayrı durum, branch/commit, çalışan build, özgün level sayısı, MEB sayısı, üç skill ve grafik kit kanıtı, G6/G7, otomatik/gerçek tablet testleri, eksikler. 10/10 gerçek kabul olmadan genel done yok.
+
+## Proje içi ajan yönlendirmesi
+
+`.codex/README.md` içindeki rol ve model eşlemesini uygula. Yalnız bir oyuna odaklan. Özel ajan tanımının varlığı fiilî model yönlendirmesi kanıtı değildir; oturum kanıtını ve sorunları raporla. Model ya da özel ajan başlatılamazsa desteklenen modelle devam et, gerçek dış bağımlılığı ayrı kaydet.

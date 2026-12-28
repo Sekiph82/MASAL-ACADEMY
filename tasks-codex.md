@@ -29,3 +29,7 @@ Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve 
 - [ ] **GM-G06-10-02** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
 
 Sıra zorunlu, aynı anda tek oyun. START_CODEX_PROMPT.md ve docs/CODEX_GAME_PRODUCTION.md bağlayıcı. Haricî engelde tüm yapılabilir işleri bitir, eksik kapıyı BLOCKED kaydet, sıradaki oyuna geç, son turda tekrar denetle. G06-03-08 eski PARTIAL; G06-04-15 eski OUT: güncel ENG.6.5'e yeniden kapsamlama ve resmi çıktı doğrulaması; Claude ortak kapsam kaydını uzlaştırır. G06-04-11 ENG.6.8. Codex kendi durum kaydını günceller.
+
+## Codex ajanları checkpoint
+
+Proje kapsamındaki dokuz rol `.codex/agents/`, kullanım ve doğrulama sınırları `.codex/README.md` içindedir. 2026-12-28: TOML sözdizimi ve `codex debug prompt-input` ile dokuz tanımın istenen model/eforla prompt'a yüklendiği görüldü. Bu, gerçek model yönlendirmesinin kanıtı değildir. Açık model parametreli Terra geliştirme/test, Sol müfredat ve Astra kalite denetimi görevlendirmeleri kullanıldı. CLI özel ajan başlatma denemesi başarısız bildirildi; neden ve fiilî model/efor telemetrisi henüz doğrulanmadı. Ayrıntı `.codex/README.md`.

@@ -1,0 +1,9 @@
+# ERA Codex ajan yönlendirmesi
+
+Bu proje kapsamındaki `.codex/agents/*.toml` dosyaları her rolün modelini ve görevini tanımlar. `.codex/config.toml` yeni proje oturumları için `gpt-6.1-terra` / `medium`, standart hız ve tek eşzamanlı alt ajan hedefini tanımlar. Aktif oturumun model veya düşünme seviyesi bu dosyanın eklenmesiyle geriye dönük değişmez. Proje yapılandırması yalnız güvenilir proje olarak açılan istemcilerde uygulanır.
+
+Sıra: kaynak içe alma ve uyarlama game-developer; level üretimi level-designer; ERA SDK integration-engineer; müfredat ve MEB curriculum-specialist; grafik kit graphics-engineer; karmaşık mekanik game-architect; karmaşık fizik/animasyon advanced-debugger; test test-engineer; son kalite quality-auditor. Dokümantasyon, görev yönetimi ve Git işlemleri ana ajanındır. Aynı anda yalnız bir oyun geliştirilir.
+
+Normal görevler Terra ile başlar. Gerekçeli zorlukta Sol, gerçekten karmaşık durumda Astra kullanılır. `advanced-debugger` high, diğerleri medium. Ajan çıktılarını kanıtıyla doğrula. Kota kullanımını ölçüm yoksa tahmin etme. Ücretli API, ayrı anahtar ve servis açma yok.
+
+Kaynak: https://learn.chatgpt.com/docs/agent-configuration/subagents . Kontrol: `codex debug models` gerçek katalog, `codex debug prompt-input` modelin gördüğü ajan tanımları. TOML dosyasının okunması veya isimlerin prompt'ta görünmesi modelin gerçek yönlendirmeyle çalıştığını tek başına kanıtlamaz. Bu oturumda açık model/efor parametreleriyle Terra, Sol ve Astra ajanları görevlendirildi. İstemci, her çalışmanın gerçek model/efor telemetrisini bu araçlarda göstermediğinden bu ayrı doğrulama açık. CLI ile `game-developer` adlı özel ajan başlatma denemesinde ana ajan ajanın başlayamadığını bildirdi. Neden belirlenmedi, PASS değildir. Bu engeli kaydet; mevcut oturumun açık model parametreli ajanlarını kullanarak yetkili işe devam et.
