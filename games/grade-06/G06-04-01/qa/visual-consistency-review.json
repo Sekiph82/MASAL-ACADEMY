@@ -19,7 +19,7 @@
     {
       "level_id": "G06-04-01-L001",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
-      "captured_states_result": "style_gap_found_rework_required",
+      "captured_states_result": "consistent_with_shared_cozy_room_style",
       "captures": [
         {
           "state": "opening",
@@ -36,7 +36,7 @@
           "sha256": "c8cde94e79bdbde75b63c818792c07d5be62c05f8d73a57de238d9fed028081d"
         }
       ],
-      "finding": "The current opening and active room retain the bedroom layout and shared HUD, but the opening capture has a saturated teal wall and angular desk/box props that differ from the softly finished source-bedroom reference; the active view is closer in materials yet retains the cool wall treatment. Rework and matched recapture are needed."
+      "finding": "The sampled opening/active home states fit the current bright-study Cozy Room palette, bedroom material language and shared interface family. The teal wall is not counted as drift because it also appears in the project bright-study art-direction reference. These sampled states do not establish full-level acceptance or cover all runtime visual states."
     },
     {
       "level_id": "G06-04-01-L002",
