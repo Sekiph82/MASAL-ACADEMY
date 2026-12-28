@@ -15,3 +15,7 @@ Nihai rapor: 10 oyun ayrı durum, branch/commit, çalışan build, özgün level
 ## Luna First model yönlendirmesi
 
 Güncel sahip tercihi önceki model atamalarının yerini alır. Yeni oturumda ana model ve varsayılan ajan `gpt-6-luna` medium, standart hızdır. Normal işler önce Luna ile yürütülür. Anlamlı farklı denemeler başarısızsa yalnız ilgili iş Luna → Terra → Sol → Astra sırasıyla yükseltilir. Aynı anda en fazla bir alt ajan kullanılır. Ayrıntı ve doğrulama durumu `.codex/README.md` içindedir. Mevcut aktif oturumun modelini yapılandırma dosyası değiştirmez. Kullanım yüzdelerini ölçmeden gerçekleşmiş gibi sunma.
+
+## Her oyun için MEB kazanım matrisi ön koşulu
+
+150–180 özgün level üretiminden önce ilgili 2026–2027 resmî MEB programındaki bütün ilgili öğrenme çıktıları, süreç bileşenleri ve konu kapsamı kaynaklarıyla belirlenir. `docs/GAME_CURRICULUM_MAP_2026.md` ve mevcut ERA müfredat dosyalarıyla karşılaştırılır. Her çıktı için oynanabilir level planlanır ve kapsanmayan ilgili çıktı açık bırakılır. Her levelin matrisinde level ID, bölüm, MEB çıktı kodu, süreç bileşeni, bilgi, beceri, mekanik, öğrenci işlemi, doğru cevap veya rubrik, hata kodu, telafi leveli, bağımsız uygulama, zorluk ve resmî kaynak bağlantısı bulunur. Yalnız kelime/sayı değişimi farklı level sayılmaz. Kapsam ve matriste kanıt eksikse tamamlanmış olarak gösterme. 20 hakları ayrıca doğrulanmış gerçek MEB sorusu bu levellere ektir. Önce Luna, gereksiz pahalı model veya eşzamanlı ajan yok. Her oyun için uygula ve onay beklemeden ilerle.

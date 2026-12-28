@@ -37,3 +37,7 @@ Proje kapsamındaki dokuz rol `.codex/agents/`, kullanım ve doğrulama sınırl
 ## Luna First güncel checkpoint
 
 Önceki rol-model atamaları kullanıcının yeni Luna First talimatıyla değişti. Dokuz rol ve yeni proje oturumlarının varsayılanı `gpt-6-luna` / medium, tek alt ajan. Gerçek model kullanım yüzdeleri bilinmiyor. Özel TOML rolüyle CLI ajan başlatma denemesi önceki sürümde başarısızdı; yeni yapılandırma için TOML ve katalog doğrulaması yapıldı, gerçek rol yönlendirmesi ayrıca test edilecek. Açık oturumun modeli yapılandırma dosyasıyla değişmez. İlk oyun `my-daily-adventure` dalında devam ediyor.
+
+## MEB matrisi — bütün oyunlar için yeni ön koşul
+
+150–180 level üretiminden önce güncel 2026–2027 resmî öğrenme çıktıları, bütün ilgili süreç bileşenleri ve kapsam kaynakları belirlenir, `docs/GAME_CURRICULUM_MAP_2026.md` ve ERA müfredat dosyaları ile karşılaştırılır. Her çıktı için oyun seviyesi planlanır. Her level matrisi ID, bölüm, resmî çıktı kodu, süreç bileşeni, bilgi, beceri, mekanik, öğrenci işlemi, cevap/rubrik, hata, telafi leveli, bağımsız uygulama, zorluk ve resmî bağlantıyı içerir. Eksik ilgili çıktılar açık kaydedilir, salt kelime/sayı varyantları level sayılmaz. İzinli 20 gerçek MEB sorusu ayrıca değerlendirilir. Luna First ve sırayla tek oyun devam eder.
