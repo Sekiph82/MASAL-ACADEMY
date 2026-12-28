@@ -31,6 +31,7 @@ if (existsSync(gamesDir)) {
     if (m.scaffold) { console.warn(`${id}: iskele içeriği, katalogdan çıkarıldı`); continue; }
     cpSync(join(dir, 'game'), join(outGames, id, 'game'), { recursive: true });
     cpSync(bridge, join(outGames, id, 'game', 'masal-bridge.js'));
+    cpSync(join(root, 'packages', 'game-sdk', 'game', 'era-graphics.js'), join(outGames, id, 'game', 'era-graphics.js'));
     playable.push(m);
   }
 }

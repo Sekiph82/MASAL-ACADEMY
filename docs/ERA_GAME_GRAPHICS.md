@@ -1,0 +1,39 @@
+# ERA Game Graphics Kit — 0.1.0 (P0)
+Kanonik modül: `packages/game-sdk/game/era-graphics.js`. Kullanıcının 28 Aralık 2026 kararı: **Claude ve Codex için ortak görsel altyapı zorunludur.** Çalışan kaynak oyunu yeniden yazmak veya 2D oyunları zorla 3D'ye taşımak yok. Oyun ilk önce kendi kaynak koduyla çalışır; sonra uygun kit fonksiyonları entegre edilir. Kit yeni bir Three.js kopyası veya ücretli servis getirmez; oyunun mevcut sürümü parametre olarak verilir.
+
+## Entegrasyon
+`scripts/sync-games.mjs` kanonik modülü yayın paketine `game/era-graphics.js` olarak kopyalar. `scripts/new-game.mjs` yeni iskeleye ekler. Mevcut oyun dalında önce normal main merge; yerel önizleme için kanonik dosyayı oyun/game altına kopyala; yayın kopyası eşitlemeyle güncellenir. Kit'in oyun içi kopyasını elle fork etme. Var olan oyunların render kodları bu commit ile değiştirilmemiştir.
+```js
+import * as ERA from './era-graphics.js';
+// THREE, renderer ve scene mevcut oyundan.
+const settings = { quality: 'HIGH', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches };
+ERA.configureRenderer(THREE, renderer, settings);
+const maps = ERA.createNoiseMaps(THREE, { seed: 17, size: 128, cells: 8 });
+const mat = ERA.createMaterial(THREE, { ...maps, color: 0xc8b5a2, roughness: .7, clearcoat: .1 }, settings);
+// Uygun olduğunda: ERA.configureDirectionalShadow(keyLight, settings);
+// Sahne kapanırken: mat.dispose(); maps.dispose();
+```
+2D Canvas: `ERA.configureCanvas2D(canvas, ctx, logicalWidth, logicalHeight, settings)`. Fizik ve dokunma koordinatları mantıksal boyutta kalır. DOM/katman/Phaser gibi diğer motorlar `ERA.profile(...)` ve `ERA.summarizeFrameTimes(...)` ile mevcut render sistemlerine uygun kalite/erişilebilirlik adaptasyonu yapar; görüntü motorunu değiştirmez. CSS/DOM oyununda uyumlu olmayan 3D etkilerin N/A gerekçesi yazılır.
+
+## On iki tekniğin kapsamı
+| Teknik | Uygulama | Durum |
+|---|---|---|
+| Procedural Noise | noiseField / createNoiseMaps | temel hazır |
+| Normal Mapping | createNoiseMaps / createMaterial | temel hazır |
+| Roughness Map | createNoiseMaps / createMaterial | temel hazır |
+| Ambient Occlusion | createMaterial, mevcut baked aoMap ve uygun UV | hazır AO desteği; SSAO yok |
+| Soft Directional Shadows | configureRenderer / configureDirectionalShadow | temel hazır; ışık frustum ve bias oyun özelinde |
+| High Poly Mesh | createLOD, mevcut GLB ve düşük detay alternatifleri | LOD hazır; model üretimi/meshopt yok |
+| Clearcoat | createMaterial (MeshPhysicalMaterial, profille) | temel hazır |
+| Planar Reflection | createReflection, sürüm uyumlu Reflector addon | isteğe bağlı adaptör |
+| Volumetric Fog | configureAtmosphere | FogExp2 mesafe sisi hazır; gerçek hacimsel sis yalnız createVolumetric adaptörü |
+| Motion Blur | createMotionBlur | yalnız opsiyonel gerçek efekt adaptörü, varsayılan kapalı |
+| Emissive Bloom | createBloom, sürüm uyumlu UnrealBloomPass | pass hazır adaptörü; mevcut composer'a oyun ekler ve dispose/resize eder |
+| ACES Filmic Tone Mapping | configureRenderer | hazır; bilimsel renk doğruluğu için kapatılabilir |
+
+## Performans ve kabul
+LOW/HIGH/ULTRA kalite profilleri, DPR tavanı, gölge boyutu, yansıma ve efekt kapıları ortak. HIGH başlangıç adayı; gerçek SM-X810 ölçümüne göre LOW/HIGH seçilir; ULTRA cihaz onayı olmadan varsayılan değil. Bilimsel renk/açı/ışın/ısı modelini görsel efekt değiştirmez. Reduced motion ve dokunmatik erişilebilirliği korunur. Her oyun en az 120 ardışık frame süresiyle p95, en kötü kare, 60 fps bütçe aşımı sayısını kaydeder (60 FPS hedef; fiziksel cihaz sonucu ayrıdır). `recommendQuality` öneridir, simülasyonu otomatik değiştirmez. Aynı an/çözünürlük/kamera ile öncesi/sonrası; kullanılan ve N/A teknikler, varlık/bağımlılık lisansları, bellek ve performans kaydı; kaynak baseline ve regresyon testleri zorunlu. G0–G7 ve GAME_CONTRACT korunur; sadece görsel iyileştirme akademik kapının yerine geçmez.
+Yerel smoke: `node scripts/test-era-graphics.mjs`. Bu test GPU veya tablet testi değildir. Bu hazırlıkta yedi mantık kontrolü bağımsız JS ortamında geçti. Tam smoke, tarayıcı/WebGL ve gerçek tablet testi açık; hiçbir oyun entegrasyonu tamamlanmış sayılmaz.
+
+## Ajan kuralları
+Claude ve Codex her yeni/yenilenen oyunda bu kit'i kullanır. 3D özellik yalnız pedagojik ve performans açısından uygun olduğunda etkinleştirilir. Codex kendi atanmış oyunlarında ayrıca kurulu `$game-design` (kaynak koruyan tasarım), `$game-art-direction` (eşleşen önce/sonra), `$game-playtest` (gerçek kontrol/regresyon) skill'lerinin üçünü zorunlu kullanır; kurulum veya çağrı engeli raporlanır, başarılı kullanım uydurulmaz. Claude için bu üç skill zorunlu değildir. Codex oyun listesi sahip onayı gelene kadar GAME_OWNERSHIP değişmez.

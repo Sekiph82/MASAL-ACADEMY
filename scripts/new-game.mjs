@@ -48,6 +48,7 @@ copyTpl(join(tpl, 'game'), join(dir, 'game'));
 copyTpl(join(tpl, 'design'), join(dir, 'design'));
 copyTpl(join(tpl, 'masal.json'), join(dir, 'masal.json'));
 copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'masal-bridge.js'), join(dir, 'game', 'masal-bridge.js'));
+copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'era-graphics.js'), join(dir, 'game', 'era-graphics.js'));
 // Türkçe harfler (ğ, ş, ı, İ) için latin-ext yazı tipi alt kümesi (OFL-1.1) ve kaynak manifesti girdisi.
 copyFileSync(join(tpl, 'assets', 'display-latin-ext.woff2'), join(dir, 'game', 'assets', 'style-flat-vector', 'display-latin-ext.woff2'));
 const am = JSON.parse(readFileSync(join(dir, 'game', 'assets', 'manifest.json'), 'utf8'));

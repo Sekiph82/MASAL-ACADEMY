@@ -200,3 +200,6 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - M09-T07 (done): Mario ve diğer depo oyunlarının uyarlama incelemesi: docs/research/OYUN_UYARLAMA_2026-12-24.md.
 - M09-T09 (done): Sayı Gezgini (G06-01-11) görsel denemesi: Codex'siz, elle yazılmış 18 SVG; oyun değil.
 - M09-T08 (owner approval): Mario → G06-01-04 Asal Gezegen ilk dilimi; ardından Karanlık Şehir, Kelime Eşleştirme, Kelime Fabrikası, Buz Krallığı.
+
+## 2026-12-28 — Ortak ERA grafik standardı (P0)
+Her yeni veya yenilenen oyunda `docs/ERA_GAME_GRAPHICS.md` ve kanonik `packages/game-sdk/game/era-graphics.js` zorunludur (Claude ve Codex). Lisanslı kaynak oyunu ve mevcut render motorunu mümkün olan en geniş ölçüde koru; uygun teknikleri kit üzerinden uygula, 2D/DOM oyunlarını 3D'ye zorlamadan profil/ölçüm adaptasyonunu kullan. Gerçekçi olmayan veya öğretimi bozan efektleri kapat ve N/A gerekçesini kaydet. Aynı sahnenin önce/sonra kanıtı, cihaz performansı ve regresyon testi zorunlu. Codex yalnız sahip tarafından atanmış oyunlarda ayrıca `$game-design`, `$game-art-direction`, `$game-playtest` üç skill'ini zorunlu kullanır; Claude için bunlar şart değildir. Oyun ataması `GAME_OWNERSHIP.json` ile yönetilir; aday liste onaylanmadan sahiplik değiştirilmez.
