@@ -21,6 +21,7 @@ try {
   await page.waitForSelector('[data-ga-action="use-desk-lamp"]', {visible: true});
   const before = await page.evaluate(() => ({
     stage: window.__GA__.state().stage,
+    bedLampOn: window.__ctx.lights.lampState.bed,
     legal: window.__GA__.legalActions().map(action => action.id),
     target: document.querySelector('[data-ga-prompt]')?.innerText,
     camera: {position: window.__ctx.controls.state.pos.toArray(), yaw:window.__ctx.controls.state.yaw, pitch:window.__ctx.controls.state.pitch},
@@ -35,7 +36,10 @@ try {
   assert.match(await page.$eval('[aria-label="İngilizce öğrenme"]', el => el.innerText), /Turn on the desk lamp/);
   console.log('before-action', JSON.stringify(before));
   await page.evaluate(() => window.__ctx.interactables.find(item => item.id === 'bedLamp').onUse(window.__ctx));
-  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'find-lamp', 'bedside lamp must not advance the desk-lamp lesson');
+  const afterBedside = await page.evaluate(() => ({stage:window.__GA__.state().stage, bedLampOn:window.__ctx.lights.lampState.bed, deskLampOn:window.__ctx.lights.lampState.desk}));
+  assert.equal(afterBedside.stage, 'find-lamp', 'bedside lamp must not advance the desk-lamp lesson');
+  assert.equal(afterBedside.bedLampOn, before.bedLampOn, 'bedside lamp stays unchanged while it is not the requested lesson object');
+  assert.equal(afterBedside.deskLampOn, false, 'bedside lamp interaction cannot turn on the desk lamp');
   await (await page.$('[data-touch-action="use"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 5000});
   const after = await page.evaluate(() => ({stage: window.__GA__.state().stage, deskLampOn: window.__ctx.lights.lampState.desk}));

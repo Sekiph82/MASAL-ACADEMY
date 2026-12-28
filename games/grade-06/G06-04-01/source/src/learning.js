@@ -182,6 +182,19 @@ export function installLearning(ctx, academy) {
     if (!observed && academy.api.state().stage === 'find-lamp') observed = academy.api.step('use-desk-lamp');
     return result;
   };
+  // Keep the similar bedside fixture from looking like a valid answer to the
+  // first task. It may be used again once the desk-lamp step is complete.
+  const bedsideLamp = ctx.interactables.find((item) => item.id === 'bedLamp');
+  if (bedsideLamp && typeof bedsideLamp.onUse === 'function') {
+    const originalBedsideUse = bedsideLamp.onUse;
+    bedsideLamp.onUse = function (...args) {
+      if (academy.api.state().stage === 'find-lamp') {
+        ctx.toast?.('Use the desk lamp for this task.');
+        return;
+      }
+      return originalBedsideUse.apply(this, args);
+    };
+  }
   academy.api.renderLearning = render;
   academy.api.onLearningRender = render;
   academy.renderLearning = render;

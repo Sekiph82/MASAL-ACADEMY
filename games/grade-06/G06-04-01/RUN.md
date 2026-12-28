@@ -105,3 +105,10 @@ This section supersedes earlier counts and prototype-only notes above: L001 and 
 - Local PASS: source build; full-level planner and validator; bridge including v3 restore; full L001–L003 touch flow; mouse answer; tablet swipe/look/move/release; first-action bedside-lamp regression; Academy production build and both route aliases with pointer lock.
 - Deployed Worker `605c3008-9ee2-47e6-94db-4787dcfb637e`. Live PASS: title slug and ID aliases with pointer lock; live three-level touch flow; catalog has L001–L003; remote bundle SHA-256 matches local (`1df76d43…3b13b6`). Chromium emulation only.
 - Status remains 3 implemented / 0 accepted of 180 review-required candidate rows. Rights-verified MEB questions 0/20; physical SM-X810, student/teacher acceptance and G0–G7 gates remain unverified.
+
+## 2026-12-28 L001 bedside lamp regression guard
+- During the initial desk-lamp lesson, using `bedLamp` now leaves its lighting state and lesson stage unchanged and shows “Use the desk lamp for this task.” Once that first stage is complete, bedside-lamp interaction is restored. `deskLamp` remains the only action that advances `find-lamp`.
+- Built with `node source/build.mjs`. Isolated Chromium first-action PASS: bedside state remained at its initial `true`, stage remained `find-lamp`; the desk lamp then turned on and moved to `match-event`; no page errors. Full `qa/learning-touch.mjs` PASS for L001–L003.
+- A first run on port 4189 hit an already running old server. It was left untouched. Rebuilt worktree served on port 4190 for the reported PASS results.
+- Published Worker `cbd9b5b1-01b2-40fb-b6b2-3b164877de39`. Live bundle SHA-256 exactly matches source (`26ea6a8c22190a3b6593ae62f72c03817423d15b73c3cef0af2281db695854b6`); live `qa/first-action.mjs` PASS confirms bedside remains unchanged and `find-lamp` remains active, then desk lamp advances to `match-event`.
+- Counts and acceptance remain 3 implemented / 0 accepted. Official question rights remain 0/20; physical SM-X810, teacher/student review, and G0–G7 evidence remain open.
