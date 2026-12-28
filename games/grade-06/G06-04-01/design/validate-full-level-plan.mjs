@@ -22,12 +22,19 @@ for (const [index, level] of levels.entries()) {
 
 const officialCodes = new Set(registry.outcomes.map((row) => row.official_code));
 const officialComponents = new Set(registry.outcomes.flatMap((row) => row.process_components));
+const officialComponentsByOutcome = new Map(registry.outcomes.map((row) => [row.official_code, new Set(row.process_components)]));
 const plannedCodes = new Set(levels.map((row) => row.official_outcome_code));
 const plannedComponents = new Set(levels.flatMap((row) => row.process_component));
 const missingCodes = [...officialCodes].filter((code) => !plannedCodes.has(code));
 const missingComponents = [...officialComponents].filter((code) => !plannedComponents.has(code));
 if (missingCodes.length) issues.push(`missing official outcomes: ${missingCodes.join(', ')}`);
 if (missingComponents.length) issues.push(`missing official process components: ${missingComponents.join(', ')}`);
+for (const level of levels) {
+  const validForOutcome = officialComponentsByOutcome.get(level.official_outcome_code);
+  if (!validForOutcome) continue;
+  const misplaced = level.process_component.filter((component) => !validForOutcome.has(component));
+  if (misplaced.length) issues.push(`${level.level_id} maps components outside ${level.official_outcome_code}: ${misplaced.join(', ')}`);
+}
 
 const teacher = levels.filter((row) => row.teacher_prompt);
 const expectedPrompts = [

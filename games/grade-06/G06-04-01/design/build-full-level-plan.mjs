@@ -54,10 +54,12 @@ const stages = [
 
 function short(code) { return code.slice(code.lastIndexOf('.', code.length - 2) + 1).replace(/\.$/, ''); }
 function suffixesForStage(components, index) {
-  const base = Math.ceil(components.length / 3);
-  const start = index * base;
-  const slice = components.slice(start, index === 2 ? components.length : start + base);
-  return slice.length ? slice : [components.at(-1)];
+  if (components.length < 3) return [components[Math.min(index, components.length - 1)]];
+  const base = Math.floor(components.length / 3);
+  const remainder = components.length % 3;
+  const sizes = [base + Number(remainder > 0), base + Number(remainder > 1), base];
+  const start = sizes.slice(0, index).reduce((sum, size) => sum + size, 0);
+  return components.slice(start, start + sizes[index]);
 }
 function numbered(id) { return `G06-04-01-L${String(id).padStart(3, '0')}`; }
 function makeBaseLevel(outcome, stage, index, id) {
