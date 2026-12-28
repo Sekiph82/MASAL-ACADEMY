@@ -78,20 +78,24 @@ The touch replay exercises mistakes and recovery in code, but does not save matc
 
 The root project `AGENTS.md` says Claude Code is the sole game developer. This document is an audit/handoff only; it makes no gameplay, asset, CSS, bundle, commit or deployment changes.
 
-## Live ERA opening view — 2026-12-29
+## Live ERA opening view — 2026-12-28
 
 Opened the hosted ERA route `https://era-academy.eraacademy.workers.dev/?oyun=G06-04-01` in Chromium and entered the game. The live opening lesson shows the desk-lamp room and the learning card/control UI together. Its visible instruction is “Turn on the desk lamp to reveal the school clues”; the screen also offers the tablet Use action and swipe-to-look guidance. This confirms the live route is showing the My Daily Adventure room lesson, but it is only a single opening scene and does not establish all-level or all-state visual consistency. The sampled live bedroom uses the cozy room look; the classroom and visitor scene gaps recorded above remain unresolved. No production files were changed.
 
 Continued the live L001 flow: desk lamp activation revealed the guided example and clue-pair question; a wrong choice displayed explanatory text and kept the learner in a retry step. These live views show the cream lesson card, warm answer buttons, world HUD and room together. The 1280x720 live view has a card covering much of the left side of the room, so target visibility should also be reviewed at the binding tablet profile; this is an observation to assess, not a confirmed usability failure. These browser views were inspected but not saved as reproducible QA artifacts, and they cover neither L001 completion nor other levels' states.
 
-## Hosted package parity — 2026-12-29
+## Hosted package parity — 2026-12-28
 
 Fetched the live game's own `index.html`, then hashed the referenced `bundle.js` and `style.css` bytes against the current worktree package. CSS matches (`f8514da3e9503c39f0e58f58d81fccbb1463ec6d43643fb14149d746e8bb813d`). Bundle does not: local `fd7f3259e9590a01a80e59c42eb2295b968428f6302408d103ac9923deea20ae`; hosted `5bd31f453036280b4c08a1779f97520b300f32692b4acf083070631baf9fd5af`. The hosted hash is the earlier L007 live hash recorded in status history. Direct content-marker checks found local but not hosted strings for L008, L009, L010, `class-helper-book-duty-announcement`, and `class-leader-assembly-announcement`. Therefore current worktree and ERA are not the same game build; live hosting is behind the worktree bundle. No deployment was attempted. The current game-source diff is not included in this audit commit and root `AGENTS.md` assigns game implementation to Claude Code.
 
 The requested style scope is game-wide: every environment and all characters, props, surfaces/materials, lesson visuals, icons/buttons, HUD, feedback/effects, previews and thumbnails should belong to the same Cozy Room art direction. Level-specific locations and learning evidence may vary, while palette, shape language, material finish, lighting, framing and UI treatment stay coherent. The current evidence still yields 10 reviewed levels / 0 accepted, with classroom L002 and L004–L010 plus visitor L003 requiring review/rework and matched recaptures by the game owner.
 
-## Curriculum cross-check for the requested school/classroom topics — 2026-12-29
+## Curriculum cross-check for the requested school/classroom topics — 2026-12-28
 
 The official MEB School Life theme defines school roles/responsibilities, routines, and national days/celebrations; Classroom Life defines daily/study routines and classroom learning activities, among other content. The plan's L139–L143 and L144–L148 entries preserve the teacher's two five-question topic sequences. Their planned student actions are non-spoken (map/description ordering, clocks, matching, scene arrangement, phrase cards); they are not claimed as speaking-performance evidence. This matches the user's clarification that the exam topics should appear but students do not need to speak in-game. Official sources: School Life `https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752`; Classroom Life `https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753`. All ten rows remain `review_required`; plan presence is not implementation or teacher approval.
 
 Read-only MEB HTML cross-check against the plan found 46 official parent outcome codes and 166 lettered process components across those two pages; the plan contains the same 46/166 sets with no missing or extra codes/components. This validates code-set coverage only. It does not prove that each planned action accurately teaches the process meaning; the 180 rows still require subject-matter review, and only 10 are implemented / 0 accepted.
+
+## Targeted regression test — 2026-12-28
+
+Command: `npm run test -- tests/unit/games/G06-04-01.test.ts` → 1 test file passed, 2 tests passed. These checks cover manifest level/error mapping and curriculum metadata. They do not test gameplay, rendered visuals, tablet acceptance, the full plan's semantic accuracy or hosted package parity.
