@@ -110,7 +110,7 @@ export function createUI(handlers = {}) {
     <div class="hud">
       <div class="hud-corner hud-tl">
         <div class="room-tag glass">
-          <div class="room-title"><span class="tiny-star">${ICONS.spark}</span><span>My Daily Adventure</span></div>
+          <div class="room-title"><img class="hud-era-logo" src="assets/era/logo-era.webp" alt=""><span>My Daily Adventure</span></div>
           <div class="mood-chip" data-mood="golden"><span class="mood-dot"></span><span class="mood-label">Golden hour</span></div>
         </div>
       </div>
@@ -137,7 +137,7 @@ export function createUI(handlers = {}) {
     <div class="veil intro">
       <div class="card-wrap">
         <div class="card intro-card">
-          ${ICONS.catBadge}
+          <img class="intro-logo" src="assets/era/logo-era.webp" alt="ERA Academy">
           <div class="intro-eyebrow">İngilizce günlük yaşam macerası</div>
           <h1 class="intro-title">My Daily Adventure</h1>
           <p class="intro-sub">Odayı keşfet ve nesnelerle İngilizce öğren.<br><b>Başlangıçta ışık anahtarını bulmayı dene.</b></p>

@@ -1,31 +1,31 @@
-// PBR material library — pastel, fabric-soft, photoreal response.
+// PBR material library — bold study-room colors with readable fabric and wood.
 import * as THREE from 'three';
 
 export const PALETTE = {
-  wall: 0xd7e8f6,
-  wallSun: 0xe4eef8,
-  trim: 0xf1f7fc,
+  wall: 0x71b7d1,
+  wallSun: 0xffc857,
+  trim: 0xf2fbff,
   floor: 0xffffff,
-  woodLight: 0xd9b183,
-  woodMid: 0xc49a6c,
-  woodDark: 0x9a6f49,
+  woodLight: 0xd38c4c,
+  woodMid: 0xa96b3d,
+  woodDark: 0x75472e,
   linen: 0xf8fbff,
-  blueStripe: 0xb9d6f2,
-  mint: 0xbfe6d4,
-  rugYellow: 0xf6ce6f,
-  rugMint: 0xbfe7d5,
-  desk: 0xb2a3ba,
-  metalGrey: 0xa9a2b2,
-  brass: 0xc8a35f,
+  blueStripe: 0x55c7ec,
+  mint: 0x58d6b2,
+  rugYellow: 0xffb92e,
+  rugMint: 0x38c9a2,
+  desk: 0x4668ab,
+  metalGrey: 0x687f9e,
+  brass: 0xffbd43,
   paper: 0xfdfbf4,
   cardboard: 0xd3b087,
   potPurple: 0xa678d6,
   leaf: 0x5f9e58,
   leafLight: 0x86c078,
   soil: 0x4a3428,
-  pink: 0xf2b3c7,
-  green: 0xa9d59b,
-  lavender: 0xb9a8d8,
+  pink: 0xff668f,
+  green: 0x58d787,
+  lavender: 0x7863d8,
   cream: 0xf6efdf,
   lampYellow: 0xf7d98a,
   glass: 0xd8efff,
@@ -46,9 +46,9 @@ export function createMaterials(lib) {
   const metalTex = T('metal');
   const cardboardTex = T('cardboard');
   const ceramicTex = T('ceramic');
-  const woodLightTex = T('wood', { color: '#d8ae7e', contrast: 0.8 });
-  const woodMidTex = T('wood', { color: '#c7a072', contrast: 0.85 });
-  const woodDarkTex = T('wood', { color: '#9b7452', contrast: 1.05 });
+  const woodLightTex = T('wood', { color: '#d38c4c', contrast: 0.95 });
+  const woodMidTex = T('wood', { color: '#a96b3d', contrast: 1.0 });
+  const woodDarkTex = T('wood', { color: '#75472e', contrast: 1.1 });
   const plushTex = T('plush');
 
   const fabricPhysical = (color, { sheen = 0.55, rough = 0.92, tex = fabric, repeat = null, normalScale = 0.6 } = {}) => {
@@ -64,9 +64,9 @@ export function createMaterials(lib) {
   };
 
   const mat = new THREE.MeshStandardMaterial({
-    color: 0xe4eefb, roughness: 0.86, metalness: 0,
+    color: PALETTE.wall, roughness: 0.72, metalness: 0,
     map: wall.map, normalMap: wall.normalMap,
-    normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 0.55
+    normalScale: new THREE.Vector2(0.45, 0.45), envMapIntensity: 0.68
   });
 
   const m = {
@@ -84,7 +84,7 @@ export function createMaterials(lib) {
     floor: new THREE.MeshStandardMaterial({
       color: 0xffffff, map: floor.map, normalMap: floor.normalMap,
       normalScale: new THREE.Vector2(0.75, 0.75),
-      roughnessMap: floor.roughnessMap, roughness: 1, metalness: 0,
+      roughnessMap: floor.roughnessMap, roughness: 0.9, metalness: 0,
       envMapIntensity: 0.55
     }),
     floorAlt: null,

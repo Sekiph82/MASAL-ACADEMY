@@ -1,0 +1,46 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire(new URL('../source/package.json', import.meta.url));
+const puppeteer = require('puppeteer-core');
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio']
+});
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 876 } });
+  await page.setViewport({ width: 1400, height: 876, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('http://127.0.0.1:4189/?q=low', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__APP_READY__, { timeout: 120000 });
+
+  await page.waitForSelector('[data-action="start"]', { visible: true });
+  await page.click('[data-action="start"]');
+  await page.waitForFunction(() => window.__ctx.game.state.started && !!document.pointerLockElement);
+  assert.equal(await page.$eval('#boot .boot-logo', image => image.getAttribute('src')), 'assets/era/logo-era.webp');
+
+  await page.evaluate(() => window.__GA__.step('use-light-switch'));
+  await page.waitForFunction(() => window.__GA__.state().stage === 'name-switch' && !document.pointerLockElement);
+  await page.waitForFunction(() => {
+    const button = document.querySelector('[data-ga-action="answer-window"]');
+    return button && !button.hidden && button.getBoundingClientRect().width >= 48;
+  });
+  await page.screenshot({ path: new URL('./era-question-1400x876.png', import.meta.url).pathname.replace(/^\/(\w:)/, '$1') });
+
+  const button = await page.$('[data-ga-action="answer-window"]');
+  const box = await button.boundingBox();
+  assert.ok(box && box.width >= 48 && box.height >= 48, 'answer target is large enough to click');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() => window.__GA__.state().mistakes === 1);
+  assert.match(await page.$eval('[aria-label="İngilizce öğrenme"]', el => el.innerText), /pencere demektir/);
+
+  assert.equal(await page.$eval('.progress-card', el => getComputedStyle(el).display), 'none');
+  assert.equal(await page.$eval('#boot .boot-logo', image => image.complete && image.naturalWidth > 0), true);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ pass: true, mouse: 'desktop question answer clicked after lesson released pointer lock', logo: 'ERA Academy image loaded', fivePalGoal: 'progress card hidden', errors }));
+} finally {
+  await browser.close();
+}

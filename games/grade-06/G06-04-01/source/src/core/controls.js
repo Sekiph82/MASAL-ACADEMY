@@ -75,7 +75,7 @@ export function createControls(ctx) {
     }
   }
   function onCanvasClick() {
-    if (!state.enabled) return;
+    if (!state.enabled || ctx.lessonAnswerOpen) return;
     if (matchMedia('(pointer: coarse)').matches) return;
     if (!state.locked) {
       dom.requestPointerLock?.();

@@ -68,7 +68,7 @@ html, body {
 }
 #boot.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .boot-card { text-align: center; color: #f7f0ff; }
-.boot-cat { font-size: 42px; opacity: 0.92; animation: bob 2.6s ease-in-out infinite; }
+.boot-logo { display: block; width: min(150px, 30vw); height: auto; margin: 0 auto; filter: drop-shadow(0 10px 20px #0005); animation: bob 2.6s ease-in-out infinite; }
 .boot-title { font-size: 32px; font-weight: 700; letter-spacing: 0.05em; margin-top: 12px; }
 .boot-sub { margin-top: 9px; font-size: 13px; opacity: 0.55; letter-spacing: 0.09em; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
@@ -121,6 +121,7 @@ body.nohud .hud { display: none !important; }
   font-size: 1.06em; font-weight: 700; letter-spacing: 0.045em;
   display: flex; align-items: center; gap: 0.4em;
 }
+.room-title .hud-era-logo { width: 1.55em; height: 1.55em; object-fit: contain; flex: none; }
 .room-title .tiny-star { width: 0.85em; height: 0.85em; flex: none; color: #f2b64f; opacity: 0.95; }
 .mood-chip {
   margin-top: 0.42em; display: inline-flex; align-items: center; gap: 0.42em;
@@ -142,6 +143,7 @@ body.nohud .hud { display: none !important; }
 
 /* progress card */
 .progress-card { padding: 0.58em 0.9em 0.62em; display: grid; gap: 0.3em; justify-items: end; }
+.progress-card { display: none !important; }
 .pips { display: flex; gap: 0.32em; }
 .pip { width: 1.15em; height: 1.15em; position: relative; }
 .pip svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -320,11 +322,11 @@ body.nohud .hud { display: none !important; }
 
 /* intro */
 .intro .card-wrap { width: min(92vw, 33em); }
-.intro-card { text-align: center; }
-.intro-badge {
+.intro-card { text-align: center; background: linear-gradient(148deg, #132948 0%, #1d3460 58%, #312963 100%); border: 1px solid rgba(102, 235, 226, 0.66); box-shadow: 0 34px 76px -26px rgba(4, 12, 30, 0.84), 0 0 32px rgba(29, 213, 201, 0.14), inset 0 1px 0 rgba(235, 255, 255, 0.18); }
+.intro-logo {
   width: clamp(84px, 11vh, 116px); height: clamp(84px, 11vh, 116px);
-  margin: -74px auto 10px; display: block;
-  filter: drop-shadow(0 12px 22px rgba(74, 50, 110, 0.34));
+  margin: -74px auto 10px; display: block; object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(30, 25, 54, 0.24));
   animation: badgeFloat 6s ease-in-out infinite;
 }
 @keyframes badgeFloat { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
@@ -335,14 +337,18 @@ body.nohud .hud { display: none !important; }
 .intro-title {
   font-size: clamp(2.15rem, 4.6vw, 3.15rem); font-weight: 700; line-height: 1.02;
   margin-top: 0.1em !important;
-  background: linear-gradient(178deg, #3d2d60 10%, #5a3f7f 56%, #7d538f 100%);
+  background: linear-gradient(178deg, #fff27d 10%, #ffbd44 58%, #ff8269 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .intro-sub {
   margin: 0.55em auto 0; max-width: 26em;
-  font-size: 0.95em; font-weight: 500; color: #5f5279; line-height: 1.55;
+  font-size: 0.95em; font-weight: 500; color: #d7e9ff; line-height: 1.55;
 }
-.intro-sub b { color: var(--ink); font-weight: 700; }
+.intro-sub b { color: #ffe27a; font-weight: 700; }
+.intro-eyebrow { color: #71e6dc; }
+.intro-card .keygrid { border-color: rgba(113, 230, 220, 0.24); }
+.intro-card .krow { color: #d4e4ff; }
+.intro-card .intro-foot { color: #9eb7de; }
 
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
@@ -365,9 +371,25 @@ body.nohud .hud { display: none !important; }
 }
 .btn-ghost:hover { box-shadow: 0 10px 22px -12px rgba(52, 38, 86, 0.55), var(--inner); }
 
-.intro-start { margin-top: clamp(16px, 2.5vh, 26px); font-size: 1.02em; padding-left: 1.35em; padding-right: 1.55em; }
+.intro-start { margin-top: clamp(16px, 2.5vh, 26px); font-size: 1.02em; padding-left: 1.35em; padding-right: 1.55em; background: linear-gradient(140deg, #10c9b5 0%, #2689ed 100%); box-shadow: 0 14px 28px -10px rgba(20, 138, 214, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
 .intro-start .arrow { transition: transform 0.25s ease; }
 .intro-start:hover .arrow { transform: translateX(3px); }
+
+/* lesson choices */
+.lesson-panel {
+  position: fixed; top: clamp(96px, 12vh, 132px); left: clamp(14px, 1.8vw, 28px); z-index: 80;
+  width: min(440px, calc(100vw - 28px)); padding: 16px 18px;
+  border: 2px solid #39d6ca; border-radius: 18px;
+  background: linear-gradient(145deg, #122b4b 0%, #1b4166 62%, #233a70 100%);
+  color: #f3f7ff; box-shadow: 0 16px 38px rgba(3, 14, 34, 0.5), 0 0 22px rgba(46, 225, 211, 0.12);
+  font: 600 17px/1.5 var(--font); pointer-events: auto;
+}
+.lesson-badge { margin-bottom: 8px; color: #71e6dc; font-size: 0.72em; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
+.lesson-panel [data-ga-prompt] { margin: 0 0 12px !important; color: #f4f7ff; }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.68); border-radius: 12px; background: linear-gradient(135deg, #ffd34e, #ff9d42); color: #172d4d; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.2); pointer-events: auto; }
+.lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
 
 .keygrid {
   margin-top: clamp(16px, 2.6vh, 28px);
@@ -377,6 +399,7 @@ body.nohud .hud { display: none !important; }
   text-align: left;
 }
 .keygrid .krow { display: flex; align-items: center; gap: 0.44em; font-size: 0.76em; font-weight: 600; color: #5c4e78; }
+.intro-card .keygrid .krow { color: #d4e4ff; }
 .keygrid .krow .kbd { transform: scale(0.94); }
 .intro-foot { margin-top: clamp(14px, 2vh, 20px); font-size: 0.72em; color: rgba(74, 58, 110, 0.55); letter-spacing: 0.04em; }
 
@@ -458,10 +481,11 @@ body.nohud .hud { display: none !important; }
   .room-tag { min-width: 0; }
   .prompt { bottom: 70px; }
   .toast-stack { bottom: 124px; width: 88vw; }
+  .lesson-panel { top: clamp(86px, 12vh, 116px); left: 12px; width: min(440px, calc(100vw - 24px)); font-size: 16px; }
 }
 @media (max-height: 520px) {
   .keygrid { margin-top: 0.7em; padding-top: 0.7em; }
-  .intro-badge { width: 64px; height: 64px; margin-top: -58px; }
+  .intro-logo { width: 64px; height: 64px; margin-top: -58px; }
   .card { padding-top: 18px; padding-bottom: 18px; }
   .hint-card { display: none; }
 }

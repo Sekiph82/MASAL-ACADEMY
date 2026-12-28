@@ -4,16 +4,20 @@ export function installLearning(ctx, academy) {
   if (!lightSwitch || typeof lightSwitch.onUse !== 'function' || !academy?.api) return false;
 
   const panel = document.createElement('section');
+  panel.className = 'lesson-panel';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
   panel.dataset.gaLearning = '';
   panel.hidden = true;
-  panel.style.cssText = 'position:fixed;top:112px;left:12px;z-index:4;max-width:min(340px,calc(100vw - 48px));padding:14px;background:#fffaf0;color:#24201d;border:2px solid #75593e;border-radius:12px;font:18px/1.45 sans-serif;box-shadow:0 3px 14px #0004';
+  const badge = document.createElement('div');
+  badge.className = 'lesson-badge';
+  badge.textContent = 'İngilizce · mini görev';
   const text = document.createElement('p');
   text.setAttribute('aria-live', 'polite');
   text.dataset.gaPrompt = '';
   text.style.margin = '0 0 10px';
   const actions = document.createElement('div');
-  panel.append(text, actions);
+  actions.className = 'lesson-actions';
+  panel.append(badge, text, actions);
   document.body.append(panel);
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
@@ -23,9 +27,9 @@ export function installLearning(ctx, academy) {
   function addAction(label, id, onClick) {
     const element = document.createElement('button');
     element.type = 'button';
+    element.className = 'lesson-choice';
     element.textContent = label;
     element.dataset.gaAction = id;
-    element.style.cssText = 'min-height:52px;margin:4px 6px 4px 0;padding:8px 12px;font:inherit;cursor:pointer';
     element.addEventListener('click', onClick);
     actions.append(element);
   }
@@ -33,13 +37,17 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    // Pointer lock keeps desktop mouse clicks on the canvas. Return the cursor
+    // whenever a lesson answer becomes available so its buttons can be clicked.
+    ctx.lessonAnswerOpen = state.stage === 'name-switch';
+    if (ctx.lessonAnswerOpen) {
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
     actions.replaceChildren();
     if (state.stage === 'find-switch') {
       text.textContent = 'Işık anahtarı “light switch” demektir. Örnek: “This is a light switch.” (Bu bir ışık anahtarıdır.) Kapının yanındaki anahtarı bulup kullan.';
       const useControl = document.querySelector('[data-touch-action="use"]');
       if (useControl) useControl.dataset.gaAction = 'use-light-switch';
-      const idle = legalActions.find((action) => action.id === 'wait');
-      if (idle) addAction('Biraz bekle', idle.id, () => academy.api.step(idle.id));
       return;
     }
     const useControl = document.querySelector('[data-touch-action="use"]');

@@ -5,12 +5,12 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 const MOODS = {
   golden: {
     label: 'Golden hour',
-    sun: { color: 0xffd0a0, intensity: 4.6, pos: [6.6, 8.5, 0.3] },
-    hemi: { sky: 0xc9ddf2, ground: 0xe0d5c9, intensity: 0.36 },
-    north: { color: 0xc7e0f7, intensity: 1.3 },
-    east: { color: 0xffcf9d, intensity: 1.7 },
-    exposure: 0.98, bloom: 0.16, bloomThreshold: 1.0,
-    warmth: 0.14, saturation: 1.06, vignette: 0.26,
+    sun: { color: 0xffd783, intensity: 4.4, pos: [6.6, 7.7, 0.3] },
+    hemi: { sky: 0x86d5f2, ground: 0x766c65, intensity: 0.3 },
+    north: { color: 0x70c7f0, intensity: 1.55 },
+    east: { color: 0xffa264, intensity: 1.75 },
+    exposure: 0.94, bloom: 0.12, bloomThreshold: 1.12,
+    warmth: 0.08, saturation: 1.19, vignette: 0.23,
     shadowTint: [0.93, 0.92, 1.05], highlightTint: [1.04, 1.0, 0.94],
     skyNorth: 'golden', skyEast: 'golden',
     ambientBoost: 0.0,

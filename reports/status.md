@@ -214,3 +214,8 @@
 - İncelemeler (ajan): Renk Laboratuvarı 71 (bir önemli hata, düzeltildi, yeniden incelemede), Güneş Kasabası 69.
 - Renk Laboratuvarı f814265 ilk kez yayınlandı (sürüm d5028f01). İnceleme 76/100, önemli hata yok. Birim 84/84 (yayınlanan sürüm, ayrı kopyada), paket ile canlı eş (1355 dosya). Paketteki ve canlıdaki oyunda altı bölümün ilk geçitleri betikle oynandı, hata yok. MEB sorusu yok; tablet, öğrenci, öğretmen ve ses denemesi yapılmadı.
 - Devre Mühendisi yeni üç bölüm d4461f0: inceleme 78/100 (Loş cadde 61); düzeltmeler sürüyor, yayınlanmadı.
+
+## 2026-12-28 — My Daily Adventure visual/input update
+- Changed game startup and intro branding to the existing ERA Academy logo, removed the five-pals toast/counter/glows/interactions, and brightened the bedroom with a more saturated teal/cobalt/coral/gold palette and stronger light separation.
+- Fixed desktop quiz selection by unlocking the cursor at the question stage and suppressing the pause overlay and canvas relock while answers are available. Added 10 teacher-prompt topics in two optional five-level sequences with 10 distinct repair candidates; no speech recording is required.
+- `node source/build.mjs`, `node qa/learning-mouse.mjs`, `node qa/learning-touch.mjs`, and `node qa/tablet-smoke.mjs` PASS in local Chromium emulation. Matched intro/room and question captures are saved under `games/grade-06/G06-04-01/qa/`; physical Galaxy Tab S9+ acceptance remains unverified. The 20 user-provided teacher-prompt level candidates are design-only and review-required: 0 playable/accepted levels, 0 teacher approvals, and 0/20 rights-verified MEB questions.

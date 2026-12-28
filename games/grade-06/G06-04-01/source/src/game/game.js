@@ -1,7 +1,7 @@
 // ============================================================================
 // Cozy Room — gameplay layer
-//   • five modelled plush pals hidden in the room (built from ctx.collectibleSpots)
-//   • sparkle ambience, pickup bursts, tiny idle animations
+//   • five modelled plush pals retained as room scenery
+//   • original room ambience and tiny idle animations
 //   • intro / pause / photo / completion flow, HUD wiring, procedural audio hookup
 // ============================================================================
 import * as THREE from 'three';
@@ -411,6 +411,7 @@ export function createGame(ctx) {
     glow.position.set(0, built.height * PLUSH_SCALE * 0.58, 0);
     glow.layers.set(1);
     glow.userData.noOutline = true;
+    glow.visible = false;
     group.add(glow);
 
     const name = spot.name || NAMES[type] || type;
@@ -433,57 +434,19 @@ export function createGame(ctx) {
     };
     group.name = `plush-${plush.id}`;
     group.traverse((o) => { if (o.isMesh) o.userData.plush = plush; });
-
-    plush.item = ctx.registerInteract(group, {
-      id: `plush_${plush.id}`,
-      label: `“${name}” · pick up`,
-      range: 2.8,
-      onUse: () => collect(plush)
-    });
+    // Academy adaptation keeps the pals as scenery; the unrelated five-pickup
+    // side quest and its interaction highlights are disabled.
     plushies.push(plush);
     return plush;
   }
 
   const spots = spotList();
-  state.total = spots.length;
+  state.total = 0;
   spots.forEach(buildPlushie);
 
-  /* --------------------------------------------------- orbiting sparkles */
+  /* ------------------------------------------------ collectible effects disabled */
   const ORBIT = [];
-  let sparklePoints = null;
-  {
-    const count = plushies.length * 4;
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    const c = new THREE.Color();
-    for (let i = 0; i < count; i++) {
-      const pl = plushies[Math.floor(i / 4)];
-      if (!pl) continue;
-      ORBIT.push({
-        plush: pl,
-        radius: 0.095 + Math.random() * 0.065,
-        speed: 0.5 + Math.random() * 0.8,
-        phase: Math.random() * Math.PI * 2,
-        y: 0.04 + Math.random() * 0.14,
-        wobble: 0.012 + Math.random() * 0.02
-      });
-      c.setHex(i % 3 === 0 ? 0xfff3d0 : pl.type === 'cloud' ? 0xe8f3ff : 0xffdfeb);
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const mat = new THREE.PointsMaterial({
-      size: 0.023, map: sparkTex, transparent: true, opacity: 0.95,
-      depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexColors: true, sizeAttenuation: true, toneMapped: false, alphaTest: 0.01
-    });
-    sparklePoints = new THREE.Points(geo, mat);
-    sparklePoints.frustumCulled = false;
-    sparklePoints.layers.set(1);
-    sparklePoints.userData.noOutline = true;
-    scene.add(sparklePoints);
-  }
+  const sparklePoints = null;
 
   /* ------------------------------------------------------- pickup burst */
   function spawnBurst(worldPos, colorHex) {
@@ -628,7 +591,6 @@ export function createGame(ctx) {
     hideBoot();
     refreshMood();
     if (lock) requestLock();
-    setTimeout(() => ui.toast('Five little pals are hiding nearby ✨', 3600), 700);
   }
 
   function resumeGame() {
@@ -677,6 +639,7 @@ export function createGame(ctx) {
       ui.hideLockHint();
       return;
     }
+    if (ctx.lessonAnswerOpen) return;
     if (state.started && !state.celebrating) ui.showPause();
   };
   ctx.onMoodChange = (name) => {
@@ -690,7 +653,7 @@ export function createGame(ctx) {
     if (e.repeat) return;
     if (e.code === 'KeyM') { toggleMute(); return; }
     if (e.code === 'Escape' && state.started && !document.pointerLockElement) {
-      if (ui.completeOpen) return;
+      if (ui.completeOpen || ctx.lessonAnswerOpen) return;
       if (ui.pauseOpen) resumeGame();
       else ui.showPause();
     }
@@ -795,9 +758,11 @@ export function createGame(ctx) {
       p.look += (lookTarget - p.look) * Math.min(1, dt * 2.6);
       p.group.rotation.y = p.baseRot + Math.sin(t * 0.55 + p.phase) * 0.06 + p.look;
       const near = dist < 2.1 ? 0.15 : 0;
-      p.glow.material.opacity = p.glowBase + near + Math.sin(t * 1.8 + p.phase) * 0.045;
-      const gs = p.glowScale + Math.sin(t * 1.8 + p.phase) * 0.012 + near * 0.08;
-      p.glow.scale.set(gs, gs, 1);
+      if (p.glow.visible) {
+        p.glow.material.opacity = p.glowBase + near + Math.sin(t * 1.8 + p.phase) * 0.045;
+        const gs = p.glowScale + Math.sin(t * 1.8 + p.phase) * 0.012 + near * 0.08;
+        p.glow.scale.set(gs, gs, 1);
+      }
     }
 
     // orbiting sparkles
