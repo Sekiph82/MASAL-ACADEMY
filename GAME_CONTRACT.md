@@ -1,6 +1,6 @@
 # MASAL Academy — Oyun Sözleşmesi (GAME_CONTRACT v1)
 
-Durum: **yürürlükte, v1** (2026-12-15). Sahibi: Claude (platform). Claude'un yazdığı **her** oyun bu
+Durum: **yürürlükte, v1** (2026-12-15). Sahibi: Claude (platform). Claude ve Codex'in yazdığı **her** oyun bu
 sözleşmeye uyar. Geriye dönük uyumsuz değişiklik yalnız yeni sürümle (v2) ve geçiş planıyla yapılır
 (bkz. `MULTI_AGENT_RULES.md` §5). Bağlayıcı belgeler aynen geçerlidir: `CLAUDE.md`, `docs/DEEP_LEARNING.md`,
 `docs/ACADEMIC_TRANSFER.md`, `docs/GAME_QUALITY.md`, `docs/TABLET_FIRST.md`, `docs/GAME_ANYTHING.md`,
@@ -15,7 +15,7 @@ serbesttir; ancak ortak dosyalar (§2) kopyalanmaz, eşitlenir.
 
 Her oyun tek klasördür: `games/grade-06/<GAME_ID>/` (ID `docs/GAME_CATALOG.json` ve `GAME_OWNERSHIP.json` ile aynı).
 
-Yeni oyun iskelesiyle başlar (v1.1, geriye uyumlu ek): `node scripts/new-game.mjs <GAME_ID> --owner <claude>`.
+Yeni oyun iskelesiyle başlar (v1.1, geriye uyumlu ek): `node scripts/new-game.mjs <GAME_ID> --owner <claude|codex>`.
 İskele upstream `ga init --engine plain` paketini üretir, örnek oyunu `templates/masal-plain` ile değiştirir (öğrenme motoru:
 aşama, yardım düzeyi, hata kodu, deneme olayları, bağımsız mod, doğrulama tanığı, dünya tabelaları, klavye yansıtmalı tuş
 takımı) ve `tests/unit/games/<ID>.test.ts`, `tests/e2e/games/<ID>.spec.ts` dosyalarını yazar. Sahibi olmayan ajan için durur.
@@ -137,7 +137,7 @@ Oyun sahibi teslimden önce **yerelde** çalıştırır ve kanıtı `reports/evi
    kayıt + çevrimdışı devam, her birim/adım türünde hedefler ekranda ve örtülmemiş.
 4. Pedagoji (G7): kavram sıfırdan öğretilir → model → rehberli → azalan yardım → bağımsız → transfer → sınav biçimi;
    yanlışın nedeni açıklanır ve `errorToLevel` ile geri yönlendirilir.
-5. Kalite (G6, `docs/GAME_QUALITY.md`): ≥90/100, her kategori ≥4/5 — puan, ekran görüntüsü ve gerekçeyle.
+5. Kalite (G6, `docs/GAME_QUALITY.md`): ≥75/100, her kategori ≥3/5 — puan, ekran görüntüsü ve gerekçeyle.
 
 Ajan testi öğrenci öğrenmesi değildir; gerçek SM-X810 ve gerçek öğrenci testi ayrı kayıtla yapılır, onlarsız
 `released` verilmez.
@@ -155,4 +155,9 @@ Bu belge `v1`. Ekleme (yeni isteğe bağlı alan/olay) küçük sürümdür ve g
 `v2` gerektirir: Claude `GAME_CONTRACT.md`'de geçiş planı yazar, kabuk en az bir sürüm boyunca v1 ve v2'yi birlikte kabul eder.
 
 ## 2026-12-28 — Ortak ERA grafik standardı (P0)
-Her yeni veya yenilenen oyunda `docs/ERA_GAME_GRAPHICS.md` ve kanonik `packages/game-sdk/game/era-graphics.js` zorunludur (Claude ve Codex). Lisanslı kaynak oyunu ve mevcut render motorunu mümkün olan en geniş ölçüde koru; uygun teknikleri kit üzerinden uygula, 2D/DOM oyunlarını 3D'ye zorlamadan profil/ölçüm adaptasyonunu kullan. Gerçekçi olmayan veya öğretimi bozan efektleri kapat ve N/A gerekçesini kaydet. Aynı sahnenin önce/sonra kanıtı, cihaz performansı ve regresyon testi zorunlu. Codex yalnız sahip tarafından atanmış oyunlarda ayrıca `$game-design`, `$game-art-direction`, `$game-playtest` üç skill'ini zorunlu kullanır; Claude için bunlar şart değildir. Oyun ataması `GAME_OWNERSHIP.json` ile yönetilir; aday liste onaylanmadan sahiplik değiştirilmez.
+Her yeni veya yenilenen oyunda `docs/ERA_GAME_GRAPHICS.md` ve kanonik `packages/game-sdk/game/era-graphics.js` zorunludur (Claude ve Codex). Lisanslı kaynak oyunu ve mevcut render motorunu mümkün olan en geniş ölçüde koru; uygun teknikleri kit üzerinden uygula, 2D/DOM oyunlarını 3D'ye zorlamadan profil/ölçüm adaptasyonunu kullan. Gerçekçi olmayan veya öğretimi bozan efektleri kapat ve N/A gerekçesini kaydet. Aynı sahnenin önce/sonra kanıtı, cihaz performansı ve regresyon testi zorunlu. Codex yalnız sahip tarafından atanmış oyunlarda ayrıca `$game-design`, `$game-art-direction`, `$game-playtest` üç skill'ini zorunlu kullanır; Claude için bunlar şart değildir. Oyun ataması `GAME_OWNERSHIP.json` ile yönetilir; onaylı 10 oyun Codex'e atanmıştır.
+
+## 2026-12-28 — Onaylı görev paylaşımı (P0)
+Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
+
+Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.

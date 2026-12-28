@@ -1,15 +1,16 @@
 {
-  "version": 2,
-  "updated": "2026-12-15",
-  "source": "Kullanıcı görev ataması (2026-12-15) + docs/GAME_CATALOG.json",
+  "version": 3,
+  "updated": "2026-12-28",
+  "source": "Sahip onayı 2026-12-28; 67 Başlanmadı oyunundan seçilen 10 oyun",
   "rules": [
-    "Tüm oyunların tek sahibi Claude Code'dur.",
+    "140 Claude, 10 Codex; oyun başına tek sahip. Ortak platform Claude.",
     "Her oyun kendi oyun isimli branch'inde geliştirilir; main ortak entegrasyon dalıdır.",
     "Takım Menajeri adlı iki ayrı oyun ders konusu ile ayrılır.",
     "Mevcut oyun ID ve dosya yolları korunur."
   ],
   "counts": {
-    "claude": 150
+    "claude": 140,
+    "codex": 10
   },
   "games": [
     {
@@ -293,12 +294,17 @@
       "game_id": "G06-02-02",
       "name": "Gölge Avcısı",
       "subject": "FEN",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Güneş tutulması",
       "level_count": 25,
       "branch": "golge-avcisi",
       "path": "games/grade-06/G06-02-02/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-02-03",
@@ -381,12 +387,17 @@
       "game_id": "G06-02-10",
       "name": "Beyin Komuta Merkezi",
       "subject": "FEN",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Sinir sistemi",
       "level_count": 23,
       "branch": "beyin-komuta-merkezi",
       "path": "games/grade-06/G06-02-10/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-02-11",
@@ -623,12 +634,17 @@
       "game_id": "G06-03-08",
       "name": "Görev Planlayıcısı",
       "subject": "TUR",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Amaç-sonuç",
       "level_count": 21,
       "branch": "gorev-planlayicisi",
       "path": "games/grade-06/G06-03-08/",
-      "curriculumScope": "PARTIAL"
+      "curriculumScope": "PARTIAL",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-03-09",
@@ -755,25 +771,35 @@
       "game_id": "G06-03-20",
       "name": "Hikâye Stüdyosu",
       "subject": "TUR",
-      "owner": "claude",
+      "owner": "codex",
       "assignedAs": "Masal'ın Hikâye Stüdyosu",
       "note": "Görev metnindeki ad katalogdan farklı; ders ve konu eşleşmesiyle bağlandı.",
       "topic": "Yazma",
       "level_count": 25,
       "branch": "hikaye-studyosu",
       "path": "games/grade-06/G06-03-20/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-01",
       "name": "My Daily Adventure",
       "subject": "ING",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Günlük yaşam",
       "level_count": 21,
       "branch": "my-daily-adventure",
       "path": "games/grade-06/G06-04-01/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-02",
@@ -856,12 +882,17 @@
       "game_id": "G06-04-09",
       "name": "Career Town",
       "subject": "ING",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Meslekler",
       "level_count": 21,
       "branch": "career-town",
       "path": "games/grade-06/G06-04-09/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-10",
@@ -878,12 +909,17 @@
       "game_id": "G06-04-11",
       "name": "Time Machine",
       "subject": "ING",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Geçmiş zaman",
       "level_count": 21,
       "branch": "time-machine",
       "path": "games/grade-06/G06-04-11/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-12",
@@ -922,12 +958,17 @@
       "game_id": "G06-04-15",
       "name": "Shopping Challenge",
       "subject": "ING",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Alışveriş",
       "level_count": 21,
       "branch": "shopping-challenge",
       "path": "games/grade-06/G06-04-15/",
-      "curriculumScope": "OUT"
+      "curriculumScope": "OUT",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-16",
@@ -966,12 +1007,17 @@
       "game_id": "G06-04-19",
       "name": "English Traveller",
       "subject": "ING",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Konuşma",
       "level_count": 21,
       "branch": "english-traveller",
       "path": "games/grade-06/G06-04-19/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-04-20",
@@ -1597,12 +1643,17 @@
       "game_id": "G06-10-02",
       "name": "Basketbol Koçu",
       "subject": "BED",
-      "owner": "claude",
+      "owner": "codex",
       "topic": "Basketbol",
       "level_count": 21,
       "branch": "basketbol-kocu",
       "path": "games/grade-06/G06-10-02/",
-      "curriculumScope": "IN"
+      "curriculumScope": "IN",
+      "production_target": {
+        "original_playable_levels_min": 150,
+        "original_playable_levels_max": 180,
+        "meb_questions_target": 20
+      }
     },
     {
       "game_id": "G06-10-03",

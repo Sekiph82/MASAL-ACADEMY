@@ -1,8 +1,8 @@
 # PROGRESS
 
-Aktif GOAL: GOAL.md (AKTİF, tek geliştirici). Son güncelleme: 2026-12-15.
+Aktif GOAL: GOAL.md (AKTİF, iki ajan). Son güncelleme: 2026-12-15.
 
-Sahiplik: 150 oyun Claude (GAME_OWNERSHIP.json). Kapsam: 78 IN, 45 PARTIAL, 24 OUT, 3 N/A.
+Sahiplik (2026-12-28): 140 Claude + 10 Codex (GAME_OWNERSHIP.json). Kapsam: 78 IN, 45 PARTIAL, 24 OUT, 3 N/A.
 
 ## Gerçek sayımlar (tahmin değil)
 | Ölçü | Değer |
@@ -30,3 +30,8 @@ Sahiplik: 150 oyun Claude (GAME_OWNERSHIP.json). Kapsam: 78 IN, 45 PARTIAL, 24 O
 - Gerçek SM-X810 cihazı ve öğrenci pilotu: kullanıcı katılımı gerekir.
 - 2026-2027 haftalık ders çizelgesi: resmi uç nokta erişim yetkisi istiyor.
 - `ga verify` model-host incelemeleri: harici model çağrısı → owner approval.
+
+## 2026-12-28 — Onaylı görev paylaşımı (P0)
+Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
+
+Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.

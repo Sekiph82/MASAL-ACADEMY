@@ -1,10 +1,10 @@
 # tasks.md
 
-Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; tek geliştirici: MULTI_AGENT_RULES.md, GAME_CONTRACT.md, GAME_OWNERSHIP.json, tasks-claude.md (oyun görevleri GM-<ID>, kapsam kararları RS-<ID>; tasks.md'yi yalnız Claude yazar); checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; iki ajan: MULTI_AGENT_RULES.md, GAME_CONTRACT.md, GAME_OWNERSHIP.json, tasks-claude.md (oyun görevleri GM-<ID>, kapsam kararları RS-<ID>; tasks.md'yi yalnız Claude yazar); checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
 
-## M00 — Tek geliştirici koordinasyonu
+## M00 — İki ajan koordinasyonu
 
-- [ ] **MA-T01** | in_progress | Tek geliştirici geçişi ve oyun isimli dallar | Kabul: 150 oyun dalı, tek sahip, eski dalların güvenli temizliği ve yerel test. | Kanıt: GAME_OWNERSHIP.json; dal envanteri.
+- [ ] **MA-T01** | in_progress | İki ajan geçişi ve oyun isimli dallar | Kabul: 150 oyun dalı, tek sahip, eski dalların güvenli temizliği ve yerel test. | Kanıt: GAME_OWNERSHIP.json; dal envanteri.
 - [ ] **MA-T02** | todo | Oyun teslimatlarını test et ve main'e entegre et (sürekli). | Kanıt: —
 - [x] **MA-T03** | done | Ortak oyun iskelesi scripts/new-game.mjs + templates/masal-plain | Kabul: iskele ortak testleri ve ga validate launch/render geçer. | Kanıt: tests/unit/scaffold.test.ts 3/3 (sahiplik koruması, yer tutucu yok, örnek oyun doğru yolla biter, üzerine yazmaz); G06-02-04 ham iskelesi ga validate 7/7 PASS (determinism N/A), Playwright sm-x810-landscape/portrait 4/4 PASS; GAME_CONTRACT v1.1 §1
 
@@ -202,4 +202,9 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - M09-T08 (owner approval): Mario → G06-01-04 Asal Gezegen ilk dilimi; ardından Karanlık Şehir, Kelime Eşleştirme, Kelime Fabrikası, Buz Krallığı.
 
 ## 2026-12-28 — Ortak ERA grafik standardı (P0)
-Her yeni veya yenilenen oyunda `docs/ERA_GAME_GRAPHICS.md` ve kanonik `packages/game-sdk/game/era-graphics.js` zorunludur (Claude ve Codex). Lisanslı kaynak oyunu ve mevcut render motorunu mümkün olan en geniş ölçüde koru; uygun teknikleri kit üzerinden uygula, 2D/DOM oyunlarını 3D'ye zorlamadan profil/ölçüm adaptasyonunu kullan. Gerçekçi olmayan veya öğretimi bozan efektleri kapat ve N/A gerekçesini kaydet. Aynı sahnenin önce/sonra kanıtı, cihaz performansı ve regresyon testi zorunlu. Codex yalnız sahip tarafından atanmış oyunlarda ayrıca `$game-design`, `$game-art-direction`, `$game-playtest` üç skill'ini zorunlu kullanır; Claude için bunlar şart değildir. Oyun ataması `GAME_OWNERSHIP.json` ile yönetilir; aday liste onaylanmadan sahiplik değiştirilmez.
+Her yeni veya yenilenen oyunda `docs/ERA_GAME_GRAPHICS.md` ve kanonik `packages/game-sdk/game/era-graphics.js` zorunludur (Claude ve Codex). Lisanslı kaynak oyunu ve mevcut render motorunu mümkün olan en geniş ölçüde koru; uygun teknikleri kit üzerinden uygula, 2D/DOM oyunlarını 3D'ye zorlamadan profil/ölçüm adaptasyonunu kullan. Gerçekçi olmayan veya öğretimi bozan efektleri kapat ve N/A gerekçesini kaydet. Aynı sahnenin önce/sonra kanıtı, cihaz performansı ve regresyon testi zorunlu. Codex yalnız sahip tarafından atanmış oyunlarda ayrıca `$game-design`, `$game-art-direction`, `$game-playtest` üç skill'ini zorunlu kullanır; Claude için bunlar şart değildir. Oyun ataması `GAME_OWNERSHIP.json` ile yönetilir; onaylı 10 oyun Codex'e atanmıştır.
+
+## 2026-12-28 — Onaylı görev paylaşımı (P0)
+Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
+
+Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
