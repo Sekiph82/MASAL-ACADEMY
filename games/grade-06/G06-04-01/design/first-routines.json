@@ -1,0 +1,59 @@
+{
+  "game_id": "G06-04-01",
+  "status": "plan_unimplemented",
+  "note": "Özgün görev taslaklarıdır; uygulanmış veya tamamlanmış seviye ya da MEB sorusu değildir. Tema bağlantısı genel içerik dayanağıdır; kazanım, uygulama ve değerlendirme doğrulaması ayrıca gerekir.",
+  "tasks": [
+    {
+      "id": "G06-04-01-R01",
+      "status": "plan_unimplemented",
+      "scene_basis": "furniture.js içindeki yatak; yataktan kalkma etkileşimi öneridir, mevcut olduğu doğrulanmadı.",
+      "proposed_action": "Sabah sahnesindeki yatağa bağlı eylem kartlarından kalkmayı seç ve cümleyi oluştur.",
+      "guide_tr": "Bir alışkanlığı anlatırken I ile fiilin yalın hâlini kullanırız. Örnek: I get up in the morning. Şimdi sabah yapılan eylemi seç.",
+      "english_target_example": "I get up in the morning.",
+      "independent_transfer": "Yeni bağlam: Bir öğrenci akşam kitap okuyor. İpucu olmadan bu alışkanlığı İngilizce anlat.",
+      "answer_or_rubric": "Transfer örneği: I read a book in the evening. Özne I, uygun eylem read ve akşam ifadesi bulunmalı; eş anlamlı doğru ifadeler kabul edilir.",
+      "error_code": "ROUTINE_ACTION_TIME_MISMATCH",
+      "error_feedback_tr": "Seçtiğin eylem veya zaman verilen durumla uyuşmuyor. Önce kimin ne zaman ne yaptığını belirle.",
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753"
+    },
+    {
+      "id": "G06-04-01-R02",
+      "status": "plan_unimplemented",
+      "scene_basis": "decor.js içindeki masa lambası; mevcut deskLamp etkileşimi ışığı değiştirir, aşağıdaki dil görevi öneridir.",
+      "proposed_action": "Ders çalışmaya hazırlık bağlamında lambayı aç; ardından verilen eylemleri önce ve sonra ilişkisine göre sırala.",
+      "guide_tr": "First ilk adımı, then sonraki adımı anlatır. Örnek: First, I turn on the lamp. Then, I study.",
+      "english_target_example": "First, I turn on the lamp. Then, I study.",
+      "independent_transfer": "Yeni bağlam: Önce çantanı hazırla, sonra okula git. İki adımı ipucu olmadan İngilizce sırala.",
+      "answer_or_rubric": "First, I pack my bag. Then, I go to school. Önce çanta hazırlığı, sonra okula gitme açıkça belirtilmeli; doğru eşdeğer ifadeler kabul edilir.",
+      "error_code": "ROUTINE_SEQUENCE_REVERSED",
+      "error_feedback_tr": "Adımlar verilen sırada değil. First ile ilk yapılanı, then ile sonrakini göster.",
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753"
+    },
+    {
+      "id": "G06-04-01-R03",
+      "status": "plan_unimplemented",
+      "scene_basis": "furniture.js içindeki masa ve world/kit.js ile oluşturulan kitaplar; kitap okuma etkileşimi öneridir, mevcut olduğu doğrulanmadı.",
+      "proposed_action": "Masadaki çalışma bağlamında örnek haftalık çizelgeyi yorumla ve okuma sıklığını ifade et.",
+      "guide_tr": "Every day her gün demektir. Bir etkinlik yalnız pazartesi yapılıyorsa every day yerine on Mondays kullanılabilir.",
+      "english_target_example": "I read on Mondays.",
+      "independent_transfer": "Yeni çizelgede öğrenci her gün İngilizce çalışıyor. Çizelgeye bakarak alışkanlığı İngilizce yaz.",
+      "answer_or_rubric": "I study English every day. Eylem İngilizce çalışmak ve sıklık her gün olarak belirtilmeli; doğru eşdeğer ifadeler kabul edilir.",
+      "error_code": "ROUTINE_FREQUENCY_MISMATCH",
+      "error_feedback_tr": "Sıklık ifaden çizelgeyle uyuşmuyor. İşaretli günleri sayıp her gün mü yoksa belirli bir gün mü olduğuna bak.",
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753"
+    },
+    {
+      "id": "G06-04-01-R04",
+      "status": "plan_unimplemented",
+      "scene_basis": "furniture.js içindeki masa ve sandalye; çalışma eylemi ve diyalog etkileşimi öneridir, mevcut olduğu doğrulanmadı.",
+      "proposed_action": "Masa başında sunulan örnek okul rutini hakkında soruyu ve uygun cevabı eşleştir.",
+      "guide_tr": "When do you study? 'Ne zaman çalışırsın?' diye sorar. Zaman içeren kısa bir cevap verebilirsin: I study after school.",
+      "english_target_example": "When do you study? I study after school.",
+      "independent_transfer": "Yeni bağlam: Bir arkadaşın her sabah okula gider. Ne zaman okula gittiğini sor ve verilen bilgiye göre cevapla.",
+      "answer_or_rubric": "Örnek: When do you go to school? I go to school in the morning. Soru zaman istemeli; cevap okula gitmeyi ve sabahı ifade etmeli.",
+      "error_code": "ROUTINE_QUESTION_ANSWER_MISMATCH",
+      "error_feedback_tr": "Soru ile cevap aynı eylem ve zamanı anlatmalı. When sorusuna verilen bağlamdaki zamanı kullanarak cevap ver.",
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752"
+    }
+  ]
+}
