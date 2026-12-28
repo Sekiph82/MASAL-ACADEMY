@@ -18,22 +18,22 @@ try {
   await page.waitForSelector('[data-action="start"]', {visible: true});
   await (await page.$('[data-action="start"]')).tap();
   await page.waitForFunction(() => window.__ctx.game.state.started && !document.querySelector('.lesson-panel').hidden);
-  await page.waitForSelector('[data-ga-action="use-light-switch"]', {visible: true});
+  await page.waitForSelector('[data-ga-action="use-desk-lamp"]', {visible: true});
   const before = await page.evaluate(() => ({
     stage: window.__GA__.state().stage,
     legal: window.__GA__.legalActions().map(action => action.id),
     target: document.querySelector('.prompt')?.innerText,
     camera: {position: window.__ctx.controls.state.pos.toArray(), yaw:window.__ctx.controls.state.yaw, pitch:window.__ctx.controls.state.pitch},
-    switch: window.__ctx.interactables.find(item => item.id === 'ceilingSwitch')?.object.getWorldPosition(new window.__ctx.THREE.Vector3()).toArray(),
+    lamp: window.__ctx.interactables.find(item => item.id === 'bedLamp')?.object.getWorldPosition(new window.__ctx.THREE.Vector3()).toArray(),
     box: (() => { const r = document.querySelector('.lesson-choice')?.getBoundingClientRect(); return r && {width:r.width,height:r.height}; })()
   }));
-  assert.equal(before.stage, 'find-switch');
-  assert.ok(before.legal.includes('use-light-switch'));
+  assert.equal(before.stage, 'find-lamp');
+  assert.ok(before.legal.includes('use-desk-lamp'));
   assert.ok(before.box?.width >= 48 && before.box?.height >= 48);
-  await page.waitForFunction(() => document.querySelector('.prompt')?.innerText.includes('Ceiling light'), {timeout:5000});
+  await page.waitForFunction(() => document.querySelector('.prompt')?.innerText.includes('Bedside lamp'), {timeout:5000});
   console.log('before-action', JSON.stringify(before));
-  await (await page.$('[data-ga-action="use-light-switch"]')).tap();
-  await page.waitForFunction(() => window.__GA__.state().stage === 'name-switch', {timeout: 5000});
+  await (await page.$('[data-touch-action="use"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 5000});
   const after = await page.evaluate(() => window.__GA__.state().stage);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({pass:true, before, after, errors}));

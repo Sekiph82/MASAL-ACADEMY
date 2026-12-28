@@ -2,23 +2,24 @@
   "id": "G06-04-01",
   "subjectId": "ING",
   "title": "My Daily Adventure",
-  "topic": "Room exploration and light-switch vocabulary (manual review prototype)",
+  "topic": "School Life: connect familiar school knowledge to visual clues before listening",
   "entry": "games/G06-04-01/game/index.html",
   "status": "in_development",
-  "curriculumStatus": "unverified",
-  "curriculumNote": "One guided room interaction is implemented for manual prototype review. It is not mapped to an accepted MEB outcome, is not a complete game, and has no rights-verified MEB questions.",
-  "outcomeIds": [],
+  "curriculumStatus": "draft_mapped_review_required",
+  "curriculumNote": "L001 is an in-development model-stage prototype mapped to ENG.6.1.L1.a/b. The mapping and task still require expert review; it is not an accepted level or independent mastery evidence.",
+  "outcomeIds": ["G6-ING-1"],
   "levels": [
     {
-      "levelId": "G06-04-01-L01",
-      "title": "Find and name the light switch",
+      "levelId": "G06-04-01-L001",
+      "title": "Connect school clues",
       "phase": "model",
-      "outcomeIds": [],
-      "errorCodes": ["E_LIGHT_SWITCH_WINDOW"]
+      "outcomeIds": ["G6-ING-1"],
+      "errorCodes": ["E_SCHOOL_EVENT_CONTEXT", "E_SCHOOL_EVENT_EVIDENCE"]
     }
   ],
   "errorToLevel": {
-    "E_LIGHT_SWITCH_WINDOW": "G06-04-01-L01"
+    "E_SCHOOL_EVENT_CONTEXT": "G06-04-01-L001",
+    "E_SCHOOL_EVENT_EVIDENCE": "G06-04-01-L001"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",

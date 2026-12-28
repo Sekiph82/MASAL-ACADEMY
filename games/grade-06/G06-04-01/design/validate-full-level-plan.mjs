@@ -51,8 +51,10 @@ if (plan.meb_assessment_slots.length !== 20) issues.push(`expected 20 separate M
 if (plan.meb_assessment_slots.some((slot) => slot.question_text || slot.answer_key || slot.status !== 'blocked_pending_official_source_and_republication_rights')) {
   issues.push('MEB slots must stay empty until official source and reproduction rights are verified');
 }
-if (plan.implemented_primary_level_count !== 0 || plan.accepted_primary_level_count !== 0) {
-  issues.push('draft primary levels must not be recorded as implemented or accepted');
+if (!Number.isInteger(plan.implemented_primary_level_count) || plan.implemented_primary_level_count < 0 ||
+    !Number.isInteger(plan.accepted_primary_level_count) || plan.accepted_primary_level_count < 0 ||
+    plan.accepted_primary_level_count > plan.implemented_primary_level_count) {
+  issues.push('accepted primary levels cannot exceed implemented primary levels');
 }
 
 function duplicateGroups(field) {

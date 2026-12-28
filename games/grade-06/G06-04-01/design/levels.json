@@ -2,30 +2,30 @@
   "version": 1,
   "beats": [
     {
-      "id": "G06-04-01-L01",
+      "id": "G06-04-01-L001",
       "kind": "teach",
       "intendedDifficulty": 1,
       "rules": ["K1:follow"],
-      "newConcepts": ["room exploration", "light switch"],
-      "goal": "Ekrandaki hedefi gör ve ışığı değiştiren nesneyle etkileş.",
-      "minutes": 1
+      "newConcepts": ["school-life clues", "connect prior knowledge"],
+      "goal": "Masa lambasını yak, örnek kartı incele ve okul etkinliği ipuçlarını eşleştirmeye hazırlan.",
+      "minutes": 2
     },
     {
-      "id": "G06-04-01-L01",
+      "id": "G06-04-01-L001",
       "kind": "practise",
       "intendedDifficulty": 2,
       "rules": ["K1:follow", "K1:violate"],
       "newConcepts": [],
-      "goal": "Işık anahtarı ile pencere sözcüklerini eşleştir; yanlış seçimde anlam ipucunu kullan.",
+      "goal": "Bayrak ve birlikte bekleyen öğrencileri okul toplantısı, kütüphane ya da öğün bağlamıyla ilişkilendir; seçim nedenini görsel kanıta bağla.",
       "minutes": 1
     },
     {
-      "id": "G06-04-01-L01",
+      "id": "G06-04-01-L001",
       "kind": "climax",
       "intendedDifficulty": 2,
       "rules": ["K1:follow"],
       "newConcepts": [],
-      "goal": "Işığın değiştiğini gözlemle ve doğru nesne adıyla örnek cümleyi doğrula.",
+      "goal": "İki görsel ipucunu önceki okul bilgisiyle eşleştir; bu model aşaması bağımsız ustalık vermez.",
       "minutes": 1
     }
   ]

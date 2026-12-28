@@ -62,10 +62,27 @@ function suffixesForStage(components, index) {
 function numbered(id) { return `G06-04-01-L${String(id).padStart(3, '0')}`; }
 function makeBaseLevel(outcome, stage, index, id) {
   const key = short(outcome.official_code);
-  const [focus, actionCore] = descriptors[key];
+  const [focus, defaultActionCore] = descriptors[key];
   const theme = themes[outcome.theme];
   const outcomeIndex = registry.outcomes.findIndex((row) => row.official_code === outcome.official_code);
-  const example = theme.examples[(outcomeIndex * 2 + index) % theme.examples.length];
+  const example = key === 'L1' && outcome.theme === 'School Life'
+    ? ['school assembly', 'class leader', 'visitor guide'][index]
+    : theme.examples[(outcomeIndex * 2 + index) % theme.examples.length];
+  const schoolListeningPrep = key === 'L1' && outcome.theme === 'School Life';
+  const classroomListeningPrep = key === 'L1' && outcome.theme === 'Classroom Life';
+  const actionCore = schoolListeningPrep
+    ? [
+        'recall familiar school-life knowledge silently and connect one known idea to a picture clue without translating it',
+        'use the recognised relationship between two visual clues to make an initial prediction about the school announcement',
+        'use several surrounding audio/visual clues to make a detailed prediction in a new school context before the content begins',
+      ][index]
+    : classroomListeningPrep
+      ? [
+          'silently connect the teacher gesture, seating arrangement and familiar classroom objects to one likely lesson activity',
+          'use a timetable icon and desk arrangement to place an initial prediction token for the upcoming pair or group task',
+          'combine board, material and seating clues to predict a new classroom task and mark the two clues that support the decision',
+        ][index]
+    : defaultActionCore;
   const components = suffixesForStage(outcome.process_components, index);
   const levelId = numbered(id);
   const curriculum = curriculumByCode.get(outcome.official_code);
@@ -74,7 +91,19 @@ function makeBaseLevel(outcome, stage, index, id) {
   const skill = `${focus}: use ${example} evidence in ${theme.scene}, then distinguish the same idea in a fresh fictional context.`;
   const sceneVariant = `${theme.scene}; task focus: ${example}`;
   const mechanic = `${stage.mode}: ${stage.verb} a ${example} evidence path in ${sceneVariant}; ${actionCore}. The world state visibly changes only after the learner supplies the relevant clue or language choice.`;
-  const studentAction = key === 'P1'
+  const studentAction = schoolListeningPrep
+    ? [
+        'After the book-and-shelf worked example, match the flag-and-gathered-students card to school assembly and select the two visual clues that support the match; do not speak or translate.',
+        'Inspect a new school-arrival picture and notice, connect two familiar clues, then place an initial prediction token for what the announcement may concern.',
+        'With hints hidden, inspect a different school visitor scene and its audiovisual cues, choose a detailed prediction and select the surrounding clues that support it.',
+      ][index]
+    : classroomListeningPrep
+      ? [
+          'Study a teacher pointing to paired desks beside open notebooks; choose the pair warm-up activity and tap both the gesture and seating clues that support it.',
+          'Inspect a fresh timetable icon beside a rearranged desk map; place a first prediction token on pair task or group activity before revealing the instruction card.',
+          'With hints hidden, inspect a new board, material tray and table layout; predict the class activity and mark two supporting clues before the lesson card appears.',
+        ][index]
+    : key === 'P1'
     ? index === 0
       ? `In the ${example} scene, listen to an original model, point to the positive/negative contour clue, then repeat its target phrase to a teacher or partner without any recording.`
       : index === 1
@@ -85,7 +114,11 @@ function makeBaseLevel(outcome, stage, index, id) {
       : index === 1
         ? `Use the worked ${example} example, then ${actionCore}; complete each required choice or arrangement yourself and point to the clue supporting it.`
         : `With help hidden, solve an unseen ${example} situation in another part of the school day; ${actionCore} and explain the clue used.`;
-  const rubric = key.startsWith('P')
+  const rubric = schoolListeningPrep && index === 0
+    ? 'Pass when the learner connects a familiar school-life idea to the matching picture clue without translating or speaking, then uses a second clue pair to justify the selected context. This demonstrates process components a/b only; the activity does not claim independent mastery.'
+    : classroomListeningPrep && index === 0
+      ? 'Pass when the learner predicts the pair warm-up from the teacher gesture and paired seating clues, then identifies both clues without speaking or translating. This is a guided model-stage task and does not claim independent mastery.'
+    : key.startsWith('P')
     ? 'Pass when the selected intonation pattern matches the original model and a new context, and an in-person teacher/partner rubric confirms the learner repeated and used the target phrase understandably. The app records choices only, never audio; a non-voice accommodation is practice evidence and does not claim oral mastery.'
     : key.startsWith('S')
       ? 'Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.'
@@ -110,7 +143,11 @@ function makeBaseLevel(outcome, stage, index, id) {
       repair_action: `Show a new contrasting ${example} clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to ${levelId}.`,
       retry_rule: 'A repaired response does not award independent mastery; the learner later completes a separate unseen task.',
     },
-    independent_application: `Without a model, solve a new ${example} situation in a different ${outcome.theme.toLowerCase()} location; use new evidence to ${actionCore}. The learner must make the world decision and give one evidence-based reason.`,
+    independent_application: schoolListeningPrep
+      ? `Without a model, inspect an unseen ${example} situation in a new school area; use the event picture and two surrounding clues to make and justify a prediction without speaking or translating.`
+      : classroomListeningPrep
+        ? `Without a model, inspect a fresh ${example} classroom layout; use its objects, gestures and seating evidence to predict the activity and justify the choice with two clues.`
+        : `Without a model, solve a new ${example} situation in a different ${outcome.theme.toLowerCase()} location; use new evidence to ${actionCore}. The learner must make the world decision and give one evidence-based reason.`,
     difficulty: `${stage.difficulty}/5 proposed; language and age review required`,
     official_source: outcome.official_theme_url,
     official_outcome_description: curriculum.description,
@@ -278,10 +315,10 @@ const plan = {
   game_id: 'G06-04-01',
   title: 'My Daily Adventure',
   school_year: '2026-2027',
-  status: 'full_draft_plan_review_required_not_implemented',
+  status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 0,
+  implemented_primary_level_count: 1,
   accepted_primary_level_count: 0,
   teacher_approved_count: 0,
   student_validated_count: 0,
@@ -292,7 +329,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'The first playable light-switch prototype is not counted as an accepted curriculum level because its outcome mapping is unverified and the home-room object is outside the official target vocabulary list.',
+    'L001 has a model-stage playable implementation connected to a real scene lamp and a two-step visual-clue task; implementation count is 1 and accepted count is 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',

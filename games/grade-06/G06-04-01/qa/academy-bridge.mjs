@@ -54,12 +54,12 @@ try {
   await new Promise(resolve => setTimeout(resolve, 300));
   const initState = await frame.evaluate(() => ({muted: window.__ctx.game.audio.isMuted, events: window.__GA__.state(), bridge: window.MasalBridge.embedded}));
   assert.equal(initState.muted, true, `host init mute applied: ${JSON.stringify(initState)}`);
-  assert.equal(await frame.evaluate(() => window.__GA__.state().stage), 'find-switch');
-  await frame.evaluate(() => window.__GA__.step('use-light-switch'));
+  assert.equal(await frame.evaluate(() => window.__GA__.state().stage), 'find-lamp');
+  await frame.evaluate(() => window.__GA__.step('use-desk-lamp'));
   await page.waitForFunction(() => window.events.some(message => message.type === 'save'), {timeout: 10000});
   const firstEvents = await page.evaluate(() => window.events.map(message => message.type));
   const savedSnapshot = await page.evaluate(() => window.events.find(message => message.type === 'save').payload.snapshot);
-  assert.equal(savedSnapshot.stage, 'name-switch', 'save captures lesson progress only');
+  assert.equal(savedSnapshot.stage, 'match-event', 'save captures lesson progress only');
   assert.ok(firstEvents.includes('level_started'));
   assert.ok(!firstEvents.includes('game_completed'));
 
@@ -71,7 +71,7 @@ try {
   const restoredFrame = await page.waitForFrame(candidate => candidate.url().includes('restore=1'));
   await restoredFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
   await sendInit.call(null, 1, savedSnapshot, false);
-  await restoredFrame.waitForFunction(() => window.__GA__.state().stage === 'name-switch', {timeout: 10000});
+  await restoredFrame.waitForFunction(() => window.__GA__.state().stage === 'match-event', {timeout: 10000});
   await new Promise(resolve => setTimeout(resolve, 350));
   const restoreEvents = await page.evaluate(() => window.events.map(message => message.type));
   assert.deepEqual(restoreEvents, ['ready'], 'restore is silent: no replayed attempt, level start or save');

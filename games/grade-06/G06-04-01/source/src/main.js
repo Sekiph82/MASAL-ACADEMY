@@ -85,7 +85,7 @@ installTabletControls(ctx);
 let renderLearning = () => {};
 const academy = installAcademy({
   render: (state, meta) => renderLearning(state, meta),
-  useLightSwitch: () => {},
+  useDeskLamp: () => {},
   setMuted: (muted) => ctx.game.audio.setMuted(muted),
   onStart: () => ctx.game.start(),
   onPause: () => ctx.game.pause(),
@@ -95,8 +95,9 @@ if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
 academy.announceReady();
 
 // camera start
-controls.state.pos.set(0.35, 0, 1.62);
-const firstLessonTarget = ctx.interactables.find((item) => item.id === 'ceilingSwitch');
+controls.state.pos.set(-0.44, 0, -1.0);
+ctx.setLamp('bed', false);
+const firstLessonTarget = ctx.interactables.find((item) => item.id === 'bedLamp');
 if (firstLessonTarget) controls.lookAt(firstLessonTarget.object.getWorldPosition(new THREE.Vector3()));
 else { controls.state.yaw = 0.20; controls.state.pitch = -0.045; }
 controls.enable();
