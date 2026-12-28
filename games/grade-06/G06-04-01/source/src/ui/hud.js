@@ -77,14 +77,14 @@ const ICONS = {
 };
 
 const MODE_HINTS = [
-  { keys: ['W', 'A', 'S', 'D'], text: 'move' },
-  { keys: ['Mouse'], text: 'look' },
-  { keys: ['E'], text: 'interact' },
-  { keys: ['Shift'], text: 'sprint' },
-  { keys: ['T'], text: 'time of day' },
-  { keys: ['P'], text: 'photo mode' },
-  { keys: ['M'], text: 'mute' },
-  { keys: ['Ctrl'], text: 'crouch' }
+  { keys: ['W', 'A', 'S', 'D'], text: 'hareket' },
+  { keys: ['Mouse'], text: 'etrafına bak' },
+  { keys: ['E'], text: 'nesneyi kullan' },
+  { keys: ['Shift'], text: 'hızlı hareket' },
+  { keys: ['T'], text: 'günün zamanı' },
+  { keys: ['P'], text: 'fotoğraf modu' },
+  { keys: ['M'], text: 'sesi kapat' },
+  { keys: ['Ctrl'], text: 'eğil' }
 ];
 
 const kbd = (k) => `<span class="kbd">${k}</span>`;
@@ -110,45 +110,45 @@ export function createUI(handlers = {}) {
     <div class="hud">
       <div class="hud-corner hud-tl">
         <div class="room-tag glass">
-          <div class="room-title"><span class="tiny-star">${ICONS.spark}</span><span>Cozy Room</span></div>
+          <div class="room-title"><span class="tiny-star">${ICONS.spark}</span><span>My Daily Adventure</span></div>
           <div class="mood-chip" data-mood="golden"><span class="mood-dot"></span><span class="mood-label">Golden hour</span></div>
         </div>
       </div>
       <div class="hud-corner hud-tr">
         <div class="progress-card glass">
-          <div class="pips" aria-label="pals found">${pipsHTML(5)}</div>
-          <div class="progress-label"><b class="found-count">0</b> / <span class="total-count">5</span> pals</div>
+          <div class="pips" aria-label="bulunan oyuncaklar">${pipsHTML(5)}</div>
+          <div class="progress-label"><b class="found-count">0</b> / <span class="total-count">5</span> oyuncak</div>
         </div>
       </div>
       <div class="crosshair" aria-hidden="true"></div>
       <div class="prompt glass" role="status"><span class="kbd">E</span><span class="prompt-label"></span></div>
-      <div class="lock-hint glass">Click once to look around</div>
+      <div class="lock-hint glass">Etrafa bakmak için ekrana dokun</div>
       <div class="toast-stack" aria-live="polite"></div>
       <div class="hint-card glass">
-        <div class="hint-title">Find the 5 little pals</div>
+        <div class="hint-title">Odayı keşfet</div>
         ${MODE_HINTS.slice(0, 4).map((h) => `<div class="hint-row"><span class="hint-keys">${h.keys.map(kbd).join('')}</span><span>${h.text}</span></div>`).join('')}
       </div>
-      <button class="sound-toggle" type="button" data-action="mute" aria-pressed="false" aria-label="Mute sound">${ICONS.sound}</button>
+      <button class="sound-toggle" type="button" data-action="mute" aria-pressed="false" aria-label="Sesi kapat">${ICONS.sound}</button>
     </div>
 
     <div class="photo-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="photo-chip glass">${ICONS.lens}<span>Photo mode · P to exit</span></div>
+    <div class="photo-chip glass">${ICONS.lens}<span>Fotoğraf modu · çıkış için P</span></div>
 
     <div class="veil intro">
       <div class="card-wrap">
         <div class="card intro-card">
           ${ICONS.catBadge}
-          <div class="intro-eyebrow">a tiny first-person room</div>
-          <h1 class="intro-title">Cozy Room</h1>
-          <p class="intro-sub">Five little plush pals are hiding in the golden light.<br><b>Wander, look closely, and pick them all up.</b></p>
+          <div class="intro-eyebrow">İngilizce günlük yaşam macerası</div>
+          <h1 class="intro-title">My Daily Adventure</h1>
+          <p class="intro-sub">Odayı keşfet ve nesnelerle İngilizce öğren.<br><b>Başlangıçta ışık anahtarını bulmayı dene.</b></p>
           <button class="btn intro-start" type="button" data-action="start">
-            ${ICONS.spark}<span>Click to enter the room</span>
+            ${ICONS.spark}<span>Odaya gir</span>
             <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
           </button>
           <div class="keygrid">
             ${MODE_HINTS.map((h) => `<div class="krow"><span class="hint-keys">${h.keys.map(kbd).join('')}</span><span>${h.text}</span></div>`).join('')}
           </div>
-          <div class="intro-foot">Best with headphones · find 5 pals · made with three.js</div>
+          <div class="intro-foot">Dokunmatik düğmelerle hareket et ve etrafına bak.</div>
         </div>
       </div>
     </div>
@@ -157,10 +157,10 @@ export function createUI(handlers = {}) {
       <div class="card-wrap">
         <div class="card pause-card">
           <button class="sound-toggle pause-sound" type="button" data-action="mute" aria-pressed="false" aria-label="Mute sound">${ICONS.sound}</button>
-          <h2 class="pause-title">Taking a tiny pause</h2>
-          <p class="pause-sub">The room will wait for you.</p>
+          <h2 class="pause-title">Mola</h2>
+          <p class="pause-sub">Hazır olduğunda keşfe devam edebilirsin.</p>
           <div class="pause-actions">
-            <button class="btn" type="button" data-action="resume">${ICONS.spark}<span>Resume exploring</span></button>
+            <button class="btn" type="button" data-action="resume">${ICONS.spark}<span>Devam et</span></button>
           </div>
           <div class="mood-row">
             ${moods.map((m) => `<button class="mood-btn" type="button" data-action="mood" data-mood-name="${m.name}">${m.label}</button>`).join('')}
@@ -168,7 +168,7 @@ export function createUI(handlers = {}) {
           <div class="pause-hints">
             ${MODE_HINTS.slice(0, 5).map((h) => `<span class="hint-mini"><span class="hint-keys">${h.keys.map(kbd).join('')}</span>${h.text}</span>`).join('')}
           </div>
-          <div class="pause-foot">Mute with <span class="kbd">M</span> · pal progress is kept for this visit</div>
+          <div class="pause-foot">Sesi düğmeden açıp kapatabilirsin.</div>
         </div>
       </div>
     </div>
@@ -346,7 +346,7 @@ export function createUI(handlers = {}) {
     $$('.sound-toggle').forEach((b) => {
       b.classList.toggle('muted', !!muted);
       b.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      b.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+      b.setAttribute('aria-label', muted ? 'Sesi aç' : 'Sesi kapat');
     });
   }
 

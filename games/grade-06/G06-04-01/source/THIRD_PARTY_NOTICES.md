@@ -16,3 +16,8 @@ Three.js is bundled (minified) into `docs/bundle.js` by esbuild.
 
 The font files are vendored at `src/ui/fonts/` and `docs/fonts/`; the full licence text is at
 `docs/fonts/OFL.txt`.
+
+## Game-Anything kernel
+- https://github.com/HKUDS/Game-Anything
+- License: MIT, per `vendor/game-anything.lock.json` at commit `6f511d44e692e95e66f89361a54db726387dbc5b`.
+- The kernel used by this game is byte-identical (SHA-256 `C9B9F990E11503585DCFC1EA2CCA52692A5373CFA6D66EB1D59A67744BFB6A45`) to the checked-in kernel copy in G06-04-12. The pinned upstream checkout itself was not present in this worktree for an independent source comparison.

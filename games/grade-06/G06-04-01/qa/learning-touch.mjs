@@ -38,7 +38,7 @@ try {
   await page.evaluate(() => window.__ctx.game.togglePhoto(false));
   await waitForVisibility(false);
   assert.match(await page.$eval(panel, element => element.innerText), /This is a light switch/);
-  assert.equal(await page.$$eval(`${panel} button`, buttons => buttons.length), 0, 'question is unavailable before using the switch');
+  assert.equal(await page.$$eval(`${panel} [data-ga-action^="answer-"]`, buttons => buttons.length), 0, 'question is unavailable before using the switch');
 
   // STAGING: debug-position and aim the player at the real switch. This does not
   // establish that a student can navigate to it on an actual Android tablet.
@@ -54,7 +54,7 @@ try {
   await page.waitForSelector('[data-touch-action="use"]', {visible: true});
   await new Promise(resolve => setTimeout(resolve, 500));
   await (await page.$('[data-touch-action="use"]')).tap();
-  await page.waitForFunction(() => document.querySelector('[aria-label="İngilizce öğrenme"]')?.innerText.includes('Anahtarı kullandın'), {timeout: 10000});
+  await page.waitForFunction(() => document.querySelector('[aria-label="İngilizce öğrenme"]')?.innerText.includes('Işığı değiştiren nesnenin'), {timeout: 10000});
   const after = await page.evaluate(() => ({on: window.__ctx.lights.lampState.ceiling, intensity: window.__ctx.lights.ceiling.intensity}));
   assert.equal(after.on, !staged.initial, 'real switch toggles the upstream lamp state');
   assert.equal(after.intensity > 0, after.on, 'upstream ceiling light intensity follows state');

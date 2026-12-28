@@ -1,0 +1,84 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { dirname, extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(new URL('../source/package.json', import.meta.url));
+const puppeteer = require('puppeteer-core');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff'};
+const server = createServer(async (request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url, 'http://local.test').pathname);
+  const requested = resolve(root, `.${pathname}`);
+  const file = pathname.endsWith('/') ? resolve(requested, 'index.html') : requested;
+  if (file !== root && !file.startsWith(root + sep)) {
+    response.writeHead(403).end();
+    return;
+  }
+  try {
+    const data = await readFile(file);
+    response.writeHead(200, {'content-type': types[extname(file)] || 'application/octet-stream'}).end(data);
+  } catch {
+    response.writeHead(404).end('not found');
+  }
+});
+await new Promise((resolveListen, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', resolveListen);
+});
+const baseUrl = `http://127.0.0.1:${server.address().port}`;
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio']
+});
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${baseUrl}/qa/bridge-host.html`, {waitUntil: 'domcontentloaded'});
+  const frame = await page.waitForFrame(candidate => candidate.url().includes('?q=low'));
+  await frame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
+  await page.waitForFunction(() => window.events.some(message => message.type === 'ready'), {timeout: 10000});
+
+  const sendInit = (seq, savedSnapshot, muted) => page.evaluate(({seq, savedSnapshot, muted}) => {
+    document.querySelector('iframe').contentWindow.postMessage({
+      channel: 'masal-sdk', v: 1, gameId: 'G06-04-01', seq, type: 'init',
+      payload: {locale: 'tr', muted, savedSnapshot, startLevelId: null}
+    }, location.origin);
+  }, {seq, savedSnapshot, muted});
+
+  await sendInit(0, null, true);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const initState = await frame.evaluate(() => ({muted: window.__ctx.game.audio.isMuted, events: window.__GA__.state(), bridge: window.MasalBridge.embedded}));
+  assert.equal(initState.muted, true, `host init mute applied: ${JSON.stringify(initState)}`);
+  assert.equal(await frame.evaluate(() => window.__GA__.state().stage), 'find-switch');
+  await frame.evaluate(() => window.__GA__.step('use-light-switch'));
+  await page.waitForFunction(() => window.events.some(message => message.type === 'save'), {timeout: 10000});
+  const firstEvents = await page.evaluate(() => window.events.map(message => message.type));
+  const savedSnapshot = await page.evaluate(() => window.events.find(message => message.type === 'save').payload.snapshot);
+  assert.equal(savedSnapshot.stage, 'name-switch', 'save captures lesson progress only');
+  assert.ok(firstEvents.includes('level_started'));
+  assert.ok(!firstEvents.includes('game_completed'));
+
+  await page.evaluate(() => {
+    window.events.length = 0;
+    const iframe = document.querySelector('iframe');
+    iframe.src = '/game/?q=low&restore=1';
+  });
+  const restoredFrame = await page.waitForFrame(candidate => candidate.url().includes('restore=1'));
+  await restoredFrame.waitForFunction(() => window.__APP_READY__ && window.MasalBridge?.embedded, {timeout: 120000});
+  await sendInit.call(null, 1, savedSnapshot, false);
+  await restoredFrame.waitForFunction(() => window.__GA__.state().stage === 'name-switch', {timeout: 10000});
+  await new Promise(resolve => setTimeout(resolve, 350));
+  const restoreEvents = await page.evaluate(() => window.events.map(message => message.type));
+  assert.deepEqual(restoreEvents, ['ready'], 'restore is silent: no replayed attempt, level start or save');
+  assert.equal(await restoredFrame.evaluate(() => window.__ctx.game.audio.isMuted), false, 'host mute command applies');
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({pass: true, init: 'accepted, no profile read', save: 'snapshot emitted after lesson action', restore: 'silent and state-preserving', restoreEvents, errors}));
+} finally {
+  await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}

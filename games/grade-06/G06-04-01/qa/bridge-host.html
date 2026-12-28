@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Bridge QA host</title></head>
+<body>
+<iframe title="My Daily Adventure" src="/game/?q=low"></iframe>
+<script>
+  window.events = [];
+  window.addEventListener('message', event => {
+    if (event.source === document.querySelector('iframe').contentWindow) window.events.push(event.data);
+  });
+</script>
+</body>
+</html>

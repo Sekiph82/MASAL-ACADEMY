@@ -13,6 +13,8 @@ import { createGame } from './game/game.js';
 import { configureRenderer } from '../../game/era-graphics.js';
 import { installTabletControls } from './tablet.js';
 import { installLearning } from './learning.js';
+import './ga-kernel.js';
+import { installAcademy } from './academy.js';
 
 window.__ERRORS__ = [];
 window.addEventListener('error', (e) => window.__ERRORS__.push(String(e.message || e.error)));
@@ -80,7 +82,17 @@ ctx.controls = controls;
 const game = createGame(ctx);
 ctx.game = game;
 installTabletControls(ctx);
-installLearning(ctx);
+let renderLearning = () => {};
+const academy = installAcademy({
+  render: (state, meta) => renderLearning(state, meta),
+  useLightSwitch: () => {},
+  setMuted: (muted) => ctx.game.audio.setMuted(muted),
+  onStart: () => ctx.game.start(),
+  onPause: () => ctx.game.pause(),
+  onResume: () => ctx.game.resume(),
+});
+if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
+academy.announceReady();
 
 // camera start
 controls.state.pos.set(0.35, 0, 1.62);
