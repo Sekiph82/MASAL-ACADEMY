@@ -17,7 +17,7 @@ Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve 
 | 9 | G06-02-10 | Beyin Komuta Merkezi | beyin-komuta-merkezi | [rsamwilson2323-cloud/open-world-tower-defense](https://github.com/rsamwilson2323-cloud/open-world-tower-defense) | Tabletop Defense | todo |
 | 10 | G06-10-02 | Basketbol Koçu | basketbol-kocu | [mike007jd/vibebasketball](https://github.com/mike007jd/vibebasketball) | Drive 28 · Pocket | todo |
 
-- [ ] **GM-G06-04-01** | owner: codex | status: in_progress | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: games/grade-06/G06-04-01/RUN.md (kaynak baseline; kabul açık)
+- [ ] **GM-G06-04-01** | owner: codex | status: in_progress | 150–180 özgün level + ayrı 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: games/grade-06/G06-04-01/RUN.md, reports/status.md; preview `d5a1ea2a-b880-4e31-8367-78aa51d05887`; branch commit `fcf5b50`; full level plan and quality gates remain open
 - [ ] **GM-G06-03-08** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
 - [ ] **GM-G06-04-15** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
 - [ ] **GM-G06-02-02** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
