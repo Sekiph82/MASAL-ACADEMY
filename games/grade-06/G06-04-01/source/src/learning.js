@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1620,6 +1620,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-responsibility-complete') {
       showModel('<div class="school-notice-preview" aria-label="Composed classroom duty note"><strong>CLASSROOM DUTY · NOTE</strong><div class="notice-scan-lines"><span>Dear classmates,</span><span>I check the desks before class.</span><span>I return books to the shelf.</span></div></div><span>Kaynak kanıtlarıyla sınıf sorumluluğu mesajı oluşturdun. Bu rehberli tur bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = 'Seçtiğin görev cümleleri kaynak kartıyla eşleşti.';
+      addAction('Try a new class leader message', 'start-independent-class-leader-message');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW DUTY CARD · CLASS LEADER</strong><div class="notice-scan-lines"><span>READER <b>Student team</b></span><span>BEFORE ASSEMBLY <b>Put flags on the stage</b></span><span>WHEN + WHERE <b>9:00 · Assembly hall</b></span></div></div><span>Bilgi kartından sınıf liderinin yeni görevi için mesaj parçaları üret.</span>');
+      prompt.textContent = 'Kartı incele; sonraki seçimlerde ipucu gösterilmeyecek.';
+      addAction('Inspect the new duty card', 'inspect-class-leader-message-card');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-format') {
+      showModel('<div class="school-notice-preview"><strong>MESSAGE FORM</strong><div class="notice-scan-lines"><span>PURPOSE <b>Tell a team about its duty</b></span><span>EVENT <b>Assembly preparation</b></span></div></div><span>Bağımsız mesaj için amaca uygun biçimi seç.</span>');
+      prompt.textContent = 'Hangi biçim görev bilgisini paylaşır?';
+      addAction('Duty note', 'choose-duty-note-format'); addAction('Party invitation', 'choose-party-invitation-format');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-reader') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · READER</strong><div class="notice-scan-lines"><span>ROLE <b>Class leader</b></span><span>TEAM <b>Students preparing the hall</b></span></div></div><span>Görevi yapacak okuyucuyu seç.</span>');
+      prompt.textContent = 'Mesaj kime seslenmeli?';
+      addAction('Dear team,', 'choose-student-reader'); addAction('Dear visitors,', 'choose-visitor-reader');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-duty') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · DUTY</strong><div class="notice-scan-lines"><span>BEFORE ASSEMBLY <b>Put flags on the stage</b></span><span>ROLE <b>Class leader</b></span></div></div><span>Karttaki sorumluluğu kendi cümlenle kur.</span>');
+      prompt.textContent = 'Hangi cümle sınıf liderinin görevini ifade ediyor?';
+      addAction('I put the flags on the stage before assembly.', 'choose-stage-flag-duty-line'); addAction('I eat lunch in the canteen.', 'choose-lunch-duty-line');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-detail') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · WHEN + WHERE</strong><div class="notice-scan-lines"><span>TIME <b>9:00</b></span><span>PLACE <b>Assembly hall</b></span></div></div><span>Mesaja karttaki kesin buluşma bilgisini ekle.</span>');
+      prompt.textContent = 'Hangi ayrıntı karttaki zaman ve yeri doğru aktarır?';
+      addAction('Meet in the assembly hall at 9:00.', 'choose-hall-time-detail-line'); addAction('Meet in the library after school.', 'choose-library-time-detail-line');
+      return;
+    }
+    if (state.stage === 'writing-leader-transfer-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Composed class leader message"><strong>CLASS LEADER · DUTY NOTE</strong><div class="notice-scan-lines"><span>Dear team,</span><span>I put the flags on the stage before assembly.</span><span>Meet in the assembly hall at 9:00.</span></div></div><span>İlk denemede dört parçayı da kanıtla eşleştirdin. Bu seçimli kurulum, uzun serbest metin yazımını tek başına kanıtlamaz.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltmeli tur tamamlandı; bağımsız puan verilmez.' : 'Temiz ilk deneme: bağımsız mesaj kurma puanı kazandın.';
       return;
     }
 
