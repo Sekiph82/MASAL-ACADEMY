@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 13,
+  "implemented_primary_level_count": 14,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -453,35 +453,38 @@
     },
     {
       "level_id": "G06-04-01-L014",
-      "section": "School Life / Sesletim / Guided world action / visitor guide",
+      "section": "School Life / Sesletim / Guided classroom listening / positive statement intonation",
       "official_outcome_code": "ENG.6.1.P1.",
       "process_component": [
+        "ENG.6.1.P1.a",
         "ENG.6.1.P1.c",
         "ENG.6.1.P1.d"
       ],
       "knowledge": "Konuya ait hedef sesletim ögelerini seçip doğru kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "notice, practise and select target pronunciation and intonation: use visitor guide evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "touch-first construction: build a visitor guide evidence path in school entry, corridors, assembly area and celebration board; task focus: visitor guide; listen to an original short line, repeat its target phrase to a teacher/partner, recognise the contour in a different context and use a short phrase in an in-person task; no recording or machine speech score. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Practise a visitor guide phrase with a teacher/partner, compare it with a new original context and choose which contour matches the intended statement.",
-      "correct_answer_or_rubric": "Pass when the selected intonation pattern matches the original model and a new context, and an in-person teacher/partner rubric confirms the learner repeated and used the target phrase understandably. The app records choices only, never audio; a non-voice accommodation is practice evidence and does not claim oral mastery.",
+      "skill": "listen for the curriculum's positive-statement intonation, recognise its contour in context and select the classroom-rule sentence that uses it appropriately. The tap-only activity is a non-speaking practice approximation of the component's use step; the official communicative use is not demonstrated, so no oral mastery is claimed.",
+      "game_mechanic": "In a classroom scene, listen to the original sentence “Students listen while the teacher is speaking.” Choose the falling statement contour, then match the audio to the classroom-rule statement rather than a rising yes/no question or permission request. Wrong choices explain statement versus question meaning; no microphone, recording, speech recognition or spoken response is used.",
+      "student_action": "Listen to the classroom sentence, tap its falling positive-statement contour, then tap the sentence that matches what students do while the teacher is speaking.",
+      "correct_answer_or_rubric": "Guided practice is complete when both taps are correct: falling intonation, then “Students listen while the teacher is speaking.” A wrong tap gets a brief contrastive clue. The activity samples recognition and non-speaking selection only; it does not verify spontaneous communication or award oral pronunciation mastery.",
       "error_code": "E_ENG_6_1_P1_2",
       "remediation_level_id": "G06-04-01-L014-R",
       "remediation": {
         "id": "G06-04-01-L014-R",
         "counts_toward_primary_level_target": false,
-        "misconception": "The learner chose or arranged a response without checking the visitor guide evidence for notice, practise and select target pronunciation and intonation.",
-        "repair_action": "Show a new contrasting visitor guide clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L014.",
+        "misconception": "The learner selected rising question intonation for a positive classroom statement or matched the audio to a question instead of the classroom rule.",
+        "repair_action": "Replay the original statement and show a falling arrow over its final words; contrast it with a short rising question, then ask the learner to make a fresh contour and meaning choice before returning to G06-04-01-L014.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new visitor guide situation in a different school life location; use new evidence to listen to an original short line, repeat its target phrase to a teacher/partner, recognise the contour in a different context and use a short phrase in an in-person task; no recording or machine speech score. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later unseen listening task should use a new school routine sentence and ask the learner to identify positive-statement intonation and match its meaning by tapping. It must not require speech, recording or machine scoring; L014 itself remains guided practice and grants no independent credit. This tap-only alternative does not establish the spoken communicative use in ENG.6.1.P1.d; teacher review must decide whether it is acceptable practice evidence or requires an accommodation note.",
       "difficulty": "2/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Konuya ait hedef sesletim ögelerini seçip doğru kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-5",
-      "design_signature": "ENG.6.1.P1.|guided|school entry, corridors, assembly area and celebration board|visitor guide|P1",
+      "design_signature": "ENG.6.1.P1.|guided|classroom|hear positive statement contour then match classroom-rule meaning|P1",
       "voice_recording": "not used",
       "review_status": "review_required",
-      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "audio_asset": "games/grade-06/G06-04-01/game/assets/audio/positive-statement-model.wav",
+      "audio_transcript": "Students listen while the teacher is speaking."
     },
     {
       "level_id": "G06-04-01-L015",

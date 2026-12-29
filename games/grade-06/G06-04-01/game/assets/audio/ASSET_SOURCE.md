@@ -70,3 +70,13 @@
 - SHA-256: `362F9BB3C7FB87D4AA999EE34F818176E2EFF6A41FC34F165B4EE51284FDD366`.
 - Use: model-stage listening recognition for G06-04-01-L013, connecting polite permission wording to pair work. The game does not require speech, record a learner, or award independent pronunciation mastery. This is original fictional content, not an MEB item.
 - Review: pronunciation, naturalness, intelligibility and age-suitability review remains open.
+
+## L014 positive-statement intonation model
+
+- File: `positive-statement-model.wav` (original fictional classroom sentence, synthesized locally).
+- Transcript: “Students listen while the teacher is speaking.”
+- Voice: Windows System.Speech English voice, generated offline without a paid API.
+- Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-positive-statement-model.ps1`.
+- SHA-256: `54470E6C99A756047A10A6D84E2B2DB4B3D7EDFDA8200AF65F0550A99F3AA57B`.
+- Use: guided recognition of positive-statement intonation for G06-04-01-L014 and connection to the classroom-listening rule. No speaking, recording, or independent oral mastery is required or claimed. This is original fictional content, not an MEB item.
+- Review: human listening must confirm that the synthesized voice clearly models the target falling statement contour, as well as pronunciation, naturalness, intelligibility and age suitability.

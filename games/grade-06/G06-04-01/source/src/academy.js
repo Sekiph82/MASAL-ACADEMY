@@ -24,6 +24,8 @@ export const VISITOR_GUIDE_LEVEL_ID = 'G06-04-01-L012';
 export const VISITOR_GUIDE_TASK_ID = 'G06-04-01-L012-choose-role-from-announcement-evidence';
 export const PERMISSION_REQUEST_LEVEL_ID = 'G06-04-01-L013';
 export const PERMISSION_REQUEST_TASK_ID = 'G06-04-01-L013-identify-polite-permission-request';
+export const STATEMENT_INTONATION_LEVEL_ID = 'G06-04-01-L014';
+export const STATEMENT_INTONATION_TASK_ID = 'G06-04-01-L014-recognise-positive-statement-intonation';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -129,13 +131,18 @@ export const ACTION = Object.freeze({
   PLAY_PERMISSION_REQUEST: 'play-permission-request-model',
   PERMISSION_REQUEST_HEARD: 'permission-request-model-heard',
   PERMISSION_REQUEST_CHOICE: 'identify-polite-pair-work-permission-request',
+  START_STATEMENT_INTONATION: 'start-positive-statement-intonation',
+  PLAY_STATEMENT_INTONATION: 'play-positive-statement-model',
+  STATEMENT_INTONATION_HEARD: 'positive-statement-model-heard',
+  STATEMENT_INTONATION_FALLING: 'choose-falling-positive-statement-contour',
+  STATEMENT_INTONATION_MATCH: 'match-positive-statement-to-classroom-rule',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -283,7 +290,12 @@ export const rules = Object.freeze({
     if (state.stage === 'permission-request-choose') return [
       { id: ACTION.PERMISSION_REQUEST_CHOICE }, { id: 'permission-request-i-work-in-pairs' }, { id: 'permission-request-can-we-eat-lunch' }, { id: ACTION.PLAY_PERMISSION_REQUEST },
     ];
-    if (state.stage === 'permission-request-complete') return [];
+    if (state.stage === 'permission-request-complete') return [{ id: ACTION.START_STATEMENT_INTONATION }];
+    if (state.stage === 'statement-intonation-ready') return [{ id: ACTION.PLAY_STATEMENT_INTONATION }];
+    if (state.stage === 'statement-intonation-playing') return [{ id: ACTION.PLAY_STATEMENT_INTONATION }, { id: ACTION.STATEMENT_INTONATION_HEARD }];
+    if (state.stage === 'statement-intonation-contour') return [{ id: ACTION.STATEMENT_INTONATION_FALLING }, { id: 'choose-rising-question-contour' }, { id: ACTION.PLAY_STATEMENT_INTONATION }];
+    if (state.stage === 'statement-intonation-match') return [{ id: ACTION.STATEMENT_INTONATION_MATCH }, { id: 'match-rising-classroom-question' }, { id: 'match-permission-question' }, { id: ACTION.PLAY_STATEMENT_INTONATION }];
+    if (state.stage === 'statement-intonation-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -416,6 +428,12 @@ export const rules = Object.freeze({
       case ACTION.PERMISSION_REQUEST_HEARD: if (state.stage === 'permission-request-playing') { state.announcementHeard = true; state.stage = 'permission-request-choose'; } break;
       case ACTION.PERMISSION_REQUEST_CHOICE: state.stage = 'permission-request-complete'; break;
       case 'permission-request-i-work-in-pairs': case 'permission-request-can-we-eat-lunch': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_STATEMENT_INTONATION: state.stage = 'statement-intonation-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_STATEMENT_INTONATION: state.stage = 'statement-intonation-playing'; state.announcementPlayed = true; break;
+      case ACTION.STATEMENT_INTONATION_HEARD: if (state.stage === 'statement-intonation-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-contour'; } break;
+      case ACTION.STATEMENT_INTONATION_FALLING: state.stage = 'statement-intonation-match'; break;
+      case ACTION.STATEMENT_INTONATION_MATCH: state.stage = 'statement-intonation-complete'; break;
+      case 'choose-rising-question-contour': case 'match-rising-classroom-question': case 'match-permission-question': state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -444,8 +462,8 @@ function isSnapshot(snapshot) {
     visitorClues.every((id) => id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP) &&
     (!['classroom-predict', 'classroom-complete'].includes(stage) || predictionClues.length === 2) &&
     (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
-    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete'].includes(stage) || announcementPlayed) &&
-    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-choose', 'permission-request-complete'].includes(stage) || announcementHeard) &&
+    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete'].includes(stage) || announcementPlayed) &&
+    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete'].includes(stage) || announcementHeard) &&
     turn >= stageIndex + mistakes + Number(hintShown) &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
@@ -684,6 +702,17 @@ export function installAcademy({
     onStart();
   }
 
+  function beginStatementIntonationDirect() {
+    const current = api.state();
+    if (current.stage === 'statement-intonation-complete' || !STAGES.slice(STAGES.indexOf('statement-intonation-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'statement-intonation-ready', turn: Math.max(current.turn, STAGES.indexOf('statement-intonation-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender(ACTION.START_STATEMENT_INTONATION);
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
   function ctxLocation(location) {
     globalThis.__ctx?.setLessonLocation?.(location);
   }
@@ -843,6 +872,17 @@ export function installAcademy({
       bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'identify-a-polite-pair-work-permission-request', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_1', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: PERMISSION_REQUEST_LEVEL_ID, phase: 'model', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 0 });
     }
+    if (id === ACTION.START_STATEMENT_INTONATION) bridge.emit('level_started', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided' });
+    if (id === ACTION.PLAY_STATEMENT_INTONATION) globalThis.__ctx?.lessonPlayPositiveStatement?.();
+    if (id === ACTION.STATEMENT_INTONATION_FALLING || id === 'choose-rising-question-contour') {
+      const correct = id === ACTION.STATEMENT_INTONATION_FALLING;
+      bridge.emit('attempt', { levelId: STATEMENT_INTONATION_LEVEL_ID, taskId: STATEMENT_INTONATION_TASK_ID, stepId: 'identify-positive-statement-falling-contour', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_2', hintLevel: 0, response: id });
+    }
+    if (id === ACTION.STATEMENT_INTONATION_MATCH || id === 'match-rising-classroom-question') {
+      const correct = id === ACTION.STATEMENT_INTONATION_MATCH;
+      bridge.emit('attempt', { levelId: STATEMENT_INTONATION_LEVEL_ID, taskId: STATEMENT_INTONATION_TASK_ID, stepId: 'match-heard-statement-to-classroom-rule', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_2', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
       bridge.emit('level_started', { levelId: LISTENING_LEVEL_ID, phase: PHASE });
@@ -872,7 +912,7 @@ export function installAcademy({
     setMuted(!!muted);
     if (savedSnapshot !== null) api.restore(savedSnapshot);
     awaitingInit = false;
-    if (api.state().stage.startsWith('classroom-') || api.state().stage.startsWith('listening-') || api.state().stage.startsWith('responsibility-') || api.state().stage.startsWith('leader-') || api.state().stage.startsWith('reflection-') || api.state().stage.startsWith('quiet-entry-') || api.state().stage.startsWith('permission-request-')) ctxLocation('classroom');
+    if (api.state().stage.startsWith('classroom-') || api.state().stage.startsWith('listening-') || api.state().stage.startsWith('responsibility-') || api.state().stage.startsWith('leader-') || api.state().stage.startsWith('reflection-') || api.state().stage.startsWith('quiet-entry-') || api.state().stage.startsWith('permission-request-') || api.state().stage.startsWith('statement-intonation-')) ctxLocation('classroom');
     else if (api.state().stage.startsWith('visitor-')) ctxLocation('visitor');
     if (startLevelId === LISTENING_LEVEL_ID) beginListeningDirect();
     else if (startLevelId === DETAILS_LEVEL_ID) beginDetailsDirect();
@@ -884,6 +924,7 @@ export function installAcademy({
     else if (startLevelId === QUIET_ENTRY_LEVEL_ID) beginQuietEntryDirect();
     else if (startLevelId === VISITOR_GUIDE_LEVEL_ID) beginVisitorGuideDirect();
     else if (startLevelId === PERMISSION_REQUEST_LEVEL_ID) beginPermissionRequestDirect();
+    else if (startLevelId === STATEMENT_INTONATION_LEVEL_ID) beginStatementIntonationDirect();
     else if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
     else if (startLevelId === LEVEL_ID) onStart();
@@ -903,6 +944,7 @@ export function installAcademy({
     if (!awaitingInit && levelId === QUIET_ENTRY_LEVEL_ID) beginQuietEntryDirect();
     if (!awaitingInit && levelId === VISITOR_GUIDE_LEVEL_ID) beginVisitorGuideDirect();
     if (!awaitingInit && levelId === PERMISSION_REQUEST_LEVEL_ID) beginPermissionRequestDirect();
+    if (!awaitingInit && levelId === STATEMENT_INTONATION_LEVEL_ID) beginStatementIntonationDirect();
   });
   bridge.on('pause', () => { paused = true; flushSave(); onPause(); });
   bridge.on('resume', () => { paused = false; onResume(); });
@@ -915,7 +957,7 @@ export function installAcademy({
     announceReady() {
       if (ready) return;
       ready = true;
-      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID, RESPONSIBILITY_LEVEL_ID, LEADER_LEVEL_ID, REFLECTION_LEVEL_ID, QUIET_ENTRY_LEVEL_ID, VISITOR_GUIDE_LEVEL_ID, PERMISSION_REQUEST_LEVEL_ID] });
+      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID, RESPONSIBILITY_LEVEL_ID, LEADER_LEVEL_ID, REFLECTION_LEVEL_ID, QUIET_ENTRY_LEVEL_ID, VISITOR_GUIDE_LEVEL_ID, PERMISSION_REQUEST_LEVEL_ID, STATEMENT_INTONATION_LEVEL_ID] });
     },
   };
 }
