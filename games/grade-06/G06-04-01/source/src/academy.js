@@ -1937,7 +1937,7 @@ export function installAcademy({
     if (id === ACTION.PLAY_PERMISSION_REQUEST) globalThis.__ctx?.lessonPlayPermissionRequest?.();
     if (id === ACTION.PERMISSION_REQUEST_CHOICE || id === 'permission-request-i-work-in-pairs' || id === 'permission-request-can-we-eat-lunch') {
       const correct = id === ACTION.PERMISSION_REQUEST_CHOICE;
-      bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'identify-a-polite-pair-work-permission-request', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_1', hintLevel: 0, response: id });
+      bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'identify-a-polite-pair-work-permission-request', correct, errorCode: correct ? null : 'E_ENG_6_1_S2_4', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: PERMISSION_REQUEST_LEVEL_ID, phase: 'model', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_STATEMENT_INTONATION) bridge.emit('level_started', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided' });

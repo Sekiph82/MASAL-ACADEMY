@@ -257,21 +257,20 @@
     },
     {
       "level_id": "G06-04-01-L013",
-      "section": "School Life / pronunciation selection/use / Observe and model / Sound noticing booth",
-      "official_outcome_code": "ENG.6.1.P1.",
+      "section": "School Life / speaking model recognition / Listen, inspect and recognise / classroom permission request",
+      "official_outcome_code": "ENG.6.1.S2.",
       "process_component": [
-        "ENG.6.1.P1.a",
-        "ENG.6.1.P1.b"
+        "ENG.6.1.S2.a"
       ],
-      "knowledge": "Konuya ait hedef sesletim ögelerini seçip doğru kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Content focus: Target phonological feature and intonation exemplar must be selected/verified by the English teacher for the chosen original words; no accent identity scoring. Context: A school arrival route where a student greets a teacher and follows a quiet-entry instruction. Original exemplar: “The class leader helps with assembly duties.”",
-      "skill": "pronunciation selection/use: hear an original teacher-recorded/model utterance and mark the target sound or stress beat on a visual mouth/rhythm guide. Official process components targeted: a, b.",
-      "mechanic": "Sound noticing booth: A school arrival route where a student greets a teacher and follows a quiet-entry instruction. Use a non-timed, touch-first evidence/response interaction with visible text and a non-colour-only state cue. hear an original teacher-recorded/model utterance and mark the target sound or stress beat on a visual mouth/rhythm guide. On a miss, stay in this same level ID and open a separately authored contrast cue / worked example, then retry; this repair branch is not counted as another level. BLOCKED pending real Android microphone-permission pilot and a qualified human rubric. Capture only after an explicit learner tap; keep audio ephemeral on device, never upload/persist/profile-link it, and do not use AI scoring.",
-      "student_action": "hear an original teacher-recorded/model utterance and mark the target sound or stress beat on a visual mouth/rhythm guide.",
-      "answer_rubric": "Recognition rubric: target sound/stress location matches the model; do not score accent identity. Original context exemplar: “The class leader helps with assembly duties.” Worked support is reduced before the independent transfer level. Human review is mandatory; no automatic speech-quality score. On a miss, stay in this same level ID and open a separately authored contrast cue / worked example, then retry; this repair branch is not counted as another level.",
-      "error_code": "E_ENG61_P1_MODEL",
-      "remediation_level_id": "G06-04-01-L013",
-      "independent_application": "Reserve an unseen card/context for the later G06-04-01-L015 transfer level; this row alone does not award mastery.",
-      "difficulty": "BLOCKED pending device/permission and human rubric; 1/5 proposed after validation",
+      "knowledge": "The official S2.a process is listening to, watching or reading a model/example with audio/visual/written elements. The exact pair-work permission wording is a teacher-provided speaking-exam extension, not claimed as an official MEB language chunk.",
+      "skill": "Recognise which classroom example matches a listened-to polite permission-request model; no speaking or pronunciation mastery is assessed.",
+      "mechanic": "Inspect the heard model and matching classroom board cards. Selecting the pair-work request moves two desks into a pair arrangement; routine and lunch-request choices give contextual feedback and remain retryable. Panel and 3D choices share state.",
+      "student_action": "Listen to the example, inspect the board, then choose the pair-work permission request by tapping the 3D board card or its panel equivalent.",
+      "answer_rubric": "Recognise “May I work in pairs for this activity, please?” as the model matching the pair-work context. This demonstrates model recognition only and awards zero independent speaking or pronunciation mastery.",
+      "error_code": "E_ENG_6_1_S2_4",
+      "remediation_level_id": "G06-04-01-L013-R",
+      "independent_application": "A new school context may provide a separate model for recognition; it does not establish spoken output. This row alone awards no independent mastery.",
+      "difficulty": "1/5 proposed; teacher review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "review_status": "review_required"
     },

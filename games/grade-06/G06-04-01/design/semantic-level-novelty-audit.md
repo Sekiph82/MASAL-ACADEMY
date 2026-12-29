@@ -6,7 +6,7 @@ Scope: first planned levels after the ten currently implemented; source `design/
 ## Finding
 
 - L011 (guided) and L012 (independent) both target ENG.6.1.L4.b and ask the learner to identify which quiet-entry evidence changed an initial prediction and give a supported reflection. Their main difference is support level and context label. That may be a valid scaffolding sequence, but the current plan does not specify a distinct decision, artifact, evidence operation, or transfer criterion for L012. Do not count both as two proven unique playable levels until that difference is authored and demonstrated.
-- L013 moves to pronunciation and has a different evidence operation (hear/recognize contour and repeat to a person, with no recording or machine score). This is a distinct candidate, but teacher/partner validation and safe in-person assessment criteria are still required.
+- L013 is a model-recognition task for the teacher-provided permission-request speaking topic, mapped only to official ENG.6.1.S2.a. Its evidence operation is listening to a model, inspecting classroom examples and changing the room arrangement; it does not claim speech or pronunciation mastery. English-teacher review remains required.
 - Structural `unique_design_signatures: 180` is not semantic evidence: the plan builder combines phase, context, and task-focus labels into a signature. It can report uniqueness while neighboring tasks repeat the same learner decision.
 
 ## Next action

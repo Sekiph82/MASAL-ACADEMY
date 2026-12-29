@@ -73,9 +73,9 @@ export function buildClassroom(ctx) {
   const topicRouteMaterials = [coral, softBlue, mint];
   const assemblyPole = addBox('topic-assembly-flag-pole', 0.024, 0.20, 0.018, paleOakMid, -0.77, 1.58, -1.901, root, 0.008);
   assemblyPole.rotation.z = 0.08;
-  addBox('topic-assembly-flag', 0.16, 0.10, 0.014, coral, -0.68, 1.64, -1.900, root, 0.006);
+  const assemblyFlag = addBox('topic-assembly-flag', 0.16, 0.10, 0.014, coral, -0.68, 1.64, -1.900, root, 0.006);
   const topicBookMaterials = [coral, softBlue, mint];
-  topicBookMaterials.forEach((material, index) => addBox(`topic-library-book-${index}`, 0.095, 0.18, 0.045, material,
+  const topicBooks = topicBookMaterials.map((material, index) => addBox(`topic-library-book-${index}`, 0.095, 0.18, 0.045, material,
     -0.09 + index * 0.10, 1.58, -1.900, root, 0.009));
   const topicLunchPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.018, 18), paper);
   topicLunchPlate.position.set(0.77, 1.51, -1.900); topicLunchPlate.userData.noOutline = true; topicLunchPlate.layers.set(1); root.add(topicLunchPlate);
@@ -569,8 +569,102 @@ export function buildClassroom(ctx) {
     pencil.rotation.y = -0.12;
     return desk;
   };
-  buildDesk(-0.52, -0.05, 1);
-  buildDesk(0.52, -0.05, 2);
+  const studentDesks = [buildDesk(-0.52, -0.05, 1), buildDesk(0.52, -0.05, 2)];
+
+  // L013 turns the permission topic into an in-world classroom action: listen,
+  // inspect the pictured request choices, and present the one that fits pair work.
+  const permissionRequestTargets = new Map();
+  const permissionRequestPins = new Map();
+  const permissionRequestSigns = new Map();
+  const permissionRequestFeedback = new Map();
+  let permissionRequestStage = '';
+  const pairIcon = new THREE.Group(); pairIcon.name = 'permission-request-pair-icon'; pairIcon.position.x = -0.77; root.add(pairIcon);
+  for (const x of [-0.07, 0.07]) {
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), M.offWhite);
+    head.position.set(x, 1.62, -1.898); head.userData.noOutline = true; head.layers.set(1); pairIcon.add(head);
+    const body = addBox(`permission-request-pair-body-${x}`, 0.07, 0.09, 0.018, paper, x, 1.51, -1.898, pairIcon, 0.006);
+    body.rotation.z = x < 0 ? -0.08 : 0.08;
+  }
+  const pairBook = addBox('permission-request-pair-book', 0.22, 0.035, 0.035, coral, 0, 1.43, -1.898, pairIcon, 0.006);
+  pairBook.rotation.z = -0.06;
+  const routineIcon = new THREE.Group(); routineIcon.name = 'permission-request-routine-icon'; routineIcon.position.x = 0; root.add(routineIcon);
+  addBox('permission-request-calendar', 0.23, 0.22, 0.025, paper, 0, 1.58, -1.898, routineIcon, 0.008);
+  addBox('permission-request-calendar-top', 0.23, 0.055, 0.03, coral, 0, 1.66, -1.878, routineIcon, 0.006);
+  for (const x of [-0.055, 0.055]) {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), mint);
+    dot.position.set(x, 1.54, -1.875); dot.userData.noOutline = true; dot.layers.set(1); routineIcon.add(dot);
+  }
+  const permissionChoices = [
+    { id: 'pair-request', x: -0.77, action: 'identify-polite-pair-work-permission-request' },
+    { id: 'routine-statement', x: 0, action: 'permission-request-i-work-in-pairs' },
+    { id: 'lunch-request', x: 0.77, action: 'permission-request-can-we-eat-lunch' },
+  ];
+  for (const choice of permissionChoices) {
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.32), new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+    }));
+    hit.name = `permission-request-world-${choice.id}-hit`;
+    hit.position.set(choice.x, 1.58, -1.878); hit.userData.noOutline = true; root.add(hit);
+    permissionRequestTargets.set(choice.id, ctx.registerInteract(hit, {
+      id: `permission-request-world-${choice.id}`,
+      label: `Present the ${choice.id.replaceAll('-', ' ')} card to the teacher`,
+      location: 'classroom', range: 4.2, disabled: true,
+      onUse: () => ctx.onPermissionRequestCardTap?.(choice.action)
+    }));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), M.brass.clone());
+    pin.name = `permission-request-feedback-${choice.id}`;
+    pin.position.set(choice.x + 0.22, 1.75, -1.86); pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
+    permissionRequestPins.set(choice.id, pin);
+    const sign = new THREE.Group(); sign.name = `permission-request-mark-${choice.id}`; sign.visible = false; root.add(sign);
+    const signMat = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.72 });
+    const first = new THREE.Mesh(kit.rboxGeo(0.045, 0.012, 0.012, 0.002, 1), signMat);
+    const second = new THREE.Mesh(kit.rboxGeo(0.075, 0.012, 0.012, 0.002, 1), signMat);
+    first.position.set(choice.x + 0.21, 1.69, -1.852); first.rotation.z = -0.62; first.userData.noOutline = true; first.layers.set(1);
+    second.position.set(choice.x + 0.255, 1.71, -1.852); second.rotation.z = 0.62; second.userData.noOutline = true; second.layers.set(1);
+    sign.add(first, second); permissionRequestSigns.set(choice.id, sign);
+  }
+  const permissionPairReady = new THREE.Group(); permissionPairReady.name = 'permission-pair-work-ready'; permissionPairReady.visible = false; root.add(permissionPairReady);
+  addBox('permission-pair-work-ready-plaque', 0.38, 0.20, 0.035, mint, 0, 1.12, -1.82, permissionPairReady, 0.012);
+  const permissionCheck = addBox('permission-pair-work-ready-check-a', 0.11, 0.022, 0.018, paper, -0.045, 1.11, -1.795, permissionPairReady, 0.006);
+  permissionCheck.rotation.z = -0.64;
+  const permissionCheckLong = addBox('permission-pair-work-ready-check-b', 0.16, 0.022, 0.018, paper, 0.055, 1.13, -1.795, permissionPairReady, 0.006);
+  permissionCheckLong.rotation.z = 0.64;
+  ctx.setPermissionRequestStage = (stage) => {
+    const active = stage === 'permission-request-choose';
+    const completed = stage === 'permission-request-complete';
+    const visible = active || completed;
+    if (stage === 'permission-request-choose' && permissionRequestStage !== stage) permissionRequestFeedback.clear();
+    if (!visible) permissionRequestFeedback.clear();
+    permissionRequestStage = stage;
+    // The same wall board changes its symbols for this classroom scenario.
+    assemblyPole.visible = !visible; assemblyFlag.visible = !visible;
+    topicBooks.forEach((book) => { book.visible = !visible; });
+    topicRoutePins.forEach((pin) => { pin.visible = !visible; });
+    pairIcon.visible = visible; routineIcon.visible = visible;
+    permissionPairReady.visible = completed;
+    permissionChoices.forEach((choice) => {
+      const target = permissionRequestTargets.get(choice.id);
+      target.disabled = !active;
+      const feedback = permissionRequestFeedback.get(choice.id);
+      const pin = permissionRequestPins.get(choice.id);
+      const sign = permissionRequestSigns.get(choice.id);
+      pin.visible = visible && feedback !== undefined;
+      pin.material.color.set(feedback === false ? 0xd45c55 : 0x3f9a69);
+      sign.visible = visible && feedback !== undefined;
+      sign.children.forEach((part) => part.material.color.set(feedback === false ? 0x8f322c : 0x315348));
+    });
+    studentDesks[0].position.x = completed ? -0.38 : -0.52;
+    studentDesks[1].position.x = completed ? 0.38 : 0.52;
+  };
+  ctx.setPermissionRequestFeedback = (id, correct) => {
+    const pin = permissionRequestPins.get(id);
+    if (!pin) return;
+    permissionRequestFeedback.set(id, !!correct);
+    pin.visible = true; pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    permissionRequestSigns.get(id).visible = true;
+    permissionRequestSigns.get(id).children.forEach((part) => part.material.color.set(correct ? 0x315348 : 0x8f322c));
+    pin.scale.setScalar(1.35);
+  };
 
   // L011 turns the heard quiet-entry and class-list instructions into a
   // two-clue search across the student desks. The distractors stay visible so

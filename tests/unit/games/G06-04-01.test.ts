@@ -33,8 +33,8 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.errorToLevel.E_ENG_6_1_L4_3).toBe('G06-04-01-L012');
     expect(manifest.curriculumNote).toMatch(/L011.*ENG\.6\.1\.L4\.b.*L012.*ENG\.6\.1\.L4\.b/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L013'))?.phase).toBe('model');
-    expect(manifest.errorToLevel.E_ENG_6_1_P1_1).toBe('G06-04-01-L013');
-    expect(manifest.curriculumNote).toMatch(/L013.*ENG\.6\.1\.P1\.a-b.*without requiring speech/s);
+    expect(manifest.errorToLevel.E_ENG_6_1_S2_4).toBe('G06-04-01-L013');
+    expect(manifest.curriculumNote).toMatch(/L013.*ENG\.6\.1\.S2\.a.*without requiring speech/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L014'))?.phase).toBe('guided');
     expect(manifest.errorToLevel.E_ENG_6_1_P1_2).toBe('G06-04-01-L014');
     expect(manifest.curriculumNote).toMatch(/L014.*positive-statement intonation.*without speaking/s);
@@ -160,7 +160,7 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.errorToLevel.E_ENG_6_1_S1_3).toBe('G06-04-01-L054');
     expect(manifest.curriculumNote).toMatch(/L054.*ENG\.6\.1\.S1\.a.*all three clean first-attempt choices/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L055'))?.phase).toBe('model');
-    expect(manifest.errorToLevel.E_ENG_6_1_S2_1).toBe('G06-04-01-L055');
+    expect(manifest.errorToLevel.E_ENG_6_1_S2_4).toBe('G06-04-01-L013');
     expect(manifest.curriculumNote).toMatch(/L055.*ENG\.6\.1\.S2\.a.*zero independent mastery/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L056'))?.phase).toBe('guided');
     expect(manifest.errorToLevel.E_ENG_6_1_S2_2).toBe('G06-04-01-L056');

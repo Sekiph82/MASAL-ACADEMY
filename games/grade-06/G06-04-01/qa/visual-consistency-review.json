@@ -244,14 +244,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L011-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "75b790677b41dd573320f4fc08676783bdd039deb013fe63a08fa87c2ed77643"
+          "sha256": "7fc9c5c4f32d09c79595c23dd2cbc79ac1b48495eaf42fff48d14e14efda6746"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L011-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "a74e5b25f034d48be9e1bbbfd7ed92114360a68e573e32c571537b80af8c49da"
+          "sha256": "9384ef577629d0c11b824b1aa93804d5d610bf22527b551ffcb01a3635e06d33"
         }
       ],
       "finding": "Uses the same Cozy Room bedroom set, pale-oak materials, warm light and shared lesson card; pending human quality acceptance."
@@ -266,14 +266,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L012-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "85b9d1dd7384da41ed645bf60ec77e32c309d2710ead28e3df66e36f5aaf5f97"
+          "sha256": "8d8a9a9957d1181e5780d54f3d9704fda8b3281645778f4fce8aca9395315a09"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L012-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "c127b194425608173b5ff8ee409c268d1e779bcad0e656896544b96be098fdf4"
+          "sha256": "a44bacaf67781fb223dcf4ccf763b1980f6a8d460bb8625b000df9c367df4553"
         }
       ],
       "finding": "Added a back-wall framed welcome frieze with three paper pennants and a child-scale backpack beside the waiting bench using the existing pale-oak, paper, coral, teal, and leaf materials. Added inspectable 3D visitor-role props (badge, pennant, lunch tray) and evidence props (new-student badge, garden map, banner distractor), with stage-gated targets and persistent green/red feedback pins. Matched 1400x876 opening and active captures were reviewed by the producer; the active capture shows the map/badge evidence and Cozy Room palette. Independent human quality acceptance remains required."
@@ -288,17 +288,17 @@
           "file": "games/grade-06/G06-04-01/qa/level-L013-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "b55faaa0e7acb6b15811011cf68fa775d0fcd8ed7ce573bdc96eff82232e1846"
+          "sha256": "d67f38627c0bbed7287e58707f9e42b3a682eda667570cb71eebdd9cc3e5625a"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L013-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "46e5b955824d967b2c2bcb7443686fd9c820e64ae309bbe9de71110c732b6ff5"
+          "sha256": "cfcee51255c6de1f912a80a94d845f85134634b343ede3dc69ef8419f1c8448f"
         }
       ],
-      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+      "finding": "Producer-inspected active capture shows the permission-request model, classroom board and paired desks without covering the lesson panel. Independent visual/human review remains required."
     },
     {
       "level_id": "G06-04-01-L014",
@@ -310,14 +310,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L014-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "dd05c76206334274c2cd97b6daa7708001c5652db9ed32c0987d855621618655"
+          "sha256": "a15035149c45f86ede9bbda728ac94085f8232e4d3477cc52673e6bef13469f8"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L014-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "272a66f5a4bd209f53405e84279d71b431cf2912ab32a6dc8fcb379667c494cb"
+          "sha256": "022a07f6953394060a27e3d99de142f6af890f4354d6d69c6ff784095a458300"
         }
       ],
       "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
@@ -332,14 +332,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L015-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "2ed61f7ce2f82ec1d82e89dc037288b0791640f3c6f94b074c538e324fdcea90"
+          "sha256": "154565e8c3615ee7ca72bb0479c4b3fb02001d100eb0e94c2719c9e1578107ad"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L015-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "4872e04ff4c254f02929e21a952c5a4df118383b44d501cf44136cd2dc5e119d"
+          "sha256": "05b23ad3a27760690970c7f34b054b62bf955107360f8d96b42f1ca628feff38"
         }
       ],
       "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."

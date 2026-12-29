@@ -298,6 +298,16 @@ export function installLearning(ctx, academy) {
       ? 'Yeni öğrenciyi gösteren kanıtı buldun. Şimdi okul bahçesinin yeni toplanma yeri olduğunu gösteren haritayı seç.'
       : 'Yeni toplanma yerini gösteren haritayı buldun. Şimdi duyurudaki yeni öğrenciyi gösteren rozeti de seç.';
   };
+  const permissionRequestWorldIdByAction = new Map([
+    ['identify-polite-pair-work-permission-request', 'pair-request'],
+    ['permission-request-i-work-in-pairs', 'routine-statement'],
+    ['permission-request-can-we-eat-lunch', 'lunch-request'],
+  ]);
+  ctx.onPermissionRequestCardTap = (action) => {
+    if (academy.api.state().stage !== 'permission-request-choose' || !permissionRequestWorldIdByAction.has(action)) return;
+    academy.api.step(action);
+    ctx.setPermissionRequestFeedback?.(permissionRequestWorldIdByAction.get(action), action === 'identify-polite-pair-work-permission-request');
+  };
   ctx.onTopicDispatchTap = (topic) => {
     const stage = academy.api.state().stage;
     const actionByTopic = stage === 'match-event'
@@ -400,6 +410,7 @@ export function installLearning(ctx, academy) {
     button.addEventListener('click', () => {
       const beforeStage = academy.api.state().stage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
+      else if (permissionRequestWorldIdByAction.has(id)) ctx.onPermissionRequestCardTap?.(id);
       else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
@@ -548,6 +559,7 @@ export function installLearning(ctx, academy) {
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
     const openingEventBoard = ['match-event', 'match-evidence', 'complete'].includes(state.stage);
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent || openingEventBoard ? 'classroom' : 'home');
+    ctx.setPermissionRequestStage?.(state.stage);
     ctx.setTopicDispatchReady?.(state.stage === 'match-event' || state.stage === 'listening-topic-answer');
     ctx.setListeningDetailStage?.(state.stage);
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
@@ -1098,14 +1110,14 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'permission-request-ready' || state.stage === 'permission-request-playing') {
-      showModel('<span class="lesson-model-icon">DİNLE</span><span>İzin isterken kısa ve nazik bir soru kullanılır. Dinle; sınıfta ikili çalışma için hangi cümle uygun bir izin isteğidir?</span>');
-      prompt.textContent = state.stage === 'permission-request-playing' ? 'Duyuru bitince nazik izin isteğini tanı.' : 'Örnek cümleyi dinle; sonra amacını eşleştir.';
+      showModel('<span class="lesson-model-icon">DİNLE</span><span>İzin isterken kısa ve nazik bir soru kullanılır. Modeli dinle; sonra sınıf panosunda ikili çalışma için öğretmene iletilecek isteği bul.</span>');
+      prompt.textContent = state.stage === 'permission-request-playing' ? 'Duyuru bitince sınıf panosundaki üç durumu incele.' : 'Örnek cümleyi dinle; sınıf panosundaki durumları sonra karşılaştır.';
       addAction('Play the permission request example', 'play-permission-request-model');
       return;
     }
     if (state.stage === 'permission-request-choose') {
       showModel('<span class="lesson-model-icon">ÖRNEĞİ SEÇ</span><span>“May I…?” birinden izin ister. Dinlediğin cümle, ikili çalışma için öğretmenden izin istemektedir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Bir istek soru biçiminde ve nazik olmalı; yalnız bir alışkanlığı söylemek izin istemez.' : 'Hangi seçenek ikili çalışma için öğretmenden nazikçe izin ister?';
+      prompt.textContent = state.listeningMistakes ? 'Kırmızı işaretli kart izin istemiyor ya da başka bir konuya ait. Panodaki simgeleri yeniden incele.' : 'Öğretmene sunmak için panoda hem nazik izin sorusunu hem de ikili çalışma durumunu eşleştir. Sol panel seçenekleri de kullanılabilir.';
       addAction('May I work in pairs for this activity, please?', 'identify-polite-pair-work-permission-request');
       addAction('I work in pairs every day.', 'permission-request-i-work-in-pairs');
       addAction('Can we eat lunch now?', 'permission-request-can-we-eat-lunch');
@@ -1114,7 +1126,7 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'permission-request-complete') {
       showModel('<span class="lesson-model-icon">TAMAM</span><span>“May I…?” açıkça izin isteyen nazik bir soru kalıbıdır.</span>');
-      prompt.textContent = 'Bu model, sınavdaki izin isteme konusunu dinleyerek tanıtır; konuşma kaydı veya bağımsız konuşma ustalığı ölçmez.';
+      prompt.textContent = 'Öğretmene nazik izin sorusu ilettin; ikili çalışma düzeni açıldı. Bu model, sınavdaki izin isteme konusunu dinleyerek tanıtır; konuşma kaydı veya bağımsız konuşma ustalığı ölçmez.';
       addAction('Continue to positive statement intonation', 'start-positive-statement-intonation');
       return;
     }
