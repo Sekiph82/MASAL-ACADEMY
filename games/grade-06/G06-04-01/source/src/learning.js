@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1824,6 +1824,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-revision-guided-complete') {
       showModel('<div class="school-notice-preview" aria-label="Revised visitor guide"><strong>REVISED · VISITOR ROUTE</strong><div class="notice-scan-lines"><span>Welcome visitors.</span><span>First, go to the assembly hall.</span><span>Then, visit the library.</span></div></div><span>Kanıtı kullanarak rota sırasını düzelttin. Bu rehberli çalışma bağımsız yazma ustalığı vermez.</span>');
       prompt.textContent = 'Kontrol listesi taslaktaki ilk durağı kütüphaneden salona çevirdi.';
+      addAction('Try an independent Republic Day revision', 'start-independent-republic-day-feedback-revision');
+      return;
+    }
+    if (state.stage === 'writing-revision-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY DISPLAY · DRAFT</strong><div class="notice-scan-lines"><span>DRAFT <b>Look at the class flag.</b></span><span>PEER NOTE <b>I know what to find, but where is it?</b></span><span>SOURCE <b>Flag display · next to the library entrance</b></span></div></div><span>Geri bildirimi ve kaynak kartını oku. Yeni metinde eksik kalan bilgiyi bulup cümleyi düzelt.</span>');
+      prompt.textContent = 'Bağımsız uygulama: akran notunu kaynakla birlikte değerlendir.';
+      addAction('Inspect the draft and peer feedback', 'inspect-republic-day-draft-and-peer-feedback');
+      return;
+    }
+    if (state.stage === 'writing-revision-transfer-feedback') {
+      showModel('<div class="school-notice-preview"><strong>WHAT IS MISSING?</strong><div class="notice-scan-lines"><span>PEER NEED <b>Where is the flag?</b></span><span>SOURCE <b>Next to the library entrance</b></span></div></div><span>Akran notu ile kaynakta bulunan bilgi arasındaki bağı kur.</span>');
+      prompt.textContent = 'Taslağın okur için hangi önemli bilgisi eksik?';
+      addAction('The location of the flag display', 'choose-missing-flag-display-location'); addAction('The name of the event', 'choose-missing-event-topic');
+      return;
+    }
+    if (state.stage === 'writing-revision-transfer-edit') {
+      showModel('<div class="school-notice-preview"><strong>REVISE FOR THE READER</strong><div class="notice-scan-lines"><span>SOURCE <b>Next to the library entrance</b></span><span>ADD <b>where to find the flag</b></span></div></div><span>Cümleyi yeni okurun sorusuna cevap verecek şekilde yeniden kur.</span>');
+      prompt.textContent = 'Hangi cümle bayrağın yerini açıkça söyler?';
+      addAction('Look at the class flag next to the library entrance.', 'revise-flag-sentence-with-display-location'); addAction('Look at the lunch menu.', 'keep-vague-flag-sentence');
+      return;
+    }
+    if (state.stage === 'writing-revision-transfer-reason') {
+      showModel('<div class="school-notice-preview"><strong>EXPLAIN YOUR REVISION</strong><div class="notice-scan-lines"><span>FEEDBACK <b>Where is it?</b></span><span>REVISION <b>Next to the library entrance</b></span></div></div><span>Düzeltmeni akran geri bildirimi ve kaynak kartındaki kanıta bağla.</span>');
+      prompt.textContent = 'Bu ayrıntıyı neden ekledin?';
+      addAction('The peer asked where; I checked the source card.', 'choose-peer-feedback-and-source-reason'); addAction('I changed it only because it sounded nicer.', 'choose-style-only-reason');
+      return;
+    }
+    if (state.stage === 'writing-revision-transfer-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Revised Republic Day display note"><strong>REVISED · REPUBLIC DAY DISPLAY</strong><div class="notice-scan-lines"><span>Look at the class flag.</span><span>It is next to the library entrance.</span></div></div><span>Yeni durumda geri bildirim ve kaynak kanıtını kullanarak metni iyileştirdin.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Temiz ilk deneme: kanıtı kullanarak bağımsız düzeltme yaptın.' : 'Düzeltmeli rota tamamlandı; bağımsız puan verilmez.';
       return;
     }
 
