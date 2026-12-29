@@ -78,5 +78,8 @@ export function installTabletControls(ctx) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.controls.state.keys.clear();
   });
-  document.body.append(dock);
+  // Keep scene actions inside the marked world surface. The dock stays in the
+  // same visible position, but the browser agent and keyboard/screen-reader
+  // tools can now distinguish world controls from lesson-panel answer cards.
+  (document.getElementById('world-view') || document.body).append(dock);
 }

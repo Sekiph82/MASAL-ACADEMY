@@ -88,7 +88,7 @@ html, body {
 }
 .era-touch[hidden] { display: none; }
 .era-touch button { min-width: 44px; min-height: 44px; border: 1px solid #ffffffaa; border-radius: 12px; background: #f7f1ff; color: #332854; font: 700 18px var(--font); touch-action: none; }
-.era-touch button[data-touch-action="use"] { padding-inline: 12px; font-size: 14px; }
+.era-touch button[data-touch-action="use"] { padding-inline: 12px; font-size: 18px; }
 .era-touch-hint { display: none; }
 
 /* ------------------------------------------------------------------ boot */

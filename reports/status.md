@@ -810,3 +810,18 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: game source build; focused G06-04-01 Vitest 2/2; `node games/grade-06/G06-04-01/qa/learning-l009-world-evidence.mjs` (continues from L009 through L010, mouse selects both world clues; flag-only and list-only evidence do not advance, both clues do; L009 world hits also pass mouse and Chromium touch emulation; stable camera yaw; 0 page errors). Audio completion is simulated and this is not physical SM-X810/student evidence.
 - Visual evidence: `games/grade-06/G06-04-01/qa/level-L010-reflection-evidence-1180x820.png`; classroom evidence board and group-readiness markers inspected in-browser. The independent reviewer found the final class-list, ready-group, and flag hit areas non-overlapping; game-wide G6 remains 50/100 REVISE and G7 not passed. The reviewer did not rerun the latest PASS command.
 - Game-wide G6 remains 50/100 REVISE and G7 not passed; 0/61 levels accepted, all 180 plan rows review-required, and MEB rights 0/20. New level production stays paused; no deployment.
+
+# 2026-12-29 — My Daily Adventure first-action onboarding repair
+
+- Replaced the mismatched intro wording and duplicate panel action with a visible, accessible desk-lamp target in the 3D world. The classroom prompt directs mouse/touch users to tap the lamp and tablet users to use the touch control; the next assembly-choice prompt appears only after the lamp interaction.
+- Manually verified in Chrome with real pointer clicks: the lamp interaction advances to the school-context choice. The visible confirmation reads “Masa lambası yandı ve ipuçlarını görünür yaptı.” and the next prompt is present.
+- PASS: source build; focused G06-04-01 unit tests 2/2; `git diff --check` (line-ending warnings only). Generated verifier screenshots were restored after inspection.
+- Game-Anything remains blocked overall: headless verifier startup timeouts, text-size findings, and low world-action ratio remain. No new levels, deployment, commit, or push. Existing G6 remains 50/100 REVISE; 0/61 levels accepted, MEB rights 0/20, G7 and physical SM-X810/student/teacher acceptance remain open.
+
+# 2026-12-29 — My Daily Adventure L001 world-context choice
+
+- Extended the existing L001 opening route: the desk-lamp action now opens the classroom, where three school-context dispatch cards are selectable in the 3D world. The learner can also use the left-panel choices. A wrong library choice stays retryable with a contrastive clue; the assembly card advances to evidence checking.
+- Removed the centered world confirmation banner after the room transition because it obscured the classroom board. The completion cue now appears in the lesson prompt, leaving the evidence board visible.
+- Updated `design/GDD.md` with the actual opening route and its evidence limits.
+- PASS: `node games/grade-06/G06-04-01/source/build.mjs`; `node games/grade-06/G06-04-01/qa/first-action.mjs` (projected Chromium mouse clicks on wrong/right world cards; wrong remains retryable, right advances, 0 page errors); `npx vitest run tests/unit/games/G06-04-01.test.ts` (2/2); `git diff --check` (CRLF warnings only). Manual Chrome inspection also confirmed the board is unobstructed and the panel fallback explains a wrong library selection.
+- This is local browser evidence, not physical SM-X810 or student/teacher play. It does not change game-wide acceptance: independent G6 50/100 REVISE; 0/61 accepted; MEB rights 0/20; G7 and Game-Anything-wide startup/readability/world-action gates remain open. No new levels, deployment, commit, or push.

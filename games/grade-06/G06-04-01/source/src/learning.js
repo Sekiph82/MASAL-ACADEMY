@@ -3,8 +3,22 @@
 export function installLearning(ctx, academy) {
   const deskLamp = ctx.interactables.find((item) => item.id === 'deskLamp');
   if (!deskLamp || typeof deskLamp.onUse !== 'function' || !academy?.api) return false;
+  const worldActionSurface = ctx.renderer.domElement;
+  worldActionSurface.addEventListener('keydown', (event) => {
+    if (worldActionSurface.dataset.gaAction !== 'use-desk-lamp' ||
+        !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    const rect = worldActionSurface.getBoundingClientRect();
+    ctx.controls.interactAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
 
   const panel = document.createElement('section');
+  const worldView = document.getElementById('world-view');
+  const worldFirstCue = document.createElement('div');
+  worldFirstCue.className = 'world-first-cue';
+  worldFirstCue.hidden = true;
+  worldFirstCue.setAttribute('role', 'status');
+  worldView.append(worldFirstCue);
   const announcementAudio = new Audio('assets/audio/school-assembly-announcement.wav');
   const transferAudio = new Audio('assets/audio/republic-day-assembly-announcement.wav');
   const meaningAudio = new Audio('assets/audio/republic-day-meaning-announcement.wav');
@@ -81,6 +95,7 @@ export function installLearning(ctx, academy) {
   goal.dataset.gaGoal = '';
   goal.textContent = 'Hedef: Okul yaşamı ipuçlarını keşfet ve bilgini yeni görevlerde kullan.';
   const model = document.createElement('div');
+  model.id = 'lesson-model';
   model.className = 'lesson-model';
   model.setAttribute('aria-label', 'Çalışılmış görsel ipucu örneği');
   const prompt = document.createElement('p');
@@ -226,17 +241,20 @@ export function installLearning(ctx, academy) {
     }
   };
   ctx.onTopicDispatchTap = (topic) => {
-    if (academy.api.state().stage !== 'listening-topic-answer') return;
-    const actionByTopic = {
-      assembly: 'pick-topic-assembly',
-      library: 'pick-topic-library',
-      lunch: 'pick-topic-lunch'
-    };
+    const stage = academy.api.state().stage;
+    const actionByTopic = stage === 'match-event'
+      ? { assembly: 'choose-assembly', library: 'choose-library', lunch: 'choose-lunch' }
+      : stage === 'listening-topic-answer'
+        ? { assembly: 'pick-topic-assembly', library: 'pick-topic-library', lunch: 'pick-topic-lunch' }
+        : null;
+    if (!actionByTopic) return;
     const action = actionByTopic[topic];
     if (!action) return;
     academy.api.step(action);
     const result = academy.api.state();
-    ctx.setTopicDispatchFeedback?.(topic, result.stage === 'listening-topic-complete');
+    ctx.setTopicDispatchFeedback?.(topic, stage === 'match-event'
+      ? result.stage === 'match-evidence'
+      : result.stage === 'listening-topic-complete');
   };
   ctx.onListeningDetailTap = (kind, value) => {
     const stage = academy.api.state().stage;
@@ -279,6 +297,7 @@ export function installLearning(ctx, academy) {
   panel.append(badge, audioToggle, goal, model, prompt, workbench, choices, controlNote);
   document.getElementById('lesson-scroll')?.append(panel);
 
+  let visibleWorldPromptStage = 'find-lamp';
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
     if (ui.pauseOpen && !announcementAudio.paused) announcementAudio.pause();
@@ -292,6 +311,7 @@ export function installLearning(ctx, academy) {
     if (ui.pauseOpen && !positiveStatementAudio.paused) positiveStatementAudio.pause();
     if (ui.pauseOpen && !classLeaderDutyAudio.paused) classLeaderDutyAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    worldFirstCue.hidden = !['find-lamp', 'match-event'].includes(visibleWorldPromptStage) || !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
   });
@@ -424,16 +444,53 @@ export function installLearning(ctx, academy) {
 
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
+    visibleWorldPromptStage = state.stage;
+    const useControl = document.querySelector('[data-touch-action="use"]');
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    worldFirstCue.hidden = !gameState.started || state.stage !== 'find-lamp' || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     goal.hidden = state.stage !== 'find-lamp';
-    if (state.stage === 'find-lamp') model.dataset.gaPrompt = 'use-desk-lamp';
-    else model.removeAttribute('data-ga-prompt');
+    if (state.stage === 'find-lamp') {
+      model.removeAttribute('data-ga-prompt');
+      worldFirstCue.dataset.gaPrompt = 'use-desk-lamp';
+      worldFirstCue.textContent = 'Masa lambasına dokun veya tıkla. Tablette Use düğmesini kullan.';
+      worldActionSurface.dataset.gaAction = 'use-desk-lamp';
+      worldActionSurface.setAttribute('role', 'button');
+      worldActionSurface.setAttribute('tabindex', '0');
+      worldActionSurface.setAttribute('aria-label', 'Turn on the desk lamp');
+      worldActionSurface.setAttribute('aria-describedby', 'lesson-model');
+      useControl?.removeAttribute('data-ga-action');
+      useControl?.removeAttribute('data-ga-prompt');
+      useControl?.setAttribute('aria-label', 'Use nearby object');
+    } else {
+      model.removeAttribute('data-ga-prompt');
+      // The first-action cue sits over the lamp in the home room. Once the
+      // learner arrives at the classroom board, keep that world unobstructed.
+      worldFirstCue.hidden = true;
+      if (state.stage === 'match-event') {
+        worldFirstCue.removeAttribute('data-ga-prompt');
+        worldFirstCue.removeAttribute('data-ga-confirmed');
+        worldFirstCue.textContent = '';
+        prompt.dataset.gaPrompt = 'choose-assembly';
+      } else {
+        worldFirstCue.removeAttribute('data-ga-confirmed');
+        worldFirstCue.textContent = '';
+        prompt.removeAttribute('data-ga-prompt');
+      }
+      worldActionSurface.removeAttribute('data-ga-action');
+      worldActionSurface.removeAttribute('role');
+      worldActionSurface.removeAttribute('tabindex');
+      worldActionSurface.setAttribute('aria-label', 'Etkileşimli 3D okul dünyası');
+      worldActionSurface.removeAttribute('aria-describedby');
+      useControl?.removeAttribute('data-ga-prompt');
+      if (useControl) useControl.setAttribute('aria-label', 'Use nearby object');
+    }
     const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
-    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent ? 'classroom' : 'home');
-    ctx.setTopicDispatchReady?.(state.stage === 'listening-topic-answer');
+    const openingEventBoard = ['match-event', 'match-evidence', 'complete'].includes(state.stage);
+    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent || openingEventBoard ? 'classroom' : 'home');
+    ctx.setTopicDispatchReady?.(state.stage === 'match-event' || state.stage === 'listening-topic-answer');
     ctx.setListeningDetailStage?.(state.stage);
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
     const responsibilityStage = state.stage.startsWith('responsibility-');
@@ -467,23 +524,20 @@ export function installLearning(ctx, academy) {
     choices.replaceChildren();
     sequenceOptions = [];
 
-    const useControl = document.querySelector('[data-touch-action="use"]');
     if (state.stage === 'find-lamp') {
-      if (useControl) useControl.dataset.gaAction = 'use-desk-lamp';
       showModel('<span class="lesson-model-icon">💡</span><span>Turn on the desk lamp to reveal clues. Tablet: tap Use.</span>');
-      prompt.textContent = 'Önce okul hakkında bildiklerini zihninde hatırla. Birazdan resim ipuçlarını bu bilgilerle eşleştireceksin; konuşmana veya bir şey kaydetmene gerek yok.';
-      addAction('Turn on the desk lamp', 'use-desk-lamp');
+      prompt.textContent = 'Odadaki masa lambasını bulup dokun veya tıkla. Tablette Use düğmesini kullanabilirsin.';
       return;
     }
-    if (useControl) delete useControl.dataset.gaAction;
+    useControl?.removeAttribute('data-ga-action');
 
     if (state.stage === 'match-event') {
-      showModel('<span class="lesson-model-icon">📚 + 🤫</span><span><b>Örnek:</b> Kitaplar ve sessiz raflar, <i>library visit</i> (kütüphane ziyareti) fikrini hatırlatır.</span>');
+      showModel('<span class="lesson-model-icon">📚</span><span><b>Örnek:</b> Kitaplar, <i>library visit</i> (kütüphane ziyareti) fikrini hatırlatır. Tahtadaki bayrak, kitap ve yemek ipuçlarını incele; bir okul bağlamı seç.</span>');
       prompt.textContent = state.hintShown
-        ? 'İpucu: bayrak ve birlikte toplanan öğrenciler bir school assembly (okul toplantısı/töreni) bağlamını hatırlatabilir.'
+        ? 'İpucu: Tahtadaki bayrak, school assembly (okul toplantısı/töreni) ipucudur.'
         : state.mistakes
-        ? 'Bu eşleşme olmadı. Kitaplar kütüphaneyi, tepsi ve çatal öğün molasını anlatır. Bayrak ve bir araya gelmiş öğrenciler hangi okul bağlamını hatırlatıyor?'
-        : 'Şimdi yeni ipuçları: bayrak ve birlikte bekleyen öğrenciler. Bu ipuçları hangi okul bağlamını hatırlatıyor?';
+        ? 'Bu seçim olmadı. Kitaplar kütüphaneyi, yemek tabağı öğün molasını düşündürür. Bayrak hangi okul bağlamını hatırlatıyor?'
+        : 'Masa lambası okul ipuçlarını açtı. Tahtadaki üç ipucunu incele: bayrak, kitaplar ve yemek tabağından hangisi duyurudaki okul bağlamını gösteriyor? Tahtaya dokun veya soldaki seçeneklerden birini kullan.';
       for (const action of legalActions) {
         if (action.id === 'choose-assembly') addAction('🏫 School assembly', action.id);
         if (action.id === 'choose-library') addAction('📚 Library visit', action.id);
