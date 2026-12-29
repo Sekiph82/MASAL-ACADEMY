@@ -98,7 +98,7 @@
 
 - **Status: in_progress.** Independent review after the visible touch toggle scored 65/100 REVISE (3,3,3,4,3,4,3), so G6 remains below 75. The touch-emulated test and production build/typecheck pass are documented. GDD, FUN checklist, status and ledger have the current score/limits. Official 2026–27 TYMM source check and owner-blocked mapping, rights, device, human/learner and platform gates remain unchanged. Shared `tasks.md` pointer request and local/remote deletion of `tasks-codex.md` remain recorded. Sync the current ledger to correct remote (`Sekiph82/MASAL-ACADEMY`) and verify readback.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
-- **2026-12-30 external-state check:** updated `codex.tasks.md` was synced to `Sekiph82/MASAL-ACADEMY` branch `gorev-planlayicisi` in commit `f5bde570534bf57ec2989c34d6c279fd63a452c0`, blob `c09b195de669296cf421f33124ec305a8a7eb35e`. GitHub readback matches local content after newline normalization (the local file has one additional trailing blank line). This sync contains the progressive-feedback evidence and current 70/100 review; no curriculum, teacher, platform, or device gate was resolved.
+- **2026-12-30 earlier external-state check:** task ledger sync commit `f5bde570534bf57ec2989c34d6c279fd63a452c0`, blob `c09b195de669296cf421f33124ec305a8a7eb35e`, recorded the then-current progressive-feedback state. That score/evidence state is superseded by the later C10 entries above.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
 
