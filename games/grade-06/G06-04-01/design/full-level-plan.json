@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 53,
+  "implemented_primary_level_count": 54,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1715,16 +1715,16 @@
     },
     {
       "level_id": "G06-04-01-L054",
-      "section": "School Life / Konuşma / Independent new context / class leader",
+      "section": "School Life / Konuşma / Independent new context / school celebration helper plan",
       "official_outcome_code": "ENG.6.1.S1.",
       "process_component": [
         "ENG.6.1.S1.a"
       ],
-      "knowledge": "Konuşma öncesi hazırlanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "prepare for a speaking-expression task: use class leader evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a class leader evidence path in school entry, corridors, assembly area and celebration board; task focus: class leader; recall a fictional scene and identify the audience and purpose before planning a verbal message. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen class leader situation in another part of the school day; recall a fictional scene and identify the audience and purpose before planning a verbal message and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.",
+      "knowledge": "ENG.6.1.S1.a: prepare a relevant message plan for school roles, routines and celebrations by connecting an audience, purpose and supported detail. No audio or speech scoring is used.",
+      "skill": "Independently transfer audience-purpose-evidence planning to a new school celebration context.",
+      "game_mechanic": "Inspect an unseen celebration notice, then choose a fitting helper-team opening, source-supported flag setup detail and purpose-matched supportive closing. Each choice changes the plan board.",
+      "student_action": "Without a worked answer, build a three-part written plan for class helpers preparing a school celebration; use the event notice to justify the detail.",
+      "correct_answer_or_rubric": "Correct sequence: “Hello, helper team. Let’s prepare together.”; “Set up the flags in the main hall at 8:30.”; “Can you help set up the hall?” Credit only if all three are correct on the first attempt. Any repaired route receives zero independent credit. No speech recording or pronunciation score.",
       "error_code": "E_ENG_6_1_S1_3",
       "remediation_level_id": "G06-04-01-L054-R",
       "remediation": {
@@ -1734,12 +1734,12 @@
         "repair_action": "Show a new contrasting class leader clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L054.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new class leader situation in a different school life location; use new evidence to recall a fictional scene and identify the audience and purpose before planning a verbal message. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Apply the audience-purpose-detail relationship in an unseen school celebration plan without hints; explain the evidence detail by selecting the matching notice line.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Konuşma öncesi hazırlanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-18",
-      "design_signature": "ENG.6.1.S1.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|S1",
+      "design_signature": "ENG.6.1.S1.|independent_transfer|school celebration|helper team opening + flag setup evidence + supportive closing|written plan",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"

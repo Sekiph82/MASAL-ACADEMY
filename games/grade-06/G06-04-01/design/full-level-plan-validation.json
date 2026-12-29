@@ -64,7 +64,7 @@
     "rights_verified": 0
   },
   "implementation_and_acceptance": {
-    "implemented": 53,
+    "implemented": 54,
     "accepted": 0
   },
   "duplicate_text_audit": {
@@ -78,9 +78,9 @@
   "semantic_novelty_screen": {
     "method": "Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.",
     "same_core_mechanic_groups": 14,
-    "rows_in_flagged_groups": 33,
-    "extra_rows_beyond_one_per_group": 19,
-    "candidate_count_after_conservative_group_collapse": 161,
+    "rows_in_flagged_groups": 32,
+    "extra_rows_beyond_one_per_group": 18,
+    "candidate_count_after_conservative_group_collapse": 162,
     "review_required_groups": [
       {
         "signature": "ENG.6.1.W5.|ENG.6.1.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
@@ -93,8 +93,7 @@
         "signature": "ENG.6.1.S1.|ENG.6.1.S1.a|recall a fictional scene and identify the audience and purpose before planning a verbal message",
         "level_ids": [
           "G06-04-01-L052",
-          "G06-04-01-L053",
-          "G06-04-01-L054"
+          "G06-04-01-L053"
         ]
       },
       {
