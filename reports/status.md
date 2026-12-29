@@ -464,3 +464,8 @@ L022 models comparing an earlier school-celebration prediction with a written na
 L023 uses a fictional visitor route to compare FIRST/THEN actions and infer the student guide's responsibility from the destination clue. The learner must preserve route order, then join guide and assembly-hall clues. The guided task awards no independent mastery.
 - PASS: build; unit tests 2/2; L022→L023 touch QA corrected reversed sequence and unrelated lunch inference, zero independent credit/JS errors; screenshots recorded and reviewed; validator 46/46 outcomes, 166/166 process components, 23 implemented/0 accepted, issues 0; visual pairs 23/23.
 - Emulation is not physical SM-X810. Remaining: conservative 158 candidates, MEB rights 0/20, human/student reviews, visual G6, Game-Anything failures, G0–G7. Latest push `8c9a30a` (L022); L023 pending. No deployment, ten-game goal active.
+
+## 2026-12-29 — L024 independent inference transfer
+L024 moves R3.e-f to an unseen celebration-task notice. The learner connects paper-flag folding with placing flags by the hall doors, infers celebration preparation, and selects the supporting text. Both decisions need first-try correctness for independent credit.
+- PASS: build; unit tests 2/2; touch QA corrected two wrong inferences/evidence picks, zero independent credit and zero JS errors; screenshot pair captured/reviewed; plan validator 46/46 outcomes, 166/166 components, 24 implemented/0 accepted, issues 0; visual pairs 24/24.
+- Emulation is not SM-X810. Remaining: 158 conservative candidates, MEB rights 0/20, human/student/teacher/curriculum review, visual G6, Game-Anything failures, and G0–G7. Latest push `9434090` (L023); L024 pending. No deployment; full ten-game objective active.

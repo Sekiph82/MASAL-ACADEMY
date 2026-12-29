@@ -214,3 +214,8 @@ Focused Chromium touch emulation passed L010→L014, including both wrong-answer
 - L023 shows a visitor route with FIRST check in at the office, THEN follow a student guide, DESTINATION assembly hall. The learner compares the order and infers the guide's responsibility from the connected details. It is guided practice and awards zero independent mastery.
 - PASS: build; unit tests 2/2; focused touch route corrected reversed order and unrelated lunch-duty inference; zero JS errors and zero independent credit; screenshot pair recorded/inspected; validator 46/46 outcomes, 166/166 components, 23 implemented/0 accepted, issues 0; visual pairs 23/23.
 - Android and human gates remain open. Latest push L022 `8c9a30a`; L023 pending. Continue toward R3.e inference and independent transfer; no deployment.
+
+## 2026-12-29 — L024 independent reading inference transfer
+- Unseen “Celebration Tasks” context: students fold paper flags and class leaders place them by the hall doors. The learner infers shared celebration preparation and selects the direct flag-placement evidence. It maps to ENG.6.1.R3.e-f; both decisions must be first-attempt correct for independent credit.
+- PASS: build; unit tests 2/2; touch QA corrected two wrong inferences/evidence selections, zero JS errors, zero independent credit; opening/active screenshots recorded and inspected; validator 46/46 outcomes, 166/166 components, 24 implemented/0 accepted, issues 0; visual pairs 24/24.
+- Physical SM-X810, human curriculum/student/teacher, MEB rights 0/20, visual G6, Game-Anything and G0–G7 remain open. Latest push L023 `9434090`; L024 pending. No deployment.

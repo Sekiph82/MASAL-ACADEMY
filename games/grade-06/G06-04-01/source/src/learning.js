@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1032,6 +1032,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-relation-guided-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ ÇIKARIM</span><span>Sıralı adımları karşılaştırıp rehber ve varış yeri ipuçlarını birleştirerek görevi çıkardın. Bu rehberli uygulama bağımsız ustalık sayılmaz.</span>');
       prompt.textContent = 'Sonraki aşamada yeni bir metinle ilişkileri ve çıkarımı bağımsız göstereceksin.';
+      addAction('Use connected clues in a new celebration notice', 'start-independent-celebration-inference');
+      return;
+    }
+    if (state.stage === 'reading-inference-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day preparation notice"><strong>CELEBRATION TASKS</strong><div class="notice-scan-lines"><span>STUDENTS <b>Fold paper flags</b></span><span>CLASS LEADERS <b>Place flags</b></span><span>LOCATION <b>By hall doors</b></span></div></div><span>Yeni bağlamda ipuçlarını kendin birleştir. Ayrıntıları oku, neye hazırlandıklarını çıkar ve çıkarımını destekleyen satırı seç.</span>');
+      prompt.textContent = 'Metni sessizce dikkatle oku.';
+      addAction('Open the celebration task notice', 'inspect-republic-day-preparation-notice');
+      return;
+    }
+    if (state.stage === 'reading-inference-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day preparation notice"><strong>CELEBRATION TASKS</strong><div class="notice-scan-lines"><span>STUDENTS <b>Fold paper flags</b></span><span>CLASS LEADERS <b>Place flags</b></span><span>LOCATION <b>By hall doors</b></span></div></div><span>İpucu yok. Öğrenciler bayrakları katlıyor, sınıf liderleri salon kapısına yerleştiriyor. Birbiriyle ilişkili bu işler neyi düşündürüyor?</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrak katlama ve salon kapısına yerleştirme okul kutlaması hazırlığına işaret eder; yemek hazırlığı metinde yok.' : 'Bu görevlerin ortak amacı ne olabilir?';
+      addAction('They are preparing the hall for a school celebration', 'infer-hall-is-being-prepared-for-celebration');
+      addAction('They are preparing lunch for students', 'infer-lunch-is-being-prepared');
+      return;
+    }
+    if (state.stage === 'reading-inference-evidence') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day preparation notice"><strong>CELEBRATION TASKS</strong><div class="notice-scan-lines"><span>STUDENTS <b>Fold paper flags</b></span><span>CLASS LEADERS <b>Place flags</b></span><span>LOCATION <b>By hall doors</b></span></div></div><span>Çıkarımını destekleyen en güçlü metin ayrıntısını seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrakların salon kapısına yerleştirilmesi kutlama hazırlığını destekler; kitaplar duyuruda yok.' : 'Hangi satır salonun kutlama için hazırlandığını doğrudan destekliyor?';
+      addAction('Class leaders place flags by the hall doors', 'choose-paper-flags-by-hall-door-evidence');
+      addAction('Students return books to the library', 'choose-library-books-evidence');
+      return;
+    }
+    if (state.stage === 'reading-inference-complete') {
+      showModel('<span class="lesson-model-icon">BAĞIMSIZ ÇIKARIM</span><span>İlişkili görevlerden kutlama hazırlığını çıkardın ve salon kapısındaki bayrak kanıtını seçtin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen yanıtlar bağımsız ustalık vermez.' : 'İki karar da ilk denemede doğru.';
       return;
     }
 
