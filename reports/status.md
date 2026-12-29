@@ -712,3 +712,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: Chromium touch emulation completed a three-error repaired route and a clean three-step model route; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
 - Visual inventory now records 58 screenshot pairs. L058 active screen inspected and consistent with the recent classroom framing; global style gap and human G6 acceptance remain open. No deployment. Next planned level: L059 guided S3.a-d task.
 - Implementation and evidence commits are pending.
+
+# 2026-12-29 — My Daily Adventure L059
+
+- Added guided ENG.6.1.S3.c-d visitor-route message adaptation. The learner uses a visible model to choose a route-note format, order welcome/direction/destination and select a blue-arrow map. Guided work does not earn independent mastery and does not capture speech.
+- PASS: build; focused unit tests 2/2; level-plan validator (180 planned, 46/46 outcomes, 166/166 components, 59 implemented / 0 accepted; 20 MEB slots / 0 rights verified; no structural issues).
+- PASS: Chromium touch emulation completed a three-error repaired route and a clean three-step guided route; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
+- Visual inventory now records 59 screenshot pairs. L059 active screen inspected; shared classroom framing remains consistent. Global style gap and human G6 acceptance remain open. No deployment. Next planned level: L060 independent S3.e transfer.
+- Implementation and evidence commits are pending.
