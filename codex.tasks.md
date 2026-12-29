@@ -71,7 +71,7 @@
 
 ### C09 — Official curriculum and rights gate
 
-- **Status: blocked for shared mapping resolution; local work remains possible.** Preserve `reports/requests/2026-12-29-codex-g06-03-08-curriculum-correction.md`. Verify the current official 2026–27 source before any curriculum claim. Keep the known T.O.6.24/T.O.6.26 and T.K.6.19/T.Y.6.16 mismatches visible until the curriculum owner reconciles them. Keep the separate 20-question MEB set at zero verified until each item has source/version/rights evidence.
+- **Status: blocked for shared mapping resolution; official-source check done 2026-12-29.** Reopened both official TYMM pages and confirmed the 2026–27 grade-six model plus current T.O.6.24, T.O.6.26, T.K.6.19, T.Y.6.16 labels and the assessment methods. Exact source/check result is recorded in `reports/requests/2026-12-29-codex-g06-03-08-curriculum-correction.md`. Keep the known local mismatches visible until the curriculum owner reconciles them. Keep the separate 20-question MEB set at zero verified until each item has source/version/rights evidence.
 - **Acceptance:** no silent shared-file edit and no protected question copied. Record external owner dependency and continue independent tasks.
 
 ### C10 — Independent G6 review
@@ -89,7 +89,7 @@
 
 ### C12 — Final status and evidence reconciliation
 
-- **Status: in_progress.** New sequential transfer evidence, current independent review (65/100 REVISE), GDD, FUN checklist, status report, and ledger now describe the same gate/reset behavior. Historical 57/62 results remain dated; earlier 65 is superseded by the current-source recheck. Stale evidence snapshots that said a later review was still pending are now labeled superseded, and each points to the later C10 review that kept 65/100 REVISE. The shared `tasks.md` still names `tasks-codex.md`; request to its owner is recorded in `reports/requests/2026-12-29-codex-task-ledger-pointer.md`. Local `tasks-codex.md` is deleted; a fresh lookup on GitHub branch `gorev-planlayicisi` also returned 404. The current local `codex.tasks.md` was copied to that branch and fetched back byte-for-byte.
+- **Status: in_progress.** New sequential transfer evidence, current independent review (65/100 REVISE), GDD, FUN checklist, status report, and ledger now describe the same gate/reset behavior. Historical 57/62 results remain dated; earlier 65 is superseded by the current-source recheck. Stale evidence snapshots that said a later review was still pending are now labeled superseded, and each points to the later C10 review that kept 65/100 REVISE. The official 2026–27 TYMM page/source check was repeated 2026-12-29 and recorded in the C09 request; shared mapping remains owner-blocked. The shared `tasks.md` still names `tasks-codex.md`; request to its owner is recorded in `reports/requests/2026-12-29-codex-task-ledger-pointer.md`. Local `tasks-codex.md` is deleted; a fresh lookup on GitHub branch `gorev-planlayicisi` also returned 404. The current local `codex.tasks.md` was copied to that branch and fetched back byte-for-byte.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
@@ -126,5 +126,6 @@ Owner decision dated 2026-12-28: each of these games has a planning target of 15
 ## Change log
 
 - 2026-12-29: Replaced the former `tasks-codex.md` with this single Codex ledger at the user’s request. Added mandatory session-start/context-compaction protocol and anti-repeat closeout for the repeatedly revisited display-size investigation. The actual game quality work remains open; this file does not mark acceptance.
+- 2026-12-29: Rechecked official 2026–27 TYMM grade-six Turkish outcome labels and assessment guidance; recorded the current source check while keeping shared curriculum reconciliation owner-blocked. No game scope, question set, or mapping was changed.
 
 
