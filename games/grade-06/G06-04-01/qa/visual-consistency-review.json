@@ -1,7 +1,7 @@
 {
   "game_id": "G06-04-01",
   "contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
-  "reviewed_at": "2026-12-29T05:16:17.167Z",
+  "reviewed_at": "2026-12-29T05:33:23.251Z",
   "reviewer": "Codex visual inspection",
   "status": "visual_consistency_gap_found_pending_rework_and_human_quality_acceptance",
   "comparison": "Opening and active screenshots are hashed at gameplay size; per-level findings from the latest manual review are preserved. New captures default to review required and never receive automatic visual acceptance.",
@@ -11,7 +11,7 @@
     "It is not a teacher, student, or independent G6 quality sign-off.",
     "It does not certify every animation frame, transient feedback state, device resolution, or asset provenance."
   ],
-  "implemented_levels_reviewed": 49,
+  "implemented_levels_reviewed": 50,
   "accepted_levels": 0,
   "levels": [
     {
@@ -78,7 +78,7 @@
           "sha256": "32ca9d3d50f7f73d2d57284e87f7765d3c21b5692406eadd4e98aa60b2261f0d"
         }
       ],
-      "finding": "Visitor scene is a separate gap: the 1400x876 active capture shows a sparse table and two simple wall displays with lower authored prop-detail density than the Cozy Room source bedroom. The visitor learning task may need this location, but its place should retain the source world detail/shape/material language. This is a qualitative style review, not pixel diff."
+      "finding": "Visitor scene now has a visible waiting bench, side window, curtains, runner and plant using the shared warm wood and fabric materials; a fresh touch-emulation frame was inspected. Earlier per-level L003 screenshots predate these additions and remain stale. Density and framing improved, but this scene and its per-level capture still need human quality acceptance. Qualitative comparison, not pixel diff."
     },
     {
       "level_id": "G06-04-01-L004",
@@ -1088,6 +1088,28 @@
           "width": 1400,
           "height": 876,
           "sha256": "b2d8bd83d90b7c898fcf56ea0ed1a4857a5f296a0a160d218e4288fd9890bc42"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L050",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L050-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0ee9215b742973277f7f66f924ce3f0d793ef986b70d187f8daef102ec2cc2e7"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L050-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d33d24f50cc02f8caf3e0c6a5b65170fcd0028c6be8975e4033490c369b0ff6c"
         }
       ],
       "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."

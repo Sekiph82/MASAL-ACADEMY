@@ -39,6 +39,24 @@ export function buildVisitorHall(ctx) {
   box('visitor-hall-back', 4.12, 2.55, .12, mat.wall, 0, 1.24, -2.15);
   box('visitor-hall-left', .12, 2.55, 4.5, mat.wall, -2, 1.24, 0);
   box('visitor-hall-right', .12, 2.55, 4.5, mat.wall, 2, 1.24, 0);
+  // Warm timber moulding and a sunlit side window carry the bedroom's authored room language into the school entrance.
+  box('visitor-back-baseboard', 4.0, .12, .06, paleOakMid, 0, .08, -2.07);
+  box('visitor-left-baseboard', .06, .12, 4.32, paleOakMid, -1.91, .08, 0);
+  box('visitor-right-baseboard', .06, .12, 4.32, paleOakMid, 1.91, .08, 0);
+  box('visitor-back-crown', 4.0, .08, .06, mat.trim, 0, 2.43, -2.07);
+  box('visitor-side-crown', .06, .08, 4.3, mat.trim, -1.91, 2.43, 0);
+  box('visitor-window-recess', .045, 1.22, 1.26, paleOakMid, -1.91, 1.50, -.55);
+  box('visitor-window-glass', .024, 1.10, 1.14, mat.blue, -1.878, 1.50, -.55);
+  box('visitor-window-frame-top', .065, .06, 1.32, paleOak, -1.85, 2.12, -.55);
+  box('visitor-window-frame-bottom', .065, .06, 1.32, paleOak, -1.85, .88, -.55);
+  box('visitor-window-frame-front', .065, 1.28, .06, paleOak, -1.85, 1.50, -1.18);
+  box('visitor-window-frame-back', .065, 1.28, .06, paleOak, -1.85, 1.50, .08);
+  box('visitor-window-mullion', .06, 1.12, .045, M.offWhite, -1.82, 1.50, -.55);
+  box('visitor-curtain-rod', .09, .045, 1.54, M.brass, -1.76, 2.22, -.55);
+  for (const z of [-1.18, .08]) {
+    const panel = box(`visitor-curtain-${z}`, .07, 1.16, .20, M.curtain, -1.79, 1.52, z);
+    panel.scale.z = 1.08;
+  }
   // An oversized, clearly different entrance display makes the unseen context readable at play size.
   box('visitor-map-shadow', 1.58, 1.22, .12, paleOakMid, -.82, 1.56, -2.10);
   box('visitor-map-frame', 1.52, 1.16, .10, mat.trim, -.82, 1.56, -2.04);
@@ -63,6 +81,34 @@ export function buildVisitorHall(ctx) {
   box('bell-clapper', .10, .10, .10, mat.coral, 0, -.20, 0, bell);
   box('entrance-counter', 1.18, .10, .52, mat.dark, 0, .76, -.95);
   for (const x of [-.48, .48]) box(`counter-leg-${x}`, .07, .68, .07, mat.trim, x, .34, -.95);
+  box('counter-front-panel', .98, .34, .05, paleOak, 0, .51, -.68);
+  box('counter-drawer', .38, .13, .04, paleOakMid, 0, .65, -.65);
+  const counterKnob = new THREE.Mesh(new THREE.SphereGeometry(.027, 12, 8), M.brass);
+  counterKnob.position.set(0, .65, -.62); counterKnob.castShadow = true; counterKnob.userData.noOutline = true; counterKnob.layers.set(1); root.add(counterKnob);
+  // Familiar paper, pencil and welcome folders add the small authored details seen around the Cozy Room desk.
+  box('welcome-register-paper', .34, .018, .24, M.paper, -.23, .824, -.94);
+  box('welcome-register-cover', .27, .035, .20, mat.coral, .22, .836, -.94);
+  box('welcome-register-pages', .24, .016, .18, M.paper, .22, .862, -.94);
+  const pencil = box('welcome-desk-pencil', .28, .025, .035, M.brass, .02, .83, -.73);
+  pencil.rotation.y = -.10;
+  // A woven runner, waiting bench and potted foliage make the entrance read as a lived-in school space.
+  box('visitor-runner-rug', 1.10, .035, .90, M.rugMint, .72, .018, -.10);
+  box('waiting-bench-seat-edge', 1.04, .10, .42, paleOakMid, 1.30, .47, -.72);
+  box('waiting-bench-seat', .98, .16, .40, M.duvet, 1.30, .57, -.72);
+  box('waiting-bench-back-frame', 1.04, .48, .09, paleOak, 1.30, .79, -1.00);
+  box('waiting-bench-back-cushion', .92, .34, .10, M.rugMint, 1.30, .82, -.94);
+  for (const x of [.90, 1.70]) box(`waiting-bench-leg-${x}`, .07, .42, .07, paleOakMid, x, .21, -.72);
+  box('waiting-bench-pillow', .28, .20, .12, M.pillow, 1.53, .82, -.84);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.13, .10, .22, 16), new THREE.MeshStandardMaterial({ color: 0x9a72bd, roughness: .62, map: ctx.textureLib.get('ceramic').map }));
+  pot.position.set(-1.48, .12, -1.18); pot.castShadow = true; pot.receiveShadow = true; pot.userData.noOutline = true; pot.layers.set(1); root.add(pot);
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(.095, .095, .018, 16), new THREE.MeshStandardMaterial({ color: 0x4a3428, roughness: .95 }));
+  soil.position.set(-1.48, .24, -1.18); soil.userData.noOutline = true; soil.layers.set(1); root.add(soil);
+  for (let i = 0; i < 7; i++) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), i % 2 ? M.leaf : M.leafDark);
+    const angle = i * Math.PI * 2 / 7;
+    leaf.position.set(-1.48 + Math.cos(angle) * .10, .40 + (i % 3) * .05, -1.18 + Math.sin(angle) * .10);
+    leaf.scale.set(.055, .22 + (i % 2) * .04, .052); leaf.rotation.z = Math.cos(angle) * -.35; leaf.castShadow = true; leaf.userData.noOutline = true; leaf.layers.set(1); root.add(leaf);
+  }
   box('welcome-mat', 1.08, .035, .65, mat.blue, 0, .015, 1.02);
   box('welcome-mat-mark', .52, .04, .08, mat.trim, 0, .043, .82);
   const fill = new THREE.HemisphereLight(0xfff4df, 0x8a6854, 0.24);

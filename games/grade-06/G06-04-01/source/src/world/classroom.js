@@ -232,7 +232,10 @@ export function buildClassroom(ctx) {
   addBox('teacher-desk-shadow', 1.24, 0.12, 0.60, woodEdge, 0, 0.83, -1.34);
   addBox('teacher-desk-top', 1.18, 0.10, 0.56, paleOak, 0, 0.90, -1.34);
   addBox('teacher-desk-front', 1.08, 0.42, 0.05, paleOakMid, 0, 0.57, -1.06);
-  for (const x of [-0.48, 0.48]) addBox(`teacher-desk-leg-${x}`, 0.075, 0.68, 0.075, woodEdge, x, 0.39, -1.34);
+  for (const x of [-0.48, 0.48]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.68, 12), woodEdge);
+    leg.name = `teacher-desk-rounded-leg-${x}`; leg.position.set(x, 0.39, -1.34); leg.castShadow = true; leg.receiveShadow = true; leg.userData.noOutline = true; leg.layers.set(1); root.add(leg);
+  }
   addBox('teacher-desk-drawer', 0.45, 0.16, 0.045, paleOak, 0, 0.68, -1.025);
   const drawerKnob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), M.brass);
   drawerKnob.position.set(0, 0.68, -0.992); drawerKnob.userData.noOutline = true; drawerKnob.layers.set(1); root.add(drawerKnob);
@@ -242,7 +245,8 @@ export function buildClassroom(ctx) {
     addBox(`desk-edge-${index}`, 0.84, 0.12, 0.64, paleOakMid, 0, 0.73, 0, desk);
     addBox(`desk-top-${index}`, 0.80, 0.09, 0.60, paleOak, 0, 0.80, 0, desk);
     for (const [dx, dz] of [[-0.31, -0.22], [0.31, -0.22], [-0.31, 0.22], [0.31, 0.22]]) {
-      addBox(`desk-leg-${index}-${dx}-${dz}`, 0.06, 0.68, 0.06, woodEdge, dx, 0.36, dz, desk);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.68, 12), woodEdge);
+      leg.name = `desk-rounded-leg-${index}-${dx}-${dz}`; leg.position.set(dx, 0.36, dz); leg.castShadow = true; leg.receiveShadow = true; leg.userData.noOutline = true; leg.layers.set(1); desk.add(leg);
     }
     // Paper, colored workbook and pencil create recognizable cozy classroom detail.
     addBox(`question-card-${index}`, 0.28, 0.018, 0.20, paper, -0.17, 0.856, 0.01, desk, 0.008);

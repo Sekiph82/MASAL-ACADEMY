@@ -198,7 +198,7 @@ export function installLearning(ctx, academy) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-');
-    const inVisitorHall = state.stage.startsWith('visitor-');
+    const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
@@ -216,7 +216,7 @@ export function installLearning(ctx, academy) {
     const useControl = document.querySelector('[data-touch-action="use"]');
     if (state.stage === 'find-lamp') {
       if (useControl) useControl.dataset.gaAction = 'use-desk-lamp';
-      showModel('<span class="lesson-model-icon">💡</span><span>Turn on the desk lamp to reveal the school clues. Tabletteki Use düğmesini kullanabilirsin.</span>');
+      showModel('<span class="lesson-model-icon">💡</span><span>Turn on the desk lamp to reveal clues. Tablet: tap Use.</span>');
       prompt.textContent = 'Önce okul hakkında bildiklerini zihninde hatırla. Birazdan resim ipuçlarını bu bilgilerle eşleştireceksin; konuşmana veya bir şey kaydetmene gerek yok.';
       addAction('Turn on the desk lamp', 'use-desk-lamp');
       return;
@@ -1794,6 +1794,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-revision-model-complete') {
       showModel('<div class="school-notice-preview" aria-label="Revised assembly helper draft"><strong>REVISED · MONDAY ASSEMBLY</strong><div class="notice-scan-lines"><span>Dear class helpers,</span><span>Meet in the main hall at 8:30.</span><span>Bring the class flag.</span></div></div><span>Bir taslak ayrıntısını kanıta göre değiştirdin ve gerekçelendirdin. Model çalışması bağımsız yazma ustalığı vermez.</span>');
       prompt.textContent = 'Kontrol listesi taslaktaki 9:00 bilgisini 8:30 olarak düzeltti.';
+      addAction('Try a guided visitor-guide revision', 'start-guided-visitor-guide-revision');
+      return;
+    }
+    if (state.stage === 'writing-revision-guided-ready') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR GUIDE · FIRST DRAFT</strong><div class="notice-scan-lines"><span>DRAFT <b>Go to the library, then the assembly hall.</b></span><span>CHECKLIST <b>Welcome visitors · first stop: assembly hall</b></span></div></div><span>Kontrol listesindeki sırayı taslaktaki rota ile karşılaştır. Bir değişiklik yapıp kanıtını söyle.</span>');
+      prompt.textContent = 'Duyuruyu ziyaretçi için kontrol listesine göre gözden geçir.';
+      addAction('Compare the draft and checklist', 'inspect-visitor-guide-draft-checklist');
+      return;
+    }
+    if (state.stage === 'writing-revision-guided-mismatch') {
+      showModel('<div class="school-notice-preview"><strong>FIND THE MISMATCH</strong><div class="notice-scan-lines"><span>DRAFT FIRST <b>Library</b></span><span>CHECKLIST FIRST <b>Assembly hall</b></span></div></div><span>İlk durak iki metinde aynı mı? Taslağın sırasını kontrol et.</span>');
+      prompt.textContent = 'Taslakta kontrol listesiyle uyuşmayan bilgi hangisi?';
+      addAction('The first stop: library instead of assembly hall', 'choose-library-before-hall-mismatch'); addAction('The welcome wording', 'choose-welcome-wording-mismatch');
+      return;
+    }
+    if (state.stage === 'writing-revision-guided-change') {
+      showModel('<div class="school-notice-preview"><strong>MAKE THE CHECKLIST CHANGE</strong><div class="notice-scan-lines"><span>FIRST <b>Assembly hall</b></span><span>THEN <b>Library</b></span></div></div><span>Kontrol listesindeki ziyaretçi rotasını taslağa taşı.</span>');
+      prompt.textContent = 'Ziyaretçilerin ilk durağını nasıl düzeltirsin?';
+      addAction('Put the assembly hall first.', 'revise-route-to-hall-first'); addAction('Keep the library first.', 'keep-library-first-route');
+      return;
+    }
+    if (state.stage === 'writing-revision-guided-reason') {
+      showModel('<div class="school-notice-preview"><strong>EXPLAIN THE CHANGE</strong><div class="notice-scan-lines"><span>CHECKED <b>Visitor checklist</b></span><span>CHANGE <b>Hall first, library next</b></span></div></div><span>Düzeltmeni kanıta bağla; yalnız tahmin etme.</span>');
+      prompt.textContent = 'Rotayı neden değiştirdin?';
+      addAction('The checklist says the hall is the first stop.', 'choose-checklist-evidence-reason'); addAction('I guessed a different route.', 'choose-guess-reason-for-visitor-route');
+      return;
+    }
+    if (state.stage === 'writing-revision-guided-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Revised visitor guide"><strong>REVISED · VISITOR ROUTE</strong><div class="notice-scan-lines"><span>Welcome visitors.</span><span>First, go to the assembly hall.</span><span>Then, visit the library.</span></div></div><span>Kanıtı kullanarak rota sırasını düzelttin. Bu rehberli çalışma bağımsız yazma ustalığı vermez.</span>');
+      prompt.textContent = 'Kontrol listesi taslaktaki ilk durağı kütüphaneden salona çevirdi.';
       return;
     }
 

@@ -640,3 +640,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 49 implemented / 0 accepted; conservative semantic candidates 161; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; three corrections completed, 0 JS errors. Not physical SM-X810 or teacher/student evidence. L049 captures inspected; 49 screenshot pairs recorded; visual consistency gap and G6 acceptance remain open.
 - Latest pushed commit before L049: 797d8b7. L049 local, no deployment. Next planned level: L050.
+
+# 2026-12-29 — Shared scene visual pass + My Daily Adventure L050
+
+- Applied a shared visual pass to classroom and visitor hall: rounded desk legs, added visible timber trim/window/curtains, revised counter props and moved the waiting bench, runner and plant into the playable camera frame. Rephrased the lamp instruction to clean English: “Turn on the desk lamp to reveal clues. Tablet: tap Use.”
+- PASS: build; focused unit tests 2/2; shared-scene Chromium touch-emulation capture at 1400×876, 0 JS errors. Visitor hall final pixels were inspected. Updated visual review inventory to 50 matched level screenshot pairs; all historical pairs remain review-required where appropriate, accepted levels 0, global style gap and human G6 acceptance remain open.
+- Added L050 guided ENG.6.1.W6.b visitor-guide checklist revision. Touch QA completed the corrected three-choice route, returned 0 independent credit and recorded no speech; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
+- Current plan: 180 primary rows; 50 implemented; 0 accepted. MEB rights verified 0/20. Curriculum, Game-Anything, physical device, human G6/G7 and release gates remain open. No deployment.
+- Latest implementation commit: pending in this checkpoint. Next planned level: L051 independent ENG.6.1.W6.c revision in a new Republic Day preparation context.
