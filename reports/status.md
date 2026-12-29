@@ -632,3 +632,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 48 implemented / 0 accepted; conservative semantic candidates 161; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; corrected route and clean first-try route both completed, 0 JS errors. Not physical SM-X810 or teacher/student evidence. L048 captures inspected; 48 screenshot pairs recorded; visual consistency gap and G6 acceptance remain open.
 - Latest pushed commit before L048: de67746. L048 local, no deployment. Next planned level: L049.
+
+
+# 2026-12-29 — My Daily Adventure L049
+
+- Added L049 as a model ENG.6.1.W6.a draft-review task. The learner compares a fictional assembly note with a written checklist, finds the 9:00/8:30 mismatch, revises the time and selects the evidence-based reason. Three corrected choices complete the worked example; it awards zero independent mastery.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 49 implemented / 0 accepted; conservative semantic candidates 161; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; three corrections completed, 0 JS errors. Not physical SM-X810 or teacher/student evidence. L049 captures inspected; 49 screenshot pairs recorded; visual consistency gap and G6 acceptance remain open.
+- Latest pushed commit before L049: 797d8b7. L049 local, no deployment. Next planned level: L050.

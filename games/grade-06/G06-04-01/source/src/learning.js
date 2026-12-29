@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1764,6 +1764,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-assembly-transfer-complete') {
       showModel('<div class="school-notice-preview" aria-label="Rebuilt morning assembly note"><strong>MONDAY · ASSEMBLY NOTE</strong><div class="notice-scan-lines"><span>Dear class helpers,</span><span>Please meet in the main hall at 8:30.</span><span>Bring the class flag.</span></div></div><span>Yeni bağlamda mesajı kurdun. Bu seçimli yapı uzun serbest yazma kanıtı değildir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltmeli rota tamamlandı; bağımsız puan verilmez.' : 'Temiz ilk deneme: kaynak bilgilerini yeni mesaja taşıdın.';
+      addAction('Review and revise a draft', 'start-model-assembly-note-revision');
+      return;
+    }
+    if (state.stage === 'writing-revision-model-ready') {
+      showModel('<div class="school-notice-preview"><strong>FIRST DRAFT + CHECKLIST</strong><div class="notice-scan-lines"><span>DRAFT <b>Meet at 9:00 in the main hall.</b></span><span>CHECKLIST <b>Monday · 8:30 · main hall · class flag</b></span></div></div><span>Bir taslağı kontrol listesiyle karşılaştırıp gerekli tek değişikliği bul.</span>');
+      prompt.textContent = 'Taslak ile kanıt kartını birlikte incele.';
+      addAction('Compare the draft and checklist', 'inspect-assembly-draft-checklist');
+      return;
+    }
+    if (state.stage === 'writing-revision-model-mismatch') {
+      showModel('<div class="school-notice-preview"><strong>FIND THE MISMATCH</strong><div class="notice-scan-lines"><span>DRAFT TIME <b>9:00</b></span><span>CHECKLIST TIME <b>8:30</b></span><span>PLACE <b>Main hall in both</b></span></div></div><span>Yalnız gerçekten farklı olan bilgiyi işaretle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Yer bilgisi eşleşiyor; farklı olan buluşma saati.' : 'Hangi taslak bilgisi kontrol listesiyle uyuşmuyor?';
+      addAction('The meeting time', 'choose-nine-versus-eight-thirty-mismatch'); addAction('The place', 'choose-hall-versus-library-mismatch');
+      return;
+    }
+    if (state.stage === 'writing-revision-model-change') {
+      showModel('<div class="school-notice-preview"><strong>MAKE ONE EVIDENCE-BASED CHANGE</strong><div class="notice-scan-lines"><span>CHECKLIST <b>Monday at 8:30</b></span><span>DRAFT <b>Meet at 9:00</b></span></div></div><span>Taslağı kontrol listesindeki doğru saatle değiştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kanıt kartında 8:30 yazıyor; 10:00 değil.' : 'Hangi düzeltme kaynakla eşleşiyor?';
+      addAction('Change 9:00 to 8:30.', 'choose-revise-time-to-830'); addAction('Change 9:00 to 10:00.', 'choose-revise-time-to-ten');
+      return;
+    }
+    if (state.stage === 'writing-revision-model-reason') {
+      showModel('<div class="school-notice-preview"><strong>WHY REVISE?</strong><div class="notice-scan-lines"><span>CHECKED <b>Written checklist</b></span><span>CHANGE <b>9:00 → 8:30</b></span></div></div><span>Düşünceni yaptığın düzeltmeyle ilişkilendir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Güncelleme tahminle değil, kontrol listesindeki saatle yapıldı.' : 'Bu değişikliği neden yaptın?';
+      addAction('I checked the evidence checklist.', 'choose-evidence-based-revision-reason'); addAction('I guessed a different time.', 'choose-guess-based-revision-reason');
+      return;
+    }
+    if (state.stage === 'writing-revision-model-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Revised assembly helper draft"><strong>REVISED · MONDAY ASSEMBLY</strong><div class="notice-scan-lines"><span>Dear class helpers,</span><span>Meet in the main hall at 8:30.</span><span>Bring the class flag.</span></div></div><span>Bir taslak ayrıntısını kanıta göre değiştirdin ve gerekçelendirdin. Model çalışması bağımsız yazma ustalığı vermez.</span>');
+      prompt.textContent = 'Kontrol listesi taslaktaki 9:00 bilgisini 8:30 olarak düzeltti.';
       return;
     }
 
