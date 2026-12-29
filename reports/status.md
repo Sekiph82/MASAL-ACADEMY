@@ -536,3 +536,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 36 implemented / 0 accepted; conservative semantic candidate rows 159; 20 MEB slots / 0 rights verified).
 - PASS: Chromium touch-emulation QA at 1400×876; three wrong choices on a correction route then successful completion with zero planning credit; clean first-try route completes with 3 planning points; zero JS errors. Not SM-X810, teacher or student evidence. L036 opening/active captures visually inspected; 36 pairs recorded, with the overall visual consistency gap and human G6 review still open.
 - Latest pushed commit before L036: 923aed1. L036 local, no deployment. Next planned level: L037.
+
+
+# 2026-12-29 — My Daily Adventure L037
+
+- Added L037 as an ENG.6.1.W2.a model-card reading task: identify the purpose (inform classmates about flag setup), message order (greeting before instruction), and supported place/time (assembly hall before assembly). Corrections explain evidence; model phase awards zero independent mastery and does not assess student writing.
+- PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 37 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; corrected all three choices, reached completion, 0 JS errors. Not SM-X810 or human/student evidence. L037 screenshots visually inspected; 37 pairs recorded. Visual consistency/human G6 gates remain open.
+- Latest pushed commit before L037: 9c92404. L037 local, no deployment. Next planned level: L038.

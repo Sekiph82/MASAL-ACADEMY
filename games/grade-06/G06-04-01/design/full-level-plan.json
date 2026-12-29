@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 36,
+  "implemented_primary_level_count": 37,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1187,16 +1187,16 @@
     },
     {
       "level_id": "G06-04-01-L037",
-      "section": "School Life / Yazma / Observe and model / class leader",
+      "section": "School Life / Writing / Model card purpose, order and details / assembly setup",
       "official_outcome_code": "ENG.6.1.W2.",
       "process_component": [
         "ENG.6.1.W2.a"
       ],
-      "knowledge": "Yazma görevi için verilen örnek metni anlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "understand the components of a writing model: use class leader evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a class leader evidence path in school entry, corridors, assembly area and celebration board; task focus: class leader; inspect an original model card and identify its purpose, order and two details. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Inspect the class leader scene, select one visible or written clue and place a prediction token; then inspect an original model card and identify its purpose, order and two details.",
-      "correct_answer_or_rubric": "Pass when the learner completes the understand the components of a writing model action, uses the class leader clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "knowledge": "Understand a model School Life text by identifying why it was written, how its parts are ordered and which details it supports.",
+      "skill": "Model how to inspect a short classroom message card for purpose, sequence and explicit place/time details.",
+      "game_mechanic": "Inspect an original class leader model card, identify its purpose, select its opening-before-instruction order, and locate the supported assembly-hall/time details.",
+      "student_action": "Read the model card and select its purpose, the order of greeting and instruction, and the place/time it explicitly names.",
+      "correct_answer_or_rubric": "Purpose: inform classmates about their flag setup duty. Order: greeting before instruction. Details: assembly hall before assembly. Corrections are explained; this model task awards zero independent mastery and does not assess learner-written production.",
       "error_code": "E_ENG_6_1_W2_1",
       "remediation_level_id": "G06-04-01-L037-R",
       "remediation": {
@@ -1206,12 +1206,12 @@
         "repair_action": "Show a new contrasting class leader clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L037.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new class leader situation in a different school life location; use new evidence to inspect an original model card and identify its purpose, order and two details. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later unseen class notice should require independent interpretation of a different model text and transfer to a new message; this worked model alone is not mastery evidence.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yazma görevi için verilen örnek metni anlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-13",
-      "design_signature": "ENG.6.1.W2.|model|school entry, corridors, assembly area and celebration board|class leader|W2",
+      "design_signature": "ENG.6.1.W2.a|model|class leader flag setup card|identify purpose sequence and explicit place-time details",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"

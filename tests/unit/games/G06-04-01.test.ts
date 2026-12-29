@@ -105,6 +105,9 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L036'))?.phase).toBe('independent');
     expect(manifest.errorToLevel.E_ENG_6_1_W1_3).toBe('G06-04-01-L036');
     expect(manifest.curriculumNote).toMatch(/L036.*ENG\.6\.1\.W1\.b.*All three first-attempt choices are required for planning credit/s);
+    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L037'))?.phase).toBe('model');
+    expect(manifest.errorToLevel.E_ENG_6_1_W2_1).toBe('G06-04-01-L037');
+    expect(manifest.curriculumNote).toMatch(/L037.*ENG\.6\.1\.W2\.a.*zero independent mastery or written-production evidence/s);
     expect(manifest.outcomeIds).toContain('G6-ING-3');
     expect(manifest.outcomeIds).toContain('G6-ING-4');
     expect(manifest.outcomeIds).toContain('G6-ING-6');
