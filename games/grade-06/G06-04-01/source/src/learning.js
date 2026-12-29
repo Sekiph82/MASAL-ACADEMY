@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1488,6 +1488,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-content-complete') {
       showModel('<div class="school-notice-preview" aria-label="Planned helper message outline"><strong>MESSAGE OUTLINE</strong><div class="notice-scan-lines"><span>PURPOSE <b>Coordinate helpers</b></span><span>WHEN / WHERE <b>8:30 · main gate</b></span><span>BRING <b>A flag</b></span></div></div><span>Kaynak bilgilerini amaç, buluşma ve getirilecek eşya başlıklarında düzenledin. Bu model aşaması bağımsız yazma puanı vermez.</span>');
       prompt.textContent = 'Üç kaynak ayrıntısıyla mesaj taslağını planladın.';
+      addAction('Continue with a guided visitor route plan', 'start-guided-visitor-route-plan');
+      return;
+    }
+    if (state.stage === 'writing-guided-content-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor route map source"><strong>VISITOR MAP · SCHOOL HALL</strong><div class="notice-scan-lines"><span>ENTRANCE <b>Main gate</b></span><span>LEFT <b>Library</b></span><span>RIGHT <b>Canteen</b></span><span>HELP <b>Ask the visitor guide</b></span></div></div><span>Yeni ziyaretçi için kısa bir rehber mesajı planla. Haritadaki yön ipucunu birlikte takip et.</span>');
+      prompt.textContent = 'Harita kaynağını rehberli incele.';
+      addAction('Inspect the visitor route map', 'inspect-visitor-route-map');
+      return;
+    }
+    if (state.stage === 'writing-guided-content-destination') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor destination clue"><strong>VISITOR GOAL</strong><div class="notice-scan-lines"><span>ASK <b>Where can I read?</b></span><span>MAP <b>Library is on the left</b></span></div></div><span>Ziyaretçi kitap okumak istiyor. Hedef yeri harita ipucuyla eşleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitap okumak için library uygundur; canteen yemek alanıdır.' : 'Ziyaretçinin hedef yeri neresi?';
+      addAction('Library', 'choose-library-as-destination'); addAction('Canteen', 'choose-canteen-as-destination');
+      return;
+    }
+    if (state.stage === 'writing-guided-content-route') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor route direction clue"><strong>MAP DIRECTION</strong><div class="notice-scan-lines"><span>FROM <b>Main gate</b></span><span>LIBRARY <b>Turn left</b></span><span>CANTEEN <b>Turn right</b></span></div></div><span>Başlangıç noktası main gate. Haritada kütüphaneye giden yönü izle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Main gate’ten library için turn left oku gösteriyor.' : 'Kütüphaneye hangi yön tarifi gerekir?';
+      addAction('Turn left to the library', 'choose-left-turn-to-library-route'); addAction('Turn right to the library', 'choose-right-turn-to-library-route');
+      return;
+    }
+    if (state.stage === 'writing-guided-content-help') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor support detail"><strong>HELPFUL MESSAGE DETAIL</strong><div class="notice-scan-lines"><span>DESTINATION <b>Library</b></span><span>ROUTE <b>Turn left</b></span><span>SUPPORT <b>Ask the visitor guide</b></span></div></div><span>Yol tarifini kullanışlı kılacak yardım bilgisini ekle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Ziyaretçi emin değilse visitor guide’dan yardım isteyebilir; bayrak bilgisi rota açıklamaz.' : 'Hangi destek ayrıntısı ziyaretçiye yardımcı olur?';
+      addAction('Ask the visitor guide if unsure', 'choose-ask-guide-help-detail'); addAction('Bring a flag', 'choose-flag-as-visitor-detail');
+      return;
+    }
+    if (state.stage === 'writing-guided-content-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor route message outline"><strong>GUIDED VISITOR NOTE</strong><div class="notice-scan-lines"><span>GOAL <b>Library</b></span><span>ROUTE <b>Turn left from main gate</b></span><span>HELP <b>Ask the visitor guide</b></span></div></div><span>Harita kanıtını bir ziyaretçi mesajı için amaç, yön ve destek bilgisine çevirdin. Bu rehberli içerik planlama bağımsız puan vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen rehberli plan bağımsız ustalık sayılmaz.' : 'Ziyaretçi için üç yararlı bilgi seçtin.';
       return;
     }
 

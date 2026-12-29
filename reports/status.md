@@ -568,3 +568,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 40 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; three corrections, reached outline completion, zero JS errors. Not physical Android or teacher/student evidence. L040 screenshots inspected; 40 pairs recorded; visual consistency gap and human G6 review remain open.
 - Latest pushed commit before L040: 646cf4a. L040 local, no deployment. Next planned level: L041.
+
+
+# 2026-12-29 — My Daily Adventure L041
+
+- Added L041 as guided ENG.6.1.W3.b visitor route content planning. From a fictional school map, the learner selects the library, follows “turn left” from the main gate, and adds “ask the visitor guide if unsure.” Corrections explain map clues; guided work earns zero independent mastery.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 41 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; three corrections, route plan completed, 0 JS errors. Not Android-device or human/student evidence. L041 captures inspected; 41 pairs recorded; visual consistency gap and G6 acceptance remain open.
+- Latest pushed commit before L041: f2c6a8a. L041 local, no deployment. Next planned level: L042.
