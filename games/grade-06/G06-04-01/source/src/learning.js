@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1200,6 +1200,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'vocabulary-transfer-complete') {
       showModel('<span class="lesson-model-icon">BAĞIMSIZ SÖZ VARLIĞI AKTARIMI</span><span>“Lead” sözcüğünü kutlama ekibinden sınıf sunumu bağlamına taşıdın. Yalnız iki karar da ilk denemede doğruysa bağımsız puan verilir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme yapılan görev bağımsız ustalık vermez.' : 'İki karar da ilk denemede doğru.';
+      addAction('Explore a classroom sentence model', 'start-classroom-grammar-chunk-model');
+      return;
+    }
+    if (state.stage === 'grammar-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Two team tables classroom scene"><strong>TEAM TABLES</strong><div class="notice-scan-lines"><span>COUNT <b>Two tables</b></span><span>PLACE <b>Classroom</b></span><span>CHUNK <b>There are</b></span></div></div><span>Model: sınıf görselindeki nesne sayısını oku ve İngilizce cümle parçasına dikkat et. Buradaki dokunma görevi sözlü tekrar veya konuşma kanıtı değildir.</span>');
+      prompt.textContent = 'Sınıf masasını ve cümle parçasını incele.';
+      addAction('Inspect the two-table sentence example', 'inspect-two-team-tables-scene');
+      return;
+    }
+    if (state.stage === 'grammar-model-form') {
+      showModel('<div class="school-notice-preview" aria-label="There are two team tables"><strong>CLASSROOM</strong><div class="notice-scan-lines"><span>OBJECTS <b>Two team tables</b></span><span>SENTENCE <b>___ two team tables</b></span></div></div><span>Örnek cümle parçası: “There are two team tables.” Görselde birden fazla masa var; cümleyi bu çokluk ipucuyla incele.</span>');
+      prompt.textContent = state.listeningMistakes ? '“There is” tekil örneğe uyar. Görselde iki masa bulunduğunu yeniden kontrol et.' : 'İki masayı anlatan cümlede hangi parça kullanılmış?';
+      addAction('There are', 'choose-there-are-for-two-tables');
+      addAction('There is', 'choose-there-is-for-two-tables');
+      return;
+    }
+    if (state.stage === 'grammar-model-meaning') {
+      showModel('<div class="school-notice-preview" aria-label="Plural and singular classroom sentence model"><strong>COUNT THE TABLES</strong><div class="notice-scan-lines"><span>ONE <b>There is one team table</b></span><span>TWO <b>There are two team tables</b></span></div></div><span>Model karşılaştırması: tek masa örneğinde “There is”; iki masa örneğinde “There are”. Burada yalnız örneği tanıyorsun.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İki masa satırını seç; “There are” çoklu nesneyle eşleşiyor.' : 'Hangi örnek iki masalı sınıf görseline uyuyor?';
+      addAction('There are two team tables', 'match-there-are-two-team-tables');
+      addAction('There is one team table', 'match-there-is-one-team-table');
+      return;
+    }
+    if (state.stage === 'grammar-model-complete') {
+      showModel('<span class="lesson-model-icon">DİL BİLGİSİ MODELİ</span><span>İki masalı görsel “There are two team tables” örneğiyle eşleşiyor. Bu model aşaması bağımsız dil bilgisi ya da sözlü üretim ustalığı puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen model seçimi ustalık sayılmaz.' : 'İki model kararını ilk denemede doğru seçtin.';
       return;
     }
 

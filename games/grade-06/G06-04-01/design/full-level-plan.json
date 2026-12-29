@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 30,
+  "implemented_primary_level_count": 31,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -994,7 +994,7 @@
     },
     {
       "level_id": "G06-04-01-L031",
-      "section": "School Life / Dil bilgisi / Observe and model / school assembly",
+      "section": "School Life / Dil bilgisi / Observe and model / classroom count",
       "official_outcome_code": "ENG.6.1.G1.",
       "process_component": [
         "ENG.6.1.G1.a",
@@ -1003,25 +1003,25 @@
         "ENG.6.1.G1.d"
       ],
       "knowledge": "Konuya ait hedef dil yapılarını iletişimde uygun kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "notice, recognise and use target grammar chunks in context: use school assembly evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a school assembly evidence path in school entry, corridors, assembly area and celebration board; task focus: school assembly; compare an original sentence with its time, role or place cue, then construct a new meaningful sentence without naming grammar rules. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Inspect the school assembly scene, select one visible or written clue and place a prediction token; then compare an original sentence with its time, role or place cue, then construct a new meaningful sentence without naming grammar rules.",
-      "correct_answer_or_rubric": "Pass when the learner completes the notice, recognise and use target grammar chunks in context action, uses the school assembly clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "skill": "Model attention to the target grammar chunk “There are” in a familiar School Life scene, with an optional unrecorded repetition/gesture prompt for the official process sequence; tap evidence directly covers recognition only.",
+      "game_mechanic": "Show the classroom family with a labeled two-table card. Notice “There are” beside the plural cue, optionally repeat or gesture away from the screen with no recording, then match plural/singular examples. Screen actions do not verify spoken repetition or physical enactment.",
+      "student_action": "Inspect the classroom count and sentence example; choose the modeled chunk and match its complete sentence. A learner may optionally repeat the model or gesture without recording, but these acts are not evidenced by the tap task.",
+      "correct_answer_or_rubric": "Worked example: “There are two team tables.” One table pairs with “There is one team table.” Tap corrections explain count and form. The interface awards zero independent mastery and does not prove G1.c verbal repetition or G1.d physical enactment.",
       "error_code": "E_ENG_6_1_G1_1",
       "remediation_level_id": "G06-04-01-L031-R",
       "remediation": {
         "id": "G06-04-01-L031-R",
         "counts_toward_primary_level_target": false,
-        "misconception": "The learner chose or arranged a response without checking the school assembly evidence for notice, recognise and use target grammar chunks in context.",
-        "repair_action": "Show a new contrasting school assembly clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L031.",
-        "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
+        "misconception": "The learner overlooks the count cue and pairs a singular sentence chunk with two tables.",
+        "repair_action": "Visually count one versus two tables, compare the two complete example sentences, then ask a fresh matching question.",
+        "retry_rule": "Worked-model correction is not independent grammar mastery or speaking evidence."
       },
-      "independent_application": "Without a model, solve a new school assembly situation in a different school life location; use new evidence to compare an original sentence with its time, role or place cue, then construct a new meaningful sentence without naming grammar rules. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later fresh task should use a different school-life scene and ask the learner to create/use an appropriate chunk; actual spoken or written production requires separate human-reviewed assessment.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Konuya ait hedef dil yapılarını iletişimde uygun kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-11",
-      "design_signature": "ENG.6.1.G1.|model|school entry, corridors, assembly area and celebration board|school assembly|G1",
+      "design_signature": "ENG.6.1.G1.|model|two-table classroom count card|notice there are vs there is; optional unrecorded repeat/gesture|G1.a-d",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"

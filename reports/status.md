@@ -497,3 +497,8 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - Added independent V1.f-g target-word transfer from a Republic Day volunteer role into a separate classroom-presentation context. One wrong response was corrected, so independent credit was zero.
 - PASS: build, focused unit tests 2/2, Chromium touch QA with 0 JS errors, validator 46/46 outcomes + 166/166 components and 30 implemented / 0 accepted; 30 screenshot pairs recorded and active screen inspected. Visual G6 acceptance remains open.
 - Remaining: 150 unimplemented plan rows; 158 conservative semantic candidate rows; MEB rights 0/20, human curriculum/student/teacher review, physical SM-X810, Game-Anything launch/readability/onboarding/world, G6 and G0–G7. No deployment. L030 uncommitted; latest pushed commit `8873249`; continue at L031.
+
+# 2026-12-29 — My Daily Adventure L031
+- Added a classroom grammar model pairing “There are two team tables” with a plural count and contrasting one-table wording. One incorrect choice was corrected; the model awards zero independent mastery.
+- PASS: build, focused unit tests 2/2, Chromium touch QA with 0 JS errors, validator 46/46 outcomes + 166/166 components and 31 implemented / 0 accepted; 31 screenshot pairs recorded and active screen inspected. L031 is mapped to G1.a-d, but the tap lesson only demonstrates a-b; verbal repetition and physical enactment remain unverified.
+- Remaining: 149 unimplemented plan rows; 158 conservative semantic candidate rows; MEB rights 0/20, human curriculum/oral/student/teacher review, physical SM-X810, Game-Anything launch/readability/onboarding/world, G6 and G0–G7. No deployment. L031 uncommitted; latest pushed commit `bbc3892`; continue at L032.
