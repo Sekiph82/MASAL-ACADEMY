@@ -402,6 +402,9 @@ body.nohud .hud { display: none !important; }
 .school-notice-preview strong { font-size: 10px; line-height: 1.15; text-align: center; letter-spacing: .035em; }
 .school-notice-preview small { color: #6b5744; font-size: 9px; font-weight: 700; }
 .school-notice-clues { display: flex; align-items: center; gap: 9px; min-height: 28px; }
+.notice-scan-lines { display: grid; width: 100%; gap: 3px; font-size: 9px; font-weight: 700; color: #54445a; }
+.notice-scan-lines span { display: flex; justify-content: space-between; gap: 5px; padding: 3px 5px; border-radius: 4px; background: #fff8e8; }
+.notice-scan-lines b { color: #153b55; text-align: right; }
 .notice-flag { color: #9d382f; font-size: 27px; line-height: 1; text-shadow: 0 1px #fff; }
 .notice-students { display: flex; align-items: end; gap: 3px; height: 24px; padding: 2px 6px 0; border-bottom: 2px solid #477b70; }
 .notice-students i { position: relative; width: 8px; height: 12px; border-radius: 5px 5px 2px 2px; background: #568c7d; }

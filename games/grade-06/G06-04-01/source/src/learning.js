@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -926,6 +926,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-skim-model-complete') {
       showModel('<span class="lesson-model-icon">MODEL: SKIM</span><span>Başlığı ve geniş görsel ipuçlarını hızlıca tarayıp genel konuyu buldun. Bundan sonra ayrı bir taramada rol, yer ve saat gibi büyük bileşenleri arayacaksın.</span>');
       prompt.textContent = 'Bu model görevi bilgi gösterimi içindir; bağımsız ustalık vermez.';
+      addAction('Scan the notice for role, action, and place', 'start-guided-quiet-entry-scan');
+      return;
+    }
+    if (state.stage === 'reading-scan-guided-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet classroom entry card"><strong>QUIET CLASSROOM ENTRY</strong><div class="notice-scan-lines"><span>ROLE <b>Students</b></span><span>ACTION <b>Enter quietly</b></span><span>PLACE <b>Classroom door</b></span></div><small>READ SILENTLY · FIND THE LABELED PART</small></div><span>Rehberli tarama: artık genel konuyu buldun. Kısa duyuruyu sessizce ve hızlıca tara; rol, yapılan iş ve yer gibi ana bileşenleri metindeki etiketlerden bul.</span>');
+      prompt.textContent = 'Duyuru kartını incele; önce yapılan işi bul.';
+      addAction('Open the quiet-entry notice', 'inspect-quiet-entry-card');
+      return;
+    }
+    if (state.stage === 'reading-scan-guided-action') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet classroom entry: Students enter quietly at the classroom door"><strong>QUIET CLASSROOM ENTRY</strong><div class="notice-scan-lines"><span>ROLE <b>Students</b></span><span>ACTION <b>Enter quietly</b></span><span>PLACE <b>Classroom door</b></span></div><small>READ SILENTLY · FIND THE LABELED PART</small></div><span>R2.b örneği: metni hızlıca tara ve “ne yapmalı?” sorusuna karşılık gelen ACTION satırını bul.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Students” rolü söyler. “Enter quietly” yapılan işi açıklar.' : 'Hangi satır öğrencilerin ne yapacağını söylüyor?';
+      addAction('ACTION: Enter quietly', 'find-quiet-entry-action');
+      addAction('ROLE: Students', 'select-role-as-action');
+      return;
+    }
+    if (state.stage === 'reading-scan-guided-place') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet classroom entry: Students enter quietly at the classroom door"><strong>QUIET CLASSROOM ENTRY</strong><div class="notice-scan-lines"><span>ROLE <b>Students</b></span><span>ACTION <b>Enter quietly</b></span><span>PLACE <b>Classroom door</b></span></div><small>READ SILENTLY · FIND THE LABELED PART</small></div><span>İlk bileşeni buldun. Aynı kısa metni şimdi “nerede?” bilgisini bulmak için tara.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Assembly hall duyuruda yok. PLACE satırında “Classroom door” yazıyor.' : 'Öğrenciler nerede sessizce içeri girmeli?';
+      addAction('PLACE: Classroom door', 'select-classroom-door-as-place');
+      addAction('Assembly hall', 'select-assembly-hall-as-place');
+      return;
+    }
+    if (state.stage === 'reading-scan-guided-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ TARAMA</span><span>“Enter quietly” ACTION satırını ve “Classroom door” PLACE satırını buldun. Bu kısa, etiketli duyuru alıştırması bağımsız ustalık sayılmaz.</span>');
+      prompt.textContent = 'Bir sonraki seviyede rol, eylem ve yer bilgilerini yeni bir metinde kendin bulacaksın.';
       return;
     }
 
