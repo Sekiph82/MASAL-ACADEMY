@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -870,6 +870,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-role-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ TAHMİN</span><span>Rozet ve rota işaretini kullanarak sınıf yardımcısının grubu tören salonuna götüreceğini tahmin ettin.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltmelerinden sonra bu rehberli tur bağımsız ustalık sayılmaz.' : 'İki tahmin kararını ipucuna dayalı verdin; bu rehberli okuma öncesi çalışması bağımsız ustalık sayılmaz.';
+      addAction('Try a new notice on your own', 'start-independent-welcome-notice-transfer');
+      return;
+    }
+    if (state.stage === 'reading-transfer-ready') {
+      showModel('<div class="school-notice-preview" aria-label="New student welcome notice"><strong>NEW STUDENT WELCOME</strong><div class="school-notice-clues" role="img" aria-label="A welcome badge and a school map"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">⌖ <i></i></span></div><small>WELCOME · CLASSROOM</small></div><span>Yeni bağlam. Yardım yok: duyuru ipuçlarından ne olacağını tahmin et ve tahminini destekleyen kanıtı seç.</span>');
+      prompt.textContent = 'Yeni duyurunun başlığını ve görsellerini incele.';
+      addAction('Inspect the new-student notice', 'inspect-new-student-welcome-notice');
+      return;
+    }
+    if (state.stage === 'reading-transfer-clues') {
+      showModel('<div class="school-notice-preview" aria-label="New student welcome notice"><strong>NEW STUDENT WELCOME</strong><div class="school-notice-clues" role="img" aria-label="A welcome badge and a school map"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">⌖ <i></i></span></div><small>WELCOME · CLASSROOM</small></div><span>Bu farklı bir okul durumu. Tanıdık okul deneyimini kullanarak rol ve harita ipuçlarını ilişkilendir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitap ve yemek ipuçları yeni öğrenci karşılama başlığıyla uyuşmuyor. Rozet ve harita okul içinde yol bulmayı destekler.' : 'Hangi ipuçları yeni öğrencinin okulda yol bulmasına yardım edileceğini gösteriyor?';
+      addAction('Welcome badge + school map', 'connect-welcome-badge-and-school-map');
+      addAction('Welcome badge + library books', 'connect-welcome-badge-and-library-books');
+      addAction('Welcome badge + lunch trays', 'connect-welcome-badge-and-lunch-trays');
+      return;
+    }
+    if (state.stage === 'reading-transfer-prediction') {
+      showModel('<span class="lesson-model-icon">YENİ BAĞLAM</span><span>Yardım olmadan tahmin et: rozet ve okul haritası, yeni öğrencinin hangi işe gereksinim duyduğunu anlatıyor olabilir?</span>');
+      prompt.textContent = state.listeningMistakes ? 'Yeni öğrenci karşılama ve harita ipuçları sınıfı bulmaya rehberliği destekler; kitap iadesi ya da yemek servisi değil.' : 'Sınıf lideri yeni öğrenci için ne yapabilir?';
+      addAction('Guide the new student to the classroom', 'predict-leader-guides-new-student-to-class');
+      addAction('Return books to the library', 'predict-new-student-returns-library-books');
+      addAction('Prepare lunch for the class', 'predict-new-student-prepares-lunch');
+      return;
+    }
+    if (state.stage === 'reading-transfer-evidence') {
+      showModel('<span class="lesson-model-icon">KANITINI SEÇ</span><span>Tahminini destekleyen, duyurudaki en güçlü ipucunu seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Öğrenci adı ve okul haritası sınıfı bulmasına yardım eder; kitap veya yemek servisi kanıtı değildir.' : '“Yeni öğrenciye sınıfını bulmasında yardım etme” tahminini hangi ipucu destekliyor?';
+      addAction('The name label beside the school map', 'choose-map-and-name-label-as-evidence');
+      addAction('A stack of library books', 'choose-library-book-as-evidence');
+      addAction('The lunch table', 'choose-lunch-table-as-evidence');
+      return;
+    }
+    if (state.stage === 'reading-transfer-complete') {
+      showModel('<span class="lesson-model-icon">YENİ BAĞLAM</span><span>Yeni öğrenci ve okul haritası ipuçlarından sınıf liderinin yardımını tahmin ettin ve bunu destekleyen kanıtı seçtin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen cevaplar bu tur bağımsız ustalık puanı vermez.' : 'Üç kararı da ilk denemede, yardım almadan verdin.';
       return;
     }
 
