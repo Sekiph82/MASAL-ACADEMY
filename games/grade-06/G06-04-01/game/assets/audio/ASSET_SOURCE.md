@@ -24,3 +24,39 @@
 - Use: original fictional content for L007 model practice, not an MEB question. The student checks a scene prediction, classifies celebration details and compares details with the scene. No speech recording or scoring.
 - SHA-256: `3ee59175f165035b3c7bcca4c639126e2e7fd64bdae0eb5571d854aa9face85c`.
 - Review: pronunciation, naturalness, intelligibility and age suitability still require human listening review.
+
+## Class-helper responsibility guided announcement
+
+- File: `class-helper-book-duty-announcement.wav` (15.49 seconds, PCM 16-bit, 22.05 kHz, mono).
+- Transcript: “Class helpers, listen carefully. Reading time is over. Storybooks are still on the group tables. The next class starts soon, and the library shelf has space for every book. Please make the classroom ready.”
+- Voice: Windows `System.Speech` installed English voice `Microsoft Mark`, rate -1; generated locally offline without network or paid API.
+- Use: original fictional content for L008 guided ENG.6.1.L3.d-e practice. Learners connect the finished routine, books left on tables and shelf space, then infer the class helper's next action. No learner speech recording or scoring.
+- SHA-256: `d807d472377dd2f4faa16cfeca7ba2e2f58097a26280478e075886f01a0dd15c`.
+- Review: pronunciation, naturalness, intelligibility and age suitability still require human listening review. This is not an MEB assessment item.
+
+## Class-leader assembly independent announcement
+
+- File: `class-leader-assembly-announcement.wav` (about 16.5 seconds, PCM 16-bit, 22.05 kHz, mono).
+- Transcript: “Good morning, class. We are getting ready for the school assembly. I will check our class list, take the school flag, and help everyone line up. We will leave the classroom only when every student is ready.”
+- Voice: Windows `System.Speech` installed English voice `Microsoft David Desktop`, rate -1; generated locally offline without network or paid API. Reproducible command: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-class-leader-assembly-announcement.ps1`.
+- Use: original fictional content for L009 independent ENG.6.1.L3.f-g practice. Learners classify relevant details, order the class leader's actions and apply the group-readiness meaning to a new situation. The app does not record or score student speech.
+- SHA-256: `c04a1b876279a1ee186d186e486f5fcb1d0f4f064629dd4c2dc8a13d39db642b`.
+- Review: pronunciation, naturalness, intelligibility and age suitability still require human listening review. This is not an MEB assessment item.
+
+## L011 quiet-entry announcement source
+
+- File: `quiet-entry-announcement.wav` (original fictional school announcement, synthesized locally).
+- Transcript: “Good morning, students. Please enter quietly. The assembly begins in the main hall. Check the class list before you take your place.”
+- Voice: Windows System.Speech English voice, generated offline without a paid API.
+- Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-quiet-entry-announcement.ps1`.
+- SHA-256: `B8E98BBF0C4A34209C303632FCBA019563E328FCE4FDE5E8DEAB1101C0060EA4`.
+- Human pronunciation, naturalness, intelligibility and age-suitability review remains open. This is original fictional content, not an MEB item.
+
+## L012 visitor-guide announcement source
+
+- File: `visitor-guide-announcement.wav` (original fictional school announcement, synthesized locally).
+- Transcript: “Hello, students. A new student is at the front door. The assembly meeting place is now the school garden. Please show the visitor the way. Look at the school map before you leave.”
+- Voice: Windows System.Speech Microsoft David Desktop, rate -1; generated offline without a paid API.
+- Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-visitor-guide-announcement.ps1`.
+- SHA-256: `26124D830141D7A46802E5395E1C805924C7F76B59156831EB1609C391964A21`.
+- Human pronunciation, naturalness, intelligibility and age-suitability review remains open. This is original fictional content, not an MEB item.

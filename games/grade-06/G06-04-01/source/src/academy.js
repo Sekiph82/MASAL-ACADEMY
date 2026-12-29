@@ -12,6 +12,16 @@ export const TRANSFER_LEVEL_ID = 'G06-04-01-L006';
 export const TRANSFER_TASK_ID = 'G06-04-01-L006-independent-listening-details';
 export const MEANING_LEVEL_ID = 'G06-04-01-L007';
 export const MEANING_TASK_ID = 'G06-04-01-L007-check-classify-compare-listening-clues';
+export const RESPONSIBILITY_LEVEL_ID = 'G06-04-01-L008';
+export const RESPONSIBILITY_TASK_ID = 'G06-04-01-L008-connect-duty-evidence-and-infer';
+export const LEADER_LEVEL_ID = 'G06-04-01-L009';
+export const LEADER_TASK_ID = 'G06-04-01-L009-build-class-leader-meaning-and-apply';
+export const REFLECTION_LEVEL_ID = 'G06-04-01-L010';
+export const REFLECTION_TASK_ID = 'G06-04-01-L010-reflect-on-listening-evidence';
+export const QUIET_ENTRY_LEVEL_ID = 'G06-04-01-L011';
+export const QUIET_ENTRY_TASK_ID = 'G06-04-01-L011-quiet-entry-evidence-reflection';
+export const VISITOR_GUIDE_LEVEL_ID = 'G06-04-01-L012';
+export const VISITOR_GUIDE_TASK_ID = 'G06-04-01-L012-choose-role-from-announcement-evidence';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -19,6 +29,9 @@ export const ERROR_CODES = Object.freeze({
   listeningTopic: 'E_ENG_6_1_L2_1', listeningDetail: 'E_ENG_6_1_L2_2',
   listeningTransfer: 'E_ENG_6_1_L2_3',
   listeningMeaning: 'E_ENG_6_1_L3_1',
+  listeningResponsibility: 'E_ENG_6_1_L3_2',
+  listeningSynthesis: 'E_ENG_6_1_L3_3',
+  listeningReflection: 'E_ENG_6_1_L4_1',
 });
 
 export const ACTION = Object.freeze({
@@ -81,13 +94,42 @@ export const ACTION = Object.freeze({
   CLASSIFY_MEANING_LUNCH: 'classify-meaning-lunch-tray',
   COMPARE_MEANING_CELEBRATION: 'compare-meaning-celebration-clues',
   COMPARE_MEANING_LIBRARY: 'compare-meaning-library-clue',
+  START_RESPONSIBILITY: 'start-responsibility-guided-level',
+  PLAY_RESPONSIBILITY: 'play-responsibility-announcement',
+  RESPONSIBILITY_HEARD: 'responsibility-announcement-heard',
+  RESPONSIBILITY_ROUTINE: 'identify-responsibility-ended-routine',
+  RESPONSIBILITY_EVIDENCE: 'connect-responsibility-book-and-shelf-clues',
+  RESPONSIBILITY_INFER: 'infer-class-helper-next-action',
+  START_LEADER: 'start-independent-class-leader-transfer',
+  PLAY_LEADER: 'play-class-leader-assembly-announcement',
+  REPLAY_LEADER: 'replay-class-leader-assembly-announcement',
+  LEADER_HEARD: 'class-leader-announcement-heard',
+  LEADER_CLASS_LIST: 'class-leader-check-class-list',
+  LEADER_FLAG: 'class-leader-take-school-flag',
+  LEADER_ORDER: 'class-leader-order-duty-sequence',
+  LEADER_WAIT: 'class-leader-wait-for-everyone-ready',
+  START_REFLECTION: 'start-listening-reflection-model',
+  PLAY_REFLECTION: 'play-listening-reflection-announcement',
+  REFLECTION_HEARD: 'listening-reflection-announcement-heard',
+  REFLECTION_EVIDENCE: 'identify-reflection-changing-evidence',
+  REFLECTION_RESPONSE: 'choose-evidence-linked-personal-reflection',
+  START_QUIET_ENTRY: 'start-quiet-entry-reflection',
+  PLAY_QUIET_ENTRY: 'play-quiet-entry-announcement',
+  QUIET_ENTRY_HEARD: 'quiet-entry-announcement-heard',
+  QUIET_ENTRY_EVIDENCE: 'identify-quiet-entry-announcement-clue',
+  QUIET_ENTRY_REFLECTION: 'choose-quiet-entry-evidence-reflection',
+  START_VISITOR_GUIDE: 'start-visitor-guide-transfer',
+  PLAY_VISITOR_GUIDE: 'play-visitor-guide-announcement',
+  VISITOR_GUIDE_HEARD: 'visitor-guide-announcement-heard',
+  VISITOR_GUIDE_ROLE: 'choose-visitor-guide-responsibility',
+  VISITOR_GUIDE_EVIDENCE: 'choose-visitor-guide-supporting-clue',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -175,7 +217,61 @@ export const rules = Object.freeze({
     if (state.stage === 'listening-meaning-compare') return [
       { id: ACTION.COMPARE_MEANING_CELEBRATION }, { id: ACTION.COMPARE_MEANING_LIBRARY },
     ];
-    if (state.stage === 'listening-meaning-complete') return [];
+    if (state.stage === 'listening-meaning-complete') return [{ id: ACTION.START_RESPONSIBILITY }];
+    if (state.stage === 'responsibility-ready') return [{ id: ACTION.PLAY_RESPONSIBILITY }];
+    if (state.stage === 'responsibility-playing') return [{ id: ACTION.PLAY_RESPONSIBILITY }, { id: ACTION.RESPONSIBILITY_HEARD }];
+    if (state.stage === 'responsibility-routine') return [
+      { id: ACTION.RESPONSIBILITY_ROUTINE }, { id: 'responsibility-choir-routine' }, { id: 'responsibility-lunch-routine' },
+    ];
+    if (state.stage === 'responsibility-evidence') return [
+      { id: ACTION.RESPONSIBILITY_EVIDENCE }, { id: 'responsibility-choir-evidence' }, { id: 'responsibility-map-evidence' },
+    ];
+    if (state.stage === 'responsibility-infer') return [
+      { id: ACTION.RESPONSIBILITY_INFER }, { id: 'responsibility-leave-books' }, { id: 'responsibility-take-books-to-hall' },
+    ];
+    if (state.stage === 'responsibility-complete') return [{ id: ACTION.START_LEADER }];
+    if (state.stage === 'leader-ready') return [{ id: ACTION.PLAY_LEADER }];
+    if (state.stage === 'leader-playing') return [{ id: ACTION.PLAY_LEADER }, { id: ACTION.LEADER_HEARD }];
+    if (state.stage === 'leader-class-list') return [
+      { id: ACTION.LEADER_CLASS_LIST }, { id: 'class-leader-check-lunch-tray' }, { id: 'class-leader-check-paintbrush' }, { id: ACTION.REPLAY_LEADER },
+    ];
+    if (state.stage === 'leader-flag') return [
+      { id: ACTION.LEADER_FLAG }, { id: 'class-leader-take-storybooks' }, { id: 'class-leader-take-lunch-tray' }, { id: ACTION.REPLAY_LEADER },
+    ];
+    if (state.stage === 'leader-order') return [
+      { id: ACTION.LEADER_ORDER }, { id: 'class-leader-order-leave-first' }, { id: 'class-leader-order-line-before-list' }, { id: ACTION.REPLAY_LEADER },
+    ];
+    if (state.stage === 'leader-apply') return [
+      { id: ACTION.LEADER_WAIT }, { id: 'class-leader-leave-student-behind' }, { id: 'class-leader-put-flag-away' },
+    ];
+    if (state.stage === 'leader-complete') return [{ id: ACTION.START_REFLECTION }];
+    if (state.stage === 'reflection-thought') return [{ id: ACTION.PLAY_REFLECTION }];
+    if (state.stage === 'reflection-playing') return [{ id: ACTION.PLAY_REFLECTION }, { id: ACTION.REFLECTION_HEARD }];
+    if (state.stage === 'reflection-evidence') return [
+      { id: ACTION.REFLECTION_EVIDENCE }, { id: 'reflection-flag-colour-only' }, { id: 'reflection-lunch-detail' }, { id: ACTION.PLAY_REFLECTION },
+    ];
+    if (state.stage === 'reflection-response') return [
+      { id: ACTION.REFLECTION_RESPONSE }, { id: 'reflection-feeling-supported' }, { id: 'reflection-feeling-colour-only' }, { id: 'reflection-flag-only-conclusion' },
+    ];
+    if (state.stage === 'reflection-complete') return [{ id: ACTION.START_QUIET_ENTRY }];
+    if (state.stage === 'quiet-entry-ready') return [{ id: ACTION.PLAY_QUIET_ENTRY }];
+    if (state.stage === 'quiet-entry-playing') return [{ id: ACTION.PLAY_QUIET_ENTRY }, { id: ACTION.QUIET_ENTRY_HEARD }];
+    if (state.stage === 'quiet-entry-evidence') return [
+      { id: ACTION.QUIET_ENTRY_EVIDENCE }, { id: 'quiet-entry-assembly-time-only' }, { id: 'quiet-entry-flag-colour-only' }, { id: ACTION.PLAY_QUIET_ENTRY },
+    ];
+    if (state.stage === 'quiet-entry-reflection') return [
+      { id: ACTION.QUIET_ENTRY_REFLECTION }, { id: 'quiet-entry-no-reason' }, { id: 'quiet-entry-flag-only-reflection' },
+    ];
+    if (state.stage === 'quiet-entry-complete') return [{ id: ACTION.START_VISITOR_GUIDE }];
+    if (state.stage === 'visitor-guide-ready') return [{ id: ACTION.PLAY_VISITOR_GUIDE }];
+    if (state.stage === 'visitor-guide-playing') return [{ id: ACTION.PLAY_VISITOR_GUIDE }, { id: ACTION.VISITOR_GUIDE_HEARD }];
+    if (state.stage === 'visitor-guide-role') return [
+      { id: ACTION.VISITOR_GUIDE_ROLE }, { id: 'visitor-guide-carry-flag' }, { id: 'visitor-guide-take-lunch' }, { id: ACTION.PLAY_VISITOR_GUIDE },
+    ];
+    if (state.stage === 'visitor-guide-evidence') return [
+      { id: ACTION.VISITOR_GUIDE_EVIDENCE }, { id: 'visitor-guide-front-door-only' }, { id: 'visitor-guide-class-banner-only' },
+    ];
+    if (state.stage === 'visitor-guide-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -253,6 +349,56 @@ export const rules = Object.freeze({
       case ACTION.CLASSIFY_MEANING_ANTHEM: state.stage = 'listening-meaning-compare'; break;
       case ACTION.COMPARE_MEANING_CELEBRATION: state.stage = 'listening-meaning-complete'; break;
       case ACTION.COMPARE_MEANING_LIBRARY: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_RESPONSIBILITY:
+        state.stage = 'responsibility-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_RESPONSIBILITY: state.stage = 'responsibility-playing'; state.announcementPlayed = true; break;
+      case ACTION.RESPONSIBILITY_HEARD: if (state.stage === 'responsibility-playing') { state.announcementHeard = true; state.stage = 'responsibility-routine'; } break;
+      case ACTION.RESPONSIBILITY_ROUTINE: state.stage = 'responsibility-evidence'; break;
+      case 'responsibility-choir-routine':
+      case 'responsibility-lunch-routine': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.RESPONSIBILITY_EVIDENCE: state.stage = 'responsibility-infer'; break;
+      case 'responsibility-choir-evidence':
+      case 'responsibility-map-evidence': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.RESPONSIBILITY_INFER: state.stage = 'responsibility-complete'; break;
+      case 'responsibility-leave-books':
+      case 'responsibility-take-books-to-hall': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_LEADER: state.stage = 'leader-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_LEADER: state.stage = 'leader-playing'; state.announcementPlayed = true; break;
+      case ACTION.LEADER_HEARD: if (state.stage === 'leader-playing') { state.announcementHeard = true; state.stage = 'leader-class-list'; } break;
+      case ACTION.LEADER_CLASS_LIST: state.stage = 'leader-flag'; break;
+      case 'class-leader-check-lunch-tray':
+      case 'class-leader-check-paintbrush': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.LEADER_FLAG: state.stage = 'leader-order'; break;
+      case 'class-leader-take-storybooks':
+      case 'class-leader-take-lunch-tray': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.LEADER_ORDER: state.stage = 'leader-apply'; break;
+      case 'class-leader-order-leave-first':
+      case 'class-leader-order-line-before-list': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.LEADER_WAIT: state.stage = 'leader-complete'; break;
+      case 'class-leader-leave-student-behind':
+      case 'class-leader-put-flag-away': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_REFLECTION: state.stage = 'reflection-thought'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_REFLECTION: state.stage = 'reflection-playing'; state.announcementPlayed = true; break;
+      case ACTION.REFLECTION_HEARD: if (state.stage === 'reflection-playing') { state.announcementHeard = true; state.stage = 'reflection-evidence'; } break;
+      case ACTION.REFLECTION_EVIDENCE: state.stage = 'reflection-response'; break;
+      case 'reflection-flag-colour-only':
+      case 'reflection-lunch-detail':
+      case 'reflection-feeling-colour-only':
+      case 'reflection-flag-only-conclusion': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case 'reflection-feeling-supported':
+      case ACTION.REFLECTION_RESPONSE: state.stage = 'reflection-complete'; break;
+      case ACTION.START_QUIET_ENTRY: state.stage = 'quiet-entry-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_QUIET_ENTRY: state.stage = 'quiet-entry-playing'; state.announcementPlayed = true; break;
+      case ACTION.QUIET_ENTRY_HEARD: if (state.stage === 'quiet-entry-playing') { state.announcementHeard = true; state.stage = 'quiet-entry-evidence'; } break;
+      case ACTION.QUIET_ENTRY_EVIDENCE: state.stage = 'quiet-entry-reflection'; break;
+      case 'quiet-entry-assembly-time-only': case 'quiet-entry-flag-colour-only': case 'quiet-entry-no-reason': case 'quiet-entry-flag-only-reflection': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.QUIET_ENTRY_REFLECTION: state.stage = 'quiet-entry-complete'; break;
+      case ACTION.START_VISITOR_GUIDE: state.stage = 'visitor-guide-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
+      case ACTION.PLAY_VISITOR_GUIDE: state.stage = 'visitor-guide-playing'; state.announcementPlayed = true; break;
+      case ACTION.VISITOR_GUIDE_HEARD: if (state.stage === 'visitor-guide-playing') { state.announcementHeard = true; state.stage = 'visitor-guide-role'; } break;
+      case ACTION.VISITOR_GUIDE_ROLE: state.stage = 'visitor-guide-evidence'; break;
+      case 'visitor-guide-carry-flag': case 'visitor-guide-take-lunch': case 'visitor-guide-front-door-only': case 'visitor-guide-class-banner-only': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.VISITOR_GUIDE_EVIDENCE: state.stage = 'visitor-guide-complete'; break;
     }
   },
   status: () => 'playing',
@@ -281,8 +427,8 @@ function isSnapshot(snapshot) {
     visitorClues.every((id) => id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP) &&
     (!['classroom-predict', 'classroom-complete'].includes(stage) || predictionClues.length === 2) &&
     (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
-    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'].includes(stage) || announcementPlayed) &&
-    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete'].includes(stage) || announcementHeard) &&
+    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete'].includes(stage) || announcementPlayed) &&
+    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete'].includes(stage) || announcementHeard) &&
     turn >= stageIndex + mistakes + Number(hintShown) &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
@@ -383,8 +529,8 @@ export function installAcademy({
   api.step = (action) => !awaitingInit && !paused && kernelStep(action);
   api.structureWitness = () => ({
     version: 1,
-    fill: MEANING_LEVEL_ID,
-    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR, ACTION.START_VISITOR, ACTION.HEAR_BELL, ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.PREDICT_TOUR, ACTION.START_LISTENING, ACTION.PLAY_ANNOUNCEMENT, ACTION.ANNOUNCEMENT_HEARD, ACTION.PICK_TOPIC_ASSEMBLY, ACTION.START_DETAILS, ACTION.PLAY_DETAILS_ANNOUNCEMENT, ACTION.DETAILS_ANNOUNCEMENT_HEARD, ACTION.PICK_TIME_NINE, ACTION.PICK_PLACE_HALL, ACTION.START_TRANSFER, ACTION.PLAY_TRANSFER, ACTION.TRANSFER_HEARD, ACTION.PICK_TRANSFER_TIME, ACTION.PICK_TRANSFER_PLACE, ACTION.PICK_TRANSFER_ITEM, ACTION.START_MEANING, ACTION.PREDICT_MEANING_CELEBRATION, ACTION.PLAY_MEANING, ACTION.MEANING_HEARD, ACTION.CLASSIFY_MEANING_FLAG, ACTION.CLASSIFY_MEANING_ANTHEM, ACTION.COMPARE_MEANING_CELEBRATION] }],
+    fill: LEADER_LEVEL_ID,
+    routes: [{ seed: api.state().seed, actions: [ACTION.USE_LAMP, ACTION.ASSEMBLY, ACTION.FLAG_EVIDENCE, ACTION.START_CLASSROOM, ACTION.PAIR_DESKS, ACTION.QUESTION_CARDS, ACTION.PREDICT_PAIR, ACTION.START_VISITOR, ACTION.HEAR_BELL, ACTION.VISITOR_BADGE, ACTION.CAMPUS_MAP, ACTION.PREDICT_TOUR, ACTION.START_LISTENING, ACTION.PLAY_ANNOUNCEMENT, ACTION.ANNOUNCEMENT_HEARD, ACTION.PICK_TOPIC_ASSEMBLY, ACTION.START_DETAILS, ACTION.PLAY_DETAILS_ANNOUNCEMENT, ACTION.DETAILS_ANNOUNCEMENT_HEARD, ACTION.PICK_TIME_NINE, ACTION.PICK_PLACE_HALL, ACTION.START_TRANSFER, ACTION.PLAY_TRANSFER, ACTION.TRANSFER_HEARD, ACTION.PICK_TRANSFER_TIME, ACTION.PICK_TRANSFER_PLACE, ACTION.PICK_TRANSFER_ITEM, ACTION.START_MEANING, ACTION.PREDICT_MEANING_CELEBRATION, ACTION.PLAY_MEANING, ACTION.MEANING_HEARD, ACTION.CLASSIFY_MEANING_FLAG, ACTION.CLASSIFY_MEANING_ANTHEM, ACTION.COMPARE_MEANING_CELEBRATION, ACTION.START_RESPONSIBILITY, ACTION.PLAY_RESPONSIBILITY, ACTION.RESPONSIBILITY_HEARD, ACTION.RESPONSIBILITY_ROUTINE, ACTION.RESPONSIBILITY_EVIDENCE, ACTION.RESPONSIBILITY_INFER, ACTION.START_LEADER, ACTION.PLAY_LEADER, ACTION.LEADER_HEARD, ACTION.LEADER_CLASS_LIST, ACTION.LEADER_FLAG, ACTION.LEADER_ORDER, ACTION.LEADER_WAIT] }],
   });
 
   function beginClassroomDirect() {
@@ -452,6 +598,61 @@ export function installAcademy({
     }
     ctxLocation('classroom');
     bridge.emit('level_started', { levelId: MEANING_LEVEL_ID, phase: 'model' });
+    onStart();
+  }
+
+  function beginResponsibilityDirect() {
+    const current = api.state();
+    if (current.stage === 'responsibility-complete' || !STAGES.slice(STAGES.indexOf('responsibility-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'responsibility-ready', turn: Math.max(current.turn, STAGES.indexOf('responsibility-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-responsibility-guided-level');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: RESPONSIBILITY_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginLeaderDirect() {
+    const current = api.state();
+    if (current.stage === 'leader-complete' || !STAGES.slice(STAGES.indexOf('leader-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'leader-ready', turn: Math.max(current.turn, STAGES.indexOf('leader-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-independent-class-leader-transfer');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: LEADER_LEVEL_ID, phase: 'independent' });
+    onStart();
+  }
+
+  function beginReflectionDirect() {
+    const current = api.state();
+    if (current.stage === 'leader-complete' || current.stage === 'reflection-complete' || !STAGES.slice(STAGES.indexOf('reflection-thought')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'reflection-thought', turn: Math.max(current.turn, STAGES.indexOf('reflection-thought')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-listening-reflection-model');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: REFLECTION_LEVEL_ID, phase: 'model' });
+    onStart();
+  }
+
+  function beginQuietEntryDirect() {
+    const current = api.state();
+    if (current.stage === 'quiet-entry-complete' || !STAGES.slice(STAGES.indexOf('quiet-entry-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'quiet-entry-ready', turn: Math.max(current.turn, STAGES.indexOf('quiet-entry-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-quiet-entry-reflection');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: QUIET_ENTRY_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginVisitorGuideDirect() {
+    const current = api.state();
+    if (current.stage === 'visitor-guide-complete' || !STAGES.slice(STAGES.indexOf('visitor-guide-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'visitor-guide-ready', turn: Math.max(current.turn, STAGES.indexOf('visitor-guide-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-visitor-guide-transfer');
+    }
+    ctxLocation('visitor');
+    bridge.emit('level_started', { levelId: VISITOR_GUIDE_LEVEL_ID, phase: 'independent' });
     onStart();
   }
 
@@ -558,6 +759,55 @@ export function installAcademy({
       bridge.emit('attempt', { levelId: MEANING_LEVEL_ID, taskId: MEANING_TASK_ID, stepId, correct, errorCode: correct ? null : ERROR_CODES.listeningMeaning, hintLevel: 0, response: id });
       if (id === ACTION.COMPARE_MEANING_CELEBRATION) bridge.emit('level_completed', { levelId: MEANING_LEVEL_ID, phase: 'model', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
     }
+    if ([ACTION.RESPONSIBILITY_ROUTINE, 'responsibility-choir-routine', 'responsibility-lunch-routine', ACTION.RESPONSIBILITY_EVIDENCE, 'responsibility-choir-evidence', 'responsibility-map-evidence', ACTION.RESPONSIBILITY_INFER, 'responsibility-leave-books', 'responsibility-take-books-to-hall'].includes(id)) {
+      const correct = [ACTION.RESPONSIBILITY_ROUTINE, ACTION.RESPONSIBILITY_EVIDENCE, ACTION.RESPONSIBILITY_INFER].includes(id);
+      const stepId = [ACTION.RESPONSIBILITY_ROUTINE, 'responsibility-choir-routine', 'responsibility-lunch-routine'].includes(id) ? 'recognise-finished-school-routine' : [ACTION.RESPONSIBILITY_EVIDENCE, 'responsibility-choir-evidence', 'responsibility-map-evidence'].includes(id) ? 'connect-book-and-shelf-evidence' : 'infer-class-helper-duty';
+      bridge.emit('attempt', { levelId: RESPONSIBILITY_LEVEL_ID, taskId: RESPONSIBILITY_TASK_ID, stepId, correct, errorCode: correct ? null : ERROR_CODES.listeningResponsibility, hintLevel: 0, response: id });
+      if (id === ACTION.RESPONSIBILITY_INFER) bridge.emit('level_completed', { levelId: RESPONSIBILITY_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+    }
+    if ([ACTION.LEADER_CLASS_LIST, 'class-leader-check-lunch-tray', 'class-leader-check-paintbrush', ACTION.LEADER_FLAG, 'class-leader-take-storybooks', 'class-leader-take-lunch-tray', ACTION.LEADER_ORDER, 'class-leader-order-leave-first', 'class-leader-order-line-before-list', ACTION.LEADER_WAIT, 'class-leader-leave-student-behind', 'class-leader-put-flag-away'].includes(id)) {
+      const correct = [ACTION.LEADER_CLASS_LIST, ACTION.LEADER_FLAG, ACTION.LEADER_ORDER, ACTION.LEADER_WAIT].includes(id);
+      const stepId = [ACTION.LEADER_CLASS_LIST, 'class-leader-check-lunch-tray', 'class-leader-check-paintbrush'].includes(id)
+        ? 'classify-attendance-evidence'
+        : [ACTION.LEADER_FLAG, 'class-leader-take-storybooks', 'class-leader-take-lunch-tray'].includes(id)
+          ? 'classify-assembly-object-evidence'
+          : [ACTION.LEADER_ORDER, 'class-leader-order-leave-first', 'class-leader-order-line-before-list'].includes(id)
+            ? 'construct-role-action-readiness-meaning' : 'apply-leader-responsibility-to-new-situation';
+      bridge.emit('attempt', { levelId: LEADER_LEVEL_ID, taskId: LEADER_TASK_ID, stepId, correct, errorCode: correct ? null : ERROR_CODES.listeningSynthesis, hintLevel: 0, response: id });
+      if (id === ACTION.LEADER_WAIT) bridge.emit('level_completed', { levelId: LEADER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
+    }
+    if (id === ACTION.PLAY_REFLECTION) globalThis.__ctx?.lessonPlayReflectionAnnouncement?.();
+    if (id === ACTION.REFLECTION_EVIDENCE || id === 'reflection-flag-colour-only' || id === 'reflection-lunch-detail') {
+      const correct = id === ACTION.REFLECTION_EVIDENCE;
+      bridge.emit('attempt', { levelId: REFLECTION_LEVEL_ID, taskId: REFLECTION_TASK_ID, stepId: 'identify-listening-evidence-that-informed-reflection', correct, errorCode: correct ? null : ERROR_CODES.listeningReflection, hintLevel: 0, response: id });
+    }
+    if (id === ACTION.REFLECTION_RESPONSE || id === 'reflection-feeling-supported' || id === 'reflection-feeling-colour-only' || id === 'reflection-flag-only-conclusion') {
+      const correct = [ACTION.REFLECTION_RESPONSE, 'reflection-feeling-supported'].includes(id);
+      bridge.emit('attempt', { levelId: REFLECTION_LEVEL_ID, taskId: REFLECTION_TASK_ID, stepId: 'convey-personal-evidence-linked-thought-or-feeling', correct, errorCode: correct ? null : ERROR_CODES.listeningReflection, hintLevel: 0, response: correct ? 'reflection-card-submitted' : id });
+      if (correct) bridge.emit('level_completed', { levelId: REFLECTION_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
+    if (id === ACTION.START_QUIET_ENTRY) bridge.emit('level_started', { levelId: QUIET_ENTRY_LEVEL_ID, phase: 'guided' });
+    if (id === ACTION.PLAY_QUIET_ENTRY) globalThis.__ctx?.lessonPlayQuietEntryAnnouncement?.();
+    if (id === ACTION.QUIET_ENTRY_EVIDENCE || id === 'quiet-entry-assembly-time-only' || id === 'quiet-entry-flag-colour-only') {
+      const correct = id === ACTION.QUIET_ENTRY_EVIDENCE;
+      bridge.emit('attempt', { levelId: QUIET_ENTRY_LEVEL_ID, taskId: QUIET_ENTRY_TASK_ID, stepId: 'identify-quiet-entry-and-class-list-evidence', correct, errorCode: correct ? null : 'E_ENG_6_1_L4_2', hintLevel: 0, response: id });
+    }
+    if (id === ACTION.QUIET_ENTRY_REFLECTION || id === 'quiet-entry-no-reason' || id === 'quiet-entry-flag-only-reflection') {
+      const correct = id === ACTION.QUIET_ENTRY_REFLECTION;
+      bridge.emit('attempt', { levelId: QUIET_ENTRY_LEVEL_ID, taskId: QUIET_ENTRY_TASK_ID, stepId: 'reflect-with-a-listening-evidence-reason', correct, errorCode: correct ? null : 'E_ENG_6_1_L4_2', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: QUIET_ENTRY_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
+    if (id === ACTION.START_VISITOR_GUIDE) bridge.emit('level_started', { levelId: VISITOR_GUIDE_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.PLAY_VISITOR_GUIDE) globalThis.__ctx?.lessonPlayVisitorGuideAnnouncement?.();
+    if (id === ACTION.VISITOR_GUIDE_ROLE || id === 'visitor-guide-carry-flag' || id === 'visitor-guide-take-lunch') {
+      const correct = id === ACTION.VISITOR_GUIDE_ROLE;
+      bridge.emit('attempt', { levelId: VISITOR_GUIDE_LEVEL_ID, taskId: VISITOR_GUIDE_TASK_ID, stepId: 'choose-a-role-that-fits-the-announcement', correct, errorCode: correct ? null : 'E_ENG_6_1_L4_3', hintLevel: 0, response: id });
+    }
+    if (id === ACTION.VISITOR_GUIDE_EVIDENCE || id === 'visitor-guide-front-door-only' || id === 'visitor-guide-class-banner-only') {
+      const correct = id === ACTION.VISITOR_GUIDE_EVIDENCE;
+      bridge.emit('attempt', { levelId: VISITOR_GUIDE_LEVEL_ID, taskId: VISITOR_GUIDE_TASK_ID, stepId: 'select-exact-heard-evidence-for-the-role', correct, errorCode: correct ? null : 'E_ENG_6_1_L4_3', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: VISITOR_GUIDE_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
       bridge.emit('level_started', { levelId: LISTENING_LEVEL_ID, phase: PHASE });
@@ -568,9 +818,14 @@ export function installAcademy({
     }
     if (id === ACTION.START_TRANSFER) bridge.emit('level_started', { levelId: TRANSFER_LEVEL_ID, phase: 'independent' });
     if (id === ACTION.START_MEANING) beginMeaningDirect();
+    if (id === ACTION.START_RESPONSIBILITY) beginResponsibilityDirect();
+    if (id === ACTION.START_LEADER) beginLeaderDirect();
+    if (id === ACTION.START_REFLECTION) beginReflectionDirect();
     if (id === ACTION.PLAY_ANNOUNCEMENT || id === ACTION.PLAY_DETAILS_ANNOUNCEMENT) globalThis.__ctx?.lessonPlayAnnouncement?.();
     if (id === ACTION.PLAY_TRANSFER) globalThis.__ctx?.lessonPlayTransferAnnouncement?.();
     if (id === ACTION.PLAY_MEANING) globalThis.__ctx?.lessonPlayMeaningAnnouncement?.();
+    if (id === ACTION.PLAY_RESPONSIBILITY) globalThis.__ctx?.lessonPlayResponsibilityAnnouncement?.();
+    if (id === ACTION.PLAY_LEADER || id === ACTION.REPLAY_LEADER) globalThis.__ctx?.lessonPlayLeaderAnnouncement?.();
       scheduleSave();
     }
     if (reason === 'reset') scheduleSave();
@@ -582,12 +837,17 @@ export function installAcademy({
     setMuted(!!muted);
     if (savedSnapshot !== null) api.restore(savedSnapshot);
     awaitingInit = false;
-    if (api.state().stage.startsWith('classroom-') || api.state().stage.startsWith('listening-')) ctxLocation('classroom');
+    if (api.state().stage.startsWith('classroom-') || api.state().stage.startsWith('listening-') || api.state().stage.startsWith('responsibility-') || api.state().stage.startsWith('leader-') || api.state().stage.startsWith('reflection-') || api.state().stage.startsWith('quiet-entry-')) ctxLocation('classroom');
     else if (api.state().stage.startsWith('visitor-')) ctxLocation('visitor');
     if (startLevelId === LISTENING_LEVEL_ID) beginListeningDirect();
     else if (startLevelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     else if (startLevelId === TRANSFER_LEVEL_ID) beginTransferDirect();
     else if (startLevelId === MEANING_LEVEL_ID) beginMeaningDirect();
+    else if (startLevelId === RESPONSIBILITY_LEVEL_ID) beginResponsibilityDirect();
+    else if (startLevelId === LEADER_LEVEL_ID) beginLeaderDirect();
+    else if (startLevelId === REFLECTION_LEVEL_ID) beginReflectionDirect();
+    else if (startLevelId === QUIET_ENTRY_LEVEL_ID) beginQuietEntryDirect();
+    else if (startLevelId === VISITOR_GUIDE_LEVEL_ID) beginVisitorGuideDirect();
     else if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
     else if (startLevelId === LEVEL_ID) onStart();
@@ -601,6 +861,11 @@ export function installAcademy({
     if (!awaitingInit && levelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     if (!awaitingInit && levelId === TRANSFER_LEVEL_ID) beginTransferDirect();
     if (!awaitingInit && levelId === MEANING_LEVEL_ID) beginMeaningDirect();
+    if (!awaitingInit && levelId === RESPONSIBILITY_LEVEL_ID) beginResponsibilityDirect();
+    if (!awaitingInit && levelId === LEADER_LEVEL_ID) beginLeaderDirect();
+    if (!awaitingInit && levelId === REFLECTION_LEVEL_ID) beginReflectionDirect();
+    if (!awaitingInit && levelId === QUIET_ENTRY_LEVEL_ID) beginQuietEntryDirect();
+    if (!awaitingInit && levelId === VISITOR_GUIDE_LEVEL_ID) beginVisitorGuideDirect();
   });
   bridge.on('pause', () => { paused = true; flushSave(); onPause(); });
   bridge.on('resume', () => { paused = false; onResume(); });
@@ -613,7 +878,7 @@ export function installAcademy({
     announceReady() {
       if (ready) return;
       ready = true;
-      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID] });
+      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID, RESPONSIBILITY_LEVEL_ID, LEADER_LEVEL_ID, REFLECTION_LEVEL_ID, QUIET_ENTRY_LEVEL_ID, VISITOR_GUIDE_LEVEL_ID] });
     },
   };
 }

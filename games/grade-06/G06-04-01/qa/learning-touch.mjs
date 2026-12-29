@@ -25,6 +25,7 @@ try {
   assert.equal(await page.$eval(panel, element => element.hidden), false, 'learning card is visible');
   assert.match(await page.$eval(panel, element => element.innerText), /okul hakkında bildiklerini zihninde hatırla/i);
   assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'find-lamp');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L001-opening-1400x876.png')});
 
   // Stage the camera on the real upstream desk lamp, then use the tablet control.
   const staged = await page.evaluate(() => {
@@ -44,6 +45,13 @@ try {
   assert.equal(await page.evaluate(() => window.__ctx.lights.lampState.desk), true, 'real upstream desk lamp turns on');
   assert.match(await page.$eval(panel, element => element.innerText), /library visit/i, 'worked visual model is shown');
   assert.ok(await page.$('[data-ga-action="choose-assembly"]'));
+  await page.evaluate(() => {
+    const controls = window.__ctx.controls;
+    controls.state.pos.set(0.95, 0, 1.75);
+    controls.lookAt(new window.__ctx.THREE.Vector3(0, 1.12, 0));
+  });
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L001-active-1400x876.png')});
+  console.log('visual capture L001 opening/active complete');
 
   await (await page.$('[data-ga-action="choose-library"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().mistakes === 1);
@@ -58,6 +66,7 @@ try {
   assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'a model level does not complete the full game');
   await (await page.$('[data-ga-action="start-classroom-prediction"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-clues');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L002-opening-1400x876.png')});
   const classroom = await page.evaluate(() => ({
     location: window.__ctx.lessonLocation,
     classroomVisible: window.__ctx.classroomRoot.visible,
@@ -72,9 +81,12 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-predict');
   await (await page.$('[data-ga-action="predict-pair-survey"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-complete');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L002-active-1400x876.png')});
+  console.log('visual capture L002 opening/active complete');
   assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'guided practice is not the final independent check');
   await (await page.$('[data-ga-action="start-visitor-prediction"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-clues');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L003-opening-1400x876.png')});
   assert.deepEqual(await page.evaluate(() => ({location:window.__ctx.lessonLocation, visible:window.__ctx.visitorRoot.visible, sound:typeof window.__ctx.game.audio.schoolBell})), {location:'visitor',visible:true,sound:'function'}, 'new visitor scene and requested audio clue load');
   await page.screenshot({path: join(tmpdir(), `mda-visitor-scene-${process.pid}.png`)});
   await (await page.$('[data-ga-action="hear-school-bell"]')).tap();
@@ -87,9 +99,12 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-predict');
   await (await page.$('[data-ga-action="predict-school-tour"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-complete');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L003-active-1400x876.png')});
+  console.log('visual capture L003 opening/active complete');
   assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'a partial route does not mark the 180-level game complete');
   await (await page.$('[data-ga-action="start-listening-main-topic"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-ready' && window.__ctx.lessonLocation === 'classroom');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L004-opening-1400x876.png')});
   await (await page.$('[data-ga-action="play-school-announcement"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-playing');
   await page.waitForFunction(() => window.__ctx.lessonAnnouncementAudio.readyState >= 2, {timeout: 10000});
@@ -98,6 +113,8 @@ try {
   assert.ok(announcement.duration >= 8 && announcement.duration <= 10, `original announcement duration: ${announcement.duration}`);
   await page.evaluate(() => { window.__ctx.lessonAnnouncementAudio.pause(); window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended')); });
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-answer');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L004-active-1400x876.png')});
+  console.log('visual capture L004 opening/active complete');
   await page.screenshot({path: join(tmpdir(), 'mda-listening-topic-qa.png')});
   await (await page.$('[data-ga-action="pick-topic-library"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
@@ -106,11 +123,14 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-complete');
   await (await page.$('[data-ga-action="start-guided-listening-details"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-ready');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L005-opening-1400x876.png')});
   await (await page.$('[data-ga-action="play-details-announcement"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-playing');
   await page.waitForFunction(() => window.__ctx.lessonAnnouncementAudio.readyState >= 2, {timeout: 10000});
   await page.evaluate(() => { window.__ctx.lessonAnnouncementAudio.pause(); window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended')); });
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-time');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L005-active-1400x876.png')});
+  console.log('visual capture L005 opening/active complete');
   await (await page.$('[data-ga-action="pick-time-eight"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
   await (await page.$('[data-ga-action="pick-time-nine"]')).tap();
@@ -122,6 +142,7 @@ try {
   await page.waitForSelector('[data-ga-action="start-independent-listening-transfer"]', {visible: true});
   await (await page.$('[data-ga-action="start-independent-listening-transfer"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-ready');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L006-opening-1400x876.png')});
   await (await page.$('[data-ga-action="play-republic-day-announcement"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-playing');
   await page.waitForFunction(() => window.__ctx.lessonTransferAudio.readyState >= 2, {timeout: 10000});
@@ -131,6 +152,8 @@ try {
   await page.evaluate(() => { window.__ctx.lessonTransferAudio.pause(); window.__ctx.lessonTransferAudio.dispatchEvent(new Event('ended')); });
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-time');
   await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L006-transfer-1400x876.png')});
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L006-active-1400x876.png')});
+  console.log('visual capture L006 opening/active complete');
   await (await page.$('[data-ga-action="pick-transfer-time-nine"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
   await (await page.$('[data-ga-action="pick-transfer-time-ten"]')).tap();
@@ -178,9 +201,106 @@ try {
   await (await page.$('[data-ga-action="compare-meaning-celebration-clues"]')).tap();
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-meaning-complete');
   assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('republic-day-meaning-clue-board').visible), true, 'modeled evidence remains visible in the outcome');
-  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L007');
+  await (await page.$('[data-ga-action="start-responsibility-guided-level"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-ready' && window.__ctx.lessonLocation === 'classroom');
+  assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-helper-responsibility-board').visible), true, 'L008 reveals matching physical responsibility clues on the classroom board');
+  assert.match(await page.$eval(panel, element => element.innerText), /Resim dersinden sonra boya kalemleri masada kaldı/i, 'the guided stage begins with an explained worked example');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L008-opening-1400x876.png')});
+  await (await page.$('[data-ga-action="play-responsibility-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-playing');
+  await page.waitForFunction(() => window.__ctx.lessonResponsibilityAudio.readyState >= 2, {timeout: 10000});
+  const responsibilityAnnouncement = await page.evaluate(() => ({source: new URL(window.__ctx.lessonResponsibilityAudio.src).pathname, duration: window.__ctx.lessonResponsibilityAudio.duration}));
+  assert.match(responsibilityAnnouncement.source, /class-helper-book-duty-announcement\.wav$/);
+  assert.ok(responsibilityAnnouncement.duration > 10, `guided responsibility announcement duration: ${responsibilityAnnouncement.duration}`);
+  await page.evaluate(() => { window.__ctx.lessonResponsibilityAudio.pause(); window.__ctx.lessonResponsibilityAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-routine');
+  await (await page.$('[data-ga-action="responsibility-choir-routine"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /Bu duyurudaki zaman ilişkisini açıklamıyor/i);
+  await (await page.$('[data-ga-action="identify-responsibility-ended-routine"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-evidence');
+  await (await page.$('[data-ga-action="responsibility-map-evidence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  assert.match(await page.$eval(panel, element => element.innerText), /Masa üstündeki kitaplarla raf ipucunu birlikte bul/i);
+  await (await page.$('[data-ga-action="connect-responsibility-book-and-shelf-clues"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-infer');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L008-active-1400x876.png')});
+  await (await page.$('[data-ga-action="responsibility-leave-books"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  assert.match(await page.$eval(panel, element => element.innerText), /kitaplar masada, sonraki ders yakında ve rafta boş yer var/i);
+  await (await page.$('[data-ga-action="infer-class-helper-next-action"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'responsibility-complete');
+  assert.deepEqual(await page.evaluate(() => ({desk:window.__ctx.classroomRoot.getObjectByName('responsibility-books-on-desk').visible,shelf:window.__ctx.classroomRoot.getObjectByName('responsibility-books-on-shelf').visible,medallion:window.__ctx.classroomRoot.getObjectByName('class-helper-responsibility-board').getObjectByName('responsibility-room-ready-medallion').visible})), {desk:false,shelf:true,medallion:true}, 'correct evidence-based inference visibly returns books to the shelf and marks the room ready');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'guided L008 does not complete the full game');
+  await page.evaluate(() => {
+    window.events = [];
+    window.MasalBridge.emit = (type, payload) => window.events.push({type, payload});
+  });
+  await (await page.$('[data-ga-action="start-independent-class-leader-transfer"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-ready' && window.__ctx.lessonLocation === 'classroom');
+  assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-preflight-board').visible), true, 'L009 shows original class-list and assembly-flag evidence in the same Cozy Room classroom');
+  assert.match(await page.$eval(panel, element => element.innerText), /Çalışılmış örnek veya ipucu yok/i);
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L009-opening-1400x876.png')});
+  await (await page.$('[data-ga-action="play-class-leader-assembly-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-playing');
+  await page.waitForFunction(() => window.__ctx.lessonLeaderAudio.readyState >= 2, {timeout: 10000});
+  const leaderAnnouncement = await page.evaluate(() => ({source: new URL(window.__ctx.lessonLeaderAudio.src).pathname, duration: window.__ctx.lessonLeaderAudio.duration}));
+  assert.match(leaderAnnouncement.source, /class-leader-assembly-announcement\.wav$/);
+  assert.ok(leaderAnnouncement.duration > 10, `independent class leader announcement duration: ${leaderAnnouncement.duration}`);
+  await page.evaluate(() => { window.__ctx.lessonLeaderAudio.pause(); window.__ctx.lessonLeaderAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-class-list');
+  await (await page.$('[data-ga-action="class-leader-check-lunch-tray"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /yeniden dinleyip.*ipucunu seç/i);
+  await (await page.$('[data-ga-action="class-leader-check-class-list"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-flag');
+  await (await page.$('[data-ga-action="class-leader-take-school-flag"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-order');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L009-active-1400x876.png')});
+  await (await page.$('[data-ga-action="class-leader-order-duty-sequence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-apply');
+  await (await page.$('[data-ga-action="class-leader-wait-for-everyone-ready"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'leader-complete');
+  const leaderCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L009'));
+  assert.equal(leaderCompletion.phase, 'independent');
+  assert.equal(leaderCompletion.tasksCorrect, 4);
+  assert.equal(leaderCompletion.tasksIndependentCorrect, 0, 'a repaired first attempt is not independent mastery evidence');
+  assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-preflight-board').getObjectByName('class-leader-ready-evidence').visible), true, 'the world changes after the independent responsibility choice');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'L009 does not complete the full game');
+  assert.equal(await page.evaluate(() => window.__GA__.structureWitness().fill), 'G06-04-01-L009');
+  await (await page.$('[data-ga-action="start-listening-reflection-model"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reflection-thought' && window.__ctx.lessonLocation === 'classroom');
+  assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-preflight-board').visible), true, 'L010 keeps the same Cozy Room classroom evidence board');
+  assert.match(await page.$eval(panel, element => element.innerText), /çalışılmış ilk düşünce/i);
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L010-opening-1400x876.png')});
+  await (await page.$('[data-ga-action="play-listening-reflection-announcement"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reflection-playing');
+  await page.evaluate(() => { window.__ctx.lessonLeaderAudio.pause(); window.__ctx.lessonLeaderAudio.dispatchEvent(new Event('ended')); });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reflection-evidence');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L010-active-1400x876.png')});
+  await (await page.$('[data-ga-action="reflection-flag-colour-only"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  assert.match(await page.$eval(panel, element => element.innerText), /rengi veya öğle yemeğini değil/i);
+  await (await page.$('[data-ga-action="identify-reflection-changing-evidence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reflection-response');
+  assert.match(await page.$eval(panel, element => element.innerText), /duygu doğru\/yanlış diye puanlanmaz/i);
+  await (await page.$('[data-ga-action="reflection-feeling-colour-only"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  assert.match(await page.$eval(panel, element => element.innerText), /Hissettiğin şey yanlış değildir/i);
+  await (await page.$('[data-ga-action="choose-evidence-linked-personal-reflection"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reflection-complete');
+  assert.equal(await page.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-preflight-board').getObjectByName('class-leader-ready-evidence').visible), true, 'the modeled reflection visibly changes the classroom evidence board only after the evidence-linked response');
+  await page.screenshot({path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L010-complete-1400x876.png')});
+  const reflectionCompletion = await page.evaluate(() => window.events.filter(message => message.type === 'level_completed').map(message => message.payload).find(message => message.levelId === 'G06-04-01-L010'));
+  assert.equal(reflectionCompletion.phase, 'model');
+  assert.equal(reflectionCompletion.tasksCorrect, 2);
+  assert.equal(reflectionCompletion.tasksIndependentCorrect, 0, 'L010 models reflection but does not report independent mastery');
+  const reflectionAttempt = await page.evaluate(() => window.events.filter(message => message.type === 'attempt' && message.payload.stepId === 'convey-personal-evidence-linked-thought-or-feeling').at(-1).payload);
+  assert.equal(reflectionAttempt.response, 'reflection-card-submitted', 'the learner’s thought or feeling is not sent in the assessment event');
+  assert.equal(await page.evaluate(() => window.__GA__.status()), 'playing', 'L010 does not complete the full game');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues', 'L004 whole announcement topic', 'L005 guided replay for time and place details', 'L006 independent transfer: new announcement time, place and object', 'L007 model: check prediction, classify two details, compare with scene'], announcement, transferAnnouncement, meaningAnnouncement, device: 'Chromium touch emulation; audio playback timeline and state simulated; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
+  console.log(JSON.stringify({pass: true, activities: ['L001 school clue → context → evidence pair', 'L002 3D classroom guided prediction', 'L003 independent visitor prediction from bell and map clues', 'L004 whole announcement topic', 'L005 guided replay for time and place details', 'L006 independent transfer: new announcement time, place and object', 'L007 model: check prediction, classify two details, compare with scene', 'L008 guided relationship recognition and class-helper inference', 'L009 independent role-duty-readiness chain and new scenario application', 'L010 model: reflect on a listening process with non-recorded evidence-linked thought or feeling'], announcement, transferAnnouncement, meaningAnnouncement, responsibilityAnnouncement, leaderAnnouncement, device: 'Chromium touch emulation; audio playback timeline and state simulated; not real Android', viewport: '1400x876 DPR 1', staged, classroom, errors}));
+
 } finally {
   await browser.close();
 }

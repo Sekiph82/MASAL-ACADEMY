@@ -7,16 +7,24 @@ export function buildClassroom(ctx) {
   const root = new THREE.Group();
   root.name = 'classroom-scene';
   ctx.scene.add(root);
+  const oakTexture = textureLib.get('wood', { color: '#d3b58c', contrast: 0.58 });
+  const oakMidTexture = textureLib.get('wood', { color: '#bfa077', contrast: 0.62 });
+  const classroomOak = (texture, roughness) => new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: texture.map.clone(), normalMap: texture.normalMap.clone(),
+    normalScale: new THREE.Vector2(0.42, 0.42), roughness, metalness: 0, envMapIntensity: 0.55
+  });
+  const paleOak = classroomOak(oakTexture, 0.44);
+  const paleOakMid = classroomOak(oakMidTexture, 0.50);
   const plaster = M.wall.clone(); plaster.color.set(0xf6ead7);
   const plasterBlue = M.wall.clone(); plasterBlue.color.set(0xc4dce7);
   const chalk = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.94, map: textureLib.get('fabric').map });
-  const woodEdge = M.woodDark;
-  const boardWood = M.woodMid;
+  const woodEdge = paleOakMid;
+  const boardWood = paleOak;
   const paper = M.paper;
   const softBlue = new THREE.MeshStandardMaterial({ color: 0xa8d7e4, roughness: 0.85 });
   const coral = new THREE.MeshStandardMaterial({ color: 0xd88369, roughness: 0.74 });
   const mint = new THREE.MeshStandardMaterial({ color: 0x7fbaa3, roughness: 0.76 });
-  const addBox = (name, w, h, d, material, x, y, z, parent = root, radius = 0.012) => {
+  const addBox = (name, w, h, d, material, x, y, z, parent = root, radius = 0.045) => {
     const mesh = kit.mesh(kit.rboxGeo(w, h, d, Math.min(radius, w * 0.08, h * 0.18, d * 0.08), 2), material, { pos: [x, y, z], parent, name });
     mesh.userData.noOutline = true;
     mesh.layers.set(1);
@@ -42,14 +50,14 @@ export function buildClassroom(ctx) {
   addBox('classroom-board-shadow', 2.86, 1.22, 0.10, woodEdge, 0, 1.61, -2.105);
   addBox('classroom-board-frame', 2.78, 1.14, 0.08, boardWood, 0, 1.61, -2.035);
   addBox('classroom-board', 2.54, 0.90, 0.035, chalk, 0, 1.63, -1.978);
-  addBox('chalk-tray', 2.62, 0.055, 0.14, M.woodLight, 0, 1.03, -1.94);
+  addBox('chalk-tray', 2.62, 0.055, 0.14, paleOak, 0, 1.03, -1.94);
   addBox('chalk-stick', 0.24, 0.028, 0.035, paper, -0.78, 1.076, -1.93, root, 0.008);
   addBox('board-heading-line', 1.48, 0.035, 0.014, paper, 0, 1.91, -1.952, root, 0.008);
   // Three pinned classroom cue cards, layered like the bedroom's framed wall art.
   const cardXs = [-0.77, 0, 0.77];
   const cardMats = [softBlue, coral, mint];
   cardXs.forEach((x, i) => {
-    addBox(`board-card-shadow-${i}`, 0.60, 0.38, 0.028, M.woodDark, x, 1.58, -1.951);
+    addBox(`board-card-shadow-${i}`, 0.60, 0.38, 0.028, paleOakMid, x, 1.58, -1.951);
     addBox(`board-card-${i}`, 0.55, 0.34, 0.018, cardMats[i], x, 1.58, -1.929);
     addBox(`board-card-line-a-${i}`, 0.30, 0.022, 0.012, paper, x, 1.64, -1.915, root, 0.006);
     addBox(`board-card-line-b-${i}`, 0.23, 0.018, 0.012, paper, x, 1.55, -1.915, root, 0.006);
@@ -67,7 +75,7 @@ export function buildClassroom(ctx) {
   const meaningRed = new THREE.MeshStandardMaterial({ color: 0xb83f39, roughness: 0.82, map: textureLib.get('fabric').map });
   const meaningInk = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.78 });
   for (const x of [-0.53, 0.53]) {
-    addBox(`meaning-card-frame-${x}`, 0.88, 0.58, 0.035, M.woodDark, x, 1.60, -1.875, meaningClueBoard);
+    addBox(`meaning-card-frame-${x}`, 0.88, 0.58, 0.035, paleOakMid, x, 1.60, -1.875, meaningClueBoard);
     addBox(`meaning-card-paper-${x}`, 0.80, 0.50, 0.018, paper, x, 1.60, -1.848, meaningClueBoard);
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), M.brass);
     pin.position.set(x, 1.82, -1.827); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); meaningClueBoard.add(pin);
@@ -93,7 +101,7 @@ export function buildClassroom(ctx) {
   flagStar.position.z = -1.785; flagStar.userData.noOutline = true; flagStar.layers.set(1); meaningClueBoard.add(flagStar);
 
   // Choir card: paper score lines with raised, rounded music notes.
-  for (let i = 0; i < 4; i++) addBox(`meaning-score-line-${i}`, 0.50, 0.012, 0.008, M.woodMid, 0.53, 1.48 + i * 0.075, -1.820, meaningClueBoard, 0.004);
+  for (let i = 0; i < 4; i++) addBox(`meaning-score-line-${i}`, 0.50, 0.012, 0.008, paleOakMid, 0.53, 1.48 + i * 0.075, -1.820, meaningClueBoard, 0.004);
   for (const x of [0.38, 0.61]) {
     const noteHead = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), meaningInk);
     noteHead.scale.set(1.25, 0.78, 0.72); noteHead.position.set(x, 1.57, -1.802); noteHead.userData.noOutline = true; noteHead.layers.set(1); meaningClueBoard.add(noteHead);
@@ -103,8 +111,109 @@ export function buildClassroom(ctx) {
   addBox('meaning-note-beam', 0.27, 0.025, 0.018, meaningInk, 0.515, 1.79, -1.800, meaningClueBoard, 0.008);
   ctx.setMeaningClueBoard = (visible) => { meaningClueBoard.visible = !!visible; };
 
+  // L008 guided responsibility evidence: authored paper, timber and book props in the same Cozy Room set.
+  const responsibilityBoard = new THREE.Group();
+  responsibilityBoard.name = 'class-helper-responsibility-board';
+  responsibilityBoard.position.x = 0.30;
+  responsibilityBoard.visible = false;
+  root.add(responsibilityBoard);
+  const responsibilityInk = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.76 });
+  for (const x of [-0.50, 0.50]) {
+    addBox(`responsibility-card-frame-${x}`, 0.82, 0.56, 0.034, paleOakMid, x, 1.58, -1.875, responsibilityBoard);
+    addBox(`responsibility-card-paper-${x}`, 0.74, 0.48, 0.018, paper, x, 1.58, -1.848, responsibilityBoard);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 8), M.brass);
+    pin.position.set(x, 1.80, -1.824); pin.userData.noOutline = true; pin.layers.set(1); responsibilityBoard.add(pin);
+  }
+  // A pencil cup and tidy desk model make the worked example concrete without using emoji art.
+  const exampleDesk = addBox('responsibility-example-desk', 0.52, 0.045, 0.25, paleOak, -0.50, 1.43, -1.817, responsibilityBoard, 0.018);
+  exampleDesk.castShadow = true;
+  addBox('responsibility-example-pencil-cup', 0.13, 0.15, 0.13, mint, -0.60, 1.53, -1.810, responsibilityBoard, 0.025);
+  for (let i = 0; i < 3; i++) {
+    const pencil = addBox(`responsibility-example-pencil-${i}`, 0.025, 0.20 + i * 0.02, 0.025, [coral, M.brass, softBlue][i], -0.63 + i * 0.035, 1.70, -1.805, responsibilityBoard, 0.01);
+    pencil.rotation.z = (i - 1) * 0.12;
+  }
+  // Target evidence: storybooks left on a table and open shelf space for them to return to.
+  addBox('responsibility-evidence-table', 0.46, 0.038, 0.22, paleOak, 0.50, 1.43, -1.817, responsibilityBoard, 0.016);
+  for (let i = 0; i < 2; i++) {
+    addBox(`responsibility-evidence-book-cover-${i}`, 0.22, 0.045, 0.16, i ? softBlue : coral, 0.40 + i * 0.20, 1.47 + i * 0.022, -1.810, responsibilityBoard, 0.012);
+    addBox(`responsibility-evidence-book-pages-${i}`, 0.20, 0.018, 0.15, paper, 0.40 + i * 0.20, 1.50 + i * 0.022, -1.801, responsibilityBoard, 0.008);
+  }
+  // The world state changes after the guided inference: desk books hide and returned books appear on the shelf.
+  const booksOnDesk = new THREE.Group();
+  booksOnDesk.name = 'responsibility-books-on-desk';
+  booksOnDesk.position.set(0.66, 0.81, 0.20);
+  root.add(booksOnDesk);
+  const returnedBooks = new THREE.Group();
+  returnedBooks.name = 'responsibility-books-on-shelf';
+  returnedBooks.position.set(1.76, 1.35, -0.70);
+  returnedBooks.visible = false;
+  root.add(returnedBooks);
+  for (let i = 0; i < 3; i++) {
+    const coverMat = [coral, softBlue, mint][i];
+    const deskBook = addBox(`responsibility-desk-book-${i}`, 0.17, 0.038, 0.13, coverMat, (i - 1) * 0.09, 0.035 + i * 0.038, (i - 1) * 0.012, booksOnDesk, 0.010);
+    deskBook.rotation.y = (i - 1) * 0.09;
+    const shelfBook = addBox(`responsibility-shelf-book-${i}`, 0.12, 0.34, 0.17, coverMat, (i - 1) * 0.14, 0.18, 0, returnedBooks, 0.012);
+    shelfBook.rotation.z = (i - 1) * 0.04;
+  }
+  const readyMedallion = new THREE.Group();
+  readyMedallion.name = 'responsibility-room-ready-medallion';
+  readyMedallion.visible = false;
+  responsibilityBoard.add(readyMedallion);
+  const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 24), M.brass);
+  medallion.rotation.x = Math.PI / 2; medallion.position.set(0.50, 1.58, -1.794); medallion.castShadow = true; medallion.layers.set(1); readyMedallion.add(medallion);
+  const readyDot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), M.offWhite);
+  readyDot.position.set(0.50, 1.58, -1.765); readyDot.userData.noOutline = true; readyDot.layers.set(1); readyMedallion.add(readyDot);
+  ctx.setResponsibilityBoard = (visible) => { responsibilityBoard.visible = !!visible; };
+  ctx.setResponsibilityBooksReturned = (complete) => {
+    booksOnDesk.visible = !complete;
+    returnedBooks.visible = !!complete;
+    readyMedallion.visible = !!complete;
+  };
+
+  // L009 independent transfer: class list and assembly flag use the same paper, wood, fabric and brass language.
+  const classLeaderBoard = new THREE.Group();
+  classLeaderBoard.name = 'class-leader-preflight-board';
+  classLeaderBoard.position.x = 0.26;
+  classLeaderBoard.visible = false;
+  root.add(classLeaderBoard);
+  const leaderRed = new THREE.MeshStandardMaterial({ color: 0xb83f39, roughness: 0.82, map: textureLib.get('fabric').map });
+  const leaderInk = new THREE.MeshStandardMaterial({ color: 0x315348, roughness: 0.78 });
+  for (const x of [-0.53, 0.53]) {
+    addBox(`leader-card-frame-${x}`, 0.88, 0.58, 0.035, paleOakMid, x, 1.60, -1.875, classLeaderBoard);
+    addBox(`leader-card-paper-${x}`, 0.80, 0.50, 0.018, paper, x, 1.60, -1.848, classLeaderBoard);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), M.brass);
+    pin.position.set(x, 1.82, -1.827); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); classLeaderBoard.add(pin);
+  }
+  // Class list: tactile ruled paper with check circles, not a platform-dependent icon.
+  for (let i = 0; i < 4; i++) {
+    addBox(`leader-list-rule-${i}`, 0.37, 0.014, 0.009, paleOakMid, -0.55, 1.70 - i * 0.085, -1.819, classLeaderBoard, 0.004);
+    const check = new THREE.Mesh(new THREE.CircleGeometry(0.026, 16), i < 3 ? mint : paper);
+    check.position.set(-0.78, 1.70 - i * 0.085, -1.815); check.userData.noOutline = true; check.layers.set(1); classLeaderBoard.add(check);
+  }
+  // Folded school flag on a brass-tipped timber pole, matching the existing celebration evidence.
+  addBox('leader-flag-pole', 0.025, 0.41, 0.025, M.brass, 0.34, 1.60, -1.817, classLeaderBoard, 0.008);
+  addBox('leader-flag-cloth', 0.40, 0.25, 0.018, leaderRed, 0.57, 1.69, -1.817, classLeaderBoard, 0.006);
+  const leaderCrescent = new THREE.Mesh(new THREE.SphereGeometry(0.060, 16, 12), M.offWhite);
+  leaderCrescent.position.set(0.51, 1.69, -1.800); leaderCrescent.userData.noOutline = true; leaderCrescent.layers.set(1); classLeaderBoard.add(leaderCrescent);
+  const leaderCutout = new THREE.Mesh(new THREE.SphereGeometry(0.049, 16, 12), leaderRed);
+  leaderCutout.position.set(0.535, 1.705, -1.788); leaderCutout.userData.noOutline = true; leaderCutout.layers.set(1); classLeaderBoard.add(leaderCutout);
+
+  const classLeaderReady = new THREE.Group();
+  classLeaderReady.name = 'class-leader-ready-evidence';
+  classLeaderReady.visible = false;
+  classLeaderBoard.add(classLeaderReady);
+  addBox('leader-ready-plaque', 0.70, 0.28, 0.045, paleOak, 0, 1.59, -1.800, classLeaderReady, 0.018);
+  for (let i = 0; i < 4; i++) {
+    const studentToken = new THREE.Mesh(new THREE.SphereGeometry(0.050, 16, 12), [softBlue, coral, mint, M.offWhite][i]);
+    studentToken.position.set(-0.23 + i * 0.15, 1.61, -1.767); studentToken.castShadow = true; studentToken.userData.noOutline = true; studentToken.layers.set(1); classLeaderReady.add(studentToken);
+  }
+  const assemblyBell = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), M.brass);
+  assemblyBell.position.set(0.36, 1.61, -1.765); assemblyBell.castShadow = true; assemblyBell.userData.noOutline = true; assemblyBell.layers.set(1); classLeaderReady.add(assemblyBell);
+  ctx.setClassLeaderBoard = (visible) => { classLeaderBoard.visible = !!visible; };
+  ctx.setClassLeaderReady = (ready) => { classLeaderReady.visible = !!ready; };
+
   // Large framed window, pale blue glass and gathered warm curtains on the left wall.
-  addBox('classroom-window-recess', 0.045, 1.26, 1.36, M.woodDark, -1.93, 1.54, -0.94);
+  addBox('classroom-window-recess', 0.045, 1.26, 1.36, paleOakMid, -1.93, 1.54, -0.94);
   addBox('classroom-window-glass', 0.025, 1.12, 1.20, softBlue, -1.898, 1.54, -0.94);
   addBox('classroom-window-frame-top', 0.065, 0.055, 1.40, M.trim, -1.87, 2.17, -0.94);
   addBox('classroom-window-frame-bottom', 0.065, 0.055, 1.40, M.trim, -1.87, 0.91, -0.94);
@@ -121,17 +230,17 @@ export function buildClassroom(ctx) {
 
   // Teacher's desk is a proper paneled piece of furniture, matching the room's timber joinery.
   addBox('teacher-desk-shadow', 1.24, 0.12, 0.60, woodEdge, 0, 0.83, -1.34);
-  addBox('teacher-desk-top', 1.18, 0.10, 0.56, M.woodLight, 0, 0.90, -1.34);
-  addBox('teacher-desk-front', 1.08, 0.42, 0.05, M.woodMid, 0, 0.57, -1.06);
+  addBox('teacher-desk-top', 1.18, 0.10, 0.56, paleOak, 0, 0.90, -1.34);
+  addBox('teacher-desk-front', 1.08, 0.42, 0.05, paleOakMid, 0, 0.57, -1.06);
   for (const x of [-0.48, 0.48]) addBox(`teacher-desk-leg-${x}`, 0.075, 0.68, 0.075, woodEdge, x, 0.39, -1.34);
-  addBox('teacher-desk-drawer', 0.45, 0.16, 0.045, M.woodLight, 0, 0.68, -1.025);
+  addBox('teacher-desk-drawer', 0.45, 0.16, 0.045, paleOak, 0, 0.68, -1.025);
   const drawerKnob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), M.brass);
   drawerKnob.position.set(0, 0.68, -0.992); drawerKnob.userData.noOutline = true; drawerKnob.layers.set(1); root.add(drawerKnob);
 
   const buildDesk = (x, z, index) => {
     const desk = new THREE.Group(); desk.name = `student-desk-${index}`; desk.position.set(x, 0, z); root.add(desk);
-    addBox(`desk-edge-${index}`, 0.84, 0.12, 0.64, M.woodDark, 0, 0.73, 0, desk);
-    addBox(`desk-top-${index}`, 0.80, 0.09, 0.60, M.woodLight, 0, 0.80, 0, desk);
+    addBox(`desk-edge-${index}`, 0.84, 0.12, 0.64, paleOakMid, 0, 0.73, 0, desk);
+    addBox(`desk-top-${index}`, 0.80, 0.09, 0.60, paleOak, 0, 0.80, 0, desk);
     for (const [dx, dz] of [[-0.31, -0.22], [0.31, -0.22], [-0.31, 0.22], [0.31, 0.22]]) {
       addBox(`desk-leg-${index}-${dx}-${dz}`, 0.06, 0.68, 0.06, woodEdge, dx, 0.36, dz, desk);
     }
@@ -147,19 +256,19 @@ export function buildClassroom(ctx) {
   buildDesk(0.52, -0.05, 2);
 
   // Small shelf, books and a framed school poster give the walls the same authored detail density.
-  addBox('classroom-bookcase-back', 0.76, 0.98, 0.07, M.woodMid, 1.75, 1.30, -1.22);
-  for (const x of [1.31, 2.13]) addBox(`classroom-bookcase-side-${x}`, 0.07, 1.02, 0.33, M.woodMid, x, 1.30, -1.06);
-  for (const y of [0.84, 1.28, 1.72]) addBox(`classroom-bookcase-shelf-${y}`, 0.80, 0.055, 0.32, M.woodLight, 1.72, y, -1.06);
+  addBox('classroom-bookcase-back', 0.76, 0.98, 0.07, paleOakMid, 1.75, 1.30, -1.22);
+  for (const x of [1.31, 2.13]) addBox(`classroom-bookcase-side-${x}`, 0.07, 1.02, 0.33, paleOakMid, x, 1.30, -1.06);
+  for (const y of [0.84, 1.28, 1.72]) addBox(`classroom-bookcase-shelf-${y}`, 0.80, 0.055, 0.32, paleOak, 1.72, y, -1.06);
   for (let i = 0; i < 5; i++) {
     const cover = M.bookColors[i % M.bookColors.length];
     addBox(`classroom-book-${i}`, 0.10, 0.30 + (i % 2) * 0.05, 0.20, cover, 1.43 + i * 0.12, 1.02, -1.07, root, 0.012);
   }
-  addBox('classroom-poster-frame', 0.58, 0.72, 0.065, M.woodMid, 1.43, 1.68, -2.10);
+  addBox('classroom-poster-frame', 0.58, 0.72, 0.065, paleOakMid, 1.43, 1.68, -2.10);
   addBox('classroom-poster-paper', 0.50, 0.64, 0.025, paper, 1.43, 1.68, -2.06);
   addBox('classroom-poster-title', 0.32, 0.05, 0.012, coral, 1.43, 1.88, -2.039);
   addBox('classroom-poster-art-top', 0.20, 0.18, 0.014, softBlue, 1.43, 1.69, -2.038);
-  addBox('classroom-poster-line-a', 0.32, 0.022, 0.012, M.woodMid, 1.43, 1.50, -2.038, root, 0.006);
-  addBox('classroom-poster-line-b', 0.27, 0.022, 0.012, M.woodMid, 1.43, 1.43, -2.038, root, 0.006);
+  addBox('classroom-poster-line-a', 0.32, 0.022, 0.012, paleOakMid, 1.43, 1.50, -2.038, root, 0.006);
+  addBox('classroom-poster-line-b', 0.27, 0.022, 0.012, paleOakMid, 1.43, 1.43, -2.038, root, 0.006);
 
   const fill = new THREE.HemisphereLight(0xfff4df, 0x8a6854, 0.24);
   fill.position.set(0, 2.5, 0); root.add(fill);

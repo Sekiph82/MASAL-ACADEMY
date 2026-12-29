@@ -109,6 +109,25 @@ function duplicateGroups(field) {
 
 const repeatedActions = duplicateGroups('student_action');
 const repeatedApplications = duplicateGroups('independent_application');
+function coreMechanic(level) {
+  const mechanic = String(level.game_mechanic || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const templated = mechanic.match(/task focus: [^;]+; (.+?)\. the world state visibly changes only after/s);
+  return (templated?.[1] || mechanic)
+    .replace(/^(touch-first construction|unseen open response|evidence hunt): /, '')
+    .replace(/build|transfer|inspect|a fresh|an unseen/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+const semanticMechanicGroups = new Map();
+for (const level of levels) {
+  const operation = coreMechanic(level);
+  const key = `${level.official_outcome_code}|${[...(level.process_component || [])].sort().join(',')}|${operation}`;
+  const rows = semanticMechanicGroups.get(key) || [];
+  rows.push(level.level_id);
+  semanticMechanicGroups.set(key, rows);
+}
+const sameCoreMechanicGroups = [...semanticMechanicGroups.entries()]
+  .filter(([, ids]) => ids.length > 1)
+  .map(([signature, level_ids]) => ({ signature, level_ids }));
 const result = {
   status: issues.length ? 'invalid_draft_structure' : 'structurally_complete_review_required',
   primary_levels: levels.length,
@@ -130,6 +149,15 @@ const result = {
     repeated_independent_application_rows: repeatedApplications.reduce((sum, group) => sum + group.count, 0),
     sample_repeated_actions: repeatedActions.slice(0, 5),
     sample_repeated_applications: repeatedApplications.slice(0, 5),
+  },
+  semantic_novelty_screen: {
+    method: 'Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.',
+    same_core_mechanic_groups: sameCoreMechanicGroups.length,
+    rows_in_flagged_groups: sameCoreMechanicGroups.reduce((sum, group) => sum + group.level_ids.length, 0),
+    extra_rows_beyond_one_per_group: sameCoreMechanicGroups.reduce((sum, group) => sum + group.level_ids.length - 1, 0),
+    candidate_count_after_conservative_group_collapse: levels.length - sameCoreMechanicGroups.reduce((sum, group) => sum + group.level_ids.length - 1, 0),
+    review_required_groups: sameCoreMechanicGroups,
+    acceptance_note: 'A matching group is a human-review flag, not an automatic duplicate verdict. Different phase/context is not sufficient evidence of unique play.'
   },
   issues,
 };

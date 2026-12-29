@@ -64,7 +64,7 @@
     "rights_verified": 0
   },
   "implementation_and_acceptance": {
-    "implemented": 7,
+    "implemented": 12,
     "accepted": 0
   },
   "duplicate_text_audit": {
@@ -74,6 +74,134 @@
     "repeated_independent_application_rows": 0,
     "sample_repeated_actions": [],
     "sample_repeated_applications": []
+  },
+  "semantic_novelty_screen": {
+    "method": "Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.",
+    "same_core_mechanic_groups": 16,
+    "rows_in_flagged_groups": 38,
+    "extra_rows_beyond_one_per_group": 22,
+    "candidate_count_after_conservative_group_collapse": 158,
+    "review_required_groups": [
+      {
+        "signature": "ENG.6.1.W1.|ENG.6.1.W1.b|recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate",
+        "level_ids": [
+          "G06-04-01-L035",
+          "G06-04-01-L036"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.W2.|ENG.6.1.W2.a|an original model card and identify its purpose, order and two details",
+        "level_ids": [
+          "G06-04-01-L037",
+          "G06-04-01-L038",
+          "G06-04-01-L039"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.W5.|ENG.6.1.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
+        "level_ids": [
+          "G06-04-01-L047",
+          "G06-04-01-L048"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S1.|ENG.6.1.S1.a|recall a fictional scene and identify the audience and purpose before planning a verbal message",
+        "level_ids": [
+          "G06-04-01-L052",
+          "G06-04-01-L053",
+          "G06-04-01-L054"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S2.|ENG.6.1.S2.a|a model and arrange its purpose, opening, evidence and closing; no microphone is used",
+        "level_ids": [
+          "G06-04-01-L055",
+          "G06-04-01-L056",
+          "G06-04-01-L057"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S5.|ENG.6.1.S5.b|re the same facts for a different fictional audience and choose which evidence belongs in the message",
+        "level_ids": [
+          "G06-04-01-L065",
+          "G06-04-01-L066"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S6.|ENG.6.1.S6.b|connect a fictional task event to evidence and a supported reflection; teacher or peer sharing is in person and not recorded",
+        "level_ids": [
+          "G06-04-01-L068",
+          "G06-04-01-L069"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.L2.|ENG.6.2.L2.b|listen to the complete fictional announcement, then replay once and identify its main event and two details",
+        "level_ids": [
+          "G06-04-01-L074",
+          "G06-04-01-L075"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.L4.|ENG.6.2.L4.b|choose which evidence changed the initial prediction and communicate a supported reflection",
+        "level_ids": [
+          "G06-04-01-L080",
+          "G06-04-01-L081"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W1.|ENG.6.2.W1.b|recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate",
+        "level_ids": [
+          "G06-04-01-L104",
+          "G06-04-01-L105"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W2.|ENG.6.2.W2.a|an original model card and identify its purpose, order and two details",
+        "level_ids": [
+          "G06-04-01-L106",
+          "G06-04-01-L107",
+          "G06-04-01-L108"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W5.|ENG.6.2.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
+        "level_ids": [
+          "G06-04-01-L116",
+          "G06-04-01-L117"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S1.|ENG.6.2.S1.a|recall a fictional scene and identify the audience and purpose before planning a verbal message",
+        "level_ids": [
+          "G06-04-01-L121",
+          "G06-04-01-L122",
+          "G06-04-01-L123"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S2.|ENG.6.2.S2.a|a model and arrange its purpose, opening, evidence and closing; no microphone is used",
+        "level_ids": [
+          "G06-04-01-L124",
+          "G06-04-01-L125",
+          "G06-04-01-L126"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S5.|ENG.6.2.S5.b|re the same facts for a different fictional audience and choose which evidence belongs in the message",
+        "level_ids": [
+          "G06-04-01-L134",
+          "G06-04-01-L135"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S6.|ENG.6.2.S6.b|connect a fictional task event to evidence and a supported reflection; teacher or peer sharing is in person and not recorded",
+        "level_ids": [
+          "G06-04-01-L137",
+          "G06-04-01-L138"
+        ]
+      }
+    ],
+    "acceptance_note": "A matching group is a human-review flag, not an automatic duplicate verdict. Different phase/context is not sufficient evidence of unique play."
   },
   "issues": []
 }

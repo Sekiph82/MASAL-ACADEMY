@@ -8,12 +8,24 @@ export function installLearning(ctx, academy) {
   const announcementAudio = new Audio('assets/audio/school-assembly-announcement.wav');
   const transferAudio = new Audio('assets/audio/republic-day-assembly-announcement.wav');
   const meaningAudio = new Audio('assets/audio/republic-day-meaning-announcement.wav');
+  const responsibilityAudio = new Audio('assets/audio/class-helper-book-duty-announcement.wav');
+  const leaderAudio = new Audio('assets/audio/class-leader-assembly-announcement.wav');
+  const quietEntryAudio = new Audio('assets/audio/quiet-entry-announcement.wav');
+  const visitorGuideAudio = new Audio('assets/audio/visitor-guide-announcement.wav');
   announcementAudio.preload = 'auto';
   transferAudio.preload = 'auto';
   meaningAudio.preload = 'auto';
+  responsibilityAudio.preload = 'auto';
+  leaderAudio.preload = 'auto';
+  quietEntryAudio.preload = 'auto';
+  visitorGuideAudio.preload = 'auto';
   ctx.lessonAnnouncementAudio = announcementAudio;
   ctx.lessonTransferAudio = transferAudio;
   ctx.lessonMeaningAudio = meaningAudio;
+  ctx.lessonResponsibilityAudio = responsibilityAudio;
+  ctx.lessonLeaderAudio = leaderAudio;
+  ctx.lessonQuietEntryAudio = quietEntryAudio;
+  ctx.lessonVisitorGuideAudio = visitorGuideAudio;
   announcementAudio.addEventListener('ended', () => {
     const stage = academy.api.state().stage;
     if (stage === 'listening-topic-playing') academy.api.step('school-announcement-heard');
@@ -24,6 +36,20 @@ export function installLearning(ctx, academy) {
   });
   meaningAudio.addEventListener('ended', () => {
     if (academy.api.state().stage === 'listening-meaning-playing') academy.api.step('republic-day-meaning-announcement-heard');
+  });
+  responsibilityAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'responsibility-playing') academy.api.step('responsibility-announcement-heard');
+  });
+  leaderAudio.addEventListener('ended', () => {
+    const stage = academy.api.state().stage;
+    if (stage === 'leader-playing') academy.api.step('class-leader-announcement-heard');
+    else if (stage === 'reflection-playing') academy.api.step('listening-reflection-announcement-heard');
+  });
+  quietEntryAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'quiet-entry-playing') academy.api.step('quiet-entry-announcement-heard');
+  });
+  visitorGuideAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'visitor-guide-playing') academy.api.step('visitor-guide-announcement-heard');
   });
   panel.className = 'lesson-panel lesson-panel-school';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
@@ -56,6 +82,36 @@ export function installLearning(ctx, academy) {
     const playback = meaningAudio.play();
     playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Yeniden dinleme düğmesine dokun.'; });
   };
+  ctx.lessonPlayResponsibilityAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    responsibilityAudio.currentTime = 0;
+    const playback = responsibilityAudio.play();
+    playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Duyuruyu yeniden dinle düğmesine dokun.'; });
+  };
+  ctx.lessonPlayLeaderAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    leaderAudio.currentTime = 0;
+    const playback = leaderAudio.play();
+    playback?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Duyuruyu yeniden dinle düğmesine dokun.'; });
+  };
+  ctx.lessonPlayReflectionAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    leaderAudio.currentTime = 0;
+    const playback = leaderAudio.play();
+    playback?.catch?.(() => {
+      if (academy.api.state().stage === 'reflection-playing') prompt.textContent = 'Ses oynatılamadı. Duyuruyu yeniden dinle düğmesine dokun.';
+    });
+  };
+  ctx.lessonPlayQuietEntryAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    quietEntryAudio.currentTime = 0;
+    quietEntryAudio.play()?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Duyuruyu yeniden dinle düğmesine dokun.'; });
+  };
+  ctx.lessonPlayVisitorGuideAnnouncement = () => {
+    if (ctx.game.audio.isMuted) return;
+    visitorGuideAudio.currentTime = 0;
+    visitorGuideAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay announcement.'; });
+  };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
   panel.append(badge, model, prompt, choices);
@@ -66,6 +122,10 @@ export function installLearning(ctx, academy) {
     if (ui.pauseOpen && !announcementAudio.paused) announcementAudio.pause();
     if (ui.pauseOpen && !transferAudio.paused) transferAudio.pause();
     if (ui.pauseOpen && !meaningAudio.paused) meaningAudio.pause();
+    if (ui.pauseOpen && !responsibilityAudio.paused) responsibilityAudio.pause();
+    if (ui.pauseOpen && !leaderAudio.paused) leaderAudio.pause();
+    if (ui.pauseOpen && !quietEntryAudio.paused) quietEntryAudio.pause();
+    if (ui.pauseOpen && !visitorGuideAudio.paused) visitorGuideAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
@@ -81,7 +141,7 @@ export function installLearning(ctx, academy) {
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
-      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement') {
+      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
           return;
@@ -101,12 +161,19 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
-    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-meaning-prediction', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare'].includes(state.stage);
+    const responsibilityStage = state.stage.startsWith('responsibility-');
+    ctx.setResponsibilityBoard?.(responsibilityStage);
+    ctx.setResponsibilityBooksReturned?.(state.stage === 'responsibility-complete');
+    const leaderStage = state.stage.startsWith('leader-');
+    const reflectionStage = state.stage.startsWith('reflection-');
+    ctx.setClassLeaderBoard?.(leaderStage || reflectionStage);
+    ctx.setClassLeaderReady?.(state.stage === 'leader-complete' || state.stage === 'reflection-complete');
+    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-meaning-prediction', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'reflection-evidence', 'reflection-response'].includes(state.stage);
     if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
     choices.replaceChildren();
 
@@ -407,6 +474,219 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'listening-meaning-complete') {
       showModel('<span class="lesson-model-icon">✅ 🏳️ 🎶 🇹🇷</span><span>Model yolu: ilk tahmin → duyulan ayrıntıları sınıflandırma → ayrıntıları sahneyle karşılaştırma. Bu adım tek başına bağımsız ustalık kanıtı değildir.</span>');
       prompt.textContent = 'Bayrak ve millî marş ipuçları kutlama tahminini destekledi. Sonraki seviyede bu ipuçları arasındaki ilişkiyi rehberli biçimde kuracağız.';
+      addAction('Sınıf yardımcısının görevini çöz', 'start-responsibility-guided-level');
+      return;
+    }
+
+    if (state.stage === 'responsibility-ready') {
+      showModel('<span class="lesson-model-icon">📚</span><span><b>Örnek:</b> Resim dersinden sonra boya kalemleri masada kaldı. Sınıf yardımcısı kalemleri kutuya dizer, böylece sonraki grup temiz masada çalışır. Şimdi yeni bir duyuruda iki ipucu arasındaki bağı kendin bul.</span>');
+      prompt.textContent = 'Önce duyurunun tamamını dinle. Ardından biten rutini, ilgili kanıtları ve sınıf yardımcısının yapması gereken işi sırayla seç.';
+      addAction('Sınıf duyurusunu dinle', 'play-responsibility-announcement');
+      return;
+    }
+
+    if (state.stage === 'responsibility-playing') {
+      showModel('<span class="lesson-model-icon">📖</span><span>Dinlerken okuma saatinin ne zaman bittiğini, kitapların nerede kaldığını ve sonraki ders için neyin hazır olması gerektiğini aklında tut.</span>');
+      prompt.textContent = 'Duyuru tamamlanınca ilk ilişki sorusu açılacak.';
+      addAction('Duyuruyu baştan tekrar dinle', 'play-responsibility-announcement');
+      return;
+    }
+
+    if (state.stage === 'responsibility-routine') {
+      showModel('<span class="lesson-model-icon">📖 → 📚</span><span><b>İlişki adımı 1/3:</b> Önce olayın hangi okul rutiniyle bağlantılı olduğunu bul. Bir rutin sona erince sınıf yardımcısının görevi başlayabilir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrak ve öğle yemeği bu duyurudaki zaman ilişkisini açıklamıyor. Kitapların kullanıldığı okul rutinini yeniden dinle.' : 'Duyuruda hangi rutin sona erdi?';
+      addAction('Reading time has ended', 'identify-responsibility-ended-routine');
+      addAction('The choir is practising', 'responsibility-choir-routine');
+      addAction('Students are having lunch', 'responsibility-lunch-routine');
+      return;
+    }
+
+    if (state.stage === 'responsibility-evidence') {
+      showModel('<span class="lesson-model-icon">📚 + ◻</span><span><b>İlişki adımı 2/3:</b> İki ayrı kanıtı eşleştir: ne masalarda kaldı ve rafta nasıl bir yer var? Bu ayrıntılar aynı sınıf yardımcısı görevini açıklamalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Koro veya okul haritası kitapların yerini açıklamıyor. Masa üstündeki kitaplarla raf ipucunu birlikte bul.' : 'Hangi iki duyulan ayrıntı kitapların nereye dönmesi gerektiğini birlikte gösteriyor?';
+      addAction('Storybooks remain on group tables; the shelf has spaces', 'connect-responsibility-book-and-shelf-clues');
+      addAction('The choir practises; the flag team hangs decorations', 'responsibility-choir-evidence');
+      addAction('The campus map shows the lunch room', 'responsibility-map-evidence');
+      return;
+    }
+
+    if (state.stage === 'responsibility-infer') {
+      showModel('<span class="lesson-model-icon">📖 → 🗄</span><span><b>İlişki adımı 3/3:</b> Okuma saati bitti; kitaplar masalarda; rafta yer var. Bu kanıtlar sonraki ders başlamadan önce hangi görevin yapılması gerektiğini düşündürüyor?</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kanıtları yeniden birleştir: kitaplar masada, sonraki ders yakında ve rafta boş yer var. Sınıf yardımcısı için en uygun sonucu seç.' : 'Duyuruda doğrudan söylenmeyen, ama bütün ipuçlarının desteklediği görevi çıkar.';
+      addAction('Return the storybooks to the shelf and clear the tables', 'infer-class-helper-next-action');
+      addAction('Leave the books on the tables for the next class', 'responsibility-leave-books');
+      addAction('Carry the books to the assembly hall', 'responsibility-take-books-to-hall');
+      return;
+    }
+
+    if (state.stage === 'responsibility-complete') {
+      showModel('<span class="lesson-model-icon">📚 ✓</span><span>Kanıt zinciri tamamlandı: okuma saati bitti → kitaplar masalarda kaldı ve rafta yer var → sınıf yardımcısı kitapları rafa döndürür, sonraki ders için masaları hazırlar.</span>');
+      prompt.textContent = 'Görevin doğru çıkarımı, sahnedeki kitapları da rafa taşıdı. Bu rehberli çalışma bağımsız ustalık sayılmaz; L3.d ilişkileri tanıma ve L3.e çıkarım adımlarını çalıştın.';
+      addAction('Bağımsız sınıf lideri görevine geç', 'start-independent-class-leader-transfer');
+      return;
+    }
+
+    if (state.stage === 'leader-ready') {
+      showModel('<span class="lesson-model-icon">🎧</span><span>Yeni bağımsız görev: Bu okul duyurusunu dinle. Sonra duyduğun ayrıntıları sınıflandır, sıraya koy ve yeni bir durum için kendi kararını ver. Çalışılmış örnek veya ipucu yok.</span>');
+      prompt.textContent = 'Mikrofon gerekmez. Duyuruyu dinledikten sonra cevapları dokunarak seç; istersen duyuruyu yeniden dinle.';
+      addAction('Sınıf lideri duyurusunu dinle', 'play-class-leader-assembly-announcement');
+      return;
+    }
+
+    if (state.stage === 'leader-playing') {
+      showModel('<span class="lesson-model-icon">🔊</span><span>Konuşmacı görevleri, bayrağı ve grubun ne zaman çıkacağını anlatıyor. Ayrıntıların birbirine nasıl bağlandığını hatırla.</span>');
+      prompt.textContent = 'Duyurunun tamamını dinle. Bittikten sonra ipucu olmadan dört adımı çöz.';
+      addAction('Duyuruyu baştan tekrar dinle', 'play-class-leader-assembly-announcement');
+      return;
+    }
+
+    if (state.stage === 'leader-class-list') {
+      showModel('<span class="lesson-model-icon">📋</span><span>Bu, duyurudan sonra ilk bağımsız seçim. Sınıf lideri çıkmadan önce neyi kontrol ediyor?</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu nesne duyurudaki kontrol görevini göstermiyor. Yeniden dinleyip herkesin hazır olup olmadığını anlamaya yarayan ipucunu seç.' : 'Duyurudaki ilk sınıf lideri görevini seç.';
+      addAction('Check the class list', 'class-leader-check-class-list');
+      addAction('Carry the lunch tray', 'class-leader-check-lunch-tray');
+      addAction('Put away a paintbrush', 'class-leader-check-paintbrush');
+      addAction('Duyuruyu yeniden dinle', 'replay-class-leader-assembly-announcement');
+      return;
+    }
+
+    if (state.stage === 'leader-flag') {
+      showModel('<span class="lesson-model-icon">🏳️</span><span>İkinci ayrıntıyı bul. İki görev de aynı çıkış hazırlığına ait olmalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitaplar ve tepsi duyuruda geçmiyor. Bayram töreni için liderin aldığı nesneyi yeniden bul.' : 'Sınıf lideri listeyi kontrol ettikten sonra hangi nesneyi alıyor?';
+      addAction('Take the school flag', 'class-leader-take-school-flag');
+      addAction('Carry the storybooks', 'class-leader-take-storybooks');
+      addAction('Take the lunch tray', 'class-leader-take-lunch-tray');
+      addAction('Duyuruyu yeniden dinle', 'replay-class-leader-assembly-announcement');
+      return;
+    }
+
+    if (state.stage === 'leader-order') {
+      showModel('<span class="lesson-model-icon">📋 → 🏳️ → 👥</span><span>Şimdi sınıf liderinin görevlerini ve grubun sıraya girmesini duyduğun sıraya göre birleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu sıra, sınıf listesinin ve bayrağın ne zaman kullanıldığını karıştırıyor. Duyurudaki ilişkiyi yeniden kur.' : 'Duyurudaki anlamı en iyi hangi sıra kuruyor?';
+      addAction('Check the class list → take the flag → help everyone line up', 'class-leader-order-duty-sequence');
+      addAction('Leave first → check the list → take the flag', 'class-leader-order-leave-first');
+      addAction('Line up → leave → check the list', 'class-leader-order-line-before-list');
+      addAction('Duyuruyu yeniden dinle', 'replay-class-leader-assembly-announcement');
+      return;
+    }
+
+    if (state.stage === 'leader-apply') {
+      showModel('<span class="lesson-model-icon">👥</span><span>Yeni durum: Sınıf sıraya girdi, ama bir öğrenci hâlâ hazır değil. Sınıf liderinin sorumluluğuna uygun kararı seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Duyurudaki anlam, sınıfın tamamı hazır olmadan ayrılmamayı gerektiriyor. Yeni durum için güvenli ve kapsayıcı seçimi yap.' : 'Sınıfın birlikte ve hazır çıkmasını sağlayan kararı seç.';
+      addAction('Wait and help the classmate join the line before leaving', 'class-leader-wait-for-everyone-ready');
+      addAction('Leave the classmate behind and go with the flag', 'class-leader-leave-student-behind');
+      addAction('Put the flag away and start the lesson', 'class-leader-put-flag-away');
+      return;
+    }
+
+    if (state.stage === 'leader-complete') {
+      showModel('<span class="lesson-model-icon">📋 ✓</span><span>Bağımsız kanıt zinciri tamamlandı: lider sınıfı kontrol eder, bayrağı alır, grubu sıraya hazırlar ve herkes hazır olana kadar birlikte kalır.</span>');
+      prompt.textContent = state.listeningMistakes === 0
+        ? 'Dört bağımsız adımı da ilk denemede yaptın. Bu sonuç yalnız bu yeni görev için bağımsız yanıt kanıtıdır; öğretmen ve cihaz kabulü ayrıca gerekir.'
+        : 'Düzeltmelerle görevi tamamladın; ilk deneme bağımsız ustalık kanıtı olarak sayılmadı. Sahnede tören çıkışı hazırlandı.';
+      addAction('Dinleme sürecine ilişkin düşünce ve hislerini incele', 'start-listening-reflection-model');
+      return;
+    }
+
+    if (state.stage === 'reflection-thought') {
+      showModel('<span class="lesson-model-icon">YANSIT</span><span>Çalışılmış ilk düşünce: “Sınıf lideri yalnızca bayrağı taşır.” Bu bir başlangıç tahminidir; duyuruyu dinleyince değişebilir.</span>');
+      prompt.textContent = 'Şimdi aynı duyuruyu dinle. Sonra hangi ayrıntının düşünceyi geliştirdiğini ve sende hangi düşünceyi ya da hissi uyandırdığını seç. Konuşma veya kayıt gerekmez.';
+      addAction('Sınıf lideri duyurusunu dinle', 'play-listening-reflection-announcement');
+      return;
+    }
+
+    if (state.stage === 'reflection-playing') {
+      showModel('<span class="lesson-model-icon">DİNLE</span><span>Başlangıç tahminini, sınıf listesini kontrol etme ve herkesin hazır olmasına yardım etme ayrıntılarıyla karşılaştır.</span>');
+      prompt.textContent = 'Duyurunun tamamını dinle. Bittiğinde hangi kanıtın başlangıç düşünceni etkilediğini seç.';
+      addAction('Duyuruyu yeniden dinle', 'play-listening-reflection-announcement');
+      return;
+    }
+
+    if (state.stage === 'reflection-evidence') {
+      showModel('<span class="lesson-model-icon">KANIT</span><span>Yansıtma, yalnız dikkat çeken bir nesneyi saymak değildir. Duyduğun ayrıntıyı ilk düşüncenle ilişkilendir.</span>');
+      prompt.textContent = state.listeningMistakes
+        ? 'Rengi veya öğle yemeğini değil, duyuruda liderin yaptığı ve grubun hazır olmasını sağlayan işi düşün.'
+        : 'Hangi duyulan ayrıntı, “lider yalnızca bayrağı taşır” düşüncesini değiştirmeye yardım eder?';
+      addAction('Lider önce sınıf listesini kontrol eder ve herkesin sıraya girmesine yardım eder', 'identify-reflection-changing-evidence');
+      addAction('Bayrağın rengi kırmızıdır', 'reflection-flag-colour-only');
+      addAction('Öğrenciler öğle yemeği tepsisi taşır', 'reflection-lunch-detail');
+      addAction('Duyuruyu yeniden dinle', 'play-listening-reflection-announcement');
+      return;
+    }
+
+    if (state.stage === 'reflection-response') {
+      showModel('<span class="lesson-model-icon">DÜŞÜN</span><span>Kanıtı bulduktan sonra kendi düşünceni veya hissini seçebilirsin. Bu kişisel yanıt saklanmaz ve duygu doğru/yanlış diye puanlanmaz; yalnız kanıtla bağ kurman değerlendirilir.</span>');
+      prompt.textContent = state.listeningMistakes
+        ? 'Hissettiğin şey yanlış değildir. Seçtiğin gerekçeyi, duyuruda gerçekten anlatılan liste ve grup hazırlığı kanıtına bağla.'
+        : 'Hangi düşünce ya da his, duyduğun sınıf listesi ve birlikte hazırlanma kanıtına dayanıyor?';
+      addAction('Sınıf liderinin herkesi hazırladığını anlayınca yardıma daha hazır hissediyorum', 'choose-evidence-linked-personal-reflection');
+      addAction('Listeyi kontrol edip gruba yardım ettiğini öğrenince görevini daha iyi anlıyorum', 'reflection-feeling-supported');
+      addAction('Bayrak kırmızı olduğu için kendime güveniyorum', 'reflection-feeling-colour-only');
+      addAction('Sınıf liderinin tek görevi bayrağı taşımaktır', 'reflection-flag-only-conclusion');
+      return;
+    }
+
+    if (state.stage === 'reflection-complete') {
+      showModel('<span class="lesson-model-icon">YANSIT</span><span>Örnekte ilk düşünce, duyulan görev ayrıntılarıyla yeniden ele alındı. Yansıtma, kişisel düşünceyi veya hissi ilgili kanıta bağlar.</span>');
+      prompt.textContent = 'Bu model aşaması bağımsız ustalık vermez. Kişisel hissin saklanmadı; yalnız kanıtla ilişkilendirilmiş yansıtma adımı tamamlandı.';
+      addAction('Continue to the guided quiet-entry challenge', 'start-quiet-entry-reflection');
+      return;
+    }
+
+    if (state.stage === 'quiet-entry-ready' || state.stage === 'quiet-entry-playing') {
+      showModel('<span class="lesson-model-icon">DİNLE</span><span>Okula giriş ve toplanma yeriyle ilgili duyurudaki iki ipucunu dinle. Sessiz giriş, herkesin sonraki yönergeyi duymasına yardım eder.</span>');
+      prompt.textContent = state.stage === 'quiet-entry-playing' ? 'Duyuruyu dinle. Ses bitince sessiz giriş ve sınıf listesi ipuçlarını ayır.' : 'Duyuruyu dinle; ardından sessiz giriş için hangi iki ipucunun önemli olduğunu bul.';
+      addAction(state.stage === 'quiet-entry-playing' ? 'Duyuruyu yeniden dinle' : 'Sessiz giriş duyurusunu dinle', state.stage === 'quiet-entry-playing' ? 'play-quiet-entry-announcement' : 'play-quiet-entry-announcement');
+      return;
+    }
+    if (state.stage === 'quiet-entry-evidence') {
+      showModel('<span class="lesson-model-icon">İPUCU</span><span>“Please enter quietly” giriş davranışını; “check the class list” sıradaki işi gösterir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Renk veya saat ayrıntısı sessiz giriş davranışını açıklamaz. Eylem bildiren iki yönergeyi bul.' : 'Hangi iki duyulan yönerge sessiz giriş kararını ve sıradaki işi açıklar?';
+      addAction('Please enter quietly + check the class list', 'identify-quiet-entry-announcement-clue');
+      addAction('Assembly main hall + morning greeting', 'quiet-entry-assembly-time-only');
+      addAction('Flag colour + class banner', 'quiet-entry-flag-colour-only');
+      addAction('Duyuruyu yeniden dinle', 'play-quiet-entry-announcement');
+      return;
+    }
+    if (state.stage === 'quiet-entry-reflection') {
+      showModel('<span class="lesson-model-icon">YANSIT</span><span>Bir düşünceyi, duyduğun yönergeyle ve bu yönergenin neden gerekli olduğuyla bağla.</span>');
+      prompt.textContent = 'Hangi yansıtma sessiz giriş kanıtını bir gerekçeyle bağlıyor?';
+      addAction('Sessiz girersem herkes toplanma yönergesini duyabilir; listeyi kontrol etmek kimin hazır olduğunu gösterir.', 'choose-quiet-entry-evidence-reflection');
+      addAction('Duyuruda bir bayrak geçtiği için kendime güveniyorum.', 'quiet-entry-flag-only-reflection');
+      addAction('Bir gerekçe vermeden yalnız “tamam” derim.', 'quiet-entry-no-reason');
+      return;
+    }
+    if (state.stage === 'quiet-entry-complete') {
+      showModel('<span class="lesson-model-icon">TAMAM</span><span>Kanıtı seçtin ve onu bir gerekçeyle ilişkilendirdin.</span>');
+      prompt.textContent = 'Bu rehberli seviye bağımsız ustalık vermez. Sonraki görev yeni duyuruda sorumluluk ve kanıt eşleştirmesini bağımsız dener.';
+      addAction('Continue to the independent visitor-guide challenge', 'start-visitor-guide-transfer');
+      return;
+    }
+    if (state.stage === 'visitor-guide-ready' || state.stage === 'visitor-guide-playing') {
+      showModel('<span class="lesson-model-icon">YENİ GÖREV</span><span>Yeni bir duyuru dinle. Ziyaretçiye yardım edecek rolü seç ve kararını duyduğun tam ipucuyla destekle.</span>');
+      prompt.textContent = state.stage === 'visitor-guide-playing' ? 'Duyuruyu dinle; ses bittiğinde uygun rolü seç.' : 'Bağımsız görev: ziyaretçiye hangi yardımın gerektiğini duyurudan bul.';
+      addAction('Ziyaretçi duyurusunu dinle', 'play-visitor-guide-announcement');
+      return;
+    }
+    if (state.stage === 'visitor-guide-role') {
+      showModel('<span class="lesson-model-icon">ROLÜ SEÇ</span><span>Konuşmacı yeni öğrencinin nerede beklediğini ve toplanma yerinin değiştiğini söylüyor. Bu, bir yön bulma yardımını destekler.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Duyurudaki yeni öğrenciyi ve değişen yeri düşün; genel olarak yararlı görünen her iş uygun değildir.' : 'Duyurudaki ayrıntılara göre öğrenci hangi sorumluluğu üstlenebilir?';
+      addAction('Yeni öğrenciyi okul bahçesindeki toplanma yerine götürmesine yardım etmek', 'choose-visitor-guide-responsibility');
+      addAction('Bayrağı tören alanına taşımak', 'visitor-guide-carry-flag');
+      addAction('Öğle yemeği tepsisi hazırlamak', 'visitor-guide-take-lunch');
+      return;
+    }
+    if (state.stage === 'visitor-guide-evidence') {
+      showModel('<span class="lesson-model-icon">KANITI SEÇ</span><span>Görev, “new student” ve “meeting place is now the school garden” ipuçlarına dayanır.</span>');
+      prompt.textContent = 'Yön gösterme kararını destekleyen tam duyuru kanıtını seç.';
+      addAction('Yeni öğrenci kapıda; toplanma yeri artık okul bahçesi.', 'choose-visitor-guide-supporting-clue');
+      addAction('Öğrenci ön kapıda.', 'visitor-guide-front-door-only');
+      addAction('Sınıf bayrağı.', 'visitor-guide-class-banner-only');
+      return;
+    }
+    if (state.stage === 'visitor-guide-complete') {
+      showModel('<span class="lesson-model-icon">GÖREV TAMAM</span><span>Bir rol seçtin ve kararını duyurudan alınan kanıtla destekledin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu kullandın; bu deneme bağımsız ustalık puanı vermez.' : 'İki kararı da ilk denemede doğru yaptın. Bu görev yalnız bu yeni duyuruya transferi ölçer.';
       return;
     }
 

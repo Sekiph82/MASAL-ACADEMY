@@ -6,8 +6,8 @@
   "entry": "games/G06-04-01/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, L005 guides ENG.6.1.L2.b repeated listening for details, L006 independently transfers detail listening to a new announcement, and L007 models ENG.6.1.L3.a-c by checking an initial prediction, classifying heard details and comparing them with the scene. L007 awards no independent mastery. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
-  "outcomeIds": ["G6-ING-1", "G6-ING-2"],
+  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, L005 guides ENG.6.1.L2.b repeated listening for details, L006 independently transfers detail listening to a new announcement, L007 models ENG.6.1.L3.a-c by checking an initial prediction, classifying heard details and comparing them with the scene, L008 guides ENG.6.1.L3.d-e by recognising connected routine/book/shelf clues and inferring the class helper's next action, L009 independently constructs and applies the detailed meaning of a new class-leader assembly announcement for ENG.6.1.L3.f-g, L010 models an evidence-linked personal thought or feeling about the listening process for ENG.6.1.L4.a through non-recorded tap choices, L011 guides the learner to identify quiet-entry and class-list details and reflect with evidence for ENG.6.1.L4.b, and L012 independently matches a visitor-guide responsibility to exact evidence in a new announcement for ENG.6.1.L4.b. L007, L008, L010 and L011 award no independent mastery. L009 grants independent credit only when all four steps are correct on first attempt; L012 grants independent credit only when both decisions are correct on first attempt. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
+  "outcomeIds": ["G6-ING-1", "G6-ING-2", "G6-ING-3", "G6-ING-4"],
   "levels": [
     {
       "levelId": "G06-04-01-L001",
@@ -21,7 +21,12 @@
     {"levelId":"G06-04-01-L004","title":"Listen for the announcement's main topic","phase":"model","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_1"]},
     {"levelId":"G06-04-01-L005","title":"Replay and find announcement details","phase":"guided","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_2"]},
     {"levelId":"G06-04-01-L006","title":"Find details in a new announcement","phase":"independent","outcomeIds":["G6-ING-2"],"errorCodes":["E_ENG_6_1_L2_3"]},
-    {"levelId":"G06-04-01-L007","title":"Check and compare Republic Day listening clues","phase":"model","outcomeIds":["G6-ING-3"],"errorCodes":["E_ENG_6_1_L3_1"]}
+    {"levelId":"G06-04-01-L007","title":"Check and compare Republic Day listening clues","phase":"model","outcomeIds":["G6-ING-3"],"errorCodes":["E_ENG_6_1_L3_1"]},
+    {"levelId":"G06-04-01-L008","title":"Connect class helper clues and infer the next action","phase":"guided","outcomeIds":["G6-ING-3"],"errorCodes":["E_ENG_6_1_L3_2"]},
+    {"levelId":"G06-04-01-L009","title":"Build and apply class leader meaning","phase":"independent","outcomeIds":["G6-ING-3"],"errorCodes":["E_ENG_6_1_L3_3"]},
+    {"levelId":"G06-04-01-L010","title":"Reflect on listening evidence","phase":"model","outcomeIds":["G6-ING-4"],"errorCodes":["E_ENG_6_1_L4_1"]},
+    {"levelId":"G06-04-01-L011","title":"Use quiet-entry announcement evidence","phase":"guided","outcomeIds":["G6-ING-4"],"errorCodes":["E_ENG_6_1_L4_2"]},
+    {"levelId":"G06-04-01-L012","title":"Choose a visitor-guide responsibility from announcement evidence","phase":"independent","outcomeIds":["G6-ING-4"],"errorCodes":["E_ENG_6_1_L4_3"]}
   ],
   "errorToLevel": {
     "E_SCHOOL_EVENT_CONTEXT": "G06-04-01-L001",
@@ -33,7 +38,12 @@
     "E_ENG_6_1_L2_1": "G06-04-01-L004",
     "E_ENG_6_1_L2_2": "G06-04-01-L005",
     "E_ENG_6_1_L2_3": "G06-04-01-L006",
-    "E_ENG_6_1_L3_1": "G06-04-01-L007"
+    "E_ENG_6_1_L3_1": "G06-04-01-L007",
+    "E_ENG_6_1_L3_2": "G06-04-01-L008",
+    "E_ENG_6_1_L3_3": "G06-04-01-L009",
+    "E_ENG_6_1_L4_1": "G06-04-01-L010",
+    "E_ENG_6_1_L4_2": "G06-04-01-L011",
+    "E_ENG_6_1_L4_3": "G06-04-01-L012"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",

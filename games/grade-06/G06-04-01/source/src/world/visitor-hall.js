@@ -7,18 +7,26 @@ export function buildVisitorHall(ctx) {
   const root = new THREE.Group();
   root.name = 'school-visitor-hall';
   ctx.scene.add(root);
+  const oakTexture = ctx.textureLib.get('wood', { color: '#d3b58c', contrast: 0.58 });
+  const oakMidTexture = ctx.textureLib.get('wood', { color: '#bfa077', contrast: 0.62 });
+  const visitorOak = (texture, roughness) => new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: texture.map.clone(), normalMap: texture.normalMap.clone(),
+    normalScale: new THREE.Vector2(0.42, 0.42), roughness, metalness: 0, envMapIntensity: 0.55
+  });
+  const paleOak = visitorOak(oakTexture, 0.44);
+  const paleOakMid = visitorOak(oakMidTexture, 0.50);
   const wall = M.wall.clone(); wall.color.set(0xead8c1);
   const ceiling = M.ceiling.clone(); ceiling.color.set(0xf5e8d5);
   const mat = {
     floor: M.floor,
     wall,
     ceiling,
-    trim: M.woodMid,
+    trim: paleOak,
     coral: new THREE.MeshStandardMaterial({ color: 0xd88369, roughness: 0.74 }),
     paper: M.paper,
     blue: new THREE.MeshStandardMaterial({ color: 0x84bfd3, roughness: 0.78 }),
     green: new THREE.MeshStandardMaterial({ color: 0x7fbaa3, roughness: 0.76 }),
-    dark: M.woodDark,
+    dark: paleOakMid,
   };
   const box = (name, w, h, d, material, x, y, z, parent = root) => {
     const mesh = kit.mesh(kit.rboxGeo(w, h, d, Math.min(.025, w * .08, h * .18, d * .08), 2), material, { pos: [x, y, z], parent, name });
@@ -32,7 +40,7 @@ export function buildVisitorHall(ctx) {
   box('visitor-hall-left', .12, 2.55, 4.5, mat.wall, -2, 1.24, 0);
   box('visitor-hall-right', .12, 2.55, 4.5, mat.wall, 2, 1.24, 0);
   // An oversized, clearly different entrance display makes the unseen context readable at play size.
-  box('visitor-map-shadow', 1.58, 1.22, .12, M.woodDark, -.82, 1.56, -2.10);
+  box('visitor-map-shadow', 1.58, 1.22, .12, paleOakMid, -.82, 1.56, -2.10);
   box('visitor-map-frame', 1.52, 1.16, .10, mat.trim, -.82, 1.56, -2.04);
   box('visitor-map-board', 1.36, 1.00, .04, mat.paper, -.82, 1.56, -1.98);
   box('map-route-hall', .76, .07, .02, mat.blue, -.84, 1.70, -1.946);

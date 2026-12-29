@@ -451,6 +451,55 @@ const integrationLevels = integrations.map(([title, code, components, knowledge,
 const primaryLevels = [...levels, ...promptLevels, ...integrationLevels];
 const visualContractId = 'G06-04-01-COZY-ROOM-VISUALS-v1';
 for (const row of primaryLevels) row.visual_contract_id = visualContractId;
+const leaderTransfer = primaryLevels.find((row) => row.level_id === 'G06-04-01-L009');
+Object.assign(leaderTransfer, {
+  section: 'School Life / Listening / Independent new-context transfer / class-leader assembly readiness',
+  process_component: ['ENG.6.1.L3.f', 'ENG.6.1.L3.g'],
+  knowledge: 'Interpreting a school announcement about class-leader responsibilities, assembly preparation, and the condition for the group to leave together.',
+  skill: 'Construct the detailed meaning of a whole listening item from classified clues and their order, then internalise the role-responsibility relationship in a new situation.',
+  game_mechanic: 'Independent evidence-chain construction: listen to a new class-leader assembly announcement, classify the attendance and flag details, order the role actions, and apply the meaning to a new readiness problem. The Cozy Room classroom remains the setting and changes to a ready-for-assembly state after the final decision.',
+  student_action: 'Without a worked model or hint, listen to an original school announcement; identify the class-list and flag evidence, arrange checking the list before taking the flag and helping the group line up, then decide what to do when one classmate is not ready. No speech or recording is required.',
+  correct_answer_or_rubric: 'Independent evidence requires four steps: classify the class list as the attendance clue; classify the school flag as the assembly item; construct the order check list → take flag → help the group line up; apply the responsibility by waiting and helping the unready classmate join before leaving. Record every attempt. Any wrong first attempt prevents independent mastery credit for this level even if repaired; a fresh unseen assessment is required later.',
+  error_code: 'E_ENG_6_1_L3_3',
+  remediation_level_id: 'G06-04-01-L009-R',
+  remediation: {
+    id: 'G06-04-01-L009-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner did not combine the class-list, flag and readiness clues into the class leader’s meaning.',
+    repair_action: 'Use a separate fictional departure announcement with a new role and new objects. Let the learner classify relevant details, order the duties, and make a fresh group-readiness decision.',
+    retry_rule: 'A repaired response never awards independent mastery for L009. Require a different unseen task for later independent reassessment.',
+  },
+  independent_application: 'After hearing a new assembly announcement, independently use the relevant details to construct the class leader’s duty sequence and decide how to keep the whole group together when one learner is not ready. Show the evidence chain through the ordered choices; no speech or microphone is required.',
+  difficulty: '3/5 proposed; language, listening and age review required',
+  design_signature: 'ENG.6.1.L3.|independent_transfer|classroom and assembly departure|class-list flag group-readiness chain|L3.f-g',
+  voice_recording: 'not used',
+  review_status: 'review_required',
+});
+
+const listeningReflection = primaryLevels.find((row) => row.level_id === 'G06-04-01-L010');
+Object.assign(listeningReflection, {
+  section: 'School Life / Listening reflection / Model a personal evidence-based reflection',
+  process_component: ['ENG.6.1.L4.a'],
+  knowledge: 'A class leader checks the attendance list, carries the assembly flag and helps the class line up. A listener may revise an initial thought after hearing the full announcement.',
+  skill: 'Convey a personally selected thought or feeling about the listening process by naming the evidence that changed or confirmed an initial prediction.',
+  game_mechanic: 'Modelled reflection strip in the Cozy Room classroom: inspect the first-thought card, listen to the whole class-leader announcement, identify the detail that informed the reflection, then choose an evidence-linked thought or feeling. Tapping, not speech or recording, communicates the reflection.',
+  student_action: 'Read a worked first thought, listen to the complete class-leader announcement, select the clue that changed the thought, then choose a personal reflection card that explains what is understood or how the listener feels and why.',
+  correct_answer_or_rubric: 'Complete the model when the learner identifies the attendance and group-readiness evidence as relevant and selects an evidence-linked reflection. The reflection may express a supported thought or feeling; do not score the learner’s personal feeling as right or wrong. This modeled process gives no independent mastery credit.',
+  error_code: 'E_ENG_6_1_L4_1',
+  remediation_level_id: 'G06-04-01-L010-R',
+  remediation: {
+    id: 'G06-04-01-L010-R',
+    counts_toward_primary_level_target: false,
+    misconception: 'The learner reflects on a striking object without connecting the thought to evidence heard in the complete announcement.',
+    repair_action: 'Replay a different short fictional school announcement, place the initial thought beside one heard clue, and model a new evidence-linked reflection card. Do not assess or persist the learner’s personal feeling.',
+    retry_rule: 'A repaired model does not count as independent mastery; later reflection uses an unseen announcement and a fresh scene.',
+  },
+  independent_application: 'After a later unseen announcement in a different school setting, independently select a meaningful heard clue and communicate one thought or feeling linked to it through a non-recorded tap choice.',
+  difficulty: '1/5 proposed; language, listening and age review required',
+  design_signature: 'ENG.6.1.L4.|model|class leader announcement|initial thought to heard evidence to personal reflection|L4.a',
+  voice_recording: 'not used',
+  review_status: 'review_required',
+});
 if (primaryLevels.length !== 180) throw new Error(`Expected exactly 180 primary levels, found ${primaryLevels.length}`);
 if (new Set(primaryLevels.map((row) => row.level_id)).size !== 180) throw new Error('Duplicate primary level IDs');
 if (new Set(primaryLevels.map((row) => row.design_signature)).size !== 180) throw new Error('Duplicate design signatures');
@@ -468,7 +517,7 @@ const plan = {
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 7,
+  implemented_primary_level_count: 10,
   accepted_primary_level_count: 0,
   visual_contract: {
     id: visualContractId,
@@ -486,7 +535,7 @@ const plan = {
     'The generated rows are planning candidates only. Distinct signatures do not prove distinct gameplay; repeated or generic actions remain review-required until an expert checks the actual task and independent-transfer evidence.',
     'The ten user-provided teacher prompts form a consecutive optional sequence L139–L148: five School Life levels followed by five Classroom Life levels. They are not MEB questions, need no microphone and do not require speech.',
     'The 20 MEB question slots are separate from the 180 primary levels and have no invented question text. Source and reproduction rights are pending.',
-    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. L004 models ENG.6.1.L2.a whole-item topic comprehension; L005 guides ENG.6.1.L2.b repeat listening for details; L006 independently transfers detail listening to a new announcement. L007 models ENG.6.1.L3.a-c by checking a first prediction, classifying two heard details and comparing them with the scene. These model/guided levels do not provide independent mastery for their outcomes. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
+    'L001 is a model-stage visual-clue task and cannot award independent mastery. L002 is a guided classroom-prediction task. L003 is an independent new-context visitor-guide prediction with an audio bell cue and two supporting visual clues. L004 models ENG.6.1.L2.a whole-item topic comprehension; L005 guides ENG.6.1.L2.b repeat listening for details; L006 independently transfers detail listening to a new announcement. L007 models ENG.6.1.L3.a-c by checking a first prediction, classifying two details and comparing them with the scene. L008 guides ENG.6.1.L3.d-e by recognising connected routine, book and shelf clues, then inferring the class helper action. L009 independently constructs the detailed meaning of a new class-leader announcement from classified and ordered evidence, then applies it to a new group-readiness situation for ENG.6.1.L3.f-g. Any wrong first attempt prevents L009 independent mastery credit; later reassessment must use an unseen task. Model/guided levels do not provide independent mastery. Accepted count remains 0 until semantic, academic, tablet and G0-G7 review passes.',
     'Speaking-expression and pronunciation components that require oral evidence cannot be proven by text assembly alone. Any oral delivery is in-person, optional in teacher-prompt tracks, never recorded or machine-scored, and requires a qualified human rubric.',
     'Teacher-prompt permission and must/mustn’t content remains enrichment until the English teacher confirms those exact chunks against the intended course materials.',
     'Every remediation node is a distinct support branch that does not count toward the 180 primary-level target. A repaired attempt never awards independent mastery.',
