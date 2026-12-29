@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1122,6 +1122,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-revision-complete') {
       showModel('<span class="lesson-model-icon">BAĞIMSIZ TASLAK DÜZENLEME</span><span>Okuma yansıtmasından sonra kurgusal duyuru kartını rol ve yer kanıtıyla düzelttin. Dokunmatik seçimler yazılı üretim veya kişisel çalışmanın gözden geçirilmesi becerisini tek başına kanıtlamaz.</span>');
       prompt.textContent = state.listeningMistakes ? 'Yanlış denemeden sonraki düzeltme bağımsız ustalık sayılmaz.' : 'İki adımı da ilk denemede doğru tamamladın.';
+      addAction('Explore the word guide in a school notice', 'start-school-life-vocabulary-model');
+      return;
+    }
+    if (state.stage === 'vocabulary-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor-day vocabulary example"><strong>VISITOR DAY</strong><div class="notice-scan-lines"><span>ROLE <b>A helpful guide</b></span><span>ACTION <b>Helps visitors</b></span><span>PLACE <b>Assembly hall</b></span></div></div><span>Model: önce bağlamı ve rol ipucunu gör, sonra “guide” sözcüğünün cümlede ne anlattığını ilişkilendir. Bu örnek ENG.6.1.V1.a-c içindir.</span>');
+      prompt.textContent = 'Duyuru örneğini incele.';
+      addAction('Inspect the visitor-day word example', 'inspect-guide-word-in-context');
+      return;
+    }
+    if (state.stage === 'vocabulary-model-topic') {
+      showModel('<div class="school-notice-preview" aria-label="School role vocabulary"><strong>VISITOR DAY</strong><div class="notice-scan-lines"><span>ROLE <b>A helpful guide</b></span><span>ACTION <b>Helps visitors</b></span><span>PLACE <b>Assembly hall</b></span></div></div><span>İpucu: “a helpful” sözü kişiyi niteler; “helps visitors” yaptığı işi söyler. “Assembly hall” ise yerdir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Assembly hall bir yerdir. Duyuruda “guide” okul içindeki yardımcı rolü adlandırıyor.' : '“Guide” burada hangi okul yaşamı alt konusuna aittir?';
+      addAction('A helpful school role', 'classify-guide-as-helpful-school-role');
+      addAction('The name of a place', 'classify-guide-as-place-name');
+      return;
+    }
+    if (state.stage === 'vocabulary-model-meaning') {
+      showModel('<div class="school-notice-preview" aria-label="Guide word in a sentence"><strong>WORD IN CONTEXT</strong><div class="notice-scan-lines"><span>WHO <b>A guide</b></span><span>DOES WHAT <b>Helps visitors</b></span><span>WHERE <b>To the assembly hall</b></span></div></div><span>Model örneği: kelimeyi yalnız sesine göre değil, cümledeki rolü ve eylem ipuçlarıyla anla.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Guide” sözcüğü yardımcı rolü ifade eder; anlamını cümlede ziyaretçilere yardım etme işlevinden çıkar.' : '“Guide” sözcüğünün bu bağlamdaki anlamını hangi ipucu gösteriyor?';
+      addAction('A person who helps visitors find a place', 'match-guide-word-to-context-meaning');
+      addAction('A sound with no meaning clue', 'match-guide-word-to-sound-only');
+      return;
+    }
+    if (state.stage === 'vocabulary-model-complete') {
+      showModel('<span class="lesson-model-icon">SÖZ VARLIĞI MODELİ</span><span>“Guide” bir okul rolüdür; duyurudaki “helps visitors” ifadesi bağlamsal anlamını açıklar. Bu model aşaması bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilmiş model yanıtları ustalık sayılmaz.' : 'İki model kararını da ilk denemede doğru yaptın.';
       return;
     }
 
