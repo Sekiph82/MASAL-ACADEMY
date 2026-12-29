@@ -181,6 +181,7 @@ export function installLearning(ctx, academy) {
   const responsibilityEvidenceClues = new Set();
   const reflectionEvidenceClues = new Set();
   const quietEntryEvidenceClues = new Set();
+  const visitorGuideEvidenceClues = new Set();
   ctx.onMeaningClueTap = (clue) => {
     const stage = academy.api.state().stage;
     const action = stage === 'listening-meaning-classify-flag'
@@ -263,6 +264,39 @@ export function installLearning(ctx, academy) {
     prompt.textContent = clue === 'quiet-entry'
       ? 'Sessiz giriş yönergesini buldun. Şimdi konuşmacının sınıf listesini kontrol etme yönergesini de işaretle.'
       : 'Sınıf listesi yönergesini buldun. Şimdi sessiz giriş davranışını gösteren kartı da seç.';
+  };
+  ctx.onVisitorGuideClueTap = (clue) => {
+    const stage = academy.api.state().stage;
+    if (stage === 'visitor-guide-role') {
+      const action = clue === 'role-guide' ? 'choose-visitor-guide-responsibility'
+        : clue === 'role-flag' ? 'visitor-guide-carry-flag'
+          : clue === 'role-lunch' ? 'visitor-guide-take-lunch' : null;
+      if (!action) return;
+      academy.api.step(action);
+      ctx.setVisitorGuideFeedback?.(clue, action === 'choose-visitor-guide-responsibility');
+      return;
+    }
+    if (stage !== 'visitor-guide-evidence') return;
+    const wrongAction = clue === 'evidence-front-door' ? 'visitor-guide-front-door-only'
+      : clue === 'evidence-class-banner' ? 'visitor-guide-class-banner-only' : null;
+    if (wrongAction) {
+      visitorGuideEvidenceClues.clear();
+      academy.api.step(wrongAction);
+      ctx.setVisitorGuideFeedback?.(clue, false);
+      return;
+    }
+    if (clue !== 'evidence-new-student' && clue !== 'evidence-garden-map') return;
+    visitorGuideEvidenceClues.add(clue);
+    ctx.setVisitorGuideFeedback?.(clue, true);
+    if (visitorGuideEvidenceClues.has('evidence-new-student') && visitorGuideEvidenceClues.has('evidence-garden-map')) {
+      visitorGuideEvidenceClues.clear();
+      academy.api.step('choose-visitor-guide-supporting-clue');
+      return;
+    }
+    ctx.setVisitorGuideStage?.(stage, [...visitorGuideEvidenceClues]);
+    prompt.textContent = clue === 'evidence-new-student'
+      ? 'Yeni öğrenciyi gösteren kanıtı buldun. Şimdi okul bahçesinin yeni toplanma yeri olduğunu gösteren haritayı seç.'
+      : 'Yeni toplanma yerini gösteren haritayı buldun. Şimdi duyurudaki yeni öğrenciyi gösteren rozeti de seç.';
   };
   ctx.onTopicDispatchTap = (topic) => {
     const stage = academy.api.state().stage;
@@ -528,6 +562,8 @@ export function installLearning(ctx, academy) {
     ctx.setClassLeaderReady?.(['leader-complete', 'reflection-evidence', 'reflection-complete'].includes(state.stage));
     if (state.stage !== 'quiet-entry-evidence') quietEntryEvidenceClues.clear();
     ctx.setQuietEntryBoard?.(state.stage === 'quiet-entry-evidence', [...quietEntryEvidenceClues]);
+    if (state.stage !== 'visitor-guide-evidence') visitorGuideEvidenceClues.clear();
+    ctx.setVisitorGuideStage?.(state.stage, [...visitorGuideEvidenceClues]);
     if (state.stage.endsWith('-ready')) { workbenchFamily = ''; workbenchParts = []; }
     const workbenchType = state.stage === 'complete' && workbenchParts.length ? 'Kanıt panon'
       : /^(grammar)-/.test(state.stage) ? 'Cümle atölyesi'
@@ -1041,7 +1077,7 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'visitor-guide-role') {
       showModel('<span class="lesson-model-icon">ROLÜ SEÇ</span><span>Konuşmacı yeni öğrencinin nerede beklediğini ve toplanma yerinin değiştiğini söylüyor. Bu, bir yön bulma yardımını destekler.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Duyurudaki yeni öğrenciyi ve değişen yeri düşün; genel olarak yararlı görünen her iş uygun değildir.' : 'Duyurudaki ayrıntılara göre öğrenci hangi sorumluluğu üstlenebilir?';
+      prompt.textContent = state.listeningMistakes ? 'Duyurudaki yeni öğrenciyi ve değişen yeri düşün; genel olarak yararlı görünen her iş uygun değildir. Rozet, flama ve tepsiyi yeniden incele.' : 'Holdeki rozet, flama ve tepsiyi incele. Duyurudaki ayrıntılara uyan sorumluluğu seç; sol panel seçenekleri de açık.';
       addAction('Yeni öğrenciyi okul bahçesindeki toplanma yerine götürmesine yardım etmek', 'choose-visitor-guide-responsibility');
       addAction('Bayrağı tören alanına taşımak', 'visitor-guide-carry-flag');
       addAction('Öğle yemeği tepsisi hazırlamak', 'visitor-guide-take-lunch');
@@ -1049,7 +1085,7 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'visitor-guide-evidence') {
       showModel('<span class="lesson-model-icon">KANITI SEÇ</span><span>Görev, “new student” ve “meeting place is now the school garden” ipuçlarına dayanır.</span>');
-      prompt.textContent = 'Yön gösterme kararını destekleyen tam duyuru kanıtını seç.';
+      prompt.textContent = 'Rozetteki yeni öğrenci ile haritadaki yeni toplanma yerini birlikte doğrula. Sol panelde tam duyuru kanıtı seçeneği de var.';
       addAction('Yeni öğrenci kapıda; toplanma yeri artık okul bahçesi.', 'choose-visitor-guide-supporting-clue');
       addAction('Öğrenci ön kapıda.', 'visitor-guide-front-door-only');
       addAction('Sınıf bayrağı.', 'visitor-guide-class-banner-only');

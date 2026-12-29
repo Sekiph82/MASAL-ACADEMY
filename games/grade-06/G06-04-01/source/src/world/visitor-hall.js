@@ -115,6 +115,13 @@ export function buildVisitorHall(ctx) {
   box('welcome-register-pages', .24, .016, .18, M.paper, .22, .862, -.94);
   const pencil = box('welcome-desk-pencil', .28, .025, .035, M.brass, .02, .83, -.73);
   pencil.rotation.y = -.10;
+  // A real lunch-prep prop makes the tempting but irrelevant role choice inspectable in-world.
+  box('visitor-lunch-tray', .34, .035, .25, mat.blue, .47, .835, -.92);
+  box('visitor-lunch-tray-liner', .26, .012, .18, mat.paper, .47, .86, -.92);
+  const lunchFruit = new THREE.Mesh(new THREE.SphereGeometry(.055, 12, 10), mat.coral);
+  lunchFruit.name = 'visitor-lunch-apple'; lunchFruit.position.set(.42, .915, -.91); lunchFruit.castShadow = true; lunchFruit.userData.noOutline = true; lunchFruit.layers.set(1); root.add(lunchFruit);
+  const lunchCup = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .075, 12), mat.green);
+  lunchCup.name = 'visitor-lunch-cup'; lunchCup.position.set(.53, .90, -.92); lunchCup.castShadow = true; lunchCup.userData.noOutline = true; lunchCup.layers.set(1); root.add(lunchCup);
   // A woven runner, waiting bench and potted foliage make the entrance read as a lived-in school space.
   box('visitor-runner-rug', 1.10, .035, .90, M.rugMint, .72, .018, -.10);
   box('waiting-bench-seat-edge', 1.04, .10, .42, paleOakMid, 1.30, .47, -.72);
@@ -141,6 +148,54 @@ export function buildVisitorHall(ctx) {
   const entranceLight = new THREE.PointLight(0xffe1b9, 5, 5.5, 2);
   entranceLight.position.set(0, 2.15, .3);
   root.add(entranceLight);
+  const visitorGuideTargets = new Map();
+  const visitorGuidePins = new Map();
+  const visitorGuideFeedback = new Map();
+  let visitorGuideStage = '';
+  const addVisitorTarget = (id, x, y, z, w, h, rotationX = 0) => {
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+    // Leave raycast targets on Three's default layer 0; the game interaction raycaster uses layer 0.
+    hit.position.set(x, y, z); hit.rotation.x = rotationX; hit.userData.noOutline = true; root.add(hit);
+    visitorGuideTargets.set(id, ctx.registerInteract(hit, {
+      id: `visitor-guide-world-${id}`, label: `Inspect ${id.replaceAll('-', ' ')} in the visitor hall`, location: 'visitor', range: 4.4,
+      disabled: true, onUse: () => ctx.onVisitorGuideClueTap?.(id)
+    }));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(.027, 10, 8), M.brass.clone());
+    pin.name = `visitor-guide-feedback-${id}`; pin.position.set(x + .16, y + .14, z + .025); pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
+    visitorGuidePins.set(id, pin);
+  };
+  addVisitorTarget('role-guide', .80, 1.58, -1.90, .72, .96);
+  addVisitorTarget('role-flag', 0, 2.23, -1.90, 1.30, .34);
+  addVisitorTarget('role-lunch', .47, .94, -.58, .38, .34);
+  addVisitorTarget('evidence-new-student', .80, 1.58, -1.90, .72, .96);
+  addVisitorTarget('evidence-garden-map', -.82, 1.56, -1.90, 1.40, 1.05);
+  addVisitorTarget('evidence-class-banner', 0, 2.23, -1.90, 1.30, .34);
+  ctx.setVisitorGuideStage = (stage, selected = []) => {
+    if (visitorGuideStage !== stage) visitorGuideFeedback.clear();
+    visitorGuideStage = stage;
+    const roleStage = stage === 'visitor-guide-role';
+    const evidenceStage = stage === 'visitor-guide-evidence';
+    for (const [id, target] of visitorGuideTargets) {
+      target.disabled = roleStage ? !id.startsWith('role-')
+        : evidenceStage ? !id.startsWith('evidence-') : true;
+    }
+    for (const [id, pin] of visitorGuidePins) {
+      const feedback = visitorGuideFeedback.get(id);
+      const chosen = selected.includes(id);
+      pin.visible = (roleStage && id.startsWith('role-') || evidenceStage && id.startsWith('evidence-')) && (feedback !== undefined || chosen);
+      pin.material.color.set(feedback === false ? 0xd45c55 : chosen || feedback === true ? 0x3f9a69 : 0xa88957);
+      pin.material.emissive?.set(feedback === false ? 0x5a1d1b : chosen || feedback === true ? 0x174d31 : 0x000000);
+      pin.scale.setScalar(feedback !== undefined || chosen ? 1.45 : 1);
+    }
+  };
+  ctx.setVisitorGuideFeedback = (id, correct) => {
+    const pin = visitorGuidePins.get(id);
+    if (!pin) return;
+    visitorGuideFeedback.set(id, !!correct);
+    pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    pin.material.emissive?.set(correct ? 0x174d31 : 0x5a1d1b);
+    pin.scale.setScalar(1.45);
+  };
   ctx.addColliderBox(new THREE.Box3(new THREE.Vector3(-.62, 0, -1.24), new THREE.Vector3(.62, .86, -.65)));
   return root;
 }
