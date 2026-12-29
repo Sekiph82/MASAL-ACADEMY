@@ -422,8 +422,11 @@ body.nohud .hud { display: none !important; }
 .lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.68); border-radius: 12px; background: linear-gradient(135deg, #ffd34e, #ff9d42); color: #172d4d; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.2); pointer-events: auto; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
+.lesson-first-cue { display: inline-grid; width: 1.35em; height: 1.35em; margin-right: .35em; place-items: center; border-radius: 50%; background: #fff2a6; color: #8a4a20; box-shadow: 0 0 0 2px #fff8dc, 0 0 12px #ffc84b; font-size: .9em; }
 .lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
-.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 18px; }
+.lesson-goal { margin: 8px 0 12px; padding: 10px; border: 1px solid #7ce9dc; border-radius: 10px; background: #0e2546; color: #fff; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.lesson-goal[hidden] { display: none; }
+.lesson-control-note { width: 100%; max-width: 100%; margin: 12px 0 0; color: #dbe9ff; font-size: 18px; overflow-wrap: anywhere; }
 .lesson-workbench { margin: 0 0 12px; padding: 10px; border: 1px solid #6de8d7; border-radius: 12px; background: #0e2546; color: #fff; }
 .lesson-workbench[hidden] { display: none; }
 .lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: 18px; letter-spacing: .04em; }
@@ -560,3 +563,7 @@ html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; 
 
 /* no-hud QA mode hides every piece of chrome */
 body.nohud #ui { display: none !important; }
+/* Keep the lesson card inside and flush with its dedicated sidebar column. */
+#lesson-scroll { padding: 8px 0; }
+#lesson-scroll > .lesson-panel { position: relative; inset: auto; left: auto; top: auto; right: auto; width: 100%; max-width: 100%; margin: 0; transform: none; }
+#lesson-scroll > .lesson-panel.lesson-panel-school { width: 100%; max-width: 100%; }

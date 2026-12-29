@@ -16,13 +16,29 @@ export function createControls(ctx) {
   };
   const R = 0.29;
   const raycaster = new THREE.Raycaster();
-  raycaster.far = 3.2;
+  raycaster.far = 4.2;
   const center = new THREE.Vector2(0, 0);
   let hovered = null;
   let interactQueued = false;
   let jumpLatch = false;
   let lookPointer = null;
   let lookStartX = 0, lookStartY = 0, lastLookX = 0, lastLookY = 0, lookDragged = false;
+
+  function interactAt(clientX, clientY) {
+    const rect = dom.getBoundingClientRect();
+    const pointer = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    const objects = ctx.interactables.filter((item) => !item.disabled && item.location === ctx.lessonLocation).map((item) => item.object);
+    if (!objects.length) return false;
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(objects, true)[0];
+    let object = hit?.object;
+    while (object && !ctx.interactables.some((item) => item.object === object)) object = object.parent;
+    const item = ctx.interactables.find((candidate) => candidate.object === object);
+    if (!item || hit.distance >= (item.range || 2.6)) return false;
+    item.onUse?.(ctx);
+    ctx.audio?.click?.(720);
+    return true;
+  }
 
   const isSolid = (b) => b.max.y > 0.05;
   function blocked(x, z) {
@@ -72,13 +88,13 @@ export function createControls(ctx) {
     const dx = e.clientX - lastLookX, dy = e.clientY - lastLookY;
     lastLookX = e.clientX; lastLookY = e.clientY;
     if (Math.hypot(e.clientX - lookStartX, e.clientY - lookStartY) > 6) lookDragged = true;
-    if (lookDragged) {
+    if (lookDragged && !ctx.lessonAnswerOpen) {
       state.yaw -= dx * 0.004;
       state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch - dy * 0.004));
     }
   }
   function onCanvasPointerDown(e) {
-    if (!state.enabled || ctx.lessonAnswerOpen || e.button !== 0 || e.target !== dom) return;
+    if (!state.enabled || e.pointerType !== 'mouse' || e.button !== 0 || e.target !== dom) return;
     lookPointer = e.pointerId;
     lookStartX = lastLookX = e.clientX; lookStartY = lastLookY = e.clientY;
     lookDragged = false;
@@ -87,25 +103,7 @@ export function createControls(ctx) {
   }
   function onCanvasPointerUp(e) {
     if (lookPointer !== e.pointerId) return;
-    if (!lookDragged && !ctx.lessonAnswerOpen) {
-      const rect = dom.getBoundingClientRect();
-      const pointer = new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
-      );
-      const objects = ctx.interactables.filter((item) => !item.disabled).map((item) => item.object);
-      if (objects.length) {
-        raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects(objects, true)[0];
-        let object = hit?.object;
-        while (object && !ctx.interactables.some((item) => item.object === object)) object = object.parent;
-        const item = ctx.interactables.find((candidate) => candidate.object === object);
-        if (item && hit.distance < (item.range || 2.6)) {
-          item.onUse?.(ctx);
-          ctx.audio?.click?.(720);
-        }
-      }
-    }
+    if (!lookDragged) interactAt(e.clientX, e.clientY);
     lookPointer = null;
   }
   function onCanvasPointerCancel(e) { if (lookPointer === e.pointerId) lookPointer = null; }
@@ -160,7 +158,7 @@ export function createControls(ctx) {
     // interaction raycast
     hovered = null;
     const objs = [];
-    for (const it of ctx.interactables) { if (!it.disabled) objs.push(it.object); }
+    for (const it of ctx.interactables) { if (!it.disabled && it.location === ctx.lessonLocation) objs.push(it.object); }
     if (objs.length) {
       raycaster.setFromCamera(center, camera);
       const hits = raycaster.intersectObjects(objs, true);
@@ -188,6 +186,7 @@ export function createControls(ctx) {
   return {
     update,
     state,
+    interactAt,
     queueInteract() { if (state.enabled) interactQueued = true; },
     enable() { state.enabled = true; },
     disable() { state.enabled = false; state.keys.clear(); state.vel.set(0, 0, 0); },

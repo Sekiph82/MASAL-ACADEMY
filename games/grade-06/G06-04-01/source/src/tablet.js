@@ -40,11 +40,11 @@ export function installTabletControls(ctx) {
   // Keep buttons and lesson cards out of this gesture so they remain tappable.
   const canvas = ctx.renderer.domElement;
   let lookPointer = null;
-  let lastLookX = 0, lastLookY = 0;
+  let startLookX = 0, startLookY = 0, lastLookX = 0, lastLookY = 0, touchDragged = false;
   canvas.addEventListener('pointerdown', event => {
     if (!coarse.matches || event.pointerType !== 'touch' || event.target !== canvas) return;
     lookPointer = event.pointerId;
-    lastLookX = event.clientX; lastLookY = event.clientY;
+    startLookX = lastLookX = event.clientX; startLookY = lastLookY = event.clientY; touchDragged = false;
     canvas.setPointerCapture(event.pointerId);
     event.preventDefault();
   });
@@ -52,11 +52,18 @@ export function installTabletControls(ctx) {
     if (lookPointer !== event.pointerId) return;
     const dx = event.clientX - lastLookX, dy = event.clientY - lastLookY;
     lastLookX = event.clientX; lastLookY = event.clientY;
-    ctx.controls.state.yaw -= dx * 0.006;
-    ctx.controls.state.pitch = Math.max(-1.25, Math.min(1.25, ctx.controls.state.pitch - dy * 0.006));
+    if (Math.hypot(event.clientX - startLookX, event.clientY - startLookY) > 6) touchDragged = true;
+    if (touchDragged && !ctx.lessonAnswerOpen) {
+      ctx.controls.state.yaw -= dx * 0.006;
+      ctx.controls.state.pitch = Math.max(-1.25, Math.min(1.25, ctx.controls.state.pitch - dy * 0.006));
+    }
     event.preventDefault();
   });
-  const stopLook = event => { if (lookPointer === event.pointerId) lookPointer = null; };
+  const stopLook = event => {
+    if (lookPointer !== event.pointerId) return;
+    if (!touchDragged) ctx.controls.interactAt(event.clientX, event.clientY);
+    lookPointer = null;
+  };
   canvas.addEventListener('pointerup', stopLook);
   canvas.addEventListener('pointercancel', stopLook);
   canvas.addEventListener('lostpointercapture', stopLook);

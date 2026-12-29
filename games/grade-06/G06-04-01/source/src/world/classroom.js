@@ -109,7 +109,17 @@ export function buildClassroom(ctx) {
     stem.position.set(x + 0.043, 1.675, -1.800); stem.userData.noOutline = true; stem.layers.set(1); meaningClueBoard.add(stem);
   }
   addBox('meaning-note-beam', 0.27, 0.025, 0.018, meaningInk, 0.515, 1.79, -1.800, meaningClueBoard, 0.008);
-  ctx.setMeaningClueBoard = (visible) => { meaningClueBoard.visible = !!visible; };
+  const flagHit = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.50), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+  flagHit.position.set(-0.53, 1.60, -1.790); flagHit.userData.noOutline = true; meaningClueBoard.add(flagHit);
+  const choirHit = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.50), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+  choirHit.position.set(0.53, 1.60, -1.790); choirHit.userData.noOutline = true; meaningClueBoard.add(choirHit);
+  const flagItem = ctx.registerInteract(flagHit, { id: 'meaning-flag-evidence', label: 'Flag evidence card', location: 'classroom', range: 4.2, onUse: () => ctx.onMeaningClueTap?.('flag') });
+  const choirItem = ctx.registerInteract(choirHit, { id: 'meaning-choir-evidence', label: 'Choir evidence card', location: 'classroom', range: 4.2, onUse: () => ctx.onMeaningClueTap?.('choir') });
+  ctx.setMeaningClueBoard = (visible) => {
+    meaningClueBoard.visible = !!visible;
+    flagItem.disabled = !visible;
+    choirItem.disabled = !visible;
+  };
 
   // L008 guided responsibility evidence: authored paper, timber and book props in the same Cozy Room set.
   const responsibilityBoard = new THREE.Group();

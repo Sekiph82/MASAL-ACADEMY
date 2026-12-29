@@ -76,12 +76,15 @@ export function installLearning(ctx, academy) {
   const badge = document.createElement('div');
   badge.className = 'lesson-badge';
   badge.textContent = 'İngilizce · School Life';
+  const goal = document.createElement('p');
+  goal.className = 'lesson-goal';
+  goal.dataset.gaGoal = '';
+  goal.textContent = 'Hedef: Okul yaşamı ipuçlarını keşfet ve bilgini yeni görevlerde kullan.';
   const model = document.createElement('div');
   model.className = 'lesson-model';
   model.setAttribute('aria-label', 'Çalışılmış görsel ipucu örneği');
   const prompt = document.createElement('p');
   prompt.setAttribute('aria-live', 'polite');
-  prompt.dataset.gaPrompt = '';
   ctx.lessonPlayAnnouncement = () => {
     if (ctx.game.audio.isMuted) return;
     announcementAudio.currentTime = 0;
@@ -159,6 +162,20 @@ export function installLearning(ctx, academy) {
   let workbenchParts = [];
   let sequenceOptions = [];
   let sequenceBuildQueued = false;
+  const meaningCompareClues = new Set();
+  ctx.onMeaningClueTap = (clue) => {
+    const stage = academy.api.state().stage;
+    const action = stage === 'listening-meaning-classify-flag'
+      ? clue === 'flag' ? 'classify-meaning-flag-team' : 'classify-meaning-library-group'
+      : stage === 'listening-meaning-classify-anthem'
+        ? clue === 'choir' ? 'classify-meaning-national-anthem' : 'classify-meaning-lunch-tray'
+        : null;
+    if (action) { academy.api.step(action); return; }
+    if (stage !== 'listening-meaning-compare') return;
+    meaningCompareClues.add(clue);
+    if (meaningCompareClues.size === 2) academy.api.step('compare-meaning-celebration-clues');
+    else prompt.textContent = 'Bir kanıtı buldun. Şimdi diğer görsel kanıtı da seç; birlikte aynı okul olayını anlatıp anlatmadıklarını karşılaştır.';
+  };
   const audioToggle = document.createElement('button');
   audioToggle.type = 'button';
   audioToggle.className = 'lesson-audio-toggle';
@@ -170,7 +187,7 @@ export function installLearning(ctx, academy) {
   const controlNote = document.createElement('p');
   controlNote.className = 'lesson-control-note';
   controlNote.textContent = 'Dünyada: sürükle ve etrafa bak · nesneye dokun veya tıkla · yön tuşları/WASD ile hareket et.';
-  panel.append(badge, audioToggle, model, prompt, workbench, choices, controlNote);
+  panel.append(badge, audioToggle, goal, model, prompt, workbench, choices, controlNote);
   document.getElementById('lesson-scroll')?.append(panel);
 
   ctx.onFrame(() => {
@@ -198,6 +215,14 @@ export function installLearning(ctx, academy) {
     // Keep option labels typographic; the authored 3D scene carries the clue art.
     button.textContent = label.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
     button.dataset.gaAction = id;
+    if (id === 'use-desk-lamp') {
+      const cue = document.createElement('span');
+      cue.className = 'lesson-first-cue';
+      cue.dataset.gaFirstCue = id;
+      cue.setAttribute('aria-hidden', 'true');
+      cue.textContent = '✦';
+      button.prepend(cue);
+    }
     if (/(order|sequence|before)/i.test(id) && /(?:→|\bthen\b|\bbefore\b|\bfirst\b)/i.test(label)) {
       sequenceOptions.push({ label: button.textContent, id });
       if (!sequenceBuildQueued) {
@@ -311,6 +336,9 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    goal.hidden = state.stage !== 'find-lamp';
+    if (state.stage === 'find-lamp') model.dataset.gaPrompt = 'use-desk-lamp';
+    else model.removeAttribute('data-ga-prompt');
     const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
@@ -633,6 +661,7 @@ export function installLearning(ctx, academy) {
     }
 
     if (state.stage === 'listening-meaning-compare') {
+      meaningCompareClues.clear();
       showModel('<span class="lesson-model-icon">🏳️ + 🎶 → 🇹🇷</span><span>Şimdi karşılaştır: ilk tahmindeki kutlama fikri, bayrak hazırlığı ve millî marş provasıyla destekleniyor. Bu iki ayrıntı aynı ana bağlamda birleşiyor.</span>');
       prompt.textContent = state.listeningMistakes ? 'Reading corner ayrıntısı başka bir gruba ait. Bayrak ve koro ayrıntılarını ilk tahmininle karşılaştır.' : 'Sahne ipuçları ile iki duyulan ayrıntı ilk tahminini nasıl kontrol ediyor?';
       addAction('İkisi de Republic Day hazırlığı tahminimi destekliyor', 'compare-meaning-celebration-clues');

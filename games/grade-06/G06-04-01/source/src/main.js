@@ -54,7 +54,7 @@ const ctx = {
   time: 0,
   addColliderBox(box) { this.colliders.push(box); },
   registerInteract(object, data) {
-    const item = { object, enabled: true, ...data };
+    const item = { object, enabled: true, location: 'home', ...data };
     this.interactables.push(item);
     return item;
   },

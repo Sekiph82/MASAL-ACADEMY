@@ -289,12 +289,12 @@ body.nohud .hud { display: none !important; }
 
 /* ----------------------------------------------------------- overlays */
 .veil {
-  position: absolute; inset: 0; pointer-events: auto; z-index: 10;
+  position: absolute; inset: 0; pointer-events: none; z-index: 10;
   display: grid; place-items: center;
   opacity: 0; visibility: hidden;
   transition: opacity 0.4s ease, visibility 0.4s ease;
 }
-.veil.show { opacity: 1; visibility: visible; }
+.veil.show { opacity: 1; visibility: visible; pointer-events: auto; }
 .veil::before {
   content: ''; position: absolute; inset: 0;
   background:
@@ -415,6 +415,7 @@ body.nohud .hud { display: none !important; }
 .notice-students i::before { position: absolute; top: -6px; left: 1px; width: 6px; height: 6px; border-radius: 50%; background: #d6a36b; content: ''; }
 .lesson-choice-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .lesson-choice-grid .lesson-choice { width: 100%; min-height: 56px; text-align: left; }
+.lesson-first-cue { display: inline-grid; width: 1.35em; height: 1.35em; margin-right: .35em; place-items: center; border-radius: 50%; background: #fff2a6; color: #8a4a20; box-shadow: 0 0 0 2px #fff8dc, 0 0 12px #ffc84b; font-size: .9em; }
 
 /* Keep the previous-run summary out of the active lesson area. */
 html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; }
@@ -551,8 +552,10 @@ body.nohud #ui { display: none !important; }
 .lesson-panel .lesson-badge { font-size: 18px; }
 .lesson-panel .lesson-badge { color: #71e6dc; }
 .lesson-panel [data-ga-prompt] { color: #f4f7ff !important; }
+.lesson-goal { margin: 8px 0 12px; padding: 10px; border: 1px solid #7ce9dc; border-radius: 10px; background: #0e2546; color: #fff; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.lesson-goal[hidden] { display: none; }
 .lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
-.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 18px; }
+.lesson-control-note { width: 100%; max-width: 100%; margin: 12px 0 0; color: #dbe9ff; font-size: 18px; overflow-wrap: anywhere; }
 .lesson-workbench { margin: 0 0 12px; padding: 10px; border: 1px solid #6de8d7; border-radius: 12px; background: #0e2546; color: #fff; }
 .lesson-workbench[hidden] { display: none; }
 .lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: 18px; letter-spacing: .04em; }
@@ -576,3 +579,7 @@ body.nohud #ui { display: none !important; }
 .era-touch button[data-touch-action="use"] { padding-inline: 12px; font-size: 18px; }
 @media (max-width: 760px) { :root { --lesson-column: clamp(220px,32vw,300px); } #lesson-scroll { padding: 10px; } .lesson-panel { font-size: 16px; } .lesson-panel-school .lesson-model { align-items: stretch; flex-direction: column; } .lesson-panel-school .school-notice-preview { flex-basis: auto; width: 100%; } }
 @media (max-width: 420px) { :root { --lesson-column: clamp(200px,42vw,260px); } .game-header, #game-layout, #ui { --header-size: 52px; } .game-header { height: 52px; } #game-layout { top: 52px; } #ui { top: 52px; } }
+/* Keep the lesson card inside and flush with its dedicated sidebar column. */
+#lesson-scroll { padding: 8px 0; }
+#lesson-scroll > .lesson-panel { position: relative; inset: auto; left: auto; top: auto; right: auto; width: 100%; max-width: 100%; margin: 0; transform: none; }
+#lesson-scroll > .lesson-panel.lesson-panel-school { width: 100%; max-width: 100%; }
