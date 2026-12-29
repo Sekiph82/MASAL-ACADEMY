@@ -544,3 +544,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 37 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; corrected all three choices, reached completion, 0 JS errors. Not SM-X810 or human/student evidence. L037 screenshots visually inspected; 37 pairs recorded. Visual consistency/human G6 gates remain open.
 - Latest pushed commit before L037: 9c92404. L037 local, no deployment. Next planned level: L038.
+
+
+# 2026-12-29 — My Daily Adventure L038
+
+- Added L038 as guided ENG.6.1.W2.a reading of a quiet-entry notice in a new routine context. The learner identifies its purpose, orders quiet entry before waiting by room 6, and locates the library corridor/room detail. Scaffolded corrections award zero independent mastery.
+- PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 38 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; corrected three choices, reached completion, 0 JS errors. Not physical Android or student/teacher evidence. L038 screenshots visually inspected; 38 pairs recorded; visual consistency gap and G6 acceptance remain open.
+- Latest pushed commit before L038: ab812a0. L038 local, no deployment. Next planned level: L039.

@@ -64,7 +64,7 @@
     "rights_verified": 0
   },
   "implementation_and_acceptance": {
-    "implemented": 37,
+    "implemented": 38,
     "accepted": 0
   },
   "duplicate_text_audit": {
@@ -77,18 +77,11 @@
   },
   "semantic_novelty_screen": {
     "method": "Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.",
-    "same_core_mechanic_groups": 15,
-    "rows_in_flagged_groups": 35,
-    "extra_rows_beyond_one_per_group": 20,
-    "candidate_count_after_conservative_group_collapse": 160,
+    "same_core_mechanic_groups": 14,
+    "rows_in_flagged_groups": 33,
+    "extra_rows_beyond_one_per_group": 19,
+    "candidate_count_after_conservative_group_collapse": 161,
     "review_required_groups": [
-      {
-        "signature": "ENG.6.1.W2.|ENG.6.1.W2.a|an original model card and identify its purpose, order and two details",
-        "level_ids": [
-          "G06-04-01-L038",
-          "G06-04-01-L039"
-        ]
-      },
       {
         "signature": "ENG.6.1.W5.|ENG.6.1.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
         "level_ids": [

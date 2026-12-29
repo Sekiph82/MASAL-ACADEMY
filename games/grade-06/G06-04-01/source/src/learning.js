@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1398,6 +1398,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-model-complete') {
       showModel('<span class="lesson-model-icon">MODEL KARTI İNCELENDİ</span><span>Amaç: sınıf arkadaşlarına görevini bildirmek. Sıra: selamlama, yönerge, kapanış. Desteklenen ayrıntılar: tören salonu ve tören öncesi. Bu model okuma görevidir; bağımsız yazma ustalığı vermez.</span>');
       prompt.textContent = 'Modeli anladın; bağımsız yazma puanı verilmez.';
+      addAction('Continue with a guided quiet-entry notice', 'start-guided-quiet-entry-card');
+      return;
+    }
+    if (state.stage === 'writing-guided-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet-entry model notice"><strong>QUIET ENTRY NOTICE</strong><div class="notice-scan-lines"><span>ACTION <b>Enter quietly</b></span><span>PLACE <b>Library corridor</b></span><span>WAIT <b>By room 6</b></span></div></div><span>Önce duyurunun öğrencilerden istediği eylemi bul. İpucu: “Enter quietly.”</span>');
+      prompt.textContent = 'Sessiz giriş duyurusunu rehberli olarak incele.';
+      addAction('Inspect the quiet-entry notice', 'inspect-quiet-entry-model-card');
+      return;
+    }
+    if (state.stage === 'writing-guided-model-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet-entry purpose choices"><strong>NOTICE ACTION</strong><div class="notice-scan-lines"><span>TEXT <b>Enter quietly</b></span><span>GOAL <b>Keep the corridor calm</b></span></div></div><span>Yönergenin amacı koridorda sessiz ve düzenli geçiş sağlamaktır.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu duyuru sessiz giriş içindir; bayrak hazırlığını anlatmıyor.' : 'Bu duyurunun amacı hangisi?';
+      addAction('Enter quietly and keep the corridor calm', 'choose-quiet-entry-purpose'); addAction('Set up flags for assembly', 'choose-flag-setup-purpose-in-guided-card');
+      return;
+    }
+    if (state.stage === 'writing-guided-model-order') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet-entry action order"><strong>ORDER THE INSTRUCTION</strong><div class="notice-scan-lines"><span>FIRST <b>Enter quietly</b></span><span>THEN <b>Wait by room 6</b></span></div></div><span>Önce koridora nasıl girileceğini, sonra nerede bekleneceğini oku.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Metin önce sessizce girmeyi, sonra 6 numaralı odanın yanında beklemeyi söylüyor.' : 'Eylem ve bekleme ayrıntısı hangi sırada?';
+      addAction('Enter quietly, then wait by room 6', 'choose-quiet-then-wait-sequence'); addAction('Wait first, then enter', 'choose-wait-before-entering-sequence');
+      return;
+    }
+    if (state.stage === 'writing-guided-model-detail') {
+      showModel('<div class="school-notice-preview" aria-label="Quiet-entry notice details"><strong>DETAIL CHECK</strong><div class="notice-scan-lines"><span>PLACE <b>Library corridor</b></span><span>WAIT <b>By room 6</b></span><span>OTHER SCENE <b>Assembly flags</b></span></div></div><span>Rehberli kartta doğrudan yazan yer ve bekleme ayrıntılarını bul.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sessiz giriş kartı koridoru ve 6 numaralı odanın yanını belirtir.' : 'Hangi ayrıntılar bu sessiz giriş duyurusunda var?';
+      addAction('Library corridor and by room 6', 'choose-corridor-and-room-detail'); addAction('Assembly flags and hall', 'choose-flag-detail-in-guided-card');
+      return;
+    }
+    if (state.stage === 'writing-guided-model-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ DUYURU OKUMASI</span><span>Amaç: sessiz giriş. Sıra: koridora sessizce gir, sonra oda 6 yanında bekle. Yer: kütüphane koridoru. Rehberli düzeltmeler bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen yanıtlar bağımsız ustalık sayılmaz.' : 'Duyurunun amacı, sırası ve ayrıntılarını buldun.';
       return;
     }
 
