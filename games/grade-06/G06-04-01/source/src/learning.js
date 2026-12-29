@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1314,6 +1314,30 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-prep-complete') {
       showModel('<span class="lesson-model-icon">YAZMA GÖREVİNE HAZIRLIK MODELİ</span><span>Bir not yazmadan önce okuru ve onun ihtiyaç duyduğu bilgiyi belirledin. Bu örnek ENG.6.1.W1.a hazırlığıdır; bağımsız yazma ustalığı vermez.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen model yanıtları ustalık sayılmaz.' : 'Okur ve amaç örneğini doğru belirledin.';
+      addAction('Continue to a guided classroom responsibility note', 'start-guided-responsibility-note');
+      return;
+    }
+    if (state.stage === 'writing-duty-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Classroom helper welcome note"><strong>CLASSROOM HELPER NOTE</strong><div class="notice-scan-lines"><span>READER <b>New classmate</b></span><span>HELPER <b>Classroom buddy</b></span><span>NEED <b>Find room 6</b></span></div></div><span>Rehberli örnek: sınıf arkadaşı yeni gelene okulu tanıtmaya yardım eder. Notta işe yarayan sorumluluğu ve yeri bul.</span>');
+      prompt.textContent = 'Yeni sınıf arkadaşına yardım eden sorumluluğu incele.';
+      addAction('Inspect the classroom helper note', 'inspect-classroom-helper-note');
+      return;
+    }
+    if (state.stage === 'writing-duty-evidence') {
+      showModel('<div class="school-notice-preview" aria-label="Classroom helper duty choices"><strong>HELPER DUTY</strong><div class="notice-scan-lines"><span>NEW CLASSMATE <b>Needs room 6</b></span><span>USEFUL <b>Show the classroom</b></span></div></div><span>Okurun ihtiyacıyla eşleşen okul sorumluluğunu seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sınıfı bulmasına yardım etmek, duyuru süslemekten daha yararlıdır.' : 'Sınıf arkadaşına hangi sorumluluk yardımcı olur?';
+      addAction('Show the classroom', 'choose-show-classroom-duty'); addAction('Decorate the notice', 'choose-decorate-notice-duty');
+      return;
+    }
+    if (state.stage === 'writing-duty-detail') {
+      showModel('<div class="school-notice-preview" aria-label="Classroom location detail choices"><strong>NOTE DETAIL</strong><div class="notice-scan-lines"><span>DESTINATION <b>Classroom</b></span><span>CLUE <b>Room number</b></span></div></div><span>Notun, yeni öğrencinin sınıfı bulmasına yarayacak bir ayrıntı içermeli.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sınıf numarası hedef yeri gösterir; atıştırmalık bilgisi rota vermez.' : 'Sınıfı bulmak için hangi ayrıntı gerekir?';
+      addAction('Room number', 'choose-room-number-detail'); addAction('Snack detail', 'choose-snack-detail');
+      return;
+    }
+    if (state.stage === 'writing-duty-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ NOT PLANI</span><span>“Yeni sınıf arkadaşına sınıfı göster; sınıf numarasını belirt.” Bilgiyi okuyucu ihtiyacına bağladın. Bu rehberli planlama, bağımsız yazma kanıtı değildir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltmeli rehberli görev bağımsız ustalık sayılmaz.' : 'İki not ayrıntısını da bağlama uygun seçtin.';
       return;
     }
 

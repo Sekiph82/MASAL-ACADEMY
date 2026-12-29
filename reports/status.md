@@ -520,3 +520,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; level-plan validator (180 planned, 46/46 outcomes, 166/166 components, 34 implemented / 0 accepted, 20 MEB slots / 0 rights verified).
 - PASS: Chromium touch-emulation QA at 1400×876; two wrong choices corrected; intended reader and purpose reached; 0 JS errors. This is not physical SM-X810, teacher, or student evidence. L034 opening/active captures visually inspected and recorded; 34 screenshot pairs total, visual consistency gap and human G6 review remain open.
 - Current pushed commit before this L034 work: e043e27. No deployment. Next level: L035. My Daily Adventure and the 10-game mission remain in progress.
+
+
+# 2026-12-29 — My Daily Adventure L035
+
+- Added L035 as a guided ENG.6.1.W1.b note-planning task. The learner uses a fictional new-classmate context to select a helpful responsibility (show the classroom) and a useful destination detail (room number); wrong choices explain the context mismatch. Guided corrections award zero independent mastery or writing-production evidence.
+- PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 35 implemented / 0 accepted; conservative semantic candidate rows 159; 20 MEB slots / 0 rights verified).
+- PASS: Chromium touch-emulation QA at 1400×876, two corrected choices, intended responsibility/detail reached, 0 JS errors. Not SM-X810, teacher, or student evidence. L035 opening/active screenshots inspected; 35 screenshot pairs recorded. Visual consistency gap and human G6 acceptance remain open.
+- Latest pushed commit remains 946d50f (L034). L035 is local and uncommitted; no deployment. Next planned level: L036.
