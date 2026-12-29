@@ -79,7 +79,8 @@
 
 ### C11 — Transfer, platform, device and human gates
 
-- **Status: todo / not yet evidenced.** Verify game integration, save behavior, offline/PWA and touch/accessibility requirements against the actual contract. Plan and perform Android Chrome install/touch validation on Samsung Galaxy Tab S9+ (SM-X810) only when that physical device and current Android version are available. Record student/teacher play separately. Agent or browser emulation is not physical-device or student evidence.
+- **Status: in_progress.** Contract/PWA/save/touch source audit is recorded in `reports/evidence/G06-03-08.md`. Headless geometry check found and fixed the short-height 46 px movement targets to 48 px; measured target polygons do not overlap at 960×480 or 1280×560. Typecheck/build pass, but PWA installation/offline restore and real touch are not established. Missing `ga.json`, `masal.json`, `MasalBridge`, and `window.__GA__` are recorded with a concrete platform-owner request at `reports/requests/2026-12-29-codex-g06-03-08-sdk-integration.md`. The request is a local record, not sent externally.
+- **Next actions:** continue independent accessibility and save/PWA source/runtime checks without changing shared SDK; resolve any defects with evidence. Keep integration adapter/entry, PWA offline restore, and SM-X810/student/teacher checks open until their required owner/device/human evidence exists. Do not repeat the completed target geometry check without a source or layout change.
 - **Acceptance:** explicit evidence for each gate; otherwise remain open and do not claim G7, device acceptance, or learning impact.
 
 ### C12 — Final status and evidence reconciliation
