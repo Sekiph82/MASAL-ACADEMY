@@ -14,6 +14,7 @@ export function installLearning(ctx, academy) {
   const visitorGuideAudio = new Audio('assets/audio/visitor-guide-announcement.wav');
   const permissionRequestAudio = new Audio('assets/audio/permission-request-model.wav');
   const positiveStatementAudio = new Audio('assets/audio/positive-statement-model.wav');
+  const classLeaderDutyAudio = new Audio('assets/audio/class-leader-duty-model.wav');
   announcementAudio.preload = 'auto';
   transferAudio.preload = 'auto';
   meaningAudio.preload = 'auto';
@@ -23,6 +24,7 @@ export function installLearning(ctx, academy) {
   visitorGuideAudio.preload = 'auto';
   permissionRequestAudio.preload = 'auto';
   positiveStatementAudio.preload = 'auto';
+  classLeaderDutyAudio.preload = 'auto';
   ctx.lessonAnnouncementAudio = announcementAudio;
   ctx.lessonTransferAudio = transferAudio;
   ctx.lessonMeaningAudio = meaningAudio;
@@ -32,6 +34,7 @@ export function installLearning(ctx, academy) {
   ctx.lessonVisitorGuideAudio = visitorGuideAudio;
   ctx.lessonPermissionRequestAudio = permissionRequestAudio;
   ctx.lessonPositiveStatementAudio = positiveStatementAudio;
+  ctx.lessonClassLeaderDutyAudio = classLeaderDutyAudio;
   announcementAudio.addEventListener('ended', () => {
     const stage = academy.api.state().stage;
     if (stage === 'listening-topic-playing') academy.api.step('school-announcement-heard');
@@ -62,6 +65,9 @@ export function installLearning(ctx, academy) {
   });
   positiveStatementAudio.addEventListener('ended', () => {
     if (academy.api.state().stage === 'statement-intonation-playing') academy.api.step('positive-statement-model-heard');
+  });
+  classLeaderDutyAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'duty-sentence-playing') academy.api.step('class-leader-duty-model-heard');
   });
   panel.className = 'lesson-panel lesson-panel-school';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
@@ -134,6 +140,11 @@ export function installLearning(ctx, academy) {
     positiveStatementAudio.currentTime = 0;
     positiveStatementAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay.'; });
   };
+  ctx.lessonPlayClassLeaderDuty = () => {
+    if (ctx.game.audio.isMuted) return;
+    classLeaderDutyAudio.currentTime = 0;
+    classLeaderDutyAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay.'; });
+  };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
   panel.append(badge, model, prompt, choices);
@@ -150,6 +161,7 @@ export function installLearning(ctx, academy) {
     if (ui.pauseOpen && !visitorGuideAudio.paused) visitorGuideAudio.pause();
     if (ui.pauseOpen && !permissionRequestAudio.paused) permissionRequestAudio.pause();
     if (ui.pauseOpen && !positiveStatementAudio.paused) positiveStatementAudio.pause();
+    if (ui.pauseOpen && !classLeaderDutyAudio.paused) classLeaderDutyAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
@@ -165,7 +177,7 @@ export function installLearning(ctx, academy) {
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
-      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model') {
+      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
           return;
@@ -185,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -761,6 +773,47 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'statement-intonation-complete') {
       showModel('<span class="lesson-model-icon">TAMAM</span><span>Bildirme cümlesini alçalan ezgiyle tanıdın ve sınıf davranışıyla eşleştirdin.</span>');
       prompt.textContent = 'Bu rehberli dinleme alıştırmasıdır; konuşma kaydı ve bağımsız sesletim ustalığı içermez.';
+      addAction('Continue to build a school-responsibility sentence', 'start-class-leader-duty-sentence');
+      return;
+    }
+    if (state.stage === 'duty-sentence-subject') {
+      showModel('<span class="lesson-model-icon">CÜMLE KUR</span><span>Sorumluluk cümlesi, sorumlu olan kişi/rol ve onun yaptığı işi anlatır. Cümlenin başında görevi üstlenen rolü bul.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Salon bir yerdir; bir görev yapabilen okul rolünü seç.' : 'Who helps a group line up for the school assembly?';
+      addAction('A class leader', 'choose-a-class-leader-subject');
+      addAction('The assembly hall', 'duty-subject-assembly-hall');
+      return;
+    }
+    if (state.stage === 'duty-sentence-ready' || state.stage === 'duty-sentence-playing') {
+      showModel('<span class="lesson-model-icon">GÖREVİ DİNLE</span><span>Yeni görev: bir sınıf rolünün yaptığı işi dinle, cümleyi dokunarak kur ve olumlu bildirme ezgisini seç. Konuşman veya ses kaydı gerekmez.</span>');
+      prompt.textContent = state.stage === 'duty-sentence-playing' ? 'Örnek bitince duyduğun rol ve görevi kur.' : 'Yeni sınıf sorumluluğu örneğini dinle.';
+      addAction('Play the class-leader duty example', 'play-class-leader-duty-model');
+      return;
+    }
+    if (state.stage === 'duty-sentence-verb') {
+      showModel('<span class="lesson-model-icon">EYLEMİ SEÇ</span><span>“A class leader” tek bir kişidir. Present simple’da he/she/it ile fiile -s gelir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Özne tekil: “A class leader helps …” biçiminde -s kullan.' : 'Which present-simple verb completes “A class leader ___ their group”?';
+      addAction('helps', 'choose-present-simple-helps-verb');
+      addAction('help', 'duty-verb-help');
+      return;
+    }
+    if (state.stage === 'duty-sentence-purpose') {
+      showModel('<span class="lesson-model-icon">GÖREVİ TAMAMLA</span><span>Okul sorumluluğuna uyan amaç, seçtiğin rolün eylemini tamamlar.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sınıf lideri gruba yardımcı olur; bu eylemi tören hazırlığıyla tamamla.' : 'Choose the phrase that completes the class leader’s assembly responsibility.';
+      addAction('line up for assembly', 'choose-class-assembly-purpose');
+      addAction('set out lunch trays', 'duty-purpose-lunch-trays');
+      return;
+    }
+    if (state.stage === 'duty-sentence-contour') {
+      showModel('<span class="lesson-model-icon">EZGİYİ SEÇ</span><span>Yeni bağlamda kurduğun olumlu bildirme cümlesinin ezgisini de belirle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Olumlu bildirme cümlesi burada alçalan ezgiyle söylenir.' : 'Duyduğun cümlenin olumlu bildirme ezgisini seç.';
+      addAction('Falling intonation: ↘', 'choose-falling-class-leader-statement-contour');
+      addAction('Rising intonation: ↗', 'duty-contour-rising-question');
+      addAction('Replay the model', 'play-class-leader-duty-model');
+      return;
+    }
+    if (state.stage === 'duty-sentence-complete') {
+      showModel('<span class="lesson-model-icon">TAM CÜMLE</span><span>A class leader helps their group line up for assembly.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Cümleyi düzelttin; bu tur bağımsız puan vermez. Yeni görevde okul sorumluluğu ve ezgi eşleştirmesini yeniden deneyeceksin.' : 'Dört kararı da ilk denemede yaptın: rol, fiil, görev ve ezgi. Okul sorumluluğunu yazılı olarak kurdun; konuşma istenmedi.';
       return;
     }
 

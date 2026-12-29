@@ -2,11 +2,11 @@
   "id": "G06-04-01",
   "subjectId": "ING",
   "title": "My Daily Adventure",
-  "topic": "School Life: visual prediction, classroom activity, visitor guidance, school announcements, pair-work permission and positive statement intonation",
+  "topic": "School Life: visual prediction, classroom activity, visitor guidance, school announcements, pair-work permission, positive statement intonation and class responsibilities",
   "entry": "games/G06-04-01/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, L005 guides ENG.6.1.L2.b repeated listening for details, L006 independently transfers detail listening to a new announcement, L007 models ENG.6.1.L3.a-c by checking an initial prediction, classifying heard details and comparing them with the scene, L008 guides ENG.6.1.L3.d-e by recognising connected routine/book/shelf clues and inferring the class helper's next action, L009 independently constructs and applies the detailed meaning of a new class-leader assembly announcement for ENG.6.1.L3.f-g, L010 models an evidence-linked personal thought or feeling about the listening process for ENG.6.1.L4.a through non-recorded tap choices, L011 guides the learner to identify quiet-entry and class-list details and reflect with evidence for ENG.6.1.L4.b, L012 independently matches a visitor-guide responsibility to exact evidence in a new announcement for ENG.6.1.L4.b, L013 models recognition of a polite pair-work permission request through listening and tap selection for ENG.6.1.P1.a-b without requiring speech, and L014 guides recognition of ENG.6.1.P1.a and P1.c positive-statement intonation plus classroom-rule meaning by listening and tapping without speaking. L013 permission wording is a teacher-prompt extension pending scope review; neither L013 nor L014 claims oral mastery. L007, L008, L010, L011, L013 and L014 award no independent mastery. L009 grants independent credit only when all four steps are correct on first attempt; L012 grants independent credit only when both decisions are correct on first attempt. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
+  "curriculumNote": "L001 is a model-stage visual-clue task, L002 is guided classroom prediction, L003 is independent visitor prediction, L004 models ENG.6.1.L2.a whole-item topic comprehension, L005 guides ENG.6.1.L2.b repeated listening for details, L006 independently transfers detail listening to a new announcement, L007 models ENG.6.1.L3.a-c by checking an initial prediction, classifying heard details and comparing them with the scene, L008 guides ENG.6.1.L3.d-e by recognising connected routine/book/shelf clues and inferring the class helper's next action, L009 independently constructs and applies the detailed meaning of a new class-leader assembly announcement for ENG.6.1.L3.f-g, L010 models an evidence-linked personal thought or feeling about the listening process for ENG.6.1.L4.a through non-recorded tap choices, L011 guides the learner to identify quiet-entry and class-list details and reflect with evidence for ENG.6.1.L4.b, L012 independently matches a visitor-guide responsibility to exact evidence in a new announcement for ENG.6.1.L4.b, L013 models recognition of a polite pair-work permission request through listening and tap selection for ENG.6.1.P1.a-b without requiring speech, L014 guides recognition of ENG.6.1.P1.a/c/d positive-statement intonation and classroom-rule meaning by listening and tapping without speaking (the communicative spoken use in P1.d is not demonstrated), and L015 independently transfers positive-statement intonation to a new class-responsibility context by reconstructing a heard sentence and choosing its falling contour without speaking (P1.e spontaneous oral use is not demonstrated). L013 permission wording is a teacher-prompt extension pending scope review; neither L013, L014 nor L015 claims oral mastery. L007, L008, L010, L011, L013 and L014 award no independent mastery. L009 grants independent credit only when all four steps are correct on first attempt; L012 grants independent credit only when both decisions are correct on first attempt; L015 grants independent credit only when all four decisions are correct on first attempt. All mappings remain review-required; no full-game completion or accepted mastery is claimed.",
   "outcomeIds": ["G6-ING-1", "G6-ING-2", "G6-ING-3", "G6-ING-4", "G6-ING-5"],
   "levels": [
     {
@@ -28,7 +28,8 @@
     {"levelId":"G06-04-01-L011","title":"Use quiet-entry announcement evidence","phase":"guided","outcomeIds":["G6-ING-4"],"errorCodes":["E_ENG_6_1_L4_2"]},
     {"levelId":"G06-04-01-L012","title":"Choose a visitor-guide responsibility from announcement evidence","phase":"independent","outcomeIds":["G6-ING-4"],"errorCodes":["E_ENG_6_1_L4_3"]},
     {"levelId":"G06-04-01-L013","title":"Recognise a polite pair-work permission request","phase":"model","outcomeIds":["G6-ING-5"],"errorCodes":["E_ENG_6_1_P1_1"]},
-    {"levelId":"G06-04-01-L014","title":"Recognise positive-statement intonation in a classroom rule","phase":"guided","outcomeIds":["G6-ING-5"],"errorCodes":["E_ENG_6_1_P1_2"]}
+    {"levelId":"G06-04-01-L014","title":"Recognise positive-statement intonation in a classroom rule","phase":"guided","outcomeIds":["G6-ING-5"],"errorCodes":["E_ENG_6_1_P1_2"]},
+    {"levelId":"G06-04-01-L015","title":"Transfer positive-statement intonation to a class-leader duty","phase":"independent","outcomeIds":["G6-ING-5"],"errorCodes":["E_ENG_6_1_P1_3"]}
   ],
   "errorToLevel": {
     "E_SCHOOL_EVENT_CONTEXT": "G06-04-01-L001",
@@ -47,7 +48,8 @@
     "E_ENG_6_1_L4_2": "G06-04-01-L011",
     "E_ENG_6_1_L4_3": "G06-04-01-L012",
     "E_ENG_6_1_P1_1": "G06-04-01-L013",
-    "E_ENG_6_1_P1_2": "G06-04-01-L014"
+    "E_ENG_6_1_P1_2": "G06-04-01-L014",
+    "E_ENG_6_1_P1_3": "G06-04-01-L015"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",

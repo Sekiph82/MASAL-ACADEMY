@@ -173,3 +173,9 @@ L014 adds a guided classroom listening sequence aligned with the official School
 
 Focused Chromium touch emulation passed L010→L014, including both wrong-answer repairs, WAV load and zero JavaScript errors; ended events were simulated. 14 implemented / 0 accepted. `validate-full-level-plan.mjs` passes 46/46 outcomes and 166/166 components with 20 separate MEB slots / 0 rights verified. SM-X810, real student/teacher, voice, semantic level count, visual G6, Game-Anything launch/readability/onboarding/world and G0–G7 remain open.
 - Partial gameplay/QA commit `4aa0f94` was pushed to `my-daily-adventure`; prior QA-document commits remain `ca33a8e` and `4bb87c8`. No deployment. The ten-game mission and this game's acceptance gates remain open.
+
+## 2026-12-29 — L015 sınıf sorumluluğu ve sesletim aktarım alıştırması
+- L015 sınıfta yeni bir sınıf lideri sorumluluğu cümlesini çevrimdışı sesle dinletir; öğrenci rolü, tekil özneyle uyumlu fiili ve görev amacını dokunarak kurar, ardından olumlu bildirme ezgisini seçer. Mikrofon/konuşma yok; P1.e iletişim yeterliği kanıtlanmış sayılmaz. MEB eşlemesi ve TTS ezgi/doğallık incelemesi insan onayı bekliyor.
+- Orijinal Windows System.Speech WAV’i ve üretim betiği `game/assets/audio/ASSET_SOURCE.md` içinde hash ve dökümle kaydedildi.
+- PASS: build; plan validator (46/46 çıktı, 166/166 süreç, 15 uygulanmış/0 kabul, 20 MEB slotu/0 hak doğrulandı); unit test 2/2; Chromium dokunmatik emülasyonu (ses 4.05 sn yüklendi, temiz dört karar, ayrı dört yanlış seçim düzeltme, 0 JS hatası; gerçek Android değil); görsel kayıt 15 ekran çifti. No deployment.
+- Plan semantik benzersizliği henüz kabul edilmedi (158 konservatif aday). SM-X810, öğrenci/öğretmen, ses ve müfredat incelemesi, MEB hakları 0/20, görsel G6, Game-Anything launch/readability/onboarding/world ve G0–G7 açık. En son pushed commit `41fd387`; L015 changes uncommitted.

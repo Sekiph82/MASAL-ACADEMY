@@ -80,3 +80,13 @@
 - SHA-256: `54470E6C99A756047A10A6D84E2B2DB4B3D7EDFDA8200AF65F0550A99F3AA57B`.
 - Use: guided recognition of positive-statement intonation for G06-04-01-L014 and connection to the classroom-listening rule. No speaking, recording, or independent oral mastery is required or claimed. This is original fictional content, not an MEB item.
 - Review: human listening must confirm that the synthesized voice clearly models the target falling statement contour, as well as pronunciation, naturalness, intelligibility and age suitability.
+
+## L015 class-leader duty listening model
+
+- File: `class-leader-duty-model.wav` (original fictional classroom sentence, synthesized locally).
+- Transcript: “A class leader helps their group line up for assembly.”
+- Voice: Windows System.Speech English voice, generated offline without a paid API.
+- Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-class-leader-duty-model.ps1`.
+- SHA-256: `21AE8FABB01030EE971B70C989F3C529843839570E5C7590E8A9B9242DC7AB4E`.
+- Use: independent non-speaking practice proxy for reconstructing a new school-responsibility sentence from audio and selecting a positive-statement contour. No microphone, speech recording, or spontaneous oral mastery is assessed or claimed. This is original fictional content, not an MEB item.
+- Review: human listening must confirm the positive-statement contour, pronunciation, naturalness, intelligibility and age suitability; the alignment to P1.e requires curriculum/teacher review.
