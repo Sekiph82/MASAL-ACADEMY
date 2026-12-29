@@ -572,6 +572,81 @@ export function buildClassroom(ctx) {
   buildDesk(-0.52, -0.05, 1);
   buildDesk(0.52, -0.05, 2);
 
+  // L011 turns the heard quiet-entry and class-list instructions into a
+  // two-clue search across the student desks. The distractors stay visible so
+  // learners compare the announcement with the classroom evidence.
+  const quietEntryBoard = new THREE.Group();
+  quietEntryBoard.name = 'quiet-entry-evidence-on-desks';
+  quietEntryBoard.visible = false;
+  root.add(quietEntryBoard);
+  const quietCluePins = new Map();
+  const quietClueTargets = new Map();
+  const quietClueFeedback = new Map();
+  const quietClues = [
+    { id: 'quiet-entry', x: -0.72, mat: coral },
+    { id: 'class-list', x: -0.25, mat: softBlue },
+    { id: 'assembly-time', x: 0.25, mat: M.brass },
+    { id: 'flag', x: 0.72, mat: mint },
+  ];
+  for (const clue of quietClues) {
+    const z = -0.08;
+    addBox(`quiet-clue-card-frame-${clue.id}`, 0.42, 0.028, 0.38, paleOakMid, clue.x, 0.91, z, quietEntryBoard, 0.008);
+    addBox(`quiet-clue-card-paper-${clue.id}`, 0.37, 0.018, 0.33, paper, clue.x, 0.934, z, quietEntryBoard, 0.006);
+    if (clue.id === 'quiet-entry') {
+      addBox('quiet-clue-door', 0.17, 0.21, 0.025, coral, clue.x, 1.055, z - 0.015, quietEntryBoard, 0.012);
+      addBox('quiet-clue-door-panel', 0.09, 0.14, 0.016, M.offWhite, clue.x, 1.055, z + 0.006, quietEntryBoard, 0.006);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), M.brass);
+      knob.position.set(clue.x + 0.052, 1.04, z + 0.020); knob.userData.noOutline = true; knob.layers.set(1); quietEntryBoard.add(knob);
+    } else if (clue.id === 'class-list') {
+      for (let row = 0; row < 3; row++) {
+        const y = 1.005 + row * 0.045;
+        addBox(`quiet-clue-list-line-${row}`, 0.18, 0.014, 0.014, paleOakMid, clue.x + 0.055, y, z + 0.024, quietEntryBoard, 0.004);
+        const check = addBox(`quiet-clue-list-check-${row}`, 0.035, 0.014, 0.014, mint, clue.x - 0.075, y, z + 0.024, quietEntryBoard, 0.004);
+        check.rotation.z = -0.25;
+      }
+    } else if (clue.id === 'assembly-time') {
+      const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.026, 20), M.offWhite);
+      clock.rotation.x = Math.PI / 2; clock.position.set(clue.x, 1.045, z + 0.020); clock.userData.noOutline = true; clock.layers.set(1); quietEntryBoard.add(clock);
+      addBox('quiet-clue-clock-hand-hour', 0.018, 0.10, 0.016, paleOakMid, clue.x, 1.065, z + 0.040, quietEntryBoard, 0.004);
+      const minute = addBox('quiet-clue-clock-hand-minute', 0.11, 0.016, 0.016, coral, clue.x + 0.035, 1.095, z + 0.042, quietEntryBoard, 0.004);
+      minute.rotation.z = -0.35;
+    } else {
+      const pole = addBox('quiet-clue-flag-pole', 0.025, 0.25, 0.025, M.brass, clue.x - 0.06, 1.06, z + 0.01, quietEntryBoard, 0.008);
+      pole.rotation.z = 0.06;
+      addBox('quiet-clue-flag-cloth', 0.15, 0.10, 0.02, coral, clue.x + 0.025, 1.12, z + 0.01, quietEntryBoard, 0.006);
+    }
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), M.brass.clone());
+    pin.name = `quiet-clue-feedback-pin-${clue.id}`;
+    pin.position.set(clue.x + 0.16, 0.96, z + 0.18); pin.userData.noOutline = true; pin.layers.set(1); quietEntryBoard.add(pin);
+    quietCluePins.set(clue.id, pin);
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+    hit.rotation.x = -Math.PI / 2; hit.position.set(clue.x, 0.96, z); hit.userData.noOutline = true; quietEntryBoard.add(hit);
+    quietClueTargets.set(clue.id, ctx.registerInteract(hit, {
+      id: `quiet-entry-clue-${clue.id}`, label: `Inspect ${clue.id.replace('-', ' ')} clue on the desk`, location: 'classroom', range: 4.2,
+      disabled: true, onUse: () => ctx.onQuietEntryClueTap?.(clue.id)
+    }));
+  }
+  ctx.setQuietEntryBoard = (visible, selected = []) => {
+    quietEntryBoard.visible = !!visible;
+    if (!visible) quietClueFeedback.clear();
+    for (const [id, target] of quietClueTargets) target.disabled = !visible;
+    for (const [id, pin] of quietCluePins) {
+      const chosen = selected.includes(id);
+      const feedback = quietClueFeedback.get(id);
+      pin.material.color.set(feedback === false ? 0xd45c55 : chosen || feedback === true ? 0x3f9a69 : 0xa88957);
+      pin.material.emissive?.set(feedback === false ? 0x5a1d1b : chosen || feedback === true ? 0x174d31 : 0x000000);
+      pin.scale.setScalar(feedback !== undefined || chosen ? 1.45 : 1);
+    }
+  };
+  ctx.setQuietEntryFeedback = (id, correct) => {
+    const pin = quietCluePins.get(id);
+    if (!pin) return;
+    quietClueFeedback.set(id, !!correct);
+    pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    pin.material.emissive?.set(correct ? 0x174d31 : 0x5a1d1b);
+    pin.scale.setScalar(1.45);
+  };
+
   // Small shelf, books and a framed school poster give the walls the same authored detail density.
   addBox('classroom-bookcase-back', 0.76, 0.98, 0.07, paleOakMid, 1.75, 1.30, -1.22);
   for (const x of [1.31, 2.13]) addBox(`classroom-bookcase-side-${x}`, 0.07, 1.02, 0.33, paleOakMid, x, 1.30, -1.06);

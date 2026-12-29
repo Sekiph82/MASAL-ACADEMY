@@ -180,6 +180,7 @@ export function installLearning(ctx, academy) {
   const meaningCompareClues = new Set();
   const responsibilityEvidenceClues = new Set();
   const reflectionEvidenceClues = new Set();
+  const quietEntryEvidenceClues = new Set();
   ctx.onMeaningClueTap = (clue) => {
     const stage = academy.api.state().stage;
     const action = stage === 'listening-meaning-classify-flag'
@@ -239,6 +240,29 @@ export function installLearning(ctx, academy) {
         }
       }
     }
+  };
+  ctx.onQuietEntryClueTap = (clue) => {
+    if (academy.api.state().stage !== 'quiet-entry-evidence') return;
+    const wrongAction = clue === 'assembly-time' ? 'quiet-entry-assembly-time-only'
+      : clue === 'flag' ? 'quiet-entry-flag-colour-only' : null;
+    if (wrongAction) {
+      quietEntryEvidenceClues.clear();
+      ctx.setQuietEntryBoard?.(true, []);
+      academy.api.step(wrongAction);
+      ctx.setQuietEntryFeedback?.(clue, false);
+      return;
+    }
+    quietEntryEvidenceClues.add(clue);
+    ctx.setQuietEntryFeedback?.(clue, true);
+    if (quietEntryEvidenceClues.has('quiet-entry') && quietEntryEvidenceClues.has('class-list')) {
+      quietEntryEvidenceClues.clear();
+      academy.api.step('identify-quiet-entry-announcement-clue');
+      return;
+    }
+    ctx.setQuietEntryBoard?.(true, [...quietEntryEvidenceClues]);
+    prompt.textContent = clue === 'quiet-entry'
+      ? 'Sessiz giriş yönergesini buldun. Şimdi konuşmacının sınıf listesini kontrol etme yönergesini de işaretle.'
+      : 'Sınıf listesi yönergesini buldun. Şimdi sessiz giriş davranışını gösteren kartı da seç.';
   };
   ctx.onTopicDispatchTap = (topic) => {
     const stage = academy.api.state().stage;
@@ -484,7 +508,7 @@ export function installLearning(ctx, academy) {
       useControl?.removeAttribute('data-ga-prompt');
       if (useControl) useControl.setAttribute('aria-label', 'Use nearby object');
     }
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('quiet-entry-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
@@ -502,6 +526,8 @@ export function installLearning(ctx, academy) {
     if (state.stage !== 'reflection-evidence') reflectionEvidenceClues.clear();
     ctx.setClassLeaderBoard?.(leaderStage || reflectionStage, state.stage);
     ctx.setClassLeaderReady?.(['leader-complete', 'reflection-evidence', 'reflection-complete'].includes(state.stage));
+    if (state.stage !== 'quiet-entry-evidence') quietEntryEvidenceClues.clear();
+    ctx.setQuietEntryBoard?.(state.stage === 'quiet-entry-evidence', [...quietEntryEvidenceClues]);
     if (state.stage.endsWith('-ready')) { workbenchFamily = ''; workbenchParts = []; }
     const workbenchType = state.stage === 'complete' && workbenchParts.length ? 'Kanıt panon'
       : /^(grammar)-/.test(state.stage) ? 'Cümle atölyesi'
@@ -986,7 +1012,7 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'quiet-entry-evidence') {
       showModel('<span class="lesson-model-icon">İPUCU</span><span>“Please enter quietly” giriş davranışını; “check the class list” sıradaki işi gösterir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Renk veya saat ayrıntısı sessiz giriş davranışını açıklamaz. Eylem bildiren iki yönergeyi bul.' : 'Hangi iki duyulan yönerge sessiz giriş kararını ve sıradaki işi açıklar?';
+      prompt.textContent = state.listeningMistakes ? 'Renk veya saat ayrıntısı sessiz giriş davranışını açıklamaz. Masadaki iki yönerge kartını karşılaştır.' : 'Masa üstündeki iki yönerge kanıtını bul: sessiz giriş ve sınıf listesini kontrol etme.';
       addAction('Please enter quietly + check the class list', 'identify-quiet-entry-announcement-clue');
       addAction('Assembly main hall + morning greeting', 'quiet-entry-assembly-time-only');
       addAction('Flag colour + class banner', 'quiet-entry-flag-colour-only');
