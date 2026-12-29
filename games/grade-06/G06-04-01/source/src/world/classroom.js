@@ -56,13 +56,14 @@ export function buildClassroom(ctx) {
   // Three pinned classroom cue cards, layered like the bedroom's framed wall art.
   const cardXs = [-0.77, 0, 0.77];
   const cardMats = [softBlue, coral, mint];
+  const genericBoardCardDecorations = [];
   cardXs.forEach((x, i) => {
-    addBox(`board-card-shadow-${i}`, 0.60, 0.38, 0.028, paleOakMid, x, 1.58, -1.951);
-    addBox(`board-card-${i}`, 0.55, 0.34, 0.018, cardMats[i], x, 1.58, -1.929);
-    addBox(`board-card-line-a-${i}`, 0.30, 0.022, 0.012, paper, x, 1.64, -1.915, root, 0.006);
-    addBox(`board-card-line-b-${i}`, 0.23, 0.018, 0.012, paper, x, 1.55, -1.915, root, 0.006);
+    genericBoardCardDecorations.push(addBox(`board-card-shadow-${i}`, 0.60, 0.38, 0.028, paleOakMid, x, 1.58, -1.951));
+    genericBoardCardDecorations.push(addBox(`board-card-${i}`, 0.55, 0.34, 0.018, cardMats[i], x, 1.58, -1.929));
+    genericBoardCardDecorations.push(addBox(`board-card-line-a-${i}`, 0.30, 0.022, 0.012, paper, x, 1.64, -1.915, root, 0.006));
+    genericBoardCardDecorations.push(addBox(`board-card-line-b-${i}`, 0.23, 0.018, 0.012, paper, x, 1.55, -1.915, root, 0.006));
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), M.brass);
-    pin.position.set(x, 1.73, -1.906); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
+    pin.position.set(x, 1.73, -1.906); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); root.add(pin); genericBoardCardDecorations.push(pin);
   });
 
   // The board doubles as a school-intercom dispatch station: topic answers route into
@@ -578,6 +579,7 @@ export function buildClassroom(ctx) {
   const permissionRequestSigns = new Map();
   const permissionRequestFeedback = new Map();
   let permissionRequestStage = '';
+  let statementIntonationVisible = false;
   const pairIcon = new THREE.Group(); pairIcon.name = 'permission-request-pair-icon'; pairIcon.position.x = -0.77; root.add(pairIcon);
   for (const x of [-0.07, 0.07]) {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), M.offWhite);
@@ -637,6 +639,7 @@ export function buildClassroom(ctx) {
     if (!visible) permissionRequestFeedback.clear();
     permissionRequestStage = stage;
     // The same wall board changes its symbols for this classroom scenario.
+    genericBoardCardDecorations.forEach((part) => { part.visible = !visible && !statementIntonationVisible; });
     assemblyPole.visible = !visible; assemblyFlag.visible = !visible;
     topicBooks.forEach((book) => { book.visible = !visible; });
     topicRoutePins.forEach((pin) => { pin.visible = !visible; });
@@ -664,6 +667,82 @@ export function buildClassroom(ctx) {
     permissionRequestSigns.get(id).visible = true;
     permissionRequestSigns.get(id).children.forEach((part) => part.material.color.set(correct ? 0x315348 : 0x8f322c));
     pin.scale.setScalar(1.35);
+  };
+
+  // L014 makes intonation and meaning choices tangible on the same classroom board.
+  const statementChoiceTargets = new Map();
+  const statementChoiceFeedback = new Map();
+  const statementChoicePins = new Map();
+  const statementChoiceMarks = new Map();
+  const statementChoiceRoot = new THREE.Group(); statementChoiceRoot.name = 'positive-statement-board-choices'; root.add(statementChoiceRoot);
+  const statementChoices = [
+    { id: 'falling-contour', x: -0.48, stage: 'statement-intonation-contour', action: 'choose-falling-positive-statement-contour', points: [[-0.16, 1.52], [-0.05, 1.57], [0.06, 1.62], [0.16, 1.67]], kind: 'contour' },
+    { id: 'rising-contour', x: 0.48, stage: 'statement-intonation-contour', action: 'choose-rising-question-contour', points: [[-0.16, 1.67], [-0.05, 1.62], [0.06, 1.57], [0.16, 1.52]], kind: 'contour' },
+    { id: 'classroom-rule', x: -0.70, stage: 'statement-intonation-match', action: 'match-positive-statement-to-classroom-rule', kind: 'rule' },
+    { id: 'classroom-question', x: 0, stage: 'statement-intonation-match', action: 'match-rising-classroom-question', kind: 'question' },
+    { id: 'permission-question', x: 0.70, stage: 'statement-intonation-match', action: 'match-permission-question', kind: 'permission' },
+  ];
+  for (const choice of statementChoices) {
+    const card = new THREE.Group(); card.name = `positive-statement-choice-${choice.id}`; card.position.x = choice.x; statementChoiceRoot.add(card);
+    choice.card = card;
+    addBox(`positive-statement-choice-card-${choice.id}`, 0.58, 0.34, 0.025, paleOak, 0, 1.58, -1.908, card, 0.008);
+    if (choice.kind === 'contour') {
+      for (let i = 0; i < choice.points.length - 1; i++) {
+        const [x1, y1] = choice.points[i]; const [x2, y2] = choice.points[i + 1];
+        const dx = x2 - x1; const dy = y2 - y1; const length = Math.hypot(dx, dy);
+        const segment = addBox(`positive-statement-contour-${choice.id}-${i}`, length, 0.035, 0.018, i < 2 ? mint : coral, (x1 + x2) / 2, (y1 + y2) / 2, -1.875, card, 0.006);
+        segment.rotation.z = Math.atan2(dy, dx);
+      }
+    } else if (choice.kind === 'rule') {
+      addBox('positive-statement-rule-board', 0.18, 0.12, 0.025, mint, 0, 1.58, -1.875, card, 0.008);
+      addBox('positive-statement-rule-listener', 0.08, 0.08, 0.03, paper, 0, 1.59, -1.855, card, 0.005);
+    } else if (choice.kind === 'question') {
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), coral);
+      bubble.position.set(0, 1.59, -1.86); bubble.userData.noOutline = true; bubble.layers.set(1); card.add(bubble);
+      const mark = addBox('positive-statement-question-mark', 0.025, 0.10, 0.018, paper, 0, 1.59, -1.83, card, 0.005);
+      mark.rotation.z = 0.15;
+    } else {
+      const personA = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), mint);
+      const personB = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), paper);
+      personA.position.set(-0.06, 1.62, -1.86); personB.position.set(0.06, 1.62, -1.86);
+      personA.userData.noOutline = true; personB.userData.noOutline = true; personA.layers.set(1); personB.layers.set(1); card.add(personA, personB);
+    }
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.34), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+    hit.name = `positive-statement-world-${choice.id}-hit`; hit.position.set(choice.x, 1.58, -1.84); hit.userData.noOutline = true; root.add(hit);
+    statementChoiceTargets.set(choice.id, ctx.registerInteract(hit, { id: `positive-statement-world-${choice.id}`, label: `Choose the ${choice.id.replaceAll('-', ' ')} example`, location: 'classroom', range: 4.2, disabled: true, onUse: () => ctx.onStatementIntonationCardTap?.(choice.action) }));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), M.brass.clone()); pin.name = `positive-statement-feedback-${choice.id}`; pin.visible = false; pin.position.set(choice.x + 0.22, 1.78, -1.84); pin.userData.noOutline = true; pin.layers.set(1); root.add(pin); statementChoicePins.set(choice.id, pin);
+    const markGroup = new THREE.Group(); markGroup.visible = false; root.add(markGroup);
+    const a = addBox(`positive-statement-mark-a-${choice.id}`, 0.045, 0.012, 0.012, M.trimWarm, choice.x + 0.16, 1.72, -1.82, markGroup, 0.002); a.rotation.z = -0.62;
+    const b = addBox(`positive-statement-mark-b-${choice.id}`, 0.075, 0.012, 0.012, M.trimWarm, choice.x + 0.21, 1.74, -1.82, markGroup, 0.002); b.rotation.z = 0.62;
+    statementChoiceMarks.set(choice.id, markGroup);
+  }
+  ctx.setStatementIntonationStage = (stage) => {
+    const contour = stage === 'statement-intonation-contour';
+    const match = stage === 'statement-intonation-match';
+    const visible = contour || match;
+    statementIntonationVisible = visible;
+    if (!visible || (contour && permissionRequestStage === 'statement-intonation-match')) statementChoiceFeedback.clear();
+    statementChoiceRoot.visible = visible;
+    genericBoardCardDecorations.forEach((part) => { part.visible = !visible && permissionRequestStage !== 'permission-request-choose' && permissionRequestStage !== 'permission-request-complete'; });
+    assemblyPole.visible = !visible && permissionRequestStage !== 'permission-request-choose' && permissionRequestStage !== 'permission-request-complete';
+    assemblyFlag.visible = assemblyPole.visible;
+    topicBooks.forEach((book) => { book.visible = assemblyPole.visible; });
+    topicRoutePins.forEach((pin) => { pin.visible = assemblyPole.visible; });
+    pairIcon.visible = false; routineIcon.visible = false; permissionPairReady.visible = false;
+    for (const choice of statementChoices) {
+      const active = visible && ((contour && choice.stage === 'statement-intonation-contour') || (match && choice.stage === 'statement-intonation-match'));
+      choice.card.visible = active;
+      const target = statementChoiceTargets.get(choice.id); target.disabled = !active;
+      const feedback = statementChoiceFeedback.get(choice.id); const pin = statementChoicePins.get(choice.id); const mark = statementChoiceMarks.get(choice.id);
+      pin.visible = active && feedback !== undefined; pin.material.color.set(feedback === false ? 0xd45c55 : 0x3f9a69);
+      mark.visible = active && feedback !== undefined; mark.children.forEach((part) => part.material.color.set(feedback === false ? 0x8f322c : 0x315348));
+    }
+  };
+  ctx.setStatementIntonationFeedback = (id, correct) => {
+    const choice = statementChoices.find((row) => row.action === id); if (!choice) return;
+    statementChoiceFeedback.set(choice.id, !!correct);
+    const pin = statementChoicePins.get(choice.id); pin.visible = true; pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    const mark = statementChoiceMarks.get(choice.id); mark.visible = true; mark.children.forEach((part) => part.material.color.set(correct ? 0x315348 : 0x8f322c));
   };
 
   // L011 turns the heard quiet-entry and class-list instructions into a

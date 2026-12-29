@@ -40,7 +40,7 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.curriculumNote).toMatch(/L014.*positive-statement intonation.*without speaking/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L015'))?.phase).toBe('independent');
     expect(manifest.errorToLevel.E_ENG_6_1_P1_3).toBe('G06-04-01-L015');
-    expect(manifest.curriculumNote).toMatch(/L015.*positive-statement intonation.*without speaking/s);
+    expect(manifest.curriculumNote).toContain('L015 independently transfers ENG.6.1.P1.a/c listening recognition to a new class-responsibility context by reconstructing a heard sentence and choosing its falling contour without speaking');
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L016'))?.phase).toBe('model');
     expect(manifest.errorToLevel.E_ENG_6_1_R1_1).toBe('G06-04-01-L016');
     expect(manifest.curriculumNote).toMatch(/L016.*ENG\.6\.1\.R1\.a-b.*awards no independent mastery/s);

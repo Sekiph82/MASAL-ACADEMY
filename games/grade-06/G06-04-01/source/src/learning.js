@@ -308,6 +308,16 @@ export function installLearning(ctx, academy) {
     academy.api.step(action);
     ctx.setPermissionRequestFeedback?.(permissionRequestWorldIdByAction.get(action), action === 'identify-polite-pair-work-permission-request');
   };
+  const statementIntonationActions = new Set([
+    'choose-falling-positive-statement-contour', 'choose-rising-question-contour',
+    'match-positive-statement-to-classroom-rule', 'match-rising-classroom-question', 'match-permission-question',
+  ]);
+  ctx.onStatementIntonationCardTap = (action) => {
+    if (!statementIntonationActions.has(action)) return;
+    const stage = academy.api.state().stage;
+    if (stage !== 'statement-intonation-contour' && stage !== 'statement-intonation-match') return;
+    academy.api.step(action);
+  };
   ctx.onTopicDispatchTap = (topic) => {
     const stage = academy.api.state().stage;
     const actionByTopic = stage === 'match-event'
@@ -411,6 +421,7 @@ export function installLearning(ctx, academy) {
       const beforeStage = academy.api.state().stage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
       else if (permissionRequestWorldIdByAction.has(id)) ctx.onPermissionRequestCardTap?.(id);
+      else if (statementIntonationActions.has(id)) ctx.onStatementIntonationCardTap?.(id);
       else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
@@ -560,6 +571,7 @@ export function installLearning(ctx, academy) {
     const openingEventBoard = ['match-event', 'match-evidence', 'complete'].includes(state.stage);
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent || openingEventBoard ? 'classroom' : 'home');
     ctx.setPermissionRequestStage?.(state.stage);
+    ctx.setStatementIntonationStage?.(state.stage);
     ctx.setTopicDispatchReady?.(state.stage === 'match-event' || state.stage === 'listening-topic-answer');
     ctx.setListeningDetailStage?.(state.stage);
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));

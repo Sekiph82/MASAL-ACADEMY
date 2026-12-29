@@ -1945,10 +1945,12 @@ export function installAcademy({
     if (id === ACTION.STATEMENT_INTONATION_FALLING || id === 'choose-rising-question-contour') {
       const correct = id === ACTION.STATEMENT_INTONATION_FALLING;
       bridge.emit('attempt', { levelId: STATEMENT_INTONATION_LEVEL_ID, taskId: STATEMENT_INTONATION_TASK_ID, stepId: 'identify-positive-statement-falling-contour', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_2', hintLevel: 0, response: id });
+      globalThis.__ctx?.setStatementIntonationFeedback?.(id, correct);
     }
     if (id === ACTION.STATEMENT_INTONATION_MATCH || id === 'match-rising-classroom-question' || id === 'match-permission-question') {
       const correct = id === ACTION.STATEMENT_INTONATION_MATCH;
       bridge.emit('attempt', { levelId: STATEMENT_INTONATION_LEVEL_ID, taskId: STATEMENT_INTONATION_TASK_ID, stepId: 'match-heard-statement-to-classroom-rule', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_2', hintLevel: 0, response: id });
+      globalThis.__ctx?.setStatementIntonationFeedback?.(id, correct);
       if (correct) bridge.emit('level_completed', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_DUTY_SENTENCE) bridge.emit('level_started', { levelId: DUTY_SENTENCE_LEVEL_ID, phase: 'independent' });
