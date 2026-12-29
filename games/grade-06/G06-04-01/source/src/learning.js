@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1458,6 +1458,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-model-transfer-complete') {
       showModel('<span class="lesson-model-icon">YENİ KART AKTARIMI</span><span>Amaç: tören buluşmasına hazırlanmak. Sıra: selamlama, buluşma bilgisi, getirilecek bayrak. Yer/saat: main gate, 8:30. Üç karar ilk denemede doğruysa bağımsız model okuma puanı verilir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız model okuma puanı verilmedi.' : 'Yeni kartı ilk denemede doğru çözdün.';
+      addAction('Plan the content of a helper message', 'start-model-content-outline');
+      return;
+    }
+    if (state.stage === 'writing-content-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Assembly helper source card"><strong>SOURCE · ASSEMBLY HELPERS</strong><div class="notice-scan-lines"><span>WHO <b>Class 6 helpers</b></span><span>WHEN / WHERE <b>8:30 · main gate</b></span><span>BRING <b>A flag</b></span><span>UNRELATED <b>Lunch menu</b></span></div></div><span>Mesajı planlamadan önce kaynak kartından amaca uygun bilgileri bul.</span>');
+      prompt.textContent = 'Örnek bilgi kartını incele.';
+      addAction('Inspect the assembly helper source', 'inspect-assembly-source-card');
+      return;
+    }
+    if (state.stage === 'writing-content-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Assembly helper planning purpose"><strong>PLAN · PURPOSE</strong><div class="notice-scan-lines"><span>READERS <b>Class 6 helpers</b></span><span>EVENT <b>Assembly setup</b></span><span>SOURCE <b>Meet at 8:30</b></span></div></div><span>Mesaj, kaynak kartındaki ekibi ve etkinliği dikkate almalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kart yardım ekibini tören hazırlığı için buluşturuyor; öğle yemeğine davet etmiyor.' : 'Mesaj hangi amaçla hazırlanmalı?';
+      addAction('Coordinate the helper meeting', 'choose-coordinate-helper-meeting-purpose'); addAction('Invite everyone to lunch', 'choose-lunch-invite-as-purpose');
+      return;
+    }
+    if (state.stage === 'writing-content-meeting') {
+      showModel('<div class="school-notice-preview" aria-label="Assembly source facts for outline"><strong>PLAN · MEETING FACTS</strong><div class="notice-scan-lines"><span>TIME <b>8:30</b></span><span>PLACE <b>Main gate</b></span><span>OTHER PLACE <b>Library</b></span></div></div><span>Amaca yarayan buluşma yerini ve saatini taslak bilgi alanına aktar.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kaynakta 8:30 ve main gate yazıyor; library bilgisi yok.' : 'Buluşma için hangi yer ve saat bilgileri kaynakta var?';
+      addAction('8:30 at the main gate', 'choose-main-gate-and-830-outline-facts'); addAction('After school at the library', 'choose-library-and-after-school-outline-facts');
+      return;
+    }
+    if (state.stage === 'writing-content-material') {
+      showModel('<div class="school-notice-preview" aria-label="Assembly message material detail"><strong>PLAN · WHAT TO BRING</strong><div class="notice-scan-lines"><span>EVENT <b>Assembly setup</b></span><span>SOURCE DETAIL <b>Bring a flag</b></span><span>UNRELATED <b>Snack</b></span></div></div><span>Son olarak, kaynağın gerçekten söylediği malzeme bilgisini taslağa ekle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kaynak kartı bring a flag diyor; atıştırmalık söylemiyor.' : 'Taslakta hangi malzeme ayrıntısı bulunmalı?';
+      addAction('Bring a flag', 'choose-flag-material-for-outline'); addAction('Bring a snack', 'choose-snack-material-for-outline');
+      return;
+    }
+    if (state.stage === 'writing-content-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Planned helper message outline"><strong>MESSAGE OUTLINE</strong><div class="notice-scan-lines"><span>PURPOSE <b>Coordinate helpers</b></span><span>WHEN / WHERE <b>8:30 · main gate</b></span><span>BRING <b>A flag</b></span></div></div><span>Kaynak bilgilerini amaç, buluşma ve getirilecek eşya başlıklarında düzenledin. Bu model aşaması bağımsız yazma puanı vermez.</span>');
+      prompt.textContent = 'Üç kaynak ayrıntısıyla mesaj taslağını planladın.';
       return;
     }
 

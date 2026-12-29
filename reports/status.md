@@ -560,3 +560,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 39 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; a three-error corrected route and a clean first-try route both completed; 0 JS errors. Not physical Android or human/student evidence. L039 screenshots inspected; 39 pairs recorded, visual consistency gap and human G6 acceptance open.
 - Latest pushed commit before L039: 5b916ad. L039 local, no deployment. Next planned level: L040.
+
+
+# 2026-12-29 — My Daily Adventure L040
+
+- Added L040 as an ENG.6.1.W3.a model content-planning task. The learner uses a fictional assembly-helper source card to build a three-part outline: coordinate the helper meeting, 8:30 at the main gate, bring a flag. Corrections point back to source facts; model phase awards no independent mastery or finished-writing evidence.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 40 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; three corrections, reached outline completion, zero JS errors. Not physical Android or teacher/student evidence. L040 screenshots inspected; 40 pairs recorded; visual consistency gap and human G6 review remain open.
+- Latest pushed commit before L040: 646cf4a. L040 local, no deployment. Next planned level: L041.
