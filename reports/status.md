@@ -528,3 +528,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 35 implemented / 0 accepted; conservative semantic candidate rows 159; 20 MEB slots / 0 rights verified).
 - PASS: Chromium touch-emulation QA at 1400×876, two corrected choices, intended responsibility/detail reached, 0 JS errors. Not SM-X810, teacher, or student evidence. L035 opening/active screenshots inspected; 35 screenshot pairs recorded. Visual consistency gap and human G6 acceptance remain open.
 - L035 pushed in commit 57dabae; no deployment. Next planned level: L036.
+
+
+# 2026-12-29 — My Daily Adventure L036
+
+- Added L036 as independent ENG.6.1.W1.b preparation in a new class-leader assembly setup context. Learners identify classmates as readers, flag setup as purpose, and the hall/before-assembly detail. All three first-try choices are required for 3 planning points; a corrected route receives zero. The task does not assess a complete written text.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 36 implemented / 0 accepted; conservative semantic candidate rows 159; 20 MEB slots / 0 rights verified).
+- PASS: Chromium touch-emulation QA at 1400×876; three wrong choices on a correction route then successful completion with zero planning credit; clean first-try route completes with 3 planning points; zero JS errors. Not SM-X810, teacher or student evidence. L036 opening/active captures visually inspected; 36 pairs recorded, with the overall visual consistency gap and human G6 review still open.
+- Latest pushed commit before L036: 923aed1. L036 local, no deployment. Next planned level: L037.

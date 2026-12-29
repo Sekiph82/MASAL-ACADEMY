@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1338,6 +1338,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-duty-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ NOT PLANI</span><span>“Yeni sınıf arkadaşına sınıfı göster; sınıf numarasını belirt.” Bilgiyi okuyucu ihtiyacına bağladın. Bu rehberli planlama, bağımsız yazma kanıtı değildir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltmeli rehberli görev bağımsız ustalık sayılmaz.' : 'İki not ayrıntısını da bağlama uygun seçtin.';
+      addAction('Plan a new class leader message independently', 'start-independent-class-leader-plan');
+      return;
+    }
+    if (state.stage === 'writing-transfer-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Class leader message planning task"><strong>NEW EVENT · PLAN A MESSAGE</strong><div class="notice-scan-lines"><span>EVENT <b>Assembly setup</b></span><span>ROLE <b>Class leader</b></span><span>CLUE <b>Flags before assembly</b></span></div></div><span>Yeni bir okul olayı için mesaj planla. İpucunu kullan; okur, amaç ve gerekli ayrıntıyı sırayla seç.</span>');
+      prompt.textContent = 'Gizli ipucu olmadan yeni sınıf lideri mesajını planla.';
+      addAction('Inspect the new assembly setup context', 'inspect-class-leader-message-context');
+      return;
+    }
+    if (state.stage === 'writing-transfer-audience') {
+      showModel('<div class="school-notice-preview" aria-label="Independent message audience choices"><strong>ASSEMBLY SETUP</strong><div class="notice-scan-lines"><span>WHO <b>Will place the flags?</b></span><span>ROLE <b>Class leader coordinates classmates</b></span></div></div><span>Bağlamdan mesajı kimin okuyacağını çıkar.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Görev sınıf arkadaşlarının bayrak hazırlığı; ebeveynler bu duyurunun okuru değil.' : 'Bu sınıf lideri mesajını kim okumalı?';
+      addAction('Classmates', 'choose-classmates-as-readers'); addAction('Parents', 'choose-parents-as-readers');
+      return;
+    }
+    if (state.stage === 'writing-transfer-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Independent message purpose choices"><strong>READER · CLASSMATES</strong><div class="notice-scan-lines"><span>EVENT <b>Assembly setup</b></span><span>CLUE <b>Flags before assembly</b></span></div></div><span>Mesajın amacı, sınıf arkadaşlarının bu okul etkinliğine hazırlanmasına yardım etmek olmalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu bayrak hazırlığı; öğle yemeği seçimi etkinlikle ilgili değil.' : 'Sınıf lideri hangi işi duyurmalı?';
+      addAction('Set up the flags', 'choose-flag-setup-purpose'); addAction('Choose the lunch menu', 'choose-lunch-purpose-for-leader-note');
+      return;
+    }
+    if (state.stage === 'writing-transfer-detail') {
+      showModel('<div class="school-notice-preview" aria-label="Independent message detail choices"><strong>MESSAGE DETAIL</strong><div class="notice-scan-lines"><span>WORK <b>Set up flags</b></span><span>PLACE <b>Assembly hall</b></span><span>TIME <b>Before assembly</b></span></div></div><span>Bağımsız planın son adımında işi yapılabilir kılan yer ve zamanı seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayraklar tören salonunda, tören başlamadan önce hazırlanır.' : 'Hangi yer ve zaman ayrıntısı işe yarar?';
+      addAction('Assembly hall before assembly', 'choose-hall-and-before-assembly-detail'); addAction('Canteen at lunch', 'choose-canteen-detail');
+      return;
+    }
+    if (state.stage === 'writing-transfer-complete') {
+      showModel('<span class="lesson-model-icon">BAĞIMSIZ MESAJ PLANI</span><span>Okur: classmates · Amaç: set up the flags · Ayrıntı: assembly hall before assembly. Üç adımı da ilk denemede doğru tamamladıysan bağımsız planlama puanı verilir; bu yine de tam yazılı metin üretimini ölçmez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız planlama puanı verilmedi.' : 'Üç plan kararını da ilk denemede doğru verdin.';
       return;
     }
 

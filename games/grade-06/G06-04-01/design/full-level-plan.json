@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 35,
+  "implemented_primary_level_count": 36,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1156,16 +1156,16 @@
     },
     {
       "level_id": "G06-04-01-L036",
-      "section": "School Life / Yazma / Independent new context / class leader",
+      "section": "School Life / Writing / Independent new context / class leader assembly message",
       "official_outcome_code": "ENG.6.1.W1.",
       "process_component": [
         "ENG.6.1.W1.b"
       ],
-      "knowledge": "Yazma görevine hazırlanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "prepare for a writing task: use class leader evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a class leader evidence path in school entry, corridors, assembly area and celebration board; task focus: class leader; recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen class leader situation in another part of the school day; recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the learner completes the prepare for a writing task action, uses the class leader clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "knowledge": "Before writing, independently identify a School Life message reader, purpose and relevant supporting detail.",
+      "skill": "Transfer writing-task preparation to a new class-leader assembly setup message without hints.",
+      "game_mechanic": "In an unseen assembly setup context, independently plan a short class leader message by choosing its reader, purpose and actionable time/place detail.",
+      "student_action": "Use the flags-before-assembly clue to identify classmates as readers, select flag setup as the message purpose, and choose the assembly hall before-assembly detail.",
+      "correct_answer_or_rubric": "All three decisions must be correct on first attempt: classmates; set up the flags; assembly hall before assembly. Any correction prevents independent planning credit. The task assesses planning choices, not complete written-text production.",
       "error_code": "E_ENG_6_1_W1_3",
       "remediation_level_id": "G06-04-01-L036-R",
       "remediation": {
@@ -1175,12 +1175,12 @@
         "repair_action": "Show a new contrasting class leader clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L036.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new class leader situation in a different school life location; use new evidence to recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later unseen school notice must require planning and composing a different message for a new reader and purpose; this task independently plans only.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yazma görevine hazırlanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-12",
-      "design_signature": "ENG.6.1.W1.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|W1",
+      "design_signature": "ENG.6.1.W1.b|independent_transfer|class leader assembly setup notice|select reader purpose actionable time and place detail",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
