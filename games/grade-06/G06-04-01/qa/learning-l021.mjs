@@ -1,0 +1,36 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+const require = createRequire(new URL('../source/package.json', import.meta.url));
+const puppeteer = require('puppeteer-core');
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1400, height: 876, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4193/?q=low', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__APP_READY__, { timeout: 30000 });
+  await (await page.$('[data-action="start"]')).tap();
+  await page.waitForFunction(() => window.__ctx.game.state.started && !window.__ctx.game.ui.introOpen);
+  const restored = await page.evaluate(() => window.__GA__.restore({ ...window.__GA__.snapshot(), stage: 'reading-scan-guided-complete', turn: 1400, announcementPlayed: true, announcementHeard: true, listeningMistakes: 0 }));
+  assert.equal(restored, true);
+  await (await page.$('[data-ga-action="start-independent-assembly-detail-read"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-detail-ready' && window.__ctx.lessonLocation === 'classroom');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L021-opening-1400x876.png') });
+  await (await page.$('[data-ga-action="inspect-national-day-helper-notice"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-detail-duty');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L021-active-1400x876.png') });
+  await (await page.$('[data-ga-action="choose-library-book-duty"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  await (await page.$('[data-ga-action="choose-class-leaders-place-flags-duty"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-detail-time-place');
+  await (await page.$('[data-ga-action="choose-830-library-details"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  await (await page.$('[data-ga-action="choose-830-room-6-details"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-detail-complete');
+  const completion = await page.evaluate(() => window.__GA__.state());
+  assert.equal(completion.listeningMistakes, 2);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ pass: true, level: 'G06-04-01-L021', route: 'guided R2.b scan → independent R2.c detail reading', correctedChoices: 2, independentCredit: 0, device: 'Chromium touch emulation; not physical Android', errors }));
+} finally { await browser.close(); }

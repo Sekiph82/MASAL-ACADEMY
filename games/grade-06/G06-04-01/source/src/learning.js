@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -952,6 +952,34 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-scan-guided-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ TARAMA</span><span>“Enter quietly” ACTION satırını ve “Classroom door” PLACE satırını buldun. Bu kısa, etiketli duyuru alıştırması bağımsız ustalık sayılmaz.</span>');
       prompt.textContent = 'Bir sonraki seviyede rol, eylem ve yer bilgilerini yeni bir metinde kendin bulacaksın.';
+      addAction('Read a new assembly notice on your own', 'start-independent-assembly-detail-read');
+      return;
+    }
+    if (state.stage === 'reading-detail-ready') {
+      showModel('<div class="school-notice-preview" aria-label="National day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Yeni ve bağımsız görev. Duyuruyu sessizce dikkatle oku; bir görev ile onu destekleyen zaman ve yeri metinden bul.</span>');
+      prompt.textContent = 'Duyuruyu dikkatle oku. İlk olarak yardımcıların görevini seç.';
+      addAction('Open the national-day notice', 'inspect-national-day-helper-notice');
+      return;
+    }
+    if (state.stage === 'reading-detail-duty') {
+      showModel('<div class="school-notice-preview" aria-label="National day helpers: Class leaders place flags at 8:30 in Room 6"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>İpucu yok. Metni dikkatle oku ve sınıf liderlerinin ne yapacağını bul.</span>');
+      prompt.textContent = 'Sınıf liderleri duyuruda hangi işi yapacak?';
+      addAction('Class leaders place flags', 'choose-class-leaders-place-flags-duty');
+      addAction('Return books to the library', 'choose-library-book-duty');
+      addAction('Serve lunch to students', 'choose-lunch-service-duty');
+      return;
+    }
+    if (state.stage === 'reading-detail-time-place') {
+      showModel('<div class="school-notice-preview" aria-label="National day helpers: Class leaders place flags at 8:30 in Room 6"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Aynı duyuruda şimdi zaman ve yer ayrıntısını bul; önceki adımın cevabı ipucu değildir.</span>');
+      prompt.textContent = 'Sınıf liderleri ne zaman ve nerede buluşacak?';
+      addAction('At 8:30 in Room 6', 'choose-830-room-6-details');
+      addAction('At 9:00 in the school hall', 'choose-900-school-hall-details');
+      addAction('At 8:30 in the library', 'choose-830-library-details');
+      return;
+    }
+    if (state.stage === 'reading-detail-complete') {
+      showModel('<span class="lesson-model-icon">BAĞIMSIZ AYRINTI OKUMA</span><span>Duyurudaki görev, zaman ve yer ayrıntılarını buldun.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen cevaplar bu denemede bağımsız ustalık puanı vermez.' : 'İki kararı da ilk denemede, yardım almadan verdin.';
       return;
     }
 
