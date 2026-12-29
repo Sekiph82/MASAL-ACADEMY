@@ -137,8 +137,10 @@ export function buildClassroom(ctx) {
     const context = canvas.getContext('2d');
     context.fillStyle = background; context.fillRect(0, 0, canvas.width, canvas.height);
     context.strokeStyle = '#8a6946'; context.lineWidth = 10; context.strokeRect(5, 5, 502, 182);
-    context.fillStyle = '#23344d'; context.font = '700 56px Quicksand, Arial, sans-serif';
-    context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText(label, 256, 98, 470);
+    context.fillStyle = '#23344d'; context.font = `700 ${label.includes('\n') ? 60 : 58}px Quicksand, Arial, sans-serif`;
+    context.textAlign = 'center'; context.textBaseline = 'middle';
+    const lines = label.split('\n');
+    lines.forEach((line, index) => context.fillText(line, 256, lines.length === 1 ? 98 : 60 + index * 72, 470));
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     return new THREE.MeshStandardMaterial({ map, roughness: 0.78, metalness: 0 });
@@ -147,11 +149,21 @@ export function buildClassroom(ctx) {
   slotTime.position.set(-0.48, 1.79, -1.788); slotTime.userData.noOutline = true; slotTime.layers.set(1); detailBoard.add(slotTime);
   const slotPlace = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.20), detailCardMaterial('WHERE · ?', '#dcebdd'));
   slotPlace.position.set(0.48, 1.79, -1.788); slotPlace.userData.noOutline = true; slotPlace.layers.set(1); detailBoard.add(slotPlace);
+  const slotItem = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.20), detailCardMaterial('BRING · ?', '#f0dfd4'));
+  slotItem.position.set(0.62, 1.79, -1.788); slotItem.userData.noOutline = true; slotItem.layers.set(1); slotItem.visible = false; detailBoard.add(slotItem);
+  const wideSlotGeometry = slotTime.geometry;
+  const transferSlotGeometry = slotItem.geometry;
   const detailSlotMaps = {
     timeBlank: slotTime.material.map,
     placeBlank: slotPlace.material.map,
-    timeNine: detailCardMaterial('9 o’clock', '#f4e3ad').map,
-    placeHall: detailCardMaterial('Main hall', '#bfe1c9').map
+    timeNine: detailCardMaterial('WHEN\n9 o’clock', '#f4e3ad').map,
+    placeHall: detailCardMaterial('WHERE\nMain hall', '#bfe1c9').map,
+    transferTimeBlank: detailCardMaterial('WHEN · ?', '#d9e9ee').map,
+    transferPlaceBlank: detailCardMaterial('WHERE · ?', '#dcebdd').map,
+    transferItemBlank: detailCardMaterial('BRING · ?', '#f0dfd4').map,
+    transferTimeTen: detailCardMaterial('WHEN\n10 a.m.', '#f4e3ad').map,
+    transferPlaceGarden: detailCardMaterial('WHERE\nGarden', '#bfe1c9').map,
+    transferItemBanner: detailCardMaterial('BRING\nBanner', '#ead0df').map
   };
   const detailOptions = { time: [], place: [] };
   const timeCards = [
@@ -182,15 +194,48 @@ export function buildClassroom(ctx) {
   });
   buildDetailCards('time', timeCards, '#e8ddc9');
   buildDetailCards('place', placeCards, '#d9e5dc');
+  const transferOptions = { time: [], place: [], item: [] };
+  const buildTransferCards = (kind, cards, color) => cards.forEach((data, index) => {
+    const x = [-0.62, 0, 0.62][index];
+    const card = addBox(`transfer-${kind}-${data.value}-card`, 0.55, 0.29, 0.028,
+      detailCardMaterial(data.label, color), x, 1.48, -1.786, detailBoard, 0.018);
+    const target = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.27), new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+    }));
+    target.position.set(x, 1.48, -1.765); target.userData.noOutline = true; detailBoard.add(target);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), M.brass.clone());
+    pin.position.set(x + 0.22, 1.60, -1.760); pin.userData.noOutline = true; pin.layers.set(1); detailBoard.add(pin);
+    const item = ctx.registerInteract(target, {
+      id: `transfer-${kind}-${data.value}`, label: `Place ${data.label} in the ${kind} slot`, location: 'classroom',
+      range: 4.2, disabled: true, onUse: () => ctx.onListeningTransferTap?.(kind, data.value)
+    });
+    transferOptions[kind].push({ data, card, item, pin, neutral: pin.material.color.clone() });
+  });
+  buildTransferCards('time', [
+    { value: '10', label: '10 in the morning' }, { value: '9', label: '9 in the morning' }, { value: '11', label: '11 in the morning' }
+  ], '#e8ddc9');
+  buildTransferCards('place', [
+    { value: 'garden', label: 'School garden' }, { value: 'hall', label: 'Main hall' }, { value: 'classroom', label: 'Classroom' }
+  ], '#d9e5dc');
+  buildTransferCards('item', [
+    { value: 'banner', label: 'Blue class banner' }, { value: 'notebook', label: 'Notebook' }, { value: 'lunch-tray', label: 'Lunch tray' }
+  ], '#e8d9e5');
   ctx.setListeningDetailStage = (stage) => {
     const isTime = stage === 'listening-details-time';
     const isPlace = stage === 'listening-details-place';
     const isComplete = stage === 'listening-details-complete';
-    detailBoard.visible = isTime || isPlace || isComplete;
+    const isTransferTime = stage === 'listening-transfer-time';
+    const isTransferPlace = stage === 'listening-transfer-place';
+    const isTransferItem = stage === 'listening-transfer-item';
+    const isTransferComplete = stage === 'listening-transfer-complete';
+    const isTransfer = isTransferTime || isTransferPlace || isTransferItem || isTransferComplete;
+    detailBoard.visible = isTime || isPlace || isComplete || isTransfer;
+    slotItem.visible = isTransfer;
     for (const [kind, rows] of Object.entries(detailOptions)) {
       const active = kind === 'time' ? isTime : isPlace;
       for (const row of rows) {
         row.card.visible = active;
+        row.pin.visible = active;
         row.item.disabled = !active;
       }
     }
@@ -201,11 +246,31 @@ export function buildClassroom(ctx) {
       slotTime.material.map = detailSlotMaps.timeNine;
       slotPlace.material.map = isComplete ? detailSlotMaps.placeHall : detailSlotMaps.placeBlank;
     }
+    for (const [kind, rows] of Object.entries(transferOptions)) {
+      const active = kind === 'time' ? isTransferTime : kind === 'place' ? isTransferPlace : isTransferItem;
+      for (const row of rows) {
+        row.card.visible = active;
+        row.pin.visible = active;
+        row.item.disabled = !active;
+      }
+    }
+    if (isTransfer) {
+      slotTime.position.x = -0.62; slotPlace.position.x = 0; slotItem.position.x = 0.62;
+      slotTime.geometry = transferSlotGeometry; slotPlace.geometry = transferSlotGeometry;
+      slotTime.material.map = isTransferPlace || isTransferItem || isTransferComplete ? detailSlotMaps.transferTimeTen : detailSlotMaps.transferTimeBlank;
+      slotPlace.material.map = isTransferItem || isTransferComplete ? detailSlotMaps.transferPlaceGarden : detailSlotMaps.transferPlaceBlank;
+      slotItem.material.map = isTransferComplete ? detailSlotMaps.transferItemBanner : detailSlotMaps.transferItemBlank;
+    } else {
+      slotTime.position.x = -0.48; slotPlace.position.x = 0.48;
+      slotTime.geometry = wideSlotGeometry; slotPlace.geometry = wideSlotGeometry;
+    }
     slotTime.material.needsUpdate = true;
     slotPlace.material.needsUpdate = true;
+    slotItem.material.needsUpdate = true;
   };
   ctx.setListeningDetailFeedback = (kind, value, correct) => {
-    const row = detailOptions[kind]?.find((entry) => entry.data.value === value);
+    const transferKind = kind.startsWith('transfer-') ? kind.slice('transfer-'.length) : null;
+    const row = (transferKind ? transferOptions[transferKind] : detailOptions[kind])?.find((entry) => entry.data.value === value);
     if (!row) return;
     row.pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
     row.pin.material.emissive?.set(correct ? 0x174d31 : 0x5a1d1b);
@@ -213,7 +278,7 @@ export function buildClassroom(ctx) {
     row.pin.userData.feedbackUntil = ctx.time + 0.7;
   };
   ctx.onFrame((_dt, time) => {
-    for (const rows of Object.values(detailOptions)) for (const row of rows) {
+    for (const rows of [...Object.values(detailOptions), ...Object.values(transferOptions)]) for (const row of rows) {
       if (!row.pin.userData.feedbackUntil) continue;
       if (time < row.pin.userData.feedbackUntil) row.pin.scale.setScalar(1.2 + Math.sin(time * 18) * 0.18);
       else {

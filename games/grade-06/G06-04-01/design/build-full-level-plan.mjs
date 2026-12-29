@@ -466,6 +466,10 @@ const listeningMechanicRevisions = new Map([
     game_mechanic: 'Replay the same complete original school announcement, then build the event plan on the 3D classroom board: place the heard time in the WHEN slot, then the heard location in the WHERE slot. Wrong tokens stay available for another try and explain the detail category; correct tokens remain in the visible plan. Accessible lesson-panel actions remain an equivalent fallback.',
     student_action: 'Replay the complete announcement and place the 9 o’clock time token in WHEN, then place Main hall in WHERE. No speaking or recording is required.',
   }],
+  ['G06-04-01-L006', {
+    game_mechanic: 'Listen independently to a new Republic Day announcement, then reconstruct its event plan on the 3D classroom board by placing the heard time in WHEN, location in WHERE and requested object in BRING. The scene keeps correct details visible as the learner builds the plan; a wrong token leaves that category open without exposing the answer. Accessible lesson-panel actions remain an equivalent fallback.',
+    student_action: 'Listen to the new announcement and independently place 10 in the morning, School garden and Blue class banner into the matching WHEN, WHERE and BRING slots. No speaking or recording is required.',
+  }],
 ]);
 for (const row of primaryLevels) {
   const revision = listeningMechanicRevisions.get(row.level_id);

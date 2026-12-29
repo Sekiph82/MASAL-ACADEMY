@@ -201,6 +201,21 @@ export function installLearning(ctx, academy) {
     const after = academy.api.state();
     ctx.setListeningDetailFeedback?.(kind, value, after.stage !== stage);
   };
+  ctx.onListeningTransferTap = (kind, value) => {
+    const stage = academy.api.state().stage;
+    const action = kind === 'time'
+      ? ({ '10': 'pick-transfer-time-ten', '9': 'pick-transfer-time-nine', '11': 'pick-transfer-time-eleven' })[value]
+      : kind === 'place'
+        ? ({ garden: 'pick-transfer-place-garden', hall: 'pick-transfer-place-main-hall', classroom: 'pick-transfer-place-classroom' })[value]
+        : kind === 'item'
+          ? ({ banner: 'pick-transfer-item-banner', notebook: 'pick-transfer-item-notebook', 'lunch-tray': 'pick-transfer-item-lunch-tray' })[value]
+          : null;
+    const expectedStage = `listening-transfer-${kind}`;
+    if (!action || stage !== expectedStage) return;
+    academy.api.step(action);
+    const after = academy.api.state();
+    ctx.setListeningDetailFeedback?.(`transfer-${kind}`, value, after.stage !== stage);
+  };
   const audioToggle = document.createElement('button');
   audioToggle.type = 'button';
   audioToggle.className = 'lesson-audio-toggle';

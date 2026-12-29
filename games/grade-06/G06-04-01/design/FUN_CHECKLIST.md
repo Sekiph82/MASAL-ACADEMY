@@ -11,7 +11,7 @@ Evidence status: ongoing producer review plus a focused independent quality-audi
 | Does replay offer a new situation while preserving the rule? | Not evidenced game-wide | Current plan includes new contexts, but replay variety needs implementation and representative play evidence. |
 | Would a 12-year-old want to replay? | Unknown | No student pilot exists. Do not infer replay appeal from animation or automated tests. |
 | Can random tapping earn mastery? | Not fully proven game-wide | L004 gates its answer until the announcement is marked heard; run seeded random-input coverage over the whole current game. |
-| Does the 3D world actively teach? | Partly | L004 uses a school-station dispatch board; L005 constructs a visible WHEN/WHERE plan; L007 uses two evidence cards. Many other assessed steps still leave the world decorative. |
+| Does the 3D world actively teach? | Partly | L004 uses a school-station dispatch board; L005 constructs a visible WHEN/WHERE plan; L006 independently builds a labelled three-detail plan; L007 uses two evidence cards. Many other assessed steps still leave the world decorative. |
 
 ## Current gate
 

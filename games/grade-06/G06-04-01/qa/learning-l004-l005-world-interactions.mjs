@@ -79,6 +79,20 @@ async function reachDetailsTime(page, touch = false) {
   await page.waitForFunction(() => window.__ctx.interactables.find(item => item.id === 'detail-time-9')?.disabled === false);
 }
 
+async function reachTransferTime(page, touch = false) {
+  await action(page, 'start-independent-listening-transfer', touch);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-ready');
+  await action(page, 'play-republic-day-announcement', touch);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-playing');
+  await page.waitForFunction(() => window.__ctx.lessonTransferAudio.readyState >= 2, { timeout: 10000 });
+  await page.evaluate(() => {
+    window.__ctx.lessonTransferAudio.pause();
+    window.__ctx.lessonTransferAudio.dispatchEvent(new Event('ended'));
+  });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-time');
+  await page.waitForFunction(() => window.__ctx.interactables.find(item => item.id === 'transfer-time-10')?.disabled === false);
+}
+
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1 });
@@ -119,6 +133,35 @@ try {
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
   assert.equal(await page.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'answer clicks do not rotate the camera');
   await page.screenshot({ path: fileURLToPath(new URL('./level-L005-schedule-1180x820.png', import.meta.url)) });
+  await reachTransferTime(page);
+  const wrongTransferTime = await projectedTarget(page, 'transfer-time-9');
+  await page.mouse.move(wrongTransferTime.x, wrongTransferTime.y);
+  await page.mouse.click(wrongTransferTime.x, wrongTransferTime.y);
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'listening-transfer-time', 'wrong transfer time keeps the plan open');
+  const correctTransferTime = await projectedTarget(page, 'transfer-time-10');
+  await page.mouse.move(correctTransferTime.x, correctTransferTime.y);
+  await page.mouse.click(correctTransferTime.x, correctTransferTime.y);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-place');
+  const wrongTransferPlace = await projectedTarget(page, 'transfer-place-hall');
+  await page.mouse.move(wrongTransferPlace.x, wrongTransferPlace.y);
+  await page.mouse.click(wrongTransferPlace.x, wrongTransferPlace.y);
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'listening-transfer-place', 'wrong transfer place keeps the plan open');
+  const correctTransferPlace = await projectedTarget(page, 'transfer-place-garden');
+  await page.mouse.move(correctTransferPlace.x, correctTransferPlace.y);
+  await page.mouse.click(correctTransferPlace.x, correctTransferPlace.y);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-item');
+  const wrongTransferItem = await projectedTarget(page, 'transfer-item-notebook');
+  await page.mouse.move(wrongTransferItem.x, wrongTransferItem.y);
+  await page.mouse.click(wrongTransferItem.x, wrongTransferItem.y);
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'listening-transfer-item', 'wrong transfer item keeps the plan open');
+  const correctTransferItem = await projectedTarget(page, 'transfer-item-banner');
+  await page.mouse.move(correctTransferItem.x, correctTransferItem.y);
+  await page.mouse.click(correctTransferItem.x, correctTransferItem.y);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-transfer-complete');
+  await page.screenshot({ path: fileURLToPath(new URL('./level-L006-transfer-board-1180x820.png', import.meta.url)) });
   assert.deepEqual(errors, []);
 
   const touchPage = await browser.newPage();
@@ -139,8 +182,19 @@ try {
   await touchPage.touchscreen.tap(touchPlace.x, touchPlace.y);
   await touchPage.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
   assert.equal(await touchPage.evaluate(() => window.__ctx.controls.state.yaw), touchYaw, 'touch answer does not rotate the camera');
+  await reachTransferTime(touchPage, true);
+  for (const [id, stage] of [
+    ['transfer-time-10', 'listening-transfer-place'],
+    ['transfer-place-garden', 'listening-transfer-item'],
+    ['transfer-item-banner', 'listening-transfer-complete']
+  ]) {
+    const point = await projectedTarget(touchPage, id);
+    await touchPage.touchscreen.tap(point.x, point.y);
+    await touchPage.waitForFunction(expected => window.__GA__.state().stage === expected, {}, stage);
+  }
+  assert.equal(await touchPage.evaluate(() => window.__ctx.controls.state.yaw), touchYaw, 'touch transfer answers do not rotate the camera');
   assert.deepEqual(touchErrors, []);
-  console.log(JSON.stringify({ pass: true, levels: ['G06-04-01-L004', 'G06-04-01-L005'], mechanics: ['route the fully heard announcement to a 3D school station', 'replay then place time and location in a 3D schedule board'], mouse: 'wrong route, time and place followed by correct routes', touch: 'correct assembly, time and place', cameraFixed: true, errors, touchErrors }));
+  console.log(JSON.stringify({ pass: true, levels: ['G06-04-01-L004', 'G06-04-01-L005', 'G06-04-01-L006'], mechanics: ['route a whole announcement to a school station', 'place guided time and place details', 'independently construct a new three-detail event plan'], mouse: 'wrong and correct topic, time, place and object choices', touch: 'correct assembly, time, place, event time, place and object', cameraFixed: true, errors, touchErrors }));
 } finally {
   await browser.close();
 }
