@@ -39,7 +39,7 @@
     {
       "level_id": "G06-04-01-L002",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
-      "captured_states_result": "style_gap_found_rework_required",
+      "captured_states_result": "visual_rework_applied_human_review_required",
       "captures": [
         {
           "state": "opening",
@@ -266,17 +266,17 @@
           "file": "games/grade-06/G06-04-01/qa/level-L012-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "babbe193d41ac27abff798f5b461a47125be7f750c6cfdc0be6d8723ecc70cb3"
+          "sha256": "aad68c7dd79aa546c55c3ed91e19c9ccbcc75c8f4391d2c4acaf350ec615551f"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L012-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "8d81cec9ce947aaf377047ea8ac7caf5bf33bf2b13f55d5512521a1430f7e776"
+          "sha256": "9e9f2e2c7ca4cd5c46b854ba8160154196e20e1fca00e4010cf55fe379975df0"
         }
       ],
-      "finding": "Shared UI and pale-oak family are present, but the visitor hall has fewer environmental layers and weaker color variety than the Cozy Room reference; add room detail and review the matched states."
+      "finding": "Added a back-wall framed welcome frieze with three paper pennants and a child-scale backpack beside the waiting bench using the existing pale-oak, paper, coral, teal, and leaf materials. Matched 1400x876 opening and active captures now keep the new details inside the play view and retain the Cozy Room palette. Producer visual review only; independent human quality acceptance remains required."
     },
     {
       "level_id": "G06-04-01-L013",

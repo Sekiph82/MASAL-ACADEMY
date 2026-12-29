@@ -71,6 +71,30 @@ export function buildVisitorHall(ctx) {
   box('visitor-badge-photo', .24, .28, .02, mat.green, .80, 1.58, -1.946);
   box('visitor-badge-lines-a', .36, .045, .02, mat.dark, .80, 1.34, -1.946);
   box('visitor-badge-lines-b', .28, .04, .02, mat.dark, .80, 1.23, -1.946);
+  // A small pennant frieze fills the back-wall gap with Cozy Room's paper, timber,
+  // and saturated teal/coral/leaf accents without putting any prop outside the view.
+  box('visitor-welcome-frieze-frame', 1.54, .24, .10, paleOakMid, 0, 2.28, -2.02);
+  box('visitor-welcome-frieze-paper', 1.42, .17, .045, mat.paper, 0, 2.28, -1.955);
+  box('visitor-welcome-frieze-ribbon', 1.25, .025, .018, mat.blue, 0, 2.345, -1.924);
+  const pennantShape = new THREE.Shape();
+  pennantShape.moveTo(-.10, .055); pennantShape.lineTo(.10, .055); pennantShape.lineTo(0, -.075); pennantShape.closePath();
+  for (const [name, x, material] of [['coral', -.46, mat.coral], ['leaf', 0, mat.green], ['blue', .46, mat.blue]]) {
+    const pennant = new THREE.Mesh(new THREE.ShapeGeometry(pennantShape), material);
+    pennant.name = `visitor-welcome-pennant-${name}`;
+    pennant.position.set(x, 2.24, -1.924); pennant.userData.noOutline = true; pennant.layers.set(1); root.add(pennant);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), M.brass);
+    pin.name = `visitor-welcome-pennant-pin-${name}`;
+    pin.position.set(x, 2.365, -1.90); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
+  }
+  // A child-scale backpack beside the waiting bench adds a warm foreground layer.
+  box('visitor-student-backpack-body', .29, .34, .18, mat.blue, .96, .18, -.55);
+  box('visitor-student-backpack-pocket', .21, .14, .035, mat.coral, .96, .17, -.435);
+  box('visitor-student-backpack-flap', .25, .065, .045, mat.green, .96, .32, -.435);
+  box('visitor-student-backpack-strap-left', .035, .25, .025, M.brass, .85, .21, -.50);
+  box('visitor-student-backpack-strap-right', .035, .25, .025, M.brass, 1.07, .21, -.50);
+  const backpackHandle = new THREE.Mesh(new THREE.TorusGeometry(.075, .016, 8, 14, Math.PI), paleOakMid);
+  backpackHandle.name = 'visitor-student-backpack-handle';
+  backpackHandle.position.set(.96, .40, -.55); backpackHandle.rotation.z = Math.PI; backpackHandle.castShadow = true; backpackHandle.userData.noOutline = true; backpackHandle.layers.set(1); root.add(backpackHandle);
   // A school bell silhouette is an audio/visual cue; sound is played on the learner's request.
   const bell = new THREE.Group();
   bell.position.set(0, 1.65, -1.94);
