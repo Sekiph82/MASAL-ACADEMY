@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1854,6 +1854,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-revision-transfer-complete') {
       showModel('<div class="school-notice-preview" aria-label="Revised Republic Day display note"><strong>REVISED · REPUBLIC DAY DISPLAY</strong><div class="notice-scan-lines"><span>Look at the class flag.</span><span>It is next to the library entrance.</span></div></div><span>Yeni durumda geri bildirim ve kaynak kanıtını kullanarak metni iyileştirdin.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Temiz ilk deneme: kanıtı kullanarak bağımsız düzeltme yaptın.' : 'Düzeltmeli rota tamamlandı; bağımsız puan verilmez.';
+      addAction('Study a model speaking plan', 'start-model-speaking-intention-map');
+      return;
+    }
+    if (state.stage === 'speaking-prep-model-ready') {
+      showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY SOURCE NOTE</strong><div class="notice-scan-lines"><span>HELPERS <b>Class team</b></span><span>MEETING <b>Main hall · 8:30</b></span><span>PREPARE <b>Bring the class flag</b></span></div></div><span>Konuşma planı hazırlarken önce kime, hangi amaçla ve hangi önemli bilgiyle sesleneceğini belirle. Bu kaynak ipuçlarını sen eşleştirirsin; bu modelde konuşma veya kayıt yok.</span>');
+      prompt.textContent = 'Örnek durumu ve konuşma öncesi planlama ipuçlarını incele.';
+      addAction('Inspect the helper card', 'inspect-republic-day-speaking-source');
+      return;
+    }
+    if (state.stage === 'speaking-prep-model-audience') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · WHO?</strong><div class="notice-scan-lines"><span>MESSAGE <b>Prepare for assembly</b></span><span>LISTENERS <b>Who needs this detail?</b></span></div></div><span>Planın dinleyicisini mesajın amacıyla eşleştir.</span>');
+      prompt.textContent = 'Bu kısa bilgilendirme kimin için?';
+      addAction('Class helpers', 'choose-class-helper-audience'); addAction('Public visitors', 'choose-public-visitor-audience');
+      return;
+    }
+    if (state.stage === 'speaking-prep-model-purpose') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · WHY?</strong><div class="notice-scan-lines"><span>LISTENERS <b>Class helpers</b></span><span>EVENT <b>Republic Day assembly</b></span></div></div><span>Dinleyicilerin ne yapmaya hazırlanması gerektiğini belirle.</span>');
+      prompt.textContent = 'Mesajın temel amacı ne?';
+      addAction('Help classmates prepare for assembly.', 'choose-assembly-preparation-message-purpose'); addAction('Choose a lunch menu.', 'choose-lunch-menu-message-purpose');
+      return;
+    }
+    if (state.stage === 'speaking-prep-model-detail') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · ONE KEY DETAIL</strong><div class="notice-scan-lines"><span>MEET <b>Main hall at 8:30</b></span><span>BRING <b>The class flag</b></span></div></div><span>Bir önemli ayrıntı seç. Model, sözlü ifade veya ezberlenmiş tam cümle istemez.</span>');
+      prompt.textContent = 'Hangi ayrıntı yardımcıların hazırlığına katkı verir?';
+      addAction('Meet in the main hall at 8:30 with the class flag.', 'choose-hall-at-830-speaking-detail'); addAction('Visit the library at 10:00.', 'choose-library-at-10-speaking-detail');
+      return;
+    }
+    if (state.stage === 'speaking-prep-model-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Completed speaking intention map"><strong>PRIVATE SPEAKING PLAN</strong><div class="notice-scan-lines"><span>WHO <b>Class helpers</b></span><span>WHY <b>Prepare for assembly</b></span><span>DETAIL <b>Main hall · 8:30 · class flag</b></span></div></div><span>Dinleyici, amaç ve ayrıntı planı tamamlandı. Bu model sesli konuşmayı değerlendirmez ve bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = 'Konuşma planının üç parçasını eşleştirdin.';
       return;
     }
 
