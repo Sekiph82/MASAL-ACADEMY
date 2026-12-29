@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1058,6 +1058,25 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-inference-complete') {
       showModel('<span class="lesson-model-icon">BAĞIMSIZ ÇIKARIM</span><span>İlişkili görevlerden kutlama hazırlığını çıkardın ve salon kapısındaki bayrak kanıtını seçtin.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen yanıtlar bağımsız ustalık vermez.' : 'İki karar da ilk denemede doğru.';
+      addAction('Reflect on how you read the notice', 'start-reading-process-reflection-model');
+      return;
+    }
+    if (state.stage === 'reading-reflection-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Reading reflection example"><strong>READING JOURNAL</strong><div class="notice-scan-lines"><span>STRATEGY <b>Look at the heading</b></span><span>RESULT <b>Guess the topic</b></span><span>CHECK <b>Read the details</b></span></div></div><span>Örnek yansıtma: kurgusal öğrenci önce başlığa bakınca konuyu tahmin etti, sonra ayrıntıları okuyarak kontrol etti. Bu, cevap içeriğini değil kendi okuma sürecini anlatır.</span>');
+      prompt.textContent = 'Örnekteki okuma yansıtmasını incele.';
+      addAction('Open the reading journal example', 'inspect-fictional-reading-reflection');
+      return;
+    }
+    if (state.stage === 'reading-reflection-model-choice') {
+      showModel('<div class="school-notice-preview" aria-label="Reading reflection example"><strong>READING JOURNAL</strong><div class="notice-scan-lines"><span>STRATEGY <b>Look at the heading</b></span><span>RESULT <b>Guess the topic</b></span><span>CHECK <b>Read the details</b></span></div></div><span>R4.a modelinde öğrenci kendi yöntemini açıklar: başlığa baktım, konu tahmin ettim, sonra metinle kontrol ettim.</span>');
+      prompt.textContent = state.listeningMistakes ? '“The notice is about helpers” içerik cevabıdır. Başlığa bakmanın nasıl yardım ettiğini anlatan ifade süreç yansıtmasıdır.' : 'Hangisi okuma süreci hakkında düşünce ve deneyim aktarır?';
+      addAction('Looking at the heading helped me guess, then check the topic', 'identify-heading-strategy-reflection');
+      addAction('The notice is about class helpers', 'choose-content-answer-as-reflection');
+      return;
+    }
+    if (state.stage === 'reading-reflection-model-complete') {
+      showModel('<span class="lesson-model-icon">MODEL: OKUMA YANSITMASI</span><span>Yöntemini ve bu yöntemin sana nasıl yardım ettiğini anlattın. Bu örnek bireysel düşünmeyi gösterir; başkasına paylaşım veya bağımsız ustalık iddiası değildir.</span>');
+      prompt.textContent = 'Bu model görevi ustalık puanı vermez.';
       return;
     }
 

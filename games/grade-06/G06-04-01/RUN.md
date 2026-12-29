@@ -219,3 +219,8 @@ Focused Chromium touch emulation passed L010→L014, including both wrong-answer
 - Unseen “Celebration Tasks” context: students fold paper flags and class leaders place them by the hall doors. The learner infers shared celebration preparation and selects the direct flag-placement evidence. It maps to ENG.6.1.R3.e-f; both decisions must be first-attempt correct for independent credit.
 - PASS: build; unit tests 2/2; touch QA corrected two wrong inferences/evidence selections, zero JS errors, zero independent credit; opening/active screenshots recorded and inspected; validator 46/46 outcomes, 166/166 components, 24 implemented/0 accepted, issues 0; visual pairs 24/24.
 - Physical SM-X810, human curriculum/student/teacher, MEB rights 0/20, visual G6, Game-Anything and G0–G7 remain open. Latest push L023 `9434090`; L024 pending. No deployment.
+
+## 2026-12-29 — L025 R4.a reading-process reflection model
+- L025 distinguishes a strategy reflection (“Looking at the heading helped me guess, then check the topic”) from an answer about notice content. The example uses a fictional learner only; no student personal data is requested or saved. It models ENG.6.1.R4.a and grants zero independent mastery.
+- PASS: build; unit tests 2/2; touch route corrected the content-answer misclassification, 0 JS errors and 0 independent credit; screenshots recorded and inspected; validator 46/46 outcomes, 166/166 components, 25 implemented/0 accepted, issues 0; visual pairs 25/25.
+- Physical tablet and human review, MEB rights 0/20, overall visual G6, Game-Anything, G0–G7 open. Latest push L024 `136cd77`; L025 pending. No deployment.
