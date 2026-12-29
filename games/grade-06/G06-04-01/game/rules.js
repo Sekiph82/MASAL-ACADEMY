@@ -39,6 +39,7 @@ window.GAME_RULES = {
     { id: 'G06-04-01-L036' },
     { id: 'G06-04-01-L037' },
     { id: 'G06-04-01-L038' },
+    { id: 'G06-04-01-L039' },
   ],
   ERROR_TO_LEVEL: {
     E_SCHOOL_EVENT_CONTEXT: 'G06-04-01-L001',
@@ -82,5 +83,6 @@ window.GAME_RULES = {
     E_ENG_6_1_W1_3: 'G06-04-01-L036',
     E_ENG_6_1_W2_1: 'G06-04-01-L037',
     E_ENG_6_1_W2_2: 'G06-04-01-L038',
+    E_ENG_6_1_W2_3: 'G06-04-01-L039',
   },
 };

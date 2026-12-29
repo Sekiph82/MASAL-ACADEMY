@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 38,
+  "implemented_primary_level_count": 39,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1249,16 +1249,16 @@
     },
     {
       "level_id": "G06-04-01-L039",
-      "section": "School Life / Yazma / Independent new context / school assembly",
+      "section": "School Life / Writing / Independent model-card transfer / assembly meeting",
       "official_outcome_code": "ENG.6.1.W2.",
       "process_component": [
         "ENG.6.1.W2.a"
       ],
-      "knowledge": "Yazma görevi için verilen örnek metni anlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "understand the components of a writing model: use school assembly evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a school assembly evidence path in school entry, corridors, assembly area and celebration board; task focus: school assembly; inspect an original model card and identify its purpose, order and two details. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen school assembly situation in another part of the school day; inspect an original model card and identify its purpose, order and two details and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the learner completes the understand the components of a writing model action, uses the school assembly clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "knowledge": "Understand an unfamiliar School Life model card by independently interpreting purpose, opening order and explicit details.",
+      "skill": "Transfer model-card analysis to a new assembly meeting message without scaffolding.",
+      "game_mechanic": "Read an unseen assembly meeting card and independently identify its purpose, greeting-before-details order, and exact meeting place/time.",
+      "student_action": "Use the text of a new assembly card to determine why it was written, how its parts begin, and where/when classmates should meet.",
+      "correct_answer_or_rubric": "All three decisions must be correct on first attempt: prepare for assembly; greeting before meeting details; main gate at 8:30. Any correction prevents independent credit. This task assesses model-text understanding, not learner-written production.",
       "error_code": "E_ENG_6_1_W2_3",
       "remediation_level_id": "G06-04-01-L039-R",
       "remediation": {
@@ -1268,12 +1268,12 @@
         "repair_action": "Show a new contrasting school assembly clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L039.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new school assembly situation in a different school life location; use new evidence to inspect an original model card and identify its purpose, order and two details. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later new School Life card should require explaining which text clue supports a different audience/purpose inference; this task is the current independent transfer check.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yazma görevi için verilen örnek metni anlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-13",
-      "design_signature": "ENG.6.1.W2.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|W2",
+      "design_signature": "ENG.6.1.W2.a|independent_transfer|assembly meeting card|infer purpose order and exact place-time",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"

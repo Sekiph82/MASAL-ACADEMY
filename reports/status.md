@@ -552,3 +552,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 38 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; corrected three choices, reached completion, 0 JS errors. Not physical Android or student/teacher evidence. L038 screenshots visually inspected; 38 pairs recorded; visual consistency gap and G6 acceptance remain open.
 - Latest pushed commit before L038: ab812a0. L038 local, no deployment. Next planned level: L039.
+
+
+# 2026-12-29 — My Daily Adventure L039
+
+- Added L039 as independent ENG.6.1.W2.a transfer on a new assembly meeting card: infer the preparation purpose, greeting-before-details order, and main-gate 8:30 place/time. All three first-try decisions earn planning/model-reading credit; a corrected route earns zero. No learner-written text is assessed.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 39 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; a three-error corrected route and a clean first-try route both completed; 0 JS errors. Not physical Android or human/student evidence. L039 screenshots inspected; 39 pairs recorded, visual consistency gap and human G6 acceptance open.
+- Latest pushed commit before L039: 5b916ad. L039 local, no deployment. Next planned level: L040.
