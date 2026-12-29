@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1656,6 +1656,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-leader-transfer-complete') {
       showModel('<div class="school-notice-preview" aria-label="Composed class leader message"><strong>CLASS LEADER · DUTY NOTE</strong><div class="notice-scan-lines"><span>Dear team,</span><span>I put the flags on the stage before assembly.</span><span>Meet in the assembly hall at 9:00.</span></div></div><span>İlk denemede dört parçayı da kanıtla eşleştirdin. Bu seçimli kurulum, uzun serbest metin yazımını tek başına kanıtlamaz.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltmeli tur tamamlandı; bağımsız puan verilmez.' : 'Temiz ilk deneme: bağımsız mesaj kurma puanı kazandın.';
+      addAction('Reorganize the source for a new reader', 'start-model-class-leader-transfer-note');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-ready') {
+      showModel('<div class="school-notice-preview"><strong>CLASS LEADER · SOURCE CARD</strong><div class="notice-scan-lines"><span>ROLE <b>Class leader</b></span><span>EVENT <b>Assembly preparation</b></span><span>FACTS <b>Place flags on stage · 9:00 · Assembly hall</b></span></div></div><span>Bu kaynak bilgisini yeni okuyucu için kısa bir nota yeniden düzenle.</span>');
+      prompt.textContent = 'Görevin amacını anlamak için kaynak kartını aç.';
+      addAction('Inspect the class leader card', 'inspect-class-leader-source-card');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-purpose') {
+      showModel('<div class="school-notice-preview"><strong>NEW MESSAGE PURPOSE</strong><div class="notice-scan-lines"><span>SOURCE <b>Stage flags · 9:00 · assembly hall</b></span><span>NEW READER <b>Student volunteers</b></span></div></div><span>Kaynakta işe yarayan bilgiyi yeni mesaja taşı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu kaynak kutlama hazırlığını düzenliyor; öğle yemeği seçimi değil.' : 'Mesajın temel amacı nedir?';
+      addAction('Coordinate assembly setup', 'choose-assembly-setup-purpose'); addAction('Choose a lunch menu', 'choose-lunch-purpose-reorganize');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-facts') {
+      showModel('<div class="school-notice-preview"><strong>SELECT SOURCE FACTS</strong><div class="notice-scan-lines"><span>USE <b>Place flags on stage before 9:00</b></span><span>PLACE + TIME <b>Assembly hall · 9:00</b></span></div></div><span>Yeni okuyucuya gerçekten yardımcı olacak bilgileri seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sahne bayrakları ve salon zamanı kaynakta yazıyor; kütüphane ayrıntısı yok.' : 'Hangi kaynak bilgileri yeni nota taşınmalı?';
+      addAction('Stage flags before 9:00', 'choose-stage-flag-facts'); addAction('Return library books', 'choose-library-facts');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-reader') {
+      showModel('<div class="school-notice-preview"><strong>NEW READER</strong><div class="notice-scan-lines"><span>ROLE <b>Student volunteers</b></span><span>NEED <b>Prepare the assembly hall</b></span></div></div><span>Aynı olayı bu kez başka bir gruba anlat.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kaynak bilgisi yeni öğrenci gönüllüler için; ziyaretçiler görevi yapmayacak.' : 'Bu yeni notu kim okuyacak?';
+      addAction('Dear student volunteers,', 'choose-student-volunteer-reader'); addAction('Dear visitors,', 'choose-visitor-reader-reorganize');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-order') {
+      showModel('<div class="school-notice-preview"><strong>REORGANIZE THE MESSAGE</strong><div class="notice-scan-lines"><span>OPENING <b>Address the new reader</b></span><span>THEN <b>Give the duty and supported details</b></span></div></div><span>Yeni okuyucuya önce seslen, sonra eylem ve yer/zamanı ver.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Okuyucuyu önce tanımla; sonra görev ve ayrıntıları ver.' : 'Mesaj parçalarını hangi sıraya koyarsın?';
+      addAction('Reader first, then duty', 'choose-reader-before-duty-order'); addAction('Duty before reader', 'choose-duty-before-reader-order');
+      return;
+    }
+    if (state.stage === 'writing-reorganize-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Reorganized class leader note"><strong>ASSEMBLY SETUP · NOTE</strong><div class="notice-scan-lines"><span>Dear student volunteers,</span><span>Please place the flags on the stage before 9:00.</span><span>Meet in the assembly hall.</span></div></div><span>Kaynak ayrıntılarını yeni okuyucuya göre yeniden düzenledin. Bu model bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = 'Mesajı kanıt kartındaki görev, zaman ve yerle kurdun.';
       return;
     }
 

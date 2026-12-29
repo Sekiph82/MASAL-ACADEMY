@@ -1,0 +1,15 @@
+import {createRequire} from 'node:module'; import assert from 'node:assert/strict'; import {join} from 'node:path';
+const require=createRequire(new URL('../source/package.json',import.meta.url)); const puppeteer=require('puppeteer-core'); const browser=await puppeteer.launch({executablePath:process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+try {
+ const page=await browser.newPage(); await page.setViewport({width:1400,height:876,deviceScaleFactor:1,isMobile:true,hasTouch:true}); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(process.env.GAME_URL||'http://127.0.0.1:4193/?q=low',{waitUntil:'domcontentloaded'}); await page.waitForFunction(()=>window.__APP_READY__,{timeout:30000}); await (await page.$('[data-action="start"]')).tap(); await page.waitForFunction(()=>window.__ctx.game.state.started&&!window.__ctx.game.ui.introOpen);
+ await page.evaluate(()=>window.__GA__.restore({...window.__GA__.snapshot(),stage:'writing-leader-transfer-complete',turn:4700,listeningMistakes:0,announcementPlayed:true,announcementHeard:true}));
+ await (await page.$('[data-ga-action="start-model-class-leader-transfer-note"]')).tap(); await (await page.$('[data-ga-action="inspect-class-leader-source-card"]')).tap(); await page.screenshot({path:join(process.cwd(),'games/grade-06/G06-04-01/qa/level-L046-opening-1400x876.png')});
+ await (await page.$('[data-ga-action="choose-lunch-purpose-reorganize"]')).tap(); await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===1); await (await page.$('[data-ga-action="choose-assembly-setup-purpose"]')).tap();
+ await (await page.$('[data-ga-action="choose-library-facts"]')).tap(); await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===2); await (await page.$('[data-ga-action="choose-stage-flag-facts"]')).tap();
+ await (await page.$('[data-ga-action="choose-visitor-reader-reorganize"]')).tap(); await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===3); await (await page.$('[data-ga-action="choose-student-volunteer-reader"]')).tap();
+ await page.screenshot({path:join(process.cwd(),'games/grade-06/G06-04-01/qa/level-L046-active-1400x876.png')});
+ await (await page.$('[data-ga-action="choose-duty-before-reader-order"]')).tap(); await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===4); await (await page.$('[data-ga-action="choose-reader-before-duty-order"]')).tap(); await page.waitForFunction(()=>window.__GA__.state().stage==='writing-reorganize-complete');
+ const state=await page.evaluate(()=>window.__GA__.state()); assert.equal(state.listeningMistakes,4); assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({pass:true,level:'G06-04-01-L046',route:'model source evidence reorganized for student volunteers',correctedChoices:4,independentCredit:0,writtenProductionEvidence:false,device:'Chromium touch emulation; not physical Android',errors}));
+} finally {await browser.close();}
