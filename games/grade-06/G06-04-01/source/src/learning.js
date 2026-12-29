@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1518,6 +1518,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-guided-content-complete') {
       showModel('<div class="school-notice-preview" aria-label="Visitor route message outline"><strong>GUIDED VISITOR NOTE</strong><div class="notice-scan-lines"><span>GOAL <b>Library</b></span><span>ROUTE <b>Turn left from main gate</b></span><span>HELP <b>Ask the visitor guide</b></span></div></div><span>Harita kanıtını bir ziyaretçi mesajı için amaç, yön ve destek bilgisine çevirdin. Bu rehberli içerik planlama bağımsız puan vermez.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen rehberli plan bağımsız ustalık sayılmaz.' : 'Ziyaretçi için üç yararlı bilgi seçtin.';
+      addAction('Plan a new Republic Day rehearsal card', 'start-independent-republic-day-card-plan');
+      return;
+    }
+    if (state.stage === 'writing-content-transfer-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day rehearsal source card"><strong>REPUBLIC DAY REHEARSAL</strong><div class="notice-scan-lines"><span>WHEN <b>Friday · 10:00</b></span><span>WHERE <b>Assembly hall</b></span><span>BRING <b>A small flag</b></span><span>UNRELATED <b>Lunch menu</b></span></div></div><span>Yeni bağlamda kaynak bilgilerini kullanarak bir hazırlık kartı planla.</span>');
+      prompt.textContent = 'Yeni kaynak kartını bağımsız incele.';
+      addAction('Inspect the Republic Day rehearsal source', 'inspect-republic-day-rehearsal-source');
+      return;
+    }
+    if (state.stage === 'writing-content-transfer-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Rehearsal purpose choices"><strong>EVENT · FRIDAY 10:00</strong><div class="notice-scan-lines"><span>PLACE <b>Assembly hall</b></span><span>ITEM <b>Small flag</b></span></div></div><span>Okul etkinliği ve kaynak ayrıntılarını birlikte düşün.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu kaynak prova buluşması ve bayrak hazırlığıyla ilgili; öğle menüsü değil.' : 'Bu kaynak için hangi mesaj amacı uygun?';
+      addAction('Invite classmates to the rehearsal', 'choose-invite-to-rehearsal-purpose'); addAction('Choose the lunch menu', 'choose-lunch-menu-purpose-transfer');
+      return;
+    }
+    if (state.stage === 'writing-content-transfer-order') {
+      showModel('<div class="school-notice-preview" aria-label="Rehearsal card order choices"><strong>ARRANGE THE MESSAGE</strong><div class="notice-scan-lines"><span>EVENT <b>Republic Day rehearsal</b></span><span>DETAIL <b>Friday · 10:00 · Assembly hall</b></span><span>ITEM <b>Bring a small flag</b></span></div></div><span>Okur önce hangi etkinlik olduğunu görmeli, sonra zamanı ve hazırlık ayrıntısını okumalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kart başlığı etkinliği tanıtır; sonra yer, zaman ve eşya ayrıntıları gelir.' : 'Kartta etkinlik başlığı ve ayrıntılar hangi sırada?';
+      addAction('Event title before details', 'choose-event-title-before-details'); addAction('Details before event title', 'choose-details-before-event-title');
+      return;
+    }
+    if (state.stage === 'writing-content-transfer-visual') {
+      showModel('<div class="school-notice-preview" aria-label="Rehearsal card visual choices"><strong>SUPPORTING VISUAL</strong><div class="notice-scan-lines"><span>EVENT <b>Republic Day rehearsal</b></span><span>NEEDED <b>Small flag</b></span><span>OTHER <b>Lunch menu</b></span></div></div><span>Mesajı en iyi hangi görsel destekler?</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrak görseli prova hazırlığıyla ilgilidir; öğle menüsü değildir.' : 'Kartın görsel desteği hangisi olmalı?';
+      addAction('A small flag', 'choose-flag-visual-support'); addAction('A lunch menu', 'choose-menu-visual-support');
+      return;
+    }
+    if (state.stage === 'writing-content-transfer-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day rehearsal card plan"><strong>REHEARSAL CARD PLAN</strong><div class="notice-scan-lines"><span>PURPOSE <b>Invite classmates</b></span><span>ORDER <b>Event title → details</b></span><span>VISUAL <b>Small flag</b></span></div></div><span>Bağımsız plan üç kaynağa bağlı kararı bir araya getirdi. İlk denemede doğru tamamlanan adımlar puanlanır; bu tam metin yazımı değildir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız planlama puanı verilmedi.' : 'Üç plan kararını ilk denemede doğru yaptın.';
       return;
     }
 

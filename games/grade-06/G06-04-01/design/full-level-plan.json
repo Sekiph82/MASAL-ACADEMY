@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 41,
+  "implemented_primary_level_count": 42,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1342,16 +1342,16 @@
     },
     {
       "level_id": "G06-04-01-L042",
-      "section": "School Life / Yazma / Independent new context / Republic Day preparation",
+      "section": "School Life / Writing / Independent source-to-card transfer / Republic Day rehearsal",
       "official_outcome_code": "ENG.6.1.W3.",
       "process_component": [
         "ENG.6.1.W3.c"
       ],
-      "knowledge": "Yazma görevi için içerik planlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "research, draft and organise writing materials: use Republic Day preparation evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a Republic Day preparation evidence path in school entry, corridors, assembly area and celebration board; task focus: Republic Day preparation; gather details from a fictional source card, draft a message and arrange the supporting visual material. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen Republic Day preparation situation in another part of the school day; gather details from a fictional source card, draft a message and arrange the supporting visual material and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the learner completes the research, draft and organise writing materials action, uses the Republic Day preparation clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "knowledge": "Independently plan message content by selecting a source-supported purpose, ordering key information and arranging relevant visual support.",
+      "skill": "Transfer content planning to a new Republic Day rehearsal source card and make connected purpose, sequence and visual decisions.",
+      "game_mechanic": "Use an unseen Republic Day rehearsal source card to choose an invitation purpose, order the event title before details, and select a small-flag visual that supports the message.",
+      "student_action": "Read the source, identify an invitation purpose, choose a clear title-before-details order and match a supporting visual to the rehearsal.",
+      "correct_answer_or_rubric": "All three decisions must be correct on first attempt: invite classmates to rehearsal; event title before details; small flag visual. A correction removes independent planning credit. The task does not assess a complete written message.",
       "error_code": "E_ENG_6_1_W3_3",
       "remediation_level_id": "G06-04-01-L042-R",
       "remediation": {
@@ -1361,12 +1361,12 @@
         "repair_action": "Show a new contrasting Republic Day preparation clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L042.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new Republic Day preparation situation in a different school life location; use new evidence to gather details from a fictional source card, draft a message and arrange the supporting visual material. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later distinct source task should require independently producing a message using relevant facts and support material; this level independently plans the card content.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yazma görevi için içerik planlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-14",
-      "design_signature": "ENG.6.1.W3.|independent_transfer|school entry, corridors, assembly area and celebration board|Republic Day preparation|W3",
+      "design_signature": "ENG.6.1.W3.c|independent_transfer|Republic Day rehearsal source|choose purpose sequence and relevant visual",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"

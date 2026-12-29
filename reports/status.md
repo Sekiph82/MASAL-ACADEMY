@@ -576,3 +576,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 41 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; three corrections, route plan completed, 0 JS errors. Not Android-device or human/student evidence. L041 captures inspected; 41 pairs recorded; visual consistency gap and G6 acceptance remain open.
 - Latest pushed commit before L041: f2c6a8a. L041 local, no deployment. Next planned level: L042.
+
+
+# 2026-12-29 — My Daily Adventure L042
+
+- Added L042 as an independent ENG.6.1.W3.c Republic Day rehearsal card plan from a new source context. Learners choose the invitation purpose, event-title-before-details order and flag visual. All three first-attempt decisions are required for credit; corrections remove independent credit. No complete written message is assessed.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 42 implemented / 0 accepted; conservative semantic candidates 160; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; corrected route and clean first-attempt route completed; 0 JS errors. Not Android device or student/teacher evidence. L042 captures inspected; 42 screenshot pairs recorded; visual gap and G6 acceptance remain open.
+- Latest pushed commit before L042: 1632dfd. L042 local, no deployment. Next planned level: L043.
