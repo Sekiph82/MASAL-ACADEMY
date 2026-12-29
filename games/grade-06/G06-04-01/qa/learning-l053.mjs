@@ -1,0 +1,35 @@
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+const require=createRequire(new URL('../source/package.json',import.meta.url));
+const puppeteer=require('puppeteer-core');
+const browser=await puppeteer.launch({executablePath:process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+try {
+  const page=await browser.newPage();
+  await page.setViewport({width:1400,height:876,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(process.env.GAME_URL||'http://127.0.0.1:4193/?q=low',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__APP_READY__,{timeout:30000});
+  await(await page.$('[data-action="start"]')).tap();
+  await page.waitForFunction(()=>window.__ctx.game.state.started&&!window.__ctx.game.ui.introOpen);
+  const seeded=await page.evaluate(()=>window.__GA__.restore({...window.__GA__.snapshot(),stage:'speaking-prep-model-complete',turn:5500,listeningMistakes:0,announcementPlayed:true,announcementHeard:true}));
+  assert.equal(seeded,true);
+  await(await page.$('[data-ga-action="start-guided-assembly-helper-speaking-plan"]')).tap();
+  await page.waitForFunction(()=>window.__GA__.state().stage==='speaking-prep-guided-ready'&&window.__ctx.lessonLocation==='classroom');
+  await page.screenshot({path:join(process.cwd(),'games/grade-06/G06-04-01/qa/level-L053-opening-1400x876.png')});
+  await(await page.$('[data-ga-action="inspect-assembly-helper-role-board"]')).tap();
+  await(await page.$('[data-ga-action="choose-visitors-as-listener"]')).tap();
+  await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===1);
+  await(await page.$('[data-ga-action="choose-helper-team-as-listener"]')).tap();
+  await(await page.$('[data-ga-action="choose-lunch-menu-purpose-guided"]')).tap();
+  await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===2);
+  await(await page.$('[data-ga-action="choose-assign-helper-roles-purpose"]')).tap();
+  await(await page.$('[data-ga-action="choose-lunch-chart-visual"]')).tap();
+  await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===3);
+  await(await page.$('[data-ga-action="choose-helper-role-board-visual"]')).tap();
+  await page.waitForFunction(()=>window.__GA__.state().stage==='speaking-prep-guided-complete');
+  await page.screenshot({path:join(process.cwd(),'games/grade-06/G06-04-01/qa/level-L053-active-1400x876.png')});
+  const state=await page.evaluate(()=>window.__GA__.state());
+  assert.equal(state.listeningMistakes,3); assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({pass:true,level:'G06-04-01-L053',correctedChoices:3,independentCredit:0,recordedSpeech:false,device:'Chromium touch emulation; not physical Android',errors}));
+} finally {await browser.close();}
