@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1006,6 +1006,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-meaning-model-complete') {
       showModel('<span class="lesson-model-icon">MODEL: KANITLA KONTROL ET</span><span>Tahminini metindeki görev ayrıntısıyla karşılaştırdın ve bilgiyi türüne göre sınıflandırdın. Bu model cevapları bağımsız ustalık sayılmaz.</span>');
       prompt.textContent = 'Sonraki seviyede metin ipuçları arasındaki ilişkiden kendin anlam çıkaracaksın.';
+      addAction('Follow a visitor route using connected clues', 'start-guided-visitor-route-reading');
+      return;
+    }
+    if (state.stage === 'reading-relation-guided-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>Rehberli okuma: adımları karşılaştır, sonra ipuçlarının birlikte anlattığı öğrenci rehberi sorumluluğunu çıkar.</span>');
+      prompt.textContent = 'Ziyaretçinin iki adımını ve sırasını oku.';
+      addAction('Open the visitor route notice', 'inspect-visitor-route-notice');
+      return;
+    }
+    if (state.stage === 'reading-relation-guided-order') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>FIRST ve THEN sözcükleri iki ayrıntıyı sıraya koyar. Ziyaretçi önce kaydolur, ardından rehberi izler.</span>');
+      prompt.textContent = state.listeningMistakes ? 'FIRST ofiste kayıt, THEN öğrenci rehberini izleme. Salon ilk adım değil, varış yeridir.' : 'Duyurudaki sıralamayı hangi seçenek doğru karşılıyor?';
+      addAction('Sign in first, then follow the student guide', 'compare-sign-in-then-guide-order');
+      addAction('Go to the hall before signing in', 'choose-hall-before-sign-in');
+      return;
+    }
+    if (state.stage === 'reading-relation-guided-infer') {
+      showModel('<span class="lesson-model-icon">İPUÇLARINI BİRLEŞTİR</span><span>“Follow student guide” ve “Assembly hall” birlikte, rehber öğrencinin ziyaretçiye salona ulaşmasında yardım edeceğini düşündürür.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Metinde rehber öğrencinin ziyaretçiyi yönlendirdiği yazıyor; yemek servisi yok.' : 'Bu iki ipucundan hangi görev çıkar?';
+      addAction('The student guide walks the visitor to the hall', 'infer-student-guide-walks-visitor-to-hall');
+      addAction('The student guide serves lunch', 'infer-student-guide-serves-lunch');
+      return;
+    }
+    if (state.stage === 'reading-relation-guided-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ ÇIKARIM</span><span>Sıralı adımları karşılaştırıp rehber ve varış yeri ipuçlarını birleştirerek görevi çıkardın. Bu rehberli uygulama bağımsız ustalık sayılmaz.</span>');
+      prompt.textContent = 'Sonraki aşamada yeni bir metinle ilişkileri ve çıkarımı bağımsız göstereceksin.';
       return;
     }
 

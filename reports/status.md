@@ -459,3 +459,8 @@ L021 gives a new national-day helper notice with class leaders' duty and exact m
 L022 models comparing an earlier school-celebration prediction with a written national-day helper notice, then classifying the supporting “place flags” action as duty evidence rather than time. The worked model grants no independent mastery.
 - PASS: build; unit tests 2/2; focused touch path L021→L022 corrected two wrong selections with zero independent credit and zero JS errors; screenshot pair recorded/inspected; plan validator 46/46 outcomes, 166/166 components, 22 implemented/0 accepted, issues 0; visual pairs 22/22.
 - Emulation is not physical SM-X810. Remaining: 158 conservative candidate levels, 0/20 MEB rights verified, student/teacher/curriculum reviews, visual G6, Game-Anything failures and G0–G7. Latest push `22548bc` (L021); L022 pending. No deployment; full ten-game objective stays open.
+
+## 2026-12-29 — L023 R3.c-d guided comparison/inference
+L023 uses a fictional visitor route to compare FIRST/THEN actions and infer the student guide's responsibility from the destination clue. The learner must preserve route order, then join guide and assembly-hall clues. The guided task awards no independent mastery.
+- PASS: build; unit tests 2/2; L022→L023 touch QA corrected reversed sequence and unrelated lunch inference, zero independent credit/JS errors; screenshots recorded and reviewed; validator 46/46 outcomes, 166/166 process components, 23 implemented/0 accepted, issues 0; visual pairs 23/23.
+- Emulation is not physical SM-X810. Remaining: conservative 158 candidates, MEB rights 0/20, human/student reviews, visual G6, Game-Anything failures, G0–G7. Latest push `8c9a30a` (L022); L023 pending. No deployment, ten-game goal active.

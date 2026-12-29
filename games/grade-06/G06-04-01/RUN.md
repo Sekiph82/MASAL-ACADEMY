@@ -209,3 +209,8 @@ Focused Chromium touch emulation passed L010→L014, including both wrong-answer
 - L022 models checking a previous “school celebration preparation” prediction against the National Day Helpers notice, then classifying “place flags” as duty/action evidence instead of time. The example includes role/action/time/place details and is a model, so it grants zero independent mastery.
 - PASS: build; unit tests 2/2; L021→L022 touch QA corrected one unsupported library detail and one mistaken time classification; 0 independent credit, 0 JS errors; opening/active captures recorded and visually reviewed; validator 46/46 outcomes, 166/166 components, 22 implemented/0 accepted, issues 0; visual pairs 22/22.
 - Official MEB R3.a-b source describes detailed prediction checking and classification. Human curriculum review, student/teacher, physical SM-X810, MEB rights 0/20, visual G6, Game-Anything, and G0–G7 remain open. Latest push `22548bc` (L021); L022 pending. No deployment.
+
+## 2026-12-29 — L023 R3.c-d visitor route comparison and inference
+- L023 shows a visitor route with FIRST check in at the office, THEN follow a student guide, DESTINATION assembly hall. The learner compares the order and infers the guide's responsibility from the connected details. It is guided practice and awards zero independent mastery.
+- PASS: build; unit tests 2/2; focused touch route corrected reversed order and unrelated lunch-duty inference; zero JS errors and zero independent credit; screenshot pair recorded/inspected; validator 46/46 outcomes, 166/166 components, 23 implemented/0 accepted, issues 0; visual pairs 23/23.
+- Android and human gates remain open. Latest push L022 `8c9a30a`; L023 pending. Continue toward R3.e inference and independent transfer; no deployment.
