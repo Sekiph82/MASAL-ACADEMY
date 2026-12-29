@@ -122,6 +122,109 @@ export function buildClassroom(ctx) {
     });
   });
 
+  // L005 turns repeated listening into a two-slot school-day plan. The learner
+  // places the heard time, then the heard location; the completed board is visible.
+  const detailBoard = new THREE.Group();
+  detailBoard.name = 'school-announcement-detail-plan';
+  detailBoard.visible = false;
+  root.add(detailBoard);
+  addBox('detail-plan-board-frame', 2.02, 0.82, 0.055, paleOakMid, 0, 1.57, -1.845, detailBoard);
+  addBox('detail-plan-board-paper', 1.90, 0.70, 0.018, paper, 0, 1.57, -1.808, detailBoard);
+
+  const detailCardMaterial = (label, background) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 192;
+    const context = canvas.getContext('2d');
+    context.fillStyle = background; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#8a6946'; context.lineWidth = 10; context.strokeRect(5, 5, 502, 182);
+    context.fillStyle = '#23344d'; context.font = '700 56px Quicksand, Arial, sans-serif';
+    context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText(label, 256, 98, 470);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.78, metalness: 0 });
+  };
+  const slotTime = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.20), detailCardMaterial('WHEN · ?', '#d9e9ee'));
+  slotTime.position.set(-0.48, 1.79, -1.788); slotTime.userData.noOutline = true; slotTime.layers.set(1); detailBoard.add(slotTime);
+  const slotPlace = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.20), detailCardMaterial('WHERE · ?', '#dcebdd'));
+  slotPlace.position.set(0.48, 1.79, -1.788); slotPlace.userData.noOutline = true; slotPlace.layers.set(1); detailBoard.add(slotPlace);
+  const detailSlotMaps = {
+    timeBlank: slotTime.material.map,
+    placeBlank: slotPlace.material.map,
+    timeNine: detailCardMaterial('9 o’clock', '#f4e3ad').map,
+    placeHall: detailCardMaterial('Main hall', '#bfe1c9').map
+  };
+  const detailOptions = { time: [], place: [] };
+  const timeCards = [
+    { value: '8', label: '8 o’clock', action: 'pick-time-eight' },
+    { value: '9', label: '9 o’clock', action: 'pick-time-nine' },
+    { value: '10', label: '10 o’clock', action: 'pick-time-ten' }
+  ];
+  const placeCards = [
+    { value: 'classroom', label: 'Classroom', action: 'pick-place-classroom' },
+    { value: 'hall', label: 'Main hall', action: 'pick-place-main-hall' },
+    { value: 'library', label: 'Library', action: 'pick-place-library' }
+  ];
+  const buildDetailCards = (kind, cards, color) => cards.forEach((data, index) => {
+    const x = [-0.62, 0, 0.62][index];
+    const card = addBox(`detail-${kind}-${data.value}-card`, 0.55, 0.29, 0.028,
+      detailCardMaterial(data.label, color), x, 1.48, -1.786, detailBoard, 0.018);
+    const target = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.27), new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+    }));
+    target.position.set(x, 1.48, -1.765); target.userData.noOutline = true; detailBoard.add(target);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), M.brass.clone());
+    pin.position.set(x + 0.22, 1.60, -1.760); pin.userData.noOutline = true; pin.layers.set(1); detailBoard.add(pin);
+    const item = ctx.registerInteract(target, {
+      id: `detail-${kind}-${data.value}`, label: `Place ${data.label} in the ${kind} slot`, location: 'classroom',
+      range: 4.2, disabled: true, onUse: () => ctx.onListeningDetailTap?.(kind, data.value)
+    });
+    detailOptions[kind].push({ data, card, item, pin, neutral: pin.material.color.clone() });
+  });
+  buildDetailCards('time', timeCards, '#e8ddc9');
+  buildDetailCards('place', placeCards, '#d9e5dc');
+  ctx.setListeningDetailStage = (stage) => {
+    const isTime = stage === 'listening-details-time';
+    const isPlace = stage === 'listening-details-place';
+    const isComplete = stage === 'listening-details-complete';
+    detailBoard.visible = isTime || isPlace || isComplete;
+    for (const [kind, rows] of Object.entries(detailOptions)) {
+      const active = kind === 'time' ? isTime : isPlace;
+      for (const row of rows) {
+        row.card.visible = active;
+        row.item.disabled = !active;
+      }
+    }
+    if (isTime) {
+      slotTime.material.map = detailSlotMaps.timeBlank;
+      slotPlace.material.map = detailSlotMaps.placeBlank;
+    } else if (isPlace || isComplete) {
+      slotTime.material.map = detailSlotMaps.timeNine;
+      slotPlace.material.map = isComplete ? detailSlotMaps.placeHall : detailSlotMaps.placeBlank;
+    }
+    slotTime.material.needsUpdate = true;
+    slotPlace.material.needsUpdate = true;
+  };
+  ctx.setListeningDetailFeedback = (kind, value, correct) => {
+    const row = detailOptions[kind]?.find((entry) => entry.data.value === value);
+    if (!row) return;
+    row.pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    row.pin.material.emissive?.set(correct ? 0x174d31 : 0x5a1d1b);
+    row.pin.scale.setScalar(1.5);
+    row.pin.userData.feedbackUntil = ctx.time + 0.7;
+  };
+  ctx.onFrame((_dt, time) => {
+    for (const rows of Object.values(detailOptions)) for (const row of rows) {
+      if (!row.pin.userData.feedbackUntil) continue;
+      if (time < row.pin.userData.feedbackUntil) row.pin.scale.setScalar(1.2 + Math.sin(time * 18) * 0.18);
+      else {
+        row.pin.scale.setScalar(1);
+        row.pin.material.color.copy(row.neutral);
+        row.pin.material.emissive?.set(0x000000);
+        row.pin.userData.feedbackUntil = 0;
+      }
+    }
+  });
+
   // L007 reveals two tactile, in-world evidence cards on the same classroom board.
   // Their timber frames, textured paper, warm pins and restrained palette match the Cozy Room set.
   const meaningClueBoard = new THREE.Group();

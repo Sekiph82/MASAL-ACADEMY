@@ -65,6 +65,20 @@ async function projectedTarget(page, id) {
   }, id);
 }
 
+async function reachDetailsTime(page, touch = false) {
+  await action(page, 'start-guided-listening-details', touch);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-ready');
+  await action(page, 'play-details-announcement', touch);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-playing');
+  await page.waitForFunction(() => window.__ctx.lessonAnnouncementAudio.readyState >= 2, { timeout: 10000 });
+  await page.evaluate(() => {
+    window.__ctx.lessonAnnouncementAudio.pause();
+    window.__ctx.lessonAnnouncementAudio.dispatchEvent(new Event('ended'));
+  });
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-time');
+  await page.waitForFunction(() => window.__ctx.interactables.find(item => item.id === 'detail-time-9')?.disabled === false);
+}
+
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1 });
@@ -84,7 +98,27 @@ try {
   await page.mouse.click(right.x, right.y);
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-complete');
   assert.equal(await page.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'answer clicks do not rotate the camera');
-  await page.screenshot({ path: fileURLToPath(new URL('./level-L004-dispatch-1180x820.png', import.meta.url)) });
+  await reachDetailsTime(page);
+  const wrongTime = await projectedTarget(page, 'detail-time-8');
+  await page.mouse.move(wrongTime.x, wrongTime.y);
+  await page.mouse.click(wrongTime.x, wrongTime.y);
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'listening-details-time', 'wrong time keeps the plan open');
+  const rightTime = await projectedTarget(page, 'detail-time-9');
+  await page.mouse.move(rightTime.x, rightTime.y);
+  await page.mouse.click(rightTime.x, rightTime.y);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-place');
+  const wrongPlace = await projectedTarget(page, 'detail-place-library');
+  await page.mouse.move(wrongPlace.x, wrongPlace.y);
+  await page.mouse.click(wrongPlace.x, wrongPlace.y);
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  assert.equal(await page.evaluate(() => window.__GA__.state().stage), 'listening-details-place', 'wrong place keeps the plan open');
+  const rightPlace = await projectedTarget(page, 'detail-place-hall');
+  await page.mouse.move(rightPlace.x, rightPlace.y);
+  await page.mouse.click(rightPlace.x, rightPlace.y);
+  await page.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
+  assert.equal(await page.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'answer clicks do not rotate the camera');
+  await page.screenshot({ path: fileURLToPath(new URL('./level-L005-schedule-1180x820.png', import.meta.url)) });
   assert.deepEqual(errors, []);
 
   const touchPage = await browser.newPage();
@@ -97,8 +131,16 @@ try {
   await touchPage.touchscreen.tap(touchPoint.x, touchPoint.y);
   await touchPage.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-complete');
   assert.equal(await touchPage.evaluate(() => window.__ctx.controls.state.yaw), touchYaw, 'touch answer does not rotate the camera');
+  await reachDetailsTime(touchPage, true);
+  const touchTime = await projectedTarget(touchPage, 'detail-time-9');
+  await touchPage.touchscreen.tap(touchTime.x, touchTime.y);
+  await touchPage.waitForFunction(() => window.__GA__.state().stage === 'listening-details-place');
+  const touchPlace = await projectedTarget(touchPage, 'detail-place-hall');
+  await touchPage.touchscreen.tap(touchPlace.x, touchPlace.y);
+  await touchPage.waitForFunction(() => window.__GA__.state().stage === 'listening-details-complete');
+  assert.equal(await touchPage.evaluate(() => window.__ctx.controls.state.yaw), touchYaw, 'touch answer does not rotate the camera');
   assert.deepEqual(touchErrors, []);
-  console.log(JSON.stringify({ pass: true, level: 'G06-04-01-L004', mechanic: 'route the fully heard announcement to a 3D school station; wrong route explains and permits retry', mouse: 'wrong library route then assembly success', touch: 'assembly success', cameraFixed: true, errors, touchErrors }));
+  console.log(JSON.stringify({ pass: true, levels: ['G06-04-01-L004', 'G06-04-01-L005'], mechanics: ['route the fully heard announcement to a 3D school station', 'replay then place time and location in a 3D schedule board'], mouse: 'wrong route, time and place followed by correct routes', touch: 'correct assembly, time and place', cameraFixed: true, errors, touchErrors }));
 } finally {
   await browser.close();
 }

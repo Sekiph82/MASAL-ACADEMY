@@ -189,6 +189,18 @@ export function installLearning(ctx, academy) {
     const result = academy.api.state();
     ctx.setTopicDispatchFeedback?.(topic, result.stage === 'listening-topic-complete');
   };
+  ctx.onListeningDetailTap = (kind, value) => {
+    const stage = academy.api.state().stage;
+    const action = kind === 'time'
+      ? ({ '8': 'pick-time-eight', '9': 'pick-time-nine', '10': 'pick-time-ten' })[value]
+      : kind === 'place'
+        ? ({ classroom: 'pick-place-classroom', hall: 'pick-place-main-hall', library: 'pick-place-library' })[value]
+        : null;
+    if (!action || (kind === 'time' && stage !== 'listening-details-time') || (kind === 'place' && stage !== 'listening-details-place')) return;
+    academy.api.step(action);
+    const after = academy.api.state();
+    ctx.setListeningDetailFeedback?.(kind, value, after.stage !== stage);
+  };
   const audioToggle = document.createElement('button');
   audioToggle.type = 'button';
   audioToggle.className = 'lesson-audio-toggle';
@@ -358,6 +370,7 @@ export function installLearning(ctx, academy) {
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent ? 'classroom' : 'home');
     ctx.setTopicDispatchReady?.(state.stage === 'listening-topic-answer');
+    ctx.setListeningDetailStage?.(state.stage);
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
     const responsibilityStage = state.stage.startsWith('responsibility-');
     ctx.setResponsibilityBoard?.(responsibilityStage);

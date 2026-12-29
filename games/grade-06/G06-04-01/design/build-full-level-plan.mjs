@@ -242,8 +242,8 @@ Object.assign(announcementDetails, {
   process_component: ['ENG.6.1.L2.b'],
   knowledge: 'After understanding the whole announcement topic, listen carefully again to locate significant time and place details.',
   skill: 'Recognise significant details and components within the whole current content by listening to it again carefully.',
-  game_mechanic: 'Replay the same complete original school announcement in the 3D classroom. Guided stages isolate one detail at a time: choose the stated time, then the stated place. Wrong answers explain the detail category and allow another response.',
-  student_action: 'Replay the complete announcement, choose 9 o’clock from three times, then choose the main hall from three school locations. No speaking or recording is required.',
+  game_mechanic: 'Replay the same complete original school announcement, then build the event plan on the 3D classroom board: place the heard time in the WHEN slot, then the heard location in the WHERE slot. Wrong tokens stay available for another try and explain the detail category; correct tokens remain in the visible plan. Accessible lesson-panel actions remain an equivalent fallback.',
+  student_action: 'Replay the complete announcement and place the 9 o’clock time token in WHEN, then place Main hall in WHERE. No speaking or recording is required.',
   correct_answer_or_rubric: 'Correct answers: 9 o’clock and main hall, in that order, after a complete replay. Pass requires both details; a correct guess before replay is not accepted.',
   error_code: 'E_ENG_6_1_L2_2',
   remediation_level_id: 'G06-04-01-L005-R',
@@ -455,6 +455,22 @@ const generatedPrimaryLevels = [...levels, ...promptLevels, ...integrationLevels
 // template must never erase more detailed level work that already exists on this branch.
 const existingLevelsById = new Map((existingPlan.primary_levels || []).map((row) => [row.level_id, row]));
 const primaryLevels = generatedPrimaryLevels.map((row) => ({ ...row, ...existingLevelsById.get(row.level_id) }));
+// These two existing listening levels have a reviewed, implemented mechanic revision.
+// Apply only these fields after preservation so regeneration cannot revert them.
+const listeningMechanicRevisions = new Map([
+  ['G06-04-01-L004', {
+    game_mechanic: 'In the 3D classroom, listen to the complete school-intercom announcement, then route its message from the classroom board to one of three illustrated school stations: assembly, library or lunch. The selected route pin animates in the world; a wrong route stays open and explains why one time/place clue is not the whole topic. Accessible lesson-panel actions remain as an equivalent fallback.',
+    student_action: 'Tap Play, listen to the whole fictional school announcement, then touch or click the matching illustrated station on the classroom dispatch board to route the announcement. No speaking or audio recording is requested.',
+  }],
+  ['G06-04-01-L005', {
+    game_mechanic: 'Replay the same complete original school announcement, then build the event plan on the 3D classroom board: place the heard time in the WHEN slot, then the heard location in the WHERE slot. Wrong tokens stay available for another try and explain the detail category; correct tokens remain in the visible plan. Accessible lesson-panel actions remain an equivalent fallback.',
+    student_action: 'Replay the complete announcement and place the 9 o’clock time token in WHEN, then place Main hall in WHERE. No speaking or recording is required.',
+  }],
+]);
+for (const row of primaryLevels) {
+  const revision = listeningMechanicRevisions.get(row.level_id);
+  if (revision) Object.assign(row, revision);
+}
 const visualContractId = 'G06-04-01-COZY-ROOM-VISUALS-v1';
 for (const row of primaryLevels) row.visual_contract_id = visualContractId;
 const leaderTransfer = primaryLevels.find((row) => row.level_id === 'G06-04-01-L009');
