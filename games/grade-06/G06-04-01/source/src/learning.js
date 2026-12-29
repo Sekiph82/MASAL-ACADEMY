@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1692,6 +1692,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-reorganize-complete') {
       showModel('<div class="school-notice-preview" aria-label="Reorganized class leader note"><strong>ASSEMBLY SETUP · NOTE</strong><div class="notice-scan-lines"><span>Dear student volunteers,</span><span>Please place the flags on the stage before 9:00.</span><span>Meet in the assembly hall.</span></div></div><span>Kaynak ayrıntılarını yeni okuyucuya göre yeniden düzenledin. Bu model bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = 'Mesajı kanıt kartındaki görev, zaman ve yerle kurdun.';
+      addAction('Build a quiet-entry welcome note', 'start-guided-quiet-entry-welcome-note');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-ready') {
+      showModel('<div class="school-notice-preview"><strong>LIBRARY · SOURCE CARD</strong><div class="notice-scan-lines"><span>READER <b>New readers</b></span><span>ROUTE <b>Library corridor</b></span><span>ORDER <b>Enter quietly · wait by room 6</b></span></div></div><span>Yeni okuyucuların kullanacağı sessiz giriş bilgisini bir nota çevir.</span>');
+      prompt.textContent = 'Sessiz giriş kaynağını incele.';
+      addAction('Inspect the library entry card', 'inspect-quiet-entry-source-card');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-purpose') {
+      showModel('<div class="school-notice-preview"><strong>MESSAGE PURPOSE</strong><div class="notice-scan-lines"><span>SOURCE <b>Quietly enter · wait by room 6</b></span><span>READER <b>New library readers</b></span></div></div><span>Kaynağın hangi işe yaradığını belirle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bilgiler kütüphaneye sakin giriş için; assembly hazırlığıyla ilgili değil.' : 'Yeni okuyucu için mesajın amacı nedir?';
+      addAction('Explain the calm library entry routine', 'choose-calm-library-entry-purpose'); addAction('Coordinate assembly setup', 'choose-assembly-purpose-quiet-entry');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-facts') {
+      showModel('<div class="school-notice-preview"><strong>USEFUL ROUTE FACTS</strong><div class="notice-scan-lines"><span>PLACE <b>Library corridor</b></span><span>ORDER <b>Enter quietly, then wait by room 6</b></span></div></div><span>Yeni mesaja yalnız bu rutini destekleyen ayrıntıları taşı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kütüphane koridoru ve oda 6 kaynakta var; sahne bayraklarından söz etmiyor.' : 'Hangi bilgiler sessiz giriş notuna yarar?';
+      addAction('Library corridor; enter quietly; wait by room 6', 'choose-quiet-entry-room-six-facts'); addAction('Flags on the assembly stage', 'choose-flag-stage-facts-quiet-entry');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-reader') {
+      showModel('<div class="school-notice-preview"><strong>NEW READER</strong><div class="notice-scan-lines"><span>WHO <b>New library readers</b></span><span>WHAT <b>How to enter and where to wait</b></span></div></div><span>Aynı rutini bu kez yeni okuyucular için düzenle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Not kütüphaneyi kullanacak yeni okuyuculara seslenir.' : 'Notu kim okuyacak?';
+      addAction('Dear new readers,', 'choose-new-library-readers'); addAction('Dear class leaders,', 'choose-class-leaders-quiet-entry');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-order') {
+      showModel('<div class="school-notice-preview"><strong>ROUTE ORDER</strong><div class="notice-scan-lines"><span>FIRST <b>Enter quietly</b></span><span>THEN <b>Wait by room 6</b></span><span>PLACE <b>Library corridor</b></span></div></div><span>Okuyucunun yapacağı adımları sırayla ver.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Önce sessizce gir, sonra oda 6 yanında bekle.' : 'Hangi sıra kaynağı doğru aktarır?';
+      addAction('Enter quietly, then wait by room 6.', 'choose-enter-then-wait-order'); addAction('Wait first, then enter loudly.', 'choose-wait-then-enter-order');
+      return;
+    }
+    if (state.stage === 'writing-quiet-reorg-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Reorganized quiet entry note"><strong>LIBRARY · WELCOME NOTE</strong><div class="notice-scan-lines"><span>Dear new readers,</span><span>Please enter quietly through the library corridor.</span><span>Then wait by room 6.</span></div></div><span>Kaynağın yer ve eylem sırasını yeni okuyucuya göre düzenledin. Rehberli model bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = 'Giriş sırası ve bekleme yerini kaynakla eşleştirdin.';
       return;
     }
 

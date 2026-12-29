@@ -616,3 +616,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 46 implemented / 0 accepted; conservative semantic candidates 161; MEB rights 0/20).
 - PASS: Chromium touch-emulation QA at 1400×876; four corrections completed, 0 JS errors. Not physical SM-X810 or teacher/student evidence. L046 captures inspected; 46 screenshot pairs recorded; visual consistency gap and G6 acceptance remain open.
 - Latest pushed commit before L046: 2d780d5. L046 local, no deployment. Next planned level: L047.
+
+
+# 2026-12-29 — My Daily Adventure L047
+
+- Added L047 as guided ENG.6.1.W5.b transfer of quiet-entry source facts into a welcome note for new library readers. The learner identifies purpose, relevant corridor/room facts, new audience and enter-then-wait order. Four corrected choices receive source-linked guidance; the guided task awards zero independent mastery.
+- PASS: build; focused unit tests 2/2; validator (180 planned, 46/46 outcomes, 166/166 components, 47 implemented / 0 accepted; conservative semantic candidates 161; MEB rights 0/20).
+- PASS: Chromium touch-emulation QA at 1400×876; four corrections completed, 0 JS errors. Not physical SM-X810 or teacher/student evidence. L047 captures inspected; 47 screenshot pairs recorded; visual consistency gap and G6 acceptance remain open.
+- Latest pushed commit before L047: 8568cbe. L047 local, no deployment. Next planned level: L048.
