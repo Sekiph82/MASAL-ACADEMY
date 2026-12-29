@@ -195,6 +195,16 @@ export function installLearning(ctx, academy) {
       academy.api.step('infer-class-helper-next-action');
     }
   };
+  ctx.onClassLeaderClueTap = (clue) => {
+    const stage = academy.api.state().stage;
+    if (clue === 'class-list' && stage === 'leader-class-list') {
+      academy.api.step('class-leader-check-class-list');
+      return;
+    }
+    if (clue === 'flag' && stage === 'leader-flag') {
+      academy.api.step('class-leader-take-school-flag');
+    }
+  };
   ctx.onTopicDispatchTap = (topic) => {
     if (academy.api.state().stage !== 'listening-topic-answer') return;
     const actionByTopic = {
@@ -412,7 +422,7 @@ export function installLearning(ctx, academy) {
     ctx.setResponsibilityBooksReturned?.(state.stage === 'responsibility-complete');
     const leaderStage = state.stage.startsWith('leader-');
     const reflectionStage = state.stage.startsWith('reflection-');
-    ctx.setClassLeaderBoard?.(leaderStage || reflectionStage);
+    ctx.setClassLeaderBoard?.(leaderStage || reflectionStage, state.stage);
     ctx.setClassLeaderReady?.(state.stage === 'leader-complete' || state.stage === 'reflection-complete');
     if (state.stage.endsWith('-ready')) { workbenchFamily = ''; workbenchParts = []; }
     const workbenchType = state.stage === 'complete' && workbenchParts.length ? 'Kanıt panon'

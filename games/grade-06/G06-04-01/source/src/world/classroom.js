@@ -458,6 +458,25 @@ export function buildClassroom(ctx) {
   const leaderCutout = new THREE.Mesh(new THREE.SphereGeometry(0.049, 16, 12), leaderRed);
   leaderCutout.position.set(0.535, 1.705, -1.788); leaderCutout.userData.noOutline = true; leaderCutout.layers.set(1); classLeaderBoard.add(leaderCutout);
 
+  // L009 makes the two authored clues actionable in the 3D world. Keep the
+  // generous, separate targets aligned to the class-list and flag cards.
+  const leaderListHit = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.44), new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+  }));
+  leaderListHit.position.set(-0.53, 1.60, -1.790); leaderListHit.userData.noOutline = true; classLeaderBoard.add(leaderListHit);
+  const leaderListItem = ctx.registerInteract(leaderListHit, {
+    id: 'class-leader-list-evidence', label: 'Check the class list before leaving', location: 'classroom', range: 4.2,
+    disabled: true, onUse: () => ctx.onClassLeaderClueTap?.('class-list')
+  });
+  const leaderFlagHit = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.44), new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+  }));
+  leaderFlagHit.position.set(0.53, 1.60, -1.790); leaderFlagHit.userData.noOutline = true; classLeaderBoard.add(leaderFlagHit);
+  const leaderFlagItem = ctx.registerInteract(leaderFlagHit, {
+    id: 'class-leader-flag-evidence', label: 'Take the school flag for assembly', location: 'classroom', range: 4.2,
+    disabled: true, onUse: () => ctx.onClassLeaderClueTap?.('flag')
+  });
+
   const classLeaderReady = new THREE.Group();
   classLeaderReady.name = 'class-leader-ready-evidence';
   classLeaderReady.visible = false;
@@ -469,7 +488,11 @@ export function buildClassroom(ctx) {
   }
   const assemblyBell = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), M.brass);
   assemblyBell.position.set(0.36, 1.61, -1.765); assemblyBell.castShadow = true; assemblyBell.userData.noOutline = true; assemblyBell.layers.set(1); classLeaderReady.add(assemblyBell);
-  ctx.setClassLeaderBoard = (visible) => { classLeaderBoard.visible = !!visible; };
+  ctx.setClassLeaderBoard = (visible, stage) => {
+    classLeaderBoard.visible = !!visible;
+    leaderListItem.disabled = !visible || stage !== 'leader-class-list';
+    leaderFlagItem.disabled = !visible || stage !== 'leader-flag';
+  };
   ctx.setClassLeaderReady = (ready) => { classLeaderReady.visible = !!ready; };
 
   // Large framed window, pale blue glass and gathered warm curtains on the left wall.
