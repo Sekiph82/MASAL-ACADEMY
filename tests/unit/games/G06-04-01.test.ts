@@ -41,8 +41,15 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L015'))?.phase).toBe('independent');
     expect(manifest.errorToLevel.E_ENG_6_1_P1_3).toBe('G06-04-01-L015');
     expect(manifest.curriculumNote).toMatch(/L015.*positive-statement intonation.*without speaking/s);
+    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L016'))?.phase).toBe('model');
+    expect(manifest.errorToLevel.E_ENG_6_1_R1_1).toBe('G06-04-01-L016');
+    expect(manifest.curriculumNote).toMatch(/L016.*ENG\.6\.1\.R1\.a-b.*awards no independent mastery/s);
+    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L017'))?.phase).toBe('guided');
+    expect(manifest.errorToLevel.E_ENG_6_1_R1_2).toBe('G06-04-01-L017');
+    expect(manifest.curriculumNote).toMatch(/L017.*ENG\.6\.1\.R1\.c.*guided practice task and awards no independent mastery/s);
     expect(manifest.outcomeIds).toContain('G6-ING-3');
     expect(manifest.outcomeIds).toContain('G6-ING-4');
+    expect(manifest.outcomeIds).toContain('G6-ING-6');
     expect(manifest.status).toBe('in_development');
     expect(manifest.curriculumStatus).toBe('partially_verified');
   });

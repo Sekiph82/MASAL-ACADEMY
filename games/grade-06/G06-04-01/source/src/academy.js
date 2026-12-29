@@ -28,6 +28,10 @@ export const STATEMENT_INTONATION_LEVEL_ID = 'G06-04-01-L014';
 export const STATEMENT_INTONATION_TASK_ID = 'G06-04-01-L014-recognise-positive-statement-intonation';
 export const DUTY_SENTENCE_LEVEL_ID = 'G06-04-01-L015';
 export const DUTY_SENTENCE_TASK_ID = 'G06-04-01-L015-build-class-leader-duty-sentence';
+export const READING_NOTICE_LEVEL_ID = 'G06-04-01-L016';
+export const READING_NOTICE_TASK_ID = 'G06-04-01-L016-predict-school-notice-purpose';
+export const READING_ROLE_LEVEL_ID = 'G06-04-01-L017';
+export const READING_ROLE_TASK_ID = 'G06-04-01-L017-predict-helper-duty-from-notice-clues';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -145,13 +149,29 @@ export const ACTION = Object.freeze({
   DUTY_VERB: 'choose-present-simple-helps-verb',
   DUTY_PURPOSE: 'choose-class-assembly-purpose',
   DUTY_CONTOUR: 'choose-falling-class-leader-statement-contour',
+  START_READING_NOTICE: 'start-school-notice-reading-model',
+  INSPECT_READING_NOTICE: 'inspect-school-notice-clues',
+  READING_NOTICE_CLUE: 'connect-flag-and-gathering-clues',
+  READING_NOTICE_BOOKS: 'connect-books-and-quiet-reading-clues',
+  READING_NOTICE_LUNCH: 'connect-trays-and-lunch-clues',
+  READING_NOTICE_ASSEMBLY: 'predict-national-day-assembly-purpose',
+  READING_NOTICE_LIBRARY: 'predict-library-return-purpose',
+  READING_NOTICE_LUNCH_PURPOSE: 'predict-lunch-service-purpose',
+  START_READING_ROLE: 'start-guided-helper-notice-reading',
+  INSPECT_READING_ROLE: 'inspect-helper-route-notice',
+  READING_ROLE_CLUE: 'connect-helper-badge-and-route-arrow',
+  READING_ROLE_BOOKS: 'connect-helper-badge-and-library-books',
+  READING_ROLE_LUNCH: 'connect-helper-badge-and-lunch-trays',
+  READING_ROLE_ASSEMBLY: 'predict-helper-guides-group-to-assembly',
+  READING_ROLE_LIBRARY: 'predict-helper-returns-books',
+  READING_ROLE_LUNCH_PURPOSE: 'predict-helper-prepares-lunch',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -311,7 +331,15 @@ export const rules = Object.freeze({
     if (state.stage === 'duty-sentence-verb') return [{ id: ACTION.DUTY_VERB }, { id: 'duty-verb-help' }];
     if (state.stage === 'duty-sentence-purpose') return [{ id: ACTION.DUTY_PURPOSE }, { id: 'duty-purpose-lunch-trays' }];
     if (state.stage === 'duty-sentence-contour') return [{ id: ACTION.DUTY_CONTOUR }, { id: 'duty-contour-rising-question' }];
-    if (state.stage === 'duty-sentence-complete') return [];
+    if (state.stage === 'duty-sentence-complete') return [{ id: ACTION.START_READING_NOTICE }];
+    if (state.stage === 'reading-notice-ready') return [{ id: ACTION.INSPECT_READING_NOTICE }];
+    if (state.stage === 'reading-notice-clues') return [{ id: ACTION.READING_NOTICE_CLUE }, { id: ACTION.READING_NOTICE_BOOKS }, { id: ACTION.READING_NOTICE_LUNCH }];
+    if (state.stage === 'reading-notice-purpose') return [{ id: ACTION.READING_NOTICE_ASSEMBLY }, { id: ACTION.READING_NOTICE_LIBRARY }, { id: ACTION.READING_NOTICE_LUNCH_PURPOSE }];
+    if (state.stage === 'reading-notice-complete') return [{ id: ACTION.START_READING_ROLE }];
+    if (state.stage === 'reading-role-ready') return [{ id: ACTION.INSPECT_READING_ROLE }];
+    if (state.stage === 'reading-role-clues') return [{ id: ACTION.READING_ROLE_CLUE }, { id: ACTION.READING_ROLE_BOOKS }, { id: ACTION.READING_ROLE_LUNCH }];
+    if (state.stage === 'reading-role-prediction') return [{ id: ACTION.READING_ROLE_ASSEMBLY }, { id: ACTION.READING_ROLE_LIBRARY }, { id: ACTION.READING_ROLE_LUNCH_PURPOSE }];
+    if (state.stage === 'reading-role-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -458,6 +486,16 @@ export const rules = Object.freeze({
       case ACTION.DUTY_PURPOSE: state.stage = 'duty-sentence-contour'; break;
       case ACTION.DUTY_CONTOUR: state.stage = 'duty-sentence-complete'; break;
       case 'duty-subject-assembly-hall': case 'duty-verb-help': case 'duty-purpose-lunch-trays': case 'duty-contour-rising-question': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_READING_NOTICE: state.stage = 'reading-notice-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_READING_NOTICE: state.stage = 'reading-notice-clues'; break;
+      case ACTION.READING_NOTICE_CLUE: state.stage = 'reading-notice-purpose'; break;
+      case ACTION.READING_NOTICE_ASSEMBLY: state.stage = 'reading-notice-complete'; break;
+      case ACTION.READING_NOTICE_BOOKS: case ACTION.READING_NOTICE_LUNCH: case ACTION.READING_NOTICE_LIBRARY: case ACTION.READING_NOTICE_LUNCH_PURPOSE: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_READING_ROLE: state.stage = 'reading-role-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_READING_ROLE: state.stage = 'reading-role-clues'; break;
+      case ACTION.READING_ROLE_CLUE: state.stage = 'reading-role-prediction'; break;
+      case ACTION.READING_ROLE_ASSEMBLY: state.stage = 'reading-role-complete'; break;
+      case ACTION.READING_ROLE_BOOKS: case ACTION.READING_ROLE_LUNCH: case ACTION.READING_ROLE_LIBRARY: case ACTION.READING_ROLE_LUNCH_PURPOSE: state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -748,6 +786,28 @@ export function installAcademy({
     onStart();
   }
 
+  function beginReadingNoticeDirect() {
+    const current = api.state();
+    if (current.stage === 'reading-notice-complete' || !STAGES.slice(STAGES.indexOf('reading-notice-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'reading-notice-ready', turn: Math.max(current.turn, STAGES.indexOf('reading-notice-ready')), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender(ACTION.START_READING_NOTICE);
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: READING_NOTICE_LEVEL_ID, phase: 'model' });
+    onStart();
+  }
+
+  function beginReadingRoleDirect() {
+    const current = api.state();
+    if (current.stage === 'reading-role-complete' || !STAGES.slice(STAGES.indexOf('reading-role-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'reading-role-ready', turn: Math.max(current.turn, STAGES.indexOf('reading-role-ready')), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender(ACTION.START_READING_ROLE);
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: READING_ROLE_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
   function ctxLocation(location) {
     globalThis.__ctx?.setLessonLocation?.(location);
   }
@@ -937,6 +997,26 @@ export function installAcademy({
       bridge.emit('attempt', { levelId: DUTY_SENTENCE_LEVEL_ID, taskId: DUTY_SENTENCE_TASK_ID, stepId: 'identify-positive-statement-contour-in-new-duty-context', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_3', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: DUTY_SENTENCE_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
     }
+    if (id === ACTION.START_READING_NOTICE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: READING_NOTICE_LEVEL_ID, phase: 'model' }); }
+    if ([ACTION.READING_NOTICE_CLUE, ACTION.READING_NOTICE_BOOKS, ACTION.READING_NOTICE_LUNCH].includes(id)) {
+      const correct = id === ACTION.READING_NOTICE_CLUE;
+      bridge.emit('attempt', { levelId: READING_NOTICE_LEVEL_ID, taskId: READING_NOTICE_TASK_ID, stepId: 'connect-background-knowledge-to-two-notice-clues', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_1', hintLevel: 0, response: id });
+    }
+    if ([ACTION.READING_NOTICE_ASSEMBLY, ACTION.READING_NOTICE_LIBRARY, ACTION.READING_NOTICE_LUNCH_PURPOSE].includes(id)) {
+      const correct = id === ACTION.READING_NOTICE_ASSEMBLY;
+      bridge.emit('attempt', { levelId: READING_NOTICE_LEVEL_ID, taskId: READING_NOTICE_TASK_ID, stepId: 'predict-notice-purpose-from-connected-clues', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_1', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: READING_NOTICE_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
+    if (id === ACTION.START_READING_ROLE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: READING_ROLE_LEVEL_ID, phase: 'guided' }); }
+    if ([ACTION.READING_ROLE_CLUE, ACTION.READING_ROLE_BOOKS, ACTION.READING_ROLE_LUNCH].includes(id)) {
+      const correct = id === ACTION.READING_ROLE_CLUE;
+      bridge.emit('attempt', { levelId: READING_ROLE_LEVEL_ID, taskId: READING_ROLE_TASK_ID, stepId: 'connect-helper-role-and-route-clues', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_2', hintLevel: 0, response: id });
+    }
+    if ([ACTION.READING_ROLE_ASSEMBLY, ACTION.READING_ROLE_LIBRARY, ACTION.READING_ROLE_LUNCH_PURPOSE].includes(id)) {
+      const correct = id === ACTION.READING_ROLE_ASSEMBLY;
+      bridge.emit('attempt', { levelId: READING_ROLE_LEVEL_ID, taskId: READING_ROLE_TASK_ID, stepId: 'make-a-guided-pre-reading-prediction', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_2', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: READING_ROLE_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
       bridge.emit('level_started', { levelId: LISTENING_LEVEL_ID, phase: PHASE });
@@ -980,6 +1060,8 @@ export function installAcademy({
     else if (startLevelId === PERMISSION_REQUEST_LEVEL_ID) beginPermissionRequestDirect();
     else if (startLevelId === STATEMENT_INTONATION_LEVEL_ID) beginStatementIntonationDirect();
     else if (startLevelId === DUTY_SENTENCE_LEVEL_ID) beginDutySentenceDirect();
+    else if (startLevelId === READING_NOTICE_LEVEL_ID) beginReadingNoticeDirect();
+    else if (startLevelId === READING_ROLE_LEVEL_ID) beginReadingRoleDirect();
     else if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
     else if (startLevelId === LEVEL_ID) onStart();
@@ -1001,6 +1083,8 @@ export function installAcademy({
     if (!awaitingInit && levelId === PERMISSION_REQUEST_LEVEL_ID) beginPermissionRequestDirect();
     if (!awaitingInit && levelId === STATEMENT_INTONATION_LEVEL_ID) beginStatementIntonationDirect();
     if (!awaitingInit && levelId === DUTY_SENTENCE_LEVEL_ID) beginDutySentenceDirect();
+    if (!awaitingInit && levelId === READING_NOTICE_LEVEL_ID) beginReadingNoticeDirect();
+    if (!awaitingInit && levelId === READING_ROLE_LEVEL_ID) beginReadingRoleDirect();
   });
   bridge.on('pause', () => { paused = true; flushSave(); onPause(); });
   bridge.on('resume', () => { paused = false; onResume(); });

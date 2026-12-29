@@ -1,7 +1,7 @@
 {
   "game_id": "G06-04-01",
   "contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
-  "reviewed_at": "2026-12-29T02:12:20.551Z",
+  "reviewed_at": "2026-12-29T02:31:51.266Z",
   "reviewer": "Codex visual inspection",
   "status": "visual_consistency_gap_found_pending_rework_and_human_quality_acceptance",
   "comparison": "Opening and active screenshots are hashed at gameplay size; per-level findings from the latest manual review are preserved. New captures default to review required and never receive automatic visual acceptance.",
@@ -11,7 +11,7 @@
     "It is not a teacher, student, or independent G6 quality sign-off.",
     "It does not certify every animation frame, transient feedback state, device resolution, or asset provenance."
   ],
-  "implemented_levels_reviewed": 15,
+  "implemented_levels_reviewed": 17,
   "accepted_levels": 0,
   "levels": [
     {
@@ -340,6 +340,50 @@
           "width": 1400,
           "height": 876,
           "sha256": "bed7c7b88ed46e2b32bd4b10abf9f9b8b784f2b222be377d3f042e84578f4b4e"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L016",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L016-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a04e7829bb8326b6a46e5ec47e1a69a5e3e57dfed3e8570f7b7825d245c39b7a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L016-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "43e39e6adde77d6f8c2d733fc5eb9891b72a08454af9c2d41d4d96503379f45d"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L017",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L017-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9e738f46fab402db1fcff1839e14d74c33756a56d3eab29f7faff6e4cf662ef9"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L017-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d4f4ab8e2420d60e0f12faff7ef791e3e5029d51b1f95b238b119c88c65251a1"
         }
       ],
       "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."

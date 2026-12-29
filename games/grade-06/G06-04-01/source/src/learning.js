@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -814,6 +814,62 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'duty-sentence-complete') {
       showModel('<span class="lesson-model-icon">TAM CÜMLE</span><span>A class leader helps their group line up for assembly.</span>');
       prompt.textContent = state.listeningMistakes ? 'Cümleyi düzelttin; bu tur bağımsız puan vermez. Yeni görevde okul sorumluluğu ve ezgi eşleştirmesini yeniden deneyeceksin.' : 'Dört kararı da ilk denemede yaptın: rol, fiil, görev ve ezgi. Okul sorumluluğunu yazılı olarak kurdun; konuşma istenmedi.';
+      addAction('Continue to the school celebration notice', 'start-school-notice-reading-model');
+      return;
+    }
+    if (state.stage === 'reading-notice-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional school notice clue card"><strong>REPUBLIC DAY ASSEMBLY</strong><div class="school-notice-clues" role="img" aria-label="A flag and students gathered together"><span class="notice-flag" aria-hidden="true">⚑</span><span class="notice-students" aria-hidden="true"><i></i><i></i><i></i></span></div><small>NOTICE · MAIN HALL</small></div><span>Okul duyurusunu okumadan önce bildiklerini hatırla. Başlık, bayrak ve birlikte duran öğrenciler sana hangi okul deneyimini düşündürüyor?</span>');
+      prompt.textContent = 'Önce duyuru kartındaki ipuçlarını incele.';
+      addAction('Inspect the notice clues', 'inspect-school-notice-clues');
+      return;
+    }
+    if (state.stage === 'reading-notice-clues') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional school notice clue card"><strong>REPUBLIC DAY ASSEMBLY</strong><div class="school-notice-clues" role="img" aria-label="A flag and students gathered together"><span class="notice-flag" aria-hidden="true">⚑</span><span class="notice-students" aria-hidden="true"><i></i><i></i><i></i></span></div><small>NOTICE · MAIN HALL</small></div><span>Başlıkla görselleri birleştir: bayrak ve birlikte toplanan öğrenciler sana okul töreni deneyimini hatırlatabilir. Ayrıntılı duyuruyu henüz okumuyoruz.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitaplar sessiz okumayı, tepsiler yemek servisini düşündürür. Burada bayrakla toplanan öğrenciler birlikte bir okul töreni ipucudur.' : 'Hangi iki görsel ipucu duyurunun okul töreniyle ilgili olduğunu destekliyor?';
+      addAction('Flag + students gathering', 'connect-flag-and-gathering-clues');
+      addAction('Books + quiet reading', 'connect-books-and-quiet-reading-clues');
+      addAction('Trays + lunch table', 'connect-trays-and-lunch-clues');
+      return;
+    }
+    if (state.stage === 'reading-notice-purpose') {
+      showModel('<span class="lesson-model-icon">TAHMİN ET</span><span>Bayrak ve toplanan öğrenciler ipuçlarını okul töreni deneyiminle birleştirdin. Duyurunun ayrıntılarını okumadan önce amacını tahmin et.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpuçları okul kutlaması ve tören hazırlığıyla uyumlu. Kitap iadesi ya da yemek servisi bu görselleri açıklamıyor.' : 'Bu duyuru büyük olasılıkla ne için hazırlanmış?';
+      addAction('Prepare for the national-day assembly', 'predict-national-day-assembly-purpose');
+      addAction('Return books to the library', 'predict-library-return-purpose');
+      addAction('Set out lunch for students', 'predict-lunch-service-purpose');
+      return;
+    }
+    if (state.stage === 'reading-notice-complete') {
+      showModel('<span class="lesson-model-icon">MODEL TAMAMLANDI</span><span>Başlık ve görsel ipuçlarını önceden bildiğin okul deneyimiyle bağladın ve okumadan önce amaca yönelik bir tahmin yaptın.</span>');
+      prompt.textContent = 'Modelden sonra yeni bir okul rolü duyurusunda tahminini kendin yap.';
+      addAction('Continue to the guided helper notice', 'start-guided-helper-notice-reading');
+      return;
+    }
+    if (state.stage === 'reading-role-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional class-helper route notice"><strong>CLASS HELPER ROUTE</strong><div class="school-notice-clues" role="img" aria-label="A helper badge and a route arrow"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">➜ <i></i><i></i></span></div><small>HELPER · HALLWAY</small></div><span>Yeni duyuru. Bu kez okul yardımcısının rolünü ve rota işaretini incele; görevini okumadan önce ipuçlarına dayanarak tahmin et.</span>');
+      prompt.textContent = 'Rehberli tahmin için duyuru ipuçlarını aç.';
+      addAction('Inspect the helper route notice', 'inspect-helper-route-notice');
+      return;
+    }
+    if (state.stage === 'reading-role-clues') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional class-helper route notice"><strong>CLASS HELPER ROUTE</strong><div class="school-notice-clues" role="img" aria-label="A helper badge and a route arrow"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">➜ <i></i><i></i></span></div><small>HELPER · HALLWAY</small></div><span>Önceki modelde başlık ve görselleri bağlamıştın. Şimdi yardımcının rolüyle ok işaretini ilişkilendir ve bir sonraki görevini tahmin et.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitap resmi kütüphane görevini, yemek tepsisi öğle servisini destekler. Yardımcı rozeti ve koridor oku okul içi rehberliği düşündürür.' : 'Hangi ipuçları okul yardımcısının bir gruba yol göstereceğini destekliyor?';
+      addAction('Helper badge + route arrow', 'connect-helper-badge-and-route-arrow');
+      addAction('Helper badge + library books', 'connect-helper-badge-and-library-books');
+      addAction('Helper badge + lunch trays', 'connect-helper-badge-and-lunch-trays');
+      return;
+    }
+    if (state.stage === 'reading-role-prediction') {
+      showModel('<span class="lesson-model-icon">TAHMİNİNİ UYGULA</span><span>Rozet ve koridor oku görev ipuçlarıdır. Şimdi yeni duyurunun olası işini seç; bu kez önceki yanıttan sonra kendi tahminini yapıyorsun.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Koridor oku grubu bir yere götürmeyi, kütüphane kitapları iade görevini düşündürür.' : 'Sınıf yardımcısı gruba hangi görevde yol gösterebilir?';
+      addAction('Guide the group to the assembly hall', 'predict-helper-guides-group-to-assembly');
+      addAction('Return the books to the library', 'predict-helper-returns-books');
+      addAction('Prepare lunch for the class', 'predict-helper-prepares-lunch');
+      return;
+    }
+    if (state.stage === 'reading-role-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ TAHMİN</span><span>Rozet ve rota işaretini kullanarak sınıf yardımcısının grubu tören salonuna götüreceğini tahmin ettin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltmelerinden sonra bu rehberli tur bağımsız ustalık sayılmaz.' : 'İki tahmin kararını ipucuna dayalı verdin; bu rehberli okuma öncesi çalışması bağımsız ustalık sayılmaz.';
       return;
     }
 

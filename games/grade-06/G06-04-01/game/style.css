@@ -398,6 +398,14 @@ body.nohud .hud { display: none !important; }
   color: #493b52; line-height: 1.4;
 }
 .lesson-panel-school .lesson-model-icon { flex: 0 0 auto; font-size: 1.7em; line-height: 1; }
+.school-notice-preview { flex: 0 0 156px; display: grid; justify-items: center; gap: 3px; padding: 7px 9px; border: 1px solid #a97a45; border-radius: 9px; background: linear-gradient(145deg, #fff8e8, #f0e3c9); color: #493b52; box-shadow: inset 0 1px #fff; }
+.school-notice-preview strong { font-size: 10px; line-height: 1.15; text-align: center; letter-spacing: .035em; }
+.school-notice-preview small { color: #6b5744; font-size: 9px; font-weight: 700; }
+.school-notice-clues { display: flex; align-items: center; gap: 9px; min-height: 28px; }
+.notice-flag { color: #9d382f; font-size: 27px; line-height: 1; text-shadow: 0 1px #fff; }
+.notice-students { display: flex; align-items: end; gap: 3px; height: 24px; padding: 2px 6px 0; border-bottom: 2px solid #477b70; }
+.notice-students i { position: relative; width: 8px; height: 12px; border-radius: 5px 5px 2px 2px; background: #568c7d; }
+.notice-students i::before { position: absolute; top: -6px; left: 1px; width: 6px; height: 6px; border-radius: 50%; background: #d6a36b; content: ''; }
 .lesson-choice-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .lesson-choice-grid .lesson-choice { width: 100%; min-height: 56px; text-align: left; }
 
