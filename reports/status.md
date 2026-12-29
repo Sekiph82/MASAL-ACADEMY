@@ -527,4 +527,4 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - Added L035 as a guided ENG.6.1.W1.b note-planning task. The learner uses a fictional new-classmate context to select a helpful responsibility (show the classroom) and a useful destination detail (room number); wrong choices explain the context mismatch. Guided corrections award zero independent mastery or writing-production evidence.
 - PASS: build; focused unit tests 2/2; plan validator (180 planned, 46/46 outcomes, 166/166 components, 35 implemented / 0 accepted; conservative semantic candidate rows 159; 20 MEB slots / 0 rights verified).
 - PASS: Chromium touch-emulation QA at 1400×876, two corrected choices, intended responsibility/detail reached, 0 JS errors. Not SM-X810, teacher, or student evidence. L035 opening/active screenshots inspected; 35 screenshot pairs recorded. Visual consistency gap and human G6 acceptance remain open.
-- Latest pushed commit remains 946d50f (L034). L035 is local and uncommitted; no deployment. Next planned level: L036.
+- L035 pushed in commit 57dabae; no deployment. Next planned level: L036.
