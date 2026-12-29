@@ -1,0 +1,36 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+const require = createRequire(new URL('../source/package.json', import.meta.url));
+const puppeteer = require('puppeteer-core');
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1400, height: 876, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4193/?q=low', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__APP_READY__, { timeout: 30000 });
+  await (await page.$('[data-action="start"]')).tap();
+  await page.waitForFunction(() => window.__ctx.game.state.started && !window.__ctx.game.ui.introOpen);
+  const restored = await page.evaluate(() => window.__GA__.restore({ ...window.__GA__.snapshot(), stage: 'reading-detail-complete', turn: 1500, announcementPlayed: true, announcementHeard: true, listeningMistakes: 0 }));
+  assert.equal(restored, true);
+  await (await page.$('[data-ga-action="start-reading-prediction-check-model"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-meaning-model-ready' && window.__ctx.lessonLocation === 'classroom');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L022-opening-1400x876.png') });
+  await (await page.$('[data-ga-action="inspect-national-day-prediction-evidence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-meaning-model-prediction');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L022-active-1400x876.png') });
+  await (await page.$('[data-ga-action="choose-library-detail-for-celebration"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  await (await page.$('[data-ga-action="confirm-flag-duty-supports-celebration-prediction"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-meaning-model-classify');
+  await (await page.$('[data-ga-action="classify-eight-thirty-as-duty-detail"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  await (await page.$('[data-ga-action="classify-place-flags-as-duty-detail"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'reading-meaning-model-complete');
+  const completion = await page.evaluate(() => window.__GA__.state());
+  assert.equal(completion.listeningMistakes, 2);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ pass: true, level: 'G06-04-01-L022', route: 'independent R2.c reading → R3.a-b model', correctedChoices: 2, independentCredit: 0, device: 'Chromium touch emulation; not physical Android', errors }));
+} finally { await browser.close(); }

@@ -40,6 +40,8 @@ export const SCAN_GUIDED_LEVEL_ID = 'G06-04-01-L020';
 export const SCAN_GUIDED_TASK_ID = 'G06-04-01-L020-scan-quiet-entry-role-action-place';
 export const READING_DETAIL_LEVEL_ID = 'G06-04-01-L021';
 export const READING_DETAIL_TASK_ID = 'G06-04-01-L021-read-assembly-notice-details';
+export const READING_MEANING_LEVEL_ID = 'G06-04-01-L022';
+export const READING_MEANING_TASK_ID = 'G06-04-01-L022-check-prediction-and-classify-evidence';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -204,13 +206,19 @@ export const ACTION = Object.freeze({
   DETAIL_TIMEPLACE: 'choose-830-room-6-details',
   DETAIL_HALL: 'choose-900-school-hall-details',
   DETAIL_LIBRARY_ROOM: 'choose-830-library-details',
+  START_READING_MEANING: 'start-reading-prediction-check-model',
+  INSPECT_MEANING_NOTICE: 'inspect-national-day-prediction-evidence',
+  MEANING_SUPPORTS: 'confirm-flag-duty-supports-celebration-prediction',
+  MEANING_LIBRARY: 'choose-library-detail-for-celebration',
+  MEANING_CLASSIFY: 'classify-place-flags-as-duty-detail',
+  MEANING_CLASSIFY_TIME: 'classify-eight-thirty-as-duty-detail',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete', 'reading-meaning-model-ready', 'reading-meaning-model-prediction', 'reading-meaning-model-classify', 'reading-meaning-model-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -394,7 +402,11 @@ export const rules = Object.freeze({
     if (state.stage === 'reading-detail-ready') return [{ id: ACTION.INSPECT_DETAIL_NOTICE }];
     if (state.stage === 'reading-detail-duty') return [{ id: ACTION.DETAIL_FLAGS }, { id: ACTION.DETAIL_LIBRARY }, { id: ACTION.DETAIL_LUNCH }];
     if (state.stage === 'reading-detail-time-place') return [{ id: ACTION.DETAIL_TIMEPLACE }, { id: ACTION.DETAIL_HALL }, { id: ACTION.DETAIL_LIBRARY_ROOM }];
-    if (state.stage === 'reading-detail-complete') return [];
+    if (state.stage === 'reading-detail-complete') return [{ id: ACTION.START_READING_MEANING }];
+    if (state.stage === 'reading-meaning-model-ready') return [{ id: ACTION.INSPECT_MEANING_NOTICE }];
+    if (state.stage === 'reading-meaning-model-prediction') return [{ id: ACTION.MEANING_SUPPORTS }, { id: ACTION.MEANING_LIBRARY }];
+    if (state.stage === 'reading-meaning-model-classify') return [{ id: ACTION.MEANING_CLASSIFY }, { id: ACTION.MEANING_CLASSIFY_TIME }];
+    if (state.stage === 'reading-meaning-model-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -571,6 +583,11 @@ export const rules = Object.freeze({
       case ACTION.DETAIL_FLAGS: state.stage = 'reading-detail-time-place'; break;
       case ACTION.DETAIL_TIMEPLACE: state.stage = 'reading-detail-complete'; break;
       case ACTION.DETAIL_LIBRARY: case ACTION.DETAIL_LUNCH: case ACTION.DETAIL_HALL: case ACTION.DETAIL_LIBRARY_ROOM: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_READING_MEANING: state.stage = 'reading-meaning-model-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_MEANING_NOTICE: state.stage = 'reading-meaning-model-prediction'; break;
+      case ACTION.MEANING_SUPPORTS: state.stage = 'reading-meaning-model-classify'; break;
+      case ACTION.MEANING_CLASSIFY: state.stage = 'reading-meaning-model-complete'; break;
+      case ACTION.MEANING_LIBRARY: case ACTION.MEANING_CLASSIFY_TIME: state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -1142,6 +1159,12 @@ export function installAcademy({
       const correct = id === ACTION.DETAIL_TIMEPLACE;
       bridge.emit('attempt', { levelId: READING_DETAIL_LEVEL_ID, taskId: READING_DETAIL_TASK_ID, stepId: 'read-notice-for-meeting-time-and-place', correct, errorCode: correct ? null : 'E_ENG_6_1_R2_3', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: READING_DETAIL_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    if (id === ACTION.START_READING_MEANING) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: READING_MEANING_LEVEL_ID, phase: 'model' }); }
+    if ([ACTION.MEANING_SUPPORTS, ACTION.MEANING_LIBRARY, ACTION.MEANING_CLASSIFY, ACTION.MEANING_CLASSIFY_TIME].includes(id)) {
+      const correct = id === ACTION.MEANING_SUPPORTS || id === ACTION.MEANING_CLASSIFY;
+      bridge.emit('attempt', { levelId: READING_MEANING_LEVEL_ID, taskId: READING_MEANING_TASK_ID, stepId: id === ACTION.MEANING_SUPPORTS || id === ACTION.MEANING_LIBRARY ? 'check-initial-celebration-prediction' : 'classify-notice-detail', correct, errorCode: correct ? null : 'E_ENG_6_1_R3_1', hintLevel: 0, response: id });
+      if (id === ACTION.MEANING_CLASSIFY || id === ACTION.MEANING_CLASSIFY_TIME) bridge.emit('level_completed', { levelId: READING_MEANING_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');

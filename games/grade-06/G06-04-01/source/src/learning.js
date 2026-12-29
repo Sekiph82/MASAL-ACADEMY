@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -980,6 +980,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-detail-complete') {
       showModel('<span class="lesson-model-icon">BAĞIMSIZ AYRINTI OKUMA</span><span>Duyurudaki görev, zaman ve yer ayrıntılarını buldun.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen cevaplar bu denemede bağımsız ustalık puanı vermez.' : 'İki kararı da ilk denemede, yardım almadan verdin.';
+      addAction('Check a prediction against reading evidence', 'start-reading-prediction-check-model');
+      return;
+    }
+    if (state.stage === 'reading-meaning-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Model: başlık ve önceki ipuçlarından “okul kutlaması hazırlığı” diye tahmin ettin. Şimdi metni kontrol ederek tahmininin kanıtla uyuşup uyuşmadığını gör.</span>');
+      prompt.textContent = 'Duyuru içeriğini aç ve ilk tahmini kanıtla karşılaştır.';
+      addAction('Read the notice', 'inspect-national-day-prediction-evidence');
+      return;
+    }
+    if (state.stage === 'reading-meaning-model-prediction') {
+      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Ön tahminin okul kutlaması hazırlığıydı. Bayrak yerleştirme görevi bunu destekliyor. Tahmini değiştirmek için değil, görünen metin kanıtıyla kontrol etmek için oku.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrak yerleştirme kutlama hazırlığını destekler; kitap iadesi bu duyuruda yazmıyor.' : 'Hangi metin ayrıntısı ilk tahmini destekliyor?';
+      addAction('Class leaders place flags', 'confirm-flag-duty-supports-celebration-prediction');
+      addAction('Students return library books', 'choose-library-detail-for-celebration');
+      return;
+    }
+    if (state.stage === 'reading-meaning-model-classify') {
+      showModel('<span class="lesson-model-icon">METNİ SINIFLANDIR</span><span>“Class leaders place flags” satırı tahmini destekleyen görev bilgisidir. Şimdi ayrıntının hangi türü olduğunu bul.</span>');
+      prompt.textContent = state.listeningMistakes ? '8:30 zaman bilgisidir. “Place flags” görev/eylem ayrıntısıdır.' : '“Place flags” hangi tür önemli ayrıntıdır?';
+      addAction('A duty/action detail', 'classify-place-flags-as-duty-detail');
+      addAction('A time detail', 'classify-eight-thirty-as-duty-detail');
+      return;
+    }
+    if (state.stage === 'reading-meaning-model-complete') {
+      showModel('<span class="lesson-model-icon">MODEL: KANITLA KONTROL ET</span><span>Tahminini metindeki görev ayrıntısıyla karşılaştırdın ve bilgiyi türüne göre sınıflandırdın. Bu model cevapları bağımsız ustalık sayılmaz.</span>');
+      prompt.textContent = 'Sonraki seviyede metin ipuçları arasındaki ilişkiden kendin anlam çıkaracaksın.';
       return;
     }
 
