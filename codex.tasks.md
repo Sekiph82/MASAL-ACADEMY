@@ -136,4 +136,5 @@ Owner decision dated 2026-12-28: each of these games has a planning target of 15
 - 2026-12-29: Replaced the former `tasks-codex.md` with this single Codex ledger at the user’s request. Added mandatory session-start/context-compaction protocol and anti-repeat closeout for the repeatedly revisited display-size investigation. The actual game quality work remains open; this file does not mark acceptance.
 - 2026-12-29: Rechecked official 2026–27 TYMM grade-six Turkish outcome labels and assessment guidance; recorded the current source check while keeping shared curriculum reconciliation owner-blocked. No game scope, question set, or mapping was changed.
 
+- **2026-12-30 external-state check (minimap marker update):** synced `codex.tasks.md` to `Sekiph82/MASAL-ACADEMY:gorev-planlayicisi`. GitHub commit `2732678e76c1a41fa4f9bffea8f0f73986ef28c1`; blob `75edef16bc7fb908ce5894157676b78a206a350d`. Fetch-back content matched the local ledger after newline normalization. This sync records controlled minimap marker evidence; it does not change the latest independent G6 score or any external owner/device/student gate.
 
