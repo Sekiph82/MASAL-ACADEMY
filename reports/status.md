@@ -704,3 +704,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: Chromium touch emulation completed a four-error repaired route and a clean 4/4 route; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
 - Visual inventory now records 57 screenshot pairs. L057 active screen inspected and consistent with the classroom framing of L055–L056; global style gap and human G6 acceptance remain open. No deployment. Next planned level: L058.
 - Implementation and evidence commits are pending.
+
+# 2026-12-29 — My Daily Adventure L058
+
+- Added L058 model ENG.6.1.S3.a-b task for the school assembly helper note. Learners identify the suitable message form, greeting-purpose-detail order and flag/chair support cards. It is a model-only text task and awards zero independent mastery.
+- PASS: build; focused unit tests 2/2; level-plan validator (180 planned, 46/46 outcomes, 166/166 components, 58 implemented / 0 accepted; 20 MEB slots / 0 rights verified; no structural issues).
+- PASS: Chromium touch emulation completed a three-error repaired route and a clean three-step model route; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
+- Visual inventory now records 58 screenshot pairs. L058 active screen inspected and consistent with the recent classroom framing; global style gap and human G6 acceptance remain open. No deployment. Next planned level: L059 guided S3.a-d task.
+- Implementation and evidence commits are pending.
