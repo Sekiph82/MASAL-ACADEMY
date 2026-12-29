@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1252,6 +1252,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'grammar-guided-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ DİL BİLGİSİ</span><span>Tek rehber için “There is a guide at the door” eşleşti. Bu rehberli seçim sözlü tekrar veya bağımsız dil bilgisi ustalığı kanıtı değildir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen rehberli yanıtlar ustalık puanı vermez.' : 'İki rehberli adımı doğru tamamladın.';
+      addAction('Build a new classroom sentence', 'start-independent-celebration-sentence-build');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Four class posters celebration board"><strong>CELEBRATION BOARD</strong><div class="notice-scan-lines"><span>COUNT <b>Four posters</b></span><span>TOPIC <b>School celebration</b></span><span>NEW SENTENCE <b>Build with word tiles</b></span></div></div><span>İpucu gizli. Yeni kutlama panosu sahnesindeki dört afişi say ve sözcük kartlarını sırayla seçerek cümle kur.</span>');
+      prompt.textContent = 'Kutlama panosu sahnesini oku.';
+      addAction('Inspect the four class posters', 'inspect-four-class-posters-scene');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-there') {
+      showModel('<div class="school-notice-preview" aria-label="Sentence builder first tile"><strong>YOUR SENTENCE</strong><div class="notice-scan-lines"><span>SCENE <b>Four class posters</b></span><span>BUILT <b>___ ___ ___ ___</b></span></div></div><span>İlk kartla cümleyi başlat.</span>');
+      prompt.textContent = 'Hangi sözcük cümleyi başlatır?';
+      addAction('There', 'sentence-tile-there'); addAction('It', 'sentence-tile-it');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-are') {
+      showModel('<div class="school-notice-preview" aria-label="Sentence builder second tile"><strong>YOUR SENTENCE</strong><div class="notice-scan-lines"><span>BUILT <b>There ___ ___ ___</b></span><span>COUNT <b>Four posters</b></span></div></div><span>Dört afiş var. Sayı ipucuna uyan cümle parçasını ekle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Birden fazla afiş için “are” seç.' : 'There sözcüğünden sonra hangi parça gelir?';
+      addAction('are', 'sentence-tile-are'); addAction('is', 'sentence-tile-is');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-four') {
+      showModel('<div class="school-notice-preview" aria-label="Sentence builder count tile"><strong>YOUR SENTENCE</strong><div class="notice-scan-lines"><span>BUILT <b>There are ___ ___</b></span><span>COUNT <b>Four posters</b></span></div></div><span>Panoda dört afiş var. Gördüğün sayı bilgisini cümleye ekle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sahnede bir değil dört afiş var.' : 'Hangi sayı panodaki nesne sayısını anlatır?';
+      addAction('four', 'sentence-tile-four'); addAction('one', 'sentence-tile-one');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-noun') {
+      showModel('<div class="school-notice-preview" aria-label="Sentence builder final tile"><strong>YOUR SENTENCE</strong><div class="notice-scan-lines"><span>BUILT <b>There are four ___</b></span><span>SCENE <b>Class posters</b></span></div></div><span>Son kartta sahnedeki nesneleri adlandır ve kurduğun cümleyi tamamla.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Cümle kutlama panosundaki nesneleri anlatmalı; “class posters” doğru addır.' : 'Cümleyi hangi isim grubu tamamlar?';
+      addAction('class posters', 'sentence-tile-class-posters'); addAction('class leader', 'sentence-tile-class-leader');
+      return;
+    }
+    if (state.stage === 'grammar-transfer-complete') {
+      showModel('<span class="lesson-model-icon">SENİN KURDUĞUN CÜMLE</span><span>There are four class posters. Sözcük kartları ekranda yeni bir cümle oluşturdu; bu görev sözlü iletişimi kanıtlamaz.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız ustalık puanı verilmez.' : 'Dört kartı da ilk denemede doğru sıraladın.';
       return;
     }
 
