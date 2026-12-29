@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 12,
+  "implemented_primary_level_count": 13,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -419,17 +419,17 @@
     },
     {
       "level_id": "G06-04-01-L013",
-      "section": "School Life / Sesletim / Observe and model / school assembly",
+      "section": "School Life / Sesletim / Observe and model / classroom permission request",
       "official_outcome_code": "ENG.6.1.P1.",
       "process_component": [
         "ENG.6.1.P1.a",
         "ENG.6.1.P1.b"
       ],
       "knowledge": "Konuya ait hedef sesletim ögelerini seçip doğru kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "notice, practise and select target pronunciation and intonation: use school assembly evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a school assembly evidence path in school entry, corridors, assembly area and celebration board; task focus: school assembly; listen to an original short line, repeat its target phrase to a teacher/partner, recognise the contour in a different context and use a short phrase in an in-person task; no recording or machine speech score. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "In the school assembly scene, listen to an original model, point to the positive/negative contour clue, then repeat its target phrase to a teacher or partner without any recording.",
-      "correct_answer_or_rubric": "Pass when the selected intonation pattern matches the original model and a new context, and an in-person teacher/partner rubric confirms the learner repeated and used the target phrase understandably. The app records choices only, never audio; a non-voice accommodation is practice evidence and does not claim oral mastery.",
+      "skill": "hear a short permission question, connect its question intonation and polite wording to the classroom pair-work context, and distinguish it from a statement. This model activity does not assess spoken production.",
+      "game_mechanic": "Listen to the original model “May I work in pairs for this activity, please?” and choose which written option is a polite request for teacher permission to work in pairs. A statement about a routine or a request about lunch triggers explanatory feedback. No microphone, speech recording, speech recognition, or spoken response is required.",
+      "student_action": "Listen to the short model, then select the sentence that politely asks the teacher for permission to work with a partner. Pointing and tapping are the only required responses.",
+      "correct_answer_or_rubric": "Pass the model task when the learner selects “May I work in pairs for this activity, please?” The task demonstrates recognition only and awards zero independent pronunciation or speaking mastery.",
       "error_code": "E_ENG_6_1_P1_1",
       "remediation_level_id": "G06-04-01-L013-R",
       "remediation": {
@@ -439,7 +439,7 @@
         "repair_action": "Show a new contrasting school assembly clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L013.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new school assembly situation in a different school life location; use new evidence to listen to an original short line, repeat its target phrase to a teacher/partner, recognise the contour in a different context and use a short phrase in an in-person task; no recording or machine speech score. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later unseen permission scenario should ask the learner to recognise a polite request from new written and audio options and explain the clue by tapping. This does not claim oral production mastery; no voice recording or spoken response is used.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Konuya ait hedef sesletim ögelerini seçip doğru kullanır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
@@ -447,7 +447,9 @@
       "design_signature": "ENG.6.1.P1.|model|school entry, corridors, assembly area and celebration board|school assembly|P1",
       "voice_recording": "not used",
       "review_status": "review_required",
-      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "audio_asset": "games/grade-06/G06-04-01/game/assets/audio/permission-request-model.wav",
+      "audio_transcript": "May I work in pairs for this activity, please?"
     },
     {
       "level_id": "G06-04-01-L014",

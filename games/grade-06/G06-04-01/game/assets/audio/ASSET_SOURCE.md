@@ -60,3 +60,13 @@
 - Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-visitor-guide-announcement.ps1`.
 - SHA-256: `26124D830141D7A46802E5395E1C805924C7F76B59156831EB1609C391964A21`.
 - Human pronunciation, naturalness, intelligibility and age-suitability review remains open. This is original fictional content, not an MEB item.
+
+## L013 permission-request listening model
+
+- File: `permission-request-model.wav` (original fictional classroom sentence, synthesized locally).
+- Transcript: “May I work in pairs for this activity, please?”
+- Voice: Windows System.Speech English voice, generated offline without a paid API.
+- Generation: `powershell -NoProfile -File games/grade-06/G06-04-01/design/scripts/generate-permission-request-model.ps1`.
+- SHA-256: `362F9BB3C7FB87D4AA999EE34F818176E2EFF6A41FC34F165B4EE51284FDD366`.
+- Use: model-stage listening recognition for G06-04-01-L013, connecting polite permission wording to pair work. The game does not require speech, record a learner, or award independent pronunciation mastery. This is original fictional content, not an MEB item.
+- Review: pronunciation, naturalness, intelligibility and age-suitability review remains open.

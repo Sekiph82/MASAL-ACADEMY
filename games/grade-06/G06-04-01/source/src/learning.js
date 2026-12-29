@@ -12,6 +12,7 @@ export function installLearning(ctx, academy) {
   const leaderAudio = new Audio('assets/audio/class-leader-assembly-announcement.wav');
   const quietEntryAudio = new Audio('assets/audio/quiet-entry-announcement.wav');
   const visitorGuideAudio = new Audio('assets/audio/visitor-guide-announcement.wav');
+  const permissionRequestAudio = new Audio('assets/audio/permission-request-model.wav');
   announcementAudio.preload = 'auto';
   transferAudio.preload = 'auto';
   meaningAudio.preload = 'auto';
@@ -19,6 +20,7 @@ export function installLearning(ctx, academy) {
   leaderAudio.preload = 'auto';
   quietEntryAudio.preload = 'auto';
   visitorGuideAudio.preload = 'auto';
+  permissionRequestAudio.preload = 'auto';
   ctx.lessonAnnouncementAudio = announcementAudio;
   ctx.lessonTransferAudio = transferAudio;
   ctx.lessonMeaningAudio = meaningAudio;
@@ -26,6 +28,7 @@ export function installLearning(ctx, academy) {
   ctx.lessonLeaderAudio = leaderAudio;
   ctx.lessonQuietEntryAudio = quietEntryAudio;
   ctx.lessonVisitorGuideAudio = visitorGuideAudio;
+  ctx.lessonPermissionRequestAudio = permissionRequestAudio;
   announcementAudio.addEventListener('ended', () => {
     const stage = academy.api.state().stage;
     if (stage === 'listening-topic-playing') academy.api.step('school-announcement-heard');
@@ -50,6 +53,9 @@ export function installLearning(ctx, academy) {
   });
   visitorGuideAudio.addEventListener('ended', () => {
     if (academy.api.state().stage === 'visitor-guide-playing') academy.api.step('visitor-guide-announcement-heard');
+  });
+  permissionRequestAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'permission-request-playing') academy.api.step('permission-request-model-heard');
   });
   panel.className = 'lesson-panel lesson-panel-school';
   panel.setAttribute('aria-label', 'İngilizce öğrenme');
@@ -112,6 +118,11 @@ export function installLearning(ctx, academy) {
     visitorGuideAudio.currentTime = 0;
     visitorGuideAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay announcement.'; });
   };
+  ctx.lessonPlayPermissionRequest = () => {
+    if (ctx.game.audio.isMuted) return;
+    permissionRequestAudio.currentTime = 0;
+    permissionRequestAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay.'; });
+  };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
   panel.append(badge, model, prompt, choices);
@@ -126,6 +137,7 @@ export function installLearning(ctx, academy) {
     if (ui.pauseOpen && !leaderAudio.paused) leaderAudio.pause();
     if (ui.pauseOpen && !quietEntryAudio.paused) quietEntryAudio.pause();
     if (ui.pauseOpen && !visitorGuideAudio.paused) visitorGuideAudio.pause();
+    if (ui.pauseOpen && !permissionRequestAudio.paused) permissionRequestAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
@@ -141,7 +153,7 @@ export function installLearning(ctx, academy) {
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
-      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement') {
+      else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model') {
         if (ctx.game.audio.isMuted) {
           prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
           return;
@@ -161,7 +173,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -687,6 +699,27 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'visitor-guide-complete') {
       showModel('<span class="lesson-model-icon">GÖREV TAMAM</span><span>Bir rol seçtin ve kararını duyurudan alınan kanıtla destekledin.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu kullandın; bu deneme bağımsız ustalık puanı vermez.' : 'İki kararı da ilk denemede doğru yaptın. Bu görev yalnız bu yeni duyuruya transferi ölçer.';
+      addAction('Continue to the classroom permission-request example', 'start-permission-request-model');
+      return;
+    }
+    if (state.stage === 'permission-request-ready' || state.stage === 'permission-request-playing') {
+      showModel('<span class="lesson-model-icon">DİNLE</span><span>İzin isterken kısa ve nazik bir soru kullanılır. Dinle; sınıfta ikili çalışma için hangi cümle uygun bir izin isteğidir?</span>');
+      prompt.textContent = state.stage === 'permission-request-playing' ? 'Duyuru bitince nazik izin isteğini tanı.' : 'Örnek cümleyi dinle; sonra amacını eşleştir.';
+      addAction('Play the permission request example', 'play-permission-request-model');
+      return;
+    }
+    if (state.stage === 'permission-request-choose') {
+      showModel('<span class="lesson-model-icon">ÖRNEĞİ SEÇ</span><span>“May I…?” birinden izin ister. Dinlediğin cümle, ikili çalışma için öğretmenden izin istemektedir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bir istek soru biçiminde ve nazik olmalı; yalnız bir alışkanlığı söylemek izin istemez.' : 'Hangi seçenek ikili çalışma için öğretmenden nazikçe izin ister?';
+      addAction('May I work in pairs for this activity, please?', 'identify-polite-pair-work-permission-request');
+      addAction('I work in pairs every day.', 'permission-request-i-work-in-pairs');
+      addAction('Can we eat lunch now?', 'permission-request-can-we-eat-lunch');
+      addAction('Replay the model', 'play-permission-request-model');
+      return;
+    }
+    if (state.stage === 'permission-request-complete') {
+      showModel('<span class="lesson-model-icon">TAMAM</span><span>“May I…?” açıkça izin isteyen nazik bir soru kalıbıdır.</span>');
+      prompt.textContent = 'Bu model, sınavdaki izin isteme konusunu dinleyerek tanıtır; konuşma kaydı veya bağımsız konuşma ustalığı ölçmez.';
       return;
     }
 
