@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1096,6 +1096,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-share-guided-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ PAYLAŞIM ÖRNEĞİ</span><span>Seçtiğin cümle kurgusal akranınla okuma stratejisi hakkında paylaşım yapardı. Ekrandaki seçim gerçek sınıf içi paylaşımın yerine geçmez ve bağımsız ustalık sayılmaz.</span>');
       prompt.textContent = 'Gerçek akran paylaşımı öğretmen gözetiminde sınıfta ayrıca değerlendirilmelidir.';
+      addAction('Revise a new bulletin card independently', 'start-independent-reading-bulletin-revision');
+      return;
+    }
+    if (state.stage === 'reading-revision-ready') {
+      showModel('<div class="school-notice-preview" aria-label="New fictional class bulletin notice"><strong>VISITOR DAY</strong><div class="notice-scan-lines"><span>CLASS LEADERS <b>Guide visitors</b></span><span>DESTINATION <b>Assembly hall</b></span><span>CHECK <b>Use the notice details</b></span></div></div><span>Yeni metni dikkatle oku. Ardından kurgusal bir duyuru taslağını okuma yansıtmasıyla gözden geçirip metindeki kanıta göre düzelt.</span>');
+      prompt.textContent = 'Yeni ziyaretçi günü duyurusunu incele.';
+      addAction('Inspect the visitor-day notice', 'inspect-new-celebration-bulletin-notice');
+      return;
+    }
+    if (state.stage === 'reading-revision-reflection') {
+      showModel('<div class="school-notice-preview" aria-label="Visitor day notice and draft"><strong>VISITOR DAY</strong><div class="notice-scan-lines"><span>CLASS LEADERS <b>Guide visitors</b></span><span>DESTINATION <b>Assembly hall</b></span></div><p>Draft: “Visitors meet at the library.”</p></div><span>Önce kendi okuma sürecini düşün. Sonra taslaktaki bilgiyi metinle karşılaştırıp düzelteceksin.</span>');
+      prompt.textContent = state.listeningMistakes ? '“It is visitor day” yalnız konu cevabıdır. Okuma sürecini ve kontrol ettiğin ayrıntıyı anlat.' : 'Taslağı düzeltmeden önce hangi okuma yansıtması işe yarar?';
+      addAction('I checked the role and destination before revising', 'choose-reading-reflection-before-revision');
+      addAction('The notice is about a visitor day', 'skip-reflection-and-revise-by-topic-only');
+      return;
+    }
+    if (state.stage === 'reading-revision-product') {
+      showModel('<div class="school-notice-preview" aria-label="Bulletin card revision choices"><strong>REVISE THE BULLETIN</strong><div class="notice-scan-lines"><span>ROLE <b>Who helps?</b></span><span>PLACE <b>Where do visitors go?</b></span></div></div><span>Şimdi yeni duyurudaki doğrulanmış iki ayrıntıyı kullanarak kurgusal taslak için gözden geçirilmiş kartı seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Duyuruda saat verilmedi. Kartta sınıf lideri ve assembly hall ayrıntılarını birlikte kullan.' : 'Hangi gözden geçirilmiş kart iki doğrulanmış ayrıntıyı da kullanıyor?';
+      addAction('Class leaders guide visitors to the assembly hall', 'revise-bulletin-with-verified-role-and-place');
+      addAction('Visitors meet at 8:30 in the library', 'revise-bulletin-with-unverified-time');
+      return;
+    }
+    if (state.stage === 'reading-revision-complete') {
+      showModel('<span class="lesson-model-icon">BAĞIMSIZ TASLAK DÜZENLEME</span><span>Okuma yansıtmasından sonra kurgusal duyuru kartını rol ve yer kanıtıyla düzelttin. Dokunmatik seçimler yazılı üretim veya kişisel çalışmanın gözden geçirilmesi becerisini tek başına kanıtlamaz.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Yanlış denemeden sonraki düzeltme bağımsız ustalık sayılmaz.' : 'İki adımı da ilk denemede doğru tamamladın.';
       return;
     }
 

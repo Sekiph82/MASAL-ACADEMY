@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 26,
+  "implemented_primary_level_count": 27,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -630,8 +630,8 @@
       "remediation": {
         "id": "G06-04-01-L019-R",
         "counts_toward_primary_level_target": false,
-      "misconception": "The learner mistakes a notice's broad topic for a smaller detail or relies on an unrelated picture.",
-      "repair_action": "Dim small time/place details, highlight the heading and broad picture clue, model how they combine to show the general topic, then use a different notice before retrying.",
+        "misconception": "The learner mistakes a notice's broad topic for a smaller detail or relies on an unrelated picture.",
+        "repair_action": "Dim small time/place details, highlight the heading and broad picture clue, model how they combine to show the general topic, then use a different notice before retrying.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
       "independent_application": "Not applicable to this model stage. Later levels must require the learner to skim an unseen notice without a worked explanation and separately show evidence for the topic selection.",
@@ -866,31 +866,31 @@
     },
     {
       "level_id": "G06-04-01-L027",
-      "section": "School Life / Okuma / Independent new context / class leader",
+      "section": "School Life / Okuma / Independent new context / reflective bulletin revision",
       "official_outcome_code": "ENG.6.1.R4.",
       "process_component": [
         "ENG.6.1.R4.c"
       ],
       "knowledge": "Okuduklarına ilişkin bilgi, düşünce ve duygularını aktarır (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "reflect, share and revise after reading: use class leader evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a class leader evidence path in school entry, corridors, assembly area and celebration board; task focus: class leader; make a supported reflection about an original text and revise a small poster or message after checking its evidence. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen class leader situation in another part of the school day; make a supported reflection about an original text and revise a small poster or message after checking its evidence and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the learner completes the reflect, share and revise after reading action, uses the class leader clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "skill": "ENG.6.1.R4.c: after reflective reading, carefully revise a new fictional bulletin product using verified details from the text.",
+      "game_mechanic": "Independent two-step transfer: inspect a new visitor-day notice; identify a process reflection that helps revision; then select a revised bulletin card containing both the supported class-leader role and assembly-hall destination. No personal writing or real peer sharing is recorded.",
+      "student_action": "Read an unseen visitor-day notice; choose the reflection about checking role and destination before revision; then independently choose the revised bulletin card supported by both notice details.",
+      "correct_answer_or_rubric": "Both first-attempt choices: “I checked the role and destination before revising”; “Class leaders guide visitors to the assembly hall.” Reject a topic-only response or invented time/place. Tap selection is a proxy and does not establish written revision mastery.",
       "error_code": "E_ENG_6_1_R4_3",
       "remediation_level_id": "G06-04-01-L027-R",
       "remediation": {
         "id": "G06-04-01-L027-R",
         "counts_toward_primary_level_target": false,
-        "misconception": "The learner chose or arranged a response without checking the class leader evidence for reflect, share and revise after reading.",
-        "repair_action": "Show a new contrasting class leader clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L027.",
-        "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
+        "misconception": "The learner revised without reflecting on reading evidence, or included a detail absent from the notice.",
+        "repair_action": "Reopen a different short visitor notice; point out role and destination evidence separately; model comparing each draft detail to the text, then offer a fresh revision choice.",
+        "retry_rule": "A repaired response does not award independent mastery; later assess with a separate unseen written revision task."
       },
-      "independent_application": "Without a model, solve a new class leader situation in a different school life location; use new evidence to make a supported reflection about an original text and revise a small poster or message after checking its evidence. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Without hints, inspect a new school-life notice, reflect on which reading detail-check helped, then revise an original short bulletin draft by retaining only facts supported by that notice. A teacher-reviewed written product is required to verify actual written revision.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Okuduklarına ilişkin bilgi, düşünce ve duygularını aktarır (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-9",
-      "design_signature": "ENG.6.1.R4.|independent_transfer|school entry, corridors, assembly area and celebration board|class leader|R4",
+      "design_signature": "ENG.6.1.R4.|independent_transfer|visitor-day notice|reflect then revise role and destination details|R4.c",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
