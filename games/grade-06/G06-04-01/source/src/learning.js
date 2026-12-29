@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1148,6 +1148,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'vocabulary-model-complete') {
       showModel('<span class="lesson-model-icon">SÖZ VARLIĞI MODELİ</span><span>“Guide” bir okul rolüdür; duyurudaki “helps visitors” ifadesi bağlamsal anlamını açıklar. Bu model aşaması bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilmiş model yanıtları ustalık sayılmaz.' : 'İki model kararını da ilk denemede doğru yaptın.';
+      addAction('Practise the word support in a new class scene', 'start-guided-support-vocabulary-task');
+      return;
+    }
+    if (state.stage === 'vocabulary-guided-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Class leader team support scene"><strong>TEAM PROJECT</strong><div class="notice-scan-lines"><span>CLASS LEADER <b>Helps each team</b></span><span>TEAMMATES <b>Share materials</b></span><span>GOAL <b>Finish the display</b></span></div></div><span>Rehberli örnek: rol, eylem ve sonucu birlikte incele. Bu yeni sınıf sahnesinde hedef sözcüğü bulup eylem ipucuyla eşleştireceksin.</span>');
+      prompt.textContent = 'Sınıf projesi sahnesini incele.';
+      addAction('Inspect the class project scene', 'inspect-class-leader-support-scene');
+      return;
+    }
+    if (state.stage === 'vocabulary-guided-word') {
+      showModel('<div class="school-notice-preview" aria-label="Target verb in class context"><strong>TEAM PROJECT</strong><div class="notice-scan-lines"><span>CLASS LEADER <b>___ each team</b></span><span>TEAMMATES <b>Share materials</b></span><span>GOAL <b>Finish the display</b></span></div></div><span>İpucu: sınıf lideri ekip arkadaşlarının işi tamamlamasına yardım ediyor; seçeneklerden uygun eylem sözcüğünü seç.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Celebrate” kutlama yapmaktır. Sahnedeki lider, ekip arkadaşlarına yardım ediyor.' : 'Boşluğa hangi hedef fiil gelir?';
+      addAction('supports', 'choose-support-for-helping-a-team');
+      addAction('celebrates', 'choose-celebrate-for-helping-a-team');
+      return;
+    }
+    if (state.stage === 'vocabulary-guided-meaning') {
+      showModel('<div class="school-notice-preview" aria-label="Support action clue"><strong>SUPPORT</strong><div class="notice-scan-lines"><span>HELP <b>One student shares supplies</b></span><span>RESULT <b>The team can finish</b></span></div></div><span>“Support” fiilini eylem ipucuyla eşleştir. Yardım etme, bir yeri adlandırmaz.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Ekip arkadaşına malzeme vermek yardım etme eylemidir; sınıf odası bir yerdir.' : 'Hangi ipucu “support” eylemini gösteriyor?';
+      addAction('Help a teammate with materials', 'match-support-to-helping-a-teammate');
+      addAction('Name the classroom location', 'match-support-to-a-location');
+      return;
+    }
+    if (state.stage === 'vocabulary-guided-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ SÖZ VARLIĞI</span><span>“Support” ekip arkadaşına yardım etme eylemini anlatıyor. Bu rehberli alıştırma bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen seçimler bağımsız ustalık sayılmaz.' : 'İki adımı ilk denemede doğru tamamladın.';
       return;
     }
 

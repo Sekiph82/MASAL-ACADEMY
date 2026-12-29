@@ -54,6 +54,8 @@ export const READING_REVISION_LEVEL_ID = 'G06-04-01-L027';
 export const READING_REVISION_TASK_ID = 'G06-04-01-L027-independent-bulletin-revision';
 export const VOCABULARY_MODEL_LEVEL_ID = 'G06-04-01-L028';
 export const VOCABULARY_MODEL_TASK_ID = 'G06-04-01-L028-guide-in-school-context';
+export const VOCABULARY_GUIDED_LEVEL_ID = 'G06-04-01-L029';
+export const VOCABULARY_GUIDED_TASK_ID = 'G06-04-01-L029-support-in-classroom-context';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -256,13 +258,19 @@ export const ACTION = Object.freeze({
   VOCABULARY_PLACE: 'classify-guide-as-place-name',
   VOCABULARY_CONTEXT: 'match-guide-word-to-context-meaning',
   VOCABULARY_SOUND: 'match-guide-word-to-sound-only',
+  START_VOCABULARY_GUIDED: 'start-guided-support-vocabulary-task',
+  INSPECT_SUPPORT_SCENE: 'inspect-class-leader-support-scene',
+  CHOOSE_SUPPORT: 'choose-support-for-helping-a-team',
+  CHOOSE_CELEBRATE: 'choose-celebrate-for-helping-a-team',
+  MATCH_SUPPORT_ACTION: 'match-support-to-helping-a-teammate',
+  MATCH_SUPPORT_PLACE: 'match-support-to-a-location',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete', 'reading-meaning-model-ready', 'reading-meaning-model-prediction', 'reading-meaning-model-classify', 'reading-meaning-model-complete', 'reading-relation-guided-ready', 'reading-relation-guided-order', 'reading-relation-guided-infer', 'reading-relation-guided-complete', 'reading-inference-ready', 'reading-inference-purpose', 'reading-inference-evidence', 'reading-inference-complete', 'reading-reflection-model-ready', 'reading-reflection-model-choice', 'reading-reflection-model-complete', 'reading-share-guided-ready', 'reading-share-guided-choice', 'reading-share-guided-complete', 'reading-revision-ready', 'reading-revision-reflection', 'reading-revision-product', 'reading-revision-complete', 'vocabulary-model-ready', 'vocabulary-model-topic', 'vocabulary-model-meaning', 'vocabulary-model-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete', 'reading-meaning-model-ready', 'reading-meaning-model-prediction', 'reading-meaning-model-classify', 'reading-meaning-model-complete', 'reading-relation-guided-ready', 'reading-relation-guided-order', 'reading-relation-guided-infer', 'reading-relation-guided-complete', 'reading-inference-ready', 'reading-inference-purpose', 'reading-inference-evidence', 'reading-inference-complete', 'reading-reflection-model-ready', 'reading-reflection-model-choice', 'reading-reflection-model-complete', 'reading-share-guided-ready', 'reading-share-guided-choice', 'reading-share-guided-complete', 'reading-revision-ready', 'reading-revision-reflection', 'reading-revision-product', 'reading-revision-complete', 'vocabulary-model-ready', 'vocabulary-model-topic', 'vocabulary-model-meaning', 'vocabulary-model-complete', 'vocabulary-guided-ready', 'vocabulary-guided-word', 'vocabulary-guided-meaning', 'vocabulary-guided-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -472,7 +480,11 @@ export const rules = Object.freeze({
     if (state.stage === 'vocabulary-model-ready') return [{ id: ACTION.INSPECT_VOCABULARY_NOTICE }];
     if (state.stage === 'vocabulary-model-topic') return [{ id: ACTION.VOCABULARY_ROLE }, { id: ACTION.VOCABULARY_PLACE }];
     if (state.stage === 'vocabulary-model-meaning') return [{ id: ACTION.VOCABULARY_CONTEXT }, { id: ACTION.VOCABULARY_SOUND }];
-    if (state.stage === 'vocabulary-model-complete') return [];
+    if (state.stage === 'vocabulary-model-complete') return [{ id: ACTION.START_VOCABULARY_GUIDED }];
+    if (state.stage === 'vocabulary-guided-ready') return [{ id: ACTION.INSPECT_SUPPORT_SCENE }];
+    if (state.stage === 'vocabulary-guided-word') return [{ id: ACTION.CHOOSE_SUPPORT }, { id: ACTION.CHOOSE_CELEBRATE }];
+    if (state.stage === 'vocabulary-guided-meaning') return [{ id: ACTION.MATCH_SUPPORT_ACTION }, { id: ACTION.MATCH_SUPPORT_PLACE }];
+    if (state.stage === 'vocabulary-guided-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -684,6 +696,12 @@ export const rules = Object.freeze({
       case ACTION.VOCABULARY_PLACE: state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.VOCABULARY_CONTEXT: state.stage = 'vocabulary-model-complete'; break;
       case ACTION.VOCABULARY_SOUND: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_VOCABULARY_GUIDED: state.stage = 'vocabulary-guided-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SUPPORT_SCENE: state.stage = 'vocabulary-guided-word'; break;
+      case ACTION.CHOOSE_SUPPORT: state.stage = 'vocabulary-guided-meaning'; break;
+      case ACTION.CHOOSE_CELEBRATE: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.MATCH_SUPPORT_ACTION: state.stage = 'vocabulary-guided-complete'; break;
+      case ACTION.MATCH_SUPPORT_PLACE: state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -1304,6 +1322,13 @@ export function installAcademy({
       const correct = id === ACTION.VOCABULARY_CONTEXT;
       bridge.emit('attempt', { levelId: VOCABULARY_MODEL_LEVEL_ID, taskId: VOCABULARY_MODEL_TASK_ID, stepId: 'connect-guide-to-its-contextual-meaning', correct, errorCode: correct ? null : 'E_ENG_6_1_V1_1', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: VOCABULARY_MODEL_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+    }
+    if (id === ACTION.START_VOCABULARY_GUIDED) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: VOCABULARY_GUIDED_LEVEL_ID, phase: 'guided' }); }
+    if ([ACTION.CHOOSE_SUPPORT, ACTION.CHOOSE_CELEBRATE].includes(id)) bridge.emit('attempt', { levelId: VOCABULARY_GUIDED_LEVEL_ID, taskId: VOCABULARY_GUIDED_TASK_ID, stepId: 'choose-target-verb-for-class-leader-action', correct: id === ACTION.CHOOSE_SUPPORT, errorCode: id === ACTION.CHOOSE_SUPPORT ? null : 'E_ENG_6_1_V1_2', hintLevel: 0, response: id });
+    if ([ACTION.MATCH_SUPPORT_ACTION, ACTION.MATCH_SUPPORT_PLACE].includes(id)) {
+      const correct = id === ACTION.MATCH_SUPPORT_ACTION;
+      bridge.emit('attempt', { levelId: VOCABULARY_GUIDED_LEVEL_ID, taskId: VOCABULARY_GUIDED_TASK_ID, stepId: 'match-target-verb-to-its-action-clue', correct, errorCode: correct ? null : 'E_ENG_6_1_V1_2', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: VOCABULARY_GUIDED_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
