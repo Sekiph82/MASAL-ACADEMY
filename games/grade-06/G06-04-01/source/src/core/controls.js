@@ -1,4 +1,4 @@
-// First-person controller: pointer look, smooth movement, collision, interactions.
+// First-person controller: drag-to-look, smooth movement, collision, interactions.
 import * as THREE from 'three';
 
 export function createControls(ctx) {
@@ -10,7 +10,7 @@ export function createControls(ctx) {
     vel: new THREE.Vector3(),
     eye: 1.62, eyeTarget: 1.62,
     bob: 0, bobAmp: 0,
-    enabled: false, locked: false,
+    enabled: false,
     keys: new Set(), sprint: false, crouch: false,
     stepDist: 0, lastYaw: 0
   };
@@ -21,6 +21,8 @@ export function createControls(ctx) {
   let hovered = null;
   let interactQueued = false;
   let jumpLatch = false;
+  let lookPointer = null;
+  let lookStartX = 0, lookStartY = 0, lastLookX = 0, lastLookY = 0, lookDragged = false;
 
   const isSolid = (b) => b.max.y > 0.05;
   function blocked(x, z) {
@@ -66,38 +68,55 @@ export function createControls(ctx) {
     }
   }
   function onMouseMove(e) {
-    if (!state.enabled) return;
-    if (state.locked) {
-      const s = 0.0021;
-      state.yaw -= e.movementX * s;
-      state.pitch -= e.movementY * s;
-      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+    if (!state.enabled || e.pointerType !== 'mouse' || lookPointer == null || e.pointerId !== lookPointer) return;
+    const dx = e.clientX - lastLookX, dy = e.clientY - lastLookY;
+    lastLookX = e.clientX; lastLookY = e.clientY;
+    if (Math.hypot(e.clientX - lookStartX, e.clientY - lookStartY) > 6) lookDragged = true;
+    if (lookDragged) {
+      state.yaw -= dx * 0.004;
+      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch - dy * 0.004));
     }
   }
-  function onCanvasClick() {
-    if (!state.enabled || ctx.lessonAnswerOpen) return;
-    if (matchMedia('(pointer: coarse)').matches) return;
-    if (!state.locked) {
-      dom.requestPointerLock?.();
-    } else {
-      interactQueued = true;
+  function onCanvasPointerDown(e) {
+    if (!state.enabled || ctx.lessonAnswerOpen || e.button !== 0 || e.target !== dom) return;
+    lookPointer = e.pointerId;
+    lookStartX = lastLookX = e.clientX; lookStartY = lastLookY = e.clientY;
+    lookDragged = false;
+    dom.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  }
+  function onCanvasPointerUp(e) {
+    if (lookPointer !== e.pointerId) return;
+    if (!lookDragged && !ctx.lessonAnswerOpen) {
+      const rect = dom.getBoundingClientRect();
+      const pointer = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const objects = ctx.interactables.filter((item) => !item.disabled).map((item) => item.object);
+      if (objects.length) {
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(objects, true)[0];
+        let object = hit?.object;
+        while (object && !ctx.interactables.some((item) => item.object === object)) object = object.parent;
+        const item = ctx.interactables.find((candidate) => candidate.object === object);
+        if (item && hit.distance < (item.range || 2.6)) {
+          item.onUse?.(ctx);
+          ctx.audio?.click?.(720);
+        }
+      }
     }
+    lookPointer = null;
   }
-  function onLockChange() {
-    state.locked = document.pointerLockElement === dom;
-    document.body.classList.toggle('playing', state.locked);
-    ctx.onLockChange?.(state.locked);
-  }
-  function onMouseDown(e) {
-    if (state.enabled && state.locked && e.button === 0) interactQueued = true;
-  }
+  function onCanvasPointerCancel(e) { if (lookPointer === e.pointerId) lookPointer = null; }
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('mousemove', onMouseMove);
-  dom.addEventListener('click', onCanvasClick);
-  dom.addEventListener('mousedown', onMouseDown);
-  document.addEventListener('pointerlockchange', onLockChange);
+  dom.addEventListener('pointerdown', onCanvasPointerDown);
+  dom.addEventListener('pointermove', onMouseMove);
+  dom.addEventListener('pointerup', onCanvasPointerUp);
+  dom.addEventListener('pointercancel', onCanvasPointerCancel);
   window.addEventListener('blur', () => state.keys.clear());
 
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), wish = new THREE.Vector3();

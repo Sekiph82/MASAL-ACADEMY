@@ -147,8 +147,29 @@ export function installLearning(ctx, academy) {
   };
   const choices = document.createElement('div');
   choices.className = 'lesson-actions lesson-choice-grid';
-  panel.append(badge, model, prompt, choices);
-  document.body.append(panel);
+  const workbench = document.createElement('section');
+  workbench.className = 'lesson-workbench';
+  workbench.hidden = true;
+  workbench.setAttribute('aria-live', 'polite');
+  const workbenchTitle = document.createElement('strong');
+  const workbenchItems = document.createElement('div');
+  workbenchItems.className = 'lesson-workbench-items';
+  workbench.append(workbenchTitle, workbenchItems);
+  let workbenchFamily = '';
+  let workbenchParts = [];
+  const audioToggle = document.createElement('button');
+  audioToggle.type = 'button';
+  audioToggle.className = 'lesson-audio-toggle';
+  audioToggle.addEventListener('click', () => {
+    ctx.game.toggleMute();
+    audioToggle.textContent = ctx.game.audio.isMuted ? '🔇 Sesi aç' : '🔊 Sesi kapat';
+    audioToggle.setAttribute('aria-pressed', ctx.game.audio.isMuted ? 'true' : 'false');
+  });
+  const controlNote = document.createElement('p');
+  controlNote.className = 'lesson-control-note';
+  controlNote.textContent = 'Dünyada: sürükle ve etrafa bak · nesneye dokun veya tıkla · yön tuşları/WASD ile hareket et.';
+  panel.append(badge, audioToggle, model, prompt, workbench, choices, controlNote);
+  document.getElementById('lesson-scroll')?.append(panel);
 
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
@@ -176,6 +197,7 @@ export function installLearning(ctx, academy) {
     button.textContent = label.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
     button.dataset.gaAction = id;
     button.addEventListener('click', () => {
+      const beforeStage = academy.api.state().stage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
       else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
         if (ctx.game.audio.isMuted) {
@@ -184,6 +206,13 @@ export function installLearning(ctx, academy) {
         }
         academy.api.step(id);
       } else academy.api.step(id);
+      const afterStage = academy.api.state().stage;
+      if (beforeStage !== afterStage && /^(match|listening|reading|classroom|visitor|responsibility|leader|reflection|grammar|writing|speaking)-/.test(beforeStage)
+        && !/^(start|inspect|play|replay|show|continue|open|use)-/.test(id)) {
+        const family = beforeStage.startsWith('match-') ? 'match' : beforeStage.split('-').slice(0, 2).join('-');
+        if (workbenchFamily !== family) { workbenchFamily = family; workbenchParts = []; }
+        workbenchParts.push(button.textContent);
+      }
     });
     choices.append(button);
   }
@@ -200,7 +229,8 @@ export function installLearning(ctx, academy) {
     const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
-    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
+    const inSpeakingContent = state.stage.startsWith('speaking-content-');
+    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent ? 'classroom' : 'home');
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
     const responsibilityStage = state.stage.startsWith('responsibility-');
     ctx.setResponsibilityBoard?.(responsibilityStage);
@@ -209,8 +239,25 @@ export function installLearning(ctx, academy) {
     const reflectionStage = state.stage.startsWith('reflection-');
     ctx.setClassLeaderBoard?.(leaderStage || reflectionStage);
     ctx.setClassLeaderReady?.(state.stage === 'leader-complete' || state.stage === 'reflection-complete');
-    ctx.lessonAnswerOpen = ['match-event', 'match-evidence', 'classroom-clues', 'classroom-predict', 'visitor-clues', 'visitor-predict', 'listening-topic-answer', 'listening-details-time', 'listening-details-place', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-meaning-prediction', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'reflection-evidence', 'reflection-response'].includes(state.stage);
-    if (ctx.lessonAnswerOpen && document.pointerLockElement) document.exitPointerLock();
+    if (state.stage.endsWith('-ready')) { workbenchFamily = ''; workbenchParts = []; }
+    const workbenchType = state.stage === 'complete' && workbenchParts.length ? 'Kanıt panon'
+      : /^(grammar)-/.test(state.stage) ? 'Cümle atölyesi'
+      : /^(writing|speaking)-/.test(state.stage) ? 'Mesaj taslağın'
+      : /^(match|listening|reading|classroom|visitor|responsibility|leader|reflection)-/.test(state.stage) ? 'Kanıt panon'
+      : '';
+    workbench.hidden = !workbenchType || workbenchParts.length === 0;
+    if (!workbench.hidden) {
+      workbenchTitle.textContent = workbenchType;
+      workbenchItems.replaceChildren(...workbenchParts.map((part, index) => {
+        const item = document.createElement('span');
+        item.className = 'lesson-workbench-item';
+        item.textContent = `${index + 1}. ${part}`;
+        return item;
+      }));
+    }
+    ctx.lessonAnswerOpen = state.stage !== 'find-lamp' && !state.stage.endsWith('-ready') && !state.stage.endsWith('-complete') && legalActions.length > 0;
+    audioToggle.textContent = ctx.game.audio.isMuted ? '🔇 Sesi aç' : '🔊 Sesi kapat';
+    audioToggle.setAttribute('aria-pressed', ctx.game.audio.isMuted ? 'true' : 'false');
     choices.replaceChildren();
 
     const useControl = document.querySelector('[data-touch-action="use"]');
@@ -2136,6 +2183,36 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'speaking-content-transfer-complete') {
       showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY HELPER PLAN</strong><div class="notice-scan-lines"><span>FORM <b>Celebration helper note</b></span><span>ORDER <b>Greeting → purpose → supported detail</b></span><span>VISUAL <b>Flags by entrance display</b></span><span>CLOSING <b>Can you help set up the flags?</b></span></div></div><span>Model gizliyken yeni kutlama hazırlığına uygun mesaj ve görsel desteği oluşturdun. Bu bağımsız yazılı planlama görevi sözlü performansı ölçmez.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız transfer tamamlandı: 4/4.' : 'Düzeltmeli rota tamamlandı; bağımsız kredi verilmedi.';
+      addAction('Explore a modeled Republic Day message', 'start-republic-day-message-model-s4');
+      return;
+    }
+    if (state.stage === 'speaking-content-s4-model-ready') {
+      showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY · MESSAGE MODEL</strong><div class="notice-scan-lines"><span>CLUE <b>Flags beside the entrance display</b></span><span>HELPERS <b>Class team · 10:00</b></span><span>MODEL <b>Greet → say the setup purpose → give the supported detail</b></span></div></div><span>Örnek mesajda kanıtın nasıl kullanıldığını incele. Bu model yalnızca düşünme yolunu gösterir; sen de her seçimi yapacaksın.</span>');
+      prompt.textContent = 'Model kanıtını incele ve hazırlık mesajını kur.';
+      addAction('Inspect the Republic Day model clue', 'inspect-republic-day-preparation-model-s4');
+      return;
+    }
+    if (state.stage === 'speaking-content-s4-model-form') {
+      showModel('<div class="school-notice-preview"><strong>MODEL · MESSAGE FORM</strong><div class="notice-scan-lines"><span>READER <b>Class helpers</b></span><span>JOB <b>Prepare the entrance display</b></span></div></div><span>Yardımcıların belirli bir işi ve kanıtı görmesi gerekiyor. Hangi kısa içerik biçimi bu amaca hizmet eder?</span>');
+      prompt.textContent = 'Kanıta ve okuyucuya uyan içerik biçimini seç.';
+      addAction('A short helper message.', 'choose-helper-note-form-s4'); addAction('A weekly class schedule.', 'choose-class-schedule-form-s4');
+      return;
+    }
+    if (state.stage === 'speaking-content-s4-model-order') {
+      showModel('<div class="school-notice-preview"><strong>MODEL · BUILD CLEAR CONTENT</strong><div class="notice-scan-lines"><span>1 <b>Hello, class helpers.</b></span><span>2 <b>Please prepare the entrance display.</b></span><span>3 <b>Put the flags beside the board at 10:00.</b></span></div></div><span>Model, kime seslendiğini, yapılacak işi ve duyurudaki destekli ayrıntıyı anlaşılır biçimde bir araya getiriyor.</span>');
+      prompt.textContent = 'Hangi içerik sırası işi ve kanıtı açıkça birleştirir?';
+      addAction('Greeting → setup purpose → supported time and place.', 'choose-clear-helper-message-order-s4'); addAction('Time and place → unrelated lunch plan → greeting.', 'choose-unsupported-helper-message-order-s4');
+      return;
+    }
+    if (state.stage === 'speaking-content-s4-model-support') {
+      showModel('<div class="school-notice-preview"><strong>MODEL · CHECK THE EVIDENCE</strong><div class="notice-scan-lines"><span>MESSAGE <b>Prepare the entrance display</b></span><span>VISIBLE CLUE <b>Flags beside the board · 10:00</b></span></div></div><span>Görsel kanıt, hazırlığın yerini ve gereken eşyayı doğrulamalı. Model örneğini kullanarak doğru kanıtı seç.</span>');
+      prompt.textContent = 'Hangi kanıt, oluşturduğun mesajı destekliyor?';
+      addAction('Flags beside the entrance display.', 'choose-flag-setup-evidence-s4'); addAction('A lunch chart in the cafeteria.', 'choose-lunch-chart-evidence-s4');
+      return;
+    }
+    if (state.stage === 'speaking-content-s4-model-complete') {
+      showModel('<div class="school-notice-preview"><strong>MODEL MESSAGE · REPUBLIC DAY</strong><div class="notice-scan-lines"><span>FORM <b>Short helper message</b></span><span>CONTENT <b>Greeting → setup purpose → evidence-backed detail</b></span><span>CLUE <b>Flags by the entrance board at 10:00</b></span></div></div><span>Mesajı oluşturan parçaları ve hangi kanıtın ayrıntıyı desteklediğini buldun. Bu model adımı bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Model içeriği ve kanıt eşleşmesi tamam.' : 'Düzeltmeli model rotası tamamlandı; bağımsız puan yok.';
       return;
     }
 

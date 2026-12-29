@@ -728,3 +728,11 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - PASS: Chromium touch emulation completed a four-error repaired route and a clean four-action independent route; 0 JS errors. Not physical SM-X810 or teacher/student evidence.
 - Visual inventory now records 60 screenshot pairs. L060 active screen inspected; shared classroom framing is consistent, while the global visual-style gap and human G6 acceptance remain open. No deployment. Next planned level: L061 model-supported S4.a-b.
 - Implementation and evidence commits are pending.
+
+# 2026-12-29 — My Daily Adventure G6 fun and interaction audit
+
+- Paused new level production and audited all 61 planned level descriptions and the shared lesson renderer. Current baseline: 2 player-facing mechanics; all 61 assessed level paths use the same lesson-panel button action. G6 producer-side interim score after shared UI fixes: 44/100; REVISE. No level content or MEB mapping was removed.
+- Pushed detailed evidence, scores and L001–L061 dispositions: `reports/reviews/G06-04-01-G6-2026-12-29.md` (commit `43f9fcb`; updated report awaits this follow-up commit).
+- Shared shell now separates lesson panel and world (1400×876 measured 280/1120), removes Pointer Lock, supports world drag-to-look and click-to-interact, and adds a visible evidence/message workbench. Local L001 was manually played through completion; sound mute state updates. Real SM-X810/tablet touch remains unverified.
+- PASS: source game build; focused unit tests 2/2. `node scripts/verify-games.mjs G06-04-01` fails launch idle-action, readability, explicit-goal and world-interaction checks (world-linked action rate 0%). This is consistent with the G6 redesign need.
+- G6 remains failed and this is not independent human review. L061's earlier local implementation remains unverified because its dedicated QA timed out. Next: redesign level mechanics by content group while preserving learning outcomes, then retest representative routes and obtain independent human/device review. No deployment.

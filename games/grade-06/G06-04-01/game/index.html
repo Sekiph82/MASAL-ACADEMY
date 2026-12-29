@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>My Daily Adventure</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?layout=academy-split-v1">
 </head>
 <body>
-<canvas id="app"></canvas>
+<header class="game-header">
+  <button class="game-back" id="game-back" type="button" aria-label="Geri">← <span>Geri</span></button>
+  <h1>My Daily Adventure</h1>
+</header>
+<main id="game-layout">
+  <aside id="lesson-sidebar" aria-label="İngilizce öğrenme paneli">
+    <div id="lesson-scroll"></div>
+  </aside>
+  <section id="world-view" aria-label="3D oyun alanı">
+    <canvas id="app" aria-label="Etkileşimli 3D okul dünyası"></canvas>
+  </section>
+</main>
 <div id="boot">
   <div class="boot-card">
     <img class="boot-logo" src="assets/era/logo-era.webp" alt="ERA Academy">

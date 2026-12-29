@@ -522,10 +522,6 @@ export function createGame(ctx) {
     ui.setProgress(state.found, state.total, false);
     ui.showComplete();
     ui.clearPrompt();
-    // release the mouse so the celebration card is clickable
-    if (document.pointerLockElement) {
-      try { document.exitPointerLock(); } catch { /* noop */ }
-    }
   }
 
   /* ---------------------------------------------------------------- UI */
@@ -538,7 +534,7 @@ export function createGame(ctx) {
 
   const ui = createUI({
     moods,
-    onStart: () => startGame(true),
+    onStart: () => startGame(),
     onResume: () => resumeGame(),
     onContinue: () => continueGame(),
     onMute: () => toggleMute(),
@@ -570,19 +566,7 @@ export function createGame(ctx) {
     document.getElementById('boot')?.classList.add('hidden');
   }
 
-  function requestLock() {
-    if (matchMedia('(pointer: coarse)').matches) return;
-    const dom = ctx.renderer?.domElement;
-    if (!dom || document.pointerLockElement === dom) return;
-    try {
-      const p = dom.requestPointerLock?.();
-      if (p && typeof p.catch === 'function') p.catch(() => ui.showLockHint());
-    } catch {
-      ui.showLockHint();
-    }
-  }
-
-  function startGame(lock = true) {
+  function startGame() {
     if (state.started) return;
     state.started = true;
     audio.start();
@@ -590,14 +574,12 @@ export function createGame(ctx) {
     ui.hideIntro();
     hideBoot();
     refreshMood();
-    if (lock) requestLock();
   }
 
   function resumeGame() {
-    if (!state.started) { startGame(true); return; }
+    if (!state.started) { startGame(); return; }
     audio.start();
     ui.hidePause();
-    requestLock();
     audio.click(780);
   }
 
@@ -605,7 +587,6 @@ export function createGame(ctx) {
     ui.hideComplete();
     state.celebrating = false;
     audio.confirm();
-    requestLock();
   }
 
   function togglePhoto(force) {
@@ -646,13 +627,12 @@ export function createGame(ctx) {
     ui.setMood(name, moodLabel(name));
     audio.setAmbient(name);
   };
-  document.addEventListener('pointerlockerror', () => ui.showLockHint());
 
   // contextual keys that the controls module does not own
   function onKeyDown(e) {
     if (e.repeat) return;
     if (e.code === 'KeyM') { toggleMute(); return; }
-    if (e.code === 'Escape' && state.started && !document.pointerLockElement) {
+    if (e.code === 'Escape' && state.started) {
       if (ui.completeOpen || ctx.lessonAnswerOpen) return;
       if (ui.pauseOpen) resumeGame();
       else ui.showPause();
@@ -675,10 +655,11 @@ export function createGame(ctx) {
     toast: (msg) => ui.toast(msg),
     refreshMood,
     togglePhoto,
-    start: () => startGame(false),
+    start: () => startGame(),
     pause: () => ui.showPause(),
     resume: () => resumeGame(),
     collect: (id) => collect(id),
+    toggleMute: () => toggleMute(),
     collectAll: () => {
       plushies.slice().forEach((p) => collect(p));
       // deterministic for the QA harness: skip the short "are you sure" beat

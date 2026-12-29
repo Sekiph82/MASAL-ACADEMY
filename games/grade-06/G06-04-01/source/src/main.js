@@ -25,12 +25,19 @@ window.addEventListener('unhandledrejection', (e) => window.__ERRORS__.push('pro
 const params = new URLSearchParams(location.search);
 const quality = (params.get('q') || 'high').toLowerCase();
 const canvas = document.getElementById('app');
+const worldView = document.getElementById('world-view');
+document.body.classList.toggle('embedded', window.top !== window);
+document.getElementById('game-back')?.addEventListener('click', () => window.history.back());
 
 const pipeline = createRenderPipeline({ canvas, quality: ['high', 'med', 'low'].includes(quality) ? quality : 'high', forceQuality: params.get('force') === '1' });
 const { renderer, scene, camera } = pipeline;
 configureRenderer(THREE, renderer, { quality: pipeline.quality === 'high' ? 'HIGH' : 'LOW', toneMapping: false, colorSpace: false });
 setMaxAnisotropy(pipeline.maxAniso);
-pipeline.setSize(window.innerWidth, window.innerHeight);
+function resizeWorld() {
+  const rect = worldView.getBoundingClientRect();
+  pipeline.setSize(rect.width, rect.height);
+}
+resizeWorld();
 
 const texLib = new TextureLibrary();
 const materials = createMaterials(texLib);
@@ -155,9 +162,11 @@ window.__setMood = (m, instant = true) => ctx.mood.set(m, instant);
 window.__stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 
 function onResize() {
-  pipeline.setSize(window.innerWidth, window.innerHeight);
+  resizeWorld();
 }
 window.addEventListener('resize', onResize);
+const worldResizeObserver = new ResizeObserver(resizeWorld);
+worldResizeObserver.observe(worldView);
 
 let last = performance.now();
 let frameCount = 0;
