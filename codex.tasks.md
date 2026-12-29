@@ -89,7 +89,7 @@
 
 ### C12 — Final status and evidence reconciliation
 
-- **Status: in_progress.** New sequential transfer evidence, current independent review (65/100 REVISE), GDD, FUN checklist, status report, and ledger now describe the same gate/reset behavior. Historical 57/62 results remain dated; earlier 65 is superseded by the current-source recheck. The shared `tasks.md` still names `tasks-codex.md`; request to its owner is recorded in `reports/requests/2026-12-29-codex-task-ledger-pointer.md`. Local `tasks-codex.md` is deleted; GitHub branch lookup returned 404, so it is already absent remotely.
+- **Status: in_progress.** New sequential transfer evidence, current independent review (65/100 REVISE), GDD, FUN checklist, status report, and ledger now describe the same gate/reset behavior. Historical 57/62 results remain dated; earlier 65 is superseded by the current-source recheck. The shared `tasks.md` still names `tasks-codex.md`; request to its owner is recorded in `reports/requests/2026-12-29-codex-task-ledger-pointer.md`. Local `tasks-codex.md` is deleted; a fresh lookup on GitHub branch `gorev-planlayicisi` also returned 404. The current local `codex.tasks.md` was copied to that branch and fetched back byte-for-byte; GitHub file commit `61d4152426ca8ab2a6d6f5651adc25ecea66074f`.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
