@@ -460,7 +460,7 @@ export function buildClassroom(ctx) {
 
   // L009 makes the two authored clues actionable in the 3D world. Keep the
   // generous, separate targets aligned to the class-list and flag cards.
-  const leaderListHit = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.44), new THREE.MeshBasicMaterial({
+  const leaderListHit = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.44), new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
   }));
   leaderListHit.position.set(-0.53, 1.60, -1.790); leaderListHit.userData.noOutline = true; classLeaderBoard.add(leaderListHit);
@@ -468,7 +468,7 @@ export function buildClassroom(ctx) {
     id: 'class-leader-list-evidence', label: 'Check the class list before leaving', location: 'classroom', range: 4.2,
     disabled: true, onUse: () => ctx.onClassLeaderClueTap?.('class-list')
   });
-  const leaderFlagHit = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.44), new THREE.MeshBasicMaterial({
+  const leaderFlagHit = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.44), new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
   }));
   leaderFlagHit.position.set(0.53, 1.60, -1.790); leaderFlagHit.userData.noOutline = true; classLeaderBoard.add(leaderFlagHit);
@@ -502,16 +502,28 @@ export function buildClassroom(ctx) {
   }
   const assemblyBell = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), M.brass);
   assemblyBell.position.set(0.36, 1.61, -1.765); assemblyBell.castShadow = true; assemblyBell.userData.noOutline = true; assemblyBell.layers.set(1); classLeaderReady.add(assemblyBell);
+  const leaderReadyHit = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.30), new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+  }));
+  leaderReadyHit.name = 'class-leader-ready-evidence-hit';
+  leaderReadyHit.position.set(0.05, 1.60, -1.745); leaderReadyHit.userData.noOutline = true; classLeaderBoard.add(leaderReadyHit);
+  const leaderReadyItem = ctx.registerInteract(leaderReadyHit, {
+    id: 'class-leader-ready-evidence', label: 'Inspect whether the whole class is ready', location: 'classroom', range: 4.2,
+    disabled: true, onUse: () => ctx.onClassLeaderClueTap?.('ready-group')
+  });
   ctx.setClassLeaderBoard = (visible, stage) => {
     classLeaderBoard.visible = !!visible;
-    leaderListItem.disabled = !visible || stage !== 'leader-class-list';
-    leaderFlagItem.disabled = !visible || stage !== 'leader-flag';
+    leaderListItem.disabled = !visible || !['leader-class-list', 'reflection-evidence'].includes(stage);
+    leaderFlagItem.disabled = !visible || !['leader-flag', 'reflection-evidence'].includes(stage);
+    leaderReadyItem.disabled = !visible || stage !== 'reflection-evidence';
     const listChecked = ['leader-flag', 'leader-order', 'leader-apply', 'leader-complete'].includes(stage) || stage?.startsWith('reflection-');
     const flagTaken = ['leader-order', 'leader-apply', 'leader-complete'].includes(stage) || stage?.startsWith('reflection-');
     leaderListCheckedBadge.visible = !!visible && listChecked;
     leaderFlagTakenBadge.visible = !!visible && flagTaken;
   };
-  ctx.setClassLeaderReady = (ready) => { classLeaderReady.visible = !!ready; };
+  ctx.setClassLeaderReady = (ready) => {
+    classLeaderReady.visible = !!ready;
+  };
 
   // Large framed window, pale blue glass and gathered warm curtains on the left wall.
   addBox('classroom-window-recess', 0.045, 1.26, 1.36, paleOakMid, -1.93, 1.54, -0.94);

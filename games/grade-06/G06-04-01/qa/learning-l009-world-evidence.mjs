@@ -54,6 +54,33 @@ try {
   })), { list: true, flag: true }, 'the board visibly records both selected clues');
   assert.equal(await mousePage.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'world selections do not rotate the camera');
   await mousePage.screenshot({ path: fileURLToPath(new URL('./level-L009-evidence-selected-1180x820.png', import.meta.url)) });
+  await (await mousePage.$('[data-ga-action="class-leader-order-duty-sequence"]')).click();
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'leader-apply');
+  await (await mousePage.$('[data-ga-action="class-leader-wait-for-everyone-ready"]')).click();
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'leader-complete');
+  await (await mousePage.$('[data-ga-action="start-listening-reflection-model"]')).click();
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'reflection-thought');
+  await (await mousePage.$('[data-ga-action="play-listening-reflection-announcement"]')).click();
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'reflection-playing');
+  await mousePage.evaluate(() => { window.__ctx.lessonLeaderAudio.pause(); window.__ctx.lessonLeaderAudio.dispatchEvent(new Event('ended')); });
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'reflection-evidence');
+  assert.equal(await mousePage.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-ready-evidence').visible), true, 'the new group-readiness clue is visible in L010');
+  const hitBounds = await mousePage.evaluate(() => ['class-leader-list-evidence', 'class-leader-ready-evidence', 'class-leader-flag-evidence'].map(id => {
+    const item = window.__ctx.interactables.find(candidate => candidate.id === id);
+    item.object.updateWorldMatrix(true, false);
+    const centre = item.object.getWorldPosition(new window.__ctx.THREE.Vector3()).x;
+    return { id, left: centre - item.object.geometry.parameters.width / 2, right: centre + item.object.geometry.parameters.width / 2 };
+  }));
+  assert.ok(hitBounds[0].right <= hitBounds[1].left + 1e-6 && hitBounds[1].right <= hitBounds[2].left + 1e-6, 'class-list, ready-group, and flag touch areas do not overlap');
+  await mousePage.screenshot({ path: fileURLToPath(new URL('./level-L010-reflection-evidence-1180x820.png', import.meta.url)) });
+  await tapTarget(mousePage, 'class-leader-flag-evidence');
+  assert.equal(await mousePage.evaluate(() => window.__GA__.state().stage), 'reflection-evidence', 'flag colour alone is not accepted as reflection evidence');
+  await tapTarget(mousePage, 'class-leader-list-evidence');
+  assert.equal(await mousePage.evaluate(() => window.__GA__.state().stage), 'reflection-evidence', 'the class-list clue alone is not enough');
+  assert.match(await mousePage.$eval('.lesson-panel', element => element.innerText), /Şimdi herkesin hazır olmasına yardım edildiğini gösteren kanıtı da seç/i);
+  await tapTarget(mousePage, 'class-leader-ready-evidence');
+  await mousePage.waitForFunction(() => window.__GA__.state().stage === 'reflection-response');
+  assert.equal(await mousePage.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'L010 world evidence selections do not rotate the camera');
   assert.deepEqual(mouseErrors, []);
   await mousePage.close();
 
@@ -66,7 +93,7 @@ try {
   await touchPage.waitForFunction(() => window.__GA__.state().stage === 'leader-order');
   assert.equal(await touchPage.evaluate(() => window.__ctx.controls.state.yaw), touchYaw, 'world touch selections do not rotate the camera');
   assert.deepEqual(touchErrors, []);
-  console.log(JSON.stringify({ pass: true, level: 'G06-04-01-L009', mouse: 'wrong panel choice remains recoverable; physical class-list and flag clicks advance sequential tasks', touch: 'physical class-list and flag taps advance sequential tasks', camera: 'yaw stable', errors: [...mouseErrors, ...touchErrors], screenshots: ['level-L009-opening-1180x820.png', 'level-L009-evidence-selected-1180x820.png'], device: 'Chromium desktop mouse and touch emulation, not physical SM-X810' }));
+  console.log(JSON.stringify({ pass: true, levels: ['G06-04-01-L009', 'G06-04-01-L010'], mouse: 'L009 class-list and flag clicks advance sequential tasks and show badges; L010 rejects flag-only/list-only reflection evidence, requires class-list plus ready-group clues, and asserts disjoint hit areas', touch: 'L009 physical class-list and flag taps advance sequential tasks', camera: 'yaw stable', errors: [...mouseErrors, ...touchErrors], screenshots: ['level-L009-opening-1180x820.png', 'level-L009-evidence-selected-1180x820.png', 'level-L010-reflection-evidence-1180x820.png'], device: 'Chromium desktop mouse and touch emulation, not physical SM-X810' }));
 } finally {
   await browser.close();
 }

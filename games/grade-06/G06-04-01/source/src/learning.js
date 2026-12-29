@@ -164,6 +164,7 @@ export function installLearning(ctx, academy) {
   let sequenceBuildQueued = false;
   const meaningCompareClues = new Set();
   const responsibilityEvidenceClues = new Set();
+  const reflectionEvidenceClues = new Set();
   ctx.onMeaningClueTap = (clue) => {
     const stage = academy.api.state().stage;
     const action = stage === 'listening-meaning-classify-flag'
@@ -203,6 +204,25 @@ export function installLearning(ctx, academy) {
     }
     if (clue === 'flag' && stage === 'leader-flag') {
       academy.api.step('class-leader-take-school-flag');
+      return;
+    }
+    if (stage === 'reflection-evidence') {
+      if (clue === 'flag') {
+        reflectionEvidenceClues.clear();
+        academy.api.step('reflection-flag-colour-only');
+        return;
+      }
+      if (clue === 'class-list' || clue === 'ready-group') {
+        reflectionEvidenceClues.add(clue);
+        if (reflectionEvidenceClues.has('class-list') && reflectionEvidenceClues.has('ready-group')) {
+          reflectionEvidenceClues.clear();
+          academy.api.step('identify-reflection-changing-evidence');
+        } else {
+          prompt.textContent = clue === 'class-list'
+            ? 'Sınıf listesini kontrol etme kanıtını buldun. Şimdi herkesin hazır olmasına yardım edildiğini gösteren kanıtı da seç.'
+            : 'Grubun hazır oluşuyla ilgili kanıtı buldun. Şimdi liderin önce neyi kontrol ettiğini gösteren sınıf listesi ipucunu da seç.';
+        }
+      }
     }
   };
   ctx.onTopicDispatchTap = (topic) => {
@@ -422,8 +442,9 @@ export function installLearning(ctx, academy) {
     ctx.setResponsibilityBooksReturned?.(state.stage === 'responsibility-complete');
     const leaderStage = state.stage.startsWith('leader-');
     const reflectionStage = state.stage.startsWith('reflection-');
+    if (state.stage !== 'reflection-evidence') reflectionEvidenceClues.clear();
     ctx.setClassLeaderBoard?.(leaderStage || reflectionStage, state.stage);
-    ctx.setClassLeaderReady?.(state.stage === 'leader-complete' || state.stage === 'reflection-complete');
+    ctx.setClassLeaderReady?.(['leader-complete', 'reflection-evidence', 'reflection-complete'].includes(state.stage));
     if (state.stage.endsWith('-ready')) { workbenchFamily = ''; workbenchParts = []; }
     const workbenchType = state.stage === 'complete' && workbenchParts.length ? 'Kanıt panon'
       : /^(grammar)-/.test(state.stage) ? 'Cümle atölyesi'
