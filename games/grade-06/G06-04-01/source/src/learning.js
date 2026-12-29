@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1288,6 +1288,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'grammar-transfer-complete') {
       showModel('<span class="lesson-model-icon">SENİN KURDUĞUN CÜMLE</span><span>There are four class posters. Sözcük kartları ekranda yeni bir cümle oluşturdu; bu görev sözlü iletişimi kanıtlamaz.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız ustalık puanı verilmez.' : 'Dört kartı da ilk denemede doğru sıraladın.';
+      addAction('Prepare a welcome-note writing task', 'start-model-writing-preparation');
+      return;
+    }
+    if (state.stage === 'writing-prep-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day new-student welcome note"><strong>WELCOME NOTE</strong><div class="notice-scan-lines"><span>READER <b>New student</b></span><span>EVENT <b>Republic Day assembly</b></span><span>HELP <b>Show the hall route</b></span></div></div><span>Model: yazmaya başlamadan önce mevcut okul bilgini hatırla ve notu kimin okuyacağını düşün. Örnek, yeni öğrenciyi tören alanına yönlendirmeyi amaçlar.</span>');
+      prompt.textContent = 'Kurgusal karşılama notu görevini incele.';
+      addAction('Inspect the welcome-note example', 'inspect-republic-day-welcome-note');
+      return;
+    }
+    if (state.stage === 'writing-prep-audience') {
+      showModel('<div class="school-notice-preview" aria-label="Welcome-note reader clues"><strong>WELCOME NOTE</strong><div class="notice-scan-lines"><span>WHO <b>A new student</b></span><span>WHY <b>First Republic Day assembly</b></span><span>CLUE <b>Needs the hall route</b></span></div></div><span>Örnek modeli kullan: “welcome” ve ilk ziyaret ipuçları notun okurunu gösterir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Okul liderleri notun hedef okuru değil; yeni gelen öğrenci rota bilgisine ihtiyaç duyar.' : 'Bu kurgusal karşılama notunu kim okuyacak?';
+      addAction('A new student', 'choose-new-student-note-audience');
+      addAction('School leaders', 'choose-school-leaders-note-audience');
+      return;
+    }
+    if (state.stage === 'writing-prep-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Welcome-note purpose clues"><strong>WELCOME NOTE</strong><div class="notice-scan-lines"><span>READER <b>New student</b></span><span>DETAIL <b>Republic Day assembly</b></span><span>NEED <b>Find the hall</b></span></div></div><span>Okurun ihtiyacına göre notun iletmesi gereken bilgiyi belirle. Bu model aşaması gerçek kişisel yazı üretimi değildir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Törene giden yol okurun okul yaşamına katılmasına yardım eder; öğle yemeği menüsü metinde yok.' : 'Notta hangi bilgi bulunmalı?';
+      addAction('How to find the assembly hall', 'choose-route-to-assembly-purpose');
+      addAction('A lunch menu', 'choose-lunch-menu-purpose');
+      return;
+    }
+    if (state.stage === 'writing-prep-complete') {
+      showModel('<span class="lesson-model-icon">YAZMA GÖREVİNE HAZIRLIK MODELİ</span><span>Bir not yazmadan önce okuru ve onun ihtiyaç duyduğu bilgiyi belirledin. Bu örnek ENG.6.1.W1.a hazırlığıdır; bağımsız yazma ustalığı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltilen model yanıtları ustalık sayılmaz.' : 'Okur ve amaç örneğini doğru belirledin.';
       return;
     }
 
