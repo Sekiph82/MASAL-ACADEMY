@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1077,6 +1077,25 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-reflection-model-complete') {
       showModel('<span class="lesson-model-icon">MODEL: OKUMA YANSITMASI</span><span>Yöntemini ve bu yöntemin sana nasıl yardım ettiğini anlattın. Bu örnek bireysel düşünmeyi gösterir; başkasına paylaşım veya bağımsız ustalık iddiası değildir.</span>');
       prompt.textContent = 'Bu model görevi ustalık puanı vermez.';
+      addAction('Respond to a classmate about reading', 'start-guided-peer-reading-reflection');
+      return;
+    }
+    if (state.stage === 'reading-share-guided-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional partner reflection"><strong>READING PARTNERS</strong><div class="notice-scan-lines"><span>ECE <b>The heading helped me</b></span><span>THEN <b>I checked the details</b></span><span>SHARE <b>Compare strategies</b></span></div></div><span>Kurgusal sınıf arkadaşının okuma deneyimini oku. Aşağıda, kendi yöntemini paylaşan ve arkadaşının fikrine yanıt veren uygun cümleyi seçeceksin.</span>');
+      prompt.textContent = 'Akran yansıtma kartını incele.';
+      addAction('Open the partner reflection card', 'inspect-fictional-partner-reflection');
+      return;
+    }
+    if (state.stage === 'reading-share-guided-choice') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional partner reflection"><strong>READING PARTNERS</strong><div class="notice-scan-lines"><span>ECE <b>The heading helped me</b></span><span>THEN <b>I checked the details</b></span></div></div><span>Rehberli örnek: arkadaşının stratejisine yanıt verirken kendi okuma deneyimini de paylaşan cümleyi seç.</span>');
+      prompt.textContent = state.listeningMistakes ? '“It is about helpers” yalnız konu cevabıdır. Uygun paylaşım, başlık ve ayrıntıları nasıl kullandığını anlatır.' : 'Hangi yanıt akranıyla okuma süreci hakkında bilgi ve düşünce paylaşır?';
+      addAction('I also used the heading, then checked the details', 'share-heading-and-detail-check-strategy');
+      addAction('The notice is about helpers', 'share-notice-topic-answer');
+      return;
+    }
+    if (state.stage === 'reading-share-guided-complete') {
+      showModel('<span class="lesson-model-icon">REHBERLİ PAYLAŞIM ÖRNEĞİ</span><span>Seçtiğin cümle kurgusal akranınla okuma stratejisi hakkında paylaşım yapardı. Ekrandaki seçim gerçek sınıf içi paylaşımın yerine geçmez ve bağımsız ustalık sayılmaz.</span>');
+      prompt.textContent = 'Gerçek akran paylaşımı öğretmen gözetiminde sınıfta ayrıca değerlendirilmelidir.';
       return;
     }
 
