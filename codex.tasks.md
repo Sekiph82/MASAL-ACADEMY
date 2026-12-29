@@ -54,8 +54,9 @@
 
 ### C07 — Complete Turkish UI audit
 
-- **Status: in_progress.** A template text/attribute scan across Vue UI found one actual untranslated map-canvas tooltip (`Click to fly there`); changed it to `Uçmak istediğin yere dokun` in `app/components/ui/Minimap.vue`. The `Enter` label in the build menu is a keyboard key name and stays as the keycap label. Source scan is not yet exhaustive for every dynamic player string, nor is there runtime spot-check evidence for each UI family.
-- **Next:** finish targeted review of dynamic UI strings and spot-check changed/tested families on the existing local build without opening a user-visible browser tab or changing the user’s save. Record what was actually visited and leave unvisited families explicit.
+- **Status: in_progress.** Vue template text/attribute scan found one actual untranslated map-canvas tooltip (`Click to fly there`); changed it to `Uçmak istediğin yere dokun` in `app/components/ui/Minimap.vue`. Dynamic visible names/descriptions in resources, species, POIs, keepsakes and requests were inspected and are Turkish. `Enter` and `Esc` in the build menu are key names. Isolated current-dev Playwright spot checks observed Turkish startup/tutorial and task/route text, Settings/control labels, Journal, Hive interior, Colony, Upgrades, and invalid save-code feedback. `npm run typecheck` exit 0; sampled pageerror count 0.
+- **Next:** spot-check the Build menu, file-read error, new-journey confirmation, friendship-dance popup and generated little-wish variants on the existing local build, using isolated contexts. Do not interact with a user-visible tab or their save. If a state cannot be reached, record that exact limit instead of treating it as passed.
+- **Remaining limits:** the visible-text scan is not proof of every dynamic branch; runtime spot checks do not yet cover every UI family. No physical screen-reader or Android acceptance is claimed.
 - **Acceptance:** source scan findings plus runtime spot-check evidence for each UI family; no untranslated player-facing strings left in tested flow. Do not change the user-approved sizing while doing language work.
 
 ### C08 — Academic mechanic and response quality
