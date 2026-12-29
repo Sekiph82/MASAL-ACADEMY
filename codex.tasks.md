@@ -78,7 +78,7 @@
 
 ### C12 — Final status and evidence reconciliation
 
-- **Status: todo.** Update `reports/status.md`, `reports/evidence/G06-03-08.md`, G6 review, `codex.tasks.md` (this file), and any relevant GDD/checklists so they agree on the latest build and task statuses. Remove superseded claims from current summaries and retain historical events with explicit superseded labels.
+- **Status: todo.** Update `reports/status.md`, `reports/evidence/G06-03-08.md`, G6 review, `codex.tasks.md` (this file), and any relevant GDD/checklists so they agree on the latest build and task statuses. Remove superseded claims from current summaries and retain historical events with explicit superseded labels. The shared `tasks.md` still names `tasks-codex.md`; because project instructions reserve `tasks.md` edits to its owner, request that owner to change the pointer to this file instead of editing it here.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
