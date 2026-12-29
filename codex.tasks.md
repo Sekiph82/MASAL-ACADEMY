@@ -128,28 +128,3 @@ Owner decision dated 2026-12-28: each of these games has a planning target of 15
 - 2026-12-29: Replaced the former `tasks-codex.md` with this single Codex ledger at the user’s request. Added mandatory session-start/context-compaction protocol and anti-repeat closeout for the repeatedly revisited display-size investigation. The actual game quality work remains open; this file does not mark acceptance.
 
 
-- **C10 ikinci izolasyon düzeltmesi:** denetçi önceki rota planı/kanıt alanlarının ikinci problem sırasında hâlâ açık olduğunu belirtti. Artık ilk aktarım başarıdan ikinci aktarım başarıya kadar rota planı ve ilk gerekçe kontrolü de gizleniyor; ikinci geçişten sonra tekrar açılıyor. Typecheck/build PASS; kontrollü akışta eski alanlar 0, yeni görev 1, ikinci başarıdan sonra gerekçe/plan alanları 1’er, pageerror 0. Sabit ikinci prompt, açık uçlu gerekçe puanlama ve öğrenci bağımsızlığı hâlâ kanıtlanmadı; yeniden bağımsız review gerekli.
-- **C10 eski gerekçeyi temizleme:** independent reviewer’ın bulduğu `transferBoardsReason` stale-state sorunu düzeltildi. İkinci yanıt değişiminde gerekçe/öz-denetim/başarı temizleniyor; yeniden başarıda gerekçe boş açılıyor. Typecheck/build PASS; kontrollü UI `pageerror=0`. Bu değişiklik 65/100 incelemesinden sonra; yeni bağımsız denetim bekliyor.
-- **C10 güncel bağımsız G6 recheck:** aktarım ekranı yalıtımı ve gerekçe-reset değişikliklerinden sonraki fresh reviewer **65/100 REVISE** verdi (3,3,3,4,4,3,3). Sabit ikinci prompt, seçmeli yanıtlar ve unscored written rationale nedeniyle G7/independent unseen transfer kanıtlanmadı. ≥75 kapısı başarısız; rapor `reports/reviews/G06-03-08-G6-2026-12-29.md` son bölümünde.
-- **C10 yazılı gerekçe taslağı:** mevcut rota/iki transfer yanıtına bağlı 0–2 ölçütlü manuel öğretmen rubriği `games/grade-06/G06-03-08/design/TRANSFER_RUBRIC.md` içinde. Rubrik denenmedi ve onaylanmadı; oyun yazıyı puanlamıyor, G7 kanıtı yok. Müfredat/öğretmen sahibi doğrulaması bekleniyor.
-
-## 2026-12-29 — Tek Codex izleme listesini GitHub ile eşitleme
-- `codex.tasks.md` yerelde C10–C12 açıklarını ve son kanıt sınırlarını içeriyordu; GitHub `gorev-planlayicisi` dalı dosyası eskiydi. Güncel yerel dosya GitHub’da aynı yola yazıldı ve geri okunarak içerik eşitliği doğrulandı.
-- `tasks-codex.md` için yereldeki durum `D`; aynı dalda GitHub Contents API 404 verdi. Eski izleme dosyası yok; `codex.tasks.md` tek Codex takip dosyası.
-- C10 değişmedi: son bağımsız G6 puanı 65/100 REVISE; rubrik taslağı öğretmen onaylı değil. Bu turda uygulama kaynağı veya G6 puanı değiştirilmedi. Devam için ilk açık görev yine C10: onay bekleyen rubrik/kapsamı ve unseen yardımsız transfer kanıtını çözmek; owner/teacher yanıtı yoksa diğer yerel C11/C12 işlerine ilerlemek.
-- **Rubrik incelemeye hazırlık:** `games/grade-06/G06-03-08/design/TRANSFER_RUBRIC.md` içine mevcut üç prompt için sentetik, ölçüt sıralı puanlama örnekleri eklendi. Bunlar öğrenci yanıtı/validasyon değildir; öğretmen sahibi değerlendirmeden rubrik onaylı sayılmayacak. `git diff --check` PASS; oyun kodu/test/build değişmedi.
-- **Doğrulama:** Hivebound `npm run typecheck` → exit 0; `npm run build` → exit 0, statik çıktı üretildi, 12 Nuxt varlığı eklendi. Yeni izole 1280×800 touch-enabled UI koşusunda iki transfer geçildi ve ikinci gerekçeye metin girildi. İkinci sayı değiştirilince `transferBoardsPassed=false`, gerekçe boş, öz-denetim sayısı 0 ve gerekçe textarea’sı DOM’dan kalktı. Sayı düzeltilip tekrar kontrol edilince transfer geçti ancak gerekçe textarea’sı boş açıldı. `pageerror=0`.
-- **Sınır:** bu test yanıt değişince eski gerekçenin silindiğini kanıtlar; yazılı gerekçenin anlamını değerlendirmez ve öğrenci öğrenmesi/bağımsızlığı değildir. Bu son kaynak değişikliğini yeni bağımsız G6 incelemesi değerlendirmelidir.
-
-### 2026-12-29 — C10 mevcut yazılı yanıtlar için öğretmen inceleme taslağı
-
-- Mevcut rota planı ve iki aktarım gerekçesi için `games/grade-06/G06-03-08/design/TRANSFER_RUBRIC.md` oluşturuldu. Hedef, oyun kanıtı, kapasite hesabı, kısıt, alternatif plan karşılaştırması ve karar gerekçesini ayrı 0–2 ölçütlerle ele alıyor; eşdeğer ifadeler ve yazım biçimi için ceza yok. Yanlış matematik/kısıt hatasının doğru sonuçla örtülmemesi, yardım durumunun ayrı kaydı ve kişisel veri toplamama sınırları açık.
-- Bu taslak yeni seviye/görev veya MEB sorusu değildir. Oyunda otomatik uygulanmıyor; mevcut `self-review` işaretleri rubric puanı sayılmıyor. Öğretmen/uzman incelemesi, puanlayıcı tutarlılığı, resmi kazanım sahibi onayı ve gerçek öğrenci yanıtları yok; dolayısıyla rubriğin güvenilirliği ve G7 ölçümü **doğrulanmış değildir**.
-
-### 2026-12-29 — C10 rubrik kalibrasyon örnekleri
-
-- Mevcut rota planı ve iki aktarım promptu için `design/TRANSFER_RUBRIC.md` içine sentetik iyi yanıt ve sınır yanıtı örnekleri eklendi; her örnekte puanların ölçüt sırası ve gerekçesi yazıyor.
-- Bunlar yapay kalibrasyon metinleridir, gerçek öğrenci yanıtı veya puanlayıcı uyumu kanıtı değildir. Öğretmen/uzman onayı yok; oyun puanlama yapmıyor; G6 sonucu değişmedi.
-- Kod değişmedi. Belge kontrolü: `git diff --check` PASS (exit 0).
-warning: in the working copy of 'reports/status.md', CRLF will be replaced by LF the next time Git touches it
-## G06-03-08
