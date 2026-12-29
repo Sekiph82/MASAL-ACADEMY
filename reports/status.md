@@ -492,3 +492,8 @@ L025 models an individual reading-process reflection and distinguishes it from a
 - Added a guided V1.d-e vocabulary task for “support” in a team-project classroom scene. Learners choose the context-fit verb and match it to a helping action; two wrong choices were corrected, and the guided task awards zero independent mastery.
 - PASS: build, focused unit tests 2/2, Chromium touch QA with 0 JS errors, validator 46/46 outcomes + 166/166 components and 29 implemented / 0 accepted; 29 screenshot pairs recorded and active scene inspected. Visual G6 remains unaccepted.
 - Remaining: 151 unimplemented plan rows, 158 conservative semantic candidate rows, MEB rights 0/20, human curriculum/student/teacher review, physical SM-X810, Game-Anything launch/readability/onboarding/world, G6 and G0–G7. No deployment. L029 uncommitted; latest pushed commit `b01a68e`; continue at L030.
+
+# 2026-12-29 — My Daily Adventure L030
+- Added independent V1.f-g target-word transfer from a Republic Day volunteer role into a separate classroom-presentation context. One wrong response was corrected, so independent credit was zero.
+- PASS: build, focused unit tests 2/2, Chromium touch QA with 0 JS errors, validator 46/46 outcomes + 166/166 components and 30 implemented / 0 accepted; 30 screenshot pairs recorded and active screen inspected. Visual G6 acceptance remains open.
+- Remaining: 150 unimplemented plan rows; 158 conservative semantic candidate rows; MEB rights 0/20, human curriculum/student/teacher review, physical SM-X810, Game-Anything launch/readability/onboarding/world, G6 and G0–G7. No deployment. L030 uncommitted; latest pushed commit `8873249`; continue at L031.

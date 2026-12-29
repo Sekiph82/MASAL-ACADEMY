@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1174,6 +1174,32 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'vocabulary-guided-complete') {
       showModel('<span class="lesson-model-icon">REHBERLİ SÖZ VARLIĞI</span><span>“Support” ekip arkadaşına yardım etme eylemini anlatıyor. Bu rehberli alıştırma bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen seçimler bağımsız ustalık sayılmaz.' : 'İki adımı ilk denemede doğru tamamladın.';
+      addAction('Use a target word in a new team context', 'start-independent-vocabulary-transfer');
+      return;
+    }
+    if (state.stage === 'vocabulary-transfer-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day volunteer notice"><strong>REPUBLIC DAY TEAM</strong><div class="notice-scan-lines"><span>VOLUNTEERS <b>Prepare the parade</b></span><span>NİSA <b>Assigns team roles</b></span><span>TEAM <b>Follows the plan</b></span></div></div><span>İpucu yok. Duyuruda gönüllülerin okul kutlaması hazırlığındaki rolünü oku; hedef sözcüğü önceki sınıf sahnesinden yeni bir bağlama taşı.</span>');
+      prompt.textContent = 'Gönüllü ekibi duyurusunu oku.';
+      addAction('Inspect the Republic Day team notice', 'inspect-celebration-volunteer-scene');
+      return;
+    }
+    if (state.stage === 'vocabulary-transfer-role') {
+      showModel('<div class="school-notice-preview" aria-label="Volunteer team role sentence"><strong>REPUBLIC DAY TEAM</strong><div class="notice-scan-lines"><span>NİSA <b>___ the volunteer team</b></span><span>VOLUNTEERS <b>Prepare the parade</b></span><span>NİSA <b>Assigns roles and starts the plan</b></span></div></div><span>Nisa ekip rollerini belirliyor ve hazırlığı başlatıyor. Eylemi en iyi karşılayan hedef fiili seç.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Celebrate” kutlamaktır. Nisa ekibi yönlendiriyor.' : 'Nisa gönüllü ekibine ne yapıyor?';
+      addAction('leads', 'choose-leads-for-organizing-volunteers');
+      addAction('celebrates', 'choose-celebrates-for-organizing-volunteers');
+      return;
+    }
+    if (state.stage === 'vocabulary-transfer-application') {
+      showModel('<div class="school-notice-preview" aria-label="New classroom team presentation context"><strong>GROUP PRESENTATION</strong><div class="notice-scan-lines"><span>MİRA <b>Sets the order</b></span><span>TEAM <b>Follows her plan</b></span><span>NEW CONTEXT <b>Class presentation</b></span></div></div><span>Yeni okul bağlamında, sunum sırasını düzenleyip ekibe planını gösteren öğrenciyi anlatan cümleyi seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu sahnede ekip planı izliyor; rolü düzenleyen Mira ekibe liderlik ediyor.' : 'Hangi cümle bu yeni bağlamdaki eylemi doğru anlatır?';
+      addAction('Mira leads the group and sets its order', 'apply-leads-to-new-team-context');
+      addAction('Mira supports the group by handing out materials', 'apply-supports-to-new-team-context');
+      return;
+    }
+    if (state.stage === 'vocabulary-transfer-complete') {
+      showModel('<span class="lesson-model-icon">BAĞIMSIZ SÖZ VARLIĞI AKTARIMI</span><span>“Lead” sözcüğünü kutlama ekibinden sınıf sunumu bağlamına taşıdın. Yalnız iki karar da ilk denemede doğruysa bağımsız puan verilir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme yapılan görev bağımsız ustalık vermez.' : 'İki karar da ilk denemede doğru.';
       return;
     }
 
