@@ -163,6 +163,7 @@ export function installLearning(ctx, academy) {
   let sequenceOptions = [];
   let sequenceBuildQueued = false;
   const meaningCompareClues = new Set();
+  const responsibilityEvidenceClues = new Set();
   ctx.onMeaningClueTap = (clue) => {
     const stage = academy.api.state().stage;
     const action = stage === 'listening-meaning-classify-flag'
@@ -175,6 +176,24 @@ export function installLearning(ctx, academy) {
     meaningCompareClues.add(clue);
     if (meaningCompareClues.size === 2) academy.api.step('compare-meaning-celebration-clues');
     else prompt.textContent = 'Bir kanıtı buldun. Şimdi diğer görsel kanıtı da seç; birlikte aynı okul olayını anlatıp anlatmadıklarını karşılaştır.';
+  };
+  ctx.onResponsibilityClueTap = (clue) => {
+    const stage = academy.api.state().stage;
+    if (stage === 'responsibility-evidence') {
+      responsibilityEvidenceClues.add(clue);
+      if (responsibilityEvidenceClues.size < 2) {
+        prompt.textContent = clue === 'books'
+          ? 'Masa üstündeki kitap ipucunu buldun. Şimdi kitapların dönebileceği boş raf yerini de seç.'
+          : 'Boş rafı gördün. Şimdi duyurudaki kitapların masada kaldığı kanıtını da bul.';
+        return;
+      }
+      responsibilityEvidenceClues.clear();
+      academy.api.step('connect-responsibility-book-and-shelf-clues');
+      return;
+    }
+    if (stage === 'responsibility-infer' && clue === 'shelf') {
+      academy.api.step('infer-class-helper-next-action');
+    }
   };
   ctx.onTopicDispatchTap = (topic) => {
     if (academy.api.state().stage !== 'listening-topic-answer') return;
@@ -388,7 +407,8 @@ export function installLearning(ctx, academy) {
     ctx.setListeningDetailStage?.(state.stage);
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
     const responsibilityStage = state.stage.startsWith('responsibility-');
-    ctx.setResponsibilityBoard?.(responsibilityStage);
+    if (!responsibilityStage || state.stage !== 'responsibility-evidence') responsibilityEvidenceClues.clear();
+    ctx.setResponsibilityBoard?.(responsibilityStage, state.stage);
     ctx.setResponsibilityBooksReturned?.(state.stage === 'responsibility-complete');
     const leaderStage = state.stage.startsWith('leader-');
     const reflectionStage = state.stage.startsWith('reflection-');

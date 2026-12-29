@@ -373,6 +373,9 @@ export function buildClassroom(ctx) {
     addBox(`responsibility-evidence-book-cover-${i}`, 0.22, 0.045, 0.16, i ? softBlue : coral, 0.40 + i * 0.20, 1.47 + i * 0.022, -1.810, responsibilityBoard, 0.012);
     addBox(`responsibility-evidence-book-pages-${i}`, 0.20, 0.018, 0.15, paper, 0.40 + i * 0.20, 1.50 + i * 0.022, -1.801, responsibilityBoard, 0.008);
   }
+  // An empty, open shelf is drawn below the books as the destination clue.
+  addBox('responsibility-open-shelf-back', 0.60, 0.035, 0.028, paleOakMid, 0.50, 1.28, -1.822, responsibilityBoard, 0.008);
+  addBox('responsibility-open-shelf-lip', 0.62, 0.026, 0.052, paleOak, 0.50, 1.24, -1.796, responsibilityBoard, 0.008);
   // The world state changes after the guided inference: desk books hide and returned books appear on the shelf.
   const booksOnDesk = new THREE.Group();
   booksOnDesk.name = 'responsibility-books-on-desk';
@@ -390,6 +393,24 @@ export function buildClassroom(ctx) {
     const shelfBook = addBox(`responsibility-shelf-book-${i}`, 0.12, 0.34, 0.17, coverMat, (i - 1) * 0.14, 0.18, 0, returnedBooks, 0.012);
     shelfBook.rotation.z = (i - 1) * 0.04;
   }
+  // L008 turns the authored table-book and open-shelf props into a real
+  // evidence interaction. Generous hit areas preserve touch usability.
+  const responsibilityBookHit = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.26), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+  responsibilityBookHit.position.set(0.50, 1.61, -1.790);
+  responsibilityBookHit.userData.noOutline = true;
+  responsibilityBoard.add(responsibilityBookHit);
+  const responsibilityShelfHit = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+  responsibilityShelfHit.position.set(0.50, 1.30, -1.790);
+  responsibilityShelfHit.userData.noOutline = true;
+  responsibilityBoard.add(responsibilityShelfHit);
+  const responsibilityBookItem = ctx.registerInteract(responsibilityBookHit, {
+    id: 'responsibility-book-evidence', label: 'Books left on the classroom table', location: 'classroom', range: 4.2,
+    onUse: () => ctx.onResponsibilityClueTap?.('books')
+  });
+  const responsibilityShelfItem = ctx.registerInteract(responsibilityShelfHit, {
+    id: 'responsibility-open-shelf-evidence', label: 'Open shelf space and return books', location: 'classroom', range: 4.2,
+    onUse: () => ctx.onResponsibilityClueTap?.('shelf')
+  });
   const readyMedallion = new THREE.Group();
   readyMedallion.name = 'responsibility-room-ready-medallion';
   readyMedallion.visible = false;
@@ -398,7 +419,11 @@ export function buildClassroom(ctx) {
   medallion.rotation.x = Math.PI / 2; medallion.position.set(0.50, 1.58, -1.794); medallion.castShadow = true; medallion.layers.set(1); readyMedallion.add(medallion);
   const readyDot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), M.offWhite);
   readyDot.position.set(0.50, 1.58, -1.765); readyDot.userData.noOutline = true; readyDot.layers.set(1); readyMedallion.add(readyDot);
-  ctx.setResponsibilityBoard = (visible) => { responsibilityBoard.visible = !!visible; };
+  ctx.setResponsibilityBoard = (visible, stage) => {
+    responsibilityBoard.visible = !!visible;
+    responsibilityBookItem.disabled = !visible || stage !== 'responsibility-evidence';
+    responsibilityShelfItem.disabled = !visible || !['responsibility-evidence', 'responsibility-infer'].includes(stage);
+  };
   ctx.setResponsibilityBooksReturned = (complete) => {
     booksOnDesk.visible = !complete;
     returnedBooks.visible = !!complete;
