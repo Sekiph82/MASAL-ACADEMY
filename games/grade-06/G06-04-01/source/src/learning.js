@@ -176,6 +176,19 @@ export function installLearning(ctx, academy) {
     if (meaningCompareClues.size === 2) academy.api.step('compare-meaning-celebration-clues');
     else prompt.textContent = 'Bir kanıtı buldun. Şimdi diğer görsel kanıtı da seç; birlikte aynı okul olayını anlatıp anlatmadıklarını karşılaştır.';
   };
+  ctx.onTopicDispatchTap = (topic) => {
+    if (academy.api.state().stage !== 'listening-topic-answer') return;
+    const actionByTopic = {
+      assembly: 'pick-topic-assembly',
+      library: 'pick-topic-library',
+      lunch: 'pick-topic-lunch'
+    };
+    const action = actionByTopic[topic];
+    if (!action) return;
+    academy.api.step(action);
+    const result = academy.api.state();
+    ctx.setTopicDispatchFeedback?.(topic, result.stage === 'listening-topic-complete');
+  };
   const audioToggle = document.createElement('button');
   audioToggle.type = 'button';
   audioToggle.className = 'lesson-audio-toggle';
@@ -344,6 +357,7 @@ export function installLearning(ctx, academy) {
     const inListening = state.stage.startsWith('listening-');
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent ? 'classroom' : 'home');
+    ctx.setTopicDispatchReady?.(state.stage === 'listening-topic-answer');
     ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
     const responsibilityStage = state.stage.startsWith('responsibility-');
     ctx.setResponsibilityBoard?.(responsibilityStage);

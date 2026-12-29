@@ -65,6 +65,63 @@ export function buildClassroom(ctx) {
     pin.position.set(x, 1.73, -1.906); pin.castShadow = true; pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
   });
 
+  // The board doubles as a school-intercom dispatch station: topic answers route into
+  // meaningful, recognizable places in the school world rather than only a text menu.
+  const topicRouteTargets = [];
+  const topicRoutePins = [];
+  const topicRouteNames = ['assembly', 'library', 'lunch'];
+  const topicRouteMaterials = [coral, softBlue, mint];
+  const assemblyPole = addBox('topic-assembly-flag-pole', 0.024, 0.20, 0.018, paleOakMid, -0.77, 1.58, -1.901, root, 0.008);
+  assemblyPole.rotation.z = 0.08;
+  addBox('topic-assembly-flag', 0.16, 0.10, 0.014, coral, -0.68, 1.64, -1.900, root, 0.006);
+  const topicBookMaterials = [coral, softBlue, mint];
+  topicBookMaterials.forEach((material, index) => addBox(`topic-library-book-${index}`, 0.095, 0.18, 0.045, material,
+    -0.09 + index * 0.10, 1.58, -1.900, root, 0.009));
+  const topicLunchPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.018, 18), paper);
+  topicLunchPlate.position.set(0.77, 1.51, -1.900); topicLunchPlate.userData.noOutline = true; topicLunchPlate.layers.set(1); root.add(topicLunchPlate);
+  const topicLunchBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.05, 0.07, 16), M.trimWarm);
+  topicLunchBowl.position.set(0.77, 1.56, -1.895); topicLunchBowl.userData.noOutline = true; topicLunchBowl.layers.set(1); root.add(topicLunchBowl);
+  topicRouteNames.forEach((topic, index) => {
+    const x = cardXs[index];
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.30), new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide
+    }));
+    hit.position.set(x, 1.58, -1.885); hit.userData.noOutline = true; root.add(hit);
+    const item = ctx.registerInteract(hit, {
+      id: `topic-route-${topic}`, label: `Route announcement to ${topic}`, location: 'classroom', range: 4.2,
+      disabled: true, onUse: () => ctx.onTopicDispatchTap?.(topic)
+    });
+    topicRouteTargets.push(item);
+    const routePin = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), topicRouteMaterials[index].clone());
+    routePin.position.set(x + 0.23, 1.73, -1.883); routePin.userData.noOutline = true; routePin.layers.set(1); root.add(routePin);
+    topicRoutePins.push(routePin);
+  });
+  ctx.setTopicDispatchReady = (ready) => {
+    for (const target of topicRouteTargets) target.disabled = !ready;
+  };
+  ctx.setTopicDispatchFeedback = (topic, correct) => {
+    const index = topicRouteNames.indexOf(topic);
+    if (index < 0) return;
+    const pin = topicRoutePins[index];
+    pin.material.color.set(correct ? 0x3f9a69 : 0xd45c55);
+    pin.material.emissive?.set(correct ? 0x174d31 : 0x5a1d1b);
+    pin.scale.setScalar(1.55);
+    pin.userData.feedbackUntil = ctx.time + 0.7;
+  };
+  ctx.onFrame((_dt, time) => {
+    topicRoutePins.forEach((pin, index) => {
+      if (!pin.userData.feedbackUntil) return;
+      if (time < pin.userData.feedbackUntil) {
+        pin.scale.setScalar(1.2 + Math.sin(time * 18) * 0.18);
+      } else {
+        pin.scale.setScalar(1);
+        pin.material.color.copy(topicRouteMaterials[index].color);
+        pin.material.emissive?.set(0x000000);
+        pin.userData.feedbackUntil = 0;
+      }
+    });
+  });
+
   // L007 reveals two tactile, in-world evidence cards on the same classroom board.
   // Their timber frames, textured paper, warm pins and restrained palette match the Cozy Room set.
   const meaningClueBoard = new THREE.Group();

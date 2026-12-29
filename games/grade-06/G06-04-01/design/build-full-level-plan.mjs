@@ -3,6 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 const root = new URL('../../../../', import.meta.url);
 const dir = new URL('games/grade-06/G06-04-01/design/', root);
 const registry = JSON.parse(await readFile(new URL('official-process-register.json', dir), 'utf8'));
+const masalManifest = JSON.parse(await readFile(new URL('games/grade-06/G06-04-01/masal.json', root), 'utf8'));
+const existingPlan = await readFile(new URL('full-level-plan.json', dir), 'utf8').then(JSON.parse).catch(() => ({}));
 const teacherPlan = JSON.parse(await readFile(new URL('teacher-speaking-topics-levels.json', dir), 'utf8'));
 const curriculumRecords = JSON.parse(await readFile(new URL('curriculum/grade-06/outcomes/ING.json', root), 'utf8'));
 const curriculumByCode = new Map(curriculumRecords.map((row) => [row.official_code, row]));
@@ -218,8 +220,8 @@ Object.assign(announcementTopic, {
   process_component: ['ENG.6.1.L2.a'],
   knowledge: 'School roles and routines; understand the topic of one complete spoken school announcement before attending to individual details.',
   skill: 'Comprehend the topic of the whole listening item by listening to it as a whole.',
-  game_mechanic: 'In a 3D classroom, listen to one original school-intercom announcement from beginning to end. Choose its main topic from assembly, library and lunch contexts. A correct choice unlocks the next listening step; wrong choices explain why a single detail is not the whole topic.',
-  student_action: 'Tap Play, listen to the whole fictional school announcement, then select the school event it is mainly about. No speaking or audio recording is requested.',
+  game_mechanic: 'In the 3D classroom, listen to the complete school-intercom announcement, then route its message from the classroom board to one of three illustrated school stations: assembly, library or lunch. The selected route pin animates in the world; a wrong route stays open and explains why one time/place clue is not the whole topic. Accessible lesson-panel actions remain as an equivalent fallback.',
+  student_action: 'Tap Play, listen to the whole fictional school announcement, then touch or click the matching illustrated station on the classroom dispatch board to route the announcement. No speaking or audio recording is requested.',
   correct_answer_or_rubric: 'Correct response: school assembly. Pass only after the full announcement ends and the learner identifies its whole-item topic; a choice made before listening does not count.',
   error_code: 'E_ENG_6_1_L2_1',
   remediation_level_id: 'G06-04-01-L004-R',
@@ -448,7 +450,11 @@ const integrationLevels = integrations.map(([title, code, components, knowledge,
   };
 });
 
-const primaryLevels = [...levels, ...promptLevels, ...integrationLevels];
+const generatedPrimaryLevels = [...levels, ...promptLevels, ...integrationLevels];
+// Keep reviewed hand-authored rows when rebuilding the candidate scaffold. A generated
+// template must never erase more detailed level work that already exists on this branch.
+const existingLevelsById = new Map((existingPlan.primary_levels || []).map((row) => [row.level_id, row]));
+const primaryLevels = generatedPrimaryLevels.map((row) => ({ ...row, ...existingLevelsById.get(row.level_id) }));
 const visualContractId = 'G06-04-01-COZY-ROOM-VISUALS-v1';
 for (const row of primaryLevels) row.visual_contract_id = visualContractId;
 const leaderTransfer = primaryLevels.find((row) => row.level_id === 'G06-04-01-L009');
@@ -511,14 +517,15 @@ const missingComponents = registry.outcomes.flatMap((row) => row.process_compone
 if (missingCodes.length || missingComponents.length) throw new Error(`Coverage gap: ${missingCodes.join(', ')} ${missingComponents.join(', ')}`);
 
 const plan = {
+  ...existingPlan,
   game_id: 'G06-04-01',
   title: 'My Daily Adventure',
   school_year: '2026-2027',
   status: 'full_draft_plan_review_required_partially_implemented',
   primary_level_target: 180,
   primary_level_count: primaryLevels.length,
-  implemented_primary_level_count: 10,
-  accepted_primary_level_count: 0,
+  implemented_primary_level_count: masalManifest.levels?.length || 0,
+  accepted_primary_level_count: existingPlan.accepted_primary_level_count ?? 0,
   visual_contract: {
     id: visualContractId,
     source: 'games/grade-06/G06-04-01/design/visual-consistency-contract.json',
@@ -526,8 +533,8 @@ const plan = {
     covers_assets: 'every rendered image and visual asset in every level, including characters, props, textures, learning cards, diagrams, icons, buttons, HUD, feedback, previews and thumbnails',
     status: 'binding_plan_rule; visual acceptance remains per implemented level',
   },
-  teacher_approved_count: 0,
-  student_validated_count: 0,
+  teacher_approved_count: existingPlan.teacher_approved_count ?? 0,
+  student_validated_count: existingPlan.student_validated_count ?? 0,
   player_promise: 'Explore an ordinary school day, use evidence to make a helpful choice, and build English messages that still work in a new school or classroom.',
   play_loop: ['explore a place or artefact', 'notice a language or evidence clue', 'make a meaningful world change', 'repair a misconception with a new example', 'apply the idea without hints in a different context'],
   plan_rules: [
@@ -542,7 +549,7 @@ const plan = {
   ],
   source_register: 'games/grade-06/G06-04-01/design/official-process-register.json',
   primary_levels: primaryLevels,
-  meb_assessment_slots: Array.from({ length: 20 }, (_, index) => ({
+  meb_assessment_slots: existingPlan.meb_assessment_slots?.length === 20 ? existingPlan.meb_assessment_slots : Array.from({ length: 20 }, (_, index) => ({
     slot_id: `G06-04-01-MEB-${String(index + 1).padStart(2, '0')}`,
     status: 'blocked_pending_official_source_and_republication_rights',
     source_url: null,

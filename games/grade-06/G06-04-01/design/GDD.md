@@ -1,0 +1,52 @@
+# My Daily Adventure — G6 Game Design
+
+Status: mechanic audit and revision in progress. This document records the current design direction; it is not a G6 acceptance claim.
+
+## 1. Player role
+
+Masal explores a familiar school day and helps classmates by noticing English clues in rooms, announcements, notices and classroom routines. Cozy Room supplies the home base; classroom and visitor areas add school contexts. The player acts on evidence instead of receiving a sequence of unrelated quiz questions.
+
+## 2. Core loop
+
+Explore a place or artefact → listen, read or inspect → connect evidence to meaning → act in the world → observe the result and explanation → try a fresh example with less help.
+
+For listening, the learner can replay an announcement without a timer. An answer is unavailable before the required audio event. Incorrect responses explain the relevant distinction and keep the task available for repair.
+
+## 3. Session structure
+
+Keep sessions short and saveable. The current 61-level inventory moves through home, classroom, visitor and school-life contexts, then expands into reading, vocabulary, grammar, writing and speaking preparation. Progression must not treat a model or repaired route as independent mastery. Transfer uses new context and reduced help.
+
+## 4. Mechanics in the current build
+
+| Mechanic | Player action | Learning consequence | Current evidence / limit |
+|---|---|---|---|
+| Room object use | Find and activate the desk lamp | Reveals the first visual-clue task | L001 browser route; the room becomes mostly passive in many later tasks |
+| Evidence selection and comparison | Select in-world classroom clue cards | Classifies details; comparison requires both clues | L007 mouse and Chromium touch-emulation route |
+| School intercom dispatch | Listen to the full announcement, then route it to an illustrated assembly, library or lunch station | Applies whole-item topic comprehension; wrong route explains why one detail is not the topic | L004 mouse/touch-emulation route; panel controls remain an accessible equivalent |
+| Sequence construction | Add, reorder or remove information parts, then check the order | Makes order tasks require a constructed sequence | Shared mechanic; not yet a distinct world loop for every relevant level |
+| Evidence/message workbench | Retain selected evidence or assembled message parts | Makes decisions visible for review | Shared panel state; does not substitute for learner-authored transfer |
+| Lesson-panel actions | Read, answer, replay, request a hint, or move to the next step | Accessible alternative and scaffolding | Still present across the inventory; overuse is a game-wide weakness |
+
+## 5. Learning progression
+
+Model → guided practice → reduced support → independent task → transfer to an unseen context → separate assessment. A learner must show the target method or evidence; a correct guess or assisted response does not establish mastery. The 20 real MEB assessment items remain a separate, rights-verified target; none is currently rights-verified.
+
+## 6. Error feedback
+
+Explain the misconception in plain Turkish while the English target remains readable. Keep the level active after a wrong choice. Give a contrasting clue or method cue, then require a fresh response; do not reveal the answer and award independent credit for a repaired attempt.
+
+## 7. Discovery and replay
+
+Use context clues in the world to invite inspection and comparison. Replay should change the evidence arrangement or context while preserving the official learning target and answer rules. Current evidence does not establish varied replay across all 61 levels.
+
+## 8. Art and sound
+
+Preserve the source Cozy Room's warm wood, textured paper, rounded furniture, soft lighting and readable contrast. Classroom and visitor assets may change by context but keep the same palette, edge language, finish and lighting. Use scene props as learning evidence. Keep the mute control available; do not depend on colour alone for state.
+
+## 9. Transfer
+
+Use a new school or classroom situation after guided play. Ask the learner to produce or assemble the target evidence or message without a complete answer menu. For speaking and writing outcomes, prepared-choice selection is not enough to claim independent production.
+
+## 10. Safety and constraints
+
+No timer pressure, advertising, purchases, open chat, forced streaks, student identity collection, speech recording or machine speech scoring. The lesson panel stays in its own left column; the game world remains on the right. Physical SM-X810 acceptance is still open.
