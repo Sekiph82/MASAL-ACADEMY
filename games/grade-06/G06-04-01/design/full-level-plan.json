@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 57,
+  "implemented_primary_level_count": 58,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1845,11 +1845,11 @@
         "ENG.6.1.S3.a",
         "ENG.6.1.S3.b"
       ],
-      "knowledge": "Yeni bir sözlü içerik planlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "organise new verbal content and supporting materials: use school assembly evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a school assembly evidence path in school entry, corridors, assembly area and celebration board; task focus: school assembly; select a message form, order its ideas and arrange supporting picture or word cards before presenting. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Inspect the school assembly scene, select one visible or written clue and place a prediction token; then select a message form, order its ideas and arrange supporting picture or word cards before presenting.",
-      "correct_answer_or_rubric": "Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.",
+      "knowledge": "ENG.6.1.S3.a-b: select a useful message form, organise ideas in a reader-friendly order and choose picture/word-card support for a school assembly helper note. No speech is recorded or scored.",
+      "skill": "Recognise how message form, idea order and supporting visuals work together in a model.",
+      "game_mechanic": "Inspect an assembly helper-note example and identify its suitable form, greeting-purpose-detail order and matching flag/chair support cards. The displayed model highlights the related lines after each choice.",
+      "student_action": "Use the worked assembly message model to select its form, order the ideas and match supporting picture cards to the purpose.",
+      "correct_answer_or_rubric": "Form: short helper note. Order: greeting → purpose → supported event detail. Visual support: class flag and chair. Model-stage practice awards zero independent mastery. No oral performance evidence, recording or machine score.",
       "error_code": "E_ENG_6_1_S3_1",
       "remediation_level_id": "G06-04-01-L058-R",
       "remediation": {
@@ -1859,12 +1859,12 @@
         "repair_action": "Show a new contrasting school assembly clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L058.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new school assembly situation in a different school life location; use new evidence to select a message form, order its ideas and arrange supporting picture or word cards before presenting. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Reserved for L060: plan an unseen Republic Day preparation message, organise its ideas and select relevant support without the worked model; this level awards no mastery.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yeni bir sözlü içerik planlar (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-20",
-      "design_signature": "ENG.6.1.S3.|model|school entry, corridors, assembly area and celebration board|school assembly|S3",
+      "design_signature": "ENG.6.1.S3.|model|school assembly|helper note format + greeting/purpose/detail order + flag/chair support|model inspection",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
