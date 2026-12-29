@@ -72,9 +72,9 @@
 
 ### C10 — Independent G6 review
 
-- **Status: in_progress — prior independent score is stale after a material change.** The last review is 65/100 REVISE (teaching 3, academic accuracy/transfer 3, fun 3, meaningful interaction 4, art/animation 4, sound/UI/accessibility 3, technical 3). It predates the GameScene timing correction and the uninterrupted route→delivery→hive→reflection proof. It is not a current-build score or a pass; a fresh independent review is still required.
-- **Evidence:** `reports/reviews/G06-03-08-G6-2026-12-29.md`, section “C08 ikinci transfer yapısından sonraki bağımsız yeniden değerlendirme”.
-- **Next action:** obtain a current-build independent G6 review against the 75/each-category ≥3 gate using the route evidence in `reports/evidence/G06-03-08.md`; then address any scored failures and separately record human/device/learner gates. Do not reuse 65 as the current score.
+- **Status: in_progress — current independent result is REVISE.** A fresh read-only quality-auditor review was completed after the `GameScene.vue` timing correction and uninterrupted route→delivery→hive→reflection evidence. Current score remains **65/100** (teaching 3, academic accuracy/transfer 3, fun 3, meaningful interaction 4, art/animation 4, sound/UI/accessibility 3, technical 3). It is current for the reviewed evidence, but below the 75-point threshold. No category is below 3; the total gate fails. This is AI review, not human/student/device acceptance.
+- **Evidence:** `reports/reviews/G06-03-08-G6-2026-12-29.md`, newest section “zaman düzeltmesi ve kesintisiz rota akışından sonraki bağımsız G6 recheck”; it records category-specific evidence and limitations. Stale GDD/FUN_CHECKLIST wording was reconciled on 2026-12-29.
+- **Next action:** address only evidenced G6 weaknesses: demonstrate staged help fading and repair/retry; validate written-reasoning criteria with the curriculum owner; resolve shared outcome mapping; obtain separate human/teacher and physical SM-X810 evidence when available. Then request another independent review only after material evidence changes. Do not rerun the same review without new evidence.
 - **Acceptance:** dated rubric, concrete evidence per category, ≥75 total and ≥3 in each category, critical-issue check, and limitations. If a threshold fails, keep in revision and return only to the specific failed items.
 
 ### C11 — Transfer, platform, device and human gates
@@ -84,7 +84,7 @@
 
 ### C12 — Final status and evidence reconciliation
 
-- **Status: todo.** Update `reports/status.md`, `reports/evidence/G06-03-08.md`, G6 review, `codex.tasks.md` (this file), and any relevant GDD/checklists so they agree on the latest build and task statuses. Remove superseded claims from current summaries and retain historical events with explicit superseded labels. The shared `tasks.md` still names `tasks-codex.md`; because project instructions reserve `tasks.md` edits to its owner, request that owner to change the pointer to this file instead of editing it here.
+- **Status: in_progress.** Current G6 review, GDD, FUN checklist, evidence report, and ledger now record the same 65/100 current result and the uninterrupted headless route→reflection flow. Historical 57/62 reviews remain dated. `reports/status.md` needs the current review/evidence reconciliation appended. The shared `tasks.md` still names `tasks-codex.md`; because project instructions reserve `tasks.md` edits to its owner, request that owner to change the pointer to this file instead of editing it here.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
@@ -121,4 +121,5 @@ Owner decision dated 2026-12-28: each of these games has a planning target of 15
 ## Change log
 
 - 2026-12-29: Replaced the former `tasks-codex.md` with this single Codex ledger at the user’s request. Added mandatory session-start/context-compaction protocol and anti-repeat closeout for the repeatedly revisited display-size investigation. The actual game quality work remains open; this file does not mark acceptance.
+
 
