@@ -1,7 +1,7 @@
 {
   "game_id": "G06-04-01",
   "contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
-  "reviewed_at": "2026-12-29T04:43:18.077Z",
+  "reviewed_at": "2026-12-29T04:52:56.868Z",
   "reviewer": "Codex visual inspection",
   "status": "visual_consistency_gap_found_pending_rework_and_human_quality_acceptance",
   "comparison": "Opening and active screenshots are hashed at gameplay size; per-level findings from the latest manual review are preserved. New captures default to review required and never receive automatic visual acceptance.",
@@ -11,7 +11,7 @@
     "It is not a teacher, student, or independent G6 quality sign-off.",
     "It does not certify every animation frame, transient feedback state, device resolution, or asset provenance."
   ],
-  "implemented_levels_reviewed": 43,
+  "implemented_levels_reviewed": 44,
   "accepted_levels": 0,
   "levels": [
     {
@@ -956,6 +956,28 @@
           "width": 1400,
           "height": 876,
           "sha256": "bf50a3cc50845509b39c192d4754245d96c99ec45e0b63484c82734f2cc29639"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L044",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L044-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "55ce0e46beea25656e6d58c8a4c992b59fdfcf193f15d20b5b43d1ffffb7d772"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L044-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "3affb14e5a29f5a7e1160520d47e1db2dfb6898e1191a370f6010c9f8c085260"
         }
       ],
       "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."

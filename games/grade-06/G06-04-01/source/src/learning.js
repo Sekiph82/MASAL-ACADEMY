@@ -1584,6 +1584,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-compose-complete') {
       showModel('<div class="school-notice-preview" aria-label="Composed Republic Day notice"><strong>REPUBLIC DAY REHEARSAL · NOTICE</strong><div class="notice-scan-lines"><span>Dear classmates,</span><span>Meet in the assembly hall on Friday at 10:00.</span><span>Please bring a small flag.</span></div></div><span>Seçtiğin parçalar kısa ve anlamlı bir duyuru oluşturdu. Bu model, tam bağımsız yazma ustalığı vermez.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltmeli model oluşturma bağımsız yazma puanı vermez.' : 'Duyuru parçalarını doğru birleştirdin.';
+      addAction('Try a classroom duty message', 'start-guided-student-responsibility-message');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Student duty source card"><strong>CLASSROOM DUTY CARD</strong><div class="notice-scan-lines"><span>READER <b>Classmates</b></span><span>ROLE <b>Classroom helper</b></span><span>BEFORE CLASS <b>Check desks</b></span><span>AFTER READING <b>Return books to the shelf</b></span></div></div><span>Bir sorumluluk mesajını bu kaynak ipuçlarıyla birlikte kuracağız.</span>');
+      prompt.textContent = 'Önce sınıf görevlisinin kanıtlarını incele.';
+      addAction('Inspect the duty card', 'inspect-student-responsibility-evidence');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-format') {
+      showModel('<div class="school-notice-preview"><strong>MESSAGE FORM</strong><div class="notice-scan-lines"><span>PURPOSE <b>Tell classmates about a duty</b></span><span>EVIDENCE <b>Classroom helper checks desks</b></span></div></div><span>Bir görev açıklaması için mesaj biçimini seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Görevi anlatan kısa bir note uygundur; invitation bir etkinliğe çağırır.' : 'Bu bilgi için hangi biçim uygun?';
+      addAction('Duty note', 'choose-responsibility-note-format'); addAction('Party invitation', 'choose-invitation-note-format');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-reader') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · READER</strong><div class="notice-scan-lines"><span>ROLE <b>Classroom helper</b></span><span>MESSAGE <b>Share the responsibility</b></span></div></div><span>Notu okuyacak kişiyi belirle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sınıf görevi sınıf arkadaşlarıyla paylaşılır.' : 'Kime seslenmelisin?';
+      addAction('Dear classmates,', 'choose-classmate-reader'); addAction('Dear parents,', 'choose-parent-reader');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-action') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · DUTY SENTENCE</strong><div class="notice-scan-lines"><span>BEFORE CLASS <b>Check desks</b></span><span>ROLE <b>Classroom helper</b></span></div></div><span>Görevin düzenli bir eylem cümlesini seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kaynakta sınıf başlamadan önce sıraları kontrol etme görevi var.' : 'Hangi cümle sorumluluğu anlatır?';
+      addAction('I check the desks before class.', 'choose-check-desk-before-class-line'); addAction('I play at the desk.', 'choose-play-at-desk-line');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-evidence') {
+      showModel('<div class="school-notice-preview"><strong>NOTE · SUPPORTING DETAIL</strong><div class="notice-scan-lines"><span>AFTER READING <b>Return books to the shelf</b></span><span>LINK <b>Keep the classroom ready</b></span></div></div><span>Mesajı ikinci bir görev kanıtıyla tamamla.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitapları rafa koymak sınıf göreviyle ilgili; pizza getirmek kaynakta yok.' : 'Hangi ayrıntı göreve kanıt olur?';
+      addAction('Return books to the shelf.', 'choose-return-books-to-shelf-line'); addAction('Bring a pizza.', 'choose-bring-pizza-line');
+      return;
+    }
+    if (state.stage === 'writing-responsibility-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Composed classroom duty note"><strong>CLASSROOM DUTY · NOTE</strong><div class="notice-scan-lines"><span>Dear classmates,</span><span>I check the desks before class.</span><span>I return books to the shelf.</span></div></div><span>Kaynak kanıtlarıyla sınıf sorumluluğu mesajı oluşturdun. Bu rehberli tur bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = 'Seçtiğin görev cümleleri kaynak kartıyla eşleşti.';
       return;
     }
 
