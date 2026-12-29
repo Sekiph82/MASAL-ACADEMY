@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -906,6 +906,26 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-transfer-complete') {
       showModel('<span class="lesson-model-icon">YENİ BAĞLAM</span><span>Yeni öğrenci ve okul haritası ipuçlarından sınıf liderinin yardımını tahmin ettin ve bunu destekleyen kanıtı seçtin.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltilen cevaplar bu tur bağımsız ustalık puanı vermez.' : 'Üç kararı da ilk denemede, yardım almadan verdin.';
+      addAction('Learn how to skim a school notice', 'start-notice-skimming-model');
+      return;
+    }
+    if (state.stage === 'reading-skim-model-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Fictional assembly helper notice"><strong>ASSEMBLY HELPERS</strong><div class="school-notice-clues" role="img" aria-label="A helper badge, students and a hall arrow"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">➜ <i></i><i></i></span></div><small>MONDAY · 9:00 · SCHOOL HALL</small></div><span>Model: önce başlık ve büyük görsel ipuçlarına hızlıca bak. Böylece metnin genel olarak ne hakkında olduğunu anlarsın; henüz her ayrıntıyı arama.</span>');
+      prompt.textContent = 'Duyurunun başlığını ve çevresindeki görselleri hızlıca incele.';
+      addAction('Skim the notice', 'inspect-assembly-helper-notice');
+      return;
+    }
+    if (state.stage === 'reading-skim-model-purpose') {
+      showModel('<div class="school-notice-preview" aria-label="Assembly helpers notice, Monday 9:00, school hall"><strong>ASSEMBLY HELPERS</strong><div class="school-notice-clues" role="img" aria-label="A helper badge, students and a hall arrow"><span class="notice-flag" aria-hidden="true">★</span><span class="notice-students" aria-hidden="true">➜ <i></i><i></i></span></div><small>MONDAY · 9:00 · SCHOOL HALL</small></div><span>Başlık “assembly helpers” diyor ve görselde öğrenciler salona yöneliyor. Bu genel konu ipuçlarını kullan; saat gibi küçük ayrıntılara sonra bakılır.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kitap ve yemek seçenekleri görünür başlık/ok ipuçlarıyla uyuşmuyor. “Assembly Helpers” ve salon oku tören görevini gösterir.' : 'Hızlıca bakınca duyuru genel olarak ne hakkında?';
+      addAction('Students helping at the school assembly', 'identify-assembly-helper-notice-topic');
+      addAction('Returning books to the library', 'identify-library-notice-topic');
+      addAction('Serving lunch in the cafeteria', 'identify-lunch-notice-topic');
+      return;
+    }
+    if (state.stage === 'reading-skim-model-complete') {
+      showModel('<span class="lesson-model-icon">MODEL: SKIM</span><span>Başlığı ve geniş görsel ipuçlarını hızlıca tarayıp genel konuyu buldun. Bundan sonra ayrı bir taramada rol, yer ve saat gibi büyük bileşenleri arayacaksın.</span>');
+      prompt.textContent = 'Bu model görevi bilgi gösterimi içindir; bağımsız ustalık vermez.';
       return;
     }
 

@@ -34,6 +34,8 @@ export const READING_ROLE_LEVEL_ID = 'G06-04-01-L017';
 export const READING_ROLE_TASK_ID = 'G06-04-01-L017-predict-helper-duty-from-notice-clues';
 export const READING_TRANSFER_LEVEL_ID = 'G06-04-01-L018';
 export const READING_TRANSFER_TASK_ID = 'G06-04-01-L018-predict-new-student-welcome-purpose';
+export const SKIM_MODEL_LEVEL_ID = 'G06-04-01-L019';
+export const SKIM_MODEL_TASK_ID = 'G06-04-01-L019-skim-notice-for-main-topic';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -178,13 +180,18 @@ export const ACTION = Object.freeze({
   WELCOME_EVIDENCE: 'choose-map-and-name-label-as-evidence',
   WELCOME_BOOK_EVIDENCE: 'choose-library-book-as-evidence',
   WELCOME_LUNCH_EVIDENCE: 'choose-lunch-table-as-evidence',
+  START_SKIM_MODEL: 'start-notice-skimming-model',
+  INSPECT_SKIM_NOTICE: 'inspect-assembly-helper-notice',
+  SKIM_ASSEMBLY: 'identify-assembly-helper-notice-topic',
+  SKIM_LIBRARY: 'identify-library-notice-topic',
+  SKIM_LUNCH: 'identify-lunch-notice-topic',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -357,7 +364,10 @@ export const rules = Object.freeze({
     if (state.stage === 'reading-transfer-clues') return [{ id: ACTION.WELCOME_CLUE }, { id: ACTION.WELCOME_BOOKS }, { id: ACTION.WELCOME_LUNCH }];
     if (state.stage === 'reading-transfer-prediction') return [{ id: ACTION.WELCOME_GUIDE }, { id: ACTION.WELCOME_LIBRARY }, { id: ACTION.WELCOME_LUNCH_PURPOSE }];
     if (state.stage === 'reading-transfer-evidence') return [{ id: ACTION.WELCOME_EVIDENCE }, { id: ACTION.WELCOME_BOOK_EVIDENCE }, { id: ACTION.WELCOME_LUNCH_EVIDENCE }];
-    if (state.stage === 'reading-transfer-complete') return [];
+    if (state.stage === 'reading-transfer-complete') return [{ id: ACTION.START_SKIM_MODEL }];
+    if (state.stage === 'reading-skim-model-ready') return [{ id: ACTION.INSPECT_SKIM_NOTICE }];
+    if (state.stage === 'reading-skim-model-purpose') return [{ id: ACTION.SKIM_ASSEMBLY }, { id: ACTION.SKIM_LIBRARY }, { id: ACTION.SKIM_LUNCH }];
+    if (state.stage === 'reading-skim-model-complete') return [];
     return [];
   },
   apply(state, { id }) {
@@ -520,6 +530,10 @@ export const rules = Object.freeze({
       case ACTION.WELCOME_GUIDE: state.stage = 'reading-transfer-evidence'; break;
       case ACTION.WELCOME_EVIDENCE: state.stage = 'reading-transfer-complete'; break;
       case ACTION.WELCOME_BOOKS: case ACTION.WELCOME_LUNCH: case ACTION.WELCOME_LIBRARY: case ACTION.WELCOME_LUNCH_PURPOSE: case ACTION.WELCOME_BOOK_EVIDENCE: case ACTION.WELCOME_LUNCH_EVIDENCE: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SKIM_MODEL: state.stage = 'reading-skim-model-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SKIM_NOTICE: state.stage = 'reading-skim-model-purpose'; break;
+      case ACTION.SKIM_ASSEMBLY: state.stage = 'reading-skim-model-complete'; break;
+      case ACTION.SKIM_LIBRARY: case ACTION.SKIM_LUNCH: state.mistakes += 1; state.listeningMistakes += 1; break;
     }
   },
   status: () => 'playing',
@@ -1065,6 +1079,12 @@ export function installAcademy({
       const correct = id === ACTION.WELCOME_EVIDENCE;
       bridge.emit('attempt', { levelId: READING_TRANSFER_LEVEL_ID, taskId: READING_TRANSFER_TASK_ID, stepId: 'select-clue-that-supports-new-context-prediction', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_3', hintLevel: 0, response: id });
       if (correct) bridge.emit('level_completed', { levelId: READING_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    if (id === ACTION.START_SKIM_MODEL) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SKIM_MODEL_LEVEL_ID, phase: 'model' }); }
+    if ([ACTION.SKIM_ASSEMBLY, ACTION.SKIM_LIBRARY, ACTION.SKIM_LUNCH].includes(id)) {
+      const correct = id === ACTION.SKIM_ASSEMBLY;
+      bridge.emit('attempt', { levelId: SKIM_MODEL_LEVEL_ID, taskId: SKIM_MODEL_TASK_ID, stepId: 'skim-surrounding-notice-for-general-topic', correct, errorCode: correct ? null : 'E_ENG_6_1_R2_1', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: SKIM_MODEL_LEVEL_ID, phase: 'model', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
