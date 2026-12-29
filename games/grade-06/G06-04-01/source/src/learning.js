@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-');
     const inVisitorHall = state.stage.startsWith('visitor-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -1548,6 +1548,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'writing-content-transfer-complete') {
       showModel('<div class="school-notice-preview" aria-label="Republic Day rehearsal card plan"><strong>REHEARSAL CARD PLAN</strong><div class="notice-scan-lines"><span>PURPOSE <b>Invite classmates</b></span><span>ORDER <b>Event title → details</b></span><span>VISUAL <b>Small flag</b></span></div></div><span>Bağımsız plan üç kaynağa bağlı kararı bir araya getirdi. İlk denemede doğru tamamlanan adımlar puanlanır; bu tam metin yazımı değildir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptığın için bağımsız planlama puanı verilmedi.' : 'Üç plan kararını ilk denemede doğru yaptın.';
+      addAction('Build a model Republic Day notice', 'start-model-republic-day-notice-compose');
+      return;
+    }
+    if (state.stage === 'writing-compose-ready') {
+      showModel('<div class="school-notice-preview" aria-label="Republic Day notice writing prompt"><strong>WRITE A SHORT EVENT NOTICE</strong><div class="notice-scan-lines"><span>READER <b>Classmates</b></span><span>EVENT <b>Republic Day rehearsal</b></span><span>FACTS <b>Friday · 10:00 · Assembly hall</b></span><span>BRING <b>A small flag</b></span></div></div><span>İlk kez yazılı bir kart kur: biçim seç, okura seslen, buluşma satırını ve getirilecek eşyayı ekle.</span>');
+      prompt.textContent = 'Örnek yazma görevini ve kaynak bilgilerini incele.';
+      addAction('Inspect the notice writing prompt', 'inspect-republic-day-notice-prompt');
+      return;
+    }
+    if (state.stage === 'writing-compose-format') {
+      showModel('<div class="school-notice-preview" aria-label="Writing format choice"><strong>CHOOSE A MESSAGE FORM</strong><div class="notice-scan-lines"><span>EVENT <b>Republic Day rehearsal</b></span><span>NEED <b>Share place, time and what to bring</b></span></div></div><span>Bu bilgi bir okul etkinliği duyurusuna uygun.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Buluşma bilgileri bir okul notice biçiminde paylaşılır.' : 'Hangi yazılı biçim bilgiyi en iyi düzenler?';
+      addAction('Notice', 'choose-notice-format'); addAction('Lunch menu', 'choose-lunch-menu-format');
+      return;
+    }
+    if (state.stage === 'writing-compose-opening') {
+      showModel('<div class="school-notice-preview" aria-label="Notice audience opening"><strong>NOTICE · OPENING</strong><div class="notice-scan-lines"><span>EVENT <b>Republic Day rehearsal</b></span><span>WHO <b>Classmates</b></span></div></div><span>Duyuruyu okuyacak öğrenci grubuna uygun bir açılış ekle.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Sınıf arkadaşlarına yönelik mesaj “Dear classmates” diye seslenir.' : 'Açılışta kime seslenmelisin?';
+      addAction('Dear classmates,', 'choose-classmate-opening'); addAction('Dear visitors,', 'choose-visitor-opening');
+      return;
+    }
+    if (state.stage === 'writing-compose-meeting') {
+      showModel('<div class="school-notice-preview" aria-label="Notice meeting sentence"><strong>NOTICE · MEETING LINE</strong><div class="notice-scan-lines"><span>WHEN <b>Friday at 10:00</b></span><span>WHERE <b>Assembly hall</b></span></div></div><span>Kaynakta açıkça bulunan yer ve zamanı bir cümlede birleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Buluşma cümlesi Friday at 10:00 ve assembly hall bilgisini taşımalı.' : 'Hangi buluşma cümlesi kaynağa uyuyor?';
+      addAction('Meet in the assembly hall on Friday at 10:00.', 'choose-main-gate-meeting-sentence'); addAction('Choose the lunch menu.', 'choose-lunch-sentence');
+      return;
+    }
+    if (state.stage === 'writing-compose-item') {
+      showModel('<div class="school-notice-preview" aria-label="Notice bring item sentence"><strong>NOTICE · LAST LINE</strong><div class="notice-scan-lines"><span>EVENT <b>Rehearsal</b></span><span>SOURCE <b>Bring a small flag</b></span></div></div><span>Duyuruyu kaynakta yazan hazırlık bilgisiyle bitir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Kaynak küçük bayrak getirilmesini söylüyor; atıştırmalık değil.' : 'Hangi son satır kaynak bilgisini doğru aktarır?';
+      addAction('Please bring a small flag.', 'choose-bring-flag-sentence'); addAction('Please bring a snack.', 'choose-bring-snack-sentence');
+      return;
+    }
+    if (state.stage === 'writing-compose-complete') {
+      showModel('<div class="school-notice-preview" aria-label="Composed Republic Day notice"><strong>REPUBLIC DAY REHEARSAL · NOTICE</strong><div class="notice-scan-lines"><span>Dear classmates,</span><span>Meet in the assembly hall on Friday at 10:00.</span><span>Please bring a small flag.</span></div></div><span>Seçtiğin parçalar kısa ve anlamlı bir duyuru oluşturdu. Bu model, tam bağımsız yazma ustalığı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltmeli model oluşturma bağımsız yazma puanı vermez.' : 'Duyuru parçalarını doğru birleştirdin.';
       return;
     }
 

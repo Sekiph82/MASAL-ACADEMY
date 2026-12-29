@@ -1,0 +1,47 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+const require = createRequire(new URL('../source/package.json', import.meta.url));
+const puppeteer = require('puppeteer-core');
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1400, height: 876, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4193/?q=low', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__APP_READY__, { timeout: 30000 });
+  await (await page.$('[data-action="start"]')).tap();
+  await page.waitForFunction(() => window.__ctx.game.state.started && !window.__ctx.game.ui.introOpen);
+  const restored = await page.evaluate(() => window.__GA__.restore({ ...window.__GA__.snapshot(), stage: 'writing-content-transfer-complete', turn: 3600, announcementPlayed: true, announcementHeard: true, listeningMistakes: 0 }));
+  assert.equal(restored, true);
+  await (await page.$('[data-ga-action="start-model-republic-day-notice-compose"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-ready');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L043-opening-1400x876.png') });
+  await (await page.$('[data-ga-action="inspect-republic-day-notice-prompt"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-format');
+  await (await page.$('[data-ga-action="choose-lunch-menu-format"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 1);
+  await (await page.$('[data-ga-action="choose-notice-format"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-opening');
+  await page.screenshot({ path: join(process.cwd(), 'games/grade-06/G06-04-01/qa/level-L043-active-1400x876.png') });
+  await (await page.$('[data-ga-action="choose-visitor-opening"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 2);
+  await (await page.$('[data-ga-action="choose-classmate-opening"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-meeting');
+  await (await page.$('[data-ga-action="choose-lunch-sentence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 3);
+  await (await page.$('[data-ga-action="choose-main-gate-meeting-sentence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-item');
+  await (await page.$('[data-ga-action="choose-bring-snack-sentence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().listeningMistakes === 4);
+  await (await page.$('[data-ga-action="choose-bring-flag-sentence"]')).tap();
+  await page.waitForFunction(() => window.__GA__.state().stage === 'writing-compose-complete');
+  const corrected = await page.evaluate(() => window.__GA__.state());
+  assert.equal(corrected.listeningMistakes, 4);
+
+  const completion = await page.evaluate(() => window.__GA__.state());
+  assert.equal(completion.listeningMistakes, 4);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ pass: true, level: 'G06-04-01-L043', route: 'model original Republic Day notice composition', format: 'notice', audience: 'classmates', meeting: 'assembly hall Friday 10:00', finalLine: 'bring a small flag', correctedChoices: 4, independentCredit: 0, modelPhase: true, writtenProductionEvidence: false, device: 'Chromium touch emulation; not physical Android', errors }));
+} finally { await browser.close(); }

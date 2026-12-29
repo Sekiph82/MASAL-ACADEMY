@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 42,
+  "implemented_primary_level_count": 43,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1373,17 +1373,17 @@
     },
     {
       "level_id": "G06-04-01-L043",
-      "section": "School Life / Yazma / Observe and model / Republic Day preparation",
+      "section": "School Life / Writing / Model original message construction / Republic Day rehearsal notice",
       "official_outcome_code": "ENG.6.1.W4.",
       "process_component": [
         "ENG.6.1.W4.a",
         "ENG.6.1.W4.b"
       ],
-      "knowledge": "Yazma görevinin içeriğini bireysel olarak oluşturur (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "construct an individual written message: use Republic Day preparation evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a Republic Day preparation evidence path in school entry, corridors, assembly area and celebration board; task focus: Republic Day preparation; select a fitting format, order the information and compose a clear original message with target chunks. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Inspect the Republic Day preparation scene, select one visible or written clue and place a prediction token; then select a fitting format, order the information and compose a clear original message with target chunks.",
-      "correct_answer_or_rubric": "Pass when the learner completes the construct an individual written message action, uses the Republic Day preparation clue correctly and gives a reason tied to the visible or written evidence. A lucky choice without the required evidence does not pass.",
+      "knowledge": "Construct an individual written message by selecting a fitting format, addressing its readers, and combining source-supported event details.",
+      "skill": "Model composition of a short original school event notice from authentic fictional source facts.",
+      "game_mechanic": "Build a new Republic Day rehearsal notice in four ordered parts: notice format, classmate opening, meeting sentence with time/place, and bring-item sentence.",
+      "student_action": "Choose message format and assemble an original short notice by selecting a reader-appropriate opening, a fact-based meeting sentence and the relevant final preparation line.",
+      "correct_answer_or_rubric": "Completed model: “Dear classmates, Meet in the assembly hall on Friday at 10:00. Please bring a small flag.” All four pieces must match the audience and fictional source. Model stage awards zero independent writing mastery.",
       "error_code": "E_ENG_6_1_W4_1",
       "remediation_level_id": "G06-04-01-L043-R",
       "remediation": {
@@ -1393,12 +1393,12 @@
         "repair_action": "Show a new contrasting Republic Day preparation clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L043.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new Republic Day preparation situation in a different school life location; use new evidence to select a fitting format, order the information and compose a clear original message with target chunks. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "A later unseen writing task should compose a different original message from new evidence without model choices; this task demonstrates how to build the first model message.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Yazma görevinin içeriğini bireysel olarak oluşturur (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-15",
-      "design_signature": "ENG.6.1.W4.|model|school entry, corridors, assembly area and celebration board|Republic Day preparation|W4",
+      "design_signature": "ENG.6.1.W4.a|model|Republic Day rehearsal notice|compose format audience meeting sentence and item line",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
