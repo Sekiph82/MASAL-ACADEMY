@@ -43,9 +43,15 @@ try {
   assert.equal(await mousePage.evaluate(() => window.__GA__.state().stage), 'leader-class-list', 'a wrong panel answer stays in the current task');
   await tapTarget(mousePage, 'class-leader-list-evidence');
   await mousePage.waitForFunction(() => window.__GA__.state().stage === 'leader-flag');
+  assert.equal(await mousePage.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-list-checked').visible), true, 'the board marks the checked class list');
+  assert.equal(await mousePage.evaluate(() => window.__ctx.classroomRoot.getObjectByName('class-leader-flag-taken').visible), false, 'the flag is not marked before it is selected');
   await mousePage.waitForFunction(() => window.__ctx.interactables.find(item => item.id === 'class-leader-flag-evidence')?.disabled === false);
   await tapTarget(mousePage, 'class-leader-flag-evidence');
   await mousePage.waitForFunction(() => window.__GA__.state().stage === 'leader-order');
+  assert.deepEqual(await mousePage.evaluate(() => ({
+    list: window.__ctx.classroomRoot.getObjectByName('class-leader-list-checked').visible,
+    flag: window.__ctx.classroomRoot.getObjectByName('class-leader-flag-taken').visible
+  })), { list: true, flag: true }, 'the board visibly records both selected clues');
   assert.equal(await mousePage.evaluate(() => window.__ctx.controls.state.yaw), yaw, 'world selections do not rotate the camera');
   await mousePage.screenshot({ path: fileURLToPath(new URL('./level-L009-evidence-selected-1180x820.png', import.meta.url)) });
   assert.deepEqual(mouseErrors, []);

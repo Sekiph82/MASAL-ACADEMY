@@ -476,6 +476,20 @@ export function buildClassroom(ctx) {
     id: 'class-leader-flag-evidence', label: 'Take the school flag for assembly', location: 'classroom', range: 4.2,
     disabled: true, onUse: () => ctx.onClassLeaderClueTap?.('flag')
   });
+  const leaderEvidenceBadge = (name, x, y) => {
+    const badge = new THREE.Group();
+    badge.name = name; badge.visible = false; classLeaderBoard.add(badge);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.060, 20), mint);
+    disc.position.set(x, y, -1.802); disc.userData.noOutline = true; disc.layers.set(1); badge.add(disc);
+    const ink = new THREE.MeshBasicMaterial({ color: 0xf9f4e9, side: THREE.DoubleSide, depthWrite: false });
+    const shortStroke = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 0.014), ink);
+    shortStroke.position.set(x - 0.010, y - 0.004, -1.798); shortStroke.rotation.z = -0.68; shortStroke.userData.noOutline = true; badge.add(shortStroke);
+    const longStroke = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.014), ink);
+    longStroke.position.set(x + 0.016, y + 0.004, -1.797); longStroke.rotation.z = 0.72; longStroke.userData.noOutline = true; badge.add(longStroke);
+    return badge;
+  };
+  const leaderListCheckedBadge = leaderEvidenceBadge('class-leader-list-checked', -0.23, 1.39);
+  const leaderFlagTakenBadge = leaderEvidenceBadge('class-leader-flag-taken', 0.82, 1.39);
 
   const classLeaderReady = new THREE.Group();
   classLeaderReady.name = 'class-leader-ready-evidence';
@@ -492,6 +506,10 @@ export function buildClassroom(ctx) {
     classLeaderBoard.visible = !!visible;
     leaderListItem.disabled = !visible || stage !== 'leader-class-list';
     leaderFlagItem.disabled = !visible || stage !== 'leader-flag';
+    const listChecked = ['leader-flag', 'leader-order', 'leader-apply', 'leader-complete'].includes(stage) || stage?.startsWith('reflection-');
+    const flagTaken = ['leader-order', 'leader-apply', 'leader-complete'].includes(stage) || stage?.startsWith('reflection-');
+    leaderListCheckedBadge.visible = !!visible && listChecked;
+    leaderFlagTakenBadge.visible = !!visible && flagTaken;
   };
   ctx.setClassLeaderReady = (ready) => { classLeaderReady.visible = !!ready; };
 
