@@ -64,7 +64,7 @@
     "rights_verified": 0
   },
   "implementation_and_acceptance": {
-    "implemented": 55,
+    "implemented": 56,
     "accepted": 0
   },
   "duplicate_text_audit": {
@@ -77,10 +77,10 @@
   },
   "semantic_novelty_screen": {
     "method": "Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.",
-    "same_core_mechanic_groups": 14,
-    "rows_in_flagged_groups": 31,
-    "extra_rows_beyond_one_per_group": 17,
-    "candidate_count_after_conservative_group_collapse": 163,
+    "same_core_mechanic_groups": 13,
+    "rows_in_flagged_groups": 29,
+    "extra_rows_beyond_one_per_group": 16,
+    "candidate_count_after_conservative_group_collapse": 164,
     "review_required_groups": [
       {
         "signature": "ENG.6.1.W5.|ENG.6.1.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
@@ -94,13 +94,6 @@
         "level_ids": [
           "G06-04-01-L052",
           "G06-04-01-L053"
-        ]
-      },
-      {
-        "signature": "ENG.6.1.S2.|ENG.6.1.S2.a|a model and arrange its purpose, opening, evidence and closing; no microphone is used",
-        "level_ids": [
-          "G06-04-01-L056",
-          "G06-04-01-L057"
         ]
       },
       {

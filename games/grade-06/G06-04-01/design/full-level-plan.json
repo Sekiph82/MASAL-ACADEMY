@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 55,
+  "implemented_primary_level_count": 56,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1782,11 +1782,11 @@
       "process_component": [
         "ENG.6.1.S2.a"
       ],
-      "knowledge": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "use a model for planned verbal content: use quiet entry evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "touch-first construction: build a quiet entry evidence path in school entry, corridors, assembly area and celebration board; task focus: quiet entry; inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Use the worked quiet entry example, then inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used; complete each required choice or arrangement yourself and point to the clue supporting it.",
-      "correct_answer_or_rubric": "Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.",
+      "knowledge": "ENG.6.1.S2.a: adapt an example message to a familiar school routine while preserving audience, purpose and source-supported place/time detail. This is guided preparation; speech is not recorded or scored.",
+      "skill": "Use a visible model to adapt a message plan to a quiet classroom/library entry situation.",
+      "game_mechanic": "Compare a model card with a new quiet-reading notice and select the audience, purpose and matching place/time/request detail. The model remains visible as a scaffold.",
+      "student_action": "Use the example card to guide a reading group through quiet entry; match its audience, purpose and waiting detail to a new notice.",
+      "correct_answer_or_rubric": "Audience: reading group 2. Purpose: enter quietly and wait for the helper. Supported detail: wait by the library door at 8:40 for the helper. Guided-stage task; independent mastery credit is zero even on a clean route. No speech recording or pronunciation score.",
       "error_code": "E_ENG_6_1_S2_2",
       "remediation_level_id": "G06-04-01-L056-R",
       "remediation": {
@@ -1796,12 +1796,12 @@
         "repair_action": "Show a new contrasting quiet entry clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L056.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new quiet entry situation in a different school life location; use new evidence to inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Reserved for L057: use the model structure in a new assembly context with the example hidden; L056 remains guided and awards zero mastery.",
       "difficulty": "2/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-19",
-      "design_signature": "ENG.6.1.S2.|guided|school entry, corridors, assembly area and celebration board|quiet entry|S2",
+      "design_signature": "ENG.6.1.S2.|guided|quiet reading entry|reading group + quiet entry purpose + library door at 8:40|model-supported adaptation",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
