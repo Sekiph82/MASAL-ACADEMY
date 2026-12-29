@@ -84,7 +84,7 @@
 
 ### C12 — Final status and evidence reconciliation
 
-- **Status: in_progress.** Current G6 review, GDD, FUN checklist, evidence report, and ledger now record the same 65/100 current result and the uninterrupted headless route→reflection flow. Historical 57/62 reviews remain dated. `reports/status.md` needs the current review/evidence reconciliation appended. The shared `tasks.md` still names `tasks-codex.md`; because project instructions reserve `tasks.md` edits to its owner, request that owner to change the pointer to this file instead of editing it here.
+- **Status: in_progress.** Current G6 review, GDD, FUN checklist, evidence report, status report, and ledger now record the same 65/100 current result and the uninterrupted headless route→reflection flow. Historical 57/62 reviews remain dated. The shared `tasks.md` still names `tasks-codex.md`; because project instructions reserve `tasks.md` edits to its owner, request that owner to change the pointer to this file instead of editing it here. Local `tasks-codex.md` is deleted; GitHub branch lookup returned 404, so it is already absent remotely.
 - **Acceptance:** every done checkbox points to a real command/result/commit/output/evidence artifact; unresolved rights, curriculum, device, student/teacher, G6/G7, technical and unplayed-quest limitations remain visible.
 
 ## Codex’s ten assigned games — preserved order and current recorded state
