@@ -157,6 +157,8 @@ export function installLearning(ctx, academy) {
   workbench.append(workbenchTitle, workbenchItems);
   let workbenchFamily = '';
   let workbenchParts = [];
+  let sequenceOptions = [];
+  let sequenceBuildQueued = false;
   const audioToggle = document.createElement('button');
   audioToggle.type = 'button';
   audioToggle.className = 'lesson-audio-toggle';
@@ -196,6 +198,13 @@ export function installLearning(ctx, academy) {
     // Keep option labels typographic; the authored 3D scene carries the clue art.
     button.textContent = label.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
     button.dataset.gaAction = id;
+    if (/(order|sequence|before)/i.test(id) && /(?:→|\bthen\b|\bbefore\b|\bfirst\b)/i.test(label)) {
+      sequenceOptions.push({ label: button.textContent, id });
+      if (!sequenceBuildQueued) {
+        sequenceBuildQueued = true;
+        queueMicrotask(() => { sequenceBuildQueued = false; renderSequenceBuilder(); });
+      }
+    }
     button.addEventListener('click', () => {
       const beforeStage = academy.api.state().stage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
@@ -215,6 +224,82 @@ export function installLearning(ctx, academy) {
       }
     });
     choices.append(button);
+  }
+
+  function renderSequenceBuilder() {
+    if (sequenceOptions.length < 2) return;
+    const splitOrder = (text) => text.replace(/[.]$/, '').split(/\s*→\s*|\s+first,\s*then\s+|,?\s+then\s+|\s+before\s+/i).map((part) => part.trim()).filter(Boolean);
+    const candidates = sequenceOptions.map((option) => ({ ...option, parts: splitOrder(option.label) }));
+    const lengths = candidates.map((option) => option.parts.length);
+    const targetLength = Math.max(...lengths);
+    if (targetLength < 2 || candidates.some((option) => option.parts.length !== targetLength)) return;
+
+    const root = document.createElement('section');
+    root.className = 'lesson-sequence-builder';
+    const title = document.createElement('strong');
+    title.textContent = 'Sıralama atölyesi';
+    const help = document.createElement('p');
+    help.textContent = `Parçaları sıraya ekle (${targetLength} adım), sonra düzeni kontrol et.`;
+    const bank = document.createElement('div');
+    bank.className = 'lesson-sequence-bank';
+    const sequence = document.createElement('div');
+    sequence.className = 'lesson-sequence-slots';
+    sequence.setAttribute('aria-label', 'Oluşturduğun sıra');
+    const status = document.createElement('p');
+    status.className = 'lesson-sequence-status';
+    status.setAttribute('aria-live', 'polite');
+    const check = document.createElement('button');
+    check.type = 'button';
+    check.className = 'lesson-sequence-check';
+    check.textContent = 'Sıramı kontrol et';
+    check.disabled = true;
+    const selected = [];
+    const pool = [...new Set(candidates.flatMap((option) => option.parts))];
+    const clean = (value) => value.toLocaleLowerCase('tr').replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
+    const paint = () => {
+      sequence.replaceChildren();
+      selected.forEach((part, index) => {
+        const row = document.createElement('div');
+        row.className = 'lesson-sequence-row';
+        const text = document.createElement('span');
+        text.textContent = `${index + 1}. ${part}`;
+        const earlier = document.createElement('button');
+        earlier.type = 'button'; earlier.textContent = '↑'; earlier.setAttribute('aria-label', `${part} parçasını öne al`); earlier.disabled = index === 0;
+        earlier.addEventListener('click', () => { [selected[index - 1], selected[index]] = [selected[index], selected[index - 1]]; paint(); });
+        const later = document.createElement('button');
+        later.type = 'button'; later.textContent = '↓'; later.setAttribute('aria-label', `${part} parçasını sona al`); later.disabled = index === selected.length - 1;
+        later.addEventListener('click', () => { [selected[index + 1], selected[index]] = [selected[index], selected[index + 1]]; paint(); });
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `${part} parçasını kaldır`);
+        remove.addEventListener('click', () => { selected.splice(index, 1); paint(); });
+        row.append(text, earlier, later, remove);
+        sequence.append(row);
+      });
+      check.disabled = selected.length !== targetLength;
+      status.textContent = selected.length === targetLength ? 'Sıra hazır. Kontrol ederek kanıtı doğrula.' : `${selected.length}/${targetLength} adım yerleştirildi.`;
+      for (const item of bank.querySelectorAll('button')) item.disabled = selected.length >= targetLength;
+    };
+    for (const part of pool) {
+      const tile = document.createElement('button');
+      tile.type = 'button'; tile.className = 'lesson-sequence-tile'; tile.textContent = part;
+      tile.addEventListener('click', () => { if (selected.length < targetLength) { selected.push(part); paint(); } });
+      bank.append(tile);
+    }
+    check.addEventListener('click', () => {
+      const built = selected.map(clean);
+      const candidate = candidates.find((option) => option.parts.map(clean).every((part, index) => part === built[index]));
+      const action = candidate || candidates[1];
+      const beforeStage = academy.api.state().stage;
+      academy.api.step(action.id);
+      if (academy.api.state().stage !== beforeStage) {
+        const family = beforeStage.split('-').slice(0, 2).join('-');
+        if (workbenchFamily !== family) { workbenchFamily = family; workbenchParts = []; }
+        workbenchParts.push(selected.join(' → '));
+      }
+    });
+    root.append(title, help, bank, sequence, status, check);
+    choices.prepend(root);
+    paint();
   }
 
   function showModel(html) {
@@ -259,6 +344,7 @@ export function installLearning(ctx, academy) {
     audioToggle.textContent = ctx.game.audio.isMuted ? '🔇 Sesi aç' : '🔊 Sesi kapat';
     audioToggle.setAttribute('aria-pressed', ctx.game.audio.isMuted ? 'true' : 'false');
     choices.replaceChildren();
+    sequenceOptions = [];
 
     const useControl = document.querySelector('[data-touch-action="use"]');
     if (state.stage === 'find-lamp') {

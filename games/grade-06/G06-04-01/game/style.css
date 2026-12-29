@@ -392,17 +392,21 @@ body.nohud .hud { display: none !important; }
 .lesson-choice:focus-visible { outline: 3px solid #52beb3; outline-offset: 3px; }
 .lesson-panel-school { width: min(500px, calc(100vw - 28px)); }
 .lesson-panel-school .lesson-model {
-  display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px;
+  display: flex; align-items: stretch; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 12px 14px;
   border: 1px solid rgba(184, 133, 72, 0.42); border-radius: 14px;
   background: linear-gradient(130deg, rgba(247,224,182,.76), rgba(216,236,229,.78));
   color: #493b52; line-height: 1.4;
 }
+.lesson-panel, .lesson-panel * { box-sizing: border-box; }
+.lesson-panel-school .lesson-model { min-width: 0; max-width: 100%; }
+.lesson-panel-school .school-notice-preview { flex: 0 1 auto; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.lesson-panel-school .lesson-model > span { min-width: 0; overflow-wrap: anywhere; }
 .lesson-panel-school .lesson-model-icon { flex: 0 0 auto; font-size: 1.7em; line-height: 1; }
 .school-notice-preview { flex: 0 0 156px; display: grid; justify-items: center; gap: 3px; padding: 7px 9px; border: 1px solid #a97a45; border-radius: 9px; background: linear-gradient(145deg, #fff8e8, #f0e3c9); color: #493b52; box-shadow: inset 0 1px #fff; }
-.school-notice-preview strong { font-size: 10px; line-height: 1.15; text-align: center; letter-spacing: .035em; }
-.school-notice-preview small { color: #6b5744; font-size: 9px; font-weight: 700; }
+.school-notice-preview strong { font-size: 12px; line-height: 1.15; text-align: center; letter-spacing: .035em; }
+.school-notice-preview small { color: #6b5744; font-size: 11px; font-weight: 700; }
 .school-notice-clues { display: flex; align-items: center; gap: 9px; min-height: 28px; }
-.notice-scan-lines { display: grid; width: 100%; gap: 3px; font-size: 9px; font-weight: 700; color: #54445a; }
+.notice-scan-lines { display: grid; width: 100%; gap: 3px; font-size: 12px; font-weight: 700; color: #54445a; }
 .notice-scan-lines span { display: flex; justify-content: space-between; gap: 5px; padding: 3px 5px; border-radius: 4px; background: #fff8e8; }
 .notice-scan-lines b { color: #153b55; text-align: right; }
 .notice-flag { color: #9d382f; font-size: 27px; line-height: 1; text-shadow: 0 1px #fff; }
@@ -535,7 +539,7 @@ body.nohud #ui { display: none !important; }
   background: #12192f; color: #f5f7ff; box-shadow: 0 4px 16px #0a102755;
 }
 .game-header h1 { margin: 0; font-size: clamp(18px, 2vw, 27px); line-height: 1.1; }
-.game-back { min-height: 44px; padding: 0 14px; border: 1px solid #7f91c6; border-radius: 999px; color: inherit; background: #1d2948; font: 700 16px/1 var(--font); cursor: pointer; }
+.game-back { min-height: 48px; padding: 0 14px; border: 1px solid #7f91c6; border-radius: 999px; color: inherit; background: #1d2948; font: 700 18px/1 var(--font); cursor: pointer; }
 #game-layout { position: fixed; inset: 58px 0 0; display: grid; grid-template-columns: var(--lesson-column) minmax(0, 1fr); background: #14111f; }
 #lesson-sidebar { min-width: 0; min-height: 0; overflow: hidden; background: #132a47; border-right: 2px solid #39d6ca; z-index: 25; }
 #lesson-scroll { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; padding: 16px; }
@@ -543,17 +547,32 @@ body.nohud #ui { display: none !important; }
 #world-view:active { cursor: grabbing; }
 #world-view #app { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #ui { inset: 58px 0 0 var(--lesson-column); }
-.lesson-panel { position: relative; z-index: 2; width: 100%; min-height: 100%; padding: 12px 10px 18px; font: 600 clamp(14px, 1.12vw, 17px)/1.42 var(--font); }
-.lesson-audio-toggle { width: 100%; min-height: 44px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
-.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 0.78em; }
+.lesson-panel { position: relative; z-index: 2; width: 100%; min-height: 100%; padding: 12px 10px 18px; border: 0; border-radius: 0; background: linear-gradient(145deg, #122b4b 0%, #1b4166 62%, #233a70 100%); color: #f3f7ff; box-shadow: none; font: 600 18px/1.42 var(--font); }
+.lesson-panel .lesson-badge { font-size: 18px; }
+.lesson-panel .lesson-badge { color: #71e6dc; }
+.lesson-panel [data-ga-prompt] { color: #f4f7ff !important; }
+.lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
+.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 18px; }
 .lesson-workbench { margin: 0 0 12px; padding: 10px; border: 1px solid #6de8d7; border-radius: 12px; background: #0e2546; color: #fff; }
 .lesson-workbench[hidden] { display: none; }
-.lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: .82em; letter-spacing: .04em; }
+.lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: 18px; letter-spacing: .04em; }
 .lesson-workbench-items { display: flex; flex-wrap: wrap; gap: 6px; }
-.lesson-workbench-item { padding: 6px 9px; border-radius: 8px; background: #f8e4a1; color: #172d4d; font-size: .82em; }
+.lesson-workbench-item { padding: 8px 9px; border-radius: 8px; background: #f8e4a1; color: #172d4d; font-size: 18px; }
+.lesson-sequence-builder { min-width: 0; margin: 12px 0; padding: 10px; border: 1px solid #72e9dc; border-radius: 12px; background: #102949; color: #fff; }
+.lesson-sequence-builder strong { display: block; color: #77eddf; font-size: 1em; }
+.lesson-sequence-builder p { margin: 7px 0; font-size: 18px; }
+.lesson-sequence-bank, .lesson-sequence-slots { display: grid; gap: 7px; margin-top: 8px; }
+.lesson-sequence-tile, .lesson-sequence-row button, .lesson-sequence-check { min-height: 48px; border: 1px solid #c8dbff; border-radius: 9px; padding: 8px 9px; color: #152b4a; background: #f6e3a1; font: 700 18px/1.2 var(--font); cursor: pointer; }
+.lesson-sequence-tile { text-align: left; }
+.lesson-sequence-row { display: grid; grid-template-columns: minmax(0,1fr) repeat(3,48px); gap: 4px; align-items: center; }
+.lesson-sequence-row span { min-width: 0; padding: 8px; border-radius: 8px; background: #fff8e8; color: #183250; font-size: 18px; overflow-wrap: anywhere; }
+.lesson-sequence-row button { width: 48px; padding: 0; }
+.lesson-sequence-status { color: #d8edff; font-size: 18px; }
+.lesson-sequence-check { width: 100%; color: #fff; background: #168665; border-color: #76e9be; }
+.lesson-sequence-check:disabled, .lesson-sequence-row button:disabled { opacity: .6; }
 .era-touch { position: fixed; z-index: 35; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - var(--lesson-column) - 24px); padding: 7px; border-radius: 18px; background: rgba(22,30,55,.9); border: 1px solid #ffffff99; box-shadow: 0 8px 24px #0004; }
 .era-touch[hidden] { display: none; }
-.era-touch button { min-width: 44px; min-height: 44px; border: 1px solid #ffffffaa; border-radius: 12px; background: #f7f1ff; color: #332854; font: 700 18px var(--font); touch-action: none; }
-.era-touch button[data-touch-action="use"] { padding-inline: 12px; font-size: 14px; }
-@media (max-width: 760px) { :root { --lesson-column: clamp(220px,32vw,300px); } #lesson-scroll { padding: 10px; } .lesson-panel { font-size: 15px; } }
+.era-touch button { min-width: 48px; min-height: 48px; border: 1px solid #ffffffaa; border-radius: 12px; background: #f7f1ff; color: #332854; font: 700 18px var(--font); touch-action: none; }
+.era-touch button[data-touch-action="use"] { padding-inline: 12px; font-size: 18px; }
+@media (max-width: 760px) { :root { --lesson-column: clamp(220px,32vw,300px); } #lesson-scroll { padding: 10px; } .lesson-panel { font-size: 16px; } .lesson-panel-school .lesson-model { align-items: stretch; flex-direction: column; } .lesson-panel-school .school-notice-preview { flex-basis: auto; width: 100%; } }
 @media (max-width: 420px) { :root { --lesson-column: clamp(200px,42vw,260px); } .game-header, #game-layout, #ui { --header-size: 52px; } .game-header { height: 52px; } #game-layout { top: 52px; } #ui { top: 52px; } }

@@ -415,19 +415,32 @@ body.nohud .hud { display: none !important; }
   color: #f3f7ff; box-shadow: 0 16px 38px rgba(3, 14, 34, 0.5), 0 0 22px rgba(46, 225, 211, 0.12);
   font: 600 clamp(14px, 1.12vw, 17px)/1.42 var(--font); pointer-events: auto;
 }
+.lesson-panel, .lesson-panel * { box-sizing: border-box; }
 .lesson-badge { margin-bottom: 8px; color: #71e6dc; font-size: 0.72em; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
 .lesson-panel [data-ga-prompt] { margin: 0 0 12px !important; color: #f4f7ff; }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.68); border-radius: 12px; background: linear-gradient(135deg, #ffd34e, #ff9d42); color: #172d4d; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.2); pointer-events: auto; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
-.lesson-audio-toggle { width: 100%; min-height: 44px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
-.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 0.78em; }
+.lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
+.lesson-control-note { margin: 12px 0 0; color: #dbe9ff; font-size: 18px; }
 .lesson-workbench { margin: 0 0 12px; padding: 10px; border: 1px solid #6de8d7; border-radius: 12px; background: #0e2546; color: #fff; }
 .lesson-workbench[hidden] { display: none; }
-.lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: 0.82em; letter-spacing: .04em; }
+.lesson-workbench strong { display: block; margin-bottom: 7px; color: #77eddf; font-size: 18px; letter-spacing: .04em; }
 .lesson-workbench-items { display: flex; flex-wrap: wrap; gap: 6px; }
-.lesson-workbench-item { padding: 6px 9px; border-radius: 8px; background: #f8e4a1; color: #172d4d; font-size: .82em; }
+.lesson-workbench-item { padding: 8px 9px; border-radius: 8px; background: #f8e4a1; color: #172d4d; font-size: 18px; }
+.lesson-sequence-builder { min-width: 0; margin: 12px 0; padding: 10px; border: 1px solid #72e9dc; border-radius: 12px; background: #102949; color: #fff; }
+.lesson-sequence-builder strong { display: block; color: #77eddf; font-size: 1em; }
+.lesson-sequence-builder p { margin: 7px 0; font-size: 18px; }
+.lesson-sequence-bank, .lesson-sequence-slots { display: grid; gap: 6px; margin-top: 8px; }
+.lesson-sequence-tile, .lesson-sequence-row button, .lesson-sequence-check { min-height: 48px; border: 1px solid #c8dbff; border-radius: 9px; padding: 8px 9px; color: #152b4a; background: #f6e3a1; font: 700 18px/1.2 var(--font); cursor: pointer; }
+.lesson-sequence-tile { text-align: left; }
+.lesson-sequence-row { display: grid; grid-template-columns: minmax(0,1fr) repeat(3,48px); gap: 4px; align-items: center; }
+.lesson-sequence-row span { min-width: 0; padding: 8px; border-radius: 8px; background: #fff8e8; color: #183250; font-size: 18px; overflow-wrap: anywhere; }
+.lesson-sequence-row button { width: 48px; padding: 0; }
+.lesson-sequence-status { color: #d8edff; font-size: 18px; }
+.lesson-sequence-check { width: 100%; color: #fff; background: #168665; border-color: #76e9be; }
+.lesson-sequence-check:disabled, .lesson-sequence-row button:disabled { opacity: .5; }
 
 /* The generic Game-Anything run history is useful after a run, but overlaps
    the first lesson card when its last-five-games list is restored mid-play. */
