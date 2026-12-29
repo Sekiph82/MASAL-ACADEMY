@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 54,
+  "implemented_primary_level_count": 55,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1746,16 +1746,16 @@
     },
     {
       "level_id": "G06-04-01-L055",
-      "section": "School Life / Konuşma / Observe and model / class leader",
+      "section": "School Life / Konuşma / Observe and model / visitor welcome",
       "official_outcome_code": "ENG.6.1.S2.",
       "process_component": [
         "ENG.6.1.S2.a"
       ],
-      "knowledge": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "use a model for planned verbal content: use class leader evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "evidence hunt: inspect a class leader evidence path in school entry, corridors, assembly area and celebration board; task focus: class leader; inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "Inspect the class leader scene, select one visible or written clue and place a prediction token; then inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used.",
-      "correct_answer_or_rubric": "Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.",
+      "knowledge": "ENG.6.1.S2.a: use a clear model to prepare language for school roles, routines and celebrations. The learner inspects the model’s audience, purpose and source-supported detail without recording or scoring speech.",
+      "skill": "Recognise how an example message fits its audience and purpose and preserves a source detail.",
+      "game_mechanic": "Inspect a visitor welcome model card, then identify its audience, purpose and one matching place/time detail from the class notice. Each choice highlights the corresponding line on the model card.",
+      "student_action": "Use the visible example to identify who the welcome message addresses, what help it offers and which meeting detail is supported by the notice.",
+      "correct_answer_or_rubric": "Audience: new students. Purpose: guide them to the library. Supported detail: meet by the classroom door at 10:00 and bring a map. This is a model-stage recognition task and awards zero independent mastery. No speech recording or pronunciation score.",
       "error_code": "E_ENG_6_1_S2_1",
       "remediation_level_id": "G06-04-01-L055-R",
       "remediation": {
@@ -1765,12 +1765,12 @@
         "repair_action": "Show a new contrasting class leader clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L055.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new class leader situation in a different school life location; use new evidence to inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Reserved for L057: independently apply model structure in a distinct school assembly context, without the worked example; this model level grants no mastery.",
       "difficulty": "1/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-19",
-      "design_signature": "ENG.6.1.S2.|model|school entry, corridors, assembly area and celebration board|class leader|S2",
+      "design_signature": "ENG.6.1.S2.|model|classroom welcome desk|new students + library guidance + classroom door meeting detail|model inspection and evidence match",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
