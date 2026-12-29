@@ -197,7 +197,7 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening ? 'classroom' : 'home');
@@ -2004,6 +2004,42 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'speaking-expression-guided-complete') {
       showModel('<div class="school-notice-preview"><strong>QUIET-ENTRY MESSAGE PLAN</strong><div class="notice-scan-lines"><span>WHO <b>Reading group 2</b></span><span>WHY <b>Enter quietly</b></span><span>DETAIL <b>Library door · 8:40 · wait for helper</b></span></div></div><span>Örnek mesajı yeni sessiz giriş durumuna uyarladın. Bu rehberli alıştırma sözlü performans kanıtı değildir ve bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Rehberli mesaj planı duyuruyla tutarlı.' : 'Düzeltmeli rehberli rota tamamlandı; bağımsız puan yok.';
+      addAction('Try an independent assembly message plan', 'start-independent-assembly-message-transfer');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>ASSEMBLY NOTICE · MODEL HIDDEN</strong><div class="notice-scan-lines"><span>EVENT <b>School assembly</b></span><span>TEAM <b>Class helpers</b></span><span>WHEN <b>8:30 · Main hall</b></span><span>BRING <b>Class flag · chairs</b></span></div></div><span>Örnek mesaj gizli. Bu yeni görevde sınıf yardımcıları için uygun bir mesaj planı kur ve her ayrıntıyı duyuruyla kontrol et.</span>');
+      prompt.textContent = 'Tören duyurusundan bağımsız bir yardımcı mesajı planla.';
+      addAction('Inspect the new assembly notice', 'inspect-new-assembly-transfer-notice');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-audience') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · WHO?</strong><div class="notice-scan-lines"><span>TEAM <b>Class helpers</b></span><span>EVENT <b>School assembly</b></span></div></div><span>Açılış kime seslenmeli? Önceki model kartı görünmüyor.</span>');
+      prompt.textContent = 'Bu mesajın dinleyicisi kim?';
+      addAction('The class assembly helpers.', 'choose-assembly-helpers-audience'); addAction('The public visitors.', 'choose-visitors-assembly-audience');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-purpose') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · WHY?</strong><div class="notice-scan-lines"><span>EVENT <b>School assembly</b></span><span>TEAM <b>Class helpers</b></span></div></div><span>Mesaj, yardımcıların tören öncesi yapacağı işle eşleşmeli.</span>');
+      prompt.textContent = 'Mesajın amacı ne olmalı?';
+      addAction('Prepare the hall for the assembly.', 'choose-school-assembly-setup-purpose-s2'); addAction('Choose the lunch plan.', 'choose-lunch-plan-purpose');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-detail') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · NOTICE EVIDENCE</strong><div class="notice-scan-lines"><span>WHEN <b>8:30</b></span><span>WHERE <b>Main hall</b></span><span>ITEMS <b>Class flag · chairs</b></span></div></div><span>Mesajın önemli ayrıntısını doğrudan duyurudan al.</span>');
+      prompt.textContent = 'Hangi ayrıntı tören duyurusuyla eşleşiyor?';
+      addAction('Meet in the main hall at 8:30 with the flag and chairs.', 'choose-hall-830-flag-detail'); addAction('Meet in the library at 10:00.', 'choose-library-10-detail-transfer');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-closing') {
+      showModel('<div class="school-notice-preview"><strong>PLAN · HELPFUL REQUEST</strong><div class="notice-scan-lines"><span>WHO <b>Class helpers</b></span><span>WHY <b>Prepare the hall</b></span><span>DETAIL <b>Flag and chairs · 8:30</b></span></div></div><span>Son cümle ekipten tören hazırlığına uygun bir yardım istemeli.</span>');
+      prompt.textContent = 'Hangi istek aynı mesajı tamamlar?';
+      addAction('Please bring a chair and help with the flag.', 'choose-chair-helper-closing'); addAction('Show the new students the library.', 'choose-library-helper-closing');
+      return;
+    }
+    if (state.stage === 'speaking-expression-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>ASSEMBLY HELPER MESSAGE PLAN</strong><div class="notice-scan-lines"><span>WHO <b>Class helpers</b></span><span>WHY <b>Prepare the hall</b></span><span>WHEN & WHERE <b>Main hall · 8:30</b></span><span>REQUEST <b>Bring a chair and help with the flag</b></span></div></div><span>Örnek gizliyken yeni tören görevine uygun mesaj planı kurdun. Bu yazılı transfer görevi sözlü performansı ölçmez.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız transfer tamamlandı: 4/4.' : 'Düzeltmeli rota tamamlandı; bağımsız kredi verilmedi.';
       return;
     }
 

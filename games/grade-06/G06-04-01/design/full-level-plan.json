@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 56,
+  "implemented_primary_level_count": 57,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -1813,11 +1813,11 @@
       "process_component": [
         "ENG.6.1.S2.a"
       ],
-      "knowledge": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar). Scope: School roles and responsibilities; school routines; national days and celebrations. Language context: articles, imperatives, present simple, frequency adverbs, object pronouns, there is/are and wh- questions",
-      "skill": "use a model for planned verbal content: use school assembly evidence in school entry, corridors, assembly area and celebration board, then distinguish the same idea in a fresh fictional context.",
-      "game_mechanic": "unseen open response: transfer a school assembly evidence path in school entry, corridors, assembly area and celebration board; task focus: school assembly; inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The world state visibly changes only after the learner supplies the relevant clue or language choice.",
-      "student_action": "With help hidden, solve an unseen school assembly situation in another part of the school day; inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used and explain the clue used.",
-      "correct_answer_or_rubric": "Pass when the planned message has a clear purpose, coherent order, accurate target chunks and evidence that supports its meaning. Oral delivery, when a process component requires it, needs an in-person human rubric; it is never recorded or machine-scored.",
+      "knowledge": "ENG.6.1.S2.a: use a model structure independently to prepare a coherent school message with an appropriate audience, purpose, source-supported detail and request. No oral recording or machine score is used.",
+      "skill": "Transfer model-message structure to an unseen assembly setup context and select only details supported by the new notice.",
+      "game_mechanic": "With the model hidden, inspect an original assembly notice and independently build a four-part helper message plan: audience, purpose, event detail and helpful request. Any first-choice error removes independent credit.",
+      "student_action": "Without the worked welcome model, plan a new message for class helpers preparing an assembly; select a supported place/time/item detail and a coherent request.",
+      "correct_answer_or_rubric": "Audience: class assembly helpers. Purpose: prepare the hall. Detail: main hall at 8:30 with class flag and chairs. Request: bring a chair and help with the flag. Award 4 independent points only if all four choices are correct on the first attempt; any repaired route awards zero. Text-only planning does not prove oral performance.",
       "error_code": "E_ENG_6_1_S2_3",
       "remediation_level_id": "G06-04-01-L057-R",
       "remediation": {
@@ -1827,12 +1827,12 @@
         "repair_action": "Show a new contrasting school assembly clue, animate the evidence-to-meaning link one step at a time, then ask for a fresh response before returning to G06-04-01-L057.",
         "retry_rule": "A repaired response does not award independent mastery; the learner later completes a separate unseen task."
       },
-      "independent_application": "Without a model, solve a new school assembly situation in a different school life location; use new evidence to inspect a model and arrange its purpose, opening, evidence and closing; no microphone is used. The learner must make the world decision and give one evidence-based reason.",
+      "independent_application": "Without hints or model, use a new school assembly notice to create a coherent helper message plan and choose its evidence detail and request.",
       "difficulty": "3/5 proposed; language and age review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
       "official_outcome_description": "Örnek modeli kullanarak sözlü içerik üretir (okul rolleri, okul rutinleri, millî gün ve kutlamalar).",
       "source_registry_id": "G6-ING-19",
-      "design_signature": "ENG.6.1.S2.|independent_transfer|school entry, corridors, assembly area and celebration board|school assembly|S2",
+      "design_signature": "ENG.6.1.S2.|independent_transfer|school assembly setup|helper audience + hall preparation + 8:30 flag/chair detail + request|unseen message-plan transfer",
       "voice_recording": "not used",
       "review_status": "review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
