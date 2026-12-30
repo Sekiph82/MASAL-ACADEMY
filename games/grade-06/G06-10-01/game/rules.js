@@ -90,7 +90,8 @@
     } else if (s.step === 'signal') ids = ['sig-kirmizi', 'sig-mavi', 'sig-devam'];
     else if (s.step === 'care') ids = ['whistle', ...s.aidOrder.filter((a) => !s.aid.includes(a))].filter((a) => !s.aid.includes(a)).map((a) => `aid-${a}`);
     if (['walk', 'judge', 'spot', 'clip', 'signal', 'care'].includes(s.step) && s.hint < 2) ids.push('hint');
-    return ids.map((id) => ({ id, type: id.split('-')[0] }));
+    // 'listen' boşta eylemidir: durumu değiştirmez, yönergeyi sesli okur.
+    return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
 
   function startTask(s) {
@@ -104,6 +105,7 @@
   function apply(s, a) {
     s.events = [];
     const id = a.id, t = tid(s);
+    if (id === 'listen') return;
     if (id === 'hint') { s.hint += 1; event(s, 'hint_used', { taskId: t, hintLevel: s.hint }); s.msg = { key: `hint.${t}.${s.hint}` }; return; }
     if (id === 'start') { event(s, 'level_started', { phase: 'guided' }); startTask(s); return; }
     if (id === 'next') {

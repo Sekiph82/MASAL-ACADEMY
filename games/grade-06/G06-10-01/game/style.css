@@ -23,9 +23,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #spots { position: absolute; inset: 0; pointer-events: none; }
 .spot { position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 56px; min-height: 48px; padding: 6px 14px; border-radius: 24px; border: 3px solid var(--sun); background: var(--paper); font-size: 16px; white-space: nowrap; box-shadow: 0 6px 14px rgba(10, 20, 40, .35); }
 .spot::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; background: var(--sun); transform: translateX(-50%) rotate(45deg); z-index: -1; }
-.tag { position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 10px; font-size: 14px; background: rgba(22, 35, 59, .82); color: #fff; white-space: nowrap; }
+.tag { position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 10px; font-size: 14px; background: #16233b; color: #fff; white-space: nowrap; }
 #turn { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 10px; }
-#turn button { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff; background: rgba(22, 35, 59, .72); color: #fff; font-size: 24px; }
+#turn button { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff; background: #16233b; color: #fff; font-size: 24px; }
 #moment { position: absolute; left: 12px; top: 10px; padding: 6px 14px; border-radius: 14px; background: rgba(22, 35, 59, .82); color: #fff; font-size: 16px; }
 
 #card { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; }
@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .act.sig.mavi { box-shadow: inset 0 -8px 0 var(--blue), inset 0 0 0 3px var(--blue); }
 #acts.care { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex-basis: 70%; }
 #acts.care .act { min-width: 0; min-height: 50px; font-size: 15px; padding: 5px 8px; }
-#caption { position: fixed; left: 50%; transform: translateX(-50%); top: 74px; padding: 3px 12px; border-radius: 10px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 14px; pointer-events: none; }
+#caption { position: fixed; left: 50%; transform: translateX(-50%); top: 74px; padding: 3px 12px; border-radius: 10px; background: #111; color: #fff; font-size: 14px; pointer-events: none; }
 #caption:empty { display: none; }
 
 @media (max-height: 660px) {
@@ -82,3 +82,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #goal { order: 5; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .act:active { transform: none; } }
+
+/* Tablet ve büyük ekran: en küçük yazı 18px. */
+@media (min-height: 700px) {
+  #level, #progress li, .tool, .tag, #moment, #caption, .spot, .act, #acts.care .act, #card p, #card small, #card li { font-size: 18px; }
+  .act.main { font-size: 20px; }
+  #progress li { width: 28px; height: 28px; }
+}
+/* Açılış kartında başlama düğmesi nefes alır. */
+#card.intro .act.main { animation: nefes 1.2s ease-in-out infinite alternate; }
+@keyframes nefes { to { box-shadow: 0 4px 0 #b9860c, 0 0 0 10px rgba(255, 196, 43, .55); } }
+@media (prefers-reduced-motion: reduce) { #card.intro .act.main { animation: none; } }

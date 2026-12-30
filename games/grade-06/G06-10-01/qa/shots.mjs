@@ -1,0 +1,142 @@
+// Gerçek dokunuşla bölümü baştan sona oynar, kare alır, düzeni ve kaydı denetler.
+// node qa/shots.mjs [1400x876|1280x560] [tohum]   (tarayıcı: sira.sh browser ile)
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { extname, join, sep } from 'node:path';
+
+const dir = join(import.meta.dirname, '../game'), out = join(import.meta.dirname, 'shots');
+mkdirSync(out, { recursive: true });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.ogg': 'audio/ogg' };
+const server = createServer((req, res) => {
+  const p = join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!p.startsWith(dir + sep) || !existsSync(p)) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'Content-Type': (MIME[extname(p)] || 'application/octet-stream') + '; charset=utf-8' }); res.end(readFileSync(p));
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const size = process.argv[2] || '1400x876', seed = Number(process.argv[3]) || 3;
+const [width, height] = size.split('x').map(Number);
+const url = `http://127.0.0.1:${server.address().port}/index.html`;
+const browser = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const problems = [], errors = [];
+try {
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'tr-TR' });
+  let page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
+  await page.goto(`${url}?seed=${seed}`);
+  await page.waitForFunction(() => window.__ready && document.fonts.status === 'loaded', null, { timeout: 60000 });
+  const S = () => page.evaluate(() => window.__GA__.state());
+  const shot = async (name, wait = 1500) => {
+    await page.waitForTimeout(wait);
+    await page.screenshot({ path: join(out, `${size}-${name}.png`) });
+    const bad = await page.evaluate(() => {
+      const out = [], bs = [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && getComputedStyle(b).visibility !== 'hidden');
+      const card = !document.getElementById('card').hidden;
+      for (const b of bs) {
+        if (card && !b.closest('#card, #bar, #deck')) continue;
+        const r = b.getBoundingClientRect(), id = b.dataset.gaAction || b.id;
+        if (r.width < 47.5 || r.height < 47.5) out.push(`küçük ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
+        else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
+      }
+      for (const id of ['deck', 'bar']) { const e = document.getElementById(id); if (e.scrollHeight > e.clientHeight + 1) out.push(`${id} taşıyor`); }
+      const sheet = document.querySelector('#card .sheet');
+      if (sheet && sheet.scrollHeight > sheet.clientHeight + 1) out.push(`kart taşıyor ${sheet.scrollHeight - sheet.clientHeight}`);
+      const st = document.getElementById('world').getBoundingClientRect();
+      if (st.height < innerHeight * 0.5) out.push(`sahne küçük ${Math.round(st.height)}`);
+      return out;
+    });
+    if (bad.length) problems.push(`${name}: ${bad.join(', ')}`);
+  };
+  const tap = async (id) => { await page.locator(`[data-ga-action="${id}"]`).first().click({ timeout: 8000 }); };
+  const good = () => page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
+  const seen = new Set();
+  const once = async (name, wait) => { if (!seen.has(name)) { seen.add(name); await shot(name, wait); } };
+
+  await once('00-intro');
+  let wrongT1 = false, wrongT3 = false, wrongT4 = false;
+  for (let i = 0; i < 200; i++) {
+    const s = await S();
+    if (s.done) break;
+    const task = ['T1', 'T2', 'T3', 'T4'][s.ti];
+    let id = await good();
+    if (task === 'T1' && s.step === 'walk') await once('01-saha', 2500);
+    if (task === 'T1' && s.step === 'judge') {
+      await once('02-esya', 2200);
+      if (!wrongT1) { wrongT1 = true; await tap(id === 'do-keep' ? 'do-move' : 'do-keep'); await once('03-yanlis', 1200); continue; }
+    }
+    if (s.step === 'kickoff') await once('04-saha-hazir', 2500);
+    if (task === 'T2' && s.step === 'clip') {
+      if (s.moment === 0) await once('05-top-basla', 1800);
+      if (s.moment === s.ball.enter) await once('06-top-giriyor', 900);
+    }
+    if (s.step === 'result') await once(`${task}-${s.ci}-sonuc`, 1800);
+    if (s.step === 'spot') await once(`07-nokta-${s.ci}`, 2200);
+    if (task === 'T3' && s.step === 'clip') {
+      const clip = s.clips[s.ci];
+      if (s.ci === 0 && !wrongT3 && s.moment === 0) {
+        // kapalı noktadan bak
+        const b = Object.keys(clip.views).find((v) => clip.views[v] === 'blocked');
+        await tap('move'); await tap(`view-${b}`);
+        for (let k = 0; k < 7; k++) await tap('tick');
+        await page.waitForTimeout(1500); await page.locator('#play.on').click().catch(() => {});
+        await once('08-kapali-gorus', 1500);
+        await tap('whistle'); await tap('sig-kirmizi'); await once('09-goremedin', 1200);
+        wrongT3 = true; continue;
+      }
+      // görünüm seçilince kendiliğinden oynar: kare kare ilerlemek için durdur
+      if (await page.locator('#play.on').count()) await page.locator('#play').click();
+      if (s.moment === 7) await once(`10-temas-${clip.foul ? 'faul' : 'temiz'}`, 1400);
+    }
+    if (s.step === 'signal') await once('11-isaret', 1400);
+    if (task === 'T4') {
+      if (s.aid.length === 0) {
+        await once('12-dustu', 2600);
+        if (!wrongT4) { wrongT4 = true; await tap('aid-lift'); await once('13-kaldirma-yanlis', 900); continue; }
+      }
+      if (s.aid.length === 3) await once('14-alan', 2600);
+      if (s.aid.length === 5) await once('15-soguk', 2600);
+      if (s.aid.length === 6) await once('16-sargi', 1600);
+    }
+    if (s.step === 'clip' && id === 'tick' && task === 'T2') { await tap('tick'); await page.waitForTimeout(120); continue; }
+    await tap(id);
+    await page.waitForTimeout(140);
+  }
+  await shot('17-rapor', 2000);
+  const end = await S();
+  if (!end.done) problems.push('bölüm bitmedi');
+  console.log('perf', JSON.stringify(await page.evaluate(() => window.__perf())));
+
+  // Kayıt: yarıda yeniden yükle, aynı yerden sürmeli (tohumsuz adres).
+  const ctx2 = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'tr-TR' });
+  await page.close();
+  page = await ctx2.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  await tap('start'); await tap(await good()); await tap(await good()); await tap(await good());
+  const before = await S();
+  await page.reload();
+  await page.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  const after = await S();
+  const same = JSON.stringify([before.step, before.resolved, before.sel, before.place, before.seed]) === JSON.stringify([after.step, after.resolved, after.sel, after.place, after.seed]);
+  if (!same) problems.push(`kayıt geri gelmedi ${before.step}/${after.step}`);
+  await shot('18-kayittan', 1500);
+  // Bozuk kayıt oyunu çökertmemeli.
+  const ctx3 = await browser.newContext({ viewport: { width, height } });
+  await ctx3.addInitScript(() => localStorage.setItem('masal:G06-10-01', '{"v":9'));
+  page = await ctx3.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  if ((await S()).step !== 'intro') problems.push('bozuk kayıtta baştan başlamadı');
+} catch (e) {
+  problems.push(`koşu durdu: ${e.message.split('\n').slice(0, 4).join(' | ')}`);
+} finally {
+  await browser.close(); server.close();
+}
+console.log(problems.length ? problems.join('\n') : 'düzen ve kayıt: sorun yok');
+console.log(errors.length ? `HATA\n${[...new Set(errors)].join('\n')}` : 'sayfa hatası yok');
+process.exit(problems.length || errors.length ? 1 : 0);

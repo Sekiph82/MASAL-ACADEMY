@@ -4,3 +4,9 @@ Durum: bir oynanabilir bölüm, 4 farklı görev (plan 20). Tasarım: design/GDD
 - Test: `npx vitest run tests/unit/games.test.ts tests/unit/games/G06-10-01.test.ts`
 - Oynatıp kare alma: `bash <sira.sh> browser node games/grade-06/G06-10-01/qa/shots.mjs 1400x876` (ve 1280x560)
 - `npm run precheck -- G06-10-01`, `node scripts/verify-games.mjs G06-10-01`
+
+## ERA grafik standardı
+- Kullanılan: `era-graphics.js` configureRenderer ve configureDirectionalShadow (HIGH profili); su birikintisinde clearcoat.
+- N/A: bloom, planar yansıma, hacimsel ışık, hareket bulanıklığı (gündüz okul sahası; pozisyonu okumayı zorlaştırır).
+- Ölçüm yalnız başsız tarayıcıda (ortalama 17–18 ms, p95 en çok 33 ms). Tablet cihazında ölçülmedi.
+- Önce/sonra karşılaştırması yok: yeni oyun.

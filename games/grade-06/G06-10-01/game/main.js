@@ -74,7 +74,7 @@ function renderCard(S) {
 function render() {
   const S = K.S, task = R.TASKS[S.ti];
   world.setState(S);
-  const ids = K.api.legalActions().map((a) => a.id);
+  const ids = K.api.legalActions().filter((a) => !a.idle).map((a) => a.id);
   $('level').textContent = `${t('ui.sub')} · ${t('ui.task', { n: S.ti + 1 })}`;
   $('goal').textContent = t(`goal.${S.done ? 'done' : S.step === 'intro' ? 'intro' : task}`);
   $('progress').setAttribute('data-ga-value', String(S.records.length));
@@ -110,7 +110,7 @@ function render() {
   for (const [id, node] of spotNodes) if (!wanted.has(id)) { node.remove(); spotNodes.delete(id); }
   let first = true;
   for (const id of wanted) {
-    if (!spotNodes.has(id)) { const b = h('button', { type: 'button', class: 'spot', 'data-ga-action': id }, label(id)); spotNodes.set(id, b); $('spots').append(b); }
+    if (!spotNodes.has(id)) { const b = h('button', { type: 'button', class: 'spot', 'data-ga-action': id, 'data-ga-world-object': id }, label(id)); spotNodes.set(id, b); $('spots').append(b); }
     const node = spotNodes.get(id);
     if (first && S.step === 'walk') node.setAttribute('data-ga-prompt', id); else node.removeAttribute('data-ga-prompt');
     first = false;
