@@ -500,12 +500,12 @@
     },
     {
       "game_id": "G06-02-20",
-      "name": "Karanlık Şehir",
+      "name": "Güneş Kasabası",
       "subject": "FEN",
       "owner": "claude",
-      "topic": "Elektrik devreleri",
+      "topic": "Güneş enerjisi ve kaynakların doğru kullanımı",
       "level_count": 26,
-      "branch": "karanlik-sehir",
+      "branch": "gunes-kasabasi",
       "path": "games/grade-06/G06-02-20/",
       "curriculumScope": "IN"
     },
