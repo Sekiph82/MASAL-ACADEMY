@@ -32,6 +32,35 @@
       ],
       "goal": "Üç yeni ihtiyacı çöz ve fuarda doğru buluşu ver.",
       "minutes": 6
+    },
+    {
+      "id": "L02a",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "uzaktaki çıktı",
+        "parça puanı"
+      ],
+      "goal": "Ölçülen şeyi, bağlantıyı ve kime uyduğunu seç.",
+      "minutes": 20
+    },
+    {
+      "id": "L03a",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "örneklerden öğrenme"
+      ],
+      "goal": "Tek kuralın yettiği ve yetmediği işleri ayır.",
+      "minutes": 20
     }
   ]
 }

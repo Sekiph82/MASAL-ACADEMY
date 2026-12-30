@@ -34,6 +34,43 @@
         "E_ALAN",
         "E_KAVRAM"
       ]
+    },
+    {
+      "levelId": "G06-07-01-L02",
+      "title": "Algıla: doğru şeyi ölç",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BTY-1"
+      ],
+      "errorCodes": [
+        "E_ALGI",
+        "E_CIKTI",
+        "E_BAG",
+        "E_MENZIL",
+        "E_GIZLI",
+        "E_BUTCE",
+        "E_ALAN",
+        "E_KAVRAM"
+      ]
+    },
+    {
+      "levelId": "G06-07-01-L03",
+      "title": "Karar: kural mı, yapay zekâ mı?",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BTY-1"
+      ],
+      "errorCodes": [
+        "E_KARAR",
+        "E_ALGI",
+        "E_PIL",
+        "E_CIKTI",
+        "E_BAG",
+        "E_MENZIL",
+        "E_BUTCE",
+        "E_ALAN",
+        "E_KAVRAM"
+      ]
     }
   ],
   "errorToLevel": {
@@ -42,15 +79,16 @@
     "E_PRIZ": "G06-07-01-L01",
     "E_PIL": "G06-07-01-L01",
     "E_YER": "G06-07-01-L01",
-    "E_ALGI": "G06-07-01-L01",
-    "E_KARAR": "G06-07-01-L01",
+    "E_ALGI": "G06-07-01-L02",
+    "E_KARAR": "G06-07-01-L03",
     "E_VR": "G06-07-01-L01",
     "E_CIKTI": "G06-07-01-L01",
-    "E_BAG": "G06-07-01-L01",
-    "E_MENZIL": "G06-07-01-L01",
+    "E_BAG": "G06-07-01-L02",
+    "E_MENZIL": "G06-07-01-L02",
     "E_HAFIZA": "G06-07-01-L01",
     "E_ALAN": "G06-07-01-L01",
-    "E_KAVRAM": "G06-07-01-L01"
+    "E_KAVRAM": "G06-07-01-L01",
+    "E_BUTCE": "G06-07-01-L02"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
@@ -67,5 +105,8 @@
     "OFL-1.1",
     "MIT",
     "LicenseRef-Codex-ImageGen"
+  ],
+  "rulesDeps": [
+    "levels.js"
   ]
 }

@@ -11,6 +11,9 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* depolama kapalı: oyun sürer */ } };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let muted = !!read(PREF)?.muted;
+// Çocuğun adı (kabuğun init yükünden) yalnız ekranda selam için tutulur: kayda, günlüğe ve olaylara girmez.
+let childName = '';
+const greet = (key) => (childName ? t(`${key}Name`, { name: childName }) : t(key));
 const view3d = params.has('no3d') ? null : create3d({ canvas: $('gl'), reduced });
 document.body.classList.toggle('no3d', !view3d);
 document.documentElement.dataset.view = view3d ? '3d' : '2d';
@@ -67,6 +70,7 @@ function brief(S, q) {
   return [
     h('div', { class: 'who' }, face(faceOf(q)), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)))),
     h('p', { class: 'need' }, t(`${q.id}.need`)),
+    q.budget ? h('p', { class: `budget ${R.spent(q, S.build) > q.budget ? 'over' : ''}` }, t('ui.budget', { n: R.spent(q, S.build), m: q.budget })) : null,
     h('h2', {}, t('ui.facts')),
     h('ul', {}, facts.map((k) => h('li', {}, t(k)))),
     S.last ? h('div', { class: 'last' }, h('b', {}, t('ui.lastTry')), h('p', {}, S.lastText || '')) : null,
@@ -90,7 +94,7 @@ function bench(S, q) {
   const options = R.tray(S, S.bay).map((m) => {
     const used = S.build[S.bay] === m;
     const kids = [h('span', { class: 'pad', 'data-part': used ? null : m, 'data-slot': S.bay, 'data-key': `t-${m}` }, !used && !view3d ? h('i', { html: icon(m) }) : null),
-      h('b', {}, word('m', m)), h('small', {}, word('d', m))];
+      h('b', {}, word('m', m)), h('small', {}, word('d', m)), q.budget && R.COST[m] ? h('em', { class: 'cost' }, t('ui.cost', { n: R.COST[m] })) : null];
     return used ? h('div', { class: 'cell part used' }, ...kids) : act(`put-${m}`, 'cell part', { 'data-drag': m, 'data-slot': S.bay }, ...kids);
   });
   return h('div', { class: 'bench', 'data-ga-world-surface': true },
@@ -155,14 +159,18 @@ const CAST = {
   P2: { dev: [50, 32, 12], lamp: [66, 62], base: [['p', 'glass', 64, 5], ['a', 'basil', 74, 12, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
   P3: { dev: [28, 34, 14], lamp: [70, 62], base: [['a', 'sevda', 76, 5, 52]], ev: { none: [['p', 'post', 48, 6]], letter: [['p', 'post has', 48, 6]], none2: ['sun', ['p', 'post', 48, 6]], letter2: [['p', 'post has', 48, 6]] }, idle: [['p', 'post', 48, 6]] },
 };
+Object.assign(CAST, window.GAME_LEVEL_DATA.cast);
 // Gerçek bir lamba: kol, başlık, ampul; yalnız cihaz yaktıysa ışır.
 const LAMP = '<svg viewBox="0 0 100 100"><path d="M46 4h8v26h-8z" fill="#5a4632"/><path d="M24 62q0-34 26-34t26 34z" fill="#d9a441" stroke="#5a4632" stroke-width="4"/><ellipse class="bulb" cx="50" cy="68" rx="14" ry="12"/></svg>';
 const lamp = (x, b, on) => h('div', { class: `lamp ${on ? 'on' : ''}`, style: `left:${x}%;bottom:${b}%`, html: LAMP });
-const PROP = { door: 'door-open', 'door shut': 'door-shut', 'trough full': 'trough-full', 'trough low': 'trough-half', 'trough dry': 'trough-empty', post: 'post', 'post has': 'post-has', hive: 'hive', glass: 'glass', cradle: 'cradle', washer: 'washer' };
+const PROP = { door: 'door-open', 'door shut': 'door-shut', 'trough full': 'trough-full', 'trough low': 'trough-half', 'trough dry': 'trough-empty', post: 'post', 'post has': 'post-has', hive: 'hive', glass: 'glass', cradle: 'cradle', washer: 'washer',
+  'gate shut': 'gate-shut', gate: 'gate-open', coop: 'coop', puddle: 'puddle', stairs: 'stairs', radio: 'radio', tvset: 'tvset', book: 'book', line: 'line', wind: 'wind', path: 'path',
+  'cistern full': 'tank-full', 'cistern low': 'tank-low', 'crate ok': 'crate-ok', 'crate bad': 'crate-bad', 'crate leaf': 'leaves', crow: 'crow', ambulance: 'ambulance', ourcar: 'ourcar', boar: 'boar',
+  vase: 'vase', 'pedestal empty': 'pedestal' };
 function extra([kind, a, x, b, height]) {
   if (kind === 'a') return actor(a, x, b, height);
   if (kind === 's') return at(x, b, 'say', t(`say.x.${a}`));
-  return at(x, b, `prop ${a}`, PROP[a] ? img(`prop-${PROP[a]}`, '') : h('i', {}));
+  return at(x, b, `prop ${a}`, img(`prop-${PROP[a]}`, ''));
 }
 // Cihazı taşıyan boyalı parça: dışarıda direk üstünde küçük çatılı kutu, içeride duvara asılı raf, müzede kaide.
 const part3 = (name, cls, style) => img(name, `stand ${cls}`, { style });
@@ -194,7 +202,7 @@ function world(q, b, res, k) {
   // Takılabilir gövde kişinin ya da hayvanın üstünde çizilir.
   const part = BODY && b.govde !== 'kutu' && WEAR[b.govde] ? { id: b.govde, dead: P.dead } : null;
   const id = ev?.id;
-  if (q.rep) {
+  if (CAST[q.id]) {
     const { cast } = repeatWorld(q, b, ev, W);
     dev = cast.dev;
     if (out === 'mesaj') add(phone(q, ev, b));
@@ -214,8 +222,8 @@ function world(q, b, res, k) {
     if (id === 'rain') add(h('i', { class: 'rain' }));
     dev = [37, 5, 23];
   } else if (q.id === 'T2') {
-    const level = id === 'low' ? 26 : id === 'empty' ? 7 : 82;
-    add(h('div', { class: 'tank', style: `--level:${level}%`, 'data-level': level }, h('i', {})), actor('basil', 66, 8, 36), phone(q, ev, b));
+    const level = id === 'low' ? 'low' : id === 'empty' ? 'empty' : 'full';
+    add(img(`prop-tank-${level}`, 'cistern', { 'data-level': level }), actor('basil', 66, 8, 36), phone(q, ev, b));
     dev = [47, 40, 14];
     add(...holder(q, dev));
   } else if (q.id === 'T3') {
@@ -296,9 +304,9 @@ function world(q, b, res, k) {
   const cx = dev[0], top = dev[1] + dev[2] * 0.9;
   if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
   if (out === 'lamba' && q.id !== 'T9') {
-    const [x, y] = q.rep ? CAST[q.id].lamp : [dev[0] + 14, 60];
-    if (q.rep && ['garden', 'field'].includes(q.scene)) add(h('div', { class: `streetlamp ${acted ? 'on' : ''}`, style: `left:${x}%;height:${y}%` }, h('i', {}), h('b', {})));
-    else { if (q.rep) add(h('i', { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` })); add(lamp(x, y, acted)); }
+    const [x, y] = CAST[q.id] ? CAST[q.id].lamp : [dev[0] + 14, 60];
+    if (CAST[q.id] && ['garden', 'field'].includes(q.scene)) add(h('div', { class: `streetlamp ${acted ? 'on' : ''}`, style: `left:${x}%;height:${y}%` }, h('i', {}), h('b', {})));
+    else { if (CAST[q.id]) add(h('i', { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` })); add(lamp(x, y, acted)); }
   }
   if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
   if (P.message === 'stuck') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
@@ -310,8 +318,11 @@ const line = (q, b, e) => t(R.lineKey(q, b, e), { did: t(`did.${b.cikti}`) });
 function reason(q, b, res) {
   if (res.ok) return t(`${q.id}.ok`);
   const { key, long } = R.reasonKey(q, b, res);
-  if (q.given && b.algilayici === q.given.algilayici) return t(b.beyin !== q.given.beyin || b.cikti !== q.given.cikti ? `${q.id}.same` : `${q.id}.start`);
-  return t(long && has(long) ? long : key, { gun: res.events.find((e) => e.r === 'dead')?.day });
+  if (q.given && has(`${q.id}.start`) && b.algilayici === q.given.algilayici) return t(b.beyin !== q.given.beyin || b.cikti !== q.given.cikti ? `${q.id}.same` : `${q.id}.start`);
+  const own = long && has(long) ? long : has(key) ? key : null;
+  if (own) return t(own, { gun: res.events.find((e) => e.r === 'dead')?.day });
+  // Veri işlerinde ortak açıklama; 'what' işte neyin değiştiğini söyler.
+  return t(res.err === 'E_PIL' && b.beyin === 'kural' ? 'why2.E_PIL.kural' : `why2.${res.err}`, { what: t(`${q.id}.what`) });
 }
 
 // ---------------------------------------------------------------- deneme oynatımı
@@ -347,16 +358,40 @@ function trial(S, q) {
       res.fit ? h('p', { class: 'fit' }, t('r.fit')) : h('ol', {}, cards), replay.done && !res.fit ? h('p', { class: 'watch' }, t('ui.watch')) : null));
 }
 
+// ---------------------------------------------------------------- iki müşteri
+const parts = (q) => q.open.map((k) => t(`m.${q.given[k]}`)).join(' + ');
+function twoView(S, q) {
+  const side = (key) => {
+    const a = key === 'a', src = a ? q.two.events : q.events, pre = a ? `${q.id}a` : q.id, who = a ? q.two.who : q.who;
+    return h('div', { class: 'client' },
+      h('div', { class: 'who' }, face(who), h('b', {}, t(a ? `${q.id}.a.who` : `${q.id}.who`))),
+      h('p', { class: 'need' }, t(a ? `${q.id}.a.need` : `${q.id}.need`)),
+      h('p', {}, t(a ? `${q.id}.a.fact` : `${q.id}.f1`)),
+      h('ul', {}, src.map((e) => h('li', { class: e.want ? 'want' : '' }, t(`${pre}.ev.${e.id}`)))),
+      S.step === 'two' ? act(`fit-${key}`, `go pickfit ${S.last === `fit-${key}` ? 'no' : ''}`, {}, t('ui.two.pick', { who: t(a ? `${q.id}.a.who` : `${q.id}.who`) })) : null);
+  };
+  // Cihazın uyduğu kişi hep aynı yanda durmasın.
+  const order = (S.seed + S.ti) % 2 ? ['a', 'b'] : ['b', 'a'];
+  return h('div', { class: `two ${S.step}`, 'data-ga-world-surface': true },
+    h('div', { class: 'ttop' }, deviceImg({ ...q.fixed, ...q.given }), h('div', {}, h('b', {}, t('ui.two.device', { parts: parts(q) })), h('h2', {}, t(S.step === 'two' ? 'ui.two.fit' : 'ui.two.not')))),
+    S.step === 'two' ? h('div', { class: 'clients' }, order.map(side))
+      : h('div', { class: 'clients' }, side('b'), h('div', { class: 'whys' }, R.reasons(S).map((w) => act(`not-${w}`, `reason ${S.last === `not-${w}` ? 'no' : ''}`, {}, t(`why.${q.id}.n.${w}`))))));
+}
+
 // ---------------------------------------------------------------- fuar
 // Biten buluşun resmi; onarılan lamba koridordaki hâliyle.
-const product = (id, cls = '') => (id === 'T9' ? h('span', { class: `devpic lampfix ${cls}`, role: 'img', 'aria-label': t('T9.name') }, lamp(50, 24, true)) : devPic(id, cls));
+const product = (id, cls = '') => (id === 'T9' ? h('span', { class: `devpic lampfix ${cls}`, role: 'img', 'aria-label': t('T9.name') }, lamp(50, 24, true))
+  : R.DEVICES.includes(id) ? devPic(id, cls) : deviceImg(builtOf(id), `devpic built ${cls}`));
 const KEEPER = { saglik: 'elif', egitim: 'guide', uretim: 'hatice', ulasim: 'cemal', iletisim: 'sevda', eglence: 'efe' };
-const VISITOR = { T1: 'nermin', T2: 'efe', T3: 'elif', T4: 'sevda', T5: 'cemal', T6: 'guide', T7: 'vet', T9: 'dede' };
+const VISITOR = { T1: 'nermin', T2: 'efe', T3: 'elif', T4: 'sevda', T5: 'cemal', T6: 'guide', T7: 'vet', T9: 'dede', A20: 'efe', F20: 'dede', H30: 'hatice' };
 const booth = (a, ...kids) => [img(`stall-${a}`, 'booth'), h('b', { class: 'board-sign' }, t(`area.${a}`)), ...kids];
 function shelfView(S, q) {
   const hand = (drag) => h('div', { class: 'hand', 'data-drag': drag }, product(q.id), h('b', {}, t(`${q.id}.name`)));
   if (S.step === 'shelf') return h('div', { class: 'expo' }, hand('device'),
     h('div', { class: `stalls n${q.stalls.length}` }, R.stalls(S).map((a) => act(`area-${a}`, 'stall', { 'data-area': a }, ...booth(a)))));
+  if (S.step === 'why' && !q.stalls) return h('div', { class: 'expo why argue' },
+    h('div', { class: 'hand' }, product(q.id), h('b', {}, t(`${q.id}.name`)), face(q.who)),
+    h('div', { class: 'whys' }, h('h2', {}, t('ui.argue', { who: t(`${q.id}.who`) })), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.ok` : `why.${q.id}.${w}`)))));
   if (S.step === 'why') return h('div', { class: 'expo why' },
     h('div', { class: 'stall big' }, ...booth(S.area, product(q.id, 'onstall'), img(KEEPER[S.area], 'keeper'))),
     h('div', { class: 'whys' }, h('h2', {}, t('ui.why')), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.${S.area}` : `why.${q.id}.${w}`)))));
@@ -400,13 +435,13 @@ function sortView(S) {
 
 // ---------------------------------------------------------------- ekran
 const introView = () => h('div', { class: 'intro' },
-  h('h2', {}, t('ui.intro.h')), h('p', {}, t('ui.intro.p')),
+  h('h2', {}, greet('ui.intro.h')), h('p', {}, t('ui.intro.p')),
   h('ol', {}, [['isik', 1], ['kural', 2], ['lamba', 3]].map(([ic, n]) => h('li', {}, h('i', { html: icon(ic) }), h('b', {}, t(`ui.intro.s${n}`)), h('span', {}, t(`ui.intro.s${n}p`))))),
   h('p', {}, t('ui.intro.p2')));
 const endView = (S) => {
   const solo = S.records.filter((r) => r.phase !== 'guided');
-  return h('div', { class: 'end' }, h('h2', {}, t('ui.end.h')), h('p', {}, t('ui.end.p')),
-    h('div', { class: 'gallery' }, [...R.DEVICES, 'T9'].map((d) => h('figure', {}, product(d), h('figcaption', {}, t(`${d}.name`))))),
+  return h('div', { class: 'end' }, h('h2', {}, greet('ui.end.h')), h('p', {}, t('ui.end.p')),
+    h('div', { class: 'gallery' }, [...R.DEVICES, 'T9', ...S.records.filter((r) => r.area && !R.DEVICES.includes(r.id) && r.id !== 'T9').map((r) => r.id)].map((d) => h('figure', {}, product(d), h('figcaption', {}, t(`${d}.name`))))),
     h('p', {}, t('ui.end.count', { n: solo.filter((r) => r.clean).length, m: solo.length })), h('p', { class: 'safety' }, t('ui.end.safety')));
 };
 
@@ -423,7 +458,7 @@ const leaveButton = (cls) => h('button', { type: 'button', class: `go ${cls}`, '
 let lastAction = null;
 function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
-  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
+  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'two' || S.step === 'not' ? 'two' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
   const done = new Set(S.records.map((r) => r.id));
   // Sayaç, gelen yedek işleri de sayar: her yeni iş numarayı ilerletir.
@@ -435,16 +470,17 @@ function render() {
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
-  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : mode === 'lesson' ? lessonView(q) : endView(S));
+  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'two' ? twoView(S, q) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : mode === 'lesson' ? lessonView(q) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'shelf' ? t(S.step === 'why' ? 'ui.whyGoal' : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'lesson' ? t(`${q.id}.need`) : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'two' ? t('ui.two.goal') : mode === 'shelf' ? t(S.step === 'why' ? (q.stalls ? 'ui.whyGoal' : 'ui.argueGoal') : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'lesson' ? t(`${q.id}.need`) : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
   if (mode === 'build') { text = S.hint ? t(`${q.id}.hint`) : S.last ? t('ui.changeSomething') : R.filled(S) ? '' : t('ui.needMore'); tone_ = S.hint ? 'hint' : ''; }
   if (mode === 'result') { text = replay.done ? reason(q, S.build, S.res) : ''; tone_ = replay.done ? (S.res.ok ? 'good' : 'bad') : ''; }
   if (mode === 'shelf' && S.step === 'shelf' && S.last === 'E_ALAN') { text = t(`${q.id}.area`); tone_ = 'bad'; }
-  if (mode === 'shelf' && S.step === 'why' && S.last) { text = t(`whyno.${S.last}`); tone_ = 'bad'; }
+  if (mode === 'shelf' && S.step === 'why' && S.last) { text = t(has(`whyno.${q.id}.${S.last}`) ? `whyno.${q.id}.${S.last}` : `whyno.${S.last}`); tone_ = 'bad'; }
+  if (mode === 'two' && S.last) { text = t(S.step === 'two' ? 'ui.two.fitno' : 'ui.two.notno'); tone_ = 'bad'; }
   if (mode === 'build' && S.reverted) { text = t('ui.reverted'); tone_ = 'hint'; }
   if (mode === 'fair' && S.last) { text = S.last.ok ? t(`T8.ok.${S.last.v}`) : t(`T8.no.${S.last.v}`, { dev: t(`${S.last.d}.name`) }); tone_ = S.last.ok ? 'good' : 'bad'; }
   if (mode === 'sort') {
@@ -516,7 +552,7 @@ function drop(e, cancel) {
 }
 document.addEventListener('pointerup', (e) => drop(e, false));
 document.addEventListener('pointercancel', (e) => drop(e, true));
-document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end, .placed, .whys')) e.preventDefault(); }, { passive: false, capture: true });
+document.addEventListener('touchmove', (e) => { if (e.cancelable && !e.target.closest?.('.log, #brief, .end, .placed, .whys, .two')) e.preventDefault(); }, { passive: false, capture: true });
 
 document.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
@@ -545,14 +581,18 @@ const relay = (events) => { for (const ev of events || []) if (ev.payload) bridg
 const keep = !bridge.embedded && !params.has('seed');
 const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
 const load = (snap) => { const s = R.upgrade(snap); if (s) K.api.restore(s); };
-bridge.on('init', (p) => { muted = !!p.muted; audio.setMuted(muted); syncMute(); load(p.savedSnapshot); });
+bridge.on('init', (p) => {
+  muted = !!p.muted; audio.setMuted(muted); syncMute();
+  childName = String(p.profile?.nickname ?? '').trim().slice(0, 24);
+  load(p.savedSnapshot); render();
+});
 bridge.on('set_muted', (p) => { muted = !!p.muted; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 
 function onStep(a) {
   const S = K.S;
   if (a.id === 'listen') {
-    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .whys h2, .reason, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
+    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .ttop h2, .client .need, .client li, .whys h2, .reason, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
     speak([$('goal').textContent, ...read, $('feedback').textContent].join('. '));
     return;
   }
@@ -561,7 +601,7 @@ function onStep(a) {
   if (a.id.startsWith('put-')) { info = a.id.slice(4); play('drop'); }
   else if (a.id.startsWith('bay-')) { info = null; play('select'); }
   else if (a.id.startsWith('area-') || a.id.startsWith('give-')) { if (S.done) play('level-complete'); else (S.last === 'E_ALAN' || (S.last && S.last.ok === false)) ? no() : yes(); }
-  else if (a.id.startsWith('why-')) { S.step === 'placed' ? yes() : no(); }
+  else if (a.id.startsWith('why-') || a.id.startsWith('fit-') || a.id.startsWith('not-')) { S.last ? no() : yes(); }
   else if (a.id === 'open') { S.back.length ? no() : yes(); }
   else if (a.id !== 'test') play('ui-tap');
   if (a.id === 'fix') S.lastText = reason(R.job(S), S.build, R.simulate(R.job(S), S.build));

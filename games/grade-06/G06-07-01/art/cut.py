@@ -13,6 +13,8 @@ NAMES = {
     'props1': ['prop-trough-empty', 'prop-trough-half', 'prop-trough-full', 'prop-post', 'prop-post-has', 'prop-hive'],
     'props2': ['prop-cradle', 'prop-washer', 'prop-door-shut', 'prop-door-open', 'prop-shelf', 'prop-shelter'],
     'props3': ['prop-glass', 'prop-pole', 'prop-pedestal'],
+    'props4': ['prop-gate-shut', 'prop-gate-open', 'prop-coop', 'prop-puddle', 'prop-stairs', 'prop-radio', 'prop-tvset', 'prop-book', 'prop-line', 'prop-wind', 'prop-tank-full', 'prop-tank-low'],
+    'props5': ['prop-crate-ok', 'prop-crate-bad', 'prop-leaves', 'prop-crow', 'prop-ambulance', 'prop-ourcar', 'prop-boar', 'prop-vase', 'prop-path'],
     'stalls': ['stall-saglik', 'stall-egitim', 'stall-uretim', 'stall-ulasim', 'stall-iletisim', 'stall-eglence'],
     'emblems': ['em-saglik', 'em-egitim', 'em-uretim', 'em-eglence', 'em-iletisim', 'em-giyilebilir', 'em-artirilmis', 'em-sanal', 'em-yz', 'em-bulut'],
     'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
@@ -20,7 +22,7 @@ NAMES = {
 entries, sizes = [], {}
 
 def add(path, src, note=None):
-    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-27' if src.startswith('props') else '2026-12-26'}}
+    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-30' if src in ('props4', 'props5') else '2026-12-27' if src.startswith('props') else '2026-12-26'}}
     entries.append(e)
 
 for sheet, names in NAMES.items():
@@ -32,7 +34,7 @@ for sheet, names in NAMES.items():
     spill = np.clip(key, 0, None) * (alpha < 255)
     rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
     lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
-    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2), 'props1': (3, 2), 'props2': (3, 2), 'props3': (3, 1)}.get(sheet, (4, 3))
+    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2), 'props1': (3, 2), 'props2': (3, 2), 'props3': (3, 1), 'props5': (3, 3)}.get(sheet, (4, 3))
     H, W = alpha.shape
     cells = {}
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
@@ -52,6 +54,19 @@ for sheet, names in NAMES.items():
         Image.fromarray(cut).save(OUT / f'{name}.webp', quality=90, method=6)
         sizes[name] = [x1 - x0, y1 - y0]
         add(f'{name}.webp', sheet)
+
+# Boş depo: az sulu depodan; mavi su pikselleri, aynı sütunda suyun hemen üstündeki cam rengiyle değiştirilir.
+low = np.array(Image.open(OUT / 'prop-tank-low.webp').convert('RGBA')).astype(int)
+h0, w0 = low.shape[:2]
+blue = (low[..., 2] - low[..., 0] > 70) & (low[..., 3] > 0)
+blue[:h0 // 2] = False
+for x in range(w0):
+    ys = np.where(blue[:, x])[0]
+    if len(ys):
+        top = ys.min() - 5
+        low[ys.min() - 2:ys.max() + 1, x, :3] = low[top, x, :3]
+Image.fromarray(low.astype(np.uint8)).save(OUT / 'prop-tank-empty.webp', quality=90, method=6)
+add('prop-tank-empty.webp', 'props4')
 
 # Bitmiş buluş resimleri: 4x2 kare; beyaz aralıklar kesilir.
 cards = Image.open(D / 'devcards.png').convert('RGB')

@@ -1,0 +1,16 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props5.png",
+   "prompt": "Sprite sheet 1536x1536 on a perfectly flat solid magenta #FF00FF background, exactly 3 columns and 3 rows, one object per cell, side or three-quarter front view. Row 1: (1) a wooden fruit crate filled with shiny healthy red apples; (2) the same wooden fruit crate where the top apples are clearly rotten, brown soft spots and wrinkles; (3) a small loose heap of dry brown autumn leaves. Row 2: (4) a black crow standing; (5) a friendly modern ambulance van, white with red stripe and blue roof light, no writing and no symbols letters; (6) a small teal family hatchback car. Row 3: (7) a wild boar standing, not scary; (8) a tall painted ceramic vase with simple blue bands; (9) a short winding stone footpath piece seen from above at a low angle. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, small inside its cell, no part closer than 40 pixels to its cell edge or 80 pixels to the image border, wide magenta gaps so objects never touch each other, no ground shadow, no people. No text, no letters, no numbers, no logos, no watermark, no brand. No magenta or purple colour on any object.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png",
+    "games/grade-06/G06-07-01/art/drafts/props1.png"
+   ]
+  }
+ ]
+}

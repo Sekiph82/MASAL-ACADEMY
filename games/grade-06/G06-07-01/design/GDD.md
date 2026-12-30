@@ -37,14 +37,15 @@ Hiçbir "en güçlü" seçim her işte doğru değildir: yapay zekâ ve kamera p
 | E_ALGI | algılayıcı istenen şeyi ölçmüyor | L02 |
 | E_KARAR | basit kural benzer durumları ayıramıyor | L03 |
 | E_PIL, E_PRIZ | enerji yetmiyor | L04 |
-| E_BAG, E_MENZIL | haber yola çıkamıyor ya da yetişmiyor | L05 |
+| E_BUTCE | parça puanı aşıldı | L02 |
+| E_BAG, E_MENZIL | haber yola çıkamıyor ya da yetişmiyor | L05 (şimdi L02) |
 | E_HAFIZA | kayıt yanlış yerde | L06 |
 | E_YER | cihaz kişiyle gezmiyor | L07 |
 | E_VR, E_MERCEK | artırılmış/sanal karışıyor | L08 |
 | E_GIZLI, E_CIKTI | kişiye uygun değil (mahremiyet, duyu) | L09 |
 | E_ALAN, E_KAVRAM | alan/kavram gruplaması | L10 |
 
-İlk dilimde bütün kodlar tek seviyeye (L01) eşlenir; onarım seviyeleri yazıldıkça eşleme taşınacak.
+Yazılan seviyelere göre şimdiki eşleme: E_ALGI, E_BUTCE, E_BAG, E_MENZIL → L02; E_KARAR → L03; öbürleri L01. Kalan seviyeler yazıldıkça eşleme taşınacak.
 
 ## Destek ve ustalık
 İlk üç iş rehberli (ipucu açık); dört–altıncı bağımsız (ipucu ancak iki yanlıştan sonra); yedinci yeni durum (ipucu yok); sekizinci onarım; dokuzuncu fuar. Beceri tekrarları asıl işin hemen ardından gelir (bkz. SEVIYE_PLANI). Ustalık yalnız ilk denemede ve ipucusuz işten sayılır. Rastgele denemede her yanlış bir denemeyi harcar; parça değiştirmeden tekrar yok.

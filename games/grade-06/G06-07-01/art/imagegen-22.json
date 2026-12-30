@@ -1,0 +1,16 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props4.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 4 columns and 3 rows, one object per cell, straight front view. Row 1: (1) a closed wooden farm gate between two posts; (2) the same wooden farm gate between the same two posts, standing wide open (leaf swung aside, clear gap); (3) a small wooden chicken coop with a pitched red-brown roof, no chickens; (4) a flat shallow puddle of clear blue water seen from slightly above. Row 2: (5) a short straight indoor wooden staircase seen from the side-front; (6) a small old-fashioned table radio; (7) a flat television on a low wooden stand, screen showing only a colourful abstract glow; (8) an open book lying flat. Row 3: (9) a short washing line between two thin posts with a white sheet and a coral shirt; (10) a few green leaves blown along by three pale curved wind streaks; (11) a round water storage tank on short legs with a tall front window showing blue water almost full; (12) the same water tank with the same window showing only a little water at the bottom. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, small inside its cell, no part closer than 40 pixels to its cell edge or 80 pixels to the image border, wide magenta gaps so objects never touch each other, no ground shadow, no people. No text, no letters, no numbers, no logos, no watermark, no brand. No magenta or purple colour on any object. The finished sheet must exist as a PNG file on disk when you are done.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png",
+    "games/grade-06/G06-07-01/art/drafts/props1.png"
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 // Gerçek dokunuş ve sürüklemeyle baştan sona oynar, ekran alır ve düzeni ölçer.
 // bash sira.sh browser node games/grade-06/G06-07-01/qa/shots.mjs <1400x876|1280x560|2d|876x1400> [tohum] [ilk-iş] [son-iş]
-// İşler JOBS sırasıyla 0–23; uzun koşular 5 dakikayı aşmasın diye parçalanır.
+// İşler JOBS sırasıyla 0–74 (fuar 28); uzun koşular 5 dakikayı aşmasın diye parçalanır.
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -53,13 +53,13 @@ try {
         if (!b.offsetWidth || b.disabled || b.closest('[hidden]')) continue;
         const r = b.getBoundingClientRect(), id = b.dataset.gaAction || b.dataset.info || b.id || b.textContent.slice(0, 30);
         if (r.width < 47.5 || r.height < 47.5) out.push(`küçük ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
-        const scroller = b.closest('.log, .end, .intro, .placed, .whys');
+        const scroller = b.closest('.log, .end, .intro, .placed, .whys, .two');
         if (!scroller) {
           if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
           else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
         }
       }
-      for (const e of document.querySelectorAll('.cell, .board, .tray, #brief, .log, .intro, .end, .item, .whys, .street, .visitor, .react, .board-sign, #go, #talk, #bar, .traybar, .phone, .caption, .sample, .sign, .samples, .kinds')) {
+      for (const e of document.querySelectorAll('.cell, .board, .tray, #brief, .log, .intro, .end, .item, .whys, .client, .ttop, .hand, .street, .visitor, .react, .board-sign, #go, #talk, #bar, .traybar, .phone, .caption, .sample, .sign, .samples, .kinds')) {
         if (!e.offsetWidth) continue;
         if (e.scrollHeight > e.clientHeight + 2) out.push(`taşıyor (dikey) ${e.className || e.id} ${e.scrollHeight - e.clientHeight}`);
         if (e.scrollWidth > e.clientWidth + 2) out.push(`taşıyor (yatay) ${e.className || e.id} ${e.scrollWidth - e.clientWidth}`);
@@ -69,7 +69,7 @@ try {
       const world = document.querySelector('.world');
       if (world) {
         const w = world.getBoundingClientRect();
-        const boxes = [...world.querySelectorAll('.phone, .caption, .gadget, .say, .tablet, .actor:not(.ar), .lamp, .prop, .mount, .tank, .bus, .screen, .screenview, .wear, .tag, .spy, .tv')].map((e) => [e.dataset.actor || e.className, e.getBoundingClientRect()]);
+        const boxes = [...world.querySelectorAll('.phone, .caption, .gadget, .say, .tablet, .actor:not(.ar), .lamp, .prop, .mount, .cistern, .bus, .screen, .screenview, .wear, .tag, .spy, .tv')].map((e) => [e.dataset.actor || e.className, e.getBoundingClientRect()]);
         for (const [n, r] of boxes) if (r.left < w.left - 2 || r.right > w.right + 2 || r.top < w.top - 2 || r.bottom > w.bottom + 2) out.push(`dünyadan taşan ${n}`);
         for (const [n, a] of boxes) for (const [m, b] of boxes) {
           if (n >= m || !/phone|caption|say|screen/.test(n + m)) continue;
@@ -100,10 +100,15 @@ try {
   const fairAt = await page.evaluate(() => window.GAME_RULES.JOBS.findIndex((q) => q.kind === 'fair'));
   for (;;) {
     let s = await st();
-    if (s.done || s.ti > to || s.ti >= fairAt) break;
+    if (s.done || s.ti > to || s.ti === fairAt) break;
     if (s.step === 'rest') { await shot(`mola-${s.ti}`); await tap('resume'); s = await st(); }
     const k = s.id;
     if (s.step === 'lesson') { await shot(`${k}-0-ders`); await tap('learn'); s = await st(); }
+    // İki müşteri: önce yanlış kişi ve yanlış neden, sonra doğrusu.
+    if (s.step === 'two') {
+      await shot(`${k}-0-iki`); await tap('fit-b'); await shot(`${k}-0-iki-yanlis`); await tap('fit-a');
+      await shot(`${k}-0-neden`); await tap('not-x1'); await check(`${k} yanlış neden`); await tap('not-ok'); s = await st();
+    }
     // Onarım işi belirtiyle açılır.
     if (s.step === 'result') { await shot(`${k}-0-belirti`); await tap('fix'); }
     const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); const sol = R.solutions(q)[0];
@@ -127,7 +132,10 @@ try {
     await shot(`${k}-4-dogru`);
     if (await page.locator('[data-view="1"]').count()) { await page.locator('[data-view="1"]').tap(); await shot(`${k}-5-an2`); }
     await tap('deliver');
-    if (!info.stalls) continue;
+    if (!info.stalls) {
+      if ((await st()).step === 'why') { await shot(`${k}-7-tartisma`); await tap('why-x1'); await shot(`${k}-7-tartisma-yanlis`); await tap('why-ok'); }
+      continue;
+    }
     await shot(`${k}-6-fuar`);
     const areas = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())]);
     const wrongArea = await page.evaluate((ok) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('area-') && !ok.includes(x)), areas);
@@ -169,7 +177,7 @@ try {
     await tap(good[0]);
   }
   await shot('T8-3-son');
-  if (!(await st()).done) problems.push('oyun bitmedi');
+  if ((await st()).id === 'T8') problems.push('fuar bitmedi');
   }
   console.log(mode, 'bitti', JSON.stringify(await page.evaluate(() => window.__view.info())));
 } catch (e) { problems.push('HATA ' + e.message); }

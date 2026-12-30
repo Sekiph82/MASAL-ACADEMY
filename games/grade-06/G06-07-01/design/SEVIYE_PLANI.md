@@ -1,13 +1,15 @@
 # Seviye planı — G06-07-01
 
 ## Sayı: dürüst durum
-- **Şimdi oynanabilir: 9 farklı + 10 tekrar** (L01). Ayrıca 10 yedek benzer iş yazıldı: son planlı tekrar yardımlıysa 1. yedek; o da yardımlıysa beceri anlatılır ve 2. yedek gelir. En uzun zincir 5 iştir, en uzun oyun 29 iş.
-- **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 55 farklı ve 106 tekrar yalnız plandır.
+- **Şimdi oynanabilir: 20 farklı + 31 tekrar** (L01 9+10, L02 6+11, L03 5+10; toplam 51 iş). Ayrıca yedek benzer işler yazıldı: yalnız zincirin son planlı tekrarı yardımlı çözülürse gelir.
+- Sahip kuralı (docs/GOREV_HEDEFI.md, "Önce bütün oyunlar"): 20 farklı görevde durulur. Kalanlar `KALAN_LEVELLER.md` içinde.
+- **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 44 farklı ve 85 tekrar yalnız plandır.
+- "Farklı" sayımı cömert okunmamalı: L02 ve L03'ün iki müşteri, onarım ve bütçe türleri aynı biçimi iki beceride kullanır. Bağımsız inceleme yapılmadı.
 - Önceki 110 farklı sayısı şişkindi: aynı kurma kararı başka nesneyle yeniden sayılmıştı. Bağımsız erken inceleme 50–70 farklı görev öngördü; 64 bu aralıktadır.
 - **MEB yuvası boş** (0 soru): yayımlanmış soru bulunamadı; uydurulmadı.
 
 ## Farklı görev türleri
-Kur (ihtiyaçtan cihaz; var) · Sınıfla (teknoloji türü, kullanım alanı; fuarda ve alan standında var) · Onar (hazır gelen yanlış cihazda tek parçayı değiştir; 1 görev: T9) · İki müşteri (aynı cihaz hangisine uyar, neden; yok) · Bütçe (sınırlı parça puanıyla gereksizi çıkar; yok). İki müşteri ve Bütçe yapılıp sınanmadan 64 güvence değildir; yalnız Kur ve Sınıfla ile inceleme 35–45 görev öngördü. Her yeni tür önce bir dilimde oynanıp sınanmadan sayılmaz.
+Kur (ihtiyaçtan cihaz; var) · Sınıfla (teknoloji türü, kullanım alanı; fuarda ve alan standında var) · Onar (hazır gelen yanlış cihazda tek parçayı değiştir; 1 görev: T9) · İki müşteri (aynı cihaz hangisine uyar, neden; L02 B, L03 I) · Bütçe (sınırlı parça puanı; L02 E, L03 K) · Uzak çıktı (pompa, lamba, hoparlör başka yerde; L02 C) · Tartışma (iki kurulum da takılabilir; neden bu daha iyi). İki müşteri ve Bütçe kural testiyle ve tarayıcıda sınandı; öğrenciyle sınanmadı. Yalnız Kur ve Sınıfla ile inceleme 35–45 görev öngörmüştü. Her yeni tür önce bir dilimde oynanıp sınanmadan sayılmaz.
 
 ## Tekrar kuralı
 Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art arda** gelir; **her çocuk hepsini çözer, atlama yoktur**. Her tekrar aynı beceriyi yeni sayı, nesne ya da durumla çalıştırır, doğru cevabın yeri değişir, yardım azalır; aynı soru tekrarlanmaz. Ustalık yardımsız çözmektir. Kazanılmış seviye sonraki seviyelere dağıtılmaz (çocuk ancak kendi isteğiyle ya da bir değerlendirme hatasından sonra döner). Tekrar farklı görev sayısına eklenmez.
@@ -15,8 +17,8 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 | Seviye | Farklı görev | Tekrar görevi | Toplam |
 |---|---|---|---|
 | L01 | 9 | 12 (10 yazıldı) | 21 |
-| L02 | 6 | 11 | 17 |
-| L03 | 6 | 11 | 17 |
+| L02 | 6 (yazıldı) | 11 (yazıldı) | 17 |
+| L03 | 6 (5 yazıldı) | 11 (10 yazıldı) | 17 |
 | L04 | 5 | 9 | 14 |
 | L05 | 6 | 11 | 17 |
 | L06 | 4 | 8 | 12 |
@@ -52,92 +54,24 @@ Sahip kuralı (docs/GOREV_HEDEFI.md): tekrarlar yalnız **aynı seviyede art ard
 
 Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdürür). 2. yedek de yardımlı çözülürse oyun ilerler: o beceri öğrenilmiş sayılmaz.
 
-## L02 Algıla: doğru şeyi ölç (rehberli→yarı yardımlı, 6 farklı + 11 tekrar; planlandı, yazılmadı)
+## L02 Algıla: doğru şeyi ölç (yazıldı; 6 farklı + 11 tekrar + 6 yedek)
+| Zincir | Yeni karar | İşler (ilk = farklı görev; sondaki y = yedek) |
+|---|---|---|
+| A Ölç | olayda değişen şeyi ölçen algılayıcı | A20 akvaryum · A2a garaj · A2b güneş perdesi · A2y banyo suyu |
+| B İki müşteri | hazır cihaz kime uyar, öbürüne neden uymaz; tek parça değiştir | B20 bebek/posta · B2a dolap/sera · B2b park/cam · B2y sarsıntı/su |
+| C Uzak çıktı | sonuç mesaj değil; yakın/uzak, internet var/yok | C20 kapı–ev lambası (iki kurulum da çalışır, tartışılır) · C2a mutfak zili · C2b kuyu pompası · C2y dükkân lambası |
+| D Onarım | belirtiden suçlu algılayıcı | D20 sera · D2a gece ışığı · D2b durak · D2y bisiklet |
+| E Bütçe | 6 puanda en sade parçalar | E20 otopark · E2a yem kabı · E2b ön kapı · E2y vitrin |
+| F Kişiye uygun | uyarıyı alan kişi ne duyar, ne görür | F20 fırın ışığı · F2a sessiz müze · F2y sesli zemin uyarısı |
 
-- Akvaryum suyu soğursa uyar — sıcaklık mı ışık mı
-- Bebek odasında ağlama — ses mi hareket mi
-- Garajda arabanın duvara yaklaşması — mesafe mi kamera mı
-- Seradaki güneş perdesi — ışık mı sıcaklık mı
-- Bodrumda su baskını — nem yerde, havada değil
-- Yaşlı komşunun nabzı — kalp algılayıcısı gerekir, sarsıntı yetmez
+## L03 Karar: kural mı, yapay zekâ mı (yazıldı; 5 farklı + 10 tekrar + 5 yedek; uzak çıktılı zincir kalan plana alındı)
+| Zincir | Yeni karar | İşler |
+|---|---|---|
+| G Kural yeter | tek sınır yeterliyse yapay zekâ israftır | G30 üşüyen oda (iki beyin de çalışır, tartışılır) · G3a su deposu · G3b don · G3y sıcak salon |
+| H Kural yetmez | aynı algılayıcı ikisini de sezer; ayırmak öğrenmek ister | H30 çürük elma · H3a köpek/kedi · H3b servis · H3y ders zili |
+| I İki müşteri | aynı cihaz tek kuralla kime yeter | I30 ev/kapı zili · I3a bahçe · I3b depo/vitrin · I3y ahır |
+| J Onarım | pil biten yapay zekâ ya da her şeye öten kural | J30 lamba · J3a korkuluk · J3b depo · J3y ambulans |
+| K Bütçe | yapay zekâ gerekiyorsa puan ona, gerekmiyorsa değil | K30 bebek · K3a kümes · K3b cam · K3y depo ışığı |
 
-## L03 Karar: kural mı, öğrenen beyin mi (rehberli→yarı yardımlı, 6 farklı + 11 tekrar; planlandı, yazılmadı)
-
-- Termostat: tek eşik yeter (yapay zekâ israf)
-- Elma bandında çürük ayırma — örnekten öğrenme gerekir
-- Kapıda kedi mi köpek mi — kural ayıramaz
-- Park yeri dolu lambası — mesafe eşiği yeter
-- Kuş sesinden tür tanıma
-- El yazısı postakodu okuma
-
-## L04 Enerji: nerede, ne kadar süre (rehberli→yarı yardımlı, 5 farklı + 9 tekrar; planlandı, yazılmadı)
-
-- Dağ meteoroloji istasyonu, kışın güneş az
-- Mutfak tartısı: priz var, pil gereksiz
-- Elektrik kesilince çalışması gereken alarm
-- Kol saatinde bir haftalık şarj
-- Deniz şamandırası
-
-## L05 Bağlantı ve nesnelerin interneti (rehberli→yarı yardımlı, 6 farklı + 11 tekrar; planlandı, yazılmadı)
-
-- Kulaklık ile telefon: kısa mesafe yeter
-- Köydeki tarlada kapsama yok: cihaz kendi karar versin
-- Evdeki lambayı yoldan kapatma
-- Asansörde arıza haberi
-- Sınıftaki iki cihazın birbirine veri vermesi
-- İnternet kesilince de su vermesi gereken sulayıcı (yerel karar)
-
-## L06 Bulut depolama (rehberli→yarı yardımlı, 4 farklı + 8 tekrar; planlandı, yazılmadı)
-
-- Aile fotoğrafları iki cihazdan açılsın
-- Tansiyon kayıtları doktora
-- Kaybolan tablette ödevler kaybolmasın
-- Grup projesi aynı dosyada
-
-## L07 Giyilebilir teknolojiler (bağımsız, 5 farklı + 10 tekrar; planlandı, yazılmadı)
-
-- Koşucunun nabız uyarısı
-- İşitme güçlüğü: kapı zili titreşimle
-- Bisikletlide dönüş ışığı yeleği
-- Kaynakçıda gaz uyarısı baretle
-- Uyurgezer için kapı uyarısı
-
-## L08 Artırılmış ve sanal gerçeklik (bağımsız, 5 farklı + 10 tekrar; planlandı, yazılmadı)
-
-- Tamircide motorun üstünde adım okları (artırılmış)
-- Gezegenler arasında gezinti (sanal)
-- Mobilyayı odada deneme (artırılmış)
-- Yangın tatbikatı güvenli ortamda (sanal)
-- Menüde yemeğin görüntüsü (artırılmış)
-
-## L09 Kişiye uygunluk: duyu, mahremiyet, güvenlik (bağımsız, 4 farklı + 8 tekrar; planlandı, yazılmadı)
-
-- Uyuyan bebeğin yanında uyarı sesi olmasın
-- Soyunma odasında kamera olmaz
-- Gürültülü atölyede sesli uyarı duyulmaz
-- İki engelli kullanıcı: tek cihazda iki çıktı
-
-## L10 Kullanım alanlarına göre gruplandırma (bağımsız, 5 farklı + 10 tekrar; planlandı, yazılmadı)
-
-- Standları alanlara göre düzenle: yanlış yerleşen cihazı bul
-- Aynı teknolojiyi (yapay zekâ) üç alanda eşle
-- Aynı alanda üç farklı teknolojiyi grupla
-- İki alana da giren cihaz için gerekçe kartını tak
-- Kavram standı: olan ve olmayan örnek (Frayer, s.69)
-
-## L11 Karışık bağımsız buluşlar (bağımsız, 5 farklı + 8 tekrar; planlandı, yazılmadı)
-
-- Arı kovanı bekçisi
-- Yaşlı için ilaç saati
-- Sokak hayvanı mama kabı
-- Okul servisi iniş uyarısı
-- Orman yangını gözcüsü
-
-## L12 Yeni durum: bozuk cihazı onar, iki derdi birleştir (transfer, 4 farklı + 8 tekrar; planlandı, yazılmadı)
-
-- Düşme habercisi yazın susuyor
-- Tasmadan mesaj gelmiyor
-- Kamera şikâyeti: aynı işi kamerasız yap
-- Deniz feneri: yanlış güç
-
-Her planlı iş yazılırken: ihtiyaç metni, olay tablosu, doğruluk tablosu testi, her yanlışın neden cümlesi ve onarım seviyesi eklenecek; yeni modül gereken iş (kalp, ağırlık, iki algılayıcı) önce kural modeline eklenecek. Aynı karar farklı yazılmışsa birleştirilecek, sayı düşebilir.
+## L04–L12
+Ayrıntılı plan: `KALAN_LEVELLER.md`.
