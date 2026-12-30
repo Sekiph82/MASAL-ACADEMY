@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "çalgı topluluğu",
+        "mehter",
+        "bando"
+      ],
+      "goal": "İki topluluğu kur ve perde arkasında ayırt et."
+    }
+  ]
+}

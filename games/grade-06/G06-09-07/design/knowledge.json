@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {
+      "id": "K1",
+      "text": "Mehter takımında kös, nakkare, zurna; bandoda trompet, tuba, trampet bulunur; davul ve zil ikisinde de çalınır.",
+      "source": "TYMM Müzik Programı s.79, MÜZ.6.2.3 (listeler \"vb.\" ile biter)",
+      "misconception": "Davul ya da zil yalnız bir takıma aittir; bütün askerî takımlar aynı çalgıları kullanır.",
+      "mechanic": "Çalgıcıları iki sahneye ve köprüye yerleştirip geçidi başlatma",
+      "verification": "tests/unit/games/G06-09-07.test.ts"
+    },
+    {
+      "id": "K2",
+      "text": "Bir topluluğu ortak çalgılar değil, yalnız onda bulunan çalgılar ayırt ettirir.",
+      "source": "MÜZ.6.2.3 b ve c (benzerlik ve farklılık)",
+      "misconception": "Davul sesi duyulunca topluluk bellidir.",
+      "mechanic": "Perde arkasındaki gölgelere bakıp sancağı doğru kapıya dikme",
+      "verification": "tests/unit/games/G06-09-07.test.ts"
+    }
+  ]
+}
