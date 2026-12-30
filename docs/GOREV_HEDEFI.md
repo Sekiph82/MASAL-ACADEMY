@@ -29,7 +29,7 @@ Bir oyunda oynanabilir level sayısı 20 olunca o oyunda durulur. Planlanan diğ
 - Plan her level için şunları içerir: öğrenme çıktısı kodu, oyundaki eylem, somut örnek görev, doğru cevap ya da ölçüt, yanlış nedeni ve hata kodu, tekrarların nasıl değişeceği, gereken görsel/ses, MEB sorusu yeri.
 - 20'yi geçmiş oyunlar: yalnız başlamış düzeltme bitirilir, yayınlanır, plan yazılır, geçilir.
 - Kalite kapısı değişmez: 75 puan, her alan en az 3, önemli hata yok. 180 hedefi de kalkmaz, sona ertelenir.
-- Codex'in on oyunu kendi kuralıyla yürür.
+- Codex'ten devralınan on oyun da bu kurala bağlıdır (sahip kararı 2026-12-31; eski "150–180 level önce" planı sona ertelendi).
 
 ## Tekrar kuralı (sahip kararı, 2026-12-26)
 Konu 180 gerçekten farklı görevi taşımıyorsa sayı benzer görevlerle tamamlanabilir. Şartları:
@@ -57,4 +57,4 @@ Eski kayıtlar bozulmamalı; atlanmış bölümler açık kalır ama tamamlanmam
 Aynı anda en çok yedi ajan (2026-12-26 denemesi); bir oyunun dosyalarına tek ajan yazar.
 
 ## 2026-12-28 — Onaylı Codex üretim kapsamı
-Güncel sahiplik `GAME_OWNERSHIP.json`: 140 Claude, 10 Codex; eski 75/75 tarihîdir. Codex yalnız `tasks-codex.md` sırasındaki oyunları geliştirir; Claude ortak platform ve kendi 140 oyununu yürütür. Codex'in her oyunu 150–180 gerçekten farklı özgün oynanabilir level/görev + ayrı 20 gerçek MEB sorusu hedefler. Eski 165+15 hedefi bu on oyun için geçersiz; soru kaynağı, uygunluk ve kullanım hakkı şart, eksik soru sayısı BLOCKED. `docs/CODEX_GAME_PRODUCTION.md`, `START_CODEX_PROMPT.md` ve `docs/ERA_GAME_GRAPHICS.md` bağlayıcıdır. Ortak grafik kit her iki ajan için; üç Futurepedia skill'i yalnız Codex oyunları için zorunludur.
+Güncel sahiplik (2026-12-31): GAME_OWNERSHIP.json kaydına göre Claude 150 / Codex 0. Önceki Codex görev listesi emekli arşivdir; etkin görev kaynağı tasks.md ve tasks-claude.md. Aktarılmış oyunların kendi branch commitleri ve açık kalite/akademik kapıları raporlarda korunur.

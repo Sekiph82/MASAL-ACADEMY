@@ -12,9 +12,9 @@ it('GAME_OWNERSHIP: 150 oyun, her oyunun tek sahibi var', () => {
   expect(ownership.games).toHaveLength(150);
   expect(new Set(ownership.games.map((g: { branch: string }) => g.branch)).size).toBe(150);
   expect(new Set(ownership.games.map((g: { game_id: string }) => g.game_id)).size).toBe(150);
-  expect(ownership.games.filter((g: { owner: string }) => g.owner === 'claude')).toHaveLength(140);
-  expect(ownership.games.filter((g: { owner: string }) => g.owner === 'codex').map((g: { game_id: string }) => g.game_id).sort()).toEqual(["G06-02-02","G06-02-10","G06-03-08","G06-03-20","G06-04-01","G06-04-09","G06-04-11","G06-04-15","G06-04-19","G06-10-02"]);
-  expect(ownership.counts).toEqual({ claude: 140, codex: 10 });
+  expect(ownership.games.filter((g: { owner: string }) => g.owner === 'claude')).toHaveLength(150);
+  expect(ownership.games.filter((g: { owner: string }) => g.owner === 'codex').map((g: { game_id: string }) => g.game_id).sort()).toEqual([]);
+  expect(ownership.counts).toEqual({ claude: 150, codex: 0 });
 });
 
 describe.each(games)('oyun %s', (id) => {

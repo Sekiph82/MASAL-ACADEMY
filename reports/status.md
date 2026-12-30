@@ -233,3 +233,8 @@
 - Sahip kuralı: oyun 20 oynanabilir farklı görevde durur, kalan leveller oyunun dalına ayrıntılı planla yazılır, sıradaki oyuna geçilir. Planlar: Coğrafya, Elektrik, Mini Oyun (dallarında).
 - Yeni başlayan: Dünya Müziği (sahip: halk, sanat, tasavvuf, mehter, caz, rock, pop; eğlenceli, 12 yaşa uygun), Spor Hakemi.
 - Puanlar ajan incelemesidir. Denenmedi: gerçek tablet, öğrenci, öğretmen, kulakla ses.
+
+
+## 2026-12-31 — Codex 10 oyun sahipliği devri
+
+Tüm 10 oyun Claude görev kaynağına devredildi; GAME_OWNERSHIP.json 150 Claude / 0 Codex olarak güncellendi. Görev Planlayıcısı branch kanıtı (e933afa69f0e1016da84b3485f2c22a78b99ea31; paket commit 302ccc781c242c95fad4a61a0cbe4f905e081126) ve MDA/BK branch commitleri devir raporuna işlendi. Henüz hiçbir oyun tamamlandı sayılmadı.

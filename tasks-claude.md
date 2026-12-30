@@ -248,6 +248,20 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 
 ## 2026-12-28 — Onaylı görev paylaşımı (P0)
-Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
+Güncel sahiplik (2026-12-31): GAME_OWNERSHIP.json, Claude 150 / Codex 0; ortak platform ve main entegrasyonu Claude. Önceki Codex görevleri tasks-codex.md içinde arşivlenmiştir; geçerli görev kaynağı tasks.md ve tasks-claude.md dosyalarıdır. Her oyun kendi isimli dalında geliştirilir; biten ve denetlenen iş main'e normal merge ile alınır. Devir kanıtı reports/ownership-transfers/2026-12-31-codex-10-games-to-claude.md içindedir.
 
-Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
+(Tarihî; 2026-12-31 devri ve 20 level kuralı önce gelir) Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
+
+
+## 2026-12-31 — Codex'ten Claude'a devir
+
+- [ ] **GM-G06-04-01** | owner: claude | game_id: G06-04-01 | status: in_progress | branch: my-daily-adventure | evidence: c621545787046cb2514a63a97ecc9fd13c46d1cd; kalite/G0–G7, cihaz, müfredat ve kaynak/hak kapıları açık
+- [ ] **GM-G06-03-08** | owner: claude | game_id: G06-03-08 | status: in_progress | branch: gorev-planlayicisi | evidence: pushed e933afa69f0e1016da84b3485f2c22a78b99ea31; Hivebound paketi 302ccc781c242c95fad4a61a0cbe4f905e081126; 180 görev seviyesi ve MASAL v1 bridge kanıtı raporda
+- [ ] **GM-G06-10-02** | owner: claude | game_id: G06-10-02 | status: in_progress | branch: basketbol-kocu | evidence: a8c7151faf69b2921f86b61cc8fdf5778f7bfb80; curriculum/transfer/quality kapıları sürüyor
+- [ ] **GM-G06-04-15** | owner: claude | game_id: G06-04-15 | status: todo | branch: shopping-challenge | evidence: —
+- [ ] **GM-G06-02-02** | owner: claude | game_id: G06-02-02 | status: todo | branch: golge-avcisi | evidence: —
+- [ ] **GM-G06-04-11** | owner: claude | game_id: G06-04-11 | status: todo | branch: time-machine | evidence: —
+- [ ] **GM-G06-03-20** | owner: claude | game_id: G06-03-20 | status: todo | branch: hikaye-studyosu | evidence: —
+- [ ] **GM-G06-04-19** | owner: claude | game_id: G06-04-19 | status: todo | branch: english-traveller | evidence: —
+- [ ] **GM-G06-04-09** | owner: claude | game_id: G06-04-09 | status: todo | branch: career-town | evidence: —
+- [ ] **GM-G06-02-10** | owner: claude | game_id: G06-02-10 | status: todo | branch: beyin-komuta-merkezi | evidence: —
