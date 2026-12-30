@@ -1,0 +1,1 @@
+{ "version": 1, "beats": [ { "id": "L01", "kind": "teach", "intendedDifficulty": 2, "rules": ["K1","K2","K3","K4"], "newConcepts": ["risk ve önlem", "görüş açısı", "ilk yardım sırası"], "goal": "Açılış maçını güvenle yönet.", "minutes": 8 } ] }
