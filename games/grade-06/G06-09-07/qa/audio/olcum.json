@@ -1,0 +1,114 @@
+{
+  "stepSeconds": 0.22,
+  "quarterBpm": 136,
+  "tracks": {
+    "gecit": {
+      "seconds": 22.1,
+      "peakDb": -1.8,
+      "rmsDb": -18.8,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.03,
+      "shareAbove5kHz": 0.006,
+      "beatsWithOnset": "48/48"
+    },
+    "meydan": {
+      "seconds": 15.1,
+      "peakDb": -2.5,
+      "rmsDb": -18.1,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.024,
+      "shareAbove5kHz": 0.006,
+      "beatsWithOnset": "32/32"
+    },
+    "mehter": {
+      "seconds": 8,
+      "peakDb": -4.6,
+      "rmsDb": -21,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.036,
+      "shareAbove5kHz": 0.006,
+      "beatsWithOnset": "16/16"
+    },
+    "bando": {
+      "seconds": 8,
+      "peakDb": -3.9,
+      "rmsDb": -19.9,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.025,
+      "shareAbove5kHz": 0.006,
+      "beatsWithOnset": "16/16"
+    },
+    "tek-kos": {
+      "seconds": 4.5,
+      "peakDb": -9,
+      "rmsDb": -27.1,
+      "clippedSamples": 0,
+      "share2to5kHz": 0,
+      "shareAbove5kHz": 0,
+      "beatsWithOnset": "4/8"
+    },
+    "tek-nakkare": {
+      "seconds": 4.5,
+      "peakDb": -15.8,
+      "rmsDb": -34.8,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.005,
+      "shareAbove5kHz": 0.001,
+      "beatsWithOnset": "8/8"
+    },
+    "tek-zurna": {
+      "seconds": 4.5,
+      "peakDb": -13.7,
+      "rmsDb": -25.5,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.08,
+      "shareAbove5kHz": 0.001,
+      "beatsWithOnset": "4/8"
+    },
+    "tek-davul": {
+      "seconds": 4.5,
+      "peakDb": -8.4,
+      "rmsDb": -27.5,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.001,
+      "shareAbove5kHz": 0,
+      "beatsWithOnset": "8/8"
+    },
+    "tek-zil": {
+      "seconds": 4.5,
+      "peakDb": -17.8,
+      "rmsDb": -42.2,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.392,
+      "shareAbove5kHz": 0.583,
+      "beatsWithOnset": "4/8"
+    },
+    "tek-trompet": {
+      "seconds": 4.5,
+      "peakDb": -13.4,
+      "rmsDb": -26,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.056,
+      "shareAbove5kHz": 0,
+      "beatsWithOnset": "7/8"
+    },
+    "tek-tuba": {
+      "seconds": 4.5,
+      "peakDb": -11.4,
+      "rmsDb": -22.8,
+      "clippedSamples": 0,
+      "share2to5kHz": 0,
+      "shareAbove5kHz": 0,
+      "beatsWithOnset": "8/8"
+    },
+    "tek-trampet": {
+      "seconds": 4.5,
+      "peakDb": -12,
+      "rmsDb": -38.8,
+      "clippedSamples": 0,
+      "share2to5kHz": 0.462,
+      "shareAbove5kHz": 0.127,
+      "beatsWithOnset": "8/8"
+    }
+  }
+}

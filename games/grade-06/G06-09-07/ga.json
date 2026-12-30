@@ -1,0 +1,92 @@
+{
+  "id": "g06-09-07",
+  "title": "Dünya Müziği",
+  "tagline": "Toplulukları kur, meydanı çaldır",
+  "knowledgeGoal": "Mehter ve bando çalgı topluluklarının ortak ve ayırt edici çalgılarını topluluk kurarak karşılaştır.",
+  "genre": "ritim",
+  "minutes": 6,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "watch-mehter"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "mehter"
+      ],
+      "goal": [
+        "izle"
+      ],
+      "firstAction": [
+        "Mehteri"
+      ],
+      "confirmed": [
+        "Mehter"
+      ],
+      "nextAction": [
+        "izle"
+      ]
+    }
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "painterly",
+    "stylisation": "Lantern-lit town square at dusk: castle gate stage, stone bridge, park bandstand; painted adult musicians in one shared rehearsal outfit.",
+    "palette": [
+      "#141033",
+      "#fff4da",
+      "#ffc24f",
+      "#7a1f33",
+      "#2d7a4a",
+      "#231d52",
+      "#8a7fc4",
+      "#8fe0a0"
+    ],
+    "camera": "Front view of the square, musicians stand on the stages and the bridge.",
+    "conceit": "Young festival organiser builds the ensembles"
+  },
+  "domain": "Türk müziği çalgı toplulukları",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

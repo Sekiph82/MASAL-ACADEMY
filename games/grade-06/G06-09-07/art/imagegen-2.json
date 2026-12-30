@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "players.png",
+   "prompt": "Character sprite sheet, 1536x1024, on a perfectly flat uniform pure chroma-key green #00FF00 background with no gradient and no green anywhere on the people or instruments, an exact grid of 4 equal columns and 2 equal rows, exactly one full-body musician centred in each cell, standing, fully inside the cell with clear margin, nothing overlapping between cells, no lines, no frames, no ground, no cast shadow. Polished modern animated-film style, clean crisp edges, warm light from upper left, friendly and dignified, not babyish, original characters, a mix of women and men, adults. All eight wear the SAME plain modern rehearsal outfit: cream collared shirt, dark burgundy waistcoat, dark trousers, no hat. Every instrument is large, clearly visible and accurately shaped. Row 1 from left: (1) playing a Turkish kos: one very large single copper kettle drum with a taut skin head, standing on the floor on a low wooden stand reaching the player's waist, struck with one big beater; (2) playing Turkish nakkare: a PAIR of very small copper kettle drums side by side on a small stand, struck with two thin sticks; (3) playing a Turkish zurna: a straight conical wooden shawm with a flared wide bell and no metal keys, blown with puffed cheeks; (4) playing a Turkish davul: a big double-headed cylindrical wooden bass drum hung by a strap across the body, one thick beater in the right hand and a thin stick in the left. Row 2 from left: (5) playing zil: a pair of round bronze hand cymbals, one in each hand, held apart ready to clash; (6) playing a brass trumpet with three piston valves; (7) playing a large brass tuba with a big upward bell; (8) playing a marching snare drum hung at the waist, with two wooden drumsticks. No text, no letters, no numbers, no logos, no watermark.",
+   "references": []
+  }
+ ]
+}

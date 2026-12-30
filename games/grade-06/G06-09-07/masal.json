@@ -1,0 +1,51 @@
+{
+  "id": "G06-09-07",
+  "subjectId": "MUZ",
+  "title": "Dünya Müziği",
+  "topic": "Türk müziği toplulukları ve türleri",
+  "entry": "games/G06-09-07/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Müzik Dersi Öğretim Programı s.77 (MÜZ.6.2.3 metni) ve s.79 (mehter ve bando çalgı listeleri) resmî PDF'ten okundu (2026-12-31). Bu seviye yalnız mehter–bando karşılaştırmasını kapsar. Müzik bilgisi ve sesler müzik öğretmeni onayı bekliyor.",
+  "outcomeIds": [
+    "G6-MUZ-9"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-09-07-L01",
+      "title": "Kale kapısı ve park",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_MEHTER_OZEL",
+        "E_BANDO_OZEL",
+        "E_ORTAK",
+        "E_GOLGE_ORTAK",
+        "E_GOLGE_AYIRT"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_MEHTER_OZEL": "G06-09-07-L01",
+    "E_BANDO_OZEL": "G06-09-07-L01",
+    "E_ORTAK": "G06-09-07-L01",
+    "E_GOLGE_ORTAK": "G06-09-07-L01",
+    "E_GOLGE_AYIRT": "G06-09-07-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "Topluluk kurma sahnesi ve WebAudio müzik katmanları GA örnek oyunlarında yok; ga init düz iskelesinin kernel, köprü ve stil paketi kullanıldı. Chrome Music Lab yalnız fikir kaynağıdır, dosyası kopyalanmadı."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "LicenseRef-Codex-ImageGen"
+  ]
+}

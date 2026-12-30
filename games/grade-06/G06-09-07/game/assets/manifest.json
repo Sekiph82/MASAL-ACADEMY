@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-26T08:24:31.748Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-26T08:24:31.870Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "player-kos.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "498057c0f1dbf0c30332c642347c0f3e3ed435bdb3c7ed840fb431197bde7995",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-nakkare.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "5632cf9adbba0ee577974b27f874b07978f6e4a7d75c92cf00536651a9eefe2b",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-zurna.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "1b5e82e189949343003fed8cafcca58e4ed579f4f92b7440b3fb23d16bc662c7",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-davul.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "543d2d83736f0d659f79705d45893adbf4960c3858c4cd198b7f034a3a2e718c",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-zil.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "ab2eeb5b7ad0d0bbad675b62f3c68f967c868607354a20c53c69df73fe37f328",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-trompet.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "0b22e3cbc6fe2572778eaa0b419b5e4ab4b4cbb00ca78e5096775bc87de8e698",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-tuba.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "6b26e714557bb7f659ba5d7bf9ee6f9cbd0ff161db0aacfa4de242e3435d1ade",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-trampet.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/players.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "0e173e09246bd12ae855beacc7574d56396df1719c080436a5fbab4c179125b5",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "square.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/square.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "cfe168ec60e68901ea1eddc2295a3c455a10fb7c3516633413a304f9467b166c",
+        "at": "2026-12-31"
+      }
+    }
+  ]
+}

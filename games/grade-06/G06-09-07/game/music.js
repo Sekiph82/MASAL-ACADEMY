@@ -93,15 +93,15 @@
   }
   const VOICE = {
     davul: (t, v) => {
-      if (v === 1) { osc('sine', 150, t, 0.28, env(t, 0.62, 0.28), 58); hiss(t, 0.05, 0.16, 'lowpass', 1200); }
+      if (v === 1) { osc('sine', 150, t, 0.28, env(t, 0.5, 0.28), 58); hiss(t, 0.05, 0.16, 'lowpass', 1200); }
       else { osc('triangle', 260, t, 0.07, env(t, 0.14, 0.07), 180); hiss(t, 0.05, 0.14, 'bandpass', 1800); }
     },
-    kos: (t) => { osc('sine', 82, t, 0.55, env(t, 0.6, 0.55), 48); osc('triangle', 123, t, 0.25, env(t, 0.16, 0.25), 78); },
+    kos: (t) => { osc('sine', 82, t, 0.55, env(t, 0.46, 0.55), 48); osc('triangle', 123, t, 0.25, env(t, 0.16, 0.25), 78); },
     nakkare: (t, v, i) => { const f = i % 2 ? 370 : 294; osc('sine', f, t, 0.11, env(t, 0.22, 0.11), f * 0.72); hiss(t, 0.025, 0.08, 'bandpass', 2200); },
-    zil: (t) => { hiss(t, 0.32, 0.09, 'bandpass', 6500, 0.8); [3150, 4470].forEach((f) => osc('square', f, t, 0.18, env(t, 0.007, 0.18))); },
-    trampet: (t, v) => { hiss(t, v === 1 ? 0.12 : 0.06, v === 1 ? 0.2 : 0.11, 'bandpass', 2600, 0.7); osc('triangle', 196, t, 0.07, env(t, v === 1 ? 0.14 : 0.07, 0.07)); },
-    zurna: (t, f) => wind(t, f, STEP * 1.5, 'sawtooth', 2500, 0.12, true),
-    trompet: (t, f) => wind(t, f, STEP * 1.4, 'sawtooth', 2100, 0.14),
+    zil: (t) => { hiss(t, 0.32, 0.2, 'bandpass', 5200, 0.9); [3150, 4470].forEach((f) => osc('square', f, t, 0.18, env(t, 0.012, 0.18))); },
+    trampet: (t, v) => { hiss(t, v === 1 ? 0.12 : 0.06, v === 1 ? 0.42 : 0.22, 'bandpass', 2400, 0.7); osc('triangle', 196, t, 0.07, env(t, v === 1 ? 0.14 : 0.07, 0.07)); },
+    zurna: (t, f) => wind(t, f, STEP * 1.5, 'sawtooth', 2600, 0.24, true),
+    trompet: (t, f) => wind(t, f, STEP * 1.4, 'sawtooth', 2300, 0.27),
     tuba: (t, f) => { wind(t, f, STEP * 1.5, 'square', 380, 0.16); osc('sine', f, t, STEP * 1.4, env(t, 0.22, STEP * 1.4, 0.02)); },
   };
   const sound = (list, step, t) => { for (const p of list) { const v = at(p, step); if (v) VOICE[p.id](t, v, step); } };

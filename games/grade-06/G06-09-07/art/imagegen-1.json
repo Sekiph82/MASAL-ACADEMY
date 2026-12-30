@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "square.png",
+   "prompt": "Wide landscape background painting, 1536x1024, for a children's game, players aged 11-12: a festive town square at early evening, polished modern animated-film style, warm lantern light against a deep blue-violet sky, crisp readable shapes, gentle wide front view from slightly above. Layout in three parts, same ground level. LEFT third: an open wooden stage in front of an old stone city gate with a large pointed arch, plain deep red cloth hangings without any symbol, the stage floor empty. MIDDLE: a low wide arched stone footbridge over a narrow calm stream, the top of the bridge broad and empty. RIGHT third: an open round bandstand pavilion with white columns and a green copper roof in a small park with trees, its stage floor empty. The whole BOTTOM third of the image is a calm open cobblestone courtyard, evenly lit, low contrast, completely empty. Strings of small warm lanterns across the top. NO people, NO animals, NO musical instruments, no text, no letters, no numbers, no flags, no emblems, no signs, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}
