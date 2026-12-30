@@ -10,9 +10,15 @@ test('kabukta açılır; ilk dokunuş oyun durumunu değiştirir', async ({ page
   const frame = page.frameLocator('iframe.game-frame');
   const first = frame.locator('[data-ga-action]').first();
   await expect(first).toBeVisible({ timeout: 15_000 });
+  // Kabuk bir ad yollar: açılışta ekranda selam durur; ad oyun durumuna (kayda) girmez.
+  const hello = frame.locator('#goal .hello');
+  await expect(hello).toHaveText(/^Merhaba \S.*!$/);
+  const name = (await hello.textContent())!.replace(/^Merhaba |!$/g, '');
   const before = await frame.locator('html').evaluate(() => (window as any).__GA__.state().turn);
   await first.tap();
   await expect.poll(() => frame.locator('html').evaluate(() => (window as any).__GA__.state().turn)).toBeGreaterThan(before);
+  await expect(hello).toHaveCount(0);
+  expect(await frame.locator('html').evaluate(() => JSON.stringify((window as any).__GA__.state()))).not.toContain(name);
 });
 
 test('her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtülmemiş', async ({ page }) => {

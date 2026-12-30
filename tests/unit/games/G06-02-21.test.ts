@@ -41,15 +41,15 @@ describe('fizik', () => {
 });
 
 describe('akış', () => {
-  it('her tohumda doğru yol beş hatırlatma, sekiz iş, üç sınav durumu ve ikinci sokağın üç bölümünü bitirir; atlama yok', () => {
+  it('her tohumda doğru yol beş hatırlatma, sekiz iş, üç sınav durumu ve ikinci sokağın dört bölümünü bitirir; atlama yok', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
       for (const id of R.solve(S)) { expect(R.tags(S, { id }).every((x: string) => x.endsWith(':follow'))).toBe(true); expect(ids(S)).toContain(id); R.apply(S, { id }); }
       expect(R.status(S)).toBe('won');
-      expect(S.records.map((r: any) => r.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E2', 'E3', ...['B', 'C', 'M'].flatMap((p) => [1, 2, 3, 4].map((n) => p + n))]);
+      expect(S.records.map((r: any) => r.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'E1', 'E2', 'E3', ...['B', 'C', 'M', 'D'].flatMap((p) => [1, 2, 3, 4].map((n) => p + n))]);
       expect(S.mastery).toBe(true);
       // Gösterimli ilk iş yardımlı sayılır; öteki her iş doğru yolda temizdir.
-      expect(S.records.filter((r: any) => !r.clean).map((r: any) => r.id)).toEqual(['B1', 'C1', 'M1']);
+      expect(S.records.filter((r: any) => !r.clean).map((r: any) => r.id)).toEqual(['B1', 'C1', 'M1', 'D1']);
     }
   });
   it('aynı tohum aynı görevleri, farklı tohumlar farklı yön ve hedefleri verir', () => {
@@ -212,7 +212,7 @@ describe('Karanlık Şehir (hatırlatma)', () => {
   it('bölüm, sekiz iş ve sınav arasında durak vardır; durakta yalnız devam edilir', () => {
     const S = fresh(3), rests: string[] = [];
     while (!S.done) { if (S.step === 'rest') { rests.push(`${R.task(S).id}`); expect(ids(S)).toEqual(['resume', 'listen']); } act(S, good(S)); }
-    expect(rests).toEqual(['T1', 'E1', 'B1', 'C1', 'M1']);
+    expect(rests).toEqual(['T1', 'E1', 'B1', 'C1', 'M1', 'D1']);
   });
   it('pil artınca parlaklık artar, seri lamba artınca azalır', () => {
     expect(R.glowOf(3, 1)).toBeGreaterThan(R.glowOf(2, 1)); expect(R.glowOf(2, 1)).toBeGreaterThan(R.glowOf(1, 1)); expect(R.glowOf(2, 2)).toBeLessThan(R.glowOf(2, 1));
@@ -222,7 +222,7 @@ describe('Karanlık Şehir (hatırlatma)', () => {
     expect(S.records.filter((r: any) => r.id[0] === 'K')).toHaveLength(5);
     const L = fresh(2), done: any[] = [];
     while (!L.done) done.push(...act(L, good(L)).filter((e: any) => e.type === 'level_completed').map((e: any) => e.payload));
-    expect(done.map((e) => [e.levelId.slice(-3), e.tasksTotal])).toEqual([['L01', 11], ['L02', 4], ['L03', 4], ['L04', 4]]);
+    expect(done.map((e) => [e.levelId.slice(-3), e.tasksTotal])).toEqual([['L01', 11], ['L02', 4], ['L03', 4], ['L04', 4], ['L05', 4]]);
   });
 });
 
@@ -291,19 +291,25 @@ describe('metin ve varlık', () => {
 });
 
 describe('ikinci sokak: bölüm içi tekrar', () => {
-  const L = ['B', 'C', 'M'];
+  const L = ['B', 'C', 'M', 'D'];
   const wrong = (S: any) => { // yanlış bir seçim kur ve şalteri indir
     const q = R.task(S);
     if (q.kind === 'hid') { act(S, 'try-' + q.rack.findIndex((w: any) => ['m', 't', 'len'].every((k) => w[k] === q.box[k]))); act(S, 'ans-' + q.answers.findIndex((v: any) => v !== q.value)); }
     if (q.kind === 'seg') { act(S, 'seg-' + ((q.bad + 1) % 4)); act(S, 'part-0'); }
     if (q.kind === 'knob') { act(S, 'post-a'); act(S, 'post-b'); act(S, 'coil-0'); }
+    if (q.kind === 'log') {
+      if (q.mode === 'gap') act(S, 'ans-' + q.answers.findIndex((v: any) => v !== q.answer));
+      if (q.mode === 'err') act(S, 'row-' + ((q.bad + 1) % 4));
+      // Kendi içinde adil olmayan ikili: ilk kayıtla ondan iki özellikte ayrılan.
+      if (q.mode === 'pair') { const pair = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].filter((j) => j > i).map((j) => [i, j])).find(([i, j]) => R.only(q.rows, [i, j]).length > 1)!; for (const i of pair) act(S, 'row-' + i); }
+    }
     const a = attempt(S); expect(a.correct).toBe(false); act(S, 'fix'); return a;
   };
   it('her bölüm en az dört iş: gösterimli, hatırlatmalı, sonra yardımsız; ilk işte durum değişir', () => {
     for (const seed of SEEDS) for (const level of R.EXTRA) {
       const jobs = fresh(seed).tasks.filter((q: any) => q.lid === level.id);
       expect(jobs.map((q: any) => q.help)).toEqual([2, 1, 0, 0]);
-      expect(new Set(jobs.slice(0, 3).map((q: any) => q.hide ?? q.fault ?? q.range)).size).toBe(3);
+      expect(new Set(jobs.slice(0, 3).map((q: any) => q.hide ?? q.fault ?? q.range ?? q.mode)).size).toBe(3);
     }
   });
   it('yardımsız doğru çözüm yoksa aynı bölümde yeni durum gelir; iki kez takılınca bir hatırlatmalı iş, sonra yine yardımsız', () => {
@@ -418,13 +424,64 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
     expect(ids(S)).not.toContain('probe');
     expect(S.cfg.probed).toEqual(['s0', 'p1']);
   });
+  it('yanlış seçimden sonra deney lambasının bir hakkı geri gelir', () => {
+    const S = to(3, 'C1'); if (S.step === 'rest') act(S, 'resume');
+    const q = R.task(S);
+    act(S, 'seg-0'); act(S, 'probe'); act(S, 'seg-1'); act(S, 'probe');
+    act(S, 'seg-' + ((q.bad + 1) % 4)); act(S, 'part-0'); expect(attempt(S).correct).toBe(false); act(S, 'fix');
+    act(S, 'seg-' + q.bad); expect(ids(S).includes('probe')).toBe(!S.cfg.probed.includes('s' + q.bad));
+    expect(S.cfg.extra).toBe(1);
+  });
+  it('ölçüm defteri: tek adil ikili, ölçülmemiş telin yeri ve sıraya uymayan tek kayıt, oyundan bağımsız hesapla', () => {
+    const rho: any = { bakir: 1, demir: 3, nikel: 9 }, area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
+    const r = (w: any) => rho[w.m] * w.len / area[w.t];
+    const seen: Record<string, Set<string>> = { pair: new Set(), gap: new Set(), err: new Set() };
+    for (const seed of SEEDS) for (const k of ['D1', 'D2', 'D3', 'D4']) {
+      const base = to(seed, k); if (base.step === 'rest') act(base, 'resume');
+      const q = R.task(base), where = `${seed} ${k} ${q.mode}`;
+      const run = (moves: string[]) => { const S = JSON.parse(JSON.stringify(base)); for (const m of moves) act(S, m); return attempt(S); };
+      if (q.mode === 'pair') {
+        let right = 0;
+        for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+          const diff = ['m', 't', 'len'].filter((p) => q.rows[i][p] !== q.rows[j][p]), a = run(['row-' + i, 'row-' + j]);
+          expect(a.correct, where).toBe(diff.length === 1 && diff[0] === q.ask);
+          if (a.correct) { right++; expect(q.rows[i].light, where).not.toBe(q.rows[j].light); seen.pair.add(`${i}${j}`); }
+        }
+        expect(right, where).toBe(1);
+      } else if (q.mode === 'gap') {
+        const last = q.rows[3 - 1], others = q.rows.slice(0, 2).map(r);
+        const want = r(last) < Math.min(...others) ? 'over' : r(last) > Math.max(...others) ? 'under' : 'between';
+        q.answers.forEach((v: string, i: number) => expect(run(['ans-' + i]).correct, where).toBe(v === want));
+        seen.gap.add(want);
+      } else {
+        const sorted = [...q.rows].sort((a: any, b: any) => r(a) - r(b)).map((w: any) => w.light);
+        const falls = (l: number[]) => l.every((x, i) => i === 0 || x < l[i - 1]);
+        const culprits = sorted.map((_, i) => i).filter((i) => falls(sorted.filter((__, j) => j !== i)));
+        expect(falls(sorted), where).toBe(false);
+        expect(culprits, where).toHaveLength(1);
+        const bad = q.rows.findIndex((w: any) => w.light === sorted[culprits[0]]);
+        q.rows.forEach((_: any, i: number) => expect(run(['row-' + i]).correct, where).toBe(i === bad));
+        seen.err.add(String(culprits[0]));
+      }
+    }
+    expect([seen.pair.size, seen.gap.size, seen.err.size]).toEqual([6, 3, 4]);
+  });
+  it('önceki sürümün (v4) kaydına ölçüm defteri eklenir; biten oyun ondan açılır', () => {
+    const S = fresh(5); while (R.task(S).id !== 'C2') act(S, good(S));
+    const old = { ...JSON.parse(JSON.stringify(S)), v: 4, tasks: S.tasks.filter((q: any) => q.kind !== 'log') };
+    const a = R.migrate(old);
+    expect([a.v, R.task(a).id, a.tasks.filter((q: any) => q.kind === 'log').length]).toEqual([5, 'C2', 4]);
+    const done = { ...old, done: true, step: 'done', ti: old.tasks.length - 1 };
+    const b = R.migrate(done);
+    expect([b.done, b.step, R.task(b).id]).toEqual([false, 'rest', 'D1']);
+  });
   it('görünüşe göre alışkanlık suçluyu üçte birden fazla bulamaz (en uzun, en ince, nikel olan, en küçük lamba değil ilk kart)', () => {
     const area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
     const habits: Record<string, (w: any) => number> = { uzun: (w) => w.len, ince: (w) => -area[w.t], nikel: (w) => +(w.m === 'nikel'), kalin: (w) => area[w.t], kisa: (w) => -w.len };
     const jobs = SEEDS.flatMap((s) => fresh(s).tasks.filter((q: any) => q.kind === 'seg'));
     for (const [name, score] of Object.entries(habits)) {
       const rate = jobs.reduce((sum: number, q: any) => { const top = Math.max(...q.segs.map(score)), pick = q.segs.filter((w: any) => score(w) === top); return sum + (pick.includes(q.segs[q.bad]) ? 1 / pick.length : 0); }, 0) / jobs.length;
-      expect(rate, name).toBeLessThanOrEqual(0.5);
+      expect(rate, name).toBeLessThanOrEqual(0.3);
     }
   });
   it('reostada yalnız bir uç, sürgü ve doğru sargı birlikte işe yarar', () => {
@@ -444,7 +501,7 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
     old.tasks = old.tasks.map((q: any) => (q.kind === 'seg' ? { id: q.id, lid: q.lid, n: q.n, help: q.help, solo: q.solo, rule: q.rule, kind: 'seg', scene: q.scene, fault: 'len', bad: 0, segs: [], rack: [] } : q));
     old.cfg.tried = [];
     const a = R.migrate(old);
-    expect([a.v, a.ti, R.task(a).id, R.task(a).help, R.task(a).set, a.step]).toEqual([4, S.ti, 'C2', 1, 2, 'build']);
+    expect([a.v, a.ti, R.task(a).id, R.task(a).help, R.task(a).set, a.step]).toEqual([5, S.ti, 'C2', 1, 2, 'build']);
     expect(a.cfg.probed).toEqual([]);
     while (R.task(a).id === 'C2') act(a, good(a));
   });
@@ -452,7 +509,7 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
     const S = fresh(4); while (R.task(S).id !== 'T3') act(S, good(S));
     const old = { ...JSON.parse(JSON.stringify(S)), v: 2, tasks: S.tasks.filter((q: any) => !q.lid) };
     const a = R.migrate(old);
-    expect([a.v, a.ti, R.task(a).id, a.tasks.length]).toEqual([4, S.ti, 'T3', 28]);
+    expect([a.v, a.ti, R.task(a).id, a.tasks.length]).toEqual([5, S.ti, 'T3', 32]);
     const done = { ...old, done: true, step: 'done', ti: old.tasks.length - 1 };
     const b = R.migrate(done);
     expect([b.done, b.step, R.task(b).id]).toEqual([false, 'rest', 'B1']);

@@ -77,6 +77,19 @@
         "E_TERS",
         "E_ARALIK"
       ]
+    },
+    {
+      "levelId": "G06-02-21-L05",
+      "title": "Ölçüm defteri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-31"
+      ],
+      "errorCodes": [
+        "E_ADIL",
+        "E_SIRA",
+        "E_KAYIT"
+      ]
     }
   ],
   "errorToLevel": {
@@ -103,7 +116,10 @@
     "E_PARCA": "G06-02-21-L03",
     "E_SLIDE": "G06-02-21-L04",
     "E_TERS": "G06-02-21-L04",
-    "E_ARALIK": "G06-02-21-L04"
+    "E_ARALIK": "G06-02-21-L04",
+    "E_ADIL": "G06-02-21-L05",
+    "E_SIRA": "G06-02-21-L05",
+    "E_KAYIT": "G06-02-21-L05"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

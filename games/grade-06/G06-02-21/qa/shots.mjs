@@ -1,4 +1,4 @@
-// Gerçek dokunuş ve sürüklemeyle oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum] [boyut] [K|T|E|B|C|M]  (sira.sh browser ile)
+// Gerçek dokunuş ve sürüklemeyle oynar, ekran alır ve düzeni ölçer. node qa/shots.mjs [tohum] [boyut] [K|T|E|B|C|M|D]  (sira.sh browser ile)
 // Üçüncü değer verilirse yalnız o oturum oynanır (K bölüm, T sekiz iş, E sınav, B kapalı kutu, C loş cadde, M müzik büfesi): her koşu iki dakikanın altında kalır.
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -73,7 +73,7 @@ try {
     }, part);
     while (!(await st()).done && n++ < 40) {
       const s = await st();
-      if (part && 'BCM'.includes(part) && s.id[0] !== part) break;
+      if (part && 'BCMD'.includes(part) && s.id[0] !== part) break;
       if (s.step === 'rest') {
         await check(`durak-${s.id}`); await shot(`durak-${s.id}`);
         if (part && s.id[0] !== part) break;
@@ -95,12 +95,18 @@ try {
         });
       }
       // İkinci sokak: ilk iki işte bilerek yanlış, sonra doğrusu; bir kez de parmakla sürükleyerek.
-      if (['hid', 'seg', 'knob'].includes(s.kind)) {
+      if (['hid', 'seg', 'knob', 'log'].includes(s.kind)) {
         if (s.id.endsWith('1') || s.id.endsWith('2')) {
           const wrong = await page.evaluate(() => {
             const S = window.__GA__.state(), q = S.tasks[S.ti];
             if (q.kind === 'seg') return ['seg-' + ((q.bad + 1) % 4), 'part-0'];
             if (q.kind === 'knob') return ['post-a', 'post-b', 'coil-0'];
+            if (q.kind === 'log') {
+              if (q.mode === 'gap') return ['ans-' + q.answers.findIndex((v) => v !== q.answer)];
+              if (q.mode === 'err') return ['row-' + ((q.bad + 1) % 4)];
+              const R = window.GAME_RULES, pairs = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].filter((j) => j > i).map((j) => [i, j]));
+              return pairs.find((p) => R.only(q.rows, p).length > 1).map((i) => 'row-' + i);
+            }
             const at = q.rack.findIndex((w) => ['m', 't', 'len'].every((k) => w[k] === q.box[k]));
             const other = q.rack.findIndex((w, i) => i !== at && ['m', 't', 'len'].every((k) => k === q.hide || w[k] === q.box[k]));
             return ['try-' + other, 'ans-' + q.answers.indexOf(q.rack[other][q.hide])];
@@ -110,7 +116,7 @@ try {
             const bad = await page.evaluate(() => { const S = window.__GA__.state(); return S.tasks[S.ti].bad; });
             for (const id of [`seg-${bad}`, 'probe', wrong[0], 'probe']) await tap(id);
           }
-          if (s.kind !== 'knob') {
+          if (s.kind !== 'knob' && s.kind !== 'log') {
             const from = await page.locator(`[data-ga-action="${s.kind === 'hid' ? wrong[0] : wrong[1]}"]`).boundingBox();
             if (s.kind === 'seg') await tap(wrong[0]);
             const to = await page.locator(s.kind === 'hid' ? '#bench .next-slot' : `[data-ga-action="${wrong[0]}"]`).boundingBox();
@@ -230,7 +236,7 @@ try {
       await check(`${k} doğru`); await shot(`${k}-3-dogru`);
       await tap('next');
     }
-    if (part && part !== 'M') { assert.deepEqual(errors, []); console.log(name, part, 'tamam'); await ctx.close(); continue; }
+    if (part && part !== 'D') { assert.deepEqual(errors, []); console.log(name, part, 'tamam'); await ctx.close(); continue; }
     await page.waitForTimeout(5200); await check('son'); await shot('son');
     assert.equal((await st()).done, true);
     assert.ok((await page.evaluate(() => window.__sounds)) > silentBefore, 'ses açıkken bip yok');

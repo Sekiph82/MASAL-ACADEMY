@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const load = (src) => { const win = {}; new Function('window', src)(win); return win.GAME_RULES; };
 const now = load(readFileSync(join(import.meta.dirname, '../game/rules.js'), 'utf8'));
 const keys = JSON.parse(readFileSync(join(import.meta.dirname, '../game/i18n/tr.json'), 'utf8'));
-const COMMITS = ['48ba877', 'd9f97f8', 'ee455b4', 'da866d4', 'eff9ab8', '0744e75', '74a8a4d', '9cc3bbe', 'd4461f0'];
+const COMMITS = ['48ba877', 'd9f97f8', 'ee455b4', 'da866d4', 'eff9ab8', '0744e75', '74a8a4d', '9cc3bbe', 'd4461f0', 'ace9f06'];
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
 for (const commit of COMMITS) {
@@ -29,7 +29,7 @@ for (const commit of COMMITS) {
     for (const snap of states) {
       saves++;
       const m = now.migrate(copy(snap));
-      assert.ok(m && m.v === 4, `${commit} ${seed}: kayıt açılmadı`);
+      assert.ok(m && m.v === 5, `${commit} ${seed}: kayıt açılmadı`);
       const fromStart = m.records.length === 0 && m.ti === 0;
       fromStart ? restarted++ : resumed++;
       // Görev tanımları bugünkü biçimde: reostanın ikinci örneği dahil hiçbir sayı eksik değil.
@@ -38,7 +38,7 @@ for (const commit of COMMITS) {
       if (m.ti > 0 || m.done) assert.ok(m.done || m.tasks[0].id === 'K1', `${commit} ${seed}: bölümsüz kayıt`);
       if (!m.done) assert.ok(Object.keys(keys).some((k) => k.startsWith((now.task(m).lid ? now.task(m).kind : now.task(m).id) + '.') || now.task(m).kind === 'exam'), `${commit} ${seed}: metinsiz iş`);
       // Canlı sürümde biten oyun yeni bölümlerden açılır; yarım oyunda yeni bölümler sona eklenir.
-      assert.ok(m.tasks.filter((q) => q.lid).length >= 12 && m.tasks.every((q) => q.kind !== 'seg' || q.set === 2), `${commit} ${seed}: yeni bölümler yok`);
+      assert.ok(m.tasks.filter((q) => q.lid).length >= 16 && m.tasks.every((q) => q.kind !== 'seg' || q.set === 2), `${commit} ${seed}: yeni bölümler yok`);
       for (const id of now.solve(m)) now.apply(m, { id });
       assert.equal(m.done, true, `${commit} ${seed}: bitmiyor`);
       assert.ok(m.records.filter((r) => r.id[0] === 'K').length >= 5 || snap.done, `${commit} ${seed}: beş hatırlatma işi oynanmadı`);

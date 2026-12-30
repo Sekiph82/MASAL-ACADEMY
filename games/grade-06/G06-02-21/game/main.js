@@ -73,7 +73,7 @@
   const bedroomMood = (len) => (len <= 2 ? ['babyCry', 'momDazzled'] : len < R.NIGHT[0] ? ['babyFussy', 'momDazzled'] : len <= R.NIGHT[1] ? ['babyDrowsy', 'momCalm'] : ['babyDrowsy', 'momSquint']);
 
   const copyKey = (q, part) => {
-    if (q.lid) return `${q.kind}.${part}`;
+    if (q.lid) return `${q.kind}.${part}${q.mode && part !== 'name' ? `.${q.mode}` : ''}`;
     const v = q.id === 'T2' || q.id === 'T4' || q.id === 'T6' ? q.goal : q.id === 'T5' && part === 'goal' ? q.move : q.id === 'T8' && part === 'goal' ? q.dir : null;
     return v ? `${q.id}.${part}.${v}` : `${q.id}.${part}`;
   };
@@ -124,6 +124,7 @@
   // tel değiştirilirken açılır. İlk işte kıskaç çalışan devrede kaydırılır: ışık anında değişir.
   // Sürgü parmaktayken şalter açıktır: lamba, boyalı sargı ve noktalar birlikte söner, bırakınca şalterle görülür.
   let holding = false;
+  let childName = '', acted = false;
   function sceneLight(S, q) {
     if (holding) return { on: false, b: 0 };
     // İkinci sokak: kutudaki ve direkteki tel zaten devrededir; büfede devre "Dene" ile kapanır.
@@ -690,8 +691,10 @@
     $('progress').classList.toggle('long', street.length > 12);
     $('progress').setAttribute('aria-label', t(q.lid ? 'ui.windows.street' : 'ui.windows', { n: lit, total: street.length }));
     $('goal').textContent = goalText(S, q);
+    // Açılışta selam: ad yalnız ekranda durur (kayda, olaylara ve sesli okumaya girmez).
+    if (!acted) $('goal').prepend(h('strong', { class: 'hello' }, hello('ui.hello')));
     const fb = $('feedback');
-    const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(q.lid ? `${q.kind}.${q.help === 2 ? 'show' : 'hint'}` : `${q.id}.hint`) : q.lid && q.help === 1 ? t(`${q.kind}.remind`) : '';
+    const msg = res ? feedbackText(q, res, S.cfg) : S.hint ? t(q.lid ? copyKey(q, q.help === 2 ? 'show' : 'hint') : `${q.id}.hint`) : q.lid && q.help === 1 ? t(copyKey(q, 'remind')) : '';
     fb.textContent = msg; fb.className = res ? (res.ok ? 'good' : 'bad') : 'tip'; fb.hidden = !msg;
     if (res) fb.setAttribute('data-ga-confirmed', 'switch'); else fb.removeAttribute('data-ga-confirmed');
     $('hint').hidden = S.step !== 'build' || !!S.hint || !!q.solo;
@@ -701,7 +704,7 @@
     const panel = q.lid ? lab.board(S, q) : q.kind === 'dark' ? darkBoard(S, q) : q.kind === 'exam' ? examBoard(S, q) : trio ? fairBoard(S, q) : q.kind === 'end' || q.kind === 'rheo' ? rheostat(S, q)
       : q.kind === 'spool' ? h('div', { class: 'two' }, wireBoard(S, q), spoolRack(S, q)) : wireBoard(S, q);
     rest(S, q);
-    $('bench').replaceChildren(...(S.step === 'done' || S.step === 'rest' ? [] : [trio || q.kind === 'dark' ? null : battery(), panel, side(S, q)].filter(Boolean)));
+    $('bench').replaceChildren(...(S.step === 'done' || S.step === 'rest' ? [] : [trio || q.kind === 'dark' || q.kind === 'log' ? null : battery(), panel, side(S, q)].filter(Boolean)));
     notebook(S);
     wires();
     const end = $('end');
@@ -716,7 +719,7 @@
         return h('li', { class: again.length ? 'again' : 'self' }, h('span', {}, t('ui.learn.' + key)), h('em', {}, again.length ? t('ui.retry', { jobs: again.join(', ') }) : t('ui.self')));
       });
       end.replaceChildren(h('div', { class: 'street' },
-        h('h2', {}, S.records.filter((r) => r.id[0] !== 'K' && !shown(r)).every((r) => r.clean) ? t('ui.allClean') : t('ui.done')),
+        h('h2', {}, `${hello('ui.bye')} ${S.records.filter((r) => r.id[0] !== 'K' && !shown(r)).every((r) => r.clean) ? t('ui.allClean') : t('ui.done')}`),
         h('ul', { class: 'houses' }, S.tasks.filter((x) => x.kind !== 'dark').slice(0, 8).map((x, i) => house(S, x, i))),
         h('p', { class: `mastery ${mastery}` }, t('ui.mastery.' + mastery)),
         h('div', { class: 'below' }, h('h3', {}, t('ui.learned')), h('ul', {}, rows, h('li', { class: 'self' }, h('span', {}, t('ui.learn.street')), h('em', {}, t('ui.solved')))),
@@ -733,13 +736,21 @@
   const keep = !bridge.embedded && !params.has('seed');
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
   const load = (snap) => { try { const s = R.migrate(snap); if (s) K.api.restore(s); } catch { /* bozuk kayıt: baştan */ } };
-  bridge.on('init', (p) => { muted = !!p.muted; syncMute(); load(p.savedSnapshot); });
+  // Kabuk yalnız adı yollar (soyad yok); profil yoksa selam adsız okunur. Ad saklanmaz.
+  const hello = (key) => (childName ? t(`${key}.name`, { name: childName }) : t(key));
+  bridge.on('init', (p) => {
+    muted = !!p.muted; syncMute();
+    childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    load(p.savedSnapshot);
+    render();
+  });
   bridge.on('set_muted', (p) => { muted = !!p.muted; if (muted) window.speechSynthesis?.cancel(); syncMute(); });
   bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 
   function onStep(a) {
     const S = K.S;
-    if (a.id === 'listen') { speak(`${$('goal').textContent} ${$('feedback').textContent}`); return; }
+    if (a.id === 'listen') { speak(`${[...$('goal').childNodes].filter((n) => n.nodeName !== 'STRONG').map((n) => n.textContent).join('')} ${$('feedback').textContent}`); return; }
+    acted = true;
     if (a.id === 'switch') { S.res.ok ? tone([523, 659, 784], 0.13) : tone([220, 165], 0.2, 'triangle'); }
     else if (a.id !== 'hint') tone([420], 0.06, 'triangle');
     if (a.id === 'next' && K.S.step === 'done') tone([523, 587, 659, 784, 880, 988, 1047], 0.3);

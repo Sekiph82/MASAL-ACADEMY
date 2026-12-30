@@ -10,6 +10,7 @@
     { id: 'G06-02-21-L02', kind: 'hid', prefix: 'B', errors: ['E_KANIT', 'E_GIZLI'] },
     { id: 'G06-02-21-L03', kind: 'seg', prefix: 'C', errors: ['E_YER', 'E_PARCA'] },
     { id: 'G06-02-21-L04', kind: 'knob', prefix: 'M', errors: ['E_SLIDE', 'E_TERS', 'E_ARALIK'] },
+    { id: 'G06-02-21-L05', kind: 'log', prefix: 'D', errors: ['E_ADIL', 'E_SIRA', 'E_KAYIT'] },
   ];
   const LEVELS = [{ id: LID, phase: 'guided' }, ...EXTRA.map((l) => ({ id: l.id, phase: 'guided' }))];
   // Oyun modeli: oranların sırası gerçektir (bakır < demir < nikel-krom); büyüklükleri, farklar ekranda görülsün diye sıkıştırıldı.
@@ -57,16 +58,16 @@
   const wire = (m, t, len) => ({ m, t, len });
   const CHAINS = {
     len: [
-      [wire('nikel', 'kalin', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2), wire('bakir', 'ince', 4)],
+      [wire('demir', 'ince', 8), wire('bakir', 'kalin', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2)],
       [wire('demir', 'ince', 8), wire('nikel', 'ckalin', 2), wire('bakir', 'cok', 2), wire('demir', 'ckalin', 6)],
     ],
     t: [
       [wire('demir', 'cok', 6), wire('bakir', 'ince', 4), wire('nikel', 'ckalin', 2), wire('bakir', 'kalin', 8)],
-      [wire('nikel', 'cok', 2), wire('bakir', 'ince', 8), wire('nikel', 'ckalin', 2), wire('bakir', 'kalin', 6)],
+      [wire('demir', 'cok', 4), wire('bakir', 'kalin', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2)],
     ],
     m: [
       [wire('nikel', 'ince', 4), wire('bakir', 'cok', 2), wire('bakir', 'kalin', 6), wire('nikel', 'ckalin', 2)],
-      [wire('nikel', 'ince', 6), wire('bakir', 'ince', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2)],
+      [wire('nikel', 'kalin', 4), wire('bakir', 'kalin', 8), wire('bakir', 'cok', 2), wire('nikel', 'ckalin', 2)],
     ],
   };
   // Yedekler boşlukla aynı boydadır; ilki sağlam direk kadar parlatan tel, ötekiler akımı fazla zorlayan teller.
@@ -87,7 +88,42 @@
     const [device, dir, range] = KNOBS[(mix(v, 60, KNOBS.length) + n) % KNOBS.length];
     return { kind: 'knob', scene: 'kiosk', device, dir, range, coils: shuffled(COILS, v, 61 + n), posts: ['a', 'c', 'b'] };
   }
-  const JOB = { hid: hidJob, seg: segJob, knob: knobJob };
+  // Ölçüm defteri: devre kurulmaz, ölçülmüş kayıtlar okunur. Üç ayrı düşünme: adil iki kaydı seçme, ölçülmemiş telin
+  // ışığını kestirme, sıraya uymayan yanlış kaydı bulma. Işık sayısı lambanın ölçülen parlaklığıdır.
+  const light = (w) => Math.round(bright(resistance(w.m, w.t, w.len)) * 100);
+  // Özellik değerleri az dirençliden çok dirençliye sıralıdır.
+  const SWEEP = { m: ['bakir', 'demir', 'nikel'], t: ['ckalin', 'kalin', 'ince', 'cok'], len: [2, 4, 6, 8] };
+  const GAP_BASE = { len: [{ m: 'nikel', t: 'ince' }, { m: 'demir', t: 'ince' }], t: [{ m: 'nikel', len: 4 }, { m: 'demir', len: 6 }], m: [{ t: 'ince', len: 4 }, { t: 'ince', len: 6 }] };
+  const ERR_BASE = { len: [{ m: 'nikel', t: 'ince' }, { m: 'demir', t: 'cok' }, { m: 'nikel', t: 'kalin' }], t: [{ m: 'nikel', len: 4 }, { m: 'demir', len: 6 }] };
+  function logJob(v, n) {
+    const mode = ['pair', 'gap', 'err'][(mix(v, 70, 3) + n) % 3], turn = Math.floor(n / 3), job = { kind: 'log', scene: 'shop', mode };
+    const pick = (salt, list) => list[(mix(v, salt, list.length) + turn) % list.length];
+    const row = (w) => ({ ...w, light: light(w) });
+    if (mode === 'pair') {
+      const ask = pick(71, ['m', 't', 'len']), [p, o] = ['m', 't', 'len'].filter((k) => k !== ask);
+      const vals = { m: SWEEP.m, t: ['kalin', 'ince', 'cok'], len: [2, 4, 6] };
+      const x = { m: vals.m[mix(v, 72 + n, 3)], t: vals.t[mix(v, 73 + n, 3)], len: vals.len[mix(v, 74 + n, 3)] };
+      const other = (w, k, salt) => { const list = vals[k].filter((a) => a !== w[k]); return { ...w, [k]: list[mix(v, salt + n, list.length)] }; };
+      const y = other(x, ask, 75), rows = [x, y, other(y, p, 76), other(x, o, 77)];
+      return { ...job, ask, rows: shuffled(rows, v, 78 + n).map(row) };
+    }
+    if (mode === 'gap') {
+      // Cevabın yeri (ikisinden parlak, arada, ikisinden loş) üçte bir sıklıkla değişir.
+      const ask = pick(80, ['m', 't', 'len']), base = pick(81, GAP_BASE[ask]), values = SWEEP[ask].filter((a) => a !== 'ckalin').slice(0, 3);
+      const at = (mix(v, 82, 3) + turn + mix(v, 83 + n, 3)) % 3, all = values.map((a) => ({ ...base, [ask]: a }));
+      const known = all.filter((_, i) => i !== at);
+      return { ...job, ask, answers: ['over', 'between', 'under'], answer: ['over', 'between', 'under'][at], rows: [...shuffled(known, v, 84 + n), all[at]].map(row) };
+    }
+    const ask = pick(85, ['len', 't']), base = pick(86, ERR_BASE[ask]);
+    const sorted = SWEEP[ask].map((a) => row({ ...base, [ask]: a })), at = (mix(v, 87, 4) + turn + mix(v, 88 + n, 4)) % 4;
+    const l = sorted.map((w) => w.light), half = (a, b) => Math.round((a + b) / 2);
+    // Yanlış sayı iki basamak öteye düşer: sırayı bozan tek kayıt odur.
+    const wrong = [half(l[2], l[3]), Math.max(1, l[3] - 6), Math.min(99, l[0] + 8), half(l[0], l[1])][at];
+    const rows = shuffled(sorted.map((w, i) => (i === at ? { ...w, light: wrong, truth: w.light } : w)), v, 89 + n);
+    return { ...job, ask, rows, bad: rows.findIndex((w) => w.truth !== undefined) };
+  }
+  const only = (rows, picked) => (picked.length === 2 ? ['m', 't', 'len'].filter((k) => rows[picked[0]][k] !== rows[picked[1]][k]) : []);
+  const JOB = { hid: hidJob, seg: segJob, knob: knobJob, log: logJob };
   function extraJob(v, level, n, help = Math.max(0, 2 - n)) {
     return { ...JOB[level.kind](v, n), id: level.prefix + (n + 1), lid: level.id, n, help, solo: help === 0, rule: 'K6' };
   }
@@ -217,11 +253,11 @@
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LID, ...payload } });
 
   function freshCfg(q) {
-    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, spot: null, second: false, tried: [], probed: [], last: null, answer: null, seg: null, part: null, posts: [], coil: null, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
+    return { len: q.kind === 'len' ? q.start : q.len || null, spool: q.kind === 'spool' ? q.start : null, slots: [], end: q.kind === 'rheo' ? q.end : null, pos: q.kind === 'rheo' ? q.start : null, guess: null, spot: null, second: false, tried: [], probed: [], last: null, answer: null, rows: [], extra: 0, seg: null, part: null, posts: [], coil: null, pick: q.kind === 'exam' ? { m: null, t: null, len: null, ...(q.fixed ? { [q.fixed.prop]: q.fixed.value } : {}) } : null, dirty: false };
   }
   function begin(s) { const q = task(s); s.cfg = freshCfg(q); s.step = 'build'; s.res = null; s.tries = 0; s.fails = 0; s.hint = q.help === 2 ? 1 : 0; }
   function init(seed) {
-    const s = { v: 4, seed: seed || 1, tasks: [...makeTasks(seed || 1), ...extraTasks((seed || 1) >>> 0)], ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
+    const s = { v: 5, seed: seed || 1, tasks: [...makeTasks(seed || 1), ...extraTasks((seed || 1) >>> 0)], ti: 0, records: [], notes: [], events: [], miss: [], mastery: null, done: false };
     begin(s);
     event(s, 'level_started', { phase: LEVELS[0].phase });
     return s;
@@ -234,8 +270,10 @@
   // Açılış bölümünden önceki kayıtlar baştan başlar: bölümü her çocuk oynar (sahibin kuralı).
   function migrate(snap) {
     if (!snap || !Array.isArray(snap.tasks) || !snap.tasks[snap.ti] || !snap.cfg) return null;
-    if (snap.v === 4) return snap;
-    if (snap.v === 3) return renew(snap);
+    if (snap.v === 5) return snap;
+    // v4'te ölçüm defteri yoktu: işleri sona eklenir.
+    if (snap.v === 4) return grow(snap, ['log']);
+    if (snap.v === 3) return grow(renew(snap), ['log']);
     if (snap.v === 2) return grow(snap);
     if (snap.v !== 1) return null;
     const seed = snap.seed || 1, restart = () => ({ ...snap, ...init(seed) });
@@ -265,11 +303,11 @@
     return s;
   }
   // Yeni bölümler eski kayda sona eklenir: yarım iş olduğu yerde sürer; biten oyun yeni bölümlerden açılır.
-  function grow(snap) {
+  function grow(snap, kinds) {
     const s = JSON.parse(JSON.stringify(snap));
-    s.v = 4; s.events = [];
+    s.v = 5; s.events = [];
     const added = s.tasks.length;
-    s.tasks.push(...extraTasks((s.seed || 1) >>> 0));
+    s.tasks.push(...extraTasks((s.seed || 1) >>> 0).filter((q) => !kinds || kinds.includes(q.kind)));
     if (s.done) { s.done = false; s.ti = added; begin(s); s.step = 'rest'; }
     return s;
   }
@@ -311,6 +349,10 @@
       const left = possible(q, c.tried), proof = left.length === 1 && left[0] === q.value;
       const right = c.answer === q.value, ok = right && proof;
       return { ok, err: ok ? null : right ? 'E_KANIT' : 'E_GIZLI', right, proof, b };
+    }
+    if (q.kind === 'log') {
+      const ok = q.mode === 'pair' ? only(q.rows, c.rows).join() === q.ask : q.mode === 'gap' ? c.answer === q.answer : c.rows[0] === q.bad;
+      return { ok, err: ok ? null : { pair: 'E_ADIL', gap: 'E_SIRA', err: 'E_KAYIT' }[q.mode], b: 0 };
     }
     if (q.kind === 'seg') {
       const rOf = (w) => resistance(w.m, w.t, w.len), sum = (list) => list.reduce((a, w) => a + rOf(w), 0);
@@ -386,6 +428,7 @@
     if (q.kind === 'dark') return s.cfg.spot !== null;
     if (q.kind === 'hid') return s.cfg.answer !== null && s.cfg.tried.length > 0;
     if (q.kind === 'seg') return s.cfg.seg !== null && s.cfg.part !== null;
+    if (q.kind === 'log') return q.mode === 'gap' ? s.cfg.answer !== null : s.cfg.rows.length === (q.mode === 'pair' ? 2 : 1);
     if (q.kind === 'knob') return s.cfg.posts.length === 2 && s.cfg.coil !== null;
     if (q.kind === 'exam') return Object.values(s.cfg.pick).every((x) => x !== null);
     if (q.kind === 'end') return !!s.cfg.end && s.cfg.pos !== null;
@@ -405,7 +448,11 @@
       if (q.kind === 'rheo') for (let n = 0; n <= COIL; n++) ids.push('pos-' + n);
       if (q.kind === 'dark') (q.id === 'K5' ? q.rack : SPOTS).forEach((x) => ids.push('spot-' + x));
       if (q.kind === 'hid') { q.rack.forEach((_, i) => ids.push('try-' + i)); if (s.cfg.tried.length) q.answers.forEach((_, i) => ids.push('ans-' + i)); }
-      if (q.kind === 'seg') { q.segs.forEach((_, i) => ids.push('seg-' + i)); q.rack.forEach((_, i) => ids.push('part-' + i)); if (s.cfg.last && !s.cfg.probed.includes(s.cfg.last) && s.cfg.probed.length < PROBES) ids.push('probe'); }
+      if (q.kind === 'seg') { q.segs.forEach((_, i) => ids.push('seg-' + i)); q.rack.forEach((_, i) => ids.push('part-' + i)); if (s.cfg.last && !s.cfg.probed.includes(s.cfg.last) && s.cfg.probed.length < PROBES + (s.cfg.extra || 0)) ids.push('probe'); }
+      if (q.kind === 'log') {
+        if (q.mode === 'gap') q.answers.forEach((_, i) => ids.push('ans-' + i));
+        else q.rows.forEach((_, i) => { if (q.mode === 'err' || s.cfg.rows.length < 2 || s.cfg.rows.includes(i)) ids.push('row-' + i); });
+      }
       if (q.kind === 'knob') { q.posts.forEach((p) => { if (s.cfg.posts.length < 2 || s.cfg.posts.includes(p)) ids.push('post-' + p); }); q.coils.forEach((_, i) => ids.push('coil-' + i)); }
       if (q.kind === 'exam') Object.keys(PICKS).forEach((k) => { if (q.fixed?.prop !== k) q.order[k].forEach((_, i) => ids.push(`pick-${k}-${i}`)); });
       if (q.predict && built(s)) guesses(q).forEach((g) => ids.push('guess-' + g));
@@ -416,7 +463,7 @@
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
 
-  const answer = (s) => { const q = task(s), c = s.cfg; if (q.kind === 'hid') return `${c.answer},try=${c.tried.length}`; if (q.kind === 'seg') return `seg=${c.seg},part=${c.part}`; if (q.kind === 'knob') return `${c.posts.join('')},${c.coil}`; if (q.kind === 'dark') return c.spot; if (q.kind === 'exam') return `${c.pick.m}.${c.pick.t},len=${c.pick.len}`; return q.kind === 'len' ? `len=${c.len}` : q.kind === 'spool' ? c.spool : q.kind === 'fair' || q.kind === 'order' ? c.slots.join(',') : q.kind === 'end' ? `end=${c.end},pos=${c.pos}` : `pos=${c.pos},end=${c.end}`; };
+  const answer = (s) => { const q = task(s), c = s.cfg; if (q.kind === 'hid') return `${c.answer},try=${c.tried.length}`; if (q.kind === 'seg') return `seg=${c.seg},part=${c.part}`; if (q.kind === 'knob') return `${c.posts.join('')},${c.coil}`; if (q.kind === 'log') return q.mode === 'gap' ? c.answer : `rows=${c.rows.join('+')}`; if (q.kind === 'dark') return c.spot; if (q.kind === 'exam') return `${c.pick.m}.${c.pick.t},len=${c.pick.len}`; return q.kind === 'len' ? `len=${c.len}` : q.kind === 'spool' ? c.spool : q.kind === 'fair' || q.kind === 'order' ? c.slots.join(',') : q.kind === 'end' ? `end=${c.end},pos=${c.pos}` : `pos=${c.pos},end=${c.end}`; };
 
   function apply(s, a) {
     s.events = [];
@@ -429,6 +476,7 @@
     if (id === 'probe') { c.probed.push(c.last); return; }
     if (id.startsWith('seg-')) { c.seg = n; c.last = 's' + n; return; }
     if (id.startsWith('part-')) { c.part = n; c.last = 'p' + n; return; }
+    if (id.startsWith('row-')) { c.rows = q.mode === 'err' ? [n] : c.rows.includes(n) ? c.rows.filter((x) => x !== n) : [...c.rows, n]; return; }
     if (id.startsWith('post-')) { const p = id.slice(5); c.posts = c.posts.includes(p) ? c.posts.filter((x) => x !== p) : [...c.posts, p]; return; }
     if (id.startsWith('coil-')) { c.coil = q.coils[n]; return; }
     if (id.startsWith('spot-')) { c.spot = id.slice(5); c.dirty = true; return; }
@@ -451,7 +499,7 @@
       event(s, 'attempt', { levelId: q.lid || LID, taskId: q.id, stepId: 'switch', correct: res.ok, errorCode: res.ok ? null : res.err, hintLevel: s.hint, response: answer(s) });
       return;
     }
-    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'dark') { c.spot = null; c.dirty = false; } if (q.kind === 'hid') c.answer = null; if (q.kind === 'seg') { c.seg = null; c.part = null; c.last = null; } if (q.kind === 'knob') { c.posts = []; c.coil = null; } if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
+    if (id === 'fix') { s.step = 'build'; s.res = null; if (q.kind === 'dark') { c.spot = null; c.dirty = false; } if (q.kind === 'hid') c.answer = null; if (q.kind === 'seg') { c.seg = null; c.part = null; c.last = null; c.extra = (c.extra || 0) + 1; } if (q.kind === 'log') { c.rows = []; c.answer = null; } if (q.kind === 'knob') { c.posts = []; c.coil = null; } if (q.kind === 'fair' || q.kind === 'order') c.slots = []; c.guess = null; return; }
     if (id === 'next') {
       // İkinci sahne: kablo öteki uca geçer, sürgü olduğu yerde kalır.
       if (q.kind === 'rheo' && !c.second) {
@@ -508,6 +556,14 @@
       const fit = q.rack.findIndex((w) => resistance(w.m, w.t, w.len) <= resistance(q.good.m, q.good.t, q.good.len));
       return [s.cfg.part === fit ? 'switch' : 'part-' + fit];
     }
+    if (q.kind === 'log') {
+      if (built(s) && judge(s).ok) return ['switch'];
+      if (q.mode === 'gap') return ['ans-' + q.answers.indexOf(q.answer)];
+      if (q.mode === 'err') return ['row-' + q.bad];
+      const want = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].filter((j) => j > i).map((j) => [i, j])).find((p) => only(q.rows, p).join() === q.ask);
+      const odd = s.cfg.rows.find((i) => !want.includes(i));
+      return ['row-' + (odd ?? want.find((i) => !s.cfg.rows.includes(i)))];
+    }
     if (q.kind === 'knob') {
       const want = ['c', q.dir === 'down' ? 'a' : 'b'];
       const odd = s.cfg.posts.find((p) => !want.includes(p));
@@ -546,7 +602,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, EXTRA, MIN, SITTING, PROBES, CHAINS, SPARES, harder, possible, RANGE, extraTasks, extraJob, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, broken, repair, works, migrate, sitting, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
+    LEVELS, EXTRA, MIN, SITTING, PROBES, light, only, CHAINS, SPARES, harder, possible, RANGE, extraTasks, extraJob, ERROR_TO_LEVEL, RHO, AREA, COIL, NIGHT, ORDER_SETS, TELAFI, SPOTS, BRIDGE, spotOf, glowOf, darkView, darkTasks, broken, repair, works, migrate, sitting, itemBright, holeLen, holes, sampleLen, PICKS, BEST, TRAIN, examTasks, wrongProps, guesses, outcome, built, farEnd, startPegs, wantCoil, resistance, bright, spool, coilLength, makeTasks, task, judge, ready, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: (s) => (s && task(s).lid) || LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' ? 0.5 : 0)) / s.tasks.length),

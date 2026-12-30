@@ -31,6 +31,7 @@ try {
         const frame = () => Promise.resolve().then(() => null);
         // Çizilen parçalar uç uca değiyor mu? Kablo, reosta ucu, yuva köprüsü ve kapalı şalter iletkendir; yerleri sayfadan ölçülür.
         const geometry = (S, q, at, loops) => {
+          if (q.kind === 'log') return; // ölçüm defterinde devre çizilmez
           const origin = document.getElementById('world').getBoundingClientRect();
           const rect = (e, grow = 3) => { const b = e.getBoundingClientRect(); return { l: b.left - origin.left - grow, r: b.right - origin.left + grow, t: b.top - origin.top - grow, b: b.bottom - origin.top + grow }; };
           const inside = (p, o) => p.x >= o.l && p.x <= o.r && p.y >= o.t && p.y <= o.b;
@@ -125,6 +126,7 @@ try {
         // Yön: noktalar pilin eksi ucundan çıkar, halkayı bir kez dolaşır, artı ucuna girer. Kesik çizgi yolun başından
         // sonuna, teldeki yükler (charges) soldan sağa yürür; iki akım karşılaşırsa ya da bir parça ters çizilirse yakalanır.
         const direction = (S, q, loops) => {
+          if (q.kind === 'log') return;
           const origin = document.getElementById('world').getBoundingClientRect();
           const rect = (e, grow = 3) => { const b = e.getBoundingClientRect(); return { l: b.left - origin.left - grow, r: b.right - origin.left + grow, t: b.top - origin.top - grow, b: b.bottom - origin.top + grow }; };
           const inside = (p, o) => p.x >= o.l && p.x <= o.r && p.y >= o.t && p.y <= o.b;
@@ -220,6 +222,7 @@ try {
           }
           const q = S.tasks[S.ti], at = `${q.id} ${S.step} [${path}]`;
           if (q.kind === 'dark') { dark(at); return; }
+          if (q.kind === 'log') return; // ölçüm defterinde devre ve şalter yoktur
           const knives = [...document.querySelectorAll('#wires .knife')], flows = [...document.querySelectorAll('#wires .current')];
           const trio = q.kind === 'fair' || q.kind === 'order' || q.kind === 'hid', loops = q.kind === 'hid' ? [0, 1] : trio ? [0, 1, 2] : [0];
           const lamps = trio ? [...document.querySelectorAll('.trio .lamp')] : [document.querySelector('.lamp.main')];
@@ -277,7 +280,7 @@ try {
                 GA.restore(before);
               }
               GA.restore(unguessed);
-              const more = q.kind === 'fair' || q.kind === 'order' || q.kind === 'exam' || q.kind === 'knob' ? depth < 2 : q.kind === 'end' || q.kind === 'hid' || q.kind === 'seg' ? depth < 1 : false;
+              const more = q.kind === 'fair' || q.kind === 'order' || q.kind === 'exam' || q.kind === 'knob' ? depth < 2 : q.kind === 'end' || q.kind === 'hid' || q.kind === 'seg' || q.kind === 'log' ? depth < 1 : false;
               if (more) await walk([...path, id], depth + 1);
               GA.restore(snap);
             }

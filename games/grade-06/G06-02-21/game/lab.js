@@ -31,7 +31,17 @@ window.LAB = (u) => {
 
   function scene(S, q) {
     const res = S.step === 'result' ? S.res : null, c = S.cfg;
-    const box = h('div', { class: `room lab s-${q.scene} ${res ? (res.ok ? 'good' : 'bad') : ''}`, 'data-ga-world-surface': true }, street(S, q));
+    const box = h('div', { class: `room lab s-${q.scene} ${res ? (res.ok ? 'good' : 'bad') : ''}`, 'data-ga-world-surface': true }, q.kind === 'log' ? null : street(S, q));
+    if (q.kind === 'log') {
+      // Her kaydın lambası deftere yazılan ışıkla yanar; ölçülmemiş telinki karanlıktır.
+      const right = !!res?.ok;
+      box.append(h('div', { class: 'shelf' }, q.rows.map((w, i) => {
+        const value = read(q, w, i, right);
+        return lamp(value === null ? 0 : value / 100, value !== null, 'small', t('log.row', { n: i + 1 }));
+      })));
+      box.append(sprite(res ? (res.ok ? 'catCheer' : 'catGlasses') : 'catPeer', 'who'));
+      return box;
+    }
     if (q.kind === 'hid') {
       const test = c.now === undefined || c.now === null ? null : q.rack[c.now];
       box.append(h('div', { class: 'trio' },
@@ -61,6 +71,23 @@ window.LAB = (u) => {
     const who = q.kind === 'hid' ? ['catPeer', 'catCheer', 'catGlasses'] : q.kind === 'seg' ? ['puppPuzzled', 'puppHappy', 'puppPuzzled'] : ['bakerDazzled', 'bakerHappy', 'bakerDazzled'];
     box.append(sprite(who[res ? (res.ok ? 1 : 2) : 0], 'who'));
     return box;
+  }
+
+  // Kayıtta yazan ışık: ölçülmemiş tel cevaplanana dek boştur; yanlış kayıt bulununca doğrusu yazılır.
+  const read = (q, w, i, right) => (q.mode === 'gap' && i === q.rows.length - 1 && !right ? null : right && w.truth !== undefined ? w.truth : w.light);
+  function logBoard(S, q) {
+    const build = S.step === 'build', c = S.cfg, right = S.step === 'result' && !!S.res?.ok;
+    const cards = h('div', { class: 'records' }, q.rows.map((w, i) => {
+      const value = read(q, w, i, right), on = c.rows.includes(i);
+      const inside = [h('b', {}, t('log.row', { n: i + 1 })), ...piece(w),
+        h('span', { class: 'reading' }, h('i', { style: `width:${value ?? 0}%` }), h('em', {}, value === null ? t('log.unknown') : t('log.light', { n: value })))];
+      const cls = `seg record ${on ? 'sel' : ''}`;
+      return build && q.mode !== 'gap' && (q.mode === 'err' || on || c.rows.length < 2) ? act('row-' + i, cls, { 'aria-pressed': String(on) }, ...inside) : h('div', { class: cls }, ...inside);
+    }));
+    const choices = q.mode === 'gap' ? h('div', { class: 'parts choices' }, h('b', {}, t('log.ask')), q.answers.map((v, i) => (build
+      ? act('ans-' + i, `seg ${c.answer === v ? 'sel' : ''}`, { 'aria-pressed': String(c.answer === v) }, t('log.ans.' + v))
+      : h('div', { class: `seg ${c.answer === v ? 'sel' : 'off'}` }, t('log.ans.' + v))))) : null;
+    return h('div', { class: 'board log-board' }, cards, choices);
   }
 
   // Tel parçası okumadan anlaşılır: boy sayılabilen dilimlerden, kalınlık çizgiden, cins metalin renginden; altında kısa yazı durur.
@@ -96,7 +123,7 @@ window.LAB = (u) => {
       return build ? act('seg-' + i, cls, { 'aria-pressed': String(c.seg === i) }, ...inside) : h('div', { class: cls }, ...inside);
     }));
     const spare = (w, i) => [...piece(w), c.probed.includes('p' + i) ? lamp(lit(w), true, 'mini') : null];
-    const left = R.PROBES - c.probed.length, ready = build && c.last && left > 0 && !c.probed.includes(c.last);
+    const left = R.PROBES + (c.extra || 0) - c.probed.length, ready = build && c.last && left > 0 && !c.probed.includes(c.last);
     const tester = [t('seg.probe'), h('small', {}, t('seg.probes', { n: left }))];
     const parts = h('div', { class: 'parts', 'aria-label': t('seg.box') }, ready ? act('probe', 'tester', {}, ...tester) : h('div', { class: 'tester off' }, ...tester), h('b', {}, t('seg.box')), q.rack.map((w, i) => (build
       ? u.carry(act('part-' + i, `seg ${c.part === i ? 'sel' : ''}`, { 'aria-pressed': String(c.part === i) }, ...spare(w, i)), 'part-' + i, '#bench .chain > *')
@@ -120,10 +147,19 @@ window.LAB = (u) => {
     return h('div', { class: 'board knob-board' }, coils, h('div', { class: 'posts' }, post('a'), h('div', { class: 'mid' }, body, post('c')), post('b')));
   }
 
-  const board = (S, q) => (q.kind === 'hid' ? hidBoard(S, q) : q.kind === 'seg' ? segBoard(S, q) : knobBoard(S, q));
+  const board = (S, q) => (q.kind === 'log' ? logBoard(S, q) : q.kind === 'hid' ? hidBoard(S, q) : q.kind === 'seg' ? segBoard(S, q) : knobBoard(S, q));
 
   // Yanlışın nedeni: çocuğun seçtiği şeyin devrede ne yapacağı söylenir.
   function feedback(q, res, c) {
+    if (q.kind === 'log') {
+      const vars = { what: t('log.what.' + q.ask), more: t('log.more.' + q.ask) };
+      if (res.ok) return t('log.ok.' + q.mode, q.mode === 'err' ? { ...vars, n: q.rows[q.bad].truth } : vars);
+      if (q.mode === 'pair') {
+        const diff = R.only(q.rows, c.rows);
+        return t(diff.includes(q.ask) ? 'log.no.pair' : 'log.no.pairsame', { ...vars, diff: diff.map((k) => t('log.what.' + k)).join(t('seg.why.and')) });
+      }
+      return t('log.no.' + q.mode, vars);
+    }
     if (q.kind === 'hid') {
       if (res.ok) return t('hid.ok.' + q.hide, { value: value(q, q.value) });
       if (res.err === 'E_KANIT') return t('hid.no.proof');
@@ -139,10 +175,12 @@ window.LAB = (u) => {
           put.len < old.len ? t('seg.why.short') : null].filter(Boolean);
         return t('seg.ok', { old: lower(wireText(old)), new: lower(wireText(put)), why: why.join(t('seg.why.and')) });
       }
-      if (res.err === 'E_PARCA') return t('seg.no.part', { wire: lower(wireText(q.rack[c.part])) });
+      // Yanlıştan sonra deney lambasının bir hakkı geri gelir: karar kestirmeye kalmaz.
+      const back = c.probed.length ? ` ${t('seg.back')}` : '';
+      if (res.err === 'E_PARCA') return t('seg.no.part', { wire: lower(wireText(q.rack[c.part])) }) + back;
       const w = q.segs[c.seg];
       const why = w.len <= 2 ? 'short' : w.t === 'kalin' || w.t === 'ckalin' ? 'thick' : w.m === 'bakir' ? 'copper' : 'same';
-      return t('seg.no.where.' + why, { n: c.seg + 1, wire: lower(wireText(w)) });
+      return t('seg.no.where.' + why, { n: c.seg + 1, wire: lower(wireText(w)) }) + back;
     }
     if (res.ok) return t('knob.ok.' + q.range);
     if (res.err === 'E_SLIDE') return t('knob.no.slide');
@@ -151,9 +189,10 @@ window.LAB = (u) => {
     return t(order.indexOf(c.coil) < order.indexOf(R.RANGE[q.range]) ? 'knob.no.little' : 'knob.no.much');
   }
 
-  const goal = (q) => (q.kind === 'hid' ? t('hid.goal.' + q.hide) : q.kind === 'seg' ? t('seg.goal') : t(`knob.goal.${q.device}.${q.dir}`, { range: t(`knob.range.${q.device}.${q.range}`) }));
+  const goal = (q) => (q.kind === 'log' ? t('log.goal.' + q.mode, { what: t('log.what.' + q.ask) }) : q.kind === 'hid' ? t('hid.goal.' + q.hide) : q.kind === 'seg' ? t('seg.goal') : t(`knob.goal.${q.device}.${q.dir}`, { range: t(`knob.range.${q.device}.${q.range}`) }));
   function note(q) {
     if (q.kind === 'hid') return t('hid.note', { value: value(q, q.value) });
+    if (q.kind === 'log') return t('log.note.' + q.mode, { what: t('log.what.' + q.ask), more: t('log.more.' + q.ask) });
     if (q.kind === 'seg') return t('seg.note', { wire: lower(wireText(q.segs[q.bad])) });
     return t('knob.note.' + q.range);
   }
