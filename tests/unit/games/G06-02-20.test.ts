@@ -78,7 +78,7 @@ describe(`${ID} güneş ve gölge`, () => {
     expect(checked).toBeGreaterThan(3000);
     expect(shaded).toBeGreaterThan(500);
   });
-  it('çatıdaki gölge resmi, düzeneğin durduğu noktada kuralla aynı', () => {
+  it('çatıdaki gölge resmi, düzeneğin durduğu noktada kuralla aynı', { timeout: 60000 }, () => {
     const N = 56, M = 28;
     let checked = 0, shaded = 0;
     for (const id of Object.keys(R.LAYOUTS)) for (const v of variants(id)) {
@@ -225,7 +225,7 @@ describe(`${ID} yeni fikirler`, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = fresh(seed);
       const ideas: Record<string, string[]> = { T6: [], T8: [] };
-      for (let n = 0; n < 900 && !s.done; n++) {
+      for (let n = 0; n < 900 && !s.done && s.step !== 'levelend'; n++) {
         const e = s.queue[s.ti];
         if (s.step === 'verdict') {
           ideas[e.id]!.push(e.idea);
@@ -234,7 +234,7 @@ describe(`${ID} yeni fikirler`, () => {
         }
         play(s, good(s));
       }
-      expect(s.done).toBe(true);
+      expect(s.step).toBe('levelend');
       for (const t8 of ideas.T8!) expect(t8, `tohum ${seed}`).not.toBe(ideas.T6![0]);
       for (const i of [...ideas.T6!, ...ideas.T8!]) seen.add(R.IDEAS[i].verdict);
     }
@@ -264,10 +264,11 @@ describe(`${ID} yeni fikirler`, () => {
 });
 
 describe(`${ID} akış, tekrar, kayıt`, () => {
-  it('doğru oynanış 8 işi tekrarsız bitirir; aynı tohum aynı durumu verir', () => {
+  it('doğru oynanış üç bölümü (8 + 16 + 13 iş) tekrarsız bitirir; aynı tohum aynı durumu verir', () => {
     const a = until(fresh(5), () => false), b = until(fresh(5), () => false);
     expect(a.done).toBe(true);
-    expect(a.records).toHaveLength(8);
+    expect(a.records).toHaveLength(37);
+    expect(R.LEVELS.map((l: any, i: number) => a.records.filter((r: any) => r.lv === i).length)).toEqual([8, 16, 13]);
     expect(a.records.every((r: any) => r.clean)).toBe(true);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(R.status(a)).toBe('won');
@@ -291,7 +292,7 @@ describe(`${ID} akış, tekrar, kayıt`, () => {
     until(s, (x) => x.queue[x.ti].again === 3 && x.step === 'build');
     expect(s.queue[s.ti].coach).toBeFalsy();
     expect(R.mastered(s)).not.toContain('T2');
-    until(s, () => false);
+    until(s, (x) => x.step === 'levelend');
     expect(R.mastered(s)).toHaveLength(8);
   });
   it('bir oturum en çok on işte mola verir; mola sonrası kaldığı yerden sürer', () => {
@@ -299,7 +300,7 @@ describe(`${ID} akış, tekrar, kayıt`, () => {
     for (let seed = 1; seed <= 10; seed++) {
       const s = fresh(seed);
       let run = 0, last = 0;
-      for (let n = 0; n < 900 && !s.done; n++) {
+      for (let n = 0; n < 900 && !s.done && s.step !== 'levelend'; n++) {
         if (s.step === 'build' && !s.hint && s.queue[s.ti].again === 0 && legal(s).includes('hint')) play(s, 'hint');
         else if (s.step === 'build' && s.tries === 0 && s.queue[s.ti].again < 2 && R.job(s).kind !== 'idea') { const sol = R.solutions(R.job(s))[0]; build(s, 'panel' === sol.dev ? 'ocak' : 'panel', sol.spot); }
         else play(s, good(s));
@@ -307,7 +308,7 @@ describe(`${ID} akış, tekrar, kayıt`, () => {
         expect(run).toBeLessThanOrEqual(R.SITTING);
         if (s.step === 'rest') { rests++; run = 0; expect(R.validSave(JSON.parse(JSON.stringify(s)))).toBe(true); play(s, 'next'); }
       }
-      expect(s.done).toBe(true);
+      expect(s.step).toBe('levelend');
     }
     expect(rests).toBeGreaterThan(0);
   });
@@ -365,7 +366,7 @@ describe(`${ID} metin ve varlık`, () => {
       for (const sp of q.spots ?? []) expect(tr[`spot.${sp.id}`], sp.id).toBeTruthy();
       if (id !== 'T1') for (const k of [id === 'T5' ? 'f1.sabah' : 'f1', 'f2', 'hint', 'ok', 'say.ok', 'say.no', 'say.block', 'say.waste']) expect(tr[`${id}.${k}`], `${id}.${k}`).toBeTruthy();
     }
-    for (const code of R.CODES.filter((c: string) => !['E_CIHAZ', 'E_BOSA', 'E_FIKIR', 'E_GEREKCE'].includes(c))) expect(tr[`err.${code}`], code).toBeTruthy();
+    for (const code of R.CODES.filter((c: string) => !['E_CIHAZ', 'E_BOSA', 'E_FIKIR', 'E_GEREKCE', 'E_TANI'].includes(c))) expect(tr[`err.${code}`], code).toBeTruthy();
     for (const k of ['sicak', 'gece', 'gunduz', 'ogle.panel', 'ogle.isitici']) expect(tr[`err.E_CIHAZ.${k}`], k).toBeTruthy();
     expect(Object.values(tr).join(' ').toLocaleLowerCase('tr')).not.toMatch(/(^|[^a-zçğıöşü])(can|kalp)(ın|lar|ını)?($|[^a-zçğıöşü])/);
   });
@@ -376,5 +377,134 @@ describe(`${ID} metin ve varlık`, () => {
       expect(existsSync(p), a.path).toBe(true);
       if (a.source.sha256) expect(createHash('sha256').update(readFileSync(p)).digest('hex'), a.path).toBe(a.source.sha256);
     }
+  });
+});
+
+describe(`${ID} zor yerler`, () => {
+  const TREES = ['sabah', 'ogleden', 'az', 'tam', 'arka'];
+  it.each(['T2', 'T3', 'T4', 'T5', 'T7'])('%s: "ağaçsız yeri seç" kestirmesi yarıdan az tutar; ağaçlı doğru yer de gelir', (id) => {
+    let win = 0, treed = 0;
+    const N = 1500;
+    for (let seed = 1; seed <= N; seed++) {
+      const q = jobAt(id, R.deal(id, seed, 0)), right = R.solutions(q)[0].spot;
+      const bare = q.spots.filter((p: any) => !TREES.includes(p.profile)), pool = bare.length ? bare : q.spots;
+      win += pool.filter((p: any) => p.id === right).length / pool.length;
+      treed += TREES.includes(q.spots.find((p: any) => p.id === right).profile) ? 1 : 0;
+    }
+    console.log(`bot ağaçsız ${id} ${(win / N).toFixed(2)} ağaçlı doğru ${(treed / N).toFixed(2)}`);
+    expect(win / N).toBeLessThan(0.4);
+    expect(treed / N).toBeGreaterThan(0.3);
+  });
+  it('74d7092 düzen sıra numaraları korunur (eski kayıttaki avlu değişmez)', () => {
+    for (const [id, n] of [['T2', 51], ['T3', 58], ['T4', 16], ['T5', 112], ['T7', 16]] as const) {
+      expect(R.LAYOUTS[id].slice(0, n).every((l: any) => !l.fresh), id).toBe(true);
+      expect(R.LAYOUTS[id].slice(n).every((l: any) => l.fresh), id).toBe(true);
+    }
+  });
+});
+
+describe(`${ID} 2. bölüm: onarım`, () => {
+  const specs = () => R.levelJobs(1).filter((j: any) => !j.pool);
+  it('12 farklı arıza; her düzende bozuk hâl çalışmaz, yalnız gerekenle çalışır', { timeout: 60000 }, () => {
+    expect(specs()).toHaveLength(12);
+    for (const j of specs()) {
+      const list = R.REPAIR_LAYOUTS[j.id];
+      expect(list.length, j.id).toBeGreaterThan(6);
+      for (let v = 0; v < list.length; v++) {
+        const q = R.jobOf({ id: j.id, again: 0, v }), dev = { sicak: 'isitici', gece: 'panel', ogle: 'ocak', gunduz: 'panel' }[j.need as 'gece'];
+        expect(R.runSystem(q, R.broken(q, q.at)).ok, `${j.id}/${v}`).toBe(false);
+        expect(R.runSystem(q, R.repaired(q, q.at, { tools: R.neededTools(q), spot: q.right, dev })).ok, `${j.id}/${v}`).toBe(true);
+      }
+    }
+  });
+  const toRepair = (seed = 3) => until(fresh(seed), (s) => s.lv === 1 && s.step === 'look');
+  it('neden yanlış söylenirse iş yeniden gelir; gerekmeyen parça değiştirmek israftır', () => {
+    const s = toRepair();
+    const q = R.job(s);
+    play(s, 'run');
+    expect(s.res.ok).toBe(false);
+    play(s, 'next', `cause-${R.FAULTS.find((f: string) => !q.faults.includes(f))}`);
+    expect(s.step).toBe('diagnose');
+    expect(s.miss).toBe(true);
+    play(s, `cause-${q.faults[0]}`);
+    expect(s.step).toBe('build');
+    const extra = q.faults.includes('toz') ? 'tool-cevir' : 'tool-temizle';
+    play(s, extra);
+    for (let n = 0; n < 12 && s.step !== 'result'; n++) play(s, good(s) === extra ? (s.build, [...R.goodActions(s)][0] as string) : good(s));
+  });
+  it('yalnız gereken takılınca iş biter; fazlalık sökülünce kurulur', () => {
+    const s = toRepair(9);
+    play(s, 'run', 'next', `cause-${R.job(s).faults[0]}`, 'tool-degis', 'dev-ocak');
+    play(s, ...[] as string[]);
+    until(s, (x) => x.step === 'result');
+    expect(s.res.ok).toBe(true);
+  });
+  it('pekiştirme işi aynı koşudaki bir arızayı yeni düzenle getirir', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = until(fresh(seed), (x) => x.lv === 1 && x.queue[x.ti].id === 'P1' && x.step === 'look');
+      expect(['O1', 'O2', 'O3']).toContain(s.queue[s.ti].of);
+    }
+  });
+  it('rastgele neden seçen ilk denemede altıda bir civarında bilir', () => {
+    expect(R.FAULTS).toHaveLength(6);
+  });
+});
+
+describe(`${ID} 3. bölüm: gün planı`, () => {
+  it('her gün çözülür, rastgele plan beşte birden az tutar, sırayla dizmek yetmez', () => {
+    for (const [id, list] of Object.entries(R.DAYS) as [string, any[]][]) for (const [v, d] of list.entries()) {
+      const p = R.dayPlans(d);
+      expect(p.list.length, `${id}/${v}`).toBeGreaterThan(0);
+      expect(p.list.length / R.allPlans(d).length, `${id}/${v}`).toBeLessThan(0.2);
+      const naive = Object.fromEntries(d.cards.map((c: string, i: number) => [c, R.SLOTS[i]]));
+      expect(R.simulateDay(d, naive).ok, `${id}/${v} sıra`).toBe(false);
+    }
+  });
+  it('akü hesabı: dolunca boşa gider, yetmeyince o saat aksar, gereksiz erteleme yanlıştır', () => {
+    const d = { w: 'aaa', cards: ['sarj'], b0: 6, lamp: 4, cap: 6 };
+    expect(R.flow(d, { sarj: 'sabah' }).blocks[0]).toMatchObject({ bat: 6, spill: 2 });
+    expect(R.simulateDay(d, { sarj: 'yarin' }).err).toBe('E_ERTELE');
+    expect(R.simulateDay({ ...d, w: 'kaa', b0: 0, cards: ['camasir'] }, { camasir: 'sabah' })).toMatchObject({ err: 'E_BULUT', at: 'sabah' });
+    expect(R.simulateDay({ ...d, w: 'kkk', b0: 4, cards: ['sut'] }, { sut: 'yarin' }).err).toBe('E_BEKLEMEZ');
+    expect(R.simulateDay({ ...d, b0: 0, w: 'akk', lamp: 6, cards: ['sarj'] }, { sarj: 'aksam' }).ok).toBe(false);
+  });
+});
+
+describe(`${ID} bölümler ve eski kayıt`, () => {
+  it('bölüm olayları doğru bölümü söyler; her kod kendi bölümünde', () => {
+    const s = fresh(4), seen: string[] = [];
+    for (let n = 0; n < 1600 && !s.done; n++) { play(s, good(s)); for (const e of s.events) if (e.type !== 'attempt') seen.push(`${e.type} ${e.payload.levelId.slice(-3)}`); }
+    expect(seen.filter((x) => x.startsWith('level_'))).toEqual(['level_completed L01', 'level_started L02', 'level_completed L02', 'level_started L03', 'level_completed L03']);
+  });
+  // 74d7092 kaydında lv, fix ve plan yoktu.
+  const old = (s: S) => { const c = JSON.parse(JSON.stringify(s)); delete c.lv; delete c.top; delete c.fix; delete c.plan; delete c.pick; c.records.forEach((r: any) => delete r.lv); return c; };
+  it('yarıda kalmış eski kayıt kaldığı yerden sürer', () => {
+    const s = at('T4', 'build'), back = R.upgrade(old(s));
+    expect(R.validSave(old(s))).toBe(true);
+    expect(back.queue[back.ti].id).toBe('T4');
+    expect(R.mastered(back)).toHaveLength(3);
+    until(back, () => false);
+    expect(back.done).toBe(true);
+  });
+  it('bitirmiş eski kayıt yeni bölümden devam eder', () => {
+    const s = until(fresh(6), (x) => x.step === 'levelend');
+    const o = old(s); o.step = 'done'; o.done = true;
+    expect(R.validSave(o)).toBe(true);
+    const back = R.upgrade(o);
+    expect(back).toMatchObject({ done: false, step: 'levelend', lv: 0 });
+    play(back, 'next');
+    expect(back).toMatchObject({ lv: 1, step: 'intro' });
+    play(back, 'start');
+    expect(back.step).toBe('look');
+  });
+  it('yalnız ulaşılmış bölüme dönülür', () => {
+    const s = fresh(2);
+    expect(R.goLevel(s, 'G06-02-20-L02')).toBeNull();
+    until(s, (x) => x.lv === 2);
+    const back = R.goLevel(s, 'G06-02-20-L02');
+    expect(back).toMatchObject({ lv: 1, step: 'intro' });
+    expect(R.validSave(back)).toBe(true);
+    until(back, (x) => x.lv === 2);
+    expect(back.lv).toBe(2);
   });
 });

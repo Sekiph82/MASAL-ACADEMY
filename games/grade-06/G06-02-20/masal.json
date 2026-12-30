@@ -6,7 +6,7 @@
   "entry": "games/G06-02-20/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Fen Bilimleri (3-8) programı, FB.6.4.7 (basılı s.127 ve 130), yerel resmî PDF'ten okundu. Yalnız L01 dilimi yapıldı; MEB sorusu yok; öğretmen onayı ve öğrenci denemesi yok.",
+  "curriculumNote": "TYMM Fen Bilimleri (3-8) programı, FB.6.4.7 (basılı s.127 ve 130), yerel resmî PDF'ten okundu. Üç bölüm yapıldı (L01–L03); L04–L09 yalnız planda. MEB sorusu yok; öğretmen onayı ve öğrenci denemesi yok.",
   "outcomeIds": [
     "G6-FEN-23"
   ],
@@ -28,7 +28,45 @@
         "E_BOSA",
         "E_YON",
         "E_FIKIR",
-        "E_GEREKCE"
+        "E_GEREKCE",
+        "E_SAAT",
+        "E_YOL",
+        "E_ONARIM"
+      ]
+    },
+    {
+      "levelId": "G06-02-20-L02",
+      "title": "Onarım ustası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-23"
+      ],
+      "errorCodes": [
+        "E_TANI",
+        "E_TOZ",
+        "E_AKU_ESKI",
+        "E_CIHAZ",
+        "E_GOLGE",
+        "E_SAAT",
+        "E_GECE",
+        "E_YON",
+        "E_BOSA"
+      ]
+    },
+    {
+      "levelId": "G06-02-20-L03",
+      "title": "Bulutlu günler",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-23"
+      ],
+      "errorCodes": [
+        "E_BULUT",
+        "E_GEC",
+        "E_AKSAM",
+        "E_LAMBA",
+        "E_BEKLEMEZ",
+        "E_ERTELE"
       ]
     }
   ],
@@ -45,7 +83,16 @@
     "E_BOSA": "G06-02-20-L01",
     "E_YON": "G06-02-20-L01",
     "E_FIKIR": "G06-02-20-L01",
-    "E_GEREKCE": "G06-02-20-L01"
+    "E_GEREKCE": "G06-02-20-L01",
+    "E_TANI": "G06-02-20-L02",
+    "E_TOZ": "G06-02-20-L02",
+    "E_AKU_ESKI": "G06-02-20-L02",
+    "E_BULUT": "G06-02-20-L03",
+    "E_GEC": "G06-02-20-L03",
+    "E_AKSAM": "G06-02-20-L03",
+    "E_LAMBA": "G06-02-20-L03",
+    "E_BEKLEMEZ": "G06-02-20-L03",
+    "E_ERTELE": "G06-02-20-L03"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

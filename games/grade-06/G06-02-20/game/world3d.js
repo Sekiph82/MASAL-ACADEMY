@@ -405,6 +405,27 @@ export function solarRoof(o) {
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const f = add(g, new THREE.PlaneGeometry((x1 - x0) / 2 - 0.1, (z1 - z0) / 2 - 0.1), m, x0 + (i + 0.5) * (x1 - x0) / 2, y1 + 0.07, z0 + (j + 0.5) * (z1 - z0) / 2, false); f.rotation.x = -Math.PI / 2; }
   return g;
 }
+// Ambar: rules.js'teki kutunun ta kendisi (aynı köşeler); ağaçsız yerde gölge yapan tahta yapı.
+export function shed(o) {
+  const g = new THREE.Group(), [x0, , z0] = o.min, [x1, h, z1] = o.max, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  slab(g, '#b3573a', w, h - 0.16, d, cx, (h - 0.16) / 2, cz, 0.04);
+  for (let z = z0 + 0.3; z < z1 - 0.1; z += 0.42) for (const x of [x0 - 0.01, x1 + 0.01]) slab(g, '#96422c', 0.04, h - 0.3, 0.05, x, (h - 0.3) / 2, z, 0.01);
+  slab(g, '#6d4a35', w + 0.16, 0.16, d + 0.16, cx, h - 0.08, cz, 0.05);
+  slab(g, '#f0d9a8', w * 0.55, 1.1, 0.06, cx, 0.55, z1 + 0.02, 0.02);
+  return g;
+}
+// Tozlanmış yüzey: düzeneğin yüzünün üstüne serilen gri lekeli örtü.
+let dustTex = null;
+export function dust(w, h) {
+  dustTex ||= canvasTex(256, 192, (q) => {
+    const R = rng(77);
+    q.fillStyle = 'rgba(178,160,128,.5)'; q.fillRect(0, 0, 256, 192);
+    for (let i = 0; i < 700; i++) { q.fillStyle = ['rgba(150,124,84,.75)', 'rgba(214,198,160,.7)', 'rgba(120,104,78,.55)'][i % 3]; q.beginPath(); q.arc(R() * 256, R() * 192, 1 + R() * R() * 11, 0, 7); q.fill(); }
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: dustTex, transparent: true, roughness: 1, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 2;
+  return m;
+}
 // Yön tabelası (Doğu / Batı).
 export function sign(text, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);

@@ -4,11 +4,13 @@
 (() => {
   'use strict';
   const LID = 'G06-02-20-L01';
-  const LEVELS = [{ id: LID, phase: 'guided' }];
+  const L2 = 'G06-02-20-L02', L3 = 'G06-02-20-L03';
+  const LEVELS = [{ id: LID, phase: 'guided' }, { id: L2, phase: 'independent' }, { id: L3, phase: 'transfer' }];
   const LAT = (39 * Math.PI) / 180;
   const TILT = 35; // panel/kolektör eğimi; güney çatı yüzü de 35°'dir
   const DIRS = ['guney', 'bati', 'dogu'];
-  const DIR_VEC = { guney: [0, 1], bati: [-1, 0], dogu: [1, 0] }; // [x, z]
+  // 'kuzey' yalnız bozuk (yanlış yöne çevrilmiş) kurulumlarda görülür; çocuk oraya çeviremez.
+  const DIR_VEC = { kuzey: [0, -1], guney: [0, 1], bati: [-1, 0], dogu: [1, 0] }; // [x, z]
   const DEVICES = ['panel', 'isitici', 'ocak'];
   const COST = { panel: 3, isitici: 3, ocak: 2, aku: 2 };
   // Gece işi: akünün yakabildiği lamba saati işin istediği saatten az olamaz (job.hours).
@@ -57,6 +59,9 @@
     return true;
   }
   const HIT = { box: hitBox, ball: hitBall, gable: hitGable };
+  // Her işin düzenleri ilk gerektiğinde hazırlanır (açılış beklemesin).
+  const lazy = (target, id, make) => Object.defineProperty(target, id, { enumerable: true, configurable: true, get() { const value = make(); Object.defineProperty(target, id, { value, enumerable: true }); return value; } });
+  const spotOf = (job, id) => job.spots.find((s) => s.id === id);
   function lit(job, spot, t) {
     if (!up(t)) return false;
     const d = sunDir(t);
@@ -76,9 +81,41 @@
   const STEP = 0.25;
   const TIMES = Array.from({ length: Math.round(12 / STEP) }, (_, i) => 6 + STEP / 2 + i * STEP);
   const REF = TIMES.reduce((a, t) => a + Math.max(0, dot(normal('guney'), sunDir(t))) + 0.1 * sunDir(t)[1], 0);
+  // Gün dilimlerinde bir engelin bir noktayı kapatıp kapatmadığı (bir kez hesaplanır).
+  const SUNS = TIMES.map(sunDir), UPS = SUNS.map((d) => d[1] > 0.001);
+  const masks = new WeakMap();
+  function maskOf(o, p) {
+    let m = masks.get(o);
+    if (!m) masks.set(o, (m = new WeakMap()));
+    let v = m.get(p);
+    if (!v) m.set(p, (v = SUNS.map((d, i) => UPS[i] && HIT[o.k](p, d, o))));
+    return v;
+  }
+  // Noktanın güneş gördüğü dilimler.
+  function clearOf(job, spot) {
+    const list = [];
+    for (const o of job.occ) if (!(spot.own && o.own)) list.push(maskOf(o, spot.p));
+    const out = new Array(TIMES.length);
+    for (let i = 0; i < TIMES.length; i++) { let on = UPS[i]; for (let k = 0; on && k < list.length; k++) on = !list[k][i]; out[i] = on; }
+    return out;
+  }
   // Gün boyunca toplanan pay: açık, güneye bakan yer = 1.
-  const share = (job, spot, dir, sky = 1) => TIMES.reduce((a, t) => a + power(job, spot, dir, t, sky), 0) / REF;
-  const litHours = (job, spot, a, b) => TIMES.filter((t) => t > a && t < b && lit(job, spot, t)).length * STEP;
+  function share(job, spot, dir, sky = 1) {
+    const n = normal(dir), clear = clearOf(job, spot);
+    let sum = 0;
+    for (let i = 0; i < TIMES.length; i++) {
+      if (!UPS[i]) continue;
+      const direct = clear[i] ? Math.max(0, dot(n, SUNS[i])) : 0;
+      sum += sky * direct * (sky < 1 ? sky : 1) + 0.1 * SUNS[i][1] * (sky < 1 ? 1.5 : 1);
+    }
+    return sum / REF;
+  }
+  function litHours(job, spot, a, b) {
+    const clear = clearOf(job, spot);
+    let n = 0;
+    for (let i = 0; i < TIMES.length; i++) if (TIMES[i] > a && TIMES[i] < b && clear[i]) n++;
+    return n * STEP;
+  }
   const temperature = (f) => Math.round(18 + 40 * f);
   const lampHours = (f) => Math.min(6, Math.floor(f * 9));
 
@@ -97,13 +134,33 @@
   const SIDE = [[2.4, 1.2, 0.6, 1.15], [2.3, 2.5, 1.9, 1.3], [1.1, 3.5, 2.8, 1.1]];
   const LOW = [[2.1, 1.2, 0.7, 0.9]];
   const OVER = [[0, 3.6, 2.4, 1.45]];
+  // Arkadaki (kuzeydeki) ağaç: güneş güneyden geldiği için yeri hiç gölgelemez. Ağaç var diye yer kötü değildir.
+  const BACK = [[1.5, 1.7, -2.2, 1.0], [0.1, 2.2, -2.6, 0.9]];
+  // Ambar: ağaçsız ama gölge yapan yüksek tahta yapı. x sapması doğuya doğru; z aralığı yere göredir.
+  const WALL = { gap: 1.0, w: 0.8, h: 3.6, z0: -1.6, z1: 2.8 };
+  const shed = (spot, side) => {
+    const x = spot.p[0] + side * WALL.gap, far = x + side * WALL.w;
+    return { k: 'box', min: [Math.min(x, far), 0, spot.p[2] + WALL.z0], max: [Math.max(x, far), WALL.h, spot.p[2] + WALL.z1], art: 'shed', spot: spot.id, side };
+  };
+  const TREE_PROFILES = ['sabah', 'ogleden', 'az', 'tam', 'arka'];
+  // Aynı yerin aynı düzeni hep aynı engel nesneleridir: gün boyu ışın sonuçları bir kez hesaplanır (tablet açılışı hızlı kalsın).
+  const made = new Map();
   function trees(spot, profile) {
+    const key = `${spot.id}:${spot.p}:${profile}`;
+    if (!made.has(key)) made.set(key, build(spot, profile));
+    return made.get(key);
+  }
+  function build(spot, profile) {
     const [x, y, z] = spot.p, base = spot.roof ? y - 0.15 : 0;
+    if (profile === 'duvarD') return [shed(spot, 1)];
+    if (profile === 'duvarB') return [shed(spot, -1)];
+    if (profile === 'arasi') return [shed(spot, 1), shed(spot, -1)];
     const crown = (list, side) => list.map(([dx, dy, dz, r]) => ({ k: 'ball', c: [x - side * dx, base + 0.15 + dy - 0.15, z + dz], r, art: 'tree', spot: spot.id, side }));
     if (profile === 'sabah') return crown(SIDE, 1);
     if (profile === 'ogleden') return crown(SIDE, -1);
     if (profile === 'az') return [...crown(LOW, 1), ...crown(LOW, -1)];
     if (profile === 'tam') return [...crown(SIDE, 1), ...crown(SIDE, -1), ...crown(OVER, 1)];
+    if (profile === 'arka') return crown(BACK, x < 0 ? 1 : -1);
     return [];
   }
   function yardOf(kind, layout) {
@@ -170,9 +227,202 @@
   };
   const IDEA_IDS = Object.keys(IDEAS);
 
+  // ---------------------------------------------------------------- 2. bölüm: bozuk düzeni onar
+  // Kurulu ama çalışmayan bir sistem gelir. Çocuk yürütüp ölçüleri okur, nedeni söyler, yalnız gerekeni düzeltir.
+  const FAULTS = ['golge', 'toz', 'yon', 'akuyok', 'akueski', 'cihaz'];
+  const TOOLS = { golge: 'tasi', toz: 'temizle', yon: 'cevir', akuyok: 'aku', akueski: 'yenile', cihaz: 'degis' };
+  const DUST = 0.45; // tozlu yüzeye gelen güneşin işe yarayan payı
+  const OLD_HOURS = 2; // eski akünün yakabildiği en çok lamba saati
+  const rep_ = (id, who, yard, need, faults, extra = {}) => ({ id, lv: 1, kind: 'repair', phase: 'independent', who, yard, need, faults, ...extra });
+  const pool_ = (id, lv, phase, of) => ({ id, lv, phase, pool: of });
+  const REPAIR_JOBS = [
+    rep_('O1', 'elif', 'elif', 'gece', ['golge'], { hours: 5 }),
+    rep_('O2', 'fatma', 'fatma', 'sicak', ['golge']),
+    rep_('O3', 'kemal', 'kemal', 'ogle', ['golge']),
+    pool_('P1', 1, 'independent', ['O1', 'O2', 'O3']),
+    rep_('O4', 'fatma', 'fatma', 'sicak', ['toz']),
+    rep_('O5', 'elif', 'elif', 'gece', ['toz'], { hours: 5 }),
+    rep_('O6', 'hasan', 'yayla', 'gece', ['yon'], { hours: 5 }),
+    rep_('O7', 'kemal', 'kemal', 'sicak', ['yon']),
+    pool_('P2', 1, 'independent', ['O4', 'O5', 'O6', 'O7']),
+    rep_('O8', 'elif', 'elif', 'gece', ['akuyok'], { hours: 5 }),
+    rep_('O9', 'hasan', 'yayla', 'gece', ['akueski'], { hours: 5 }),
+    rep_('O10', 'selin', 'okul', 'gunduz', ['cihaz'], { when: 'sabah' }),
+    pool_('P3', 1, 'independent', ['O8', 'O9', 'O10']),
+    rep_('O11', 'hasan', 'yayla', 'gece', ['toz', 'golge'], { hours: 5 }),
+    rep_('O12', 'elif', 'elif', 'gece', ['yon', 'akuyok'], { hours: 5 }),
+    pool_('P4', 1, 'transfer', ['O11', 'O12']),
+  ];
+  const WANT = { sicak: 'isitici', gece: 'panel', ogle: 'ocak', gunduz: 'panel' };
+  // Sistemin bir günü: kurulum + kusurlar -> ölçüler. Metin, sayı ve sahne yalnız buradan.
+  function runSystem(job, sys) {
+    const spot = spotOf(job, sys.spot);
+    const f = share(job, spot, sys.dir) * (sys.dust ? DUST : 1);
+    const window_ = WHEN[job.when] || null;
+    const full = lampHours(f);
+    const res = {
+      dev: sys.dev, spot: sys.spot, aku: sys.aku, old: sys.old, dust: sys.dust, dir: sys.dir, share: f,
+      sun: litHours(job, spot, 8, 16),
+      temp: sys.dev === 'isitici' ? temperature(f) : 18,
+      night: sys.dev === 'panel' && sys.aku ? (sys.old ? Math.min(full, OLD_HOURS) : full) : 0,
+      day: sys.dev === 'panel' && window_ ? litHours(job, spot, window_[0], window_[1]) : 0,
+      cook: sys.dev === 'ocak' ? litHours(job, spot, 10, 13) : 0,
+      output: sys.dev === 'panel' || sys.dev === 'isitici' ? Math.round(100 * f) : null,
+      ok: false, waste: false, err: null,
+    };
+    let err = null;
+    if (sys.dev !== WANT[job.need]) err = 'E_CIHAZ';
+    else if (job.need === 'sicak' && res.temp < LIMIT.sicak) err = sys.dust ? 'E_TOZ' : sys.dir !== 'guney' ? 'E_YON' : 'E_GOLGE';
+    else if (job.need === 'gece' && !sys.aku) err = 'E_GECE';
+    else if (job.need === 'gece' && res.night < job.hours) err = sys.old ? 'E_AKU_ESKI' : sys.dust ? 'E_TOZ' : sys.dir !== 'guney' ? 'E_YON' : 'E_GOLGE';
+    else if (job.need === 'ogle' && res.cook < LIMIT.ogle) err = 'E_GOLGE';
+    else if (job.need === 'gunduz' && res.day < LIMIT.gunduz) err = res.sun >= 3 ? 'E_SAAT' : 'E_GOLGE';
+    return { ...res, ok: !err, err };
+  }
+  // Kusurlu kurulum.
+  function broken(job, at) {
+    const sys = { dev: WANT[job.need], spot: at, aku: job.need === 'gece', old: false, dust: false, dir: 'guney' };
+    for (const f of job.faults) {
+      if (f === 'toz') sys.dust = true;
+      if (f === 'yon') sys.dir = 'kuzey';
+      if (f === 'akuyok') sys.aku = false;
+      if (f === 'akueski') sys.old = true;
+      if (f === 'cihaz') sys.dev = job.need === 'sicak' ? 'panel' : 'isitici';
+    }
+    return sys;
+  }
+  // Takılan düzeltmeler uygulanmış kurulum.
+  function repaired(job, at, fix) {
+    const sys = broken(job, at), on = fix.tools;
+    if (on.includes('temizle')) sys.dust = false;
+    if (on.includes('cevir')) sys.dir = 'guney';
+    if (on.includes('aku')) sys.aku = !sys.aku;
+    if (on.includes('yenile')) sys.old = false;
+    if (on.includes('degis') && fix.dev) sys.dev = fix.dev;
+    if (on.includes('tasi') && fix.spot) sys.spot = fix.spot;
+    return sys;
+  }
+  const neededTools = (job) => job.faults.map((f) => TOOLS[f]);
+
+  // Onarım avluları: kusurlu hâli çalışmayan, gerekeni yapılınca çalışan düzenler. Gölge kusurunda tek doğru yer vardır.
+  const REPAIR_LAYOUTS = {};
+  {
+    const SHADY = ['sabah', 'ogleden', 'duvarD', 'duvarB', 'arasi', 'tam'], SUNNY = ['acik', 'arka'], ALL = [...SUNNY, ...SHADY, 'az'];
+    for (const j of REPAIR_JOBS) {
+      if (j.pool) continue;
+      lazy(REPAIR_LAYOUTS, j.id, () => {
+      const roofId = j.yard === 'yayla' ? 'dam' : 'cati', golge = j.faults.includes('golge'), list = [];
+      const ats = golge ? ['sol', 'sag'] : [roofId, 'sol', 'sag'];
+      for (const at of ats) for (const sol of ALL) for (const sag of ALL) for (const roof of ['acik', 'sabah', 'ogleden', 'acik:onarim']) {
+        const layout = { [roofId]: roof, sol, sag, ...(j.when ? { when: j.when } : {}) };
+        const here = layout[at];
+        if (golge ? !SHADY.includes(here) : !SUNNY.includes(here)) continue;
+        const q = { ...j, ...yardOf(j.yard, layout), when: j.when || null };
+        if (runSystem(q, broken(q, at)).ok) continue;
+        const places = golge ? q.spots.filter((x) => x.id !== at && !x.block) : [spotOf(q, at)];
+        const good = places.filter((x) => runSystem(q, repaired(q, at, { tools: neededTools(j), spot: x.id, dev: WANT[j.need] })).ok);
+        if (good.length !== 1) continue;
+        // Kusurların her biri tek başına da gerekli olmalı: biri eksikken çalışmasın.
+        if (j.faults.some((f) => runSystem(q, repaired(q, at, { tools: neededTools(j).filter((t) => t !== TOOLS[f]), spot: good[0].id, dev: WANT[j.need] })).ok)) continue;
+        list.push({ ...layout, at, right: good[0].id });
+      }
+      return list;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------- 3. bölüm: az güneşli günü planla
+  // Gün üç parçadır (sabah, öğle, ikindi); akşam güneş yoktur. Her parçada güneş kadar birim üretilir, fazlası aküye
+  // dolar (akü dolunca boşa gider), eksiği aküden alınır. Akşam lambalar aküden yanar.
+  const SLOTS = ['sabah', 'ogle', 'ikindi', 'aksam', 'yarin'];
+  const SUN = { a: 4, p: 2, k: 1 }; // açık, parçalı bulutlu, kapalı
+  const CARDS = { pompa: { c: 4 }, camasir: { c: 5 }, sarj: { c: 2 }, dikis: { c: 3 }, sut: { c: 3, by: 0 }, firin: { c: 6, by: 1 } };
+  const day_ = (w, cards, o = {}) => ({ w, cards, b0: 2, lamp: 4, cap: 6, ...o });
+  const DAYS = {
+    G1: [day_('aaa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('aaa', ['camasir', 'sarj', 'sut'], { b0: 6 })],
+    G2: [day_('aka', ['pompa', 'sarj', 'sut'], { b0: 5 }), day_('aka', ['sarj', 'dikis', 'firin'], { b0: 6 })],
+    G3: [day_('kaa', ['sarj', 'dikis', 'firin'], { b0: 6 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 6 })],
+    G4: [day_('aak', ['sarj', 'dikis', 'sut'], { b0: 4 }), day_('aak', ['pompa', 'sarj', 'sut'], { b0: 5 })],
+    G5: [day_('pap', ['sarj', 'dikis', 'sut'], { b0: 6 }), day_('pap', ['pompa', 'sarj', 'sut'], { b0: 5 })],
+    G6: [day_('kkk', ['pompa', 'sarj', 'dikis'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'dikis'], { b0: 6 })],
+    G7: [day_('kkk', ['pompa', 'sarj', 'sut'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'sut'], { b0: 6 })],
+    G8: [day_('apa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('apa', ['camasir', 'sarj', 'firin'], { b0: 5 })],
+    G9: [day_('aap', ['pompa', 'camasir', 'sarj'], { b0: 5, lamp: 6 }), day_('aap', ['camasir', 'sarj', 'dikis'], { b0: 4, lamp: 6 })],
+    G10: [day_('aka', ['sarj', 'dikis', 'sut'], { b0: 4, cap: 4 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 4, cap: 4 })],
+  };
+  const WHO_DAY = { G1: 'selin', G2: 'fatma', G3: 'kemal', G4: 'elif', G5: 'selin', G6: 'fatma', G7: 'elif', G8: 'kemal', G9: 'hasan', G10: 'cem' };
+  const dj = (id, phase) => ({ id, lv: 2, kind: 'day', phase, who: WHO_DAY[id], yard: 'elif' });
+  const DAY_JOBS = [
+    dj('G1', 'independent'), dj('G2', 'independent'), dj('G3', 'independent'), dj('G4', 'independent'), pool_('Q1', 2, 'independent', ['G1', 'G2', 'G3', 'G4']),
+    dj('G5', 'independent'), dj('G6', 'independent'), dj('G7', 'independent'), pool_('Q2', 2, 'independent', ['G5', 'G6', 'G7']),
+    dj('G8', 'transfer'), dj('G9', 'transfer'), dj('G10', 'transfer'), pool_('Q3', 2, 'transfer', ['G8', 'G9', 'G10']),
+  ];
+  // Planı yürüt. Dönen kayıt: parça parça akü, üretim ve ilk aksayan yer.
+  function flow(d, plan) {
+    let b = d.b0;
+    const blocks = [];
+    let err = null, at = null;
+    const fail = (code, slot) => { if (!err) { err = code; at = slot; } };
+    for (let i = 0; i < 3; i++) {
+      const slot = SLOTS[i], mine = d.cards.filter((c) => plan[c] === slot), use = mine.reduce((a, c) => a + CARDS[c].c, 0);
+      const made = SUN[d.w[i]], bal = b + made - use;
+      if (mine.some((c) => CARDS[c].by !== undefined && i > CARDS[c].by)) fail('E_GEC', slot);
+      if (bal < 0) fail('E_BULUT', slot);
+      const spill = Math.max(0, bal - d.cap);
+      b = Math.max(0, Math.min(d.cap, bal));
+      blocks.push({ slot, made, use, bat: b, spill, short: Math.max(0, -bal) });
+    }
+    const late = d.cards.filter((c) => plan[c] === 'aksam'), use = late.reduce((a, c) => a + CARDS[c].c, 0);
+    if (late.some((c) => CARDS[c].by !== undefined)) fail('E_GEC', 'aksam');
+    const left = b - use;
+    if (left < 0) fail('E_AKSAM', 'aksam'); else if (left < d.lamp) fail(late.length ? 'E_AKSAM' : 'E_LAMBA', 'aksam');
+    blocks.push({ slot: 'aksam', made: 0, use, bat: Math.max(0, left), spill: 0, short: Math.max(0, -left) });
+    if (d.cards.some((c) => plan[c] === 'yarin' && CARDS[c].by !== undefined)) fail('E_BEKLEMEZ', 'yarin');
+    return { blocks, err, at, lamp: err === 'E_LAMBA' || err === 'E_AKSAM' ? Math.max(0, Math.min(d.lamp, left)) : err ? 0 : d.lamp };
+  }
+  function allPlans(d) {
+    const out = [];
+    const walk = (i, plan) => {
+      if (i === d.cards.length) { out.push({ ...plan }); return; }
+      for (const s of SLOTS) { plan[d.cards[i]] = s; walk(i + 1, plan); }
+    };
+    walk(0, {});
+    return out;
+  }
+  const waiting = (plan) => Object.values(plan).filter((x) => x === 'yarin').length;
+  const planCache = new Map();
+  // Geçerli planlar: aksamayan ve zorunlu olandan fazla işi yarına bırakmayan.
+  function dayPlans(d) {
+    const key = JSON.stringify(d);
+    if (!planCache.has(key)) {
+      const ok = allPlans(d).filter((p) => !flow(d, p).err), least = Math.min(...ok.map(waiting));
+      planCache.set(key, { least, list: ok.filter((p) => waiting(p) === least) });
+    }
+    return planCache.get(key);
+  }
+  function simulateDay(d, plan) {
+    const r = flow(d, plan);
+    if (!r.err && waiting(plan) > dayPlans(d).least) { r.err = 'E_ERTELE'; r.at = 'yarin'; }
+    return { ...r, ok: !r.err, waste: false };
+  }
+
+  const L1_JOBS = JOBS.slice();
+  for (const j of L1_JOBS) j.lv = 0;
+  JOBS.push(...REPAIR_JOBS, ...DAY_JOBS);
+  const levelJobs = (lv) => JOBS.filter((j) => j.lv === lv);
   const mixSeed = (seed, n) => ((Math.imul((seed >>> 0) + 7, 2654435761) ^ Math.imul(n + 3, 1597334677)) >>> 0) >>> 9;
   function jobOf(entry) {
-    const base = JOBS.find((j) => j.id === entry.id);
+    let base = JOBS.find((j) => j.id === entry.id);
+    if (base.pool) base = { ...JOBS.find((j) => j.id === (entry.of || base.pool[0])), id: base.id, phase: base.phase, pool: base.pool };
+    if (base.kind === 'repair') {
+      const spec = entry.of || entry.id, layout = REPAIR_LAYOUTS[spec][entry.v || 0], yard = yardOf(base.yard, layout);
+      return { ...base, ...yard, at: layout.at, right: layout.right, layout: entry.v || 0, spec, when: layout.when || null, again: entry.again, coach: !!entry.coach };
+    }
+    if (base.kind === 'day') {
+      const spec = entry.of || entry.id, d = DAYS[spec][entry.v || 0];
+      const yard = yardOf('elif', { cati: 'acik', sol: 'acik', sag: 'arka' });
+      return { ...base, ...yard, day: d, spec, layout: entry.v || 0, again: entry.again, coach: !!entry.coach };
+    }
     if (base.kind === 'idea') {
       const idea = entry.idea || IDEA_IDS[0];
       const occ = idea === 'golgelik' ? [box(-2.2, 2.2, 2.4, -0.4, 2.4, { y0: 2.2, art: 'solar' })]
@@ -183,20 +433,22 @@
     const layout = LAYOUTS[base.id][entry.v || 0], yard = yardOf(base.yard, layout);
     return { ...base, ...yard, layout: entry.v || 0, when: layout.when || null, again: entry.again, coach: !!entry.coach };
   }
-  // Yeni avlu: önce doğru yer çekilir (yerler eşit şanslı), sonra o yeri doğru yapan düzenlerden biri.
-  // Aynı düzen art arda gelmez. Kapalı yerli (yol, onarım) düzenler yaklaşık üçte bir sıklıkta gelir.
+  // Yeni avlu: önce doğru yer çekilir (yerler eşit şanslı), sonra o yerin ağaçlı mı ağaçsız mı olacağı, sonra bunu sağlayan
+  // düzenlerden biri. Böylece "ağaçsız yeri seç" kestirmesi tutmaz. Aynı düzen art arda gelmez.
+  const treeless = (l, id) => !TREE_PROFILES.includes(String(l[id]).split(':')[0]);
   function deal(id, seed, n, previous) {
-    const list = LAYOUTS[id];
-    const rights = [...new Set(list.map((l) => l.right))].sort();
-    const right = rights[mixSeed(seed, n * 7 + Number(id.slice(1))) % rights.length];
-    const closed = (l) => !l.cati?.includes(':merdiven') && /:(yol|onarim)/.test(`${l.cati} ${l.dam} ${l.sol} ${l.sag}`);
-    let pool = list.map((l, i) => i).filter((i) => list[i].right === right && i !== previous);
-    const wantClosed = mixSeed(seed, n * 13 + 1) % 3 === 0;
-    const some = pool.filter((i) => closed(list[i]) === wantClosed);
-    if (some.length) pool = some;
-    return pool[mixSeed(seed, n * 31 + Number(id.slice(1))) % pool.length];
+    const list = LAYOUTS[id], salt_ = Number(id.slice(1));
+    const all = list.map((l, i) => i).filter((i) => list[i].fresh && i !== previous);
+    const rights = [...new Set(all.map((i) => list[i].right))].sort();
+    const right = rights[mixSeed(seed, n * 7 + salt_) % rights.length];
+    let pool = all.filter((i) => list[i].right === right);
+    const narrow = (test) => { const some = pool.filter((i) => test(list[i])); if (some.length) pool = some; };
+    // doğru yer on seferde altı kez ağaçlı; yanlış yerlerden en az biri ağaçsız
+    const tree = mixSeed(seed, n * 17 + 5) % 10 < 6;
+    narrow((l) => treeless(l, l.right) !== tree);
+    narrow((l) => Object.keys(l).some((k) => ['cati', 'dam', 'sol', 'sag'].includes(k) && k !== l.right && treeless(l, k)));
+    return pool[mixSeed(seed, n * 31 + salt_) % pool.length];
   }
-  const spotOf = (job, id) => job.spots.find((s) => s.id === id);
 
   // Zemindeki gölge resmi: her karenin ortasında aynı lit() sorulur (1 = gölge). Sahne ve düz plan bunu boyar.
   const GRID = { x0: -10.02, z0: -6.06, step: 0.12, nx: 167, nz: 109 }; // yer ortaları (±5.4, 1.2) tam bir karenin ortasıdır
@@ -248,21 +500,28 @@
   // Her iş için bütün avlu düzenleri sınanır; yalnız TEK doğru kurulumu olanlar kalır (yaylada yön de tektir).
   const ROOFS = { T2: ['acik', 'acik:onarim', 'sabah', 'ogleden'], T3: ['acik', 'acik:onarim', 'sabah', 'ogleden'], T4: ['acik:merdiven'], T5: ['acik', 'acik:onarim', 'sabah', 'ogleden'], T7: ['acik', 'acik:onarim', 'sabah', 'ogleden'] };
   const GROUND = ['acik', 'acik:yol', 'sabah', 'ogleden', 'az', 'tam'];
-  for (const id of Object.keys(ROOFS)) {
+  // Listenin başı eski düzenlerdir (kayıtlar düzenin sıra numarasını saklar); yeni dağıtım yalnız sonrakilerden (fresh) yapılır.
+  const NEW_GROUND = ['arka', 'duvarD', 'duvarB', 'arasi'];
+  for (const id of Object.keys(ROOFS)) lazy(LAYOUTS, id, () => {
     const base = JOBS.find((j) => j.id === id), roofId = base.yard === 'yayla' ? 'dam' : 'cati', list = [];
-    for (const roof of ROOFS[id]) for (const sol of GROUND) for (const sag of GROUND) for (const when of id === 'T5' ? ['sabah', 'ikindi'] : [null]) {
-      const layout = { [roofId]: roof, sol, sag, ...(when ? { when } : {}) };
-      if ([roof, sol, sag].filter((x) => /:(yol|onarim)/.test(x)).length > 1) continue;
-      if ([sol, sag].filter((x) => x === 'tam').length > 1) continue;
-      const q = { ...base, ...yardOf(base.yard, layout), when };
-      const sols = solutions(q);
-      if (sols.length === 1) list.push(Object.assign(layout, { right: sols[0].spot, dir: sols[0].dir }));
+    for (const fresh of [false, true]) {
+      const grounds = fresh ? [...GROUND, ...NEW_GROUND] : GROUND;
+      for (const roof of ROOFS[id]) for (const sol of grounds) for (const sag of grounds) for (const when of id === 'T5' ? ['sabah', 'ikindi'] : [null]) {
+        if (fresh && ![sol, sag].some((x) => NEW_GROUND.includes(x))) continue;
+        const layout = { [roofId]: roof, sol, sag, ...(when ? { when } : {}) };
+        if ([roof, sol, sag].filter((x) => /:(yol|onarim)/.test(x)).length > 1) continue;
+        if ([sol, sag].filter((x) => x === 'tam' || x === 'arasi').length > 1) continue;
+        const q = { ...base, ...yardOf(base.yard, layout), when };
+        const sols = solutions(q);
+        if (sols.length === 1) list.push(Object.assign(layout, { right: sols[0].spot, dir: sols[0].dir }, fresh ? { fresh: true } : {}));
+      }
     }
-    LAYOUTS[id] = list;
-  }
+    return list;
+  });
 
-  const CODES = ['E_PANEL_SU', 'E_SU_PANEL', 'E_CIHAZ', 'E_GOLGE', 'E_SAAT', 'E_GECE', 'E_ULASIM', 'E_YOL', 'E_ONARIM', 'E_BOSA', 'E_YON', 'E_FIKIR', 'E_GEREKCE'];
-  const ERROR_TO_LEVEL = Object.fromEntries(CODES.map((c) => [c, LID]));
+  const CODES = ['E_PANEL_SU', 'E_SU_PANEL', 'E_CIHAZ', 'E_GOLGE', 'E_SAAT', 'E_GECE', 'E_ULASIM', 'E_YOL', 'E_ONARIM', 'E_BOSA', 'E_YON', 'E_FIKIR', 'E_GEREKCE', 'E_TANI', 'E_TOZ', 'E_AKU_ESKI', 'E_BULUT', 'E_GEC', 'E_AKSAM', 'E_LAMBA', 'E_BEKLEMEZ', 'E_ERTELE'];
+  const LEVEL_CODES = { [L2]: ['E_TANI', 'E_TOZ', 'E_AKU_ESKI'], [L3]: ['E_BULUT', 'E_GEC', 'E_AKSAM', 'E_LAMBA', 'E_BEKLEMEZ', 'E_ERTELE'] };
+  const ERROR_TO_LEVEL = Object.fromEntries(CODES.map((c) => [c, c === 'E_TANI' || c === 'E_TOZ' || c === 'E_AKU_ESKI' ? L2 : LEVEL_CODES[L3].includes(c) ? L3 : LID]));
 
   function shuffle(list, seed, salt) {
     const a = list.slice();
@@ -276,18 +535,30 @@
   }
   const entry = (s) => s.queue[s.ti];
   const job = (s) => jobOf(entry(s));
-  const salt = (s) => Number(entry(s).id.slice(1)) * 8 + entry(s).again;
+  const salt = (s) => (s.lv || 0) * 512 + Number(entry(s).id.slice(1)) * 8 + entry(s).again;
   const tray = (s) => shuffle(DEVICES, s.seed, salt(s));
   const whys = (s) => shuffle(WHY[entry(s).id] || [], s.seed, salt(s) + 90);
   const stamps = (s, part) => shuffle(IDEAS[job(s).idea][part], s.seed, salt(s) + (part === 'why' ? 40 : 60));
-  const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LID, ...payload } });
+  const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LEVELS[s.lv || 0].id, ...payload } });
+  // Yeni bir onarım ya da gün: aynı işin öncekinden farklı düzeni.
+  function variant(s, spec, count) {
+    const prev = s.last_v[spec];
+    let v = mixSeed(s.seed, s.dealt++ * 11 + Number(spec.slice(1))) % count;
+    if (count > 1 && v === prev) v = (v + 1) % count;
+    s.last_v[spec] = v;
+    return v;
+  }
   function begin(s) {
     const e = entry(s), base = JOBS.find((j) => j.id === e.id);
-    if (base.need && e.v === undefined) {
+    if (base.pool && !e.of) e.of = base.pool[mixSeed(s.seed, s.dealt * 5 + Number(e.id.slice(1)) + e.again) % base.pool.length];
+    const real = base.pool ? JOBS.find((j) => j.id === e.of) : base;
+    if (real.kind === 'repair' && e.v === undefined) e.v = variant(s, real.id, REPAIR_LAYOUTS[real.id].length);
+    else if (real.kind === 'day' && e.v === undefined) e.v = variant(s, real.id, DAYS[real.id].length);
+    else if (!real.kind && real.need && e.v === undefined) {
       e.v = deal(e.id, s.seed, s.dealt++, s.last_v[e.id]);
       s.last_v[e.id] = e.v;
     }
-    if (base.kind === 'idea' && !e.idea) {
+    if (real.kind === 'idea' && !e.idea) {
       // Fikirler sırayla gelir; altısı bitmeden hiçbiri yinelenmez, ikinci fikir işi ilk fikri hiç getirmez.
       const order = shuffle(IDEA_IDS, s.seed, 7);
       let idea = order[s.ideas++ % order.length];
@@ -295,24 +566,40 @@
       e.idea = idea;
     }
     const q = job(s);
-    s.step = q.kind === 'watch' ? 'watch' : q.kind === 'idea' ? 'verdict' : 'build';
+    s.step = q.kind === 'watch' ? 'watch' : q.kind === 'idea' ? 'verdict' : q.kind === 'repair' ? 'look' : q.kind === 'day' ? 'plan' : 'build';
     s.build = { dev: null, spot: null, aku: false, dir: 'guney' };
+    s.fix = { tools: [], spot: null, dev: null, found: [] };
+    s.plan = {}; s.pick = null;
     s.res = null; s.tries = 0; s.hint = e.coach ? 1 : 0; s.dirty = true; s.miss = false; s.last = null;
   }
-  function init(seed) {
-    const s = { v: 3, seed: seed || 1, queue: JOBS.map((j) => ({ id: j.id, again: 0 })), ti: 0, records: [], events: [], done: false, dealt: 0, ideas: 0, last_v: {}, fails: {}, sat: 0 };
+  const firstStep = (s) => { const q = job(s); return q.kind === 'watch' ? 'watch' : q.kind === 'idea' ? 'verdict' : q.kind === 'repair' ? 'look' : q.kind === 'day' ? 'plan' : 'build'; };
+  const levelOf = (s) => LEVELS[s.lv || 0];
+  // Bir bölümü (yeniden) aç: sıraya o bölümün işleri gelir.
+  function startLevel(s, lv) {
+    s.lv = lv; s.top = Math.max(s.top || 0, lv);
+    s.queue = levelJobs(lv).map((j) => ({ id: j.id, again: 0 })); s.ti = 0; s.done = false; s.fails = {}; s.sat = 0;
+    s.records = s.records.filter((r) => (r.lv || 0) !== lv);
     begin(s);
     s.step = 'intro';
-    event(s, 'level_started', { phase: LEVELS[0].phase });
+    event(s, 'level_started', { phase: LEVELS[lv].phase });
+  }
+  function init(seed) {
+    const s = { v: 3, seed: seed || 1, lv: 0, top: 0, queue: [], ti: 0, records: [], events: [], done: false, dealt: 0, ideas: 0, last_v: {}, fails: {}, sat: 0 };
+    startLevel(s, 0);
     return s;
   }
   // İpucu: birlikte yapılan işlerde her zaman; tek başına işlerde iki başarısız denemeden sonra.
   const hintable = (s) => { const q = job(s); return !s.hint && s.step === 'build' && (q.phase === 'guided' || s.tries >= 2); };
-  const ready = (s) => !!(s.build.dev && s.build.spot && s.dirty);
+  const ready = (s) => {
+    const q = job(s);
+    if (q.kind === 'repair') return s.dirty && (s.fix.tools.length > 0) && (!s.fix.tools.includes('tasi') || !!s.fix.spot) && (!s.fix.tools.includes('degis') || !!s.fix.dev);
+    if (q.kind === 'day') return s.dirty && q.day.cards.every((c) => s.plan[c]);
+    return !!(s.build.dev && s.build.spot && s.dirty);
+  };
   const clean = (s) => !s.miss && !s.hint;
   // Yardımsız ve yanlışsız çözülmeyen iş yeniden gelir; atlama yok.
   const willRepeat = (s) => job(s).kind !== 'watch' && !clean(s);
-  const mastered = (s) => JOBS.filter((j) => s.records.some((r) => r.id === j.id && r.clean)).map((j) => j.id);
+  const mastered = (s) => levelJobs(s.lv || 0).filter((j) => s.records.some((r) => r.id === j.id && r.clean)).map((j) => j.id);
 
   function actions(s) {
     if (s.done) return [];
@@ -320,11 +607,25 @@
     const ids = [];
     if (s.step === 'intro') ids.push('start');
     else if (s.step === 'watch') ids.push('run');
-    else if (s.step === 'watched' || s.step === 'said' || s.step === 'rest') ids.push('next');
+    else if (s.step === 'watched' || s.step === 'said' || s.step === 'rest' || s.step === 'levelend') ids.push('next');
+    else if (s.step === 'look') ids.push(s.res ? 'next' : 'run');
+    else if (s.step === 'diagnose') ids.push(...shuffle(FAULTS, s.seed, salt(s) + 70).map((f) => 'cause-' + f));
+    else if (s.step === 'plan') {
+      q.day.cards.forEach((c) => ids.push('card-' + c));
+      if (s.pick) SLOTS.forEach((x) => ids.push('slot-' + x));
+      if (hintable(s)) ids.push('hint');
+      if (ready(s)) ids.push('run');
+    }
     else if (s.step === 'verdict') ids.push(...VERDICTS.map((v) => 'idea-' + v));
     else if (s.step === 'reason') ids.push(...stamps(s, 'why').map((w) => 'why-' + w));
     else if (s.step === 'more') ids.push(...stamps(s, 'more').map((w) => 'why-' + w));
-    else if (s.step === 'build') {
+    else if (s.step === 'build' && q.kind === 'repair') {
+      Object.values(TOOLS).forEach((t) => ids.push('tool-' + t));
+      if (s.fix.tools.includes('tasi')) q.spots.filter((p) => p.id !== q.at).forEach((p) => ids.push('spot-' + p.id));
+      if (s.fix.tools.includes('degis')) DEVICES.filter((d) => d !== broken(q, q.at).dev).forEach((d) => ids.push('dev-' + d));
+      if (hintable(s)) ids.push('hint');
+      if (ready(s)) ids.push('run');
+    } else if (s.step === 'build') {
       tray(s).forEach((d) => ids.push('dev-' + d));
       q.spots.forEach((p) => ids.push('spot-' + p.id));
       ids.push('aku');
@@ -341,11 +642,13 @@
   // Bitince: ilk denemede ve yardımsız çözülmeyen iş hemen ardından, yeniden dağıtılmış avluyla gelir.
   // İki yanlıştan sonra bir kez birlikte (yönlendirmeli) kurulur, sonra yine tek başına denenir.
   function finishJob(s) {
-    const q = job(s), e = entry(s), ok = q.kind === 'watch' || clean(s);
-    s.records.push({ id: e.id, again: e.again, phase: q.phase, clean: ok, coach: !!e.coach });
+    const q = job(s), e = entry(s), ok = q.kind === 'watch' || clean(s), lv = s.lv || 0;
+    s.records.push({ id: e.id, lv, again: e.again, phase: q.phase, clean: ok, coach: !!e.coach });
     if (willRepeat(s)) {
       s.fails[e.id] = e.coach ? 0 : (s.fails[e.id] || 0) + 1;
-      s.queue.splice(s.ti + 1, 0, s.fails[e.id] >= 2 ? { id: e.id, again: e.again + 1, coach: true } : { id: e.id, again: e.again + 1 });
+      const next = { id: e.id, again: e.again + 1 };
+      if (e.of) next.of = e.of; // pekiştirmede aynı tür iş, yeni düzen
+      s.queue.splice(s.ti + 1, 0, s.fails[e.id] >= 2 ? { ...next, coach: true } : next);
     }
     s.sat += 1;
     if (s.ti + 1 < s.queue.length) {
@@ -353,14 +656,16 @@
       if (s.sat >= SITTING) { s.sat = 0; s.step = 'rest'; }
       return;
     }
+    const mine = s.records.filter((r) => (r.lv || 0) === lv);
+    const solo = mine.filter((r) => r.clean && r.id !== 'T1').length;
+    event(s, 'level_completed', { phase: LEVELS[lv].phase, tasksTotal: mine.length, tasksCorrect: mine.length, tasksIndependentCorrect: Math.min(solo, mine.length) });
+    if (lv + 1 < LEVELS.length) { s.step = 'levelend'; s.sat = 0; return; }
     s.step = 'done'; s.done = true;
-    const solo = s.records.filter((r) => r.clean && r.id !== 'T1').length;
-    event(s, 'level_completed', { phase: 'guided', tasksTotal: s.records.length, tasksCorrect: s.records.length, tasksIndependentCorrect: Math.min(solo, s.records.length) });
   }
   // Yerden kaynaklanan yanlışlar: aynı avluda sıradaki yeri denemek yok, avlu yeniden dağıtılır.
   const PLACE = ['E_GOLGE', 'E_SAAT', 'E_YOL', 'E_ONARIM', 'E_ULASIM', 'E_YON'];
-  const redeal = (s) => s.step === 'result' && !s.res.ok && PLACE.includes(s.res.err);
-  const taskId = (s) => `${entry(s).id}${entry(s).again ? '-r' + entry(s).again : ''}`;
+  const redeal = (s) => s.step === 'result' && !s.res.ok && !job(s).kind && PLACE.includes(s.res.err);
+  const taskId = (s) => `${entry(s).of || entry(s).id}${entry(s).again ? '-r' + entry(s).again : ''}`;
   const answer = (b) => `${b.dev}@${b.spot}${b.aku ? '+aku' : ''}:${b.dir}`;
   function choose(s, stepId, right, arg, code, after) {
     const ok = arg === right;
@@ -374,8 +679,34 @@
     s.events = [];
     const id = a.id, cut = id.indexOf('-'), head = cut < 0 ? id : id.slice(0, cut), arg = cut < 0 ? '' : id.slice(cut + 1);
     if (id === 'listen' || s.done) return;
+    if (s.step === 'levelend') { if (id === 'next') startLevel(s, (s.lv || 0) + 1); return; }
     const q = job(s);
-    if (id === 'start') { s.step = 'watch'; return; }
+    if (id === 'start') { s.step = firstStep(s); return; }
+    if (head === 'cause') {
+      const open = q.faults.filter((f) => !s.fix.found.includes(f)), ok = open.includes(arg);
+      event(s, 'attempt', { taskId: taskId(s), stepId: 'cause', correct: ok, errorCode: ok ? null : 'E_TANI', hintLevel: s.hint, response: arg });
+      s.last = arg;
+      if (!ok) { s.miss = true; return; }
+      s.fix.found.push(arg); s.last = null;
+      if (s.fix.found.length === q.faults.length) { s.step = 'build'; s.res = null; }
+      return;
+    }
+    if (head === 'tool') {
+      const on = s.fix.tools;
+      if (on.includes(arg)) on.splice(on.indexOf(arg), 1); else on.push(arg);
+      if (arg === 'tasi' && !on.includes(arg)) s.fix.spot = null;
+      if (arg === 'degis' && !on.includes(arg)) s.fix.dev = null;
+      s.dirty = true; return;
+    }
+    if (q.kind === 'repair' && head === 'spot') { s.fix.spot = arg; s.dirty = true; return; }
+    if (q.kind === 'repair' && head === 'dev') { s.fix.dev = arg; s.dirty = true; return; }
+    if (head === 'card') { s.pick = arg; return; }
+    if (head === 'slot') {
+      if (!s.pick) return;
+      s.plan[s.pick] = arg; s.dirty = true;
+      s.pick = q.day.cards.find((c) => !s.plan[c]) || null;
+      return;
+    }
     if (head === 'idea') { choose(s, 'verdict', IDEAS[q.idea].verdict, arg, 'E_FIKIR', 'reason'); return; }
     // Cihaz değişince akü sökülür: eski seçim yeni düzeneğe taşınmaz.
     if (head === 'dev') { if (s.build.dev !== arg) s.build.aku = false; s.build.dev = arg; s.dirty = true; return; }
@@ -385,17 +716,29 @@
     if (id === 'hint') { s.hint = 1; event(s, 'hint_used', { taskId: taskId(s), hintLevel: 1 }); return; }
     if (id === 'run') {
       if (q.kind === 'watch') { s.step = 'watched'; event(s, 'tutorial_completed', {}); return; }
-      s.res = simulate(q, s.build); s.tries += 1; s.dirty = false; s.step = 'result';
+      if (s.step === 'look') { s.res = runSystem(q, broken(q, q.at)); return; } // bozuk hâli izle
+      let response;
+      if (q.kind === 'repair') {
+        const r = runSystem(q, repaired(q, q.at, s.fix));
+        r.waste = r.ok && s.fix.tools.some((t) => !neededTools(q).includes(t)); // gerekmeyen parça değişti
+        s.res = r; response = `${s.fix.tools.slice().sort().join('+')}:${r.spot}:${r.dev}`;
+      } else if (q.kind === 'day') {
+        s.res = simulateDay(q.day, s.plan); response = q.day.cards.map((c) => `${c}@${s.plan[c]}`).join(',');
+      } else { s.res = simulate(q, s.build); response = answer(s.build); }
+      s.tries += 1; s.dirty = false; s.step = 'result';
       const good = s.res.ok && !s.res.waste;
       if (!good) s.miss = true;
-      event(s, 'attempt', { taskId: taskId(s), stepId: 'run', correct: good, errorCode: s.res.err || (s.res.waste ? 'E_BOSA' : null), hintLevel: s.hint, response: answer(s.build) });
+      event(s, 'attempt', { taskId: taskId(s), stepId: 'run', correct: good, errorCode: s.res.err || (s.res.waste ? 'E_BOSA' : null), hintLevel: s.hint, response });
       return;
     }
     if (id === 'fix') {
       if (redeal(s)) { finishJob(s); return; }
       s.last = s.res.err || 'E_BOSA';
-      if (s.res.ok) { s.build.aku = false; s.dirty = true; } // "Aküsüz kur": akü gerçekten sökülür
-      s.res = null; s.step = 'build'; return;
+      if (q.kind === 'repair') {
+        // fazladan takılanlar sökülür
+        if (s.res.ok) { s.fix.tools = s.fix.tools.filter((t) => neededTools(q).includes(t)); s.dirty = true; }
+      } else if (q.kind !== 'day' && s.res.ok) { s.build.aku = false; s.dirty = true; } // "Aküsüz kur": akü gerçekten sökülür
+      s.res = null; s.step = q.kind === 'day' ? 'plan' : 'build'; return;
     }
     if (id === 'ask') { s.step = 'why'; s.last = null; return; }
     if (head === 'why') {
@@ -404,7 +747,8 @@
       return;
     }
     if (id === 'next') {
-      if (s.step === 'rest') { s.step = q.kind === 'watch' ? 'watch' : q.kind === 'idea' ? 'verdict' : 'build'; return; }
+      if (s.step === 'rest') { s.step = firstStep(s); return; }
+      if (s.step === 'look') { s.step = 'diagnose'; s.last = null; return; }
       finishJob(s);
     }
   }
@@ -414,6 +758,16 @@
     if (s.done) return [];
     const q = job(s);
     if (s.step === 'intro') return ['start'];
+    if (s.step === 'levelend') return ['next'];
+    if (s.step === 'look') return [s.res ? 'next' : 'run'];
+    if (s.step === 'diagnose') return ['cause-' + q.faults.find((f) => !s.fix.found.includes(f))];
+    if (s.step === 'plan') {
+      const best = dayPlans(q.day).list[0];
+      if (s.pick && s.plan[s.pick] !== best[s.pick]) return ['slot-' + best[s.pick]];
+      const off = q.day.cards.find((c) => s.plan[c] !== best[c]);
+      if (off) return ['card-' + off];
+      return s.dirty ? ['run'] : ['card-' + q.day.cards[0]];
+    }
     if (s.step === 'watch') return ['run'];
     if (s.step === 'watched' || s.step === 'said' || s.step === 'rest') return ['next'];
     if (s.step === 'verdict') return ['idea-' + IDEAS[q.idea].verdict];
@@ -421,6 +775,14 @@
     if (s.step === 'more') return ['why-' + IDEAS[q.idea].more[0]];
     if (s.step === 'result') return [s.res.ok && !s.res.waste ? (q.why ? 'ask' : 'next') : 'fix'];
     if (s.step === 'why') return ['why-' + WHY[entry(s).id][0]];
+    if (q.kind === 'repair') {
+      const need = neededTools(q), on = s.fix.tools;
+      const extra = on.find((t) => !need.includes(t)); if (extra) return ['tool-' + extra];
+      const miss = need.find((t) => !on.includes(t)); if (miss) return ['tool-' + miss];
+      if (need.includes('tasi') && s.fix.spot !== q.right) return ['spot-' + q.right];
+      if (need.includes('degis') && s.fix.dev !== WANT[q.need]) return ['dev-' + WANT[q.need]];
+      return s.dirty ? ['run'] : ['tool-' + need[0]];
+    }
     const sol = solutions(q)[0], b = s.build;
     if (b.dev !== sol.dev) return ['dev-' + sol.dev];
     if (b.spot !== sol.spot) return ['spot-' + sol.spot];
@@ -431,7 +793,7 @@
   }
   function solve(state) {
     const s = JSON.parse(JSON.stringify(state)), route = [];
-    while (!s.done && route.length < 400) {
+    while (!s.done && route.length < 1600) {
       const id = goodList(s)[0];
       if (!actions(s).some((x) => x.id === id)) throw new Error(`${job(s).id} ${s.step}: ${id}`);
       route.push(id); apply(s, { id });
@@ -442,20 +804,43 @@
   function validSave(s) {
     if (!s || s.v !== 3 || !Array.isArray(s.queue) || !Array.isArray(s.records) || !Number.isInteger(s.ti) || !s.queue[s.ti]) return false;
     if (!s.queue.every((e) => e && JOBS.some((j) => j.id === e.id) && Number.isInteger(e.again))) return false;
-    if (!['intro', 'watch', 'watched', 'verdict', 'reason', 'more', 'build', 'result', 'why', 'said', 'rest', 'done'].includes(s.step)) return false;
+    if (!['intro', 'watch', 'watched', 'verdict', 'reason', 'more', 'build', 'result', 'why', 'said', 'rest', 'look', 'diagnose', 'plan', 'levelend', 'done'].includes(s.step)) return false;
+    if (s.lv !== undefined && !LEVELS[s.lv]) return false;
     return !!s.build && typeof s.build === 'object' && (s.step !== 'result' || !!s.res);
   }
 
+  // Eski (tek bölümlük) kayıt: açılır; bitirmiş olan yeni bölümden devam eder, yarıda olan kaldığı yerden.
+  function upgrade(snap) {
+    const s = JSON.parse(JSON.stringify(snap));
+    if (s.lv === undefined) {
+      s.lv = 0; s.top = 0; s.records = s.records.map((r) => ({ ...r, lv: 0 }));
+      s.fix = { tools: [], spot: null, dev: null, found: [] }; s.plan = {}; s.pick = null;
+      if (s.done) { s.done = false; s.step = 'levelend'; s.sat = 0; }
+    }
+    return s;
+  }
+  // Değerlendirmeden gelen "şu bölüme dön": yalnız daha önce ulaşılmış bölüm açılır (atlama yok).
+  function goLevel(state, levelId) {
+    const lv = LEVELS.findIndex((l) => l.id === levelId);
+    if (lv < 0 || lv === (state.lv || 0) || lv > (state.top || 0)) return null;
+    const s = JSON.parse(JSON.stringify(state)); s.events = []; startLevel(s, lv);
+    return s;
+  }
+
   window.GAME_RULES = {
+    upgrade, goLevel, levelJobs, FAULTS, TOOLS, REPAIR_LAYOUTS, DAYS, CARDS, SLOTS, SUN, runSystem, broken, repaired, neededTools, simulateDay, flow, dayPlans, allPlans,
     LEVELS, ERROR_TO_LEVEL, CODES, JOBS, LAYOUTS, PLACE, SITTING, redeal, mastered, deal, roofFace, roofMap, WHEN, WHY, IDEAS, VERDICTS, GRID, DEVICES, DIRS, COST, LIMIT, TILT, shadeMap, yardOf, stamps, willRepeat,
     sunDir, lit, power, share, litHours, temperature, lampHours, mirror, jobOf, simulate, combos, solutions,
     job, entry, tray, whys, hintable, ready, validSave, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
-    phase: () => LID, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
-    progress: (s) => (s.done ? 1 : mastered(s).length / JOBS.length),
+    phase: (s) => LEVELS[s?.lv || 0].id, step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
+    progress: (s) => (s.done ? 1 : ((s.lv || 0) + (s.step === 'levelend' ? 1 : mastered(s).length / levelJobs(s.lv || 0).length)) / LEVELS.length),
     tags(s, a) {
       const tag = (k, ok) => [`${k}:${ok ? 'follow' : 'violate'}`];
-      if (a.id === 'run' && s.step === 'build') { const r = simulate(job(s), s.build); return tag('K1', r.ok && !r.waste); }
+      if (a.id === 'run' && s.step === 'build' && !job(s).kind) { const r = simulate(job(s), s.build); return tag('K1', r.ok && !r.waste); }
+      if (a.id === 'run' && s.step === 'build') { const q = job(s), r = runSystem(q, repaired(q, q.at, s.fix)); return tag('K1', r.ok && s.fix.tools.every((t) => neededTools(q).includes(t))); }
+      if (a.id === 'run' && s.step === 'plan') return tag('K1', simulateDay(job(s).day, s.plan).ok);
+      if (a.id.startsWith('cause-')) return tag('K3', job(s).faults.includes(a.id.slice(6)));
       if (a.id.startsWith('idea-')) return tag('K2', a.id.slice(5) === IDEAS[job(s).idea].verdict);
       if (a.id.startsWith('why-')) { const q = job(s), list = s.step === 'why' ? WHY[q.id] : IDEAS[q.idea][s.step === 'reason' ? 'why' : 'more']; return tag('K3', a.id.slice(4) === list[0]); }
       return [];

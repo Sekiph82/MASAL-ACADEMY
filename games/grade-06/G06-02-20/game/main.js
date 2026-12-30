@@ -58,8 +58,14 @@ let shadowHour = 10;
 const END = { sicak: 19.6, gece: 20.2, ogle: 13.2, gunduz: 15.2 };
 const endHour = (q, res) => (q.need === 'gunduz' ? (q.when === 'sabah' ? 12.2 : 17) : END[q.need]);
 // Lamba erken söndüyse saat, söndüğü ana kadar ilerler: çocuk söndüğünü görür.
-const endOf = (q, res) => (q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : endHour(q, res));
+const endOf = (q, res) => {
+  if (q.kind === 'day') return res && !res.ok ? { sabah: 9.5, ogle: 12.5, ikindi: 15.5, aksam: 18.8 + nightOf(q, res), yarin: 20.2 }[res.at] : 20.2;
+  return q.need === 'gece' && res && !res.ok && res.night > 0 ? 18.8 + res.night : endHour(q, res);
+};
+// Planlanan günde lambaların yandığı saat: aküde kalan pay kadar.
+const nightOf = (q, res) => (res.ok ? 6 : Math.floor((5 * res.lamp) / q.day.lamp));
 const BLOCKED = ['E_ULASIM', 'E_YOL', 'E_ONARIM'];
+const errText = (res) => (res.err === 'E_YON' && res.dir === 'kuzey' ? 'err.E_YON.repair' : `err.${res.err}`);
 // Fikir sahnesi: karar ve neden tamamlanınca fikrin çalışan hali gösterilir.
 const IDEA_HOUR = { golgelik: 13, lamba: 20, altpanel: 20, sulama: 17, agac: 13, dolap: 20 };
 const IDEA_NIGHT = ['lamba', 'dolap']; // doğru çözülünce gece ışığı/soğutması süren fikirler
@@ -108,9 +114,40 @@ function finishDay() {
 // ---------------------------------------------------------------- parçalar
 const coins = (n) => h('span', { class: 'coins', 'aria-label': t('ui.coin', { n }) }, Array.from({ length: n }, () => h('i')));
 const thumb = (d) => h('img', { class: 'thumb', src: view.thumb(d), alt: '', draggable: 'false' });
+const phaseBadge = (S, q) => h('span', { class: `phase p-${q.phase}` }, R.entry(S).again ? t('ui.again.badge') : t(`phase.${q.phase}`));
+const whoHead = (S, q) => h('div', { class: 'who' }, face(q.who), h('div', {}, h('b', {}, t(`who.${q.who}`)), phaseBadge(S, q)));
+const coachBox = (keys) => h('div', { class: 'coach' }, h('b', {}, t('coach.h')), h('ol', {}, keys.map((k) => h('li', {}, t(k)))));
+const sayi1 = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+// Ölçüm fişi: bozuk düzenin ne yaptığını gösteren sayılar (hepsi kural kaydından).
+function sheet(q) {
+  const r = R.runSystem(q, R.broken(q, q.at));
+  const lines = [t('sheet.dev', { v: t(`dev.${r.dev}`) })];
+  if (q.need === 'gece') lines.push(t('sheet.need.gece', { n: q.hours }));
+  if (q.need === 'gunduz') { const [from, to] = R.WHEN[q.when]; lines.push(t('sheet.need.gunduz', { from, to })); }
+  if (r.dev !== 'ocak') lines.push(t('sheet.dir', { v: t(`dir.${r.dir}`) }));
+  lines.push(t('sheet.sun', { v: sayi1(r.sun) }));
+  if (r.output !== null) lines.push(t('sheet.output', { v: r.output }));
+  if (q.need === 'sicak') lines.push(t('sheet.temp', { v: r.temp }));
+  if (q.need === 'ogle') lines.push(t('sheet.cook', { v: sayi1(r.cook) }));
+  if (q.need === 'gece') lines.push(!r.aku ? t('sheet.aku.none') : r.old ? t('sheet.aku.old', { v: r.night, n: R.lampHours(r.share) }) : t('sheet.aku', { v: r.night }));
+  return h('div', { class: 'sheet' }, h('b', {}, t('ui.sheet')), h('ul', {}, lines.map((x) => h('li', {}, x))));
+}
 function card(S, q) {
   const again = R.entry(S).again;
   const idea = q.kind === 'idea';
+  if (q.kind === 'repair') {
+    const seen = S.step !== 'look' || !!S.res;
+    return [whoHead(S, q), h('h2', { 'data-ga-goal': true }, t(`${q.spec}.title`)), h('p', { class: 'need' }, t(`${q.spec}.need`)),
+      seen ? sheet(q) : h('p', { class: 'wait' }, t('ui.sheet.wait')),
+      R.entry(S).coach ? coachBox(['coach.repair.1', 'coach.repair.2', 'coach.repair.3']) : null];
+  }
+  if (q.kind === 'day') {
+    const d = q.day, facts = [t('day.f1', { cap: d.cap, b0: d.b0 }), t('day.f2'), t('day.f3', { lamp: d.lamp }),
+      d.cards.includes('sut') ? t('day.f4') : null, d.cards.includes('firin') ? t('day.f5') : null, t('day.f6')].filter(Boolean);
+    return [whoHead(S, q), h('h2', { 'data-ga-goal': true }, t(`${q.spec}.title`)), h('p', { class: 'need' }, t(`${q.spec}.need`)),
+      h('ul', { 'aria-label': t('ui.facts') }, facts.map((f) => h('li', {}, f))),
+      R.entry(S).coach ? coachBox(['coach.day.1', 'coach.day.2', 'coach.day.3']) : null];
+  }
   const key = idea ? `idea.${q.idea}` : q.id;
   const facts = q.kind === 'watch' ? [] : idea ? ['f1', 'f2'] : q.when ? [`f1.${q.when}`, 'f2'] : ['f1', 'f2'];
   return [
@@ -150,30 +187,100 @@ function reason(S, q) {
   return t(`err.${res.err}`, { spot: t(`spot.${res.spot}`), v: sayi(res.sun) });
 }
 function counter(S) {
-  const order = R.JOBS.map((j) => j.id);
-  return t('ui.task', { n: order.indexOf(R.entry(S).id) + 1, m: order.length }) + (R.entry(S).again ? ` · ${t(R.entry(S).coach ? 'ui.task.coach' : 'ui.task.again')}` : '');
+  const order = R.levelJobs(S.lv || 0).map((j) => j.id);
+  return t('ui.task', { n: order.indexOf(R.entry(S).id) + 1, m: order.length }) + (R.entry(S).again ? ` · ${t(R.entry(S).coach ? 'ui.task.coach' : R.job(S).kind === 'day' ? 'ui.task.again.day' : 'ui.task.again')}` : '');
 }
+// ---------------------------------------------------------------- onarım ve gün planı
+function repairDock(S, q) {
+  const on = S.fix.tools;
+  const tools = Object.values(R.TOOLS).map((x) => act(`tool-${x}`, `toolbtn ${on.includes(x) ? 'on' : ''}`, { 'aria-pressed': String(on.includes(x)) }, t(`tool.${x}`)));
+  const devs = on.includes('degis') ? h('div', { class: 'devrow' }, R.DEVICES.filter((d) => d !== R.broken(q, q.at).dev).map((d) => act(`dev-${d}`, `toolbtn dev ${S.fix.dev === d ? 'on' : ''}`, { 'aria-pressed': String(S.fix.dev === d) }, t(`dev.${d}`)))) : null;
+  const need = !on.length ? 'ui.tool.pick' : on.includes('tasi') && !S.fix.spot ? 'ui.tool.spot' : on.includes('degis') && !S.fix.dev ? 'ui.tool.dev' : 'ui.need.change';
+  const run = R.ready(S) ? act('run', 'go big', {}, h('i', { class: 'sunicon' }), t('ui.run'))
+    : h('button', { type: 'button', class: 'go big', disabled: true }, t(need));
+  return [h('div', { class: 'fixbox' }, devs, h('div', { class: 'toolgrid' }, tools)), run];
+}
+function planner(S, q, flow) {
+  const d = q.day, build = !flow;
+  const cols = R.SLOTS.map((slot, i) => {
+    const sky = i < 3 ? d.w[i] : slot === 'aksam' ? 'yok' : 'yarin';
+    const chips = d.cards.filter((c) => S.plan[c] === slot).map((c) => h('i', { class: 'chip' }, `${t(`card.${c}`)} ${R.CARDS[c].c}`));
+    const block = flow?.blocks[i];
+    const inner = [h('b', {}, t(`slot.${slot}`)), h('span', { class: `sky s-${sky}` }, h('i'), t(`sky.${sky}`), i < 3 ? ` +${R.SUN[sky]}` : ''), h('span', { class: 'chips' }, chips),
+      block ? h('em', { class: block.short ? 'low' : '' }, t('ui.plan.bat', { v: block.bat })) : null];
+    return build ? act(`slot-${slot}`, `slot ${flow?.at === slot ? 'bad' : ''}`, { disabled: !S.pick }, inner) : h('div', { class: `slot ${flow.at === slot ? 'bad' : ''}` }, inner);
+  });
+  if (!build) return h('div', { class: 'strip' }, cols);
+  const cards = d.cards.map((c) => act(`card-${c}`, `jobcard ${S.pick === c ? 'on' : ''} ${S.plan[c] ? 'placed' : ''}`, { 'aria-pressed': String(S.pick === c) },
+    h('b', {}, t(`card.${c}`)), h('small', {}, `${t('ui.units', { v: R.CARDS[c].c })}${S.plan[c] ? ` · ${t(`slot.${S.plan[c]}`)}` : ''}`)));
+  const run = R.ready(S) ? act('run', 'go big', {}, h('i', { class: 'sunicon' }), t('ui.plan.run'))
+    : h('button', { type: 'button', class: 'go big', disabled: true }, t(S.pick ? 'ui.plan.slot' : 'ui.plan.pick'));
+  return h('div', { class: 'planner' }, h('div', { class: 'cards' }, cards, h('span', { class: 'batnow' }, t('ui.plan.now', { v: d.b0 }))), h('div', { class: 'planrow' }, h('div', { class: 'strip' }, cols), run));
+}
+// Onarım ve gün sonuçları: tek kutuda ne oldu, sayı ve neden.
+function extraResult(S, q) {
+  const res = S.res, mark = res.waste ? 'waste' : res.ok ? 'good' : 'bad', next = S.ti + 1 < S.queue.length || R.willRepeat(S) || (S.lv || 0) + 1 < R.LEVELS.length ? 'ui.next' : 'ui.finish';
+  let say, meterText, because, fixText;
+  if (q.kind === 'repair') {
+    say = t(res.ok ? 'repair.say.ok' : 'repair.say.no');
+    meterText = meter(q, res);
+    because = res.waste ? t('res.waste.repair') : res.ok ? t(`repair.ok.${q.need}`)
+      : res.err === 'E_CIHAZ' ? t(q.need === 'ogle' ? `err.E_CIHAZ.ogle.${res.dev}` : `err.E_CIHAZ.${q.need}`) : t(errText(res), { spot: t(`spot.${res.spot}`), v: sayi1(res.sun) });
+    fixText = res.waste ? 'ui.fix.extra' : 'ui.fix';
+  } else {
+    const b = res.blocks, waited = Object.values(S.plan).includes('yarin'), spill = b.reduce((a, x) => a + x.spill, 0);
+    say = t(res.ok ? 'G.say.ok' : res.err === 'E_ERTELE' ? 'G.say.wait' : 'G.say.no');
+    meterText = t('res.plan.bat', { a: b[0].bat, b: b[1].bat, c: b[2].bat, d: b[3].bat }) + (spill ? ` ${t('res.plan.spill', { v: spill })}` : '');
+    because = res.ok ? t(waited ? 'res.day.okw' : 'res.day.ok') : t(`err.${res.err}`, { slot: t(`slot.${res.at}`) });
+    fixText = 'ui.fix';
+  }
+  return h('div', { class: `result ${mark}` },
+    face(q.who, res.ok ? 'ok' : 'no'),
+    h('div', { class: 'what' },
+      h('h2', {}, t(res.waste ? 'res.waste.h' : res.ok ? 'res.ok.h' : 'res.no.h')),
+      h('p', { class: 'quote' }, `“${say}”`), h('p', { class: 'meter' }, meterText),
+      h('p', { class: 'because', 'data-ga-feedback-text': true }, because)),
+    h('div', { class: 'acts' },
+      !res.ok || res.waste ? act('fix', 'go amber', {}, t(fixText)) : null,
+      res.ok ? act('next', 'go', {}, t(next)) : null,
+      fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay'))));
+}
+
 // ---------------------------------------------------------------- ekran
 let lastAction = null, lastGoal = '';
 function render() {
   const S = K.S, q = R.job(S);
-  const running = S.step === 'result' || S.step === 'watched';
-  const dayKey = `${S.seed}:${S.ti}:${S.tries}:${S.step}`;
+  const running = S.step === 'result' || S.step === 'watched' || (S.step === 'look' && !!S.res);
+  const dayKey = `${S.seed}:${S.lv}:${S.ti}:${S.tries}:${S.step}`;
   if (running) startDay(dayKey, 7, S.step === 'watched' ? 20 : endOf(q, S.res), S.step === 'watched' ? 9000 : 7500);
   else if (S.step !== 'why' && S.step !== 'said') dayRun = null;
   const inDay = running && dayRun && !dayRun.done;
+  const lv = S.lv || 0;
   const mode = S.done ? 'done' : inDay ? 'day' : S.step;
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
 
-  $('level').textContent = S.step === 'intro' || S.step === 'rest' || S.done ? '' : counter(S);
-  const known = R.mastered(S);
-  $('progress').replaceChildren(...R.JOBS.map((j) => h('li', { class: known.includes(j.id) ? 'ok' : j.id === R.entry(S).id ? 'now' : '' })));
-  $('card').replaceChildren(...(['intro', 'done', 'rest'].includes(mode) ? [] : card(S, q).filter(Boolean)));
+  $('level').textContent = ['intro', 'rest', 'levelend'].includes(S.step) || S.done ? t(`lv.${lv + 1}`) : `${t(`lv.${lv + 1}`).split(':')[0]} · ${counter(S)}`;
+  const known = R.mastered(S), jobs = R.levelJobs(lv);
+  $('progress').replaceChildren(...jobs.map((j) => h('li', { class: known.includes(j.id) ? 'ok' : j.id === R.entry(S).id ? 'now' : '' })));
+  $('card').replaceChildren(...(['intro', 'done', 'rest', 'levelend'].includes(mode) ? [] : card(S, q).filter(Boolean)));
   const dock = [];
   let fb = '', fbClass = '', goal = '';
   if (mode === 'intro') {
-    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t('intro.h')), h('p', {}, t('intro.p'))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t('ui.start'))));
-    goal = t('intro.h');
+    const key = lv ? `lv${lv}` : 'intro';
+    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t(`${key}.h`)), h('p', {}, t(`${key}.p`))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t(lv ? 'le.go' : 'ui.start'))));
+    goal = t(`${key}.h`);
+  } else if (mode === 'levelend') {
+    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t(`le${lv}.h`)), h('p', {}, t(`le${lv}.p`))), act('next', 'go big', {}, t('le.go'))));
+    goal = t(`le${lv}.h`);
+  } else if (mode === 'look') {
+    if (!S.res) dock.push(act('run', 'go big', { 'data-ga-prompt': 'run' }, h('i', { class: 'sunicon' }), t('ui.look')));
+    else {
+      // gün yürüdü: ne olduğu görünür, neden henüz söylenmez
+      dock.push(h('div', { class: 'result bad' }, face(q.who, 'no'), h('div', { class: 'what' }, h('h2', {}, t('res.look.h')), h('p', { class: 'quote' }, `“${t('repair.say.no')}”`), h('p', { class: 'meter' }, meter(q, S.res))),
+        h('div', { class: 'acts' }, act('next', 'go', {}, t('ui.diagnose')), fast || reduced.matches ? null : h('button', { type: 'button', class: 'go ghost', 'data-replay': true }, t('ui.replay')))));
+      fb = t('res.look'); fbClass = 'hint';
+    }
+    goal = t(`${q.spec}.title`);
   } else if (mode === 'rest') {
     dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t('rest.h')), h('p', {}, t('rest.p', { n: known.length, m: R.JOBS.length }))), act('next', 'go big', {}, t('rest.go'))));
     goal = t('rest.h');
@@ -181,9 +288,19 @@ function render() {
     fb = t('T1.ready'); fbClass = 'hint';
     dock.push(act('run', 'go big', { 'data-ga-prompt': 'run' }, h('i', { class: 'sunicon' }), t('ui.run')));
     goal = t('T1.need');
+  } else if (mode === 'diagnose') {
+    dock.push(h('div', { class: 'why causes' }, h('h2', {}, t(S.fix.found.length ? 'ui.diagnose.h2' : 'ui.diagnose.h')),
+      h('div', {}, R.actions(S).filter((a) => a.id.startsWith('cause-')).map((a) => { const f = a.id.slice(6); return act(a.id, `stamp small ${S.last === f ? 'no' : ''} ${S.fix.found.includes(f) ? 'found' : ''}`, {}, t(`cause.${f}`)); }))));
+    if (S.last) { fb = t(`tani.no.${S.last}`); fbClass = 'bad'; }
+    goal = t(`${q.spec}.title`);
+  } else if (mode === 'plan') {
+    dock.push(planner(S, q, null));
+    if (S.hint) { fb = t('G.hint'); fbClass = 'hint'; }
+    goal = t(`${q.spec}.title`);
   } else if (mode === 'day') {
     dock.push(h('button', { type: 'button', class: 'go ghost', 'data-skip': true }, t('ui.skip')));
-    goal = t(`${q.id}.title`);
+    if (q.kind === 'day') dock.unshift(planner(S, q, S.res));
+    goal = t(`${q.spec || q.id}.title`);
   } else if (mode === 'watched') {
     fb = t('T1.after'); fbClass = 'good';
     dock.push(act('next', 'go big', {}, t('ui.next')));
@@ -199,11 +316,19 @@ function render() {
     if (S.last) { fb = t(`idea.${q.idea}.no.${S.last}`); fbClass = 'bad'; }
     else { fb = t(mode === 'reason' ? 'ui.idea.right' : 'ui.idea.right2'); fbClass = 'hint'; }
     goal = head;
+  } else if (mode === 'build' && q.kind === 'repair') {
+    dock.push(...repairDock(S, q));
+    if (S.hint) { fb = t(`hint.${q.faults[0]}`); fbClass = 'hint'; }
+    goal = t(`${q.spec}.title`);
   } else if (mode === 'build') {
     dock.push(...tray(S, q));
     if (S.hint) { fb = t(`${q.id}.hint`); fbClass = 'hint'; }
     else if (S.last) fb = t(S.last === 'E_BOSA' ? 'ui.fix.waste' : 'ui.need.change');
     goal = t(`${q.id}.title`);
+  } else if (mode === 'result' && (q.kind === 'repair' || q.kind === 'day')) {
+    if (q.kind === 'day') dock.push(h('div', { class: 'resultstack' }, planner(S, q, S.res), extraResult(S, q)));
+    else dock.push(extraResult(S, q));
+    goal = t(`${q.spec}.title`);
   } else if (mode === 'result') {
     const res = S.res, mark = res.waste ? 'waste' : res.ok ? 'good' : 'bad';
     const next = S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish';
@@ -242,9 +367,9 @@ function render() {
   const f = $('feedback');
   f.textContent = fb; f.className = fbClass;
   if (lastAction && fb) f.setAttribute('data-ga-confirmed', lastAction); else f.removeAttribute('data-ga-confirmed');
-  $('hint').hidden = !(mode === 'build' && R.hintable(S));
-  $('timebox').hidden = !['build', 'why', 'day', 'result'].includes(mode);
-  $('slider').disabled = mode !== 'build';
+  $('hint').hidden = !(['build', 'plan'].includes(mode) && R.hintable(S));
+  $('timebox').hidden = !['build', 'why', 'day', 'result', 'look', 'diagnose', 'plan'].includes(mode);
+  $('slider').disabled = !['build', 'diagnose', 'plan'].includes(mode);
   $('slider').hidden = mode === 'day';
   paint(mode);
 }
@@ -254,37 +379,49 @@ function paint(mode) {
   const S = K.S, q = R.job(S);
   const marks = [];
   const top = $('bar').getBoundingClientRect().bottom, cardBox = $('card').getBoundingClientRect(), dockBox = $('dock').getBoundingClientRect();
-  const centered = mode === 'intro' || mode === 'done' || mode === 'rest';
+  const centered = ['intro', 'done', 'rest', 'levelend'].includes(mode);
   // Sahne alanı yalnız alttaki raftan etkilenir: üstteki açıklama gökyüzünün üstünde durur, kamera yerinden oynamaz.
   const bottom = centered ? innerHeight * 0.66 : dockBox.height ? dockBox.top : innerHeight - 90;
   const area = { left: cardBox.width ? cardBox.right : 0, top, right: innerWidth, bottom };
   const idea = q.kind === 'idea';
-  const evening = mode === 'result' || mode === 'said';
-  const job = S.step === 'intro' || mode === 'rest' ? R.jobOf({ id: 'T1', again: 0 })
+  const evening = mode === 'result' || mode === 'said' || (mode === 'look' && !!S.res);
+  const calm = ['rest', 'levelend'].includes(mode) || S.step === 'intro';
+  const job = calm ? R.jobOf({ id: 'T1', again: 0 })
     : mode === 'done' ? { id: 'final', yard: 'final', who: 'muhtar', occ: [], spots: [], again: 0 } : q;
   const works = mode === 'said' && R.IDEAS[q.idea]?.verdict !== 'olmaz';
   const res = mode === 'done' ? { ok: true, night: 6, solved: true, temp: 58 } : idea && mode !== 'rest' ? { solved: works, night: works && IDEA_NIGHT.includes(q.idea) ? 6 : 0, ok: works, temp: 18 }
     : evening && S.res ? S.res : mode === 'why' || mode === 'day' ? S.res : null;
+  let build = job.kind || job !== q ? null : S.build, shown = res;
+  if (job === q && q.kind === 'repair') {
+    const sys = ['build', 'result', 'day'].includes(mode) && S.step !== 'look' ? R.repaired(q, q.at, S.fix) : R.broken(q, q.at);
+    build = { ...sys };
+    shown = ['result', 'day'].includes(mode) || (mode === 'look' && S.res) ? S.res : null;
+  }
+  if (job === q && q.kind === 'day') {
+    build = { dev: 'panel', spot: 'sol', aku: true, dir: 'guney' };
+    shown = S.res && ['result', 'day'].includes(mode) ? { ok: S.res.ok, night: nightOf(q, S.res), temp: 18, dev: 'panel', day: 0 } : null;
+  }
   view.sync({
-    key: `${S.seed}:${job.id}:${job.again}:${job.layout ?? job.idea}:${loaded}:${mode === 'rest' ? 'm' : S.step === 'intro' ? 'i' : 'j'}`,
-    job, build: job.kind || job !== q ? null : S.build, res, rings: mode === 'build', area,
+    key: `${S.seed}:${job.id}:${job.again}:${job.layout ?? job.idea}:${loaded}:${calm ? mode : 'j'}`,
+    job, build, res: shown, rings: mode === 'build' && (q.kind !== 'repair' || S.fix.tools.includes('tasi')), area,
     town: S.records.length * 2,
   });
   if (mode === 'day') { /* saati gün akışı sürer */ }
   else if (mode === 'done') setTime(19.6);
-  else if (mode === 'rest') setTime(9.5);
+  else if (mode === 'rest' || mode === 'levelend') setTime(9.5);
   else if (idea) setTime(mode === 'said' ? IDEA_HOUR[q.idea] : 11);
-  else if (['result', 'why'].includes(mode)) setTime(endOf(q, S.res));
+  else if (['result', 'why'].includes(mode) || (mode === 'look' && S.res)) setTime(endOf(q, S.res));
   else if (mode === 'said') setTime(endHour(q, S.res));
   else if (mode === 'watched') setTime(20);
   else if (mode === 'intro') setTime(9.5);
   else setTime(mode === 'watch' ? 9 : shadowHour);
-  view.mood(mode === 'done' || mode === 'rest' ? null : idea ? (mode === 'said' ? (works ? 'happy' : 'still') : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
+  view.mood(['done', 'rest', 'levelend'].includes(mode) ? null : idea ? (mode === 'said' ? (works ? 'happy' : 'still') : null) : evening ? (S.res.ok ? 'happy' : 'sad') : null);
 
-  if (mode === 'build') {
+  if (mode === 'build' && (q.kind !== 'repair' || S.fix.tools.includes('tasi'))) {
     for (const s of q.spots) {
+      if (q.kind === 'repair' && s.id === q.at) continue;
       const p = view.project(view.spotPoint(s));
-      const on = S.build.spot === s.id;
+      const on = (q.kind === 'repair' ? S.fix.spot : S.build.spot) === s.id;
       marks.push(act(`spot-${s.id}`, `spot ${on ? 'on' : ''}`, { 'aria-pressed': String(on), 'aria-label': t('ui.spot', { name: t(`spot.${s.id}`) }), style: `left:${p.x}px;top:${p.y}px` }, t(`spot.${s.id}`)));
     }
   }
@@ -337,8 +474,12 @@ $('mute').addEventListener('click', () => { muted = !muted; write(PREF, { muted 
 const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
 const keep = !bridge.embedded && !params.has('seed');
 const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-const load = (snap) => { if (R.validSave(snap)) K.api.restore(snap); };
-bridge.on('init', (p) => { muted = !!p.muted; syncMute(); load(p.savedSnapshot); });
+const load = (snap) => { if (R.validSave(snap)) K.api.restore(R.upgrade(snap)); };
+bridge.on('init', (p) => {
+  muted = !!p.muted; syncMute(); load(p.savedSnapshot);
+  const to = p.startLevelId && R.goLevel(K.api.snapshot(), p.startLevelId);
+  if (to) { K.api.restore(to); relay(to.events); }
+});
 bridge.on('set_muted', (p) => { muted = !!p.muted; if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 
@@ -349,9 +490,11 @@ function onStep(a) {
   if (a.id.startsWith('dev-')) tone([330, 494], 0.06, 'triangle');
   else if (a.id.startsWith('spot-')) tone([523], 0.07, 'triangle');
   else if (a.id === 'aku' || a.id === 'turn') tone([262, 392], 0.06, 'square', 0.04);
-  else if (a.id.startsWith('why-') || a.id.startsWith('idea-')) S.last ? tone([220, 165], 0.18, 'triangle') : tone([523, 784], 0.12);
+  else if (a.id.startsWith('tool-') || a.id.startsWith('card-')) tone([330, 494], 0.06, 'triangle');
+  else if (a.id.startsWith('slot-')) tone([523], 0.07, 'triangle');
+  else if (a.id.startsWith('why-') || a.id.startsWith('idea-') || a.id.startsWith('cause-')) S.last ? tone([220, 165], 0.18, 'triangle') : tone([523, 784], 0.12);
   else if (a.id !== 'run') tone([440], 0.07, 'triangle');
-  if (a.id === 'next' || (a.id === 'fix' && !S.res)) { shadowHour = 10; $('slider').value = '10'; dayRun = null; }
+  if (a.id === 'next' || a.id === 'start' || (a.id === 'fix' && !S.res)) { shadowHour = 10; $('slider').value = '10'; dayRun = null; }
   relay(S.events); store();
 }
 let queued = false;

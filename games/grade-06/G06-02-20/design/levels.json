@@ -45,6 +45,39 @@
       "newConcepts": [],
       "goal": "Bir fikri sorgula ve yaylada yeni duruma uygula.",
       "minutes": 5
+    },
+    {
+      "id": "G06-02-20-L02",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "toz",
+        "akünün eskimesi",
+        "yön"
+      ],
+      "goal": "Bozuk düzeni ölçerek onar.",
+      "minutes": 12
+    },
+    {
+      "id": "G06-02-20-L03",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "bulut",
+        "enerji bütçesi"
+      ],
+      "goal": "Az güneşli günü planla.",
+      "minutes": 12
     }
   ]
 }

@@ -1,6 +1,6 @@
 // Gerçek dokunuşla oynar, ekran alır ve düzeni ölçer.
 // bash sira.sh browser node games/grade-06/G06-02-20/qa/play.mjs <1400x876|1280x560|2d> [ilk-iş] [son-iş] [çıkış-klasörü]
-// İşler 1–8 (T1–T8). Önceki işler kural motoruyla hızlı geçilir; seçilen işler dokunularak oynanır.
+// ilk-iş / son-iş: iş kimliği (T1–T8, O1–O12, P1–P4, G1–G10, Q1–Q3). Önceki işler kural motoruyla hızlı geçilir; seçilenler dokunularak oynanır.
 // Uzun koşuları parçalara bölün (her koşu ~1-2 dakika).
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -9,7 +9,7 @@ import { extname, join, sep } from 'node:path';
 
 const dir = join(import.meta.dirname, '../game');
 const mode = process.argv[2] || '1400x876';
-const from = Number(process.argv[3] ?? 1), to = Number(process.argv[4] ?? 8), seed = Number(process.argv[6] ?? 3);
+const from = process.argv[3] || 'T1', to = process.argv[4] || 'T8', seed = Number(process.argv[6] ?? 3);
 const out = process.argv[5] || join(import.meta.dirname, 'shots');
 mkdirSync(out, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.glb': 'model/gltf-binary' };
@@ -33,8 +33,9 @@ try {
   await page.goto(url);
   await page.waitForFunction(() => window.__GA__ && document.fonts.status === 'loaded', null, { timeout: 60000 });
   await page.waitForTimeout(2500);
-  const st = () => page.evaluate(() => { const S = window.__GA__.state(); const e = S.queue[S.ti]; return { id: e.id, again: e.again, ti: S.ti, step: S.step, done: S.done, build: S.build, err: S.res?.err ?? null, ok: S.res?.ok ?? null }; });
-  const tap = async (id) => { await page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 25000 }); await page.waitForTimeout(150); };
+  const st = () => page.evaluate(() => { const S = window.__GA__.state(); const e = S.queue[S.ti]; return { id: e.id, lv: S.lv, again: e.again, ti: S.ti, step: S.step, done: S.done, build: S.build, err: S.res?.err ?? null, ok: S.res?.ok ?? null }; });
+  const log = (what, from) => { const sn = (Date.now() - from) / 1000; process.stderr.write(`${Math.round((Date.now() - t0) / 1000)} ${what} ${sn.toFixed(1)}\n`); };
+  const tap = async (id) => { const at = Date.now(); await page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 40000 }); await page.waitForTimeout(150); log(`tap ${id}`, at); };
   const check = async (at) => {
     const bad = await page.evaluate(() => {
       const out = [];
@@ -46,14 +47,14 @@ try {
         if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
         else { const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!b.contains(top)) out.push(`örtülü ${id} <- ${top?.className || top?.id}`); }
       }
-      const boxes = [...document.querySelectorAll('#card, #dock > *, #feedback, #timebox, #marks > *, .plate, #progress, .tools')].filter(vis).map((e) => [e.id || e.className, e.getBoundingClientRect(), e]);
+      const boxes = [...document.querySelectorAll('#card, #dock > *, .slot, .jobcard, .toolbtn, #feedback, #timebox, #marks > *, .plate, #progress, .tools')].filter(vis).map((e) => [e.id || e.className, e.getBoundingClientRect(), e]);
       for (let i = 0; i < boxes.length; i++) {
         const [n, a] = boxes[i];
         if (a.left < -1 || a.top < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) out.push(`taşan ${n}`);
         for (let j = i + 1; j < boxes.length; j++) {
           const [m, b] = boxes[j];
           const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-          if (x > 4 && y > 4) out.push(`çakışma ${n} / ${m} ${Math.round(x)}x${Math.round(y)}`);
+          if (x > 4 && y > 4 && !boxes[i][2].contains(boxes[j][2]) && !boxes[j][2].contains(boxes[i][2])) out.push(`çakışma ${n} / ${m} ${Math.round(x)}x${Math.round(y)}`);
         }
       }
       for (const e of document.querySelectorAll('#card, .pick, .result, .stamp, .hello, #feedback, .why')) if (vis(e) && (e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3)) out.push(`içten taşıyor ${e.id || e.className}`);
@@ -61,7 +62,7 @@ try {
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (name) => { await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); const i = await page.evaluate(() => window.__view?.info()); if (i && /kurulum|dogru|dort|sonuc/.test(name)) perf.push([name, i.calls, i.triangles, i.textures, i.frameMs]); };
+  const shot = async (name) => { const at = Date.now(); await page.waitForTimeout(700); await check(name); await page.screenshot({ path: join(out, `${mode}-${name}.png`), timeout: 90000 }); log(`shot ${name}`, at); const i = await page.evaluate(() => window.__view?.info()); if (i && /kurulum|dogru|dort|sonuc/.test(name)) perf.push([name, i.calls, i.triangles, i.textures, i.frameMs]); };
   const dayDone = () => page.waitForFunction(() => document.body.dataset.mode !== 'day', null, { timeout: 20000 });
   const num = (x) => Number(x.id.slice(1));
   // Ekrandaki gölge resmi, kuralın aynı soruya verdiği yanıtla karşılaştırılır (10, 12, 14).
@@ -77,7 +78,7 @@ try {
     }
     await page.evaluate(() => { const el = document.getElementById('slider'); el.value = '10'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   };
-  if (from > 1) await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; const id = () => { const s = window.__GA__.state(); return Number(s.queue[s.ti].id.slice(1)); }; while (id() < from && n++ < 200) window.__GA__.step([...R.goodActions(window.__GA__.state())][0]); }, from);
+  if (from !== 'T1') await page.evaluate((from) => { const R = window.GAME_RULES; let n = 0; const there = () => { const s = window.__GA__.state(); return s.queue[s.ti].id === from && s.step !== 'levelend'; }; while (!there() && n++ < 900) window.__GA__.step([...R.goodActions(window.__GA__.state())][0]); }, from);
   else { await shot('00-giris'); await tap('start'); await shot('01-izle'); await tap('run'); await dayDone(); await shot('02-dort-duzenek'); await tap('next'); }
   let s = await st();
   const setBuild = async (w) => {
@@ -90,10 +91,50 @@ try {
     s = await st();
   };
   const run = async () => { await tap('run'); await dayDone(); s = await st(); };
+  const goodStep = () => page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
+  const jobNow = () => page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), q = R.job(S); return { kind: q.kind || 'build', faults: q.faults || [], cards: q.day?.cards || [] }; });
+  const order = await page.evaluate(() => window.GAME_RULES.JOBS.map((j) => j.id));
   const idea = () => page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), k = R.job(S).idea; return { k, ...R.IDEAS[k], all: R.VERDICTS }; });
-  while (!s.done && num(s) <= to) {
+  while (!s.done && order.indexOf(s.id) <= order.indexOf(to)) {
     const id = `${s.id}${s.again ? 'r' + s.again : ''}`;
+    if (s.step === 'levelend') { await shot(`bolum${s.lv + 1}-bitti`); await tap('next'); s = await st(); continue; }
+    if (s.step === 'intro') { await shot(`bolum${s.lv + 1}-giris`); await tap('start'); s = await st(); continue; }
     if (s.step === 'rest') { await shot(`${id}-mola`); await tap('next'); s = await st(); continue; }
+    const job = await jobNow();
+    if (job.kind === 'repair') {
+      if (s.step === 'look') {
+        await shot(`${id}-once`); await tap('run'); await dayDone(); await shot(`${id}-ariza`); await tap('next'); s = await st(); continue;
+      }
+      if (s.step === 'diagnose') {
+        if (!s.again) {
+          const bad = await page.evaluate(() => { const R = window.GAME_RULES, q = R.job(window.__GA__.state()); return R.FAULTS.find((f) => !q.faults.includes(f)); });
+          await shot(`${id}-tani`); await tap(`cause-${bad}`); await shot(`${id}-tani-yanlis`);
+        }
+        while ((await st()).step === 'diagnose') await tap(await goodStep());
+        await shot(`${id}-alet`); s = await st(); continue;
+      }
+      if (s.step === 'build') {
+        if (!s.again) {
+          const wrong = await page.evaluate(() => { const R = window.GAME_RULES, q = R.job(window.__GA__.state()); return Object.values(R.TOOLS).find((t) => !R.neededTools(q).includes(t) && !['tasi', 'degis'].includes(t)); });
+          await tap(`tool-${wrong}`); await run(); if (s.ok) problems.push(`${id}: gereksiz parça işi onardı`);
+          await shot(`${id}-yanlis-${s.err}`); await tap('fix'); await tap(`tool-${wrong}`).catch(() => {});
+          if (await page.evaluate((w) => window.__GA__.state().fix.tools.includes(w), wrong) ) await tap(`tool-${wrong}`);
+        }
+        for (let n = 0; n < 8; n++) { const a = await goodStep(); if (a === 'run') break; await tap(a); }
+        await shot(`${id}-duzeltme`); await run(); if (!s.ok) problems.push(`${id}: doğru onarım başarısız ${s.err}`);
+        await shot(`${id}-dogru`); await tap('next'); s = await st(); continue;
+      }
+    }
+    if (job.kind === 'day') {
+      if (!s.again) {
+        await shot(`${id}-plan`);
+        for (const c of job.cards) { await tap(`card-${c}`); await tap('slot-ikindi'); }
+        await run(); await shot(`${id}-yanlis-${s.err}`); if (s.ok) problems.push(`${id}: hepsi ikindi geçti`); else await tap('fix');
+      }
+      for (let n = 0; n < 12; n++) { const a = await goodStep(); if (a === 'run') break; await tap(a); }
+      await shot(`${id}-dolu`); await run(); if (!s.ok) problems.push(`${id}: doğru plan başarısız ${s.err}`);
+      await shot(`${id}-dogru`); await tap('next'); s = await st(); continue;
+    }
     if (s.step === 'verdict') {
       const k = await idea();
       await shot(`${id}-fikir-${k.k}`);

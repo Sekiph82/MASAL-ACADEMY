@@ -75,6 +75,7 @@ export function create({ canvas }) {
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (map[j * nx + i]) rect(f.x0 + (i / nx) * (f.x1 - f.x0), f.z0 + (j / nz) * (f.z1 - f.z0), f.x0 + ((i + 1.08) / nx) * (f.x1 - f.x0), f.z0 + ((j + 1.08) / nz) * (f.z1 - f.z0), 'rgba(14,30,70,.45)');
     }
     for (const o of job.occ) {
+      if (o.art === 'shed') { rect(o.min[0], o.min[2], o.max[0], o.max[2], '#b3573a', '#6d4a35'); continue; }
       if (o.art === 'solar') { rect(o.min[0], o.min[2], o.max[0], o.max[2], 'rgba(28,76,180,.45)', '#1c4cb4'); text('panel çatı', (o.min[0] + o.max[0]) / 2, o.min[2] + 0.35, 14); }
       else if (o.art === 'tree') { disc(o.c[0], o.c[2], o.r, 'rgba(63,138,58,.62)', '#2f6e2c', 2); }
     }
@@ -131,6 +132,10 @@ export function create({ canvas }) {
     const spot = build && job.spots.find((s) => s.id === build.spot);
     if (spot && spot.block !== 'onarim') {
       if (build.dev) device(build.dev, spot.p[0], spot.p[2], spot.roof ? 0.85 : 1);
+      if (build.dev && build.dust) { q.fillStyle = 'rgba(150,126,88,.8)'; for (let i = 0; i < 26; i++) disc(spot.p[0] - 0.65 + (i % 7) * 0.21, spot.p[2] - 0.38 + Math.floor(i / 7) * 0.24 + (i % 3) * 0.04, 0.05 + (i % 4) * 0.018, 'rgba(150,126,88,.85)'); }
+      if (build.dev && build.dir === 'kuzey') text('↑ kuzeye bakıyor', spot.p[0], spot.p[2] - 1.0, 14);
+      if (build.dev && build.dir === 'guney' && state.job.kind === 'repair') text('↓ güneye bakıyor', spot.p[0], spot.p[2] - 1.0, 14);
+      if (build.old) text('eski akü', spot.p[0] + (spot.p[0] > 0 ? -1.2 : 1.2), spot.p[2] + 1.25, 14);
       if (build.aku) device('aku', spot.p[0] + (spot.p[0] > 0 ? -1.2 : 1.2), spot.p[2] + 0.6);
     }
     // kişi
@@ -138,6 +143,8 @@ export function create({ canvas }) {
     const i = face(job.who, mood === 'happy' ? 'ok' : mood ? 'no' : 'wait');
     if (i.complete && i.naturalWidth) { const ph = 2.3 * k, pw = ph * i.naturalWidth / i.naturalHeight; disc(pos[0], pos[1] + 0.3, 0.5, 'rgba(255,217,138,.8)'); q.drawImage(i, X(pos[0]) - pw / 2, Z(pos[1] + 0.45) - ph, pw, ph); }
     if (job.yard !== 'meydan') { text('Batı', -7.6, 3.9, 17); text('Doğu', 7.6, 3.9, 17); }
+    const block = job.day && time < 18 ? job.day.w[time < 10 ? 0 : time < 13 ? 1 : 2] : null;
+    if (block && block !== 'a') { q.fillStyle = block === 'k' ? 'rgba(90,104,130,.34)' : 'rgba(120,134,160,.18)'; q.fillRect(0, 0, w, h); }
     if (night) { q.fillStyle = 'rgba(12,20,56,.18)'; q.fillRect(0, 0, w, h); }
   }
 

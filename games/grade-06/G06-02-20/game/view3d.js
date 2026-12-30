@@ -9,7 +9,8 @@ import * as W from './world3d.js';
 const deg = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const mix = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), clamp(k));
-const DIR_ROT = { guney: 0, dogu: Math.PI / 2, bati: -Math.PI / 2 };
+const DIR_ROT = { guney: 0, dogu: Math.PI / 2, bati: -Math.PI / 2, kuzey: Math.PI };
+const SKY_OF = { a: 0, p: 0.55, k: 1 };
 const HOUSE_COLORS = { fatma: ['#ffd66b', '#e4663a'], elif: ['#9fd4f2', '#e4663a'], kemal: ['#f7a8b8', '#d9573a'], okul: ['#fff0cf', '#cf4f3c'] };
 // Sahne: işi isteyen kişi nerede durur. [x, z, boy]
 const CAST = { meydan: [-7.7, 1.5, 2.3], fatma: [2.0, 3.4, 2.15], elif: [1.7, 3.5, 1.85], kemal: [-1.8, 3.3, 2.25], okul: [-2.2, 3.3, 2.25], yayla: [1.6, 2.6, 2.25], fikir: [-3.4, 3.0, 2.35] };
@@ -197,6 +198,14 @@ export function create({ canvas, reduced, fast }) {
     const m = new THREE.Mesh(g, roofMat2); m.renderOrder = 1; m.userData.keepMaterial = true;
     yardG.add(m); return m;
   }
+  // Bulutlu gün planı: avlunun üstünden geçen bulutlar (yalnız gün işlerinde görünür).
+  const dayClouds = new THREE.Group(); scene.add(dayClouds);
+  const greyMat = new THREE.MeshStandardMaterial({ color: '#b9c2d0', roughness: 1, emissive: '#8a94a8', emissiveIntensity: 0.25, fog: false });
+  [[-4.6, 5.9, -5.5], [3.4, 6.4, -6.5], [-0.6, 6.9, -8], [7.4, 5.8, -5], [-8.4, 6.6, -7]].forEach(([x, y, z]) => {
+    const c = new THREE.Group();
+    for (const [dx, dy, r] of [[0, 0, 0.9], [-0.9, -0.2, 0.62], [0.9, -0.2, 0.66], [0.4, 0.34, 0.6], [-0.46, 0.26, 0.54]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), greyMat); m.position.set(dx, dy, 0); c.add(m); }
+    c.position.set(x, y, z); c.visible = false; dayClouds.add(c);
+  });
   const flutter = [];
   for (let i = 0; i < 6; i++) {
     const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: ['#ff7ab0', '#ffd21f', '#8fd0ff'][i % 3], side: THREE.DoubleSide });
@@ -269,6 +278,7 @@ export function create({ canvas, reduced, fast }) {
       else if (o.art === 'hut') still3.add(W.hut({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: 2.4, windows: c.windows }));
       else if (o.art === 'tree') { const k = `${o.spot}:${o.side}`; if (!crowns.has(k)) crowns.set(k, []); crowns.get(k).push(o); }
       else if (o.art === 'solar') yardG.add(W.solarRoof(o));
+      else if (o.art === 'shed') still3.add(W.shed(o));
     }
     const house = job.occ.some((o) => o.art === 'house' || o.art === 'hut');
     for (const list of crowns.values()) {
@@ -342,7 +352,7 @@ export function create({ canvas, reduced, fast }) {
       still3.add(W.patch(8.4, 5.0, 5));
       if (name !== 'yayla') { still3.add(W.bench(-7.8, 4.6, 0.35)); const la = W.laundry(8.6, -2.2); yardG.add(la); c.laundry = la; still3.add(W.well(-8.8, -2.4)); }
       else still3.add(W.patch(-8.4, 5.0, 9));
-      yardG.add(W.sign('Batı', -7.4, 3.7), W.sign('Doğu', 7.4, 3.7));
+      yardG.add(W.sign('Batı', -8.6, 4.2), W.sign('Doğu', 8.6, 4.2));
       const R5 = W.rng(name.length * 13 + 3);
       for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; still3.add(W.bush(side * (2.2 + R5() * 7.5), 6.6 + R5() * 0.6 + (i % 3) * 0.55, 0.22 + R5() * 0.16, 700 + i, ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'][i % 4])); }
     }
@@ -406,7 +416,7 @@ export function create({ canvas, reduced, fast }) {
   let placed = null; // { key, entry }
   function place(job, b) {
     const spot = job.spots.find((s) => s.id === b.spot);
-    const key = `${b.dev}@${b.spot}:${b.aku}:${b.dir}`;
+    const key = `${b.dev}@${b.spot}:${b.aku}:${b.dir}:${!!b.old}:${!!b.dust}`;
     if (spot?.block === 'onarim') b = { ...b, dev: null, aku: false }; // onarımdaki çatıya düzenek konmaz
     if (placed && placed.key === key && placed.yard === yardG) return;
     if (placed && placed.yard === yardG) for (const o of placed.objects) yardG.remove(o);
@@ -423,8 +433,9 @@ export function create({ canvas, reduced, fast }) {
       d.position.copy(p);
       if (b.dev !== 'ocak') d.rotation.y = DIR_ROT[b.dir];
       if (b.dev === 'ocak' && roofed) d.position.y -= 0.1;
+      if (b.dust && b.dev !== 'ocak') { const skin = W.dust(b.dev === 'panel' ? 1.94 : 1.5, b.dev === 'panel' ? 1.4 : 1.42); skin.position.y = b.dev === 'panel' ? 0.065 : 0.165; d.children[0].add(skin); }
       yardG.add(d); objects.push(d);
-      entry = { g: d, dev: b.dev, aku: b.aku, spot, dir: b.dir, paints };
+      entry = { g: d, dev: b.dev, aku: b.aku, old: !!b.old, spot, dir: b.dir, paints };
       cur.devices.push(entry);
       cur.steamDev = puffs(p.x, p.y + (b.dev === 'ocak' ? 1.55 : 1.55), p.z - (b.dev === 'isitici' ? 0.5 : 0), '#ffffff', 5, 0.5);
       objects.push(...cur.steamDev.list);
@@ -433,6 +444,7 @@ export function create({ canvas, reduced, fast }) {
     if (b.aku) {
       const bt = W.battery();
       if (spot.roof) bt.position.set(spot.flat ? 1.2 : 2.1, spot.flat ? 2.62 : 0, spot.flat ? -1.0 : 0.62); else bt.position.set(p.x + (p.x > 0 ? -1.15 : 1.15), 0, p.z + 0.7);
+      if (b.old) bt.traverse((o) => { if (o.isMesh && !bt.userData.leds.includes(o)) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color('#b9a26a')); } });
       yardG.add(bt); objects.push(bt); if (entry) entry.battery = bt;
     }
     placed = { key, objects, yard: yardG };
@@ -468,6 +480,11 @@ export function create({ canvas, reduced, fast }) {
     cloudMat.emissiveIntensity = 0.3 * (1 - night) + 0.03; cloudMat.color.copy(mix('#ffffff', '#ffb590', gold)).lerp(new THREE.Color('#46528c'), night);
     const dark = t >= 18.4;
     townWindows.forEach((win, i) => { for (const w of win) w.emissiveIntensity = dark && i < litTown ? 1.6 : 0; });
+    const block = cur?.job.day && t < 18 ? cur.job.day.w[t < 10 ? 0 : t < 13 ? 1 : 2] : null;
+    const cover = block ? SKY_OF[block] : 0;
+    dayClouds.children.forEach((c, i) => { c.visible = cover > 0 && (cover === 1 || i < 2); c.scale.setScalar(cover === 1 ? 1.25 : 1); });
+    if (cover) { sun.intensity *= 1 - 0.7 * cover; hemi.intensity *= 1 - 0.18 * cover; skyUni.mid.value.lerp(new THREE.Color('#93a3b8'), 0.75 * cover); skyUni.top.value.lerp(new THREE.Color('#687a96'), 0.75 * cover); }
+    overlayMat.opacity = 1 - 0.85 * cover; roofMat2.opacity = 1 - 0.85 * cover;
     if (!cur) return;
     const job = cur.job;
     // pencereler ve lamba: yalnız iş sonucu gece ışık verdiyse ya da akşamki sıcak su tuttuysa yanar
@@ -511,7 +528,7 @@ export function create({ canvas, reduced, fast }) {
     const nightHours = d.aku && d.dev === 'panel' ? R.lampHours(R.share(jobX, d.spot, d.dir)) : 0;
     const p = R.power(jobX, d.spot, d.dir, t);
     if (d.dev === 'panel') d.g.userData.face.emissiveIntensity = clamp(p) * 0.55;
-    if (d.battery) d.battery.userData.leds.forEach((l, i) => { const used = t > 18.4 ? clamp((t - 18.4) / 6) : 0; l.material.emissiveIntensity = stored - used * 0.6 > (i + 0.4) / 3.6 ? 1.2 : 0; });
+    if (d.battery) d.battery.userData.leds.forEach((l, i) => { const used = t > 18.4 ? clamp((t - 18.4) / (d.old ? 2 : 6)) : 0; l.material.emissiveIntensity = stored - used * (d.old ? 1 : 0.6) > (i + 0.4) / 3.6 ? 1.2 : 0; });
     if (d.lamp) { const on = d.aku ? t >= 18.4 && t < 18.4 + nightHours : sunny && p > 0.35; d.lamp.userData.glow.emissiveIntensity = on ? 2.4 : 0; d.pool.visible = on && t >= 18.4; halo(d.lamp, on && t >= 18.4); }
     if (d.dev === 'isitici') { d.g.userData.glass.emissiveIntensity = sunny ? clamp(p) * 0.35 : 0; d.g.userData.band.color.copy(mix('#6fb6e8', '#ff5a32', (stored - 0.15) / 0.75)); d.g.userData.band.emissiveIntensity = clamp((stored - 0.5) * 0.9); }
     if (d.dev === 'ocak') {
