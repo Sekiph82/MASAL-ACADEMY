@@ -1335,4 +1335,45 @@ describe(`${ID} kuralları`, () => {
     for (const k of ['wall', 'stem', 'beam', 'who']) expect(stats).toContain(`x.k === '${k}'`);
     for (const k of ['court', 'watch', 'guard']) expect(day).toContain(`x.k === '${k}'`);
   });
+  it('L09: yönergedeki her doğru işaretleme kabul edilir, eksik ya da fazlası edilmez (çok tohum)', () => {
+    const seen: Record<string, number> = { mode: 0, range: 0, median: 0, repeat: 0 };
+    const check = (S: any, st: any) => {
+      const data: number[] = st.sets[0].v, base = clone(S);
+      data.forEach((v) => must(base, `stem-0-${Math.floor(v / 10)}`));
+      const count = (v: number) => data.filter((x) => x === v).length, top = Math.max(...data.map(count));
+      const uniq = [...new Set(data)].sort((a, b) => a - b), lo = uniq[0], hi = uniq.at(-1)!;
+      const sorted = data.slice().sort((a, b) => a - b), m = sorted.length >> 1;
+      const mids = sorted.length % 2 ? [sorted[m]] : [sorted[m - 1], sorted[m]];
+      // her yaprak alt kümesi denenir: kural bağımsız olarak burada yeniden yazılır
+      const right = (marked: number[]) => {
+        const has = (v: number) => marked.filter((x) => x === v).length;
+        if (st.ask === 'mode') return data.every((v) => has(v) === (count(v) === top ? count(v) : 0));
+        if (st.ask === 'range') return has(lo) > 0 && has(hi) > 0 && marked.every((v) => v === lo || v === hi);
+        return marked.slice().sort((a, b) => a - b).join() === mids.join();
+      };
+      seen[st.ask]++; if (st.ask === 'mode' && top > 1) seen.repeat++;
+      for (let mask = 0; mask < 1 << data.length; mask++) {
+        const T = clone(base), picked = data.map((_, k) => k).filter((k) => mask & (1 << k));
+        for (const k of picked) must(T, `mark-0-${k}`);
+        must(T, 'run');
+        const ok = T.waitGo && !T.task.failed;
+        expect(ok, `${S.task.kind} ${st.ask} [${data}] işaret [${picked.map((k) => data[k])}]`).toBe(right(picked.map((k) => data[k])));
+      }
+      // koçun gösterdiği yol da doğruda biter
+      const G = clone(base);
+      for (let n = 0; n < 30 && !G.waitGo; n++) R.apply(G, good(G));
+      expect([G.waitGo, !!G.task.failed], `${st.ask} [${data}]`).toEqual([true, false]);
+    };
+    // yalnız L09 oynanır (bölüm sırası 8)
+    for (let seed = 1; seed <= 60; seed++) {
+      const S = goTo(seed, 8);
+      let last = -1;
+      for (let n = 0; n < 600 && S.li === 8 && !S.done; n++) {
+        const st = R.step(S);
+        if (S.ti !== last && st.k === 'stem' && S.task.steps.length === 1 && !S.waitGo) { last = S.ti; check(S, st); }
+        R.apply(S, good(S));
+      }
+    }
+    for (const k of Object.keys(seen)) expect(seen[k], k).toBeGreaterThan(10);
+  }, 120000);
 });

@@ -34,6 +34,25 @@
     }
     const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
     /**
+     * Kök-yaprakta doğru işaret: tepe değerin her tekrarı; açıklıkta en küçük ve en büyük (eşit uçların
+     * kaç kopyasının işaretlendiği sayılmaz); ortancada ortadaki yaprak ya da iki yaprak.
+     */
+    function marksRight(ask, data, marked) {
+      if (ask === 'median') return same(marked, middles(data));
+      if (ask === 'mode') { const m = modes(data); return same(marked, data.filter((v) => m.includes(v))); }
+      return same([...new Set(marked)], [...new Set([min(data), max(data)])]);
+    }
+    /** Doğru oynayanın işaretleyeceği yapraklar (veri sırasındaki yerleri). */
+    function marksWanted(ask, data, marks) {
+      if (ask === 'mode') { const m = modes(data); return data.flatMap((v, k) => (m.includes(v) ? [k] : [])); }
+      const want = ask === 'median' ? middles(data) : [...new Set([min(data), max(data)])], pick = [];
+      // açıklıkta zaten işaretli bir uç kopyası doğrudur; yenisi istenmez
+      if (ask === 'range') for (const k of marks) if (want.includes(data[k])) pick.push(k);
+      const left = ask === 'range' ? want.filter((v) => !pick.some((k) => data[k] === v)) : want.slice();
+      data.forEach((v, k) => { const at = left.indexOf(v); if (at >= 0 && !pick.includes(k)) { left.splice(at, 1); pick.push(k); } });
+      return pick;
+    }
+    /**
      * İki veri kümesinden doğru olan (a) kestirme bakışlarla ele vermesin: “uzun liste, büyük sayı, büyük toplam,
      * büyük en küçük” hepsi tek bir yazı-turaya bağlıdır; yarı yarıya doğruyu ya da yanlışı gösterir.
      * Tek tek yazı-tura atılmaz: bazı birleşimler olanaksızdır (uzun, küçük toplamlı ama yüksek ortalamalı liste).
@@ -352,10 +371,9 @@
         sets.forEach((w, i) => {
           const data = st.sets[i].v;
           const bad = w.hung.findIndex((s, k) => s !== Math.floor(data[k] / 10));
-          const want = st.ask === 'median' ? middles(data) : st.ask === 'mode' ? modes(data) : [min(data), max(data)];
           const marked = w.marks.map((k) => w.hung[k] * 10 + (data[k] % 10));
           const found = bad >= 0 ? ['E_STEM', { v: data[bad], s: Math.floor(data[bad] / 10) }]
-            : !same(marked, want) ? [st.ask === 'median' ? 'E_MEDIAN' : st.ask === 'mode' ? 'E_STEM_MODE' : 'E_STEM_RANGE', { n: data.length }] : null;
+            : !marksRight(st.ask, data, marked) ? [st.ask === 'median' ? 'E_MEDIAN' : st.ask === 'mode' ? 'E_STEM_MODE' : 'E_STEM_RANGE', { n: data.length }] : null;
           if (found && !code) [code, vars] = found;
         });
         judge(S, 'stem', code, sets.map((w) => w.hung.join('')).join(' '));
@@ -476,8 +494,7 @@
           const w = S.made.stems[i], data = st.sets[i].v;
           if (w.hung.some((s, k) => s !== Math.floor(data[k] / 10))) return `undo-${i}`;
           if (w.hung.length < data.length) return `stem-${i}-${Math.floor(data[w.hung.length] / 10)}`;
-          const want = (st.ask === 'median' ? middles(data) : st.ask === 'mode' ? modes(data) : [min(data), max(data)]).slice(), pick = [];
-          data.forEach((v, k) => { const at = want.indexOf(v); if (at >= 0) { want.splice(at, 1); pick.push(k); } });
+          const pick = marksWanted(st.ask, data, w.marks);
           const fix = w.marks.find((k) => !pick.includes(k)) ?? pick.find((k) => !w.marks.includes(k));
           if (fix !== undefined) return `mark-${i}-${fix}`;
         }
