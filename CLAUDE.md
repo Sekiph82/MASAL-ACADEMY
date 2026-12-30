@@ -45,3 +45,11 @@ Claude yalnız 140 Claude oyunu ve ortak platform. Codex için START_CODEX_PROMP
 Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
 
 Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
+
+## 2026-12-31 — Önce bütün oyunlar: 20 level, sonra sıradaki oyun (P0, sahip kararı)
+Bir oyunda oynanabilir level sayısı 20 olunca o oyunda durulur. Planlanan diğer bütün leveller ayrıntılı yazılıp oyunun kendi dalına kaydedilir ve sıradaki oyuna geçilir. Bütün oyunlar yapıldıktan sonra kalan leveller geliştirilir.
+- Level = 180 hedefindeki birim: birbirinden farklı, oynanabilir özgün görev. Tekrarlar ve MEB soruları 20'ye sayılmaz. (Sahip "level" sözünü 180/200 hedefi için de kullanıyor; başka türlü derse bu satır değişir.)
+- Plan her level için şunları içerir: öğrenme çıktısı kodu, oyundaki eylem, somut örnek görev, doğru cevap ya da ölçüt, yanlış nedeni ve hata kodu, tekrarların nasıl değişeceği, gereken görsel/ses, MEB sorusu yeri.
+- 20'yi geçmiş oyunlar: yalnız başlamış düzeltme bitirilir, yayınlanır, plan yazılır, geçilir.
+- Kalite kapısı değişmez: 75 puan, her alan en az 3, önemli hata yok. 180 hedefi de kalkmaz, sona ertelenir.
+- Codex'in on oyunu kendi kuralıyla yürür.

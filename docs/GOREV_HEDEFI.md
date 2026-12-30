@@ -23,6 +23,14 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 
 Yayında olmayanlar (G06-01-22, G06-02-14, G06-02-23, G06-03-04) aynı kurala tabidir. G06-01-22 Takım Menajeri: 10 bölüm, 42 özgün görev, MEB yok; 64/100 (fbe59cf), 5. bölüm tek dilim olarak yeniden yapılıyor (2026-12-25).
 
+## Önce bütün oyunlar: 20 level kuralı (sahip kararı, 2026-12-31)
+Bir oyunda oynanabilir level sayısı 20 olunca o oyunda durulur. Planlanan diğer bütün leveller ayrıntılı yazılıp oyunun kendi dalına kaydedilir ve sıradaki oyuna geçilir. Bütün oyunlar yapıldıktan sonra kalan leveller geliştirilir.
+- Level = 180 hedefindeki birim: birbirinden farklı, oynanabilir özgün görev. Tekrarlar ve MEB soruları 20'ye sayılmaz. (Sahip "level" sözünü 180/200 hedefi için de kullanıyor; başka türlü derse bu satır değişir.)
+- Plan her level için şunları içerir: öğrenme çıktısı kodu, oyundaki eylem, somut örnek görev, doğru cevap ya da ölçüt, yanlış nedeni ve hata kodu, tekrarların nasıl değişeceği, gereken görsel/ses, MEB sorusu yeri.
+- 20'yi geçmiş oyunlar: yalnız başlamış düzeltme bitirilir, yayınlanır, plan yazılır, geçilir.
+- Kalite kapısı değişmez: 75 puan, her alan en az 3, önemli hata yok. 180 hedefi de kalkmaz, sona ertelenir.
+- Codex'in on oyunu kendi kuralıyla yürür.
+
 ## Tekrar kuralı (sahip kararı, 2026-12-26)
 Konu 180 gerçekten farklı görevi taşımıyorsa sayı benzer görevlerle tamamlanabilir. Şartları:
 - Tekrarlar aynı bölümün içinde art arda gelir ve öğrenci o bölümü öğrenene kadar sürer.
