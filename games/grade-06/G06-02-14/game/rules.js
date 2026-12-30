@@ -466,7 +466,7 @@
     if (k === 'listen') return;
     if (k === 'next') { s.intro += 1; if (s.intro >= INTRO[t.intro]) { s.step = 'gate'; s.intro = 0; } }
     else if (k === 'pot') t.order = toggle(t.order, +x);
-    else if (PICK.includes(t.kind) && y === undefined && x !== undefined) {
+    else if (PICK.includes(t.kind) && k !== 'level' && y === undefined && x !== undefined) {
       if (t.choice[k] !== x) { if (t.kind === 'camp' && k[0] === 'c') for (const o of Object.keys(t.choice)) if (o[0] === 'c' && t.choice[o] === x) delete t.choice[o]; t.choice[k] = x; t.moves += 1; }
     }
     else if (k === 'stone') { if (s.step === 'gate' && t.picks[+x] === null) hop(s, +x, +y); }

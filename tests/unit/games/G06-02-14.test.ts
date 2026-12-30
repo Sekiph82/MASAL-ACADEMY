@@ -798,3 +798,26 @@ describe(`${ID} rehber cümlesi`, () => {
     expect(main).toContain("k.lamp === 'beyaz' ? 'coach.prism' : 'coach.prism.color'");
   });
 });
+
+describe(`${ID} harita düğmeleri`, () => {
+  it('her geçit türünde, her adımda her harita düğmesi o bölümü açar', () => {
+    const open = R.LEVELS.length - 1, seen = new Set<string>(), made = new Set<string>();
+    for (let start = 0; start <= open; start++) {
+      const s = R.init(start + 1); s.unlocked = open;
+      R.apply(s, { id: `level-${start}` });
+      for (let g = 0; g < 900 && s.step !== 'report'; g++) {
+        const kind = R.task(s).kind; made.add(kind);
+        const key = `${s.li}:${kind}:${s.step}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          for (const a of R.actions(s).filter((x: any) => x.type === 'level')) {
+            const c = structuredClone(s); R.apply(c, a);
+            expect(c.li, `${key} → ${a.id}`).toBe(Number(a.id.split('-')[1]));
+          }
+        }
+        act(s, R.expected(s));
+      }
+    }
+    for (const kind of made) expect([...seen].some((k) => k.split(':')[1] === kind && k.endsWith(':gate')), kind).toBe(true);
+  });
+});
