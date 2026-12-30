@@ -666,7 +666,7 @@
 "P2.name": "Sera Nöbetçisi",
 "P2.who": "Cemal Amca",
 "P2.need": "Okul serası fazla ısınırsa telefonuma yazsın; iki ay boyunca.",
-"P2.f1": "Cihaz güneş görmeyen alet odasında; duvarda priz var.",
+"P2.f1": "Cihaz seranın içinde, güneş görmeyen gölgelik köşede; yanında priz var.",
 "P2.ev.mild": "Ilık gün",
 "P2.ev.hot": "Sera kavruluyor",
 "P2.ev.noisy": "Bahçede tören gürültüsü",
@@ -674,7 +674,7 @@
 "P2.ok": "İki ay boyunca enerji hiç kesilmedi.",
 "P2.E_PIL.pilk": "Küçük pil {gun}. günde bitti.",
 "P2.E_PIL.pilb": "Büyük pil bile iki aya yetmedi: {gun}. günde bitti.",
-"P2.E_PIL.gunes": "Alet odasına güneş girmiyor: {gun}. günde cihaz kapandı.",
+"P2.E_PIL.gunes": "Cihazın durduğu gölgelik köşeye güneş girmiyor: {gun}. günde cihaz kapandı.",
 "P2.E_PIL": "Enerji yetmedi.",
 "P2.E_ALGI.mesafe": "Mesafe algılayıcısı sıcaklığı ölçmez.",
 "P2.E_ALGI.ses": "Mikrofon töreni duyar, sıcaklığı ölçmez.",
@@ -684,7 +684,7 @@
 "P3.name": "Posta Habercisi",
 "P3.who": "Sevda Abla",
 "P3.need": "Durağın yanındaki posta kutuma mektup düşünce telefonum haber versin; on gün yetsin.",
-"P3.f1": "Kutu ağaç altında, gölgede; yakınında priz yok.",
+"P3.f1": "Kutu ağaç altında, gölgede; yakınında priz yok. Sevda Abla’nın telefonu gelen mesajı sesli okur.",
 "P3.ev.none": "Kutu boş",
 "P3.ev.letter": "Mektup düştü",
 "P3.ev.none2": "Öğle güneşi, kutu boş",
@@ -852,5 +852,7 @@
 "C4.hint": "Mutfak uzak mı? İnternet çalışıyor mu?",
 "D4.hint": "Yerde su olup olmadığını ne ölçer? Bunun için öğrenen bir beyin gerekir mi?",
 "A4.hint": "Sevda Abla haberi hangi duyusuyla alır?",
-"P4.hint": "Bir buçuk ay boyunca orada bol olan enerji ne?"
+"P4.hint": "Bir buçuk ay boyunca orada bol olan enerji ne?",
+"D4.m.nem": "Su algılayıcısı",
+"D4.d.nem": "Yerdeki suyu algılar."
 }

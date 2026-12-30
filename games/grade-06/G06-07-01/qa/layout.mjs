@@ -55,6 +55,9 @@ try {
             if (r.left < w.left - 1 || r.right > w.right + 1 || r.top < w.top - 1 || r.bottom > w.bottom + 1) out.push(`${at}: sahneden taşıyor ${name}`);
             for (const [who, f] of faces) if (hit(r, f)) out.push(`${at}: yüzü örtüyor ${who} ← ${name}`);
           }
+          // Balon cihazın ya da taşıyıcısının arkasında kalmaz.
+          const things = [...world.querySelectorAll('.gadget img, .stand.shelf, .stand.shelter')].map((e) => e.getBoundingClientRect());
+          for (const [name, r] of labels) if (name.startsWith('say') && things.some((x) => hit(r, x))) out.push(`${at}: cihazla çakışıyor ${name}`);
           labels.forEach(([a, x], j) => labels.slice(j + 1).forEach(([b, y]) => { if (x.width && y.width && hit(x, y)) out.push(`${at}: yazı üst üste ${a} / ${b}`); }));
         }
       }

@@ -212,7 +212,7 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
 .prop.cradle { width: 19%; }
 .prop.washer { width: 14%; }
 .prop.trough img, .prop.post img, .prop.hive img, .prop.cradle img, .prop.washer img { height: auto; }
-.prop.glass { width: 36%; height: 56%; }
+.prop.glass { width: 56%; height: 74%; }
 .stand { position: absolute; display: block; transform: translateX(-50%); filter: drop-shadow(0 5px 5px #0006); pointer-events: none; }
 .stand.shelf { transform: translate(-50%, 48%); }
 .stand.shelter { transform: translate(-50%, 17%); }
@@ -225,7 +225,7 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
 .cord { position: absolute; top: 0; width: 0.5%; transform: translateX(-50%); background: #3a2c20; }
 .prop i { position: absolute; inset: 0; }
 .prop.gate { width: 22%; height: 34%; border: solid #8a5a30; border-width: 0 8px; }
-.prop.gate i { background: repeating-linear-gradient(90deg, #c08a52 0 12%, transparent 12% 20%); transform-origin: left; transform: skewY(-14deg) scaleX(.42); }
+.prop.gate i { background: linear-gradient(#8a5a30 0 0) 0 22% / 100% 9% no-repeat, linear-gradient(#8a5a30 0 0) 0 76% / 100% 9% no-repeat, repeating-linear-gradient(90deg, #c08a52 0 12%, transparent 12% 22%); transform-origin: left; transform: translateX(108%) skewY(-10deg) scaleX(.9); }
 .prop.gate.shut i { transform: none; }
 .prop.coop { width: 30%; height: 38%; background: repeating-linear-gradient(90deg, #b9793f 0 10%, #a76b35 10% 20%); border-radius: 6px; }
 .prop.coop::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: 100%; height: 45%; background: #7a2f22; clip-path: polygon(50% 0, 100% 100%, 0 100%); }

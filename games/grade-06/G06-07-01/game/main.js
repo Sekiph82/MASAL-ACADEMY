@@ -73,13 +73,15 @@ function brief(S, q) {
   ];
 }
 let info = null; // hazır takılı parçaya dokununca açıklaması okunur
+// Bir işte parçanın adı farklı olabilir (D4: aynı algılayıcı yerdeki suyu arar).
+const word = (kind, m) => { const own = `${R.job(K.S).id}.${kind}.${m}`; return has(own) ? t(own) : t(`${kind}.${m}`); };
 function bench(S, q) {
   const slots = R.SLOTS.filter((k) => S.build[k] || q.open.includes(k));
   const sockets = slots.map((k) => {
     const open = q.open.includes(k), m = S.build[k];
     const kids = [h('span', { class: 'slot' }, t(`slot.${k}`)),
       h('span', { class: 'pad', 'data-part': m || null, 'data-slot': k, 'data-key': `s-${k}` }, m && !view3d ? h('i', { html: icon(m) }) : null),
-      h('span', { class: 'name' }, m ? t(`m.${m}`) : t('ui.empty')),
+      h('span', { class: 'name' }, m ? word('m', m) : t('ui.empty')),
       open ? null : h('span', { class: 'ready' }, t('ui.fixed'))];
     return open
       ? act(`bay-${k}`, `cell socket ${S.bay === k ? 'on' : ''} ${m ? 'full' : ''}`, { 'aria-label': t('ui.pick', { slot: t(`slot.${k}`) }), 'aria-pressed': String(S.bay === k) }, ...kids)
@@ -88,12 +90,12 @@ function bench(S, q) {
   const options = R.tray(S, S.bay).map((m) => {
     const used = S.build[S.bay] === m;
     const kids = [h('span', { class: 'pad', 'data-part': used ? null : m, 'data-slot': S.bay, 'data-key': `t-${m}` }, !used && !view3d ? h('i', { html: icon(m) }) : null),
-      h('b', {}, t(`m.${m}`)), h('small', {}, t(`d.${m}`))];
+      h('b', {}, word('m', m)), h('small', {}, word('d', m))];
     return used ? h('div', { class: 'cell part used' }, ...kids) : act(`put-${m}`, 'cell part', { 'data-drag': m, 'data-slot': S.bay }, ...kids);
   });
   return h('div', { class: 'bench', 'data-ga-world-surface': true },
     h('div', { class: `board n${slots.length}`, 'data-ga-world-surface': true }, sockets),
-    h('div', { class: 'traybar' }, h('b', {}, t('ui.pick', { slot: t(`slot.${S.bay}`) })), h('span', {}, info ? `${t(`m.${info}`)}: ${t(`d.${info}`)}` : t('ui.dragHint'))),
+    h('div', { class: 'traybar' }, h('b', {}, t('ui.pick', { slot: t(`slot.${S.bay}`) })), h('span', {}, info ? `${word('m', info)}: ${word('d', info)}` : t('ui.dragHint'))),
     h('div', { class: `tray n${options.length}`, 'data-ga-world-surface': true }, options));
 }
 
@@ -135,22 +137,22 @@ const CAST = {
   S1: { dev: [11, 34, 15], lamp: [62, 52], base: [['p', 'path', 62, 0], ['a', 'hatice', 34, 5, 46]], ev: { noon: ['sun', ['s', 'woof', 74, 30]], coolnoon: ['sun'], hotdusk: ['dusk', 'heat'], cooldusk: ['dusk'] } },
   S2: { dev: [12, 36, 15], lamp: [40, 66], base: [['a', 'cemal', 26, 4, 56], ['a', 'bench', 66, 4, 24]], ev: { read: [['p', 'book', 66, 26]], shout: [['a', 'efe', 80, 4, 50], ['s', 'shout', 72, 58]], sunny: ['sun'], chatter: [['a', 'efe', 80, 4, 50], ['a', 'nermin', 54, 4, 52], ['s', 'chat', 62, 60]] } },
   S3: { dev: [42, 30, 14], lamp: [58, 58], base: [['p', 'coop', 70, 6]], ev: { sunnycool: ['sun'], hotnoon: ['sun', 'heat'], hens: [['s', 'hens', 62, 44]], hotcloud: ['dusk dim', 'heat'] } },
-  C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 70, 6]], open: [['p', 'gate', 70, 6]], open2: [['p', 'gate', 70, 6]] } },
-  C2: { dev: [50, 54, 14], lamp: [58, 66], base: [['a', 'elif', 16, 4, 58]], ev: { nobody: [], guest: [['a', 'hatice', 74, 8, 48]], guest2: [['a', 'guide', 74, 8, 52]] } },
+  C1: { dev: [40, 26, 14], lamp: [30, 56], base: [['a', 'cow', 26, 6, 40]], ev: { shut: [['p', 'gate shut', 63, 6]], open: [['p', 'gate', 63, 6]], open2: [['p', 'gate', 63, 6]] } },
+  C2: { dev: [50, 54, 14], lamp: [58, 66], base: [], ev: { nobody: [], guest: [['a', 'hatice', 74, 8, 48]], guest2: [['a', 'guide', 74, 8, 52]] } },
   C3: { dev: [46, 34, 14], lamp: [34, 66], base: [['a', 'bench', 26, 4, 22]], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
   D1: { dev: [13, 34, 15], lamp: [30, 56], base: [['p', 'line', 74, 36]], ev: { cat: [['a', 'cat', 56, 8, 22]], cow: [['a', 'cow', 56, 8, 46]], wash: [['p', 'wind', 58, 50]], cow2: [['a', 'cow', 42, 8, 46]] } },
   D2: { dev: [50, 54, 14], lamp: [30, 66], base: [['p', 'stairs', 72, 4]], ev: { nobody: ['dusk dim'], step: ['dusk dim', ['a', 'efe', 68, 4, 56]], radio: ['dusk dim', ['p', 'radio', 30, 6], ['s', 'tune', 30, 26]], step2: ['dusk dim', ['a', 'dede', 68, 4, 56]] } },
-  D3: { dev: [50, 54, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 30, 2, 40], ['s', 'help', 36, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 12, 58]], help2: [['a', 'hatice', 56, 2, 40], ['s', 'help', 56, 46]] } },
+  D3: { dev: [50, 54, 14], lamp: [60, 66], base: [], ev: { show: [['a', 'hatice', 30, 5, 52], ['p', 'tvset', 74, 12], ['s', 'quiz', 70, 46]], help: [['a', 'hatice', 24, 2, 40], ['s', 'help', 23, 46]], song: [['a', 'hatice', 30, 5, 52], ['s', 'song', 12, 58]], help2: [['a', 'hatice', 70, 2, 40], ['s', 'help', 70, 46]] } },
   A1: { dev: [50, 54, 14], lamp: [34, 62], base: [['a', 'dede-sit', 18, 4, 52], ], ev: { nobody: ['dusk dim'], guest: ['dusk dim', ['a', 'nermin', 74, 8, 52]], rain: ['dusk dim', 'rain'], guest2: ['dusk dim', ['a', 'efe', 74, 8, 46]] } },
   A2: { dev: [34, 8, 20], lamp: [70, 62], base: [['a', 'sevda', 80, 5, 54]], ev: { hotwet: ['sun', ['a', 'basil', 55, 9, 44]], cooldry: [['a', 'basil-dry', 55, 9, 44]], rain: ['rain', ['a', 'basil', 55, 9, 44]], hotdry: ['sun', ['a', 'basil-dry', 55, 9, 44]] }, idle: [['a', 'basil', 55, 9, 44]] },
-  A3: { dev: [31, 24, 13], lamp: [66, 66], sign: [87, 26], base: [['a', 'skeleton', 62, 30, 46], ['a', 'guide', 15, 4, 40]], ev: { empty: [], near: [['a', 'efe', 48, 3, 42]], cough: [['a', 'cemal', 68, 4, 36], ['s', 'cough', 62, 44]], near2: [['a', 'efe', 46, 3, 42], ['a', 'sevda', 68, 3, 44]] } },
+  A3: { dev: [31, 24, 13], lamp: [66, 66], sign: [87, 26], base: [['a', 'skeleton', 62, 30, 46], ['a', 'guide', 15, 4, 40]], ev: { empty: [], near: [['a', 'efe', 48, 3, 42]], cough: [['a', 'cemal', 68, 4, 36], ['s', 'cough', 62, 44]], near2: [['a', 'efe', 46, 3, 42], ['a', 'nermin', 65, 3, 44]] } },
   S4: { dev: [50, 54, 13], lamp: [58, 66], base: [['p', 'cradle', 70, 6]], ev: { quiet: [], cry: [['s', 'cry', 72, 34]], warm: ['heat'], cry2: [['s', 'cry', 72, 34]] } },
   C4: { dev: [40, 26, 14], lamp: [30, 56], base: [], ev: { shut: [['p', 'door shut', 74, 8]], open: [['p', 'door', 74, 8]], open2: [['p', 'door', 74, 8]] } },
   D4: { dev: [50, 54, 13], lamp: [58, 66], base: [['p', 'washer', 72, 6]], ev: { dry: [['p', 'radio', 22, 8]], flood: [['p', 'puddle', 66, 4]], steam: ['heat'], flood2: [['p', 'puddle', 66, 4]] } },
   A4: { dev: [50, 54, 13], lamp: [34, 66], base: [['a', 'sevda', 18, 4, 56], ], ev: { nobody: [], guest: [['a', 'nermin', 76, 8, 52]], radio: [['p', 'radio', 34, 8], ['s', 'tune2', 30, 24]], guest2: [['a', 'guide', 76, 8, 44]] } },
   P4: { dev: [30, 40, 14], lamp: [72, 56], base: [['p', 'hive', 56, 8]], ev: { mild: [], hot: ['sun', 'heat'], visit: [['a', 'cow', 80, 6, 26]], hot2: ['sun', 'heat'] } },
   P1: { dev: [30, 40, 14], lamp: [70, 60], base: [['a', 'cow', 78, 6, 34]], ev: { full: ['sun', ['p', 'trough full', 48, 6]], low: ['sun', ['p', 'trough low', 48, 6]], full2: ['rain', ['p', 'trough full', 48, 6]], low2: ['sun', ['p', 'trough dry', 48, 6]] }, idle: [['p', 'trough full', 48, 6]] },
-  P2: { dev: [20, 36, 14], lamp: [70, 62], base: [['p', 'glass', 68, 8], ['a', 'basil', 68, 14, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
+  P2: { dev: [50, 32, 12], lamp: [66, 62], base: [['p', 'glass', 64, 5], ['a', 'basil', 74, 12, 30]], ev: { mild: [], hot: ['sun', 'heat'], noisy: [['a', 'efe', 36, 4, 46], ['s', 'march', 40, 52]], hot2: ['sun', 'heat'] } },
   P3: { dev: [28, 34, 14], lamp: [70, 62], base: [['a', 'sevda', 76, 5, 52]], ev: { none: [['p', 'post', 48, 6]], letter: [['p', 'post has', 48, 6]], none2: ['sun', ['p', 'post', 48, 6]], letter2: [['p', 'post has', 48, 6]] }, idle: [['p', 'post', 48, 6]] },
 };
 // Gerçek bir lamba: kol, başlık, ampul; yalnız cihaz yaktıysa ışır.
@@ -423,9 +425,12 @@ function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
   const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
-  const done = new Set(S.records.map((r) => r.id)), nth = Math.min(R.PLANNED.length, R.PLANNED.filter((j) => done.has(j.id)).length + (done.has(q.id) || S.done ? 0 : 1));
-  $('level').textContent = `${t('ui.job', { n: nth, m: R.PLANNED.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
-  $('progress').replaceChildren(...R.PLANNED.map((j) => h('li', { class: done.has(j.id) ? 'ok' : j.id === q.id ? 'now' : '' })));
+  const done = new Set(S.records.map((r) => r.id));
+  // Sayaç, gelen yedek işleri de sayar: her yeni iş numarayı ilerletir.
+  const list = R.JOBS.filter((j) => !j.extra || done.has(j.id) || j.id === q.id);
+  const nth = Math.min(list.length, list.filter((j) => done.has(j.id)).length + (done.has(q.id) || S.done ? 0 : 1));
+  $('level').textContent = `${t('ui.job', { n: nth, m: list.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
+  $('progress').replaceChildren(...list.map((j) => h('li', { class: done.has(j.id) ? 'ok' : j.id === q.id ? 'now' : '' })));
   $('progress').setAttribute('aria-label', t('ui.progress'));
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
