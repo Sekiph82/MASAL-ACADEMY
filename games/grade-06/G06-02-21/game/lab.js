@@ -131,7 +131,14 @@ window.LAB = (u) => {
       return t(guess > res.b ? 'hid.no.brighter' : 'hid.no.dimmer', { value: value(q, c.answer) });
     }
     if (q.kind === 'seg') {
-      if (res.ok) return t('seg.ok.' + q.fault);
+      if (res.ok) {
+        // Cümle gerçekten takılan telden kurulur: yedek aynı boydadır, fark kalınlıkta ve/veya metalde.
+        const old = q.segs[q.bad], put = q.rack[c.part];
+        const why = [put.t !== old.t && R.harder(old, { ...old, t: put.t }) === 1 ? t('seg.why.thick') : null,
+          put.m !== old.m && R.harder(old, { ...old, m: put.m }) === 1 ? t('seg.why.metal') : null,
+          put.len < old.len ? t('seg.why.short') : null].filter(Boolean);
+        return t('seg.ok', { old: lower(wireText(old)), new: lower(wireText(put)), why: why.join(t('seg.why.and')) });
+      }
       if (res.err === 'E_PARCA') return t('seg.no.part', { wire: lower(wireText(q.rack[c.part])) });
       const w = q.segs[c.seg];
       const why = w.len <= 2 ? 'short' : w.t === 'kalin' || w.t === 'ckalin' ? 'thick' : w.m === 'bakir' ? 'copper' : 'same';
@@ -147,7 +154,7 @@ window.LAB = (u) => {
   const goal = (q) => (q.kind === 'hid' ? t('hid.goal.' + q.hide) : q.kind === 'seg' ? t('seg.goal') : t(`knob.goal.${q.device}.${q.dir}`, { range: t(`knob.range.${q.device}.${q.range}`) }));
   function note(q) {
     if (q.kind === 'hid') return t('hid.note', { value: value(q, q.value) });
-    if (q.kind === 'seg') return t('seg.note.' + q.fault);
+    if (q.kind === 'seg') return t('seg.note', { wire: lower(wireText(q.segs[q.bad])) });
     return t('knob.note.' + q.range);
   }
 

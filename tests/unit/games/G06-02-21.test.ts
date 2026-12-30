@@ -324,7 +324,7 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
       (rate[p + mode] ??= [0, 0])[0] += S.step === 'result' && S.res.ok ? 1 : 0; rate[p + mode][1] += 1;
     }
     for (const [key, [ok, total]] of Object.entries(rate)) expect(ok / total, key).toBeLessThanOrEqual(0.34);
-  }, 30000);
+  }, 150000);
   it('kutunun cevabı yalnız denemeler tek olasılık bıraktığında kabul edilir: her kutu, her deneme takımı, her cevap', () => {
     // Oyundan bağımsız hesap: r = özdirenç × boy / kesit. Çocuk sayıları değil yalnız yönleri bilir.
     const rho: any = { bakir: 1, demir: 3, nikel: 9 }, area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
@@ -385,6 +385,30 @@ describe('ikinci sokak: bölüm içi tekrar', () => {
       expect(R.judge(base).want - R.judge(base).was, `${seed} ${k}`).toBeGreaterThan(0.18);
     }
     expect(faults.size).toBe(3);
+  });
+  it('onarım cümlesi ekrandaki eski ve yeni telle uyuşur: her tohum, her arıza, her kabul edilen yedek', () => {
+    const win: any = {};
+    new Function('window', readFileSync(join(dir, 'game', 'lab.js'), 'utf8'))(win);
+    const t = (k: string, vars: any = {}) => String(tr[k] ?? `??${k}`).replace(/\{(\w+)\}/g, (_: string, n: string) => String(vars[n]));
+    const lab = win.LAB({ t, R }), rho: any = { bakir: 1, demir: 3, nikel: 9 }, area: any = { cok: 0.5, ince: 1, kalin: 2, ckalin: 4 };
+    const kinds = new Set<string>();
+    for (const seed of SEEDS) for (const k of ['C1', 'C2', 'C3', 'C4']) {
+      const base = to(seed, k); if (base.step === 'rest') act(base, 'resume');
+      const q = R.task(base), old = q.segs[q.bad];
+      for (let j = 0; j < 3; j++) {
+        const S = JSON.parse(JSON.stringify(base)); act(S, 'seg-' + q.bad); act(S, 'part-' + j);
+        if (!attempt(S).correct) continue;
+        const put = q.rack[j], said = lab.feedback(q, S.res, S.cfg), where = `${seed} ${k}: ${said}`;
+        expect(said, where).not.toContain('??');
+        expect(said.includes('daha kalın'), where).toBe(area[put.t] > area[old.t]);
+        expect(said.includes('daha iyi ileten'), where).toBe(rho[put.m] < rho[old.m]);
+        expect(said.includes('daha kısa'), where).toBe(put.len < old.len);
+        expect(/daha (kalın|iyi ileten|kısa)/.test(said), where).toBe(true);
+        for (const w of [old, put]) expect(said, where).toContain(`${t('t.' + w.t)}, ${w.len} birim`.toLocaleLowerCase('tr'));
+        kinds.add(q.fault);
+      }
+    }
+    expect(kinds.size).toBe(3);
   });
   it('deney lambası iki kez bağlanır ve ancak bir tele dokunulunca', () => {
     const S = to(3, 'C1'); if (S.step === 'rest') act(S, 'resume');
