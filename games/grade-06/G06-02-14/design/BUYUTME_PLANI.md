@@ -29,14 +29,24 @@ Tekrar kuralı (sahip, 2026-12-26; docs/GOREV_HEDEFI.md): tekrarlar aynı bölü
 | 4. Yeni durumlar | Camlı prizma, gizlen, renkli ışıkta buz | 3 | 8 | 11 | 6.4.4–6.4.6 | yapıldı |
 | 5. Renkli vitrin | İstenen resmi fener ve camlarla kur; taşların rengini okuyarak düşün | 5 | 7 | 12 | 6.4.5, 6.4.6 | yapıldı |
 | 6. Gece kampı | Fener ve örtü rengini birlikte düşünerek istenen sıcaklığı kur | 5 | 6 | 11 | 6.4.4 | yapıldı |
-| 7. Adil deney | İkinci kazanı, yalnız sorulan şey farklı olacak biçimde kur (örtü, fener, uzaklık) | 3 | 6 | 9 | 6.4.4 | yapıldı |
+| 7. Adil deney | İkinci düzeni, yalnız sorulan şey farklı olacak biçimde kur (örtü, fener, uzaklık) | 3 | 6 | 9 | 6.4.4 | yapıldı |
 | 8. Baykuş'un iddiası | İddiayı bozan taşla feneri bul, ne görüneceğini de söyle | 4 | 6 | 10 | 6.4.4, 6.4.6 | yapıldı |
-| 9. Çorba yarışı | Fenerler yanmadan kazanları ısınma sırasına diz | 3 | 5 | 8 | 6.4.4 | yapıldı |
+| 9. Isınma yarışı | Fenerler yanmadan eşyaları ısınma sırasına diz (bazen en serinden) | 3 | 5 | 8 | 6.4.4 | yapıldı |
 | **Toplam (yazılan 1–9)** | | **43** | **72** | **115** | | |
 
 Geçit birimiyle bir turda 93 geçit oynanır: **38 farklı + 55 tekrar** (bölümlere göre 10, 15, 9, 9, 12, 11, 9, 10, 8). Karar sayısı geçit sayısından büyüktür (yol, gece notu, tabela geçitlerinde birden çok karar vardır). Bir oturum yanlışlar ve bölüm geçişleri sayılarak en çok on cevaptır. Yanılan çocuğa gelen ek geçitler sayıma girmez.
 
 **Hedef 180'den 130'a indirilmeli (öneri, sahibin kararı):** FB.6.4.4–6.4.6 içinde gerçekten farklı ya da işe yarar tekrarlarla 180 doldurulamaz. Kalan makul iş bir bitiş bölümüdür (karışık yeni durumlar, yaklaşık 14 karar; toplam yaklaşık 129). Eski plandaki "Fener dizisi" ve "Sahne ışıkçısı" var olan işlerin yeni giysisi olacağı için çıkarıldı.
+
+## Önerilen yeni işler (yazılmadı; toplam sayıya sahip karar verir)
+Bağımsız incelemenin önerisi. Yeni fizik eklemez; var olan kazanımları başka bir işle sınar. Yukarıdaki toplamlara **katılmadı**.
+
+| İş | Çocuğun yaptığı | Kazanım | Yaklaşık karar |
+|---|---|---|---|
+| Sonuç tablosu oku | Baykuş'un deney tablosundan (örtü, fener, ısı) ne çıkar, hangi satır karşılaştırılabilir | 6.4.4 | 4–6 |
+| Baykuş'un deneyini onar | İki şeyin birden değiştiği hazır deneyde tek bir parçayı düzelt | 6.4.4 | 3–4 |
+| Giysi ve çatı | Aynı kuralı yeni bağlamda uygula: güneşte hangi tişört serin tutar, hangi çatı ısınır | 6.4.4, 6.4.6 | 4–6 |
+
 
 ## Yayımlanmış MEB soruları
 Yalnız numaralar; soru metni ve görseli depoda yoktur. Bursluluk (6. sınıf, A kitapçığı) 2017 ve 2022–2026 ile kavrama testlerinin metni ışık sözcükleriyle tarandı; görsel olarak taranmış sayfalar metin aramasında çıkmayabilir. Cevaplar kitapçığın sonundaki resmî anahtardandır. Sayfa = PDF sayfası.

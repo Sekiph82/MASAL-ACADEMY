@@ -163,3 +163,4 @@ body[data-kind=test] .bench{max-width:1200px}body[data-kind=test] .choices.mini 
 @media (max-width:1300px){body[data-kind=test] .choices.mini button,body[data-kind=claim] .choices.mini button{width:48px}.bench.lab .pickset{padding:6px 7px}}
 .pottag{position:fixed;transform:translate(-50%,-30%);padding:3px 12px;border-radius:12px;background:#171330e6;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;pointer-events:none}
 .bench.lab .pot.on{border-color:#ffd35a;background:#3a2f66ee}
+.bench.lab .fixedpart{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:230px}.bench.lab .fixedpart span{flex-basis:100%;text-align:center;font-size:14px}

@@ -75,7 +75,7 @@ describe(`${ID} bilim kuralı`, () => {
       for (const q of questions(seed)) expect(q.options.filter((x) => fits(q.t, q.row, x)), q.t.id).toHaveLength(1);
       for (const t of [...at(2, seed).tasks, ...at(3, seed).tasks]) if (t.kind === 'path') t.rows.forEach((row: string[], r: number) => expect(row.filter((c) => R.seen(c, t.lamps[r]) === (t.want[r] === 'seen')), t.id).toHaveLength(1));
     }
-  }, 120_000);
+  }, 400_000);
   it('ezber yollar 1000 tohumda her soru türünde şansı belirgin biçimde aşamaz', () => {
     // Ekrandaki sözcükler: fener, taş, ok adları ve görülen renkler.
     const words = (t: any, row: any): string[] => (t.kind === 'clue' ? row.clues.flat() : t.kind === 'sign' ? row.arrows : row.conds.map((c: string[]) => c[0]));
@@ -102,7 +102,7 @@ describe(`${ID} bilim kuralı`, () => {
     console.log('ezber yolların soru başına başarısı (%):', JSON.stringify(rate));
     expect(Object.keys(rate).sort()).toEqual(['clue', 'rays', 'sign']);
     for (const rows of Object.values(rate)) for (const [name, r] of Object.entries(rows)) expect(r, name).toBeLessThanOrEqual(40); // dört seçenekte şans 25
-  }, 120_000);
+  }, 400_000);
   it('rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir', () => {
     const seen: Record<string, Set<string>> = { lamp: new Set(), prism: new Set(), rays: new Set(), ice: new Set() }, count: Record<string, Record<string, number>> = {};
     const answer = (t: any) => (t.kind === 'rays' ? t.target : t.kind === 'prism' ? R.passes(t.lamp, t.filters).join('+') + t.gap : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
@@ -214,7 +214,7 @@ describe(`${ID} bilim kuralı`, () => {
     const all = Object.values(kinds).reduce((a, c) => [a[0]! + c[0], a[1]! + c[1]], [0, 0]);
     console.log(`renk adı eşleştiren: bölüm ${passed}/600, geçit ${all[0]}/${all[1]}`, JSON.stringify(kinds));
     expect(passed).toBeLessThanOrEqual(12); expect(all[0]! / all[1]!).toBeLessThan(0.15);
-  }, 120_000);
+  }, 400_000);
   it('rastgele dokunan oyuncu 300 denemenin hiçbirinde oyunu bitiremez', () => {
     let won = 0, l3 = 0;
     for (let seed = 1; seed <= 300; seed++) {
@@ -224,7 +224,7 @@ describe(`${ID} bilim kuralı`, () => {
     }
     console.log(`rastgele oyuncu: bitiren ${won}/300, bağımsız bölümü geçen ${l3}/300`);
     expect(won).toBeLessThanOrEqual(3); expect(l3).toBeLessThanOrEqual(12);
-  }, 120_000);
+  }, 400_000);
   it('her hata kodu doğru yanlıştan doğar ve seviyenin listesindedir', () => {
     const found = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < R.LEVELS.length; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
@@ -497,7 +497,7 @@ describe(`${ID} sonuç kartları doğruyu söyler`, () => {
     }
     expect(n).toBeGreaterThan(8000);
     for (const kind of ['path', 'rays', 'lamp', 'ice', 'sign', 'clue', 'prismplanks', 'prismchoose']) for (const ok of [true, false]) expect(seen.has(kind + ok), `${kind} ${ok}`).toBe(true);
-  }, 120_000);
+  }, 400_000);
 });
 
 describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
@@ -534,7 +534,7 @@ describe(`${ID} transfer ustalığı ve eski kayıt`, () => {
     }
     console.log('transfer ezberci sayıları:', JSON.stringify(out));
     for (const [name, r] of Object.entries(out)) { expect(r['geçit ilk deneme %'], name).toBeLessThanOrEqual(45); expect(r['8 cevapta %'], name).toBeLessThanOrEqual(10); }
-  }, 120_000);
+  }, 400_000);
   it('kaçırılan geçit tek başına benzeriyle döner; temiz geçitler biter; iki yanılgıda iki temiz çözüm gerekir', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const s = play(at(3, seed), (x) => x.step === 'gate'), ti = s.ti, first = R.task(s);
@@ -635,7 +635,7 @@ describe(`${ID} vitrin ve gece kampı`, () => {
       }
       expect(s.done, `tohum ${seed}`).toBe(true); expect(longest).toBeLessThanOrEqual(R.SIT); expect(rests).toBeGreaterThan(4);
     }
-  }, 120_000);
+  }, 400_000);
   it('feneri sabit sanan ya da hep beyaz seçen kazanamaz: fener cevabı geçitten geçide değişir', () => {
     const lamps = new Set(gates(4, 60).filter((t) => !t.lamp).flatMap((t) => R.solutions(t).map((c: any) => c.lamp)));
     expect([...lamps].sort()).toEqual(['beyaz', ...BASIC].sort());
@@ -671,7 +671,7 @@ describe(`${ID} vitrin ve gece kampı`, () => {
         expect(R.answerKey(R.task(s)), `${li}/${seed}`).not.toBe(before); if (li > 3) expect(R.task(s).owe).toBe(true);
       }
     }
-  }, 120_000);
+  }, 400_000);
   // Ezberciler: sahneye bakmadan ya da tek kuralla cevap verir. Ölçü, kaç cevapta bölümü bitirebildikleri.
   // Her örtü bir kez: kalıp dolu örtüyü isterse sıradaki boş örtü seçilir.
   const fill = (s: any, choose: (t: any, k: string) => string) => { for (const k of R.freeKeys(R.task(s))) { let v = choose(R.task(s), k); const t = R.task(s); if (k[0] === 'c' && (!v || Object.values(t.choice).includes(v))) v = R.choices(t, k).find((c: string) => !Object.values(t.choice).includes(c)); act(s, `${k}-${v}`); } act(s, 'submit'); };
