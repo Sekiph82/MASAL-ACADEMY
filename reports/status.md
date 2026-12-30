@@ -1303,3 +1303,4 @@ L054 existing independent celebration-helper plan now uses a 3D source card and 
 ## 2026-12-30 — MDA L174 candidate published
 - L174 listening-led 3D collect-and-deliver candidate built with `node source/build.mjs` (PASS) and included in the deployed MDA package. Live direct route and student listing were opened; this verifies delivery only, not L174 gameplay.
 - Focused local L174 browser navigation timed out, so no L174 gameplay pass is claimed. MDA remains in progress and review-required; learner/teacher, physical SM-X810 and G0–G7 gates remain open. No commit or push.
+- 2026-12-30 push checkpoint: committed the MDA worktree package, plans, QA evidence and task updates as `ce29187` (`feat(G06-04-01): checkpoint MDA implementation`) and pushed successfully to `origin/my-daily-adventure`. This supersedes earlier no-push notes. Branch was clean after push.
