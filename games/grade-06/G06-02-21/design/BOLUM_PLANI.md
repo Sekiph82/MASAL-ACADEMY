@@ -1,4 +1,6 @@
-# Devre Mühendisi: bölüm planı (2026-12-27)
+# Devre Mühendisi: bölüm planı (2026-12-31)
+
+20 farklı görev oynanabilir; kalanların ayrıntısı `KALAN_LEVELLER.md` içinde.
 
 Sayım kuralı: **farklı görev** = çocuğun başka bir şey düşünmesini isteyen iş (yalnız sayısı, yeri ya da sırası değişen iş sayılmaz). **Tekrar** = aynı düşünme, yeni durum. Sekiz işlik vardiya ayrıca sayılır: T1–T8'de eşitleme ile kalınlık seçme ve iki reosta işi aynı düşünmeye yakın olduğu için 7.
 
@@ -12,7 +14,8 @@ Sayım kuralı: **farklı görev** = çocuğun başka bir şey düşünmesini is
 | 2 | Kapalı kutu | gizli teli deneyle bulma ve kanıtlama | 3 | 1 |
 | 3 | Loş cadde | arızalı parçayı bulup değiştirme | 3 | 1 |
 | 4 | Müzik büfesi | reostayı kendin bağlama, sargı seçme | 4 | 0 |
-| | **Toplam (6. sınıf)** | | **17** | **2**; yanlış yapan bölüm içinde yenilerini oynar |
+| 5 | Ölçüm defteri | adil iki kaydı seçme, ölçülmemişi kestirme, yanlış kaydı bulma | 3 | 1 |
+| | **Toplam (6. sınıf)** | | **20** | **3**; yanlış yapan bölüm içinde yenilerini oynar |
 
 ## Tekrar kuralı (2–4. bölümlerde uygulandı)
 Bölümün ilk işi gösterimli, ikincisi hatırlatmalı, sonrakiler yardımsızdır. En az dört iş vardır; yardımsız ve ilk denemede çözülen bir iş yoksa aynı bölümde yeni durum gelir (iki kez takılınca araya bir hatırlatmalı iş). Atlama yoktur. Her on işte bir durak vardır. 1. bölümde henüz uygulanmadı.
@@ -28,7 +31,7 @@ Bölümün ilk işi gösterimli, ikincisi hatırlatmalı, sonrakiler yardımsız
 | 4 | Kapalı kutu | yapıldı | 3 | 5 |
 | 5 | Loş cadde | yapıldı | 3 | 5 |
 | 6 | Müzik büfesi | yapıldı | 4 | 4 |
-| 7 | Ölçüm defteri | küçük tablodan teli seçme | 3 | 5 |
+| 7 | Ölçüm defteri | yapıldı | 3 | 5 |
 | 8 | Sütun grafiği | grafikten hangi tel olduğunu okuma | 3 | 5 |
 | 9 | Grafiği sen çiz | ölçtüğünü sütunlara yerleştirme | 3 | 5 |
 | 10 | Deneyi tasarla | neyi değiştireceğini, neyi sabit tutacağını seçme | 3 | 5 |

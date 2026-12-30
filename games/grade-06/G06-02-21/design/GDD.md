@@ -30,6 +30,7 @@ Sahip kararı: Karanlık Şehir (02-20) bu oyunun kısa giriş bölümüdür. Pi
 ## İkinci sokak: üç bölüm (2026-12-27)
 - **Kapalı kutu (antikacı):** kutudaki telin bir özelliği saklı (cins, kalınlık ya da boy). Çocuk raftan makara takar, iki lambayı karşılaştırır, cevabı seçip kutuyu açar. Doğru cevap ancak adil bir deneyle kanıtlanmışsa sayılır. Kutu açılınca antikacının vitrini yanar.
 - **Loş cadde (direkler):** dört parçalı tek hat; dört tel de farklı, yalnız biri akımı belirgin biçimde çok zorluyor (kalın ama nikel-krom ya da kısa ama çok ince gibi teller görünüşe aldanmayı önler). Deney lambası yalnız iki tele bağlanabilir. Teller boyu sayılabilen dilimlerden, kalınlık çizgiden, cins renkten okunur. Parça ve yedek tel seçilir. Onarılınca üç direk yanar.
+- **Ölçüm defteri:** devre kurulmaz, ölçülmüş kayıtlar okunur: adil iki kaydı seçme, ölçülmemiş telin ışığını kestirme, sıraya uymayan yanlış kaydı bulma. Yanlışta hangi özelliklerin karıştığı söylenir.
 - **Müzik büfesi:** reostanın üç bağlantısından ikisi ve sargı teli seçilir; sürgü kayarken radyonun sesi ya da lambanın ışığı değişir. Büfe aydınlanır.
 - Bölüm içi tekrar: ilk iş gösterimli, ikincisi hatırlatmalı, sonrakiler yardımsız; yardımsız bir iş ilk denemede çözülene kadar yeni durum gelir. Atlama yok. Sayılar `BOLUM_PLANI.md`.
 - Çizim `game/lab.js`, sokak görseli `street2-night/lit`.
