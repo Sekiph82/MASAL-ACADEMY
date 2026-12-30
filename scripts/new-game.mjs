@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Yeni oyun iskelesi (GAME_CONTRACT.md v1, MA-T03).
-// Kullanım: node scripts/new-game.mjs <GAME_ID> [--owner claude] [--force-owner]
+// Kullanım: node scripts/new-game.mjs <GAME_ID> [--owner claude|codex] [--force-owner]
 //  1) Game-Anything `ga init --engine plain` ile upstream başlangıç paketini üretir (kernel, style-pack, varlıklar, ga.json).
 //  2) Upstream örnek oyun dosyalarını (rules/main/i18n/agents/env-card) MASAL iskelesiyle değiştirir: templates/masal-plain.
 //  3) masal-bridge.js, masal.json, design/, RUN.md, tests/unit/games/<ID>.test.ts, tests/e2e/games/<ID>.spec.ts yazar.
@@ -15,13 +15,13 @@ const args = process.argv.slice(2);
 const id = args.find((a) => /^G06-\d{2}-\d{2}$/.test(a));
 const ownerArg = args.includes('--owner') ? args[args.indexOf('--owner') + 1] : null;
 const outRoot = args.includes('--out') ? args[args.indexOf('--out') + 1] : join(root, 'games', 'grade-06');
-if (!id) fail('Kullanım: node scripts/new-game.mjs <G06-SS-NN> --owner claude [--out <dizin>]');
+if (!id) fail('Kullanım: node scripts/new-game.mjs <G06-SS-NN> --owner claude|codex [--out <dizin>]');
 
 const SUBJECTS = { '01': ['MAT', 'Matematik'], '02': ['FEN', 'Fen Bilimleri'], '03': ['TUR', 'Türkçe'], '04': ['ING', 'İngilizce'], '05': ['SOS', 'Sosyal Bilgiler'], '06': ['DKAB', 'Din Kültürü ve Ahlak Bilgisi'], '07': ['BTY', 'Bilişim Teknolojileri ve Yazılım'], '08': ['GOR', 'Görsel Sanatlar'], '09': ['MUZ', 'Müzik'], '10': ['BED', 'Beden Eğitimi ve Spor'] };
 const own = JSON.parse(readFileSync(join(root, 'GAME_OWNERSHIP.json'), 'utf8')).games.find((g) => g.game_id === id);
 if (!own) fail(`${id} GAME_OWNERSHIP.json içinde yok`);
 if (!ownerArg) fail(`--owner gerekli (${id} sahibi: ${own.owner})`);
-if (ownerArg !== 'claude' || own.owner !== ownerArg) fail(`${id} sahibi ${own.owner}; ${ownerArg} bu oyunu oluşturamaz (MULTI_AGENT_RULES §3)`);
+if (!['claude','codex'].includes(ownerArg) || own.owner !== ownerArg) fail(`${id} sahibi ${own.owner}; ${ownerArg} bu oyunu oluşturamaz (MULTI_AGENT_RULES §3)`);
 const [subjectCode, subjectName] = SUBJECTS[id.slice(4, 6)];
 const dir = join(outRoot, id);
 if (existsSync(dir)) fail(`${relative(root, dir)} zaten var; iskele var olan oyunun üstüne yazmaz`);
@@ -48,6 +48,7 @@ copyTpl(join(tpl, 'game'), join(dir, 'game'));
 copyTpl(join(tpl, 'design'), join(dir, 'design'));
 copyTpl(join(tpl, 'masal.json'), join(dir, 'masal.json'));
 copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'masal-bridge.js'), join(dir, 'game', 'masal-bridge.js'));
+copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'era-graphics.js'), join(dir, 'game', 'era-graphics.js'));
 // Türkçe harfler (ğ, ş, ı, İ) için latin-ext yazı tipi alt kümesi (OFL-1.1) ve kaynak manifesti girdisi.
 copyFileSync(join(tpl, 'assets', 'display-latin-ext.woff2'), join(dir, 'game', 'assets', 'style-flat-vector', 'display-latin-ext.woff2'));
 const am = JSON.parse(readFileSync(join(dir, 'game', 'assets', 'manifest.json'), 'utf8'));

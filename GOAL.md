@@ -1,11 +1,11 @@
 # GOAL — kalıcı proje hedefi
 
-**GOAL (2026-12-15, tek geliştirici):**
-Claude Code develops all 150 candidate games and shared infrastructure, validates deliverables and integrates verified work into main without repeated instructions.
+**GOAL (2026-12-28, iki ajan):**
+Claude Code develops 140 games and shared infrastructure; Codex develops its 10 assigned games, validates deliverables and integrates verified work into main without repeated instructions.
 
 Önceki hedef (2026-12-14, kapsamı yukarıdakine dahil): Develop, integrate, test, validate and deliver the complete MASAL-ACADEMY educational gaming platform, fulfilling every applicable requirement defined in the project documentation and completing every executable task in tasks.md, without requiring repeated user instructions to continue.
 
-Tek geliştirici: Claude Code. Oyun dalları GAME_OWNERSHIP.json içindedir; ortak entegrasyon main. Görevler tasks.md ve tasks-claude.md.
+Claude ve Codex; oyun başına tek sahip. Oyun dalları GAME_OWNERSHIP.json içindedir; ortak entegrasyon main. Görevler tasks.md, tasks-claude.md ve tasks-codex.md.
 
 The goal remains active until all executable development, game production, academic content, integration, testing, quality assurance and documentation tasks have been completed and verified.
 
@@ -23,3 +23,8 @@ The goal remains active until all executable development, game production, acade
 4. Proje sahibi açıkça durdurdu.
 
 Durum: **AKTİF** (başlangıç 2026-12-14).
+
+## 2026-12-28 — Onaylı görev paylaşımı (P0)
+Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
+
+Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.

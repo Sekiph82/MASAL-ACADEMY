@@ -214,3 +214,19 @@
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Spor Elçisi | Atatürk ve spor, halk oyunları ve geleneksel oyunlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+28 Aralık sahiplik notu: aşağıdaki 10 oyun Codex'e atanmıştır; 27 Aralık üretim durumu değiştirilmemiştir. Atama, geliştirmeye başlandığı anlamına gelmez.
+
+- G06-02-02 Gölge Avcısı (golge-avcisi)
+- G06-02-10 Beyin Komuta Merkezi (beyin-komuta-merkezi)
+- G06-03-08 Görev Planlayıcısı (gorev-planlayicisi)
+- G06-03-20 Hikâye Stüdyosu (hikaye-studyosu)
+- G06-04-01 My Daily Adventure (my-daily-adventure)
+- G06-04-09 Career Town (career-town)
+- G06-04-11 Time Machine (time-machine)
+- G06-04-15 Shopping Challenge (shopping-challenge)
+- G06-04-19 English Traveller (english-traveller)
+- G06-10-02 Basketbol Koçu (basketbol-kocu)
+
+## 2026-12-28 — Onaylı Codex üretim kapsamı
+Güncel sahiplik `GAME_OWNERSHIP.json`: 140 Claude, 10 Codex; eski 75/75 tarihîdir. Codex yalnız `tasks-codex.md` sırasındaki oyunları geliştirir; Claude ortak platform ve kendi 140 oyununu yürütür. Codex'in her oyunu 150–180 gerçekten farklı özgün oynanabilir level/görev + ayrı 20 gerçek MEB sorusu hedefler. Eski 165+15 hedefi bu on oyun için geçersiz; soru kaynağı, uygunluk ve kullanım hakkı şart, eksik soru sayısı BLOCKED. `docs/CODEX_GAME_PRODUCTION.md`, `START_CODEX_PROMPT.md` ve `docs/ERA_GAME_GRAPHICS.md` bağlayıcıdır. Ortak grafik kit her iki ajan için; üç Futurepedia skill'i yalnız Codex oyunları için zorunludur.
