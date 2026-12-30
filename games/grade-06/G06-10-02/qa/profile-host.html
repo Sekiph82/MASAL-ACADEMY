@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basketbol Koçu — SDK contract harness</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;font:14px system-ui,sans-serif;background:#102b38;color:#eaf1e9}
+    #toolbar{position:fixed;z-index:5;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:10px;background:#123b46eF}
+    #state{margin:0 auto 0 0;color:#d9f0bd} button{min-height:44px;padding:0 12px;border:1px solid #adc88d;border-radius:8px;background:#d6f28b;color:#123b46;font-weight:700}
+    iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <p id="state" role="status">SDK host is starting…</p>
+    <button id="start-level" type="button">Start L02</button>
+    <button id="start-transfer" type="button">Start L03</button>
+    <button id="start-screen" type="button">Start L04</button>
+    <button id="start-shot" type="button">Start L05</button>
+    <button id="start-safety" type="button">Start L06</button>
+    <button id="start-safety-independent" type="button">Start L06 independent</button>
+    <button id="start-review" type="button">Start L07</button>
+    <button id="start-review-independent" type="button">Start L07 independent</button>
+    <button id="start-open-space-independent" type="button">Start L08 independent</button>
+    <button id="start-movement" type="button">Start L09 movement</button>
+    <button id="start-help" type="button">Start L10 help timing</button>
+    <button id="start-help-transfer" type="button">Start L10 handball transfer</button>
+    <button id="init-help" type="button">Init L10 help timing</button>
+    <button id="init-open-space-independent" type="button">Init L08 independent</button>
+    <button id="init-movement" type="button">Init L09 movement</button>
+    <button id="mute" type="button">Mute on</button>
+    <button id="pause" type="button">Pause and save</button>
+    <button id="resume" type="button">Resume</button>
+  </div>
+  <iframe id="game" title="Basketbol Koçu game"></iframe>
+  <script type="module" src="./contract-host.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+{
+  "id": "G06-10-02",
+  "subjectId": "BED",
+  "title": "Basketbol Koçu",
+  "topic": "Hücum oyunlarında güvenli pas, boş alana hareket, top sürme, perde-kat-pas, şut penceresi ve sanal taktik inceleme kararları, oyuncu hareketiyle pas hattı açma",
+  "entry": "games/G06-10-02/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "The official Grade 6 BES Theme 5 page and official 2026-2027 annual-plan page are documented in games/grade-06/G06-10-02/curriculum/learning-outcomes.md. The linked annual-plan workbook is a draft and its footer references the 2025-2026 calendar; all game mappings remain candidate-only. L06-L09 are partial candidates: L06 does not establish physical safety mastery; L07-L09 are guided or same-board tactical practice, not unfamiliar-context transfer or full BES.6.5.4 mastery. No MEB assessment items are included; assessment item rights remain unverified. L09 is an original game-owned virtual reposition-and-pass task, a candidate partial alignment to G6-BES-17/BES.6.5.4, not an official MEB assessment.",
+  "outcomeIds": [
+    "G6-BES-14",
+    "G6-BES-15",
+    "G6-BES-16",
+    "G6-BES-17"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-10-02-L01",
+      "title": "Bir pas, bir boşluk",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_PASS_INTERCEPT",
+        "E_MOVE_INTO_COVERAGE",
+        "E_PASS_REASON"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L02",
+      "title": "Baskıyı okuyup topu sür",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-16",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_DRIBBLE_PRESSURE",
+        "E_DRIBBLE_DISCONNECTED"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L03",
+      "title": "Yeni savunmaya göre yol kur",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-16",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_TRANSFER_PRESSURE",
+        "E_TRANSFER_DISCONNECTED",
+        "E_TRANSFER_REASON"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L04",
+      "title": "Perdeyle pas penceresi aç",
+      "phase": "guided",
+      "phases": [
+        "guided",
+        "independent"
+      ],
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-16",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_SCREEN_ILLEGAL",
+        "E_CUT_THROUGH_SCREEN",
+        "E_PASS_COVERED"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L05",
+      "title": "Şut penceresini oku",
+      "phase": "guided",
+      "phases": [
+        "guided",
+        "independent"
+      ],
+      "outcomeIds": [
+        "G6-BES-16",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_SHOT_COVERED_WINDOW",
+        "E_SHOT_PASS_BLOCKED",
+        "E_SHOT_REASON"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L06",
+      "title": "Oyun öncesi saha denetimi",
+      "phase": "guided",
+      "phases": [
+        "guided",
+        "independent"
+      ],
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "mappingStatus": "candidate_partial",
+      "errorCodes": [
+        "E_SAFETY_FALSE_ALARM",
+        "E_SAFETY_ACTION_MISMATCH",
+        "E_SAFETY_REASON"
+      ],
+      "scopeNote": "Virtual hazard recognition and prevention only; not evidence of physical safety mastery."
+    },
+    {
+      "levelId": "G06-10-02-L07",
+      "title": "Taktiği incele ve onar",
+      "phase": "guided",
+      "phases": [
+        "worked_example",
+        "guided",
+        "independent_same_board_changed_defense"
+      ],
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "errorCodes": [
+        "E_REVIEW_CHOSE_VALID_PLAN",
+        "E_REVIEW_MISLOCATED_BLOCKER",
+        "E_REVIEW_REPAIR_INTERCEPT",
+        "E_REVIEW_REPAIR_COVERED_SPACE",
+        "E_REVIEW_REASON"
+      ],
+      "scopeNote": "Diagnose and repair an authored pass/open-space plan on the same board with changed defenders; near transfer only, not unfamiliar-context transfer or BES.6.5.4 mastery."
+    },
+    {
+      "levelId": "G06-10-02-L08",
+      "title": "Yeni savunmada açık kanadı bul",
+      "phase": "independent",
+      "phases": [
+        "independent_same_board_changed_arrangement"
+      ],
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "errorCodes": [
+        "E_OPEN_SPACE_PASS_BLOCKED",
+        "E_OPEN_SPACE_COVERED",
+        "E_OPEN_SPACE_REASON"
+      ],
+      "scopeNote": "Independently select a safe receiver and open movement lane, apply the plan, and identify visible evidence. Same-board changed-arrangement near transfer only; not unfamiliar-context transfer or BES.6.5.4 mastery."
+    },
+    {
+      "levelId": "G06-10-02-L09",
+      "title": "Hareketle pas hattı aç",
+      "phase": "guided",
+      "phases": [
+        "guided_board_reposition",
+        "movement_and_lane_evidence"
+      ],
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "errorCodes": [
+        "E_MOVE_LANE_BLOCKED",
+        "E_MOVE_PASS_STILL_BLOCKED",
+        "E_MOVE_REASON"
+      ],
+      "scopeNote": "Original game-owned guided board activity; candidate partial alignment to BES.6.5.4 / G6-BES-17 because the learner responds to a visible blocked-pass problem, proposes a reposition into open space, applies the pass, and explains the two line outcomes. One authored board arrangement and virtual choices only; not independent unfamiliar-context transfer, physical skill evidence, full outcome mastery, or an MEB assessment. No MEB item is used."
+    },
+    {
+      "levelId": "G06-10-02-L10",
+      "title": "Yardım savunmasını zamanla",
+      "phase": "guided",
+      "phases": ["guided_5v5_basketball", "independent_3v2_handball_diagram_candidate"],
+      "outcomeIds": ["G6-BES-15"],
+      "mappingStatus": "candidate_partial_review_required",
+      "errorCodes": [
+        "E_HELP_CUE_MISREAD",
+        "E_HELP_CUT_EARLY",
+        "E_HELP_CUT_LATE",
+        "E_HELP_PASS_BLOCKED",
+        "E_HELP_EVIDENCE_MISREAD",
+        "E_HELP_REASON_REVIEW"
+      ],
+      "scopeNote": "Review-required original local prototype proposing partial alignment to BES.6.5.2 / G6-BES-15. The guided action is a turn-based full 5v5 help-defense timing diagram; the second 3v2 handball diagram is a distinct independent transfer candidate. Timing geometry, accepted explanation, outcome mapping, and transfer validity require PE/curriculum specialist review. No physical skill, MEB assessment item, accepted mapping, or outcome mastery is claimed."
+    }
+  ],
+  "errorToLevel": {
+    "E_PASS_INTERCEPT": "G06-10-02-L01",
+    "E_MOVE_INTO_COVERAGE": "G06-10-02-L01",
+    "E_PASS_REASON": "G06-10-02-L01",
+    "E_DRIBBLE_PRESSURE": "G06-10-02-L02",
+    "E_DRIBBLE_DISCONNECTED": "G06-10-02-L02",
+    "E_TRANSFER_PRESSURE": "G06-10-02-L02",
+    "E_TRANSFER_DISCONNECTED": "G06-10-02-L02",
+    "E_TRANSFER_REASON": "G06-10-02-L03",
+    "E_SCREEN_ILLEGAL": "G06-10-02-L04",
+    "E_CUT_THROUGH_SCREEN": "G06-10-02-L04",
+    "E_PASS_COVERED": "G06-10-02-L04",
+    "E_SHOT_COVERED_WINDOW": "G06-10-02-L05",
+    "E_SHOT_PASS_BLOCKED": "G06-10-02-L05",
+    "E_SHOT_REASON": "G06-10-02-L05",
+    "E_SAFETY_FALSE_ALARM": "G06-10-02-L06",
+    "E_SAFETY_ACTION_MISMATCH": "G06-10-02-L06",
+    "E_SAFETY_REASON": "G06-10-02-L06",
+    "E_REVIEW_CHOSE_VALID_PLAN": "G06-10-02-L07",
+    "E_REVIEW_MISLOCATED_BLOCKER": "G06-10-02-L07",
+    "E_REVIEW_REPAIR_INTERCEPT": "G06-10-02-L07",
+    "E_REVIEW_REPAIR_COVERED_SPACE": "G06-10-02-L07",
+    "E_REVIEW_REASON": "G06-10-02-L07",
+    "E_OPEN_SPACE_PASS_BLOCKED": "G06-10-02-L08",
+    "E_OPEN_SPACE_COVERED": "G06-10-02-L08",
+    "E_OPEN_SPACE_REASON": "G06-10-02-L08",
+    "E_MOVE_LANE_BLOCKED": "G06-10-02-L09",
+    "E_MOVE_PASS_STILL_BLOCKED": "G06-10-02-L09",
+    "E_MOVE_REASON": "G06-10-02-L09",
+    "E_HELP_CUE_MISREAD": "G06-10-02-L10",
+    "E_HELP_CUT_EARLY": "G06-10-02-L10",
+    "E_HELP_CUT_LATE": "G06-10-02-L10",
+    "E_HELP_PASS_BLOCKED": "G06-10-02-L10",
+    "E_HELP_EVIDENCE_MISREAD": "G06-10-02-L10",
+    "E_HELP_REASON_REVIEW": "G06-10-02-L10"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain engine API compatibility surface only; no Game-Anything runtime file copied"
+    ],
+    "customCodeRationale": "The reviewed upstream basketball reference is a 1v1 shooting game and did not provide the 5v5 passing or pressure-map dribble decisions. Court geometry, rules, and SVG athletes are original game-local code. The local MASAL v1 bridge and SDK snapshot contract are used for shell events and offline persistence."
+  },
+  "assetLicenses": [
+    "project-original",
+    "official-project-brand-asset"
+  ]
+}
