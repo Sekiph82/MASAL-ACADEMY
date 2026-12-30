@@ -1,0 +1,277 @@
+const PASS_BLOCK_RADIUS = 42;
+const PRESSURE_RADIUS = 58;
+const DRIBBLE_TARGET = Object.freeze({ x: 790, y: 280 });
+const DRIBBLE_START = Object.freeze({ x: 130, y: 280 });
+const SCREEN_SPOTS = Object.freeze([
+  { id: 'screen-window', x: 310, y: 370 },
+  { id: 'screen-open', x: 310, y: 280 },
+]);
+const SCREEN_CUT_TARGET = Object.freeze({ id: 'cut-window', x: 430, y: 280 });
+const SCREEN_DEFENDERS = Object.freeze([
+  { id: 'opponent-1', x: 130, y: 205, name: 'Rakip 1', number: '2', marks: 'player-1' },
+  { id: 'opponent-2', x: 407, y: 100, name: 'Rakip 2', number: '5', marks: 'player-2' },
+  { id: 'opponent-3', x: 270, y: 340, name: 'Rakip 3', number: '7', marks: 'player-3' },
+  { id: 'opponent-4', x: 470, y: 183, name: 'Rakip 4', number: '10', marks: 'player-4' },
+  { id: 'opponent-5', x: 470, y: 377, name: 'Rakip 5', number: '11', marks: 'player-5' },
+]);
+const SCREEN_TRANSFER_SPOTS = Object.freeze([
+  { id: 'screen-transfer', x: 300, y: 360 },
+  { id: 'screen-transfer-decoy', x: 300, y: 280 },
+]);
+const SCREEN_TRANSFER_DEFENDERS = Object.freeze(SCREEN_DEFENDERS.map((defender) => defender.id === 'opponent-3' ? { ...defender, x: 250, y: 330 } : defender));
+const SHOT_START = Object.freeze({ x: 550, y: 160 });
+const SHOT_TARGET = Object.freeze({ x: 790, y: 280 });
+const SHOT_WINDOWS = Object.freeze([
+  { id: 'high', x: 650, y: 80 },
+  { id: 'low', x: 650, y: 200 },
+]);
+const SHOT_DEFENDERS = Object.freeze([
+  { id: 'opponent-1', x: 130, y: 205, name: 'Rakip 1', number: '2', marks: 'player-1' },
+  { id: 'opponent-2', x: 407, y: 100, name: 'Rakip 2', number: '5', marks: 'player-2' },
+  { id: 'opponent-3', x: 295, y: 360, name: 'Rakip 3', number: '7', marks: 'player-3' },
+  { id: 'opponent-4', x: 650, y: 200, name: 'Rakip 4', number: '10', marks: 'player-4' },
+  { id: 'opponent-5', x: 470, y: 377, name: 'Rakip 5', number: '11', marks: 'player-5' },
+]);
+const SHOT_TRANSFER_DEFENDERS = Object.freeze(SHOT_DEFENDERS.map((defender) => defender.id === 'opponent-4' ? { ...defender, y: 80 } : defender));
+const SAFETY_SCENARIOS = Object.freeze({
+  guided: Object.freeze([
+    { id: 'equipment', kind: 'equipment', x: 285, y: 160, label: 'Top çantası oyun alanında', response: 'move-equipment', rationale: 'equipment-clear' },
+    { id: 'wet-floor', kind: 'wet-floor', x: 690, y: 390, label: 'Islak zemin', response: 'close-area', rationale: 'wet-notify' },
+  ]),
+  independent: Object.freeze([
+    { id: 'equipment', kind: 'equipment', x: 610, y: 165, label: 'Ekipman oyun çizgisinde', response: 'move-equipment', rationale: 'equipment-clear' },
+    { id: 'wet-floor', kind: 'wet-floor', x: 240, y: 405, label: 'Zemin ıslak', response: 'close-area', rationale: 'wet-notify' },
+  ]),
+});
+const SAFETY_DECOYS = Object.freeze({ guided: { id: 'dry-floor', x: 470, y: 450, label: 'Kuru zemin' }, independent: { id: 'clear-boundary', x: 455, y: 125, label: 'Açık oyun sınırı' } });
+const SAFETY_STORAGE = Object.freeze({ x: 834, y: 478 });
+// Independent L07 transfer keeps the same marked matchups, but shifts the
+// actual blocker so learners must re-read the new defense before repairing B.
+const REVIEW_TRANSFER_DEFENDERS = Object.freeze(initialReviewDefenders().map((defender) => defender.id === 'opponent-3' ? { ...defender, x: 300, y: 340 } : defender));
+const MOVEMENT_PLAYERS = Object.freeze([
+  { id: 'player-1', name: 'Oyuncu 1', short: '1', number: '4', x: 130, y: 280, role: 'holder' },
+  { id: 'player-2', name: 'Oyuncu 2', short: '2', number: '8', x: 350, y: 160 },
+  { id: 'player-3', name: 'Oyuncu 3', short: '3', number: '12', x: 350, y: 400 },
+  { id: 'player-4', name: 'Oyuncu 4', short: '4', number: '6', x: 610, y: 150 },
+  { id: 'player-5', name: 'Oyuncu 5', short: '5', number: '15', x: 550, y: 400 },
+]);
+const MOVEMENT_DEFENDERS = Object.freeze([
+  { id: 'opponent-1', x: 130, y: 205, name: 'Rakip 1', number: '2', marks: 'player-1' },
+  { id: 'opponent-2', x: 300, y: 180, name: 'Rakip 2', number: '5', marks: 'player-2' },
+  { id: 'opponent-3', x: 295, y: 360, name: 'Rakip 3', number: '7', marks: 'player-3' },
+  { id: 'opponent-4', x: 533, y: 171, name: 'Rakip 4', number: '10', marks: 'player-4' },
+  { id: 'opponent-5', x: 470, y: 377, name: 'Rakip 5', number: '11', marks: 'player-5' },
+]);
+const MOVEMENT_TARGETS = Object.freeze([
+  { id: 'open-lane', x: 220, y: 150, label: 'A', safe: true },
+  { id: 'covered-lane', x: 720, y: 120, label: 'B', safe: false },
+]);
+// L10 candidate fixtures model the help-defender commitment window without
+// using a countdown. Each state is a visible, turn-based court snapshot.
+const HELP_TARGET = Object.freeze({ x: 620, y: 350 });
+const HELP_GUIDED_PLAYERS = Object.freeze([
+  { id: 'player-1', name: 'Oyuncu 1', short: '1', number: '4', x: 480, y: 280, role: 'holder' },
+  { id: 'player-2', name: 'Oyuncu 2', short: '2', number: '8', x: 320, y: 130 },
+  { id: 'player-3', name: 'Oyuncu 3', short: '3', number: '12', x: 320, y: 440 },
+  { id: 'player-4', name: 'Oyuncu 4', short: '4', number: '6', x: 700, y: 180 },
+  { id: 'player-5', name: 'Oyuncu 5', short: '5', number: '15', x: 760, y: 440 },
+]);
+const HELP_GUIDED_STATES = Object.freeze({
+  before: Object.freeze({ players: HELP_GUIDED_PLAYERS, defenders: Object.freeze([
+    { id: 'opponent-1', x: 420, y: 220, name: 'Rakip 1', number: '2', marks: 'player-1' },
+    { id: 'opponent-2', x: 310, y: 210, name: 'Rakip 2', number: '5', marks: 'player-2' },
+    { id: 'opponent-3', x: 310, y: 360, name: 'Rakip 3', number: '7', marks: 'player-3' },
+    { id: 'opponent-4', x: 640, y: 235, name: 'Rakip 4', number: '10', marks: 'player-4' },
+    { id: 'opponent-5', x: 690, y: 400, name: 'Rakip 5', number: '11', marks: 'player-5' },
+  ]) }),
+  window: Object.freeze({ players: Object.freeze(HELP_GUIDED_PLAYERS.map((player) => player.id === 'player-1' ? { ...player, x: 520 } : player)), defenders: Object.freeze([
+    { id: 'opponent-1', x: 420, y: 220, name: 'Rakip 1', number: '2', marks: 'player-1' },
+    { id: 'opponent-2', x: 310, y: 210, name: 'Rakip 2', number: '5', marks: 'player-2' },
+    { id: 'opponent-3', x: 310, y: 360, name: 'Rakip 3', number: '7', marks: 'player-3' },
+    { id: 'opponent-4', x: 560, y: 220, name: 'Rakip 4', number: '10', marks: 'player-1' },
+    { id: 'opponent-5', x: 690, y: 400, name: 'Rakip 5', number: '11', marks: 'player-5' },
+  ]) }),
+  late: Object.freeze({ players: Object.freeze(HELP_GUIDED_PLAYERS.map((player) => player.id === 'player-1' ? { ...player, x: 520 } : player)), defenders: Object.freeze([
+    { id: 'opponent-1', x: 420, y: 220, name: 'Rakip 1', number: '2', marks: 'player-1' },
+    { id: 'opponent-2', x: 310, y: 210, name: 'Rakip 2', number: '5', marks: 'player-2' },
+    { id: 'opponent-3', x: 310, y: 360, name: 'Rakip 3', number: '7', marks: 'player-3' },
+    { id: 'opponent-4', x: 560, y: 220, name: 'Rakip 4', number: '10', marks: 'player-1' },
+    { id: 'opponent-5', x: 620, y: 390, name: 'Rakip 5', number: '11', marks: 'player-4' },
+  ]) }),
+});
+const HELP_TRANSFER_TARGET = Object.freeze({ x: 600, y: 320 });
+const HELP_TRANSFER_PLAYERS = Object.freeze([
+  { id: 'player-1', name: 'Hücumcu A', short: 'A', number: 'A', x: 400, y: 280, role: 'holder' },
+  { id: 'player-2', name: 'Hücumcu B', short: 'B', number: 'B', x: 580, y: 180 },
+  { id: 'player-3', name: 'Hücumcu C', short: 'C', number: 'C', x: 330, y: 420 },
+]);
+const HELP_TRANSFER_STATES = Object.freeze({
+  before: Object.freeze({ players: HELP_TRANSFER_PLAYERS, defenders: Object.freeze([
+    { id: 'opponent-1', x: 340, y: 250, name: 'Savunmacı 1', number: '1', marks: 'player-1' },
+    { id: 'opponent-2', x: 620, y: 230, name: 'Savunmacı 2', number: '2', marks: 'player-2' },
+  ]) }),
+  window: Object.freeze({ players: Object.freeze(HELP_TRANSFER_PLAYERS.map((player) => player.id === 'player-1' ? { ...player, x: 440 } : player)), defenders: Object.freeze([
+    { id: 'opponent-1', x: 340, y: 250, name: 'Savunmacı 1', number: '1', marks: 'player-1' },
+    { id: 'opponent-2', x: 470, y: 235, name: 'Savunmacı 2', number: '2', marks: 'player-1' },
+  ]) }),
+  late: Object.freeze({ players: Object.freeze(HELP_TRANSFER_PLAYERS.map((player) => player.id === 'player-1' ? { ...player, x: 440 } : player)), defenders: Object.freeze([
+    { id: 'opponent-1', x: 600, y: 360, name: 'Savunmacı 1', number: '1', marks: 'player-2' },
+    { id: 'opponent-2', x: 470, y: 235, name: 'Savunmacı 2', number: '2', marks: 'player-1' },
+  ]) }),
+});
+const HELP_ERROR_CODES = Object.freeze(['E_HELP_CUE_MISREAD', 'E_HELP_CUT_EARLY', 'E_HELP_CUT_LATE', 'E_HELP_PASS_BLOCKED', 'E_HELP_EVIDENCE_MISREAD', 'E_HELP_REASON_REVIEW']);
+function helpMovementBlocker(from, to, defenders, radius = PRESSURE_RADIUS) { return dribbleSegmentBlocker(from, to, defenders, radius); }
+function helpPassBlockers(from, to, defenders, radius = PASS_BLOCK_RADIUS) { return passBlockers(from, to, defenders, radius); }
+function initialReviewDefenders() {
+  return [
+    { id: 'opponent-1', x: 135, y: 205, name: 'Rakip 1', number: '2', marks: 'player-1' },
+    { id: 'opponent-2', x: 430, y: 96, name: 'Rakip 2', number: '5', marks: 'player-2' },
+    { id: 'opponent-3', x: 278, y: 354, name: 'Rakip 3', number: '7', marks: 'player-3' },
+    { id: 'opponent-4', x: 480, y: 170, name: 'Rakip 4', number: '10', marks: 'player-4' },
+    { id: 'opponent-5', x: 490, y: 400, name: 'Rakip 5', number: '11', marks: 'player-5' },
+  ];
+}
+function isReviewPassBlocked(start, end, defenders) { return passBlockers(start, end, defenders).length > 0; }
+function isCorrectSafetyAction(hazard, action) { return SAFETY_SCENARIOS.guided.find((item) => item.kind === hazard?.kind)?.response === action; }
+function isCorrectSafetyRationale(hazard, rationale) { return SAFETY_SCENARIOS.guided.find((item) => item.kind === hazard?.kind)?.rationale === rationale; }
+function isShotWindowOpen(window, defenders, radius = 54) {
+  return !defenders.some((defender) => Math.hypot(defender.x - window.x, defender.y - window.y) < radius);
+}
+
+// Court graph nodes are touch targets. Red nodes are intentionally tappable
+// diagnostic choices, but they never advance the ball or award progress.
+const DRIBBLE_CELLS = Object.freeze([
+  { id: 'north-left', x: 230, y: 220 },
+  { id: 'north-mid', x: 330, y: 220 },
+  { id: 'north-pressure', x: 410, y: 140 },
+  { id: 'mid-left', x: 230, y: 300 },
+  { id: 'middle-a', x: 330, y: 300 },
+  { id: 'middle-b', x: 430, y: 300 },
+  { id: 'middle-c', x: 530, y: 300 },
+  { id: 'middle-d', x: 630, y: 300 },
+  { id: 'east-center', x: 730, y: 300 },
+  { id: 'mid-pressure-low', x: 330, y: 380 },
+  { id: 'mid-pressure-high', x: 490, y: 220 },
+  { id: 'mid-pressure-right', x: 430, y: 380 },
+  { id: 'south-left', x: 230, y: 380 },
+  { id: 'south-a', x: 230, y: 480 },
+  { id: 'south-b', x: 330, y: 480 },
+  { id: 'south-c', x: 430, y: 480 },
+  { id: 'south-d', x: 530, y: 480 },
+  { id: 'south-e', x: 630, y: 480 },
+  { id: 'south-f', x: 730, y: 480 },
+  { id: 'east-low', x: 790, y: 380 },
+  { id: 'target', ...DRIBBLE_TARGET },
+]);
+
+const DRIBBLE_EXAMPLE_ROUTE = Object.freeze([
+  DRIBBLE_START,
+  DRIBBLE_CELLS.find((cell) => cell.id === 'mid-left'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'middle-a'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'middle-b'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'middle-c'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'middle-d'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'east-center'),
+  DRIBBLE_TARGET,
+]);
+const DRIBBLE_TRANSFER_DEFENDERS = Object.freeze([
+  { id: 'opponent-1', x: 130, y: 205, name: 'Rakip 1', number: '2', marks: 'player-1' },
+  { id: 'opponent-2', x: 407, y: 100, name: 'Rakip 2', number: '5', marks: 'player-2' },
+  { id: 'opponent-3', x: 350, y: 300, name: 'Rakip 3', number: '7', marks: 'player-3' },
+  { id: 'opponent-4', x: 470, y: 183, name: 'Rakip 4', number: '10', marks: 'player-4' },
+  { id: 'opponent-5', x: 470, y: 377, name: 'Rakip 5', number: '11', marks: 'player-5' },
+]);
+const DRIBBLE_TRANSFER_ROUTE = Object.freeze([
+  DRIBBLE_START,
+  DRIBBLE_CELLS.find((cell) => cell.id === 'mid-left'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'mid-pressure-low'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'south-c'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'south-d'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'south-e'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'south-f'),
+  DRIBBLE_CELLS.find((cell) => cell.id === 'east-low'),
+  DRIBBLE_TARGET,
+]);
+
+function distanceToSegment(point, start, end) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const t = lengthSquared ? Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared)) : 0;
+  return Math.hypot(point.x - (start.x + t * dx), point.y - (start.y + t * dy));
+}
+
+function passBlockers(start, end, defenders, radius = PASS_BLOCK_RADIUS) {
+  return defenders.filter((defender) => distanceToSegment(defender, start, end) < radius);
+}
+
+function dribbleBlocker(cell, defenders, radius = PRESSURE_RADIUS) {
+  return defenders.find((defender) => Math.hypot(defender.x - cell.x, defender.y - cell.y) < radius) ?? null;
+}
+
+function movementZoneBlocker(zone, defenders, radius = PRESSURE_RADIUS) {
+  return defenders.find((defender) => Math.hypot(defender.x - zone.x, defender.y - zone.y) < radius) ?? null;
+}
+
+function dribbleSegmentBlocker(start, end, defenders, radius = PRESSURE_RADIUS) {
+  return defenders.find((defender) => distanceToSegment(defender, start, end) < radius) ?? null;
+}
+
+function isAdjacentStep(start, end, maxDistance = 150) {
+  const distance = Math.hypot(end.x - start.x, end.y - start.y);
+  return distance > 0 && distance <= maxDistance;
+}
+
+function isInBounds(point, bounds = { left: 42, top: 42, right: 858, bottom: 518 }) {
+  return point.x >= bounds.left && point.x <= bounds.right && point.y >= bounds.top && point.y <= bounds.bottom;
+}
+
+function isLegalScreen(spot, defender, cutter) {
+  return distanceToSegment(spot, defender, cutter) <= 18
+    && Math.hypot(spot.x - defender.x, spot.y - defender.y) >= 30
+    && Math.hypot(spot.x - cutter.x, spot.y - cutter.y) >= 30;
+}
+
+const LEVELS = Object.freeze([
+  { id: 'G06-10-02-L01', errors: ['E_PASS_INTERCEPT', 'E_MOVE_INTO_COVERAGE', 'E_PASS_REASON'] },
+  { id: 'G06-10-02-L02', errors: ['E_DRIBBLE_PRESSURE', 'E_DRIBBLE_DISCONNECTED'] },
+  { id: 'G06-10-02-L03', errors: ['E_TRANSFER_PRESSURE', 'E_TRANSFER_DISCONNECTED', 'E_TRANSFER_REASON'] },
+  { id: 'G06-10-02-L04', errors: ['E_SCREEN_ILLEGAL', 'E_CUT_THROUGH_SCREEN', 'E_PASS_COVERED'] },
+  { id: 'G06-10-02-L05', errors: ['E_SHOT_COVERED_WINDOW', 'E_SHOT_PASS_BLOCKED', 'E_SHOT_REASON'] },
+  { id: 'G06-10-02-L06', errors: ['E_SAFETY_FALSE_ALARM', 'E_SAFETY_ACTION_MISMATCH', 'E_SAFETY_REASON'] },
+  { id: 'G06-10-02-L07', errors: ['E_REVIEW_CHOSE_VALID_PLAN', 'E_REVIEW_MISLOCATED_BLOCKER', 'E_REVIEW_REPAIR_INTERCEPT', 'E_REVIEW_REPAIR_COVERED_SPACE', 'E_REVIEW_REASON'] },
+  { id: 'G06-10-02-L08', errors: ['E_OPEN_SPACE_PASS_BLOCKED', 'E_OPEN_SPACE_COVERED', 'E_OPEN_SPACE_REASON'] },
+  { id: 'G06-10-02-L09', errors: ['E_MOVE_LANE_BLOCKED', 'E_MOVE_PASS_STILL_BLOCKED', 'E_MOVE_REASON'] },
+  { id: 'G06-10-02-L10', errors: HELP_ERROR_CODES },
+]);
+const ERROR_TO_LEVEL = Object.freeze({
+  ...Object.fromEntries(LEVELS.flatMap((level) => level.errors.map((code) => [code, level.id]))),
+  E_TRANSFER_PRESSURE: 'G06-10-02-L02',
+  E_TRANSFER_DISCONNECTED: 'G06-10-02-L02',
+  E_TRANSFER_REASON: 'G06-10-02-L03',
+  E_SAFETY_FALSE_ALARM: 'G06-10-02-L06',
+  E_SAFETY_ACTION_MISMATCH: 'G06-10-02-L06',
+  E_SAFETY_REASON: 'G06-10-02-L06',
+  E_REVIEW_CHOSE_VALID_PLAN: 'G06-10-02-L07',
+  E_REVIEW_MISLOCATED_BLOCKER: 'G06-10-02-L07',
+  E_REVIEW_REPAIR_INTERCEPT: 'G06-10-02-L07',
+  E_REVIEW_REPAIR_COVERED_SPACE: 'G06-10-02-L07',
+  E_REVIEW_REASON: 'G06-10-02-L07',
+  E_MOVE_LANE_BLOCKED: 'G06-10-02-L09',
+  E_MOVE_PASS_STILL_BLOCKED: 'G06-10-02-L09',
+  E_MOVE_REASON: 'G06-10-02-L09',
+  ...Object.fromEntries(HELP_ERROR_CODES.map((code) => [code, 'G06-10-02-L10'])),
+});
+const GAME_RULES = Object.freeze({
+  PASS_BLOCK_RADIUS, PRESSURE_RADIUS, DRIBBLE_TARGET, DRIBBLE_START, DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE,
+  SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, isLegalScreen,
+  SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, isShotWindowOpen,
+  SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, isCorrectSafetyAction, isCorrectSafetyRationale,
+  REVIEW_TRANSFER_DEFENDERS, isReviewPassBlocked,
+  MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS,
+  HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers,
+  DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE,
+  distanceToSegment, passBlockers, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, LEVELS, ERROR_TO_LEVEL,
+  SCAFFOLD: undefined,
+});
+(typeof window === 'undefined' ? globalThis : window).GAME_RULES = GAME_RULES;

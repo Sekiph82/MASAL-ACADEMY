@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-10-02-L01",
+      "kind": "guided",
+      "rules": [
+        "K1"
+      ],
+      "goal": "5v5 board: choose a receiver whose visible straight pass line avoids every defender, choose open movement space, apply the pass/run, and explain both visible pieces of evidence.",
+      "minutes": 3,
+      "errorCodes": [
+        "E_PASS_INTERCEPT",
+        "E_MOVE_INTO_COVERAGE",
+        "E_PASS_REASON"
+      ],
+      "status": "guided candidate with required post-play rationale; separate independent variant and unfamiliar-context transfer absent"
+    },
+    {
+      "id": "G06-10-02-L02",
+      "kind": "guided",
+      "rules": [
+        "K2"
+      ],
+      "goal": "Move the ball-handler through adjacent open court cells around five visible defender pressure rings to the target gap.",
+      "minutes": 3,
+      "status": "review-required game-local prototype; global same-ID plan row remains planned_not_authored; unseen independent variant, accepted mapping, and transfer absent"
+    },
+    {
+      "id": "G06-10-02-L03",
+      "kind": "independent",
+      "rules": [
+        "K2"
+      ],
+      "goal": "In a changed defender arrangement with the worked route hidden, independently build a safe adjacent route to the target gap.",
+      "minutes": 3,
+      "status": "review-required game-local candidate; same-board near transfer only; accepted mapping, novel off-board transfer, and physical-performance evidence absent"
+    },
+    {
+      "id": "G06-10-02-L04",
+      "kind": "guided",
+      "rules": [
+        "K4"
+      ],
+      "goal": "Place a screen on the tracking line, route the cutter around it, then pass into the opened window.",
+      "minutes": 4,
+      "status": "guided plus same-board independent changed-defender phase implemented; faded cues, unfamiliar-context transfer and physical-performance evidence absent"
+    },
+    {
+      "id": "G06-10-02-L05",
+      "kind": "guided",
+      "rules": [
+        "K5"
+      ],
+      "goal": "Read the close-out, choose an open shot window or a safe teammate pass, apply it, and explain the visible evidence.",
+      "minutes": 4,
+      "status": "guided plus changed-close-out independent candidate implemented; faded cues, unfamiliar-context transfer and physical-performance evidence absent"
+    },
+    {
+      "id": "G06-10-02-L06",
+      "kind": "guided",
+      "rules": [
+        "K6"
+      ],
+      "goal": "Inspect a pre-play board, identify an equipment obstacle and wet-floor hazard, apply a matching virtual mitigation, and justify each choice; repeat independently on a changed layout with a safe decoy.",
+      "minutes": 4,
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "mappingStatus": "candidate_partial",
+      "phases": [
+        "worked_example",
+        "guided",
+        "independent_same_board_changed_layout"
+      ],
+      "status": "implemented candidate partial screen-based hazard-recognition loop; does not prove physical safety mastery, unseen-context transfer, or full BES.6.5.1 mastery"
+    },
+    {
+      "id": "G06-10-02-L07",
+      "kind": "diagnostic",
+      "rules": [
+        "K7"
+      ],
+      "goal": "Compare two proposed pass plans on the 5v5 board, select the flawed line, identify the defender that intersects it, repair the receiver and open-space movement, apply the play, and explain the change.",
+      "minutes": 5,
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "phases": [
+        "worked_example",
+        "guided",
+        "independent_same_board_changed_defense"
+      ],
+      "rubric": [
+        "flawed_plan_identified",
+        "actual_blocker_identified",
+        "safe_receiver_and_open_space_repair",
+        "repair_applied_and_explained"
+      ],
+      "status": "implemented candidate partial; diagnostic mechanic is distinct from L01 plan creation; same-board near transfer only, not unfamiliar-context transfer or BES.6.5.4 mastery"
+    },
+    {
+      "id": "G06-10-02-L08",
+      "kind": "independent",
+      "rules": [
+        "K1"
+      ],
+      "goal": "On the same 5v5 board with changed player and defender positions, independently identify a safe receiver and open movement lane, apply the pass/run, and connect the visible line and destination to a rationale.",
+      "minutes": 3,
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "phases": [
+        "independent_same_board_changed_arrangement"
+      ],
+      "errorCodes": [
+        "E_OPEN_SPACE_PASS_BLOCKED",
+        "E_OPEN_SPACE_COVERED",
+        "E_OPEN_SPACE_REASON"
+      ],
+      "status": "implemented candidate partial; same-board near transfer, not an unfamiliar representation or BES.6.5.4 mastery"
+    },
+    {
+      "id": "G06-10-02-L09",
+      "kind": "guided_enrichment",
+      "rules": [
+        "K1"
+      ],
+      "goal": "Drag or tap-reposition teammate 6 into a safe gap; compare the open pass line against the defender-blocked line to teammate 12; choose 6, apply the pass, and explain the two visible lane outcomes.",
+      "minutes": 3,
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "mappingStatus": "candidate_partial",
+      "phases": [
+        "guided_board_reposition",
+        "movement_and_lane_evidence"
+      ],
+      "errorCodes": [
+        "E_MOVE_LANE_BLOCKED",
+        "E_MOVE_PASS_STILL_BLOCKED",
+        "E_MOVE_REASON"
+      ],
+      "status": "implemented candidate partial BES.6.5.4 alignment; guided board task only, not unfamiliar-context transfer, physical skill evidence, or full outcome mastery"
+    }
+  ]
+}

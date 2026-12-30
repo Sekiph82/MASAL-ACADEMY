@@ -1,0 +1,11 @@
+{
+  "assets": [
+    {
+      "path": "assets/era/logo-era.webp",
+      "source": "apps/academy/public/brand/logo-era.webp",
+      "sha256": "14716C8614F49183D5F7027E78DD3E7CF469F59F456B34B8AC7C4F8881DE3E3C",
+      "use": "ERA Academy official brand logo used for the game loading and opening screens",
+      "rights": "Existing project brand asset; preserve as-is and use only for ERA Academy game branding"
+    }
+  ]
+}

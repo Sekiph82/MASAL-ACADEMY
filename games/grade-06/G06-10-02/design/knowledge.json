@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "goal": "Hücumda pas, boş alan ve top sürme kararlarını sanal taktik tahtasında gerekçelendirme",
+  "learner": "Konuyu hiç bilmeyen veya yardımlı örnekle başlayan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "decision",
+      "statement": "Güvenli bir pas çizgisi, savunmacının erişim alanından geçmez.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.4 candidate alignment",
+      "misconception": "Alıcı açık görünüyorsa araya giren savunmacı önemli değildir.",
+      "mechanic": "Learner selects a receiver; the drawn line and exact defender intersections decide the result.",
+      "verification": "game/rules.js passBlockers; game-local unit tests"
+    },
+    {
+      "id": "K2",
+      "kind": "decision",
+      "statement": "Top sürerken yakın komşu boşluklara adım adım ilerlemek, baskı alanlarından kaçınmaya yardım eder.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.2 and BES.6.5.3 candidate alignment",
+      "misconception": "Hedef boşsa aradaki savunmacıların çevresine bakmadan tek hamlede ulaşılabilir.",
+      "mechanic": "Learner moves the ball-handler token between nearby cells; pressure cells identify the defender creating the risk.",
+      "verification": "game/rules.js dribbleBlocker and isAdjacentStep; game-local unit tests"
+    },
+    {
+      "id": "K4",
+      "kind": "ordered tactic",
+      "statement": "A screen can delay a defender; the cutter moves around the screen and the pass follows into the opened window.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.4 candidate alignment",
+      "misconception": "A screen is useful anywhere, or the cutter should move through the screen before the pass.",
+      "mechanic": "Learner places a screen on the defender tracking line, routes the cutter around it, then chooses and applies the pass.",
+      "verification": "game/rules.js isLegalScreen; game-local touch E2E; L04 includes guided and same-board changed-defender independent candidate, while faded and unfamiliar-context transfer remain open"
+    },
+    {
+      "id": "K5",
+      "kind": "shot-or-pass evaluation",
+      "statement": "A close-out can remove one shot window; choose a visibly open window or an unobstructed pass, then justify the choice from the board.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.3 and BES.6.5.4 candidate alignment",
+      "misconception": "The closest window is automatically open, or a teammate is safe just because they are unmarked visually.",
+      "mechanic": "Learner taps an open shot window or teammate 15, sees the shot/pass applied, and selects a matching explanation; the independent close-out swaps which window is open.",
+      "verification": "game/rules.js isShotWindowOpen and passBlockers; game-local unit, touch E2E and SDK save/restore tests; not physical shot execution evidence"
+    },
+    {
+      "id": "K6",
+      "kind": "hazard recognition and prevention",
+      "statement": "Before a virtual game starts, inspect the playing area for visible hazards, choose a response that matches the hazard, and explain which risk the response addresses.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.1 candidate partial alignment (G6-BES-14)",
+      "misconception": "Any hazard can be handled by the same action, or a safe-looking decoy is itself a hazard.",
+      "mechanic": "Learner taps equipment and wet-floor markers, moves equipment outside the board or closes/reports the wet area, then matches a rationale. The independent phase changes both hazard positions and includes a safe decoy.",
+      "verification": "game/rules.js isCorrectSafetyAction/isCorrectSafetyRationale; focused unit tests and same-board changed-layout Playwright evidence; virtual board only, not physical safety behavior"
+    },
+    {
+      "id": "K7",
+      "kind": "diagnostic and repair",
+      "statement": "Before applying a tactic, compare the proposed pass line with defender positions, identify the actual interception evidence, and repair both the pass and the movement space.",
+      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md; BES.6.5.4 candidate partial alignment (G6-BES-17); official source and year caveat recorded in next-objective-map-after-L06.md",
+      "misconception": "A nearby defender necessarily blocks a pass, or changing the receiver alone proves the whole tactic safe.",
+      "mechanic": "Learner selects a flawed proposed SVG pass line, touches the defender intersecting that line, then chooses a safe receiver and open movement zone and applies the repaired play. The independent phase changes defender positions and removes the worked example.",
+      "verification": "game/rules.js passBlockers/isReviewPassBlocked, G06-10-02 unit assertions, touch Playwright flow; same-board changed-defender near transfer only, not BES.6.5.4 mastery"
+    }
+  ],
+  "limits": ["Sanal seçim ve animasyon gerçek basketbol performansını kanıtlamaz.", "L07 same-board changed-defender work is near transfer, not unfamiliar-context transfer.", "Official assessment item rights are unverified."]
+}
