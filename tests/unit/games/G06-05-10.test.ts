@@ -297,7 +297,7 @@ describe('Coğrafya Kâşifi: Türkiye örnekleri', () => {
     for (const k of own) expect(JOBS.some((j) => k === `j.${j.id}.real`), k).toBe(true);
     expect(new Set(own.map((k) => tr[k])).size).toBe(own.length);
     // görevin konusu örnekte geçer
-    const must: Record<string, RegExp> = { r1: /Vadisi/, r5: /Ovası/, a4: /delta/, n2: /yoğun/, n7: /seyrek/, k4: /kayak/, k5: /fındık/, u4: /Tünel/, u7: /teleferik/, e1: /Baraj/, e4: /Tünel/, v1: /Bafra/, v2: /Amasya/, v3: /Sinop/, v4: /pamuk/, v7: /tahıl/, v8: /çeltik/, c3: /Karadeniz/, c4: /kıyı/i, c5: /Toroslar/, c7: /İç Anadolu/ };
+    const must: Record<string, RegExp> = { r1: /Vadisi/, r5: /Ovası/, a4: /delta/, n2: /yoğun/, n7: /seyrek/, k4: /kayak/, k5: /fındık/, u4: /Tünel/, u7: /teleferik/, e1: /Baraj/, e4: /Tünel/, v1: /Bafra/, v2: /Amasya/, v3: /Sinop/, v4: /pamuk/, v7: /tahıl/, v8: /çeltik/, c1: /Toroslar/, c3: /Karadeniz/, c4: /kıyı/i, c7: /İç Anadolu/ };
     expect(own.map((k) => k.split('.')[1]).sort()).toEqual(Object.keys(must).sort());
     for (const [id, re] of Object.entries(must)) expect(tr[`j.${id}.real`], id).toMatch(re);
   });
@@ -423,6 +423,17 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     for (const k of ['j.bulut.climate', 'j.need.u.harman', 'j.need.u.kanal']) expect(tr[k], k).toBeTruthy();
     expect(tr['level.14']).toMatch(/^Ek konu/); expect(tr['intro.14.text']).toMatch(/iklim/);
   });
+  it('sonuç kartının kesiti cümleyle aynı şeyi gösterir: sırt, yerin yeri ve yüksekliği (10 görev × 2 sahne)', () => {
+    let scenes = 0;
+    for (const j of jobs) for (const tok of j.tok) { const place = j.put[tok][0], f = R.facts(j, place), p = land.cardProfile(j.w, place, j.wind), tag = `${j.id} ${tok}`, m = (v: number) => v * 20; scenes++;
+      // rüzgâr yönünde çizilen en yüksek nokta, cümledeki "daha yüksek sırt" kadardır
+      expect(Math.abs(m(Math.max(...p.h.slice(0, p.at + 1)) - p.h[p.at]) - f.ridge), tag).toBeLessThanOrEqual(Math.max(10, f.ridge * 0.03));
+      // işaretli nokta yerin kendisidir
+      const { path, here } = land.cloud(j.w, ...XY(j.w, place), j.wind), [x, z] = XY(j.w, place); expect(Math.hypot(path[here].x - x, path[here].z - z), tag).toBeLessThanOrEqual(3); expect(p.h[p.at], tag).toBe(path[here].h);
+      expect(Math.abs(p.h[p.at] - Math.max(0, land.height(j.w, x, z))) * 20, tag).toBeLessThanOrEqual(60);
+    }
+    expect(scenes).toBe(20);
+  });
   it('bulutu izlemeden kullanılan kestirme kurallar en çok 3 görev çözer (6 görev gerekir)', () => {
     const sea = (j: any, p: string) => { const [x, z] = XY(j.w, p), s = land.WORLDS[j.w].seaSide; let d = 0; while (land.height(j.w, x, z + s * d) > 0) d += 6; return d; };
     const h = (j: any, p: string) => spot(j.w, p).h, X = (j: any, p: string) => XY(j.w, p)[0], Z = (j: any, p: string) => XY(j.w, p)[1], up = (j: any, p: string) => -(X(j, p) * DIR(j)[0] + Z(j, p) * DIR(j)[1]);
@@ -469,7 +480,7 @@ describe('Coğrafya Kâşifi: bulut deneyi (14. bölüm)', () => {
     for (const k of ['some', 'behind', 'flat', 'spent', 'wet', 'mid', 'slope']) expect(tr['j.bulut.no.' + k], k).toBeTruthy();
     for (const k of ['j.cloud', 'j.bulut.head', 'j.bulut.watch', 'j.demo.cloud', 'j.demo.bulut']) expect(tr[k], k).toBeTruthy();
     expect(R.ERROR_TO_LEVEL.E_CLIMATE).toBe(ID + '-L15'); expect(manifest.errorToLevel.E_CLIMATE).toBe(ID + '-L15');
-    expect(jobs.filter((j) => tr[`j.${j.id}.real`]).map((j) => j.id)).toEqual(['c3', 'c4', 'c5', 'c7']);
+    expect(jobs.filter((j) => tr[`j.${j.id}.real`]).map((j) => j.id)).toEqual(['c1', 'c3', 'c4', 'c7']);
   });
   it('13 bölümlük sürümde oyunu bitiren kayıt yeni bölüme geçer; eski yapılar kalır', () => {
     const S = fresh(2); S.unlocked = LI; while (!S.done) act(S, good(S)); const built = S.built.length;

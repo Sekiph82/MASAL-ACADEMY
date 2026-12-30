@@ -118,3 +118,5 @@ body:has(#tray[data-job=defter]:not([hidden])) #wind{bottom:196px;white-space:no
 /* bulut kesiti açıkken rüzgâr yazısı onun üstünde durur */
 body.bulut:has(#gauge.cloud:not([hidden])) #wind{bottom:196px}
 @media(max-height:700px){body.bulut:has(#gauge.cloud:not([hidden])) #wind{bottom:162px}}
+/* Dik tablette gösterge haritanın ışıklarını örtmesin: haritanın üstüne alınır. */
+@media (orientation:portrait) and (max-width:900px){body.job #gauge{left:16px;transform:none;bottom:348px}body.bulut:has(#gauge.cloud:not([hidden])) #wind{bottom:552px}}

@@ -320,8 +320,8 @@ function paintCloud(x, w, H, cloud, mark = -1) {
   x.fillStyle = '#17303c'; x.font = '700 15px "Atkinson Hyperlegible Next"'; x.textAlign = 'left'; x.fillText(t('j.bulut.wind'), 8, 14);
 }
 function cardCloud(c, q, place) {
-  const { path, here } = L.cloud(K.S.w, ...L.at(K.S.w, place), q.wind), land = path.findIndex((p) => p.h > 0), start = Math.max(0, land - 8, here - 45), part = path.slice(start, Math.min(path.length, here + 24));
-  paintCloud(...ready(c), { h: part.map((p) => p.h), rain: part.map((p) => p.rain), i: part.length - 1, water: path[here].water, flip: false, at: here - start }, here - start);
+  const p = L.cardProfile(K.S.w, place, q.wind);
+  paintCloud(...ready(c), { h: p.h, rain: p.rain, i: p.h.length - 1, water: p.water, flip: false }, p.at);
 }
 // Işık seçiliyken gösterge o ışığın yerini ölçer; serbest uçuşta kuşun altını. Ölçülen yer göstergenin üstünde yazar.
 let gaugeKey = '';
@@ -374,7 +374,7 @@ try {
   // Önce arayüz hazır olur; 3B parçalar sayfa yüklendikten sonra gelir.
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
-  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onTrack, onRide, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
+  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onTrack, onRide, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint && R.cur(K.S).job !== 'bulut') { /* bulut işinde ipucu satırı tahminin sonucunu taşır */ told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
   view.sound.set(prefs.muted); await (chain = chain.then(() => view.sync(K.S, true, dark))); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
 } catch (e) { console.warn('3B açılamadı', e); document.documentElement.dataset.view = '2d'; document.documentElement.dataset.viewReason = 'webgl'; $('tip').textContent = t('ui.no3d'); }
 $('curtain').classList.add('off');

@@ -114,6 +114,11 @@
     const out = { path, here: n, wind, dir: [dx, dz] }; clouds.set(key, out); return out;
   }
   function rain(w, x, z, wind) { const { path, here } = cloud(w, x, z, wind); return path[here].rain; }
+  // Sonuç kartındaki kesit: karaya girişten (rüzgâr yönündeki en yüksek sırt dahil) yerin biraz ötesine. at: yerin kesitteki sırası.
+  function cardProfile(w, place, wind) {
+    const { path, here } = cloud(w, ...at(w, place), wind), start = Math.max(0, path.findIndex((p) => p.h > 0) - 8), part = path.slice(start, Math.min(path.length, here + 24));
+    return { h: part.map((p) => p.h), rain: part.map((p) => p.rain), at: here - start, water: path[here].water };
+  }
   const rainWord = (v) => v >= 0.22 ? 'bol' : v <= 0.09 ? 'az' : 'orta';
   const formOf = (place) => place.replace(/\d$/, '');
   // Yer adı → koordinat (yer şekli örnekleri ve işlerde kullanılan ek noktalar)
@@ -185,5 +190,5 @@
   }
   const inRiver = (w, x, z) => WORLDS[w].rivers.some((r) => { const n = near(r.line, x, z); return n.d < n.w + 6; });
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, route, straight, line, isSea, inRiver, reach, height, measure, cloud, rain, rainWord, heading, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, cardProfile, route, straight, line, isSea, inRiver, reach, height, measure, cloud, rain, rainWord, heading, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();
