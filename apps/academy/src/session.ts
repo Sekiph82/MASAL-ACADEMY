@@ -33,6 +33,17 @@ export function displayName(sid: string | null, store: Storage | null = ls()): s
   return v ? v.slice(0, 24) : null;
 }
 
+/**
+ * Oyunlarda görünen ad: yalnız ad, iki adı varsa ikisi; soyadı (son sözcük) asla (sahip kararı 2026-12-30).
+ * Sınıf listesi "Ad [İkinci ad] Soyad" biçimindedir; tek sözcükse olduğu gibi kalır.
+ */
+export function givenNames(sid: string | null, store: Storage | null = ls()): string | null {
+  if (!sid) return null;
+  const words = (store?.getItem(nameKey(sid)) ?? '').trim().split(/\s+/).filter(Boolean);
+  const given = (words.length > 1 ? words.slice(0, -1) : words).slice(0, 2).join(' ');
+  return given ? given.slice(0, 24) : null;
+}
+
 /** Öğrencinin Ayarlar ekranında hazır listeden seçtiği takma ad (en çok 24 karakter) ya da null. */
 export function nickname(sid: string | null, store: Storage | null = ls()): string | null {
   if (!sid) return null;

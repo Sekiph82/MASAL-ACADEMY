@@ -52,6 +52,8 @@ export async function loadStudent(sid = SID) {
     let name = null; try { name = sid && localStorage.getItem(`era.name.${sid}`); } catch {}
     // Öğrencinin kendi ekranında, Ayarlar'dan seçtiği hazır takma ad (öğretmen/veli ekranında uygulanmaz)
     let nick = null; try { nick = sid && sid === SID && localStorage.getItem(`era.nick.${sid}`); } catch {}
+    // Öğrencinin kendi ekranında yalnız ad (iki adı varsa ikisi), soyadı yok; öğretmen/veli ekranında tam ad kalır.
+    if (name && sid === SID) { const w = name.trim().split(/\s+/); name = (w.length > 1 ? w.slice(0, -1) : w).slice(0, 2).join(' '); }
     st.name = (nick || name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 40);
     for (const r of (await req(db.transaction('saves').objectStore('saves').getAll())) || []) { st.saves[r.gameId] = r.snapshot; st.savedAt[r.gameId] = Date.parse(r.savedAt) || 0; }
     st.attempts = (await req(db.transaction('attempts').objectStore('attempts').getAll())) || [];

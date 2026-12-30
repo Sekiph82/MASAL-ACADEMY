@@ -95,13 +95,14 @@ export interface InitPayload {
   /** Kabuğun önerdiği başlangıç seviyesi (eksik kazanım yönlendirmesi). */
   startLevelId: string | null;
   /**
-   * İsteğe bağlı ortak profil (geriye uyumlu): yalnız takma ad ve sınıf. Gerçek ad, e-posta veya
-   * kimlik bilgisi asla gönderilmez; takma ad cihazda üretilir/çocuk tarafından seçilir.
+   * İsteğe bağlı ortak profil (geriye uyumlu): görünen ad ve sınıf. Görünen ad, çocuğun seçtiği takma ad ya da
+   * sınıf listesindeki adıdır (iki adı varsa ikisi; sahip kararı 2026-12-30). Soyadı, e-posta veya kimlik asla gönderilmez.
+   * Oyun bu adı yalnız ekranda gösterir; kaydına, loga veya dışarı yazmaz.
    */
   profile?: LearnerProfile;
 }
 export interface LearnerProfile {
-  /** Takma ad (kişisel veri değil), en çok 24 karakter. */
+  /** Görünen ad (takma ad ya da soyadsız ad), en çok 24 karakter. */
   nickname: string;
   /** Sınıf düzeyi (1–12). */
   grade: number;

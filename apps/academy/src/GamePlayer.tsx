@@ -3,7 +3,7 @@ import { GameHost, type MasalManifest } from '@masal/game-sdk';
 import { toAttempt } from './attempts';
 import { getStore } from './db';
 import { pseudonym, uuid } from './storage';
-import { displayName, nickname, sessionId } from './session';
+import { givenNames, nickname, sessionId } from './session';
 
 interface Props {
   game: MasalManifest;
@@ -57,7 +57,7 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
           const db = await getStore();
           const p = await db.profile();
           learnerId = p.learnerId;
-          profile = { nickname: (nickname(sessionId()) ?? displayName(sessionId()) ?? p.nickname ?? pseudonym(p.learnerId)).slice(0, 24), grade: p.grade ?? 6 };
+          profile = { nickname: (nickname(sessionId()) ?? givenNames(sessionId()) ?? p.nickname ?? pseudonym(p.learnerId)).slice(0, 24), grade: p.grade ?? 6 };
           savedSnapshot = await db.loadGame(game.id);
         } catch (e) {
           console.warn('[masal] yerel kayıt açılamadı; kayıtsız devam', e);

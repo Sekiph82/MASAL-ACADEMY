@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dbNameFor, displayName, nameKey, SESSION_KEY, sessionId } from './session';
+import { dbNameFor, displayName, givenNames, nameKey, SESSION_KEY, sessionId } from './session';
 
 function mem(init: Record<string, string> = {}): Storage {
   const m = new Map(Object.entries(init));
@@ -30,6 +30,15 @@ describe('öğrenci oturumu', () => {
     const s = mem({ [nameKey(sid)]: '  Çok Uzun Bir Öğrenci Adı Soyadı  ' });
     expect(displayName(sid, s)).toBe('Çok Uzun Bir Öğrenci Adı'.slice(0, 24));
     expect(displayName('fedcba9876543210', s)).toBeNull();
+  });
+  it('oyuna yalnız ad gider: iki adı varsa ikisi, soyadı asla', () => {
+    const sid = '0123456789abcdef', of = (v: string) => givenNames(sid, mem({ [nameKey(sid)]: v }));
+    expect(of('Deneme Öğrenci')).toBe('Deneme');
+    expect(of('  Deneme  İkinci   Öğrenci ')).toBe('Deneme İkinci');
+    expect(of('Deneme')).toBe('Deneme');
+    expect(of('   ')).toBeNull();
+    expect(givenNames(null, mem({}))).toBeNull();
+    expect(givenNames('fedcba9876543210', mem({ [nameKey(sid)]: 'Deneme Öğrenci' }))).toBeNull();
   });
 });
 
