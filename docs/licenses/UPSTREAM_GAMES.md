@@ -19,3 +19,7 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 - CC0 parçalar (Quaternius, Poly Haven) ve yazı tipleri kendi lisanslarıyla kullanılır.
 - "The Boy Who Spoke to the Shadows" için izin vardır. Korku ve silah içeren bölümleri çocuk oyununa alınmaz; uygun teknik parçaları kullanılabilir.
 - Kinetic Atlas ve OpenAI Math Explained için lisans gelmedi: yalnız incelenir, kod ve görsel alınmaz.
+
+## Yalnız fikir alınan kaynaklar (31 Aralık 2026)
+- Chrome Music Lab (googlecreativelab/chrome-music-lab, Apache-2.0, arşivlenmiş, commit e54bb414908da2b6286a6ad6431a5fcf8b68dc3f): G06-09-07 yalnız fikir aldı (vuruşu çalan karakterde görme); dosya, kod, ses, görsel kopyalanmadı.
+- Arbitro XI (EPL-2.0, commit 383a0dd): G06-10-01 yalnız fikir aldı (hakem gözünden izleyip karar verme); kod ve görsel kopyalanmadı.
