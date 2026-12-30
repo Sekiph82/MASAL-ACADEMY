@@ -19,9 +19,8 @@ her koşu yardımsız doğru çözümle biter. Yanlış ya da yardımlı çözü
 | L09 İki köy, küçük grafik | 4 | 2 | 6 | plan | **sınırda** (grafik okuma) |
 | **Toplam havuz** | **68** | **39** | **107** | yapılan: 30 farklı + 7 tekrar = 37 | |
 
-L02–L09'da 60 farklı görev planlandı (50'si çıktının kendisi, 10'u sınırda). 180'e ulaşılmıyor: bu konu için 107'nin
-üstü aynı sorunun kopyası olur. Sınırdaki L08–L09 istenmezse havuz 68 - 10 = 58 farklı, 107 - 15 = 92 oynanan olur.
-MEB bölümü yok (0); kaynak ve kullanım hakkı doğrulanınca ayrı eklenir.
+Sahip kuralı (2026-12-31): oyun 20 farklı oynanır görevde durur; 29 var, yeni level yapılmaz. 180 hedefine kalan her
+level (L04–L13) `KALAN_LEVELLER.md` dosyasında; aşağıdaki L04–L09 tablosu onun özetidir.
 
 ## Yapılan bölümler
 
