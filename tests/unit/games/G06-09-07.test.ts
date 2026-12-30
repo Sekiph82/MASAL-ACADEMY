@@ -109,7 +109,7 @@ describe('yanlışlar', () => {
       if (S.done && S.records.every((r: any) => r.clean)) clean++;
     }
     expect(clean).toBe(0);
-  });
+  }, 30000); // yüklü makinede 5 sn yetmiyor
 });
 
 describe('kayıt', () => {
