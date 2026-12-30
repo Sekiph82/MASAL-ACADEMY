@@ -226,3 +226,10 @@
 - Sahip kararları: Codex'in on oyunu canlıdan düşürülmez, silinmez, değiştirilmez. 22 öğrencinin adı (soyadsız) oyunlarda gösterilebilir; ad listesi herkese açık depoya yazılmaz.
 - 28–30 Aralık'ta canlıda duran yeni bölümlerin kaydı Mini Oyun ve Elektrik'in eski sürümünde açılmayabilir (ölçüldü); bu ikisi öncelikle ileri alınacak.
 - Denenmedi: gerçek tablet, öğrenci, öğretmen, kulakla ses.
+
+## 2026-12-31 — Takım, Coğrafya, Renk ileri alındı; 20 level kuralı
+- Yayında: G06-01-22 3df8bd1 (78), G06-05-10 2c613bc (80), G06-02-14 0f737b6 (76); sürümler 8c8c8674 ve 4bde9111. Birim: 60/60, 79/79, 92/92 (yayın kopyalarında). Üçü pakette betikle sonuna kadar oynandı. Canlıdaki eski sürümlerin denenen kayıtları açılıyor (Coğrafya 72, Renk 572).
+- Oyunlara ve öğrencinin kendi sayfasına yalnız ad gider, soyadı gitmez (309b723); öncesinde tam ad gidiyordu. Kuvvet Arenası’nda uydurma adla canlıda denendi.
+- Sahip kuralı: oyun 20 oynanabilir farklı görevde durur, kalan leveller oyunun dalına ayrıntılı planla yazılır, sıradaki oyuna geçilir. Planlar: Coğrafya, Elektrik, Mini Oyun (dallarında).
+- Yeni başlayan: Dünya Müziği (sahip: halk, sanat, tasavvuf, mehter, caz, rock, pop; eğlenceli, 12 yaşa uygun), Spor Hakemi.
+- Puanlar ajan incelemesidir. Denenmedi: gerçek tablet, öğrenci, öğretmen, kulakla ses.

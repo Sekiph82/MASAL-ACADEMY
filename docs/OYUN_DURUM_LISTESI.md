@@ -6,11 +6,11 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 19 |
-| 🟠 Yapılıyor | 0 |
+| 🟢 Oynanıyor, geliştiriliyor | 21 |
+| 🟠 Yapılıyor | 2 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
-| ⚪ Başlanmadı | 67 |
+| ⚪ Başlanmadı | 63 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -40,7 +40,7 @@
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 74/100; 9. bölümde bir önemli hata var, düzeltiliyor. |
+| [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -61,7 +61,7 @@
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
-| [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 6 bölüm, 33 farklı görev ve 55 tekrar; 76/100. MEB sorusu yok; yeni bölümler yapımda. |
+| [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık: 0f737b6, 9 bölüm, 93 geçit; 76/100. MEB sorusu yok. 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
@@ -69,7 +69,7 @@
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 1. bölüm, 8 iş ve tekrarları; 76/100. MEB sorusu yok; 2-9. bölümler sırada. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; 77/100. Plan 180 görev; yeni bölümler yapılıyor. |
-| [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm. Son inceleme 71,5/100. |
+| [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm; son inceleme 71,5/100. Atlamasız yeni sürüm (bf4677e) bağımsız incelemede. 72 görev hazır, kalanı planlandı (design/KALAN_LEVELLER.md). |
 | [Yeşil Dünya](https://era-academy.eraacademy.workers.dev/games/G06-02-23/game/) | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. Latent Legends uyarlaması, kart oyunu; ilk 4 bölüm. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Codex yapıyor (my-daily-adventure dalı); yayında. Bu listede puanı yok. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -136,7 +136,7 @@
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
-| [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. Yayında 13 bölüm, 100 özgün görev ve 10 MEB sorusu var; 77/100. Kolay uçuşun hedefe varamaması 27 Aralık'ta düzeltildi. Yağmur ve iklim bölümü (son inceleme 61) yapılıyor. |
+| [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. 31 Aralık: 2c613bc, 14 bölüm, 110 özgün görev, 10 MEB sorusu; 80/100. Kalan 55 görev planlandı (design/KALAN_LEVELLER.md). |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
 | Genç Girişimci | Yatırım, ürün geliştirme ve pazarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ticaret Kasabası | Üretim, tüketim, ekonomik faaliyetler ve meslekler | 💡 Fikri seçildi | Örnek oyun seçildi: Tidal Workshop. Tasarımı ve yapımı başlamadı. |
@@ -199,17 +199,17 @@
 | Enstrüman Adası | Türk müziği çalgıları ve çalgı toplulukları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ses Laboratuvarı | Ses kullanımı, nefes ve doğru söyleme | 💡 Fikri seçildi | Örnek oyun seçildi: Canvas Bird. Tasarımı ve yapımı başlamadı. |
 | Melodi Fabrikası | Nota değerlerinden melodiler oluşturma | 💡 Fikri seçildi | Örnek oyun seçildi: Musical Memory. Tasarımı ve yapımı başlamadı. |
-| Dünya Müziği | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Dünya Müziği | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟠 Yapılıyor | 31 Aralık’ta başladı; ilk bölüm yapılıyor. Kaynak: Chrome Music Lab. Halk, sanat, tasavvuf, mehter; ayrıca caz, rock, pop. |
 | Müzik Stüdyosu | Repertuvar, belirli günlerin şarkıları, söyleme ve eşlik | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
 ## Beden Eğitimi (8)
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Basketbol Koçu | Pas, top sürme, şut ve taktikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 31 Aralık’ta başladı; ilk bölüm yapılıyor. Kaynak: Arbitro XI. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Codex yapıyor (basketbol-kocu dalı); yayında. Bu listede puanı yok. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 68/100; bir önemli hata (sayaçlar) düzeltiliyor, son üç bölüm yeniden yapılacak. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
