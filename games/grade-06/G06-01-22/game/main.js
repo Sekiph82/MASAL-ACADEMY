@@ -839,7 +839,8 @@
     // koçla birlikte yapılan iş: sıradaki doğru yer parlar
     if (S.guide && !hallView?.busy()) {
       const id = [...R.goodActions(S)][0];
-      (document.querySelector(`[data-ga-action="${id}"]`) || (id?.startsWith('note-') && document.querySelector('.bookbtn')))?.classList.add('guide');
+      const target = document.querySelector(`[data-ga-action="${id}"]`) || (id?.startsWith('note-') ? document.querySelector('.bookbtn') : null);
+      target?.classList.add('guide');
     }
     board.scrollTop = scroll;
     place(); draw();

@@ -385,6 +385,8 @@
     const seen = (p) => { const x = st(), h = S().h, z = places()[p].zone, row = fair() && h.phase !== 'race' && h.ran.rows.find((r) => r.p === p), pv = pinned()?.rows.find((r) => r.p === p); return [pv && t('h.score', { n: pv.v }), z && t('h.at', { z: t(`h.zone.${z}`) }), t('h.number', { n: x.nums[p] }), x.rest.includes(p) && t('h.injured'), x.ball === p && t('h.hasBall'), x.bottle === p && t('h.hasBottle'), row && t('h.score', { n: R.season.hall.value(row.shots, h.ran.measure) })].filter(Boolean).join(', '); };
     const below = () => coach.offsetTop + coach.offsetHeight + 6 + lift;
     const bookWidth = () => Math.max(286, Math.min(330, sx(430)));
+    /** Son hücum tablosu üç sütunda “N atışta” yazar: defterden geniştir. */
+    const tableWidth = () => Math.max(372, bookWidth());
 
     function notebook() {
       const s = S(), h = s.h, ran = h.ran, x = st(), mark = h.mark || { bad: [], need: [] };
@@ -455,7 +457,7 @@
     /** Son hücum: antrenmanda toplanmış defter (oyuncu × atış yeri). */
     function table() {
       const tb = el(board, 'div', '', 'nbook ntable');
-      place(tb, 8, below(), bookWidth());
+      place(tb, 8, below(), tableWidth());
       el(tb, 'b', t('h.tableTitle'), 'nhead');
       const head = el(tb, 'div', '', 'trow thead'); el(head, 'span', '');
       for (const z of Object.keys(ZONE)) el(head, 'span', t(`h.zone.${z}`));
@@ -568,8 +570,9 @@
         else if (h.phase === 'set') coachBoard(Math.min(free, 760), false);
       } else if (h.phase === 'set' && anim?.kind !== 'rival') {
         const t2 = board.querySelector('.ntable');
-        coachBoard(Math.min(free - bookWidth() - 18, 360), true);
-        if (t2) board.querySelector('.qboard').style.left = `${bookWidth() + 18}px`;
+        const wide = t2 ? tableWidth() : bookWidth();
+        coachBoard(Math.min(free - wide - 18, 360), true);
+        if (t2) board.querySelector('.qboard').style.left = `${wide + 18}px`;
       }
       if (h.phase === 'race') {
         btn(controls, 'raced', t('h.duel.skip'), 'big');

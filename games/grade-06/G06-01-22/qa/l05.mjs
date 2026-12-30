@@ -95,8 +95,11 @@ for (const seed of seeds) for (const [w, h] of sizes) {
       const m = line.textContent.match(/= (\d+)(?: sn)? \((\d+)/), a = actors.find((x) => x.id === line.dataset.p);
       if (m && a) a.score = Number(m[1]) / Number(m[2]);
     }
+    // ne sayıldığı iddialardan ya da iğneli karttan okunur; skor ekranında son okunan geçerlidir
+    const read = claims.length ? window.L05_BOT.read(window.__lex, claims).measure : document.querySelector('.pincard') ? measureOf(document.querySelector('.pincard').textContent) : undefined;
+    if (read) window.__counted = read;
     return {
-      actors, duty, claims, pages, shooters, counted: claims.length ? window.L05_BOT.read(window.__lex, claims).measure : document.querySelector('.pincard') ? measureOf(document.querySelector('.pincard').textContent) : undefined,
+      actors, duty, claims, pages, shooters, counted: read || window.__counted,
       defense: [...document.querySelectorAll('.defender')].map((e) => zoneOf(e.getAttribute('aria-label').split(': ')[1])),
       measure: current ? measureOf(current) : null,
       none: !!document.querySelector('.nonebtn[aria-pressed="true"]'),
