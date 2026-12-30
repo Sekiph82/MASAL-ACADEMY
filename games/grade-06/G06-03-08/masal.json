@@ -1,0 +1,1612 @@
+{
+  "id": "G06-03-08",
+  "subjectId": "TUR",
+  "title": "Görev Planlayıcısı",
+  "topic": "Amaç-sonuç ilişkileri ve planlama",
+  "entry": "games/G06-03-08/game/index.html",
+  "status": "in_development",
+  "outcomeIds": [],
+  "curriculumStatus": "unverified",
+  "curriculumNote": "180 özgün görev bankası T.O.6.26, T.D.6.24 ve T.Y.6.16 aday kodlarıyla hazırlanmıştır. Mevcut ortak outcome kataloğunda T.O.6.26/T.D.6.24 yoktur ve T.Y.6.16 açıklaması kodla uyuşmamaktadır. Bu nedenle Academy sonuçlarına resmi outcome ID eklenmedi; müfredat sahibi eşlemesi bekleniyor. Yazılı yanıtlar MASAL v1 ikili attempt alanına gönderilmez.",
+  "levels": [
+    {
+      "levelId": "G06-03-08-L001",
+      "title": "İlk bal damlaları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L002",
+      "title": "İlk bal kavanozlarımız",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L003",
+      "title": "Kovana yeni bir dost",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L004",
+      "title": "Herkese arı ekmeği",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L005",
+      "title": "Duvarlara balmumu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L006",
+      "title": "Büyümek için yer aç",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L007",
+      "title": "Kovanda şenlik var",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L008",
+      "title": "Işıldayan altın polen",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L009",
+      "title": "Eski petek, eski hikâye",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L010",
+      "title": "Kovanda büyük şölen",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L011",
+      "title": "Sisin ötesinde",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L012",
+      "title": "Morlar içinden bir dost",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L013",
+      "title": "Kehribar korusunun reçinesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L014",
+      "title": "İçi vızıldayan koca meşe",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L015",
+      "title": "Ay kuyusunun dileği",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L016",
+      "title": "Kocaman bir arı ailesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L017",
+      "title": "Üç okun gösterdiği yer",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L018",
+      "title": "Nilüfer göletinde konser",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L019",
+      "title": "Paraşütlü tohumların dönüşü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L020",
+      "title": "Mırıldayan kütüğe sıcak yuva",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L021",
+      "title": "Kiler peteğinde yer aç",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L022",
+      "title": "Gece uçuşuna ışık",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L023",
+      "title": "Duvarcı Arı’nın polen taşları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L024",
+      "title": "Çiy damlalarının bekçisi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L025",
+      "title": "Marangoz Arı’nın reçine çantası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L026",
+      "title": "Göletten fırına su yolu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L027",
+      "title": "Çiçeklik panosu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L028",
+      "title": "Koca meşede yağmur molası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L029",
+      "title": "Ay kuyusunun serin suyu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L030",
+      "title": "Yardım sırası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L031",
+      "title": "Tohumların bıraktığı iz",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L032",
+      "title": "Balmumu penceresi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L033",
+      "title": "Gölet kıyısında piknik",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L034",
+      "title": "Kovanın hikâye rafı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L035",
+      "title": "Sis ötesinden gelen mektup",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L036",
+      "title": "Kıvılcım Arısı’nın ışığı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L037",
+      "title": "Lavanta çatısının onarımı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L038",
+      "title": "Orman atölyesine malzeme",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L039",
+      "title": "Kütüğün küçük sırrı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L040",
+      "title": "Ay ışığında petek taşı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L041",
+      "title": "Üç yaşam alanına selam",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L042",
+      "title": "Kehribar korusu ve çayır",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L043",
+      "title": "Göletten mor eve hediye",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L044",
+      "title": "Polen için ikinci raf",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L045",
+      "title": "Atölyeye serin mola",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L046",
+      "title": "Ay Arısı’nın uzun rotası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L047",
+      "title": "Eski peteğin yanındaki bahçe",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L048",
+      "title": "İki reçine ustası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L049",
+      "title": "Üç kaynaktan tek sefer",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L050",
+      "title": "Gölette yıldız sayımı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L051",
+      "title": "Eski kovanı onarma günü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L052",
+      "title": "Mor tepelerde sabah çiyi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L053",
+      "title": "Reçine yolları haritası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L054",
+      "title": "Ay Kuyusu feneri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L055",
+      "title": "Eski petekte hikâye akşamı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L056",
+      "title": "Koloninin ortak atölyesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L057",
+      "title": "Komşuya giden iyilik rotası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L058",
+      "title": "Aydınlık ve sıcak kovan",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L059",
+      "title": "Son büyük erzak uçuşu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PARTIAL_GOAL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L060",
+      "title": "Altmış isteğin şenliği",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L061",
+      "title": "Yağmur çatısı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L062",
+      "title": "Göletin renkleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L063",
+      "title": "Ayçiçeği gölgesindeki serinlik",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L064",
+      "title": "Kütük kapısının çıngırağı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L065",
+      "title": "Tohum yelkenleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L066",
+      "title": "Yuvaya yumuşak yatak",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L067",
+      "title": "Eski peteğe pencere",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L068",
+      "title": "Sise seslenen çan",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L069",
+      "title": "Meşedeki yağmur izi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L070",
+      "title": "Ay kuyusunun yansıması",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L071",
+      "title": "Mor evde akşam yemeği",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L072",
+      "title": "Yön direğine yeni renk",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L073",
+      "title": "İlk kırağı nöbeti",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L074",
+      "title": "Arı banyosu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L075",
+      "title": "Kehribar deresi üstündeki geçit",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L076",
+      "title": "Çiçeklerin kokulu haritası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L077",
+      "title": "Gölet kıyısındaki çamur",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L078",
+      "title": "Ay fenerinin saydamlığı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L079",
+      "title": "Lavanta tohumu sandığı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L080",
+      "title": "Marangoz Arı’nın alet bohçası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L081",
+      "title": "Sabah çiyinin yolu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L082",
+      "title": "Kovan şarkısının notası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L083",
+      "title": "Altın şafak işareti",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L084",
+      "title": "Komşu yuvanın su kapları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L085",
+      "title": "Karahindiba boyası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L086",
+      "title": "Eski peteğin etiketleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L087",
+      "title": "Sis yolunun taşları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L088",
+      "title": "Meşe yanındaki fidan",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L089",
+      "title": "Ay kuyusunun yıldız rehberi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L090",
+      "title": "Mor eve hoş geldin sepeti",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L091",
+      "title": "Bombus’un ağır yük rotası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L092",
+      "title": "Duvarcı Arı’nın harcı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L093",
+      "title": "Çiy Arısı’nın şafak kapları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L094",
+      "title": "Marangoz Arı’nın dal köprüsü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L095",
+      "title": "Ay Arısı’na gece çayı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L096",
+      "title": "Lavanta kokulu patika",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L097",
+      "title": "Kıvılcım Arısı’nın ılık taşları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L098",
+      "title": "Ortak uçuş flamaları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L099",
+      "title": "Orman ekibi için reçine merhemi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L100",
+      "title": "Tohum sayım masası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L101",
+      "title": "Gölet kurtarma ipi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L102",
+      "title": "Kovan orkestrası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L103",
+      "title": "Mor evin pencere bahçesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L104",
+      "title": "Meşe kütüğündeki hikâye mandalları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L105",
+      "title": "Ay Kuyusu’nun gece suyu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L106",
+      "title": "Rüzgâr yakalayan tohum ağı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L107",
+      "title": "Yön direğinin dinlenme noktası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L108",
+      "title": "Sis kâşiflerinin sinyali",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L109",
+      "title": "Ayçiçeği sepetinin bağı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L110",
+      "title": "Yeni yuvaya ilk su",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L111",
+      "title": "Petek parçalarının sargısı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L112",
+      "title": "Lavanta yağmur bahçesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L113",
+      "title": "Marangoz Arı’nın yuva astarı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L114",
+      "title": "Bulut biçimli su kapları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L115",
+      "title": "Kıvılcım Arısı’nın parıltı tozu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L116",
+      "title": "Ay Arısı’nın gök notları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L117",
+      "title": "Bombus için polen minderi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L118",
+      "title": "Gölet kıyısının basamakları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L119",
+      "title": "Orman pusulasını parlatma",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L120",
+      "title": "Komşu pikniğinin örtüsü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L121",
+      "title": "Gece şenliğine davet",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L122",
+      "title": "Şenlikte su sırası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L123",
+      "title": "Fener çerçevesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L124",
+      "title": "Yıldız tozu süsü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L125",
+      "title": "Petek davulunun yüzeyi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L126",
+      "title": "Sahneye çiçek karı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L127",
+      "title": "Konukların ilk yudumu",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L128",
+      "title": "Sahne bağları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L129",
+      "title": "Ay ışığı uçuş haritası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L130",
+      "title": "Dansçıların polen kaseleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L131",
+      "title": "Lavanta esintisi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L132",
+      "title": "Gölge oyunu perdesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L133",
+      "title": "Tohumların renkli kurdeleleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L134",
+      "title": "Gölet sahnesine geçit",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L135",
+      "title": "Tatlı şarkının başlangıcı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L136",
+      "title": "Bulut gibi oturma minderleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L137",
+      "title": "Sisteki şenlik işareti",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L138",
+      "title": "Sıcak dinlenme köşesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L139",
+      "title": "Çiçek ışıklı yol",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L140",
+      "title": "Su damlası dansı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L141",
+      "title": "Orman maskeleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L142",
+      "title": "Sessiz dinleme alanı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L143",
+      "title": "Son kadeh",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L144",
+      "title": "Yankı kabukları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L145",
+      "title": "Kayıp fener düğmesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L146",
+      "title": "Yıldız seyri sırası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L147",
+      "title": "Şenlik örtüsü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L148",
+      "title": "Şafak temizliği",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L149",
+      "title": "Konuklara veda tohumları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L150",
+      "title": "Son feneri söndürme",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L151",
+      "title": "Bahar haritası masası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L152",
+      "title": "Tohumlardan gelen mektuplar",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L153",
+      "title": "Bahar deresini geçmek",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L154",
+      "title": "İlk çiçeğin kutlaması",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L155",
+      "title": "Meşedeki damla sesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L156",
+      "title": "Polen postası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L157",
+      "title": "Gölet aynası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L158",
+      "title": "Yabani çiçek kapları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L159",
+      "title": "Ay kuyusunun mevsim çizelgesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L160",
+      "title": "Ağaç halkalarının hikâyesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L161",
+      "title": "Taç yaprağı ayırma günü",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L162",
+      "title": "Kütük evin ön basamağı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L163",
+      "title": "Komşu yuvanın fidanlığı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L164",
+      "title": "Lavanta tepesine rüzgâr siperi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L165",
+      "title": "Ayçiçeği pusulası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L166",
+      "title": "Bulut bahçesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L167",
+      "title": "Kovanın yön pusulası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L168",
+      "title": "Nilüfer yaprağı minderi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L169",
+      "title": "Haritanın dört köşesi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L170",
+      "title": "Polen penceresi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L171",
+      "title": "Nektar uçurtması",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L172",
+      "title": "İlk yağmur yakalayıcıları",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L173",
+      "title": "Koloni portresi",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_ACTION",
+        "E_WRONG_TARGET"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L174",
+      "title": "Bahar fırtınası sığınağı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L175",
+      "title": "Altın polenli tohum",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L176",
+      "title": "Kovan kitaplığının yeni rafı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L177",
+      "title": "Mor evin çiçekli verandası",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L178",
+      "title": "Son kırağı çanı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_WRONG_TARGET",
+        "E_WRONG_ACTION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L179",
+      "title": "Bahar rotalarının sepetleri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-08-L180",
+      "title": "Çayıra teşekkür işareti",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": []
+    }
+  ],
+  "errorToLevel": {
+    "E_WRONG_TARGET": "G06-03-08-L001",
+    "E_WRONG_ACTION": "G06-03-08-L001",
+    "E_PARTIAL_GOAL": "G06-03-08-L005"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "Game-Anything contract and metadata reference",
+      "Hivebound Nuxt/TresJS game engine is retained; no GA kernel reuse is claimed"
+    ],
+    "customCodeRationale": "The upstream Hivebound game is a Nuxt/TresJS exploration and colony game, not a Game-Anything plain rules engine. Its mechanics remain intact. This MASAL v1 package exposes the existing guided task answers; full Game-Anything runtime validation is not claimed."
+  },
+  "assetLicenses": [
+    "MIT (Hivebound source; individual art provenance is recorded in the game asset manifest)"
+  ]
+}

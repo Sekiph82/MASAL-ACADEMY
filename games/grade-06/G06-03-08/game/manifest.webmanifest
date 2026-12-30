@@ -1,0 +1,36 @@
+{
+  "name": "Görev Planlayıcısı",
+  "short_name": "Görev Planı",
+  "description": "Arınla altıgen çayırlarda uç, kovanını büyüt ve yolculuk notlarını biriktir.",
+  "start_url": "/games/G06-03-08/game/",
+  "scope": "/games/G06-03-08/game/",
+  "display": "standalone",
+  "theme_color": "#ffb627",
+  "background_color": "#fffaf0",
+  "icons": [
+    {
+      "src": "/games/G06-03-08/game/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/games/G06-03-08/game/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/games/G06-03-08/game/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/games/G06-03-08/game/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
