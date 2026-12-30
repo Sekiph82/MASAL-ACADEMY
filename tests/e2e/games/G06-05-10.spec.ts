@@ -87,3 +87,27 @@ test('son ekrandaki "Baştan uç" gerçek dokunuşla ve yenilemeden sonra çalı
   expect(await finish()).toBe('won'); await expect(page.locator('#again')).toBeVisible(); await page.waitForTimeout(500); await page.reload(); await ready(page);
   await page.locator('#again').tap(); await page.locator('[data-ga-action="start"]').tap(); await expect(page.locator('[data-ga-action="fly-1"]')).toBeVisible();
 });
+
+// İnceleme bulgusu: 14. bölümde sonuç kartında yenileyince "3B görüntü açılamadı" deniyordu (ilk çizim kaydı henüz okumamıştı).
+test('her bölümde sonuç kartında ve işin ortasında yenileyince 3B görüntü yeniden açılır', async ({ page }, info) => {
+  test.skip(info.project.name !== 'sm-x810-landscape', 'ekran boyuna bağlı değil; tek boyda yeter');
+  test.setTimeout(900_000);
+  await page.goto(`${URL}?q=light&fast=1`); await ready(page);
+  const seen: string[] = [], bad: string[] = [];
+  for (;;) {
+    // sıradaki yenileme noktasına kadar oyna: her bölümde ilk sonuç ve işin ilk yarım hâli; bulut işlerinde her sonuç
+    const key = await page.evaluate((seen) => {
+      const G = (window as any).__GA__, R = (window as any).GAME_RULES; let n = 0;
+      while (G.status() === 'playing' && n++ < 1500) { G.step([...R.goodActions(G.state())][0]); const s = G.state(), job = R.cur(s)?.job;
+        const kind = s.step === 'landed' ? 'sonuç' : s.step === 'fly' && s.at ? 'ara' : ''; if (!kind || s.demo) continue;
+        const key = `L${s.li + 1} ${kind}${job === 'bulut' && kind === 'sonuç' ? ' ' + R.cur(s).id : ''}`; if (!seen.includes(key)) return key; }
+      return '';
+    }, seen);
+    if (!key) break; seen.push(key);
+    const where = () => page.evaluate(() => { const s = (window as any).__GA__.state(); return `${s.li} ${s.qi} ${s.step}`; });
+    const before = await where(); await page.waitForTimeout(500); await page.reload(); await ready(page); expect(await where(), key).toBe(before);
+    if (await page.evaluate(() => document.documentElement.dataset.view) !== '3d') { bad.push(key); await page.reload(); await ready(page); if (bad.length > 2) break; }
+  }
+  expect(bad).toEqual([]);
+  expect(new Set(seen.map((k) => k.split(' ')[0])).size).toBe(14); expect(seen.filter((k) => k.startsWith('L14 sonuç')).length).toBeGreaterThanOrEqual(6);
+});

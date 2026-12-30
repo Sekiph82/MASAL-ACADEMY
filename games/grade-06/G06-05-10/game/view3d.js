@@ -301,7 +301,7 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
       const clearing = scenes.flatMap(({ at: [x, z] }) => [[x, z, 50], [x - sea * 6, z + sea * 26, 34], [x - sea * 13, z + sea * 52, 34]]); // sahne ve kameranın görüş yolu
       trees.cut(clearing); trees.reseat(seated); weather.keep([...items.map((it) => it.at), ...clearing]);
       for (const p of q.pins) weather.send(...L.at(W, p), W, q.wind, 150, still);
-      outcome = createOutcome(stage, land, lib.M.plain, items, still, greenTrees); wideScene(q); if (S.err == null && still) yearsView(q, true);
+      outcome = createOutcome(stage, land, lib.M.plain, items, still, greenTrees); wideScene(q); if (S.err == null && still) yearsView(q, true, S);
     }
   }
   // Bahçe ve "yıllar sonra" ağaçları, sonbahar renkli dünyada da yeşildir.
@@ -309,8 +309,8 @@ export async function createView(canvas, { onReach = () => {}, onArrive = () => 
   const numberTags = (list) => { clearTags(); for (const s of list) spotTag(s.at, String(s.label)); };
   function wideScene(q) { shots = [{ box: wide(q.pins), until: Infinity }]; numberTags(scenes); ground.u.clearK.value = 0; }
   // Yıllar sonra: yeşeren yamaçla sararan ardının sınırına yakından, yandan bakılır; pus kalkar, ağaçlar ve ürün büyür.
-  function yearsView(q, now) {
-    const put = lastS.ans.put, path = (tok) => L.cloud(W, ...L.at(W, put[tok]), q.wind), garden = path('u.bahce'), p = garden.path;
+  function yearsView(q, now, S = lastS) { // ilk çizimde lastS henüz boştur: kayıt çağırandan gelir
+    const put = S.ans.put, path = (tok) => L.cloud(W, ...L.at(W, put[tok]), q.wind), garden = path('u.bahce'), p = garden.path;
     let crest = garden.here; for (let i = garden.here; i < min(p.length, garden.here + 60); i++) { if (p[i].h > p[crest].h) crest = i; if (i > garden.here && L.rainWord(p[i].rain) === 'az') break; }
     let dryAt = -1; for (let i = crest; i < min(p.length, crest + 30) && dryAt < 0; i++) if (L.rainWord(p[i].rain) === 'az') dryAt = i;
     const home = scenes.find((s) => s.tok === 'u.bahce').at, centre = dryAt < 0 ? home : [home[0] * 0.6 + p[dryAt].x * 0.4, home[1] * 0.6 + p[dryAt].z * 0.4], [x, z] = centre, y = max(0, land.y(x, z)), [sx, sz] = viewSide(garden.dir);
