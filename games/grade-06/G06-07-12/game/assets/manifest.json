@@ -501,6 +501,50 @@
         "at": "2026-12-27T06:50:00.000Z",
         "sha256": "5ce59aa3431baf736becdfedf72e687f57e938f471f5d2721a30db47eb74f0b9"
       }
+    },
+    {
+      "path": "it-domatesY.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-27T06:50:00.000Z",
+        "sha256": "8480ad7e8d3a31a36af211915f3b1ecd5c2828c2f8e3bb93c3a041d993c7c078"
+      }
+    },
+    {
+      "path": "it-domatesS.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-27T06:50:00.000Z",
+        "sha256": "8480ad7e8d3a31a36af211915f3b1ecd5c2828c2f8e3bb93c3a041d993c7c078"
+      }
+    },
+    {
+      "path": "it-armutK.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-27T06:50:00.000Z",
+        "sha256": "8480ad7e8d3a31a36af211915f3b1ecd5c2828c2f8e3bb93c3a041d993c7c078"
+      }
+    },
+    {
+      "path": "it-topS.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-27T06:50:00.000Z",
+        "sha256": "8480ad7e8d3a31a36af211915f3b1ecd5c2828c2f8e3bb93c3a041d993c7c078"
+      }
     }
   ]
 }

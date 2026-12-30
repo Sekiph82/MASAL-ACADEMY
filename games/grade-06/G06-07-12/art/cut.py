@@ -49,6 +49,7 @@ for n in ('rifki','nevin','pitir'):
 # Büyüme turu 1 (yeni üç bölüm)
 sheet('customers2.png',4,2,['paytak','baykus','kirpi','robi','paytak-no','baykus-no','kirpi-no','robi-no'],260)
 sheet('fruits.png',4,2,['it-elmaK','it-elmaY','it-elmaS','it-domates','it-topK','it-armutY','it-armutS','it-topY'],150)
+sheet('fruits2.png',4,1,['it-domatesY','it-domatesS','it-armutK','it-topS'],150)
 for n in ('paytak','baykus','kirpi'):
     p=os.path.join(HERE,'drafts','bg-'+n+'.png')
     if os.path.exists(p): Image.open(p).convert('RGB').resize((1080,1080),Image.LANCZOS).save(os.path.join(OUT,'bg-'+n+'.webp'),quality=80,method=6)
