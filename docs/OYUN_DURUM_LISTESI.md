@@ -84,7 +84,7 @@
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Codex başladı (Hivebound uyarlaması), 31 Aralık’ta Claude’a geçti (gorev-planlayicisi dalı). Yayında değil; kodu inceleniyor. |
+| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Codex başladı (Hivebound uyarlaması), 31 Aralık’ta Claude’a geçti (gorev-planlayicisi dalı). Yayında değil; ilk görevde kilitleniyordu, düzeltiliyor. |
 | Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (my-daily-adventure dalı); yayında. Kodu inceleniyor, puanı yok. |
+| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (my-daily-adventure dalı); yayında. Kodu incelendi, düzeltiliyor; puanı yok. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -174,7 +174,7 @@
 | Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| [Mini Oyun Stüdyosu](https://era-academy.eraacademy.workers.dev/games/G06-07-12/game/) | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 8 bölüm, 14 farklı görev ve 17 tekrar; 75,5/100. MEB sorusu yok; yeni bölümler yapımda. |
+| [Mini Oyun Stüdyosu](https://era-academy.eraacademy.workers.dev/games/G06-07-12/game/) | Ses, video ve yapay zekâ destekli oyun geliştirme | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 11 bölüm, 23 farklı görev ve 22 tekrar; 77,5/100. 20 bölüm kuralı doldu, kalan bölümlerin planı oyunun `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 
 ## Görsel Sanatlar (8)
 
@@ -207,7 +207,7 @@
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
 | Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 31 Aralık’ta başladı; ilk bölüm yapılıyor. Kaynak: Arbitro XI. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (basketbol-kocu dalı); yayında. Kodu inceleniyor, puanı yok. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (basketbol-kocu dalı); yayında. Kodu incelendi; hatalar ve 11. bölüm yapılıyor; puanı yok. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |

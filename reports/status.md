@@ -193,6 +193,14 @@
 # Geliştirme checkpoint — 2026-12-28
 Onaylı 10 oyun hedefi açık; yalnızca `G06-04-01 My Daily Adventure` üzerinde sırayla çalışılıyor. Son checkpoint'te L001–L008 uygulanmış, 0 seviye kabul edilmiş. L008, ENG.6.1.L3.d–e için rehberli sınıf yardımcısı çıkarımıdır: öğrenci okuma rutininin bittiği, kitapların masada olduğu ve rafta boş yer bulunduğu ipuçlarını birleştirip kitapları rafa kaldırmayı seçer; sahne durumu buna göre değişir. 180 aday planın 46/46 resmi çıktı ve 166/166 süreç bileşeni yapısal olarak kapsanıyor; bunlar uzman incelemesi bekleyen plan kayıtlarıdır. Bağlayıcı `games/grade-06/G06-04-01/design/visual-consistency-contract.json` oyundaki tüm görsel varlıkları kapsar: sahne, karakter, nesne, doku, öğrenme kartı/şeması, ikon, düğme, HUD, geri bildirim, önizleme ve küçük resimler. Planın bütün 180 satırı bu kontrata bağlıdır; görsel kabul her uygulanmış level için ayrıca kanıtlanmalıdır. L008 açılış/aktif kareleri yerel olarak gözle incelendi ve Cozy Room sıcak palet, dokulu ahşap/kâğıt ve yumuşak ışık diliyle tutarlı görünüyor; bu, kalan level görsellerinin kabul edildiği anlamına gelmez. 20 MEB sorusunun kullanım hakkı (0/20), fiziksel SM-X810, öğretmen/öğrenci incelemesi ve G0–G7 kapıları açık. Son branch: `my-daily-adventure`.
 
+## 2026-12-31 — Mini Oyun Stüdyosu yenilendi (canlı 827c8a72)
+- G06-07-12 8755cfb yayında (önceki 2d84ceb): 11 bölüm, 23 farklı görev + 22 tekrar. Bağımsız ajan incelemesi 77,5/100.
+- Kanıt: birim 67/67; eski sürümlerden 781 kayıt oyunun kendi dönüştürmesiyle açıldı, 26'sı sona kadar oynandı; paket ve canlı baştan sona oynandı, sayfa hatası yok. Diğer oyunların dosyaları değişmedi.
+- Sonraya: domatesin meyve sayılması açıklanmalı; "farklı renk" ipucu meyvede az yardımcı; hiçbir örneğe benzemeyen nesne açıklanmalı. Yayınlanan sürümün incelemesinde 1-8. bölümler tarayıcıda yeniden oynanmadı; otomatik oynatma hepsinden geçti.
+- G06-02-20 a768908: 73/100, yayınlanmadı (bellekte biriken 3D parçalar, yanlış "elektrik kesildi" yazısı); canlıda 74d7092 kaldı.
+- Eski üç Codex oyununun üçü de yapımda.
+- Tablet, öğrenci, öğretmen ve kulakla ses denemesi yapılmadı.
+
 ## 2026-12-31 — Üç eski Codex oyunu ana dalda, incelendi
 - Dallar normal merge ile alındı (ortak dosyalar main'deki hâliyle kaldı). Rapor: `reports/reviews/2026-12-31-codex-uc-oyun-kod-incelemesi.md`.
 - Türkçe kazanım numarası ve Basketbol 11. bölüm kararları raporda. Görev Planlayıcısı yapımda; diğer ikisi ilk boşalan ajanlara verilecek (sahip kararı).
