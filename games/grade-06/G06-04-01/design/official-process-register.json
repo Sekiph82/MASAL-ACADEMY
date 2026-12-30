@@ -414,12 +414,7 @@
       "official_program_pdf_page": 567,
       "school_year": "2026-2027",
       "registry_metadata_status": "source_registry_verified",
-      "game_level_ids": [
-        "G06-04-01-L013",
-        "G06-04-01-L055",
-        "G06-04-01-L056",
-        "G06-04-01-L057"
-      ],
+      "game_level_ids": [],
       "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
     },
     {

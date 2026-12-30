@@ -23,7 +23,7 @@ export const QUIET_ENTRY_TASK_ID = 'G06-04-01-L011-quiet-entry-evidence-reflecti
 export const VISITOR_GUIDE_LEVEL_ID = 'G06-04-01-L012';
 export const VISITOR_GUIDE_TASK_ID = 'G06-04-01-L012-choose-role-from-announcement-evidence';
 export const PERMISSION_REQUEST_LEVEL_ID = 'G06-04-01-L013';
-export const PERMISSION_REQUEST_TASK_ID = 'G06-04-01-L013-identify-polite-permission-request';
+export const PERMISSION_REQUEST_TASK_ID = 'G06-04-01-L013-model-statement-question-intonation';
 export const STATEMENT_INTONATION_LEVEL_ID = 'G06-04-01-L014';
 export const STATEMENT_INTONATION_TASK_ID = 'G06-04-01-L014-recognise-positive-statement-intonation';
 export const DUTY_SENTENCE_LEVEL_ID = 'G06-04-01-L015';
@@ -120,6 +120,54 @@ export const SPEAKING_CONTENT_TRANSFER_LEVEL_ID = 'G06-04-01-L060';
 export const SPEAKING_CONTENT_TRANSFER_TASK_ID = 'G06-04-01-L060-republic-day-message-plan';
 export const SPEAKING_CONTENT_S4_MODEL_LEVEL_ID = 'G06-04-01-L061';
 export const SPEAKING_CONTENT_S4_MODEL_TASK_ID = 'G06-04-01-L061-republic-day-message-model';
+export const SCHOOL_DESCRIPTION_LEVEL_ID = 'G06-04-01-L139';
+export const SCHOOL_DESCRIPTION_TASK_ID = 'G06-04-01-L139-school-map-description';
+export const SCHOOL_TIME_LEVEL_ID = 'G06-04-01-L140';
+export const SCHOOL_TIME_TASK_ID = 'G06-04-01-L140-schedule-clocks';
+export const SCHOOL_ACTIVITY_LEVEL_ID = 'G06-04-01-L141';
+export const SCHOOL_ACTIVITY_TASK_ID = 'G06-04-01-L141-activity-reason-board';
+export const SCHOOL_RULES_LEVEL_ID = 'G06-04-01-L142';
+export const SCHOOL_RULES_TASK_ID = 'G06-04-01-L142-school-rule-board';
+export const SCHOOL_DUTY_LEVEL_ID = 'G06-04-01-L143';
+export const SCHOOL_DUTY_TASK_ID = 'G06-04-01-L143-role-duty-board';
+export const CLASSROOM_DESCRIPTION_LEVEL_ID = 'G06-04-01-L144';
+export const CLASSROOM_DESCRIPTION_TASK_ID = 'G06-04-01-L144-room-scan-and-layout';
+export const SCHOOL_GROUP_WORK_LEVEL_ID = 'G06-04-01-L145';
+export const SCHOOL_GROUP_WORK_TASK_ID = 'G06-04-01-L145-arrange-compare-and-explain-team-preference';
+export const SCHOOL_PERMISSION_LEVEL_ID = 'G06-04-01-L146';
+export const SCHOOL_PERMISSION_TASK_ID = 'G06-04-01-L146-build-and-transfer-a-polite-request';
+export const SCHOOL_LISTENING_ROUTINE_LEVEL_ID = 'G06-04-01-L147';
+export const SCHOOL_LISTENING_ROUTINE_TASK_ID = 'G06-04-01-L147-follow-and-transfer-classroom-listening-routine';
+export const SCHOOL_PROHIBITION_LEVEL_ID = 'G06-04-01-L148';
+export const SCHOOL_ROUTE_LEVEL_ID = 'G06-04-01-L149';
+export const SCHOOL_ROUTE_TASK_ID = 'G06-04-01-L149-route-and-revise-from-school-evidence';
+export const SCHOOL_TEAM_LEVEL_ID = 'G06-04-01-L150';
+export const SCHOOL_TEAM_TASK_ID = 'G06-04-01-L150-balance-team-roles-across-stations';
+export const SCHOOL_ROUTINE_LEVEL_ID = 'G06-04-01-L157';
+export const SCHOOL_ROUTINE_TASK_ID = 'G06-04-01-L157-sort-habit-and-live-classroom-actions';
+export const SCHOOL_FREQUENCY_LEVEL_ID = 'G06-04-01-L158';
+export const SCHOOL_FREQUENCY_TASK_ID = 'G06-04-01-L158-count-weekly-actions-and-build-how-often';
+export const SCHOOL_OWNERSHIP_LEVEL_ID = 'G06-04-01-L159';
+export const SCHOOL_OWNERSHIP_TASK_ID = 'G06-04-01-L159-deliver-class-items-and-match-possessives';
+export const SCHOOL_ADVERB_LEVEL_ID = 'G06-04-01-L160';
+export const SCHOOL_ADVERB_TASK_ID = 'G06-04-01-L160-move-adverb-tiles-on-sentence-rail';
+export const SCHOOL_TAG_LEVEL_ID = 'G06-04-01-L161';
+export const SCHOOL_TAG_TASK_ID = 'G06-04-01-L161-match-confirmation-tags-to-time-clues';
+export const SCHOOL_INVENTORY_LEVEL_ID = 'G06-04-01-L162';
+export const SCHOOL_INVENTORY_TASK_ID = 'G06-04-01-L162-count-place-value-book-groups-and-label';
+export const SCHOOL_QUIET_LEVEL_ID = 'G06-04-01-L163';
+export const SCHOOL_QUIET_TASK_ID = 'G06-04-01-L163-scan-classroom-instruction-and-place-action';
+export const SCHOOL_SCHEDULE_LEVEL_ID = 'G06-04-01-L166';
+export const SCHOOL_SCHEDULE_TASK_ID = 'G06-04-01-L166-compare-notice-times-and-repair-schedule';
+export const SCHOOL_STUDY_LEVEL_ID = 'G06-04-01-L165';
+export const SCHOOL_STUDY_TASK_ID = 'G06-04-01-L165-reset-study-desk-and-compose-reminder';
+export const SCHOOL_NOTICE_LEVEL_ID = 'G06-04-01-L171';
+export const SCHOOL_NOTICE_TASK_ID = 'G06-04-01-L171-repair-event-notice-from-evidence';
+export const SCHOOL_GAME_DESIGN_LEVEL_ID = 'G06-04-01-L173';
+export const SCHOOL_GAME_DESIGN_TASK_ID = 'G06-04-01-L173-design-and-playtest-classroom-game';
+export const SCHOOL_COURIER_LEVEL_ID = 'G06-04-01-L174';
+export const SCHOOL_COURIER_TASK_ID = 'G06-04-01-L174-listen-collect-and-deliver-classroom-supplies';
+export const SCHOOL_PROHIBITION_TASK_ID = 'G06-04-01-L148-build-and-transfer-a-lesson-time-prohibition';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
   classroomClue: 'E_CLASSROOM_PREDICTION_CLUE', classroomPrediction: 'E_CLASSROOM_PREDICTION',
@@ -130,6 +178,7 @@ export const ERROR_CODES = Object.freeze({
   listeningResponsibility: 'E_ENG_6_1_L3_2',
   listeningSynthesis: 'E_ENG_6_1_L3_3',
   listeningReflection: 'E_ENG_6_1_L4_1',
+  studyReminder: 'E_INT_17',
 });
 
 export const ACTION = Object.freeze({
@@ -225,9 +274,24 @@ export const ACTION = Object.freeze({
   PLAY_PERMISSION_REQUEST: 'play-permission-request-model',
   PERMISSION_REQUEST_HEARD: 'permission-request-model-heard',
   PERMISSION_REQUEST_CHOICE: 'identify-polite-pair-work-permission-request',
+  PERMISSION_STATEMENT_FALLING: 'permission-model-statement-falling-contour',
+  PERMISSION_STATEMENT_RISING: 'permission-model-statement-rising-contour',
+  PLAY_PERMISSION_QUESTION: 'play-permission-question-intonation-model',
+  PERMISSION_QUESTION_HEARD: 'permission-question-intonation-model-heard',
+  PERMISSION_QUESTION_RISING: 'permission-model-question-rising-contour',
+  PERMISSION_QUESTION_FALLING: 'permission-model-question-falling-contour',
   START_STATEMENT_INTONATION: 'start-positive-statement-intonation',
   PLAY_STATEMENT_INTONATION: 'play-positive-statement-model',
   STATEMENT_INTONATION_HEARD: 'positive-statement-model-heard',
+  STATEMENT_REPEAT_1_PLAY: 'play-positive-statement-repeat-1',
+  STATEMENT_REPEAT_1_HEARD: 'positive-statement-repeat-1-heard',
+  STATEMENT_REPEAT_1_DONE: 'acknowledge-positive-statement-repeat-1',
+  STATEMENT_REPEAT_2_PLAY: 'play-positive-statement-repeat-2',
+  STATEMENT_REPEAT_2_HEARD: 'positive-statement-repeat-2-heard',
+  STATEMENT_REPEAT_2_DONE: 'acknowledge-positive-statement-repeat-2',
+  STATEMENT_REPEAT_3_PLAY: 'play-positive-statement-repeat-3',
+  STATEMENT_REPEAT_3_HEARD: 'positive-statement-repeat-3-heard',
+  STATEMENT_REPEAT_3_DONE: 'acknowledge-positive-statement-repeat-3',
   STATEMENT_INTONATION_FALLING: 'choose-falling-positive-statement-contour',
   STATEMENT_INTONATION_MATCH: 'match-positive-statement-to-classroom-rule',
   START_DUTY_SENTENCE: 'start-class-leader-duty-sentence',
@@ -237,6 +301,8 @@ export const ACTION = Object.freeze({
   DUTY_VERB: 'choose-present-simple-helps-verb',
   DUTY_PURPOSE: 'choose-class-assembly-purpose',
   DUTY_CONTOUR: 'choose-falling-class-leader-statement-contour',
+  START_DUTY_ORAL_PRACTICE: 'start-duty-peer-communication-practice',
+  DUTY_ORAL_PRACTICE_DONE: 'acknowledge-duty-peer-communication-practice',
   START_READING_NOTICE: 'start-school-notice-reading-model',
   INSPECT_READING_NOTICE: 'inspect-school-notice-clues',
   READING_NOTICE_CLUE: 'connect-flag-and-gathering-clues',
@@ -336,6 +402,8 @@ export const ACTION = Object.freeze({
   APPLY_SUPPORTS: 'apply-supports-to-new-team-context',
   START_GRAMMAR_MODEL: 'start-classroom-grammar-chunk-model',
   INSPECT_TABLES_SCENE: 'inspect-two-team-tables-scene',
+  COUNT_FIRST_TEAM_TABLE: 'count-first-team-table',
+  COUNT_SECOND_TEAM_TABLE: 'count-second-team-table',
   CHOOSE_THERE_ARE: 'choose-there-are-for-two-tables',
   CHOOSE_THERE_IS: 'choose-there-is-for-two-tables',
   MATCH_PLURAL_TABLES: 'match-there-are-two-team-tables',
@@ -347,7 +415,10 @@ export const ACTION = Object.freeze({
   MATCH_ONE_GUIDE: 'match-there-is-one-guide-at-door',
   MATCH_TWO_GUIDES: 'match-there-are-two-guides-at-door',
   START_GRAMMAR_TRANSFER: 'start-independent-celebration-sentence-build',
-  INSPECT_POSTER_COUNT: 'inspect-four-class-posters-scene',
+  COUNT_POSTER_1: 'count-first-class-poster',
+  COUNT_POSTER_2: 'count-second-class-poster',
+  COUNT_POSTER_3: 'count-third-class-poster',
+  COUNT_POSTER_4: 'count-fourth-class-poster',
   SENTENCE_THERE: 'sentence-tile-there',
   SENTENCE_IT: 'sentence-tile-it',
   SENTENCE_ARE: 'sentence-tile-are',
@@ -454,6 +525,9 @@ export const ACTION = Object.freeze({
   CHOOSE_LUNCH_LINE: 'choose-lunch-duty-line',
   CHOOSE_HALL_TIME_LINE: 'choose-hall-time-detail-line',
   CHOOSE_LIBRARY_TIME_LINE: 'choose-library-time-detail-line',
+  SUBMIT_LEADER_TRANSFER_DRAFT: 'submit-class-leader-message-draft',
+  SUBMIT_ASSEMBLY_TRANSFER_DRAFT: 'submit-assembly-helper-message-draft',
+  SUBMIT_SPEAKING_CONTENT_TRANSFER_DRAFT: 'submit-republic-day-helper-message-draft',
   START_REORGANIZE_CLASS_LEADER_NOTE: 'start-model-class-leader-transfer-note',
   INSPECT_CLASS_LEADER_SOURCE: 'inspect-class-leader-source-card',
   CHOOSE_SETUP_PURPOSE: 'choose-assembly-setup-purpose',
@@ -558,6 +632,7 @@ export const ACTION = Object.freeze({
   CHOOSE_LIBRARY_10_DETAIL_TRANSFER: 'choose-library-10-detail-transfer',
   CHOOSE_CHAIR_HELPER_CLOSING: 'choose-chair-helper-closing',
   CHOOSE_LIBRARY_HELPER_CLOSING: 'choose-library-helper-closing',
+  SUBMIT_S2_ASSEMBLY_MESSAGE_DRAFT: 'submit-s2-assembly-message-draft',
   START_SPEAKING_CONTENT_MODEL: 'start-model-assembly-message-layout',
   INSPECT_ASSEMBLY_LAYOUT_MODEL: 'inspect-assembly-message-layout-model',
   CHOOSE_HELPER_NOTE_FORMAT: 'choose-helper-note-message-format',
@@ -592,14 +667,387 @@ export const ACTION = Object.freeze({
   CHOOSE_UNSUPPORTED_HELPER_ORDER_S4: 'choose-unsupported-helper-message-order-s4',
   CHOOSE_FLAG_SETUP_EVIDENCE_S4: 'choose-flag-setup-evidence-s4',
   CHOOSE_LUNCH_CHART_EVIDENCE_S4: 'choose-lunch-chart-evidence-s4',
+  START_SCHOOL_DESCRIPTION: 'start-school-description-map',
+  INSPECT_SCHOOL_DESCRIPTION_PROFILE: 'inspect-fictional-school-profile',
+  PLACE_LIBRARY_ON_SCHOOL_MAP: 'place-library-on-school-map',
+  PLACE_GARDEN_ON_SCHOOL_MAP: 'place-garden-on-school-map',
+  PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP: 'place-science-room-on-school-map',
+  PLACE_LUNCH_ROOM_ON_SCHOOL_MAP: 'place-lunch-room-on-school-map',
+  PLACE_PLAYGROUND_ON_SCHOOL_MAP: 'place-playground-on-school-map',
+  PLACE_HALL_ON_SCHOOL_MAP: 'place-hall-on-school-map',
+  ORDER_SCHOOL_DESCRIPTION: 'order-school-description-strips',
+  ORDER_SCHOOL_DESCRIPTION_MISSED: 'order-school-description-strips-missed',
+  START_SCHOOL_TIME: 'start-school-time-clocks',
+  INSPECT_SCHOOL_TIMETABLE: 'inspect-fictional-school-timetable',
+  CHECK_OPENING_CLOCK: 'check-opening-clock',
+  MISS_OPENING_CLOCK: 'miss-opening-clock',
+  CHECK_CLOSING_CLOCK: 'check-closing-clock',
+  MISS_CLOSING_CLOCK: 'miss-closing-clock',
+  ORDER_SCHOOL_DAY: 'order-school-day-route',
+  ORDER_SCHOOL_DAY_MISSED: 'order-school-day-route-missed',
+  START_SCHOOL_TIME_TRANSFER: 'start-new-school-timetable-transfer',
+  INSPECT_NEW_SCHOOL_TIMETABLE: 'inspect-new-school-timetable',
+  CHECK_TRANSFER_OPENING_CLOCK: 'check-transfer-opening-clock',
+  MISS_TRANSFER_OPENING_CLOCK: 'miss-transfer-opening-clock',
+  CHECK_TRANSFER_CLOSING_CLOCK: 'check-transfer-closing-clock',
+  MISS_TRANSFER_CLOSING_CLOCK: 'miss-transfer-closing-clock',
+  ORDER_TRANSFER_SCHOOL_DAY: 'order-transfer-school-day-route',
+  ORDER_TRANSFER_SCHOOL_DAY_MISSED: 'order-transfer-school-day-route-missed',
+  START_SCHOOL_ACTIVITY: 'start-school-activity-board',
+  INSPECT_SCHOOL_ACTIVITY_BOARD: 'inspect-school-activity-board',
+  CHOOSE_GUIDED_LIBRARY: 'choose-guided-library-visit',
+  CHOOSE_GUIDED_SCIENCE: 'choose-guided-science-club',
+  CHOOSE_GUIDED_SPORT: 'choose-guided-sports-practice',
+  REASON_GUIDED_LIBRARY: 'reason-guided-library-visit',
+  REASON_GUIDED_SCIENCE: 'reason-guided-science-club',
+  REASON_GUIDED_SPORT: 'reason-guided-sports-practice',
+  REASON_GUIDED_MISSED: 'reason-guided-activity-mismatch',
+  SENTENCE_GUIDED_LIBRARY: 'build-guided-library-sentence',
+  SENTENCE_GUIDED_SCIENCE: 'build-guided-science-sentence',
+  SENTENCE_GUIDED_SPORT: 'build-guided-sport-sentence',
+  SENTENCE_GUIDED_MISSED: 'build-guided-activity-sentence-mismatch',
+  START_SCHOOL_ACTIVITY_TRANSFER: 'start-new-activity-board-transfer',
+  INSPECT_TRANSFER_ACTIVITY_BOARD: 'inspect-new-activity-board',
+  CHOOSE_TRANSFER_ART: 'choose-transfer-art-studio',
+  CHOOSE_TRANSFER_GARDEN: 'choose-transfer-school-garden',
+  CHOOSE_TRANSFER_MUSIC: 'choose-transfer-music-group',
+  REASON_TRANSFER_ART: 'reason-transfer-art-studio',
+  REASON_TRANSFER_GARDEN: 'reason-transfer-school-garden',
+  REASON_TRANSFER_MUSIC: 'reason-transfer-music-group',
+  REASON_TRANSFER_MISSED: 'reason-transfer-activity-mismatch',
+  SENTENCE_TRANSFER_ART: 'build-transfer-art-sentence',
+  SENTENCE_TRANSFER_GARDEN: 'build-transfer-garden-sentence',
+  SENTENCE_TRANSFER_MUSIC: 'build-transfer-music-sentence',
+  SENTENCE_TRANSFER_MISSED: 'build-transfer-activity-sentence-mismatch',
+  START_SCHOOL_RULES: 'start-school-rules-board',
+  INSPECT_SCHOOL_RULES: 'inspect-school-rules-board',
+  GUIDED_RULE_LISTEN: 'place-listen-rule-on-board',
+  GUIDED_RULE_SHOUT: 'place-shout-rule-on-board',
+  GUIDED_RULE_WALK: 'place-walk-rule-on-board',
+  GUIDED_RULE_RUN: 'place-run-rule-on-board',
+  START_SCHOOL_RULES_TRANSFER: 'start-new-school-rules-transfer',
+  INSPECT_SCHOOL_RULES_TRANSFER: 'inspect-new-school-rules-board',
+  TRANSFER_RULE_GOGGLES: 'place-goggles-rule-on-board',
+  TRANSFER_RULE_TOUCH: 'place-touch-tools-rule-on-board',
+  TRANSFER_RULE_WAIT: 'place-wait-line-rule-on-board',
+  TRANSFER_RULE_PUSH: 'place-push-rule-on-board',
+  START_SCHOOL_DUTY: 'start-school-responsibility-board',
+  INSPECT_SCHOOL_DUTY: 'inspect-school-responsibility-board',
+  GUIDED_LIBRARY_RETURN: 'match-library-helper-to-return-books',
+  GUIDED_LIBRARY_MISS: 'match-library-helper-to-water-plants',
+  GUIDED_CLASSROOM_HANDOUT: 'match-class-helper-to-hand-out-worksheets',
+  GUIDED_CLASSROOM_MISS: 'match-class-helper-to-move-sports-balls',
+  START_SCHOOL_DUTY_TRANSFER: 'start-new-school-duty-transfer',
+  INSPECT_SCHOOL_DUTY_TRANSFER: 'inspect-school-event-duty-board',
+  TRANSFER_EVENT_CARDS: 'match-event-helper-to-place-welcome-cards',
+  TRANSFER_EVENT_MISS: 'match-event-helper-to-water-plants',
+  TRANSFER_EVENT_SENTENCE: 'build-event-helper-duty-sentence',
+  TRANSFER_EVENT_SENTENCE_MISS: 'build-event-helper-mismatch-sentence',
+  START_CLASSROOM_DESCRIPTION: 'start-classroom-description-exploration',
+  INSPECT_CLASSROOM_DESCRIPTION: 'inspect-the-classroom-room',
+  FIND_CLASSROOM_BOARD: 'find-classroom-board',
+  FIND_CLASSROOM_WINDOW: 'find-classroom-window',
+  FIND_CLASSROOM_BOOKCASE: 'find-classroom-bookcase',
+  FIND_CLASSROOM_DESK: 'find-classroom-teacher-desk',
+  START_CLASSROOM_DESCRIPTION_TRANSFER: 'start-new-classroom-layout-transfer',
+  INSPECT_CLASSROOM_LAYOUT: 'inspect-new-classroom-layout',
+  PLACE_LAYOUT_CLOCK: 'place-clock-above-board',
+  PLACE_LAYOUT_CLOCK_MISS: 'place-clock-in-wrong-room-place',
+  PLACE_LAYOUT_SHELVES: 'place-shelves-beside-window',
+  PLACE_LAYOUT_SHELVES_MISS: 'place-shelves-in-wrong-room-place',
+  PLACE_LAYOUT_DESKS: 'place-desks-in-middle',
+  PLACE_LAYOUT_DESKS_MISS: 'place-desks-in-wrong-room-place',
+  ORDER_CLASSROOM_DESCRIPTION: 'order-classroom-description',
+  ORDER_CLASSROOM_DESCRIPTION_MISS: 'order-classroom-description-missed',
+  START_GROUP_WORK: 'start-classroom-group-work',
+  INSPECT_GROUP_WORK: 'inspect-group-work-task-board',
+  PAIR_STUDENT_1: 'place-reader-in-pair-seat',
+  PAIR_STUDENT_2: 'place-clock-checker-in-pair-seat',
+  PAIR_STUDENT_3: 'place-route-spotter-in-pair-seat',
+  PAIR_STUDENT_4: 'place-sign-checker-in-pair-seat',
+  CONTINUE_GROUP_BUILD: 'compare-pair-work-with-group-work',
+  GROUP_STUDENT_1: 'place-reader-at-shared-table',
+  GROUP_STUDENT_2: 'place-clock-checker-at-shared-table',
+  GROUP_STUDENT_3: 'place-route-spotter-at-shared-table',
+  GROUP_STUDENT_4: 'place-sign-checker-at-shared-table',
+  PAIRS_SHARE_REASON: 'prefer-pairs-because-clues-can-be-split',
+  PAIRS_GROUP_REASON_MISS: 'prefer-pairs-because-everyone-checks-together',
+  GROUP_SPLIT_REASON_MISS: 'prefer-group-because-clues-can-be-split',
+  GROUP_SHARE_REASON: 'prefer-group-because-everyone-checks-together',
+  START_GROUP_TRANSFER: 'start-new-welcome-display-task',
+  INSPECT_GROUP_TRANSFER: 'inspect-welcome-display-clue-card',
+  TRANSFER_CHOOSE_PAIRS: 'choose-pairs-for-welcome-display',
+  TRANSFER_CHOOSE_GROUP: 'choose-group-for-welcome-display',
+  TRANSFER_PAIR_1: 'place-reader-in-transfer-pair-seat',
+  TRANSFER_PAIR_2: 'place-clock-checker-in-transfer-pair-seat',
+  TRANSFER_PAIR_3: 'place-route-spotter-in-transfer-pair-seat',
+  TRANSFER_PAIR_4: 'place-sign-checker-in-transfer-pair-seat',
+  TRANSFER_GROUP_1: 'place-reader-in-transfer-shared-group',
+  TRANSFER_GROUP_2: 'place-clock-checker-in-transfer-shared-group',
+  TRANSFER_GROUP_3: 'place-route-spotter-in-transfer-shared-group',
+  TRANSFER_GROUP_4: 'place-sign-checker-in-transfer-shared-group',
+  TRANSFER_PAIR_REASON: 'explain-pair-choice-by-splitting-clues',
+  TRANSFER_PAIR_REASON_MISS: 'explain-pair-choice-by-whole-group-check',
+  TRANSFER_GROUP_REASON: 'explain-group-choice-by-whole-group-check',
+  TRANSFER_GROUP_REASON_MISS: 'explain-group-choice-by-splitting-clues',
+  START_PERMISSION_PRACTICE: 'start-classroom-permission-task',
+  INSPECT_PERMISSION_COUNTER: 'inspect-classroom-supply-counter',
+  PERMISSION_GUIDED_MAY: 'choose-may-i-for-ruler-request',
+  PERMISSION_GUIDED_CAN: 'choose-can-i-for-ruler-request',
+  PERMISSION_GUIDED_I: 'choose-i-can-for-ruler-request',
+  PERMISSION_GUIDED_WANT: 'choose-i-want-for-ruler-request',
+  PERMISSION_GUIDED_BORROW: 'choose-borrow-for-ruler-request',
+  PERMISSION_GUIDED_OPEN: 'choose-open-for-ruler-request',
+  PERMISSION_GUIDED_TAKE: 'choose-take-for-ruler-request',
+  PERMISSION_GUIDED_RULER: 'choose-your-ruler-for-request',
+  PERMISSION_GUIDED_WINDOW: 'choose-the-window-for-ruler-request',
+  PERMISSION_GUIDED_BOOK: 'choose-a-book-for-ruler-request',
+  PERMISSION_GUIDED_PLEASE: 'choose-please-for-ruler-request',
+  PERMISSION_GUIDED_NOW: 'choose-now-for-ruler-request',
+  PERMISSION_GUIDED_NO: 'choose-no-for-ruler-request',
+  PERMISSION_GUIDED_RESPONSE: 'match-ruler-request-to-teacher-response',
+  PERMISSION_GUIDED_RESPONSE_MISS: 'match-ruler-request-to-unrelated-response',
+  START_PERMISSION_TRANSFER: 'start-new-window-permission-task',
+  INSPECT_PERMISSION_TRANSFER: 'inspect-window-request-clue',
+  PERMISSION_TRANSFER_MAY: 'choose-may-i-for-window-request',
+  PERMISSION_TRANSFER_CAN: 'choose-can-i-for-window-request',
+  PERMISSION_TRANSFER_I: 'choose-i-can-for-window-request',
+  PERMISSION_TRANSFER_WANT: 'choose-i-want-for-window-request',
+  PERMISSION_TRANSFER_BORROW: 'choose-borrow-for-window-request',
+  PERMISSION_TRANSFER_OPEN: 'choose-open-for-window-request',
+  PERMISSION_TRANSFER_TAKE: 'choose-take-for-window-request',
+  PERMISSION_TRANSFER_WINDOW: 'choose-the-window-for-window-request',
+  PERMISSION_TRANSFER_RULER: 'choose-your-ruler-for-window-request',
+  PERMISSION_TRANSFER_BOOK: 'choose-a-book-for-window-request',
+  PERMISSION_TRANSFER_PLEASE: 'choose-please-for-window-request',
+  PERMISSION_TRANSFER_NOW: 'choose-now-for-window-request',
+  PERMISSION_TRANSFER_NO: 'choose-no-for-window-request',
+  PERMISSION_TRANSFER_RESPONSE: 'match-window-request-to-teacher-response',
+  PERMISSION_TRANSFER_RESPONSE_MISS: 'match-window-request-to-unrelated-response',
+  START_LISTENING_ROUTINE: 'start-teacher-speaking-routine',
+  INSPECT_LISTENING_STORYBOARD: 'inspect-teacher-speaking-storyboard',
+  GUIDED_LISTEN_ACTION: 'choose-listen-while-teacher-speaks',
+  GUIDED_INTERRUPT_MISS: 'choose-interrupt-while-teacher-speaks',
+  GUIDED_WAIT_ACTION: 'choose-wait-and-raise-hand',
+  GUIDED_SHOUT_MISS: 'choose-shout-out-before-called',
+  GUIDED_SPEAK_ACTION: 'choose-speak-after-teacher-calls',
+  GUIDED_WALK_MISS: 'choose-walk-away-while-teacher-speaks',
+  START_LISTENING_TRANSFER: 'start-new-teacher-directions-task',
+  INSPECT_LISTENING_TRANSFER: 'inspect-science-directions-storyboard',
+  TRANSFER_LISTEN_ACTION: 'choose-listen-to-directions-first',
+  TRANSFER_START_EARLY_MISS: 'choose-start-before-directions-finish',
+  TRANSFER_HAND_ACTION: 'choose-raise-hand-if-confused',
+  TRANSFER_CALL_MISS: 'choose-call-across-the-room',
+  TRANSFER_FOLLOW_ACTION: 'choose-follow-directions-when-teacher-says-go',
+  TRANSFER_RANDOM_MISS: 'choose-start-at-random',
+  START_L148_PROHIBITION: 'start-lesson-rule-challenge',
+  INSPECT_L148_PROHIBITION_STORYBOARD: 'inspect-lesson-rule-storyboard',
+  L148_GUIDED_SHOUT: 'choose-shout-during-explanation',
+  L148_GUIDED_LISTEN_MISS: 'choose-listen-as-prohibited-action',
+  L148_GUIDED_MUSTNT: 'choose-mustnt-for-class-rule',
+  L148_GUIDED_MUST_MISS: 'choose-must-for-class-rule',
+  L148_GUIDED_DURING: 'choose-during-explanation-for-rule',
+  L148_GUIDED_AFTER_MISS: 'choose-after-class-for-rule',
+  START_L148_TRANSFER: 'start-art-demo-rule-transfer',
+  INSPECT_L148_TRANSFER: 'inspect-art-demo-rule-scene',
+  L148_TRANSFER_WALK: 'choose-walk-around-during-demo',
+  L148_TRANSFER_WAIT_MISS: 'choose-wait-as-prohibited-action',
+  L148_TRANSFER_MUSTNT: 'choose-mustnt-for-art-demo-rule',
+  L148_TRANSFER_MUST_MISS: 'choose-must-for-art-demo-rule',
+  L148_TRANSFER_DEMO: 'choose-during-demo-for-rule',
+  L148_TRANSFER_AFTER_MISS: 'choose-after-class-for-art-rule',
+  START_L149_ROUTE: 'start-school-arrival-route',
+  INSPECT_L149_ROUTE: 'inspect-school-arrival-route-map',
+  L149_ROUTE_START: 'choose-main-gate-start',
+  L149_ROUTE_START_MISS: 'choose-gym-door-start',
+  L149_ROUTE_HALL: 'route-through-assembly-hall',
+  L149_ROUTE_COURTYARD_MISS: 'route-through-courtyard',
+  L149_ROUTE_REVISE: 'revise-route-after-closure-clue',
+  L149_ROUTE_KEEP_MISS: 'keep-route-through-closed-hall',
+  START_L149_TRANSFER: 'start-new-visitor-route-transfer',
+  INSPECT_L149_TRANSFER: 'inspect-new-visitor-route-map',
+  L149_TRANSFER_GATE: 'transfer-start-at-west-gate',
+  L149_TRANSFER_LIBRARY_MISS: 'transfer-start-at-library',
+  L149_TRANSFER_GARDEN: 'transfer-route-via-garden',
+  L149_TRANSFER_HALL_MISS: 'transfer-route-through-closed-hall',
+  START_L150_TEAM: 'start-school-duty-team-plan',
+  INSPECT_L150_TEAM: 'inspect-duty-stations',
+  L150_GUIDED_GATE_GUIDE: 'assign-visitor-guide-to-gate',
+  L150_GUIDED_GATE_HELPER: 'assign-class-helper-to-gate',
+  L150_GUIDED_GATE_LEADER: 'assign-leader-to-gate',
+  L150_GUIDED_DESK_HELPER: 'assign-class-helper-to-desk',
+  L150_GUIDED_DESK_GUIDE: 'assign-visitor-guide-to-desk',
+  L150_GUIDED_DESK_LEADER: 'assign-leader-to-desk',
+  L150_GUIDED_HALL_LEADER: 'assign-leader-to-hall',
+  L150_GUIDED_HALL_HELPER: 'assign-class-helper-to-hall',
+  L150_GUIDED_HALL_GUIDE: 'assign-visitor-guide-to-hall',
+  START_L150_TRANSFER: 'start-new-duty-team-transfer',
+  INSPECT_L150_TRANSFER: 'inspect-new-event-stations',
+  L150_TRANSFER_LIBRARY_HELPER: 'transfer-assign-helper-to-library',
+  L150_TRANSFER_LIBRARY_GUIDE: 'transfer-assign-guide-to-library',
+  L150_TRANSFER_LIBRARY_LEADER: 'transfer-assign-leader-to-library',
+  L150_TRANSFER_WELCOME_GUIDE: 'transfer-assign-guide-to-welcome',
+  L150_TRANSFER_WELCOME_HELPER: 'transfer-assign-helper-to-welcome',
+  L150_TRANSFER_WELCOME_LEADER: 'transfer-assign-leader-to-welcome',
+  L150_TRANSFER_SCHEDULE_LEADER: 'transfer-assign-leader-to-schedule',
+  L150_TRANSFER_SCHEDULE_HELPER: 'transfer-assign-helper-to-schedule',
+  L150_TRANSFER_SCHEDULE_GUIDE: 'transfer-assign-guide-to-schedule',
+  START_L157_ROUTINE: 'start-classroom-routine-contrast',
+  INSPECT_L157_ROUTINE: 'inspect-routine-and-now-board',
+  L157_GUIDED_HABIT: 'place-daily-study-in-habit-track',
+  L157_GUIDED_HABIT_MISS: 'place-daily-study-in-now-track',
+  L157_GUIDED_NOW: 'place-live-reading-in-now-track',
+  L157_GUIDED_NOW_MISS: 'place-live-reading-in-habit-track',
+  START_L157_TRANSFER: 'start-new-routine-contrast-transfer',
+  INSPECT_L157_TRANSFER: 'inspect-library-and-demo-cards',
+  L157_TRANSFER_HABIT: 'place-library-log-in-habit-track',
+  L157_TRANSFER_HABIT_MISS: 'place-library-log-in-now-track',
+  L157_TRANSFER_NOW: 'place-art-demo-in-now-track',
+  L157_TRANSFER_NOW_MISS: 'place-art-demo-in-habit-track',
+  START_L158_FREQUENCY: 'start-weekly-study-planner',
+  INSPECT_L158_SCHEDULE: 'inspect-weekly-study-board',
+  L158_GUIDED_MON: 'count-guided-monday-study',
+  L158_GUIDED_WED: 'count-guided-wednesday-study',
+  L158_GUIDED_FRI: 'count-guided-friday-study',
+  L158_GUIDED_COUNT_MISS: 'count-unmarked-guided-day',
+  L158_GUIDED_THREE: 'place-three-times-a-week-marker',
+  L158_GUIDED_ONCE_MISS: 'place-once-a-week-marker',
+  L158_GUIDED_HOW_OFTEN: 'build-guided-how-often-question',
+  L158_GUIDED_WHERE_MISS: 'build-guided-where-question',
+  START_L158_TRANSFER: 'start-new-weekly-routine',
+  INSPECT_L158_TRANSFER: 'inspect-club-week-board',
+  L158_TRANSFER_TUE: 'count-transfer-tuesday-club',
+  L158_TRANSFER_THU: 'count-transfer-thursday-club',
+  L158_TRANSFER_COUNT_MISS: 'count-unmarked-transfer-day',
+  L158_TRANSFER_TWICE: 'place-twice-a-week-marker',
+  L158_TRANSFER_DAILY_MISS: 'place-every-day-marker',
+  L158_TRANSFER_HOW_OFTEN: 'build-transfer-how-often-question',
+  L158_TRANSFER_WHERE_MISS: 'build-transfer-where-question',
+  START_L159_OWNERSHIP: 'start-classroom-lost-property',
+  INSPECT_L159_TABLE: 'inspect-ownership-workbench',
+  L159_GUIDED_ITEM: 'pick-guided-notebook',
+  L159_GUIDED_MINA: 'deliver-notebook-to-maya',
+  L159_GUIDED_EGE_MISS: 'deliver-notebook-to-leo',
+  L159_GUIDED_HER: 'match-her-notebook',
+  L159_GUIDED_HIS_MISS: 'match-his-notebook',
+  START_L159_TRANSFER: 'start-new-lost-property-set',
+  INSPECT_L159_TRANSFER: 'inspect-new-lost-property',
+  L159_TRANSFER_CASE_SARE: 'deliver-art-case-to-nora',
+  L159_TRANSFER_CASE_OMAR_MISS: 'deliver-art-case-to-leo',
+  L159_TRANSFER_CASE_HER: 'match-her-art-case',
+  L159_TRANSFER_CASE_HIS_MISS: 'match-his-art-case',
+  L159_TRANSFER_CARD_OMAR: 'deliver-lunch-card-to-leo',
+  L159_TRANSFER_CARD_SARE_MISS: 'deliver-lunch-card-to-nora',
+  L159_TRANSFER_CARD_HIS: 'match-his-lunch-card',
+  L159_TRANSFER_CARD_HER_MISS: 'match-her-lunch-card',
+  START_L160_ADVERBS: 'start-routine-sentence-rail',
+  INSPECT_L160_MODEL: 'inspect-firstly-model-rail',
+  L160_GUIDED_FIRST: 'place-first-at-sentence-start',
+  L160_GUIDED_FIRST_MISS: 'place-first-after-object',
+  L160_GUIDED_PACK: 'choose-pack-routine-verb',
+  L160_GUIDED_PACK_MISS: 'choose-packing-routine-verb',
+  START_L160_TRANSFER: 'start-new-routine-rail',
+  INSPECT_L160_TRANSFER: 'inspect-timetable-routine-rail',
+  L160_TRANSFER_NORMALLY: 'place-normally-after-subject',
+  L160_TRANSFER_NORMALLY_MISS: 'place-normally-after-object',
+  L160_TRANSFER_CHECK: 'choose-check-routine-verb',
+  L160_TRANSFER_CHECK_MISS: 'choose-checking-routine-verb',
+  START_L161_TAGS: 'start-confirmation-tags', INSPECT_L161_TIMELINE: 'inspect-habit-now-timeline',
+  L161_GUIDED_HABIT: 'sort-habit-statement', L161_GUIDED_NOW: 'sort-now-statement',
+  L161_GUIDED_HABIT_TAG: 'attach-habit-tag', L161_GUIDED_NOW_TAG: 'attach-now-tag',
+  START_L161_TRANSFER: 'start-new-confirmation-scene', INSPECT_L161_TRANSFER: 'inspect-new-confirmation-scene',
+  L161_TRANSFER_HABIT: 'sort-club-habit-statement', L161_TRANSFER_NOW: 'sort-class-now-statement',
+  L161_TRANSFER_HABIT_TAG: 'attach-club-habit-tag', L161_TRANSFER_NOW_TAG: 'attach-class-now-tag',
+  START_L162_INVENTORY: 'start-resource-shelf-inventory', INSPECT_L162_SHELF: 'inspect-grouped-resource-shelf',
+  L162_GUIDED_HUNDREDS: 'count-two-hundred-book-groups', L162_GUIDED_HUNDREDS_MISS: 'count-three-hundred-book-groups',
+  L162_GUIDED_TENS: 'count-three-ten-book-groups', L162_GUIDED_TENS_MISS: 'count-two-ten-book-groups',
+  L162_GUIDED_ONES: 'count-six-single-books', L162_GUIDED_ONES_MISS: 'count-four-single-books',
+  L162_GUIDED_LABEL: 'label-shelf-two-hundred-thirty-six', L162_GUIDED_LABEL_MISS: 'label-shelf-two-hundred-sixty-three',
+  START_L162_TRANSFER: 'start-new-resource-restock', INSPECT_L162_TRANSFER: 'inspect-restock-book-groups',
+  L162_TRANSFER_HUNDREDS: 'count-three-hundred-restock-groups', L162_TRANSFER_HUNDREDS_MISS: 'count-two-hundred-restock-groups',
+  L162_TRANSFER_TENS: 'count-one-ten-restock-group', L162_TRANSFER_TENS_MISS: 'count-two-ten-restock-groups',
+  L162_TRANSFER_ONES: 'count-four-single-restock-books', L162_TRANSFER_ONES_MISS: 'count-five-single-restock-books',
+  L162_TRANSFER_LABEL: 'label-restock-three-hundred-fourteen', L162_TRANSFER_LABEL_MISS: 'label-restock-three-hundred-forty-one',
+  START_L163_QUIET: 'start-quiet-listening-scene', INSPECT_L163_CARD: 'inspect-teacher-instruction-card',
+  L163_GUIDED_FIND: 'find-quiet-listening-action', L163_GUIDED_FIND_MISS: 'find-talk-during-instruction-action',
+  L163_GUIDED_PLACE: 'place-listen-icon-at-learning-scene', L163_GUIDED_PLACE_MISS: 'place-talk-icon-at-learning-scene',
+  START_L163_TRANSFER: 'start-new-class-instruction-scene', INSPECT_L163_TRANSFER: 'inspect-new-class-instruction',
+  L163_TRANSFER_FIND: 'find-wait-for-turn-action', L163_TRANSFER_FIND_MISS: 'find-call-out-action',
+  L163_TRANSFER_PLACE: 'place-wait-icon-at-new-scene', L163_TRANSFER_PLACE_MISS: 'place-call-out-icon-at-new-scene',
+  INSPECT_L166_NOTICES: 'inspect-two-school-event-notices',
+  L166_SELECT_SETUP: 'select-flag-setup-event-token', L166_SELECT_SETUP_MISS: 'select-rehearsal-too-early-token',
+  L166_PLACE_SETUP: 'place-flag-setup-at-eight', L166_PLACE_SETUP_MISS: 'place-flag-setup-at-eight-thirty',
+  L166_PLACE_REHEARSAL: 'place-rehearsal-at-eight-thirty', L166_PLACE_REHEARSAL_MISS: 'place-rehearsal-over-setup',
+  START_L166_TRANSFER: 'start-new-visitor-schedule', INSPECT_L166_TRANSFER: 'inspect-visitor-arrival-notices',
+  L166_TRANSFER_PREP: 'place-welcome-cards-before-arrival', L166_TRANSFER_PREP_MISS: 'place-welcome-cards-during-arrival',
+  L166_TRANSFER_REASON: 'cite-visitor-arrival-time-clue', L166_TRANSFER_REASON_MISS: 'cite-unrelated-visitor-clue',
+  INSPECT_L165_DESK: 'inspect-peer-study-desk',
+  L165_BOOKS: 'move-books-to-back-left-organizer-zone', L165_BOOKS_MISS: 'leave-books-on-work-zone',
+  L165_PENCILS: 'place-pencils-in-cup-zone', L165_PENCILS_MISS: 'place-pencils-on-chair-zone',
+  L165_NOTE: 'write-peer-reminder-in-clear-order', L165_NOTE_MISS: 'write-reminder-in-wrong-order',
+  START_L165_TRANSFER: 'start-visitor-map-desk-reset', INSPECT_L165_TRANSFER: 'inspect-visitor-map-workspace',
+  L165_TRANSFER_MAP: 'keep-map-on-open-work-zone', L165_TRANSFER_MAP_MISS: 'put-map-under-books',
+  L165_TRANSFER_SUPPLIES: 'clear-supplies-for-visitor', L165_TRANSFER_SUPPLIES_MISS: 'leave-supplies-on-map',
+  L165_TRANSFER_NOTE: 'write-visitor-reminder-in-order', L165_TRANSFER_NOTE_MISS: 'write-visitor-reminder-out-of-order',
+  INSPECT_L171_NOTICE: 'inspect-incomplete-school-event-notice',
+  L171_WHERE: 'ask-where-for-missing-event-place', L171_WHAT_MISS: 'ask-what-for-missing-event-place', L171_WHEN_MISS: 'ask-when-for-missing-event-place', L171_WHO_MISS: 'ask-who-for-missing-event-place',
+  L171_FETCH_MAP: 'fetch-place-clue-from-campus-map', L171_FETCH_HALL_MISS: 'fetch-place-clue-from-hall-timeboard',
+  L171_PLACE_MAP: 'place-campus-map-answer-on-notice', L171_PLACE_BANNER_MISS: 'place-banner-answer-in-place-field',
+  START_L171_TRANSFER: 'start-new-event-notice-transfer', INSPECT_L171_TRANSFER: 'inspect-new-incomplete-event-notice',
+  L171_TRANSFER_WHAT: 'ask-what-for-missing-event-item', L171_TRANSFER_WHERE_MISS: 'ask-where-for-missing-event-item', L171_TRANSFER_WHEN_MISS: 'ask-when-for-missing-event-item', L171_TRANSFER_WHO_MISS: 'ask-who-for-missing-event-item',
+  L171_TRANSFER_BANNER: 'fetch-item-clue-from-supply-shelf', L171_TRANSFER_MAP_MISS: 'fetch-item-clue-from-campus-map',
+  L171_TRANSFER_PLACE_BANNER: 'place-banner-answer-on-new-notice', L171_TRANSFER_PLACE_MAP_MISS: 'place-map-answer-in-item-field',
+  INSPECT_L173_GAME: 'inspect-classroom-mini-game-model',
+  L173_FIRST: 'place-review-notes-first', L173_FIRST_MISS: 'place-share-work-first',
+  L173_SECOND: 'place-pair-check-second', L173_SECOND_MISS: 'place-share-work-second',
+  L173_THIRD: 'place-share-work-third', L173_THIRD_MISS: 'place-review-notes-third',
+  L173_RULE: 'write-three-station-order-rule', L173_RULE_MISS: 'write-rule-without-order',
+  L173_TEST: 'test-model-game-token-route', L173_TEST_MISS: 'skip-token-test',
+  START_L173_TRANSFER: 'design-new-classroom-mini-game', INSPECT_L173_TRANSFER: 'inspect-new-activity-card-set',
+  L173_TRANSFER_FIRST: 'place-pair-planning-first', L173_TRANSFER_FIRST_MISS: 'place-share-first-transfer',
+  L173_TRANSFER_SECOND: 'place-reading-card-second', L173_TRANSFER_SECOND_MISS: 'place-pair-planning-second',
+  L173_TRANSFER_THIRD: 'place-share-feedback-third', L173_TRANSFER_THIRD_MISS: 'place-reading-card-third',
+  L173_TRANSFER_RULE: 'write-new-player-rule', L173_TRANSFER_RULE_MISS: 'write-conflicting-player-rule',
+  L173_TRANSFER_TEST: 'playtest-new-game-route', L173_TRANSFER_TEST_MISS: 'publish-without-playtest',
+  L174_GUIDED_PLAY_REQUEST: 'listen-to-classroom-supply-request', L174_GUIDED_HEARD: 'classroom-supply-request-heard',
+  L174_GUIDED_PICKUP: 'collect-requested-book-crate', L174_GUIDED_PICKUP_MISS: 'collect-wrong-folder-crate',
+  L174_GUIDED_DELIVER: 'deliver-book-crate-to-reading-table', L174_GUIDED_DELIVER_MISS: 'deliver-book-crate-to-art-table',
+  START_L174_TRANSFER: 'start-art-club-supply-delivery', L174_TRANSFER_PLAY_REQUEST: 'listen-to-art-club-supply-request',
+  L174_TRANSFER_HEARD: 'art-club-supply-request-heard', L174_TRANSFER_PICKUP: 'collect-requested-paper-crate',
+  L174_TRANSFER_PICKUP_MISS: 'collect-wrong-book-crate', L174_TRANSFER_DELIVER: 'deliver-paper-crate-to-art-table',
+  L174_TRANSFER_DELIVER_MISS: 'deliver-paper-crate-to-reading-table',
 });
 
 const PHASE = 'model';
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
-const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete', 'reading-meaning-model-ready', 'reading-meaning-model-prediction', 'reading-meaning-model-classify', 'reading-meaning-model-complete', 'reading-relation-guided-ready', 'reading-relation-guided-order', 'reading-relation-guided-infer', 'reading-relation-guided-complete', 'reading-inference-ready', 'reading-inference-purpose', 'reading-inference-evidence', 'reading-inference-complete', 'reading-reflection-model-ready', 'reading-reflection-model-choice', 'reading-reflection-model-complete', 'reading-share-guided-ready', 'reading-share-guided-choice', 'reading-share-guided-complete', 'reading-revision-ready', 'reading-revision-reflection', 'reading-revision-product', 'reading-revision-complete', 'vocabulary-model-ready', 'vocabulary-model-topic', 'vocabulary-model-meaning', 'vocabulary-model-complete', 'vocabulary-guided-ready', 'vocabulary-guided-word', 'vocabulary-guided-meaning', 'vocabulary-guided-complete', 'vocabulary-transfer-ready', 'vocabulary-transfer-role', 'vocabulary-transfer-application', 'vocabulary-transfer-complete', 'grammar-model-ready', 'grammar-model-form', 'grammar-model-meaning', 'grammar-model-complete', 'grammar-guided-ready', 'grammar-guided-form', 'grammar-guided-match', 'grammar-guided-complete', 'grammar-transfer-ready', 'grammar-transfer-there', 'grammar-transfer-are', 'grammar-transfer-four', 'grammar-transfer-noun', 'grammar-transfer-complete', 'writing-prep-ready', 'writing-prep-audience', 'writing-prep-purpose', 'writing-prep-complete', 'writing-duty-ready', 'writing-duty-evidence', 'writing-duty-detail', 'writing-duty-complete', 'writing-transfer-ready', 'writing-transfer-audience', 'writing-transfer-purpose', 'writing-transfer-detail', 'writing-transfer-complete', 'writing-model-ready', 'writing-model-purpose', 'writing-model-order', 'writing-model-detail', 'writing-model-complete', 'writing-guided-model-ready', 'writing-guided-model-purpose', 'writing-guided-model-order', 'writing-guided-model-detail', 'writing-guided-model-complete', 'writing-model-transfer-ready', 'writing-model-transfer-purpose', 'writing-model-transfer-order', 'writing-model-transfer-detail', 'writing-model-transfer-complete', 'writing-content-ready', 'writing-content-purpose', 'writing-content-meeting', 'writing-content-material', 'writing-content-complete', 'writing-guided-content-ready', 'writing-guided-content-destination', 'writing-guided-content-route', 'writing-guided-content-help', 'writing-guided-content-complete', 'writing-content-transfer-ready', 'writing-content-transfer-purpose', 'writing-content-transfer-order', 'writing-content-transfer-visual', 'writing-content-transfer-complete', 'writing-compose-ready', 'writing-compose-format', 'writing-compose-opening', 'writing-compose-meeting', 'writing-compose-item', 'writing-compose-complete', 'writing-responsibility-ready', 'writing-responsibility-format', 'writing-responsibility-reader', 'writing-responsibility-action', 'writing-responsibility-evidence', 'writing-responsibility-complete', 'writing-leader-transfer-ready', 'writing-leader-transfer-format', 'writing-leader-transfer-reader', 'writing-leader-transfer-duty', 'writing-leader-transfer-detail', 'writing-leader-transfer-complete', 'writing-reorganize-ready', 'writing-reorganize-purpose', 'writing-reorganize-facts', 'writing-reorganize-reader', 'writing-reorganize-order', 'writing-reorganize-complete', 'writing-quiet-reorg-ready', 'writing-quiet-reorg-purpose', 'writing-quiet-reorg-facts', 'writing-quiet-reorg-reader', 'writing-quiet-reorg-order', 'writing-quiet-reorg-complete', 'writing-assembly-transfer-ready', 'writing-assembly-transfer-purpose', 'writing-assembly-transfer-facts', 'writing-assembly-transfer-reader', 'writing-assembly-transfer-order', 'writing-assembly-transfer-complete', 'writing-revision-model-ready', 'writing-revision-model-mismatch', 'writing-revision-model-change', 'writing-revision-model-reason', 'writing-revision-model-complete', 'writing-revision-guided-ready', 'writing-revision-guided-mismatch', 'writing-revision-guided-change', 'writing-revision-guided-reason', 'writing-revision-guided-complete', 'writing-revision-transfer-ready', 'writing-revision-transfer-feedback', 'writing-revision-transfer-edit', 'writing-revision-transfer-reason', 'writing-revision-transfer-complete', 'speaking-prep-model-ready', 'speaking-prep-model-audience', 'speaking-prep-model-purpose', 'speaking-prep-model-detail', 'speaking-prep-model-complete', 'speaking-prep-guided-ready', 'speaking-prep-guided-audience', 'speaking-prep-guided-purpose', 'speaking-prep-guided-visual', 'speaking-prep-guided-complete', 'speaking-prep-transfer-ready', 'speaking-prep-transfer-opening', 'speaking-prep-transfer-detail', 'speaking-prep-transfer-closing', 'speaking-prep-transfer-complete', 'speaking-expression-model-ready', 'speaking-expression-model-audience', 'speaking-expression-model-purpose', 'speaking-expression-model-detail', 'speaking-expression-model-complete', 'speaking-expression-guided-ready', 'speaking-expression-guided-audience', 'speaking-expression-guided-purpose', 'speaking-expression-guided-detail', 'speaking-expression-guided-complete', 'speaking-expression-transfer-ready', 'speaking-expression-transfer-audience', 'speaking-expression-transfer-purpose', 'speaking-expression-transfer-detail', 'speaking-expression-transfer-closing', 'speaking-expression-transfer-complete', 'speaking-content-model-ready', 'speaking-content-model-format', 'speaking-content-model-order', 'speaking-content-model-support', 'speaking-content-model-complete', 'speaking-content-guided-ready', 'speaking-content-guided-format', 'speaking-content-guided-order', 'speaking-content-guided-support', 'speaking-content-guided-complete', 'speaking-content-transfer-ready', 'speaking-content-transfer-form', 'speaking-content-transfer-order', 'speaking-content-transfer-support', 'speaking-content-transfer-closing', 'speaking-content-transfer-complete', 'speaking-content-s4-model-ready', 'speaking-content-s4-model-form', 'speaking-content-s4-model-order', 'speaking-content-s4-model-support', 'speaking-content-s4-model-complete'];
+const STAGES = ['find-lamp', 'match-event', 'match-evidence', 'complete', 'classroom-clues', 'classroom-predict', 'classroom-complete', 'visitor-clues', 'visitor-predict', 'visitor-complete', 'listening-topic-ready', 'listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-ready', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-ready', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-prediction', 'listening-meaning-ready', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-ready', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-ready', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-thought', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'quiet-entry-ready', 'quiet-entry-playing', 'quiet-entry-evidence', 'quiet-entry-reflection', 'quiet-entry-complete', 'visitor-guide-ready', 'visitor-guide-playing', 'visitor-guide-role', 'visitor-guide-evidence', 'visitor-guide-complete', 'permission-request-ready', 'permission-request-playing', 'permission-request-choose', 'permission-request-statement-contour', 'permission-request-question-ready', 'permission-request-question-playing', 'permission-request-question-contour', 'permission-request-complete', 'statement-intonation-ready', 'statement-intonation-playing', 'statement-intonation-repeat-1-ready', 'statement-intonation-repeat-1-playing', 'statement-intonation-repeat-1-heard', 'statement-intonation-repeat-2-ready', 'statement-intonation-repeat-2-playing', 'statement-intonation-repeat-2-heard', 'statement-intonation-repeat-3-ready', 'statement-intonation-repeat-3-playing', 'statement-intonation-repeat-3-heard', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-ready', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete', 'duty-sentence-oral-ready', 'duty-sentence-oral-complete', 'reading-notice-ready', 'reading-notice-clues', 'reading-notice-purpose', 'reading-notice-complete', 'reading-role-ready', 'reading-role-clues', 'reading-role-prediction', 'reading-role-complete', 'reading-transfer-ready', 'reading-transfer-clues', 'reading-transfer-prediction', 'reading-transfer-evidence', 'reading-transfer-complete', 'reading-skim-model-ready', 'reading-skim-model-purpose', 'reading-skim-model-complete', 'reading-scan-guided-ready', 'reading-scan-guided-action', 'reading-scan-guided-place', 'reading-scan-guided-complete', 'reading-detail-ready', 'reading-detail-duty', 'reading-detail-time-place', 'reading-detail-complete', 'reading-meaning-model-ready', 'reading-meaning-model-prediction', 'reading-meaning-model-classify', 'reading-meaning-model-complete', 'reading-relation-guided-ready', 'reading-relation-guided-order', 'reading-relation-guided-infer', 'reading-relation-guided-complete', 'reading-inference-ready', 'reading-inference-purpose', 'reading-inference-evidence', 'reading-inference-complete', 'reading-reflection-model-ready', 'reading-reflection-model-choice', 'reading-reflection-model-complete', 'reading-share-guided-ready', 'reading-share-guided-choice', 'reading-share-guided-complete', 'reading-revision-ready', 'reading-revision-reflection', 'reading-revision-product', 'reading-revision-complete', 'vocabulary-model-ready', 'vocabulary-model-topic', 'vocabulary-model-meaning', 'vocabulary-model-complete', 'vocabulary-guided-ready', 'vocabulary-guided-word', 'vocabulary-guided-meaning', 'vocabulary-guided-complete', 'vocabulary-transfer-ready', 'vocabulary-transfer-role', 'vocabulary-transfer-application', 'vocabulary-transfer-complete', 'grammar-model-ready', 'grammar-model-count-first', 'grammar-model-count-second', 'grammar-model-form', 'grammar-model-meaning', 'grammar-model-complete', 'grammar-guided-ready', 'grammar-guided-form', 'grammar-guided-match', 'grammar-guided-complete', 'grammar-transfer-ready', 'grammar-transfer-count-2', 'grammar-transfer-count-3', 'grammar-transfer-count-4', 'grammar-transfer-there', 'grammar-transfer-are', 'grammar-transfer-four', 'grammar-transfer-noun', 'grammar-transfer-complete', 'writing-prep-ready', 'writing-prep-audience', 'writing-prep-purpose', 'writing-prep-complete', 'writing-duty-ready', 'writing-duty-evidence', 'writing-duty-detail', 'writing-duty-complete', 'writing-transfer-ready', 'writing-transfer-audience', 'writing-transfer-purpose', 'writing-transfer-detail', 'writing-transfer-complete', 'writing-model-ready', 'writing-model-purpose', 'writing-model-order', 'writing-model-detail', 'writing-model-complete', 'writing-guided-model-ready', 'writing-guided-model-purpose', 'writing-guided-model-order', 'writing-guided-model-detail', 'writing-guided-model-complete', 'writing-model-transfer-ready', 'writing-model-transfer-purpose', 'writing-model-transfer-order', 'writing-model-transfer-detail', 'writing-model-transfer-complete', 'writing-content-ready', 'writing-content-purpose', 'writing-content-meeting', 'writing-content-material', 'writing-content-complete', 'writing-guided-content-ready', 'writing-guided-content-destination', 'writing-guided-content-route', 'writing-guided-content-help', 'writing-guided-content-complete', 'writing-content-transfer-ready', 'writing-content-transfer-purpose', 'writing-content-transfer-order', 'writing-content-transfer-visual', 'writing-content-transfer-complete', 'writing-compose-ready', 'writing-compose-format', 'writing-compose-opening', 'writing-compose-meeting', 'writing-compose-item', 'writing-compose-complete', 'writing-responsibility-ready', 'writing-responsibility-format', 'writing-responsibility-reader', 'writing-responsibility-action', 'writing-responsibility-evidence', 'writing-responsibility-complete', 'writing-leader-transfer-ready', 'writing-leader-transfer-format', 'writing-leader-transfer-reader', 'writing-leader-transfer-duty', 'writing-leader-transfer-detail', 'writing-leader-transfer-draft', 'writing-leader-transfer-complete', 'writing-reorganize-ready', 'writing-reorganize-purpose', 'writing-reorganize-facts', 'writing-reorganize-reader', 'writing-reorganize-order', 'writing-reorganize-complete', 'writing-quiet-reorg-ready', 'writing-quiet-reorg-purpose', 'writing-quiet-reorg-facts', 'writing-quiet-reorg-reader', 'writing-quiet-reorg-order', 'writing-quiet-reorg-complete', 'writing-assembly-transfer-ready', 'writing-assembly-transfer-purpose', 'writing-assembly-transfer-facts', 'writing-assembly-transfer-reader', 'writing-assembly-transfer-order', 'writing-assembly-transfer-draft', 'writing-assembly-transfer-complete', 'writing-revision-model-ready', 'writing-revision-model-mismatch', 'writing-revision-model-change', 'writing-revision-model-reason', 'writing-revision-model-complete', 'writing-revision-guided-ready', 'writing-revision-guided-mismatch', 'writing-revision-guided-change', 'writing-revision-guided-reason', 'writing-revision-guided-complete', 'writing-revision-transfer-ready', 'writing-revision-transfer-feedback', 'writing-revision-transfer-edit', 'writing-revision-transfer-reason', 'writing-revision-transfer-complete', 'speaking-prep-model-ready', 'speaking-prep-model-audience', 'speaking-prep-model-purpose', 'speaking-prep-model-detail', 'speaking-prep-model-complete', 'speaking-prep-guided-ready', 'speaking-prep-guided-audience', 'speaking-prep-guided-purpose', 'speaking-prep-guided-visual', 'speaking-prep-guided-complete', 'speaking-prep-transfer-ready', 'speaking-prep-transfer-opening', 'speaking-prep-transfer-detail', 'speaking-prep-transfer-closing', 'speaking-prep-transfer-complete', 'speaking-expression-model-ready', 'speaking-expression-model-audience', 'speaking-expression-model-purpose', 'speaking-expression-model-detail', 'speaking-expression-model-complete', 'speaking-expression-guided-ready', 'speaking-expression-guided-audience', 'speaking-expression-guided-purpose', 'speaking-expression-guided-detail', 'speaking-expression-guided-complete', 'speaking-expression-transfer-ready', 'speaking-expression-transfer-audience', 'speaking-expression-transfer-purpose', 'speaking-expression-transfer-detail', 'speaking-expression-transfer-closing', 'speaking-expression-transfer-complete', 'speaking-content-model-ready', 'speaking-content-model-format', 'speaking-content-model-order', 'speaking-content-model-support', 'speaking-content-model-complete', 'speaking-content-guided-ready', 'speaking-content-guided-format', 'speaking-content-guided-order', 'speaking-content-guided-support', 'speaking-content-guided-complete', 'speaking-content-transfer-ready', 'speaking-content-transfer-form', 'speaking-content-transfer-order', 'speaking-content-transfer-support', 'speaking-content-transfer-closing', 'speaking-content-transfer-draft', 'speaking-content-transfer-complete', 'speaking-content-s4-model-ready', 'speaking-content-s4-model-form', 'speaking-content-s4-model-order', 'speaking-content-s4-model-support', 'speaking-content-s4-model-complete'];
 const LISTENING_KEYS = ['announcementPlayed', 'announcementHeard', 'listeningMistakes'];
+STAGES.push('speaking-expression-transfer-draft');
+STAGES.push('school-description-ready', 'school-description-library', 'school-description-garden', 'school-description-science', 'school-description-order', 'school-description-complete', 'school-time-ready', 'school-time-opening', 'school-time-closing', 'school-time-route', 'school-time-complete', 'school-time-transfer-ready', 'school-time-transfer-opening', 'school-time-transfer-closing', 'school-time-transfer-route', 'school-time-transfer-complete');
+STAGES.push('school-schedule-ready', 'school-schedule-guided-read', 'school-schedule-guided-setup', 'school-schedule-guided-rehearsal', 'school-schedule-guided-complete', 'school-schedule-transfer-ready', 'school-schedule-transfer-read', 'school-schedule-transfer-place', 'school-schedule-transfer-justify', 'school-schedule-transfer-complete');
+STAGES.push('school-study-ready', 'school-study-guided-read', 'school-study-guided-books', 'school-study-guided-pencils', 'school-study-guided-complete', 'school-study-transfer-ready', 'school-study-transfer-read', 'school-study-transfer-map', 'school-study-transfer-supplies', 'school-study-transfer-complete');
+STAGES.push('school-notice-ready', 'school-notice-guided-read', 'school-notice-guided-question', 'school-notice-guided-evidence', 'school-notice-guided-complete', 'school-notice-transfer-ready', 'school-notice-transfer-read', 'school-notice-transfer-question', 'school-notice-transfer-evidence', 'school-notice-transfer-complete');
+STAGES.push('school-game-design-ready', 'school-game-design-guided-read', 'school-game-design-guided-second', 'school-game-design-guided-third', 'school-game-design-guided-rule', 'school-game-design-guided-test', 'school-game-design-guided-complete', 'school-game-design-transfer-ready', 'school-game-design-transfer-read', 'school-game-design-transfer-second', 'school-game-design-transfer-third', 'school-game-design-transfer-rule', 'school-game-design-transfer-test', 'school-game-design-transfer-complete');
+STAGES.push('school-courier-guided-request', 'school-courier-guided-request-playing', 'school-courier-guided-pickup', 'school-courier-guided-deliver', 'school-courier-guided-complete', 'school-courier-transfer-request', 'school-courier-transfer-request-playing', 'school-courier-transfer-pickup', 'school-courier-transfer-deliver', 'school-courier-transfer-complete');
+STAGES.push('school-activity-ready', 'school-activity-guided-choose', 'school-activity-guided-library-reason', 'school-activity-guided-library-sentence', 'school-activity-guided-science-reason', 'school-activity-guided-science-sentence', 'school-activity-guided-sport-reason', 'school-activity-guided-sport-sentence', 'school-activity-guided-complete', 'school-activity-transfer-ready', 'school-activity-transfer-choose', 'school-activity-transfer-art-reason', 'school-activity-transfer-art-sentence', 'school-activity-transfer-garden-reason', 'school-activity-transfer-garden-sentence', 'school-activity-transfer-music-reason', 'school-activity-transfer-music-sentence', 'school-activity-transfer-complete');
+STAGES.push('school-rules-ready', 'school-rules-guided-listen', 'school-rules-guided-walk', 'school-rules-guided-complete', 'school-rules-transfer-ready', 'school-rules-transfer-lab', 'school-rules-transfer-queue', 'school-rules-transfer-complete');
+STAGES.push('school-duty-ready', 'school-duty-guided-library', 'school-duty-guided-classroom', 'school-duty-guided-complete', 'school-duty-transfer-ready', 'school-duty-transfer-event', 'school-duty-transfer-sentence', 'school-duty-transfer-complete');
+STAGES.push('school-classroom-ready', 'school-classroom-hunt-board', 'school-classroom-hunt-window', 'school-classroom-hunt-bookcase', 'school-classroom-hunt-desk', 'school-classroom-guided-complete', 'school-classroom-transfer-ready', 'school-classroom-transfer-clock', 'school-classroom-transfer-shelves', 'school-classroom-transfer-desks', 'school-classroom-transfer-description', 'school-classroom-transfer-complete');
+STAGES.push('school-groups-ready', 'school-groups-guided-ready', ...Array.from({ length: 4 }, (_, i) => `school-groups-guided-pairs-${i + 1}`), 'school-groups-guided-pairs-complete', 'school-groups-guided-group-ready', ...Array.from({ length: 4 }, (_, i) => `school-groups-guided-group-${i + 1}`), 'school-groups-guided-preference', 'school-groups-guided-complete', 'school-groups-transfer-ready', 'school-groups-transfer-choice', ...Array.from({ length: 4 }, (_, i) => `school-groups-transfer-pairs-${i + 1}`), ...Array.from({ length: 4 }, (_, i) => `school-groups-transfer-group-${i + 1}`), 'school-groups-transfer-pair-reason', 'school-groups-transfer-group-reason', 'school-groups-transfer-complete');
+STAGES.push('school-permission-ready', 'school-permission-guided-build-1', 'school-permission-guided-build-2', 'school-permission-guided-build-3', 'school-permission-guided-build-4', 'school-permission-guided-response', 'school-permission-guided-complete', 'school-permission-transfer-ready', 'school-permission-transfer-build-1', 'school-permission-transfer-build-2', 'school-permission-transfer-build-3', 'school-permission-transfer-build-4', 'school-permission-transfer-response', 'school-permission-transfer-complete');
+STAGES.push('school-listening-ready', 'school-listening-guided-1', 'school-listening-guided-2', 'school-listening-guided-3', 'school-listening-guided-complete', 'school-listening-transfer-ready', 'school-listening-transfer-1', 'school-listening-transfer-2', 'school-listening-transfer-3', 'school-listening-transfer-complete');
+STAGES.push('school-prohibition-ready', 'school-prohibition-guided-1', 'school-prohibition-guided-2', 'school-prohibition-guided-3', 'school-prohibition-guided-complete', 'school-prohibition-transfer-ready', 'school-prohibition-transfer-1', 'school-prohibition-transfer-2', 'school-prohibition-transfer-3', 'school-prohibition-transfer-complete');
+STAGES.push('school-route-ready', 'school-route-guided-start', 'school-route-guided-path', 'school-route-guided-revise', 'school-route-guided-complete', 'school-route-transfer-ready', 'school-route-transfer-start', 'school-route-transfer-path', 'school-route-transfer-complete');
+STAGES.push('school-team-ready', 'school-team-guided-gate', 'school-team-guided-desk', 'school-team-guided-hall', 'school-team-guided-complete', 'school-team-transfer-ready', 'school-team-transfer-library', 'school-team-transfer-welcome', 'school-team-transfer-schedule', 'school-team-transfer-complete');
+STAGES.push('school-routine-ready', 'school-routine-guided-habit', 'school-routine-guided-now', 'school-routine-guided-complete', 'school-routine-transfer-ready', 'school-routine-transfer-habit', 'school-routine-transfer-now', 'school-routine-transfer-complete');
+STAGES.push('school-frequency-ready', 'school-frequency-guided-ready', 'school-frequency-guided-mon', 'school-frequency-guided-wed', 'school-frequency-guided-fri', 'school-frequency-guided-marker', 'school-frequency-guided-question', 'school-frequency-guided-complete', 'school-frequency-transfer-ready', 'school-frequency-transfer-tue', 'school-frequency-transfer-thu', 'school-frequency-transfer-marker', 'school-frequency-transfer-question', 'school-frequency-transfer-complete');
+STAGES.push('school-ownership-ready', 'school-ownership-guided-item', 'school-ownership-guided-owner', 'school-ownership-guided-possessive', 'school-ownership-guided-complete', 'school-ownership-transfer-ready', 'school-ownership-transfer-case-owner', 'school-ownership-transfer-case-possessive', 'school-ownership-transfer-card-owner', 'school-ownership-transfer-card-possessive', 'school-ownership-transfer-complete');
+STAGES.push('school-adverb-ready', 'school-adverb-guided-order', 'school-adverb-guided-verb', 'school-adverb-guided-complete', 'school-adverb-transfer-ready', 'school-adverb-transfer-order', 'school-adverb-transfer-verb', 'school-adverb-transfer-complete');
+STAGES.push('school-tags-ready', 'school-tags-guided-habit', 'school-tags-guided-habit-tag', 'school-tags-guided-now', 'school-tags-guided-now-tag', 'school-tags-guided-complete', 'school-tags-transfer-ready', 'school-tags-transfer-habit', 'school-tags-transfer-habit-tag', 'school-tags-transfer-now', 'school-tags-transfer-now-tag', 'school-tags-transfer-complete');
+STAGES.push('school-inventory-ready', 'school-inventory-guided-hundreds', 'school-inventory-guided-tens', 'school-inventory-guided-ones', 'school-inventory-guided-label', 'school-inventory-guided-complete', 'school-inventory-transfer-ready', 'school-inventory-transfer-hundreds', 'school-inventory-transfer-tens', 'school-inventory-transfer-ones', 'school-inventory-transfer-label', 'school-inventory-transfer-complete');
+STAGES.push('school-quiet-ready', 'school-quiet-guided-read', 'school-quiet-guided-place', 'school-quiet-guided-complete', 'school-quiet-transfer-ready', 'school-quiet-transfer-read', 'school-quiet-transfer-place', 'school-quiet-transfer-complete');
 const SNAPSHOT_KEYS = ['_rng', 'seed', 'turn', 'log', 'lessonVersion', 'stage', 'mistakes', 'hintShown', 'supportUsed', 'predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS];
 const V2_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['predictionClues', 'classroomMistakes', 'visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
 const V3_SNAPSHOT_KEYS = SNAPSHOT_KEYS.filter((key) => !['visitorClues', 'visitorMistakes', 'visitorBellHeard', ...LISTENING_KEYS].includes(key));
@@ -609,7 +1057,7 @@ export const rules = Object.freeze({
   init() {
     return { lessonVersion: SNAPSHOT_VERSION, stage: 'find-lamp', mistakes: 0, classroomMistakes: 0, visitorMistakes: 0, visitorBellHeard: false, announcementPlayed: false, announcementHeard: false, listeningMistakes: 0, hintShown: false, supportUsed: false, predictionClues: [], visitorClues: [] };
   },
-  actions(state) {
+  activeActions(state) {
     if (state.stage === 'find-lamp') return [{ id: ACTION.USE_LAMP }];
     if (state.stage === 'match-event') {
       const options = [{ id: ACTION.ASSEMBLY }, { id: ACTION.LIBRARY }, { id: ACTION.LUNCH }];
@@ -743,12 +1191,22 @@ export const rules = Object.freeze({
     if (state.stage === 'visitor-guide-complete') return [{ id: ACTION.START_PERMISSION_REQUEST }];
     if (state.stage === 'permission-request-ready') return [{ id: ACTION.PLAY_PERMISSION_REQUEST }];
     if (state.stage === 'permission-request-playing') return [{ id: ACTION.PLAY_PERMISSION_REQUEST }, { id: ACTION.PERMISSION_REQUEST_HEARD }];
-    if (state.stage === 'permission-request-choose') return [
-      { id: ACTION.PERMISSION_REQUEST_CHOICE }, { id: 'permission-request-i-work-in-pairs' }, { id: 'permission-request-can-we-eat-lunch' }, { id: ACTION.PLAY_PERMISSION_REQUEST },
-    ];
+    if (state.stage === 'permission-request-statement-contour') return [{ id: ACTION.PERMISSION_STATEMENT_FALLING }, { id: ACTION.PERMISSION_STATEMENT_RISING }, { id: ACTION.PLAY_PERMISSION_REQUEST }];
+    if (state.stage === 'permission-request-question-ready') return [{ id: ACTION.PLAY_PERMISSION_QUESTION }];
+    if (state.stage === 'permission-request-question-playing') return [{ id: ACTION.PLAY_PERMISSION_QUESTION }, { id: ACTION.PERMISSION_QUESTION_HEARD }];
+    if (state.stage === 'permission-request-question-contour') return [{ id: ACTION.PERMISSION_QUESTION_RISING }, { id: ACTION.PERMISSION_QUESTION_FALLING }, { id: ACTION.PLAY_PERMISSION_QUESTION }];
     if (state.stage === 'permission-request-complete') return [{ id: ACTION.START_STATEMENT_INTONATION }];
     if (state.stage === 'statement-intonation-ready') return [{ id: ACTION.PLAY_STATEMENT_INTONATION }];
     if (state.stage === 'statement-intonation-playing') return [{ id: ACTION.PLAY_STATEMENT_INTONATION }, { id: ACTION.STATEMENT_INTONATION_HEARD }];
+    if (state.stage === 'statement-intonation-repeat-1-ready') return [{ id: ACTION.STATEMENT_REPEAT_1_PLAY }];
+    if (state.stage === 'statement-intonation-repeat-1-playing') return [{ id: ACTION.STATEMENT_REPEAT_1_PLAY }, { id: ACTION.STATEMENT_REPEAT_1_HEARD }];
+    if (state.stage === 'statement-intonation-repeat-1-heard') return [{ id: ACTION.STATEMENT_REPEAT_1_DONE }];
+    if (state.stage === 'statement-intonation-repeat-2-ready') return [{ id: ACTION.STATEMENT_REPEAT_2_PLAY }];
+    if (state.stage === 'statement-intonation-repeat-2-playing') return [{ id: ACTION.STATEMENT_REPEAT_2_PLAY }, { id: ACTION.STATEMENT_REPEAT_2_HEARD }];
+    if (state.stage === 'statement-intonation-repeat-2-heard') return [{ id: ACTION.STATEMENT_REPEAT_2_DONE }];
+    if (state.stage === 'statement-intonation-repeat-3-ready') return [{ id: ACTION.STATEMENT_REPEAT_3_PLAY }];
+    if (state.stage === 'statement-intonation-repeat-3-playing') return [{ id: ACTION.STATEMENT_REPEAT_3_PLAY }, { id: ACTION.STATEMENT_REPEAT_3_HEARD }];
+    if (state.stage === 'statement-intonation-repeat-3-heard') return [{ id: ACTION.STATEMENT_REPEAT_3_DONE }];
     if (state.stage === 'statement-intonation-contour') return [{ id: ACTION.STATEMENT_INTONATION_FALLING }, { id: 'choose-rising-question-contour' }, { id: ACTION.PLAY_STATEMENT_INTONATION }];
     if (state.stage === 'statement-intonation-match') return [{ id: ACTION.STATEMENT_INTONATION_MATCH }, { id: 'match-rising-classroom-question' }, { id: 'match-permission-question' }, { id: ACTION.PLAY_STATEMENT_INTONATION }];
     if (state.stage === 'statement-intonation-complete') return [{ id: ACTION.START_DUTY_SENTENCE }];
@@ -758,7 +1216,9 @@ export const rules = Object.freeze({
     if (state.stage === 'duty-sentence-verb') return [{ id: ACTION.DUTY_VERB }, { id: 'duty-verb-help' }];
     if (state.stage === 'duty-sentence-purpose') return [{ id: ACTION.DUTY_PURPOSE }, { id: 'duty-purpose-lunch-trays' }];
     if (state.stage === 'duty-sentence-contour') return [{ id: ACTION.DUTY_CONTOUR }, { id: 'duty-contour-rising-question' }];
-    if (state.stage === 'duty-sentence-complete') return [{ id: ACTION.START_READING_NOTICE }];
+    if (state.stage === 'duty-sentence-complete') return [{ id: ACTION.START_DUTY_ORAL_PRACTICE }];
+    if (state.stage === 'duty-sentence-oral-ready') return [{ id: ACTION.DUTY_ORAL_PRACTICE_DONE }];
+    if (state.stage === 'duty-sentence-oral-complete') return [{ id: ACTION.START_READING_NOTICE }];
     if (state.stage === 'reading-notice-ready') return [{ id: ACTION.INSPECT_READING_NOTICE }];
     if (state.stage === 'reading-notice-clues') return [{ id: ACTION.READING_NOTICE_CLUE }, { id: ACTION.READING_NOTICE_BOOKS }, { id: ACTION.READING_NOTICE_LUNCH }];
     if (state.stage === 'reading-notice-purpose') return [{ id: ACTION.READING_NOTICE_ASSEMBLY }, { id: ACTION.READING_NOTICE_LIBRARY }, { id: ACTION.READING_NOTICE_LUNCH_PURPOSE }];
@@ -818,6 +1278,8 @@ export const rules = Object.freeze({
     if (state.stage === 'vocabulary-transfer-application') return [{ id: ACTION.APPLY_LEADS }, { id: ACTION.APPLY_SUPPORTS }];
     if (state.stage === 'vocabulary-transfer-complete') return [{ id: ACTION.START_GRAMMAR_MODEL }];
     if (state.stage === 'grammar-model-ready') return [{ id: ACTION.INSPECT_TABLES_SCENE }];
+    if (state.stage === 'grammar-model-count-first') return [{ id: ACTION.COUNT_FIRST_TEAM_TABLE }];
+    if (state.stage === 'grammar-model-count-second') return [{ id: ACTION.COUNT_SECOND_TEAM_TABLE }];
     if (state.stage === 'grammar-model-form') return [{ id: ACTION.CHOOSE_THERE_ARE }, { id: ACTION.CHOOSE_THERE_IS }];
     if (state.stage === 'grammar-model-meaning') return [{ id: ACTION.MATCH_PLURAL_TABLES }, { id: ACTION.MATCH_SINGULAR_TABLE }];
     if (state.stage === 'grammar-model-complete') return [{ id: ACTION.START_GRAMMAR_GUIDED }];
@@ -825,7 +1287,10 @@ export const rules = Object.freeze({
     if (state.stage === 'grammar-guided-form') return [{ id: ACTION.CHOOSE_THERE_IS_GUIDE }, { id: ACTION.CHOOSE_THERE_ARE_GUIDE }];
     if (state.stage === 'grammar-guided-match') return [{ id: ACTION.MATCH_ONE_GUIDE }, { id: ACTION.MATCH_TWO_GUIDES }];
     if (state.stage === 'grammar-guided-complete') return [{ id: ACTION.START_GRAMMAR_TRANSFER }];
-    if (state.stage === 'grammar-transfer-ready') return [{ id: ACTION.INSPECT_POSTER_COUNT }];
+    if (state.stage === 'grammar-transfer-ready') return [{ id: ACTION.COUNT_POSTER_1 }];
+    if (state.stage === 'grammar-transfer-count-2') return [{ id: ACTION.COUNT_POSTER_2 }];
+    if (state.stage === 'grammar-transfer-count-3') return [{ id: ACTION.COUNT_POSTER_3 }];
+    if (state.stage === 'grammar-transfer-count-4') return [{ id: ACTION.COUNT_POSTER_4 }];
     if (state.stage === 'grammar-transfer-there') return [{ id: ACTION.SENTENCE_THERE }, { id: ACTION.SENTENCE_IT }];
     if (state.stage === 'grammar-transfer-are') return [{ id: ACTION.SENTENCE_ARE }, { id: ACTION.SENTENCE_IS }];
     if (state.stage === 'grammar-transfer-four') return [{ id: ACTION.SENTENCE_FOUR }, { id: ACTION.SENTENCE_ONE }];
@@ -891,6 +1356,7 @@ export const rules = Object.freeze({
     if (state.stage === 'writing-leader-transfer-reader') return [{ id: ACTION.CHOOSE_STUDENT_READER }, { id: ACTION.CHOOSE_VISITOR_READER }];
     if (state.stage === 'writing-leader-transfer-duty') return [{ id: ACTION.CHOOSE_STAGE_FLAG_LINE }, { id: ACTION.CHOOSE_LUNCH_LINE }];
     if (state.stage === 'writing-leader-transfer-detail') return [{ id: ACTION.CHOOSE_HALL_TIME_LINE }, { id: ACTION.CHOOSE_LIBRARY_TIME_LINE }];
+    if (state.stage === 'writing-leader-transfer-draft') return [{ id: ACTION.SUBMIT_LEADER_TRANSFER_DRAFT }];
     if (state.stage === 'writing-leader-transfer-complete') return [{ id: ACTION.START_REORGANIZE_CLASS_LEADER_NOTE }];
     if (state.stage === 'writing-reorganize-ready') return [{ id: ACTION.INSPECT_CLASS_LEADER_SOURCE }];
     if (state.stage === 'writing-reorganize-purpose') return [{ id: ACTION.CHOOSE_SETUP_PURPOSE }, { id: ACTION.CHOOSE_LUNCH_PURPOSE_REORG }];
@@ -909,6 +1375,7 @@ export const rules = Object.freeze({
     if (state.stage === 'writing-assembly-transfer-facts') return [{ id: ACTION.CHOOSE_HALL_FLAG_FACTS }, { id: ACTION.CHOOSE_SHELF_FACTS }];
     if (state.stage === 'writing-assembly-transfer-reader') return [{ id: ACTION.CHOOSE_CLASS_HELPERS }, { id: ACTION.CHOOSE_PUBLIC_VISITORS }];
     if (state.stage === 'writing-assembly-transfer-order') return [{ id: ACTION.CHOOSE_GREETING_BEFORE_ACTION }, { id: ACTION.CHOOSE_ACTION_BEFORE_GREETING }];
+    if (state.stage === 'writing-assembly-transfer-draft') return [{ id: ACTION.SUBMIT_ASSEMBLY_TRANSFER_DRAFT }];
     if (state.stage === 'writing-assembly-transfer-complete') return [{ id: ACTION.START_ASSEMBLY_REVISION_MODEL }];
     if (state.stage === 'writing-revision-model-ready') return [{ id: ACTION.INSPECT_DRAFT_AND_CHECKLIST }];
     if (state.stage === 'writing-revision-model-mismatch') return [{ id: ACTION.CHOOSE_TIME_MISMATCH }, { id: ACTION.CHOOSE_PLACE_MISMATCH }];
@@ -955,6 +1422,7 @@ export const rules = Object.freeze({
     if (state.stage === 'speaking-expression-transfer-purpose') return [{ id: ACTION.CHOOSE_SCHOOL_ASSEMBLY_SETUP_PURPOSE_S2 }, { id: ACTION.CHOOSE_LUNCH_PLAN_PURPOSE }];
     if (state.stage === 'speaking-expression-transfer-detail') return [{ id: ACTION.CHOOSE_HALL_830_FLAG_DETAIL }, { id: ACTION.CHOOSE_LIBRARY_10_DETAIL_TRANSFER }];
     if (state.stage === 'speaking-expression-transfer-closing') return [{ id: ACTION.CHOOSE_CHAIR_HELPER_CLOSING }, { id: ACTION.CHOOSE_LIBRARY_HELPER_CLOSING }];
+    if (state.stage === 'speaking-expression-transfer-draft') return [{ id: ACTION.SUBMIT_S2_ASSEMBLY_MESSAGE_DRAFT }];
     if (state.stage === 'speaking-expression-transfer-complete') return [{ id: ACTION.START_SPEAKING_CONTENT_MODEL }];
     if (state.stage === 'speaking-content-model-ready') return [{ id: ACTION.INSPECT_ASSEMBLY_LAYOUT_MODEL }];
     if (state.stage === 'speaking-content-model-format') return [{ id: ACTION.CHOOSE_HELPER_NOTE_FORMAT }, { id: ACTION.CHOOSE_LUNCH_MENU_FORMAT }];
@@ -971,13 +1439,272 @@ export const rules = Object.freeze({
     if (state.stage === 'speaking-content-transfer-order') return [{ id: ACTION.CHOOSE_GREETING_EVENT_EVIDENCE_ORDER }, { id: ACTION.CHOOSE_EVIDENCE_GREETING_EVENT_ORDER }];
     if (state.stage === 'speaking-content-transfer-support') return [{ id: ACTION.CHOOSE_FLAG_ENTRANCE_SUPPORT }, { id: ACTION.CHOOSE_BOOKSHELF_SUPPORT }];
     if (state.stage === 'speaking-content-transfer-closing') return [{ id: ACTION.CHOOSE_OFFER_HELP_CLOSING }, { id: ACTION.CHOOSE_LUNCH_HELP_CLOSING }];
+    if (state.stage === 'speaking-content-transfer-draft') return [{ id: ACTION.SUBMIT_SPEAKING_CONTENT_TRANSFER_DRAFT }];
     if (state.stage === 'speaking-content-transfer-complete') return [{ id: ACTION.START_SPEAKING_CONTENT_S4_MODEL }];
     if (state.stage === 'speaking-content-s4-model-ready') return [{ id: ACTION.INSPECT_REPUBLIC_DAY_PREP_MODEL_S4 }];
     if (state.stage === 'speaking-content-s4-model-form') return [{ id: ACTION.CHOOSE_HELPER_NOTE_FORM_S4 }, { id: ACTION.CHOOSE_CLASS_SCHEDULE_FORM_S4 }];
     if (state.stage === 'speaking-content-s4-model-order') return [{ id: ACTION.CHOOSE_CLEAR_HELPER_MESSAGE_ORDER_S4 }, { id: ACTION.CHOOSE_UNSUPPORTED_HELPER_ORDER_S4 }];
     if (state.stage === 'speaking-content-s4-model-support') return [{ id: ACTION.CHOOSE_FLAG_SETUP_EVIDENCE_S4 }, { id: ACTION.CHOOSE_LUNCH_CHART_EVIDENCE_S4 }];
-    if (state.stage === 'speaking-content-s4-model-complete') return [];
+    if (state.stage === 'speaking-content-s4-model-complete') return [{ id: ACTION.START_SCHOOL_DESCRIPTION }];
+    if (state.stage === 'school-description-ready') return [{ id: ACTION.INSPECT_SCHOOL_DESCRIPTION_PROFILE }];
+    if (state.stage === 'school-description-library') return [{ id: ACTION.PLACE_LIBRARY_ON_SCHOOL_MAP }, { id: ACTION.PLACE_PLAYGROUND_ON_SCHOOL_MAP }];
+    if (state.stage === 'school-description-garden') return [{ id: ACTION.PLACE_GARDEN_ON_SCHOOL_MAP }, { id: ACTION.PLACE_LUNCH_ROOM_ON_SCHOOL_MAP }];
+    if (state.stage === 'school-description-science') return [{ id: ACTION.PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP }, { id: ACTION.PLACE_HALL_ON_SCHOOL_MAP }];
+    if (state.stage === 'school-description-order') return [{ id: ACTION.ORDER_SCHOOL_DESCRIPTION }, { id: ACTION.ORDER_SCHOOL_DESCRIPTION_MISSED }];
+    if (state.stage === 'school-description-complete') return [{ id: ACTION.START_SCHOOL_TIME }];
+    if (state.stage === 'school-time-ready') return [{ id: ACTION.INSPECT_SCHOOL_TIMETABLE }];
+    if (state.stage === 'school-time-opening') return [{ id: ACTION.CHECK_OPENING_CLOCK }, { id: ACTION.MISS_OPENING_CLOCK }];
+    if (state.stage === 'school-time-closing') return [{ id: ACTION.CHECK_CLOSING_CLOCK }, { id: ACTION.MISS_CLOSING_CLOCK }];
+    if (state.stage === 'school-time-route') return [{ id: ACTION.ORDER_SCHOOL_DAY }, { id: ACTION.ORDER_SCHOOL_DAY_MISSED }];
+    if (state.stage === 'school-time-complete') return [{ id: ACTION.START_SCHOOL_TIME_TRANSFER }];
+    if (state.stage === 'school-time-transfer-ready') return [{ id: ACTION.INSPECT_NEW_SCHOOL_TIMETABLE }];
+    if (state.stage === 'school-time-transfer-opening') return [{ id: ACTION.CHECK_TRANSFER_OPENING_CLOCK }, { id: ACTION.MISS_TRANSFER_OPENING_CLOCK }];
+    if (state.stage === 'school-time-transfer-closing') return [{ id: ACTION.CHECK_TRANSFER_CLOSING_CLOCK }, { id: ACTION.MISS_TRANSFER_CLOSING_CLOCK }];
+    if (state.stage === 'school-time-transfer-route') return [{ id: ACTION.ORDER_TRANSFER_SCHOOL_DAY }, { id: ACTION.ORDER_TRANSFER_SCHOOL_DAY_MISSED }];
+    if (state.stage === 'school-time-transfer-complete') return [{ id: ACTION.START_SCHOOL_ACTIVITY }];
+    if (state.stage === 'school-activity-ready') return [{ id: ACTION.INSPECT_SCHOOL_ACTIVITY_BOARD }];
+    if (state.stage === 'school-activity-guided-choose') return [{ id: ACTION.CHOOSE_GUIDED_LIBRARY }, { id: ACTION.CHOOSE_GUIDED_SCIENCE }, { id: ACTION.CHOOSE_GUIDED_SPORT }];
+    if (state.stage === 'school-activity-guided-library-reason') return [{ id: ACTION.REASON_GUIDED_LIBRARY }, { id: ACTION.REASON_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-library-sentence') return [{ id: ACTION.SENTENCE_GUIDED_LIBRARY }, { id: ACTION.SENTENCE_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-science-reason') return [{ id: ACTION.REASON_GUIDED_SCIENCE }, { id: ACTION.REASON_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-science-sentence') return [{ id: ACTION.SENTENCE_GUIDED_SCIENCE }, { id: ACTION.SENTENCE_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-sport-reason') return [{ id: ACTION.REASON_GUIDED_SPORT }, { id: ACTION.REASON_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-sport-sentence') return [{ id: ACTION.SENTENCE_GUIDED_SPORT }, { id: ACTION.SENTENCE_GUIDED_MISSED }];
+    if (state.stage === 'school-activity-guided-complete') return [{ id: ACTION.START_SCHOOL_ACTIVITY_TRANSFER }];
+    if (state.stage === 'school-activity-transfer-ready') return [{ id: ACTION.INSPECT_TRANSFER_ACTIVITY_BOARD }];
+    if (state.stage === 'school-activity-transfer-choose') return [{ id: ACTION.CHOOSE_TRANSFER_ART }, { id: ACTION.CHOOSE_TRANSFER_GARDEN }, { id: ACTION.CHOOSE_TRANSFER_MUSIC }];
+    if (state.stage === 'school-activity-transfer-art-reason') return [{ id: ACTION.REASON_TRANSFER_ART }, { id: ACTION.REASON_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-art-sentence') return [{ id: ACTION.SENTENCE_TRANSFER_ART }, { id: ACTION.SENTENCE_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-garden-reason') return [{ id: ACTION.REASON_TRANSFER_GARDEN }, { id: ACTION.REASON_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-garden-sentence') return [{ id: ACTION.SENTENCE_TRANSFER_GARDEN }, { id: ACTION.SENTENCE_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-music-reason') return [{ id: ACTION.REASON_TRANSFER_MUSIC }, { id: ACTION.REASON_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-music-sentence') return [{ id: ACTION.SENTENCE_TRANSFER_MUSIC }, { id: ACTION.SENTENCE_TRANSFER_MISSED }];
+    if (state.stage === 'school-activity-transfer-complete') return [{ id: ACTION.START_SCHOOL_RULES }];
+    if (state.stage === 'school-rules-ready') return [{ id: ACTION.INSPECT_SCHOOL_RULES }];
+    if (state.stage === 'school-rules-guided-listen') return [{ id: ACTION.GUIDED_RULE_LISTEN }, { id: ACTION.GUIDED_RULE_SHOUT }];
+    if (state.stage === 'school-rules-guided-walk') return [{ id: ACTION.GUIDED_RULE_WALK }, { id: ACTION.GUIDED_RULE_RUN }];
+    if (state.stage === 'school-rules-guided-complete') return [{ id: ACTION.START_SCHOOL_RULES_TRANSFER }];
+    if (state.stage === 'school-rules-transfer-ready') return [{ id: ACTION.INSPECT_SCHOOL_RULES_TRANSFER }];
+    if (state.stage === 'school-rules-transfer-lab') return [{ id: ACTION.TRANSFER_RULE_GOGGLES }, { id: ACTION.TRANSFER_RULE_TOUCH }];
+    if (state.stage === 'school-rules-transfer-queue') return [{ id: ACTION.TRANSFER_RULE_WAIT }, { id: ACTION.TRANSFER_RULE_PUSH }];
+    if (state.stage === 'school-rules-transfer-complete') return [{ id: ACTION.START_SCHOOL_DUTY }];
+    if (state.stage === 'school-duty-ready') return [{ id: ACTION.INSPECT_SCHOOL_DUTY }];
+    if (state.stage === 'school-duty-guided-library') return [{ id: ACTION.GUIDED_LIBRARY_RETURN }, { id: ACTION.GUIDED_LIBRARY_MISS }];
+    if (state.stage === 'school-duty-guided-classroom') return [{ id: ACTION.GUIDED_CLASSROOM_HANDOUT }, { id: ACTION.GUIDED_CLASSROOM_MISS }];
+    if (state.stage === 'school-duty-guided-complete') return [{ id: ACTION.START_SCHOOL_DUTY_TRANSFER }];
+    if (state.stage === 'school-duty-transfer-ready') return [{ id: ACTION.INSPECT_SCHOOL_DUTY_TRANSFER }];
+    if (state.stage === 'school-duty-transfer-event') return [{ id: ACTION.TRANSFER_EVENT_CARDS }, { id: ACTION.TRANSFER_EVENT_MISS }];
+    if (state.stage === 'school-duty-transfer-sentence') return [{ id: ACTION.TRANSFER_EVENT_SENTENCE }, { id: ACTION.TRANSFER_EVENT_SENTENCE_MISS }];
+    if (state.stage === 'school-duty-transfer-complete') return [{ id: ACTION.START_CLASSROOM_DESCRIPTION }];
+    if (state.stage === 'school-classroom-ready') return [{ id: ACTION.INSPECT_CLASSROOM_DESCRIPTION }];
+    if (state.stage.startsWith('school-classroom-hunt-')) return [{ id: ACTION.FIND_CLASSROOM_BOARD }, { id: ACTION.FIND_CLASSROOM_WINDOW }, { id: ACTION.FIND_CLASSROOM_BOOKCASE }, { id: ACTION.FIND_CLASSROOM_DESK }];
+    if (state.stage === 'school-classroom-guided-complete') return [{ id: ACTION.START_CLASSROOM_DESCRIPTION_TRANSFER }];
+    if (state.stage === 'school-classroom-transfer-ready') return [{ id: ACTION.INSPECT_CLASSROOM_LAYOUT }];
+    if (state.stage === 'school-classroom-transfer-clock') return [{ id: ACTION.PLACE_LAYOUT_CLOCK }, { id: ACTION.PLACE_LAYOUT_CLOCK_MISS }];
+    if (state.stage === 'school-classroom-transfer-shelves') return [{ id: ACTION.PLACE_LAYOUT_SHELVES }, { id: ACTION.PLACE_LAYOUT_SHELVES_MISS }];
+    if (state.stage === 'school-classroom-transfer-desks') return [{ id: ACTION.PLACE_LAYOUT_DESKS }, { id: ACTION.PLACE_LAYOUT_DESKS_MISS }];
+    if (state.stage === 'school-classroom-transfer-description') return [{ id: ACTION.ORDER_CLASSROOM_DESCRIPTION }, { id: ACTION.ORDER_CLASSROOM_DESCRIPTION_MISS }];
+    if (state.stage === 'school-classroom-transfer-complete') return [{ id: ACTION.START_GROUP_WORK }];
+    if (state.stage === 'school-groups-ready') return [{ id: ACTION.INSPECT_GROUP_WORK }];
+    if (state.stage === 'school-groups-guided-ready') return [{ id: ACTION.PAIR_STUDENT_1 }];
+    if (/^school-groups-guided-pairs-[1-4]$/.test(state.stage)) return [ACTION.PAIR_STUDENT_1, ACTION.PAIR_STUDENT_2, ACTION.PAIR_STUDENT_3, ACTION.PAIR_STUDENT_4].map((id) => ({ id }));
+    if (state.stage === 'school-groups-guided-pairs-complete') return [{ id: ACTION.CONTINUE_GROUP_BUILD }];
+    if (state.stage === 'school-groups-guided-group-ready') return [{ id: ACTION.GROUP_STUDENT_1 }];
+    if (/^school-groups-guided-group-[1-4]$/.test(state.stage)) return [ACTION.GROUP_STUDENT_1, ACTION.GROUP_STUDENT_2, ACTION.GROUP_STUDENT_3, ACTION.GROUP_STUDENT_4].map((id) => ({ id }));
+    if (state.stage === 'school-groups-guided-preference') return [ACTION.PAIRS_SHARE_REASON, ACTION.PAIRS_GROUP_REASON_MISS, ACTION.GROUP_SPLIT_REASON_MISS, ACTION.GROUP_SHARE_REASON].map((id) => ({ id }));
+    if (state.stage === 'school-groups-guided-complete') return [{ id: ACTION.START_GROUP_TRANSFER }];
+    if (state.stage === 'school-groups-transfer-ready') return [{ id: ACTION.INSPECT_GROUP_TRANSFER }];
+    if (state.stage === 'school-groups-transfer-choice') return [{ id: ACTION.TRANSFER_CHOOSE_PAIRS }, { id: ACTION.TRANSFER_CHOOSE_GROUP }];
+    if (/^school-groups-transfer-pairs-[1-4]$/.test(state.stage)) return [ACTION.TRANSFER_PAIR_1, ACTION.TRANSFER_PAIR_2, ACTION.TRANSFER_PAIR_3, ACTION.TRANSFER_PAIR_4].map((id) => ({ id }));
+    if (/^school-groups-transfer-group-[1-4]$/.test(state.stage)) return [ACTION.TRANSFER_GROUP_1, ACTION.TRANSFER_GROUP_2, ACTION.TRANSFER_GROUP_3, ACTION.TRANSFER_GROUP_4].map((id) => ({ id }));
+    if (state.stage === 'school-groups-transfer-pair-reason') return [{ id: ACTION.TRANSFER_PAIR_REASON }, { id: ACTION.TRANSFER_PAIR_REASON_MISS }];
+    if (state.stage === 'school-groups-transfer-group-reason') return [{ id: ACTION.TRANSFER_GROUP_REASON }, { id: ACTION.TRANSFER_GROUP_REASON_MISS }];
+    if (state.stage === 'school-groups-transfer-complete') return [{ id: ACTION.START_PERMISSION_PRACTICE }];
+    if (state.stage === 'school-permission-ready') return [{ id: ACTION.INSPECT_PERMISSION_COUNTER }];
+    if (state.stage === 'school-permission-guided-build-1') return [ACTION.PERMISSION_GUIDED_MAY,ACTION.PERMISSION_GUIDED_CAN,ACTION.PERMISSION_GUIDED_WANT].map((id) => ({ id }));
+    if (state.stage === 'school-permission-guided-build-2') return [ACTION.PERMISSION_GUIDED_BORROW,ACTION.PERMISSION_GUIDED_OPEN,ACTION.PERMISSION_GUIDED_TAKE].map((id) => ({ id }));
+    if (state.stage === 'school-permission-guided-build-3') return [ACTION.PERMISSION_GUIDED_RULER,ACTION.PERMISSION_GUIDED_WINDOW,ACTION.PERMISSION_GUIDED_BOOK].map((id) => ({ id }));
+    if (state.stage === 'school-permission-guided-build-4') return [ACTION.PERMISSION_GUIDED_PLEASE,ACTION.PERMISSION_GUIDED_NOW,ACTION.PERMISSION_GUIDED_NO].map((id) => ({ id }));
+    if (state.stage === 'school-permission-guided-response') return [{ id: ACTION.PERMISSION_GUIDED_RESPONSE }, { id: ACTION.PERMISSION_GUIDED_RESPONSE_MISS }];
+    if (state.stage === 'school-permission-guided-complete') return [{ id: ACTION.START_PERMISSION_TRANSFER }];
+    if (state.stage === 'school-permission-transfer-ready') return [{ id: ACTION.INSPECT_PERMISSION_TRANSFER }];
+    if (state.stage === 'school-permission-transfer-build-1') return [ACTION.PERMISSION_TRANSFER_MAY,ACTION.PERMISSION_TRANSFER_CAN,ACTION.PERMISSION_TRANSFER_WANT].map((id) => ({ id }));
+    if (state.stage === 'school-permission-transfer-build-2') return [ACTION.PERMISSION_TRANSFER_OPEN,ACTION.PERMISSION_TRANSFER_BORROW,ACTION.PERMISSION_TRANSFER_TAKE].map((id) => ({ id }));
+    if (state.stage === 'school-permission-transfer-build-3') return [ACTION.PERMISSION_TRANSFER_WINDOW,ACTION.PERMISSION_TRANSFER_RULER,ACTION.PERMISSION_TRANSFER_BOOK].map((id) => ({ id }));
+    if (state.stage === 'school-permission-transfer-build-4') return [ACTION.PERMISSION_TRANSFER_PLEASE,ACTION.PERMISSION_TRANSFER_NOW,ACTION.PERMISSION_TRANSFER_NO].map((id) => ({ id }));
+    if (state.stage === 'school-permission-transfer-response') return [{ id: ACTION.PERMISSION_TRANSFER_RESPONSE }, { id: ACTION.PERMISSION_TRANSFER_RESPONSE_MISS }];
+    if (state.stage === 'school-permission-transfer-complete') return [{ id: ACTION.START_LISTENING_ROUTINE }];
+    if (state.stage === 'school-listening-transfer-complete') return [{ id: ACTION.START_L148_PROHIBITION }];
+    if (state.stage === 'school-listening-ready') return [{ id: ACTION.INSPECT_LISTENING_STORYBOARD }];
+    if (state.stage === 'school-listening-guided-1') return [{ id: ACTION.GUIDED_LISTEN_ACTION }, { id: ACTION.GUIDED_INTERRUPT_MISS }];
+    if (state.stage === 'school-listening-guided-2') return [{ id: ACTION.GUIDED_WAIT_ACTION }, { id: ACTION.GUIDED_SHOUT_MISS }];
+    if (state.stage === 'school-listening-guided-3') return [{ id: ACTION.GUIDED_SPEAK_ACTION }, { id: ACTION.GUIDED_WALK_MISS }];
+    if (state.stage === 'school-listening-guided-complete') return [{ id: ACTION.START_LISTENING_TRANSFER }];
+    if (state.stage === 'school-listening-transfer-ready') return [{ id: ACTION.INSPECT_LISTENING_TRANSFER }];
+    if (state.stage === 'school-listening-transfer-1') return [{ id: ACTION.TRANSFER_LISTEN_ACTION }, { id: ACTION.TRANSFER_START_EARLY_MISS }];
+    if (state.stage === 'school-listening-transfer-2') return [{ id: ACTION.TRANSFER_HAND_ACTION }, { id: ACTION.TRANSFER_CALL_MISS }];
+    if (state.stage === 'school-listening-transfer-3') return [{ id: ACTION.TRANSFER_FOLLOW_ACTION }, { id: ACTION.TRANSFER_RANDOM_MISS }];
+    if (state.stage === 'school-listening-transfer-complete') return [];
+    if (state.stage === 'school-prohibition-ready') return [{ id: ACTION.INSPECT_L148_PROHIBITION_STORYBOARD }];
+    if (state.stage === 'school-prohibition-guided-1') return [{ id: ACTION.L148_GUIDED_SHOUT }, { id: ACTION.L148_GUIDED_LISTEN_MISS }];
+    if (state.stage === 'school-prohibition-guided-2') return [{ id: ACTION.L148_GUIDED_MUSTNT }, { id: ACTION.L148_GUIDED_MUST_MISS }];
+    if (state.stage === 'school-prohibition-guided-3') return [{ id: ACTION.L148_GUIDED_DURING }, { id: ACTION.L148_GUIDED_AFTER_MISS }];
+    if (state.stage === 'school-prohibition-guided-complete') return [{ id: ACTION.START_L148_TRANSFER }];
+    if (state.stage === 'school-prohibition-transfer-ready') return [{ id: ACTION.INSPECT_L148_TRANSFER }];
+    if (state.stage === 'school-prohibition-transfer-1') return [{ id: ACTION.L148_TRANSFER_WALK }, { id: ACTION.L148_TRANSFER_WAIT_MISS }];
+    if (state.stage === 'school-prohibition-transfer-2') return [{ id: ACTION.L148_TRANSFER_MUSTNT }, { id: ACTION.L148_TRANSFER_MUST_MISS }];
+    if (state.stage === 'school-prohibition-transfer-3') return [{ id: ACTION.L148_TRANSFER_DEMO }, { id: ACTION.L148_TRANSFER_AFTER_MISS }];
+    if (state.stage === 'school-prohibition-transfer-complete') return [{ id: ACTION.START_L149_ROUTE }];
+    if (state.stage === 'school-route-ready') return [{ id: ACTION.INSPECT_L149_ROUTE }];
+    if (state.stage === 'school-route-guided-start') return [{ id: ACTION.L149_ROUTE_START }, { id: ACTION.L149_ROUTE_START_MISS }];
+    if (state.stage === 'school-route-guided-path') return [{ id: ACTION.L149_ROUTE_HALL }, { id: ACTION.L149_ROUTE_COURTYARD_MISS }];
+    if (state.stage === 'school-route-guided-revise') return [{ id: ACTION.L149_ROUTE_REVISE }, { id: ACTION.L149_ROUTE_KEEP_MISS }];
+    if (state.stage === 'school-route-guided-complete') return [{ id: ACTION.START_L149_TRANSFER }];
+    if (state.stage === 'school-route-transfer-ready') return [{ id: ACTION.INSPECT_L149_TRANSFER }];
+    if (state.stage === 'school-route-transfer-start') return [{ id: ACTION.L149_TRANSFER_GATE }, { id: ACTION.L149_TRANSFER_LIBRARY_MISS }];
+    if (state.stage === 'school-route-transfer-path') return [{ id: ACTION.L149_TRANSFER_GARDEN }, { id: ACTION.L149_TRANSFER_HALL_MISS }];
+    if (state.stage === 'school-route-transfer-complete') return [{ id: ACTION.START_L150_TEAM }];
+    if (state.stage === 'school-team-ready') return [{ id: ACTION.INSPECT_L150_TEAM }];
+    if (state.stage === 'school-team-guided-gate') return [ACTION.L150_GUIDED_GATE_GUIDE,ACTION.L150_GUIDED_GATE_HELPER,ACTION.L150_GUIDED_GATE_LEADER].map((id) => ({ id }));
+    if (state.stage === 'school-team-guided-desk') return [ACTION.L150_GUIDED_DESK_HELPER,ACTION.L150_GUIDED_DESK_GUIDE,ACTION.L150_GUIDED_DESK_LEADER].map((id) => ({ id }));
+    if (state.stage === 'school-team-guided-hall') return [ACTION.L150_GUIDED_HALL_LEADER,ACTION.L150_GUIDED_HALL_HELPER,ACTION.L150_GUIDED_HALL_GUIDE].map((id) => ({ id }));
+    if (state.stage === 'school-team-guided-complete') return [{ id: ACTION.START_L150_TRANSFER }];
+    if (state.stage === 'school-team-transfer-ready') return [{ id: ACTION.INSPECT_L150_TRANSFER }];
+    if (state.stage === 'school-team-transfer-library') return [ACTION.L150_TRANSFER_LIBRARY_HELPER,ACTION.L150_TRANSFER_LIBRARY_GUIDE,ACTION.L150_TRANSFER_LIBRARY_LEADER].map((id) => ({ id }));
+    if (state.stage === 'school-team-transfer-welcome') return [ACTION.L150_TRANSFER_WELCOME_GUIDE,ACTION.L150_TRANSFER_WELCOME_HELPER,ACTION.L150_TRANSFER_WELCOME_LEADER].map((id) => ({ id }));
+    if (state.stage === 'school-team-transfer-schedule') return [ACTION.L150_TRANSFER_SCHEDULE_LEADER,ACTION.L150_TRANSFER_SCHEDULE_HELPER,ACTION.L150_TRANSFER_SCHEDULE_GUIDE].map((id) => ({ id }));
+    if (state.stage === 'school-team-transfer-complete') return [{ id: ACTION.START_L157_ROUTINE }];
+    if (state.stage === 'school-routine-ready') return [{ id: ACTION.INSPECT_L157_ROUTINE }];
+    if (state.stage === 'school-routine-guided-habit') return [{ id: ACTION.L157_GUIDED_HABIT }, { id: ACTION.L157_GUIDED_HABIT_MISS }];
+    if (state.stage === 'school-routine-guided-now') return [{ id: ACTION.L157_GUIDED_NOW }, { id: ACTION.L157_GUIDED_NOW_MISS }];
+    if (state.stage === 'school-routine-guided-complete') return [{ id: ACTION.START_L157_TRANSFER }];
+    if (state.stage === 'school-routine-transfer-ready') return [{ id: ACTION.INSPECT_L157_TRANSFER }];
+    if (state.stage === 'school-routine-transfer-habit') return [{ id: ACTION.L157_TRANSFER_HABIT }, { id: ACTION.L157_TRANSFER_HABIT_MISS }];
+    if (state.stage === 'school-routine-transfer-now') return [{ id: ACTION.L157_TRANSFER_NOW }, { id: ACTION.L157_TRANSFER_NOW_MISS }];
+    if (state.stage === 'school-routine-transfer-complete') return [{ id: ACTION.START_L158_FREQUENCY }];
+    if (state.stage === 'school-frequency-ready') return [{ id: ACTION.INSPECT_L158_SCHEDULE }];
+    if (state.stage === 'school-frequency-guided-ready') return [{ id: ACTION.L158_GUIDED_MON }];
+    if (state.stage === 'school-frequency-guided-mon') return [ACTION.L158_GUIDED_WED, ACTION.L158_GUIDED_COUNT_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-frequency-guided-wed') return [ACTION.L158_GUIDED_FRI, ACTION.L158_GUIDED_COUNT_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-frequency-guided-fri') return [{ id: ACTION.L158_GUIDED_THREE }, { id: ACTION.L158_GUIDED_ONCE_MISS }];
+    if (state.stage === 'school-frequency-guided-marker') return [{ id: ACTION.L158_GUIDED_HOW_OFTEN }, { id: ACTION.L158_GUIDED_WHERE_MISS }];
+    if (state.stage === 'school-frequency-guided-question') return [{ id: ACTION.START_L158_TRANSFER }];
+    if (state.stage === 'school-frequency-guided-complete') return [{ id: ACTION.START_L158_TRANSFER }];
+    if (state.stage === 'school-frequency-transfer-ready') return [{ id: ACTION.INSPECT_L158_TRANSFER }];
+    if (state.stage === 'school-frequency-transfer-tue') return [{ id: ACTION.L158_TRANSFER_TUE }];
+    if (state.stage === 'school-frequency-transfer-thu') return [ACTION.L158_TRANSFER_THU, ACTION.L158_TRANSFER_COUNT_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-frequency-transfer-marker') return [{ id: ACTION.L158_TRANSFER_TWICE }, { id: ACTION.L158_TRANSFER_DAILY_MISS }];
+    if (state.stage === 'school-frequency-transfer-question') return [{ id: ACTION.L158_TRANSFER_HOW_OFTEN }, { id: ACTION.L158_TRANSFER_WHERE_MISS }];
+    if (state.stage === 'school-frequency-transfer-complete') return [{ id: ACTION.START_L159_OWNERSHIP }];
+    if (state.stage === 'school-ownership-ready') return [{ id: ACTION.INSPECT_L159_TABLE }];
+    if (state.stage === 'school-ownership-guided-item') return [{ id: ACTION.L159_GUIDED_ITEM }];
+    if (state.stage === 'school-ownership-guided-owner') return [ACTION.L159_GUIDED_MINA, ACTION.L159_GUIDED_EGE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-guided-possessive') return [ACTION.L159_GUIDED_HER, ACTION.L159_GUIDED_HIS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-guided-complete') return [{ id: ACTION.START_L159_TRANSFER }];
+    if (state.stage === 'school-ownership-transfer-ready') return [{ id: ACTION.INSPECT_L159_TRANSFER }];
+    if (state.stage === 'school-ownership-transfer-case-owner') return [ACTION.L159_TRANSFER_CASE_SARE, ACTION.L159_TRANSFER_CASE_OMAR_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-transfer-case-possessive') return [ACTION.L159_TRANSFER_CASE_HER, ACTION.L159_TRANSFER_CASE_HIS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-transfer-card-owner') return [ACTION.L159_TRANSFER_CARD_OMAR, ACTION.L159_TRANSFER_CARD_SARE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-transfer-card-possessive') return [ACTION.L159_TRANSFER_CARD_HIS, ACTION.L159_TRANSFER_CARD_HER_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-ownership-transfer-complete') return [{ id: ACTION.START_L160_ADVERBS }];
+    if (state.stage === 'school-adverb-ready') return [{ id: ACTION.INSPECT_L160_MODEL }];
+    if (state.stage === 'school-adverb-guided-order') return [ACTION.L160_GUIDED_FIRST, ACTION.L160_GUIDED_FIRST_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-adverb-guided-verb') return [ACTION.L160_GUIDED_PACK, ACTION.L160_GUIDED_PACK_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-adverb-guided-complete') return [{ id: ACTION.START_L160_TRANSFER }];
+    if (state.stage === 'school-adverb-transfer-ready') return [{ id: ACTION.INSPECT_L160_TRANSFER }];
+    if (state.stage === 'school-adverb-transfer-order') return [ACTION.L160_TRANSFER_NORMALLY, ACTION.L160_TRANSFER_NORMALLY_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-adverb-transfer-verb') return [ACTION.L160_TRANSFER_CHECK, ACTION.L160_TRANSFER_CHECK_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-adverb-transfer-complete') return [];
+    if (state.stage === 'school-tags-ready') return [{ id: ACTION.INSPECT_L161_TIMELINE }];
+    if (state.stage === 'school-tags-guided-habit') return [{ id: ACTION.L161_GUIDED_HABIT }, { id: ACTION.L161_GUIDED_NOW }];
+    if (state.stage === 'school-tags-guided-habit-tag') return [{ id: ACTION.L161_GUIDED_HABIT_TAG }, { id: ACTION.L161_GUIDED_NOW_TAG }];
+    if (state.stage === 'school-tags-guided-now') return [{ id: ACTION.L161_GUIDED_NOW }, { id: ACTION.L161_GUIDED_HABIT }];
+    if (state.stage === 'school-tags-guided-now-tag') return [{ id: ACTION.L161_GUIDED_NOW_TAG }, { id: ACTION.L161_GUIDED_HABIT_TAG }];
+    if (state.stage === 'school-tags-guided-complete') return [{ id: ACTION.START_L161_TRANSFER }];
+    if (state.stage === 'school-tags-transfer-ready') return [{ id: ACTION.INSPECT_L161_TRANSFER }];
+    if (state.stage === 'school-tags-transfer-habit') return [{ id: ACTION.L161_TRANSFER_HABIT }, { id: ACTION.L161_TRANSFER_NOW }];
+    if (state.stage === 'school-tags-transfer-habit-tag') return [{ id: ACTION.L161_TRANSFER_HABIT_TAG }, { id: ACTION.L161_TRANSFER_NOW_TAG }];
+    if (state.stage === 'school-tags-transfer-now') return [{ id: ACTION.L161_TRANSFER_NOW }, { id: ACTION.L161_TRANSFER_HABIT }];
+    if (state.stage === 'school-tags-transfer-now-tag') return [{ id: ACTION.L161_TRANSFER_NOW_TAG }, { id: ACTION.L161_TRANSFER_HABIT_TAG }];
+    if (state.stage === 'school-tags-transfer-complete') return [];
+    if (state.stage === 'school-inventory-ready') return [{ id: ACTION.INSPECT_L162_SHELF }];
+    if (state.stage === 'school-inventory-guided-hundreds') return [ACTION.L162_GUIDED_HUNDREDS, ACTION.L162_GUIDED_HUNDREDS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-guided-tens') return [ACTION.L162_GUIDED_TENS, ACTION.L162_GUIDED_TENS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-guided-ones') return [ACTION.L162_GUIDED_ONES, ACTION.L162_GUIDED_ONES_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-guided-label') return [ACTION.L162_GUIDED_LABEL, ACTION.L162_GUIDED_LABEL_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-guided-complete') return [{ id: ACTION.START_L162_TRANSFER }];
+    if (state.stage === 'school-inventory-transfer-ready') return [{ id: ACTION.INSPECT_L162_TRANSFER }];
+    if (state.stage === 'school-inventory-transfer-hundreds') return [ACTION.L162_TRANSFER_HUNDREDS, ACTION.L162_TRANSFER_HUNDREDS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-transfer-tens') return [ACTION.L162_TRANSFER_TENS, ACTION.L162_TRANSFER_TENS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-transfer-ones') return [ACTION.L162_TRANSFER_ONES, ACTION.L162_TRANSFER_ONES_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-transfer-label') return [ACTION.L162_TRANSFER_LABEL, ACTION.L162_TRANSFER_LABEL_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-inventory-transfer-complete') return [];
+    if (state.stage === 'school-quiet-ready') return [{ id: ACTION.INSPECT_L163_CARD }];
+    if (state.stage === 'school-quiet-guided-read') return [ACTION.L163_GUIDED_FIND, ACTION.L163_GUIDED_FIND_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-quiet-guided-place') return [ACTION.L163_GUIDED_PLACE, ACTION.L163_GUIDED_PLACE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-quiet-guided-complete') return [{ id: ACTION.START_L163_TRANSFER }];
+    if (state.stage === 'school-quiet-transfer-ready') return [{ id: ACTION.INSPECT_L163_TRANSFER }];
+    if (state.stage === 'school-quiet-transfer-read') return [ACTION.L163_TRANSFER_FIND, ACTION.L163_TRANSFER_FIND_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-quiet-transfer-place') return [ACTION.L163_TRANSFER_PLACE, ACTION.L163_TRANSFER_PLACE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-schedule-ready') return [{ id: ACTION.INSPECT_L166_NOTICES }];
+    if (state.stage === 'school-schedule-guided-read') return [ACTION.L166_SELECT_SETUP, ACTION.L166_SELECT_SETUP_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-schedule-guided-setup') return [ACTION.L166_PLACE_SETUP, ACTION.L166_PLACE_SETUP_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-schedule-guided-rehearsal') return [ACTION.L166_PLACE_REHEARSAL, ACTION.L166_PLACE_REHEARSAL_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-schedule-guided-complete') return [{ id: ACTION.START_L166_TRANSFER }];
+    if (state.stage === 'school-schedule-transfer-ready') return [{ id: ACTION.INSPECT_L166_TRANSFER }];
+    if (state.stage === 'school-schedule-transfer-read') return [ACTION.L166_TRANSFER_PREP, ACTION.L166_TRANSFER_PREP_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-schedule-transfer-justify') return [ACTION.L166_TRANSFER_REASON, ACTION.L166_TRANSFER_REASON_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-ready') return [{ id: ACTION.INSPECT_L165_DESK }];
+    if (state.stage === 'school-study-guided-read') return [ACTION.L165_BOOKS, ACTION.L165_BOOKS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-guided-books') return [ACTION.L165_PENCILS, ACTION.L165_PENCILS_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-guided-pencils') return [ACTION.L165_NOTE, ACTION.L165_NOTE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-guided-complete') return [{ id: ACTION.START_L165_TRANSFER }];
+    if (state.stage === 'school-study-transfer-ready') return [{ id: ACTION.INSPECT_L165_TRANSFER }];
+    if (state.stage === 'school-study-transfer-read') return [ACTION.L165_TRANSFER_MAP, ACTION.L165_TRANSFER_MAP_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-transfer-map') return [ACTION.L165_TRANSFER_SUPPLIES, ACTION.L165_TRANSFER_SUPPLIES_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-transfer-supplies') return [ACTION.L165_TRANSFER_NOTE, ACTION.L165_TRANSFER_NOTE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-study-transfer-complete') return [];
+    if (state.stage === 'school-notice-ready') return [{ id: ACTION.INSPECT_L171_NOTICE }];
+    if (state.stage === 'school-notice-guided-read') return [ACTION.L171_WHERE, ACTION.L171_WHAT_MISS, ACTION.L171_WHEN_MISS, ACTION.L171_WHO_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-notice-guided-question') return [{ id: ACTION.L171_FETCH_MAP }, { id: ACTION.L171_FETCH_HALL_MISS }];
+    if (state.stage === 'school-notice-guided-evidence') return [{ id: ACTION.L171_PLACE_MAP }, { id: ACTION.L171_PLACE_BANNER_MISS }];
+    if (state.stage === 'school-notice-guided-complete') return [{ id: ACTION.START_L171_TRANSFER }];
+    if (state.stage === 'school-notice-transfer-ready') return [{ id: ACTION.INSPECT_L171_TRANSFER }];
+    if (state.stage === 'school-notice-transfer-read') return [ACTION.L171_TRANSFER_WHAT, ACTION.L171_TRANSFER_WHERE_MISS, ACTION.L171_TRANSFER_WHEN_MISS, ACTION.L171_TRANSFER_WHO_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-notice-transfer-question') return [{ id: ACTION.L171_TRANSFER_BANNER }, { id: ACTION.L171_TRANSFER_MAP_MISS }];
+    if (state.stage === 'school-notice-transfer-evidence') return [{ id: ACTION.L171_TRANSFER_PLACE_BANNER }, { id: ACTION.L171_TRANSFER_PLACE_MAP_MISS }];
+    if (state.stage === 'school-notice-transfer-complete') return [];
+    if (state.stage === 'school-game-design-ready') return [{ id: ACTION.INSPECT_L173_GAME }];
+    if (state.stage === 'school-game-design-guided-read') return [{ id: ACTION.L173_FIRST }, { id: ACTION.L173_FIRST_MISS }];
+    if (state.stage === 'school-game-design-guided-second') return [{ id: ACTION.L173_SECOND }, { id: ACTION.L173_SECOND_MISS }];
+    if (state.stage === 'school-game-design-guided-third') return [{ id: ACTION.L173_THIRD }, { id: ACTION.L173_THIRD_MISS }];
+    if (state.stage === 'school-game-design-guided-rule') return [{ id: ACTION.L173_RULE }, { id: ACTION.L173_RULE_MISS }];
+    if (state.stage === 'school-game-design-guided-test') return [{ id: ACTION.L173_TEST }, { id: ACTION.L173_TEST_MISS }];
+    if (state.stage === 'school-game-design-guided-complete') return [{ id: ACTION.START_L173_TRANSFER }];
+    if (state.stage === 'school-game-design-transfer-ready') return [{ id: ACTION.INSPECT_L173_TRANSFER }];
+    if (state.stage === 'school-game-design-transfer-read') return [{ id: ACTION.L173_TRANSFER_FIRST }, { id: ACTION.L173_TRANSFER_FIRST_MISS }];
+    if (state.stage === 'school-game-design-transfer-second') return [{ id: ACTION.L173_TRANSFER_SECOND }, { id: ACTION.L173_TRANSFER_SECOND_MISS }];
+    if (state.stage === 'school-game-design-transfer-third') return [{ id: ACTION.L173_TRANSFER_THIRD }, { id: ACTION.L173_TRANSFER_THIRD_MISS }];
+    if (state.stage === 'school-game-design-transfer-rule') return [{ id: ACTION.L173_TRANSFER_RULE }, { id: ACTION.L173_TRANSFER_RULE_MISS }];
+    if (state.stage === 'school-game-design-transfer-test') return [{ id: ACTION.L173_TRANSFER_TEST }, { id: ACTION.L173_TRANSFER_TEST_MISS }];
+    if (state.stage === 'school-game-design-transfer-complete') return [];
+    if (state.stage === 'school-courier-guided-request') return [{ id: ACTION.L174_GUIDED_PLAY_REQUEST }];
+    if (state.stage === 'school-courier-guided-request-playing') return [];
+    if (state.stage === 'school-courier-guided-pickup') return [{ id: ACTION.L174_GUIDED_PICKUP }, { id: ACTION.L174_GUIDED_PICKUP_MISS }];
+    if (state.stage === 'school-courier-guided-deliver') return [{ id: ACTION.L174_GUIDED_DELIVER }, { id: ACTION.L174_GUIDED_DELIVER_MISS }];
+    if (state.stage === 'school-courier-guided-complete') return [{ id: ACTION.START_L174_TRANSFER }];
+    if (state.stage === 'school-courier-transfer-request') return [{ id: ACTION.L174_TRANSFER_PLAY_REQUEST }];
+    if (state.stage === 'school-courier-transfer-request-playing') return [];
+    if (state.stage === 'school-courier-transfer-pickup') return [{ id: ACTION.L174_TRANSFER_PICKUP }, { id: ACTION.L174_TRANSFER_PICKUP_MISS }];
+    if (state.stage === 'school-courier-transfer-deliver') return [{ id: ACTION.L174_TRANSFER_DELIVER }, { id: ACTION.L174_TRANSFER_DELIVER_MISS }];
+    if (state.stage === 'school-courier-transfer-complete') return [];
+    if (state.stage === 'school-quiet-transfer-complete') return [];
     return [];
+  },
+  actions(state) {
+    // Game-Anything's single, non-visible idle action means "let time pass".
+    // The kernel advances its deterministic turn counter when this no-op is stepped.
+    return [...this.activeActions(state), { id: 'wait', type: 'wait', idle: true, input: { kind: 'time', everyMs: 10000 } }];
   },
   apply(state, { id }) {
     switch (id) {
@@ -1106,12 +1833,24 @@ export const rules = Object.freeze({
       case ACTION.VISITOR_GUIDE_EVIDENCE: state.stage = 'visitor-guide-complete'; break;
       case ACTION.START_PERMISSION_REQUEST: state.stage = 'permission-request-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
       case ACTION.PLAY_PERMISSION_REQUEST: state.stage = 'permission-request-playing'; state.announcementPlayed = true; break;
-      case ACTION.PERMISSION_REQUEST_HEARD: if (state.stage === 'permission-request-playing') { state.announcementHeard = true; state.stage = 'permission-request-choose'; } break;
-      case ACTION.PERMISSION_REQUEST_CHOICE: state.stage = 'permission-request-complete'; break;
-      case 'permission-request-i-work-in-pairs': case 'permission-request-can-we-eat-lunch': state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.PERMISSION_REQUEST_HEARD: if (state.stage === 'permission-request-playing') { state.announcementHeard = true; state.stage = 'permission-request-statement-contour'; } break;
+      case ACTION.PERMISSION_STATEMENT_FALLING: state.stage = 'permission-request-question-ready'; state.announcementPlayed = false; state.announcementHeard = false; break;
+      case ACTION.PERMISSION_STATEMENT_RISING: case ACTION.PERMISSION_QUESTION_FALLING: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.PLAY_PERMISSION_QUESTION: state.stage = 'permission-request-question-playing'; state.announcementPlayed = true; state.announcementHeard = false; break;
+      case ACTION.PERMISSION_QUESTION_HEARD: if (state.stage === 'permission-request-question-playing') { state.announcementHeard = true; state.stage = 'permission-request-question-contour'; } break;
+      case ACTION.PERMISSION_QUESTION_RISING: state.stage = 'permission-request-complete'; break;
       case ACTION.START_STATEMENT_INTONATION: state.stage = 'statement-intonation-ready'; state.announcementPlayed = false; state.announcementHeard = false; state.listeningMistakes = 0; break;
       case ACTION.PLAY_STATEMENT_INTONATION: state.stage = 'statement-intonation-playing'; state.announcementPlayed = true; break;
-      case ACTION.STATEMENT_INTONATION_HEARD: if (state.stage === 'statement-intonation-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-contour'; } break;
+      case ACTION.STATEMENT_INTONATION_HEARD: if (state.stage === 'statement-intonation-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-repeat-1-ready'; } break;
+      case ACTION.STATEMENT_REPEAT_1_PLAY: state.stage = 'statement-intonation-repeat-1-playing'; state.announcementPlayed = true; state.announcementHeard = false; break;
+      case ACTION.STATEMENT_REPEAT_1_HEARD: if (state.stage === 'statement-intonation-repeat-1-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-repeat-1-heard'; } break;
+      case ACTION.STATEMENT_REPEAT_1_DONE: if (state.stage === 'statement-intonation-repeat-1-heard' && state.announcementHeard) { state.stage = 'statement-intonation-repeat-2-ready'; state.announcementPlayed = false; state.announcementHeard = false; } break;
+      case ACTION.STATEMENT_REPEAT_2_PLAY: state.stage = 'statement-intonation-repeat-2-playing'; state.announcementPlayed = true; state.announcementHeard = false; break;
+      case ACTION.STATEMENT_REPEAT_2_HEARD: if (state.stage === 'statement-intonation-repeat-2-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-repeat-2-heard'; } break;
+      case ACTION.STATEMENT_REPEAT_2_DONE: if (state.stage === 'statement-intonation-repeat-2-heard' && state.announcementHeard) { state.stage = 'statement-intonation-repeat-3-ready'; state.announcementPlayed = false; state.announcementHeard = false; } break;
+      case ACTION.STATEMENT_REPEAT_3_PLAY: state.stage = 'statement-intonation-repeat-3-playing'; state.announcementPlayed = true; state.announcementHeard = false; break;
+      case ACTION.STATEMENT_REPEAT_3_HEARD: if (state.stage === 'statement-intonation-repeat-3-playing') { state.announcementHeard = true; state.stage = 'statement-intonation-repeat-3-heard'; } break;
+      case ACTION.STATEMENT_REPEAT_3_DONE: if (state.stage === 'statement-intonation-repeat-3-heard' && state.announcementHeard) { state.stage = 'statement-intonation-contour'; state.announcementPlayed = true; state.announcementHeard = true; } break;
       case ACTION.STATEMENT_INTONATION_FALLING: state.stage = 'statement-intonation-match'; break;
       case ACTION.STATEMENT_INTONATION_MATCH: state.stage = 'statement-intonation-complete'; break;
       case 'choose-rising-question-contour': case 'match-rising-classroom-question': case 'match-permission-question': state.mistakes += 1; state.listeningMistakes += 1; break;
@@ -1122,6 +1861,8 @@ export const rules = Object.freeze({
       case ACTION.DUTY_VERB: state.stage = 'duty-sentence-purpose'; break;
       case ACTION.DUTY_PURPOSE: state.stage = 'duty-sentence-contour'; break;
       case ACTION.DUTY_CONTOUR: state.stage = 'duty-sentence-complete'; break;
+      case ACTION.START_DUTY_ORAL_PRACTICE: state.stage = 'duty-sentence-oral-ready'; break;
+      case ACTION.DUTY_ORAL_PRACTICE_DONE: state.stage = 'duty-sentence-oral-complete'; break;
       case 'duty-subject-assembly-hall': case 'duty-verb-help': case 'duty-purpose-lunch-trays': case 'duty-contour-rising-question': state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.START_READING_NOTICE: state.stage = 'reading-notice-ready'; state.listeningMistakes = 0; break;
       case ACTION.INSPECT_READING_NOTICE: state.stage = 'reading-notice-clues'; break;
@@ -1201,7 +1942,9 @@ export const rules = Object.freeze({
       case ACTION.APPLY_LEADS: state.stage = 'vocabulary-transfer-complete'; break;
       case ACTION.APPLY_SUPPORTS: state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.START_GRAMMAR_MODEL: state.stage = 'grammar-model-ready'; state.listeningMistakes = 0; break;
-      case ACTION.INSPECT_TABLES_SCENE: state.stage = 'grammar-model-form'; break;
+      case ACTION.INSPECT_TABLES_SCENE: state.stage = 'grammar-model-count-first'; break;
+      case ACTION.COUNT_FIRST_TEAM_TABLE: state.stage = 'grammar-model-count-second'; break;
+      case ACTION.COUNT_SECOND_TEAM_TABLE: state.stage = 'grammar-model-form'; break;
       case ACTION.CHOOSE_THERE_ARE: state.stage = 'grammar-model-meaning'; break;
       case ACTION.CHOOSE_THERE_IS: state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.MATCH_PLURAL_TABLES: state.stage = 'grammar-model-complete'; break;
@@ -1213,7 +1956,10 @@ export const rules = Object.freeze({
       case ACTION.MATCH_ONE_GUIDE: state.stage = 'grammar-guided-complete'; break;
       case ACTION.MATCH_TWO_GUIDES: state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.START_GRAMMAR_TRANSFER: state.stage = 'grammar-transfer-ready'; state.listeningMistakes = 0; break;
-      case ACTION.INSPECT_POSTER_COUNT: state.stage = 'grammar-transfer-there'; break;
+      case ACTION.COUNT_POSTER_1: state.stage = 'grammar-transfer-count-2'; break;
+      case ACTION.COUNT_POSTER_2: state.stage = 'grammar-transfer-count-3'; break;
+      case ACTION.COUNT_POSTER_3: state.stage = 'grammar-transfer-count-4'; break;
+      case ACTION.COUNT_POSTER_4: state.stage = 'grammar-transfer-there'; break;
       case ACTION.SENTENCE_THERE: state.stage = 'grammar-transfer-are'; break;
       case ACTION.SENTENCE_IT: state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.SENTENCE_ARE: state.stage = 'grammar-transfer-four'; break;
@@ -1314,7 +2060,8 @@ export const rules = Object.freeze({
       case ACTION.CHOOSE_DUTY_NOTE_FORMAT: state.stage = 'writing-leader-transfer-reader'; break;
       case ACTION.CHOOSE_STUDENT_READER: state.stage = 'writing-leader-transfer-duty'; break;
       case ACTION.CHOOSE_STAGE_FLAG_LINE: state.stage = 'writing-leader-transfer-detail'; break;
-      case ACTION.CHOOSE_HALL_TIME_LINE: state.stage = 'writing-leader-transfer-complete'; break;
+      case ACTION.CHOOSE_HALL_TIME_LINE: state.stage = 'writing-leader-transfer-draft'; break;
+      case ACTION.SUBMIT_LEADER_TRANSFER_DRAFT: state.stage = 'writing-leader-transfer-complete'; break;
       case ACTION.CHOOSE_PARTY_INVITATION_FORMAT:
       case ACTION.CHOOSE_VISITOR_READER:
       case ACTION.CHOOSE_LUNCH_LINE:
@@ -1344,7 +2091,8 @@ export const rules = Object.freeze({
       case ACTION.CHOOSE_ASSEMBLY_HELPER_PURPOSE: state.stage = 'writing-assembly-transfer-facts'; break;
       case ACTION.CHOOSE_HALL_FLAG_FACTS: state.stage = 'writing-assembly-transfer-reader'; break;
       case ACTION.CHOOSE_CLASS_HELPERS: state.stage = 'writing-assembly-transfer-order'; break;
-      case ACTION.CHOOSE_GREETING_BEFORE_ACTION: state.stage = 'writing-assembly-transfer-complete'; break;
+      case ACTION.CHOOSE_GREETING_BEFORE_ACTION: state.stage = 'writing-assembly-transfer-draft'; break;
+      case ACTION.SUBMIT_ASSEMBLY_TRANSFER_DRAFT: state.stage = 'writing-assembly-transfer-complete'; break;
       case ACTION.CHOOSE_LIBRARY_VISIT_PURPOSE:
       case ACTION.CHOOSE_SHELF_FACTS:
       case ACTION.CHOOSE_PUBLIC_VISITORS:
@@ -1412,7 +2160,8 @@ export const rules = Object.freeze({
       case ACTION.CHOOSE_ASSEMBLY_HELPERS_AUDIENCE: state.stage = 'speaking-expression-transfer-purpose'; break;
       case ACTION.CHOOSE_SCHOOL_ASSEMBLY_SETUP_PURPOSE_S2: state.stage = 'speaking-expression-transfer-detail'; break;
       case ACTION.CHOOSE_HALL_830_FLAG_DETAIL: state.stage = 'speaking-expression-transfer-closing'; break;
-      case ACTION.CHOOSE_CHAIR_HELPER_CLOSING: state.stage = 'speaking-expression-transfer-complete'; break;
+      case ACTION.CHOOSE_CHAIR_HELPER_CLOSING: state.stage = 'speaking-expression-transfer-draft'; break;
+      case ACTION.SUBMIT_S2_ASSEMBLY_MESSAGE_DRAFT: state.stage = 'speaking-expression-transfer-complete'; break;
       case ACTION.CHOOSE_VISITORS_ASSEMBLY_AUDIENCE:
       case ACTION.CHOOSE_LUNCH_PLAN_PURPOSE:
       case ACTION.CHOOSE_LIBRARY_10_DETAIL_TRANSFER:
@@ -1438,7 +2187,8 @@ export const rules = Object.freeze({
       case ACTION.CHOOSE_CELEBRATION_NOTE_FORM: state.stage = 'speaking-content-transfer-order'; break;
       case ACTION.CHOOSE_GREETING_EVENT_EVIDENCE_ORDER: state.stage = 'speaking-content-transfer-support'; break;
       case ACTION.CHOOSE_FLAG_ENTRANCE_SUPPORT: state.stage = 'speaking-content-transfer-closing'; break;
-      case ACTION.CHOOSE_OFFER_HELP_CLOSING: state.stage = 'speaking-content-transfer-complete'; break;
+      case ACTION.CHOOSE_OFFER_HELP_CLOSING: state.stage = 'speaking-content-transfer-draft'; break;
+      case ACTION.SUBMIT_SPEAKING_CONTENT_TRANSFER_DRAFT: state.stage = 'speaking-content-transfer-complete'; break;
       case ACTION.CHOOSE_LIBRARY_VISIT_FORM:
       case ACTION.CHOOSE_EVIDENCE_GREETING_EVENT_ORDER:
       case ACTION.CHOOSE_BOOKSHELF_SUPPORT:
@@ -1451,6 +2201,357 @@ export const rules = Object.freeze({
       case ACTION.CHOOSE_CLASS_SCHEDULE_FORM_S4:
       case ACTION.CHOOSE_UNSUPPORTED_HELPER_ORDER_S4:
       case ACTION.CHOOSE_LUNCH_CHART_EVIDENCE_S4: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_DESCRIPTION: state.stage = 'school-description-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_DESCRIPTION_PROFILE: state.stage = 'school-description-library'; break;
+      case ACTION.PLACE_LIBRARY_ON_SCHOOL_MAP: state.stage = 'school-description-garden'; break;
+      case ACTION.PLACE_GARDEN_ON_SCHOOL_MAP: state.stage = 'school-description-science'; break;
+      case ACTION.PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP: state.stage = 'school-description-order'; break;
+      case ACTION.ORDER_SCHOOL_DESCRIPTION: state.stage = 'school-description-complete'; break;
+      case ACTION.PLACE_PLAYGROUND_ON_SCHOOL_MAP:
+      case ACTION.PLACE_LUNCH_ROOM_ON_SCHOOL_MAP:
+      case ACTION.PLACE_HALL_ON_SCHOOL_MAP:
+      case ACTION.ORDER_SCHOOL_DESCRIPTION_MISSED: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_TIME: state.stage = 'school-time-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_TIMETABLE: state.stage = 'school-time-opening'; break;
+      case ACTION.CHECK_OPENING_CLOCK: state.stage = 'school-time-closing'; break;
+      case ACTION.CHECK_CLOSING_CLOCK: state.stage = 'school-time-route'; break;
+      case ACTION.ORDER_SCHOOL_DAY: state.stage = 'school-time-complete'; break;
+      case ACTION.MISS_OPENING_CLOCK:
+      case ACTION.MISS_CLOSING_CLOCK:
+      case ACTION.ORDER_SCHOOL_DAY_MISSED: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_TIME_TRANSFER: state.stage = 'school-time-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_NEW_SCHOOL_TIMETABLE: state.stage = 'school-time-transfer-opening'; break;
+      case ACTION.CHECK_TRANSFER_OPENING_CLOCK: state.stage = 'school-time-transfer-closing'; break;
+      case ACTION.CHECK_TRANSFER_CLOSING_CLOCK: state.stage = 'school-time-transfer-route'; break;
+      case ACTION.ORDER_TRANSFER_SCHOOL_DAY: state.stage = 'school-time-transfer-complete'; break;
+      case ACTION.MISS_TRANSFER_OPENING_CLOCK:
+      case ACTION.MISS_TRANSFER_CLOSING_CLOCK:
+      case ACTION.ORDER_TRANSFER_SCHOOL_DAY_MISSED: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_ACTIVITY: state.stage = 'school-activity-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_ACTIVITY_BOARD: state.stage = 'school-activity-guided-choose'; break;
+      case ACTION.START_SCHOOL_ACTIVITY_TRANSFER: state.stage = 'school-activity-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_TRANSFER_ACTIVITY_BOARD: state.stage = 'school-activity-transfer-choose'; break;
+      case ACTION.CHOOSE_GUIDED_LIBRARY: state.stage = 'school-activity-guided-library-reason'; break;
+      case ACTION.CHOOSE_GUIDED_SCIENCE: state.stage = 'school-activity-guided-science-reason'; break;
+      case ACTION.CHOOSE_GUIDED_SPORT: state.stage = 'school-activity-guided-sport-reason'; break;
+      case ACTION.REASON_GUIDED_LIBRARY: state.stage = 'school-activity-guided-library-sentence'; break;
+      case ACTION.REASON_GUIDED_SCIENCE: state.stage = 'school-activity-guided-science-sentence'; break;
+      case ACTION.REASON_GUIDED_SPORT: state.stage = 'school-activity-guided-sport-sentence'; break;
+      case ACTION.REASON_GUIDED_MISSED:
+      case ACTION.SENTENCE_GUIDED_MISSED:
+      case ACTION.REASON_TRANSFER_MISSED:
+      case ACTION.SENTENCE_TRANSFER_MISSED: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.SENTENCE_GUIDED_LIBRARY:
+      case ACTION.SENTENCE_GUIDED_SCIENCE:
+      case ACTION.SENTENCE_GUIDED_SPORT: state.stage = 'school-activity-guided-complete'; break;
+      case ACTION.CHOOSE_TRANSFER_ART: state.stage = 'school-activity-transfer-art-reason'; break;
+      case ACTION.CHOOSE_TRANSFER_GARDEN: state.stage = 'school-activity-transfer-garden-reason'; break;
+      case ACTION.CHOOSE_TRANSFER_MUSIC: state.stage = 'school-activity-transfer-music-reason'; break;
+      case ACTION.REASON_TRANSFER_ART: state.stage = 'school-activity-transfer-art-sentence'; break;
+      case ACTION.REASON_TRANSFER_GARDEN: state.stage = 'school-activity-transfer-garden-sentence'; break;
+      case ACTION.REASON_TRANSFER_MUSIC: state.stage = 'school-activity-transfer-music-sentence'; break;
+      case ACTION.SENTENCE_TRANSFER_ART:
+      case ACTION.SENTENCE_TRANSFER_GARDEN:
+      case ACTION.SENTENCE_TRANSFER_MUSIC: state.stage = 'school-activity-transfer-complete'; break;
+      case ACTION.START_SCHOOL_RULES: state.stage = 'school-rules-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_RULES: state.stage = 'school-rules-guided-listen'; break;
+      case ACTION.GUIDED_RULE_LISTEN: state.stage = 'school-rules-guided-walk'; break;
+      case ACTION.GUIDED_RULE_WALK: state.stage = 'school-rules-guided-complete'; break;
+      case ACTION.GUIDED_RULE_SHOUT:
+      case ACTION.GUIDED_RULE_RUN:
+      case ACTION.TRANSFER_RULE_TOUCH:
+      case ACTION.TRANSFER_RULE_PUSH: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_RULES_TRANSFER: state.stage = 'school-rules-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_RULES_TRANSFER: state.stage = 'school-rules-transfer-lab'; break;
+      case ACTION.TRANSFER_RULE_GOGGLES: state.stage = 'school-rules-transfer-queue'; break;
+      case ACTION.TRANSFER_RULE_WAIT: state.stage = 'school-rules-transfer-complete'; break;
+      case ACTION.START_SCHOOL_DUTY: state.stage = 'school-duty-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_DUTY: state.stage = 'school-duty-guided-library'; break;
+      case ACTION.GUIDED_LIBRARY_RETURN: state.stage = 'school-duty-guided-classroom'; break;
+      case ACTION.GUIDED_CLASSROOM_HANDOUT: state.stage = 'school-duty-guided-complete'; break;
+      case ACTION.GUIDED_LIBRARY_MISS:
+      case ACTION.GUIDED_CLASSROOM_MISS:
+      case ACTION.TRANSFER_EVENT_MISS:
+      case ACTION.TRANSFER_EVENT_SENTENCE_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_SCHOOL_DUTY_TRANSFER: state.stage = 'school-duty-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_SCHOOL_DUTY_TRANSFER: state.stage = 'school-duty-transfer-event'; break;
+      case ACTION.TRANSFER_EVENT_CARDS: state.stage = 'school-duty-transfer-sentence'; break;
+      case ACTION.TRANSFER_EVENT_SENTENCE: state.stage = 'school-duty-transfer-complete'; break;
+      case ACTION.START_CLASSROOM_DESCRIPTION: state.stage = 'school-classroom-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_CLASSROOM_DESCRIPTION: state.stage = 'school-classroom-hunt-board'; break;
+      case ACTION.FIND_CLASSROOM_BOARD: if (state.stage === 'school-classroom-hunt-board') state.stage = 'school-classroom-hunt-window'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.FIND_CLASSROOM_WINDOW: if (state.stage === 'school-classroom-hunt-window') state.stage = 'school-classroom-hunt-bookcase'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.FIND_CLASSROOM_BOOKCASE: if (state.stage === 'school-classroom-hunt-bookcase') state.stage = 'school-classroom-hunt-desk'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.FIND_CLASSROOM_DESK: if (state.stage === 'school-classroom-hunt-desk') state.stage = 'school-classroom-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_CLASSROOM_DESCRIPTION_TRANSFER: state.stage = 'school-classroom-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_CLASSROOM_LAYOUT: state.stage = 'school-classroom-transfer-clock'; break;
+      case ACTION.PLACE_LAYOUT_CLOCK: state.stage = 'school-classroom-transfer-shelves'; break;
+      case ACTION.PLACE_LAYOUT_CLOCK_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.PLACE_LAYOUT_SHELVES: state.stage = 'school-classroom-transfer-desks'; break;
+      case ACTION.PLACE_LAYOUT_SHELVES_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.PLACE_LAYOUT_DESKS: state.stage = 'school-classroom-transfer-description'; break;
+      case ACTION.PLACE_LAYOUT_DESKS_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.ORDER_CLASSROOM_DESCRIPTION: state.stage = 'school-classroom-transfer-complete'; break;
+      case ACTION.ORDER_CLASSROOM_DESCRIPTION_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_GROUP_WORK: state.stage = 'school-groups-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_GROUP_WORK: state.stage = 'school-groups-guided-ready'; break;
+      case ACTION.PAIR_STUDENT_1: case ACTION.PAIR_STUDENT_2: case ACTION.PAIR_STUDENT_3: case ACTION.PAIR_STUDENT_4: {
+        const index = [ACTION.PAIR_STUDENT_1, ACTION.PAIR_STUDENT_2, ACTION.PAIR_STUDENT_3, ACTION.PAIR_STUDENT_4].indexOf(id) + 1;
+        if (state.stage === 'school-groups-guided-ready' && index === 1) state.stage = 'school-groups-guided-pairs-2';
+        else if (state.stage === `school-groups-guided-pairs-${index}`) state.stage = index === 4 ? 'school-groups-guided-pairs-complete' : `school-groups-guided-pairs-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.CONTINUE_GROUP_BUILD: state.stage = 'school-groups-guided-group-ready'; break;
+      case ACTION.GROUP_STUDENT_1: case ACTION.GROUP_STUDENT_2: case ACTION.GROUP_STUDENT_3: case ACTION.GROUP_STUDENT_4: {
+        const index = [ACTION.GROUP_STUDENT_1, ACTION.GROUP_STUDENT_2, ACTION.GROUP_STUDENT_3, ACTION.GROUP_STUDENT_4].indexOf(id) + 1;
+        if (state.stage === 'school-groups-guided-group-ready' && index === 1) state.stage = 'school-groups-guided-group-2';
+        else if (state.stage === `school-groups-guided-group-${index}`) state.stage = index === 4 ? 'school-groups-guided-preference' : `school-groups-guided-group-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.PAIRS_SHARE_REASON: case ACTION.GROUP_SHARE_REASON: state.stage = 'school-groups-guided-complete'; break;
+      case ACTION.PAIRS_GROUP_REASON_MISS: case ACTION.GROUP_SPLIT_REASON_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_GROUP_TRANSFER: state.stage = 'school-groups-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_GROUP_TRANSFER: state.stage = 'school-groups-transfer-choice'; break;
+      case ACTION.TRANSFER_CHOOSE_PAIRS: state.stage = 'school-groups-transfer-pairs-1'; break;
+      case ACTION.TRANSFER_CHOOSE_GROUP: state.stage = 'school-groups-transfer-group-1'; break;
+      case ACTION.TRANSFER_PAIR_1: case ACTION.TRANSFER_PAIR_2: case ACTION.TRANSFER_PAIR_3: case ACTION.TRANSFER_PAIR_4: {
+        const index = [ACTION.TRANSFER_PAIR_1, ACTION.TRANSFER_PAIR_2, ACTION.TRANSFER_PAIR_3, ACTION.TRANSFER_PAIR_4].indexOf(id) + 1;
+        if (state.stage === `school-groups-transfer-pairs-${index}`) state.stage = index === 4 ? 'school-groups-transfer-pair-reason' : `school-groups-transfer-pairs-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.TRANSFER_GROUP_1: case ACTION.TRANSFER_GROUP_2: case ACTION.TRANSFER_GROUP_3: case ACTION.TRANSFER_GROUP_4: {
+        const index = [ACTION.TRANSFER_GROUP_1, ACTION.TRANSFER_GROUP_2, ACTION.TRANSFER_GROUP_3, ACTION.TRANSFER_GROUP_4].indexOf(id) + 1;
+        if (state.stage === `school-groups-transfer-group-${index}`) state.stage = index === 4 ? 'school-groups-transfer-group-reason' : `school-groups-transfer-group-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.TRANSFER_PAIR_REASON: case ACTION.TRANSFER_GROUP_REASON: state.stage = 'school-groups-transfer-complete'; break;
+      case ACTION.TRANSFER_PAIR_REASON_MISS: case ACTION.TRANSFER_GROUP_REASON_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_PERMISSION_PRACTICE: state.stage = 'school-permission-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_PERMISSION_COUNTER: state.stage = 'school-permission-guided-build-1'; break;
+      case ACTION.PERMISSION_GUIDED_MAY: case ACTION.PERMISSION_GUIDED_CAN: case ACTION.PERMISSION_GUIDED_I: case ACTION.PERMISSION_GUIDED_WANT:
+      case ACTION.PERMISSION_GUIDED_BORROW: case ACTION.PERMISSION_GUIDED_OPEN: case ACTION.PERMISSION_GUIDED_TAKE:
+      case ACTION.PERMISSION_GUIDED_RULER: case ACTION.PERMISSION_GUIDED_WINDOW: case ACTION.PERMISSION_GUIDED_BOOK:
+      case ACTION.PERMISSION_GUIDED_PLEASE: case ACTION.PERMISSION_GUIDED_NOW: case ACTION.PERMISSION_GUIDED_NO: {
+        const guidedSequence = [null, ACTION.PERMISSION_GUIDED_BORROW, ACTION.PERMISSION_GUIDED_RULER, ACTION.PERMISSION_GUIDED_PLEASE];
+        const index = Number(state.stage.slice(-1));
+        const validOpening = index === 1 && [ACTION.PERMISSION_GUIDED_MAY,ACTION.PERMISSION_GUIDED_CAN].includes(id);
+        if (state.stage.startsWith('school-permission-guided-build-') && (validOpening || id === guidedSequence[index - 1])) state.stage = index === 4 ? 'school-permission-guided-response' : `school-permission-guided-build-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.PERMISSION_GUIDED_RESPONSE: state.stage = 'school-permission-guided-complete'; break;
+      case ACTION.PERMISSION_GUIDED_RESPONSE_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_PERMISSION_TRANSFER: state.stage = 'school-permission-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_PERMISSION_TRANSFER: state.stage = 'school-permission-transfer-build-1'; break;
+      case ACTION.PERMISSION_TRANSFER_MAY: case ACTION.PERMISSION_TRANSFER_CAN: case ACTION.PERMISSION_TRANSFER_I: case ACTION.PERMISSION_TRANSFER_WANT:
+      case ACTION.PERMISSION_TRANSFER_BORROW: case ACTION.PERMISSION_TRANSFER_OPEN: case ACTION.PERMISSION_TRANSFER_TAKE:
+      case ACTION.PERMISSION_TRANSFER_WINDOW: case ACTION.PERMISSION_TRANSFER_RULER: case ACTION.PERMISSION_TRANSFER_BOOK:
+      case ACTION.PERMISSION_TRANSFER_PLEASE: case ACTION.PERMISSION_TRANSFER_NOW: case ACTION.PERMISSION_TRANSFER_NO: {
+        const transferSequence = [null, ACTION.PERMISSION_TRANSFER_OPEN, ACTION.PERMISSION_TRANSFER_WINDOW, ACTION.PERMISSION_TRANSFER_PLEASE];
+        const index = Number(state.stage.slice(-1));
+        const validOpening = index === 1 && [ACTION.PERMISSION_TRANSFER_MAY,ACTION.PERMISSION_TRANSFER_CAN].includes(id);
+        if (state.stage.startsWith('school-permission-transfer-build-') && (validOpening || id === transferSequence[index - 1])) state.stage = index === 4 ? 'school-permission-transfer-response' : `school-permission-transfer-build-${index + 1}`;
+        else { state.mistakes += 1; state.listeningMistakes += 1; }
+        break;
+      }
+      case ACTION.PERMISSION_TRANSFER_RESPONSE: state.stage = 'school-permission-transfer-complete'; break;
+      case ACTION.PERMISSION_TRANSFER_RESPONSE_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_LISTENING_ROUTINE: state.stage = 'school-listening-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_LISTENING_STORYBOARD: state.stage = 'school-listening-guided-1'; break;
+      case ACTION.GUIDED_LISTEN_ACTION: state.stage = 'school-listening-guided-2'; break;
+      case ACTION.GUIDED_INTERRUPT_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.GUIDED_WAIT_ACTION: state.stage = 'school-listening-guided-3'; break;
+      case ACTION.GUIDED_SHOUT_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.GUIDED_SPEAK_ACTION: state.stage = 'school-listening-guided-complete'; break;
+      case ACTION.GUIDED_WALK_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_LISTENING_TRANSFER: state.stage = 'school-listening-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_LISTENING_TRANSFER: state.stage = 'school-listening-transfer-1'; break;
+      case ACTION.TRANSFER_LISTEN_ACTION: state.stage = 'school-listening-transfer-2'; break;
+      case ACTION.TRANSFER_START_EARLY_MISS: case ACTION.TRANSFER_CALL_MISS: case ACTION.TRANSFER_RANDOM_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.TRANSFER_HAND_ACTION: state.stage = 'school-listening-transfer-3'; break;
+      case ACTION.TRANSFER_FOLLOW_ACTION: state.stage = 'school-listening-transfer-complete'; break;
+      case ACTION.START_L148_PROHIBITION: state.stage = 'school-prohibition-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L148_PROHIBITION_STORYBOARD: state.stage = 'school-prohibition-guided-1'; break;
+      case ACTION.L148_GUIDED_SHOUT: state.stage = 'school-prohibition-guided-2'; break;
+      case ACTION.L148_GUIDED_LISTEN_MISS: case ACTION.L148_GUIDED_MUST_MISS: case ACTION.L148_GUIDED_AFTER_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L148_GUIDED_MUSTNT: state.stage = 'school-prohibition-guided-3'; break;
+      case ACTION.L148_GUIDED_DURING: state.stage = 'school-prohibition-guided-complete'; break;
+      case ACTION.START_L148_TRANSFER: state.stage = 'school-prohibition-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L148_TRANSFER: state.stage = 'school-prohibition-transfer-1'; break;
+      case ACTION.L148_TRANSFER_WALK: state.stage = 'school-prohibition-transfer-2'; break;
+      case ACTION.L148_TRANSFER_WAIT_MISS: case ACTION.L148_TRANSFER_MUST_MISS: case ACTION.L148_TRANSFER_AFTER_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L148_TRANSFER_MUSTNT: state.stage = 'school-prohibition-transfer-3'; break;
+      case ACTION.L148_TRANSFER_DEMO: state.stage = 'school-prohibition-transfer-complete'; break;
+      case ACTION.START_L149_ROUTE: state.stage = 'school-route-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L149_ROUTE: state.stage = 'school-route-guided-start'; break;
+      case ACTION.L149_ROUTE_START: state.stage = 'school-route-guided-path'; break;
+      case ACTION.L149_ROUTE_START_MISS: case ACTION.L149_ROUTE_COURTYARD_MISS: case ACTION.L149_ROUTE_KEEP_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L149_ROUTE_HALL: state.stage = 'school-route-guided-revise'; break;
+      case ACTION.L149_ROUTE_REVISE: state.stage = 'school-route-guided-complete'; break;
+      case ACTION.START_L149_TRANSFER: state.stage = 'school-route-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L149_TRANSFER: state.stage = 'school-route-transfer-start'; break;
+      case ACTION.L149_TRANSFER_GATE: state.stage = 'school-route-transfer-path'; break;
+      case ACTION.L149_TRANSFER_LIBRARY_MISS: case ACTION.L149_TRANSFER_HALL_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L149_TRANSFER_GARDEN: state.stage = 'school-route-transfer-complete'; break;
+      case ACTION.START_L150_TEAM: state.stage = 'school-team-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L150_TEAM: state.stage = 'school-team-guided-gate'; break;
+      case ACTION.L150_GUIDED_GATE_GUIDE: state.stage = 'school-team-guided-desk'; break;
+      case ACTION.L150_GUIDED_DESK_HELPER: state.stage = 'school-team-guided-hall'; break;
+      case ACTION.L150_GUIDED_HALL_LEADER: state.stage = 'school-team-guided-complete'; break;
+      case ACTION.START_L150_TRANSFER: state.stage = 'school-team-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L150_TRANSFER: state.stage = 'school-team-transfer-library'; break;
+      case ACTION.L150_TRANSFER_LIBRARY_HELPER: state.stage = 'school-team-transfer-welcome'; break;
+      case ACTION.L150_TRANSFER_WELCOME_GUIDE: state.stage = 'school-team-transfer-schedule'; break;
+      case ACTION.L150_TRANSFER_SCHEDULE_LEADER: state.stage = 'school-team-transfer-complete'; break;
+      case ACTION.L150_GUIDED_GATE_HELPER: case ACTION.L150_GUIDED_GATE_LEADER: case ACTION.L150_GUIDED_DESK_GUIDE: case ACTION.L150_GUIDED_DESK_LEADER: case ACTION.L150_GUIDED_HALL_HELPER: case ACTION.L150_GUIDED_HALL_GUIDE:
+      case ACTION.L150_TRANSFER_LIBRARY_GUIDE: case ACTION.L150_TRANSFER_LIBRARY_LEADER: case ACTION.L150_TRANSFER_WELCOME_HELPER: case ACTION.L150_TRANSFER_WELCOME_LEADER: case ACTION.L150_TRANSFER_SCHEDULE_HELPER: case ACTION.L150_TRANSFER_SCHEDULE_GUIDE:
+        state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_L157_ROUTINE: state.stage = 'school-routine-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L157_ROUTINE: state.stage = 'school-routine-guided-habit'; break;
+      case ACTION.L157_GUIDED_HABIT: state.stage = 'school-routine-guided-now'; break;
+      case ACTION.L157_GUIDED_NOW: state.stage = 'school-routine-guided-complete'; break;
+      case ACTION.START_L157_TRANSFER: state.stage = 'school-routine-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L157_TRANSFER: state.stage = 'school-routine-transfer-habit'; break;
+      case ACTION.L157_TRANSFER_HABIT: state.stage = 'school-routine-transfer-now'; break;
+      case ACTION.L157_TRANSFER_NOW: state.stage = 'school-routine-transfer-complete'; break;
+      case ACTION.L157_GUIDED_HABIT_MISS: case ACTION.L157_GUIDED_NOW_MISS: case ACTION.L157_TRANSFER_HABIT_MISS: case ACTION.L157_TRANSFER_NOW_MISS:
+        state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.START_L158_FREQUENCY: state.stage = 'school-frequency-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L158_SCHEDULE: state.stage = 'school-frequency-guided-ready'; break;
+      case ACTION.L158_GUIDED_MON: state.stage = 'school-frequency-guided-mon'; break;
+      case ACTION.L158_GUIDED_WED: state.stage = 'school-frequency-guided-wed'; break;
+      case ACTION.L158_GUIDED_FRI: state.stage = 'school-frequency-guided-fri'; break;
+      case ACTION.L158_GUIDED_THREE: state.stage = 'school-frequency-guided-marker'; break;
+      case ACTION.L158_GUIDED_HOW_OFTEN: state.stage = 'school-frequency-guided-complete'; break;
+      case ACTION.START_L158_TRANSFER: state.stage = 'school-frequency-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L158_TRANSFER: state.stage = 'school-frequency-transfer-tue'; break;
+      case ACTION.L158_TRANSFER_TUE: state.stage = 'school-frequency-transfer-thu'; break;
+      case ACTION.L158_TRANSFER_THU: state.stage = 'school-frequency-transfer-marker'; break;
+      case ACTION.L158_TRANSFER_TWICE: state.stage = 'school-frequency-transfer-question'; break;
+      case ACTION.L158_TRANSFER_HOW_OFTEN: state.stage = 'school-frequency-transfer-complete'; break;
+      case ACTION.START_L159_OWNERSHIP: state.stage = 'school-ownership-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L159_TABLE: state.stage = 'school-ownership-guided-item'; break;
+      case ACTION.L159_GUIDED_ITEM: state.stage = 'school-ownership-guided-owner'; break;
+      case ACTION.L159_GUIDED_MINA: state.stage = 'school-ownership-guided-possessive'; break;
+      case ACTION.L159_GUIDED_HER: state.stage = 'school-ownership-guided-complete'; break;
+      case ACTION.START_L159_TRANSFER: state.stage = 'school-ownership-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L159_TRANSFER: state.stage = 'school-ownership-transfer-case-owner'; break;
+      case ACTION.L159_TRANSFER_CASE_SARE: state.stage = 'school-ownership-transfer-case-possessive'; break;
+      case ACTION.L159_TRANSFER_CASE_HER: state.stage = 'school-ownership-transfer-card-owner'; break;
+      case ACTION.L159_TRANSFER_CARD_OMAR: state.stage = 'school-ownership-transfer-card-possessive'; break;
+      case ACTION.L159_TRANSFER_CARD_HIS: state.stage = 'school-ownership-transfer-complete'; break;
+      case ACTION.START_L160_ADVERBS: state.stage = 'school-adverb-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L160_MODEL: state.stage = 'school-adverb-guided-order'; break;
+      case ACTION.L160_GUIDED_FIRST: state.stage = 'school-adverb-guided-verb'; break;
+      case ACTION.L160_GUIDED_PACK: state.stage = 'school-adverb-guided-complete'; break;
+      case ACTION.START_L160_TRANSFER: state.stage = 'school-adverb-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L160_TRANSFER: state.stage = 'school-adverb-transfer-order'; break;
+      case ACTION.L160_TRANSFER_NORMALLY: state.stage = 'school-adverb-transfer-verb'; break;
+      case ACTION.L160_TRANSFER_CHECK: state.stage = 'school-adverb-transfer-complete'; break;
+      case ACTION.START_L161_TAGS: state.stage = 'school-tags-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L161_TIMELINE: state.stage = 'school-tags-guided-habit'; break;
+      case ACTION.L161_GUIDED_HABIT: if (state.stage === 'school-tags-guided-habit') state.stage = 'school-tags-guided-habit-tag'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_GUIDED_HABIT_TAG: if (state.stage === 'school-tags-guided-habit-tag') state.stage = 'school-tags-guided-now'; else if (state.stage === 'school-tags-guided-now-tag') { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_GUIDED_NOW: if (state.stage === 'school-tags-guided-now') state.stage = 'school-tags-guided-now-tag'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_GUIDED_NOW_TAG: if (state.stage === 'school-tags-guided-now-tag') state.stage = 'school-tags-guided-complete'; else if (state.stage === 'school-tags-guided-habit-tag') { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L161_TRANSFER: state.stage = 'school-tags-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L161_TRANSFER: state.stage = 'school-tags-transfer-habit'; break;
+      case ACTION.L161_TRANSFER_HABIT: if (state.stage === 'school-tags-transfer-habit') state.stage = 'school-tags-transfer-habit-tag'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_TRANSFER_HABIT_TAG: if (state.stage === 'school-tags-transfer-habit-tag') state.stage = 'school-tags-transfer-now'; else if (state.stage === 'school-tags-transfer-now-tag') { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_TRANSFER_NOW: if (state.stage === 'school-tags-transfer-now') state.stage = 'school-tags-transfer-now-tag'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L161_TRANSFER_NOW_TAG: if (state.stage === 'school-tags-transfer-now-tag') state.stage = 'school-tags-transfer-complete'; else if (state.stage === 'school-tags-transfer-habit-tag') { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L162_INVENTORY: state.stage = 'school-inventory-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L162_SHELF: state.stage = 'school-inventory-guided-hundreds'; break;
+      case ACTION.L162_GUIDED_HUNDREDS: if (state.stage === 'school-inventory-guided-hundreds') state.stage = 'school-inventory-guided-tens'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_GUIDED_TENS: if (state.stage === 'school-inventory-guided-tens') state.stage = 'school-inventory-guided-ones'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_GUIDED_ONES: if (state.stage === 'school-inventory-guided-ones') state.stage = 'school-inventory-guided-label'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_GUIDED_LABEL: if (state.stage === 'school-inventory-guided-label') state.stage = 'school-inventory-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L162_TRANSFER: state.stage = 'school-inventory-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L162_TRANSFER: state.stage = 'school-inventory-transfer-hundreds'; break;
+      case ACTION.L162_TRANSFER_HUNDREDS: if (state.stage === 'school-inventory-transfer-hundreds') state.stage = 'school-inventory-transfer-tens'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_TRANSFER_TENS: if (state.stage === 'school-inventory-transfer-tens') state.stage = 'school-inventory-transfer-ones'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_TRANSFER_ONES: if (state.stage === 'school-inventory-transfer-ones') state.stage = 'school-inventory-transfer-label'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L162_TRANSFER_LABEL: if (state.stage === 'school-inventory-transfer-label') state.stage = 'school-inventory-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L163_QUIET: state.stage = 'school-quiet-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L163_CARD: state.stage = 'school-quiet-guided-read'; break;
+      case ACTION.L163_GUIDED_FIND: if (state.stage === 'school-quiet-guided-read') state.stage = 'school-quiet-guided-place'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L163_GUIDED_PLACE: if (state.stage === 'school-quiet-guided-place') state.stage = 'school-quiet-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L163_TRANSFER: state.stage = 'school-quiet-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L163_TRANSFER: state.stage = 'school-quiet-transfer-read'; break;
+      case ACTION.L163_TRANSFER_FIND: if (state.stage === 'school-quiet-transfer-read') state.stage = 'school-quiet-transfer-place'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L163_TRANSFER_PLACE: if (state.stage === 'school-quiet-transfer-place') state.stage = 'school-quiet-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.INSPECT_L166_NOTICES: state.stage = 'school-schedule-guided-read'; break;
+      case ACTION.L166_SELECT_SETUP: if (state.stage === 'school-schedule-guided-read') state.stage = 'school-schedule-guided-setup'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L166_PLACE_SETUP: if (state.stage === 'school-schedule-guided-setup') state.stage = 'school-schedule-guided-rehearsal'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L166_PLACE_REHEARSAL: if (state.stage === 'school-schedule-guided-rehearsal') state.stage = 'school-schedule-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L166_TRANSFER: state.stage = 'school-schedule-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L166_TRANSFER: state.stage = 'school-schedule-transfer-read'; break;
+      case ACTION.L166_TRANSFER_PREP: if (state.stage === 'school-schedule-transfer-read') state.stage = 'school-schedule-transfer-justify'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L166_TRANSFER_REASON: if (state.stage === 'school-schedule-transfer-justify') state.stage = 'school-schedule-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.INSPECT_L165_DESK: state.stage = 'school-study-guided-read'; break;
+      case ACTION.L165_BOOKS: if (state.stage === 'school-study-guided-read') state.stage = 'school-study-guided-books'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L165_PENCILS: if (state.stage === 'school-study-guided-books') state.stage = 'school-study-guided-pencils'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L165_NOTE: if (state.stage === 'school-study-guided-pencils') state.stage = 'school-study-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L165_TRANSFER: state.stage = 'school-study-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L165_TRANSFER: state.stage = 'school-study-transfer-read'; break;
+      case ACTION.L165_TRANSFER_MAP: if (state.stage === 'school-study-transfer-read') state.stage = 'school-study-transfer-map'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L165_TRANSFER_SUPPLIES: if (state.stage === 'school-study-transfer-map') state.stage = 'school-study-transfer-supplies'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L165_TRANSFER_NOTE: if (state.stage === 'school-study-transfer-supplies') state.stage = 'school-study-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.INSPECT_L171_NOTICE: state.stage = 'school-notice-guided-read'; break;
+      case ACTION.L171_WHERE: if (state.stage === 'school-notice-guided-read') state.stage = 'school-notice-guided-question'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L171_FETCH_MAP: if (state.stage === 'school-notice-guided-question') state.stage = 'school-notice-guided-evidence'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L171_PLACE_MAP: if (state.stage === 'school-notice-guided-evidence') state.stage = 'school-notice-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L171_TRANSFER: state.stage = 'school-notice-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L171_TRANSFER: state.stage = 'school-notice-transfer-read'; break;
+      case ACTION.L171_TRANSFER_WHAT: if (state.stage === 'school-notice-transfer-read') state.stage = 'school-notice-transfer-question'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L171_TRANSFER_BANNER: if (state.stage === 'school-notice-transfer-question') state.stage = 'school-notice-transfer-evidence'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L171_TRANSFER_PLACE_BANNER: if (state.stage === 'school-notice-transfer-evidence') state.stage = 'school-notice-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.INSPECT_L173_GAME: state.stage = 'school-game-design-guided-read'; break;
+      case ACTION.L173_FIRST: if (state.stage === 'school-game-design-guided-read') state.stage = 'school-game-design-guided-second'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_SECOND: if (state.stage === 'school-game-design-guided-second') state.stage = 'school-game-design-guided-third'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_THIRD: if (state.stage === 'school-game-design-guided-third') state.stage = 'school-game-design-guided-rule'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_RULE: if (state.stage === 'school-game-design-guided-rule') state.stage = 'school-game-design-guided-test'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_TEST: if (state.stage === 'school-game-design-guided-test') state.stage = 'school-game-design-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L173_TRANSFER: state.stage = 'school-game-design-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L173_TRANSFER: state.stage = 'school-game-design-transfer-read'; break;
+      case ACTION.L173_TRANSFER_FIRST: if (state.stage === 'school-game-design-transfer-read') state.stage = 'school-game-design-transfer-second'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_TRANSFER_SECOND: if (state.stage === 'school-game-design-transfer-second') state.stage = 'school-game-design-transfer-third'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_TRANSFER_THIRD: if (state.stage === 'school-game-design-transfer-third') state.stage = 'school-game-design-transfer-rule'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_TRANSFER_RULE: if (state.stage === 'school-game-design-transfer-rule') state.stage = 'school-game-design-transfer-test'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L173_TRANSFER_TEST: if (state.stage === 'school-game-design-transfer-test') state.stage = 'school-game-design-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L174_GUIDED_PLAY_REQUEST: state.stage = 'school-courier-guided-request-playing'; break;
+      case ACTION.L174_GUIDED_HEARD: if (state.stage === 'school-courier-guided-request-playing') state.stage = 'school-courier-guided-pickup'; break;
+      case ACTION.L174_GUIDED_PICKUP: if (state.stage === 'school-courier-guided-pickup') state.stage = 'school-courier-guided-deliver'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L174_GUIDED_DELIVER: if (state.stage === 'school-courier-guided-deliver') state.stage = 'school-courier-guided-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.START_L174_TRANSFER: state.stage = 'school-courier-transfer-request'; state.listeningMistakes = 0; break;
+      case ACTION.L174_TRANSFER_PLAY_REQUEST: state.stage = 'school-courier-transfer-request-playing'; break;
+      case ACTION.L174_TRANSFER_HEARD: if (state.stage === 'school-courier-transfer-request-playing') state.stage = 'school-courier-transfer-pickup'; break;
+      case ACTION.L174_TRANSFER_PICKUP: if (state.stage === 'school-courier-transfer-pickup') state.stage = 'school-courier-transfer-deliver'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L174_TRANSFER_DELIVER: if (state.stage === 'school-courier-transfer-deliver') state.stage = 'school-courier-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.L160_GUIDED_FIRST_MISS: case ACTION.L160_GUIDED_PACK_MISS:
+      case ACTION.L160_TRANSFER_NORMALLY_MISS: case ACTION.L160_TRANSFER_CHECK_MISS:
+      case ACTION.L162_GUIDED_HUNDREDS_MISS: case ACTION.L162_GUIDED_TENS_MISS: case ACTION.L162_GUIDED_ONES_MISS: case ACTION.L162_GUIDED_LABEL_MISS:
+      case ACTION.L162_TRANSFER_HUNDREDS_MISS: case ACTION.L162_TRANSFER_TENS_MISS: case ACTION.L162_TRANSFER_ONES_MISS: case ACTION.L162_TRANSFER_LABEL_MISS:
+      case ACTION.L163_GUIDED_FIND_MISS: case ACTION.L163_GUIDED_PLACE_MISS: case ACTION.L163_TRANSFER_FIND_MISS: case ACTION.L163_TRANSFER_PLACE_MISS:
+      case ACTION.L166_SELECT_SETUP_MISS: case ACTION.L166_PLACE_SETUP_MISS: case ACTION.L166_PLACE_REHEARSAL_MISS: case ACTION.L166_TRANSFER_PREP_MISS: case ACTION.L166_TRANSFER_REASON_MISS:
+      case ACTION.L165_BOOKS_MISS: case ACTION.L165_PENCILS_MISS: case ACTION.L165_NOTE_MISS:
+      case ACTION.L165_TRANSFER_MAP_MISS: case ACTION.L165_TRANSFER_SUPPLIES_MISS: case ACTION.L165_TRANSFER_NOTE_MISS:
+      case ACTION.L171_WHAT_MISS: case ACTION.L171_WHEN_MISS: case ACTION.L171_WHO_MISS: case ACTION.L171_FETCH_HALL_MISS: case ACTION.L171_PLACE_BANNER_MISS:
+      case ACTION.L171_TRANSFER_WHERE_MISS: case ACTION.L171_TRANSFER_WHEN_MISS: case ACTION.L171_TRANSFER_WHO_MISS: case ACTION.L171_TRANSFER_MAP_MISS: case ACTION.L171_TRANSFER_PLACE_MAP_MISS:
+      case ACTION.L173_FIRST_MISS: case ACTION.L173_SECOND_MISS: case ACTION.L173_THIRD_MISS: case ACTION.L173_RULE_MISS: case ACTION.L173_TEST_MISS:
+      case ACTION.L173_TRANSFER_FIRST_MISS: case ACTION.L173_TRANSFER_SECOND_MISS: case ACTION.L173_TRANSFER_THIRD_MISS: case ACTION.L173_TRANSFER_RULE_MISS: case ACTION.L173_TRANSFER_TEST_MISS:
+        state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L159_GUIDED_EGE_MISS: case ACTION.L159_GUIDED_HIS_MISS:
+      case ACTION.L159_TRANSFER_CASE_OMAR_MISS: case ACTION.L159_TRANSFER_CASE_HIS_MISS:
+      case ACTION.L159_TRANSFER_CARD_SARE_MISS: case ACTION.L159_TRANSFER_CARD_HER_MISS:
+        state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L158_GUIDED_COUNT_MISS: case ACTION.L158_GUIDED_ONCE_MISS: case ACTION.L158_GUIDED_WHERE_MISS:
+      case ACTION.L158_TRANSFER_COUNT_MISS: case ACTION.L158_TRANSFER_DAILY_MISS: case ACTION.L158_TRANSFER_WHERE_MISS:
+        state.mistakes += 1; state.listeningMistakes += 1; break;
       case ACTION.CHOOSE_PUBLIC_VISITOR_LISTENER:
       case ACTION.CHOOSE_LUNCH_MENU_PURPOSE_GUIDED:
       case ACTION.CHOOSE_LUNCH_CHART_VISUAL: state.mistakes += 1; state.listeningMistakes += 1; break;
@@ -1486,8 +2587,8 @@ function isSnapshot(snapshot) {
     visitorClues.every((id) => id === ACTION.VISITOR_BADGE || id === ACTION.CAMPUS_MAP) &&
     (!['classroom-predict', 'classroom-complete'].includes(stage) || predictionClues.length === 2) &&
     (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
-    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-playing', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementPlayed) &&
-    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-choose', 'permission-request-complete', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementHeard) &&
+    (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-playing', 'permission-request-question-playing', 'permission-request-choose', 'permission-request-statement-contour', 'permission-request-question-contour', 'permission-request-complete', 'statement-intonation-playing', 'statement-intonation-repeat-1-playing', 'statement-intonation-repeat-2-playing', 'statement-intonation-repeat-3-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementPlayed) &&
+    (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-choose', 'permission-request-statement-contour', 'permission-request-question-contour', 'permission-request-complete', 'statement-intonation-repeat-1-heard', 'statement-intonation-repeat-2-heard', 'statement-intonation-repeat-3-heard', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementHeard) &&
     turn >= stageIndex + mistakes + Number(hintShown) &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
@@ -1781,6 +2882,142 @@ export function installAcademy({
     onStart();
   }
 
+  function beginSchoolRouteDirect() {
+    const current = api.state();
+    if (current.stage === 'school-route-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-route-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-route-ready', turn: Math.max(current.turn, STAGES.indexOf('school-route-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-arrival-route');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: SCHOOL_ROUTE_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginSchoolTeamDirect() {
+    const current = api.state();
+    if (current.stage === 'school-team-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-team-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-team-ready', turn: Math.max(current.turn, STAGES.indexOf('school-team-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-duty-team-plan');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: SCHOOL_TEAM_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginSchoolRoutineDirect() {
+    const current = api.state();
+    if (current.stage === 'school-routine-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-routine-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-routine-ready', turn: Math.max(current.turn, STAGES.indexOf('school-routine-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-classroom-routine-contrast');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: SCHOOL_ROUTINE_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginSchoolFrequencyDirect() {
+    const current = api.state();
+    if (current.stage === 'school-frequency-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-frequency-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-frequency-ready', turn: Math.max(current.turn, STAGES.indexOf('school-frequency-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-weekly-study-planner');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: SCHOOL_FREQUENCY_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginSchoolOwnershipDirect() {
+    const current = api.state();
+    if (current.stage === 'school-ownership-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-ownership-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-ownership-ready', turn: Math.max(current.turn, STAGES.indexOf('school-ownership-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-classroom-lost-property');
+    }
+    ctxLocation('classroom');
+    bridge.emit('level_started', { levelId: SCHOOL_OWNERSHIP_LEVEL_ID, phase: 'guided' });
+    onStart();
+  }
+
+  function beginSchoolAdverbDirect() {
+    const current = api.state();
+    if (current.stage === 'school-adverb-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-adverb-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-adverb-ready', turn: Math.max(current.turn, STAGES.indexOf('school-adverb-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-routine-sentence-rail');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_ADVERB_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolTagsDirect() {
+    const current = api.state();
+    if (current.stage === 'school-tags-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-tags-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-tags-ready', turn: Math.max(current.turn, STAGES.indexOf('school-tags-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-confirmation-tags');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_TAG_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolInventoryDirect() {
+    const current = api.state();
+    if (current.stage === 'school-inventory-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-inventory-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-inventory-ready', turn: Math.max(current.turn, STAGES.indexOf('school-inventory-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-resource-shelf-inventory');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_INVENTORY_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolQuietDirect() {
+    const current = api.state();
+    if (current.stage === 'school-quiet-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-quiet-ready')).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-quiet-ready', turn: Math.max(current.turn, STAGES.indexOf('school-quiet-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-quiet-listening-scene');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_QUIET_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolScheduleDirect() {
+    const current = api.state();
+    if (current.stage === 'school-schedule-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-schedule-ready'), STAGES.indexOf('school-schedule-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-schedule-ready', turn: Math.max(current.turn, STAGES.indexOf('school-schedule-ready')), announcementPlayed: false, announcementHeard: false, listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-schedule-repair');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_SCHEDULE_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolStudyDirect() {
+    const current = api.state();
+    if (current.stage === 'school-study-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-study-ready'), STAGES.indexOf('school-study-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-study-ready', turn: Math.max(current.turn, STAGES.indexOf('school-study-ready')), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-study-reset');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_STUDY_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolNoticeDirect() {
+    const current = api.state();
+    if (current.stage === 'school-notice-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-notice-ready'), STAGES.indexOf('school-notice-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-notice-ready', turn: Math.max(current.turn, STAGES.indexOf('school-notice-ready')), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-notice-repair');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_NOTICE_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolGameDesignDirect() {
+    const current = api.state();
+    if (current.stage === 'school-game-design-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-game-design-ready'), STAGES.indexOf('school-game-design-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-game-design-ready', turn: Math.max(current.turn, 50000), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-game-design');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolCourierDirect() {
+    const current = api.state();
+    if (current.stage === 'school-courier-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-courier-guided-request'), STAGES.indexOf('school-courier-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-courier-guided-request', turn: Math.max(current.turn, 50000), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-courier');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
   function ctxLocation(location) {
     globalThis.__ctx?.setLessonLocation?.(location);
   }
@@ -1935,13 +3172,21 @@ export function installAcademy({
     }
     if (id === ACTION.START_PERMISSION_REQUEST) bridge.emit('level_started', { levelId: PERMISSION_REQUEST_LEVEL_ID, phase: 'model' });
     if (id === ACTION.PLAY_PERMISSION_REQUEST) globalThis.__ctx?.lessonPlayPermissionRequest?.();
-    if (id === ACTION.PERMISSION_REQUEST_CHOICE || id === 'permission-request-i-work-in-pairs' || id === 'permission-request-can-we-eat-lunch') {
-      const correct = id === ACTION.PERMISSION_REQUEST_CHOICE;
-      bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'identify-a-polite-pair-work-permission-request', correct, errorCode: correct ? null : 'E_ENG_6_1_S2_4', hintLevel: 0, response: id });
-      if (correct) bridge.emit('level_completed', { levelId: PERMISSION_REQUEST_LEVEL_ID, phase: 'model', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 0 });
+    if (id === ACTION.PLAY_PERMISSION_QUESTION) globalThis.__ctx?.lessonPlayPermissionQuestion?.();
+    if (id === ACTION.PERMISSION_STATEMENT_FALLING || id === ACTION.PERMISSION_STATEMENT_RISING) {
+      const correct = id === ACTION.PERMISSION_STATEMENT_FALLING;
+      bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'model-positive-statement-falling-contour', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_1', hintLevel: 0, response: id });
+      globalThis.__ctx?.setStatementIntonationFeedback?.(id === ACTION.PERMISSION_STATEMENT_FALLING ? 'choose-falling-positive-statement-contour' : 'choose-rising-question-contour', correct);
+    }
+    if (id === ACTION.PERMISSION_QUESTION_RISING || id === ACTION.PERMISSION_QUESTION_FALLING) {
+      const correct = id === ACTION.PERMISSION_QUESTION_RISING;
+      bridge.emit('attempt', { levelId: PERMISSION_REQUEST_LEVEL_ID, taskId: PERMISSION_REQUEST_TASK_ID, stepId: 'model-permission-question-rising-contour', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_1', hintLevel: 0, response: id });
+      globalThis.__ctx?.setStatementIntonationFeedback?.(id === ACTION.PERMISSION_QUESTION_RISING ? 'choose-rising-question-contour' : 'choose-falling-positive-statement-contour', correct);
+      if (correct) bridge.emit('level_completed', { levelId: PERMISSION_REQUEST_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_STATEMENT_INTONATION) bridge.emit('level_started', { levelId: STATEMENT_INTONATION_LEVEL_ID, phase: 'guided' });
     if (id === ACTION.PLAY_STATEMENT_INTONATION) globalThis.__ctx?.lessonPlayPositiveStatement?.();
+    if (id === ACTION.STATEMENT_REPEAT_1_PLAY || id === ACTION.STATEMENT_REPEAT_2_PLAY || id === ACTION.STATEMENT_REPEAT_3_PLAY) globalThis.__ctx?.lessonPlayPositiveStatement?.();
     if (id === ACTION.STATEMENT_INTONATION_FALLING || id === 'choose-rising-question-contour') {
       const correct = id === ACTION.STATEMENT_INTONATION_FALLING;
       bridge.emit('attempt', { levelId: STATEMENT_INTONATION_LEVEL_ID, taskId: STATEMENT_INTONATION_TASK_ID, stepId: 'identify-positive-statement-falling-contour', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_2', hintLevel: 0, response: id });
@@ -1958,28 +3203,39 @@ export function installAcademy({
     if (id === ACTION.DUTY_SUBJECT || id === 'duty-subject-assembly-hall') {
       const correct = id === ACTION.DUTY_SUBJECT;
       bridge.emit('attempt', { levelId: DUTY_SENTENCE_LEVEL_ID, taskId: DUTY_SENTENCE_TASK_ID, stepId: 'build-role-subject', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_3', hintLevel: 0, response: id });
+      globalThis.__ctx?.setDutySentenceFeedback?.(id, correct);
     }
     if (id === ACTION.DUTY_VERB || id === 'duty-verb-help') {
       const correct = id === ACTION.DUTY_VERB;
       bridge.emit('attempt', { levelId: DUTY_SENTENCE_LEVEL_ID, taskId: DUTY_SENTENCE_TASK_ID, stepId: 'select-present-simple-verb-for-singular-subject', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_3', hintLevel: 0, response: id });
+      globalThis.__ctx?.setDutySentenceFeedback?.(id, correct);
     }
     if (id === ACTION.DUTY_PURPOSE || id === 'duty-purpose-lunch-trays') {
       const correct = id === ACTION.DUTY_PURPOSE;
       bridge.emit('attempt', { levelId: DUTY_SENTENCE_LEVEL_ID, taskId: DUTY_SENTENCE_TASK_ID, stepId: 'complete-the-class-assembly-duty-sentence', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_3', hintLevel: 0, response: id });
+      globalThis.__ctx?.setDutySentenceFeedback?.(id, correct);
     }
     if (id === ACTION.DUTY_CONTOUR || id === 'duty-contour-rising-question') {
       const correct = id === ACTION.DUTY_CONTOUR;
       bridge.emit('attempt', { levelId: DUTY_SENTENCE_LEVEL_ID, taskId: DUTY_SENTENCE_TASK_ID, stepId: 'identify-positive-statement-contour-in-new-duty-context', correct, errorCode: correct ? null : 'E_ENG_6_1_P1_3', hintLevel: 0, response: id });
-      if (correct) bridge.emit('level_completed', { levelId: DUTY_SENTENCE_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
+      globalThis.__ctx?.setDutySentenceFeedback?.(id, correct);
+    }
+    if (id === ACTION.DUTY_ORAL_PRACTICE_DONE) {
+      // The action is a learner acknowledgement, not verified speech or mastery.
+      // Keep independent credit at zero until a human observes the real pair task.
+      const cleanRoute = api.state().listeningMistakes === 0;
+      bridge.emit('level_completed', { levelId: DUTY_SENTENCE_LEVEL_ID, phase: 'transfer', tasksTotal: 4, tasksCorrect: cleanRoute ? 4 : 0, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_READING_NOTICE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: READING_NOTICE_LEVEL_ID, phase: 'model' }); }
     if ([ACTION.READING_NOTICE_CLUE, ACTION.READING_NOTICE_BOOKS, ACTION.READING_NOTICE_LUNCH].includes(id)) {
       const correct = id === ACTION.READING_NOTICE_CLUE;
       bridge.emit('attempt', { levelId: READING_NOTICE_LEVEL_ID, taskId: READING_NOTICE_TASK_ID, stepId: 'connect-background-knowledge-to-two-notice-clues', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_1', hintLevel: 0, response: id });
+      globalThis.__ctx?.setReadingNoticeFeedback?.(id, correct);
     }
     if ([ACTION.READING_NOTICE_ASSEMBLY, ACTION.READING_NOTICE_LIBRARY, ACTION.READING_NOTICE_LUNCH_PURPOSE].includes(id)) {
       const correct = id === ACTION.READING_NOTICE_ASSEMBLY;
       bridge.emit('attempt', { levelId: READING_NOTICE_LEVEL_ID, taskId: READING_NOTICE_TASK_ID, stepId: 'predict-notice-purpose-from-connected-clues', correct, errorCode: correct ? null : 'E_ENG_6_1_R1_1', hintLevel: 0, response: id });
+      globalThis.__ctx?.setReadingNoticeFeedback?.(id, correct);
       if (correct) bridge.emit('level_completed', { levelId: READING_NOTICE_LEVEL_ID, phase: 'model', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
     }
     if (id === ACTION.START_READING_ROLE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: READING_ROLE_LEVEL_ID, phase: 'guided' }); }
@@ -2178,7 +3434,8 @@ export function installAcademy({
     if ([ACTION.CHOOSE_DUTY_NOTE_FORMAT, ACTION.CHOOSE_PARTY_INVITATION_FORMAT].includes(id)) bridge.emit('attempt', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, taskId: WRITING_LEADER_TRANSFER_TASK_ID, stepId: 'choose-message-format-for-class-duty', correct: id === ACTION.CHOOSE_DUTY_NOTE_FORMAT, errorCode: id === ACTION.CHOOSE_DUTY_NOTE_FORMAT ? null : 'E_ENG_6_1_W4_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_STUDENT_READER, ACTION.CHOOSE_VISITOR_READER].includes(id)) bridge.emit('attempt', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, taskId: WRITING_LEADER_TRANSFER_TASK_ID, stepId: 'address-student-team', correct: id === ACTION.CHOOSE_STUDENT_READER, errorCode: id === ACTION.CHOOSE_STUDENT_READER ? null : 'E_ENG_6_1_W4_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_STAGE_FLAG_LINE, ACTION.CHOOSE_LUNCH_LINE].includes(id)) bridge.emit('attempt', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, taskId: WRITING_LEADER_TRANSFER_TASK_ID, stepId: 'compose-class-leader-duty-sentence', correct: id === ACTION.CHOOSE_STAGE_FLAG_LINE, errorCode: id === ACTION.CHOOSE_STAGE_FLAG_LINE ? null : 'E_ENG_6_1_W4_3', hintLevel: 0, response: id });
-    if ([ACTION.CHOOSE_HALL_TIME_LINE, ACTION.CHOOSE_LIBRARY_TIME_LINE].includes(id)) { const correct = id === ACTION.CHOOSE_HALL_TIME_LINE; bridge.emit('attempt', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, taskId: WRITING_LEADER_TRANSFER_TASK_ID, stepId: 'compose-supported-meeting-detail', correct, errorCode: correct ? null : 'E_ENG_6_1_W4_3', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 }); }
+    if ([ACTION.CHOOSE_HALL_TIME_LINE, ACTION.CHOOSE_LIBRARY_TIME_LINE].includes(id)) { const correct = id === ACTION.CHOOSE_HALL_TIME_LINE; bridge.emit('attempt', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, taskId: WRITING_LEADER_TRANSFER_TASK_ID, stepId: 'compose-supported-meeting-detail', correct, errorCode: correct ? null : 'E_ENG_6_1_W4_3', hintLevel: 0, response: id }); }
+    if (id === ACTION.SUBMIT_LEADER_TRANSFER_DRAFT) bridge.emit('level_completed', { levelId: WRITING_LEADER_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 5, tasksCorrect: 4, tasksIndependentCorrect: 0 });
     if ([ACTION.CHOOSE_SETUP_PURPOSE, ACTION.CHOOSE_LUNCH_PURPOSE_REORG].includes(id)) bridge.emit('attempt', { levelId: WRITING_REORGANIZE_LEVEL_ID, taskId: WRITING_REORGANIZE_TASK_ID, stepId: 'select-purpose-for-new-reader', correct: id === ACTION.CHOOSE_SETUP_PURPOSE, errorCode: id === ACTION.CHOOSE_SETUP_PURPOSE ? null : 'E_ENG_6_1_W5_1', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_STAGE_FACTS, ACTION.CHOOSE_LIBRARY_FACTS].includes(id)) bridge.emit('attempt', { levelId: WRITING_REORGANIZE_LEVEL_ID, taskId: WRITING_REORGANIZE_TASK_ID, stepId: 'select-useful-source-facts', correct: id === ACTION.CHOOSE_STAGE_FACTS, errorCode: id === ACTION.CHOOSE_STAGE_FACTS ? null : 'E_ENG_6_1_W5_1', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_VOLUNTEER_READER, ACTION.CHOOSE_VISITOR_READER_REORG].includes(id)) bridge.emit('attempt', { levelId: WRITING_REORGANIZE_LEVEL_ID, taskId: WRITING_REORGANIZE_TASK_ID, stepId: 'adapt-message-to-new-reader', correct: id === ACTION.CHOOSE_VOLUNTEER_READER, errorCode: id === ACTION.CHOOSE_VOLUNTEER_READER ? null : 'E_ENG_6_1_W5_1', hintLevel: 0, response: id });
@@ -2190,7 +3447,8 @@ export function installAcademy({
     if ([ACTION.CHOOSE_ASSEMBLY_HELPER_PURPOSE, ACTION.CHOOSE_LIBRARY_VISIT_PURPOSE].includes(id)) bridge.emit('attempt', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, taskId: WRITING_ASSEMBLY_TRANSFER_TASK_ID, stepId: 'identify-assembly-preparation-purpose', correct: id === ACTION.CHOOSE_ASSEMBLY_HELPER_PURPOSE, errorCode: id === ACTION.CHOOSE_ASSEMBLY_HELPER_PURPOSE ? null : 'E_ENG_6_1_W5_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_HALL_FLAG_FACTS, ACTION.CHOOSE_SHELF_FACTS].includes(id)) bridge.emit('attempt', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, taskId: WRITING_ASSEMBLY_TRANSFER_TASK_ID, stepId: 'select-hall-time-and-flag-facts', correct: id === ACTION.CHOOSE_HALL_FLAG_FACTS, errorCode: id === ACTION.CHOOSE_HALL_FLAG_FACTS ? null : 'E_ENG_6_1_W5_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_CLASS_HELPERS, ACTION.CHOOSE_PUBLIC_VISITORS].includes(id)) bridge.emit('attempt', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, taskId: WRITING_ASSEMBLY_TRANSFER_TASK_ID, stepId: 'adapt-to-class-helper-reader', correct: id === ACTION.CHOOSE_CLASS_HELPERS, errorCode: id === ACTION.CHOOSE_CLASS_HELPERS ? null : 'E_ENG_6_1_W5_3', hintLevel: 0, response: id });
-    if ([ACTION.CHOOSE_GREETING_BEFORE_ACTION, ACTION.CHOOSE_ACTION_BEFORE_GREETING].includes(id)) { const correct = id === ACTION.CHOOSE_GREETING_BEFORE_ACTION; bridge.emit('attempt', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, taskId: WRITING_ASSEMBLY_TRANSFER_TASK_ID, stepId: 'reorder-assembly-details-for-new-reader', correct, errorCode: correct ? null : 'E_ENG_6_1_W5_3', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 }); }
+    if ([ACTION.CHOOSE_GREETING_BEFORE_ACTION, ACTION.CHOOSE_ACTION_BEFORE_GREETING].includes(id)) { const correct = id === ACTION.CHOOSE_GREETING_BEFORE_ACTION; bridge.emit('attempt', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, taskId: WRITING_ASSEMBLY_TRANSFER_TASK_ID, stepId: 'reorder-assembly-details-for-new-reader', correct, errorCode: correct ? null : 'E_ENG_6_1_W5_3', hintLevel: 0, response: id }); }
+    if (id === ACTION.SUBMIT_ASSEMBLY_TRANSFER_DRAFT) bridge.emit('level_completed', { levelId: WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 5, tasksCorrect: 4, tasksIndependentCorrect: 0 });
     if ([ACTION.CHOOSE_TIME_MISMATCH, ACTION.CHOOSE_PLACE_MISMATCH].includes(id)) bridge.emit('attempt', { levelId: WRITING_REVISION_MODEL_LEVEL_ID, taskId: WRITING_REVISION_MODEL_TASK_ID, stepId: 'compare-draft-with-time-place-evidence', correct: id === ACTION.CHOOSE_TIME_MISMATCH, errorCode: id === ACTION.CHOOSE_TIME_MISMATCH ? null : 'E_ENG_6_1_W6_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_REVISE_TO_EIGHT_THIRTY, ACTION.CHOOSE_REVISE_TO_TEN].includes(id)) bridge.emit('attempt', { levelId: WRITING_REVISION_MODEL_LEVEL_ID, taskId: WRITING_REVISION_MODEL_TASK_ID, stepId: 'revise-time-using-checklist', correct: id === ACTION.CHOOSE_REVISE_TO_EIGHT_THIRTY, errorCode: id === ACTION.CHOOSE_REVISE_TO_EIGHT_THIRTY ? null : 'E_ENG_6_1_W6_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_EVIDENCE_REASON, ACTION.CHOOSE_GUESS_REASON].includes(id)) { const correct = id === ACTION.CHOOSE_EVIDENCE_REASON; bridge.emit('attempt', { levelId: WRITING_REVISION_MODEL_LEVEL_ID, taskId: WRITING_REVISION_MODEL_TASK_ID, stepId: 'explain-revision-with-evidence', correct, errorCode: correct ? null : 'E_ENG_6_1_W6_1', hintLevel: 1, response: id }); if (correct) bridge.emit('level_completed', { levelId: WRITING_REVISION_MODEL_LEVEL_ID, phase: 'model', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 }); }
@@ -2206,6 +3464,13 @@ export function installAcademy({
     if (id === ACTION.START_SPEAKING_CONTENT_GUIDED) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SPEAKING_CONTENT_GUIDED_LEVEL_ID, phase: 'guided' }); }
     if (id === ACTION.START_SPEAKING_CONTENT_TRANSFER) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, phase: 'independent' }); }
     if (id === ACTION.START_SPEAKING_CONTENT_S4_MODEL) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, phase: 'model' }); }
+    if (id === ACTION.START_SCHOOL_DESCRIPTION) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_SCHOOL_TIME) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_TIME_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_SCHOOL_TIME_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_TIME_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_SCHOOL_ACTIVITY) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_SCHOOL_ACTIVITY_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_SCHOOL_RULES) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_RULES_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_SCHOOL_RULES_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_RULES_LEVEL_ID, phase: 'independent' });
     if ([ACTION.CHOOSE_VISITOR_ROUTE_MISMATCH, ACTION.CHOOSE_VISITOR_WELCOME_MISMATCH].includes(id)) bridge.emit('attempt', { levelId: WRITING_REVISION_GUIDED_LEVEL_ID, taskId: WRITING_REVISION_GUIDED_TASK_ID, stepId: 'compare-visitor-draft-with-checklist', correct: id === ACTION.CHOOSE_VISITOR_ROUTE_MISMATCH, errorCode: id === ACTION.CHOOSE_VISITOR_ROUTE_MISMATCH ? null : 'E_ENG_6_1_W6_2', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_REVISE_VISITOR_ROUTE, ACTION.CHOOSE_KEEP_LIBRARY_ROUTE].includes(id)) bridge.emit('attempt', { levelId: WRITING_REVISION_GUIDED_LEVEL_ID, taskId: WRITING_REVISION_GUIDED_TASK_ID, stepId: 'revise-route-from-assembly-evidence', correct: id === ACTION.CHOOSE_REVISE_VISITOR_ROUTE, errorCode: id === ACTION.CHOOSE_REVISE_VISITOR_ROUTE ? null : 'E_ENG_6_1_W6_2', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_VISITOR_EVIDENCE_REASON, ACTION.CHOOSE_VISITOR_GUESS_REASON].includes(id)) { const correct = id === ACTION.CHOOSE_VISITOR_EVIDENCE_REASON; bridge.emit('attempt', { levelId: WRITING_REVISION_GUIDED_LEVEL_ID, taskId: WRITING_REVISION_GUIDED_TASK_ID, stepId: 'explain-route-change-with-checklist', correct, errorCode: correct ? null : 'E_ENG_6_1_W6_2', hintLevel: 1, response: id }); if (correct) bridge.emit('level_completed', { levelId: WRITING_REVISION_GUIDED_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 }); }
@@ -2230,7 +3495,8 @@ export function installAcademy({
     if ([ACTION.CHOOSE_ASSEMBLY_HELPERS_AUDIENCE, ACTION.CHOOSE_VISITORS_ASSEMBLY_AUDIENCE].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, taskId: SPEAKING_EXPRESSION_TRANSFER_TASK_ID, stepId: 'adapt-message-to-assembly-helper-audience', correct: id === ACTION.CHOOSE_ASSEMBLY_HELPERS_AUDIENCE, errorCode: id === ACTION.CHOOSE_ASSEMBLY_HELPERS_AUDIENCE ? null : 'E_ENG_6_1_S2_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_SCHOOL_ASSEMBLY_SETUP_PURPOSE_S2, ACTION.CHOOSE_LUNCH_PLAN_PURPOSE].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, taskId: SPEAKING_EXPRESSION_TRANSFER_TASK_ID, stepId: 'select-message-purpose-for-assembly-setup', correct: id === ACTION.CHOOSE_SCHOOL_ASSEMBLY_SETUP_PURPOSE_S2, errorCode: id === ACTION.CHOOSE_SCHOOL_ASSEMBLY_SETUP_PURPOSE_S2 ? null : 'E_ENG_6_1_S2_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_HALL_830_FLAG_DETAIL, ACTION.CHOOSE_LIBRARY_10_DETAIL_TRANSFER].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, taskId: SPEAKING_EXPRESSION_TRANSFER_TASK_ID, stepId: 'select-notice-supported-time-place-detail', correct: id === ACTION.CHOOSE_HALL_830_FLAG_DETAIL, errorCode: id === ACTION.CHOOSE_HALL_830_FLAG_DETAIL ? null : 'E_ENG_6_1_S2_3', hintLevel: 0, response: id });
-    if ([ACTION.CHOOSE_CHAIR_HELPER_CLOSING, ACTION.CHOOSE_LIBRARY_HELPER_CLOSING].includes(id)) { const correct = id === ACTION.CHOOSE_CHAIR_HELPER_CLOSING; bridge.emit('attempt', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, taskId: SPEAKING_EXPRESSION_TRANSFER_TASK_ID, stepId: 'select-coherent-request-for-assembly-helper-message', correct, errorCode: correct ? null : 'E_ENG_6_1_S2_3', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 }); }
+    if ([ACTION.CHOOSE_CHAIR_HELPER_CLOSING, ACTION.CHOOSE_LIBRARY_HELPER_CLOSING].includes(id)) { const correct = id === ACTION.CHOOSE_CHAIR_HELPER_CLOSING; bridge.emit('attempt', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, taskId: SPEAKING_EXPRESSION_TRANSFER_TASK_ID, stepId: 'select-coherent-request-for-assembly-helper-message', correct, errorCode: correct ? null : 'E_ENG_6_1_S2_3', hintLevel: 0, response: id }); }
+    if (id === ACTION.SUBMIT_S2_ASSEMBLY_MESSAGE_DRAFT) bridge.emit('level_completed', { levelId: SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
     if ([ACTION.CHOOSE_HELPER_NOTE_FORMAT, ACTION.CHOOSE_LUNCH_MENU_FORMAT].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_MODEL_TASK_ID, stepId: 'select-a-message-form-for-assembly-helpers', correct: id === ACTION.CHOOSE_HELPER_NOTE_FORMAT, errorCode: id === ACTION.CHOOSE_HELPER_NOTE_FORMAT ? null : 'E_ENG_6_1_S3_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_COHERENT_ASSEMBLY_ORDER, ACTION.CHOOSE_REVERSED_ASSEMBLY_ORDER].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_MODEL_TASK_ID, stepId: 'order-greeting-purpose-and-supported-detail', correct: id === ACTION.CHOOSE_COHERENT_ASSEMBLY_ORDER, errorCode: id === ACTION.CHOOSE_COHERENT_ASSEMBLY_ORDER ? null : 'E_ENG_6_1_S3_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_FLAG_CHAIR_SUPPORT, ACTION.CHOOSE_LUNCH_CHART_SUPPORT].includes(id)) { const correct = id === ACTION.CHOOSE_FLAG_CHAIR_SUPPORT; bridge.emit('attempt', { levelId: SPEAKING_CONTENT_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_MODEL_TASK_ID, stepId: 'select-supporting-picture-card', correct, errorCode: correct ? null : 'E_ENG_6_1_S3_1', hintLevel: 1, response: id }); if (correct) bridge.emit('level_completed', { levelId: SPEAKING_CONTENT_MODEL_LEVEL_ID, phase: 'model', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 }); }
@@ -2240,10 +3506,382 @@ export function installAcademy({
     if ([ACTION.CHOOSE_CELEBRATION_NOTE_FORM, ACTION.CHOOSE_LIBRARY_VISIT_FORM].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, taskId: SPEAKING_CONTENT_TRANSFER_TASK_ID, stepId: 'select-form-for-republic-day-helper-plan', correct: id === ACTION.CHOOSE_CELEBRATION_NOTE_FORM, errorCode: id === ACTION.CHOOSE_CELEBRATION_NOTE_FORM ? null : 'E_ENG_6_1_S3_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_GREETING_EVENT_EVIDENCE_ORDER, ACTION.CHOOSE_EVIDENCE_GREETING_EVENT_ORDER].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, taskId: SPEAKING_CONTENT_TRANSFER_TASK_ID, stepId: 'order-message-for-republic-day-reader', correct: id === ACTION.CHOOSE_GREETING_EVENT_EVIDENCE_ORDER, errorCode: id === ACTION.CHOOSE_GREETING_EVENT_EVIDENCE_ORDER ? null : 'E_ENG_6_1_S3_3', hintLevel: 0, response: id });
     if ([ACTION.CHOOSE_FLAG_ENTRANCE_SUPPORT, ACTION.CHOOSE_BOOKSHELF_SUPPORT].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, taskId: SPEAKING_CONTENT_TRANSFER_TASK_ID, stepId: 'select-visual-support-for-celebration-preparation', correct: id === ACTION.CHOOSE_FLAG_ENTRANCE_SUPPORT, errorCode: id === ACTION.CHOOSE_FLAG_ENTRANCE_SUPPORT ? null : 'E_ENG_6_1_S3_3', hintLevel: 0, response: id });
-    if ([ACTION.CHOOSE_OFFER_HELP_CLOSING, ACTION.CHOOSE_LUNCH_HELP_CLOSING].includes(id)) { const correct = id === ACTION.CHOOSE_OFFER_HELP_CLOSING; bridge.emit('attempt', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, taskId: SPEAKING_CONTENT_TRANSFER_TASK_ID, stepId: 'select-coherent-independent-closing', correct, errorCode: correct ? null : 'E_ENG_6_1_S3_3', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 }); }
+    if ([ACTION.CHOOSE_OFFER_HELP_CLOSING, ACTION.CHOOSE_LUNCH_HELP_CLOSING].includes(id)) { const correct = id === ACTION.CHOOSE_OFFER_HELP_CLOSING; bridge.emit('attempt', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, taskId: SPEAKING_CONTENT_TRANSFER_TASK_ID, stepId: 'select-coherent-independent-closing', correct, errorCode: correct ? null : 'E_ENG_6_1_S3_3', hintLevel: 0, response: id }); }
+    if (id === ACTION.SUBMIT_SPEAKING_CONTENT_TRANSFER_DRAFT) bridge.emit('level_completed', { levelId: SPEAKING_CONTENT_TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 5, tasksCorrect: 4, tasksIndependentCorrect: 0 });
     if ([ACTION.CHOOSE_HELPER_NOTE_FORM_S4, ACTION.CHOOSE_CLASS_SCHEDULE_FORM_S4].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_S4_MODEL_TASK_ID, stepId: 'identify-form-for-republic-day-helper-message', correct: id === ACTION.CHOOSE_HELPER_NOTE_FORM_S4, errorCode: id === ACTION.CHOOSE_HELPER_NOTE_FORM_S4 ? null : 'E_ENG_6_1_S4_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_CLEAR_HELPER_MESSAGE_ORDER_S4, ACTION.CHOOSE_UNSUPPORTED_HELPER_ORDER_S4].includes(id)) bridge.emit('attempt', { levelId: SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_S4_MODEL_TASK_ID, stepId: 'organise-message-purpose-and-evidence', correct: id === ACTION.CHOOSE_CLEAR_HELPER_MESSAGE_ORDER_S4, errorCode: id === ACTION.CHOOSE_CLEAR_HELPER_MESSAGE_ORDER_S4 ? null : 'E_ENG_6_1_S4_1', hintLevel: 1, response: id });
     if ([ACTION.CHOOSE_FLAG_SETUP_EVIDENCE_S4, ACTION.CHOOSE_LUNCH_CHART_EVIDENCE_S4].includes(id)) { const correct = id === ACTION.CHOOSE_FLAG_SETUP_EVIDENCE_S4; bridge.emit('attempt', { levelId: SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, taskId: SPEAKING_CONTENT_S4_MODEL_TASK_ID, stepId: 'select-evidence-that-supports-the-message', correct, errorCode: correct ? null : 'E_ENG_6_1_S4_1', hintLevel: 1, response: id }); if (correct) bridge.emit('level_completed', { levelId: SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, phase: 'model', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 }); }
+    if ([ACTION.PLACE_LIBRARY_ON_SCHOOL_MAP, ACTION.PLACE_PLAYGROUND_ON_SCHOOL_MAP].includes(id)) bridge.emit('attempt', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, taskId: SCHOOL_DESCRIPTION_TASK_ID, stepId: 'scan-profile-and-place-library', correct: id === ACTION.PLACE_LIBRARY_ON_SCHOOL_MAP, errorCode: id === ACTION.PLACE_LIBRARY_ON_SCHOOL_MAP ? null : 'E_EX_SCHOOL_MAP_DETAIL', hintLevel: 1, response: id });
+    if ([ACTION.PLACE_GARDEN_ON_SCHOOL_MAP, ACTION.PLACE_LUNCH_ROOM_ON_SCHOOL_MAP].includes(id)) bridge.emit('attempt', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, taskId: SCHOOL_DESCRIPTION_TASK_ID, stepId: 'scan-profile-and-place-garden', correct: id === ACTION.PLACE_GARDEN_ON_SCHOOL_MAP, errorCode: id === ACTION.PLACE_GARDEN_ON_SCHOOL_MAP ? null : 'E_EX_SCHOOL_MAP_DETAIL', hintLevel: 1, response: id });
+    if ([ACTION.PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP, ACTION.PLACE_HALL_ON_SCHOOL_MAP].includes(id)) bridge.emit('attempt', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, taskId: SCHOOL_DESCRIPTION_TASK_ID, stepId: 'scan-profile-and-place-science-room', correct: id === ACTION.PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP, errorCode: id === ACTION.PLACE_SCIENCE_ROOM_ON_SCHOOL_MAP ? null : 'E_EX_SCHOOL_MAP_DETAIL', hintLevel: 1, response: id });
+    if ([ACTION.ORDER_SCHOOL_DESCRIPTION, ACTION.ORDER_SCHOOL_DESCRIPTION_MISSED].includes(id)) { const correct = id === ACTION.ORDER_SCHOOL_DESCRIPTION; bridge.emit('attempt', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, taskId: SCHOOL_DESCRIPTION_TASK_ID, stepId: 'organise-general-description-before-supporting-details', correct, errorCode: correct ? null : 'E_EX_SCHOOL_MAP_DETAIL', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: SCHOOL_DESCRIPTION_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 }); }
+    if ([ACTION.CHECK_OPENING_CLOCK, ACTION.MISS_OPENING_CLOCK].includes(id)) { const correct = id === ACTION.CHECK_OPENING_CLOCK; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'set-school-opening-time-from-timetable', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 1, response: id }); }
+    if ([ACTION.CHECK_CLOSING_CLOCK, ACTION.MISS_CLOSING_CLOCK].includes(id)) { const correct = id === ACTION.CHECK_CLOSING_CLOCK; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'set-school-closing-time-from-timetable', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 1, response: id }); }
+    if ([ACTION.ORDER_SCHOOL_DAY, ACTION.ORDER_SCHOOL_DAY_MISSED].includes(id)) { const correct = id === ACTION.ORDER_SCHOOL_DAY; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'match-start-and-finish-phrases-to-day-route', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: SCHOOL_TIME_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 }); }
+    if ([ACTION.CHECK_TRANSFER_OPENING_CLOCK, ACTION.MISS_TRANSFER_OPENING_CLOCK].includes(id)) { const correct = id === ACTION.CHECK_TRANSFER_OPENING_CLOCK; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'independently-set-new-school-opening-time', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 0, response: id }); }
+    if ([ACTION.CHECK_TRANSFER_CLOSING_CLOCK, ACTION.MISS_TRANSFER_CLOSING_CLOCK].includes(id)) { const correct = id === ACTION.CHECK_TRANSFER_CLOSING_CLOCK; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'independently-set-new-school-closing-time', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 0, response: id }); }
+    if ([ACTION.ORDER_TRANSFER_SCHOOL_DAY, ACTION.ORDER_TRANSFER_SCHOOL_DAY_MISSED].includes(id)) { const correct = id === ACTION.ORDER_TRANSFER_SCHOOL_DAY; bridge.emit('attempt', { levelId: SCHOOL_TIME_LEVEL_ID, taskId: SCHOOL_TIME_TASK_ID, stepId: 'independently-order-opening-break-and-closing', correct, errorCode: correct ? null : 'E_EX_SCHOOL_START_FINISH_SWAP', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: SCHOOL_TIME_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 }); }
+    const guidedReasonCorrect = [ACTION.REASON_GUIDED_LIBRARY, ACTION.REASON_GUIDED_SCIENCE, ACTION.REASON_GUIDED_SPORT].includes(id);
+    const guidedReasonAttempt = guidedReasonCorrect || id === ACTION.REASON_GUIDED_MISSED;
+    if (guidedReasonAttempt) bridge.emit('attempt', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, taskId: SCHOOL_ACTIVITY_TASK_ID, stepId: 'match-a-reason-to-the-chosen-school-activity', correct: guidedReasonCorrect, errorCode: guidedReasonCorrect ? null : 'E_EX_ACTIVITY_REASON_MISMATCH', hintLevel: 1, response: id });
+    const guidedSentenceCorrect = [ACTION.SENTENCE_GUIDED_LIBRARY, ACTION.SENTENCE_GUIDED_SCIENCE, ACTION.SENTENCE_GUIDED_SPORT].includes(id);
+    if (guidedSentenceCorrect || id === ACTION.SENTENCE_GUIDED_MISSED) { bridge.emit('attempt', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, taskId: SCHOOL_ACTIVITY_TASK_ID, stepId: 'assemble-activity-and-supporting-because-reason', correct: guidedSentenceCorrect, errorCode: guidedSentenceCorrect ? null : 'E_EX_ACTIVITY_REASON_MISMATCH', hintLevel: 0, response: id }); if (guidedSentenceCorrect) bridge.emit('level_completed', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 }); }
+    const transferReasonCorrect = [ACTION.REASON_TRANSFER_ART, ACTION.REASON_TRANSFER_GARDEN, ACTION.REASON_TRANSFER_MUSIC].includes(id);
+    if (transferReasonCorrect || id === ACTION.REASON_TRANSFER_MISSED) bridge.emit('attempt', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, taskId: SCHOOL_ACTIVITY_TASK_ID, stepId: 'independently-match-new-activity-to-a-new-reason', correct: transferReasonCorrect, errorCode: transferReasonCorrect ? null : 'E_EX_ACTIVITY_REASON_MISMATCH', hintLevel: 0, response: id });
+    const transferSentenceCorrect = [ACTION.SENTENCE_TRANSFER_ART, ACTION.SENTENCE_TRANSFER_GARDEN, ACTION.SENTENCE_TRANSFER_MUSIC].includes(id);
+    if (transferSentenceCorrect || id === ACTION.SENTENCE_TRANSFER_MISSED) { bridge.emit('attempt', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, taskId: SCHOOL_ACTIVITY_TASK_ID, stepId: 'independently-build-a-coherent-new-activity-preference', correct: transferSentenceCorrect, errorCode: transferSentenceCorrect ? null : 'E_EX_ACTIVITY_REASON_MISMATCH', hintLevel: 0, response: id }); if (transferSentenceCorrect) bridge.emit('level_completed', { levelId: SCHOOL_ACTIVITY_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 }); }
+    const guidedRuleCorrect = [ACTION.GUIDED_RULE_LISTEN, ACTION.GUIDED_RULE_WALK].includes(id);
+    const guidedRuleAttempt = guidedRuleCorrect || [ACTION.GUIDED_RULE_SHOUT, ACTION.GUIDED_RULE_RUN].includes(id);
+    if (guidedRuleAttempt) { const stepId = [ACTION.GUIDED_RULE_LISTEN, ACTION.GUIDED_RULE_SHOUT].includes(id) ? 'match-classroom-speaking-situation-to-a-rule' : 'match-corridor-action-to-a-rule'; bridge.emit('attempt', { levelId: SCHOOL_RULES_LEVEL_ID, taskId: SCHOOL_RULES_TASK_ID, stepId, correct: guidedRuleCorrect, errorCode: guidedRuleCorrect ? null : 'E_EX_RULE_POLARITY', hintLevel: 1, response: id }); if (id === ACTION.GUIDED_RULE_WALK) bridge.emit('level_completed', { levelId: SCHOOL_RULES_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 }); }
+    const transferRuleCorrect = [ACTION.TRANSFER_RULE_GOGGLES, ACTION.TRANSFER_RULE_WAIT].includes(id);
+    const transferRuleAttempt = transferRuleCorrect || [ACTION.TRANSFER_RULE_TOUCH, ACTION.TRANSFER_RULE_PUSH].includes(id);
+    if (transferRuleAttempt) { const stepId = [ACTION.TRANSFER_RULE_GOGGLES, ACTION.TRANSFER_RULE_TOUCH].includes(id) ? 'apply-school-rule-to-new-lab-context' : 'apply-school-rule-to-new-queue-context'; bridge.emit('attempt', { levelId: SCHOOL_RULES_LEVEL_ID, taskId: SCHOOL_RULES_TASK_ID, stepId, correct: transferRuleCorrect, errorCode: transferRuleCorrect ? null : 'E_EX_RULE_POLARITY', hintLevel: 0, response: id }); if (id === ACTION.TRANSFER_RULE_WAIT) bridge.emit('level_completed', { levelId: SCHOOL_RULES_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 }); }
+    if (id === ACTION.START_SCHOOL_DUTY) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_DUTY_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_SCHOOL_DUTY_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_DUTY_LEVEL_ID, phase: 'independent' });
+    const guidedDutyCorrect = [ACTION.GUIDED_LIBRARY_RETURN, ACTION.GUIDED_CLASSROOM_HANDOUT].includes(id);
+    const guidedDutyAttempt = guidedDutyCorrect || [ACTION.GUIDED_LIBRARY_MISS, ACTION.GUIDED_CLASSROOM_MISS].includes(id);
+    if (guidedDutyAttempt) { const stepId = [ACTION.GUIDED_LIBRARY_RETURN, ACTION.GUIDED_LIBRARY_MISS].includes(id) ? 'match-library-helper-role-to-a-fitting-duty' : 'match-class-helper-role-to-a-fitting-duty'; bridge.emit('attempt', { levelId: SCHOOL_DUTY_LEVEL_ID, taskId: SCHOOL_DUTY_TASK_ID, stepId, correct: guidedDutyCorrect, errorCode: guidedDutyCorrect ? null : 'E_EX_ROLE_DUTY_LINK', hintLevel: 1, response: id }); if (id === ACTION.GUIDED_CLASSROOM_HANDOUT) bridge.emit('level_completed', { levelId: SCHOOL_DUTY_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 }); }
+    const transferDutyCorrect = [ACTION.TRANSFER_EVENT_CARDS, ACTION.TRANSFER_EVENT_SENTENCE].includes(id);
+    const transferDutyAttempt = transferDutyCorrect || [ACTION.TRANSFER_EVENT_MISS, ACTION.TRANSFER_EVENT_SENTENCE_MISS].includes(id);
+    if (transferDutyAttempt) { const stepId = [ACTION.TRANSFER_EVENT_CARDS, ACTION.TRANSFER_EVENT_MISS].includes(id) ? 'apply-helper-duty-at-a-new-school-event' : 'compose-a-new-role-and-duty-message'; bridge.emit('attempt', { levelId: SCHOOL_DUTY_LEVEL_ID, taskId: SCHOOL_DUTY_TASK_ID, stepId, correct: transferDutyCorrect, errorCode: transferDutyCorrect ? null : 'E_EX_ROLE_DUTY_LINK', hintLevel: 0, response: id }); if (id === ACTION.TRANSFER_EVENT_SENTENCE) bridge.emit('level_completed', { levelId: SCHOOL_DUTY_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 }); }
+    if (id === ACTION.START_CLASSROOM_DESCRIPTION) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_CLASSROOM_DESCRIPTION_TRANSFER) bridge.emit('level_started', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, phase: 'independent' });
+    const classroomHuntNext = new Map([[ACTION.FIND_CLASSROOM_BOARD,'school-classroom-hunt-window'],[ACTION.FIND_CLASSROOM_WINDOW,'school-classroom-hunt-bookcase'],[ACTION.FIND_CLASSROOM_BOOKCASE,'school-classroom-hunt-desk'],[ACTION.FIND_CLASSROOM_DESK,'school-classroom-guided-complete']]);
+    if (classroomHuntNext.has(id)) { const correct = api.state().stage === classroomHuntNext.get(id); const stepId = id === ACTION.FIND_CLASSROOM_BOARD ? 'locate-board-from-classroom-view' : id === ACTION.FIND_CLASSROOM_WINDOW ? 'locate-window-from-classroom-view' : id === ACTION.FIND_CLASSROOM_BOOKCASE ? 'locate-bookcase-from-classroom-view' : 'locate-teacher-desk-from-classroom-view'; bridge.emit('attempt', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, taskId: CLASSROOM_DESCRIPTION_TASK_ID, stepId, correct, errorCode: correct ? null : 'E_EX_CLASSROOM_OBJECT_LOCATION', hintLevel: 1, response: id }); if (id === ACTION.FIND_CLASSROOM_DESK && correct) bridge.emit('level_completed', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 }); }
+    const classroomLayoutAttempt = [ACTION.PLACE_LAYOUT_CLOCK, ACTION.PLACE_LAYOUT_CLOCK_MISS, ACTION.PLACE_LAYOUT_SHELVES, ACTION.PLACE_LAYOUT_SHELVES_MISS, ACTION.PLACE_LAYOUT_DESKS, ACTION.PLACE_LAYOUT_DESKS_MISS].includes(id);
+    if (classroomLayoutAttempt) { const correct = [ACTION.PLACE_LAYOUT_CLOCK, ACTION.PLACE_LAYOUT_SHELVES, ACTION.PLACE_LAYOUT_DESKS].includes(id); const stepId = [ACTION.PLACE_LAYOUT_CLOCK, ACTION.PLACE_LAYOUT_CLOCK_MISS].includes(id) ? 'place-clock-using-above-board-clue' : [ACTION.PLACE_LAYOUT_SHELVES, ACTION.PLACE_LAYOUT_SHELVES_MISS].includes(id) ? 'place-shelves-using-window-clue' : 'place-desks-using-room-centre-clue'; bridge.emit('attempt', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, taskId: CLASSROOM_DESCRIPTION_TASK_ID, stepId, correct, errorCode: correct ? null : 'E_EX_CLASSROOM_OBJECT_LOCATION', hintLevel: 0, response: id }); }
+    if ([ACTION.ORDER_CLASSROOM_DESCRIPTION, ACTION.ORDER_CLASSROOM_DESCRIPTION_MISS].includes(id)) { const correct = id === ACTION.ORDER_CLASSROOM_DESCRIPTION; bridge.emit('attempt', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, taskId: CLASSROOM_DESCRIPTION_TASK_ID, stepId: 'arrange-description-from-room-to-supporting-details', correct, errorCode: correct ? null : 'E_EX_CLASSROOM_OBJECT_LOCATION', hintLevel: 0, response: id }); if (correct) bridge.emit('level_completed', { levelId: CLASSROOM_DESCRIPTION_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 }); }
+    if (id === ACTION.START_GROUP_WORK) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_GROUP_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_PERMISSION_PRACTICE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_PERMISSION_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_PERMISSION_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_PERMISSION_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_LISTENING_ROUTINE) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_LISTENING_ROUTINE_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_LISTENING_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_LISTENING_ROUTINE_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_L148_PROHIBITION) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_PROHIBITION_LEVEL_ID, phase: 'guided' }); }
+    if (id === ACTION.START_L148_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_PROHIBITION_LEVEL_ID, phase: 'independent' });
+    const groupPlacementNext = new Map([
+      [ACTION.PAIR_STUDENT_1,'school-groups-guided-pairs-2'],[ACTION.PAIR_STUDENT_2,'school-groups-guided-pairs-3'],[ACTION.PAIR_STUDENT_3,'school-groups-guided-pairs-4'],[ACTION.PAIR_STUDENT_4,'school-groups-guided-pairs-complete'],
+      [ACTION.GROUP_STUDENT_1,'school-groups-guided-group-2'],[ACTION.GROUP_STUDENT_2,'school-groups-guided-group-3'],[ACTION.GROUP_STUDENT_3,'school-groups-guided-group-4'],[ACTION.GROUP_STUDENT_4,'school-groups-guided-preference'],
+      [ACTION.TRANSFER_PAIR_1,'school-groups-transfer-pairs-2'],[ACTION.TRANSFER_PAIR_2,'school-groups-transfer-pairs-3'],[ACTION.TRANSFER_PAIR_3,'school-groups-transfer-pairs-4'],[ACTION.TRANSFER_PAIR_4,'school-groups-transfer-pair-reason'],
+      [ACTION.TRANSFER_GROUP_1,'school-groups-transfer-group-2'],[ACTION.TRANSFER_GROUP_2,'school-groups-transfer-group-3'],[ACTION.TRANSFER_GROUP_3,'school-groups-transfer-group-4'],[ACTION.TRANSFER_GROUP_4,'school-groups-transfer-group-reason'],
+    ]);
+    if (groupPlacementNext.has(id)) {
+      const correct = api.state().stage === groupPlacementNext.get(id);
+      const independent = id.startsWith('place-') && (id.includes('transfer-') || api.state().stage.startsWith('school-groups-transfer-'));
+      const guidedPair = [ACTION.PAIR_STUDENT_1,ACTION.PAIR_STUDENT_2,ACTION.PAIR_STUDENT_3,ACTION.PAIR_STUDENT_4].includes(id);
+      const stepId = guidedPair ? `place-role-${[ACTION.PAIR_STUDENT_1,ACTION.PAIR_STUDENT_2,ACTION.PAIR_STUDENT_3,ACTION.PAIR_STUDENT_4].indexOf(id)+1}-within-two-pairs` : id.startsWith('place-') && id.includes('transfer-pair') ? `place-role-${[ACTION.TRANSFER_PAIR_1,ACTION.TRANSFER_PAIR_2,ACTION.TRANSFER_PAIR_3,ACTION.TRANSFER_PAIR_4].indexOf(id)+1}-within-transfer-pairs` : id.startsWith('place-') && id.includes('transfer-shared') ? `place-role-${[ACTION.TRANSFER_GROUP_1,ACTION.TRANSFER_GROUP_2,ACTION.TRANSFER_GROUP_3,ACTION.TRANSFER_GROUP_4].indexOf(id)+1}-within-transfer-group` : `place-role-${[ACTION.GROUP_STUDENT_1,ACTION.GROUP_STUDENT_2,ACTION.GROUP_STUDENT_3,ACTION.GROUP_STUDENT_4].indexOf(id)+1}-around-shared-table`;
+      bridge.emit('attempt', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, taskId: SCHOOL_GROUP_WORK_TASK_ID, stepId, correct, errorCode: correct ? null : 'E_EX_GROUP_LAYOUT_SEQUENCE', hintLevel: independent ? 0 : 1, response: id });
+    }
+    const guidedPreferenceIds = [ACTION.PAIRS_SHARE_REASON,ACTION.PAIRS_GROUP_REASON_MISS,ACTION.GROUP_SPLIT_REASON_MISS,ACTION.GROUP_SHARE_REASON];
+    if (guidedPreferenceIds.includes(id)) {
+      const correct = [ACTION.PAIRS_SHARE_REASON,ACTION.GROUP_SHARE_REASON].includes(id);
+      bridge.emit('attempt', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, taskId: SCHOOL_GROUP_WORK_TASK_ID, stepId: 'connect-preferred-arrangement-to-a-supported-because-reason', correct, errorCode: correct ? null : 'E_EX_GROUP_PREFERENCE_REASON', hintLevel: 1, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, phase: 'guided', tasksTotal: 9, tasksCorrect: 9, tasksIndependentCorrect: 0 });
+    }
+    const transferReasonIds = [ACTION.TRANSFER_PAIR_REASON,ACTION.TRANSFER_PAIR_REASON_MISS,ACTION.TRANSFER_GROUP_REASON,ACTION.TRANSFER_GROUP_REASON_MISS];
+    if (transferReasonIds.includes(id)) {
+      const correct = [ACTION.TRANSFER_PAIR_REASON,ACTION.TRANSFER_GROUP_REASON].includes(id);
+      bridge.emit('attempt', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, taskId: SCHOOL_GROUP_WORK_TASK_ID, stepId: 'justify-an-arrangement-for-a-new-welcome-display-task', correct, errorCode: correct ? null : 'E_EX_GROUP_PREFERENCE_REASON', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: SCHOOL_GROUP_WORK_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    const guidedPermissionChoices = [ACTION.PERMISSION_GUIDED_MAY,ACTION.PERMISSION_GUIDED_CAN,ACTION.PERMISSION_GUIDED_I,ACTION.PERMISSION_GUIDED_WANT,ACTION.PERMISSION_GUIDED_BORROW,ACTION.PERMISSION_GUIDED_OPEN,ACTION.PERMISSION_GUIDED_TAKE,ACTION.PERMISSION_GUIDED_RULER,ACTION.PERMISSION_GUIDED_WINDOW,ACTION.PERMISSION_GUIDED_BOOK,ACTION.PERMISSION_GUIDED_PLEASE,ACTION.PERMISSION_GUIDED_NOW,ACTION.PERMISSION_GUIDED_NO];
+    if (guidedPermissionChoices.includes(id)) {
+      const expected = [null,ACTION.PERMISSION_GUIDED_BORROW,ACTION.PERMISSION_GUIDED_RULER,ACTION.PERMISSION_GUIDED_PLEASE];
+      const selectedIndex = [ACTION.PERMISSION_GUIDED_MAY,ACTION.PERMISSION_GUIDED_CAN].includes(id) ? 1 : expected.indexOf(id) + 1;
+      const expectedNext = selectedIndex === 4 ? 'school-permission-guided-response' : `school-permission-guided-build-${selectedIndex + 1}`;
+      const correct = selectedIndex > 0 && (selectedIndex === 1 || id === expected[selectedIndex - 1]) && api.state().stage === expectedNext;
+      const stepId = selectedIndex || Number(api.state().stage.slice(-1));
+      bridge.emit('attempt', { levelId: SCHOOL_PERMISSION_LEVEL_ID, taskId: SCHOOL_PERMISSION_TASK_ID, stepId: `assemble-guided-request-part-${stepId}`, correct, errorCode: correct ? null : 'E_EX_PERMISSION_REQUEST_FORM', hintLevel: 1, response: id });
+    }
+    if ([ACTION.PERMISSION_GUIDED_RESPONSE,ACTION.PERMISSION_GUIDED_RESPONSE_MISS].includes(id)) {
+      const correct = id === ACTION.PERMISSION_GUIDED_RESPONSE;
+      bridge.emit('attempt', { levelId: SCHOOL_PERMISSION_LEVEL_ID, taskId: SCHOOL_PERMISSION_TASK_ID, stepId: 'match-ruler-request-to-a-fitting-teacher-response', correct, errorCode: correct ? null : 'E_EX_PERMISSION_REQUEST_RESPONSE', hintLevel: 1, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: SCHOOL_PERMISSION_LEVEL_ID, phase: 'guided', tasksTotal: 5, tasksCorrect: 5, tasksIndependentCorrect: 0 });
+    }
+    const transferPermissionChoices = [ACTION.PERMISSION_TRANSFER_MAY,ACTION.PERMISSION_TRANSFER_CAN,ACTION.PERMISSION_TRANSFER_I,ACTION.PERMISSION_TRANSFER_WANT,ACTION.PERMISSION_TRANSFER_BORROW,ACTION.PERMISSION_TRANSFER_OPEN,ACTION.PERMISSION_TRANSFER_TAKE,ACTION.PERMISSION_TRANSFER_WINDOW,ACTION.PERMISSION_TRANSFER_RULER,ACTION.PERMISSION_TRANSFER_BOOK,ACTION.PERMISSION_TRANSFER_PLEASE,ACTION.PERMISSION_TRANSFER_NOW,ACTION.PERMISSION_TRANSFER_NO];
+    if (transferPermissionChoices.includes(id)) {
+      const expected = [null,ACTION.PERMISSION_TRANSFER_OPEN,ACTION.PERMISSION_TRANSFER_WINDOW,ACTION.PERMISSION_TRANSFER_PLEASE];
+      const selectedIndex = [ACTION.PERMISSION_TRANSFER_MAY,ACTION.PERMISSION_TRANSFER_CAN].includes(id) ? 1 : expected.indexOf(id) + 1;
+      const expectedNext = selectedIndex === 4 ? 'school-permission-transfer-response' : `school-permission-transfer-build-${selectedIndex + 1}`;
+      const correct = selectedIndex > 0 && (selectedIndex === 1 || id === expected[selectedIndex - 1]) && api.state().stage === expectedNext;
+      const stepId = selectedIndex || Number(api.state().stage.slice(-1));
+      bridge.emit('attempt', { levelId: SCHOOL_PERMISSION_LEVEL_ID, taskId: SCHOOL_PERMISSION_TASK_ID, stepId: `assemble-new-window-request-part-${stepId}`, correct, errorCode: correct ? null : 'E_EX_PERMISSION_REQUEST_FORM', hintLevel: 0, response: id });
+    }
+    if ([ACTION.PERMISSION_TRANSFER_RESPONSE,ACTION.PERMISSION_TRANSFER_RESPONSE_MISS].includes(id)) {
+      const correct = id === ACTION.PERMISSION_TRANSFER_RESPONSE;
+      bridge.emit('attempt', { levelId: SCHOOL_PERMISSION_LEVEL_ID, taskId: SCHOOL_PERMISSION_TASK_ID, stepId: 'match-new-window-request-to-a-fitting-teacher-response', correct, errorCode: correct ? null : 'E_EX_PERMISSION_REQUEST_RESPONSE', hintLevel: 0, response: id });
+      if (correct) bridge.emit('level_completed', { levelId: SCHOOL_PERMISSION_LEVEL_ID, phase: 'independent', tasksTotal: 5, tasksCorrect: 5, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 5 : 0 });
+    }
+    const listeningRoutineExpected = new Map([
+      [ACTION.GUIDED_LISTEN_ACTION,'school-listening-guided-2'],[ACTION.GUIDED_INTERRUPT_MISS,null],
+      [ACTION.GUIDED_WAIT_ACTION,'school-listening-guided-3'],[ACTION.GUIDED_SHOUT_MISS,null],
+      [ACTION.GUIDED_SPEAK_ACTION,'school-listening-guided-complete'],[ACTION.GUIDED_WALK_MISS,null],
+      [ACTION.TRANSFER_LISTEN_ACTION,'school-listening-transfer-2'],[ACTION.TRANSFER_START_EARLY_MISS,null],
+      [ACTION.TRANSFER_HAND_ACTION,'school-listening-transfer-3'],[ACTION.TRANSFER_CALL_MISS,null],
+      [ACTION.TRANSFER_FOLLOW_ACTION,'school-listening-transfer-complete'],[ACTION.TRANSFER_RANDOM_MISS,null],
+    ]);
+    const guidedRoutineActions = [ACTION.GUIDED_LISTEN_ACTION,ACTION.GUIDED_INTERRUPT_MISS,ACTION.GUIDED_WAIT_ACTION,ACTION.GUIDED_SHOUT_MISS,ACTION.GUIDED_SPEAK_ACTION,ACTION.GUIDED_WALK_MISS];
+    const transferRoutineActions = [ACTION.TRANSFER_LISTEN_ACTION,ACTION.TRANSFER_START_EARLY_MISS,ACTION.TRANSFER_HAND_ACTION,ACTION.TRANSFER_CALL_MISS,ACTION.TRANSFER_FOLLOW_ACTION,ACTION.TRANSFER_RANDOM_MISS];
+    if (listeningRoutineExpected.has(id)) {
+      const next = listeningRoutineExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const independent = transferRoutineActions.includes(id);
+      const step = Math.floor((independent ? transferRoutineActions : guidedRoutineActions).indexOf(id) / 2) + 1;
+      bridge.emit('attempt', { levelId: SCHOOL_LISTENING_ROUTINE_LEVEL_ID, taskId: SCHOOL_LISTENING_ROUTINE_TASK_ID, stepId: `${independent ? 'apply-new-directions' : 'model-teacher-talk'}-step-${step}`, correct, errorCode: correct ? null : 'E_EX_LISTENING_TURN_TAKING', hintLevel: independent ? 0 : 1, response: id });
+      if (id === ACTION.GUIDED_SPEAK_ACTION && correct) bridge.emit('level_completed', { levelId: SCHOOL_LISTENING_ROUTINE_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.TRANSFER_FOLLOW_ACTION && correct) bridge.emit('level_completed', { levelId: SCHOOL_LISTENING_ROUTINE_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    const prohibitionExpected = new Map([
+      [ACTION.L148_GUIDED_SHOUT,'school-prohibition-guided-2'],[ACTION.L148_GUIDED_LISTEN_MISS,null],
+      [ACTION.L148_GUIDED_MUSTNT,'school-prohibition-guided-3'],[ACTION.L148_GUIDED_MUST_MISS,null],
+      [ACTION.L148_GUIDED_DURING,'school-prohibition-guided-complete'],[ACTION.L148_GUIDED_AFTER_MISS,null],
+      [ACTION.L148_TRANSFER_WALK,'school-prohibition-transfer-2'],[ACTION.L148_TRANSFER_WAIT_MISS,null],
+      [ACTION.L148_TRANSFER_MUSTNT,'school-prohibition-transfer-3'],[ACTION.L148_TRANSFER_MUST_MISS,null],
+      [ACTION.L148_TRANSFER_DEMO,'school-prohibition-transfer-complete'],[ACTION.L148_TRANSFER_AFTER_MISS,null],
+    ]);
+    if (prohibitionExpected.has(id)) {
+      const next = prohibitionExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const independent = [ACTION.L148_TRANSFER_WALK, ACTION.L148_TRANSFER_WAIT_MISS, ACTION.L148_TRANSFER_MUSTNT, ACTION.L148_TRANSFER_MUST_MISS, ACTION.L148_TRANSFER_DEMO, ACTION.L148_TRANSFER_AFTER_MISS].includes(id);
+      const step = id.includes('shout-during') || id.includes('listen-as') || id.includes('walk-around') || id.includes('wait-as') ? 1 : id.includes('mustnt') || id.includes('must-for') ? 2 : 3;
+      bridge.emit('attempt', { levelId: SCHOOL_PROHIBITION_LEVEL_ID, taskId: SCHOOL_PROHIBITION_TASK_ID, stepId: `${independent ? 'new-art-demo' : 'guided-class-rule'}-step-${step}`, correct, errorCode: correct ? null : 'E_EX_PROHIBITION_POLARITY', hintLevel: independent ? 0 : 1, response: id });
+      if (id === ACTION.L148_GUIDED_DURING && correct) bridge.emit('level_completed', { levelId: SCHOOL_PROHIBITION_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L148_TRANSFER_DEMO && correct) bridge.emit('level_completed', { levelId: SCHOOL_PROHIBITION_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    if ([ACTION.START_L149_ROUTE, ACTION.START_L149_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_ROUTE_LEVEL_ID, phase: id === ACTION.START_L149_ROUTE ? 'guided' : 'independent' });
+    const routeExpected = new Map([
+      [ACTION.L149_ROUTE_START, 'school-route-guided-path'], [ACTION.L149_ROUTE_START_MISS, null],
+      [ACTION.L149_ROUTE_HALL, 'school-route-guided-revise'], [ACTION.L149_ROUTE_COURTYARD_MISS, null],
+      [ACTION.L149_ROUTE_REVISE, 'school-route-guided-complete'], [ACTION.L149_ROUTE_KEEP_MISS, null],
+      [ACTION.L149_TRANSFER_GATE, 'school-route-transfer-path'], [ACTION.L149_TRANSFER_LIBRARY_MISS, null],
+      [ACTION.L149_TRANSFER_GARDEN, 'school-route-transfer-complete'], [ACTION.L149_TRANSFER_HALL_MISS, null],
+    ]);
+    if (routeExpected.has(id)) {
+      const next = routeExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const independent = [ACTION.L149_TRANSFER_GATE, ACTION.L149_TRANSFER_LIBRARY_MISS, ACTION.L149_TRANSFER_GARDEN, ACTION.L149_TRANSFER_HALL_MISS].includes(id);
+      const firstStep = [ACTION.L149_ROUTE_START, ACTION.L149_ROUTE_START_MISS, ACTION.L149_TRANSFER_GATE, ACTION.L149_TRANSFER_LIBRARY_MISS].includes(id);
+      bridge.emit('attempt', { levelId: SCHOOL_ROUTE_LEVEL_ID, taskId: SCHOOL_ROUTE_TASK_ID, stepId: `${independent ? 'new-visitor-map' : 'arrival-route'}-${firstStep ? 'choose-evidence-supported-start' : independent ? 'choose-open-path' : id.includes('revise') || id.includes('keep') ? 'revise-after-new-clue' : 'follow-first-route'}`, correct, errorCode: correct ? null : 'E_EX_ROUTE_EVIDENCE', hintLevel: independent ? 0 : 1, response: id });
+      if (id === ACTION.L149_ROUTE_REVISE && correct) bridge.emit('level_completed', { levelId: SCHOOL_ROUTE_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L149_TRANSFER_GARDEN && correct) bridge.emit('level_completed', { levelId: SCHOOL_ROUTE_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    if ([ACTION.START_L150_TEAM, ACTION.START_L150_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_TEAM_LEVEL_ID, phase: id === ACTION.START_L150_TEAM ? 'guided' : 'independent' });
+    const teamExpected = new Map([
+      [ACTION.L150_GUIDED_GATE_GUIDE,'school-team-guided-desk'],[ACTION.L150_GUIDED_GATE_HELPER,null],[ACTION.L150_GUIDED_GATE_LEADER,null],
+      [ACTION.L150_GUIDED_DESK_HELPER,'school-team-guided-hall'],[ACTION.L150_GUIDED_DESK_GUIDE,null],[ACTION.L150_GUIDED_DESK_LEADER,null],
+      [ACTION.L150_GUIDED_HALL_LEADER,'school-team-guided-complete'],[ACTION.L150_GUIDED_HALL_HELPER,null],[ACTION.L150_GUIDED_HALL_GUIDE,null],
+      [ACTION.L150_TRANSFER_LIBRARY_HELPER,'school-team-transfer-welcome'],[ACTION.L150_TRANSFER_LIBRARY_GUIDE,null],[ACTION.L150_TRANSFER_LIBRARY_LEADER,null],
+      [ACTION.L150_TRANSFER_WELCOME_GUIDE,'school-team-transfer-schedule'],[ACTION.L150_TRANSFER_WELCOME_HELPER,null],[ACTION.L150_TRANSFER_WELCOME_LEADER,null],
+      [ACTION.L150_TRANSFER_SCHEDULE_LEADER,'school-team-transfer-complete'],[ACTION.L150_TRANSFER_SCHEDULE_HELPER,null],[ACTION.L150_TRANSFER_SCHEDULE_GUIDE,null],
+    ]);
+    if (teamExpected.has(id)) {
+      const next = teamExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const transfer = id.startsWith('transfer-');
+      const step = id.includes('gate-') || id.includes('library-') ? 1 : id.includes('desk-') || id.includes('welcome-') ? 2 : 3;
+      bridge.emit('attempt', { levelId: SCHOOL_TEAM_LEVEL_ID, taskId: SCHOOL_TEAM_TASK_ID, stepId: `${transfer ? 'new-event-team' : 'assembly-team'}-station-${step}`, correct, errorCode: correct ? null : 'E_EX_ROLE_STATION_BALANCE', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L150_GUIDED_HALL_LEADER && correct) bridge.emit('level_completed', { levelId: SCHOOL_TEAM_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L150_TRANSFER_SCHEDULE_LEADER && correct) bridge.emit('level_completed', { levelId: SCHOOL_TEAM_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    if ([ACTION.START_L157_ROUTINE, ACTION.START_L157_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_ROUTINE_LEVEL_ID, phase: id === ACTION.START_L157_ROUTINE ? 'guided' : 'independent' });
+    const routineExpected = new Map([
+      [ACTION.L157_GUIDED_HABIT, 'school-routine-guided-now'], [ACTION.L157_GUIDED_HABIT_MISS, null],
+      [ACTION.L157_GUIDED_NOW, 'school-routine-guided-complete'], [ACTION.L157_GUIDED_NOW_MISS, null],
+      [ACTION.L157_TRANSFER_HABIT, 'school-routine-transfer-now'], [ACTION.L157_TRANSFER_HABIT_MISS, null],
+      [ACTION.L157_TRANSFER_NOW, 'school-routine-transfer-complete'], [ACTION.L157_TRANSFER_NOW_MISS, null],
+    ]);
+    if (routineExpected.has(id)) {
+      const transfer = id.startsWith('place-library-') || id.startsWith('place-art-demo-');
+      const expected = routineExpected.get(id);
+      const correct = Boolean(expected) && api.state().stage === expected;
+      const item = id.includes('daily-study') || id.includes('library-log') ? 'sort-repeated-routine-from-time-cue' : 'sort-live-action-from-time-cue';
+      bridge.emit('attempt', { levelId: SCHOOL_ROUTINE_LEVEL_ID, taskId: SCHOOL_ROUTINE_TASK_ID, stepId: `${transfer ? 'new-context' : 'guided'}-${item}`, correct, errorCode: correct ? null : 'E_EX_HABIT_VS_NOW', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L157_GUIDED_NOW && correct) bridge.emit('level_completed', { levelId: SCHOOL_ROUTINE_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L157_TRANSFER_NOW && correct) bridge.emit('level_completed', { levelId: SCHOOL_ROUTINE_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    if ([ACTION.START_L158_FREQUENCY, ACTION.START_L158_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_FREQUENCY_LEVEL_ID, phase: id === ACTION.START_L158_FREQUENCY ? 'guided' : 'independent' });
+    const frequencyExpected = new Map([
+      [ACTION.L158_GUIDED_MON,'school-frequency-guided-mon'], [ACTION.L158_GUIDED_WED,'school-frequency-guided-wed'], [ACTION.L158_GUIDED_FRI,'school-frequency-guided-fri'],
+      [ACTION.L158_GUIDED_THREE,'school-frequency-guided-marker'], [ACTION.L158_GUIDED_COUNT_MISS,null], [ACTION.L158_GUIDED_ONCE_MISS,null], [ACTION.L158_GUIDED_HOW_OFTEN,'school-frequency-guided-complete'], [ACTION.L158_GUIDED_WHERE_MISS,null],
+      [ACTION.L158_TRANSFER_TUE,'school-frequency-transfer-thu'], [ACTION.L158_TRANSFER_THU,'school-frequency-transfer-marker'], [ACTION.L158_TRANSFER_COUNT_MISS,null],
+      [ACTION.L158_TRANSFER_TWICE,'school-frequency-transfer-question'], [ACTION.L158_TRANSFER_DAILY_MISS,null], [ACTION.L158_TRANSFER_HOW_OFTEN,'school-frequency-transfer-complete'], [ACTION.L158_TRANSFER_WHERE_MISS,null],
+    ]);
+    if (frequencyExpected.has(id)) {
+      const transfer = id.includes('transfer-') || id.includes('twice-a-week') || id.includes('every-day');
+      const next = frequencyExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const step = id.includes('monday') || id.includes('tuesday') ? 'count-first-scheduled-day' : id.includes('wednesday') || id.includes('thursday') ? 'count-next-scheduled-day' : id.includes('friday') ? 'count-final-scheduled-day' : id.includes('unmarked') ? 'reject-empty-day' : id.includes('marker') || id.includes('once') || id.includes('every-day') ? 'place-frequency-marker' : id.includes('where') ? 'build-frequency-question' : 'build-how-often-question';
+      bridge.emit('attempt', { levelId: SCHOOL_FREQUENCY_LEVEL_ID, taskId: SCHOOL_FREQUENCY_TASK_ID, stepId: `${transfer ? 'new-weekly-context' : 'guided-study-board'}-${step}`, correct, errorCode: correct ? null : 'E_EX_FREQUENCY_COUNT', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L158_GUIDED_HOW_OFTEN && correct) bridge.emit('level_completed', { levelId: SCHOOL_FREQUENCY_LEVEL_ID, phase: 'guided', tasksTotal: 5, tasksCorrect: 5, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L158_TRANSFER_HOW_OFTEN && correct) bridge.emit('level_completed', { levelId: SCHOOL_FREQUENCY_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
+    }
+    if ([ACTION.START_L159_OWNERSHIP, ACTION.START_L159_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_OWNERSHIP_LEVEL_ID, phase: id === ACTION.START_L159_OWNERSHIP ? 'guided' : 'independent' });
+    const ownershipExpected = new Map([
+      [ACTION.L159_GUIDED_ITEM,'school-ownership-guided-owner'], [ACTION.L159_GUIDED_MINA,'school-ownership-guided-possessive'], [ACTION.L159_GUIDED_EGE_MISS,null],
+      [ACTION.L159_GUIDED_HER,'school-ownership-guided-complete'], [ACTION.L159_GUIDED_HIS_MISS,null], [ACTION.L159_TRANSFER_CASE_SARE,'school-ownership-transfer-case-possessive'],
+      [ACTION.L159_TRANSFER_CASE_OMAR_MISS,null], [ACTION.L159_TRANSFER_CASE_HER,'school-ownership-transfer-card-owner'], [ACTION.L159_TRANSFER_CASE_HIS_MISS,null],
+      [ACTION.L159_TRANSFER_CARD_OMAR,'school-ownership-transfer-card-possessive'], [ACTION.L159_TRANSFER_CARD_SARE_MISS,null], [ACTION.L159_TRANSFER_CARD_HIS,'school-ownership-transfer-complete'], [ACTION.L159_TRANSFER_CARD_HER_MISS,null],
+    ]);
+    if (ownershipExpected.has(id)) {
+      const transfer = id.includes('transfer-') || id.includes('case-') || id.includes('card-');
+      const next = ownershipExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const step = id.includes('item') ? 'inspect-and-pick-item' : id.includes('owner') || id.includes('deliver') ? 'deliver-to-clue-matched-owner' : 'match-possessive-adjective';
+      bridge.emit('attempt', { levelId: SCHOOL_OWNERSHIP_LEVEL_ID, taskId: SCHOOL_OWNERSHIP_TASK_ID, stepId: `${transfer ? 'new-items' : 'guided-notebook'}-${step}`, correct, errorCode: correct ? null : 'E_EX_OWNER_PRONOUN', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L159_GUIDED_HER && correct) bridge.emit('level_completed', { levelId: SCHOOL_OWNERSHIP_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L159_TRANSFER_CARD_HIS && correct) bridge.emit('level_completed', { levelId: SCHOOL_OWNERSHIP_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    if ([ACTION.START_L160_ADVERBS, ACTION.START_L160_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_ADVERB_LEVEL_ID, phase: id === ACTION.START_L160_ADVERBS ? 'guided' : 'independent' });
+    const adverbExpected = new Map([
+      [ACTION.L160_GUIDED_FIRST,'school-adverb-guided-verb'], [ACTION.L160_GUIDED_FIRST_MISS,null], [ACTION.L160_GUIDED_PACK,'school-adverb-guided-complete'], [ACTION.L160_GUIDED_PACK_MISS,null],
+      [ACTION.L160_TRANSFER_NORMALLY,'school-adverb-transfer-verb'], [ACTION.L160_TRANSFER_NORMALLY_MISS,null], [ACTION.L160_TRANSFER_CHECK,'school-adverb-transfer-complete'], [ACTION.L160_TRANSFER_CHECK_MISS,null],
+    ]);
+    if (adverbExpected.has(id)) {
+      const transfer = id.includes('transfer-') || id.includes('normally') || id.includes('check-routine'); const next=adverbExpected.get(id); const correct=Boolean(next)&&api.state().stage===next;
+      const step=id.includes('first')||id.includes('normally')?'place-adverb-in-sentence-rail':'select-routine-verb-form';
+      bridge.emit('attempt',{levelId:SCHOOL_ADVERB_LEVEL_ID,taskId:SCHOOL_ADVERB_TASK_ID,stepId:`${transfer?'new-routine':'guided-routine'}-${step}`,correct,errorCode:correct?null:'E_EX_ADVERB_ORDER',hintLevel:transfer?0:1,response:id});
+      if(id===ACTION.L160_GUIDED_PACK&&correct)bridge.emit('level_completed',{levelId:SCHOOL_ADVERB_LEVEL_ID,phase:'guided',tasksTotal:2,tasksCorrect:2,tasksIndependentCorrect:0});
+      if(id===ACTION.L160_TRANSFER_CHECK&&correct)bridge.emit('level_completed',{levelId:SCHOOL_ADVERB_LEVEL_ID,phase:'independent',tasksTotal:2,tasksCorrect:2,tasksIndependentCorrect:api.state().listeningMistakes===0?2:0});
+    }
+    if ([ACTION.START_L161_TAGS, ACTION.START_L161_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_TAG_LEVEL_ID, phase: id === ACTION.START_L161_TAGS ? 'guided' : 'independent' });
+    const tagExpected = new Map([
+      [ACTION.L161_GUIDED_HABIT, 'school-tags-guided-habit-tag'], [ACTION.L161_GUIDED_NOW, 'school-tags-guided-now-tag'],
+      [ACTION.L161_GUIDED_HABIT_TAG, 'school-tags-guided-now'], [ACTION.L161_GUIDED_NOW_TAG, 'school-tags-guided-complete'],
+      [ACTION.L161_TRANSFER_HABIT, 'school-tags-transfer-habit-tag'], [ACTION.L161_TRANSFER_NOW, 'school-tags-transfer-now-tag'],
+      [ACTION.L161_TRANSFER_HABIT_TAG, 'school-tags-transfer-now'], [ACTION.L161_TRANSFER_NOW_TAG, 'school-tags-transfer-complete'],
+    ]);
+    if (tagExpected.has(id)) {
+      const transfer = id.includes('transfer-') || id.includes('club-') || id.includes('class-now');
+      const correct = api.state().stage === tagExpected.get(id);
+      const step = id.includes('sort-') ? 'read-time-clue-and-sort-statement' : 'match-tag-helper-and-subject';
+      bridge.emit('attempt', { levelId: SCHOOL_TAG_LEVEL_ID, taskId: SCHOOL_TAG_TASK_ID, stepId: `${transfer ? 'new-club-class-context' : 'guided-classroom-context'}-${step}`, correct, errorCode: correct ? null : 'E_EX_TAG_TIME_HELPER', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L161_GUIDED_NOW_TAG && correct) bridge.emit('level_completed', { levelId: SCHOOL_TAG_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L161_TRANSFER_NOW_TAG && correct) bridge.emit('level_completed', { levelId: SCHOOL_TAG_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
+    }
+    if ([ACTION.START_L162_INVENTORY, ACTION.START_L162_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_INVENTORY_LEVEL_ID, phase: id === ACTION.START_L162_INVENTORY ? 'guided' : 'independent' });
+    const inventoryExpected = new Map([
+      [ACTION.L162_GUIDED_HUNDREDS,'school-inventory-guided-tens'], [ACTION.L162_GUIDED_HUNDREDS_MISS,null],
+      [ACTION.L162_GUIDED_TENS,'school-inventory-guided-ones'], [ACTION.L162_GUIDED_TENS_MISS,null],
+      [ACTION.L162_GUIDED_ONES,'school-inventory-guided-label'], [ACTION.L162_GUIDED_ONES_MISS,null],
+      [ACTION.L162_GUIDED_LABEL,'school-inventory-guided-complete'], [ACTION.L162_GUIDED_LABEL_MISS,null],
+      [ACTION.L162_TRANSFER_HUNDREDS,'school-inventory-transfer-tens'], [ACTION.L162_TRANSFER_HUNDREDS_MISS,null],
+      [ACTION.L162_TRANSFER_TENS,'school-inventory-transfer-ones'], [ACTION.L162_TRANSFER_TENS_MISS,null],
+      [ACTION.L162_TRANSFER_ONES,'school-inventory-transfer-label'], [ACTION.L162_TRANSFER_ONES_MISS,null],
+      [ACTION.L162_TRANSFER_LABEL,'school-inventory-transfer-complete'], [ACTION.L162_TRANSFER_LABEL_MISS,null],
+    ]);
+    if (inventoryExpected.has(id)) {
+      const transfer = id.includes('restock');
+      const next = inventoryExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const step = id.includes('hundred-') ? 'count-hundred-groups' : id.includes('ten-') ? 'count-ten-groups' : id.includes('single-') ? 'count-single-books' : 'assemble-written-quantity-label';
+      bridge.emit('attempt', { levelId: SCHOOL_INVENTORY_LEVEL_ID, taskId: SCHOOL_INVENTORY_TASK_ID, stepId: `${transfer ? 'new-restock-shelf' : 'guided-resource-shelf'}-${step}`, correct, errorCode: correct ? null : 'E_EX_PLACE_VALUE_COUNT', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L162_GUIDED_LABEL && correct) bridge.emit('level_completed', { levelId: SCHOOL_INVENTORY_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L162_TRANSFER_LABEL && correct) bridge.emit('level_completed', { levelId: SCHOOL_INVENTORY_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 4 : 0 });
+    }
+    if ([ACTION.START_L163_QUIET, ACTION.START_L163_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_QUIET_LEVEL_ID, phase: id === ACTION.START_L163_QUIET ? 'guided' : 'independent' });
+    const quietExpected = new Map([
+      [ACTION.L163_GUIDED_FIND,'school-quiet-guided-place'], [ACTION.L163_GUIDED_FIND_MISS,null],
+      [ACTION.L163_GUIDED_PLACE,'school-quiet-guided-complete'], [ACTION.L163_GUIDED_PLACE_MISS,null],
+      [ACTION.L163_TRANSFER_FIND,'school-quiet-transfer-place'], [ACTION.L163_TRANSFER_FIND_MISS,null],
+      [ACTION.L163_TRANSFER_PLACE,'school-quiet-transfer-complete'], [ACTION.L163_TRANSFER_PLACE_MISS,null],
+    ]);
+    if (quietExpected.has(id)) {
+      const transfer = id.includes('wait-for-turn') || id.includes('new-scene');
+      const next = quietExpected.get(id);
+      const correct = Boolean(next) && api.state().stage === next;
+      const step = id.includes('find-') ? 'scan-instruction-for-action-phrase' : 'place-action-icon-in-class-scene';
+      bridge.emit('attempt', { levelId: SCHOOL_QUIET_LEVEL_ID, taskId: SCHOOL_QUIET_TASK_ID, stepId: `${transfer ? 'new-turn-taking-scene' : 'guided-listen-while-teacher-speaks'}-${step}`, correct, errorCode: correct ? null : 'E_EX_INSTRUCTION_ACTION', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L163_GUIDED_PLACE && correct) bridge.emit('level_completed', { levelId: SCHOOL_QUIET_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L163_TRANSFER_PLACE && correct) bridge.emit('level_completed', { levelId: SCHOOL_QUIET_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    if ([ACTION.START_L166_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_SCHEDULE_LEVEL_ID, phase: 'independent' });
+    if ([ACTION.START_L165_TRANSFER].includes(id)) bridge.emit('level_started', { levelId: SCHOOL_STUDY_LEVEL_ID, phase: 'independent' });
+    const scheduleExpected = new Map([
+      [ACTION.L166_SELECT_SETUP, 'school-schedule-guided-setup'], [ACTION.L166_SELECT_SETUP_MISS, null],
+      [ACTION.L166_PLACE_SETUP, 'school-schedule-guided-rehearsal'], [ACTION.L166_PLACE_SETUP_MISS, null],
+      [ACTION.L166_PLACE_REHEARSAL, 'school-schedule-guided-complete'], [ACTION.L166_PLACE_REHEARSAL_MISS, null],
+      [ACTION.L166_TRANSFER_PREP, 'school-schedule-transfer-justify'], [ACTION.L166_TRANSFER_PREP_MISS, null],
+      [ACTION.L166_TRANSFER_REASON, 'school-schedule-transfer-complete'], [ACTION.L166_TRANSFER_REASON_MISS, null],
+    ]);
+    if (scheduleExpected.has(id)) {
+      const transfer = id.startsWith('place-welcome-') || id.startsWith('cite-visitor-');
+      const correct = Boolean(scheduleExpected.get(id)) && api.state().stage === scheduleExpected.get(id);
+      const stepId = id.includes('select-') ? 'read-the-fixed-time-range' : id.includes('flag-setup') ? 'place-the-fixed-setup-event' : id.includes('rehearsal') ? 'resolve-the-hall-time-overlap' : id.includes('welcome-cards') ? 'place-preparation-before-arrival' : 'cite-the-new-arrival-time-clue';
+      bridge.emit('attempt', { levelId: SCHOOL_SCHEDULE_LEVEL_ID, taskId: SCHOOL_SCHEDULE_TASK_ID, stepId: `${transfer ? 'new-visitor-day' : 'national-day-hall'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_18', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L166_PLACE_REHEARSAL && correct) bridge.emit('level_completed', { levelId: SCHOOL_SCHEDULE_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L166_TRANSFER_REASON && correct) bridge.emit('level_completed', { levelId: SCHOOL_SCHEDULE_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    const studyExpected = new Map([
+      [ACTION.L165_BOOKS, 'school-study-guided-books'], [ACTION.L165_BOOKS_MISS, null],
+      [ACTION.L165_PENCILS, 'school-study-guided-pencils'], [ACTION.L165_PENCILS_MISS, null],
+      [ACTION.L165_NOTE, 'school-study-guided-complete'], [ACTION.L165_NOTE_MISS, null],
+      [ACTION.L165_TRANSFER_MAP, 'school-study-transfer-map'], [ACTION.L165_TRANSFER_MAP_MISS, null],
+      [ACTION.L165_TRANSFER_SUPPLIES, 'school-study-transfer-supplies'], [ACTION.L165_TRANSFER_SUPPLIES_MISS, null],
+      [ACTION.L165_TRANSFER_NOTE, 'school-study-transfer-complete'], [ACTION.L165_TRANSFER_NOTE_MISS, null],
+    ]);
+    if (studyExpected.has(id)) {
+      const transfer = id.startsWith('keep-map-') || id.startsWith('put-map-') || id.startsWith('clear-supplies-') || id.startsWith('leave-supplies-') || id.startsWith('write-visitor-');
+      const correct = Boolean(studyExpected.get(id)) && api.state().stage === studyExpected.get(id);
+      const stepId = id.includes('books-') ? 'place-books-in-the-organizer-zone' : id.includes('pencils-') ? 'place-pencils-in-the-cup-zone' : id.includes('map-') ? 'keep-map-visible-for-the-task' : id.includes('supplies-') ? 'clear-supplies-from-the-work-zone' : 'compose-the-audience-specific-reminder';
+      bridge.emit('attempt', { levelId: SCHOOL_STUDY_LEVEL_ID, taskId: SCHOOL_STUDY_TASK_ID, stepId: `${transfer ? 'new-visitor-map-desk' : 'peer-study-desk'}-${stepId}`, correct, errorCode: correct ? null : ERROR_CODES.studyReminder, hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L165_NOTE && correct) bridge.emit('level_completed', { levelId: SCHOOL_STUDY_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L165_TRANSFER_NOTE && correct) bridge.emit('level_completed', { levelId: SCHOOL_STUDY_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    if (id === ACTION.START_L171_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_NOTICE_LEVEL_ID, phase: 'independent' });
+    const noticeExpected = new Map([
+      [ACTION.L171_WHERE, 'school-notice-guided-question'], [ACTION.L171_WHAT_MISS, null], [ACTION.L171_WHEN_MISS, null], [ACTION.L171_WHO_MISS, null],
+      [ACTION.L171_FETCH_MAP, 'school-notice-guided-evidence'], [ACTION.L171_FETCH_HALL_MISS, null],
+      [ACTION.L171_PLACE_MAP, 'school-notice-guided-complete'], [ACTION.L171_PLACE_BANNER_MISS, null],
+      [ACTION.L171_TRANSFER_WHAT, 'school-notice-transfer-question'], [ACTION.L171_TRANSFER_WHERE_MISS, null], [ACTION.L171_TRANSFER_WHEN_MISS, null], [ACTION.L171_TRANSFER_WHO_MISS, null],
+      [ACTION.L171_TRANSFER_BANNER, 'school-notice-transfer-evidence'], [ACTION.L171_TRANSFER_MAP_MISS, null],
+      [ACTION.L171_TRANSFER_PLACE_BANNER, 'school-notice-transfer-complete'], [ACTION.L171_TRANSFER_PLACE_MAP_MISS, null],
+    ]);
+    if (noticeExpected.has(id)) {
+      const transfer = api.state().stage.startsWith('school-notice-transfer-');
+      const expected = noticeExpected.get(id);
+      const correct = Boolean(expected) && api.state().stage === expected;
+      const stepId = id.startsWith('ask-') ? 'select-question-word-for-missing-field' : id.startsWith('fetch-') ? 'retrieve-source-evidence-answer' : 'place-answer-in-the-missing-notice-field';
+      bridge.emit('attempt', { levelId: SCHOOL_NOTICE_LEVEL_ID, taskId: SCHOOL_NOTICE_TASK_ID, stepId: `${transfer ? 'new-event-item-field' : 'guided-event-place-field'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_23', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L171_PLACE_MAP && correct) bridge.emit('level_completed', { levelId: SCHOOL_NOTICE_LEVEL_ID, phase: 'guided', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L171_TRANSFER_PLACE_BANNER && correct) bridge.emit('level_completed', { levelId: SCHOOL_NOTICE_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
+    }
+    if (id === ACTION.START_L173_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_L174_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'independent' });
+    const courierExpected = new Map([
+      [ACTION.L174_GUIDED_PICKUP, 'school-courier-guided-deliver'], [ACTION.L174_GUIDED_PICKUP_MISS, null],
+      [ACTION.L174_GUIDED_DELIVER, 'school-courier-guided-complete'], [ACTION.L174_GUIDED_DELIVER_MISS, null],
+      [ACTION.L174_TRANSFER_PICKUP, 'school-courier-transfer-deliver'], [ACTION.L174_TRANSFER_PICKUP_MISS, null],
+      [ACTION.L174_TRANSFER_DELIVER, 'school-courier-transfer-complete'], [ACTION.L174_TRANSFER_DELIVER_MISS, null],
+    ]);
+    if (courierExpected.has(id)) {
+      const transfer = id.startsWith('start-art') || id.startsWith('collect-requested-paper') || id.startsWith('collect-wrong-book') || id.startsWith('deliver-paper');
+      const expected = courierExpected.get(id);
+      const correct = Boolean(expected) && api.state().stage === expected;
+      const stepId = id.includes('collect-') ? 'listen-then-collect-the-requested-supply' : 'deliver-the-supply-to-the-named-classroom-table';
+      bridge.emit('attempt', { levelId: SCHOOL_COURIER_LEVEL_ID, taskId: SCHOOL_COURIER_TASK_ID, stepId: `${transfer ? 'art-club-supply-request' : 'classroom-library-request'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_26', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L174_GUIDED_DELIVER && correct) bridge.emit('level_completed', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'guided', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L174_TRANSFER_DELIVER && correct) bridge.emit('level_completed', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'independent', tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 2 : 0 });
+    }
+    const gameDesignExpected = new Map([
+      [ACTION.L173_FIRST,'school-game-design-guided-second'], [ACTION.L173_FIRST_MISS,null],
+      [ACTION.L173_SECOND,'school-game-design-guided-third'], [ACTION.L173_SECOND_MISS,null],
+      [ACTION.L173_THIRD,'school-game-design-guided-rule'], [ACTION.L173_THIRD_MISS,null],
+      [ACTION.L173_RULE,'school-game-design-guided-test'], [ACTION.L173_RULE_MISS,null],
+      [ACTION.L173_TEST,'school-game-design-guided-complete'], [ACTION.L173_TEST_MISS,null],
+      [ACTION.L173_TRANSFER_FIRST,'school-game-design-transfer-second'], [ACTION.L173_TRANSFER_FIRST_MISS,null],
+      [ACTION.L173_TRANSFER_SECOND,'school-game-design-transfer-third'], [ACTION.L173_TRANSFER_SECOND_MISS,null],
+      [ACTION.L173_TRANSFER_THIRD,'school-game-design-transfer-rule'], [ACTION.L173_TRANSFER_THIRD_MISS,null],
+      [ACTION.L173_TRANSFER_RULE,'school-game-design-transfer-test'], [ACTION.L173_TRANSFER_RULE_MISS,null],
+      [ACTION.L173_TRANSFER_TEST,'school-game-design-transfer-complete'], [ACTION.L173_TRANSFER_TEST_MISS,null],
+    ]);
+    if (gameDesignExpected.has(id)) {
+      const transfer = [ACTION.L173_TRANSFER_FIRST, ACTION.L173_TRANSFER_FIRST_MISS, ACTION.L173_TRANSFER_SECOND, ACTION.L173_TRANSFER_SECOND_MISS, ACTION.L173_TRANSFER_THIRD, ACTION.L173_TRANSFER_THIRD_MISS, ACTION.L173_TRANSFER_RULE, ACTION.L173_TRANSFER_RULE_MISS, ACTION.L173_TRANSFER_TEST, ACTION.L173_TRANSFER_TEST_MISS].includes(id);
+      const correct = Boolean(gameDesignExpected.get(id)) && api.state().stage === gameDesignExpected.get(id);
+      const stepId = id.includes('first') ? 'place-first-station' : id.includes('second') ? 'place-second-station' : id.includes('third') ? 'place-third-station' : id.includes('rule') ? 'write-player-rule' : 'test-token-route';
+      bridge.emit('attempt', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, taskId: SCHOOL_GAME_DESIGN_TASK_ID, stepId: `${transfer ? 'new-class-activity-game' : 'model-study-game'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_25', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L173_TEST && correct) bridge.emit('level_completed', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'guided', tasksTotal: 5, tasksCorrect: 5, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L173_TRANSFER_TEST && correct) bridge.emit('level_completed', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'independent', tasksTotal: 5, tasksCorrect: 5, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 5 : 0 });
+    }
     if (id === ACTION.START_LISTENING) {
       ctxLocation('classroom');
       bridge.emit('level_started', { levelId: LISTENING_LEVEL_ID, phase: PHASE });
@@ -2292,6 +3930,20 @@ export function installAcademy({
     else if (startLevelId === READING_TRANSFER_LEVEL_ID) beginReadingTransferDirect();
     else if (startLevelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     else if (startLevelId === VISITOR_LEVEL_ID) beginVisitorDirect();
+    else if (startLevelId === SCHOOL_ROUTE_LEVEL_ID) beginSchoolRouteDirect();
+    else if (startLevelId === SCHOOL_TEAM_LEVEL_ID) beginSchoolTeamDirect();
+    else if (startLevelId === SCHOOL_ROUTINE_LEVEL_ID) beginSchoolRoutineDirect();
+    else if (startLevelId === SCHOOL_FREQUENCY_LEVEL_ID) beginSchoolFrequencyDirect();
+    else if (startLevelId === SCHOOL_OWNERSHIP_LEVEL_ID) beginSchoolOwnershipDirect();
+    else if (startLevelId === SCHOOL_ADVERB_LEVEL_ID) beginSchoolAdverbDirect();
+    else if (startLevelId === SCHOOL_TAG_LEVEL_ID) beginSchoolTagsDirect();
+    else if (startLevelId === SCHOOL_INVENTORY_LEVEL_ID) beginSchoolInventoryDirect();
+    else if (startLevelId === SCHOOL_QUIET_LEVEL_ID) beginSchoolQuietDirect();
+    else if (startLevelId === SCHOOL_SCHEDULE_LEVEL_ID) beginSchoolScheduleDirect();
+    else if (startLevelId === SCHOOL_STUDY_LEVEL_ID) beginSchoolStudyDirect();
+    else if (startLevelId === SCHOOL_NOTICE_LEVEL_ID) beginSchoolNoticeDirect();
+    else if (startLevelId === SCHOOL_GAME_DESIGN_LEVEL_ID) beginSchoolGameDesignDirect();
+    else if (startLevelId === SCHOOL_COURIER_LEVEL_ID) beginSchoolCourierDirect();
     else if (startLevelId === LEVEL_ID) onStart();
     scheduleRender('init');
   });
@@ -2299,6 +3951,20 @@ export function installAcademy({
     if (!awaitingInit && levelId === LEVEL_ID) onStart();
     if (!awaitingInit && levelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
     if (!awaitingInit && levelId === VISITOR_LEVEL_ID) beginVisitorDirect();
+    if (!awaitingInit && levelId === SCHOOL_ROUTE_LEVEL_ID) beginSchoolRouteDirect();
+    if (!awaitingInit && levelId === SCHOOL_TEAM_LEVEL_ID) beginSchoolTeamDirect();
+    if (!awaitingInit && levelId === SCHOOL_ROUTINE_LEVEL_ID) beginSchoolRoutineDirect();
+    if (!awaitingInit && levelId === SCHOOL_FREQUENCY_LEVEL_ID) beginSchoolFrequencyDirect();
+    if (!awaitingInit && levelId === SCHOOL_OWNERSHIP_LEVEL_ID) beginSchoolOwnershipDirect();
+    if (!awaitingInit && levelId === SCHOOL_ADVERB_LEVEL_ID) beginSchoolAdverbDirect();
+    if (!awaitingInit && levelId === SCHOOL_TAG_LEVEL_ID) beginSchoolTagsDirect();
+    if (!awaitingInit && levelId === SCHOOL_INVENTORY_LEVEL_ID) beginSchoolInventoryDirect();
+    if (!awaitingInit && levelId === SCHOOL_QUIET_LEVEL_ID) beginSchoolQuietDirect();
+    if (!awaitingInit && levelId === SCHOOL_SCHEDULE_LEVEL_ID) beginSchoolScheduleDirect();
+    if (!awaitingInit && levelId === SCHOOL_STUDY_LEVEL_ID) beginSchoolStudyDirect();
+    if (!awaitingInit && levelId === SCHOOL_NOTICE_LEVEL_ID) beginSchoolNoticeDirect();
+    if (!awaitingInit && levelId === SCHOOL_GAME_DESIGN_LEVEL_ID) beginSchoolGameDesignDirect();
+    if (!awaitingInit && levelId === SCHOOL_COURIER_LEVEL_ID) beginSchoolCourierDirect();
     if (!awaitingInit && levelId === LISTENING_LEVEL_ID) beginListeningDirect();
     if (!awaitingInit && levelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     if (!awaitingInit && levelId === TRANSFER_LEVEL_ID) beginTransferDirect();
@@ -2326,7 +3992,7 @@ export function installAcademy({
     announceReady() {
       if (ready) return;
       ready = true;
-      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID, RESPONSIBILITY_LEVEL_ID, LEADER_LEVEL_ID, REFLECTION_LEVEL_ID, QUIET_ENTRY_LEVEL_ID, VISITOR_GUIDE_LEVEL_ID, PERMISSION_REQUEST_LEVEL_ID, STATEMENT_INTONATION_LEVEL_ID, DUTY_SENTENCE_LEVEL_ID] });
+      bridge.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, CLASSROOM_LEVEL_ID, VISITOR_LEVEL_ID, LISTENING_LEVEL_ID, DETAILS_LEVEL_ID, TRANSFER_LEVEL_ID, MEANING_LEVEL_ID, RESPONSIBILITY_LEVEL_ID, LEADER_LEVEL_ID, REFLECTION_LEVEL_ID, QUIET_ENTRY_LEVEL_ID, VISITOR_GUIDE_LEVEL_ID, PERMISSION_REQUEST_LEVEL_ID, STATEMENT_INTONATION_LEVEL_ID, DUTY_SENTENCE_LEVEL_ID, READING_NOTICE_LEVEL_ID, READING_ROLE_LEVEL_ID, READING_TRANSFER_LEVEL_ID, SKIM_MODEL_LEVEL_ID, SCAN_GUIDED_LEVEL_ID, READING_DETAIL_LEVEL_ID, READING_MEANING_LEVEL_ID, READING_RELATION_LEVEL_ID, READING_INFERENCE_LEVEL_ID, READING_REFLECTION_LEVEL_ID, READING_SHARE_LEVEL_ID, READING_REVISION_LEVEL_ID, VOCABULARY_MODEL_LEVEL_ID, VOCABULARY_GUIDED_LEVEL_ID, VOCABULARY_TRANSFER_LEVEL_ID, GRAMMAR_MODEL_LEVEL_ID, GRAMMAR_GUIDED_LEVEL_ID, GRAMMAR_TRANSFER_LEVEL_ID, WRITING_PREP_LEVEL_ID, WRITING_DUTY_LEVEL_ID, WRITING_TRANSFER_LEVEL_ID, WRITING_MODEL_LEVEL_ID, WRITING_GUIDED_MODEL_LEVEL_ID, WRITING_MODEL_TRANSFER_LEVEL_ID, WRITING_CONTENT_LEVEL_ID, WRITING_GUIDED_CONTENT_LEVEL_ID, WRITING_CONTENT_TRANSFER_LEVEL_ID, WRITING_COMPOSE_LEVEL_ID, WRITING_RESPONSIBILITY_LEVEL_ID, WRITING_LEADER_TRANSFER_LEVEL_ID, WRITING_REORGANIZE_LEVEL_ID, WRITING_QUIET_ENTRY_REORG_LEVEL_ID, WRITING_ASSEMBLY_TRANSFER_LEVEL_ID, WRITING_REVISION_MODEL_LEVEL_ID, WRITING_REVISION_GUIDED_LEVEL_ID, WRITING_REVISION_TRANSFER_LEVEL_ID, SPEAKING_PREP_MODEL_LEVEL_ID, SPEAKING_PREP_GUIDED_LEVEL_ID, SPEAKING_PREP_TRANSFER_LEVEL_ID, SPEAKING_EXPRESSION_MODEL_LEVEL_ID, SPEAKING_EXPRESSION_GUIDED_LEVEL_ID, SPEAKING_EXPRESSION_TRANSFER_LEVEL_ID, SPEAKING_CONTENT_MODEL_LEVEL_ID, SPEAKING_CONTENT_GUIDED_LEVEL_ID, SPEAKING_CONTENT_TRANSFER_LEVEL_ID, SPEAKING_CONTENT_S4_MODEL_LEVEL_ID, SCHOOL_DESCRIPTION_LEVEL_ID, SCHOOL_TIME_LEVEL_ID, SCHOOL_ACTIVITY_LEVEL_ID, SCHOOL_RULES_LEVEL_ID, SCHOOL_DUTY_LEVEL_ID, CLASSROOM_DESCRIPTION_LEVEL_ID, SCHOOL_GROUP_WORK_LEVEL_ID, SCHOOL_PERMISSION_LEVEL_ID, SCHOOL_LISTENING_ROUTINE_LEVEL_ID, SCHOOL_PROHIBITION_LEVEL_ID, SCHOOL_ROUTE_LEVEL_ID, SCHOOL_TEAM_LEVEL_ID, SCHOOL_ROUTINE_LEVEL_ID, SCHOOL_FREQUENCY_LEVEL_ID, SCHOOL_OWNERSHIP_LEVEL_ID, SCHOOL_ADVERB_LEVEL_ID, SCHOOL_TAG_LEVEL_ID, SCHOOL_INVENTORY_LEVEL_ID, SCHOOL_QUIET_LEVEL_ID, SCHOOL_SCHEDULE_LEVEL_ID, SCHOOL_STUDY_LEVEL_ID, SCHOOL_NOTICE_LEVEL_ID, SCHOOL_GAME_DESIGN_LEVEL_ID, SCHOOL_COURIER_LEVEL_ID] });
     },
   };
 }

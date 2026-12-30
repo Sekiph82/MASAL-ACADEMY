@@ -3,6 +3,7 @@
 export function installLearning(ctx, academy) {
   const deskLamp = ctx.interactables.find((item) => item.id === 'deskLamp');
   if (!deskLamp || typeof deskLamp.onUse !== 'function' || !academy?.api) return false;
+  ctx.academy = academy;
   const worldActionSurface = ctx.renderer.domElement;
   worldActionSurface.addEventListener('keydown', (event) => {
     if (worldActionSurface.dataset.gaAction !== 'use-desk-lamp' ||
@@ -14,11 +15,20 @@ export function installLearning(ctx, academy) {
 
   const panel = document.createElement('section');
   const worldView = document.getElementById('world-view');
+  const openingCue = document.getElementById('ga-opening-cue');
   const worldFirstCue = document.createElement('div');
   worldFirstCue.className = 'world-first-cue';
   worldFirstCue.hidden = true;
   worldFirstCue.setAttribute('role', 'status');
   worldView.append(worldFirstCue);
+  worldFirstCue.addEventListener('click', () => {
+    if (academy.api.state().stage === 'find-lamp') deskLamp.onUse?.(ctx);
+  });
+  worldFirstCue.addEventListener('keydown', (event) => {
+    if (academy.api.state().stage !== 'find-lamp' || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    deskLamp.onUse?.(ctx);
+  });
   const announcementAudio = new Audio('assets/audio/school-assembly-announcement.wav');
   const transferAudio = new Audio('assets/audio/republic-day-assembly-announcement.wav');
   const meaningAudio = new Audio('assets/audio/republic-day-meaning-announcement.wav');
@@ -75,10 +85,15 @@ export function installLearning(ctx, academy) {
     if (academy.api.state().stage === 'visitor-guide-playing') academy.api.step('visitor-guide-announcement-heard');
   });
   permissionRequestAudio.addEventListener('ended', () => {
-    if (academy.api.state().stage === 'permission-request-playing') academy.api.step('permission-request-model-heard');
+    if (academy.api.state().stage === 'permission-request-question-playing') academy.api.step('permission-question-intonation-model-heard');
   });
   positiveStatementAudio.addEventListener('ended', () => {
-    if (academy.api.state().stage === 'statement-intonation-playing') academy.api.step('positive-statement-model-heard');
+    const stage = academy.api.state().stage;
+    if (stage === 'permission-request-playing') academy.api.step('permission-request-model-heard');
+    else if (stage === 'statement-intonation-playing') academy.api.step('positive-statement-model-heard');
+    else if (stage === 'statement-intonation-repeat-1-playing') academy.api.step('positive-statement-repeat-1-heard');
+    else if (stage === 'statement-intonation-repeat-2-playing') academy.api.step('positive-statement-repeat-2-heard');
+    else if (stage === 'statement-intonation-repeat-3-playing') academy.api.step('positive-statement-repeat-3-heard');
   });
   classLeaderDutyAudio.addEventListener('ended', () => {
     if (academy.api.state().stage === 'duty-sentence-playing') academy.api.step('class-leader-duty-model-heard');
@@ -150,6 +165,11 @@ export function installLearning(ctx, academy) {
   };
   ctx.lessonPlayPermissionRequest = () => {
     if (ctx.game.audio.isMuted) return;
+    positiveStatementAudio.currentTime = 0;
+    positiveStatementAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay.'; });
+  };
+  ctx.lessonPlayPermissionQuestion = () => {
+    if (ctx.game.audio.isMuted) return;
     permissionRequestAudio.currentTime = 0;
     permissionRequestAudio.play()?.catch?.(() => { prompt.textContent = 'Audio could not play. Tap replay.'; });
   };
@@ -177,23 +197,89 @@ export function installLearning(ctx, academy) {
   let workbenchParts = [];
   let sequenceOptions = [];
   let sequenceBuildQueued = false;
+  const meaningPredictionClues = new Set();
   const meaningCompareClues = new Set();
+  let meaningFeedbackStage = '';
   const responsibilityEvidenceClues = new Set();
   const reflectionEvidenceClues = new Set();
   const quietEntryEvidenceClues = new Set();
   const visitorGuideEvidenceClues = new Set();
   ctx.onMeaningClueTap = (clue) => {
     const stage = academy.api.state().stage;
+    if (stage === 'listening-meaning-prediction') {
+      meaningPredictionClues.add(clue);
+      ctx.setMeaningClueSelection?.([...meaningPredictionClues]);
+      const ready = meaningPredictionClues.has('flag') && meaningPredictionClues.has('choir');
+      choices.querySelectorAll('[data-ga-action^="predict-meaning-"]').forEach((button) => { button.disabled = !ready; });
+      prompt.textContent = ready
+        ? 'İki ipucunu da inceledin: bayrak kurdeleleri ve koro notası. Şimdi hangi okul bağlamını desteklediklerini seç.'
+        : 'Bir görsel ipucunu buldun. Tahminini açmak için tahtadaki diğer ipucunu da incele.';
+      return;
+    }
     const action = stage === 'listening-meaning-classify-flag'
       ? clue === 'flag' ? 'classify-meaning-flag-team' : 'classify-meaning-library-group'
       : stage === 'listening-meaning-classify-anthem'
         ? clue === 'choir' ? 'classify-meaning-national-anthem' : 'classify-meaning-lunch-tray'
         : null;
-    if (action) { academy.api.step(action); return; }
+    if (action) {
+      const expected = stage === 'listening-meaning-classify-flag' ? 'classify-meaning-flag-team' : 'classify-meaning-national-anthem';
+      if (action !== expected) meaningFeedbackStage = stage;
+      academy.api.step(action);
+      return;
+    }
     if (stage !== 'listening-meaning-compare') return;
     meaningCompareClues.add(clue);
     if (meaningCompareClues.size === 2) academy.api.step('compare-meaning-celebration-clues');
     else prompt.textContent = 'Bir kanıtı buldun. Şimdi diğer görsel kanıtı da seç; birlikte aynı okul olayını anlatıp anlatmadıklarını karşılaştır.';
+  };
+  ctx.onSchoolMapSiteTap = (site) => {
+    const stage = academy.api.state().stage;
+    const correctSite = stage === 'school-description-library' ? 'hall-back'
+      : stage === 'school-description-garden' ? 'east-entry'
+        : stage === 'school-description-science' ? 'library-side' : null;
+    if (!correctSite) return;
+    const action = site === correctSite
+      ? stage === 'school-description-library' ? 'place-library-on-school-map'
+        : stage === 'school-description-garden' ? 'place-garden-on-school-map' : 'place-science-room-on-school-map'
+      : stage === 'school-description-library' ? 'place-playground-on-school-map'
+        : stage === 'school-description-garden' ? 'place-lunch-room-on-school-map' : 'place-hall-on-school-map';
+    const advanced = academy.api.step(action);
+    if (advanced && site === correctSite) ctx.setSchoolDescriptionPlacement?.(stage === 'school-description-library' ? 'library' : stage === 'school-description-garden' ? 'garden' : 'science-room');
+  };
+  ctx.onSchoolActivityCardTap = (action) => {
+    const legal = academy.api.legalActions?.() || [];
+    if (legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onSchoolRulesCardTap = (action) => {
+    const legal = academy.api.legalActions?.() || [];
+    if (legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onSchoolDutyCardTap = (action) => {
+    const legal = academy.api.legalActions?.() || [];
+    if (legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onClassroomObjectTap = (objectId) => {
+    const action = ({ board: 'find-classroom-board', window: 'find-classroom-window', bookcase: 'find-classroom-bookcase', desk: 'find-classroom-teacher-desk' })[objectId];
+    const legal = academy.api.legalActions?.() || [];
+    if (action && legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onClassroomLayoutTap = (action) => {
+    const legal = academy.api.legalActions?.() || [];
+    if (action && legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onSchoolGroupWorkTap = (action) => {
+    const legal = academy.api.legalActions?.() || [];
+    if (action && legal.some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onSchoolCourierTap = (object) => {
+    const stage = academy.api.state().stage;
+    const transfer = stage.startsWith('school-courier-transfer-');
+    const action = stage.endsWith('-pickup')
+      ? (transfer ? (object === 'paper' ? 'collect-requested-paper-crate' : 'collect-wrong-book-crate') : (object === 'books' ? 'collect-requested-book-crate' : 'collect-wrong-folder-crate'))
+      : stage.endsWith('-deliver')
+        ? (transfer ? (object === 'art' ? 'deliver-paper-crate-to-art-table' : 'deliver-paper-crate-to-reading-table') : (object === 'reading' ? 'deliver-book-crate-to-reading-table' : 'deliver-book-crate-to-art-table'))
+        : null;
+    if (action && (academy.api.legalActions?.() || []).some((item) => item.id === action)) academy.api.step(action);
   };
   ctx.onResponsibilityClueTap = (clue) => {
     const stage = academy.api.state().stage;
@@ -267,6 +353,10 @@ export function installLearning(ctx, academy) {
   };
   ctx.onVisitorGuideClueTap = (clue) => {
     const stage = academy.api.state().stage;
+    if (stage === 'grammar-guided-ready' && clue === 'role-guide') {
+      academy.api.step('inspect-one-guide-at-the-door-scene');
+      return;
+    }
     if (stage === 'visitor-guide-role') {
       const action = clue === 'role-guide' ? 'choose-visitor-guide-responsibility'
         : clue === 'role-flag' ? 'visitor-guide-carry-flag'
@@ -298,6 +388,21 @@ export function installLearning(ctx, academy) {
       ? 'Yeni öğrenciyi gösteren kanıtı buldun. Şimdi okul bahçesinin yeni toplanma yeri olduğunu gösteren haritayı seç.'
       : 'Yeni toplanma yerini gösteren haritayı buldun. Şimdi duyurudaki yeni öğrenciyi gösteren rozeti de seç.';
   };
+  const visitorRevisionWorldStages = new Map([
+    ['inspect-visitor-guide-draft-checklist', 'writing-revision-guided-ready'],
+    ['choose-library-before-hall-mismatch', 'writing-revision-guided-mismatch'],
+    ['choose-welcome-wording-mismatch', 'writing-revision-guided-mismatch'],
+    ['revise-route-to-hall-first', 'writing-revision-guided-change'],
+    ['keep-library-first-route', 'writing-revision-guided-change'],
+    ['choose-checklist-evidence-reason', 'writing-revision-guided-reason'],
+    ['choose-guess-reason-for-visitor-route', 'writing-revision-guided-reason'],
+  ]);
+  ctx.onVisitorRevisionTap = (action) => {
+    const correct = new Set(['inspect-visitor-guide-draft-checklist', 'choose-library-before-hall-mismatch', 'revise-route-to-hall-first', 'choose-checklist-evidence-reason']);
+    if (visitorRevisionWorldStages.get(action) !== academy.api.state().stage) return;
+    academy.api.step(action);
+    ctx.setVisitorRevisionFeedback?.(action, correct.has(action));
+  };
   const permissionRequestWorldIdByAction = new Map([
     ['identify-polite-pair-work-permission-request', 'pair-request'],
     ['permission-request-i-work-in-pairs', 'routine-statement'],
@@ -313,26 +418,375 @@ export function installLearning(ctx, academy) {
     'match-positive-statement-to-classroom-rule', 'match-rising-classroom-question', 'match-permission-question',
   ]);
   ctx.onStatementIntonationCardTap = (action) => {
-    if (!statementIntonationActions.has(action)) return;
     const stage = academy.api.state().stage;
-    if (stage !== 'statement-intonation-contour' && stage !== 'statement-intonation-match') return;
+    if (stage === 'permission-request-statement-contour') {
+      if (action === 'choose-falling-positive-statement-contour') academy.api.step('permission-model-statement-falling-contour');
+      else if (action === 'choose-rising-question-contour') academy.api.step('permission-model-statement-rising-contour');
+      return;
+    }
+    if (stage === 'permission-request-question-contour') {
+      if (action === 'choose-rising-question-contour') academy.api.step('permission-model-question-rising-contour');
+      else if (action === 'choose-falling-positive-statement-contour') academy.api.step('permission-model-question-falling-contour');
+      return;
+    }
+    if (!statementIntonationActions.has(action) || (stage !== 'statement-intonation-contour' && stage !== 'statement-intonation-match')) return;
+    academy.api.step(action);
+  };
+  const dutySentenceWorldStages = new Map([
+    ['choose-a-class-leader-subject', 'duty-sentence-subject'], ['duty-subject-assembly-hall', 'duty-sentence-subject'],
+    ['choose-present-simple-helps-verb', 'duty-sentence-verb'], ['duty-verb-help', 'duty-sentence-verb'],
+    ['choose-class-assembly-purpose', 'duty-sentence-purpose'], ['duty-purpose-lunch-trays', 'duty-sentence-purpose'],
+    ['choose-falling-class-leader-statement-contour', 'duty-sentence-contour'], ['duty-contour-rising-question', 'duty-sentence-contour'],
+  ]);
+  ctx.onDutySentenceCardTap = (action) => {
+    if (dutySentenceWorldStages.get(action) !== academy.api.state().stage) return;
+    academy.api.step(action);
+  };
+  const readingNoticeWorldStages = new Map([
+    ['inspect-school-notice-clues', 'reading-notice-ready'],
+    ['connect-flag-and-gathering-clues', 'reading-notice-clues'],
+    ['connect-books-and-quiet-reading-clues', 'reading-notice-clues'],
+    ['connect-trays-and-lunch-clues', 'reading-notice-clues'],
+    ['predict-national-day-assembly-purpose', 'reading-notice-purpose'],
+    ['predict-library-return-purpose', 'reading-notice-purpose'],
+    ['predict-lunch-service-purpose', 'reading-notice-purpose'],
+    ['inspect-helper-route-notice', 'reading-role-ready'],
+    ['connect-helper-badge-and-route-arrow', 'reading-role-clues'],
+    ['connect-helper-badge-and-library-books', 'reading-role-clues'],
+    ['connect-helper-badge-and-lunch-trays', 'reading-role-clues'],
+    ['predict-helper-guides-group-to-assembly', 'reading-role-prediction'],
+    ['predict-helper-returns-books', 'reading-role-prediction'],
+    ['predict-helper-prepares-lunch', 'reading-role-prediction'],
+    ['inspect-new-student-welcome-notice', 'reading-transfer-ready'],
+    ['connect-welcome-badge-and-school-map', 'reading-transfer-clues'],
+    ['connect-welcome-badge-and-library-books', 'reading-transfer-clues'],
+    ['connect-welcome-badge-and-lunch-trays', 'reading-transfer-clues'],
+    ['predict-leader-guides-new-student-to-class', 'reading-transfer-prediction'],
+    ['predict-new-student-returns-library-books', 'reading-transfer-prediction'],
+    ['predict-new-student-prepares-lunch', 'reading-transfer-prediction'],
+    ['choose-map-and-name-label-as-evidence', 'reading-transfer-evidence'],
+    ['choose-library-book-as-evidence', 'reading-transfer-evidence'],
+    ['choose-lunch-table-as-evidence', 'reading-transfer-evidence'],
+    ['inspect-assembly-helper-notice', 'reading-skim-model-ready'],
+    ['identify-assembly-helper-notice-topic', 'reading-skim-model-purpose'],
+    ['identify-library-notice-topic', 'reading-skim-model-purpose'],
+    ['identify-lunch-notice-topic', 'reading-skim-model-purpose'],
+    ['inspect-quiet-entry-card', 'reading-scan-guided-ready'],
+    ['find-quiet-entry-action', 'reading-scan-guided-action'],
+    ['select-role-as-action', 'reading-scan-guided-action'],
+    ['select-classroom-door-as-place', 'reading-scan-guided-place'],
+    ['select-assembly-hall-as-place', 'reading-scan-guided-place'],
+    ['inspect-national-day-helper-notice', 'reading-detail-ready'],
+    ['choose-class-leaders-place-flags-duty', 'reading-detail-duty'],
+    ['choose-library-book-duty', 'reading-detail-duty'],
+    ['choose-lunch-service-duty', 'reading-detail-duty'],
+    ['choose-830-room-6-details', 'reading-detail-time-place'],
+    ['choose-900-school-hall-details', 'reading-detail-time-place'],
+    ['choose-830-library-details', 'reading-detail-time-place'],
+    ['inspect-national-day-prediction-evidence', 'reading-meaning-model-ready'],
+    ['confirm-flag-duty-supports-celebration-prediction', 'reading-meaning-model-prediction'],
+    ['choose-library-detail-for-celebration', 'reading-meaning-model-prediction'],
+    ['classify-place-flags-as-duty-detail', 'reading-meaning-model-classify'],
+    ['classify-eight-thirty-as-duty-detail', 'reading-meaning-model-classify'],
+    ['inspect-visitor-route-notice', 'reading-relation-guided-ready'],
+    ['compare-sign-in-then-guide-order', 'reading-relation-guided-order'],
+    ['choose-hall-before-sign-in', 'reading-relation-guided-order'],
+    ['infer-student-guide-walks-visitor-to-hall', 'reading-relation-guided-infer'],
+    ['infer-student-guide-serves-lunch', 'reading-relation-guided-infer'],
+    ['inspect-republic-day-preparation-notice', 'reading-inference-ready'],
+    ['infer-hall-is-being-prepared-for-celebration', 'reading-inference-purpose'],
+    ['infer-lunch-is-being-prepared', 'reading-inference-purpose'],
+    ['choose-paper-flags-by-hall-door-evidence', 'reading-inference-evidence'],
+    ['choose-library-books-evidence', 'reading-inference-evidence'],
+    ['inspect-fictional-reading-reflection', 'reading-reflection-model-ready'],
+    ['identify-heading-strategy-reflection', 'reading-reflection-model-choice'],
+    ['choose-content-answer-as-reflection', 'reading-reflection-model-choice'],
+    ['inspect-fictional-partner-reflection', 'reading-share-guided-ready'],
+    ['inspect-new-celebration-bulletin-notice', 'reading-revision-ready'],
+    ['choose-reading-reflection-before-revision', 'reading-revision-reflection'],
+    ['skip-reflection-and-revise-by-topic-only', 'reading-revision-reflection'],
+    ['revise-bulletin-with-verified-role-and-place', 'reading-revision-product'],
+    ['revise-bulletin-with-unverified-time', 'reading-revision-product'],
+    ['inspect-guide-word-in-context', 'vocabulary-model-ready'],
+    ['classify-guide-as-helpful-school-role', 'vocabulary-model-topic'],
+    ['classify-guide-as-place-name', 'vocabulary-model-topic'],
+    ['match-guide-word-to-context-meaning', 'vocabulary-model-meaning'],
+    ['match-guide-word-to-sound-only', 'vocabulary-model-meaning'],
+    ['inspect-class-leader-support-scene', 'vocabulary-guided-ready'],
+    ['choose-support-for-helping-a-team', 'vocabulary-guided-word'],
+    ['choose-celebrate-for-helping-a-team', 'vocabulary-guided-word'],
+    ['match-support-to-helping-a-teammate', 'vocabulary-guided-meaning'],
+    ['match-support-to-a-location', 'vocabulary-guided-meaning'],
+    ['inspect-celebration-volunteer-scene', 'vocabulary-transfer-ready'],
+    ['choose-leads-for-organizing-volunteers', 'vocabulary-transfer-role'],
+    ['choose-celebrates-for-organizing-volunteers', 'vocabulary-transfer-role'],
+    ['apply-leads-to-new-team-context', 'vocabulary-transfer-application'],
+    ['apply-supports-to-new-team-context', 'vocabulary-transfer-application'],
+    ['count-first-team-table', 'grammar-model-count-first'],
+    ['count-second-team-table', 'grammar-model-count-second'],
+    ['count-first-class-poster', 'grammar-transfer-ready'],
+    ['count-second-class-poster', 'grammar-transfer-count-2'],
+    ['count-third-class-poster', 'grammar-transfer-count-3'],
+    ['count-fourth-class-poster', 'grammar-transfer-count-4'],
+    ['inspect-republic-day-welcome-note', 'writing-prep-ready'],
+    ['choose-new-student-note-audience', 'writing-prep-audience'],
+    ['choose-school-leaders-note-audience', 'writing-prep-audience'],
+    ['choose-route-to-assembly-purpose', 'writing-prep-purpose'],
+    ['choose-lunch-menu-purpose', 'writing-prep-purpose'],
+    ['inspect-classroom-helper-note', 'writing-duty-ready'],
+    ['choose-show-classroom-duty', 'writing-duty-evidence'],
+    ['choose-decorate-notice-duty', 'writing-duty-evidence'],
+    ['choose-room-number-detail', 'writing-duty-detail'],
+    ['choose-snack-detail', 'writing-duty-detail'],
+    ['inspect-class-leader-message-context', 'writing-transfer-ready'],
+    ['choose-classmates-as-readers', 'writing-transfer-audience'],
+    ['choose-parents-as-readers', 'writing-transfer-audience'],
+    ['choose-flag-setup-purpose', 'writing-transfer-purpose'],
+    ['choose-lunch-purpose-for-leader-note', 'writing-transfer-purpose'],
+    ['choose-hall-and-before-assembly-detail', 'writing-transfer-detail'],
+    ['choose-canteen-detail', 'writing-transfer-detail'],
+    ['inspect-class-leader-model-card', 'writing-model-ready'],
+    ['choose-model-purpose-inform-duties', 'writing-model-purpose'],
+    ['choose-model-purpose-lunch-invite', 'writing-model-purpose'],
+    ['choose-greeting-before-instruction', 'writing-model-order'],
+    ['choose-instruction-before-greeting', 'writing-model-order'],
+    ['choose-model-hall-before-assembly', 'writing-model-detail'],
+    ['choose-model-canteen-after-lunch', 'writing-model-detail'],
+    ['inspect-quiet-entry-model-card', 'writing-guided-model-ready'],
+    ['choose-quiet-entry-purpose', 'writing-guided-model-purpose'],
+    ['choose-flag-setup-purpose-in-guided-card', 'writing-guided-model-purpose'],
+    ['choose-quiet-then-wait-sequence', 'writing-guided-model-order'],
+    ['choose-wait-before-entering-sequence', 'writing-guided-model-order'],
+    ['choose-corridor-and-room-detail', 'writing-guided-model-detail'],
+    ['choose-flag-detail-in-guided-card', 'writing-guided-model-detail'],
+    ['inspect-new-assembly-meeting-card', 'writing-model-transfer-ready'],
+    ['choose-prepare-for-assembly-purpose', 'writing-model-transfer-purpose'],
+    ['choose-quiet-entry-purpose-for-assembly-card', 'writing-model-transfer-purpose'],
+    ['choose-greeting-before-meeting-details', 'writing-model-transfer-order'],
+    ['choose-details-before-greeting', 'writing-model-transfer-order'],
+    ['choose-main-gate-at-830-details', 'writing-model-transfer-detail'],
+    ['choose-library-after-school-details', 'writing-model-transfer-detail'],
+    ['inspect-assembly-source-card', 'writing-content-ready'],
+    ['choose-coordinate-helper-meeting-purpose', 'writing-content-purpose'],
+    ['choose-lunch-invite-as-purpose', 'writing-content-purpose'],
+    ['choose-main-gate-and-830-outline-facts', 'writing-content-meeting'],
+    ['choose-library-and-after-school-outline-facts', 'writing-content-meeting'],
+    ['choose-flag-material-for-outline', 'writing-content-material'],
+    ['choose-snack-material-for-outline', 'writing-content-material'],
+    ['inspect-visitor-route-map', 'writing-guided-content-ready'],
+    ['choose-library-as-destination', 'writing-guided-content-destination'],
+    ['choose-canteen-as-destination', 'writing-guided-content-destination'],
+    ['choose-left-turn-to-library-route', 'writing-guided-content-route'],
+    ['choose-right-turn-to-library-route', 'writing-guided-content-route'],
+    ['choose-ask-guide-help-detail', 'writing-guided-content-help'],
+    ['choose-flag-as-visitor-detail', 'writing-guided-content-help'],
+    ['inspect-republic-day-rehearsal-source', 'writing-content-transfer-ready'],
+    ['choose-invite-to-rehearsal-purpose', 'writing-content-transfer-purpose'],
+    ['choose-lunch-menu-purpose-transfer', 'writing-content-transfer-purpose'],
+    ['choose-event-title-before-details', 'writing-content-transfer-order'],
+    ['choose-details-before-event-title', 'writing-content-transfer-order'],
+    ['choose-flag-visual-support', 'writing-content-transfer-visual'],
+    ['choose-menu-visual-support', 'writing-content-transfer-visual'],
+    ['inspect-republic-day-notice-prompt', 'writing-compose-ready'],
+    ['choose-notice-format', 'writing-compose-format'],
+    ['choose-lunch-menu-format', 'writing-compose-format'],
+    ['choose-classmate-opening', 'writing-compose-opening'],
+    ['choose-visitor-opening', 'writing-compose-opening'],
+    ['choose-main-gate-meeting-sentence', 'writing-compose-meeting'],
+    ['choose-lunch-sentence', 'writing-compose-meeting'],
+    ['choose-bring-flag-sentence', 'writing-compose-item'],
+    ['choose-bring-snack-sentence', 'writing-compose-item'],
+    ['inspect-student-responsibility-evidence', 'writing-responsibility-ready'],
+    ['choose-responsibility-note-format', 'writing-responsibility-format'],
+    ['choose-invitation-note-format', 'writing-responsibility-format'],
+    ['choose-classmate-reader', 'writing-responsibility-reader'],
+    ['choose-parent-reader', 'writing-responsibility-reader'],
+    ['choose-check-desk-before-class-line', 'writing-responsibility-action'],
+    ['choose-play-at-desk-line', 'writing-responsibility-action'],
+    ['choose-return-books-to-shelf-line', 'writing-responsibility-evidence'],
+    ['choose-bring-pizza-line', 'writing-responsibility-evidence'],
+    ['inspect-class-leader-message-card', 'writing-leader-transfer-ready'],
+    ['choose-duty-note-format', 'writing-leader-transfer-format'],
+    ['choose-party-invitation-format', 'writing-leader-transfer-format'],
+    ['choose-student-reader', 'writing-leader-transfer-reader'],
+    ['choose-visitor-reader', 'writing-leader-transfer-reader'],
+    ['choose-stage-flag-duty-line', 'writing-leader-transfer-duty'],
+    ['choose-lunch-duty-line', 'writing-leader-transfer-duty'],
+    ['choose-hall-time-detail-line', 'writing-leader-transfer-detail'],
+    ['choose-library-time-detail-line', 'writing-leader-transfer-detail'],
+    ['inspect-class-leader-source-card', 'writing-reorganize-ready'],
+    ['choose-assembly-setup-purpose', 'writing-reorganize-purpose'],
+    ['choose-lunch-purpose-reorganize', 'writing-reorganize-purpose'],
+    ['choose-stage-flag-facts', 'writing-reorganize-facts'],
+    ['choose-library-facts', 'writing-reorganize-facts'],
+    ['choose-student-volunteer-reader', 'writing-reorganize-reader'],
+    ['choose-visitor-reader-reorganize', 'writing-reorganize-reader'],
+    ['choose-reader-before-duty-order', 'writing-reorganize-order'],
+    ['choose-duty-before-reader-order', 'writing-reorganize-order'],
+    ['inspect-quiet-entry-source-card', 'writing-quiet-reorg-ready'],
+    ['choose-calm-library-entry-purpose', 'writing-quiet-reorg-purpose'],
+    ['choose-assembly-purpose-quiet-entry', 'writing-quiet-reorg-purpose'],
+    ['choose-quiet-entry-room-six-facts', 'writing-quiet-reorg-facts'],
+    ['choose-flag-stage-facts-quiet-entry', 'writing-quiet-reorg-facts'],
+    ['choose-new-library-readers', 'writing-quiet-reorg-reader'],
+    ['choose-class-leaders-quiet-entry', 'writing-quiet-reorg-reader'],
+    ['choose-enter-then-wait-order', 'writing-quiet-reorg-order'],
+    ['choose-wait-then-enter-order', 'writing-quiet-reorg-order'],
+    ['inspect-assembly-helper-source', 'writing-assembly-transfer-ready'],
+    ['choose-prepare-morning-assembly', 'writing-assembly-transfer-purpose'],
+    ['choose-library-visit-purpose', 'writing-assembly-transfer-purpose'],
+    ['choose-hall-time-flag-source-facts', 'writing-assembly-transfer-facts'],
+    ['choose-bookshelf-source-facts', 'writing-assembly-transfer-facts'],
+    ['choose-class-helpers-reader', 'writing-assembly-transfer-reader'],
+    ['choose-public-visitors-reader', 'writing-assembly-transfer-reader'],
+    ['choose-greeting-before-duty-detail', 'writing-assembly-transfer-order'],
+    ['choose-duty-detail-before-greeting', 'writing-assembly-transfer-order'],
+    ['inspect-assembly-draft-checklist', 'writing-revision-model-ready'],
+    ['choose-nine-versus-eight-thirty-mismatch', 'writing-revision-model-mismatch'],
+    ['choose-hall-versus-library-mismatch', 'writing-revision-model-mismatch'],
+    ['choose-revise-time-to-830', 'writing-revision-model-change'],
+    ['choose-revise-time-to-ten', 'writing-revision-model-change'],
+    ['choose-evidence-based-revision-reason', 'writing-revision-model-reason'],
+    ['choose-guess-based-revision-reason', 'writing-revision-model-reason'],
+    ['inspect-republic-day-draft-and-peer-feedback', 'writing-revision-transfer-ready'],
+    ['choose-missing-flag-display-location', 'writing-revision-transfer-feedback'],
+    ['choose-missing-event-topic', 'writing-revision-transfer-feedback'],
+    ['revise-flag-sentence-with-display-location', 'writing-revision-transfer-edit'],
+    ['keep-vague-flag-sentence', 'writing-revision-transfer-edit'],
+    ['choose-peer-feedback-and-source-reason', 'writing-revision-transfer-reason'],
+    ['choose-style-only-reason', 'writing-revision-transfer-reason'],
+    ['inspect-visitor-welcome-message-model', 'speaking-expression-model-ready'],
+    ['choose-new-students-as-audience', 'speaking-expression-model-audience'],
+    ['choose-lunch-team-as-audience', 'speaking-expression-model-audience'],
+    ['choose-guide-new-students-purpose', 'speaking-expression-model-purpose'],
+    ['choose-assembly-preparation-purpose-model', 'speaking-expression-model-purpose'],
+    ['choose-class-door-map-detail', 'speaking-expression-model-detail'],
+    ['choose-flag-team-detail-model', 'speaking-expression-model-detail'],
+    ['inspect-s2-quiet-entry-model-card', 'speaking-expression-guided-ready'],
+    ['choose-reading-group-audience', 'speaking-expression-guided-audience'],
+    ['choose-visitors-audience-guided', 'speaking-expression-guided-audience'],
+    ['choose-model-supported-quiet-entry-purpose', 'speaking-expression-guided-purpose'],
+    ['choose-assembly-purpose-guided-s2', 'speaking-expression-guided-purpose'],
+    ['choose-wait-by-door-detail', 'speaking-expression-guided-detail'],
+    ['choose-flag-setup-detail-guided', 'speaking-expression-guided-detail'],
+    ['inspect-new-assembly-transfer-notice', 'speaking-expression-transfer-ready'],
+    ['choose-assembly-helpers-audience', 'speaking-expression-transfer-audience'],
+    ['choose-visitors-assembly-audience', 'speaking-expression-transfer-audience'],
+    ['choose-school-assembly-setup-purpose-s2', 'speaking-expression-transfer-purpose'],
+    ['choose-lunch-plan-purpose', 'speaking-expression-transfer-purpose'],
+    ['choose-hall-830-flag-detail', 'speaking-expression-transfer-detail'],
+    ['choose-library-10-detail-transfer', 'speaking-expression-transfer-detail'],
+    ['choose-chair-helper-closing', 'speaking-expression-transfer-closing'],
+    ['choose-library-helper-closing', 'speaking-expression-transfer-closing'],
+    ['inspect-republic-day-speaking-source', 'speaking-prep-model-ready'],
+    ['choose-class-helper-audience', 'speaking-prep-model-audience'],
+    ['choose-public-visitor-audience', 'speaking-prep-model-audience'],
+    ['choose-assembly-preparation-message-purpose', 'speaking-prep-model-purpose'],
+    ['choose-lunch-menu-message-purpose', 'speaking-prep-model-purpose'],
+    ['choose-hall-at-830-speaking-detail', 'speaking-prep-model-detail'],
+    ['choose-library-at-10-speaking-detail', 'speaking-prep-model-detail'],
+    ['inspect-assembly-helper-role-board', 'speaking-prep-guided-ready'],
+    ['choose-helper-team-as-listener', 'speaking-prep-guided-audience'],
+    ['choose-visitors-as-listener', 'speaking-prep-guided-audience'],
+    ['choose-assign-helper-roles-purpose', 'speaking-prep-guided-purpose'],
+    ['choose-lunch-menu-purpose-guided', 'speaking-prep-guided-purpose'],
+    ['choose-helper-role-board-visual', 'speaking-prep-guided-visual'],
+    ['choose-lunch-chart-visual', 'speaking-prep-guided-visual'],
+    ['inspect-new-celebration-helper-prompt', 'speaking-prep-transfer-ready'],
+    ['choose-helper-team-opening', 'speaking-prep-transfer-opening'],
+    ['choose-lunch-menu-opening', 'speaking-prep-transfer-opening'],
+    ['choose-flag-setup-detail', 'speaking-prep-transfer-detail'],
+    ['choose-library-detail-speaking', 'speaking-prep-transfer-detail'],
+    ['choose-supportive-helper-closing', 'speaking-prep-transfer-closing'],
+    ['choose-menu-closing', 'speaking-prep-transfer-closing'],
+    ['inspect-assembly-message-layout-model', 'speaking-content-model-ready'],
+    ['choose-helper-note-message-format', 'speaking-content-model-format'],
+    ['choose-lunch-menu-message-format', 'speaking-content-model-format'],
+    ['choose-coherent-assembly-message-order', 'speaking-content-model-order'],
+    ['choose-reversed-assembly-message-order', 'speaking-content-model-order'],
+    ['choose-flag-chair-support-card', 'speaking-content-model-support'],
+    ['choose-lunch-chart-support-card', 'speaking-content-model-support'],
+    ['inspect-visitor-route-message-model-s3', 'speaking-content-guided-ready'],
+    ['choose-visitor-route-note-format', 'speaking-content-guided-format'],
+    ['choose-lunch-invite-format-s3', 'speaking-content-guided-format'],
+    ['choose-welcome-route-library-order', 'speaking-content-guided-order'],
+    ['choose-library-welcome-route-order', 'speaking-content-guided-order'],
+    ['choose-map-arrow-support', 'speaking-content-guided-support'],
+    ['choose-flag-chair-support-guided', 'speaking-content-guided-support'],
+    ['inspect-republic-day-message-notice-s3', 'speaking-content-transfer-ready'],
+    ['choose-celebration-note-form', 'speaking-content-transfer-form'],
+    ['choose-library-visit-form', 'speaking-content-transfer-form'],
+    ['choose-greeting-event-evidence-order', 'speaking-content-transfer-order'],
+    ['choose-evidence-greeting-event-order', 'speaking-content-transfer-order'],
+    ['choose-flag-entrance-support', 'speaking-content-transfer-support'],
+    ['choose-bookshelf-support', 'speaking-content-transfer-support'],
+    ['choose-offer-help-closing', 'speaking-content-transfer-closing'],
+    ['choose-lunch-help-closing', 'speaking-content-transfer-closing'],
+    ['inspect-republic-day-preparation-model-s4', 'speaking-content-s4-model-ready'],
+    ['choose-helper-note-form-s4', 'speaking-content-s4-model-form'],
+    ['choose-class-schedule-form-s4', 'speaking-content-s4-model-form'],
+    ['choose-clear-helper-message-order-s4', 'speaking-content-s4-model-order'],
+    ['choose-unsupported-helper-message-order-s4', 'speaking-content-s4-model-order'],
+    ['choose-flag-setup-evidence-s4', 'speaking-content-s4-model-support'],
+    ['choose-lunch-chart-evidence-s4', 'speaking-content-s4-model-support'],
+  ]);
+  ctx.onReadingNoticeWorldTap = (action) => {
+    if (readingNoticeWorldStages.get(action) !== academy.api.state().stage) return;
     academy.api.step(action);
   };
   ctx.onTopicDispatchTap = (topic) => {
     const stage = academy.api.state().stage;
     const actionByTopic = stage === 'match-event'
       ? { assembly: 'choose-assembly', library: 'choose-library', lunch: 'choose-lunch' }
-      : stage === 'listening-topic-answer'
-        ? { assembly: 'pick-topic-assembly', library: 'pick-topic-library', lunch: 'pick-topic-lunch' }
-        : null;
+      : stage === 'match-evidence'
+        ? { assembly: 'choose-flag-evidence', library: 'choose-book-evidence', lunch: 'choose-tray-evidence' }
+        : stage === 'listening-topic-answer'
+          ? { assembly: 'pick-topic-assembly', library: 'pick-topic-library', lunch: 'pick-topic-lunch' }
+          : stage === 'classroom-clues'
+            ? { assembly: 'select-national-day-flag', library: 'select-library-books' }
+            : stage === 'classroom-predict'
+              ? { assembly: 'predict-assembly', library: 'predict-quiet-reading' }
+              : null;
     if (!actionByTopic) return;
     const action = actionByTopic[topic];
     if (!action) return;
     academy.api.step(action);
     const result = academy.api.state();
-    ctx.setTopicDispatchFeedback?.(topic, stage === 'match-event'
+    const correct = stage === 'match-event'
       ? result.stage === 'match-evidence'
-      : result.stage === 'listening-topic-complete');
+      : stage === 'match-evidence'
+        ? result.stage === 'complete'
+      : stage === 'classroom-clues'
+        ? result.predictionClues.includes(action)
+        : stage === 'classroom-predict'
+          ? result.stage === 'classroom-complete'
+          : result.stage === 'listening-topic-complete';
+    ctx.setTopicDispatchFeedback?.(topic, correct);
+  };
+  ctx.onClassroomPredictionWorldTap = (clue) => {
+    const stage = academy.api.state().stage;
+    const actionByClue = stage === 'classroom-clues'
+      ? { pairedDesks: 'select-paired-desks', questionCards: 'select-question-cards' }
+      : stage === 'classroom-predict'
+        ? { pairedDesks: 'predict-pair-survey' }
+        : null;
+    const action = actionByClue?.[clue];
+    if (action) academy.api.step(action);
+  };
+  ctx.onStartClassroomPrediction = () => {
+    if (academy.api.state().stage === 'complete') academy.api.step('start-classroom-prediction');
+  };
+  ctx.onVisitorSceneAction = (action, clueId = null) => {
+    const stage = academy.api.state().stage;
+    if (stage === 'visitor-clues' && ['hear-school-bell', 'select-visitor-badge', 'select-campus-map', 'select-visitor-flag', 'select-visitor-lunch'].includes(action)) {
+      academy.api.step(action);
+      if (clueId && action !== 'hear-school-bell') ctx.setVisitorGuideFeedback?.(clueId, action === 'select-visitor-badge' || action === 'select-campus-map');
+    } else if (stage === 'visitor-predict' && ['predict-school-tour', 'predict-visitor-assembly', 'predict-visitor-lunch'].includes(action)) {
+      academy.api.step(action);
+      if (clueId) ctx.setVisitorGuideFeedback?.(clueId, action === 'predict-school-tour');
+    } else if (stage === 'visitor-complete' && action === 'start-listening-main-topic') {
+      academy.api.step(action);
+    }
   };
   ctx.onListeningDetailTap = (kind, value) => {
     const stage = academy.api.state().stage;
@@ -376,6 +830,7 @@ export function installLearning(ctx, academy) {
   document.getElementById('lesson-scroll')?.append(panel);
 
   let visibleWorldPromptStage = 'find-lamp';
+  let previousMeaningStage = '';
   ctx.onFrame(() => {
     const state = ctx.game.state, ui = ctx.game.ui;
     if (ui.pauseOpen && !announcementAudio.paused) announcementAudio.pause();
@@ -389,7 +844,7 @@ export function installLearning(ctx, academy) {
     if (ui.pauseOpen && !positiveStatementAudio.paused) positiveStatementAudio.pause();
     if (ui.pauseOpen && !classLeaderDutyAudio.paused) classLeaderDutyAudio.pause();
     panel.hidden = !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    worldFirstCue.hidden = !['find-lamp', 'match-event'].includes(visibleWorldPromptStage) || !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
+    worldFirstCue.hidden = visibleWorldPromptStage !== 'find-lamp' || !state.started || state.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     const runHistory = document.querySelector('[data-ga-run-history]');
     if (runHistory) runHistory.hidden = !ui.completeOpen;
   });
@@ -402,6 +857,9 @@ export function installLearning(ctx, academy) {
     // Keep option labels typographic; the authored 3D scene carries the clue art.
     button.textContent = label.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
     button.dataset.gaAction = id;
+    if (id.startsWith('predict-meaning-')) {
+      button.disabled = !(meaningPredictionClues.has('flag') && meaningPredictionClues.has('choir'));
+    }
     if (id === 'use-desk-lamp') {
       const cue = document.createElement('span');
       cue.className = 'lesson-first-cue';
@@ -410,7 +868,8 @@ export function installLearning(ctx, academy) {
       cue.textContent = '✦';
       button.prepend(cue);
     }
-    if (/(order|sequence|before)/i.test(id) && /(?:→|\bthen\b|\bbefore\b|\bfirst\b)/i.test(label)) {
+    const shareSequence = academy.api.state().stage === 'reading-share-guided-choice' && ['share-heading-and-detail-check-strategy', 'share-notice-topic-answer'].includes(id);
+    if ((/(order|sequence|before)/i.test(id) || shareSequence) && /(?:→|\bthen\b|\bbefore\b|\bfirst\b)/i.test(label)) {
       sequenceOptions.push({ label: button.textContent, id });
       if (!sequenceBuildQueued) {
         sequenceBuildQueued = true;
@@ -419,7 +878,22 @@ export function installLearning(ctx, academy) {
     }
     button.addEventListener('click', () => {
       const beforeStage = academy.api.state().stage;
+      if (beforeStage === 'listening-meaning-prediction' && id !== 'predict-meaning-celebration') meaningFeedbackStage = beforeStage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
+      else if (id === 'listen-to-classroom-supply-request' || id === 'listen-to-art-club-supply-request') {
+        if (ctx.game.audio.isMuted) { prompt.textContent = 'Sesi aç, ardından isteği dinleyip doğru malzeme sandığını bul.'; return; }
+        if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { prompt.textContent = 'Bu tarayıcıda cihazın İngilizce seslendirmesi kullanılamıyor. Metin ipucu görünür; ses desteği olan bir tarayıcıda yeniden dene.'; return; }
+        academy.api.step(id);
+        const line = id === 'listen-to-classroom-supply-request'
+          ? 'Please bring two hundred and thirty-six books to the reading table by the window.'
+          : 'Please bring three hundred and fourteen paper packs to the art table.';
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(line);
+        utterance.lang = 'en-US'; utterance.rate = 0.88;
+        utterance.onend = () => { const heardId = id === 'listen-to-classroom-supply-request' ? 'classroom-supply-request-heard' : 'art-club-supply-request-heard'; if ((academy.api.legalActions?.() || []).some((item) => item.id === heardId)) academy.api.step(heardId); };
+        utterance.onerror = () => { prompt.textContent = 'Seslendirme başlamadı. Sesi denetle ve isteği yeniden dinle.'; };
+        window.speechSynthesis.speak(utterance);
+      }
       else if (permissionRequestWorldIdByAction.has(id)) ctx.onPermissionRequestCardTap?.(id);
       else if (statementIntonationActions.has(id)) ctx.onStatementIntonationCardTap?.(id);
       else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
@@ -513,7 +987,44 @@ export function installLearning(ctx, academy) {
     });
     root.append(title, help, bank, sequence, status, check);
     choices.prepend(root);
+    if (academy.api.state().stage === 'reading-share-guided-choice') {
+      for (const option of candidates) {
+        const answerButton = choices.querySelector(`[data-ga-action="${CSS.escape(option.id)}"]`);
+        if (answerButton) answerButton.hidden = true;
+      }
+    }
     paint();
+  }
+
+  function renderAnalogClock(targetHour, targetMinute, submitAction, missAction = submitAction === 'check-opening-clock' ? 'miss-opening-clock' : 'miss-closing-clock') {
+    const wrap = document.createElement('section');
+    wrap.className = 'lesson-analog-clock';
+    const clock = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    clock.setAttribute('viewBox', '0 0 240 240');
+    clock.setAttribute('role', 'img');
+    clock.setAttribute('aria-label', 'Drag the hour and minute hands to set the timetable time');
+    clock.style.cssText = 'width:min(100%,230px);height:auto;touch-action:none;display:block;margin:8px auto;border-radius:50%;background:#fff9eb;box-shadow:inset 0 0 0 8px #d0a75d,0 4px 12px #07172955;user-select:none;';
+    const svgEl = (name, attrs) => { const node = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,String(value)); clock.append(node); return node; };
+    svgEl('circle',{cx:120,cy:120,r:101,fill:'#fff9eb',stroke:'#754b2d','stroke-width':3});
+    for (let i=0;i<60;i++) { const a=(i*6-90)*Math.PI/180,major=i%5===0; const r1=major?86:91,r2=98; svgEl('line',{x1:120+Math.cos(a)*r1,y1:120+Math.sin(a)*r1,x2:120+Math.cos(a)*r2,y2:120+Math.sin(a)*r2,stroke:major?'#754b2d':'#ad8e67','stroke-width':major?3:1.2,'stroke-linecap':'round'}); }
+    for (let n=1;n<=12;n++) { const a=(n*30-90)*Math.PI/180; const text=svgEl('text',{x:120+Math.cos(a)*73,y:120+Math.sin(a)*73+6,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#463224'}); text.textContent=String(n); }
+    const hourLine=svgEl('line',{x1:120,y1:120,x2:120,y2:80,stroke:'#163958','stroke-width':8,'stroke-linecap':'round'});
+    const minuteLine=svgEl('line',{x1:120,y1:120,x2:120,y2:53,stroke:'#d5583a','stroke-width':5,'stroke-linecap':'round'});
+    svgEl('circle',{cx:120,cy:120,r:7,fill:'#bf8a3e',stroke:'#694324','stroke-width':2});
+    const hourHandle=svgEl('circle',{cx:120,cy:80,r:20,fill:'transparent',stroke:'transparent','data-hand':'hour',class:'clock-hand-hit'});
+    const minuteHandle=svgEl('circle',{cx:120,cy:53,r:20,fill:'transparent',stroke:'transparent','data-hand':'minute',class:'clock-hand-hit'});
+    const digital=document.createElement('strong'); digital.className='lesson-clock-digital'; digital.style.cssText='display:block;width:max-content;min-width:76px;margin:3px auto 8px;padding:5px 12px;text-align:center;font-size:1.2rem;color:#163958;background:#fff9eb;border:2px solid #d0a75d;border-radius:999px;';
+    const help=document.createElement('p'); help.textContent='Kısa ibreyi saate, uzun ibreyi dakikaya sürükle.';
+    const check=document.createElement('button'); check.type='button'; check.className='lesson-choice'; check.textContent='Saat ayarını kontrol et';
+    let hour=7,minute=0,activeHand='';
+    const point=(a,r)=>({x:120+Math.sin(a)*r,y:120-Math.cos(a)*r});
+    const paint=()=>{const hp=point((hour%12+minute/60)*Math.PI/6,48),mp=point(minute*Math.PI/30,72);hourLine.setAttribute('x2',hp.x);hourLine.setAttribute('y2',hp.y);minuteLine.setAttribute('x2',mp.x);minuteLine.setAttribute('y2',mp.y);hourHandle.setAttribute('cx',hp.x);hourHandle.setAttribute('cy',hp.y);minuteHandle.setAttribute('cx',mp.x);minuteHandle.setAttribute('cy',mp.y);digital.textContent=`${hour}:${String(minute).padStart(2,'0')}`;};
+    const angleFrom=(event)=>{const r=clock.getBoundingClientRect(),x=(event.clientX-r.left)*240/r.width-120,y=(event.clientY-r.top)*240/r.height-120;let a=(Math.atan2(x,-y)+Math.PI*2)%(Math.PI*2);return a;};
+    clock.addEventListener('pointerdown',event=>{if(!event.target.matches('.clock-hand-hit'))return;activeHand=event.target.dataset.hand;clock.setPointerCapture(event.pointerId);event.preventDefault();});
+    clock.addEventListener('pointermove',event=>{if(!activeHand)return;const a=angleFrom(event);if(activeHand==='minute')minute=(Math.round(a/(Math.PI/6))%12)*5;else {hour=Math.floor(a/(Math.PI/6))%12;if(hour===0)hour=12;}paint();});
+    const release=()=>{activeHand='';}; clock.addEventListener('pointerup',release); clock.addEventListener('pointercancel',release);
+    check.addEventListener('click',()=>academy.api.step(hour===targetHour&&minute===targetMinute?submitAction:missAction));
+    paint(); wrap.append(clock,digital,help,check); choices.append(wrap);
   }
 
   function showModel(html) {
@@ -525,36 +1036,57 @@ export function installLearning(ctx, academy) {
   function render(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     visibleWorldPromptStage = state.stage;
+    if (openingCue) openingCue.hidden = state.stage !== 'find-lamp';
     const useControl = document.querySelector('[data-touch-action="use"]');
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    worldFirstCue.hidden = !gameState.started || state.stage !== 'find-lamp' || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
-    goal.hidden = state.stage !== 'find-lamp';
+    worldFirstCue.hidden = state.stage !== 'find-lamp' || gameState.photo || ui.pauseOpen || ui.completeOpen;
+    goal.hidden = !['find-lamp', 'match-event'].includes(state.stage);
+    if (state.stage === 'match-event') {
+      goal.textContent = 'Yeni hedef: Tahtadaki bayrak, kitap ve yemek ipuçlarından duyurudaki okul bağlamını bul.';
+    } else if (state.stage === 'find-lamp') {
+      goal.textContent = 'Odanın ipuçlarını incele, okul etkinliğini belirle ve seçimini kanıtlarla doğrula.';
+    }
     if (state.stage === 'find-lamp') {
       model.removeAttribute('data-ga-prompt');
+      model.dataset.gaLabelFor = 'use-desk-lamp';
       worldFirstCue.dataset.gaPrompt = 'use-desk-lamp';
-      worldFirstCue.textContent = 'Masa lambasına dokun veya tıkla. Tablette Use düğmesini kullan.';
-      worldActionSurface.dataset.gaAction = 'use-desk-lamp';
-      worldActionSurface.setAttribute('role', 'button');
-      worldActionSurface.setAttribute('tabindex', '0');
-      worldActionSurface.setAttribute('aria-label', 'Turn on the desk lamp');
-      worldActionSurface.setAttribute('aria-describedby', 'lesson-model');
+      worldFirstCue.dataset.gaAction = 'use-desk-lamp';
+      worldFirstCue.setAttribute('role', 'button');
+      worldFirstCue.setAttribute('tabindex', '0');
+      worldFirstCue.setAttribute('aria-label', 'Masa lambasını aç');
+      worldFirstCue.textContent = 'Masa lambasını aç · Turn on the desk lamp';
+      worldFirstCue.removeAttribute('data-ga-confirmed');
+      worldActionSurface.removeAttribute('data-ga-action');
+      worldActionSurface.removeAttribute('role');
+      worldActionSurface.removeAttribute('tabindex');
+      worldActionSurface.removeAttribute('aria-label');
+      worldActionSurface.removeAttribute('aria-describedby');
       useControl?.removeAttribute('data-ga-action');
       useControl?.removeAttribute('data-ga-prompt');
       useControl?.setAttribute('aria-label', 'Use nearby object');
     } else {
       model.removeAttribute('data-ga-prompt');
+      model.removeAttribute('data-ga-label-for');
       // The first-action cue sits over the lamp in the home room. Once the
       // learner arrives at the classroom board, keep that world unobstructed.
-      worldFirstCue.hidden = true;
       if (state.stage === 'match-event') {
         worldFirstCue.removeAttribute('data-ga-prompt');
+        worldFirstCue.removeAttribute('data-ga-action');
+        worldFirstCue.removeAttribute('role');
+        worldFirstCue.removeAttribute('tabindex');
         worldFirstCue.removeAttribute('data-ga-confirmed');
         worldFirstCue.textContent = '';
         prompt.dataset.gaPrompt = 'choose-assembly';
+        prompt.dataset.gaConfirmed = 'use-desk-lamp';
       } else {
+        worldFirstCue.removeAttribute('data-ga-action');
+        worldFirstCue.removeAttribute('role');
+        worldFirstCue.removeAttribute('tabindex');
+        worldFirstCue.removeAttribute('data-ga-prompt');
         worldFirstCue.removeAttribute('data-ga-confirmed');
         worldFirstCue.textContent = '';
         prompt.removeAttribute('data-ga-prompt');
+        prompt.removeAttribute('data-ga-confirmed');
       }
       worldActionSurface.removeAttribute('data-ga-action');
       worldActionSurface.removeAttribute('role');
@@ -564,17 +1096,34 @@ export function installLearning(ctx, academy) {
       useControl?.removeAttribute('data-ga-prompt');
       if (useControl) useControl.setAttribute('aria-label', 'Use nearby object');
     }
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('quiet-entry-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('quiet-entry-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-') || state.stage.startsWith('school-description-') || state.stage.startsWith('school-time-') || state.stage.startsWith('school-activity-') || state.stage.startsWith('school-rules-') || state.stage.startsWith('school-duty-') || state.stage.startsWith('school-classroom-') || state.stage.startsWith('school-groups-') || state.stage.startsWith('school-permission-') || state.stage.startsWith('school-listening-') || state.stage.startsWith('school-prohibition-') || state.stage.startsWith('school-route-') || state.stage.startsWith('school-team-') || state.stage.startsWith('school-routine-') || state.stage.startsWith('school-frequency-') || state.stage.startsWith('school-ownership-') || state.stage.startsWith('school-adverb-') || state.stage.startsWith('school-tags-') || state.stage.startsWith('school-inventory-') || state.stage.startsWith('school-quiet-') || state.stage.startsWith('school-schedule-') || state.stage.startsWith('school-study-') || state.stage.startsWith('school-notice-') || state.stage.startsWith('school-game-design-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
     const openingEventBoard = ['match-event', 'match-evidence', 'complete'].includes(state.stage);
-    ctx.setLessonLocation?.(inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent || openingEventBoard ? 'classroom' : 'home');
+    const grammarGuidedStage = state.stage.startsWith('grammar-guided-');
+    ctx.setLessonLocation?.(grammarGuidedStage || inVisitorHall ? 'visitor' : inClassroom || inListening || inSpeakingContent || openingEventBoard ? 'classroom' : 'home');
     ctx.setPermissionRequestStage?.(state.stage);
     ctx.setStatementIntonationStage?.(state.stage);
-    ctx.setTopicDispatchReady?.(state.stage === 'match-event' || state.stage === 'listening-topic-answer');
+    ctx.setDutySentenceStage?.(state.stage);
+    ctx.setReadingNoticeStage?.(state.stage);
+    ctx.setGrammarTableCountStage?.(state.stage);
+    ctx.setGrammarPosterStage?.(state.stage);
+    ctx.setWritingPrepStage?.(state.stage);
+    ctx.setTopicDispatchReady?.(['match-event', 'match-evidence', 'listening-topic-answer', 'classroom-clues', 'classroom-predict'].includes(state.stage));
+    ctx.setClassroomPredictionStage?.(state.stage);
+    ctx.setClassroomNextReady?.(state.stage === 'complete');
     ctx.setListeningDetailStage?.(state.stage);
-    ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'));
+    if (state.stage === 'listening-meaning-prediction' && previousMeaningStage !== state.stage) {
+      meaningPredictionClues.clear();
+      meaningFeedbackStage = '';
+      ctx.setMeaningClueSelection?.([]);
+    }
+    if (state.stage !== previousMeaningStage) {
+      if (state.stage !== 'listening-meaning-compare') meaningCompareClues.clear();
+      previousMeaningStage = state.stage;
+    }
+    ctx.setMeaningClueBoard?.(state.stage.startsWith('listening-meaning-'), state.stage);
     const responsibilityStage = state.stage.startsWith('responsibility-');
     if (!responsibilityStage || state.stage !== 'responsibility-evidence') responsibilityEvidenceClues.clear();
     ctx.setResponsibilityBoard?.(responsibilityStage, state.stage);
@@ -583,6 +1132,13 @@ export function installLearning(ctx, academy) {
     const reflectionStage = state.stage.startsWith('reflection-');
     if (state.stage !== 'reflection-evidence') reflectionEvidenceClues.clear();
     ctx.setClassLeaderBoard?.(leaderStage || reflectionStage, state.stage);
+    ctx.setSchoolDescriptionMap?.(state.stage);
+    ctx.setSchoolActivityBoard?.(state.stage);
+    ctx.setSchoolRulesBoard?.(state.stage);
+    ctx.setSchoolDutyBoard?.(state.stage);
+    ctx.setClassroomDescriptionBoard?.(state.stage);
+    ctx.setSchoolGroupWorkBoard?.(state.stage);
+    ctx.setSchoolCourierStage?.(state.stage);
     ctx.setClassLeaderReady?.(['leader-complete', 'reflection-evidence', 'reflection-complete'].includes(state.stage));
     if (state.stage !== 'quiet-entry-evidence') quietEntryEvidenceClues.clear();
     ctx.setQuietEntryBoard?.(state.stage === 'quiet-entry-evidence', [...quietEntryEvidenceClues]);
@@ -623,11 +1179,8 @@ export function installLearning(ctx, academy) {
         ? 'İpucu: Tahtadaki bayrak, school assembly (okul toplantısı/töreni) ipucudur.'
         : state.mistakes
         ? 'Bu seçim olmadı. Kitaplar kütüphaneyi, yemek tabağı öğün molasını düşündürür. Bayrak hangi okul bağlamını hatırlatıyor?'
-        : 'Masa lambası okul ipuçlarını açtı. Tahtadaki üç ipucunu incele: bayrak, kitaplar ve yemek tabağından hangisi duyurudaki okul bağlamını gösteriyor? Tahtaya dokun veya soldaki seçeneklerden birini kullan.';
+        : 'Masa lambası okul ipuçlarını açtı. Tahtadaki üç ipucunu incele: bayrak, kitaplar ve yemek tabağından hangisi duyurudaki okul bağlamını gösteriyor? Seçimini tahtadaki ilgili nesneye dokunarak yap.';
       for (const action of legalActions) {
-        if (action.id === 'choose-assembly') addAction('🏫 School assembly', action.id);
-        if (action.id === 'choose-library') addAction('📚 Library visit', action.id);
-        if (action.id === 'choose-lunch') addAction('🍽️ Lunch break', action.id);
         if (action.id === 'show-clue-hint') addAction('İpucu göster', action.id);
       }
       return;
@@ -638,11 +1191,8 @@ export function installLearning(ctx, academy) {
         ? 'İpucu: bayrak + birlikte duran öğrenciler, seçtiğin school assembly bağlamını destekliyor.'
         : state.mistakes
         ? 'Dikkat: kitaplar kütüphane, tepsi ve çatal öğün molası ipuçlarıdır. Hangi iki ipucu birlikte okul toplantısını anlatıyor?'
-        : 'School assembly bağlamını seçtin. Bu seçimini destekleyen ipucu çiftini işaretle.';
+        : 'School assembly bağlamını seçtin. Şimdi tahtadaki bayrak ipucunu seçerek bağlam kararını kanıtla.';
       for (const action of legalActions) {
-        if (action.id === 'choose-flag-evidence') addAction('🏳️ Bayrak + birlikte duran öğrenciler', action.id);
-        if (action.id === 'choose-book-evidence') addAction('📚 Kitaplar + sessiz raflar', action.id);
-        if (action.id === 'choose-tray-evidence') addAction('🍽️ Tepsi + çatal', action.id);
         if (action.id === 'show-clue-hint') addAction('Örnek bağlantıyı tekrar gör', action.id);
       }
       return;
@@ -661,12 +1211,8 @@ export function installLearning(ctx, academy) {
         ? 'İpucu: Birbirine bakan iki sıra ile soru kartları aynı sınıf etkinliğini destekliyor. Bu iki ipucunu seç.'
         : state.classroomMistakes
           ? 'Bu ipucu çifti uyuşmadı. Bayrak kutlama hazırlığını, kitap rafı ise sessiz okumayı düşündürür. Birbirine bakan sıraları ve soru kartlarını bul.'
-          : 'Sınıf panosunu incele. Bir etkinlik tahmini yapmak için birbiriyle ilişkili iki ipucunu seç.';
+        : 'Sınıftaki nesneleri incele. Karşılıklı iki sıraya ve etkinlik soru kartlarına dokun; bu iki ipucu birlikte yapılan bir çalışmayı düşündürür.';
       for (const action of legalActions) {
-        if (action.id === 'select-paired-desks') addAction('🪑 İki sıra karşılıklı', action.id);
-        if (action.id === 'select-question-cards') addAction('🃏 Etkinlik soru kartları', action.id);
-        if (action.id === 'select-national-day-flag') addAction('🏳️ Kutlama bayrağı', action.id);
-        if (action.id === 'select-library-books') addAction('📚 Sessiz okuma rafı', action.id);
         if (action.id === 'show-classroom-clue-hint') addAction('İpuçlarını göster', action.id);
       }
       return;
@@ -678,11 +1224,8 @@ export function installLearning(ctx, academy) {
         ? 'Tahminini tamamla: karşılıklı sıralar ve soru kartları hangi etkinlikle en iyi eşleşiyor?'
         : state.classroomMistakes
           ? 'Tahmin bu ipuçlarıyla eşleşmedi. Raflar görünmüyor ve öğrenciler bayrak töreninde toplanmıyor; soru kartları karşılıklı çalışmayı destekliyor.'
-          : 'İki seçtiğin ipucuna göre sıradaki sınıf etkinliği ne olabilir? En iyi tahmini seç.';
+          : 'İki ipucu birlikte yapılan bir etkinliği destekliyor. Masadaki eşli çalışma alanına, kitap rafına veya bayrak panosuna dokunarak tahminini dünyada uygula.';
       for (const action of legalActions) {
-        if (action.id === 'predict-pair-survey') addAction('🧑‍🤝‍🧑 Ask and answer in pairs', action.id);
-        if (action.id === 'predict-quiet-reading') addAction('📚 Read quietly alone', action.id);
-        if (action.id === 'predict-assembly') addAction('🏫 Prepare a school assembly', action.id);
         if (action.id === 'show-classroom-clue-hint') addAction('İpuçlarını tekrar göster', action.id);
       }
       return;
@@ -698,17 +1241,16 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'visitor-clues') {
       showModel('<span class="lesson-model-icon">🔔 + 🗺️ + 🪪</span><span>Yeni okul girişi: zil sesi, ziyaretçi kartı ve yerleşke haritası. Önce dinle, sonra kanıtları kendin seç.</span>');
       prompt.textContent = state.visitorBellHeard
-        ? state.visitorMistakes
-          ? 'Bayrak tören ipucu, yemek tepsisi öğün molası ipucudur. Ziyaretçi kartı ve okul haritasını birlikte bul.'
-          : 'Zil sesini duydun. Ziyaretçiye okulda yardım edileceğini gösteren iki kanıtı seç.'
-        : 'Sahne çevresindeki ses ve görüntü ipuçlarını incele. Zil sesini dinlemek için düğmeye dokun.';
-      for (const action of legalActions) {
-        if (action.id === 'hear-school-bell') addAction('🔔 Hear the school bell', action.id);
-        if (action.id === 'select-visitor-badge') addAction('🪪 Visitor badge', action.id);
-        if (action.id === 'select-campus-map') addAction('🗺️ School map', action.id);
-        if (action.id === 'select-visitor-flag') addAction('🏳️ Celebration flag', action.id);
-        if (action.id === 'select-visitor-lunch') addAction('🍽️ Lunch tray', action.id);
-      }
+        ? state.visitorClues.length === 1 && state.visitorClues.includes('select-visitor-badge')
+          ? `${state.visitorMistakes ? 'Bayrak tören ipucu, yemek tepsisi öğün molası ipucudur. ' : ''}Ziyaretçi kartını buldun. İkinci kanıt olarak okul haritasını seç ve yeni öğrencinin yön bulmasına yardım gerektiğini doğrula.`
+          : state.visitorClues.length === 1 && state.visitorClues.includes('select-campus-map')
+            ? `${state.visitorMistakes ? 'Bayrak tören ipucu, yemek tepsisi öğün molası ipucudur. ' : ''}Okul haritasını buldun. Zil sesinin gösterdiği bu girişte, ziyaretçi kartını seçerek kimin yardıma ihtiyacı olduğunu doğrula.`
+            : state.visitorMistakes
+              ? 'Bayrak tören ipucu, yemek tepsisi öğün molası ipucudur. Ziyaretçi kartı ve okul haritasını birlikte bul.'
+              : state.visitorClues.length === 1
+                ? 'Bir ipucu seçtin. Ziyaretçi kartı ile okul haritasını eşleştir; bayrak ve yemek tepsisi başka görevleri gösterir.'
+                : 'Zil sesini duydun. Ziyaretçiye okulda yardım edileceğini gösteren iki kanıtı seç.'
+        : 'Zil sesini ve girişteki ipuçlarını incele. Zili, ziyaretçi kartını ve okul haritasını sahnedeki nesnelere dokunarak kullan.';
       return;
     }
 
@@ -716,12 +1258,7 @@ export function installLearning(ctx, academy) {
       showModel('<span class="lesson-model-icon">🔔 + 🪪 + 🗺️</span><span>School bell, visitor badge and a map point to a visitor arriving during the school day.</span>');
       prompt.textContent = state.visitorMistakes
         ? 'Kanıtları yeniden karşılaştır: ziyaretçi kartı ve harita, okulda yön bulmaya yardım edilmesini gösteriyor.'
-        : 'İpuçlarını kullanarak içerik başlamadan önce yeni öğrencinin sıradaki okul deneyimini tahmin et.';
-      for (const action of legalActions) {
-        if (action.id === 'predict-school-tour') addAction('🗺️ A student shows the visitor around school', action.id);
-        if (action.id === 'predict-visitor-assembly') addAction('🏫 The visitor joins an assembly', action.id);
-        if (action.id === 'predict-visitor-lunch') addAction('🍽️ The visitor joins the lunch line', action.id);
-      }
+        : 'Duyuru başlamadan önce yeni öğrencinin okul deneyimini tahmin et. Harita, bayrak veya öğle yemeği alanındaki ilgili nesneye dokun.';
       return;
     }
 
@@ -816,31 +1353,22 @@ export function installLearning(ctx, academy) {
     }
 
     if (state.stage === 'listening-transfer-time') {
-      showModel('<span class="lesson-model-icon">🕘</span><span>İpucu ve çalışılmış örnek yok. Duyduğun bilgiyi seçeneklerle karşılaştır; istersen anonsu tekrar dinle.</span>');
-      prompt.textContent = 'Bağımsız görev · Anons saat kaçta başlayacağını söylüyor?';
-      addAction('10 in the morning', 'pick-transfer-time-ten');
-      addAction('9 in the morning', 'pick-transfer-time-nine');
-      addAction('11 in the morning', 'pick-transfer-time-eleven');
+      showModel('<span class="lesson-model-icon">🕘</span><span>İpucu ve çalışılmış örnek yok. Duyduğun saati sahnedeki “WHEN” panosunda bul ve anons planına yerleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Seçtiğin saat bu yeni anonsla eşleşmedi. Panodaki üç saat kartını karşılaştır; kırmızı işaret hatalı seçimi gösteriyor.' : 'Bağımsız görev · Pano yuvasına dokunarak anonsun başlangıç saatini yerleştir.';
       addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
       return;
     }
 
     if (state.stage === 'listening-transfer-place') {
-      showModel('<span class="lesson-model-icon">📍</span><span>Şimdi yeni bağlamdaki yer ayrıntısını bul. Önceki leveldeki cevapları burada kullanamazsın.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Bu yer seçimi anonsla eşleşmedi. Duyduğun yer adını hatırla veya anonsu yeniden dinle.' : 'Bağımsız görev · Republic Day assembly nerede yapılacak?';
-      addAction('School garden', 'pick-transfer-place-garden');
-      addAction('Main hall', 'pick-transfer-place-main-hall');
-      addAction('Classroom', 'pick-transfer-place-classroom');
+      showModel('<span class="lesson-model-icon">📍</span><span>Şimdi yeni bağlamdaki yeri “WHERE” panosundan seç. Önceki leveldeki cevapları burada kullanamazsın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu yer seçimi anonsla eşleşmedi. Panodaki üç yer kartını karşılaştır; kırmızı işaret hatalı seçimi gösteriyor.' : 'Bağımsız görev · Anonsta Republic Day assembly için söylenen yeri pano yuvasına yerleştir.';
       addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
       return;
     }
 
     if (state.stage === 'listening-transfer-item') {
-      showModel('<span class="lesson-model-icon">🎒</span><span>Son olarak, öğrencilerden yanlarında getirmeleri istenen eşyayı duyduğun mesajdan seç.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Bu eşya anonsla eşleşmedi. Eşya ayrıntısını yeniden kontrol edebilirsin.' : 'Bağımsız görev · Öğrenciler yanlarında ne getirmeli?';
-      addAction('A blue class banner', 'pick-transfer-item-banner');
-      addAction('A notebook', 'pick-transfer-item-notebook');
-      addAction('A lunch tray', 'pick-transfer-item-lunch-tray');
+      showModel('<span class="lesson-model-icon">🎒</span><span>Son olarak, öğrencilerden getirmeleri istenen eşyayı “BRING” panosundaki kartlardan yerleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu eşya anonsla eşleşmedi. Panodaki üç nesneyi karşılaştır; kırmızı işaret hatalı seçimi gösteriyor.' : 'Bağımsız görev · Duyduğun eşyayı pano yuvasına yerleştir.';
       addAction('↻ Anonsu tekrar dinle', 'play-republic-day-announcement');
       return;
     }
@@ -854,7 +1382,9 @@ export function installLearning(ctx, academy) {
 
     if (state.stage === 'listening-meaning-prediction') {
       showModel('<span class="lesson-model-icon">🏳️ 🎶</span><span><b>Model · ilk tahmin:</b> Sahnedeki bayrak kurdeleleri ve koro notası bir kutlama hazırlığını düşündürüyor. Anonsu dinleyince bu tahmini kanıtla kontrol edeceğiz.</span>');
-      prompt.textContent = 'Sahnedeki ipuçları hangi okul bağlamını düşündürüyor?';
+      prompt.textContent = meaningFeedbackStage === state.stage
+        ? 'Bu bağlam ipuçları açıklamıyor. Bayrak ve koro kartlarının ikisini de inceleyip kanıta göre yeniden dene.'
+        : 'Önce tahtadaki bayrak ve koro kartlarının ikisini de incele; ardından ipuçlarının desteklediği okul bağlamını seç.';
       addAction('🇹🇷 Republic Day preparation', 'predict-meaning-celebration');
       addAction('📚 A quiet library lesson', 'predict-meaning-lesson');
       addAction('🍽️ Lunch break', 'predict-meaning-lunch');
@@ -877,18 +1407,14 @@ export function installLearning(ctx, academy) {
 
     if (state.stage === 'listening-meaning-classify-flag') {
       showModel('<span class="lesson-model-icon">🏳️ 🥪 📚</span><span><b>Sınıflandırma 1/2:</b> Kutlama hazırlığına ait ayrıntıyı ayır. Kütüphane grubu da anons içinde geçiyor; bu, farklı bir etkinliktir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Yanlış seçim. Reading corner sözü kutlama hazırlığı değil; bayrak takımının süsleri asmasını bul.' : 'Anons hangi ayrıntıyı Republic Day hazırlığı olarak veriyor?';
-      addAction('🏳️ The flag team hangs decorations', 'classify-meaning-flag-team');
-      addAction('📚 The library group meets', 'classify-meaning-library-group');
+      prompt.textContent = meaningFeedbackStage === state.stage ? 'Yanlış ayrıntı. Reading corner sözü kutlama hazırlığı değil; bayrak takımının süsleri asmasını bul.' : 'Anons hangi ayrıntıyı Republic Day hazırlığı olarak veriyor?';
       addAction('↻ Tekrar dinle', 'play-republic-day-meaning-announcement');
       return;
     }
 
     if (state.stage === 'listening-meaning-classify-anthem') {
       showModel('<span class="lesson-model-icon">🎶 🥪</span><span><b>Sınıflandırma 2/2:</b> İkinci kutlama ayrıntısını bul. Millî marş provası, bayrak hazırlığıyla aynı kutlama bağlamına aittir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Lunch tray öğün molası ipucudur. Koronun yaptığı işi tekrar dinleyip seç.' : 'Koronun yaptığı iş hangi kutlama ayrıntısıdır?';
-      addAction('🎶 The choir practises the national anthem', 'classify-meaning-national-anthem');
-      addAction('🍽️ Students carry lunch trays', 'classify-meaning-lunch-tray');
+      prompt.textContent = meaningFeedbackStage === state.stage ? 'Lunch tray öğün molası ipucudur. Koronun yaptığı işi tekrar dinleyip seç.' : 'Koronun yaptığı iş hangi kutlama ayrıntısıdır?';
       addAction('↻ Tekrar dinle', 'play-republic-day-meaning-announcement');
       return;
     }
@@ -896,9 +1422,8 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'listening-meaning-compare') {
       meaningCompareClues.clear();
       showModel('<span class="lesson-model-icon">🏳️ + 🎶 → 🇹🇷</span><span>Şimdi karşılaştır: ilk tahmindeki kutlama fikri, bayrak hazırlığı ve millî marş provasıyla destekleniyor. Bu iki ayrıntı aynı ana bağlamda birleşiyor.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Reading corner ayrıntısı başka bir gruba ait. Bayrak ve koro ayrıntılarını ilk tahmininle karşılaştır.' : 'Sahne ipuçları ile iki duyulan ayrıntı ilk tahminini nasıl kontrol ediyor?';
-      addAction('İkisi de Republic Day hazırlığı tahminimi destekliyor', 'compare-meaning-celebration-clues');
-      addAction('Reading corner tahminimi destekliyor', 'compare-meaning-library-clue');
+      prompt.textContent = meaningFeedbackStage === state.stage ? 'Reading corner ayrıntısı başka bir gruba ait. Bayrak ve koro ayrıntılarını ilk tahmininle karşılaştır.' : 'Sahne ipuçları ile iki duyulan ayrıntı ilk tahminini nasıl kontrol ediyor?';
+      prompt.textContent += ' Tahtadaki bayrak ve koro kanıtlarının ikisini de seçerek karşılaştır.';
       return;
     }
 
@@ -1036,9 +1561,8 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reflection-evidence') {
       showModel('<span class="lesson-model-icon">KANIT</span><span>Yansıtma, yalnız dikkat çeken bir nesneyi saymak değildir. Duyduğun ayrıntıyı ilk düşüncenle ilişkilendir.</span>');
       prompt.textContent = state.listeningMistakes
-        ? 'Rengi veya öğle yemeğini değil, duyuruda liderin yaptığı ve grubun hazır olmasını sağlayan işi düşün.'
-        : 'Hangi duyulan ayrıntı, “lider yalnızca bayrağı taşır” düşüncesini değiştirmeye yardım eder?';
-      addAction('Lider önce sınıf listesini kontrol eder ve herkesin sıraya girmesine yardım eder', 'identify-reflection-changing-evidence');
+        ? 'Rengi veya öğle yemeğini değil, sahnedeki sınıf listesi ile hazır bekleyen grubu bul. İki kanıtı birlikte seç.'
+        : 'Doğru cevabı seçmeden önce sahnedeki sınıf listesini ve hazır bekleyen grubu bul. İki kanıt, liderin yalnızca bayrağı taşımadığını gösterir.';
       addAction('Bayrağın rengi kırmızıdır', 'reflection-flag-colour-only');
       addAction('Öğrenciler öğle yemeği tepsisi taşır', 'reflection-lunch-detail');
       addAction('Duyuruyu yeniden dinle', 'play-listening-reflection-announcement');
@@ -1122,23 +1646,36 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'permission-request-ready' || state.stage === 'permission-request-playing') {
-      showModel('<span class="lesson-model-icon">DİNLE</span><span>İzin isterken kısa ve nazik bir soru kullanılır. Modeli dinle; sonra sınıf panosunda ikili çalışma için öğretmene iletilecek isteği bul.</span>');
-      prompt.textContent = state.stage === 'permission-request-playing' ? 'Duyuru bitince sınıf panosundaki üç durumu incele.' : 'Örnek cümleyi dinle; sınıf panosundaki durumları sonra karşılaştır.';
-      addAction('Play the permission request example', 'play-permission-request-model');
+      showModel('<span class="lesson-model-icon">MODEL: BİLDİRME</span><span>Olumlu bildirme cümlesinde son ezgi aşağı iner. Önce “Students listen while the teacher is speaking.” örneğini dikkatle dinle; sonra tahtada duyduğun yolu seç.</span>');
+      prompt.textContent = state.stage === 'permission-request-playing' ? 'Örnek bitince sesin sonundaki yönü seç.' : 'Okul cümlesinin model sesini dinle.';
+      addAction('Play the positive-statement model', 'play-permission-request-model');
       return;
     }
-    if (state.stage === 'permission-request-choose') {
-      showModel('<span class="lesson-model-icon">ÖRNEĞİ SEÇ</span><span>“May I…?” birinden izin ister. Dinlediğin cümle, ikili çalışma için öğretmenden izin istemektedir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Kırmızı işaretli kart izin istemiyor ya da başka bir konuya ait. Panodaki simgeleri yeniden incele.' : 'Öğretmene sunmak için panoda hem nazik izin sorusunu hem de ikili çalışma durumunu eşleştir. Sol panel seçenekleri de kullanılabilir.';
-      addAction('May I work in pairs for this activity, please?', 'identify-polite-pair-work-permission-request');
-      addAction('I work in pairs every day.', 'permission-request-i-work-in-pairs');
-      addAction('Can we eat lunch now?', 'permission-request-can-we-eat-lunch');
-      addAction('Replay the model', 'play-permission-request-model');
+    if (state.stage === 'permission-request-statement-contour') {
+      showModel('<span class="lesson-model-icon">MODELİ İNCELE</span><span>Bir bildirme cümlesi bilgi verir. Bu örneğin son ezgisi alçalır (↘). Yükselen (↗) ezgi soru örneğine aittir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Duyduğun cümle soru değil; son sözcüklerdeki ezgi aşağı iner.' : 'Duyduğun olumlu bildirme cümlesinin son ezgisi hangisi?';
+      addAction('Falling intonation · ↘', 'permission-model-statement-falling-contour');
+      addAction('Rising intonation · ↗', 'permission-model-statement-rising-contour');
+      addAction('Replay statement model', 'play-permission-request-model');
+      return;
+    }
+    if (state.stage === 'permission-request-question-ready' || state.stage === 'permission-request-question-playing') {
+      showModel('<span class="lesson-model-icon">KARŞILAŞTIR: İZİN SORUSU</span><span>“May I work in pairs for this activity, please?” bir izin sorusudur. Soru örneğini dinle; sonundaki ezgiyi bildirme cümlesiyle karşılaştır.</span>');
+      prompt.textContent = state.stage === 'permission-request-question-playing' ? 'Soru bitince son ezginin yönüne dikkat et.' : 'İzin sorusu model sesini dinle.';
+      addAction('Play the pair-work permission question', 'play-permission-question-intonation-model');
+      return;
+    }
+    if (state.stage === 'permission-request-question-contour') {
+      showModel('<span class="lesson-model-icon">İKİNCİ ÖRNEK</span><span>Bu izin sorusunda ses yükselir. Bildirme cümlesi (↘) ile soru (↗) arasındaki farkı dinleyerek ayırt et.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bu örnek bilgi isteyen bir sorudur; son ezgi yukarı çıkar.' : 'İzin sorusunun son ezgisi hangisi?';
+      addAction('Rising intonation · ↗', 'permission-model-question-rising-contour');
+      addAction('Falling intonation · ↘', 'permission-model-question-falling-contour');
+      addAction('Replay question model', 'play-permission-question-intonation-model');
       return;
     }
     if (state.stage === 'permission-request-complete') {
-      showModel('<span class="lesson-model-icon">TAMAM</span><span>“May I…?” açıkça izin isteyen nazik bir soru kalıbıdır.</span>');
-      prompt.textContent = 'Öğretmene nazik izin sorusu ilettin; ikili çalışma düzeni açıldı. Bu model, sınavdaki izin isteme konusunu dinleyerek tanıtır; konuşma kaydı veya bağımsız konuşma ustalığı ölçmez.';
+      showModel('<span class="lesson-model-icon">MODEL TAMAM</span><span>Bildirme cümlesinin sonu alçalır (↘); izin sorusunun sonu yükselir (↗). Sıradaki levelde bildirme sesini üç kez dinleyip tekrar etme pratiği yapacaksın.</span>');
+      prompt.textContent = 'Bu model iki ses ezgisini dinleyerek karşılaştırdı; P1.d/e spontan konuşma kullanımı ölçülmedi.';
       addAction('Continue to positive statement intonation', 'start-positive-statement-intonation');
       return;
     }
@@ -1146,6 +1683,25 @@ export function installLearning(ctx, academy) {
       showModel('<span class="lesson-model-icon">DİNLE</span><span>Okulda olumlu bildirme cümlelerinin sonunda ses genellikle alçalır. Örneği dinle; sonra duyduğun ezgiyi ve anlamı eşleştir.</span>');
       prompt.textContent = state.stage === 'statement-intonation-playing' ? 'Cümle bitince sesin son bölümüne dikkat et.' : 'Örneği dinleyerek başla.';
       addAction('Play the positive statement', 'play-positive-statement-model');
+      return;
+    }
+    const repeatStages = {
+      'statement-intonation-repeat-1-ready': { play: 'play-positive-statement-repeat-1', number: 1 },
+      'statement-intonation-repeat-1-playing': { play: 'play-positive-statement-repeat-1', number: 1 },
+      'statement-intonation-repeat-1-heard': { done: 'acknowledge-positive-statement-repeat-1', number: 1 },
+      'statement-intonation-repeat-2-ready': { play: 'play-positive-statement-repeat-2', number: 2 },
+      'statement-intonation-repeat-2-playing': { play: 'play-positive-statement-repeat-2', number: 2 },
+      'statement-intonation-repeat-2-heard': { done: 'acknowledge-positive-statement-repeat-2', number: 2 },
+      'statement-intonation-repeat-3-ready': { play: 'play-positive-statement-repeat-3', number: 3 },
+      'statement-intonation-repeat-3-playing': { play: 'play-positive-statement-repeat-3', number: 3 },
+      'statement-intonation-repeat-3-heard': { done: 'acknowledge-positive-statement-repeat-3', number: 3 },
+    };
+    const repeat = repeatStages[state.stage];
+    if (repeat) {
+      showModel('<span class="lesson-model-icon">DİNLE VE TEKRAR ET</span><span>Önce kaydı dinle. Ardından “Students listen while the teacher is speaking.” cümlesini sesli tekrar et; son kelimelerde sesin alçalmasına dikkat et. Kayıt alınmaz ve sesin otomatik puanlanmaz.</span>');
+      prompt.textContent = state.stage.endsWith('-playing') ? `Tekrar ${repeat.number}/3: örnek cümleyi dinle.` : state.stage.endsWith('-heard') ? `Tekrar ${repeat.number}/3: cümleyi sesli tekrar ettiysen aşağıdan devam et.` : `Tekrar ${repeat.number}/3: örneği dinle, sonra cümleyi sesli tekrar et.`;
+      if (repeat.play) addAction(`Play model · repeat ${repeat.number}/3`, repeat.play);
+      if (repeat.done) addAction('I repeated the sentence · continue', repeat.done);
       return;
     }
     if (state.stage === 'statement-intonation-contour') {
@@ -1208,7 +1764,19 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'duty-sentence-complete') {
       showModel('<span class="lesson-model-icon">TAM CÜMLE</span><span>A class leader helps their group line up for assembly.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Cümleyi düzelttin; bu tur bağımsız puan vermez. Yeni görevde okul sorumluluğu ve ezgi eşleştirmesini yeniden deneyeceksin.' : 'Dört kararı da ilk denemede yaptın: rol, fiil, görev ve ezgi. Okul sorumluluğunu yazılı olarak kurdun; konuşma istenmedi.';
+      prompt.textContent = state.listeningMistakes ? 'Cümleyi düzelttin; bu tur bağımsız puan vermez. Şimdi yeni bir okul durumunda kendi sözlerinle dene.' : 'Rolü, fiili, görevi ve bildirme ezgisini kurdun. Şimdi farklı bir okul durumunda bu ezgiyi kendi sözlerinle kullan.';
+      addAction('Try a fresh school situation with a partner', 'start-duty-peer-communication-practice');
+      return;
+    }
+    if (state.stage === 'duty-sentence-oral-ready') {
+      showModel('<span class="lesson-model-icon">YENİ DURUM</span><span>Bir sınıf arkadaşın soruyor: “What must students do when the teacher is speaking?”</span>');
+      prompt.textContent = 'Tahtadaki örneği okumadan bir arkadaşına kendi sözlerinle olumlu bir bildirme cümlesi söyle; son ezgiyi doğal biçimde alçalt ve arkadaşının cevabını dinle. Partner/öğretmen üç şeye bakar: cümle bildirme mi, son ezgi alçalıyor mu, mesaj anlaşılır mı? Ses kaydedilmez veya otomatik puanlanmaz.';
+      addAction('I shared my own answer aloud with a partner', 'acknowledge-duty-peer-communication-practice');
+      return;
+    }
+    if (state.stage === 'duty-sentence-oral-complete') {
+      showModel('<span class="lesson-model-icon">ALIŞTIRMA ADIMI</span><span>Yeni sınıf sorusu için partner alıştırmasını işaretledin.</span>');
+      prompt.textContent = 'Bu düğme yalnızca alıştırmayı tamamlar; konuşma doğruluğu için öğretmen veya partner gözlemi gerekir. Oyun sesi kaydetmedi ve bağımsız konuşma ustalığı puanı vermedi.';
       addAction('Continue to the school celebration notice', 'start-school-notice-reading-model');
       return;
     }
@@ -1379,20 +1947,20 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'reading-meaning-model-ready') {
-      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Model: başlık ve önceki ipuçlarından “okul kutlaması hazırlığı” diye tahmin ettin. Şimdi metni kontrol ederek tahmininin kanıtla uyuşup uyuşmadığını gör.</span>');
-      prompt.textContent = 'Duyuru içeriğini aç ve ilk tahmini kanıtla karşılaştır.';
+      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Model: kutlama hazırlığı tahminini sınıftaki duyuru panosunu inceleyerek kontrol et. Sonra kanıt kartlarını dünyadaki panodan seç.</span>');
+      prompt.textContent = 'Duvardaki duyuru panosunu incele.';
       addAction('Read the notice', 'inspect-national-day-prediction-evidence');
       return;
     }
     if (state.stage === 'reading-meaning-model-prediction') {
-      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Ön tahminin okul kutlaması hazırlığıydı. Bayrak yerleştirme görevi bunu destekliyor. Tahmini değiştirmek için değil, görünen metin kanıtıyla kontrol etmek için oku.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Bayrak yerleştirme kutlama hazırlığını destekler; kitap iadesi bu duyuruda yazmıyor.' : 'Hangi metin ayrıntısı ilk tahmini destekliyor?';
+      showModel('<div class="school-notice-preview" aria-label="National Day helpers notice"><strong>NATIONAL DAY HELPERS</strong><div class="notice-scan-lines"><span>ROLE <b>Class leaders</b></span><span>ACTION <b>Place flags</b></span><span>TIME <b>8:30</b></span><span>PLACE <b>Room 6</b></span></div></div><span>Ön tahmin kutlama hazırlığıydı. Duyurudaki “place flags” işi tahminle uyuşuyor. Panodaki fiziksel kanıt kartını seçip karşılaştır.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Bayrak yerleştirme işi kutlama hazırlığını destekler; kitap iadesi bu duyuruda yok.' : 'İlk tahmini hangi kanıt destekliyor?';
       addAction('Class leaders place flags', 'confirm-flag-duty-supports-celebration-prediction');
       addAction('Students return library books', 'choose-library-detail-for-celebration');
       return;
     }
     if (state.stage === 'reading-meaning-model-classify') {
-      showModel('<span class="lesson-model-icon">METNİ SINIFLANDIR</span><span>“Class leaders place flags” satırı tahmini destekleyen görev bilgisidir. Şimdi ayrıntının hangi türü olduğunu bul.</span>');
+      showModel('<span class="lesson-model-icon">METNİ SINIFLANDIR</span><span>Duvardaki kanıt kartında “place flags” yazıyor. Bu işin kendisini anlatır. Zaman olan “8:30” ile karşılaştır ve kartı doğru türdeki alana yerleştir.</span>');
       prompt.textContent = state.listeningMistakes ? '8:30 zaman bilgisidir. “Place flags” görev/eylem ayrıntısıdır.' : '“Place flags” hangi tür önemli ayrıntıdır?';
       addAction('A duty/action detail', 'classify-place-flags-as-duty-detail');
       addAction('A time detail', 'classify-eight-thirty-as-duty-detail');
@@ -1405,20 +1973,20 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'reading-relation-guided-ready') {
-      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>Rehberli okuma: adımları karşılaştır, sonra ipuçlarının birlikte anlattığı öğrenci rehberi sorumluluğunu çıkar.</span>');
-      prompt.textContent = 'Ziyaretçinin iki adımını ve sırasını oku.';
+      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>Rehberli okuma: duvardaki rota duyurusunu incele. FIRST, THEN ve varış yeri ipuçlarını bir arada kullan.</span>');
+      prompt.textContent = 'Ziyaretçi rotası duyurusunu panodan incele.';
       addAction('Open the visitor route notice', 'inspect-visitor-route-notice');
       return;
     }
     if (state.stage === 'reading-relation-guided-order') {
-      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>FIRST ve THEN sözcükleri iki ayrıntıyı sıraya koyar. Ziyaretçi önce kaydolur, ardından rehberi izler.</span>');
-      prompt.textContent = state.listeningMistakes ? 'FIRST ofiste kayıt, THEN öğrenci rehberini izleme. Salon ilk adım değil, varış yeridir.' : 'Duyurudaki sıralamayı hangi seçenek doğru karşılıyor?';
+      showModel('<div class="school-notice-preview" aria-label="Visitor route notice"><strong>WELCOME VISITOR</strong><div class="notice-scan-lines"><span>FIRST <b>Sign in at office</b></span><span>THEN <b>Follow student guide</b></span><span>DESTINATION <b>Assembly hall</b></span></div></div><span>FIRST ve THEN sözcüklerini sıraya koy. Fiziksel rota kartında önce ofise kayıt, sonra öğrenci rehberi olmalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'FIRST ofiste kayıt, THEN rehberi izleme. Salon varış yeri, ilk adım değil.' : 'Duvardaki doğru FIRST → THEN rota kartını seç.';
       addAction('Sign in first, then follow the student guide', 'compare-sign-in-then-guide-order');
       addAction('Go to the hall before signing in', 'choose-hall-before-sign-in');
       return;
     }
     if (state.stage === 'reading-relation-guided-infer') {
-      showModel('<span class="lesson-model-icon">İPUÇLARINI BİRLEŞTİR</span><span>“Follow student guide” ve “Assembly hall” birlikte, rehber öğrencinin ziyaretçiye salona ulaşmasında yardım edeceğini düşündürür.</span>');
+      showModel('<span class="lesson-model-icon">İPUÇLARINI BİRLEŞTİR</span><span>“Follow student guide” ve “Assembly hall” birlikte gösteriliyor. Fiziksel görev kartlarında rehberin sorumluluğunu bu iki ipucuyla eşleştir.</span>');
       prompt.textContent = state.listeningMistakes ? 'Metinde rehber öğrencinin ziyaretçiyi yönlendirdiği yazıyor; yemek servisi yok.' : 'Bu iki ipucundan hangi görev çıkar?';
       addAction('The student guide walks the visitor to the hall', 'infer-student-guide-walks-visitor-to-hall');
       addAction('The student guide serves lunch', 'infer-student-guide-serves-lunch');
@@ -1484,8 +2052,8 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'reading-share-guided-choice') {
       showModel('<div class="school-notice-preview" aria-label="Fictional partner reflection"><strong>READING PARTNERS</strong><div class="notice-scan-lines"><span>ECE <b>The heading helped me</b></span><span>THEN <b>I checked the details</b></span></div></div><span>Rehberli örnek: arkadaşının stratejisine yanıt verirken kendi okuma deneyimini de paylaşan cümleyi seç.</span>');
       prompt.textContent = state.listeningMistakes ? '“It is about helpers” yalnız konu cevabıdır. Uygun paylaşım, başlık ve ayrıntıları nasıl kullandığını anlatır.' : 'Hangi yanıt akranıyla okuma süreci hakkında bilgi ve düşünce paylaşır?';
-      addAction('I also used the heading, then checked the details', 'share-heading-and-detail-check-strategy');
-      addAction('The notice is about helpers', 'share-notice-topic-answer');
+      addAction('I also used the heading → Then I checked the details', 'share-heading-and-detail-check-strategy');
+      addAction('The notice is about class helpers → Then I checked the details', 'share-notice-topic-answer');
       return;
     }
     if (state.stage === 'reading-share-guided-complete') {
@@ -1599,9 +2167,19 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'grammar-model-ready') {
-      showModel('<div class="school-notice-preview" aria-label="Two team tables classroom scene"><strong>TEAM TABLES</strong><div class="notice-scan-lines"><span>COUNT <b>Two tables</b></span><span>PLACE <b>Classroom</b></span><span>CHUNK <b>There are</b></span></div></div><span>Model: sınıf görselindeki nesne sayısını oku ve İngilizce cümle parçasına dikkat et. Buradaki dokunma görevi sözlü tekrar veya konuşma kanıtı değildir.</span>');
-      prompt.textContent = 'Sınıf masasını ve cümle parçasını incele.';
+      showModel('<div class="school-notice-preview" aria-label="Two team tables classroom scene"><strong>TEAM TABLES</strong><div class="notice-scan-lines"><span>COUNT <b>Two tables</b></span><span>PLACE <b>Classroom</b></span><span>CHUNK <b>There are</b></span></div></div><span>Önce masaları dünyada tek tek say, sonra sayıyı İngilizce cümle parçasıyla eşleştir. Dokunma, sözlü tekrar kanıtı değildir.</span>');
+      prompt.textContent = 'Sınıftaki iki öğrenci masasını incele.';
       addAction('Inspect the two-table sentence example', 'inspect-two-team-tables-scene');
+      return;
+    }
+    if (state.stage === 'grammar-model-count-first') {
+      showModel('<div class="school-notice-preview" aria-label="Count the first team table"><strong>COUNT THE TABLES</strong><div class="notice-scan-lines"><span>STEP 1 <b>Tap the first glowing desk</b></span><span>THEN <b>Count the other desk</b></span></div></div><span>Parlayan ilk öğrenci masasını seç. Saydığın masa yeşil işaretlenecek; sonra diğer masaya dokun.</span>');
+      prompt.textContent = 'İlk parlayan masaya dokun.';
+      return;
+    }
+    if (state.stage === 'grammar-model-count-second') {
+      showModel('<div class="school-notice-preview" aria-label="Count the second team table"><strong>COUNT THE TABLES</strong><div class="notice-scan-lines"><span>COUNTED <b>1 table</b></span><span>THEN <b>Tap the other desk</b></span></div></div><span>Bir masayı saydın. İkinci masaya dokun; toplamın kaç olduğunu gözünle kontrol et.</span>');
+      prompt.textContent = 'Şimdi ikinci masaya dokun.';
       return;
     }
     if (state.stage === 'grammar-model-form') {
@@ -1625,9 +2203,8 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'grammar-guided-ready') {
-      showModel('<div class="school-notice-preview" aria-label="One visitor guide at the door"><strong>WELCOME DESK</strong><div class="notice-scan-lines"><span>COUNT <b>One guide</b></span><span>PLACE <b>Classroom door</b></span><span>ROLE <b>Helps a visitor</b></span></div></div><span>Rehberli alıştırma: bu kez tek bir rehber var. Cümle parçasını ve rol ipucunu eşleştir.</span>');
-      prompt.textContent = 'Karşılama masası sahnesini incele.';
-      addAction('Inspect the one-guide scene', 'inspect-one-guide-at-the-door-scene');
+      showModel('<div class="school-notice-preview" aria-label="One visitor guide at the school entrance"><strong>WELCOME DESK</strong><div class="notice-scan-lines"><span>COUNT <b>One guide</b></span><span>PLACE <b>School entrance</b></span><span>ROLE <b>Helps a visitor</b></span></div></div><span>Okul giriş salonundaki rehber rozetini dünyada bulup dokun. Sahnedeki tek kişi ipucunu gördükten sonra cümle parçasını eşleştir.</span>');
+      prompt.textContent = 'Giriş salonunda tek rehber rozetini bulup dokun.';
       return;
     }
     if (state.stage === 'grammar-guided-form') {
@@ -1651,9 +2228,14 @@ export function installLearning(ctx, academy) {
       return;
     }
     if (state.stage === 'grammar-transfer-ready') {
-      showModel('<div class="school-notice-preview" aria-label="Four class posters celebration board"><strong>CELEBRATION BOARD</strong><div class="notice-scan-lines"><span>COUNT <b>Four posters</b></span><span>TOPIC <b>School celebration</b></span><span>NEW SENTENCE <b>Build with word tiles</b></span></div></div><span>İpucu gizli. Yeni kutlama panosu sahnesindeki dört afişi say ve sözcük kartlarını sırayla seçerek cümle kur.</span>');
-      prompt.textContent = 'Kutlama panosu sahnesini oku.';
-      addAction('Inspect the four class posters', 'inspect-four-class-posters-scene');
+      showModel('<div class="school-notice-preview" aria-label="Four class posters celebration board"><strong>CELEBRATION BOARD</strong><div class="notice-scan-lines"><span>COUNT <b>Inspect each poster</b></span><span>TOPIC <b>School celebration</b></span><span>NEW SENTENCE <b>Build with word tiles</b></span></div></div><span>İpucu gizli. Kutlama panosundaki parlayan afişlere tek tek dokun; saydığın her afiş yeşil işaretlenecek.</span>');
+      prompt.textContent = 'İlk parlayan sınıf afişine dokun.';
+      return;
+    }
+    if (['grammar-transfer-count-2', 'grammar-transfer-count-3', 'grammar-transfer-count-4'].includes(state.stage)) {
+      const counted = state.stage === 'grammar-transfer-count-2' ? 1 : state.stage === 'grammar-transfer-count-3' ? 2 : 3;
+      showModel(`<div class="school-notice-preview" aria-label="Count the class celebration posters"><strong>CELEBRATION BOARD</strong><div class="notice-scan-lines"><span>COUNT <b>${counted} / 4</b></span></div></div><span>Şimdiye kadar ${counted} afiş saydın. Sıradaki parlayan afişe dokun ve panodaki toplamı gör.</span>`);
+      prompt.textContent = 'Sıradaki parlayan afişe dokun.';
       return;
     }
     if (state.stage === 'grammar-transfer-there') {
@@ -2048,9 +2630,23 @@ export function installLearning(ctx, academy) {
       addAction('Meet in the assembly hall at 9:00.', 'choose-hall-time-detail-line'); addAction('Meet in the library after school.', 'choose-library-time-detail-line');
       return;
     }
+    if (state.stage === 'writing-leader-transfer-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR CLASS LEADER NOTE</strong><div class="notice-scan-lines"><span>READER <b>Student team</b></span><span>DUTY <b>Put flags on the stage</b></span><span>WHEN + WHERE <b>9:00 · Assembly hall</b></span></div></div><label class="lesson-draft-label" for="leader-transfer-draft">Bu kanıtları kullanarak kendi kısa İngilizce notunu yaz.</label><textarea class="lesson-draft-input" id="leader-transfer-draft" maxlength="180" rows="3" autocomplete="off" spellcheck="true" aria-describedby="leader-transfer-draft-note"></textarea><small id="leader-transfer-draft-note">Gerçek adını veya özel bilgini yazma. Metin kaydedilmez ve otomatik puanlanmaz.</small>');
+      prompt.textContent = 'Notunda öğrenci ekibine seslen, bayrak görevini ve karttaki yer/zaman bilgisini kendi sözlerinle aktar.';
+      addAction('Taslağımı yazdım ve kontrol ettim', 'submit-class-leader-message-draft');
+      const draftInput = model.querySelector('#leader-transfer-draft');
+      const submitDraft = choices.querySelector('[data-ga-action="submit-class-leader-message-draft"]');
+      if (draftInput && submitDraft) {
+        submitDraft.disabled = !draftInput.value.trim();
+        draftInput.addEventListener('input', () => { submitDraft.disabled = !draftInput.value.trim(); });
+      }
+      const lessonScroll = document.getElementById('lesson-scroll');
+      if (lessonScroll) lessonScroll.scrollTop = lessonScroll.scrollHeight;
+      return;
+    }
     if (state.stage === 'writing-leader-transfer-complete') {
-      showModel('<div class="school-notice-preview" aria-label="Composed class leader message"><strong>CLASS LEADER · DUTY NOTE</strong><div class="notice-scan-lines"><span>Dear team,</span><span>I put the flags on the stage before assembly.</span><span>Meet in the assembly hall at 9:00.</span></div></div><span>İlk denemede dört parçayı da kanıtla eşleştirdin. Bu seçimli kurulum, uzun serbest metin yazımını tek başına kanıtlamaz.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Düzeltmeli tur tamamlandı; bağımsız puan verilmez.' : 'Temiz ilk deneme: bağımsız mesaj kurma puanı kazandın.';
+      showModel('<div class="school-notice-preview" aria-label="Class leader message evidence"><strong>CLASS LEADER · DUTY NOTE</strong><div class="notice-scan-lines"><span>Reader <b>Student helpers</b></span><span>Duty <b>Put flags on the stage</b></span><span>When + where <b>Assembly hall · 9:00</b></span></div></div><span>Kendi notunu yazma adımını tamamladın. Uygulama metni kaydetmedi veya puanlamadı; yazma ustalığı için öğretmen incelemesi gerekir.</span>');
+      prompt.textContent = 'Kaydedilmeyen taslak alıştırması tamamlandı; bu seviye otomatik bağımsız ustalık puanı vermez.';
       addAction('Reorganize the source for a new reader', 'start-model-class-leader-transfer-note');
       return;
     }
@@ -2156,9 +2752,24 @@ export function installLearning(ctx, academy) {
       addAction('Greeting first, then the duty details', 'choose-greeting-before-duty-detail'); addAction('Duty details, then greeting', 'choose-duty-detail-before-greeting');
       return;
     }
+    if (state.stage === 'writing-assembly-transfer-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR NEW MESSAGE</strong><div class="notice-scan-lines"><span>Source: Monday · 8:30 · Main hall · Class flag</span><span>Reader: Class helpers</span></div></div><span>Artık parçaları seçmek yerine, sınıf yardımcılarına kendi kısa mesajını yaz. Saat, yer ve getirilecek eşyayı kaynak kartından kullan.</span>');
+      prompt.textContent = 'Kendi cümlelerini yaz. Gerçek kişi adı veya özel bilgi ekleme.';
+      model.insertAdjacentHTML('beforeend', '<label class="lesson-draft-label" for="assembly-transfer-draft">Write your own message to the class helpers.</label><textarea class="lesson-draft-input" id="assembly-transfer-draft" maxlength="180" rows="3" autocomplete="off" spellcheck="true" aria-describedby="assembly-transfer-draft-note"></textarea><small id="assembly-transfer-draft-note">Use the source facts (Monday, 8:30, main hall, class flag). Show it to your teacher or partner before finishing. Your text is not stored or automatically scored.</small>');
+      addAction('I showed and checked my message', 'submit-assembly-helper-message-draft');
+      const draftInput = model.querySelector('#assembly-transfer-draft');
+      const submitDraft = choices.querySelector('[data-ga-action="submit-assembly-helper-message-draft"]');
+      if (draftInput && submitDraft) {
+        submitDraft.disabled = !draftInput.value.trim();
+        draftInput.addEventListener('input', () => { submitDraft.disabled = !draftInput.value.trim(); });
+      }
+      const lessonScroll = document.getElementById('lesson-scroll');
+      if (lessonScroll) lessonScroll.scrollTop = lessonScroll.scrollHeight;
+      return;
+    }
     if (state.stage === 'writing-assembly-transfer-complete') {
-      showModel('<div class="school-notice-preview" aria-label="Rebuilt morning assembly note"><strong>MONDAY · ASSEMBLY NOTE</strong><div class="notice-scan-lines"><span>Dear class helpers,</span><span>Please meet in the main hall at 8:30.</span><span>Bring the class flag.</span></div></div><span>Yeni bağlamda mesajı kurdun. Bu seçimli yapı uzun serbest yazma kanıtı değildir.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Düzeltmeli rota tamamlandı; bağımsız puan verilmez.' : 'Temiz ilk deneme: kaynak bilgilerini yeni mesaja taşıdın.';
+      showModel('<div class="school-notice-preview" aria-label="Assembly helper message evidence"><strong>MONDAY · ASSEMBLY SOURCE</strong><div class="notice-scan-lines"><span>Source facts: 8:30 · Main hall · Class flag</span><span>Reader: Class helpers</span></div></div><span>Kendi mesajını yazma adımını tamamladın. Metin saklanmadı veya otomatik puanlanmadı; bağımsız yazma ustalığı için öğretmen incelemesi gerekir.</span>');
+      prompt.textContent = 'Kaydedilmeyen yeni bağlam mesajı tamamlandı; otomatik bağımsız ustalık puanı verilmedi.';
       addAction('Review and revise a draft', 'start-model-assembly-note-revision');
       return;
     }
@@ -2432,9 +3043,23 @@ export function installLearning(ctx, academy) {
       addAction('Please bring a chair and help with the flag.', 'choose-chair-helper-closing'); addAction('Show the new students the library.', 'choose-library-helper-closing');
       return;
     }
+    if (state.stage === 'speaking-expression-transfer-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR ASSEMBLY MESSAGE</strong><div class="notice-scan-lines"><span>READER <b>Class helpers</b></span><span>WHY <b>Prepare the assembly hall</b></span><span>NOTICE <b>Main hall · 8:30 · flag and chairs</b></span></div></div><span>Parçaları artık sen birleştir: sınıf yardımcılarına kendi kısa mesajını yaz. Duyurudaki yer, saati ve gerekli eşyaları kullan.</span>');
+      prompt.textContent = 'Kendi mesajını İngilizce yaz. Gerçek ad veya özel bilgi ekleme.';
+      model.insertAdjacentHTML('beforeend', '<label class="lesson-draft-label" for="s2-assembly-message-draft">Write your own message to the class helpers.</label><textarea class="lesson-draft-input" id="s2-assembly-message-draft" maxlength="180" rows="3" autocomplete="off" spellcheck="true" aria-describedby="s2-assembly-message-draft-note"></textarea><small id="s2-assembly-message-draft-note">Use the notice facts: Monday · 8:30 · main hall · flag and chairs. Your text stays on this screen; it is not saved or automatically scored. Show it to a teacher or partner for feedback.</small>');
+      addAction('I wrote and checked my message', 'submit-s2-assembly-message-draft');
+      const draftInput = model.querySelector('#s2-assembly-message-draft');
+      const submitDraft = choices.querySelector('[data-ga-action="submit-s2-assembly-message-draft"]');
+      if (draftInput && submitDraft) {
+        submitDraft.disabled = !draftInput.value.trim();
+        draftInput.addEventListener('input', () => { submitDraft.disabled = !draftInput.value.trim(); });
+      }
+      document.getElementById('lesson-scroll')?.scrollTo({ top: document.getElementById('lesson-scroll').scrollHeight });
+      return;
+    }
     if (state.stage === 'speaking-expression-transfer-complete') {
-      showModel('<div class="school-notice-preview"><strong>ASSEMBLY HELPER MESSAGE PLAN</strong><div class="notice-scan-lines"><span>WHO <b>Class helpers</b></span><span>WHY <b>Prepare the hall</b></span><span>WHEN & WHERE <b>Main hall · 8:30</b></span><span>REQUEST <b>Bring a chair and help with the flag</b></span></div></div><span>Örnek gizliyken yeni tören görevine uygun mesaj planı kurdun. Bu yazılı transfer görevi sözlü performansı ölçmez.</span>');
-      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız transfer tamamlandı: 4/4.' : 'Düzeltmeli rota tamamlandı; bağımsız kredi verilmedi.';
+      showModel('<div class="school-notice-preview"><strong>ASSEMBLY HELPER MESSAGE PLAN</strong><div class="notice-scan-lines"><span>WHO <b>Class helpers</b></span><span>WHY <b>Prepare the hall</b></span><span>WHEN & WHERE <b>Main hall · 8:30</b></span><span>REQUEST <b>Bring a chair and help with the flag</b></span></div></div><span>Kendi mesajını yazdın ve kaynak ayrıntılarıyla kontrol ettin. Metin saklanmadı veya otomatik puanlanmadı; bağımsız İngilizce üretim kanıtı için öğretmen/partner geri bildirimi gerekir.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Özgün mesaj taslağı tamamlandı; otomatik bağımsız ustalık puanı verilmedi.' : 'Düzeltilmiş plan ve özgün taslak tamamlandı; otomatik bağımsız ustalık puanı verilmedi.';
       addAction('Inspect an assembly message model', 'start-model-assembly-message-layout');
       return;
     }
@@ -2528,9 +3153,24 @@ export function installLearning(ctx, academy) {
       addAction('Can you help set up the flags?', 'choose-offer-help-closing'); addAction('Let’s choose the lunch menu.', 'choose-lunch-help-closing');
       return;
     }
+    if (state.stage === 'speaking-content-transfer-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR REPUBLIC DAY MESSAGE</strong><div class="notice-scan-lines"><span>Reader <b>Class helpers</b></span><span>Purpose <b>Prepare the entrance display</b></span><span>Evidence <b>Flags beside the board · 10:00</b></span></div></div><span>Şimdi parçaları kendi kısa mesajında birleştir. Mesajını öğretmenine veya eşine göster; metin kaydedilmez ve otomatik puanlanmaz.</span>');
+      prompt.textContent = 'Kendi kısa mesajını yaz. Gerçek kişi adı veya özel bilgi ekleme.';
+      model.insertAdjacentHTML('beforeend', '<label class="lesson-draft-label" for="republic-day-message-draft">Write your own message to the class helpers.</label><textarea class="lesson-draft-input" id="republic-day-message-draft" maxlength="180" rows="3" autocomplete="off" spellcheck="true" aria-describedby="republic-day-message-draft-note"></textarea><small id="republic-day-message-draft-note">Use the celebration evidence from the scene. Show your draft to a teacher or partner before finishing. Your text is not stored or automatically scored.</small>');
+      addAction('I showed and checked my message', 'submit-republic-day-helper-message-draft');
+      const draftInput = model.querySelector('#republic-day-message-draft');
+      const submitDraft = choices.querySelector('[data-ga-action="submit-republic-day-helper-message-draft"]');
+      if (draftInput && submitDraft) {
+        submitDraft.disabled = !draftInput.value.trim();
+        draftInput.addEventListener('input', () => { submitDraft.disabled = !draftInput.value.trim(); });
+      }
+      const lessonScroll = document.getElementById('lesson-scroll');
+      if (lessonScroll) lessonScroll.scrollTop = lessonScroll.scrollHeight;
+      return;
+    }
     if (state.stage === 'speaking-content-transfer-complete') {
-      showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY HELPER PLAN</strong><div class="notice-scan-lines"><span>FORM <b>Celebration helper note</b></span><span>ORDER <b>Greeting → purpose → supported detail</b></span><span>VISUAL <b>Flags by entrance display</b></span><span>CLOSING <b>Can you help set up the flags?</b></span></div></div><span>Model gizliyken yeni kutlama hazırlığına uygun mesaj ve görsel desteği oluşturdun. Bu bağımsız yazılı planlama görevi sözlü performansı ölçmez.</span>');
-      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız transfer tamamlandı: 4/4.' : 'Düzeltmeli rota tamamlandı; bağımsız kredi verilmedi.';
+      showModel('<div class="school-notice-preview"><strong>REPUBLIC DAY HELPER PLAN</strong><div class="notice-scan-lines"><span>FORM <b>Celebration helper note</b></span><span>ORDER <b>Greeting → purpose → supported detail</b></span><span>VISUAL <b>Flags by entrance display</b></span><span>CLOSING <b>Can you help set up the flags?</b></span></div></div><span>Mesaj taslağın yazıldı ve öğretmen/eş incelemesine gösterildi. Metin kaydedilmedi veya otomatik puanlanmadı; bu adım sözlü performansı ölçmez.</span>');
+      prompt.textContent = 'Bağımsız plan tamamlandı; taslak öğretmen/eş incelemesi olmadan puanlanmaz.';
       addAction('Explore a modeled Republic Day message', 'start-republic-day-message-model-s4');
       return;
     }
@@ -2561,11 +3201,1166 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'speaking-content-s4-model-complete') {
       showModel('<div class="school-notice-preview"><strong>MODEL MESSAGE · REPUBLIC DAY</strong><div class="notice-scan-lines"><span>FORM <b>Short helper message</b></span><span>CONTENT <b>Greeting → setup purpose → evidence-backed detail</b></span><span>CLUE <b>Flags by the entrance board at 10:00</b></span></div></div><span>Mesajı oluşturan parçaları ve hangi kanıtın ayrıntıyı desteklediğini buldun. Bu model adımı bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Model içeriği ve kanıt eşleşmesi tamam.' : 'Düzeltmeli model rotası tamamlandı; bağımsız puan yok.';
+      addAction('Continue to “Can you describe your school?”', 'start-school-description-map');
       return;
     }
 
+    if (state.stage === 'school-description-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · QUICK PROFILE</strong><div class="notice-scan-lines"><span>VIEW <b>A friendly school near the river</b></span><span>LIBRARY <b>Behind the main hall</b></span><span>GARDEN <b>Beside the east entrance</b></span><span>SCIENCE ROOM <b>Next to the library</b></span></div></div><span>Önce profili hızlıca tara; sonra her ipucunu okul planındaki doğru yere yerleştir. Bu konu öğretmeninin verdiği sınav başlığıdır; MEB sorusu değildir.</span>');
+      prompt.textContent = 'Maple School profilini incele. Örnek: “behind the main hall” bir yer ilişkisi verir; metni baştan sona çevirmeden ana ipuçlarını bul.';
+      addAction('Read the profile and open the campus map', 'inspect-fictional-school-profile');
+      return;
+    }
+    if (state.stage === 'school-description-library') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · CAMPUS PLAN</strong><div class="notice-scan-lines"><span>HALL <b>Centre · main building</b></span><span>LIBRARY <b>Behind the main hall</b></span><span>GARDEN <b>Beside east entrance</b></span><span>SCIENCE <b>Next to library</b></span></div></div><span>İlk yer ipucunu eşleştir. “Behind the main hall” ifadesi, binanın arka tarafındaki tesis adını bulmana yardım eder.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Yanlış yerleşimde “behind” sözcüğünü ve main hall bilgisini yeniden tara; ipucu kütüphaneyi anlatıyor.' : 'Haritaya ilk tesis jetonunu yerleştir: main hall arkasındaki yer hangisi?';
+      addAction('Library · behind the main hall', 'place-library-on-school-map'); addAction('Playground · behind the main hall', 'place-playground-on-school-map');
+      return;
+    }
+    if (state.stage === 'school-description-garden') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · CAMPUS PLAN</strong><div class="notice-scan-lines"><span>LIBRARY <b>Placed · behind the hall</b></span><span>GARDEN <b>Beside the east entrance</b></span><span>SCIENCE <b>Next to the library</b></span></div></div><span>İkinci ipucunda “beside” yan yana olmayı anlatır. Girişin doğu tarafındaki alanı profile göre adlandır.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Beside the east entrance” ipucunu kullan; öğle yemeği yeri metinde geçmiyor.' : 'Doğu girişinin yanındaki alana hangi tesis jetonunu yerleştirirsin?';
+      addAction('Garden · beside the east entrance', 'place-garden-on-school-map'); addAction('Lunch room · beside the east entrance', 'place-lunch-room-on-school-map');
+      return;
+    }
+    if (state.stage === 'school-description-science') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · CAMPUS PLAN</strong><div class="notice-scan-lines"><span>LIBRARY <b>Placed · behind the hall</b></span><span>GARDEN <b>Placed · east entrance</b></span><span>SCIENCE <b>Next to the library</b></span></div></div><span>Son tesis, kütüphaneyle yan yana. Metinde adı verilen özel odayı seç; genel ana salonu karıştırma.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Next to the library” yakınlığı söyler; tesisin adı science room.' : 'Kütüphanenin yanındaki son tesisi yerleştir.';
+      addAction('Science room · next to the library', 'place-science-room-on-school-map'); addAction('Main hall · next to the library', 'place-hall-on-school-map');
+      return;
+    }
+    if (state.stage === 'school-description-order') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · DESCRIPTION STRIPS</strong><div class="notice-scan-lines"><span>GENERAL <b>Our school is a friendly place near the river.</b></span><span>FACILITIES <b>It has a library and a garden.</b></span><span>DETAIL <b>The science room is next to the library.</b></span></div></div><span>Artık ayrıntıları bir ziyaretçiye anlatacak kısa plana dönüştür. Genel görünüş önce gelir; tesis örnekleri onu destekler.</span>');
+      prompt.textContent = 'Cümle parçalarını genel tanımdan destekleyici ayrıntılara doğru sırala.';
+      addAction('Our school is a friendly place near the river. → It has a library and a garden. → The science room is next to the library.', 'order-school-description-strips');
+      addAction('The science room is next to the library. → It has a library and a garden. → Our school is a friendly place near the river.', 'order-school-description-strips-missed');
+      return;
+    }
+    if (state.stage === 'school-description-complete') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · DESCRIPTION PLAN READY</strong><div class="notice-scan-lines"><span>1 <b>General view</b></span><span>2 <b>Facilities</b></span><span>3 <b>Supporting location detail</b></span></div></div><span>Profil ipuçlarını harita yerleriyle eşleştirdin ve açıklamayı anlaşılır bir sıraya koydun. Bu rehberli görev bağımsız ustalık puanı vermez; yeni harita uygulaması ve öğretmen değerlendirmesi sonraki kapıdır.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Okul haritası ve açıklama planı tamamlandı.' : 'İpucu kullanarak düzeltme yaptın; bu görev tek başına bağımsız ustalık kanıtı sayılmaz.';
+      addAction('Continue to the school timetable', 'start-school-time-clocks');
+      return;
+    }
+    if (state.stage === 'school-time-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · DAY SCHEDULE</strong><div class="notice-scan-lines"><span>GATES OPEN <b>8:00</b></span><span>LESSONS START <b>8:30</b></span><span>LESSONS FINISH <b>2:40</b></span></div></div><span>Bu örnekte okul rutini için “School starts at …” ve “School finishes at …” kalıplarını görüyoruz. Bunları analiz etmek yerine saat kanıtıyla kullanacağız.</span>');
+      prompt.textContent = 'Çizelgeyi oku; önce derslerin başladığı saati, ardından bittiği saati analog saatlere ayarla.';
+      addAction('Open the timetable clocks', 'inspect-fictional-school-timetable');
+      return;
+    }
+    if (state.stage === 'school-time-opening') {
+      showModel(`<div class="school-notice-preview"><strong>SET THE OPENING CLOCK</strong><div class="notice-scan-lines"><span>SCHEDULE <b>Lessons start at 8:30</b></span><span>LANGUAGE <b>School starts at …</b></span></div></div><span>${state.listeningMistakes ? 'Saat 8:30 olmalı. Uzun ibre 6 üzerinde; kısa ibre 8 ile 9 arasındadır.' : 'Saat ibrelerini sürükle. 8:30’da uzun ibre 6’yı, kısa ibre 8 ile 9 arasındaki yeri gösterir.'}</span>`);
+      prompt.textContent = 'Çizelgeden açılış saatini analog saate aktar.';
+      renderAnalogClock(8,30,'check-opening-clock');
+      return;
+    }
+    if (state.stage === 'school-time-closing') {
+      showModel(`<div class="school-notice-preview"><strong>SET THE FINISH CLOCK</strong><div class="notice-scan-lines"><span>SCHEDULE <b>Lessons finish at 2:40</b></span><span>LANGUAGE <b>School finishes at …</b></span></div></div><span>${state.listeningMistakes ? 'Derslerin bitişi 2:40. Uzun ibre 8’i gösterir; kısa ibre 2’yi geçmiş olmalıdır.' : 'İki ibreyi sürükleyerek 2:40’ı göster. Uzun ibre 8’de; kısa ibre 2’yi biraz geçmiş yerde olmalı.'}</span>`);
+      prompt.textContent = 'Bu kez bitiş saatini ayrı bir analog saate kur.';
+      renderAnalogClock(2,40,'check-closing-clock');
+      return;
+    }
+    if (state.stage === 'school-time-route') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · DAY ROUTE</strong><div class="notice-scan-lines"><span>FIRST <b>School starts at 8:30</b></span><span>LAST <b>School finishes at 2:40</b></span></div></div><span>İki saati de ayarladın. Şimdi kalıpları okul gününün zaman çizgisine bağla: başlangıç önce, bitiş sonra gelir.</span>');
+      prompt.textContent = 'Başlangıç ve bitiş cümlelerini okul günü sırasına yerleştir.';
+      addAction('School starts at 8:30 → School finishes at 2:40', 'order-school-day-route');
+      addAction('School finishes at 2:40 → School starts at 8:30', 'order-school-day-route-missed');
+      return;
+    }
+    if (state.stage === 'school-time-complete') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · TIMETABLE REPAIRED</strong><div class="notice-scan-lines"><span>START <b>8:30 · clock set</b></span><span>FINISH <b>2:40 · clock set</b></span><span>ROUTE <b>Start → finish</b></span></div></div><span>İki saat çizelgeyle eşleşti ve “starts at / finishes at” kalıpları yeni bir okul günü bağlamında kullanıldı. Bu hazırlık görevi bağımsız ustalık puanı vermez.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Saat veya sıra düzeltildi; bu rehberli deneme bağımsız ustalık sayılmaz.' : 'Saatler ve başlangıç/bitiş sırası doğru.';
+      addAction('Begin the independent timetable challenge', 'start-new-school-timetable-transfer');
+      return;
+    }
+    if (state.stage === 'school-time-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · INDEPENDENT DAY PLAN</strong><div class="notice-scan-lines"><span>LESSONS START <b>9:00</b></span><span>SCIENCE BREAK <b>11:00</b></span><span>LESSONS FINISH <b>3:15</b></span></div></div><span>Yeni okulun saatleri değişti. Yardım örneği kapandı; çizelge kanıtından başlayıp iki saati kendin ayarla ve günü sırala.</span>');
+      prompt.textContent = 'Yeni çizelgeyi oku ve kendi okul günü rotanı hazırla.';
+      addAction('Inspect the new timetable', 'inspect-new-school-timetable');
+      return;
+    }
+    if (state.stage === 'school-time-transfer-opening') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · FIRST BELL</strong><div class="notice-scan-lines"><span>LESSONS START <b>9:00</b></span><span>YOUR SENTENCE <b>School starts at …</b></span></div></div><span>Bu yeni çizelgedeki kanıtı kullan. Kısa ibre saati, uzun ibre dakikayı gösterir.</span>');
+      prompt.textContent = 'Derslerin başladığı saati yeni çizelgeden analog saate aktar.';
+      renderAnalogClock(9,0,'check-transfer-opening-clock','miss-transfer-opening-clock');
+      return;
+    }
+    if (state.stage === 'school-time-transfer-closing') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · LAST BELL</strong><div class="notice-scan-lines"><span>LESSONS FINISH <b>3:15</b></span><span>YOUR SENTENCE <b>School finishes at …</b></span></div></div><span>İkinci çizelge kanıtı farklı bir saatte. Uzun ibre 3’ü, kısa ibre 3’ü geçmiş yeri gösterir.</span>');
+      prompt.textContent = 'Derslerin bittiği saati analog saate kendin ayarla.';
+      renderAnalogClock(3,15,'check-transfer-closing-clock','miss-transfer-closing-clock');
+      return;
+    }
+    if (state.stage === 'school-time-transfer-route') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · DAY ROUTE</strong><div class="notice-scan-lines"><span>START <b>9:00</b></span><span>SCIENCE BREAK <b>11:00</b></span><span>FINISH <b>3:15</b></span></div></div><span>İki yeni saati saat yüzünde kurdun. Son kanıt olarak günün üç durağını kendi zaman çizgine yerleştir.</span>');
+      prompt.textContent = 'Başlangıç, ara ve bitiş duraklarını kronolojik sıraya koy.';
+      addAction('School starts at 9:00 → Science break is at 11:00 → School finishes at 3:15', 'order-transfer-school-day-route');
+      addAction('Science break is at 11:00 → School finishes at 3:15 → School starts at 9:00', 'order-transfer-school-day-route-missed');
+      return;
+    }
+    if (state.stage === 'school-time-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · ROUTE REPAIRED</strong><div class="notice-scan-lines"><span>START <b>9:00 · set from evidence</b></span><span>BREAK <b>11:00 · middle of the day</b></span><span>FINISH <b>3:15 · set from evidence</b></span></div></div><span>Yeni okul çizelgesini ayrı saatlerde uyguladın. Başlangıç, ara ve bitişi saat kanıtına göre sıraladın.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız aktarım doğru tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to the school activity board', 'start-school-activity-board');
+      return;
+    }
+    if (state.stage === 'school-activity-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · ACTIVITY BOARD</strong><div class="notice-scan-lines"><span>LIBRARY VISIT <b>new comics</b></span><span>SCIENCE CLUB <b>small experiments</b></span><span>SPORTS PRACTICE <b>play as a team</b></span></div></div><span>Örnek: “I like the library visit because I can read new comics.” “Because” sonrasındaki neden seçtiğin etkinliği açıklamalı. Sevdiğin etkinliğin hangisi olduğu için puan kırılmaz.</span>');
+      prompt.textContent = 'Etkinlik panosunu aç; bir etkinlik seç ve onu açıklayan nedeni bul.';
+      addAction('Open the activity board', 'inspect-school-activity-board');
+      return;
+    }
+    if (state.stage === 'school-activity-guided-choose') {
+      showModel('<div class="school-notice-preview"><strong>GUIDED · PICK AN ACTIVITY</strong><div class="notice-scan-lines"><span>LIBRARY VISIT <b>read new comics</b></span><span>SCIENCE CLUB <b>try experiments</b></span><span>SPORTS PRACTICE <b>play with classmates</b></span></div></div><span>Herhangi bir etkinliği seçebilirsin. Bir sonraki panoda nedenin seçiminle eşleşip eşleşmediğini kontrol edeceğiz.</span>');
+      prompt.textContent = 'Bir etkinlik kartını tahtaya taşı.';
+      addAction('Library visit', 'choose-guided-library-visit'); addAction('Science club', 'choose-guided-science-club'); addAction('Sports practice', 'choose-guided-sports-practice');
+      return;
+    }
+    if (state.stage.startsWith('school-activity-guided-') && state.stage.endsWith('-reason')) {
+      const library = state.stage.includes('library'), science = state.stage.includes('science');
+      const activity = library ? 'library visit' : science ? 'science club' : 'sports practice';
+      const good = library ? 'read a new comic' : science ? 'try a small experiment' : 'play with my classmates';
+      const other = library ? 'practise basketball' : science ? 'read quietly in the library' : 'care for the school garden';
+      showModel(`<div class="school-notice-preview"><strong>GUIDED · MATCH A REASON</strong><div class="notice-scan-lines"><span>MY ACTIVITY <b>${activity}</b></span><span>REASON A <b>${good}</b></span><span>REASON B <b>${other}</b></span></div></div><span>“Because” cevabın nedenini söyler. Etkinlik ayrıntısını gerçekten açıklayan kartı seç; sevdiğin etkinliğin türü önemli değil.</span>`);
+      prompt.textContent = state.listeningMistakes ? 'İpucu: “because” sonrasında seçtiğin etkinlikte gerçekten yapabileceğin bir şey söyle.' : 'Seçtiğin etkinliği açıklayan neden kartını panoya yerleştir.';
+      addAction(`Because I can ${good}`, library ? 'reason-guided-library-visit' : science ? 'reason-guided-science-club' : 'reason-guided-sports-practice'); addAction(`Because I can ${other}`, 'reason-guided-activity-mismatch');
+      return;
+    }
+    if (state.stage.startsWith('school-activity-guided-') && state.stage.endsWith('-sentence')) {
+      const library = state.stage.includes('library'), science = state.stage.includes('science');
+      const activity = library ? 'the library visit' : science ? 'science club' : 'sports practice';
+      const good = library ? 'read new comics' : science ? 'try experiments' : 'play with my classmates';
+      const other = library ? 'practise basketball' : science ? 'read quietly in the library' : 'care for plants';
+      showModel(`<div class="school-notice-preview"><strong>GUIDED · BUILD YOUR REASON</strong><div class="notice-scan-lines"><span>ACTIVITY <b>${activity}</b></span><span>BECAUSE <b>${good}</b></span></div></div><span>Etkinlik ve nedeni tek mesajda birleştir. “I like … because …” kalıbında iki parça aynı tercihi anlatmalı.</span>`);
+      prompt.textContent = 'Etkinlik ve onu destekleyen nedeni bir cümlede birleştir.';
+      addAction(`I like ${activity} because I can ${good}.`, library ? 'build-guided-library-sentence' : science ? 'build-guided-science-sentence' : 'build-guided-sport-sentence'); addAction(`I like ${activity} because I can ${other}.`, 'build-guided-activity-sentence-mismatch');
+      return;
+    }
+    if (state.stage === 'school-activity-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>ACTIVITY MESSAGE · READY</strong><div class="notice-scan-lines"><span>ACTIVITY <b>your choice</b></span><span>REASON <b>supports that choice</b></span></div></div><span>Senin sevdiğin etkinlik doğru cevap olarak dayatılmadı. Yalnızca nedeninin etkinliği açıklayıp açıklamadığına baktık.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme yaptın; yeni panodaki temiz uygulama bağımsız aktarımı gösterecek.' : 'Etkinlik ve nedeni birbirini destekliyor.';
+      addAction('Try a new activity board', 'start-new-activity-board-transfer');
+      return;
+    }
+    if (state.stage === 'school-activity-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · NEW ACTIVITIES</strong><div class="notice-scan-lines"><span>ART STUDIO <b>make a poster</b></span><span>SCHOOL GARDEN <b>care for seedlings</b></span><span>MUSIC GROUP <b>practise a song</b></span></div></div><span>Yeni okul, yeni etkinlikler. Önce bir tane seç; ardından daha önce görmediğin nedenlerden uygun olanı seçip mesajını kur.</span>');
+      prompt.textContent = 'Yeni okulun panosunu aç ve farklı bağlamdaki etkinlikleri incele.';
+      addAction('Open the new school activity board', 'inspect-new-activity-board');
+      return;
+    }
+    if (state.stage === 'school-activity-transfer-choose') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · ACTIVITY BOARD</strong><div class="notice-scan-lines"><span>ART STUDIO <b>make a poster</b></span><span>SCHOOL GARDEN <b>care for seedlings</b></span><span>MUSIC GROUP <b>practise a song</b></span></div></div><span>Bu okulda sevdiğin bir etkinliği seç. Tercihinin kendisi puanlanmayacak; yalnızca gerekçenin seçiminle tutarlı olup olmadığını göstereceksin.</span>');
+      prompt.textContent = 'Yeni okul panosunda bir etkinlik seç.';
+      addAction('Art studio', 'choose-transfer-art-studio'); addAction('School garden', 'choose-transfer-school-garden'); addAction('Music group', 'choose-transfer-music-group');
+      return;
+    }
+    if (state.stage.startsWith('school-activity-transfer-') && state.stage.endsWith('-reason')) {
+      const art = state.stage.includes('art'), garden = state.stage.includes('garden');
+      const activity = art ? 'art studio' : garden ? 'school garden' : 'music group';
+      const good = art ? 'design a colourful poster' : garden ? 'look after the seedlings' : 'practise a new song';
+      const other = art ? 'water the seedlings' : garden ? 'sing with the music group' : 'design a poster';
+      showModel(`<div class="school-notice-preview"><strong>TRANSFER · NEW REASONS</strong><div class="notice-scan-lines"><span>MY ACTIVITY <b>${activity}</b></span><span>REASON A <b>${good}</b></span><span>REASON B <b>${other}</b></span></div></div><span>Bu yeni panoda aynı “because” fikrini farklı okul etkinliklerine uygula. Neden, seçtiğin etkinlikteki işi açıklamalı.</span>`);
+      prompt.textContent = 'Yeni etkinliği gerçekten açıklayan nedeni bul.';
+      addAction(`Because I can ${good}`, art ? 'reason-transfer-art-studio' : garden ? 'reason-transfer-school-garden' : 'reason-transfer-music-group'); addAction(`Because I can ${other}`, 'reason-transfer-activity-mismatch');
+      return;
+    }
+    if (state.stage.startsWith('school-activity-transfer-') && state.stage.endsWith('-sentence')) {
+      const art = state.stage.includes('art'), garden = state.stage.includes('garden');
+      const activity = art ? 'the art studio' : garden ? 'the school garden' : 'the music group';
+      const good = art ? 'design a colourful poster' : garden ? 'look after seedlings' : 'practise a new song';
+      const other = art ? 'water the seedlings' : garden ? 'sing with the music group' : 'design a poster';
+      showModel(`<div class="school-notice-preview"><strong>TRANSFER · BUILD A NEW MESSAGE</strong><div class="notice-scan-lines"><span>ACTIVITY <b>${activity}</b></span><span>BECAUSE <b>${good}</b></span></div></div><span>Yeni bağlamdaki seçimini destekleyen bir “I like … because …” cümlesi kur.</span>`);
+      prompt.textContent = 'Etkinlik ve nedenini yeni mesajında birleştir.';
+      addAction(`I like ${activity} because I can ${good}.`, art ? 'build-transfer-art-sentence' : garden ? 'build-transfer-garden-sentence' : 'build-transfer-music-sentence'); addAction(`I like ${activity} because I can ${other}.`, 'build-transfer-activity-sentence-mismatch');
+      return;
+    }
+    if (state.stage === 'school-activity-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · MESSAGE BUILT</strong><div class="notice-scan-lines"><span>ACTIVITY <b>new choice</b></span><span>BECAUSE <b>new supporting reason</b></span></div></div><span>Seçtiğin etkinliği yeni bağlamda, onu açıklayan bir nedenle ilişkilendirdin.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız yeni okul aktarımı doğru tamamlandı.' : 'Bu aktarımda düzeltme yaptın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to school rules', 'start-school-rules-board');
+      return;
+    }
+    if (state.stage === 'school-rules-ready') {
+      showModel('<div class="school-notice-preview"><strong>CLASSROOM · RULE BOARD</strong><div class="notice-scan-lines"><span>TEACHER SPEAKS <b>listen</b></span><span>CORRIDOR <b>walk safely</b></span><span>NEW CONTEXT <b>lab · queue</b></span></div></div><span>Bir okul kuralı, ortak güvenliği ve öğrenmeyi destekleyen eylemi açıklar. Örnek: “Students must listen when the teacher is speaking.” Buradaki must/mustn’t kalıbı öğretmeninin verdiği sınav konusu olarak çalışılıyor; resmî MEB tema sayfası bu kalıbı ayrıca doğrulamıyor.</span>');
+      prompt.textContent = 'Sınıf panosunu incele ve kuralları durumlarla eşleştir.';
+      addAction('Inspect the classroom rule board', 'inspect-school-rules-board');
+      return;
+    }
+    if (state.stage === 'school-rules-guided-listen') {
+      showModel('<div class="school-notice-preview"><strong>GUIDED · TEACHER IS SPEAKING</strong><div class="notice-scan-lines"><span>GOOD FOR LEARNING <b>listen</b></span><span>BREAKS THE RULE <b>shout</b></span></div></div><span>“Must” gerekli eylemi; “mustn’t” yapılmaması gereken eylemi anlatır. Öğretmen konuşurken dinlemek öğrenmeyi sürdürür, bağırmak dersi böler.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Sınıfın öğrenmeye devam etmesini sağlayan eylemi düşün.' : 'Öğretmen konuşurken hangi eylem sınıf kuralına uyar?';
+      addAction('Listen while the teacher is speaking', 'place-listen-rule-on-board');
+      addAction('Shout while the teacher is speaking', 'place-shout-rule-on-board');
+      return;
+    }
+    if (state.stage === 'school-rules-guided-walk') {
+      showModel('<div class="school-notice-preview"><strong>GUIDED · BUSY CORRIDOR</strong><div class="notice-scan-lines"><span>SAFE ACTION <b>walk</b></span><span>UNSAFE ACTION <b>run</b></span></div></div><span>Aynı anlam ayrımını yeni bir okul anında kullan: kalabalık koridorda yürümek çarpışma riskini azaltır; koşmak riski artırır.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Kalabalık koridorda hangi hareket çarpışma riskini azaltır?' : 'Koridordaki güvenli eylemi seç.';
+      addAction('Walk in the corridor', 'place-walk-rule-on-board');
+      addAction('Run in the corridor', 'place-run-rule-on-board');
+      return;
+    }
+    if (state.stage === 'school-rules-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>RULES · GUIDED PRACTICE</strong><div class="notice-scan-lines"><span>CLASSROOM <b>listen</b></span><span>CORRIDOR <b>walk safely</b></span></div></div><span>İki farklı durumdaki eylemi ve sonucunu eşleştirdin. Şimdi yeni bir okulda yardımsız uygula.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Rehberli iki kural doğru eşleşti.' : 'Düzeltme yaptın; aktarım bölümünde yeni durumlarla yeniden dene.';
+      addAction('Try new school situations', 'start-new-school-rules-transfer');
+      return;
+    }
+    if (state.stage === 'school-rules-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · NEW SITUATIONS</strong><div class="notice-scan-lines"><span>SCIENCE LAB <b>protect your eyes</b></span><span>LUNCH QUEUE <b>take turns</b></span></div></div><span>Yeni okulda önce laboratuvar, sonra yemek kuyruğu durumu gelecek. Her seçimde eylemin sonucunu düşün; önceki sınıf örneklerini kopyalama.</span>');
+      prompt.textContent = 'Yeni durum panosunu aç ve kuralları uygula.';
+      addAction('Open the new situation board', 'inspect-new-school-rules-board');
+      return;
+    }
+    if (state.stage === 'school-rules-transfer-lab') {
+      showModel('<div class="school-notice-preview"><strong>TRANSFER · SCIENCE LAB</strong><div class="notice-scan-lines"><span>PROTECT YOUR EYES <b>wear safety goggles</b></span><span>RISKY ACTION <b>touch lab tools</b></span></div></div><span>Yeni laboratuvar durumunda güvenlik sonucunu düşün: göz koruması, deney sıçramalarına karşı korur.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Gözleri deney sıçramalarından hangi eşya korur?' : 'Laboratuvardaki güvenli kuralı panoya yerleştir.';
+      addAction('Wear safety goggles', 'place-goggles-rule-on-board');
+      addAction('Touch the lab tools without permission', 'place-touch-tools-rule-on-board');
+      return;
+    }
+    if (state.stage === 'school-rules-transfer-queue') {
+      showModel('<div class="school-notice-preview"><strong>TRANSFER · LUNCH QUEUE</strong><div class="notice-scan-lines"><span>FAIR TURN <b>wait in line</b></span><span>UNFAIR ACTION <b>push forward</b></span></div></div><span>Son yeni durumda herkesin sırasını korumasını sağlayan eylemi seç. Bu, bağımsız aktarımın son adımıdır.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Herkesin sırasını koruyan eylem hangisi?' : 'Kuyrukta adil ve güvenli davranışı seç.';
+      addAction('Wait in line', 'place-wait-line-rule-on-board');
+      addAction('Push to the front', 'place-push-rule-on-board');
+      return;
+    }
+    if (state.stage === 'school-rules-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · RULES APPLIED</strong><div class="notice-scan-lines"><span>SCIENCE LAB <b>goggles protect eyes</b></span><span>LUNCH QUEUE <b>waiting gives fair turns</b></span></div></div><span>Yeni laboratuvar ve kuyruk bağlamlarında okul kurallarını sonuçlarına göre uyguladın.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız aktarım doğru tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to school responsibilities', 'start-school-responsibility-board');
+      return;
+    }
+    if (state.stage === 'school-duty-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE SCHOOL · HELPER STATIONS</strong><div class="notice-scan-lines"><span>LIBRARY HELPER <b>books and shelves</b></span><span>CLASS HELPER <b>worksheets and desks</b></span><span>NEW EVENT <b>welcome cards</b></span></div></div><span>Bir sorumluluk, okul rolüne ve görülen ihtiyaca uyan iştir. Örnek: kitaplar masada kaldıysa library helper onları rafa döndürür; bitmiş bir görev için ilgisiz bir işi seçmezsin.</span>');
+      prompt.textContent = 'İpucu nesnelerini incele, sonra rolün uygun görevini seç.';
+      addAction('Inspect the helper stations', 'inspect-school-responsibility-board');
+      return;
+    }
+    if (state.stage === 'school-duty-guided-library') {
+      showModel('<div class="school-notice-preview"><strong>ROLE 1 · LIBRARY HELPER</strong><div class="notice-scan-lines"><span>CLUE ON TABLES <b>storybooks remain</b></span><span>CLUE ON SHELF <b>empty spaces</b></span><span>RESPONSIBILITY <b>prepare for next class</b></span></div></div><span>İki nesne ipucunu birleştir: kitaplar kullanılmış, rafta yer var. Library helper için iki eylemden hangisi bu ihtiyacı çözer?</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Kitapları başka yere taşımak yerine boş raf yerlerini kullan.' : 'Kitap ve raf ipuçlarının desteklediği sorumluluğu seç.';
+      addAction('Return the storybooks to the shelf', 'match-library-helper-to-return-books');
+      addAction('Water the classroom plants', 'match-library-helper-to-water-plants');
+      return;
+    }
+    if (state.stage === 'school-duty-guided-classroom') {
+      showModel('<div class="school-notice-preview"><strong>ROLE 2 · CLASS HELPER</strong><div class="notice-scan-lines"><span>CLUE ON DESKS <b>worksheets are ready</b></span><span>CLUE BY BOARD <b>class is about to begin</b></span><span>RESPONSIBILITY <b>help classmates start</b></span></div></div><span>Bu kez farklı nesne ve rol ipuçları var. Sınıf başlayacak; masalarda çalışma kâğıtları hazır. Class helper hangi işi yapmalı?</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Masadaki çalışma kâğıtları bu rolün şu anki görevini gösteriyor.' : 'Class helper rolünü çalışma kâğıdı ipucuyla eşleştir.';
+      addAction('Hand out the worksheets to classmates', 'match-class-helper-to-hand-out-worksheets');
+      addAction('Move sports balls to the gym', 'match-class-helper-to-move-sports-balls');
+      return;
+    }
+    if (state.stage === 'school-duty-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>HELPER BOARD · GUIDED</strong><div class="notice-scan-lines"><span>LIBRARY HELPER <b>returns books</b></span><span>CLASS HELPER <b>hands out worksheets</b></span></div></div><span>İki farklı rolü o anki nesne ipuçlarıyla eşleştirdin. Sıradaki okul etkinliği yeni görev ve yeni bir mesaj gerektiriyor.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Rehberli bölümde düzeltme yaptın; yeni etkinlikte temiz aktarım dene.' : 'Her iki rolün sorumluluğu, sahnedeki ihtiyaca uydu.';
+      addAction('Try a new school event', 'start-new-school-duty-transfer');
+      return;
+    }
+    if (state.stage === 'school-duty-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · VISITOR MORNING</strong><div class="notice-scan-lines"><span>EVENT HELPER <b>visitor cards at entrance</b></span><span>MESSAGE <b>who does what?</b></span></div></div><span>Yeni okulda yeni rol: ziyaretçiler gelmek üzere ve karşılama kartları giriş masasının yanında. Bu sorumluluğu seç, sonra bir cümlede kimin ne yaptığını kur.</span>');
+      prompt.textContent = 'Etkinlik panosunu aç ve role uyan yeni görevi bul.';
+      addAction('Open the visitor morning board', 'inspect-school-event-duty-board');
+      return;
+    }
+    if (state.stage === 'school-duty-transfer-event') {
+      showModel('<div class="school-notice-preview"><strong>TRANSFER · EVENT HELPER</strong><div class="notice-scan-lines"><span>OBJECT CLUE <b>welcome cards by entrance</b></span><span>ROLE CLUE <b>visitors arrive soon</b></span></div></div><span>Yeni okul etkinliğinde görev, nesne ve zaman ipuçlarına göre seçilir. Karşılama kartları ziyaretçiler gelmeden görünür olmalı.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Girişteki kartlar etkinlik görevlisinin işi; bitki bakımı bu ipucunu açıklamıyor.' : 'Event helper için kanıtla desteklenen görevi seç.';
+      addAction('Place welcome cards at the entrance', 'match-event-helper-to-place-welcome-cards');
+      addAction('Water the classroom plants', 'match-event-helper-to-water-plants');
+      return;
+    }
+    if (state.stage === 'school-duty-transfer-sentence') {
+      showModel('<div class="school-notice-preview"><strong>TRANSFER · BUILD THE DUTY MESSAGE</strong><div class="notice-scan-lines"><span>ROLE <b>event helper</b></span><span>SUPPORTED ACTION <b>place welcome cards</b></span></div></div><span>Mesajda rolü ve sorumluluğu birleştir. Yeni bağlamdaki ipuçlarıyla desteklenen cümleyi kur.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Cümlenin eylemi, girişteki ziyaretçi kartı kanıtıyla aynı olmalı.' : 'Kimin ne yaptığını açıkça söyleyen mesajı kur.';
+      addAction('I am the event helper. I place the welcome cards.', 'build-event-helper-duty-sentence');
+      addAction('I am the event helper. I water the classroom plants.', 'build-event-helper-mismatch-sentence');
+      return;
+    }
+    if (state.stage === 'school-duty-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · DUTY MESSAGE READY</strong><div class="notice-scan-lines"><span>ROLE <b>event helper</b></span><span>RESPONSIBILITY <b>places welcome cards</b></span></div></div><span>Yeni rolü ve sorumluluğu, okul sahnesindeki kanıtla eşleştirip kendi mesajında kurdun.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız rol-görev aktarımı tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to the classroom tour', 'start-classroom-description-exploration');
+      return;
+    }
+    if (state.stage === 'school-classroom-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE CLASSROOM · ROOM TOUR</strong><div class="notice-scan-lines"><span>FRONT WALL <b>class board</b></span><span>LEFT WALL <b>large window</b></span><span>RIGHT SIDE <b>bookcase</b></span><span>FRONT OF CLASS <b>teacher desk</b></span></div></div><span>Bir sınıfı tarif ederken nesne adını ve yerini birlikte kullan. Örnek: “The board is on the front wall.” Kamerayı 3D oda içinde sürükleyip nesnelere dokunabilirsin; sol panel kamerayı döndürmez.</span>');
+      prompt.textContent = 'Oda turunu başlat ve ipucunda anlatılan gerçek nesneyi 3D sahnede bul.';
+      addAction('Start the room tour', 'inspect-the-classroom-room');
+      return;
+    }
+    if (state.stage.startsWith('school-classroom-hunt-')) {
+      const board = state.stage.endsWith('board'), window = state.stage.endsWith('window'), bookcase = state.stage.endsWith('bookcase');
+      const item = board ? 'the classroom board' : window ? 'the large window' : bookcase ? 'the bookcase' : "the teacher's desk";
+      const relation = board ? 'on the front wall' : window ? 'on the left wall' : bookcase ? 'beside the window on the right' : 'at the front of the class';
+      const clue = board ? 'front wall' : window ? 'large glass and curtains' : bookcase ? 'shelves and books' : 'teacher chair and front workspace';
+      showModel(`<div class="school-notice-preview"><strong>ROOM SCAN · ${board ? 'FRONT' : window ? 'LEFT' : bookcase ? 'RIGHT' : 'FRONT DESK'}</strong><div class="notice-scan-lines"><span>OBJECT <b>${item}</b></span><span>LOCATION <b>${relation}</b></span><span>VISUAL CLUE <b>${clue}</b></span></div></div><span>Oda görünüşünü çevirip sahnedeki ipucunu bul. Nesneye dokun; doğru konumu keşfedince kısa tarif cümlesini gör.</span>`);
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Nesne adını ve tarif edilen duvar/konumu birlikte kontrol et.' : `Sahnedeki ${item} nesnesini bul (${relation}).`;
+      return;
+    }
+    if (state.stage === 'school-classroom-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>MAPLE CLASSROOM · TOUR COMPLETE</strong><div class="notice-scan-lines"><span>BOARD <b>front wall</b></span><span>WINDOW <b>left wall</b></span><span>BOOKCASE + DESK <b>right side · class front</b></span></div></div><span>Dört gerçek 3D nesneyi bulup adlarını konumlarıyla ilişkilendirdin. Şimdi yeni sınıfın planında üç farklı konum ipucunu bağımsız uygula.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Rehberli turda düzeltmeler yaptın; yeni planda temiz aktarım dene.' : 'Sınıftaki nesne-konum ilişkilerini keşfettin.';
+      addAction('Open Pine Classroom plan', 'start-new-classroom-layout-transfer');
+      return;
+    }
+    if (state.stage === 'school-classroom-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>PINE CLASSROOM · BLUEPRINT</strong><div class="notice-scan-lines"><span>OBJECTS <b>clock · shelves · desks</b></span><span>LOCATIONS <b>above board · beside window · room centre</b></span></div></div><span>Bu yeni sınıfta nesneler farklı bir düzenle yerleştiriliyor. Her nesneyi tarifteki yer ilişkisine göre plan üzerinde konumlandır.</span>');
+      prompt.textContent = 'Pine Classroom planını aç.';
+      addAction('Inspect the new classroom blueprint', 'inspect-new-classroom-layout');
+      return;
+    }
+    if (state.stage.startsWith('school-classroom-transfer-') && ['school-classroom-transfer-clock','school-classroom-transfer-shelves','school-classroom-transfer-desks'].includes(state.stage)) {
+      const clock = state.stage.endsWith('clock'), shelves = state.stage.endsWith('shelves');
+      const object = clock ? 'the clock' : shelves ? 'the shelves' : 'the desks';
+      const correct = clock ? 'above the board' : shelves ? 'beside the window' : 'in the middle of the room';
+      const stepId = clock ? 'clock' : shelves ? 'shelf' : 'desk';
+      showModel(`<div class="school-notice-preview"><strong>PINE CLASSROOM · PLACE THE OBJECT</strong><div class="notice-scan-lines"><span>OBJECT <b>${object}</b></span><span>CLUE <b>${correct}</b></span><span>PLAN <b>tap the matching area</b></span></div></div><span>Metindeki yer ilişkisini planla karşılaştır. Nesneyi sadece adından değil, tarifteki konumdan da bul.</span>`);
+      prompt.textContent = state.listeningMistakes ? `İpucu: “${correct}” ifadesindeki yer sözcüklerini plana göre yeniden kontrol et.` : `Plan üzerinde ${object} için “${correct}” konumunu seç.`;
+      return;
+    }
+    if (state.stage === 'school-classroom-transfer-description') {
+      showModel('<div class="school-notice-preview"><strong>PINE CLASSROOM · DESCRIPTION STRIPS</strong><div class="notice-scan-lines"><span>GENERAL <b>Our classroom is bright and tidy.</b></span><span>OBJECT 1 <b>The clock is above the board.</b></span><span>OBJECT 2 <b>The shelves are beside the window; desks are in the middle.</b></span></div></div><span>Planı bir okurun anlayacağı kısa tarife dönüştür. Önce odanın genel görünüşünü, sonra kanıtladığın nesne-konum ayrıntılarını söyle.</span>');
+      prompt.textContent = 'Genel sınıf cümlesini, konum ayrıntılarından önce sırala.';
+      addAction('Our classroom is bright and tidy. → The clock is above the board. → The shelves are beside the window; desks are in the middle.', 'order-classroom-description');
+      addAction('The shelves are beside the window; desks are in the middle. → The clock is above the board. → Our classroom is bright and tidy.', 'order-classroom-description-missed');
+      return;
+    }
+    if (state.stage === 'school-classroom-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>PINE CLASSROOM · DESCRIPTION READY</strong><div class="notice-scan-lines"><span>ROOM <b>bright and tidy</b></span><span>LOCATIONS <b>clock above board · shelves beside window · desks in middle</b></span></div></div><span>Yeni sınıf planındaki üç konumu eşleştirip anlaşılır bir tarif sırasına koydun.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız sınıf tarifi aktarımı tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to the pair or group activity', 'start-classroom-group-work');
+      return;
+    }
+    if (state.stage === 'school-groups-ready') {
+      showModel('<div class="school-notice-preview"><strong>ROUTE CLUE TEAM</strong><div class="notice-scan-lines"><span>CLUE CARDS <b>two classroom stops</b></span><span>ROLES <b>reader · time · route · sign</b></span></div></div><span>İki ipucunu çözmek için sınıf ekibini iki çift halinde çalıştırabilir ya da dört rolü ortak masada buluşturabilirsin. Bir düzeni diğerinden otomatik olarak üstün saymayacağız: göreve uyan gerekçeyi sen belirle.</span>');
+      prompt.textContent = 'Dört görev rolünü iki çift halinde yerleştirerek karşılaştırmaya başla.';
+      addAction('Inspect the route clue team board', 'inspect-group-work-task-board');
+      return;
+    }
+    if (state.stage === 'school-groups-guided-ready') {
+      showModel('<div class="school-notice-preview"><strong>BUILD TWO PAIRS</strong><div class="notice-scan-lines"><span>PAIR A <b>reader + clock checker</b></span><span>PAIR B <b>route spotter + sign checker</b></span></div></div><span>Her çift farklı bir ipucu parçasını kontrol eder. İlk rolü kendi yerine koy; sonra kalan rolleri sırayla yerleştir.</span>');
+      prompt.textContent = 'Reader rolünü Pair A’daki ilk koltuğa yerleştir.';
+      addAction('Place the reader in Pair A, seat 1', 'place-reader-in-pair-seat');
+      return;
+    }
+    if (/^school-groups-guided-pairs-[1-4]$/.test(state.stage)) {
+      const index = Number(state.stage.slice(-1));
+      const roles = ['Reader','Clock checker','Route spotter','Sign checker'];
+      showModel('<div class="school-notice-preview"><strong>PAIR LAYOUT</strong><div class="notice-scan-lines"><span>PAIR A <b>two roles check one clue</b></span><span>PAIR B <b>two roles check the other clue</b></span></div></div><span>Rolleri iki çiftte topla. Her öğrenci kartı bir koltuğa taşınır; yerleşen roller sahnede görünür.</span>');
+      prompt.textContent = state.listeningMistakes ? `İpucu: Pair A’da iki koltuk vardır; ${roles[index - 1]} rolü sıradaki boş koltuğa gitmeli.` : `${roles[index - 1]} rolünü ${index < 3 ? 'Pair A' : 'Pair B'} koltuğu ${index % 2 ? '1' : '2'} üzerine yerleştir.`;
+      addAction('Pair A · seat 1', 'place-reader-in-pair-seat'); addAction('Pair A · seat 2', 'place-clock-checker-in-pair-seat'); addAction('Pair B · seat 1', 'place-route-spotter-in-pair-seat'); addAction('Pair B · seat 2', 'place-sign-checker-in-pair-seat');
+      return;
+    }
+    if (state.stage === 'school-groups-guided-pairs-complete') {
+      showModel('<div class="school-notice-preview"><strong>TWO PAIRS · TWO CLUES</strong><div class="notice-scan-lines"><span>PAIR A <b>checks clue 1</b></span><span>PAIR B <b>checks clue 2</b></span></div></div><span>İki çift aynı anda farklı ipuçlarını inceleyebilir. Şimdi dört rolün aynı masada iki ipucunu birlikte çapraz kontrol ettiği düzeni kur.</span>');
+      prompt.textContent = 'Rolleri ortak masaya taşı.';
+      addAction('Build the shared group arrangement', 'compare-pair-work-with-group-work');
+      return;
+    }
+    if (state.stage === 'school-groups-guided-group-ready') {
+      showModel('<div class="school-notice-preview"><strong>ONE SHARED TABLE</strong><div class="notice-scan-lines"><span>ALL FOUR ROLES <b>compare both clue cards together</b></span></div></div><span>Bu kez Reader rolünü ortak masaya yerleştir; ardından diğer üç rolü de aynı gruba getir.</span>');
+      prompt.textContent = 'Reader rolünü ortak masanın ilk koltuğuna yerleştir.';
+      addAction('Place the reader at shared seat 1', 'place-reader-at-shared-table');
+      return;
+    }
+    if (/^school-groups-guided-group-[1-4]$/.test(state.stage)) {
+      const index = Number(state.stage.slice(-1));
+      const roles = ['Reader','Clock checker','Route spotter','Sign checker'];
+      showModel('<div class="school-notice-preview"><strong>SHARED GROUP LAYOUT</strong><div class="notice-scan-lines"><span>WHOLE TEAM <b>checks both clues together</b></span><span>ALL FOUR <b>contribute to the route</b></span></div></div><span>Rolleri sırayla ortak masadaki koltuklara yerleştir. Her rolü tamamlayınca tahtadaki düzen değişir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Ortak masa dört rolü de aynı ekipte toplar; sıradaki rolü boş koltuğa koy.' : `${roles[index - 1]} rolünü ortak masa koltuğu ${index} üzerine yerleştir.`;
+      addAction('Shared table · seat 1', 'place-reader-at-shared-table'); addAction('Shared table · seat 2', 'place-clock-checker-at-shared-table'); addAction('Shared table · seat 3', 'place-route-spotter-at-shared-table'); addAction('Shared table · seat 4', 'place-sign-checker-at-shared-table');
+      return;
+    }
+    if (state.stage === 'school-groups-guided-preference') {
+      showModel('<div class="school-notice-preview"><strong>COMPARE THE CONSEQUENCES</strong><div class="notice-scan-lines"><span>PAIRS <b>split two clues across two teams</b></span><span>GROUP <b>everyone can compare the whole route</b></span></div></div><span>Her iki düzen de sınıf görevinde işe yarayabilir. Seçtiğin “I prefer…” ifadesini onu gerçekten destekleyen “because…” gerekçesiyle birleştir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: “because” gerekçesi, seçtiğin düzenin sonucunu açıklamalı.' : 'Kendi tercihini ve o tercihe uyan gerekçeyi seç.';
+      addAction('I prefer pairs because we can split the two clues.', 'prefer-pairs-because-clues-can-be-split'); addAction('I prefer pairs because everyone checks the whole route together.', 'prefer-pairs-because-everyone-checks-together'); addAction('I prefer a group because we can split the two clues.', 'prefer-group-because-clues-can-be-split'); addAction('I prefer a group because everyone checks the whole route together.', 'prefer-group-because-everyone-checks-together');
+      return;
+    }
+    if (state.stage === 'school-groups-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>YOUR TEAM CHOICE</strong><div class="notice-scan-lines"><span>PAIR OPTION <b>split the two clues</b></span><span>GROUP OPTION <b>check the whole route together</b></span></div></div><span>Tercihini ve onunla tutarlı gerekçeyi eşleştirdin. Yeni bir welcome display görevinde seçtiğin düzeni baştan kur.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Rehberli karşılaştırma tamamlandı.' : 'Düzeltme kullandın; bağımsız aktarımda yeni görevi temiz dene.';
+      addAction('Try the welcome display team task', 'start-new-welcome-display-task');
+      return;
+    }
+    if (state.stage === 'school-groups-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW TASK · WELCOME DISPLAY</strong><div class="notice-scan-lines"><span>FOUR CLUES <b>entrance · room · time · sign</b></span><span>GOAL <b>prepare a clear welcome display</b></span></div></div><span>Yeni sınıf görevinde, yerleşimi ve gerekçeyi sen seç. İki çift farklı display ipuçlarını bölebilir; grup dört ipucunu birlikte karşılaştırabilir.</span>');
+      prompt.textContent = 'Yeni welcome display görevi için bir ekip düzeni seç.';
+      addAction('Build two pairs for the display', 'inspect-welcome-display-clue-card');
+      return;
+    }
+    if (state.stage === 'school-groups-transfer-choice') {
+      showModel('<div class="school-notice-preview"><strong>CHOOSE A TEAM STRUCTURE</strong><div class="notice-scan-lines"><span>PAIRS <b>divide the display clues</b></span><span>GROUP <b>check the whole welcome plan</b></span></div></div><span>Bu iki düzen de yeni göreve uygun olabilir. Birini seçip dört rolü sahnedeki koltuklara kendin yerleştir.</span>');
+      prompt.textContent = 'Welcome display ekibini nasıl kuracaksın?';
+      addAction('Choose pairs', 'choose-pairs-for-welcome-display'); addAction('Choose one group', 'choose-group-for-welcome-display');
+      return;
+    }
+    if (/^school-groups-transfer-(pairs|group)-[1-4]$/.test(state.stage)) {
+      const index = Number(state.stage.slice(-1));
+      const isPairs = state.stage.includes('-pairs-');
+      const roles = ['Reader','Clock checker','Route spotter','Sign checker'];
+      const layout = isPairs ? 'two pairs' : 'one shared group';
+      showModel(`<div class="school-notice-preview"><strong>WELCOME DISPLAY · ${isPairs ? 'PAIRS' : 'GROUP'}</strong><div class="notice-scan-lines"><span>TEAM <b>${layout}</b></span><span>ROLES <b>place all four on the board</b></span></div></div><span>Yeni display bağlamında dört rolü seçtiğin düzene yerleştir. Model görünmüyor; her rolü kendi koltuğuna sen taşı.</span>`);
+      prompt.textContent = state.listeningMistakes ? `İpucu: Seçtiğin ${layout} düzenine göre sıradaki rolü uygun boş koltuğa koy.` : `${roles[index - 1]} rolünü ${isPairs ? index < 3 ? 'Pair A' : 'Pair B' : 'ortak grup'} koltuğu ${isPairs ? index % 2 ? 1 : 2 : index} üzerine yerleştir.`;
+      if (isPairs) { addAction('Pair A · seat 1', 'place-reader-in-transfer-pair-seat'); addAction('Pair A · seat 2', 'place-clock-checker-in-transfer-pair-seat'); addAction('Pair B · seat 1', 'place-route-spotter-in-transfer-pair-seat'); addAction('Pair B · seat 2', 'place-sign-checker-in-transfer-pair-seat'); }
+      else { addAction('Shared table · seat 1', 'place-reader-in-transfer-shared-group'); addAction('Shared table · seat 2', 'place-clock-checker-in-transfer-shared-group'); addAction('Shared table · seat 3', 'place-route-spotter-in-transfer-shared-group'); addAction('Shared table · seat 4', 'place-sign-checker-in-transfer-shared-group'); }
+      return;
+    }
+    if (state.stage === 'school-groups-transfer-pair-reason' || state.stage === 'school-groups-transfer-group-reason') {
+      const pairs = state.stage.endsWith('pair-reason');
+      showModel(`<div class="school-notice-preview"><strong>WHY THIS STRUCTURE?</strong><div class="notice-scan-lines"><span>YOUR PLAN <b>${pairs ? 'two pairs' : 'one group'}</b></span><span>DISPLAY <b>entrance · room · time · sign clues</b></span></div></div><span>Yeni display görevini düşün. Yapılandırdığın ekibe uyan nedeni seç; model yanıt görünmüyor.</span>`);
+      prompt.textContent = state.listeningMistakes ? `İpucu: ${pairs ? 'pairs split the clues' : 'a group checks the whole display'} ifadesi seçtiğin yapıya uymalı.` : 'Ekip düzeninin bu görevde nasıl yardımcı olacağını açıkla.';
+      if (pairs) { addAction('Because the pairs can split the display clues.', 'explain-pair-choice-by-splitting-clues'); addAction('Because everyone can compare the whole display together.', 'explain-pair-choice-by-whole-group-check'); }
+      else { addAction('Because the group can split the display clues.', 'explain-group-choice-by-splitting-clues'); addAction('Because everyone can compare the whole display together.', 'explain-group-choice-by-whole-group-check'); }
+      return;
+    }
+    if (state.stage === 'school-groups-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>WELCOME DISPLAY TEAM · READY</strong><div class="notice-scan-lines"><span>STRUCTURE <b>roles placed by the learner</b></span><span>REASON <b>connected to the new task</b></span></div></div><span>Yeni görev için ekibi kurup seçtiğin yapıyı bir gerekçeyle açıkladın.</span>');
+      prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız yeni bağlam aktarımı tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
+      addAction('Continue to asking for permission', 'start-classroom-permission-task');
+      return;
+    }
+    if (state.stage === 'school-permission-ready') {
+      showModel('<div class="school-notice-preview"><strong>CLASSROOM SUPPLY COUNTER</strong><div class="notice-scan-lines"><span>NEED <b>borrow a ruler</b></span><span>POLITE REQUEST <b>May I borrow your ruler, please?</b></span></div></div><span>Bir nesneyi istemek için izin cümlesi kur. “May I …, please?” kibar bir soru çerçevesidir. Önce cümleyi parçalara ayırıp kur, sonra öğretmenin yanıtıyla eşleştir.</span>');
+      prompt.textContent = 'Rehberli örneği başlatmak için malzeme tezgâhını incele.';
+      addAction('Inspect the supply counter', 'inspect-classroom-supply-counter');
+      return;
+    }
+    if (/^school-permission-guided-build-[1-4]$/.test(state.stage)) {
+      const index = Number(state.stage.slice(-1));
+      const prompts = [
+        'Cümlenin kibar başlangıcını seç.',
+        'Cetveli ödünç istemek için uygun eylemi seç.',
+        'İstenen nesneyi görev ipucuyla eşleştir.',
+        'İzin sorusunu kibarca tamamla.',
+      ];
+      const hints = [
+        'İpucu: “May I” izin isteyen bir soruyla başlar; “I want” daha buyurgan duyulur.',
+        'İpucu: Cetvel ödünç alınır; pencere açılır.',
+        'İpucu: Görev kartında cetvel var; pencere ya da kitap başka bir nesnedir.',
+        'İpucu: “Please” isteği kibarca tamamlar.',
+      ];
+      showModel(`<div class="school-notice-preview"><strong>BUILD THE REQUEST · PART ${index}/4</strong><div class="notice-scan-lines"><span>SCENARIO <b>borrow a ruler</b></span><span>REQUEST SO FAR <b>${['','May I','May I borrow','May I borrow your ruler'][index]}</b></span></div></div><span>Önceki parçayı koru ve tezgâhtaki uygun parçayı seç. Yanlış seçim cümleyi ilerletmez; ipucu görevin nesnesi ya da amacını hatırlatır.</span>`);
+      prompt.textContent = state.listeningMistakes ? hints[index - 1] : prompts[index - 1];
+      const choices = [
+        [['May I','choose-may-i-for-ruler-request'],['Can I','choose-can-i-for-ruler-request'],['I want','choose-i-want-for-ruler-request']],
+        [['borrow','choose-borrow-for-ruler-request'],['open','choose-open-for-ruler-request'],['take','choose-take-for-ruler-request']],
+        [['your ruler','choose-your-ruler-for-request'],['the window','choose-the-window-for-ruler-request'],['a book','choose-a-book-for-ruler-request']],
+        [['please?','choose-please-for-ruler-request'],['now.','choose-now-for-ruler-request'],['no.','choose-no-for-ruler-request']],
+      ][index - 1];
+      for (const [label,id] of choices) addAction(label, id);
+      return;
+    }
+    if (state.stage === 'school-permission-guided-response') {
+      showModel('<div class="school-notice-preview"><strong>THE TEACHER ANSWERS</strong><div class="notice-scan-lines"><span>REQUEST <b>a polite request to borrow a ruler</b></span><span>NOW <b>match the reply to the request</b></span></div></div><span>A reply should answer the request. “Yes, here you are.” fits borrowing a classroom object.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Cetvel isteniyorsa uygun yanıt, cetveli vermeyi kabul eder.' : 'Cetvel isteğine uyan öğretmen yanıtını seç.';
+      addAction('Yes, here you are.', 'match-ruler-request-to-teacher-response'); addAction('I am a ruler.', 'match-ruler-request-to-unrelated-response');
+      return;
+    }
+    if (state.stage === 'school-permission-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>REQUEST BUILT</strong><div class="notice-scan-lines"><span>YOU <b>May I / Can I + borrow + your ruler + please?</b></span><span>TEACHER <b>Yes, here you are.</b></span></div></div><span>İzin sorusunu amaca uygun kurdun ve yanıtla eşleştirdin. Şimdi yeni bir ihtiyaçta cümleyi model olmadan kur.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Rehberli bölümde ipucu kullandın; bağımsız aktarım puanı verilmez.' : 'Rehberli istek tamamlandı.';
+      addAction('Try a new window request', 'start-new-window-permission-task');
+      return;
+    }
+    if (state.stage === 'school-permission-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CLASSROOM MOMENT</strong><div class="notice-scan-lines"><span>NEED <b>the room feels warm</b></span><span>GOAL <b>ask to open the window</b></span></div></div><span>Yeni durumda ne yapmak istediğini düşün. Uygun nesneyi ve eylemi içeren kibar bir izin sorusu kur; sonra öğretmenin yanıtını seç.</span>');
+      prompt.textContent = 'Yeni pencere görevi için malzeme ipucunu incele.';
+      addAction('Inspect the window request clue', 'inspect-window-request-clue');
+      return;
+    }
+    if (/^school-permission-transfer-build-[1-4]$/.test(state.stage)) {
+      const index = Number(state.stage.slice(-1));
+      const prompts = ['Kibar izin sorusunun başlangıcını seç.','Yeni ihtiyaca uygun eylemi seç.','Eylemin nesnesini sıcak oda ipucuyla eşleştir.','İsteği kibarca tamamla.'];
+      const hints = ['İpucu: Yeni görevde de izin soruyorsun; “May I” soru başlangıcıdır.','İpucu: Pencereyi açarsın; cetveli ödünç almazsın.','İpucu: Sıcak oda ipucu pencereye yönlendiriyor.','İpucu: Kibar isteği “please” ile tamamla.'];
+      const progress = ['', 'First part placed', 'Opening and action placed', 'Opening, action and object placed'];
+      showModel(`<div class="school-notice-preview"><strong>NEW REQUEST · PART ${index}/4</strong><div class="notice-scan-lines"><span>NEED <b>open the window</b></span><span>YOUR PROGRESS <b>${progress[index]}</b></span></div></div><span>Rehberli cetvel örneği artık görünmüyor. İpuçları yeni senaryonun anlamından gelir.</span>`);
+      prompt.textContent = state.listeningMistakes ? hints[index - 1] : prompts[index - 1];
+      const choices = [
+        [['May I','choose-may-i-for-window-request'],['Can I','choose-can-i-for-window-request'],['I want','choose-i-want-for-window-request']],
+        [['open','choose-open-for-window-request'],['borrow','choose-borrow-for-window-request'],['take','choose-take-for-window-request']],
+        [['the window','choose-the-window-for-window-request'],['your ruler','choose-your-ruler-for-window-request'],['a book','choose-a-book-for-window-request']],
+        [['please?','choose-please-for-window-request'],['now.','choose-now-for-window-request'],['no.','choose-no-for-window-request']],
+      ][index - 1];
+      for (const [label,id] of choices) addAction(label, id);
+      return;
+    }
+    if (state.stage === 'school-permission-transfer-response') {
+      showModel('<div class="school-notice-preview"><strong>TEACHER REPLY · NEW CONTEXT</strong><div class="notice-scan-lines"><span>REQUEST <b>May I open the window, please?</b></span><span>WHICH REPLY <b>answers this request?</b></span></div></div><span>Yanıtı, pencereyi açma isteğine göre seç.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucu: Bu kez pencereyi açmak için izin istedin.' : 'Yeni pencere isteğine uyan öğretmen yanıtını seç.';
+      addAction('Yes, you may.', 'match-window-request-to-teacher-response'); addAction('I am a window.', 'match-window-request-to-unrelated-response');
+      return;
+    }
+    if (state.stage === 'school-permission-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW REQUEST COMPLETE</strong><div class="notice-scan-lines"><span>YOU <b>polite opening + open + the window + please</b></span><span>TEACHER <b>Yes, you may.</b></span></div></div><span>İzin isteme çerçevesini yeni nesne ve eylemle kullandın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu denemeden bağımsız ustalık puanı verilmedi.' : 'Yeni bağlama bağımsız aktarım tamamlandı.';
+      addAction('Continue to the teacher-speaking routine', 'start-teacher-speaking-routine');
+      return;
+    }
+    if (state.stage === 'school-listening-ready') {
+      showModel('<div class="school-notice-preview"><strong>TEACHER IS EXPLAINING</strong><div class="notice-scan-lines turn-routine-lines"><span>WHILE THE TEACHER TALKS <b>listen and wait</b></span><span>AFTER THE TEACHER CALLS YOU <b>give your answer</b></span></div></div><span>Sınıf panosundaki sırayı kur. Öğretmen açıklama yaparken dikkatle dinle ve söz almadan önce el kaldırıp bekle; öğretmen sana söz verince yanıt ver.</span>');
+      prompt.textContent = 'Rehberli üç kareli sınıf hikâyesini aç.';
+      addAction('Inspect the classroom storyboard', 'inspect-teacher-speaking-storyboard');
+      return;
+    }
+    if (/^school-listening-guided-[1-3]$/.test(state.stage)) {
+      const step = Number(state.stage.slice(-1));
+      const prompts = ['Öğretmen açıklama yaparken doğru ilk davranışı seç.','Soru sormak istiyorsun. Öğretmen hâlâ konuşurken nasıl beklersin?','Öğretmen sana söz verdi. Şimdi ne yaparsın?'];
+      const hints = ['İpucu: Öğretmen açıklarken dinle; konuşmasının üstüne konuşma.','İpucu: Elini kaldırıp öğretmenin bitirmesini bekle; yanıtı bağırma.','İpucu: Öğretmen sana söz verince yanıtını söyle.'];
+      showModel(`<div class="school-notice-preview"><strong>GUIDED STORYBOARD · FRAME ${step}/3</strong><div class="notice-scan-lines turn-routine-lines"><span>SCENE <b>teacher gives a class explanation</b></span><span>TURN <b>${step === 1 ? 'teacher speaking' : step === 2 ? 'student has a question' : 'teacher calls on the student'}</b></span></div></div><span>Her karede olanı incele ve davranışı o ana göre seç. Yanlış davranış sınıfın yönergeyi duymasını zorlaştırır.</span>`);
+      prompt.textContent = state.listeningMistakes ? hints[step - 1] : prompts[step - 1];
+      const choices = [
+        [['Listen carefully','choose-listen-while-teacher-speaks'],['Interrupt the teacher','choose-interrupt-while-teacher-speaks']],
+        [['Wait and raise your hand','choose-wait-and-raise-hand'],['Shout out now','choose-shout-out-before-called']],
+        [['Speak when the teacher calls you','choose-speak-after-teacher-calls'],['Walk away','choose-walk-away-while-teacher-speaks']],
+      ][step - 1];
+      for (const [label,id] of choices) addAction(label, id);
+      return;
+    }
+    if (state.stage === 'school-listening-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>CLASSROOM TURN READY</strong><div class="notice-scan-lines turn-routine-lines"><span>WHILE EXPLAINING <b>listen · wait · raise your hand</b></span><span>WHEN CALLED <b>respond to the teacher</b></span></div></div><span>Öğretmen konuşurken dinleme ve bekleme sırasını kurdun. Şimdi farklı bir ders yönergesine uygula.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Rehberli örnekte ipucu kullandın; yeni görev bağımsız deneme olacak.' : 'Rehberli sınıf hikâyesi tamamlandı.';
+      addAction('Try the science-directions task', 'start-new-teacher-directions-task');
+      return;
+    }
+    if (state.stage === 'school-listening-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCIENCE TASK</strong><div class="notice-scan-lines turn-routine-lines"><span>TEACHER <b>will explain how to prepare materials</b></span><span>YOUR JOB <b>choose what to do at each moment</b></span></div></div><span>Bu yeni sınıf durumunda doğru davranış sırasını kur. Rehberli hikâye görünmüyor; kararlarını yönergenin hangi aşamada olduğuna göre ver.</span>');
+      prompt.textContent = 'Yeni bilim etkinliği storyboard’unu incele.';
+      addAction('Inspect the science-directions storyboard', 'inspect-science-directions-storyboard');
+      return;
+    }
+    if (/^school-listening-transfer-[1-3]$/.test(state.stage)) {
+      const step = Number(state.stage.slice(-1));
+      const prompts = ['Öğretmen malzemeleri anlatmaya başladı. Önce ne yaparsın?','Yönergeyi anlamadın. Öğretmen hâlâ açıklarken ne yaparsın?','Öğretmen “Now, begin” dedi. Sonraki doğru adım hangisi?'];
+      const hints = ['İpucu: Önce tüm yönergeyi dinle; açıklama bitmeden işe başlama.','İpucu: Elini kaldırıp sıranı bekle; karşıya bağırma.','İpucu: Öğretmen başlama işareti verdi; yönergeyi izle, rastgele başlama.'];
+      showModel(`<div class="school-notice-preview"><strong>NEW SCIENCE TASK · STEP ${step}/3</strong><div class="notice-scan-lines turn-routine-lines"><span>CONTEXT <b>prepare the activity materials</b></span><span>MOMENT <b>${step === 1 ? 'teacher explains' : step === 2 ? 'you need help' : 'teacher says begin'}</b></span></div></div><span>Bu, rehberli hikâyeden farklı bir görevdir. Üç kararın tamamı yeni sınıf durumuna uymalı.</span>`);
+      prompt.textContent = state.listeningMistakes ? hints[step - 1] : prompts[step - 1];
+      const choices = [
+        [['Listen to all directions first','choose-listen-to-directions-first'],['Start before directions finish','choose-start-before-directions-finish']],
+        [['Raise your hand if confused','choose-raise-hand-if-confused'],['Call across the room','choose-call-across-the-room']],
+        [['Follow directions when the teacher says go','choose-follow-directions-when-teacher-says-go'],['Start at random','choose-start-at-random']],
+      ][step - 1];
+      for (const [label,id] of choices) addAction(label, id);
+      return;
+    }
+    if (state.stage === 'school-listening-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>SCIENCE TASK READY</strong><div class="notice-scan-lines turn-routine-lines"><span>FIRST <b>listen to the full direction</b></span><span>NEXT <b>raise hand if confused</b></span><span>THEN <b>follow when the teacher says begin</b></span></div></div><span>Öğretmen konuşurken dinleme, yardım isteme ve yönergeyi uygulama sırasını yeni etkinliğe aktardın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bağımsız ustalık verilmedi.' : 'Bağımsız yeni bağlam aktarımı tamamlandı.';
+      addAction('Continue to the lesson rule challenge', 'start-lesson-rule-challenge');
+      return;
+    }
+    if (state.stage === 'school-prohibition-ready') {
+      showModel('<div class="school-notice-preview"><strong>CLASSROOM RULE · MODEL</strong><div class="notice-scan-lines turn-routine-lines"><span>SCENE <b>teacher explains a new task</b></span><span>RULE <b>some actions interrupt the lesson</b></span></div></div><span>Mustn’t, bir davranışın yapılmaması gerektiğini söyler. Önce derste neyin sorun çıkardığını bul; sonra kuralın olumsuz anlamını ve zamanını kur.</span>');
+      prompt.textContent = 'Öğretmen açıklama yaparken sınıf kuralını kur.';
+      addAction('Inspect the lesson-rule storyboard', 'inspect-lesson-rule-storyboard');
+      return;
+    }
+    if (/^school-prohibition-guided-[123]$/.test(state.stage)) {
+      const step = Number(state.stage.slice(-1));
+      const previews = [
+        ['NOTICE THE ACTION', 'shout during the explanation', 'listen to the explanation'],
+        ['RULE MEANING', 'mustn’t · do not do it', 'must · it is required'],
+        ['WHEN DOES IT APPLY?', 'during the explanation', 'after the lesson'],
+      ];
+      const [label, first, second] = previews[step - 1];
+      showModel(`<div class="school-notice-preview"><strong>GUIDED RULE · STEP ${step}/3</strong><div class="notice-scan-lines turn-routine-lines"><span>${label}<b>${first}</b></span><span>NEAR-MISS<b>${second}</b></span></div></div><span>Görünen sınıf durumuna göre seç. Bir kural; yasaklanan davranış, olumsuz anlam ve uygun zaman bilgisini birlikte taşımalı.</span>`);
+      const prompts = ['Açıklama sürerken hangi davranış dersi böler?','“Yapmamalı” anlamını hangi sözcük kurar?','Bu yasak hangi anda geçerlidir?'];
+      const hints = ['İpucu: Bağırmak öğretmenin açıklamasını böler; dinlemek dersi destekler.','İpucu: Mustn’t olumsuz yasak anlamı verir; must bir gerekliliği söyler.','İpucu: Bu kural açıklama devam ederken geçerlidir; ders sonrasını anlatmıyor.'];
+      prompt.textContent = state.listeningMistakes ? hints[step - 1] : prompts[step - 1];
+      const choices = step === 1 ? [['Shout during the explanation','choose-shout-during-explanation'],['Listen to the explanation','choose-listen-as-prohibited-action']] : step === 2 ? [['Mustn’t','choose-mustnt-for-class-rule'],['Must','choose-must-for-class-rule']] : [['During the explanation','choose-during-explanation-for-rule'],['After class','choose-after-class-for-rule']];
+      for (const [labelText, id] of choices) addAction(labelText, id);
+      return;
+    }
+    if (state.stage === 'school-prohibition-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>RULE BUILT</strong><div class="notice-scan-lines turn-routine-lines"><span>STUDENTS<b>mustn’t shout</b></span><span>WHEN<b>during the explanation</b></span></div></div><span>Bir davranışı ve uygun zamanı seçtin; mustn’t cümleye “yapmamalı” anlamı verdi.</span>');
+      prompt.textContent = 'Aynı kural fikrini farklı bir derste dene.';
+      addAction('Try the art-demonstration transfer', 'start-art-demo-rule-transfer');
+      return;
+    }
+    if (state.stage === 'school-prohibition-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW ART DEMONSTRATION</strong><div class="notice-scan-lines turn-routine-lines"><span>TEACHER<b>demonstrates a careful paint technique</b></span><span>CLASS<b>learners need to see each step</b></span></div></div><span>Rehberli sınıf örneği artık yok. Yeni durumda dersi bölen davranışı bul ve uygun yasak kuralını kur.</span>');
+      prompt.textContent = 'Yeni resim dersi durumunu incele.';
+      addAction('Inspect the art-demonstration scene', 'inspect-art-demo-rule-scene');
+      return;
+    }
+    if (/^school-prohibition-transfer-[123]$/.test(state.stage)) {
+      const step = Number(state.stage.slice(-1));
+      const previews = [
+        ['SCENE ACTION', 'walk around during the demo', 'wait for the demonstration'],
+        ['RULE MEANING', 'mustn’t · do not do it', 'must · it is required'],
+        ['WHEN DOES IT APPLY?', 'during the demonstration', 'after class'],
+      ];
+      const [label, first, second] = previews[step - 1];
+      showModel(`<div class="school-notice-preview"><strong>NEW RULE · STEP ${step}/3</strong><div class="notice-scan-lines turn-routine-lines"><span>${label}<b>${first}</b></span><span>NEAR-MISS<b>${second}</b></span></div></div><span>Yeni sanat etkinliğindeki görsel ipucunu kullan. Bu uygulama, rehberli “shout” örneğinden farklıdır.</span>`);
+      const prompts = ['Tekniği gösterirken hangi davranış uygun değil?','Yasak kuralının olumsuz anlamını seç.','Yasağı gösterim anıyla eşleştir.'];
+      const hints = ['İpucu: Gösterim sırasında etrafta dolaşmak, öğrencilerin adımları görmesini engeller.','İpucu: Mustn’t “yapmamalı” anlamıdır; must “yapmalı” der.','İpucu: Yasak, tekniğin gösterildiği sıraya aittir; ders sonrasına değil.'];
+      prompt.textContent = state.listeningMistakes ? hints[step - 1] : prompts[step - 1];
+      const choices = step === 1 ? [['Walk around during the demo','choose-walk-around-during-demo'],['Wait for the demonstration','choose-wait-as-prohibited-action']] : step === 2 ? [['Mustn’t','choose-mustnt-for-art-demo-rule'],['Must','choose-must-for-art-demo-rule']] : [['During the demonstration','choose-during-demo-for-rule'],['After class','choose-after-class-for-art-rule']];
+      for (const [labelText, id] of choices) addAction(labelText, id);
+      return;
+    }
+    if (state.stage === 'school-prohibition-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>ART ROOM RULE</strong><div class="notice-scan-lines turn-routine-lines"><span>STUDENTS<b>mustn’t walk around</b></span><span>WHEN<b>during the demonstration</b></span></div></div><span>Aynı olumsuz kural yapısını farklı bir sınıf etkinliğine aktardın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bağımsız ustalık verilmedi.' : 'Bağımsız yeni bağlam aktarımı tamamlandı.';
+      addAction('Plan a school arrival route', 'start-school-arrival-route');
+      return;
+    }
+    if (state.stage === 'school-route-ready') {
+      showModel('<div class="school-notice-preview"><strong>ARRIVAL ROUTE · BEFORE YOU MOVE</strong><div class="notice-scan-lines turn-routine-lines"><span>START <b>quiet arrival at the main gate</b></span><span>NEW CLUE <b>assembly hall is closed for setup</b></span></div></div><span>Rota kurarken önce işaretleri oku. İlk tahminini yap; yeni bir kapanış işareti görünce güzergâhı değiştirmek doğru bir öğrenme hamlesidir.</span>');
+      prompt.textContent = 'Haritayı inceleyip ilk durağı seç.';
+      addAction('Inspect the arrival map', 'inspect-school-arrival-route-map');
+      return;
+    }
+    if (/^school-route-guided-(start|path|revise)$/.test(state.stage)) {
+      const stage = state.stage.slice('school-route-guided-'.length);
+      const prompts = { start: 'Duyurudaki sessiz geliş ipucuna göre nereden başlamalısın?', path: 'İlk tahmininde hangi yolu kurarsın?', revise: 'Yeni işaret salonun kapalı olduğunu gösteriyor. Rotanı nasıl güncellersin?' };
+      const hints = { start: 'İpucu: Duyuru ana kapıda sessiz geliş diyor; spor salonu kapısından başlamıyor.', path: 'İpucu: İlk tahminini kur, ama bunu son karar sanma. Birazdan yeni bir işaret gelecek.', revise: 'İpucu: Kapalı salona devam etme. Yeni kanıta göre açık avlu yoluna dön.' };
+      const cards = { start: 'MAP · START', path: 'FIRST ROUTE GUESS', revise: 'CLOSURE SIGN · REVISE' };
+      showModel(`<div class="school-notice-preview"><strong>${cards[stage]}</strong><div class="notice-scan-lines turn-routine-lines"><span>SCENE <b>${stage === 'start' ? 'quiet arrival · main gate sign' : stage === 'path' ? 'main gate → hall or courtyard' : 'hall closed · courtyard open'}</b></span><span>ROUTE <b>${stage === 'revise' ? 'use the newest clue' : 'follow the evidence you have'}</b></span></div></div><span>${stage === 'revise' ? 'Rota planı düzeltilebilir. Son kararı güncel işaretle karşılaştır.' : 'Haritadaki ipuçlarını incele; hız puanı yok, seçimini kanıta dayandır.'}</span>`);
+      prompt.textContent = state.listeningMistakes ? hints[stage] : prompts[stage];
+      const choices = stage === 'start' ? [['Start at the main gate','choose-main-gate-start'],['Start at the gym door','choose-gym-door-start']] : stage === 'path' ? [['Try the hall route','route-through-assembly-hall'],['Go through the courtyard','route-through-courtyard']] : [['Revise to the open courtyard','revise-route-after-closure-clue'],['Keep going through the closed hall','keep-route-through-closed-hall']];
+      for (const [label,id] of choices) addAction(label,id);
+      return;
+    }
+    if (state.stage === 'school-route-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>ROUTE UPDATED</strong><div class="notice-scan-lines turn-routine-lines"><span>FIRST <b>main gate</b></span><span>THEN <b>open courtyard · avoid closed hall</b></span></div></div><span>Yeni görsel kanıt önceki tahminle çelişince rotayı güncelledin. Şimdi farklı bir okul haritasında aynı yöntemi yardımsız uygula.</span>');
+      prompt.textContent = 'Rehberli rotadan sonra yeni bir haritaya geç.';
+      addAction('Try the new visitor map', 'start-new-visitor-route-transfer');
+      return;
+    }
+    if (state.stage === 'school-route-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW VISITOR MAP</strong><div class="notice-scan-lines turn-routine-lines"><span>START <b>west gate · welcome sign</b></span><span>ROADWORK <b>library corridor is closed</b></span></div></div><span>Rehberli örnek gizlendi. Yeni öğrenci için başlangıç ve açık güzergâhı haritadaki işaretlerden kendin kur.</span>');
+      prompt.textContent = 'Yeni haritadaki işaretleri aç.';
+      addAction('Inspect the new visitor map', 'inspect-new-visitor-route-map');
+      return;
+    }
+    if (state.stage === 'school-route-transfer-start' || state.stage === 'school-route-transfer-path') {
+      const isStart = state.stage === 'school-route-transfer-start';
+      showModel(`<div class="school-notice-preview"><strong>INDEPENDENT ROUTE · ${isStart ? 'START' : 'OPEN PATH'}</strong><div class="notice-scan-lines turn-routine-lines"><span>MAP EVIDENCE <b>${isStart ? 'welcome sign at west gate' : 'library corridor closed · garden path open'}</b></span><span>YOUR PLAN <b>${isStart ? 'choose the marked entrance' : 'choose a route the map permits'}</b></span></div></div><span>Bu yeni haritada önceki cevabı ezberleyerek değil, görünen işaretleri kullanarak karar ver.</span>`);
+      prompt.textContent = state.listeningMistakes ? (isStart ? 'İpucu: Welcome sign batı kapısını gösteriyor.' : 'İpucu: Kütüphane koridoru kapalı; bahçe yolu açık.') : (isStart ? 'Yeni öğrencinin başlangıç yerini seç.' : 'Açık güzergâhı seç.');
+      const choices = isStart ? [['Start at the west gate','transfer-start-at-west-gate'],['Start at the library','transfer-start-at-library']] : [['Take the open garden path','transfer-route-via-garden'],['Use the closed library corridor','transfer-route-through-closed-hall']];
+      for (const [label,id] of choices) addAction(label,id);
+      return;
+    }
+    if (state.stage === 'school-route-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR ROUTE READY</strong><div class="notice-scan-lines turn-routine-lines"><span>START <b>west gate</b></span><span>ROUTE <b>open garden path · library corridor avoided</b></span></div></div><span>Yeni haritadaki işaretlere göre başlangıç ve rotayı seçtin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu transfer denemesinden bağımsız ustalık verilmedi.' : 'Bağımsız yeni bağlam aktarımı tamamlandı.';
+      addAction('Balance the school team', 'start-school-duty-team-plan');
+      return;
+    }
+    if (state.stage === 'school-team-ready') {
+      showModel('<div class="school-notice-preview"><strong>TEAM DUTY BOARD</strong><div class="notice-scan-lines turn-routine-lines"><span>THREE STATIONS <b>gate · desks · assembly hall</b></span><span>THREE ROLES <b>one role for each station</b></span></div></div><span>Bir rolün kim olduğunu, duty kartının ise o kişinin ne yaptığını anlattığını hatırla. Her istasyona kanıta uyan farklı bir ekip üyesi yerleştir; aynı rol iki işi üstlenemez.</span>');
+      prompt.textContent = 'Görev kanıtlarını içeren takım panosunu aç.';
+      addAction('Inspect the duty stations', 'inspect-duty-stations');
+      return;
+    }
+    const guidedTeamStage = state.stage.match(/^school-team-guided-(gate|desk|hall)$/)?.[1];
+    if (guidedTeamStage) {
+      const data = {
+        gate: { heading: 'GATE · NEW STUDENT', clue: 'new student needs the route', prompt: 'Kapıda yeni öğrenci bekliyor. Hangi rol rehberlik etmeli?', hint: 'İpucu: Visitor guide, ziyaretçiye yol gösterir. Gate istasyonunu helper veya leader ile kapatma.', choices: [['Visitor guide · gate','assign-visitor-guide-to-gate'],['Class helper · gate','assign-class-helper-to-gate'],['Leader · gate','assign-leader-to-gate']] },
+        desk: { heading: 'DESKS · WORKSHEETS', clue: 'worksheet tray needs handing out', prompt: 'Masalardaki çalışma kâğıtlarını kim dağıtmalı?', hint: 'İpucu: Helper sınıftaki malzemeleri dağıtır. Gate görevi zaten visitor guide’da.', choices: [['Class helper · desks','assign-class-helper-to-desk'],['Visitor guide · desks','assign-visitor-guide-to-desk'],['Leader · desks','assign-leader-to-desk']] },
+        hall: { heading: 'HALL · ASSEMBLY LIST', clue: 'assembly list needs checking', prompt: 'Tören başlamadan listeyi kim kontrol etmeli?', hint: 'İpucu: Leader, grubun hazırlık listesini kontrol eder. Her rolü yalnız bir istasyonda kullan.', choices: [['Leader · assembly hall','assign-leader-to-hall'],['Class helper · assembly hall','assign-class-helper-to-hall'],['Visitor guide · assembly hall','assign-visitor-guide-to-hall']] },
+      }[guidedTeamStage];
+      const progress = guidedTeamStage === 'gate' ? 'ASSIGNMENT 1 · 3' : guidedTeamStage === 'desk' ? 'GATE → VISITOR GUIDE · ASSIGNMENT 2 · 3' : 'GATE → VISITOR GUIDE · DESKS → CLASS HELPER · ASSIGNMENT 3 · 3';
+      showModel(`<div class="school-notice-preview"><strong>${data.heading}</strong><div class="notice-scan-lines turn-routine-lines"><span>TEAM PLAN <b>${progress}</b></span><span>EVIDENCE <b>${data.clue}</b></span></div></div><span>Her istasyonu kendi ipucuna göre doldur. Bir rolü tekrar kullanırsan başka istasyon boş kalır.</span>`);
+      prompt.textContent = state.listeningMistakes ? data.hint : data.prompt;
+      for (const [label,id] of data.choices) addAction(label,id);
+      return;
+    }
+    if (state.stage === 'school-team-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>ASSEMBLY TEAM · READY</strong><div class="notice-scan-lines turn-routine-lines"><span>GATE <b>visitor guide · show the route</b></span><span>DESKS + HALL <b>class helper · hand out sheets · leader · check list</b></span></div></div><span>Üç farklı rolü üç kanıta dayalı istasyona dağıttın. Şimdi yeni bir etkinlikte takımı yeniden kur.</span>');
+      prompt.textContent = 'Rehberli plan tamamlandı.';
+      addAction('Try the visitor event transfer', 'start-new-duty-team-transfer');
+      return;
+    }
+    if (state.stage === 'school-team-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW EVENT · TEAM DISPATCH</strong><div class="notice-scan-lines turn-routine-lines"><span>STATIONS <b>library · welcome desk · schedule board</b></span><span>RULE <b>assign each role once from new clues</b></span></div></div><span>Önceki takım planı artık görünmüyor. Yeni ipuçlarıyla her istasyona bir rol yerleştir; aynı rolü iki kez kullanma.</span>');
+      prompt.textContent = 'Yeni etkinlik istasyonlarını incele.';
+      addAction('Inspect the event stations', 'inspect-new-event-stations');
+      return;
+    }
+    const transferTeamStage = state.stage.match(/^school-team-transfer-(library|welcome|schedule)$/)?.[1];
+    if (transferTeamStage) {
+      const data = {
+        library: { heading: 'LIBRARY · BOOK CART', clue: 'return the class books', prompt: 'Kitap arabası kütüphaneye geldi. Hangi rol sınıf kitaplarını yerleştirmeli?', hint: 'İpucu: Class helper sınıfın kitaplarını kaldırabilir. Her rol bir istasyon içindir.', choices: [['Class helper · library','transfer-assign-helper-to-library'],['Visitor guide · library','transfer-assign-guide-to-library'],['Leader · library','transfer-assign-leader-to-library']] },
+        welcome: { heading: 'WELCOME DESK · VISITORS', clue: 'visitors need the room route', prompt: 'Ziyaretçiler sınıfa giden yolu soruyor. Kim yardımcı olmalı?', hint: 'İpucu: Visitor guide yeni gelenlere yolu gösterir; library görevi zaten class helper’da.', choices: [['Visitor guide · welcome desk','transfer-assign-guide-to-welcome'],['Class helper · welcome desk','transfer-assign-helper-to-welcome'],['Leader · welcome desk','transfer-assign-leader-to-welcome']] },
+        schedule: { heading: 'SCHEDULE BOARD · EVENT', clue: 'check the order of activities', prompt: 'Etkinlik programının sırasını kim kontrol etmeli?', hint: 'İpucu: Leader program sırasını denetler; diğer roller önceki istasyonlarda.', choices: [['Leader · schedule board','transfer-assign-leader-to-schedule'],['Class helper · schedule board','transfer-assign-helper-to-schedule'],['Visitor guide · schedule board','transfer-assign-guide-to-schedule']] },
+      }[transferTeamStage];
+      const progress = transferTeamStage === 'library' ? 'ASSIGNMENT 1 · 3' : transferTeamStage === 'welcome' ? 'LIBRARY → CLASS HELPER · ASSIGNMENT 2 · 3' : 'LIBRARY → CLASS HELPER · WELCOME → VISITOR GUIDE · ASSIGNMENT 3 · 3';
+      showModel(`<div class="school-notice-preview"><strong>${data.heading}</strong><div class="notice-scan-lines turn-routine-lines"><span>NEW TEAM PLAN <b>${progress}</b></span><span>CLUE <b>${data.clue}</b></span></div></div><span>Bu, önceki görevden farklı bir olay. Rolü yeni istasyon ipucuna göre seç; tekrar kullanılan rol yeni bir istasyonu boş bırakır.</span>`);
+      prompt.textContent = state.listeningMistakes ? data.hint : data.prompt;
+      for (const [label,id] of data.choices) addAction(label,id);
+      return;
+    }
+    if (state.stage === 'school-team-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>EVENT TEAM · READY</strong><div class="notice-scan-lines turn-routine-lines"><span>LIBRARY · WELCOME <b>helper · visitor guide</b></span><span>SCHEDULE <b>leader · check the activity order</b></span></div></div><span>Yeni olaydaki üç işi, aynı rolü iki kez kullanmadan dağıttın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bağımsız takım planı ustalığı verilmedi.' : 'Bağımsız yeni bağlam takım planı tamamlandı.';
+      addAction('Sort a classroom routine', 'start-classroom-routine-contrast');
+      return;
+    }
+    if (state.stage === 'school-routine-ready') {
+      showModel('<div class="school-notice-preview"><strong>HABIT · NOW</strong><div class="notice-scan-lines turn-routine-lines"><span>EVERY DAY <b>I read after class.</b></span><span>RIGHT NOW <b>I am reading in class.</b></span></div></div><span>Bir alışkanlık düzenli tekrarlanır; “now” anında süren eylemi anlatır. Takvim ipucunu fiil biçimiyle eşleştir: habit → read, now → am reading.</span>');
+      prompt.textContent = 'Örneği incele ve 3D tahtadaki iki ipucunu sınıflandır.';
+      addAction('Inspect the habit and now cards', 'inspect-routine-and-now-board');
+      return;
+    }
+    if (state.stage === 'school-routine-guided-habit') {
+      showModel('<div class="school-notice-preview"><strong>STUDY DIARY · REPEATED</strong><div class="notice-scan-lines turn-routine-lines"><span>TIME CLUE <b>every weekday</b></span><span>ACTION <b>read after class</b></span></div></div><span>Günlükteki “every weekday” bir tekrar ipucudur. Bunu HABIT yoluna yerleştir; “now” tek anlık eylem içindir.</span>');
+      prompt.textContent = state.listeningMistakes ? 'İpucunu yeniden oku: “every weekday” alışkanlığı gösteriyor.' : 'Bu günlük eylemi HABIT mi, NOW mı yoluna koyarsın?';
+      addAction('HABIT · I read after class.', 'place-daily-study-in-habit-track');
+      addAction('NOW · I am reading now.', 'place-daily-study-in-now-track');
+      return;
+    }
+    if (state.stage === 'school-routine-guided-now') {
+      showModel('<div class="school-notice-preview"><strong>LIVE CLASSROOM · HAPPENING</strong><div class="notice-scan-lines turn-routine-lines"><span>TIME CLUE <b>right now</b></span><span>ACTION <b>read the science card</b></span></div></div><span>Bu kez öğrenci eylemi şu anda yapıyor. Anlık sahne NOW yoluna ve “is reading” biçimine uyar.</span>');
+      prompt.textContent = state.listeningMistakes ? '“Right now” şu anda olanı gösterir; HABIT yoluna geri dönme.' : 'Şu anda süren eylemi uygun yola yerleştir.';
+      addAction('NOW · The student is reading.', 'place-live-reading-in-now-track');
+      addAction('HABIT · The student reads every day.', 'place-live-reading-in-habit-track');
+      return;
+    }
+    if (state.stage === 'school-routine-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>TWO TIME CUES · TWO FORMS</strong><div class="notice-scan-lines turn-routine-lines"><span>EVERY WEEKDAY <b>reads</b></span><span>RIGHT NOW <b>is reading</b></span></div></div><span>Tekrar eden günlük ve şu anda süren eylemi farklı zaman ipuçlarıyla ayırdın. Şimdi farklı bir okul bağlamında ipuçlarını kendin sınıflandır.</span>');
+      prompt.textContent = 'Rehberli karşılaştırma tamamlandı.';
+      addAction('Try a new classroom context', 'start-new-routine-contrast-transfer');
+      return;
+    }
+    if (state.stage === 'school-routine-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · LIBRARY + ART</strong><div class="notice-scan-lines turn-routine-lines"><span>DIARY <b>every Friday</b></span><span>LIVE NOTICE <b>right now</b></span></div></div><span>Önceki örnek yanıtları gizlendi. İki yeni zaman ipucunu okuyup eylemleri alışkanlık ve şu an olarak ayır.</span>');
+      prompt.textContent = 'Yeni bağlamdaki kartları incele; ipucu olmadan eşleştireceksin.';
+      addAction('Inspect the new context cards', 'inspect-library-and-demo-cards');
+      return;
+    }
+    if (state.stage === 'school-routine-transfer-habit') {
+      showModel('<div class="school-notice-preview"><strong>LIBRARY LOG · REPEATED</strong><div class="notice-scan-lines turn-routine-lines"><span>TIME CLUE <b>every Friday</b></span><span>ACTION <b>return the class books</b></span></div></div><span>Yeni örneği rehberli günlükle karıştırma. Tekrarlanan günü ve eylemi kullanarak doğru yolu seç.</span>');
+      prompt.textContent = 'Kütüphane görevi her cuma tekrarlanıyor. Hangi yol ve eylem biçimi uyar?';
+      addAction('HABIT · The class returns books every Friday.', 'place-library-log-in-habit-track');
+      addAction('NOW · The class is returning books now.', 'place-library-log-in-now-track');
+      return;
+    }
+    if (state.stage === 'school-routine-transfer-now') {
+      showModel('<div class="school-notice-preview"><strong>ART DEMO · LIVE</strong><div class="notice-scan-lines turn-routine-lines"><span>TIME CLUE <b>right now</b></span><span>ACTION <b>set up the paint table</b></span></div></div><span>Son kartta yalnız anlık ipucu var. Yeni eylemi şu anda gerçekleşiyor biçiminde kur.</span>');
+      prompt.textContent = 'Sanat masası şu anda hazırlanıyor. Uygun yolu seç.';
+      addAction('NOW · Students are setting up the table.', 'place-art-demo-in-now-track');
+      addAction('HABIT · Students set up the table every day.', 'place-art-demo-in-habit-track');
+      return;
+    }
+    if (state.stage === 'school-routine-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>TRANSFER COMPLETE</strong><div class="notice-scan-lines turn-routine-lines"><span>EVERY FRIDAY <b>returns books</b></span><span>RIGHT NOW <b>are setting up</b></span></div></div><span>Farklı bağlamdaki iki zaman ipucunu fiil biçimleriyle eşleştirdin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Bağımsız transfer temiz tamamlandı.';
+      return;
+    }
+    if (state.stage === 'school-frequency-ready') {
+      showModel('<div class="school-notice-preview"><strong>WEEKLY STUDY BOARD</strong><div class="notice-scan-lines turn-routine-lines"><span>MON · WED · FRI <b>science club</b></span><span>COUNT DAYS <b>then choose a frequency marker</b></span></div></div><span>“How often” sorusu bir eylemin ne sıklıkta olduğunu sorar. Takvimdeki işaretli günleri say; three times a week = haftada üç kez.</span>');
+      prompt.textContent = 'Örneği incele ve haftalık takvimdeki etkinlik günlerini say.';
+      addAction('Inspect the study week', 'inspect-weekly-study-board');
+      return;
+    }
+    if (state.stage === 'school-frequency-guided-ready') {
+      showModel('<div class="school-notice-preview"><strong>SCIENCE CLUB · STUDY WEEK</strong><div class="notice-scan-lines turn-routine-lines"><span>MONDAY <b>science notes</b></span><span>WEDNESDAY + FRIDAY <b>same club routine</b></span></div></div><span>Tahtadaki üç dolu günü tek tek say: Monday, Wednesday, Friday. Üç gün, haftada üç kez demektir.</span>');
+      prompt.textContent = 'Takvim tahtasında Monday gününü işaretle.';
+      addAction('Mark Monday', 'count-guided-monday-study'); return;
+    }
+    if (state.stage === 'school-frequency-guided-mon') {
+      showModel('<span>Monday sayıldı. Çarşamba kartındaki aynı kulüp işaretini bul; boş günleri sayma.</span>');
+      prompt.textContent = 'İkinci işaretli günü takvimde bul.';
+      addAction('Mark Wednesday', 'count-guided-wednesday-study'); addAction('Count an empty day', 'count-unmarked-guided-day'); return;
+    }
+    if (state.stage === 'school-frequency-guided-wed') {
+      showModel('<span>İki gün bulundu. Son işaretli gün Friday; üç işaret tamamlanınca sıklık belirtecini seç.</span>');
+      prompt.textContent = 'Üçüncü işaretli günü bul.';
+      addAction('Mark Friday', 'count-guided-friday-study'); addAction('Count an empty day', 'count-unmarked-guided-day'); return;
+    }
+    if (state.stage === 'school-frequency-guided-fri') {
+      showModel('<span>Monday + Wednesday + Friday = 3 gün. Haftalık tekrar için “three times a week” belirtecini seç.</span>');
+      prompt.textContent = 'Üç çalışma gününü sıklık belirtecine dönüştür.';
+      addAction('Three times a week', 'place-three-times-a-week-marker'); addAction('Once a week', 'place-once-a-week-marker'); return;
+    }
+    if (state.stage === 'school-frequency-guided-marker') {
+      showModel('<span>Bir eylemin sıklığını sorarken “How often” ile başlarız. “Where” yer sorusudur.</span>');
+      prompt.textContent = 'Sıklığı soran soru kartını kur.';
+      addAction('How often does the club meet?', 'build-guided-how-often-question'); addAction('Where does the club meet?', 'build-guided-where-question'); return;
+    }
+    if (state.stage === 'school-frequency-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>QUESTION · ANSWER</strong><div class="notice-scan-lines turn-routine-lines"><span>HOW OFTEN? <b>Three times a week.</b></span><span>MON · WED · FRI <b>3 club days</b></span></div></div><span>Takvimdeki üç gerçek günü sayıp soruyu cevapla eşleştirdin. Şimdi farklı bir kulüp ve farklı günlerle aynı yöntemi bağımsız uygula.</span>');
+      prompt.textContent = 'Rehberli örnek tamamlandı.'; addAction('Plan a new club week', 'start-new-weekly-routine'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · ART CLUB</strong><div class="notice-scan-lines turn-routine-lines"><span>TUESDAY <b>paint demo</b></span><span>THURSDAY <b>studio practice</b></span></div></div><span>Önceki gün sayısı ve cevap gizli. Yeni kulüp takvimindeki etkin günleri kendin say, sonra sıklık sorusu kur.</span>');
+      prompt.textContent = 'Yeni takvimde Tuesday gününü say.'; addAction('Mark Tuesday', 'count-transfer-tuesday-club'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-tue') {
+      prompt.textContent = 'İkinci etkinlik günü Thursday. Takvimdeki doğru günü say.';
+      addAction('Mark Thursday', 'count-transfer-thursday-club'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-thu') {
+      showModel('<span>Tuesday sayıldı. Yeni takvimdeki ikinci kulüp günü Thursday; boş günleri ekleme.</span>');
+      prompt.textContent = 'İkinci işaretli günü takvimde bul.';
+      addAction('Mark Thursday', 'count-transfer-thursday-club'); addAction('Count an empty day', 'count-unmarked-transfer-day'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-marker') {
+      showModel('<span>Tuesday + Thursday = 2 farklı etkinlik günü. Haftalık karşılığı “twice a week”tir.</span>');
+      prompt.textContent = 'İki etkinlik gününü haftalık sıklık belirtecine dönüştür.';
+      addAction('Twice a week', 'place-twice-a-week-marker'); addAction('Every day', 'place-every-day-marker'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-question') {
+      prompt.textContent = 'Sıklığı soran soru kökünü seç; yer sorusunu değil.';
+      addAction('How often does art club meet?', 'build-transfer-how-often-question'); addAction('Where does art club meet?', 'build-transfer-where-question'); return;
+    }
+    if (state.stage === 'school-frequency-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>INDEPENDENT TRANSFER</strong><div class="notice-scan-lines turn-routine-lines"><span>HOW OFTEN? <b>Twice a week.</b></span><span>TUE + THU <b>2 art club days</b></span></div></div><span>Yeni bağlamda iki etkinlik gününü sayıp cevapla eşleştirdin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Bağımsız haftalık plan temiz tamamlandı.'; addAction('Sort classroom lost property', 'start-classroom-lost-property'); return;
+    }
+    if (state.stage === 'school-ownership-ready') {
+      showModel('<div class="school-notice-preview"><strong>FICTIONAL LOST PROPERTY · CLASSROOM</strong><div class="notice-scan-lines turn-routine-lines"><span>NAME TAG <b>Maya · star badge</b></span><span>ITEM <b>notebook · star mark</b></span></div></div><span>Eşya üzerindeki işaret ve sahibinin rozetini karşılaştır. Eşya sahibini bulduktan sonra İngilizcede “her notebook” gibi bir iyelik sözcüğü kullan.</span>');
+      prompt.textContent = 'Tezgâhtaki örneği incele.'; addAction('Inspect the lost-property workbench', 'inspect-ownership-workbench'); return;
+    }
+    if (state.stage === 'school-ownership-guided-item') {
+      prompt.textContent = 'Yıldız işaretli eşyayı bul ve teslim etmek için kaldır.';
+      addAction('Pick up the star-marked notebook', 'pick-guided-notebook'); return;
+    }
+    if (state.stage === 'school-ownership-guided-owner') {
+      showModel('<span>Defterdeki yıldız, kurgusal Maya’nın yıldız rozetine uyuyor. Benzer görünen sahibin adını değil, ortak kanıtı kullan.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu: Defterdeki yıldız, Maya’nın yıldız rozetiyle eşleşiyor.' : 'Defteri işaretiyle eşleşen sahibine teslim et.';
+      addAction('Deliver it to Maya', 'deliver-notebook-to-maya'); addAction('Deliver it to Leo', 'deliver-notebook-to-leo'); return;
+    }
+    if (state.stage === 'school-ownership-guided-possessive') {
+      prompt.textContent = state.listeningMistakes ? 'Maya için her notebook kullanılır; “his” erkek sahip içindir.' : 'Maya için doğru iyelik sözcüğünü seç: her / his?';
+      addAction('her notebook', 'match-her-notebook'); addAction('his notebook', 'match-his-notebook'); return;
+    }
+    if (state.stage === 'school-ownership-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>OWNER FOUND</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>notebook</b></span><span>OWNER + POSSESSIVE <b>Maya · her notebook</b></span></div></div><span>Önce eşya üzerindeki kanıtı sahibin işaretiyle eşleştirdin, sonra iyelik sözcüğünü seçtin. Şimdi iki yeni eşyayı farklı kurgusal sahiplerle teslim et.</span>');
+      prompt.textContent = 'Rehberli örnek tamamlandı.'; addAction('Sort a new lost-property set', 'start-new-lost-property-set'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW FICTIONAL LOST-PROPERTY SET</strong><div class="notice-scan-lines turn-routine-lines"><span>ART CASE <b>Nora · sun badge</b></span><span>LUNCH CARD <b>Leo · 12 badge</b></span></div></div><span>Örnek eşyanın cevabı gizli. Yeni iki eşyayı rozet kanıtına göre teslim et ve sahibine uyan iyelik sözcüğünü seç.</span>');
+      prompt.textContent = 'Yeni eşyaları ve rozet ipuçlarını incele.'; addAction('Inspect the new lost-property set', 'inspect-new-lost-property'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-case-owner') {
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu: Güneş rozeti Nora’nın kartındaki güneşle eşleşiyor.' : 'Güneş rozeti ipucuyla eşleşen sahibi seç.';
+      addAction('Deliver the art case to Nora', 'deliver-art-case-to-nora'); addAction('Deliver the art case to Leo', 'deliver-art-case-to-leo'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-case-possessive') {
+      prompt.textContent = state.listeningMistakes ? 'Nora için her art case kullanılır; “his” başka bir sahip içindir.' : 'Nora için doğru iyelik sözcüğü hangisi?';
+      addAction('her art case', 'match-her-art-case'); addAction('his art case', 'match-his-art-case'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-card-owner') {
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu: 12 rozeti Leo’nun ad kartıyla eşleşiyor.' : '12 rozeti ipucuyla eşleşen sahibi seç.';
+      addAction('Deliver the lunch card to Leo', 'deliver-lunch-card-to-leo'); addAction('Deliver the lunch card to Nora', 'deliver-lunch-card-to-nora'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-card-possessive') {
+      prompt.textContent = state.listeningMistakes ? 'Leo için his lunch card kullanılır; “her” başka bir sahip içindir.' : 'Leo için doğru iyelik sözcüğü hangisi?';
+      addAction('his lunch card', 'match-his-lunch-card'); addAction('her lunch card', 'match-her-lunch-card'); return;
+    }
+    if (state.stage === 'school-ownership-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW OWNERS · FOUND</strong><div class="notice-scan-lines turn-routine-lines"><span>NORA <b>her art case</b></span><span>LEO <b>his lunch card</b></span></div></div><span>İki yeni eşyayı rozet ipuçlarıyla kurgusal sahiplerine teslim ettin ve “her / his” sözcüklerini yeni eşyalara uyguladın.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Bağımsız eşya teslimi temiz tamamlandı.'; addAction('Move adverb tiles on a sentence rail', 'start-routine-sentence-rail'); return;
+    }
+    if (state.stage === 'school-adverb-ready') {
+      showModel('<div class="school-notice-preview"><strong>ROUTINE SENTENCE RAIL</strong><div class="notice-scan-lines turn-routine-lines"><span>ORDER CLUE <b>“First” opens the sequence.</b></span><span>ROUTINE VERB <b>I pack my bag.</b></span></div></div><span>“First” tells which routine action comes before the next one. Put it at the start of the sentence, then use the simple verb “pack” for a routine.</span>');
+      prompt.textContent = 'Inspect the sentence rail before moving the adverb tile.'; addAction('Inspect the model sentence rail', 'inspect-firstly-model-rail'); return;
+    }
+    if (state.stage === 'school-adverb-guided-order') {
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu: “First” opens the routine step, before “I pack my bag.”' : 'Move “First” to the place that makes the routine order clear.';
+      addAction('FIRST · I pack my bag.', 'place-first-at-sentence-start'); addAction('I pack my bag · FIRST', 'place-first-after-object'); return;
+    }
+    if (state.stage === 'school-adverb-guided-verb') {
+      showModel('<span>“First” comes before the subject. A routine uses the base verb after “I”.</span>');
+      prompt.textContent = state.listeningMistakes ? 'For “I”, use “pack”, not “packing”, in this simple routine.' : 'Complete the routine sentence with the matching verb form.';
+      addAction('I pack my bag.', 'choose-pack-routine-verb'); addAction('I packing my bag.', 'choose-packing-routine-verb'); return;
+    }
+    if (state.stage === 'school-adverb-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>GUIDED SENTENCE</strong><div class="notice-scan-lines turn-routine-lines"><span>ORDER <b>First</b></span><span>ROUTINE <b>I pack my bag.</b></span></div></div><span>“First” marks the opening action and the simple verb completes the routine. Move a different adverb in a new context without the example answer.</span>');
+      prompt.textContent = 'Rehberli cümle tamamlandı.'; addAction('Repair a new routine rail', 'start-new-routine-rail'); return;
+    }
+    if (state.stage === 'school-adverb-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · BEFORE-SCHOOL PLAN</strong><div class="notice-scan-lines turn-routine-lines"><span>ROUTINE <b>I check the timetable.</b></span><span>ADVERB TILE <b>normally</b></span></div></div><span>Örnek cümle cevabı gizli. “Normally” düzenli yapılan eylemi anlatır. Yeni cümlede uygun yeri ve rutin fiil biçimini kendin seç.</span>');
+      prompt.textContent = 'Inspect the changed routine sentence.'; addAction('Inspect the new routine rail', 'inspect-timetable-routine-rail'); return;
+    }
+    if (state.stage === 'school-adverb-transfer-order') {
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme ipucu: “Normally” comes after the subject “I” and before “check”.' : 'Place “normally” where it fits in the new routine.';
+      addAction('I normally check the timetable.', 'place-normally-after-subject'); addAction('I check the timetable normally.', 'place-normally-after-object'); return;
+    }
+    if (state.stage === 'school-adverb-transfer-verb') {
+      prompt.textContent = state.listeningMistakes ? 'For “I”, use “check”, not “checking”, in this routine.' : 'Choose the verb form that completes the routine.';
+      addAction('I normally check the timetable.', 'choose-check-routine-verb'); addAction('I normally checking the timetable.', 'choose-checking-routine-verb'); return;
+    }
+    if (state.stage === 'school-adverb-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>INDEPENDENT ROUTINE</strong><div class="notice-scan-lines turn-routine-lines"><span>ADVERB <b>normally</b></span><span>NEW SENTENCE <b>I normally check the timetable.</b></span></div></div><span>Yeni cümlede “normally” ve simple present fiilini doğru yere yerleştirdin.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Bağımsız yeni cümle temiz tamamlandı.'; addAction('Match statement tags on the timeline', 'start-confirmation-tags'); return;
+    }
+    if (state.stage === 'school-tags-ready') {
+      showModel('<div class="school-notice-preview"><strong>CHECK THE TIME CLUE</strong><div class="notice-scan-lines turn-routine-lines"><span>EVERY DAY <b>habit · reads</b></span><span>RIGHT NOW <b>live action · is reading</b></span></div></div><span>A question tag repeats the statement helper: simple present uses do/does; present continuous uses is/are. Use the timeline first, then connect each statement to its tag.</span>');
+      prompt.textContent = 'Inspect the timeline clue and statement cards.'; addAction('Inspect the timeline board', 'inspect-habit-now-timeline'); return;
+    }
+    if (state.stage === 'school-tags-guided-habit') {
+      prompt.textContent = state.listeningMistakes ? '“Every day” shows a repeated habit. Move Maya’s statement to the habit track.' : 'Sort the statement using its “every day” time clue.';
+      addAction('Maya reads every day · HABIT', 'sort-habit-statement'); addAction('Maya reads every day · RIGHT NOW', 'sort-now-statement'); return;
+    }
+    if (state.stage === 'school-tags-guided-habit-tag') {
+      prompt.textContent = state.listeningMistakes ? 'The statement uses “reads” (does); the tag uses “doesn’t” and the matching subject.' : 'Attach the tag that repeats the helper used by “reads”.';
+      addAction('…doesn’t she?', 'attach-habit-tag'); addAction('…isn’t she?', 'attach-now-tag'); return;
+    }
+    if (state.stage === 'school-tags-guided-now') {
+      prompt.textContent = state.listeningMistakes ? '“Right now” and “is reading” show a live action. Move the statement to NOW.' : 'Sort the live action by its “right now” clue.';
+      addAction('Maya is reading now · RIGHT NOW', 'sort-now-statement'); addAction('Maya is reading now · HABIT', 'sort-habit-statement'); return;
+    }
+    if (state.stage === 'school-tags-guided-now-tag') {
+      prompt.textContent = state.listeningMistakes ? '“Is reading” uses “is”; keep that helper in the tag.' : 'Attach the tag that repeats the helper “is”.';
+      addAction('…isn’t she?', 'attach-now-tag'); addAction('…doesn’t she?', 'attach-habit-tag'); return;
+    }
+    if (state.stage === 'school-tags-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>TIMELINE MATCHED</strong><div class="notice-scan-lines turn-routine-lines"><span>HABIT <b>Maya reads every day, doesn’t she?</b></span><span>NOW <b>Maya is reading now, isn’t she?</b></span></div></div><span>First identify habit versus live action; then match the question tag to the helper verb.</span>');
+      prompt.textContent = 'The two timeline clues and tags now agree.'; addAction('Try a new club and class scene', 'start-new-confirmation-scene'); return;
+    }
+    if (state.stage === 'school-tags-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · CLUB + CLASS</strong><div class="notice-scan-lines turn-routine-lines"><span>CLUB SCHEDULE <b>Leo practises every Tuesday.</b></span><span>CLASSROOM <b>Leo is drawing right now.</b></span></div></div><span>The guided names and sentences are gone. Use the schedule and live scene to identify each time meaning and matching tag.</span>');
+      prompt.textContent = 'Inspect the new schedule and current classroom scene.'; addAction('Inspect new scene', 'inspect-new-confirmation-scene'); return;
+    }
+    if (state.stage === 'school-tags-transfer-habit') {
+      prompt.textContent = state.listeningMistakes ? '“Every Tuesday” is a repeating club habit, not an action happening now.' : 'Place the club sentence on the track supported by “every Tuesday”.';
+      addAction('Leo practises Tuesdays · HABIT', 'sort-club-habit-statement'); addAction('Leo practises Tuesdays · RIGHT NOW', 'sort-class-now-statement'); return;
+    }
+    if (state.stage === 'school-tags-transfer-habit-tag') {
+      prompt.textContent = state.listeningMistakes ? '“Practises” uses does; match that helper and Leo’s subject.' : 'Attach the tag that matches “practises”.';
+      addAction('…doesn’t he?', 'attach-club-habit-tag'); addAction('…isn’t he?', 'attach-class-now-tag'); return;
+    }
+    if (state.stage === 'school-tags-transfer-now') {
+      prompt.textContent = state.listeningMistakes ? '“Right now” and “is drawing” identify the classroom live action.' : 'Sort the sentence that is happening in class now.';
+      addAction('Leo is drawing · RIGHT NOW', 'sort-class-now-statement'); addAction('Leo is drawing · HABIT', 'sort-club-habit-statement'); return;
+    }
+    if (state.stage === 'school-tags-transfer-now-tag') {
+      prompt.textContent = state.listeningMistakes ? '“Is drawing” uses is; match that helper in the tag.' : 'Attach the tag that matches “is drawing”.';
+      addAction('…isn’t he?', 'attach-class-now-tag'); addAction('…doesn’t he?', 'attach-club-habit-tag'); return;
+    }
+    if (state.stage === 'school-tags-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT TRANSFER</strong><div class="notice-scan-lines turn-routine-lines"><span>CLUB · HABIT <b>Leo practises Tuesdays, doesn’t he?</b></span><span>CLASS · NOW <b>Leo is drawing, isn’t he?</b></span></div></div><span>Two new scenes used their time clues and verb helpers to support each tag.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Independent tags matched the new context.'; addAction('Count book bundles and build the shelf label', 'start-resource-shelf-inventory'); return;
+    }
+    if (state.stage === 'school-inventory-ready') {
+      showModel('<div class="school-notice-preview"><strong>RESOURCE SHELF · GROUP KEY</strong><div class="notice-scan-lines turn-routine-lines"><span>ONE LARGE BUNDLE <b>100 books</b></span><span>ONE SMALL PACK <b>10 books</b></span><span>ONE LOOSE BOOK <b>1 book</b></span></div></div><span>Count each size of group separately. For example, 2 hundreds, 3 tens and 6 single books make 200 + 30 + 6 = 236. Put each shelf count in place, then choose the label that keeps hundreds, tens and ones in order.</span>');
+      prompt.textContent = 'Inspect the grouped books before counting the shelf.'; addAction('Inspect grouped books', 'inspect-grouped-resource-shelf'); return;
+    }
+    if (state.stage === 'school-inventory-guided-hundreds') {
+      prompt.textContent = state.listeningMistakes ? 'There are two large bundles. Each bundle stands for 100 books.' : 'How many 100-book bundles are on this shelf?';
+      addAction('2 groups of 100', 'count-two-hundred-book-groups'); addAction('3 groups of 100', 'count-three-hundred-book-groups'); return;
+    }
+    if (state.stage === 'school-inventory-guided-tens') {
+      prompt.textContent = state.listeningMistakes ? 'Count only the small packs: there are three packs of 10.' : 'How many 10-book packs are shown?';
+      addAction('3 groups of 10', 'count-three-ten-book-groups'); addAction('2 groups of 10', 'count-two-ten-book-groups'); return;
+    }
+    if (state.stage === 'school-inventory-guided-ones') {
+      prompt.textContent = state.listeningMistakes ? 'The loose books are six single units; bundles were already counted.' : 'Count the loose books without recounting any bundle.';
+      addAction('6 single books', 'count-six-single-books'); addAction('4 single books', 'count-four-single-books'); return;
+    }
+    if (state.stage === 'school-inventory-guided-label') {
+      prompt.textContent = state.listeningMistakes ? 'Read the places from left to right: 2 hundreds, 3 tens, 6 ones.' : 'Build the shelf label from the three group counts.';
+      addAction('236 books', 'label-shelf-two-hundred-thirty-six'); addAction('263 books', 'label-shelf-two-hundred-sixty-three'); return;
+    }
+    if (state.stage === 'school-inventory-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>SHELF LABEL BUILT</strong><div class="notice-scan-lines turn-routine-lines"><span>HUNDREDS · TENS · ONES <b>2 · 3 · 6</b></span><span>TOTAL <b>200 + 30 + 6 = 236</b></span></div></div><span>The grouped amounts were counted once each and kept in place-value order. Try a different restock shelf without the worked example.</span>');
+      prompt.textContent = 'The inventory label matches the groups.'; addAction('Restock a new shelf', 'start-new-resource-restock'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW SHELF · RESTOCK REQUEST</strong><div class="notice-scan-lines turn-routine-lines"><span>LARGE BUNDLES <b>3 groups of 100</b></span><span>SMALL PACK <b>1 group of 10</b></span><span>LOOSE BOOKS <b>4 books</b></span></div></div><span>The model label is hidden. Count the changed groups, then make a label for this shelf.</span>');
+      prompt.textContent = 'Inspect the changed groups on the restock shelf.'; addAction('Inspect new restock', 'inspect-restock-book-groups'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-hundreds') {
+      prompt.textContent = state.listeningMistakes ? 'This shelf shows three large bundles of 100.' : 'Count the hundreds bundles on the new shelf.';
+      addAction('3 groups of 100', 'count-three-hundred-restock-groups'); addAction('2 groups of 100', 'count-two-hundred-restock-groups'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-tens') {
+      prompt.textContent = state.listeningMistakes ? 'There is one small pack of 10.' : 'How many 10-book packs are on this shelf?';
+      addAction('1 group of 10', 'count-one-ten-restock-group'); addAction('2 groups of 10', 'count-two-ten-restock-groups'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-ones') {
+      prompt.textContent = state.listeningMistakes ? 'Count the four loose books; do not count the 100 or 10 bundles again.' : 'Count only the loose books.';
+      addAction('4 single books', 'count-four-single-restock-books'); addAction('5 single books', 'count-five-single-restock-books'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-label') {
+      prompt.textContent = state.listeningMistakes ? 'Three hundreds, one ten and four ones make 314, not 341.' : 'Choose the label that preserves the hundreds, tens and ones places.';
+      addAction('314 books', 'label-restock-three-hundred-fourteen'); addAction('341 books', 'label-restock-three-hundred-forty-one'); return;
+    }
+    if (state.stage === 'school-inventory-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>RESTOCK LABEL</strong><div class="notice-scan-lines turn-routine-lines"><span>GROUPS <b>3 hundreds · 1 ten · 4 ones</b></span><span>NEW TOTAL <b>300 + 10 + 4 = 314 books</b></span></div></div><span>You counted a new grouping and built its label in place-value order.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'The new shelf label matches the restock groups.'; return;
+    }
+
+    if (state.stage === 'school-quiet-ready') {
+      showModel('<div class="school-notice-preview"><strong>TEACHER IS SPEAKING</strong><div class="notice-scan-lines turn-routine-lines"><span>CLASS CARD <b>“Listen carefully and follow the steps.”</b></span><span>SCENE <b>Teacher gives a demonstration</b></span></div></div><span>Scan the instruction for the action phrase. Then place the matching action icon in the classroom scene so the learner can follow the demonstration.</span>');
+      prompt.textContent = 'Read the classroom card before choosing an action.'; addAction('Inspect the instruction card', 'inspect-teacher-instruction-card'); return;
+    }
+    if (state.stage === 'school-quiet-guided-read') {
+      prompt.textContent = state.listeningMistakes ? 'The instruction says “listen carefully”; it does not say to talk while the teacher speaks.' : 'Which action phrase tells students what to do while the teacher explains?';
+      addAction('Listen carefully', 'find-quiet-listening-action'); addAction('Talk during instruction', 'find-talk-during-instruction-action'); return;
+    }
+    if (state.stage === 'school-quiet-guided-place') {
+      prompt.textContent = state.listeningMistakes ? 'Place the listening icon by the demonstration scene so the next steps can be heard.' : 'Put the action icon where it helps the class follow the demonstration.';
+      addAction('Place “listen” by the demonstration', 'place-listen-icon-at-learning-scene'); addAction('Place “talk” by the demonstration', 'place-talk-icon-at-learning-scene'); return;
+    }
+    if (state.stage === 'school-quiet-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>SCENE UPDATED</strong><div class="notice-scan-lines turn-routine-lines"><span>INSTRUCTION <b>Listen carefully</b></span><span>CLASS ACTION <b>Follow the demonstration</b></span></div></div><span>The action phrase matched the teacher’s instruction, so the class can hear and follow each step.</span>');
+      prompt.textContent = 'Now use a different instruction in a new classroom scene.'; addAction('Open the new class scene', 'start-new-class-instruction-scene'); return;
+    }
+    if (state.stage === 'school-quiet-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCENE · CLASS DISCUSSION</strong><div class="notice-scan-lines turn-routine-lines"><span>INSTRUCTION <b>Raise your hand and wait.</b></span><span>SCENE <b>Another student is answering</b></span></div></div><span>Find the action in this new instruction, then place its icon in the scene. The earlier answer is not shown.</span>');
+      prompt.textContent = 'Inspect the new class instruction.'; addAction('Inspect the class card', 'inspect-new-class-instruction'); return;
+    }
+    if (state.stage === 'school-quiet-transfer-read') {
+      prompt.textContent = state.listeningMistakes ? 'The card says to raise a hand and wait for a turn; it does not say to call out.' : 'Scan the card: what should a student do before speaking?';
+      addAction('Wait for a turn', 'find-wait-for-turn-action'); addAction('Call out', 'find-call-out-action'); return;
+    }
+    if (state.stage === 'school-quiet-transfer-place') {
+      prompt.textContent = state.listeningMistakes ? 'Place the waiting icon beside the student listening to a classmate.' : 'Show the action in the new scene.';
+      addAction('Place “wait” by the listening student', 'place-wait-icon-at-new-scene'); addAction('Place “call out” by the listening student', 'place-call-out-icon-at-new-scene'); return;
+    }
+    if (state.stage === 'school-quiet-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCENE COMPLETE</strong><div class="notice-scan-lines turn-routine-lines"><span>INSTRUCTION <b>Raise your hand and wait</b></span><span>SCENE ACTION <b>Wait for a turn</b></span></div></div><span>You found an action phrase in a different instruction and applied it to a new class scene.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'The action matches the new instruction.'; return;
+    }
+
+    if (state.stage === 'school-schedule-ready') {
+      showModel('<div class="school-notice-preview"><strong>NATIONAL DAY · TWO NOTICES</strong><div class="notice-scan-lines turn-routine-lines"><span>FLAG TEAM <b>Set up flags · 08:00–08:30</b></span><span>ASSEMBLY <b>Rehearsal after setup · assembly starts at 09:00</b></span></div></div><span>Both activities need the hall. Inspect the 3D day board, then place each event so they do not overlap.</span>');
+      prompt.textContent = 'Start by inspecting both event notices on the classroom board.'; return;
+    }
+    if (state.stage === 'school-schedule-guided-read') {
+      showModel('<div class="school-notice-preview"><strong>READ THE EVENT CLUES</strong><div class="notice-scan-lines turn-routine-lines"><span>NOTICE 1 <b>Flag setup takes 30 minutes · 08:00–08:30</b></span><span>NOTICE 2 <b>Rehearsal happens after setup and before 09:00 assembly</b></span></div></div><span>Choose the event that the first notice fixes in time. The rehearsal card is movable; placing it too early will overlap the setup.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The 08:00–08:30 notice fixes flag setup first. Select that event token.' : 'Which event has a fixed 08:00–08:30 time range? Select its token on the 3D board.'; return;
+    }
+    if (state.stage === 'school-schedule-guided-setup') {
+      showModel('<div class="school-notice-preview"><strong>PLACE THE FIRST EVENT</strong><div class="notice-scan-lines turn-routine-lines"><span>FLAG SETUP <b>08:00–08:30 · fixed by notice</b></span><span>ASSEMBLY <b>Starts at 09:00</b></span></div></div><span>The setup token belongs in the time range printed on its notice. Watch how the timeline reserves that half-hour.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The notice gives the setup range directly: 08:00–08:30.' : 'Place the flag setup token into the time range on the notice.'; return;
+    }
+    if (state.stage === 'school-schedule-guided-rehearsal') {
+      showModel('<div class="school-notice-preview"><strong>REPAIR THE OVERLAP</strong><div class="notice-scan-lines turn-routine-lines"><span>FLAG SETUP <b>08:00–08:30 · placed</b></span><span>REHEARSAL <b>After setup · before assembly at 09:00</b></span></div></div><span>The 08:00–08:30 slot is occupied by setup. Move rehearsal to the next half-hour so it follows setup and ends before assembly.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The overlap is still visible: setup is already in the first slot. Try 08:30–09:00.' : 'Move rehearsal to the first free slot after setup.'; return;
+    }
+    if (state.stage === 'school-schedule-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>HALL SCHEDULE · OVERLAP CLEARED</strong><div class="notice-scan-lines turn-routine-lines"><span>FLAG SETUP <b>08:00–08:30</b></span><span>REHEARSAL <b>08:30–09:00</b></span><span>ASSEMBLY <b>09:00 · starts after both</b></span></div></div><span>The timeline now fits both events. You used the “after setup” and “before 09:00” clues to clear the conflict.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You repaired the guided schedule; it does not count as independent mastery.' : 'Guided schedule repaired. Now apply the same reasoning at a new school venue.';
+      addAction('Open the visitor-day challenge', 'start-new-visitor-schedule'); return;
+    }
+    if (state.stage === 'school-schedule-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW SCHOOL · VISITOR DAY</strong><div class="notice-scan-lines turn-routine-lines"><span>WELCOME DESK <b>Prepare visitor cards before arrival</b></span><span>VISITOR GROUP <b>Arrives at 10:30 · briefing starts then</b></span></div></div><span>The old schedule is gone. Read the new notices and move welcome-card preparation into a slot that finishes before the group arrives.</span>');
+      prompt.textContent = 'Inspect the new visitor-day notices on the 3D board.'; return;
+    }
+    if (state.stage === 'school-schedule-transfer-read') {
+      showModel('<div class="school-notice-preview"><strong>PLACE THE NEW EVENT</strong><div class="notice-scan-lines turn-routine-lines"><span>WELCOME CARDS <b>Must be ready before 10:30</b></span><span>VISITOR GROUP <b>Arrival · 10:30–11:00</b></span></div></div><span>Choose the half-hour that ends at the arrival boundary. The same time slot as the visitor group would keep the desk unprepared.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The welcome desk needs to be ready before the 10:30 arrival.' : 'Place welcome-card preparation before the group arrives.'; return;
+    }
+    if (state.stage === 'school-schedule-transfer-justify') {
+      prompt.textContent = state.listeningMistakes ? 'Use the notice’s arrival time, 10:30, to explain why preparation belongs in the earlier slot.' : 'Which notice detail proves the welcome cards must be ready by the end of 10:00–10:30?'; return;
+    }
+    if (state.stage === 'school-schedule-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR DAY · SCHEDULE READY</strong><div class="notice-scan-lines turn-routine-lines"><span>WELCOME CARDS <b>10:00–10:30</b></span><span>VISITORS <b>Arrive at 10:30</b></span></div></div><span>You used a new venue and new times, placed the preparation before arrival, and cited the time clue.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You used a repair hint; this is not independent mastery evidence.' : 'Independent schedule transfer complete.'; return;
+    }
+
+    if (state.stage === 'school-notice-ready') {
+      showModel('<div class="school-notice-preview"><strong>SCHOOL OPEN DAY · INCOMPLETE NOTICE</strong><div class="notice-scan-lines turn-routine-lines"><span>EVENT <b>Welcome visitors</b></span><span>PLACE <b>?</b></span><span>TIME <b>10:00</b></span></div></div><span>A visitor notice is missing one important field. Inspect the board, then choose a question word that asks for the missing kind of information.</span>');
+      prompt.textContent = 'Inspect the open-day notice on the 3D classroom board.'; return;
+    }
+    if (state.stage === 'school-notice-guided-read') {
+      prompt.textContent = state.listeningMistakes ? 'The notice has no place yet. Ask WHERE for a place; WHAT asks for an item.' : 'The notice needs a place. Which question word asks where visitors should go?'; return;
+    }
+    if (state.stage === 'school-notice-guided-question') {
+      showModel('<div class="school-notice-preview"><strong>QUESTION · WHERE?</strong><div class="notice-scan-lines turn-routine-lines"><span>MAP <b>School area names</b></span><span>HALL BOARD <b>Event times</b></span></div></div><span>A place question needs a place source. Use the campus map to find the missing location.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The hall board gives a time, not a place. Check the campus map.' : 'Take the place question to the source that can answer it.'; return;
+    }
+    if (state.stage === 'school-notice-guided-evidence') {
+      prompt.textContent = state.listeningMistakes ? 'The campus map says SCHOOL GARDEN. Put that place in the PLACE field.' : 'Use the map answer to complete the missing place on the notice.'; return;
+    }
+    if (state.stage === 'school-notice-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>OPEN DAY · ROUTE READY</strong><div class="notice-scan-lines turn-routine-lines"><span>WHERE? <b>Campus map</b></span><span>PLACE <b>School garden</b></span><span>VISITOR ROUTE <b>Open</b></span></div></div><span>You asked for a place, checked a source that gives places, and used its answer to repair the notice.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You used a repair hint; this guided attempt is not independent mastery.' : 'Now repair a different event notice with a different missing field.';
+      addAction('Try the new event notice', 'start-new-event-notice-transfer'); return;
+    }
+    if (state.stage === 'school-notice-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW EVENT · ASSEMBLY PREPARATION</strong><div class="notice-scan-lines turn-routine-lines"><span>EVENT <b>Prepare the assembly table</b></span><span>BRING <b>?</b></span><span>PLACE <b>Hall</b></span></div></div><span>The open-day notice is gone. Inspect the new event and discover which kind of detail is missing.</span>');
+      prompt.textContent = 'Inspect the new assembly notice without a question-word hint.'; return;
+    }
+    if (state.stage === 'school-notice-transfer-read') {
+      prompt.textContent = state.listeningMistakes ? 'The assembly notice needs an item to bring. Choose the question word that asks for an item.' : 'Which question word asks what item the helpers should bring?'; return;
+    }
+    if (state.stage === 'school-notice-transfer-question') {
+      showModel('<div class="school-notice-preview"><strong>QUESTION · WHAT?</strong><div class="notice-scan-lines turn-routine-lines"><span>SUPPLY SHELF <b>Assembly materials</b></span><span>CAMPUS MAP <b>School places</b></span></div></div><span>An item question needs a supply source. Find the assembly material on the shelf.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The campus map gives places, not items. Check the supply shelf.' : 'Use the source that can name the missing item.'; return;
+    }
+    if (state.stage === 'school-notice-transfer-evidence') {
+      prompt.textContent = state.listeningMistakes ? 'The supply shelf lists the BLUE CLASS BANNER. Put that item in the BRING field.' : 'Use the shelf evidence to complete the new notice.'; return;
+    }
+    if (state.stage === 'school-notice-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>ASSEMBLY · MATERIALS READY</strong><div class="notice-scan-lines turn-routine-lines"><span>WHAT? <b>Supply shelf</b></span><span>BRING <b>Blue class banner</b></span><span>NOTICE <b>Complete</b></span></div></div><span>You found a different missing field, used a fitting source and completed the new event notice.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You repaired an error; this transfer is not independent mastery evidence.' : 'Independent notice-repair transfer complete.'; return;
+    }
+    if (state.stage === 'school-game-design-ready') {
+      showModel('<div class="school-notice-preview"><strong>MAKE A CLASS MINI-GAME</strong><div class="notice-scan-lines turn-routine-lines"><span>1ST <b>Review notes</b></span><span>2ND <b>Pair check</b></span><span>3RD <b>Share work</b></span></div></div><span>A game needs a clear goal, an order and a rule another player can follow. Inspect the model game on the classroom board.</span>');
+      prompt.textContent = 'Inspect the playable class mini-game model.'; return;
+    }
+    if (state.stage === 'school-game-design-guided-read') { prompt.textContent = state.listeningMistakes ? 'Start with the quiet preparation step: review the notes before asking a partner to check them.' : 'Which station should a student visit first to prepare for the pair check?'; return; }
+    if (state.stage === 'school-game-design-guided-second') { prompt.textContent = state.listeningMistakes ? 'The notes are reviewed. The partner check comes before sharing the finished work.' : 'After reviewing notes, which station comes second?'; return; }
+    if (state.stage === 'school-game-design-guided-third') { prompt.textContent = state.listeningMistakes ? 'The pair check is finished. Sharing the work is the last station.' : 'Which classroom activity finishes this three-station game?'; return; }
+    if (state.stage === 'school-game-design-guided-rule') { showModel('<div class="school-notice-preview"><strong>PLAYER RULE</strong><div class="notice-scan-lines turn-routine-lines"><span>1ST → 2ND → 3RD <b>Follow the station markers in order</b></span><span>GAME GOAL <b>Complete all three classroom actions</b></span></div></div><span>A useful rule tells the next player what to do and how the numbered stations fit together.</span>'); prompt.textContent = state.listeningMistakes ? 'A player needs one order they can follow. Add a rule that matches the 1st, 2nd and 3rd stations.' : 'Choose a short rule that explains how another player should move through your game.'; return; }
+    if (state.stage === 'school-game-design-guided-test') { prompt.textContent = state.listeningMistakes ? 'The rule is set. Move the token through 1st, 2nd and 3rd to check the game.' : 'Play the model once: follow the rule with the token and see whether the route works.'; return; }
+    if (state.stage === 'school-game-design-guided-complete') { showModel('<div class="school-notice-preview"><strong>MODEL GAME · PLAYABLE</strong><div class="notice-scan-lines turn-routine-lines"><span>1ST <b>Review notes</b></span><span>2ND <b>Pair check</b></span><span>3RD <b>Share work</b></span><span>TEST <b>Token follows the rule</b></span></div></div><span>You arranged the stations, wrote a player rule and tested it before sharing the game.</span>'); prompt.textContent = state.listeningMistakes ? 'The model is complete. A repaired route does not count as independent design evidence.' : 'Now design a different learning game with the model hidden.'; addAction('Design a new classroom mini-game', 'design-new-classroom-mini-game'); return; }
+    if (state.stage === 'school-game-design-transfer-ready') { showModel('<div class="school-notice-preview"><strong>NEW GAME · STUDY GROUP</strong><div class="notice-scan-lines turn-routine-lines"><span>ACTIVITY <b>Plan together</b></span><span>ACTIVITY <b>Read the source card</b></span><span>ACTIVITY <b>Share feedback</b></span></div></div><span>The model is hidden. Arrange a new set of learning activities, make a rule for a new player and test your own game.</span>'); prompt.textContent = 'Inspect the new activity-card set.'; return; }
+    if (state.stage === 'school-game-design-transfer-read') { prompt.textContent = state.listeningMistakes ? 'Begin with planning together so the group knows what it is going to read.' : 'Which activity should happen first in this study-group game?'; return; }
+    if (state.stage === 'school-game-design-transfer-second') { prompt.textContent = state.listeningMistakes ? 'After planning, the group reads the source card before sharing feedback.' : 'What should the group do after planning together?'; return; }
+    if (state.stage === 'school-game-design-transfer-third') { prompt.textContent = state.listeningMistakes ? 'The group has read the source card. Sharing feedback finishes the game.' : 'Which station belongs third in the new game?'; return; }
+    if (state.stage === 'school-game-design-transfer-rule') { prompt.textContent = state.listeningMistakes ? 'Write a rule that tells a new player to follow your 1st, 2nd and 3rd stations.' : 'Add a clear rule so a new player can understand the order you designed.'; return; }
+    if (state.stage === 'school-game-design-transfer-test') { prompt.textContent = state.listeningMistakes ? 'Test the token route now. If it follows your rule, the game is ready to share.' : 'Playtest the new game by moving the token through its stations in order.'; return; }
+    if (state.stage === 'school-game-design-transfer-complete') { showModel('<div class="school-notice-preview"><strong>STUDY-GROUP GAME · TESTED</strong><div class="notice-scan-lines turn-routine-lines"><span>1ST <b>Plan together</b></span><span>2ND <b>Read source card</b></span><span>3RD <b>Share feedback</b></span><span>TEST <b>Rule and route match</b></span></div></div><span>You created and tested a different classroom mini-game for another player.</span>'); prompt.textContent = state.listeningMistakes ? 'You repaired the game; this is not clean independent mastery evidence.' : 'Independent game-design transfer complete.'; return; }
+    if (state.stage === 'school-courier-guided-request') { showModel('<div class="school-notice-preview"><strong>LISTEN FOR THREE CLUES</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>What is needed?</b></span><span>NUMBER <b>How many?</b></span><span>DESTINATION <b>Which table?</b></span></div></div><span>Listen to the classroom request. Use the words and quantity to choose a real supply crate.</span>'); prompt.textContent = 'Play the classroom request, then find the matching crate on a student desk.'; addAction('Play classroom request', 'listen-to-classroom-supply-request'); return; }
+    if (state.stage === 'school-courier-guided-request-playing') { prompt.textContent = 'Listen for the item, the quantity and the destination.'; return; }
+    if (state.stage === 'school-courier-guided-pickup') { prompt.textContent = 'The request was for 236 books. Select the crate whose label matches the item and quantity.'; return; }
+    if (state.stage === 'school-courier-guided-deliver') { prompt.textContent = 'You have the requested books. Carry them to the reading table by the window.'; return; }
+    if (state.stage === 'school-courier-guided-complete') { showModel('<div class="school-notice-preview"><strong>REQUEST DELIVERED</strong><div class="notice-scan-lines turn-routine-lines"><span>236 <b>Books collected</b></span><span>BY THE WINDOW <b>Reading table</b></span></div></div><span>Listen, identify the supply and quantity, then match the named destination. Now try a new request in the art club.</span>'); prompt.textContent = state.listeningMistakes ? 'A repaired choice is practice; continue with a new request.' : 'The classroom request is complete. Apply the same listening strategy in a new setting.'; addAction('Try the art-club request', 'start-art-club-supply-delivery'); return; }
+    if (state.stage === 'school-courier-transfer-request') { showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · ART CLUB</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>Paper packs</b></span><span>NUMBER <b>Three hundred fourteen</b></span><span>DESTINATION <b>Art table</b></span></div></div><span>The request has changed. Listen without the guided example, then collect and deliver the correct supplies.</span>'); prompt.textContent = 'Listen to the art-club request. The room layout and supplies are different.'; addAction('Play art-club request', 'listen-to-art-club-supply-request'); return; }
+    if (state.stage === 'school-courier-transfer-request-playing') { prompt.textContent = 'Listen carefully; find the item, quantity and destination in this new request.'; return; }
+    if (state.stage === 'school-courier-transfer-pickup') { prompt.textContent = 'Find the paper crate marked 314 on the classroom desk.'; return; }
+    if (state.stage === 'school-courier-transfer-deliver') { prompt.textContent = 'Carry the paper packs to the art table, not the reading table.'; return; }
+    if (state.stage === 'school-courier-transfer-complete') { showModel('<div class="school-notice-preview"><strong>ART-CLUB REQUEST DELIVERED</strong><div class="notice-scan-lines turn-routine-lines"><span>314 <b>Paper packs</b></span><span>DESTINATION <b>Art table</b></span></div></div><span>You used the spoken request to select supplies and deliver them in a different classroom activity.</span>'); prompt.textContent = state.listeningMistakes ? 'You repaired a choice; this run is not clean independent evidence.' : 'Independent listening and delivery transfer complete.'; return; }
+
     showModel('<span class="lesson-model-icon">✨</span><span>Öğrenme adımı tamamlandı.</span>');
-    prompt.textContent = 'Bir sonraki seviye yeni bir okul bağlamında bağımsız uygulama yaptıracak.';
+    if (state.stage === 'school-study-ready') {
+      showModel('<div class="school-notice-preview"><strong>PEER STUDY DESK · RESET REQUEST</strong><div class="notice-scan-lines turn-routine-lines"><span>BOOKS <b>Cover the work area</b></span><span>PENCILS <b>Beside the chair, out of reach</b></span></div></div><span>A classmate needs a clear desk to finish a map note. Inspect the desk board and move the misplaced items before writing a reminder.</span>');
+      prompt.textContent = 'Inspect the peer study desk on the 3D classroom board.'; return;
+    }
+    if (state.stage === 'school-study-guided-read') {
+      showModel('<div class="school-notice-preview"><strong>FIRST · CLEAR THE WORK AREA</strong><div class="notice-scan-lines turn-routine-lines"><span>BOOKS <b>Need to move into the organiser zone</b></span><span>WORK AREA <b>Must stay open for the map note</b></span></div></div><span>Move the books away first. The open desk is needed for the next action.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Books still cover the work area. Use the back-left organiser zone.' : 'Where should the books go so the peer can use the desk?'; return;
+    }
+    if (state.stage === 'school-study-guided-books') {
+      prompt.textContent = state.listeningMistakes ? 'The books are cleared. Keep pencils in a reachable container, not on the chair.' : 'Now place the pencils where the peer can reach them while writing.'; return;
+    }
+    if (state.stage === 'school-study-guided-pencils') {
+      showModel('<div class="school-notice-preview"><strong>PEER · TWO STEP REMINDER</strong><div class="notice-scan-lines turn-routine-lines"><span>STEP 1 <b>Move books to the organiser zone</b></span><span>STEP 2 <b>Place pencils in the cup</b></span></div></div><span>The desk is ready. Keep the reminder in the same order as the actions you completed.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Check the order: clear books first, then put the pencils within reach.' : 'Choose the reminder that matches the desk reset.'; return;
+    }
+    if (state.stage === 'school-study-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>PEER DESK · READY</strong><div class="notice-scan-lines turn-routine-lines"><span>BOOKS <b>Organiser zone</b></span><span>PENCILS <b>Cup zone</b></span><span>REMINDER <b>Books first · pencils next</b></span></div></div><span>The ordered reminder matches the workspace changes.</span>');
+      prompt.textContent = state.listeningMistakes ? 'Guided reset complete; repaired actions do not count as independent mastery.' : 'Try a different desk and audience without hints.';
+      addAction('Open visitor map desk', 'start-visitor-map-desk-reset'); return;
+    }
+    if (state.stage === 'school-study-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR · SCHOOL MAP TASK</strong><div class="notice-scan-lines turn-routine-lines"><span>MAP <b>Must stay visible on the desk</b></span><span>SUPPLIES <b>Books and pencils cover its work zone</b></span></div></div><span>Prepare a different desk for a visitor. Keep the map visible, then clear the extra supplies and write a new reminder for the visitor.</span>');
+      prompt.textContent = 'Inspect the visitor-map workspace on the 3D board.'; return;
+    }
+    if (state.stage === 'school-study-transfer-read') {
+      prompt.textContent = state.listeningMistakes ? 'The map is needed now. Move it to the open work zone, not under the books.' : 'Where should the school map stay so the visitor can use it?'; return;
+    }
+    if (state.stage === 'school-study-transfer-map') {
+      prompt.textContent = state.listeningMistakes ? 'The map is visible. Clear the books and pencils from its work area.' : 'What should happen to the extra supplies before the visitor starts?'; return;
+    }
+    if (state.stage === 'school-study-transfer-supplies') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR · ORDERED REMINDER</strong><div class="notice-scan-lines turn-routine-lines"><span>STEP 1 <b>Keep the map on the open desk</b></span><span>STEP 2 <b>Move books and pencils away</b></span></div></div><span>Use the new audience and the visible map task. Do not reuse the peer note unchanged.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The visitor must see the map first; then clear supplies from around it.' : 'Choose a new reminder that fits this visitor task.'; return;
+    }
+    if (state.stage === 'school-study-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>VISITOR MAP · WORKSPACE READY</strong><div class="notice-scan-lines turn-routine-lines"><span>MAP <b>Visible on open desk</b></span><span>SUPPLIES <b>Cleared from work zone</b></span><span>NOTE <b>New audience · correct order</b></span></div></div><span>You reorganised a new workspace and created a reminder for a different audience.</span>');
+      prompt.textContent = state.listeningMistakes ? 'A repaired attempt earns no independent mastery.' : 'Independent study-desk transfer complete.'; return;
+    }    prompt.textContent = 'Bir sonraki seviye yeni bir okul bağlamında bağımsız uygulama yaptıracak.';
   }
 
   const originalOnUse = deskLamp.onUse;

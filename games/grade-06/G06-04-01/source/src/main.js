@@ -109,7 +109,6 @@ ctx.setLessonLocation = (location) => {
   visitorRoot.visible = inVisitorHall;
   ctx.colliders.splice(0, ctx.colliders.length, ...(inClassroom ? classroomColliders : inVisitorHall ? visitorColliders : homeColliders));
   if (inClassroom || inVisitorHall) {
-    ctx.setLamp('desk', false);
     controls.state.pos.set(0, 0, inClassroom ? 1.55 : 1.62);
     controls.lookAt(inClassroom ? new THREE.Vector3(0, 1.0, -0.20) : new THREE.Vector3(0, 1.18, -1.82));
   }
@@ -131,6 +130,19 @@ const academy = installAcademy({
 });
 if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
 academy.announceReady();
+
+// Keep the Game-Anything idle action faithful to its declared time input: it
+// advances only while a learner is in the live room, never on the ready screen.
+let idleElapsedMs = 0;
+ctx.onFrame((dt) => {
+  const live = ctx.game?.state?.started && !ctx.game.ui?.pauseOpen && !ctx.game.ui?.completeOpen;
+  if (!live) { idleElapsedMs = 0; return; }
+  idleElapsedMs += dt * 1000;
+  if (idleElapsedMs >= 10000) {
+    idleElapsedMs %= 10000;
+    academy.api.step('wait');
+  }
+});
 
 // camera start
 // Start on the clear floor in front of the desk, within reach of the first lesson object.

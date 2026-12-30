@@ -629,8 +629,11 @@ export function createGame(ctx) {
   };
 
   // contextual keys that the controls module does not own
+  function isTextEntryTarget(target) {
+    return target instanceof Element && !!target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+  }
   function onKeyDown(e) {
-    if (e.repeat) return;
+    if (e.repeat || isTextEntryTarget(e.target)) return;
     if (e.code === 'KeyM') { toggleMute(); return; }
     if (e.code === 'Escape' && state.started) {
       if (ui.completeOpen || ctx.lessonAnswerOpen) return;

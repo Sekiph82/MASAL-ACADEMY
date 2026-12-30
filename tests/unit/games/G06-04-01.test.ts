@@ -33,12 +33,12 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.errorToLevel.E_ENG_6_1_L4_3).toBe('G06-04-01-L012');
     expect(manifest.curriculumNote).toMatch(/L011.*ENG\.6\.1\.L4\.b.*L012.*ENG\.6\.1\.L4\.b/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L013'))?.phase).toBe('model');
-    expect(manifest.errorToLevel.E_ENG_6_1_S2_4).toBe('G06-04-01-L013');
-    expect(manifest.curriculumNote).toMatch(/L013.*ENG\.6\.1\.S2\.a.*without requiring speech/s);
+    expect(manifest.errorToLevel.E_ENG_6_1_P1_1).toBe('G06-04-01-L013');
+    expect(manifest.curriculumNote).toMatch(/L013.*ENG\.6\.1\.P1\.a.*zero independent oral mastery/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L014'))?.phase).toBe('guided');
     expect(manifest.errorToLevel.E_ENG_6_1_P1_2).toBe('G06-04-01-L014');
     expect(manifest.curriculumNote).toMatch(/L014.*positive-statement intonation.*without speaking/s);
-    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L015'))?.phase).toBe('independent');
+    expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L015'))?.phase).toBe('transfer');
     expect(manifest.errorToLevel.E_ENG_6_1_P1_3).toBe('G06-04-01-L015');
     expect(manifest.curriculumNote).toContain('L015 independently transfers ENG.6.1.P1.a/c listening recognition to a new class-responsibility context by reconstructing a heard sentence and choosing its falling contour without speaking');
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L016'))?.phase).toBe('model');
@@ -160,7 +160,7 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.errorToLevel.E_ENG_6_1_S1_3).toBe('G06-04-01-L054');
     expect(manifest.curriculumNote).toMatch(/L054.*ENG\.6\.1\.S1\.a.*all three clean first-attempt choices/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L055'))?.phase).toBe('model');
-    expect(manifest.errorToLevel.E_ENG_6_1_S2_4).toBe('G06-04-01-L013');
+    expect(manifest.errorToLevel.E_ENG_6_1_P1_1).toBe('G06-04-01-L013');
     expect(manifest.curriculumNote).toMatch(/L055.*ENG\.6\.1\.S2\.a.*zero independent mastery/s);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId.endsWith('L056'))?.phase).toBe('guided');
     expect(manifest.errorToLevel.E_ENG_6_1_S2_2).toBe('G06-04-01-L056');

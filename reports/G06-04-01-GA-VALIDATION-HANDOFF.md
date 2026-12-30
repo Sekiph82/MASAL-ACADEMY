@@ -34,3 +34,15 @@ Claude should inspect the current harness contract and game first screen, then a
 5. Re-run the full `ga validate` command, the L001–L010 Academy/touch regression, and the matched visual review. Do not set accepted status from this harness alone; human academic, visual and physical SM-X810 gates remain separate.
 
 No implementation was changed by this audit. The shared checkout `AGENTS.md` says Claude is the sole game developer while this worktree `AGENTS.md` and `GAME_OWNERSHIP.json` assign this game to Codex. This is an ownership conflict; this handoff records the work for the named developer without sending an external message or changing gameplay code.
+
+## 2026-12-30 retest after the later MDA revisions
+
+Command: `node vendor/game-anything/harness/cli/ga.mjs validate games/grade-06/G06-04-01`
+Evidence: `reports/evidence/ga-validate-G06-04-01.log`
+
+- launch PASS; render PASS; tablet-landscape touch input PASS; restart/snapshot PASS.
+- readability PASS: 57 text elements; canvas text is explicitly not checked by this suite.
+- onboarding PASS; world PASS: 63% world area, in-world actions, median 57 words.
+- determinism NOT_APPLICABLE because `ga.json` opts out; it is not a pass.
+
+This clears the earlier validator FAILs in the 2026-12-29 section for the current checkout. It does not establish physical SM-X810, academic accuracy, human play enjoyment, student learning, MEB question rights, or G0–G7 acceptance.

@@ -23,6 +23,46 @@ export function createControls(ctx) {
   let jumpLatch = false;
   let lookPointer = null;
   let lookStartX = 0, lookStartY = 0, lastLookX = 0, lastLookY = 0, lookDragged = false;
+  const worldActionButtons = new Map();
+
+  function syncWorldActionButtons() {
+    const host = dom.parentElement;
+    if (!host) return;
+    const rect = dom.getBoundingClientRect();
+    for (const item of ctx.interactables) {
+      if (!item.gaAction) continue;
+      let button = worldActionButtons.get(item);
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'world-action-proxy';
+        button.setAttribute('aria-label', item.label || 'Use this scene object');
+        button.addEventListener('pointerdown', (event) => event.stopPropagation());
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const box = button.getBoundingClientRect();
+          interactAt(box.left + box.width / 2, box.top + box.height / 2);
+        });
+        host.append(button);
+        worldActionButtons.set(item, button);
+      }
+      const actionId = typeof item.gaAction === 'function' ? item.gaAction() : item.gaAction;
+      button.hidden = !actionId || item.disabled || item.location !== ctx.lessonLocation || !ctx.game?.state?.started ||
+        !!ctx.game?.state?.photo || !!ctx.game?.ui?.pauseOpen || !!ctx.game?.ui?.completeOpen;
+      if (button.hidden) continue;
+      const worldPosition = item.object.getWorldPosition(new THREE.Vector3());
+      const projected = worldPosition.project(camera);
+      if (projected.z < -1 || projected.z > 1) { button.hidden = true; continue; }
+      const x = rect.left + (projected.x + 1) * rect.width / 2;
+      const y = rect.top + (1 - projected.y) * rect.height / 2;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) { button.hidden = true; continue; }
+      button.dataset.gaAction = actionId;
+      button.dataset.gaWorldObject = item.id || '';
+      button.style.left = `${x - rect.left}px`;
+      button.style.top = `${y - rect.top}px`;
+    }
+  }
 
   function interactAt(clientX, clientY) {
     const rect = dom.getBoundingClientRect();
@@ -66,7 +106,12 @@ export function createControls(ctx) {
     camera.updateMatrixWorld();
   }
 
+  function isTextEntryTarget(target) {
+    return target instanceof Element && !!target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+  }
   function onKeyDown(e) {
+    // Lesson text entry must never trigger room shortcuts (P/photo, E/use, WASD).
+    if (isTextEntryTarget(e.target)) return;
     if (!state.enabled) return;
     const code = e.code;
     state.keys.add(code);
@@ -179,6 +224,7 @@ export function createControls(ctx) {
     }
 
     updateCamera(dt);
+    syncWorldActionButtons();
     // keep a frame-rate independent walk bob
     if (state.bob > 1e7) state.bob = 0;
   }

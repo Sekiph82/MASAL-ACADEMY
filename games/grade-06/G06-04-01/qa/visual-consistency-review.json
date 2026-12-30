@@ -24,14 +24,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L001-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "f077e32b36a47f074b07cee73296eff495622726c6841edd68ba224781d7f280"
+          "sha256": "052b92e018ab83ea0782b4387d6b0de6d7332a8ea4ed61840cab2f2d374d51ee"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L001-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "718770335e9cfe40c92cf44d271347e3101ab5b8df516d991c033965b7975c6b"
+          "sha256": "0851980e4542adca010e5bb8b42028ed1800ab8c4c0fae6bcdf672e8d3c913d9"
         }
       ],
       "finding": "The sampled opening/active home states fit the current bright-study Cozy Room palette, bedroom material language and shared interface family. The teal wall is not counted as drift because it also appears in the project bright-study art-direction reference. These sampled states do not establish full-level acceptance or cover all runtime visual states."
@@ -46,14 +46,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L002-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "756c82064d4b186c0f17c8829a6a04f03b7ab1563d0002a19aea53290fbe2c8a"
+          "sha256": "8f5452cb73a535c1319fc6365d38ef1517d69493f77a50c662c687d10ec6b29f"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L002-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "5222e49349f63041798301b8129e0705f1356f369eb816d2f1e752597adb5b7f"
+          "sha256": "7aace06ee0cacf49327a19b40217f975de1a24dddde85e913ee96a9be6de4d9d"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -68,14 +68,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L003-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "d820a0ee8ef99135f9f89e87c45610b3dd31768dd9dd4534f489b3ae5de52185"
+          "sha256": "0f5f3f5ea349cb1c87b07707575f86a365760cfd18b3f7bbed28c7a805580d94"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L003-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "32ca9d3d50f7f73d2d57284e87f7765d3c21b5692406eadd4e98aa60b2261f0d"
+          "sha256": "4b6e79810d49f074d48a6728d7d414d891dc70d580be51d489bc1cecedd8fd7b"
         }
       ],
       "finding": "Visitor scene now has a visible waiting bench, side window, curtains, runner and plant using the shared warm wood and fabric materials; a fresh touch-emulation frame was inspected. Earlier per-level L003 screenshots predate these additions and remain stale. Density and framing improved, but this scene and its per-level capture still need human quality acceptance. Qualitative comparison, not pixel diff."
@@ -90,14 +90,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L004-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "708086c225f3c69922785f7ceafd3ea6cabed2af84092cad052c0b4562b4b353"
+          "sha256": "38bd98ec4b779e7cc229421601a239e2172baebf40edc966986bb9a66fa0b81a"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L004-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "4a87c96493c9571375ce0aa78422bb0e3a868ffe29c902616d5153675b2e86cd"
+          "sha256": "30ab87899d5f65346983167344717f5b979d92614da9945ff4a7bcc740c1cd5d"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -112,14 +112,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L005-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "96063c153467742af697dfe5a326fa02213d849325b6fd471ab8ba7a7960b5d1"
+          "sha256": "4b959a2e53a8072e79ef2da945cd924dcb8294109a913a058805403c601b67be"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L005-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "7f971c2b1a3fcdc3667f347abbc4a630292b17d37685df2b3d88b7d1983df1b3"
+          "sha256": "ac0354d48fb3296ba3880bb7094676478d07b617db75063fd64e55c6f76b77ca"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -134,14 +134,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L006-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "4242d0854859ff8bc22262ced9ba7218a6514feaf2abf44e591001abefa09301"
+          "sha256": "f52206bfa0e6f5ed06eef083bfc7a02e8ca1c784a7410e1985a9505fa97b9b74"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L006-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "66459c08dbf06d267d23523604597882c990b4de42cdcf8c875c6d7cab8b097d"
+          "sha256": "23a8d746fb7d94d79dc8f6565f3d07ca6b1e83885475a45e22983361fcd5f64c"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -156,14 +156,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L007-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "181f1a6c501104e346b855037a8ba90827d3ad70330797cfce27dac967fb8d92"
+          "sha256": "8a525c722b26ef68d55c5c9c11b4b4966fe405980c80c3a9e653e6292881c715"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L007-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "b805030c86b7156ee5effc9e8af901ae9aa60f75628e12233577b778875bace1"
+          "sha256": "c3c2ddedde0f4cae9d0a71f6c68bfed9236141108f7b0f6a59f8606847cf4dd1"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -178,14 +178,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L008-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "dfd1966960eab9cc605ae86f1b7bed899e118bda7cf1c340a888900935dc3840"
+          "sha256": "30e234712f63ec40c2ffd26c3cb873b89389f6be3c49e78dd71edf578bc0676d"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L008-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "67a8bcd3302e5e21fd7f6e5e36e81574e64f499f2c0512a0378d4b1809e061ac"
+          "sha256": "98f8c4c581ed3b79bbda85c6ba7f69b17a908e33d810d35ffa06cfac4024959e"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -200,14 +200,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L009-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "ce639c6e4040a4245be19ae0ed7d2d39d9881a66d9c3143458f70627363e1cf1"
+          "sha256": "b6bedfd64952c7e001380c72206916e2712c3d53dadcec8d8e85df20310d75ed"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L009-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "5e191264803f47955dfd118c97eafece83f12036ef7b7f96ec9d2824559544dc"
+          "sha256": "49b95190baeb11dc0952519dc95fbd6b4098e6d3ff5cbc57879a2104b7daa0d0"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
@@ -222,14 +222,14 @@
           "file": "games/grade-06/G06-04-01/qa/level-L010-opening-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "acedaf684714708f89e4b49ab5a201cfa14d68abda1c0f89e904c585a46ac88e"
+          "sha256": "13d555c1ce4327a878d4be25548ec8d7448884b99dd0f1267649ac330440e827"
         },
         {
           "state": "active",
           "file": "games/grade-06/G06-04-01/qa/level-L010-active-1400x876.png",
           "width": 1400,
           "height": 876,
-          "sha256": "a884dd00b099f184e48927ba46ce87f9e0892fb146279b6d15767094a99b2dc3"
+          "sha256": "35a071a53390888bb029dd562fab6ceb4991af31665b87348f7fb68cc3c1bc09"
         }
       ],
       "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."

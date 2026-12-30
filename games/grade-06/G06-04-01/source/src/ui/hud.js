@@ -405,7 +405,7 @@ export function createUI(handlers = {}) {
   });
 
   function onKey(e) {
-    if (e.repeat) return;
+    if (e.repeat || (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'))) return;
     if (introOpen && (e.code === 'Enter' || e.code === 'Space')) {
       e.preventDefault();
       handlers.onStart?.();

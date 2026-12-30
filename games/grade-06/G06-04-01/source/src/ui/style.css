@@ -22,7 +22,7 @@
 }
 
 :root {
-  --lesson-column: clamp(250px, 20vw, 360px);
+  --lesson-column: clamp(220px, 20vw, 360px);
   --ink: #3b3157;
   --ink-soft: #726890;
   --ink-faint: rgba(59, 49, 87, 0.48);
@@ -98,7 +98,7 @@ html, body {
   z-index: 60; transition: opacity 0.7s ease, visibility 0.7s ease;
   font-family: var(--font);
 }
-#boot.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+#boot.hidden { opacity: 0; visibility: hidden; pointer-events: none; background-image: none; background-color: transparent; }
 .boot-card { text-align: center; color: #f7f0ff; }
 .boot-logo { display: block; width: min(150px, 30vw); height: auto; margin: 0 auto; filter: drop-shadow(0 10px 20px #0005); animation: bob 2.6s ease-in-out infinite; }
 .boot-title { font-size: 32px; font-weight: 700; letter-spacing: 0.05em; margin-top: 12px; }
@@ -130,7 +130,7 @@ html, body {
   display: inline-grid; place-items: center;
   min-width: 1.55em; height: 1.55em; padding: 0 0.36em;
   border-radius: 0.46em;
-  font-size: 0.78em; font-weight: 700; letter-spacing: 0.03em;
+  font-size: 1em; font-weight: 700; letter-spacing: 0.03em;
   color: var(--ink);
   background: linear-gradient(180deg, #fffdf8, #f3ebfa);
   border: 1px solid rgba(165, 143, 214, 0.30);
@@ -157,7 +157,7 @@ body.nohud .hud { display: none !important; }
 .room-title .tiny-star { width: 0.85em; height: 0.85em; flex: none; color: #f2b64f; opacity: 0.95; }
 .mood-chip {
   margin-top: 0.42em; display: inline-flex; align-items: center; gap: 0.42em;
-  font-size: 0.76em; font-weight: 600; color: var(--ink-soft);
+  font-size: 1em; font-weight: 600; color: var(--ink-soft);
   padding: 0.12em 0.55em 0.16em 0.45em; border-radius: 999px;
   background: linear-gradient(120deg, rgba(255, 233, 205, 0.75), rgba(236, 224, 255, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -223,7 +223,7 @@ body.nohud .hud { display: none !important; }
 .prompt.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .prompt .kbd { background: linear-gradient(180deg, #fff6e7, #ffe9c8); border-color: rgba(226, 178, 112, 0.42); }
 .prompt-label {
-  font-size: 0.9em; font-weight: 600; letter-spacing: 0.012em;
+  font-size: 1em; font-weight: 600; letter-spacing: 0.012em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
@@ -258,7 +258,7 @@ body.nohud .hud { display: none !important; }
 .hint-card {
   position: absolute; left: clamp(14px, 1.8vw, 30px); bottom: clamp(14px, 2.1vh, 26px);
   padding: 0.66em 0.9em 0.7em; display: grid; gap: 0.36em;
-  font-size: 0.76em; color: var(--ink-soft);
+  font-size: 1em; color: var(--ink-soft);
   transition: opacity 0.9s ease, transform 0.9s ease;
   max-width: 20em;
 }
@@ -267,7 +267,7 @@ body.nohud .hud { display: none !important; }
 .hint-card .hint-keys { display: flex; gap: 0.22em; flex: none; }
 .hint-card.fade { opacity: 0; transform: translateY(8px); }
 .hint-title {
-  font-size: 0.86em; font-weight: 700; letter-spacing: 0.09em;
+  font-size: 1em; font-weight: 700; letter-spacing: 0.09em;
   text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.1em;
 }
 
@@ -303,7 +303,7 @@ body.nohud .hud { display: none !important; }
   position: absolute; left: 50%; z-index: 5; top: clamp(16px, 3.2vh, 34px); transform: translate(-50%, -8px);
   opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
   padding: 0.46em 1.05em 0.5em; border-radius: 999px;
-  font-size: 0.8em; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-soft);
+  font-size: 1em; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-soft);
   display: flex; align-items: center; gap: 0.55em;
 }
 .photo-chip.show { opacity: 1; transform: translate(-50%, 0); }
@@ -382,6 +382,22 @@ body.nohud .hud { display: none !important; }
 .intro-card .krow { color: #d4e4ff; }
 .intro-card .intro-foot { color: #9eb7de; }
 
+/* Opening lives entirely in the lesson column so it never covers the 3D world. */
+.veil.intro {
+  position: fixed; inset: 58px auto 0 0; width: var(--lesson-column); z-index: 45;
+}
+.veil.intro::before { background: #102949; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.veil.intro > .card-wrap { width: 100%; height: 100%; }
+.veil.intro .intro-card {
+  width: 100%; height: 100%; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center;
+  gap: 0.5em; padding: 22px 18px; border: 0; border-right: 2px solid #39d6ca; border-radius: 0; box-shadow: none;
+}
+.intro-logo { width: clamp(68px, 8vh, 92px); height: auto; margin: 0 auto 8px; }
+.intro-eyebrow { font-size: 0.95em; letter-spacing: 0.12em; }
+.intro-title { font-size: clamp(1.8rem, 3vw, 2.35rem); overflow-wrap: anywhere; }
+.intro-sub { max-width: 100%; font-size: 1em; }
+.intro-start { width: 100%; min-height: 48px; }
+
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
   padding: 0.78em 1.6em 0.82em; border-radius: 999px;
@@ -422,8 +438,13 @@ body.nohud .hud { display: none !important; }
 .lesson-choice { min-height: 52px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.68); border-radius: 12px; background: linear-gradient(135deg, #ffd34e, #ff9d42); color: #172d4d; font: 700 1em/1.2 var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.2); pointer-events: auto; }
 .lesson-choice:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .lesson-choice:focus-visible { outline: 3px solid #77f1e0; outline-offset: 3px; }
+.lesson-choice:disabled { cursor: not-allowed; filter: grayscale(0.35); opacity: 0.58; transform: none; }
+.lesson-draft-label { display: block; margin: 12px 0 6px; font-weight: 700; color: var(--ink); }
+.lesson-draft-input { display: block; width: 100%; min-height: 5.4em; resize: vertical; padding: 10px 12px; border: 2px solid rgba(49,83,72,0.5); border-radius: 12px; background: #fffaf0; color: #202d39; font: 600 1em/1.4 var(--font); pointer-events: auto; }
+.lesson-draft-input:focus-visible { outline: 3px solid #77f1e0; outline-offset: 2px; }
+.lesson-model small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 0.86em; line-height: 1.35; }
 .lesson-first-cue { display: inline-grid; width: 1.35em; height: 1.35em; margin-right: .35em; place-items: center; border-radius: 50%; background: #fff2a6; color: #8a4a20; box-shadow: 0 0 0 2px #fff8dc, 0 0 12px #ffc84b; font-size: .9em; }
-.lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 0.92em var(--font); }
+.lesson-audio-toggle { width: 100%; min-height: 48px; margin-bottom: 8px; border: 1px solid #ffffffb8; border-radius: 12px; background: #152847; color: #f5f7ff; font: 700 1em var(--font); }
 .lesson-goal { margin: 8px 0 12px; padding: 10px; border: 1px solid #7ce9dc; border-radius: 10px; background: #0e2546; color: #fff; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .lesson-goal[hidden] { display: none; }
 .lesson-control-note { width: 100%; max-width: 100%; margin: 12px 0 0; color: #dbe9ff; font-size: 18px; overflow-wrap: anywhere; }
@@ -444,6 +465,10 @@ body.nohud .hud { display: none !important; }
 .lesson-sequence-status { color: #d8edff; font-size: 18px; }
 .lesson-sequence-check { width: 100%; color: #fff; background: #168665; border-color: #76e9be; }
 .lesson-sequence-check:disabled, .lesson-sequence-row button:disabled { opacity: .5; }
+.world-action-proxy { position:absolute; z-index:12; width:52px; height:52px; transform:translate(-50%,-50%); display:grid; place-items:center; border:3px solid #ffe16a; border-radius:50%; background:#103056db; box-shadow:0 0 0 5px #26d7ca5c, 0 4px 12px #07142799; color:#fff4bb; font:800 25px/1 var(--font); cursor:pointer; touch-action:manipulation; }
+.world-action-proxy::before { content:'+'; }
+.world-action-proxy:hover, .world-action-proxy:focus-visible { outline:3px solid #fff; outline-offset:3px; transform:translate(-50%,-50%) scale(1.08); }
+.world-action-proxy[hidden] { display:none; }
 
 /* The generic Game-Anything run history is useful after a run, but overlaps
    the first lesson card when its last-five-games list is restored mid-play. */
@@ -456,10 +481,10 @@ html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; 
   border-top: 1px solid rgba(165, 143, 214, 0.22);
   text-align: left;
 }
-.keygrid .krow { display: flex; align-items: center; gap: 0.44em; font-size: 0.76em; font-weight: 600; color: #5c4e78; }
+.keygrid .krow { display: flex; align-items: center; gap: 0.44em; font-size: 1em; font-weight: 600; color: #5c4e78; }
 .intro-card .keygrid .krow { color: #d4e4ff; }
-.keygrid .krow .kbd { transform: scale(0.94); }
-.intro-foot { margin-top: clamp(14px, 2vh, 20px); font-size: 0.72em; color: rgba(74, 58, 110, 0.55); letter-spacing: 0.04em; }
+.keygrid .krow .kbd { transform: none; }
+.intro-foot { margin-top: clamp(14px, 2vh, 20px); font-size: 1em; color: rgba(74, 58, 110, 0.75); letter-spacing: 0.04em; }
 
 /* pause */
 .pause .card-wrap { width: min(92vw, 27em); }
@@ -467,6 +492,13 @@ html[data-ga-state="playing"] [data-ga-run-history] { display: none !important; 
 .pause-sound {
   position: absolute; top: 0.9em; right: 0.9em; bottom: auto; left: auto;
   width: 2.35em; height: 2.35em;
+}
+
+/* Tablet learners get touch instructions and touch controls; hide the keyboard-only legend. */
+@media (pointer: coarse) {
+  .keygrid, .hint-card, .photo-chip { display: none !important; }
+  .era-touch button[data-touch-action="use"] { font-size: 20px; }
+  .prompt .kbd { display: none; }
 }
 .pause-sound svg { width: 1.15em; height: 1.15em; }
 .pause-title { font-size: clamp(1.6rem, 3.2vw, 2.05rem); font-weight: 700; color: #40305f; }

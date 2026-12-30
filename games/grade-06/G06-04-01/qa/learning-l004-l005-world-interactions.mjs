@@ -21,26 +21,26 @@ async function reachTopicAnswer(page, touch = false) {
   else await (await page.$('[data-action="start"]')).click();
   await page.waitForFunction(() => window.__ctx.game.state.started && !window.__ctx.game.ui.introOpen);
   await page.waitForFunction(() => !document.querySelector('.lesson-panel')?.hidden);
-  await action(page, 'use-desk-lamp', touch);
+  await worldTap(page, 'deskLamp', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'match-event');
-  await action(page, 'choose-assembly', touch);
+  await worldTap(page, 'topic-route-assembly', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'match-evidence');
-  await action(page, 'choose-flag-evidence', touch);
+  await worldTap(page, 'topic-route-assembly', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'complete');
-  await action(page, 'start-classroom-prediction', touch);
-  await action(page, 'select-paired-desks', touch);
-  await action(page, 'select-question-cards', touch);
+  await worldTap(page, 'classroom-prediction-start', touch);
+  await worldTap(page, 'classroom-paired-desks-clue', touch);
+  await worldTap(page, 'classroom-question-cards-clue', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-predict');
-  await action(page, 'predict-pair-survey', touch);
+  await worldTap(page, 'classroom-paired-desks-clue', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'classroom-complete');
   await action(page, 'start-visitor-prediction', touch);
-  await action(page, 'hear-school-bell', touch);
-  await action(page, 'select-visitor-badge', touch);
-  await action(page, 'select-campus-map', touch);
+  await worldTap(page, 'visitor-school-bell', touch);
+  await worldTap(page, 'visitor-guide-world-evidence-new-student', touch);
+  await worldTap(page, 'visitor-guide-world-evidence-garden-map', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-predict');
-  await action(page, 'predict-school-tour', touch);
+  await worldTap(page, 'visitor-guide-world-evidence-garden-map', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'visitor-complete');
-  await action(page, 'start-listening-main-topic', touch);
+  await worldTap(page, 'visitor-announcement-board', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-ready');
   await action(page, 'play-school-announcement', touch);
   await page.waitForFunction(() => window.__GA__.state().stage === 'listening-topic-playing');
@@ -63,6 +63,13 @@ async function projectedTarget(page, id) {
     const rect = ctx.renderer.domElement.getBoundingClientRect();
     return { x: rect.left + (point.x + 1) * rect.width / 2, y: rect.top + (1 - point.y) * rect.height / 2, z: point.z };
   }, id);
+}
+
+async function worldTap(page, id, touch = false) {
+  const point = await projectedTarget(page, id);
+  assert.ok(point.z > -1 && point.z < 1, `${id} is within camera depth range`);
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else { await page.mouse.move(point.x, point.y); await page.mouse.click(point.x, point.y); }
 }
 
 async function reachDetailsTime(page, touch = false) {

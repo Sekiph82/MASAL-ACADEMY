@@ -103,6 +103,21 @@ export function buildVisitorHall(ctx) {
   bellBody.rotation.x = Math.PI;
   bell.add(bellBody);
   box('bell-clapper', .10, .10, .10, mat.coral, 0, -.20, 0, bell);
+  const bellHit = new THREE.Mesh(new THREE.SphereGeometry(.29, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false }));
+  bellHit.position.copy(bell.position); bellHit.userData.noOutline = true; root.add(bellHit);
+  const bellTarget = ctx.registerInteract(bellHit, {
+    id: 'visitor-school-bell', label: 'Hear the school bell', location: 'visitor', range: 4.4, disabled: true,
+    gaAction: () => ctx.academy?.api?.state?.().stage === 'visitor-clues' ? 'hear-school-bell'
+      : null,
+    onUse: () => ctx.onVisitorSceneAction?.('hear-school-bell')
+  });
+  const announcementHit = new THREE.Mesh(new THREE.PlaneGeometry(.64, .36), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+  announcementHit.position.set(-.66, 1.94, -1.90); announcementHit.userData.noOutline = true; root.add(announcementHit);
+  const announcementTarget = ctx.registerInteract(announcementHit, {
+    id: 'visitor-announcement-board', label: 'Start the school announcement', location: 'visitor', range: 4.4, disabled: true,
+    gaAction: () => ctx.academy?.api?.state?.().stage === 'visitor-complete' ? 'start-listening-main-topic' : null,
+    onUse: () => ctx.onVisitorSceneAction?.('start-listening-main-topic')
+  });
   box('entrance-counter', 1.18, .10, .52, mat.dark, 0, .76, -.95);
   for (const x of [-.48, .48]) box(`counter-leg-${x}`, .07, .68, .07, mat.trim, x, .34, -.95);
   box('counter-front-panel', .98, .34, .05, paleOak, 0, .51, -.68);
@@ -158,7 +173,18 @@ export function buildVisitorHall(ctx) {
     hit.position.set(x, y, z); hit.rotation.x = rotationX; hit.userData.noOutline = true; root.add(hit);
     visitorGuideTargets.set(id, ctx.registerInteract(hit, {
       id: `visitor-guide-world-${id}`, label: `Inspect ${id.replaceAll('-', ' ')} in the visitor hall`, location: 'visitor', range: 4.4,
-      disabled: true, onUse: () => ctx.onVisitorGuideClueTap?.(id)
+      disabled: true,
+      gaAction: () => visitorGuideStage === 'visitor-clues'
+        ? id === 'evidence-new-student' ? 'select-visitor-badge' : id === 'evidence-garden-map' ? 'select-campus-map' : id === 'evidence-class-banner' ? 'select-visitor-flag' : id === 'role-lunch' ? 'select-visitor-lunch' : null
+        : visitorGuideStage === 'visitor-predict'
+          ? id === 'evidence-garden-map' ? 'predict-school-tour' : id === 'evidence-class-banner' ? 'predict-visitor-assembly' : id === 'role-lunch' ? 'predict-visitor-lunch' : null
+        : visitorGuideStage === 'grammar-guided-ready' && id === 'role-guide' ? 'inspect-one-guide-at-the-door-scene'
+        : null,
+      onUse: () => visitorGuideStage === 'visitor-clues'
+        ? id === 'evidence-new-student' ? ctx.onVisitorSceneAction?.('select-visitor-badge', id) : id === 'evidence-garden-map' ? ctx.onVisitorSceneAction?.('select-campus-map', id) : id === 'evidence-class-banner' ? ctx.onVisitorSceneAction?.('select-visitor-flag', id) : id === 'role-lunch' ? ctx.onVisitorSceneAction?.('select-visitor-lunch', id) : null
+        : visitorGuideStage === 'visitor-predict'
+          ? id === 'evidence-garden-map' ? ctx.onVisitorSceneAction?.('predict-school-tour', id) : id === 'evidence-class-banner' ? ctx.onVisitorSceneAction?.('predict-visitor-assembly', id) : id === 'role-lunch' ? ctx.onVisitorSceneAction?.('predict-visitor-lunch', id) : null
+        : ctx.onVisitorGuideClueTap?.(id)
     }));
     const pin = new THREE.Mesh(new THREE.SphereGeometry(.027, 10, 8), M.brass.clone());
     pin.name = `visitor-guide-feedback-${id}`; pin.position.set(x + .16, y + .14, z + .025); pin.userData.noOutline = true; pin.layers.set(1); root.add(pin);
@@ -170,23 +196,73 @@ export function buildVisitorHall(ctx) {
   addVisitorTarget('evidence-new-student', .80, 1.58, -1.90, .72, .96);
   addVisitorTarget('evidence-garden-map', -.82, 1.56, -1.90, 1.40, 1.05);
   addVisitorTarget('evidence-class-banner', 0, 2.23, -1.90, 1.30, .34);
+  const visitorRevisionTargets = new Map();
+  const visitorRevisionMarkers = new Map();
+  const visitorRevisionFeedback = new Map();
+  const visitorRevisionChoices = [
+    { action: 'inspect-visitor-guide-draft-checklist', stage: 'writing-revision-guided-ready', label: 'Inspect the visitor route map', x: -.82, y: 1.56, z: -1.88, w: 1.40, h: 1.05, correct: true },
+    { action: 'choose-library-before-hall-mismatch', stage: 'writing-revision-guided-mismatch', label: 'Draft says library first', x: -.72, y: 1.46, z: -1.88, w: .54, h: .24, correct: true },
+    { action: 'choose-welcome-wording-mismatch', stage: 'writing-revision-guided-mismatch', label: 'Visitor badge wording', x: .80, y: 1.58, z: -1.88, w: .72, h: .96, correct: false },
+    { action: 'revise-route-to-hall-first', stage: 'writing-revision-guided-change', label: 'Set assembly hall as first stop', x: -.84, y: 1.70, z: -1.88, w: .82, h: .22, correct: true },
+    { action: 'keep-library-first-route', stage: 'writing-revision-guided-change', label: 'Keep library as first stop', x: -.72, y: 1.46, z: -1.88, w: .54, h: .24, correct: false },
+    { action: 'choose-checklist-evidence-reason', stage: 'writing-revision-guided-reason', label: 'Use the visitor checklist', x: -.23, y: .84, z: -.92, w: .38, h: .25, correct: true },
+    { action: 'choose-guess-reason-for-visitor-route', stage: 'writing-revision-guided-reason', label: 'Guess a new route', x: .02, y: .84, z: -.72, w: .34, h: .10, correct: false },
+  ];
+  for (const choice of visitorRevisionChoices) {
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(choice.w, choice.h), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.001, depthWrite: false, side: THREE.DoubleSide }));
+    hit.name = `visitor-revision-hit-${choice.action}`; hit.position.set(choice.x, choice.y, choice.z); hit.userData.noOutline = true; root.add(hit);
+    visitorRevisionTargets.set(choice.action, ctx.registerInteract(hit, {
+      id: `visitor-revision-world-${choice.action}`, label: choice.label, location: 'visitor', range: 4.4, disabled: true,
+      gaAction: () => visitorGuideStage === choice.stage ? choice.action : null,
+      onUse: () => ctx.onVisitorRevisionTap?.(choice.action)
+    }));
+    const marker = new THREE.Mesh(new THREE.TorusGeometry(.072, .012, 8, 16), new THREE.MeshBasicMaterial({ color: choice.correct ? 0x9df3a8 : 0xff9b83, transparent: true, opacity: .96 }));
+    marker.name = `visitor-revision-marker-${choice.action}`; marker.position.set(choice.x, choice.y + Math.min(.13, choice.h * .40), choice.z + .025); marker.userData.noOutline = true; marker.layers.set(1); marker.visible = false; root.add(marker);
+    visitorRevisionMarkers.set(choice.action, marker);
+  }
   ctx.setVisitorGuideStage = (stage, selected = []) => {
-    if (visitorGuideStage !== stage) visitorGuideFeedback.clear();
+    if (visitorGuideStage !== stage) { visitorGuideFeedback.clear(); visitorRevisionFeedback.clear(); }
     visitorGuideStage = stage;
     const roleStage = stage === 'visitor-guide-role';
     const evidenceStage = stage === 'visitor-guide-evidence';
+    const visitorClueStage = stage === 'visitor-clues';
+    const visitorPredictionStage = stage === 'visitor-predict';
+    const grammarGuideStage = stage === 'grammar-guided-ready';
+    bellTarget.disabled = stage !== 'visitor-clues';
+    announcementTarget.disabled = stage !== 'visitor-complete';
     for (const [id, target] of visitorGuideTargets) {
-      target.disabled = roleStage ? !id.startsWith('role-')
+      target.disabled = visitorClueStage ? !['evidence-new-student', 'evidence-garden-map', 'evidence-class-banner', 'role-lunch'].includes(id)
+        : visitorPredictionStage ? !['evidence-garden-map', 'evidence-class-banner', 'role-lunch'].includes(id)
+        : grammarGuideStage ? id !== 'role-guide'
+        : roleStage ? !id.startsWith('role-')
         : evidenceStage ? !id.startsWith('evidence-') : true;
     }
     for (const [id, pin] of visitorGuidePins) {
       const feedback = visitorGuideFeedback.get(id);
       const chosen = selected.includes(id);
-      pin.visible = (roleStage && id.startsWith('role-') || evidenceStage && id.startsWith('evidence-')) && (feedback !== undefined || chosen);
+      pin.visible = (roleStage && id.startsWith('role-') || evidenceStage && id.startsWith('evidence-') || visitorClueStage || visitorPredictionStage || stage === 'visitor-complete') && (feedback !== undefined || chosen);
       pin.material.color.set(feedback === false ? 0xd45c55 : chosen || feedback === true ? 0x3f9a69 : 0xa88957);
       pin.material.emissive?.set(feedback === false ? 0x5a1d1b : chosen || feedback === true ? 0x174d31 : 0x000000);
       pin.scale.setScalar(feedback !== undefined || chosen ? 1.45 : 1);
     }
+    for (const choice of visitorRevisionChoices) {
+      const target = visitorRevisionTargets.get(choice.action);
+      const marker = visitorRevisionMarkers.get(choice.action);
+      const active = stage === choice.stage;
+      target.disabled = !active;
+      marker.visible = active || stage === 'writing-revision-guided-complete' && (choice.action === 'revise-route-to-hall-first' || choice.action === 'choose-checklist-evidence-reason');
+      const feedback = visitorRevisionFeedback.get(choice.action);
+      if (stage === 'writing-revision-guided-complete' && marker.visible || feedback === true) marker.material.color.set(0x9df3a8);
+      else if (feedback === false) marker.material.color.set(0xff6d63);
+      else marker.material.color.set(choice.correct ? 0x9df3a8 : 0xff9b83);
+    }
+  };
+  ctx.setVisitorRevisionFeedback = (action, correct) => {
+    visitorRevisionFeedback.set(action, !!correct);
+    const marker = visitorRevisionMarkers.get(action);
+    if (!marker) return;
+    marker.material.color.set(correct ? 0x9df3a8 : 0xff6d63);
+    marker.scale.setScalar(correct ? 1.35 : 1.15);
   };
   ctx.setVisitorGuideFeedback = (id, correct) => {
     const pin = visitorGuidePins.get(id);

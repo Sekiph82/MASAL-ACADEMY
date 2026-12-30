@@ -1,0 +1,39 @@
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {join, resolve, extname, sep} from 'node:path';
+import {createServer} from 'node:http';
+import {createReadStream, existsSync, statSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const require=createRequire(new URL('../source/package.json',import.meta.url));
+const puppeteer=require('puppeteer-core');
+const gameRoot=resolve(fileURLToPath(new URL('../game/',import.meta.url)));
+const mime=new Map([['.html','text/html; charset=utf-8'],['.js','text/javascript; charset=utf-8'],['.css','text/css; charset=utf-8'],['.png','image/png'],['.svg','image/svg+xml'],['.wav','audio/wav'],['.woff2','font/woff2']]);
+const server=createServer((request,response)=>{let pathname;try{pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);}catch{response.writeHead(400).end('Bad request');return;}if(pathname==='/')pathname='/index.html';const file=resolve(gameRoot,`.${pathname}`);if(!(file===gameRoot||file.startsWith(`${gameRoot}${sep}`))||!existsSync(file)||!statSync(file).isFile()){response.writeHead(404).end('Not found');return;}response.writeHead(200,{'content-type':mime.get(extname(file).toLowerCase())||'application/octet-stream','cache-control':'no-store'});createReadStream(file).pipe(response);});
+const browser=await puppeteer.launch({executablePath:process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+try {
+  await new Promise((ok,bad)=>{server.once('error',bad);server.listen(0,'127.0.0.1',ok);});
+  const page=await browser.newPage(); await page.setViewport({width:1400,height:876,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/?q=low`,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__APP_READY__);
+  await (await page.$('[data-action="start"]')).tap();await page.waitForFunction(()=>window.__ctx.game.state.started);
+  await page.evaluate(()=>{window.__GA__.restore({...window.__GA__.snapshot(),stage:'school-description-complete',turn:15000,listeningMistakes:0});window.__ctx.setLessonLocation('classroom');});
+  const click=async(id,input='mouse')=>{const button=await page.waitForSelector(`[data-ga-action="${id}"]`,{visible:true});await button.evaluate(el=>el.scrollIntoView({block:'center'}));const box=await button.boundingBox();if(input==='touch')await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);else await page.mouse.click(box.x+box.width/2,box.y+box.height/2);};
+  const checkClock=async(input='mouse')=>{const button=await page.waitForSelector('.lesson-analog-clock .lesson-choice',{visible:true});await button.evaluate(el=>el.scrollIntoView({block:'center'}));const box=await button.boundingBox();if(input==='touch')await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);else await page.mouse.click(box.x+box.width/2,box.y+box.height/2);};
+  const dragHand=async(hand,hour,minute)=>{const svg=await page.$('.lesson-analog-clock svg');await svg.evaluate(el=>el.scrollIntoView({block:'center'}));const rect=await svg.boundingBox();const handle=await page.$(`.lesson-analog-clock [data-hand="${hand}"]`);const start=await handle.boundingBox();const angle=hand==='minute'?minute*Math.PI/30:(hour%12+minute/60)*Math.PI/6;const radius=hand==='minute'?72:48;const x=rect.x+(120+Math.sin(angle)*radius)*rect.width/240;const y=rect.y+(120-Math.cos(angle)*radius)*rect.height/240;await page.mouse.move(start.x+start.width/2,start.y+start.height/2);await page.mouse.down();await page.mouse.move(x,y,{steps:6});await page.mouse.up();};
+  await click('start-school-time-clocks','touch');await click('inspect-fictional-school-timetable');await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-opening');
+  await checkClock('touch');await page.waitForFunction(()=>window.__GA__.state().listeningMistakes===1);
+  await dragHand('minute',8,30);await dragHand('hour',8,30);assert.equal(await page.$eval('.lesson-clock-digital',el=>el.textContent),'8:30');await checkClock();await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-closing');
+  await dragHand('minute',2,40);await dragHand('hour',2,40);assert.equal(await page.$eval('.lesson-clock-digital',el=>el.textContent),'2:40');await page.screenshot({path:join(process.cwd(),'games/grade-06/G06-04-01/qa/level-L140-active-1400x876.png')});await checkClock('touch');await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-route');
+  const labels=await page.$$eval('.lesson-sequence-tile',items=>items.map(el=>el.textContent));const tiles=await page.$$('.lesson-sequence-tile');
+  for(const expected of ['School starts at 8:30','School finishes at 2:40']){const i=labels.findIndex(t=>t===expected);assert.ok(i>=0,`missing route phrase ${expected}`);await tiles[i].evaluate(el=>el.scrollIntoView({block:'center'}));const box=await tiles[i].boundingBox();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);}
+  const check=await page.$('.lesson-sequence-check');await check.evaluate(el=>el.scrollIntoView({block:'center'}));const box=await check.boundingBox();await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-complete');
+  const state=await page.evaluate(()=>window.__GA__.state());assert.equal(state.listeningMistakes,1);
+  await click('start-new-school-timetable-transfer','touch');await click('inspect-new-school-timetable');await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-transfer-opening');
+  await dragHand('minute',9,0);await dragHand('hour',9,0);assert.equal(await page.$eval('.lesson-clock-digital',el=>el.textContent),'9:00');await checkClock('touch');await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-transfer-closing');
+  await dragHand('minute',3,15);await dragHand('hour',3,15);assert.equal(await page.$eval('.lesson-clock-digital',el=>el.textContent),'3:15');await checkClock();await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-transfer-route');
+  const transferLabels=await page.$$eval('.lesson-sequence-tile',items=>items.map(el=>el.textContent));const transferTiles=await page.$$('.lesson-sequence-tile');
+  for(const expected of ['School starts at 9:00','Science break is at 11:00','School finishes at 3:15']){const i=transferLabels.findIndex(t=>t===expected);assert.ok(i>=0,`missing independent route phrase ${expected}`);await transferTiles[i].evaluate(el=>el.scrollIntoView({block:'center'}));const b=await transferTiles[i].boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);}
+  const transferCheck=await page.$('.lesson-sequence-check');await transferCheck.evaluate(el=>el.scrollIntoView({block:'center'}));const transferBox=await transferCheck.boundingBox();await page.touchscreen.tap(transferBox.x+transferBox.width/2,transferBox.y+transferBox.height/2);await page.waitForFunction(()=>window.__GA__.state().stage==='school-time-transfer-complete');
+  const events=await page.evaluate(()=>window.__ctx?.bridge?.events||window.__GA__?.events||[]);const finalState=await page.evaluate(()=>window.__GA__.state());assert.equal(finalState.listeningMistakes,0);assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({pass:true,level:'G06-04-01-L140',guidedOpening:'8:30',guidedClosing:'2:40',independentOpening:'9:00',independentClosing:'3:15',independentBreak:'11:00',mouseDraggedHands:true,touchSubmittedChecks:true,wrongClockRetried:true,dayRoutesOrdered:true,independentMastery:3,errors}));
+}finally{await browser.close();await new Promise(ok=>server.close(ok));}

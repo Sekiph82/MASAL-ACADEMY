@@ -515,6 +515,8 @@
 
     const allowed = '[data-ga-ui="start"], [data-ga-ui="pause"], [data-ga-ui="resume"], [data-ga-ui="reset"], [data-ga-locale-switch], #mute, #sound, .toggles';
     function gate(event) {
+      if (event.type === 'keydown' && event.target instanceof Element &&
+          event.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
       const state = root.dataset.gaState;
       const control = event.target.closest?.(allowed);
       let action;
