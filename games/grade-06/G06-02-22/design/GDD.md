@@ -60,7 +60,7 @@ Yanlış kararda ölçüm silinir. Öteki düğmeye basarak geçilemez.
 "Bütün metaller iletir" sözü çürütülemez: en az üç metal ölçülür; oyun bunun kanıtı güçlendirdiğini ama kesin ispat olmadığını söyler.
 
 ## Kayıt
-Kayıt kimlikle taşınır (`v: 2`). Dört bölümlük eski kayıt açılırken sıra numaraları kimliğe çevrilir; bitirilen bölümler bitmiş kalır; eski oyunu bitirene bütün bölümler açılır. Ayarlar ve bölüm sonunda "Bölümler" haritası vardır.
+Kayıt kimlikle taşınır (`v: 2`). Dört bölümlük eski kayıt açılırken sıra numaraları kimliğe çevrilir; bitirilen bölümler bitmiş kalır; eski bölümleri bitmiş kalır. Bölüm atlanmaz: yalnız geçilenler, geçilmemiş ilk bölüm ve kayıtta yarım kalan bölüm oynanır. Geçilmeyen bağımsız bölümde tek ana yol, aynı bölümü yeni parçalarla hemen yeniden oynamaktır (kaç kez olursa olsun). Ayarlar ve bölüm sonunda "Bölümler" haritası vardır.
 
 ## Rahatlık
 Çanta ve menü açıkken dövüş durur. "Rahat" ayarında gölgeler yavaşlar, işaretler uzun kalır, Işıl beklerken kendisi yürür. Son dalgada 10 saniye dokunulmazsa iki taraf da durur ve bir hamle beklenir; ceza yoktur. Meydanın ışığı biterse yalnız dalga tekrarlanır, malzeme kararı korunur. Süre sayacı, seri, satın alma yoktur. Vuran şey ışıktır, elektrik değildir. Oyunda "Prizle asla deney yapılmaz" yazar.

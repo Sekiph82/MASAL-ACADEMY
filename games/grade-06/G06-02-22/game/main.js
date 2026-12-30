@@ -133,7 +133,7 @@
     const L = S.li, id = sid(L);
     return h('section', { class: L ? 'card story' : 'card poster' }, L ? null : h('div', { class: 'art' }, h('img', { src: 'assets/title.webp', alt: '' })),
       h('div', { class: 'text' }, h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${id}.t`)) : h('h2', { class: 'logo' }, t('title')),
-        h('p', { class: 'body' }, t(`story.${id}.b`)), L ? null : modeSwitch(), h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
+        h('p', { class: 'body' }, t(`story.${id}.b`)), L ? null : modeSwitch(), S.old && R.LEVELS.some((l) => !/L0[1-4]$/.test(l.id) && !S.completed[l.id]) ? h('p', { class: 'safe' }, t('ui.newLevels')) : null, h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
   }
   function roadView(S) {
     const box = h('section', { class: 'road' });
@@ -254,7 +254,7 @@
       const row = h('div', { class: 'judge' }, h('span', {}, ask));
       if (guess) row.append(act('guess-il', 'verdict guess', t('ui.guessIl')), act('guess-ya', 'verdict guess', t('ui.guessYa')));
       else if (fixes(path) && it.from !== undefined) row.append(act('bin', 'verdict bin', t('ui.bin')));
-      else if (plain && !plan && (!it.shelf || skin)) row.append(act('shelf-il', 'verdict', t('ui.il')), act('shelf-ya', 'verdict', t('ui.ya')));
+      else if (plain && !plan && (!it.shelf || skin) && S.probe.length !== 1) row.append(act('shelf-il', 'verdict', t('ui.il')), act('shelf-ya', 'verdict', t('ui.ya')));
       box.append(row);
     }
     return box;
@@ -287,7 +287,7 @@
     const r = S.result, win = S.done, L = R.actions(S).map((a) => a.id);
     const row = h('div', { class: 'row' });
     if (win) row.append(h('button', { type: 'button', class: 'minor', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
-    else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('repair')) row.append(act('repair', L.includes('onward') ? 'minor' : 'go', t('ui.repair'))); if (L.includes('again')) row.append(act('again', 'minor', t('ui.again'))); }
+    else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('again')) row.append(act('again', L.includes('onward') ? 'minor' : 'go', t('ui.again'))); }
     row.append(h('button', { type: 'button', class: win ? 'go' : 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
     const used = S.items.filter((x) => x.shelf || x.gone || (x.in && S.paths[x.in[0]].lit && fixes(S.paths[x.in[0]])));
     const chip = ([k, name]) => h('span', {}, icon(k), name);
@@ -299,7 +299,7 @@
     const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
       : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))
         : h('div', { class: 'racks' }, shelf('il'), shelf('ya'));
-    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : 'end.retry')),
+    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : r.pass === false ? 'end.again' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : 'end.retry')),
       found, h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
   }
   function fightDock(S) {
@@ -392,7 +392,7 @@
   function mapList() {
     const S = K.S;
     const list = h('div', { class: 'levels' }, ...R.LEVELS.map((l, i) => {
-      const free = !!S.open[l.id], note = i === S.li ? t('ui.current') : S.completed[l.id] ? t('ui.finished') : free ? '' : t('ui.locked');
+      const free = R.playable(S, i), note = i === S.li ? t('ui.current') : S.completed[l.id] ? t('ui.finished') : free ? '' : t('ui.locked');
       return h('button', { type: 'button', class: `lv ${S.completed[l.id] ? 'done' : ''} ${i === S.li ? 'now' : ''}`, disabled: !free, 'data-level': l.id, on: () => { menu.close(); jump(i); save(); } },
         h('b', {}, String(i + 1)), h('span', {}, t(`story.${sid(i)}.t`)), h('em', {}, note));
     }));

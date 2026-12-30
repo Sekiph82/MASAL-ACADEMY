@@ -12,7 +12,7 @@ const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${S.step}: ${id}`).toContain(id); R.apply(S, R.actions(S).find((a: any) => a.id === id)); return S.events; };
 // Bölüm sırası değişti, kimlikler değişmedi: testler bölümü kimliğiyle açar.
 const idx = (l: string): number => R.LEVELS.findIndex((x: any) => x.id === `${ID}-${l}`);
-const at = (l: string | number, seed = 1) => { const S = fresh(seed), li = typeof l === 'number' ? l : idx(l); S.open[R.LEVELS[li].id] = true; R.jumpTo(S, li); return S; };
+const at = (l: string | number, seed = 1) => { const S = fresh(seed), li = typeof l === 'number' ? l : idx(l); R.LEVELS.slice(0, li).forEach((x: any) => { S.completed[x.id] = { right: 1, total: 1 }; S.open[x.id] = true; }); R.jumpTo(S, li); return S; };
 const until = (S: any, ok: (S: any) => boolean) => { for (let n = 0; n < 300 && !ok(S); n++) act(S, R.expected(S)); expect(ok(S)).toBe(true); };
 
 // Konu bilgisi: düşük gerilimli pil ve test lambasıyla devreye giren kısım iletir mi?
@@ -65,7 +65,7 @@ describe('akış', () => {
   it('son bölümde ikizleri ayırmak zorunlu: yeterli iletken yalnız üç, yalıtkan yalnız iki', () => {
     const S = at('L04'), k = S.items.map((x: any) => x.k); expect(k.filter((x: string) => FACT[x])).toHaveLength(3); expect(k.filter((x: string) => !FACT[x] && x !== 'saf')).toHaveLength(2);
   });
-  it('tekrar gelişte malzemeler değişir', () => { const S = at('L03'), a = S.items.map((x: any) => x.k).sort().join(); S.step = 'end'; S.result = { repair: null }; act(S, 'again'); expect(S.items.map((x: any) => x.k).sort().join()).not.toBe(a); });
+  it('tekrar gelişte malzemeler değişir', () => { const S = at('L03'), a = S.items.map((x: any) => x.k).sort().join(); S.step = 'end'; S.result = { repair: null, pass: true }; act(S, 'again'); expect(S.items.map((x: any) => x.k).sort().join()).not.toBe(a); });
 });
 
 it('keşfet bölümünde yanan da yanmayan da ölçülmeden şalter kapanmaz', () => {
@@ -234,9 +234,10 @@ describe('eski kayıt (dört bölümlük oyun, HEAD 0271f6b ile üretildi)', () 
     const c = load('l03fight'); expect(R.level(c).id).toBe(`${ID}-L03`); expect(open(c)).toEqual(['L01', 'L02', 'L05', 'L03']); expect(c.step).toBe('fight');
     play(c, (s) => s.step === 'end'); expect(open(c)).toContain('L06'); act(c, 'onward'); expect(R.level(c).id).toBe(`${ID}-L05`);
   });
-  it('eski L04 ortasından devam eden, bitirince bütün bölümlere ulaşır', () => {
+  it('eski L04 ortasından devam eden bitirir, sonra araya giren bölümleri sırayla oynar', () => {
     const S = load('l04intro'); expect(R.level(S).id).toBe(`${ID}-L04`); expect(open(S)).toEqual(['L01', 'L02', 'L05', 'L03', 'L04']);
-    play(S, (s) => s.step === 'end'); expect(open(S)).toHaveLength(10); expect(S.done).toBe(false); expect(ids(S)).toContain('onward');
+    play(S, (s) => s.step === 'end'); expect(S.done).toBe(false); act(S, 'onward'); expect(R.level(S).id).toBe(`${ID}-L05`);
+    play(S, (s) => s.done); expect(Object.keys(S.completed)).toHaveLength(10);
   });
   it('çevrilmemiş kayıt doğrudan kurallara verilse de açılır', () => { const S = JSON.parse(JSON.stringify(old.l02work)); act(S, R.expected(S)); expect(S.v).toBe(2); });
 });
@@ -317,7 +318,7 @@ describe('yeni hata kodları: her biri kendi nedeni ve tekrar bölümüyle', () 
 it('tekrar gelişte yeni bölümlerde de eşya ya da düzen değişir', () => {
   for (const l of ['L05', 'L07', 'L08', 'L09', 'L10']) {
     const look = (S: any) => JSON.stringify([S.items.map((x: any) => `${x.k}${x.m || ''}`), S.paths.map((p: any) => p.wire || p.claim || '')]);
-    let same = 0; for (let seed = 1; seed <= 10; seed++) { const S = at(l, seed), a = look(S); S.step = 'end'; S.result = { repair: null }; act(S, 'again'); if (look(S) === a) same++; }
+    let same = 0; for (let seed = 1; seed <= 10; seed++) { const S = at(l, seed), a = look(S); S.step = 'end'; S.result = { repair: null, pass: true }; act(S, 'again'); if (look(S) === a) same++; }
     expect(same, l).toBeLessThanOrEqual(1);
   }
 });
@@ -352,4 +353,25 @@ describe('pazar yazı tura ile geçilmez', () => {
     console.log('pazarda yazı tura geçiş', pass, 'ustalık', mastered);
     expect(pass).toBeLessThan(50); expect(mastered).toBeLessThan(50);
   }, 120_000);
+});
+
+describe('bölüm atlanmaz; geçilmeyen bölüm hemen aynı yerde yeniden oynanır', () => {
+  // Ölçer, sonra lambaya uymayan kararı bir kez verir, sonra doğrusunu: bağımsız bölümde ilk denemeler yanlış kalır.
+  const fail = (S: any) => { const tried = new Set<number>(); for (let n = 0; n < 900 && S.step !== 'end'; n++) { let id: string = R.expected(S); if (id.startsWith('shelf-') && !tried.has(S.sel)) { tried.add(S.sel); id = id === 'shelf-il' ? 'shelf-ya' : 'shelf-il'; } act(S, id); } };
+  it('yeni kayıtta yalnız sıradaki bölüm oynanır', () => {
+    const S = fresh(1); for (let i = 1; i < R.LEVELS.length; i++) expect(R.jumpTo(S, i), String(i)).toBe(false);
+  });
+  it('kaç kez takılırsa takılsın ileri gidilmez; tek ana yol yeni parçalarla tekrar', () => {
+    for (const l of ['L03', 'L07', 'L10']) {
+      const S = at(l, 3), li = idx(l);
+      for (let turn = 1; turn <= 5; turn++) {
+        fail(S); expect(S.result.pass, l).toBe(false);
+        expect(ids(S).filter((x) => x !== 'listen')).toEqual(['again']); expect(R.expected(S)).toBe('again');
+        expect(S.completed[R.LEVELS[li].id]).toBeUndefined(); expect(R.playable(S, li + 1)).toBe(false); expect(R.jumpTo({ ...S, open: { ...S.open } }, li + 1)).toBe(false);
+        act(S, 'again'); expect(S.li).toBe(li); expect(S.step).toBe('intro');
+      }
+      for (let n = 0; n < 900 && S.step !== 'end'; n++) act(S, R.expected(S));
+      expect(S.result.pass).toBe(true); expect(ids(S)).toContain('onward');
+    }
+  });
 });

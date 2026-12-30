@@ -193,12 +193,14 @@
     if (s.fight) s.fight.n = s.fight.cut ? 1 : 0;
     return s;
   }
-  /** Sıradaki bölüm: açık ve bitmemiş ilk bölüm, yoksa oyun sırasındaki bir sonraki. */
+  const firstLeft = (s) => LEVELS.findIndex((l) => !s.completed[l.id]);
+  /** Bölüm atlanmaz: yalnız geçilenler, sıradaki ilk geçilmemiş bölüm ve kayıtta yarım kalan bölüm oynanır. */
+  const playable = (s, i) => !!LEVELS[i] && (!!s.completed[LEVELS[i].id] || i === s.li || i === firstLeft(s));
+  /** Sıradaki bölüm: geçilmemiş ilk bölüm (eski kayıtta araya girenler dahil), hepsi geçildiyse sıradaki. */
   function nextOf(s) {
-    const free = (i) => s.open[LEVELS[i].id] && !s.completed[LEVELS[i].id], all = LEVELS.map((_, i) => i);
-    const hit = all.find((i) => i !== s.li && free(i)); // eski kayıtta araya giren yeni bölümler atlanmaz
-    if (hit !== undefined) return hit;
-    return s.li + 1 < LEVELS.length && s.open[LEVELS[s.li + 1].id] ? s.li + 1 : null;
+    const left = firstLeft(s);
+    if (left >= 0) return left === s.li ? null : left;
+    return s.li + 1 < LEVELS.length ? s.li + 1 : null;
   }
 
   // Bir işin ilk denemesi kaydedilir; ipucu kullanıldıysa bağımsız sayılmaz.
@@ -271,19 +273,17 @@
     // Pazarda her karar ilk denemede lambayla uyuşmalı: ölçüp yazı tura atarak geçilmesin.
     const pass = (!indep || right >= Math.ceil(total * 0.8)) && (!lv.plan || f.every((x) => x.step !== 'kanit' || x.ok));
     s.result = { right, total, pass, repair: pass ? null : Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
-    s.completed[lv.id] = { right, total };
+    const fresh = !s.completed[lv.id];
     if (indep && total && clean === total) s.mastered[lv.id] = true;
-    // Üçüncü gelişte yol açılır: takılan öğrenci kapıda kalmaz. Ustalık işareti yine verilmez.
-    const through = pass || s.visits[lv.id] >= 3;
-    if (through) {
+    // Geçilmeyen bölüm bitmiş sayılmaz ve arkası açılmaz: aynı bölüm yeni parçalarla hemen yeniden oynanır.
+    if (pass) {
+      s.completed[lv.id] = { right, total };
       const after = LEVELS.slice(s.li + 1);
       for (const l of [after[0], after.find((x) => !s.completed[x.id])]) if (l) s.open[l.id] = true;
-      // Eski dört bölümlük oyunu bitiren öğrenciye bütün bölümler açılır.
-      if (s.old && lv.id === `${ID}-L04`) LEVELS.forEach((l) => { s.open[l.id] = true; });
     }
     if (!indep) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: total, tasksCorrect: right, tasksIndependentCorrect: indep ? clean : 0 });
-    s.step = 'end'; if (through && s.li === LEVELS.length - 1 && LEVELS.every((l) => s.completed[l.id])) s.done = true;
+    s.step = 'end'; if (pass && (fresh || s.li === LEVELS.length - 1) && firstLeft(s) < 0) s.done = true;
   }
   const go = (s, li) => { s.done = false; begin(s, li); };
 
@@ -314,7 +314,7 @@
       if (s.hint < level(s).hints) ids.push('hint');
       ids.push('leave');
     }
-    if (s.step === 'end') { if (nextOf(s) !== null && !s.done) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
+    if (s.step === 'end') { if (s.result.pass !== false && nextOf(s) !== null && !s.done) ids.push('onward'); ids.push('again'); }
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
 
@@ -407,14 +407,13 @@
     }
     if (id === 'onward') return go(s, nextOf(s));
     if (id === 'again') return go(s, s.li);
-    if (id === 'repair') return go(s, indexOfId(s.result.repair));
   }
 
   /** Sıradaki doğru hamle (rehber, ipucu ve denetim tanığı kullanır). */
   function expected(s) {
     migrate(s);
     if (s.step === 'intro') return 'start';
-    if (s.step === 'end') return nextOf(s) !== null && !s.done ? 'onward' : 'again';
+    if (s.step === 'end') return s.result.pass !== false && nextOf(s) !== null && !s.done ? 'onward' : 'again';
     if (s.step === 'road') return dark(s) < 0 ? 'wave' : 'lantern-' + dark(s);
     if (s.step === 'fight') return dark(s) < 0 ? 'advance' : 'bench';
     const t = s.paths[s.cur];
@@ -466,10 +465,10 @@
   }
 
   window.GAME_RULES = {
-    KINDS, PROPS, CLAIMS, MIXED, inSeries, lampOn, LEVELS, ERROR_TO_LEVEL, init, migrate, actions, apply, level, conducts, closes, closesIt, gripOf, gripPart, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested, trayOf, nextOf, metalsTried, needSkin, needGuess, needPlan,
+    KINDS, PROPS, CLAIMS, MIXED, inSeries, lampOn, LEVELS, ERROR_TO_LEVEL, init, migrate, actions, apply, level, conducts, closes, closesIt, gripOf, gripPart, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested, trayOf, nextOf, metalsTried, needSkin, needGuess, needPlan, playable,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.paths.filter((t) => t.lit).length / (s.paths.length + 1))) / LEVELS.length)),
-    jumpTo(s, i) { migrate(s); if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },
+    jumpTo(s, i) { migrate(s); if (!playable(s, i)) return false; s.events = []; go(s, i); return true; },
     // Tahminin iyisi kötüsü yok: ikisi de öğrenciyi ölçüme götürür.
     goodActions: (s) => { const id = expected(s); return new Set(id.startsWith('guess-') ? ['guess-il', 'guess-ya'] : [id]); },
     tags(s, a) {

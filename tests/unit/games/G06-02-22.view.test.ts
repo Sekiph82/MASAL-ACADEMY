@@ -29,7 +29,7 @@ async function start() {
 const press = async (id: string) => { const b = document.querySelector<HTMLButtonElement>(`[data-ga-action="${id}"]`); expect(b, id).toBeTruthy(); b!.click(); await tick(); };
 const open = async (R: any, GA: any, level: string, seed: number) => {
   GA.reset(seed); const s = GA.snapshot(), li = R.LEVELS.findIndex((l: any) => l.id.endsWith(level));
-  s.open[R.LEVELS[li].id] = true; expect(R.jumpTo(s, li)).toBe(true); GA.restore(s); await tick();
+  R.LEVELS.forEach((x: any, i: number) => { if (i < li) s.completed[x.id] = { right: 1, total: 1 }; else delete s.completed[x.id]; }); expect(R.jumpTo(s, li)).toBe(true); GA.restore(s); await tick();
 };
 
 // İki maddeli eşyanın adı ile "iletir / iletken / yalıtkan" aynı cümlede ya da aynı kartta yan yana gelemez.
@@ -103,4 +103,33 @@ describe('ekran: iki maddeli eşyaya bütün olarak iletken ya da yalıtkan denm
     expect(document.querySelector('#menu')!.textContent).toContain(tr['ui.wipeOne']);
     expect(Object.keys(GA.state().completed)).toHaveLength(10);
   });
+});
+
+// Canlıda görülmüş iki sürümün (8b28765: dört bölüm, b4eddda: on bölüm) kendi kurallarıyla üretilen kayıtlar:
+// her bölümde giriş, çanta, dövüş ve son anı.
+describe('yayımlanmış sürümlerin kayıtları kayıpsız ve hatasız açılır', () => {
+  const saves = JSON.parse(src('qa/old-saves-live.json'));
+  for (const [ver, set] of Object.entries<any>(saves)) {
+    it(`${ver}: ${Object.keys(set).length} kayıt açılır, ekrana basılır ve bölüm sonuna kadar oynanır`, async () => {
+      const { R, GA } = await boot(), errors: string[] = [];
+      const onErr = (e: any) => errors.push(String(e.message)); window.addEventListener('error', onErr);
+      for (const [name, snap] of Object.entries<any>(set)) {
+        GA.restore(R.migrate(JSON.parse(JSON.stringify(snap)))); await tick(); // oyun da restore'dan önce migrate eder (usable)
+        let S = GA.state();
+        expect(R.level(S).id, name).toContain(name.slice(0, 3)); expect(S.step, name).toBe(snap.step);
+        expect(Object.keys(S.completed), name).toEqual(Object.keys(snap.completed));
+        expect(Object.keys(snap.mastered).every((k) => S.mastered[k]), name).toBe(true);
+        expect(document.querySelector('#ui')!.children.length, name).toBeGreaterThan(0);
+        for (let n = 0; n < 250 && GA.state().step !== 'end'; n++) {
+          const id: string = R.expected(GA.state());
+          if (id === 'advance') (document.querySelector('#chip') as HTMLElement).dataset.gaAction = 'advance';
+          await press(id);
+        }
+        S = GA.state(); expect(S.step, name).toBe('end');
+        const next = document.querySelector('[data-ga-action="onward"], [data-ga-action="again"]');
+        if (!S.done) { expect(next, name).toBeTruthy(); await press((next as HTMLElement).dataset.gaAction!); expect(GA.state().step, name).toBe('intro'); }
+      }
+      window.removeEventListener('error', onErr); expect(errors).toEqual([]);
+    }, 120_000);
+  }
 });

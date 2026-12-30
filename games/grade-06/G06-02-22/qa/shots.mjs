@@ -55,6 +55,6 @@ const steps = {
   },
 };
 // Bölüm kimliğiyle açılır: sıra değişse de aynı bölüm gelir.
-const jump = (id) => p.evaluate((id) => { const s = __GA__.snapshot(), R = GAME_RULES, li = R.LEVELS.findIndex((l) => l.id.endsWith(id)); s.open[R.LEVELS[li].id] = true; R.jumpTo(s, li); __GA__.restore(s); }, id);
+const jump = (id) => p.evaluate((id) => { const s = __GA__.snapshot(), R = GAME_RULES, li = R.LEVELS.findIndex((l) => l.id.endsWith(id)); R.LEVELS.slice(0, li).forEach((x) => { s.completed[x.id] = { right: 1, total: 1 }; }); R.jumpTo(s, li); __GA__.restore(s); }, id);
 try { for (const k of only ? only.split(',') : Object.keys(steps)) { console.log('>', k); await steps[k](); } } catch (e) { console.log('DURDU', e.message.slice(0, 1200), await st()); await shot('99-hata'); }
 console.log('hatalar', errs, 'dış istek', ext); await b.close(); srv.close();
