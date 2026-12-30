@@ -689,6 +689,59 @@ export function buildClassroom(ctx) {
       entry.target.disabled = !deliver;
     }
   };
+  // L175 turns a peer diary into a small physical reading-and-revision loop.
+  // The learner opens a notebook, marks a text clue on the desk, then pins a
+  // revised private practice note to a class board. Draft text is never stored
+  // by the world; only these authored scene actions change the room.
+  const reflectionStations = {};
+  for (const [kind, deskIndex, tint, diaryLabel, evidenceLabel, distractorLabel] of [
+    ['guided', 0, coral, 'PEER DIARY · CLASS POSTER', 'RIVER PLAN · PARTNER HELP', 'FINISHED BEFORE LUNCH'],
+    ['transfer', 1, softBlue, 'NEW DIARY · READING CORNER', 'READ ONE PARAGRAPH · AFTER PRACTICE', 'SAT BY THE WINDOW'],
+  ]) {
+    const desk = studentDesks[deskIndex];
+    const book = new THREE.Group(); book.name = `school-reflection-${kind}-diary`; book.position.set(0, 0.89, -0.09); desk.add(book);
+    addBox(`school-reflection-${kind}-cover`, 0.38, 0.045, 0.30, tint, 0, 0, 0, book, 0.014);
+    const coverText = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.16), new THREE.MeshStandardMaterial({ map: detailCardMaterial(diaryLabel, '#fff2d1').map, roughness: 0.82 }));
+    coverText.rotation.x = -Math.PI / 2; coverText.position.set(0, 0.026, 0); coverText.userData.noOutline = true; book.add(coverText);
+    const diaryTarget = ctx.registerInteract(book, { id: `school-reflection-${kind}-diary`, label: `Open ${kind} peer diary`, location: 'classroom', range: 4.2, disabled: true, onUse: () => ctx.onSchoolReflectionTap?.('diary') });
+    const evidence = {};
+    for (const [key, label, x] of [['correct', evidenceLabel, -0.22], ['other', distractorLabel, 0.22]]) {
+      const card = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.025, 0.19), new THREE.MeshStandardMaterial({ color: key === 'correct' ? 0xffe3aa : 0xf1e7d8, roughness: 0.86 }));
+      card.name = `school-reflection-${kind}-${key}-evidence`; card.position.set(x, 0.90, 0.18); card.userData.noOutline = true; desk.add(card);
+      const text = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.13), new THREE.MeshStandardMaterial({ map: detailCardMaterial(label, '#fff9e9').map, roughness: 0.9 }));
+      text.rotation.x = -Math.PI / 2; text.position.set(0, 0.014, 0); text.userData.noOutline = true; card.add(text);
+      const target = ctx.registerInteract(card, { id: `school-reflection-${kind}-${key}-evidence`, label: `Diary clue: ${label}`, location: 'classroom', range: 4.2, disabled: true, onUse: () => ctx.onSchoolReflectionTap?.(key === 'correct' ? 'evidence-correct' : 'evidence-other') });
+      evidence[key] = { card, target };
+    }
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.045), new THREE.MeshStandardMaterial({ color: mint, emissive: mint.color, emissiveIntensity: 0.08, roughness: 0.65 }));
+    pin.name = `school-reflection-${kind}-pin-board`; pin.position.set(0, 1.95, -1.91); pin.userData.noOutline = true; root.add(pin);
+    const pinText = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.14), new THREE.MeshStandardMaterial({ map: detailCardMaterial('PIN REVISED NOTE', '#efffed').map, roughness: 0.9 }));
+    pinText.position.set(0, 0, 0.026); pinText.userData.noOutline = true; pin.add(pinText);
+    const pinTarget = ctx.registerInteract(pin, { id: `school-reflection-${kind}-pin-board`, label: 'Pin the revised reflection to the class board', location: 'classroom', range: 4.2, disabled: true, onUse: () => ctx.onSchoolReflectionTap?.('board') });
+    reflectionStations[kind] = { book, diaryTarget, evidence, pin, pinTarget };
+  }
+  ctx.setSchoolReflectionStage = (stage) => {
+    const guided = String(stage || '').startsWith('school-reflection-guided-') || stage === 'school-reflection-ready';
+    const transfer = String(stage || '').startsWith('school-reflection-transfer-');
+    const active = guided ? 'guided' : transfer ? 'transfer' : null;
+    const canOpen = stage === 'school-reflection-ready' || stage === 'school-reflection-transfer-ready';
+    const canRead = stage === 'school-reflection-guided-read' || stage === 'school-reflection-transfer-read';
+    const canPin = stage === 'school-reflection-guided-pin' || stage === 'school-reflection-transfer-pin';
+    const complete = stage === 'school-reflection-guided-complete' || stage === 'school-reflection-transfer-complete';
+    for (const [kind, station] of Object.entries(reflectionStations)) {
+      const visible = kind === active;
+      station.book.visible = visible;
+      station.diaryTarget.disabled = !visible || !canOpen;
+      for (const entry of Object.values(station.evidence)) {
+        entry.card.visible = visible;
+        entry.target.disabled = !visible || !canRead;
+      }
+      station.pin.visible = visible && (canPin || complete);
+      station.pinTarget.disabled = !visible || !canPin;
+      station.pin.material.color.set(complete && visible ? 0x71d7a6 : 0x9bd7b8);
+      station.pin.material.emissiveIntensity = complete && visible ? 0.25 : 0.08;
+    }
+  };
   const classroomPredictionTargets = [];
   const classroomPredictionHit = (id, label, x, action) => {
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.42), new THREE.MeshBasicMaterial({

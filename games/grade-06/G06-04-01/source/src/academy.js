@@ -167,6 +167,8 @@ export const SCHOOL_GAME_DESIGN_LEVEL_ID = 'G06-04-01-L173';
 export const SCHOOL_GAME_DESIGN_TASK_ID = 'G06-04-01-L173-design-and-playtest-classroom-game';
 export const SCHOOL_COURIER_LEVEL_ID = 'G06-04-01-L174';
 export const SCHOOL_COURIER_TASK_ID = 'G06-04-01-L174-listen-collect-and-deliver-classroom-supplies';
+export const SCHOOL_READING_REFLECTION_LEVEL_ID = 'G06-04-01-L175';
+export const SCHOOL_READING_REFLECTION_TASK_ID = 'G06-04-01-L175-read-reflect-revise-and-pin-a-diary-note';
 export const SCHOOL_PROHIBITION_TASK_ID = 'G06-04-01-L148-build-and-transfer-a-lesson-time-prohibition';
 export const ERROR_CODES = Object.freeze({
   event: 'E_SCHOOL_EVENT_CONTEXT', evidence: 'E_SCHOOL_EVENT_EVIDENCE',
@@ -1016,6 +1018,11 @@ export const ACTION = Object.freeze({
   L174_TRANSFER_HEARD: 'art-club-supply-request-heard', L174_TRANSFER_PICKUP: 'collect-requested-paper-crate',
   L174_TRANSFER_PICKUP_MISS: 'collect-wrong-book-crate', L174_TRANSFER_DELIVER: 'deliver-paper-crate-to-art-table',
   L174_TRANSFER_DELIVER_MISS: 'deliver-paper-crate-to-reading-table',
+  INSPECT_L175_DIARY: 'open-peer-study-diary', L175_GUIDED_EVIDENCE: 'pin-diary-evidence-guided', L175_GUIDED_EVIDENCE_MISS: 'pin-unrelated-diary-detail-guided',
+  L175_GUIDED_DRAFT: 'submit-guided-reading-reflection', L175_GUIDED_REVEAL: 'reveal-final-diary-detail', L175_GUIDED_REVISE: 'submit-revised-reading-reflection', L175_GUIDED_PIN: 'pin-revised-reflection-to-class-board',
+  START_L175_TRANSFER: 'start-new-peer-diary-transfer', INSPECT_L175_TRANSFER: 'open-new-peer-study-diary',
+  L175_TRANSFER_EVIDENCE: 'pin-new-diary-evidence', L175_TRANSFER_EVIDENCE_MISS: 'pin-unrelated-new-diary-detail',
+  L175_TRANSFER_DRAFT: 'submit-new-reading-reflection', L175_TRANSFER_REVEAL: 'reveal-new-diary-final-detail', L175_TRANSFER_REVISE: 'submit-revised-new-reading-reflection', L175_TRANSFER_PIN: 'pin-new-reflection-to-class-board',
 });
 
 const PHASE = 'model';
@@ -1031,6 +1038,7 @@ STAGES.push('school-study-ready', 'school-study-guided-read', 'school-study-guid
 STAGES.push('school-notice-ready', 'school-notice-guided-read', 'school-notice-guided-question', 'school-notice-guided-evidence', 'school-notice-guided-complete', 'school-notice-transfer-ready', 'school-notice-transfer-read', 'school-notice-transfer-question', 'school-notice-transfer-evidence', 'school-notice-transfer-complete');
 STAGES.push('school-game-design-ready', 'school-game-design-guided-read', 'school-game-design-guided-second', 'school-game-design-guided-third', 'school-game-design-guided-rule', 'school-game-design-guided-test', 'school-game-design-guided-complete', 'school-game-design-transfer-ready', 'school-game-design-transfer-read', 'school-game-design-transfer-second', 'school-game-design-transfer-third', 'school-game-design-transfer-rule', 'school-game-design-transfer-test', 'school-game-design-transfer-complete');
 STAGES.push('school-courier-guided-request', 'school-courier-guided-request-playing', 'school-courier-guided-pickup', 'school-courier-guided-deliver', 'school-courier-guided-complete', 'school-courier-transfer-request', 'school-courier-transfer-request-playing', 'school-courier-transfer-pickup', 'school-courier-transfer-deliver', 'school-courier-transfer-complete');
+STAGES.push('school-reflection-ready', 'school-reflection-guided-read', 'school-reflection-guided-evidence', 'school-reflection-guided-draft', 'school-reflection-guided-reveal', 'school-reflection-guided-revise', 'school-reflection-guided-pin', 'school-reflection-guided-complete', 'school-reflection-transfer-ready', 'school-reflection-transfer-read', 'school-reflection-transfer-evidence', 'school-reflection-transfer-draft', 'school-reflection-transfer-reveal', 'school-reflection-transfer-revise', 'school-reflection-transfer-pin', 'school-reflection-transfer-complete');
 STAGES.push('school-activity-ready', 'school-activity-guided-choose', 'school-activity-guided-library-reason', 'school-activity-guided-library-sentence', 'school-activity-guided-science-reason', 'school-activity-guided-science-sentence', 'school-activity-guided-sport-reason', 'school-activity-guided-sport-sentence', 'school-activity-guided-complete', 'school-activity-transfer-ready', 'school-activity-transfer-choose', 'school-activity-transfer-art-reason', 'school-activity-transfer-art-sentence', 'school-activity-transfer-garden-reason', 'school-activity-transfer-garden-sentence', 'school-activity-transfer-music-reason', 'school-activity-transfer-music-sentence', 'school-activity-transfer-complete');
 STAGES.push('school-rules-ready', 'school-rules-guided-listen', 'school-rules-guided-walk', 'school-rules-guided-complete', 'school-rules-transfer-ready', 'school-rules-transfer-lab', 'school-rules-transfer-queue', 'school-rules-transfer-complete');
 STAGES.push('school-duty-ready', 'school-duty-guided-library', 'school-duty-guided-classroom', 'school-duty-guided-complete', 'school-duty-transfer-ready', 'school-duty-transfer-event', 'school-duty-transfer-sentence', 'school-duty-transfer-complete');
@@ -1698,6 +1706,20 @@ export const rules = Object.freeze({
     if (state.stage === 'school-courier-transfer-pickup') return [{ id: ACTION.L174_TRANSFER_PICKUP }, { id: ACTION.L174_TRANSFER_PICKUP_MISS }];
     if (state.stage === 'school-courier-transfer-deliver') return [{ id: ACTION.L174_TRANSFER_DELIVER }, { id: ACTION.L174_TRANSFER_DELIVER_MISS }];
     if (state.stage === 'school-courier-transfer-complete') return [];
+    if (state.stage === 'school-reflection-ready') return [{ id: ACTION.INSPECT_L175_DIARY }];
+    if (state.stage === 'school-reflection-guided-read') return [ACTION.L175_GUIDED_EVIDENCE, ACTION.L175_GUIDED_EVIDENCE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-reflection-guided-draft') return [{ id: ACTION.L175_GUIDED_DRAFT }];
+    if (state.stage === 'school-reflection-guided-reveal') return [{ id: ACTION.L175_GUIDED_REVEAL }];
+    if (state.stage === 'school-reflection-guided-revise') return [{ id: ACTION.L175_GUIDED_REVISE }];
+    if (state.stage === 'school-reflection-guided-pin') return [{ id: ACTION.L175_GUIDED_PIN }];
+    if (state.stage === 'school-reflection-guided-complete') return [{ id: ACTION.START_L175_TRANSFER }];
+    if (state.stage === 'school-reflection-transfer-ready') return [{ id: ACTION.INSPECT_L175_TRANSFER }];
+    if (state.stage === 'school-reflection-transfer-read') return [ACTION.L175_TRANSFER_EVIDENCE, ACTION.L175_TRANSFER_EVIDENCE_MISS].map((id) => ({ id }));
+    if (state.stage === 'school-reflection-transfer-draft') return [{ id: ACTION.L175_TRANSFER_DRAFT }];
+    if (state.stage === 'school-reflection-transfer-reveal') return [{ id: ACTION.L175_TRANSFER_REVEAL }];
+    if (state.stage === 'school-reflection-transfer-revise') return [{ id: ACTION.L175_TRANSFER_REVISE }];
+    if (state.stage === 'school-reflection-transfer-pin') return [{ id: ACTION.L175_TRANSFER_PIN }];
+    if (state.stage === 'school-reflection-transfer-complete') return [];
     if (state.stage === 'school-quiet-transfer-complete') return [];
     return [];
   },
@@ -2532,6 +2554,21 @@ export const rules = Object.freeze({
       case ACTION.L174_TRANSFER_HEARD: if (state.stage === 'school-courier-transfer-request-playing') state.stage = 'school-courier-transfer-pickup'; break;
       case ACTION.L174_TRANSFER_PICKUP: if (state.stage === 'school-courier-transfer-pickup') state.stage = 'school-courier-transfer-deliver'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
       case ACTION.L174_TRANSFER_DELIVER: if (state.stage === 'school-courier-transfer-deliver') state.stage = 'school-courier-transfer-complete'; else { state.mistakes += 1; state.listeningMistakes += 1; } break;
+      case ACTION.INSPECT_L175_DIARY: state.stage = 'school-reflection-guided-read'; break;
+      case ACTION.L175_GUIDED_EVIDENCE: state.stage = 'school-reflection-guided-draft'; break;
+      case ACTION.L175_GUIDED_EVIDENCE_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L175_GUIDED_DRAFT: state.stage = 'school-reflection-guided-reveal'; break;
+      case ACTION.L175_GUIDED_REVEAL: state.stage = 'school-reflection-guided-revise'; break;
+      case ACTION.L175_GUIDED_REVISE: state.stage = 'school-reflection-guided-pin'; break;
+      case ACTION.L175_GUIDED_PIN: state.stage = 'school-reflection-guided-complete'; break;
+      case ACTION.START_L175_TRANSFER: state.stage = 'school-reflection-transfer-ready'; state.listeningMistakes = 0; break;
+      case ACTION.INSPECT_L175_TRANSFER: state.stage = 'school-reflection-transfer-read'; break;
+      case ACTION.L175_TRANSFER_EVIDENCE: state.stage = 'school-reflection-transfer-draft'; break;
+      case ACTION.L175_TRANSFER_EVIDENCE_MISS: state.mistakes += 1; state.listeningMistakes += 1; break;
+      case ACTION.L175_TRANSFER_DRAFT: state.stage = 'school-reflection-transfer-reveal'; break;
+      case ACTION.L175_TRANSFER_REVEAL: state.stage = 'school-reflection-transfer-revise'; break;
+      case ACTION.L175_TRANSFER_REVISE: state.stage = 'school-reflection-transfer-pin'; break;
+      case ACTION.L175_TRANSFER_PIN: state.stage = 'school-reflection-transfer-complete'; break;
       case ACTION.L160_GUIDED_FIRST_MISS: case ACTION.L160_GUIDED_PACK_MISS:
       case ACTION.L160_TRANSFER_NORMALLY_MISS: case ACTION.L160_TRANSFER_CHECK_MISS:
       case ACTION.L162_GUIDED_HUNDREDS_MISS: case ACTION.L162_GUIDED_TENS_MISS: case ACTION.L162_GUIDED_ONES_MISS: case ACTION.L162_GUIDED_LABEL_MISS:
@@ -3016,6 +3053,15 @@ export function installAcademy({
       scheduleSave(); scheduleRender('start-school-courier');
     }
     ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'guided' }); onStart();
+  }
+
+  function beginSchoolReadingReflectionDirect() {
+    const current = api.state();
+    if (current.stage === 'school-reflection-transfer-complete' || !STAGES.slice(STAGES.indexOf('school-reflection-ready'), STAGES.indexOf('school-reflection-transfer-complete') + 1).includes(current.stage)) {
+      kernelRestore({ ...current, stage: 'school-reflection-ready', turn: Math.max(current.turn, 50000), listeningMistakes: 0 });
+      scheduleSave(); scheduleRender('start-school-reading-reflection');
+    }
+    ctxLocation('classroom'); bridge.emit('level_started', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'guided' }); onStart();
   }
 
   function ctxLocation(location) {
@@ -3847,6 +3893,23 @@ export function installAcademy({
     }
     if (id === ACTION.START_L173_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'independent' });
     if (id === ACTION.START_L174_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'independent' });
+    if (id === ACTION.START_L175_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'independent' });
+    const readingReflectionExpected = new Map([
+      [ACTION.L175_GUIDED_EVIDENCE, 'school-reflection-guided-draft'], [ACTION.L175_GUIDED_EVIDENCE_MISS, null],
+      [ACTION.L175_GUIDED_DRAFT, 'school-reflection-guided-reveal'], [ACTION.L175_GUIDED_REVEAL, 'school-reflection-guided-revise'],
+      [ACTION.L175_GUIDED_REVISE, 'school-reflection-guided-pin'], [ACTION.L175_GUIDED_PIN, 'school-reflection-guided-complete'],
+      [ACTION.L175_TRANSFER_EVIDENCE, 'school-reflection-transfer-draft'], [ACTION.L175_TRANSFER_EVIDENCE_MISS, null],
+      [ACTION.L175_TRANSFER_DRAFT, 'school-reflection-transfer-reveal'], [ACTION.L175_TRANSFER_REVEAL, 'school-reflection-transfer-revise'],
+      [ACTION.L175_TRANSFER_REVISE, 'school-reflection-transfer-pin'], [ACTION.L175_TRANSFER_PIN, 'school-reflection-transfer-complete'],
+    ]);
+    if (readingReflectionExpected.has(id)) {
+      const transfer = id.startsWith('pin-new-') || id.startsWith('submit-new-') || id.startsWith('reveal-new-') || id.startsWith('submit-revised-new-') || id === ACTION.L175_TRANSFER_EVIDENCE_MISS;
+      const correct = Boolean(readingReflectionExpected.get(id)) && api.state().stage === readingReflectionExpected.get(id);
+      const stepId = id.includes('evidence') ? 'select-text-evidence' : id.includes('draft') || id.includes('reflection') ? 'write-and-revise-personal-response' : id.includes('reveal') ? 'revisit-reading-after-new-detail' : 'pin-revised-work-to-class-board';
+      bridge.emit('attempt', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, taskId: SCHOOL_READING_REFLECTION_TASK_ID, stepId: `${transfer ? 'new-study-diary' : 'guided-peer-diary'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_27', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L175_GUIDED_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L175_TRANSFER_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+    }
     const courierExpected = new Map([
       [ACTION.L174_GUIDED_PICKUP, 'school-courier-guided-deliver'], [ACTION.L174_GUIDED_PICKUP_MISS, null],
       [ACTION.L174_GUIDED_DELIVER, 'school-courier-guided-complete'], [ACTION.L174_GUIDED_DELIVER_MISS, null],
@@ -3944,6 +4007,7 @@ export function installAcademy({
     else if (startLevelId === SCHOOL_NOTICE_LEVEL_ID) beginSchoolNoticeDirect();
     else if (startLevelId === SCHOOL_GAME_DESIGN_LEVEL_ID) beginSchoolGameDesignDirect();
     else if (startLevelId === SCHOOL_COURIER_LEVEL_ID) beginSchoolCourierDirect();
+    else if (startLevelId === SCHOOL_READING_REFLECTION_LEVEL_ID) beginSchoolReadingReflectionDirect();
     else if (startLevelId === LEVEL_ID) onStart();
     scheduleRender('init');
   });
@@ -3965,6 +4029,7 @@ export function installAcademy({
     if (!awaitingInit && levelId === SCHOOL_NOTICE_LEVEL_ID) beginSchoolNoticeDirect();
     if (!awaitingInit && levelId === SCHOOL_GAME_DESIGN_LEVEL_ID) beginSchoolGameDesignDirect();
     if (!awaitingInit && levelId === SCHOOL_COURIER_LEVEL_ID) beginSchoolCourierDirect();
+    if (!awaitingInit && levelId === SCHOOL_READING_REFLECTION_LEVEL_ID) beginSchoolReadingReflectionDirect();
     if (!awaitingInit && levelId === LISTENING_LEVEL_ID) beginListeningDirect();
     if (!awaitingInit && levelId === DETAILS_LEVEL_ID) beginDetailsDirect();
     if (!awaitingInit && levelId === TRANSFER_LEVEL_ID) beginTransferDirect();

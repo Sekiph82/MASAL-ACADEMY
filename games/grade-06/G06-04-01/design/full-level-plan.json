@@ -5,7 +5,7 @@
   "status": "full_draft_plan_review_required_partially_implemented",
   "primary_level_target": 180,
   "primary_level_count": 180,
-  "implemented_primary_level_count": 85,
+  "implemented_primary_level_count": 86,
   "accepted_primary_level_count": 0,
   "visual_contract": {
     "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
@@ -5628,11 +5628,11 @@
         "ENG.6.2.R4.a",
         "ENG.6.2.R4.c"
       ],
-      "knowledge": "Reflect on a fictional study diary and revise a short response using a text clue.",
-      "skill": "Combine the listed Okuma process components with an original world action; preserve the evidence link and explain why the selected action fits.",
-      "game_mechanic": "Integrated world mission: Choose one evidence phrase, draft a response and revise it after revealing a missing detail. Scene reference: classroom, study corner, group tables and class noticeboard. This scene and its lesson interaction are planned, not implemented in the current prototype.",
-      "student_action": "Choose one evidence phrase, draft a response and revise it after revealing a missing detail.",
-      "correct_answer_or_rubric": "Reflection cites the diary and the revision fixes the stated gap.",
+      "knowledge": "Read a short fictional study diary, connect a written detail to the writer's thought or feeling, then revise a personal response after new evidence appears.",
+      "skill": "Use reading evidence to convey an individual thought or feeling and carefully revise a personal response when a new diary detail changes or extends the interpretation.",
+      "game_mechanic": "Reading-corner diary studio: open a physical diary on a 3D student desk, choose a text-evidence strip from the desk, write a private first response in the education panel, reveal the diary's final line, revise the response, and physically pin the revised note to a small class board. The independent pass opens a different diary on the other desk, uses a new evidence set and context, and requires a fresh response and revision. The open writing is not stored, sent or automatically scored; the world action validates the reading-and-revision sequence only.",
+      "student_action": "Open the peer diary, inspect its written entry, tap the diary detail that best supports a thought or feeling, type an original response, read the newly revealed final line, revise the response to account for it, and tap the 3D board to pin the revision. Repeat with a different diary and context without the guided model.",
+      "correct_answer_or_rubric": "For the supported evidence action, select the diary detail that directly supports the stated interpretation; the time-only distractor does not explain the writer's feeling. The learner's written response must be reviewed by a teacher or partner for a relevant diary detail, an individually expressed thought or feeling, and a revision that accounts for the newly revealed line. This prototype does not score writing quality or claim independent mastery automatically; game completion records the interaction route with zero automatic independent-credit tasks.",
       "error_code": "E_INT_27",
       "remediation_level_id": "G06-04-01-L175-R",
       "remediation": {
@@ -5642,14 +5642,23 @@
         "repair_action": "Reveal one fresh contrast clue, have the learner compare both possibilities and retry with a different response path.",
         "retry_rule": "Do not award independent mastery from a repaired attempt."
       },
-      "independent_application": "Review a new study diary response, identify one unsupported claim and rewrite it using a specific evidence phrase.",
+      "independent_application": "In the new reading-corner diary, identify the detail supporting the writer's calmer feeling, write a personal response, then revise it after the writer's later act of helping a visitor is revealed; pin the updated work to the 3D board. Teacher or partner review is required to judge the written rubric.",
       "difficulty": "5/5 proposed; teacher review required",
       "official_source": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
       "official_outcome_description": "Okuduklarına ilişkin bilgi, düşünce ve duygularını aktarır (günlük/çalışma rutinleri, sınıf etkinlikleri, 100-500 sayılar, 1-50 sıra sayıları).",
       "source_registry_id": "G6-ING-32",
       "design_signature": "integrated|Review diary evidence|ENG.6.2.R4.|ENG.6.2.R4.a,ENG.6.2.R4.c",
+      "novelty_review": {
+        "status": "implemented_distinct_loop_review_required",
+        "related_planned_level_ids": [
+          "G06-04-01-L171",
+          "G06-04-01-L173"
+        ],
+        "rationale": "L171 repairs an event notice by choosing a missing question word and retrieving a source answer. L173 designs and playtests an ordered classroom mini-game. L175 instead reads a first-person diary, cites a line supporting a thought or feeling, authors and revises a private written response after a new diary line, then pins the revised artifact in the room.",
+      "evidence_required": "Focused Puppeteer browser QA passed projected world mouse and Chromium touch emulation: both diary stations open, wrong evidence remains retryable, the supported clue advances, local-only first drafts and revisions stay out of telemetry, the newly revealed line is read, and the revised note is physically displayed on the classroom blackboard in both contexts. Direct ERA SDK start and zero automatic independent credit are asserted; zero page errors. Screenshots: qa/level-L175-guided-pinned-mouse-1400x876.png, qa/level-L175-guided-pinned-touch-1400x876.png, qa/level-L175-transfer-pinned-mouse-1400x876.png, qa/level-L175-transfer-pinned-touch-1400x876.png. Teacher/partner review is still required for the open writing rubric; student and physical SM-X810 evidence are separate."
+      },
       "voice_recording": "not used",
-      "review_status": "review_required",
+      "review_status": "implemented_review_required",
       "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1"
     },
     {

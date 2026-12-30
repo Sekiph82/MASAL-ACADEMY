@@ -195,6 +195,8 @@ export function installLearning(ctx, academy) {
   workbench.append(workbenchTitle, workbenchItems);
   let workbenchFamily = '';
   let workbenchParts = [];
+  let schoolReflectionGuidedDraft = '';
+  let schoolReflectionTransferDraft = '';
   let sequenceOptions = [];
   let sequenceBuildQueued = false;
   const meaningPredictionClues = new Set();
@@ -279,6 +281,20 @@ export function installLearning(ctx, academy) {
       : stage.endsWith('-deliver')
         ? (transfer ? (object === 'art' ? 'deliver-paper-crate-to-art-table' : 'deliver-paper-crate-to-reading-table') : (object === 'reading' ? 'deliver-book-crate-to-reading-table' : 'deliver-book-crate-to-art-table'))
         : null;
+    if (action && (academy.api.legalActions?.() || []).some((item) => item.id === action)) academy.api.step(action);
+  };
+  ctx.onSchoolReflectionTap = (kind) => {
+    const stage = academy.api.state().stage;
+    const transfer = stage.startsWith('school-reflection-transfer-');
+    const action = kind === 'diary'
+      ? (transfer ? 'open-new-peer-study-diary' : stage === 'school-reflection-ready' ? 'open-peer-study-diary' : null)
+      : kind === 'evidence-correct'
+        ? (transfer ? 'pin-new-diary-evidence' : 'pin-diary-evidence-guided')
+        : kind === 'evidence-other'
+          ? (transfer ? 'pin-unrelated-new-diary-detail' : 'pin-unrelated-diary-detail-guided')
+          : kind === 'board'
+            ? (transfer ? 'pin-new-reflection-to-class-board' : 'pin-revised-reflection-to-class-board')
+            : null;
     if (action && (academy.api.legalActions?.() || []).some((item) => item.id === action)) academy.api.step(action);
   };
   ctx.onResponsibilityClueTap = (clue) => {
@@ -880,6 +896,17 @@ export function installLearning(ctx, academy) {
       const beforeStage = academy.api.state().stage;
       if (beforeStage === 'listening-meaning-prediction' && id !== 'predict-meaning-celebration') meaningFeedbackStage = beforeStage;
       if (id === 'use-desk-lamp') deskLamp.onUse?.(ctx);
+      else if (id === 'submit-guided-reading-reflection' || id === 'submit-revised-reading-reflection' || id === 'submit-new-reading-reflection' || id === 'submit-revised-new-reading-reflection') {
+        const transfer = id.includes('new-');
+        const inputId = id === 'submit-guided-reading-reflection' ? 'mda-l175-guided-draft'
+          : id === 'submit-revised-reading-reflection' ? 'mda-l175-guided-revision'
+            : id === 'submit-new-reading-reflection' ? 'mda-l175-transfer-draft' : 'mda-l175-transfer-revision';
+        const draft = model.querySelector(`#${inputId}`)?.value.trim() || '';
+        if (!draft) { prompt.textContent = 'Write your own response before continuing. It stays on this screen and is not stored.'; return; }
+        if (transfer) schoolReflectionTransferDraft = draft;
+        else schoolReflectionGuidedDraft = draft;
+        academy.api.step(id);
+      }
       else if (id === 'listen-to-classroom-supply-request' || id === 'listen-to-art-club-supply-request') {
         if (ctx.game.audio.isMuted) { prompt.textContent = 'Sesi aç, ardından isteği dinleyip doğru malzeme sandığını bul.'; return; }
         if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { prompt.textContent = 'Bu tarayıcıda cihazın İngilizce seslendirmesi kullanılamıyor. Metin ipucu görünür; ses desteği olan bir tarayıcıda yeniden dene.'; return; }
@@ -1096,7 +1123,7 @@ export function installLearning(ctx, academy) {
       useControl?.removeAttribute('data-ga-prompt');
       if (useControl) useControl.setAttribute('aria-label', 'Use nearby object');
     }
-    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('quiet-entry-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-') || state.stage.startsWith('school-description-') || state.stage.startsWith('school-time-') || state.stage.startsWith('school-activity-') || state.stage.startsWith('school-rules-') || state.stage.startsWith('school-duty-') || state.stage.startsWith('school-classroom-') || state.stage.startsWith('school-groups-') || state.stage.startsWith('school-permission-') || state.stage.startsWith('school-listening-') || state.stage.startsWith('school-prohibition-') || state.stage.startsWith('school-route-') || state.stage.startsWith('school-team-') || state.stage.startsWith('school-routine-') || state.stage.startsWith('school-frequency-') || state.stage.startsWith('school-ownership-') || state.stage.startsWith('school-adverb-') || state.stage.startsWith('school-tags-') || state.stage.startsWith('school-inventory-') || state.stage.startsWith('school-quiet-') || state.stage.startsWith('school-schedule-') || state.stage.startsWith('school-study-') || state.stage.startsWith('school-notice-') || state.stage.startsWith('school-game-design-');
+    const inClassroom = state.stage.startsWith('classroom-') || state.stage.startsWith('responsibility-') || state.stage.startsWith('leader-') || state.stage.startsWith('reflection-') || state.stage.startsWith('quiet-entry-') || state.stage.startsWith('permission-request-') || state.stage.startsWith('statement-intonation-') || state.stage.startsWith('duty-sentence-') || state.stage.startsWith('reading-notice-') || state.stage.startsWith('reading-role-') || state.stage.startsWith('reading-transfer-') || state.stage.startsWith('reading-skim-model-') || state.stage.startsWith('reading-scan-guided-') || state.stage.startsWith('reading-detail-') || state.stage.startsWith('reading-meaning-model-') || state.stage.startsWith('reading-relation-guided-') || state.stage.startsWith('reading-inference-') || state.stage.startsWith('reading-reflection-model-') || state.stage.startsWith('reading-share-guided-') || state.stage.startsWith('reading-revision-') || state.stage.startsWith('vocabulary-model-') || state.stage.startsWith('vocabulary-guided-') || state.stage.startsWith('vocabulary-transfer-') || state.stage.startsWith('grammar-model-') || state.stage.startsWith('grammar-guided-') || state.stage.startsWith('grammar-transfer-') || state.stage.startsWith('writing-prep-') || state.stage.startsWith('writing-duty-') || state.stage.startsWith('writing-transfer-') || state.stage.startsWith('writing-model-') || state.stage.startsWith('writing-guided-model-') || state.stage.startsWith('writing-model-transfer-') || state.stage.startsWith('writing-content-') || state.stage.startsWith('writing-guided-content-') || state.stage.startsWith('writing-content-transfer-') || state.stage.startsWith('writing-compose-') || state.stage.startsWith('writing-responsibility-') || state.stage.startsWith('writing-leader-transfer-') || state.stage.startsWith('writing-reorganize-') || state.stage.startsWith('writing-quiet-reorg-') || state.stage.startsWith('writing-assembly-transfer-') || state.stage.startsWith('writing-revision-model-') || state.stage.startsWith('writing-revision-transfer-') || state.stage.startsWith('speaking-prep-model-') || state.stage.startsWith('speaking-prep-guided-') || state.stage.startsWith('speaking-prep-transfer-') || state.stage.startsWith('speaking-expression-model-') || state.stage.startsWith('speaking-expression-guided-') || state.stage.startsWith('speaking-expression-transfer-') || state.stage.startsWith('speaking-content-model-') || state.stage.startsWith('speaking-content-guided-') || state.stage.startsWith('speaking-content-transfer-') || state.stage.startsWith('school-description-') || state.stage.startsWith('school-time-') || state.stage.startsWith('school-activity-') || state.stage.startsWith('school-rules-') || state.stage.startsWith('school-duty-') || state.stage.startsWith('school-classroom-') || state.stage.startsWith('school-groups-') || state.stage.startsWith('school-permission-') || state.stage.startsWith('school-listening-') || state.stage.startsWith('school-prohibition-') || state.stage.startsWith('school-route-') || state.stage.startsWith('school-team-') || state.stage.startsWith('school-routine-') || state.stage.startsWith('school-frequency-') || state.stage.startsWith('school-ownership-') || state.stage.startsWith('school-adverb-') || state.stage.startsWith('school-tags-') || state.stage.startsWith('school-inventory-') || state.stage.startsWith('school-quiet-') || state.stage.startsWith('school-schedule-') || state.stage.startsWith('school-study-') || state.stage.startsWith('school-notice-') || state.stage.startsWith('school-game-design-') || state.stage.startsWith('school-courier-') || state.stage.startsWith('school-reflection-');
     const inVisitorHall = state.stage.startsWith('visitor-') || state.stage.startsWith('writing-revision-guided-');
     const inListening = state.stage.startsWith('listening-');
     const inSpeakingContent = state.stage.startsWith('speaking-content-');
@@ -1139,6 +1166,7 @@ export function installLearning(ctx, academy) {
     ctx.setClassroomDescriptionBoard?.(state.stage);
     ctx.setSchoolGroupWorkBoard?.(state.stage);
     ctx.setSchoolCourierStage?.(state.stage);
+    ctx.setSchoolReflectionStage?.(state.stage);
     ctx.setClassLeaderReady?.(['leader-complete', 'reflection-evidence', 'reflection-complete'].includes(state.stage));
     if (state.stage !== 'quiet-entry-evidence') quietEntryEvidenceClues.clear();
     ctx.setQuietEntryBoard?.(state.stage === 'quiet-entry-evidence', [...quietEntryEvidenceClues]);
@@ -4321,6 +4349,78 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'school-courier-transfer-pickup') { prompt.textContent = 'Find the paper crate marked 314 on the classroom desk.'; return; }
     if (state.stage === 'school-courier-transfer-deliver') { prompt.textContent = 'Carry the paper packs to the art table, not the reading table.'; return; }
     if (state.stage === 'school-courier-transfer-complete') { showModel('<div class="school-notice-preview"><strong>ART-CLUB REQUEST DELIVERED</strong><div class="notice-scan-lines turn-routine-lines"><span>314 <b>Paper packs</b></span><span>DESTINATION <b>Art table</b></span></div></div><span>You used the spoken request to select supplies and deliver them in a different classroom activity.</span>'); prompt.textContent = state.listeningMistakes ? 'You repaired a choice; this run is not clean independent evidence.' : 'Independent listening and delivery transfer complete.'; return; }
+
+    if (state.stage === 'school-reflection-ready') {
+      showModel('<div class="school-notice-preview"><strong>PEER DIARY · CLASS POSTER</strong><div class="notice-scan-lines turn-routine-lines"><span>MISSION <b>Read · respond · revise</b></span><span>WORLD ACTION <b>Open the notebook on the desk</b></span></div></div><span>A classmate left a short study diary. Read what happened, form your own response and update it when a new detail appears.</span>');
+      prompt.textContent = 'Open the peer diary on the 3D student desk to begin.'; return;
+    }
+    if (state.stage === 'school-reflection-guided-read') {
+      showModel('<div class="school-notice-preview"><strong>PEER STUDY DIARY · CLASS POSTER</strong><p>“At first, I was not sure what to draw for our class poster. My partner showed me the river plan, and I added the labels. We finished before lunch. I felt proud.”</p></div><span>Find the diary detail that best supports why the writer felt proud. Tap that paper clue on the 3D desk.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The time detail is true, but it does not explain the writer’s proud feeling. Find the partner-and-plan detail.' : 'Use a detail from the diary as evidence for the writer’s feeling.'; return;
+    }
+    if (state.stage === 'school-reflection-guided-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR FIRST RESPONSE</strong><div class="notice-scan-lines"><span>EVIDENCE <b>Partner showed the river plan</b></span></div></div><label class="lesson-draft-label" for="mda-l175-guided-draft">Write one or two sentences: what do you think the writer learned, and how do you feel about it?</label><textarea class="lesson-draft-input" id="mda-l175-guided-draft" maxlength="220" rows="3" autocomplete="off" spellcheck="true" aria-describedby="mda-l175-guided-note"></textarea><small id="mda-l175-guided-note">Use your own words and one diary detail. The draft stays in memory on this screen, is not saved or sent, and is not automatically scored. Do not include real names or private information.</small>');
+      prompt.textContent = 'Make a personal response supported by the diary, then reveal the final line and revise your response.';
+      addAction('Save my first draft on this screen', 'submit-guided-reading-reflection');
+      { const input = model.querySelector('#mda-l175-guided-draft'); const submit = choices.querySelector('[data-ga-action="submit-guided-reading-reflection"]'); if (input && submit) { submit.disabled = !input.value.trim(); input.addEventListener('input', () => { submit.disabled = !input.value.trim(); }); } }
+      return;
+    }
+    if (state.stage === 'school-reflection-guided-reveal') {
+      showModel('<div class="school-notice-preview"><strong>THE DIARY CONTINUES</strong><p>“Later, I showed a new student how to label the map.”</p></div><span>This detail adds what the writer did after feeling proud. Re-read your first response and decide what new thought belongs in the revised version.</span>');
+      prompt.textContent = 'Use the new detail to make your response more complete.'; addAction('Reveal the new detail and revise', 'reveal-final-diary-detail'); return;
+    }
+    if (state.stage === 'school-reflection-guided-revise') {
+      showModel('<div class="school-notice-preview"><strong>REVISE · ADD THE NEW EVIDENCE</strong><p>New detail: “I showed a new student how to label the map.”</p></div><label class="lesson-draft-label" for="mda-l175-guided-revision">Rewrite your response so it includes the writer’s feeling and the new helping detail.</label><textarea class="lesson-draft-input" id="mda-l175-guided-revision" maxlength="220" rows="3" autocomplete="off" spellcheck="true" aria-describedby="mda-l175-revision-note"></textarea><small id="mda-l175-revision-note">Your revised draft stays in memory on this screen only. It is not saved, sent or automatically scored; show it to a teacher or partner for feedback.</small>');
+      const input = model.querySelector('#mda-l175-guided-revision'); if (input) input.value = schoolReflectionGuidedDraft;
+      prompt.textContent = 'Keep or change your first idea based on the newly revealed diary evidence.';
+      addAction('Use my revised response', 'submit-revised-reading-reflection');
+      { const submit = choices.querySelector('[data-ga-action="submit-revised-reading-reflection"]'); if (input && submit) { submit.disabled = !input.value.trim(); input.addEventListener('input', () => { submit.disabled = !input.value.trim(); }); } }
+      return;
+    }
+    if (state.stage === 'school-reflection-guided-pin') {
+      showModel('<div class="school-notice-preview"><strong>REVISED NOTE · READY TO PIN</strong><div class="notice-scan-lines"><span>YOUR WORK <b>Stays on this screen</b></span><span>NEXT <b>Pin the updated reflection at the desk board</b></span></div></div><span>The notebook, evidence and revision changed your reading response. Tap the pin board beside the diary to finish this practice.</span>');
+      prompt.textContent = 'Pin the revision at the green class board on the 3D desk.'; return;
+    }
+    if (state.stage === 'school-reflection-guided-complete') {
+      showModel('<div class="school-notice-preview"><strong>GUIDED DIARY RESPONSE · PINNED</strong><div class="notice-scan-lines"><span>READ <b>Diary evidence</b></span><span>REVISE <b>Added the final detail</b></span></div></div><span>You read, formed a personal response and revised it after new evidence. The writing was not stored or automatically scored.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You repaired an evidence choice; this guided run is practice, not independent mastery.' : 'Now try a new diary in a different classroom context, without the model.';
+      addAction('Open a new diary in the reading corner', 'start-new-peer-diary-transfer'); return;
+    }
+    if (state.stage === 'school-reflection-transfer-ready') {
+      showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · READING CORNER</strong><div class="notice-scan-lines"><span>MODEL <b>Hidden</b></span><span>YOUR TASK <b>Read · respond · revise · pin</b></span></div></div><span>A different classmate has left a reading diary at the second desk. Open it and use the same careful reading strategy on your own.</span>');
+      prompt.textContent = 'Open the new diary on the other 3D student desk.'; return;
+    }
+    if (state.stage === 'school-reflection-transfer-read') {
+      showModel('<div class="school-notice-preview"><strong>NEW PEER DIARY · READING CORNER</strong><p>“I used to avoid reading aloud. A friend and I practised quietly, then I read one paragraph. I felt calmer.”</p></div><span>Choose the 3D paper clue that best supports why the writer felt calmer. The guided model is hidden.</span>');
+      prompt.textContent = state.listeningMistakes ? 'The window detail tells where the students sat, not why the writer felt calmer. Find the practice-and-reading detail.' : 'Use a precise written detail before you write your own response.'; return;
+    }
+    if (state.stage === 'school-reflection-transfer-draft') {
+      showModel('<div class="school-notice-preview"><strong>YOUR NEW RESPONSE</strong><div class="notice-scan-lines"><span>TEXT CLUE <b>Practised quietly, then read one paragraph</b></span></div></div><label class="lesson-draft-label" for="mda-l175-transfer-draft">Write your own response: what might the writer have learned, and what do you think or feel?</label><textarea class="lesson-draft-input" id="mda-l175-transfer-draft" maxlength="220" rows="3" autocomplete="off" spellcheck="true" aria-describedby="mda-l175-transfer-note"></textarea><small id="mda-l175-transfer-note">This is a new fictional diary. Your words stay on this screen, are not saved or sent, and are not automatically scored.</small>');
+      prompt.textContent = 'Create a response for this new diary, then reveal and use its final detail.';
+      addAction('Save my new first draft on this screen', 'submit-new-reading-reflection');
+      { const input = model.querySelector('#mda-l175-transfer-draft'); const submit = choices.querySelector('[data-ga-action="submit-new-reading-reflection"]'); if (input && submit) { submit.disabled = !input.value.trim(); input.addEventListener('input', () => { submit.disabled = !input.value.trim(); }); } }
+      return;
+    }
+    if (state.stage === 'school-reflection-transfer-reveal') {
+      showModel('<div class="school-notice-preview"><strong>THE NEW DIARY CONTINUES</strong><p>“After class, I helped a younger visitor find a book.”</p></div><span>Read the final detail and decide whether it changes or extends your first response.</span>');
+      prompt.textContent = 'Revisit your first idea before revising it.'; addAction('Reveal the final line and revise', 'reveal-new-diary-final-detail'); return;
+    }
+    if (state.stage === 'school-reflection-transfer-revise') {
+      showModel('<div class="school-notice-preview"><strong>REVISE · USE THE NEW DETAIL</strong><p>New detail: “I helped a younger visitor find a book.”</p></div><label class="lesson-draft-label" for="mda-l175-transfer-revision">Revise your response so it uses this new detail from the diary.</label><textarea class="lesson-draft-input" id="mda-l175-transfer-revision" maxlength="220" rows="3" autocomplete="off" spellcheck="true" aria-describedby="mda-l175-transfer-revision-note"></textarea><small id="mda-l175-transfer-revision-note">Your revised work is only on this screen and is not saved or automatically scored. Ask a teacher or partner to review the evidence and your idea.</small>');
+      const input = model.querySelector('#mda-l175-transfer-revision'); if (input) input.value = schoolReflectionTransferDraft;
+      prompt.textContent = 'Connect your thought or feeling to both the diary and its new final detail.';
+      addAction('Use my revised new-context response', 'submit-revised-new-reading-reflection');
+      { const submit = choices.querySelector('[data-ga-action="submit-revised-new-reading-reflection"]'); if (input && submit) { submit.disabled = !input.value.trim(); input.addEventListener('input', () => { submit.disabled = !input.value.trim(); }); } }
+      return;
+    }
+    if (state.stage === 'school-reflection-transfer-pin') {
+      showModel('<div class="school-notice-preview"><strong>NEW REVISED NOTE · READY</strong><div class="notice-scan-lines"><span>CONTEXT <b>Reading corner</b></span><span>NEXT <b>Pin your revised work at the board</b></span></div></div><span>Pin the new-context revision to the green board beside the reading diary.</span>');
+      prompt.textContent = 'Tap the 3D pin board beside the second diary.'; return;
+    }
+    if (state.stage === 'school-reflection-transfer-complete') {
+      showModel('<div class="school-notice-preview"><strong>NEW DIARY RESPONSE · PINNED</strong><div class="notice-scan-lines"><span>CONTEXT <b>Reading corner</b></span><span>REVISION <b>New final detail included</b></span></div></div><span>You applied the reading, reflection and revision process in a new context. Your writing stayed local and was not automatically scored.</span>');
+      prompt.textContent = state.listeningMistakes ? 'You repaired an evidence choice; this is not clean independent evidence.' : 'New-context response complete. A teacher or partner can review the writing rubric.'; return;
+    }
 
     showModel('<span class="lesson-model-icon">✨</span><span>Öğrenme adımı tamamlandı.</span>');
     if (state.stage === 'school-study-ready') {

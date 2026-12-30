@@ -958,6 +958,17 @@
     "errorCodes": [
       "E_INT_26"
     ]
+  },
+  {
+    "levelId": "G06-04-01-L175",
+    "title": "Review diary evidence",
+    "phase": "guided",
+    "outcomeIds": [
+      "G6-ING-32"
+    ],
+    "errorCodes": [
+      "E_INT_27"
+    ]
     }
   ],
   "errorToLevel": {
@@ -1049,7 +1060,8 @@
     "E_INT_18": "G06-04-01-L166",
     "E_INT_23": "G06-04-01-L171",
     "E_INT_25": "G06-04-01-L173",
-    "E_INT_26": "G06-04-01-L174"
+    "E_INT_26": "G06-04-01-L174",
+    "E_INT_27": "G06-04-01-L175"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",
