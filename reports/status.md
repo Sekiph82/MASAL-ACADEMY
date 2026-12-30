@@ -226,3 +226,8 @@
 - Sahip kararları: Codex'in on oyunu canlıdan düşürülmez, silinmez, değiştirilmez. 22 öğrencinin adı (soyadsız) oyunlarda gösterilebilir; ad listesi herkese açık depoya yazılmaz.
 - 28–30 Aralık'ta canlıda duran yeni bölümlerin kaydı Mini Oyun ve Elektrik'in eski sürümünde açılmayabilir (ölçüldü); bu ikisi öncelikle ileri alınacak.
 - Denenmedi: gerçek tablet, öğrenci, öğretmen, kulakla ses.
+
+
+## 2026-12-31 — Codex 10 oyun sahipliği devri
+
+Tüm 10 oyun Claude görev kaynağına devredildi; GAME_OWNERSHIP.json 150 Claude / 0 Codex olarak güncellendi. Görev Planlayıcısı branch kanıtı (e933afa69f0e1016da84b3485f2c22a78b99ea31; paket commit 302ccc781c242c95fad4a61a0cbe4f905e081126) ve MDA/BK branch commitleri devir raporuna işlendi. Henüz hiçbir oyun tamamlandı sayılmadı.

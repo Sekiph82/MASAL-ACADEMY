@@ -1,31 +1,5 @@
-# Codex — Onaylı 10 oyun
+# Codex oyun görevleri — emekli arşiv
 
-Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
+2026-12-31 tarihli kullanıcı kararıyla bu listedeki on oyunun tamamı Claude'a devredilmiştir. Bu dosya artık görev kaynağı değildir. Etkin görevler tasks.md ve tasks-claude.md içindedir; kesin sahiplik GAME_OWNERSHIP.json dosyasındadır.
 
-Güncel sahiplik: GAME_OWNERSHIP.json, Claude 140 / Codex 10; ortak platform ve main entegrasyonu Claude. Eski codex/games ve 75/75 kayıtları tarihîdir, yürütülmez. Her oyun mevcut isimli dalında; başlamadan güncel main'i normal merge ile al, force push/reset yok. Codex tasks-codex.md, Claude tasks-claude.md ve tasks.md. Claude Codex oyunlarının GM görevlerini başlatmaz; yalnız ortak müfredat ve entegrasyon desteği verir.
-
-| Sıra | ID | Oyun | Dal | Kaynak MIT kod adayı | Futurepedia | Durum |
-|---:|---|---|---|---|---|---|
-| 1 | G06-04-01 | My Daily Adventure | my-daily-adventure | [kiuckhuang/cozy-room](https://github.com/kiuckhuang/cozy-room) | Hollowmere | todo |
-| 2 | G06-03-08 | Görev Planlayıcısı | gorev-planlayicisi | [zernonia/hivebound](https://github.com/zernonia/hivebound) | Atlantis | todo |
-| 3 | G06-04-15 | Shopping Challenge | shopping-challenge | [brepre109/brick-mart](https://github.com/brepre109/brick-mart) | Atlantis | todo |
-| 4 | G06-02-02 | Gölge Avcısı | golge-avcisi | [DophinL/solar-eclipse-2026-simulator](https://github.com/DophinL/solar-eclipse-2026-simulator) | STRATA | todo |
-| 5 | G06-04-11 | Time Machine | time-machine | [Haseeb35/Shadow-Game](https://github.com/Haseeb35/Shadow-Game) | The Fifteenth Bell | todo |
-| 6 | G06-03-20 | Hikâye Stüdyosu | hikaye-studyosu | [Kirilllive/tuesday-js](https://github.com/Kirilllive/tuesday-js) | Briarwake / Hollowmere | todo |
-| 7 | G06-04-19 | English Traveller | english-traveller | [kreezii/jsgam](https://github.com/kreezii/jsgam) | Hollowmere | todo |
-| 8 | G06-04-09 | Career Town | career-town | [nazariitaran/tiny-town-threejs-game](https://github.com/nazariitaran/tiny-town-threejs-game) | Brightwater II | todo |
-| 9 | G06-02-10 | Beyin Komuta Merkezi | beyin-komuta-merkezi | [rsamwilson2323-cloud/open-world-tower-defense](https://github.com/rsamwilson2323-cloud/open-world-tower-defense) | Tabletop Defense | todo |
-| 10 | G06-10-02 | Basketbol Koçu | basketbol-kocu | [mike007jd/vibebasketball](https://github.com/mike007jd/vibebasketball) | Drive 28 · Pocket | todo |
-
-- [ ] **GM-G06-04-01** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-03-08** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-04-15** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-02-02** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-04-11** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-03-20** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-04-19** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-04-09** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-02-10** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-- [ ] **GM-G06-10-02** | owner: codex | status: todo | 150–180 özgün level + 20 doğrulanmış MEB; G0–G7, grafik kit, 3 skill | evidence: —
-
-Sıra zorunlu, aynı anda tek oyun. START_CODEX_PROMPT.md ve docs/CODEX_GAME_PRODUCTION.md bağlayıcı. Haricî engelde tüm yapılabilir işleri bitir, eksik kapıyı BLOCKED kaydet, sıradaki oyuna geç, son turda tekrar denetle. G06-03-08 eski PARTIAL; G06-04-15 eski OUT: güncel ENG.6.5'e yeniden kapsamlama ve resmi çıktı doğrulaması; Claude ortak kapsam kaydını uzlaştırır. G06-04-11 ENG.6.8. Codex kendi durum kaydını günceller.
+Önceki Codex görev satırları ve üretim şartları Git geçmişinde korunur. Devredilen işlerin mevcut kalite, müfredat, MEB hak doğrulaması ve yayın kapıları, görev satırında belirtilen kapsamda yürürlükte kalır. Geçiş ve branch kanıtları: reports/ownership-transfers/2026-12-31-codex-10-games-to-claude.md.

@@ -215,7 +215,7 @@
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Spor Elçisi | Atatürk ve spor, halk oyunları ve geleneksel oyunlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
-28 Aralık sahiplik notu: aşağıdaki 10 oyun Codex'e atanmıştır; 27 Aralık üretim durumu değiştirilmemiştir. Atama, geliştirmeye başlandığı anlamına gelmez.
+28 Aralık sahiplik notu aşağıdaki tabloda tarihî atama durumunu gösterir; 2026-12-31 kararıyla 10 oyunun tamamı Claude'a devredilmiştir. Güncel oyun durumu değişmemiştir.
 
 - G06-02-02 Gölge Avcısı (golge-avcisi)
 - G06-02-10 Beyin Komuta Merkezi (beyin-komuta-merkezi)
@@ -229,4 +229,4 @@
 - G06-10-02 Basketbol Koçu (basketbol-kocu)
 
 ## 2026-12-28 — Onaylı Codex üretim kapsamı
-Güncel sahiplik `GAME_OWNERSHIP.json`: 140 Claude, 10 Codex; eski 75/75 tarihîdir. Codex yalnız `tasks-codex.md` sırasındaki oyunları geliştirir; Claude ortak platform ve kendi 140 oyununu yürütür. Codex'in her oyunu 150–180 gerçekten farklı özgün oynanabilir level/görev + ayrı 20 gerçek MEB sorusu hedefler. Eski 165+15 hedefi bu on oyun için geçersiz; soru kaynağı, uygunluk ve kullanım hakkı şart, eksik soru sayısı BLOCKED. `docs/CODEX_GAME_PRODUCTION.md`, `START_CODEX_PROMPT.md` ve `docs/ERA_GAME_GRAPHICS.md` bağlayıcıdır. Ortak grafik kit her iki ajan için; üç Futurepedia skill'i yalnız Codex oyunları için zorunludur.
+Güncel sahiplik (2026-12-31): GAME_OWNERSHIP.json kaydına göre Claude 150 / Codex 0. Önceki Codex görev listesi emekli arşivdir; etkin görev kaynağı tasks.md ve tasks-claude.md. Aktarılmış oyunların kendi branch commitleri ve açık kalite/akademik kapıları raporlarda korunur.

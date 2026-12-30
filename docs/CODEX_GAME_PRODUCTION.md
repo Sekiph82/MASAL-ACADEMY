@@ -1,3 +1,5 @@
+> **EMEKLİ (2026-12-31):** Bu üretim sözleşmesi artık Codex yürütme talimatı değildir. Önce Codex'e atanmış on oyun Claude'a devredilmiştir. Akademik, kalite, MEB hak doğrulaması ve açık görev kabul koşulları, görev satırında belirtilen kapsamda yürürlükte kalır. Güncel görev kaynağı tasks.md ve tasks-claude.md.
+
 # Codex üretim sözleşmesi — 10 oyun
 
 Sahip kararı 2026-12-28: Codex'e atanan 10 oyunun HER BİRİ 150–180 gerçekten farklı oynanabilir özgün level/görev + ayrı 20 gerçek MEB sorusu (170–200 öğe/oyun) hedefler. Bölüm başlıkları, tekrarlar ve yalnız sayıları değişen görevler özgün level değildir. 20 MEB sorusu level sayısına dahil değildir. Resmî kaynak, kazanım ve kullanım hakkı doğrulanır; eksikse BLOCKED, uydurma MEB yok. Eski 165+15/180 planı bu on oyun için geçersizdir.
