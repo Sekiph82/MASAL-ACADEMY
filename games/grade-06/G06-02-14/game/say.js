@@ -17,10 +17,11 @@
         return t('goal.prism', { ...w, Lamp: uc(k.lamp), held, gap: lc(k.gap) });
       }
       if (k.kind === 'window') return t('goal.window.' + k.mode);
+      if (k.kind === 'camp' && k.not) return t('goal.camp.which.not', { lamp: lc(k.not) });
       if (k.kind === 'camp') return t('goal.camp.' + (['noon', 'dress', 'which'].includes(k.mode) ? k.mode : 'lamp'), { lamp: k.lamp ? lc(k.lamp) : '' });
       if (k.kind === 'test') return t('goal.test.' + k.ask, { thing: t('thing.' + k.thing).toLocaleLowerCase('tr') });
       if (k.kind === 'claim') return t('goal.claim', { claim: t('claim.' + k.claim, { X: uc(k.x), x: lc(k.x) }) });
-      if (k.kind === 'race') return t('goal.race');
+      if (k.kind === 'race') return t(k.cool ? 'goal.race.cool' : 'goal.race');
       if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
       if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
       if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
@@ -66,7 +67,7 @@
       }));
     }
     // Yanlışta kart sıradaki bakışı söyler: hangi termometreden başlanacağını ve ne sorulacağını; cevabı değil.
-    const next = (r, k) => { const i = k.items.findIndex((x, j) => R.heat(r.covers[j], r.lamp) !== x.want); return t('camp.next.' + (['dress', 'noon', 'which'].includes(k.mode) ? k.mode : 'lamp'), { thing: t('thing.' + k.items[Math.max(0, i)].thing).toLocaleLowerCase('tr') }); };
+    const next = (r, k) => { if (k.not && r.lamp === k.not) return t('camp.next.not', { lamp: lc(k.not) }); const i = k.items.findIndex((x, j) => R.heat(r.covers[j], r.lamp) !== x.want); return t('camp.next.' + (['dress', 'noon', 'which'].includes(k.mode) ? k.mode : 'lamp'), { thing: t('thing.' + k.items[Math.max(0, i)].thing).toLocaleLowerCase('tr') }); };
     // Kamp: her eşya için örtünün bu fenerde kaç ana rengi soğurduğu ve sonucu yazılır.
     function campLines(r, k) {
       return [t('camp.lit', { Lamp: uc(r.lamp) }), ...k.items.map((item, i) => {
@@ -77,7 +78,9 @@
     const setup = (v) => t('lab.setup', { color: lc(v.c), lamp: lc(v.l), dist: t('lab.' + v.d) });
     function testLines(r) {
       const diff = ['c', 'l', 'd'].filter((k) => r.a[k] !== r.b[k]), want = { ortu: 'c', fener: 'l', uzaklik: 'd' }[r.ask];
-      const lead = r.ok ? t('test.ok', { part: t('part.' + want) }) : diff.length > 1 ? t('test.many', { list: diff.map((k) => t('part.' + k)).join(t('ui.and')) }) : diff.includes(want) ? t('test.same') : t('test.none', { part: t('part.' + want) });
+      // Adil kurulan deneyde fark çıkmaması da sonuçtur: ne gösterdiği söylenir.
+      const fair = () => (R.warmth(r.a) !== R.warmth(r.b) ? t('test.ok', { part: t('part.' + want) }) : t('test.equal.' + r.ask, { lamp: lc(r.a.l), color: uc(r.a.c) }));
+      const lead = r.ok ? fair() : diff.length > 1 ? t('test.many', { list: diff.map((k) => t('part.' + k)).join(t('ui.and')) }) : t('test.none', { part: t('part.' + want) });
       const h = (v) => t('warm.' + R.warmth(v) * 2);
       return [t('test.a', { setup: setup(r.a), heat: h(r.a) }), t('test.b', { setup: setup(r.b), heat: h(r.b) }), lead].join('\n');
     }

@@ -30,7 +30,7 @@
   LEVELS.push(
     { id: G + 7, phase: 'independent', hints: 1, strict: true, plan: [['test', { ask: 'ortu', intro: 'test', rep: 2 }], ['test', { ask: 'uzaklik', rep: 2 }], ['test', { ask: 'fener', rep: 2 }]] },
     { id: G + 8, phase: 'independent', hints: 1, strict: true, plan: [['claim', { claim: 'her', intro: 'claim', rep: 2 }], ['claim', { claim: 'yalniz', rep: 1 }], ['claim', { claim: 'beyaz', rep: 1 }], ['claim', { claim: 'kara', rep: 2 }]] },
-    { id: G + 9, phase: 'transfer', hints: 1, strict: true, plan: [['race', { intro: 'race', rep: 1 }], ['race', { trap: true, rep: 2 }], ['race', { cool: true, rep: 2 }]] },
+    { id: G + 9, phase: 'transfer', hints: 1, strict: true, plan: [['race', { intro: 'race', rep: 1 }], ['race', { echo: true, rep: 2 }], ['race', { cool: true, rep: 2 }]] },
   );
   const LABS = ['test', 'claim', 'race'], PICK = ['window', 'camp', 'test', 'claim']; // PICK: parçaları tek tek seçilen geçitler
   // Bir bölümün planlı karar sayısı: her asıl geçit ve hemen ardından gelen tekrarları. Atlama yoktur.
@@ -183,14 +183,18 @@
   // dress: fener verilir (renkli), üç örtü seçilir. noon: beyaz fener. lamp/third: fener seçilir; iki örtü takılıdır,
   // third'de ikisi de ılık istenir: fener, takılı örtülerin hiçbirinin rengi olmayan üçüncü renktir.
   // which (ters soru): sabah termometreler okunur; gece hangi fener yandı, üçüncü eşyada hangi örtü vardı?
-  // Tekrarda eleme gerekir: iki takılı örtü fenerin rengi olmayan iki renktir, ikisi de ılıktır; "serin örtünün rengi" diye okunamaz.
-  function which(s, elim) {
-    const lamp = pick(s, elim ? BASIC : LAMPS), [x, y, z] = elim ? [...shuffle(s, BASIC.filter((c) => c !== lamp)), 'siyah'] : shuffle(s, COVERS), things = shuffle(s, THINGS);
-    const items = shuffle(s, [[x, x], [y, y], [null, z]]).map(([cover, real], i) => ({ thing: things[i], cover, want: heat(real, lamp) }));
-    return { mode: 'which', lamp: null, items, choice: {}, moves: 0, key: 'which' + items.map((v) => (v.cover || 'bos') + v.want).join('') + lamp };
+  // Her okuma sorusu eleme ister; serin renkli örtü hiç verilmez (fenerin rengi ondan okunamaz). Üç durum, üç ayrı cevap:
+  // 'two' iki renkli örtü ılık: fener üçüncü renk, saklı örtü siyah. 'white'/'black' bir renkli örtü ılık, yanında beyaz (serin)
+  // ya da siyah (ılık) örtü: iki fener kalır, birini Baykuş'un hatırladığı eler; saklı örtü fenerin ya da o fenerin rengidir.
+  function which(s) {
+    const used = s.tasks.map((t) => t.case).filter(Boolean), kind = pick(s, ['two', 'white', 'black'].filter((c) => !used.includes(c)).concat(used.length > 2 ? ['two', 'white', 'black'] : []));
+    const [lamp, x, y] = shuffle(s, BASIC), things = shuffle(s, THINGS);
+    const [second, real, not] = kind === 'two' ? [y, 'siyah', null] : kind === 'white' ? ['beyaz', lamp, y] : ['siyah', y, y];
+    const items = shuffle(s, [[x, x], [second, second], [null, real]]).map(([cover, c], i) => ({ thing: things[i], cover, want: heat(c, lamp) }));
+    return { mode: 'which', case: kind, not, lamp: null, items, choice: {}, moves: 0, key: 'which' + items.map((v) => (v.cover || 'bos') + v.want).join('') + lamp + (not || '') };
   }
   make.camp = (s, o) => {
-    if (o.mode === 'which') { let t, g = 0; do t = which(s, o.rep > 0); while (g++ < 200 && solutions({ kind: 'camp', ...t }).length !== 1); return t; }
+    if (o.mode === 'which') return which(s);
     const [a, b, c] = shuffle(s, BASIC), things = shuffle(s, THINGS);
     let lamp = null, list;
     if (o.mode === 'dress') { lamp = a; list = shuffle(s, [0, 0, 1]).map((want) => [null, want]); }
@@ -202,7 +206,7 @@
     const items = list.map(([cover, want], i) => ({ thing: things[i], cover, want }));
     return { mode: o.mode, lamp, items, choice: {}, moves: 0, key: o.mode + (lamp || '') + items.map((x) => (x.cover || 'bos') + x.want).join('') };
   };
-  // Adil deney: A kazanı kurulu; B'yi çocuk kurar. Sorulan tek şey farklı olmalı ve termometreler ayrışmalı.
+  // Adil deney: A kazanı kurulu; B'yi çocuk kurar. Yalnız sorulan şey farklı olmalı; termometreler eşit çıkarsa o da bir sonuçtur.
   const DIST = ['yakin', 'uzak'], PARTS = { ortu: 'c', fener: 'l', uzaklik: 'd' };
   const warmth = (v) => heat(v.c, v.l) * (v.d === 'uzak' ? .5 : 1);
   make.test = (s, o) => {
@@ -220,18 +224,19 @@
   };
   make.claim = (s, o) => { const x = pick(s, BASIC); return { claim: o.claim, x, choice: {}, moves: 0, key: o.claim + x }; };
   // Çorba yarışı: her kazanın örtüsü ve feneri görünür; hangisi en çok ısınır, sırayla seçilir.
+  // Beyaz fener hep en sıcağı vermez: beyaz örtü onun ışığını geri gönderir (0). 'echo' ve 'cool' geçitlerinde böyle bir
+  // eşya vardır; 'cool' geçidinde sıra en serinden başlar.
   make.race = (s, o) => {
-    const at = (n, black) => {
-      if (n === 0) { const l = pick(s, BASIC); return o.cool ? { cover: l, lamp: l } : rand(s) < .5 ? { cover: 'beyaz', lamp: pick(s, LAMPS) } : { cover: l, lamp: l }; }
-      if (n === 1) { const l = pick(s, BASIC); return { cover: black ? 'siyah' : pick(s, [...BASIC.filter((c) => c !== l), 'siyah']), lamp: l }; }
+    const at = (n) => {
+      if (n === 0) { const l = pick(s, BASIC); return (o.echo || o.cool ? rand(s) < .75 : rand(s) < .5) ? { cover: 'beyaz', lamp: o.echo || o.cool ? 'beyaz' : pick(s, LAMPS) } : { cover: l, lamp: l }; }
+      if (n === 1) { const l = pick(s, BASIC); return { cover: pick(s, [...BASIC.filter((c) => c !== l), 'siyah', 'siyah']), lamp: l }; }
       return { cover: n === 2 ? pick(s, BASIC) : 'siyah', lamp: 'beyaz' };
     };
-    // trap: siyah örtü renkli fenerin altında, renkli örtü beyaz fenerin altında ("siyah hep en sıcaktır" yanılır).
-    const levels = o.trap ? [0, 1, 2] : o.cool ? [0, ...shuffle(s, [1, 2, 3]).slice(0, 2)] : shuffle(s, [0, 1, 2, 3]).slice(0, 3);
-    const things = shuffle(s, THINGS), pots = shuffle(s, levels.map((n) => at(n, o.trap))).map((v, i) => ({ thing: things[i], ...v }));
-    return { pots, order: [], key: pots.map((v) => v.cover + v.lamp).join('') };
+    const levels = o.echo || o.cool ? [0, 1, pick(s, [2, 3])] : shuffle(s, [0, 1, 2, 3]).slice(0, 3);
+    const things = shuffle(s, THINGS), pots = shuffle(s, levels.map(at)).map((v, i) => ({ thing: things[i], ...v }));
+    return { pots, cool: !!o.cool, order: [], key: (o.cool ? 'serin' : '') + pots.map((v) => v.cover + v.lamp).join('') };
   };
-  const ranking = (t) => t.pots.map((_, i) => i).sort((a, b) => heat(t.pots[b].cover, t.pots[b].lamp) - heat(t.pots[a].cover, t.pots[a].lamp));
+  const ranking = (t) => t.pots.map((_, i) => i).sort((a, b) => (t.cool ? -1 : 1) * (heat(t.pots[b].cover, t.pots[b].lamp) - heat(t.pots[a].cover, t.pots[a].lamp)));
   // Serbest parçalar: 'lamp' fener, 'g0'/'g1' kanat camı, 'c0'..'c2' örtü.
   const LABKEYS = { test: ['c', 'l', 'd'], claim: ['s', 'l', 'p'] };
   const freeKeys = (t) => LABKEYS[t.kind] || [...(t.lamp ? [] : ['lamp']), ...(t.kind === 'window' ? t.panes.flatMap((p, i) => (p.glass ? [] : ['g' + i])) : t.items.flatMap((x, i) => (x.cover ? [] : ['c' + i])))];
@@ -241,8 +246,8 @@
   const coverOf = (t, i, ch = t.choice) => t.items[i].cover || ch['c' + i] || null;
   function fits(t, ch) {
     if (t.kind === 'claim') return !!(ch.s && ch.l && ch.p) && CLAIMS[t.claim](t.x, ch.s, ch.l) && ch.p === nameOf(look(ch.s, ch.l));
-    if (t.kind === 'test') return !!(ch.c && ch.l && ch.d) && ['c', 'l', 'd'].every((k) => (ch[k] !== t.a[k]) === (k === PARTS[t.ask])) && warmth(ch) !== warmth(t.a);
-    const lamp = lampOf(t, ch); if (!lamp) return false;
+    if (t.kind === 'test') return !!(ch.c && ch.l && ch.d) && ['c', 'l', 'd'].every((k) => (ch[k] !== t.a[k]) === (k === PARTS[t.ask])); // fark çıkmaması da bir sonuçtur
+    const lamp = lampOf(t, ch); if (!lamp || lamp === t.not) return false;
     if (t.kind === 'window') return t.panes.every((p, i) => p.stones.every((c, j) => { const out = through(c, lamp, glassOf(t, i, ch)); return p.photo ? out === p.photo[j] : (out !== 'siyah') === p.shape[j]; }));
     return t.items.every((x, i) => coverOf(t, i, ch) && heat(coverOf(t, i, ch), lamp) === x.want);
   }

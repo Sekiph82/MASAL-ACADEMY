@@ -281,7 +281,7 @@
   function drawLab(row, k) {
     const box = el(row, 'div', 'bench lab');
     if (k.kind === 'test') {
-      fixedSet(box, t('lab.a'), clothIcon(k.a.c) + lampIcon(k.a.l) + distIcon(k.a.d), t('lab.setup', { color: lc(k.a.c), lamp: lc(k.a.l), dist: t('lab.' + k.a.d) }));
+      fixedSet(box, t('lab.a', { thing: t('thing.' + k.thing).toLocaleLowerCase('tr') }), clothIcon(k.a.c) + lampIcon(k.a.l) + distIcon(k.a.d), t('lab.setup', { color: lc(k.a.c), lamp: lc(k.a.l), dist: t('lab.' + k.a.d) }));
       pickSet(box, 'c', t('lab.b.c'), R.choices(k, 'c'), k.choice.c, clothIcon, uc, (c) => t('ui.cloth', { color: uc(c) }));
       pickSet(box, 'l', t('lab.b.l'), R.choices(k, 'l'), k.choice.l, lampIcon, uc, (c) => t('chip.fener', { color: uc(c) }));
       pickSet(box, 'd', t('lab.b.d'), R.DIST, k.choice.d, distIcon, (d) => uc0(t('lab.' + d)), (d) => t('lab.' + d));
@@ -292,7 +292,7 @@
       pickSet(box, 'p', t('lab.p'), R.choices(k, 'p'), k.choice.p, swatch, seenName, seenName);
     } else {
       k.pots.forEach((v, i) => { const at = k.order.indexOf(i), label = t('lab.pot', { Thing: t('thing.' + v.thing), color: lc(v.cover), lamp: lc(v.lamp) }), b = btn(box, `pot-${i}`, undefined, 'pot' + (at >= 0 ? ' on' : '')); b.innerHTML = clothIcon(v.cover) + lampIcon(v.lamp); el(b, 'span', '', label); el(b, 'i', 'rank', at >= 0 ? `${at + 1}.` : ''); b.setAttribute('aria-pressed', String(at >= 0)); });
-      el(box, 'p', 'moves', k.order.length === k.pots.length ? t('lab.full') : k.order.length ? t('lab.order', { n: k.order.length + 1 }) : t('lab.first'));
+      el(box, 'p', 'moves', k.order.length === k.pots.length ? t('lab.full') : k.order.length ? t(k.cool ? 'lab.order.cool' : 'lab.order', { n: k.order.length + 1 }) : t(k.cool ? 'lab.first.cool' : 'lab.first'));
     }
   }
   function drawRack(box) {

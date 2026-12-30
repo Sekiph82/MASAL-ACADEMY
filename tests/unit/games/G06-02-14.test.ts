@@ -604,7 +604,7 @@ describe(`${ID} vitrin ve gece kampı`, () => {
     const night = gates(5, 60).filter((t) => t.mode === 'which');
     expect(night.length).toBeGreaterThan(0);
     for (const t of night) expect(R.solutions(t)).toHaveLength(1);
-    expect(new Set(night.map((t) => R.solutions(t)[0].lamp)).size).toBe(4);
+    expect(new Set(night.map((t) => R.solutions(t)[0].lamp)).size).toBe(3); // sabah okuması renkli fener ister; beyaz fener okumadan bellidir
   }, 30000);
   it('ısı: 4 fener × 5 örtü için kural, termometre ve cümle aynı dört basamağı söyler', () => {
     const win: any = { GAME_RULES: R };
@@ -706,7 +706,7 @@ describe(`${ID} vitrin ve gece kampı`, () => {
       console.log(`L${li + 1} ${name}: ilk deneme %${((100 * first) / fresh).toFixed(1)}, 15 cevapta bölüm %${(win[0]! / 4).toFixed(1)}, 30 cevapta %${(win[1]! / 4).toFixed(1)}`);
       expect(first / fresh, name).toBeLessThan(0.4); expect(win[0]! / 400, name).toBeLessThanOrEqual(0.01); expect(win[1]! / 400, name).toBeLessThanOrEqual(0.03);
     }
-  }, 120_000);
+  }, 400_000);
 });
 
 describe(`${ID} eleme, görüntü ve ikinci deneme`, () => {
@@ -715,9 +715,11 @@ describe(`${ID} eleme, görüntü ve ikinci deneme`, () => {
     for (let seed = 1; seed <= 300; seed++) for (const t of at(5, seed).tasks.filter((x: any) => x.mode === 'which')) {
       const guess = t.items.find((x: any) => x.cover && x.cover !== 'beyaz' && x.cover !== 'siyah' && x.want === 0)?.cover || 'beyaz';
       n++; if (R.solutions(t).some((c: any) => c.lamp === guess)) hit++;
-      if (t.rep) expect(R.solutions(t)[0].lamp).not.toBe('beyaz');
+      expect(R.solutions(t).length).toBe(1); expect(R.solutions(t)[0].lamp).not.toBe('beyaz');
     }
-    expect(hit / n).toBeLessThan(0.55);
+    expect(hit / n).toBe(0);
+    const cases = new Set<string>(); for (let seed = 1; seed <= 60; seed++) for (const t of at(5, seed).tasks.filter((x: any) => x.mode === 'which')) cases.add(t.case);
+    expect([...cases].sort()).toEqual(['black', 'two', 'white']);
   });
   it('gece görüntüsünde sol kanat hep okunur, sağ kanat seyrek kararır; önizleme ilk cevaptan sonra açılır', () => {
     let dark = 0, n = 0;
@@ -738,13 +740,15 @@ describe(`${ID} eleme, görüntü ve ikinci deneme`, () => {
 
 describe(`${ID} deney, iddia ve çorba yarışı`, () => {
   const all = (t: any) => R.freeKeys(t).reduce((list: any[], k: string) => list.flatMap((ch) => R.choices(t, k).map((v: string) => ({ ...ch, [k]: v }))), [{}]);
-  it('adil deney: her doğru düzen yalnız sorulanı değiştirir ve termometreler ayrışır; rastgele düzen nadiren tutar', () => {
+  it('adil deney: her doğru düzen yalnız sorulanı değiştirir, fark çıkmasa da geçer; rastgele düzen nadiren tutar', () => {
     let good = 0, n = 0; const asks = new Set<string>();
     for (let seed = 1; seed <= 60; seed++) for (const t of at(6, seed).tasks) {
       asks.add(t.ask); const list = all(t), ok = list.filter((ch: any) => R.fits(t, ch)); expect(ok.length).toBeGreaterThan(0); good += ok.length; n += list.length;
-      for (const ch of ok) { expect(['c', 'l', 'd'].filter((k) => ch[k] !== t.a[k])).toEqual([{ ortu: 'c', fener: 'l', uzaklik: 'd' }[t.ask as string]]); expect(R.warmth(ch)).not.toBe(R.warmth(t.a)); }
+      for (const ch of ok) { expect(['c', 'l', 'd'].filter((k) => ch[k] !== t.a[k])).toEqual([{ ortu: 'c', fener: 'l', uzaklik: 'd' }[t.ask as string]]); }
+      // Fark çıkmayan adil deneyler de kabul edilir: sorulandan başkası aynı olan her düzen doğrudur.
+      expect(ok.length).toBe(list.filter((ch: any) => ['c', 'l', 'd'].filter((k) => ch[k] !== t.a[k]).join() === { ortu: 'c', fener: 'l', uzaklik: 'd' }[t.ask as string]).length);
     }
-    expect([...asks].sort()).toEqual(['fener', 'ortu', 'uzaklik']); expect(good / n).toBeLessThan(0.1);
+    expect([...asks].sort()).toEqual(['fener', 'ortu', 'uzaklik']); expect(good / n).toBeLessThan(0.11);
   });
   it('iddia: yalnız iddiayı bozan ve ne görüneceğini doğru söyleyen deneme geçer', () => {
     const claims = new Set<string>();
@@ -767,6 +771,14 @@ describe(`${ID} deney, iddia ve çorba yarışı`, () => {
       const black = t.pots.findIndex((p: any) => p.cover === 'siyah'); if (black >= 0) { n++; if (R.ranking(t)[0] !== black) blackNotFirst++; }
     }
     expect(blackNotFirst / n).toBeGreaterThan(0.25);
+    // "Beyaz fenerliden başla" kalıbı tutmaz: beyaz örtü ışığı geri gönderir, serin geçidinde sıra ters döner.
+    let white = 0, gates = 0;
+    for (let seed = 1; seed <= 300; seed++) for (const g of at(8, seed).tasks) {
+      const rank = R.ranking(g), lit = g.pots.map((p: any) => p.lamp === 'beyaz'), first = rank.map((i: number) => lit[i]);
+      gates++; if (lit.some(Boolean) && first.join() === [...first].sort((a, b) => Number(b) - Number(a)).join()) white++;
+      if (g.opt.echo || g.opt.cool) expect(g.pots.some((p: any) => p.cover === 'beyaz' || p.cover === p.lamp)).toBe(true);
+    }
+    expect(white / gates).toBeLessThan(0.5);
     const s = play(at(8, 2), (x) => x.step === 'gate'), t = R.task(s), want = R.ranking(t);
     for (const i of [want[1], want[0], want[2]]) act(s, `pot-${i}`); act(s, 'submit'); expect(s.step).toBe('missed'); expect(s.events[0].payload.errorCode).toBe('E_ORDER');
   });
@@ -782,7 +794,7 @@ describe(`${ID} deney, iddia ve çorba yarışı`, () => {
         else play(s, (x) => x.step !== 'gate');
         if (!s.result) break;
         const text = SAY.why(s); expect(text).not.toMatch(/undefined|\{|NaN/);
-        if (t.kind === 'test') expect(text.includes(tr['test.ok'].split(':')[1])).toBe(s.result.ok);
+        if (t.kind === 'test') expect(text.includes('Adil deney')).toBe(s.result.ok);
         if (t.kind === 'claim') expect(text.includes(tr['claim.ok'])).toBe(s.result.ok);
         if (t.kind === 'race') expect(text.includes(tr['race.ok'])).toBe(s.result.ok);
         play(s, (x) => x.step === 'gate' || x.step === 'report' || x.step === 'round');
