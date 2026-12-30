@@ -1,0 +1,176 @@
+{
+  "status": "structurally_complete_review_required",
+  "primary_levels": 180,
+  "official_outcomes": {
+    "planned": 46,
+    "expected": 46,
+    "missing": []
+  },
+  "process_components": {
+    "planned": 166,
+    "expected": 166,
+    "missing": []
+  },
+  "teacher_prompt_sequence": [
+    {
+      "level_id": "G06-04-01-L139",
+      "prompt": "Can you describe your school?"
+    },
+    {
+      "level_id": "G06-04-01-L140",
+      "prompt": "What time does your school start and finish?"
+    },
+    {
+      "level_id": "G06-04-01-L141",
+      "prompt": "What is your favourite school activity? Why?"
+    },
+    {
+      "level_id": "G06-04-01-L142",
+      "prompt": "What are the rules at your school?"
+    },
+    {
+      "level_id": "G06-04-01-L143",
+      "prompt": "What is your responsibility at school?"
+    },
+    {
+      "level_id": "G06-04-01-L144",
+      "prompt": "Can you describe your classroom?"
+    },
+    {
+      "level_id": "G06-04-01-L145",
+      "prompt": "Do you prefer working in pairs or in groups? Why?"
+    },
+    {
+      "level_id": "G06-04-01-L146",
+      "prompt": "How do you ask your teacher for permission?"
+    },
+    {
+      "level_id": "G06-04-01-L147",
+      "prompt": "What must students do when the teacher is speaking?"
+    },
+    {
+      "level_id": "G06-04-01-L148",
+      "prompt": "What mustn't students do during the lesson?"
+    }
+  ],
+  "visual_contract": {
+    "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+    "planned_levels_bound": 180,
+    "planned_levels_total": 180,
+    "acceptance_note": "Plan binding is not per-level visual acceptance; implemented levels still need matched gameplay-size review evidence."
+  },
+  "meb_items": {
+    "separate_slots": 20,
+    "rights_verified": 0
+  },
+  "implementation_and_acceptance": {
+    "implemented": 86,
+    "accepted": 0
+  },
+  "duplicate_text_audit": {
+    "repeated_student_action_groups": 0,
+    "repeated_student_action_rows": 0,
+    "repeated_independent_application_groups": 0,
+    "repeated_independent_application_rows": 0,
+    "sample_repeated_actions": [],
+    "sample_repeated_applications": []
+  },
+  "semantic_novelty_screen": {
+    "method": "Same outcome + process component + normalized game-mechanic operation; phase labels, task-focus labels, and build/transfer verbs do not establish distinctness.",
+    "same_core_mechanic_groups": 12,
+    "rows_in_flagged_groups": 27,
+    "extra_rows_beyond_one_per_group": 15,
+    "candidate_count_after_conservative_group_collapse": 165,
+    "review_required_groups": [
+      {
+        "signature": "ENG.6.1.S1.|ENG.6.1.S1.a|recall a fictional scene and identify the audience and purpose before planning a verbal message",
+        "level_ids": [
+          "G06-04-01-L052",
+          "G06-04-01-L053"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S5.|ENG.6.1.S5.b|re the same facts for a different fictional audience and choose which evidence belongs in the message",
+        "level_ids": [
+          "G06-04-01-L065",
+          "G06-04-01-L066"
+        ]
+      },
+      {
+        "signature": "ENG.6.1.S6.|ENG.6.1.S6.b|connect a fictional task event to evidence and a supported reflection; teacher or peer sharing is in person and not recorded",
+        "level_ids": [
+          "G06-04-01-L068",
+          "G06-04-01-L069"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.L2.|ENG.6.2.L2.b|listen to the complete fictional announcement, then replay once and identify its main event and two details",
+        "level_ids": [
+          "G06-04-01-L074",
+          "G06-04-01-L075"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.L4.|ENG.6.2.L4.b|choose which evidence changed the initial prediction and communicate a supported reflection",
+        "level_ids": [
+          "G06-04-01-L080",
+          "G06-04-01-L081"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W1.|ENG.6.2.W1.b|recall relevant non-personal knowledge and identify who the fictional note is for and what it must communicate",
+        "level_ids": [
+          "G06-04-01-L104",
+          "G06-04-01-L105"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W2.|ENG.6.2.W2.a|an original model card and identify its purpose, order and two details",
+        "level_ids": [
+          "G06-04-01-L106",
+          "G06-04-01-L107",
+          "G06-04-01-L108"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.W5.|ENG.6.2.W5.b|select useful facts from one source and reorganise them into a new message for a different reader",
+        "level_ids": [
+          "G06-04-01-L116",
+          "G06-04-01-L117"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S1.|ENG.6.2.S1.a|recall a fictional scene and identify the audience and purpose before planning a verbal message",
+        "level_ids": [
+          "G06-04-01-L121",
+          "G06-04-01-L122",
+          "G06-04-01-L123"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S2.|ENG.6.2.S2.a|a model and arrange its purpose, opening, evidence and closing; no microphone is used",
+        "level_ids": [
+          "G06-04-01-L124",
+          "G06-04-01-L125",
+          "G06-04-01-L126"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S5.|ENG.6.2.S5.b|re the same facts for a different fictional audience and choose which evidence belongs in the message",
+        "level_ids": [
+          "G06-04-01-L134",
+          "G06-04-01-L135"
+        ]
+      },
+      {
+        "signature": "ENG.6.2.S6.|ENG.6.2.S6.b|connect a fictional task event to evidence and a supported reflection; teacher or peer sharing is in person and not recorded",
+        "level_ids": [
+          "G06-04-01-L137",
+          "G06-04-01-L138"
+        ]
+      }
+    ],
+    "acceptance_note": "A matching group is a human-review flag, not an automatic duplicate verdict. Different phase/context is not sufficient evidence of unique play."
+  },
+  "issues": []
+}

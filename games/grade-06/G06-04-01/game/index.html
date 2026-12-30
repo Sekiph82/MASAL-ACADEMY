@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-04-01" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>My Daily Adventure</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?layout=academy-split-v2">
+</head>
+<body>
+<header class="game-header">
+  <button class="game-back" id="game-back" type="button" aria-label="Geri">← <span>Geri</span></button>
+  <h1>My Daily Adventure</h1>
+</header>
+<main id="game-layout">
+  <aside id="lesson-sidebar" aria-label="İngilizce öğrenme paneli">
+    <div id="lesson-scroll">
+      <section id="ga-opening-cue" aria-label="Başlangıç hedefi ve ilk görev">
+        <p class="lesson-goal" data-ga-goal>Odanın ipuçlarını incele, okul etkinliğini belirle ve seçimini kanıtlarla doğrula.</p>
+      </section>
+    </div>
+  </aside>
+  <section id="world-view" data-ga-world data-ga-art-stage aria-label="3D oyun alanı">
+    <canvas id="app" aria-label="Etkileşimli 3D okul dünyası"></canvas>
+  </section>
+</main>
+<div id="boot">
+  <div class="boot-card">
+    <img class="boot-logo" src="assets/era/logo-era.webp" alt="ERA Academy">
+    <div class="boot-title">My Daily Adventure</div>
+    <div class="boot-sub">ERA Academy · İngilizce</div>
+  </div>
+</div>
+<script src="bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,996 @@
+{
+  "game_id": "G06-04-01",
+  "school_year": "2026-2027",
+  "status": "official_scope_registry_complete_level_plan_incomplete",
+  "verified_at": "2026-12-28",
+  "official_theme_count": 2,
+  "official_outcome_count": 46,
+  "official_process_component_count": 166,
+  "official_components_are_unique": true,
+  "source_registry": "curriculum/grade-06/outcomes/ING.json",
+  "source_registry_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+  "themes": [
+    {
+      "prefix": "ENG.6.1.",
+      "name": "School Life",
+      "url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations."
+    },
+    {
+      "prefix": "ENG.6.2.",
+      "name": "Classroom Life",
+      "url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50."
+    }
+  ],
+  "outcomes": [
+    {
+      "outcome_id": "G6-ING-1",
+      "official_code": "ENG.6.1.L1.",
+      "topic": "Dinleme",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.L1.a",
+        "ENG.6.1.L1.b",
+        "ENG.6.1.L1.c",
+        "ENG.6.1.L1.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 563,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-2",
+      "official_code": "ENG.6.1.L2.",
+      "topic": "Dinleme",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.L2.a",
+        "ENG.6.1.L2.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 563,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-3",
+      "official_code": "ENG.6.1.L3.",
+      "topic": "Dinleme",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.L3.a",
+        "ENG.6.1.L3.b",
+        "ENG.6.1.L3.c",
+        "ENG.6.1.L3.d",
+        "ENG.6.1.L3.e",
+        "ENG.6.1.L3.f",
+        "ENG.6.1.L3.g"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 563,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-4",
+      "official_code": "ENG.6.1.L4.",
+      "topic": "Dinleme",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.L4.a",
+        "ENG.6.1.L4.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 563,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-5",
+      "official_code": "ENG.6.1.P1.",
+      "topic": "Sesletim",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.P1.a",
+        "ENG.6.1.P1.b",
+        "ENG.6.1.P1.c",
+        "ENG.6.1.P1.d",
+        "ENG.6.1.P1.e"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 564,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-6",
+      "official_code": "ENG.6.1.R1.",
+      "topic": "Okuma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.R1.a",
+        "ENG.6.1.R1.b",
+        "ENG.6.1.R1.c",
+        "ENG.6.1.R1.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 564,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-7",
+      "official_code": "ENG.6.1.R2.",
+      "topic": "Okuma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.R2.a",
+        "ENG.6.1.R2.b",
+        "ENG.6.1.R2.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 564,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-8",
+      "official_code": "ENG.6.1.R3.",
+      "topic": "Okuma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.R3.a",
+        "ENG.6.1.R3.b",
+        "ENG.6.1.R3.c",
+        "ENG.6.1.R3.d",
+        "ENG.6.1.R3.e",
+        "ENG.6.1.R3.f"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 564,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-9",
+      "official_code": "ENG.6.1.R4.",
+      "topic": "Okuma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.R4.a",
+        "ENG.6.1.R4.b",
+        "ENG.6.1.R4.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 565,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-10",
+      "official_code": "ENG.6.1.V1.",
+      "topic": "Kelime",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.V1.a",
+        "ENG.6.1.V1.b",
+        "ENG.6.1.V1.c",
+        "ENG.6.1.V1.d",
+        "ENG.6.1.V1.e",
+        "ENG.6.1.V1.f",
+        "ENG.6.1.V1.g"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 565,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-11",
+      "official_code": "ENG.6.1.G1.",
+      "topic": "Dil bilgisi",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.G1.a",
+        "ENG.6.1.G1.b",
+        "ENG.6.1.G1.c",
+        "ENG.6.1.G1.d",
+        "ENG.6.1.G1.e",
+        "ENG.6.1.G1.f",
+        "ENG.6.1.G1.g",
+        "ENG.6.1.G1.h",
+        "ENG.6.1.G1.i",
+        "ENG.6.1.G1.j"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 565,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-12",
+      "official_code": "ENG.6.1.W1.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W1.a",
+        "ENG.6.1.W1.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 566,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-13",
+      "official_code": "ENG.6.1.W2.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W2.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 566,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-14",
+      "official_code": "ENG.6.1.W3.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W3.a",
+        "ENG.6.1.W3.b",
+        "ENG.6.1.W3.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 566,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-15",
+      "official_code": "ENG.6.1.W4.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W4.a",
+        "ENG.6.1.W4.b",
+        "ENG.6.1.W4.c",
+        "ENG.6.1.W4.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 566,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-16",
+      "official_code": "ENG.6.1.W5.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W5.a",
+        "ENG.6.1.W5.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 567,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-17",
+      "official_code": "ENG.6.1.W6.",
+      "topic": "Yazma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.W6.a",
+        "ENG.6.1.W6.b",
+        "ENG.6.1.W6.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 567,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-18",
+      "official_code": "ENG.6.1.S1.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S1.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 567,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-19",
+      "official_code": "ENG.6.1.S2.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S2.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 567,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-20",
+      "official_code": "ENG.6.1.S3.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S3.a",
+        "ENG.6.1.S3.b",
+        "ENG.6.1.S3.c",
+        "ENG.6.1.S3.d",
+        "ENG.6.1.S3.e"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 567,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-21",
+      "official_code": "ENG.6.1.S4.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S4.a",
+        "ENG.6.1.S4.b",
+        "ENG.6.1.S4.c",
+        "ENG.6.1.S4.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 568,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-22",
+      "official_code": "ENG.6.1.S5.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S5.a",
+        "ENG.6.1.S5.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 568,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-23",
+      "official_code": "ENG.6.1.S6.",
+      "topic": "Konuşma",
+      "theme": "School Life",
+      "scope": "School roles and responsibilities; school routines; national days and celebrations.",
+      "process_components": [
+        "ENG.6.1.S6.a",
+        "ENG.6.1.S6.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/752",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 568,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-24",
+      "official_code": "ENG.6.2.L1.",
+      "topic": "Dinleme",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.L1.a",
+        "ENG.6.2.L1.b",
+        "ENG.6.2.L1.c",
+        "ENG.6.2.L1.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 583,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-25",
+      "official_code": "ENG.6.2.L2.",
+      "topic": "Dinleme",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.L2.a",
+        "ENG.6.2.L2.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 583,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-26",
+      "official_code": "ENG.6.2.L3.",
+      "topic": "Dinleme",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.L3.a",
+        "ENG.6.2.L3.b",
+        "ENG.6.2.L3.c",
+        "ENG.6.2.L3.d",
+        "ENG.6.2.L3.e",
+        "ENG.6.2.L3.f",
+        "ENG.6.2.L3.g"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 583,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-27",
+      "official_code": "ENG.6.2.L4.",
+      "topic": "Dinleme",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.L4.a",
+        "ENG.6.2.L4.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 583,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-28",
+      "official_code": "ENG.6.2.P1.",
+      "topic": "Sesletim",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.P1.a",
+        "ENG.6.2.P1.b",
+        "ENG.6.2.P1.c",
+        "ENG.6.2.P1.d",
+        "ENG.6.2.P1.e"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 584,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-29",
+      "official_code": "ENG.6.2.R1.",
+      "topic": "Okuma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.R1.a",
+        "ENG.6.2.R1.b",
+        "ENG.6.2.R1.c",
+        "ENG.6.2.R1.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 584,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-30",
+      "official_code": "ENG.6.2.R2.",
+      "topic": "Okuma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.R2.a",
+        "ENG.6.2.R2.b",
+        "ENG.6.2.R2.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 584,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-31",
+      "official_code": "ENG.6.2.R3.",
+      "topic": "Okuma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.R3.a",
+        "ENG.6.2.R3.b",
+        "ENG.6.2.R3.c",
+        "ENG.6.2.R3.d",
+        "ENG.6.2.R3.e",
+        "ENG.6.2.R3.f"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 584,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-32",
+      "official_code": "ENG.6.2.R4.",
+      "topic": "Okuma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.R4.a",
+        "ENG.6.2.R4.b",
+        "ENG.6.2.R4.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 585,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-33",
+      "official_code": "ENG.6.2.V1.",
+      "topic": "Kelime",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.V1.a",
+        "ENG.6.2.V1.b",
+        "ENG.6.2.V1.c",
+        "ENG.6.2.V1.d",
+        "ENG.6.2.V1.e",
+        "ENG.6.2.V1.f",
+        "ENG.6.2.V1.g"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 585,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-34",
+      "official_code": "ENG.6.2.G1.",
+      "topic": "Dil bilgisi",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.G1.a",
+        "ENG.6.2.G1.b",
+        "ENG.6.2.G1.c",
+        "ENG.6.2.G1.d",
+        "ENG.6.2.G1.e",
+        "ENG.6.2.G1.f",
+        "ENG.6.2.G1.g",
+        "ENG.6.2.G1.h",
+        "ENG.6.2.G1.i",
+        "ENG.6.2.G1.j"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 586,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-35",
+      "official_code": "ENG.6.2.W1.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W1.a",
+        "ENG.6.2.W1.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 586,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-36",
+      "official_code": "ENG.6.2.W2.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W2.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 586,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-37",
+      "official_code": "ENG.6.2.W3.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W3.a",
+        "ENG.6.2.W3.b",
+        "ENG.6.2.W3.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 586,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-38",
+      "official_code": "ENG.6.2.W4.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W4.a",
+        "ENG.6.2.W4.b",
+        "ENG.6.2.W4.c",
+        "ENG.6.2.W4.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 587,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-39",
+      "official_code": "ENG.6.2.W5.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W5.a",
+        "ENG.6.2.W5.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 587,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-40",
+      "official_code": "ENG.6.2.W6.",
+      "topic": "Yazma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.W6.a",
+        "ENG.6.2.W6.b",
+        "ENG.6.2.W6.c"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 587,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-41",
+      "official_code": "ENG.6.2.S1.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S1.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 587,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-42",
+      "official_code": "ENG.6.2.S2.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S2.a"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 587,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-43",
+      "official_code": "ENG.6.2.S3.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S3.a",
+        "ENG.6.2.S3.b",
+        "ENG.6.2.S3.c",
+        "ENG.6.2.S3.d",
+        "ENG.6.2.S3.e"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 588,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-44",
+      "official_code": "ENG.6.2.S4.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S4.a",
+        "ENG.6.2.S4.b",
+        "ENG.6.2.S4.c",
+        "ENG.6.2.S4.d"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 588,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-45",
+      "official_code": "ENG.6.2.S5.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S5.a",
+        "ENG.6.2.S5.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 588,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    },
+    {
+      "outcome_id": "G6-ING-46",
+      "official_code": "ENG.6.2.S6.",
+      "topic": "Konuşma",
+      "theme": "Classroom Life",
+      "scope": "Daily and study routines; classroom learning activities; cardinal numbers 100–500; ordinal numbers 1–50.",
+      "process_components": [
+        "ENG.6.2.S6.a",
+        "ENG.6.2.S6.b"
+      ],
+      "official_theme_url": "https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/753",
+      "official_program_pdf": "https://tymm.meb.gov.tr/assets/pdf/ingilizce-dersi-2-8.pdf",
+      "official_program_pdf_sha256": "38cc26d455c178e4366fdc0abf522c7ad6eb7883ebc8a8971fea390def2c2034",
+      "official_program_pdf_page": 588,
+      "school_year": "2026-2027",
+      "registry_metadata_status": "source_registry_verified",
+      "game_level_ids": [],
+      "notes": "Codes and component letters are curriculum metadata. Task coverage, language quality and assessment still require a distinct level review."
+    }
+  ],
+  "current_draft_coverage": {
+    "auto_matrix_rows": 135,
+    "auto_matrix_accepted_rows": 0,
+    "auto_matrix_outcomes": 45,
+    "auto_matrix_components": 164,
+    "hand_authored_candidate_rows": 17,
+    "union_outcomes": 46,
+    "union_components": 166,
+    "missing_outcomes": [],
+    "missing_components": [],
+    "status": "review_required_not_a_complete_or_accepted_150_to_180_level_plan"
+  },
+  "teacher_review": {
+    "voice_recording_required_for_teacher_prompt_tracks": false,
+    "permission_and_must_mustnt_chunk_alignment": "teacher_review_required",
+    "teacher_prompts_are_meb_questions": false
+  },
+  "meb_question_rights_verified_count": 0,
+  "meb_question_rights_target": 20,
+  "outcomes_not_claimed_as_covered_by_prototype": true
+}

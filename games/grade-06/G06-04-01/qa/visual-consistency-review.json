@@ -1,0 +1,1338 @@
+{
+  "game_id": "G06-04-01",
+  "contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+  "reviewed_at": "2026-12-29T06:48:28.684Z",
+  "reviewer": "Codex visual inspection",
+  "status": "visual_consistency_gap_found_pending_rework_and_human_quality_acceptance",
+  "comparison": "Opening and active screenshots are hashed at gameplay size; per-level findings from the latest manual review are preserved. New captures default to review required and never receive automatic visual acceptance.",
+  "visual_scope": "Every image and rendered visual used anywhere in this game and every level: 3D scenes, characters, props, textures, learning evidence, cards, diagrams, illustrations, icons, buttons, HUD elements, feedback effects, level previews and thumbnails. All must look like parts of the same authored Cozy Room game.",
+  "limitations": [
+    "This review covers the captured opening and active states for implemented levels only; it does not accept unimplemented levels.",
+    "It is not a teacher, student, or independent G6 quality sign-off.",
+    "It does not certify every animation frame, transient feedback state, device resolution, or asset provenance."
+  ],
+  "implemented_levels_reviewed": 60,
+  "accepted_levels": 0,
+  "levels": [
+    {
+      "level_id": "G06-04-01-L001",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "consistent_with_shared_cozy_room_style",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L001-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "052b92e018ab83ea0782b4387d6b0de6d7332a8ea4ed61840cab2f2d374d51ee"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L001-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0851980e4542adca010e5bb8b42028ed1800ab8c4c0fae6bcdf672e8d3c913d9"
+        }
+      ],
+      "finding": "The sampled opening/active home states fit the current bright-study Cozy Room palette, bedroom material language and shared interface family. The teal wall is not counted as drift because it also appears in the project bright-study art-direction reference. These sampled states do not establish full-level acceptance or cover all runtime visual states."
+    },
+    {
+      "level_id": "G06-04-01-L002",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "visual_rework_applied_human_review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L002-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "8f5452cb73a535c1319fc6365d38ef1517d69493f77a50c662c687d10ec6b29f"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L002-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "7aace06ee0cacf49327a19b40217f975de1a24dddde85e913ee96a9be6de4d9d"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L003",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L003-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0f5f3f5ea349cb1c87b07707575f86a365760cfd18b3f7bbed28c7a805580d94"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L003-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "4b6e79810d49f074d48a6728d7d414d891dc70d580be51d489bc1cecedd8fd7b"
+        }
+      ],
+      "finding": "Visitor scene now has a visible waiting bench, side window, curtains, runner and plant using the shared warm wood and fabric materials; a fresh touch-emulation frame was inspected. Earlier per-level L003 screenshots predate these additions and remain stale. Density and framing improved, but this scene and its per-level capture still need human quality acceptance. Qualitative comparison, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L004",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L004-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "38bd98ec4b779e7cc229421601a239e2172baebf40edc966986bb9a66fa0b81a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L004-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "30ab87899d5f65346983167344717f5b979d92614da9945ff4a7bcc740c1cd5d"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L005",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L005-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "4b959a2e53a8072e79ef2da945cd924dcb8294109a913a058805403c601b67be"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L005-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ac0354d48fb3296ba3880bb7094676478d07b617db75063fd64e55c6f76b77ca"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L006",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L006-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "f52206bfa0e6f5ed06eef083bfc7a02e8ca1c784a7410e1985a9505fa97b9b74"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L006-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "23a8d746fb7d94d79dc8f6565f3d07ca6b1e83885475a45e22983361fcd5f64c"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L007",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L007-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "8a525c722b26ef68d55c5c9c11b4b4966fe405980c80c3a9e653e6292881c715"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L007-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c3c2ddedde0f4cae9d0a71f6c68bfed9236141108f7b0f6a59f8606847cf4dd1"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L008",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L008-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "30e234712f63ec40c2ffd26c3cb873b89389f6be3c49e78dd71edf578bc0676d"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L008-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "98f8c4c581ed3b79bbda85c6ba7f69b17a908e33d810d35ffa06cfac4024959e"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L009",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L009-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "b6bedfd64952c7e001380c72206916e2712c3d53dadcec8d8e85df20310d75ed"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L009-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "49b95190baeb11dc0952519dc95fbd6b4098e6d3ff5cbc57879a2104b7daa0d0"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L010",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "style_gap_found_rework_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L010-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "13d555c1ce4327a878d4be25548ec8d7448884b99dd0f1267649ac330440e827"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L010-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "35a071a53390888bb029dd562fab6ceb4991af31665b87348f7fb68cc3c1bc09"
+        }
+      ],
+      "finding": "Shared classroom base: the current warm palette carries over, but desks/board are more angular and the wood grain is stronger/more repetitive than source-bedroom furniture. classroom.js uses default addBox radius 0.012 and materials.js wood contrasts 0.95/1.0/1.1; source pale oak uses 0.58/0.62 and rounded furniture forms up to 0.05 radius. Source reference qa/source-baseline-1400x876.png SHA-256 cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37. Different room/camera; qualitative style gap, not pixel diff."
+    },
+    {
+      "level_id": "G06-04-01-L011",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "consistent_with_shared_cozy_room_style",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L011-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "7fc9c5c4f32d09c79595c23dd2cbc79ac1b48495eaf42fff48d14e14efda6746"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L011-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9384ef577629d0c11b824b1aa93804d5d610bf22527b551ffcb01a3635e06d33"
+        }
+      ],
+      "finding": "Uses the same Cozy Room bedroom set, pale-oak materials, warm light and shared lesson card; pending human quality acceptance."
+    },
+    {
+      "level_id": "G06-04-01-L012",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "producer_rework_applied_human_review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L012-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "8d8a9a9957d1181e5780d54f3d9704fda8b3281645778f4fce8aca9395315a09"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L012-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a44bacaf67781fb223dcf4ccf763b1980f6a8d460bb8625b000df9c367df4553"
+        }
+      ],
+      "finding": "Added a back-wall framed welcome frieze with three paper pennants and a child-scale backpack beside the waiting bench using the existing pale-oak, paper, coral, teal, and leaf materials. Added inspectable 3D visitor-role props (badge, pennant, lunch tray) and evidence props (new-student badge, garden map, banner distractor), with stage-gated targets and persistent green/red feedback pins. Matched 1400x876 opening and active captures were reviewed by the producer; the active capture shows the map/badge evidence and Cozy Room palette. Independent human quality acceptance remains required."
+    },
+    {
+      "level_id": "G06-04-01-L013",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L013-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d67f38627c0bbed7287e58707f9e42b3a682eda667570cb71eebdd9cc3e5625a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L013-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "cfcee51255c6de1f912a80a94d845f85134634b343ede3dc69ef8419f1c8448f"
+        }
+      ],
+      "finding": "Producer-inspected active capture shows the permission-request model, classroom board and paired desks without covering the lesson panel. Independent visual/human review remains required."
+    },
+    {
+      "level_id": "G06-04-01-L014",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L014-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a15035149c45f86ede9bbda728ac94085f8232e4d3477cc52673e6bef13469f8"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L014-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "022a07f6953394060a27e3d99de142f6af890f4354d6d69c6ff784095a458300"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L015",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L015-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "154565e8c3615ee7ca72bb0479c4b3fb02001d100eb0e94c2719c9e1578107ad"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L015-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "05b23ad3a27760690970c7f34b054b62bf955107360f8d96b42f1ca628feff38"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L016",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L016-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a04e7829bb8326b6a46e5ec47e1a69a5e3e57dfed3e8570f7b7825d245c39b7a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L016-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "43e39e6adde77d6f8c2d733fc5eb9891b72a08454af9c2d41d4d96503379f45d"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L017",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L017-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9e738f46fab402db1fcff1839e14d74c33756a56d3eab29f7faff6e4cf662ef9"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L017-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d4f4ab8e2420d60e0f12faff7ef791e3e5029d51b1f95b238b119c88c65251a1"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L018",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L018-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "2466ff8300efe02d0617b4ada1e9b47cec1abd784c377d9e4d712af68eec21bf"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L018-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ec281fb00974f440d8ea86ecb0e8336fe522776f9e9325318da3ea61f9122889"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L019",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L019-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "969902701a559111c74ad6536703192a61b2f829bb28cc0073811c6737a85961"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L019-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "f55a09878903a9e16a22efd653fdf076470b155190b81e9eb311f2fc664ba031"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L020",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L020-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c08dbd73c29852051c801a7395415145b077d705f7b467bc2354a7aa8dfd1163"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L020-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ca7056b57e6f488a1851cc661e04c4d993daffb1a943b2a571648c0b75d6e1c4"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L021",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L021-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c7ae9555534363f782fff163d09296860ff56e6685a3bd6595fbb6f495be0110"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L021-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "8c73184fcf64c2ba5465a69e5ac06c9c280b40e10b299826e2feadff09102bef"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L022",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L022-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "fefe665359d906497ef6c94e44077404b002f2cf9c46f690313f6447d828c6b7"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L022-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "6793bb791dcfbd74dc31406691108b36edd348222fa6db6723ca11943d2c7deb"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L023",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L023-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "63e90ad915b8cef70980509f1b50b208536d38e85a657024e454b23f173d3f5c"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L023-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "88ee85013f256d49124f2f2c8e23f9c35e7eb8f83fc4ee2078ce366f98e46cb5"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L024",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L024-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "356e60e233cb5b1dce4744de18e99c66e7e50fe97671541fcd29402396055dba"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L024-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "7d9f17a8abe579f69c1c0df4dab454660fe21ffb8aa2414fc61cdd75d7f06509"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L025",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L025-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "fc9b42bf317c8bfadf9f87d21328767a387fafbd22b7e5dbceb2948cc7293d8e"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L025-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "20d36da0bec1a4e71dfd56b22379e7bc887bf55e1c6ad1a2dad3a859bd995d17"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L026",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L026-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "beb66e81895e9fa772163761150a6164ef71cfaecef1b9a2a4bab8d8bd5d5734"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L026-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "93bca5011334afcc829bacee6db3eab88237a05e68ff477a6bba4c5c0405ec4f"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L027",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L027-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "3e9fb18a0bbe16b12b67e73563eabd201eba4fe641c8238cefe1d20f5e728e24"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L027-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "751193e945b81b2f31cdcda7d55a4531dd6adebf192fa7e4affcd06838995bb5"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L028",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L028-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "19d26aa02ccfa7db33aa86e26e5bac7e1322ac4096feb3d5b76b3f73f825bf55"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L028-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "59d422ec78613ce606a0ccd310c7b4d6502e629e6aefb56a53224e96ea0a130c"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L029",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L029-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "3776f4618b7209a5139d7988e70e575ec1ada573b696071d01e628b73e7e8c18"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L029-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "dc62385c62cd70e590b3df62bd1f563c3d12f2861163b2ea76c9dd5c3e640f3a"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L030",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L030-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "5ee66bfafdc1e4cde030e21a03408d17f428d751b094c71259b725474d11c767"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L030-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9100298b7be5a1bfb8b0c6ab42f007c1b648866ae72d843c468426a8706b9c5c"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L031",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L031-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ba539880a1875e963488d21a965cf042d79aba5924fc6ce474c3464a598bc535"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L031-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d51026933538dfeb946aad27756eb1dff4583b6df9596fbc1b66297936d3c326"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L032",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L032-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "eb8093afe961763beea517f7f43981e8b314cfd22042ee650faa5f71c0a556dc"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L032-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "254375daa2c5854f149ee9b657d2e3e4915a809039d2daf29d5ef591e5a0e468"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L033",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L033-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "70557bb8723865dbd4e84c1b90e45010f847f0346874e9f3b0095bf970c9064e"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L033-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c06b19c5d770522420b5cca91d3321e88937b69cd7cfee1486a9d9a9abfe17b1"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L034",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L034-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "7e541f44a537b821d64acc804db392f81f8afafe71e58b353b3626f562142d46"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L034-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "8ed74ea0af32d0582c0938935b44553a7a709d40dcbc1dd792d76b81d2c3139b"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L035",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L035-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "f56195fa7e07070f4b80d25586e59cbbb4a5c28795d2f097a75a7fd59901dfec"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L035-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "5215a57228cf924a41acb53d6d7ca5b0f83b181327962207e42c6df3925a2cf0"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L036",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L036-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c340c75ff1b63744808a862e9d6929b1d64f68bb1708964c136a4f9c9f39484c"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L036-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "690e0b227fbfe3ec3ec246fa4f06a81c5bf0ea4a234d2cf1087079f17063c142"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L037",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L037-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "7c157831cd4ff2bf065ecc8dbb9eb426dbd60ed3c6fbed96745a54537cc869eb"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L037-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "eb5366edd1d3d341a77d3a70d49b60d1c55fb6d6e5cc7117434f83e636bd8865"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L038",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L038-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "cac2b3676e99eeaec9c7e6750daa563fb579e820f42c72015c7efc08394b7207"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L038-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0b90a2036879e905e41df076da62cd65d091761d56af9fb133bc90433fc520e0"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L039",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L039-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a253e1305e9cbf0395e39109ae8eaee1f74f0ae6207498690197eef1d89f40f6"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L039-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a957cb406a9d5416eead97d0e960f3eb91a164a06f161974a19c623805a12caf"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L040",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L040-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "33b8267c71250cc723499dbccd6e7e9a29ace124dba9e2e7a5951185adb097a5"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L040-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c6ad60a1488ddde9e232fb29dad53f7ad69f33ea132f0a1adb0a3b1b996d6e73"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L041",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L041-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d89c03ece8b1b70f564de501b28651e6f0d63b1ef8eca40c1e481f744c1d8af5"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L041-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a1e2f8a390c4c2465e37563a1b535e78a4288eaba7872ca90924f64bc0fa4e31"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L042",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L042-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d4f1173de2c3f11ef5e7475d96f11b16d410706b41db70594650e0796e77cb5b"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L042-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "e7b8b2aecea4a18d2cbe2135f99a431e8358ba18da614e246a4429b002517a2b"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L043",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L043-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "860bef676385c381d313828519c3a829e4874814402f36aea0a4ab3a1b502513"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L043-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "bf50a3cc50845509b39c192d4754245d96c99ec45e0b63484c82734f2cc29639"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L044",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L044-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "55ce0e46beea25656e6d58c8a4c992b59fdfcf193f15d20b5b43d1ffffb7d772"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L044-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "3affb14e5a29f5a7e1160520d47e1db2dfb6898e1191a370f6010c9f8c085260"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L045",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L045-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "f33aeb2a8898b47db74957b9516aef4fd3339f707f6ffce825032411eab89a14"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L045-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "28f363c3cbe09497d1d1bc79c443cfff6d85538c25ee1fe963bee5ffa76b18a5"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L046",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L046-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ed4a140592a2a40cedc2709ccba8dba2dd7d4d4e971bf91c1eceb6612ff06146"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L046-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "e9f5e2ba699361afc63748b5adf047f855b289c62045bbf1c532f0e6404eee18"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L047",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L047-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "386b57b7cdde127856818a000007b6b18f55532e8436f2ef32926877f2d1ed9a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L047-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9279d54179e9ddcb75a9a978f6acb2c50987cbe8eb44122fe2fdeac2f6ca3c91"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L048",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L048-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ee66d2f15558193678044ab876517da2e284fbbf40687750a18e4e2d55b0e659"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L048-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "bc7151b4d57fed0ed2ee21cfafbcba3177507bc7742b46c145329be63f6fb6a7"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L049",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L049-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "b45ef50193f938c14276b30bd21a3947f89a3c3ce999edebe1b0ee96ad7c223d"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L049-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "b2d8bd83d90b7c898fcf56ea0ed1a4857a5f296a0a160d218e4288fd9890bc42"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L050",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L050-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0ee9215b742973277f7f66f924ce3f0d793ef986b70d187f8daef102ec2cc2e7"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L050-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d33d24f50cc02f8caf3e0c6a5b65170fcd0028c6be8975e4033490c369b0ff6c"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L051",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L051-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "eb3604cf74ede33b25372635b565e30cc839033dec1b286553630e799a3d4b7a"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L051-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "b66d11f58bbece2bdfa30ebb77e03ab75250bbb9ba6ac58104186873d08d1f0b"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L052",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L052-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ce29b571a61a5d8121e67047dda980cf8b73c05f0c52731c7aff953ccef389d5"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L052-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "ef5e3ae4a03c399a181135192c946d01e91b2ac40d89a21e17e013b1e3c3eae1"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L053",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L053-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "72cc2e0f01c8f49438d019f085149263da62c85c10fb2f4bcc588e26476ff496"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L053-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "6172bad08be8d29968472bd90688cee1d505da8845353b6cded5110cde8ee055"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L054",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L054-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "bfee6f99239e08bbb24ae7933c01c6b2864c13139409f318c9a11a3769dfab37"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L054-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "b2c4aeca3ef4f9ed0641f8f663d8e11336733da16d017fab7c86f17e6967621a"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L055",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L055-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0a929a590448f6a790da725835824404e596ea862cdf8ce9db9aaad031ef304f"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L055-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "0f3d83dd0b961620de97fd7a0e877a07d7479079b5309936fc51e8fc2b87473a"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L056",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L056-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "e90fa3c5e2d1e766637af24959f34accd60d61b103f1440abbe86214b31d3e77"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L056-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "a44b5a0042f8ed7cd7127cbf6a4379c0fb03b95493658c4bff52575bbd039d64"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L057",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L057-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "9d5b4735720eebff5c214570bd23dde86552abc440c55b6bc770011909449b99"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L057-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "e41da83cc0f48146c9700b35ce92ebfa25e8659ae5ee552093287a3eaf293670"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L058",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L058-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "c70e3ed9c8ea93a0709fbf826eccd09c8ba456851a88fa4da39eb13a12669efd"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L058-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "087791c7b9ce6c0bd2aa726664eded05b9fd6052c8a8292d15258c3ab1d61c22"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L059",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L059-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "d2d56f624b7abc761f5af1a36f15c9f1c97324fd71596b10d4bf2ee6f1788c18"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L059-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "00cda1096e2a18c58c6659e54be3f3a08b56c8bb4902743a22975ebb601f8bea"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    },
+    {
+      "level_id": "G06-04-01-L060",
+      "visual_contract_id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+      "captured_states_result": "review_required",
+      "captures": [
+        {
+          "state": "opening",
+          "file": "games/grade-06/G06-04-01/qa/level-L060-opening-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "3b1473ca23ecc507950f97a82752cbc250a6ca611c4049b7bf53b69667467602"
+        },
+        {
+          "state": "active",
+          "file": "games/grade-06/G06-04-01/qa/level-L060-active-1400x876.png",
+          "width": 1400,
+          "height": 876,
+          "sha256": "f89d4c12f3178781a156f5a3b3b5be5c10e95fbe89c549ef3b4df1d35e94db4a"
+        }
+      ],
+      "finding": "Newly implemented level; matched captures need manual review against the Cozy Room visual contract."
+    }
+  ]
+}

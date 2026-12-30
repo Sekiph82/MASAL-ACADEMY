@@ -1,0 +1,24 @@
+{
+  "id": "G06-04-01-COZY-ROOM-VISUALS-v1",
+  "status": "binding_for_all_primary_levels_and_remediation_scenes",
+  "reference": "The existing Cozy Room 3D bedroom art set and renderer are the source of truth.",
+  "scope": "Every image and rendered visual used anywhere in this game and every level: 3D scenes, characters, props, textures, learning evidence, cards, diagrams, illustrations, icons, buttons, HUD elements, feedback effects, level previews and thumbnails. All must look like parts of the same authored Cozy Room game.",
+  "shared_across_every_level": {
+    "render_style": "Cozy Room authored 3D; rounded, softly detailed geometry; tactile and lightly textured materials; stable outlines and shadows.",
+    "palette": ["#f6ead7", "#315348", "#d38c4c", "#d88369", "#a8d7e4"],
+    "materials": ["warm textured wood", "soft plaster", "paper", "fabric", "brass accents"],
+    "lighting": "legible golden-hour key light with soft warm fill; no scene may become flat, muddy, overexposed or dramatically colder than the source room",
+    "camera_and_scale": "first-person tablet landscape view; consistent player height, prop scale, interaction distance and readable framing",
+    "ui": "same cream/glass and warm wood interface family, typography, corner treatment, focus states and touch target treatment",
+    "feedback": "same family of restrained warm glows, outline, motion and sound responses; learning targets remain readable",
+    "asset_policy": "reuse Cozy Room textures, materials, furniture/detail vocabulary and renderer; every new or existing visual asset (including 2D learning cards, diagrams, icons, characters, buttons and feedback art) must match the same palette, shapes, outlines, texture, finish, lighting and polish; do not mix unrelated asset packs"
+  },
+  "allowed_level_variation": "Change only the educationally relevant place, prop arrangement, evidence, text and interaction state. Bedroom, classroom, entrance and other school places may differ in layout, but every visual element must still read as belonging to one Cozy Room game and world.",
+  "prohibited_drift": [
+    "flat primitive-only scenes where the matching Cozy Room level uses textured authored props",
+    "unrelated illustration, icon, font, material, outline or UI styles",
+    "unmatched camera height, scale, exposure, shadow softness or color grading",
+    "placeholder props or scene swaps that look like a separate game"
+  ],
+  "review_gate": "Every implemented level needs matched gameplay-size screenshots for opening and active interaction, a visual comparison against the source-room reference, and a recorded result. A shared style label alone is not acceptance."
+}

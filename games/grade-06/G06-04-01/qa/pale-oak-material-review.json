@@ -1,0 +1,27 @@
+{
+  "build": "G06-04-01 game/bundle.js after classroom and visitor pale-oak material update",
+  "platform": "Chromium touch emulation",
+  "viewport": "1400x876 DPR 1",
+  "captures": [
+    {
+      "file": "games/grade-06/G06-04-01/qa/source-baseline-1400x876.png",
+      "sha256": "cfe1836daa0fdf678ff9965d2df8d23a137b651c6e46d8cffa45aa55a9324e37",
+      "width": 1400,
+      "height": 876
+    },
+    {
+      "file": "games/grade-06/G06-04-01/qa/classroom-pale-oak-after-1400x876.png",
+      "sha256": "e35cab920699457949c93ff2dafede18c883247f4131393a82c784a8aa36fe0a",
+      "width": 1400,
+      "height": 876
+    },
+    {
+      "file": "games/grade-06/G06-04-01/qa/visitor-pale-oak-after-1400x876.png",
+      "sha256": "40d7e0faddfdfbd1813bf79cf56e9b5c7ee8c87f3af063b9213cbc1fcd407222",
+      "width": 1400,
+      "height": 876
+    }
+  ],
+  "finding": "All classroom and visitor wooden props now use the same Cozy Room low-contrast pale-oak family, including map shadow, frames, desks, board trim, bookcase and counter. Materials and edge softness are closer to the source bedroom. The visitor remains intentionally distinct in layout and still needs density/style review; all-level visual acceptance remains open.",
+  "result": "material improvement observed; visual acceptance remains open"
+}
