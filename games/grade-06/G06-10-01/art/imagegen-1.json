@@ -1,0 +1,12 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-10-01/art/drafts",
+ "max_jobs": 4,
+ "jobs": [
+  { "name": "backdrop.png", "prompt": "Very wide horizon backdrop painting, 1536x1024, for a 3D game: a cheerful small-town schoolyard seen at eye level on a golden afternoon. In the lower half a continuous low band of friendly school buildings with warm cream and terracotta walls and many windows, a garden wall with a tall ball-stop fence, big leafy plane trees, bunting strings; far behind, soft rounded green hills. The upper half is open sky in rich blue with a few soft painted clouds. The horizon line is perfectly level and the skyline continues naturally to both the left and right edges at the same height. Stylized hand-painted animated-film look for players aged 11-12, warm key light from upper left, cool soft shadows. No people, no animals, no ground in the foreground, no text, no letters, no numbers, no signs with writing, no flags, no logos, no watermark.", "references": [] },
+  { "name": "grass.png", "prompt": "Seamless tileable square texture, 1024x1024, of a school football pitch of short natural grass seen exactly from above, evenly lit, hand-painted stylized game texture, gentle fine blade variation in two close warm greens, very calm and low contrast, no mowing stripes, no lines, no objects, no shadows, no text, no watermark.", "references": [] },
+  { "name": "paving.png", "prompt": "Seamless tileable square texture, 1024x1024, of a schoolyard paving of small warm sand-beige stone tiles seen exactly from above, evenly lit, hand-painted stylized game texture, calm and low contrast, no objects, no shadows, no text, no watermark.", "references": [] },
+  { "name": "cover.png", "prompt": "Key art, 1536x1024, for an educational tablet game: a friendly 11-12 year old referee in a bright yellow referee shirt, holding a silver whistle and raising one arm confidently, standing on a small school football pitch; behind, a few original children in red and blue training bibs playing with a ball, one child wearing glasses, one girl with a headscarf, a helper child in a wheelchair beside a small table with a first aid bag near the sideline; school building, plane trees and golden afternoon sky. Polished stylized 3D animated-film look, warm light from upper left, clear empty sky in the upper third for a title. All characters original. No text, no letters, no numbers, no logos, no flags, no crosses or emblems on the bag, no watermark.", "references": [] }
+ ]
+}

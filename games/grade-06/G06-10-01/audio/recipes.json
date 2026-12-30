@@ -1,0 +1,14 @@
+{ "sounds": [
+ {"name":"whistle","category":"world","dur":0.55,"variations":1,"caption":"Fiiit! (düdük)","note":"hakem düdüğü","layers":[
+  {"type":"tone","wave":"sine","freq":2860,"start":0,"dur":0.5,"gain":0.5,"vib_rate":34,"vib_depth":0.02,"env":{"a":0.012,"d":0.02,"s":0.9,"r":0.06}},
+  {"type":"tone","wave":"sine","freq":3420,"start":0,"dur":0.5,"gain":0.3,"vib_rate":34,"vib_depth":0.018,"env":{"a":0.012,"d":0.02,"s":0.9,"r":0.06}},
+  {"type":"noise","color":"white","start":0,"dur":0.5,"gain":0.09,"filter":{"type":"bandpass","f0":3000,"f1":3000,"q":6},"env":{"a":0.008,"d":0.02,"s":0.8,"r":0.05}}]},
+ {"name":"step","category":"ui","dur":0.14,"variations":3,"vary":{"pitch":0.06,"gain":1.0,"timing":0.0},"layers":[
+  {"type":"noise","color":"brown","start":0,"dur":0.1,"gain":0.6,"filter":{"type":"lowpass","f0":900,"f1":300,"q":0.7},"env":{"a":0.004,"d":0.08,"s":0,"r":0.02}}]},
+ {"name":"ambience-yard","category":"ambience","dur":8.0,"loop":true,"variations":1,"layers":[
+  {"type":"noise","color":"pink","start":0,"dur":8,"gain":0.25,"filter":{"type":"bandpass","f0":520,"f1":520,"q":0.6},"env":{"a":0.01,"d":0.01,"s":1,"r":0.01}},
+  {"type":"tone","wave":"sine","freq":3900,"freq_end":4600,"start":1.2,"dur":0.12,"gain":0.12,"env":{"a":0.01,"d":0.1,"s":0,"r":0.01}},
+  {"type":"tone","wave":"sine","freq":4200,"freq_end":3600,"start":1.42,"dur":0.14,"gain":0.1,"env":{"a":0.01,"d":0.12,"s":0,"r":0.01}},
+  {"type":"tone","wave":"sine","freq":3300,"freq_end":4100,"start":5.3,"dur":0.1,"gain":0.09,"env":{"a":0.01,"d":0.08,"s":0,"r":0.01}},
+  {"type":"tone","wave":"sine","freq":3500,"freq_end":4300,"start":5.5,"dur":0.1,"gain":0.09,"env":{"a":0.01,"d":0.08,"s":0,"r":0.01}}]}
+]}

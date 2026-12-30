@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-10-01" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./assets/three/three.module.js" } }</script>
+</head>
+<body>
+<header id="bar" data-ga-hud>
+  <div class="name"><h1 data-ga-copy="title" data-i18n="title"></h1><p id="level" data-ga-copy="subtitle"></p></div>
+  <p id="goal" data-ga-goal></p>
+  <ol id="progress" data-ga-meter="görev" data-ga-min="0"></ol>
+  <div class="tools">
+    <button class="tool" id="listen" type="button" data-i18n="ui.listen"></button>
+    <button class="tool" id="mute" type="button" aria-pressed="false"></button>
+  </div>
+</header>
+<main id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" aria-hidden="true" data-ga-world-surface></canvas>
+  <div id="spots"></div>
+  <div id="turn"><button type="button" id="turn-l">↶</button><button type="button" id="turn-r">↷</button></div>
+  <p id="moment" hidden></p>
+  <div id="card" hidden></div>
+</main>
+<footer id="deck">
+  <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
+  <div id="acts"></div>
+</footer>
+<span id="caption" data-masal-caption></span>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="masal-audio.js"></script>
+<script src="audio-manifest.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
