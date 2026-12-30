@@ -259,6 +259,7 @@ dialog.map { width: min(900px, 94vw); }
   .bench.t-claim .tray { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .meterbox b { font-size: 16px; }
   .t-tool .path .need { font-size: 15px; }
+  .bench:not(.t-claim) .left { padding-bottom: 16px; } .bench:not(.t-claim) .path .need { font-size: 15px; }
   .report .text { max-height: calc(100vh - 72px); overflow-y: auto; } .report .rack img { width: 34px; height: 18px; } .report .rack { gap: 1px; font-size: 16px; }
 }
 /* ince eşyalar küçük resimde görünsün */

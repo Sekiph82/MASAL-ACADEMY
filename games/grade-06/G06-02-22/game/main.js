@@ -39,7 +39,9 @@
   const asPart = (k, part) => t(`as.${k}.${part}`);
   const judged = (S, i) => { const it = S.items[i]; return R.MIXED.includes(it.k) ? asPart(it.k, R.gripPart(it)) : itemName(S, i); };
   function itemName(S, i) {
-    const k = S.items[i].k, l = R.KINDS[k].look; if (!l) return t(`item.${k}`);
+    const k = S.items[i].k, l = R.KINDS[k].look, me = S.items[i];
+    // Aynı tezgâhta aynı addan iki parça varsa biri "yuvadan çıkan", öbürü "yedek" diye ayrılır.
+    if (!l) return me.p !== undefined && S.items.some((x, j) => j !== i && x.k === k && x.p === me.p) ? t(me.from !== undefined ? 'item.taken' : 'item.spare', { ad: t(`item.${k}`) }) : t(`item.${k}`);
     return t(`item.${l}`, { h: 'AB'[S.items.filter((x, j) => R.KINDS[x.k].look === l && j < i).length] });
   }
   const nameOfKind = (S, k) => itemName(S, S.items.findIndex((x) => x.k === k));
@@ -299,7 +301,7 @@
     const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
       : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))
         : h('div', { class: 'racks' }, shelf('il'), shelf('ya'));
-    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : r.pass === false ? 'end.again' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : 'end.retry')),
+    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : r.pass === false ? 'end.again' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : R.LEVELS[S.li].plan ? 'end.retryAll' : 'end.retry', { k: Object.values(S.first).filter((x) => x.step === 'kanit' && !x.ok).length })),
       found, h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
   }
   function fightDock(S) {

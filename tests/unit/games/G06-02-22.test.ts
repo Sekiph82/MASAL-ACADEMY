@@ -375,3 +375,36 @@ describe('bölüm atlanmaz; geçilmeyen bölüm hemen aynı yerde yeniden oynan�
     }
   });
 });
+
+// Kilitlenme yok: rastgele ama kurallara uygun oynanan her durumdan bölümün sonuna bir yol vardır.
+describe('kilitlenme yok', () => {
+  const finish = (S: any) => { for (let n = 0; n < 1200 && S.step !== 'end'; n++) { const id = R.expected(S); if (!ids(S).includes(id)) return `${S.step} ${id}`; R.apply(S, { id }); } return S.step === 'end' ? null : 'bitmiyor'; };
+  it('L04: öbür kulede kararsız parça bırakılsa da ilk kule onarılır', () => {
+    const S = at('L04', 1); act(S, 'start'); act(S, 'lantern-1'); const i = R.trayOf(S, S.paths[1])[0]; act(S, `item-${i}`); act(S, 'gap-0'); act(S, 'leave'); act(S, 'wave'); act(S, 'bench');
+    expect(S.items[i].in).toBeNull(); expect(ids(S)).toContain(`item-${i}`); expect(finish(S)).toBeNull();
+  });
+  it('bütün bölümler, rastgele oyun', () => {
+    let states = 0; const bad: string[] = [];
+    for (const l of R.LEVELS) for (let seed = 1; seed <= 40; seed++) {
+      const id = l.id.slice(-3), S = at(id, seed), rnd = tools(seed * 101 + idx(id));
+      for (let n = 0; n < 500 && S.step !== 'end'; n++) {
+        const legal = ids(S).filter((x) => x !== 'listen' && x !== 'hint');
+        // Yarı yarıya doğru hamle: rastgele oyun derine de insin.
+        const want = R.expected(S), next: string = (n * 7 + seed) % 20 < 9 && legal.includes(want) ? want : rnd.pick(legal);
+        R.apply(S, { id: next });
+        if (n % 7 === 0) { states++; const err = finish(JSON.parse(JSON.stringify(S))); if (err) { bad.push(`${id} seed ${seed} adım ${n}: ${err}`); break; } }
+      }
+    }
+    expect(bad.slice(0, 5)).toEqual([]); expect(states).toBeGreaterThan(5000);
+  }, 170_000);
+});
+
+describe('fiş: metal noktalar yalıtkan halkanın aynı yanında', () => {
+  it('iki iletken nokta aynı metal bölümde, iki yalıtkan nokta siyah tutma yerinde', () => {
+    // fis.webp: siyah tutma yeri 0.04–0.36, uzun metal 0.37–0.71, beyaz halka 0.72–0.77
+    const [a, b, c, d] = R.KINDS.fis.pts.map((p: any) => p[0]);
+    for (const x of [a, b]) { expect(x).toBeGreaterThan(0.37); expect(x).toBeLessThan(0.70); }
+    for (const x of [c, d]) { expect(x).toBeGreaterThan(0.04); expect(x).toBeLessThan(0.36); }
+    expect(b - a).toBeGreaterThan(0.15); expect(d - c).toBeGreaterThan(0.15);
+  });
+});

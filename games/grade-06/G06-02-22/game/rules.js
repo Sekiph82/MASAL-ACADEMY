@@ -35,7 +35,8 @@
     lastik: { ...two('kaucuk', 0.24, 0.76), cond: [] },
     civi: { ...two('celik', 0.18, 0.82), cond: ['celik'] },
     // Gölge pazarı: iki maddeli yeni eşyalar. Hangi parçanın yola değeceğini tezgâhın yuvası belirler.
-    fis: { pts: [[0.6, 0.5, 'halkaM'], [0.8, 0.5, 'halkaM'], [0.15, 0.5, 'halkaP'], [0.39, 0.5, 'halkaP']], main: [0, 1], cond: ['halkaM'] },
+    // Fiş: iki metal nokta aynı parçada (beyaz yalıtkan halkanın aynı yanında), iki plastik nokta siyah tutma yerinde.
+    fis: { pts: [[0.45, 0.5, 'halkaM'], [0.64, 0.5, 'halkaM'], [0.12, 0.5, 'halkaP'], [0.29, 0.5, 'halkaP']], main: [0, 1], cond: ['halkaM'] },
     atas: { pts: [[0.1, 0.5, 'celik'], [0.9, 0.5, 'celik'], [0.36, 0.5, 'kapli'], [0.64, 0.5, 'kapli']], main: [0, 1], cond: ['celik'] },
     kasikSap: { pts: [[0.13, 0.5, 'sap'], [0.36, 0.5, 'sap'], [0.66, 0.5, 'celik'], [0.84, 0.5, 'celik']], main: [2, 3], cond: ['celik'] },
   };
@@ -181,6 +182,19 @@
   function init(seed) { const s = { v: 2, seed: seed || 1, visits: {}, open: { [LEVELS[0].id]: true }, completed: {}, mastered: {}, events: [], done: false }; begin(s, 0); return s; }
   /** Dört bölümlük eski kayıt: sıra numaraları kimliğe çevrilir, biten bölümler biter kalır. */
   function migrate(s) {
+    release(upgrade(s));
+    return s;
+  }
+  /** Başka bir yol onarılırken yarım bırakılan yolun parçaları çantaya döner: hiçbir parça erişilemez yerde kalmaz.
+      Aynı kuralı taşıyan eski kayıtlarda kilitlenmiş durum da böyle açılır. */
+  function release(s) {
+    if (!s || !s.paths || s.step !== 'work') return;
+    s.paths.forEach((p, i) => {
+      if (i === s.cur || p.lit || (p.type && p.type !== 'tool')) return;
+      p.put.forEach((x, g) => { if (x !== null) { s.items[x].in = null; p.put[g] = null; p.fault = null; } });
+    });
+  }
+  function upgrade(s) {
     if (!s || s.v === 2) return s;
     const completed = s.completed || {}, finished = !!s.done || !!completed[OLD_ORDER[3]], open = {};
     // Açık ya da bitmiş en ileri bölümden (son bölüm sayılmaz) öncekiler de açılır: araya giren yeni bölümler kilitli kalmaz.
@@ -319,7 +333,9 @@
   }
 
   function apply(s, a) {
-    migrate(s);
+    migrate(s); act(s, a); release(s);
+  }
+  function act(s, a) {
     const id = a.id, n = Number(id.split('-')[1]); s.events = []; if (id === 'listen') return;
     s.fb = null;
     const open = (i) => { s.step = 'work'; s.cur = i; s.sel = null; s.probe = []; s.reading = null; };
@@ -439,7 +455,8 @@
     if (fixes(t)) {
       const out = tray.find((i) => s.items[i].from !== undefined && s.items[i].in === null);
       if (out !== undefined) { const it = s.items[out]; if (!measured(it) || s.sel !== out) return measure(it, out); return bad(it, it.from) ? 'bin' : 'gap-' + it.from; }
-      const g = t.put.findIndex((i, at) => i !== null && bad(s.items[i], at)); if (g >= 0) return 'gap-' + g;
+      // Ölçmeden takılmış yedek de sökülür: şalter onu kabul etmez.
+      const g = t.put.findIndex((i, at) => i !== null && (bad(s.items[i], at) || (s.items[i].from !== at && !measured(s.items[i])))); if (g >= 0) return 'gap-' + g;
       const hole = t.put.findIndex((i) => i === null); if (hole < 0) return 'switch';
       const i = tray.find((j) => s.items[j].from === undefined && s.items[j].in === null && !bad(s.items[j], hole)), it = s.items[i];
       return measured(it) && s.sel === i ? 'gap-' + hole : measure(it, i);
