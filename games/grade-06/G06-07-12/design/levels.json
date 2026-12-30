@@ -129,7 +129,7 @@
       "newConcepts": [
         "öneri denetimi"
       ],
-      "goal": "Yardımcının önerisini dene; al, alma ya da değiştir.",
+      "goal": "Yardımcının satırlarını oynayarak dene; bozulan satırı bul, taşı, düzelt ya da sil.",
       "minutes": 6
     },
     {
@@ -142,7 +142,7 @@
       "newConcepts": [
         "örnekten öğrenme"
       ],
-      "goal": "Tanıyıcıya örnek fotoğraf seç, sonucu sına.",
+      "goal": "Tanıyıcıya örnek fotoğraf seç; ilk kez gelen ürünlerde sına.",
       "minutes": 6
     }
   ]

@@ -200,23 +200,27 @@ g.guide>.blocklyPath{stroke:var(--mustard)!important;stroke-width:5px!important;
 #infopane .helper{display:flex;gap:8px;align-items:center}
 #infopane .helper img{width:56px;height:56px;object-fit:contain}
 #infopane .helper p{margin:2px 0 0;font-size:14px;line-height:1.2}
-#infopane button.suggest{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;text-align:left;min-height:62px;line-height:1.2}
-#infopane button.suggest small{grid-column:1;font-size:13px;opacity:.75}
-#infopane button.suggest span{grid-column:1;font-weight:800}
-#infopane button.suggest em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:800;border:3px dashed var(--ink);border-radius:10px;padding:6px 8px;min-width:88px;text-align:center}
-#infopane button.suggest.al em{background:#c9f2df;border-style:solid}
-#infopane button.suggest.at em{background:#ffe0da;border-style:solid}
-#infopane button.suggest.degis em{background:var(--mustard);border-style:solid}
-/* tanıyıcının albümü */
+#infopane:has(.robilines),#infopane:has(.photos){display:flex;flex-direction:column;gap:8px}
+#infopane .robilines{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+#infopane button.robiline{flex:1;max-height:96px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;align-items:center;text-align:left;line-height:1.2;padding:4px 14px}
+#infopane button.robiline i{grid-row:1/3;font-style:normal;font-size:34px;width:46px;text-align:center}
+#infopane button.robiline small{font-size:15px}
+#infopane button.robiline span{font-weight:800;font-size:19px}
+#infopane button.robiline[aria-pressed=true]{background:var(--mustard);outline:4px solid var(--ink)}
+#infopane .linetools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#infopane .linetools button{min-height:52px}
 #infopane .photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#infopane button.photo{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;padding:6px 2px;line-height:1.1}
-#infopane button.photo img{width:100%;height:48px;object-fit:contain}
-#infopane button.photo small{font-size:12px}
+#infopane .photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:6px 2px;line-height:1.1}
+#infopane .photo img.item{width:100%;height:72px;object-fit:contain}
+#infopane .seen{display:flex;align-items:center;justify-content:center;gap:3px;border-top:2px dashed var(--ink);padding-top:3px;font-size:13px;flex-wrap:wrap}
+#infopane .seen img{width:30px;height:30px;object-fit:contain}
+#infopane .news .photo{min-height:120px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+#infopane .photo small{font-size:14px}
 #infopane button.photo em{font-style:normal;font-weight:800;font-size:13px;border-radius:8px;padding:2px 6px}
 #infopane button.photo.evet{background:#c9f2df}
 #infopane button.photo.evet em{background:#1fb5a8;color:var(--ink)}
 #infopane button.photo.hayir{background:#ffe0da}
 #infopane button.photo.hayir em{background:#ff6b57;color:var(--ink)}
-@media (max-height:700px){#infopane .helper img{width:40px;height:40px}#infopane .helper .pane-title{font-size:16px}#infopane .helper p{font-size:12px}#infopane .cardlines{gap:5px}#infopane button.suggest{min-height:52px;padding:2px 8px;font-size:14px}#infopane button.suggest small{font-size:11px}#infopane button.photo{min-height:92px;font-size:12px}#infopane button.photo img{height:40px}#infopane .photos{gap:5px}}
+@media (max-height:700px){#infopane .helper img{width:36px;height:36px}#infopane .helper .pane-title{font-size:16px}#infopane .helper p{font-size:12px}#infopane:has(.robilines),#infopane:has(.photos){gap:4px}#infopane .robilines{gap:4px}#infopane button.robiline{min-height:46px;padding:0 10px}#infopane button.robiline i{font-size:24px;width:32px}#infopane button.robiline small{font-size:12px}#infopane button.robiline span{font-size:15px}#infopane .linetools{gap:4px}#infopane .linetools button{min-height:46px}#infopane .photo{min-height:96px;gap:0;padding:2px}#infopane .photo img.item{height:36px}#infopane .photo small{font-size:12px}#infopane .seen{padding-top:0;font-size:11px}#infopane .seen img{width:20px;height:20px}#infopane .news .photo{min-height:74px}#infopane .photos{gap:4px}#infopane:has(.news) .pane-help{display:none}}
 /* dört başlıklı işlerde program iki sütuna dizilir: kod paneline daha çok yer */
 @media (min-width:901px){#desk:has(#codepane.wide:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}

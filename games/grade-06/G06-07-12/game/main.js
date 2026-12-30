@@ -34,8 +34,17 @@
       return part.join(' ');
     }
     if (id === 'filmY') return t('task.filmY.ask', { story: t(`film.story.${task.story}`), who: task.who.map((x) => t(`film.who.${x}`)).join(` ${t('film.and')} `) });
+    // Robi işlerinde cümle, yargının baktığı isteğin kendisinden kurulur
+    if (task.type === 'review') return [t('wish.lead'), ...WISHES.filter((w) => task.want.some((l) => wishKey(l) === w)).map((w) => t(`wish.${w}`)), t('wish.tail')].join(' ');
     return t(`task.${id}.ask`);
   }
+  /** Tanıyıcının övgüsü, gerçekten verilen albümden söylenir. */
+  function praise(album) {
+    const f = R.praiseFacts(album), names = (list) => list.map((id) => t(`item.${id}`)).join(', ');
+    return [t('praise.ok'), t('praise.yes', { n: names(f.yes) }), ...(f.no.length ? [t('praise.no', { n: names(f.no) })] : []), ...(f.colours > 1 ? [t('praise.colours', { n: f.colours })] : [])].join(' ');
+  }
+  const wishKey = (l) => `${l.hat.slice(4)}_${l.k}${l.cond ? `_${l.cond.slice(3)}` : ''}`;
+  const WISHES = ['start_sound_boing', 'tap_jump_ground', 'star_score', 'star_remove_star', 'star_sound_pling', 'star_open_door_score3', 'star_save_nick'];
   // Düğmeler parmak kalkınca çalışır (sürüklemeden hemen sonraki dokunuşta tarayıcı "click" üretmeyebiliyor).
   // Klavye ve programla tıklama (detail 0) "click" ile gelir; böylece bir dokunuş iki kez sayılmaz.
   function press(el, fn) {
@@ -196,7 +205,7 @@
   function guide() {
     for (const e of document.querySelectorAll('.guide')) e.classList.remove('guide');
     const s = S(), key = R.keyOf(s);
-    if (s.done || s.stage !== 'work' || !s.found || !(s.help || (CONCEPT[key] && !s.solved[key]))) return;
+    if (s.done || s.stage !== 'work' || !s.found || !(s.help || (CONCEPT[key] && key !== 'dans1' && !s.solved[key]))) return;
     // yanıtı değil, soruyu ve çalışılacak yeri gösterir
     $('ask').classList.add('guide'); $('progTag').classList.add('guide');
   }
@@ -219,7 +228,7 @@
   let customer = false; // ekrandaki oynayış müşterinin mi (kutlama yalnız onun başarılı oynayışında)
   // sahnenin önündeki parça rafı kadar oyun yukarı alınır
   const lift = () => ((36 + ($('shelf').hidden ? 0 : $('shelf').offsetHeight + 8)) * 960) / (canvas.clientWidth || 960);
-  let lastBelt = null; // tanıyıcının son denenen albümü
+  let lastIds = null, lastBelt = null; // tanıyıcının son denenen albümü
   let sim = null, mode = 'idle', tapping = null, tapNow = false, frame = 0, hold = 0, finger = 0, reel = null, noTap = false;
   const kind = () => R.task(S()).type;
   const bubbleTop = () => ((($('bubble').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top) * 960) / (canvas.clientWidth || 960));
@@ -236,7 +245,7 @@
     if (coded(task)) sim = R.makeSim(key, replay ? s.delivery.prog : s.prog, task.type === 'build' ? (replay ? s.delivery.build : s.build) : undefined);
     else if (task.type === 'test') sim = R.makeSim(key, task.prog, replay ? s.delivery.build : { items: s.items });
     else if (task.type === 'card') sim = R.makeSim(key, task.prog);
-    else if (task.type === 'review') sim = R.makeSim(key, replay ? s.delivery.prog : R.assemble(key, s.stamps));
+    else if (task.type === 'review') sim = R.makeSim(key, replay ? s.delivery.prog : R.assemble(key, s.edit));
     else { sim = R.makeSim('zipla', { hat_tap: [{ k: 'jump' }] }); sim.crates = []; }
     const plan = m === 'replay' ? s.delivery.plan : null;
     tapping = shown ? R.tapper(shown) : replay ? R.tapper(task.type === 'code' ? task.plans[plan] : task.type === 'trim' || task.type === 'film' ? R.TASKS.zipla.plans[0] : plan) : null;
@@ -293,11 +302,11 @@
   // ------------------------------------------------------------ tanıyıcı bandı (oyun ekranında)
   const BELT = 30; // bir ürünün taramadan geçme süresi (kare)
   function beltTick() {
-    const s = S(), task = R.task(s), ids = Object.keys(R.ITEMS);
+    const s = S(), task = R.task(s), ids = reel?.ids || (s.delivery?.key === R.keyOf(s) && !lastBelt ? Object.keys(R.ITEMS) : lastIds) || R.CHOICES;
     let n = 0;
     if (reel) {
       n = reel.n++;
-      if (n >= ids.length * BELT + 24) { const end = reel.done; reel.list = null; const album = reel.album; reel = null; mode = 'idle'; lastBelt = album; banner(); end(); return; }
+      if (n >= ids.length * BELT + 24) { const end = reel.done; reel.list = null; const album = reel.album; reel = null; mode = 'idle'; lastBelt = album; lastIds = ids; banner(); end(); render(); return; }
     }
     const album = reel?.album || lastBelt;
     const results = album ? ids.map((id) => R.classify(album, id)) : null;
@@ -308,7 +317,7 @@
   function playBelt() {
     if (!step('play')) return;
     $('banner').dataset.gaConfirmed = 'play';
-    mode = 'yours'; reel = { album: { ...S().album }, n: 0, done: sawIt };
+    mode = 'yours'; reel = { album: { ...S().album }, ids: R.CHOICES, n: 0, done: sawIt };
   }
   function startRun() {
     if (S().stage === 'work' && !S().run && !step('play')) return false;
@@ -416,7 +425,7 @@
   // ------------------------------------------------------------ oyuncu testi ve oyun kartı
   let infoSig = '';
   function infoView(s, task) {
-    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.watched, s.stamps, s.album, s.stage, s.found, s.delivery?.n, waiting]);
+    const sig = JSON.stringify([s.li, s.ti, s.items, s.pick, s.card, s.watched, s.edit, s.row, s.album, lastBelt, s.stage, s.found, s.delivery?.n, waiting]);
     if (sig === infoSig && $('infopane').childElementCount) return; infoSig = sig;
     const legal = new Set(K.api.legalActions().map((a) => a.id));
     const btn = (id, label, on, cls) => { const b = h('button', { type: 'button', 'data-ga-action': legal.has(id) ? id : null, 'aria-pressed': String(!!on), class: cls }, label); b.disabled = !on && !legal.has(id); press(b, () => { if (step(id)) { SFX.plank(); onEdit(); } }); return b; };
@@ -437,25 +446,41 @@
       }));
       placeSlots();
     } else if (task.type === 'review') {
-      // uydurma yardımcının satırları: her birine dokundukça damga değişir
-      const say = (list) => list.map((x) => (x.body ? `${t(`block.${x.k}`)} → ${say(x.body)}` : t(`block.${x.k}`))).join(', ');
-      const lines = task.lines.map((l, i) => {
-        const stamp = s.stamps[i], b = btn(`damga-${i}`, '', false, `suggest ${stamp || 'none'}`);
-        b.append(h('small', {}, t(`block.${l.hat}`)), h('span', {}, say(stamp === 'degis' ? l.alt : l.list)), h('em', {}, t(`stamp.${stamp || 'none'}`)));
+      // uydurma yardımcının satırları: dokunup seçilir, alttaki araçlar her satırda aynıdır
+      const lines = s.edit.map((l, i) => {
+        const b = btn(`satir-${i}`, '', s.row === i, 'robiline');
+        b.append(h('i', { 'aria-hidden': 'true' }, t(`pic.${l.k}`)),
+          h('small', {}, `${t(`block.${l.hat}`)}${l.cond ? ` · ${t(`cond.${l.cond}`)}` : ''}`), h('span', {}, t(`line.${l.k}`)));
         return b;
       });
+      const tool = (id, cls) => btn(id, t(`tool.${id}`), false, cls);
       pane.replaceChildren(h('div', { class: 'helper' }, h('img', { src: 'assets/robi.webp', alt: '' }), h('div', {}, h('h2', { class: 'pane-title' }, t('ui.helper')), h('p', {}, t('ui.helperNote')))),
-        h('div', { class: 'cardlines' }, ...lines), h('p', { class: 'pane-help' }, t('ui.stampHelp')), h('div', { class: 'tools-row' }, reset));
+        h('div', { class: 'robilines' }, ...lines), h('p', { class: 'pane-help' }, t(s.row === null ? 'ui.linePick' : 'ui.lineHelp')),
+        h('div', { class: 'linetools' }, tool('yukari'), tool('asagi'), tool('olay'), tool('kosul'), tool('sil'), reset));
       $('shelf').replaceChildren(); $('slots').replaceChildren();
     } else if (task.type === 'train') {
       const used = Object.values(s.album).filter(Boolean).length;
-      const cards = Object.keys(R.ITEMS).map((id) => {
+      // neye benzettiği: son denemede ya da son teslimde kullanılan albüm hâlâ aynıysa
+      const same = (a) => !!a && R.CHOICES.every((id) => (a[id] || null) === (s.album[id] || null));
+      const sent = !waiting && s.delivery?.key === R.keyOf(s);
+      const known = !waiting && (same(lastBelt) || (sent && same(s.delivery.album)));
+      const seen = (id) => {
+        const r = R.classify(s.album, id);
+        return h('span', { class: `seen ${r.yes ? 'evet' : 'hayir'}` }, h('b', {}, t(r.yes ? 'label.evet' : 'label.hayir')), ...r.near.map((k) => h('img', { src: `assets/it-${k}.webp`, alt: t(`item.${k}`) })));
+      };
+      const face = (id) => [h('img', { class: 'item', src: `assets/it-${id}.webp`, alt: '' }), h('small', {}, t(`item.${id}`))];
+      const cards = R.CHOICES.map((id) => {
         const v = s.album[id], b = btn(`ornek-${id}`, '', false, `photo ${v || 'none'}`);
         b.setAttribute('aria-label', t(`item.${id}`));
-        b.append(h('img', { src: `assets/it-${id}.webp`, alt: '' }), h('small', {}, t(`item.${id}`)), h('em', {}, t(`label.${v || 'none'}`)));
+        b.append(...face(id), h('em', {}, t(`label.${v || 'none'}`)));
+        if (known) b.append(seen(id));
         return b;
       });
-      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.album', { n: used, max: R.ALBUM })), h('div', { class: 'photos' }, ...cards), h('p', { class: 'pane-help' }, t('ui.albumHelp')), h('div', { class: 'tools-row' }, reset));
+      // yeni ürünler ancak bir kez teslim edildikten sonra görünür
+      const fresh = sent ? [h('h3', { class: 'pane-title' }, t('ui.newItems')), h('div', { class: 'photos news' }, ...Object.keys(R.ITEMS).filter((id) => !R.CHOICES.includes(id))
+        .map((id) => h('div', { class: 'photo' }, ...face(id), ...(known ? [seen(id)] : []))))] : [];
+      pane.replaceChildren(h('h2', { class: 'pane-title' }, t('ui.album', { n: used, max: R.ALBUM })), h('div', { class: 'photos' }, ...cards), ...fresh,
+        h('p', { class: 'pane-help' }, t(known ? 'ui.likeHelp' : 'ui.albumHelp')), h('div', { class: 'tools-row' }, reset));
       $('shelf').replaceChildren(); $('slots').replaceChildren();
     } else {
       const watch = h('button', { type: 'button', class: 'watch', 'data-ga-action': legal.has('izle') ? 'izle' : null }, t('ui.watch'));
@@ -473,7 +498,7 @@
   press($('deliver'), () => {
     if (!step('teslim')) return;
     audio(); waiting = true;
-    if (kind() === 'train') { mode = 'replay'; reel = { album: { ...S().delivery.album }, n: 0, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
+    if (kind() === 'train') { mode = 'replay'; reel = { album: { ...S().delivery.album }, ids: Object.keys(R.ITEMS), n: 0, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
     else if (kind() === 'film') { mode = 'replay'; reel = { list: [...S().film], n: 0, loops: 2, done: verdict }; banner(); $('banner').textContent = t('ui.playing', { name: t(`cust.${custOf()}`) }); }
     else newSim('replay');
     render();
@@ -498,7 +523,7 @@
       return t(v.pick != null ? 'coach.kur.pick' : !v.hero ? 'coach.kur.hero' : !v.goal ? 'coach.kur.goal' : !v.slots.some(Boolean) ? 'coach.kur.scene' : !R.count(s.prog) ? 'coach.kur.rules' : 'coach.try');
     }
     if (!s.found) return t(!s.run ? 'coach.catch' : task.type === 'trim' || task.needsTap ? 'coach.catchTap' : 'coach.watch');
-    if (task.type === 'review' && !R.canDeliver(s)) return t(s.stamps.every(Boolean) ? 'coach.try' : 'coach.stamp');
+    if (task.type === 'review' && !R.canDeliver(s)) return t(JSON.stringify(s.edit) === JSON.stringify(task.lines) ? 'coach.stamp' : 'coach.try');
     if (task.type === 'train' && !R.canDeliver(s)) return t(K.api.legalActions().some((a) => a.id === 'reset') ? 'coach.try' : 'coach.album');
     // kartta sıra: oyna → karta uyan oyuncuyu izle → yanıltan satırı değiştir → teslim
     if (task.type === 'card' && !R.canDeliver(s)) return t(s.watched ? 'coach.cardFill' : 'coach.cardWatch');
@@ -560,7 +585,7 @@
     const num = s.delivery?.num;
     const vars = { n: typeof num === 'string' ? t(num.startsWith('hat_') ? `block.${num}` : `item.${num}`) : num, who: s.delivery?.who === undefined ? '' : t(`tester.${s.delivery.who}`) };
     const own = err && t.has(`err.${err}.${task.skill}`) ? `err.${err}.${task.skill}` : `err.${err}`;
-    const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own, vars) : s.fb ? `${t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
+    const text = waiting ? '' : s.fb?.hint ? t(`hint.${task.skill}.${Math.min(s.fb.hint, hintMax)}`) : err ? t(own, vars) : s.fb ? `${task.type === 'train' ? praise(s.album) : t(`ok.${talk(key)}`)}${s.hint || s.help ? ` ${t('ui.spare')}` : ''}` : '';
     fb.hidden = !text; fb.textContent = text; fb.className = s.fb?.hint ? 'hint' : err ? '' : 'ok'; fb.dataset.gaConfirmed = text ? 'teslim' : '';
     const cue = $('cue'), say = text && !s.help ? '' : coach(s, key, task);
     cue.textContent = say; cue.classList.toggle('help', !!s.help);

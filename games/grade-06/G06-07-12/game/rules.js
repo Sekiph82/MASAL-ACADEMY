@@ -7,7 +7,7 @@
   const GROUND = 440, TILE = 60, SPEED = 5, VY = -17, G = 1.25, HW = 46, HH = 66, MAXSTEP = 420;
   const HATS = ['hat_fn', 'hat_flag', 'hat_start', 'hat_tap', 'hat_star', 'hat_wall', 'hat_stomp', 'hat_bump', 'hat_always'];
   const BOXES = ['repeat', 'if_ground', 'if_air', 'if_score3', 'if_score1', 'if_all'];
-  const LEAVES = ['jump', 'turn', 'score', 'remove_star', 'open_door', 'plank', 'squash', 'push', 'sound_boing', 'sound_pling', 'call', 'ask_name'];
+  const LEAVES = ['jump', 'turn', 'score', 'remove_star', 'open_door', 'plank', 'squash', 'push', 'sound_boing', 'sound_pling', 'call', 'ask_photo', 'ask_place', 'ask_contacts', 'save_nick'];
   const KINDS = [...LEAVES, ...BOXES];
   const MAX_BLOCKS = 8, TIMES = [2, 3, 4, 5, 6];
   const b = (k, body, n) => ({ k, ...(k === 'repeat' ? { n: n || 2 } : {}), ...(BOXES.includes(k) ? { body: body || [] } : {}) });
@@ -93,31 +93,62 @@
   /** Dansı bloğa yazıp istenen olaylarda çağıran yol. */
   const danceSol = (moves, events) => ['sel-hat_fn', ...moves.map((k) => `add-${k}`), ...events.flatMap((h) => [`sel-${h}`, 'add-call'])];
   // ---- Robi'nin önerisi: uydurma bir yardımcının (yapay zekâ servisi değildir) satırları denenir, damgalanır
-  const node = (x) => (typeof x === 'string' ? b(x) : b(x[0], x.slice(1).map(node)));
-  const review = (cust, scene, lines, want) => {
-    const t = { type: 'review', skill: 'oneri', cust, hats: ['hat_start', 'hat_tap', 'hat_star'], scene: { hero: 60, door: 880, open: true, hud: true, stars: [[220, 412], [790, 412]], ...scene }, show: 0, deco: null };
-    t.lines = lines.map(([hat, list, alt, right]) => ({ hat, list: list.map(node), alt: alt.map(node), right }));
-    t.want = Object.fromEntries(t.hats.map((h) => [h, (want[h] || []).map(node)]));
-    t.sol = t.lines.flatMap((l, i) => Array(STAMPS.indexOf(l.right) + 1).fill(`damga-${i}`));
+  // satır yazımı: 'olay:iş[:koşul]' (koşul g yerdeyse, a havadaysa, s puan 3 ise)
+  const SHORT = { start: 'hat_start', tap: 'hat_tap', star: 'hat_star', g: 'if_ground', a: 'if_air', s: 'if_score3' };
+  const row = (x) => { const [hat, k, cond] = x.split(':'); return { hat: SHORT[hat], k, cond: cond ? SHORT[cond] : null }; };
+  const CONDS = [null, 'if_ground', 'if_air', 'if_score3'], ROW_HATS = ['hat_start', 'hat_tap', 'hat_star'];
+  /** Satırları istenen hale getiren dokunuşlar: olayı düzelt, fazlayı sil, koşulu ayarla, sıraya koy. */
+  function reviewSol(lines, want) {
+    const work = lines.map((l) => ({ ...l, to: null })), out = [];
+    const used = new Set();
+    for (const exact of [true, false]) want.forEach((w, wi) => {
+      if (used.has(wi)) return;
+      const l = work.find((x) => x.to === null && x.k === w.k && (!exact || x.hat === w.hat));
+      if (l) { l.to = wi; used.add(wi); }
+    });
+    const press = (i, id) => out.push(`satir-${i}`, id);
+    work.forEach((l, i) => {
+      if (l.to === null) return;
+      const w = want[l.to], h = (ROW_HATS.indexOf(w.hat) - ROW_HATS.indexOf(l.hat) + 3) % 3, c = (CONDS.indexOf(w.cond) - CONDS.indexOf(l.cond) + 4) % 4;
+      if (h + c) out.push(`satir-${i}`, ...Array(h).fill('olay'), ...Array(c).fill('kosul'));
+    });
+    for (let i = work.length - 1; i >= 0; i--) if (work[i].to === null) { press(i, 'sil'); work.splice(i, 1); }
+    for (let n = 0; n < work.length; n++) for (let i = 1; i < work.length; i++) if (work[i].to < work[i - 1].to) { press(i, 'yukari'); [work[i - 1], work[i]] = [work[i], work[i - 1]]; }
+    // zaten seçili satıra yeniden dokunulmaz
+    let sel = null;
+    return out.filter((id) => {
+      if (id.startsWith('satir-')) { const i = Number(id.slice(6)); if (i === sel) return false; sel = i; }
+      else if (id === 'sil') sel = null; else if (id === 'yukari') sel--;
+      return true;
+    });
+  }
+  const review = (cust, lines, want) => {
+    const door = want.some((x) => x.includes(':open_door'));
+    const stars = door ? [[220, 412], [500, 412], [790, 412]] : [[240, 412], [780, 412]];
+    const t = { type: 'review', skill: 'oneri', cust, hats: ROW_HATS, scene: { hero: 60, door: 880, open: !door, hud: true, stars, crates: [360, 630] }, show: 0, deco: null };
+    t.lines = lines.map(row); t.want = want.map(row); t.sol = reviewSol(t.lines, t.want);
     return t;
   };
-  const STAMPS = ['al', 'at', 'degis'];
   const COLLECT = ['score', 'remove_star'], GROUNDED = ['if_ground', 'jump'];
   // ---- tanıyıcı: makine, albümdeki fotoğraflardan en çok benzediğine bakar (biçim, sap, renk)
   const ITEMS = {
     elmaK: ['yuvarlak', 'saplı', 'kırmızı'], elmaY: ['yuvarlak', 'saplı', 'yeşil'], elmaS: ['yuvarlak', 'saplı', 'sarı'], domates: ['yuvarlak', 'çanaklı', 'kırmızı'],
     topK: ['yuvarlak', 'sapsız', 'kırmızı'], armutY: ['armut', 'saplı', 'yeşil'], armutS: ['armut', 'saplı', 'sarı'], topY: ['yuvarlak', 'sapsız', 'yeşil'],
+    // albüme konamayan, teslimde ilk kez görülen dört ürün
+    domatesY: ['yuvarlak', 'çanaklı', 'yeşil'], domatesS: ['yuvarlak', 'çanaklı', 'sarı'], armutK: ['armut', 'saplı', 'kırmızı'], topS: ['yuvarlak', 'sapsız', 'sarı'],
   };
+  const CHOICES = Object.keys(ITEMS).slice(0, 8);
   const TARGETS = {
-    elma: ['elmaK', 'elmaY', 'elmaS'], armut: ['armutY', 'armutS'], meyve: ['elmaK', 'elmaY', 'elmaS', 'domates', 'armutY', 'armutS'], kirmizi: ['elmaK', 'domates', 'topK'], top: ['topK', 'topY'],
+    elma: ['elmaK', 'elmaY', 'elmaS'], armut: ['armutY', 'armutS', 'armutK'], meyve: ['elmaK', 'elmaY', 'elmaS', 'domates', 'armutY', 'armutS', 'domatesY', 'domatesS', 'armutK'],
+    kirmizi: ['elmaK', 'domates', 'topK', 'armutK'], top: ['topK', 'topY', 'topS'],
   };
   const ALBUM = 4;
   function trainSol(start, to) {
     const out = [], press = (id, n) => { for (let i = 0; i < n; i++) out.push(`ornek-${id}`); };
     const at = (v) => ['', 'evet', 'hayir'].indexOf(v || '');
     // önce çıkarılacaklar ve değişecekler, sonra eklenecekler (albüm dört fotoğraf alır)
-    for (const id of Object.keys(ITEMS)) if (start[id] && to[id] !== start[id]) press(id, (at(to[id]) - at(start[id]) + 3) % 3);
-    for (const id of Object.keys(ITEMS)) if (!start[id] && to[id]) press(id, at(to[id]));
+    for (const id of CHOICES) if (start[id] && to[id] !== start[id]) press(id, (at(to[id]) - at(start[id]) + 3) % 3);
+    for (const id of CHOICES) if (!start[id] && to[id]) press(id, at(to[id]));
     return out;
   }
   const train = (cust, target, start, to) => ({ type: 'train', skill: 'tani', cust, target, start, to, sol: trainSol(start, to) });
@@ -171,22 +202,19 @@
     // planlı tekrarlar: yeni durum, doğru yanıtın yeri başka, yardım daha az
     dans4: dance('paytak', 6, {}, { hat_start: ['jump', 'sound_boing', 'sound_pling'], hat_flag: ['jump', 'sound_boing', 'sound_pling'], hat_tap: ['sound_pling'] }, [290, 500, 730],
       [...danceSol(['jump', 'sound_boing', 'sound_pling'], ['hat_start', 'hat_flag']), 'sel-hat_tap', 'add-sound_pling']),
-    oneri4: review('baykus', { crates: [360, 610], stars: [[240, 412], [780, 412]] }, [
-      ['hat_start', ['ask_name'], ['jump'], 'at'], ['hat_tap', ['jump'], [GROUNDED], 'degis'], ['hat_start', ['sound_pling'], ['sound_boing'], 'al'], ['hat_star', COLLECT, ['score'], 'al'],
-    ], { hat_start: ['sound_pling'], hat_tap: [GROUNDED], hat_star: COLLECT }),
-    oneri1: review('baykus', { crates: [330, 640] }, [
-      ['hat_tap', ['jump'], ['sound_boing'], 'al'], ['hat_start', ['sound_boing'], ['sound_pling'], 'at'], ['hat_star', COLLECT, ['score'], 'al'],
-    ], { hat_tap: ['jump'], hat_star: COLLECT }),
-    oneri2: review('baykus', { crates: [520], stars: [[300, 412], [760, 412]] }, [
-      ['hat_tap', ['jump'], [GROUNDED], 'degis'], ['hat_star', COLLECT, ['score'], 'al'], ['hat_start', ['jump'], ['sound_boing'], 'at'],
-    ], { hat_tap: [GROUNDED], hat_star: COLLECT }),
-    oneri3: review('baykus', { crates: [460], stars: [[260, 412], [700, 412]] }, [
-      ['hat_start', ['ask_name'], ['sound_boing'], 'at'], ['hat_star', ['score'], COLLECT, 'degis'], ['hat_tap', [GROUNDED], ['jump'], 'al'], ['hat_star', ['sound_pling'], ['sound_boing'], 'al'],
-    ], { hat_tap: [GROUNDED], hat_star: [...COLLECT, 'sound_pling'] }),
-    tani1: train('kirpi', 'elma', { elmaK: 'evet', armutY: 'hayir' }, { elmaK: 'evet', elmaY: 'evet', topK: 'hayir', armutY: 'hayir' }),
-    tani2: train('kirpi', 'meyve', { elmaK: 'evet', domates: 'hayir', topK: 'evet' }, { elmaK: 'evet', domates: 'evet', elmaY: 'evet', topK: 'hayir' }),
-    tani3: train('kirpi', 'kirmizi', { elmaK: 'evet', elmaY: 'evet', armutS: 'hayir' }, { elmaK: 'evet', elmaY: 'hayir', domates: 'evet' }),
-    tani4: train('kirpi', 'top', { elmaY: 'evet', topK: 'hayir' }, { topK: 'evet', elmaK: 'hayir', elmaS: 'hayir' }),
+    // karar çocukta: birinde kendi bloğu yer harcar, ötekinde yer açar (cümle bloktan söz etmez)
+    dans5: dance('paytak', 5, {}, { hat_start: ['jump'], hat_flag: ['sound_pling', 'sound_boing'], hat_tap: ['jump', 'sound_pling'] }, [320, 640],
+      ['sel-hat_start', 'add-jump', 'sel-hat_flag', 'add-sound_pling', 'add-sound_boing', 'sel-hat_tap', 'add-jump', 'add-sound_pling']),
+    dans6: dance('paytak', 6, {}, { hat_start: ['jump'], hat_flag: ['jump', 'sound_pling', 'sound_boing'], hat_tap: ['jump', 'sound_pling', 'sound_boing'] }, [280, 540, 760],
+      [...danceSol(['jump', 'sound_pling', 'sound_boing'], ['hat_flag', 'hat_tap']), 'sel-hat_start', 'add-jump']),
+    oneri4: review('baykus', ['start:ask_place', 'star:remove_star', 'star:open_door:s', 'tap:jump:g', 'star:score'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:open_door:s']),
+    oneri1: review('baykus', ['tap:jump:g', 'star:open_door:s', 'star:score', 'star:remove_star'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:open_door:s']),
+    oneri2: review('baykus', ['start:sound_boing', 'tap:jump', 'star:score', 'tap:sound_pling', 'star:remove_star'], ['start:sound_boing', 'tap:jump:g', 'star:score', 'star:remove_star', 'star:sound_pling']),
+    oneri3: review('baykus', ['start:ask_photo', 'tap:jump:g', 'star:score', 'tap:score', 'star:remove_star', 'star:save_nick'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:save_nick']),
+    tani1: train('kirpi', 'armut', { elmaK: 'evet', armutY: 'hayir' }, { armutY: 'evet', topY: 'hayir' }),
+    tani2: train('kirpi', 'meyve', { elmaK: 'evet', domates: 'hayir', topK: 'evet' }, { elmaK: 'evet', domates: 'evet', topK: 'hayir' }),
+    tani3: train('kirpi', 'kirmizi', { elmaK: 'evet', elmaY: 'evet', armutS: 'hayir' }, { elmaK: 'evet', elmaY: 'hayir' }),
+    tani4: train('kirpi', 'top', { elmaY: 'evet', topK: 'hayir' }, { domates: 'hayir', topK: 'evet' }),
   };
   // ---- yedek görevlerin yeni durumları
   const INTRUDERS = ['keci', 'sock', 'pitir', 'nevin'];
@@ -262,18 +290,18 @@
     return dance(cust, cap, {}, want, posts, sol);
   }
   const REVIEW_VARS = [
-    [{ crates: [380, 700] }, [['hat_star', COLLECT, ['score'], 'al'], ['hat_tap', ['jump'], [GROUNDED], 'degis'], ['hat_start', ['ask_name'], ['sound_pling'], 'at']], { hat_tap: [GROUNDED], hat_star: COLLECT }],
-    [{ crates: [600], stars: [[320, 412], [780, 412]] }, [['hat_star', ['score'], COLLECT, 'degis'], ['hat_start', ['sound_pling'], ['jump'], 'at'], ['hat_tap', ['jump'], [GROUNDED], 'al']], { hat_tap: ['jump'], hat_star: COLLECT }],
-    [{ crates: [300, 620] }, [['hat_start', ['jump'], ['sound_boing'], 'at'], ['hat_tap', [GROUNDED], ['jump'], 'al'], ['hat_star', COLLECT, ['score'], 'al'], ['hat_tap', ['sound_boing'], ['sound_pling'], 'at']], { hat_tap: [GROUNDED], hat_star: COLLECT }],
-    [{ crates: [420], stars: [[240, 412], [660, 412]] }, [['hat_tap', ['jump'], [GROUNDED], 'al'], ['hat_start', ['ask_name'], ['sound_pling'], 'degis'], ['hat_star', COLLECT, ['score'], 'al']], { hat_start: ['sound_pling'], hat_tap: ['jump'], hat_star: COLLECT }],
-    [{ crates: [500], stars: [[300, 412], [720, 412]] }, [['hat_star', [...COLLECT, 'jump'], COLLECT, 'degis'], ['hat_tap', [GROUNDED], ['jump'], 'al'], ['hat_start', ['ask_name'], ['jump'], 'at']], { hat_tap: [GROUNDED], hat_star: COLLECT }],
-    [{ crates: [340, 680] }, [['hat_tap', ['ask_name'], ['jump'], 'degis'], ['hat_star', COLLECT, ['score'], 'al'], ['hat_start', ['sound_boing'], ['ask_name'], 'at']], { hat_tap: ['jump'], hat_star: COLLECT }],
+    [['tap:jump:a', 'star:score', 'star:remove_star', 'start:ask_contacts'], ['tap:jump:g', 'star:score', 'star:remove_star']],
+    [['star:open_door', 'tap:jump:g', 'star:score', 'star:remove_star'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:open_door:s']],
+    [['tap:jump:g', 'tap:sound_boing', 'star:score', 'star:remove_star', 'star:sound_pling'], ['start:sound_boing', 'tap:jump:g', 'star:score', 'star:remove_star', 'star:sound_pling']],
+    [['tap:jump', 'star:open_door:s', 'star:score', 'star:remove_star'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:open_door:s']],
+    [['tap:jump:g', 'star:remove_star', 'tap:score', 'start:ask_place'], ['tap:jump:g', 'star:remove_star', 'star:score']],
+    [['start:ask_photo', 'tap:jump:g', 'star:open_door:s', 'star:sound_pling', 'star:score', 'star:remove_star'], ['tap:jump:g', 'star:score', 'star:remove_star', 'star:open_door:s', 'star:sound_pling']],
   ];
   const TRAIN_VARS = [
-    ['armut', { armutY: 'hayir', elmaK: 'evet' }, { armutY: 'evet', elmaK: 'hayir' }], ['top', { topK: 'evet', elmaK: 'evet' }, { topK: 'evet', elmaK: 'hayir', elmaS: 'hayir' }],
-    ['elma', { elmaY: 'evet', elmaS: 'evet', topY: 'evet' }, { elmaY: 'evet', elmaS: 'evet', armutY: 'hayir', topY: 'hayir' }],
-    ['meyve', { elmaK: 'evet', topK: 'hayir' }, { elmaK: 'evet', elmaY: 'evet', domates: 'evet', topK: 'hayir' }],
-    ['kirmizi', { domates: 'evet', armutY: 'evet' }, { domates: 'evet', armutY: 'hayir' }], ['armut', { elmaS: 'evet', armutS: 'hayir' }, { elmaS: 'hayir', armutS: 'evet' }],
+    ['armut', { armutY: 'hayir', elmaK: 'evet' }, { armutY: 'evet', topY: 'hayir' }], ['top', { topK: 'evet', elmaK: 'evet' }, { elmaK: 'hayir', topK: 'evet' }],
+    ['meyve', { elmaY: 'evet', elmaS: 'evet', topY: 'evet' }, { elmaK: 'evet', elmaS: 'evet', domates: 'evet', topK: 'hayir' }],
+    ['meyve', { elmaK: 'evet', topK: 'hayir' }, { elmaK: 'evet', domates: 'evet', topK: 'hayir' }],
+    ['kirmizi', { domates: 'evet', armutY: 'evet' }, { topK: 'evet', topY: 'hayir' }], ['armut', { elmaS: 'evet', armutS: 'hayir' }, { elmaS: 'hayir', armutS: 'evet' }],
   ];
 
   // Yardımla teslim edilen beceri için yedek görev: aynı beceri, başka sayı ve müşteri.
@@ -299,7 +327,7 @@
     else if (skill === 'hal') { const [feeling, want, sol] = HAL_VARS[(n - 1) % HAL_VARS.length]; out = feel(cust, feeling, want, sol); out.talk = `hal.${feeling}`; }
     else if (skill === 'oyuncu') { const v = TEST_VARS[(n - 1) % TEST_VARS.length]; out = trial(cust, v[0], v[1], v[2]); out.talk = 'test'; }
     else if (skill === 'dans') { out = spareDance(cust, n); out.talk = `dansY.${(n - 1) % DANCE_VARS.length}`; }
-    else if (skill === 'oneri') { const v = REVIEW_VARS[(n - 1) % REVIEW_VARS.length]; out = review(cust, v[0], v[1], v[2]); out.talk = 'oneriY'; }
+    else if (skill === 'oneri') { const v = REVIEW_VARS[(n - 1) % REVIEW_VARS.length]; out = review(cust, v[0], v[1]); out.talk = 'oneriY'; }
     else if (skill === 'tani') { const v = TRAIN_VARS[(n - 1) % TRAIN_VARS.length]; out = train(cust, v[0], v[1], v[2]); out.talk = `tani.${v[0]}`; }
     else if (skill === 'kart') { out = card(cust, CARDS[3 + ((n - 1) % 6)]); out.talk = 'kart'; }
     // müşterinin cümlesi sayıyla uyuşmalı
@@ -321,7 +349,7 @@
     lvl('04', 'guided', 4, ['kur', 'kur2', 'kur3', 'kur4']),
     lvl('07', 'partial', 7, ['test1', 'test2', 'test3']),
     lvl('05', 'partial', 5, ['ezme', 'ezme2', 'ezme3']),
-    lvl('09', 'guided', 9, ['dans1', 'dans2', 'dans3', 'dans4'], ['G6-BTY-23']),
+    lvl('09', 'guided', 9, ['dans1', 'dans2', 'dans3', 'dans4', 'dans5', 'dans6'], ['G6-BTY-23']),
     lvl('10', 'partial', 10, ['oneri1', 'oneri2', 'oneri3', 'oneri4'], ['G6-BTY-24']),
     lvl('11', 'independent', 11, ['tani1', 'tani2', 'tani3', 'tani4'], ['G6-BTY-24']),
   ];
@@ -393,7 +421,8 @@
         if (node.k === 'plank') { if (sim.gap && sim.planks < 12) { sim.planks++; did('plank'); sim.events.push('plank'); } continue; }
         // kendi bloğun: tarif tek yerde durur; blok kendi içinden çağrılmaz
         if (node.k === 'call') { if (!inside) { inside = true; sim.events.push('call'); exec(sim.prog.hat_fn); inside = false; } continue; }
-        if (node.k === 'ask_name') { did('ask'); sim.events.push('ask'); continue; }
+        if (node.k.startsWith('ask_')) { did('ask'); sim.events.push(`ask:${node.k.slice(4)}`); continue; }
+        if (node.k === 'save_nick') { did('save'); sim.events.push('save'); continue; }
         if (node.k.startsWith('sound_')) { did(node.k); sim.events.push(node.k); }
       }
     };
@@ -716,7 +745,7 @@
       const have = effects(prog, prog[hat], ground), need = effects(want, want[hat], ground);
       const miss = [...need], extra = [];
       for (const k of have) { const i = miss.indexOf(k); if (i < 0) extra.push(k); else miss.splice(i, 1); }
-      if (extra.includes('ask_name')) return { hat, miss, extra };
+      if (extra.some((k) => k.startsWith('ask_'))) return { hat, miss, extra };
       if (!first && (miss.length || extra.length)) first = { hat, miss, extra };
     }
     return first;
@@ -729,23 +758,46 @@
     const err = !have.length ? 'E_DANS_SESSIZ' : d.miss.length ? 'E_DANS_EKSIK' : 'E_DANS_FAZLA';
     return { err, plan: 0, n: d.hat };
   }
-  /** Damgalara göre kurulan oyun; damgalanmamış satır Robi'nin önerdiği gibi durur. */
-  function assemble(key, stamps) {
-    const t = T(key), prog = Object.fromEntries(t.hats.map((h) => [h, []]));
-    t.lines.forEach((l, i) => { if (stamps[i] !== 'at') prog[l.hat].push(...(stamps[i] === 'degis' ? l.alt : l.list)); });
+  /** Satırlardan kurulan oyun: aynı olaydaki satırlar yukarıdan aşağı sırayla yapılır. */
+  function assemble(key, rows) {
+    const prog = Object.fromEntries(ROW_HATS.map((h) => [h, []]));
+    for (const l of rows) prog[l.hat].push(l.cond ? b(l.cond, [b(l.k)]) : b(l.k));
     return prog;
   }
-  // teslimde gösterilecek oynayışlar: koşarken, havada ikinci kez dokunarak, hiç dokunmadan
-  const REVIEW_PLANS = [{ x: [250, 565] }, { x: [200], after: [6] }, {}];
-  function judgeReview(key, stamps) {
-    const t = T(key), prog = assemble(key, stamps), d = differs(prog, t.want, t.hats);
-    const xs = (t.scene.crates || []).map((c) => c - 65);
-    // damgasız satır varken iş bitmiş sayılmaz
-    if (!d && stamps.every(Boolean)) return { err: null, plan: { x: xs }, prog };
-    if (!d) return { err: 'E_ONERI_EKSIK', plan: { x: xs }, prog };
-    const ask = d.extra.includes('ask_name');
-    const plan = d.hat === 'hat_tap' && d.extra.includes('jump') ? { x: [200], after: [6] } : { x: xs };
-    return { err: ask ? 'E_ONERI_BILGI' : d.miss.length ? 'E_ONERI_EKSIK' : 'E_ONERI_FAZLA', plan, prog, n: d.hat };
+  /** Bir olayın bir durumda (yerde mi, puan kaç) yaptıkları. */
+  function happens(list, ground, score0) {
+    let score = score0; const out = new Set();
+    const walk = (l) => { for (const x of l) {
+      if (x.body) { if (x.k === 'if_ground' ? ground : x.k === 'if_air' ? !ground : score === 3) walk(x.body); }
+      else if (x.k === 'score') { score++; out.add(`score${score - score0}`); } else out.add(x.k);
+    } };
+    walk(list || []);
+    return out;
+  }
+  const STATES = [true, false].flatMap((g) => [0, 1, 2, 3].map((n) => [g, n]));
+  /** İstekten ilk ayrılan olay; bütün durumlarda aynıysa null. */
+  function gap(prog, want) {
+    for (const hat of ROW_HATS) {
+      let miss = false, extra = false;
+      for (const [g, n] of STATES) {
+        const a = happens(prog[hat], g, n), w = happens(want[hat], g, n);
+        if ([...w].some((x) => !a.has(x))) miss = true;
+        if ([...a].some((x) => !w.has(x))) extra = true;
+      }
+      if (miss || extra) return { hat, miss, extra };
+    }
+    return null;
+  }
+  function judgeReview(key, rows) {
+    const t = T(key), prog = assemble(key, rows), want = assemble(key, t.want), d = gap(prog, want);
+    const xs = t.scene.crates.map((c) => c - 65);
+    // bilgi isteyen satır, hangi olayda olursa olsun
+    const ask = rows.some((l) => l.k.startsWith('ask_'));
+    if (!d) return { err: null, plan: { x: xs }, prog };
+    const hat = ask ? rows.find((l) => l.k.startsWith('ask_')).hat : d.hat;
+    // havada ikinci dokunuşla görünen yanlış, koşarken görünmez
+    const plan = hat === 'hat_tap' && rows.some((l) => l.hat === 'hat_tap' && l.k === 'jump' && l.cond !== 'if_ground') ? { x: [200], after: [6] } : { x: xs };
+    return { err: ask ? 'E_ONERI_BILGI' : d.miss ? 'E_ONERI_EKSIK' : 'E_ONERI_FAZLA', plan, prog, n: hat };
   }
   /** Tanıyıcının kararı: albümde en çok benzeyen fotoğraflar. Eşitlikte biri bile "değil" ise almaz. */
   function classify(album, id) {
@@ -758,6 +810,12 @@
     const t = T(key), want = TARGETS[t.target];
     const bad = Object.keys(ITEMS).find((id) => classify(album, id).yes !== want.includes(id));
     return bad ? { err: want.includes(bad) ? 'E_TANI_KACTI' : 'E_TANI_ALDI', plan: 0, n: bad } : { err: null, plan: 0 };
+  }
+
+  /** Övgü cümlesinin dayandığı olgular, gerçekten verilen albümden. */
+  function praiseFacts(album) {
+    const yes = CHOICES.filter((id) => album[id] === 'evet'), no = CHOICES.filter((id) => album[id] === 'hayir');
+    return { yes, no, colours: new Set(yes.map((id) => ITEMS[id][2])).size };
   }
 
   /** plan: teslim ekranında gösterilecek oynayış; metin o oynayışın hatasıdır. */
@@ -903,7 +961,7 @@
     if (t.type === 'build') S.build = emptyBuild();
     if (t.type === 'test') { S.items = [...t.items]; S.pick = null; S.moved = false; }
     if (t.type === 'card') { S.card = cardStart(keyOf(S), plantNo(S)); S.watched = false; }
-    if (t.type === 'review') S.stamps = t.lines.map(() => null);
+    if (t.type === 'review') { S.edit = clone(t.lines); S.row = null; }
     if (t.type === 'train') S.album = { ...t.start };
     if (t.type === 'code' || t.type === 'build') { for (const h of t.hats) S.prog[h] = clone(t.start[h] || []); S.sel = t.hats.find((h) => !S.prog[h].length) || t.hats[0]; }
     if (t.type === 'trim') { S.trim = [0, t.clip.length]; S.tool = 'a'; }
@@ -966,8 +1024,8 @@
     if (t.type === 'card') return !!(S.found && S.watched) && LINES.some((l) => S.card[l] !== cardStart(keyOf(S), plantNo(S))[l]);
     if (!(S.proven || S.solved?.[keyOf(S)])) return false;
     if (t.type === 'test') return S.moved;
-    if (t.type === 'review') return S.stamps.every(Boolean);
-    if (t.type === 'train') return Object.keys(ITEMS).some((id) => (S.album[id] || null) !== (t.start[id] || null));
+    if (t.type === 'review') return JSON.stringify(S.edit) !== JSON.stringify(t.lines);
+    if (t.type === 'train') return CHOICES.some((id) => (S.album[id] || null) !== (t.start[id] || null));
     if (t.type === 'code') return JSON.stringify(S.prog) !== startProg(keyOf(S));
     if (t.type === 'build') return !!(S.build.hero && S.build.goal && count(S.prog));
     if (t.type === 'trim') return S.trim[0] !== 0 || S.trim[1] !== t.clip.length;
@@ -975,7 +1033,7 @@
   }
 
   function init() {
-    const S = { v: 6, unlocked: 0, mastered: {}, finished: {}, solved: {}, events: [], delivery: null };
+    const S = { v: 7, unlocked: 0, mastered: {}, finished: {}, solved: {}, events: [], delivery: null };
     startLevel(S, 0);
     return S;
   }
@@ -1017,10 +1075,15 @@
       if (at && (at.node || at.list.length)) out.push({ id: 'del', label: 'sök' });
       if (at && at.node && at.node.k === 'repeat') for (const n of TIMES) if (n !== at.node.n) out.push({ id: `times-${n}`, label: String(n) });
     } else if (t.type === 'review') {
-      t.lines.forEach((_, i) => out.push({ id: `damga-${i}`, label: `${i + 1}. öneriyi damgala` }));
+      S.edit.forEach((_, i) => { if (i !== S.row) out.push({ id: `satir-${i}`, label: `${i + 1}. satırı seç` }); });
+      if (S.row !== null && S.edit[S.row]) {
+        out.push({ id: 'sil', label: 'satırı sil' }, { id: 'kosul', label: 'koşulu değiştir' }, { id: 'olay', label: 'olayı değiştir' });
+        if (S.row > 0) out.push({ id: 'yukari', label: 'yukarı al' });
+        if (S.row < S.edit.length - 1) out.push({ id: 'asagi', label: 'aşağı al' });
+      }
     } else if (t.type === 'train') {
       const n = Object.values(S.album).filter(Boolean).length;
-      for (const id of Object.keys(ITEMS)) if (S.album[id] || n < ALBUM) out.push({ id: `ornek-${id}`, label: id });
+      for (const id of CHOICES) if (S.album[id] || n < ALBUM) out.push({ id: `ornek-${id}`, label: id });
     } else if (t.type === 'trim') {
       for (let i = 0; i < t.clip.length; i++) if (i !== S.trim[0] && i < S.trim[1]) out.push({ id: `bas-${i}`, label: `baş ${i}` });
       for (let i = 1; i <= t.clip.length; i++) if (i !== S.trim[1] && i > S.trim[0]) out.push({ id: `son-${i}`, label: `son ${i}` });
@@ -1041,12 +1104,12 @@
     return out;
   }
   const taskId = (S) => `${lv(S).id}-${keyOf(S)}`;
-  const verdictOf = (S) => { const t = task(S); return t.type === 'code' ? judgeCode(keyOf(S), S.prog) : t.type === 'build' ? judgeBuild(keyOf(S), S.prog, S.build) : t.type === 'test' ? judgeTest(keyOf(S), S.items) : t.type === 'card' ? judgeCard(keyOf(S), S.card) : t.type === 'review' ? judgeReview(keyOf(S), S.stamps) : t.type === 'train' ? judgeTrain(keyOf(S), S.album) : { err: t.type === 'trim' ? judgeTrim(S.trim[0], S.trim[1], t.clip) : judgeFilm(S.film, t.order), plan: 0 }; };
+  const verdictOf = (S) => { const t = task(S); return t.type === 'code' ? judgeCode(keyOf(S), S.prog) : t.type === 'build' ? judgeBuild(keyOf(S), S.prog, S.build) : t.type === 'test' ? judgeTest(keyOf(S), S.items) : t.type === 'card' ? judgeCard(keyOf(S), S.card) : t.type === 'review' ? judgeReview(keyOf(S), S.edit) : t.type === 'train' ? judgeTrain(keyOf(S), S.album) : { err: t.type === 'trim' ? judgeTrim(S.trim[0], S.trim[1], t.clip) : judgeFilm(S.film, t.order), plan: 0 }; };
 
   function deliver(S) {
     const t = task(S), key = keyOf(S);
     const info = verdictOf(S), err = info.err;
-    const response = t.type === 'code' ? JSON.stringify(S.prog) : t.type === 'build' ? JSON.stringify([S.build.hero, S.build.goal, S.build.slots, S.prog]) : t.type === 'trim' ? S.trim.join('-') : t.type === 'test' ? S.items.map((x) => x || '.').join() : t.type === 'card' ? LINES.map((l) => S.card[l]).join() : t.type === 'review' ? S.stamps.join() : t.type === 'train' ? JSON.stringify(S.album) : S.film.join('-');
+    const response = t.type === 'code' ? JSON.stringify(S.prog) : t.type === 'build' ? JSON.stringify([S.build.hero, S.build.goal, S.build.slots, S.prog]) : t.type === 'trim' ? S.trim.join('-') : t.type === 'test' ? S.items.map((x) => x || '.').join() : t.type === 'card' ? LINES.map((l) => S.card[l]).join() : t.type === 'review' ? S.edit.map((l) => `${l.hat.slice(4)}:${l.k}:${(l.cond || '').slice(3)}`).join() : t.type === 'train' ? JSON.stringify(S.album) : S.film.join('-');
     emit(S, 'attempt', { levelId: lv(S).id, taskId: taskId(S), stepId: 'teslim', correct: !err, errorCode: err, hintLevel: S.hint, response: response.slice(0, 200) });
     S.delivery = { key, prog: t.type === 'test' || t.type === 'card' ? t.prog : t.type === 'review' ? info.prog : S.prog ? clone(S.prog) : null, album: t.type === 'train' ? { ...S.album } : null, build: t.type === 'build' ? clone(S.build) : t.type === 'test' ? { items: [...S.items] } : null, err, plan: info.plan, num: info.n, who: info.who, n: (S.delivery?.n || 0) + 1 };
     S.fb = { err, key };
@@ -1108,10 +1171,11 @@
     }
     // yeni oyuncu her seferinde güncel (yanlış satırlı) kartla oynar
     if (id === 'izle') { S.watched = true; S.card = cardStart(keyOf(S), plantNo(S)); S.fb = null; S.stale = false; return; }
-    if (id.startsWith('damga-')) {
-      const i = Number(id.slice(6));
-      S.stamps[i] = STAMPS[(STAMPS.indexOf(S.stamps[i]) + 1) % STAMPS.length]; return changed(S);
-    }
+    if (id.startsWith('satir-')) { S.row = Number(id.slice(6)); return; }
+    if (id === 'sil') { S.edit.splice(S.row, 1); S.row = null; return changed(S); }
+    if (id === 'yukari' || id === 'asagi') { const j = S.row + (id === 'yukari' ? -1 : 1); [S.edit[S.row], S.edit[j]] = [S.edit[j], S.edit[S.row]]; S.row = j; return changed(S); }
+    if (id === 'kosul') { const l = S.edit[S.row]; l.cond = CONDS[(CONDS.indexOf(l.cond) + 1) % CONDS.length]; return changed(S); }
+    if (id === 'olay') { const l = S.edit[S.row]; l.hat = ROW_HATS[(ROW_HATS.indexOf(l.hat) + 1) % ROW_HATS.length]; return changed(S); }
     if (id.startsWith('ornek-')) { const k = id.slice(6), v = { '': 'evet', evet: 'hayir', hayir: null }[S.album[k] || '']; if (v) S.album[k] = v; else delete S.album[k]; return changed(S); }
     if (id.startsWith('kart-')) { const l = id.slice(5), o = OPTIONS[l]; S.card[l] = o[(o.indexOf(S.card[l]) + 1) % o.length]; return changed(S); }
     if (id.startsWith('add-')) { insert(S, id.slice(4)); return changed(S); }
@@ -1152,21 +1216,34 @@
     return 'reset';
   }
   const fresh = (key, plants) => { const S = { li: 0, ti: 0, queue: [key], solved: {}, events: [], plants }; loadTask(S); return snap(S); };
-  const snap = (S) => JSON.stringify([S.prog, S.sel, task(S).type === 'trim' ? S.trim : null, task(S).type === 'film' ? S.film : null, task(S).type === 'build' ? S.build : null, task(S).type === 'test' ? [S.items, S.pick] : null, task(S).type === 'card' ? S.card : null, task(S).type === 'review' ? S.stamps : null, task(S).type === 'train' ? Object.keys(ITEMS).map((id) => S.album[id] || null) : null]);
+  const snap = (S) => JSON.stringify([S.prog, S.sel, task(S).type === 'trim' ? S.trim : null, task(S).type === 'film' ? S.film : null, task(S).type === 'build' ? S.build : null, task(S).type === 'test' ? [S.items, S.pick] : null, task(S).type === 'card' ? S.card : null, task(S).type === 'review' ? [S.edit, S.row] : null, task(S).type === 'train' ? CHOICES.map((id) => S.album[id] || null) : null]);
 
   /** Eski (v2) kayıt: aynı işte kalınır; bitirilmiş stüdyo yeni bölümle açılır. */
   const OLD = [['zipla', 'yildiz', 'corap', 'kopru', 'ilkyildiz'], ['ses', 'film'], ['uzay', 'kapi']];
   const at = (id) => LEVELS.findIndex((l) => l.id === L(id));
   const home = (key) => LEVELS.findIndex((l) => l.tasks.some((k) => k === key));
   function migrate(S) {
-    if (S.v === 6) return S;
+    if (S.v === 7) return S;
     const old = S.v;
-    if (old !== 5) upgrade(S);
-    S.v = 6;
+    if (old !== 5 && old !== 6) upgrade(S);
+    S.v = 7;
     // stüdyoyu bitirmiş kayıt yeni bölümlerle açılır
     if (S.done) { startLevel(S, at('09')); S.delivery = null; return S; }
     // eski kayıttaki oyun kartının alanları başkaydı: iş baştan yüklenir
-    if (old !== 5 && task(S).type === 'card') loadTask(S);
+    if (old !== 5 && old !== 6 && task(S).type === 'card') loadTask(S);
+    // Robi'nin önerisi artık damga değil satır düzeltme: iş baştan yüklenir
+    delete S.stamps;
+    const t = task(S);
+    // bu iki işin yargısı ve görünümü değişti: eski teslimin yazısı ve oynayışı gösterilmez
+    if (t.type === 'review' || t.type === 'train') { S.fb = null; S.delivery = null; }
+    else if (S.delivery && T(S.delivery.key)?.type === 'review') S.delivery = null;
+    if (t.type === 'review') {
+      // teslim edilmiş iş teslim edilmiş kalır (sayaç iki kez artmaz); yarım kalan satırlardan baştan başlar, ipucu ve yardım korunur
+      if (S.stage === 'work') { const { tries, hint, help, found } = S; loadTask(S); Object.assign(S, { tries, hint, help, found }); }
+      else Object.assign(S, { edit: clone(t.want), row: null });
+    }
+    // bölüme sonradan eklenen işler sona gelir
+    if (S.stage !== 'end') S.queue.push(...LEVELS[S.li].tasks.filter((k) => !S.queue.includes(k)));
     return S;
   }
   /** Kayıt gösterilebilir mi: bozuk kayıtta boş ekran yerine baştan başlanır. */
@@ -1176,7 +1253,7 @@
     if (!S.queue.every((k) => typeof k === 'string' && (TASKS[k] || (/^[a-z]+\+\d+$/.test(k) && Object.values(TASKS).some((x) => x.skill === k.split('+')[0]))))) return false;
     const t = task(S);
     return (t.type !== 'build' || Array.isArray(S.build?.slots)) && (t.type !== 'test' || Array.isArray(S.items)) && (t.type !== 'card' || LINES.every((l) => OPTIONS[l].includes(S.card?.[l])))
-      && (t.type !== 'review' || (Array.isArray(S.stamps) && S.stamps.length === t.lines.length)) && (t.type !== 'train' || !!S.album)
+      && (t.type !== 'review' || Array.isArray(S.edit)) && (t.type !== 'train' || !!S.album)
       && (t.type !== 'trim' || Array.isArray(S.trim)) && (t.type !== 'film' || Array.isArray(S.film)) && !!S.prog;
   }
   function upgrade(S) {
@@ -1209,7 +1286,7 @@
 
   const api = {
     LEVELS, TASKS, ERROR_TO_LEVEL, TIMES, MAX_BLOCKS, BOXES, LEAVES, KINDS, HATS, SOLUTION, GROUND, TILE, SPEED,
-    T, ITEMS, TARGETS, ALBUM, capOf, classify, judgeTrain, judgeReview, assemble, effects, judgeDance, EVENTS, SLOTS, SPOTS, sceneOf, testScene, explore, survey, fewest, testRun, judgeTest, truthOf, judgeCard, cardPlan, cardStart, cardSol, plants, usable, OPTIONS, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
+    T, ITEMS, TARGETS, CHOICES, CONDS, ROW_HATS, ALBUM, capOf, classify, judgeTrain, judgeReview, assemble, praiseFacts, happens, gap, effects, judgeDance, EVENTS, SLOTS, SPOTS, sceneOf, testScene, explore, survey, fewest, testRun, judgeTest, truthOf, judgeCard, cardPlan, cardStart, cardSol, plants, usable, OPTIONS, LINES, judgeBuild, verdictOf, migrate, buildPlans, facts, init, actions, apply, makeSim, stepSim, tapper, customerPlay, failingPlan, judgeCode, judgeTrim, judgeFilm, setProgram, keyOf, task, level: lv, paths, nodeAt, count, canDeliver, nextGood, structureWitness, taskId,
     /** Bitmiş stüdyoyu baştan açar; teslim edilmiş siparişler ve ustalık kaydı durur. */
     restart: (S) => { S.done = false; S.delivery = null; S.solved = {}; startLevel(S, 0); return true; },
     jumpTo: (S, li) => { if (li < 0 || li >= LEVELS.length) return false; startLevel(S, li); return true; },

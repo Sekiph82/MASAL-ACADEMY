@@ -3,7 +3,7 @@ window.StudioView = (() => {
   'use strict';
   const names = ['bg-rifki', 'bg-nevin', 'bg-pitir', 'studio', 'run1', 'run2', 'jump', 'fall', 'f1', 'f2', 'f3', 'f4', 'sock', 'sockjump', 'star', 'door', 'dooropen', 'plank',
     'rifki', 'nevin', 'pitir', 'rifki-no', 'nevin-no', 'pitir-no',
-    'bg-paytak', 'bg-baykus', 'bg-kirpi', 'paytak', 'baykus', 'kirpi', 'it-elmaK', 'it-elmaY', 'it-elmaS', 'it-domates', 'it-topK', 'it-armutY', 'it-armutS', 'it-topY'];
+    'bg-paytak', 'bg-baykus', 'bg-kirpi', 'paytak', 'baykus', 'kirpi', 'it-elmaK', 'it-elmaY', 'it-elmaS', 'it-domates', 'it-topK', 'it-armutY', 'it-armutS', 'it-topY', 'it-domatesY', 'it-domatesS', 'it-armutK', 'it-topS'];
   const img = {};
   const ready = Promise.all(names.map((n) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = `assets/${n}.webp`; img[n] = i; })));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +22,7 @@ window.StudioView = (() => {
     if (sim.tapped && sim.events.includes('jump')) pop(clampX(sim.hero.x), sim.hero.y - 150, say('word.olay'), '#fff6e6');
     for (const e of sim.events) {
       // koşul oyunun içinde görünür: soru ve cevabı
-      if (e === 'ask') { pop(clampX(sim.hero ? sim.hero.x : 480), 230, say('word.ask'), '#ffb3a6'); continue; }
+      if (e.startsWith('ask:') || e === 'save') { pop(clampX(sim.hero ? sim.hero.x : 480), 230, say(e === 'save' ? 'word.save' : `word.ask_${e.slice(4)}`), e === 'save' ? '#8ef0c8' : '#ffb3a6'); continue; }
       if (e.startsWith('check:')) { const [, k, yes] = e.split(':'); const who = sim.hero; pop(clampX(who ? who.x : 480), (who ? who.y : 300) - 130, `${say(`word.${k}`)} ${say(yes === '1' ? 'word.yes' : 'word.no')}`, yes === '1' ? '#8ef0c8' : '#ffb3a6'); continue; }
       const w = WORDS[e]; if (!w || (e === 'plank' && sim.looped)) continue;
       if (e === 'squash' || e === 'push') { pop(clampX(sim.hero.x), sim.hero.y - 170, say(`word.${e}`), w[1]); continue; }
@@ -156,12 +156,12 @@ window.StudioView = (() => {
     const yes = passed.filter((id, i) => o.results[i].yes), no = passed.filter((id, i) => !o.results[i].yes);
     for (const [list, x, key, fill] of [[yes, 40, 'ui.basket', '#c9f2df'], [no, 500, 'ui.aside', '#ffe0da']]) {
       box(x, 376, 420, 148, fill); text(o.say(key), x + 210, 402);
-      list.forEach((id, i) => pic(id, x + 34 + i * 51, 492 + (i % 2) * 22, 56));
+      list.forEach((id, i) => pic(id, x + 34 + i * Math.min(51, 354 / Math.max(1, list.length - 1)), 492 + (i % 2) * 22, 56));
     }
     if (o.at < o.ids.length) {
       const id = o.ids[o.at];
       // bekleyenler
-      o.ids.slice(o.at + 1).forEach((w, i) => pic(w, 860 - i * 52 + 0, 330, 44));
+      o.ids.slice(o.at + 1).forEach((w, i) => pic(w, 860 - i * Math.min(52, 290 / Math.max(1, o.ids.length - 2)), 330, 44));
       const x = o.running ? 90 + Math.min(1, o.step * 2) * 390 : 150;
       pic(id, x, 332, 92);
       if (o.running && o.step > 0.5) {
