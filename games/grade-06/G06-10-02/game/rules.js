@@ -262,7 +262,37 @@ const ERROR_TO_LEVEL = Object.freeze({
   E_MOVE_REASON: 'G06-10-02-L09',
   ...Object.fromEntries(HELP_ERROR_CODES.map((code) => [code, 'G06-10-02-L10'])),
 });
+// One unbroken path: every level (and its two phases) in the order a child plays it.
+const STEPS = Object.freeze([
+  ['L01', 'guided'], ['L02', 'guided'], ['L03', 'independent'], ['L04', 'guided'], ['L04', 'independent'],
+  ['L05', 'guided'], ['L05', 'independent'], ['L06', 'guided'], ['L06', 'independent'], ['L07', 'guided'], ['L07', 'independent'],
+  ['L08', 'independent'], ['L09', 'guided'], ['L10', 'guided'], ['L10', 'independent'],
+].map(([level, phase]) => Object.freeze({ levelId: `G06-10-02-${level}`, phase })));
+function nextStep(levelId, phase) {
+  const at = STEPS.findIndex((step) => step.levelId === levelId && step.phase === phase);
+  return at < 0 ? STEPS[0] : STEPS[at + 1] ?? null;
+}
+// Text of the end screen of each step: [title, copy, label of the button to the next step].
+const END_TEXT = Object.freeze({
+  'L01:guided': ['Takım alan kazandı.', 'Güvenli pas ve boş alana koşu, yeni bir pas seçeneği açtı.', 'Sırada: top sürme'],
+  'L02:guided': ['Topu hedefe taşıdın.', 'Topu baskı halkalarına girmeden, adım adım boş yerlerden sürdün.', 'Sırada: yeni savunmaya karşı'],
+  'L03:independent': ['Yeni savunmaya göre yol kurdun.', 'Savunma yer değiştirince rotanı da değiştirdin ve hedefe ulaştın.', 'Sırada: perde ve kat'],
+  'L04:guided': ['Perde, kat ve pası kurdun.', 'Perde savunmacıyı geciktirdi, arkadaşın boşa çıktı ve pası aldı.', 'Sırada: perdeyi kendin kur'],
+  'L04:independent': ['Perdeyi kendin kurdun.', 'Yeni dizilişte perdeyi, koşuyu ve pası doğru sırayla yaptın.', 'Sırada: şut penceresi'],
+  'L05:guided': ['Şut penceresini okudun.', 'Savunmacının kapattığı yeri gördün ve açık seçeneği kullandın.', 'Sırada: kararı kendin ver'],
+  'L05:independent': ['Kararı kendin verdin.', 'Savunmacı yer değiştirince sen de kararını değiştirdin.', 'Sırada: maçtan önce saha kontrolü'],
+  'L06:guided': ['Sahayı güvenli hâle getirdin.', 'Riskleri buldun ve her biri için doğru önlemi aldın.', 'Sırada: yeni sahayı kendin kontrol et'],
+  'L06:independent': ['Sahayı kendin kontrol ettin.', 'Maçtan önce riskleri bulmak herkesi korur. Gerçek sahada bir yetişkine de haber ver.', 'Sırada: taktiği incele ve onar'],
+  'L07:guided': ['Taktiği inceleyip onardın.', 'Kesilebilecek pası buldun, yerine açık bir yol kurdun.', 'Sırada: yeni savunmada incele'],
+  'L07:independent': ['Planı kendin onardın.', 'Savunma değişse de pası kesen rakibi buldun.', 'Sırada: açık kanadı bul'],
+  'L08:independent': ['Yeni saha planını kurdun.', 'Açık pası ve boş kanadı kendin buldun.', 'Sırada: hareketle pas yolu aç'],
+  'L09:guided': ['Hareketle yeni pas yolu açtın.', 'Arkadaşın yer değiştirince kapalı görünen hücumda yeni bir pas yolu açıldı.', 'Sırada: yardım savunması'],
+  'L10:guided': ['Yardım savunmasını okudun.', 'Rakip yardıma geldiği anda koştun; geri dönen savunmacı yetişemedi.', 'Sırada: aynı fikir hentbol sahasında'],
+  'L10:independent': ['Zamanlamayı yeni sahada da tutturdun.', 'Basketbolda öğrendiğin fikri hentbol sahasında kendin kullandın.', 'Sırada'],
+});
+const endText = (levelId, phase) => END_TEXT[`${levelId.slice(-3)}:${phase}`];
 const GAME_RULES = Object.freeze({
+  STEPS, nextStep, END_TEXT, endText,
   PASS_BLOCK_RADIUS, PRESSURE_RADIUS, DRIBBLE_TARGET, DRIBBLE_START, DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE,
   SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, isLegalScreen,
   SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, isShotWindowOpen,

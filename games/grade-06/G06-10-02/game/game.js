@@ -15,7 +15,7 @@ function sampleEraFrame(timestamp) {
 }
 requestAnimationFrame(sampleEraFrame);
 
-const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
+const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, LEVELS, STEPS, nextStep, endText, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
 
 const $ = (id) => document.getElementById(id);
 const opening = $('opening');
@@ -2102,12 +2102,7 @@ function restoreGameSnapshot(snapshot) {
     : { total: 0, correct: 0, independent: 0, hadError: counts?.hadError === true };
   levelStarted = true;
   training.hidden = done; opening.hidden = true; complete.hidden = !done;
-  if (done) {
-    $('complete-title').textContent = isSafetyLevel() ? 'Görünen saha risklerini denetledin.' : isShotLevel() ? 'Şut penceresini okudun.' : isScreenLevel() ? 'Perde, kat ve pası kurdun.' : activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunmaya göre yol kurdun.' : 'Topu hedefe taşıdın.';
-    $('complete-copy').textContent = isSafetyLevel() ? 'Sanal sahadaki risklere önlem uygulayıp gerekçelendirdin. Gerçek saha güvenliğini bir yetişkin denetlemelidir.' : 'Kaydedilen görev tamamlandı.';
-    $('next-level').hidden = (isSafetyLevel() || isReviewLevel()) && currentPhase === 'independent' && !isReviewLevel();
-  }
-  if (isHelpLevel() && done) $('next-level').hidden = currentPhase === 'independent';
+  if (done) showComplete();
   if (isDribbleLevel() || isScreenLevel() || isShotLevel() || isSafetyLevel()) zonesLayer.classList.add('zones-hidden');
   if (isScreenLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ DİZİLİM · KENDİN ÇÖZ' : 'PERDE → KAT → PAS'; $('court-mode').dataset.mode = 'playing'; }
   if (isShotLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ CLOSE-OUT · KENDİN ÇÖZ' : 'ŞUT PENCERESİ · PAS SEÇENEĞİ'; $('court-mode').dataset.mode = 'playing'; }
@@ -2483,23 +2478,27 @@ function startSafetyLevel(options = {}) {
   if (options.emitSave !== false) emitSave();
 }
 
-function startNextLevel() {
-  if (activeLevelId === LEVEL_ID) startDribbleLevel();
-  else if (activeLevelId === DRIBBLE_LEVEL_ID) startDribbleLevel({ levelId: TRANSFER_LEVEL_ID });
-  else if (activeLevelId === TRANSFER_LEVEL_ID) startScreenLevel();
-  else if (activeLevelId === SCREEN_LEVEL_ID && currentPhase === PHASE) startScreenTransfer();
-  else if (activeLevelId === SCREEN_LEVEL_ID && currentPhase === 'independent') startShotLevel();
-  else if (activeLevelId === SHOT_LEVEL_ID && currentPhase === PHASE) startShotLevel({ phase: 'independent' });
-  else if (activeLevelId === SHOT_LEVEL_ID && currentPhase === 'independent') startSafetyLevel();
-  else if (activeLevelId === SAFETY_LEVEL_ID && currentPhase === PHASE) startSafetyLevel({ phase: 'independent' });
-  else if (activeLevelId === SAFETY_LEVEL_ID && currentPhase === 'independent') startReviewLevel();
-  else if (activeLevelId === REVIEW_LEVEL_ID && currentPhase === PHASE) startReviewLevel({ phase: 'independent' });
-  else if (activeLevelId === REVIEW_LEVEL_ID && currentPhase === 'independent') startOpenSpaceLevel();
-  else if (activeLevelId === OPEN_SPACE_LEVEL_ID) startMovementLevel();
-  else if (activeLevelId === MOVEMENT_LEVEL_ID) startHelpLevel();
-  else if (isHelpLevel() && currentPhase === PHASE) startHelpLevel({ phase: 'independent' });
-  else if (isHelpLevel()) startTraining();
-  else startTraining();
+function startStep({ levelId, phase }) {
+  if (levelId === LEVEL_ID) startTraining();
+  else if (levelId === DRIBBLE_LEVEL_ID || levelId === TRANSFER_LEVEL_ID) startDribbleLevel({ levelId });
+  else if (levelId === SCREEN_LEVEL_ID) phase === 'independent' ? startScreenTransfer() : startScreenLevel();
+  else if (levelId === SHOT_LEVEL_ID) startShotLevel({ phase });
+  else if (levelId === SAFETY_LEVEL_ID) startSafetyLevel({ phase });
+  else if (levelId === REVIEW_LEVEL_ID) startReviewLevel({ phase });
+  else if (levelId === OPEN_SPACE_LEVEL_ID) startOpenSpaceLevel();
+  else if (levelId === MOVEMENT_LEVEL_ID) startMovementLevel();
+  else if (levelId === HELP_LEVEL_ID) startHelpLevel({ phase });
+}
+function startNextLevel() { startStep(nextStep(activeLevelId, currentPhase) ?? STEPS[0]); }
+
+function showComplete() {
+  const [title, copy, label] = endText(activeLevelId, currentPhase);
+  const next = nextStep(activeLevelId, currentPhase);
+  training.hidden = true; complete.hidden = false;
+  $('complete-title').textContent = title;
+  $('complete-copy').textContent = copy;
+  $('next-level').hidden = !next;
+  $('next-level').textContent = `${label} ↗`;
 }
 
 $('start').addEventListener('click', startTraining);
@@ -2568,83 +2567,9 @@ $('next').addEventListener('click', () => {
     updateInstruction(); drawBoard(); emitSave(); return;
   }
   if (!done) { announce(isDribbleLevel() ? 'Önce top taşıyıcıyı boş komşu hücrelerden geçirip hedefe ulaştır.' : 'Önce güvenli pası ve boş hareket alanını seçerek rotayı tamamla.', 'info'); return; }
-  if (isHelpLevel()) {
-    training.hidden = true; complete.hidden = false;
-    $('complete-title').textContent = currentPhase === 'independent' ? 'Yeni diyagramda zamanlamayı uyguladın.' : 'Yardım savunması aralığını kullandın.';
-    $('complete-copy').textContent = currentPhase === 'independent'
-      ? 'Bu hentbol diyagramı aktarım adayıdır. Oyun bu gözden geçirme bekleyen aday için ustalık kredisi vermez.'
-      : 'Tam 5’e 5 basketbol tahtasında savunma yardımını okudun, koşu ve pası uyguladın. Şimdi yeni hentbol diyagramında aynı zamanlama fikrini dene.';
-    $('next-level').hidden = currentPhase === 'independent';
-    $('next-level').textContent = 'Yeni bağlam: hentbol diyagramı ↗';
-    if (currentPhase === 'independent') emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: 10, mappingStatus: 'candidate_partial_review_required' });
-    emitSave(); return;
-  }
-  if (activeLevelId === LEVEL_ID) {
-    training.hidden = true; complete.hidden = false;
-    $('complete-title').textContent = 'Takım alan kazandı.';
-    $('complete-copy').textContent = 'Güvenli pas ve boş alana koşu, yeni bir pas seçeneği açtı.';
-    $('next-level').hidden = false;
-    return;
-  }
-  if (isOpenSpaceLevel()) {
-    training.hidden = true; complete.hidden = false;
-    $('complete-title').textContent = 'Yeni saha planını kurdun.';
-    $('complete-copy').textContent = 'Açık pası ve hareket alanını kurup kanıtladın. İstersen ek taktik tahtası alıştırmasında bir oyuncuyu gerçekten taşıyarak yeni pas hattı aç.';
-    $('next-level').hidden = false;
-    $('next-level').textContent = 'Ek taktik: hareketle pas hattı aç ↗';
-    emitSave(); return;
-  }
-  training.hidden = true; complete.hidden = false;
-  $('complete-title').textContent = isMovementLevel() ? 'Hareketle yeni pas hattı açtın.' : activeLevelId === REVIEW_LEVEL_ID ? 'Taktiği inceleyip onardın.' : activeLevelId === SCREEN_LEVEL_ID ? 'Perde, kat ve pası kurdun.' : activeLevelId === SHOT_LEVEL_ID ? 'Şut penceresini okudun.' : activeLevelId === SAFETY_LEVEL_ID ? 'Görünen saha risklerini denetledin.' : activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunmaya göre yol kurdun.' : 'Topu hedefe taşıdın.';
+  showComplete();
   if (isMovementLevel()) $('replay').focus({ preventScroll: true });
-  $('complete-copy').textContent = activeLevelId === REVIEW_LEVEL_ID ? currentPhase === 'independent' && taskAttempts.hadError ? 'Planı düzelttin; bu bağımsız denemede hata olduğu için bağımsız doğruluk kaydı verilmedi. Bu aynı tahta üzerindeki yakın transferdir.' : 'Önerilen taktiği kanıtıyla inceledin, onardın ve uyguladın. Bu aynı-tahta yakın transferidir; yeni bağlam aktarımı değildir.' : activeLevelId === SCREEN_LEVEL_ID ? 'Perde savunmacıyı geciktirdi, kat penceresi açıldı ve pas tamamlandı.' : activeLevelId === SHOT_LEVEL_ID
-    ? currentPhase === 'independent' && taskAttempts.hadError ? 'Seçimini düzelttin, ancak bu bağımsız denemede hata bulunduğu için bağımsız doğruluk kaydı verilmedi.' : shotStrategy === 'pass' ? 'Close-out baskı yaparken açık takım arkadaşına güvenli pası seçtin.' : 'Close-out’tan uzak şut penceresini seçip topu potaya gönderdin.' : activeLevelId === TRANSFER_LEVEL_ID
-    ? taskAttempts.hadError ? 'Yolu düzelttin. Bu denemede bağımsız doğruluk kaydı verilmedi; yeni savunma düzeniyle tekrar deneyebilirsin.' : 'Yeni savunma düzeninde örnek almadan komşu hücrelerden ilerleyip hedefe ulaştın.'
-    : activeLevelId === SAFETY_LEVEL_ID ? currentPhase === 'independent' && taskAttempts.hadError ? 'Önlemleri düzelttin, ancak bu bağımsız denemede hata bulunduğu için bağımsız doğruluk kaydı verilmedi. Gerçek saha denetimini yetişkin yapmalıdır.' : 'Sanal sahadaki risklere önlem uygulayıp gerekçelendirdin. Gerçek saha güvenliğini bir yetişkin denetlemelidir.'
-    : 'Top taşıyıcıyı adım adım boş hücrelerden geçirdin ve rakip baskı alanlarından uzak tuttun.';
-  $('next-level').hidden = (activeLevelId === SHOT_LEVEL_ID && currentPhase === 'independent') || isMovementLevel();
-  if (activeLevelId === DRIBBLE_LEVEL_ID || activeLevelId === TRANSFER_LEVEL_ID) {
-    $('next-level').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni taktik: perde ve kat ↗' : 'Yeni savunma: kendi rotanı kur ↗';
-    emitSave();
-    return;
-  }
-  if (activeLevelId === SCREEN_LEVEL_ID && currentPhase === PHASE) {
-    $('next-level').textContent = 'Yeni savunma: perde-kat-pası kendin kur ↗';
-    emitSave(); return;
-  }
-  if (activeLevelId === SCREEN_LEVEL_ID && currentPhase === 'independent') {
-    $('next-level').textContent = 'Yeni taktik: şut penceresi ↗';
-    emitSave(); return;
-  }
-  if (isHelpLevel() && currentPhase === PHASE) {
-    $('next-level').hidden = false;
-    $('next-level').textContent = 'Yeni bağlam: hentbol diyagramı ↗';
-    emitSave(); return;
-  }
-  if (activeLevelId === SHOT_LEVEL_ID && currentPhase === PHASE) {
-    $('next-level').textContent = 'Yeni close-out: kendi kararını ver ↗';
-    emitSave(); return;
-  }
-  if (activeLevelId === SHOT_LEVEL_ID && currentPhase === 'independent') {
-    $('next-level').hidden = false;
-    $('next-level').textContent = 'Yeni görev: oyun öncesi saha denetimi ↗';
-    emitSave(); return;
-  }
-  if (activeLevelId === SAFETY_LEVEL_ID && currentPhase === PHASE) {
-    $('next-level').hidden = false;
-    $('next-level').textContent = 'Yeni saha düzeni: bağımsız denetle ↗';
-    emitSave(); return;
-  }
-  if (activeLevelId === SAFETY_LEVEL_ID && currentPhase === 'independent') {
-    $('next-level').hidden = false; $('next-level').textContent = 'Taktiği incele ve onar ↗'; emitSave(); return;
-  }
-  if (activeLevelId === REVIEW_LEVEL_ID && currentPhase === PHASE) {
-    $('next-level').hidden = false; $('next-level').textContent = 'Yeni savunmada kendin incele ↗'; emitSave(); return;
-  }
-  if (activeLevelId === REVIEW_LEVEL_ID && currentPhase === 'independent') {
-    $('next-level').hidden = false; $('next-level').textContent = 'Yeni bağlam: açık pası kendin kur ↗'; emitSave(); return;
-  }
-  emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: 10 });
+  if (!nextStep(activeLevelId, currentPhase)) emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: LEVELS.length });
   emitSave();
 });
 $('replay').addEventListener('click', () => isMovementLevel() ? startMovementLevel() : isOpenSpaceLevel() ? startOpenSpaceLevel() : isDribbleLevel() ? startDribbleLevel({ levelId: activeLevelId }) : isScreenLevel() ? currentPhase === 'independent' ? startScreenTransfer() : startScreenLevel() : isShotLevel() ? startShotLevel({ phase: currentPhase }) : isSafetyLevel() ? startSafetyLevel({ phase: currentPhase }) : isReviewLevel() ? startReviewLevel({ phase: currentPhase }) : startTraining());

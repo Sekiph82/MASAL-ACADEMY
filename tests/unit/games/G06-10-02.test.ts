@@ -269,3 +269,24 @@ describe('Basketbol Koçu court rules', () => {
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId === 'G06-10-02-L03')?.phase).toBe('independent');
   });
 });
+
+describe('Basketbol Koçu path', () => {
+  const R = (globalThis as any).GAME_RULES;
+  const game = readFileSync(join(DIR, 'game/game.js'), 'utf8');
+  it('leads from L01 through every level with no dead end and no jump', () => {
+    const seen: string[] = [];
+    let step = R.STEPS[0];
+    while (step) { seen.push(step.levelId); expect(R.endText(step.levelId, step.phase)?.length).toBe(3); step = R.nextStep(step.levelId, step.phase); }
+    expect([...new Set(seen)]).toEqual(R.LEVELS.map((level: any) => level.id));
+    expect(R.nextStep('G06-10-02-L09', 'guided').levelId).toBe('G06-10-02-L10');
+    expect(game).not.toContain("|| isMovementLevel();");
+  });
+  it('gives L09 its own end text, not the dribble text', () => {
+    expect(R.endText('G06-10-02-L09', 'guided').join(' ')).toMatch(/pas yolu/);
+    expect(R.endText('G06-10-02-L09', 'guided').join(' ')).not.toMatch(/sür|hücre/);
+  });
+  it('sends only the fields the host accepts when the game ends', () => {
+    expect(game).toContain("emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: LEVELS.length });");
+    expect(game).not.toContain('mappingStatus:');
+  });
+});
