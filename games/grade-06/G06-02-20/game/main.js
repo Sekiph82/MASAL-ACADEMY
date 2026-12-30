@@ -13,6 +13,8 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = params.has('fast');
 let muted = !!read(PREF)?.muted;
+let childName = ''; // yalnız ekranda; kayda, kütüğe ve olaylara girmez
+const greet = (key) => (childName ? h('p', { class: 'hi' }, t(key, { ad: childName })) : null);
 const scene3d = params.has('no3d') ? null : create3d({ canvas: $('gl'), reduced, fast });
 const view = scene3d || createPlan({ canvas: $('plan') });
 document.body.classList.toggle('no3d', !scene3d);
@@ -267,7 +269,7 @@ function render() {
   let fb = '', fbClass = '', goal = '';
   if (mode === 'intro') {
     const key = lv ? `lv${lv}` : 'intro';
-    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t(`${key}.h`)), h('p', {}, t(`${key}.p`))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t(lv ? 'le.go' : 'ui.start'))));
+    dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, greet('ui.hi'), h('h2', { 'data-ga-goal': true }, t(`${key}.h`)), h('p', {}, t(`${key}.p`))), act('start', 'go big', { 'data-ga-prompt': 'start' }, t(lv ? 'le.go' : 'ui.start'))));
     goal = t(`${key}.h`);
   } else if (mode === 'levelend') {
     dock.push(h('div', { class: 'hello' }, face('muhtar'), h('div', {}, h('h2', { 'data-ga-goal': true }, t(`le${lv}.h`)), h('p', {}, t(`le${lv}.p`))), act('next', 'go big', {}, t('le.go'))));
@@ -358,7 +360,7 @@ function render() {
     dock.push(act('next', 'go big', {}, t(S.ti + 1 < S.queue.length || R.willRepeat(S) ? 'ui.next' : 'ui.finish')));
     goal = t(q.kind === 'idea' ? `idea.${q.idea}.title` : `${q.id}.title`);
   } else if (mode === 'done') {
-    dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, h('h2', {}, t('end.h')), h('p', {}, t('end.p')), h('p', {}, h('b', {}, t('end.good'))), h('p', { class: 'limit' }, t('end.limit'))),
+    dock.push(h('div', { class: 'hello end' }, face('muhtar'), h('div', {}, greet('ui.bye'), h('h2', {}, t('end.h')), h('p', {}, t('end.p')), h('p', {}, h('b', {}, t('end.good'))), h('p', { class: 'limit' }, t('end.limit'))),
       h('button', { type: 'button', class: 'go big', 'data-ga-restart': true }, t('ui.restart'))));
     goal = t('end.h');
   }
@@ -476,9 +478,10 @@ const keep = !bridge.embedded && !params.has('seed');
 const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
 const load = (snap) => { if (R.validSave(snap)) K.api.restore(R.upgrade(snap)); };
 bridge.on('init', (p) => {
-  muted = !!p.muted; syncMute(); load(p.savedSnapshot);
+  muted = !!p.muted; childName = String(p.profile?.nickname || '').trim(); syncMute(); load(p.savedSnapshot);
   const to = p.startLevelId && R.goLevel(K.api.snapshot(), p.startLevelId);
   if (to) { K.api.restore(to); relay(to.events); }
+  render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; if (muted) window.speechSynthesis?.cancel(); syncMute(); });
 bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });

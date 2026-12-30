@@ -56,6 +56,8 @@
  "ui.task": "İş {n} / {m}",
  "ui.task.again": "yeni bir avlu",
  "ui.task.again.day": "yeni bir gün",
+ "ui.hi": "Merhaba {ad}!",
+ "ui.bye": "Eline sağlık {ad}!",
  "ui.fix": "Değiştir",
  "ui.fix.noaku": "Aküsüz kur",
  "ui.fix.waste": "Akü burada gerekli mi, bir düşün.",
