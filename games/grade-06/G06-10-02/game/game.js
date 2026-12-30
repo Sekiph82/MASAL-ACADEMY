@@ -15,7 +15,7 @@ function sampleEraFrame(timestamp) {
 }
 requestAnimationFrame(sampleEraFrame);
 
-const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, LEVELS, STEPS, nextStep, endText, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
+const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, LEVELS, STEPS, nextStep, endText, closestIds, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
 
 const $ = (id) => document.getElementById(id);
 const opening = $('opening');
@@ -134,7 +134,6 @@ let movementDrag = null;
 let movementSuppressClick = false;
 let helpMoment = 'before';
 let helpEvidence = { helper: null, recovery: null };
-let helpExplanation = '';
 let helpActionBusy = false;
 
 const OPEN_SPACE_PLAYERS = Object.freeze([
@@ -155,6 +154,49 @@ const OPEN_SPACE_ZONES = Object.freeze([
   { id: 'open', x: 785, y: 280, name: 'Hareket alanı adayı A' },
   { id: 'covered', x: 500, y: 390, name: 'Hareket alanı adayı B' },
 ]);
+
+const startSpot = (id) => (isOpenSpaceLevel() ? OPEN_SPACE_PLAYERS : isMovementLevel() ? MOVEMENT_PLAYERS : initialPlayers).find((player) => player.id === id);
+// The current question, or null. `who` is the team that can be tapped, `accept` comes from the positions on the board.
+function courtQuestion() {
+  if (done) return null;
+  const rival = (title, accept, why, answer) => ({ who: 'defender', title, accept, why, answer });
+  const gapWhy = (what) => `Bu rakip ${what} uzakta. Ondan daha yakın bir rakip var; asıl tehlike odur.`;
+  if (activeLevelId === LEVEL_ID && stage === 'plan-reason-pass' && selected) return rival('Pasın güvenli mi? Pas çizgisine en çok yaklaşan rakibi göster.', closestIds(layout.defenders, [startSpot('player-1'), startSpot(selected)]), gapWhy('pas çizgisinden'), answerPassPlanReason);
+  if (activeLevelId === LEVEL_ID && stage === 'plan-reason-space' && selectedZone) return rival('Koşu yeri boş mu? Oraya en yakın rakibi göster.', closestIds(layout.defenders, [selectedZone]), gapWhy('koşu yerinden'), answerPassPlanReason);
+  if (activeLevelId === TRANSFER_LEVEL_ID && stage === 'reason') return rival('Rotanda topa en çok yaklaşan rakibi göster.', closestIds(layout.defenders, dribbleTrace), gapWhy('rotandan'), answerTransferReason);
+  if (isScreenLevel() && stage === 'reason') return rival('Perdenin geciktirdiği rakibi göster.', ['opponent-3'], 'Bu rakip perdeye takılmadı. Perde, koşan arkadaşını kovalayan rakibin yoluna konmuştu.', (choice) => answerScreenReason(choice === 'safe' ? 'sequence' : choice));
+  if (isShotLevel() && stage === 'reason') return rival('Kararını hangi rakip belirledi? Şut yerlerinden birini kapatan rakibi göster.', layout.defenders.filter((d) => SHOT_WINDOWS.some((w) => !isShotWindowOpen(w, [d]))).map((d) => d.id), 'Bu rakip iki şut yerinden de uzakta. Kapanan şut yerinin dibindeki rakibe bak.', answerShotReason);
+  if (isReviewLevel() && stage === 'review-reason' && selected) return rival('Onardığın pas yoluna en çok yaklaşan rakibi göster.', closestIds(layout.defenders, [startSpot('player-1'), startSpot(selected)]), gapWhy('yeni pas yolundan'), answerReviewReason);
+  if (isOpenSpaceLevel() && stage === 'open-space-reason') return rival('Öbür koşu yerine neden gitmedin? O yeri tutan rakibi göster.', layout.zones.map((zone) => movementZoneBlocker(zone, layout.defenders)).filter(Boolean).map((d) => d.id), 'Bu rakip o koşu yerine yetişemez. Kapalı yerin hemen yanındaki rakibe bak.', answerOpenSpaceRationale);
+  if (isMovementLevel() && stage === 'move-reason') return rival('4 numaradan 12 numaraya giden pası hangi rakip kesiyor? Göster.', passBlockers(startSpot('player-1'), startSpot('player-3'), layout.defenders).map((d) => d.id), 'Bu rakip 4 ile 12 arasındaki çizgiye değmiyor. Çizginin üstündeki rakibi bul.', answerMovementReason);
+  if (isHelpLevel() && stage === 'help-reason') {
+    const helperId = isHelpTransfer() ? 'opponent-2' : 'opponent-4';
+    const recoveryId = isHelpTransfer() ? 'opponent-1' : 'opponent-5';
+    if (!helpEvidence.helper) return rival('Topa yardıma gelen rakibi göster.', [helperId], '', chooseHelpEvidence);
+    if (!helpEvidence.recovery) return rival('Koşu yerini kapatmak için geri dönen rakibi göster.', [recoveryId], '', chooseHelpEvidence);
+    const left = (isHelpTransfer() ? HELP_TRANSFER_STATES : HELP_GUIDED_STATES).window.defenders.find((d) => d.id === recoveryId).marks;
+    return { who: 'player', title: 'O rakip geri dönerse kimi boş bırakır? Takım arkadaşını göster.', accept: [left], why: 'O rakibin marke ettiği oyuncu bu değil. Kesik markaj çizgisini izle.', answer: answerHelpLink };
+  }
+  return null;
+}
+
+function pointAt(id) {
+  const question = courtQuestion();
+  if (!question) return;
+  const right = question.accept.includes(id);
+  // The help level counts the defender id itself; every other answer function expects 'safe' for a right answer.
+  const byId = question.answer === chooseHelpEvidence;
+  question.answer(byId ? id : right ? 'safe' : (layout.players.concat(layout.defenders).find((a) => a.id === id)?.number ?? id));
+  if (!right && question.why) announce(question.why, 'error', `point-${id}`);
+}
+
+function showQuestion() {
+  const question = courtQuestion();
+  reasonCheck.hidden = !question;
+  if (!question) return;
+  $('reason-title').textContent = question.title;
+  reasonCheck.querySelector('p').textContent = 'Cevabını sahada, o oyuncuya dokunarak ver.';
+}
 
 function svgNode(tag, attrs = {}) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -230,13 +272,15 @@ function drawBoard() {
   }
 
   for (const defender of layout.defenders) {
-    const evidenceTarget = isHelpLevel() && stage === 'help-reason';
+    const question = courtQuestion();
+    const evidenceTarget = question?.who === 'defender';
     const selectedEvidence = helpEvidence.helper === defender.id || helpEvidence.recovery === defender.id;
-    const group = svgNode('g', { class: `defender ${evidenceTarget && selectedEvidence ? 'help-evidence-selected' : ''}`, role: evidenceTarget ? 'button' : 'img', ...(evidenceTarget ? { tabindex: '0', 'data-help-evidence-player': defender.id } : {}), 'data-team': 'opponent', 'data-player': defender.id, 'data-marks': defender.marks, 'aria-label': evidenceTarget ? `${defender.name}, savunma kanıtı seç` : `${defender.name}, rakip takım, forma ${defender.number}`, transform: `translate(${defender.x} ${defender.y})` });
+    const group = svgNode('g', { class: `defender ${evidenceTarget && selectedEvidence ? 'help-evidence-selected' : ''}`, role: evidenceTarget ? 'button' : 'img', ...(evidenceTarget ? { tabindex: '0', ...(isHelpLevel() ? { 'data-help-evidence-player': defender.id } : {}) } : {}), 'data-team': 'opponent', 'data-player': defender.id, 'data-marks': defender.marks, 'aria-label': evidenceTarget ? `${defender.name}, forma ${defender.number}: göster` : `${defender.name}, rakip takım, forma ${defender.number}`, transform: `translate(${defender.x} ${defender.y})` });
     drawAthlete(group, { ...defender, short: defender.number, shirt: '#f17355', skin: '#9d6850', hair: '#172c38' }, 'defender');
     if (evidenceTarget) {
-      group.addEventListener('click', () => chooseHelpEvidence(defender.id));
-      group.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); chooseHelpEvidence(defender.id); } });
+      group.setAttribute('data-ga-action', `point-${defender.id}`);
+      group.addEventListener('click', () => pointAt(defender.id));
+      group.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pointAt(defender.id); } });
     }
     defendersLayer.append(group);
   }
@@ -323,6 +367,7 @@ function drawBoard() {
     group.append(svgNode('circle', { class: 'athlete-hit', cx: '0', cy: '-12', r: '56' }));
     const activate = () => {
       if (movementSuppressClick) { movementSuppressClick = false; return; }
+      if (courtQuestion()?.who === 'player') { pointAt(player.id); return; }
       if (isMovementLevel()) stage === 'move-receiver' ? chooseMovementReceiver(player) : chooseMovementPlayer(player);
       else chooseReceiver(player);
     };
@@ -425,7 +470,11 @@ function drawBoard() {
     drawHelpBoard();
     // Evidence selection must remain reachable when an attacker overlaps a
     // defender's tactical hit area after the pass result.
-    if (stage === 'help-reason') $('court').append(defendersLayer);
+  }
+  const asked = courtQuestion();
+  if (asked) {
+    $('court').append(asked.who === 'defender' ? defendersLayer : playersLayer);
+    if (asked.who === 'player') for (const [id, group] of playerGroups) group.setAttribute('data-ga-action', `point-${id}`);
   }
 }
 
@@ -652,6 +701,11 @@ function addRoute(from, to, kind = 'route-pass') {
 function drawRoute(from, to, kind = 'route-pass') { routeLayer.replaceChildren(); addRoute(from, to, kind); }
 
 function updateInstruction() {
+  updatePanels();
+  showQuestion();
+}
+
+function updatePanels() {
   if (isHelpLevel()) {
     safetyActions.hidden = true; safetyReasons.hidden = true; reasonCheck.hidden = true;
     $('task-title').textContent = isHelpTransfer() ? 'Hentbol diyagramında zamanlamayı aktar' : 'Yardım savunmasını okuyup zamanla';
@@ -687,10 +741,6 @@ function updateInstruction() {
     helpActions.querySelector('[data-help-action="wait"]').hidden = stage !== 'help-window';
     helpActions.querySelector('[data-help-action="retry"]').hidden = !(stage === 'help-late' && taskAttempts.hadError);
     helpActions.querySelector('[data-help-action="apply-pass"]').hidden = stage !== 'help-pass';
-    $('help-reason-entry').hidden = stage !== 'help-reason';
-    $('help-reason-text').value = helpExplanation;
-    $('help-submit-reason').hidden = stage !== 'help-reason';
-    $('help-submit-reason').disabled = !helpEvidence.helper || !helpEvidence.recovery || helpExplanation.trim().length < 12 || helpActionBusy;
     helpActions.querySelector('[data-help-action="cut"]').textContent = stage === 'help-read' ? 'Takım arkadaşını şimdi koştur' : stage === 'help-late' ? 'Koşuyu şimdi başlat' : 'Takım arkadaşının koşusunu başlat';
     $('next').hidden = stage !== 'complete'; $('next').disabled = false; $('next').dataset.gaAction = 'finish'; $('next').textContent = 'Görevi tamamla ↗';
     $('reset').hidden = stage === 'complete'; $('reset').dataset.gaAction = 'reset';
@@ -720,8 +770,6 @@ function updateInstruction() {
     reasonCheck.hidden = stage !== 'move-reason';
     if (stage === 'move-reason') {
       $('reason-title').textContent = 'Hareket hangi pas seçeneğini açtı?';
-      reasonCheck.querySelector('[data-reason="safe"]').textContent = '6 numara boş hatta ilerledi; ona giden çizgi açık, 12 numaraya giden çizgi Rakip 7 tarafından kesiliyor.';
-      reasonCheck.querySelector('[data-reason="shortcut"]').textContent = 'Oyuncu hareketinin yönü fark etmez; en yakın arkadaş her zaman açık pas olur.';
     }
     $('next').hidden = !['move-apply', 'complete'].includes(stage);
     $('next').disabled = stage === 'move-running';
@@ -746,9 +794,6 @@ function updateInstruction() {
     reasonCheck.hidden = stage !== 'open-space-reason';
     if (isOpenSpaceLevel()) {
       $('reason-title').textContent = 'Hangi kanıt planın işe yaradığını gösteriyor?';
-      reasonCheck.querySelector('p').textContent = 'Yeni dizilimde gördüğün pas çizgisi ve hareket sonucunu birlikte değerlendir.';
-      reasonCheck.querySelector('[data-reason="safe"]').textContent = 'Pas çizgisi savunmacıya değmedi ve alıcı kapatılmamış kanada geçti.';
-      reasonCheck.querySelector('[data-reason="shortcut"]').textContent = 'Hedef uzakta göründüğü için pas hattını kontrol etmeye gerek yoktu.';
     }
     $('next').hidden = stage !== 'execute'; $('next').disabled = false; $('next').textContent = 'Sahada uygula ↗'; $('next').dataset.gaAction = 'apply-plan';
     $('reset').hidden = stage === 'complete'; $('reset').dataset.gaAction = 'reset';
@@ -779,8 +824,6 @@ function updateInstruction() {
     reasonCheck.hidden = stage !== 'review-reason';
     if (stage === 'review-reason') {
       $('reason-title').textContent = 'Onarım neden daha güvenli?';
-      reasonCheck.querySelector('[data-reason="safe"]').textContent = 'İlk hattı kesen savunmacıyı belirledim; yeni pas çizgisi açık ve hareket alanı savunmadan uzak.';
-      reasonCheck.querySelector('[data-reason="shortcut"]').textContent = 'Yalnızca en yakın oyuncuyu seçtim; pas çizgisini ve hareket alanını incelemedim.';
     }
     $('next').hidden = !['review-model', 'review-apply', 'complete'].includes(stage);
     $('next').textContent = stage === 'review-model' ? 'Karşılaştırmayı kendim yap ↗' : stage === 'review-apply' ? 'Onarımı uygula ↗' : 'Görevi tamamla ↗';
@@ -841,8 +884,6 @@ function updateInstruction() {
     progressFill.style.width = `${stage === 'shot-choice' ? 0 : stage === 'shot-apply' ? 33 : stage === 'reason' ? 66 : 100}%`;
     if (stage === 'reason') {
       reasonCheck.hidden = false; $('reason-title').textContent = 'Bu şut/pas kararı neden uygundu?';
-      reasonCheck.querySelector('[data-reason="safe"]').textContent = shotStrategy === 'pass' ? 'Pas çizgisi açık takım arkadaşıma ulaştı; close-out pencereyi kapatıyordu.' : 'Seçtiğim şut penceresi close-out’tan uzaktı; top açık aralıktan potaya gitti.';
-      reasonCheck.querySelector('[data-reason="shortcut"]').textContent = 'En yakındaki işarete baktım; savunmacının nerede olduğunu hesaba katmadım.';
     } else reasonCheck.hidden = true;
     $('next').hidden = stage !== 'shot-apply' && stage !== 'complete';
     $('next').textContent = stage === 'complete' ? 'Görevi tamamla ↗' : 'Kararı uygula ↗'; $('next').dataset.gaAction = stage === 'complete' ? 'finish' : 'apply-plan';
@@ -890,8 +931,6 @@ function updateInstruction() {
     if (stage === 'reason') {
       reasonCheck.hidden = false;
       $('reason-title').textContent = 'Perde taktiği neden bu sırayla çalıştı?';
-      reasonCheck.querySelector('[data-reason="safe"]').textContent = 'Perde takipçiyi geciktirdi; kat oyuncusu çevresinden boş pencereye çıktı; pas en son geldi.';
-      reasonCheck.querySelector('[data-reason="shortcut"]').textContent = 'Pası önce vermek daha iyiydi; perde ve kat sonradan da yapılabilirdi.';
     } else reasonCheck.hidden = true;
     $('next').hidden = stage !== 'execute' && stage !== 'complete';
     $('next').textContent = stage === 'complete' ? 'Görevi tamamla ↗' : 'Pas hamlesini uygula ↗'; $('next').dataset.gaAction = stage === 'complete' ? 'finish' : 'apply-plan';
@@ -993,8 +1032,6 @@ function updateInstruction() {
     reasonCheck.querySelector('p').textContent = explainSpace
       ? 'Koşu hedefinin savunmacılardan uzak kaldığını ve takıma yeni bir pas seçeneği açtığını açıkla.'
       : 'Top ile seçtiğin alıcı arasındaki pas çizgisinin savunmacılara değip değmediğini açıkla.';
-    reasonCheck.querySelector('[data-reason="safe"]').textContent = explainSpace ? 'Alıcı savunmacıdan uzak boş alana koştu; takım yeni pas seçeneği kazandı.' : 'Pas çizgisi savunmacıya değmedi; top alıcıya güvenle ulaşabilirdi.';
-    reasonCheck.querySelector('[data-reason="shortcut"]').textContent = explainSpace ? 'Koşu alanı önemli değildi; oyuncu aynı yerde kalsa da takım yeni seçenek kazanırdı.' : 'En yakın takım arkadaşını seçmek yeterliydi; pas çizgisini kontrol etmeye gerek yoktu.';
     $('next').hidden = true; $('next').disabled = false; $('next').removeAttribute('data-ga-action'); $('reset').hidden = false; $('reset').dataset.gaAction = 'reset';
   } else {
     $('step-tag').textContent = 'ROTA KURULDU';
@@ -1155,7 +1192,6 @@ function startHelpLevel(options = {}) {
   currentPhase = options.phase === 'independent' ? 'independent' : PHASE;
   opening.hidden = true; complete.hidden = true; training.hidden = false;
   stage = 'help-read'; selected = null; selectedZone = null; done = false; routeReady = false;
-  helpEvidence = { helper: null, recovery: null }; helpExplanation = ''; helpActionBusy = false;
   taskAttempts = { total: 0, correct: 0, independent: 0, hadError: false };
   hintLevel = 0; levelStarted = true; playToken++;
   applyHelpMoment('before');
@@ -1226,7 +1262,6 @@ async function applyHelpPass() {
     emitAttempt('apply-help-pass', false, 'E_HELP_PASS_BLOCKED', blockers[0].number);
     announce(`Bu pas çizgisi Rakip ${blockers[0].number} tarafından kapatılıyor. Koşu anını ve iki savunmacının konumunu tekrar incele.`, 'error', 'help-apply-pass'); return;
   }
-  helpActionBusy = true; $('help-submit-reason').disabled = true;
   const ball = ballLayer.querySelector('.ball-dot');
   const start = { x: holder.x + 21, y: holder.y - 26 };
   const end = { x: receiver.x + 21, y: receiver.y - 26 };
@@ -1234,7 +1269,6 @@ async function applyHelpPass() {
   announce('Pas, savunma yardımının bıraktığı koridora gidiyor.', 'info', 'help-apply-pass');
   await animateStage(580, (t) => { const point = interpolate(start, end, t); ball.setAttribute('cx', String(point.x)); ball.setAttribute('cy', String(point.y)); });
   holder.role = undefined; receiver.role = 'holder'; receiverGroupsUpdate(holder, receiver);
-  helpMoment = 'pass'; stage = 'help-reason'; helpActionBusy = false; helpEvidence = { helper: null, recovery: null }; helpExplanation = '';
   emitAttempt('apply-help-pass', true, null, receiver.number);
   announce('Pas alıcıya ulaştı. Şimdi yardım savunmasını ve geri dönen savunmacıyı kanıt olarak seç.', 'success', 'help-apply-pass');
   updateInstruction(); drawBoard(); emitSave();
@@ -1253,7 +1287,7 @@ function chooseHelpEvidence(defenderId) {
     }
     helpEvidence.helper = defenderId;
     emitAttempt('mark-help-defender', true, null, defender.number);
-    announce('Yardım için topa yönelen savunmacıyı buldun. Şimdi geri dönüş anındaki diğer savunmacıyı seç.', 'success', `help-evidence-${defenderId}`);
+    announce('Doğru: bu rakip yardıma geldi. Şimdi geri dönen rakibi göster.', 'success', `help-evidence-${defenderId}`);
   } else if (!helpEvidence.recovery) {
     if (defenderId !== recoveryId) {
       emitAttempt('mark-recovery-defender', false, 'E_HELP_EVIDENCE_MISREAD', defender.number);
@@ -1261,30 +1295,26 @@ function chooseHelpEvidence(defenderId) {
     }
     helpEvidence.recovery = defenderId;
     emitAttempt('mark-recovery-defender', true, null, defender.number);
-    announce('İki savunma hareketini de işaretledin. Kendi kısa gerekçeni yaz; metin kaydedilmez veya gönderilmez.', 'success', `help-evidence-${defenderId}`);
+    announce('İki savunma hareketini de gördün. Şimdi son soruyu sahada cevapla.', 'success', `help-evidence-${defenderId}`);
   }
   updateInstruction(); drawBoard();
 }
 
-function submitHelpReason() {
-  if (!isHelpLevel() || stage !== 'help-reason' || helpActionBusy || !helpEvidence.helper || !helpEvidence.recovery) return;
-  helpExplanation = $('help-reason-text').value.trim();
-  if (helpExplanation.length < 12) {
-    emitAttempt('explain-help-timing', false, 'E_HELP_REASON_REVIEW', 'too-short');
-    announce('Kısaca iki kanıtı bağla: yardım savunmasının yer değiştirmesi ve geri savunmanın yetişme anı.', 'error', 'help-submit-reason');
-    updateInstruction(); return;
-  }
-  // Raw learner text never leaves the active DOM and is never included in a save/event.
+function answerHelpLink(choice) {
+  if (!isHelpLevel() || stage !== 'help-reason' || helpActionBusy || done) return;
+  const correct = choice === 'safe';
+  emitAttempt('link-help-evidence', correct, correct ? null : 'E_HELP_REASON_REVIEW', choice);
+  if (!correct) return;
   done = true; stage = 'complete'; completedLevelIds.add(HELP_LEVEL_ID);
-  announce('Gerekçen tarayıcı oturumunda alındı. Bu gözden geçirme bekleyen görevde bağımsız doğruluk kredisi verilmez.', 'success', 'help-submit-reason');
+  announce('Doğru: biri yardıma gidince bir arkadaşın boşalır, geri dönmek de başka bir boşluk açar.', 'success', 'help-linked');
   updateInstruction(); drawBoard();
-  emit('level_completed', { levelId: HELP_LEVEL_ID, phase: currentPhase, tasksTotal: 1, tasksCorrect: 0, tasksIndependentCorrect: 0 });
+  const clean = !taskAttempts.hadError;
+  emit('level_completed', { levelId: HELP_LEVEL_ID, phase: currentPhase, tasksTotal: 1, tasksCorrect: clean ? 1 : 0, tasksIndependentCorrect: clean && currentPhase === 'independent' && hintLevel === 0 ? 1 : 0 });
   emitSave();
 }
 
 function retryHelpScenario() {
   if (!isHelpLevel() || !taskAttempts.hadError || !['help-read', 'help-late'].includes(stage)) return;
-  applyHelpMoment('before'); stage = 'help-read'; helpEvidence = { helper: null, recovery: null }; helpExplanation = ''; done = false;
   emit('hint_used', { levelId: HELP_LEVEL_ID, taskId: HELP_TASK_ID, hintLevel: 1 });
   announce('Savunma anları başa alındı. Önce yardım savunmasının topa doğru hareketini gözle; düzeltilen deneme temiz kredi sayılmaz.', 'info', 'help-retry');
   updateInstruction(); drawBoard(); emitSave();
@@ -2075,7 +2105,6 @@ function restoreGameSnapshot(snapshot) {
     helper: snapshot.helpEvidence?.helper === (currentPhase === 'independent' ? 'opponent-2' : 'opponent-4') ? snapshot.helpEvidence.helper : null,
     recovery: snapshot.helpEvidence?.recovery === (currentPhase === 'independent' ? 'opponent-1' : 'opponent-5') ? snapshot.helpEvidence.recovery : null,
   };
-  helpExplanation = '';
   if (isHelpLevel()) applyHelpMoment(helpMoment);
   if (isScreenLevel() && screenPoint) {
     const delayed = layout.defenders.find((defender) => defender.id === 'opponent-3');
@@ -2126,12 +2155,13 @@ function gaActionIds() {
   const optional = [];
   if (!$('example').hidden) optional.push('example');
   if (!$('reset').hidden) optional.push('reset');
+  const question = courtQuestion();
+  if (question) return [...optional, ...(question.who === 'defender' ? layout.defenders : layout.players).map((athlete) => `point-${athlete.id}`)];
   if (isHelpLevel()) {
     if (stage === 'help-read') return [...optional, 'help-advance', ...(helpMoment === 'before' ? ['help-cut'] : []), ...(taskAttempts.hadError ? ['help-retry'] : [])];
     if (stage === 'help-window') return [...optional, 'help-cut', 'help-wait'];
     if (stage === 'help-late') return [...optional, 'help-cut', 'help-retry'];
     if (stage === 'help-pass') return [...optional, 'help-apply-pass'];
-    if (stage === 'help-reason') return [...optional, ...layout.defenders.map((defender) => `help-evidence-${defender.id}`), 'help-submit-reason'];
     if (stage === 'complete') return [...optional, 'finish'];
     return optional;
   }
@@ -2139,18 +2169,14 @@ function gaActionIds() {
     if (stage === 'move-position') return [...optional, 'move-player-4', 'move-slot-open-lane', 'move-slot-covered-lane'];
     if (stage === 'move-receiver') return [...optional, ...layout.players.filter((player) => player.role !== 'holder').map((player) => `receiver-${player.number}`)];
     if (stage === 'move-apply') return [...optional, 'apply-plan'];
-    if (stage === 'move-reason') return [...optional, 'reason-safe', 'reason-shortcut'];
     if (stage === 'complete') return [...optional, 'finish'];
     return optional;
   }
-  if (isOpenSpaceLevel() && stage === 'open-space-reason') return [...optional, 'reason-safe', 'reason-shortcut'];
-  if (activeLevelId === LEVEL_ID && ['plan-reason-pass', 'plan-reason-space'].includes(stage)) return [...optional, 'reason-safe', 'reason-shortcut'];
   if (isReviewLevel()) {
     if (stage === 'review-compare') return [...optional, 'review-plan-valid', 'review-plan-flawed'];
     if (stage === 'review-evidence') return [...optional, ...layout.defenders.map((defender) => `review-defender-${defender.id}`)];
     if (stage === 'review-repair') return [...optional, ...layout.players.filter((player) => player.role !== 'holder').map((player) => `receiver-${player.number}`)];
     if (stage === 'review-space') return [...optional, ...layout.zones.map((zone) => `zone-${zone.id}`)];
-    if (stage === 'review-reason') return [...optional, 'reason-safe', 'reason-shortcut'];
     if (stage === 'complete') return [...optional, 'finish'];
     return stage === 'review-model' ? [...optional, 'review-begin'] : stage === 'review-apply' ? [...optional, 'apply-plan'] : optional;
   }
@@ -2170,10 +2196,7 @@ function gaActionIds() {
   if (isShotLevel() && stage === 'shot-choice') return [...optional, ...SHOT_WINDOWS.filter((window) => currentPhase === 'independent' || isShotWindowOpen(window, layout.defenders)).map((window) => `shot-${window.id}`), 'receiver-15'];
   if (isScreenLevel() && stage === 'screen-place') return [...optional, ...activeScreenSpots.filter((spot) => currentPhase === 'independent' || isLegalScreen(spot, layout.defenders.find((d) => d.id === 'opponent-3'), layout.players.find((p) => p.id === 'player-3'))).map((spot) => `screen-${spot.id}`)];
   if (isScreenLevel() && stage === 'cut-route') return [...optional, 'screen-cut', 'screen-shortcut'];
-  if (isScreenLevel() && stage === 'reason') return [...optional, 'reason-sequence', 'reason-pressure'];
-  if (isShotLevel() && stage === 'reason') return [...optional, 'reason-safe', 'reason-shortcut'];
   if (isScreenLevel() && stage === 'pass') return [...optional, 'receiver-12'];
-  if (stage === 'reason') return [...optional, 'reason-safe', 'reason-shortcut'];
   if (stage === 'receiver') return [...optional, ...layout.players.filter((player) => player.role !== 'holder').map((player) => `receiver-${player.number}`)];
   if (stage === 'space') return [...optional, ...layout.zones.map((zone) => `zone-${zone.id}`)];
   if (stage === 'execute' || stage === 'shot-apply') return [...optional, 'apply-plan'];
@@ -2190,8 +2213,7 @@ function applyGaAction(action) {
   else if (id === 'help-wait') { if (stage === 'help-window') { applyHelpMoment('late'); stage = 'help-late'; emitAttempt('wait-for-recovery', true, null, 'late-frame'); announce('Geri savunma topu bıraktı ve koşu alanını kapattı. Koşu için önceki yardım anı ile bu dönüş anını karşılaştır.', 'info', id); updateInstruction(); drawBoard(); emitSave(); } }
   else if (id === 'help-retry') retryHelpScenario();
   else if (id === 'help-apply-pass') void applyHelpPass();
-  else if (id === 'help-submit-reason') submitHelpReason();
-  else if (id.startsWith('help-evidence-')) chooseHelpEvidence(id.slice('help-evidence-'.length));
+  else if (id.startsWith('point-')) pointAt(id.slice('point-'.length));
   else if (id === 'move-player-4') chooseMovementPlayer(layout.players.find((player) => player.id === 'player-4'));
   else if (id.startsWith('move-slot-')) placeMovementTarget(MOVEMENT_TARGETS.find((target) => `move-slot-${target.id}` === id));
   else if (id === 'next-level') startNextLevel();
@@ -2212,7 +2234,6 @@ function applyGaAction(action) {
   else if (id.startsWith('screen-') && id !== 'screen-cut') placeScreen(activeScreenSpots.find((spot) => `screen-${spot.id}` === id));
   else if (id === 'screen-cut') moveCutterAroundScreen();
   else if (id.startsWith('shot-')) chooseShotWindow(SHOT_WINDOWS.find((window) => `shot-${window.id}` === id));
-  else if (id.startsWith('reason-')) isMovementLevel() ? answerMovementReason(id === 'reason-safe' ? 'safe' : 'shortcut') : isOpenSpaceLevel() ? answerOpenSpaceRationale(id === 'reason-safe' ? 'safe' : 'shortcut') : activeLevelId === LEVEL_ID ? answerPassPlanReason(id === 'reason-safe' ? 'safe' : 'shortcut') : isReviewLevel() ? answerReviewReason(id === 'reason-safe' ? 'safe' : 'shortcut') : isScreenLevel() ? answerScreenReason(id === 'reason-sequence' ? 'sequence' : 'pressure') : isShotLevel() ? answerShotReason(id === 'reason-safe' ? 'safe' : 'shortcut') : answerTransferReason(id === 'reason-safe' ? 'safe' : 'shortcut');
   else if (id.startsWith('receiver-')) chooseReceiver(layout.players.find((player) => `receiver-${player.number}` === id));
   else if (id.startsWith('zone-')) chooseZone(layout.zones.find((zone) => `zone-${zone.id}` === id));
   else if (id === 'apply-plan') void runCourtAction();
@@ -2253,8 +2274,6 @@ window.__GA__ = {
     if (isMovementLevel()) return [];
     if (id === 'receiver-15' && isShotLevel()) return [passBlockers(layout.players.find((p) => p.role === 'holder'), layout.players.find((p) => p.id === 'player-5'), layout.defenders).length === 0 ? 'K5:follow' : 'K5:violate'];
     if (id === 'apply-plan' && isShotLevel()) return ['K5:follow'];
-    if (id === 'reason-safe' && isShotLevel()) return ['K5:follow'];
-    if (id === 'reason-shortcut' && isShotLevel()) return ['K5:violate'];
     if (id?.startsWith('receiver-')) {
       const player = layout.players.find((candidate) => `receiver-${candidate.number}` === id);
       return [player && passBlockers(layout.players.find((p) => p.role === 'holder'), player, layout.defenders).length === 0 ? 'K1:follow' : 'K1:violate'];
@@ -2269,8 +2288,6 @@ window.__GA__ = {
       const holder = layout.players.find((p) => p.role === 'holder');
       return [cell && !dribbleBlocker(cell, layout.defenders) && !dribbleSegmentBlocker(holder, cell, layout.defenders) && isAdjacentStep(holder, cell) ? 'K3:follow' : 'K3:violate'];
     }
-    if (id === 'reason-safe') return ['K3:explain'];
-    if (id === 'reason-shortcut') return ['K3:misconception'];
     return [];
   },
   structureWitness: () => ({ version: 1, fill: 'G06-10-02-L01', routes: [
@@ -2502,12 +2519,6 @@ function showComplete() {
 }
 
 $('start').addEventListener('click', startTraining);
-$('reason-check').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-reason]');
-  if (button) isMovementLevel() ? answerMovementReason(button.dataset.reason) : isOpenSpaceLevel() ? answerOpenSpaceRationale(button.dataset.reason) : activeLevelId === LEVEL_ID ? answerPassPlanReason(button.dataset.reason) : isReviewLevel() ? answerReviewReason(button.dataset.reason) : isScreenLevel()
-    ? answerScreenReason(button.dataset.reason === 'safe' ? 'sequence' : 'pressure')
-    : isShotLevel() ? answerShotReason(button.dataset.reason) : answerTransferReason(button.dataset.reason);
-});
 $('safety-actions').addEventListener('click', (event) => {
   const button = event.target.closest('[data-safety-action]');
   if (button) applySafetyAction(button.dataset.safetyAction);
@@ -2555,8 +2566,6 @@ for (const button of helpActions.querySelectorAll('[data-help-action]')) {
     else if (action === 'apply-pass') void applyHelpPass();
   });
 }
-$('help-submit-reason').addEventListener('click', submitHelpReason);
-$('help-reason-text').addEventListener('input', (event) => { $('help-submit-reason').disabled = event.currentTarget.value.trim().length < 12; });
 $('next-level').addEventListener('click', startNextLevel);
 $('next').addEventListener('click', () => {
   if (stage === 'execute' || stage === 'shot-apply' || stage === 'review-apply' || stage === 'move-apply') { runCourtAction(); return; }

@@ -291,7 +291,16 @@ const END_TEXT = Object.freeze({
   'L10:independent': ['Zamanlamayı yeni sahada da tutturdun.', 'Basketbolda öğrendiğin fikri hentbol sahasında kendin kullandın.', 'Sırada'],
 });
 const endText = (levelId, phase) => END_TEXT[`${levelId.slice(-3)}:${phase}`];
+// "Show me on the court": the defenders nearest to a pass line, route or spot. Ties within 15 units all count.
+function closestIds(defenders, path, slack = 15) {
+  const far = defenders.map((d) => ({ id: d.id, gap: path.length === 1
+    ? Math.hypot(d.x - path[0].x, d.y - path[0].y)
+    : Math.min(...path.slice(1).map((point, i) => distanceToSegment(d, path[i], point))) }));
+  const best = Math.min(...far.map((item) => item.gap));
+  return far.filter((item) => item.gap - best <= slack).map((item) => item.id);
+}
 const GAME_RULES = Object.freeze({
+  closestIds,
   STEPS, nextStep, END_TEXT, endText,
   PASS_BLOCK_RADIUS, PRESSURE_RADIUS, DRIBBLE_TARGET, DRIBBLE_START, DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE,
   SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, isLegalScreen,

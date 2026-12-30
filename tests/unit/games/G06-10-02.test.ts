@@ -290,3 +290,23 @@ describe('Basketbol Koçu path', () => {
     expect(game).not.toContain('mappingStatus:');
   });
 });
+
+describe('Basketbol Koçu reasons are shown on the court', () => {
+  const R = (globalThis as any).GAME_RULES;
+  const html = readFileSync(join(DIR, 'game/index.html'), 'utf8');
+  const game = readFileSync(join(DIR, 'game/game.js'), 'utf8');
+  it('has no two-option reason buttons and no free text box', () => {
+    expect(html).not.toContain('data-reason=');
+    expect(html).not.toContain('<textarea');
+    expect(game).not.toContain('value.trim().length');
+  });
+  it('accepts only the rival nearest to the line or spot, ties included', () => {
+    const rivals = [{ id: 'a', x: 100, y: 40 }, { id: 'b', x: 100, y: 200 }, { id: 'c', x: 160, y: 52 }];
+    expect(R.closestIds(rivals, [{ x: 0, y: 0 }, { x: 200, y: 0 }])).toEqual(['a', 'c']);
+    expect(R.closestIds(rivals, [{ x: 100, y: 210 }])).toEqual(['b']);
+  });
+  it('credits a clean L10 run', () => {
+    expect(game).not.toContain('tasksTotal: 1, tasksCorrect: 0, tasksIndependentCorrect: 0');
+    expect(game).toContain("emitAttempt('link-help-evidence'");
+  });
+});
