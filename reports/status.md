@@ -193,6 +193,12 @@
 # Geliştirme checkpoint — 2026-12-28
 Onaylı 10 oyun hedefi açık; yalnızca `G06-04-01 My Daily Adventure` üzerinde sırayla çalışılıyor. Son checkpoint'te L001–L008 uygulanmış, 0 seviye kabul edilmiş. L008, ENG.6.1.L3.d–e için rehberli sınıf yardımcısı çıkarımıdır: öğrenci okuma rutininin bittiği, kitapların masada olduğu ve rafta boş yer bulunduğu ipuçlarını birleştirip kitapları rafa kaldırmayı seçer; sahne durumu buna göre değişir. 180 aday planın 46/46 resmi çıktı ve 166/166 süreç bileşeni yapısal olarak kapsanıyor; bunlar uzman incelemesi bekleyen plan kayıtlarıdır. Bağlayıcı `games/grade-06/G06-04-01/design/visual-consistency-contract.json` oyundaki tüm görsel varlıkları kapsar: sahne, karakter, nesne, doku, öğrenme kartı/şeması, ikon, düğme, HUD, geri bildirim, önizleme ve küçük resimler. Planın bütün 180 satırı bu kontrata bağlıdır; görsel kabul her uygulanmış level için ayrıca kanıtlanmalıdır. L008 açılış/aktif kareleri yerel olarak gözle incelendi ve Cozy Room sıcak palet, dokulu ahşap/kâğıt ve yumuşak ışık diliyle tutarlı görünüyor; bu, kalan level görsellerinin kabul edildiği anlamına gelmez. 20 MEB sorusunun kullanım hakkı (0/20), fiziksel SM-X810, öğretmen/öğrenci incelemesi ve G0–G7 kapıları açık. Son branch: `my-daily-adventure`.
 
+## 2026-12-31 — Üç eski Codex oyunu ana dalda, incelendi
+- Dallar normal merge ile alındı (ortak dosyalar main'deki hâliyle kaldı). Rapor: `reports/reviews/2026-12-31-codex-uc-oyun-kod-incelemesi.md`.
+- Türkçe kazanım numarası ve Basketbol 11. bölüm kararları raporda. Görev Planlayıcısı yapımda; diğer ikisi ilk boşalan ajanlara verilecek (sahip kararı).
+- Bilinen kırık testler: G06-03-08 (`games.test.ts`, 4) ve G06-04-01 (kendi birim testi, 1).
+- Devre Mühendisi: 20 farklı görev ve kalan bölümlerin planı hazır (64ab631); bağımsız inceleme bekliyor.
+
 ## 2026-12-28 — devam checkpoint'i ve geliştirici sahipliği kuralı
 - Önceki checkpoint'teki yerel doğrulamalar: 141 birim testi ve typecheck PASS; Academy bridge L008 rehberli akışı 3/3, bağımsız=0; Chromium dokunmatik akışının L001–L008 testi daha önce PASS. Bu turda aynı uzun akışı tekrar başlatma denemesi sonuç vermeden bekledi ve durduruldu; yeni PASS olarak raporlanmıyor.
 - Kullanıcı tüm oyundaki görsellerin aynı görsel özelliklere sahip olmasını netleştirdi. Bu kapsam mevcut bağlayıcı kontratta zaten sahne, karakter, prop, doku, kart/şema, ikon, düğme, HUD, efekt, önizleme ve küçük resim olarak tanımlı. Her yeni/uyarlanmış görsel aynı Cozy Room diline uymalı; yalnızca arka planı ortaklaştırmak yeterli değil.
