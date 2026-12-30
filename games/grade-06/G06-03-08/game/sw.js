@@ -14,7 +14,7 @@ const CACHE = `hivebound-${VERSION}`
 const APP_BASE = "/games/G06-03-08/game/"
 // Filled into the production copy by scripts/inject-sw-assets.mjs after Nuxt emits its hashed
 // chunks. The source copy stays valid for local development and is never registered there.
-const BUILD_ASSETS = ["/games/G06-03-08/game/_nuxt/BDNMzG2s.js","/games/G06-03-08/game/_nuxt/BEmBYfGI.js","/games/G06-03-08/game/_nuxt/BgVe0fVs.js","/games/G06-03-08/game/_nuxt/BqQ7oGln.js","/games/G06-03-08/game/_nuxt/D8orAS2y.js","/games/G06-03-08/game/_nuxt/D9KVXLoE.js","/games/G06-03-08/game/_nuxt/aV9liUHx.js","/games/G06-03-08/game/_nuxt/builds/latest.json","/games/G06-03-08/game/_nuxt/builds/meta/d6eb94a1-fcca-4876-aab3-2d520bd16322.json","/games/G06-03-08/game/_nuxt/entry.xvR0LMqm.css","/games/G06-03-08/game/_nuxt/error-404.Bb87HomL.css","/games/G06-03-08/game/_nuxt/error-500.Bwd7zAaE.css","/games/G06-03-08/game/_nuxt/pages.BtY0L9JP.css"]
+const BUILD_ASSETS = ["/games/G06-03-08/game/_nuxt/B12SaFEB.js","/games/G06-03-08/game/_nuxt/BDNMzG2s.js","/games/G06-03-08/game/_nuxt/CizjWpx5.js","/games/G06-03-08/game/_nuxt/D0R-8BA2.js","/games/G06-03-08/game/_nuxt/D1PZSU6r.js","/games/G06-03-08/game/_nuxt/DsbcQ5uf.js","/games/G06-03-08/game/_nuxt/builds/latest.json","/games/G06-03-08/game/_nuxt/builds/meta/d26375a0-14f5-4631-975f-548b17d9309d.json","/games/G06-03-08/game/_nuxt/entry.xvR0LMqm.css","/games/G06-03-08/game/_nuxt/error-404.Bb87HomL.css","/games/G06-03-08/game/_nuxt/error-500.Bwd7zAaE.css","/games/G06-03-08/game/_nuxt/jT2CaGPv.js","/games/G06-03-08/game/_nuxt/pages.CXDRr2oR.css"]
 const SHELL = [
   APP_BASE,
   `${APP_BASE}manifest.webmanifest`,

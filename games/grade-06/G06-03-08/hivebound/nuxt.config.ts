@@ -37,7 +37,12 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: `${appBaseURL}icon.svg` },
         { rel: 'apple-touch-icon', href: `${appBaseURL}icons/apple-touch-icon.png` },
       ],
-      script: [{ src: `${appBaseURL}masal-bridge.js`, defer: true }],
+      // main.js and rules.js must run before the app's module scripts, so they are not deferred.
+      script: [
+        { src: `${appBaseURL}main.js` },
+        { src: `${appBaseURL}rules.js` },
+        { src: `${appBaseURL}masal-bridge.js`, defer: true },
+      ],
     },
   },
   // The game itself is client-only (WebGL). Marketing / Beedex pages can be SSR'd later.

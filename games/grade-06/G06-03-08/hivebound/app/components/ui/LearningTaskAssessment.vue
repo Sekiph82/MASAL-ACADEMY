@@ -5,16 +5,18 @@ import { useGame } from '~/stores/game'
 
 const queen = useQueen()
 const game = useGame()
-const available = computed(() => LEARNING_TASKS.filter(task => task.levelIndex <= queen.done || (queen.learningTaskGatePending && task.levelIndex === queen.done + 1)))
+const available = computed(() => LEARNING_TASKS.filter(task => window.GAME_RULES.isTaskOpen(task.levelIndex, queen.done, queen.learningTaskGatePending)))
 const answered = computed(() => available.value.filter(task => !!queen.learningTaskResults[task.id]).length)
 const heard = ref<Record<string, boolean>>({})
 const speechMessage = ref<Record<string, string>>({})
 
+/** No Turkish voice or no sound: the child is never locked, the text is shown instead. */
+function showText(task: LearningTask) {
+  speechMessage.value[task.id] = 'Bu cihazda Türkçe ses çalınamıyor. Metni buradan okuyabilirsin.'
+}
+
 async function speak(task: LearningTask) {
-  if (!import.meta.client || !('speechSynthesis' in window)) {
-    speechMessage.value[task.id] = 'Bu tarayıcıda sesli okuma kullanılamıyor; bu dinleme kontrolü ölçülmedi.'
-    return
-  }
+  if (!import.meta.client || !('speechSynthesis' in window)) return showText(task)
   let voices = window.speechSynthesis.getVoices()
   if (!voices.length) {
     await new Promise<void>((resolve) => {
@@ -24,17 +26,16 @@ async function speak(task: LearningTask) {
     })
     voices = window.speechSynthesis.getVoices()
   }
-  const turkishVoice = voices.find(voice => voice.lang.toLocaleLowerCase('tr') === 'tr-tr' || voice.lang.toLocaleLowerCase('tr').startsWith('tr-'))
-  if (!turkishVoice) {
-    speechMessage.value[task.id] = 'Cihazda Türkçe ses bulunamadı; bu dinleme kontrolü ölçülmedi.'
-    return
-  }
+  const turkishVoice = window.GAME_RULES.turkishVoice(voices)
+  if (!turkishVoice) return showText(task)
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(task.audioText ?? task.storyText)
   utterance.lang = 'tr-TR'
-  utterance.voice = turkishVoice
-  utterance.onstart = () => { heard.value[task.id] = true }
-  utterance.onerror = () => { speechMessage.value[task.id] = 'Sesli okuma başlatılamadı. Tekrar dene.' }
+  utterance.voice = turkishVoice as SpeechSynthesisVoice
+  // Some devices list a voice and then stay silent: show the text if nothing starts.
+  const silent = window.setTimeout(() => { if (!heard.value[task.id]) showText(task) }, 3000)
+  utterance.onstart = () => { window.clearTimeout(silent); heard.value[task.id] = true }
+  utterance.onerror = () => { window.clearTimeout(silent); showText(task) }
   window.speechSynthesis.speak(utterance)
 }
 
@@ -122,16 +123,19 @@ function writingReady(taskId: string) {
         </template>
         <template v-else-if="task.responseMode === 'choice-listening'">
           <button class="task-submit listen" type="button" @click="speak(task)">🔊 Görev metnini dinle / yeniden dinle</button>
-          <p v-if="speechMessage[task.id]" class="task-feedback" aria-live="polite">{{ speechMessage[task.id] }}</p>
+          <template v-if="speechMessage[task.id]">
+            <p class="task-feedback" aria-live="polite">{{ speechMessage[task.id] }}</p>
+            <blockquote>{{ task.audioText ?? task.storyText }}</blockquote>
+          </template>
           <p v-else-if="heard[task.id]" class="task-focus" aria-live="polite">Metin sesli okundu. Seçenekleri dinlediklerine göre işaretle; istersen tekrar dinle.</p>
-          <fieldset v-if="heard[task.id] || queen.learningTaskResults[task.id]">
+          <fieldset v-if="heard[task.id] || speechMessage[task.id] || queen.learningTaskResults[task.id]">
             <legend>{{ task.prompt }}</legend>
             <label v-for="option in task.choiceOptions" :key="option.id">
               <input type="radio" :name="`learn-${task.id}`" :value="option.id" :disabled="queen.learningTaskResults[task.id]?.correct" :checked="queen.learningTaskSelections[task.id] === option.id" @change="choose(task, option.id)">
               {{ option.text }}
             </label>
           </fieldset>
-          <button v-if="heard[task.id] || queen.learningTaskResults[task.id]" class="task-submit" type="button" :disabled="!queen.learningTaskSelections[task.id] || queen.learningTaskResults[task.id]?.correct" @click="checkChoice(task)">Yanıtı kontrol et</button>
+          <button v-if="heard[task.id] || speechMessage[task.id] || queen.learningTaskResults[task.id]" class="task-submit" type="button" :disabled="!queen.learningTaskSelections[task.id] || queen.learningTaskResults[task.id]?.correct" @click="checkChoice(task)">Yanıtı kontrol et</button>
           <p v-if="queen.learningTaskFeedback[task.id]" class="task-feedback" aria-live="polite">{{ queen.learningTaskFeedback[task.id] }}</p>
         </template>
         <template v-else>

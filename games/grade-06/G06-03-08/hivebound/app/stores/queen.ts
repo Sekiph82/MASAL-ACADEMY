@@ -1011,7 +1011,7 @@ export const useQueen = defineStore('queen', {
     submitLearningChoice(taskId: string) {
       const task = LEARNING_TASK_BY_ID.get(taskId)
       const selectedId = this.learningTaskSelections[taskId]
-      if (!task || task.levelIndex > this.done || !task.choiceOptions || !selectedId) return false
+      if (!task || !window.GAME_RULES.isTaskOpen(task.levelIndex, this.done, this.learningTaskGatePending) || !task.choiceOptions || !selectedId) return false
       const option = task.choiceOptions.find(item => item.id === selectedId)
       if (!option) return false
       const prior = this.learningTaskResults[taskId]
@@ -1033,7 +1033,7 @@ export const useQueen = defineStore('queen', {
     saveLearningWriting(taskId: string) {
       const task = LEARNING_TASK_BY_ID.get(taskId)
       const response = (this.learningTaskDrafts[taskId] ?? '').trim().slice(0, 500)
-      if (!task || task.outcomeId !== 'T.Y.6.16' || task.levelIndex > this.done || response.length < 15) return false
+      if (!task || task.outcomeId !== 'T.Y.6.16' || !window.GAME_RULES.isTaskOpen(task.levelIndex, this.done, this.learningTaskGatePending) || response.length < 15) return false
       this.learningTaskResults[taskId] = {
         attempts: (this.learningTaskResults[taskId]?.attempts ?? 0) + 1,
         firstCorrect: null,

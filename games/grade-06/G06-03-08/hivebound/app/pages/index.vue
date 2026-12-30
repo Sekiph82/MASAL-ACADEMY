@@ -9,6 +9,9 @@ import { useHive } from '~/stores/hive'
 import { useQueen } from '~/stores/queen'
 import { useSettings } from '~/stores/settings'
 
+// The Academy opens game/index.html; main.js rewrites it, this is the fallback route.
+definePageMeta({ alias: ['/index.html'] })
+
 const game = useGame()
 const hive = useHive()
 const colony = useColony()
