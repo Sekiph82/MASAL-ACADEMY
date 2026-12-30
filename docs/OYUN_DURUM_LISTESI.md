@@ -1,4 +1,4 @@
-# 150 oyunun güncel durumu — 2026-12-27
+# 150 oyunun güncel durumu — 2026-12-31
 
 **Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 75/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
 
@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 15 |
-| 🟠 Yapılıyor | 4 |
+| 🟢 Oynanıyor, geliştiriliyor | 19 |
+| 🟠 Yapılıyor | 0 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
 | ⚪ Başlanmadı | 67 |
@@ -40,7 +40,7 @@
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 68/100; bir önemli hata (sayaçlar) düzeltiliyor, son üç bölüm yeniden yapılacak. |
+| [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. 10 bölüm, 42 farklı görev, MEB yok. Son inceleme 74/100; 9. bölümde bir önemli hata var, düzeltiliyor. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -70,7 +70,7 @@
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 1. bölüm, 8 iş ve tekrarları; 76/100. MEB sorusu yok; 2-9. bölümler sırada. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 27 Aralık'ta ilk kez yayınlandı: 5 işlik Karanlık Şehir girişi, 8 iş ve 3 sınav işi; 77/100. Plan 180 görev; yeni bölümler yapılıyor. |
 | [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm. Son inceleme 71,5/100. |
-| Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
+| [Yeşil Dünya](https://era-academy.eraacademy.workers.dev/games/G06-02-23/game/) | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. Latent Legends uyarlaması, kart oyunu; ilk 4 bölüm. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
 ## Türkçe (20)
@@ -80,7 +80,7 @@
 | Kelime Dedektifi | Bağlamdan sözcük anlamı çıkarma | 📝 Görevleri yazıldı | 105 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | İki Anlamlı Dünya | Gerçek, mecaz ve örtük anlam | 📝 Görevleri yazıldı | 146 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | [Kelime Eşleştirme](https://era-academy.eraacademy.workers.dev/games/G06-03-03/game/) | Eş ve zıt anlamlı sözcükler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 21 salon, 240 görev ve 20 MEB sorusu. 80/100. |
-| Deyimler Ülkesi | Deyimleri bağlam içinde kullanma | 🟠 Yapılıyor | İlk oynanabilir bölümü var, 101 görevi yazıldı. Geliştiriliyor, henüz yayında değil. |
+| [Deyimler Ülkesi](https://era-academy.eraacademy.workers.dev/games/G06-03-04/game/) | Deyimleri bağlam içinde kullanma | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. İlk 5 bölüm oynanıyor; 101 görev yazıldı, hepsi oyunda değil. Son inceleme 71/100. |
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -163,7 +163,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | 🟠 Yapılıyor | PC Builder üstüne; 9 farklı görev, tekrar yok; son inceleme 71/100, önemli hata yok; düzeltmeleri ve ilk tekrarları yapılıyor. |
+| [Bilgisayar Toplama](https://era-academy.eraacademy.workers.dev/games/G06-07-01/game/) | Yenilikçi bilişim cihazları ve teknolojileri | 🟢 Oynanıyor, geliştiriliyor | 30 Aralık'ta ilk kez yayınlandı. 9 farklı görev, 10 tekrar; MEB yok. Son inceleme 76/100. |
 | Sistem Ustası | Geleceğin bilişim teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Dijital Arşiv | Tablolama, veri düzenleme ve analiz | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ağ Mühendisi | İnternet, ileri arama ve iletişim teknolojileri | 💡 Fikri seçildi | Örnek oyun seçildi: Cable Maze. Tasarımı ve yapımı başlamadı. |

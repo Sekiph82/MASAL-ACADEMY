@@ -211,3 +211,18 @@
 - Devre Mühendisi yeni üç bölüm d4461f0: inceleme 78/100 (Loş cadde 61); düzeltmeler sürüyor, yayınlanmadı.
 - Güneş Kasabası 74d7092 ilk kez yayınlandı (sürüm 3ab33f3c), 1. bölüm. İnceleme 76/100 (58eb220), önemli hata yok; sonraki dört küçük düzeltme yeniden puanlanmadı. Birim 30/30 (yayınlanan sürüm, ayrı kopyada), paket ile canlı eş (1422 dosya). Paketteki ve canlıdaki oyun baştan sona betikle oynandı, hata yok. MEB sorusu yok; tablet, öğrenci, öğretmen ve ses denemesi yapılmadı.
 - İncelemeler (ajan): Bilgisayar Toplama 76 (yayın öncesi küçük düzeltmeler sürüyor), Coğrafya 14. bölüm 74 (bir önemli hata, düzeltiliyor), Mini Oyun Stüdyosu yeni bölümlerle 72,5 (iki önemli hata, düzeltiliyor; canlıdaki sürüm değişmedi).
+
+## 2026-12-30 — Yayın: My Daily Adventure + Basketbol Koçu
+- Kullanıcının açık isteğiyle Cloudflare Worker'a dağıtıldı. `npm run build -w @masal/academy` PASS; `npx wrangler deploy --config apps/server/wrangler.jsonc` PASS; Worker version `47f93d39-8b2a-45fe-bba9-5468239e2c66` (100%). Dağıtım öncesi MEB içerik kopyalama yapan `scripts/deploy-cloudflare.mjs` çalıştırılmadı; `apps/academy/dist/meb` yoktu.
+- Ana `apps/academy/public/catalog.json` içine worktree manifestlerinden G06-04-01 ve G06-10-02 eklendi; yalnız iki oyunun statik paketleri mevcut public oyun dizinine kopyalandı. Öğrenci oyun sayfasında ikisi de listeleniyor; iki direkt oyun URL'si açıldı, konsolda hata yok.
+- Canlı sayfalar: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar ; MDA https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/index.html ; Basketbol Koçu https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/
+- Kapsam: tam site derlemesi mevcut ana çalışma kopyasından yapıldı; deploy çıktısında G06-07-01'e ait yerel değiştirilmiş statik dosyalar da vardı ve dağıtım paketine girdiler. Diğer dosyalar için önceki sürüme geri alma yapılmadı.
+- Kabul/QA: MDA L174 runtime değişikliği derlendi; bu oturumda odaklı Puppeteer gezinmesi zaman aşımına uğradı, dolayısıyla L174 oynanış testi kanıtı yok. Önceden başarılı L173 QA kanıtı kaldı. BK L10 adayı için önceki rapordaki testler mevcut, ancak oyun G6/G7 kabulü değil. Öğrenci/öğretmen incelemesi, Galaxy Tab S9+ gerçek cihazı ve G6/G7 kapıları açık; iki oyun da `in_development`, 10 oyun hedefi açık.
+- Çalışma ağacı kirliydi; kullanıcı/Claude değişiklikleri korunarak commit veya push yapılmadı.
+
+## 2026-12-31 — Üç oyun canlıya döndü, Codex oyunları korunuyor
+- Sahip isteğiyle Takım Menajeri (00cd66c, 74/100, 9. bölümde bir önemli hata düzeltiliyor), Yeşil Dünya (6f1d36a) ve Deyimler Ülkesi (b3a8d11) yeniden yayında; Devre Mühendisi ace9f06 (inceleme 75, son hata düzelince 78) ve Bilgisayar Toplama a164eee (76) da canlıda. Sürüm e11f7b5c.
+- Birim: 59/59, 11/11, 11/11, 47/47, 74/74 (yayın kopyalarında). Dört oyun pakette ve canlıda betikle sonuna kadar oynandı, sayfa hatası yok; canlı 1845 dosya paketle aynı. Codex'in My Daily Adventure ve Basketbol Koçu oyunları canlıdaki hâliyle korundu, açılıyor.
+- Sahip kararları: Codex'in on oyunu canlıdan düşürülmez, silinmez, değiştirilmez. 22 öğrencinin adı (soyadsız) oyunlarda gösterilebilir; ad listesi herkese açık depoya yazılmaz.
+- 28–30 Aralık'ta canlıda duran yeni bölümlerin kaydı Mini Oyun ve Elektrik'in eski sürümünde açılmayabilir (ölçüldü); bu ikisi öncelikle ileri alınacak.
+- Denenmedi: gerçek tablet, öğrenci, öğretmen, kulakla ses.

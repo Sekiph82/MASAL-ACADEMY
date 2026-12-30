@@ -3,14 +3,14 @@
 2. Öğreticilik P0: konu hiç bilinmese bile oyun kavramı açıklamalı, örnek göstermeli, rehberli ve bağımsız uygulama yaptırmalı. Öğrenme mekaniğin içinde olmalı; sıradan testin üstüne oyun dekoru koymak yeterli değildir. Yanlışın nedenini açıklamalı. Rastgele deneme ile ustalık verilmemeli.
 3. Resmi 2026-2027 6. sınıf müfredatını ders bazında doğrula. Eski programı karıştırma. Her çıktı kaynak, kod, sürüm ve oyun seviyesine bağlanmalı. 150 sayısını zorunlu hedef yapma.
 4. Her oyun sonrası izinli MEB değerlendirmesi; soru bazında kazanım analizi; eksik seviyeye yönlendirme; farklı sorularla tekrar ölçüm. Toplam puan tek başına yeterli değildir. Kaynak erişimi ve kullanım hakkı ayrı doğrulanır. Yetkisiz kopyalama, erişim engeli aşma yok. Özgün soruları MEB sorusu diye etiketleme.
-5. Çocuk güvenliği: kişisel veriyi repo, log ve harici AI servislerine gönderme; takma kimlik kullan. Reklam, açık sohbet, satın alma, zorlayıcı seri/ödül yok. Ebeveyn erişimi ayrı yetkilendirilir.
+5. Çocuk güvenliği: öğrenci listelerini, ad-soyadları, kimlikleri, e-postaları veya hesap eşleştirmelerini repoya, loglara, analitiğe ya da harici AI servislerine koyma. Sahip kararı 2026-12-30: uygulama yalnız sahibin kızının sınıfı içindir; 22 öğrencinin hepsinin adı (iki adı varsa ikisi) oyunlarda ve uygulamada gösterilebilir, ayrıca veli seçimi aranmaz; soyadı asla gösterilmez. Ad, oturum açmış öğrencinin profilinden/sunucudan gelir; depo herkese açık olduğu için ad listesi repoya, loglara, commit edilen görüntülere veya harici AI servislerine yazılmaz. Profil yoksa kurgu takma ad kullanılır. İsimden cinsiyet çıkarma; avatar görünümü açık kullanıcı/veli seçimine dayanır. Reklam, açık sohbet, satın alma, zorlayıcı seri/ödül yok. Ebeveyn erişimi ayrı yetkilendirilir.
 6. Mevcut abonelik dışında ücretli servis açma; ücretli API yok. GitHub Actions yok; yerel test. Cloudflare dağıtımı ve hesap işlemleri yetki gerektirir. Gizli anahtarları commit etme.
 7. tasks.md tek görev kaynağıdır. Durumlar todo, in_progress, done, blocked, owner approval. Bağımlılıkları kontrol et; bağımsız açık görevleri sürdür. Başarısız testleri düzelt; tekrar eden aynı engeli kaydet ve diğer göreve geç. Kota veya oturum kesintisinde checkpoint bırak. Sürekli arka plan çalışması vaat etme.
 8. done için gerçek kanıt: komut, sonuç, commit, ilgili çıktı ve test raporu. Test edilemeyen özellik done değildir. Eğitim doğruluğu ve kullanım hakkı kapıları atlanamaz. Pilot gerçek kullanıcı/öğretmen incelemesi ayrı kaydedilir.
 9. Mevcut kullanıcı değişikliklerini koru; destructive git işlemleri yapma. Küçük commitler; yetkili remote varsa push. Her oturumda reports/status.md güncelle. Onay bekleyen işi atlayıp bağımsız işleri sürdür.
 10. Oyunlar ortak SDK, erişilebilir dokunmatik kontrol, Türkçe arayüz, ses kapatma, süre baskısı olmadan öğrenme, offline kayıt ve kaynak manifesti içermeli. Üretim hızı uğruna pedagojiyi düşürme.
 
-Claude Code tüm oyunların tek geliştiricisidir. CLAUDE.md ile çelişki varsa daha sıkı kuralı uygula ve raporla.
+Claude 140 oyunun, Codex 10 oyunun geliştiricisidir. CLAUDE.md ile çelişki varsa daha sıkı kuralı uygula ve raporla.
 
 
 ## Bağlayıcı güncelleme v3
