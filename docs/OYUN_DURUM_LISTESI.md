@@ -7,10 +7,10 @@
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
 | 🟢 Oynanıyor, geliştiriliyor | 21 |
-| 🟠 Yapılıyor | 2 |
+| 🟠 Yapılıyor | 3 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 51 |
-| ⚪ Başlanmadı | 63 |
+| ⚪ Başlanmadı | 62 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -84,7 +84,7 @@
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Codex başladı (Hivebound uyarlaması), 31 Aralık’ta Claude’a geçti (gorev-planlayicisi dalı). Yayında değil; kodu inceleniyor. |
 | Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
