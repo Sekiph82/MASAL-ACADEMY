@@ -45,6 +45,8 @@ Bu 13 bölümde dokuz yeni iş ve ilk iş (“uygun yere kon”) vardır: **on f
 
 ## Yazılmamış bölümler (plan)
 
+Güncel ve ayrıntılı kalan level listesi: `KALAN_LEVELLER.md` (2026-12-31, L16–L23, 55 görev). Aşağıdaki özet eskidir.
+
 Kural: bu bölümlerin **hiçbirinde “kartı noktaya koy” yoktur**. Cevap Alaz’ın uçtuğu hat, indiği yer, verdiği karar ya da çektiği fotoğraftır.
 15–18 bilinen iki bölgede, 19–22 **yeni bir üçüncü arazide** (göl havzası, iki sıradağ, çöküntü ovası) oynanır.
 

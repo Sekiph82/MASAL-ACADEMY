@@ -42,7 +42,7 @@ Doğrulanamayan ifade değiştirildi: Marmaris (“dağlarla korunan koy” yeri
 | j.v7.real | Konya Ovası Türkiye’nin başlıca tahıl alanlarındandır. | https://cnnturk.com/ekonomi/konyanin-geri-donusu-turkiyenin-tahil-ambarindan-2-2-milyon-ton-rekolte-1831316 |
 | j.v8.real | Edirne’de Meriç Nehri boyundaki düzlüklerde çeltik yetiştirilir. | https://ci.turkpatent.gov.tr/Files/GeographicalSigns/493691a0-b4ca-4c26-9e16-ce2317a699e3.pdf |
 | j.c3.real | Karadeniz kıyıları Türkiye’nin en çok yağış alan yerlerindendir. | https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf (Black Sea kıyısı en çok yağışı alır; doğusunda yılda yaklaşık 2200 mm) |
-| j.c5.real | Toroslar kıyıya yakın uzanır; yağmur bulutları iç kesime zor geçer, suyun çoğu kıyıda kalır. | https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf (Toroslar kıyıya yakındır, yağmur bulutları iç kesime geçemez, suyunu kıyıya bırakır) |
+| j.c1.real | Toroslar kıyıya yakın uzanır; yağmur bulutları iç kesime zor geçer, suyun çoğu kıyıda kalır. | https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf (Toroslar kıyıya yakındır, yağmur bulutları iç kesime geçemez, suyunu kıyıya bırakır) |
 | j.c7.real | İç Anadolu’da yağış azdır. | https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf (iç Anadolu yaylasında yağış sınırlıdır) |
 | j.c4.real | Kıyı boyunca uzanan dağlar, kıyı ile iç kesim arasında belirgin iklim farkı yaratır. | https://www.mgm.gov.tr/FILES/genel/makale/31_climateofturkey.pdf (kıyıya koşut dağlar belirgin iklim farklarına yol açar) |
 | intro.14.text | Tek bir yağmur hava olayıdır; bir yerin yıllarca aldığı yağış iklimini anlatır. | Genel tanım; öğretmen onayı gerekir |
