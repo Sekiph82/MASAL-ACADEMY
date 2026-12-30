@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-20",
-  "date": "2026-12-27T05:50:02.350Z",
+  "date": "2026-12-30T21:51:01.756Z",
   "seed": 1,
-  "runtimeMs": 110967,
+  "runtimeMs": 268724,
   "declares3D": true,
   "viewports": [
     {
@@ -19,9 +19,12 @@
     }
   ],
   "solver": {
-    "steps": 37,
+    "steps": 228,
     "finished": "won",
-    "notes": []
+    "notes": [
+      "G06-02-20-L02: jumpTo yok/başarısız",
+      "G06-02-20-L03: jumpTo yok/başarısız"
+    ]
   },
   "summary": {
     "PASS": 6,
@@ -92,12 +95,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 17,
+        "groups": 107,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 17,
-        "longestRate": 0.118,
-        "shortestRate": 0.294,
+        "measured": 54,
+        "longestRate": 0.241,
+        "shortestRate": 0.13,
         "contentQa": null
       }
     },
@@ -108,8 +111,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 18,
-          "sm-x810-chrome-ui": 18
+          "sm-x810-landscape": 29,
+          "sm-x810-chrome-ui": 29
         }
       }
     },
