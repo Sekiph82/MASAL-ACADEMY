@@ -1,0 +1,50 @@
+# G06-03-08 — G6 latest-source independent review
+
+**Result: REVISE — 61/100.** This is a fresh source-based review of the current worktree, not a physical playtest. Repository G6 requires at least 75/100 and every category at least 3/5. The score fails the total threshold; teaching and academic transfer also score below 3. Nothing here marks G6 or G7 complete.
+
+## Scope and evidence boundary
+
+- Checkout: `C:\Users\sekip\.codex\worktrees\gorev-planlayicisi\MASAL-ACADEMY`, branch `gorev-planlayicisi`, at the source visible during this review. Git status showed `reports/status.md` modified, `tasks-codex.md` deleted, and `codex.tasks.md`, the game folder and review/evidence files untracked. I did not edit source or run tests.
+- Read `tools/skills/masal-fun-review/SKILL.md`, `docs/GAME_QUALITY.md`, `docs/ACADEMIC_TRANSFER.md`, `docs/TABLET_FIRST.md`, `docs/DEVICE_PROFILE.md`, `GAME_CONTRACT.md`, `START_CODEX_PROMPT.md`, `design/GDD.md`, `design/FUN_CHECKLIST.md`, `LEARNING_ASSESSMENT_MAP.md`, and the source cited below.
+- Existing image `reports/evidence/shots/G06-03-08/g6-current-source-start-2026-12-30.png` shows a visually complete game start and first route prompt, but predates the final learner-facing wording correction. No exact-latest-source Playwright evidence was found: `reports/evidence/G06-03-08.md` states that the final wording-only patch received a build/typecheck and bundle string scan, with **no browser runtime**. I did not open a browser or touch any listener. A local listener was present on 127.0.0.1:3006; no claim is made about what it served.
+- Therefore this review cannot claim tablet playthrough, live rendering of the latest learner copy, physical SM-X810 acceptance, human enjoyment, student learning, or teacher/curriculum-owner approval. The score is an independent assessment of inspected source, current docs, and clearly dated prior image evidence. Automatic checks and screenshots are not enjoyment or learning proof.
+
+## G6 rubric
+
+| Category | Weight | Score / 5 | Weighted points | Independent basis |
+|---|---:|---:|---:|---|
+| Teaching | 25% | 2 | 10 | Route guidance gives an explicit need, sufficiency comparison, and two playable strategies in `app/utils/requests.ts`; however, the larger Hivebound loop has no demonstrated full discover→worked model→guided→fading help→independent sequence for the claimed outcome. The Journal uses selected answers and does not have the learner freely generate a solution. Only the opening request has a candidate learning link; the remaining story requests are reported as not measured. |
+| Academic accuracy and transfer | 15% | 2 | 6 | The route and later capacity/visit comparisons can elicit a method choice and a reason choice. `LEARNING_ASSESSMENT_MAP.md` and learner-facing `JournalPanel.vue` correctly keep `T.O.6.26` candidate-only, disclose that Theme 6 content fit is unconfirmed, and deny mastery claims. Outcome alignment is consequently not established; transfer responses remain constrained choices and no approved independent examination/rubric is connected. |
+| Fun / game loop | 20% | 4 | 16 | Existing source and the dated start screenshot show a legible hex exploration world, route selection, movement, resource collection and hive return in a coherent bee fantasy. GDD describes a broader colony loop. This is a design/source score only: no current-source hands-on review or 11-year-old replay evidence exists. |
+| Meaningful interaction | 15% | 4 | 12 | The first request presents distinct near-source and distant high-yield routes whose visible game state can differ; the choice affects exploration and collection. Hive construction, colony jobs and navigation add non-quiz interaction. The candidate assessment controls sit in a post-task Journal rather than being integrated into ongoing subject learning, limiting the educational meaning of the broader loop. |
+| Art / animation | 10% | 4 | 8 | The existing screenshot shows a coherent, polished stylized 3D island, bee, flowers, minimap, progress and touch controls. README describes procedural models and rendering. No latest-source visual regression comparison or device performance measurement was available, so 5 is unsupported. |
+| Sound / UI / accessibility | 10% | 3 | 6 | Source documents Turkish UI, on-screen touch movement, settings, narration/announcer and audio controls; route and report use native labelled controls. Existing screenshots are desktop-sized and do not establish all target layouts, touch targets, screen reader behavior, reduced motion, or sound toggle on the exact source. Actual SM-X810 acceptance is absent. |
+| Technical fluency | 5% | 3 | 3 | The scoped package is a Nuxt/TresJS PWA with a service worker and local save; prior evidence records typecheck/build success for the latest copy patch. Exact-latest runtime and Playwright are absent, and no live Android performance, resume/offline recovery, or 60 FPS result is established here. |
+| **Total** | **100%** |  | **61/100** | **Below repository threshold (≥75) and below minimum-category rule (all ≥3).** |
+
+## Learning and assessment connection
+
+The latest learner wording is materially better aligned to what the code records: `requests.ts` asks the learner to mark game evidence and reasoning choices in Arı Günlüğü; `QueenTracker.vue` uses the same expectation; `JournalPanel.vue` separates delivered request progress from checks, differentiates first response and later correction, and warns against treating a choice as mastery. This is honest reporting, not a full instructional sequence. The route task is predominantly game-side resource collection followed by a candidate reflection; it does not yet establish that the learner can independently produce the method in a new assessment.
+
+Partial-run reporting is a positive source-level feature: Journal shows the current request and each goal’s `have/need`, leaves an incomplete request incomplete, and makes non-mapped story requests “not measured.” It also records first-answer versus later correction summaries without retaining response text. These are local game records, not Academy Attempt/outcome results.
+
+The Academy adapter gap is a hard contract limitation. `GAME_CONTRACT.md` requires `ga.json`, `masal.json`, canonical entry, `window.MasalBridge` events and an Academy catalog/manifest route. The Hivebound package inspected here is a standalone Nuxt/TresJS app and lacks those contract files/bridge/catalog connection, so the Academy evaluation cannot consume its events/outcomes. The assessment map says the shell can fall back to another catalog game for an unknown ID; a Hivebound result must not be presented in that page until the canonical adapter is implemented and verified.
+
+MEB boundary remains explicit: 0/20 real items with verified source/version, answer key, outcome mapping and reuse rights. This review found no MEB question content presented as official. Absence of copied items is not proof of reuse authorization; the rights gate remains open. The official Theme 6 context fit and game-to-outcome mapping likewise remain owner-review pending per the current map.
+
+## Other gates and uncertainty
+
+- **G0–G5:** Not marked passed by this review. Existing source/evidence includes a visually coherent game, multiple interactions and some UI/device work, but the exact latest source lacks its Playwright runtime evidence. Current `tasks-codex.md` deletion/alternate untracked ledger also weakens task-source traceability. Do not infer the contract’s unit, ga validation, E2E, tablet profile matrix, offline, or physical-device gates from screenshots/build output alone.
+- **Licensing / upstream reuse:** `hivebound/LICENSE` and `package.json` state MIT; README identifies the Hivebound upstream project and Nuxt/TresJS stack, and says models/audio are procedural. This supports a visible license notice and a documented source identity, but this review did not verify the exact upstream commit, full asset provenance, or that each upstream component is represented in the required Game-Anything reuse matrix. The game uses a different Nuxt/TresJS implementation path; required upstream reuse evidence is not established here.
+- **Android/device:** PWA assets, responsive/touch controls and earlier emulation artifacts are visible in repo. No current-source exact Playwright run, actual SM-X810 Android/browser version, physical touch/accessibility session, FPS/thermal/storage/recovery measurement, or 20-minute session is established by this review.
+- **Human review:** No student/teacher session or 12-year-old replay preference evidence is present in the reviewed current-source artifacts. Agent/source review is not student learning evidence.
+
+## Priority revisions
+
+1. Complete and independently validate a subject-specific teaching sequence: explicit concept, worked reasoning, learner-produced guided steps, fading help, and genuinely independent unseen transfer with a rubric and error-to-reteach mapping. This addresses teaching and academic transfer.
+2. Keep curriculum ownership unresolved until official 2026–2027 outcome and Theme 6 context fit are confirmed; leave current candidate label and no-mastery wording in place. Resolve the shared outcome-code/owner-review request before publishing a mapping.
+3. Implement or obtain the platform owner’s canonical Academy adapter, manifest/catalog entry and assessment flow. Ensure partial attempts remain not measured and the fallback cannot attribute another game’s outcomes to Hivebound.
+4. Produce a Playwright run against an exact latest-source build on the tablet viewport/touch profiles, including the final copy and partial-run/report path. Record command, source/build identity and artifacts; do not reuse an earlier screenshot as latest-source evidence.
+5. Complete upstream commit/component/license reuse mapping and current tablet accessibility/performance/offline acceptance; obtain real SM-X810 and voluntary student/teacher evidence separately.
+
+**Disposition: REVISE.** Do not mark G6, G7, game completion or release complete from this evidence.

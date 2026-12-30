@@ -1,0 +1,41 @@
+{
+  "id": "g06-03-08",
+  "title": "Görev Planlayıcısı",
+  "tagline": "Amaç-sonuç ilişkileri ve planlama",
+  "knowledgeGoal": "Var olan Hivebound görevleri sırasında metindeki sorunu ve amacı ilişkilendir; uygun planı seç ve yazılı çözümünü kısa yanıtla ifade et.",
+  "genre": "keşif ve koloni kurma",
+  "minutes": 20,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "version": "1.0.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "move"
+  },
+  "engine": "custom-nuxt-tresjs",
+  "domain": "6. sınıf Türkçe — amaç-sonuç ilişkileri ve planlama",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": true,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "customEngineNote": "Catalog packaging uses the MASAL v1 bridge. The upstream Game-Anything plain engine/API and ga validate acceptance have not been claimed for this Nuxt/TresJS game."
+}
