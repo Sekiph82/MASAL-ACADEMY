@@ -445,8 +445,11 @@ describe(`${ID} 2. bölüm: onarım`, () => {
       expect(['O1', 'O2', 'O3']).toContain(s.queue[s.ti].of);
     }
   });
-  it('rastgele neden seçen ilk denemede altıda bir civarında bilir', () => {
-    expect(R.FAULTS).toHaveLength(6);
+  it('neden ekranında altı nedenin hepsi sunulur', () => {
+    const s = fresh(3);
+    expect(R.levelJobs(1)[0].id).toBe('O1');
+    s.lv = 1; s.top = 1; s.queue = R.levelJobs(1).map((j: any) => ({ id: j.id, again: 0 })); s.ti = 0; s.step = 'diagnose'; s.fix = { tools: [], spot: null, dev: null, found: [] };
+    expect(legal(s).filter((a) => a.startsWith('cause-')).sort()).toEqual(R.FAULTS.map((f: string) => 'cause-' + f).sort());
   });
 });
 

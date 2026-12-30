@@ -270,7 +270,7 @@ export function create({ canvas, reduced, fast }) {
   function buildYard(job) {
     disposeYard();
     const name = job.yard;
-    const c = { name, job, windows: [], devices: [], person: null, rings: new Map(), lamps: [], pools: [], steam: null, cold: null, tub: null, fan: null, cat: null, night: [], roofShade: null, wavers: [], crowns: [], pads: [] };
+    const c = { name, job, windows: [], devices: [], person: null, rings: new Map(), lamps: [], pools: [], steam: null, cold: null, tub: null, fan: null, cat: null, night: [], roofShade: null, wavers: [], crowns: [], sheds: [], pads: [] };
     const still3 = new THREE.Group(); yardG.add(still3);
     const crowns = new Map();
     for (const o of job.occ) {
@@ -278,7 +278,7 @@ export function create({ canvas, reduced, fast }) {
       else if (o.art === 'hut') still3.add(W.hut({ x0: o.min[0], x1: o.max[0], z0: o.min[2], z1: o.max[2], wall: 2.4, windows: c.windows }));
       else if (o.art === 'tree') { const k = `${o.spot}:${o.side}`; if (!crowns.has(k)) crowns.set(k, []); crowns.get(k).push(o); }
       else if (o.art === 'solar') yardG.add(W.solarRoof(o));
-      else if (o.art === 'shed') still3.add(W.shed(o));
+      else if (o.art === 'shed') { const m = W.shed(o); m.userData.box = o; yardG.add(m); c.sheds.push(m); } // yeri örterse saydamlaşır
     }
     const house = job.occ.some((o) => o.art === 'house' || o.art === 'hut');
     for (const list of crowns.values()) {
@@ -352,7 +352,7 @@ export function create({ canvas, reduced, fast }) {
       still3.add(W.patch(8.4, 5.0, 5));
       if (name !== 'yayla') { still3.add(W.bench(-7.8, 4.6, 0.35)); const la = W.laundry(8.6, -2.2); yardG.add(la); c.laundry = la; still3.add(W.well(-8.8, -2.4)); }
       else still3.add(W.patch(-8.4, 5.0, 9));
-      yardG.add(W.sign('Batı', -8.6, 4.2), W.sign('Doğu', 8.6, 4.2));
+      yardG.add(W.sign('Batı', -7.9, 4.3), W.sign('Doğu', 7.9, 4.3));
       const R5 = W.rng(name.length * 13 + 3);
       for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; still3.add(W.bush(side * (2.2 + R5() * 7.5), 6.6 + R5() * 0.6 + (i % 3) * 0.55, 0.22 + R5() * 0.16, 700 + i, ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'][i % 4])); }
     }
@@ -548,8 +548,24 @@ export function create({ canvas, reduced, fast }) {
     const name = cur?.name;
     return { az: (name === 'meydan' || name === 'final' ? 4 : name === 'fikir' ? 11 : 0) * deg, el: (name === 'yayla' ? 27 : name === 'meydan' ? 15 : name === 'final' ? 20 : 25) * deg };
   }
+  const clearMats = new Map(); // ambarın saydam kopyaları
+  const clearMat = (m) => { if (!clearMats.has(m)) { const n = m.clone(); n.transparent = true; n.opacity = 0.3; n.depthWrite = false; clearMats.set(m, n); } return clearMats.get(m); };
+  // Noktadan kameraya giden doğru kutudan geçiyor mu?
+  function crosses(from, box) {
+    const d = camera.position.clone().sub(from).normalize();
+    let t0 = 0, t1 = 1e9;
+    for (const [i, k] of ['x', 'y', 'z'].entries()) {
+      const a = (box.min[i] - from[k]) / (d[k] || 1e-9), b = (box.max[i] - from[k]) / (d[k] || 1e-9);
+      t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+    }
+    return t0 <= t1;
+  }
   function clearView() {
-    if (!cur?.crowns.length) return;
+    if (!cur) return;
+    for (const g of cur.sheds) {
+      const hides = cur.pads.some((p) => [-0.9, 0, 0.9].some((dx) => [0.2, 0.9].some((h) => crosses(new THREE.Vector3(p[0] + dx, h, p[2]), g.userData.box))));
+      g.traverse((o) => { if (!o.isMesh) return; o.userData.solid ||= o.material; o.material = hides ? clearMat(o.userData.solid) : o.userData.solid; o.castShadow = !hides; });
+    }
     for (const m of cur.crowns) {
       const b = m.userData.ball;
       const hides = cur.pads.some((p) => [-0.9, 0, 0.9].some((dx) => [0.2, 0.9].some((h) => {

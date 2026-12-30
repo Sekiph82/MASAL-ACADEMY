@@ -317,6 +317,9 @@
         const layout = { [roofId]: roof, sol, sag, ...(j.when ? { when: j.when } : {}) };
         const here = layout[at];
         if (golge ? !SHADY.includes(here) : !SUNNY.includes(here)) continue;
+        // Arıza gölge değilse avlu sade kalır (ambar yok); gölge arızasında en çok bir ambar.
+        const wallCount = [sol, sag].reduce((a, x) => a + (x === 'arasi' ? 2 : x.startsWith('duvar') ? 1 : 0), 0);
+        if (wallCount > (golge ? 1 : 0)) continue;
         const q = { ...j, ...yardOf(j.yard, layout), when: j.when || null };
         if (runSystem(q, broken(q, at)).ok) continue;
         const places = golge ? q.spots.filter((x) => x.id !== at && !x.block) : [spotOf(q, at)];
@@ -502,6 +505,7 @@
   const GROUND = ['acik', 'acik:yol', 'sabah', 'ogleden', 'az', 'tam'];
   // Listenin başı eski düzenlerdir (kayıtlar düzenin sıra numarasını saklar); yeni dağıtım yalnız sonrakilerden (fresh) yapılır.
   const NEW_GROUND = ['arka', 'duvarD', 'duvarB', 'arasi'];
+  const walls = (profile) => (profile === 'arasi' ? 2 : profile.startsWith('duvar') ? 1 : 0);
   for (const id of Object.keys(ROOFS)) lazy(LAYOUTS, id, () => {
     const base = JOBS.find((j) => j.id === id), roofId = base.yard === 'yayla' ? 'dam' : 'cati', list = [];
     for (const fresh of [false, true]) {
@@ -511,6 +515,7 @@
         const layout = { [roofId]: roof, sol, sag, ...(when ? { when } : {}) };
         if ([roof, sol, sag].filter((x) => /:(yol|onarim)/.test(x)).length > 1) continue;
         if ([sol, sag].filter((x) => x === 'tam' || x === 'arasi').length > 1) continue;
+        if (fresh && walls(sol) + walls(sag) > 2) continue;
         const q = { ...base, ...yardOf(base.yard, layout), when };
         const sols = solutions(q);
         if (sols.length === 1) list.push(Object.assign(layout, { right: sols[0].spot, dir: sols[0].dir }, fresh ? { fresh: true } : {}));

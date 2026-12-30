@@ -313,7 +313,7 @@
  "le1.p": "Artık bozuk düzeni ölçerek onarabiliyorsun. Sırada bulutlu günleri planlamak var.",
  "le.go": "Sıradaki bölüm",
  "repair.badge": "Onarım",
- "ui.sheet": "Ölçüm fişi",
+ "ui.sheet": "Ölçüm fişi (onarımdan önce)",
  "ui.sheet.wait": "Önce güneşi yürüt, ne olduğunu gör.",
  "sheet.dev": "Takılı olan: {v}",
  "sheet.dir": "Yönü: {v}",

@@ -33,10 +33,18 @@ model (izle) → guided (banyo, gece okuması; ipucu açık) → independent (ç
 avluyla gelir; öğrenilene kadar sürer. İki yanlışlı turdan sonra bir tur birlikte kurulur (üç adımlık yol kartı), sonra
 yine tek başına. Oturum en çok 10 iş, sonra mola. Atlama yok.
 
+## L02 ve L03
+**Onarım ustası:** kurulu düzen çalışmıyor. Güneşi yürüt, ölçüm fişini oku (güneş süresi, topladığı pay, yön, akü), nedeni
+damgala, altı işlemden yalnız gerekeni yap. Yanlış neden ya da gereksiz işlem ustalık vermez; iş yeni avluyla yinelenir.
+**Bulutlu günler:** gün sabah, öğle, ikindi parçalarına bölünür; iş kartı bir parçaya konur. Üretim açık 4, az bulutlu 2,
+kapalı 1 birim; fazlası aküye dolar, dolu aküde boşa gider; akşam lambalar aküden yanar. Bir iş yalnız bugün hiç
+sığmıyorsa yarına kalır. Geçerli her plan kabul edilir (yargı hesaptan gelir).
+
 ## Tahmine karşı
 3 düzenek × 3 yer × akü (yaylada × 3 yön). Her düzende tek doğru kurulum var; doğru yer önce eşit olasılıkla çekilir,
 engeller ona göre dizilir. **Yer yanlışsa avlu kapanır**: neden açıklanır, ağaçlar ve güneşli yer yeniden dağıtılır;
-aynı avluda sıradaki yer denenemez. Yaylada panelin yönü her düzende sonucu değiştirir. Yeni doğru yer öncekinden
+aynı avluda sıradaki yer denenemez. Yaylada panelin yönü her düzende sonucu değiştirir. Doğru yer on seferde altı kez ağaçlıdır: arkadaki (kuzeydeki) ağaç gölge yapmaz;
+ağaçsız yer de ambarın gölgesinde kalabilir. "Ağaçsız yeri seç" kestirmesi tutmaz. Yeni doğru yer öncekinden
 bağımsız çekilir (öncekini dışlamak "aynı yere yine dokun" alışkanlığını ödüllendirirdi).
 
 ## Uzun döngü

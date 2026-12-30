@@ -427,11 +427,15 @@ export function dust(w, h) {
   return m;
 }
 // Yön tabelası (Doğu / Batı).
+const signMats = new Map(); // her avlu kurulumunda yeni doku açılmasın
 export function sign(text, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   cyl(g, '#8a5a36', 0.05, 0.06, 0.9, 0, 0.45, 0, 8);
-  const t = canvasTex(192, 80, (q) => { q.fillStyle = '#fffaf0'; q.fillRect(0, 0, 192, 80); q.strokeStyle = '#8a5a36'; q.lineWidth = 8; q.strokeRect(4, 4, 184, 72); q.fillStyle = '#23304a'; q.font = 'bold 44px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(text, 96, 42); });
-  const m = new THREE.MeshBasicMaterial({ map: t });
+  if (!signMats.has(text)) {
+    const t = canvasTex(192, 80, (q) => { q.fillStyle = '#fffaf0'; q.fillRect(0, 0, 192, 80); q.strokeStyle = '#8a5a36'; q.lineWidth = 8; q.strokeRect(4, 4, 184, 72); q.fillStyle = '#23304a'; q.font = 'bold 44px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(text, 96, 42); });
+    signMats.set(text, new THREE.MeshBasicMaterial({ map: t }));
+  }
+  const m = signMats.get(text);
   add(g, new THREE.PlaneGeometry(1.2, 0.5), m, 0, 1.08, 0.02, false);
   return g;
 }

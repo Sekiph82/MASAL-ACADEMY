@@ -21,6 +21,8 @@ MEB sorusu: **0** (bu dilimde yok). Özgün işler MEB sorusu diye etiketlenmez.
 - Gölge: güneşe giden ışın avludaki engellere (ağaç tacı küre, ev gövdesi ve üçgen çatı, kulübe, güneş gölgeliği) çarpıyorsa yer gölgededir. Yerdeki gölge resmi aynı işlevle (`rules.js` `shadeMap`) boyanır; ekran kartı gölgesi kapalıdır.
 - Panel/kolektör: 35° eğik yüzeye gelen güneş (yüzey dikmesi · güneş yönü) + küçük dağınık gök ışığı. Aynı işlev resmi (parlama, akü ışıkları),
   sayıları (su sıcaklığı, lamba saati) ve yargıyı üretir.
+- Onarım bölümü: tozlu yüzey güneşin %45’ini işe çevirir; eski akü lambayı en çok 2 saat yakar; kuzeye çevrilmiş yüzey aynı 35° eğimle hesaplanır.
+- Gün planı bölümü: birimler oyun sayısıdır (üretim 4 / 2 / 1, iş 2–6, lamba 4–6, akü 4–6); gerçek güç ölçüsü değildir.
 - Sadeleştirmeler (oyun sayıları, ölçüm değildir): su sıcaklığı 18–58 °C doğrusal; lamba saati payla doğru orantılı (9 × pay, en çok 6);
   depo ısı kaybı ve panel sıcaklığı yok; bulut tek çarpanla. Çanak ocak için yalnız 10.00–13.00 doğrudan güneş sayılır.
 
