@@ -54,16 +54,31 @@ try {
   };
   const tap = async (id) => { await page.locator(`[data-ga-action="${id}"]`).first().click({ timeout: 8000 }); };
   const good = () => page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
-  const seen = new Set();
+  const seen = new Set(), probed = new Set();
   const once = async (name, wait) => { if (!seen.has(name)) { seen.add(name); await shot(name, wait); } };
 
   await once('00-intro');
   let wrongT1 = false, wrongT3 = false, wrongT4 = false;
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 1200; i++) {
     const s = await S();
     if (s.done) break;
-    const task = ['T1', 'T2', 'T3', 'T4'][s.ti];
+    const task = `T${s.ti + 1}`;
     let id = await good();
+    if (s.step === 'gen') {
+      const k = `${task}-${s.si}`, q = s.sc.steps[s.si], n = String(s.ti + 1).padStart(2, '0');
+      if (!seen.has(`t${n}-${s.si}a`)) await once(`t${n}-${s.si}a`, 2200);
+      if (q.type === 'menu' && s.focus) await once(`t${n}-${s.si}b-secenek`, 1200);
+      if (q.type === 'pair' && s.held) await once(`t${n}-${s.si}b-elde`, 700);
+      if (q.type === 'clip' && s.moment === q.from) await once(`t${n}-${s.si}b-an`, 1800);
+      if (!probed.has(k)) {
+        const wrong = await page.evaluate(() => { const st = window.__GA__.state(), g = window.GAME_RULES.goodActions(st); const step = st.sc.steps[st.si]; return window.__GA__.legalActions().map((a) => a.id).find((a) => (/^opt-/.test(a) || (step.type !== 'menu' && step.type !== 'mark' && step.type !== 'clip' && /^pick-/.test(a) && (step.type !== 'pair' || st.held) && !step.sources?.includes(a.slice(5))) || (step.type === 'clip' && a === 'whistle' && st.moment === 0)) && !g.has(a)); });
+        if (wrong) { probed.add(k); await tap(wrong); await once(`t${n}-${s.si}c-yanlis`, 1000); continue; }
+      }
+      if (q.type === 'clip' && id === 'tick') { if (await page.locator('#play.on').count()) await page.locator('#play').click(); await tap('tick'); await page.waitForTimeout(150); continue; }
+      await tap(id);
+      await page.waitForTimeout(160);
+      continue;
+    }
     if (task === 'T1' && s.step === 'walk') await once('01-saha', 2500);
     if (task === 'T1' && s.step === 'judge') {
       await once('02-esya', 2200);
@@ -74,7 +89,7 @@ try {
       if (s.moment === 0) await once('05-top-basla', 1800);
       if (s.moment === s.sc.enter) await once('06-top-giriyor', 900);
     }
-    if (s.step === 'result') await once(`${task}-${s.ci}-sonuc`, 1800);
+    if (s.step === 'result') await once(s.ti < 4 ? `${task}-${s.ci}-sonuc` : `t${String(s.ti + 1).padStart(2, '0')}-z-sonuc`, 1800);
     if (s.step === 'spot') await once(`07-nokta-${s.ci}`, 2200);
     if (task === 'T3' && s.step === 'clip') {
       const clip = s.sc.clips[s.ci];
