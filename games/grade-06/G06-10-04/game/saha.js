@@ -65,7 +65,7 @@
   function kickoff(w, team) {
     for (const p of w.players) {
       const h = homeOf(w, p);
-      Object.assign(p, { x: h[0] * dir(p.team), z: h[1], vx: 0, vz: 0, fx: dir(p.team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0.6, burst: 0 });
+      Object.assign(p, { x: h[0] * dir(p.team), z: h[1], vx: 0, vz: 0, fx: dir(p.team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0.6, burst: 0, dv: null });
     }
     const taker = w.practice ? w.players[w.size - 1] : w.players[team * w.size + w.size - 1];
     taker.x = -0.7 * dir(team); taker.z = 0;
@@ -313,6 +313,9 @@
     else moveTo(p, (holder.x + own) / 2, holder.z / 2, RUN * skill.speed);
   }
 
+  // Kalecinin gövdesi direklerin arasında kalır; köşeye kolları uzanır.
+  const KEEP = GOAL - 0.3;
+  const hold = (p) => { if (p.keeper) p.z = clamp(p.z, -KEEP, KEEP); };
   function keeperAI(w, p) {
     const b = w.ball, skill = lv(w, p.team), own = -L * dir(p.team), line = own + dir(p.team) * 0.9;
     if (b.owner === p.id) {
@@ -327,13 +330,18 @@
     const coming = b.owner === null && b.vx * -dir(p.team) > 6 && Math.abs(b.x - own) < 17;
     if (coming && b.shot && b.shot.t > skill.keeperDelay) {
       const t = (line - b.x) / b.vx, z = b.z + b.vz * Math.max(0, t);
-      const dz = clamp(z, -GOAL - 0.4, GOAL + 0.4) - p.z;
+      const dz = clamp(z, -KEEP, KEEP) - p.z;
       const v = 5.4 * skill.reach;
       p.vz = clamp(dz / DT, -v, v); p.vx = 0;
-      if (Math.abs(dz) > 0.6) { p.act = 'dive'; p.t = 0.2; }
+      if (Math.abs(dz) > 0.6) {
+        p.act = 'dive'; p.t = 0.2;
+        // uzanışın resmi: hangi yana, alçak mı yüksek mi (topun çizgideki tahmini yüksekliği)
+        if (!p.dv || w.t - p.dv.at > 1.2) p.dv = { at: w.t, side: Math.sign(dz), high: b.y + b.vy * Math.max(0, t) - (G / 2) * t * t > 0.9 };
+      }
       return;
     }
-    if (b.owner === null && Math.abs(b.x - own) < 5 && Math.abs(b.z) < 5 && Math.hypot(b.vx, b.vz) < 5) { moveTo(p, b.x, b.z, 5); return; }
+    if (p.dv && w.t - p.dv.at < 0.95) { p.vx = 0; p.vz = 0; return; } // uzanıştan sonra yerden kalkar
+    if (b.owner === null && Math.abs(b.x - own) < 5 && Math.abs(b.z) < GOAL && Math.hypot(b.vx, b.vz) < 5) { moveTo(p, b.x, b.z, 5); return; }
     moveTo(p, line, clamp(b.z * 0.42, -GOAL + 0.6, GOAL - 0.6), 3.4 * skill.speed);
   }
 
@@ -458,6 +466,7 @@
       const gap = w.ball.owner === a.id || w.ball.owner === c.id ? 0.8 : 1.15;
       if (d < gap && d > 0.001) { const k = (gap - d) / 2 / d; a.x -= dx * k; a.z -= dz * k; c.x += dx * k; c.z += dz * k; }
     }
+    w.players.forEach(hold);
     // Kayarak müdahale: önce topa gelirse temiz, önce rakibe gelirse faul.
     for (const p of w.players) {
       if (p.act !== 'slide' || p.hit) continue;
@@ -563,6 +572,7 @@
         w.score[scorer]++; w.mode = 'gol'; w.modeT = 2.6; w.scorer = scorer;
         b.owner = null; b.shot = null; b.x = side * (L + 0.9); b.vx = 0; b.vz = 0; b.vy = 0;
         w.fx.push({ k: 'goal', x: b.x, z: b.z, team: scorer });
+        for (const k of w.players) if (k.keeper && k.team !== scorer) { k.act = 'beaten'; k.vx = 0; k.vz = 0; } // yerde, topa bakar
         return;
       }
       const defending = side > 0 ? 1 : 0;
@@ -607,6 +617,7 @@
         p.vx *= 0.85; p.vz *= 0.85;
         if (w.mode === 'gol' && p.team === w.scorer) { p.act = 'joy'; p.t = 0.3; }
         p.x += p.vx * DT; p.z += p.vz * DT;
+        hold(p);
       }
       if (w.drill) judge(w);
       else {

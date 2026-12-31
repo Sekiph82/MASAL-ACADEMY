@@ -1,5 +1,7 @@
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/font/display.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/font/display-latin-ext.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0100-02BA, U+0304, U+1E00-1E9F, U+20A0-20C0; }
+/* düz sıfır: asıl yazı tipinin eğik çizgili 0 yerine (aynı ailenin sade sıfırı, OFL) */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/font/zero.woff2") format("woff2"); font-weight: 600 800; font-display: block; unicode-range: U+0030; }
 :root { --navy: #101c38; --paper: #fbf3df; --ink: #17233f; --teal: #17948f; --brick: #e2582f; --gold: #ffc531; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--navy); color: var(--ink); font: 700 19px/1.25 "Atkinson Hyperlegible Next", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -139,3 +141,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 #toast { line-height: 1.25; } #toast.big { font-size: 58px; color: #e2582f; }
 @media (max-height: 620px) { #goal { font-size: 19px; } }
 #buttons { pointer-events: none; } #buttons > * { pointer-events: auto; }
+/* sahneye tek renk havası: üstte serin, altta sıcak, kenarlarda hafif koyuluk (düğme ve yazıların altında) */
+body::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 100% at 50% 45%, transparent 62%, rgba(20,30,60,.22)), linear-gradient(rgba(70,130,220,.07), transparent 45%, rgba(255,170,60,.08)); }
+/* gol sevinci: düğmeler çekilir, sevinen oyuncu görünür */
+#buttons, #stick { transition: opacity .2s; }
+body.cele #buttons, body.cele #stick { opacity: 0; }
+body.cele #buttons > *, body.cele #stick { pointer-events: none; }

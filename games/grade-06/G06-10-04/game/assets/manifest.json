@@ -113,9 +113,35 @@
     "tool": "Codex ImageGen (ChatGPT oturumu)",
     "license": "project-original",
     "at": "2026-12-31",
-    "sha256": "67042890af455e99efeafc5370d11b6410da3a4e4a5e0c657d268d1e4e1279ee",
-    "draft": "art/drafts/far_v2.png",
-    "draftSha256": "99cd9f5c538717c1f428d18d232e17fdb6ed3983677977120826ebd56906fb74"
+    "sha256": "86b68cf1384e4102063ebaf2ddc8da34c0fe076294ccdfed96d3fff0b8563509",
+    "draft": "art/drafts/far_low.png",
+    "draftSha256": "b92fc0a8870a42caf0aa5b8327519b9db9c693811d1baf5ec395b895200debbb"
+   }
+  },
+  {
+   "path": "img/gk_a.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-31",
+    "sha256": "55cc2f32f8b61a805d081cb61960ca26cd62d03593fe672100a3c69f0a5316ac",
+    "draft": "art/drafts/gk_a.png",
+    "draftSha256": "177ba4bd19580f717eaa1f6ce660975d4b3323002d1fa40ea51ac6d9c79f5f51"
+   }
+  },
+  {
+   "path": "img/gk_c.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-31",
+    "sha256": "40108b92666628d3f31861c116c75b4579f7177ff0c8db0dbe81341f21e92d6c",
+    "draft": "art/drafts/gk_c.png",
+    "draftSha256": "7f64091d9c3e2476b23ebe7c1e218154dd1a54c3be9a714152cb8071f769ee5c"
    }
   },
   {
@@ -465,6 +491,19 @@
     "license": "project-original",
     "at": "2026-12-31",
     "sha256": "a99b70ff76869384e101be8567052e87c467af3f0b55b84f4115413eb5cf1e3b"
+   }
+  },
+  {
+   "path": "font/zero.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "25a7998fc245a7537c437d85e6f8cb4389468042ffe2ffcf7a1cdaf94e94d50e"
    }
   }
  ]

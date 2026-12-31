@@ -62,9 +62,13 @@
       finish(w, false, code);
     },
     strike(w, goal, code, then) {
-      if (goal) { w.score[0]++; w.mode = 'gol'; w.scorer = 0; fx(w, 'goal', w.ball, { team: 0 }); THEN[then](w); return; }
+      if (goal) {
+        const gk = w.players.find((p) => p.keeper);
+        if (gk) { gk.act = 'beaten'; gk.dv = { at: w.t, side: w.ball.z > gk.z ? 1 : -1, high: false }; } // uzandı ama yetişemedi
+        w.score[0]++; w.mode = 'gol'; w.scorer = 0; fx(w, 'goal', w.ball, { team: 0 }); THEN[then](w); return;
+      }
       const k = w.players.find((p) => p.keeper);
-      if (k) { give(w, k); k.act = 'dive'; k.t = 0.4; fx(w, 'save', k); }
+      if (k) { give(w, k); k.act = 'dive'; k.t = 0.4; k.dv = { at: w.t, side: k.z > 0 ? 1 : -1, high: false }; fx(w, 'save', k); }
       finish(w, false, code);
     },
     deliver(w, id, x, z, then) { const q = w.players[id]; q.x = x; q.z = z; q.path = null; give(w, q); w.drill.sel = null; THEN[then](w); },

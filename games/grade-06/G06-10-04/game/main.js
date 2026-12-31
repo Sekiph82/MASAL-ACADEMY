@@ -16,7 +16,7 @@ import * as ERA from './era-graphics.js';
   const { L, W: PW, GOAL, BAR } = SAHA;
 
   // ------------------------------------------------------------------ yükleme ekranı ve resimler
-  const NAMES = ['kid_a', 'kid_b', 'kid_c', 'kid_d', 'act_a', 'act_b', 'act_c', 'act_d', 'sky', 'title', 'far', 'cafe', 'street_l', 'street_r', 'grass',
+  const NAMES = ['kid_a', 'kid_b', 'kid_c', 'kid_d', 'act_a', 'act_b', 'act_c', 'act_d', 'gk_a', 'gk_c', 'sky', 'title', 'far', 'cafe', 'street_l', 'street_r', 'grass',
     'tree-a', 'tree-b', 'tree-c', 'tree-d', 'cypress', 'willow', 'fig', 'pole', 'wall', 'fountain', 'tallgrass', 'fans', 'hedge', 'bench', 'rug', 'car', 'bags', 'branch'];
   const loading = $('loading'), bar = $('loadbar'), lmute = $('lmute');
   const muteLabel = () => { lmute.innerHTML = hudSvg(SES.muted ? 'soundOff' : 'soundOn'); lmute.setAttribute('aria-label', t(SES.muted ? 'ui.soundOff' : 'ui.soundOn')); lmute.setAttribute('aria-pressed', String(SES.muted)); };
@@ -38,12 +38,12 @@ import * as ERA from './era-graphics.js';
     const im = new Image(); im.src = `assets/img/${n}.webp`; await im.decode(); IMG[n] = im;
     loaded += 1; bar.style.width = `${Math.round((loaded / (NAMES.length + 1)) * 100)}%`; bar.parentElement.setAttribute('aria-valuenow', String(Math.round((loaded / NAMES.length) * 100)));
   }));
-  await document.fonts.load('800 30px "Atkinson Hyperlegible Next"', 'ŞİĞ').catch(() => {});
-  await document.fonts.load('24px "TM El"', 'ŞİĞ').catch(() => {});
+  await document.fonts.load('800 30px "Atkinson Hyperlegible Next"', 'ığşİŞĞ0').catch(() => {});
+  await document.fonts.load('24px "TM El"', 'ığşİŞĞ0').catch(() => {});
 
   const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
   const tex = {};
-  for (const n of NAMES) if (!/^(kid|act)_/.test(n)) tex[n] = D.texture(IMG[n], { repeat: n === 'grass' });
+  for (const n of NAMES) if (!/^(kid|act|gk)_/.test(n)) tex[n] = D.texture(IMG[n], { repeat: n === 'grass' });
   tex.lines = D.texture(canvas(1024, 1024, (c) => {
     const sx = 1024 / (2 * L + 2), sz = 1024 / (2 * PW + 2), X = (x) => (x + L + 1) * sx, Z = (z) => (z + PW + 1) * sz;
     c.strokeStyle = '#fff'; c.lineWidth = 0.14 * sx;
@@ -539,7 +539,10 @@ import * as ERA from './era-graphics.js';
     if (!w) { wasResult = wasMode = null; return; }
     for (const e of w.fx) {
       if (e.k === 'ring') rings.push({ x: e.x, z: e.z, at: now });
-      else if (e.k === 'kick') SES.play('kick');
+      else if (e.k === 'kick') {
+        SES.play('kick'); dust(e.x, e.z, 5);
+        if (w.ball.shot && !reduced && !FAST) { stopUntil = now + 60; impact = { x: e.x, z: e.z, at: now }; }
+      }
       else if (e.k === 'goal') { SES.play('goal'); SES.play('whistle'); toast(t('ui.goal'), true, 2200); }
       else if (e.k === 'foul') { SES.play('whistle'); toast(t('ui.foul'), false, 2200); }
       else if (e.k === 'mark') SES.play('ok');
@@ -562,15 +565,42 @@ import * as ERA from './era-graphics.js';
   }
 
   // ------------------------------------------------------------------ çizim
+  // toz bulutları (üst tuval), kayma izi (zemin) ve sert şutta kısacık donma
+  let puffs = [], marksOnGrass = [], stopUntil = 0, impact = null;
+  function dust(x, z, n) { if (reduced) return; for (let i = 0; i < n && puffs.length < 60; i++) puffs.push({ x, z, vx: (Math.random() - 0.5) * 2.4, vy: 0.3 + Math.random() * 0.9, at: performance.now() }); }
+  function particles(w, now) {
+    for (const p of w.players) {
+      if (p.act === 'slide') { dust(p.x - p.fx * 0.4, p.z, 1); const q = marksOnGrass[marksOnGrass.length - 1]; if (!q || Math.hypot(q.x - p.x, q.z - p.z) > 0.35) marksOnGrass.push({ x: p.x, z: p.z, at: now }); }
+      else if (Math.hypot(p.vx, p.vz) > 6 && Math.random() < 0.3) dust(p.x - p.fx * 0.3, p.z, 1);
+    }
+    marksOnGrass = marksOnGrass.filter((q) => now - q.at < 6000).slice(-14);
+  }
+  function drawPuffs(now) {
+    puffs = puffs.filter((q) => now - q.at < 520);
+    for (const q of puffs) {
+      const k = (now - q.at) / 520, at = D.project(q.x + q.vx * k * 0.5, 0.08 + q.vy * k * 0.5, q.z);
+      g.fillStyle = `rgba(214,196,150,${0.5 * (1 - k)})`; g.beginPath(); g.arc(at.x, at.y, at.s * (0.07 + 0.14 * k), 0, 7); g.fill();
+    }
+    if (impact && now - impact.at < 130) {
+      const at = D.project(impact.x, 0.3, impact.z), k = (now - impact.at) / 130;
+      g.strokeStyle = `rgba(255,240,190,${1 - k})`; g.lineWidth = 5;
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + 0.4, r = at.s * (0.35 + k * 0.5); g.beginPath(); g.moveTo(at.x + Math.cos(a) * r, at.y + Math.sin(a) * r); g.lineTo(at.x + Math.cos(a) * r * 1.6, at.y + Math.sin(a) * r * 1.6); g.stroke(); }
+    }
+  }
   const hill = (n) => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
   function cover(tx, zoom, dx) {
     const s = Math.max(VW / tx.w, VH / tx.h) * zoom, w = tx.w * s, h = tx.h * s, x = (VW - w) / 2 + dx, y = (VH - h) * 0.45;
     D.quad(tx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { screen: true });
   }
   function screenQuad(tx, x, y, w, h, o = {}) { D.quad(tx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { screen: true, ...o }); }
-  const prop = (n, x, z, h, o) => D.stand(tex[n], x, z, (h * tex[n].w) / tex[n].h, h, o);
+  // rüzgâr: ağaç, ot ve çalıların tepesi hafifçe salınır (azaltılmış harekette durur)
+  const BREEZE = /^(tree|willow|cypress|fig|tallgrass|hedge)/;
+  let breezeT = 0;
+  const breeze = (x, h) => (reduced ? 0 : Math.sin(breezeT * 1.3 + x * 0.7) * 0.012 * h + Math.sin(breezeT * 3.1 + x) * 0.004 * h);
+  const prop = (n, x, z, h, o) => D.stand(tex[n], x, z, (h * tex[n].w) / tex[n].h, h, BREEZE.test(n) ? { ...o, sway: breeze(x, h) } : o);
   function scenery(time) {
     const L0 = LIGHTS[prefs.light];
+    breezeT = time;
     // gökyüzü ve ağır ağır yürüyen bulutlar
     const bottom = cam.yh + VH * 0.06, skyW = VW * 1.25, skyH = skyW / (tex.sky.w / tex.sky.h);
     screenQuad(tex.sky, -VW * 0.12 - cam.cx * 3, bottom - skyH, skyW, skyH, { lit: [1, 1, 1], tint: L0.sky });
@@ -646,21 +676,46 @@ import * as ERA from './era-graphics.js';
     if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip: a.face < 0 };
     if (p.act === 'pass') return act(11);
     if (p.act === 'receive') return act(8);
-    if (p.act === 'dive') return kid(15, { flip: p.vz >= 0, hop: 0.45 });
+    if (p.keeper) { const f = keeperFrame(p, w); if (f) return f; }
     if (v > 0.9) {
       if (Math.abs(p.vz) > Math.abs(p.vx) * 3) return kid((p.vz < 0 ? 8 : 10) + (Math.floor(a.phase / 2.5) % 2), { hop: Math.abs(Math.sin(a.phase * 0.63)) * 0.07 });
       return { sheet: 'act', n: Math.floor(a.phase) % 8, flip: p.vx < 0 };
     }
-    if (p.keeper) return kid(15, { flip: p.team === 1 });
+    if (p.keeper) return { sheet: 'gk', n: 0, flip: p.x > 0 };
     const toBall = w.ball.x - p.x;
     if (Math.abs(toBall) < 1.3 && w.ball.z < p.z - 1.5) return kid(12);
     if (Math.abs(toBall) < 1.3 && w.ball.z > p.z + 1.5) return kid(13);
     if (w.ball.owner !== p.id && Math.abs(toBall) > 0.5) a.face = toBall > 0 ? 1 : -1;
     return { sheet: 'kid', n: 4, flip: a.face < 0 };
   }
+  // gk sayfası: 0 hazır, 1 itiş, 2 alçak uzanış, 3 yüksek uzanış, 4 yere iniş, 5 yerde arkaya bakar, 6 kalkış, 7 ayakta arkaya bakar.
+  // Uzanış resimleri sağa bakar. Kale çizgisi ekranda derinlik yönünde uzanır: uzak direğe (z azalır) giden eller saha ortasına ve yukarı bakar.
+  function keeperFrame(p, w) {
+    const goal = p.x > 0 ? 1 : -1, d = p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
+    const flip = d ? (d.side < 0) === (goal > 0) : goal > 0;
+    if (age < 0.08) return { sheet: 'gk', n: 1, flip };
+    if (age < 0.5) {
+      const u = (age - 0.08) / 0.42, up = d.side < 0 ? (d.high ? 0.5 : 0.36) : d.high ? -0.12 : -0.18; // uzak direk yukarıda, yakın direk aşağıda
+      return { sheet: 'gk', n: d.high ? 3 : 2, flip, lying: true, rot: (flip ? -1 : 1) * up, hop: Math.sin(u * Math.PI) * (d.high ? 0.6 : 0.1) };
+    }
+    // gol yediyse yerde kalıp topa bakar; yediği sırada uzanmadıysa ayakta arkasına bakar
+    if (beaten) return d ? { sheet: 'gk', n: age < 0.75 ? 4 : 5, flip: age < 0.75 ? flip : goal > 0, lying: true } : { sheet: 'gk', n: 7, flip: goal > 0 };
+    if (age < 0.8) return { sheet: 'gk', n: 4, flip, lying: true };
+    if (age < 1.15) return { sheet: 'gk', n: 6, flip };
+    return null;
+  }
   const CELL = 2.34; // hücrenin dünyadaki boyu: ayakta çocuk ≈ 1.83 m
   const TUFTS = Array.from({ length: 190 }, (_, i) => ({ x: hill(i * 3 + 1) * 2 * (L + 4) - L - 4, z: hill(i * 7 + 2) * 2 * PW - PW + 0.5, s: 0.15 + hill(i + 11) * 0.18, k: i % 3, flip: i % 2 === 0 }));
+  /** Uzanan gövde hafifçe döndürülerek çizilir (eller yukarı ya da aşağı). */
+  function turned(tx, x, z, angle, o) {
+    const cy = o.y + 0.55, c = Math.cos(angle), s = Math.sin(angle), top = o.y + CELL * o.ay;
+    const at = (dx, y) => [x + dx * c - (y - cy) * s, cy + dx * s + (y - cy) * c, z];
+    D.quad(tx, [at(-CELL / 2, top), at(CELL / 2, top), at(CELL / 2, top - CELL), at(-CELL / 2, top - CELL)], o);
+  }
   function actors(w, dt, items, time) {
+    // uzaktan bakılan görevlerde çocuklar biraz büyütülür (tahta görevinde taş gibi daha da iri)
+    const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
+    const big = task ? Math.max(1, Math.min(task.board ? 1.6 : 1.5, cam.camZ / 17)) : 1;
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const col = f.n % 4, row = Math.floor(f.n / 4), e = 0.5 / 1024;
@@ -669,7 +724,14 @@ import * as ERA from './era-graphics.js';
       const dark = shadeAt(p.x, p.z, time);
       // kameraya çok yaklaşan oyuncu ekranı kapatmasın diye solar
       const alpha = Math.max(0, Math.min(1, (cam.camZ - p.z - 3.5) / 3));
-      items.push({ z: p.z, draw: () => D.stand(tx, p.x, p.z, CELL, CELL, { alpha, uv, flip: f.flip, ay: 246 / 256, y: f.hop || 0, tint: [0.08, 0.17, 0.22, dark * 0.42] }) });
+      // esneme ve ezilme: havalanırken uzar, yere inince kısa süre yassılır
+      const a = anim.get(p.id), hop = f.hop || 0;
+      if (hop > 0.12) a.air = true; else if (a.air) { a.air = false; a.land = w.t; dust(p.x, p.z, 7); }
+      const land = a.land !== undefined && w.t >= a.land ? Math.max(0, 1 - (w.t - a.land) / 0.18) : 0;
+      const squash = reduced || f.lying ? 0 : land * 0.12 - (hop > 0.12 ? 0.05 : 0);
+      const wide = CELL * big * (1 + squash), tall = CELL * big * (1 - squash);
+      const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
+      items.push({ z: p.z, draw: () => (f.rot ? turned(tx, p.x, p.z, f.rot, look) : D.stand(tx, p.x, p.z, wide, tall, look)) });
     }
     const b = w.ball;
     ballSpin += Math.hypot(b.vx, b.vz) * dt * 3 * (b.vx < 0 ? -1 : 1);
@@ -705,13 +767,17 @@ import * as ERA from './era-graphics.js';
     lastTask = task;
     // yeni bir durum açılınca kamera kayarak değil doğrudan yerine geçer (dokunma yerleri hemen ekranda olur)
     const fresh = w !== lastWorld; lastWorld = w;
-    cam.cx += (wantX - cam.cx) * (fresh ? 1 : Math.min(1, dt * ease));
-    cam.camZ += (wantZ - cam.camZ) * (fresh ? 1 : Math.min(1, dt * 2.4));
+    cam.cx += (wantX - cam.cx) * (fresh ? 1 : 1 - Math.exp(-ease * dt));
+    cam.camZ += (wantZ - cam.camZ) * (fresh ? 1 : 1 - Math.exp(-2.4 * dt));
     D.view.lit = LIGHTS[prefs.light].lit;
     D.begin(VW, VH, cam);
     scenery(time);
     // yerdeki gölgeler ve halkalar
-    for (const p of w.players) D.flat(tex.shadow, p.x + 0.12, p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
+    for (const q of marksOnGrass) D.flat(tex.shadow, q.x, q.z, 0.9, 0.32, { alpha: 0.7 * (1 - (now - q.at) / 6000) });
+    for (const p of w.players) {
+      const long = p.act === 'slide' || p.act === 'down' || (p.keeper && ((p.dv && w.t - p.dv.at < 0.8) || (p.act === 'beaten' && p.dv)));
+      D.flat(tex.shadow, p.x + (long ? 0 : 0.12), p.z, long ? 2 : 1.15, 0.6);
+    }
     D.flat(tex.shadow, b.x, b.z, 0.55 / (1 + b.y * 0.25), 0.34 / (1 + b.y * 0.25));
     if (w.ctl !== null && !task?.board) { const p = w.players[w.ctl]; D.flat(tex.ringGold, p.x, p.z, 1.5, 1.5); }
     if (task && !w.drill.result) {
@@ -727,14 +793,14 @@ import * as ERA from './era-graphics.js';
     rings = rings.filter((q) => now - q.at < 1100);
     for (const q of rings) { const k = (now - q.at) / 1100, s = 2.2 - k; D.flat(tex.ringGold, q.x, q.z, s, s, { alpha: 1 - k * k }); }
     const items = [];
-    for (const q of TUFTS) if (Math.abs(q.x - cam.cx) < half + 8) items.push({ z: q.z, draw: () => D.stand(tex.tuft[q.k], q.x, q.z, q.s * 1.6, q.s, { flip: q.flip }) });
+    for (const q of TUFTS) if (Math.abs(q.x - cam.cx) < half + 8) items.push({ z: q.z, draw: () => D.stand(tex.tuft[q.k], q.x, q.z, q.s * 1.6, q.s, { flip: q.flip, sway: breeze(q.x, q.s) }) });
     const Dr = w.drill;
     if (Dr?.id === 1) {
       if (Dr.stage === 'git') { const s = 2.6 + (reduced ? 0 : Math.sin(time * 4) * 0.18); D.flat(tex.ringWhite, Dr.mark.x, Dr.mark.z, s, s); }
       if (Dr.cone) { D.flat(tex.shadow, Dr.cone.x, Dr.cone.z, 0.9, 0.5); items.push({ z: Dr.cone.z, draw: () => D.stand(tex.cone, Dr.cone.x, Dr.cone.z, 0.64, 0.8) }); }
     }
     for (const o of Dr?.items || []) {
-      const at = itemAt(o), base = ITEM[o.kind], m = { ...base, w: base.w * 1.6, h: base.h * 1.6 }; // yukarıdan bakışta seçilebilsin
+      const at = itemAt(o), base = ITEM[o.kind], m = { ...base, w: base.w * 2.3, h: base.h * 2.3 }; // yukarıdan bakışta seçilebilsin
       if (m.flat) { if (!o.fixed) D.flat(tex[m.tex], at.x, at.z, m.w, m.h); else items.push({ z: at.z, draw: () => D.stand(tex.bags, at.x, at.z, 1.1, 0.7) }); }
       else items.push({ z: at.z, draw: () => D.stand(tex[m.tex], at.x, at.z, m.w, m.h) });
       if (o.kind === 'goal' && o.fixed) items.push({ z: at.z + 0.05, draw: () => D.stand(tex.sandbag, at.x, at.z + 0.05, 1.3, 0.5) });
@@ -745,6 +811,7 @@ import * as ERA from './era-graphics.js';
     items.sort((a, c) => a.z - c.z);
     for (const it of items) it.draw();
     foreground(time);
+    particles(w, now);
     marks(w, mate, now, dt);
   }
   /** İkinci yardım: doğru yer ya da oyuncu sahada gösterilir. */
@@ -826,6 +893,7 @@ import * as ERA from './era-graphics.js';
       g.lineWidth = a.s * 0.11 * (1 - k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(c.x, c.y); g.stroke();
     }
     if (w.ctl !== null) { const p = w.players[w.ctl], at = D.project(p.x, 2.0, p.z); triangle(at.x, at.y + (reduced ? 0 : Math.sin(now / 220) * 3), 12, '#ffd326'); }
+    drawPuffs(now);
     calls(w, mate, now);
     const Dr = w.drill;
     if (Dr?.id === 1 && Dr.stage === 'git' && !Dr.result) { const at = D.project(Dr.mark.x, 1.5, Dr.mark.z); triangle(at.x, at.y + (reduced ? 0 : Math.sin(now / 200) * 6), 17, '#fff'); }
@@ -892,7 +960,9 @@ import * as ERA from './era-graphics.js';
     const dt = Math.min(0.1, raw / 1000);
     clockT += dt;
     const S = K.S;
-    if (!FAST && !driven && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
+    document.body.classList.toggle('cele', !!S.w && S.w.mode === 'gol' && !S.w.drill?.result);
+    if (now < stopUntil) acc = 0; // vuruş anında saha bir an durur
+    else if (!FAST && !driven && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
       acc += dt * (slow && S.screen === 'drill' ? 0.55 : 1);
       let n = 0;
       while (acc >= SAHA.DT && n < 6) { R.tik(S, readInput()); for (const id of BUTTONS) pulse[id] = false; acc -= SAHA.DT; n += 1; effects(); }

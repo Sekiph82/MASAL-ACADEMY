@@ -108,7 +108,8 @@ void main(){
     function stand(tex, x, z, w, h, o = {}) {
       const ax = o.ax ?? 0.5, ay = o.ay ?? 1, y = o.y || 0;
       const l = x - w * (o.flip ? 1 - ax : ax), t = y + h * ay;
-      quad(tex, [[l, t, z], [l + w, t, z], [l + w, t - h, z], [l, t - h, z]], o);
+      const s = o.sway || 0; // rüzgâr: yalnız tepe köşeleri sallanır
+      quad(tex, [[l + s, t, z], [l + w + s, t, z], [l + w, t - h, z], [l, t - h, z]], o);
     }
     /** Yere yatık resim (gölge, halka, işaret). */
     function flat(tex, x, z, w, d, o = {}) {

@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-10-04/art/drafts",
+ "jobs": [
+  {
+   "name": "far_low.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, film, studio, character or brand. Style: premium hand-painted 2D animation-film look, lush painterly backgrounds, warm late-afternoon summer sun from upper right, deep saturated greens, warm orange roofs, clear blue sky, soft long shadows. Friendly, not babyish. No text, no letters, no numbers, no logos, no flags, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no ground, no gradient, no vignette. No magenta, pink or purple anywhere inside the subjects. Painted background element for a side-view game set in a Turkish hillside neighbourhood on a summer afternoon. A VERY LOW and VERY WIDE panorama strip of a distant hillside town, proportions about 6 to 1 (six times wider than tall), drawn as one horizontal band across the middle of the image from the left edge to the right edge: in the centre a narrow cobbled street climbs gently uphill away from the viewer between small receding houses with orange tile roofs, on both sides small distant houses, round treetops and dark cypresses on low rolling hills, one small minaret, soft atmospheric haze, lighter and bluer with distance. Uneven natural skyline, every building different, flat straight bottom edge. The band is only about one quarter of the image height; everything above and below the band is flat magenta.",
+   "references": [
+    "games/grade-06/G06-10-04/art/drafts/far_v2.png"
+   ]
+  }
+ ],
+ "max_jobs": 1
+}

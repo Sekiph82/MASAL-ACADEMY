@@ -104,8 +104,54 @@ for kid in 'abcd':
         atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
     save(atlas, f'act_{kid}.webp', f'act_{kid}.png', 90)
 
+# Alçak uzak katman: boyalı gökyüzü ve bulutu silinir, arkasından oyunun kendi gökyüzü görünür.
+if (D / 'far_low.png').exists():
+    a = np.array(Image.open(D / 'far_low.png').convert('RGB')).astype(int)
+    r, g_, b = a[..., 0], a[..., 1], a[..., 2]
+    art = ~((r > 200) & (g_ < 80) & (b > 200))
+    ys = np.where(art.mean(1) > 0.9)[0]
+    a = a[ys[0] + 1:ys[-1]]
+    r, g_, b = a[..., 0], a[..., 1], a[..., 2]
+    hh, ww = r.shape
+    blue = (b > 165) & (b > g_ + 4) & (b > r + 18)
+    pale = (r > 170) & (g_ > 180) & (b > 165) & (np.arange(hh)[:, None] < hh * 0.36)
+    pale[:, int(ww * 0.62):int(ww * 0.65)] = False  # minare beyazı gökyüzü sanılmasın
+    lab, _ = ndimage.label(blue | pale)
+    sky = np.isin(lab, np.unique(lab[0][lab[0] > 0]))
+    alpha = np.where(ndimage.binary_dilation(sky, iterations=1), 0, 255).astype(np.uint8)
+    out = Image.fromarray(np.dstack([a.astype(np.uint8), alpha]), 'RGBA')
+    save(out.resize((2048, round(2048 * hh / ww)), Image.LANCZOS), 'far.webp', 'far_low.png', 90)
+
+# Kaleci sayfaları: 4×2 → 1024×1024 atlasın üst iki sırası. Ölçek hazır duruştan; uçan pozlar hücrede ortalanır.
+for kid in 'ac':
+    if not (D / f'gk_{kid}.png').exists():
+        continue
+    # pozlar hücre sınırını aşabilir: ızgarayla değil, bağlı parçalarla kesilir (parça, ağırlık merkezinin hücresine yazılır)
+    whole = clean(keyed(Image.open(D / f'gk_{kid}.png')), 200)
+    H, W = whole.shape[:2]
+    lab, n = ndimage.label(ndimage.binary_dilation(whole[..., 3] > 40, iterations=3))
+    cells = {}
+    for i in range(1, n + 1):
+        ys, xs = np.where(lab == i)
+        c = min(3, int(xs.mean() * 4 / W)) + 4 * min(1, int(ys.mean() * 2 / H))
+        part = cells.setdefault(c, np.zeros_like(whole))
+        part[lab == i] = whole[lab == i]
+    assert sorted(cells) == list(range(8)), (kid, sorted(cells))
+    bx = bbox(cells[0])
+    s = 172 / (bx[3] - bx[1])  # diz bükük duruş, ayakta boydan (200) kısadır
+    atlas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    for i, a in cells.items():
+        x0, y0, x1, y1 = bbox(a)
+        part = Image.fromarray(a[y0:y1, x0:x1], 'RGBA')
+        k = min(s, 252 / part.width, 250 / part.height)
+        part = part.resize((max(1, round(part.width * k)), max(1, round(part.height * k))), Image.LANCZOS)
+        cell = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+        cell.paste(part, (128 - part.width // 2, max(1, 246 - part.height)))
+        atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
+    save(atlas, f'gk_{kid}.webp', f'gk_{kid}.png', 90)
+
 if (D / 'far_v2.png').exists():
-    for n, w in (('far', 2048), ('cafe', 1024)):
+    for n, w in (('far', 2048), ('cafe', 1024)) if not (D / 'far_low.png').exists() else (('cafe', 1024),):
         a = clean(keyed(Image.open(D / ('far_v2.png' if n == 'far' else f'{n}.png'))), 200)
         x0, y0, x1, y1 = bbox(a)
         part = a[y0:y1, x0:x1].copy()

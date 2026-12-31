@@ -266,3 +266,29 @@ describe('G06-10-04 kayıt', () => {
     }
   });
 });
+
+describe('G06-10-04 kaleci', () => {
+  it('200 benzetimli şutta kaleci hiçbir an direğin dışına çıkmaz', () => {
+    const S = SAHA;
+    let worst = 0, dives = 0, goals = 0;
+    for (let i = 0; i < 200; i++) {
+      const w = S.match(i + 1, ['kolay', 'orta', 'zor'][i % 3], 2 + (i % 3));
+      for (let k = 0; k < 90; k++) S.tick(w, {});
+      const side = i % 2 ? 1 : -1, me = w.players.find((p: any) => !p.keeper && p.team === (side > 0 ? 0 : 1));
+      const z = ((i % 9) - 4) * 0.72, from = side * (S.L - 8 - (i % 5));
+      Object.assign(w.ball, { owner: null, x: from, z: (i % 7) - 3, y: 0.1, vx: side * (14 + (i % 8)), last: me.id, lock: me.id, lockT: 1, to: null, shot: { t: 0 } });
+      w.ball.vz = ((z - w.ball.z) * w.ball.vx) / (side * S.L - from);
+      w.ball.vy = 1 + (i % 4) * 1.5;
+      w.mode = 'play';
+      for (let k = 0; k < 150; k++) {
+        S.tick(w, {});
+        for (const p of w.players) if (p.keeper) { worst = Math.max(worst, Math.abs(p.z)); if (p.dv) dives++; }
+        if (w.mode === 'gol') { goals++; const g = w.players.find((p: any) => p.keeper && p.team !== w.scorer); expect(g.act).toBe('beaten'); break; }
+      }
+    }
+    expect(worst).toBeLessThanOrEqual(S.GOAL);
+    expect(worst).toBeGreaterThan(S.GOAL - 1);
+    expect(dives).toBeGreaterThan(0);
+    expect(goals).toBeGreaterThan(10);
+  });
+});
