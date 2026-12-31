@@ -85,6 +85,15 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #album li { width: 148px; display: flex; flex-direction: column; align-items: center; font-size: 18px; line-height: 1.2; }
 #album img, #album .star { height: 54px; max-width: 110px; object-fit: contain; }
 #album .star { font-style: normal; font-size: 40px; line-height: 54px; color: #f2a23c; }
+/* Alçak ekran (1280×560): yirmi kartın hepsi kaydırmadan sığsın */
+@media (max-height: 640px) {
+  .sheet { max-width: 1180px; padding: 8px 14px; }
+  .sheet h2 { margin: 4px 0; font-size: 21px; }
+  #album { gap: 4px; margin: 4px 0; max-height: none; }
+  #album li { width: 124px; font-size: 18px; line-height: 1.1; }
+  #album img, #album .star { height: 30px; line-height: 30px; }
+  #album .star { font-size: 26px; }
+}
 /* Dar ekran (hedef değil; yine üst üste binmesin) */
 @media (max-width: 900px) {
   .brand { max-width: 45%; }

@@ -46,7 +46,9 @@ export function seeThrough(m) {
       float along = dot(vSee - cameraPosition, ray) / dot(ray, ray);
       if (along > 0.0 && along < 0.9) {
         float off = length(vSee - cameraPosition - ray * along);
-        float keep = smoothstep(1.0, 2.1, off);
+        // Çocuğun epey önündeki yüksek yapılar (çatı, ağaç tepesi) daha geniş bir alanda seyrelir.
+        float near = step(along, 0.78) * smoothstep(1.3, 2.2, vSee.y);
+        float keep = smoothstep(1.0 + 3.6 * near, 2.1 + 4.8 * near, off);
         if (fract(dot(floor(gl_FragCoord.xy), vec2(0.7548776662, 0.5698402910))) > keep + 0.14) discard;
       }
     }`)}`;

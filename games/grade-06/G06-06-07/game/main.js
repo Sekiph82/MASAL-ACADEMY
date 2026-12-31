@@ -414,6 +414,8 @@ function hud() {
   // Görev satırı: ne oluyor, sırada ne var.
   const active = S.stage === 'explore';
   $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : `${task.place} · ${task.title}`;
+  // Başlık üç satıra taşarsa altındaki konuşma kutusu da aşağı iner.
+  $('say').style.top = innerWidth > 900 ? `${Math.max(80, document.querySelector('.brand').getBoundingClientRect().bottom - $('app').getBoundingClientRect().top + 8)}px` : '';
   let text = '';
   if (active) {
     if (S.say?.from === 'hint') text = S.say.id;
@@ -465,7 +467,11 @@ const over = (on) => { $('end').hidden = !on; $('app').classList.toggle('over', 
 const relay = (events) => { for (const ev of events || []) bridge.emit(ev.type, ev.payload); };
 let saveTimer = null;
 function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
-const wishAt = {};
+// Yeni oyunda ya da geri yüklemede eski dilek saatleri silinir.
+let wishAt = {}, wishFor = null;
+// Dilekler yalnız gerçek dokunuştan sonra kendiliğinden gelir; araçla (API) oynatımda sıra bozulmaz.
+let touched = false;
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { touched = true; }, { capture: true });
 function onStep(action) {
   const S = K.S, id = action.id, rest = id.slice(id.indexOf('-') + 1);
   if (!['get', 'wish', 'plant', 'water', 'find', 'return', 'bug'].includes(action.type)) { lastAction = id; started = true; $('start').hidden = true; }
@@ -522,7 +528,7 @@ const doNear = () => { if (near) activate(near); };
 $('act').addEventListener('click', doNear);
 
 // ------------------------------------------------------------ döngü
-let snap = true, clock = 0, last = performance.now(), frames = [];
+let drawn = 0, snap = true, clock = 0, last = performance.now(), frames = [];
 const cam = new THREE.Vector3(), aim = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3();
 const marks = new Map();
 function drawMarkers() {
@@ -606,7 +612,8 @@ function frame(now) {
     if (dist(s.x, s.z) < 0.9 && K.S.pocket.shell < 6 && K.api.step('get-shell')) { s.back = clock + 25; s.m.visible = false; }
   }
   if (!inside && moving > 0 && S.stage !== 'done') for (const id of R.PEOPLE) { const q = nbrPos(id); if (S.wish[id] && dist(q.x, q.z) < 1.3 && !R.busy(S, id)) K.api.step(`give-${id}`); }
-  if (S.stage !== 'done') for (const id of R.PEOPLE) if (!S.wish[id] && !R.busy(S, id)) { wishAt[id] ??= clock + 14; if (clock > wishAt[id]) { delete wishAt[id]; K.api.step(`wish-${id}`); } }
+  if (S !== wishFor) { wishFor = S; wishAt = {}; }
+  if (touched && S.stage !== 'done') for (const id of R.PEOPLE) if (!S.wish[id] && !R.busy(S, id)) { wishAt[id] ??= clock + 14; if (clock > wishAt[id]) { delete wishAt[id]; K.api.step(`wish-${id}`); } }
   // İmece evi.
   stones.forEach((s, i) => { s.visible = i < S.stones && rise < 1.5; });
   if (rise >= 0) {
@@ -635,7 +642,8 @@ function frame(now) {
   if (snap) { camera.position.copy(cam); look.copy(aim); snap = false; } else { const k = 1 - Math.pow(0.002, dt); camera.position.lerp(cam, k); look.lerp(aim, k); }
   camera.lookAt(look);
   camera.updateMatrixWorld();
-  renderer.render(scene, camera);
+  // Yazılımla çizimde her üç kareden biri çizilir; dokunuşlar beklemede kalmaz.
+  if (!soft || (drawn++ % 3) === 0) renderer.render(scene, camera);
   drawMarkers();
   requestAnimationFrame(frame);
 }
