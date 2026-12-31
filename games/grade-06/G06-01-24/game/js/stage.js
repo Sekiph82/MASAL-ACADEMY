@@ -569,7 +569,7 @@ function roomStep(q, a, before, res) {
     if (q.kind === 'M') { H.vz = 11; H.vy = 7.5; H.air = true; H.stun = 0.6; shake(0.8); }
     if (q.kind === 'S' && o) { const p = q.spawn; st.hold = G.t + 2; G.noFallCost = true; unbox(q.boxes.find((b) => b.pad === o.i)); tw(0.6, (k) => { o.g.position.y = q.y - k * 3; }).then(() => { H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; G.snapSoft = 1; G.noFallCost = false; }); }
     else if (q.kind === 'V') { const d = q.door; if (d) { const x = d.position.x; tw(0.4, (k) => { d.position.x = x + Math.sin(k * 30) * 0.12 * (1 - k); }); } }
-    else if (q.kind === 'N') { const tall = C.value(R.stepOf(s), res.chosen) > R.stepOf(s).want; if (tall) q.dyn.slice(sp_built(s), -2).forEach((m, n) => { const x = m.position.x, y = m.position.y; tw(0.8, (k) => { m.rotation.z = -k * 1.5; m.position.x = x + k * (0.6 + n * 0.7); m.position.y = y + (q.y + 0.2 - y) * k * k; }); }); shake(tall ? 0.8 : 0.3); sfx(tall ? 'slam' : 'spit'); if (tall) pop3('DEVRİLDİ!', q.x, q.y + 5, q.target.z, { h: 0.9, color: '#ffb3c7' }); }
+    else if (q.kind === 'N') { const tall = C.value(R.stepOf(s), res.chosen) > R.stepOf(s).want; if (tall) q.dyn.slice(sp_built(s), -2).forEach((m, n) => { const x = m.position.x, y = m.position.y; tw(0.8, (k) => { m.rotation.z = -k * 1.5; m.position.x = x + k * (0.6 + n * 0.7); m.position.y = y + (q.y + 0.2 - y) * k * k; }); }); shake(tall ? 0.8 : 0.3); sfx(tall ? 'slam' : 'spit'); if (tall) pop3('DEVRİLDİ!', q.x, q.y + 3, q.target.z, { h: 0.9, color: '#ffb3c7' }); }
     else if (o) { pop3(q.kind === 'P' ? 'PTÜÜ!' : '✗', o.p.x, q.y + 2.6, o.p.z + 0.4, { h: 0.9, color: '#ffb3c7' }); parts.burst(o.p.x, o.p.y + 1, o.p.z, ['#8a93a8', '#c6d0e0'], 14, { up: 4 }); }
     wait(1.4).then(() => { if (!st) return; q.wait = false; q.key = null; sync(q); card(); }); return;
   }
@@ -676,11 +676,7 @@ function nearest(list, d) { let best = null, bd = d; for (const o of list) { if 
 function context(q) {
   if (!q || st.open !== q.t || st.cine || !q.built || K.S.done) return null;
   const s = K.S, sp = R.stepOf(s), legal = (id) => R.actions(s).some((a) => a.id === id), out = (id, text) => (legal(id) ? { id, text } : null);
-  if (q.wave) {
-    const m = q.mons.get(s.li); if (!R.independent(s) || !m) return null;
-    if (s.hold !== null) return Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 4 ? out('put', 'Ver') : null; // bırakmak: başındaki küpe dokun
-    const o = nearest(q.items, 1.5); return o ? out(`take-${o.i}`, 'Al') : null;
-  }
+  if (q.wave) return null; // küp ve canavar sahnede dokunulur; aynı işi yapan ikinci bir düğme yok
   if (q.g || q.soccer) return null;
   if (q.room) { if (q.wait || !VERB[q.kind]) return null; const o = nearest(q.items, 2.0); return o ? out(`pick-${o.i}`, VERB[q.kind]) : null; }
   if (sp.way === 'carry') {
@@ -878,7 +874,7 @@ export function endFree(go) {
 
 // ---------- kart: tek kısa cümle + ipucu ----------
 let lastAct = null;
-export function noteAct(id) { lastAct = id; }
+export function noteAct(id) { lastAct = id; if (st) st.note = null; }
 function sentence() {
   const s = K.S, sp = R.stepOf(s);
   if (s.say?.text) return { text: s.say.text, tone: s.say.tone };
@@ -1012,11 +1008,11 @@ function spotList(q) {
   }
   if (!q.wave) return out;
   const demo = st.demo && G.t < st.demo.until, m = q.mons.get(s.li);
-  if (!demo) for (const a of R.actions(s).filter((x) => x.type === 'meet')) { const o = q.mons.get(Number(a.id.slice(5))); if (o) add(a.id, up(o.p, 1.2), { w: 110, h: 110, aria: 'Bu canavarı seç' }); }
+  if (!demo) for (const a of R.actions(s).filter((x) => x.type === 'meet')) { const o = q.mons.get(Number(a.id.slice(5))); if (o) add(a.id, up(o.p, 1.7), { w: 110, h: 84, aria: 'Bu canavarı seç' }); }
   if (demo) return out;
   for (const o of q.items) if (!o.gone) add(`take-${o.i}`, up(o.p, 0.65), { w: 62, h: 74, aria: `${sp.items[o.i].label} küpünü al` });
+  // yanlış küpü aldıysa başka küpe dokunup değiştirir; ayrı bir bırak kutusu küplerin üstünü örtüyordu
   if (m && s.hold !== null) add('put', up(m.p, 1.5), { w: 130, h: 130, aria: 'Küpü canavara ver' });
-  if (s.hold !== null) add('drop', up(H.pos, 2.5), { w: 70, h: 70, aria: 'Elindeki küpü bırak' });
   return out;
 }
 let spotKey = '';
@@ -1053,6 +1049,8 @@ function goUpdate() {
   if (G.stick || Object.values(G.keys || {}).some(Boolean) || !G.canMove || G.t > g.until) { st.goTo = null; return; }
   const dx = g.x - H.pos.x, dz = g.z - H.pos.z, d = Math.hypot(dx, dz);
   if (d <= g.r) { st.goTo = null; G.move.x = G.move.z = 0; return; }
+  // bir şeye takıldıysa: önce zıpla, yine ilerlemiyorsa bırak (çocuk yeniden dokunur ya da kendisi yürür)
+  if (g.best == null || d < g.best - 0.15) { g.best = d; g.since = G.t; g.hopped = false; } else if (G.t - g.since > 0.45 && !g.hopped) { g.hopped = true; H.buf = 0.2; } else if (G.t - g.since > 1.3) { st.goTo = null; G.move.x = G.move.z = 0; return; }
   G.move.x = dx / d; G.move.z = dz / d;
 }
 /** Sahnedeki düğmeye basıldı: önce yanında olmak gerekir. */
@@ -1126,7 +1124,7 @@ function methodBoard() {
 
 // ---------- her karede ----------
 function tick(dt) {
-  if (!st) return; goUpdate(); heroUpdate(dt); for (const u of [...st.upd]) u(dt); shotsUpdate(dt); crittersUpdate(dt); gemsUpdate(dt); ambient(dt);
+  if (!st) return; goUpdate(); if (st.note && G.t >= st.note.until) { st.note = null; card(); } heroUpdate(dt); for (const u of [...st.upd]) u(dt); shotsUpdate(dt); crittersUpdate(dt); gemsUpdate(dt); ambient(dt);
   const q = cur_();
   if (q && !st.cine) {
     if (st.open !== q.t && !H.air && inStation(q)) openStation(q.t);
