@@ -239,7 +239,8 @@ function span(C) {
       let y = D().deckY(C, s) - 0.1, x = 0, gone = false;
       if (!ok && why === 'ray_dar') { x = Math.sin((s - mid) * 0.8) * bend(mid) * 1.5 * t; y += bend(mid) * 1.1 * t; }
       if (!ok && why === 'ray_genis') gone = Math.abs(s - B.b + 2) < 2.4 * t;
-      if (!ok && why === 'tel_koptu' && t > 0.6) { y -= Math.min(u, 1 - u) * 14 * (t - 0.6); gone = Math.abs(s - mid) < 4; }
+      // Aşırı gerilen tel kopmaz: karşı direkteki bağlantısı sökülür ve o uç aşağı düşer.
+      if (!ok && why === 'tel_koptu' && t > 0.6) y -= u * u * 16 * (t - 0.6);
       if (!ok && why === 'tel_sarkik') y -= Math.sin(u * Math.PI) * 5 * t;
       p.scale.setScalar(gone ? 0.001 : 1); p.rotation.set(-Math.atan(D().SLOPE), 0, 0);
       for (const l of tubes) { p.position.set(l.x + x, y, -s); p.updateMatrix(); l.im.setMatrixAt(i, p.matrix); }

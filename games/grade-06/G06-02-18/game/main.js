@@ -249,6 +249,28 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     camera.setViewOffset(W, H, offset, 0, W, H);
   }
 
+  /** Kolaylaştırılmış sürüşte yere çizilen güvenli yol: yardımcının aynı yamaçta izlediği iz. */
+  const guide = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.05, 1.5), new THREE.MeshBasicMaterial({ color: 0x66f0ff, toneMapped: false }), 180);
+  guide.frustumCulled = false; guide.visible = false; scene.add(guide);
+  const paths = {}, mark = new THREE.Object3D();
+  function guideLine(w, on) {
+    guide.visible = on;
+    if (!on) return;
+    let path = paths[w.c];
+    if (!path) {
+      path = paths[w.c] = [];
+      const g = SU.make(w.c, { ease: true, gap: 300 });
+      for (let i = 0; i < 9000 && !g.crash && !g.end; i++) { g.ash = g.s - 300; SU.tick(g, SU.pilot(g)); if (g.s >= path.length * 2.5) path.push(g.x); }
+    }
+    const C = D.COURSES[w.c], from = Math.max(0, Math.floor(w.s / 2.5));
+    for (let i = 0; i < guide.count; i++) {
+      const k = from + i, s = k * 2.5, x = path[k];
+      mark.scale.setScalar(x === undefined || D.holeAt(C, s) || i > 40 ? 0.001 : 1);
+      mark.position.set(x || 0, D.surface(C, x || 0, s) + 0.09, -s); mark.rotation.set(-Math.atan(D.SLOPE), 0, 0); mark.updateMatrix(); guide.setMatrixAt(i, mark.matrix);
+    }
+    guide.instanceMatrix.needsUpdate = true;
+  }
+
   // ------------------------------------------------------------------ kare
   let last = performance.now();
   function draw(now, dt) {
@@ -353,6 +375,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     } else { walk = null;
     }
     if (pins.length) { camera.updateMatrixWorld(); placePins(); }
+    guideLine(w, mode === 'ride' && !!w.ease && !doll.on);
     effects(w, pos, dt, time);
     bomb.update(mode === 'ride' || mode === 'free' ? w.bombs : [], (b) => { const x = D.centre(C, b.s) + b.x; return { x, y: D.surface(C, x, b.s), z: -b.s }; }, time);
     dust.step(dt); fire.step(dt); sparks.step(dt);
@@ -363,7 +386,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const near = clamp(1 - (gap - 4) / 42, 0, 1);
     cloud.update(time, front, D.centre(C, w.s), (x, s) => -0.36 * s, near, camera);
     cloud.mesh.visible = hold <= 0 && mode !== 'shelter' && mode !== 'passed' && mode !== 'done' && !(free && !w.c);
-    const side = (mode === 'ride' || mode === 'crash') && (C.sides || []).find((z) => w.s > z.s0 - 30 && w.s < z.s1);
+    const side = (mode === 'ride' || mode === 'crash') && !sealed(w, C) && (C.sides || []).find((z) => w.s > z.s0 - 30 && w.s < z.s1);
     sideCloud.mesh.visible = !!side;
     if (side) {
       const at = clamp(w.s + 16, side.s0 + 12, side.s1 - 8), e = D.sideEdge(C, at);
@@ -489,6 +512,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   const clearHeld = () => { for (const k in held) held[k] = false; delete held.once; dragX = null; drag = null; };
   addEventListener('blur', clearHeld);
 
+  /** Balon bacayı kapattıysa sığınaktan sonra yandan kül püskürmez (surus.js ile aynı koşul). */
+  const sealed = (w, C) => C.id === 'yan' && w.built && !w.fault && w.s > C.shelter;
+
   // ------------------------------------------------------------------ HUD
   const hud = $('hud'), warn = $('warn');
   let goalChip = null, scoreEl = null, ashEl = null, timeEl = null, warnText = '', toastUntil = 0;
@@ -518,7 +544,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (timeEl) timeEl.textContent = t('hud.time', { m: `${Math.floor(S.free / 60)}:${String(Math.floor(S.free % 60)).padStart(2, '0')}` });
       btn.hiz.style.setProperty('--heat', String(Math.min(100, w.heat * 100)));
       btn.hiz.classList.toggle('ready', w.heat >= 1);
-      const C = D.COURSES[w.c], side = D.sideEdge(C, w.s + 30);
+      const C = D.COURSES[w.c], side = sealed(w, C) ? null : D.sideEdge(C, w.s + 30);
       if (w.inAsh > 0) msg = t('hud.ashIn');
       else if (w.sideT > 0) msg = t(side?.dir < 0 ? 'hud.sideRight' : 'hud.sideLeft');
       else if ((C.low || []).some((at) => at > w.s && at - w.s < 32)) msg = t('hud.duck');
@@ -612,7 +638,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       for (let i = 0; i <= 2; i++) tag(`${i} cm`, rigAt((r) => r.END + dir * i * r.UNIT, -0.52), 0, 14, 'tick');
       tag(t(`${k}.sample`), rigAt(-0.6, 0.5), 0, -20, 'soft');
     } else if (observing) {
-      if (J.id === 'kavanoz') { tag(t('job.kavanoz.metal'), local('a'), 40, -26, 'soft'); tag(t('job.kavanoz.glass'), local('b'), 40, -26, 'soft'); }
+      if (J.id === 'kavanoz') { tag(t('job.kavanoz.metal'), local('a'), 0, -4, 'soft'); tag(t('job.kavanoz.glass'), local('b'), 0, 4, 'soft'); }
       if (J.id === 'halka') { tag(t('job.halka.left'), local('a'), 0, 0, 'soft'); tag(t('job.halka.right'), local('b'), 0, 0, 'soft'); }
       if (J.id === 'bidon') { tag(t('job.bidon.tube'), local('name'), 0, 0, 'soft'); for (let i = 0; i <= 2; i++) tag(`${180 + i * 2} L`, local('mark', 2 + i), 112, 0, 'tick'); }
       if (J.id === 'balon') tag(t('job.balon.sample'), local('name'), 0, 0, 'soft');
@@ -629,7 +655,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       });
     } else if (S.step === 'deney') {
       el('p', 'q', S.sample ? t(`${k}.obs${S.sample}`) : t(`${k}.test`), p).dataset.gaGoal = '';
-      button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
+      if (R.seen(S)) button(p, 'anladim', t('ui.seen'), 'big');
+      else button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
     } else if (S.step === 'sor') {
       el('p', 'q', t(`${k}.ask`), p).dataset.gaGoal = '';
       const list = el('div', 'choices', null, p);
@@ -708,7 +735,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       nudge('aralik-eksi', 'aralik-arti', at, 0, 70, { x: 132 }, ...off);
       grip(J, deckAt(B.hw + 0.3, 0.05, end), (x) => deckAt(B.hw + 0.3, 0.05, B.b - x * 0.3)(), -40);
     } else if (J.id === 'bidon') {
-      for (let i = 0; i <= 12; i += 3) tag(`${176 + 2 * i} L`, local('at', i), 112, 0, 'tick');
+      for (const i of [0, 3, 6, 12]) tag(`${176 + 2 * i} L`, local('at', i), 112, 0, 'tick');
+      tag(t('ui.safeLine'), local('at', 10), 130, 0, 'soft');
       tag(t('job.bidon.lid'), local('top'), 0, -6, 'soft');
       value(t('job.bidon.val', { n: shown }), local('at', v), -200, 0);
       nudge('aralik-eksi', 'aralik-arti', local('at', v), -200, 0, { y: -70 }, ...off);
@@ -729,6 +757,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   function harbourControls(S, J, c, local, nudge) {
     const i = S.place, v = window.ISLER.digits(S.gap, 32, 3)[i], [lo, hi] = J.limits[i];
     const shown = i === 0 ? v : i === 1 ? 176 + 2 * v : 70 + v;
+    if (i === 0) for (const n of [0, 4, 8, 12]) tag(`${n} cm`, local('ruler', n), 0, 16, 'tick');
+    if (i === 1) tag(t('ui.nightLine'), local('line'), 120, 0, 'soft');
+    if (i === 2) tag(t('ui.ring'), local('ring'), 0, -12, 'soft');
     tag(t(`job.liman.val${i}`, { n: shown }), local('value', i), 0, -10, 'gap').setAttribute('role', 'status');
     nudge(`uc-${i}-eksi`, `uc-${i}-arti`, local('value', i), 0, -10, { x: 128 }, v <= lo, v >= hi);
     if (!(S.tried >> i & 1)) pin(button(screenEl, 'dene', t(`job.liman.try${i}`), 'mark'), local('dene', i), 0, 0);
@@ -889,9 +920,11 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   // ------------------------------------------------------------------ olaylar ve kayıt
   function relay() { const ev = K.S.events || []; for (const e of ev) bridge.emit(e.type, e.payload); ev.length = 0; }
   let saved = '';
+  // Kabuk kaydı verene kadar (init) hiçbir şey kaydedilmez: boş açılış durumu gerçek ilerlemeyi silmesin.
+  let restored = false;
   function save(force) {
-    if (!bridge.embedded) return;
-    const S = K.S, sig = `${S.screen}|${S.round}|${S.q}|${S.done}|${S.step}`;
+    if (!bridge.embedded || !restored) return;
+    const S = K.S, sig = `${S.screen}|${S.round}|${S.q}|${S.done}|${S.step}|${Math.floor(S.free / 5)}`;
     if (!force && sig === saved) return;
     saved = sig; bridge.emit('save', { snapshot: K.api.snapshot() });
   }
@@ -905,7 +938,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   bridge.on('init', (p) => {
     if (p.muted !== undefined) SES.set(p.muted);
     nickname = String(p.profile?.nickname || '').slice(0, 24);
-    if (p.savedSnapshot && R.migrate(p.savedSnapshot)) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    const kept = R.migrate(p.savedSnapshot);
+    if (kept) K.api.restore(kept);
+    restored = true;
     if (p.startLevelId && R.LEVELS.some((l) => l.id === p.startLevelId) && K.S.screen === 'menu') { const snap = K.api.snapshot(); R.jumpTo(snap); K.api.restore(snap); relay(); }
     render();
   });

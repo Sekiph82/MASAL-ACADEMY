@@ -75,9 +75,10 @@
       errors: ['E_SIVI_YON', 'E_SIVI_TASTI', 'E_SIVI_EKSIK'],
       predict: 'uzar', observe: [10, 20],
       conds: [30, 50, 40, 60, 20].map((dT) => ({ dT })),
-      ...markJob(0, 0, 12, (c) => 12 - c.dT / 10, 'E_SIVI_EKSIK', 'E_SIVI_TASTI'),
+      // Kapalı bidon ağzına kadar doldurulmaz: ısındıktan sonra 196 L güvenlik çizgisi, üstü hava payı.
+      ...markJob(0, 0, 12, (c) => 10 - c.dT / 10, 'E_SIVI_EKSIK', 'E_SIVI_TASTI'),
       shown: (v) => 176 + 2 * v,
-      fault: (c, v) => (v > 12 - c.dT / 10 ? 'tasti' : 'yakit'),
+      fault: (c, v) => (v > 10 - c.dT / 10 ? 'tasti' : 'yakit'),
       ask: { n: 3, code: 'E_SIVI_YON' },
     },
     { // 6 — balon tıkaç: yaklaşık 90 cm'lik balon 10 °C'de yaklaşık 1 cm genişler (hava, sabit basınca yakın).
@@ -86,6 +87,11 @@
       predict: 'uzar', observe: [10, 20],
       conds: [{ delik: 90, dT: 30 }, { delik: 88, dT: 40 }, { delik: 92, dT: 20 }, { delik: 89, dT: 50 }, { delik: 91, dT: 60 }],
       ...markJob(80, 80, 96, (c) => c.delik - c.dT / 10, 'E_AZ_SIS', 'E_COK_SIS'),
+      // Yuvarlanmış "10 °C'de 1 cm" sonucu da, gaz yasasıyla (20 °C'den başlayan hava) hesaplanan tam değer de doğrudur.
+      judge(c, v) {
+        const simple = c.delik - c.dT / 10, exact = Math.round(c.delik / Math.cbrt((293 + c.dT) / 293));
+        return v === simple || v === exact ? null : v < Math.min(simple, exact) ? 'E_AZ_SIS' : 'E_COK_SIS';
+      },
       fault: () => 'baca',
       ask: { n: 3, code: 'E_GAZ_YON' },
     },
@@ -105,7 +111,8 @@
       type: 'uc', max: 32 ** 3 - 1,
       start: () => pack([0, 0, 20], 32),
       // v: [levha cm, yakıt basamağı (176 + 2v litre), balon çapı − 70 cm]
-      right: (c) => pack([c.t[0] / 10, 12 - c.t[1] / 10, 20 + c.t[2] / 10], 32),
+      // Gece her şey soğur: benzin de büzülür; soğuduktan sonra 186 L çizgisinde kalmalı.
+      right: (c) => pack([c.t[0] / 10, 5 + c.t[1] / 10, 20 + c.t[2] / 10], 32),
       ask: { n: 3, code: 'E_LIMAN_SIVI' },
       judge(c, v) {
         const d = digits(v, 32, 3), want = digits(this.right(c), 32, 3);

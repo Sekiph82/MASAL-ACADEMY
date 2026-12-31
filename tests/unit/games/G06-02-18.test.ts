@@ -17,7 +17,7 @@ const events = (H: any, type?: string) => H.S.events.splice(0).filter((e: any) =
 const until = (H: any, screen: string, max = 3000) => { for (let i = 0; i < max && H.S.screen !== screen; i++) H.api.step(R.bot(H.S)); expect(H.S.screen).toBe(screen); };
 const setGap = (H: any, cm: number) => { while (H.S.gap < cm) H.api.step('aralik-arti'); while (H.S.gap > cm) H.api.step('aralik-eksi'); };
 const atShelter = (no = 1, seed = 1) => { const H = fresh(seed); H.S.done = R.LEVELS.map((_: any, i: number) => i < no - 1); H.api.step(`level-${no}`); until(H, 'shelter'); events(H); return H; };
-const predict = (H: any) => { if (H.S.step === 'tahmin') H.api.step(`tahmin-${R.job(H.S).predict}`); while (H.S.step === 'deney') H.api.step('isit'); };
+const predict = (H: any) => { if (H.S.step === 'tahmin') H.api.step(`tahmin-${R.job(H.S).predict}`); while (H.S.step === 'deney') H.api.step(R.seen(H.S) ? 'anladim' : 'isit'); };
 /** Sığınakta doğru cevabı eylemlerle kurar (varsa "neden" sorusunu da yanıtlar). */
 const buildRight = (H: any) => { predict(H); for (let i = 0; i < 90 && H.S.screen === 'shelter'; i++) H.api.step(R.solve(H.S)); };
 const build = (H: any, cm: number) => { predict(H); setGap(H, cm); H.api.step('yola-cik'); };
@@ -38,10 +38,12 @@ const truth: Record<string, (c: any, v: number) => boolean> = {
   // Dıştakini ısıtmak (0) ya da içtekini soğutmak (3) gevşetir.
   kavanoz: (_c, v) => ISLER.digits(v, 5, 2).every((o: number) => o < 4 && loosens(o)),
   halka: (c, v) => ISLER.digits(v, 5, 2).every((o: number, i: number) => o < 4 && (c.want[i] ? room(o) > 0 : room(o) < 0)),
-  bidon: (c, v) => 176 + 2 * v + (2 * c.dT) / 10 === 200,
-  balon: (c, v) => v + c.dT / 10 === c.delik,
+  // Isındıktan sonra 196 L güvenlik çizgisinde; 200 L'lik kapalı bidonda üstte hava payı kalır.
+  bidon: (c, v) => 176 + 2 * v + (2 * c.dT) / 10 === 196,
+  // "10 °C'de 1 cm" yuvarlaması ya da gaz yasasıyla (20 °C'den başlayan havanın hacmi mutlak sıcaklıkla orantılı) tam sayı sonuç.
+  balon: (c, v) => v + c.dT / 10 === c.delik || v === Math.round(c.delik * (293 / (293 + c.dT)) ** (1 / 3)),
   kablo: (c, v) => v - (c.dT / 10) * c.kat === 0,
-  liman: (c, v) => { const [cover, fill, air] = ISLER.digits(v, 32, 3); return cover * 10 === c.t[0] && 176 + 2 * fill + (2 * c.t[1]) / 10 === 200 && 70 + air - c.t[2] / 10 === 90; },
+  liman: (c, v) => { const [cover, fill, air] = ISLER.digits(v, 32, 3); return cover * 10 === c.t[0] && 176 + 2 * fill - (2 * c.t[1]) / 10 === 186 && 70 + air - c.t[2] / 10 === 90 && 176 + 2 * fill <= 196; },
 };
 const values = (job: any): number[] => {
   if (job.type === 'mark') return Array.from({ length: job.max - job.min + 1 }, (_, i) => job.min + i);
@@ -121,7 +123,8 @@ describe('G06-02-18 sekiz seviye', () => {
     for (const job of ISLER.JOBS) for (const c of job.conds) {
       const right = values(job).filter((v) => job.judge(c, v) === null);
       // İki parçalı işlerde her parça için iki doğru yol vardır (ısıtmak ya da soğutmak); öbür işlerde tek cevap.
-      expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? 4 : 1]); expect(right).toContain(job.right(c));
+      // Balonda yuvarlanmış ve tam hesap ayrışırsa ikisi de kabul edilir (60 °C: 85 ve 86).
+      expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? 4 : job.id === 'balon' && c.dT === 60 ? 2 : 1]); expect(right).toContain(job.right(c));
       for (const v of values(job)) expect(truth[job.id](c, v)).toBe(job.judge(c, v) === null);
       for (const v of values(job)) { const code = job.judge(c, v); if (code) expect(job.errors).toContain(code); }
     }
@@ -129,7 +132,7 @@ describe('G06-02-18 sekiz seviye', () => {
   it('yanlış cevabın nedeni doğrudur: az olana dar, çok olana geniş kodu', () => {
     const job = (id: string) => ISLER.JOBS.find((j: any) => j.id === id);
     for (const [id, under, over] of [['kopru', 'E_ARALIK_DAR', 'E_ARALIK_GENIS'], ['bidon', 'E_SIVI_EKSIK', 'E_SIVI_TASTI'], ['balon', 'E_AZ_SIS', 'E_COK_SIS'], ['kablo', 'E_TEL_GERGIN', 'E_TEL_SARKIK']]) {
-      const j = job(id); for (const c of j.conds) { const r = j.right(c); expect(r).toBeGreaterThan(j.min); expect(r).toBeLessThan(j.max); expect(j.judge(c, r - 1)).toBe(under); expect(j.judge(c, r + 1)).toBe(over); }
+      const j = job(id); for (const c of j.conds) { const r = j.right(c); expect(r).toBeGreaterThan(j.min); expect(r).toBeLessThan(j.max); expect(j.judge(c, r - 1)).toBe(under); expect(j.judge(c, id === 'balon' && c.dT === 60 ? r + 2 : r + 1)).toBe(over); }
     }
     const pair = job('kavanoz');
     expect(pair.judge({ swap: 0 }, ISLER.pack([1, 0], 5))).toBe('E_ICI_ISITTI');
@@ -235,13 +238,57 @@ describe('G06-02-18 öğretim', () => {
     expect(H.S.free).toBe(600);
     H.api.step('serbest'); expect(H.S.screen).toBe('free'); H.api.step('egil'); expect(H.S.free).toBeLessThan(600);
   });
-  it('seviyeler sırayla açılır; kayıt aynen geri döner, eski kayıt sekize tamamlanır', () => {
+  it('seviyeler sırayla açılır', () => {
     expect(fresh().api.legalActions().map((a: any) => a.id)).not.toContain('level-2');
-    const H = fresh(7); H.api.step('level-1'); for (let i = 0; i < 40; i++) H.api.step(R.bot(H.S));
-    const snap = H.api.snapshot(); const H2 = fresh(1); H2.api.restore(R.migrate(snap));
-    for (let i = 0; i < 60; i++) { const a = R.bot(H.S); H.api.step(a); H2.api.step(a); }
-    expect(JSON.stringify(H2.api.snapshot())).toBe(JSON.stringify(H.api.snapshot()));
-    expect(R.migrate({ screen: 'menu', done: [true] }).done).toEqual([true, false, false, false, false, false, false, false]);
-    expect(R.migrate({})).toBe(null);
+  });
+});
+
+describe('G06-02-18 kayıt', () => {
+  const open = (snap: any) => { const H = fresh(1); const kept = R.migrate(snap); if (kept) H.api.restore(kept); return H; };
+  const play = (H: any, n = 400) => { for (let i = 0; i < n && H.api.status() === 'playing'; i++) H.api.step(R.bot(H.S)); };
+  it('kayıt her zaman menüden açılır; biten seviye, tur ve serbest süre korunur', () => {
+    const H = fresh(7);
+    for (let i = 0; i < 9000 && !(H.S.done[0] && H.S.li === 1 && H.S.round >= 1 && H.S.screen === 'shelter'); i++) H.api.step(R.bot(H.S));
+    const snap = H.api.snapshot(), H2 = open(snap);
+    expect(H2.S.screen).toBe('menu'); expect(H2.S.w).toBe(null); expect(H2.S.done).toEqual(snap.done); expect(H2.S.free).toBe(snap.free);
+    H2.api.step('level-2'); expect(H2.S.round).toBe(snap.round); expect(H2.S.stats).toEqual(snap.stats);
+    until(H2, 'shelter'); expect(H2.S.step).toBe('ayar');
+    // Üç yeniden açılış üst üste hiçbir şey kaybettirmez.
+    let H3 = H2; for (let i = 0; i < 3; i++) { H3 = open(H3.api.snapshot()); expect(H3.S.done).toEqual(snap.done); expect(H3.S.prog[1].round).toBe(snap.round); }
+  });
+  it('bozuk kayıt donmaz: her alan doğrulanır', () => {
+    const H = fresh(3); for (let i = 0; i < 300; i++) H.api.step(R.bot(H.S));
+    const good = H.api.snapshot();
+    const broken: any[] = [{ screen: 'shelter', done: [] }, { done: [true] }, { ...good, li: 99 }, { ...good, screen: 'yok' }, { ...good, w: { c: 'yok' } }, { ...good, screen: 'passed', built: null }, { ...good, screen: 'ride', w: null }, { ...good, used: 'x', prog: { 0: { round: -4 } }, free: 'çok', best: -1, stats: null, q: NaN, gap: 1e9 }];
+    for (const snap of broken) {
+      const H2 = open(snap);
+      expect(H2.S.screen).toBe('menu'); expect(H2.S.w).toBe(null); expect(Number.isFinite(H2.S.free)).toBe(true);
+      expect(() => play(H2)).not.toThrow(); expect(H2.S.screen).not.toBe(undefined);
+    }
+    for (const bad of [null, 5, 'x', {}, { screen: 'menu' }]) expect(R.migrate(bad)).toBe(null);
+  });
+});
+
+describe('G06-02-18 deney ve sürüş kolaylığı', () => {
+  it('deneyin her adımı ekranda kalır; çocuk "gördüm" demeden kurmaya geçilmez', () => {
+    for (const no of [1, 2, 3, 4, 5, 6, 7]) {
+      const H = atShelter(no); H.api.step(`tahmin-${R.job(H.S).predict}`);
+      const seen: number[] = [];
+      while (H.S.step === 'deney') { const id = H.api.legalActions()[0].id; H.api.step(id); if (id === 'isit') { expect(H.S.step).toBe('deney'); seen.push(H.S.sample); } }
+      expect(seen).toEqual(R.job(H.S).observe);
+    }
+  });
+  it('kontrol çocuğa geçtikten sonra ilk yarık ya da kiriş en az 4 saniye ileridedir', () => {
+    for (const C of Object.values<any>(DUNYA.COURSES)) if (C.shelter) {
+      const first = Math.min(...[...(C.low || []), ...(C.holes || []).map(([a]: number[]) => a)].filter((s: number) => s > C.shelter));
+      if (Number.isFinite(first)) expect([C.id, (first - C.shelter - 1) / 19 >= 4]).toEqual([C.id, true]);
+    }
+  });
+  it('üç düşüşten sonra sürüş kolaylaşır ama kül kalkmaz', () => {
+    const H = atShelter(); H.api.step('geri'); H.api.step('level-1');
+    for (let i = 0; i < 3; i++) { H.S.w.crash = 'kaya'; R.tik(H.S, {}); H.api.step('devam'); }
+    expect(H.S.w.ease).toBe(true); expect(H.S.w.s - H.S.w.ash).toBeGreaterThan(0);
+    const w = H.S.w, gap = w.s - w.ash; for (let i = 0; i < 600 && !w.crash; i++) { w.v = 4; SURUS.tick(w, {}); }
+    expect(w.s - w.ash).toBeLessThan(gap);
   });
 });

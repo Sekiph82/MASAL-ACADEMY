@@ -38,21 +38,21 @@
       id: 'tunel', len: 330, shelter: 140, theme: 'tunel',
       bridge: null, deck: null, lava: [[60, 100, -8, 3.5]], rails: [],
       rocks: rocks([[42, 4, 1.3], [78, 2, 1.4], [112, -4, 1.5], [196, 5, 1.6], [240, -5, 1.4], [276, 3, 1.3]]),
-      ramps: [], bombs: [], low: [66, 104, 172, 214, 258, 296], tunnel: [34, 322], narrow: 9,
+      ramps: [], bombs: [], low: [66, 104, 220, 258, 296], tunnel: [34, 322], narrow: 9,
     },
     // 4: lav yarıkları — üstünden zıpla.
     yarik: {
       id: 'yarik', len: 340, shelter: 150,
       bridge: null, deck: null, lava: [], rails: [],
       rocks: rocks([[40, -5, 1.3], [96, 5, 1.6], [130, -3, 1.2], [210, 6, 1.7], [246, -6, 1.4], [318, 2, 1.3]]),
-      ramps: [], bombs: [{ s: 112, x: 0 }], holes: [[72, 77], [118, 123], [188, 193], [228, 234], [272, 278]], holeLava: true,
+      ramps: [], bombs: [{ s: 112, x: 0 }], holes: [[72, 77], [118, 123], [232, 237], [268, 274], [304, 310]], holeLava: true,
     },
     // 5: çöken sırt — yol daralır, parçalar boşluğa düşer.
     ucurum: {
       id: 'ucurum', len: 340, shelter: 150,
       bridge: null, deck: null, lava: [[280, 320, 4, 3]], rails: [],
       rocks: rocks([[50, 3, 1.2], [104, -3, 1.3], [208, 3, 1.4], [252, -2, 1.1]]),
-      ramps: [], bombs: [], holes: [[66, 71], [122, 127], [184, 189], [236, 241], [266, 271]], narrow: 9,
+      ramps: [], bombs: [], holes: [[66, 71], [122, 127], [232, 237], [266, 271], [300, 305]], narrow: 9,
     },
     // 6: kül yandan bastırır — açık tarafta kal.
     yan: {
@@ -75,7 +75,7 @@
       bridge: { a: 230, b: 292, x: 0, hw: 3.4, kind: 'iskele' }, deck: null,
       lava: [[60, 108, -7, 4]], rails: [],
       rocks: rocks([[46, 3, 1.4], [88, 1, 1.2], [148, -4, 1.5], [330, 2, 1.3]]),
-      ramps: [], bombs: [{ s: 128, x: 2 }], holes: [[112, 117], [196, 201]], low: [78, 186, 318], sides: [{ s0: 200, s1: 228, dir: -1 }],
+      ramps: [], bombs: [{ s: 128, x: 2 }], holes: [[112, 117]], low: [78, 318], sides: [{ s0: 200, s1: 228, dir: -1 }],
     },
     serbest: {
       id: 'serbest', len: 1060, shelter: null,

@@ -125,9 +125,10 @@ function jarBench(K) {
   return {
     group: g,
     hold: hands.hold,
+    parts: () => ({ a: strips[0].o, b: strips[1].o, part00: lid, part01: neck, part10: nut, part11: bolt }),
     anchors: {
-      a: () => V(-2.9, 0.75), b: () => V(-2.9, -0.15), ask: () => V(0.4, -1.45, 0.5),
-      item: (i) => V(X(i), -1.75, 0.8), top: (i) => V(X(i), 1.25), part: (i, p) => V(X(i), zoneY[i][p], 0.8), tool: (k) => V(k ? 0.6 : -0.35, -1.2, 0.75),
+      a: () => V(-1.5, 0.15, 0.3), b: () => V(-1.5, -0.75, 0.3), ask: () => V(0.4, -1.45, 0.5),
+      item: (i) => V(X(i), -1.75, 0.8), top: (i) => V(X(i), 1.25), part: (i, p) => (i === 1 && p === 0 ? V(X(i) - 1.02, -0.1, 0.8) : V(X(i), zoneY[i][p], 0.8)), tool: (k) => V(k ? 0.6 : -0.35, -1.2, 0.75),
     },
     update({ step, sample, v, cond, digits, dt, time, opened }) {
       const observing = step === 'tahmin' || step === 'deney';
@@ -142,8 +143,8 @@ function jarBench(K) {
       strips[0].m.emissive.setRGB(sample ? 0.22 : 0.02, sample ? 0.03 : 0.02, 0.02);
       const d = digits(v, 5, 2);
       d.forEach((o, i) => applied[i](o > 3 ? null : o < 2 ? 'hot' : 'cold', X(i) + 0.82, partY[i][o % 2] + 0.12, 0.45));
-      // Seçimin etkisi hemen parçada görünür: ısınan büyür, soğuyan küçülür.
-      const size = (o, p) => (o === p ? 1.1 : o === p + 2 ? 0.9 : 1);
+      // Seçerken yalnız sıcak/soğuk rengi görünür; büyüme ve küçülme "Uygula"dan sonra gösterilir.
+      const size = (o, p) => (!opened ? 1 : o === p ? 1.1 : o === p + 2 ? 0.9 : 1);
       lid.scale.x = lid.scale.z = ease(lid.scale.x, size(d[0], 0), dt); neck.scale.x = neck.scale.z = ease(neck.scale.x, size(d[0], 1), dt);
       nut.scale.x = nut.scale.z = ease(nut.scale.x, size(d[1], 0), dt); bolt.scale.x = bolt.scale.z = ease(bolt.scale.x, size(d[1], 1), dt);
       const heat = (m, o, p) => m.emissive.setRGB(o === p ? 0.4 : 0.05, 0.03, o === p + 2 ? 0.35 : 0.03);
@@ -189,6 +190,7 @@ function ringBench(K) {
   return {
     group: g,
     hold: hands.hold,
+    parts: () => ({ a: A.ball, b: B.ringR, part00: A.ball, part01: A.ringR, part10: B.ball, part11: B.ringR }),
     anchors: {
       a: () => V(SX[0], 2.25), b: () => V(SX[1], 2.25), ask: () => V(0.2, -1.8, 0.6),
       item: (i) => V(SX[i], -1.7, 0.9), top: (i) => V(SX[i], 2.25), part: (i, p) => (p ? V(SX[i] - 1.0, -0.6, 0.7) : V(SX[i], 0.55, 0.7)), tool: (k) => V(k ? 0.75 : -0.3, -1.75, 0.8),
@@ -207,9 +209,10 @@ function ringBench(K) {
       both.forEach((S, i) => {
         const o = d[i], pass = !!cond.want[i];
         // Geçmesi gereken top halkada takılıdır; kalması gereken top ise halkadan geçecek kadar küçüktür.
-        const bs = (pass ? 1.18 : 1.0) * (o === 0 ? 1.18 : o === 2 ? 0.84 : 1);
-        const rs = o === 1 ? 1.2 : o === 3 ? 0.84 : 1;
-        set(S, bs, rs, o === 0 ? 1 : o === 2 || o > 3 ? (o === 2 ? -1 : pass ? 1 : 0) : 0, o === 1 ? 1 : o === 3 ? -1 : 0, dt, time, pass || opened || o < 4);
+        // Seçerken yalnız renk değişir; boyut ve düşme "Zinciri bırak"tan sonra görülür.
+        const bs = (pass ? 1.18 : 1.0) * (!opened ? 1 : o === 0 ? 1.18 : o === 2 ? 0.84 : 1);
+        const rs = !opened ? 1 : o === 1 ? 1.2 : o === 3 ? 0.84 : 1;
+        set(S, bs, rs, o === 0 ? 1 : o === 2 || o > 3 ? (o === 2 ? -1 : pass ? 1 : 0) : 0, o === 1 ? 1 : o === 3 ? -1 : 0, dt, time, !!opened);
         applied[i](o > 3 ? null : o < 2 ? 'hot' : 'cold', SX[i] + 0.95, o % 2 ? -0.4 : 0.6, 0.45);
       });
     },
@@ -239,11 +242,14 @@ function drum(K, parent, x, y, h) {
   const liquid = K.cyl(g, 0.62, 1, K.M.fuel, 0, 0, 0);
   K.lathe(g, [[0.73, 0.06], [0.73, h - 0.06]], K.M.glass, 0, 0, 0, -gap / 2, gap);
   for (let i = 0; i <= 12; i++) K.box(g, i % 3 ? 0.14 : 0.3, 0.035, 0.03, K.M.yellow, 0.3, 0.12 + (i / 12) * (h - 0.24), 0.73);
+  const mark = (v, color) => { const o = K.box(g, 0.62, 0.05, 0.04, new THREE.MeshBasicMaterial({ color }), 0.05, 0.12 + (v / 12) * (h - 0.24), 0.75); o.castShadow = false; return o; };
+  const lines = { safe: mark(10, 0xff2a2a), night: mark(5, 0x35e06a) };
   const lid = new THREE.Group(); g.add(lid); K.cyl(lid, 0.76, 0.1, K.M.paint, 0, 0, 0); K.cyl(lid, 0.16, 0.14, K.M.brass, 0.3, 0.1, 0.1);
   const drops = Array.from({ length: 9 }, (_, i) => K.ball(g, 0.09, K.M.fuel, Math.cos(i * 2.4) * 0.8, h, 0.35 + Math.sin(i * 2.4) * 0.5));
   let level = 0;
   return {
     at: (v) => V(x, y + 0.12 + (v / 12) * (h - 0.24), 0.82),
+    lines,
     set(v, dt, time, spill) {
       level = ease(level, v, dt, 7);
       const tall = 0.12 + (Math.max(0, Math.min(12, level)) / 12) * (h - 0.24);
@@ -257,6 +263,7 @@ function fuelBench(K) {
   const g = new THREE.Group();
   K.table(g, 0.1, -2.15, 6.4);
   const D = drum(K, g, 0.1, -2.02, 3.7);
+  D.lines.night.visible = false;
   const fire = flames(); fire.mesh.position.set(0.1, -2.1, 0.9); fire.mesh.rotation.y = Math.PI / 2; fire.mesh.scale.set(0.5, 0.5, 0.8); g.add(fire.mesh);
   let grow = 0;
   return {
@@ -338,21 +345,26 @@ function harbourBench(K) {
   const beam = K.box(A, 1, 0.36, 0.9, K.M.steel, 0, FLOOR + 1.68, 0);
   const plate = K.box(A, 1, 0.1, 1.0, K.M.yellow, 0, FLOOR + 1.96, 0);
   const BEAM = 1.25;
+  const ink = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+  for (let i = 0; i <= 12; i++) K.box(A, 0.035, i % 4 ? 0.14 : 0.3, 0.03, ink, BEAM - i * U, FLOOR + 1.33 - (i % 4 ? 0 : 0.08), 0.52).castShadow = false;
   // 2: yakıt bidonu.
   const D = drum(K, g, DOCK[1], FLOOR + 0.02, 3.4);
+  D.lines.safe.visible = false;
   // 3: suda yüzen şamandıra: balon, hedef halkası.
   const C = new THREE.Group(); C.position.x = DOCK[2]; g.add(C);
   K.lathe(C, [[0.001, 0], [1.1, 0], [1.3, 0.4], [1.25, 0.55], [0.9, 0.55]], K.M.paint, 0, FLOOR, 0);
   K.tor(C, 1.2, 0.12, K.M.yellow, 0, FLOOR + 0.58, 0).rotation.x = Math.PI / 2;
   const skin = K.M.rubber.clone(), BY = FLOOR + 1.85;
   const balloon = balloonShape(K, C, skin);
-  const ring = K.tor(C, radius(90), 0.035, new THREE.MeshBasicMaterial({ color: 0xffe08a }), 0, BY, 0);
+  const ring = K.tor(C, radius(90), 0.05, new THREE.MeshBasicMaterial({ color: 0xffe08a, depthTest: false, transparent: true }), 0, BY, 0);
+  ring.renderOrder = 6;
   let plateLen = 0, level = 0, size = 80, pulse = [0, 0, 0], seen = 0;
   return {
     group: g,
     anchors: {
-      value: (i) => V(DOCK[i], [FLOOR + 3.0, D.at(6).y, FLOOR + 3.6][i], 0.9), at: (v) => D.at(v).add(V(DOCK[1], 0)),
+      value: (i) => V(DOCK[i], [FLOOR + 3.0, D.at(6).y, FLOOR + 3.6][i], 0.9), at: (v) => D.at(v),
       edge: (v) => V(DOCK[2] + radius(70 + v), BY, 0.3), plateEnd: (v) => V(DOCK[0] + BEAM - v * U, FLOOR + 1.96, 0.6),
+      ruler: (i) => V(DOCK[0] + BEAM - i * U, FLOOR + 1.0, 0.55), ring: () => V(DOCK[2], BY + radius(90) + 0.12, 0.2), line: () => V(DOCK[1] + 0.05, D.at(5).y, 0.85),
       dene: (i) => V(DOCK[i], FLOOR - 0.25, 1.9), sign: (i) => V(DOCK[i], FLOOR + 1.2, 1.2),
     },
     update({ v, cond, digits, dt, time, opened, tried }) {
@@ -366,7 +378,7 @@ function harbourBench(K) {
       const end = BEAM - need * U;
       beam.scale.x = end + 2.9; beam.position.x = (end - 2.9) / 2;
       plate.scale.x = Math.max(0.02, plateLen * U); plate.position.x = BEAM - (plateLen * U) / 2; plate.visible = d[0] > 0;
-      level = ease(level, d[1] + (opened ? cond.t[1] / 10 : shake[1]), dt, 7);
+      level = ease(level, d[1] - (opened ? cond.t[1] / 10 : shake[1]), dt, 7);
       D.set(level, dt, time, false);
       size = ease(size, 70 + d[2] - (opened ? cond.t[2] / 10 : shake[2]), dt, 4);
       balloon.set(0, BY + Math.sin(time * 1.4) * 0.03, radius(size));
@@ -390,15 +402,16 @@ function wireBench(K) {
     update({ v, cond, dt, time, wrong }) {
       sag = ease(sag, v, dt, 7);
       const w = half(cond.kat), need = (cond.dT / 10) * cond.kat;
-      // Yanlışta gece olmuş gibi: tel büzülür; kısaysa kopar, uzunsa sarkık kalır.
+      // Yanlışta gece olmuş gibi: tel büzülür; kısaysa aşırı gerilip direğin bağlantısını söker, uzunsa sarkık kalır.
       const drop = wrong ? Math.max(0, sag - need) : sag;
-      const snapped = wrong === 'E_TEL_GERGIN';
-      posts.forEach((p, i) => { p.position.x = 0.1 + (i ? 1 : -1) * w; }); ins.forEach((p, i) => { p.position.x = 0.1 + (i ? 1 : -1) * w; });
+      const torn = wrong === 'E_TEL_GERGIN';
+      posts.forEach((p, i) => { p.position.x = 0.1 + (i ? 1 : -1) * w; p.rotation.z = torn ? (i ? 0.16 : -0.05) : 0; });
+      ins[0].position.set(0.1 - w, 1.3, 0); ins[1].position.set(0.1 + w - (torn ? 0.9 : 0), torn ? -0.5 : 1.3, 0);
       seg.forEach((s, i) => {
-        const at = (u) => { const x = -w + 2 * w * u; let y = 1.3 - drop * 0.2 * (1 - (2 * u - 1) ** 2); if (snapped) y = 1.3 - (u < 0.5 ? u : 1 - u) * 5; return [0.1 + x * (snapped ? 1 : 1), y]; };
+        // Sökülen uç, yalıtkanıyla birlikte sağ direkten ayrılıp sarkar; tel bütün kalır.
+        const at = (u) => (torn ? [0.1 - w + (2 * w - 0.9) * u, 1.3 - 1.8 * u * u] : [0.1 - w + 2 * w * u, 1.3 - drop * 0.2 * (1 - (2 * u - 1) ** 2)]);
         const [x0, y0] = at(i / N), [x1, y1] = at((i + 1) / N);
         s.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); s.scale.x = Math.hypot(x1 - x0, y1 - y0); s.rotation.z = Math.atan2(y1 - y0, x1 - x0);
-        s.visible = !(snapped && (i === N / 2 || i === N / 2 - 1));
       });
     },
   };

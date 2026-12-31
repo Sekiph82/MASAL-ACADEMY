@@ -20,6 +20,33 @@
   // Sınavda yardım yalnız iki başarısız denemeden sonra gelir (ve o tur sayılmaz).
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
+  const SAVE_V = 2;
+  const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
+  const ROUNDS = 8;
+  /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
+  function progressOf(p) {
+    const round = int(p?.round, 1, ROUNDS, 0), st = p?.stats;
+    if (!round) return null;
+    const tasks = int(st?.tasks, 0, 999, round), ok = int(st?.ok, 0, tasks, 0);
+    return { round, stats: { tasks, ok, alone: int(st?.alone, 0, ok, 0) } };
+  }
+  /**
+   * Cihazdan gelen kayıt: her alan tek tek doğrulanır, bozuk alan atılır ve oyun her zaman menüden açılır
+   * (sürüş ya da sığınak durumu geri yüklenmez; biten seviyeler, tur sayısı ve serbest süre korunur).
+   */
+  function migrate(snap) {
+    if (!snap || typeof snap !== 'object' || !Array.isArray(snap.done)) return null;
+    const seed = int(snap.seedNo, 1, 4294967295, 1), S = init(seed);
+    S.done = LEVELS.map((_, i) => snap.done[i] === true);
+    S.used = LEVELS.map((_, i) => int(snap.used?.[i], 0, 1e6, S.used[i]));
+    for (let i = 0; i < LEVELS.length; i++) { const p = !S.done[i] && progressOf(snap.prog?.[i]); if (p) S.prog[i] = p; }
+    // Eski yapıların kaydı: yarım kalan seviyenin turu buradan alınır.
+    const li = int(snap.li, 0, LEVELS.length - 1, -1);
+    if (snap.screen !== 'menu' && li >= 0 && !S.done[li] && !S.prog[li]) { const p = progressOf(snap); if (p) S.prog[li] = p; }
+    S.free = Number.isFinite(snap.free) ? Math.max(0, Math.min(FREE_SECONDS, snap.free)) : 0;
+    S.best = int(snap.best, 0, 1e9, 0); S.runs = int(snap.runs, 0, 1e9, 0);
+    return { _rng: int(snap._rng, 0, 4294967295, seed), seed: int(snap.seed, 1, 4294967295, seed), turn: int(snap.turn, 0, 1e9, 0), log: [], ...S };
+  }
   const taskId = (S) => `${level(S).id}-T${(S.q % job(S).conds.length) + 1}`;
   const unlocked = (S) => Math.min(LEVELS.length, S.done.lastIndexOf(true) + 2);
   const answer = (S) => {
@@ -31,17 +58,19 @@
   };
 
   function init(seed) {
-    return { screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
+    return { v: SAVE_V, prog: {}, falls: 0, screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
   }
 
   function startLevel(S, li) {
-    S.li = li; S.round = 0; S.q = S.used[li]; S.fails = 0; S.sample = 0; S.rideFails = 0; S.built = null; S.wrong = null; S.stats = { tasks: 0, ok: 0, alone: 0 }; S.note = null;
+    const p = S.prog[li];
+    S.li = li; S.round = p ? p.round : 0; S.q = S.used[li]; S.fails = 0; S.sample = 0; S.rideFails = 0; S.falls = 0; S.built = null; S.wrong = null; S.stats = p ? { ...p.stats } : { tasks: 0, ok: 0, alone: 0 }; S.note = null;
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
     S.screen = 'ride'; S.w = SU().make(job(S).course);
   }
   function toShelter(S) {
     const j = job(S);
     S.used[S.li] = S.q + 1;
+    if (S.round) S.prog[S.li] = { round: S.round, stats: { ...S.stats } };
     S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null;
     S.step = S.round === 0 && j.predict && S.sample < j.observe[j.observe.length - 1] ? 'tahmin' : 'ayar';
   }
@@ -52,10 +81,12 @@
     S.built = { built: S.gap, ok, hint: help(S), code, why: ok ? null : j.fault(c, S.gap) };
     cross(S);
   }
+  // Aynı seviyede üç düşüşten sonra sürüş kolaylaşır: yavaşlar, pencereler genişler, güvenli yol çizilir. Kül kalkmaz.
+  const ease = (S) => S.falls >= 3;
   const cross = (S) => {
     const C = window.DUNYA.COURSES[job(S).course], why = S.built.why;
     S.screen = 'ride';
-    S.w = SU().make(C.id, { s: C.shelter + 1, v: 19, gap: 34, heat: job(S).id === 'bidon' ? 2 : 0, built: true, fault: why, bridge: C.bridge ? { ok: S.built.ok, under: why !== 'aralik' && why !== 'ray_genis' && why !== 'tel_sarkik', why } : null });
+    S.w = SU().make(C.id, { ease: ease(S), s: C.shelter + 1, v: 19, gap: 34, heat: job(S).id === 'bidon' ? 2 : 0, built: true, fault: why, bridge: C.bridge ? { ok: S.built.ok, under: why !== 'aralik' && why !== 'ray_genis' && why !== 'tel_sarkik', why } : null });
   };
 
   /** Doğru kurulan yapıdan geçiş (ya da üç düşüşten sonra ders sayılır). */
@@ -67,7 +98,7 @@
     S.w = null;
     // Ustalık: yardımsız ve farklı koşullu ikinci görev de gerekir (sınavda da).
     if (alone && (job(S).phase === 'exam' ? S.stats.alone >= 2 : S.round >= 1)) {
-      S.done[S.li] = true; S.free = FREE_SECONDS; S.screen = 'done';
+      S.done[S.li] = true; delete S.prog[S.li]; S.free = FREE_SECONDS; S.screen = 'done';
       emit(S, 'level_completed', { levelId: level(S).id, phase: level(S).phase, tasksTotal: S.stats.tasks, tasksCorrect: S.stats.ok, tasksIndependentCorrect: S.stats.alone });
       return;
     }
@@ -83,7 +114,7 @@
     }
     const C = window.DUNYA.COURSES[w.c];
     if (w.crash) {
-      S.why = w.crash;
+      S.why = w.crash; S.falls += 1;
       if (S.built && S.built.ok) S.rideFails += 1;
       S.screen = 'crash';
     } else if (!S.built && w.s >= C.shelter) toShelter(S);
@@ -107,7 +138,7 @@
       S.fails += 1; S.q += 1; if (!S.built.ok) S.stats.tasks += 1; // yanlış kurulan görev de denenen görevdir
       return toShelter(S);
     }
-    if (!S.built) { S.screen = 'ride'; S.w = SU().make(job(S).course); return; }
+    if (!S.built) { S.screen = 'ride'; S.w = SU().make(job(S).course, { ease: ease(S) }); return; }
     // Kurulum doğruydu, sürüşte düşüldü: üçüncü düşüşte ders sayılır, ilerleme kaybolmaz.
     if (S.rideFails >= 3) { S.note = 'sayildi'; return passed(S); }
     cross(S);
@@ -115,13 +146,15 @@
   function nextRound(S) { S.round += 1; S.q += 1; S.fails = 0; toShelter(S); }
 
   const RIDE = ['sol', 'sag', 'egil', 'zipla', 'hiz', 'tut'];
+  /** Deneyin son gözlemi ekranda: çocuk okuyup kendisi geçer. */
+  const seen = (S) => S.sample === job(S).observe[job(S).observe.length - 1];
   function ids(S) {
     switch (S.screen) {
       case 'menu': return [...LEVELS.slice(0, unlocked(S)).map((l) => `level-${l.no}`), ...(S.done[0] ? ['serbest', 'bitir'] : []), 'bekle'];
       case 'ride': case 'free': return [...RIDE, 'geri', 'bekle'];
       case 'shelter': {
         if (S.step === 'tahmin') return ['tahmin-uzar', 'tahmin-kisalir', 'tahmin-ayni', 'geri', 'bekle'];
-        if (S.step === 'deney') return ['isit', 'geri', 'bekle'];
+        if (S.step === 'deney') return [seen(S) ? 'anladim' : 'isit', 'geri', 'bekle'];
         if (S.step === 'yanlis') return ['yeniden', 'geri', 'bekle'];
         if (S.step === 'sor') return [...Array.from({ length: job(S).ask.n }, (_, i) => `sor-${i}`), 'geri', 'bekle'];
         return [...builds(S), ...(job(S).ready(S.gap) ? ['yola-cik'] : []), 'geri', 'bekle'];
@@ -186,7 +219,8 @@
       if (!ok) S.fails += 1;
       return;
     }
-    if (id === 'isit') { const steps = job(S).observe; S.sample = steps[Math.min(steps.length - 1, steps.indexOf(S.sample) + 1)]; if (S.sample === steps[steps.length - 1]) S.step = 'ayar'; return; }
+    if (id === 'isit') { const steps = job(S).observe; S.sample = steps[Math.min(steps.length - 1, steps.indexOf(S.sample) + 1)]; return; }
+    if (id === 'anladim') { S.step = 'ayar'; return; }
     if (id === 'yola-cik') {
       if (job(S).ask && S.round >= 1 && !S.asked) { S.step = 'sor'; return; }
       return build(S);
@@ -216,7 +250,7 @@
     if (S.screen === 'menu') { const n = S.done.indexOf(false); return n < 0 ? 'bitir' : `level-${n + 1}`; }
     if (S.screen === 'shelter') {
       if (S.step === 'tahmin') return `tahmin-${job(S).predict}`;
-      if (S.step === 'deney') return 'isit';
+      if (S.step === 'deney') return seen(S) ? 'anladim' : 'isit';
       if (S.step === 'yanlis') return 'yeniden';
       return solve(S);
     }
@@ -235,14 +269,13 @@
 
   const RULES = {
     id: ID, LEVELS, ERROR_TO_LEVEL,
-    init, actions, apply, tik, help, job, cond, solve, unlocked, askText,
+    init, actions, apply, seen, migrate, tik, help, job, cond, solve, unlocked, askText,
     status: (S) => (S.finished ? 'won' : 'playing'),
     progress: (S) => (S.done.filter(Boolean).length + (S.done[S.li] || S.screen === 'menu' ? 0 : Math.min(0.9, (S.round * 2 + (S.built ? 1.5 : S.screen === 'shelter' ? 1 : 0)) / 4))) / LEVELS.length,
     phase: (S) => (S.screen === 'free' || S.screen === 'freeOver' ? 'serbest' : level(S).id),
     level,
     step: (S) => ({ kind: S.screen === 'ride' || S.screen === 'free' ? 'move' : S.screen === 'shelter' ? 'choice' : 'menu' }),
     jumpTo: (S, id) => { const i = typeof id === 'number' ? id : Math.max(0, LEVELS.findIndex((l) => l.id === id)); S.done = LEVELS.map((_, k) => k < i); startLevel(S, i); return true; },
-    migrate: (snap) => (snap && typeof snap.screen === 'string' && Array.isArray(snap.done) ? { ...snap, done: LEVELS.map((_, i) => !!snap.done[i]), used: LEVELS.map((_, i) => snap.used?.[i] || 0) } : null),
     goodActions: (S) => new Set([bot(S)]),
     bot,
     tags: (S, a) => (S.screen === 'shelter' && a.id.startsWith('tahmin-') ? [a.id === `tahmin-${job(S).predict}` ? 'K1:follow' : 'K1:violate']

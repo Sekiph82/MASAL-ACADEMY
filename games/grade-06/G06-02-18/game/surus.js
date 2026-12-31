@@ -12,7 +12,7 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
@@ -29,10 +29,10 @@
     w.crouch += ((input.egil ? 1 : 0) - w.crouch) * Math.min(1, DT * 9);
     w.grab += ((input.tut && w.air ? 1 : 0) - w.grab) * Math.min(1, DT * 12);
     if (input.tut && w.air) w.grabbed = true;
-    if (input.zipla && !w.jumpHeld && !w.dry) w.jumpBuf = D().lavaAt(C, w.x, w.s + 6) ? 0.25 : 0.12;
+    if (input.zipla && !w.jumpHeld && !w.dry) w.jumpBuf = w.ease ? 0.4 : D().lavaAt(C, w.x, w.s + 6) ? 0.25 : 0.12;
     w.jumpHeld = !!input.zipla;
     w.jumpBuf = Math.max(0, w.jumpBuf - DT);
-    w.coyote = w.air ? Math.max(0, w.coyote - DT) : 0.1;
+    w.coyote = w.air ? Math.max(0, w.coyote - DT) : w.ease ? 0.28 : 0.1;
 
     // Isı birikince güç düğmesi açılır.
     if (input.hiz && w.boost <= 0 && w.heat >= 1) { w.boost = 0.8 + 0.55 * clamp(w.heat - 1, 0, 1); w.heat = 0; note(w, { k: 'boost' }); }
@@ -44,7 +44,7 @@
       const k = 0.0044 - 0.00135 * w.crouch - (w.rail >= 0 ? 0.0011 : 0);
       acc -= 0.18 + k * w.v * w.v + (w.rail >= 0 ? 0 : 3.6 * Math.abs(w.steer) ** 3);
     } else acc = boost * 0.6 + 0.6;
-    w.v = clamp(w.v + acc * DT, FLOOR, boost ? TOP + 6 : TOP);
+    w.v = clamp(w.v + acc * DT, FLOOR, (w.ease ? 22 : TOP) + (boost ? 6 : 0));
 
     // Yön: yavaşken dar, hızlıyken geniş döner.
     const target = w.steer * 0.58 * (w.air ? 0.3 : 1);
@@ -129,7 +129,7 @@
     // Yarık: üstünden zıplanır.
     if (!w.air && D().holeAt(C, w.s)) crash(w, w.dry ? w.fault : 'yarik');
     // Alçak kiriş: altından eğilerek geçilir.
-    for (const at of C.low || []) if (prevS < at && w.s >= at) { if (w.air || w.crouch < 0.5) crash(w, 'tavan'); else bonus(w, 0.3, 'near'); }
+    for (const at of C.low || []) if (prevS < at && w.s >= at) { if (w.air || w.crouch < (w.ease ? 0.2 : 0.5)) crash(w, 'tavan'); else bonus(w, 0.3, 'near'); }
     // Yandan bastıran kül: içinde iki saniye kalan yutulur.
     // Balon bacayı kapattıysa yandan kül püskürmez.
     const side = C.id === 'yan' && w.built && !w.fault && w.s > C.shelter ? null : D().sideEdge(C, w.s);
