@@ -143,3 +143,4 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 #case p { margin: 0; font-size: 17px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; background: rgba(240, 232, 200, 0.12); }
 #case p.new { background: #f1e6bd; color: #2b1a00; font-weight: 700; }
 #case .btn { flex: none; min-height: 52px; font-size: 18px; white-space: normal; text-align: left; padding: 8px 12px; }
+.btn.chip { min-width: 52px; min-height: 52px; }
