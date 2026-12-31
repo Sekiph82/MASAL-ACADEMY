@@ -124,11 +124,11 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
       E('div', [815, y + 15, 1085, y + 31], {}, 'bar').innerHTML = `<i style="width:${Math.round(p * 100)}%"></i>`;
     });
     // son oyun etkinlikleri
-    const recent = Object.entries(r.saves).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
+    const recent = Object.entries(r.saves).sort((a, b) => Date.parse(b[1].savedAt) - Date.parse(a[1].savedAt)).slice(0, 3);
     if (!recent.length) L([['Henüz oyun etkinliği yok', 1435, 630, { s: 19, a: 'c', w: 700, ...DK }]]);
     recent.forEach(([id, s], i) => {
       const g = games.find((x) => x.id === id), y = 568 + i * 55, p = progressOf(id, s.snap);
-      const when = new Date(s.at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const when = new Date(s.savedAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       E('div', [1232, y - 16, 1292, y + 30], { background: `#dfe7ff url("../oyun-resim/${id}.webp") center/cover no-repeat`, borderRadius: '.6cqw', boxShadow: '0 .1cqw .3cqw #0a144633' });
       L([[g?.name || id, 1305, y, { s: 20, w: 800, ...DK, max: 200 }], [g?.subjectName || '', 1305, y + 22, { s: 16, ...DK }],
         [s.snap?.done ? '✅ Tamamlandı' : `Devam ediyor ${pct(p)}`, 1645, y, { s: 16, a: 'r', w: 800, c: s.snap?.done ? '#1f9a2c' : '#1f5fd0' }], [when, 1645, y + 22, { s: 15, a: 'r', ...DK }]]);
