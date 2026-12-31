@@ -59,7 +59,7 @@ try {
           else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
         }
       }
-      for (const e of document.querySelectorAll('.cell, .board, .tray, #brief, .log, .intro, .end, .item, .whys, .client, .ttop, .hand, .street, .visitor, .react, .board-sign, #go, #talk, #bar, .traybar, .phone, .caption, .sample, .sign, .samples, .kinds')) {
+      for (const e of document.querySelectorAll('.cell, .board, .tray, #brief, .log, .intro, .end, .item, .whys, .client, .ttop, .hand, .street, .visitor, .react, .board-sign, #go, #talk, #bar, .traybar, .phone, .caption, .sample, .sign, .samples, .kinds, .things, .thing, .news')) {
         if (!e.offsetWidth) continue;
         if (e.scrollHeight > e.clientHeight + 2) out.push(`taşıyor (dikey) ${e.className || e.id} ${e.scrollHeight - e.clientHeight}`);
         if (e.scrollWidth > e.clientWidth + 2) out.push(`taşıyor (yatay) ${e.className || e.id} ${e.scrollWidth - e.clientWidth}`);
@@ -111,6 +111,27 @@ try {
     }
     // Onarım işi belirtiyle açılır.
     if (s.step === 'result') { await shot(`${k}-0-belirti`); await tap('fix'); }
+    // Yanlış stant: önce doğru yerdeki buluş, sonra doğrusu, yanlış alan ve yanlış neden.
+    if (s.step === 'spot') {
+      await shot(`${k}-0-stantlar`);
+      const good = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
+      await tap(await page.evaluate((ok) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('spot-') && x !== ok), good));
+      await shot(`${k}-1-yanlis-secim`); await tap(good);
+      await shot(`${k}-2-tasi`);
+      const area = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
+      await dragTo('.hand', `[data-ga-action="${area}"]`);
+      await shot(`${k}-3-neden`); await tap('why-x1'); await check(`${k} yanlış neden`); await tap('why-ok');
+      continue;
+    }
+    if (s.step === 'smart') {
+      await shot(`${k}-0-kartlar`);
+      const items = await page.evaluate((id) => window.GAME_RULES.JOBS.find((j) => j.id === id).items, k);
+      for (const x of items) await tap(`mark-${x.id}`);
+      await tap('check'); await shot(`${k}-1-geri`);
+      for (const x of items.filter((y) => !y.yes)) await tap(`mark-${x.id}`);
+      await shot(`${k}-2-dogru`); await tap('check');
+      continue;
+    }
     const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); const sol = R.solutions(q)[0];
       // Sahnede gösterilecek yanlışlar: her açık yuvadan bir yanlış parça.
       const auto = q.open.map((slot) => q.tray[slot].filter((m) => m !== sol[slot]).map((m) => ({ [slot]: m })).find((c) => !R.simulate(q, { ...sol, ...c }).ok)).filter(Boolean);

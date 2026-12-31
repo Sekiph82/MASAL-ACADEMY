@@ -4,7 +4,7 @@
 import * as THREE from './assets/three/three.module.js';
 
 const TILT = (52 * Math.PI) / 180;
-const BASE = { govde: '#c98a4b', algilayici: '#2f9e8f', beyin: '#3b4252', guc: '#d9a520', baglanti: '#4a7bd0', hafiza: '#8a63b8', cikti: '#d9644a' };
+const BASE = { govde: '#c98a4b', algilayici: '#2f9e8f', beyin: '#3b4252', guc: '#d9a520', baglanti: '#4a7bd0', hafiza: '#8a63b8', cikti: '#d9644a', cikti2: '#c9523a' };
 
 const mats = new Map();
 function mat(color, extra = {}) {
@@ -106,6 +106,8 @@ export function create({ canvas, reduced }) {
   const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
   const shadowGeo = new THREE.CircleGeometry(46, 32); shadowGeo.rotateX(-Math.PI / 2);
   const items = new Map();
+  // Sahneden çıkan parçanın geometrisi ekran kartından silinir (malzemeler ve gölge ortaktır, kalır).
+  const free = (o) => o.traverse((m) => { if (m.isMesh && m.geometry !== shadowGeo) m.geometry.dispose(); });
   let W = 1, H = 1, raf = 0, ghost = null, lost = false, ready = false;
 
   const place = (o, x, y) => o.position.set(x - W / 2, 0, (y - H / 2) / Math.sin(TILT));
@@ -137,7 +139,7 @@ export function create({ canvas, reduced }) {
       keep.add(s.key);
       let it = items.get(s.key);
       if (!it || it.id !== s.id) {
-        if (it) scene.remove(it.root);
+        if (it) { scene.remove(it.root); free(it.root); }
         const root = new THREE.Group(), body = module3d(s.id, s.slot), shade = new THREE.Mesh(shadowGeo, shadowMat);
         shade.position.y = -1; root.add(shade, body); scene.add(root);
         it = { id: s.id, root, body, yaw: -0.22, t0: 0 };
@@ -148,12 +150,12 @@ export function create({ canvas, reduced }) {
       place(it.root, s.x, s.y + s.size * 0.2);
       it.root.scale.setScalar(s.size / 108);
     }
-    for (const [k, it] of items) if (!keep.has(k)) { scene.remove(it.root); items.delete(k); }
+    for (const [k, it] of items) if (!keep.has(k)) { scene.remove(it.root); free(it.root); items.delete(k); }
     ready = true;
     draw(); kick();
   }
   function drag(id, slot, x, y, size) {
-    if (ghost && ghost.userData.id !== id) { scene.remove(ghost); ghost = null; }
+    if (ghost && ghost.userData.id !== id) { scene.remove(ghost); free(ghost); ghost = null; }
     if (!id) { draw(); return; }
     if (!ghost) { ghost = module3d(id, slot); ghost.userData.id = id; scene.add(ghost); }
     place(ghost, x, y + size * 0.2); ghost.position.y = 60; ghost.scale.setScalar(size / 100);
@@ -167,7 +169,7 @@ export function create({ canvas, reduced }) {
     const s = new THREE.Scene(); lights(s);
     const body = build.govde || 'kutu';
     const shell = new THREE.Group(); s.add(shell);
-    const parts = ['algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti'].filter((k) => build[k] && build[k] !== 'yok' && build[k] !== 'hyok');
+    const parts = ['algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti', 'cikti2'].filter((k) => build[k] && build[k] !== 'yok' && build[k] !== 'hyok');
     const rows = Math.ceil(parts.length / 3), cols = Math.min(3, parts.length);
     const bw = cols * 92 + 30, bd = rows * 84 + 30;
     slab(shell, body === 'kutu' ? '#d7a15c' : body === 'tasma' ? '#9b3f3a' : body === 'bileklik' ? '#3f7a6a' : body === 'gozluk' ? '#33415c' : '#2c3140', bw, bd, 18, 0, -18, 0, 26);
@@ -184,10 +186,11 @@ export function create({ canvas, reduced }) {
     renderer.setPixelRatio(1); renderer.setSize(400, 300, false); renderer.render(s, cam);
     const url = canvas.toDataURL('image/png');
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false); draw();
+    free(s);
     thumbs.set(key, url);
     return url;
   }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; draw(); });
-  return { sync, drag, thumb, info: () => ({ parts: items.size, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }) };
+  return { sync, drag, thumb, info: () => ({ parts: items.size, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) };
 }

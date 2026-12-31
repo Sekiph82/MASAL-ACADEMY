@@ -4,9 +4,9 @@
 (() => {
   'use strict';
   const LID = 'G06-07-01-L01';
-  const L02 = 'G06-07-01-L02', L03 = 'G06-07-01-L03';
-  const LEVELS = [{ id: LID, phase: 'guided' }, { id: L02, phase: 'independent' }, { id: L03, phase: 'independent' }];
-  const SLOTS = ['govde', 'algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti'];
+  const L02 = 'G06-07-01-L02', L03 = 'G06-07-01-L03', L04 = 'G06-07-01-L04';
+  const LEVELS = [{ id: LID, phase: 'guided' }, { id: L02, phase: 'independent' }, { id: L03, phase: 'independent' }, { id: L04, phase: 'independent' }];
+  const SLOTS = ['govde', 'algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti', 'cikti2'];
   const MODULES = {
     govde: ['kutu', 'bileklik', 'gozluk', 'baslik', 'tasma'],
     algilayici: ['nem', 'isi', 'isik', 'mesafe', 'hareket', 'ses', 'kamera', 'konum'],
@@ -265,7 +265,7 @@
   const spent = (job, b) => job.open.reduce((n, k) => n + (COST[b[k]] || 0), 0);
   // İki müşterili işte kameraya tek kural "bir şey girdi" demektir: her şeyi aynı sayar.
   const plain = (sense, events) => ({ ...sense, kamera: { ...sense.kamera, kural: { on: events.map((e) => e.id) } } });
-  const DATA = window.GAME_LEVEL_DATA.jobs.map((q) => (q.two
+  const DATA = window.GAME_LEVEL_DATA.jobs.map((q) => (!q.events ? q : q.two
     ? { ...q, sense: plain(senses(q.events, q.learn), q.events), two: { ...q.two, sense: plain(senses(q.two.events, q.learn), q.two.events) } }
     : { ...q, sense: senses(q.events, q.learn) }));
   // Yeni işler sona eklenir: canlıdaki kayıtların iş numarası (ve karışım tohumu) değişmez.
@@ -319,10 +319,14 @@
     return (s.yz.on || []).includes(ev.id) === ev.want && !(s.yz.vague || []).includes(ev.id);
   };
   // Tek cihaz modeli: her olay BÜTÜN kurulumdan hesaplanır (gövde nerede, enerji, algı, karar, çıktı, yol, kayıt).
-  const online = (job, b) => b.baglanti === 'ag' && !job.noweb;
+  // ev.cut: o anda internet kesik.
+  const online = (job, b, ev) => b.baglanti === 'ag' && !job.noweb && !ev?.cut;
+  const outputs = (b) => [b.cikti, b.cikti2].filter(Boolean);
   // Uzak işlerde (remote) mesaj dışındaki çıktı da bağlantısız çalışmaz: pompa, lamba, hoparlör başka yerde.
-  const needsLink = (job, b) => b.cikti === 'mesaj' || !!job.remote;
-  const linked = (job, b) => !needsLink(job, b) || online(job, b) || (b.baglanti === 'kisa' && !job.far);
+  const needsLink = (job, b) => outputs(b).includes('mesaj') || !!job.remote;
+  const linked = (job, b, ev) => !needsLink(job, b) || online(job, b, ev) || (b.baglanti === 'kisa' && !job.far);
+  // İki kullanıcılı işte herkese takılan çıktılardan en az biri ulaşmalı.
+  const reached = (job, b) => (job.users ? job.users.every((u) => outputs(b).some((o) => u.includes(o))) : !!job.reach[b.cikti]);
   function one(job, b, ev) {
     const out = (r, code = null) => ({ id: ev.id, day: ev.day, r, code });
     if (ev.day * drain(b) > capacity(job, b)) return out('dead', b.guc === 'priz' ? 'E_PRIZ' : 'E_PIL');
@@ -330,7 +334,7 @@
       // Haftalık yol ancak ineğin üstünde gezen, yeri ölçen ve kaydı internetteki depoya yollayan cihazda olur.
       if (b.govde !== 'tasma') return out('noroute', 'E_YER');
       if (b.algilayici !== 'konum') return out('noroute', 'E_ALGI');
-      return b.hafiza === ev.memory && online(job, b) ? out('right') : out('nomemory', 'E_HAFIZA');
+      return b.hafiza === ev.memory && online(job, b, ev) ? out('right') : out('nomemory', 'E_HAFIZA');
     }
     // Kapalı başlık, çıktısı ne olursa olsun gerçek salonu kapatır.
     if (b.govde === 'baslik') return out('covered', 'E_VR');
@@ -341,16 +345,18 @@
     if (read === 'vague') return out('vague', fault());
     if (read === 'off') return ev.want ? out('missed', fault()) : out('quiet');
     if (!ev.want) return out('false', fault());
-    if (needsLink(job, b) && (b.baglanti === 'yok' || (b.baglanti === 'ag' && job.noweb))) return out('nolink', 'E_BAG');
-    if (!linked(job, b)) return out('range', 'E_MENZIL');
-    if (!job.reach[b.cikti]) return out('unheard', 'E_CIKTI');
+    // Kayıt işi: kart cihazda kalır, internetteki depo ise internetsiz dolmaz.
+    if (job.keeps) return job.keeps.includes(b.hafiza) && (b.hafiza !== 'bulut' || online(job, b, ev)) ? out('right') : out('nomemory', 'E_HAFIZA');
+    if (needsLink(job, b) && (b.baglanti === 'yok' || (b.baglanti === 'ag' && (job.noweb || ev.cut)))) return out('nolink', 'E_BAG');
+    if (!linked(job, b, ev)) return out('range', 'E_MENZIL');
+    if (!reached(job, b)) return out('unheard', 'E_CIKTI');
     return out('right');
   }
   function simulate(job, b) {
     const fit = misfit(job, b);
     if (fit) return { ok: false, err: fit, events: [], fit: true };
     // arrived: cihazın yaptığı şey yerine ulaştı mı (ulaşmayan mesaj sahnede telefona düşmez).
-    const events = job.events.map((ev) => { const e = one(job, b, ev); return { ...e, arrived: e.r === 'right' || (e.r === 'false' && linked(job, b)) }; });
+    const events = job.events.map((ev) => { const e = one(job, b, ev); return { ...e, arrived: e.r === 'right' || (e.r === 'false' && linked(job, b, ev)) }; });
     const bad = events.find((e) => e.code);
     return { ok: !bad, err: bad ? bad.code : null, at: bad ? bad.id : null, events, fit: false };
   }
@@ -361,6 +367,10 @@
       if (e.r === 'noroute') return e.code === 'E_YER' ? 'r.vet.barn' : 'r.vet.sense';
       return b.hafiza === 'bulut' ? 'r.vet.nolink' : `r.vet.${b.hafiza}`;
     }
+    if (job.keeps && e.r === 'right') return 'r.kept';
+    if (e.r === 'nomemory' && job.keeps) return `r.nokeep.${b.hafiza}`;
+    if (job.users && e.r === 'right') return 'r.both';
+    if (job.users && e.r === 'unheard') return 'r.oneonly';
     if (e.r === 'false' && !e.arrived && b.cikti === 'mesaj') return 'r.falselost';
     // Uzaktaki çıktıda giden şey mesaj değil komuttur.
     if (job.remote && b.cikti !== 'mesaj') {
@@ -379,7 +389,7 @@
       covered: e && e.r === 'covered' ? (b.cikti === 'vr' ? 'virtual' : 'dark') : null,
       does: acted ? b.cikti : null,
       stray: !!e && e.r === 'vague' && b.cikti === 'ar',
-      message: lost ? 'stuck' : !e || memory || b.cikti !== 'mesaj' ? null : e.arrived ? 'got' : ['nolink', 'range', 'false'].includes(e.r) ? 'stuck' : null,
+      message: lost ? 'stuck' : !e || memory || !outputs(b).includes('mesaj') ? null : e.arrived ? 'got' : ['nolink', 'range', 'false'].includes(e.r) ? 'stuck' : null,
       route: memory && e.r === 'right',
     };
   }
@@ -415,7 +425,10 @@
     s.jid = q.id; s.reverted = false; s.areaMiss = false; s.whyMiss = false; s.area = null;
     s.step = 'build'; s.res = null; s.tries = 0; s.hint = 0; s.dirty = false;
     s.build = q.kind === 'fair' ? {} : { ...q.fixed };
-    s.bay = q.kind === 'fair' ? null : q.open[0];
+    s.news = false;
+    if (q.kind === 'spot') s.step = 'spot';
+    if (q.kind === 'smart') { s.step = 'smart'; s.marks = {}; s.back = []; }
+    s.bay = q.kind === 'fair' ? null : q.open[0] || null;
     s.visit = 0; s.last = null; s.visitTries = 0;
     if (q.kind === 'fair') { s.step = 'sort'; s.round = 'area'; s.sort = {}; s.pick = null; s.opens = 0; s.back = []; }
     // Onarım işi belirtiyle başlar: hazır cihaz önce izlenir.
@@ -458,6 +471,8 @@
       if (s.pick) ROUNDS[s.round].forEach((k) => ids.push('stand-' + k));
       if (cards(s.round).every((x) => s.sort[x.id])) ids.push('open');
     } else if (s.step === 'two') ids.push('fit-a', 'fit-b');
+    else if (s.step === 'spot') shown(s).forEach(([d]) => ids.push('spot-' + d));
+    else if (s.step === 'smart') { q.items.forEach((x) => ids.push('mark-' + x.id)); if (q.items.some((x) => s.marks[x.id])) ids.push('check'); }
     else if (s.step === 'not') ['ok', 'x1', 'x2'].forEach((x) => ids.push('not-' + x));
     else if (s.step === 'build' && q.kind === 'fair') shelf(s).forEach((d) => ids.push('give-' + d));
     else if (s.step === 'build') {
@@ -494,7 +509,9 @@
     levelDone(s, q);
   }
   // Stantlar ve neden cümleleri tohumla karışır.
-  const stalls = (s) => shuffle(job(s).stalls, s.seed, 205 + s.ti);
+  const stalls = (s) => shuffle(job(s).stalls || job(s).areas, s.seed, 205 + s.ti);
+  const shown = (s) => shuffle(job(s).shown, s.seed, 206 + s.ti);
+  const misses = (s) => job(s).items.filter((x) => !!s.marks[x.id] !== !!x.yes).map((x) => x.id);
   const reasons = (s) => shuffle(['ok', 'x1', 'x2'], s.seed, 260 + s.ti);
   const answer = (s) => job(s).open.map((k) => `${k}=${s.build[k]}`).join(',');
 
@@ -506,7 +523,8 @@
     if (id === 'start') { s.step = 'build'; return; }
     if (head === 'bay') { s.bay = arg; return; }
     if (head === 'put') {
-      const slot = SLOT_OF[arg];
+      // Açık tepsi hangi yuvanınsa parça oraya gider (iki çıktılı işte aynı parça iki yuvaya da uyar).
+      const slot = s.bay;
       // Onarımda tek parça değişir: başka yuvaya dokunulunca öbürleri hazır hâline döner.
       if (q.given) {
         s.reverted = q.open.some((k) => k !== slot && s.build[k] !== q.given[k]);
@@ -542,11 +560,27 @@
       else { s.step = 'result'; s.res = simulate(q, s.build); }
       return;
     }
-    if (id === 'learn') { s.step = 'build'; return; }
+    if (id === 'learn') { s.step = q.kind === 'spot' || q.kind === 'smart' ? q.kind : 'build'; return; }
+    if (head === 'spot') {
+      const ok = arg === q.target;
+      event(s, 'attempt', { taskId: q.id, stepId: 'spot', correct: ok, errorCode: ok ? null : 'E_ALAN', hintLevel: 0, response: arg });
+      if (!ok) { s.last = arg; s.areaMiss = true; return; }
+      s.last = null; s.tries = 1; s.step = 'shelf';
+      return;
+    }
+    if (head === 'mark') { s.marks[arg] = !s.marks[arg]; s.back = []; return; }
+    if (id === 'check') {
+      const wrong = misses(s);
+      s.tries += 1;
+      event(s, 'attempt', { taskId: q.id, stepId: 'check', correct: !wrong.length, errorCode: wrong.length ? 'E_KAVRAM' : null, hintLevel: 0, response: q.items.filter((x) => s.marks[x.id]).map((x) => x.id).join(',') });
+      if (wrong.length) { s.back = wrong; return; }
+      s.records.push({ id: q.id, phase: q.phase, clean: s.tries === 1 });
+      finishTask(s); return;
+    }
     if (id === 'resume') { s.step = s.resumeAt; s.sat = 0; return; }
     if (head === 'why') {
       const ok = arg === 'ok';
-      event(s, 'attempt', { taskId: q.id, stepId: 'why', correct: ok, errorCode: ok ? null : q.stalls ? 'E_ALAN' : 'E_KAVRAM', hintLevel: s.hint, response: arg });
+      event(s, 'attempt', { taskId: q.id, stepId: 'why', correct: ok, errorCode: ok ? null : q.stalls || q.kind === 'spot' ? 'E_ALAN' : 'E_KAVRAM', hintLevel: s.hint, response: arg });
       if (!ok) { s.last = arg; s.whyMiss = true; return; }
       const clean = s.tries === 1 && !s.hint && !s.areaMiss && !s.whyMiss;
       s.last = null;
@@ -610,6 +644,8 @@
       return !x ? ['open'] : s.pick === x.id ? ['stand-' + x[s.round][0]] : ['pick-' + x.id];
     }
     if (q.kind === 'fair') return visitors(s)[s.visit].ok.map((d) => 'give-' + d);
+    if (s.step === 'spot') return ['spot-' + q.target];
+    if (s.step === 'smart') { const w = misses(s)[0]; return [w ? 'mark-' + w : 'check']; }
     const sol = solutions(q)[0];
     const wrong = q.open.find((k) => s.build[k] !== sol[k]);
     if (wrong) return s.bay === wrong ? ['put-' + sol[wrong]] : ['bay-' + wrong];
@@ -626,10 +662,11 @@
   // Eski ya da bozuk kayıt: oyun çökmesin, baştan başlasın.
   function validSave(s) {
     if (!s || s.v !== 1 || !Number.isInteger(s.ti) || !JOBS[s.ti] || s.jid !== JOBS[s.ti].id || !Array.isArray(s.records) || typeof s.build !== 'object') return false;
-    if (!['intro', 'build', 'result', 'shelf', 'why', 'placed', 'sort', 'rest', 'lesson', 'done', 'two', 'not'].includes(s.step)) return false;
+    if (!['intro', 'build', 'result', 'shelf', 'why', 'placed', 'sort', 'rest', 'lesson', 'done', 'two', 'not', 'spot', 'smart'].includes(s.step)) return false;
     const q = JOBS[s.ti];
     if (q.kind === 'fair') return ['done', 'rest'].includes(s.step) || (!!s.sort && !!ROUNDS[s.round] && Array.isArray(s.back) && s.visit >= 0 && s.visit <= q.visitors.length);
-    return q.open.includes(s.bay) && Object.entries(s.build).every(([k, m]) => SLOT_OF[m] === k) && (s.step !== 'result' || !!s.res) && (s.step !== 'why' || !!s.area);
+    if (q.kind === 'spot' || q.kind === 'smart') return (q.kind === 'spot' || (!!s.marks && Array.isArray(s.back))) && (s.step !== 'why' || !!s.area);
+    return q.open.includes(s.bay) && Object.entries(s.build).every(([k, m]) => SLOT_OF[m] === k.replace('cikti2', 'cikti')) && (s.step !== 'result' || !!s.res) && (s.step !== 'why' || !!s.area);
   }
   // Oyunu bitirmiş kayıt, sonradan eklenen işlerle kaldığı yerden açılır.
   function reopen(s) {
@@ -637,14 +674,23 @@
     if (i < 0) return s;
     const next = { ...s, done: false, ti: i, events: [] };
     begin(next);
+    // Bitirmiş oyuncuya ekranda söylenir: yeni müşteriler geldi.
+    next.news = true;
     return next;
+  }
+  // Koşulu sıkılaşan işte eski kayıttaki kurulum artık geçmiyorsa deneme ekranına döner; düzeltip bitirir.
+  function recheck(s) {
+    const q = JOBS[s.ti];
+    if (!q.events || q.kind === 'fair' || !['result', 'shelf', 'why'].includes(s.step)) return s;
+    const res = simulate(q, s.build);
+    return s.step === 'result' || !res.ok ? { ...s, step: 'result', res } : s;
   }
   // Önceki sürümlerin kaydı (iş numarasıyla; a54e0ef ve 2fb1428) yeni iş sırasına taşınır: biten işler biter kalır,
   // eksik kalan tekrarlar ve onarım sırayla gelir, hiçbir şey atlanmaz. Yeni kayıt olduğu gibi döner; bozuksa null.
   const OLD = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T8'];
   function upgrade(snap) {
     if (!snap || snap.v !== 1) return null;
-    if (snap.jid) return validSave(snap) ? reopen({ ...snap, sat: 0, step: snap.step === 'rest' ? snap.resumeAt : snap.step }) : null;
+    if (snap.jid) return validSave(snap) ? reopen(recheck({ ...snap, sat: 0, step: snap.step === 'rest' ? snap.resumeAt : snap.step })) : null;
     const s = JSON.parse(JSON.stringify(snap));
     if (!Number.isInteger(s.ti) || !OLD[s.ti] || !Array.isArray(s.records) || typeof s.build !== 'object' || !s.records.every((r) => r && OLD.includes(r.id))) return null;
     if (!['intro', 'build', 'result', 'shelf', 'placed', 'sort', 'done'].includes(s.step)) return null;
@@ -663,7 +709,7 @@
 
   window.GAME_RULES = {
     COST, spent, levelOf, LEVELS, ERROR_TO_LEVEL, CODES, KINDS, USES, ROUNDS, SAMPLES, cards, samples, lineKey, picture, reasonKey, SLOTS, MODULES, SLOT_OF, AREAS, JOBS, DEVICES, drain, capacity, misfit, simulate, combos, solutions,
-    tray, shelf, visitors, stalls, reasons, job, filled, hintable, validSave, upgrade, nextJob, PLANNED, SITTING, init, actions, apply, solve,
+    tray, shelf, visitors, stalls, shown, reasons, job, filled, hintable, validSave, upgrade, nextJob, PLANNED, SITTING, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: (s) => levelOf(job(s)), step: (s) => ({ kind: s.step }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(.99, (s.records.length + (s.step === 'shelf' || s.step === 'why' ? 0.6 : 0)) / PLANNED.length)),
@@ -673,6 +719,8 @@
       if (a.id === 'test') return [`K1:${simulate(q, s.build).ok ? 'follow' : 'violate'}`];
       if (a.id.startsWith('area-')) return [`K2:${q.area.includes(a.id.slice(5)) ? 'follow' : 'violate'}`];
       if (a.id.startsWith('fit-') || a.id.startsWith('not-')) return [`K2:${['fit-a', 'not-ok'].includes(a.id) ? 'follow' : 'violate'}`];
+      if (a.id.startsWith('spot-')) return [`K2:${a.id === 'spot-' + q.target ? 'follow' : 'violate'}`];
+      if (a.id === 'check') return [`K3:${misses(s).length ? 'violate' : 'follow'}`];
       if (a.id.startsWith('why-')) return [`K2:${a.id === 'why-ok' ? 'follow' : 'violate'}`];
       if (a.id.startsWith('give-')) return [`K3:${visitors(s)[s.visit].ok.includes(a.id.slice(5)) ? 'follow' : 'violate'}`];
       if (a.id === 'open') return [`${s.round === 'area' ? 'K2' : 'K3'}:${wrongSamples(s).length ? 'violate' : 'follow'}`];

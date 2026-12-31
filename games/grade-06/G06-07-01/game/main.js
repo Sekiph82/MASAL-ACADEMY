@@ -53,7 +53,7 @@ function speak(text) {
 function syncMute() { const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.textContent = t(muted ? 'ui.unmute' : 'ui.mute'); }
 
 // ---------------------------------------------------------------- cihaz resmi
-const PARTS = ['algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti'];
+const PARTS = ['algilayici', 'beyin', 'guc', 'baglanti', 'hafiza', 'cikti', 'cikti2'];
 function deviceImg(build, cls = '') {
   if (view3d) return h('img', { class: `dev ${cls}`, src: view3d.thumb(build), alt: t('ui.device'), draggable: 'false' });
   return h('span', { class: `dev flat ${cls}`, role: 'img', 'aria-label': t('ui.device') },
@@ -68,6 +68,7 @@ const faceOf = (q) => (q.id === 'T3' ? 'elif' : q.id === 'A3' ? 'guide' : q.who)
 function brief(S, q) {
   const facts = [1, 2, 3].map((i) => `${q.id}.f${i}`).filter(has);
   return [
+    S.news ? h('p', { class: 'news' }, t('ui.news')) : null,
     h('div', { class: 'who' }, face(faceOf(q)), h('div', {}, h('b', {}, t(`${q.id}.who`)), h('span', { class: `phase p-${q.phase}` }, t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)))),
     h('p', { class: 'need' }, t(`${q.id}.need`)),
     q.budget ? h('p', { class: `budget ${R.spent(q, S.build) > q.budget ? 'over' : ''}` }, t('ui.budget', { n: R.spent(q, S.build), m: q.budget })) : null,
@@ -178,7 +179,7 @@ const part3 = (name, cls, style) => img(name, `stand ${cls}`, { style });
 function holder(q, [x, y, w]) {
   const top = y + 1.5;
   if (q.scene === 'museum') return [part3('prop-pedestal', 'pedestal', `left:${x}%;width:${w * .85}%;height:${top - 3.5}%`)];
-  if (q.scene === 'home') return [part3('prop-shelf', 'shelf', `left:${x}%;bottom:${top}%;width:${w * 1.55}%`)];
+  if (q.scene === 'home' || q.scene === 'corridor') return [part3('prop-shelf', 'shelf', `left:${x}%;bottom:${top}%;width:${w * 1.55}%`)];
   return [part3('prop-pole', 'pole-post', `left:${x}%;height:${y - 5}%`), part3('prop-shelter', 'shelter', `left:${x}%;bottom:${top}%;width:${w * 1.5}%`)];
 }
 function repeatWorld(q, b, ev, W) {
@@ -197,7 +198,7 @@ function world(q, b, res, k) {
   const ev = res && !res.fit ? res.events[k] || null : null;
   const src = ev ? q.events.find((e) => e.id === ev.id) : null;
   const P = R.picture(q, b, ev), acted = !!P.does;
-  const out = b.cikti, W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '', 'data-ga-world-surface': true });
+  const out = b.cikti, outs = [b.cikti, b.cikti2], W = h('div', { class: `world w-${q.scene} ${ev ? 'r-' + ev.r : ''}`, style: `--bg:url(assets/bg-${q.scene}.webp)`, 'data-event': ev ? ev.id : '', 'data-ga-world-surface': true });
   const add = (...x) => W.append(...x.filter(Boolean));
   let dev = [50, 8, 20], follow = false, inset = null; // cihazın yeri: [x, alt, genişlik]
   // Takılabilir gövde kişinin ya da hayvanın üstünde çizilir.
@@ -206,9 +207,9 @@ function world(q, b, res, k) {
   if (CAST[q.id]) {
     const { cast } = repeatWorld(q, b, ev, W);
     dev = cast.dev;
-    if (out === 'mesaj') add(phone(q, ev, b));
-    if (acted && out === 'ekran') { const [x, y] = cast.sign || [dev[0], dev[1] + 24]; if (cast.sign) add(part3('prop-pole', 'pole-post', `left:${x}%;height:${y - 4}%`)); add(at(x, y, 'screen text', t(`say.${q.id}`))); }
-    if (acted && out === 'hoparlor') add(at(dev[0], dev[1] + (q.id === 'A2' ? 46 : 28), 'say', has(`say.${q.id}`) ? t(`say.${q.id}`) : t('say.beep')));
+    if (outs.includes('mesaj')) add(phone(q, ev, b));
+    if (acted && outs.includes('ekran')) { const [x, y] = cast.sign || [dev[0], dev[1] + 24]; if (cast.sign) add(part3('prop-pole', 'pole-post', `left:${x}%;height:${y - 4}%`)); add(at(x, y, 'screen text', t(`say.${q.id}`))); }
+    if (acted && outs.includes('hoparlor')) add(at(dev[0], dev[1] + (q.id === 'A2' ? 46 : 28), 'say', has(`say.${q.id}`) ? t(`say.${q.id}`) : t('say.beep')));
     if (acted && out === 'pompa') add(at(dev[0], dev[1] + 16, 'splash'));
     // Cihazın taşıyıcısı boyalı; bahçede lamba yol boyundaki direkte.
     add(...holder(q, dev));
@@ -303,8 +304,8 @@ function world(q, b, res, k) {
   const dead = P.dead;
   add(h('div', { class: `gadget ${dead ? 'dead' : ''} ${follow || inset ? 'inset' : ''}`, style: `left:${dev[0]}%;bottom:${dev[1]}%;width:${dev[2]}%` }, deviceImg(b), dead ? h('b', {}, t(b.guc === 'priz' ? 'ui.off' : 'ui.nopower')) : follow ? h('b', {}, t(`on.${q.id}`)) : inset ? h('b', {}, inset) : null));
   const cx = dev[0], top = dev[1] + dev[2] * 0.9;
-  if (acted && out === 'hoparlor' && q.id !== 'T6') add(at(cx, top, 'arcs'));
-  if (out === 'lamba' && q.id !== 'T9') {
+  if (acted && outs.includes('hoparlor') && q.id !== 'T6') add(at(cx, top, 'arcs'));
+  if (outs.includes('lamba') && q.id !== 'T9') {
     const [x, y] = CAST[q.id] ? CAST[q.id].lamp : [dev[0] + 14, 60];
     if (CAST[q.id] && ['garden', 'field'].includes(q.scene)) add(h('div', { class: `streetlamp ${acted ? 'on' : ''}`, style: `left:${x}%;height:${y}%` }, h('i', {}), h('b', {})));
     else { if (CAST[q.id]) add(h('i', { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` })); add(lamp(x, y, acted)); }
@@ -317,7 +318,7 @@ function world(q, b, res, k) {
   return W;
 }
 
-const line = (q, b, e) => t(R.lineKey(q, b, e), { did: t(`did.${b.cikti}`) });
+const line = (q, b, e) => t(R.lineKey(q, b, e), { did: b.cikti ? t(`did.${b.cikti}`) : '' });
 function reason(q, b, res) {
   if (res.ok) return t(`${q.id}.ok`);
   const { key, long } = R.reasonKey(q, b, res);
@@ -388,13 +389,25 @@ const product = (id, cls = '') => (id === 'T9' ? h('span', { class: `devpic lamp
 const KEEPER = { saglik: 'elif', egitim: 'guide', uretim: 'hatice', ulasim: 'cemal', iletisim: 'sevda', eglence: 'efe' };
 const VISITOR = { T1: 'nermin', T2: 'efe', T3: 'elif', T4: 'sevda', T5: 'cemal', T6: 'guide', T7: 'vet', T9: 'dede', A20: 'efe', F20: 'dede', H30: 'hatice' };
 const booth = (a, ...kids) => [img(`stall-${a}`, 'booth'), h('b', { class: 'board-sign' }, t(`area.${a}`)), ...kids];
+// Yanlış stant işinde taşınan, önceden yapılmış bir buluştur.
+const goodsOf = (q) => q.target || q.id;
+function spotView(S) {
+  return h('div', { class: 'expo spot' }, h('div', { class: `stalls n3` }, R.shown(S).map(([d, a]) => act(`spot-${d}`, `stall ${S.last === d ? 'no' : ''}`, {}, ...booth(a, product(d, 'onstall'), h('span', { class: 'label' }, t(`${d}.name`)))))));
+}
+function smartView(S, q) {
+  return h('div', { class: 'things', 'data-ga-world-surface': true }, q.items.map((x) => {
+    const on = !!S.marks[x.id], wrong = S.back.includes(x.id);
+    return act(`mark-${x.id}`, `thing ${on ? 'on' : ''} ${wrong ? 'no' : ''}`, { 'aria-pressed': String(on) },
+      img(`prop-${x.img}`, ''), h('span', {}, t(`${q.id}.x.${x.id}`)), h('b', {}, t(on ? 'ui.smart.yes' : 'ui.smart.unmarked')), wrong ? h('em', {}, t(`${q.id}.no.${x.id}`)) : null);
+  }));
+}
 function shelfView(S, q) {
-  const hand = (drag) => h('div', { class: 'hand', 'data-drag': drag }, product(q.id), h('b', {}, t(`${q.id}.name`)));
+  const what = goodsOf(q), hand = (drag) => h('div', { class: 'hand', 'data-drag': drag }, product(what), h('b', {}, t(`${what}.name`)));
   if (S.step === 'shelf') return h('div', { class: 'expo' }, hand('device'),
-    h('div', { class: `stalls n${q.stalls.length}` }, R.stalls(S).map((a) => act(`area-${a}`, 'stall', { 'data-area': a }, ...booth(a)))));
+    h('div', { class: `stalls n${R.stalls(S).length}` }, R.stalls(S).map((a) => act(`area-${a}`, 'stall', { 'data-area': a }, ...booth(a)))));
   if (S.step === 'why' && !q.stalls) return h('div', { class: 'expo why argue' },
-    h('div', { class: 'hand' }, product(q.id), h('b', {}, t(`${q.id}.name`)), face(q.who)),
-    h('div', { class: 'whys' }, h('h2', {}, t('ui.argue', { who: t(`${q.id}.who`) })), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.ok` : `why.${q.id}.${w}`)))));
+    h('div', { class: 'hand' }, product(goodsOf(q)), h('b', {}, t(`${goodsOf(q)}.name`)), face(q.who)),
+    h('div', { class: 'whys' }, h('h2', {}, t(q.kind === 'spot' ? 'ui.argueSpot' : 'ui.argue', { who: t(`${q.id}.who`) })), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.ok` : `why.${q.id}.${w}`)))));
   if (S.step === 'why') return h('div', { class: 'expo why' },
     h('div', { class: 'stall big' }, ...booth(S.area, product(q.id, 'onstall'), img(KEEPER[S.area], 'keeper'))),
     h('div', { class: 'whys' }, h('h2', {}, t('ui.why')), R.reasons(S).map((w) => act(`why-${w}`, `reason ${S.last === w ? 'no' : ''}`, {}, t(w === 'ok' ? `why.${q.id}.${S.area}` : `why.${q.id}.${w}`)))));
@@ -461,7 +474,7 @@ const leaveButton = (cls) => h('button', { type: 'button', class: `go ${cls}`, '
 let lastAction = null;
 function render() {
   const S = K.S, q = R.job(S), fair = q.kind === 'fair';
-  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'two' || S.step === 'not' ? 'two' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : 'shelf';
+  const mode = S.done ? 'done' : S.step === 'intro' ? 'intro' : S.step === 'rest' ? 'rest' : S.step === 'lesson' ? 'lesson' : S.step === 'sort' ? 'sort' : S.step === 'two' || S.step === 'not' ? 'two' : S.step === 'build' ? (fair ? 'fair' : 'build') : S.step === 'result' ? 'result' : S.step === 'spot' || S.step === 'smart' ? S.step : 'shelf';
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
   const done = new Set(S.records.map((r) => r.id));
   // Sayaç, gelen yedek işleri de sayar: her yeni iş numarayı ilerletir.
@@ -475,9 +488,9 @@ function render() {
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
 
   $('brief').replaceChildren(...(mode === 'build' ? brief(S, q).filter(Boolean) : []));
-  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'two' ? twoView(S, q) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : mode === 'lesson' ? lessonView(q) : endView(S));
+  $('stage').replaceChildren(mode === 'intro' ? introView() : mode === 'build' ? bench(S, q) : mode === 'result' ? trial(S, q) : mode === 'shelf' ? shelfView(S, q) : mode === 'sort' ? sortView(S) : mode === 'two' ? twoView(S, q) : mode === 'fair' ? fairView(S) : mode === 'rest' ? restView(S) : mode === 'lesson' ? lessonView(q) : mode === 'spot' ? spotView(S) : mode === 'smart' ? smartView(S, q) : endView(S));
 
-  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'two' ? t('ui.two.goal') : mode === 'shelf' ? t(S.step === 'why' ? (q.stalls ? 'ui.whyGoal' : 'ui.argueGoal') : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'lesson' ? t(`${q.id}.need`) : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
+  const goal = mode === 'intro' ? t('ui.intro.goal') : mode === 'build' ? t('ui.buildGoal') : mode === 'two' ? t('ui.two.goal') : mode === 'shelf' ? t(S.step === 'why' ? (q.stalls ? 'ui.whyGoal' : q.kind === 'spot' ? 'ui.argueSpotGoal' : 'ui.argueGoal') : S.step === 'placed' ? 'ui.placed' : 'ui.shelf') : mode === 'rest' ? t('ui.rest.h') : mode === 'lesson' ? t(`${q.id}.need`) : mode === 'sort' ? t(`ui.sortGoal.${S.round}`) : mode === 'fair' ? t('T8.need') : mode === 'done' ? t('T8.ok') : t(`${q.id}.need`);
   $('goal').textContent = goal;
   const fb = $('feedback');
   let text = '', tone_ = '';
@@ -493,6 +506,8 @@ function render() {
     text = miss ? t('ui.back', { n: S.back.length }) : t('ui.sortPick');
     tone_ = miss ? 'bad' : '';
   }
+  if (mode === 'spot' && S.last) { text = t(`${q.id}.stay.${S.last}`); tone_ = 'bad'; }
+  if (mode === 'smart') { text = S.back.length ? t('ui.smart.back', { n: S.back.length }) : t('ui.smart.hint'); tone_ = S.back.length ? 'bad' : ''; }
   fb.textContent = text; fb.className = tone_;
   if (lastAction && text) fb.setAttribute('data-ga-confirmed', lastAction); else fb.removeAttribute('data-ga-confirmed');
 
@@ -504,6 +519,7 @@ function render() {
   if (mode === 'result' && replay.done) go.push(S.res.ok ? act('deliver', 'go', {}, t('ui.deliver')) : act('fix', 'go amber', {}, t('ui.fix')));
   if (S.step === 'placed') go.push(act('next', 'go', {}, t('ui.next')));
   if (mode === 'rest') { go.push(act('resume', 'go', {}, t('ui.resume'))); if (!bridge.embedded) go.push(leaveButton('amber')); }
+  if (mode === 'smart') go.push(q.items.some((x) => S.marks[x.id]) && !S.back.length ? act('check', 'go', {}, t('ui.smart.check')) : h('button', { type: 'button', class: 'go', disabled: true }, t('ui.smart.check')));
   if (mode === 'lesson') go.push(act('learn', 'go', {}, t('ui.learn')));
   if (mode === 'done') go.push(leaveButton(''), h('button', { type: 'button', class: 'go amber', 'data-ga-restart': true }, t('ui.again')));
   $('go').replaceChildren(...go);
@@ -576,7 +592,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ga-action]');
   if (!b || b.disabled) return;
   const id = b.dataset.gaAction;
-  if (id.startsWith('put-')) popKey = `s-${R.SLOT_OF[id.slice(4)]}`;
+  if (id.startsWith('put-')) popKey = `s-${K.S.bay}`;
   K.api.step(id);
 });
 $('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); write(PREF, { muted }); if (muted) window.speechSynthesis?.cancel(); syncMute(); });
@@ -597,7 +613,7 @@ bridge.on('pause', () => { window.speechSynthesis?.cancel(); store(); });
 function onStep(a) {
   const S = K.S;
   if (a.id === 'listen') {
-    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .ttop h2, .client .need, .client li, .whys h2, .reason, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
+    const read = [...document.querySelectorAll('#brief .need, #brief li, .visitor p, .ttop h2, .client .need, .client li, .thing span, .thing em, .whys h2, .reason, .traybar b, .part b, .part small, .sample, .sign b, .item b, .item small')].map((e) => e.textContent);
     speak([$('goal').textContent, ...read, $('feedback').textContent].join('. '));
     return;
   }
@@ -608,6 +624,8 @@ function onStep(a) {
   else if (a.id.startsWith('area-') || a.id.startsWith('give-')) { if (S.done) play('level-complete'); else (S.last === 'E_ALAN' || (S.last && S.last.ok === false)) ? no() : yes(); }
   else if (a.id.startsWith('why-') || a.id.startsWith('fit-') || a.id.startsWith('not-')) { S.last ? no() : yes(); }
   else if (a.id === 'open') { S.back.length ? no() : yes(); }
+  else if (a.id.startsWith('spot-')) { S.last ? no() : yes(); }
+  else if (a.id === 'check') { S.back?.length ? no() : yes(); }
   else if (a.id !== 'test') play('ui-tap');
   if (a.id === 'fix') S.lastText = reason(R.job(S), S.build, R.simulate(R.job(S), S.build));
   if (a.id === 'next' || a.id === 'test') info = null;

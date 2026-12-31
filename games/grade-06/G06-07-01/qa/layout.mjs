@@ -24,7 +24,7 @@ try {
   page.on('pageerror', (e) => problems.set('SAYFA ' + e.message, 1));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=3&fast=1${flat ? '&no3d=1' : ''}`);
   await page.waitForFunction(() => window.__view?.world && document.fonts.status === 'loaded');
-  const jobs = await page.evaluate(() => window.GAME_RULES.JOBS.map((q) => (q.kind === 'fair' ? null : q.id)));
+  const jobs = await page.evaluate(() => window.GAME_RULES.JOBS.map((q) => (q.events && q.kind !== 'fair' ? q.id : null)));
   for (let i = from; i <= Math.min(to, jobs.length - 1); i++) {
     if (!jobs[i]) continue;
     const found = await page.evaluate(async (id) => {

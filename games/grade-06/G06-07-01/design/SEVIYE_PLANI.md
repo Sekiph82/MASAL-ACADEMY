@@ -1,8 +1,8 @@
 # Seviye planı — G06-07-01
 
 ## Sayı: dürüst durum
-- **Şimdi oynanabilir: 20 farklı + 31 tekrar** (L01 9+10, L02 6+11, L03 5+10; toplam 51 iş). Ayrıca yedek benzer işler yazıldı: yalnız zincirin son planlı tekrarı yardımlı çözülürse gelir.
-- Sahip kuralı (docs/GOREV_HEDEFI.md, "Önce bütün oyunlar"): 20 farklı görevde durulur. Kalanlar `KALAN_LEVELLER.md` içinde.
+- **Şimdi oynanabilir: 24 farklı + 35 tekrar** (L01 9+10, L02 6+11, L03 5+10, L04 4+4; toplam 59 iş). Ayrıca yedek benzer işler yazıldı: yalnız zincirin son planlı tekrarı yardımlı çözülürse gelir.
+- Sahip kuralı (docs/GOREV_HEDEFI.md, "Önce bütün oyunlar") 20 farklı görevde durmayı ister; inceleme bulgusu üzerine (20 görevin yaklaşık 16 tanesi gerçekten farklı sayıldı) yeni karar türü getiren dört görev eklendi ve oyun burada durur. Kalanlar `KALAN_LEVELLER.md` içinde.
 - **Planlı: 64 farklı görev + 116 tekrar görevi = 180.** 44 farklı ve 85 tekrar yalnız plandır.
 - "Farklı" sayımı cömert okunmamalı: L02 ve L03'ün iki müşteri, onarım ve bütçe türleri aynı biçimi iki beceride kullanır. Bağımsız inceleme yapılmadı.
 - Önceki 110 farklı sayısı şişkindi: aynı kurma kararı başka nesneyle yeniden sayılmıştı. Bağımsız erken inceleme 50–70 farklı görev öngördü; 64 bu aralıktadır.
@@ -72,6 +72,14 @@ Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdür�
 | I İki müşteri | aynı cihaz tek kuralla kime yeter | I30 ev/kapı zili · I3a bahçe · I3b depo/vitrin · I3y ahır |
 | J Onarım | pil biten yapay zekâ ya da her şeye öten kural | J30 lamba · J3a korkuluk · J3b depo · J3y ambulans |
 | K Bütçe | yapay zekâ gerekiyorsa puan ona, gerekmiyorsa değil | K30 bebek · K3a kümes · K3b cam · K3y depo ışığı |
+
+## L04 Yeni kararlar (yazıldı; 4 farklı + 4 tekrar + 4 yedek)
+| İş | Yeni karar | Yanlışta | Hata |
+|---|---|---|---|
+| Kaybolmayan Sera Günlüğü (M20, M2a, M2y) | kayıt nerede dursun: cihazdaki kart mı, internetteki depo mu | tablet kaybolunca kayıt gider; internetsiz yerde depo dolmaz | E_HAFIZA |
+| İki Komşu, Bir Durak (N20, N2a, N2y) | iki kişiye iki ayrı çıktı | biri dışarıda kalır | E_CIKTI |
+| Yanlış Stant (O20, O2a, O2y) | yanlış duran buluşu bul, taşı, nedenini söyle | doğru duran buluş seçilir ya da yanlış alan | E_ALAN, E_KAVRAM |
+| Akıllı mı, Değil mi (P20, P2a, P2y) | ölçen, karar veren, iş yapan sistemi ayır | pil ya da fiş akıllı sanılır | E_KAVRAM |
 
 ## L04–L12
 Ayrıntılı plan: `KALAN_LEVELLER.md`.

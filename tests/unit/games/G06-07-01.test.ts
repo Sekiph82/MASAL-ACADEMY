@@ -9,7 +9,7 @@ const fresh = (seed = 1): any => ({ _rng: 1, seed, turn: 0, log: [], ...R.init(s
 const manifest = JSON.parse(readFileSync(join(dir, 'masal.json'), 'utf8'));
 const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
-const BUILDS = R.JOBS.filter((q: any) => q.kind !== 'fair');
+const BUILDS = R.JOBS.filter((q: any) => q.events);
 const job = (id: string) => R.JOBS.find((q: any) => q.id === id);
 const sim = (id: string, parts: object) => R.simulate(job(id), { ...R.solutions(job(id))[0], ...parts });
 const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
@@ -30,16 +30,46 @@ describe('doğruluk tablosu', () => {
   it('L02 ve L03: her işin kurulumu beklenen; yalnız tartışmalı işte iki kurulum da çalışır', () => {
     const want: Record<string, string[]> = {
       A20: ['isi,mesaj'], A2a: ['mesafe,mesaj'], A2b: ['isik,mesaj'], A2y: ['nem,mesaj'], B20: ['mesafe,mesaj'], B2a: ['isi,mesaj'], B2b: ['ses,mesaj'], B2y: ['nem,mesaj'],
-      C20: ['ag,lamba', 'kisa,lamba'], C2a: ['kisa,hoparlor'], C2b: ['ag,pompa'], C2y: ['ag,lamba'], D20: ['nem,pompa'], D2a: ['mesafe,lamba'], D2b: ['mesafe,hoparlor'], D2y: ['hareket,hoparlor'],
+      C20: ['kisa,lamba'], C2a: ['kisa,hoparlor'], C2b: ['ag,pompa'], C2y: ['ag,lamba'], D20: ['nem,pompa'], D2a: ['mesafe,lamba'], D2b: ['mesafe,hoparlor'], D2y: ['hareket,hoparlor'],
       E20: ['mesafe,kural,mesaj'], E2a: ['mesafe,kural,mesaj'], E2b: ['mesafe,kural,mesaj'], E2y: ['mesafe,kural,mesaj'], F20: ['isi,lamba'], F2a: ['mesafe,ekran'], F2y: ['nem,hoparlor'],
-      G30: ['isi,kural,mesaj', 'isi,yz,mesaj'], G3a: ['mesafe,kural,lamba'], G3b: ['isi,kural,hoparlor'], G3y: ['isi,kural,lamba'],
+      G30: ['isi,kural,mesaj'], G3a: ['mesafe,kural,lamba'], G3b: ['isi,kural,hoparlor'], G3y: ['isi,kural,lamba'],
       H30: ['kamera,yz,mesaj'], H3a: ['ses,yz,mesaj'], H3b: ['kamera,yz,mesaj'], H3y: ['ses,yz,mesaj'], I30: ['yz,mesaj'], I3a: ['yz,mesaj'], I3b: ['yz,mesaj'], I3y: ['yz,mesaj'],
       J30: ['kural,lamba'], J3a: ['yz,hoparlor'], J3b: ['kural,lamba'], J3y: ['yz,hoparlor'], K30: ['ses,yz,mesaj'], K3a: ['isi,kural,mesaj'], K3b: ['ses,yz,mesaj'], K3y: ['isik,kural,mesaj'],
+      M20: ['isi,bulut'], M2a: ['ses,kart'], M2y: ['hareket,bulut'], N20: ['hoparlor,lamba', 'lamba,hoparlor'], N2a: ['lamba,mesaj', 'mesaj,lamba'], N2y: ['hoparlor,mesaj', 'mesaj,hoparlor'],
     };
     const jobs = BUILDS.filter((x: any) => x.level);
     expect(jobs.map((q: any) => q.id).sort()).toEqual(Object.keys(want).sort());
     for (const q of jobs) expect(R.solutions(q).map((b: any) => q.open.map((k: string) => b[k]).join(',')).sort(), q.id).toEqual(want[q.id]);
-    for (const q of jobs) if (want[q.id]!.length > 1) expect(q.argue, q.id).toBe(true);
+    // İki sıra yalnız iki çıktılı işte: hangi parça 1. ya da 2. yuvada, fark etmez.
+    for (const q of jobs) if (want[q.id]!.length > 1) expect(q.users, q.id).toBeTruthy();
+  });
+  it('geçen her kurulumun doğru bir nedeni var: neden sorulan işte tek kurulum geçer', () => {
+    for (const q of R.JOBS.filter((x: any) => x.argue || x.stalls)) expect(R.solutions(q), q.id).toHaveLength(1);
+  });
+  it('metindeki koşulu deneme de sınar', () => {
+    // C20: internet ara sıra kesiliyor. G30: pil on gün yetmeli. F20: salonun öbür ucundan küçük ekran seçilmiyor.
+    expect(sim('C20', { baglanti: 'ag' })).toMatchObject({ ok: false, err: 'E_BAG' });
+    expect(job('C20').events.some((e: any) => e.cut && e.want)).toBe(true);
+    expect(sim('G30', { beyin: 'yz' })).toMatchObject({ ok: false, err: 'E_PIL' });
+    expect(sim('F20', { cikti: 'ekran' })).toMatchObject({ ok: false, err: 'E_CIKTI' });
+    expect(tr['F20.E_CIKTI.ekran']).toContain('seçilmiyor');
+    expect(sim('M2a', { hafiza: 'bulut' })).toMatchObject({ ok: false, err: 'E_HAFIZA' });
+    expect(sim('M20', { hafiza: 'kart' })).toMatchObject({ ok: false, err: 'E_HAFIZA' });
+    expect(sim('N20', { cikti: 'hoparlor', cikti2: 'hoparlor' })).toMatchObject({ ok: false, err: 'E_CIKTI' });
+    // Duş buharı nemdir: nem sözü geçen işte buhar "ıslaklık değil" diye sunulmaz.
+    expect(Object.entries(tr).filter(([k, v]) => k.startsWith('A2y.') && /buhar/i.test(v as string))).toEqual([]);
+  });
+  it('uzun neden doğru cevabı ele vermez: en uzun ve en kısa olma sayısı dengeli', () => {
+    const sets = BUILDS.filter((q: any) => q.level).flatMap((q: any) => {
+      const keys = q.two ? [`why.${q.id}.n.ok`, `why.${q.id}.n.x1`, `why.${q.id}.n.x2`]
+        : q.stalls ? [`why.${q.id}.${q.area[0]}`, `why.${q.id}.x1`, `why.${q.id}.x2`]
+          : q.argue ? [`why.${q.id}.ok`, `why.${q.id}.x1`, `why.${q.id}.x2`] : [];
+      return keys.length ? [keys.map((k) => (tr[k] as string).length)] : [];
+    });
+    expect(sets).toHaveLength(16);
+    const longest = sets.filter(([ok, a, b]) => ok! >= Math.max(a!, b!)).length, shortest = sets.filter(([ok, a, b]) => ok! <= Math.min(a!, b!)).length;
+    expect(longest).toBeGreaterThanOrEqual(4); expect(longest).toBeLessThanOrEqual(6);
+    expect(shortest).toBeGreaterThanOrEqual(4); expect(shortest).toBeLessThanOrEqual(7);
   });
   it('iki müşteri: hazır cihaz birine aynen uyar, öbürüne uymaz; tek parça değişince uyar', () => {
     const jobs = BUILDS.filter((x: any) => x.two);
@@ -76,7 +106,8 @@ describe('doğruluk tablosu', () => {
   // Kurallardan bağımsız yazılmış tek cihaz modeli: her iş, her parça birleşimi, her olay.
   const DRAIN = (b: any) => 1 + (b.beyin === 'yz' ? 2 : 0) + (b.baglanti === 'ag' ? 1 : 0) + (b.algilayici === 'kamera' ? 2 : 0) + (b.algilayici === 'konum' ? 1 : 0);
   const CAP = (q: any, b: any) => ({ pilk: 6, pilb: 30, gunes: q.sun ? 9999 : 4, priz: q.socket ? 9999 : 0 } as any)[b.guc];
-  const NET = (q: any, b: any) => b.baglanti === 'ag' && !q.noweb;
+  const NET = (q: any, b: any, ev?: any) => b.baglanti === 'ag' && !q.noweb && !ev?.cut;
+  const OUT = (b: any) => [b.cikti, b.cikti2].filter(Boolean);
   it('her olayın cümlesi, resmi ve hükmü aynı cihaz modeline uyar', () => {
     let seen = 0;
     for (const q of BUILDS) for (const b of R.combos(q)) {
@@ -91,8 +122,8 @@ describe('doğruluk tablosu', () => {
         expect(e.r === 'dead', where).toBe(!powered);
         expect(P.dead, where).toBe(!powered);
         expect(!!e.code, where).toBe(e.r !== 'right' && e.r !== 'quiet');
-        const reaches = (b.cikti !== 'mesaj' && !q.remote) || NET(q, b) || (b.baglanti === 'kisa' && !q.far);
-        expect(P.message === 'got', where).toBe(b.cikti === 'mesaj' && e.id !== 'vet' && powered && reaches && (e.r === 'right' || e.r === 'false'));
+        const reaches = (!OUT(b).includes('mesaj') && !q.remote) || NET(q, b, ev) || (b.baglanti === 'kisa' && !q.far);
+        expect(P.message === 'got', where).toBe(OUT(b).includes('mesaj') && e.id !== 'vet' && powered && reaches && (e.r === 'right' || e.r === 'false'));
         if (e.id === 'vet') {
           const route = powered && b.govde === 'tasma' && b.algilayici === 'konum' && b.hafiza === 'bulut' && NET(q, b);
           expect(e.r === 'right', where).toBe(route);
@@ -106,7 +137,7 @@ describe('doğruluk tablosu', () => {
         expect(!!P.covered, where).toBe(e.r === 'covered');
         if (P.does) { expect(powered && b.govde !== 'baslik', where).toBe(true); expect(P.does).toBe(b.cikti); expect(e.r === 'away' || e.r === 'missed' || e.r === 'quiet').toBe(false); }
         if (text.includes('{did}')) expect(P.does, where).toBe(b.cikti);
-        if (e.r === 'right') { expect(ev.want, where).toBe(true); expect(reaches && q.reach[b.cikti], where).toBe(true); expect(b.govde === 'kutu' && ev.away, where).toBeFalsy(); }
+        if (e.r === 'right') { expect(ev.want, where).toBe(true); expect(reaches && (q.keeps ? q.keeps.includes(b.hafiza) && (b.hafiza !== 'bulut' || NET(q, b, ev)) : q.users ? q.users.every((u: string[]) => OUT(b).some((o) => u.includes(o))) : q.reach[b.cikti]), where).toBeTruthy(); expect(b.govde === 'kutu' && ev.away, where).toBeFalsy(); }
         if (e.r === 'quiet') expect(ev.want, where).toBe(false);
       }
     }
@@ -121,8 +152,9 @@ describe('akış', () => {
   const L01 = ['T1', 'S1', 'S2', 'T2', 'C1', 'C2', 'T3', 'D1', 'D2', 'T4', 'A1', 'A2', 'T5', 'P1', 'P2', 'T6', 'T7', 'T9', 'T8'];
   const L02 = ['A20', 'A2a', 'A2b', 'B20', 'B2a', 'B2b', 'C20', 'C2a', 'C2b', 'D20', 'D2a', 'D2b', 'E20', 'E2a', 'E2b', 'F20', 'F2a'];
   const L03 = ['G30', 'G3a', 'G3b', 'H30', 'H3a', 'H3b', 'I30', 'I3a', 'I3b', 'J30', 'J3a', 'J3b', 'K30', 'K3a', 'K3b'];
-  const ORDER = [...L01, ...L02, ...L03];
-  it('her tohumda doğru yol 51 işi (20 farklı, 31 tekrar) sırayla bitirir; yedekler gelmez, üç bölüm sırayla kapanır', () => {
+  const L04 = ['M20', 'M2a', 'N20', 'N2a', 'O20', 'O2a', 'P20', 'P2a'];
+  const ORDER = [...L01, ...L02, ...L03, ...L04];
+  it('her tohumda doğru yol 59 işi (24 farklı, 35 tekrar) sırayla bitirir; yedekler gelmez, üç bölüm sırayla kapanır', () => {
     for (const seed of SEEDS) {
       const S = fresh(seed);
       const events: any[] = [];
@@ -131,8 +163,8 @@ describe('akış', () => {
       expect(S.records.map((r: any) => r.id)).toEqual(ORDER);
       expect(S.records.every((r: any) => r.clean)).toBe(true);
       const done = events.filter((e) => e.type === 'level_completed').map((e) => [e.payload.levelId.slice(-3), e.payload.tasksTotal]);
-      expect(done).toEqual([['L01', 19], ['L02', 17], ['L03', 15]]);
-      expect(events.filter((e) => e.type === 'level_started').map((e) => e.payload.levelId.slice(-3))).toEqual(['L02', 'L03']);
+      expect(done).toEqual([['L01', 19], ['L02', 17], ['L03', 15], ['L04', 8]]);
+      expect(events.filter((e) => e.type === 'level_started').map((e) => e.payload.levelId.slice(-3))).toEqual(['L02', 'L03', 'L04']);
     }
   }, 60000);
   it('tekrarlar asıl işin hemen ardından, aynı beceriyle ve azalan yardımla gelir; doğru parça komşudan farklıdır', () => {
@@ -150,11 +182,11 @@ describe('akış', () => {
     }
   });
   it('L02 ve L03 zincirleri: yeni iş, hemen ardından tekrarları, sonda yalnız gerekirse gelen yedek', () => {
-    for (const letter of 'ABCDEFGHIJK') {
+    for (const letter of 'ABCDEFGHIJKMNOP') {
       const chain = R.JOBS.filter((q: any) => q.level && q.id[0] === letter);
       const [head, ...reps] = chain;
       expect(head.rep, head.id).toBeUndefined();
-      expect(reps.map((q: any) => q.extra || 0), letter).toEqual(letter === 'F' ? [0, 2] : [0, 0, 2]);
+      expect(reps.map((q: any) => q.extra || 0), letter).toEqual('FMNOP'.includes(letter) ? [0, 2] : [0, 0, 2]);
       expect(reps.every((q: any) => q.rep === head.id && q.skill === head.skill), letter).toBe(true);
       expect(new Set(chain.map((q: any) => tr[`${q.id}.need`])).size, letter).toBe(chain.length);
     }
@@ -205,7 +237,7 @@ describe('akış', () => {
     while (!S.done) { if (S.step === 'rest') { expect(S.records.length - at).toBe(10); at = S.records.length; } act(S, [...R.goodActions(S)][0] as string); }
     expect(at).toBe(50);
     // Farklı görev: yeni beceri getiren asıl işler; tekrar ve yedek sayılmaz.
-    expect(R.PLANNED.filter((q: any) => !q.rep)).toHaveLength(20);
+    expect(R.PLANNED.filter((q: any) => !q.rep)).toHaveLength(24);
   });
   it('stantlar iki ya da üç tane; ulaşım yalnız doğru olabildiği işte; her nedenin metni var ve doğru neden tek başına en uzun değil', () => {
     for (const q of BUILDS.filter((x: any) => x.stalls)) {
@@ -441,6 +473,71 @@ describe('canlı kayıt (a164eee)', () => {
     expect(s).toMatchObject({ done: false, jid: 'A20', step: 'build' });
     expect(R.validSave(s)).toBe(true);
     R.solve(s);
+  });
+});
+
+describe('yeni kararlar', () => {
+  const at = (id: string, seed = 3) => {
+    const S = fresh(seed);
+    while (R.job(S).id !== id || S.step === 'lesson' || S.step === 'intro') act(S, [...R.goodActions(S)][0] as string);
+    return S;
+  };
+  it('yanlış stant: doğru yerdeki buluşu seçmek E_ALAN verir ve sahne değişmez', () => {
+    const S = at('O20');
+    expect(S.step).toBe('spot');
+    expect(act(S, 'spot-T3')[0]).toMatchObject({ type: 'attempt', payload: { errorCode: 'E_ALAN' } });
+    expect(S.step).toBe('spot');
+    act(S, 'spot-T1'); act(S, 'area-uretim'); act(S, 'why-ok');
+    expect(S.records.at(-1)).toMatchObject({ id: 'O20', clean: false });
+  });
+  it('akıllı mı: hepsini işaretlemek ya da birini atlamak geçmez, yanlış kartlar söylenir', () => {
+    const S = at('P20'), q = R.job(S);
+    expect(ids(S)).not.toContain('check');
+    for (const x of q.items) act(S, `mark-${x.id}`);
+    expect(act(S, 'check')[0]).toMatchObject({ payload: { errorCode: 'E_KAVRAM' } });
+    expect(S.back).toEqual(q.items.filter((x: any) => !x.yes).map((x: any) => x.id));
+    for (const id of [...S.back]) act(S, `mark-${id}`);
+    act(S, 'check');
+    expect(S.records.at(-1)).toMatchObject({ id: 'P20', clean: false });
+    for (const x of q.items) expect(tr[`P20.no.${x.id}`]).toBeTruthy();
+  });
+  it('iki kişi: her yuva kendi tepsisinden dolar', () => {
+    const S = at('N20');
+    act(S, 'bay-cikti2'); act(S, 'put-lamba');
+    expect(S.build.cikti2).toBe('lamba'); expect(S.build.cikti).toBeUndefined();
+    act(S, 'bay-cikti'); act(S, 'put-hoparlor');
+    expect(R.validSave(S)).toBe(true);
+    expect(R.simulate(R.job(S), S.build).ok).toBe(true);
+  });
+});
+
+describe('yayımlanmış sürüm kaydı (69647f2)', () => {
+  const finished = () => {
+    const S = fresh(9);
+    while (R.job(S).id !== 'M20') act(S, [...R.goodActions(S)][0] as string);
+    const records = S.records.slice();
+    expect(records).toHaveLength(51);
+    return { S, save: { ...JSON.parse(JSON.stringify(S)), ti: R.JOBS.findIndex((q: any) => q.id === 'K3b'), jid: 'K3b', step: 'done', done: true, records, news: undefined } };
+  };
+  it('bitirmiş oyuncu yeni müşterilerden sürer ve bu ekranda söylenir', () => {
+    const s = R.upgrade(finished().save);
+    expect(s).toMatchObject({ done: false, jid: 'M20', news: true });
+    expect(tr['ui.news']).toContain('yeni müşteriler');
+    for (const id of R.solve(s)) act(s, id);
+    expect(R.status(s)).toBe('won');
+  });
+  it.each([
+    ['C20', { algilayici: 'mesafe', cikti: 'lamba', baglanti: 'ag' }],
+    ['G30', { algilayici: 'isi', beyin: 'yz', cikti: 'mesaj' }],
+  ])('%s: eskiden geçen kurulumla neden sorusunda kalan kayıt denemeye döner ve biter', (id, parts) => {
+    const S = fresh(9);
+    while (R.job(S).id !== id || S.step === 'lesson') act(S, [...R.goodActions(S)][0] as string);
+    const old = { ...JSON.parse(JSON.stringify(S)), step: 'why', area: 'ok', build: { ...S.build, ...parts }, bay: R.job(S).open[0] };
+    const s = R.upgrade(old);
+    expect(s).toMatchObject({ jid: id, step: 'result' });
+    expect(s.res.ok).toBe(false);
+    for (const a of R.solve(s)) act(s, a);
+    expect(R.status(s)).toBe('won');
   });
 });
 
