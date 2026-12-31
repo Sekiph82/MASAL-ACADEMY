@@ -50,7 +50,7 @@ export function startStage(o = {}) {
   dressRooms(); buildStations(now_); landmark(w);
   spawnHero(0, 30, 0); toStation(now_, true); if (now_ === 0 && o.intro) greeter();
   ui.hud(true); ui.hearts(H.hp, H.max); ui.gems(s.gems); ui.combo(0); ui.ask(null); prog(); $('#smash').innerHTML = I.smash; $('#jump').innerHTML = I.jump; music(w); musicRate(1); G.tick = tick;
-  if (o.intro) tutorial(); else ui.banner(C.ISLANDS[w], `Ada ${w + 1}`, 1500);
+  if (o.intro) tutorial();
   if (K.S.done) st.done = true;
   card(); return st;
 }
@@ -88,7 +88,7 @@ function shrine(q) {
   for (const s of G.S.solids) if (Math.hypot(s.x - q.cx, s.z - z) < 2.6) s.off = true; st.upd.push(() => { if (!st.done && p.visible && Math.abs(H.pos.x - q.cx) < 1.4 && Math.abs(H.pos.z - z) < 0.7 && H.pos.y < q.y + 2.5) { st.done = true; finish(q); } });
 }
 const until = (fn) => new Promise(r => { const run = G.run, k = () => { if (run !== G.run) return; if (fn()) r(); else G.timers.push({ t: G.t + 0.1, r: k }); }; k(); });
-function breakCrate(c) { st.crates.splice(st.crates.indexOf(c), 1); unbox(c.b); drop(c.g); sfx('crate'); shake(0.18); parts.burst(c.x, c.y + 0.5, c.z, c.gold ? ['#ffc628', '#fff2b0'] : ['#c98a45', '#8f5a28', '#e0a860'], 16, { size: 0.26, up: 6 }); dropGems(c.x, c.y, c.z, c.gold ? 8 : 2); }
+function breakCrate(c) { st.crates.splice(st.crates.indexOf(c), 1); unbox(c.b); drop(c.g); sfx('crate'); shake(0.18); parts.burst(c.x, c.y + 0.5, c.z, c.gold ? ['#ffc628', '#fff2b0'] : ['#c98a45', '#8f5a28', '#e0a860'], 16, { size: 0.26, up: 6 }); dropGems(c.x, c.y, c.z, c.gold ? 8 : 2); c.holds?.(); }
 function dressRooms() {
   const S = G.S, r = S.r; for (const q of S.R) {
     const free = (x, z) => S.h(x, z) === q.y && !S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.1) && Math.hypot(x - q.cx, z - q.cz) > 3.2 && z > q.cz;
@@ -241,9 +241,30 @@ function buildStations(now_) {
   for (const t of tasksOf(st.c)) st.stations[t] = station(t, now_);
 }
 
+// ---------- kaynaktaki geliş: parçalar adaya tek tek zıplayarak gelir ----------
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function popIn(mesh, k, p) {
+  if (calm()) return; const base = mesh.scale.x || 1; mesh.scale.setScalar(0.01);
+  wait(0.12 + k * 0.16).then(() => { if (!mesh.parent) return; tw(0.35, (e) => mesh.scale.setScalar(Math.max(0.01, base * e)), E.back); parts.burst(p.x, p.y + 0.6, p.z, BC[k % 6], 8, { up: 4, speed: 2.5 }); sfx('plank'); });
+}
+/** Sonraki görevlerin tek başına bölümünde bir parça yüksekte durur (zıpla) ya da sandığın içindedir (kır). */
+function twist(q, sp, key) {
+  if (!R.independent(K.S) || level().t < 5 || sp.way !== 'carry') return;
+  const times = (x) => sp.solution.filter((y) => y === x).length, i = sp.solution.slice().sort((a, b) => times(a) - times(b))[0], o = q.items[i]; // en az alınacak parça if (!o || o.gone) return;
+  if (level().t % 2) {
+    const h = 0.95, stone = new VB().box(1.7, h, 1.7, 0, h / 2, 0, '#8a93a8', { r: 0.16 }).box(1.8, 0.16, 1.8, 0, h, 0, '#5fcf52', { r: 0.06 }).mesh(mat({ world: false }));
+    put_(q, stone, o.p.clone()); (q.boxes ||= []).push(box(o.p.x, o.p.z, 1.7, 1.7, o.p.y + h + 0.02, o.p.y, { safe: true })); o.p = o.p.clone(); o.p.y += h + 0.02; o.high = true; if (o.g) o.g.position.copy(o.p);
+  } else if (q.opened !== key) {
+    addCrate(o.p.x, o.p.y, o.p.z, false); const c = st.crates[st.crates.length - 1]; o.boxed = c; if (o.g) o.g.visible = false;
+    const ask = label('?', 0.9, { color: '#ffe066' }); put_(q, ask, new V3(o.p.x, o.p.y + 1.7, o.p.z));
+    c.holds = () => { q.opened = key; o.boxed = null; drop(ask); if (o.g) { o.g.visible = true; popIn(o.g, 0, o.p); } };
+  }
+}
+function unboxAll(q) { for (const o of q.items || []) if (o.boxed) { const c = o.boxed, i = st.crates.indexOf(c); if (i >= 0) { st.crates.splice(i, 1); unbox(c.b); drop(c.g); } o.boxed = null; } }
+
 // ---------- kuralların durumunu dünyada göstermek ----------
 const cur_ = () => (st && !K.S.done && !st.free ? st.stations[level().t] : null);
-function clearDyn(q) { clearBoxes(q); for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; q.rest = null; }
+function clearDyn(q) { unboxAll(q); clearBoxes(q); for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; q.rest = null; }
 const put_ = (q, mesh, p) => { mesh.position.copy(p); G.scene.add(mesh); q.dyn.push(mesh); return mesh; };
 /** Hedefe konmuş parçaların yeri (görevin hedefine göre). */
 function placed(q, sp, bag) {
@@ -268,6 +289,8 @@ function sync(q) {
   if (!q || !K || K.S.done) return; const s = K.S, sp = R.stepOf(s); clearDyn(q); q.built = true;
   if (q.kind === 'stones') { if (!q.rows.length) q.build(); return; }
   if (q.leverProp) q.leverProp.visible = sp.way === 'carry' || sp.way === 'smash';
+  const key = `${s.li}-${s.rep}-${s.step}`, fresh = q.popKey !== key; q.popKey = key;
+  const dropped = fresh ? -1 : s.bag.length > (q.had || 0) ? s.bag.length - 1 : -1; q.had = s.bag.length;
   const n = sp.items.length;
   q.halo ||= halo(); q.halo2 ||= halo();
   if (sp.way === 'jump' || sp.way === 'lever') {
@@ -276,12 +299,14 @@ function sync(q) {
       else { const lv = leverProp(p.x, p.y, p.z); q.dyn.push(lv); g.lever = lv; const lb = label(it.label, 0.78); lb.position.set(0, 2.25, 0); g.add(lb); }
       put_(q, g, p); return { i, p, g }; });
   } else if (sp.way === 'smash') {
-    q.items = sp.items.map((it, i) => { const p = q.home(i, n), open = s.bag.includes(i), c = M.makeChest(open), g = new T.Group(); c.scale.setScalar(open ? 0.8 : 1); if (open) c.rotation.z = 0.35; g.add(c); const lb = label(open ? `✓ ${it.label}` : it.label, 0.78, open ? { color: '#ffe066' } : {}); lb.position.set(0, 1.75, 0); g.add(lb); put_(q, g, p); return { i, p, g }; });
+    q.items = sp.items.map((it, i) => { const p = q.home(i, n), open = s.bag.includes(i), c = M.makeChest(open), g = new T.Group(); c.scale.setScalar(open ? 0.8 : 1); if (open) c.rotation.z = 0.35; g.add(c); const lb = label(open ? `✓ ${it.label}` : it.label, 0.78, open ? { color: '#ffe066' } : {}); lb.position.set(0, 1.75, 0); g.add(lb); put_(q, g, p); return { i, p, g, lb }; });
   } else {
     q.items = sp.items.map((it, i) => ({ i, p: q.home(i, n), gone: !it.inf && (s.bag.includes(i) || s.hold === i) }));
     for (const o of q.items) if (!o.gone) { o.g = put_(q, itemMesh(sp.look, sp.items[o.i].label, o.i, sp.items[o.i].v), o.p); if (sp.items[o.i].inf) for (const d of [[-0.5, -0.5], [0.5, -0.55]]) { const extra = itemMesh(sp.look, '', o.i); extra.scale.setScalar(0.62); put_(q, extra, new V3(o.p.x + d[0], o.p.y, o.p.z + d[1])); } }
+    for (const o of q.items) if (o.g) o.lb = o.g.children.find((c) => c.isSprite);
+    twist(q, sp, key);
     // Köprüde tek başına görevde parçalar denenene kadar yanda istiflenir (önden belli olmaz).
-    if (q.g) laid(q, sp, s.bag, R.modeled(s) || !R.independent(s));
+    if (q.g) { const n0 = q.dyn.length; laid(q, sp, s.bag, R.modeled(s) || !R.independent(s)); if (dropped >= 0) fall(q.dyn[n0 + dropped]); }
     else {
       if (q.kind === 'court' && !sp.max) { const t = Number(sp.head.split(' ')[0]); q.tile = t || 1; }
       placed(q, sp, s.bag).forEach((w, k) => { if (!w) return; const it = sp.items[s.bag[k]]; let m;
@@ -289,10 +314,11 @@ function sync(q) {
         else if (w.h) { m = new T.Group(); const c = bx3(0.56, w.h, 1.2, BC[k % 6]); c.position.y = w.h / 2; m.add(c); const lb = label(it.label, 0.45); lb.position.y = w.h + 0.35 + (k % 2) * 0.4; m.add(lb); }
         else if (w.sx) { m = new T.Group(); m.add(bx3(w.sx, 0.14, w.sz, BC[k % 6])); }
         else { m = itemMesh(sp.look, it.label, s.bag[k], it.v); m.scale.setScalar(w.s || 1); }
-        put_(q, m, w.p); });
+        put_(q, m, w.p); if (k === dropped) fall(m); });
       if (q.kind === 'court' && sp.a) { const lb = label(`${sp.a} m × ${sp.b} m`, 0.6); put_(q, lb, new V3(q.x, q.y + 0.6, q.target.z + 2.2)); }
     }
   }
+  if (fresh && st.open === q.t) (q.items || []).forEach((o) => { if (o.g && o.g.visible) popIn(o.g, K.S.order.indexOf(o.i), o.p); });
   // hedefin üstünde: görevin başlığı, altında biriken hesap
   const high = q.mon ? 3.7 : q.g ? 2.2 : q.kind === 'scale' ? 3.4 : 3.6;
   const z = q.g ? q.g.za - q.g.len / 2 : q.target.z;
@@ -302,6 +328,8 @@ function sync(q) {
   if (line) put_(q, label(line, 0.82), new V3(q.x, q.y + high - 0.95, z + (q.mon ? 1.9 : 0.2)));
   if (q.mon) q.mon.fat = Math.min(0.3, s.bag.length * 0.03);
 }
+/** Konan parça yukarıdan düşer ve yerine oturur. */
+function fall(m) { if (!m || calm()) return; const y = m.position.y; m.position.y = y + 4; tw(0.32, (e) => { m.position.y = y + 4 * (1 - e); }, E.in).then(() => { sfx('plank'); shake(0.18); }); }
 function laid(q, sp, bag, shown, roll) {
   const { g, y } = q, L = g.len, u = L / sp.want, z0 = g.za - 0.5; let at_ = 0;
   bag.forEach((i, k) => {
@@ -321,7 +349,7 @@ function context(q) {
   if (sp.way === 'carry') {
     if (s.hold !== null) return near2(q.target, q.g ? 2.6 : 3.4) ? out('put', 'Koy') : out('drop', 'Bırak');
     if (s.bag.length && near2(q.lever, 1.8)) return out('check', 'Kolu çek');
-    const o = nearest(q.items, 1.5); if (o) return out(`take-${o.i}`, 'Al');
+    const o = nearest(q.items.filter((x) => !x.boxed && (!x.high || H.pos.y > x.p.y - 0.4)), 1.5); if (o) return out(`take-${o.i}`, 'Al');
     return s.bag.length && near2(q.target, q.g ? 2.2 : 3.2) ? out('back', 'Geri al') : null;
   }
   if (sp.way === 'smash') { if (s.bag.length && near2(q.lever, 1.8)) return out('check', 'Kolu çek'); const o = nearest(q.items, 1.8); return o ? out(`hit-${o.i}`, s.bag.includes(o.i) ? 'Kapat' : 'Kır') : null; }
@@ -334,6 +362,8 @@ function useButton() {
   if (key === shownCtx) return; shownCtx = key; b.hidden = !c;
   if (c) { b.textContent = c.text; b.setAttribute('data-ga-action', c.id); b.setAttribute('data-ga-prompt', c.id); } else { b.removeAttribute('data-ga-action'); b.removeAttribute('data-ga-prompt'); }
 }
+/** Kahraman parçanın önündeyken yazı başının üstüne çıkar. */
+function liftLabels(q) { for (const o of q?.items || []) { if (!o.lb) continue; o.ly ??= o.lb.position.y; const near = Math.hypot(H.pos.x - o.p.x, H.pos.z - o.p.z) < 1.9; o.lb.position.y += ((near ? o.ly + 1.7 : o.ly) - o.lb.position.y) * 0.3; } }
 function heldUpdate(q) {
   const s = K.S, i = q && !s.done ? s.hold : null, key = i == null ? '' : `${level().id}:${s.step}:${i}`;
   if (st.heldKey !== key) { if (st.held) drop(st.held); st.held = null; st.heldKey = key; if (i != null) { const sp = R.stepOf(s); st.held = itemMesh(sp.look, sp.items[i].label, i, sp.items[i].v); st.held.scale.setScalar(0.8); G.scene.add(st.held); } }
@@ -396,7 +426,11 @@ function wrong(q, before, res) {
   if (sp.way === 'jump') { const b = q.boxes?.find((x) => x.pad === res.chosen), o = q.items[res.chosen]; if (o) tw(0.5, (k) => { o.g.position.y = q.y - k * 0.5; }).then(() => wait(0.9)).then(() => tw(0.3, (k) => { o.g.position.y = q.y - 0.5 + k * 0.5; })); if (b) { const p = q.spawn; H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; G.snapSoft = 1; } return; }
   if (sp.way === 'lever') { const o = q.items[res.chosen]; o?.g.lever?.pull(); return; }
   if (sp.way === 'smash') { shake(0.3); wait(0.2).then(() => sync(q)); return; }
-  if (q.g) { clearDyn(q); laid(q, sp, res.chosen, true, true); st.hold = G.t + 2; wait(1.8).then(() => { if (st && cur_() === q) sync(q); }); return; }
+  if (q.g) {
+    clearDyn(q); laid(q, sp, res.chosen, true, true); st.hold = G.t + 2.6;
+    if (res.value > sp.want) { const m = q.dyn[q.dyn.length - 1]; wait(0.9).then(() => { if (!m?.parent) return; sfx('wob'); const y = m.position.y; tw(0.3, (k) => { m.rotation.x = -k * 0.35; }).then(() => tw(0.8, (k) => { m.rotation.x = -0.35 - k * 2; m.position.y = y - k * k * 14; })); }); }
+    wait(2.4).then(() => { if (st && cur_() === q) { q.had = 0; sync(q); } }); return;
+  }
   if (q.mon) { q.mon.open = 1; sfx('spit'); pop3('PTÜÜ!', q.x + 2, q.y + 2.6, q.target.z + 0.6, { h: 0.85, color: '#ffb3c7' }); wait(0.7).then(() => { q.mon.open = 0; }); }
   if (q.prop?.userData.beam) { const d = res.value > sp.want ? -0.16 : 0.16; tw(0.4, (k) => { q.prop.userData.beam.rotation.z = d * k; }).then(() => wait(0.9)).then(() => tw(0.4, (k) => { q.prop.userData.beam.rotation.z = d * (1 - k); })); }
   if (q.kind === 'cannon') { const d = (res.value - sp.want) / sp.want * 6, c = bx3(0.6, 0.6, 0.6, '#1c2340', { r: 0.3 }); G.scene.add(c); tw(0.7, (k) => c.position.set(q.x, q.y + 1 + Math.sin(k * Math.PI) * 3, q.target.z - 1.2 - k * clamp(5 + d, 1.5, 11))).then(() => { parts.burst(c.position.x, q.y + 0.5, c.position.z, ['#fff', '#bfe6ff'], 24, { up: 6 }); drop(c); }); }
@@ -514,7 +548,7 @@ function tick(dt) {
     if (q.prop?.userData.lamps && sp.a) q.prop.userData.lamps.forEach((l, i) => { const p = (i ? sp.b : sp.a) * 0.35, on = (G.t % p) < 0.35; l.scale.setScalar(on ? 1.35 : 0.8); l.material.color.setScalar(on ? 1.6 : 0.45); });
     glow(q);
   }
-  heldUpdate(q); freeUpdate(dt); useButton();
+  liftLabels(q); heldUpdate(q); freeUpdate(dt); useButton();
   if (H.wildT > 0) H.wildT -= dt; view.mFinal.uniforms.hue.value += ((H.wildT > 0 ? 0.8 : 0) - view.mFinal.uniforms.hue.value) * Math.min(1, dt * 5); ui.wild(H.wildT > 0 ? H.wildT / 9 : H.wild, H.wildT > 0);
   camera(dt);
 }

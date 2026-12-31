@@ -127,7 +127,7 @@ body #corner button,body #corner #pause{width:50px;height:50px;min-width:50px;mi
 /* kart: tek kısa cümle, sesli oku ve ipucu */
 body #dock{max-width:min(720px,calc(100vw - 820px)) !important;min-width:380px;bottom:calc(10px + env(safe-area-inset-bottom))}
 #ask .say,#ask .bulbx{flex:none;width:48px;height:48px;border:0;border-radius:14px;display:grid;place-items:center;background:#1e5fae;color:#fff;padding:9px}
-#ask .bulbx{background:#ffd23f;color:#1c2340}
+#ask .bulbx{background:#1c2340}
 #ask .say svg,#ask .bulbx svg{width:100%;height:100%}
 body #ask,body #ask.far{flex-direction:row;gap:12px;align-items:center;background:var(--paper);border-radius:22px;border-bottom:7px solid #d9ccb0;padding:8px 12px}
 #ask p{margin:0;font:700 21px/1.25 var(--big);color:var(--ink);text-align:left;flex:1}
