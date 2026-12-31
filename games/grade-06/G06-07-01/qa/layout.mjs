@@ -55,6 +55,8 @@ try {
             if (r.left < w.left - 1 || r.right > w.right + 1 || r.top < w.top - 1 || r.bottom > w.bottom + 1) out.push(`${at}: sahneden taşıyor ${name}`);
             for (const [who, f] of faces) if (hit(r, f)) out.push(`${at}: yüzü örtüyor ${who} ← ${name}`);
           }
+          // Kişi, hayvan, araç ve eşya sahnenin içinde durur.
+          for (const e of world.querySelectorAll('.actor:not(.ar), .prop')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < w.left - 2 || r.right > w.right + 2 || r.top < w.top - 2 || r.bottom > w.bottom + 2)) out.push(`${at}: sahneden taşıyor ${e.dataset.actor || e.className}`); }
           // Balon cihazın ya da taşıyıcısının arkasında kalmaz.
           const things = [...world.querySelectorAll('.gadget img, .stand.shelf, .stand.shelter')].map((e) => e.getBoundingClientRect());
           for (const [name, r] of labels) if (name.startsWith('say') && things.some((x) => hit(r, x))) out.push(`${at}: cihazla çakışıyor ${name}`);

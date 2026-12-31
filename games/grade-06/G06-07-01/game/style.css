@@ -385,6 +385,11 @@ button.sign { box-shadow: 0 0 0 4px var(--mint) inset; }
 
 .cistern { position: absolute; left: 17%; bottom: 7%; width: 19%; filter: drop-shadow(0 6px 6px #0005); }
 
+.prop.aquarium { width: 24%; } .prop.oven { width: 18%; } .prop.cupboard { width: 17%; } .prop.cupboard.open { width: 23%; } .prop.bicycle { width: 26%; } .prop.case { width: 18%; } .prop.window { width: 20%; } .prop.window.broken { width: 20%; }
+.prop.aquarium img, .prop.oven img, .prop.cupboard img, .prop.bicycle img, .prop.case img, .prop.window img { height: auto; }
+
+.tag.far.on { background: var(--mint); color: var(--ink); }
+
 /* İki müşteri */
 .two { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; touch-action: pan-y; background: linear-gradient(#1b123055, #1b123099), url(assets/bg-bench.webp) center / cover; border-radius: 18px; padding: 8px; }
 .ttop { display: flex; gap: 12px; align-items: center; background: var(--paper); color: var(--ink); border-radius: 16px; padding: 6px 12px; flex: none; }

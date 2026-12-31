@@ -114,12 +114,14 @@ try {
     const info = await page.evaluate((id) => { const R = window.GAME_RULES, q = R.JOBS.find((j) => j.id === id); const sol = R.solutions(q)[0];
       // Sahnede gösterilecek yanlışlar: her açık yuvadan bir yanlış parça.
       const auto = q.open.map((slot) => q.tray[slot].filter((m) => m !== sol[slot]).map((m) => ({ [slot]: m })).find((c) => !R.simulate(q, { ...sol, ...c }).ok)).filter(Boolean);
-      return { open: q.open, sol, auto, stalls: !!q.stalls }; }, k);
+      // Onarımda (ve iki müşteride) yalnız bir parça değişir: yanlışlar hazır cihaza göre tek parçadır.
+      const given = q.given ? q.open.flatMap((slot) => q.tray[slot].filter((m) => m !== q.given[slot] && m !== sol[slot]).map((m) => ({ [slot]: m }))).filter((c) => !R.simulate(q, { ...q.fixed, ...q.given, ...c }).ok).slice(0, 2) : null;
+      return { open: q.open, sol, auto: given || auto, given: q.given || null, stalls: !!q.stalls }; }, k);
     const sol = Object.fromEntries(info.open.map((o) => [o, info.sol[o]]));
     await shot(`${k}-1-bos`);
     let w = 0;
     for (const change of WRONG[k] || info.auto.slice(0, 2)) {
-      await setParts({ ...sol, ...change }, k === 'T2');
+      await setParts(info.given ? change : { ...sol, ...change }, k === 'T2');
       if (w === 0) await shot(`${k}-2-kurulu`);
       await tap('test');
       const res = await page.evaluate(() => window.__GA__.state().res);
@@ -127,7 +129,7 @@ try {
       await shot(`${k}-3-yanlis${++w}-${res.err}`);
       await tap('fix');
     }
-    await setParts(sol, false);
+    await setParts(info.given ? Object.fromEntries(Object.entries(sol).filter(([slot, m]) => m !== info.given[slot])) : sol, false);
     await tap('test');
     await shot(`${k}-4-dogru`);
     if (await page.locator('[data-view="1"]').count()) { await page.locator('[data-view="1"]').tap(); await shot(`${k}-5-an2`); }

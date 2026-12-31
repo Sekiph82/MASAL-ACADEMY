@@ -15,6 +15,7 @@ NAMES = {
     'props3': ['prop-glass', 'prop-pole', 'prop-pedestal'],
     'props4': ['prop-gate-shut', 'prop-gate-open', 'prop-coop', 'prop-puddle', 'prop-stairs', 'prop-radio', 'prop-tvset', 'prop-book', 'prop-line', 'prop-wind', 'prop-tank-full', 'prop-tank-low'],
     'props5': ['prop-crate-ok', 'prop-crate-bad', 'prop-leaves', 'prop-crow', 'prop-ambulance', 'prop-ourcar', 'prop-boar', 'prop-vase', 'prop-path'],
+    'props6': ['prop-aquarium', 'prop-oven', 'prop-cupboard', 'prop-cupboard-open', 'prop-bicycle', 'prop-case', 'prop-window', 'prop-window-broken'],
     'stalls': ['stall-saglik', 'stall-egitim', 'stall-uretim', 'stall-ulasim', 'stall-iletisim', 'stall-eglence'],
     'emblems': ['em-saglik', 'em-egitim', 'em-uretim', 'em-eglence', 'em-iletisim', 'em-giyilebilir', 'em-artirilmis', 'em-sanal', 'em-yz', 'em-bulut'],
     'cast2': ['bin', 'bin-full', 'bus', 'truck', 'skeleton', 'dino', 'cow', 'hatice', 'vet', 'cat', 'guide', 'bench'],
@@ -22,7 +23,7 @@ NAMES = {
 entries, sizes = [], {}
 
 def add(path, src, note=None):
-    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-30' if src in ('props4', 'props5') else '2026-12-27' if src.startswith('props') else '2026-12-26'}}
+    e = {'path': path, 'kind': 'image', 'source': {'kind': 'generated', 'tool': 'codex-imagegen (ChatGPT oturumlu Codex CLI)', 'draft': f'art/drafts/{src}.png', 'license': 'LicenseRef-Codex-ImageGen', 'sha256': hashlib.sha256((OUT / path).read_bytes()).hexdigest(), 'at': '2026-12-30' if src in ('props4', 'props5', 'props6') else '2026-12-27' if src.startswith('props') else '2026-12-26'}}
     entries.append(e)
 
 for sheet, names in NAMES.items():
@@ -34,7 +35,7 @@ for sheet, names in NAMES.items():
     spill = np.clip(key, 0, None) * (alpha < 255)
     rgba = np.dstack([np.clip(r - spill, 0, 255), g, np.clip(b - spill, 0, 255), alpha]).astype(np.uint8)
     lab, n = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
-    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2), 'props1': (3, 2), 'props2': (3, 2), 'props3': (3, 1), 'props5': (3, 3)}.get(sheet, (4, 3))
+    cols, rows = {'emblems': (5, 2), 'stalls': (3, 2), 'props1': (3, 2), 'props2': (3, 2), 'props3': (3, 1), 'props5': (3, 3), 'props6': (4, 2)}.get(sheet, (4, 3))
     H, W = alpha.shape
     cells = {}
     for i, sl in enumerate(ndimage.find_objects(lab), 1):

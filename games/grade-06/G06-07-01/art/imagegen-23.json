@@ -1,0 +1,16 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-07-01/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props6.png",
+   "prompt": "Sprite sheet 1536x1024 on a perfectly flat solid magenta #FF00FF background, exactly 4 columns and 2 rows, one object per cell, straight front view. Row 1: (1) a home aquarium on a small wooden stand with two orange fish, green plants and blue water; (2) a kitchen oven with a glass door showing a warm orange glow; (3) a tall wooden pantry cupboard with both doors closed; (4) the same pantry cupboard with one door standing wide open, shelves with jars inside. Row 2: (5) a child's bicycle seen from the side, red frame; (6) a museum glass display case on a wooden base holding a small old clay jug; (7) a wooden house window with two intact glass panes; (8) the same wooden window with one pane broken, a few glass shards at the bottom edge. Polished modern animated-film style exactly like the reference sheet (same soft volumetric shading, clean crisp shapes, warm soft light from upper left, rich calm colours), for players aged 11-12, not babyish, original design. Each object whole, small inside its cell, no part closer than 40 pixels to its cell edge or 80 pixels to the image border, wide magenta gaps so objects never touch each other, no ground shadow, no people. No text, no letters, no numbers, no logos, no watermark, no brand. No magenta or purple colour on any object. The finished sheet must exist as a PNG file on disk when you are done.",
+   "references": [
+    "games/grade-06/G06-07-01/art/drafts/cast2.png",
+    "games/grade-06/G06-07-01/art/drafts/props1.png"
+   ]
+  }
+ ]
+}

@@ -166,7 +166,8 @@ const lamp = (x, b, on) => h('div', { class: `lamp ${on ? 'on' : ''}`, style: `l
 const PROP = { door: 'door-open', 'door shut': 'door-shut', 'trough full': 'trough-full', 'trough low': 'trough-half', 'trough dry': 'trough-empty', post: 'post', 'post has': 'post-has', hive: 'hive', glass: 'glass', cradle: 'cradle', washer: 'washer',
   'gate shut': 'gate-shut', gate: 'gate-open', coop: 'coop', puddle: 'puddle', stairs: 'stairs', radio: 'radio', tvset: 'tvset', book: 'book', line: 'line', wind: 'wind', path: 'path',
   'cistern full': 'tank-full', 'cistern low': 'tank-low', 'crate ok': 'crate-ok', 'crate bad': 'crate-bad', 'crate leaf': 'leaves', crow: 'crow', ambulance: 'ambulance', ourcar: 'ourcar', boar: 'boar',
-  vase: 'vase', 'pedestal empty': 'pedestal' };
+  vase: 'vase', 'pedestal empty': 'pedestal',
+  aquarium: 'aquarium', oven: 'oven', cupboard: 'cupboard', 'cupboard open': 'cupboard-open', bicycle: 'bicycle', case: 'case', window: 'window', 'window broken': 'window-broken' };
 function extra([kind, a, x, b, height]) {
   if (kind === 'a') return actor(a, x, b, height);
   if (kind === 's') return at(x, b, 'say', t(`say.x.${a}`));
@@ -308,6 +309,8 @@ function world(q, b, res, k) {
     if (CAST[q.id] && ['garden', 'field'].includes(q.scene)) add(h('div', { class: `streetlamp ${acted ? 'on' : ''}`, style: `left:${x}%;height:${y}%` }, h('i', {}), h('b', {})));
     else { if (CAST[q.id]) add(h('i', { class: 'cord', style: `left:${x}%;bottom:${y + 14}%` })); add(lamp(x, y, acted)); }
   }
+  // Uzaktaki çıktının nerede olduğu yazar: sahnedeki lamba, pompa ya da hoparlör o yerdekidir.
+  if (q.remote && out === q.remote) add(at(dev[0] > 45 ? 18 : 72, 78, `tag far ${acted ? 'on' : ''}`, t(`${q.id}.farName`)));
   if (P.message === 'got') add(h('div', { class: 'envelope', style: `--x:${cx}%;--y:${100 - top}%`, html: icon('mesaj') }));
   if (P.message === 'stuck') add(at(cx, top, 'blocked', h('i', { html: icon('mesaj') }), h('b', {}, '✕')));
   if (src) add(h('div', { class: 'caption' }, h('b', {}, when(q, src)), h('span', {}, t(`${q.id}.ev.${src.id}`))));
@@ -462,9 +465,11 @@ function render() {
   document.body.dataset.mode = mode; document.body.dataset.job = q.id;
   const done = new Set(S.records.map((r) => r.id));
   // Sayaç, gelen yedek işleri de sayar: her yeni iş numarayı ilerletir.
-  const list = R.JOBS.filter((j) => !j.extra || done.has(j.id) || j.id === q.id);
+  // Sayaç ve noktalar yalnız bu bölümün işleridir: elli nokta ekranı taşırır.
+  const level = R.levelOf(q);
+  const list = R.JOBS.filter((j) => R.levelOf(j) === level && (!j.extra || done.has(j.id) || j.id === q.id));
   const nth = Math.min(list.length, list.filter((j) => done.has(j.id)).length + (done.has(q.id) || S.done ? 0 : 1));
-  $('level').textContent = `${t('ui.job', { n: nth, m: list.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
+  $('level').textContent = `${t('ui.chapter', { n: R.LEVELS.findIndex((l) => l.id === level) + 1 })} · ${t('ui.job', { n: nth, m: list.length })} · ${t(`${q.id}.name`)} · ${t(q.rep ? 'ui.phase.rep' : `ui.phase.${q.phase}`)}`;
   $('progress').replaceChildren(...list.map((j) => h('li', { class: done.has(j.id) ? 'ok' : j.id === q.id ? 'now' : '' })));
   $('progress').setAttribute('aria-label', t('ui.progress'));
   if (mode !== 'result') { clearTimeout(replay.timer); replay = { key: null, k: 0, done: false, timer: 0 }; }
