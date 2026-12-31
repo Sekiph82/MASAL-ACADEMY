@@ -1,0 +1,56 @@
+{
+ "viewport": "1400x876",
+ "steps": [
+  "ready",
+  "take-torch",
+  "again",
+  "take-binoculars",
+  "next",
+  "take-compass",
+  "next",
+  "ready",
+  "take-torch-branch",
+  "next",
+  "ready"
+ ],
+ "errors": [
+  "page.screenshot: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+ ],
+ "frames": {
+  "L1": {
+   "count": 600,
+   "meanMs": 19.44366666666667,
+   "p95Ms": 33.400000000001455,
+   "worstMs": 100.10000000000218,
+   "over60Budget": 395,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 563,
+   "tris": 3374324,
+   "calls": 143
+  },
+  "L2": {
+   "count": 578,
+   "meanMs": 18.107785467128032,
+   "p95Ms": 33.299999999995634,
+   "worstMs": 200.09999999999854,
+   "over60Budget": 361,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 563,
+   "tris": 3071932,
+   "calls": 180
+  }
+ },
+ "loadMs": 5365,
+ "info": {
+  "profile": "hafif",
+  "scale": 1,
+  "width": 900,
+  "height": 563,
+  "tris": 3081218,
+  "calls": 144
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "beats": [
+  {
+   "id": "G06-04-16-L01",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "eşya adları"
+   ],
+   "goal": "İpucundaki eşyayı kütükte bul.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L02",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "yer sözleri"
+   ],
+   "goal": "Eşyayı söylenen yerden al.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L03",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "çevre sorunları"
+   ],
+   "goal": "Cümledeki sorunu uçarak bul.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L04",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "should/must"
+   ],
+   "goal": "Sorunu çöz ve anlat.",
+   "minutes": 3
+  }
+ ]
+}

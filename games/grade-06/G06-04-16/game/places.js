@@ -1,0 +1,61 @@
+// Ormandaki yerler: harita, yol göstergesi ve görev nesneleri aynı verileri kullanır (biri kayarsa hepsi kayar).
+// Saf işlevler (DOM ve ekran yok); tests/unit/games/G06-04-16.test.ts doğrudan yükler.
+import { limbAxis, landAxis } from './forest/world.js';
+
+export const SITES = { litter: [4.6, -2.9], fire: [-3.2, 2.1], stumps: [6.6, 2.7], tap: [-3.6, -2.4] };
+export const CAMP_S = [.2, .95, 1.75, 2.55];            // devrik kütükteki dört eşya yeri
+export const BRANCH_S = [1.45, 2.55];                   // uzun daldaki iki eşya yeri
+export const GROUND_SPOTS = [[2.9, -1.25], [3.45, .95]]; // yerdeki iki eşya yeri
+
+/** Devrik kütüğün noktası: dünya verisindeki satır düzenli 4×4 matrisle (placed.log). */
+export function logPoint(m, s) {
+  const [x, y, z] = landAxis(s);
+  return [m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]];
+}
+const mean = (pts) => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+
+export const LABEL_S = { branch: 3.9, log: CAMP_S[3] };
+
+/** Haritada adı yazan yerler: yalnız oyunun ipuçlarında geçen sözler. Sorun yerleri adlandırılmaz (cevap olur). */
+export function places(m) {
+  // adlar dal ile kütüğün kesiştiği yerden uzak uçlara bağlanır: hangisi hangisi belli olsun
+  const branch = limbAxis(LABEL_S.branch), log = logPoint(m, LABEL_S.log);
+  return [
+    { id: 'nest', name: 'nest', at: [0, 0] },
+    { id: 'branch', name: 'long branch', at: [branch[0], branch[1]] },
+    { id: 'log', name: 'fallen log', at: [log[0], log[1]] },
+  ];
+}
+
+export const MAP = { x0: -6, x1: 12, y0: -7.2, y1: 7.2 };
+export function toMap([x, y], w, h) { return [(x - MAP.x0) / (MAP.x1 - MAP.x0) * w, (MAP.y1 - y) / (MAP.y1 - MAP.y0) * h]; }
+export function fromMap([px, py], w, h) { return [MAP.x0 + px / w * (MAP.x1 - MAP.x0), MAP.y1 - py / h * (MAP.y1 - MAP.y0)]; }
+
+/** Görevdeki arama alanı: seçeneklerin hepsini kapsar, hangi varyant olduğundan bağımsızdır. */
+export function taskArea(m, li) {
+  if (li === 0) return { at: mean(CAMP_S.map((s) => logPoint(m, s))), r: 2 };
+  if (li === 1) return { at: mean([...BRANCH_S.map((s) => limbAxis(s)), ...GROUND_SPOTS]), r: 2.4 };
+  if (li === 2) return { at: mean(Object.values(SITES)), r: 7 };
+  return null;
+}
+
+/**
+ * Yol göstergesinin baktığı yer. Görevde yalnız alanı gösterir (nesneyi ve uzaklığı değil);
+ * 'do'/'bin' adımlarında hepsi yapılacak işlerin ortası. `left` = kalan işlerin yerleri.
+ */
+export function guideArea(m, li, stage, left = []) {
+  if (stage === 'find') return taskArea(m, li);
+  if (['tool', 'do', 'bin'].includes(stage) && left.length) return { at: mean(left), r: 1.5 };
+  return null;
+}
+
+/**
+ * Yardım ışığı: aynı görevde iki yanlıştan sonra (kurallar S.glow der), aranacak bölgeyi gösterir, noktayı değil.
+ * Kuş bölümünde bölge sorun yerinden kaydırılmış geniş bir dairedir; diğerlerinde bütün arama alanı.
+ */
+export function glowArea(m, li, target, glow) {
+  if (!glow) return null;
+  if (li !== 2) return taskArea(m, li);
+  const [x, y] = SITES[target];
+  return { at: [x + (x > 0 ? -1.4 : 1.4), y + (y > 0 ? -1 : 1)], r: 3.4 };
+}

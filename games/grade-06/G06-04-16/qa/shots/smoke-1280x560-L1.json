@@ -1,0 +1,161 @@
+{
+ "viewport": "1280x560",
+ "steps": [
+  "ready",
+  "take-torch",
+  "again",
+  "take-torch",
+  "again",
+  "take-compass",
+  "next",
+  "take-torch",
+  "next",
+  "ready",
+  "take-torch-branch",
+  "next"
+ ],
+ "errors": [],
+ "frames": {
+  "L1": {
+   "count": 600,
+   "meanMs": 16.69366666666667,
+   "p95Ms": 16.799999999999272,
+   "worstMs": 33.30000000000291,
+   "over60Budget": 369,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 394,
+   "tris": 3528148,
+   "calls": 145
+  },
+  "L2": {
+   "count": 395,
+   "meanMs": 17.974177215189872,
+   "p95Ms": 33.29999999999927,
+   "worstMs": 149.89999999999782,
+   "over60Budget": 251,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 394,
+   "tris": 3129278,
+   "calls": 150
+  }
+ },
+ "loadMs": 3663,
+ "info": {
+  "profile": "hafif",
+  "scale": 1,
+  "width": 900,
+  "height": 394,
+  "tris": 3233442,
+  "calls": 144
+ },
+ "map": [
+  {
+   "name": "L1-harita",
+   "glow": false,
+   "boxes": [
+    [
+     "mute",
+     1161,
+     14,
+     105,
+     52
+    ],
+    [
+     "map-btn",
+     1180,
+     78,
+     86,
+     52
+    ],
+    [
+     "nest",
+     393,
+     165,
+     84,
+     54
+    ],
+    [
+     "long branch",
+     671,
+     153,
+     164,
+     54
+    ],
+    [
+     "fallen log",
+     437,
+     305,
+     137,
+     54
+    ]
+   ]
+  },
+  {
+   "name": "L1-harita-isik",
+   "glow": true,
+   "boxes": [
+    [
+     "mute",
+     1161,
+     14,
+     105,
+     52
+    ],
+    [
+     "map-btn",
+     1180,
+     78,
+     86,
+     52
+    ],
+    [
+     "nest",
+     393,
+     165,
+     84,
+     54
+    ],
+    [
+     "long branch",
+     671,
+     153,
+     164,
+     54
+    ],
+    [
+     "fallen log",
+     437,
+     305,
+     137,
+     54
+    ]
+   ]
+  }
+ ],
+ "end": {
+  "li": 2,
+  "stage": "intro",
+  "hint": 0,
+  "v": "litter",
+  "target": "litter",
+  "good": "ready"
+ },
+ "spoken": [
+  "Someone wants to go fishing in the river. Find the thing they need on the fallen log.",
+  "long branch",
+  "torch",
+  "Someone wants to watch birds. Find the thing they need on the fallen log.",
+  "torch",
+  "Someone is lost and wants to find north. Find the thing they need on the fallen log.",
+  "binoculars",
+  "compass",
+  "It is getting dark. Find the thing that gives light on the fallen log.",
+  "binoculars",
+  "torch",
+  "It is going to be dark. Take the torch that is on the long branch."
+ ]
+}

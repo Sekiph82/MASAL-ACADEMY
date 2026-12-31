@@ -1,0 +1,95 @@
+{
+ "id": "G06-04-16",
+ "subjectId": "ING",
+ "title": "Orman Kâşifi (Wildlife Explorer)",
+ "topic": "Hayvanlar: doğada yaşam ve çevre sorunları",
+ "entry": "games/G06-04-16/game/index.html",
+ "status": "in_development",
+ "curriculumStatus": "partially_verified",
+ "curriculumNote": "ENG.6.7 Life in Nature & Global Problems. Görev listesi KISMİ; öğretmen doğrulaması yapılmadı. Hayvanlar tek başına çıktı değildir.",
+ "outcomeIds": [
+  "G6-ING-140",
+  "G6-ING-141",
+  "G6-ING-145",
+  "G6-ING-146",
+  "G6-ING-148",
+  "G6-ING-149",
+  "G6-ING-153"
+ ],
+ "levels": [
+  {
+   "levelId": "G06-04-16-L01",
+   "title": "İpucu kütükte",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-ING-140",
+    "G6-ING-145",
+    "G6-ING-148"
+   ],
+   "errorCodes": [
+    "E_THING"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L02",
+   "title": "Dalda mı, yerde mi?",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-141",
+    "G6-ING-146",
+    "G6-ING-148"
+   ],
+   "errorCodes": [
+    "E_THING",
+    "E_PLACE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L03",
+   "title": "Kuş bakışı",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-140",
+    "G6-ING-146"
+   ],
+   "errorCodes": [
+    "E_PROBLEM"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L04",
+   "title": "Sıra çözümde",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-149",
+    "G6-ING-153"
+   ],
+   "errorCodes": [
+    "E_SOLUTION",
+    "E_BIN",
+    "E_SENTENCE"
+   ]
+  }
+ ],
+ "errorToLevel": {
+  "E_THING": "G06-04-16-L01",
+  "E_PLACE": "G06-04-16-L02",
+  "E_PROBLEM": "G06-04-16-L03",
+  "E_SOLUTION": "G06-04-16-L04",
+  "E_BIN": "G06-04-16-L04",
+  "E_SENTENCE": "G06-04-16-L04"
+ },
+ "upstream": {
+  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+  "components": [
+   "harness/cli (ga validate)",
+   "ga-kernel"
+  ],
+  "customCodeRationale": "Orman, hayvan gözleri ve hareket thom-reilly/opus-demos out-on-a-limb (bd44dc16, MIT) ve Zambrini/squirrel-view (58a137cf, MIT) kaynaklarından; görev, nesne, ses yönergesi ve kayıt MASAL koduyla."
+ },
+ "assetLicenses": [
+  "MIT",
+  "OFL-1.1",
+  "project-original"
+ ]
+}

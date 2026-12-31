@@ -1,0 +1,405 @@
+{
+ "gameId": "G06-04-16",
+ "assets": [
+  {
+   "path": "data/forest.bin",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 6995348,
+   "sha256": "affeb0ccbd86f399d408a9f560cf84cb40372a070579b75b2185d97fe9390cf5"
+  },
+  {
+   "path": "data/steps.bin",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 838736,
+   "sha256": "caadf43dd339f53f309e4b2a9ae9acabc0745198c77e4dd6d77b8a56506177c9"
+  },
+  {
+   "path": "era-graphics.js",
+   "license": "project-original",
+   "source": "MASAL ortak SDK",
+   "bytes": 9756,
+   "sha256": "0eaae462e194cdfab67073c09e2a3af7e17ac05f223a178c72c873a70a071b6f"
+  },
+  {
+   "path": "fonts/figtree-latin-wght-normal.woff2",
+   "license": "OFL-1.1",
+   "source": "Google Fonts (kaynak paketteki kopya)",
+   "bytes": 20156,
+   "sha256": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd"
+  },
+  {
+   "path": "fonts/young-serif-latin-400-normal.woff2",
+   "license": "OFL-1.1",
+   "source": "Google Fonts (kaynak paketteki kopya)",
+   "bytes": 26992,
+   "sha256": "6ba68b9927ad2a640d32cbea050ffc2b5d0ae6cbaa785afe470da9d6bf0ef39f"
+  },
+  {
+   "path": "forest/build.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 47032,
+   "sha256": "13dde23074f43b147b057c954e6acb76d279af596838e6e81d239e292f36af5b"
+  },
+  {
+   "path": "forest/glsl.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 5170,
+   "sha256": "8e10ec2f79530b74144402202d87f5bd15173ecbdbe2e834e0ce0259f887a8ce"
+  },
+  {
+   "path": "forest/guide.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 2331,
+   "sha256": "6e4cfcf3fa1a9efe2199c31f4a59f1a2fd5dcf7d22980211cf1849472f768bb6"
+  },
+  {
+   "path": "forest/human.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 4964,
+   "sha256": "c0dfd8bc454ea8b8efab8372e4507581bac1c8aed29eccc3961ebbe75517a696"
+  },
+  {
+   "path": "forest/jay.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 12715,
+   "sha256": "44277601f29201eba7a8795d1d2171c14f66729fe90917b9e682083fa10abe94"
+  },
+  {
+   "path": "forest/load.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 3208,
+   "sha256": "b4a9c25d4b3dc9915d8e0fc13ddb048f73ab9730e958c3f3836ce1af8308af49"
+  },
+  {
+   "path": "forest/paws.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 11421,
+   "sha256": "7888a6d03cd21903bfdf79d956b015525e505139e9c649889aaa3ce6a953a5b0"
+  },
+  {
+   "path": "forest/pick.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 14083,
+   "sha256": "d5022b71ccdb8df7a00cddd76b73aa816d6cf7c336fe7bcec1b7371efda09e06"
+  },
+  {
+   "path": "forest/post.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 7748,
+   "sha256": "20f81f990b5fe8a8dbc8aa600a5753d9eb69ec672facf28f05085a60ea150f2d"
+  },
+  {
+   "path": "forest/sound.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 7687,
+   "sha256": "fe35f4a2cdcbc32a03018fdf621654d1b5b67a57907ece6d1d87cef9b61ae8db"
+  },
+  {
+   "path": "forest/squirrel.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 17216,
+   "sha256": "b38a1c2e2a8daf4936d17cd05a2138ffdc7ab217683342fe5c874d1e33109ac9"
+  },
+  {
+   "path": "forest/wings.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 6587,
+   "sha256": "8be38b09fb11562d70668a8354d940de4b041a088054953f366e739b4273fd40"
+  },
+  {
+   "path": "forest/world.js",
+   "license": "MIT",
+   "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
+   "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
+   "bytes": 11442,
+   "sha256": "978122ff27da13031c3a30ce43b93c8f2648827d3123a19470527fa1a6cc3b62"
+  },
+  {
+   "path": "ga-kernel.js",
+   "license": "project-original",
+   "source": "MASAL ortak SDK",
+   "bytes": 24610,
+   "sha256": "c9b9f990e11503585dcfc1ea2cca52692a5373cfa6d66eb1d59a67744bfb6a45"
+  },
+  {
+   "path": "i18n.js",
+   "license": "project-original",
+   "source": "MASAL ortak SDK",
+   "bytes": 894,
+   "sha256": "3737adc46539f4fd82c306eb428e3cd0ea1f06a1575cf0233c36ad51bc96c60b"
+  },
+  {
+   "path": "i18n/tr.json",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 9461,
+   "sha256": "0de094701a9dbfe12aa7c4a71ce8a08cda64960ade7be2a4408f738652185d3c"
+  },
+  {
+   "path": "img/bark.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 504560,
+   "sha256": "56b28042aa539c35bb12cef11e6e6b1230dd3273042ea1133ed1e514b9236080"
+  },
+  {
+   "path": "img/bark_n.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 1017582,
+   "sha256": "ea227f4cd6cddfcc8c76258206bead1c97791ca06ef44ea395c1fae68fc3fd75"
+  },
+  {
+   "path": "img/fern.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 58510,
+   "sha256": "9fe9d56a8ecb4b468fe0f71b30ad5613a6ba1c023f7cb0300823b4ad87ed1e7a"
+  },
+  {
+   "path": "img/leaf.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 128042,
+   "sha256": "7dd0df2787796d56eb37a137678e8aafac0e49efa092c7ab6fe1eabc70c5330d"
+  },
+  {
+   "path": "img/litter.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 180070,
+   "sha256": "48ce388b21d25e89fcc28e808343020f27f4883e59a98c7b5515b337579bdffd"
+  },
+  {
+   "path": "img/litter_n.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 315206,
+   "sha256": "5b0d97ff438d8c4adab1169b46abca202ceddf2c84679def114b1ea2107b70bc"
+  },
+  {
+   "path": "img/moss.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 44168,
+   "sha256": "56f14d543b527c311bfe1a9d2459089d8b8a1c36bbeac4bbeb3416e2218218c8"
+  },
+  {
+   "path": "img/moss_n.webp",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "art/pack.py ile küçültüldü/ikili pakete çevrildi",
+   "bytes": 146546,
+   "sha256": "3b0cc111e707dc57a7b58d98307ce8a3fd82f1974392b996b2d3e54d2bd03dbf"
+  },
+  {
+   "path": "index.html",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 1686,
+   "sha256": "3081c4632618e12464cd9b9b73023046152166e5ffc273899aa127f5da2803ba"
+  },
+  {
+   "path": "main.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 41957,
+   "sha256": "8584d84628d611cc065defd88569f4334a0a4b921a0b991f24f14311215f5161"
+  },
+  {
+   "path": "map.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 6066,
+   "sha256": "e8048983a4111ecd770c79d8a786b1fbd45650f391c080c519bde1b52c3ff234"
+  },
+  {
+   "path": "masal-bridge.js",
+   "license": "project-original",
+   "source": "MASAL ortak SDK",
+   "bytes": 4133,
+   "sha256": "5f2eec1299377660de31ca0569a04c881ce8eb33a5be65bd95215918d172517e"
+  },
+  {
+   "path": "places.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 3235,
+   "sha256": "76180d5c3142d434548eb47e0033df09d83c2b35e9e1fad2b56ae44e272ed9f8"
+  },
+  {
+   "path": "props.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 13848,
+   "sha256": "2f95313a83f51ae5a2ff460effbff917ab7942318d6b68b9999c1c9d1e84e94c"
+  },
+  {
+   "path": "rules.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 11624,
+   "sha256": "ecadb2c0a21d54b1b9e8106c1f1a6fa4ace1a5e8470c5a69517a5004aa0298c3"
+  },
+  {
+   "path": "snd/chaffinch0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 17598,
+   "sha256": "5bc09253bb9fc1a58e4dc8a1ad544582a33efe7574ecac86407c4d2adf6c2193"
+  },
+  {
+   "path": "snd/crickets.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 104533,
+   "sha256": "b3033208256ebf550bf63cca9784dad92da3626babd8a4916be3eee474c8ef9d"
+  },
+  {
+   "path": "snd/drum0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 13392,
+   "sha256": "2077391e3fbcb57cbf3410405df112db7490d448fa80e276a5243937fd743bff"
+  },
+  {
+   "path": "snd/goldcrest0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 15221,
+   "sha256": "5cc96a3e1f24460bab5819410236385a7b84e2915ef776f4ee9443320d18a8f3"
+  },
+  {
+   "path": "snd/nuthatch0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 15769,
+   "sha256": "3edb730d025525d05e9d4cb32c4bbd621b733f96c667026fb65a8bf007fe100d"
+  },
+  {
+   "path": "snd/owl0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 40821,
+   "sha256": "2c91f036c6e777cbd67d6e07c8050021fb7f02d85275e063a853f5ca6080f6ae"
+  },
+  {
+   "path": "snd/pigeon0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 23267,
+   "sha256": "97bd4d700ae5a575646144fb05e86400f7fe8f361e186db1bc7ab1b3dd84093e"
+  },
+  {
+   "path": "snd/robin0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 16684,
+   "sha256": "18202627e26a8950e0ec2db2d0f5c01608f2cb9e212068006364587fb57d66cf"
+  },
+  {
+   "path": "snd/robin1.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 20341,
+   "sha256": "e06c26716ceef088d775b7875f75ef89afd8f6e0ac79246f7e400a959692ebe1"
+  },
+  {
+   "path": "snd/robin2.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 17964,
+   "sha256": "0737ee1c161ca4e851bee9f8a8a562a9ab7cb951940836857e04414f07b4982d"
+  },
+  {
+   "path": "snd/tit0.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 17232,
+   "sha256": "96a9d59ba96729609368359e0fc42681e54cb18b9db47a1681fb506bd4c76a9b"
+  },
+  {
+   "path": "snd/tit1.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 21987,
+   "sha256": "342a9b5d053935141272ab3596d46ccc3665290bd8762acd3fc1575417327918"
+  },
+  {
+   "path": "snd/wind.mp3",
+   "license": "MIT",
+   "source": "Zambrini/squirrel-view-opus-5-6 @58a137cf65fce8c2e81041c948b04234eba3e2e8 (via out-on-a-limb)",
+   "note": "sesler",
+   "bytes": 280600,
+   "sha256": "34b90de1c88d9d9adf51fade5f5d71115b9bdee557d46e3dee3a26868e4e14e5"
+  },
+  {
+   "path": "style.css",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 7511,
+   "sha256": "d3e7cb01625c5cdcfa7ce9cf42b176069029270aa731877c510fca0d0a39f972"
+  },
+  {
+   "path": "vendor/three.core.js",
+   "license": "MIT",
+   "source": "three.js (kaynak paketteki kopya)",
+   "bytes": 1474799,
+   "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+  },
+  {
+   "path": "vendor/three.module.js",
+   "license": "MIT",
+   "source": "three.js (kaynak paketteki kopya)",
+   "bytes": 658900,
+   "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+  }
+ ]
+}

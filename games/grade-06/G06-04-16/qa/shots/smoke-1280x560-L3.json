@@ -1,0 +1,120 @@
+{
+ "viewport": "1280x560",
+ "steps": [
+  "ready",
+  "take-fire",
+  "again",
+  "take-stumps",
+  "next",
+  "take-tap",
+  "next",
+  "ready",
+  "tool-sapling",
+  "plant-1",
+  "plant-2",
+  "plant-3",
+  "word-0",
+  "word-1",
+  "word-3",
+  "say",
+  "next"
+ ],
+ "errors": [],
+ "frames": {
+  "L3": {
+   "count": 600,
+   "meanMs": 17.443833333333338,
+   "p95Ms": 16.700000000000728,
+   "worstMs": 433.2999999999993,
+   "over60Budget": 379,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 394,
+   "tris": 2556708,
+   "calls": 131
+  },
+  "L4": {
+   "count": 600,
+   "meanMs": 16.666166666666662,
+   "p95Ms": 16.700000000004366,
+   "worstMs": 16.80000000000291,
+   "over60Budget": 381,
+   "profile": "hafif",
+   "scale": 1,
+   "width": 900,
+   "height": 394,
+   "tris": 2697432,
+   "calls": 130
+  }
+ },
+ "loadMs": 4275,
+ "info": {
+  "profile": "hafif",
+  "scale": 1,
+  "width": 900,
+  "height": 394,
+  "tris": 3233442,
+  "calls": 144
+ },
+ "map": [
+  {
+   "name": "serbest-harita",
+   "glow": false,
+   "boxes": [
+    [
+     "mute",
+     1161,
+     14,
+     105,
+     52
+    ],
+    [
+     "map-btn",
+     1180,
+     78,
+     86,
+     52
+    ],
+    [
+     "nest",
+     393,
+     165,
+     84,
+     54
+    ],
+    [
+     "long branch",
+     671,
+     153,
+     164,
+     54
+    ],
+    [
+     "fallen log",
+     437,
+     305,
+     137,
+     54
+    ]
+   ]
+  }
+ ],
+ "end": {
+  "li": 3,
+  "stage": "done",
+  "hint": 0,
+  "v": "stumps",
+  "target": "stumps",
+  "good": null
+ },
+ "spoken": [
+  "Someone wants to go fishing in the river. Find the thing they need on the fallen log.",
+  "It is going to be dark. Take the torch that is on the long branch.",
+  "People left plastic bottles and bags on the ground. Animals may eat them and get hurt. Find this problem.",
+  "People cut down the trees. Birds have lost their homes. Find this problem.",
+  "Someone did not turn off the tap. We are wasting water. Find this problem.",
+  "Birds need new homes. Help the forest grow again.",
+  "Well done. The birds will have new homes."
+ ]
+}

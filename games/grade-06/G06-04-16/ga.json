@@ -1,0 +1,114 @@
+{
+ "id": "g06-04-16",
+ "title": "Orman Kâşifi",
+ "tagline": "İngilizce ipucunu ormanda eyleme çevir",
+ "knowledgeGoal": "Doğa etkinlikleri, çevre sorunları ve çözümleriyle ilgili kısa İngilizce cümleleri anlayıp eyleme dönüştür.",
+ "genre": "keşif",
+ "minutes": 12,
+ "entry": "game/index.html",
+ "viewport": {
+  "width": 1400,
+  "height": 876
+ },
+ "playtest": {
+  "episodes": 6,
+  "randomEpisodes": 12,
+  "idleEpisodes": 3,
+  "maxSteps": 1200,
+  "minWinSteps": 8,
+  "rollouts": 2,
+  "rolloutDepth": 6
+ },
+ "version": "0.1.0",
+ "i18n": {
+  "locales": [
+   "tr"
+  ],
+  "default": "tr",
+  "dir": "game/i18n"
+ },
+ "onboarding": {
+  "firstAction": "ready"
+ },
+ "firstlook": {
+  "tr": {
+   "about": [
+    "kütük",
+    "İpucu"
+   ],
+   "goal": [
+    "ipucu",
+    "İpucu"
+   ],
+   "firstAction": [
+    "İpucunu aç"
+   ],
+   "confirmed": [
+    "İngilizce"
+   ],
+   "nextAction": [
+    "Dinle"
+   ]
+  }
+ },
+ "engine": "plain",
+ "style": {
+  "pack": "flat-vector"
+ },
+ "look": {
+  "dimension": "3d",
+  "style": "realistic",
+  "stylisation": "Sincap, kuş ve insan gözünden güneşli yaşlı orman (Out on a limb, MIT).",
+  "palette": [
+   "#15100a",
+   "#2f4a2a",
+   "#7a9a46",
+   "#f0a94a",
+   "#9fc4e8",
+   "#f4ead6"
+  ],
+  "camera": "Birinci kişi",
+  "conceit": "İngilizce cümle ormanda bir işe dönüşür"
+ },
+ "domain": "İngilizce: doğada yaşam ve küresel sorunlar",
+ "platforms": [
+  "tablet"
+ ],
+ "orientation": "landscape",
+ "claims": {
+  "knowledge": true,
+  "agents": false
+ },
+ "ux": {
+  "loss": "none",
+  "numericMeters": false,
+  "turnLimits": false,
+  "consequences": "reaction"
+ },
+ "notext": {
+  "textDriven": true,
+  "endings": "single"
+ },
+ "inputWitness": {
+  "version": 2,
+  "cases": [
+   {
+    "id": "first-input",
+    "seed": 1,
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"ready\"]"
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "stage"
+     ],
+     "equals": "find"
+    }
+   }
+  ]
+ }
+}

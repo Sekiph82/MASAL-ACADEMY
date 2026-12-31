@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "goal": "Doğa etkinlikleri, çevre sorunları ve çözümleriyle ilgili kısa İngilizce cümleleri anlayıp eyleme dönüştürmek.",
+ "learner": "Konuyu bilmeyen 6. sınıf öğrencisi.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "skill",
+   "statement": "İngilizce cümlede istenen şeyi, yeri, sorunu ya da çözümü anla; çözüm cümlesinde should/must + yalın fiil kullan.",
+   "source": "TYMM ENG.6.7 (görev listesi kısmi; reports/curriculum-conflicts.md §3)",
+   "boundary": "approximate",
+   "misconception": "Tek tanıdık sözcüğe bakıp seçmek; should/must sonrası fiile -s/-ing eklemek.",
+   "misconceptionSource": "Tasarım varsayımı, öğretmenle doğrulanacak",
+   "mechanic": "İpucunu dinle, ormanda bul, işi yap, cümlesini kur.",
+   "verification": "tests/unit/games/G06-04-16.test.ts"
+  }
+ ]
+}

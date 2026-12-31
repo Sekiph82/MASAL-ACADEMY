@@ -1,0 +1,550 @@
+// Wildlife Explorer: ormanı (Out on a limb) kurar, kuralları (rules.js) ormandaki eylemlere bağlar.
+// Ormanın ışığı, hareketi ve pençeler kaynaktan; görevler, nesneler, ses yönergeleri ve kayıt MASAL'a ait.
+import * as THREE from './vendor/three.module.js';
+import { loadAll } from './forest/load.js';
+import { makeShared, build } from './forest/build.js';
+import { World, groundZ, limbAxis, landAxis } from './forest/world.js';
+import { Squirrel } from './forest/squirrel.js';
+import { Jay } from './forest/jay.js';
+import { Human } from './forest/human.js';
+import { Paws } from './forest/paws.js';
+import { Wings } from './forest/wings.js';
+import { Post } from './forest/post.js';
+import { Sound } from './forest/sound.js';
+import { Guide } from './forest/guide.js';
+import { Pick } from './forest/pick.js';
+import { propKit, particles, onGround } from './props.js';
+import { SITES, CAMP_S, BRANCH_S, GROUND_SPOTS, guideArea, glowArea } from './places.js';
+import { mapView } from './map.js';
+import * as ERA from './era-graphics.js';
+
+const $ = (id) => document.getElementById(id);
+const R = window.GAME_RULES;
+const K = window.GAKernel(R);
+const bridge = window.MasalBridge || { embedded: false, emit() {}, on() {} };
+const params = new URLSearchParams(location.search);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
+const sun = (az, el) => { const r = Math.PI / 180; return new THREE.Vector3(Math.cos(el * r) * Math.cos(az * r), Math.cos(el * r) * Math.sin(az * r), Math.sin(el * r)); };
+// Gündüz ışığı kaynaktaki değerlerle.
+const DAY = { sun: sun(35, 27), sunCol: [4.6, 3.75, 2.7], sky: [.225, .275, .31], ground: [.085, .060, .028], beta: .0075, haze: [.150, .195, .235], warm: [1, .87, .68], shaft: 1.25, top: [.55, 1.05, 2.1], hor: [2.0, 2.3, 2.5], cloud: [3.4, 3.4, 3.4], cloudy: .75, exposure: 1.22, bloom: .10, sat: 1.12 };
+const WHO = {
+  squirrel: { near: .006, fov: 74, idle: -.03, map: 22, stray: 13, climb: 1.7, tall: 99 },
+  jay: { near: .012, fov: 76, idle: -.05, map: 34, stray: 14, climb: 1, tall: 99 },
+  human: { near: .04, fov: 62, idle: .13, map: 34, stray: 14, climb: 1, tall: 99 },
+};
+
+let t = null, nickname = '', muted = params.has('mute');
+let engine = null;                       // orman yüklenince dolar
+const A = { queue: [] };
+
+// ------------------------------------------------------------ kalite
+function profileFor(renderer) {
+  const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+  const software = /swiftshader|llvmpipe|software|basic render/i.test(name);
+  const p = software
+    ? { name: 'yazilim', leaf: .06, litter: .06, tufts: .15, lodNear: 4, width: 560, samples: 0, shafts: false, canopy: 1024, near: 512 }
+    : { name: 'hafif', leaf: .25, litter: .35, tufts: .45, lodNear: 8, width: 900, samples: 0, shafts: true, canopy: 2048, near: 1024 };
+  // ölçüm için: ?q=yaprak,döküntü,genişlik,msaa,ışınlar,gölge,yakınGölge
+  const q = (params.get('q') || '').split(',').filter((x) => x !== '').map(Number);
+  if (q.length === 7) Object.assign(p, { name: 'olcum', leaf: q[0], litter: q[1], width: q[2], samples: q[3], shafts: !!q[4], canopy: q[5], near: q[6] });
+  return p;
+}
+
+// ------------------------------------------------------------ orman
+async function boot() {
+  const canvas = $('view');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
+  renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0x000000, 1); renderer.info.autoReset = false;
+  const Q = profileFor(renderer);
+  const assets = await loadAll((p) => { $('bar').style.transform = `scaleX(${p})`; });
+  THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+  const { data: D, img, steps } = assets, U = makeShared(), B = build(D, img, U, { litter: Q.litter, tufts: Q.tufts, lodNear: Q.lodNear, clear: CLEAR }), world = new World(D, B);
+  const animals = { squirrel: new Squirrel(world, calm), jay: new Jay(world, calm), human: new Human(world, calm) };
+  Object.assign(animals.jay, { max: 4.5, edge: 9 });
+  const paws = new Paws(D, U, B.scene, world, calm), wings = new Wings(U, B.scene), post = new Post(renderer, U, { samples: Q.samples, shafts: Q.shafts }), sound = new Sound(steps);
+  const camera = new THREE.PerspectiveCamera(74, 1, .006, 420);
+  const pick = new Pick(U, B.scene), guide = new Guide($('guide')), kit = propKit(B, U), fx = particles(B);
+  U.uQuality.value = Q.leaf;
+
+  let who = 'squirrel', player = animals[who], me = WHO[who];
+  const depthTarget = (n) => { const d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return new THREE.WebGLRenderTarget(n, n, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); };
+  const canT = depthTarget(Q.canopy), nearT = depthTarget(Q.near), canCam = new THREE.OrthographicCamera(-22, 22, 22, -22, .1, 100), nearCam = new THREE.OrthographicCamera(-2.6, 2.6, 2.6, -2.6, .1, 14);
+  U.uCan.value = canT.depthTexture; U.uNear.value = nearT.depthTexture;
+  const nearAt = new THREE.Vector3(1e9, 0, 0), tmp = new THREE.Vector3(), canAt = new THREE.Vector3(3.4, 0, 4);
+  const aim = (cam, at, dist, M) => { cam.up.set(0, 0, 1); cam.position.copy(at).addScaledVector(U.uSun.value, dist); cam.lookAt(at); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); };
+  function drawCanopy(at) {
+    if (at) canAt.set(at.x, at.y, 4);
+    const half = me.map, S = U.uSun.value, step = half * 2 / Q.canopy; canCam.left = canCam.bottom = -half; canCam.right = canCam.top = half; U.uCanSpan.value = half * 2;
+    const x = new THREE.Vector3(0, 0, 1).cross(S).normalize(), y = new THREE.Vector3().crossVectors(S, x), a = canAt.dot(x), b = canAt.dot(y);
+    tmp.copy(canAt).addScaledVector(x, Math.round(a / step) * step - a).addScaledVector(y, Math.round(b / step) * step - b); aim(canCam, tmp, 45, U.uCanM.value);
+    U.uLod.value = 9; B.selectForShadow(canCam, 9); renderer.setRenderTarget(canT); renderer.clear(); renderer.render(B.canopy, canCam); U.uLod.value = 0; nearAt.x = 1e9;
+  }
+  function drawNear() { nearAt.copy(U.uEye.value); const w = who === 'human' ? 6 : 2.6; U.uNearSpan.value = w * 2; nearCam.left = nearCam.bottom = -w; nearCam.right = nearCam.top = w; B.sortFerns(); aim(nearCam, nearAt, 7, U.uNearM.value); renderer.setRenderTarget(nearT); renderer.clear(); renderer.render(B.near, nearCam); }
+  { const k = DAY, set = (u, a) => u.value.setRGB(...a); U.uSun.value.copy(k.sun).normalize(); set(U.uSunCol, k.sunCol); set(U.uSky, k.sky); set(U.uGroundCol, k.ground); set(U.uHaze, k.haze); U.uBeta.value = k.beta; U.uNight.value = 0; set(B.skyU.uTop, k.top); set(B.skyU.uHor, k.hor); set(B.skyU.uCloud, k.cloud); B.skyU.uCloudy.value = k.cloudy;
+    const F = post.final.uniforms; set(post.shaft.uniforms.uWarm, k.warm); post.shaft.uniforms.uShaft.value = k.shaft; F.uBloom.value = k.bloom; F.uSat.value = k.sat; F.uExposure.value = k.exposure; }
+
+  // çözünürlük: sabit bir piksel genişliği; yavaşsa bir adım küçülür, hızlıysa geri büyür
+  let scale = 1, slowFor = 0, fastFor = 0, avg = 16, lens = 74;
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    const r = Math.min(devicePixelRatio || 1, 1.5, Q.width / w) * scale;
+    renderer.setPixelRatio(1); renderer.setSize(Math.round(w * r), Math.round(h * r), false); camera.aspect = w / h;
+    lens = w / h < 1 ? me.fov + 14 : me.fov; camera.fov = lens; camera.near = me.near; camera.updateProjectionMatrix(); post.size(w * r, h * r);
+    const s = h * r / (2 * Math.tan(camera.fov * Math.PI / 360)); B.motes.material.uniforms.uScale.value = s; paws.px.value = .42 / s;
+  }
+  addEventListener('resize', resize);
+
+  // ---------------------------------------------------------- oyuncu girişi (kaynaktaki dokunma düzeni)
+  const input = { x: 0, y: 0, run: false, jump: false, up: false }, keys = new Set();
+  const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+  const read = () => { input.x = 0; input.y = 0; for (const k of keys) if (MOVE[k]) { input.x += MOVE[k][0]; input.y += MOVE[k][1]; } input.run = keys.has('ShiftLeft') || keys.has('ShiftRight'); };
+  addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'Space') { if (document.activeElement?.tagName === 'BUTTON') return; if (!e.repeat) input.jump = true; input.up = true; e.preventDefault(); } if (MOVE[e.code] || e.code.startsWith('Shift')) { keys.add(e.code); read(); if (e.code.startsWith('Arrow')) e.preventDefault(); } if (e.code === 'KeyF') $('speed').hidden = !$('speed').hidden; });
+  addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') input.up = false; read(); });
+  const letGo = () => { keys.clear(); input.x = input.y = 0; input.run = input.up = false; fingers.clear(); $('stick').classList.remove('on'); };
+  addEventListener('blur', () => letGo());
+  const turn = (dx, dy, k) => player.look(Math.max(-90, Math.min(90, dx)) * k, Math.max(-90, Math.min(90, dy)) * k);
+  let drag = null;
+  canvas.addEventListener('mousedown', (e) => { if (!touch) drag = [e.clientX, e.clientY]; }); addEventListener('mouseup', () => { drag = null; });
+  addEventListener('mousemove', (e) => { if (drag) { turn(e.clientX - drag[0], e.clientY - drag[1], .0042); drag = [e.clientX, e.clientY]; } });
+  const fingers = new Map(), stick = $('stick'), knob = $('knob');
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); for (const f of e.changedTouches) { const left = f.clientX < innerWidth * .45 && ![...fingers.values()].some((g) => g.left); fingers.set(f.identifier, { left, x0: f.clientX, y0: f.clientY, x: f.clientX, y: f.clientY, at: performance.now(), far: 0 }); if (left) { stick.style.left = f.clientX + 'px'; stick.style.top = f.clientY + 'px'; stick.classList.add('on'); knob.style.transform = ''; } } }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); for (const c of e.changedTouches) { const f = fingers.get(c.identifier); if (!f) continue; if (f.left) { let x = (c.clientX - f.x0) / 52, y = (c.clientY - f.y0) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = -y; input.run = l > 1.15; knob.style.transform = `translate(${x * 34}px, ${y * 34}px)`; } else { f.far += Math.abs(c.clientX - f.x) + Math.abs(c.clientY - f.y); turn(c.clientX - f.x, c.clientY - f.y, .0062); } f.x = c.clientX; f.y = c.clientY; } }, { passive: false });
+  const lift = (e) => { for (const c of e.changedTouches) { const f = fingers.get(c.identifier); fingers.delete(c.identifier); if (!f) continue; if (f.left) { input.x = input.y = 0; input.run = false; stick.classList.remove('on'); } else if (performance.now() - f.at < 260 && f.far < 14) input.jump = true; } };
+  canvas.addEventListener('touchend', lift); canvas.addEventListener('touchcancel', lift);
+  $('leap').addEventListener('pointerdown', (e) => { e.preventDefault(); input.jump = input.up = true; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('leap').addEventListener(n, () => { input.up = false; });
+
+  function become(next) { who = next; me = WHO[who]; player = animals[who]; B.floorFor(who); if (who !== 'squirrel') paws.hide(); if (who !== 'jay') wings.hide(); pick.stop(); pick.ready(who); letGo(); input.jump = false; paws.grip = null; resize(); }
+  function place(c, f, pitch) { if (c) player.place(c, f); else player.home(); if (pitch !== undefined) player.pitch = pitch; player.update(.016, { x: 0, y: 0 }); paws.fresh(); drawCanopy(player.c); nearAt.x = 1e9; }
+
+  // ---------------------------------------------------------- kare
+  let T = 0, idle = 0, expo = 1, last = performance.now();
+  const frames = [];
+  function tick(real) {
+    T += real * player.slow; U.uTime.value = T;
+    const moving = engine.live;
+    if (!moving) { idle += real; player.speed = 0; if (who !== 'jay') player.update(real, { x: 0, y: 0 }); }
+    else player.update(real, input);
+    camera.position.copy(player.eye); camera.quaternion.copy(player.quat);
+    U.uEye.value.copy(camera.position); if (Math.hypot(player.c.x - canAt.x, player.c.y - canAt.y) > me.stray) drawCanopy(player.c);
+    const inside = player.den ? 1 - THREE.MathUtils.smoothstep(player.eye.x, .20, .33) : 0; U.uIndoor.value += (inside - U.uIndoor.value) * (1 - Math.exp(-real * 9));
+    camera.updateMatrixWorld(true);
+    if (pick.busy && pick.update(real, camera, player, paws, () => sound.play('nut' + pick.i % 3, .7), () => {})) engine.picked?.();
+    if (who === 'squirrel') paws.update(Math.min(real, .05) * player.slow, player); else if (who === 'jay') wings.update(real, player);
+    for (const e of player.events) sound.event(e, player.slow); sound.frame(player, real);
+    engine.frame?.(real, T);
+    fx.update(T);
+    expo += ((1 + 1.5 * U.uIndoor.value) - expo) * (1 - Math.exp(-real * 1.8)); post.final.uniforms.uExposure.value = DAY.exposure * expo;
+    B.cull(); if (nearAt.distanceTo(U.uEye.value) > (who === 'squirrel' ? .45 : 1)) drawNear(); B.selectTrees(camera); renderer.info.reset(); post.render(B.scene, camera);
+  }
+  let drawn = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const real = Math.min(.1, (now - last) / 1000); if (now - last > 0) { frames.push(now - last); if (frames.length > 600) frames.shift(); } last = now;
+    if (document.hidden || engine.hold || engine.mapOpen) return; // harita açıkken dünya bekler
+    // hareket yokken (panel açık) kare seyrek çizilir: pil, ısı ve dokunma tepkisi
+    if (!engine.live && now - drawn < (Q.name === 'yazilim' ? 5000 : 45)) return;
+    const step = engine.live ? real : Math.min(.1, (now - drawn) / 1000);
+    tick(step); drawn = performance.now();
+    if (!engine.live) return;
+    avg += (real * 1000 - avg) * .05;
+    if (avg > 27) { slowFor += real; fastFor = 0; } else if (avg < 17.5) { fastFor += real; slowFor = 0; } else slowFor = fastFor = 0;
+    if (slowFor > 1.5 && scale > .72) { scale = Math.max(.72, scale * .88); slowFor = 0; resize(); } else if (fastFor > 10 && scale < 1) { scale = Math.min(1, scale * 1.08); fastFor = -20; resize(); }
+  }
+
+  const map = mapView({ el: $('map'), trees: B.trees, log: D.placed.log[1], say, t });
+  $('map').querySelector('h2').textContent = t('map.title'); $('map').querySelector('.name-card button').textContent = t('ui.slow');
+  engine = { map, mapOpen: false, THREE, renderer, camera, U, B, D, world, animals, kit, fx, pick, guide, sound, paws, input, Q, live: false, hold: false, frame: null, picked: null,
+    become, place, tick, letGo, get who() { return who; }, get player() { return player; },
+    frames: () => ERA.summarizeFrameTimes(frames), resetFrames: () => { frames.length = 0; }, info: () => ({ profile: Q.name, scale, width: canvas.width, height: canvas.height, tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+  become('squirrel'); place(null); resize();
+  $('loading').hidden = true;
+  syncMute();
+  setupWorld(engine);
+  tick(.016);
+  requestAnimationFrame((n) => { last = n; loop(n); });
+  setInterval(() => { if (!$('speed').hidden) $('speed').textContent = `${Math.round(1000 / avg)} fps · ${Math.round(scale * 100)}%`; }, 500);
+  document.documentElement.dataset.view = 'orman';
+}
+
+// ------------------------------------------------------------ görevlerin ormandaki yeri
+// insanın başladığı yer: sorunun 3,4 m berisinde, yüzü soruna dönük
+const START = { litter: [2.0, -.9], fire: [-.9, .4], stumps: [4.2, .6] };
+// eğreltisiz bırakılan açıklıklar: kütük, yerdeki eşyalar, dört sorun yeri ve insanın yürüdüğü yol
+const CLEAR = [[2.0, .4, 1.7], [2.9, -.3, 1.3], [2.9, -1.3, 1.0], [3.5, 1.0, 1.0], ...Object.values(SITES).map(([x, y]) => [x, y, 1.9]), [3.2, -1.9, 1.4], [-2.0, 1.3, 1.4], [5.3, 1.6, 1.4]];
+const TOOL_KIND = { bag: 'bag', bucket: 'bucket', sapling: 'youngTree' };
+
+function heading(from, to) { const x = to[0] - from[0], y = to[1] - from[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, 0]; }
+function campSpot(E, i) { const s = CAMP_S[i], p = new THREE.Vector3(...landAxis(s)).applyMatrix4(E.B.log), q = new THREE.Vector3(...landAxis(s + .1)).applyMatrix4(E.B.log); return { pos: [p.x, p.y, p.z + .032], yaw: Math.atan2(q.y - p.y, q.x - p.x) }; }
+
+let scene = { key: '', cands: [], labels: [], guide: [], fxList: [] };
+let near = null, walked = 0;
+
+function setupWorld(E) {
+  E.frame = (real, T) => frame(E, real, T);
+  arrange(true);
+}
+
+/** Kural durumuna göre nesneleri ve oyuncuyu yerleştirir. */
+function arrange(first) {
+  const E = engine; if (!E || !K.S) return;
+  const S = K.S, v = R.variant(S), lay = R.layout(S);
+  const key = `${S.li}:${S.vi}:${S.round}`;
+  const newRound = key !== scene.key && !(scene.key.startsWith(`${S.li}:${S.vi}:`) && ['find', 'tool'].includes(S.stage));
+  const sameScene = scene.key.startsWith(`${S.li}:${S.vi}:`);
+  if (sameScene) { scene.key = key; updateWorld(); return; }
+  if (S.stage === 'done') { updateWorld(); return; }
+  scene = { key, cands: [], labels: [], guide: [], fxList: [], newRound };
+  E.kit.clear(); E.fx.clear(); near = null;
+  // çevre sorunları her bölümde ormanda durur (kuş ve insan bölümlerinde görev yeri)
+  const site = (name) => SITES[name];
+  if (S.li >= 2) {
+    const show = S.li === 2 ? R.PROBLEMS : [v];
+    for (const name of show) buildProblem(E, name, site(name));
+  }
+  if (S.li === 0) {
+    E.become('squirrel');
+    lay.log.forEach((thing, i) => { const s = campSpot(E, i); E.kit.add(thing, thing, s.pos, s.yaw, { gloss: .5, scale: .75 }); scene.cands.push({ id: thing, item: thing, at: s.pos, reach: thing === 'rod' ? .40 : .30, word: thing }); });
+    E.place([3.05, -.05, groundZ(3.05, -.05) + .04], [-1, .28, 0], -.02);
+    scene.guide = [scene.cands[1].at];
+  } else if (S.li === 1) {
+    E.become('squirrel');
+    const limbTop = (s, up) => { const a = limbAxis(s); return [a[0], a[1], a[2] + up]; };
+    const spots = { branch: [limbTop(BRANCH_S[0], .070), limbTop(BRANCH_S[1], .056)], ground: GROUND_SPOTS.map(([x, y]) => onGround(x, y, .01)) };
+    for (const where of ['branch', 'ground']) lay[where].forEach((thing, i) => {
+      const id = `${thing}-${where}`, pos = spots[where][i];
+      E.kit.add(id, thing, pos, where === 'branch' ? .15 : 1.2 + i, { gloss: .5, scale: where === 'ground' ? 1.4 : .55 });
+      scene.cands.push({ id, item: id, at: pos, reach: where === 'ground' ? .40 : .36 });
+    });
+    E.place(null); E.player.pitch = -.12;
+    scene.guide = scene.cands.map((c) => c.at);
+  } else if (S.li === 2) {
+    E.become('jay');
+    for (const name of R.PROBLEMS) scene.cands.push({ id: name, at: onGround(...site(name), .3), reach: 2.6, air: 3.4 });
+    E.place([1.6, 2.2, 3.0], heading([1.6, 2.2], [1.2, -.6]), -.3); // meşenin yanında, gövdeye çarpmadan havalanır
+    scene.guide = scene.cands.map((c) => c.at);
+  } else {
+    E.become('human');
+    const from = START[v], to = site(v), h = heading(from, to), side = [-h[1], h[0]];
+    const pt = (f, s, lift = 0) => onGround(from[0] + h[0] * f + side[0] * s, from[1] + h[1] * f + side[1] * s, lift);
+    lay.tools.forEach((tool, i) => { const pos = pt(2.2, (i - 1) * .85); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
+    scene.h = h; scene.side = side; scene.pt = pt; scene.site = to;
+    if (v === 'litter') {
+      [[-.5, -.35], [.15, .55], [.55, -.1], [-.2, .18]].forEach(([dx, dy], i) => { const pos = onGround(to[0] + dx, to[1] + dy, .02); E.kit.add(`collect-${i + 1}`, 'litterPiece', pos, i * 1.7); });
+      lay.bins.forEach((b, i) => { const pos = pt(2.7, (i - 1) * .62 + 1.55); E.kit.add(`bin-${b}`, 'bin', pos, Math.atan2(h[1], h[0]) + Math.PI); });
+    }
+    if (v === 'stumps') [[-.2, -1.0], [.85, -.55], [1.3, .35]].forEach(([dx, dy], i) => E.kit.add(`plant-${i + 1}`, 'soil', onGround(to[0] + dx, to[1] + dy, .0), 0, { scale: 1.3 }));
+    E.place([from[0], from[1], 0], h, -.46);
+    scene.guide = [pt(2.2, 0)]; scene.from = [from[0], from[1], 0];
+  }
+  updateWorld();
+}
+
+function buildProblem(E, name, [x, y]) {
+  if (name === 'litter') E.kit.add('p-litter', 'litterRest', onGround(x, y, 0), .4, { scale: 2.2 });
+  else if (name === 'fire') {
+    E.kit.add('p-fire', 'fire', onGround(x, y, 0), 0, { scale: 1.6 });
+    scene.fxList.push({ id: 'flame', e: E.fx.add('flame', onGround(x, y, .05)) }, { id: 'smoke', e: E.fx.add('smoke', onGround(x, y, .15)) });
+  } else if (name === 'stumps') E.kit.add('p-stumps', 'stumps', onGround(x, y, 0), 0, { scale: 1.3 });
+  else {
+    E.kit.add('p-tap', 'tap', onGround(x, y, 0), 0, { scale: 1.6, gloss: .8 });
+    scene.fxList.push({ id: 'drip', e: E.fx.add('drip', [x + .215 * 1.6, y, groundZ(x, y) + .50 * 1.6]) });
+  }
+}
+
+/** Aynı turda ilerleyen iş: toplanan çöp, dökülen su, dikilen fidan, çözülen sorun. */
+function updateWorld() {
+  const E = engine, S = K.S; if (!E) return;
+  if (S.li !== 3) return;
+  const v = R.variant(S);
+  // anlatırken yaptığın iş karşında dursun
+  if (S.stage === 'tell' && !scene.faced) { scene.faced = true; E.place(scene.from, scene.h, -.4); }
+  if (!['intro', 'tool'].includes(S.stage)) for (const k of R.TOOLS) E.kit.remove(`tool-${k}`);
+  if (v === 'litter') {
+    for (const w of S.done_work) if (!(E.pick.busy && scene.picking === w)) E.kit.remove(w);
+    if (S.done_work.length === 4) E.kit.remove('p-litter');
+  }
+  if (v === 'fire' && S.done_work.includes('pour')) for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
+  if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .25 }); scene.grow = (scene.grow || []).concat(w); } }
+}
+
+// ------------------------------------------------------------ her kare: yakınlık, etiketler, yol gösterici
+const V3 = new THREE.Vector3();
+function reachTarget() {
+  const E = engine, S = K.S; if (!E.live) return null;
+  const c = E.player.c, stage = S.stage;
+  let list = [];
+  if (stage === 'find' && S.li < 2) list = scene.cands.map((x) => ({ action: `take-${x.id}`, at: x.at, d: c.distanceTo(V3.fromArray(x.at)), reach: x.reach, item: x.item }));
+  else if (stage === 'find') list = scene.cands.map((x) => ({ action: `take-${x.id}`, at: x.at, d: Math.hypot(c.x - x.at[0], c.y - x.at[1]), reach: x.reach, item: null,
+    // kuş alçakta ve yüzü o yere dönükse bildirebilir: gördüğünü bildirir
+    ok: c.z - x.at[2] < x.air && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (Math.hypot(x.at[0] - c.x, x.at[1] - c.y) || 1) > .35 }));
+  else if (stage === 'tool') list = scene.cands.map((x) => ({ action: `tool-${x.id}`, at: x.at, d: Math.hypot(c.x - x.at[0], c.y - x.at[1]), reach: x.reach, item: x.item }));
+  else if (stage === 'do') {
+    const v = R.variant(S);
+    for (const w of R.FIX[v].works) {
+      if (S.done_work.includes(w)) continue;
+      const it = w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w); if (!it) continue;
+      list.push({ action: w, at: it.pos.toArray(), d: Math.hypot(c.x - it.pos.x, c.y - it.pos.y), reach: w === 'pour' ? 1.7 : 1.0, item: w === 'pour' ? 'p-fire' : w });
+    }
+  } else if (stage === 'bin') list = R.BINS.map((b) => { const it = E.kit.get(`bin-${b}`); return { action: `bin-${b}`, at: it.pos.toArray(), d: Math.hypot(c.x - it.pos.x, c.y - it.pos.y), reach: .95, item: `bin-${b}` }; });
+  let best = null;
+  for (const x of list) if (x.ok !== false && x.d < x.reach && (!best || x.d / x.reach < best.d / best.reach)) best = x;
+  return best;
+}
+
+const labelEls = new Map();
+function label(E, id, pos, text, lift) {
+  let el = labelEls.get(id);
+  if (!el) { el = document.createElement('span'); el.className = 'tag'; el.lang = 'en'; $('tags').append(el); labelEls.set(id, el); }
+  if (el.textContent !== text) el.textContent = text;
+  V3.set(pos[0], pos[1], pos[2] + lift).project(E.camera);
+  const w = innerWidth, h = innerHeight, x = (V3.x + 1) / 2 * w, y = (1 - V3.y) / 2 * h;
+  const card = $('card').getBoundingClientRect();
+  const show = V3.z < 1 && x > 60 && x < w - 60 && y > 70 && y < h - 150 && !(x < card.right + 70 && y < card.bottom + 24);
+  el.hidden = !show;
+  if (show) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+  return el;
+}
+
+function frame(E, real) {
+  const S = K.S;
+  // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
+  const found = reachTarget();
+  const id = found?.action || null;
+  if (id !== (near?.action || null)) { near = found; E.kit.rim(found?.item || null); renderActions(); }
+  const used = new Set();
+  const want = (key, pos, text, lift) => { used.add(key); label(E, key, pos, text, lift); };
+  if (E.live && S.li === 0 && S.stage === 'find') for (const c of scene.cands) {
+    const d = E.player.c.distanceTo(V3.fromArray(c.at));
+    if (d < .75) { want(c.id, c.at, t(`en.${c.word}`), c.word === 'rod' ? .07 : .11); if (d < .42 && !scene.said?.[c.id]) { (scene.said ||= {})[c.id] = 1; say(t(`en.${c.word}`), 1); } }
+  }
+  if (E.live && S.li === 3 && (S.stage === 'tool' || S.stage === 'bin')) {
+    const list = S.stage === 'tool' ? scene.cands.map((c) => [c.id, c.at, t(`en.${c.id}`), .55]) : R.BINS.map((b) => [`bin-${b}`, E.kit.get(`bin-${b}`).pos.toArray(), t(`en.bin.${b}`), .72]);
+    for (const [key, pos, text, lift] of list) if (Math.hypot(E.player.c.x - pos[0], E.player.c.y - pos[1]) < 7) want(key, pos, text, lift);
+  }
+  for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
+  if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.25, it.o.scale.x + real * 1.2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.25) scene.grow.splice(scene.grow.indexOf(w), 1); }
+  // yol göstergesi: görevde yalnız aranacak alanın yönü (nesne ya da uzaklık değil)
+  if (free) { E.guide.quiet = false; return seekAcorns(E); }
+  let left = [];
+  if (S.stage === 'tool') left = scene.guide.map((p) => [p[0], p[1]]);
+  else if (S.stage === 'bin') left = R.BINS.map((bin) => E.kit.get(`bin-${bin}`).pos.toArray());
+  else if (S.stage === 'do') left = R.FIX[R.variant(S)].works.filter((w) => !S.done_work.includes(w)).map((w) => (w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w))?.pos.toArray()).filter(Boolean);
+  const area = E.live ? guideArea(E.D.placed.log[1], S.li, S.stage, left) : null;
+  E.guide.quiet = true;
+  const far = area && Math.hypot(E.player.c.x - area.at[0], E.player.c.y - area.at[1]) > area.r * .8;
+  E.guide.update(real, E.camera, E.player, far ? [[area.at[0], area.at[1], E.player.c.z]] : [], new Set(), !!far && !near, WHO[E.who]);
+}
+
+// ------------------------------------------------------------ serbest oyun: palamut avı (kaynaktaki iş)
+let free = null;
+function startFree() {
+  const E = engine; if (!E) return;
+  E.kit.clear(); E.fx.clear(); E.become('squirrel'); E.place(null);
+  const g = (x, y) => [x, y, groundZ(x, y) + .014], l = limbAxis(2.95), n = landAxis(2.1), lg = new THREE.Vector3(...landAxis(1.9)).applyMatrix4(E.B.log);
+  const spots = [[l[0], l[1], l[2] + .075], [n[0], n[1], n[2] + .062], g(2.78, 1.92), [lg.x, lg.y, lg.z + .055], g(1.15, -1.35), g(-2.1, 1.6), g(5.6, -2.4), g(7.9, 3.6), g(-1.2, -3.4), g(11.4, 1.5), g(3.2, 5.8)];
+  const nuts = engine.nuts || (engine.nuts = E.B.acorns(spots.length));
+  const laid = spots.map((p, i) => new THREE.Matrix4().makeRotationZ(i * 2.3).multiply(new THREE.Matrix4().makeRotationX(1.35 + .3 * Math.sin(i * 7))).setPosition(...p));
+  spots.forEach((_, i) => nuts.set(i, laid[i]));
+  free = { spots, laid, nuts, found: new Set() };
+  E.picked = () => { const i = free?.taking; if (i !== undefined) free.nuts.set(i, E.B.hoard[free.found.size - 1]); };
+  E.live = true; render();
+}
+function seekAcorns(E) {
+  if (!E.pick.busy) for (let i = 0; i < free.spots.length; i++) {
+    if (free.found.has(i) || E.player.c.distanceTo(V3.fromArray(free.spots[i])) > .16) continue;
+    free.found.add(i); free.taking = i; E.pick.start(i, 'squirrel', free.laid[i], free.nuts.set, {}); $('free-count').textContent = t('hud.acorns', { n: free.found.size }); break;
+  }
+  E.guide.update(1 / 60, E.camera, E.player, free.spots, free.found, true, WHO.squirrel);
+}
+
+// ------------------------------------------------------------ ses
+function say(text, rate = .92) {
+  if (muted) return;
+  try {
+    if (!A.voice) A.voice = speechSynthesis.getVoices().find((v) => /^en/i.test(v.lang)) || null;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate; if (A.voice) try { u.voice = A.voice; } catch { /* cihaz sesi atanamadı: varsayılan */ } speechSynthesis.speak(u);
+  } catch { /* ses yoksa yazı yeter */ }
+}
+function syncMute() {
+  const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.textContent = t ? t(muted ? 'ui.soundOff' : 'ui.soundOn') : '';
+  if (engine?.sound.ctx && engine.sound.on === muted) engine.sound.toggle();
+  if (muted) try { speechSynthesis.cancel(); } catch { /* yok */ }
+}
+/** Ses yalnız ilk dokunuştan sonra başlar. */
+function wake() { if (engine && !muted && !engine.sound.ctx) engine.sound.start().catch(() => {}); }
+
+// ------------------------------------------------------------ paneller
+const sentenceFor = (S) => (S.li === 3 ? t(`clue.L4.${R.variant(S)}`) : t(`clue.L${S.li + 1}.${R.variant(S)}`));
+const wordName = (k) => t(`word.${k}`);
+function vars(v = {}) {
+  const o = { ...v };
+  if (v.got) { o.gotTr = wordName(v.got); o.gotEn = t(`en.${v.got}`); o.gotUse = t(`use.${v.got}`); }
+  if (v.want && !v.here) { o.wantTr = wordName(v.want); o.wantEn = t(`en.${v.want}`); }
+  if (v.at) o.atTr = wordName(v.at); if (v.wantAt) { o.wantAtTr = wordName(v.wantAt); o.wantAtEn = t(`en.${v.wantAt}`); }
+  if (v.here) o.hereEn = t(`en.problem.${v.here}`);
+  if (v.problem) o.problemTr = t(`word.${v.problem}`);
+  if (v.bin) o.binEn = t(`en.bin.${v.bin}`);
+  return o;
+}
+function btn(action, cls, text, into) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text;
+  if (action) b.dataset.gaAction = action;
+  into.append(b); return b;
+}
+let lastAction = null;
+/** Ekranın altındaki iş düğmeleri: yanına gidilen şeye göre. */
+function renderActions() {
+  const S = K.S; if (!t || !S) return;
+  const box = $('do'); box.replaceChildren();
+  if (['intro', 'right', 'wrong'].includes(S.stage) && !free) {
+    const id = S.stage === 'intro' ? 'ready' : S.stage === 'right' ? 'next' : 'again';
+    const text = S.stage === 'intro' ? t(`intro.go.${R.level(S).who}`) : t(S.stage === 'right' ? (S.hint > 0 ? 'ui.alone' : 'ui.next') : 'ui.tryNew');
+    btn(id, 'btn go ga-button', text, box).dataset.gaPrompt = id;
+  } else if (near && ['find', 'tool', 'do', 'bin'].includes(S.stage)) {
+    const a = near.action;
+    const key = S.stage === 'find' ? (S.li === 2 ? 'ui.report' : 'ui.take') : S.stage === 'tool' ? 'ui.use' : S.stage === 'bin' ? 'ui.drop' : a === 'pour' ? 'ui.pour' : a.startsWith('plant') ? 'ui.plant' : 'ui.pickUp';
+    // ilk bölüm öğretir: düğme eşyanın İngilizce adını da söyler; sonraki bölümlerde ad verilmez
+    btn(a, 'btn go ga-button', t(key) + (S.li === 0 ? `: ${t(`en.${near.item}`)}` : ''), box);
+  }
+}
+function render() {
+  const S = K.S; if (!t || !S) return;
+  const ids = new Set(R.actions(S).map((a) => a.id)), stage = S.stage, lv = R.level(S);
+  document.documentElement.dataset.stage = stage; document.documentElement.dataset.who = engine?.who || lv.who;
+  const live = !!free || ['find', 'tool', 'do', 'bin'].includes(stage);
+  if (engine) { engine.live = live; if (!live) engine.letGo(); }
+  $('level').textContent = free ? t('hud.free') : t('hud.level', { n: S.li + 1, total: R.LEVELS.length });
+  $('who').textContent = t(`who.${free ? 'squirrel' : lv.who}`);
+  const goalKey = free ? 'goal.free' : stage === 'find' ? `goal.L${lv.n}` : stage === 'do' ? `goal.do.${R.variant(S)}` : `goal.${stage}`;
+  $('goal').textContent = t(goalKey);
+  if (lastAction === 'ready' && live) $('goal').dataset.gaConfirmed = 'ready'; else delete $('goal').dataset.gaConfirmed;
+  const clueOn = !free && ['find', 'tool', 'do', 'bin'].includes(stage);
+  $('clue').hidden = !clueOn; $('clue').textContent = clueOn ? sentenceFor(S) : '';
+  const help = $('help-text');
+  help.hidden = !(S.hint > 0 && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
+  help.textContent = help.hidden ? '' : t(stage === 'tell' ? `help.tell.${R.variant(S)}` : `help.L${lv.n}.${R.variant(S)}`);
+  const tools = $('tools'); tools.replaceChildren();
+  if (clueOn) { btn('listen', 'tool ga-button', t('ui.listen'), tools); btn('slow', 'tool ga-button', t('ui.slow'), tools); }
+  if (ids.has('help')) btn('help', 'tool ga-button', t('ui.help'), tools);
+
+  const panel = $('panel'); panel.replaceChildren(); panel.hidden = true;
+  const card = (cls) => { panel.hidden = false; panel.className = cls; };
+  const p = (text, cls, into = panel) => { const e = document.createElement('p'); e.className = cls || ''; e.textContent = text; into.append(e); return e; };
+  if (free) { card('mini'); const c = p(t('hud.acorns', { n: free.found.size })); c.id = 'free-count'; const b = btn(null, 'btn', t('ui.again'), panel); b.dataset.gaRestart = ''; b.dataset.gaUi = 'restart'; }
+  else if (stage === 'intro') {
+    card('middle over');
+    const h = document.createElement('h2'); h.textContent = t(`intro.title.L${lv.n}`); panel.append(h);
+    p((S.li === 0 && nickname ? t('greet.start', { name: nickname }) + ' ' : '') + t(`intro.L${lv.n}`)).dataset.gaGoal = 'intro';
+    p(t(`intro.how.${lv.who}`), 'how');
+  } else if (stage === 'right' || stage === 'wrong') {
+    card(`middle over ${stage}`);
+    const h = document.createElement('h2'); h.textContent = t(stage === 'right' ? 'fb.title.right' : 'fb.title.wrong'); panel.append(h);
+    const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
+    if (stage === 'right' && S.hint > 0) p(t('fb.oneMore'), 'how');
+  } else if (stage === 'tell') {
+    card('tell');
+    p(t(`tell.${R.variant(S)}`));
+    const v = R.variant(S), words = R.FIX[v].words;
+    const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
+    line.textContent = S.said.length ? S.said.map((i) => words[i]).join(' ') : '…'; panel.append(line);
+    const row = document.createElement('div'); row.className = 'row'; panel.append(row);
+    for (const i of R.layout(S).words) { const b = btn(`word-${i}`, 'btn word ga-button', words[i], row); b.lang = 'en'; if (S.said.includes(i)) { b.disabled = true; b.removeAttribute('data-ga-action'); } }
+    const row2 = document.createElement('div'); row2.className = 'row'; panel.append(row2);
+    if (ids.has('undo')) btn('undo', 'btn ga-button', t('ui.undo'), row2);
+    if (ids.has('say')) { const b = btn('say', 'btn go ga-button', t('ui.say'), row2); b.dataset.gaPrompt = 'say'; }
+    if (ids.has('help')) btn('help', 'btn ga-button', t('ui.help'), row2);
+    if (S.hint > 0) p(help.textContent, 'how');
+  } else if (stage === 'done') {
+    card('middle');
+    const h = document.createElement('h2'); h.textContent = t('ending.title'); panel.append(h);
+    p((nickname ? t('greet.end', { name: nickname }) + ' ' : '') + t('ending.won'));
+    const row = document.createElement('div'); row.className = 'row'; panel.append(row);
+    const f = btn(null, 'btn go', t('ui.freePlay'), row); f.id = 'b-free'; f.addEventListener('click', startFree);
+    const b = btn(null, 'btn', t('ui.again'), row); b.dataset.gaRestart = ''; b.dataset.gaUi = 'restart';
+  }
+  $('map-btn').hidden = !(engine && live); $('map-btn').textContent = t(engine?.mapOpen ? 'map.close' : 'map.open');
+  if (engine?.mapOpen && !live) showMap(false);
+  $('leap').hidden = !(live && engine?.who !== 'human'); $('leap').textContent = t(engine?.who === 'jay' ? 'ui.fly' : 'ui.jump');
+  renderActions();
+}
+
+// ------------------------------------------------------------ harita
+function mapState() {
+  const E = engine, S = K.S, c = E.player.c, f = E.player.f;
+  return { you: [c.x, c.y], dir: [f.x, f.y],
+    glow: !free && S.stage === 'find' ? glowArea(E.D.placed.log[1], S.li, R.target(S), S.glow) : null,
+    acorns: free ? free.spots.filter((_, i) => !free.found.has(i)).map((p) => [p[0], p[1]]) : null };
+}
+function showMap(open) {
+  const E = engine; if (!E) return;
+  E.mapOpen = open; E.letGo();
+  if (open) E.map.open(mapState()); else E.map.close();
+  $('map-btn').textContent = t(open ? 'map.close' : 'map.open');
+}
+addEventListener('resize', () => { if (engine?.mapOpen) engine.map.draw(mapState()); });
+addEventListener('keydown', (e) => { if (e.code === 'Escape' && engine?.mapOpen) showMap(false); });
+
+// ------------------------------------------------------------ köprü ve kayıt
+const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
+let saveTimer = null;
+function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
+function onStep(action) {
+  const S = K.S, id = action.id;
+  if (id === 'listen' || id === 'slow') { if (['find', 'tool', 'do', 'bin'].includes(S.stage)) say(sentenceFor(S), id === 'slow' ? .62 : .92); return; }
+  lastAction = id;
+  const E = engine;
+  if (E) {
+    if (id.startsWith('collect-')) { const it = E.kit.get(id); if (it) { E.pick.stop(); scene.picking = id; it.o.matrixAutoUpdate = false; it.o.updateMatrix(); E.B.near.remove(it.s); E.pick.start(0, 'human', it.o.matrix.clone(), (_, m) => { it.o.matrix.copy(m); it.o.matrixWorldNeedsUpdate = true; }, { what: 'litter' }); E.picked = () => E.kit.remove(id); } E.sound.play('rustle', .5); }
+    else if (id === 'pour') { E.sound.whoosh?.(.4); E.sound.play('rustle', .5, .6); }
+    else if (id.startsWith('plant-')) E.sound.play('land', .5, .8);
+    else if (id.startsWith('take-') || id.startsWith('tool-') || id.startsWith('bin-')) E.sound.play('nut1', .6);
+  }
+  if (S.stage === 'right') { chime([523.25, 659.25, 783.99]); if (R.FIX[R.variant(S)] && id === 'say') say(S.done_work.length ? t(`en.done.${R.variant(S)}`) : '', .9); }
+  else if (S.stage === 'wrong') chime([233, 196]);
+  relay(S.events); save();
+  near = null; E?.kit.rim(null);
+  arrange(); render();
+  if (['find', 'tool'].includes(S.stage) && (id === 'ready' || id === 'again' || id === 'next')) say(sentenceFor(S));
+}
+function chime(notes) {
+  const c = engine?.sound.ctx; if (!c || muted) return;
+  notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), at = c.currentTime + i * .11; o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.12, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .5); o.connect(g).connect(engine.sound.master); o.start(at); o.stop(at + .55); });
+}
+
+document.addEventListener('click', (e) => {
+  wake();
+  if (e.target.closest('#mute')) { muted = !muted; syncMute(); if (!muted) wake(); return; }
+  if (e.target.closest('#map-btn')) { showMap(!engine?.mapOpen); return; }
+  if (e.target.id === 'map') { showMap(false); return; } // kâğıdın dışı
+  if (e.target.closest('[data-ga-restart]')) { free = null; if (engine) engine.picked = null; scene.key = ''; K.api.reset(Number(params.get('seed')) || 1); return; }
+  const b = e.target.closest('[data-ga-action]');
+  if (b && !b.disabled) { b.blur(); K.api.step(b.dataset.gaAction); }
+});
+
+window.GAI18n.then((table) => {
+  t = table;
+  let queued = false;
+  K.on((ev, action) => {
+    if (ev === 'step') onStep(action);
+    else { if (queued) return; queued = true; queueMicrotask(() => { queued = false; lastAction = null; near = null; scene.key = ''; arrange(); render(); if (ev === 'reset') relay(K.S.events); }); }
+  });
+  K.api.structureWitness = () => {
+    const seed = K.S.seed; const H = window.GAKernel(R); H.api.reset(seed);
+    return { version: 1, fill: 'G06-04-16', routes: [{ seed, actions: R.solve(H.S) }] };
+  };
+  bridge.on('init', (p) => {
+    muted = !!p.muted; nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
+    if (p.savedSnapshot?.order && p.savedSnapshot.stage) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    syncMute(); render();
+  });
+  bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
+  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
+  bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
+  K.api.reset(Number(params.get('seed')) || 1);
+  render(); syncMute();
+  window.__WX__ = { mapState: () => mapState(), get engine() { return engine; }, get near() { return near; }, get scene() { return scene; }, get free() { return free; } };
+  // oyun API'si orman hazır olunca açılır: yükleme ekranı düğmeleri örterken oynanabilir görünmez
+  return boot().then(() => { scene.key = ''; arrange(); render(); window.__GA__ = K.api; });
+}).catch((e) => { console.error(e); $('loadnote').textContent = 'Orman açılamadı. Sayfayı yenile.'; });
