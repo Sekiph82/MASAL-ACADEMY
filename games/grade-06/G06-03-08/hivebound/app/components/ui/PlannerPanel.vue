@@ -89,9 +89,6 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
           <h3 v-if="step.link" class="sentence">{{ step.link[0] }} <span class="slot">…</span> {{ step.link[1] }}</h3>
           <h3 v-else>{{ step.q }}</h3>
           <p v-if="step.link" class="note">{{ t('ui.sentence') }}</p>
-          <div class="options" :class="{ words: step.link }">
-            <button v-for="(original, i) in order" :key="`${S.li}-${S.si}-${i}`" class="choice" :data-ga-action="`opt-${i}`" @click="planner.act(`opt-${i}`)">{{ step.options![original]![0] }}</button>
-          </div>
           <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
         </template>
 
@@ -139,6 +136,10 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
         <button v-if="can('reread') && S.stage === 'step'" class="reread" data-ga-action="reread" @click="planner.act('reread')">{{ t('ui.reread') }}</button>
       </template>
     </section>
+    <!-- Three bees on the map each say one answer; the child taps the bee they agree with. -->
+    <div v-if="!S.done && S.stage === 'step' && step.t === 'pick'" class="bubbles">
+      <button v-for="(original, i) in order" :key="`${S.li}-${S.ti}-${S.si}-${i}`" class="choice" :data-ga-action="`opt-${i}`" @click="planner.act(`opt-${i}`)">{{ step.options![original]![0] }}</button>
+    </div>
     <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? t('ui.sound.off') : t('ui.sound.on')" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
   </div>
 </template>
@@ -159,6 +160,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
   inset: 0;
   pointer-events: none;
   z-index: 6;
+  --ink-soft: #745440;
 }
 .planner > * {
   pointer-events: auto;
@@ -245,21 +247,38 @@ p {
   width: 100%;
   margin-top: 8px;
 }
+.bubbles {
+  position: absolute;
+  right: 16px;
+  bottom: 84px;
+  display: grid;
+  gap: 14px;
+  width: min(380px, calc(100vw - 510px));
+}
 .choice {
-  display: block;
-  width: 100%;
-  margin-top: 7px;
-  padding: 6px 12px;
+  position: relative;
+  padding: 10px 14px 10px 52px;
   text-align: left;
+  font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.3;
 }
-.options.words {
-  display: flex;
-  gap: 8px;
+.choice::before {
+  content: '🐝';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.7rem;
 }
-.words .choice {
-  text-align: center;
+.choice::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: -9px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--line);
 }
 .reread {
   display: block;
@@ -400,10 +419,13 @@ p {
   .answer {
     padding: 4px 9px;
   }
+  .bubbles {
+    gap: 12px;
+    bottom: 76px;
+  }
   .choice {
-    min-height: 48px;
-    margin-top: 4px;
-    padding: 3px 10px;
+    padding: 6px 10px 6px 48px;
+    font-size: 1rem;
     line-height: 1.2;
   }
   .go,

@@ -854,12 +854,12 @@ watch(() => [planner.stage, planner.S!.li, planner.S!.ti, planner.S!.attempt], (
   if (stage === 'replay') {
     planView.point({ q: 0, r: 0 }, planView.friend.root.position).y += 1.55
     const steps = route ? window.GAME_RULES.simulate(planner.variant, planner.variant.tried).steps : []
-    planView.fly(placesOf(planner.variant.tried), count(steps), () => planner.act('land'))
+    planView.fly(placesOf(planner.variant.tried), count(steps), () => {})
   }
   else if (stage === 'flying') {
     const result = window.GAME_RULES.simulate(planner.variant, planner.S!.plan)
     // The flight stops where the sun sets.
-    planView.fly(placesOf(planner.S!.plan.slice(0, result.steps.length)), count(result.steps), () => planner.act('land'))
+    planView.fly(placesOf(planner.S!.plan.slice(0, result.steps.length)), count(result.steps), () => {})
   }
   else if (stage === 'done' && planner.S!.flown) {
     // The bee carries the plan out, place by place.
@@ -902,6 +902,10 @@ function updateLabels(cam: THREE.PerspectiveCamera) {
   const minX = (document.querySelector('.plan-card')?.getBoundingClientRect().right ?? 0) + 6
   // The sound button's corner is taken as well.
   const boxes: { x: number, y: number, w: number, h: number }[] = [{ x: W - 84, y: H - 84, w: 84, h: 84 }]
+  for (const bubble of document.querySelectorAll('.bubbles .choice')) {
+    const r = bubble.getBoundingClientRect()
+    boxes.push({ x: r.left, y: r.top, w: r.width, h: r.height })
+  }
   for (const node of document.querySelectorAll<HTMLElement>('[data-site]')) {
     const tag = node.firstElementChild as HTMLElement
     const flower = planner.variant.sites.find(f => f.id === node.dataset.site)

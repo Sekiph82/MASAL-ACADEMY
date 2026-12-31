@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "beats": [
+    { "id": "guided", "kind": "teach", "intendedDifficulty": 1, "newConcepts": ["denenen planı izleyip eksiğini bulma"], "goal": "Levels L001–L005: watch the tried plan, find its flaw, build a plan with help shown.", "minutes": 10 },
+    { "id": "partial", "kind": "practise", "intendedDifficulty": 2, "newConcepts": ["istenince ipucu"], "goal": "Levels L006–L010: the same loop, help only when asked.", "minutes": 10 },
+    { "id": "independent", "kind": "practise", "intendedDifficulty": 3, "newConcepts": ["iki çalışan plan arasında seçim"], "goal": "Levels L011–L014: no hints, new problem kinds.", "minutes": 10 },
+    { "id": "transfer", "kind": "climax", "intendedDifficulty": 4, "newConcepts": [], "goal": "Level L015: two new situations solved alone.", "minutes": 5 }
+  ]
+}

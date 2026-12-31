@@ -81,7 +81,7 @@ function mark(id: string) {
   border: 2px solid rgba(240, 220, 192, 0.95);
   background: var(--panel-bg);
   box-shadow: var(--shadow);
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   line-height: 1.15;
   pointer-events: auto;
 }
@@ -117,7 +117,7 @@ function mark(id: string) {
   background: #f4608a;
 }
 .far {
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 600;
 }
 .mark {
