@@ -243,6 +243,7 @@ const LEVELS = Object.freeze([
   { id: 'G06-10-02-L08', errors: ['E_OPEN_SPACE_PASS_BLOCKED', 'E_OPEN_SPACE_COVERED', 'E_OPEN_SPACE_REASON'] },
   { id: 'G06-10-02-L09', errors: ['E_MOVE_LANE_BLOCKED', 'E_MOVE_PASS_STILL_BLOCKED', 'E_MOVE_REASON'] },
   { id: 'G06-10-02-L10', errors: HELP_ERROR_CODES },
+  { id: 'G06-10-02-L11', errors: ['E_FB_FREE_MISSED', 'E_FB_SAME_LANE', 'E_FB_PASS_EARLY', 'E_FB_PASS_LATE', 'E_FB_FORCED_SHOT', 'E_FB_COVERED_MATE'] },
 ]);
 const ERROR_TO_LEVEL = Object.freeze({
   ...Object.fromEntries(LEVELS.flatMap((level) => level.errors.map((code) => [code, level.id]))),
@@ -266,7 +267,7 @@ const ERROR_TO_LEVEL = Object.freeze({
 const STEPS = Object.freeze([
   ['L01', 'guided'], ['L02', 'guided'], ['L03', 'independent'], ['L04', 'guided'], ['L04', 'independent'],
   ['L05', 'guided'], ['L05', 'independent'], ['L06', 'guided'], ['L06', 'independent'], ['L07', 'guided'], ['L07', 'independent'],
-  ['L08', 'independent'], ['L09', 'guided'], ['L10', 'guided'], ['L10', 'independent'],
+  ['L08', 'independent'], ['L09', 'guided'], ['L10', 'guided'], ['L10', 'independent'], ['L11', 'guided'], ['L11', 'independent'],
 ].map(([level, phase]) => Object.freeze({ levelId: `G06-10-02-${level}`, phase })));
 function nextStep(levelId, phase) {
   const at = STEPS.findIndex((step) => step.levelId === levelId && step.phase === phase);
@@ -288,7 +289,9 @@ const END_TEXT = Object.freeze({
   'L08:independent': ['Yeni saha planını kurdun.', 'Açık pası ve boş kanadı kendin buldun.', 'Sırada: hareketle pas yolu aç'],
   'L09:guided': ['Hareketle yeni pas yolu açtın.', 'Arkadaşın yer değiştirince kapalı görünen hücumda yeni bir pas yolu açıldı.', 'Sırada: yardım savunması'],
   'L10:guided': ['Yardım savunmasını okudun.', 'Rakip yardıma geldiği anda koştun; geri dönen savunmacı yetişemedi.', 'Sırada: aynı fikir hentbol sahasında'],
-  'L10:independent': ['Zamanlamayı yeni sahada da tutturdun.', 'Basketbolda öğrendiğin fikri hentbol sahasında kendin kullandın.', 'Sırada'],
+  'L10:independent': ['Zamanlamayı yeni sahada da tutturdun.', 'Basketbolda öğrendiğin fikri hentbol sahasında kendin kullandın.', 'Sırada: hızlı hücum'],
+  'L11:guided': ['Hızlı hücumu sayıya çevirdin.', 'Üçünüz ayrı koridorlara yayıldınız, rakibi üstüne çekip boş arkadaşına pas verdin.', 'Sırada: başka bir savunmaya karşı'],
+  'L11:independent': ['Kararı sahada kendin verdin.', 'Fazla oyuncuyu buldun, doğru anda pas verdin ve hücumu bitirdin.', 'Sırada'],
 });
 const endText = (levelId, phase) => END_TEXT[`${levelId.slice(-3)}:${phase}`];
 // "Show me on the court": the defenders nearest to a pass line, route or spot. Ties within 15 units all count.
@@ -299,7 +302,82 @@ function closestIds(defenders, path, slack = 15) {
   const best = Math.min(...far.map((item) => item.gap));
   return far.filter((item) => item.gap - best <= slack).map((item) => item.id);
 }
+// A repeat of a level shows the same play mirrored: up/down, left/right, or both. All distances stay the same,
+// so every rule still holds, but every player, spot and right answer moves to another place.
+const flipOf = (variant) => ({ x: Math.floor(variant / 2) % 2 ? -1 : 1, y: variant % 2 ? -1 : 1 });
+const mirrorPoint = (point, variant) => { const flip = flipOf(variant); return { x: flip.x < 0 ? 900 - point.x : point.x, y: flip.y < 0 ? 560 - point.y : point.y }; };
+const needsRepeat = (attempts) => Boolean(attempts?.hadError || attempts?.helped);
+// The nickname as the child gave it (both given names), or '' for anything that is not a plain name.
+const cleanNickname = (raw) => {
+  const name = typeof raw === 'string' ? raw.trim().replace(/\s+/gu, ' ') : '';
+  return name.length <= 24 && /^[\p{L}\p{M}]+(?:[ '’\-][\p{L}\p{M}]+)*$/u.test(name) ? name : '';
+};
+// ---- L11: fast break, three attackers against two rivals who have run back ----
+// Basketball fact (FIBA WABC Coaches Manual, Level 1, 2.3.5 "3v2 fast break"): the two defenders set up one behind the
+// other or side by side; when one commits to the dribbler, a quick pass to a free wing creates the extra player.
+const FB_HOOP = Object.freeze({ x: 820, y: 280 });
+const FB_FINISH = Object.freeze({ x: 750, y: 300 });
+const FB_OPEN_GAP = 90; // a team-mate is free when no rival is closer than this and the pass line is open
+const FB_CARRIER_X = Object.freeze([220, 340, 450]); // one rival commits when the ball reaches the last one
+const FB_LANES = Object.freeze([{ id: 'top', y: 105, label: 'KANAT' }, { id: 'mid', y: 280, label: 'ORTA' }, { id: 'bottom', y: 455, label: 'KANAT' }]);
+// The repeats: another ball carrier, another free player at the start, another defence.
+const FB_SHAPES = Object.freeze([
+  { carrier: 'player-1', free: 2, bias: 'top', rivals: [{ x: 590, y: 280 }, { x: 720, y: 280 }] },
+  { carrier: 'player-2', free: 0, bias: 'bottom', rivals: [{ x: 610, y: 195 }, { x: 610, y: 365 }] },
+  { carrier: 'player-4', free: 1, bias: 'bottom', rivals: [{ x: 590, y: 250 }, { x: 725, y: 320 }] },
+]);
+const FB_IDS = Object.freeze(['player-1', 'player-2', 'player-4']);
+const fbShape = (variant, phase) => FB_SHAPES[(variant + (phase === 'independent' ? 1 : 0)) % FB_SHAPES.length];
+const fbTeam = (shape) => ({ carrier: shape.carrier, mates: FB_IDS.filter((id) => id !== shape.carrier) });
+const fbNearest = (rivals, point) => rivals.reduce((best, rival) => Math.hypot(rival.x - point.x, rival.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? rival : best);
+function fbFindSetup(shape) {
+  const attackers = FB_IDS.map((id, i) => ({ id, x: 270, y: [120, 285, 450][i] }));
+  const marked = attackers.filter((_, i) => i !== shape.free);
+  const defenders = marked.map((a, i) => ({ id: `opponent-${i + 1}`, x: a.x + 85, y: a.y + (a.y < 280 ? 20 : -20), marks: a.id }));
+  return { attackers, defenders, free: attackers[shape.free].id };
+}
+const fbRivals = (shape) => shape.rivals.map((rival, i) => ({ id: `opponent-${i + 1}`, ...rival }));
+function fbLaneSetup(shape, lanes) {
+  const team = fbTeam(shape);
+  const attackers = [team.carrier, ...team.mates].map((id, i) => {
+    const lane = FB_LANES.find((l) => l.id === lanes[id]);
+    return lane ? { id, x: id === team.carrier ? 220 : 300, y: lane.y } : { id, x: 110, y: [150, 280, 410][i] };
+  });
+  return { attackers, defenders: fbRivals(shape) };
+}
+const fbLaneCrowd = (laneId) => ({ x: 370, y: FB_LANES.find((l) => l.id === laneId).y });
+function fbDrive(shape, lanes, at) {
+  const team = fbTeam(shape);
+  const laneY = (id) => FB_LANES.find((l) => l.id === lanes[id]).y;
+  const spot = (id, x) => ({ id, x: id === team.carrier ? x : x + 110, y: laneY(id) });
+  const committed = at >= FB_CARRIER_X.length - 1;
+  const attackers = [team.carrier, ...team.mates].map((id) => spot(id, FB_CARRIER_X[at]));
+  // Who comes to the ball and whom the other rival then covers depends on the lanes chosen.
+  const end = FB_CARRIER_X[FB_CARRIER_X.length - 1];
+  const carrier = spot(team.carrier, end);
+  const rivals = fbRivals(shape);
+  const gap = (r) => Math.hypot(r.x - carrier.x, r.y - carrier.y);
+  const first = Math.abs(gap(rivals[0]) - gap(rivals[1])) < 1
+    ? rivals.find((r) => (r.y < 280) === (shape.bias === 'bottom')) : fbNearest(rivals, carrier);
+  const second = rivals.find((r) => r !== first);
+  const coveredId = lanes[team.carrier] === 'mid' ? team.mates.find((id) => lanes[id] === shape.bias) ?? team.mates[0] : team.mates.find((id) => lanes[id] === 'mid') ?? team.mates[0];
+  const covered = spot(coveredId, end);
+  const defenders = !committed ? rivals : rivals.map((r) => r === first
+    ? { ...r, x: carrier.x + 80, y: carrier.y }
+    : { ...r, x: covered.x + 50, y: covered.y + (covered.y < 280 ? 25 : -25) });
+  const open = committed ? attackers.filter((a) => a.id !== team.carrier && Math.hypot(...((r) => [r.x - a.x, r.y - a.y])(fbNearest(defenders, a))) >= FB_OPEN_GAP && !passBlockers(carrier, a, defenders).length) : [];
+  return { attackers, defenders, stopper: first.id, helper: second.id, free: open[0]?.id ?? null, open: open.map((a) => a.id) };
+}
+// null = good pass; otherwise why it fails. Judged from the positions, never from a fixed answer.
+function fbJudgePass(shape, lanes, at, receiverId) {
+  if (at < FB_CARRIER_X.length - 1) return 'E_FB_PASS_EARLY';
+  return fbDrive(shape, lanes, at).open.includes(receiverId) ? null : 'E_FB_COVERED_MATE';
+}
+const FB_ERROR_CODES = Object.freeze(['E_FB_FREE_MISSED', 'E_FB_SAME_LANE', 'E_FB_PASS_EARLY', 'E_FB_PASS_LATE', 'E_FB_FORCED_SHOT', 'E_FB_COVERED_MATE']);
 const GAME_RULES = Object.freeze({
+  FB_HOOP, FB_FINISH, FB_OPEN_GAP, FB_CARRIER_X, FB_LANES, FB_SHAPES, FB_ERROR_CODES, fbShape, fbTeam, fbNearest, fbFindSetup, fbLaneSetup, fbLaneCrowd, fbDrive, fbJudgePass,
+  cleanNickname,
+  flipOf, mirrorPoint, needsRepeat,
   closestIds,
   STEPS, nextStep, END_TEXT, endText,
   PASS_BLOCK_RADIUS, PRESSURE_RADIUS, DRIBBLE_TARGET, DRIBBLE_START, DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE,

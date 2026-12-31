@@ -69,3 +69,5 @@
 .dribble-cell:not(.reachable):focus .dribble-hit,.dribble-cell:not(.reachable):focus-visible .dribble-hit,.dribble-cell.reachable:focus .dribble-hit,.dribble-cell.reachable:focus-visible .dribble-hit{fill:transparent;stroke:transparent;stroke-width:0;stroke-dasharray:none}
 .dribble-cell:not(.reachable):focus .dribble-highlight,.dribble-cell:not(.reachable):focus-visible .dribble-highlight,.dribble-cell.reachable:focus .dribble-highlight,.dribble-cell.reachable:focus-visible .dribble-highlight{fill:#d8ff8b32;stroke:#fff;stroke-width:6;stroke-dasharray:none}
 .help-board .name{display:none}
+
+.safety-reason-group{display:flex;flex-direction:column;gap:8px}.safety-reason-group strong{order:-1}

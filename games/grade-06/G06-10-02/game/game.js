@@ -1,5 +1,6 @@
 import './rules.js';
 import * as ERA from './era-graphics.js';
+import { createFastBreak, FAST_STAGES } from './fastbreak.js';
 
 const eraReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const eraGraphicsProfile = ERA.profile('HIGH', { reducedMotion: eraReducedMotion });
@@ -15,7 +16,7 @@ function sampleEraFrame(timestamp) {
 }
 requestAnimationFrame(sampleEraFrame);
 
-const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, LEVELS, STEPS, nextStep, endText, closestIds, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
+const { DRIBBLE_CELLS, DRIBBLE_EXAMPLE_ROUTE, DRIBBLE_START, DRIBBLE_TARGET, DRIBBLE_TRANSFER_DEFENDERS, DRIBBLE_TRANSFER_ROUTE, PASS_BLOCK_RADIUS, PRESSURE_RADIUS, SCREEN_SPOTS, SCREEN_CUT_TARGET, SCREEN_DEFENDERS, SCREEN_TRANSFER_SPOTS, SCREEN_TRANSFER_DEFENDERS, SHOT_START, SHOT_TARGET, SHOT_WINDOWS, SHOT_DEFENDERS, SHOT_TRANSFER_DEFENDERS, SAFETY_SCENARIOS, SAFETY_DECOYS, SAFETY_STORAGE, REVIEW_TRANSFER_DEFENDERS, MOVEMENT_PLAYERS, MOVEMENT_DEFENDERS, MOVEMENT_TARGETS, LEVELS, STEPS, nextStep, endText, closestIds, flipOf, mirrorPoint, needsRepeat, cleanNickname, HELP_TARGET, HELP_GUIDED_PLAYERS, HELP_GUIDED_STATES, HELP_TRANSFER_TARGET, HELP_TRANSFER_PLAYERS, HELP_TRANSFER_STATES, HELP_ERROR_CODES, helpMovementBlocker, helpPassBlockers, isCorrectSafetyAction, isCorrectSafetyRationale, distanceToSegment, dribbleBlocker, movementZoneBlocker, dribbleSegmentBlocker, isAdjacentStep, isInBounds, isLegalScreen, isShotWindowOpen, isReviewPassBlocked, passBlockers } = window.GAME_RULES;
 
 const $ = (id) => document.getElementById(id);
 const opening = $('opening');
@@ -36,6 +37,7 @@ const hazardLayer = $('hazard-layer');
 const reviewLayer = $('review-layer');
 const movementLayer = $('movement-layer');
 const helpLayer = $('help-layer');
+const fbLayer = $('fb-layer');
 const helpActions = $('help-actions');
 const reasonCheck = $('reason-check');
 const safetyActions = $('safety-actions');
@@ -55,6 +57,8 @@ const REVIEW_LEVEL_ID = `${GAME_ID}-L07`;
 const OPEN_SPACE_LEVEL_ID = `${GAME_ID}-L08`;
 const MOVEMENT_LEVEL_ID = `${GAME_ID}-L09`;
 const HELP_LEVEL_ID = `${GAME_ID}-L10`;
+const FAST_LEVEL_ID = `${GAME_ID}-L11`;
+const isFast = () => activeLevelId === FAST_LEVEL_ID;
 const TASK_ID = `${GAME_ID}-T01`;
 const DRIBBLE_TASK_ID = `${GAME_ID}-T02`;
 const TRANSFER_TASK_ID = `${GAME_ID}-T03`;
@@ -135,6 +139,17 @@ let movementSuppressClick = false;
 let helpMoment = 'before';
 let helpEvidence = { helper: null, recovery: null };
 let helpActionBusy = false;
+let variant = 0; // which mirrored layout of the step is on the court
+
+// The loose ball sits by the holder's hand, also when the court is mirrored.
+const ballAt = (p) => { const flip = flipOf(variant); return { x: p.x + 21 * flip.x, y: p.y - 26 * flip.y }; };
+function applyVariant() {
+  for (const group of safetyReasons.querySelectorAll('.safety-reason-group')) [...group.querySelectorAll('button')].forEach((button, i) => { button.style.order = String((i + variant) % 3); });
+  const flip = flipOf(variant);
+  $('court').classList.toggle('flip-x', flip.x < 0);
+  $('court').classList.toggle('flip-y', flip.y < 0);
+  $('court').dataset.variant = String(variant);
+}
 
 const OPEN_SPACE_PLAYERS = Object.freeze([
   { id: 'player-1', name: 'Oyuncu 1', short: '1', number: '4', x: 145, y: 280, role: 'holder' },
@@ -204,6 +219,47 @@ function svgNode(tag, attrs = {}) {
   return el;
 }
 
+const fast = createFastBreak({
+  $, layout, svgNode, announce, emitAttempt, emitSave,
+  stage: () => stage, setStage: (value) => { stage = value; }, setDone: () => { done = true; },
+  phase: () => currentPhase, variant: () => variant, attempts: () => taskAttempts,
+  nameOf: (id) => (id === 'player-1' ? learnerFirstName : ''),
+  redraw: () => { updateInstruction(); drawBoard(); }, refresh: () => updateInstruction(),
+  async animateRivals(moves, ballTo, ms) {
+    const ball = ballLayer.querySelector('.ball-dot');
+    const ballFrom = { x: Number(ball.getAttribute('cx')), y: Number(ball.getAttribute('cy')) };
+    const paths = moves.map(([id, to]) => { const rival = layout.defenders.find((d) => d.id === id); return { rival, to, from: { x: rival.x, y: rival.y }, group: defendersLayer.querySelector(`[data-player="${id}"]`) }; });
+    await animateStage(ms, (t) => {
+      for (const { from, to, group } of paths) { const p = interpolate(from, to, t); group?.setAttribute('transform', `translate(${p.x} ${p.y})`); }
+      if (ballTo) { const p = interpolate(ballFrom, ballTo, t); ball.setAttribute('cx', p.x); ball.setAttribute('cy', p.y); }
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500)); // let the child see where the ball was lost
+  },
+  async animateBall(to, ms, exact = false) {
+    const ball = ballLayer.querySelector('.ball-dot');
+    const from = { x: Number(ball.getAttribute('cx')), y: Number(ball.getAttribute('cy')) };
+    const end = exact ? to : ballAt(to);
+    await animateStage(ms, (t) => { const p = interpolate(from, end, t); ball.setAttribute('cx', p.x); ball.setAttribute('cy', p.y); });
+  },
+  finishLevel() {
+    completedLevelIds.add(FAST_LEVEL_ID);
+    const clean = !taskAttempts.hadError;
+    if (currentPhase === PHASE) emit('tutorial_completed', { levelId: FAST_LEVEL_ID });
+    emit('level_completed', { levelId: FAST_LEVEL_ID, phase: currentPhase, tasksTotal: 1, tasksCorrect: clean ? 1 : 0, tasksIndependentCorrect: clean && currentPhase === 'independent' ? 1 : 0 });
+    emitSave();
+  },
+});
+
+function startFastLevel(phase) {
+  activeLevelId = FAST_LEVEL_ID; currentPhase = phase === 'independent' ? 'independent' : PHASE;
+  opening.hidden = true; complete.hidden = true; training.hidden = false;
+  selected = null; selectedZone = null; done = false; routeReady = false;
+  taskAttempts = { total: 0, correct: 0, independent: 0, hadError: false };
+  hintLevel = 0; levelStarted = true; playToken++;
+  emit('level_started', { levelId: FAST_LEVEL_ID, phase: currentPhase });
+  fast.start();
+}
+
 function announce(message, tone = 'info', actionId = '') {
   feedback.dataset.tone = tone;
   if (actionId) feedback.dataset.gaConfirmed = actionId;
@@ -231,6 +287,7 @@ function ping(frequency) {
 }
 
 function drawBoard() {
+  applyVariant();
   const safetyMode = isSafetyLevel();
   document.querySelector('.board-legend').hidden = safetyMode || isHelpTransfer();
   $('court').classList.toggle('handball-board', isHelpTransfer());
@@ -245,6 +302,7 @@ function drawBoard() {
   reviewLayer.replaceChildren();
   movementLayer.replaceChildren();
   helpLayer.replaceChildren();
+  fbLayer.replaceChildren();
   zonesLayer.replaceChildren();
   routeLayer.replaceChildren();
   ballLayer.replaceChildren();
@@ -278,6 +336,7 @@ function drawBoard() {
     const group = svgNode('g', { class: `defender ${evidenceTarget && selectedEvidence ? 'help-evidence-selected' : ''}`, role: evidenceTarget ? 'button' : 'img', ...(evidenceTarget ? { tabindex: '0', ...(isHelpLevel() ? { 'data-help-evidence-player': defender.id } : {}) } : {}), 'data-team': 'opponent', 'data-player': defender.id, 'data-marks': defender.marks, 'aria-label': evidenceTarget ? `${defender.name}, forma ${defender.number}: göster` : `${defender.name}, rakip takım, forma ${defender.number}`, transform: `translate(${defender.x} ${defender.y})` });
     drawAthlete(group, { ...defender, short: defender.number, shirt: '#f17355', skin: '#9d6850', hair: '#172c38' }, 'defender');
     if (evidenceTarget) {
+      group.querySelector('.athlete-upright').append(svgNode('circle', { class: 'athlete-hit', cx: '0', cy: '-12', r: '46' }));
       group.setAttribute('data-ga-action', `point-${defender.id}`);
       group.addEventListener('click', () => pointAt(defender.id));
       group.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pointAt(defender.id); } });
@@ -367,6 +426,7 @@ function drawBoard() {
     group.append(svgNode('circle', { class: 'athlete-hit', cx: '0', cy: '-12', r: '56' }));
     const activate = () => {
       if (movementSuppressClick) { movementSuppressClick = false; return; }
+      if (isFast()) { fast.tapPlayer(player.id); return; }
       if (courtQuestion()?.who === 'player') { pointAt(player.id); return; }
       if (isMovementLevel()) stage === 'move-receiver' ? chooseMovementReceiver(player) : chooseMovementPlayer(player);
       else chooseReceiver(player);
@@ -385,7 +445,7 @@ function drawBoard() {
     playerGroups.set(player.id, group);
   }
   const holder = layout.players.find((p) => p.role === 'holder');
-  const ball = svgNode('circle', { class: 'ball-dot', cx: holder.x + 21, cy: holder.y - 26, r: 8 });
+  const ball = svgNode('circle', { class: 'ball-dot', cx: ballAt(holder).x, cy: ballAt(holder).y, r: 8 });
   ballLayer.append(ball);
   if (isDribbleLevel() && dribbleTrace.length > 1) {
     for (let i = 1; i < dribbleTrace.length; i++) addRoute(dribbleTrace[i - 1], dribbleTrace[i], 'route-move');
@@ -470,6 +530,10 @@ function drawBoard() {
     drawHelpBoard();
     // Evidence selection must remain reachable when an attacker overlaps a
     // defender's tactical hit area after the pass result.
+  }
+  if (isFast()) {
+    fast.overlay(fbLayer);
+    for (const [id, group] of playerGroups) group.setAttribute('data-ga-action', `fb-player-${id}`);
   }
   const asked = courtQuestion();
   if (asked) {
@@ -672,6 +736,7 @@ function drawAthlete(group, athlete, kind) {
     'player-5': { shirt: eraBlue, skin: '#c58663', hair: '#362620', number: '15' },
   };
   const style = kind === 'defender' ? athlete : (teamStyles[athlete.id] || teamStyles['player-1']);
+  const upright = svgNode('g', { class: 'athlete-upright' });
   const figure = svgNode('g', { class: 'athlete-figure', transform: 'scale(.72)' });
   figure.append(svgNode('ellipse', { class: 'athlete-shadow', cx: '0', cy: '22', rx: '24', ry: '8' }));
   figure.append(svgNode('circle', { class: 'athlete-halo', cx: '0', cy: '-13', r: '38' }));
@@ -687,8 +752,9 @@ function drawAthlete(group, athlete, kind) {
   figure.append(svgNode('circle', { class: 'athlete-head', cx: '0', cy: '-43', r: '14', fill: style.skin }));
   figure.append(svgNode('path', { class: 'athlete-hair', d: 'M -14 -42 Q -14 -58 -1 -58 Q 12 -58 14 -45 L 8 -48 L 4 -53 L 0 -48 L -9 -49 Z', fill: style.hair }));
   const num = svgNode('text', { class: 'athlete-number', x: '0', y: '-7' }); num.textContent = style.number; figure.append(num);
-  group.append(figure);
-  const name = svgNode('text', { class: 'name', x: '0', y: '54' }); name.textContent = kind === 'defender' ? `R${athlete.number}` : athlete.name; group.append(name);
+  upright.append(figure);
+  const name = svgNode('text', { class: 'name', x: '0', y: '54' }); name.textContent = kind === 'defender' ? `R${athlete.number}` : athlete.name; upright.append(name);
+  group.append(upright);
   if (kind === 'player') {
     if (athlete.role === 'holder') figure.append(svgNode('circle', { class: 'held-ball', cx: '24', cy: '-26', r: '8' }));
   }
@@ -706,32 +772,34 @@ function updateInstruction() {
 }
 
 function updatePanels() {
+  $('fb-actions').hidden = true;
+  if (isFast()) { helpActions.hidden = true; safetyActions.hidden = true; safetyReasons.hidden = true; fast.panel(); return; }
   if (isHelpLevel()) {
     safetyActions.hidden = true; safetyReasons.hidden = true; reasonCheck.hidden = true;
     $('task-title').textContent = isHelpTransfer() ? 'Hentbol diyagramında zamanlamayı aktar' : 'Yardım savunmasını okuyup zamanla';
     $('court').setAttribute('aria-label', isHelpTransfer() ? 'Yeni hentbol 3’e 2 hücum diyagramı. Savunmanın yardıma gelişini ve geri dönüşünü oku.' : 'Beşe beş basketbol sahası. Topa gelen yardım savunmasını ve takım arkadaşının koşu anını oku.');
     $('court').dataset.gaGoal = 'Yardım savunması topa yöneldikten sonra, geri savunma koşu alanını kapatmadan hareket edip pası uygula.';
     const transferSteps = {
-      'help-read': ['BAĞIMSIZ · HENTBOL DİYAGRAMI', 'Savunma ne zaman yardıma geldi?', 'Örneksiz bu yeni yerleşimi gözle. Her savunmacının konumu ve işaretleme çizgisini karşılaştır; koşuyu hangi anda başlatacağını kendin belirle.'],
+      'help-read': ['KENDİN ÇÖZ · HENTBOL SAHASI', 'Savunma ne zaman yardıma geldi?', 'Örneksiz bu yeni yerleşimi gözle. Her savunmacının konumu ve işaretleme çizgisini karşılaştır; koşuyu hangi anda başlatacağını kendin belirle.'],
       'help-window': ['YARDIM SAVUNMASI DEĞİŞTİ', 'Koşu aralığını değerlendir', 'Savunmacı 2 topa doğru geldi. Takım arkadaşının koşusunu şimdi başlatabilir ya da savunmanın bir sonraki hareketini gözleyebilirsin.'],
       'help-late': ['GERİ DÖNÜŞÜ GÖZLE', 'Savunma alanı kapattı', 'Geri dönen savunmacı koşu alanına ulaştı. Önceki ve şimdiki yerini karşılaştır; aynı durumu yeni deneme için sıfırlayabilirsin.'],
       'help-pass': ['PAS ZAMANI', 'Açılan koşu alanına pas ver', 'Alıcının topa doğru başlayan koşusunu, açık koridora giden pasla tamamla.'],
-      'help-reason': ['KANITI İŞARETLE', 'Hangi savunmacılar kararını gösteriyor?', 'Yardım savunmacısını ve geri dönen savunmacıyı tahtadan seç. Sonra zamanlama gerekçeni kısaca yaz.'],
-      complete: ['AKTARIM GÖREVİ TAMAMLANDI', 'Zamanlama kararını yeni oyunda uyguladın', 'Bu yeni hentbol diyagramı bir aktarım adayıdır; fiziksel beceri veya kabul edilmiş müfredat ustalığı ölçmez.'],
+      'help-reason': ['KANITI İŞARETLE', 'Hangi savunmacılar kararını gösteriyor?', 'Yardım savunmacısını ve geri dönen savunmacıyı tahtadan seç. Sorulan oyuncuları sahada göster.'],
+      complete: ['TAKTİK TAMAMLANDI', 'Zamanlama kararını yeni oyunda uyguladın', 'Basketbolda öğrendiğin zamanlamayı hentbolda da kullandın.'],
     };
     const guidedSteps = {
       'help-read': ['YARDIM SAVUNMASINI OKU', 'Koşuyu ne zaman başlatmalı?', 'Örnekte üç savunma anını gör. Bu tam beşe beş düzende top taşıyıcıyı bir adım ilerlet; savunmanın kime yöneldiğini gözle. Koşuyu daha erken başlatmayı da deneyebilirsin.'],
       'help-window': ['YARDIM SAVUNMASI GELDİ', 'Koşu aralığını değerlendir', 'Rakip 10 topa doğru yer değiştirdi. Takım arkadaşının koşusunu şimdi başlatabilir ya da savunmanın bir sonraki hareketini gözleyebilirsin.'],
       'help-late': ['GERİ DÖNÜŞÜ GÖZLE', 'Savunma alanı kapattı', 'Rakip 11 koşu alanına geri döndü. Önceki ve şimdiki yerini karşılaştır; aynı durumu yeni deneme için sıfırlayabilirsin.'],
       'help-pass': ['PAS ZAMANI', 'Açılan koşu alanına pas ver', '6 numaranın koşusunu, açık koridora giden pasla tamamla.'],
-      'help-reason': ['KANITI İŞARETLE', 'Hangi savunmacılar kararını gösteriyor?', 'Yardım savunmacısını ve geri dönen savunmacıyı tahtadan seç. Sonra zamanlama gerekçeni kısaca yaz.'],
-      complete: ['TAKTİK TAMAMLANDI', 'Hareket aralığını kullandın', 'Bu L10, BES.6.5.2 için gözden geçirme bekleyen sanal bir adaydır; fiziksel beceri veya kabul edilmiş müfredat ustalığı ölçmez.'],
+      'help-reason': ['KANITI İŞARETLE', 'Hangi savunmacılar kararını gösteriyor?', 'Yardım savunmacısını ve geri dönen savunmacıyı tahtadan seç. Sorulan oyuncuları sahada göster.'],
+      complete: ['TAKTİK TAMAMLANDI', 'Hareket aralığını kullandın', 'Savunmayı okudun, doğru anda koştun ve pası verdin.'],
     };
     const steps = (isHelpTransfer() ? transferSteps : guidedSteps)[stage] || ['TAKTİK', 'Tahtadaki hamleyi seç.', ''];
     $('step-tag').textContent = steps[0]; $('instruction-title').textContent = steps[1]; $('instruction').textContent = steps[2];
-    $('rule-title').textContent = stage === 'help-read' ? 'Savunmanın hareketi' : 'Zamanlama kanıtı';
+    $('rule-title').textContent = stage === 'help-read' ? 'Savunmanın hareketi' : 'Doğru an';
     $('rule-copy').textContent = stage === 'help-read' ? 'Topa yaklaşan yardım savunmacısının konumu değişir; takım arkadaşının hareket alanı buna göre açılabilir.' : 'Yardım savunması geldiğinde alan açılır; geri savunma yetiştiğinde yeniden kapanır.';
-    $('coach-tip').innerHTML = `<span class="tip-kicker">${isHelpTransfer() ? 'BAĞIMSIZ · ÖRNEK YOK' : 'TAKTİK TAHTASI · ADIM ADIM'}</span><span>${isHelpTransfer() ? 'Zamanı sayı sayarak değil, iki savunmacının konumlarını karşılaştırarak seç.' : 'Süre baskısı yok. Bir savunma anı ilerlet, sonra görünür konum değişikliğine göre koşuyu seç.'}</span>`;
+    $('coach-tip').innerHTML = `<span class="tip-kicker">${isHelpTransfer() ? 'KENDİN ÇÖZ' : 'TAKTİK TAHTASI · ADIM ADIM'}</span><span>${isHelpTransfer() ? 'Zamanı sayı sayarak değil, iki savunmacının konumlarını karşılaştırarak seç.' : 'Süre baskısı yok. Bir savunma anı ilerlet, sonra görünür konum değişikliğine göre koşuyu seç.'}</span>`;
     $('ball-label').textContent = stage === 'help-read' ? (isHelpTransfer() ? 'Hücumcu A top taşıyor' : 'Top 4 numarada') : stage === 'help-window' ? 'Yardım savunması topa geldi' : stage === 'help-late' ? 'Geri savunma alanı kapattı' : ['help-pass', 'help-reason', 'complete'].includes(stage) ? 'Pas alıcıya ulaştı' : 'Koşu hareketi başladı';
     const progress = stage === 'help-read' ? 0 : ['help-window', 'help-late'].includes(stage) ? 1 : ['help-cut', 'help-pass'].includes(stage) ? 2 : ['help-reason', 'complete'].includes(stage) ? 3 : 0;
     $('progress-label').textContent = `${progress} / 3`; progressFill.style.width = `${progress / 3 * 100}%`;
@@ -757,13 +825,13 @@ function updatePanels() {
       'move-receiver': ['İKİ HATTI KARŞILAŞTIR', 'Yeni pas yolunu doğrula', 'İki pas çizgisini savunmacı erişim halkalarıyla karşılaştır; topun güvenle ulaşabileceği oyuncuyu seç.'],
       'move-apply': ['PASI UYGULA', 'Açılan hattı kullan', 'Topu, hareket ederek boş hattı açan 6 numaraya gönder.'],
       'move-running': ['SAHADA UYGULA', 'Pas yola çıktı', 'Topun yeşil hattı izleyişini gör.'],
-      'move-reason': ['BAĞIMSIZ · AÇIKLA', 'Hareket neden pası açtı?', 'Oyuncunun yeni konumunu, açık pas çizgisini ve kapalı kalan diğer hattı birlikte kanıtla.'],
-      complete: ['TAKTİK TAMAMLANDI', 'Hareket yeni bir pas seçeneği açtı', 'Bu serbest taktik tahtası alıştırmasının doğrulanmış bir MEB eşlemesi yoktur.'],
+      'move-reason': ['SAHADA GÖSTER', 'Hareket neden pası açtı?', 'Açılan yol ile kapalı kalan yolu karşılaştır.'],
+      complete: ['TAKTİK TAMAMLANDI', 'Hareket yeni bir pas seçeneği açtı', 'Şimdi aynı tahtada serbestçe dene.'],
     }[stage] || ['TAKTİK', 'Tahtadaki hamleyi seç.', ''];
     $('step-tag').textContent = steps[0]; $('instruction-title').textContent = steps[1]; $('instruction').textContent = steps[2];
-    $('rule-title').textContent = stage === 'move-position' ? 'Sürükle veya dokun' : 'Çizgi kanıtı';
+    $('rule-title').textContent = stage === 'move-position' ? 'Sürükle veya dokun' : 'Pas çizgisi';
     $('rule-copy').textContent = stage === 'move-position' ? 'Bir takım arkadaşı hareket edince pas hattı da değişir. İki aday çizgisinin savunmacı erişim halkalarını kesip kesmediğini karşılaştır.' : 'Top ile her hedef arasındaki çizgiyi, savunmacıların erişim halkalarıyla karşılaştır.';
-    $('coach-tip').innerHTML = '<span class="tip-kicker">TAKTİK TAHTASI · EK ALIŞTIRMA</span><span>Bu hareket görevi resmi MEB değerlendirmesi değildir; 5’e 5 tahtada güvenli alanı kurup gözlemle.</span>';
+    $('coach-tip').innerHTML = '<span class="tip-kicker">SERBEST DENEME</span><span>5’e 5 tahtada güvenli alanı kur ve ne değiştiğini gözle.</span>';
     $('ball-label').textContent = stage === 'move-position' ? 'Top 4 numarada · 6’yı taşı' : stage === 'move-receiver' ? 'Pas adaylarını karşılaştır' : stage === 'move-apply' || stage === 'move-running' ? 'Pas yola çıktı' : 'Hareketle hat açıldı';
     const progress = stage === 'move-position' ? 0 : stage === 'move-receiver' ? 1 : stage === 'move-apply' || stage === 'move-running' ? 2 : 3;
     $('progress-label').textContent = `${Math.min(progress, 3)} / 3`; progressFill.style.width = `${Math.min(100, progress / 3 * 100)}%`;
@@ -782,18 +850,18 @@ function updatePanels() {
     const phaseText = stage === 'receiver' ? ['HEDEFSİZ AÇIK PAS', 'Yeni saha düzeninde açık takım arkadaşını kendin bul', 'Top ile alıcı arasındaki çizgiyi her savunmacıyla karşılaştır.']
       : stage === 'space' ? ['BOŞ KANAT', 'Alıcının hareket edeceği boş kanadı seç', 'Savunmacının kapattığı köşeyi değil, serbest kalan alanı kullan.']
         : stage === 'execute' ? ['UYGULA VE GÖZLE', 'Pas ve hareket planını uygula', 'Alıcı boş kanada geçince takım yeni bir seçenek kazanmalı.']
-          : stage === 'open-space-reason' ? ['BAĞIMSIZ · GEREKÇE', 'Bu hareket neden alan açtı?', 'Pas çizgisini ve alıcının vardığı boş alanı birlikte düşün.']
-          : ['PLAN TAMAMLANDI', 'Yeni dizilimde güvenli pas ve hareket planı kuruldu', 'Bu bağımsız görevde düzeltme yaptıysan temiz bağımsız kredi verilmez.'];
+          : stage === 'open-space-reason' ? ['SAHADA GÖSTER', 'Bu hareket neden alan açtı?', 'Pas çizgisini ve alıcının vardığı boş alanı birlikte düşün.']
+          : ['PLAN TAMAMLANDI', 'Yeni dizilimde güvenli pas ve hareket planı kuruldu', 'Yanlış yaparsan nedenine bak; sonra aynı işi yeni dizilişte yeniden dene.'];
     $('task-title').textContent = 'Yeni saha diyagramında plan kur';
     $('court').setAttribute('aria-label', 'Yeni yerleşimli 5’e 5 basketbol saha diyagramı. Örneksiz olarak açık pas alıcısı ve boş hareket alanı seç.');
     $('court').dataset.gaGoal = 'Görülmemiş savunma yerleşiminde açık pası ve boş kanat hareketini kendin planla ve uygula.';
     $('step-tag').textContent = phaseText[0]; $('instruction-title').textContent = phaseText[1]; $('rule-title').textContent = stage === 'space' ? 'Boş hareket alanı' : 'Çizgi ve savunma'; $('rule-copy').textContent = phaseText[2];
-    $('instruction').textContent = stage === 'receiver' ? 'Dört numarada top var. Örneği veya hazır pas çizgisini kullanmadan savunma halkalarını ve eşleşme çizgilerini karşılaştır.' : stage === 'space' ? 'Güvenli alıcıyı seçtin. Şimdi savunmanın ve takım arkadaşlarının kapatmadığı kanadı seç.' : stage === 'open-space-reason' ? 'Pasın kesilmediğini ve alıcının savunmadan uzak alana geçtiğini kanıta dayalı olarak açıkla.' : phaseText[1];
-    $('coach-tip').innerHTML = '<span class="tip-kicker">BAĞIMSIZ · ÖRNEK YOK</span><span>Pas hattını top ile hedef arasındaki çizgiden; boş alanı oyuncu ve savunmacı konumlarından kanıtla.</span>';
+    $('instruction').textContent = stage === 'receiver' ? 'Dört numarada top var. Örneği veya hazır pas çizgisini kullanmadan savunma halkalarını ve eşleşme çizgilerini karşılaştır.' : stage === 'space' ? 'Güvenli alıcıyı seçtin. Şimdi savunmanın ve takım arkadaşlarının kapatmadığı kanadı seç.' : stage === 'open-space-reason' ? 'Pas yerine ulaştı. Şimdi öbür yerin neden kapalı olduğunu sahada göster.' : phaseText[1];
+    $('coach-tip').innerHTML = '<span class="tip-kicker">KENDİN ÇÖZ</span><span>Pas yolunu top ile arkadaşın arasındaki çizgiden, boş yeri savunmacıların durduğu yerden oku.</span>';
     $('progress-label').textContent = stage === 'receiver' ? '0 / 2' : stage === 'space' ? '1 / 2' : '2 / 2'; progressFill.style.width = stage === 'receiver' ? '0%' : stage === 'space' ? '50%' : '100%';
     reasonCheck.hidden = stage !== 'open-space-reason';
     if (isOpenSpaceLevel()) {
-      $('reason-title').textContent = 'Hangi kanıt planın işe yaradığını gösteriyor?';
+      $('reason-title').textContent = 'Planın neden işe yaradı?';
     }
     $('next').hidden = stage !== 'execute'; $('next').disabled = false; $('next').textContent = 'Sahada uygula ↗'; $('next').dataset.gaAction = 'apply-plan';
     $('reset').hidden = stage === 'complete'; $('reset').dataset.gaAction = 'reset';
@@ -804,19 +872,19 @@ function updatePanels() {
   if (isReviewLevel()) {
     safetyActions.hidden = true; safetyReasons.hidden = true;
     const steps = {
-      'review-model': ['ÖRNEĞİ İNCELE', 'İki pas önerisini karşılaştır. Örnekteki hatalı çizgi Rakip 3’ün yakınından geçiyor; top orada kesilebilir.', 'Önce planı, sonra çizgiyi gerçekten kesen savunmacıyı bul. Görünen kanıtı kontrol etmeden planı düzeltmiş sayılmazsın.'],
+      'review-model': ['ÖRNEĞİ İNCELE', 'İki pas önerisini karşılaştır. Örnekteki hatalı çizgi Rakip 3’ün yakınından geçiyor; top orada kesilebilir.', 'Önce hatalı planı, sonra çizgiyi gerçekten kesen rakibi bul.'],
       'review-compare': ['ÖNERİLERİ KARŞILAŞTIR', 'Tahtadaki iki pas önerisinden hangisinin savunmacı tarafından kesilebileceğini seç.', currentPhase === 'independent' ? 'Örnek yok. Her iki hattı savunmacıların konumuyla karşılaştır.' : 'A ve B etiketleri yalnızca karşılaştırmayı kolaylaştırır; hangi çizginin kesildiğini tahtada doğrula.'],
       'review-evidence': ['KANITI GÖSTER', 'Seçtiğin hattın önündeki gerçek savunmacıya dokun.', 'Yanındaki her oyuncu hattı kesmez. Savunmacı top ile hedef arasındaki çizgiye yeterince yakın olmalı.'],
       'review-repair': ['HATALI ADIMI ONAR', 'Hedef olarak, savunmacıların kesemeyeceği yeni bir pas arkadaşını seç.', 'Yeni pas hattını tekrar kontrol et; güvenli görünmesi için çizgi savunmacılara değmemeli.'],
       'review-space': ['HAREKETİ ONAR', 'Pas alıcısı için boş hareket alanını seç.', 'Pas güvenli olsa bile alıcı kapalı alana koşarsa takım alan kazanmaz.'],
       'review-apply': ['ONARIMI TAHTADA DENE', 'Şimdi onardığın pas ve hareket planını uygula; oyuncuların hareketini izle.', 'Önce açık pas, sonra savunmacıdan uzak boş alana hareket.'],
-      'review-reason': ['BAĞIMSIZ · AÇIKLA', 'Hatalı önerideki sorun neydi ve onardığın hamle bunu nasıl giderdi?', 'Açıklamanı hem kesilen pas çizgisine hem de seçtiğin açık alana bağla.'],
-      complete: ['İNCELEME TAMAMLANDI', 'Hatalı planı kanıtıyla buldun, onarımı kurdun ve uyguladın.', currentPhase === 'independent' && taskAttempts.hadError ? 'Düzeltmen tamamlandı; bu denemede hata olduğu için bağımsız doğruluk kaydı verilmedi.' : 'Bu, aynı tahta üzerinde değişen savunmayla yapılan yakın transferdir; yeni bağlama aktarım kanıtı değildir.'],
+      'review-reason': ['SAHADA GÖSTER', 'Onardığın yol neden daha güvenli?', 'Yeni pas yolunun yanındaki rakiplere bak.'],
+      complete: ['İNCELEME TAMAMLANDI', 'Hatalı planı buldun, onarımı kurdun ve uyguladın.', currentPhase === 'independent' && taskAttempts.hadError ? 'Planı düzelttin ve uyguladın.' : 'Savunma değişince planı da değiştirmek gerekir.'],
     }[stage] || ['TAKTİK İNCELEME', 'Tahtadaki önerileri incele.', ''];
     $('task-title').textContent = 'Taktiği incele ve onar';
-    $('court').setAttribute('aria-label', '5’e 5 taktik tahtası. Önerilen pas planını karşılaştır, savunma kanıtını bul ve onarımı uygula.');
+    $('court').setAttribute('aria-label', '5’e 5 taktik tahtası. Önerilen pas planını karşılaştır, pası kesen rakibi bul ve onarımı uygula.');
     $('court').dataset.gaGoal = 'Önerilen planı değerlendir, engeli göster ve güvenli çözümü tahtada uygula.';
-    $('step-tag').textContent = steps[0]; $('instruction-title').textContent = steps[0]; $('instruction').textContent = steps[1]; $('rule-title').textContent = 'Karşılaştır → kanıtla → onar'; $('rule-copy').textContent = steps[2];
+    $('step-tag').textContent = steps[0]; $('instruction-title').textContent = steps[0]; $('instruction').textContent = steps[1]; $('rule-title').textContent = 'Karşılaştır → göster → onar'; $('rule-copy').textContent = steps[2];
     $('coach-tip').innerHTML = currentPhase === 'independent' ? '<span class="tip-kicker">ÖRNEK YOK</span><span>Planı savunma çizgilerine ve açık alana göre kendin denetle.</span>' : '<span class="tip-kicker">TAKTİK İNCELEME</span><span>Hatalı öneriyi bulmak tek başına yetmez: engeli göster, çözümü değiştir ve uygula.</span>';
     $('ball-label').textContent = stage.startsWith('review-') ? 'TAKTİK PLANI İNCELENİYOR' : 'İNCELEME TAMAMLANDI';
     const progress = { 'review-model': 0, 'review-compare': 0, 'review-evidence': 1, 'review-repair': 2, 'review-space': 3, 'review-apply': 4, 'review-reason': 5, complete: 5 }[stage] ?? 0;
@@ -835,17 +903,18 @@ function updatePanels() {
     reasonCheck.hidden = true;
     safetyActions.hidden = !['safety-model-action', 'safety-response'].includes(stage);
     safetyReasons.hidden = stage !== 'safety-reason';
+    for (const group of safetyReasons.querySelectorAll('.safety-reason-group')) for (const button of group.querySelectorAll('button')) button.disabled = safetyReasonsGiven.has(group.dataset.safetyReasonGroup);
     $('task-title').textContent = 'Oyundan önce sahayı denetle';
     $('court').setAttribute('aria-label', currentPhase === 'independent' ? 'Yeni saha düzeninde oyun öncesi riskleri ve önlemleri belirle.' : 'Örnekten sonra oyun alanındaki riskleri ve önlemleri belirle.');
     $('court').dataset.gaGoal = 'Oyun başlamadan önce görünen çevre risklerini fark et, önlem al ve nedenini açıkla.';
     $('ball-label').textContent = stage.startsWith('safety-model') ? 'ÖRNEK · OYUN BAŞLAMADI' : 'OYUN BAŞLAMADI · SAHA DENETİMİ';
     const copy = {
       'safety-model': ['ÖRNEĞİ İNCELE', 'Top çantası oyun çizgisinin içinde. Tahtadaki çantaya dokun; önce riskin ne olduğunu düşün.', 'Oyun başlamadan önce yalnızca oyuncu rotasını değil, zemin ve ekipmanı da kontrol et.'],
-      'safety-model-action': ['ÖRNEK · ÖNLEMİ SEÇ', 'Çanta oyuncuların takılabileceği oyun alanında. Onu dışarıdaki saklama yerine taşı.', 'Alanı kapatmak çantayı yoldan kaldırmaz; örnekte ekipmanı fiziksel olarak oyun alanından çıkar.'],
-      'safety-model-result': ['ÖRNEK · RİSK AZALDI', 'Çanta saklama yerine taşındı. Bu sanal örnek gerçek sahayı denetlemez; şimdi yeni yerleşimdeki riskleri kendin ara.', 'Risk belirleme ve önlem alma burada sanal çevre üzerinde çalışılır.'],
-      'safety-inspect': [currentPhase === 'independent' ? 'BAĞIMSIZ · YENİ DÜZEN' : 'SAHAYI İNCELE', currentPhase === 'independent' ? 'Örnek kapalı. Yeni yerleşimde oyun başlamadan önce görünen çevre risklerini bul ve önlemini seç.' : 'Oyun başlamadan önce saha düzenini denetle. Her riskli noktaya dokun; güvenli işareti seçme.', 'Ekipman sınır içinde mi? Islak alan var mı? Önce gördüğün kanıtı belirle.'],
+      'safety-model-action': ['ÖRNEK · ÖNLEMİ SEÇ', 'Çanta oyuncuların takılabileceği oyun alanında. Onu dışarıdaki saklama yerine taşı.', 'Alanı kapatmak çantayı yoldan kaldırmaz; çantayı oyun alanının dışına çıkar.'],
+      'safety-model-result': ['ÖRNEK · RİSK AZALDI', 'Çanta saklama yerine taşındı. Şimdi sahadaki öbür riskleri kendin ara.', 'Maçtan önce sahaya bakmak herkesi korur.'],
+      'safety-inspect': [currentPhase === 'independent' ? 'KENDİN ÇÖZ · YENİ SAHA' : 'SAHAYI İNCELE', currentPhase === 'independent' ? 'Örnek kapalı. Yeni yerleşimde oyun başlamadan önce görünen çevre risklerini bul ve önlemini seç.' : 'Oyun başlamadan önce saha düzenini denetle. Her riskli noktaya dokun; güvenli işareti seçme.', 'Ekipman sınır içinde mi? Islak alan var mı? Önce riskli yeri bul.'],
       'safety-response': ['ÖNLEMİ UYGULA', selectedHazardId === 'wet-floor' ? 'Bu ıslak alanı kuruymuş gibi geçme. Oyunu durdur, alanı kapat ve yetişkine haber ver.' : 'Bu ekipman oyun alanının içinde. Onu saklama yerine taşı ki oyuncuların yolu açık kalsın.', 'Yanlış önlem riski ortadan kaldırmayabilir; nesne türüne göre eylem seç.'],
-      'safety-reason': ['RİSKİ GEREKÇELENDİR', 'Her işaretli riske hangi önlem uyduğunu açıkla. Yalnızca tamamlanmış tahta görünümü gerekçe sayılmaz.', 'Sanal seçim gerçek zeminin, ekipmanın veya güvenli davranışın kanıtı değildir.'],
+      'safety-reason': ['RİSKİ GEREKÇELENDİR', 'Her işaretli riske hangi önlem uyduğunu açıkla. Yalnızca tamamlanmış tahta görünümü gerekçe sayılmaz.', 'Gerçek sahada bir risk görürsen yetişkine haber ver.'],
       complete: ['SAHA DENETİMİ TAMAM', 'Görünen risklere önlem uyguladın ve gerekçelendirdin. Gerçek oyun alanını yine bir yetişkin denetlemelidir.', 'Bu tahta gerçek güvenli saha kabulü vermez.'],
     }[stage] || ['SAHA DENETİMİ', 'Tahtayı gözlemle.', ''];
     $('step-tag').textContent = copy[0]; $('instruction-title').textContent = copy[0]; $('instruction').textContent = copy[1];
@@ -862,7 +931,7 @@ function updatePanels() {
     $('example').hidden = true;
     $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ DÜZEN · RİSKLERİ KENDİN BUL' : 'ÖNCE SAHAYI GÜVENLİ HÂLE GETİR';
     $('court-mode').dataset.mode = 'playing';
-    $('safe-note').lastElementChild.textContent = 'Sanal denetim gerçek saha kontrolünün yerine geçmez.';
+    $('safe-note').lastElementChild.textContent = 'Gerçek sahada da aynı kontrolü bir yetişkinle yap.';
     return;
   }
   if (isShotLevel()) {
@@ -870,13 +939,13 @@ function updatePanels() {
     $('court').setAttribute('aria-label', 'Basketbol tahtasında savunmacının kapattığı şut penceresini oku; açık pencereden şut at veya güvenli pası seç.');
     $('court').dataset.gaGoal = 'Savunmacının kapattığı pencereyi gözle; açık şut yolunu ya da güvenli pası seç ve gerekçelendir.';
     const copy = {
-      'shot-choice': [currentPhase === 'independent' ? 'BAĞIMSIZ · YENİ CLOSE-OUT' : 'ŞUT PENCERESİ', currentPhase === 'independent' ? 'Savunmacı başka pencereye kapandı. Açık şut yolunu bul veya boş takım arkadaşına pas ver; örnek çizim yok.' : '4 numarada top var. Rakip yakın kapatıyor: açık şut penceresini seç veya savunmacıdan uzak takım arkadaşına pas ver.', 'Yalnızca pencerenin açık görünmesi yetmez: çizgiyi close-out savunmacısıyla karşılaştır. Pas seçeneğinde de pas hattını kontrol et.'],
-      'shot-apply': ['KARARI SAHADA UYGULA', shotStrategy === 'shot' ? 'Açık pencereden şut yolunu seçtin. Uygula ve topun pencere üzerinden potaya gidişini izle.' : 'Boş takım arkadaşını seçtin. Uygula ve savunmacı kapatırken pasın nasıl fırsat yarattığını gör.', 'Karar, gördüğün close-out ve açık takım arkadaşına dayanmalı.'],
-      reason: ['BAĞIMSIZ · AÇIKLA', 'Seçimin hangi savunma kanıtına dayandı? Yaptığın şut ya da pas yolunu gerekçelendir.', 'Doğru hedef tek başına yetmez; açık pencereyi veya engelsiz pas çizgisini belirt.'],
-      complete: ['GÖREV TAMAMLANDI', 'Şut penceresini veya pas seçeneğini savunma dizilimine göre değerlendirdin.', 'Tahta kararı fiziksel şut becerisi ölçümü değildir.'],
+      'shot-choice': [currentPhase === 'independent' ? 'KENDİN ÇÖZ · YENİ SAVUNMA' : 'ŞUT PENCERESİ', currentPhase === 'independent' ? 'Savunmacı başka pencereye kapandı. Açık şut yolunu bul veya boş takım arkadaşına pas ver; örnek çizim yok.' : '6 numarada top var. Rakip şuta çıkıyor: açık şut yerini seç ya da savunmacıdan uzak arkadaşına pas ver.', 'Yalnızca pencerenin açık görünmesi yetmez: çizgiyi şuta çıkan savunmacıyla karşılaştır. Pas seçeneğinde de pas hattını kontrol et.'],
+      'shot-apply': ['KARARI SAHADA UYGULA', shotStrategy === 'shot' ? 'Açık pencereden şut yolunu seçtin. Uygula ve topun pencere üzerinden potaya gidişini izle.' : 'Boş takım arkadaşını seçtin. Uygula ve savunmacı kapatırken pasın nasıl fırsat yarattığını gör.', 'Karar, gördüğün şuta çıkan rakip ve açık takım arkadaşına dayanmalı.'],
+      reason: ['SAHADA GÖSTER', 'Kararını hangi rakibe göre verdin?', 'Kapanan şut yerine bak.'],
+      complete: ['GÖREV TAMAMLANDI', 'Şut penceresini veya pas seçeneğini savunma dizilimine göre değerlendirdin.', 'Şuttan önce savunmacının nerede olduğuna bak.'],
     }[stage] || ['ŞUT KARARI', 'Tahtayı oku.', ''];
     $('step-tag').textContent = copy[0]; $('instruction-title').textContent = copy[0]; $('instruction').textContent = copy[1];
-    $('rule-title').textContent = stage === 'reason' ? 'Kanıtla açıkla' : 'Close-out’u oku'; $('rule-copy').textContent = copy[2];
+    $('rule-title').textContent = stage === 'reason' ? 'Kanıtla açıkla' : 'Savunmacıyı oku'; $('rule-copy').textContent = copy[2];
     $('coach-tip').innerHTML = currentPhase === 'independent'
       ? '<span class="tip-kicker">YARDIMSIZ DENEME</span><span>Örnek yol gizli. Savunmacıyı ve pas arkadaşını kendin karşılaştır; seçimini sonra açıkla.</span>'
       : '<span class="tip-kicker">CLOSE-OUT’U OKU</span><span>Rakibin konumunu her şut penceresiyle karşılaştır. Baskı varsa güvenli takım arkadaşına giden pas çizgisini de denetle.</span>';
@@ -910,7 +979,7 @@ function updatePanels() {
       'cut-route': ['KAT ROTASINI UYGULA', 'Perde savunmacıyı geciktirir. Kat oyuncusunu perdenin çevresinden boş pencereye götür.', 'Kat, perde noktasının içinden geçmemeli; boş alana kıvrılarak çıkmalı.'],
       pass: ['AÇILAN PENCEREYİ BUL', 'Kat oyuncusu boş pencereye çıktı. Şimdi ona güvenli pası seç.', 'Perde sonrası savunmacının gecikmesi pas hattını açtı. Tahtadaki kat oyuncusunu hedefle.'],
       execute: ['PASI UYGULA', 'Pas hattı açık. Uygula ve savunmanın gecikmesinden doğan pencereyi gör.', 'Doğru sıra: perde, kat, sonra pas.'],
-      reason: ['BAĞIMSIZ · AÇIKLA', 'Yeni savunma düzeninde kurduğun perde-kat-pas sırasının neden pencere açtığını açıkla.', 'Yardım yok: kararını savunmacının takip çizgisi ve yaptığın hamle sırasına bağla.'],
+      reason: ['SAHADA GÖSTER', 'Yeni savunma düzeninde kurduğun perde-kat-pas sırasının neden pencere açtığını açıkla.', 'Yardım yok: kararını savunmacının takip çizgisi ve yaptığın hamle sırasına bağla.'],
       complete: ['TAKTİK TAMAMLANDI', 'Perde savunmacıyı geciktirdi; kat oyuncusu boş pencereye çıktı ve pası aldı.', 'Önce perde ve katı kurduktan sonra pası uyguladın.'],
     }[stage] || runningCopy || ['TAKTİK', 'Tahtadaki hamleyi seç.', ''];
     $('step-tag').textContent = copy[0]; $('instruction-title').textContent = copy[0]; $('instruction').textContent = copy[1];
@@ -942,16 +1011,16 @@ function updatePanels() {
     const shownRouteSteps = Math.min(dribbleMoves, routeStepGoal);
     $('task-title').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunmaya göre yol kur' : 'Baskıyı okuyup topu sür';
     $('court').setAttribute('aria-label', activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunma diziliminde top taşıyıcıyı dokunarak komşu boş hücrelerden hedefe götür.' : '5 e 5 basketbol sahası. Top taşıyıcıyı dokunarak baskı halkalarının dışındaki komşu hücrelerden hedefe götür.');
-    $('court').dataset.gaGoal = activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunma diziliminde komşu boş hücrelerden hedefe ulaş.' : 'Baskı halkalarının dışındaki komşu hücrelerden sağdaki hedefe ulaş.';
+    $('court').dataset.gaGoal = activeLevelId === TRANSFER_LEVEL_ID ? 'Yeni savunma diziliminde komşu boş hücrelerden hedefe ulaş.' : 'Baskı halkalarının dışındaki komşu hücrelerden HEDEF yazan yere ulaş.';
     $('ball-label').textContent = `Top sürme hamlesi: ${dribbleMoves}`;
     if (stage === 'dribble') {
       reasonCheck.hidden = true;
-      $('step-tag').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'BAĞIMSIZ · YENİ DİZİLİM' : 'TOP SÜRME';
+      $('step-tag').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'KENDİN ÇÖZ · YENİ DİZİLİŞ' : 'TOP SÜRME';
       $('instruction-title').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'Savunmayı yeniden oku' : 'Boş komşu hücreye ilerle';
       $('instruction').textContent = activeLevelId === TRANSFER_LEVEL_ID
         ? 'Rakipler önceki dizilimden farklı yerde. Topu halkaların dışındaki komşu boşluklardan hedefe taşı; bu turda örnek rota yok.'
-        : 'Top taşıyıcıyı savunmacıların baskı halkalarının dışından, sağdaki hedefe doğru adım adım taşı. Yalnızca yakın boş bir hücre seçebilirsin.';
-      $('rule-title').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'Bağımsız rota' : 'Kontrollü ilerleme';
+        : 'Top taşıyıcıyı savunmacıların baskı halkalarının dışından, HEDEF yazan yere doğru adım adım taşı. Yalnızca yakın boş bir hücre seçebilirsin.';
+      $('rule-title').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'Kendi rotan' : 'Kontrollü ilerleme';
       $('rule-copy').textContent = activeLevelId === TRANSFER_LEVEL_ID
         ? 'Her dokunuş bir komşu hücreye ilerletir. Baskı halkalarını gözleyip rotanı kendin seç.'
         : 'Her dokunuş top taşıyıcıyı bir komşu boşluğa götürür. Kırmızı baskı halkasının içindeki hücre top kaybı riski taşır.';
@@ -963,7 +1032,7 @@ function updatePanels() {
       return;
     }
     if (stage === 'reason') {
-      $('step-tag').textContent = 'BAĞIMSIZ · AÇIKLA';
+      $('step-tag').textContent = 'SAHADA GÖSTER';
       $('instruction-title').textContent = 'Kararının nedenini açıkla';
       $('instruction').textContent = 'Yeni savunma diziliminde çizdiğin yolu düşün. Güvenli kalmasını sağlayan kuralı seç.';
       $('rule-title').textContent = 'Gerekçeli karar';
@@ -1022,13 +1091,13 @@ function updatePanels() {
     $('step-tag').textContent = 'KANITLA AÇIKLA';
     const explainSpace = stage === 'plan-reason-space';
     $('instruction-title').textContent = explainSpace ? 'Koşu takıma nasıl yardım etti?' : 'Pas çizgisi neden güvenliydi?';
-    $('instruction').textContent = explainSpace ? 'Şimdi koşunun takıma açtığı alanı açıklayan kanıtı seç.' : 'Önce pas hattını incele ve güvenli olduğunu gösteren kanıtı seç.';
+    $('instruction').textContent = explainSpace ? 'Şimdi koşu yerine en yakın rakibi sahada göster.' : 'Önce pas çizgisine bak ve en yakın rakibi sahada göster.';
     $('rule-title').textContent = 'Çizgi + boş alan';
     $('rule-copy').textContent = 'Güvenli pas çizgisi savunmacıya değmez; koşu da alıcıya savunmadan uzak yeni alan açar.';
     $('coach-tip').innerHTML = '<span class="tip-kicker">SONUCU GEREKÇELENDİR</span><span>En yakındaki oyuncu tek başına yeterli değildir. Pas çizgisini ve koşu alanını birlikte kontrol et.</span>';
     $('progress-label').textContent = explainSpace ? '4 / 5' : '3 / 5'; progressFill.style.width = explainSpace ? '80%' : '60%';
     reasonCheck.hidden = false;
-    $('reason-title').textContent = explainSpace ? 'Koşudan hangi sonuç çıktı?' : 'Pas hattında hangi kanıtı gördün?';
+    $('reason-title').textContent = explainSpace ? 'Koşudan hangi sonuç çıktı?' : 'Pasın neden güvenliydi?';
     reasonCheck.querySelector('p').textContent = explainSpace
       ? 'Koşu hedefinin savunmacılardan uzak kaldığını ve takıma yeni bir pas seçeneği açtığını açıkla.'
       : 'Top ile seçtiğin alıcı arasındaki pas çizgisinin savunmacılara değip değmediğini açıkla.';
@@ -1140,7 +1209,7 @@ function startOpenSpaceLevel(options = {}) {
   layout.zones = OPEN_SPACE_ZONES.map((zone) => ({ ...zone }));
   zonesLayer.classList.remove('zones-hidden'); $('example').hidden = true;
   $('next').hidden = true; $('next').removeAttribute('data-ga-action'); $('reset').hidden = true;
-  $('court-mode').textContent = 'YENİ SAHA · BAĞIMSIZ PLAN'; $('court-mode').dataset.mode = 'playing';
+  $('court-mode').textContent = 'YENİ SAHA · KENDİ PLANIN'; $('court-mode').dataset.mode = 'playing';
   $('ball-label').textContent = 'Top 4 numarada';
   updateInstruction(); drawBoard();
   announce('Yeni savunma dizilimi, örnek kapalı. Güvenli pas alıcısını ve boş kanat hareketini kendin planla.', 'info', options.emitStarted === false ? '' : 'next-level');
@@ -1192,12 +1261,13 @@ function startHelpLevel(options = {}) {
   currentPhase = options.phase === 'independent' ? 'independent' : PHASE;
   opening.hidden = true; complete.hidden = true; training.hidden = false;
   stage = 'help-read'; selected = null; selectedZone = null; done = false; routeReady = false;
+  helpEvidence = { helper: null, recovery: null }; helpActionBusy = false;
   taskAttempts = { total: 0, correct: 0, independent: 0, hadError: false };
   hintLevel = 0; levelStarted = true; playToken++;
   applyHelpMoment('before');
-  zonesLayer.classList.add('zones-hidden'); $('example').hidden = currentPhase === 'independent';
+  zonesLayer.classList.add('zones-hidden'); $('example').hidden = true;
   $('next').hidden = true; $('reset').hidden = false;
-  $('court-mode').textContent = isHelpTransfer() ? 'HENTBOL DİYAGRAMI · BAĞIMSIZ AKTARIM' : 'BEŞE BEŞ · YARDIM SAVUNMASI'; $('court-mode').dataset.mode = 'playing';
+  $('court-mode').textContent = isHelpTransfer() ? 'HENTBOL SAHASI · KENDİN ÇÖZ' : 'BEŞE BEŞ · YARDIM SAVUNMASI'; $('court-mode').dataset.mode = 'playing';
   updateInstruction(); drawBoard();
   announce(isHelpTransfer() ? 'Yeni hentbol diyagramı: yardım savunmasının ve geri dönen savunmacının konumlarını karşılaştır; zamanlamayı kendin üret.' : 'Basketbol sahasında yardım savunmasının konumunu incele. Erken koşuyu deneyebilir ya da topu bir adım ilerletip savunmanın tepkisini görebilirsin.', 'info', options.emitStarted === false ? '' : 'next-level');
   if (options.emitStarted !== false) emit('level_started', { levelId: HELP_LEVEL_ID, phase: currentPhase });
@@ -1262,15 +1332,17 @@ async function applyHelpPass() {
     emitAttempt('apply-help-pass', false, 'E_HELP_PASS_BLOCKED', blockers[0].number);
     announce(`Bu pas çizgisi Rakip ${blockers[0].number} tarafından kapatılıyor. Koşu anını ve iki savunmacının konumunu tekrar incele.`, 'error', 'help-apply-pass'); return;
   }
+  helpActionBusy = true;
   const ball = ballLayer.querySelector('.ball-dot');
-  const start = { x: holder.x + 21, y: holder.y - 26 };
-  const end = { x: receiver.x + 21, y: receiver.y - 26 };
+  const start = ballAt(holder);
+  const end = ballAt(receiver);
   routeLayer.replaceChildren(); addRoute(holder, receiver, 'route-pass');
   announce('Pas, savunma yardımının bıraktığı koridora gidiyor.', 'info', 'help-apply-pass');
   await animateStage(580, (t) => { const point = interpolate(start, end, t); ball.setAttribute('cx', String(point.x)); ball.setAttribute('cy', String(point.y)); });
   holder.role = undefined; receiver.role = 'holder'; receiverGroupsUpdate(holder, receiver);
+  helpMoment = 'pass'; stage = 'help-reason'; helpActionBusy = false; helpEvidence = { helper: null, recovery: null };
   emitAttempt('apply-help-pass', true, null, receiver.number);
-  announce('Pas alıcıya ulaştı. Şimdi yardım savunmasını ve geri dönen savunmacıyı kanıt olarak seç.', 'success', 'help-apply-pass');
+  announce('Pas alıcıya ulaştı. Şimdi yardım savunmasını ve geri dönen savunmacıyı sahada göster.', 'success', 'help-apply-pass');
   updateInstruction(); drawBoard(); emitSave();
 }
 
@@ -1315,8 +1387,9 @@ function answerHelpLink(choice) {
 
 function retryHelpScenario() {
   if (!isHelpLevel() || !taskAttempts.hadError || !['help-read', 'help-late'].includes(stage)) return;
+  applyHelpMoment('before'); stage = 'help-read'; helpEvidence = { helper: null, recovery: null }; done = false;
   emit('hint_used', { levelId: HELP_LEVEL_ID, taskId: HELP_TASK_ID, hintLevel: 1 });
-  announce('Savunma anları başa alındı. Önce yardım savunmasının topa doğru hareketini gözle; düzeltilen deneme temiz kredi sayılmaz.', 'info', 'help-retry');
+  announce('Savunma anları başa alındı. Önce yardım savunmasının topa doğru hareketini gözle; sonra bu işi yeni dizilişte bir kez daha yapacaksın.', 'info', 'help-retry');
   updateInstruction(); drawBoard(); emitSave();
 }
 
@@ -1327,21 +1400,21 @@ async function runReviewAction() {
   const from = { x: holder.x, y: holder.y }, target = { x: receiver.x, y: receiver.y };
   const ball = ballLayer.querySelector('.ball-dot'); stage = 'running'; $('next').disabled = true; updateInstruction();
   drawRoute(holder, receiver, 'route-pass');
-  await animateStage(520, (t) => { const point = interpolate({ x: holder.x + 21, y: holder.y - 26 }, { x: receiver.x + 21, y: receiver.y - 26 }, t); ball.setAttribute('cx', point.x); ball.setAttribute('cy', point.y); });
+  await animateStage(520, (t) => { const point = interpolate(ballAt(holder), ballAt(receiver), t); ball.setAttribute('cx', point.x); ball.setAttribute('cy', point.y); });
   holder.role = undefined; receiver.role = 'holder'; receiverGroupsUpdate(holder, receiver);
   const destination = { x: selectedZone.x, y: selectedZone.y };
   drawRoute(target, destination, 'route-move');
-  await animateStage(650, (t) => { const point = interpolate(target, destination, t); receiver.x = point.x; receiver.y = point.y; setPlayerPosition(receiver); ball.setAttribute('cx', point.x + 21); ball.setAttribute('cy', point.y - 26); });
+  await animateStage(650, (t) => { const point = interpolate(target, destination, t); receiver.x = point.x; receiver.y = point.y; setPlayerPosition(receiver); ball.setAttribute('cx', ballAt(point).x); ball.setAttribute('cy', ballAt(point).y); });
   stage = 'review-reason'; $('next').disabled = false; drawRoute(from, target, 'route-pass'); addRoute(target, destination, 'route-move');
   announce('Onarılan pas ve koşu tahtada uygulandı. Şimdi gerekçeni, ilk engel ve yeni açık alanla eşleştir.', 'success');
   updateInstruction(); drawBoard(); focusReviewStageControl(); emitSave();
 }
 
 function movementPointerPosition(event) {
-  const point = $('court').createSVGPoint();
-  point.x = event.clientX; point.y = event.clientY;
-  const matrix = $('court').getScreenCTM();
-  return matrix ? point.matrixTransform(matrix.inverse()) : null;
+  const rect = $('court').getBoundingClientRect();
+  const scale = Math.min(rect.width / 900, rect.height / 560);
+  if (!scale) return null;
+  return mirrorPoint({ x: (event.clientX - rect.left - (rect.width - 900 * scale) / 2) / scale, y: (event.clientY - rect.top - (rect.height - 560 * scale) / 2) / scale }, variant);
 }
 
 function beginMovementDrag(event, player) {
@@ -1459,7 +1532,7 @@ async function runMovementPass() {
   const ball = ballLayer.querySelector('.ball-dot');
   announce('4 numara topu şimdi yeşil, açık pas hattından 6 numaraya gönderiyor.', 'info');
   await animateStage(700, (t) => {
-    const point = interpolate({ x: holder.x + 21, y: holder.y - 26 }, { x: receiver.x + 21, y: receiver.y - 26 }, t);
+    const point = interpolate(ballAt(holder), ballAt(receiver), t);
     ball.setAttribute('cx', point.x); ball.setAttribute('cy', point.y);
   });
   holder.role = undefined; receiver.role = 'holder'; receiverGroupsUpdate(holder, receiver);
@@ -1473,7 +1546,7 @@ function answerMovementReason(choice) {
   const correct = choice === 'safe';
   emitAttempt('explain-movement-lane', correct, correct ? null : 'E_MOVE_REASON', choice);
   if (!correct) {
-    announce('En yakın oyuncuyu seçmek yeterli değil. Pas çizgisinin 6 numaraya kadar açık kaldığını ve Rakip 7’nin diğer hattı kapattığını kanıtla.', 'error', 'reason-shortcut'); return;
+    announce('En yakın oyuncuyu seçmek yeterli değil. Çizgilerin üstünde duran rakiplere bak.', 'error', 'reason-shortcut'); return;
   }
   done = true; stage = 'complete'; completedLevelIds.add(MOVEMENT_LEVEL_ID);
   announce('Doğru: 6 numara boş hatta hareket ederek güvenli pas seçeneği açtı; Rakip 7 diğer pas hattını kapalı tutuyor.', 'success', 'reason-safe');
@@ -1570,11 +1643,11 @@ function chooseShotWindow(window) {
   const open = isShotWindowOpen(window, layout.defenders);
   if (!open) {
     emitAttempt('shot-window', false, 'E_SHOT_COVERED_WINDOW', window.id);
-    announce('Close-out savunmacısı bu pencereyi kapatıyor. Karşı taraftaki açık pencereyi kontrol et; o da kapalıysa pas arkadaşını incele.', 'error', `shot-${window.id}`); return;
+    announce('şuta çıkan savunmacı bu pencereyi kapatıyor. Karşı taraftaki açık pencereyi kontrol et; o da kapalıysa pas arkadaşını incele.', 'error', `shot-${window.id}`); return;
   }
   emitAttempt('shot-window', true, null, window.id);
   shotStrategy = 'shot'; selectedShotWindow = window; stage = 'shot-apply';
-  announce('Bu pencere close-out’tan uzak. Şut yolunu potaya uygula.', 'success', `shot-${window.id}`);
+  announce('Bu pencere savunmacıdan uzak. Şut yolunu potaya uygula.', 'success', `shot-${window.id}`);
   updateInstruction(); drawBoard();
 }
 
@@ -1585,9 +1658,9 @@ async function runShotAction() {
   stage = 'running'; $('next').disabled = true;
   emitAttempt(shotStrategy === 'shot' ? 'apply-shot' : 'apply-pass', true, null, shotStrategy === 'shot' ? selectedShotWindow?.id : 'player-5');
   updateInstruction();
-  announce(shotStrategy === 'shot' ? 'Şut yükseliyor; close-out’tan uzak pencereyi geçip potaya gidiyor.' : 'Top güvenli pas hattından boş takım arkadaşına gidiyor.', 'info');
-  const from = { x: holder.x + 21, y: holder.y - 26 };
-  const to = shotStrategy === 'shot' ? SHOT_TARGET : { x: layout.players.find((p) => p.id === selected).x + 21, y: layout.players.find((p) => p.id === selected).y - 26 };
+  announce(shotStrategy === 'shot' ? 'Şut yükseliyor; savunmacıdan uzak pencereyi geçip potaya gidiyor.' : 'Top güvenli pas hattından boş takım arkadaşına gidiyor.', 'info');
+  const from = ballAt(holder);
+  const to = shotStrategy === 'shot' ? SHOT_TARGET : ballAt(layout.players.find((p) => p.id === selected));
   const window = selectedShotWindow;
   await animateStage(850, (t) => {
     let point;
@@ -1611,10 +1684,10 @@ function answerShotReason(choice) {
   const correct = choice === 'safe';
   emitAttempt('explain-shot-or-pass', correct, correct ? null : 'E_SHOT_REASON', choice);
   if (!correct) {
-    announce(shotStrategy === 'pass' ? 'Pasın doğru olmasının nedeni, çizginin 15 numaraya ulaşması ve close-out’tan kaçınmasıdır.' : 'Şutun nedeni close-out’tan uzak açık pencereyi seçmendir. En yakın işarete bakmak yeterli değil.', 'error', 'reason-shortcut'); return;
+    announce(shotStrategy === 'pass' ? 'Pasın doğru olmasının nedeni, çizginin 15 numaraya ulaşması ve savunmacıdan kaçınmasıdır.' : 'Şutun nedeni savunmacıdan uzak açık pencereyi seçmendir. En yakın işarete bakmak yeterli değil.', 'error', 'reason-shortcut'); return;
   }
   done = true; stage = 'complete'; completedLevelIds.add(SHOT_LEVEL_ID);
-  announce(shotStrategy === 'pass' ? 'Doğru gerekçe: close-out pencereyi kapattı, pas çizgisi ise boş takım arkadaşına ulaştı.' : 'Doğru gerekçe: savunmacı alçak pencereyi kapattı; şutun açık pencereden geçti.', 'success', 'reason-safe');
+  announce(shotStrategy === 'pass' ? 'Doğru gerekçe: savunmacı bir şut yerini kapattı, pas çizgisi ise boş takım arkadaşına ulaştı.' : 'Doğru: savunmacı bir şut yerini kapattı; şutun açık olandan geçti.', 'success', 'reason-safe');
   updateInstruction(); drawBoard();
   emit('level_completed', { levelId: SHOT_LEVEL_ID, phase: currentPhase, tasksTotal: 1, tasksCorrect: taskAttempts.hadError ? 0 : 1, tasksIndependentCorrect: currentPhase === 'independent' && !taskAttempts.hadError ? 1 : 0 });
   if (currentPhase === PHASE) emit('tutorial_completed', { levelId: SHOT_LEVEL_ID });
@@ -1678,7 +1751,7 @@ function answerSafetyRationale(choice) {
   const correct = Boolean(hazard) && isCorrectSafetyRationale(hazard, choice);
   if (!correct) {
     emitAttempt('explain-risk', false, 'E_SAFETY_REASON', choice);
-    announce(choice === 'equipment-ignore' ? 'Ekipman çizginin içindeydi; dikkatli olmaya güvenmek onu yoldan kaldırmaz.' : choice === 'wet-ignore' ? 'Islak alan kayma riski taşır; yetişkin kontrolü olmadan oyuna başlama.' : 'Bu gerekçe bu riskle eşleşmiyor. Önlem ile görünen kanıtı karşılaştır.', 'error', `safety-reason-${choice}`); return;
+    announce(choice === 'equipment-ignore' ? 'Ekipman çizginin içindeydi; dikkatli olmaya güvenmek onu yoldan kaldırmaz.' : choice === 'equipment-ball' ? 'Asıl tehlike insanların takılması; çantayı çizgiye itmek onu oyun alanından çıkarmaz.' : choice === 'wet-ignore' ? 'Islak alan kayma riski taşır; kurumasını beklemeden oyuna başlama.' : choice === 'wet-wipe' ? 'Silinen yer hâlâ kaygan olabilir; bir yetişkin kontrol etmeden oyuna başlama.' : 'Bu gerekçe bu riskle eşleşmiyor. Önlem ile gördüğün riski karşılaştır.', 'error', `safety-reason-${choice}`); return;
   }
   if (safetyReasonsGiven.has(hazard.kind)) return;
   emitAttempt('explain-risk', true, null, choice);
@@ -1765,7 +1838,7 @@ function moveDribbler(cell) {
   if (cell.id === 'target') {
     if (activeLevelId === TRANSFER_LEVEL_ID) {
       stage = 'reason';
-      announce('Hedefe ulaştın. Bağımsız görevi tamamlamak için rotanın neden güvenli kaldığını açıkla.', 'success', `cell-${cell.id}`);
+      announce('Hedefe ulaştın. Şimdi sahadaki soruyu cevapla.', 'success', `cell-${cell.id}`);
       updateInstruction(); drawBoard(); emitSave();
       return;
     }
@@ -1865,13 +1938,13 @@ async function runScreenAction() {
   stage = 'running'; $('next').disabled = true; updateInstruction();
   announce('Pas geliyor: perde geciktirdi, kat penceresi açıldı.', 'info');
   await animateStage(700, (t) => {
-    const point = interpolate({ x: holder.x + 21, y: holder.y - 26 }, { x: cutter.x + 21, y: cutter.y - 26 }, t);
+    const point = interpolate(ballAt(holder), ballAt(cutter), t);
     ball.setAttribute('cx', point.x); ball.setAttribute('cy', point.y);
   });
   stage = currentPhase === 'independent' ? 'reason' : 'complete'; done = currentPhase !== 'independent';
   screenAnimation = null;
   announce('Perde, kat ve pas doğru sırayla tamamlandı. Kat oyuncusu açık pencerede topu aldı.', 'success');
-  updateInstruction(); $('next').disabled = false; emit('tutorial_completed', { levelId: SCREEN_LEVEL_ID });
+  updateInstruction(); drawBoard(); $('next').disabled = false; emit('tutorial_completed', { levelId: SCREEN_LEVEL_ID });
   if (currentPhase === PHASE) emit('level_completed', { levelId: SCREEN_LEVEL_ID, phase: PHASE, tasksTotal: 1, tasksCorrect: taskAttempts.hadError ? 0 : 1, tasksIndependentCorrect: 0 });
   emitSave();
 }
@@ -1952,8 +2025,8 @@ async function runCourtAction() {
   routeLayer.replaceChildren();
   addRoute(passer, receiverStart, 'route-pass');
   announce(`SAHADA: 4 numara pası gönderiyor. ${receiver.number} numara topu alıp açık kanada hareket edecek.`, 'info');
-  const passStart = { x: passer.x + 21, y: passer.y - 26 };
-  const passEnd = { x: receiverStart.x + 21, y: receiverStart.y - 26 };
+  const passStart = ballAt(passer);
+  const passEnd = ballAt(receiverStart);
   await animateStage(650, (t) => {
     const point = interpolate(passStart, passEnd, t);
     ball.setAttribute('cx', point.x); ball.setAttribute('cy', point.y);
@@ -1972,7 +2045,7 @@ async function runCourtAction() {
     const point = movementControl ? quadraticPoint(receiverStart, movementControl, destination, t) : interpolate(receiverStart, destination, t);
     receiver.x = point.x; receiver.y = point.y;
     setPlayerPosition(receiver);
-    ball.setAttribute('cx', point.x + 21); ball.setAttribute('cy', point.y - 26);
+    ball.setAttribute('cx', ballAt(point).x); ball.setAttribute('cy', ballAt(point).y);
     const group = playerGroups.get(receiver.id);
     if (group) group.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${Math.sin(raw * Math.PI * 8) * 4})`);
   });
@@ -1994,7 +2067,7 @@ async function runCourtAction() {
   }
   if (activeLevelId === LEVEL_ID) {
     stage = 'plan-reason-pass';
-    announce('Pas ve koşu sahada tamamlandı. Şimdi iki görünür kanıtı birlikte kullanıp planın neden güvenli olduğunu açıkla.', 'success');
+    announce('Pas ve koşu sahada tamamlandı. Şimdi planın neden güvenli olduğunu sahada göster.', 'success');
     updateInstruction(); drawBoard(); emitSave();
     return;
   }
@@ -2040,7 +2113,8 @@ function receiverGroupsUpdate(passer, receiver) {
 
 function gameSnapshot() {
   return {
-    version: 1, gameId: GAME_ID, levelId: activeLevelId, phase: currentPhase,
+    version: 1, gameId: GAME_ID, levelId: activeLevelId, phase: currentPhase, variant,
+    fb: isFast() ? fast.snapshot() : null,
     stage: stage === 'running' ? isMovementLevel() ? 'move-apply' : isShotLevel() ? 'shot-apply' : isReviewLevel() ? 'review-apply' : 'execute' : stage,
     dribbleMoves, dribbleTrace,
     screenPoint,
@@ -2059,7 +2133,30 @@ function gameSnapshot() {
   };
 }
 
+// Parts of a save that every level shares.
+function readCounts(counts) {
+  return counts && [counts.total, counts.correct, counts.independent].every(Number.isSafeInteger) && counts.total >= 0 && counts.correct >= 0 && counts.independent >= 0 && counts.independent <= counts.correct && counts.correct <= counts.total
+    ? { total: counts.total, correct: counts.correct, independent: counts.independent, hadError: counts.hadError === true, helped: counts.helped === true }
+    : { total: 0, correct: 0, independent: 0, hadError: counts?.hadError === true, helped: counts?.helped === true };
+}
+const readCompleted = (ids) => new Set(Array.isArray(ids) ? ids.filter((id) => LEVELS.some((level) => level.id === id)) : []);
+
+function restoreFast(snapshot) {
+  if (snapshot.version !== 1 || snapshot.gameId !== GAME_ID || !FAST_STAGES.has(snapshot.stage)) return false;
+  startTraining({ emitStarted: false, emitSave: false });
+  activeLevelId = FAST_LEVEL_ID; currentPhase = snapshot.phase === 'independent' ? 'independent' : PHASE;
+  variant = Number.isSafeInteger(snapshot.variant) && snapshot.variant >= 0 ? snapshot.variant : 0;
+  completedLevelIds = readCompleted(snapshot.completedLevelIds);
+  taskAttempts = readCounts(snapshot.taskAttempts);
+  hintLevel = 0; levelStarted = true; playToken++;
+  stage = snapshot.stage; done = stage === 'complete';
+  fast.restore(snapshot.fb);
+  updateInstruction(); drawBoard();
+  return true;
+}
+
 function restoreGameSnapshot(snapshot) {
+  if (snapshot?.levelId === FAST_LEVEL_ID) return restoreFast(snapshot);
   const levels = new Set([LEVEL_ID, DRIBBLE_LEVEL_ID, TRANSFER_LEVEL_ID, SCREEN_LEVEL_ID, SHOT_LEVEL_ID, SAFETY_LEVEL_ID, REVIEW_LEVEL_ID, OPEN_SPACE_LEVEL_ID, MOVEMENT_LEVEL_ID, HELP_LEVEL_ID]);
   const stages = isHelpLevel(snapshot?.levelId) ? new Set(['help-read', 'help-window', 'help-late', 'help-cut', 'help-pass', 'help-reason', 'complete']) : isMovementLevel(snapshot?.levelId) ? new Set(['move-position', 'move-receiver', 'move-apply', 'move-running', 'move-reason', 'complete']) : isOpenSpaceLevel(snapshot?.levelId) ? new Set(['receiver', 'space', 'execute', 'open-space-reason', 'complete']) : isReviewLevel(snapshot?.levelId) ? new Set(['review-model', 'review-compare', 'review-evidence', 'review-repair', 'review-space', 'review-apply', 'review-reason', 'complete']) : isSafetyLevel(snapshot?.levelId) ? new Set(['safety-model', 'safety-model-action', 'safety-model-result', 'safety-inspect', 'safety-response', 'safety-reason', 'complete']) : isDribbleLevel(snapshot?.levelId) ? new Set(['dribble', 'reason', 'complete']) : isScreenLevel(snapshot?.levelId) ? new Set(['screen-place', 'cut-route', 'pass', 'execute', 'reason', 'complete']) : isShotLevel(snapshot?.levelId) ? new Set(['shot-choice', 'shot-apply', 'reason', 'complete']) : new Set(['receiver', 'space', 'execute', 'plan-reason-pass', 'plan-reason-space', 'complete']);
   const expectedPlayers = snapshot?.levelId === HELP_LEVEL_ID && snapshot?.phase === 'independent' ? HELP_TRANSFER_PLAYERS : snapshot?.levelId === HELP_LEVEL_ID ? HELP_GUIDED_PLAYERS : initialPlayers;
@@ -2074,14 +2171,15 @@ function restoreGameSnapshot(snapshot) {
   if (!validPlayers || (snapshot.selectedPlayerId != null && !savedSelected) || (snapshot.selectedZoneId != null && !savedZone)) return false;
 
   startTraining({ emitStarted: false, emitSave: false });
+  variant = Number.isSafeInteger(snapshot.variant) && snapshot.variant >= 0 ? snapshot.variant : 0; // older saves have none
   activeLevelId = snapshot.levelId;
   currentPhase = activeLevelId === TRANSFER_LEVEL_ID || isOpenSpaceLevel() ? 'independent' : snapshot.phase === 'independent' && (isScreenLevel() || isShotLevel() || isSafetyLevel() || isReviewLevel() || isHelpLevel()) ? 'independent' : PHASE;
   layout.defenders = (isMovementLevel() ? MOVEMENT_DEFENDERS : isOpenSpaceLevel() ? OPEN_SPACE_DEFENDERS : activeLevelId === TRANSFER_LEVEL_ID ? DRIBBLE_TRANSFER_DEFENDERS : activeLevelId === SCREEN_LEVEL_ID ? (currentPhase === 'independent' ? SCREEN_TRANSFER_DEFENDERS : SCREEN_DEFENDERS) : activeLevelId === SHOT_LEVEL_ID ? (currentPhase === 'independent' ? SHOT_TRANSFER_DEFENDERS : SHOT_DEFENDERS) : activeLevelId === REVIEW_LEVEL_ID ? (currentPhase === 'independent' ? REVIEW_TRANSFER_DEFENDERS : initialDefenders) : initialDefenders).map((defender) => ({ ...defender }));
   if (isOpenSpaceLevel()) layout.zones = OPEN_SPACE_ZONES.map((zone) => ({ ...zone }));
   else if (isMovementLevel()) layout.zones = [];
   activeScreenSpots = activeLevelId === SCREEN_LEVEL_ID && currentPhase === 'independent' ? SCREEN_TRANSFER_SPOTS : SCREEN_SPOTS;
-  $('example').hidden = activeLevelId === TRANSFER_LEVEL_ID || activeLevelId === REVIEW_LEVEL_ID || isOpenSpaceLevel() || isMovementLevel() || (activeLevelId === SCREEN_LEVEL_ID || activeLevelId === SHOT_LEVEL_ID || activeLevelId === SAFETY_LEVEL_ID) && currentPhase === 'independent';
-  completedLevelIds = Array.isArray(snapshot.completedLevelIds) && snapshot.completedLevelIds.every((id) => [LEVEL_ID, DRIBBLE_LEVEL_ID, TRANSFER_LEVEL_ID, SCREEN_LEVEL_ID, SHOT_LEVEL_ID, SAFETY_LEVEL_ID, REVIEW_LEVEL_ID, OPEN_SPACE_LEVEL_ID, MOVEMENT_LEVEL_ID, HELP_LEVEL_ID].includes(id)) ? new Set(snapshot.completedLevelIds) : new Set();
+  $('example').hidden = isHelpLevel() || activeLevelId === TRANSFER_LEVEL_ID || activeLevelId === REVIEW_LEVEL_ID || isOpenSpaceLevel() || isMovementLevel() || (activeLevelId === SCREEN_LEVEL_ID || activeLevelId === SHOT_LEVEL_ID || activeLevelId === SAFETY_LEVEL_ID) && currentPhase === 'independent';
+  completedLevelIds = readCompleted(snapshot.completedLevelIds);
   layout.players = (isHelpLevel() ? expectedPlayers : isMovementLevel() ? MOVEMENT_PLAYERS : isOpenSpaceLevel() ? OPEN_SPACE_PLAYERS : initialPlayers).map((player) => {
     const saved = savedPlayers.get(player.id);
     return { ...player, x: saved.x, y: saved.y, role: saved.role || undefined, ...(player.id === 'player-1' && learnerFirstName ? { name: learnerFirstName } : {}) };
@@ -2123,18 +2221,13 @@ function restoreGameSnapshot(snapshot) {
   dribbleTrace = Array.isArray(snapshot.dribbleTrace) && snapshot.dribbleTrace.length <= 120 && snapshot.dribbleTrace.every((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y) && isInBounds(point))
     ? snapshot.dribbleTrace.map((point) => ({ x: point.x, y: point.y })) : [];
   hintLevel = [0, 1, 2, 3].includes(snapshot.hintLevel) ? snapshot.hintLevel : 1;
-  const counts = snapshot.taskAttempts;
-  taskAttempts = counts && [counts.total, counts.correct, counts.independent].every(Number.isSafeInteger)
-    && counts.total >= 0 && counts.correct >= 0 && counts.independent >= 0
-    && counts.independent <= counts.correct && counts.correct <= counts.total
-    ? { total: counts.total, correct: counts.correct, independent: counts.independent, hadError: counts.hadError === true }
-    : { total: 0, correct: 0, independent: 0, hadError: counts?.hadError === true };
+  taskAttempts = readCounts(snapshot.taskAttempts);
   levelStarted = true;
   training.hidden = done; opening.hidden = true; complete.hidden = !done;
   if (done) showComplete();
   if (isDribbleLevel() || isScreenLevel() || isShotLevel() || isSafetyLevel()) zonesLayer.classList.add('zones-hidden');
   if (isScreenLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ DİZİLİM · KENDİN ÇÖZ' : 'PERDE → KAT → PAS'; $('court-mode').dataset.mode = 'playing'; }
-  if (isShotLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ CLOSE-OUT · KENDİN ÇÖZ' : 'ŞUT PENCERESİ · PAS SEÇENEĞİ'; $('court-mode').dataset.mode = 'playing'; }
+  if (isShotLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ SAVUNMA · KENDİN ÇÖZ' : 'ŞUT PENCERESİ · PAS SEÇENEĞİ'; $('court-mode').dataset.mode = 'playing'; }
   if (isSafetyLevel()) { $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ DÜZEN · RİSKLERİ KENDİN BUL' : 'ÖNCE SAHAYI GÜVENLİ HÂLE GETİR'; $('court-mode').dataset.mode = 'playing'; }
   else zonesLayer.classList.remove('zones-hidden');
   zonesLayer.querySelector('[data-zone="open"]')?.classList.toggle('occupied', done);
@@ -2156,6 +2249,7 @@ function gaActionIds() {
   if (!$('example').hidden) optional.push('example');
   if (!$('reset').hidden) optional.push('reset');
   const question = courtQuestion();
+  if (isFast()) return [...optional, ...fast.actions()];
   if (question) return [...optional, ...(question.who === 'defender' ? layout.defenders : layout.players).map((athlete) => `point-${athlete.id}`)];
   if (isHelpLevel()) {
     if (stage === 'help-read') return [...optional, 'help-advance', ...(helpMoment === 'before' ? ['help-cut'] : []), ...(taskAttempts.hadError ? ['help-retry'] : [])];
@@ -2185,7 +2279,7 @@ function gaActionIds() {
     if (stage === 'safety-model-action' || stage === 'safety-response') return [...optional, 'safety-move-equipment', 'safety-close-area'];
     if (stage === 'safety-model-result') return [...optional, 'safety-begin'];
     if (stage === 'safety-inspect') return [...optional, ...safetyHazards.filter((hazard) => hazard.status === 'open').map((hazard) => `hazard-${hazard.id}`), 'hazard-decoy'];
-    if (stage === 'safety-reason') return [...optional, 'safety-reason-equipment-clear', 'safety-reason-equipment-ignore', 'safety-reason-wet-notify', 'safety-reason-wet-ignore'];
+    if (stage === 'safety-reason') return [...optional, ...[...safetyReasons.querySelectorAll('button:not(:disabled)')].map((button) => `safety-reason-${button.dataset.safetyReason}`)];
     if (stage === 'complete') return [...optional, 'finish'];
     return optional;
   }
@@ -2207,7 +2301,8 @@ function gaActionIds() {
 function applyGaAction(action) {
   const id = typeof action === 'string' ? action : action?.id;
   if (!gaActionIds().includes(id)) return false;
-  if (id === 'start') startTraining();
+  if (id.startsWith('fb-')) fast.apply(id);
+  else if (id === 'start') startOrResume();
   else if (id === 'help-advance') advanceHelpDefense();
   else if (id === 'help-cut') void startHelpCut();
   else if (id === 'help-wait') { if (stage === 'help-window') { applyHelpMoment('late'); stage = 'help-late'; emitAttempt('wait-for-recovery', true, null, 'late-frame'); announce('Geri savunma topu bıraktı ve koşu alanını kapattı. Koşu için önceki yardım anı ile bu dönüş anını karşılaştır.', 'info', id); updateInstruction(); drawBoard(); emitSave(); } }
@@ -2217,9 +2312,9 @@ function applyGaAction(action) {
   else if (id === 'move-player-4') chooseMovementPlayer(layout.players.find((player) => player.id === 'player-4'));
   else if (id.startsWith('move-slot-')) placeMovementTarget(MOVEMENT_TARGETS.find((target) => `move-slot-${target.id}` === id));
   else if (id === 'next-level') startNextLevel();
-  else if (id === 'replay') isHelpLevel() ? startHelpLevel({ phase: currentPhase }) : isOpenSpaceLevel() ? startOpenSpaceLevel() : isDribbleLevel() ? startDribbleLevel({ levelId: activeLevelId }) : isScreenLevel() ? currentPhase === 'independent' ? startScreenTransfer() : startScreenLevel() : isShotLevel() ? startShotLevel({ phase: currentPhase }) : isSafetyLevel() ? startSafetyLevel({ phase: currentPhase }) : isReviewLevel() ? startReviewLevel({ phase: currentPhase }) : startTraining();
-  else if (id === 'reset') isHelpLevel() ? startHelpLevel({ phase: currentPhase }) : isOpenSpaceLevel() ? startOpenSpaceLevel() : isDribbleLevel() ? startDribbleLevel({ levelId: activeLevelId }) : isScreenLevel() ? currentPhase === 'independent' ? startScreenTransfer() : startScreenLevel() : isShotLevel() ? startShotLevel({ phase: currentPhase }) : isSafetyLevel() ? startSafetyLevel({ phase: currentPhase }) : isReviewLevel() ? startReviewLevel({ phase: currentPhase }) : startTraining();
-  else if (id === 'review-begin') { stage = 'review-compare'; updateInstruction(); drawBoard(); focusReviewStageControl(); announce('Şimdi iki öneriyi karşılaştır; hatalı planı seç ve sonra savunma kanıtını göster.', 'info', id); emitSave(); }
+  else if (id === 'replay') replayStep();
+  else if (id === 'reset') resetStep();
+  else if (id === 'review-begin') { stage = 'review-compare'; updateInstruction(); drawBoard(); focusReviewStageControl(); announce('Şimdi iki öneriyi karşılaştır; hatalı planı seç ve sonra pası kesen rakibi göster.', 'info', id); emitSave(); }
   else if (id.startsWith('review-plan-')) chooseReviewPlan(id.slice('review-plan-'.length));
   else if (id.startsWith('review-defender-')) selectReviewBlocker(id.slice('review-defender-'.length));
   else if (id === 'example') $('example').click();
@@ -2251,7 +2346,7 @@ function emitAttempt(stepId, correct, errorCode, response) {
     if (hintLevel === 0) taskAttempts.independent += 1;
   }
   emit('attempt', {
-    levelId: activeLevelId, taskId: isHelpLevel() ? HELP_TASK_ID : isMovementLevel() ? MOVEMENT_TASK_ID : isOpenSpaceLevel() ? OPEN_SPACE_TASK_ID : isDribbleLevel() ? dribbleTaskId() : isSafetyLevel() ? SAFETY_TASK_ID : isReviewLevel() ? REVIEW_TASK_ID : TASK_ID, stepId, correct,
+    levelId: activeLevelId, taskId: isFast() ? fast.TASK_ID : isHelpLevel() ? HELP_TASK_ID : isMovementLevel() ? MOVEMENT_TASK_ID : isOpenSpaceLevel() ? OPEN_SPACE_TASK_ID : isDribbleLevel() ? dribbleTaskId() : isSafetyLevel() ? SAFETY_TASK_ID : isReviewLevel() ? REVIEW_TASK_ID : TASK_ID, stepId, correct,
     errorCode: correct ? null : errorCode,
     hintLevel: Math.max(0, Math.min(3, hintLevel)),
     response: String(response).slice(0, 40),
@@ -2260,7 +2355,7 @@ function emitAttempt(stepId, correct, errorCode, response) {
 }
 
 window.__GA__ = {
-  reset() { startTraining(); return gameSnapshot(); },
+  reset() { variant = 0; completedLevelIds = new Set(); startTraining(); return gameSnapshot(); },
   snapshot: gameSnapshot,
   restore: restoreGameSnapshot,
   actions: () => gaActionIds().map((id) => ({ id })),
@@ -2269,9 +2364,18 @@ window.__GA__ = {
   status: () => ({ stage, done }),
   progress: () => done ? 1 : ['execute', 'shot-apply'].includes(stage) ? .75 : ['space', 'pass'].includes(stage) ? .5 : 0,
   phase: () => currentPhase,
+  startStep: (step, layoutVariant = 0) => { variant = layoutVariant; startStep(step); }, // qa/smoke.mjs only
+  fastBreakTap: () => { // qa/smoke.mjs only
+    const action = fast.right();
+    if (action.startsWith('fb-player-')) return `#players [data-player="${action.slice(10)}"] .athlete-hit`;
+    if (action.startsWith('fb-lane-')) return `[data-lane="${action.slice(8)}"] rect`;
+    return action === 'finish' ? '#next' : `#${action}`;
+  },
+  answer: () => courtQuestion()?.accept[0] ?? null, // for the scripted play-through (qa/smoke.mjs)
   tags(action) {
     const id = typeof action === 'string' ? action : action?.id;
     if (isMovementLevel()) return [];
+    if (id?.startsWith('point-')) return [courtQuestion()?.accept.includes(id.slice(6)) ? 'K3:explain' : 'K3:misconception'];
     if (id === 'receiver-15' && isShotLevel()) return [passBlockers(layout.players.find((p) => p.role === 'holder'), layout.players.find((p) => p.id === 'player-5'), layout.defenders).length === 0 ? 'K5:follow' : 'K5:violate'];
     if (id === 'apply-plan' && isShotLevel()) return ['K5:follow'];
     if (id?.startsWith('receiver-')) {
@@ -2294,17 +2398,14 @@ window.__GA__ = {
     { seed: 1, actions: ['start', 'receiver-8', 'zone-open', 'apply-plan', 'finish'] },
     { seed: 2, actions: ['start', 'receiver-8', 'zone-open', 'apply-plan', 'finish', 'next-level', 'cell-mid-left', 'cell-middle-a', 'cell-middle-b', 'cell-middle-c', 'cell-middle-d', 'cell-east-center', 'cell-target', 'finish'] },
     { seed: 3, actions: ['start', 'receiver-8', 'zone-open', 'apply-plan', 'finish', 'next-level', 'cell-mid-left', 'cell-middle-a', 'cell-middle-b', 'cell-middle-c', 'cell-middle-d', 'cell-east-center', 'cell-target', 'finish', 'next-level', 'cell-mid-left', 'cell-mid-pressure-low', 'cell-south-c', 'cell-south-d', 'cell-south-e', 'cell-south-f', 'cell-east-low', 'cell-target', 'finish'] },
-    { seed: 4, actions: ['start', 'receiver-8', 'zone-open', 'apply-plan', 'finish', 'next-level', 'cell-mid-left', 'cell-middle-a', 'cell-middle-b', 'cell-middle-c', 'cell-middle-d', 'cell-east-center', 'cell-target', 'finish', 'next-level', 'cell-mid-left', 'cell-mid-pressure-low', 'cell-south-c', 'cell-south-d', 'cell-south-e', 'cell-south-f', 'cell-east-low', 'cell-target', 'reason-safe', 'finish', 'next-level', 'screen-screen-window', 'screen-cut', 'receiver-12', 'apply-plan', 'finish', 'next-level', 'screen-screen-transfer', 'screen-cut', 'receiver-12', 'apply-plan', 'reason-sequence', 'finish', 'next-level', 'shot-high', 'apply-plan', 'reason-safe', 'finish', 'next-level', 'shot-low', 'apply-plan', 'reason-safe', 'finish'] },
+    { seed: 4, actions: ['start', 'receiver-8', 'zone-open', 'apply-plan', 'finish', 'next-level', 'cell-mid-left', 'cell-middle-a', 'cell-middle-b', 'cell-middle-c', 'cell-middle-d', 'cell-east-center', 'cell-target', 'finish', 'next-level', 'cell-mid-left', 'cell-mid-pressure-low', 'cell-south-c', 'cell-south-d', 'cell-south-e', 'cell-south-f', 'cell-east-low', 'cell-target', 'point-opponent-1', 'finish', 'next-level', 'screen-screen-window', 'screen-cut', 'receiver-12', 'apply-plan', 'finish', 'next-level', 'screen-screen-transfer', 'screen-cut', 'receiver-12', 'apply-plan', 'point-opponent-3', 'finish', 'next-level', 'shot-high', 'apply-plan', 'point-opponent-4', 'finish', 'next-level', 'shot-low', 'apply-plan', 'point-opponent-4', 'finish'] },
   ] }),
 };
 
 function applyLearnerNickname(rawNickname) {
-  if (typeof rawNickname !== 'string' || rawNickname.length > 24) return;
-  // The account nickname is received in memory only; display its first word and
-  // never copy it into a save, log, URL, or outgoing game event.
-  const candidate = rawNickname.trim().split(/\s+/u)[0]?.slice(0, 24) || '';
-  // Accept a short first-name-like token only; never render email/account syntax.
-  learnerFirstName = /^[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*$/u.test(candidate) ? candidate : '';
+  if (typeof rawNickname !== 'string') return;
+  // The nickname is kept in memory and shown on screen only: never in a save, log, URL or event.
+  learnerFirstName = cleanNickname(rawNickname);
   const holder = layout.players.find((player) => player.id === 'player-1');
   if (holder) holder.name = learnerFirstName || 'Oyuncu 1';
   const holderGroup = holder && playerGroups.get(holder.id);
@@ -2323,6 +2424,7 @@ window.MasalBridge?.on('init', (payload) => {
   $('mute').setAttribute('aria-pressed', String(soundOn));
   $('mute').setAttribute('aria-label', `Ses efektleri ${soundOn ? 'açık' : 'kapalı'}`);
   if (payload?.savedSnapshot) restoreGameSnapshot(payload.savedSnapshot);
+  else if (payload?.startLevelId === FAST_LEVEL_ID && !opening.hidden) startFastLevel(payload?.phase);
   else if (payload?.startLevelId === HELP_LEVEL_ID && !opening.hidden) startHelpLevel({ phase: payload?.phase });
   else if (payload?.startLevelId === SCREEN_LEVEL_ID && !opening.hidden) startScreenLevel();
   else if (payload?.startLevelId === SHOT_LEVEL_ID && !opening.hidden) startShotLevel();
@@ -2335,6 +2437,7 @@ window.MasalBridge?.on('init', (payload) => {
   else if (payload?.startLevelId === LEVEL_ID && !opening.hidden) startTraining();
 });
 window.MasalBridge?.on('start', (payload) => {
+  if (payload?.levelId === FAST_LEVEL_ID) { startFastLevel(payload?.phase); return; }
   if (payload?.levelId === HELP_LEVEL_ID) startHelpLevel({ phase: payload?.phase });
   if (payload?.levelId === SCREEN_LEVEL_ID) startScreenLevel();
   if (payload?.levelId === SHOT_LEVEL_ID) startShotLevel();
@@ -2354,7 +2457,7 @@ window.MasalBridge?.on('set_muted', (payload) => {
   $('mute').setAttribute('aria-pressed', String(soundOn));
   $('mute').setAttribute('aria-label', `Ses efektleri ${soundOn ? 'açık' : 'kapalı'}`);
 });
-window.MasalBridge?.emit('ready', { gaVersion: 1, levelIds: [LEVEL_ID, DRIBBLE_LEVEL_ID, TRANSFER_LEVEL_ID, SCREEN_LEVEL_ID, SHOT_LEVEL_ID, SAFETY_LEVEL_ID, REVIEW_LEVEL_ID, OPEN_SPACE_LEVEL_ID, MOVEMENT_LEVEL_ID, HELP_LEVEL_ID] });
+window.MasalBridge?.emit('ready', { gaVersion: 1, levelIds: LEVELS.map((level) => level.id) });
 
 // Keep the brand splash brief, but wait for the portable local logo request.
 let splashTimer;
@@ -2379,7 +2482,6 @@ function startTraining(options = {}) {
   stage = 'receiver'; selected = null; done = false;
   taskAttempts = { total: 0, correct: 0, independent: 0, hadError: false };
   dribbleMoves = 0; dribbleTrace = [];
-  completedLevelIds = new Set();
   levelStarted = true;
   hintLevel = 0;
   routeReady = false; selectedZone = null; playToken++;
@@ -2413,7 +2515,7 @@ function startDribbleLevel(options = {}) {
   $('next').hidden = true; $('reset').hidden = false;
   $('court-mode').textContent = activeLevelId === TRANSFER_LEVEL_ID ? 'YENİ DİZİLİM · KENDİN ÇÖZ' : 'TOP SÜR · BOŞ ALANI BUL'; $('court-mode').dataset.mode = 'playing';
   updateInstruction(); drawBoard();
-  announce(activeLevelId === TRANSFER_LEVEL_ID ? 'Savunma yer değiştirdi. Örneği kapalı tut: bu yeni dizilimde hedefe bağımsız bir komşu-hücre rotası kur.' : 'Önce top taşıyıcıyı yakındaki boş bir hücreye götür. Kırmızı baskı halkalarına dokunmadan hedefe ilerle.', 'info', options.emitStarted === false ? '' : 'next-level');
+  announce(activeLevelId === TRANSFER_LEVEL_ID ? 'Savunma yer değiştirdi. Bu kez örnek yok: hedefe yakın boş yerlerden kendi rotanı kur.' : 'Önce top taşıyıcıyı yakındaki boş bir hücreye götür. Kırmızı baskı halkalarına dokunmadan hedefe ilerle.', 'info', options.emitStarted === false ? '' : 'next-level');
   if (options.emitStarted !== false) emit('level_started', { levelId: activeLevelId, phase: currentPhase });
   if (options.emitSave !== false) emitSave();
 }
@@ -2465,9 +2567,9 @@ function startShotLevel(options = {}) {
   layout.defenders = (currentPhase === 'independent' ? SHOT_TRANSFER_DEFENDERS : SHOT_DEFENDERS).map((defender) => ({ ...defender }));
   zonesLayer.classList.add('zones-hidden'); $('example').hidden = currentPhase === 'independent';
   $('next').hidden = true; $('reset').hidden = false;
-  $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ CLOSE-OUT · KENDİN ÇÖZ' : 'ŞUT PENCERESİ · PAS SEÇENEĞİ'; $('court-mode').dataset.mode = 'playing';
+  $('court-mode').textContent = currentPhase === 'independent' ? 'YENİ SAVUNMA · KENDİN ÇÖZ' : 'ŞUT PENCERESİ · PAS SEÇENEĞİ'; $('court-mode').dataset.mode = 'playing';
   updateInstruction(); drawBoard();
-  announce(currentPhase === 'independent' ? 'Savunmacı karşı pencereye kapandı. Örnek yok: açık şutu ya da engelsiz pası bul ve gerekçelendir.' : 'Close-out alçak pencereyi kapattı. Yüksek pencereyi veya boş 15 numaraya giden pası incele.', 'info', options.emitStarted === false ? '' : 'next-level');
+  announce(currentPhase === 'independent' ? 'Savunmacı karşı pencereye kapandı. Örnek yok: açık şutu ya da engelsiz pası bul ve gerekçelendir.' : 'Savunmacı bir şut yerini kapattı. Açık şut yerine ya da boştaki 15 numaraya giden pasa bak.', 'info', options.emitStarted === false ? '' : 'next-level');
   if (options.emitStarted !== false) emit('level_started', { levelId: SHOT_LEVEL_ID, phase: currentPhase });
   if (options.emitSave !== false) emitSave();
 }
@@ -2505,20 +2607,41 @@ function startStep({ levelId, phase }) {
   else if (levelId === OPEN_SPACE_LEVEL_ID) startOpenSpaceLevel();
   else if (levelId === MOVEMENT_LEVEL_ID) startMovementLevel();
   else if (levelId === HELP_LEVEL_ID) startHelpLevel({ phase });
+  else if (levelId === FAST_LEVEL_ID) startFastLevel(phase);
 }
-function startNextLevel() { startStep(nextStep(activeLevelId, currentPhase) ?? STEPS[0]); }
+// The next step only comes after this one was solved without a mistake and without the example.
+function startNextLevel() {
+  if (needsRepeat(taskAttempts)) { variant += 1; startStep({ levelId: activeLevelId, phase: currentPhase }); return; }
+  variant = 0;
+  startStep(nextStep(activeLevelId, currentPhase) ?? STEPS[0]);
+}
+function replayStep() { variant += 1; startStep({ levelId: activeLevelId, phase: currentPhase }); }
+// "Rotayı yeniden kur": the same layout again; a mistake already made still counts.
+function resetStep() {
+  const { hadError, helped } = taskAttempts;
+  startStep({ levelId: activeLevelId, phase: currentPhase });
+  Object.assign(taskAttempts, { hadError, helped });
+  emitSave();
+}
 
 function showComplete() {
   const [title, copy, label] = endText(activeLevelId, currentPhase);
   const next = nextStep(activeLevelId, currentPhase);
   training.hidden = true; complete.hidden = false;
   $('complete-title').textContent = title;
-  $('complete-copy').textContent = copy;
-  $('next-level').hidden = !next;
-  $('next-level').textContent = `${label} ↗`;
+  $('complete-hello').textContent = learnerFirstName ? `İYİ İŞ, ${learnerFirstName.toLocaleUpperCase('tr')}!` : 'ROTAN TAMAMLANDI';
+  const again = needsRepeat(taskAttempts);
+  $('complete-copy').textContent = again ? `${copy} Şimdi aynı işi yeni bir dizilişte, yardım almadan yap.` : copy;
+  $('next-level').hidden = !next && !again;
+  $('next-level').textContent = again ? 'Yeni dizilişte bir kez daha ↗' : `${label} ↗`;
 }
 
-$('start').addEventListener('click', startTraining);
+// Going home and pressing start again continues where the child was; it never restarts or jumps.
+function startOrResume() {
+  if (!levelStarted) { startTraining(); return; }
+  opening.hidden = true; training.hidden = false;
+}
+$('start').addEventListener('click', startOrResume);
 $('safety-actions').addEventListener('click', (event) => {
   const button = event.target.closest('[data-safety-action]');
   if (button) applySafetyAction(button.dataset.safetyAction);
@@ -2528,13 +2651,14 @@ $('safety-reasons').addEventListener('click', (event) => {
   if (button) answerSafetyRationale(button.dataset.safetyReason);
 });
 $('example').addEventListener('click', () => {
+  taskAttempts.helped = true;
   hintLevel = Math.max(hintLevel, 1);
   if (isShotLevel()) {
     emit('hint_used', { levelId: SHOT_LEVEL_ID, taskId: SHOT_TASK_ID, hintLevel });
     const high = SHOT_WINDOWS.find((window) => window.id === 'high');
     const shot = svgNode('path', { class: 'shot-preview', d: `M ${SHOT_START.x} ${SHOT_START.y} Q ${high.x} ${high.y - 30} ${high.x} ${high.y} Q ${(high.x + SHOT_TARGET.x) / 2 + 20} ${high.y - 10} ${SHOT_TARGET.x} ${SHOT_TARGET.y}` });
     shotLayer.append(shot);
-    announce('Örnek: rakip alçak pencereyi kapatmış; yüksek pencere açık. Bu yol güvenliyse şut seçilebilir. 15 numaraya giden pası da savunmacılarla karşılaştır. Şimdi kararını sen ver.', 'info');
+    announce('Örnek: rakip bir şut yerini kapatmış; çizilen yer açık. Bu yol güvenliyse şut seçilebilir. 15 numaraya giden pası da savunmacılarla karşılaştır. Şimdi kararını sen ver.', 'info');
     return;
   }
   if (activeLevelId === DRIBBLE_LEVEL_ID) {
@@ -2551,7 +2675,7 @@ $('example').addEventListener('click', () => {
   setTimeout(() => drawRoute(receiver, layout.zones[0], 'route-move'), 550);
   announce('Örnek: 4 numara, araya girmeyecek konumdaki 8 numaraya pas verir. 8 numara savunmacıdan uzak boş alana hareket eder. Şimdi rotayı sen kur.', 'info');
 });
-$('reset').addEventListener('click', () => isHelpLevel() ? startHelpLevel({ phase: currentPhase }) : isMovementLevel() ? startMovementLevel() : isOpenSpaceLevel() ? startOpenSpaceLevel() : isDribbleLevel() ? startDribbleLevel({ levelId: activeLevelId }) : isScreenLevel() ? currentPhase === 'independent' ? startScreenTransfer() : startScreenLevel() : isShotLevel() ? startShotLevel({ phase: currentPhase }) : isSafetyLevel() ? startSafetyLevel({ phase: currentPhase }) : isReviewLevel() ? startReviewLevel({ phase: currentPhase }) : startTraining());
+$('reset').addEventListener('click', resetStep);
 for (const button of helpActions.querySelectorAll('[data-help-action]')) {
   button.addEventListener('click', () => {
     const action = button.dataset.helpAction;
@@ -2578,10 +2702,10 @@ $('next').addEventListener('click', () => {
   if (!done) { announce(isDribbleLevel() ? 'Önce top taşıyıcıyı boş komşu hücrelerden geçirip hedefe ulaştır.' : 'Önce güvenli pası ve boş hareket alanını seçerek rotayı tamamla.', 'info'); return; }
   showComplete();
   if (isMovementLevel()) $('replay').focus({ preventScroll: true });
-  if (!nextStep(activeLevelId, currentPhase)) emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: LEVELS.length });
+  if (!nextStep(activeLevelId, currentPhase) && !needsRepeat(taskAttempts)) emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: LEVELS.length });
   emitSave();
 });
-$('replay').addEventListener('click', () => isMovementLevel() ? startMovementLevel() : isOpenSpaceLevel() ? startOpenSpaceLevel() : isDribbleLevel() ? startDribbleLevel({ levelId: activeLevelId }) : isScreenLevel() ? currentPhase === 'independent' ? startScreenTransfer() : startScreenLevel() : isShotLevel() ? startShotLevel({ phase: currentPhase }) : isSafetyLevel() ? startSafetyLevel({ phase: currentPhase }) : isReviewLevel() ? startReviewLevel({ phase: currentPhase }) : startTraining());
+$('replay').addEventListener('click', replayStep);
 $('home').addEventListener('click', (event) => { event.preventDefault(); training.hidden = true; complete.hidden = true; opening.hidden = false; });
 $('mute').addEventListener('click', () => {
   soundOn = !soundOn;

@@ -260,12 +260,12 @@ describe('Basketbol Koçu court rules', () => {
     expect(passBlockers(SHOT_START, { x: 550, y: 400 }, SHOT_DEFENDERS)).toEqual([]);
   });
 
-  it('declares nine authored levels including unmapped enrichment and maps each live error', () => {
+  it('declares eleven authored levels including unmapped enrichment and maps each live error', () => {
     const manifest = JSON.parse(readFileSync(join(DIR, 'masal.json'), 'utf8'));
     expect(manifest.status).toBe('in_development');
     expect(manifest.curriculumStatus).toBe('partially_verified');
-    expect(manifest.levels.map((level: { levelId: string }) => level.levelId)).toEqual(['G06-10-02-L01', 'G06-10-02-L02', 'G06-10-02-L03', 'G06-10-02-L04', 'G06-10-02-L05', 'G06-10-02-L06', 'G06-10-02-L07', 'G06-10-02-L08', 'G06-10-02-L09', 'G06-10-02-L10']);
-    for (const level of manifest.levels) for (const code of level.errorCodes) expect(manifest.errorToLevel[code]).toMatch(/^G06-10-02-L(0[1-9]|10)$/);
+    expect(manifest.levels.map((level: { levelId: string }) => level.levelId)).toEqual(['G06-10-02-L01', 'G06-10-02-L02', 'G06-10-02-L03', 'G06-10-02-L04', 'G06-10-02-L05', 'G06-10-02-L06', 'G06-10-02-L07', 'G06-10-02-L08', 'G06-10-02-L09', 'G06-10-02-L10', 'G06-10-02-L11']);
+    for (const level of manifest.levels) for (const code of level.errorCodes) expect(manifest.errorToLevel[code]).toMatch(/^G06-10-02-L(0[1-9]|10|11)$/);
     expect(manifest.levels.find((level: { levelId: string }) => level.levelId === 'G06-10-02-L03')?.phase).toBe('independent');
   });
 });
@@ -308,5 +308,69 @@ describe('Basketbol Koçu reasons are shown on the court', () => {
   it('credits a clean L10 run', () => {
     expect(game).not.toContain('tasksTotal: 1, tasksCorrect: 0, tasksIndependentCorrect: 0');
     expect(game).toContain("emitAttempt('link-help-evidence'");
+  });
+});
+
+describe('Basketbol Koçu repeats, words and names', () => {
+  const R = (globalThis as any).GAME_RULES;
+  const text = ['game/game.js', 'game/index.html'].map((f) => readFileSync(join(DIR, f), 'utf8')).join('\n');
+  it('gives every repeat a new place for the right answer, without changing distances', () => {
+    const spot = { x: 350, y: 160 };
+    const spots = [0, 1, 2, 3].map((variant) => R.mirrorPoint(spot, variant));
+    expect(new Set(spots.map((p: any) => `${p.x},${p.y}`)).size).toBe(4);
+    for (const variant of [1, 2, 3]) {
+      const a = R.mirrorPoint({ x: 130, y: 280 }, variant), b = R.mirrorPoint(spot, variant);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(Math.hypot(220, 120));
+    }
+  });
+  it('asks for a repeat after a mistake or after the example', () => {
+    expect(R.needsRepeat({ hadError: true })).toBe(true);
+    expect(R.needsRepeat({ helped: true })).toBe(true);
+    expect(R.needsRepeat({ hadError: false })).toBe(false);
+  });
+  it('keeps both given names and drops anything that is not a name', () => {
+    expect(R.cleanNickname('  Ayşe   Nur ')).toBe('Ayşe Nur');
+    expect(R.cleanNickname('Ali')).toBe('Ali');
+    for (const bad of ['a@b.com', 'x99', '<b>', '', null]) expect(R.cleanNickname(bad)).toBe('');
+  });
+  it('shows no developer text to the child', () => {
+    expect(text).not.toMatch(/kredi|gözden geçirme|aktarım aday|yakın transfer|bağımsız doğruluk|BAĞIMSIZ|[Cc]lose-out|BES\.6|ölçülmedi/);
+  });
+});
+
+describe('Basketbol Koçu L11: fast break 3 v 2', () => {
+  const R = (globalThis as any).GAME_RULES;
+  const code = 'G06-10-02-L11';
+  const plans = (team: any) => ['top', 'mid', 'bottom'].flatMap((a) => ['top', 'mid', 'bottom'].flatMap((b) => ['top', 'mid', 'bottom'].map((c) => ({ [team.carrier]: a, [team.mates[0]]: b, [team.mates[1]]: c })))).filter((plan) => new Set(Object.values(plan)).size === 3);
+  it('is a playable level of the path, in the manifest with its errors', () => {
+    const manifest = JSON.parse(readFileSync(join(DIR, 'masal.json'), 'utf8'));
+    expect(R.nextStep('G06-10-02-L10', 'independent')).toEqual({ levelId: code, phase: 'guided' });
+    expect(R.nextStep(code, 'guided')).toEqual({ levelId: code, phase: 'independent' });
+    for (const error of R.FB_ERROR_CODES) expect(manifest.errorToLevel[error]).toBe(code);
+  });
+  it('has exactly one player away from the rivals at the start, another one in each repeat', () => {
+    const free = R.FB_SHAPES.map((shape: any) => {
+      const set = R.fbFindSetup(shape);
+      const gaps = set.attackers.map((a: any) => Math.min(...set.defenders.map((d: any) => Math.hypot(a.x - d.x, a.y - d.y))));
+      expect(gaps.filter((gap: number) => gap >= 120)).toHaveLength(1);
+      expect(set.attackers[gaps.indexOf(Math.max(...gaps))].id).toBe(set.free);
+      return set.free;
+    });
+    expect(new Set(free).size).toBe(3);
+  });
+  it('accepts all six lane plans and leaves exactly one free team-mate after the rival commits', () => {
+    for (const shape of R.FB_SHAPES) {
+      const team = R.fbTeam(shape);
+      expect(plans(team)).toHaveLength(6);
+      for (const plan of plans(team)) {
+        const after = R.fbDrive(shape, plan, 2);
+        expect(after.open).toHaveLength(1);
+        const [good, bad] = [after.free, team.mates.find((id: string) => id !== after.free)];
+        expect(R.fbJudgePass(shape, plan, 0, good)).toBe('E_FB_PASS_EARLY');
+        expect(R.fbJudgePass(shape, plan, 2, good)).toBeNull();
+        expect(R.fbJudgePass(shape, plan, 2, bad)).toBe('E_FB_COVERED_MATE');
+        for (const p of [...after.attackers, ...after.defenders]) { expect(p.x).toBeGreaterThan(40); expect(p.x).toBeLessThan(860); }
+      }
+    }
   });
 });

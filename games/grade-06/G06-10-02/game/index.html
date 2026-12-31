@@ -23,14 +23,13 @@
     <section id="opening" class="opening" aria-labelledby="game-title" data-ga-goal="Güvenli pas kur ve topu boş alana taşı." hidden>
       <div class="brand-row"><img class="opening-brand-logo" src="./assets/era/logo-era.webp" alt="" width="38" height="38" /><span id="learner-greeting">TAKIMININ SONRAKİ HAMLESİ</span></div>
       <div class="opening-copy">
-        <p class="eyebrow">TAKTİK TAHTASI · ANTRENMAN 01</p>
+        <p class="eyebrow">TAKTİK TAHTASI · İLK ANTRENMAN</p>
         <h1 id="game-title">Basketbol<br><em>Koçu</em></h1>
         <p class="lead" data-i18n="opening.goal">Pas yolunu gör. Takım arkadaşına boş alan aç. Sonra planının neden işe yaradığını sahada izle.</p>
         <div class="opening-facts" aria-label="İlk görev özeti">
           <span><b>01</b> Güvenli pas</span><span><b>02</b> Boş alana hareket</span><span><b>03</b> Sonucu oku</span>
         </div>
         <button id="start" class="primary-button" type="button" data-ga-action="start" data-ga-prompt="Antrenmana başla"><span data-i18n="action.start">Antrenmana başla</span><span aria-hidden="true">↗</span></button>
-        <p class="quiet-note" data-i18n="warning.virtual">Bu taktik tahtası çalışmasıdır; gerçek sahadaki fiziksel beceriyi ölçmez.</p>
       </div>
       <div class="hero-court" aria-hidden="true">
         <svg viewBox="0 0 720 520" role="presentation">
@@ -75,12 +74,13 @@
               <g id="movement-layer" aria-label="Takım arkadaşı konumları ve pas hattı seçenekleri"></g>
               <g id="help-layer" aria-label="Yardım savunması, zamanlama ve koşu kanıtı"></g>
               <g id="route-layer" aria-hidden="true"></g>
+              <g id="fb-layer" aria-label="Hızlı hücum koridorları"></g>
               <g id="defenders" aria-label="Savunmacılar"></g>
               <g id="zones" aria-label="Hareket alanları"></g>
               <g id="players" aria-label="Hücum oyuncuları"></g>
               <g id="ball" aria-hidden="true"></g>
             </svg>
-          <div class="board-legend"><span><i class="legend-team"></i> ERA takımı · 5</span><span><i class="legend-def"></i> Rakip · 5</span><span><i class="legend-mark"></i> Markaj eşleşmesi</span><span><i class="legend-zone"></i> Hareket alanı</span></div>
+          <div class="board-legend"><span><i class="legend-team"></i> ERA takımı</span><span><i class="legend-def"></i> Rakip</span><span><i class="legend-mark"></i> Markaj eşleşmesi</span><span><i class="legend-zone"></i> Hareket alanı</span></div>
           </div>
       <div class="feedback" id="feedback" data-ga-confirmed="" role="status" aria-live="polite"><span class="feedback-icon" id="feedback-icon" aria-hidden="true">i</span><span id="feedback-text">Oyuncu seçerek rotayı kur.</span></div>
         </section>
@@ -93,16 +93,16 @@
           <div class="coach-actions"><button id="example" class="text-button" type="button" data-ga-action="example">Örneği göster</button><button id="reset" class="text-button" type="button" hidden>Rotayı yeniden kur</button></div>
           <section id="reason-check" class="reason-check" hidden aria-labelledby="reason-title"><h3 id="reason-title">Sahada göster</h3><p>Cevabını sahada, o oyuncuya dokunarak ver.</p></section>
           <section id="help-actions" class="help-actions" hidden aria-label="Yardım savunması zamanlama hamleleri"><p id="help-evidence-prompt" class="help-evidence-prompt">Tahtadaki savunma hareketini gözle.</p><button type="button" data-help-action="advance" data-ga-action="help-advance">Topu bir adım ilerlet</button><button type="button" data-help-action="cut" data-ga-action="help-cut" hidden>Takım arkadaşının koşusunu başlat</button><button type="button" data-help-action="wait" data-ga-action="help-wait" hidden>Bir savunma anı daha gözle</button><button type="button" data-help-action="retry" data-ga-action="help-retry" hidden>Durumu yeniden kur</button><button type="button" data-help-action="apply-pass" data-ga-action="help-apply-pass" hidden>Açılan koridora pas ver</button></section>
+          <section id="fb-actions" class="help-actions" hidden aria-label="Hızlı hücum hamleleri"><button id="fb-advance" type="button" data-ga-action="fb-advance">Topu ilerlet</button><button id="fb-shot" type="button" data-ga-action="fb-shot">Şut at</button><button id="fb-finish" type="button" data-ga-action="fb-finish" hidden>Turnikeyle bitir</button></section>
           <section id="safety-actions" class="reason-check" hidden aria-labelledby="safety-action-title"><h3 id="safety-action-title">Bu riske karşı ne yaparsın?</h3><button type="button" data-safety-action="move-equipment" data-ga-action="safety-move-equipment">Ekipmanı oyun alanının dışındaki saklama yerine taşı.</button><button type="button" data-safety-action="close-area" data-ga-action="safety-close-area">Alanı kapat, oyunu durdur ve yetişkine haber ver.</button></section>
-          <section id="safety-reasons" class="reason-check" hidden aria-labelledby="safety-reason-title"><h3 id="safety-reason-title">Önlemin hangi riski azaltıyor?</h3><p>Her risk için görünen kanıta uyan açıklamayı seç.</p><div class="safety-reason-group" data-safety-reason-group="equipment"><strong>Ekipman</strong><button type="button" data-safety-reason="equipment-clear" data-ga-action="safety-reason-equipment-clear">Oyun alanındaki çanta takılma riski yaratabilir; oyun başlamadan dışarı taşınmalı.</button><button type="button" data-safety-reason="equipment-ignore" data-ga-action="safety-reason-equipment-ignore">Çanta oyun çizgisinin içinde dursa da oyuncular dikkat ederse risk oluşturmaz.</button></div><div class="safety-reason-group" data-safety-reason-group="wet-floor"><strong>Zemin</strong><button type="button" data-safety-reason="wet-notify" data-ga-action="safety-reason-wet-notify">Islak zeminde kayma riski var; alan kapatılmalı ve yetişkine bildirilmelidir.</button><button type="button" data-safety-reason="wet-ignore" data-ga-action="safety-reason-wet-ignore">Islak bölgeye basmadan hızlı geçmek yeterlidir; oyuna devam edilebilir.</button></div></section>
+          <section id="safety-reasons" class="reason-check" hidden aria-labelledby="safety-reason-title"><h3 id="safety-reason-title">Önlemin hangi riski azaltıyor?</h3><p>Her risk için görünen kanıta uyan açıklamayı seç.</p><div class="safety-reason-group" data-safety-reason-group="equipment"><strong>Çanta</strong><button type="button" data-safety-reason="equipment-ball" data-ga-action="safety-reason-equipment-ball">Top çantaya çarpıp yön değiştirebilir; çizgiye doğru itmek yeter.</button><button type="button" data-safety-reason="equipment-clear" data-ga-action="safety-reason-equipment-clear">Koşan biri takılıp düşebilir; oyun alanının dışına çıkınca bu tehlike kalkar.</button><button type="button" data-safety-reason="equipment-ignore" data-ga-action="safety-reason-equipment-ignore">Oyuncular yerini bilirse takılmaz; maç bitince kaldırmak yeter.</button></div><div class="safety-reason-group" data-safety-reason-group="wet-floor"><strong>Zemin</strong><button type="button" data-safety-reason="wet-ignore" data-ga-action="safety-reason-wet-ignore">Zemin kendiliğinden kurur; o köşeye basmadan oyuna başlanabilir.</button><button type="button" data-safety-reason="wet-wipe" data-ga-action="safety-reason-wet-wipe">Bir havluyla üstünden geçilir ve hemen oyuna başlanır.</button><button type="button" data-safety-reason="wet-notify" data-ga-action="safety-reason-wet-notify">Ayak kayabilir; alan kapalı kalır ve bir yetişkin kontrol eder.</button></div></section>
           <div class="progress-row"><span>İLK TAKTİK</span><span><b id="progress-label">0 / 2</b> adım</span></div><div class="progress-track"><span id="progress-fill"></span></div>
           <button id="next" class="primary-button next-button" type="button" hidden>Rotayı sahada uygula <span aria-hidden="true">↗</span></button>
           <div class="safe-note" id="safe-note"><span aria-hidden="true">✳</span><span>Önce boş alanı gör. Oyuncuların birbirine çarpacağı bir rota seçme.</span></div>
         </aside>
       </div>
-      <footer class="training-footer"><span>TAKTİK TAHTASI · SANAL SENARYO</span><span>Fiziksel basketbol becerisi değerlendirilmez.</span></footer>
     </section>
-    <section id="complete" class="complete" hidden aria-labelledby="complete-title"><div class="complete-mark" aria-hidden="true">✓</div><p class="eyebrow">ROTAN TAMAMLANDI</p><h2 id="complete-title">Takım alan kazandı.</h2><p id="complete-copy">Güvenli pas ve boş alana koşu, yeni bir pas seçeneği açtı.</p><button id="next-level" class="primary-button" type="button" data-ga-action="next-level" hidden>Yeni taktik: top sürme <span aria-hidden="true">↗</span></button><button id="replay" class="text-button" type="button" data-ga-action="replay">Rotayı tekrar kur</button><p class="quiet-note">Sanal taktik kararı fiziksel performansın kanıtı değildir.</p></section>
+    <section id="complete" class="complete" hidden aria-labelledby="complete-title"><div class="complete-mark" aria-hidden="true">✓</div><p class="eyebrow" id="complete-hello">ROTAN TAMAMLANDI</p><h2 id="complete-title">Takım alan kazandı.</h2><p id="complete-copy">Güvenli pas ve boş alana koşu, yeni bir pas seçeneği açtı.</p><button id="next-level" class="primary-button" type="button" data-ga-action="next-level" hidden>Yeni taktik: top sürme <span aria-hidden="true">↗</span></button><button id="replay" class="text-button" type="button" data-ga-action="replay">Rotayı tekrar kur</button></section>
   </main>
   <script src="./masal-bridge.js"></script>
   <script src="./i18n.js"></script>

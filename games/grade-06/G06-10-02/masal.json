@@ -176,8 +176,13 @@
       "levelId": "G06-10-02-L10",
       "title": "Yardım savunmasını zamanla",
       "phase": "guided",
-      "phases": ["guided_5v5_basketball", "independent_3v2_handball_diagram_candidate"],
-      "outcomeIds": ["G6-BES-15"],
+      "phases": [
+        "guided_5v5_basketball",
+        "independent_3v2_handball_diagram_candidate"
+      ],
+      "outcomeIds": [
+        "G6-BES-15"
+      ],
       "mappingStatus": "candidate_partial_review_required",
       "errorCodes": [
         "E_HELP_CUE_MISREAD",
@@ -188,6 +193,28 @@
         "E_HELP_REASON_REVIEW"
       ],
       "scopeNote": "Review-required original local prototype proposing partial alignment to BES.6.5.2 / G6-BES-15. The guided action is a turn-based full 5v5 help-defense timing diagram; the second 3v2 handball diagram is a distinct independent transfer candidate. Timing geometry, accepted explanation, outcome mapping, and transfer validity require PE/curriculum specialist review. No physical skill, MEB assessment item, accepted mapping, or outcome mastery is claimed."
+    },
+    {
+      "levelId": "G06-10-02-L11",
+      "title": "Hızlı hücum: 3’e 2",
+      "phase": "guided",
+      "phases": [
+        "guided",
+        "independent"
+      ],
+      "outcomeIds": [
+        "G6-BES-17",
+        "G6-BES-15"
+      ],
+      "errorCodes": [
+        "E_FB_FREE_MISSED",
+        "E_FB_SAME_LANE",
+        "E_FB_PASS_EARLY",
+        "E_FB_PASS_LATE",
+        "E_FB_FORCED_SHOT",
+        "E_FB_COVERED_MATE"
+      ],
+      "scopeNote": "BES.6.5.4 (a) find the tactical problem (the extra player), b) propose a plan (three lanes), c) apply it (carry, commit, pass, finish), on a virtual board. Basketball fact checked against FIBA WABC Coaches Manual Level 1, 2.3.5 3v2 fast break. Not evidence of physical skill."
     }
   ],
   "errorToLevel": {
@@ -224,7 +251,13 @@
     "E_HELP_CUT_LATE": "G06-10-02-L10",
     "E_HELP_PASS_BLOCKED": "G06-10-02-L10",
     "E_HELP_EVIDENCE_MISREAD": "G06-10-02-L10",
-    "E_HELP_REASON_REVIEW": "G06-10-02-L10"
+    "E_HELP_REASON_REVIEW": "G06-10-02-L10",
+    "E_FB_FREE_MISSED": "G06-10-02-L11",
+    "E_FB_SAME_LANE": "G06-10-02-L11",
+    "E_FB_PASS_EARLY": "G06-10-02-L11",
+    "E_FB_PASS_LATE": "G06-10-02-L11",
+    "E_FB_FORCED_SHOT": "G06-10-02-L11",
+    "E_FB_COVERED_MATE": "G06-10-02-L11"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

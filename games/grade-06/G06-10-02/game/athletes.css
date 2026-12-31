@@ -13,3 +13,15 @@
 
 
 
+
+/* Mirrored repeats: the whole court is flipped, players and words stay upright. */
+#court text,#court .athlete-upright{transform-box:fill-box;transform-origin:center}
+#court.flip-x{transform:scaleX(-1)}#court.flip-y{transform:scaleY(-1)}#court.flip-x.flip-y{transform:scale(-1,-1)}
+#court.flip-x text,#court.flip-x .athlete-upright{transform:scaleX(-1)}
+#court.flip-y text,#court.flip-y .athlete-upright{transform:scaleY(-1)}
+#court.flip-x.flip-y text,#court.flip-x.flip-y .athlete-upright{transform:scale(-1,-1)}
+#court .athlete-upright text{transform:none!important}
+.held-ball{display:none}
+#court .defender .athlete-hit{fill:transparent;stroke:none}
+.fb-hoop rect{fill:#f2f5e9;stroke:#183a47}.fb-hoop circle{fill:none;stroke:#f4a73e;stroke-width:7}
+.fb-lane .fb-lane-strip{fill:#d8ff8b30;stroke:#eaffb8;stroke-width:3;stroke-dasharray:10 8}.fb-lane:focus .fb-lane-strip{fill:#d8ff8b60}
