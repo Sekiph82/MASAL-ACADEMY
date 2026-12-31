@@ -21,3 +21,6 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 
 ## v6 — Akademik transfer zorunluluğu (P0)
 `docs/ACADEMIC_TRANSFER.md`, `docs/GAME_CONTENT_PLAN.md`, `docs/game-plans/` ve pilot `docs/PIZZA_GDD.md` bağlayıcıdır. Öğrenci yalnız oyun hareketiyle değil, yöntemi açıklayarak ve yeni sınav görevinde bağımsız çözerek öğrenmeyi gösterir. Yardımlar aşamalı azalır; gerçek MEB soruları ayrı kaynak/hak doğrulamasına tabidir. 150 aday kesin müfredat değildir. Her oyunda özgün oyun döngüsü, kritik işlem adımları, yeni bağlam transferi, hata→seviye eşlemesi ve ayrı bağımsız değerlendirme kanıtı zorunlu. G7 akademik transfer kapısı geçilmeden done/yayın yok. Gerçek öğrenci doğrulaması yoksa bunu raporla; ajan testini öğrenci öğrenmesi diye sunma.
+
+## 2026-12-31 — Ortak adaptif öğrenme (sahip kararı, P0)
+`docs/ADAPTIVE_LEARNING.md` bağlayıcıdır. Wildblocks MIT kaynaklı adaptif seçim yöntemlerini mevcut `packages/learning-engine` üzerinde genelleştir; ikinci öğrenme motoru kurma. Oyunların özgün mekanikleri, müfredat/RS kapsamı, G6/G7, mevcut akademik tekrar takvimi ve çocuk güvenliği korunur. 150 oyun için ortak adaptör hedefi; önce çapraz oyun pilotları, sonra aşamalı yaygınlaştırma. Claude ortak platform sorumlusudur; `tasks-claude.md` ADAPT-01…06 görevlerini ana tasks.md ile eşleştirir. Henüz kod veya test tamamlanmış değildir.
