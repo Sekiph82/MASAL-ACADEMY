@@ -133,7 +133,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
           <div><dt>{{ t('ui.pouch') }}</dt><dd>{{ live.pouch }} / {{ v.cap }}</dd></div>
           <div><dt>{{ t('ui.home') }}</dt><dd>{{ live.delivered }} / {{ v.need }}</dd></div>
         </dl>
-        <button v-if="can('reread') && S.stage === 'step'" class="reread" data-ga-action="reread" @click="planner.act('reread')">{{ t('ui.reread') }}</button>
+        <button v-if="can('reread') && v.need !== undefined" class="reread" data-ga-action="reread" @click="planner.act('reread')">{{ t('ui.reread') }}</button>
       </template>
     </section>
     <!-- Three bees on the map each say one answer; the child taps the bee they agree with. -->

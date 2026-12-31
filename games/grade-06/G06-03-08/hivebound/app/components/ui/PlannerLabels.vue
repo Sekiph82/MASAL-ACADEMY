@@ -11,11 +11,13 @@ const sites = computed(() => {
   const v = planner.variant
   const route = v.need !== undefined
   const list = v.sites.map(s => ({ id: s.id, name: s.name, drops: s.drops ?? 0, steps: route ? window.GAME_RULES.distance({ q: 0, r: 0 }, s) : 0 }))
-  if (route) list.push({ id: 'hive', name: t('ui.hive'), drops: 0, steps: 0 })
+  // Away from flight tasks the hive keeps the message: tapping it brings the text back.
+  list.push({ id: 'hive', name: t(route ? 'ui.hive' : 'ui.reread'), drops: 0, steps: 0 })
   return list
 })
 const show = computed(() => planner.active && game.scene === 'world' && !planner.S!.done)
-const tappable = (id: string) => planner.legal.includes(`site-${id}`)
+const move = (id: string) => (id === 'hive' && planner.variant.need === undefined ? 'reread' : `site-${id}`)
+const tappable = (id: string) => planner.legal.includes(move(id))
 /** What the tag says about the current plan: its place in the order, chosen, or who does the job. */
 function mark(id: string) {
   const S = planner.S!
@@ -34,9 +36,9 @@ function mark(id: string) {
       <button
         class="site"
         :class="{ tappable: tappable(s.id), hive: s.id === 'hive', picked: mark(s.id) || planner.S!.job === s.id }"
-        :data-ga-action="tappable(s.id) ? `site-${s.id}` : undefined"
+        :data-ga-action="tappable(s.id) ? move(s.id) : undefined"
         :aria-disabled="!tappable(s.id)"
-        @click="tappable(s.id) && planner.act(`site-${s.id}`)"
+        @click="tappable(s.id) && planner.act(move(s.id))"
       >
         <strong>{{ s.name }}</strong>
         <template v-if="s.drops">
