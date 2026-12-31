@@ -28,7 +28,7 @@ export const PET_PERK = () => null;
 // ---------- yerleşim: her bölümde beş görev, her görev adada kendi durağında ----------
 // Bölümler: her bölümde duraklar sırayla. 'W' = ada parçası 1'deki üç canavar (T02, T09, T04), ardından köprü (T01).
 // Yol (birinci dünya): iki ada parçası. Küçük harf yok: 'W' canavarlar, harfler duraklar, 0 sayı köprüsü geçişi.
-const CHAPTERS = [['W', 'F', 'M', 'S'], ['V', 'C', 0, 'N', 'P']];
+const CHAPTERS = [['W', 'F'], ['M', 'S', 'V'], ['C', 0, 'N', 'P']];
 const WAVE_T = [1, 8, 3, 5];
 const CH = (t) => Math.max(0, CHAPTERS.findIndex((c) => c.includes(WAVE_T.includes(t) ? 'W' : t)));
 const WORLD = () => 0;
@@ -57,7 +57,7 @@ export function startStage(o = {}) {
   dressRooms(); buildStations(now_); landmark(w);
   spawnHero(0, 30, 0); toStation(now_, true); 
   ui.hud(true); ui.hearts(H.hp, H.max); ui.gems(s.gems); ui.combo(0); ui.ask(null); prog(); $('#smash').innerHTML = I.smash; $('#jump').innerHTML = I.jump; music(w); musicRate(1); G.tick = tick;
-  if (o.intro) tutorial();
+  if (o.intro) { if (!K.S.done && level().wave) openStation('W'); tutorial(); } // ilk soru kartı giriş sahnesi sürerken de görünür ve dokunulur
   if (K.S.done) st.done = true;
   card(); return st;
 }
@@ -450,7 +450,7 @@ const HOW = { M: 'Doğru sayının yazdığı TNT’ye git, “Patlat”a bas.',
 const VERB = { M: 'Patlat', C: 'Aç', P: 'Ver' };
 const INTRO = { M: 'TNT Duvarı! Doğru sayının TNT’sini patlat.', S: 'Batan taşlar! Yanlış taş batar.', V: 'Kasa! Cevabı kendin tuşla.', C: 'Sandık avı! Doğru sandığı aç.', N: 'Sayı kulesi! Blokları üst üste koy.', P: 'Big Burpo! Önce dalgadan zıpla, sonra onu doyur.' };
 const vb = (f) => { const b = new VB(); f(b); return b.mesh(mat({ world: false, rough: 0.8 })); };
-const rock = (w, d, top = '#5fcf52') => vb((b) => b.box(w, 0.22, d, 0, -0.11, 0, top, { r: 0.08 }).box(w * 0.92, 0.5, d * 0.92, 0, -0.45, 0, '#9a8b76', { r: 0.16 }).box(w * 0.62, 0.45, d * 0.62, 0.1, -0.86, 0, '#83725f', { r: 0.18 }).box(w * 0.28, 0.4, d * 0.28, -0.05, -1.22, 0, '#6b5a4a', { r: 0.12 }).box(0.08, 0.7, 0.08, w * 0.4, -0.55, d * 0.36, '#3f9b3a', { r: 0.02 }).box(0.08, 0.45, 0.08, -w * 0.36, -0.42, d * 0.42, '#3f9b3a', { r: 0.02 }));
+const rock = (w, d, top = '#5fcf52') => vb((b) => b.box(w, 0.26, d, 0, -0.15, 0, '#b3a48d', { r: 0.1 }).box(w * 0.74, 0.1, d * 0.72, 0, -0.03, 0, top, { r: 0.05 }).box(w * 0.2, 0.09, d * 0.22, w * 0.32, -0.035, d * 0.3, top, { r: 0.04 }).box(w * 0.92, 0.5, d * 0.92, 0, -0.45, 0, '#9a8b76', { r: 0.16 }).box(w * 0.62, 0.45, d * 0.62, 0.1, -0.86, 0, '#83725f', { r: 0.18 }).box(w * 0.28, 0.4, d * 0.28, -0.05, -1.22, 0, '#6b5a4a', { r: 0.12 }).box(0.08, 0.7, 0.08, w * 0.4, -0.55, d * 0.36, '#3f9b3a', { r: 0.02 }).box(0.08, 0.45, 0.08, -w * 0.36, -0.42, d * 0.42, '#3f9b3a', { r: 0.02 }));
 
 /** Geçiş: boşluğun üstünde yüzen yosunlu taşlar ve çeşitleri. Soru yok; taşların üstünde elmas var. */
 function crossing(g, kind) {
@@ -907,12 +907,13 @@ function bigCard(q, sp) {
     const good = R.modeled(s) ? R.goodActions(s) : new Set();
     row = `<div class="blocks">${s.order.map((i, k) => `<button class="num b${k % 4} ${good.has(`feed-${i}`) ? 'show' : ''}" ${demo ? 'disabled' : `data-ga-action="feed-${i}" data-ga-prompt="feed-${i}"`}>${esc(sp.items[i].label)}</button>`).join('')}</div>`;
   } else row = `<p class="grab">${s.hold !== null ? 'Canavara götür!' : 'Doğru bloğu yakala!'}</p>`;
+  if (q.wave && !demo) row += R.actions(s).filter((x) => x.type === 'meet').map((x, k) => `<button class="meet" data-ga-action="${x.id}">Öteki canavar${k ? ` ${k + 1}` : ''}</button>`).join('');
   const conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
   return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p>${expl}${stateRow(q, sp)}</div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
 }
 export function card() {
   if (!K) return; const e = document.getElementById('ask');
-  const s = K.S; if (s.done || !st || st.free || st.cine) { ui.ask(null); return; }
+  const s = K.S; if (s.done || !st || st.free || (st.cine && st.open !== 'W')) { ui.ask(null); return; }
   const far = st.open !== skey();
   if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');

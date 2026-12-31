@@ -158,7 +158,7 @@
       const acts = [];
       if (!S.done) {
         const st = stepOf(S);
-        for (const li of mates(S)) acts.push({ id: `meet-${li}`, type: 'meet', idle: true });
+        for (const li of mates(S)) acts.push({ id: `meet-${li}`, type: 'meet' });
         if (st.way === 'dial') { if (S.bag.length < 3) for (let d = 0; d < 10; d++) acts.push({ id: `dig-${d}`, type: 'put' }); if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); acts.push({ id: 'check', type: 'check' }); } }
         if (st.way === 'feed') {
           // örnek ve rehberli: karttaki cevap blokları; tek başına: adadaki küpler
