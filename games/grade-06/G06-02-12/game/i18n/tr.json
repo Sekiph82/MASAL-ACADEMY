@@ -216,7 +216,7 @@
  "explain.fair": "Normal aynaya diktir; gelen ve yansıyan ışın onun iki yanında eşit açı yapar.",
  "hint.fair": "Soldaki gelme açısını oku; sağda da tam o açı olsun.",
  "level.14": "Tütsühanedeki folyo",
- "goal.foil": "Pürüzlü yüzeyde her noktanın kendi normali var.",
+ "goal.foil": "Folyonun üç noktasından yansıyan yolları çiz.",
  "say.foil.g": "Buruşuk folyonun üç noktasından yukarı doğru sürükle: yukarıdan inen ışınlar nereye yansır?",
  "say.foil.a": "Folyo başka buruştu. Üç noktada üç ayrı yansıma çiz; normal görünmüyor.",
  "say.foil.b": "Folyoyu düzelt: üç kırığı çevir, üç ışın da yan yana, aynı yöne (halkalara) gitsin.",
@@ -415,5 +415,10 @@
  "surf.stoneR": "Ham taş",
  "ctl.stoneR": "Ham taş",
  "surf.cloth": "Kumaş",
- "ctl.cloth": "Kumaş"
+ "ctl.cloth": "Kumaş",
+ "ui.dockDecide": "Her çizgi için “Sil” ya da “Doğru” düğmesine dokun.",
+ "ui.dockOther": "Başka nesne için ona dokun.",
+ "ui.dockDraw": "Yolu çizmek için parmağını aynadan dışarı sürükle.",
+ "ui.dockTap": "Seçmek için nesnenin kendisine dokun.",
+ "goal.foilFlat": "Üç kırığı çevir, ışınları halkalara gönder."
 }

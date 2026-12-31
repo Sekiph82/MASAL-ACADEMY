@@ -63,8 +63,9 @@
     ],
     init: (v) => ({ ...v.start }),
     controls: (v, c) => [
-      { id: 'pos', type: 'slide', n: 5, at: [1.1, c.pos], drag: (x, y) => Math.round(y), icons: ['▲', '▼'], flip: true, label: 'lamp' },
-      { id: 'aim', type: 'turn', step: 1, mod: 7, clamp: true, at: [1.1, c.pos > 2 ? c.pos - 1.1 : c.pos + 1.1], icons: ['⟳', '⟲'], flip: true, label: 'aim' },
+      { id: 'pos', type: 'slide', n: 5, at: [1.1, c.pos], thing: [0, c.pos], drag: (x, y) => Math.round(y), icons: ['▲', '▼'], flip: true, label: 'lamp' },
+      { id: 'aim', type: 'turn', step: 1, mod: 7, clamp: true, at: [1.1, c.pos > 2 ? c.pos - 1.1 : c.pos + 1.1], icons: ['⟳', '⟲'], flip: true, label: 'aim', thing: [0, c.pos],
+        drag: (x, y) => { const d = O.angleOf(x, y - c.pos); return RAIL_AIMS.reduce((b, q, i) => (O.diff(d, q) < O.diff(d, RAIL_AIMS[b]) ? i : b), 0); } },
     ],
     scene: (v, c) => ({
       lamps: [railLamp(v, c)],
@@ -88,9 +89,9 @@
     ],
     init: (v) => ({ ...v.start }),
     controls: (v, c) => [
-      { id: 'm1', ...angle(), at: [v.x - 1, v.y1], pivot: [v.x, v.y1], label: 'mirror1' },
-      { id: 'y', type: 'slide', n: 4, at: [v.x + 1.15, PERI_Y[c.y]], drag: (x, y) => PERI_Y.indexOf(Math.min(4, Math.max(1, Math.round(y)))), icons: ['▲', '▼'], flip: true, label: 'height' },
-      { id: 'm2', ...angle(), at: [v.x - 1, PERI_Y[c.y]], pivot: [v.x, PERI_Y[c.y]], label: 'mirror2' },
+      { id: 'm1', ...angle(), at: [v.x - 1, v.y1], pivot: [v.x, v.y1], label: 'mirror1', thing: [v.x, v.y1] },
+      { id: 'y', type: 'slide', n: 4, at: [v.x + 1.15, PERI_Y[c.y]], drag: (x, y) => PERI_Y.indexOf(Math.min(4, Math.max(1, Math.round(y)))), icons: ['▲', '▼'], flip: true, label: 'height', thing: [v.x, PERI_Y[c.y]] },
+      { id: 'm2', ...angle(), at: [v.x - 1, PERI_Y[c.y]], pivot: [v.x, PERI_Y[c.y]], label: 'mirror2', thing: [v.x, PERI_Y[c.y]] },
     ],
     scene: (v, c) => ({
       lamps: [lamp([v.lx, v.y1], 0)],
@@ -157,8 +158,8 @@
     ],
     init: () => ({ which: null, a: null }),
     controls: (v, c) => [
-      ...v.m.map(([H], i) => ({ id: 'which', type: 'pick', value: i, at: [H[0] + (H[0] > 3.5 ? 0.9 : -0.9), H[1]], label: `mirror${i + 1}` })),
-      ...(c.which === null ? [] : [{ id: 'a', ...angle(), at: [v.m[c.which][0][0], v.m[c.which][0][1] + (v.m[c.which][0][1] > 2.5 ? -1 : 1)], pivot: v.m[c.which][0], label: 'mirror' }]),
+      ...v.m.map(([H], i) => ({ id: 'which', type: 'pick', value: i, at: [H[0] + (H[0] > 3.5 ? 0.9 : -0.9), H[1]], thing: H, label: `mirror${i + 1}` })),
+      ...(c.which === null ? [] : [{ id: 'a', ...angle(), at: [v.m[c.which][0][0], v.m[c.which][0][1] + (v.m[c.which][0][1] > 2.5 ? -1 : 1)], pivot: v.m[c.which][0], label: 'mirror', thing: v.m[c.which][0] }]),
     ],
     angles: (v, c) => v.m.map(([, a], i) => {
       const now = i === v.bad ? v.was : a;
@@ -198,7 +199,7 @@
       const p = v.line[c.w], vertical = v.line[0][0] === v.line[1][0];
       return [{ id: 'w', type: 'slide', n: v.line.length, at: [vertical ? p[0] + 1.15 : p[0], vertical ? p[1] : p[1] + 0.9],
         drag: (x, y) => v.line.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(v.line[b][0] - x, v.line[b][1] - y) ? i : b), 0),
-        icons: vertical ? ['▲', '▼'] : ['◀', '▶'], flip: vertical, label: 'witness' }];
+        icons: vertical ? ['▲', '▼'] : ['◀', '▶'], flip: vertical, label: 'witness', thing: p }];
     },
     scene: (v, c) => ({
       lamps: [lamp(along(v.M, v.in + 180, 2.6), v.in)],
@@ -214,6 +215,7 @@
   // ------------------------------------------------------------ 12 · Kendi verin: açıları ölç, deftere yaz, yeni açıyı bil
   const M1 = [1.8, 4], M2 = [5.6, 4];
   const inOf = (i) => O.norm(270 + i); // soldan yukarıdan gelen ışın, gelme açısı i
+  const m2 = (v) => v.M2 || M2;
   const data = {
     task: 'IZ-VERI', name: 'data',
     variants: [
@@ -224,20 +226,20 @@
     init: () => ({ i: 2, rows: [], ray: null }),
     controls: (v, c) => {
       const out = [
-        { id: 'i', type: 'turn', step: 1, mod: 7, clamp: true, at: [0.7, 2.2], label: 'aim', drag: (x, y) => Math.max(0, Math.min(6, Math.round(O.diff(O.angleOf(x - M1[0], y - M1[1]), 90) / 10) - 1)) },
+        { id: 'i', type: 'turn', step: 1, mod: 7, clamp: true, at: [0.7, 2.2], label: 'aim', thing: along(M1, inOf((c.i + 1) * 10) + 180, 2.4), drag: (x, y) => Math.max(0, Math.min(6, Math.round(O.diff(O.angleOf(x - M1[0], y - M1[1]), 90) / 10) - 1)) },
         { id: 'rec', type: 'record', at: [2.9, 2.2], label: 'record' },
       ];
-      if (c.rows.length >= v.need) out.push({ id: 'ray', type: 'ray', at: [M2[0], M2[1] + 0.85], pivot: M2, from: v.back ? O.reflect(inOf(v.p), 0) : inOf(v.p) + 180, label: v.back ? 'rayIn' : 'ray1' });
+      if (c.rows.length >= v.need) out.push({ id: 'ray', type: 'ray', at: [m2(v)[0], m2(v)[1] + 0.85], pivot: m2(v), from: v.back ? O.reflect(inOf(v.p), 0) : inOf(v.p) + 180, label: v.back ? 'rayIn' : 'ray1' });
       return out;
     },
     scene: (v, c) => {
       const i = (c.i + 1) * 10, ready = c.rows.length >= v.need, inDir = inOf(v.p);
       const items = [{ kind: 'long', x: 3.7, y: 4, len: 3.4 }, { kind: 'protractor', H: M1, normal: 90 }];
-      if (ready) items.push({ kind: 'given', from: M2, dir: v.back ? O.reflect(inDir, 0) : inDir + 180, len: 2.3, arrow: v.back ? 'out' : 'in' }, { kind: 'normal', H: M2, a: 90 });
+      if (ready) items.push({ kind: 'given', from: m2(v), dir: v.back ? O.reflect(inDir, 0) : inDir + 180, len: 2.3, arrow: v.back ? 'out' : 'in' }, { kind: 'normal', H: m2(v), a: 90 });
       return {
         lamps: [lamp(along(M1, inOf(i) + 180, 2.4), inOf(i), { on: true })],
-        tiles: [mirror('m1', M1, 0)], beams: [bounce(M1, inOf(i), 0, 2.4, 2.6)], items, hit: ready ? M2 : M1, alwaysOn: true, keepBeams: true,
-        after: ready ? [bounce(M2, inDir, 0, 2.3, 2.6)] : [],
+        tiles: [mirror('m1', M1, 0)], beams: [bounce(M1, inOf(i), 0, 2.4, 2.6)], items, hit: ready ? m2(v) : M1, alwaysOn: true, keepBeams: true,
+        after: ready ? [bounce(m2(v), inDir, 0, 2.3, 2.6)] : [],
       };
     },
     need: ['ray'],
@@ -248,7 +250,7 @@
       return { parts: [part(v.back ? 'gelen' : 'yansiyan', ok, ok ? null : 'E_DATA')] };
     },
     goal: (v) => ({ ray: v.back ? O.norm(inOf(v.p) + 180) : O.reflect(inOf(v.p), 0) }),
-    proof: (v) => proofAt(M2, inOf(v.p), 0),
+    proof: (v) => proofAt(m2(v), inOf(v.p), 0),
   };
 
   // ------------------------------------------------------------ 13 · Adil deney: yalnız bir şeyi farklı bırak
@@ -262,7 +264,7 @@
     ],
     init: (v) => ({ i: v.s === 30 ? 5 : 1, ray: null }),
     controls: (v, c) => [
-      { id: 'i', type: 'turn', step: 1, mod: 7, clamp: true, at: [FB[0] - 1.5, FB[1] - 0.6], label: 'aim', drag: (x, y) => Math.max(0, Math.min(6, Math.round(O.diff(O.angleOf(x - FB[0], y - FB[1]), 90) / 10) - 1)) },
+      { id: 'i', type: 'turn', step: 1, mod: 7, clamp: true, at: [FB[0] - 1.5, FB[1] - 0.6], label: 'aim', thing: along(FB, inOf((c.i + 1) * 10) + 180, v.diffThing === 'far' ? 3.2 : 2.3), drag: (x, y) => Math.max(0, Math.min(6, Math.round(O.diff(O.angleOf(x - FB[0], y - FB[1]), 90) / 10) - 1)) },
       { id: 'ray', type: 'ray', at: [FB[0], FB[1] + 0.9], pivot: FB, from: inOf((c.i + 1) * 10) + 180, label: 'ray1' },
     ],
     scene: (v, c) => {
@@ -293,7 +295,7 @@
     init: (v) => (v.mode === 'draw' ? { r0: null, r1: null, r2: null } : { a0: v.a[0], a1: v.a[1], a2: v.a[2] }),
     controls: (v) => XS.map((x, i) => (v.mode === 'draw'
       ? { id: `r${i}`, type: 'ray', at: [x, 4.75], pivot: facet(i), from: 90, label: `ray${i + 1}` }
-      : { id: `a${i}`, ...angle(), at: [x, 4.75], pivot: facet(i), label: `facet${i + 1}` })),
+      : { id: `a${i}`, ...angle(), at: [x, 4.75], pivot: facet(i), thing: facet(i), label: `facet${i + 1}` })),
     scene: (v, c) => {
       const as = XS.map((_, i) => (v.mode === 'draw' ? v.a[i] : c[`a${i}`]));
       return {
@@ -321,6 +323,7 @@
   const WX = [1.2, 2.4, 3.6], WY = 4, WALLY = 0.4;
   const CELLS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7];
   const WAVE = [30, 0, 15];
+  const wxOf = (v) => v.wx || WX;
   const spotX = (x, a) => { const o = O.reflect(315, a), d = O.vec(o); return x + d.x * ((WY - WALLY) / -d.y); };
   const water = {
     task: 'IZ-SU', name: 'water',
@@ -331,20 +334,20 @@
     ],
     init: () => ({ s0: 0, s1: 1, s2: 2, set: [], calm: 0 }),
     controls: (v, c) => [
-      ...WX.map((_, i) => ({ id: `s${i}`, type: 'slide', n: CELLS.length, at: [CELLS[c[`s${i}`]], WALLY + 0.75 + i * 0.62], marker: [CELLS[c[`s${i}`]], WALLY],
+      ...wxOf(v).map((_, i) => ({ id: `s${i}`, type: 'slide', n: CELLS.length, at: [CELLS[c[`s${i}`]], WALLY + 0.75 + i * 0.62], marker: [CELLS[c[`s${i}`]], WALLY], thing: [CELLS[c[`s${i}`]], WALLY],
         drag: (x) => Math.max(0, Math.min(CELLS.length - 1, Math.round(x * 2))), icons: ['◀', '▶'], flip: true, label: `spot${i + 1}`, n1: i + 1 })),
-      ...(v.sluice ? [{ id: 'calm', type: 'toggle', at: [6.4, 4.6], label: 'sluice' }] : []),
+      ...(v.sluice ? [{ id: 'calm', type: 'toggle', at: [6.4, 4.6], thing: [6.4, 3.9], label: 'sluice' }] : []),
     ],
     waves: (v, c) => (v.sluice && c.calm ? [0, 0, 0] : v.waves),
     scene: (v, c) => {
       const a = water.waves(v, c);
       return {
-        lamps: WX.map((x) => lamp(along([x, WY], 135, 1.9), 315)),
-        tiles: WX.map((x, i) => mirror(`m${i + 1}`, [x, WY], a[i], { water: true, half: 0.55 })),
+        lamps: wxOf(v).map((x) => lamp(along([x, WY], 135, 1.9), 315)),
+        tiles: wxOf(v).map((x, i) => mirror(`m${i + 1}`, [x, WY], a[i], { water: true, half: 0.55 })),
         items: [{ kind: 'water', y: WY, amp: a.some((q) => q) ? 1 : 0 }, { kind: 'strip', y: WALLY },
           ...(v.sluice ? [{ kind: 'sluice', p: [6.4, 3.9], closed: !!c.calm }] : []),
-          ...WX.map((_, i) => ({ kind: 'marker', x: CELLS[c[`s${i}`]], y: WALLY, n: i + 1 }))],
-        beams: WX.map((x, i) => bounce([x, WY], 315, a[i], 1.9, 6)), hit: [WX[0], WY],
+          ...wxOf(v).map((_, i) => ({ kind: 'marker', x: CELLS[c[`s${i}`]], y: WALLY, n: i + 1 }))],
+        beams: wxOf(v).map((x, i) => bounce([x, WY], 315, a[i], 1.9, 6)), hit: [wxOf(v)[0], WY],
       };
     },
     need: ['s0', 's1', 's2'],
@@ -352,24 +355,26 @@
       const a = water.waves(v, c);
       return { parts: [
         ...(v.sluice ? [part('durgunlastir', !!c.calm, 'E_SCATTER')] : []),
-        ...WX.map((x, i) => part(`leke${i + 1}`, Math.abs(CELLS[c[`s${i}`]] - spotX(x, a[i])) <= 0.45, 'E_SCATTER')),
+        ...wxOf(v).map((x, i) => part(`leke${i + 1}`, Math.abs(CELLS[c[`s${i}`]] - spotX(x, a[i])) <= 0.45, 'E_SCATTER')),
       ] };
     },
     goal: (v, c) => {
       const a = v.sluice ? [0, 0, 0] : v.waves;
-      const out = Object.fromEntries(WX.map((x, i) => [`s${i}`, Math.round(spotX(x, a[i]) * 2)]));
+      const out = Object.fromEntries(wxOf(v).map((x, i) => [`s${i}`, Math.round(spotX(x, a[i]) * 2)]));
       return v.sluice ? { calm: 1, ...out } : out;
     },
     proof: (v, c) => {
       const a = water.waves(v, c);
       const i = Math.max(0, WX.findIndex((x, n) => Math.abs(CELLS[c[`s${n}`]] - spotX(x, a[n])) > 0.45));
-      return proofAt([WX[i], WY], 315, a[i]);
+      return proofAt([wxOf(v)[i], WY], 315, a[i]);
     },
   };
 
   // ------------------------------------------------------------ 16 · Üç nöbetçi: doğru yüzeyi direğe tak, kim görecek?
   const SIGN = [3.5, 1.4];
   const WATCH = [along(SIGN, 240, 3.5), along(SIGN, 270, 3.2), along(SIGN, 300, 3.5)];
+  const sg = (v) => v.S || SIGN;
+  const watchOf = (v) => WATCH.map((p) => [p[0] + sg(v)[0] - SIGN[0], p[1] + sg(v)[1] - SIGN[1]]);
   const PLATES = [[6.6, 0.9], [6.6, 2.4]]; // 0 = parlak levha, 1 = pürüzlü boyalı tahta
   const ROUGH_DIRS = [215, 240, 270, 300, 325];
   const guards = {
@@ -381,21 +386,21 @@
     ],
     init: () => ({ surf: null, a: 0, k0: 0, k1: 0, k2: 0 }),
     controls: (v, c) => [
-      ...PLATES.map((p, i) => ({ id: 'surf', type: 'pick', value: i, at: [p[0], p[1] + 0.75], label: i ? 'rough' : 'smooth' })),
-      ...(c.surf === 0 ? [{ id: 'a', ...angle(), at: [SIGN[0] + 1.5, SIGN[1] - 0.6], pivot: SIGN, label: 'plate' }] : []),
-      ...WATCH.map((p, i) => ({ id: `k${i}`, type: 'toggle', at: [p[0] + (i === 0 ? -0.2 : i === 2 ? 0.2 : 0), p[1] - 0.85], label: `watch${i + 1}` })),
+      ...PLATES.map((p, i) => ({ id: 'surf', type: 'pick', value: i, at: [p[0], p[1] + 0.75], thing: p, label: i ? 'rough' : 'smooth' })),
+      ...(c.surf === 0 ? [{ id: 'a', ...angle(), at: [sg(v)[0] + 1.5, sg(v)[1] - 0.6], pivot: sg(v), thing: sg(v), label: 'plate' }] : []),
+      ...watchOf(v).map((p, i) => ({ id: `k${i}`, type: 'toggle', at: [p[0] + (i === 0 ? -0.2 : i === 2 ? 0.2 : 0), p[1] - 0.85], thing: p, label: `watch${i + 1}` })),
     ],
-    sees: (v, c) => WATCH.map((p) => c.surf === 1 || (c.surf === 0 && O.diff(O.reflect(v.in, c.a), dirTo(SIGN, p)) <= 7)),
+    sees: (v, c) => watchOf(v).map((p) => c.surf === 1 || (c.surf === 0 && O.diff(O.reflect(v.in, c.a), dirTo(sg(v), p)) <= 7)),
     scene: (v, c) => {
-      const from = along(SIGN, v.in + 180, 3);
-      const beams = c.surf === 1 ? ROUGH_DIRS.map((d) => [from, SIGN, along(SIGN, d, 3.3)]) : c.surf === 0 ? [bounce(SIGN, v.in, c.a, 3, 3.4)] : [[from, SIGN]];
+      const from = along(sg(v), v.in + 180, 3);
+      const beams = c.surf === 1 ? ROUGH_DIRS.map((d) => [from, sg(v), along(sg(v), d, 3.3)]) : c.surf === 0 ? [bounce(sg(v), v.in, c.a, 3, 3.4)] : [[from, sg(v)]];
       return {
         lamps: [lamp(from, v.in)],
-        tiles: c.surf === 0 ? [mirror('m1', SIGN, c.a, { half: 0.6 })] : [],
-        items: [{ kind: 'post', p: SIGN, surf: c.surf, a: c.a }, ...PLATES.map((p, i) => ({ kind: 'plate', p, rough: i === 1, used: c.surf === i })),
-          ...WATCH.map((p, i) => ({ kind: 'sprite', name: 'obj_watch', p, size: 1.15, tag: i + 1, mark: c[`k${i}`] ? 'sees' : null })),
-          ...(v.only !== null ? [{ kind: 'badge', p: WATCH[v.only] }] : [])],
-        beams, hit: SIGN,
+        tiles: c.surf === 0 ? [mirror('m1', sg(v), c.a, { half: 0.6 })] : [],
+        items: [{ kind: 'post', p: sg(v), surf: c.surf, a: c.a }, ...PLATES.map((p, i) => ({ kind: 'plate', p, rough: i === 1, used: c.surf === i })),
+          ...watchOf(v).map((p, i) => ({ kind: 'sprite', name: 'obj_watch', p, size: 1.15, tag: i + 1, mark: c[`k${i}`] ? 'sees' : null })),
+          ...(v.only !== null ? [{ kind: 'badge', p: watchOf(v)[v.only] }] : [])],
+        beams, hit: sg(v),
       };
     },
     need: ['surf'],
@@ -412,15 +417,16 @@
       const want = guards.truth(v);
       const marks = { k0: +want[0], k1: +want[1], k2: +want[2] };
       if (v.only === null) return { surf: 1, ...marks };
-      const d = dirTo(SIGN, WATCH[v.only]);
+      const d = dirTo(sg(v), watchOf(v)[v.only]);
       return { surf: 0, a: Math.round(((v.in + d) / 2) / 15) * 15 % 180, ...marks };
     },
-    proof: (v) => proofAt(SIGN, v.in, guards.goal(v).a ?? 160),
+    proof: (v) => proofAt(sg(v), v.in, guards.goal(v).a ?? 160),
   };
 
   // ------------------------------------------------------------ 17 · Göz alan vitrin
   const WIN = [3.8, 1.8];
-  const walkerAt = (d, r = 2.9) => along(WIN, d, r);
+  const winOf = (v) => v.W || WIN;
+  const walkerAt = (v, d, r = 2.9) => along(winOf(v), d, r);
   const glare = {
     task: 'IZ-VITRIN', name: 'glare',
     variants: [
@@ -430,33 +436,33 @@
     ],
     init: (v) => (v.fixed ? { glass: null, k0: 0, k1: 0, k2: 0 } : { a: v.a0, ray: null }),
     controls: (v, c) => (v.fixed
-      ? [{ id: 'glass', type: 'pick', value: 0, at: [6.4, 1.3], label: 'smooth' }, { id: 'glass', type: 'pick', value: 1, at: [6.4, 2.9], label: 'rough' },
-        ...v.walkers.map((d, i) => ({ id: `k${i}`, type: 'toggle', at: [walkerAt(d)[0], walkerAt(d)[1] + 0.75], label: `walker${i + 1}` }))]
-      : [{ id: 'a', ...angle(), at: [WIN[0] + (v.in < 270 ? -1.5 : 1.5), WIN[1] - 0.9], pivot: WIN, label: 'window' },
-        { id: 'ray', type: 'ray', at: [WIN[0] + (v.in < 270 ? 1.3 : -1.3), WIN[1] + 0.5], pivot: WIN, from: v.in + 180, label: 'ray1' }]),
+      ? [{ id: 'glass', type: 'pick', value: 0, at: [6.4, 1.3], thing: [6.4, 0.6], label: 'smooth' }, { id: 'glass', type: 'pick', value: 1, at: [6.4, 2.9], thing: [6.4, 2.2], label: 'rough' },
+        ...v.walkers.map((d, i) => ({ id: `k${i}`, type: 'toggle', at: [walkerAt(v, d)[0], walkerAt(v, d)[1] + 0.75], thing: walkerAt(v, d), label: `walker${i + 1}` }))]
+      : [{ id: 'a', ...angle(), at: [winOf(v)[0] + (v.in < 270 ? -1.5 : 1.5), winOf(v)[1] - 0.9], pivot: winOf(v), thing: winOf(v), label: 'window' },
+        { id: 'ray', type: 'ray', at: [winOf(v)[0] + (v.in < 270 ? 1.3 : -1.3), winOf(v)[1] + 0.5], pivot: winOf(v), from: v.in + 180, label: 'ray1' }]),
     dazzled: (v, c) => v.walkers.map((d) => !(v.fixed && c.glass === 1) && O.diff(O.reflect(v.in, v.fixed ? v.a0 : c.a), d) <= 22),
     scene: (v, c) => {
-      const from = along(WIN, v.in + 180, 2.4), a = v.fixed ? v.a0 : c.a;
+      const from = along(winOf(v), v.in + 180, 2.4), a = v.fixed ? v.a0 : c.a;
       const rough = v.fixed && c.glass === 1;
       return {
-        lamps: [lamp(from, v.in)], tiles: [mirror('m1', WIN, a, { half: 0.7, pane: true, matte: rough })],
-        items: [...v.walkers.map((d, i) => ({ kind: 'sprite', name: 'obj_walker', p: walkerAt(d), size: 1.1, tag: v.walkers.length > 1 ? i + 1 : null, mark: c[`k${i}`] ? 'dazzle' : null })),
-          ...(v.fixed ? [[6.4, 0.6], [6.4, 2.2]].map((p, i) => ({ kind: 'plate', p, rough: i === 1, used: c.glass === i })) : [])],
-        beams: rough ? [185, 215, 250, 285, 320].map((d) => [from, WIN, along(WIN, d, 1.7)]) : [bounce(WIN, v.in, a, 2.4, 3.6)], hit: WIN,
+        lamps: [lamp(from, v.in)], tiles: [mirror('m1', winOf(v), a, { half: 0.7, pane: true, matte: rough })],
+        items: [...v.walkers.map((d, i) => ({ kind: 'sprite', name: 'obj_walker', p: walkerAt(v, d), size: 1.1, tag: v.walkers.length > 1 ? i + 1 : null, mark: c[`k${i}`] ? 'dazzle' : null })),
+          ...(v.fixed ? [[6.4, 0.6], [6.4, 2.2]].map((p, i) => ({ kind: 'plate', p, glass: true, rough: i === 1, used: c.glass === i })) : [])],
+        beams: rough ? [185, 215, 250, 285, 320].map((d) => [from, winOf(v), along(winOf(v), d, 1.7)]) : [bounce(winOf(v), v.in, a, 2.4, 3.6)], hit: winOf(v),
       };
     },
     need: null,
     judge: (v, c) => {
       const dz = glare.dazzled(v, c);
       if (v.fixed) return { parts: [part('yuzey', c.glass === 1, 'E_SCATTER'), part('tahmin', dz.every((z, i) => z === !!c[`k${i}`]), 'E_WHO')] };
-      return { parts: [part('parilti', !dz.some(Boolean), 'E_ANGLE'), rayPart('yansiyan', WIN, v.in, c.a, c.ray)] };
+      return { parts: [part('parilti', !dz.some(Boolean), 'E_ANGLE'), rayPart('yansiyan', winOf(v), v.in, c.a, c.ray)] };
     },
     goal: (v) => {
       if (v.fixed) return { glass: 1 };
       const a = [0, 15, 165, 30, 150].find((q) => v.walkers.every((d) => O.diff(O.reflect(v.in, q), d) > 40) && O.vec(O.reflect(v.in, q)).y < 0);
       return { a, ray: O.reflect(v.in, a) };
     },
-    proof: (v, c) => proofAt(WIN, v.in, v.fixed ? v.a0 : c.a),
+    proof: (v, c) => proofAt(winOf(v), v.in, v.fixed ? v.a0 : c.a),
   };
 
   // ------------------------------------------------------------ 18 · Yüzey avı: fener tut, sepete ayır
@@ -473,8 +479,8 @@
     ],
     init: () => ({ test: null, seen: [], b0: 0, b1: 0, b2: 0, b3: 0 }),
     controls: (v, c) => [
-      ...HX.map((x, i) => ({ id: 'test', type: 'pick', value: i, at: [x, HY + 0.85], label: v.items[i] })),
-      ...(c.test === null ? [] : [1, 2].map((n) => ({ id: `b${c.test}`, type: 'pick', value: n, at: [BASKET[n][0], BASKET[n][1] - 0.2], label: n === 1 ? 'basketSmooth' : 'basketRough' }))),
+      ...HX.map((x, i) => ({ id: 'test', type: 'pick', value: i, at: [x, HY + 0.85], thing: [x, HY + 0.1], label: v.items[i] })),
+      ...(c.test === null ? [] : [1, 2].map((n) => ({ id: `b${c.test}`, type: 'pick', value: n, at: [BASKET[n][0], BASKET[n][1] - 0.2], thing: BASKET[n], label: n === 1 ? 'basketSmooth' : 'basketRough' }))),
     ],
     scene: (v, c) => {
       const beams = [];
@@ -517,7 +523,7 @@
     window: (v) => (v.win === 'wide' ? [[1.2, 0.3], [5.8, 0.3]] : [along(v.spots[v.who][0], casefile.out(v), 3)]),
     init: () => ({ which: null, ray: null }),
     controls: (v, c) => [
-      ...v.spots.map(([p], i) => ({ id: 'which', type: 'pick', value: i, at: [p[0], p[1] + 0.85], label: `surface${i + 1}` })),
+      ...v.spots.map(([p], i) => ({ id: 'which', type: 'pick', value: i, at: [p[0], p[1] + 0.85], thing: p, label: `surface${i + 1}` })),
       ...(c.which === null || v.spots[c.which][2] && v.win !== 'wide' ? [] : [{ id: 'ray', type: 'ray', at: [v.spots[c.which][0][0] + 0.95, v.spots[c.which][0][1] - 0.2], pivot: v.spots[c.which][0], from: casefile.inDir(v, c.which) + 180, label: v.win === 'wide' ? 'rayAny' : 'ray1' }]),
     ],
     scene: (v, c) => {
@@ -551,14 +557,14 @@
   const lab = {
     task: 'IZ-LAB', name: 'lab',
     variants: [{ sit: 'g', two: false, wall: false }, { sit: 'a', two: true, wall: false }, { sit: 'b', two: false, wall: true }],
-    init: () => ({ t: 0, m1: 90, x: 3, m2: 90, wx: 0, wy: 0 }),
+    init: (v) => ({ t: 0, m1: 90, x: 3, m2: 90, wx: 0, wy: 0, ...(v.start || {}) }),
     X: [1, 2, 3, 4, 5],
     controls: (v, c) => [
-      { id: 't', type: 'slide', n: GOALS.length, at: [GOALS[c.t][0] + (GOALS[c.t][0] > 5 ? -1.2 : 1.2), GOALS[c.t][1] + 0.05], drag: (x, y) => GOALS.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(GOALS[b][0] - x, GOALS[b][1] - y) ? i : b), 0), icons: ['◀', '▶'], label: 'window' },
-      { id: 'x', type: 'slide', n: 5, at: [lab.X[c.x], 4.95], drag: (x) => Math.max(0, Math.min(4, Math.round(x) - 1)), icons: ['◀', '▶'], label: 'place' },
-      { id: 'm1', ...angle(), at: [lab.X[c.x], 3], pivot: [lab.X[c.x], 4], label: 'mirror1' },
-      ...(v.two ? [{ id: 'm2', ...angle(), at: [lab.X[c.x] + (c.x > 2 ? -1.2 : 1.2), 1], pivot: [lab.X[c.x], 1], label: 'mirror2' }] : []),
-      ...(v.wall ? [{ id: 'wx', type: 'slide', n: 7, at: [5.5, 3], drag: (x) => Math.max(0, Math.min(6, Math.round(x))), icons: ['◀', '▶'], label: 'wall' }] : []),
+      { id: 't', type: 'slide', n: GOALS.length, at: [GOALS[c.t][0] + (GOALS[c.t][0] > 5 ? -1.2 : 1.2), GOALS[c.t][1] + 0.05], drag: (x, y) => GOALS.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(GOALS[b][0] - x, GOALS[b][1] - y) ? i : b), 0), icons: ['◀', '▶'], label: 'window', thing: GOALS[c.t] },
+      { id: 'x', type: 'slide', n: 5, at: [lab.X[c.x], 4.95], drag: (x) => Math.max(0, Math.min(4, Math.round(x) - 1)), icons: ['◀', '▶'], label: 'place', thing: [lab.X[c.x], 4] },
+      { id: 'm1', ...angle(), at: [lab.X[c.x], 3], pivot: [lab.X[c.x], 4], thing: [lab.X[c.x], 4], label: 'mirror1' },
+      ...(v.two ? [{ id: 'm2', ...angle(), at: [lab.X[c.x] + (c.x > 2 ? -1.2 : 1.2), 1], pivot: [lab.X[c.x], 1], thing: [lab.X[c.x], 1], label: 'mirror2' }] : []),
+      ...(v.wall ? [{ id: 'wx', type: 'slide', n: 7, at: [5.5, 3], drag: (x) => Math.max(0, Math.min(6, Math.round(x))), icons: ['◀', '▶'], label: 'wall', thing: [c.wx, 2] }] : []),
     ],
     scene: (v, c) => {
       const g = GOALS[c.t], x = lab.X[c.x];
@@ -576,6 +582,7 @@
       return { parts: [...(v.wall ? [part('engel', lab.blocks(c), 'E_PATH')] : []), part('cozum', ok, 'E_MIRROR')] };
     },
     goal: (v) => {
+      if (v.sol) return v.sol;
       if (!v.two && !v.wall) return { t: 2, x: 3, m1: 45 };
       if (v.two) return { t: 8, x: 2, m1: 45, m2: 45 };
       return { t: 2, x: 3, wx: 2, m1: 45 };
@@ -636,8 +643,8 @@
     ],
     init: (v) => ({ m: v.start.m, x: v.start.x }),
     controls: (v, c) => [
-      { id: 'm', ...angle(), at: [v.xs[c.x], v.y - 1.05], pivot: [v.xs[c.x], v.y], label: 'mirror' },
-      ...(v.xs.length > 1 ? [{ id: 'x', type: 'slide', n: v.xs.length, at: [v.xs[c.x], v.y + 0.95], drag: (x) => v.xs.reduce((b, q, i) => (Math.abs(q - x) < Math.abs(v.xs[b] - x) ? i : b), 0), icons: ['◀', '▶'], flip: true, label: 'place' }] : []),
+      { id: 'm', ...angle(), at: [v.xs[c.x], v.y - 1.05], pivot: [v.xs[c.x], v.y], thing: [v.xs[c.x], v.y], label: 'mirror' },
+      ...(v.xs.length > 1 ? [{ id: 'x', type: 'slide', n: v.xs.length, at: [v.xs[c.x], v.y + 0.95], drag: (x) => v.xs.reduce((b, q, i) => (Math.abs(q - x) < Math.abs(v.xs[b] - x) ? i : b), 0), icons: ['◀', '▶'], flip: true, label: 'place', thing: [v.xs[c.x], v.y] }] : []),
     ],
     scene: (v, c) => ({
       lamps: [lamp([v.lamp[0], v.lamp[1]], v.lamp[2])],
@@ -704,7 +711,7 @@
     variants: [noteV('g', 0, 20, [4, 4]), noteV('a', 30, 30, [3.6, 3.6]), noteV('b', 150, 50, [4, 2.6])],
     init: () => ({ l: 16, ray: null }),
     controls: (v, c) => [
-      { id: 'l', type: 'slide', n: 33, at: along(v.H, lampDir(v, c), 3.4).map((q, i) => Math.max(0, Math.min(i ? 5 : 7, q))), icons: ['⟲', '⟳'], label: 'lamp', icon: 'lamp',
+      { id: 'l', type: 'slide', n: 33, at: along(v.H, lampDir(v, c), 3.4).map((q, i) => Math.max(0, Math.min(i ? 5 : 7, q))), icons: ['⟲', '⟳'], label: 'lamp', icon: 'lamp', thing: along(v.H, lampDir(v, c), 2.6),
         drag: (x, y) => { let best = 16; for (let n = 0; n < 33; n++) if (O.diff(O.angleOf(x - v.H[0], y - v.H[1]), v.normal - 80 + 5 * n) < O.diff(O.angleOf(x - v.H[0], y - v.H[1]), v.normal - 80 + 5 * best)) best = n; return best; } },
       { id: 'ray', type: 'ray', at: along(v.H, v.normal + 180, 1.15), pivot: v.H, from: lampDir(v, c), label: 'ray1', icon: 'pen' },
     ],
@@ -739,8 +746,8 @@
     controls: (v, c) => {
       const H = pair.at(v, c);
       return [
-        { id: 'm', ...angle(), at: [H[0] - 1.1, H[1] + 0.2], pivot: H, label: 'mirror' },
-        ...(v.ys ? [{ id: 'y', type: 'slide', n: v.ys.length, at: [H[0] + 1.15, H[1] + 0.2], drag: (x, y) => v.ys.reduce((b, q, i) => (Math.abs(q - y) < Math.abs(v.ys[b] - y) ? i : b), 0), icons: ['▲', '▼'], flip: true, label: 'height' }] : []),
+        { id: 'm', ...angle(), at: [H[0] - 1.1, H[1] + 0.2], pivot: H, thing: H, label: 'mirror' },
+        ...(v.ys ? [{ id: 'y', type: 'slide', n: v.ys.length, at: [H[0] + 1.15, H[1] + 0.2], drag: (x, y) => v.ys.reduce((b, q, i) => (Math.abs(q - y) < Math.abs(v.ys[b] - y) ? i : b), 0), icons: ['▲', '▼'], flip: true, label: 'height', thing: H }] : []),
         ...(v.one ? [{ id: 'ray', type: 'ray', at: [H[0] + 0.3, H[1] + 0.95], pivot: H, from: v.dirs[1] + 180, label: 'ray2' }] : []),
       ];
     },

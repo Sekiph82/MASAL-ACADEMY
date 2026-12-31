@@ -20,7 +20,8 @@ let nickname = '';
 const art = {};
 const ART = ['lamp_off', 'lamp_on', 'base', 'wall', 'crates', 'catnap', 'fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap',
   'obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket',
-  ...['firin', 'saat', 'kediler', 'tekne'].flatMap((p) => [`${p}_dark`, `${p}_lit`])];
+  ...['firin', 'saat', 'kediler', 'tekne'].flatMap((p) => [`${p}_dark`, `${p}_lit`]),
+  ...['metal', 'water', 'marble', 'lacquer', 'stoneP', 'foilP', 'brick', 'paper', 'foilC', 'frost', 'stoneR', 'cloth'].map((k) => `sf_${k}`), 'st_foil', 'st_calm', 'st_wave', 'st_cork', 'st_wall'];
 for (const name of ART) { const img = new Image(); img.src = `assets/art/${name}.png`; art[name] = img; }
 const put = (name, x, y, size, rot = 0, alpha = 1) => {
   const img = art[name]; if (!img?.complete || !img.naturalWidth) return;
@@ -47,9 +48,10 @@ const DK = 0.3;
 function resize() {
   const box = $('world').getBoundingClientRect();
   view.W = Math.max(200, box.width); view.H = Math.max(200, box.height);
+  view.BH = view.H - $('dock').offsetHeight; // alt kenar düğmelerin: tahta onun üstünde kalır
   ERA.configureCanvas2D(canvas, g, view.W, view.H, { quality: 'HIGH', reducedMotion: reduced.matches });
-  view.c = Math.min((view.W - 16) / R.COLS, (view.H - 16) / R.ROWS);
-  view.ox = (view.W - view.c * R.COLS) / 2; view.oy = (view.H - view.c * R.ROWS) / 2;
+  view.c = Math.min((view.W - 16) / R.COLS, (view.BH - 16) / R.ROWS);
+  view.ox = (view.W - view.c * R.COLS) / 2; view.oy = (view.BH - view.c * R.ROWS) / 2;
   dark.width = Math.ceil(view.W * DK); dark.height = Math.ceil(view.H * DK);
   ground = null; darkKey = '';
   if (anim.scene) place();
@@ -129,17 +131,41 @@ function line(x1, y1, x2, y2, color, width, dash = []) {
   g.save(); g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.setLineDash(dash);
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
 }
-const placed = [];
-function label(text, x, y, color = '#fff', size = 19) {
-  g.save(); g.font = `700 ${size}px ${/\d/.test(text) ? 'Arial, sans-serif' : getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = g.measureText(text).width + 14;
-  x = Math.min(view.W - w / 2 - 2, Math.max(w / 2 + 2, x)); y = Math.min(view.H - 14, Math.max(14, y));
-  // Etiketler üst üste binmez: çakışan, boş kalana dek aşağı ya da yukarı kayar.
-  const hits = (py) => placed.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 + 3 && Math.abs(b.y - py) < size + 12);
-  for (let n = 1; n < 9 && hits(y); n++) { const py = y + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * (size + 13); if (py > 14 && py < view.H - 14 && !hits(py)) y = py; }
-  placed.push({ x, y, w });
-  g.fillStyle = 'rgba(9, 13, 36, 0.86)'; g.beginPath(); g.roundRect(x - w / 2, y - size / 2 - 5, w, size + 10, 9); g.fill();
-  g.fillStyle = color; g.fillText(text, x, y + 1); g.restore();
+let queued2 = [], boxes = { labels: [], things: [] };
+/** Ad etiketleri kare sonunda çizilir: ışığın ve gölgenin üstünde kalır. */
+function label(text, x, y, color = '#fff', size = 19) { queued2.push({ text, x, y, color, size }); }
+const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2));
+/** Nesnelerin ekrandaki kutuları (etiket bunların üstüne yazılmaz). */
+function thingBoxes(sc) {
+  const c = view.c, out = [], add = (x, y, w, h = w) => out.push({ x: sx(x), y: sy(y), w: w * c, h: h * c });
+  for (const l of sc.lamps) add(l.x, l.y, l.small ? 0.5 : 0.68);
+  for (const q of sc.tiles) if (q.id !== 'long' && !q.water) add(q.x, q.y, q.type === 'target' ? 0.85 : q.type === 'wall' ? 0.85 : 0.4);
+  for (const it of sc.items) {
+    if (it.p && it.kind !== 'spotmark' && it.kind !== 'badge') add(it.p[0], it.p[1], it.kind === 'surface' ? 1.15 : 0.7, it.kind === 'surface' ? 0.85 : 0.7);
+    if (it.kind === 'marker') add(it.x, it.y, 0.4);
+  }
+  return out;
+}
+function flushLabels(sc) {
+  boxes = { labels: [], things: thingBoxes(sc) };
+  for (const q of queued2) {
+    g.save(); g.font = `700 ${q.size}px ${/\d/.test(q.text) ? 'Arial, sans-serif' : getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = g.measureText(q.text).width + 14, h = q.size + 10;
+    let best = null;
+    // Önce istenen yer; doluysa yavaş yavaş uzaklaşan komşu yerler.
+    for (let r = 0; r <= 8 && !(best && best.cost === 0); r++) {
+      for (const [dx, dy] of r ? [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]] : [[0, 0]]) {
+        const box = { x: Math.min(view.W - w / 2 - 2, Math.max(w / 2 + 2, q.x + dx * r * w * 0.3)), y: Math.min(view.BH - h / 2 - 2, Math.max(h / 2 + 2, q.y + dy * r * h * 0.55)), w, h };
+        const cost = boxes.labels.reduce((n, b) => n + overlap(box, b) * 4, 0) + boxes.things.reduce((n, b) => n + overlap(box, b), 0);
+        if (!best || cost < best.cost) best = { ...box, cost };
+        if (cost === 0) break;
+      }
+    }
+    boxes.labels.push({ ...best, text: q.text });
+    g.fillStyle = 'rgba(9, 13, 36, 0.86)'; g.beginPath(); g.roundRect(best.x - w / 2, best.y - h / 2, w, h, 9); g.fill();
+    g.fillStyle = q.color; g.fillText(q.text, best.x, best.y + 1); g.restore();
+  }
+  queued2 = [];
 }
 const ray = (H, a, len) => ({ x: sx(H.x) + O.vec(a).x * len * view.c, y: sy(H.y) + O.vec(a).y * len * view.c });
 function arrow(H, a, len, color, width, dash) {
@@ -182,7 +208,13 @@ function protractor(H, n) {
 function mirrorAt(m, glow) {
   const x = sx(m.x), y = sy(m.y), c = view.c, v = O.vec(m.angle), h = (m.half || O.HALF_MIRROR) * c;
   if (m.water) return; // su yüzeyi ayrıca çizilir
-  if (m.pane || m.foil) { // cam ya da folyo parçası: ayaksız
+  if (m.foil) { // buruşuk folyonun bir kırığı: resmin üstünde parlayan küçük düz yüz
+    g.save(); g.lineCap = 'round';
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, 'rgba(190, 225, 255, 0.35)', 14);
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, '#ffffff', 4);
+    g.restore(); return;
+  }
+  if (m.pane) { // cam parçası: ayaksız
     line(x - v.x * h + 3, y - v.y * h + 5, x + v.x * h + 3, y + v.y * h + 5, 'rgba(0,0,0,0.45)', 14);
     line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, m.matte ? '#b9c6d8' : m.pane ? '#7fc4e8' : '#e8edf5', 12);
     line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, m.matte ? 'rgba(255,255,255,0.9)' : '#ffffff', 3, m.matte ? [2, 6] : []);
@@ -288,7 +320,7 @@ function occupied(sc) {
 /** Karakterler tahtanın boş köşelerinde durur, nefes alır; ışık yerine varınca sevinir. */
 function cast(S, sc, now, happy, buttons) {
   const taken = [...occupied(sc), ...buttons];
-  const corners = [[0, 4.85], [7, 4.85], [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.15));
+  const corners = [...(sc.items.some((i) => i.kind === 'water') ? [] : [[0, 4.85], [7, 4.85]]), [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.15));
   const still = reduced.matches;
   const who = [['fig_lodos', 1.35], ['fig_reis', 1.35], [happy ? 'fig_leap' : 'fig_cat', 1.0]];
   who.forEach(([name, size], i) => {
@@ -318,22 +350,13 @@ function drawTarget(tile, lit) {
   if (nameOf[look]) label(t(nameOf[look]), x, y + c * 0.62, '#ffe4ad', 18);
 }
 const rrect = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } };
-const SURF = {
-  metal: ['#c9d2dc', 'smooth'], water: ['#2f6f9a', 'smooth'], marble: ['#d8d2c4', 'smooth'], lacquer: ['#8a3b24', 'smooth'], stoneP: ['#7d8590', 'smooth'], foilP: ['#d5dae2', 'smooth'],
-  brick: ['#9a4a32', 'rough'], paper: ['#e9e3d2', 'rough'], foilC: ['#c3c9d3', 'rough'], frost: ['#aebfd0', 'rough'], stoneR: ['#6f7580', 'rough'], cloth: ['#4b5a8c', 'rough'],
-};
-/** Yüzey örneği: pürüz kenardan görünür (dalgalı üst çizgi), düzgün yüzey düz ve parlaktır. */
-function surfaceAt(x, y, w, key) {
-  const [color, kind] = SURF[key] ?? SURF.metal, h = w * 0.34;
-  g.save();
-  g.fillStyle = 'rgba(0,0,0,0.4)'; rrect(x - w / 2 + 4, y - 2, w, h + 8, 8, 'rgba(0,0,0,0.4)');
-  g.fillStyle = color; g.beginPath(); g.moveTo(x - w / 2, y);
-  for (let i = 0; i <= 14; i++) g.lineTo(x - w / 2 + (w * i) / 14, y - (kind === 'rough' ? ((i * 37) % 11) - 2 : 0));
-  g.lineTo(x + w / 2, y + h); g.lineTo(x - w / 2, y + h); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 2; g.stroke();
-  if (kind === 'smooth') { line(x - w * 0.3, y + h * 0.2, x - w * 0.05, y + h * 0.8, 'rgba(255,255,255,0.55)', 4); line(x - w * 0.1, y + h * 0.2, x + w * 0.1, y + h * 0.7, 'rgba(255,255,255,0.3)', 3); }
-  else for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(x - w / 2 + 6 + ((i * 53) % (w - 12)), y + 4 + ((i * 29) % Math.max(4, h - 8)), 2, 0, 7); g.fill(); }
-  g.restore();
+/** Gerçek nesne resmi: tepsi, su kabı, tuğla, buruşuk kâğıt… çocuk yazıyı okumadan tanır. */
+const thingPic = (x, y, size, key) => put(`sf_${key}`, x, y, size);
+/** Uzun yüzey şeridi (folyo, su teknesi, pano): sol x, orta y, genişlik; at = resimdeki yüzey çizgisinin yeri (0-1). */
+function strip(name, x0, y, w, at = 0.5) {
+  const img = art[name]; if (!img?.naturalWidth) return;
+  const h = (w * img.naturalHeight) / img.naturalWidth;
+  g.drawImage(img, x0, y - h * at, w, h);
 }
 const dashArrow = (H, a, len, color) => arrow(H, a, len, color, 5, [3, 7]);
 function drawItem(it, S, sc, lit, now) {
@@ -342,8 +365,7 @@ function drawItem(it, S, sc, lit, now) {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     put(it.name, x, y, c * it.size);
     const name = { obj_watch: 'name.watch', obj_walker: 'name.walker', obj_shop: 'name.window' }[it.name];
-    if (name) label(`${t(name)}${it.tag ? ` ${it.tag}` : ''}`, x, y + c * it.size * 0.52, '#ffe4ad', 18);
-    if (it.mark) label(t(`mark.${it.mark}`), x, y - c * it.size * 0.55, '#9be889', 18);
+    if (name) label(`${t(name)}${it.tag ? ` ${it.tag}` : ''}${it.mark ? ` ✔ ${t(`mark.${it.mark}`)}` : ''}`, x, y + c * it.size * 0.55, it.mark ? '#9be889' : '#ffe4ad', 18);
   } else if (it.kind === 'rail') {
     line(sx(it.x), sy(it.y0), sx(it.x), sy(it.y1), 'rgba(233,189,104,0.6)', 10);
     for (let y = it.y0; y <= it.y1; y++) { g.fillStyle = '#e9bd68'; g.beginPath(); g.arc(sx(it.x), sy(y), 6, 0, 7); g.fill(); }
@@ -374,25 +396,25 @@ function drawItem(it, S, sc, lit, now) {
     g.fillStyle = '#ff5a4d'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke();
     label(t('ui.redEnd'), x + e.x * 62, y + e.y * 40, '#ffc2bc', 18);
   } else if (it.kind === 'foil') {
-    g.save(); g.strokeStyle = 'rgba(200,210,225,0.7)'; g.lineWidth = 6; g.beginPath();
-    for (let i = 0; i <= 36; i++) { const x = sx(it.x0 + ((it.x1 - it.x0) * i) / 36), y = sy(it.y) + 14 + ((i * 41) % 13) - 6; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-    g.stroke(); g.restore(); label(t('name.foil'), sx(it.x1), sy(it.y) + 34, '#ffe4ad', 18);
+    strip('st_foil', sx(it.x0), sy(it.y) + c * 0.2, sx(it.x1) - sx(it.x0));
+    label(t('name.foil'), sx(it.x1) - 50, sy(it.y) + c * 0.7, '#ffe4ad', 18);
   } else if (it.kind === 'spotmark') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     disc(Math.min(view.W - 26, Math.max(26, x)), Math.min(view.H - 26, Math.max(26, y)), 20, lit);
   } else if (it.kind === 'water') {
-    g.save();
-    rrect(sx(-0.4), sy(it.y) + 2, c * 5.4, c * 0.8, 14, 'rgba(40, 110, 160, 0.55)', 'rgba(170, 220, 255, 0.5)');
-    g.strokeStyle = '#cfeeff'; g.lineWidth = 4; g.beginPath();
+    // Resimdeki su çizgisi ışığın çarptığı satıra oturur.
+    strip(it.amp ? 'st_wave' : 'st_calm', sx(-0.45), sy(it.y), c * 5.5, 0.5);
+    g.save(); g.strokeStyle = 'rgba(225, 245, 255, 0.95)'; g.lineWidth = 3; g.beginPath();
     const t0 = reduced.matches ? 0 : now / 350;
-    for (let i = 0; i <= 80; i++) { const x = sx(-0.4) + (c * 5.4 * i) / 80, y = sy(it.y) + (it.amp ? Math.sin(i * 0.8 + t0) * 7 : 0); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-    g.stroke(); g.restore(); label(t(it.amp ? 'name.waves' : 'name.calm'), sx(0.2), sy(it.y) + c * 0.62, '#cfeeff', 18);
+    for (let i = 0; i <= 80; i++) { const x = sx(-0.3) + (c * 5.2 * i) / 80, y = sy(it.y) + (it.amp ? Math.sin(i * 0.8 + t0) * 7 : 0); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke(); g.restore(); label(t(it.amp ? 'name.waves' : 'name.calm'), sx(0.2), sy(it.y) + c * 0.68, '#cfeeff', 18);
   } else if (it.kind === 'strip') {
-    rrect(sx(-0.45), sy(it.y) - c * 0.3, c * 7.9, c * 0.55, 10, 'rgba(90, 70, 60, 0.75)', '#c99a4b');
+    g.drawImage(art.st_wall, sx(-0.45), sy(it.y) - c * 0.3, c * 7.9, c * 0.55);
     for (let i = 0; i <= 14; i++) line(sx(i / 2), sy(it.y) + c * 0.12, sx(i / 2), sy(it.y) + c * 0.22, 'rgba(255,230,190,0.6)', 2);
   } else if (it.kind === 'sluice') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
-    rrect(x - 30, y - 36, 60, 72, 8, '#6b4a2e', '#c99a4b'); rrect(x - 22, it.closed ? y - 4 : y - 30, 44, 30, 4, '#9fb8c8');
+    // Savak: ahşap kapak aşağı inince su durulur.
+    rrect(x - c * 0.42, y - c * 0.5, c * 0.84, c, 8, 'rgba(58, 36, 20, 0.9)', '#c99a4b'); thingPic(x, y + (it.closed ? c * 0.12 : -c * 0.22), c * 0.82, 'lacquer');
     label(t('name.sluice'), x, y - 50, '#ffe4ad', 18);
   } else if (it.kind === 'marker') {
     const x = sx(it.x), y = sy(it.y);
@@ -402,19 +424,18 @@ function drawItem(it, S, sc, lit, now) {
   } else if (it.kind === 'post') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     put('obj_sign', x, y - c * 0.15, c * 1.15);
-    if (it.surf === 1) surfaceAt(x, y - c * 0.1, c * 0.8, 'brick');
+    if (it.surf !== null) thingPic(x, y - c * 0.2, c * 0.8, it.surf === 1 ? 'brick' : 'metal');
     label(t('name.sign'), x, y - c * 0.85, '#ffe4ad', 18);
   } else if (it.kind === 'plate') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
-    surfaceAt(x, y - c * 0.1, c * 0.95, it.rough ? 'brick' : 'metal');
-    if (it.used) { g.strokeStyle = '#9be889'; g.lineWidth = 4; g.strokeRect(x - c * 0.55, y - c * 0.28, c * 1.1, c * 0.56); }
+    thingPic(x, y, c * 1.05, it.glass ? (it.rough ? 'frost' : 'foilP') : it.rough ? 'brick' : 'metal');
+    label(`${t(it.rough ? 'ctl.rough' : 'ctl.smooth')}${it.used ? ' ✔' : ''}`, x, y + c * 0.68, it.used ? '#9be889' : '#ffe4ad', 18);
   } else if (it.kind === 'badge') {
-    label(t('mark.duty'), sx(it.p[0]), sy(it.p[1]) + c * 0.85, '#ffc45c', 18);
+    label(t('mark.duty'), sx(it.p[0]), sy(it.p[1]) - c * 0.7, '#ffc45c', 18);
   } else if (it.kind === 'surface') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
-    surfaceAt(x, y - c * 0.12, c * 1.3, it.s);
-    label(t(`surf.${it.s}`), x, y + c * 0.45, it.sel ? '#9be889' : '#ffe4ad', 18);
-    if (it.basket) label(t(it.basket === 1 ? 'mark.smooth' : 'mark.rough'), x, y - c * 0.5, '#66e3d4', 18);
+    thingPic(x, y - c * 0.1, c * 1.3, it.s);
+    label(`${t(`surf.${it.s}`)}${it.basket ? ` ✔ ${t(it.basket === 1 ? 'mark.smooth' : 'mark.rough')}` : ''}`, x, y + c * 0.62, it.sel || it.basket ? '#9be889' : '#ffe4ad', 18);
   } else if (it.kind === 'basket') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     put('obj_basket', x, y, c * 1.15);
@@ -422,7 +443,7 @@ function drawItem(it, S, sc, lit, now) {
     if (it.inside.length) label(it.inside.map((s) => t(`surf.${s}`)).join(', '), x, y - c * 0.7, '#cfe9ff', 18);
   } else if (it.kind === 'candidate') {
     const H = { x: it.p[0], y: it.p[1] };
-    if (it.rough) surfaceAt(sx(H.x), sy(H.y), c * 0.9, 'brick'); else mirrorAt({ x: H.x, y: H.y, angle: it.a, ring: it.sel }, lit);
+    if (it.rough) strip('st_cork', sx(H.x) - c * 0.6, sy(H.y), c * 1.2); else mirrorAt({ x: H.x, y: H.y, angle: it.a, ring: it.sel }, lit);
     label(`${t(it.rough ? 'name.roughWall' : 'name.mirror')} ${it.n}`, sx(H.x), sy(H.y) + c * 0.5, it.sel ? '#9be889' : '#ffe4ad', 18);
   }
 }
@@ -447,9 +468,28 @@ function bounceAngles(sc) {
   });
 }
 function draw(now) {
+  queued2 = [];
+  paint(now);
+  if (anim.scene) { rings(); flushLabels(anim.scene); }
+}
+/** Seçili (okların çevirdiği) nesne altın, seçilmiş cevap yeşil halkayla belli olur. */
+function rings() {
+  const S = K.S, list = caseControls(S);
+  const ring = (p, color, r) => { g.save(); g.strokeStyle = color; g.lineWidth = 4; g.setLineDash([7, 7]); g.beginPath(); g.arc(sx(p[0]), sy(p[1]), view.c * r, 0, 7); g.stroke(); g.restore(); };
+  for (const q of list) if (q.thing && (q.type === 'pick' || q.type === 'toggle') && (q.on ?? (q.type === 'toggle' ? !!S.c[q.id] : S.c[q.id] === q.value))) ring(q.thing, '#9be889', 0.62);
+  const sel = selected(list);
+  if (sel) ring(sel.thing, '#ffd27a', 0.6);
+  if (S.stage === 'build') { const m = anim.scene.tiles.filter((x) => x.type === 'mirror')[selMirror]; if (m) ring([m.x, m.y], '#ffd27a', 0.6); }
+}
+const caseControls = (S) => (S.stage === 'case' && R.caseOf(S) ? R.caseOf(S).controls(R.variant(S), S.c) : []);
+const adjustable = (list) => list.filter((q) => q.thing && (q.type === 'turn' || q.type === 'slide'));
+let selId = null, selMirror = 0;
+/** Seçili denetim; yoksa ilki. */
+const selected = (list) => { const a = adjustable(list); return a.find((q) => q.id === selId) || a[0] || null; };
+const sameThing = (a, b) => Math.abs(a.thing[0] - b.thing[0]) < 0.05 && Math.abs(a.thing[1] - b.thing[1]) < 0.05;
+function paint(now) {
   const S = K.S; if (!anim.scene) return;
   const sc = anim.scene, r = R.round(S), k = r.k, v = R.variant(S), H = sc.hit, c = view.c, cs = R.caseOf(S);
-  placed.length = 0;
   let img = bgOf(S.level);
   if (img.complete && !img.naturalWidth) img = scenery[0];
   if ((!ground || groundLevel !== S.level) && img.complete && img.naturalWidth) { ground = makeGround(img); groundLevel = S.level; }
@@ -570,20 +610,18 @@ canvas.addEventListener('pointerdown', (e) => {
     const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
     const i = mirrors.findIndex((m) => Math.hypot(m.x - x, m.y - y) < 0.8);
     if (i < 0) return;
-    drag = { kind: 'mirror', i, x0: px, y0: py, moved: false };
+    drag = { kind: 'mirror', i, x0: px, y0: py, moved: false }; selMirror = i;
   } else if (S.stage === 'case') {
     const list = cs.controls(R.variant(S), S.c);
-    // Sıra: çevrilen ayna (dibinde), çizilen ışın (noktasından sürükle), kaydırılan nesne, dokunulan nesne.
+    // Sıra: tutulan nesne (çevir ya da kaydır), noktasından çizilen ışın, dokunulan seçenek.
     const near = (items, key) => items.map((q) => [dist(key(q), x, y), q]).sort((a, b) => a[0] - b[0])[0];
-    const turn = near(list.filter((q) => q.type === 'turn' && q.pivot), (q) => q.pivot);
+    const held = near(adjustable(list), (q) => q.thing);
     const rayQ = near(list.filter((q) => q.type === 'ray'), (q) => q.pivot);
-    const slide = near(list.filter((q) => q.drag), (q) => q.at);
-    const pick = near(list.filter((q) => q.type === 'pick' || q.type === 'toggle'), (q) => q.at);
-    // Aynı noktada hem çevrilen ayna hem çizilen yol varsa sürükleme yolu çizer; ayna kendi düğmeleriyle döner.
-    const shared = turn && rayQ && dist(turn[1].pivot, rayQ[1].pivot[0], rayQ[1].pivot[1]) < 0.1;
-    if (turn && !shared && turn[0] < 0.7) drag = { kind: 'c', q: turn[1], x0: px, y0: py, angle: null };
-    else if (rayQ && rayQ[0] < 2.6) drag = { kind: 'c', q: rayQ[1], angle: null };
-    else if (slide && slide[0] < 1.6) drag = { kind: 'c', q: slide[1], angle: null };
+    const pick = near(list.filter((q) => q.type === 'pick' || q.type === 'toggle'), (q) => q.thing || q.at);
+    // Aynı noktada hem çevrilen ayna hem çizilen yol varsa sürükleme yolu çizer; dokunuş aynayı seçer.
+    const shared = held && rayQ && dist(held[1].thing, rayQ[1].pivot[0], rayQ[1].pivot[1]) < 0.1;
+    if (held && !shared && held[0] < 1) drag = { kind: 'thing', group: adjustable(list).filter((q) => sameThing(q, held[1])), d0: held[0], x0: px, y0: py, moved: false };
+    else if (rayQ && rayQ[0] < 2.6) drag = { kind: 'c', q: rayQ[1], angle: null, x0: px, y0: py, pickAt: shared && held[0] < 0.6 ? held[1].id : null };
     else if (pick && pick[0] < 1.1) { K.api.step(pick[1].type === 'toggle' ? `c-${pick[1].id}-t` : `c-${pick[1].id}-${pick[1].value}`); return; }
     else return;
   } else return;
@@ -602,20 +640,26 @@ function move(e) {
     setMirror(drag.i, snap(O.angleOf(px - sx(m.x), py - sy(m.y)), R.MIRROR_STEP) % 180);
     return;
   }
+  if (drag.kind === 'thing') {
+    if (Math.hypot(px - drag.x0, py - drag.y0) < 14 && !drag.moved) return;
+    drag.moved = true;
+    const turn = drag.group.find((q) => q.type === 'turn'), slide = drag.group.find((q) => q.type === 'slide');
+    // Ortasından tutulan taşınır, ucundan tutulan döner.
+    const q = drag.q ||= slide && (!turn || drag.d0 < 0.32) ? slide : turn;
+    selId = q.id;
+    const now = caseControls(K.S).find((x) => x.id === q.id); if (!now) return;
+    if (now.drag) setControl(q.id, now.drag(unX(px), unY(py)));
+    else {
+      const x = sx(now.pivot[0]), y = sy(now.pivot[1]);
+      if (Math.hypot(px - x, py - y) >= view.c * 0.25) setControl(q.id, snap(O.angleOf(px - x, py - y), now.step) % now.mod);
+    }
+    return;
+  }
   if (drag.kind === 'c') {
-    const q = drag.q;
-    if (q.type === 'ray') {
-      const x = sx(q.pivot[0]), y = sy(q.pivot[1]);
-      if (Math.hypot(px - x, py - y) < view.c * 0.5) return;
-      const a = snap(O.angleOf(px - x, py - y), 5);
-      if (a !== drag.angle) { drag.angle = a; A.chalk(); }
-    } else if (q.type === 'turn' && !q.drag) {
-      const x = sx(q.pivot[0]), y = sy(q.pivot[1]);
-      if (Math.hypot(px - drag.x0, py - drag.y0) < 14 && !drag.moved) return;
-      drag.moved = true;
-      if (Math.hypot(px - x, py - y) < view.c * 0.25) return;
-      setControl(q.id, snap(O.angleOf(px - x, py - y), q.step) % q.mod);
-    } else setControl(q.id, q.drag(unX(px), unY(py)));
+    const q = drag.q, x = sx(q.pivot[0]), y = sy(q.pivot[1]);
+    if (Math.hypot(px - drag.x0, py - drag.y0) < 14 || Math.hypot(px - x, py - y) < view.c * 0.5) return;
+    const a = snap(O.angleOf(px - x, py - y), 5);
+    if (a !== drag.angle) { drag.angle = a; A.chalk(); }
     return;
   }
   // Kayan parmak hata sayılmaz: aynanın dibindeki kısa dokunuş çizgi çizmez.
@@ -627,10 +671,12 @@ canvas.addEventListener('pointermove', move);
 canvas.addEventListener('pointerup', () => {
   const d = drag; if (!d) return;
   drag = null;
-  if (d.kind === 'mirror') { if (!d.moved) K.api.step(`turn${d.i + 1}-l`); return; }
+  if (d.kind === 'mirror') { selMirror = d.i; if (!d.moved) scheduleRender(); return; }
+  if (d.kind === 'thing') { if (!d.moved) { selId = (d.group.find((q) => q.type === 'turn') || d.group[0]).id; A.chalk(); scheduleRender(); } return; }
   if (d.kind === 'c') {
-    if (d.q.type === 'ray') { if (d.angle === null) say2('fb.short', 'info'); else setControl(d.q.id, d.angle); }
-    else if (d.q.type === 'turn' && !d.q.drag && !d.moved) K.api.step(`c-${d.q.id}-l`);
+    if (d.angle !== null) setControl(d.q.id, d.angle);
+    else if (d.pickAt) { selId = d.pickAt; A.chalk(); scheduleRender(); }
+    else say2('fb.short', 'info');
     return;
   }
   if (d.angle === null) { say2('fb.short', 'info'); return; }
@@ -750,7 +796,7 @@ function renderPanel() {
   renderSpots(S, ids);
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : ['evidence', 'explained'].includes(S.stage) ? 'evidence' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : ['evidence', 'explained'].includes(S.stage) ? 'evidence' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
@@ -784,20 +830,26 @@ function checklist(S) {
 let placedSpots = [];
 /** Karakterler için: düğmelerin tahta üzerindeki yerleri. */
 const buttonSpots = () => placedSpots;
-/** Her düğme ait olduğu yere en yakın boş noktaya oturur: nesneyi ve başka düğmeyi örtmez. */
+/** Seçenek düğmeleri (Sil/Doğru) ait olduğu yere en yakın boş noktaya oturur; nesne düğmeleri tam nesnenin üstündedir. */
 function place() {
   const sc = anim.scene;
   const blocks = occupied(sc).map((o) => { const x = sx(o.x), y = sy(o.y), h = o.r * view.c * 0.85; return { l: x - h, r: x + h, t: y - h, b: y + h, w: 1 }; });
-  // Yol çizilen noktanın çevresi boş kalsın: parmak sürüklemeye oradan başlar.
   const cs = R.caseOf(K.S);
   if (cs && K.S.stage === 'case') for (const q of cs.controls(R.variant(K.S), K.S.c)) if (q.type === 'ray') { const x = sx(q.pivot[0]), y = sy(q.pivot[1]), h = view.c * 0.8; blocks.push({ l: x - h, r: x + h, t: y - h, b: y + h, w: 2 }); }
   placedSpots = [];
   const cover = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   for (const el of $('spots').children) {
-    const w = el.offsetWidth, h = el.offsetHeight, x0 = sx(Number(el.dataset.x)), y0 = sy(Number(el.dataset.y));
+    const x0 = sx(Number(el.dataset.x)), y0 = sy(Number(el.dataset.y));
+    if (el.classList.contains('hit')) {
+      const size = Math.max(56, Number(el.dataset.size) * view.c);
+      el.style.width = el.style.height = `${size}px`;
+      el.style.left = `${Math.min(view.W - size, Math.max(0, x0 - size / 2))}px`; el.style.top = `${Math.min(view.H - size, Math.max(0, y0 - size / 2))}px`;
+      continue;
+    }
+    const w = el.offsetWidth, h = el.offsetHeight;
     let best = null;
     const tryAt = (x, y, cost) => {
-      x = Math.min(view.W - w / 2 - 4, Math.max(w / 2 + 4, x)); y = Math.min(view.H - h / 2 - 6, Math.max(h / 2 + 4, y));
+      x = Math.min(view.W - w / 2 - 4, Math.max(w / 2 + 4, x)); y = Math.min(view.BH - h / 2 - 6, Math.max(h / 2 + 4, y));
       const box = { l: x - w / 2 - 3, r: x + w / 2 + 3, t: y - h / 2 - 3, b: y + h / 2 + 3 };
       const score = blocks.reduce((n, b) => n + cover(box, b) * b.w, 0) * 10 + cost;
       if (!best || score < best.score) best = { score, x, y, box };
@@ -813,12 +865,17 @@ function place() {
 }
 function spot(el, x, y) { el.dataset.x = x; el.dataset.y = y; $('spots').append(el); return el; }
 const group = () => { const bar = document.createElement('div'); bar.className = 'handles'; return bar; };
+/** Çevirme ve kaydırma düğmeleri tahtanın altındaki tek yerdedir; yalnız seçili nesneninkiler görünür. */
 function renderSpots(S, ids) {
   $('spots').replaceChildren(); placedSpots = [];
+  const dock = $('dock'); dock.replaceChildren();
   const sc = anim.scene, k = R.round(S).k;
+  const tag = (bar, text) => { const e = document.createElement('small'); e.textContent = text; bar.append(e); return e; };
+  const tip = (key) => { const p = document.createElement('p'); p.textContent = t(key); dock.append(p); };
   const arrows = (bar, a, b, what, icons = ['↺', '↻'], dirs = ['ui.ccw', 'ui.cw'], cls = 'btn round') => {
     [a, b].forEach((id, i) => button(id, cls, icons[i], bar).setAttribute('aria-label', t('ui.turnLabel', { what, dir: t(dirs[i]) })));
   };
+  const barFor = (what) => { const bar = group(); tag(bar, what); dock.append(bar); return bar; };
   const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
   const lamp = sc.lamps[0];
   if (lamp && (S.stage === 'ex-dark' || S.stage === 'aim' || S.stage === 'build')) {
@@ -832,39 +889,52 @@ function renderSpots(S, ids) {
     spot(b, lamp.x, lamp.y);
   }
   if (S.stage === 'ex-lit') {
-    const bar = group(); bar.className = 'handles stack';
-    spot(bar, mirrors[0].x + 2.15, mirrors[0].y);
+    const bar = barFor(t('ui.mirrorOne'));
     arrows(bar, 'turn1-l', 'turn1-r', t('ui.mirrorOne'));
     for (const [id, key] of [['record', 'ui.record'], ['next', 'ui.startCase']]) {
       if (ids.has(id)) button(id, 'btn go small', t(key), bar).dataset.gaPrompt = id;
     }
   } else if (S.stage === 'case') {
-    for (const q of R.caseOf(S).controls(R.variant(S), S.c)) {
-      const bar = group();
-      const what = /^surface\d/.test(q.label) ? t('ctl.surface', { n: q.label.slice(-1) }) : t(`ctl.${q.label}`, { n: q.n1 ?? '' });
-      spot(bar, q.at[0], q.at[1]);
-      if (q.type === 'pick') {
-        button(`c-${q.id}-${q.value}`, 'btn chip', what, bar).setAttribute('aria-pressed', String(q.on ?? S.c[q.id] === q.value));
-      } else if (q.type === 'toggle' || q.type === 'record') {
-        const b = button(`c-${q.id}-t`, 'btn chip', what, bar);
-        if (q.type === 'toggle') b.setAttribute('aria-pressed', String(!!S.c[q.id]));
-      } else {
+    const list = R.caseOf(S).controls(R.variant(S), S.c);
+    const name = (q) => (/^surface\d/.test(q.label) ? t('ctl.surface', { n: q.label.slice(-1) }) : t(`ctl.${q.label}`, { n: q.n1 ?? '' }));
+    for (const q of list) {
+      if ((q.type === 'pick' || q.type === 'toggle') && q.thing) {
+        // Nesnenin kendisine dokunulur: adı tahtada bir kez yazar.
+        const id = q.type === 'toggle' ? `c-${q.id}-t` : `c-${q.id}-${q.value}`;
+        const on = q.type === 'toggle' ? !!S.c[q.id] : S.c[q.id] === q.value;
+        const b = button(id, on && q.type === 'pick' ? 'hit on' : 'hit', '', $('spots'));
+        b.setAttribute('aria-label', name(q)); b.setAttribute('aria-pressed', String(on)); b.dataset.size = 1.05;
+        spot(b, q.thing[0], q.thing[1]);
+      } else if (q.type === 'pick') {
+        const bar = spot(group(), q.at[0], q.at[1]);
+        button(`c-${q.id}-${q.value}`, 'btn chip', name(q), bar).setAttribute('aria-pressed', String(q.on));
+      } else if (q.type === 'record') button(`c-${q.id}-t`, 'btn go small', name(q), dock);
+    }
+    const sel = selected(list);
+    if (sel) {
+      selId = sel.id;
+      for (const q of adjustable(list).filter((x) => sameThing(x, sel))) {
+        const what = name(q), bar = barFor(what);
         const plus = `c-${q.id}-l`, minus = `c-${q.id}-r`, order = q.flip ? [minus, plus] : [plus, minus];
         const dirs = !q.icons ? ['ui.ccw', 'ui.cw'] : q.flip ? ['ui.minus', 'ui.plus'] : ['ui.plus', 'ui.minus'];
-        arrows(bar, order[0], order[1], what, q.icons || ['↺', '↻'], dirs, q.icon === 'lamp' ? 'btn round lampturn' : 'btn round');
-        const tag = document.createElement('small'); tag.textContent = what; bar.append(tag);
+        arrows(bar, order[0], order[1], what, q.icons || ['↺', '↻'], dirs);
       }
-    }
+      if (new Set(adjustable(list).map((q) => q.thing.join())).size > 1) tip('ui.dockOther');
+    } else if (list.some((q) => q.type === 'ray')) tip('ui.dockDraw');
+    else if (list.some((q) => q.type === 'pick' && !q.thing)) tip('ui.dockDecide');
+    else if (list.length) tip('ui.dockTap');
   } else if (S.stage === 'aim') {
-    const w = R.answer(S);
-    // Kollar aynanın arkasında: ışığın gitmediği yanda.
-    const bar = spot(group(), sc.hit.x + O.vec(w.normal + 180).x * 1.1, sc.hit.y + O.vec(w.normal + 180).y * 1.1);
+    const bar = barFor(t(`ui.tool.${S.tool}`));
     if (k === 'normal') for (const kind of ['normal', 'ray']) button(`tool-${kind}`, 'btn chip', t(`ui.tool.${kind}`), bar).setAttribute('aria-pressed', String(S.tool === kind));
     arrows(bar, `${S.tool}-l`, `${S.tool}-r`, t(`ui.tool.${S.tool}`));
+    tip('ui.dockDraw');
   } else if (S.stage === 'build') {
-    mirrors.forEach((m, i) => arrows(spot(group(), m.x, m.y + (m.y > R.ROWS - 2 ? -1 : 1) * 1.05), `turn${i + 1}-l`, `turn${i + 1}-r`, mirrors.length > 1 ? `${i + 1}. ${t('ui.mirror')}` : t('ui.mirrorOne')));
+    if (selMirror >= mirrors.length) selMirror = 0;
+    const what = mirrors.length > 1 ? `${selMirror + 1}. ${t('ui.mirror')}` : t('ui.mirrorOne');
+    arrows(barFor(what), `turn${selMirror + 1}-l`, `turn${selMirror + 1}-r`, what);
+    if (mirrors.length > 1) tip('ui.dockOther');
   } else if (S.stage === 'evidence') {
-    const bar = spot(group(), sc.hit.x, sc.hit.y > R.ROWS - 2.2 ? sc.hit.y - 1.15 : sc.hit.y + 1.15);
+    const bar = barFor(t('ui.tool.normal'));
     arrows(bar, 'normal-l', 'normal-r', t('ui.tool.normal'));
     if (ids.has('check')) button('check', 'btn go small', t('ui.check'), bar).dataset.gaPrompt = 'check';
   }
@@ -893,6 +963,9 @@ bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: 
 let lastAction = null;
 function onStep(action) {
   const S = K.S, id = action.id; lastAction = id; note = null;
+  // Eylem hangi nesneyi değiştirdiyse düğmeler onda kalır.
+  if (/^c-.+-[lr]$/.test(id)) selId = id.split('-')[1];
+  if (/^turn\d/.test(id)) selMirror = Number(id[4]) - 1;
   if (id === 'listen') {
     try { speechSynthesis.cancel(); if (!muted) { const u = new SpeechSynthesisUtterance(`${$('say').textContent} ${$('feedback').textContent}`); u.lang = 'tr-TR'; speechSynthesis.speak(u); } } catch { /* ses yoksa metin yeter */ }
     return;
@@ -928,6 +1001,8 @@ window.__GA__ = K.api;
 // Kare süreleri (ERA_GAME_GRAPHICS.md): son 600 kare.
 const frames = [];
 window.__ID__ = {
+  /** Test yardımcısı: son karedeki etiket ve nesne kutuları, denetimin nesnesi. */
+  finish: () => { anim.start = -1e9; }, boxes: () => boxes, thingOf: (id) => caseControls(K.S).find((q) => q.id === id)?.thing ?? null, render: () => { anim.key = ''; anim.level = -1; render(); },
   resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames),
   /** Test yardımcısı: bir tahta noktasının sayfa koordinatı. */
   point: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },

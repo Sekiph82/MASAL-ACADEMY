@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "surfaces.png",
+   "prompt": "One image 1536x1152: an exact grid of 4 equal columns and 3 rows of twelve separate single objects, each seen from a high three-quarter top view, each instantly recognisable by a child without any words, every material texture strongly exaggerated: (1) a shiny polished silver serving tray that clearly reflects like a mirror; (2) a round wooden bowl full of perfectly still glassy water with one clean reflection of a lamp; (3) a polished white marble slab with grey veins and a glossy highlight; (4) a glossy lacquered red-brown wooden board with a sharp shine; (5) a polished dark granite slab, mirror smooth with a bright reflection streak; (6) a sheet of aluminium foil stretched perfectly flat and smooth on a wooden frame, one clean shine; (7) one big rough red clay brick with deep pits and grain; (8) a sheet of paper that was crumpled into a ball and half opened, many sharp creases; (9) a badly crumpled piece of silver aluminium foil, hundreds of tiny facets; (10) a frosted glass pane in a wooden frame, milky and grainy, nothing visible through it; (11) a raw unpolished grey rock, very bumpy and matte; (12) a folded piece of thick woven blue wool cloth with visible weave and folds. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient and no texture; never use magenta, pink or purple inside objects. No cast shadows onto the background. Each object fully inside its own cell with a wide clear magenta margin. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes with strong relief and cast shadows, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

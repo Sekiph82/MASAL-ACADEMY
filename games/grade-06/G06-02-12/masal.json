@@ -13,7 +13,8 @@
   ],
   "rulesDeps": [
     "optics.js",
-    "cases.js"
+    "cases.js",
+    "layouts.js"
   ],
   "levels": [
     {

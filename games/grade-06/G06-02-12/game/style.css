@@ -66,7 +66,14 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .handles small { align-self: center; font-size: 17px; padding: 2px 8px; border-radius: 8px; background: rgba(12, 18, 48, 0.85); white-space: nowrap; }
 
 /* Dünyadaki düğmeler */
-#spots { position: absolute; inset: 0; pointer-events: none; }
+#spots { position: absolute; inset: 0 0 68px 0; pointer-events: none; }
+/* Çevirme ve kaydırma düğmelerinin tek yeri: tahtanın alt kenarı. */
+#dock { position: absolute; left: 0; right: 0; bottom: 0; height: 68px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 8px; background: rgba(9, 13, 36, 0.45); border-top: 2px solid var(--brass); }
+#dock p { padding: 4px 10px; border-radius: 8px; background: rgba(12, 18, 48, 0.85); margin: 0; font-size: 17px; color: #cfe9ff; }
+#dock small { font-size: 18px; }
+#spots .hit { border: 0; border-radius: 50%; background: transparent; cursor: pointer; padding: 0; }
+#spots .hit.on { pointer-events: none; }
+#spots .hit:focus-visible { outline: 3px solid #ffd27a; }
 #spots > * { position: absolute; pointer-events: auto; }
 #spots > .handles { pointer-events: none; }
 .handles { display: flex; gap: 8px; }

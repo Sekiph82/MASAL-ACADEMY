@@ -1,0 +1,2 @@
+"""Ortak görsel dil (imagegen istemleri)."""
+STYLE = ("Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes with strong relief and cast shadows, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.")

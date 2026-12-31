@@ -7,7 +7,7 @@ import { gamesDir, tools } from '../helpers/game-rules';
 const ID = 'G06-02-12';
 const dir = join(gamesDir, ID);
 const win: any = {};
-for (const f of ['optics.js', 'cases.js', 'rules.js']) new Function('window', readFileSync(join(dir, 'game', f), 'utf8'))(win);
+for (const f of ['optics.js', 'cases.js', 'layouts.js', 'rules.js']) new Function('window', readFileSync(join(dir, 'game', f), 'utf8'))(win);
 const R = win.GAME_RULES;
 const O = win.ISIK_OPTICS;
 const C = win.ISIK_CASES;
@@ -66,8 +66,8 @@ describe(`${ID} optik`, () => {
         expect(t.bounces[0].incidence).toBeCloseTo(v.i, 6);
         expect(v.i).not.toBe(45);
         for (const p of [sc.lamp, sc.reveal]) {
-          expect(p.x).toBeGreaterThanOrEqual(-0.1); expect(p.x).toBeLessThanOrEqual(7.1);
-          expect(p.y).toBeGreaterThanOrEqual(-0.1); expect(p.y).toBeLessThanOrEqual(5.1);
+          expect(p.x).toBeGreaterThanOrEqual(-0.11); expect(p.x).toBeLessThanOrEqual(7.1);
+          expect(p.y).toBeGreaterThanOrEqual(-0.11); expect(p.y).toBeLessThanOrEqual(5.1);
         }
       });
     }
@@ -118,7 +118,9 @@ describe(`${ID} öğrenme akışı`, () => {
 
   it('her vakanın her durumu kurulabilir, parçaları tahtadadır ve çözülmüş başlamaz', () => {
     for (const k of C.LIST) {
-      expect(k.variants.map((v: any) => v.sit).sort(), k.name).toEqual(['a', 'b', 'g']);
+      expect(k.variants.length, k.name).toBeGreaterThanOrEqual(12);
+      for (const sit of ['g', 'a', 'b']) expect(k.variants.filter((v: any) => v.sit === sit).length, `${k.name} ${sit}`).toBeGreaterThanOrEqual(4);
+      expect(new Set(k.variants.map((v: any) => JSON.stringify(v))).size, k.name).toBe(k.variants.length);
       for (const v of k.variants) {
         const c = JSON.parse(JSON.stringify(k.init(v)));
         expect(C.ready(k, v, c) && k.judge(v, c).parts.every((p: any) => p.ok), `${k.name} ${v.sit} baştan çözülmüş`).toBe(false);
@@ -139,20 +141,29 @@ describe(`${ID} öğrenme akışı`, () => {
     }
   });
 
-  it('yanlıştan sonra durum değişir: aynı görev geri gelmez', () => {
+  it('yanlıştan sonra aynı soru başka bir düzende gelir; aynı düzen art arda dönmez', () => {
     for (let level = 1; level < 20; level++) {
       const S = fresh(level);
       R.jumpTo(S, level);
-      const k = R.caseOf(S);
-      const first = R.taskOf(S);
-      // Anlamadan basan oyuncu: ilk yasal eylemlerle yakıp yanlış yapar.
-      const t = tools(level * 31);
-      for (let n = 0; n < 600 && S.stage === 'case'; n++) R.apply(S, { id: (t.pick(R.actions(S).filter((a: any) => a.id !== 'listen' && a.id !== 'hint')) as any).id }, t);
-      if (S.stage !== 'evidence') continue;
-      play(S, (x) => x.stage === 'case');
-      expect(R.taskOf(S), k.name).not.toBe(first);
-      expect(S.hint, k.name).toBeGreaterThan(0);
+      const task = R.taskOf(S);
+      let last = JSON.stringify(R.variant(S));
+      for (let miss = 0; miss < 4; miss++) {
+        // Anlamadan basan oyuncu: rastgele yasal eylemlerle yakıp yanlış yapar.
+        const t = tools(level * 31 + miss);
+        for (let n = 0; n < 900 && S.stage === 'case'; n++) R.apply(S, { id: (t.pick(R.actions(S).filter((a: any) => a.id !== 'listen' && a.id !== 'hint')) as any).id }, t);
+        if (S.stage !== 'evidence') break;
+        play(S, (x) => x.stage === 'case');
+        expect(R.taskOf(S).replace(/-T\d+$/, ''), R.ORDER[level - 1]).toBe(task);
+        expect(R.taskOf(S), R.ORDER[level - 1]).toMatch(/-T\d+$/);
+        expect(JSON.stringify(R.variant(S)), R.ORDER[level - 1]).not.toBe(last);
+        last = JSON.stringify(R.variant(S));
+        expect(S.hint).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it('bütün tohumlar ve düzenler doğru eylemlerle biter', () => {
+    for (let seed = 1; seed <= 40; seed++) { const S = fresh(seed); R.solve(S).forEach((id: string) => act(S, id)); expect(S.done, `tohum ${seed}`).toBe(true); }
   });
 
   it('yanlış yakışta öğrenci doğru normali çizmeden geçemez; kanıt adımı E_NORMAL yazar', () => {

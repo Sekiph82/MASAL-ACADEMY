@@ -9,6 +9,7 @@ SHEETS = {
     'places.png': (4, 2, ['firin_dark', 'saat_dark', 'tekne_dark', 'kediler_dark', 'firin_lit', 'saat_lit', 'tekne_lit', 'kediler_lit'], 256),
     'figures.png': (4, 1, ['fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap'], 384),
     'things.png': (4, 2, ['obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket'], 320),
+    'surfaces.png': (4, 3, ['sf_metal', 'sf_water', 'sf_marble', 'sf_lacquer', 'sf_stoneP', 'sf_foilP', 'sf_brick', 'sf_paper', 'sf_foilC', 'sf_frost', 'sf_stoneR', 'sf_cloth'], 256),
     'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
 }
 
@@ -48,3 +49,21 @@ for name in ['boathouse', 'tower', 'market', 'workshop', 'lane', 'bridge', 'cloc
         print(name, 'jpg')
     else:
         print('yok', name)
+
+# Uzun yüzeyler: 4 yatay şerit; en boy oranı korunur.
+if (DRAFT / 'strips.png').exists():
+    im = Image.open(DRAFT / 'strips.png')
+    for i, name in enumerate(['st_foil', 'st_calm', 'st_wave', 'st_cork']):
+        cell = key(im.crop((0, i * im.height // 4, im.width, (i + 1) * im.height // 4)))
+        cell = cell.crop(cell.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+        if name == 'st_cork':  # tam boy: iz 15'te lekelerin düştüğü duvar
+            cell.resize((1024, round(cell.height * 1024 / cell.width)), Image.LANCZOS).save(OUT / 'st_wall.png', optimize=True)
+        if name == 'st_cork':  # kısa pano: iki uç yan yana (çerçeve korunur)
+            end = int(cell.height * 1.2)
+            board = Image.new('RGBA', (2 * end, cell.height), (0, 0, 0, 0))
+            board.paste(cell.crop((0, 0, end, cell.height)), (0, 0))
+            board.paste(cell.crop((cell.width - end, 0, cell.width, cell.height)), (end, 0))
+            cell = board
+        w = min(1024, cell.width)
+        cell.resize((w, round(cell.height * w / cell.width)), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
+        print(name, cell.size)

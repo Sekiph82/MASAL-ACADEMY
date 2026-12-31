@@ -44,6 +44,9 @@
     ],
   };
 
+  // Kurala göre üretilmiş ve denetlenmiş ek düzenler (design/make-layouts.cjs → layouts.js).
+  for (const k of Object.keys(VARIANTS)) VARIANTS[k].push(...((window.ISIK_LAYOUTS || {})[k] || []));
+
   // ============================================================ MOTOR
   function shuffle(t, arr) {
     const a = arr.slice();
@@ -56,10 +59,17 @@
   const variant = (S) => {
     const k = round(S).k;
     if (k === 'ornek') return null;
-    return C.CASES[k] ? C.CASES[k].variants[S.cv] : VARIANTS[k][S.order[k][S.vi % VARIANTS[k].length]];
+    return C.CASES[k] ? C.CASES[k].variants[S.cv] : VARIANTS[k][S.order[k][S.vi % S.order[k].length]];
   };
-  /** Görev kimliği: değişen durum ayrı görevdir (IZ-SIL, IZ-SIL-A, IZ-SIL-B). */
-  const taskOf = (S) => (caseOf(S) && variant(S).sit !== 'g' ? `${round(S).task}-${variant(S).sit.toUpperCase()}` : round(S).task);
+  /**
+   * Görev kimliği: değişen durum ayrı görevdir (IZ-SIL, IZ-SIL-A, IZ-SIL-B). Yanlıştan ya da yardımlı çözümden sonraki
+   * tekrar ölçüm yeni bir düzende sorulan yeni bir sorudur: düzen numarası eklenir (IZ-SIL-A-T7).
+   */
+  const taskOf = (S) => {
+    if (!caseOf(S)) return round(S).task;
+    const sit = variant(S).sit, base = sit === 'g' ? round(S).task : `${round(S).task}-${sit.toUpperCase()}`;
+    return S.slips[S.level] ? `${base}-T${S.cv}` : base;
+  };
   const emit = (S, type, payload) => S.events.push({ type, payload });
   /** Çizim turlarında doğru cevap: hit noktasında normal, i, verilen ışın yönü (in) ve çizilecek yön (out). */
   const answer = (S) => (AIM.includes(round(S).k) ? variant(S) : null);
@@ -148,10 +158,10 @@
     const r = round(S), k = r.k, cs = C.CASES[k];
     S.hint = (r.help || 0) + (extra ? 1 : 0);
     if (cs) {
-      // Yardımlı tur 'g' durumuyla açılır. Yardımsız tur ve yeniden denemeler değişen durumları sırayla kullanır.
-      const pool = cs.variants.map((v, i) => i).filter((i) => cs.variants[i].sit !== 'g');
-      const n = S.order.base + (S.slips[S.level] || 0);
-      S.cv = r.help && !S.slips[S.level] ? cs.variants.findIndex((v) => v.sit === 'g') : pool[(n + (r.help ? 0 : 1)) % pool.length];
+      // Turun sorusu sabittir (yardımlı 'g', yardımsız 'a' ya da 'b'); yanlıştan sonra aynı soru başka bir düzende gelir.
+      const sit = r.help ? 'g' : ['a', 'b'][S.order.base];
+      const pool = cs.variants.map((v, i) => i).filter((i) => cs.variants[i].sit === sit);
+      S.cv = pool[((S.order.lay || 0) + (S.slips[S.level] || 0)) % pool.length];
       S.c = JSON.parse(JSON.stringify(cs.init(cs.variants[S.cv])));
       S.stage = 'case';
     } else {
@@ -256,6 +266,7 @@
       const order = {};
       for (const k of Object.keys(VARIANTS)) order[k] = shuffle(t, VARIANTS[k].map((_, i) => i));
       order.base = Math.floor(t.rand() * 2);
+      order.lay = Math.floor(t.rand() * 60);
       const S = {
         v: 3, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
         errors: {}, events: [], done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},

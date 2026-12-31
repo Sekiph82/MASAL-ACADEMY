@@ -1,6 +1,6 @@
 # Beceri tablosu
 
-Görev kimliği sabittir; yardımsız turdaki değişmiş durum ayrı kimlik taşır (-A, -B). Yalnız sayısı değişen düzen yoktur.
+Görev kimliği sabittir; yardımsız turdaki değişmiş durum ayrı kimlik taşır (-A, -B). Her sorunun (yardımlı, -A, -B) kurala göre üretilip denetlenmiş en az dört düzeni vardır (iz başına en az 12; `design/make-layouts.cjs`). Düzenler ayrı görev sayılmaz; yalnız yanlış ya da yardımlı çözümden sonraki tekrar ölçüm, kayıtta ayrılsın diye `-T<düzen>` ekiyle yazılır (41 sayısına girmez); yanlıştan sonra aynı soru sıradaki düzende gelir, aynı düzen art arda dönmez.
 
 | İz | Görev kimliği (yardımlı; değişen durum -A/-B) | Aile | Çıktı | Ölçtüğü tek beceri | Kritik adım | Hata kodları |
 |---|---|---|---|---|---|---|
@@ -25,5 +25,5 @@ Görev kimliği sabittir; yardımsız turdaki değişmiş durum ayrı kimlik ta�
 | 19 | IZ-DOSYA | L19:kural adımları, kanit | G6-FEN-17, G6-FEN-18 | olaydan yüzeyi ve ışın yolunu çıkarma | yakmadan önceki karar | E_ANGLE, E_NORMAL, E_SCATTER, E_WHICH |
 | 20 | IZ-LAB | L20:kural adımları, kanit | G6-FEN-18 | kendi bulmacasını kurup çözme | yakmadan önceki karar | E_MIRROR, E_NORMAL, E_PATH |
 
-Her izde yanlış yakıştan sonra çocuk normali kendisi çizer (stepId `kanit`); sonra aynı iz başka bir durumla ve yardımla yinelenir. Cümle seçtirme kalmadı (E_REASON kaldırıldı).
+Her izde yanlış yakıştan sonra çocuk normali kendisi çizer (stepId `kanit`); sonra aynı soru başka bir düzenle ve yardımla yinelenir. Cümle seçtirme kalmadı (E_REASON kaldırıldı).
 Farklı görev: 3 + 19×2 = 41 kimlik; oynanışta 22 farklı iş türü. Seviye (20 izlik plan birimi) sayısı 20. 180 hedefinin kalan 160’ı KALAN_LEVELLER.md içinde yazılı, yapılmadı.
