@@ -217,6 +217,7 @@ void main(){
 // Every leaf has a distance of its own at which it comes and goes. When they all did so at the same distance, walking pushed a ripple through the floor.
 const LITTER_VS = /* glsl */`
 uniform vec3 uEye; uniform float uPatch; uniform vec4 uRange; uniform sampler2D uBase;
+uniform vec3 uTidy; // MASAL: aranacak eşyaların olduğu yerde yapraklar küçük ve yassı (xy: merkez, z: yarıçap)
 attribute vec4 aA, aB; varying vec3 vP, vN; varying vec2 vUv; varying float vTint, vAo;
 ${GROUND}
 void main(){
@@ -225,11 +226,12 @@ void main(){
   float own = fract(aA.w*91.7), out1 = mix(uRange.z, uRange.w, own), in1 = mix(uRange.x, uRange.y, fract(own*7.3));
   float s = aB.y*(1. - smoothstep(out1*.93, out1, d)); if (uRange.y > 0.) s *= smoothstep(in1, in1*1.07, d);
   float trunk = length(p); s *= step(.36, trunk);
+  float tidy = uTidy.z > 0. ? 1. - smoothstep(uTidy.z*.7, uTidy.z, distance(p, uTidy.xy)) : 0.; s *= 1. - .55*tidy;
   float ca = cos(aA.z), sa = sin(aA.z), tilt = aB.x; vec3 X = normalize(cross(vec3(-sa, ca, 0.), G)), Y = cross(G, X);
   vec3 a = X*cos(tilt) + G*sin(tilt), n = -X*sin(tilt) + G*cos(tilt), b = Y; float ro = (aA.w - .5)*.9; vec3 b2 = b*cos(ro) + n*sin(ro); n = cross(a, b2); b = b2;
   float x = position.x, y = position.y, X0 = mix(-.14, 1.04, x), Yy = y*.36, h = aA.w, h2 = fract(h*57.3), fold = (h2 - .35)*1.1, curl = (fract(h*131.7) - .4)*.9;
   float bend = (X0 - .45); vec3 q = a*(X0 - .45) + b*Yy + n*(fold*abs(Yy) + curl*bend*bend + .10*sin(x*9. + h*20.)*y*.5);
-  vP = vec3(p, z + aB.w) + q*s; vN = normalize(n - b*sign(y)*fold*.7 - a*curl*bend*2.);
+  vP = vec3(p, z + aB.w*(1. - .8*tidy)) + q*s*vec3(1., 1., 1. - .7*tidy); vN = normalize(n - b*sign(y)*fold*.7 - a*curl*bend*2.);
   float cell = aB.z; vUv = vec2((mod(cell, 4.) + clamp(x, .004, .996))/4., (floor(cell/4.) + clamp(y*.5+.5, .004, .996))/2.);
   vTint = fract(h*7.7); float base = texture2D(uBase, (p - vec2(3., 0.))/64. + .5).r; vAo = mix(.45, 1., base)*(.55 + .45*smoothstep(.0, .02, vP.z - z));
   gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.);

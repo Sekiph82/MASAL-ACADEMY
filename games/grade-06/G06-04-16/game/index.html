@@ -9,22 +9,27 @@
 </head>
 <body>
 <canvas id="view" tabindex="-1" aria-label="Sincabın, kuşun ya da insanın gözünden orman"></canvas>
-<div id="loading"><h1>Orman Kâşifi</h1><p id="loadnote" role="status">Orman hazırlanıyor</p><div class="track"><i id="bar"></i></div></div>
+<div id="loading"><img class="cover" src="assets/cover.webp" alt="Oyundaki güneşli orman"><img class="era" src="assets/era/logo-era.webp" alt="ERA Academy"><div class="plate"><h1>Orman Kâşifi</h1><p id="loadnote" role="status">Orman hazırlanıyor</p><div class="track"><i id="bar"></i></div></div></div>
 <div id="left">
 <section id="card">
   <p id="meta"><span id="level"></span><span id="who"></span></p>
   <p id="goal" data-ga-goal></p>
+  <p id="clue-kind" hidden></p>
   <p id="clue" lang="en" hidden></p>
+  <ol id="plan" hidden></ol>
+  <p id="now" hidden></p>
+  <p id="steps" hidden></p>
   <p id="help-text" hidden></p>
 </section>
 <div id="tools"></div>
 </div>
 <button id="mute" type="button" aria-pressed="false"></button>
 <button id="map-btn" type="button" hidden></button>
-<div id="map" hidden><div class="sheet"><canvas aria-label="Orman haritası"></canvas><h2></h2><div class="names"></div><p class="name-card" hidden><b lang="en"></b><button type="button"></button></p></div></div>
+<div id="map" hidden><div class="sheet"><canvas aria-label="Orman haritası"></canvas><h2></h2><div class="names"></div><div class="map-clue" hidden><p lang="en"></p><button type="button"></button></div><p class="name-card" hidden><b lang="en"></b><button type="button"></button></p></div></div>
 <div id="guide" aria-hidden="true"><i></i><div id="mark"><b></b><span id="far"></span></div></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="do"></div>
+<div id="fell" hidden role="alertdialog"><div><h2></h2><p></p><button type="button" class="go"></button></div></div>
 <div id="panel" hidden aria-live="polite"></div>
 <button id="leap" type="button" hidden></button>
 <div id="stick" aria-hidden="true"><i id="knob"></i></div>

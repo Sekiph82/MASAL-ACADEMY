@@ -2,9 +2,9 @@
  "viewport": "1280x560",
  "steps": [
   "ready",
-  "take-torch",
+  "take-compass",
   "again",
-  "take-torch",
+  "take-compass",
   "again",
   "take-compass",
   "next",
@@ -18,39 +18,39 @@
  "frames": {
   "L1": {
    "count": 600,
-   "meanMs": 16.69366666666667,
-   "p95Ms": 16.799999999999272,
-   "worstMs": 33.30000000000291,
-   "over60Budget": 369,
+   "meanMs": 21.776833333333332,
+   "p95Ms": 50,
+   "worstMs": 133.39999999999782,
+   "over60Budget": 408,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 394,
-   "tris": 3528148,
-   "calls": 145
+   "scale": 0.72,
+   "width": 648,
+   "height": 284,
+   "tris": 3681936,
+   "calls": 155
   },
   "L2": {
-   "count": 395,
-   "meanMs": 17.974177215189872,
-   "p95Ms": 33.29999999999927,
-   "worstMs": 149.89999999999782,
-   "over60Budget": 251,
+   "count": 313,
+   "meanMs": 22.31022364217253,
+   "p95Ms": 50,
+   "worstMs": 100.10000000000582,
+   "over60Budget": 217,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 394,
-   "tris": 3129278,
-   "calls": 150
+   "scale": 0.72,
+   "width": 648,
+   "height": 284,
+   "tris": 3271568,
+   "calls": 161
   }
  },
- "loadMs": 3663,
+ "loadMs": 6517,
  "info": {
   "profile": "hafif",
   "scale": 1,
   "width": 900,
   "height": 394,
-  "tris": 3233442,
-  "calls": 144
+  "tris": 3356760,
+  "calls": 155
  },
  "map": [
   {
@@ -62,35 +62,42 @@
      1161,
      14,
      105,
-     52
+     50
     ],
     [
      "map-btn",
      1180,
      78,
      86,
-     52
+     50
     ],
     [
      "nest",
-     393,
-     165,
+     371,
+     182,
      84,
-     54
+     56
     ],
     [
      "long branch",
-     671,
-     153,
+     686,
+     160,
      164,
-     54
+     56
     ],
     [
      "fallen log",
-     437,
-     305,
+     430,
+     297,
      137,
-     54
+     56
+    ],
+    [
+     "river",
+     762,
+     408,
+     92,
+     56
     ]
    ]
   },
@@ -103,35 +110,42 @@
      1161,
      14,
      105,
-     52
+     50
     ],
     [
      "map-btn",
      1180,
      78,
      86,
-     52
+     50
     ],
     [
      "nest",
-     393,
-     165,
+     371,
+     182,
      84,
-     54
+     56
     ],
     [
      "long branch",
-     671,
-     153,
+     686,
+     160,
      164,
-     54
+     56
     ],
     [
      "fallen log",
-     437,
-     305,
+     430,
+     297,
      137,
-     54
+     56
+    ],
+    [
+     "river",
+     762,
+     408,
+     92,
+     56
     ]
    ]
   }
@@ -147,11 +161,10 @@
  "spoken": [
   "Someone wants to go fishing in the river. Find the thing they need on the fallen log.",
   "long branch",
-  "torch",
+  "compass",
   "Someone wants to watch birds. Find the thing they need on the fallen log.",
-  "torch",
+  "compass",
   "Someone is lost and wants to find north. Find the thing they need on the fallen log.",
-  "binoculars",
   "compass",
   "It is getting dark. Find the thing that gives light on the fallen log.",
   "binoculars",

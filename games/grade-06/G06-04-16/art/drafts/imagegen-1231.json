@@ -1,0 +1,18 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-04-16/art/drafts/imagegen-1231",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "map-sprites.png",
+   "prompt": "Sprite sheet of forest map symbols seen from a high bird's-eye three-quarter view, exactly 8 items in a regular grid of 4 columns and 2 rows, landscape 1536x1024. Row 1: (1) a huge old oak tree with a dark hollow hole in its trunk and a small squirrel nest inside, (2) a full round oak tree, (3) a taller slimmer young tree, (4) a group of green ferns and bushes. Row 2: (5) one long fallen log lying horizontally with moss, (6) one long straight mossy tree branch lying horizontally with a few leaves, (7) a cluster of red and brown mushrooms with stones, (8) an ornate compass rose without any letters. Hand-painted watercolour and ink illustration in the style of an old explorer's field map, warm natural colours, crisp dark ink outlines, rich detail. Flat pure magenta (#FF00FF) background everywhere between the items, no shadows on the background, no magenta or pink inside any item. Items well separated with wide magenta gaps, none touching each other or the image edge. No text, no letters, no numbers, no logos, no watermark, no frame.",
+   "references": []
+  },
+  {
+   "name": "people-sheet.png",
+   "prompt": "Sprite sheet of exactly 3 friendly adult nature visitors standing, full body, front view, in a regular row of 3 columns, landscape 1536x1024, semi-realistic painted style with soft natural forest daylight. (1) a hiker with a big backpack, walking boots, holding an unfolded paper map, (2) an angler with a bucket hat holding a long fishing rod and a small bucket, (3) a nature photographer holding a camera up near the chest, with a vest. Clearly different clothes and silhouettes. Flat pure magenta (#FF00FF) background everywhere, no ground, no shadow on the background, no pink or magenta on the people. No text, no logos, no watermark, not resembling any real person.",
+   "references": []
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # 20 bölüm planı
 
-Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı bölümün yeni ipuçları) sayılmaz ve yalnız aynı bölüm içinde art arda gelir. Oynanabilir: **L01–L04**; L05–L20 plandır. MEB soruları sayıya dahil değil; izinli soru doğrulanmadı (BLOCKED).
+Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı bölümün yeni ipuçları) sayılmaz ve yalnız aynı bölüm içinde art arda gelir. Oynanabilir: **L01–L20** (2026-12-31). L21–L180 ayrıntısı: KALAN_LEVELLER.md. MEB soruları sayıya dahil değil; izinli soru doğrulanmadı (BLOCKED).
 
 | # | Göz | Çıktı | Çocuk ne yapar | Örnek | Doğru ölçüt | Yanlış nedeni (kod) | Tekrarda değişen | Görsel/ses |
 |---|---|---|---|---|---|---|---|---|
@@ -25,4 +25,5 @@ Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı böl
 |19|insan|152,155|Poster kurar: başlık, sorun, iki öneri, ormana asar|kendi seçimi|ölçüt: sorun–öneri uyumlu|uyumsuz öneri (E_MATCH)|tema|poster|
 |20|üçü|141,146,149,153|Bağımsız bitiriş: yeni anonsu dinle, bul, çöz, anlat (yardım yok)|yeni kamp|üç adım|adım koduna göre ilgili bölüme döner|yeni durum|tüm orman|
 
-Zayıf yan: 05–20 için içerik yazılmadı; sözcük listesi öğretmenle doğrulanmalı. 154–161 (konuşma/yazma üretimi) kısmen: makine konuşma puanlamaz.
+Uygulamada plandan farklar: L06 iki eşyayı sırayla değil istediği sırada alır (çanta çizimi yok, eşya kaybolur); L08 dört kamp yeri (yaprak, su, genç ağaç, taş); L04 dört alet ve dört kutu (el feneri ve metal kutusu eklendi); L12 dört levhadan birini eline alır, dört yerden birine diker; L13 ve L15 dört sorundan birini bulur, dört aletten birini alır, işi kendisi yapar (musluk/ateş/çöp/kesik ağaç) ve cümleyi kurar; L14 dört atıktan birini dört kutudan/saksıdan birine götürür; L16 dört levha (sessizlik, yol, yuva, besleme) ve her ipucunun tek doğru levhası vardır; L18 dört şeyden rahatsız edeni kendisi durdurur; L19 dört başlık ve altı öneriden poster diker; L17 bilgi tablosu yerine ipucu kartındaki not okunur; L19 posteri ormana dikili levhalardan kurar, yazma yoktur; L18 yazmak yerine parçalarla cümle kurar.
+Zayıf yan: sözcük listesi ve İngilizce cümleler öğretmenle doğrulanmalı. 154–161 (konuşma/yazma üretimi) kısmen: makine konuşma puanlamaz.

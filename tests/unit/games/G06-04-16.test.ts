@@ -33,7 +33,7 @@ describe(`${ID} kurallar`, () => {
     expect(new Set([1, 2, 3, 4, 5, 6].map((s) => JSON.stringify(fresh(s).order))).size).toBeGreaterThan(1);
   });
 
-  it('dört bölüm doğru oynanınca biter ve hepsi bağımsız sayılır', () => {
+  it('yirmi bölüm doğru oynanınca biter ve hepsi bağımsız sayılır', () => {
     for (const seed of [1, 2, 3, 7, 11]) {
       const S = fresh(seed);
       const ev = play(S, () => false);
@@ -145,9 +145,14 @@ describe(`${ID} kurallar`, () => {
 
 describe(`${ID} içerik ve paket`, () => {
   it('her görev çeşidinin İngilizce ipucu, Türkçe yardımı ve geri bildirimi var', () => {
-    for (const l of R.LEVELS) for (const v of l.variants) {
-      expect(tr[`clue.L${l.n}.${v}`], `clue.L${l.n}.${v}`).toMatch(/[.]$/);
-      expect(tr[`help.L${l.n}.${v}`], `help.L${l.n}.${v}`).toBeTruthy();
+    for (const l of R.LEVELS) {
+      for (const v of l.variants) {
+        for (const k of l.n === 20 ? [0, 1, 2].map((i) => `clue.L20.${v}.${i}`) : [`clue.L${l.n}.${v}`]) expect(tr[k], k).toMatch(/[.?]$/);
+        if (l.n <= 4) expect(tr[`help.L${l.n}.${v}`], `help.L${l.n}.${v}`).toBeTruthy();
+        else expect(tr[`fb.ok.L${l.n}.${v}`], `fb.ok.L${l.n}.${v}`).toBeTruthy();
+      }
+      for (const k of ['intro.title', 'intro']) expect(tr[`${k}.L${l.n}`], `${k}.L${l.n}`).toBeTruthy();
+      if (l.n > 4 && l.phase !== 'independent') expect(tr[`help.L${l.n}`], `help.L${l.n}`).toBeTruthy();
     }
     for (const c of [...R.CAMP, ...R.PROBLEMS]) expect(tr[`fb.ok.${c}`], c).toBeTruthy();
     expect(manifest.levels.map((l: any) => l.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
@@ -196,7 +201,7 @@ describe(`${ID} harita ve yol göstergesi`, () => {
 
   it('haritada sorun yerleri adlandırılmaz; adlar oyundaki İngilizce sözlerdir', () => {
     const names = places(log).map((p: any) => p.name);
-    expect(names).toEqual(['nest', 'long branch', 'fallen log']);
+    expect(names).toEqual(['nest', 'long branch', 'fallen log', 'river']);
     for (const n of names.slice(1)) expect(Object.entries(tr).some(([k, v]) => /^(clue|en)\./.test(k) && v.includes(n))).toBe(true);
     const map = readFileSync(join(dir, 'game', 'map.js'), 'utf8');
     expect(map).not.toMatch(/SITES|layout|target/);
@@ -244,5 +249,76 @@ describe(`${ID} harita ve yol göstergesi`, () => {
       expect(d(g.at, at)).toBeGreaterThan(1);
       expect(d(g.at, at)).toBeLessThan(g.r);
     }
+  });
+});
+
+describe(`${ID} L05–L20`, () => {
+  /** n. bölümün v. ipucunu kurar (kuralların kendi durumuyla). */
+  const at = (n: number, vi: number) => {
+    const S = fresh(1);
+    play(S, (x) => x.li === n - 1 && x.stage === 'intro');
+    S.vi = vi;
+    act(S, 'ready');
+    return S;
+  };
+
+  it('yirmi ayrı görev: başlık, hedef cümlesi ve iş dizisi birbirinden farklı', () => {
+    expect(R.LEVELS).toHaveLength(20);
+    expect(new Set(R.LEVELS.map((l: any) => tr[`intro.title.L${l.n}`])).size).toBe(20);
+    expect(new Set(R.LEVELS.slice(4).map((l: any) => tr[`goal.L${l.n}.${l.who}`])).size).toBe(16);
+    expect(new Set(R.LEVELS.map((l: any) => l.who))).toEqual(new Set(['squirrel', 'jay', 'human']));
+    expect(new Set(R.LEVELS.map((l: any) => l.mode))).toEqual(new Set(['day', 'fog', 'night']));
+  });
+
+  it('her ipucu çeşidi çözülür; her adımdaki her yanlış seçenek nedenini söyler ve doğru sayılmaz', () => {
+    for (const l of R.LEVELS.slice(4)) l.variants.forEach((_: string, vi: number) => {
+      const S = at(l.n, vi);
+      for (let guard = 0; guard < 40 && S.stage !== 'right'; guard++) {
+        const good = R.goodAction(S);
+        for (const a of R.actions(S).filter((x: any) => x.id.startsWith('take-') && !R.tags(S, x).includes('K1:apply'))) {
+          const copy = JSON.parse(JSON.stringify(S));
+          if (act(copy, a.id).find((e: any) => e.type === 'attempt').payload.correct) continue; // sırasız iki doğru
+          expect(copy.stage).toBe('wrong');
+          expect(tr[copy.last.key], copy.last.key).toBeTruthy();
+          expect(tr[`word.${copy.last.vars.pick}`], `word.${copy.last.vars.pick}`).toBeTruthy();
+          expect(l.errorCodes).toContain(copy.last.code);
+        }
+        const step = R.step(S);
+        if (step.opts) for (const o of step.opts) expect(tr[`word.${o}`], `word.${o}`).toBeTruthy();
+        act(S, good);
+      }
+      expect(S.stage).toBe('right');
+      expect(tr[S.last.key], S.last.key).toBeTruthy();
+    });
+  });
+
+  it('her levha ipucunun tek doğru levhası var; insan görevlerinde yerinden kaldırıp götürülen en az dört aday var', () => {
+    R.LEVELS[15].variants.forEach((v: string, vi: number) => {
+      const S = at(16, vi), step = R.step(S);
+      expect(step.opts).toHaveLength(4);
+      const right = step.opts.filter((o: string) => act(JSON.parse(JSON.stringify(S)), `take-${o}`).find((e: any) => e.type === 'attempt').payload.correct);
+      expect(right).toEqual([R.variant(S)]);
+      expect(tr[`clue.L16.${R.variant(S)}`], v).toBeTruthy();
+    });
+    for (const n of [12, 13, 14, 15, 18, 19]) R.LEVELS[n - 1].variants.forEach((_: string, vi: number) => {
+      const steps = R.steps(at(n, vi));
+      for (const s of steps.filter((x: any) => x.opts && !/^(use_|board_)/.test(x.opts[0]))) expect(s.opts.length).toBeGreaterThanOrEqual(4);
+      expect(steps.some((x: any) => x.put || /^use_/.test(x.opts?.[0] ?? ''))).toBe(true); // bir yere götürülür ya da iş yapılır
+    });
+  });
+
+  it('bağımsız bölümlerde Türkçe yardım yoktur; duyuru bölümünde «yazıyı göster» yardım sayılır', () => {
+    for (const n of [16, 17, 20]) expect(R.actions(at(n, 0)).map((a: any) => a.id)).not.toContain('help');
+    const S = at(11, 0);
+    expect(act(S, 'help').map((e: any) => e.type)).toContain('hint_used');
+    expect(S.hint).toBe(1);
+  });
+
+  it('kaynak oyunun gerilimi: yüksekten düşen sincap yuvadan başlar, kural durumu değişmez; bölümler arasında mola yok', () => {
+    const main = readFileSync(join(dir, 'game', 'main.js'), 'utf8');
+    expect(main).toMatch(/const DEADLY = 6/);
+    expect(main).toMatch(/e\.fall > DEADLY/);
+    expect(main.match(/startFree\b/g)!.length).toBe(2); // tanım + yalnız son ekrandaki düğme
+    expect(main).toContain('feeders(U, B, world)');
   });
 });

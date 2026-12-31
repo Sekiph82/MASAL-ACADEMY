@@ -16,6 +16,10 @@ const mean = (pts) => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1
 
 export const LABEL_S = { branch: 3.9, log: CAMP_S[3] };
 
+/** Dere: dünyadaki su şeridi ve haritadaki mavi çizgi aynı işlevden gelir. */
+export const RIVER = { x0: -9, x1: 14, width: 1.05 };
+export const riverY = (x) => -5.6 + .45 * Math.sin(x * .65);
+
 /** Haritada adı yazan yerler: yalnız oyunun ipuçlarında geçen sözler. Sorun yerleri adlandırılmaz (cevap olur). */
 export function places(m) {
   // adlar dal ile kütüğün kesiştiği yerden uzak uçlara bağlanır: hangisi hangisi belli olsun
@@ -24,6 +28,7 @@ export function places(m) {
     { id: 'nest', name: 'nest', at: [0, 0] },
     { id: 'branch', name: 'long branch', at: [branch[0], branch[1]] },
     { id: 'log', name: 'fallen log', at: [log[0], log[1]] },
+    { id: 'river', name: 'river', at: [6.4, riverY(6.4)] },
   ];
 }
 
@@ -59,3 +64,20 @@ export function glowArea(m, li, target, glow) {
   const [x, y] = SITES[target];
   return { at: [x + (x > 0 ? -1.4 : 1.4), y + (y > 0 ? -1 : 1)], r: 3.4 };
 }
+
+// ------------------------------------------------------------ L05–L20: nesnelerin dünyadaki yeri (cevaba bakmadan)
+/** Sincabın yerde aradığı noktalar. */
+// sincabın başlangıcının (1.15, -.1) önünde ve sağında, göz alçak olduğu için yakında
+export const SQUIRREL_SPOTS = [[2.55, .02], [2.5, -.55], [2.1, -.85], [3.2, -1.25], [3.4, -.3], [1.75, -1.05]];
+/** Edat görevi: dört yer anlamın kendisi, karışmaz. */
+export const PREP_SPOTS = { on: null, under: [3.5, 1.2], behind: [3.7, -1.8], between: [1.6, 1.6] };
+/** Kuşun uçtuğu geniş alanlar. */
+export const JAY_SPOTS = [[4.6, -1.4], [-1.6, -2.2], [1.8, -3.4], [-.9, 1.6]];
+export const NAMED_SITES = { ...SITES, river: [2.2, riverY(2.2)], oak: [.9, .1] };
+/** İnsanın çalıştığı açıklık: başlangıç ve baktığı yön; `ahead` ileri, `side` sağa sola. */
+export const ARENA = { from: [1.0, 1.9], to: [4.6, 3.9] };
+export function arenaPoint(ahead, side) {
+  const dx = ARENA.to[0] - ARENA.from[0], dy = ARENA.to[1] - ARENA.from[1], l = Math.hypot(dx, dy), h = [dx / l, dy / l];
+  return [ARENA.from[0] + h[0] * ahead - h[1] * side, ARENA.from[1] + h[1] * ahead + h[0] * side];
+}
+export const arenaRow = (i, n, ahead = 2.2, gap = 1.0) => arenaPoint(ahead + (i % 2) * .18, (i - (n - 1) / 2) * gap);

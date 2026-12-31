@@ -23,90 +23,47 @@
  "frames": {
   "L3": {
    "count": 600,
-   "meanMs": 19.943499999999997,
-   "p95Ms": 33.39999999999782,
-   "worstMs": 350,
-   "over60Budget": 411,
+   "meanMs": 19.860333333333333,
+   "p95Ms": 33.400000000001455,
+   "worstMs": 316.7000000000007,
+   "over60Budget": 393,
    "profile": "hafif",
    "scale": 1,
    "width": 900,
    "height": 563,
-   "tris": 2395886,
-   "calls": 129
+   "tris": 2540908,
+   "calls": 145
   },
   "L4": {
    "count": 600,
-   "meanMs": 17.499333333333333,
-   "p95Ms": 16.80000000000291,
-   "worstMs": 49.900000000001455,
-   "over60Budget": 386,
+   "meanMs": 20.527166666666673,
+   "p95Ms": 50,
+   "worstMs": 100,
+   "over60Budget": 405,
    "profile": "hafif",
    "scale": 1,
    "width": 900,
    "height": 563,
-   "tris": 2494342,
-   "calls": 128
+   "tris": 3151366,
+   "calls": 151
   }
  },
- "loadMs": 2920,
+ "loadMs": 5034,
  "info": {
   "profile": "hafif",
   "scale": 1,
   "width": 900,
   "height": 563,
-  "tris": 3081218,
-  "calls": 144
+  "tris": 3224974,
+  "calls": 155
  },
- "map": [
-  {
-   "name": "serbest-harita",
-   "glow": false,
-   "boxes": [
-    [
-     "mute",
-     1281,
-     14,
-     105,
-     52
-    ],
-    [
-     "map-btn",
-     1300,
-     78,
-     86,
-     52
-    ],
-    [
-     "nest",
-     338,
-     274,
-     84,
-     54
-    ],
-    [
-     "long branch",
-     795,
-     255,
-     164,
-     54
-    ],
-    [
-     "fallen log",
-     421,
-     492,
-     137,
-     54
-    ]
-   ]
-  }
- ],
  "end": {
-  "li": 3,
-  "stage": "done",
+  "li": 4,
+  "stage": "intro",
   "hint": 0,
-  "v": "stumps",
-  "target": "stumps",
-  "good": null
+  "v": "c",
+  "target": "flask",
+  "good": "ready"
  },
  "spoken": [
   "Someone wants to go fishing in the river. Find the thing they need on the fallen log.",

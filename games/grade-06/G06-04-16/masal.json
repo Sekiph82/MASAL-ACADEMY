@@ -10,11 +10,16 @@
  "outcomeIds": [
   "G6-ING-140",
   "G6-ING-141",
+  "G6-ING-142",
+  "G6-ING-143",
   "G6-ING-145",
   "G6-ING-146",
+  "G6-ING-147",
   "G6-ING-148",
   "G6-ING-149",
-  "G6-ING-153"
+  "G6-ING-152",
+  "G6-ING-153",
+  "G6-ING-155"
  ],
  "levels": [
   {
@@ -69,6 +74,204 @@
     "E_BIN",
     "E_SENTENCE"
    ]
+  },
+  {
+   "levelId": "G06-04-16-L05",
+   "title": "Önce, sonra, en son",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-141",
+    "G6-ING-146"
+   ],
+   "errorCodes": [
+    "E_ORDER"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L06",
+   "title": "Gece kampı hazırlığı",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-145",
+    "G6-ING-148"
+   ],
+   "errorCodes": [
+    "E_THING"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L07",
+   "title": "Nerede saklı?",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-146"
+   ],
+   "errorCodes": [
+    "E_PREP"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L08",
+   "title": "Güvenli kamp yeri",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-146",
+    "G6-ING-142"
+   ],
+   "errorCodes": [
+    "E_RULE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L09",
+   "title": "Kim ne yapıyor?",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-141",
+    "G6-ING-148"
+   ],
+   "errorCodes": [
+    "E_ACTIVITY"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L10",
+   "title": "Neden oldu?",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-146"
+   ],
+   "errorCodes": [
+    "E_CAUSE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L11",
+   "title": "Ranger duyurusu",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-141",
+    "G6-ING-140"
+   ],
+   "errorCodes": [
+    "E_DETAIL"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L12",
+   "title": "Uyarı levhaları",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-149"
+   ],
+   "errorCodes": [
+    "E_NEG",
+    "E_PLACE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L13",
+   "title": "Orman kuralları",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-149",
+    "G6-ING-152"
+   ],
+   "errorCodes": [
+    "E_MODAL",
+    "E_SENTENCE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L14",
+   "title": "Yeniden kullan, dönüştür",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-146",
+    "G6-ING-153"
+   ],
+   "errorCodes": [
+    "E_THING",
+    "E_3R"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L15",
+   "title": "Sorun ve çözüm",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-ING-149",
+    "G6-ING-153"
+   ],
+   "errorCodes": [
+    "E_PROBLEM",
+    "E_LINK"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L16",
+   "title": "Levhaları oku",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-ING-143",
+    "G6-ING-147"
+   ],
+   "errorCodes": [
+    "E_SIGN"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L17",
+   "title": "Notu doğrula",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-ING-143",
+    "G6-ING-146"
+   ],
+   "errorCodes": [
+    "E_DETAIL"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L18",
+   "title": "Gece sessizliği",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-ING-153",
+    "G6-ING-155"
+   ],
+   "errorCodes": [
+    "E_TRANSFER",
+    "E_SENTENCE"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L19",
+   "title": "Orman posteri",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-ING-152",
+    "G6-ING-155"
+   ],
+   "errorCodes": [
+    "E_MATCH"
+   ]
+  },
+  {
+   "levelId": "G06-04-16-L20",
+   "title": "Büyük orman günü",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-ING-141",
+    "G6-ING-146",
+    "G6-ING-149",
+    "G6-ING-153"
+   ],
+   "errorCodes": [
+    "E_THING",
+    "E_PROBLEM",
+    "E_SENTENCE"
+   ]
   }
  ],
  "errorToLevel": {
@@ -77,7 +280,20 @@
   "E_PROBLEM": "G06-04-16-L03",
   "E_SOLUTION": "G06-04-16-L04",
   "E_BIN": "G06-04-16-L04",
-  "E_SENTENCE": "G06-04-16-L04"
+  "E_SENTENCE": "G06-04-16-L04",
+  "E_ORDER": "G06-04-16-L05",
+  "E_PREP": "G06-04-16-L07",
+  "E_RULE": "G06-04-16-L08",
+  "E_ACTIVITY": "G06-04-16-L09",
+  "E_CAUSE": "G06-04-16-L10",
+  "E_DETAIL": "G06-04-16-L11",
+  "E_NEG": "G06-04-16-L12",
+  "E_MODAL": "G06-04-16-L13",
+  "E_3R": "G06-04-16-L14",
+  "E_LINK": "G06-04-16-L15",
+  "E_SIGN": "G06-04-16-L16",
+  "E_TRANSFER": "G06-04-16-L18",
+  "E_MATCH": "G06-04-16-L19"
  },
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

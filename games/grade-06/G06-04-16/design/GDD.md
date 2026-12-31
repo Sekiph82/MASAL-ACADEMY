@@ -16,7 +16,9 @@
 - Doğruyu gösteren işaret yok. Yol işareti en yakın **adayı** gösterir.
 - Yanlışta neden açıklanır; aynı beceri **yeni ipucuyla**, Türkçe yardımla gelir; bölüm ancak yardımsız doğruyla biter. Eşyaların yeri her denemede karışır.
 - Türkçe tam çeviri ilk bölümde istenince; L02'de sözcük listesi; L03–L04'te yalnız yanlıştan sonra sözcük listesi.
-- Ölüm, can, süre, puan yarışı yok. Düşmek yumuşaktır. Bölümlerden sonra serbest palamut avı.
+- Kaynak oyunun gerilimi korunur (sahip kuralı): yüksekten düşen sincap yuvadan yeniden başlar; öğrenme durumu (çözülen adımlar, ipucu) silinmez. Tehlike yalnız çocuk yürürken vardır: ipucu, soru ve harita açıkken dünya durur. Can, süre, puan yarışı yok.
+- Bölümler arasında serbest oyun molası YOK (sahip, 2026-12-31). Bölümler art arda gelir; palamut gezisi yalnız son bölümden sonra isteğe bağlı bir düğmedir.
+- Gündüz, sis ve ay ışığı bölümlerin içindedir (L02, L07, L10, L15 sis; L06, L11, L18 gece); kuş yemlikleri ormanda asılıdır.
 - Ses: İngilizce yönerge cihazın konuşma sesiyle; "Dinle", "Yavaş dinle"; ses kapalıyken yazı yeter. Mikrofon yok, konuşma puanlanmaz.
 - Takma ad yalnız ekranda, başta ve sonda; kayda, günlüğe, olaylara girmez.
 
@@ -25,7 +27,7 @@
 |---|---|
 | Orman, kovuk, devrik kütük, dallar, ışık ve gölge; sincap/kuş/insan gözü ve hareketi; pençe ve kanatlar; sesler; dokunma düzeni | Görevler, İngilizce ipuçları, kamp eşyaları, dört çevre sorunu, araçlar ve kutular (kodla kurulan geometri), cümle kurma, kayıt, kabuk köprüsü |
 
-Çıkarılan: kaynakta yemlikler, çörekler ve insanın bulduğu 100 dolarlık banknot (bulunan parayı almak çocuk oyununa uygun değil); sis ve gece kipleri; "düşünce öl".
+Çıkarılan: yalnız insanın bulduğu 100 dolarlık banknot (bulunan parayı almak çocuk oyununa uygun değil) ve çörek/puan sayacı.
 
 ## Hafifletme
 `?q=yaprak,döküntü,genişlik,msaa,ışın,gölge,yakınGölge` ölçüm içindir. Tablet/dizüstü profili: yaprak 0,25, döküntü %35, yosun %45, en çok 900 px genişlik, MSAA yok, gölge 2048/1024. Yazılım WebGL'inde (otomatik denetim) çok hafif profil. Panel açıkken kare seyrek çizilir.
@@ -38,3 +40,6 @@
 
 ## ERA grafik standardı
 Uygulanan: kare süresi ölçümü (`summarizeFrameTimes`), uyarlanır çözünürlük. Uygulanmayan (N/A): ek son işlem ve ortak malzeme seti — kaynağın kendi ışık zinciri (bloom, ışın, AgX) zaten var ve yeni geçiş kare süresini artırır.
+
+## Üst kaynak dosyasında yapılan yerel değişiklik
+- `game/forest/build.js` (MIT, opus-demos «Out on a limb»): yerdeki yapraklar aranacak eşyaların olduğu yerde küçülür (`uTidy`), sincap eşyaları görebilsin diye.

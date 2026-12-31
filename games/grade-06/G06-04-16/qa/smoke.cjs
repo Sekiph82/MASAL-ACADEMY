@@ -2,7 +2,7 @@
 // Sol parmak yürütür, sağ parmak baktırır, düğmelere dokunulur; durum yalnız okunur.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require(path.join(__dirname, '../../../../node_modules/@playwright/test'));
-const root = path.join(__dirname, '..', 'game'), shots = path.join(__dirname, 'shots');
+const root = path.join(__dirname, '..', 'game'), shots = process.env.OUT || path.join(__dirname, 'shots');
 const W = Number(process.argv[2] || 1400), H = Number(process.argv[3] || 876), LEVELS = Number(process.argv[4] || 4), FROM = Number(process.env.FROM || 1);
 const MIME = { html: 'text/html', js: 'text/javascript', json: 'application/json', css: 'text/css', bin: 'application/octet-stream', webp: 'image/webp', mp3: 'audio/mpeg', woff2: 'font/woff2' };
 const server = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
@@ -20,7 +20,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
     await page.waitForFunction(() => window.__WX__?.engine && document.documentElement.dataset.view, null, { timeout: 90000 });
     log.loadMs = Date.now() - t0; if (!(await page.evaluate(() => Array.isArray(window.__spoken)))) throw new Error('sessiz taklit yok: sira.sh browser ile çalıştır'); await page.waitForTimeout(1200);
     log.info = await page.evaluate(() => window.__WX__.engine.info());
-    const shot = async (name) => { await page.screenshot({ path: path.join(shots, `${W}x${H}-${name}.png`), timeout: 90000 }).catch((e) => log.errors.push('kare ' + name + ': ' + e.message.split('\n')[0])); };
+    const shot = async (name) => { await page.screenshot({ path: path.join(shots, `${W}x${H}-${name}.jpg`), type: 'jpeg', quality: 80, timeout: 90000 }).catch((e) => log.errors.push('kare ' + name + ': ' + e.message.split('\n')[0])); };
     const state = () => page.evaluate(() => { const S = window.__GA__.state(); const R = window.GAME_RULES; return { li: S.li, stage: S.stage, hint: S.hint, v: R.variant(S), target: R.target(S), good: R.goodAction(S) }; });
     const tapAction = async (id) => { const b = page.locator(`[data-ga-action="${id}"]`).first(); await b.tap({ timeout: 45000 }); log.steps.push(id); await page.waitForTimeout(350); };
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
@@ -40,7 +40,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         const want = [s.at[0] - s.c[0], s.at[1] - s.c[1]], d = Math.hypot(...want);
         let err = Math.atan2(s.f[0] * want[1] - s.f[1] * want[0], s.f[0] * want[0] + s.f[1] * want[1]);
         if (!down) { await touch('touchStart', [SL]); sr = { ...SR }; await touch('touchStart', [SL, sr]); down = true; }
-        if (s.who === 'jay') trace.push([...s.c.map((v) => +v.toFixed(1)), +err.toFixed(2), +s.pitch.toFixed(2), await page.evaluate(() => { const i = window.__WX__.engine.input; return `${i.x.toFixed(1)},${i.y.toFixed(1)}`; }), s.grounded ? 'G' : 'F']);
+        if (s.who !== 'squirrel') trace.push([...s.c.map((v) => +v.toFixed(1)), +err.toFixed(2), +s.pitch.toFixed(2), await page.evaluate(() => { const i = window.__WX__.engine.input; return `${i.x.toFixed(1)},${i.y.toFixed(1)}`; }), s.grounded ? 'G' : 'F']);
         // başka bir şeyin düğmesi çıktıysa ya da sıkışıldıysa zıpla / yandan dolaş
         if (lastC && Math.hypot(s.c[0] - lastC[0], s.c[1] - lastC[1], s.c[2] - lastC[2]) < .02) stuck++; else stuck = 0; lastC = s.c;
         if ((s.who === 'squirrel' && s.c[2] - s.at[2] > 1.2 && s.grounded && s.c[0] > .7) || (stuck > 3 && s.who === 'squirrel')) { await touch('touchEnd', []); down = false; await page.locator('#leap').tap().catch(() => {}); stuck = 0; await page.waitForTimeout(500); continue; }
@@ -88,8 +88,8 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         if (s.stage === 'tell') { if (s.good === 'say') await shot(`${tag}-4-cumle`); await tapAction(s.good); continue; }
         let action = s.good;
         if (s.hint === 2 && !glowSeen) { glowSeen = true; await mapCheck(`${tag}-harita-isik`); }
-        if (wrong && ['find'].includes(s.stage)) { action = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); const t = R.target(S); const lay = R.layout(S); if (S.li === 0) return `take-${lay.log.find((x) => x !== t)}`; if (S.li === 2) return `take-${R.PROBLEMS.find((x) => x !== t)}`; return null; }) || action; wrong--; }
-        await walk(action);
+        if (wrong && s.li < 4 && ['find'].includes(s.stage)) { action = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); const t = R.target(S); const lay = R.layout(S); if (S.li === 0) return `take-${lay.log.find((x) => x !== t)}`; if (S.li === 2) return `take-${R.PROBLEMS.find((x) => x !== t)}`; return null; }) || action; wrong--; }
+        if (action !== 'help') await walk(action);
         if (!approached) { await shot(`${tag}-2-yaklas`); approached = true; }
         await tapAction(action); if (action.startsWith('collect')) await page.waitForTimeout(1800);
         if (['do', 'bin'].includes(s.stage)) await page.waitForTimeout(600);
@@ -97,15 +97,15 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       }
     }
     // önceki bölümler kuraldan geçilir (çağrı süresi kısa kalsın)
-    if (FROM > 1) { await page.evaluate((li) => { for (let i = 0; i < 40 && window.__GA__.state().li < li; i++) window.__GA__.step(window.GAME_RULES.goodAction(window.__GA__.state())); }, FROM - 1); await page.waitForTimeout(2000); }
+    if (FROM > 1) { await page.evaluate((li) => { for (let i = 0; i < 600 && window.__GA__.state().li < li; i++) window.__GA__.step(window.GAME_RULES.goodAction(window.__GA__.state())); }, FROM - 1); await page.waitForTimeout(2000); }
     for (let n = FROM; n <= LEVELS; n++) { await page.evaluate(() => window.__WX__.engine.resetFrames()); await playLevel(n, n === 1 || n === 3); log.frames[`L${n}`] = await page.evaluate(() => ({ ...window.__WX__.engine.frames(), ...window.__WX__.engine.info() })); }
-    if (LEVELS === 4) {
+    if (LEVELS === 20) {
       await shot('son'); await page.locator('#b-free').tap(); await page.waitForTimeout(2000); await shot('serbest'); await mapCheck('serbest-harita');
     }
     log.end = await state();
     log.spoken = await page.evaluate(() => (window.__spoken || []).slice(0, 40));
   } catch (e) { log.errors.push(String(e.message || e)); }
   finally { await browser.close(); server.close(); }
-  fs.writeFileSync(path.join(shots, `smoke-${W}x${H}-L${FROM}.json`), JSON.stringify(log, null, 1));
+  fs.writeFileSync(path.join(__dirname, 'shots', `smoke-${W}x${H}-L${FROM}.json`), JSON.stringify(log, null, 1));
   console.log(JSON.stringify(log));
 })();

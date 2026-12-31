@@ -7,5 +7,5 @@
 | Yanlış cevap yumuşak ve öğretici mi? | Neden + yeni ipucu |
 | Dünya cevaba tepki veriyor mu? | Alev söner, şişeler kalkar, fidan büyür |
 | Üç göz farklı hissettiriyor mu? | Evet |
-| Ödül | Serbest palamut avı; seri, süre, satın alma yok |
+| Ödül | Yeni bölüm, yeni hava (sis, gece) ve yeni göz; yalnız en sonda isteğe bağlı palamut gezisi. Seri, süre, satın alma yok |
 | Zayıf | Kamp eşyaları ve sorun modelleri kodla kurulu, ormana göre düz görünür |

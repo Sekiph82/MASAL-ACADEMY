@@ -52,6 +52,214 @@
    ],
    "goal": "Sorunu çöz ve anlat.",
    "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L05",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "first/then/finally"
+   ],
+   "goal": "üç eşyayı ipucundaki SIRAYLA al.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L06",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "etkinlik ve gereç"
+   ],
+   "goal": "bu iş için gereken İKİ eşyayı al (sıra önemli değil).",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L07",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "on/under/behind/between"
+   ],
+   "goal": "dört pusuladan ipucundaki yerde olanı al.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L08",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "mustn't"
+   ],
+   "goal": "kurala uyan yerin üstüne uç ve seç.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L09",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "şu anki eylem"
+   ],
+   "goal": "cümlede anlatılan kişiyi bul ve seç.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L10",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "neden–sonuç"
+   ],
+   "goal": "bu sonucun SEBEBİNİ bul ve bildir.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L11",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "dinlediğini sıraya koyma"
+   ],
+   "goal": "duyurudaki iki yeri sırayla bildir.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L12",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "shouldn't ve levha"
+   ],
+   "goal": "dört levhadan doğrusunu eline al, dört yerden gerekenine götür ve dik.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L13",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "must/mustn't"
+   ],
+   "goal": "dört sorundan kurala uymayanı bul, dört aletten gerekeni al, kendin düzelt, İngilizce söyle.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L14",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "reuse/recycle"
+   ],
+   "goal": "dört atıktan ipucundakini eline al ve dört kutudan/saksıdan doğrusuna götür.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L15",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "there is … so we should"
+   ],
+   "goal": "sorunu bul, aletini al, kendin düzelt; sorunu ve çözümü tek cümlede söyle.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L16",
+   "kind": "practice",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "levha okuma"
+   ],
+   "goal": "duruma uyan levhanın yanına git ve seç. Bu kez yardım yok.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L17",
+   "kind": "practice",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "kısa metni doğrulama"
+   ],
+   "goal": "nottaki üç şeyi ormanda bulup bildir. Bu kez yardım yok.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L18",
+   "kind": "transfer",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "yeni sorun durumu"
+   ],
+   "goal": "hayvanları rahatsız eden şeyi bul, kendin durdur ve İngilizce söyle.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L19",
+   "kind": "transfer",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "başlık ve öneri uyumu"
+   ],
+   "goal": "dört başlıktan birini ve altı öneriden ikisini eline alıp posterdeki boş yerlere dik.",
+   "minutes": 3
+  },
+  {
+   "id": "G06-04-16-L20",
+   "kind": "practice",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "üç adımlı bağımsız iş"
+   ],
+   "goal": "Sincap, kuş ve insanla üç adımlı işi yardımsız bitir.",
+   "minutes": 3
   }
  ]
 }
