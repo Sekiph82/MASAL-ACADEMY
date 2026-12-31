@@ -2,7 +2,7 @@
 import * as THREE from '../assets/three/three.module.js';
 import * as ERA from '../era-graphics.js';
 import { makeKid } from './kid.js';
-import { PROPS, buildPlace, disposePlace, preload, card, paintedRect, PAINTED, furnish, pile, contact } from './places.js';
+import { PROPS, buildPlace, disposePlace, preload, shared, WALL, card, paintedRect, PAINTED, furnish, pile, contact } from './places.js';
 
 const R = window.GAME_RULES, K = window.GAKernel(R), bridge = window.MasalBridge;
 const $ = (tag, cls, parent) => { const el = document.createElement(tag); if (cls) el.className = cls; parent?.append(el); return el; };
@@ -188,6 +188,51 @@ const SCENERY = {
 };
 // Things that belong to the wall, with how far above the floor they hang.
 const IN_WALL = { window: 0.42, door: 0 };
+// Each of these tasks has its own place for things. 'move': what is carried waits on a shelf on the wall and
+// the child takes it down. 'back': what is aimed at hangs on the wall and the child hangs things there.
+const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 0.55], clash: ['back', 0.42], week: ['back', 0.62], often: ['back', 0.62] };
+function toWall(list, lift, size = 1.5) {
+  for (const thing of list) {
+    const far = (REACH - 1 + 3.02) / (REACH - 1 - thing.z);
+    thing.x *= far; thing.z = -3.02; thing.wall = true; thing.root.scale.setScalar(size);
+    thing.lift = lift - (thing.root.userData.base ?? 0) * size;
+    if (thing.root.userData.stool) thing.root.userData.stool.visible = false;
+    thing.root.children.at(-1).visible = false;
+    thing.root.position.set(thing.x, thing.lift, thing.z); thing.homeAt = [thing.x, thing.z];
+  }
+}
+// A real wooden shelf with two brackets under the things that wait on the wall.
+function wallShelf(list, y) {
+  const from = Math.min(...list.map((t) => t.x - t.width * 0.6)), to = Math.max(...list.map((t) => t.x + t.width * 0.6));
+  const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x8a5228, roughness: 0.7 });
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(to - from + 0.3, 0.09, 0.45), wood); plank.position.set((from + to) / 2, y - 0.045, -2.98); plank.castShadow = true; g.add(plank);
+  for (const x of [from + 0.1, to - 0.1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.3), wood); arm.position.set(x, y - 0.24, -3.05); g.add(arm); }
+  // A calm panel behind them, so that they stand out from whatever is painted on the wall.
+  const panel = card('', to - from + 0.3, 1.05, '#fff6e0'); panel.position.set((from + to) / 2, y + 0.5, -3.14); g.add(panel);
+  place.add(g);
+}
+function arrange(t, front, back) {
+  const [mode, height] = ARRANGE[t.id] ?? [];
+  if (!mode) return;
+  const made = (ids) => ids.map((id) => things[id]).filter((x) => x && !x.painted && !x.kid);
+  if (mode === 'move') {
+    const list = made(front);
+    if (!list.length) return;
+    const stays = back.map((id) => things[id]).filter(Boolean);
+    if (stays.length) lineUp(stays, -1.1, 0, stays.length > 2 ? 0.25 : 0.7);
+    // A standing board needs no posts on a shelf.
+    for (const thing of list) if (thing.id === 'map') { thing.root.children.slice(0, 2).forEach((part) => { part.visible = false; }); thing.root.userData.base = 0.74; }
+    toWall(list, height); wallShelf(list, height);
+  } else {
+    const list = made(back);
+    // Posts are not needed on a wall.
+    for (const thing of list) thing.root.children.slice(0, thing.id.startsWith('h') ? 1 : 2).forEach((part) => { part.visible = false; });
+    toWall(list, height, t.id === 'clash' ? 1.75 : 1.3);
+    for (const thing of list) thing.lift = thing.id.startsWith('h') ? 0.42 : height, thing.root.position.y = thing.lift;
+    const carried = front.map((id) => things[id]).filter(Boolean);
+    if (carried.length) lineUp(carried, -0.7, 0, 0.6);
+  }
+}
 function populate(t, q) {
   for (const thing of Object.values(things)) leave(thing);
   things = {}; counter = null;
@@ -223,6 +268,7 @@ function populate(t, q) {
     const list = back.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
     lineUp(list, -1.2, 0, q.cast ? 0.2 : 0.28);
   }
+  arrange(t, front, back);
   for (const [id, lift] of Object.entries(IN_WALL)) {
     const thing = things[id]; if (!thing || thing.painted) continue;
     // Moved back to the wall along the line of sight, and as much larger, so that it looks as big as before.
@@ -249,6 +295,7 @@ function populate(t, q) {
       thing.root.add(g); thing.held.push(g);
     }
   }
+  for (const thing of Object.values(things)) if (!thing.painted) thing.rest = { x: thing.root.position.x, y: thing.lift || 0, z: thing.root.position.z, size: thing.root.scale.x, stool: thing.root.userData.stool?.visible };
   friend = makePerson(q.who); place.add(friend.root);
   // The standing path of the stepping game is wider than its button.
   const wide = Math.max(1.1, q.unit === 'step' ? 1.95 : 0, ...Object.values(things).filter((x) => !x.painted).map((x) => Math.abs(x.x) + x.width / 2));
@@ -272,28 +319,64 @@ function clearOf(z, wide) {
 }
 // Things already put somewhere stay where they were put.
 const SURFACE = { shelf: 1.07, box: 0.1, desk: 0.66, chair: 0.49, red: 0.66, blue: 0.66, single: 0.66, group: 0.59, bag: 0.52 };
+// A thing flies from where it is to where it belongs; a ball is thrown high and turns.
+function fly(thing, x, y, z, size, high = 0.45) {
+  const from = thing.root.position.clone(), was = thing.root.scale.x, to = new THREE.Vector3(x, y, z);
+  thing.lift = y;
+  if (calm || from.distanceTo(to) < 0.05) { thing.root.position.copy(to); thing.root.scale.setScalar(size); return; }
+  thing.flying = true;
+  effects.push({ t: 0, long: 0.6, run: (p) => {
+    thing.root.position.lerpVectors(from, to, p); thing.root.position.y += Math.sin(p * Math.PI) * high;
+    thing.root.scale.setScalar(was + (size - was) * p); if (thing.id === 'ball') thing.root.rotation.z = p * Math.PI * 4;
+    if (p >= 1) { thing.flying = false; thing.root.rotation.z = 0; }
+  } });
+}
+const stoolOf = (thing, on) => { if (thing.root.userData.stool) thing.root.userData.stool.visible = on; };
 function settle(s, q) {
-  if (!q || !['pairs'].includes(q.type)) return;
+  if (q?.type === 'multi') for (const thing of Object.values(things)) {
+    // A chosen day or friend carries a tick.
+    if (!thing.tick) { thing.tick = card('✓', 0.26, 0.26, '#17703f', 0.8, '#ffffff'); thing.tick.position.set(0.24, thing.kid ? thing.height - 0.45 : thing.max.y - 0.06, 0.14); thing.root.add(thing.tick); (thing.held ??= []).push(thing.tick); }
+    thing.tick.visible = s.seq.includes(thing.id);
+  }
+  if (!q || q.type !== 'pairs') return;
   const n = {};
-  for (const thing of Object.values(things)) if (!thing.painted && q.map[thing.id] !== undefined && !s.seq.includes(thing.id)) {
-    thing.root.position.set(thing.homeAt[0], 0, thing.homeAt[1]); thing.root.scale.setScalar(1); thing.lift = 0;
-    if (thing.root.userData.stool) thing.root.userData.stool.visible = true;
+  for (const thing of Object.values(things)) if (!thing.painted && q.map[thing.id] !== undefined && !s.seq.includes(thing.id) && s.held !== thing.id) {
+    const rest = thing.rest;
+    stoolOf(thing, rest.stool); thing.placed = false;
+    if (thing.carried) { thing.carried = false; fly(thing, rest.x, rest.y, rest.z, rest.size); }
+    else if (!thing.flying) { thing.root.position.set(rest.x, rest.y, rest.z); thing.root.scale.setScalar(rest.size); thing.lift = rest.y; }
   }
   for (const id of s.seq) {
     const thing = things[id], to = things[q.map[id]], at = n[q.map[id]] = (n[q.map[id]] || 0) + 1, side = at === 1 ? -1 : at === 2 ? 1 : 0;
+    let spot, size = thing.root.scale.x, high = 0.45;
     if (thing.kid) {
       // A friend stands behind the table or beside the corner.
       const beside = ['easel', 'drum', 'goal'].includes(to.id);
-      thing.root.position.set(to.x + (beside ? 0.45 : side * 0.5), 0, to.z + (beside ? 0.25 : -0.5));
-    } else if (to.kid) thing.root.position.set(to.x + 0.42, 0, to.z + 0.45);
-    else if (SURFACE[to.id] !== undefined) {
-      const small = to.id === 'bag' ? 0.45 : 0.72, base = thing.root.userData.base ?? 0;
-      if (thing.root.userData.stool) thing.root.userData.stool.visible = false;
-      thing.root.scale.setScalar(small);
-      thing.root.position.set(to.x + side * (to.id === 'bag' ? 0.16 : 0.27), SURFACE[to.id] - base * small, to.z + (to.id === 'bag' ? 0.02 : 0.12));
-    } else thing.root.position.set(to.x + side * 0.28, 0, to.z + 0.55), thing.root.scale.setScalar(0.66);
-    thing.lift = thing.root.position.y;
+      spot = [to.x + (beside ? 0.45 : side * 0.5), 0, to.z + (beside ? 0.25 : -0.5)]; size = 1;
+    } else {
+      stoolOf(thing, false); size = 0.72;
+      const base = thing.root.userData.base ?? 0;
+      if (to.kid) { size = 0.66; spot = [to.x + 0.4, 0.5 - base * size, to.z + 0.3]; }
+      else if (to.wall) { size = 0.9; spot = [to.x + side * 0.1, Math.max(0, to.lift - 0.05) - base * size, to.z + 0.25]; }
+      else if (SURFACE[to.id] !== undefined) {
+        if (to.id === 'bag') size = 0.45;
+        if (id === 'ball' && to.id === 'box') high = 1.1;
+        spot = [to.x + side * (to.id === 'bag' ? 0.16 : 0.27), SURFACE[to.id] - base * size, to.z + (to.id === 'bag' ? 0.02 : 0.12)];
+      } else { size = 0.66; spot = [to.x + side * 0.28, 0, to.z + 0.55]; }
+    }
+    if (!thing.placed) { thing.placed = true; thing.carried = false; fly(thing, ...spot, size, high); }
+    else if (!thing.flying) { thing.root.position.set(...spot); thing.root.scale.setScalar(size); thing.lift = spot[1]; }
   }
+}
+// What the child picked up is really carried: it goes with them to where they walk.
+function carry(thing, dt) {
+  const at = you.root.position, k = calm ? 1 : 1 - Math.exp(-12 * dt), base = thing.root.userData.base ?? 0;
+  thing.carried = true;
+  if (thing.kid) { thing.root.position.lerp(new THREE.Vector3(at.x - 0.6, 0, at.z - 0.75), k); return; }
+  stoolOf(thing, false);
+  const size = 0.75;
+  thing.root.scale.setScalar(size);
+  thing.root.position.lerp(new THREE.Vector3(at.x, 0.72 - base * size, at.z + 0.34), k);
 }
 function makeYou(index) {
   if (youLook === index && you) return;
@@ -328,6 +411,46 @@ function act(action) {
     if (before.held === 'can') things.plants?.root.userData.water?.();
   }
   save(); render();
+  if (!calm) answer(action, id, before, after, right);
+}
+// Small drops that fall from the can onto the plant.
+function water(x, z) {
+  const g = new THREE.Group(), drop = new THREE.MeshBasicMaterial({ color: 0x3fa9f5 });
+  for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), drop); g.add(d); }
+  place.add(g);
+  effects.push({ t: 0, long: 1.5, run: (p) => { g.children.forEach((d, i) => { const k = (p * 4 + i / 14) % 1; d.position.set(x + (i % 3 - 1) * 0.05 + k * 0.12, 0.95 - k * 0.6, z); d.visible = p < 1; }); } });
+}
+// A door really opens: the painted door swings on its hinge and shows the room behind.
+function openDoor(id) {
+  const [a, b] = paintedRect('corridor', id), r = PAINTED.corridor[id], w = b.x - a.x, h = a.y - b.y;
+  const map = shared('corridor').clone(); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; map.repeat.set(r[2] - r[0], r[3] - r[1]); map.offset.set(r[0], 1 - r[3]); map.needsUpdate = true;
+  const g = new THREE.Group(); g.position.set(a.x, b.y, WALL.z + 0.02);
+  const dark = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x3a2a3c, toneMapped: false })); dark.position.set(w / 2, h / 2, 0); g.add(dark);
+  const hinge = new THREE.Group(); hinge.position.z = 0.01; g.add(hinge);
+  const leaf = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, side: THREE.DoubleSide })); leaf.position.set(w / 2, h / 2, 0); hinge.add(leaf);
+  place.add(g);
+  effects.push({ t: 0, long: 0.8, run: (p) => { hinge.rotation.y = -1.25 * p; } });
+}
+function answer(action, id, before, after, right) {
+  const thing = things[id];
+  // A counted pencil or book flies from the small stand into the pile.
+  if (counter && counter.unit !== 'step' && (action === 't-ten' || action === 't-one') && thing) {
+    const g = new THREE.Group(); PROPS[`${counter.unit}_${id}`](g); g.userData.stool.visible = false; place.add(g);
+    const from = thing.root.position.clone(), to = new THREE.Vector3(id === 'ten' ? -0.45 : 0.4, 0.45 - 0.34, -1.6);
+    effects.push({ t: 0, long: 0.55, run: (p) => { g.position.lerpVectors(from, to, p); g.position.y += Math.sin(p * Math.PI) * 0.9; if (p >= 1) disposePlace(g); } });
+  }
+  // A day card turns round when it is chosen.
+  if (action.startsWith('t-') && ['mon', 'tue', 'wed', 'thu', 'fri'].includes(id) && thing) effects.push({ t: 0, long: 0.5, run: (p) => { thing.root.rotation.y = Math.sin(p * Math.PI * 2) * 0.9; } });
+  if (!right) return;
+  if (placeName === 'corridor' && thing?.painted) openDoor(id);
+  // A friend starts the job with what they were given.
+  const to = things[id];
+  if (before.held && to?.kid) {
+    to.anim = { can: 'push', sponge: 'wave', books: 'hug', paper: 'point' }[before.held] ?? to.anim;
+    if (before.held === 'can') { const g = new THREE.Group(); PROPS.plants(g); g.userData.stool.visible = false; g.position.set(to.x + 0.55, -0.3, to.z + 0.45); g.scale.setScalar(0.8); place.add(g); water(to.x + 0.5, to.z + 0.5); setTimeout(() => g.userData.water(), 900); }
+    if (before.held === 'sponge') { const g = new THREE.Group(); PROPS.board(g); g.position.set(to.x + 0.75, 0, to.z - 0.25); g.scale.setScalar(0.62); place.add(g); setTimeout(() => g.userData.wipe(), 900); }
+  }
+  if (action === 't-bottle' && you) { you.play('drink'); }
 }
 
 function button(parent, action, text, onTap, cls = 'big') {
@@ -391,7 +514,7 @@ function render() {
   if (t) { const n = R.DAY.findIndex((d) => d.level === t.level) + 1; where.textContent = `${n}/${R.DAY.length} · ${PHASE[t.phase]}`; }
   // Without a voice (or once the words are shown) an announcement is read, so the bar says so.
   task.textContent = intro ? `Merhaba${childName ? ` ${childName}` : ''}! Okulda bir gün geçireceksin. Bir çocuk seç, sonra güne başla.`
-    : s.step === 'demo' ? q.demo.tr : s.step === 'right' ? 'Harika, doğru yaptın!' : !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
+    : s.step === 'demo' ? q.demo.tr : s.step === 'right' ? 'Harika, doğru yaptın!' : R.together(s) && s.step === 'play' && R.atFirstStep(s) ? `Birlikte: ${q.join}` : R.together(s) && q.type === 'tap' ? `Birlikte: ${q.join}` : !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
   const line = intro ? `Good morning${childName ? `, ${childName}` : ''}!` : s.step === 'demo' ? q.demo.say : s.step === 'right' ? 'Great, thank you!' : aside ? aside.text : q.say;
   const speakerId = intro ? '' : aside && s.step === 'play' ? aside.id : q.who;
   const hidden = Boolean(q?.listen && !s.read && s.step === 'play' && !aside);
@@ -422,6 +545,8 @@ function render() {
   if (s.step === 'demo') {
     button(row, 'go', 'Sıra bende ▶', null, 'big go');
     if (q.demo.spot && lastDemo !== key) { lastDemo = key; const to = things[q.demo.spot]; if (to) friendGoal = { point: new THREE.Vector3(to.x, 0, to.painted ? -2.3 : to.z + 0.55), back: false }; }
+    // Without a place to walk to, the friend shows the words with a gesture.
+    if (friend) friend.gesture = q.demo.spot ? null : 'point';
     return;
   }
   friendGoal = null; if (friend) { friend.root.position.copy(friendHome); friend.root.rotation.y = 0; }
@@ -501,7 +626,7 @@ function longest() {
   probe.remove();
   return [w, h];
 }
-const NAMES_PAINTING = ['G06-04-01-L149', 'G06-04-01-L139'];
+const NAMES_PAINTING = ['G06-04-01-L149', 'G06-04-01-L139', 'G06-04-01-L171'];
 function namedRects() {
   const s = K.api.state();
   if (s.step === 'intro' || s.done || !NAMES_PAINTING.includes(R.task(s).level)) return [];
@@ -568,17 +693,17 @@ function loop(now) {
   if (goal && you && walk(you, goal.point, dt)) {
     const { id } = goal; goal = null; you.play('idle'); you.root.rotation.y = 0;
     // After the visit the player steps back, so no door, thing or friend stays hidden.
-    if (id) { act(`t-${id}`); clearTimeout(backHome); backHome = setTimeout(() => { if (!goal) goal = { point: home.clone() }; }, 500); }
+    if (id) { act(`t-${id}`); clearTimeout(backHome); backHome = setTimeout(() => { if (!goal) goal = { point: home.clone() }; }, id === 'bottle' ? 1800 : 500); }
   }
   you?.update(dt);
   if (friend) {
     if (friendGoal) { if (walk(friend.kid, friendGoal.point, dt)) friendGoal = friendGoal.back ? (friend.kid.play('idle'), friend.root.rotation.y = 0, null) : { point: friendHome, back: true }; }
-    else friend.kid.play(K.S.step === 'right' ? 'cheer' : 'idle');
+    else friend.kid.play(K.S.step === 'right' ? 'cheer' : K.S.step === 'demo' ? friend.gesture ?? 'idle' : 'idle');
     friend.kid.update(dt); friend.tag.visible = false;
   }
   for (const thing of Object.values(things)) {
     if (thing.painted) continue;
-    thing.root.position.y = (thing.lift || 0) + (K.S.held === thing.id ? 0.16 : 0);
+    if (!thing.flying) { if (K.S.held === thing.id && you?.root.visible) carry(thing, dt); else thing.root.position.y = thing.lift || 0; }
     if (thing.kid) { thing.kid.play(thing.anim || 'idle'); thing.kid.update(dt); thing.tag.quaternion.copy(camera.quaternion); }
   }
   chooser.forEach((c) => c.update(dt));
@@ -590,7 +715,7 @@ function loop(now) {
   if (!bubble.hidden) {
     const speaker = aside && K.S.step === 'play' ? things[aside.id] : friend;
     const x = speaker?.root ? screen(speaker.root.position.clone().setY(1.4))[0] : width / 2, half = bubble.offsetWidth / 2;
-    bubble.style.left = `${say.side ? 8 : THREE.MathUtils.clamp(x, half + 8, width - half - 8) - half}px`;
+    bubble.style.left = `${say.side || (speaker && speaker !== friend && K.S.held === aside?.id) ? 8 : THREE.MathUtils.clamp(x, half + 8, width - half - 8) - half}px`;
     bubble.style.top = `${say.top}px`;
   }
   for (const b of spotLayer.children) {
@@ -604,7 +729,7 @@ function loop(now) {
     // The friend's touch area stops above the buttons in the corner.
     const limit = b.dataset.friend !== undefined && tools.offsetHeight && x1 < tools.offsetLeft + tools.offsetWidth + 6 ? tools.offsetTop - 6 : Infinity;
     const low = Math.min(y2, limit);
-    Object.assign(b.style, { left: `${(x1 + x2) / 2}px`, top: `${(y1 + low) / 2}px`, width: `${Math.max(56, x2 - x1 - 6)}px`, height: `${Math.max(56, low - y1)}px`, zIndex: b.dataset.friend !== undefined ? 0 : K.S.held && !(b.dataset.spot in (R.variant(K.S).map ?? {})) ? 3 : things[b.dataset.spot]?.z > -1 ? 2 : 1 });
+    Object.assign(b.style, { left: `${(x1 + x2) / 2}px`, top: `${(y1 + low) / 2}px`, width: `${Math.max(56, x2 - x1 - 6)}px`, height: `${Math.max(56, low - y1)}px`, zIndex: b.dataset.friend !== undefined ? 0 : (K.S.held ? !(b.dataset.spot in (R.variant(K.S).map ?? {})) : b.dataset.spot in (R.variant(K.S).map ?? {})) ? 3 : things[b.dataset.spot]?.z > -1 ? 2 : 1 });
   }
   renderer.render(scene, camera);
   frames++;

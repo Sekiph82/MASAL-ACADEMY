@@ -111,7 +111,8 @@ describe('My Daily Adventure school day (shared kernel)', () => {
     for (const action of ['t-busstop', 't-bakery', 'next']) R.apply(s, { id: action });
     expect(R.taskId(s)).toBe('G06-04-01-L149-walk-1');
     for (const action of R.solve(s)) { R.apply(s, { id: action }); if (s.events.some((e: any) => e.type === 'level_completed')) break; }
-    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 2 });
+    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 0 });
+    // In the watching lesson the first step is made together, so nothing there counts as done alone.
   });
 
   it('reaches the end of the school day from every look', () => {
@@ -181,6 +182,16 @@ describe('My Daily Adventure scene and saves', () => {
       expect(() => rules.solve(s)).not.toThrow();
       expect(rules.solve(s).length).toBeGreaterThan(0);
     }
+  });
+
+  it('shows each new point once, begins the guided lessons together and gives a new clue as the first hint', () => {
+    for (const t of rules.TASKS.filter((x: any) => x.phase !== 'transfer')) {
+      for (const v of t.v) { expect(v.clue).toBeTruthy(); expect(v.clue).not.toBe(v.why); }
+      if (['model', 'guided'].includes(t.phase)) { expect(t.v[0].demo).toBeTruthy(); expect(t.v[0].join).toBeTruthy(); }
+      // A demonstration uses another example than the child's own task.
+      if (t.v[0].demo) expect(t.v[0].demo.say).not.toBe(t.v[0].say);
+    }
+    for (const t of rules.TASKS.filter((x: any) => x.phase === 'transfer')) expect(t.v.some((v: any) => v.demo || v.join)).toBe(false);
   });
 });
 
