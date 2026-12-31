@@ -1,11 +1,12 @@
-# Eğlence denetimi (1. seviye; yapımcı denetimi, puan değildir)
+# Eğlence denetimi (yapımcı denetimi, puan değildir)
 | Soru | Durum |
 |---|---|
 | İlk 60 sn oynanabilir, metin duvarı yok | Evet: fotoğraf, harf kalıbı, tek düğme |
-| 30 sn'de en az bir anlamlı karar | Evet: her haber bir ayrı/bitişik kararı |
-| Doğru eylemin görünür sonucu | Merdane, basılı altyazı, BASILDI damgası |
-| Yanlış eylem merak uyandırır | Fotoğraf yazılan anlama dönüşür |
-| Tekrarda yeni durum | Her haber yeni fotoğraf; kalıbın gelişi değişir |
+| 30 sn'de en az bir anlamlı karar | Evet: her baskı bir yazım kararı |
+| Doğru eylemin görünür sonucu | Basılı satır, BASILDI damgası, iş sonunda sayfa |
+| Yanlış eylem merak uyandırır | 1. işte fotoğraf değişir; ötekilerde okur tepkisi (daha zayıf) |
+| Tekrarda yeni durum | Yeni cümle, yeni sahne resmi ya da yeni diziliş |
+| Yirmi iş gerçekten farklı mı | Yirmi ayrı sahne ve el hareketi; bazıları yakın akraba (ikili seçim) |
 | 12 yaş "çocukça" bulur mu | Gazete/matbaa teması; gerçek çocukla denenmedi |
-| Rastgele dokunarak ilerlenir mi | Hayır: hep bas ya da hep aynı ara sayfayı bitiremez (test) |
-| Nişan/refleks gerekir mi | Hayır: dokunuş yeter; parmakla çekiş isteğe bağlı |
+| Rastgele dokunarak ilerlenir mi | Zor: ikili işlerde de art arda yardımsız doğru gerekir; sonsuz deneme ile şansla geçmek tümüyle engellenemez |
+| Nişan/refleks gerekir mi | Hayır: dokunuş yeter; çekiş ve sürükleme isteğe bağlı |

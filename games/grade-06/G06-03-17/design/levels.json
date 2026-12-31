@@ -2,18 +2,73 @@
  "version": 1,
  "beats": [
   {
-   "id": "shift-1",
+   "id": "sayfa-1",
    "kind": "teach",
    "intendedDifficulty": 1,
    "rules": [
     "K1"
    ],
    "newConcepts": [
-    "yer eki -da/-de",
-    "bağlaç da/de"
+    "bağlaç ve yer eki da/de",
+    "ki"
    ],
-   "goal": "Sayfa 1: fotoğrafa uyan altyazıyı diz.",
-   "minutes": 8
+   "goal": "Fotoğraf haberi: işleri dizip sayfayı bas.",
+   "minutes": 5
+  },
+  {
+   "id": "sayfa-2",
+   "kind": "teach",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "-ki eki",
+    "soru eki mı/mi"
+   ],
+   "goal": "Röportaj: işleri dizip sayfayı bas.",
+   "minutes": 5
+  },
+  {
+   "id": "sayfa-3",
+   "kind": "teach",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "yer adlarında büyük harf"
+   ],
+   "goal": "Gezi köşesi: işleri dizip sayfayı bas.",
+   "minutes": 5
+  },
+  {
+   "id": "sayfa-4",
+   "kind": "teach",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "kurum, eser, gün adları",
+    "türemiş sözler"
+   ],
+   "goal": "Kültür sayfası: işleri dizip sayfayı bas.",
+   "minutes": 5
+  },
+  {
+   "id": "sayfa-5",
+   "kind": "test",
+   "intendedDifficulty": 5,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "kısaltmalar ve ekleri",
+    "son okuma"
+   ],
+   "goal": "Son baskı: işleri dizip sayfayı bas.",
+   "minutes": 5
   }
  ]
 }

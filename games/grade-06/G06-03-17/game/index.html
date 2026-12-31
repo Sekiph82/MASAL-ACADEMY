@@ -15,9 +15,9 @@
     <header id="bar" data-ga-hud>
       <div id="titles">
         <h1 data-ga-copy="title" data-i18n="title"></h1>
-        <p data-ga-copy="subtitle" data-i18n="subtitle"></p>
+        <p id="subtitle" data-ga-copy="subtitle"></p>
       </div>
-      <p id="order" data-ga-goal data-i18n="order"></p>
+      <p id="order" data-ga-goal></p>
       <ol id="dots" aria-hidden="true"></ol>
       <button type="button" id="hint" class="tool" data-ga-action="hint" data-i18n="ui.hint"></button>
       <button type="button" id="mute" class="tool" aria-pressed="false"></button>
@@ -51,10 +51,13 @@
       <div id="gaps"></div>
     </section>
 
+    <section id="desk" data-ga-world-surface hidden></section>
+
     <section id="end" hidden>
       <h2 id="endTitle"></h2>
       <p id="endSum"></p>
       <ul id="made"></ul>
+      <div id="reader" hidden><div id="reader-page"></div><button type="button" class="big" data-close>Gazeteye dön</button></div>
       <img id="end-badger" src="assets/kursun-cheer.webp" alt="">
       <button type="button" id="again" class="big" data-ga-restart data-ga-ui="restart" data-i18n="ui.again"></button>
     </section>

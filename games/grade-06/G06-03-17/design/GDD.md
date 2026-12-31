@@ -1,6 +1,6 @@
 # Baş Editör (G06-03-17) — Oyun tasarımı
 
-Durum: erken inceleme dilimi (1. seviye). Görünüm: 2.5D (boyalı sanat + DOM dizgi kalıbı). Kazanım: T.Y.6.18 yazım.
+Durum: 20 iş oynanabilir (liste LEVEL_PLAN.md). Görünüm: 2.5D (boyalı sanat + DOM dizgi kalıbı). Kazanım: T.Y.6.18 yazım.
 
 ## Fantezi
 "Sen okul gazetesinin baş editörüsün; gazete bu gece basılacak." Yanında dizgici porsuk **Kurşun** vardır (özgün karakter).
@@ -24,10 +24,18 @@ Fotoğrafa bak → kalıpta araya dokun (ya da parmağını aşağı çek) → B
 - Her harf arası aynı görünür ve dokunulabilir.
 - Sayfa, son iki altyazı yardımsız ve ilk baskıda doğru olunca kapanır. Hep "Baskıya ver" ya da hep "da'dan önceye dokun" sayfayı bitiremez (birim testi).
 
+## Yirmi iş, yirmi eylem
+Her iş kendi sahnesi ve el hareketiyle gelir (kalıp kesme, harf çarkı, prova işareti, kaynak rayı, muhabir seçimi, kadranlı telefon, daktilo, kural panosu, tabela boyama, kasaba turu, pazar oluğu, plaka dövme, ip bağlama, kitap sırtı, takvim silindiri, harf yuvası, zımba, sürgü, geri dönen prova, son okuma). Ortak olan: **Baskıya ver → gazetede görünür sonuç**; her iş sonunda okunabilen bir sayfa, en sonda yirmi sayfalık gazete.
+
 ## Yardım azalışı
-1. İlk haber: Kurşun yöntemi söyler, ok yanar.
-2. Sonrakiler: ok yok. İpucu 1: yöntem sorusu; İpucu 2: fotoğrafa dair soru.
-3. Yardımsız çözülene kadar yeni örnek gelir. Atlama yoktur.
+1. Her işin ilk örneği rehberli: doğru yer parlar, Kurşun yöntem sorusunu sorar.
+2. Sonraki örnekler yardımsız. İpucu 1: yöntem sorusu; İpucu 2 (yalnız bir yanlış baskıdan sonra): doğrunun nedeni.
+3. Son işler yardımsız ve ilk baskıda doğru olana dek aynı işin yeni örneği gelir. Atlama yoktur.
+
+## Tahmine karşı
+- Açılış dizilişi karışık, bazen zaten doğru; seçmeli işlerde hiçbir şey seçili gelmez, seçenek sırası karışır.
+- 1. işte iki figürlü fotoğrafta yer eki, tek figürlüde bağlaç doğru olabilir (nottaki önceki haber belirler).
+- Hep ayır, hep birleştir, hiç dokunmadan bas: ilerletmez (birim testi).
 
 ## Hata → dünya
 | Kod | Dünyada | Açıklama |
@@ -35,6 +43,7 @@ Fotoğrafa bak → kalıpta araya dokun (ya da parmağını aşağı çek) → B
 | E_DA_AYRI | fotoğraf "… da/de …" anlamına döner | yer bildiriyor, bitişik |
 | E_DA_BITISIK | fotoğraf "…da/…de" (yerde) anlamına döner | "dahi" bağlacı, ayrı |
 | E_SINIR | DİZGİ HATASI damgası, bölünen yazı basılır | yalnız gereken yeri değiştir |
+| öteki kodlar | yanlış satır aynen basılır, bir okur (Sincap, Leylek, Pamuk) tepki verir | işin kuralı, en çok 20 kelime |
 
 ## Aşama
 İlk haber `guided`, sonrakiler yardımı azalan uygulama. Sonraki sayfalarda `independent` ve `transfer`. MEB durağı ortak köprüyle sayfa sonlarında.

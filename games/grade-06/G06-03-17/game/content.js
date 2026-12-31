@@ -1,40 +1,303 @@
-// Baş Editör (G06-03-17) — sayfa 1 içeriği. Her çift aynı harflerden oluşur; doğru yazımı fotoğraf belirler.
-// Kural kaynağı: TDK Yazım Kılavuzu (design/KAYNAK.md).
+// Baş Editör (G06-03-17) — 20 işin içeriği. Kural kaynağı: TDK Yazım Kılavuzu (design/KAYNAK.md).
+// Yazım: "{*doğru|yanlış}" bir dizgi yeridir; "_" boşluktur, "*" doğru seçeneği gösterir. "@KOD" o yerin hata kodudur.
 (() => {
-  const PAIRS = [
-    { id: 'araba', ek: 'Arabada uyudu.', bag: 'Araba da uyudu.', da: 'da',
-      ekClue: 'Fotoğrafta uyuyan yalnız biri mi, yoksa araba da mı uyuyor?', bagClue: 'Fotoğrafta uyuyan yalnız dede mi, arabaya da bak.',
-      ekOk: 'Dede nerede uyudu? Arabada. Yer bildiren -da ektir, kelimeye bitişik yazılır.', bagOk: 'Dede uyudu, araba da uyudu. “Da” burada bağlaçtır, ayrı yazılır.',
-      ekMeans: 'biri arabanın içinde uyudu', bagMeans: 'araba da uyudu' },
-    { id: 'kedi', ek: 'Kedide uyudu.', bag: 'Kedi de uyudu.', da: 'de',
-      ekClue: 'Uyuyan kim, neyin üstünde uyuyor?', bagClue: 'Fotoğrafta kaç hayvan uyuyor?',
-      ekOk: 'Fare nerede uyudu? Kedide, kedinin üstünde. Yer bildiren -de bitişik yazılır.', bagOk: 'Köpek uyudu, kedi de uyudu. “De” bağlaçtır, ayrı yazılır.',
-      ekMeans: 'biri kedinin üstünde uyudu', bagMeans: 'kedi de uyudu' },
-    { id: 'balon', ek: 'Balonda uçtu.', bag: 'Balon da uçtu.', da: 'da',
-      ekClue: 'Uçan kız mı? Nerede duruyor?', bagClue: 'Gökyüzünde kaç şey uçuyor? Kız nerede?',
-      ekOk: 'Kız nerede uçtu? Balonda, balonun sepetinde. Yer bildiren -da bitişik yazılır.', bagOk: 'Uçurtma uçtu, balon da uçtu. “Da” bağlaçtır, ayrı yazılır.',
-      ekMeans: 'biri balonun içinde uçtu', bagMeans: 'balon da uçtu' },
-    { id: 'vapur', ek: 'Vapurda dans etti.', bag: 'Vapur da dans etti.', da: 'da',
-      ekClue: 'Vapur kımıldıyor mu? Nine nerede dans ediyor?', bagClue: 'Fotoğrafta dans eden yalnız nine mi?',
-      ekOk: 'Nine nerede dans etti? Vapurda. Yer bildiren -da bitişik yazılır.', bagOk: 'Nine dans etti, vapur da dans etti. “Da” bağlaçtır, ayrı yazılır.',
-      ekMeans: 'biri vapurun üstünde dans etti', bagMeans: 'vapur da dans etti' },
-  ];
-  const ITEMS = {};
-  for (const p of PAIRS) for (const kind of ['ek', 'bag']) {
-    const good = p[kind], other = p[kind === 'ek' ? 'bag' : 'ek'];
-    ITEMS[`${p.id}-${kind}`] = {
-      key: `${p.id}-${kind}`, pair: p.id, kind, good, other, da: p.da,
-      daAt: Array.from(p.ek.slice(0, p.ek.indexOf(' '))).length - 2,
-      photo: `p-${p.id}-${kind}`, otherPhoto: `p-${p.id}-${kind === 'ek' ? 'bag' : 'ek'}`,
-      clue: p[`${kind}Clue`], ok: p[`${kind}Ok`], means: p[`${kind}Means`], otherMeans: p[kind === 'ek' ? 'bagMeans' : 'ekMeans'],
-    };
-  }
+  const L = [];
+  const parse = (src, code) => {
+    const line = [], slots = [];
+    for (const part of src.split(/(\{[^}]*\}(?:@[A-Z_]+)?)/)) {
+      if (!part) continue;
+      const m = /^\{([^}]*)\}(?:@([A-Z_]+))?$/.exec(part);
+      if (!m) { line.push(part.replace(/_/g, ' ')); continue; }
+      const raw = m[1].split('|');
+      line.push(slots.length);
+      slots.push({ o: raw.map((s) => s.replace('*', '').replace(/_/g, ' ')), a: raw.findIndex((s) => s.startsWith('*')), c: m[2] || code });
+    }
+    return { line, slots };
+  };
   // Harfler (boşluksuz) ve boşluk yerleri: k = “k. harften sonra boşluk var”.
   const split = (s) => {
     const letters = [], spaces = [];
     for (const c of Array.from(s)) if (c === ' ') spaces.push(letters.length); else letters.push(c);
     return { letters, spaces };
   };
-  const join = (letters, spaces) => letters.map((c, i) => (spaces.includes(i) ? ` ${c}` : c)).join('');
-  window.BE_CONTENT = { PAIRS, ITEMS, split, join, GUIDED: 'araba-ek' };
+
+  /** level(no, görünüm, başlık, talimat, kod, soru, maddeler). Madde g: planlı tekrarda hangi kümeden seçileceği. */
+  function level(n, view, page, title, order, code, ask, items, more = {}) {
+    const id = `G06-03-17-L${String(n).padStart(2, '0')}`;
+    L.push({ id, n, view, page, title, order, code, ask, start: 'mixed', need: 2, ...more, items: items.map((it) => ({ ...(it.src ? parse(it.src, code) : {}), ...it })) });
+  }
+
+  // ---------------------------------------------------------------- 1. Fotoğraf altyazısı (dizgi kalıbı)
+  const cap = (k, g, good, photo, other, note, ok, means) => {
+    const { letters, spaces } = split(good);
+    const bag = / (da|de) /.test(good);
+    const daAt = bag ? good.indexOf(' ') : split(good.replace(/(da|de) /, ' $1 ')).spaces[0];
+    const slots = letters.slice(1).map((_, i) => ({ o: ['', ' '], a: spaces.includes(i + 1) ? 1 : 0, c: i + 1 === daAt ? (bag ? 'E_DA_BITISIK' : 'E_DA_AYRI') : 'E_SINIR' }));
+    const line = [letters[0]];
+    letters.slice(1).forEach((c, i) => line.push(i, c));
+    return { k, g, slots, line, daAt, photo, other, note, ok, means };
+  };
+  level(1, 'tray', 'Fotoğraf haberi', 'Fotoğraf altyazısı', 'Fotoğrafa uyan altyazıyı diz.', 'E_SINIR', '“Nerede?” mi diyorsun, “o da” mı?', [
+    cap('araba-ek', 0, 'Arabada uyudu.', 'p-araba-ek', 'p-araba-bag', 'Muhabir: Dede koltukta horluyor.', 'Dede nerede uyudu? Yer bildiren ek kelimeye bitişik yazılır.', 'biri arabanın içinde uyudu'),
+    cap('araba-bag2', 1, 'Araba da uyudu.', 'p3-araba-yalniz', 'p3-dede-papagan', 'Önceki haber: Dede evde uyudu.', 'Dede uyudu, o da uyudu. “Da” bağlaçtır, ayrı yazılır.', 'araba da uyudu'),
+    cap('balon-bag2', 1, 'Balon da uçtu.', 'p3-balon-yalniz', 'p3-kiz-kopek', 'Önceki haber: Uçurtma uçtu.', 'Uçurtma uçtu, o da uçtu. Bağlaç olan “da” ayrı yazılır.', 'balon da uçtu'),
+    cap('araba-ek2', 2, 'Arabada uyudu.', 'p3-dede-papagan', 'p3-araba-yalniz', 'Muhabir: Papağan nöbette, gözünü kırpmadı.', 'Uyuyan yalnız dede, yeri arabanın içi. Yer eki bitişik yazılır.', 'biri arabanın içinde uyudu'),
+    cap('balon-ek2', 2, 'Balonda uçtu.', 'p3-kiz-kopek', 'p3-balon-yalniz', 'Muhabir: Kız, köpeğiyle gökyüzüne çıktı.', 'Kız nerede uçtu? Sepetin içinde. Yer eki bitişik yazılır.', 'biri balonun içinde uçtu'),
+    cap('araba-bag', 3, 'Araba da uyudu.', 'p-araba-bag', 'p-araba-ek', 'Muhabir: Bu akşam herkes uykucu.', 'Dede uyudu, araba da uyudu. “Da” bağlaçtır, ayrı yazılır.', 'araba da uyudu'),
+    cap('kedi-ek', 3, 'Kedide uyudu.', 'p-kedi-ek', 'p-kedi-bag', 'Muhabir: Fare kendine yumuşak bir yatak buldu.', 'Fare nerede uyudu? Kedinin üstünde. Yer eki bitişik yazılır.', 'biri kedinin üstünde uyudu'),
+    cap('kedi-bag', 3, 'Kedi de uyudu.', 'p-kedi-bag', 'p-kedi-ek', 'Muhabir: Önce köpek uyuyakaldı.', 'Köpek uyudu, kedi de uyudu. “De” bağlaçtır, ayrı yazılır.', 'kedi de uyudu'),
+    cap('balon-ek', 3, 'Balonda uçtu.', 'p-balon-ek', 'p-balon-bag', 'Muhabir: Küçük yolcu ilk kez gökyüzünde.', 'Kız nerede uçtu? Balonun sepetinde. Yer eki bitişik yazılır.', 'biri balonun içinde uçtu'),
+    cap('balon-bag', 3, 'Balon da uçtu.', 'p-balon-bag', 'p-balon-ek', 'Muhabir: Önce uçurtma havalandı.', 'Uçurtma uçtu, balon da uçtu. Bağlaç ayrı yazılır.', 'balon da uçtu'),
+    cap('vapur-ek', 3, 'Vapurda dans etti.', 'p-vapur-ek', 'p-vapur-bag', 'Muhabir: Nine yolculukta oyun havası açtı.', 'Nine nerede dans etti? Yer eki bitişik yazılır.', 'biri vapurun üstünde dans etti'),
+    cap('vapur-bag', 3, 'Vapur da dans etti.', 'p-vapur-bag', 'p-vapur-ek', 'Muhabir: Müzik başlayınca kimse duramadı.', 'Nine dans etti, vapur da. Bağlaç ayrı yazılır.', 'vapur da dans etti'),
+  ], { guided: true });
+
+  // ---------------------------------------------------------------- 2. Harf çarkı: da/de mi, ta/te mi
+  level(2, 'wheel', 'Fotoğraf haberi', 'Harf çarkı', 'Harfi çarkta seç, aralığı ayarla.', 'E_DA_BITISIK', 'Bu parça “o da” mı demek, yoksa yer mi söylüyor?', [
+    { k: 'kitap-bag', g: 0, note: 'Önce kalem almıştı.', src: 'Kitap{|*_}@E_DA_BITISIK{*d|t}@E_DA_TAa aldı.', ok: 'Kalem de aldı, kitap da. Ayrı yazılan bağlaç hiç “ta” olmaz.' },
+    { k: 'kitap-ek', g: 1, note: 'Soru: Bu bilgi nerede yazıyor?', src: 'Kitap{*|_}@E_DA_AYRI{d|*t}@E_DA_TAa yazıyor.', ok: 'Yer eki bitişiktir ve sert ünsüzden sonra “ta” olur.' },
+    { k: 'dolap-ek', g: 1, note: 'Soru: Mont nerede kaldı?', src: 'Mont dolap{*|_}@E_DA_AYRI{d|*t}@E_DA_TAa kaldı.', ok: 'Nerede kaldı? Yer eki bitişik: “p” sert, ek “ta”.' },
+    { k: 'agac-bag', g: 2, note: 'Önce güller açmıştı.', src: 'Ağaç{|*_}@E_DA_BITISIK{*d|t}@E_DA_TAa çiçek açtı.', ok: 'Güller açtı, ağaç da. Bağlaç ayrıdır ve “ta” olmaz.' },
+    { k: 'simit-bag', g: 2, note: 'Önce ayran almıştık.', src: 'Simit{|*_}@E_DA_BITISIK{*d|t}@E_DA_TAe aldık.', ok: 'Ayran aldık, simit de. Bağlaç “te” biçiminde yazılmaz.' },
+    { k: 'sokak-ek', g: 3, note: 'Soru: Çocuk nerede oynuyor?', src: 'Çocuk sokak{*|_}@E_DA_AYRI{d|*t}@E_DA_TAa oynuyor.', ok: 'Yer eki bitişik yazılır; “k” sert olduğu için “ta”.' },
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 3. Prova: kırmızı kalemle iki işaret
+  level(3, 'proof', 'Fotoğraf haberi', 'Kırmızı kalem', 'Provadaki iki yeri ayrı ayrı işaretle.', 'E_DA_CIFT', 'Hangisi “nerede?”ye cevap, hangisi “o da” diyor?', [
+    { k: 'ev', g: 0, note: 'Okulda ders çalıştı, sonra eve geldi.', src: 'Ev{*|_}de{|*_}de ders çalıştı.', ok: 'İlki yer eki, bitişik. İkincisi bağlaç, ayrı.' },
+    { k: 'okul', g: 1, note: 'Parkta top oynamıştık.', src: 'Okul{*|_}da{|*_}da top oynadık.', ok: 'Okulda: yer. Ondan sonraki “da”: bağlaç.' },
+    { k: 'sen', g: 2, note: 'Kardeşin bahçede bekliyor.', src: 'Sen{|*_}de bahçe{*|_}de bekle.', ok: '“Sen de” bağlaç; “bahçede” yer eki.' },
+    { k: 'park', g: 3, note: 'Meydanda müzik vardı.', src: 'Park{*|_}ta{|*_}da müzik vardı.', ok: 'Parkta: yer eki. Sonraki “da”: bağlaç.' },
+    { k: 'dayim', g: 2, note: 'Teyzem köyde kaldı.', src: 'Dayım{|*_}da köy{*|_}de kaldı.', ok: '“Dayım da” bağlaç; “köyde” yer eki.' },
+  ]);
+
+  // ---------------------------------------------------------------- 4. Kaynak rayı: ki
+  level(4, 'weld', 'Fotoğraf haberi', 'Kaynak rayı', 'Son parçayı kaynat ya da uzak bırak.', 'E_KI_BAGLAC', 'Bu söz kalıplaşıp tek kelime mi oldu?', [
+    { k: 'bilmem', g: 0, note: 'Köşe yazısı', src: 'Bilmem{|*_}@E_KI_BAGLACki ne yazsam?', ok: 'Buradaki “ki” bağlaçtır, ayrı yazılır.' },
+    { k: 'sanki', g: 1, note: 'Hava haberi', src: 'San{*|_}@E_KI_KALIPki kış geldi.', ok: '“Sanki” kalıplaşmıştır, bitişik yazılır.' },
+    { k: 'duydum', g: 2, note: 'Okul haberi', src: 'Duydum{|*_}@E_KI_BAGLACki şenlik varmış.', ok: '“Duydum ki”: bağlaç ayrı yazılır.' },
+    { k: 'cunku', g: 1, note: 'Spor haberi', src: 'Maç ertelendi çün{*|_}@E_KI_KALIPkü yağmur yağdı.', ok: '“Çünkü” kalıplaşmıştır, bitişik yazılır.' },
+    { k: 'belki', g: 3, note: 'Duyuru', src: 'Bel{*|_}@E_KI_KALIPki yarın gelir.', ok: '“Belki” bitişik yazılan kalıplardandır.' },
+    { k: 'demek', g: 2, note: 'Muhabir notu', src: 'Demek{|*_}@E_KI_BAGLACki haber doğru.', ok: '“Demek ki”: bağlaç ayrı yazılır.' },
+    { k: 'oysa', g: 3, note: 'Gezi yazısı', src: 'Oysa{*|_}@E_KI_KALIPki hava güneşliydi.', ok: '“Oysaki” kalıplaşmıştır, bitişik yazılır.' },
+  ], { start: 'unset', need: 3 });
+
+  // ---------------------------------------------------------------- 5. İki muhabir: -ki eki mi, ki bağlacı mı
+  const R5 = ['Ek', 'Bağlaç'];
+  const duel = (k, g, pre, a, b, post, ek, ok) => ({ k, g, note: 'İki muhabir iki ayrı yazım getirdi.', line: [pre, 0, post], slots: [{ o: [a, b], a: 0, c: 'E_KI_EK' }, { o: R5, a: ek ? 0 : 1, c: 'E_KI_GEREKCE' }], ok });
+  level(5, 'duel', 'Röportaj', 'İki muhabir', 'Haklı muhabiri ve gerekçesini seç.', 'E_KI_EK', 'Bu parça bir ek mi, iki cümleyi bağlayan söz mü?', [
+    duel('aksam', 0, '', 'Akşamki', 'Akşam ki', ' maçı kazandık.', true, '“-ki” burada “hangi maç?”ı söyleyen ektir, bitişik.'),
+    duel('yoruldu', 1, 'Öyle ', 'yoruldu ki', 'yorulduki', ' hemen uyudu.', false, 'İki cümleyi bağlayan “ki” ayrı yazılır.'),
+    duel('yarin', 2, '', 'Yarınki', 'Yarın ki', ' tören bahçede.', true, 'Aitlik eki “-ki” bitişik yazılır.'),
+    duel('gordum', 1, '', 'Gördüm ki', 'Gördümki', ' herkes gelmiş.', false, 'Bağlaç olan “ki” ayrı yazılır.'),
+    duel('dunku', 2, '', 'Dünkü', 'Dün kü', ' yarışı izledik.', true, 'Ek “-kü” biçiminde de kelimeye bitişir.'),
+    duel('yoldaki', 3, '', 'Yoldaki', 'Yolda ki', ' tabelayı okuduk.', true, '“Hangi tabela?” diyen ek bitişik yazılır.'),
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 6. Çevirmeli telefon: soru eki
+  const mi = (k, g, note, pre, a) => ({ k, g, note, src: `${pre}{|*_}@E_MI_BITISIK{${['mı', 'mi', 'mu', 'mü'].map((x) => (x === a ? `*${x}` : x)).join('|')}}@E_MI_UYUM?`, ok: `Soru eki ayrı yazılır, önceki ünlüye uyar: “${a}”.` });
+  level(6, 'phone', 'Röportaj', 'Telefon röportajı', 'Soru ekini kadranda çevir, yerine oturt.', 'E_MI_UYUM', 'Ekten önceki kelimenin son ünlüsü hangisi?', [
+    mi('mac', 0, 'Hattın ucunda takım kaptanı var.', 'Maçı gördün', 'mü'),
+    mi('kitap', 1, 'Hattın ucunda kütüphaneci var.', 'Kitabı okudun', 'mu'),
+    mi('odev', 2, 'Hattın ucunda sınıf başkanı var.', 'Ödevin bitti', 'mi'),
+    mi('takim', 3, 'Hattın ucunda antrenör var.', 'Takım kazandı', 'mı'),
+    mi('hava', 1, 'Hattın ucunda bahçıvan var.', 'Hava soğuk', 'mu'),
+    mi('sut', 2, 'Hattın ucunda veteriner var.', 'Kedi süt içti', 'mi'),
+    mi('yol', 3, 'Hattın ucunda servis şoförü var.', 'Yol açık', 'mı'),
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 7. Daktilo: soru ekinden sonraki ekler
+  const type = (k, g, note, parts, ans) => ({ k, g, note, seq: { keys: [...parts, ' '], ans }, ok: 'Soru eki ayrı başlar; sonraki ekler ona bitişir.' });
+  level(7, 'type', 'Röportaj', 'Daktilo', 'Parça tuşlarıyla soruyu yaz.', 'E_MI_EK', 'Soru eki hangi parça? Ondan sonrakiler nereye yapışır?', [
+    type('hazir', 0, 'Sunucu takıma seslendi: hazırlık soruluyor.', ['sınız', 'Hazır', 'mı'], 'Hazır mısınız'),
+    type('gelecek', 1, 'Muhabir arkadaşına soruyor.', ['sin', 'mi', 'Gelecek'], 'Gelecek misin'),
+    type('okuyor', 2, 'Sınıf okuma saatini soruyor.', ['yuz', 'Okuyor', 'mu'], 'Okuyor muyuz'),
+    type('miydi', 3, 'Muhabir dünkü planı soruyor.', ['ydi', 'Gelecek', 'mi'], 'Gelecek miydi'),
+    type('yorgun', 1, 'Muhabir koşucuya soruyor.', ['sun', 'Yorgun', 'mu'], 'Yorgun musun'),
+    type('uzgun', 2, 'Muhabir kaleciye soruyor.', ['sün', 'mü', 'Üzgün'], 'Üzgün müsün'),
+  ]);
+
+  // ---------------------------------------------------------------- 8. Çırağın kural kartı: “mi” ayrı mı, kelimenin parçası mı
+  const card = (pre, mid, post, apart) => ({ pre, mid, post, apart });
+  const rule = (k, g, cards) => ({
+    k, g, note: 'Çırak Pamuk bu parçaları hangi sütuna asacağını bilmiyor.', cards,
+    line: cards.flatMap((c, i) => [i ? '  •  ' : '', c.pre, i, c.mid + c.post]),
+    slots: cards.map((c) => ({ o: ['', ' '], a: c.apart ? 1 : 0, c: c.apart ? 'E_MI_ANLAM' : 'E_MI_KELIME' })),
+    ok: 'Görevi soru olmasa da “mi” eki ayrı; kelimenin parçasıysa bitişik.',
+  });
+  level(8, 'cork', 'Röportaj', 'Çırağın kartı', 'Her kartı doğru sütuna as.', 'E_MI_ANLAM', '“mi” çıkınca geriye anlamlı bir söz kalıyor mu?', [
+    rule('k1', 0, [card('Güzel', 'mi', ' güzel!', true), card('Ge', 'mi', ' geldi.', false), card('Yağdı', 'mı', ' çıkamayız.', true)]),
+    rule('k2', 1, [card('Kuş ye', 'mi', ' aldık.', false), card('Sen de', 'mi', ' geldin?', true), card('Hızlı', 'mı', ' hızlı!', true)]),
+    rule('k3', 2, [card('Kale', 'mi', ' kayboldu.', false), card('Tatlı', 'mı', ' tatlı!', true), card('Ha', 'mu', 'r yoğurdu.', false)]),
+    rule('k4', 3, [card('Zil çaldı', 'mı', ' koşarız.', true), card('Ke', 'mi', 'k buldu.', false), card('Uzun', 'mu', ' uzun bir yol.', true)]),
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 9. Tabela boyama: yer adı ve tür sözü
+  const up = (w) => { const f = w[0], U = f.toLocaleUpperCase('tr'), l = f.toLocaleLowerCase('tr'); return { U: U + w.slice(1), l: l + w.slice(1), big: f === U }; };
+  // Her sözün baş harfi bir yer: doğru biçim yazıldığı gibidir.
+  const caps = (text, codes) => {
+    const line = [], slots = [];
+    text.split(' ').forEach((w, i) => {
+      if (i) line.push(' ');
+      const u = up(w), c = Array.isArray(codes) ? codes[i] : codes;
+      if (!c) { line.push(w); return; }
+      line.push(slots.length, w.slice(1));
+      slots.push({ o: [u.l[0], u.U[0]], a: u.big ? 1 : 0, c });
+    });
+    return { line, slots };
+  };
+  const sign = (k, g, pic, text, codes, ok) => ({ k, g, pic, note: 'Tabela ustası boyayı sana bıraktı.', ...caps(text, codes), ok });
+  level(9, 'sign', 'Gezi köşesi', 'Tabela boyama', 'Baş harflere dokunup tabelayı boya.', 'E_BUYUK_YER', 'Bu söz yerin adından mı, yoksa sonradan mı eklenmiş?', [
+    sign('van', 0, 'x-lake', 'Van Gölü', 'E_BUYUK_YER', 'Göl sözü adın parçasıdır: ikisi de büyük.'),
+    sign('konya', 1, 'x-city', 'Konya ili', ['E_BUYUK_YER', 'E_BUYUK_IL'], '“İl” sözü özel ada dâhil değil: küçük.'),
+    sign('erciyes', 2, 'x-mountain', 'Erciyes Dağı', 'E_BUYUK_YER', '“Dağı” adın parçasıdır: büyük başlar.'),
+    sign('etimesgut', 1, 'x-city', 'Etimesgut ilçesi', ['E_BUYUK_YER', 'E_BUYUK_IL'], '“İlçe” sözü küçük, yer adı büyük başlar.'),
+    sign('tuna', 2, 'x-river', 'Tuna Nehri', 'E_BUYUK_YER', '“Nehri” tür sözü adla birlikte büyük yazılır.'),
+    sign('taflan', 3, 'x-river', 'Taflan köyü', ['E_BUYUK_YER', 'E_BUYUK_IL'], '“Köy” sözü küçük yazılır.'),
+    sign('ege', 3, 'x-lake', 'Ege Denizi', 'E_BUYUK_YER', '“Denizi” adın parçasıdır: büyük.'),
+  ]);
+
+  // ---------------------------------------------------------------- 10. Kasaba haritası: yanlış tabelayı bul
+  const hunt = (k, g, note, pairs) => ({
+    k, g, note, line: pairs.flatMap((p, i) => [i ? '  •  ' : '', i]),
+    slots: pairs.map(([right, wrong, c]) => ({ o: [right, wrong], a: 0, c: c || 'E_BUYUK_ADRES' })),
+    ok: 'Cadde, sokak, yapı sözleri adla büyük; il, köy küçük.',
+  });
+  level(10, 'map', 'Gezi köşesi', 'Kasaba turu', 'Haritada yanlış tek tabelayı bul, düzelt.', 'E_BUYUK_ADRES', 'Her tabeladaki son söz adın parçası mı?', [
+    hunt('h1', 0, 'Haritada bir tabela yanlış.', [['Gül Sokağı', 'Gül sokağı'], ['Galata Köprüsü', 'Galata köprüsü'], ['Taflan köyü', 'Taflan Köyü', 'E_BUYUK_IL'], ['Zafer Meydanı', 'Zafer meydanı']]),
+    hunt('h2', 1, 'Belediye bir tabelayı yanlış asmış.', [['Nene Hatun Caddesi', 'Nene Hatun caddesi'], ['Beyazıt Kulesi', 'Beyazıt kulesi'], ['Konya ili', 'Konya İli', 'E_BUYUK_IL'], ['Yunus Emre Mahallesi', 'Yunus Emre mahallesi']]),
+    hunt('h3', 2, 'Turistler bir tabelaya gülüyor.', [['Ankara Kalesi', 'Ankara kalesi'], ['Ziya Gökalp Bulvarı', 'Ziya Gökalp bulvarı'], ['Horozlu Han', 'Horozlu han'], ['Etimesgut ilçesi', 'Etimesgut İlçesi', 'E_BUYUK_IL']]),
+    hunt('h4', 3, 'Postacı bir adreste takıldı.', [['İnkılap Sokağı', 'İnkılap sokağı'], ['Karaköy Meydanı', 'Karaköy meydanı'], ['Uzungöl beldesi', 'Uzungöl Beldesi', 'E_BUYUK_IL'], ['Mostar Köprüsü', 'Mostar köprüsü']]),
+  ], { start: 'one', need: 2 });
+
+  // ---------------------------------------------------------------- 11. Pazar oluğu: yer adlı ürünler
+  const crate = (k, g, pic, text, codes) => ({ k, g, pic, note: 'Pazarcının etiketi dağıldı.', ...caps(text, codes), ok: 'Yalnız yer adı büyük başlar; ürünün adı küçük kalır.' });
+  level(11, 'chute', 'Gezi köşesi', 'Pazar etiketi', 'Her sözü büyük ya da küçük oluğa at.', 'E_BUYUK_BILESIK', 'Hangi söz tek başına bir yerin ya da milletin adı?', [
+    crate('antep', 0, 'x-fistik', 'Antep fıstığı', 'E_BUYUK_BILESIK'),
+    crate('bruksel', 1, 'x-lahana', 'Brüksel lahanası', 'E_BUYUK_BILESIK'),
+    crate('van', 2, 'x-kedi', 'Van kedisi', 'E_BUYUK_BILESIK'),
+    crate('hindistan', 3, 'x-ceviz', 'Hindistan cevizi', 'E_BUYUK_BILESIK'),
+  ], { start: 'unset', need: 2 });
+
+  // ---------------------------------------------------------------- 12. Kapı plakası: kurum adı ve kesme
+  const plate = (k, g, pic, pre, suffix, note) => {
+    const c = caps(pre, 'E_BUYUK_KURUM');
+    return { k, g, pic, note, line: [...c.line, c.slots.length, suffix], slots: [...c.slots, { o: ['', '’'], a: 0, c: 'E_KURUM_KESME' }], ok: 'Kurum adının her sözü büyük; gelen ek kesmeyle ayrılmaz.' };
+  };
+  level(12, 'engrave', 'Kültür sayfası', 'Kapı plakası', 'Harfleri döv; kesmeyi tak ya da bırak.', 'E_KURUM_KESME', 'Bu bir kurumun adı mı? Kuruma gelen ek nasıl yazılır?', [
+    plate('tdk', 0, 'x-parliament', 'Türk Dil Kurumu', 'ndan', 'Haber: Sözlük bu kurumdan geldi.'),
+    plate('tbmm', 1, 'x-parliament', 'Büyük Millet Meclisi', 'ne', 'Haber: Öğrenciler mektup yazdı.'),
+    plate('kutuphane', 2, 'x-mansion', 'Millî Kütüphane', 'ye', 'Haber: Eski dergiler bağışlandı.'),
+    plate('yesilay', 3, 'x-mansion', 'Yeşilay Derneği', 'ne', 'Haber: Sınıfımız başvurdu.'),
+    plate('lise', 2, 'x-mansion', 'Çankaya Lisesi', 'nde', 'Haber: Sergi açıldı.'),
+  ]);
+
+  // ---------------------------------------------------------------- 13. İp bağlama: asıl mı kastediliyor
+  const tie = (k, g, note, pre, small, big, post, specific, pics) => ({
+    k, g, note, pics, line: [pre, 0, post], slots: [{ o: [small, big], a: specific ? 1 : 0, c: 'E_BUYUK_ASIL' }],
+    ok: specific ? 'Adı belli olan kastediliyor: söz büyük başlar.' : 'Herhangi biri anlatılıyor: söz küçük kalır.',
+  });
+  level(13, 'string', 'Kültür sayfası', 'İp bağlama', 'Sözü anlattığı resme iple bağla.', 'E_BUYUK_ASIL', 'Cümlede adı belli bir kurum mu var, herhangi biri mi?', [
+    tie('meclis', 0, 'Önceki cümle: Türkiye Büyük Millet Meclisi toplandı.', 'Bu yıl ', 'meclis', 'Meclis', ' erken açıldı.', true, ['x-parliament', 'x-villagers']),
+    tie('sinifmeclis', 1, 'Haber: Sınıfta bir toplantı grubu var.', 'Sınıfça bir ', 'meclis', 'Meclis', ' kurduk.', false, ['x-parliament', 'x-villagers']),
+    tie('kosk', 2, 'Önceki cümle: Heyet Çankaya Köşkü’ne gitti.', 'Konuklar ', 'köşk', 'Köşk', '’ten ayrıldı.', true, ['x-mansion', 'x-gazebo']),
+    tie('bahcekosk', 3, 'Haber: Dedem bahçede çalışıyor.', 'Dedem bahçeye küçük bir ', 'köşk', 'Köşk', ' yaptı.', false, ['x-mansion', 'x-gazebo']),
+    tie('koymeclis', 3, 'Haber: Akşam köy odasında sohbet vardı.', 'Komşular ayrı bir ', 'meclis', 'Meclis', ' kurdu.', false, ['x-parliament', 'x-villagers']),
+  ], { start: 'unset', need: 3 });
+
+  // ---------------------------------------------------------------- 14. Kitap sırtı: eser adı dizme
+  const book = (k, g, note, keys, ans) => ({ k, g, note, seq: { keys, ans, words: true }, ok: 'Eser adında ve, ile, ki, da küçük; “gazetesi” de küçük.' });
+  level(14, 'spine', 'Kültür sayfası', 'Kitap rafı', 'Sözleri sırayla kitap sırtına diz.', 'E_BUYUK_ESER', 'Hangi söz adın parçası, hangisi bağlayan küçük söz?', [
+    book('suc', 0, 'Rafta roman: suç ve ceza', ['Ceza', 'ceza', 've', 'Ve', 'Suç'], 'Suç ve Ceza'),
+    book('leyla', 1, 'Rafta eski hikâye: leyla ile mecnun', ['Mecnun', 'İle', 'Leyla', 'ile', 'mecnun'], 'Leyla ile Mecnun'),
+    book('milliyet', 2, 'Cümle: Dedem her sabah milliyet gazetesi okur.', ['gazetesi', 'Milliyet', 'Gazetesi', 'milliyet'], 'Milliyet gazetesi'),
+    book('mai', 1, 'Rafta roman: mai ve siyah', ['siyah', 'Mai', 'Ve', 'Siyah', 've'], 'Mai ve Siyah'),
+    book('ben', 3, 'Rafta deneme kitabı: ben de yazdım', ['de', 'Yazdım', 'Ben', 'De', 'yazdım'], 'Ben de Yazdım'),
+    book('dergi', 2, 'Cümle: Kütüphanede türk dili dergisi var.', ['Dili', 'dergisi', 'Türk', 'Dergisi', 'dili'], 'Türk Dili dergisi'),
+  ]);
+
+  // ---------------------------------------------------------------- 15. Takvim silindirleri
+  const drum = (k, g, pre, text, codes, post) => {
+    const c = caps(text, codes);
+    return { k, g, note: 'Takvim yaprağının harf silindirleri döndü.', line: [pre, ...c.line, post], slots: c.slots, ok: 'Bayram, gün, olay adı büyük; sonrasındaki sıradan söz küçük.' };
+  };
+  const O = 'E_BUYUK_OLAY';
+  level(15, 'drum', 'Kültür sayfası', 'Takvim silindiri', 'Silindirleri çevirip takvim cümlesini kur.', O, 'Hangi sözler o günün ya da olayın adı?', [
+    drum('cumhuriyet', 0, 'Okulda ', 'Cumhuriyet Bayramı töreni', O, ' var.'),
+    drum('anneler', 1, 'Çocuklar ', 'Anneler Günü hediyesi', O, ' hazırladı.'),
+    drum('kurtulus', 2, 'Müzede ', 'Kurtuluş Savaşı sergisi', O, ' açıldı.'),
+    drum('ilkcag', 3, 'Duvarda ', 'İlk Çağ haritası', O, ' asılı.'),
+    drum('lale', 1, 'Parka ', 'Lale Devri bahçesi', O, ' kurdular.'),
+    drum('kurban', 2, 'Dedem ', 'Kurban Bayramı sabahı', O, ' erken kalktı.'),
+  ]);
+
+  // ---------------------------------------------------------------- 16. Harf kalıbını yuvaya sürükleme
+  const hole = (k, g, note, pre, word, post, ok) => {
+    const u = up(word);
+    return { k, g, note, line: [pre, 0, word.slice(1) + post], slots: [{ o: [u.l[0], u.U[0]], a: u.big ? 1 : 0, c: 'E_BUYUK_TUREMIS' }], ok };
+  };
+  level(16, 'hole', 'Kültür sayfası', 'Boş yuva', 'Doğru harf kalıbını boş yuvaya sürükle.', 'E_BUYUK_TUREMIS', 'Söz hâlâ o yeri, kişiyi mi anlatıyor; yeni anlam mı kazanmış?', [
+    hole('konyali', 0, 'Yeni öğrenci tanıtılıyor.', '', 'Konyalı', ' arkadaşımız geldi.', 'Özel addan türeyen söz büyük başlar.'),
+    hole('hicaz', 1, 'Müzik köşesi', 'Korodan ', 'hicaz', ' bir şarkı dinledik.', 'Burada müzik makamının adı: küçük yazılır.'),
+    hole('turkce', 2, 'Ders programı', 'Yarın ', 'Türkçe', ' dersi var.', 'Dil adı büyük başlar.'),
+    hole('amper', 1, 'Bilim köşesi', 'Beş ', 'amperlik', ' sigorta taktık.', 'Birim adı yeni anlam kazanmış: küçük.'),
+    hole('avrupali', 2, 'Konuk haberi', '', 'Avrupalı', ' konuklar okulu gezdi.', 'Özel addan türeyen söz büyük başlar.'),
+    hole('lira', 3, 'Kantin haberi', 'Simit on ', 'lira', ' oldu.', 'Para birimleri küçük harfle yazılır.'),
+    hole('nihavent', 3, 'Müzik köşesi', 'Sonra ', 'nihavent', ' bir beste çaldı.', 'Makam adı küçük yazılır.'),
+  ], { start: 'unset', need: 3 });
+
+  // ---------------------------------------------------------------- 17. Kısaltma zımbası
+  const punch = (k, g, long, ans, keys) => ({ k, g, note: 'Manşete sığmıyor; kısaltman gerek.', long, seq: { keys, ans }, ok: ans === ans.toLocaleUpperCase('tr') ? 'Büyük harfli kısaltmada nokta kullanılmaz.' : 'Ölçü birimi kısaltması küçük ve noktasızdır.' });
+  level(17, 'punch', 'Son baskı', 'Kısaltma zımbası', 'Uzun adı harf harf kısaltmaya zımbala.', 'E_KISA_YAZIM', 'Bu bir kurum, ülke adı mı, ölçü birimi mi?', [
+    punch('tdk', 0, 'Türk Dil Kurumu', 'TDK', ['D', 'k', '.', 'T', 't', 'K', 'd']),
+    punch('kg', 1, 'kilogram', 'kg', ['G', 'k', '.', 'K', 'g']),
+    punch('tbmm', 2, 'Türkiye Büyük Millet Meclisi', 'TBMM', ['M', 'b', 'T', '.', 'B', 'm']),
+    punch('cm', 1, 'santimetre', 'cm', ['M', 's', 'c', '.', 'S', 'm']),
+    punch('abd', 2, 'Amerika Birleşik Devletleri', 'ABD', ['B', '.', 'a', 'D', 'A', 'd']),
+    punch('km', 3, 'kilometre', 'km', ['.', 'M', 'k', 'm', 'K']),
+  ]);
+
+  // ---------------------------------------------------------------- 18. Sütun sürgüsü: kısaltmaya gelen ek
+  const slide = (k, g, note, abbr, ends, good, post, why, apo = 1) => ({
+    k, g, note, line: [abbr, 0, 1, post], slots: [{ o: ['', '’'], a: apo, c: 'E_KISA_KESME' }, { o: ends, a: ends.indexOf(good), c: 'E_KISA_EK' }], ok: why,
+  });
+  level(18, 'slider', 'Son baskı', 'Sütun sürgüsü', 'Sürgüden eki seç, kesmeye karar ver.', 'E_KISA_EK', 'Kısaltmayı yüksek sesle nasıl okuyorsun?', [
+    slide('tdk', 0, 'Duyuru', 'TDK', ['dan', 'den', 'tan', 'ten'], 'den', ' yeni sözlük geldi.', '“Te-de-ke” diye okunur: ek son harfe uyar.'),
+    slide('nato', 1, 'Dünya haberi', 'NATO', ['den', 'dan', 'ten', 'tan'], 'dan', ' açıklama geldi.', 'Kelime gibi okunur: ek okunuşa uyar.'),
+    slide('cm', 3, 'Bilim köşesi', 'cm', ['yı', 'yi', 'i', 'ı'], 'yi', ' metreye çevirdik.', '“Santimetre” diye okunur: “-yi”.'),
+    slide('unesco', 1, 'Gezi haberi', 'UNESCO', ['ye', 'ya', 'e', 'a'], 'ya', ' başvuru yapıldı.', 'Kelime gibi okunur: “-ya”.'),
+    slide('kg', 3, 'Kantin haberi', 'kg', ['den', 'dan', 'tan', 'ten'], 'dan', ' az un kaldı.', '“Kilogram” diye okunur: “-dan”.'),
+    slide('trt', 3, 'Televizyon haberi', 'TRT', ['dan', 'den', 'tan', 'ten'], 'den', ' ekip geldi.', 'Son harf “te” okunur: “-den”.'),
+    slide('vb', 2, 'Kırtasiye haberi', 'Silgi vb.', ['ları', 'leri', 'lar', 'ler'], 'leri', ' dağıtıldı.', 'Noktalı kısaltmada ek kesmeyle ayrılmaz.', 0),
+    slide('m2', 2, 'Bahçe haberi', 'Alanı m²', ['ya', 'ye', 'a', 'e'], 'ye', ' çevirdik.', 'Üslü kısaltmada ek kesmeyle ayrılmaz.', 0),
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 19. Geri dönen prova: düzelt ve gerekçe damgala
+  const REASONS = ['Sonu noktalı', 'Üs işaretli', 'Harf ya da birim'];
+  const back = (k, g, pre, right, wrong, post, reason, why) => ({
+    k, g, note: 'Başmürettip bu satırı kırmızıyla geri yolladı.', reasons: REASONS,
+    line: [pre, 0, post], slots: [{ o: [right, wrong], a: 0, c: 'E_KISA_NOKTA' }, { o: REASONS, a: reason, c: 'E_KISA_GEREKCE' }], ok: why,
+  });
+  level(19, 'returned', 'Son baskı', 'Geri dönen prova', 'Doğru yazımı seç, gerekçe damgasını bas.', 'E_KISA_NOKTA', 'Kısaltma nasıl bitiyor: nokta mı, üs mü, harf mi?', [
+    back('vb', 0, 'Kalem, silgi ', 'vb.leri', 'vb.’leri', ' dağıtıldı.', 0, 'Noktalı kısaltmaya gelen ek kesmeyle ayrılmaz.'),
+    back('m2', 1, 'Alanı ', 'm²ye', 'm²’ye', ' çevirdik.', 1, 'Üslü kısaltmaya gelen ek kesmeyle ayrılmaz.'),
+    back('cm', 2, 'Sonucu ', 'cm’yi', 'cmyi', ' kullanarak bulduk.', 2, 'Birim kısaltmasında ek kesmeyle ayrılır.'),
+    back('alm', 3, 'Bu söz ', 'Alm.dan', 'Alm.’dan', ' geçmiş.', 0, 'Noktadan sonra ek doğrudan yazılır.'),
+    back('tdk', 2, 'Haber ', 'TDK’den', 'TDKden', ' alındı.', 2, 'Büyük harfli kısaltmada ek kesmeyle ayrılır.'),
+    back('cm3', 1, 'Hacmi ', 'cm³e', 'cm³’e', ' çevirdik.', 1, 'Üs işaretinden sonra kesme konmaz.'),
+  ], { start: 'unset' });
+
+  // ---------------------------------------------------------------- 20. Son sayfa denetimi: kaç yanlış bilinmiyor
+  const front = (k, g, pairs) => ({
+    k, g, note: 'Baskıdan önce son okuma. Yanlış sayısı belli değil, hiç olmayabilir.', line: pairs.flatMap((p, i) => [i ? '\n' : '', i]),
+    slots: pairs.map(([right, wrong]) => ({ o: [right, wrong], a: 0, c: 'E_SON' })), ok: 'Sayfa temiz. Her satır kuralına uygun.',
+  });
+  level(20, 'front', 'Son baskı', 'Son okuma', 'Yanlış satır varsa dokun, düzelt; sonra bas.', 'E_SON', 'Satırı sesli oku: ekler, bağlaçlar, büyük harfler yerinde mi?', [
+    front('f1', 0, [['Okulda da şenlik var.', 'Okul da da şenlik var.'], ['Gösteri bahçede.', 'Gösteri bahçe de.'], ['Gelecek misin?', 'Gelecekmisin?'], ['Van Gölü gezisi planlandı.', 'Van gölü gezisi planlandı.'], ['TDK’den sözlük geldi.', 'TDKden sözlük geldi.']]),
+    front('f2', 1, [['Akşamki maç ertelendi.', 'Akşam ki maç ertelendi.'], ['Duydum ki sergi açılmış.', 'Duydumki sergi açılmış.'], ['Konya ili gezildi.', 'Konya İli gezildi.'], ['Sen de gel.', 'Sende gel.'], ['Kitapta harita var.', 'Kitap ta harita var.']]),
+    front('f3', 2, [['Güzel mi güzel bir gün.', 'Güzelmi güzel bir gün.'], ['Antep fıstığı aldık.', 'Antep Fıstığı aldık.'], ['Gül Sokağı kapalı.', 'Gül sokağı kapalı.'], ['Yarınki tören bahçede.', 'Yarın ki tören bahçede.'], ['Sanki bahar geldi.', 'San ki bahar geldi.']]),
+    front('f4', 3, [['Türk Dil Kurumundan yanıt geldi.', 'Türk Dil Kurumu’ndan yanıt geldi.'], ['Simit de aldık.', 'Simit te aldık.'], ['Anneler Günü kutlandı.', 'Anneler günü kutlandı.'], ['Hazır mısınız?', 'Hazır mı sınız?'], ['Ağaç da çiçek açtı.', 'Ağaçda çiçek açtı.']]),
+  ], { start: 'some', need: 2 });
+
+  window.BE_CONTENT = { LEVELS: L, split };
 })();

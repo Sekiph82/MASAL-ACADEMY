@@ -317,6 +317,226 @@
     "license": "OFL-1.1",
     "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
    }
+  },
+  {
+   "path": "leylek.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "e4ac819b81c2bc21abb68417ce1a90e60a6162269d0de2cc2a6575fc2f54592f"
+   }
+  },
+  {
+   "path": "p3-araba-yalniz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "1a3dd490223d35acbc76987bf14be3c0c31b57a9a9017b7c6c9c5fcbb3fd8293"
+   }
+  },
+  {
+   "path": "p3-balon-yalniz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "6a041b06d5cc47d06967e771e806c90c585115cdb4c0db2da809d962d2f6afb9"
+   }
+  },
+  {
+   "path": "p3-dede-papagan.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "3d8e3464d43466cf4140ac1f5dda013c72b26741289c7004e2fbae1815df1a4b"
+   }
+  },
+  {
+   "path": "p3-kiz-kopek.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "88f1f46c8957422b44730275003b90bc6446ec6a75e497f673d4f79cd4b34fd6"
+   }
+  },
+  {
+   "path": "pamuk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "d55f3f13edf0538abc7c6fbc52838381d85612544929adef1452fec7d90bb230"
+   }
+  },
+  {
+   "path": "sincap.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "8179bfd25e9f2c1e5e7f11f99aec30d28cd22e00ecc50966e9574b2b1f78f850"
+   }
+  },
+  {
+   "path": "x-ceviz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "537f91d0b872fada54d54c0510d6e6d7d2b274dddc3a3936b0b9e7b62a1ee78b"
+   }
+  },
+  {
+   "path": "x-city.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "8bb92d48c31f9b27248679d311681102b93206251571a914292b9ba5eee2f4d0"
+   }
+  },
+  {
+   "path": "x-fistik.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "2e01b2dc753cf86f3b315ac646de8afbfc58c5178cde38c41d97f2f3bfe0be7f"
+   }
+  },
+  {
+   "path": "x-gazebo.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "cec58ce85481cf5062c8e0eddd08b934497b79e917d7ec1c5f9aae320affc495"
+   }
+  },
+  {
+   "path": "x-kedi.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "f1b73eb2de434a534061a69c60409ba902374c933e330c87dee2051b80452a6c"
+   }
+  },
+  {
+   "path": "x-lahana.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "c99fb32b64bd19fdeb5f945ed86bc190fdf0f5af1ad100c4de73a6810d69c760"
+   }
+  },
+  {
+   "path": "x-lake.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "d9a20f5f52b66d5524413e33249ec97073abe79e373a3904bb34867af89ece59"
+   }
+  },
+  {
+   "path": "x-mansion.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "a86170bc7c8451e4ce7c7ea3faed390a8c13a6e66df6f70d139923c44d087bcd"
+   }
+  },
+  {
+   "path": "x-mountain.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "cb94c785c6b2e5a8b7188eeb046ac78f8f22c1edbb1a6eda2305109e7d36bf22"
+   }
+  },
+  {
+   "path": "x-parliament.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "8a8f5866027d3dd61d7f0aea8376548f3af9d3f913c979d39bfa01043fa3f2ce"
+   }
+  },
+  {
+   "path": "x-river.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "da598a60eeb3300d60ed63c3df0e31fb13776cdd9588e0fbc87d1ebcae81ab34"
+   }
+  },
+  {
+   "path": "x-town.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "5dbcbb8a16124b2baf59a0b225d62ace1d351c480f44c086442cb7f5f3bb44a9"
+   }
+  },
+  {
+   "path": "x-villagers.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "57a61b0bcb09a98d466f29adc23ba2554cec59327b24f861380fb4e49c36d0d3"
+   }
   }
  ]
 }

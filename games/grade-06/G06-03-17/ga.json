@@ -1,10 +1,10 @@
 {
   "id": "g06-03-17",
   "title": "Baş Editör",
-  "tagline": "Dizgiyi düzelt, gazeteyi bas",
-  "knowledgeGoal": "Yer bildiren -da/-de ekini bağlaç olan da/de'den anlamına bakarak ayırır ve doğru yazar.",
+  "tagline": "Yirmi iş, bir okul gazetesi",
+  "knowledgeGoal": "Büyük harf, da/de, ki, soru eki ve kısaltmaların yazımını bağlama bakarak doğru yapar.",
   "genre": "bulmaca",
-  "minutes": 8,
+  "minutes": 25,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -14,12 +14,12 @@
     "episodes": 3,
     "randomEpisodes": 4,
     "idleEpisodes": 3,
-    "maxSteps": 2000,
+    "maxSteps": 4000,
     "minWinSteps": 8,
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": {
     "locales": [
       "tr"
@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "gap-5"
+    "firstAction": "s-4-0"
   },
   "firstlook": {
     "tr": {
@@ -36,13 +36,13 @@
         "Editör"
       ],
       "goal": [
-        "altyazıyı"
+        "altyazı"
       ],
       "firstAction": [
-        "boşluğa dokun"
+        "Parlayan yere dokun"
       ],
       "confirmed": [
-        "birleşti"
+        "Parlayan"
       ],
       "nextAction": [
         "Baskıya ver"
@@ -63,7 +63,7 @@
     "camera": "Önden görünüm",
     "conceit": "Yazdığın altyazı basılınca fotoğraf, yazının gerçekte anlattığı şeye dönüşür"
   },
-  "domain": "Türkçe yazım: da/de",
+  "domain": "Türkçe yazım kuralları",
   "platforms": [
     "tablet"
   ],
@@ -91,16 +91,16 @@
         "events": [
           {
             "kind": "click",
-            "target": "[data-ga-action=\"gap-5\"]"
+            "target": "[data-ga-action=\"s-4-0\"]"
           }
         ],
         "expect": {
           "source": "state",
           "path": [
-            "fb",
-            "key"
+            "val",
+            "4"
           ],
-          "equals": "fb.joined"
+          "equals": 0
         }
       }
     ]

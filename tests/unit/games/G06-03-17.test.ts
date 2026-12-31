@@ -1,4 +1,4 @@
-// Baş Editör (G06-03-17) — kural, içerik, tekrar, tahminle geçilemezlik ve kayıt testleri.
+// Baş Editör (G06-03-17) — 20 iş: kural, içerik, tekrar, tahminle geçilemezlik ve kayıt testleri.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -7,110 +7,136 @@ import { gamesDir, loadRules, tools } from '../helpers/game-rules';
 const ID = 'G06-03-17', dir = join(gamesDir, ID), R = loadRules(ID);
 const w: any = {};
 new Function('window', readFileSync(join(dir, 'game', 'content.js'), 'utf8'))(w);
-const C = w.BE_CONTENT;
-const items = Object.values<any>(C.ITEMS);
+const levels = w.BE_CONTENT.LEVELS as any[];
+const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
 const fresh = (seed = 1): any => R.init(seed, tools(seed));
 const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
-const act = (S: any, id: string) => { expect(ids(S), `${S.queue[S.i].key}: ${id}`).toContain(id); R.apply(S, { id }); return S.events as any[]; };
+const act = (S: any, id: string) => { expect(ids(S), `${S.li}/${S.queue[S.i].k}: ${id}`).toContain(id); R.apply(S, { id }); return S.events as any[]; };
 const good = (S: any, sink: any[] = []) => { sink.push(...act(S, [...R.goodActions(S)][0] as string)); };
-const finish = (S: any, sink: any[] = []) => { let n = 0; while (S.stage !== 'done' && n++ < 200) good(S, sink); return S; };
-const set = (S: any) => { let n = 0; while (R.diff(S).length && n++ < 30) act(S, `gap-${R.diff(S)[0]}`); };
-const codes = (ev: any[]) => ev.filter((e) => e.type === 'attempt').map((e) => e.payload.errorCode);
+const finish = (S: any, sink: any[] = []) => { let n = 0; while (S.stage !== 'done' && n++ < 3000) good(S, sink); return S; };
+/** İlgili işin ilk (rehberli) maddesine kadar doğru oynar. */
+const atLevel = (n: number, seed = 1) => { const S = fresh(seed); let k = 0; while (S.li < n - 1 && k++ < 2000) good(S); return S; };
+const toWork = (S: any) => { let k = 0; while (S.queue[S.i].guided && k++ < 60) good(S); return S; };
 
 describe('içerik', () => {
-  it('her çift aynı harflerden oluşur, tek fark yer eki ile bağlaç arasındaki boşluktur', () => {
-    for (const p of C.PAIRS) {
-      const a = C.split(p.ek), b = C.split(p.bag), it = C.ITEMS[`${p.id}-ek`];
-      expect(a.letters).toEqual(b.letters);
-      expect(b.spaces.filter((k: number) => !a.spaces.includes(k))).toEqual([it.daAt]);
-      expect(a.letters.slice(it.daAt, it.daAt + 2).join('')).toBe(p.da);
-      expect(['da', 'de']).toContain(p.da);
-      expect(C.join(a.letters, a.spaces)).toBe(p.ek);
+  it('yirmi işin yirmisi de ayrı bir iştir (ayrı sahne, ayrı talimat)', () => {
+    expect(levels).toHaveLength(20);
+    expect(new Set(levels.map((l) => l.view)).size).toBe(20);
+    expect(new Set(levels.map((l) => l.order)).size).toBe(20);
+    expect(R.LEVELS.map((l: any) => l.id)).toEqual(levels.map((l) => l.id));
+  });
+  it('her maddenin tek doğrusu, hata kodu, hata mesajı ve açıklaması var', () => {
+    for (const l of levels) {
+      expect(new Set(l.items.map((i: any) => i.k)).size, l.id).toBe(l.items.length);
+      for (const it of l.items) {
+        expect(it.ok, `${l.id} ${it.k}`).toBeTruthy();
+        expect(R.answer(it).includes('…')).toBe(false);
+        for (const s of it.slots || []) { expect(s.a, `${l.id} ${it.k}`).toBeGreaterThanOrEqual(0); expect(new Set(s.o).size).toBe(s.o.length); expect(tr[`fb.${s.c}`], s.c).toBeTruthy(); expect(tr[`reader.${s.c}`], s.c).toBeTruthy(); }
+        if (it.seq) { expect(tr[`fb.${l.code}`]).toBeTruthy(); expect(tr[`reader.${l.code}`]).toBeTruthy(); }
+      }
     }
   });
-  it('her cümlenin fotoğrafı, ipucu ve açıklaması var; cümle kaynak dosyasında geçiyor', () => {
+  it('balondaki her söz en çok 20 kelime', () => {
+    const texts = [...Object.entries(tr).filter(([k]) => /^(fb|reader)\./.test(k)).map(([, v]) => v as string), ...levels.flatMap((l) => [`${l.ask} Parlayan yere dokun.`, ...l.items.map((i: any) => i.ok)])];
+    for (const t of texts) expect(t.split(/\s+/).length, t).toBeLessThanOrEqual(20);
+  });
+  it('başlık ve talimat o işin cevabını yazmaz', () => {
+    for (const l of levels) for (const it of l.items) if (it.seq) expect(`${l.title} ${l.order}`).not.toContain(it.seq.ans);
+  });
+  it('fotoğraf ve sahne dosyaları var', () => {
+    const names = levels.flatMap((l) => l.items.flatMap((i: any) => [i.photo, i.other, i.pic, ...(i.pics || [])])).filter(Boolean);
+    for (const n of names) expect(existsSync(join(dir, 'game', 'assets', `${n}.webp`)), n).toBe(true);
+  });
+  it('1. işin her doğru cümlesi kaynak dosyasında geçiyor', () => {
     const source = readFileSync(join(dir, 'design', 'KAYNAK.md'), 'utf8');
-    for (const it of items) {
-      for (const k of ['clue', 'ok', 'means', 'otherMeans']) expect(it[k], `${it.key}.${k}`).toBeTruthy();
-      expect(existsSync(join(dir, 'game', 'assets', `${it.photo}.webp`)), it.photo).toBe(true);
-      expect(source).toContain(it.good);
-    }
+    for (const it of levels[0].items) expect(source).toContain(R.answer(it));
   });
 });
 
 describe('akış', () => {
-  it('doğru yol sayfayı bitirir: rehberli + üç yeni fotoğraf, iki yazım da sorulur, iki kalıp yanlış gelir', () => {
-    for (let seed = 1; seed <= 60; seed++) {
+  it('doğru yol yirmi sayfayı basar; her işte rehberli + yardımsız tekrarlar', () => {
+    for (let seed = 1; seed <= 40; seed++) {
       const events: any[] = []; const S = finish(fresh(seed), events);
       expect(S.stage).toBe('done');
-      expect(S.queue).toHaveLength(4);
-      expect(new Set(S.queue.map((e: any) => C.ITEMS[e.key].pair)).size).toBe(4);
-      expect(new Set(S.queue.slice(1).map((e: any) => C.ITEMS[e.key].kind))).toEqual(new Set(['ek', 'bag']));
-      expect(S.queue.slice(1).filter((e: any) => e.wrongStart)).toHaveLength(2);
+      expect(S.pages).toHaveLength(20);
+      for (const [li, p] of S.pages.entries()) expect(p.rows.length, levels[li].id).toBeGreaterThanOrEqual(levels[li].need + 1);
       const done = events.filter((e) => e.type === 'level_completed').map((e) => e.payload);
-      expect(done).toHaveLength(1);
-      expect(done[0]).toMatchObject({ tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 3 });
+      expect(done.map((d) => d.levelId)).toEqual(levels.map((l) => l.id));
+      for (const d of done) expect(d.tasksIndependentCorrect).toBeGreaterThanOrEqual(2);
     }
   });
-  it('kalıbın gelişi doğru yazımı ele vermez: iki yazım da hem bitişik hem ayrı gelir', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 80; seed++) for (const e of fresh(seed).queue.slice(1)) seen.add(`${C.ITEMS[e.key].kind}:${e.wrongStart}`);
-    expect(seen.size).toBe(4);
-  });
-  it('atlama yok: yanlış basılınca sıradaki habere geçilmez', () => {
-    const S = fresh(); act(S, 'press'); expect(S.stage).toBe('misprint');
-    expect(ids(S)).not.toContain('next'); act(S, 'fix'); expect(S.stage).toBe('work');
-  });
-  it('ipuçlu ya da yanlışlı çözümden sonra yeni örnek gelir; sayfa iki yardımsız doğru olmadan kapanmaz', () => {
-    const S = fresh(3); const events: any[] = [];
-    while (S.i < 3) good(S, events);
-    act(S, 'hint'); set(S); events.push(...act(S, 'press'));
-    expect(events.filter((e) => e.type === 'level_completed')).toHaveLength(0);
-    expect(S.queue).toHaveLength(5);
-    expect(C.ITEMS[S.queue[4].key].pair).not.toBe(C.ITEMS[S.queue[3].key].pair);
-    finish(S, events);
-    expect(S.queue.length).toBeGreaterThanOrEqual(6);
-    expect(events.filter((e) => e.type === 'level_completed')).toHaveLength(1);
-  });
-  it('hep “Baskıya ver” ya da hep aynı boşluk sayfayı bitiremez', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const S = fresh(seed);
-      for (let n = 0; n < 300 && S.stage !== 'done'; n++) act(S, S.stage === 'work' ? 'press' : S.stage === 'misprint' ? 'fix' : 'next');
-      expect(S.stage).not.toBe('done');
-    }
-  });
-  it('“da’dan önceki araya hep dokun” taktiği sayfayı ezberden bitirtmez', () => {
-    let finished = 0;
-    for (let seed = 1; seed <= 100; seed++) {
-      const S = fresh(seed); let touched = false;
-      for (let n = 0; n < 200 && S.stage !== 'done'; n++) {
-        if (S.stage === 'work') { if (!touched) { act(S, `gap-${R.item(S).daAt}`); touched = true; } else { act(S, 'press'); touched = false; } } else if (S.stage === 'misprint') { act(S, 'fix'); touched = true; } else act(S, 'next');
+  it('açılış dizilişi cevabı ele vermez: bazen zaten doğru, çoğu zaman değil', () => {
+    const seen = new Map<string, Set<boolean>>();
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const n of [1, 3, 9, 12, 20]) {
+        const l = levels[n - 1];
+        const S = seed <= 25 || n === 1 ? toWork(atLevel(n, seed)) : null;
+        if (!S) continue;
+        const it = R.item(S), right = R.textOf(it, S.val) === R.answer(it);
+        (seen.get(l.id) || seen.set(l.id, new Set()).get(l.id)!).add(right);
       }
-      if (S.stage === 'done') finished++;
     }
-    expect(finished).toBe(0);
+    for (const [id, set] of seen) expect([...set].sort(), id).toEqual([false, true]);
   });
-});
-
-describe('hata kodları', () => {
-  const at = (kind: string) => { for (let seed = 1; seed < 200; seed++) { const S = fresh(seed); let n = 0; good(S); while (S.stage !== 'done' && n++ < 60) { if (S.stage === 'work' && R.item(S).kind === kind) return S; good(S); } } throw new Error(kind); };
-  it('yer eki ayrı yazılırsa E_DA_AYRI', () => { const S = at('ek'); set(S); act(S, `gap-${R.item(S).daAt}`); expect(codes(act(S, 'press'))).toEqual(['E_DA_AYRI']); expect(S.fb.key).toBe('fb.E_DA_AYRI'); });
-  it('bağlaç bitişik yazılırsa E_DA_BITISIK', () => { const S = at('bag'); set(S); act(S, `gap-${R.item(S).daAt}`); expect(codes(act(S, 'press'))).toEqual(['E_DA_BITISIK']); });
-  it('başka yerden bölünürse E_SINIR', () => { const S = fresh(); set(S); act(S, 'gap-2'); expect(codes(act(S, 'press'))).toEqual(['E_SINIR']); });
-  it('her hata kodu bir seviyeye döner', () => { for (const c of R.CODES) expect(R.ERROR_TO_LEVEL[c]).toBe(`${ID}-L01`); });
+  it('seçmeli işlerde hiçbir şey seçili gelmez ve seçmeden basılamaz', () => {
+    for (const l of levels.filter((x) => x.start === 'unset')) { const S = atLevel(l.n); expect(S.val.every((v: number) => v === -1), l.id).toBe(true); expect(ids(S)).not.toContain('go'); }
+  });
+  it('tepsiye hiç dokunmadan hep basmak gazeteyi bitiremez', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const S = fresh(seed);
+      for (let n = 0; n < 400 && S.stage !== 'done'; n++) act(S, S.stage === 'work' ? 'go' : S.stage === 'misprint' ? 'fix' : S.stage === 'page' ? 'turn' : 'next');
+      expect(S.li).toBe(0);
+    }
+  });
+  it.each([
+    ['hep ayır', () => true],
+    ['hep birleştir', () => false],
+    ['fotoğrafta iki canlı varsa ayır', (it: any) => ['araba-bag', 'araba-ek2', 'kedi-ek', 'kedi-bag', 'balon-ek2', 'balon-bag'].includes(it.k)],
+  ] as [string, (it: any) => boolean][])('1. iş “%s” alışkanlığıyla ilk baskıda bitmez', (_n, rule) => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const S = toWork(fresh(seed)); let wrong = 0;
+      for (let n = 0; n < 40 && S.li === 0 && S.stage !== 'page'; n++) {
+        if (S.stage === 'work') { const it = R.item(S), gap = it.daAt - 1, want = rule(it) ? 1 : 0; if (S.val[gap] !== want) act(S, `s-${gap}-${want}`); act(S, 'go'); if ((S.stage as string) === 'misprint') wrong++; }
+        if (wrong) break;
+        good(S);
+      }
+      expect(wrong, `seed ${seed}`).toBeGreaterThan(0);
+    }
+  });
+  it('yanlış basılınca sıradakine geçilmez; ipucuyla çözülen sayfayı kapatmaz', () => {
+    const S = toWork(fresh(3)); const len = S.queue.length;
+    while (S.i < len - 1 || S.stage !== 'work') good(S); // planlı son iş
+    act(S, 'hint'); expect(ids(S)).not.toContain('hint');
+    const gap = R.item(S).daAt - 1; if (S.val[gap] === R.item(S).slots[gap].a) act(S, `s-${gap}-${1 - S.val[gap]}`);
+    act(S, 'go'); expect(S.stage).toBe('misprint'); expect(ids(S)).not.toContain('next'); act(S, 'fix');
+    expect(ids(S)).toContain('hint'); act(S, 'hint'); expect(S.fb.key).toBe('hint.2');
+    while (S.li === 0 && S.stage !== 'page') good(S);
+    expect(S.queue.length).toBeGreaterThan(len);
+  });
+  it('yanlış olan yer hangi işteyse o işin koduyla bildirilir', () => {
+    for (const l of levels) {
+      const S = atLevel(l.n), it = R.item(S);
+      if (it.seq) { act(S, ids(S).find((a) => a.startsWith('add-'))!); if (R.text(S) !== R.answer(it)) expect(act(S, 'go')[0].payload.errorCode).toBe(l.code); continue; }
+      it.slots.forEach((s: any, i: number) => { const want = i === 0 ? (s.a + 1) % s.o.length : s.a; if (S.val[i] !== want) act(S, `s-${i}-${want}`); });
+      const code = act(S, 'go')[0].payload.errorCode;
+      expect(R.ERROR_TO_LEVEL[code], `${l.id} ${code}`).toBeTruthy();
+      expect([it.slots[0].c, 'E_SINIR']).toContain(code);
+    }
+  });
 });
 
 describe('kayıt', () => {
   it('yarıda alınan kayıt aynı yerden, aynı kuyrukla sürer', () => {
-    const S = fresh(9); for (let n = 0; n < 7; n++) good(S);
-    act(S, 'gap-2');
-    const T = R.migrate(JSON.parse(JSON.stringify(S)));
-    expect(ids(T)).toEqual(ids(S)); expect(R.text(T)).toBe(R.text(S));
-    finish(S); finish(T); expect(T.queue).toEqual(S.queue);
+    for (const steps of [3, 40, 130, 220]) {
+      const S = fresh(9); for (let n = 0; n < steps; n++) good(S);
+      const T = R.migrate(JSON.parse(JSON.stringify(S)));
+      expect(ids(T)).toEqual(ids(S)); expect([T.li, T.i, T.val]).toEqual([S.li, S.i, S.val]);
+      finish(S); finish(T); expect(T.pages).toEqual(S.pages);
+    }
   });
   it('tanınmayan ya da bozuk kayıt reddedilir', () => {
     expect(R.migrate(null)).toBeNull();
-    expect(R.migrate({ v: 99 })).toBeNull();
-    const S = fresh(); S.queue[0].key = 'yok'; expect(R.migrate(S)).toBeNull();
+    expect(R.migrate({ v: 1 })).toBeNull();
+    const S = fresh(); S.queue[0].k = 'yok'; expect(R.migrate(S)).toBeNull();
   });
 });

@@ -6,9 +6,10 @@
   "entry": "games/G06-03-17/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "2026-2027 Türkçe programı T.Y.6.18 (yazım bölümü: büyük harf Ek 4 C.13-18, C.20-26; dA/-DA; ki/-ki; mI; kısaltmalar ve ekleri). Kurallar TDK Yazım Kılavuzu (design/KAYNAK.md). Yalnız 1. seviye yapıldı; öğretmen incelemesi yok.",
+  "curriculumNote": "2026-2027 Türkçe programı T.Y.6.18 (yazım bölümü: büyük harf Ek 4 C.13-18, C.20-26; dA/-DA; ki/-ki; mI; kısaltmalar ve ekleri), destek T.Y.6.15. Kurallar TDK Yazım Kılavuzu (design/KAYNAK.md). 20 iş yapıldı; öğretmen incelemesi ve MEB sorusu yok.",
   "outcomeIds": [
-    "G6-TR-90"
+    "G6-TR-90",
+    "G6-TR-87"
   ],
   "rulesDeps": [
     "content.js"
@@ -16,22 +17,270 @@
   "levels": [
     {
       "levelId": "G06-03-17-L01",
-      "title": "Fotoğraf altyazısı: -da mı, da mı?",
+      "title": "Fotoğraf altyazısı",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-90"
       ],
       "errorCodes": [
+        "E_SINIR",
         "E_DA_AYRI",
+        "E_DA_BITISIK"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L02",
+      "title": "Harf çarkı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
         "E_DA_BITISIK",
-        "E_SINIR"
+        "E_DA_TA",
+        "E_DA_AYRI"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L03",
+      "title": "Kırmızı kalem",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_DA_CIFT"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L04",
+      "title": "Kaynak rayı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KI_BAGLAC",
+        "E_KI_KALIP"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L05",
+      "title": "İki muhabir",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KI_EK",
+        "E_KI_GEREKCE"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L06",
+      "title": "Telefon röportajı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_MI_BITISIK",
+        "E_MI_UYUM"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L07",
+      "title": "Daktilo",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_MI_EK"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L08",
+      "title": "Çırağın kartı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_MI_ANLAM",
+        "E_MI_KELIME"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L09",
+      "title": "Tabela boyama",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_YER",
+        "E_BUYUK_IL"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L10",
+      "title": "Kasaba turu",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_ADRES",
+        "E_BUYUK_IL"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L11",
+      "title": "Pazar etiketi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_BILESIK"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L12",
+      "title": "Kapı plakası",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_KURUM",
+        "E_KURUM_KESME"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L13",
+      "title": "İp bağlama",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_ASIL"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L14",
+      "title": "Kitap rafı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_ESER"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L15",
+      "title": "Takvim silindiri",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_OLAY"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L16",
+      "title": "Boş yuva",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_BUYUK_TUREMIS"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L17",
+      "title": "Kısaltma zımbası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KISA_YAZIM"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L18",
+      "title": "Sütun sürgüsü",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KISA_KESME",
+        "E_KISA_EK"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L19",
+      "title": "Geri dönen prova",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KISA_NOKTA",
+        "E_KISA_GEREKCE"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L20",
+      "title": "Son okuma",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-90",
+        "G6-TR-87"
+      ],
+      "errorCodes": [
+        "E_SON"
       ]
     }
   ],
   "errorToLevel": {
+    "E_SINIR": "G06-03-17-L01",
     "E_DA_AYRI": "G06-03-17-L01",
     "E_DA_BITISIK": "G06-03-17-L01",
-    "E_SINIR": "G06-03-17-L01"
+    "E_DA_TA": "G06-03-17-L02",
+    "E_DA_CIFT": "G06-03-17-L03",
+    "E_KI_BAGLAC": "G06-03-17-L04",
+    "E_KI_KALIP": "G06-03-17-L04",
+    "E_KI_EK": "G06-03-17-L05",
+    "E_KI_GEREKCE": "G06-03-17-L05",
+    "E_MI_BITISIK": "G06-03-17-L06",
+    "E_MI_UYUM": "G06-03-17-L06",
+    "E_MI_EK": "G06-03-17-L07",
+    "E_MI_ANLAM": "G06-03-17-L08",
+    "E_MI_KELIME": "G06-03-17-L08",
+    "E_BUYUK_YER": "G06-03-17-L09",
+    "E_BUYUK_IL": "G06-03-17-L09",
+    "E_BUYUK_ADRES": "G06-03-17-L10",
+    "E_BUYUK_BILESIK": "G06-03-17-L11",
+    "E_BUYUK_KURUM": "G06-03-17-L12",
+    "E_KURUM_KESME": "G06-03-17-L12",
+    "E_BUYUK_ASIL": "G06-03-17-L13",
+    "E_BUYUK_ESER": "G06-03-17-L14",
+    "E_BUYUK_OLAY": "G06-03-17-L15",
+    "E_BUYUK_TUREMIS": "G06-03-17-L16",
+    "E_KISA_YAZIM": "G06-03-17-L17",
+    "E_KISA_KESME": "G06-03-17-L18",
+    "E_KISA_EK": "G06-03-17-L18",
+    "E_KISA_NOKTA": "G06-03-17-L19",
+    "E_KISA_GEREKCE": "G06-03-17-L19",
+    "E_SON": "G06-03-17-L20"
   },
   "upstream": {
     "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",
@@ -39,7 +288,7 @@
       "engine/plain: game/ga-kernel.js",
       "MASAL bridge"
     ],
-    "customCodeRationale": "Kalıp harflerini ayırıp birleştiren dizgi tezgâhı ve yazılanın anlamına dönüşen gazete fotoğrafı upstream şablonlarında yok. BlockNinja'dan yalnız parmakla kesme fikri alındı; kod alınmadı."
+    "customCodeRationale": "Yirmi ayrı dizgi eylemi (kalıp kesme, harf çarkı, prova işareti, kaynak rayı, kadranlı telefon, daktilo, kasaba haritası vb.) upstream şablonlarında yok. BlockNinja'dan yalnız parmakla kesme fikri alındı; kod alınmadı."
   },
   "assetLicenses": [
     "OFL-1.1",
