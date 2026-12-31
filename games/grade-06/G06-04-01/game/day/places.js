@@ -158,6 +158,9 @@ export function buildPlace(name) {
     const upper = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshBasicMaterial({ color: top })); upper.position.set(x * (WALL.w / 2 + 4), 3.1, WALL.z + 0.01); group.add(upper);
     const lower = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), new THREE.MeshBasicMaterial({ color: bottom })); lower.position.set(x * (WALL.w / 2 + 4), 0.55, WALL.z + 0.01); group.add(lower);
   }
+  // Above the painting: sky outdoors, a ceiling beam indoors, for screens that look higher.
+  const above = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * 3, 4), new THREE.MeshBasicMaterial({ color: { street: '#86bfe8', corridor: '#f7e2ae' }[name] ?? '#8a6242' }));
+  above.position.set(0, wallBottom(spec.backdrop) + WALL.h + 2, WALL.z); group.add(above);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(21, 9), new THREE.MeshLambertMaterial({ map: shared(`floor:${spec.floor}`) }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, WALL.z + 4.5); floor.receiveShadow = true; group.add(floor);
   return group;
