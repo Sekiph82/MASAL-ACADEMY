@@ -3,128 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#102b38" />
-  <title>Basketbol Koçu — İlk Antrenman</title>
-  <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="./athletes.css" />
+  <meta name="theme-color" content="#14213d" />
+  <title>Basketbol Koçu</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./hall.css" />
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
-  <main class="shell">
-    <section id="brand-loading" class="brand-loading" role="status" aria-label="ERA Academy yükleme ekranı">
-      <div class="loading-card">
-        <img id="brand-logo" class="brand-logo" src="./assets/era/logo-era.webp" alt="ERA Academy logosu" width="180" height="180" />
-        <p class="loading-kicker">ERA ACADEMY</p>
-        <h1>Basketbol Koçu</h1>
-        <p class="loading-status">Antrenman hazırlanıyor</p>
-        <div class="loading-track" aria-hidden="true"><span></span></div>
+  <main id="game">
+    <header id="top" data-ga-hud>
+      <div class="brand"><img src="./assets/era/logo-era.webp" alt="ERA Academy" width="44" height="44" /><h1 data-ga-copy="title" data-i18n="title">Basketbol Koçu</h1></div>
+      <div id="score" aria-label="Skor"><span>ERA</span><b id="ours">0</b><em id="half">1. YARI</em><b id="theirs">0</b><span data-i18n="team.rival">Yıldızlar</span></div>
+      <p id="goal" data-ga-goal data-i18n="goal">Doğru karar ver, maçı kazandır.</p>
+      <button id="mute" class="tool" type="button" aria-pressed="false">🔊 Ses</button>
+    </header>
+    <section id="world" data-ga-world data-ga-art-stage aria-label="Okul spor salonu">
+      <canvas id="hall-canvas" data-ga-world-surface aria-hidden="true"></canvas>
+      <div id="hits"></div>
+      <div id="tools">
+        <button id="hint" class="tool" type="button" data-ga-action="hint" hidden data-i18n="action.hint">💡 İpucu</button>
+        <button id="again" class="tool" type="button" data-ga-action="coach" data-i18n="action.again">🔁 Koç, tekrar</button>
       </div>
+      <div id="acts"></div>
     </section>
-    <section id="opening" class="opening" aria-labelledby="game-title" data-ga-goal="Güvenli pas kur ve topu boş alana taşı." hidden>
-      <div class="brand-row"><img class="opening-brand-logo" src="./assets/era/logo-era.webp" alt="" width="38" height="38" /><span id="learner-greeting">TAKIMININ SONRAKİ HAMLESİ</span></div>
-      <div class="opening-copy">
-        <p class="eyebrow">TAKTİK TAHTASI · İLK ANTRENMAN</p>
-        <h1 id="game-title">Basketbol<br><em>Koçu</em></h1>
-        <p class="lead" data-i18n="opening.goal">Pas yolunu gör. Takım arkadaşına boş alan aç. Sonra planının neden işe yaradığını sahada izle.</p>
-        <div class="opening-facts" aria-label="İlk görev özeti">
-          <span><b>01</b> Güvenli pas</span><span><b>02</b> Boş alana hareket</span><span><b>03</b> Sonucu oku</span>
-        </div>
-        <button id="start" class="primary-button" type="button" data-ga-action="start" data-ga-prompt="Antrenmana başla"><span data-i18n="action.start">Antrenmana başla</span><span aria-hidden="true">↗</span></button>
-      </div>
-      <div class="hero-court" aria-hidden="true">
-        <svg viewBox="0 0 720 520" role="presentation">
-          <defs><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c8894d"/><stop offset="1" stop-color="#8c542e"/></linearGradient><radialGradient id="shine"><stop stop-color="#fff4c7" stop-opacity=".25"/><stop offset="1" stop-color="#fff4c7" stop-opacity="0"/></radialGradient></defs>
-          <rect x="28" y="28" width="664" height="464" rx="28" fill="url(#wood)"/>
-          <path d="M64 64h592v392H64zM64 260h592M360 64v392M64 260a130 130 0 0 0 0 0M656 260a130 130 0 0 1 0 0" fill="none" stroke="#f4d4a5" stroke-opacity=".58" stroke-width="3"/>
-          <path d="M64 160h88v200H64M656 160h-88v200h88" fill="none" stroke="#f4d4a5" stroke-opacity=".58" stroke-width="3"/>
-          <circle cx="360" cy="260" r="66" fill="none" stroke="#f4d4a5" stroke-opacity=".58" stroke-width="3"/>
-          <ellipse cx="354" cy="250" rx="285" ry="205" fill="url(#shine)"/>
-          <path d="M184 304Q262 232 331 182" fill="none" stroke="#e6ff8e" stroke-width="8" stroke-linecap="round" stroke-dasharray="13 15"/>
-          <path d="m315 166 25 10-20 18" fill="none" stroke="#e6ff8e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <g><circle cx="180" cy="308" r="32" fill="#e7f2f2"/><text x="180" y="317" text-anchor="middle" fill="#1a4655" font-size="25" font-weight="800">E</text></g>
-          <g><circle cx="342" cy="170" r="32" fill="#bbf37d"/><text x="342" y="179" text-anchor="middle" fill="#213e31" font-size="25" font-weight="800">M</text></g>
-          <g><circle cx="448" cy="342" r="32" fill="#e7f2f2"/><text x="448" y="351" text-anchor="middle" fill="#1a4655" font-size="25" font-weight="800">A</text></g>
-          <g><circle cx="431" cy="254" r="29" fill="#f16d4b"/><text x="431" y="263" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">D</text></g>
-          <circle cx="182" cy="268" r="9" fill="#f2a13a" stroke="#fff5dd" stroke-width="3"/>
-          <text x="106" y="365" fill="#fff3d4" font-size="18" font-weight="700" letter-spacing="2">GÜVENLİ HAT</text>
-        </svg>
-        <div class="floating-label label-top"><span class="live-dot"></span> BOŞ ALAN</div>
-        <div class="floating-label label-bottom">PAS · HAREKET · KARAR</div>
-      </div>
-    </section>
-
-    <section id="training" class="training" hidden aria-labelledby="task-title">
-      <header class="topbar"><a class="wordmark" href="#" aria-label="Basketbol Koçu başlangıç" id="home"><img src="./assets/era/logo-era.webp" alt="" width="38" height="38" /></a><div class="top-title"><span>ANTRN. 01</span><strong>Bir pas, bir boşluk</strong></div><button id="mute" class="sound-button" type="button" aria-pressed="true" aria-label="Ses efektleri açık">Ses: Açık</button></header>
-      <div class="training-grid">
-        <section class="court-panel" aria-label="Taktik tahtası">
-          <div class="court-head"><div><p class="eyebrow">TAKTİK TAHTASI</p><h2 id="task-title">Pas yolunu kur</h2></div><div class="possession"><span class="ball-icon">●</span><span id="ball-label">Top 4 numarada</span></div></div>
-          <div class="court-wrap">
-            <div class="court-mode" id="court-mode">PLANLA</div>
-            <svg id="court" viewBox="0 0 900 560" role="group" aria-label="Basketbol sahası. Pas alıcısını, ardından boş hareket alanını seç.">
-              <defs><linearGradient id="courtWood" x2="0" y2="1"><stop stop-color="#d99b5b"/><stop offset="1" stop-color="#b8733e"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#d8ff8b"/></marker><marker id="badArrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#fc7258"/></marker></defs>
-              <rect class="court-floor" x="18" y="18" width="864" height="524" rx="18"/>
-              <path class="court-lines" d="M42 42h816v476H42zM42 280h816M450 42v476M42 166h114v228H42M858 166H744v228h114"/>
-              <circle class="court-lines" cx="450" cy="280" r="70"/><path class="court-lines" d="M42 190a90 90 0 0 1 0 180M858 190a90 90 0 0 0 0 180"/>
-              <g id="marking-layer" aria-hidden="true"></g>
-              <g id="hazard-layer" aria-label="Oyun öncesi saha güvenlik işaretleri"></g>
-              <g id="dribble-layer" aria-label="Top sürme hücreleri"></g>
-              <g id="screen-layer" aria-label="Perde ve kat hamleleri"></g>
-              <g id="shot-layer" aria-label="Şut pencereleri"></g>
-              <g id="review-layer" aria-label="Taktik önerileri ve savunma kanıtı"></g>
-              <g id="movement-layer" aria-label="Takım arkadaşı konumları ve pas hattı seçenekleri"></g>
-              <g id="help-layer" aria-label="Yardım savunması, zamanlama ve koşu kanıtı"></g>
-              <g id="route-layer" aria-hidden="true"></g>
-              <g id="defenders" aria-label="Savunmacılar"></g>
-              <g id="zones" aria-label="Hareket alanları"></g>
-              <g id="players" aria-label="Hücum oyuncuları"></g>
-              <g id="ball" aria-hidden="true"></g>
-            </svg>
-          <div class="board-legend"><span><i class="legend-team"></i> ERA takımı</span><span><i class="legend-def"></i> Rakip</span><span><i class="legend-mark"></i> Markaj eşleşmesi</span><span><i class="legend-zone"></i> Hareket alanı</span></div>
-          </div>
-      <div class="feedback" id="feedback" data-ga-confirmed="" role="status" aria-live="polite"><span class="feedback-icon" id="feedback-icon" aria-hidden="true">i</span><span id="feedback-text">Oyuncu seçerek rotayı kur.</span></div>
-        </section>
-        <aside class="coach-panel">
-          <div class="task-tag"><span>GÖREV 01</span><span id="step-tag">PAS ALICISI</span></div>
-          <h2 id="instruction-title">Güvenli pası bul</h2>
-          <p id="instruction">4 numarada top var. Takım arkadaşlarına giden çizgileri savunmacıların konumuyla karşılaştır; araya girilemeyen güvenli pası bul.</p>
-          <div class="rule-card"><div class="rule-symbol" aria-hidden="true">↗</div><div><strong id="rule-title">Pas hattı</strong><p id="rule-copy">Top ile takım arkadaşın arasındaki düz çizgi savunmacıya çarpmamalı.</p></div></div>
-          <div class="coach-tip" id="coach-tip"><span class="tip-kicker">İPUCU 1 · GÖZLE</span><span>Kesik çizgiler hangi rakibin kimi savunduğunu gösterir. 4 numaradan bir takım arkadaşına çizgi çek: Rakibe değen pası kesebilir, rakipten uzak kalan pası güvenlidir.</span></div>
-          <div class="coach-actions"><button id="example" class="text-button" type="button" data-ga-action="example">Örneği göster</button><button id="reset" class="text-button" type="button" hidden>Rotayı yeniden kur</button></div>
-          <section id="reason-check" class="reason-check" hidden aria-labelledby="reason-title"><h3 id="reason-title">Sahada göster</h3><p>Cevabını sahada, o oyuncuya dokunarak ver.</p></section>
-          <section id="help-actions" class="help-actions" hidden aria-label="Yardım savunması zamanlama hamleleri"><p id="help-evidence-prompt" class="help-evidence-prompt">Tahtadaki savunma hareketini gözle.</p><button type="button" data-help-action="advance" data-ga-action="help-advance">Topu bir adım ilerlet</button><button type="button" data-help-action="cut" data-ga-action="help-cut" hidden>Takım arkadaşının koşusunu başlat</button><button type="button" data-help-action="wait" data-ga-action="help-wait" hidden>Bir savunma anı daha gözle</button><button type="button" data-help-action="retry" data-ga-action="help-retry" hidden>Durumu yeniden kur</button><button type="button" data-help-action="apply-pass" data-ga-action="help-apply-pass" hidden>Açılan koridora pas ver</button></section>
-                    <section id="safety-actions" class="reason-check" hidden aria-labelledby="safety-action-title"><h3 id="safety-action-title">Bu riske karşı ne yaparsın?</h3><button type="button" data-safety-action="move-equipment" data-ga-action="safety-move-equipment">Ekipmanı oyun alanının dışındaki saklama yerine taşı.</button><button type="button" data-safety-action="close-area" data-ga-action="safety-close-area">Alanı kapat, oyunu durdur ve yetişkine haber ver.</button></section>
-          <section id="safety-reasons" class="reason-check" hidden aria-labelledby="safety-reason-title"><h3 id="safety-reason-title">Önlemin hangi riski azaltıyor?</h3><p>Her risk için görünen kanıta uyan açıklamayı seç.</p><div class="safety-reason-group" data-safety-reason-group="equipment"><strong>Çanta</strong><button type="button" data-safety-reason="equipment-ball" data-ga-action="safety-reason-equipment-ball">Top çantaya çarpıp yön değiştirebilir; çizgiye doğru itmek yeter.</button><button type="button" data-safety-reason="equipment-clear" data-ga-action="safety-reason-equipment-clear">Koşan biri takılıp düşebilir; oyun alanının dışına çıkınca bu tehlike kalkar.</button><button type="button" data-safety-reason="equipment-ignore" data-ga-action="safety-reason-equipment-ignore">Oyuncular yerini bilirse takılmaz; maç bitince kaldırmak yeter.</button></div><div class="safety-reason-group" data-safety-reason-group="wet-floor"><strong>Zemin</strong><button type="button" data-safety-reason="wet-ignore" data-ga-action="safety-reason-wet-ignore">Zemin kendiliğinden kurur; o köşeye basmadan oyuna başlanabilir.</button><button type="button" data-safety-reason="wet-wipe" data-ga-action="safety-reason-wet-wipe">Bir havluyla üstünden geçilir ve hemen oyuna başlanır.</button><button type="button" data-safety-reason="wet-notify" data-ga-action="safety-reason-wet-notify">Ayak kayabilir; alan kapalı kalır ve bir yetişkin kontrol eder.</button></div></section>
-          <div class="progress-row"><span>İLK TAKTİK</span><span><b id="progress-label">0 / 2</b> adım</span></div><div class="progress-track"><span id="progress-fill"></span></div>
-          <button id="next" class="primary-button next-button" type="button" hidden>Rotayı sahada uygula <span aria-hidden="true">↗</span></button>
-          <div class="safe-note" id="safe-note"><span aria-hidden="true">✳</span><span>Önce boş alanı gör. Oyuncuların birbirine çarpacağı bir rota seçme.</span></div>
-        </aside>
-      </div>
-    </section>
-    <section id="hall" aria-label="Okul spor salonu">
-      <canvas id="hall-canvas" aria-hidden="true"></canvas>
-      <div id="hall-hits"></div>
-      <div class="hall-top">
-        <button id="fb-home" class="hall-round" type="button" aria-label="Açılışa dön">⌂</button>
-        <div class="hall-score" aria-label="Skor"><span>ERA</span><b id="score-ours">16</b><em id="score-half">2. YARI</em><b id="score-theirs">16</b><span>Yıldızlar</span></div>
-        <button id="fb-mute" class="hall-round hall-sound" type="button">Ses: Açık</button>
-      </div>
-      <div class="hall-coach">
-        <img id="coach-face" alt="Koç" width="112" height="112" />
-        <p id="bubble" role="status" aria-live="polite"><span id="bubble-text"></span></p>
-      </div>
-      <div class="hall-actions">
-        <button id="fb-reset" class="hall-quiet" type="button" data-ga-action="reset">↺ Baştan</button>
-        <button id="fb-advance" type="button" data-ga-action="fb-advance" hidden>Topu sür ➜</button>
-        <button id="fb-shot" type="button" data-ga-action="fb-shot" hidden>Şut at</button>
-        <button id="fb-finish" type="button" data-ga-action="fb-finish" hidden>Turnikeyle bitir</button>
-        <button id="fb-next" type="button" data-ga-action="fb-next" hidden>Sıradaki hücum</button>
-      </div>
-    </section>
-    <section id="complete" class="complete" hidden aria-labelledby="complete-title"><div class="complete-mark" aria-hidden="true">✓</div><p class="eyebrow" id="complete-hello">ROTAN TAMAMLANDI</p><h2 id="complete-title">Takım alan kazandı.</h2><p id="complete-copy">Güvenli pas ve boş alana koşu, yeni bir pas seçeneği açtı.</p><button id="next-level" class="primary-button" type="button" data-ga-action="next-level" hidden>Yeni taktik: top sürme <span aria-hidden="true">↗</span></button><button id="replay" class="text-button" type="button" data-ga-action="replay">Rotayı tekrar kur</button></section>
+    <footer id="dock">
+      <img id="coach-face" alt="Koç" width="96" height="96" />
+      <p id="bubble" role="status" aria-live="polite" data-ga-feedback><span id="say">Salon hazırlanıyor…</span></p>
+    </footer>
   </main>
+  <div data-ga-history-container hidden><ol data-ga-history></ol></div>
   <script src="./masal-bridge.js"></script>
   <script src="./i18n.js"></script>
+  <script src="./rules.js"></script>
+  <script src="./ga-kernel.js"></script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

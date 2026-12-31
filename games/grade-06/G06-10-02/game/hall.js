@@ -13,6 +13,11 @@ const LOOKS = {
   '6': { skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
   '2': { skin: 0xf0c3a0, hair: 'short', hairColor: 0x6b3f1f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
   '5': { skin: 0xd9a078, hair: 'bun', hairColor: 0x2b1a10, girl: true, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
+  '12': { skin: 0xc99066, hair: 'bob', hairColor: 0x3b2316, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
+  '15': { skin: 0xf0c3a0, hair: 'short', hairColor: 0xb5793f, glasses: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
+  '7': { skin: 0x9a6242, hair: 'crop', hairColor: 0x17100b, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
+  '10': { skin: 0xb87a52, hair: 'hijab', hairColor: 0x5c1a14, girl: true, legs: 0x2b3147, sleeve: 0xd9442f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
+  '11': { skin: 0xe2ac84, hair: 'curly', hairColor: 0x7a4a22, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
 };
 const COACH = { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x2e9e57, sleeve: 0x2e9e57, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, whistle: true, scale: 1.25 };
 
@@ -171,6 +176,31 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     lane.mesh.position.set((a.x + b.x) / 2, 0.012, (a.z + b.z) / 2); lane.mesh.scale.set(Math.abs(b.x - a.x), Math.abs(b.z - a.z), 1);
   }
 
+  // floor marks of the current decision: places to run to, the line being looked at, things found on the court
+  const marks = new THREE.Group(); scene.add(marks);
+  const flat = (geo, color, opacity, x, z, y = 0.02) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); marks.add(m); return m; };
+  function thing(id, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); marks.add(g);
+    const solid = (geo, color, px, py, pz) => add(geo, mat(color), px, py, pz, g);
+    if (id === 'bag') { const bag = solid(new THREE.CapsuleGeometry(0.34, 0.8, 4, 14), 0x2e9e57, 0, 0.34, 0); bag.rotation.z = Math.PI / 2; solid(new THREE.TorusGeometry(0.24, 0.05, 8, 20, Math.PI), 0x14213d, 0, 0.66, 0); }
+    else if (id === 'water') { for (const [px, pz, r] of [[0, 0, 0.75], [0.6, 0.25, 0.4], [-0.55, -0.2, 0.35]]) { const m = add(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4fb6ff, roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.85 }), px, 0.015 + r * 0.004, pz, g); m.rotation.x = -Math.PI / 2; } }
+    else if (id === 'bottle') { solid(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 14), 0x35b6c9, 0, 0.31, 0); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), 0xffffff, 0, 0.69, 0); }
+    else solid(new THREE.BoxGeometry(2.2, 0.02, 0.16), 0x1f6fe0, 0, 0.02, 0); // a taped team line: harmless
+  }
+  function setMarks({ spots = [], mark = [], things = [] }) {
+    marks.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.transparent) o.material.dispose(); } });
+    marks.clear();
+    for (const s of spots) { if (s.lane) continue; const w = toWorld(s); flat(new THREE.CircleGeometry(0.85, 36), 0xfff27a, 0.6, w.x, w.z); flat(new THREE.RingGeometry(0.85, 1.02, 36), 0x14213d, 0.9, w.x, w.z, 0.024); }
+    if (mark.length === 1) { const w = toWorld(mark[0]); flat(new THREE.RingGeometry(0.7, 1, 36), 0xffd447, 1, w.x, w.z, 0.03); }
+    if (mark.length === 2) {
+      const a = toWorld(mark[0]), b = toWorld(mark[1]), len = Math.hypot(b.x - a.x, b.z - a.z);
+      for (let d = 0.4; d < len; d += 0.8) flat(new THREE.CircleGeometry(0.2, 16), 0xffd447, 1, a.x + (b.x - a.x) * d / len, a.z + (b.z - a.z) * d / len, 0.03);
+    }
+    for (const t of things) { const w = toWorld(t); thing(t.id, w.x, w.z); }
+    extra = [...spots, ...mark, ...things].map((p) => toWorld(p).x);
+    frameCamera();
+  }
+
   // confetti
   const confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.18, 0.11), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 220);
   confetti.visible = false; confetti.frustumCulled = false; scene.add(confetti);
@@ -178,10 +208,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // ---- camera: fits every player and the attacked hoop, seen from the coach's side
   const cam = { x: 0, dist: 26, wantX: 0, wantDist: 26 };
-  let attack = 1, first = true;
+  let attack = 1, first = true, extra = [];
   function frameCamera() {
     const xs = [...players.values()].filter((p) => p.root.visible).map((p) => p.goal?.x ?? p.root.position.x);
-    xs.push(attack * 13.2);
+    xs.push(attack * 13.2, ...extra);
     const min = Math.min(...xs) - 2.2, max = Math.max(...xs) + 1.6;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     cam.wantX = (min + max) / 2;
@@ -244,7 +274,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return false;
     const size = renderer.getSize(new THREE.Vector2());
-    if (size.x !== w || size.y !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, h < 620 ? h * 0.11 : 0, w, h); /* short screen: keep the court above the coach */ camera.updateProjectionMatrix(); frameCamera(); first = true; }
+    if (size.x !== w || size.y !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, h * 0.09, w, h); /* the court sits high: the choice buttons stand on the free floor below */ camera.updateProjectionMatrix(); frameCamera(); first = true; }
     return true;
   }
   function loop(now) {
@@ -258,22 +288,27 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   requestAnimationFrame(loop);
 
   return {
-    setLanes, placeLane,
+    setLanes, placeLane, setMarks,
+    hideAll() { for (const p of players.values()) { p.root.visible = false; p.goal = null; } holder = null; flight = null; waiting = []; },
+    // Bring camera and children to their places at once, so overlay buttons can be laid out straight away.
+    sync() { if (!resize()) return false; first = true; step(0); camera.updateMatrixWorld(); return true; },
     onFrame: (f) => listeners.push(f),
     project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
-    position: (id) => players.get(id)?.root.position,
+    position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
     place(list, { snap = false, holder: who = null, reach = false, hoop = 1 } = {}) {
       if (hoop !== attack) { attack = hoop; snap = true; }
       for (const item of list) {
         const p = ensure(item.id, item.number, item.team), to = toWorld(item.at);
-        p.root.visible = true; p.pose = item.pose || 'ready'; p.reach.visible = reach && item.team === 'rival';
+        p.root.visible = true; p.pose = item.pose || 'ready'; p.reach.visible = !!reach && item.team === 'rival'; p.reach.scale.setScalar(typeof reach === 'number' ? reach / 90 : 1);
         p.face = item.face ? toWorld(item.face) : { x: attack * 12.4, z: 0 };
         const far = Math.hypot(to.x - p.root.position.x, to.z - p.root.position.z);
-        if (snap) { p.root.position.set(to.x, 0, to.z); p.goal = null; p.root.rotation.y = Math.atan2(p.face.x - to.x, p.face.z - to.z); }
+        if (snap) { p.root.position.set(to.x, 0, to.z); p.goal = null; p.jump = 0; p.root.rotation.y = Math.atan2(p.face.x - to.x, p.face.z - to.z); }
         else if (far > 0.05) { p.goal = to; p.speed = Math.max(5, far / 0.9); }
       }
+      if (snap) { flight = null; waiting = []; }
       if (who !== undefined && !flight) holder = who;
+      ball.visible = !!who;
       frameCamera();
       if (snap) first = true;
     },
@@ -281,6 +316,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     // Ball flies to a player (pass), or to a point of the rules board at a height (steal, block, shot).
     throwBall(target, { time = 0.55, arc = 0.8, height = 1.1, holderAfter = null } = {}) {
       const from = ball.position.clone();
+      ball.visible = true;
       const to = typeof target === 'string'
         ? () => { const p = players.get(target).root.position; return V(p.x, height * KID, p.z); }
         : () => { const w = toWorld(target); return V(w.x, height, w.z); };

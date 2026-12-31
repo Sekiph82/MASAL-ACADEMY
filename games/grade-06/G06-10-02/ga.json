@@ -1,35 +1,84 @@
 {
   "id": "g06-10-02",
   "title": "Basketbol Koçu",
-  "tagline": "Taktiği kur, incele ve onar",
-  "knowledgeGoal": "Rakibe göre güvenli pası, top sürme yolunu, perde-kat-pas sırasını ve açık şut penceresini seçip gerekçelendirme; sanal saha risklerini denetleme; önerilen taktik planını savunma kanıtıyla değerlendirip onarma",
-  "genre": "5v5 taktik tahtası, plan karşılaştırma ve onarım",
+  "tagline": "Sahada karar ver, maçı kazandır",
+  "knowledgeGoal": "Rakibin yerine bakarak pas, top sürme, perde, şut, koşu ve hızlı hücum kararı verip sahada göstermek; maç öncesi saha risklerini gidermek",
+  "genre": "3B okul spor salonunda basketbol karar oyunu",
   "minutes": 15,
   "entry": "game/index.html",
-  "viewport": { "width": 1400, "height": 876 },
-  "playtest": { "episodes": 3, "randomEpisodes": 3, "idleEpisodes": 2, "maxSteps": 120, "minWinSteps": 8, "rollouts": 1, "rolloutDepth": 8 },
-  "version": "0.2.0",
-  "i18n": { "locales": ["tr"], "default": "tr", "dir": "game/i18n" },
-  "onboarding": { "firstAction": "start" },
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 4,
+    "randomEpisodes": 6,
+    "idleEpisodes": 2,
+    "maxSteps": 600,
+    "minWinSteps": 20,
+    "rollouts": 1,
+    "rolloutDepth": 6
+  },
+  "version": "0.3.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
   "firstlook": {
     "tr": {
-      "about": ["Bir taktik tahtasında beşe beş hücum planı"],
-      "goal": ["Pas planını savunma kanıtıyla incele, onar ve uygula"],
-      "firstAction": ["Antrenmana başla"],
-      "confirmed": ["Güvenli pas alıcısı seçildi"],
-      "nextAction": ["Alıcıyı boş alana taşı"]
+      "about": [
+        "Okul spor şenliğinde bir basketbol maçı"
+      ],
+      "goal": [
+        "Doğru kararlarla maçı kazandır"
+      ],
+      "firstAction": [
+        "Maça başla"
+      ],
+      "confirmed": [
+        "Koç konuştu, sıra sende"
+      ],
+      "nextAction": [
+        "Arası boş arkadaşa dokun"
+      ]
     }
   },
   "engine": "plain",
-  "platforms": ["tablet"],
+  "platforms": [
+    "tablet"
+  ],
   "orientation": "landscape",
-  "claims": { "knowledge": true, "agents": false },
-  "ux": { "loss": "none", "numericMeters": false, "turnLimits": false, "consequences": "reaction" },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
   "look": {
-    "dimension": "2d",
-    "style": "original vector tactical board",
-    "palette": ["#102b38", "#b9dce8", "#f17355", "#c6f078"],
-    "camera": "fixed full-court viewBox",
-    "conceit": "The five defenders' visible positions determine whether a pass or dribble cell is pressured."
+    "dimension": "3d",
+    "style": "bright school sports hall seen from the coach seat",
+    "stylisation": "chunky friendly children in team shirts",
+    "palette": [
+      "#2f6fbf",
+      "#d9442f",
+      "#e0a96d",
+      "#ffd447"
+    ],
+    "camera": "broadcast view that keeps every player and the attacked hoop in frame",
+    "conceit": "You coach a school team: every decision is made by touching a child or a place on the real court."
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
   }
 }

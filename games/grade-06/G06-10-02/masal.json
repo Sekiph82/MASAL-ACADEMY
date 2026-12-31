@@ -59,7 +59,7 @@
     },
     {
       "levelId": "G06-10-02-L04",
-      "title": "Perdeyle pas penceresi aç",
+      "title": "Perde, kat, pas",
       "phase": "guided",
       "phases": [
         "guided",
@@ -96,7 +96,7 @@
     },
     {
       "levelId": "G06-10-02-L06",
-      "title": "Oyun öncesi saha denetimi",
+      "title": "Maç öncesi saha turu",
       "phase": "guided",
       "phases": [
         "guided",
@@ -115,7 +115,7 @@
     },
     {
       "levelId": "G06-10-02-L07",
-      "title": "Taktiği incele ve onar",
+      "title": "Planı incele ve onar",
       "phase": "guided",
       "phases": [
         "worked_example",
@@ -137,7 +137,7 @@
     },
     {
       "levelId": "G06-10-02-L08",
-      "title": "Yeni savunmada açık kanadı bul",
+      "title": "Açık kanadı bul",
       "phase": "independent",
       "phases": [
         "independent_same_board_changed_arrangement"
@@ -155,7 +155,7 @@
     },
     {
       "levelId": "G06-10-02-L09",
-      "title": "Hareketle pas hattı aç",
+      "title": "Hareketle pas yolu aç",
       "phase": "guided",
       "phases": [
         "guided_board_reposition",
