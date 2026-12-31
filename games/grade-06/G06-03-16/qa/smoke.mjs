@@ -31,6 +31,7 @@ let fail = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fail++; };
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: 'tr-TR' });
 const page = await ctx.newPage(); const errors = [], outside = [], missing = [];
+page.setDefaultTimeout(180000); // yüklü makinede ekran görüntüsü ve yeniden açma 30 sn’yi aşabiliyor
 page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
 page.on('request', (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
 page.on('response', (r) => { if (r.status() >= 400 && !/giris\//.test(r.url())) missing.push(r.url()); });
@@ -118,7 +119,7 @@ while (guard++ < 900) {
   if (s.step === 1 && !seen.has(`${scene}-2`)) { seen.add(`${scene}-2`); await wait(900); await verify(`iş ${nn(s)} 2. adım`); await shot(`${nn(s)}e-ikinci-adim`); }
   for (const id of s.next) { const now = await st(); if (now.stage !== 'work' || now.i !== s.i || !now.next.includes(id)) break; await tap(id); await wait(id.startsWith('cut') || id.startsWith('rope') ? 250 : id === 'confirm' ? 900 : 500); }
   await wait(s.kind === 'repair' || s.kind === 'letter' ? 1400 : 500);
-  if (!reloaded && ((part === 'a' && s.task === 1) || (part === 'b' && s.task === 4) || (part === 'c' && s.task === 12)) && s.guided === false) { reloaded = true; await wait(600); const before = await st(); await page.reload(); await boot(); const after = await st(); check(after.i === before.i && after.key === before.key && after.stage === before.stage, `yeniden açınca aynı yer (${after.key})`); await shot(`${nn(after)}f-kayittan`); }
+  if (!reloaded && ((part === 'a' && s.task === 1) || (part === 'b' && s.task === 4) || (part === 'c' && s.task === 12)) && s.guided === false) { reloaded = true; await wait(600); const before = await st(); await page.reload({ timeout: 180000 }); await boot(); const after = await st(); check(after.i === before.i && after.key === before.key && after.stage === before.stage, `yeniden açınca aynı yer (${after.key})`); await shot(`${nn(after)}f-kayittan`); }
 }
 await wait(900);
 if (part !== 'c') {
