@@ -13,12 +13,12 @@ const DARK = 0x1b1f2e;
 // Takım forması = gövde rengi. Hakem, açılış resmindeki kız: kıvırcık saç, sarı forma, siyah şort, kol saati, düdük.
 const CAST = {
   ref: { skin: 0xdca57c, hair: 'curly', hairColor: 0x3b2316, girl: true, shirt: YELLOW, trim: DARK, shorts: DARK, socks: DARK, shoes: 0x23283a, watch: true, whistle: true, scale: 1.04 },
-  deniz: { skin: 0xb87a52, hair: 'ponytail', hairColor: 0x24150e, girl: true, shirt: RED, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568 },
-  mert: { skin: 0xe2ac84, hair: 'crop', hairColor: 0x4a2c18, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0x20242f },
-  ece: { skin: 0xf0c3a0, hair: 'hijab', hairColor: 0x3a241a, scarf: 0x27324f, girl: true, shirt: BLUE, sleeve: 0x27324f, legs: 0x27324f, shorts: 0x27324f, socks: BLUE, shoes: 0xe8e8ee, scale: 0.98 },
-  can: { skin: 0xeab894, hair: 'short', hairColor: 0x2b1a10, glasses: true, shirt: BLUE, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x20242f, scale: 0.97 },
-  ali: { skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0xe8e8ee, scale: 1.01 },
-  sude: { skin: 0xd9a078, hair: 'bun', hairColor: 0x6b3f1f, girl: true, shirt: BLUE, shorts: 0x2b3147, socks: BLUE, shoes: 0x20242f, scale: 0.99 },
+  deniz: { number: '7', skin: 0xb87a52, hair: 'ponytail', hairColor: 0x24150e, girl: true, shirt: RED, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568 },
+  mert: { number: '10', skin: 0xe2ac84, hair: 'crop', hairColor: 0x4a2c18, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0x20242f },
+  ece: { number: '8', skin: 0xf0c3a0, hair: 'hijab', hairColor: 0x3a241a, scarf: 0x27324f, girl: true, shirt: BLUE, sleeve: 0x27324f, legs: 0x27324f, shorts: 0x27324f, socks: BLUE, shoes: 0xe8e8ee, scale: 0.98 },
+  can: { number: '5', skin: 0xeab894, hair: 'short', hairColor: 0x2b1a10, glasses: true, shirt: BLUE, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x20242f, scale: 0.97 },
+  ali: { number: '4', skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0xe8e8ee, scale: 1.01 },
+  sude: { number: '9', skin: 0xd9a078, hair: 'bun', hairColor: 0x6b3f1f, girl: true, shirt: BLUE, shorts: 0x2b3147, socks: BLUE, shoes: 0x20242f, scale: 0.99 },
   ada: { skin: 0xf2cbaa, hair: 'bob', hairColor: 0x7a4a22, girl: true, shirt: 0x1f9d55, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568, scale: 0.97 },
   little: { skin: 0xeab894, hair: 'bob', hairColor: 0x3b2316, shirt: 0xff8a3d, shorts: 0x3d5a80, socks: 0xf2f2f2, shoes: 0xd23b2f, scale: 0.66 },
   hoca: { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x6b4f9a, sleeve: 0x6b4f9a, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, scale: 1.22 },
