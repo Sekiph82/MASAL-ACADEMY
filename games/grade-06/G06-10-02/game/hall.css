@@ -1,0 +1,31 @@
+/* L11 in the sports hall: the world fills the screen, the coach speaks in one bubble. */
+#hall{display:none;position:fixed;inset:0;z-index:5;overflow:hidden;background:#f3ead6;color:#14213d;touch-action:none}
+#training[data-fast]:not([hidden]){display:none!important}
+#training[data-fast]:not([hidden]) ~ #hall{display:block}
+#hall-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hall-hits{position:absolute;inset:0}
+.hall-hit{position:absolute;left:0;top:0;border:0;background:transparent;border-radius:18px;cursor:pointer;padding:0;font:800 20px system-ui,sans-serif;color:#14213d}
+.hall-hit[hidden]{display:none}
+.hall-lane{z-index:1;border:4px dashed #fff;background:rgba(255,236,90,.12);text-align:right;padding-right:14px}
+.hall-player{z-index:2}
+.hall-hit:focus-visible{outline:4px solid #14213d}
+.hall-tag{position:absolute;left:0;top:0;z-index:3;width:38px;height:30px;border-radius:10px;display:grid;place-items:center;font:800 20px system-ui,sans-serif;color:#fff;pointer-events:none;border:2px solid #fff}
+.hall-tag.ours{background:#1f6fe0}.hall-tag.rival{background:#d9442f}
+.hall-tag.next{background:#ffd447;color:#14213d;outline:3px solid #14213d}
+.hall-top{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:4}
+.hall-top>*{pointer-events:auto}
+.hall-round{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;color:#14213d;font:800 24px system-ui,sans-serif;box-shadow:0 4px 0 #c9b489;cursor:pointer}
+.hall-sound{font-size:18px;padding:0 16px}
+.hall-score{display:flex;align-items:center;gap:18px;padding:8px 28px;border:4px solid #44506b;border-radius:18px;background:#14213d;color:#fff;font:800 20px system-ui,sans-serif}
+.hall-score b{color:#ffd447;font-size:34px}.hall-score em{font-style:normal;font-size:18px;color:#bcd2ff}
+.hall-coach{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;align-items:flex-end;gap:12px;max-width:min(640px,58%)}
+#coach-face{width:112px;height:112px;border-radius:50%;border:5px solid #fff;background:#bfe3ff;box-shadow:0 4px 12px #0003;flex:none}
+#bubble{margin:0;padding:16px 22px;border-radius:24px 24px 24px 6px;background:#fff;box-shadow:0 6px 20px #0003;font:700 22px/1.35 system-ui,sans-serif;border:4px solid #fff}
+#bubble[data-tone="success"]{border-color:#3fae5a}#bubble[data-tone="error"]{border-color:#e4572e}
+.hall-actions{position:absolute;right:14px;bottom:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.hall-actions button{min-height:66px;min-width:190px;padding:0 24px;border:0;border-radius:20px;background:#2e9e57;color:#fff;font:800 22px system-ui,sans-serif;box-shadow:0 6px 0 #1d6b3a;cursor:pointer}
+.hall-actions button[hidden]{display:none}
+.hall-actions #fb-shot{background:#f08a24;box-shadow:0 6px 0 #a85a0e}
+.hall-actions #fb-next{background:#1f6fe0;box-shadow:0 6px 0 #134a99}
+.hall-actions .hall-quiet{min-height:50px;min-width:0;background:#fff;color:#14213d;font-size:18px;box-shadow:0 4px 0 #c9b489}
+@media (max-height:620px){#coach-face{width:80px;height:80px}#bubble{font-size:19px;padding:12px 16px}.hall-actions button{min-height:54px}}

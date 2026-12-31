@@ -6,6 +6,55 @@
       "sha256": "14716C8614F49183D5F7027E78DD3E7CF469F59F456B34B8AC7C4F8881DE3E3C",
       "use": "ERA Academy official brand logo used for the game loading and opening screens",
       "rights": "Existing project brand asset; preserve as-is and use only for ERA Academy game branding"
+    },
+    {
+      "path": "assets/three/three.module.js",
+      "source": "games/grade-06/G06-10-01/game/assets/three/three.module.js",
+      "sha256": "64C4E7CAD770CE7FB774B8075B86D266F0AFAC80B629B086F8D520DA76A2483B",
+      "use": "3D rendering of the sports hall",
+      "rights": "three.js, MIT (assets/three/LICENSE)"
+    },
+    {
+      "path": "assets/three/three.core.js",
+      "source": "games/grade-06/G06-10-01/game/assets/three/three.core.js",
+      "sha256": "32A98C0B69D565CE8C37EE6CEBFD98854B9CED0A3EA2122FA25B049C3378B23B",
+      "use": "3D rendering of the sports hall",
+      "rights": "three.js, MIT (assets/three/LICENSE)"
+    },
+    {
+      "path": "assets/audio/whistle.ogg",
+      "source": "games/grade-06/G06-10-01/game/assets/audio/whistle.ogg",
+      "sha256": "74A5707F23B66E57FA16B50734D730D42F6E167916D0B508EF7FCA5BA9341E49",
+      "use": "Match sounds",
+      "rights": "MASAL-original procedural sound (masal-sfx), no third-party audio"
+    },
+    {
+      "path": "assets/audio/correct_v1.ogg",
+      "source": "games/grade-06/G06-10-01/game/assets/audio/correct_v1.ogg",
+      "sha256": "F90EB3E536692D906D24FD24F92F9E5466F933180ED901A64339A81CF7E9A056",
+      "use": "Match sounds",
+      "rights": "MASAL-original procedural sound (masal-sfx), no third-party audio"
+    },
+    {
+      "path": "assets/audio/try-again.ogg",
+      "source": "games/grade-06/G06-10-01/game/assets/audio/try-again.ogg",
+      "sha256": "E958FF7AF677C0D0595E99696E7C58E963C48CC8D4F0F6C2BE0F80242B42A272",
+      "use": "Match sounds",
+      "rights": "MASAL-original procedural sound (masal-sfx), no third-party audio"
+    },
+    {
+      "path": "assets/audio/level-complete.ogg",
+      "source": "games/grade-06/G06-10-01/game/assets/audio/level-complete.ogg",
+      "sha256": "57D028C044DBE126FC64511369057CDE3D25B858B20AA9EBA8A0118ED99D9815",
+      "use": "Match sounds",
+      "rights": "MASAL-original procedural sound (masal-sfx), no third-party audio"
+    },
+    {
+      "path": "kid.js",
+      "source": "games/grade-06/G06-10-01/game/kid.js",
+      "sha256": "61DAB0112E42654F9C2BDB3B80F7C9B3F3587DDA9F2836EB9A3F402404BDFD00",
+      "use": "Code-built child characters and coach",
+      "rights": "MASAL-original, no external model or texture"
     }
   ]
 }

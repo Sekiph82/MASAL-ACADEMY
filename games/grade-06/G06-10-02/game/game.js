@@ -37,7 +37,6 @@ const hazardLayer = $('hazard-layer');
 const reviewLayer = $('review-layer');
 const movementLayer = $('movement-layer');
 const helpLayer = $('help-layer');
-const fbLayer = $('fb-layer');
 const helpActions = $('help-actions');
 const reasonCheck = $('reason-check');
 const safetyActions = $('safety-actions');
@@ -220,32 +219,18 @@ function svgNode(tag, attrs = {}) {
 }
 
 const fast = createFastBreak({
-  $, layout, svgNode, announce, emitAttempt, emitSave,
+  announce, emitAttempt, emitSave,
   stage: () => stage, setStage: (value) => { stage = value; }, setDone: () => { done = true; },
   phase: () => currentPhase, variant: () => variant, attempts: () => taskAttempts,
-  nameOf: (id) => (id === 'player-1' ? learnerFirstName : ''),
-  redraw: () => { updateInstruction(); drawBoard(); }, refresh: () => updateInstruction(),
-  async animateRivals(moves, ballTo, ms) {
-    const ball = ballLayer.querySelector('.ball-dot');
-    const ballFrom = { x: Number(ball.getAttribute('cx')), y: Number(ball.getAttribute('cy')) };
-    const paths = moves.map(([id, to]) => { const rival = layout.defenders.find((d) => d.id === id); return { rival, to, from: { x: rival.x, y: rival.y }, group: defendersLayer.querySelector(`[data-player="${id}"]`) }; });
-    await animateStage(ms, (t) => {
-      for (const { from, to, group } of paths) { const p = interpolate(from, to, t); group?.setAttribute('transform', `translate(${p.x} ${p.y})`); }
-      if (ballTo) { const p = interpolate(ballFrom, ballTo, t); ball.setAttribute('cx', p.x); ball.setAttribute('cy', p.y); }
-    });
-    await new Promise((resolve) => setTimeout(resolve, 1200)); // let the child see where the ball was lost
-  },
-  async animateBall(to, ms, exact = false) {
-    const ball = ballLayer.querySelector('.ball-dot');
-    const from = { x: Number(ball.getAttribute('cx')), y: Number(ball.getAttribute('cy')) };
-    const end = exact ? to : ballAt(to);
-    await animateStage(ms, (t) => { const p = interpolate(from, end, t); ball.setAttribute('cx', p.x); ball.setAttribute('cy', p.y); });
-  },
+  learnerName: () => learnerFirstName, soundOn: () => soundOn,
+  active: () => isFast() && !training.hidden, again: () => needsRepeat(taskAttempts),
+  refresh: () => updateInstruction(), reset: () => resetStep(), nextLevel: () => startNextLevel(),
   finishLevel() {
     completedLevelIds.add(FAST_LEVEL_ID);
     const clean = !taskAttempts.hadError;
     if (currentPhase === PHASE) emit('tutorial_completed', { levelId: FAST_LEVEL_ID });
     emit('level_completed', { levelId: FAST_LEVEL_ID, phase: currentPhase, tasksTotal: 1, tasksCorrect: clean ? 1 : 0, tasksIndependentCorrect: clean && currentPhase === 'independent' ? 1 : 0 });
+    if (!nextStep(FAST_LEVEL_ID, currentPhase) && !needsRepeat(taskAttempts)) emit('game_completed', { levelsCompleted: completedLevelIds.size, levelsTotal: LEVELS.length });
     emitSave();
   },
 });
@@ -302,7 +287,6 @@ function drawBoard() {
   reviewLayer.replaceChildren();
   movementLayer.replaceChildren();
   helpLayer.replaceChildren();
-  fbLayer.replaceChildren();
   zonesLayer.replaceChildren();
   routeLayer.replaceChildren();
   ballLayer.replaceChildren();
@@ -426,7 +410,6 @@ function drawBoard() {
     group.append(svgNode('circle', { class: 'athlete-hit', cx: '0', cy: '-12', r: '56' }));
     const activate = () => {
       if (movementSuppressClick) { movementSuppressClick = false; return; }
-      if (isFast()) { fast.tapPlayer(player.id); return; }
       if (courtQuestion()?.who === 'player') { pointAt(player.id); return; }
       if (isMovementLevel()) stage === 'move-receiver' ? chooseMovementReceiver(player) : chooseMovementPlayer(player);
       else chooseReceiver(player);
@@ -530,10 +513,6 @@ function drawBoard() {
     drawHelpBoard();
     // Evidence selection must remain reachable when an attacker overlaps a
     // defender's tactical hit area after the pass result.
-  }
-  if (isFast()) {
-    fast.overlay(fbLayer);
-    for (const [id, group] of playerGroups) group.setAttribute('data-ga-action', `fb-player-${id}`);
   }
   const asked = courtQuestion();
   if (asked) {
@@ -772,7 +751,6 @@ function updateInstruction() {
 }
 
 function updatePanels() {
-  $('fb-actions').hidden = true;
   training.toggleAttribute('data-fast', isFast());
   if (isFast()) { helpActions.hidden = true; safetyActions.hidden = true; safetyReasons.hidden = true; fast.panel(); return; }
   if (isHelpLevel()) {
@@ -2250,7 +2228,7 @@ function gaActionIds() {
   if (!$('example').hidden) optional.push('example');
   if (!$('reset').hidden) optional.push('reset');
   const question = courtQuestion();
-  if (isFast()) return [...optional, ...fast.actions()];
+  if (isFast()) return fast.actions();
   if (question) return [...optional, ...(question.who === 'defender' ? layout.defenders : layout.players).map((athlete) => `point-${athlete.id}`)];
   if (isHelpLevel()) {
     if (stage === 'help-read') return [...optional, 'help-advance', ...(helpMoment === 'before' ? ['help-cut'] : []), ...(taskAttempts.hadError ? ['help-retry'] : [])];
@@ -2356,6 +2334,8 @@ function emitAttempt(stepId, correct, errorCode, response) {
 }
 
 window.__GA__ = {
+  version: 1,
+  state: () => gameSnapshot(),
   reset() { variant = 0; completedLevelIds = new Set(); startTraining(); return gameSnapshot(); },
   snapshot: gameSnapshot,
   restore: restoreGameSnapshot,
@@ -2368,10 +2348,9 @@ window.__GA__ = {
   startStep: (step, layoutVariant = 0) => { variant = layoutVariant; startStep(step); }, // qa/smoke.mjs only
   fastBreakTap: () => { // qa/smoke.mjs only
     const action = fast.right();
-    if (action.startsWith('fb-player-')) return `#players [data-player="${action.slice(10)}"] .athlete-hit`;
-    if (action.startsWith('fb-lane-')) return `[data-lane="${action.slice(8)}"] rect`;
-    return action === 'finish' ? '#next' : `#${action}`;
+    return action.startsWith('fb-player-') || action.startsWith('fb-lane-') ? `#hall-hits [data-ga-action="${action}"]` : `#${action}`;
   },
+  hallInfo: () => fast.info(),
   answer: () => courtQuestion()?.accept[0] ?? null, // for the scripted play-through (qa/smoke.mjs)
   tags(action) {
     const id = typeof action === 'string' ? action : action?.id;

@@ -28,6 +28,7 @@ function nextTap(routes) {
   const ga = window.__GA__, s = ga.snapshot(), shown = (id) => !document.getElementById(id).hidden;
   if (shown('opening')) return '#start';
   if (shown('complete')) return '#next-level';
+  if (s.levelId.endsWith('L11')) return ga.fastBreakTap();
   const player = (id) => `#players [data-player="${id}"] .athlete-hit`;
   const reason = document.getElementById('reason-check');
   if (!ga.answer && !reason.hidden && s.stage.includes('reason')) return '#reason-check [data-reason="safe"]'; // the live build
@@ -42,7 +43,6 @@ function nextTap(routes) {
   const answer = ga.answer?.();
   if (answer) return answer.startsWith('player') ? player(answer) : `#defenders [data-player="${answer}"] .athlete-hit`;
   const stage = s.stage, level = s.levelId.slice(-3);
-  if (stage.startsWith('fb-')) return ga.fastBreakTap();
   if (stage === 'complete' || /(^execute|-apply)$/.test(stage) || stage === 'review-model' || stage === 'safety-model-result') return '#next';
   if (stage === 'receiver') return player('player-2');
   if (stage === 'space') return '[data-zone="open"] circle';
@@ -73,7 +73,7 @@ function nextTap(routes) {
   return `no-move-for-${level}-${stage}`;
 }
 
-const browser = await chromium.launch({ args: ['--mute-audio'] });
+const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [];
 async function open(url, size = { width: 1400, height: 876 }) {
   const context = await browser.newContext({ viewport: size, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -83,7 +83,7 @@ async function open(url, size = { width: 1400, height: 876 }) {
   await page.locator('#start').waitFor();
   return page;
 }
-const state = (page) => page.evaluate(() => { const s = window.__GA__.snapshot(); return { key: `${s.levelId.slice(-3)}:${s.phase}`, stage: s.stage, variant: s.variant ?? 0, hidden: !document.getElementById('complete').hidden, done: s.done }; });
+const state = (page) => page.evaluate(() => { const s = window.__GA__.snapshot(); const fb = s.levelId.endsWith('L11') && s.stage === 'complete'; return { key: `${s.levelId.slice(-3)}:${s.phase}`, stage: s.stage, variant: s.variant ?? 0, hidden: fb || !document.getElementById('complete').hidden, done: s.done }; });
 // Taps until `stop` is true; fails when a tap changes nothing for too long.
 async function play(page, stop, onStep) {
   let seen = '';
@@ -157,25 +157,25 @@ try {
         await page.locator('#start').tap();
         await page.evaluate((variant) => window.__GA__.startStep({ levelId: 'G06-10-02-L11', phase: 'guided' }, variant), variant);
         const shot = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `fb-${size.width}-v${variant}-${name}.png`) }); };
-        const stageIs = (stage) => page.waitForFunction((stage) => window.__GA__.snapshot().stage === stage, stage, { timeout: 8000 });
+        const stageIs = (stage) => page.waitForFunction((stage) => window.__GA__.snapshot().stage === stage, stage, { timeout: 30000 });
         const right = async () => page.locator(await page.evaluate(() => window.__GA__.fastBreakTap())).first().tap({ timeout: 4000 });
-        const player = (id) => page.locator(`#players [data-player="${id}"] .athlete-hit`).tap({ timeout: 4000 });
-        const lane = (id) => page.locator(`[data-lane="${id}"] rect`).tap({ timeout: 4000 });
-        const said = async (name) => { const text = await page.locator('#feedback').innerText().catch(() => ''); console.log(`L11 v${variant} ${size.width} ${name}: ${text.replace(/\s+/g, ' ')}`); };
+        const player = (id) => page.locator(`#hall-hits [data-ga-action="fb-player-${id}"]`).tap({ timeout: 8000 });
+        const lane = (id) => page.locator(`#hall-hits [data-ga-action="fb-lane-${id}"]`).tap({ timeout: 8000, position: { x: 30, y: 20 } });
+        const said = async (name) => { const text = await page.locator('#bubble-text').innerText().catch(() => ''); console.log(`L11 v${variant} ${size.width} ${name}: ${text.replace(/\s+/g, ' ')}`); };
         await shot('1-find');
         await right(); await stageIs('fb-lanes'); await shot('2-lanes');
-        await lane('mid'); await lane('mid'); await page.waitForTimeout(700); await shot('3-same-lane'); await stageIs('fb-lanes'); await said('same lane');
+        await lane('mid'); await lane('mid'); await page.waitForTimeout(900); await shot('3-same-lane'); await stageIs('fb-lanes'); await said('same lane');
         await lane('mid'); await lane('top'); await lane('bottom'); await stageIs('fb-drive'); await shot('4-drive');
         const mates = (await page.evaluate(() => window.__GA__.actions().map((a) => a.id))).filter((id) => id.startsWith('fb-player-')).map((id) => id.slice(10));
-        await player(mates[0]); await page.waitForTimeout(700); await shot('5-early'); await stageIs('fb-drive'); await said('early');
-        await page.locator('#fb-shot').tap(); await page.waitForTimeout(700); await shot('6-forced'); await stageIs('fb-drive'); await said('forced shot');
+        await player(mates[0]); await page.waitForTimeout(900); await shot('5-early'); await stageIs('fb-drive'); await said('early');
+        await page.locator('#fb-shot').tap(); await page.waitForTimeout(900); await shot('6-forced'); await stageIs('fb-drive'); await said('forced shot');
         await right(); await right(); await shot('7-committed');
-        await page.locator('#fb-advance').tap(); await page.waitForTimeout(700); await shot('8-late'); await stageIs('fb-drive'); await said('late');
+        await page.locator('#fb-advance').tap(); await page.waitForTimeout(900); await shot('8-late'); await stageIs('fb-drive'); await said('late');
         await right(); await right();
         const saved = await page.evaluate(() => window.__GA__.snapshot());
         const good = await page.evaluate(() => window.__GA__.fastBreakTap());
         const covered = mates.find((id) => !good.includes(id));
-        await player(covered); await page.waitForTimeout(700); await shot('9-covered'); await stageIs('fb-drive'); await said('covered');
+        await player(covered); await page.waitForTimeout(900); await shot('9-covered'); await stageIs('fb-drive'); await said('covered');
         await page.reload(); await page.locator('#start').waitFor();
         await page.evaluate((saved) => window.__GA__.restore(saved), saved);
         if ((await state(page)).stage !== 'fb-drive') problems.push('L11 save did not reopen in the drive');

@@ -321,17 +321,21 @@ const FB_OPEN_GAP = 90; // a team-mate is free when no rival is closer than this
 const FB_CARRIER_X = Object.freeze([220, 340, 450]); // one rival commits when the ball reaches the last one
 const FB_LANES = Object.freeze([{ id: 'top', y: 110, label: 'KANAT' }, { id: 'mid', y: 275, label: 'ORTA' }, { id: 'bottom', y: 440, label: 'KANAT' }]);
 // The repeats: another ball carrier, another free player at the start, another defence.
+// Six different attacks: other ball carrier, other free player and places at the start, other defence.
 const FB_SHAPES = Object.freeze([
-  { carrier: 'player-1', free: 2, bias: 'top', rivals: [{ x: 590, y: 280 }, { x: 720, y: 280 }] },
-  { carrier: 'player-2', free: 0, bias: 'bottom', rivals: [{ x: 610, y: 195 }, { x: 610, y: 365 }] },
-  { carrier: 'player-4', free: 1, bias: 'bottom', rivals: [{ x: 590, y: 250 }, { x: 725, y: 320 }] },
+  { carrier: 'player-1', free: 2, bias: 'top', start: [[270, 110], [270, 270], [270, 430]], rivals: [{ x: 590, y: 280 }, { x: 720, y: 280 }] },
+  { carrier: 'player-2', free: 0, bias: 'bottom', start: [[240, 120], [330, 280], [250, 440]], rivals: [{ x: 610, y: 195 }, { x: 610, y: 365 }] },
+  { carrier: 'player-4', free: 1, bias: 'bottom', start: [[330, 110], [220, 280], [330, 450]], rivals: [{ x: 590, y: 250 }, { x: 725, y: 320 }] },
+  { carrier: 'player-2', free: 2, bias: 'top', start: [[200, 180], [320, 100], [280, 420]], rivals: [{ x: 600, y: 285 }, { x: 735, y: 240 }] },
+  { carrier: 'player-4', free: 0, bias: 'top', start: [[300, 130], [200, 320], [330, 440]], rivals: [{ x: 620, y: 170 }, { x: 600, y: 390 }] },
+  { carrier: 'player-1', free: 1, bias: 'bottom', start: [[220, 100], [340, 290], [220, 460]], rivals: [{ x: 585, y: 315 }, { x: 720, y: 230 }] },
 ]);
 const FB_IDS = Object.freeze(['player-1', 'player-2', 'player-4']);
 const fbShape = (variant, phase) => FB_SHAPES[(variant + (phase === 'independent' ? 1 : 0)) % FB_SHAPES.length];
 const fbTeam = (shape) => ({ carrier: shape.carrier, mates: FB_IDS.filter((id) => id !== shape.carrier) });
 const fbNearest = (rivals, point) => rivals.reduce((best, rival) => Math.hypot(rival.x - point.x, rival.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? rival : best);
 function fbFindSetup(shape) {
-  const attackers = FB_IDS.map((id, i) => ({ id, x: 270, y: [110, 270, 430][i] }));
+  const attackers = FB_IDS.map((id, i) => ({ id, x: shape.start[i][0], y: shape.start[i][1] }));
   const marked = attackers.filter((_, i) => i !== shape.free);
   const defenders = marked.map((a, i) => ({ id: `opponent-${i + 1}`, x: a.x + 85, y: a.y + (a.y < 280 ? 20 : -20), marks: a.id }));
   return { attackers, defenders, free: attackers[shape.free].id };

@@ -23,9 +23,3 @@
 #court .athlete-upright text{transform:none!important}
 .held-ball{display:none}
 #court .defender .athlete-hit{fill:transparent;stroke:none}
-.fb-hoop rect{fill:#f2f5e9;stroke:#183a47}.fb-hoop circle{fill:none;stroke:#f4a73e;stroke-width:7}
-.fb-lane .fb-lane-strip{fill:#d8ff8b30;stroke:#eaffb8;stroke-width:3;stroke-dasharray:10 8}.fb-lane:focus .fb-lane-strip{fill:#d8ff8b60}
-#training[data-fast] .board-legend{display:none}
-#fb-actions button{min-height:52px;border:0;border-radius:12px;background:#c6f078;color:#153334;font:800 15px inherit;font-family:inherit;text-align:center;cursor:pointer}
-#fb-actions #fb-shot{background:#f4a73e}
-@media (max-height:620px){#training[data-fast] .rule-card,#training[data-fast] .coach-actions{display:none}}
