@@ -10,6 +10,7 @@ import { ui, $, I, esc, tapOn } from './ui.js';
 import { cur, saveNow } from './save.js';
 import { G, H, view, wait, tw, E, rnd, pick, clamp, newScene, splat, bake, makePaint, shake, pop3, ring, spawnHero, heroUpdate, camera, ambient, dropGems, putGem, gemsUpdate, floorAt, parts, box, unbox, hurt, heal, toScreen, drop } from './core.js';
 import { foes, clearFoes, burpFx, freeCritter, lob, CUBE, shoot, shotsUpdate, crittersUpdate } from './foes.js';
+const LIGHT = ['#ff9179', '#ffc25c', '#63dc93', '#82c6ff', '#bea6ff', '#ff9cc9']; // buttons: dark figures stay readable
 const V3 = T.Vector3, BC = ['#ff5a3c', '#ffb52e', '#2cc36b', '#2f9bff', '#8a5cff', '#ff6fb1'];
 const C = window.MA_CONTENT, R = window.GAME_RULES;
 let K = null, st = null, act = () => false;
@@ -136,25 +137,29 @@ function modelLine() {
   return `Örnek: ${it.a} : ${it.answer} = ${it.a / it.answer} elma, ${it.b} : ${it.answer} = ${it.b / it.answer} armut. Toplam ${it.each} meyve ver.`;
 }
 export function card() {
-  const s = K.S; if (!st || s.done) { ui.ask(null); return; }
+  const s = K.S; if (s.done) { ui.ask(null); return; }
   const t = level().task, kind = R.KIND[t], p = prompt(), good = R.modeled(s) ? R.goodActions(s) : new Set(), legal = new Set(R.actions(s).map((a) => a.id));
-  const near_ = st.open === level().room, line = near_ ? sayLine() : (s.say?.tone === 'warn' || s.say?.tone === 'hint' ? s.say.text : '');
+  const near_ = !st || st.open === level().room, line = near_ ? sayLine() : (s.say?.tone === 'warn' || s.say?.tone === 'hint' ? s.say.text : '');
   const g = (id) => (good.has(id) ? ' glow' : '');
   let row = '';
-  if (kind === 'bridge') row = `<div class="planks">${s.order.map((i, k) => `<button class="plank${s.bag.includes(i) ? ' no' : ''}${g(`add-${i}`)}" data-ga-action="add-${i}" ${legal.has(`add-${i}`) ? '' : 'disabled'} style="background-color:${BC[k % 6]}">${esc(s.item.planks[i][1])}</button>`).join('')}</div>`;
+  if (kind === 'bridge') row = `<div class="planks">${s.order.map((i, k) => `<button class="plank${s.bag.includes(i) ? ' no' : ''}${g(`add-${i}`)}" data-ga-action="add-${i}" ${legal.has(`add-${i}`) ? '' : 'disabled'} style="background-color:${LIGHT[k % 6]}">${esc(s.item.planks[i][1])}</button>`).join('')}</div>`;
   if (kind === 'obur') row = `<div class="tray"><span class="belly">Karnında <b>${R.sum(s)}</b></span><button class="num ten${g('feed-10')}" data-ga-action="feed-10">+10</button><button class="num${g('feed-1')}" data-ga-action="feed-1">+1</button></div>`;
-  if (kind === 'stones') row = `<div class="tray">${s.item.rows[s.step].map((n, i) => `<button class="num stone${g(`hop-${i}`)}" data-ga-action="hop-${i}" style="background-color:${BC[(i + s.step * 2) % 6]}">${n}</button>`).join('')}</div>`;
+  if (kind === 'stones') row = `<div class="tray">${s.item.rows[s.step].map((n, i) => `<button class="num stone${g(`hop-${i}`)}" data-ga-action="hop-${i}" style="background-color:${LIGHT[(i + s.step * 2) % 6]}">${n}</button>`).join('')}</div>`;
   const btn = (id, cls, txt) => (legal.has(id) ? `<button class="act ${cls}${g(id)}" data-ga-action="${id}">${txt}</button>` : '');
   const acts = `${btn('undo', 'plain', 'Geri al')}${btn('hint', 'bulbx', `${I.bulb || ''} İpucu`)}${btn('check', 'go', kind === 'bridge' ? 'Köprüyü dene' : 'Yut!')}`;
   if (line) ui.hint(`<p class="${s.say?.tone || 'info'}"${s.say?.tone === 'ok' ? ' data-ga-confirmed' : ''}>${esc(line)}</p>`); else ui.hint(null);
-  ui.ask(`<div class="task" data-ga-goal><i class="chip">${chip()}</i><div class="q"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div><b>${esc(p.title)}</b><small>${esc(near_ ? p.text : 'Durağa yürü ya da bir düğmeye dokun.')}</small></div></div></div>${row}<div class="acts">${acts}</div>`);
+  ui.ask(`<div class="task"><i class="chip">${chip()}</i><div class="q"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div><b>${esc(p.title)}</b><small>${esc(near_ ? p.text : 'Durağa yürü ya da bir düğmeye dokun.')}</small></div></div></div>${row}<div class="acts">${acts}</div>${confirmed && confirmed.n === s.served ? `<p class="did" data-ga-confirmed="${confirmed.id}">${esc(confirmed.text)}</p>` : ''}`);
   $('#ask').classList.toggle('far', !near_);
   const first = [...good][0]; if (first) $(`#ask [data-ga-action="${first}"]`)?.setAttribute('data-ga-prompt', first);
   else $('#ask .planks button, #ask .tray button')?.setAttribute('data-ga-prompt', '');
 }
 // one listener for the whole card, so a redraw between finger down and up never loses the tap
+let confirmed = null; // the last thing the child did, said back to them
+const told = (id) => { const s = K.S; if (id.startsWith('add-')) return `${s.item.planks?.[Number(id.slice(4))]?.[1] ?? ''} köprü başına kondu.`; if (id.startsWith('feed-')) return `${id.slice(5)} meyve verildi.`; return 'Tamam.'; };
+export function confirm(id) { confirmed = /^(add|feed)-/.test(id) ? { id, text: told(id), n: K.S.served } : null; }
 export function press(id) {
-  if (!st || G.paused || G.t < (st.tap || 0)) return; st.tap = G.t + 0.12;
+  if (!st) { if (id !== 'listen') { act(id); card(); } return; } // the island is still loading: the task already works
+  if (G.paused || G.t < (st.tap || 0)) return; st.tap = G.t + 0.12;
   if (id === 'listen') { G.forceSay?.(); const p = prompt(); say(`${p.title}. ${p.text} ${sayLine()}`); return; }
   const room = level().room; if (st.open !== room) { const p = spawnAt(room); H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; G.snapSoft = 1; openStation(room); }
   if (id.startsWith('hop-')) { const o = st.stations[room].rows[K.S.step]?.[Number(id.slice(4))]; if (o) { H.pos.set((o.b.x0 + o.b.x1) / 2, G.S.R[2].y + 0.6, (o.b.z0 + o.b.z1) / 2); H.vx = H.vy = H.vz = 0; } }

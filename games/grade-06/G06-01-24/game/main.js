@@ -27,6 +27,7 @@ function act(id) {
   seen = before; // step() notifies the view synchronously, so this must be set first
   if (!K.api.step({ id })) { seen = null; return; }
   relay(K.S.events); save();
+  ST.confirm(id); ST.card();
 }
 let seen = null, last_ = null;
 const mark = () => { last_ = { room: R.level(K.S).room, task: R.level(K.S).task, step: K.S.step }; };
@@ -97,9 +98,10 @@ function softwareGl() {
 }
 function loop(now) {
   requestAnimationFrame(loop); if (!drawable()) return;
-  if (weak) { if (now - drawnAt < 200) return; drawnAt = now; }
+  if (weak) { if (now - drawnAt < 600) return; drawnAt = now; }
   const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (document.hidden) return;
-  frame(Math.min(0.05, raw)); view.render(G.scene);
+  frame(Math.min(0.05, raw));
+  if (weak) { view.r.setRenderTarget(null); view.r.render(G.scene, view.cam); } else view.render(G.scene);
   if (!weak && !G.paused && raw < 0.2) { tune(raw * 1000); G.fps = Math.round(1000 / ms); G.lite = lv; fpsSum += raw; fpsN++; }
 }
 // Ölçüm için (kişisel veri yok): kare hızı, çizim çağrısı, üçgen.
@@ -137,8 +139,6 @@ async function boot() {
   $('#resume').onclick = () => setPaused(false);
   $('#pause').addEventListener('click', () => setPaused(true));
   // tek dinleyici: kart yeniden çizilse de dokunuş kaybolmaz
-  document.addEventListener('click', (e) => { const b = e.target.closest?.('#ask [data-ga-action]'); if (b && !b.disabled) ST.press(b.dataset.gaAction); });
-  ST.bind(K, act);
   early(0);
   ready = true; syncMute(); syncVoice();
   const fresh = K.S.turn === 0 && !bridge.embedded ? true : K.S.turn === 0;
@@ -151,4 +151,10 @@ async function boot() {
 }
 // Kural durumu hemen hazır olsun; ağır 3B kurulum sayfa yüklendikten sonra başlasın.
 K.api.reset(Number(params.get('seed')) || 1);
-if (document.readyState === 'complete') setTimeout(boot); else addEventListener('load', () => setTimeout(boot, 30));
+// İki kare boyanır (bekleme ekranı görünür), sonra 3B kurulum başlar.
+// Görev kartı ada yüklenmeden hazırdır ve çalışır.
+ST.bind(K, act); ST.card();
+// tek dinleyici: kart yeniden çizilse de dokunuş kaybolmaz
+document.addEventListener('click', (e) => { const b = e.target.closest?.('#ask [data-ga-action]'); if (b && !b.disabled) ST.press(b.dataset.gaAction); });
+const afterPaint = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(boot, 250)));
+if (document.readyState === 'complete') afterPaint(); else addEventListener('load', afterPaint);

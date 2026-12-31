@@ -1,3 +1,5 @@
+> Wildblocks deposunun kaynak listesi. Bu pakette land_*.glb modelleri ve Lilita One / Nunito yazı tipleri YOK; yazı tipi Atkinson Hyperlegible Next (OFL-1.1, assets/fonts/).
+
 # Pictures used in the 3D world
 All of these are CC0 (free for any use, no credit needed). We say thanks anyway.
 They were recoloured and shrunk by `test/look_assets.py`; the files in this folder are the results.
