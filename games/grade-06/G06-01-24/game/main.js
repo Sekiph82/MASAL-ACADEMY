@@ -25,13 +25,13 @@ const relay = (events) => { for (const e of events || []) bridge.emit(e.type, e.
 function act(id) {
   if (paused) return;
   const l0 = R.level(K.S);
-  seen = { t: l0.wave ? 'W' : l0.t, step: K.S.step }; // step() notifies the view synchronously, so this must be set first
+  seen = { t: l0.stop || (l0.wave ? 'W' : l0.t), step: K.S.step }; // step() notifies the view synchronously, so this must be set first
   ST.noteAct(id);
   if (!K.api.step({ id })) { seen = null; return; }
   relay(K.S.events); save(); $('#goal').hidden = true;
 }
 let seen = null, last_ = null;
-const mark = () => { const l = R.level(K.S); last_ = { t: l.wave ? 'W' : l.t, step: K.S.step }; };
+const mark = () => { const l = R.level(K.S); last_ = { t: l.stop || (l.wave ? 'W' : l.t), step: K.S.step }; };
 K.on((ev, action) => {
   if (!ready) return;
   if (ev === 'step') {

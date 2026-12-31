@@ -93,6 +93,53 @@
     },
     {
       "levelId": "G06-01-24-L07",
+      "title": "Futbol 1: Balık paylaşımı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-6"
+      ],
+      "errorCodes": [
+        "E_T13_PAY"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L08",
+      "title": "Futbol 2: Yüzdelik iskele",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T11_KISA",
+        "E_T11_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L09",
+      "title": "Futbol 4: İndirimli tekne",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T16_INDIRIM",
+        "E_T16_UCRET"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L10",
+      "title": "Futbol 4: Kaptanın hazinesi",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T20_YUZDE",
+        "E_T20_PAY"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L11",
       "title": "Metre köprüsü",
       "phase": "guided",
       "outcomeIds": [
@@ -105,7 +152,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L08",
+      "levelId": "G06-01-24-L12",
       "title": "Metre köprüsü: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -118,7 +165,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L09",
+      "levelId": "G06-01-24-L13",
       "title": "6'ya bölünen taşlar",
       "phase": "guided",
       "outcomeIds": [
@@ -131,7 +178,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L10",
+      "levelId": "G06-01-24-L14",
       "title": "6'ya bölünen taşlar: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -144,7 +191,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L11",
+      "levelId": "G06-01-24-L15",
       "title": "Yarım köprü",
       "phase": "guided",
       "outcomeIds": [
@@ -155,7 +202,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L12",
+      "levelId": "G06-01-24-L16",
       "title": "Yarım köprü: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -166,7 +213,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L13",
+      "levelId": "G06-01-24-L17",
       "title": "İki fener",
       "phase": "guided",
       "outcomeIds": [
@@ -178,7 +225,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L14",
+      "levelId": "G06-01-24-L18",
       "title": "İki fener: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -190,7 +237,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L15",
+      "levelId": "G06-01-24-L19",
       "title": "Asal kapı",
       "phase": "guided",
       "outcomeIds": [
@@ -203,7 +250,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L16",
+      "levelId": "G06-01-24-L20",
       "title": "Asal kapı: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -216,7 +263,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L17",
+      "levelId": "G06-01-24-L21",
       "title": "Eksik rakam taşı",
       "phase": "guided",
       "outcomeIds": [
@@ -227,7 +274,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L18",
+      "levelId": "G06-01-24-L22",
       "title": "Eksik rakam taşı: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -238,7 +285,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L19",
+      "levelId": "G06-01-24-L23",
       "title": "Döşeme avlusu",
       "phase": "guided",
       "outcomeIds": [
@@ -250,7 +297,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L20",
+      "levelId": "G06-01-24-L24",
       "title": "Döşeme avlusu: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -262,31 +309,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L21",
-      "title": "Yüzdelik iskele",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T11_KISA",
-        "E_T11_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L22",
-      "title": "Yüzdelik iskele: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T11_KISA",
-        "E_T11_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L23",
+      "levelId": "G06-01-24-L25",
       "title": "Fıçı doldurma",
       "phase": "guided",
       "outcomeIds": [
@@ -297,7 +320,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L24",
+      "levelId": "G06-01-24-L26",
       "title": "Fıçı doldurma: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -305,28 +328,6 @@
       ],
       "errorCodes": [
         "E_T12_KOVA"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L25",
-      "title": "Balık paylaşımı",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-6"
-      ],
-      "errorCodes": [
-        "E_T13_PAY"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L26",
-      "title": "Balık paylaşımı: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-6"
-      ],
-      "errorCodes": [
-        "E_T13_PAY"
       ]
     },
     {
@@ -375,30 +376,6 @@
     },
     {
       "levelId": "G06-01-24-L31",
-      "title": "İndirimli tekne",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T16_INDIRIM",
-        "E_T16_UCRET"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L32",
-      "title": "İndirimli tekne: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T16_INDIRIM",
-        "E_T16_UCRET"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L33",
       "title": "Gelgit merdiveni",
       "phase": "guided",
       "outcomeIds": [
@@ -410,7 +387,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L34",
+      "levelId": "G06-01-24-L32",
       "title": "Gelgit merdiveni: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -422,7 +399,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L35",
+      "levelId": "G06-01-24-L33",
       "title": "Halat düğümü",
       "phase": "guided",
       "outcomeIds": [
@@ -434,7 +411,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L36",
+      "levelId": "G06-01-24-L34",
       "title": "Halat düğümü: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -446,7 +423,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L37",
+      "levelId": "G06-01-24-L35",
       "title": "Top mesafesi",
       "phase": "guided",
       "outcomeIds": [
@@ -457,7 +434,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L38",
+      "levelId": "G06-01-24-L36",
       "title": "Top mesafesi: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -466,70 +443,46 @@
       "errorCodes": [
         "E_T19_KM"
       ]
-    },
-    {
-      "levelId": "G06-01-24-L39",
-      "title": "Kaptanın hazinesi",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T20_YUZDE",
-        "E_T20_PAY"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L40",
-      "title": "Kaptanın hazinesi: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T20_YUZDE",
-        "E_T20_PAY"
-      ]
     }
   ],
   "errorToLevel": {
-    "E_T01_BIRIM": "G06-01-24-L07",
-    "E_T01_KISA": "G06-01-24-L07",
-    "E_T01_UZUN": "G06-01-24-L07",
+    "E_T01_BIRIM": "G06-01-24-L11",
+    "E_T01_KISA": "G06-01-24-L11",
+    "E_T01_UZUN": "G06-01-24-L11",
     "E_T02_DEGIL": "G06-01-24-L01",
     "E_T02_KUCUK": "G06-01-24-L01",
-    "E_T03_UC": "G06-01-24-L09",
-    "E_T03_IKI": "G06-01-24-L09",
-    "E_T03_HIC": "G06-01-24-L09",
+    "E_T03_UC": "G06-01-24-L13",
+    "E_T03_IKI": "G06-01-24-L13",
+    "E_T03_HIC": "G06-01-24-L13",
     "E_T04_BOLMEZ": "G06-01-24-L03",
     "E_T04_BUYUK": "G06-01-24-L03",
     "E_T04_ICERIK": "G06-01-24-L03",
-    "E_T05_KALAN": "G06-01-24-L11",
-    "E_T06_KAT": "G06-01-24-L13",
-    "E_T06_SIRA": "G06-01-24-L13",
-    "E_T07_BILESIK": "G06-01-24-L15",
-    "E_T07_EKSIK": "G06-01-24-L15",
-    "E_T07_TOPLAM": "G06-01-24-L15",
-    "E_T08_DOKUZ": "G06-01-24-L17",
+    "E_T05_KALAN": "G06-01-24-L15",
+    "E_T06_KAT": "G06-01-24-L17",
+    "E_T06_SIRA": "G06-01-24-L17",
+    "E_T07_BILESIK": "G06-01-24-L19",
+    "E_T07_EKSIK": "G06-01-24-L19",
+    "E_T07_TOPLAM": "G06-01-24-L19",
+    "E_T08_DOKUZ": "G06-01-24-L21",
     "E_T09_BILESIK": "G06-01-24-L02",
     "E_T09_CARPIM": "G06-01-24-L02",
-    "E_T10_KARO": "G06-01-24-L19",
-    "E_T10_SAYI": "G06-01-24-L19",
-    "E_T11_KISA": "G06-01-24-L21",
-    "E_T11_UZUN": "G06-01-24-L21",
-    "E_T12_KOVA": "G06-01-24-L23",
-    "E_T13_PAY": "G06-01-24-L25",
+    "E_T10_KARO": "G06-01-24-L23",
+    "E_T10_SAYI": "G06-01-24-L23",
+    "E_T11_KISA": "G06-01-24-L08",
+    "E_T11_UZUN": "G06-01-24-L08",
+    "E_T12_KOVA": "G06-01-24-L25",
+    "E_T13_PAY": "G06-01-24-L07",
     "E_T14_DENGE": "G06-01-24-L27",
     "E_T15_GRUP": "G06-01-24-L29",
-    "E_T16_INDIRIM": "G06-01-24-L31",
-    "E_T16_UCRET": "G06-01-24-L31",
-    "E_T17_KISA": "G06-01-24-L33",
-    "E_T17_UZUN": "G06-01-24-L33",
-    "E_T18_KESIR": "G06-01-24-L35",
-    "E_T18_BOY": "G06-01-24-L35",
-    "E_T19_KM": "G06-01-24-L37",
-    "E_T20_YUZDE": "G06-01-24-L39",
-    "E_T20_PAY": "G06-01-24-L39"
+    "E_T16_INDIRIM": "G06-01-24-L09",
+    "E_T16_UCRET": "G06-01-24-L09",
+    "E_T17_KISA": "G06-01-24-L31",
+    "E_T17_UZUN": "G06-01-24-L31",
+    "E_T18_KESIR": "G06-01-24-L33",
+    "E_T18_BOY": "G06-01-24-L33",
+    "E_T19_KM": "G06-01-24-L35",
+    "E_T20_YUZDE": "G06-01-24-L10",
+    "E_T20_PAY": "G06-01-24-L10"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

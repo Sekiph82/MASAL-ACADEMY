@@ -9,9 +9,9 @@
   // Oyun sırası: ada parçası 1 (üç canavar, iki dalga), köprü, sonra diğer görevler. Dalga içinde çocuk istediği canavara gider.
   const IDX = (id) => C.TASKS.findIndex((t) => t.id === id);
   const PHASES = ['guided', 'independent'];
-  const PLAN = [...PHASES.flatMap((phase) => C.MONSTERS.map((id) => ({ t: IDX(id), phase, wave: phase }))), ...[IDX('T01'), ...C.TASKS.map((_, i) => i).filter((i) => i !== IDX('T01') && !C.MONSTERS.includes(C.TASKS[i].id))].flatMap((t) => PHASES.map((phase) => ({ t, phase })))];
-  const LEVELS = PLAN.map(({ t, phase, wave }, k) => ({
-    id: LV(k + 1), n: k + 1, task: C.TASKS[t].id, t, phase, wave, title: phase === 'independent' ? `${C.TASKS[t].title}: tek başına` : C.TASKS[t].title, island: t < 10 ? 0 : 1,
+  const PLAN = [...PHASES.flatMap((phase) => C.MONSTERS.map((id) => ({ t: IDX(id), phase, wave: phase }))), ...Object.entries(C.STOPS).flatMap(([stop, d]) => d.ids.map((id, k) => ({ t: IDX(id), stop, help: [3, 1, 0, 0][k], phase: k < 2 ? 'guided' : 'independent' }))), ...[IDX('T01'), ...C.TASKS.map((_, i) => i).filter((i) => i !== IDX('T01') && !C.MONSTERS.includes(C.TASKS[i].id) && !Object.values(C.STOPS).some((d) => d.ids.includes(C.TASKS[i].id)))].flatMap((t) => PHASES.map((phase) => ({ t, phase })))];
+  const LEVELS = PLAN.map(({ t, phase, wave, stop, help }, k) => ({
+    id: LV(k + 1), n: k + 1, task: C.TASKS[t].id, t, phase, wave, stop, help, title: stop ? `${C.STOPS[stop].name} ${help === 3 ? 1 : help === 1 ? 2 : k % 4 === 2 ? 3 : 4}: ${C.TASKS[t].title}` : phase === 'independent' ? `${C.TASKS[t].title}: tek başına` : C.TASKS[t].title, island: t < 10 ? 0 : 1,
   }));
   const ERROR_TO_LEVEL = {};
   C.TASKS.forEach((t) => { for (const c of C.ERROR_CODES[t.id]) ERROR_TO_LEVEL[`E_${t.id}_${c}`] = LEVELS.find((l) => l.task === t.id).id; });
@@ -21,7 +21,7 @@
   const independent = (S) => level(S).phase !== 'guided';
   /** İlk rehberli görev örnektir: Dot doğru parçaları parlatır, hesap dünyada büyür; o çözüm yardımlı sayılır. */
   // Canavar dalgasında yalnız ilk canavar örnektir.
-  const modeled = (S) => level(S).phase === 'guided' && S.rep === 0 && (!level(S).wave || S.li === 0);
+  const modeled = (S) => (level(S).stop ? level(S).help === 3 && S.rep === 0 : level(S).phase === 'guided' && S.rep === 0 && (!level(S).wave || S.li === 0));
   const emit = (S, e) => S.events.push(e);
   const taskId = (S) => `${GAME}-${level(S).task}-v${S.vi + 1}`;
   const stepOf = (S) => S.item[S.step];
@@ -37,7 +37,7 @@
   function open(S) {
     const t = task(S);
     S.vi = S.used[t.id] || 0; S.used[t.id] = S.vi + 1;
-    S.item = level(S).wave ? C.monster(t.id, S.vi % t.variants) : t.make(S.vi % t.variants, S.seed);
+    S.item = level(S).stop ? C.stop(level(S).stop, t.id, S.vi % t.variants) : level(S).wave ? C.monster(t.id, S.vi % t.variants) : t.make(S.vi % t.variants, S.seed);
     Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null });
     openStep(S);
   }
@@ -71,7 +71,7 @@
     // Tek blokla yanıtlanan canavar: iki ayrı sayıyla art arda yanlışsız (rastgele şans 1/36).
     const single = lv.wave && S.item.length === 1 && S.item[0].mode === 'one';
     S.streak = clean ? (S.streak || 0) + 1 : 0;
-    const done = lv.phase === 'guided' ? S.rep >= (lv.wave ? 0 : 1) : clean && (!single || S.streak >= 2);
+    const done = lv.stop ? lv.help === 3 || clean : lv.phase === 'guided' ? S.rep >= (lv.wave ? 0 : 1) : clean && (!single || S.streak >= 2);
     if (!done) { S.rep += 1; open(S); S.say = { tone: 'ok', text: independent(S) ? 'Güzel! Yeni sayılarla, yardımsız bir tane daha.' : 'Sıra sende. Takılırsan ampule bas.' }; return; }
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent } });
@@ -117,17 +117,33 @@
     if (v === st.want && prime) judge(S, true, S.bag.slice()); else if (v >= st.want || st.want % v) judge(S, false, S.bag.slice());
   }
 
+  /** Önceki sürümlerdeki level sırası (kayıt aktarmak için). */
+  function oldOrder(v) {
+    const both = (ids) => ids.flatMap((task) => ['guided', 'independent'].map((phase) => ({ task, phase })));
+    const all = C.TASKS.map((t) => t.id);
+    if (v === 2) return both(all);
+    const wave = ['guided', 'independent'].flatMap((phase) => C.MONSTERS.map((task) => ({ task, phase })));
+    return [...wave, ...both(['T01', ...all.filter((id) => id !== 'T01' && !C.MONSTERS.includes(id))])];
+  }
+
   const RULES = {
     LEVELS, ERROR_TO_LEVEL,
     init(seed) {
-      const S = { v: 3, seed: seed >>> 0 || 1, li: 0, rep: 0, kept: {}, streak: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
+      const S = { v: 4, seed: seed >>> 0 || 1, li: 0, rep: 0, kept: {}, streak: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
       startLevel(S, 0);
       S.events = [];
       return S;
     },
     migrate(old) {
-      if (!old || old.v !== 3 || !(old.li >= 0 && old.li < LEVELS.length) || !Array.isArray(old.item) || !old.used || !old.completed) return null;
-      const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = [];
+      if (!old || !old.used || !old.completed || !Array.isArray(old.item)) return null;
+      if (old.v === 4) { if (!(old.li >= 0 && old.li < LEVELS.length)) return null; const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = []; return S; }
+      if (old.v !== 2 && old.v !== 3) return null;
+      // Eski kayıt açılır: aynı görev tek başına çözülmüşse yeni yolda da tamamdır; yol ilk eksik levelden sürer.
+      const was = oldOrder(old.v), solved = new Set(Object.keys(old.completed).map((id) => was[Number(id.slice(-2)) - 1]).filter((x) => x && x.phase === 'independent').map((x) => x.task));
+      const S = this.init(old.seed); S.used = { ...old.used }; S.errors = { ...(old.errors || {}) };
+      for (const l of LEVELS) if (solved.has(l.task)) S.completed[l.id] = true;
+      const li = LEVELS.findIndex((l) => !S.completed[l.id]);
+      startLevel(S, li < 0 ? 0 : li); S.done = li < 0; S.events = [];
       return S;
     },
     actions(S) {
@@ -148,7 +164,7 @@
           } else { acts.push({ id: 'put', type: 'put' }); acts.push({ id: 'drop', type: 'drop' }); }
         }
         if (st.way === 'smash') { for (const i of S.order) acts.push({ id: `hit-${i}`, type: 'hit' }); if (S.bag.length) acts.push({ id: 'check', type: 'check' }); }
-        if (st.way === 'jump' || st.way === 'lever') for (const i of S.order) acts.push({ id: `pick-${i}`, type: 'check' });
+        if (st.way === 'jump' || st.way === 'lever' || st.way === 'kick') for (const i of S.order) acts.push({ id: `pick-${i}`, type: 'check' });
         if (S.hint < (independent(S) ? 1 : 2)) acts.push({ id: 'hint', type: 'hint' });
       }
       acts.push({ id: 'listen', idle: true });
@@ -189,7 +205,7 @@
       const good = new Set();
       if (S.done) return good;
       const st = stepOf(S);
-      if (st.way === 'jump' || st.way === 'lever') { good.add(`pick-${st.answer}`); return good; }
+      if (st.way === 'jump' || st.way === 'lever' || st.way === 'kick') { good.add(`pick-${st.answer}`); return good; }
       if (st.way === 'feed') {
         const need = st.solution.slice(); for (const i of S.bag) { const k = need.indexOf(i); if (k >= 0) need.splice(k, 1); }
         if (!independent(S)) good.add(`feed-${need[0]}`); else if (S.hold === null) good.add(`take-${need[0]}`); else good.add(need.includes(S.hold) ? 'put' : 'drop');

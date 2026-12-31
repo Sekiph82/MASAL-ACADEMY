@@ -98,6 +98,7 @@
   const LI = (n) => (n % 10 ? ['li', 'li', 'lü', 'lü', 'li', 'lı', 'li', 'li', 'lu'][(n % 10) - 1] : n % 100 ? ['lu', 'li', 'lu', 'lı', 'li', 'lı', 'li', 'li', 'lı'][((n % 100) / 10) - 1] : 'lü');
   function diagnose(id, k, st, chosen) {
     const E = (code, text) => ({ code: `E_${id}_${code}`, text });
+    if (st.way === 'kick') { const [c, text] = st.items[chosen].err; return { code: `E_${id}_${c}`, text }; }
     if (st.way === 'feed') st = { ...st, way: 'carry', mode: st.product ? 'product' : '' };
     if (st.way === 'jump' || st.way === 'lever') {
       const it = st.items[chosen];
@@ -140,11 +141,25 @@
   const choices = (want, wrong) => { const out = [want]; for (const x of wrong) if (Number.isInteger(x) && x > 0 && !out.includes(x) && out.length < 6) out.push(x); for (let k = 1; out.length < 6; k++) if (!out.includes(want + k)) out.push(want + k); return out.sort((a, b) => a - b); };
   const one = (want, wrong, o) => { const list = choices(want, wrong); return { way: 'feed', mode: 'one', items: list.map((v) => ({ v, label: String(v), inf: 1 })), want, solution: [list.indexOf(want)], unit: '', ...o }; };
   const MONSTER = {
-    T02: (v) => { const [a, b] = T02[v], l = lcm(a, b); return [one(l, [a * b, a + b, gcd(a, b), 2 * l, l - Math.min(a, b)], { head: `${a} · ${b}`, big: `${a} · ${b}`, ask: 'İkisine de tam sığan en az sayı!' })]; },
-    T04: (v) => { const [a, b] = T04[v], g = gcd(a, b); return [one(g, [g / 2, lcm(a, b), b - a, g * 2, 2], { head: `${a} elma · ${b} armut`, big: `${a} · ${b}`, ask: `${a} elma, ${b} armut: en çok kaç sepet?` }), one(a / g + b / g, [a / g, b / g, g, a + b, b / g - a / g], { head: `${g} sepet`, big: `${g} sepet`, ask: 'Bir sepette toplam kaç meyve?' })]; },
-    T09: (v) => { const n = T09[v], vals = [2, 3, 4, 5, 6, 7], sol = []; let m = n; for (const p of [2, 3, 5, 7]) while (m % p === 0) { sol.push(vals.indexOf(p)); m /= p; } return [{ way: 'feed', mode: 'multi', product: true, items: supply(vals), want: n, solution: sol, unit: '', head: String(n), big: String(n), ask: 'Asal sayıyla besle: çarpımı tam olsun!' }]; },
+    T02: (v) => { const [a, b] = T02[v], l = lcm(a, b); return [one(l, [a * b, a + b, gcd(a, b), 2 * l, l - Math.min(a, b)], { head: `${a} ve ${b}`, big: `${a} ve ${b}`, ask: 'İkisinin de katı olan en küçük sayı', expl: 'Kat: sayının 1, 2, 3… ile çarpımı. 6’nın katları: 6, 12, 18.' })]; },
+    T04: (v) => { const [a, b] = T04[v], g = gcd(a, b); return [one(g, [g / 2, lcm(a, b), b - a, g * 2, 2], { head: `${a} elma, ${b} armut`, tag: `${a} ve ${b}`, big: `${a} elma, ${b} armut`, ask: 'En çok kaç sepete eşit dağıtılır?', expl: 'Her sepette aynı sayıda meyve olur, hiç meyve artmaz.' }), one(a / g + b / g, [a / g, b / g, g, a + b, b / g - a / g], { head: `${g} sepet`, big: `${g} sepet`, ask: 'Bir sepette toplam kaç meyve var?' })]; },
+    T09: (v) => { const n = T09[v], vals = [2, 3, 4, 5, 6, 7], sol = []; let m = n; for (const p of [2, 3, 5, 7]) while (m % p === 0) { sol.push(vals.indexOf(p)); m /= p; } return [{ way: 'feed', mode: 'multi', product: true, items: supply(vals), want: n, solution: sol, unit: '', head: String(n), big: `Çarpımı ${n} yap!`, ask: 'Yalnız asal sayılar ver.', expl: 'Asal sayı: yalnız 1’e ve kendisine bölünür. 2, 3, 5, 7 gibi.' }]; },
   };
   const monster = (id, v) => MONSTER[id](v).map((s) => (s.product ? { ...s, mode: 'multi' } : s));
   const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
-  window.MA_CONTENT = { TASKS, monster, value2, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
+  // ---- Futbol durağı: dört farklı görev, her biri üç şut. Yanlış kaleler yanlış yöntemin sonucudur. ----
+  const tl = (n) => `${n} ₺`;
+  const kick = (title, ask, expl, right, wrong) => { const list = [{ label: right }, ...wrong.map(([label, code, text]) => ({ label, err: [code, text] }))]; const at = (right.length * 7 + title.length) % 3; [list[0], list[at]] = [list[at], list[0]]; return { way: 'kick', items: list, answer: at, title, big: title, ask, expl, head: title, unit: '', solution: [at], want: at }; };
+  /** Üç kale de farklı olsun; çakışan yanlış yerine yedek yazılır. */
+  const two = (right, list, spare) => { const out = []; for (const w of [...list, ...spare]) if (w && out.length < 2 && w[0] !== right && !out.some((o) => o[0] === w[0])) out.push(w); return out; };
+  const whole = (x) => Number.isInteger(x) && x > 0;
+  const SOCCER = {
+    T13: (v) => { const [a, b] = T13[v], r = `${a}/${b}`; return kick(`${a} pide, ${b} kişi`, 'Bir kişiye ne kadar pide düşer?', `Her pideyi ${b} eş parçaya böl. Bir kişi her pideden 1/${b} alır.`, r, two(r, [[`${b}/${a}`, 'PAY', `Paylaşılan pide üste yazılır: ${a} ÷ ${b} = ${r}.`], [`1/${b}`, 'PAY', `1/${b} yalnız bir pideden. ${a} pide var.`]], [[`${a}/${b + 1}`, 'PAY', `${b} kişi paylaşıyor: payda ${b}.`]])); },
+    T11: (v) => { const [len, p] = T11[v], w = len * p / 100, r = `${w} cm`; return kick(`${len} cm’nin %${p}’i kaç cm?`, 'Doğru uzunluğun kalesine şut at.', `%${p}: 100 eş parçanın ${p} tanesi. Önce %10’u bul: ${len / 10} cm.`, r, two(r, [[`${p} cm`, 'KISA', `%${p}, ${p} cm demek değil.`], [`${len - w} cm`, 'UZUN', `${len - w} cm kalan kısım. Sorulan %${p}.`]], [[`${len / 10} cm`, 'KISA', `${len / 10} cm yalnız %10.`]])); },
+    T16: (v) => { const [price, p] = T16[v], off = price * p / 100, r = tl(price - off); return kick(`${tl(price)} top, %${p} indirimli`, 'İndirimden sonra kaça satılır?', 'İndirim: fiyatın o yüzdesi kadar az ödersin.', r, two(r, [[tl(off), 'INDIRIM', `${tl(off)} indirimin kendisi. Fiyattan çıkar.`], [tl(price - p), 'UCRET', `%${p}, ${p} ₺ değil: fiyatın yüzdesi.`]], [[tl(price + off), 'UCRET', 'İndirim fiyatı azaltır.']])); },
+    T20: (v) => { const [n, p, k] = T20[v], left = n - n * p / 100, r = String(left / k); return kick(`${n} elmas: %${p}’i kaleciye, kalanı ${k} oyuncuya`, 'Bir oyuncu kaç elmas alır?', 'İki adım: önce kaleciye gideni çıkar, sonra kalanı eşit böl.', r, two(r, [whole(n / k) && [String(n / k), 'PAY', `Önce kaleciye giden ${n - left} elması çıkar.`], whole((n - left) / k) && [String((n - left) / k), 'PAY', 'Oyuncular kalanı paylaşır, kalecininkini değil.'], [String(left), 'PAY', `${left} kalan elmas. ${k} oyuncuya böl.`]], [[String(left / k + k), 'YUZDE', 'Kalanı bulup eşit böl.']])); },
+  };
+  const STOPS = { F: { name: 'Futbol', ids: ['T13', 'T11', 'T16', 'T20'], make: SOCCER } };
+  const stop = (key, id, v) => { const n = TASKS.find((t) => t.id === id).variants; return [0, 1, 2].map((r) => STOPS[key].make[id]((v + r) % n)); };
+  window.MA_CONTENT = { TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
 })();

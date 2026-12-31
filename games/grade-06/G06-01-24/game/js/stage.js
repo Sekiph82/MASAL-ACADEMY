@@ -27,20 +27,20 @@ export const PET_PERK = () => null;
 
 // ---------- yerleşim: her bölümde beş görev, her görev adada kendi durağında ----------
 // Bölümler: her bölümde duraklar sırayla. 'W' = ada parçası 1'deki üç canavar (T02, T09, T04), ardından köprü (T01).
-const CHAPTERS = [['W', 0], [2, 4, 5, 6, 7, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]];
+const CHAPTERS = [['W', 'F', 0], [2, 4, 5, 6, 7, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]];
 const WAVE_T = [1, 8, 3];
-const CH = (t) => (t === 'W' || t === 0 || WAVE_T.includes(t) ? 0 : CHAPTERS.findIndex((c) => c.includes(t)));
+const CH = (t) => (t === 'W' || t === 'F' || t === 0 || WAVE_T.includes(t) ? 0 : CHAPTERS.findIndex((c) => c.includes(t)));
 const WORLD = (c) => (c < 2 ? 0 : 1);
 const tasksOf = (c) => CHAPTERS[c];
-const skey = () => (K.S.done ? 19 : level().wave ? 'W' : level().t);
+const skey = () => (K.S.done ? 19 : level().stop || (level().wave ? 'W' : level().t));
 function layout(c) {
   const rooms = [{ type: 'start', r: 7 }], gaps = [], at = {};
   let bridge = false;
-  const link = () => { gaps.push({ kind: bridge ? 'math' : 'open', len: bridge ? 8 : 4 }); bridge = false; };
+  const link = (kind) => { gaps.push(bridge ? { kind: 'math', len: 8 } : { kind: kind || 'open', len: kind === 'jump' ? 9 : 4 }); bridge = false; };
   for (const t of tasksOf(c)) {
-    const scene = t === 'W' ? 'monsters' : C.TASKS[t].scene;
+    const scene = t === 'W' ? 'monsters' : t === 'F' ? 'soccer' : C.TASKS[t].scene;
     if (scene === 'bridge') { at[t] = { room: rooms.length - 1, gap: gaps.length }; bridge = true; const last = tasksOf(c).indexOf(t) === tasksOf(c).length - 1; if (!last) { link(); rooms.push({ type: 'arena', r: 7, flat: 1, waves: [] }); } continue; }
-    link(); rooms.push(scene === 'stones' ? { type: 'stones', r: 9 } : { type: 'arena', r: scene === 'monsters' ? 11 : 9, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
+    link(t === 'F' ? 'jump' : undefined); rooms.push(scene === 'stones' ? { type: 'stones', r: 9 } : { type: 'arena', r: scene === 'monsters' ? 11 : 9, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
   }
   link(); rooms.push({ type: 'end', r: 5 });
   return { rooms, gaps, at };
@@ -61,6 +61,7 @@ export function startStage(o = {}) {
 }
 const prog = () => {
   if (!K.S.done && level().wave) { const all = R.LEVELS.filter((l) => l.wave); ui.prog(all.filter((l) => K.S.completed[l.id]).length, all.length, 'Kurtarılan dostlar'); return; }
+  if (!K.S.done && level().stop) { const all = R.LEVELS.filter((l) => l.stop === level().stop); ui.prog(all.filter((l) => K.S.completed[l.id]).length, all.length, C.STOPS[level().stop].name); return; }
   const list = tasksOf(st.c), n = K.S.done ? list.length : Math.max(0, list.indexOf(skey())); ui.prog(n, list.length, C.ISLANDS[st.w]);
 };
 /** Kahramanı görevin başladığı yere koyar. */
@@ -184,6 +185,7 @@ function greeter() {
 function station(t, now_) {
   const list = tasksOf(st.c), done = K.S.done || list.indexOf(t) < list.indexOf(now_);
   if (t === 'W') return waveStation(done);
+  if (t === 'F') return soccerStation(done);
   const task = C.TASKS[t], at = st.L.at[t], kind = TARGET[task.scene];
   const g = at.gap != null ? G.S.G[at.gap] : null, r = G.S.R[at.room];
   const x0 = g ? g.lane : r.cx, y = g ? g.y : r.y, tz = g ? g.za + 0.6 : r.cz - 3.2;
@@ -217,7 +219,7 @@ function bridgeFrame(q) {
   // cetvel: iki direğin arasında, çeyreklerde çentik ve uzunluk
   const sp = C.TASKS[0].make(Math.max(0, (K.S.used.T01 || 0) - 1) % C.TASKS[0].variants, K.S.seed)[0], rv = new VB(); for (let i = 0; i <= 8; i++) rv.box(i % 2 ? 0.3 : 0.55, 0.08, 0.1, 0, 0, -L * i / 8, '#ffffff', { r: 0.02 }); rv.box(0.1, 0.06, L, 0, -0.02, -L / 2, '#ffffff', { r: 0.02 });
   const rm = rv.mesh(mat({ world: false, glow: 0.5 })); rm.position.set(g.lane + 1.75, y + 0.12, g.za - 0.5); G.scene.add(rm);
-  q.ruler = [rm]; for (const k of [0, 0.5, 1]) { const l = label(k ? C.show(sp, Math.round(sp.want * k)) : '0', 0.5); l.position.set(g.lane + 2.5, y + 0.4, g.za - 0.5 - L * k); G.scene.add(l); q.ruler.push(l); }
+  q.ruler = [rm]; for (const k of []) { const l = label(k ? C.show(sp, Math.round(sp.want * k)) : '0', 0.5); l.position.set(g.lane + 2.5, y + 0.4, g.za - 0.5 - L * k); G.scene.add(l); q.ruler.push(l); }
 }
 function fillBridge(q) {
   const { g, y } = q, L = g.len, n = Math.round(L / 1.2), d = L / n, v = new VB(); for (let k = 0; k < n; k++) v.box(2.5, 0.26, d * 0.94, 0, 0, -(k + 0.5) * d, BC[k % 6], { r: 0.06 });
@@ -308,7 +310,7 @@ function syncWave(q) {
   const phase = level().wave, fresh = q.phase !== phase;
   if (fresh) { for (const m of [...q.mons.values()]) { drop(m.f); dropMonster(q, m); } const later = !!q.phase; q.phase = phase; waveLevels().forEach(({ l, i }, k) => { if (!s.completed[l.id]) addMonster(q, i, k, later); }); }
   for (const m of q.mons.values()) {
-    const { item, step } = itemOf(m.li), text = item[step].big;
+    const { item, step } = itemOf(m.li), bag = m.li === K.S.li ? K.S.bag : K.S.kept[m.li]?.bag || [], text = item[step].product ? sumText(item[step], bag) : item[step].tag || item[step].big;
     if (m.text !== text) { if (m.lb) drop(m.lb); m.text = text; m.lb = label(text, m.k === 1 ? 1.25 : 1.1, { color: '#ffe066' }); m.lb.position.set(m.p.x, m.p.y + m.h, m.p.z); G.scene.add(m.lb); }
   }
   // tek başına dalga: cevap blokları adada, altlarında halka
@@ -326,7 +328,8 @@ function syncWave(q) {
     }
   }
   const cur2 = q.mons.get(s.li);
-  if (cur2 && sp.mode === 'multi' && s.bag.length) { cur2.fat = 0.12 + s.bag.length * 0.05; put_(q, label(`${C.value2(sp, s.bag)} şimdiye kadar`, 0.7), new V3(cur2.p.x, q.y + 0.75, cur2.p.z + 2)); }
+  if (cur2 && sp.mode === 'multi' && s.bag.length) cur2.fat = 0.12 + s.bag.length * 0.05;
+  if (cur2 && sp.product && R.modeled(s) === false && level().phase === 'guided' && !s.bag.length && !st.demoDone && st.open === 'W') demo(sp);
 }
 const mouthOf = (m) => new V3(m.p.x, m.p.y + 1.5, m.p.z + 0.9);
 function throwTo(m, v) { if (!m) return Promise.resolve(); sfx('throw'); H.throwT = 0.32; H.yaw = Math.atan2(m.p.x - H.pos.x, m.p.z - H.pos.z); m.open = 1.2; const c = numberCube(v, CUBE[m.k % CUBE.length], 0.9); return lob(new V3(H.pos.x, H.pos.y + 1.6, H.pos.z), mouthOf(m), c, 0.45, 2.2).then(() => { drop(c); sfx('gulp'); m.open = 0; }); }
@@ -345,6 +348,87 @@ function burp(q, m) {
 function friend(x, y, z) {
   const kinds = WORLDS[st.w].critters, c = M.makeCritter(kinds[(st.friends || 0) % kinds.length], true), k = st.friends = (st.friends || 0) + 1; c.position.set(x, y, z); c.scale.setScalar(0.01); G.scene.add(c); tw(0.35, (e) => c.scale.setScalar(Math.max(0.01, 0.78 * e)), E.back);
   st.upd.push((dt) => { if (k <= st.friends - 9) { c.visible = false; return; } const a = k * 1.7, tx = H.pos.x + Math.cos(a) * (1.4 + (k % 3) * 0.5), tz = H.pos.z + 1.1 + Math.sin(a) * 0.9, dx = tx - c.position.x, dz = tz - c.position.z, d = Math.hypot(dx, dz); if (d > 0.3) { const v = Math.min(d, 5.5 * dt); c.position.x += dx / d * v; c.position.z += dz / d * v; c.rotation.y = Math.atan2(dx, dz); } c.position.y += (H.pos.y + (d > 0.3 ? Math.abs(Math.sin(G.t * 9 + k)) * 0.35 : 0) - c.position.y) * Math.min(1, dt * 8); });
+}
+
+/** Rehberli asal canavarda örneği önce Dot adım adım oynar: 2 → 2 × 2 → … = 60. */
+function demo(sp) {
+  st.demoDone = true; const list = sp.solution.map((i) => sp.items[i].v), lines = list.map((_, k) => `${list.slice(0, k + 1).join(' × ')} = ${list.slice(0, k + 1).reduce((a, b) => a * b, 1)}`);
+  st.demo = { text: lines[0], until: G.t + 1.6 * lines.length + 0.4 };
+  lines.forEach((text, k) => wait(1.6 * k).then(() => { if (st?.demo) { st.demo.text = text; sfx('tick'); card(); } }));
+  wait(1.6 * lines.length + 0.5).then(() => { if (st) { st.demo = null; card(); } });
+}
+
+// ---------- futbol odası (kaynaktaki soccer): topu doğru yazılı kaleye at ----------
+const NET = [-4.4, 0, 4.4];
+function soccerStation(done) {
+  const r = G.S.R[st.L.at.F.room], y = r.y, gz = r.cz - Math.round(r.rz * 0.5);
+  const q = { t: 'F', soccer: true, r, x: r.cx, y, gz, target: new V3(r.cx, y, r.cz), dyn: [], items: [], built: false, done, spawn: new V3(r.cx, y, r.cz + 5), wait: false, ball: null };
+  for (const sol of G.S.solids) if (Math.abs(sol.x - r.cx) < 6.6 && sol.z > gz - 2 && sol.z < r.cz + 4) sol.off = true;
+  q.nets = NET.map((dx, i) => {
+    const x = r.cx + dx, b = new VB(); for (const k of [-1, 1]) b.box(0.18, 1.7, 0.18, k * 1.25, 0.85, 0, '#fff', { r: 0.04 }); b.box(2.68, 0.18, 0.18, 0, 1.7, 0, '#fff', { r: 0.04 }); for (let k = 0; k <= 6; k++) b.box(0.03, 1.6, 0.03, -1.2 + k * 0.4, 0.8, -0.8, '#dfe6f5', { r: 0 }); for (let k = 0; k < 5; k++) b.box(2.5, 0.03, 0.03, 0, 0.1 + k * 0.38, -0.8, '#dfe6f5', { r: 0 });
+    const m = b.mesh(mat({ world: false })); m.position.set(x, y, gz); G.scene.add(m);
+    const blk = [box(x - 1.25, gz - 0.35, 0.2, 0.9, y + 1.7, y), box(x + 1.25, gz - 0.35, 0.2, 0.9, y + 1.7, y), box(x, gz - 0.85, 2.6, 0.12, y + 1.7, y)];
+    return { i, x, m, blk, lb: null, no: false };
+  });
+  const bm = M.makeBall(), home = [r.cx, r.cz + 1.8]; bm.position.set(home[0], y + 0.46, home[1]); G.scene.add(bm); q.ball = { m: bm, x: home[0], z: home[1], y: 0, vx: 0, vz: 0, vy: 0, home };
+  st.upd.push((dt) => ballUpdate(q, dt));
+  return q;
+}
+function ballReset(q) { const b = q.ball; parts.burst(b.x, q.y + 0.4, b.z, '#fff', 8); b.x = b.home[0]; b.z = b.home[1]; b.y = 2; b.vx = b.vz = b.vy = 0; }
+function ballUpdate(q, dt) {
+  const b = q.ball, r = q.r; if (!b) return;
+  if (st.open === 'F' && !q.done) {
+    const d = Math.hypot(b.x - H.pos.x, b.z - H.pos.z);
+    if (d < 0.86 && H.pos.y < q.y + 1.2) { const a = Math.atan2(b.x - H.pos.x, b.z - H.pos.z), v = 2.4 + H.speed * 6.5; b.vx += (Math.sin(a) * v - b.vx) * 0.5; b.vz += (Math.cos(a) * v - b.vz) * 0.5; b.x = H.pos.x + Math.sin(a) * 0.87; b.z = H.pos.z + Math.cos(a) * 0.87; }
+  }
+  b.vy -= 20 * dt; b.y += b.vy * dt; if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy) > 2 ? Math.abs(b.vy) * 0.5 : 0; }
+  const fr = Math.pow(b.y > 0.05 ? 0.8 : 0.32, dt); b.vx *= fr; b.vz *= fr; const pz = b.z; b.x += b.vx * dt; b.z += b.vz * dt;
+  const ex = (b.x - r.cx) / (r.rx - 1), ez = (b.z - r.cz) / (r.rz - 1), el = Math.hypot(ex, ez);
+  if (el > 1) { b.x = r.cx + ex / el * (r.rx - 1); b.z = r.cz + ez / el * (r.rz - 1); const nx = ex / el, nz = ez / el, dot = b.vx * nx + b.vz * nz; if (dot > 0) { b.vx -= 1.7 * dot * nx; b.vz -= 1.7 * dot * nz; } }
+  b.m.position.set(b.x, q.y + 0.46 + b.y, b.z); b.m.rotation.x += b.vz * dt * 2; b.m.rotation.z -= b.vx * dt * 2;
+  if (!q.wait && b.z < q.gz - 0.7) ballReset(q); // ağın arkasında kalan top geri gelir
+  if (!q.wait && st.open === 'F' && !q.done && b.z < q.gz + 0.1 && pz >= q.gz - 0.6 && b.y < 1.7) for (const n of q.nets) if (Math.abs(b.x - n.x) < 1.2) { if (n.no || !R.actions(K.S).some((a) => a.id === `pick-${n.i}`)) { ballReset(q); break; } q.wait = true; q.shot = n; act(`pick-${n.i}`); break; }
+}
+/** ⚽ düğmesi: top yakındaysa bakılan kaleye vurur. */
+function kickBall(q, R_) {
+  const b = q.ball; if (!b || q.wait || st.open !== 'F' || G.t < (st.tap || 0)) return; if (Math.hypot(b.x - H.pos.x, b.z - H.pos.z) > R_ + 0.7) return;
+  const fa = G.move.x || G.move.z ? Math.atan2(G.move.x, G.move.z) : Math.atan2(b.x - H.pos.x, b.z - H.pos.z); let best = null, bd = 0.75;
+  for (const n of q.nets) { if (n.no) continue; const a = Math.atan2(n.x - b.x, q.gz - b.z), e = Math.abs(Math.atan2(Math.sin(a - fa), Math.cos(a - fa))); if (e < bd) { bd = e; best = a; } }
+  const a = best ?? fa; b.vx = Math.sin(a) * 15; b.vz = Math.cos(a) * 15; b.vy = 3.2; sfx('smash'); shake(0.25); parts.burst(b.x, q.y + 0.4, b.z, '#fff', 8);
+}
+function syncSoccer(q) {
+  const s = K.S, sp = R.stepOf(s), key = `${s.li}-${s.rep}-${s.step}`, good = R.modeled(s) ? R.goodActions(s) : new Set();
+  if (q.key === key && !q.done) { for (const n of q.nets) n.lb && (n.lb.visible = true); return; }
+  q.key = key; q.built = true;
+  for (const n of q.nets) {
+    if (n.lb) drop(n.lb); n.no = false; n.m.visible = true;
+    n.lb = label(sp.items[n.i].label, 1.0, { bg: BC[n.i * 2], border: '#1c2340' }); n.lb.position.set(n.x, q.y + 2.5, q.gz); G.scene.add(n.lb);
+    if (good.has(`pick-${n.i}`)) n.lb.scale.multiplyScalar(1.3);
+  }
+}
+function openSoccer(q) {
+  if (!q.gated) { q.gated = true; gate(q.r, true); }
+  G.kick = (R_) => kickBall(q, R_); $('#smash').innerHTML = '<span style="font-size:44px">⚽</span>';
+  G.focus = { x: q.x, z: q.r.cz + 0.2, k: 0.7 }; G.zoom = 1.16; if (document.getElementById('goal')) document.getElementById('goal').hidden = true; sync(q); prog(); card();
+  if (!st.kickTold) { st.kickTold = true; ui.bubble(null); say('Topu doğru cevabın yazdığı kaleye at.'); }
+  say(R.stepOf(K.S).title);
+}
+function soccerStep(q, a, before, res) {
+  const s = K.S, n = q.shot; if (!res) { sync(q); card(); return; }
+  if (!res.ok) {
+    H.combo = 0; ui.combo(0); card(); sfx('spit'); if (n) { n.no = true; drop(n.lb); n.lb = label('✗', 1.0, { bg: '#8a93a8', border: '#1c2340' }); n.lb.position.set(n.x, q.y + 2.5, q.gz); G.scene.add(n.lb); }
+    const b = q.ball; b.vz = 9; b.vx = (q.x - b.x) * 1.2; b.vy = 5; wait(1).then(() => { if (st) { ballReset(q); q.wait = false; card(); } }); return;
+  }
+  H.combo++; H.wild = Math.min(1, H.wild + 0.34); ui.combo(H.combo); sfx('win'); shake(0.5); ui.banner('GOOOL!', '', 1200, 'gold');
+  if (n) { parts.burst(n.x, q.y + 1, q.gz, BC, 40, { up: 9, speed: 7 }); dropGems(n.x, q.y, q.gz + 1.2, 5); }
+  H.cheer = 1.1; const lv = R.LEVELS[res.li], done = !!s.completed[lv.id];
+  if (done) { const sp = st.last; st.flash = { text: `${sp.title}: ${sp.items[sp.answer].label}`, until: G.t + 2.4 }; card(); } // tur sürerken kart ve kale yazıları birlikte değişir
+  prog();
+  wait(1.4).then(() => {
+    if (!st) return; ballReset(q); q.wait = false; st.flash = null;
+    if (skey() !== 'F') { q.done = true; G.kick = null; $('#smash').innerHTML = I.smash; finishStop(q); return; }
+    sync(q); card(); say(R.stepOf(s).title);
+  });
 }
 
 // ---------- kuralların durumunu dünyada göstermek ----------
@@ -371,7 +455,7 @@ function placed(q, sp, bag) {
 }
 /** Durağı kuralların o anki durumundan yeniden kurar. */
 function sync(q) {
-  if (!q || !K || K.S.done) return; if (q.wave) { syncWave(q); return; }
+  if (!q || !K || K.S.done) return; if (q.wave) { syncWave(q); return; } if (q.soccer) { syncSoccer(q); return; }
   const s = K.S, sp = R.stepOf(s); clearDyn(q); q.built = true;
   if (q.kind === 'stones') { if (!q.rows.length) q.build(); return; }
   if (q.leverProp) q.leverProp.visible = !q.g && (sp.way === 'carry' || sp.way === 'smash');
@@ -439,7 +523,7 @@ function context(q) {
     if (s.hold !== null) return Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 4 ? out('put', 'Ver') : out('drop', 'Bırak');
     const o = nearest(q.items, 1.5); return o ? out(`take-${o.i}`, 'Al') : null;
   }
-  if (q.g) return null;
+  if (q.g || q.soccer) return null;
   if (sp.way === 'carry') {
     if (s.hold !== null) return near2(q.target, q.g ? 2.6 : 3.4) ? out('put', 'Koy') : out('drop', 'Bırak');
     if (s.bag.length && near2(q.lever, 1.8)) return out('check', 'Kolu çek');
@@ -465,7 +549,7 @@ function heldUpdate(q) {
 }
 /** Örnek görevde sıradaki doğru parça ve hedef parlar. */
 function glow(q) {
-  if (!q?.halo || q.wave || q.g) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
+  if (!q?.halo || q.wave || q.g || q.soccer) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
   if (!R.modeled(s) || st.open !== q.t || !q.items) return;
   const sp = R.stepOf(s), good = [...R.goodActions(s)][0] || '', i = Number(good.split('-')[1]);
   const p = /^(take|hit|pick)-/.test(good) ? q.items.find((o) => o.i === i)?.p : good === 'put' ? q.target : good === 'check' ? q.lever : null;
@@ -473,12 +557,14 @@ function glow(q) {
 }
 
 function openStation(t) {
+  const tip = document.getElementById('goal'); if (tip) tip.hidden = true;
   if (st.open === t) return; st.open = t; st.hold = G.t + 0.4; const q = st.stations[t];
+  if (q.soccer) { openSoccer(q); return; }
   if (q.wave) { gate(q.r, true); G.focus = { x: q.r.cx, z: q.r.cz - 0.6, k: 0.62 }; G.zoom = 1.14; sync(q); prog(); card(); say(R.stepOf(K.S).ask); return; }
-  G.focus = q.g ? { x: q.x, z: q.g.za - 2.2, k: 0.75 } : { x: q.x, z: q.r.cz - 1.5, k: 0.72 }; G.zoom = q.g ? 0.92 : 1.08;
+  G.focus = q.g ? { x: q.x, z: q.g.za - 0.2, k: 0.75 } : { x: q.x, z: q.r.cz - 1.5, k: 0.72 }; G.zoom = q.g ? 0.92 : 1.08;
   if (!q.built) sync(q); card(); say(R.stepOf(K.S).ask);
 }
-const inStation = (q) => (q.wave ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 : q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
+const inStation = (q) => (q.soccer ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.72 : q.wave ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 : q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
 
 // ---------- kurallar bir şeye karar verdi: dünyada gör ----------
 function waveStep(q, a, before, res) {
@@ -514,6 +600,12 @@ function waveStep(q, a, before, res) {
     else wait(R.level(s).wave === lv.wave ? 1.1 : 2).then(() => { if (st) { sync(q); card(); } });
   });
 }
+function finishStop(q) {
+  st.open = null; G.focus = null; G.zoom = 1; gate(q.r, false);
+  if (q.soccer) { for (const n of q.nets) { drop(n.m); n.lb && drop(n.lb); for (const b of n.blk) unbox(b); } drop(q.ball.m); q.ball = null; }
+  splat(q.r.cx, q.r.cz, q.r.rx + 4, 1.4); sfx('chest'); party(); heal(1); ui.banner('HARİKA!', '', 1400, 'green'); prog(); card(); startFree(q);
+  for (let i = 0; i < 3; i++) friend(q.x + (i - 1) * 1.4, q.y, q.r.cz + 2);
+}
 function finishWave(q) {
   if (!st || q.done) return; q.done = true; for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; st.open = null; G.focus = null; G.zoom = 1; gate(q.r, false);
   splat(q.r.cx, q.r.cz, q.r.rx + 4, 1.4); sfx('chest'); party(); heal(1); ui.banner('HERKES KURTULDU!', '', 1400, 'green'); prog(); card();
@@ -529,6 +621,7 @@ export function onStep(a, before) {
   if (a.id === 'listen') return;
   if (a.id === 'hint') { sfx('power'); card(); return; }
   if (q.wave) { waveStep(q, a, before, res); return; }
+  if (q.soccer) { soccerStep(q, a, before, res); return; }
   if (!res) {
     if (a.id.startsWith('take-')) { sfx('plank'); H.throwT = 0.25; }
     else if (a.id === 'put') { sfx(q.mon ? 'gulp' : 'plank'); H.throwT = 0.3; if (q.mon) { q.mon.fat = 0.2; q.mon.open = 1; wait(0.35).then(() => { q.mon.open = 0; }); } }
@@ -591,7 +684,7 @@ function finishStation(q, before) {
 // ---------- görev sonrası serbest oyun (en çok 10 dakika; çocuk istediğinde çıkar) ----------
 function startFree(q) {
   const r = q.g ? G.S.R[st.L.at[q.t].room] : q.r;
-  const pw_ = q.wave || q.t === 2;
+  const pw_ = q.wave || q.soccer || q.t === 2;
   st.free = { t: q.t, end: G.t + 600, r, minions: [] }; card();
   wait(1.4).then(() => {
     const f = st?.free; if (!f || f.t !== q.t) return;
@@ -634,27 +727,49 @@ function sentence() {
   return { text: sp.ask, tone: 'info' };
 }
 /** Kaynaktaki büyük soru kartı: sorunun kendisi büyük, altında kısa satır, sesli oku solda, ampul sağda, altında bloklar ya da kalaslar. */
+// ---------- kart durumu: "şu an neredeyim" resimli toplam olarak ----------
+/** 60'a, 84'e: sayıdan sonra yönelme eki. */
+const DAT = (n) => (n % 10 ? ['e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'][(n % 10) - 1] : n % 100 ? ['a', 'ye', 'a', 'a', 'ye', 'a', 'e', 'e', 'a'][((n % 100) / 10) - 1] : 'e');
+const sumText = (sp, bag) => `${bag.map((i) => sp.items[i].label).join(' × ')}${bag.length ? ' × ' : ''}? = ${sp.want}`;
+const inUnit = (v, sp) => (/ m$/.test(sp.head) ? `${String(v / 100).replace('.', ',')} m` : `${v} cm`);
+function stateRow(q, sp) {
+  const s = K.S, lv = level();
+  if (q.soccer) return `<div class="state dots" aria-label="${s.step} gol">${s.item.map((_, i) => `<i class="${i < s.step ? 'on' : i === s.step ? 'now' : ''}">⚽</i>`).join('')}<span>${s.step + 1}. şut / ${s.item.length}</span></div>`;
+  if (q.g) {
+    const v = C.value(sp, s.bag), open = lv.phase !== 'guided';
+    return `<div class="state"><div class="bar"><i style="width:${Math.min(100, (v / sp.want) * 100).toFixed(1)}%"></i></div><span>Senin koyduğun: ${inUnit(v, sp)}</span><span>Boş kalan: ${open ? '?' : inUnit(Math.max(0, sp.want - v), sp)}</span></div>`;
+  }
+  if (sp.product) {
+    const d = st.demo && G.t < st.demo.until ? st.demo : null;
+    if (d) return `<div class="state sum"><b>${esc(d.text)}</b><span>Dot gösteriyor, izle.</span></div>`;
+    const v = C.value2(sp, s.bag), next = lv.phase === 'guided' && s.bag.length ? `<span>${sumText(sp, s.bag).split(' × ?')[0]} = ${v}. ${sp.want}’${DAT(sp.want)} ulaşmak için devam et.</span>` : '';
+    return `<div class="state sum"><b>${esc(sumText(sp, s.bag))}</b>${next}</div>`;
+  }
+  return '';
+}
 function bigCard(q, sp) {
   const s = K.S, say_ = s.say, hint = R.actions(s).some((a) => a.id === 'hint'), flash = st.flash && G.t < st.flash.until;
-  const big = q.g ? `Köprü: ${sp.head.replace(' − ', ' − ')}` : sp.big;
-  const sub_ = say_?.text && say_.tone !== 'ok' ? say_.text : q.g ? (s.bag.length ? `Cetvelde ${C.show(sp, C.value(sp, s.bag))}. Tam o kadar yap!` : 'Tam o kadar uzun yap!') : sp.mode === 'multi' && s.bag.length ? `${C.value2(sp, s.bag)} şimdiye kadar` : sp.ask;
+  const big = q.g ? `Köprü ${sp.head.replace(/ m$/, ' metre').replace(/ cm$/, ' santimetre')} olacak` : sp.big;
+  const sub_ = say_?.text && say_.tone !== 'ok' ? say_.text : q.g ? 'Tahtaları seç, boşluğu tam kapat.' : sp.ask;
+  const expl = sp.expl && (R.modeled(s) || s.hint > 0 || (level().wave && level().phase === 'guided')) ? `<small class="expl">${esc(sp.expl)}</small>` : '';
   let row = '';
-  const fed = sp.mode === 'multi' && s.bag.length ? `<span class="fed">${s.bag.map((i) => `<i class="b${s.order.indexOf(i) % 4}">${esc(sp.items[i].label)}</i>`).join('')}</span>` : '';
-  if (q.g) {
+  const demo = st.demo && G.t < st.demo.until;
+  if (q.soccer) row = '<p class="grab">Topu o kaleye sür ya da ⚽ düğmesine bas.</p>';
+  else   if (q.g) {
     const max = Math.max(...sp.items.map((i) => i.v)), legal = new Set(R.actions(s).map((a) => a.id)), good = R.modeled(s) ? R.goodActions(s) : new Set();
     row = `<div class="planks">${s.order.map((i) => { const id = `take-${i}`, it = sp.items[i]; return `<button class="pl ${good.has(id) ? 'show' : ''}" style="--w:${(it.v / max).toFixed(3)};--c:${BC[s.order.indexOf(i) % 6]}" ${legal.has(id) ? `data-ga-action="${id}" data-ga-prompt="${id}"` : 'disabled'}>${esc(it.label)}</button>`; }).join('')}${legal.has('back') ? '<button class="undo" data-ga-action="back">Geri al</button>' : ''}</div>`;
   } else if (!R.independent(s)) {
     const good = R.modeled(s) ? R.goodActions(s) : new Set();
-    row = `<div class="blocks">${s.order.map((i, k) => `<button class="num b${k % 4} ${good.has(`feed-${i}`) ? 'show' : ''}" data-ga-action="feed-${i}" data-ga-prompt="feed-${i}">${esc(sp.items[i].label)}</button>`).join('')}</div>`;
+    row = `<div class="blocks">${s.order.map((i, k) => `<button class="num b${k % 4} ${good.has(`feed-${i}`) ? 'show' : ''}" ${demo ? 'disabled' : `data-ga-action="feed-${i}" data-ga-prompt="feed-${i}"`}>${esc(sp.items[i].label)}</button>`).join('')}</div>`;
   } else row = `<p class="grab">${s.hold !== null ? 'Canavara götür!' : 'Doğru bloğu yakala!'}</p>`;
   const conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
-  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${fed}${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p></div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
+  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p>${expl}${stateRow(q, sp)}</div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
 }
 export function card() {
   if (!K) return; const e = document.getElementById('ask');
   const s = K.S; if (s.done || !st || st.free || st.cine) { ui.ask(null); return; }
   const far = st.open !== skey();
-  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g || q.soccer) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');
   const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
@@ -684,6 +799,7 @@ G.onGem = (o) => { const s = cur(); if (o.kind === 'heart') { heal(1); return; }
 
 G.onSmash = (R_) => {
   if (!st) return; for (const c of [...st.crates]) if (Math.hypot(c.x - H.pos.x, c.z - H.pos.z) < R_ + 0.3 && Math.abs(c.y - H.pos.y) < 1.8) breakCrate(c);
+  G.kick?.(R_);
   const q = cur_(); if (!q || st.open !== q.t || q.kind === 'stones' || !q.built || st.cine || G.t < (st.tap || 0)) return;
   const sp = R.stepOf(K.S); if (sp.way !== 'smash' && sp.way !== 'lever' && sp.way !== 'carry') return;
   if (sp.way !== 'lever' && K.S.bag.length && K.S.hold === null && near2(q.lever, 2.4)) { press('check'); return; }
