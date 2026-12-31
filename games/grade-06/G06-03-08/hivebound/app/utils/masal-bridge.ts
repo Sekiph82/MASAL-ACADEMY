@@ -11,7 +11,8 @@ declare global {
 
 /** Learning events come from the rules engine as they are (GAME_CONTRACT.md §5). */
 export function emitTaskEvent(type: string, payload: Record<string, unknown>): void {
-  if (import.meta.client) window.MasalBridge?.emit(type, payload)
+  // The store's state is reactive (proxied); postMessage cannot copy a proxy, so send plain data.
+  if (import.meta.client) window.MasalBridge?.emit(type, JSON.parse(JSON.stringify(payload)))
 }
 
 export function requestMasalSave(): void {

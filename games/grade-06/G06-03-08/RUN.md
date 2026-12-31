@@ -16,12 +16,15 @@ node qa/package.mjs                         # game/
 npx vitest run tests/unit/games/G06-03-08.test.ts tests/unit/games.test.ts -t "G06-03-08"
 npm run precheck -- G06-03-08
 node scripts/verify-games.mjs G06-03-08
-node games/grade-06/G06-03-08/qa/play.mjs 1280x560 1,7,20   # sessiz tarayıcı; kareler qa/shots/
+node games/grade-06/G06-03-08/qa/orders.mjs        # her görevde bütün sıralar: kabul / ret nedeni
+node games/grade-06/G06-03-08/qa/bridge.mjs        # köprü: öğrenme olayları ana sayfaya ulaşıyor mu
+node games/grade-06/G06-03-08/qa/play5.mjs 1280x560   # ilk beş görev: yanlış plan, sonucu, onarım; kareler qa/shots/
 ```
 
 ## Sınırlar
 
-- Üç dinleme görevinde (duyuru, konuşma, acil mesaj) ses kaydı yok; metin gösterilir, dinleme kanıtı sayılmaz.
+- Planı yürüten görevler: ilk beş (rota, sıra, dur ve onar, aynı anda paylaşım, gerekmeyeni bırakma). Kalan görevlerde seçenekli sorular henüz duruyor.
+- Duyuru, konuşma ve acil mesaj görevlerinde ses kaydı yok; metin gösterilir, dinleme kanıtı sayılmaz.
 - Her görevin iki biçimi var; üçüncü yanlışta ilk biçim geri gelir.
 - ERA grafik kiti uygulanmadı (N/A): mevcut TresJS dünyası ve ışığı korunuyor; kit çağrısı yok, önce/sonra performans karşılaştırması yapılmadı. Grafik çipi olmayan cihazda gölgesiz, düşük çözünürlüklü görüntüye geçilir.
 - Gerçek tablet, öğrenci ve öğretmen denemesi yapılmadı.

@@ -7,7 +7,8 @@ declare global {
     q?: string
     options?: string[][]
     link?: [string, string]
-    mode?: 'seq' | 'set' | 'who' | 'route'
+    mode?: 'seq' | 'set' | 'who' | 'route' | 'stop'
+    from?: 'tried'
     ask?: string
     note?: string
     helpers?: { id: string, name: string }[]
@@ -24,6 +25,7 @@ declare global {
     tried: string[]
     steps: PlanStepDef[]
   }
+  interface PlanEvent { at: string, ok: boolean, text: string, fx?: 'spill' | 'tumble' | 'wilt' | 'shake', why?: string, moves?: { bee: string, at: string }[] }
   interface PlanTask { key: string, title: string, listen?: boolean, variants: PlanVariant[] }
   interface PlanLevel { id: string, n: number, phase: string, tasks: string[], outcomeIds: string[], listening: boolean, codes: string[] }
   interface FlightStop { stop: string, sun: number, pouch: number, delivered: number }
@@ -36,7 +38,9 @@ declare global {
     si: number
     attempt: number
     served: number
-    stage: 'story' | 'replay' | 'step' | 'flying' | 'failed' | 'done'
+    stage: 'story' | 'replay' | 'step' | 'flying' | 'running' | 'failed' | 'done'
+    act?: { list: PlanEvent[], i: number } | null
+    heading?: number
     done: boolean
     wrong: boolean
     hint: boolean

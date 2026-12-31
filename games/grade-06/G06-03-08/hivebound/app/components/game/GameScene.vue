@@ -826,7 +826,8 @@ watch(() => [planner.active, planner.S!.li, planner.S!.ti, planner.S!.attempt], 
   worldView.setPoisHidden(planner.active)
   for (const extra of [outdoorBees.group, markers.group, golden.group]) extra.visible = !planner.active
   if (!planner.active) return
-  const form = `${planner.task.key}:${planner.variant.text.length}`
+  // Built afresh after a failed run too, so fallen things stand up again for the repair.
+  const form = `${planner.task.key}:${planner.variant.text.length}:${planner.S!.attempt}`
   if (form !== builtForm) { builtForm = form; planView.setSites(planner.variant.sites) }
   for (const f of planner.variant.sites) game.reveal({ q: f.q, r: f.r }, true)
   game.reveal({ q: 0, r: 0 }, true)
@@ -837,21 +838,22 @@ watch(() => [planner.stage, planner.S!.plan.length, planner.S!.si, planner.S!.li
   const route = planner.variant.need !== undefined
   const tried = stage === 'replay' || (stage === 'step' && planner.step.t === 'pick') || (route && stage === 'done') ? placesOf(planner.variant.tried) : null
   const ordered = stage === 'step' && planner.step.t === 'build' && (planner.step.mode === 'seq' || planner.step.mode === 'route')
-  const mine = ordered || stage === 'flying' || stage === 'failed' ? placesOf(planner.S!.plan) : stage === 'done' && planner.S!.flown ? placesOf(planner.S!.flown) : null
+  const mine = ordered || stage === 'running' || stage === 'flying' || stage === 'failed' ? placesOf(planner.S!.plan) : stage === 'done' && planner.S!.flown ? placesOf(planner.S!.flown) : null
   planView.showTrails(tried, mine)
 }, { immediate: true })
 
 watch(() => [planner.stage, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
   const stage = planner.stage
   planView.stop()
-  planView.friend.root.visible = stage === 'replay' || (stage === 'step' && planner.S!.si === 0)
+  const route0 = planner.variant.need !== undefined
+  planView.friend.root.visible = route0 && (stage === 'replay' || (stage === 'step' && planner.S!.si === 0))
   const count = (steps: FlightStop[]) => (i: number) => {
     const x = steps[i]
     if (x) flightNow.value = { sun: x.sun, pouch: x.pouch, delivered: x.delivered }
   }
   const route = planner.variant.need !== undefined
   if (stage === 'replay' || stage === 'flying') flightNow.value = { sun: 0, pouch: 0, delivered: 0 }
-  if (stage === 'replay') {
+  if (stage === 'replay' && route) {
     planView.point({ q: 0, r: 0 }, planView.friend.root.position).y += 1.55
     const steps = route ? window.GAME_RULES.simulate(planner.variant, planner.variant.tried).steps : []
     planView.fly(placesOf(planner.variant.tried), count(steps), () => {})
@@ -867,6 +869,48 @@ watch(() => [planner.stage, planner.S!.li, planner.S!.ti, planner.S!.attempt], (
   }
 }, { immediate: true })
 
+/** Acts out the step of the plan that the engine is on: bees fly there, the place shows what happened. */
+const siteAt = (id: string) => planner.variant.sites.find(f => f.id === id) ?? { q: 0, r: 0 }
+let actedOn = ''
+watch(() => [planner.stage, planner.S!.act?.i ?? -1, planner.S!.heading ?? 0, planner.S!.si, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
+  const S = planner.S!
+  const stage = planner.stage
+  const stopping = stage === 'step' && planner.step.t === 'build' && planner.step.mode === 'stop'
+  const acting = (stage === 'replay' || stage === 'running' || stage === 'failed') && !!S.act
+  if (!acting && !stopping) {
+    planView.rest()
+    // Back to the repair: everything stands again.
+    if (actedOn) { planView.setSites(planner.variant.sites); actedOn = '' }
+    return
+  }
+  actedOn = stage
+  if (stopping) {
+    const id = planner.variant.tried[S.heading ?? 0]!
+    if (S.heading) planView.effect(planner.variant.tried[S.heading - 1]!, 'done', 0)
+    planView.send(0, siteAt(id), true)
+    return
+  }
+  const e = S.act!.list[S.act!.i]!
+  if (stage !== 'failed' || !e.moves) {
+    const moves = e.moves ?? [{ bee: '', at: e.at }]
+    const helpers = planner.step.t === 'build' ? planner.step.helpers ?? [] : []
+    for (const m of moves) {
+      planView.send(Math.max(0, helpers.findIndex(h => h.id === m.bee)), siteAt(m.at))
+      if (e.ok) planView.effect(m.at, 'done')
+    }
+  }
+  if (!e.ok && stage !== 'failed') planView.effect(e.at, e.fx ?? 'shake')
+}, { immediate: true })
+
+/** The grey map comes to life round the hive as tasks are solved. */
+watch(() => planner.S!.stars.length, (n) => {
+  if (!n) return
+  const reach = 2 + Math.ceil(n / 3)
+  for (let q = -reach; q <= reach; q++) {
+    for (let r = Math.max(-reach, -q - reach); r <= Math.min(reach, -q + reach); r++) game.reveal({ q, r }, true)
+  }
+}, { immediate: true })
+
 const planGoal = new THREE.Vector3()
 function updatePlan(dt: number, rm: boolean) {
   if (planner.stage === 'replay') {
@@ -877,6 +921,8 @@ function updatePlan(dt: number, rm: boolean) {
     const dz = rig.root.position.z - before.z
     if (Math.hypot(dx, dz) > 1e-3) rig.root.rotation.y = Math.atan2(dx, dz)
   }
+  planView.tick(rm ? dt * 3 : dt)
+  for (const w of planView.workers) if (w.root.visible) animateBee(w, time, 0.4, 1, rm)
   if (planView.friend.root.visible) animateBee(planView.friend, time, 0.4, planView.flying ? 1 : 0.2, rm)
   if (planner.stage === 'flying' || (planner.stage === 'done' && planView.flying)) {
     if (planView.update(dt, rm, planGoal)) bee.root.position.copy(planGoal)

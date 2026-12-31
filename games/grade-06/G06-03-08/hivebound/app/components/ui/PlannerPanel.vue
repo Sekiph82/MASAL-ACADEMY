@@ -31,6 +31,9 @@ const said = computed(() => {
 const buildHint = computed(() => (S.value.stage === 'step' && step.value && (planner.level.phase === 'guided' || S.value.hint) ? t(`help.${step.value.code}`) : ''))
 const pendingName = computed(() => (S.value.job ? stopName(S.value.job) : ''))
 
+/** What has happened so far while a plan runs. */
+const seen = computed(() => (S.value.act ? S.value.act.list.slice(0, S.value.act.i + 1) : []).slice(-3))
+const more = computed(() => !!S.value.act && S.value.act.i + 1 < S.value.act.list.length)
 const card = ref<HTMLElement>()
 watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.attempt], () => nextTick(() => card.value?.scrollTo({ top: 0 })))
 </script>
@@ -53,7 +56,6 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 
       <template v-else>
         <p v-if="S.stage === 'story' && planner.number === 1 && !S.attempt" class="hello">{{ hello }} {{ t('ui.start.text') }}</p>
-        <p v-if="planner.task.listen" class="listen">{{ t('ui.listen.note') }}</p>
         <p class="story">{{ v.text }}</p>
 
         <template v-if="S.stage === 'story'">
@@ -61,19 +63,24 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
           <button class="go" data-ga-action="watch" data-ga-prompt="watch" @click="planner.act('watch')">{{ t('ui.watch', { helper: v.helper }) }}</button>
         </template>
 
-        <template v-else-if="S.stage === 'replay'">
-          <p class="note" :data-ga-confirmed="planner.lastAction">{{ t('ui.watching', { helper: v.helper }) }}</p>
-          <button class="soft" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+        <template v-else-if="S.stage === 'replay' || S.stage === 'running'">
+          <p class="note" :data-ga-confirmed="planner.lastAction">{{ t(S.stage === 'replay' ? 'ui.watching' : 'ui.running', { helper: v.helper }) }}</p>
+          <ul v-if="seen.length" class="log">
+            <li v-for="(e, i) in seen" :key="i" :class="{ bad: !e.ok }">{{ e.text }}</li>
+          </ul>
         </template>
 
         <template v-else-if="S.stage === 'flying'">
           <p class="note">{{ t('ui.flying') }}</p>
-          <button class="soft" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
         </template>
 
         <template v-else-if="S.stage === 'failed'">
           <h3>{{ t('ui.fail') }}</h3>
-          <p class="fb warn" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
+          <ul v-if="seen.length" class="log">
+            <li v-for="(e, i) in seen" :key="i" :class="{ bad: !e.ok }">{{ e.text }}</li>
+          </ul>
+          <p v-if="said !== seen[seen.length - 1]?.text" class="fb warn" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
+          <p v-else class="sr-only" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
           <button class="go" data-ga-action="fix" @click="planner.act('fix')">{{ t('ui.fix') }}</button>
         </template>
 
@@ -83,6 +90,12 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
           <p class="fb" :data-ga-confirmed="planner.lastAction">{{ S.wrong ? t('ui.done.help') : t('ui.done.alone') }}</p>
           <button class="go" data-ga-action="proceed" data-act="proceed" @click="planner.act('proceed')">{{ S.wrong ? t('ui.more') : t('ui.next') }}</button>
           <button class="soft" data-act="roam" @click="planner.roam = true">{{ t('ui.roam') }}</button>
+        </template>
+
+        <template v-else-if="step.mode === 'stop'">
+          <p class="ask">{{ step.ask }}</p>
+          <p class="answer">{{ t('ui.heading', { helper: v.helper, place: stopName(v.tried[S.heading ?? 0]!) }) }}</p>
+          <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
         </template>
 
         <template v-else-if="step.t === 'pick'">
@@ -122,7 +135,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
             <button v-if="can('clear')" class="soft" data-ga-action="clear" @click="planner.act('clear')">{{ t('ui.clear') }}</button>
             <button v-if="can('hint')" class="soft" data-ga-action="hint" @click="planner.act('hint')">{{ t('ui.hint') }}</button>
           </div>
-          <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.check') }}</button>
+          <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.run') }}</button>
         </template>
 
         <dl v-if="counting" class="meters">
@@ -139,6 +152,15 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
     <!-- Three bees on the map each say one answer; the child taps the bee they agree with. -->
     <div v-if="!S.done && S.stage === 'step' && step.t === 'pick'" class="bubbles">
       <button v-for="(original, i) in order" :key="`${S.li}-${S.ti}-${S.si}-${i}`" class="choice" :data-ga-action="`opt-${i}`" @click="planner.act(`opt-${i}`)">{{ step.options![original]![0] }}</button>
+    </div>
+    <!-- Running a plan is driven from the bees beside the map, not from the card. -->
+    <div v-if="!S.done && (S.stage === 'replay' || S.stage === 'running' || S.stage === 'flying')" class="bubbles">
+      <button v-if="S.stage !== 'flying' && more" class="choice" data-ga-action="next" data-ga-prompt="next" @click="planner.act('next')">{{ t('ui.next.step') }}</button>
+      <button v-else class="choice" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+    </div>
+    <div v-if="!S.done && S.stage === 'step' && step.mode === 'stop'" class="bubbles">
+      <button class="choice stop" data-ga-action="stop" @click="planner.act('stop')">{{ t('ui.stop') }}</button>
+      <button class="choice" data-ga-action="next" @click="planner.act('next')">{{ t('ui.go') }}</button>
     </div>
     <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? t('ui.sound.off') : t('ui.sound.on')" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
   </div>
@@ -204,12 +226,8 @@ p {
 .hello {
   font-weight: 700;
 }
-.note,
-.listen {
+.note {
   color: var(--ink-soft);
-}
-.listen {
-  font-size: 1.15rem;
 }
 .ask {
   font-weight: 700;
@@ -253,7 +271,7 @@ p {
   bottom: 84px;
   display: grid;
   gap: 14px;
-  width: min(380px, calc(100vw - 510px));
+  width: min(380px, calc(100vw - 560px));
 }
 .choice {
   position: relative;
@@ -344,6 +362,27 @@ p {
 .word {
   flex: 1;
 }
+.log {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+.log li {
+  padding: 5px 10px;
+  border-radius: 10px;
+  border-left: 6px solid #4fb548;
+  background: var(--paper-2);
+}
+.log li.bad {
+  border-left-color: #d6452f;
+}
+.choice.stop {
+  background: #ffd2c8;
+  border-color: #d6452f;
+}
 .slot {
   display: inline-block;
   min-width: 3em;
@@ -399,23 +438,25 @@ p {
 }
 @media (max-height: 650px) {
   .plan-card {
-    width: 470px;
-    padding: 8px 14px 10px;
-    font-size: 0.92rem;
-    line-height: 1.3;
+    width: 520px;
+    padding: 6px 14px 8px;
+    font-size: 1.07rem;
+    line-height: 1.22;
   }
   h2 {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
   .count,
-  .listen,
   .terms,
   .meters dt {
-    font-size: 0.9rem;
+    font-size: 1.07rem;
   }
   h3 {
-    font-size: 0.95rem;
+    font-size: 1.07rem;
     margin: 4px 0 2px;
+  }
+  .log li {
+    padding: 2px 9px;
   }
   p {
     margin: 3px 0;
@@ -431,7 +472,7 @@ p {
   }
   .choice {
     padding: 6px 10px 6px 48px;
-    font-size: 1rem;
+    font-size: 1.07rem;
     line-height: 1.2;
   }
   .go,
@@ -445,5 +486,8 @@ p {
   .strip {
     margin: 3px 0;
   }
+}
+.plan-card small {
+  font-size: 1.15rem;
 }
 </style>

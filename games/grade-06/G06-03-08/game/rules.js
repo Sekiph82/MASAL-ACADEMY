@@ -23,10 +23,10 @@
 
   /* ------------------------------------------------------------ seviyeler */
   var PLAN = [
-    ['guided', ['nektar']], ['guided', ['petek']], ['guided', ['oncelik']], ['guided', ['kosul']], ['guided', ['beceri']],
-    ['partial', ['adalet']], ['partial', ['pay']], ['partial', ['catisma']], ['partial', ['bedel']], ['partial', ['neden']],
+    ['guided', ['nektar']], ['guided', ['petek']], ['guided', ['kosul']], ['guided', ['adalet']], ['guided', ['sepet']],
+    ['partial', ['oncelik']], ['partial', ['catisma']], ['partial', ['beceri']], ['partial', ['bedel']], ['partial', ['pay']],
     ['independent', ['bilgi', 'secim']], ['independent', ['bekleme', 'varsayim']], ['independent', ['duyuru', 'notlar']],
-    ['transfer', ['yanetki', 'konusma']], ['transfer', ['sepet', 'sure']],
+    ['transfer', ['yanetki', 'konusma']], ['transfer', ['neden', 'sure']],
   ]
   var byKey = {}
   TASKS.forEach(function (t) { byKey[t.key] = t })
@@ -139,6 +139,7 @@
       if (r[0] === 'need') bad = plan.indexOf(r[1]) < 0
       else if (r[0] === 'ban') bad = plan.indexOf(r[1]) >= 0
       else if (r[0] === 'first') bad = plan[0] !== r[1]
+      else if (r[0] === 'gap') bad = plan.indexOf(r[1]) >= 0 && plan.indexOf(r[2]) === plan.indexOf(r[1]) + 1
       else if (r[0] === 'before') bad = plan.indexOf(r[1]) >= 0 && plan.indexOf(r[2]) >= 0 && plan.indexOf(r[1]) > plan.indexOf(r[2])
       else if (r[0] === 'maxcost') bad = sum(variant, plan, 'cost') > r[1] || (!variant.sites[0].cost && plan.length > r[1])
       else if (r[0] === 'mingain') bad = variant.sites[0].gain === undefined ? plan.length < r[1] : sum(variant, plan, 'gain') < r[1]
@@ -177,6 +178,82 @@
     return out
   }
 
+  /* ------------------------------------------------------------ planın yürümesi */
+  /*
+   * Arılar planı adım adım yapar. Her olay dünyada görülür: iş olur ya da sonucu bozulur.
+   * Yargıyı violation() verir; burada yalnız hangi adımda, ne görüldüğü bulunur.
+   */
+  var keyOf = function (r) { return r.slice(0, -1).join(' ') }
+  function broken(variant, r, at) {
+    var own = variant.fx && variant.fx[keyOf(r)]
+    return { at: at, ok: false, fx: own ? own[0] : 'shake', text: own ? own[1] : r[r.length - 1], why: r[r.length - 1] }
+  }
+  var nameOf = function (variant, id) { return site(variant, id).name }
+  function done(variant, id) { return (variant.done && variant.done[id]) || nameOf(variant, id) + ': yapıldı.' }
+
+  /** Sırayla yapılan işler: ilk bozulan adımda durur. */
+  function runList(variant, step, plan) {
+    var events = []
+    var cost = 0
+    for (var i = 0; i < plan.length; i++) {
+      var job = plan[i]
+      cost += site(variant, job).cost || 1
+      var bad = step.rules.find(function (r) {
+        if (r[0] === 'ban') return r[1] === job
+        if (r[0] === 'first') return i === 0 && r[1] !== job
+        // Gerekli ön iş ya sonraya bırakılmış ya da hiç yapılmamıştır: sonuç o anda görülür.
+        if (r[0] === 'before') return r[2] === job && (plan.indexOf(r[1]) > i || (plan.indexOf(r[1]) < 0 && step.rules.some(function (x) { return x[0] === 'need' && x[1] === r[1] })))
+        if (r[0] === 'gap') return r[2] === job && plan[i - 1] === r[1]
+        if (r[0] === 'maxcost') return cost > r[1]
+        return false
+      })
+      if (bad) { events.push(broken(variant, bad, job)); return events }
+      events.push({ at: job, ok: true, text: done(variant, job) })
+    }
+    var why = violation(variant, step, plan, {})
+    if (why) {
+      var r = step.rules.find(function (x) { return x[x.length - 1] === why })
+      events.push(broken(variant, r, r[0] === 'need' ? r[1] : plan[plan.length - 1]))
+    }
+    return events
+  }
+  /** Paylaşılan işler: arılar aynı anda çalışır; her turda her arı bir iş yapar. */
+  function runShare(variant, step, assign) {
+    var queue = step.helpers.map(function (h) { return variant.sites.filter(function (s) { return assign[s.id] === h.id }).map(function (s) { return s.id }) })
+    var events = []
+    for (var k = 0; ; k++) {
+      var moves = []
+      var bad = null
+      step.helpers.forEach(function (h, n) {
+        var job = queue[n][k]
+        if (!job) return
+        moves.push({ bee: h.id, at: job })
+        if (bad) return
+        var rule = step.rules.find(function (r) { return (r[0] === 'can' && r[1] === job && r[2].indexOf(h.id) < 0) || (r[0] === 'max' && k >= r[1]) })
+        if (rule) bad = broken(variant, rule, job)
+      })
+      if (!moves.length) break
+      if (bad) { bad.moves = moves; events.push(bad); return events }
+      events.push({ at: moves[0].at, moves: moves, ok: true, text: moves.map(function (m) { return step.helpers.find(function (h) { return h.id === m.bee }).name + ': ' + nameOf(variant, m.at).toLocaleLowerCase('tr') }).join(' · ') + '.' })
+    }
+    var why = violation(variant, step, [], assign)
+    if (why) events.push(broken(variant, step.rules.find(function (x) { return x[x.length - 1] === why }), events[events.length - 1].at))
+    return events
+  }
+  function run(variant, step, plan, assign) { return step.mode === 'who' ? runShare(variant, step, assign) : runList(variant, step, plan) }
+
+  /** Çocuğun izlediği, denenmiş plan (uçuş ve soru görevlerinde yok). */
+  function triedRun(variant) {
+    var st = variant.steps.find(function (s) { return s.t === 'build' && s.mode !== 'route' && s.mode !== 'stop' })
+    if (!st || variant.steps.some(function (s) { return s.mode === 'stop' })) return []
+    return run(variant, st, variant.tried, variant.triedAssign || {})
+  }
+  /** Dur görevinde arının gittiği yer metne aykırı mı? */
+  function crosses(variant, step, i) {
+    var id = variant.tried[i]
+    return step.rules.find(function (r) { return r[0] === 'ban' && r[1] === id })
+  }
+
   /* ------------------------------------------------------------ durum */
   var level = function (S) { return LEVELS[S.li] }
   var taskDef = function (S) { return byKey[level(S).tasks[S.ti]] }
@@ -207,7 +284,8 @@
   }
 
   function resetStep(S) {
-    S.plan = []
+    var st = step(S)
+    S.plan = st && st.from === 'tried' ? variant(S).tried.slice() : []
     S.assign = {}
     S.job = null
   }
@@ -218,6 +296,8 @@
     S.hint = false
     S.flight = null
     S.feedback = null
+    S.act = null
+    S.heading = 0
     resetStep(S)
   }
   function startLevel(S, li) {
@@ -292,7 +372,7 @@
     var good = new Set()
     if (S.done) return good
     if (S.stage === 'story') { good.add('watch'); return good }
-    if (S.stage === 'replay' || S.stage === 'flying') { good.add('land'); return good }
+    if (S.stage === 'replay' || S.stage === 'flying' || S.stage === 'running') { good.add(S.act && S.act.i + 1 < S.act.list.length ? 'next' : 'land'); return good }
     if (S.stage === 'failed') { good.add('fix'); return good }
     if (S.stage === 'done') { good.add('proceed'); return good }
     var st = step(S)
@@ -300,35 +380,35 @@
     if (st.t === 'pick') {
       good.add('opt-' + order(S).indexOf(0))
     }
+    else if (st.mode === 'stop') {
+      good.add(crosses(v, st, S.heading) ? 'stop' : 'next')
+    }
+    else if (st.mode === 'set') {
+      if (!violation(v, st, S.plan, {})) good.add('check')
+      else {
+        var extra = S.plan.filter(function (x) { return st.solution.indexOf(x) < 0 })
+        ;(extra.length ? extra : st.solution.filter(function (x) { return S.plan.indexOf(x) < 0 })).forEach(function (x) { good.add('site-' + x) })
+      }
+    }
     else if (st.mode === 'route') {
       var follows = S.plan.every(function (p, i) { return st.solution[i] === p })
       if (!follows) good.add('undo')
       else good.add(S.plan.length === st.solution.length ? 'check' : 'site-' + st.solution[S.plan.length])
     }
     else if (st.mode === 'who') {
-      var fits = solutions(v, st).filter(function (a) { return Object.keys(S.assign).every(function (j) { return a[j] === S.assign[j] }) })
+      // Eldeki paylaşıma en yakın çözüme doğru ilerlenir; yanlış planı onarırken de bir hamle hep vardır.
+      var near = function (a) { return Object.keys(S.assign).filter(function (j) { return a[j] === S.assign[j] }).length }
+      var best = solutions(v, st).slice().sort(function (a, b) { return near(b) - near(a) })[0]
       if (complete(v, st, S.assign) && !violation(v, st, [], S.assign)) good.add('check')
-      else if (S.job) {
-        var keep = solutions(v, st).filter(function (a) { return Object.keys(S.assign).every(function (j) { return j === S.job || a[j] === S.assign[j] }) })
-        keep.forEach(function (a) { good.add('bee-' + a[S.job]) })
-      }
-      else {
-        v.sites.forEach(function (s) {
-          if (fits.length ? S.assign[s.id] === undefined : !fits.length && S.assign[s.id] !== undefined) good.add('site-' + s.id)
-        })
-      }
+      else if (S.job) good.add('bee-' + best[S.job])
+      else v.sites.forEach(function (s) { if (S.assign[s.id] !== best[s.id]) good.add('site-' + s.id) })
     }
     else {
       if (!violation(v, st, S.plan, {})) good.add('check')
       var sols = solutions(v, st)
-      var reach = sols.filter(function (p) {
-        return st.mode === 'set' ? S.plan.every(function (x) { return p.indexOf(x) >= 0 }) : S.plan.every(function (x, i) { return p[i] === x })
-      })
+      var reach = sols.filter(function (p) { return S.plan.every(function (x, i) { return p[i] === x }) })
       if (reach.length) {
-        reach.forEach(function (p) {
-          if (st.mode === 'seq') { if (p.length > S.plan.length) good.add('site-' + p[S.plan.length]) }
-          else p.forEach(function (x) { if (S.plan.indexOf(x) < 0) good.add('site-' + x) })
-        })
+        reach.forEach(function (p) { if (p.length > S.plan.length) good.add('site-' + p[S.plan.length]) })
       }
       else {
         /* Ters giden seçimi geri almak doğru hamledir. */
@@ -347,6 +427,7 @@
     simulate: simulate,
     violation: violation,
     solutions: solutions,
+    run: run,
     init: function (seed) {
       var S = { seed: seed, start: seed % 2 === 0 ? 1 : 0, li: 0, ti: 0, si: 0, attempt: 0, unlocked: 0, served: 0, errors: {}, completed: {}, mastered: {}, stars: [], done: false, events: [] }
       startLevel(S, 0)
@@ -358,13 +439,17 @@
       var add = function (id, type) { acts.push({ id: id, type: type || id.split('-')[0] }) }
       if (S.done) return acts
       if (S.stage === 'story') add('watch')
-      else if (S.stage === 'replay' || S.stage === 'flying') add('land')
+      else if (S.stage === 'replay' || S.stage === 'flying' || S.stage === 'running') add(S.act && S.act.i + 1 < S.act.list.length ? 'next' : 'land')
       else if (S.stage === 'failed') add('fix')
       else if (S.stage === 'done') add('proceed')
       else {
         var st = step(S)
         if (st.t === 'pick') {
           for (var i = 0; i < st.options.length; i++) add('opt-' + i, 'pick')
+        }
+        else if (st.mode === 'stop') {
+          add('next')
+          add('stop')
         }
         else {
           var v = variant(S)
@@ -385,12 +470,45 @@
       S.events = []
       var id = a.id
       if (id === 'reread') { S.reread = (S.reread || 0) + 1; S.feedback = { key: 'fb.reread', tone: 'info' }; return }
-      if (id === 'watch') { S.stage = 'replay'; S.feedback = null; return }
-      if (id === 'land' && S.stage === 'replay') { S.stage = 'step'; S.feedback = null; return }
-      if (id === 'fix') { S.stage = 'step'; S.feedback = null; return }
+      if (id === 'watch') {
+        S.feedback = null
+        var seen = triedRun(variant(S))
+        S.act = seen.length ? { list: seen, i: 0 } : null
+        S.stage = variant(S).steps.some(function (s) { return s.mode === 'stop' }) ? 'step' : 'replay'
+        return
+      }
+      if (id === 'next' && S.stage !== 'step') { S.act.i++; return }
+      if (id === 'land' && S.stage === 'replay') { S.stage = 'step'; S.act = null; S.feedback = null; return }
+      if (id === 'fix') { S.stage = 'step'; S.act = null; S.heading = 0; S.feedback = null; return }
       if (id === 'proceed') { proceed(S); return }
       var st = step(S)
       var v = variant(S)
+      if (st.mode === 'stop' && (id === 'next' || id === 'stop')) {
+        var rule = crosses(v, st, S.heading)
+        var at = v.tried[S.heading]
+        if (id === 'stop') {
+          attempt(S, stepId(S), !!rule, st.code, 'dur:' + at)
+          if (rule) advance(S)
+          else S.feedback = { text: 'Metin buraya gidilmesini yasaklamıyor; plan bu adımda uygun.', tone: 'warn' }
+        }
+        else if (rule) {
+          attempt(S, stepId(S), false, st.code, 'devam:' + at)
+          var seen2 = broken(v, rule, at)
+          S.act = { list: [seen2], i: 0 }
+          S.stage = 'failed'
+          S.feedback = { text: seen2.text, tone: 'warn' }
+        }
+        else { S.heading++; S.feedback = { text: done(v, at), tone: 'ok' } }
+        return
+      }
+      if (id === 'land' && S.stage === 'running') {
+        var why = violation(v, st, S.plan, S.assign)
+        var said = st.mode === 'who' ? v.sites.map(function (s) { return s.id + ':' + S.assign[s.id] }).join(',') : S.plan.join('>')
+        attempt(S, stepId(S), !why, st.code, said)
+        if (why) { S.stage = 'failed'; S.feedback = { text: why, tone: 'warn' } }
+        else { S.flown = S.plan.slice(); S.did = { plan: S.plan.slice(), assign: Object.assign({}, S.assign) }; S.act = null; advance(S) }
+        return
+      }
       if (id === 'land') {
         var result = simulate(v, S.plan)
         attempt(S, stepId(S), !result.error, result.error, S.plan.join('>'))
@@ -424,12 +542,10 @@
         return
       }
       if (id === 'check') {
-        if (st.mode === 'route') { S.stage = 'flying'; S.feedback = null; return }
-        var why = violation(v, st, S.plan, S.assign)
-        var said = st.mode === 'who' ? v.sites.map(function (s) { return s.id + ':' + S.assign[s.id] }).join(',') : S.plan.join('>')
-        attempt(S, stepId(S), !why, st.code, said)
-        if (why) S.feedback = { text: why, tone: 'warn' }
-        else { S.flown = S.plan.slice(); S.did = { plan: S.plan.slice(), assign: Object.assign({}, S.assign) }; advance(S) }
+        S.feedback = null
+        if (st.mode === 'route') { S.stage = 'flying'; return }
+        S.act = { list: run(v, st, S.plan, S.assign), i: 0 }
+        S.stage = 'running'
       }
     },
     status: function (S) { return S.done ? 'won' : 'playing' },
@@ -444,7 +560,7 @@
     },
     tags: function (S, a) {
       var kind = a.id.split('-')[0]
-      if (['opt', 'site', 'bee', 'check'].indexOf(kind) < 0) return []
+      if (['opt', 'site', 'bee', 'check', 'stop'].indexOf(kind) < 0) return []
       return ['K1:' + (goodActions(S).has(a.id) ? 'follow' : 'violate')]
     },
     goodActions: goodActions,

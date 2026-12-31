@@ -59,7 +59,7 @@ export const usePlanner = defineStore('planner', {
         if (d && d.v === 2 && window.GAME_RULES.LEVELS[d.state.li]) {
           // A flight cut short by closing the game starts again from the step before it.
           if (d.state.stage === 'replay') d.state.stage = 'story'
-          if (d.state.stage === 'flying') d.state.stage = 'step'
+          if (d.state.stage === 'flying' || d.state.stage === 'running') d.state.stage = 'step'
           this.closed = d.closed === true
           K.api.restore(d.state)
         }

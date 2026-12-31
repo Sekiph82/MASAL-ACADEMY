@@ -67,7 +67,7 @@ describe('G06-03-08 yirmi planlama görevi', () => {
   });
 
   it('yanlıştan sonra hemen aynı görevin öteki biçimi gelir ve seviye sayıları bunu gösterir', () => {
-    for (const at of [1, 7, 12, 19]) {
+    for (const at of [6, 9, 12, 19]) {
       const { S, events, seen } = play(1, at);
       expect(S.done).toBe(true);
       const wrong = events.find((e) => e.type === 'attempt' && !e.payload.correct);
@@ -90,11 +90,17 @@ describe('G06-03-08 yirmi planlama görevi', () => {
     const solutions = R.solutions(v, R.step(S)).map((p: string[]) => p.join());
     const bad = [...all].reverse();
     for (const id of solutions.includes(bad.join()) ? all.slice(0, 1) : bad) step(S, `site-${id}`);
-    const events = step(S, 'check');
+    step(S, 'check');
+    // Plan önce yürür; yargı, sonucu görülünce verilir.
+    expect(S.stage).toBe('running');
+    let events: any[] = [];
+    while (S.stage === 'running') events = [...step(S, good(S).id)];
+    expect(S.stage).toBe('failed');
     expect([S.li, S.ti, S.si]).toEqual(where);
-    expect(S.stage).toBe('step');
     expect(S.feedback.text.length).toBeGreaterThan(10);
     expect(events[0].payload).toMatchObject({ correct: false, errorCode: R.step(S).code });
+    step(S, 'fix');
+    expect(S.stage).toBe('step');
   });
 
   it('uçuş görevinde denenen plan yetmez; her uçuş hatası kendi kodunu verir', () => {
@@ -112,12 +118,12 @@ describe('G06-03-08 yirmi planlama görevi', () => {
 
   it('kurulan her planın en az bir çözümü vardır ve yazılan örnek çözüm koşulları sağlar', () => {
     for (const t of tasks) for (const v of t.variants) for (const s of v.steps) {
-      if (!s.mode || s.mode === 'route') continue;
+      if (!s.mode || s.mode === 'route' || s.mode === 'stop') continue;
       expect(R.solutions(v, s).length, t.key).toBeGreaterThan(0);
       expect(R.violation(v, s, s.mode === 'who' ? [] : s.solution, s.mode === 'who' ? s.solution : {}), t.key).toBeNull();
     }
     // Birden çok planın doğru olduğu görevler vardır.
-    expect(R.solutions(R.task('adalet').variants[0], R.task('adalet').variants[0].steps[1]).length).toBeGreaterThan(1);
+    expect(R.solutions(R.task('adalet').variants[0], R.task('adalet').variants[0].steps[0]).length).toBeGreaterThan(1);
   });
 
   it('seçeneklerde doğrunun yeri değişir, uzunluk onu ele vermez, her yanlışın nedeni vardır', () => {
@@ -167,5 +173,76 @@ describe('G06-03-08 yirmi planlama görevi', () => {
     const win = { location: { pathname: '/games/G06-03-08/game/index.html', search: '?a=1', hash: '' }, history: { state: null, replaceState: (_s: unknown, _t: string, url: string) => calls.push(url) } };
     new Function('window', readFileSync(join(dir, 'game', 'main.js'), 'utf8'))(win);
     expect(calls).toEqual(['/games/G06-03-08/game/?a=1']);
+  });
+
+  it('metnin izin verdiği sıra kabul edilir, gerekmeyen iş zorlanmaz', () => {
+    const ok = (key: string, n: number, plan: string[]) => {
+      const v = R.task(key).variants[n];
+      return R.violation(v, v.steps.find((s: any) => s.mode === 'seq' || s.mode === 'set'), plan, {}) === null;
+    };
+    expect(ok('catisma', 0, ['uyku', 'cak', 'sula'])).toBe(true);
+    expect(ok('pay', 0, ['polen'])).toBe(true);
+    expect(ok('pay', 1, ['kanat'])).toBe(true);
+    expect(ok('sepet', 0, ['su', 'bal'])).toBe(true);
+    expect(ok('sepet', 1, ['yag', 'yaprak'])).toBe(true);
+    expect(ok('bekleme', 0, ['koy', 'or', 'yaprak'])).toBe(false);
+  });
+
+  it('her yanlış plan yürür ve sonucunu gösterir; yargı ile yürüyüş aynı şeyi söyler', () => {
+    for (const t of tasks) for (const v of t.variants) for (const s of v.steps) {
+      if (s.mode !== 'seq' && s.mode !== 'set') continue;
+      const ids = v.sites.map((x: any) => x.id);
+      const all = (p: string[]): string[][] => (p.length ? [p] : []).concat(ids.filter((i: string) => !p.includes(i)).flatMap((i: string) => all([...p, i])));
+      for (const plan of all([])) {
+        const run = R.run(v, s, plan, {});
+        expect(run.some((e: any) => !e.ok), `${t.key} ${plan}`).toBe(R.violation(v, s, plan, {}) !== null);
+        for (const e of run) expect(e.text.length).toBeGreaterThan(5);
+      }
+    }
+  });
+
+  it('yürüyen planı bozulacağı yerde durdurmak gerekir', () => {
+    const S = start(2);
+    while (!(S.stage === 'step' && R.step(S).mode === 'stop')) R.apply(S, good(S));
+    const v = R.variant(S);
+    step(S, 'stop');
+    expect(S.stage).toBe('step');
+    expect(S.feedback.tone).toBe('warn');
+    step(S, 'next');
+    step(S, 'next');
+    expect(S.stage).toBe('failed');
+    expect(S.feedback.text.length).toBeGreaterThan(10);
+    step(S, 'fix');
+    step(S, 'next');
+    step(S, 'stop');
+    expect(R.step(S).from).toBe('tried');
+    expect(S.plan).toEqual(v.tried);
+  });
+
+  it('öğrenme olayları köprüye düz veri olarak gider (vekil nesne postMessage ile taşınamaz)', () => {
+    expect(source('app', 'utils', 'masal-bridge.ts')).toContain('JSON.parse(JSON.stringify(payload))');
+  });
+
+  it('yanlış plan yürüdükten sonra her görev yine onarılabilir', () => {
+    const S = start(1);
+    const broke = new Set<string>();
+    for (let n = 0; n < 2000 && !S.done; n++) {
+      const st = S.stage === 'step' ? R.step(S) : null;
+      const id = `${S.li}.${S.ti}.${S.si}`;
+      if (st && (st.mode === 'who' || st.mode === 'seq') && !broke.has(id)) {
+        broke.add(id);
+        const v = R.variant(S);
+        if (st.mode === 'who') for (const x of v.sites) { step(S, `site-${x.id}`); step(S, `bee-${st.helpers[0].id}`); }
+        else step(S, `site-${v.tried[0]}`);
+        if (S.plan.length || Object.keys(S.assign).length) {
+          step(S, 'check');
+          while (S.stage === 'running') step(S, good(S).id);
+          if (S.stage === 'failed') step(S, 'fix');
+        }
+      }
+      expect(good(S), `${id} ${S.stage}`).toBeTruthy();
+      step(S, good(S).id);
+    }
+    expect(S.done).toBe(true);
   });
 });

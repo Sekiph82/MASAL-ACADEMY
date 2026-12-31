@@ -17,17 +17,13 @@
       "title": "Akşam olmadan nektar",
       "phase": "guided",
       "outcomeIds": [
-        "G6-TR-71",
-        "G6-TR-89"
+        "G6-TR-71"
       ],
       "errorCodes": [
-        "E_PROBLEM_MISREAD",
         "E_SUN_LATE",
         "E_NOT_HOME",
         "E_POUCH_WASTE",
-        "E_DROPS_SHORT",
-        "E_LINK_WORD",
-        "E_PLAN_EVALUATION"
+        "E_DROPS_SHORT"
       ]
     },
     {
@@ -35,18 +31,49 @@
       "title": "Önce hangisi?",
       "phase": "guided",
       "outcomeIds": [
-        "G6-TR-71",
-        "G6-TR-89"
+        "G6-TR-71"
       ],
       "errorCodes": [
-        "E_ORDER",
-        "E_LINK_WORD"
+        "E_ORDER"
       ]
     },
     {
       "levelId": "G06-03-08-L003",
-      "title": "En acil olan",
+      "title": "Dur ve onar",
       "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_CONDITION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L004",
+      "title": "İş bölümü adil mi?",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_UNFAIR"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L005",
+      "title": "Tek sefer, iki ihtiyaç",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_CAPACITY"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L006",
+      "title": "En acil olan",
+      "phase": "partial",
       "outcomeIds": [
         "G6-TR-71",
         "G6-TR-89"
@@ -57,53 +84,7 @@
       ]
     },
     {
-      "levelId": "G06-03-08-L004",
-      "title": "Mektuptaki koşul",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-TR-71"
-      ],
-      "errorCodes": [
-        "E_CONDITION",
-        "E_PLAN_EVALUATION"
-      ]
-    },
-    {
-      "levelId": "G06-03-08-L005",
-      "title": "Kim neyi yapabilir?",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-TR-71"
-      ],
-      "errorCodes": [
-        "E_SKILL"
-      ]
-    },
-    {
-      "levelId": "G06-03-08-L006",
-      "title": "İş bölümü adil mi?",
-      "phase": "partial",
-      "outcomeIds": [
-        "G6-TR-71"
-      ],
-      "errorCodes": [
-        "E_UNFAIR"
-      ]
-    },
-    {
       "levelId": "G06-03-08-L007",
-      "title": "Yağmur payı",
-      "phase": "partial",
-      "outcomeIds": [
-        "G6-TR-71"
-      ],
-      "errorCodes": [
-        "E_NO_MARGIN",
-        "E_PLAN_EVALUATION"
-      ]
-    },
-    {
-      "levelId": "G06-03-08-L008",
       "title": "İki istek birden",
       "phase": "partial",
       "outcomeIds": [
@@ -112,6 +93,17 @@
       "errorCodes": [
         "E_GOAL_CONFLICT",
         "E_PLAN_EVALUATION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L008",
+      "title": "Kim neyi yapabilir?",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_SKILL"
       ]
     },
     {
@@ -128,13 +120,14 @@
     },
     {
       "levelId": "G06-03-08-L010",
-      "title": "Neden mi, sonuç mu?",
+      "title": "Yağmur payı",
       "phase": "partial",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
-        "E_CAUSE"
+        "E_NO_MARGIN",
+        "E_PLAN_EVALUATION"
       ]
     },
     {
@@ -164,7 +157,7 @@
     },
     {
       "levelId": "G06-03-08-L013",
-      "title": "Dinle: kovan duyurusu · İki not, bir doğru",
+      "title": "Kovan duyurusu · İki not, bir doğru",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-71"
@@ -176,7 +169,7 @@
     },
     {
       "levelId": "G06-03-08-L014",
-      "title": "Çözdü mü, bozdu mu? · Dinle: iki arı konuşuyor",
+      "title": "Çözdü mü, bozdu mu? · İki arı konuşuyor",
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-71"
@@ -189,35 +182,34 @@
     },
     {
       "levelId": "G06-03-08-L015",
-      "title": "Tek sefer, iki ihtiyaç · Dinle: acil mesaj",
+      "title": "Neden mi, sonuç mu? · Acil mesaj",
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
-        "E_CAPACITY",
-        "E_PLAN_EVALUATION",
-        "E_DEADLINE"
+        "E_CAUSE",
+        "E_DEADLINE",
+        "E_PLAN_EVALUATION"
       ]
     }
   ],
   "errorToLevel": {
-    "E_PROBLEM_MISREAD": "G06-03-08-L001",
     "E_SUN_LATE": "G06-03-08-L001",
     "E_NOT_HOME": "G06-03-08-L001",
     "E_POUCH_WASTE": "G06-03-08-L001",
     "E_DROPS_SHORT": "G06-03-08-L001",
-    "E_LINK_WORD": "G06-03-08-L001",
-    "E_PLAN_EVALUATION": "G06-03-08-L001",
     "E_ORDER": "G06-03-08-L002",
-    "E_PRIORITY": "G06-03-08-L003",
-    "E_CONDITION": "G06-03-08-L004",
-    "E_SKILL": "G06-03-08-L005",
-    "E_UNFAIR": "G06-03-08-L006",
-    "E_NO_MARGIN": "G06-03-08-L007",
-    "E_GOAL_CONFLICT": "G06-03-08-L008",
+    "E_CONDITION": "G06-03-08-L003",
+    "E_UNFAIR": "G06-03-08-L004",
+    "E_CAPACITY": "G06-03-08-L005",
+    "E_PRIORITY": "G06-03-08-L006",
+    "E_LINK_WORD": "G06-03-08-L006",
+    "E_GOAL_CONFLICT": "G06-03-08-L007",
+    "E_PLAN_EVALUATION": "G06-03-08-L007",
+    "E_SKILL": "G06-03-08-L008",
     "E_COST": "G06-03-08-L009",
-    "E_CAUSE": "G06-03-08-L010",
+    "E_NO_MARGIN": "G06-03-08-L010",
     "E_MISSING_INFO": "G06-03-08-L011",
     "E_CRITERION": "G06-03-08-L011",
     "E_REASON": "G06-03-08-L011",
@@ -226,7 +218,7 @@
     "E_DETAIL": "G06-03-08-L013",
     "E_OLD_INFO": "G06-03-08-L013",
     "E_SIDE_EFFECT": "G06-03-08-L014",
-    "E_CAPACITY": "G06-03-08-L015",
+    "E_CAUSE": "G06-03-08-L015",
     "E_DEADLINE": "G06-03-08-L015"
   },
   "rulesDeps": [

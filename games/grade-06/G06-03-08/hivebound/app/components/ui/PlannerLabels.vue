@@ -22,6 +22,10 @@ const tappable = (id: string) => planner.legal.includes(move(id))
 function mark(id: string) {
   const S = planner.S!
   const step = planner.step
+  if (S.act && (S.stage === 'running' || S.stage === 'replay' || S.stage === 'failed')) {
+    const e = S.act.list.slice(0, S.act.i + 1).find(x => x.at === id || x.moves?.some(m => m.at === id))
+    return e ? (e.ok ? '✓' : '✗') : ''
+  }
   if (S.stage !== 'step' || step?.t !== 'build') return ''
   if (step.mode === 'who') return step.helpers!.find(h => h.id === S.assign[id])?.name ?? ''
   const i = S.plan.indexOf(id)
@@ -130,15 +134,18 @@ function mark(id: string) {
   font-weight: 800;
 }
 @media (max-height: 650px) {
+  .far {
+    font-size: 1.07rem !important;
+  }
   .site {
     min-width: 96px;
     min-height: 52px;
     max-width: 150px;
     padding: 3px 8px;
-    font-size: 1.02rem;
+    font-size: 1.07rem;
   }
   .far {
-    font-size: 0.95rem;
+    font-size: 1.15rem;
   }
 }
 </style>
