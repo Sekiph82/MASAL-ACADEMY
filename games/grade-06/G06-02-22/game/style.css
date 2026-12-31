@@ -1,5 +1,6 @@
 /* Elektrik Dedektifi: gece mavisi keten zemin (parça resimlerinin zemini), pirinç kenar, bal rengi ışık. */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20AB-20C0; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root { --cloth: #06262c; --deep: #041a20; --brass: #c89a55; --light: #ffce73; --paper: #fdf3dc; --ink: #23180a; --mute: #b9d3d2; --copper: #e58d57; --alarm: #ff9a7a; --cool: #9fd9ee; --r: 18px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: var(--paper); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.35; -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: none; }

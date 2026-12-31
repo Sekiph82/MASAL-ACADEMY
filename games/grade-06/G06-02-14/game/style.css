@@ -1,5 +1,5 @@
 @font-face{font-family:RL;src:url(assets/style-flat-vector/display-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
-@font-face{font-family:RL;src:url(assets/style-flat-vector/display.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:RL;src:url(assets/style-flat-vector/display.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F, U+0131, U+2000-206F}
 :root{--ink:#2a2147;--paper:#fffaf0;--gold:#ffc93c;--night:#171330;--pink:#ff6f91}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#171330;color:var(--ink);font-family:RL,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}

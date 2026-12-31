@@ -1,4 +1,5 @@
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20AB-20C0; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root { --night: #1d1830; --wood: #6b4530; --paper: #fff6e3; --ink: #2a2038; --amber: #ffc24f; --mint: #7fe0bd; --coral: #ff8a70; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--paper); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.28; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

@@ -1,4 +1,5 @@
 @font-face{font-family:"Atkinson Hyperlegible Next";src:url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url("assets/style-flat-vector/display.woff2") format("woff2");font-weight:600;font-display:swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root{--ink:#3a2115;--soft:#6d4a35;--paper:#fff6df;--line:#c9a878;--red:#b5421f;--gold:#f3b63a;--teal:#1f7f78;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 [hidden],[data-ga-history],[data-ga-run-history],[data-ga-history-label]{display:none!important}

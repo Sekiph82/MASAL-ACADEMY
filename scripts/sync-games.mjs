@@ -3,6 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixFontsIn } from './turkish-fonts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gamesDir = join(root, 'games', 'grade-06');
@@ -32,6 +33,7 @@ if (existsSync(gamesDir)) {
     cpSync(join(dir, 'game'), join(outGames, id, 'game'), { recursive: true });
     cpSync(bridge, join(outGames, id, 'game', 'masal-bridge.js'));
     cpSync(join(root, 'packages', 'game-sdk', 'game', 'era-graphics.js'), join(outGames, id, 'game', 'era-graphics.js'));
+    fixFontsIn(join(outGames, id, 'game'));
     playable.push(m);
   }
 }

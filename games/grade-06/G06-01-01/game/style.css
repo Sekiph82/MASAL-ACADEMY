@@ -1,6 +1,7 @@
 /* Faktör Fabrikası — yerleşim: sol dünya (3D/2D), sağ defter; üst HUD, alt araç bandı. Yatay tablet öncelikli. */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root { --nb-w: clamp(360px, 40vw, 560px); --navy: #13293d; --teal: #1f7a8c; --amber: #f2a541; --cream: #f4ecd8; --ok: #2f7d32; --warn: #c2410c; }
 body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font); color: var(--ga-ink, #13293d); background: #cfe3ea; touch-action: manipulation; }
 #world, #stage, #stage3d, #hotspots { position: fixed; inset: 0; }

@@ -1,5 +1,6 @@
 /* Devre Mühendisi: akşam atölyesi. Üstte lambanın baktığı oda, altta ahşap tezgâh, sağda deney defteri. */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20AB-20C0; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root { --night: #0d1530; --deep: #141f44; --paper: #fff4da; --ink: #2a1c0d; --amber: #ffc24f; --wood: #6b4326; --good: #8fe0a0; --bad: #ffb29a; --bakir: #e0813f; --demir: #8f9bab; --nikel: #cfc7a8; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--paper); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

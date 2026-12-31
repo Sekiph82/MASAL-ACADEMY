@@ -2,6 +2,7 @@
    Mor/mavi parlak arena, beyaz yuvarlak paneller, mor kenarlık; tüm metinler dinamik (görsellere gömülü değil). */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
 :root {
   --ink: #1d1446; --violet: #5b21d6; --violet-d: #3a0ca3; --violet-l: #b197fc; --sky: #1c7ed6; --paper: #fbfaff;
   --pos: #e03131; --neg: #1971c2; --net: #7048e8; --bal: #2f9e44; --gold: #fab005;

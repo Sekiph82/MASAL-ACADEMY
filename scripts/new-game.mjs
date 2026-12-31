@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixFontsIn } from './turkish-fonts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -51,6 +52,7 @@ copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'masal-bridge.js'), join
 copyFileSync(join(root, 'packages', 'game-sdk', 'game', 'era-graphics.js'), join(dir, 'game', 'era-graphics.js'));
 // Türkçe harfler (ğ, ş, ı, İ) için latin-ext yazı tipi alt kümesi (OFL-1.1) ve kaynak manifesti girdisi.
 copyFileSync(join(tpl, 'assets', 'display-latin-ext.woff2'), join(dir, 'game', 'assets', 'style-flat-vector', 'display-latin-ext.woff2'));
+fixFontsIn(join(dir, 'game'));
 const am = JSON.parse(readFileSync(join(dir, 'game', 'assets', 'manifest.json'), 'utf8'));
 am.assets.push(JSON.parse(readFileSync(join(tpl, 'assets', 'display-latin-ext.manifest.json'), 'utf8')));
 writeFileSync(join(dir, 'game', 'assets', 'manifest.json'), JSON.stringify(am, null, 2) + '\n');
