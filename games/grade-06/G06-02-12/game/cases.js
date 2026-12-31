@@ -600,15 +600,19 @@
   const lab = {
     task: 'IZ-LAB', name: 'lab',
     variants: [{ sit: 'g', two: false, wall: false }, { sit: 'a', two: true, wall: false }, { sit: 'b', two: false, wall: true }],
-    init: (v) => ({ t: 0, m1: 90, x: 3, m2: 90, wx: 0, wy: 0, ...(v.start || {}) }),
+    init: (v) => ({ t: 0, m1: 90, x: 3, m2: 90, wx: 0, wy: 0, ...(v.start || {}), built: 0 }),
     X: [1, 2, 3, 4, 5],
-    controls: (v, c) => [
-      { id: 't', type: 'slide', n: GOALS.length, at: [GOALS[c.t][0] + (GOALS[c.t][0] > 5 ? -1.2 : 1.2), GOALS[c.t][1] + 0.05], drag: (x, y) => GOALS.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(GOALS[b][0] - x, GOALS[b][1] - y) ? i : b), 0), icons: ['◀', '▶'], label: 'window', thing: GOALS[c.t] },
-      { id: 'x', type: 'slide', n: 5, at: [lab.X[c.x], 4.95], drag: (x) => Math.max(0, Math.min(4, Math.round(x) - 1)), icons: ['◀', '▶'], label: 'place', thing: [lab.X[c.x], 4] },
+    // Önce bulmaca kurulur ve kaydedilir; sonra yer kilitlenir, aynalarla çözülür.
+    controls: (v, c) => (c.built ? [
       { id: 'm1', ...angle(), at: [lab.X[c.x], 3], pivot: [lab.X[c.x], 4], thing: [lab.X[c.x], 4], label: 'mirror1' },
       ...(v.two ? [{ id: 'm2', ...angle(), at: [lab.X[c.x] + (c.x > 2 ? -1.2 : 1.2), 1], pivot: [lab.X[c.x], 1], thing: [lab.X[c.x], 1], label: 'mirror2' }] : []),
+      { id: 'built', type: 'save', at: [6, 4.9], label: 'rebuild' },
+    ] : [
+      { id: 't', type: 'slide', n: GOALS.length, at: [GOALS[c.t][0] + (GOALS[c.t][0] > 5 ? -1.2 : 1.2), GOALS[c.t][1] + 0.05], drag: (x, y) => GOALS.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(GOALS[b][0] - x, GOALS[b][1] - y) ? i : b), 0), icons: ['◀', '▶'], label: 'window', thing: GOALS[c.t] },
+      { id: 'x', type: 'slide', n: 5, at: [lab.X[c.x], 4.95], drag: (x) => Math.max(0, Math.min(4, Math.round(x) - 1)), icons: ['◀', '▶'], label: 'place', thing: [lab.X[c.x], 4] },
       ...(v.wall ? [{ id: 'wx', type: 'slide', n: 7, at: [5.5, 3], drag: (x) => Math.max(0, Math.min(6, Math.round(x))), icons: ['◀', '▶'], label: 'wall', thing: [c.wx, 2] }] : []),
-    ],
+      ...(!v.wall || lab.blocks(c) ? [{ id: 'built', type: 'save', at: [6, 4.9], label: 'save' }] : []),
+    ]),
     scene: (v, c) => {
       const g = GOALS[c.t], x = lab.X[c.x];
       const tiles = [mirror('m1', [x, 4], c.m1), target('goal', g, { look: 'obj_shop' })];
@@ -616,7 +620,7 @@
       if (v.wall) tiles.push(wall('w0', [c.wx, 2]));
       return { lamps: [lamp([0, 4], 0)], tiles, items: [], hit: [x, 4] };
     },
-    need: ['t', 'm1'],
+    need: ['built', 'm1'],
     // Duvar, fenerden pencereye çizilen düz yolu kesmeli: kısa yol gerçekten kapalı olsun.
     blocks: (c) => { const g = GOALS[c.t]; const u = (2 - 4) / (g[1] - 4); return u > 0 && u <= 1 && Math.abs(u * g[0] - c.wx) <= 0.5; },
     judge: (v, c) => {
@@ -625,10 +629,9 @@
       return { parts: [...(v.wall ? [part('engel', lab.blocks(c), 'E_PATH')] : []), part('cozum', ok, 'E_MIRROR')] };
     },
     goal: (v) => {
-      if (v.sol) return v.sol;
-      if (!v.two && !v.wall) return { t: 2, x: 3, m1: 45 };
-      if (v.two) return { t: 8, x: 2, m1: 45, m2: 45 };
-      return { t: 2, x: 3, wx: 2, m1: 45 };
+      const w = v.sol || (v.two ? { t: 8, x: 2, m1: 45, m2: 45 } : v.wall ? { t: 2, x: 3, wx: 2, m1: 45 } : { t: 2, x: 3, m1: 45 });
+      const { m1, m2, ...place } = w;
+      return { ...place, built: 1, m1, ...(v.two ? { m2 } : {}) };
     },
     proof: (v, c) => proofAt([lab.X[c.x], 4], 0, c.m1 % 180 ? c.m1 : 45),
   };
@@ -850,6 +853,7 @@
       (c.touched ||= {})[key] = 1;
       return true;
     }
+    if (ctl.type === 'save') { c[key] = c[key] ? 0 : 1; c.m1 = 90; c.m2 = 90; c.touched = c[key] ? { built: 1 } : {}; return true; }
     if (ctl.type === 'toggle') { c[key] = c[key] ? 0 : 1; (c.touched ||= {})[key] = 1; return true; }
     if (ctl.type === 'cycle') { c[key] = c[key] === null ? 0 : (c[key] + 1) % 3; (c.touched ||= {})[key] = 1; return true; }
     const plus = how === 'l';
@@ -869,7 +873,7 @@
     const out = [];
     for (const q of k.controls(v, c)) {
       if (q.type === 'pick') out.push(`c-${q.id}-${q.value}`);
-      else if (q.type === 'toggle' || q.type === 'record' || q.type === 'cycle') out.push(`c-${q.id}-t`);
+      else if (q.type === 'toggle' || q.type === 'record' || q.type === 'cycle' || q.type === 'save') out.push(`c-${q.id}-t`);
       else out.push(`c-${q.id}-l`, `c-${q.id}-r`);
     }
     return out;
@@ -895,6 +899,7 @@
     if (k.name === 'rail') return [{ key: 'lamp', done: !!t.pos }, { key: 'aim', done: !!t.aim }];
     if (k.name === 'fair') return [{ key: 'aim', done: !!t.i }, { key: 'ray1', done: c.ray !== null }];
     if (k.name === 'witness') return [{ key: 'witness', done: !!t.w }];
+    if (k.name === 'lab') return [{ key: 'build', done: !!c.built }, { key: 'mirror1', done: !!c.built && !!t.m1 }];
     return [{ key: 'window', done: !!t.t }, { key: 'mirror1', done: !!t.m1 }];
   }
   /** Fener yakılabilir mi: gerekli adımlar yapıldı mı? */
@@ -905,6 +910,7 @@
     if (k.name === 'peri') return !!(c.touched?.m1 || c.touched?.m2 || c.touched?.y);
     if (k.name === 'guards') return c.surf !== null && [0, 1, 2].some((i) => c.touched?.[`k${i}`]);
     if (k.name === 'glare' && v.fixed) return c.glass !== null;
+    if (k.name === 'lab') return !!(c.built && c.touched?.m1 && (!v.two || c.touched?.m2));
     // Pürüzlü yüzey seçilince çizilecek tek bir yol yoktur; o cevap da yakılıp açıklanır.
     if (k.name === 'casefile') return c.which !== null && (c.ray !== null || (v.win !== 'wide' && v.spots[c.which][2]));
     if (k.name === 'water') return [0, 1, 2].every((i) => c.touched?.[`s${i}`]);
@@ -924,7 +930,7 @@
       const q = controls.find((x) => x.id === key && (x.type !== 'pick' || x.value === want));
       if (!q) continue;
       if (q.type === 'pick') { if (c[key] !== want) return `c-${key}-${want}`; continue; }
-      if (q.type === 'toggle' || q.type === 'cycle') { if (c[key] !== want) return `c-${key}-t`; continue; }
+      if (q.type === 'toggle' || q.type === 'cycle' || q.type === 'save') { if (c[key] !== want) return `c-${key}-t`; continue; }
       if (q.type === 'ray') {
         const base = c[key] ?? snap5(q.from);
         if (base === want) { if (c[key] === null) return `c-${key}-l`; continue; }

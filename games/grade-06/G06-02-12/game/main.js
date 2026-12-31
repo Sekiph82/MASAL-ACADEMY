@@ -900,7 +900,10 @@ function renderPanel() {
   }
   if (S.stage === 'exam' && S.ev === 'reason') for (const n of S.exam.order) button(`reason-${n}`, 'btn reason', t(`exam.reason${n}`), acts);
   if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
-  else if (S.stage === 'level-done') primary('next-level', 'ui.nextLevel');
+  else if (S.stage === 'level-done') {
+    if (S.level === R.LEVELS.length - 1) S.made.forEach((_, n) => button(`open-${n}`, 'btn reason', t('ui.openPuzzle', { n: n + 1 }), acts));
+    primary('next-level', 'ui.nextLevel');
+  }
   else if (S.stage === 'done') {
     const b = button(null, 'btn go', t('ui.again'), acts);
     b.setAttribute('data-ga-restart', ''); b.setAttribute('data-ga-ui', 'restart');
@@ -1055,7 +1058,7 @@ function renderSpots(S, ids) {
         const bar = spot(group(), q.at[0], q.at[1]);
         const b = button(`c-${q.id}-t`, 'btn chip', name(q), bar);
         b.setAttribute('aria-pressed', String(q.on)); b.setAttribute('aria-label', t('ui.cycleLabel', { n: q.facet, x: q.n1 }));
-      } else if (q.type === 'record') button(`c-${q.id}-t`, 'btn go small', name(q), dock);
+      } else if (q.type === 'record' || q.type === 'save') button(`c-${q.id}-t`, 'btn go small', name(q), dock);
     }
     const sel = selected(list);
     if (sel) {
@@ -1113,7 +1116,7 @@ function restoreSafe(snap) {
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 4) restoreSafe(p.savedSnapshot);
+  if (p.savedSnapshot?.v === 5) restoreSafe(p.savedSnapshot);
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -1163,7 +1166,7 @@ window.__GA__ = K.api;
 const frames = [];
 window.__ID__ = {
   /** Test yardımcısı: son karedeki etiket ve nesne kutuları, denetimin nesnesi. */
-  finish: () => { anim.start = -1e9; }, boxes: () => boxes, thingOf: (id) => caseControls(K.S).find((q) => q.id === id)?.thing ?? null, render: () => { anim.key = ''; anim.level = -1; render(); },
+  finish: () => { anim.start = -1e9; }, lens: () => { const r = canvas.getBoundingClientRect(), l = lens(); return { x: r.left + l.x, y: r.top + l.y, r: l.R }; }, boxes: () => boxes, thingOf: (id) => caseControls(K.S).find((q) => q.id === id)?.thing ?? null, render: () => { anim.key = ''; anim.level = -1; render(); },
   resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames),
   /** Test yardımcısı: bir tahta noktasının sayfa koordinatı. */
   point: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },

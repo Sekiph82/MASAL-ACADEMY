@@ -6,7 +6,7 @@ Görev kimliği sabittir; yardımsız turdaki değişmiş durum ayrı kimlik ta�
 |---|---|---|---|---|---|---|
 | 1 | IZ-TAHMIN, IZ-NORMAL, IZ-KUR (IZ-ORNEK ölçülmez) | L01:yansiyan, normal, ayna, kanit | G6-FEN-18 | yansıyan ışını ve normali yakmadan kurma | yakmadan önceki çizim | E_NORMAL, E_SURFACE, E_SAME_SIDE, E_BEHIND, E_ANGLE, E_MIRROR |
 | 2 | IZ-GERI | L02:kural adımları, kanit | G6-FEN-18 | hedefe giden yoldan gelen ışını geriye doğru çizme | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_NORMAL, E_SAME_SIDE, E_SURFACE |
-| 3 | IZ-KAYIP | L03:kural adımları, kanit | G6-FEN-18 | aynayı normali iki yolun ortasına gelecek biçimde yerleştirme | yakmadan önceki karar | E_MIRROR, E_NORMAL |
+| 3 | IZ-KAYIP | L03:kural adımları, kanit | G6-FEN-18 | yakmadan önce ışığın gideceği pencereyi ve gelme açısını söyleme | yakmadan önceki karar | E_ANGLE, E_MIRROR, E_NORMAL |
 | 4 | IZ-SIL | L04:kural adımları, kanit | G6-FEN-18 | çizilmiş yansımaları denetleyip yanlışı yeniden çizme | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_CHECK, E_NORMAL, E_SAME_SIDE, E_SURFACE |
 | 5 | IZ-NOT | L05:kural adımları, kanit | G6-FEN-18 | yüzeyle ölçülen açıyı normalle açıdan ayırma | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_NORMAL, E_SAME_SIDE, E_SURFACE |
 | 6 | IZ-ORTAK | L06:kural adımları, kanit | G6-FEN-18 | tek aynayı iki ışın için kurma | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_MIRROR, E_NORMAL, E_SAME_SIDE, E_SURFACE |
@@ -17,7 +17,7 @@ Görev kimliği sabittir; yardımsız turdaki değişmiş durum ayrı kimlik ta�
 | 11 | IZ-TANIK | L11:kural adımları, kanit | G6-FEN-18 | yansıyan ışını kimin gözüne geleceğini bulma | yakmadan önceki karar | E_ANGLE, E_NORMAL |
 | 12 | IZ-VERI | L12:kural adımları, kanit | G6-FEN-18 | kendi ölçüm tablosundan yeni açıyı bilme | ölçüm kaydı ve çizim | E_DATA, E_NORMAL |
 | 13 | IZ-ADIL | L13:kural adımları, kanit | G6-FEN-18 | tek değişkeni farklı bırakan deney kurma | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_FAIR, E_NORMAL, E_SAME_SIDE, E_SURFACE |
-| 14 | IZ-FOLYO | L14:kural adımları, kanit | G6-FEN-17, G6-FEN-18 | pürüzlü yüzeyde her noktanın normalini kullanma | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_NORMAL, E_SAME_SIDE, E_SCATTER, E_SURFACE |
+| 14 | IZ-FOLYO | L14:kural adımları, kanit | G6-FEN-17, G6-FEN-18 | pürüzlü yüzeyde her kırığın yansıyan yolunu bulma | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_NORMAL, E_SAME_SIDE, E_SCATTER, E_SURFACE |
 | 15 | IZ-SU | L15:kural adımları, kanit | G6-FEN-17 | yüzey eğimine göre dönen ışının yerini önceden bilme | yakmadan önceki karar | E_NORMAL, E_SCATTER |
 | 16 | IZ-NOBET | L16:kural adımları, kanit | G6-FEN-17 | amaca göre düzgün ya da pürüzlü yüzey seçme | yüzey seçimi ve tahmin işaretleri | E_ANGLE, E_NORMAL, E_SCATTER, E_WHO |
 | 17 | IZ-VITRIN | L17:kural adımları, kanit | G6-FEN-17 | parıltıyı açı ya da yüzeyle giderme | yakmadan önceki karar | E_ANGLE, E_BEHIND, E_NORMAL, E_SAME_SIDE, E_SCATTER, E_SURFACE, E_WHO |

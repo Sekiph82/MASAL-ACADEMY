@@ -50,8 +50,11 @@ srv.listen(0, async () => {
     let drag = null;
     let m = /^c-(r\d?|ray)-[lr]$/.exec(id || '');
     if (m) { const cs = R.caseOf(S), q = cs.controls(R.variant(S), S.c).find((x) => x.id === m[1]); if (q && q.type === 'ray') drag = { from: q.pivot, a: cs.goal(R.variant(S), S.c)[q.id] }; }
-    if (/^(ray|normal)-[lr]$/.test(id || '')) {
-      const p = S.stage === 'evidence' ? R.proof(S) : null, v = p ? null : R.variant(S);
+    // Büyüteçte (kanıt ve dosya çizimi) normal ve ışın parmakla sürüklenir.
+    const lensed = ['evidence', 'exam'].includes(S.stage);
+    if (lensed && /^(normal|evray)-[lr]$/.test(id || '')) drag = { lens: true, a: id.startsWith('normal') ? R.proof(S).normal : R.evOut(R.proof(S)) };
+    else if (/^(ray|normal)-[lr]$/.test(id || '')) {
+      const p = null, v = R.variant(S);
       drag = { from: p ? p.H : v.H, a: p ? p.normal : id.startsWith('normal') ? v.normal : v.out };
     }
     return { id, drag, level: S.level + 1, round: S.round, stage: S.stage, done: S.done };
@@ -60,11 +63,11 @@ srv.listen(0, async () => {
   for (let i = 0; i < 1500; i++) {
     const s = await info();
     if (s.done || s.level > TO) break;
-    if (!seen.has(`a${s.level}`) && ['ex-dark', 'aim', 'case'].includes(s.stage)) { seen.add(`a${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-a`, 700); }
+    if (!seen.has(`a${s.level}`) && ['ex-dark', 'aim', 'case', 'verdict', 'exam'].includes(s.stage)) { seen.add(`a${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-a`, 700); }
     if (!seen.has(`b${s.level}`) && s.stage === 'shown') { seen.add(`b${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-b`, 3200); }
     try {
       if (s.drag) {
-        const [from, to] = await pg.evaluate(({ from, a }) => { const d = window.ISIK_OPTICS.vec(a); return [window.__ID__.point(from[0] + d.x * 0.3, from[1] + d.y * 0.3), window.__ID__.point(from[0] + d.x * 1.5, from[1] + d.y * 1.5)]; }, s.drag);
+        const [from, to] = await pg.evaluate(({ from, a, lens }) => { const d = window.ISIK_OPTICS.vec(a); if (lens) { const L = window.__ID__.lens(); return [0.3, 0.7].map((k) => ({ x: L.x + d.x * L.r * k, y: L.y + d.y * L.r * k })); } return [window.__ID__.point(from[0] + d.x * 0.3, from[1] + d.y * 0.3), window.__ID__.point(from[0] + d.x * 1.5, from[1] + d.y * 1.5)]; }, s.drag);
         await pg.mouse.move(from.x, from.y); await pg.mouse.down(); await pg.mouse.move(to.x, to.y, { steps: 4 }); await pg.mouse.up(); drags += 1;
         if ((await info()).id === s.id) { fails.push(`${s.level}.${s.round} surukleme olmadi ${s.id}`); await pg.evaluate((id) => window.__GA__.step(id), s.id); }
       } else {

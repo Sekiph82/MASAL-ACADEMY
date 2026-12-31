@@ -47,3 +47,8 @@ Lamba ve ayna kolları dünyanın üstünde durur (lambaya dokun = yak; aynaya d
 
 ## İz 7-20 (2026-12-31)
 Vaka kuralları `game/cases.js` içinde; her vaka tek bir iş ister (liste: BECERI.md). Yardımsız tur sayıları değil durumu değiştirir. Yanlışta sıradaki deneme öbür durumla ve yardımla gelir. Kayıt sürümü 3.
+
+## Tek dosya (2027-01-01)
+Fener karardı; biri aynaları oynattı. Her izde yapılan fizik işi kanıt panosuna bir ipucu yazar, liman haritasında o yer yanık kalır. Şüpheliler (Çırak, Camcı, Saatçi, Balıkçı) ışığın yolu ve yüzeyin türüyle elenir. 10. izde dönüş: aynalar saklamak için değil onarmak için oynatılmış. 20. izden sonra suçlu ve en güçlü kanıt seçilir, iki yardımsız kâğıt çizimi yapılır; son: çırak aynayı kazayla kırmış, yerine pürüzlü levha koymuş.
+Karakterler olaya katılır: kedi Kömür doğru cevapta ışığın vardığı yere koşar, Lodos ışığın vardığı yeri gösterir ve yanlışta başını sallar.
+Yeni işler: 3. iz pencere ve gelme açısı tahmini; 14. iz kırık-leke eşleme; 20. iz kur, kaydet, çöz, yeniden aç.

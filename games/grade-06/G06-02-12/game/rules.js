@@ -349,8 +349,8 @@
       order.base = Math.floor(t.rand() * 2);
       order.lay = Math.floor(t.rand() * 60);
       const S = {
-        v: 4, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
-        errors: {}, events: [], clues: {}, vstep: 'who', exam: null, done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
+        v: 5, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
+        errors: {}, events: [], clues: {}, replay: false, vstep: 'who', exam: null, done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
       };
       startLevel(S, 0);
       return S;
@@ -386,7 +386,10 @@
         else if (S.ev === 'ray') { add('evray-l'); add('evray-r'); if (S.evRay !== null) add('check'); }
         else { add('normal-l'); add('normal-r'); if (S.normal !== null) add('check'); }
       } else if (S.stage === 'explained') add('next');
-      else if (S.stage === 'level-done') add('next-level');
+      else if (S.stage === 'level-done') {
+        add('next-level');
+        if (S.level === LEVELS.length - 1) S.made.forEach((_, n) => add(`open-${n}`));
+      }
       else if (S.stage === 'verdict') {
         if (S.vstep === 'who') SUSPECTS.forEach((_, n) => add(`who-${n}`));
         else for (let n = 0; n < PROOFS; n++) add(`why-${n}`);
@@ -402,6 +405,15 @@
       S.events = [];
       const id = a.id;
       if (id === 'listen') return;
+      // Kaydedilen bulmaca yeniden açılır: yer aynı, aynalar sıfır; çözülünce pano geri gelir.
+      if (S.stage === 'level-done' && id.startsWith('open-')) {
+        const made = S.made[Number(id.slice(5))];
+        S.cv = made.cv; S.c = { ...made.c, m1: 90, m2: 90, built: 1, touched: { built: 1 } };
+        S.stage = 'case'; S.replay = true; S.hint = 0; S.last = null;
+        S.feedback = { key: 'fb.open', tone: 'info' };
+        return;
+      }
+      if (S.replay && id === 'next') { S.replay = false; S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' }; return; }
       if (id === 'next-level') {
         if (S.level + 1 < LEVELS.length) startLevel(S, S.level + 1);
         else { S.stage = 'verdict'; S.vstep = 'who'; S.feedback = { key: 'fb.who.start', tone: 'info' }; }
@@ -422,7 +434,7 @@
         S.feedback = { key: S.records.length >= 3 ? 'fb.ex.done' : 'fb.ex.recorded', vars: { i, n: S.records.length }, tone: 'ok' };
       } else if (id === 'next') {
         // Laboratuvarda kurulan bulmaca yalnız bu cihazın kaydında kalır (ad ve paylaşım yok).
-        if (k === 'lab' && S.last.ok) S.made = [...S.made, { ...S.c, touched: undefined }].slice(-4);
+        if (k === 'lab' && S.last.ok) S.made = [...S.made, { cv: S.cv, c: { t: S.c.t, x: S.c.x, m1: S.c.m1, m2: S.c.m2, wx: S.c.wx, wy: S.c.wy } }].slice(-3);
         nextStep(S);
       } else if (id === 'check' && S.ev === 'ray') {
         const p = proof(S), right = evRayOk(S);

@@ -31,7 +31,7 @@
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Aynayı kur: ışık saat kulesine ulaşsın.",
+      "goal": "Feneri yakmadan ışığın gideceği pencereyi ve gelme açısını söyle.",
       "minutes": 4
     },
     {
@@ -152,7 +152,7 @@
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Pürüzlü yüzeyde her noktanın kendi normali var.",
+      "goal": "Buruşuk folyonun her kırığını ışığının varacağı lekeyle eşle.",
       "minutes": 4
     },
     {
@@ -218,7 +218,7 @@
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Kendi bulmacanı kur, sonra çöz.",
+      "goal": "Bulmacanı kur, kaydet, sonra aynalarla çöz.",
       "minutes": 4
     }
   ]

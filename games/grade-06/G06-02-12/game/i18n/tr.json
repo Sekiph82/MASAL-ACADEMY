@@ -280,9 +280,9 @@
  "hint.casefile": "Her aday için gelme açısını öbür yana taşı: yol vitrine çıkıyor mu?",
  "level.20": "Tavan arası atölyesi",
  "goal.lab": "Kendi bulmacanı kur, sonra çöz.",
- "say.lab.g": "Vitrinin yerini seç, aynayı kaydır ve çevir: ışık vitrine ulaşsın. Bulmaca senin!",
- "say.lab.a": "Bu kez iki aynalı bulmaca kur: ışık iki aynadan dönüp vitrine gitsin.",
- "say.lab.b": "Sandığı, fenerden vitrine düz giden yolu kapatacak yere koy; sonra aynayla dolaşarak ulaş.",
+ "say.lab.g": "Önce bulmacanı kur: vitrinin ve aynanın yerini seç, kaydet. Sonra aynayı çevirip çöz.",
+ "say.lab.a": "Bu kez iki aynalı bulmaca: yerleri seç, kaydet, sonra iki aynayı çevirip vitrine ulaş.",
+ "say.lab.b": "Sandığı fenerden vitrine giden düz yola koy, kaydet; sonra aynayla dolaşarak ulaş.",
  "say.ok.lab": "Kendi bulmacanı çözdün! Koyun son ışığı da yandı.",
  "fb.ok.lab": "Kurduğun yolun her aynasında iki açı eşit.",
  "fb.miss.lab.cozum": "Işık vitrine varmadı ya da istenen sayıda aynadan dönmedi.",
@@ -527,5 +527,10 @@
  "demo.water": "Örnek: 1. ışık suya çarpınca kesik çizgiden gider, leke oraya düşer. Öbür ikisini sen işaretle.",
  "demo.guards": "Örnek: doğru yüzey seçildi. Herkes görecekse pürüzlü, tek kişi görecekse parlak. Gerisi sende.",
  "demo.glare": "Örnek: cam hazır ayarlandı, ışık yolcuya gitmiyor. Kalanını sen bitir.",
- "demo.hunt": "Örnek: 1. eşyaya fener tutuldu. Işınların durumuna göre sepete ayrıldı. Kalanı sende."
+ "demo.hunt": "Örnek: 1. eşyaya fener tutuldu. Işınların durumuna göre sepete ayrıldı. Kalanı sende.",
+ "ctl.save": "Bulmacayı kaydet",
+ "ctl.rebuild": "Yeniden kur",
+ "step.build": "Bulmacayı kur ve kaydet",
+ "ui.openPuzzle": "{n}. bulmacamı aç",
+ "fb.open": "Kaydettiğin bulmaca açıldı. Aynaları sen ayarla, sonra feneri yak."
 }

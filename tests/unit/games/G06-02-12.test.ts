@@ -213,6 +213,16 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.stage).toBe('done');
   });
 
+  it('son izde kaydedilen bulmaca yeniden açılır; aynalar sıfırlanır, çözülünce pano geri gelir', () => {
+    const S = fresh(9);
+    play(S, (x) => x.level === 19 && x.stage === 'level-done');
+    expect(S.made).toHaveLength(2); // yardımlı ve yardımsız tur
+    act(S, 'open-0');
+    expect([S.stage, S.replay, S.c.m1, S.c.built]).toEqual(['case', true, 90, 1]);
+    play(S, (x) => x.stage === 'level-done');
+    expect(S.replay).toBe(false);
+  });
+
   it('lamba, çizim yapılmadan yakılamaz', () => {
     const S = fresh(3);
     toRound(S, 1);
