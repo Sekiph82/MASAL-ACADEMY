@@ -4012,7 +4012,7 @@ export function installAcademy({
     scheduleRender(reason);
   });
 
-  bridge.on('init', ({ savedSnapshot, startLevelId, muted, profile }) => {
+  const onInit = ({ savedSnapshot, startLevelId, muted, profile }) => {
     if (!awaitingInit) return;
     // On screen only: the name never enters the save or any event.
     learnerName = typeof profile?.nickname === 'string' ? profile.nickname.trim().slice(0, 24) : '';
@@ -4055,7 +4055,8 @@ export function installAcademy({
     else if (startLevelId === SCHOOL_READING_REFLECTION_LEVEL_ID) beginSchoolReadingReflectionDirect();
     else if (startLevelId === LEVEL_ID) onStart();
     scheduleRender('init');
-  });
+  };
+  bridge.on('init', onInit);
   bridge.on('start', ({ levelId }) => {
     if (!awaitingInit && levelId === LEVEL_ID) onStart();
     if (!awaitingInit && levelId === CLASSROOM_LEVEL_ID) beginClassroomDirect();
@@ -4097,6 +4098,7 @@ export function installAcademy({
 
   api.reset(seed);
   globalThis.__GA__ = api;
+  if (globalThis.__MASAL_CLASSIC__) onInit(globalThis.__MASAL_CLASSIC__);
   return {
     api,
     twinOf: () => twinOf(rules, api.state()),

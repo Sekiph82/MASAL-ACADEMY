@@ -1,6 +1,6 @@
 # Adım 2: gerçek oyuna dönüşecek 20 seviye
 
-Gün akışı. Yalnız L159 yapıldı (yeni görünüm dilimi, onay bekliyor). Yol sırası henüz değişmedi.
+Gün akışı. Sabah beşlisi (L149, L139, L012, L140, L144) yeni dünyada ve yolun başında; L159 yeni görünümde ama henüz eski yerinde. Kalanı onay bekliyor.
 
 | Zaman | Seviye | Dünyadaki eylem |
 |---|---|---|

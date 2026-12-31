@@ -39,6 +39,61 @@
   ],
   "levels": [
     {
+      "levelId": "G06-04-01-L149",
+      "title": "School arrival route",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-1"
+      ],
+      "errorCodes": [
+        "E_EX_ROUTE_EVIDENCE"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L139",
+      "title": "describe a school",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-7"
+      ],
+      "errorCodes": [
+        "E_EX_SCHOOL_MAP_DETAIL"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L012",
+      "title": "Choose a visitor-guide responsibility from announcement evidence",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-ING-4"
+      ],
+      "errorCodes": [
+        "E_ENG_6_1_L4_3"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L140",
+      "title": "school routine times",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-11"
+      ],
+      "errorCodes": [
+        "E_EX_SCHOOL_START_FINISH_SWAP"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L144",
+      "title": "describe a classroom",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-30"
+      ],
+      "errorCodes": [
+        "E_EX_CLASSROOM_OBJECT_LOCATION"
+      ]
+    },
+    {
       "levelId": "G06-04-01-L001",
       "title": "Connect school clues",
       "phase": "model",
@@ -160,17 +215,6 @@
       ],
       "errorCodes": [
         "E_ENG_6_1_L4_2"
-      ]
-    },
-    {
-      "levelId": "G06-04-01-L012",
-      "title": "Choose a visitor-guide responsibility from announcement evidence",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-ING-4"
-      ],
-      "errorCodes": [
-        "E_ENG_6_1_L4_3"
       ]
     },
     {
@@ -713,28 +757,6 @@
       ]
     },
     {
-      "levelId": "G06-04-01-L139",
-      "title": "describe a school",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-ING-7"
-      ],
-      "errorCodes": [
-        "E_EX_SCHOOL_MAP_DETAIL"
-      ]
-    },
-    {
-      "levelId": "G06-04-01-L140",
-      "title": "school routine times",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-ING-11"
-      ],
-      "errorCodes": [
-        "E_EX_SCHOOL_START_FINISH_SWAP"
-      ]
-    },
-    {
       "levelId": "G06-04-01-L141",
       "title": "activity and reason",
       "phase": "guided",
@@ -765,17 +787,6 @@
       ],
       "errorCodes": [
         "E_EX_ROLE_DUTY_LINK"
-      ]
-    },
-    {
-      "levelId": "G06-04-01-L144",
-      "title": "describe a classroom",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-ING-30"
-      ],
-      "errorCodes": [
-        "E_EX_CLASSROOM_OBJECT_LOCATION"
       ]
     },
     {
@@ -822,17 +833,6 @@
       ],
       "errorCodes": [
         "E_EX_PROHIBITION_POLARITY"
-      ]
-    },
-    {
-      "levelId": "G06-04-01-L149",
-      "title": "School arrival route",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-ING-1"
-      ],
-      "errorCodes": [
-        "E_EX_ROUTE_EVIDENCE"
       ]
     },
     {

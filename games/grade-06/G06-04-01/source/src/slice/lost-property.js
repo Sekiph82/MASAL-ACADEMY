@@ -13,6 +13,8 @@ const CAST = {
   ali: { name: '', x: -3.7, z: -2.4, sit: true, look: { skin: 0xe8b08a, hairColor: 0x2a1a12, hair: 'curly', shirt: 0x5fae4e, shorts: 0x27364f, socks: 0xffffff, shoes: 0x333333 } },
 };
 
+const LINES = { maya: 'My notebook has got a yellow star.', nora: 'My art case has got my name on it.', leo: 'My lunch card has got my name on it.' };
+
 // Stage -> what the child must do. `taps` maps a tapped person or thing to the old kernel action.
 const owner = (right, wrong, extra, third) => ({ [right]: third[0], [wrong]: third[1], [extra]: third[2] });
 const STAGES = {
@@ -74,11 +76,10 @@ function label(text, w, h, bg, fg) {
 function buildHall(scene) {
   box(scene, 11, 0.1, 9, 0xd9a96a, 0, -0.05, 0);
   for (let i = -5; i <= 5; i++) box(scene, 0.015, 0.002, 9, 0xb98a50, i, 0.002, 0);
-  box(scene, 11, 3.2, 0.1, 0xffe8b8, 0, 1.6, -4);
   for (const x of [-5.5, 5.5]) box(scene, 0.1, 3.2, 9, 0xbfe0d2, x, 1.6, 0);
-  for (const x of [-3.2, -1.2]) { box(scene, 1.5, 1.2, 0.04, 0xffffff, x, 1.9, -3.93); box(scene, 1.36, 1.06, 0.05, 0x8fd0f5, x, 1.9, -3.92); box(scene, 0.05, 1.06, 0.06, 0xffffff, x, 1.9, -3.9); }
-  const clock = label('12:30', 0.9, 0.36, '#14233f', '#ffffff'); clock.position.set(0.55, 1.95, -3.93); scene.add(clock);
-  const sign = label('LUNCH', 1.6, 0.4, '#d9483b', '#ffffff'); sign.position.set(3.5, 2.45, -3.93); scene.add(sign);
+  const map = new THREE.TextureLoader().load('assets/day/canteen.webp'); map.colorSpace = THREE.SRGBColorSpace;
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 7.6), new THREE.MeshBasicMaterial({ map })); far.position.set(0, 2.95, -3.95); scene.add(far);
+  const clock = label('12:30', 0.9, 0.36, '#14233f', '#ffffff'); clock.position.set(0.55, 1.95, -3.9); scene.add(clock);
   // Canteen counter with soup pot and bread.
   box(scene, 2.8, 0.95, 0.6, 0x3577d4, 3.5, 0.48, -2.4); box(scene, 2.95, 0.06, 0.72, 0xf4f1e8, 3.5, 0.98, -2.4);
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.28, 24), std(0xb9c2cc, { metalness: 0.6, roughness: 0.3 })); pot.position.set(2.7, 1.15, -2.4); scene.add(pot);
@@ -206,7 +207,10 @@ export function installLostProperty(ctx, academy) {
     if (!stage || !key) return;
     if (stage.pick && key === stage.pick && !carried) { carried = world.things[key]; shown = ''; return; }
     const action = stage.taps?.[key];
-    if (!action) return;
+    if (!action) {
+      if (LINES[key]) { reply = [key, LINES[key], '']; replyUntil = performance.now() + 5000; shown = ''; }
+      return;
+    }
     if (stage.pick && !carried) { reply = [key, 'Where is it? Please bring it.', 'Önce eşyayı masadan al.']; replyUntil = performance.now() + 4000; shown = ''; return; }
     act(action);
   }
@@ -256,15 +260,15 @@ export function installLostProperty(ctx, academy) {
     if (carried) carried.position.set(you.root.position.x, 1.66, you.root.position.z);
     for (const mesh of Object.values(world.things)) mesh.rotation.x = mesh === carried ? 0.9 : 0;
     const at = you.root.position, narrow = root.clientWidth / root.clientHeight;
-    const reach = narrow > 1.9 ? 6.4 : 6.8;
+    const reach = narrow > 1.9 ? 5.4 : 5.8;
     const focus = new THREE.Vector3(at.x * 0.3, 0.55, -0.6 + at.z * 0.12);
-    camera.position.set(focus.x + Math.sin(yaw) * reach, 3.5, focus.z + Math.cos(yaw) * reach);
+    camera.position.set(focus.x + Math.sin(yaw) * reach, 2.7, focus.z + Math.cos(yaw) * reach);
     camera.lookAt(focus);
     const width = root.clientWidth, height = root.clientHeight;
     if (renderer.domElement.width !== Math.round(width * renderer.getPixelRatio()) || renderer.domElement.height !== Math.round(height * renderer.getPixelRatio())) renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix();
     if (reply && performance.now() > replyUntil) reply = null;
-    why.hidden = !reply; why.textContent = reply ? reply[2] : '';
+    why.hidden = !reply?.[2]; why.textContent = reply ? reply[2] : '';
     why.style.bottom = stage.answers ? '140px' : '10px';
     const nickname = academy.learnerName() ? `, ${academy.learnerName()}` : '';
     const speaker = reply ? reply[0] : stage.who, line = reply ? reply[1] : stage.says?.(nickname);
