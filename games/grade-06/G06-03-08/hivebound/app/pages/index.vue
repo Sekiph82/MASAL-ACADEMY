@@ -244,10 +244,7 @@ watch(() => game.journalOpen || game.settingsOpen, open => open && held.clear())
 </script>
 
 <template>
-  <main class="game">
-    <h1 class="sr-only">
-      Görev Planlayıcısı. Arı dünyasında görev rotası planla ve sonucunu gör.
-    </h1>
+  <main class="game" aria-label="Görev Planlayıcısı">
     <ClientOnly>
       <GameCanvas />
       <template #fallback>

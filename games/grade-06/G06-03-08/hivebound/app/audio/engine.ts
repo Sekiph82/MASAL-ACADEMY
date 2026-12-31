@@ -71,6 +71,11 @@ export class GameAudio {
     if (this.ctx.state === 'suspended') void this.ctx.resume()
   }
 
+  /** Muted by the child or the host: nothing new is started. */
+  private get silent() {
+    return !this.musicVolume && !this.sfxVolume
+  }
+
   setVolumes(music: number, sfx: number) {
     this.musicVolume = music
     this.sfxVolume = sfx
@@ -189,6 +194,7 @@ export class GameAudio {
   }
 
   private playBar(t: number) {
+    if (this.silent) return
     const chords = PROGRESSIONS[this.mood]
     const chord = chords[this.bar % chords.length]!
     const len = this.barSeconds()
@@ -263,6 +269,7 @@ export class GameAudio {
   }
 
   private pluck(freq: number, t: number, o: { type?: OscillatorType, gain?: number, decay?: number, attack?: number, bus?: 'music' | 'sfx', glide?: number } = {}) {
+    if (this.silent) return
     const ctx = this.ctx!
     const osc = ctx.createOscillator()
     osc.type = o.type ?? 'sine'
@@ -288,6 +295,7 @@ export class GameAudio {
 
   /** Filtered noise sweep, for doors and whooshes. */
   private whoosh(t: number, from: number, to: number, dur: number, gain = 0.25) {
+    if (this.silent) return
     const ctx = this.ctx!
     const src = this.noise()
     const f = ctx.createBiquadFilter()
