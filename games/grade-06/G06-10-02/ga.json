@@ -2,7 +2,7 @@
   "id": "g06-10-02",
   "title": "Basketbol Koçu",
   "tagline": "Sahada karar ver, maçı kazandır",
-  "knowledgeGoal": "Rakibin yerine bakarak pas, top sürme, perde, şut, koşu ve hızlı hücum kararı verip sahada göstermek; maç öncesi saha risklerini gidermek",
+  "knowledgeGoal": "Bir okul maçında hücum, savunma, kural, adil oyun ve ısınma kararlarını rakibin ve arkadaşının yerine bakarak verip sahada göstermek",
   "genre": "3B okul spor salonunda basketbol karar oyunu",
   "minutes": 15,
   "entry": "game/index.html",
@@ -19,7 +19,7 @@
     "rollouts": 1,
     "rolloutDepth": 6
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "i18n": {
     "locales": [
       "tr"

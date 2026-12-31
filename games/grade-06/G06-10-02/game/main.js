@@ -44,12 +44,12 @@ function words() {
 const everyone = () => [...view.players.map((p) => ({ ...p, team: 'ours' })), ...view.rivals.map((p) => ({ ...p, team: 'rival' }))];
 function placeHall(list, snap) {
   const holder = view.ball, at = (id) => list.find((p) => p.id === id);
-  const fast = R.level(K.S).id.endsWith('L11');
+  const fast = !!view.lanes;
   hall.place(list.map((p) => ({
     id: p.id, number: p.number, team: p.team, at: p,
-    pose: p.id === holder ? 'dribble' : 'ready',
-    face: p.team === 'rival' && holder ? at(holder) : undefined,
-  })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: 1 });
+    pose: p.pose || (p.id === holder ? 'dribble' : 'ready'), hand: p.hand,
+    face: view.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
+  })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam });
 }
 function draw(action) {
   const S = K.S;
@@ -75,6 +75,8 @@ function draw(action) {
   } else {
     placeHall(list, snap);
     if (passed) void hall.throwBall(view.ball, { time: 0.55, arc: 0.9 });
+    if (fx?.type === 'miss') { const mine = token; void hall.miss(view.ball, fx, fx.h).then(() => { if (mine === token && view.ball) void hall.throwBall(view.ball, { time: 0.6 }); }); }
+    if (fx?.type === 'whistle') hall.whistle();
     if (fx?.type === 'basket' && view.ball) { const mine = token; void hall.settle().then(() => { if (mine === token) { void hall.shoot(view.ball); crowd(2.4, true); } }); }
   }
   hall.cheer(S.finished);
@@ -120,7 +122,7 @@ const ground = (p) => { const w = toWorld(p); return hall.project(w.x, 0, w.z); 
 function follow() {
   if (!view) return;
   const live = K.S.started && !K.S.over && !K.S.finished ? new Set(view.options) : new Set();
-  const areas = [], used = new Set();
+  const areas = [], used = new Set(), tags = [];
   for (const p of [...view.players, ...view.rivals]) {
     const at = hall.position(p.id);
     if (!at) continue;
@@ -130,7 +132,9 @@ function follow() {
     chip.hidden = false; used.add(p.id);
     const head = hall.project(at.x, 2.15, at.z), feet = hall.project(at.x, 0, at.z);
     chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who ? ' next' : ''}`;
-    chip.style.transform = `translate(${Math.round(head.x - 19)}px, ${Math.round(head.y - 34)}px)`;
+    // A player outside the close-up has no tag.
+    if (head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 34 || head.y > $('world').clientHeight) chip.hidden = true;
+    else tags.push({ chip, x: head.x, y: head.y - 34 });
     const id = `${ours ? 'p' : 'r'}-${p.id}`;
     if (live.has(id)) {
       const h = Math.max(92, feet.y - head.y + 20);
@@ -138,6 +142,12 @@ function follow() {
     }
   }
   for (const [id, chip] of chips) if (!used.has(id)) chip.hidden = true;
+  // Number tags never cover each other: the higher one on screen steps further up.
+  tags.sort((a, b) => b.y - a.y);
+  tags.forEach((t, i) => {
+    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 44 && Math.abs(tags[j].y - t.y) < 34) { t.y = tags[j].y - 34; j = -1; }
+    t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
+  });
   view.spots.forEach((s, i) => {
     const id = `s-${s.id}`;
     if (!live.has(id)) return;
@@ -149,15 +159,22 @@ function follow() {
       place(el, { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, w: Math.max(...xs) - Math.min(...xs), h: Math.max(52, (Math.max(...ys) - Math.min(...ys)) * 0.9) });
       return;
     }
+    if (s.board) { // the target dots on the backboard
+      const w = toWorld(s), c = hall.project(12.77 * view.hoop, s.h, w.z);
+      areas.push({ el: node(id, 'spot board', `Panoda ${i + 1}. nokta`), x: c.x, y: c.y, w: 64, h: 64 });
+      return;
+    }
     const c = ground(s), side = ground({ x: s.x + 30, y: s.y });
-    const size = Math.max(64, Math.abs(side.x - c.x) * 2);
-    areas.push({ el: node(id, 'spot', `Sahadaki yer ${i + 1}`), x: c.x, y: c.y, w: size, h: Math.max(56, size * 0.7) });
+    const size = Math.max(64, Math.min(150, Math.abs(side.x - c.x) * 2));
+    const el = node(id, s.label ? 'spot named' : 'spot', s.label || `Sahadaki yer ${i + 1}`);
+    el.textContent = s.label || '';
+    areas.push({ el, x: c.x, y: c.y, w: s.label ? Math.max(size, 158) : size, h: Math.max(56, size * 0.7) });
   });
   for (const t of view.things) {
     const id = `h-${t.id}`;
     if (!live.has(id)) continue;
     const c = ground(t);
-    areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı' }[t.id]), x: c.x, y: c.y - 14, w: 96, h: 76 });
+    areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası' }[t.id]), x: c.x, y: c.y - 14, w: 96, h: 76 });
   }
   separate(areas);
   for (const a of areas) place(a.el, a);
@@ -173,7 +190,7 @@ function button(id, text, main) {
 function hud() {
   const S = K.S, acts = $('acts');
   $('ours').textContent = String(S.us); $('theirs').textContent = String(S.them);
-  $('half').textContent = S.finished || (S.over && S.si === R.STEPS.length - 1) ? 'MAÇ SONU' : S.si === R.HALF && !S.t && !S.picks.length && !S.over ? 'DEVRE ARASI' : S.si < R.HALF ? '1. YARI' : '2. YARI';
+  $('half').textContent = S.finished || (S.over && S.si === R.STEPS.length - 1) ? 'MAÇ SONU' : S.si === R.HALF ? 'DEVRE ARASI' : S.si < R.HALF ? '1. YARI' : '2. YARI';
   const list = [];
   if (S.finished) { const b = button('again-match', 'Maçı baştan oyna', true); delete b.dataset.gaAction; b.setAttribute('data-ga-restart', ''); list.push(b); }
   else if (!S.started) { const b = button('start', S.si ? 'Maça devam' : 'Maça başla', true); b.setAttribute('data-ga-prompt', 'start'); list.push(b); }
@@ -222,8 +239,8 @@ K.on((ev, action) => {
   for (const e of K.S.events) bridge.emit(e.type, e.payload);
   const attempt = K.S.events.find((e) => e.type === 'attempt');
   render(action);
-  if (attempt && !attempt.payload.correct) { sound('try-again'); if (K.S.fx?.type !== 'no') crowd(1.1, false); else nodes.get(action.id)?.classList.add('no'); }
-  else if (action.id === 'start' || K.S.events.some((e) => e.type === 'level_started')) sound('whistle');
+  if (attempt && !attempt.payload.correct) { sound(K.S.fx?.type === 'whistle' ? 'whistle' : 'try-again'); if (K.S.fx?.type !== 'no') crowd(1.1, false); else nodes.get(action.id)?.classList.add('no'); }
+  else if (action.id === 'start' || K.S.fx?.type === 'whistle' || K.S.events.some((e) => e.type === 'level_started')) sound('whistle');
   else if (K.S.over) sound('level-complete');
   else if (attempt) sound('correct_v1');
   store();

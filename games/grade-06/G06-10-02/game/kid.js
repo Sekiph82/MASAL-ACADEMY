@@ -89,6 +89,8 @@ const POSES = {
   advantage: () => ({ aL: [-1.35, 0.2], aR: [-1.35, -0.2], eL: -0.05, eR: -0.05, torso: 0.1 }),
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
   wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
+  // Bent forward, hands on knees: catching a breath.
+  tired: () => ({ hipY: 0.55, torso: 0.75, headX: 0.3, tL: [-0.55, 0.08], kL: 0.7, tR: [-0.55, -0.08], kR: 0.7, aL: [-0.95, 0.1], aR: [-0.95, -0.1], eL: -0.05, eR: -0.05 }),
   wheel: (t) => ({ hipY: 0.56, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.85, eR: -0.85, headY: Math.sin(t * 0.7) * 0.2 }),
   hug: () => ({ torso: 0.2, aL: [-1.2, -0.1], aR: [-1.2, 0.1], eL: -0.7, eR: -0.7 }),
 };

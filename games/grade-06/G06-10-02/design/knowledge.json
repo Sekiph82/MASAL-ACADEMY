@@ -7,7 +7,7 @@
       "id": "K1",
       "kind": "decision",
       "statement": "Güvenli bir pas yolu savunmacının yetişebildiği yerden geçmez; boş yer rakibin tutmadığı yerdir.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Alıcı görünüyorsa aradaki rakip önemli değildir.",
       "mechanic": "Çocuk alıcıya ya da boş yere dokunur.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -16,7 +16,7 @@
       "id": "K2",
       "kind": "decision",
       "statement": "Top sürerken yakın boş yerlerden ilerlemek topu korur.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Hedef boşsa aradaki rakibe bakmadan tek hamlede gidilir.",
       "mechanic": "Çocuk her adımda sahadaki bir yere dokunur.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -25,7 +25,7 @@
       "id": "K3",
       "kind": "decision",
       "statement": "Perde, savunmacı ile arkadaşın arasında sabit durularak kurulur; koşu ve pas sonra gelir.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Perde her yerde işe yarar.",
       "mechanic": "Perde yeri, koşu yeri ve alıcı sırayla seçilir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -34,7 +34,7 @@
       "id": "K4",
       "kind": "decision",
       "statement": "Savunmacının kapattığı yerden şut atılmaz; önü boş olan atar.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "En yakın yerden her zaman şut atılır.",
       "mechanic": "Pencere seçilir, şut ya da pas kararı verilir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -43,7 +43,7 @@
       "id": "K5",
       "kind": "decision",
       "statement": "Takılma ya da kayma riski oyundan önce giderilir.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Dikkat edince risk kalmaz.",
       "mechanic": "Sahadaki eşyaya dokunulur, önlem ve neden seçilir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -52,7 +52,7 @@
       "id": "K6",
       "kind": "decision",
       "statement": "Bir plan sahadaki kanıtla denetlenir ve onarılır.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Koçun planı hep doğrudur.",
       "mechanic": "Planı bozan rakip gösterilir, pas yeniden verilir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -61,7 +61,7 @@
       "id": "K7",
       "kind": "decision",
       "statement": "Yardıma gelen savunmacının bıraktığı yer, o anda kat etmek için açılır.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Ne kadar erken koşulursa o kadar iyi.",
       "mechanic": "Bekle ya da kat et, sonra yardımcıyı göster.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
@@ -70,9 +70,108 @@
       "id": "K8",
       "kind": "decision",
       "statement": "Üçe iki hızlı hücumda koridorlara yayılıp bir savunmacıyı üstüne çektikten sonra boş arkadaşa pas verilir.",
-      "source": "games/grade-06/G06-10-02/curriculum/learning-outcomes.md (aday eşleme); design/KAYNAK.md",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Topu alan hemen şut atmalı ya da hemen pas vermeli.",
       "mechanic": "Koridora yerleştir, topu sür, anında pas ver, bitir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K9",
+      "kind": "decision",
+      "statement": "Top sürerken gövde topla rakibin arasında kalır; top rakipten uzak elde sürülür.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Hep güçlü elle sürmek yeter.",
+      "mechanic": "Çocuk her adımda sol ya da sağ eli seçer.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K10",
+      "kind": "decision",
+      "statement": "Kapalı uzun pas yerine ardışık güvenli paslarla oyunun yönü değiştirilir.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Uzaktaki boş arkadaşa hemen uzun pas atılır.",
+      "mechanic": "Çocuk sıradaki alıcıyı üç kez seçer.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K11",
+      "kind": "decision",
+      "statement": "Alan savunmasında iki savunmacının arasına girmek ikisini de çeker ve başka bir oyuncuyu boş bırakır.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Alan savunmasında da herkes kendi adamından kaçar.",
+      "mechanic": "Boşluğa koşu, pas, kapanan iki rakip, dışarı pas.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K12",
+      "kind": "decision",
+      "statement": "Savunmacı rakiple korunan potanın arasında durur.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Rakibin arkasından ya da yanından takip yeter.",
+      "mechanic": "Çocuk savunmacıyı her rakip hareketinde yerleştirir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K13",
+      "kind": "decision",
+      "statement": "Sabit ayak yerde kalır; top sürme bitince yeniden sürülmez.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Durduktan sonra iki ayak da serbestçe oynar.",
+      "mechanic": "Ayak, dönüş yönü ve sonraki eylem seçilir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K14",
+      "kind": "decision",
+      "statement": "Rakibin hareketini engelleyen itme ve tutma fauldür; temas yoksa oyun sürer.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Her yaklaşma fauldür.",
+      "mechanic": "Düdük ya da devam, faul yapan, yardım edilecek oyuncu.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K15",
+      "kind": "decision",
+      "statement": "Ribaundda rakiple potanın arasında yer almak topu kazanma şansı verir.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Herkes topa bakar, rakibe bakmaz.",
+      "mechanic": "Eşleşme, düşen top, hızlı çıkış pası.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K16",
+      "kind": "decision",
+      "statement": "Arkadaşa cesaret veren ve ne yapacağını söyleyen söz takımı toparlar.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Kızmak arkadaşı daha dikkatli yapar.",
+      "mechanic": "Molada söylenecek söz seçilir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K17",
+      "kind": "decision",
+      "statement": "Isınma yavaştan hızlıya gider; soğumada tempo düşer.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Isınmadan maç temposu olur.",
+      "mechanic": "Duraklar sırayla seçilir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K18",
+      "kind": "decision",
+      "statement": "Değişiklik skor masasından istenir ve hakem işaret edince yapılır.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Yedek istediği an sahaya girer.",
+      "mechanic": "Yorulan oyuncu, masa, bekleme.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K19",
+      "kind": "decision",
+      "statement": "Üçlük çizgisinin dışından 3, içinden 2 sayı kazanılır; atış boş yerden yapılır.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
+      "misconception": "Her basket aynı sayıdır.",
+      "mechanic": "Skora göre atış yeri seçilir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
     }
   ],

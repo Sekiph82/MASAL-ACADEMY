@@ -2,11 +2,11 @@
   "id": "G06-10-02",
   "subjectId": "BED",
   "title": "Basketbol Koçu",
-  "topic": "Hücum oyunlarında güvenli pas, boş alana hareket, top sürme, perde-kat-pas, şut penceresi ve sanal taktik inceleme kararları, oyuncu hareketiyle pas hattı açma",
+  "topic": "Okul basketbol maçında hücum, savunma, kural, adil oyun ve ısınma kararları",
   "entry": "games/G06-10-02/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "The official Grade 6 BES Theme 5 page and official 2026-2027 annual-plan page are documented in games/grade-06/G06-10-02/curriculum/learning-outcomes.md. The linked annual-plan workbook is a draft and its footer references the 2025-2026 calendar; all game mappings remain candidate-only. L06-L09 are partial candidates: L06 does not establish physical safety mastery; L07-L09 are guided or same-board tactical practice, not unfamiliar-context transfer or full BES.6.5.4 mastery. No MEB assessment items are included; assessment item rights remain unverified. L09 is an original game-owned virtual reposition-and-pass task, a candidate partial alignment to G6-BES-17/BES.6.5.4, not an official MEB assessment.",
+  "curriculumNote": "Grade 6 BES Theme 5 (Hücum Oyunları) is the source; all 20 level mappings are candidates awaiting a PE teacher. Levels 13-20 are partly enrichment (defence, official rules, rebound, time-out, warm-up, substitution), see design/KAYNAK.md. On-screen decisions are not evidence of physical skill. The annual-plan workbook is a draft. No MEB assessment items are included; assessment item rights remain unverified.",
   "outcomeIds": [
     "G6-BES-14",
     "G6-BES-15",
@@ -44,16 +44,13 @@
     },
     {
       "levelId": "G06-10-02-L03",
-      "title": "Yeni savunmaya göre yol kur",
+      "title": "Gövdeni kalkan yap",
       "phase": "independent",
       "outcomeIds": [
-        "G6-BES-15",
-        "G6-BES-16",
-        "G6-BES-17"
+        "G6-BES-16"
       ],
       "errorCodes": [
         "E_TRANSFER_PRESSURE",
-        "E_TRANSFER_DISCONNECTED",
         "E_TRANSFER_REASON"
       ]
     },
@@ -78,25 +75,23 @@
     },
     {
       "levelId": "G06-10-02-L05",
-      "title": "Şut penceresini oku",
+      "title": "Turnike: yol ve pano",
       "phase": "guided",
       "phases": [
         "guided",
         "independent"
       ],
       "outcomeIds": [
-        "G6-BES-16",
-        "G6-BES-17"
+        "G6-BES-16"
       ],
       "errorCodes": [
         "E_SHOT_COVERED_WINDOW",
-        "E_SHOT_PASS_BLOCKED",
-        "E_SHOT_REASON"
+        "E_SHOT_AIM"
       ]
     },
     {
       "levelId": "G06-10-02-L06",
-      "title": "Maç öncesi saha turu",
+      "title": "Saha güvenliği kontrolü",
       "phase": "guided",
       "phases": [
         "guided",
@@ -115,7 +110,7 @@
     },
     {
       "levelId": "G06-10-02-L07",
-      "title": "Planı incele ve onar",
+      "title": "Planı film gibi izle",
       "phase": "guided",
       "phases": [
         "worked_example",
@@ -129,27 +124,25 @@
       "errorCodes": [
         "E_REVIEW_CHOSE_VALID_PLAN",
         "E_REVIEW_MISLOCATED_BLOCKER",
-        "E_REVIEW_REPAIR_INTERCEPT",
-        "E_REVIEW_REPAIR_COVERED_SPACE",
-        "E_REVIEW_REASON"
+        "E_REVIEW_REPAIR_INTERCEPT"
       ],
       "scopeNote": "Diagnose and repair an authored pass/open-space plan on the same board with changed defenders; near transfer only, not unfamiliar-context transfer or BES.6.5.4 mastery."
     },
     {
       "levelId": "G06-10-02-L08",
-      "title": "Açık kanadı bul",
+      "title": "Oyunun yönünü değiştir",
       "phase": "independent",
       "phases": [
         "independent_same_board_changed_arrangement"
       ],
       "outcomeIds": [
+        "G6-BES-15",
         "G6-BES-17"
       ],
       "mappingStatus": "candidate_partial",
       "errorCodes": [
         "E_OPEN_SPACE_PASS_BLOCKED",
-        "E_OPEN_SPACE_COVERED",
-        "E_OPEN_SPACE_REASON"
+        "E_OPEN_SPACE_COVERED"
       ],
       "scopeNote": "Independently select a safe receiver and open movement lane, apply the plan, and identify visible evidence. Same-board changed-arrangement near transfer only; not unfamiliar-context transfer or BES.6.5.4 mastery."
     },
@@ -162,6 +155,7 @@
         "movement_and_lane_evidence"
       ],
       "outcomeIds": [
+        "G6-BES-15",
         "G6-BES-17"
       ],
       "mappingStatus": "candidate_partial",
@@ -181,7 +175,8 @@
         "independent_3v2_handball_diagram_candidate"
       ],
       "outcomeIds": [
-        "G6-BES-15"
+        "G6-BES-15",
+        "G6-BES-17"
       ],
       "mappingStatus": "candidate_partial_review_required",
       "errorCodes": [
@@ -203,8 +198,8 @@
         "independent"
       ],
       "outcomeIds": [
-        "G6-BES-17",
-        "G6-BES-15"
+        "G6-BES-16",
+        "G6-BES-17"
       ],
       "errorCodes": [
         "E_FB_FREE_MISSED",
@@ -215,6 +210,120 @@
         "E_FB_COVERED_MATE"
       ],
       "scopeNote": "BES.6.5.4 (a) find the tactical problem (the extra player), b) propose a plan (three lanes), c) apply it (carry, commit, pass, finish), on a virtual board. Basketball fact source: FIBA WABC Coaches Manual Level 1, 2.3.5 Basic fast break (3v2), https://wabc.fiba.com/manual/level-1/l1-team/l1-2-offensive-tactics-and-strategies/2-3-transition/2-3-5-basic-fast-break-3v2-fast-break/ (read as a search excerpt on 2026-12-31; the page itself did not open, so a reviewer should open it). Not evidence of physical skill."
+    },
+    {
+      "levelId": "G06-10-02-L12",
+      "title": "Alan savunmasını çöz",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_ZONE_GAP",
+        "E_ZONE_PASS",
+        "E_ZONE_COLLAPSE",
+        "E_ZONE_KICK"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L13",
+      "title": "Savunmada araya gir",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-15",
+        "G6-BES-16"
+      ],
+      "errorCodes": [
+        "E_DEF_BETWEEN"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L14",
+      "title": "Sabit ayak",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-16"
+      ],
+      "errorCodes": [
+        "E_PIVOT_FOOT",
+        "E_PIVOT_DIRECTION",
+        "E_PIVOT_PASS"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L15",
+      "title": "Düdük sende",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-14",
+        "G6-BES-16"
+      ],
+      "errorCodes": [
+        "E_REF_CALL",
+        "E_REF_WHO",
+        "E_REF_HELP"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L16",
+      "title": "Ribaund ve çıkış",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-16",
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_REBOUND_MATCH",
+        "E_REBOUND_BALL"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L17",
+      "title": "Mola: kaptanın sözü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "errorCodes": [
+        "E_TALK_BLAME"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L18",
+      "title": "Isın ve soğu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "errorCodes": [
+        "E_WARM_ORDER",
+        "E_COOL_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L19",
+      "title": "Oyuncu değişikliği",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "errorCodes": [
+        "E_SUB_WHO",
+        "E_SUB_TIMING"
+      ]
+    },
+    {
+      "levelId": "G06-10-02-L20",
+      "title": "Son saniyeler",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-17"
+      ],
+      "errorCodes": [
+        "E_SCORE_COVERED",
+        "E_SCORE_POINTS"
+      ]
     }
   ],
   "errorToLevel": {
@@ -223,26 +332,21 @@
     "E_PASS_REASON": "G06-10-02-L01",
     "E_DRIBBLE_PRESSURE": "G06-10-02-L02",
     "E_DRIBBLE_DISCONNECTED": "G06-10-02-L02",
-    "E_TRANSFER_PRESSURE": "G06-10-02-L02",
-    "E_TRANSFER_DISCONNECTED": "G06-10-02-L02",
+    "E_TRANSFER_PRESSURE": "G06-10-02-L03",
     "E_TRANSFER_REASON": "G06-10-02-L03",
     "E_SCREEN_ILLEGAL": "G06-10-02-L04",
     "E_CUT_THROUGH_SCREEN": "G06-10-02-L04",
     "E_PASS_COVERED": "G06-10-02-L04",
     "E_SHOT_COVERED_WINDOW": "G06-10-02-L05",
-    "E_SHOT_PASS_BLOCKED": "G06-10-02-L05",
-    "E_SHOT_REASON": "G06-10-02-L05",
+    "E_SHOT_AIM": "G06-10-02-L05",
     "E_SAFETY_FALSE_ALARM": "G06-10-02-L06",
     "E_SAFETY_ACTION_MISMATCH": "G06-10-02-L06",
     "E_SAFETY_REASON": "G06-10-02-L06",
     "E_REVIEW_CHOSE_VALID_PLAN": "G06-10-02-L07",
     "E_REVIEW_MISLOCATED_BLOCKER": "G06-10-02-L07",
     "E_REVIEW_REPAIR_INTERCEPT": "G06-10-02-L07",
-    "E_REVIEW_REPAIR_COVERED_SPACE": "G06-10-02-L07",
-    "E_REVIEW_REASON": "G06-10-02-L07",
     "E_OPEN_SPACE_PASS_BLOCKED": "G06-10-02-L08",
     "E_OPEN_SPACE_COVERED": "G06-10-02-L08",
-    "E_OPEN_SPACE_REASON": "G06-10-02-L08",
     "E_MOVE_LANE_BLOCKED": "G06-10-02-L09",
     "E_MOVE_PASS_STILL_BLOCKED": "G06-10-02-L09",
     "E_MOVE_REASON": "G06-10-02-L09",
@@ -257,7 +361,27 @@
     "E_FB_PASS_EARLY": "G06-10-02-L11",
     "E_FB_PASS_LATE": "G06-10-02-L11",
     "E_FB_FORCED_SHOT": "G06-10-02-L11",
-    "E_FB_COVERED_MATE": "G06-10-02-L11"
+    "E_FB_COVERED_MATE": "G06-10-02-L11",
+    "E_ZONE_GAP": "G06-10-02-L12",
+    "E_ZONE_PASS": "G06-10-02-L12",
+    "E_ZONE_COLLAPSE": "G06-10-02-L12",
+    "E_ZONE_KICK": "G06-10-02-L12",
+    "E_DEF_BETWEEN": "G06-10-02-L13",
+    "E_PIVOT_FOOT": "G06-10-02-L14",
+    "E_PIVOT_DIRECTION": "G06-10-02-L14",
+    "E_PIVOT_PASS": "G06-10-02-L14",
+    "E_REF_CALL": "G06-10-02-L15",
+    "E_REF_WHO": "G06-10-02-L15",
+    "E_REF_HELP": "G06-10-02-L15",
+    "E_REBOUND_MATCH": "G06-10-02-L16",
+    "E_REBOUND_BALL": "G06-10-02-L16",
+    "E_TALK_BLAME": "G06-10-02-L17",
+    "E_WARM_ORDER": "G06-10-02-L18",
+    "E_COOL_ORDER": "G06-10-02-L18",
+    "E_SUB_WHO": "G06-10-02-L19",
+    "E_SUB_TIMING": "G06-10-02-L19",
+    "E_SCORE_COVERED": "G06-10-02-L20",
+    "E_SCORE_POINTS": "G06-10-02-L20"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

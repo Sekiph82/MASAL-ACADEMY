@@ -67,13 +67,14 @@ const layout = (options) => game().evaluate((options) => {
 await shot('00-start');
 if (!(await read()).say.includes('Deniz')) problems.push('no greeting with the name at the start');
 await tap('start');
+const first = await game().evaluate(() => window.__perf());
 let seen = '', moves = 0;
 const mistakes = new Set();
-while (moves < 200) {
+while (moves < 300) {
   const now = await read();
   if (now.s.finished) break;
   const key = `${now.level}-${now.s.si}-${now.s.t}-${now.s.picks.length}`;
-  await page.waitForTimeout(800); // targets follow the children; judge them once they have arrived
+  await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
   if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; await shot(`${now.level}-${now.s.si}`); }
   // Once in the fast break: a forced shot and a pass that comes too early, both seen on the court.
@@ -88,6 +89,9 @@ while (moves < 200) {
   moves += 1;
 }
 const end = await read();
+const last = await game().evaluate(() => window.__perf());
+console.log(`memory at start ${JSON.stringify(first)}, at end ${JSON.stringify(last)}`);
+if (last.geometries > first.geometries + 250) problems.push('geometry keeps growing');
 if (!end.s.finished) problems.push('match not finished');
 if (!end.say.includes('Deniz')) problems.push('no name at the end');
 await shot('zz-end');

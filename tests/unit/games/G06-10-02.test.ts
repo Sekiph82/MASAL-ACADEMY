@@ -32,7 +32,8 @@ describe('Basketbol Koçu', () => {
       expect(R.status(s)).toBe('won');
       expect(Object.keys(s.completed)).toHaveLength(R.LEVELS.length);
       expect(s.us).toBeGreaterThan(30);
-      expect(s.them).toBe(0);
+      expect(s.them).toBeGreaterThan(s.us - 10); // a close match
+      expect(s.them).toBeLessThan(s.us);
     }
   });
 
@@ -116,5 +117,51 @@ describe('Basketbol Koçu', () => {
     }
     expect(R.migrate({ version: 1, gameId: 'G06-10-01' })).toBeNull();
     expect(R.migrate(null)).toBeNull();
+  });
+
+  it('the rival scores by its own attacks: a mistake never adds to their score', () => {
+    for (let si = 0; si < R.STEPS.length - 1; si += 1) {
+      const s = at(si, 0);
+      const wrong = R.view(s).options.find((o: string) => !R.goodActions(s).has(o));
+      if (wrong) { tap(s, wrong); expect(s.them).toBe(0); }
+    }
+  });
+
+  it('there are twenty levels and the ending rewinds its score on a second try', () => {
+    expect(R.LEVELS).toHaveLength(20);
+    expect(new Set(R.STEPS.map((x: any) => x.levelId)).size).toBe(20);
+    const last = R.STEPS.length - 1;
+    const s = R.init(1);
+    for (const step of R.STEPS.slice(0, last)) s.completed[step.levelId] = [...(s.completed[step.levelId] ?? []), step.phase];
+    Object.assign(s, { started: true, si: last - 1, us: 20, them: 18 });
+    playStep(s); tap(s, 'next');
+    expect(s.them).toBe(s.us + 3);
+    const before = s.us;
+    tap(s, R.view(s).options.find((o: string) => !R.goodActions(s).has(o))!);
+    playStep(s); tap(s, 'next');
+    expect(s.us).toBe(before);
+    playStep(s);
+    expect([s.us, s.them]).toEqual([before + 5, before + 3]);
+  });
+
+  it('the right text button is neither always the longest nor always the shortest', () => {
+    const seen = { longest: 0, shortest: 0, all: 0 };
+    for (let si = 0; si < R.STEPS.length; si += 1) for (let v = 0; v < 4; v += 1) {
+      const s = at(si, v);
+      while (!s.over) {
+        const view = R.view(s), right = good(s);
+        if (view.buttons.length > 1) {
+          const size = (b: any) => b.label.length, mine = size(view.buttons.find((b: any) => b.id === right) ?? { label: '' });
+          if (mine) {
+            seen.all += 1;
+            if (view.buttons.every((b: any) => b.id === right || size(b) < mine)) seen.longest += 1;
+            if (view.buttons.every((b: any) => b.id === right || size(b) > mine)) seen.shortest += 1;
+          }
+        }
+        tap(s, right);
+      }
+    }
+    expect(seen.longest / seen.all).toBeLessThan(0.55);
+    expect(seen.shortest / seen.all).toBeLessThan(0.55);
   });
 });
