@@ -235,9 +235,11 @@ export function create({ canvas, reduced, fast }) {
   // ------------------------------------------------------------ avlu
   let yardG = new THREE.Group(); scene.add(yardG);
   let cur = null; // { key, job, devices: [...], person, windows: [...] }
+  // Sahneden çıkan nesnenin kendi geometrisi bırakılır (userData.keep: paylaşılan).
+  const freeGeo = (root) => root.traverse((o) => { if ((o.isMesh || o.isLineSegments) && !o.userData.keep) o.geometry.dispose(); });
   function disposeYard() {
     scene.remove(yardG); shadedAt = null;
-    yardG.traverse((o) => { if (o.isMesh && !o.userData.keep) o.geometry.dispose(); });
+    freeGeo(yardG);
     if (cur) cur.roofShade = null;
     yardG = new THREE.Group(); scene.add(yardG);
   }
@@ -300,7 +302,7 @@ export function create({ canvas, reduced, fast }) {
       yardG.add(ring); c.rings.set(s.id, ring);
       // yeri kullanılamaz yapan şey görünür
       if (s.block === 'yol') { const road = W.add(yardG, new THREE.PlaneGeometry(3.4, 1.5), W.mat('#b9925c'), p.x, 0.082, p.z + 0.2, false); road.rotation.x = -Math.PI / 2; yardG.add(W.cart(p.x + (p.x > 0 ? 0.9 : -0.9), p.z + 0.9, p.x > 0 ? 0.3 : Math.PI - 0.3), W.sign('yol', p.x + (p.x > 0 ? 1.85 : -1.85), p.z - 0.2)); }
-      if (s.block === 'onarim') { const tarp = W.add(yardG, W.rbox(1.5, 0.08, 1.2, 0.03), W.mat('#3f86d9'), p.x - 0.6, p.y + 0.08, p.z + 0.15); tarp.rotation.x = s.flat ? 0 : 35 * deg; yardG.add(W.ladder(p.x - 1.5, 0.75, 2.9)); }
+      if (s.block === 'onarim') { const tarp = W.add(yardG, W.rbox(1.5, 0.08, 1.2, 0.03), W.mat('#d9cdb0'), p.x - 0.6, p.y + 0.08, p.z + 0.15); tarp.rotation.x = s.flat ? 0 : 35 * deg; const note = W.sign('onarım', p.x - 0.6, p.z + 0.45); note.position.y = p.y - 0.5; yardG.add(W.ladder(p.x - 1.5, 0.75, 2.9), note); }
       if (s.block === 'merdiven') yardG.add(W.ladder(p.x + 0.9, 0.75, 3.0));
     }
     // işe özgü eşyalar
@@ -352,7 +354,7 @@ export function create({ canvas, reduced, fast }) {
       still3.add(W.patch(8.4, 5.0, 5));
       if (name !== 'yayla') { still3.add(W.bench(-7.8, 4.6, 0.35)); const la = W.laundry(8.6, -2.2); yardG.add(la); c.laundry = la; still3.add(W.well(-8.8, -2.4)); }
       else still3.add(W.patch(-8.4, 5.0, 9));
-      yardG.add(W.sign('Batı', -7.9, 4.3), W.sign('Doğu', 7.9, 4.3));
+      yardG.add(W.sign('Batı', -7.6, 5.0), W.sign('Doğu', 8.6, 4.2));
       const R5 = W.rng(name.length * 13 + 3);
       for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; still3.add(W.bush(side * (2.2 + R5() * 7.5), 6.6 + R5() * 0.6 + (i % 3) * 0.55, 0.22 + R5() * 0.16, 700 + i, ['#ff6f91', '#ffd24a', '#ffffff', '#ff8a45'][i % 4])); }
     }
@@ -419,10 +421,13 @@ export function create({ canvas, reduced, fast }) {
     const key = `${b.dev}@${b.spot}:${b.aku}:${b.dir}:${!!b.old}:${!!b.dust}`;
     if (spot?.block === 'onarim') b = { ...b, dev: null, aku: false }; // onarımdaki çatıya düzenek konmaz
     if (placed && placed.key === key && placed.yard === yardG) return;
-    if (placed && placed.yard === yardG) for (const o of placed.objects) yardG.remove(o);
+    if (placed && placed.yard === yardG) {
+      for (const o of placed.objects) { yardG.remove(o); freeGeo(o); if (o.isSprite) o.material.dispose(); }
+      for (const m of placed.mats) m.dispose(); // yalnız bu kurulum için kopyalananlar
+    }
     placed = null; cur.devices = []; cur.steamDev = null;
     if (!spot) return;
-    const p = spotPos(spot), objects = [];
+    const p = spotPos(spot), objects = [], mats = [];
     let entry = null;
     if (b.dev) {
       const roofed = !!spot.roof && !spot.flat;
@@ -430,10 +435,11 @@ export function create({ canvas, reduced, fast }) {
       const paints = [], copies = new Map();
       d.traverse((o) => { if (!o.isMesh) return; if (!copies.has(o.material)) { const n = o.material.clone(); copies.set(o.material, n); paints.push([n, n.color.clone()]); } o.material = copies.get(o.material); });
       for (const [k, v] of Object.entries(d.userData)) if (copies.has(v)) d.userData[k] = copies.get(v);
+      mats.push(...copies.values());
       d.position.copy(p);
       if (b.dev !== 'ocak') d.rotation.y = DIR_ROT[b.dir];
       if (b.dev === 'ocak' && roofed) d.position.y -= 0.1;
-      if (b.dust && b.dev !== 'ocak') { const skin = W.dust(b.dev === 'panel' ? 1.94 : 1.5, b.dev === 'panel' ? 1.4 : 1.42); skin.position.y = b.dev === 'panel' ? 0.065 : 0.165; d.children[0].add(skin); }
+      if (b.dust && b.dev !== 'ocak') { const skin = W.dust(b.dev === 'panel' ? 1.94 : 1.5, b.dev === 'panel' ? 1.4 : 1.42); skin.position.y = b.dev === 'panel' ? 0.065 : 0.165; d.children[0].add(skin); mats.push(skin.material); }
       yardG.add(d); objects.push(d);
       entry = { g: d, dev: b.dev, aku: b.aku, old: !!b.old, spot, dir: b.dir, paints };
       cur.devices.push(entry);
@@ -446,8 +452,10 @@ export function create({ canvas, reduced, fast }) {
       if (spot.roof) bt.position.set(spot.flat ? 1.2 : 2.1, spot.flat ? 2.62 : 0, spot.flat ? -1.0 : 0.62); else bt.position.set(p.x + (p.x > 0 ? -1.15 : 1.15), 0, p.z + 0.7);
       if (b.old) bt.traverse((o) => { if (o.isMesh && !bt.userData.leds.includes(o)) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color('#b9a26a')); } });
       yardG.add(bt); objects.push(bt); if (entry) entry.battery = bt;
+      for (const led of bt.userData.leds) mats.push(led.material);
     }
-    placed = { key, objects, yard: yardG };
+    placed = { key, objects, mats, yard: yardG };
+    clearView();
   }
 
   // ------------------------------------------------------------ güneş ve saat
@@ -548,8 +556,22 @@ export function create({ canvas, reduced, fast }) {
     const name = cur?.name;
     return { az: (name === 'meydan' || name === 'final' ? 4 : name === 'fikir' ? 11 : 0) * deg, el: (name === 'yayla' ? 27 : name === 'meydan' ? 15 : name === 'final' ? 20 : 25) * deg };
   }
-  const clearMats = new Map(); // ambarın saydam kopyaları
-  const clearMat = (m) => { if (!clearMats.has(m)) { const n = m.clone(); n.transparent = true; n.opacity = 0.3; n.depthWrite = false; clearMats.set(m, n); } return clearMats.get(m); };
+  // Örten ambar ayrıntısız, soluk bir gövde ve dış çizgileriyle görünür: "orada bir ambar var" okunur.
+  const ghostMat = new THREE.MeshBasicMaterial({ color: '#b3573a', transparent: true, opacity: 0.24, depthWrite: false });
+  const roofGhost = new THREE.MeshBasicMaterial({ color: '#6d4a35', transparent: true, opacity: 0.55, depthWrite: false });
+  const edgeMat = new THREE.LineBasicMaterial({ color: '#5a2c1c' });
+  function ghost(g, on) {
+    if (on && !g.userData.edges) {
+      const [x0, y0, z0] = g.userData.box.min, [x1, y1, z1] = g.userData.box.max, box = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(box), edgeMat);
+      const body = new THREE.Mesh(box, ghostMat);
+      for (const o of [e, body]) { o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.userData.ghost = true; g.add(o); }
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.16, 0.16, z1 - z0 + 0.16), roofGhost);
+      roof.position.set((x0 + x1) / 2, y1 - 0.08, (z0 + z1) / 2); roof.userData.ghost = true; g.add(roof);
+      g.userData.edges = e;
+    }
+    for (const o of g.children) o.visible = o.userData.ghost ? on : !on;
+  }
   // Noktadan kameraya giden doğru kutudan geçiyor mu?
   function crosses(from, box) {
     const d = camera.position.clone().sub(from).normalize();
@@ -562,19 +584,19 @@ export function create({ canvas, reduced, fast }) {
   }
   function clearView() {
     if (!cur) return;
-    for (const g of cur.sheds) {
-      const hides = cur.pads.some((p) => [-0.9, 0, 0.9].some((dx) => [0.2, 0.9].some((h) => crosses(new THREE.Vector3(p[0] + dx, h, p[2]), g.userData.box))));
-      g.traverse((o) => { if (!o.isMesh) return; o.userData.solid ||= o.material; o.material = hides ? clearMat(o.userData.solid) : o.userData.solid; o.castShadow = !hides; });
-    }
+    // Görünmesi gereken yerler: yer halkaları ve takılı düzenek (çatıdaki de), aküsü ve deposuyla birlikte.
+    const at = cur.pads.map((p) => new THREE.Vector3(p[0], 0, p[2]));
+    for (const d of cur.devices) if (d.pos) at.push(d.pos);
+    const points = at.flatMap((p) => [-1.2, -0.6, 0, 0.6, 1.2].flatMap((dx) => [0.2, 0.9, 1.6].map((h) => new THREE.Vector3(p.x + dx, p.y + h, p.z))));
+    for (const g of cur.sheds) ghost(g, points.some((q) => crosses(q, g.userData.box)));
     for (const m of cur.crowns) {
       const b = m.userData.ball;
-      const hides = cur.pads.some((p) => [-0.9, 0, 0.9].some((dx) => [0.2, 0.9].some((h) => {
-        const o = [p[0] + dx - b.c[0], h - b.c[1], p[2] - b.c[2]];
-        const d = camera.position.clone().sub(new THREE.Vector3(p[0] + dx, h, p[2])).normalize();
+      W.seeThrough(m, points.some((q) => {
+        const o = [q.x - b.c[0], q.y - b.c[1], q.z - b.c[2]];
+        const d = camera.position.clone().sub(q).normalize();
         const along = o[0] * d.x + o[1] * d.y + o[2] * d.z, disc = along * along - (o[0] ** 2 + o[1] ** 2 + o[2] ** 2 - b.r ** 2);
         return disc > 0 && -along + Math.sqrt(disc) > 0;
-      })));
-      W.seeThrough(m, hides);
+      }));
     }
   }
   function frameCamera() {

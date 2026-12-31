@@ -463,6 +463,31 @@ describe(`${ID} 3. bölüm: gün planı`, () => {
       expect(R.simulateDay(d, naive).ok, `${id}/${v} sıra`).toBe(false);
     }
   });
+  it('her günün dört düzeni var; yanlışta sırayla hepsi gelir, "hepsi sabah" seyrek tutar', () => {
+    let all = 0, hit = 0;
+    for (const list of Object.values(R.DAYS) as any[][]) {
+      expect(list).toHaveLength(4);
+      expect(new Set(list.map((d) => JSON.stringify(d))).size).toBe(4);
+      for (const d of list) { all++; hit += R.simulateDay(d, Object.fromEntries(d.cards.map((c: string) => [c, 'sabah']))).ok ? 1 : 0; }
+    }
+    expect(hit / all).toBeLessThan(0.2);
+    const s = fresh(5);
+    until(s, (x) => x.lv === 2 && x.step === 'plan');
+    const seen: number[] = [];
+    for (let n = 0; n < 4; n++) {
+      seen.push(s.queue[s.ti].v);
+      for (const c of R.job(s).day.cards) play(s, `card-${c}`, 'slot-aksam');
+      play(s, 'run', 'fix'); // yanlış plan, sonra yeni gün (ya da aynı gün)
+      if (s.step === 'plan') { play(s, ...R.job(s).day.cards.flatMap((c: string) => [`card-${c}`, `slot-${R.dayPlans(R.job(s).day).list[0][c]}`]), 'run', 'next'); }
+      until(s, (x) => x.step === 'plan' && R.entry(x).id === 'G1');
+    }
+    expect(new Set(seen).size).toBe(4);
+  });
+  it('geç kalan iş adıyla söylenir', () => {
+    const d = { w: 'aaa', cards: ['sarj', 'firin'], b0: 6, lamp: 4, cap: 6 };
+    expect(R.simulateDay(d, { sarj: 'sabah', firin: 'ikindi' })).toMatchObject({ err: 'E_GEC', at: 'ikindi', cards: ['firin'], by: 1 });
+    expect(R.simulateDay(d, { sarj: 'sabah', firin: 'aksam' })).toMatchObject({ err: 'E_GEC', at: 'aksam', cards: ['firin'] });
+  });
   it('akü hesabı: dolunca boşa gider, yetmeyince o saat aksar, gereksiz erteleme yanlıştır', () => {
     const d = { w: 'aaa', cards: ['sarj'], b0: 6, lamp: 4, cap: 6 };
     expect(R.flow(d, { sarj: 'sabah' }).blocks[0]).toMatchObject({ bat: 6, spill: 2 });

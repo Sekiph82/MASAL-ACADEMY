@@ -231,9 +231,10 @@ function extraResult(S, q) {
     fixText = res.waste ? 'ui.fix.extra' : 'ui.fix';
   } else {
     const b = res.blocks, waited = Object.values(S.plan).includes('yarin'), spill = b.reduce((a, x) => a + x.spill, 0);
-    say = t(res.ok ? 'G.say.ok' : res.err === 'E_ERTELE' ? 'G.say.wait' : 'G.say.no');
+    const emptied = b.some((x) => x.short);
+    say = t(res.ok ? 'G.say.ok' : res.err === 'E_ERTELE' ? 'G.say.wait' : res.err === 'E_GEC' ? 'G.say.late' : res.err === 'E_BEKLEMEZ' ? 'G.say.left' : emptied ? 'G.say.no' : 'G.say.lamp');
     meterText = t('res.plan.bat', { a: b[0].bat, b: b[1].bat, c: b[2].bat, d: b[3].bat }) + (spill ? ` ${t('res.plan.spill', { v: spill })}` : '');
-    because = res.ok ? t(waited ? 'res.day.okw' : 'res.day.ok') : t(`err.${res.err}`, { slot: t(`slot.${res.at}`) });
+    because = res.ok ? t(waited ? 'res.day.okw' : 'res.day.ok') : t(`err.${res.err}`, { slot: t(`slot.${res.at}`), card: (res.cards || []).map((c) => t(`card.${c}`)).join(', '), by: res.by === undefined ? '' : t(`slot.${R.SLOTS[res.by]}`) });
     fixText = 'ui.fix';
   }
   return h('div', { class: `result ${mark}` },
@@ -478,7 +479,7 @@ const keep = !bridge.embedded && !params.has('seed');
 const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
 const load = (snap) => { if (R.validSave(snap)) K.api.restore(R.upgrade(snap)); };
 bridge.on('init', (p) => {
-  muted = !!p.muted; childName = String(p.profile?.nickname || '').trim(); syncMute(); load(p.savedSnapshot);
+  muted = !!p.muted; childName = String(p.profile?.nickname || '').trim(); muted ||= !!read(PREF)?.muted; syncMute(); load(p.savedSnapshot);
   const to = p.startLevelId && R.goLevel(K.api.snapshot(), p.startLevelId);
   if (to) { K.api.restore(to); relay(to.events); }
   render();

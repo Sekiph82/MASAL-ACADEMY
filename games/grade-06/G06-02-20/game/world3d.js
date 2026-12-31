@@ -63,7 +63,7 @@ function clump(list, colors, rand, rough = 0.12, detail = 1) {
   return mergeGeometries(parts);
 }
 // Kameranın gördüğü yeri örten taç yarı saydam çizilir: düzenek ve halka arkasından seçilir.
-const seeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, transparent: true, opacity: 0.45, depthWrite: false });
+const seeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, transparent: true, opacity: 0.22, depthWrite: false });
 const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
 const LEAF = ['#4f9d3a', '#5cae3f', '#6cbd45', '#478f38'];
 

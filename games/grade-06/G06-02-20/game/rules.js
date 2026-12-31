@@ -342,16 +342,16 @@
   const CARDS = { pompa: { c: 4 }, camasir: { c: 5 }, sarj: { c: 2 }, dikis: { c: 3 }, sut: { c: 3, by: 0 }, firin: { c: 6, by: 1 } };
   const day_ = (w, cards, o = {}) => ({ w, cards, b0: 2, lamp: 4, cap: 6, ...o });
   const DAYS = {
-    G1: [day_('aaa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('aaa', ['camasir', 'sarj', 'sut'], { b0: 6 })],
-    G2: [day_('aka', ['pompa', 'sarj', 'sut'], { b0: 5 }), day_('aka', ['sarj', 'dikis', 'firin'], { b0: 6 })],
-    G3: [day_('kaa', ['sarj', 'dikis', 'firin'], { b0: 6 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 6 })],
-    G4: [day_('aak', ['sarj', 'dikis', 'sut'], { b0: 4 }), day_('aak', ['pompa', 'sarj', 'sut'], { b0: 5 })],
-    G5: [day_('pap', ['sarj', 'dikis', 'sut'], { b0: 6 }), day_('pap', ['pompa', 'sarj', 'sut'], { b0: 5 })],
-    G6: [day_('kkk', ['pompa', 'sarj', 'dikis'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'dikis'], { b0: 6 })],
-    G7: [day_('kkk', ['pompa', 'sarj', 'sut'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'sut'], { b0: 6 })],
-    G8: [day_('apa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('apa', ['camasir', 'sarj', 'firin'], { b0: 5 })],
-    G9: [day_('aap', ['pompa', 'camasir', 'sarj'], { b0: 5, lamp: 6 }), day_('aap', ['camasir', 'sarj', 'dikis'], { b0: 4, lamp: 6 })],
-    G10: [day_('aka', ['sarj', 'dikis', 'sut'], { b0: 4, cap: 4 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 4, cap: 4 })],
+    G1: [day_('aaa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('aaa', ['camasir', 'sarj', 'sut'], { b0: 6 }), day_('aaa', ['sarj','dikis','sut'], { b0: 2 }), day_('aaa', ['sarj','dikis','firin'], { b0: 4 })],
+    G2: [day_('aka', ['pompa', 'sarj', 'sut'], { b0: 5 }), day_('aka', ['sarj', 'dikis', 'firin'], { b0: 6 }), day_('aka', ['sarj','sut','firin'], { b0: 5, lamp: 3 }), day_('aka', ['pompa','dikis','sut'], { b0: 5 })],
+    G3: [day_('kaa', ['sarj', 'dikis', 'firin'], { b0: 6 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 6 }), day_('kaa', ['sarj','dikis','sut'], { b0: 5 }), day_('kaa', ['pompa','sarj','firin'], { b0: 6, lamp: 3 })],
+    G4: [day_('aak', ['sarj', 'dikis', 'sut'], { b0: 4 }), day_('aak', ['pompa', 'sarj', 'sut'], { b0: 5 }), day_('aak', ['sarj','sut','firin'], { b0: 5, lamp: 3 }), day_('aak', ['pompa','dikis','sut'], { b0: 5 })],
+    G5: [day_('pap', ['sarj', 'dikis', 'sut'], { b0: 6 }), day_('pap', ['pompa', 'sarj', 'sut'], { b0: 5 }), day_('pap', ['sarj','sut','firin'], { b0: 6, lamp: 3 }), day_('pap', ['pompa','dikis','sut'], { b0: 6 })],
+    G6: [day_('kkk', ['pompa', 'sarj', 'dikis'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'dikis'], { b0: 6 }), day_('kkk', ['sarj','dikis','sut'], { b0: 6 }), day_('kkk', ['pompa','camasir','sarj'], { b0: 6, lamp: 3 })],
+    G7: [day_('kkk', ['pompa', 'sarj', 'sut'], { b0: 6 }), day_('kkk', ['camasir', 'sarj', 'sut'], { b0: 6 }), day_('kkk', ['sarj','dikis','sut'], { b0: 6 }), day_('kkk', ['pompa','dikis','sut'], { b0: 6, lamp: 3 })],
+    G8: [day_('apa', ['pompa', 'sarj', 'firin'], { b0: 4 }), day_('apa', ['camasir', 'sarj', 'firin'], { b0: 5 }), day_('apa', ['sarj','dikis','firin'], { b0: 2 }), day_('apa', ['pompa','camasir','firin'], { b0: 6 })],
+    G9: [day_('aap', ['pompa', 'camasir', 'sarj'], { b0: 5, lamp: 6 }), day_('aap', ['camasir', 'sarj', 'dikis'], { b0: 4, lamp: 6 }), day_('aap', ['sarj','dikis','firin'], { b0: 4, lamp: 6 }), day_('aap', ['sarj','dikis','sut'], { b0: 2, lamp: 6 })],
+    G10: [day_('aka', ['sarj', 'dikis', 'sut'], { b0: 4, cap: 4 }), day_('kaa', ['pompa', 'sarj', 'sut'], { b0: 4, cap: 4 }), day_('aka', ['pompa','dikis','sut'], { b0: 4, lamp: 3, cap: 4 }), day_('aka', ['camasir','sarj','sut'], { b0: 4, lamp: 3, cap: 4 })],
   };
   const WHO_DAY = { G1: 'selin', G2: 'fatma', G3: 'kemal', G4: 'elif', G5: 'selin', G6: 'fatma', G7: 'elif', G8: 'kemal', G9: 'hasan', G10: 'cem' };
   const dj = (id, phase) => ({ id, lv: 2, kind: 'day', phase, who: WHO_DAY[id], yard: 'elif' });
@@ -364,24 +364,26 @@
   function flow(d, plan) {
     let b = d.b0;
     const blocks = [];
-    let err = null, at = null;
-    const fail = (code, slot) => { if (!err) { err = code; at = slot; } };
+    let err = null, at = null, cards = [], by;
+    const fail = (code, slot, who = []) => { if (!err) { err = code; at = slot; cards = who; by = who.length ? CARDS[who[0]].by : undefined; } };
+    const tooLate = (list, i) => list.filter((c) => CARDS[c].by !== undefined && i > CARDS[c].by);
     for (let i = 0; i < 3; i++) {
       const slot = SLOTS[i], mine = d.cards.filter((c) => plan[c] === slot), use = mine.reduce((a, c) => a + CARDS[c].c, 0);
       const made = SUN[d.w[i]], bal = b + made - use;
-      if (mine.some((c) => CARDS[c].by !== undefined && i > CARDS[c].by)) fail('E_GEC', slot);
+      if (tooLate(mine, i).length) fail('E_GEC', slot, tooLate(mine, i).slice(0, 1));
       if (bal < 0) fail('E_BULUT', slot);
       const spill = Math.max(0, bal - d.cap);
       b = Math.max(0, Math.min(d.cap, bal));
       blocks.push({ slot, made, use, bat: b, spill, short: Math.max(0, -bal) });
     }
     const late = d.cards.filter((c) => plan[c] === 'aksam'), use = late.reduce((a, c) => a + CARDS[c].c, 0);
-    if (late.some((c) => CARDS[c].by !== undefined)) fail('E_GEC', 'aksam');
+    if (tooLate(late, 3).length) fail('E_GEC', 'aksam', tooLate(late, 3).slice(0, 1));
     const left = b - use;
-    if (left < 0) fail('E_AKSAM', 'aksam'); else if (left < d.lamp) fail(late.length ? 'E_AKSAM' : 'E_LAMBA', 'aksam');
+    if (left < 0) fail('E_AKSAM', 'aksam', late); else if (left < d.lamp) fail(late.length ? 'E_AKSAM' : 'E_LAMBA', 'aksam', late);
     blocks.push({ slot: 'aksam', made: 0, use, bat: Math.max(0, left), spill: 0, short: Math.max(0, -left) });
-    if (d.cards.some((c) => plan[c] === 'yarin' && CARDS[c].by !== undefined)) fail('E_BEKLEMEZ', 'yarin');
-    return { blocks, err, at, lamp: err === 'E_LAMBA' || err === 'E_AKSAM' ? Math.max(0, Math.min(d.lamp, left)) : err ? 0 : d.lamp };
+    const stale = d.cards.filter((c) => plan[c] === 'yarin' && CARDS[c].by !== undefined);
+    if (stale.length) fail('E_BEKLEMEZ', 'yarin', stale.slice(0, 1));
+    return { blocks, err, at, cards, by, lamp: err === 'E_LAMBA' || err === 'E_AKSAM' ? Math.max(0, Math.min(d.lamp, left)) : err ? 0 : d.lamp };
   }
   function allPlans(d) {
     const out = [];
@@ -549,7 +551,9 @@
   function variant(s, spec, count) {
     const prev = s.last_v[spec];
     let v = mixSeed(s.seed, s.dealt++ * 11 + Number(spec.slice(1))) % count;
-    if (count > 1 && v === prev) v = (v + 1) % count;
+    // Günlerde sırayla dön: bütün sayı düzenleri görülmeden aynı bulmaca gelmez.
+    if (DAYS[spec] && prev !== undefined) v = (prev + 1) % count;
+    else if (count > 1 && v === prev) v = (v + 1) % count;
     s.last_v[spec] = v;
     return v;
   }

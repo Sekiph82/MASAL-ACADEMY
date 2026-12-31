@@ -37,7 +37,7 @@ yerler de vardır.
 | Saklama ve düzenek | O8 akü yok, O9 eski akü, O10 yanlış düzenek (derslik) | P3 |
 | İki arıza | O11 toz + gölge, O12 yön + akü yok | P4 |
 
-**L03 Bulutlu günler** — eylem: iş kartını saat parçasına koy, akü dolup boşalsın. Her günün iki sayı düzeni vardır.
+**L03 Bulutlu günler** — eylem: iş kartını saat parçasına koy, akü dolup boşalsın. Her günün dört sayı düzeni vardır; yanlışta sırayla gelir.
 
 | Koşu | Günler | Koşu sonu |
 |---|---|---|
