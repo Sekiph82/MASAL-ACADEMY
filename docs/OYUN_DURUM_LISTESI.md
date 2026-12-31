@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 21 |
-| 🟠 Yapılıyor | 4 |
+| 🟢 Oynanıyor, geliştiriliyor | 22 |
+| 🟠 Yapılıyor | 3 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 50 |
 | ⚪ Başlanmadı | 62 |
@@ -84,7 +84,7 @@
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Codex başladı (Hivebound uyarlaması), 31 Aralık’ta Claude’a geçti (gorev-planlayicisi dalı). Yayında değil; ilk görevde kilitleniyordu, düzeltiliyor. |
+| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Yayında değil. 20 bölüm oynanıyor ama inceleme 54/100; görevlerin yaklaşık 10’u farklı. Çocuğun planı oyunun kendisi olacak biçimde yenileniyor. |
 | Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -92,7 +92,7 @@
 | Sözcük Şehri | İsim çekim ekleri | 💡 Fikri seçildi | Örnek oyun seçildi: yılan oyunu. Tasarımı ve yapımı başlamadı. |
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
-| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | 31 Aralık’ta başladı; tasarımı ve ilk bölümü yapılıyor. Cut the Rope’tan yalnız kural fikri alınır. |
+| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | İlk bölümün görünüşü kabul edildi (4 farklı görev, 5 tekrar); 20 farklı göreve ilerliyor. Cut the Rope’tan yalnız kural fikri alındı. |
 | Baş Editör | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (my-daily-adventure dalı); yayında. Kodu incelendi, düzeltiliyor; puanı yok. |
+| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde tıkanan bölümler ve açılmayan kayıtlar düzeldi; ilk 20 bölüm yaşayan bir okul olarak yeniden kuruluyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -199,15 +199,15 @@
 | Enstrüman Adası | Türk müziği çalgıları ve çalgı toplulukları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ses Laboratuvarı | Ses kullanımı, nefes ve doğru söyleme | 💡 Fikri seçildi | Örnek oyun seçildi: Canvas Bird. Tasarımı ve yapımı başlamadı. |
 | Melodi Fabrikası | Nota değerlerinden melodiler oluşturma | 💡 Fikri seçildi | Örnek oyun seçildi: Musical Memory. Tasarımı ve yapımı başlamadı. |
-| Dünya Müziği | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟠 Yapılıyor | 31 Aralık’ta başladı; ilk bölüm yapılıyor. Kaynak: Chrome Music Lab. Halk, sanat, tasavvuf, mehter; ayrıca caz, rock, pop. |
+| [Dünya Müziği](https://era-academy.eraacademy.workers.dev/games/G06-09-07/game/) | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede 17 farklı görev sayıldı, 77/100. Kalan 3 görev yapılıyor. Sesler bilgisayarda üretildi; müzik öğretmeni dinlemedi. Eski anonim ezgi yok. |
 | Müzik Stüdyosu | Repertuvar, belirli günlerin şarkıları, söyleme ve eşlik | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
 ## Beden Eğitimi (8)
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 31 Aralık’ta başladı; ilk bölüm yapılıyor. Kaynak: Arbitro XI. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Codex yaptı, 31 Aralık’ta Claude’a geçti (basketbol-kocu dalı); yayında. Kodu incelendi; hatalar ve 11. bölüm yapılıyor; puanı yok. |
+| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 20 bölüm oynanıyor. İlk inceleme 56/100; ilk yardım kaynakları ve kurallar düzeltildi, yeniden incelemede. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Hatalar düzeldi, 11. bölüm gerçek salonda oynanıyor; öbür bölümler aynı salona taşınıyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
