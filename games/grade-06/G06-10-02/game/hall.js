@@ -244,7 +244,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return false;
     const size = renderer.getSize(new THREE.Vector2());
-    if (size.x !== w || size.y !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frameCamera(); first = true; }
+    if (size.x !== w || size.y !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, h < 620 ? h * 0.11 : 0, w, h); /* short screen: keep the court above the coach */ camera.updateProjectionMatrix(); frameCamera(); first = true; }
     return true;
   }
   function loop(now) {

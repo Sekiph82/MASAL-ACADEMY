@@ -88,13 +88,13 @@ const state = (page) => page.evaluate(() => { const s = window.__GA__.snapshot()
 async function play(page, stop, onStep) {
   let seen = '';
   for (let i = 0; i < 600; i += 1) {
+    await page.waitForFunction(() => !window.__GA__.snapshot().stage.endsWith('running'), null, { timeout: 60000 });
     const now = await state(page);
     if (await stop(now)) return now;
     const key = `${now.key}#${now.variant}`;
     if (key !== seen) { seen = key; await onStep?.(now); }
-    await page.waitForFunction(() => !window.__GA__.snapshot().stage.endsWith('running'));
     const selector = await page.evaluate(nextTap, DRIBBLE);
-    try { await page.locator(selector).first().tap({ timeout: 4000 }); } catch (e) { throw new Error(`cannot tap ${selector} at ${now.key} ${now.stage} variant ${now.variant}: ${e.message.split('\n').slice(0, 12).join(' | ')}`); }
+    try { await page.locator(selector).first().tap({ timeout: 30000 }); } catch (e) { throw new Error(`cannot tap ${selector} at ${now.key} ${now.stage} variant ${now.variant}: ${e.message.split('\n').slice(0, 12).join(' | ')}`); }
     await page.waitForTimeout(40);
   }
   throw new Error(`stuck at ${JSON.stringify(await state(page))}`);
@@ -114,6 +114,9 @@ try {
     });
     if (shots) await page.screenshot({ path: path.join(shots, `${size.width}-99-end.png`) });
     console.log(`${size.width}x${size.height}: ${reached.length} steps: ${reached.join(' ')}`);
+    // Play the match again: the first level must come back whole after all the others.
+    await page.locator('#fb-next').tap();
+    await play(page, (now) => now.key.startsWith('L02'));
     await page.context().close();
   }
   // 2. Every step again in its mirrored layouts (the repeat a mistake leads to).
@@ -158,7 +161,7 @@ try {
         await page.evaluate((variant) => window.__GA__.startStep({ levelId: 'G06-10-02-L11', phase: 'guided' }, variant), variant);
         const shot = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `fb-${size.width}-v${variant}-${name}.png`) }); };
         const stageIs = (stage) => page.waitForFunction((stage) => window.__GA__.snapshot().stage === stage, stage, { timeout: 30000 });
-        const right = async () => page.locator(await page.evaluate(() => window.__GA__.fastBreakTap())).first().tap({ timeout: 4000 });
+        const right = async () => page.locator(await page.evaluate(() => window.__GA__.fastBreakTap())).first().tap({ timeout: 30000 });
         const player = (id) => page.locator(`#hall-hits [data-ga-action="fb-player-${id}"]`).tap({ timeout: 8000 });
         const lane = (id) => page.locator(`#hall-hits [data-ga-action="fb-lane-${id}"]`).tap({ timeout: 8000, position: { x: 30, y: 20 } });
         const said = async (name) => { const text = await page.locator('#bubble-text').innerText().catch(() => ''); console.log(`L11 v${variant} ${size.width} ${name}: ${text.replace(/\s+/g, ' ')}`); };

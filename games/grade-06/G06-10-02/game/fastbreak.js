@@ -119,10 +119,25 @@ export function createFastBreak(ctx) {
   });
   const box = (el, x, y, w, h) => { el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h / 2)}px)`; el.style.width = `${Math.round(w)}px`; el.style.height = `${Math.round(h)}px`; };
 
+  // Two children standing close in the picture must not share a touch area: cut both at the line between them.
+  function separate(areas) {
+    for (let i = 0; i < areas.length; i += 1) for (let j = i + 1; j < areas.length; j += 1) {
+      const a = areas[i], b = areas[j];
+      if (Math.abs(a.x - b.x) * 2 >= a.w + b.w || Math.abs(a.y - b.y) * 2 >= a.h + b.h) continue;
+      const side = Math.abs(a.x - b.x) / (a.w + b.w) > Math.abs(a.y - b.y) / (a.h + b.h) ? ['x', 'w'] : ['y', 'h'];
+      const [low, high] = a[side[0]] < b[side[0]] ? [a, b] : [b, a];
+      const [p, size] = side;
+      const middle = (low[p] + high[p]) / 2, start = low[p] - low[size] / 2, end = high[p] + high[size] / 2;
+      low[size] = middle - start; low[p] = (start + middle) / 2;
+      high[size] = end - middle; high[p] = (middle + end) / 2;
+    }
+  }
+
   function follow() {
     if (!ctx.active()) return;
     const stage = ctx.stage();
     const live = new Set(api.actions().filter((id) => id.startsWith('fb-player-') || id.startsWith('fb-lane-')));
+    const areas = [];
     for (const id of Object.keys(NUMBERS)) {
       const p = hall.position(id);
       if (!p) continue;
@@ -134,9 +149,11 @@ export function createFastBreak(ctx) {
       const action = `fb-player-${id}`;
       if (live.has(action)) {
         const height = Math.max(96, feet.y - head.y + 20);
-        box(targetFor(action, `${number(id)} numara`, 'hall-player'), feet.x, (head.y + feet.y) / 2, Math.max(68, height * 0.6), height);
+        areas.push({ el: targetFor(action, `${number(id)} numara`, 'hall-player'), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(68, height * 0.6), h: height });
       }
     }
+    separate(areas);
+    for (const a of areas) box(a.el, a.x, a.y, a.w, a.h);
     for (const lane of R.FB_LANES) {
       const action = `fb-lane-${lane.id}`;
       if (!live.has(action)) continue;

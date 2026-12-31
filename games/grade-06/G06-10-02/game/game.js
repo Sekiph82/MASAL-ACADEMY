@@ -142,6 +142,8 @@ let variant = 0; // which mirrored layout of the step is on the court
 
 // The loose ball sits by the holder's hand, also when the court is mirrored.
 const ballAt = (p) => { const flip = flipOf(variant); return { x: p.x + 21 * flip.x, y: p.y - 26 * flip.y }; };
+const L01_ZONES = layout.zones.map((zone) => Object.freeze({ ...zone }));
+
 function applyVariant() {
   for (const group of safetyReasons.querySelectorAll('.safety-reason-group')) [...group.querySelectorAll('button')].forEach((button, i) => { button.style.order = String((i + variant) % 3); });
   const flip = flipOf(variant);
@@ -2156,6 +2158,7 @@ function restoreGameSnapshot(snapshot) {
   layout.defenders = (isMovementLevel() ? MOVEMENT_DEFENDERS : isOpenSpaceLevel() ? OPEN_SPACE_DEFENDERS : activeLevelId === TRANSFER_LEVEL_ID ? DRIBBLE_TRANSFER_DEFENDERS : activeLevelId === SCREEN_LEVEL_ID ? (currentPhase === 'independent' ? SCREEN_TRANSFER_DEFENDERS : SCREEN_DEFENDERS) : activeLevelId === SHOT_LEVEL_ID ? (currentPhase === 'independent' ? SHOT_TRANSFER_DEFENDERS : SHOT_DEFENDERS) : activeLevelId === REVIEW_LEVEL_ID ? (currentPhase === 'independent' ? REVIEW_TRANSFER_DEFENDERS : initialDefenders) : initialDefenders).map((defender) => ({ ...defender }));
   if (isOpenSpaceLevel()) layout.zones = OPEN_SPACE_ZONES.map((zone) => ({ ...zone }));
   else if (isMovementLevel()) layout.zones = [];
+  else if (activeLevelId === LEVEL_ID) layout.zones = L01_ZONES.map((zone) => ({ ...zone }));
   activeScreenSpots = activeLevelId === SCREEN_LEVEL_ID && currentPhase === 'independent' ? SCREEN_TRANSFER_SPOTS : SCREEN_SPOTS;
   $('example').hidden = isHelpLevel() || activeLevelId === TRANSFER_LEVEL_ID || activeLevelId === REVIEW_LEVEL_ID || isOpenSpaceLevel() || isMovementLevel() || (activeLevelId === SCREEN_LEVEL_ID || activeLevelId === SHOT_LEVEL_ID || activeLevelId === SAFETY_LEVEL_ID) && currentPhase === 'independent';
   completedLevelIds = readCompleted(snapshot.completedLevelIds);
@@ -2454,6 +2457,7 @@ brandLogo.addEventListener('error', revealOpening, { once: true });
 if (brandLogo.complete) revealOpening();
 
 function startTraining(options = {}) {
+  layout.zones = L01_ZONES.map((zone) => ({ ...zone })); // later levels empty or replace the zones
   activeLevelId = LEVEL_ID;
   currentPhase = PHASE;
   opening.hidden = true;
