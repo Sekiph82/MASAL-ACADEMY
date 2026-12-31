@@ -197,8 +197,8 @@ function settle(s, q) {
     const thing = things[id], to = things[q.map[id]], n = count[q.map[id]] = (count[q.map[id]] || 0) + 1;
     // A sentence put on a tall board is pinned above its sign, small, so neither hides the other.
     if (!thing.kid && !to.kid && !to.painted && to.top > 1.3) {
-      thing.x = to.x + (n === 1 ? -0.27 : 0.27); thing.z = to.z + 0.03; thing.lift = 1.36;
-      thing.root.scale.setScalar(0.55); thing.root.position.set(thing.x, thing.lift, thing.z);
+      thing.x = to.x + (n === 1 ? -0.36 : 0.36); thing.z = to.z + 0.03; thing.lift = 1.36;
+      thing.root.scale.setScalar(0.72); thing.root.position.set(thing.x, thing.lift, thing.z);
       continue;
     }
     // Friends stand behind a table: the table stays free.
