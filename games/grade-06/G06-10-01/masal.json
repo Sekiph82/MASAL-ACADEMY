@@ -59,6 +59,86 @@
         "E_DOGRUDAN_BUZ",
         "E_YALNIZ"
       ]
+    },
+    {
+      "levelId": "G06-10-01-L04",
+      "title": "Yağmurdan sonra",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-BES-14",
+        "G6-BES-3"
+      ],
+      "errorCodes": [
+        "E_HAVA",
+        "E_ISINMA",
+        "E_EKIPMAN",
+        "E_SIRA",
+        "E_KIRLI",
+        "E_YALNIZ"
+      ]
+    },
+    {
+      "levelId": "G06-10-01-L05",
+      "title": "Hentbol salonu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-14",
+        "G6-BES-3"
+      ],
+      "errorCodes": [
+        "E_ONLEM_TURU",
+        "E_GORUS",
+        "E_ERKEN",
+        "E_GEC",
+        "E_GORMEDI",
+        "E_FAUL_YOK",
+        "E_FAUL_KACTI",
+        "E_SIRA",
+        "E_HAREKET",
+        "E_SICAK",
+        "E_YALNIZ"
+      ]
+    },
+    {
+      "levelId": "G06-10-01-L06",
+      "title": "Frizbi sahası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-BES-14",
+        "G6-BES-3"
+      ],
+      "errorCodes": [
+        "E_SINIR",
+        "E_ERKEN",
+        "E_GEC",
+        "E_GORMEDI",
+        "E_FAUL_YOK",
+        "E_SIRA",
+        "E_HAREKET",
+        "E_YALNIZ",
+        "E_MOLA"
+      ]
+    },
+    {
+      "levelId": "G06-10-01-L07",
+      "title": "Turnuva finali",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-BES-14",
+        "G6-BES-3"
+      ],
+      "errorCodes": [
+        "E_ERKEN",
+        "E_GEC",
+        "E_GORMEDI",
+        "E_FAUL_YOK",
+        "E_YALNIZ",
+        "E_SINIR_KISI",
+        "E_SIRA",
+        "E_HAREKET",
+        "E_EKIPMAN",
+        "E_RISK_KALDI"
+      ]
     }
   ],
   "errorToLevel": {
@@ -77,7 +157,14 @@
     "E_HAREKET": "G06-10-01-L03",
     "E_SICAK": "G06-10-01-L03",
     "E_DOGRUDAN_BUZ": "G06-10-01-L03",
-    "E_YALNIZ": "G06-10-01-L03"
+    "E_YALNIZ": "G06-10-01-L03",
+    "E_HAVA": "G06-10-01-L04",
+    "E_ISINMA": "G06-10-01-L04",
+    "E_EKIPMAN": "G06-10-01-L04",
+    "E_KIRLI": "G06-10-01-L04",
+    "E_SINIR": "G06-10-01-L06",
+    "E_MOLA": "G06-10-01-L06",
+    "E_SINIR_KISI": "G06-10-01-L07"
   },
   "upstream": {
     "commit": "6f511d4",
@@ -93,5 +180,8 @@
     "MIT",
     "OFL-1.1",
     "generated"
+  ],
+  "rulesDeps": [
+    "tasks.js"
   ]
 }

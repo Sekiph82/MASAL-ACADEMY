@@ -34,12 +34,23 @@ function load(snapshot) { if (!valid(snapshot)) return false; K.api.restore(snap
 
 // Sakatlanan ve senaryo adları metne buradan girer.
 const who = (S) => ({ name: S.ti === 3 ? t(`kid.${S.sc.hurt}`) : S.ti === 1 ? t(`kid.${S.sc.runner}`) : '', leg: S.sc.leg || '', thing: S.ti === 1 ? t(`thing.${S.sc.object}`) : '' });
-const fb = (S) => t((S.msg || { key: 'intro.ready' }).key, who(S));
+const vars = (S) => {
+  const v = S.sc.vars || {};
+  return { ...who(S), ...(v.name ? { name: t(`kid.${v.name}`) } : {}), ...(v.other ? { other: t(`kid.${v.other}`) } : {}) };
+};
+const fb = (S) => t((S.msg || { key: 'intro.ready' }).key, vars(S));
+const stepOf = (S) => (S.step === 'gen' ? S.sc.steps[S.si] : null);
+const clipOn = (S) => S.step === 'clip' || stepOf(S)?.type === 'clip';
 function tone(S) {
   const k = S.msg?.key || '';
-  return /^(no|err)\./.test(k) ? 'bad' : /^ok\./.test(k) ? 'good' : '';
+  return /^(no|err|early)\./.test(k) || S.msg?.code ? 'bad' : /^ok\.|\.(marked|picked|caught)$/.test(k) ? 'good' : '';
 }
 const label = (id) => {
+  if (id.startsWith('pick-')) {
+    const th = K.S.sc.things.find((o) => o.id === id.slice(5));
+    return `${K.S.marks.includes(th.id) ? '✓ ' : ''}${t(th.label)}`;
+  }
+  if (id.startsWith('opt-')) return t(`opt.${id.slice(4).split('.').pop()}`);
   if (id.startsWith('go-')) return t(`item.${id.slice(3)}`);
   if (id.startsWith('view-')) return t(`view.${id.slice(5)}`);
   if (id.startsWith('do-')) return t(`verb.${id.slice(3)}`);
@@ -78,8 +89,8 @@ function render() {
   world.setState(S);
   world.frame(0, performance.now() / 1000, slow ? 1.1 : 0.5);
   const ids = K.api.legalActions().filter((a) => !a.idle).map((a) => a.id);
-  $('level').textContent = `${t(`ui.level.${task}`)} · ${t('ui.task', { n: S.ti + 1 })}`;
-  $('goal').textContent = t(`goal.${S.done ? 'done' : S.step === 'intro' ? 'intro' : task}`, who(S));
+  $('level').textContent = `${t(`ui.level.${task}`)} · ${t('ui.task', { n: S.ti + 1, max: R.TASKS.length })}`;
+  $('goal').textContent = t(`goal.${S.done ? 'done' : S.step === 'intro' ? 'intro' : task}`, vars(S));
   $('progress').setAttribute('data-ga-value', String(S.records.length));
   $('progress').replaceChildren(...R.TASKS.map((k, i) => h('li', { class: S.records.some((r) => r.id === k) ? 'done' : i === S.ti ? 'now' : '' }, S.records.some((r) => r.id === k) ? '✓' : '')));
   const feed = $('feedback'), quiet = S.step === 'intro' || S.done;
@@ -90,7 +101,7 @@ function render() {
   renderCard(S);
 
   const ctrl = $('ctrl'); ctrl.replaceChildren();
-  const clip = S.step === 'clip';
+  const clip = clipOn(S);
   if (clip) {
     const play = h('button', { type: 'button', class: `act quiet ${playing ? 'on' : ''}`, id: 'play' }, t(playing ? 'ui.pause' : 'ui.play'));
     play.addEventListener('click', () => { if (!playing && K.S.moment >= R.LAST) K.api.step('rewind'); playing = !playing; clock = 0; render(); });
@@ -99,12 +110,12 @@ function render() {
     ctrl.append(play, sl);
   } else playing = false;
 
-  const spotIds = ids.filter((id) => /^(go|view|obj)-/.test(id));
-  let menuIds = ids.filter((id) => /^(do|aid)-/.test(id) || id.startsWith('sig-') && S.step === 'signal' || id === 'whistle');
+  const spotIds = ids.filter((id) => /^(go|view|obj|pick)-/.test(id));
+  let menuIds = ids.filter((id) => /^(do|aid|opt)-/.test(id) || id.startsWith('sig-') && S.step === 'signal' || id === 'whistle');
   if (menuIds.includes('whistle') && !world.anchor('menu') && !world.anchor('whistle')) menuIds = menuIds.filter((id) => id !== 'whistle');
   for (const id of ids) {
     if (id === 'start' || spotIds.includes(id) || menuIds.includes(id)) continue;
-    const extra = id === 'whistle' ? 'whistle' : id === 'next' || id === 'retry' ? 'main' : 'quiet';
+    const extra = id === 'whistle' ? 'whistle' : id === 'next' || id === 'retry' || id === 'done' ? 'main' : 'quiet';
     ctrl.append(button(id, extra));
   }
   const menu = $('menu'); menu.replaceChildren(...menuIds.map((id) => {
@@ -188,7 +199,7 @@ function placeLabels() {
 function onStep(a) {
   const S = K.S;
   acted = true; lastAction = a.id;
-  if (!['tick', 'rewind'].includes(a.id)) playing = a.id.startsWith('view-') ? !reducedMotion : false;
+  if (!['tick', 'rewind'].includes(a.id) && !(a.id.startsWith('pick-') && clipOn(S))) playing = a.id.startsWith('view-') ? !reducedMotion : false;
   clock = 0;
   if (a.id === 'whistle' || a.id === 'aid-whistle') audio.play('whistle');
   if (a.id.startsWith('aid-') && !S.last.ok) world.wrong(a.id.slice(4));
@@ -198,6 +209,8 @@ function onStep(a) {
     setTimeout(() => audio.play(ok ? 'correct' : 'try-again'), a.id.includes('whistle') ? 450 : 0);
   } else if (!['tick', 'whistle'].includes(a.id)) audio.play(/^(go|obj)-/.test(a.id) ? 'step' : 'ui-tap');
   if (a.id === 'next' && S.done) audio.play('level-complete');
+  // Önceki görevin “Doğru!” yazısı yeni göreve taşınmaz.
+  if (['start', 'next', 'retry'].includes(a.id)) $('caption').textContent = '';
   relay(S.events);
   if (a.id !== 'tick') store();
 }
@@ -264,7 +277,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   frames.push(now - last); if (frames.length > 240) frames.shift();
   last = now;
-  if (playing && K.S.step === 'clip') {
+  if (playing && clipOn(K.S)) {
     clock += dt;
     if (clock >= (slow ? 1.1 : 0.5)) {
       clock = 0;

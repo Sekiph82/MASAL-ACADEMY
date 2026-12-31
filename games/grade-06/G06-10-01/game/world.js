@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { makeKid } from './kid.js';
 import * as ERA from './era-graphics.js';
+import { createScenes } from './scenes.js';
 
 const RED = 0xd23b2f, BLUE = 0x2465cf, YELLOW = 0xffd21f;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -19,6 +20,7 @@ const CAST = {
   ali: { skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0xe8e8ee, scale: 1.01 },
   sude: { skin: 0xd9a078, hair: 'bun', hairColor: 0x6b3f1f, girl: true, shirt: BLUE, shorts: 0x2b3147, socks: BLUE, shoes: 0x20242f, scale: 0.99 },
   ada: { skin: 0xf2cbaa, hair: 'bob', hairColor: 0x7a4a22, girl: true, shirt: 0x1f9d55, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568, scale: 0.97 },
+  little: { skin: 0xeab894, hair: 'bob', hairColor: 0x3b2316, shirt: 0xff8a3d, shorts: 0x3d5a80, socks: 0xf2f2f2, shoes: 0xd23b2f, scale: 0.66 },
   hoca: { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x6b4f9a, sleeve: 0x6b4f9a, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, scale: 1.22 },
 };
 const PAIRS = [['mert', 'ece'], ['ece', 'mert'], ['ali', 'sude']]; // [kırmızı ya da mavi süren, savunan]
@@ -109,6 +111,12 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
   for (let x = -10.5; x <= 10.5; x += 3.5) { prop('fence-low', 0.8, x, -8.6); }
   for (const [x, z] of [[-9, -6], [9, -6], [-9, 6]]) prop('construction-cone', 0.55, x, z);
 
+  // Okul sahasına ait her şey bir arada: başka salon ya da saha gösterilirken gizlenir.
+  const yardEnv = new THREE.Group();
+  const sky360 = cyl;
+  scene.children.filter((o) => o !== sky360 && (o.isMesh || o.isGroup)).forEach((o) => yardEnv.add(o));
+  scene.add(yardEnv);
+
   // ——— T1 eşyaları ———
   const items = {};
   const group = (name) => { const g = new THREE.Group(); scene.add(g); items[name] = g; return g; };
@@ -197,6 +205,8 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
   const ringMat = new THREE.MeshBasicMaterial({ color: YELLOW, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
   const rings = Array.from({ length: 6 }, () => { const r = flat(new THREE.RingGeometry(0.62, 0.8, 36), ringMat, 0, 0.02, 0); r.visible = false; return r; });
 
+  const scenes = createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh, box, mat, flat });
+
   // ——— sahne kurguları ———
   const P = V(1.2, 0, 0.3);
   const VIEW_AT = { v1: V(-2.6, 0, 3.7), v2: V(5.3, 0, 2.6), v3: V(1.4, 0, -4.4) };
@@ -263,6 +273,8 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       goals[-1].rotation.z = 0; goals[1].rotation.z = 0;
       Object.values(items).forEach((o) => { o.visible = false; }); bags.forEach((b) => { b.visible = false; });
       cone.visible = bench.visible = flag.visible = true;
+      const generic = S.step !== 'intro' && window.GAME_RULES.DEF[task];
+      if (!generic) scenes.hide();
       const adaHome = () => move(ada, 6.9, -7.1, dt, 1, 'wheel', V(0, 0, 0));
 
       if (S.step === 'intro') {
@@ -273,6 +285,9 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         cone.visible = bench.visible = flag.visible = false;
         balls.play.visible = true; balls.play.position.set(-0.6, 0.22, 2.9);
         cam.wantLook.set(0.2, 0.85, 1.2); cam.wantPos.set(0.2, 2.0, 7.3);
+      } else if (generic) {
+        cone.visible = bench.visible = flag.visible = false;
+        scenes.frame({ S, task, m, moving, stageT, first, dt, anchors, cam, reducedMotion, rings });
       } else if (task === 'T1') {
         const done = (id) => S.resolved.includes(id), spots = spotFor(sc);
         cone.position.copy(spots.huni); bench.position.copy(spots.bank); flag.position.copy(spots.bayrak); loose.position.copy(spots.kale); loose.scale.x = sc.flip;
@@ -405,7 +420,8 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         const friends = [sc.hurt === 'mert' ? 'deniz' : 'mert', sc.hurt === 'ece' ? 'deniz' : 'ece', 'can', 'ali', 'sude'].filter((k, i, all) => all.indexOf(k) === i);
         const close = [[1.0, -0.9], [0.1, -1.3], [-0.9, -0.9], [1.7, -0.3], [-1.3, -0.1]], wide = [[2.6, -1.9], [3.4, -1.2], [2.0, -2.5], [4.1, -0.5], [1.2, -2.9]];
         friends.forEach((k, i) => {
-          if (!has('whistle')) { const a = stageT * 0.9 + i * 1.3; move(people[k], D.x + Math.cos(a) * 4.4, D.z + Math.sin(a) * 2.6 - 0.6, dt, 4.2, 'ready', D); }
+          // Düdükten önce koşanlar arkada kalır: çanta, öğretmen ve seçenekler örtülmez.
+          if (!has('whistle')) { const a = stageT * 0.9 + i * 1.3; move(people[k], D.x + Math.cos(a) * 4.4, D.z - 3.3 + Math.sin(a) * 0.9, dt, 4.2, 'ready', D); }
           else { const q = has('space') ? wide[i] : close[i]; move(people[k], D.x + q[0], D.z + q[1], dt, 3.5, has('space') ? 'idle' : 'ready', D); }
         });
         const rp = has('ask') ? rel(1.15, 0.35) : rel(2.3, 1.1);
@@ -441,7 +457,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       Object.values(people).forEach((p) => { if (p.root.visible) p.update(dt, first || reducedMotion); });
       first = false;
       // Ad etiketleri
-      if (ref.root.visible && S.step !== 'intro' && task !== 'T4' && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
+      if (ref.root.visible && S.step !== 'intro' && task !== 'T4' && !window.GAME_RULES.DEF[task] && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
       renderer.render(scene, camera);
     },
     wrong(kind) { wrongKind = kind; wrongT = 1.6; },

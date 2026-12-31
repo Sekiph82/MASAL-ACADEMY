@@ -80,7 +80,15 @@ const POSES = {
   dribble: () => ({ torso: 0.16, tL: [-0.55, 0], kL: 0.55, tR: [0.4, 0], kR: 0.75, aL: [0.5, 0.35], aR: [-0.6, -0.35], eL: -0.9, eR: -0.9 }),
   // Öndeki ayak yere yakın uzanır: topa ya da rakibin ayağına değdiği açıkça görünür.
   tackle: () => ({ hipY: 0.44, torso: -0.3, tR: [-1.25, -0.02], kR: 0.05, tL: [0.3, 0.06], kL: 1.3, aL: [-0.5, 0.7], aR: [0.5, -0.7], eL: -0.5, eR: -0.5 }),
-  trip: () => ({ hipY: 0.5, hip: 0.75, torso: 0.3, headX: -0.55, tL: [0.55, 0], kL: 1.5, tR: [-0.15, 0], kR: 0.35, aL: [-2.3, 0.45], aR: [-2.0, -0.45], eL: -0.3, eR: -0.3 }),
+  // Düşüş: bir diz yerde, gövde öne eğik, iki el öne uzanır; uzuvlar birbirine geçmez.
+  trip: () => ({ hipY: 0.36, hip: 0.5, torso: 0.45, headX: -0.55, tL: [-0.5, 0.12], kL: 2.0, tR: [-1.5, -0.14], kR: 1.3, aL: [-1.5, 0.3], aR: [-1.5, -0.3], eL: -0.1, eR: -0.1 }),
+  lie: () => ({ hipY: 0.17, hip: -1.5, headX: 0.1, tL: [0, 0.14], tR: [0, -0.14], aL: [0, 0.5], aR: [0, -0.5] }),
+  sad: () => ({ torso: 0.18, headX: 0.5, aL: [-0.35, -0.05], aR: [-0.35, 0.05], eL: -0.5, eR: -0.5 }),
+  open: () => ({ aL: [-0.9, 0.9], aR: [-0.9, -0.9], eL: -0.4, eR: -0.4 }),
+  push: () => ({ torso: 0.25, tL: [-0.5, 0], kL: 0.5, tR: [0.4, 0], kR: 0.4, aL: [-1.55, 0.1], aR: [-1.55, -0.1], eL: -0.05, eR: -0.05 }),
+  dizzy: (t) => ({ torso: Math.sin(t * 2) * 0.16, headX: 0.25, headY: Math.sin(t * 1.4) * 0.3, aR: [-1.7, 0.4], eR: -2.3 }),
+  drink: () => ({ headX: -0.3, aR: [-1.25, 0.25], eR: -2.1 }),
+  runup: (t) => { const s = Math.sin(t * 11); return { torso: 0.05, headX: -0.75, tL: [s * 0.8 - 0.1, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 11)), tR: [-s * 0.8 - 0.1, 0], kR: 0.3 + Math.max(0, Math.cos(t * 11)), aL: [-2.4, 0.3], aR: [-2.4, -0.3] }; },
   sit: (t) => ({ hipY: 0.15, torso: 0.34, headX: 0.25, headY: Math.sin(t * 2.4) * 0.06, tR: [-1.9, -0.05], kR: 1.4, tL: [-1.45, 0.28], kL: 0.2, aL: [-1.0, -0.12], aR: [-1.05, 0.14], eL: -0.25, eR: -0.25 }),
   rest: () => ({ hipY: 0.15, torso: -0.05, tR: [-1.5, -0.08], kR: 0.05, tL: [-2.1, 0.2], kL: 2.0, aL: [0.45, 0.25], aR: [0.45, -0.25], eL: -0.1, eR: -0.1 }),
   kneel: () => ({ hipY: 0.36, torso: 0.2, headX: 0.15, tL: [-1.5, 0.05], kL: 1.55, tR: [0, -0.05], kR: 1.6, aL: [-0.55, 0.15], aR: [-0.55, -0.15], eL: -0.6, eR: -0.6 }),
@@ -113,6 +121,7 @@ export function makeKid(o) {
   mesh(trunk, torso);
   const head = joint(torso, 0, 0.47, 0);
   mesh(headParts(o), head);
+  head.scale.setScalar(1.13);
   const arm = (x) => {
     const s = joint(torso, x * 0.185, 0.39, 0);
     mesh([{ g: ball(0.064, 10, 8), color: o.shirt }, { g: cap(0.055, 0.1), color: o.shirt, p: [0, -0.08, 0] }, { g: cap(0.043, 0.07), color: o.sleeve ?? o.skin, p: [0, -0.17, 0] }], s);
