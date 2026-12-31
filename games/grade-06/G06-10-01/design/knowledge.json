@@ -1,8 +1,51 @@
-{ "version": 1, "goal": "Hücum oyununda riskleri tanır, önlem alır; yaralanmada temel ilk yardımı doğru sırayla gösterir.",
- "learner": "6. sınıf öğrencisi; takım oyunu oynamış, hakemlik ve ilk yardım sırasını bilmeyebilir.",
- "rules": [
-  {"id":"K1","kind":"skill","statement":"Oyundan önce sahadaki takılma, kayma ve devrilme riskleri giderilir.","source":"TYMM BES 2025 s.54-55, BES.6.5.1","boundary":"exact","misconception":"Sahadaki her şey kaldırılmalı ya da hiçbiri önemli değil.","misconceptionSource":"Yapımcı varsayımı; öğretmen onayı bekliyor.","mechanic":"Saha turu","verification":"tests/unit/games/G06-10-01.test.ts"},
-  {"id":"K2","kind":"skill","statement":"Oyuncuların yoluna giren yabancı cisim oyunu durdurur; etkilemeyen cisimde oyun sürebilir.","source":"IFAB 2026/27 Kural 5; TYMM BES.6.5.1","boundary":"school-level","misconception":"Sahaya yakın her top oyunu durdurur.","misconceptionSource":"Yapımcı varsayımı.","mechanic":"Klipte düdük anı","verification":"tests/unit/games/G06-10-01.test.ts"},
-  {"id":"K3","kind":"skill","statement":"Karar net görülen yerden verilir; çelme ihlaldir, yalnız topa müdahale değildir.","source":"IFAB 2026/27 Kural 12 (zenginleştirme)","boundary":"school-level","misconception":"Biri düştüyse mutlaka fauldür.","misconceptionSource":"Yapımcı varsayımı.","mechanic":"Yer seçme, düdük, işaret","verification":"tests/unit/games/G06-10-01.test.ts"},
-  {"id":"K4","kind":"procedure","statement":"Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir, sarılı soğuk uygulanır, sarılır, yükseltilir.","source":"TYMM BES s.38; MEB ilk yardım sunusu (2025) s.18","boundary":"school-level","misconception":"Ovalamak, sıcak koymak ya da yürütmek iyi gelir.","misconceptionSource":"Yapımcı varsayımı.","mechanic":"Sahada eylem sırası","verification":"tests/unit/games/G06-10-01.test.ts"}
- ] }
+{
+  "version": 1,
+  "goal": "Hücum oyununda riskleri tanır, önlem alır; yaralanmada temel ilk yardımı doğru sırayla gösterir.",
+  "learner": "6. sınıf öğrencisi; takım oyunu oynamış, hakemlik ve ilk yardım sırasını bilmeyebilir.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Oyundan önce sahadaki takılma, kayma ve devrilme riskleri giderilir.",
+      "source": "TYMM BES 2025 s.54-55, BES.6.5.1",
+      "boundary": "exact",
+      "misconception": "Sahadaki her şey kaldırılmalı ya da hiçbiri önemli değil.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Saha turu",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Oyuncuların yoluna giren yabancı cisim oyunu durdurur; etkilemeyen cisimde oyun sürebilir.",
+      "source": "IFAB 2026/27 Kural 5; TYMM BES.6.5.1",
+      "boundary": "school-level",
+      "misconception": "Sahaya yakın her top oyunu durdurur.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Klipte düdük anı",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Karar net görülen yerden verilir; çelme ihlaldir, yalnız topa müdahale değildir.",
+      "source": "IFAB 2026/27 Kural 12 (zenginleştirme)",
+      "boundary": "school-level",
+      "misconception": "Biri düştüyse mutlaka fauldür.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Yer seçme, düdük, işaret",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "procedure",
+      "statement": "Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir; havluya sarılı soğuk uygulanır, sıkmayan bandajla sarılır, yüksekte tutulur.",
+      "source": "TYMM BES 2025 s.38; Sağlık Bakanlığı, Göynük Şehit Ziya Sarpkaya İlçe Devlet Hastanesi 'Kırık, Çıkık ve Burkulmalarda İlk Yardım' (31.03.2022) goynukdh.saglik.gov.tr/TR-740964; MEB ilk yardım sunusu (2025) s.18",
+      "boundary": "school-level",
+      "misconception": "Ovalamak, sıcak koymak ya da yürütmek iyi gelir.",
+      "misconceptionSource": "Yapımcı varsayımı.",
+      "mechanic": "Sahadaki kişilere ve eşyalara dokunma",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    }
+  ]
+}

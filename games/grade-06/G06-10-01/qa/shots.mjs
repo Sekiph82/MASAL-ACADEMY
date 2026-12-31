@@ -41,11 +41,13 @@ try {
         if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
         else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
       }
-      for (const id of ['deck', 'bar']) { const e = document.getElementById(id); if (e.scrollHeight > e.clientHeight + 1) out.push(`${id} taşıyor`); }
+      for (const id of ['bar']) { const e = document.getElementById(id); if (e.scrollHeight > e.clientHeight + 1) out.push(`${id} taşıyor`); }
       const sheet = document.querySelector('#card .sheet');
       if (sheet && sheet.scrollHeight > sheet.clientHeight + 1) out.push(`kart taşıyor ${sheet.scrollHeight - sheet.clientHeight}`);
       const st = document.getElementById('world').getBoundingClientRect();
-      if (st.height < innerHeight * 0.5) out.push(`sahne küçük ${Math.round(st.height)}`);
+      if (st.height < innerHeight * 0.8) out.push(`sahne küçük ${Math.round(st.height)}`);
+      const rs = [...document.querySelectorAll('#spots button, #menu button, #ctrl button, #feedback')].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.dataset.gaAction || e.id, e.getBoundingClientRect()]);
+      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const [a, p] = rs[i], [b, q] = rs[j]; if (p.left < q.right - 2 && p.right > q.left + 2 && p.top < q.bottom - 2 && p.bottom > q.top + 2) out.push(`üst üste ${a}/${b}`); }
       return out;
     });
     if (bad.length) problems.push(`${name}: ${bad.join(', ')}`);
@@ -57,7 +59,7 @@ try {
 
   await once('00-intro');
   let wrongT1 = false, wrongT3 = false, wrongT4 = false;
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 300; i++) {
     const s = await S();
     if (s.done) break;
     const task = ['T1', 'T2', 'T3', 'T4'][s.ti];
@@ -70,35 +72,41 @@ try {
     if (s.step === 'kickoff') await once('04-saha-hazir', 2500);
     if (task === 'T2' && s.step === 'clip') {
       if (s.moment === 0) await once('05-top-basla', 1800);
-      if (s.moment === s.ball.enter) await once('06-top-giriyor', 900);
+      if (s.moment === s.sc.enter) await once('06-top-giriyor', 900);
     }
     if (s.step === 'result') await once(`${task}-${s.ci}-sonuc`, 1800);
     if (s.step === 'spot') await once(`07-nokta-${s.ci}`, 2200);
     if (task === 'T3' && s.step === 'clip') {
-      const clip = s.clips[s.ci];
+      const clip = s.sc.clips[s.ci];
       if (s.ci === 0 && !wrongT3 && s.moment === 0) {
-        // kapalı noktadan bak
-        const b = Object.keys(clip.views).find((v) => clip.views[v] === 'blocked');
-        await tap('move'); await tap(`view-${b}`);
-        for (let k = 0; k < 7; k++) await tap('tick');
-        await page.waitForTimeout(1500); await page.locator('#play.on').click().catch(() => {});
+        // kapalı ve uzak noktadan bak
+        const view = (kind) => Object.keys(clip.views).find((v) => clip.views[v] === kind);
+        await tap('move'); await tap(`view-${view('far')}`);
+        if (await page.locator('#play.on').count()) await page.locator('#play').click();
+        for (let k = (await S()).moment; k < 7; k++) await tap('tick');
+        await once('08-uzak-gorus', 1500);
+        await tap('move'); await tap(`view-${view('blocked')}`);
+        if (await page.locator('#play.on').count()) await page.locator('#play').click();
+        for (let k = (await S()).moment; k < 7; k++) await tap('tick');
         await once('08-kapali-gorus', 1500);
         await tap('whistle'); await tap('sig-kirmizi'); await once('09-goremedin', 1200);
         wrongT3 = true; continue;
       }
       // görünüm seçilince kendiliğinden oynar: kare kare ilerlemek için durdur
       if (await page.locator('#play.on').count()) await page.locator('#play').click();
-      if (s.moment === 7) await once(`10-temas-${clip.foul ? 'faul' : 'temiz'}`, 1400);
+      if (s.moment === 6) await once(`10-an6-${clip.foul ? 'faul' : 'temiz'}`, 3500);
+      if (s.moment === 7) await once(`10-temas-${clip.foul ? 'faul' : 'temiz'}`, 2500);
     }
     if (s.step === 'signal') await once('11-isaret', 1400);
     if (task === 'T4') {
-      if (s.aid.length === 0) {
-        await once('12-dustu', 2600);
-        if (!wrongT4) { wrongT4 = true; await tap('aid-lift'); await once('13-kaldirma-yanlis', 900); continue; }
+      if (s.aid.length === 0 && !s.focus) await once('12-dustu', 2600);
+      if (s.aid.length === 0 && s.focus === 'ref') {
+        await once('12-duduk-secenek', 1400);
+        if (!wrongT4) { wrongT4 = true; await tap('aid-stand'); await once('13-kaldirma-yanlis', 500); continue; }
       }
-      if (s.aid.length === 3) await once('14-alan', 2600);
-      if (s.aid.length === 5) await once('15-soguk', 2600);
-      if (s.aid.length === 6) await once('16-sargi', 1600);
+      if (s.focus === 'bag' && s.aid.includes('ask')) await once('14-canta', 2000);
+      if (s.aid.length === 3 && !s.focus) await once('14-alan', 2600);
+      if (s.aid.length === 6 && !s.focus) await once('16-bakim', 1800);
     }
     if (s.step === 'clip' && id === 'tick' && task === 'T2') { await tap('tick'); await page.waitForTimeout(120); continue; }
     await tap(id);
@@ -121,7 +129,7 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.__ready, null, { timeout: 60000 });
   const after = await S();
-  const same = JSON.stringify([before.step, before.resolved, before.sel, before.place, before.seed]) === JSON.stringify([after.step, after.resolved, after.sel, after.place, after.seed]);
+  const same = JSON.stringify([before.step, before.resolved, before.sel, before.sc, before.seed]) === JSON.stringify([after.step, after.resolved, after.sel, after.sc, after.seed]);
   if (!same) problems.push(`kayıt geri gelmedi ${before.step}/${after.step}`);
   await shot('18-kayittan', 1500);
   // Bozuk kayıt oyunu çökertmemeli.

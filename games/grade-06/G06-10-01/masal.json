@@ -14,11 +14,10 @@
   "levels": [
     {
       "levelId": "G06-10-01-L01",
-      "title": "Açılış maçı",
+      "title": "Maçtan önce",
       "phase": "guided",
       "outcomeIds": [
-        "G6-BES-14",
-        "G6-BES-3"
+        "G6-BES-14"
       ],
       "errorCodes": [
         "E_RISK_KALDI",
@@ -27,11 +26,33 @@
         "E_GEREKSIZ_DURDURMA",
         "E_ERKEN",
         "E_GEC",
-        "E_GORMEDI",
+        "E_GORMEDI"
+      ]
+    },
+    {
+      "levelId": "G06-10-01-L02",
+      "title": "Pozisyonlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-14"
+      ],
+      "errorCodes": [
+        "E_ERKEN",
+        "E_GEC",
         "E_GORUS",
         "E_FAUL_KACTI",
         "E_FAUL_YOK",
-        "E_YON",
+        "E_YON"
+      ]
+    },
+    {
+      "levelId": "G06-10-01-L03",
+      "title": "İlk yardım",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-BES-3"
+      ],
+      "errorCodes": [
         "E_SIRA",
         "E_HAREKET",
         "E_SICAK",
@@ -48,21 +69,21 @@
     "E_ERKEN": "G06-10-01-L01",
     "E_GEC": "G06-10-01-L01",
     "E_GORMEDI": "G06-10-01-L01",
-    "E_GORUS": "G06-10-01-L01",
-    "E_FAUL_KACTI": "G06-10-01-L01",
-    "E_FAUL_YOK": "G06-10-01-L01",
-    "E_YON": "G06-10-01-L01",
-    "E_SIRA": "G06-10-01-L01",
-    "E_HAREKET": "G06-10-01-L01",
-    "E_SICAK": "G06-10-01-L01",
-    "E_DOGRUDAN_BUZ": "G06-10-01-L01",
-    "E_YALNIZ": "G06-10-01-L01"
+    "E_GORUS": "G06-10-01-L02",
+    "E_FAUL_KACTI": "G06-10-01-L02",
+    "E_FAUL_YOK": "G06-10-01-L02",
+    "E_YON": "G06-10-01-L02",
+    "E_SIRA": "G06-10-01-L03",
+    "E_HAREKET": "G06-10-01-L03",
+    "E_SICAK": "G06-10-01-L03",
+    "E_DOGRUDAN_BUZ": "G06-10-01-L03",
+    "E_YALNIZ": "G06-10-01-L03"
   },
   "upstream": {
     "commit": "6f511d4",
     "components": [
       "ga-kernel (ga init plain)",
-      "three r187 + GLTFLoader/SkeletonUtils (modes/guided/starters/3d)",
+      "three r187 + GLTFLoader (modes/guided/starters/3d)",
       "style-flat-vector yazı tipi"
     ],
     "customCodeRationale": "Arbitro XI (EPL-2.0, commit 383a0dd) yalnız hakem bakışı fikri için incelendi; kod ve varlık alınmadı. Tarayıcı paketi için sahne ve kurallar özgün yazıldı."

@@ -8,5 +8,5 @@ Durum: bir oynanabilir bölüm, 4 farklı görev (plan 20). Tasarım: design/GDD
 ## ERA grafik standardı
 - Kullanılan: `era-graphics.js` configureRenderer ve configureDirectionalShadow (HIGH profili); su birikintisinde clearcoat.
 - N/A: bloom, planar yansıma, hacimsel ışık, hareket bulanıklığı (gündüz okul sahası; pozisyonu okumayı zorlaştırır).
-- Ölçüm yalnız başsız tarayıcıda (ortalama 17–18 ms, p95 en çok 33 ms). Tablet cihazında ölçülmedi.
+- Ölçüm yalnız başsız tarayıcıda (ortalama 17–22 ms, p95 33 ms; yaklaşık 310 çizim, 208 bin üçgen). Tablet cihazında ölçülmedi.
 - Önce/sonra karşılaştırması yok: yeni oyun.

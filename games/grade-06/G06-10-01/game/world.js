@@ -1,18 +1,27 @@
 // Spor Hakemi — üç boyutlu okul sahası. Yalnız durumu gösterir; kural ve karar rules.js'tedir.
 import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
-import { clone as cloneSkinned } from './assets/three/addons/utils/SkeletonUtils.js';
+import { makeKid } from './kid.js';
 import * as ERA from './era-graphics.js';
 
 const RED = 0xd23b2f, BLUE = 0x2465cf, YELLOW = 0xffd21f;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 const ramp = (m, a, b) => Math.max(0, Math.min(1, (m - a) / (b - a)));
+const DARK = 0x1b1f2e;
+// Takım forması = gövde rengi. Hakem, açılış resmindeki kız: kıvırcık saç, sarı forma, siyah şort, kol saati, düdük.
 const CAST = {
-  ref: ['character-male-f', YELLOW], deniz: ['character-female-a', RED], mert: ['character-male-b', RED],
-  ece: ['character-female-d', BLUE], can: ['character-male-e', BLUE], ali: ['character-male-b', RED],
-  sude: ['character-female-c', BLUE], ada: ['character-female-d', 0x1f9d55], hoca: ['character-male-f', 0x6b4f9a],
+  ref: { skin: 0xdca57c, hair: 'curly', hairColor: 0x3b2316, girl: true, shirt: YELLOW, trim: DARK, shorts: DARK, socks: DARK, shoes: 0x23283a, watch: true, whistle: true, scale: 1.04 },
+  deniz: { skin: 0xb87a52, hair: 'ponytail', hairColor: 0x24150e, girl: true, shirt: RED, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568 },
+  mert: { skin: 0xe2ac84, hair: 'crop', hairColor: 0x4a2c18, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0x20242f },
+  ece: { skin: 0xf0c3a0, hair: 'hijab', hairColor: 0x3a241a, scarf: 0x27324f, girl: true, shirt: BLUE, sleeve: 0x27324f, legs: 0x27324f, shorts: 0x27324f, socks: BLUE, shoes: 0xe8e8ee, scale: 0.98 },
+  can: { skin: 0xeab894, hair: 'short', hairColor: 0x2b1a10, glasses: true, shirt: BLUE, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x20242f, scale: 0.97 },
+  ali: { skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: RED, shorts: 0x2b3147, socks: RED, shoes: 0xe8e8ee, scale: 1.01 },
+  sude: { skin: 0xd9a078, hair: 'bun', hairColor: 0x6b3f1f, girl: true, shirt: BLUE, shorts: 0x2b3147, socks: BLUE, shoes: 0x20242f, scale: 0.99 },
+  ada: { skin: 0xf2cbaa, hair: 'bob', hairColor: 0x7a4a22, girl: true, shirt: 0x1f9d55, shorts: 0x2b3147, socks: 0xf2f2f2, shoes: 0x3a4568, scale: 0.97 },
+  hoca: { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x6b4f9a, sleeve: 0x6b4f9a, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, scale: 1.22 },
 };
+const PAIRS = [['mert', 'ece'], ['ece', 'mert'], ['ali', 'sude']]; // [kırmızı ya da mavi süren, savunan]
 
 export async function createWorld(canvas, { reducedMotion = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -83,9 +92,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
   // Kenney CC0 şehir parçaları: ağaç, bina, çit, huni.
   const loader = new GLTFLoader();
   const load = (n) => loader.loadAsync(`assets/models/${n}.glb`);
-  const names = [...new Set(Object.values(CAST).map((c) => c[0]))];
-  const [city, ...models] = await Promise.all([load('city'), ...names.map(load)]);
-  const lib = Object.fromEntries(names.map((n, i) => [n, models[i]]));
+  const city = await load('city');
   function prop(name, height, x, z, rot = 0, parent = scene) {
     const src = city.scene.getObjectByName(name);
     if (!src) return null;
@@ -120,13 +127,26 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
     for (const [u, v] of [[20, 34], [105, 30], [190, 36], [62, 68], [148, 66], [232, 70], [20, 100], [105, 98], [190, 102]]) { x.beginPath(); x.ellipse(u, v, 15, 12, 0, 0, Math.PI * 2); x.fill(); }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
     const m = mesh(new THREE.SphereGeometry(0.22, 24, 16), new THREE.MeshStandardMaterial({ map, roughness: 0.45 }));
-    m.scale.setScalar(1.3);
+    m.scale.setScalar(0.9);
     return m;
   }
   const oldBall = makeBall(0xb8a58a, 0x5d4a37); items.eskitop = oldBall;
   const loose = group('kale'); // gevşek kalenin arkasındaki (henüz) boş yer ve kum torbaları
   const bags = [-1, 1].map((z) => { const m = mesh(new THREE.CapsuleGeometry(0.16, 0.5, 4, 12), mat(0xc9a35f), 0.95, 0.16, z, loose); m.rotation.x = Math.PI / 2; return m; });
   const cone = group('huni'); prop('construction-cone', 0.55, 0, 0, 0, cone);
+  const hole = group('cukur');
+  flat(new THREE.CircleGeometry(0.42, 22), mat(0x4a3622, 1), 0, 0.012, 0, hole);
+  flat(new THREE.RingGeometry(0.4, 0.56, 22), mat(0x8a6a44, 1), 0, 0.014, 0, hole);
+  for (let i = 0; i < 6; i++) mesh(new THREE.DodecahedronGeometry(0.08), mat(0x7a5c3a), Math.cos(i) * 0.55, 0.05, Math.sin(i) * 0.55, hole);
+  const rope = group('ip');
+  const curve = new THREE.CatmullRomCurve3([V(-0.8, 0.04, 0), V(-0.3, 0.04, 0.35), V(0, 0.04, -0.25), V(0.35, 0.04, 0.3), V(0.8, 0.04, -0.05)]);
+  mesh(new THREE.TubeGeometry(curve, 48, 0.035, 8), mat(0xd64550), 0, 0, 0, rope);
+  for (const e of [0, 1]) { const q = curve.getPoint(e); mesh(new THREE.CapsuleGeometry(0.06, 0.2, 4, 10), mat(0x2f6fd0), q.x, 0.07, q.z, rope).rotation.z = Math.PI / 2; }
+  const bottles = group('matara');
+  for (const [x, z, a, col] of [[-0.3, 0, 1.4, 0x35b6c9], [0.25, 0.2, -0.6, 0xe86aa0]]) { const b = mesh(new THREE.CapsuleGeometry(0.11, 0.34, 4, 14), mat(col, 0.35), x, 0.12, z, bottles); b.rotation.set(0, a, Math.PI / 2); }
+  const flag = group('bayrak');
+  mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), mat(0xf2f2f2), 0, 0.6, 0, flag);
+  box(0.42, 0.26, 0.03, 0xffc531, 0.22, 1.05, 0, flag);
   const bench = group('bank');
   for (const z of [-0.18, 0.06]) box(2.2, 0.1, 0.2, 0xb5793f, 0, 0.55, z, bench);
   box(2.2, 0.2, 0.08, 0xc98a4b, 0, 0.95, -0.34, bench);
@@ -141,61 +161,37 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
 
   // ——— oyuncular ———
   function makePerson(key) {
-    const [model, color] = CAST[key], src = lib[model];
-    const root = new THREE.Group(), body = cloneSkinned(src.scene);
-    body.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(body);
-    const height = key === 'hoca' ? 2.1 : key === 'ref' ? 1.8 : 1.6;
-    const s = height / (b.max.y - b.min.y);
-    body.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
-    const torso = body.getObjectByName('torso');
-    if (torso) {
-      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.205, 0.14, 4, 1, true), new THREE.MeshStandardMaterial({ color, roughness: 0.7, side: THREE.DoubleSide }));
-      vest.rotation.y = Math.PI / 4; vest.scale.set(1.12, 1, 0.82); vest.position.set(0, 0.245, -0.015); vest.castShadow = true;
-      body.add(vest); body.updateMatrixWorld(true); torso.attach(vest);
-    }
-    body.scale.setScalar(s);
-    root.add(body); scene.add(root);
+    const kid = makeKid(CAST[key]), root = kid.root;
+    scene.add(root);
     // Takım rengi ayak altında da okunur.
-    const disc = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.5, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 }));
+    const disc = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.46, 28), new THREE.MeshBasicMaterial({ color: CAST[key].shirt, transparent: true, opacity: 0.8 }));
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.014; root.add(disc);
-    const mixer = new THREE.AnimationMixer(body);
-    const acts = Object.fromEntries(src.animations.map((a) => [a.name, mixer.clipAction(a)]));
-    let cur = null;
-    const p = {
-      root, key,
-      play(name, once = false) {
-        if (cur === name || !acts[name]) return;
-        const next = acts[name];
-        next.reset();
-        next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once;
-        if (cur) next.crossFadeFrom(acts[cur], 0.18, false);
-        next.play(); cur = name;
-      },
-      update(dt) { mixer.update(dt); },
+    return {
+      root, key, kid, disc,
+      play: (n) => kid.play(n), anim: () => kid.anim(), update: (dt, snap) => kid.update(dt, snap),
       at(x, z, face) { root.visible = true; root.position.set(x, 0, z); if (face !== undefined) root.rotation.y = face; },
       face(x, z) { root.rotation.y = Math.atan2(x - root.position.x, z - root.position.z); },
       get pos() { return root.position; },
-      anim: () => cur,
     };
-    p.play('idle');
-    return p;
   }
   const people = Object.fromEntries(Object.keys(CAST).map((k) => [k, makePerson(k)]));
-  // Kırmızı ve mavi takım yeleklerinden ayrı olarak hakemin boynunda düdük.
-  mesh(new THREE.SphereGeometry(0.035, 12, 8), mat(0xc8ced8, 0.3), 0, 0.82, 0.2, people.ref.root);
   const chair = new THREE.Group(); people.ada.root.add(chair);
-  for (const x of [-0.42, 0.42]) { const w = mesh(new THREE.TorusGeometry(0.34, 0.05, 8, 24), mat(0x26304a, 0.4), x, 0.38, -0.05, chair); w.rotation.y = Math.PI / 2; const f = mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 16), mat(0x26304a), x * 0.75, 0.13, 0.42, chair); f.rotation.y = Math.PI / 2; }
-  box(0.66, 0.07, 0.5, 0x3d4d75, 0, 0.46, -0.02, chair); box(0.66, 0.5, 0.07, 0x3d4d75, 0, 0.75, -0.3, chair);
+  for (const x of [-0.34, 0.34]) { const w = mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 28), mat(0x26304a, 0.4), x, 0.37, -0.1, chair); w.rotation.y = Math.PI / 2; const f = mesh(new THREE.TorusGeometry(0.1, 0.035, 8, 16), mat(0x26304a), x * 0.75, 0.12, 0.34, chair); f.rotation.y = Math.PI / 2; box(0.05, 0.05, 0.5, 0x8a93a8, x * 0.7, 0.5, 0.02, chair); }
+  box(0.52, 0.06, 0.42, 0x3d4d75, 0, 0.47, -0.04, chair); box(0.52, 0.46, 0.06, 0x3d4d75, 0, 0.73, -0.27, chair); box(0.4, 0.04, 0.18, 0x3d4d75, 0, 0.13, 0.42, chair);
 
   const balls = { play: makeBall(0xffffff, 0x1c2540), extra: makeBall(0xffa62b, 0x7a3b08), behind: makeBall(0xffa62b, 0x7a3b08) };
+  const disc = new THREE.Group(); scene.add(disc);
+  mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.07, 28), mat(0xff4f9a, 0.4), 0, 0, 0, disc);
+  mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 28), mat(0xffffff, 0.4), 0, 0.045, 0, disc).rotation.x = Math.PI / 2;
 
-  // ——— ilk yardım nesneleri (Deniz'in ayağında) ———
-  const aid = { cold: new THREE.Group(), wrap: new THREE.Group(), raise: new THREE.Group() };
+  // ——— ilk yardım nesneleri ———
+  const aid = { cold: new THREE.Group(), wrap: new THREE.Group(), raise: new THREE.Group(), bag: new THREE.Group() };
   Object.values(aid).forEach((g) => scene.add(g));
-  box(0.3, 0.16, 0.34, 0xf4f1e8, 0, 0, 0, aid.cold); box(0.32, 0.07, 0.2, 0x58b7e8, 0, 0.09, 0, aid.cold);
-  for (let i = 0; i < 4; i++) { const t = mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 20), mat(0xf7e9d2), 0, 0, -0.12 + i * 0.075, aid.wrap); t.scale.set(1, 1, 1.4); }
-  box(0.6, 0.2, 0.42, 0x8d6cc4, 0, 0, 0, aid.raise);
+  box(0.26, 0.13, 0.2, 0xf4f1e8, 0, 0, 0, aid.cold); box(0.27, 0.06, 0.12, 0x58b7e8, 0, 0.07, 0, aid.cold);
+  for (let i = 0; i < 4; i++) { const t = mesh(new THREE.TorusGeometry(0.085, 0.028, 8, 18), mat(0xf7e9d2), 0, 0, -0.09 + i * 0.056, aid.wrap); t.scale.set(1, 1.15, 1); }
+  box(0.46, 0.16, 0.34, 0x8d6cc4, 0, 0, 0, aid.raise);
+  box(0.72, 0.42, 0.42, 0xd32f2f, 0, 0.22, 0, aid.bag); box(0.3, 0.09, 0.02, 0xffffff, 0, 0.26, 0.22, aid.bag); box(0.09, 0.3, 0.02, 0xffffff, 0, 0.26, 0.22, aid.bag);
+  const grip = mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 18, Math.PI), mat(0x22283a), 0, 0.44, 0, aid.bag); grip.castShadow = true;
 
   // Zemindeki seçim halkaları
   const ringMat = new THREE.MeshBasicMaterial({ color: YELLOW, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
@@ -203,28 +199,25 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
 
   // ——— sahne kurguları ———
   const P = V(1.2, 0, 0.3);
-  const VIEW_AT = { v1: V(-3.2, 0, 4.4), v2: V(5.4, 0, 3.8), v3: V(1.6, 0, -4.9) };
+  const VIEW_AT = { v1: V(-2.6, 0, 3.7), v2: V(5.3, 0, 2.6), v3: V(1.4, 0, -4.4) };
   const viewPos = (clip, v) => {
-    const kind = clip.views[v], k = kind === 'far' ? 2.25 : 1;
+    const kind = clip.views[v], k = kind === 'far' ? 2.3 : 1;
     return V(P.x + (VIEW_AT[v].x - P.x) * k, 0, P.z + (VIEW_AT[v].z - P.z) * k);
   };
-  const camFor = (ref) => {
-    const d = V(P.x - ref.x, 0, P.z - ref.z).normalize(), side = V(-d.z, 0, d.x);
-    return V(ref.x, 2.15, ref.z).addScaledVector(d, -0.9);
+  const toP = (from) => V(P.x - from.x, 0, P.z - from.z).normalize();
+  const camFor = (from) => V(from.x, 1.05, from.z).addScaledVector(toP(from), 0.3);
+  const LOOSE = [V(-5, 0, 2.7), V(-2.2, 0, -3.1), V(3.6, 0, 2.4), V(4.6, 0, -2.8), V(-5.4, 0, -1.6), V(1.2, 0, 3.4)];
+  const spotFor = (sc) => {
+    const out = { kale: V(sc.flip * 9, 0, 0), huni: V(sc.flip * 9, 0, 6), bank: V(-sc.flip * 4.5, 0, -7.6), bayrak: V(-sc.flip * 9, 0, 6) };
+    Object.entries(sc.place).forEach(([id, i]) => { out[id] = LOOSE[i]; });
+    return out;
   };
-
-  const spotFor = (S) => {
-    const movable = [V(-4.6, 0, 2.6), V(-1.4, 0, -3), V(3.4, 0, 2.2)];
-    const f = S.flip;
-    return {
-      su: movable[S.place.su].clone(), canta: movable[S.place.canta].clone(), eskitop: movable[S.place.eskitop].clone(),
-      kale: V(f * 9, 0, 0), huni: V(f * 9, 0, 6), bank: V(-f * 4.5, 0, -7.6),
-    };
-  };
+  const AT = [V(1.2, 0, 1), V(-4, 0, -0.6), V(3.8, 0, -1.2), V(-1.6, 0, 1.6)]; // sakatlanmanın yeri
+  let anchors = {};
 
   const cam = { pos: V(0, 9, 16), look: V(0, 0, 0), wantPos: V(0, 9, 16), wantLook: V(0, 0, 0), yaw: 0 };
-  let shown = 0, st = null, prevStep = '', labels = [], stageT = 0, lastAid = 0, wrongT = 0, wrongKind = '', first = true;
-  const resetPeople = () => { Object.values(people).forEach((p) => { p.root.visible = false; }); Object.values(balls).forEach((b) => { b.visible = false; }); Object.values(aid).forEach((g) => { g.visible = false; }); rings.forEach((r) => { r.visible = false; }); };
+  let shown = 0, st = null, prevStep = '', labels = [], stageT = 0, wrongT = 0, wrongKind = '', first = true;
+  const resetPeople = () => { Object.values(people).forEach((p) => { p.root.visible = false; p.root.rotation.set(0, 0, 0); p.disc.visible = true; }); Object.values(balls).forEach((b) => { b.visible = false; }); disc.visible = false; Object.values(aid).forEach((g) => { g.visible = false; }); rings.forEach((r) => { r.visible = false; }); };
 
   // Bir oyuncuyu yeni yerine yürütür; uzaklığa göre yürür ya da durur.
   function move(p, x, z, dt, speed = 4.2, idle = 'idle', face) {
@@ -234,16 +227,15 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
     const stepLen = Math.min(d, speed * dt);
     p.pos.x += dx / d * stepLen; p.pos.z += dz / d * stepLen;
     p.root.rotation.y = Math.atan2(dx, dz);
-    p.play(speed > 3 ? 'sprint' : 'walk');
+    p.play(idle === 'wheel' ? 'wheel' : speed > 3 ? 'run' : 'walk');
     return false;
   }
   // Klip içi hareket: konum doğrudan ana bağlıdır (geri sarılabilir).
-  function actor(p, x, z, moving, faceX, faceZ, idle = 'idle') {
-    p.at(x, z); p.face(faceX, faceZ); p.play(moving ? 'sprint' : idle);
-  }
+  function actor(p, x, z, pose, faceX, faceZ) { p.at(x, z); p.face(faceX, faceZ); p.play(pose); }
+  const sitting = (p) => { p.disc.visible = false; };
 
   const world = {
-    VIEW_AT,
+    anchor: (name) => anchors[name] || null,
     setState(S) { st = S; },
     orbit(d) { cam.yaw = Math.max(-0.9, Math.min(0.9, cam.yaw + d)); },
     labels: () => labels,
@@ -259,145 +251,183 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
     },
     frame(dt, t, playing) {
       if (!st) return;
-      const S = st, task = window.GAME_RULES.TASKS[S.ti];
-      const key = `${S.step === 'intro' ? 'intro' : task}:${S.ci}:${S.records.length}`;
-      if (key !== prevStep) { prevStep = key; first = true; cam.yaw = 0; shown = S.moment; stageT = 0; lastAid = S.aid.length; resetPeople(); }
+      const S = st, sc = S.sc, task = window.GAME_RULES.TASKS[S.ti];
+      const key = `${S.step === 'intro' ? 'intro' : task}:${S.ci}:${S.round}:${S.records.length}`;
+      if (key !== prevStep) { prevStep = key; first = true; cam.yaw = 0; shown = S.moment; stageT = 0; resetPeople(); }
       stageT += dt;
       // Gösterilen an, kural anına yumuşakça yaklaşır.
       if (first || S.moment < shown) shown = S.moment; else shown = Math.min(S.moment, shown + dt / (playing || 0.45));
       const m = shown, moving = Math.abs(S.moment - shown) > 0.01;
-      labels = [];
-      const { ref } = people;
+      labels = []; anchors = {};
+      const { ref, ada } = people;
       goals[-1].rotation.z = 0; goals[1].rotation.z = 0;
-      water.visible = bag.visible = oldBall.visible = false; bags.forEach((b) => { b.visible = false; });
-      const spots = spotFor(S);
-      cone.position.copy(spots.huni); bench.position.copy(spots.bank); loose.position.copy(spots.kale); loose.scale.x = S.flip;
-      cone.visible = bench.visible = true;
+      Object.values(items).forEach((o) => { o.visible = false; }); bags.forEach((b) => { b.visible = false; });
+      cone.visible = bench.visible = flag.visible = true;
+      const adaHome = () => move(ada, 6.9, -7.1, dt, 1, 'wheel', V(0, 0, 0));
 
-      if (S.step === 'intro' || task === 'T1') {
-        const done = (id) => S.resolved.includes(id);
-        const sweep = V(spots.su.x, 0, spots.su.z);
-        water.position.copy(sweep); water.visible = !done('su');
-        bag.position.set(spots.canta.x, 0, done('canta') ? 6.9 : spots.canta.z); bag.visible = true;
-        oldBall.position.set(done('eskitop') ? 7.1 : spots.eskitop.x, 0.22, done('eskitop') ? -7 : spots.eskitop.z); oldBall.visible = true;
-        bags.forEach((b) => { b.visible = done('kale'); });
-        const wob = done('kale') ? 0 : Math.sin(t * 2.4) * 0.035;
-        goals[S.flip].rotation.z = wob;
+      if (S.step === 'intro') {
+        // Açılış: hakem önde, takım arkasında.
+        ref.at(-1.6, 2.6, 0.15); ref.play('wave');
+        [['deniz', 0.6, -0.6], ['mert', 1.9, -1.2], ['ece', -0.3, -1.4], ['can', -1.6, -1.6], ['sude', -4.4, -0.2], ['ali', -3, -0.9]].forEach(([k, x, z], i) => move(people[k], x, z, dt, 2, i % 2 ? 'cheer' : 'idle', V(x, 0, 12)));
+        adaHome();
+        cone.visible = bench.visible = flag.visible = false;
+        balls.play.visible = true; balls.play.position.set(-0.6, 0.22, 2.9);
+        cam.wantLook.set(0.2, 0.85, 1.2); cam.wantPos.set(0.2, 2.0, 7.3);
+      } else if (task === 'T1') {
+        const done = (id) => S.resolved.includes(id), spots = spotFor(sc);
+        cone.position.copy(spots.huni); bench.position.copy(spots.bank); flag.position.copy(spots.bayrak); loose.position.copy(spots.kale); loose.scale.x = sc.flip;
+        sc.items.forEach((id) => {
+          const o = items[id], sp = spots[id];
+          if (!o || id === 'kale' || id === 'huni' || id === 'bank' || id === 'bayrak') return;
+          o.visible = !(done(id) && (id === 'su' || id === 'cukur'));
+          o.position.set(sp.x, id === 'eskitop' ? 0.22 : 0, sp.z);
+          if (done(id)) o.position.z = 7.3 + (id === 'ip' ? 0.3 : 0);
+        });
+        bags.forEach((b) => { b.visible = sc.items.includes('kale') && done('kale'); });
+        goals[sc.flip].rotation.z = sc.items.includes('kale') && !done('kale') ? Math.sin(t * 2.4) * 0.035 : 0;
         let target = V(0, 0, 4.2), at = V(0, 0, 0);
-        if (S.sel) { const sp = spots[S.sel]; at = sp; target = V(sp.x + (sp.x > 0 ? -1.6 : 1.6), 0, sp.z < -6 ? sp.z + 1.6 : sp.z > 5 ? sp.z - 1.2 : sp.z + 0.3); if (S.sel === 'kale') target.set(sp.x - S.flip * 1.9, 0, 0.8); }
-        const there = move(ref, target.x, target.z, dt, 5, S.step === 'judge' ? 'interact-right' : 'idle', S.sel ? at : V(0, 0, 10));
-        if (there && S.step === 'kickoff') ref.play('holding-right');
-        move(people.ada, 6.9, -7.1, dt, 1, 'wheelchair-sit', V(0, 0, 0));
-        [['deniz', -2.4, -7.2], ['mert', -1.2, -7.4], ['ece', 0, -7.2], ['can', 1.2, -7.4], ['ali', 2.4, -7.2], ['sude', -3.6, -7.4]].forEach(([k, x, z], i) => move(people[k], x, z, dt, 2, i % 3 === 1 ? 'emote-yes' : 'idle', V(x, 0, 6)));
-        if (S.sel) { cam.wantLook.set(at.x, 0.3, at.z); cam.wantPos.set(at.x * 0.72, 4.6, at.z + 6.4); }
-        else { cam.wantLook.set(0, 0, -1.9); cam.wantPos.set(0, 9, 16.2); }
+        if (S.sel) { const sp = spots[S.sel]; at = sp; target = V(sp.x + (sp.x > 0 ? -1.5 : 1.5), 0, sp.z < -6 ? sp.z + 1.4 : sp.z > 5 ? sp.z - 1.2 : sp.z + 0.3); if (S.sel === 'kale') target.set(sp.x - sc.flip * 1.9, 0, 0.8); }
+        const there = move(ref, target.x, target.z, dt, 5, S.step === 'judge' ? 'idle' : 'ready', S.sel ? at : V(0, 0, 10));
+        if (there && S.step === 'kickoff') ref.play('whistle');
+        move(ada, 6.9, -7.1, dt, 1, 'wheel', V(0, 0, 0));
+        [['deniz', -2.4, -7.2], ['mert', -1.2, -7.4], ['ece', 0, -7.2], ['can', 1.2, -7.4], ['ali', 2.4, -7.2], ['sude', -3.6, -7.4]].forEach(([k, x, z], i) => move(people[k], x, z, dt, 2, i % 3 === 1 ? 'cheer' : 'idle', V(x, 0, 6)));
+        if (S.sel) { cam.wantLook.set(at.x, 0.4, at.z); cam.wantPos.set(at.x * 0.8, 3.9, at.z + 5.4); }
+        else { cam.wantLook.set(0, 0, -1.2); cam.wantPos.set(0, 9.4, 14.6); }
         if (S.step === 'walk' || S.step === 'judge') {
-          window.GAME_RULES.ITEMS.forEach((it, i) => {
-            if (done(it.id)) return;
-            const sp = spots[it.id];
+          sc.items.forEach((id, i) => {
+            if (done(id)) return;
+            const sp = spots[id];
             rings[i].visible = true; rings[i].position.set(sp.x, 0.02, sp.z); rings[i].scale.setScalar(1 + Math.sin(t * 3 + i) * 0.06);
-            labels.push({ action: `go-${it.id}`, at: V(sp.x, it.id === 'kale' ? 2.5 : 1.35, sp.z), hidden: S.sel === it.id });
+            anchors[`go-${id}`] = V(sp.x, id === 'kale' ? 2.4 : id === 'bayrak' ? 1.5 : 1, sp.z);
           });
+          if (S.sel) anchors.menu = V(at.x, 0.6, at.z);
         }
+        if (S.step === 'kickoff') anchors.menu = V(ref.pos.x, 1, ref.pos.z);
       } else if (task === 'T2') {
-        const e = S.ball.enter, sd = S.ball.side, hit = e + 4;
+        const e = sc.enter, sd = sc.side, hit = e + 4, run = people[sc.runner];
         const stopped = S.step === 'result';
         const mm = stopped ? S.call : m;
-        // Mert topu sürerek yan çizgiye doğru koşar; Ece önünü kapatır.
+        // Topu süren yan çizgiye doğru koşar; savunan önünü kapatır.
         const k = ramp(mm, 0, hit), mx = lerp(-6, -0.6, k), mz = lerp(-sd * 1.2, sd * 1.2, k);
         const fell = mm > hit;
-        actor(people.mert, mx, mz, moving && !fell, mx + 3, mz + sd, 'idle'); if (fell) people.mert.play('fall', true);
-        balls.play.visible = true; balls.play.position.set(mx + 0.55, 0.22 + Math.abs(Math.sin(mm * 4)) * 0.05, mz + sd * 0.15);
-        actor(people.ece, lerp(5, 2.4, ramp(mm, 0, 11)), lerp(sd * 3, sd * 0.6, ramp(mm, 0, 11)), moving, mx, mz);
-        actor(people.can, lerp(3, 4.6, ramp(mm, 0, 11)), lerp(-sd * 3.5, -sd * 2.4, ramp(mm, 0, 11)), moving, mx, mz);
-        actor(people.deniz, lerp(-4, 1, ramp(mm, 0, 11)), lerp(-sd * 4, -sd * 3, ramp(mm, 0, 11)), moving, mx, mz);
-        actor(people.ali, -6.5, sd * 7.6, false, 0, 0, 'emote-no');
-        // Birinci yabancı top kalenin arkasından, sahanın dışından geçer.
-        balls.behind.visible = mm >= 0.5 && mm < 6.5; balls.behind.position.set(10.6, 0.22, lerp(-5.5, 5.5, ramp(mm, 0.5, 5.5))); balls.behind.rotation.x = mm * 3;
+        actor(run, mx, mz, fell ? 'trip' : moving ? 'run' : 'dribble', mx + 3, mz + sd);
+        balls.play.visible = true; balls.play.position.set(mx + 0.6, 0.22 + Math.abs(Math.sin(mm * 4)) * 0.05, mz + sd * 0.15);
+        const others = ['ece', 'can', 'deniz', 'ali', 'mert'].filter((k2) => k2 !== sc.runner);
+        const go = moving ? 'run' : 'ready';
+        actor(people[others[0]], lerp(5, 2.4, ramp(mm, 0, 11)), lerp(sd * 3, sd * 0.6, ramp(mm, 0, 11)), go, mx, mz);
+        actor(people[others[1]], lerp(3, 4.6, ramp(mm, 0, 11)), lerp(-sd * 3.5, -sd * 2.4, ramp(mm, 0, 11)), go, mx, mz);
+        actor(people[others[2]], lerp(-4, 1, ramp(mm, 0, 11)), lerp(-sd * 4, -sd * 3, ramp(mm, 0, 11)), go, mx, mz);
+        actor(people[others[3]], -6.5, sd * 7.6, 'wave', 0, 0);
+        const fr = sc.object === 'frizbi', extra = fr ? disc : balls.extra, y = fr ? 0.3 : 0.22;
+        // Birinci yabancı cisim kalenin arkasından, sahanın dışından geçer.
+        const behind = fr ? disc : balls.behind;
+        if (mm >= 0.5 && mm < Math.min(6, e - 1)) { behind.visible = true; behind.position.set(10.6, y, lerp(-5.5, 5.5, ramp(mm, 0.5, 5.5))); }
         const ez = sd * (6 + (e - mm) * 1.2);
-        balls.extra.visible = mm >= e - 3; balls.extra.position.set(mx + 0.9 + (mm < hit ? (hit - mm) * 0.12 : 0.1), 0.22, mm < hit ? ez : sd * 1.25); balls.extra.rotation.x = -sd * mm * 3;
-        move(people.ada, 6.9, -7.1, 0, 1, 'wheelchair-sit', V(0, 0, 0));
-        ref.at(1.6, -sd * 2.2); ref.face(mx, mz); ref.play(stopped ? 'holding-right' : 'idle');
-        cam.wantLook.set(1.2, 0, sd * 0.4); cam.wantPos.set(3.5, 7.4, -sd * 12);
+        if (mm >= e - 1.5) { extra.visible = true; extra.position.set(mx + 0.9 + (mm < hit ? (hit - mm) * 0.12 : 0.1), y, mm < hit ? ez : sd * 1.25); extra.rotation.y = mm * 3; }
+        move(ada, 6.9, -7.1, 0, 1, 'wheel', V(0, 0, 0));
+        ref.at(1.6, -sd * 2.2); ref.face(mx, mz); ref.play(stopped ? 'whistle' : 'ready');
+        cam.wantLook.set(0.6, 0.2, sd * 0.6); cam.wantPos.set(2.8, 6.4, -sd * 10.5);
+        if (!stopped && S.step === 'clip') anchors.whistle = V(ref.pos.x, 0.9, ref.pos.z);
       } else if (task === 'T3') {
-        const c = S.clips[S.ci], victim = c.team === 'kirmizi' ? ['mert', 'ali'] : ['ece', 'can'], other = c.team === 'kirmizi' ? ['sude', 'can'] : ['ali', 'deniz'];
-        const a = people[victim[0]], d = people[other[0]], sd = c.side;
+        const c = sc.clips[S.ci], pair = PAIRS[c.pair], red = c.team === 'kirmizi';
+        const attName = red === (CAST[pair[0]].shirt === RED) ? pair[0] : pair[1];
+        const defName = attName === pair[0] ? pair[1] : pair[0];
+        const a = people[attName], d = people[defName];
+        const nearKey = Object.keys(c.views).find((v) => c.views[v] === 'near');
+        const near = viewPos(c, nearKey), fwd = toP(near);
+        // Pozisyon, yakın noktadan tam yandan görünecek biçimde kurulur: u koşu yönü, fwd derinlik.
+        const u = V(fwd.z, 0, -fwd.x).multiplyScalar(c.side);
+        const at = (along, depth) => V(P.x, 0, P.z).addScaledVector(u, along).addScaledVector(fwd, depth);
         const contact = 6;
-        // Topu süren x ekseninde gelir; savunmacı yandan yaklaşır.
-        const ax = lerp(-4.6, P.x - (c.foul ? 0.15 : 0.75), ramp(m, 0, contact)) + (c.foul ? ramp(m, contact, 7) * 0.45 : ramp(m, contact, 11) * 3.2);
-        const az = P.z - (c.foul ? 0 : ramp(m, contact, 9) * sd * 0.8);
-        const dz = lerp(sd * 4.4, P.z + sd * (c.foul ? 0.42 : 1.15), ramp(m, 1.5, contact));
-        const dx = P.x + (c.foul ? 0.05 : 0.35);
-        actor(a, ax, az, moving && !(c.foul && m > contact), ax + 3, az);
-        if (c.foul && m > contact + 0.15) a.play('fall', true);
-        actor(d, dx, dz, moving && m < contact, dx, P.z - sd * 2);
-        if (m >= contact - 0.4 && m < contact + 2.5) d.play('attack-kick-right', true);
+        const aa = lerp(-4.4, -0.45, ramp(m, 0, contact)) + (c.foul ? ramp(m, contact, 7) * 0.2 : ramp(m, contact, 11) * 2.6);
+        const ap = at(aa, c.foul ? 0 : ramp(m, contact, 9) * 0.5);
+        const da = lerp(3.4, c.foul ? 0.3 : 0.92, ramp(m, 2, contact)), dp = at(da, lerp(0.9, 0.04, ramp(m, 2, contact)));
+        actor(a, ap.x, ap.z, c.foul && m > contact + 0.2 ? 'trip' : m >= contact - 0.3 && m < contact + 0.6 ? 'dribble' : moving ? 'run' : 'dribble', ap.x + u.x, ap.z + u.z);
+        actor(d, dp.x, dp.z, m >= contact - 0.5 ? 'tackle' : moving ? 'run' : 'ready', dp.x - u.x, dp.z - u.z);
+        // Faulde ayak ayağa değer, top geride kalır. Temizde ayak yalnız topa değer, top uzaklaşır.
         balls.play.visible = true;
-        if (m <= contact) balls.play.position.set(ax + 0.6, 0.22, az);
-        else if (c.foul) balls.play.position.set(ax + 0.6 + ramp(m, contact, 8) * 0.25, 0.22, az);
-        else balls.play.position.set(lerp(P.x - 0.15, P.x + 2.4, ramp(m, contact, 10)), 0.22, lerp(P.z, P.z - sd * 3.6, ramp(m, contact, 10)));
-        balls.play.rotation.z = -m * 2.4;
-        move(people.ada, 6.9, -7.1, 0, 1, 'wheelchair-sit', V(0, 0, 0));
+        // Faulde top koşanın gerisinde kalır; ayakların önü açık durur.
+        const bp = c.foul && m > contact - 1.5 ? at(-1.3, lerp(0, 0.8, ramp(m, contact - 1.5, contact)))
+          : m <= contact ? at(lerp(-3.8, c.foul ? -1.3 : 0.2, ramp(m, 0, contact)), 0)
+          : c.foul ? at(-1.3, 0.8)
+            : at(lerp(0.2, -0.6, ramp(m, contact, 9)), lerp(0, 3.2, ramp(m, contact, 10)));
+        balls.play.position.set(bp.x, 0.22, bp.z); balls.play.rotation.z = -m * 2.4;
+        move(ada, 6.9, -7.1, 0, 1, 'wheel', V(0, 0, 0));
         const choosing = S.step === 'spot';
         const where = S.view ? viewPos(c, S.view) : V(-2, 0, 8.4);
         // Kapalı noktanın önünde iki oyuncu durur: görüş gerçekten kapanır.
         const blockedKey = Object.keys(c.views).find((v) => c.views[v] === 'blocked');
         const bref = viewPos(c, blockedKey), bc = camFor(bref);
-        const dir = V(P.x - bc.x, 0, P.z - bc.z).normalize(), perp = V(-dir.z, 0, dir.x);
-        const stand = V(bc.x, 0, bc.z).addScaledVector(dir, Math.hypot(P.x - bc.x, P.z - bc.z) * 0.56);
-        ['sude', 'can', 'ali', 'deniz'].filter((k) => k !== other[0] && k !== victim[0]).slice(0, 2).forEach((k, i) => {
-          const q = stand.clone().addScaledVector(perp, i ? 0.42 : -0.34).addScaledVector(dir, i * 0.3);
-          actor(people[k], q.x, q.z, false, P.x, P.z, 'idle');
+        const dir = toP(bc), perp = V(-dir.z, 0, dir.x);
+        const stand = V(bc.x, 0, bc.z).addScaledVector(dir, Math.hypot(P.x - bc.x, P.z - bc.z) * 0.52);
+        ['can', 'sude', 'ali', 'deniz'].filter((k) => k !== attName && k !== defName).slice(0, 2).forEach((k, i) => {
+          const q = stand.clone().addScaledVector(perp, i ? 0.3 : -0.26).addScaledVector(dir, i * 0.3);
+          actor(people[k], q.x, q.z, 'idle', P.x, P.z);
         });
         if (choosing) {
-          move(ref, -2, 8.2, dt, 6, 'idle', P);
-          ['v1', 'v2', 'v3'].forEach((v, i) => { const q = viewPos(c, v); rings[i].visible = true; rings[i].position.set(q.x, 0.02, q.z); labels.push({ action: `view-${v}`, at: V(q.x, 0.9, q.z) }); });
+          move(ref, -2, 8, dt, 6, 'ready', P);
+          ['v1', 'v2', 'v3'].forEach((v, i) => { const q = viewPos(c, v); rings[i].visible = true; rings[i].position.set(q.x, 0.02, q.z); anchors[`view-${v}`] = V(q.x, 0.7, q.z); });
           rings[3].visible = true; rings[3].position.set(P.x, 0.02, P.z);
-          cam.wantLook.set(P.x - 0.5, 0, P.z + 0.6); cam.wantPos.set(P.x - 0.5, 17, 13);
+          cam.wantLook.set(P.x - 0.4, 0, P.z + 0.8); cam.wantPos.set(P.x - 0.4, 15, 12);
         } else {
-          const there = move(ref, where.x, where.z, dt, 9, 'idle', P);
-          if (there) { ref.face(P.x, P.z); if (S.step === 'signal') ref.play('interact-right'); }
+          const there = move(ref, where.x, where.z, dt, 9, 'ready', P);
+          if (there) { ref.face(P.x, P.z); if (S.step === 'signal') ref.play('whistle'); }
           if (S.step === 'result') {
-            if (S.choice === 'devam') ref.play('holding-both');
-            else { const goalX = S.choice === 'kirmizi' ? 9 : -9; ref.face(goalX, ref.pos.z); ref.play('holding-right'); }
+            if (S.choice === 'devam') ref.play('advantage');
+            else { ref.face(S.choice === 'kirmizi' ? 9 : -9, ref.pos.z); ref.play('point'); }
           }
-          const cp = camFor(where);
           // İzlerken hakemin gözündeyiz (kendi gövdesi görünmez); işaret verirken geriden bakarız.
-          if (S.step === 'clip') { ref.root.visible = false; cam.wantLook.set(P.x, 0.45, P.z); cam.wantPos.copy(cp); }
+          if (S.step === 'clip') { ref.root.visible = false; cam.wantLook.set(P.x, 0.4, P.z); cam.wantPos.copy(camFor(where)); }
           else {
-            const d = V(P.x - where.x, 0, P.z - where.z).normalize(), side = V(-d.z, 0, d.x);
-            cam.wantLook.set(where.x + d.x * 1.3, 0.8, where.z + d.z * 1.3);
-            cam.wantPos.set(where.x, 3.6, where.z).addScaledVector(d, -3.6).addScaledVector(side, 2.6);
+            const d2 = toP(where), side = V(-d2.z, 0, d2.x);
+            cam.wantLook.set(where.x + d2.x * 1.3, 0.8, where.z + d2.z * 1.3);
+            cam.wantPos.set(where.x, 2.8, where.z).addScaledVector(d2, -3).addScaledVector(side, 2.4);
+            if (S.step === 'signal') anchors.menu = V(ref.pos.x, 0.9, ref.pos.z);
           }
         }
       } else {
-        const D = V(1.4, 0, 1.2), has = (k) => S.aid.includes(k);
-        const fallK = Math.min(1, stageT / 1.1);
-        if (fallK < 1 && !S.aid.length) { people.deniz.at(lerp(-1.6, D.x, fallK), D.z, Math.PI / 2); people.deniz.play(fallK > 0.55 ? 'fall' : 'sprint', fallK > 0.55); }
-        else { people.deniz.at(D.x, D.z, 0.35); people.deniz.play(wrongKind === 'lift' && wrongT > 0 ? 'idle' : 'sit', true); }
-        if (wrongKind === 'lift' && wrongT > 0) people.deniz.root.position.y = 0;
-        const fwd = V(Math.sin(0.35), 0, Math.cos(0.35));
-        const ankle = D.clone().addScaledVector(fwd, 0.62); ankle.y = has('raise') ? 0.42 : 0.2;
-        aid.raise.visible = has('raise'); aid.raise.position.set(ankle.x, 0.13, ankle.z); aid.raise.rotation.y = 0.35;
-        aid.wrap.visible = has('wrap'); aid.wrap.position.copy(ankle); aid.wrap.rotation.y = 0.35;
-        aid.cold.visible = has('cold') && !has('wrap'); aid.cold.position.set(ankle.x, ankle.y + 0.08, ankle.z); aid.cold.rotation.y = 0.35;
-        if (has('wrap')) { aid.cold.visible = true; aid.cold.position.y = ankle.y + 0.2; }
-        const back = has('space');
-        [['mert', -0.9, -0.5, -4.2, -2.4], ['ece', 0.2, -1.4, -1.6, -4], ['can', 2.7, -0.4, 5.4, -2.2], ['ali', -0.6, 2.3, -3.6, 3.8], ['sude', 2.9, 1.9, 5.8, 3.4]].forEach(([k, x, z, bx, bz]) => {
-          const running = !has('whistle');
-          if (running) { const a = stageT * 0.9 + x * 2; move(people[k], D.x + Math.cos(a) * 4.6, D.z + Math.sin(a) * 3.2, dt, 4.2, 'idle', D); }
-          else move(people[k], back ? bx : x, back ? bz : z, dt, 3.5, 'idle', D);
+        const D = AT[sc.spot], has = (k) => S.aid.includes(k), rel = (x, z) => V(D.x + x, 0, D.z + z);
+        const hurt = people[sc.hurt], turn = 0.45;
+        const fallK = Math.min(1, stageT / 1);
+        if (fallK < 1 && !S.aid.length) { hurt.at(lerp(D.x - 2.4, D.x, fallK), D.z, Math.PI / 2); hurt.play(fallK > 0.55 ? 'trip' : 'run'); }
+        else { hurt.at(D.x, D.z, turn); hurt.play(wrongT > 0 && ['press', 'rub', 'pull', 'lift', 'stand', 'walk'].includes(wrongKind) ? 'rest' : has('raise') ? 'rest' : 'sit'); }
+        sitting(hurt);
+        // Yanlış uygulamada Deniz sarsılır: sonuç görünür.
+        if (wrongT > 0.9) hurt.root.position.x += Math.sin(wrongT * 40) * 0.04;
+        const fwd = V(Math.sin(turn), 0, Math.cos(turn)), right = V(-fwd.z, 0, fwd.x);
+        const ankle = D.clone().addScaledVector(fwd, has('raise') ? 0.55 : 0.47).addScaledVector(right, sc.leg === 'sağ' ? 0.1 : -0.02);
+        ankle.y = has('raise') ? 0.27 : 0.1;
+        aid.raise.visible = has('raise'); aid.raise.position.set(ankle.x, 0.08, ankle.z); aid.raise.rotation.y = turn;
+        aid.wrap.visible = has('wrap'); aid.wrap.position.copy(ankle); aid.wrap.rotation.y = turn;
+        aid.cold.visible = has('cold'); aid.cold.position.set(ankle.x, ankle.y + (has('wrap') ? 0.17 : 0.1), ankle.z); aid.cold.rotation.y = turn;
+        const bagAt = rel(-2.3, 0.9);
+        aid.bag.visible = true; aid.bag.position.copy(bagAt); aid.bag.rotation.y = 0.3;
+        const friends = [sc.hurt === 'mert' ? 'deniz' : 'mert', sc.hurt === 'ece' ? 'deniz' : 'ece', 'can', 'ali', 'sude'].filter((k, i, all) => all.indexOf(k) === i);
+        const close = [[1.0, -0.9], [0.1, -1.3], [-0.9, -0.9], [1.7, -0.3], [-1.3, -0.1]], wide = [[2.6, -1.9], [3.4, -1.2], [2.0, -2.5], [4.1, -0.5], [1.2, -2.9]];
+        friends.forEach((k, i) => {
+          if (!has('whistle')) { const a = stageT * 0.9 + i * 1.3; move(people[k], D.x + Math.cos(a) * 4.4, D.z + Math.sin(a) * 2.6 - 0.6, dt, 4.2, 'ready', D); }
+          else { const q = has('space') ? wide[i] : close[i]; move(people[k], D.x + q[0], D.z + q[1], dt, 3.5, has('space') ? 'idle' : 'ready', D); }
         });
-        const near = has('ask') ? V(D.x + 1.1, 0, D.z + 0.35) : V(D.x + 2.6, 0, D.z + 1.6);
-        const there = move(ref, near.x, near.z, dt, 4, has('ask') ? 'crouch' : has('whistle') ? 'holding-right' : 'idle', D);
+        const rp = has('ask') ? rel(1.15, 0.35) : rel(2.3, 1.1);
+        const there = move(ref, rp.x, rp.z, dt, 4, has('ask') ? 'kneel' : has('whistle') ? 'whistle' : 'ready', D);
         if (there) ref.face(D.x, D.z);
-        if (has('teacher')) move(people.hoca, D.x - 1.3, D.z + 0.2, dt, 3.6, 'idle', D); else { people.hoca.at(-6, 3); people.hoca.root.visible = false; }
-        move(people.ada, has('cold') ? D.x + 0.4 : 6.9, has('cold') ? D.z - 1.5 : -7.1, dt, 4, 'wheelchair-sit', D);
-        people.ada.play('wheelchair-sit');
-        balls.play.visible = true; balls.play.position.set(-1.8, 0.22, D.z + 1.1);
-        cam.wantLook.set(D.x + 0.3, 0.35, D.z); cam.wantPos.set(D.x + 1.2, 4.6, D.z + 6.4);
+        const tp = has('teacher') ? rel(-1.15, 0.1) : rel(-2.9, -1.5);
+        const came = move(people.hoca, tp.x, tp.z, dt, 3.2, 'idle', D);
+        if (has('teacher') && came) people.hoca.play('kneel');
+        move(ada, D.x - 4.9, D.z + 0.3, dt, 4, 'wheel', D);
+        balls.play.visible = true; balls.play.position.set(D.x - 0.4, 0.22, D.z + 2.3);
+        cam.wantLook.set(D.x + 0.1, 0.45, D.z - 0.1); cam.wantPos.set(D.x + 0.4, 3.4, D.z + 5.5);
+        if (S.step === 'care') {
+          anchors['obj-ref'] = V(ref.pos.x + 0.15, has('ask') ? 1.25 : 1.7, ref.pos.z);
+          anchors['obj-friends'] = V(people[friends[0]].pos.x + 0.3, 1.7, people[friends[0]].pos.z);
+          anchors['obj-hurt'] = V(D.x, 1.15, D.z);
+          anchors['obj-teacher'] = V(people.hoca.pos.x, has('teacher') ? 1.5 : 2.1, people.hoca.pos.z);
+          anchors['obj-bag'] = V(bagAt.x, 0.75, bagAt.z);
+          anchors['obj-foot'] = V(ankle.x + 0.05, 0.05, ankle.z + 0.55);
+          if (S.focus) anchors.menu = anchors[`obj-${S.focus}`] || (S.focus === 'ref' ? V(ref.pos.x, 1, ref.pos.z) : null);
+        }
+        anchors.hurt = V(D.x, 1.5, D.z);
       }
-      if (lastAid !== S.aid.length) lastAid = S.aid.length;
       wrongT = Math.max(0, wrongT - dt);
 
       // Kamera: ekran oranı darsa biraz geri çekilir; çocuk sola/sağa bakabilir.
@@ -408,11 +438,10 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       const k = first || reducedMotion ? 1 : 1 - Math.exp(-dt * 3.4);
       cam.pos.lerp(want, k); cam.look.lerp(cam.wantLook, k);
       camera.position.copy(cam.pos); camera.lookAt(cam.look);
-      Object.values(people).forEach((p) => { if (p.root.visible) p.update(first ? 1 : dt * (task === 'T2' || task === 'T3' ? (moving || S.step === 'spot' || m > 0 && p.anim() === 'idle' ? 1 : p.anim() === 'idle' ? 1 : 0.25) : 1)); });
+      Object.values(people).forEach((p) => { if (p.root.visible) p.update(dt, first || reducedMotion); });
       first = false;
       // Ad etiketleri
-      if (task === 'T4' && S.step !== 'intro') labels.push({ name: 'Deniz', at: V(people.deniz.pos.x, 1.75, people.deniz.pos.z) });
-      if (ref.root.visible && S.step !== 'intro' && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 2.2, ref.pos.z) });
+      if (ref.root.visible && S.step !== 'intro' && task !== 'T4' && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
       renderer.render(scene, camera);
     },
     wrong(kind) { wrongKind = kind; wrongT = 1.6; },

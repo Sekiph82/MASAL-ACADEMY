@@ -20,14 +20,13 @@
 <main id="world" data-ga-world data-ga-art-stage>
   <canvas id="stage" aria-hidden="true" data-ga-world-surface></canvas>
   <div id="spots"></div>
+  <div id="menu" hidden></div>
   <div id="turn"><button type="button" id="turn-l">↶</button><button type="button" id="turn-r">↷</button></div>
   <p id="moment" hidden></p>
+  <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
+  <div id="ctrl"></div>
   <div id="card" hidden></div>
 </main>
-<footer id="deck">
-  <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
-  <div id="acts"></div>
-</footer>
 <span id="caption" data-masal-caption></span>
 <script src="ga-kernel.js"></script>
 <script src="masal-bridge.js"></script>

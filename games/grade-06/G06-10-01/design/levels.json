@@ -1,1 +1,48 @@
-{ "version": 1, "beats": [ { "id": "L01", "kind": "teach", "intendedDifficulty": 2, "rules": ["K1","K2","K3","K4"], "newConcepts": ["risk ve önlem", "görüş açısı", "ilk yardım sırası"], "goal": "Açılış maçını güvenle yönet.", "minutes": 8 } ] }
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "risk ve önlem",
+        "oyunu durdurma anı"
+      ],
+      "goal": "Sahayı güvenli yap ve tehlikede oyunu durdur.",
+      "minutes": 4
+    },
+    {
+      "id": "L02",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "görüş açısı",
+        "çelme ile topa müdahale"
+      ],
+      "goal": "Ayakları gören yerden karar ver.",
+      "minutes": 3
+    },
+    {
+      "id": "L03",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "önce güvenlik",
+        "burkulmada bakım"
+      ],
+      "goal": "Yaralanan arkadaşa doğru yardım et.",
+      "minutes": 4
+    }
+  ]
+}
