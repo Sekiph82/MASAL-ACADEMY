@@ -22,7 +22,7 @@
    "boundary": "exact",
    "misconception": "Nesneler yan yana dizilince de üçgen olur.",
    "misconceptionSource": "tasarım varsayımı",
-   "mechanic": "Öğrenci üç gölgeyi kendisi yerleştirir; tepe, eşit aralık ve eksen ölçülür, yanlışın nedeni çizgiyle gösterilir.",
+   "mechanic": "Öğrenci gölgeleri kendisi yerleştirir; tepe, eşit aralık, örtme, boşluk, ritim, derinlik, oran ve ayna ölçülür, yanlışın nedeni çizgiyle gösterilir.",
    "verification": "rules.js judge() birim testleri"
   },
   {

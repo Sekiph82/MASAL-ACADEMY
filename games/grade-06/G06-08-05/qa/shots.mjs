@@ -84,65 +84,87 @@ try {
   const handles = () => frame.evaluate(() => window.__room.handles());
   const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
   const pieceKey = async (verb, i) => { // çok parçalı görevde düğmeler seçili parçaya aittir
-    for (let n = 0; n < 4; n++) { if (await frame.locator(`[data-ga-action="${verb}:${i}"]`).count()) return tap(`${verb}:${i}`); await frame.locator('#pieceNext').click(); }
+    for (let n = 0; n < 4; n++) { if (await frame.locator(`[data-ga-action="${verb}:${i}"]`).count()) return tap(`${verb}:${i}`); await frame.evaluate(() => document.getElementById('pieceNext').click()); }
   };
+  // İki parmak: a0,b0 → a1,b1.
+  const two = async (a0, b0, a1, b1) => {
+    const pts = (k) => [a0, b0].map((p, i) => { const q = [a1, b1][i]; return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k, id: i + 1 }; });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(0) });
+    for (let n = 1; n <= 8; n++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(n / 8) });
+    await page.waitForTimeout(90); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(350);
+  };
+  const twist = async (x, y, deg) => {
+    const a = (deg * Math.PI) / 180, r = 48, cx = Math.cos(a) * r, cy = Math.sin(a) * r;
+    await two([x - r, y], [x + r, y], [x - cx, y - cy], [x + cx, y + cy]);
+  };
+  const pinch = async (x, y, from, to) => two([x - from / 2, y], [x + from / 2, y], [x - to / 2, y], [x + to / 2, y]);
+  const verdict = () => frame.evaluate(() => window.GAME_RULES.verdict(window.__GA__.state()));
+  let tapped = 0, waits = 100;
   const solveTouch = async () => {
     let s = await S();
     const q = s.task;
     const u = await frame.evaluate(() => window.__room.unitPx());
-    if (q.lamp) {
-      const px = (await frame.evaluate(() => document.getElementById('stage').clientHeight)) / 26;
-      gestures++;
-      if (q.lamp.includes('x')) await swipe(width * 0.45, height * 0.5, width * 0.45 - s.lamp.x * px, height * 0.5 + s.lamp.y * px);
-      else await swipe(width * 0.45, height * 0.5, width * 0.45 - s.lamp.d * px, height * 0.5);
-    } else {
-      if (q.choose && !q.choose.free) await tap(`pick:${s.queue[s.ti].pieces[q.choose.i].shape}`);
-      for (let i = 0; i < q.pieces.length; i++) {
-        const p = (await S()).task.pieces[i];
-        if (p.lock) continue;
+    const ch = await frame.evaluate(() => document.getElementById('stage').clientHeight);
+    if (q.choose && !q.choose.free) await tap(`pick:${s.queue[s.ti].pieces[q.choose.i].shape}`);
+    for (let round = 0; round < 3; round++) {
+      s = await S();
+      if (s.stage !== 'play') break;
+      if (round && !(await verdict())) break;
+      if (q.lamp) {
+        const px = ch / 26;
+        if (q.lamp.includes('x') && Math.hypot(s.lamp.x, s.lamp.y) > 0.4) { gestures++; await swipe(width * 0.45, height * 0.5, width * 0.45 - s.lamp.x * px, height * 0.5 + s.lamp.y * px); }
         s = await S();
+        if (s.stage === 'play' && q.lamp.includes('d') && Math.abs(s.lamp.d) > 0.4) { gestures++; const sp = s.lamp.d * (ch / 30); await pinch(width * 0.45, height * 0.5, 120 + Math.max(0, -sp), 120 + Math.max(0, sp)); }
+        continue;
+      }
+      for (let i = 0; i < q.pieces.length; i++) {
+        s = await S();
+        const p = s.task.pieces[i];
+        if (p.lock || s.stage !== 'play') continue;
         let o = s.pose[i];
-        const aim = p.target || {};
+        const aim = p.target || {}, has = (c) => p.axes.includes(c);
         const d = { y: wrap(o.yaw - (aim.yaw || 0)), p: wrap(o.pitch - (aim.pitch || 0)), r: wrap(o.roll - (aim.roll || 0)) };
-        let dx = p.axes.includes('y') ? -d.y / 0.36 : p.axes === 'r' ? d.r / 0.36 : 0, dy = p.axes.includes('p') ? -d.p / 0.36 : 0;
-        if (Math.hypot(dx, dy) > 9) {
-          const h = (await handles()).find((x) => x.kind === 'turn' && x.id === i);
-          gestures++; await swipe(h.x, h.y, h.x + dx, h.y + dy);
-        }
-        if (p.move) {
-          s = await S(); o = s.pose[i];
-          const want = s.task.sol?.[i] || { u: 0, v: 0 };
-          if (Math.hypot(want.u - o.u, want.v - o.v) > 0.05) {
-            const h = (await handles()).find((x) => x.kind === 'move' && x.id === i);
-            gestures++; await swipe(h.x, h.y, h.x + (want.u - o.u) * u, h.y - (want.v - o.v) * u);
-          }
+        const at = async (kind) => (await handles()).find((x) => x.kind === kind && x.id === i);
+        const dx = has('y') ? -d.y / 0.36 : 0, dy = has('p') ? -d.p / 0.36 : 0;
+        if (Math.hypot(dx, dy) > 9) { const h = await at('turn'); gestures++; await swipe(h.x, h.y, h.x + dx, h.y + dy); }
+        if (has('r') && Math.abs(d.r) > 2) { const h = await at('turn'); gestures++; await twist(h.x, h.y, d.r); }
+        s = await S(); o = s.pose[i];
+        const want = s.task.sol?.[i] || { u: 0, v: 0, s: 1 };
+        if (p.size && s.stage === 'play' && Math.abs(want.s - o.s) > 0.04) { const h = await at('turn'); gestures++; await pinch(h.x, h.y, 110, 110 * (want.s / o.s)); }
+        s = await S(); o = s.pose[i];
+        if (p.move && s.stage === 'play' && Math.hypot(want.u - o.u, want.v - o.v) > 0.05) {
+          const h = await at('move'); gestures++; await swipe(h.x, h.y, h.x + (want.u - o.u) * u, h.y - (want.v - o.v) * u);
         }
       }
       if (q.rule?.axis) {
         s = await S();
-        const h = (await handles()).find((x) => x.kind === 'axis'), x = await frame.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; const top = [...R.wallList(s)].sort((a, b) => b.top - a.top)[0]; return top.x; });
-        gestures++; await swipe(h.x, h.y, h.x + (x - s.axis) * u, h.y);
+        const h = (await handles()).find((x) => x.kind === 'axis');
+        const x = await frame.evaluate(() => { const s = window.__GA__.state(), l = window.GAME_RULES.wallList(s); return (l[0].x + l[1].x) / 2; });
+        if (Math.abs(x - s.axis) > 0.03) { gestures++; await swipe(h.x, h.y, h.x + (x - s.axis) * u, h.y); }
       }
-      if (q.frame) await tap('frame:1');
     }
-    // Kalan küçük farklar düğmelerle tamamlanır (sayısı rapora yazılır).
-    for (let n = 0; n < 120; n++) {
+    if (q.frame) await tap('frame:1');
+    // Parmakla tutmayan bir şey kaldıysa düğmeler (sayısı rapora yazılır).
+    for (let n = 0; n < 60; n++) {
       s = await S();
-      if (s.stage !== 'play') return;
+      if (s.stage !== 'play') break;
       const next = await frame.evaluate(() => { const s = window.__GA__.state(); return window.GAME_RULES.verdict(s) ? window.GAME_RULES.nextMove(s) : null; });
       if (!next || next === 'bak' || next === 'settle') break;
       fallback++;
       byVerb[next.split(':')[0]] = (byVerb[next.split(':')[0]] || 0) + 1;
       const [verb, arg] = next.split(':');
       if (arg !== undefined && verb !== 'pick' && verb !== 'frame') await pieceKey(verb, arg);
-      else if (await frame.locator(`[data-ga-action="${next}"]`).count()) await tap(next);
-      else { await frame.locator('#pieceNext').click(); fallback--; }
+      else await tap(next);
     }
     s = await S();
-    if (s.stage === 'play' && q.rule) {
-      await tap('bak');
-      const d = await frame.evaluate(() => { const s = window.__GA__.state(), b = document.getElementById('bak'), r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { stage: s.stage, releases: s.releases, hidden: b.hidden, ga: b.dataset.gaAction, rule: !!s.task.rule, top: e && (e.id || e.className), v: window.GAME_RULES.verdict(s) }; });
-      if (d.stage === 'play' && !d.v) note.push(`bak sonrası ${JSON.stringify(d)}`);
+    if (s.stage === 'play' && q.rule) await tap('bak');
+    else if (s.stage === 'play') {
+      // Doğru yerdeyken 0,1–0,9 sn sonra yeniden dokun: yine tanınmalı.
+      const wait = waits; waits = waits >= 900 ? 100 : waits + 200;
+      await page.waitForTimeout(wait);
+      await touch('touchStart', width * 0.5, height * 0.3); await touch('touchEnd');
+      tapped++;
     }
     await frame.waitForFunction(() => window.__GA__.state().stage !== 'play', null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1800);
@@ -192,7 +214,7 @@ try {
   if (last < 99) note.push(`L${last} sonunda durdu`);
   else if (end.stage !== 'done') problems.push(`oyun bitmedi: L${end.lv + 1} ${end.stage}`);
   else await shot('L21-galeri', 2500);
-  note.push(`düğmeler ${JSON.stringify(byVerb)}`);
+  note.push(`düğmeler ${JSON.stringify(byVerb)}; geri sayım sırasında dokunulan görev ${tapped}`);
   note.push(`dokunuş hareketi ${gestures}, düğmeyle tamamlanan adım ${fallback}; geometri en az ${Math.min(...geo)} en çok ${Math.max(...geo)}`);
   const got = await page.evaluate(() => window.got);
   const count = {};

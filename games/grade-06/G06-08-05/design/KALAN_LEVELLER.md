@@ -111,24 +111,24 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 | 69 | Ressamın tablosundaki odağı bulup aynı düzeni kur. | Tablo ile aynı tepe. | E_ODAK: tablo odağı okunmadı. |
 | 70 | İki farklı odaklı iki resim art arda. | İki ayrı tepe. | E_AYNI: aynı tepe yinelendi. |
 
-## L71–L80 Eksen onarımı
+## L71–L80 Boşluk, ritim ve ayna
 
-- Çıktı: GS.6.4.1. Eylem: Bozulmuş düzeni eksene göre onarır; neyin eğdiğini söyler.
-- Tekrar: Bozulan nesne ve bozulma türü değişir.
-- Görsel/ses: Terazi çubuğu göstergesi; gıcırtı. MEB: bölüm sonu 1 yer.
+- Çıktı: GS.6.4.1. Eylem: L09, L12, L15, L17 ve L18 fikirlerini yeni biçimlerle kurar: aradaki boşluk, tekrar, derinlik, ayna, yarım.
+- Tekrar: Biçim, yön ve aralık değişir.
+- Görsel/ses: Yeni profil ve yarım parçalar; iki parmak sesi. MEB: bölüm sonu 1 yer.
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 71 | Tepe sağa kaymış. | Tepe iki yanın tam ortasına döner. | E_TEPE: eksen tepeden geçmiyor. |
-| 72 | Bir yan uzaklaşmış. | İki yan tepeye eşit uzaklıkta. | E_ARALIK: uzaklıklar farklı. |
-| 73 | İki meyve aynı yanda. | Her yanda bir. | E_DENGE: yan ağır. |
-| 74 | Tek iri nesne yanlardan birinde. | İri nesne tepeye. | E_DENGE: görsel ağırlık. |
-| 75 | Yalnız lambayı taşıyarak gölge ağırlığını dengele. | Gölgeler iki yana benzer. | E_ISIK: gölge tek yana yığıldı. (zenginleştirme) |
-| 76 | Yalnız bir nesneyi değiştirerek onar. | Tek parça değişince kural yeniden tutar. | E_ESIT: yanlar eş değil. |
-| 77 | Yalnız derinlikle onar. | İki yan boyu eşlenip tepe korunur. | E_ORAN: yan boylar farklı. |
-| 78 | Alt parça kaymış: tepenin altındaki gölgeyi yerine al. | Alt parça gölgesi tepenin tam altında. | E_TEPE: kaide yanda. |
-| 79 | İki hata birden. | İki neden de giderilir. | E_ARALIK: biri kaldı. |
-| 80 | Onardıktan sonra nedeni üç karttan seç. | Doğru neden kartı. | E_SAYI: neden yanlış okundu. |
+| 71 | İki profil arasında fincan biçimli boşluk bırak. | Aradaki ışık fincan çizgisiyle örtüşür. | E_BOSLUK: aralık dar. |
+| 72 | İki dal arasında kuş biçimli boşluk. | Boşluk kuş siluetiyle örtüşür. | E_BOSLUK: biri yüksekte. |
+| 73 | Büyük-küçük-büyük dönüşümlü ritim (beş gölge). | Boylar sırayla değişir, aralıklar eşit. | E_RITIM: sıra bozuldu. |
+| 74 | Aralığı giderek açılan ritim. | Her aralık öncekinden büyük. | E_ARALIK: iki aralık eşit. |
+| 75 | Üç sıra derinlik: ön, orta, arka. | Boy ve taban yüksekliği sırayla değişir. | E_DERINLIK: orta öne geçti. |
+| 76 | Örtme zinciri: elma fincanın, fincan testinin önünde. | İki kısmi örtme, hiçbiri kaybolmaz. | E_ORTME: biri tamamen kapandı. |
+| 77 | Yatay ayna: nesne ve sudaki yansıması. | Alt parça üsttekinin ters görüntüsü. | E_AYNA: yansıma düz. |
+| 78 | Sağ yarı hazır, sol yarıyı üç adaydan seç. | Doğru yarı, çizgiler buluşur. | E_YARIM: başka yarı. |
+| 79 | Dört parçalı simetrik desen (iki eksen). | Her parça iki eksene göre eşini bulur. | E_AYNA: bir çeyrek ters. |
+| 80 | Aynı parçadan iki gölge: biri dik, biri yan okunan iki resim art arda. | İki okuma da tanınır. | E_BICIM: ikinci okuma yok. |
 
 ## L81–L90 Oran ölçeri
 

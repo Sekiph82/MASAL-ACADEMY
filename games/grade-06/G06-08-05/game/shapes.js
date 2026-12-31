@@ -128,6 +128,28 @@
     return out;
   }
 
+  // Bir siluetin yalnız bir yarısı (x = 0 çizgisinden kesilir) ve ayna eşi.
+  const clip = (polys, side) => polys.map((poly) => {
+    const out = [];
+    poly.forEach((a, i) => {
+      const b = poly[(i + 1) % poly.length], inA = a[0] * side >= 0, inB = b[0] * side >= 0;
+      if (inA) out.push(a);
+      if (inA !== inB) { const t = a[0] / (a[0] - b[0]); out.push([0, a[1] + (b[1] - a[1]) * t]); }
+    });
+    return out;
+  }).filter((poly) => poly.length > 2);
+  const flip = (polys) => polys.map((poly) => poly.map(([x, y]) => [-x, y]));
+  SILHOUETTES.vazoSol = clip(SILHOUETTES.vazo, -1);
+  SILHOUETTES.vazoSag = clip(SILHOUETTES.vazo, 1);
+  SILHOUETTES.testiSag = clip(SILHOUETTES.testi, 1);
+  SILHOUETTES.surahiSag = clip(SILHOUETTES.surahi, 1);
+  SILHOUETTES.testiAyna = flip(SILHOUETTES.testi);
+  // Boşluk bulmacası: iki parçanın arasında kalan aydınlık bir vazo olur.
+  const WAIST = [[-1, 0.42], [-0.72, 0.6], [-0.35, 0.64], [0.05, 0.36], [0.4, 0.16], [0.7, 0.16], [0.86, 0.28], [1, 0.46]];
+  SILHOUETTES.profilSol = [[[-0.5, -1], ...WAIST.map(([y, w]) => [0.55 - w, y]), [-0.5, 1]]];
+  SILHOUETTES.profilSag = flip(SILHOUETTES.profilSol);
+  const GAP = WAIST.map(([y, w]) => [w, y]).concat([...WAIST].reverse().map(([y, w]) => [-w, y]));
+
   const ray = (u, v, s) => {
     const wx = WALL[0] + u, wy = WALL[1] + v;
     return [LAMP[0] + s * (wx - LAMP[0]), LAMP[1] + s * (wy - LAMP[1]), LAMP[2] * (1 - s)];
@@ -298,5 +320,5 @@
     return turned.get(key);
   }
 
-  window.GOLGE_SHAPES = { LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, shapeOpts, transform, matrix, lampAt, mask, overlap, stamp, pose, spans, rotate, axisRay };
+  window.GOLGE_SHAPES = { GAP, LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, shapeOpts, transform, matrix, lampAt, mask, overlap, stamp, pose, spans, rotate, axisRay };
 })();

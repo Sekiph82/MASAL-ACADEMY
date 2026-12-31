@@ -7,14 +7,15 @@
   const SIZE = 0.08;       // bir boy adımı
   const THRESH = 0.76;     // tek parçanın gölgesi hedefle bu kadar örtüşünce duruşu doğru
   const DOTS = [0.42, 0.52, 0.6, 0.68, THRESH];
+  const ANGLE = 6;        // duruşta parmak payı (derece)
   const SPOT = 0.17;       // yeri belli parçalarda kabul payı (duvar birimi)
   const SOLO = new Set(['solo', 'new']);
   const AXES = { y: 'yaw', p: 'pitch', r: 'roll' };
   const LEVELS = D.LEVELS.map((l, i) => ({ id: l.id, phase: i < 5 ? 'guided' : i < 10 ? 'transfer' : 'independent' }));
   const L = (n) => D.LEVELS[n - 1].id;
   const ERROR_TO_LEVEL = {
-    E_BICIM: L(9), E_ISIK: L(7), E_TEPE: L(14), E_ARALIK: L(12), E_SAYI: L(12), E_CAKISMA: L(12), E_DENGE: L(13), E_TABAN: L(13),
-    E_ODAK: L(15), E_ORAN: L(16), E_EKSEN: L(17), E_ESIT: L(18), E_GALERI: L(20),
+    E_BICIM: L(3), E_ISIK: L(7), E_TEPE: L(5), E_ARALIK: L(5), E_SAYI: L(5), E_BOSLUK: L(9), E_ORTME: L(10), E_CAKISMA: L(10), E_RITIM: L(12),
+    E_DENGE: L(13), E_TABAN: L(13), E_ODAK: L(14), E_DERINLIK: L(15), E_ORAN: L(16), E_EKSEN: L(17), E_AYNA: L(17), E_YARIM: L(18), E_PLAN: L(19), E_GALERI: L(20),
   };
 
   const r2 = (v) => Math.round(v * 100) / 100;
@@ -25,7 +26,7 @@
   const def = (S) => D.LEVELS[S.lv];
   const id = (S) => def(S).id;
   const taskId = (S) => `${id(S)}-T${S.ti + 1}`;
-  const maxHint = (S) => (SOLO.has(task(S).kind) ? 1 : 2);
+  const maxHint = () => 2; // önce nereye bakılacağı, sonra hareket
 
   // ---- duvardaki gölgelerin ölçüleri
   function bounds(shape, roll = 0) {
@@ -38,11 +39,12 @@
   function shadow(q, o) {
     const b = bounds(q.shape, q.target?.roll), k = q.k * (o.s || 1);
     const y = q.at[1] + (o.v || 0);
-    return { shape: q.shape, x: r2(q.at[0] + (o.u || 0)), base: r2(y + b.y0 * k), top: r2(y + b.y1 * k), w: r2((b.x1 - b.x0) * k), s: o.s || 1 };
+    return { shape: q.shape, x: r2(q.at[0] + (o.u || 0)), y: r2(y), base: r2(y + b.y0 * k), top: r2(y + b.y1 * k), w: r2((b.x1 - b.x0) * k), s: o.s || 1 };
   }
   const wallList = (S) => task(S).pieces.map((q, i) => shadow(q, S.pose[i]));
   /** Simetrik üçgen: üçgen kendi içinde ölçülür (tepe kendi tabanının ortasında, yanlar aynı hizada). */
   function judge(list, rule = {}, axisX = 0) {
+    if (rule.type) return KINDS[rule.type](list, rule, axisX);
     if (list.length !== 3) return 'E_SAYI';
     const l = [...list].sort((a, b) => a.x - b.x);
     for (let i = 0; i < 2; i++) if (l[i + 1].x - l[i].x < ((l[i].w + l[i + 1].w) / 2) * 0.72) return 'E_CAKISMA';
@@ -59,6 +61,53 @@
     return null;
   }
 
+  // Üçgen dışındaki kompozisyon kuralları. list, parça sırasıyla gelir.
+  const byX = (list) => [...list].sort((a, b) => a.x - b.x);
+  const clash = (l) => l.slice(1).some((o, i) => o.x - l[i].x < ((o.w + l[i].w) / 2) * 0.72);
+  const level = (list, tol = 0.16) => Math.max(...list.map((o) => o.base)) - Math.min(...list.map((o) => o.base)) <= tol;
+  const KINDS = {
+    // Boşluk: iki parça aynı hizada ve tam aralıkta; arada vazo kalır.
+    gap(list) { const [a, b] = list; return Math.abs(b.x - a.x - 0.88) > 0.12 ? 'E_BOSLUK' : level(list, 0.12) ? null : 'E_TABAN'; },
+    // Örtme: öndeki, arkadakinin bir bölümünü kapatır; tabanı daha aşağıdadır.
+    overlap(list, rule) {
+      const front = list.find((o) => o.shape === rule.front), back = list.find((o) => o !== front), d = Math.abs(front.x - back.x), half = (front.w + back.w) / 2;
+      if (d > half * 0.75 || d < half * 0.25) return 'E_ORTME';
+      return back.base - front.base < 0.12 ? 'E_DERINLIK' : null;
+    },
+    // Ritim: eşit aralık, aynı hiza, boylar sırayla büyür.
+    rhythm(list) {
+      const l = byX(list), up = l[2].s > l[0].s ? 1 : -1;
+      if ((l[1].s - l[0].s) * up < 0.14 || (l[2].s - l[1].s) * up < 0.14) return 'E_RITIM';
+      if (clash(l)) return 'E_CAKISMA';
+      if (Math.abs(l[1].x - l[0].x - (l[2].x - l[1].x)) > 0.18) return 'E_ARALIK';
+      return level(l) ? null : 'E_TABAN';
+    },
+    // Derinlik: öndeki iri ve aşağıda, arkadakiler küçük ve yukarıda.
+    depth(list, rule) {
+      const front = list.find((o) => o.shape === rule.front), back = list.filter((o) => o !== front);
+      if (back.some((o) => front.s < o.s * 1.2 || o.base - front.base < 0.22)) return 'E_DERINLIK';
+      return clash(byX(back)) ? 'E_CAKISMA' : null;
+    },
+    // Boy oranı: aynı hizada, eskizdeki gibi (boy katsayıları eşit).
+    line(list) {
+      if (clash(byX(list))) return 'E_CAKISMA';
+      if (!level(list)) return 'E_TABAN';
+      return list.some((o) => Math.abs(o.s - 1) > 0.09) ? 'E_ORAN' : null;
+    },
+    // Ayna simetrisi: kulplar dışa bakar, eksene uzaklık eşit.
+    mirror(list, rule, axisX) {
+      const l = byX(list);
+      if (l[0].shape !== 'testiAyna' || l[1].shape !== 'testi') return 'E_AYNA';
+      if (clash(l)) return 'E_CAKISMA';
+      if (!level(l)) return 'E_TABAN';
+      return Math.abs((l[0].x + l[1].x) / 2 - axisX) > 0.12 ? 'E_EKSEN' : null;
+    },
+    // Yarım: iki yarım aynı noktada buluşur.
+    join(list) { const [a, b] = list; return Math.abs(a.x - b.x) > 0.12 || Math.abs(a.base - b.base) > 0.14 ? 'E_YARIM' : null; },
+    // Taslak: her gölge taslaktaki yerine.
+    plan(list, rule) { return list.some((o, i) => Math.hypot(o.x - rule.spots[i][0], o.y - rule.spots[i][1]) > 0.2) ? 'E_PLAN' : null; },
+  };
+
   // ---- gölge ölçüleri
   const axesOf = (q) => [...q.axes].map((c) => AXES[c]);
   const aim = (q, a) => q.target?.[a] || 0;
@@ -66,15 +115,17 @@
     const q = task(S).pieces[i], o = S.pose[i];
     if (!axesOf(q).length) return true;
     const v = G.pose(q, o);
-    return v >= THRESH || (v >= THRESH - 0.06 && axesOf(q).every((a) => Math.abs(wrap(o[a] - aim(q, a))) <= 8));
+    return v >= 0.9 || (v >= THRESH - 0.1 && axesOf(q).every((a) => Math.abs(wrap(o[a] - aim(q, a))) <= ANGLE));
   };
   const spotted = (S, i) => Math.hypot(S.pose[i].u, S.pose[i].v) <= SPOT && Math.abs(S.pose[i].s - 1) <= 0.11;
   const lampKeys = (t) => [...(t.lamp.includes('x') ? ['x', 'y'] : []), ...(t.lamp.includes('d') ? ['d'] : [])];
   const lampOff = (S) => lampKeys(task(S)).some((k) => Math.abs(S.lamp[k]) > 0.5);
+  const wrongPick = (S) => { const c = task(S).choose; return !!c && !c.free && task(S).pieces[c.i].shape !== S.queue[S.ti].pieces[c.i].shape; };
   /** Şimdiki durum hedefi tutuyor mu? null = tuttu, yoksa neden. */
   function verdict(S) {
     const t = task(S);
     if (t.lamp) return lampOff(S) ? 'E_ISIK' : null;
+    if (wrongPick(S)) return t.rule ? 'E_YARIM' : 'E_BICIM';
     for (let i = 0; i < t.pieces.length; i++) if (!posed(S, i)) return 'E_BICIM';
     if (t.rule) return judge(wallList(S), t.rule, S.axis) || (t.frame && !S.frame ? 'E_GALERI' : null);
     for (let i = 0; i < t.pieces.length; i++) if ((t.pieces[i].move || t.pieces[i].size) && !spotted(S, i)) return 'E_BICIM';
@@ -85,6 +136,7 @@
   function score(S) {
     const t = task(S);
     if (near(S)) return 1;
+    if (wrongPick(S)) return 0.3;
     if (t.lamp) {
       const far = lampKeys(t).reduce((n, k) => n + Math.abs(S.lamp[k]), 0);
       return Math.max(0, THRESH - 0.01 - far * 0.04);
@@ -106,6 +158,7 @@
   // ---- görev kurma (tohumlu)
   /** Üçgenin bir çözümü: her parçanın (u,v,s) hedefi. İpucu oku ve kilitli parçalar bunu kullanır. */
   function solution(q) {
+    if (q.rule.type) return arrange(q);
     const tall = (p) => { const b = bounds(p.shape, p.target?.roll); return (b.y1 - b.y0) * p.k; };
     const order = q.pieces.map((_, i) => i).sort((a, b) => tall(q.pieces[b]) - tall(q.pieces[a]));
     const apex = q.rule.focus ? q.pieces.findIndex((p) => p.shape === q.rule.focus) : order[0];
@@ -121,6 +174,24 @@
     sol[sides[1]] = at(sides[1], gap, BASE);
     return { apex, sol };
   }
+  /** Üçgen dışındaki kuralların tanık yerleşimi. */
+  function arrange(q) {
+    const kind = q.rule.type;
+    const put = (i, x, y, s = 1) => { const p = q.pieces[i]; return { u: r2(Math.round((x - p.at[0]) / MOVE) * MOVE), v: r2(Math.round((y - p.at[1]) / MOVE) * MOVE), s }; };
+    const foot = (i, x, base, s = 1) => put(i, x, base - bounds(q.pieces[i].shape).y0 * q.pieces[i].k * s, s);
+    const at = q.pieces.findIndex((p) => p.shape === q.rule.front);
+    let sol;
+    if (kind === 'gap') sol = [put(0, -0.44, 0), put(1, 0.44, 0)];
+    else if (kind === 'overlap') { sol = []; const back = 1 - at; sol[back] = foot(back, 0.3, -0.45); const d = ((shadow(q.pieces[at], {}).w + shadow(q.pieces[back], {}).w) / 2) * 0.5; sol[at] = foot(at, 0.3 - d, -0.75); }
+    else if (kind === 'rhythm') sol = [foot(0, -1.2, -0.65, 0.76), foot(1, 0, -0.65, 1), foot(2, 1.28, -0.65, 1.24)];
+    else if (kind === 'depth') { sol = []; const back = [0, 1, 2].filter((i) => i !== at); sol[at] = foot(at, 0, -0.95, 1.24); sol[back[0]] = foot(back[0], -0.9, -0.3, 0.84); sol[back[1]] = foot(back[1], 0.9, -0.3, 0.84); }
+    else if (kind === 'line') sol = [foot(0, -1.2, -0.65), foot(1, 0, -0.65), foot(2, 1.2, -0.65)];
+    else if (kind === 'mirror') { const l = q.pieces.findIndex((p) => p.shape === 'testiAyna'); sol = []; sol[l] = foot(l, -0.88, -0.6); sol[1 - l] = foot(1 - l, 0.88, -0.6); }
+    else if (kind === 'join') sol = [put(0, 0, 0), put(1, 0, 0)];
+    else sol = q.rule.spots.map(([x, y], i) => put(i, x, y));
+    return { apex: 0, sol };
+  }
+
   const far = (t, lo = 16, hi = 34) => (t.chance(0.5) ? 1 : -1) * STEP * t.int(lo, hi);
   function open(S, t) {
     const q = copy(S.queue[S.ti]);
@@ -146,15 +217,16 @@
       const locked = q.pieces.some((pc) => pc.lock);
       q.pieces.forEach((pc, i) => { if (locked && pc.lock) Object.assign(S.pose[i], plan.sol[i]); });
       // Dağınık başlangıç: kural tutmayan bir yerleşim.
-      const slots = t.chance(0.5) ? [[-1.35, 0.45], [1.45, -0.55], [0.15, -0.7]] : [[1.35, 0.5], [-1.45, -0.5], [-0.1, -0.75]];
+      const slots = t.chance(0.5) ? [[-1.75, 0.6], [1.75, 0.5], [0, -0.75]] : [[1.75, 0.65], [-1.75, -0.45], [0, -0.75]];
       if (q.lift) { // yükseltme görevi: üçü de aynı çizgide, yalnız istenen parça alçakta
         q.pieces.forEach((pc, i) => { Object.assign(S.pose[i], plan.sol[i]); if (i === plan.apex) S.pose[i].v = r2(plan.sol[i].v - Math.round((plan.sol[i].v - (-0.75 - bounds(pc.shape).y0 * pc.k - pc.at[1])) / MOVE) * MOVE); });
-        const side = movers.filter((i) => i !== plan.apex)[0];
-        S.pose[side].u = r2(S.pose[side].u + (S.pose[side].u + q.pieces[side].at[0] > 0 ? 1 : -1) * 6 * MOVE);
+        for (const side of movers.filter((i) => i !== plan.apex)) S.pose[side].u = r2(S.pose[side].u + (plan.sol[side].u + q.pieces[side].at[0] > 0 ? 1 : -1) * 7 * MOVE);
       } else if (locked) {
-        for (const i of movers) { S.pose[i].u = r2(plan.sol[i].u + (t.chance(0.5) ? 1 : -1) * MOVE * t.int(6, 9)); S.pose[i].v = r2(plan.sol[i].v + MOVE * t.int(5, 8)); }
+        for (const i of movers) { S.pose[i].u = r2(plan.sol[i].u + (t.chance(0.5) ? 1 : -1) * MOVE * t.int(6, 9)); S.pose[i].v = r2(plan.sol[i].v + MOVE * t.int(10, 12)); }
       } else movers.forEach((i, n) => { const pc = q.pieces[i]; S.pose[i].u = r2(Math.round((slots[n % 3][0] - pc.at[0]) / MOVE) * MOVE); S.pose[i].v = r2(Math.round((slots[n % 3][1] - pc.at[1]) / MOVE) * MOVE); });
       if (q.rule.axis) S.axis = t.chance(0.5) ? 1.6 : -1.6;
+      // Rastlantıyla tutan bir başlangıç olmaz.
+      if (!judge(q.pieces.map((pc, i) => shadow(pc, S.pose[i])), q.rule, S.axis)) S.pose[movers[0]].u = r2(S.pose[movers[0]].u + 10 * MOVE);
     } else {
       const slots = t.chance(0.5) ? [[-0.9, 0.45], [0.9, 0.45], [0, -0.7]] : [[0.9, -0.55], [-0.9, -0.55], [0, 0.65]];
       movers.forEach((i, n) => { const pc = q.pieces[i], o = S.pose[i]; o.u = r2(Math.round((slots[n][0] - pc.at[0]) / MOVE) * MOVE); o.v = r2(Math.round((slots[n][1] - pc.at[1]) / MOVE) * MOVE); if (Math.hypot(o.u, o.v) < 0.4) o.u = r2(o.u + 8 * MOVE); });
@@ -196,7 +268,7 @@
         if (Math.abs(o.v - want.v) > MOVE / 2) return `m${o.v > want.v ? 'd' : 'u'}:${i}`;
       }
     }
-    if (t.rule?.axis) { const x = wallList(S)[solution(t).apex].x; if (Math.abs(S.axis - x) > 0.05) return `axis${x > S.axis ? '+' : '-'}`; }
+    if (t.rule?.axis) { const l = wallList(S), x = t.rule.type === 'mirror' ? (l[0].x + l[1].x) / 2 : l[solution(t).apex].x; if (Math.abs(S.axis - x) > 0.05) return `axis${x > S.axis ? '+' : '-'}`; }
     if (t.frame && !S.frame) return 'frame:1';
     return needsLook(t) ? 'bak' : 'settle';
   }
@@ -205,14 +277,16 @@
     const t = task(S);
     const alone = SOLO.has(t.kind) && S.hint === 0;
     const shapes = t.label ? [t.label] : t.pieces.map((q) => q.shape);
-    S.records.push({ kind: t.kind, hint: S.hint, errors: S.errors, shapes, repeat: !!t.repeat, independent: alone && !S.errors });
+    // Çok sayıda bırakışla (deneme yanılma) bulunan duruş bağımsız kanıt sayılmaz.
+    const few = S.releases <= 3 + 3 * t.pieces.length;
+    S.records.push({ kind: t.kind, hint: S.hint, errors: S.errors, releases: S.releases, shapes, repeat: !!t.repeat, independent: alone && !S.errors && few });
     S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: taskId(S), stepId: t.lamp ? 'light' : 'turn', correct: true, errorCode: null, hintLevel: S.hint, response: shapes.join('+') } });
     // Yardımsız olması gereken görev ipucuyla çözüldüyse yeni parçalarla bir kez daha gelir.
     if (SOLO.has(t.kind) && S.hint > 0 && !t.repeat) {
       const again = copy(S.queue[S.ti]);
       again.repeat = true;
       const swap = (s) => D.SWAP[s] || s;
-      if (!again.label && !again.choose) {
+      if (!again.label && !again.choose && !again.rule?.type) {
         again.pieces.forEach((q) => { q.shape = swap(q.shape); });
         if (again.rule?.focus) again.rule.focus = swap(again.rule.focus);
       } else again.pieces.forEach((q) => { q.style = q.style === 'shards' ? 'slats' : 'shards'; });
@@ -225,7 +299,7 @@
     const list = wallList(S).map((o, i) => ({ shape: o.shape, x: r2(t.pieces[i].at[0] + S.pose[i].u), y: r2(t.pieces[i].at[1] + S.pose[i].v), k: r2(t.pieces[i].k * S.pose[i].s), roll: t.pieces[i].target?.roll || 0 }));
     S.hung = [list, ...S.hung].slice(0, 2);
     S.stage = 'found';
-    S.msg = { key: `found.L${S.lv + 1}`, tone: 'ok' };
+    S.msg = { key: S.lv ? `found.L${S.lv + 1}` : `found.L1.${shapes[0]}`, tone: 'ok' };
   }
 
   /** Parmakla sürükleyip bırakma: bırakılan değer aynen yazılır (adımlara yuvarlanmaz). */
@@ -296,7 +370,7 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, STEP, MOVE, SIZE, THRESH, DOTS,
     init(seed, t) {
-      const S = { v: 3, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: [], hung: [], errors: 0, msg: null, events: [] };
+      const S = { v: 4, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: [], hung: [], errors: 0, msg: null, events: [] };
       S.seedlings = Array.from({ length: 400 }, () => t.int(0, 1e9));
       S.used = 0;
       enter(S, 0, dice(S));
@@ -326,8 +400,9 @@
       if (S.stage === 'play') {
         if (act === 'hint') {
           S.hint += 1;
-          const verb = nextMove(S).split(':')[0], name = verb.replace(/[+-]$/, '');
-          S.msg = { key: S.hint === 1 ? `hint.${name}${name !== verb ? (verb.endsWith('+') ? '.on' : '.back') : ''}` : `hint2.${task(S).lamp ? 'light' : 'turn'}`, tone: 'hint' };
+          const [verb, arg] = nextMove(S).split(':'), name = verb.replace(/[+-]$/, ''), way = name !== verb ? (verb.endsWith('+') ? '.on' : '.back') : '';
+          const many = task(S).pieces.length > 1 && /^\d+$/.test(arg || '');
+          S.msg = { key: S.hint === 1 ? `look.${name}${many ? '.n' : ''}` : `hint.${name}${way}`, tone: 'hint', n: many ? +arg + 1 : 0 };
           S.events.push({ type: 'hint_used', payload: { levelId: id(S), taskId: taskId(S), hintLevel: S.hint } });
           return;
         }
@@ -389,12 +464,12 @@
       return out;
     },
     task, def, score, dots, lit, near, verdict, maxHint, nextMove, needsLook, judge, wallList, shadow, bounds, posed, spotted, open, front,
-    restorable: (s) => !!s && s.v === 3 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.queue) && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && s.task.pieces.every((q) => G.SILHOUETTES[q.shape]),
+    restorable: (s) => !!s && s.v === 4 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.queue) && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && s.task.pieces.every((q) => G.SILHOUETTES[q.shape]),
     /** Eski kayıt (masa düzenli sürüm): bitmiş seviyeler bitmiş kalır, yarım seviye baştan açılır. */
     migrate(s) {
       if (RULES.restorable(s)) return { ...s, events: [] };
-      if (!s || s.v !== 2 || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
-      const S = { v: 3, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: s.done.filter((n) => D.LEVELS[n]), hung: [], errors: 0, msg: null, events: [], seedlings: s.seedlings, used: s.used || 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
+      if (!s || (s.v !== 2 && s.v !== 3) || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
+      const S = { v: 4, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: s.done.filter((n) => D.LEVELS[n]), hung: [], errors: 0, msg: null, events: [], seedlings: s.seedlings, used: s.used || 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
       const n = front(S);
       enter(S, n < 0 ? D.LEVELS.length - 1 : n, dice(S));
       if (n < 0) S.stage = 'done';

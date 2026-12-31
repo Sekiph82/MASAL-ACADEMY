@@ -46,7 +46,7 @@ describe(`${ID} ışık geometrisi`, () => {
     const axisName: Record<string, string> = { y: 'yaw', p: 'pitch', r: 'roll' };
     for (const level of LV) for (const t of level.tasks) for (const p of t.pieces) for (const c of p.axes) {
       const a = axisName[c], home = p.target?.[a] || 0;
-      for (const d of [-4, 0, 4]) expect(G.pose(p, { ...p.target, [a]: home + d }), `${level.id} ${p.shape} ${c}${d}`).toBeGreaterThanOrEqual(R.THRESH - 0.1); // rules.posed() ile aynı parmak payı
+      for (const d of [-4, 0, 4]) expect(G.pose(p, { ...p.target, [a]: home + d }), `${level.id} ${p.shape} ${c}${d}`).toBeGreaterThanOrEqual(R.THRESH - 0.1); // rules.posed() ile aynı taban
       for (const d of [64, 100, 140, -64, -100, -140]) expect(G.pose(p, { ...p.target, [a]: home + d }), `${level.id} ${p.shape} ${c}${d}`).toBeLessThan(R.THRESH - 0.06);
     }
   }, 60000);
@@ -117,10 +117,83 @@ describe(`${ID} 20 seviye`, () => {
     }
   }, 180000);
 
-  it('simetrik üçgen en az 13 seviyede öğrencinin kendi yerleştirmesiyle kurulur', () => {
-    const n = LV.filter((l: any) => l.tasks.some((t: any) => t.rule && t.pieces.some((p: any) => p.move && !p.lock))).length;
-    expect(n).toBeGreaterThanOrEqual(13);
+  it('20 seviyenin her biri ayrı bir fikir sorar', () => {
+    const idea = (l: any) => {
+      const t = l.tasks[0];
+      if (t.lamp) return `lamba:${t.lamp}`;
+      if (t.rule?.type) return `kural:${t.rule.type}`;
+      if (t.choose) return t.choose.blind ? 'hangi parça' : 'kendi resmin';
+      if (t.rule) return t.lift ? 'yükselt' : t.pieces.some((p: any) => p.lock) ? 'onar' : 'üçgen';
+      if (t.pieces.some((p: any) => p.drags !== undefined)) return 'bağlı';
+      if (t.pieces.some((p: any) => p.size)) return 'boy-uzaklık';
+      if (t.label) return 'temel biçimlerden nesne';
+      return l.tasks.some((x: any) => x.label) ? 'iki okuma' : 'duruşu bul';
+    };
+    const ideas = LV.map(idea);
+    expect(new Set(ideas).size, ideas.join(' | ')).toBe(20);
   });
+
+  it('yeni kurallar: boşluk, örtme, ritim, derinlik, oran, ayna, yarım, taslak', () => {
+    const o = (shape: string, x: number, base: number, extra = {}) => ({ shape, x, y: base + 0.5, base, top: base + 1, w: 0.7, s: 1, ...extra });
+    expect(R.judge([o('profilSol', -0.44, 0), o('profilSag', 0.44, 0)], { type: 'gap' })).toBeNull();
+    expect(R.judge([o('profilSol', -0.8, 0), o('profilSag', 0.8, 0)], { type: 'gap' })).toBe('E_BOSLUK');
+    const front = { type: 'overlap', front: 'elma' };
+    expect(R.judge([o('elma', 0, -0.7), o('testi', 0.35, -0.4)], front)).toBeNull();
+    expect(R.judge([o('elma', 0, -0.7), o('testi', 1.2, -0.4)], front)).toBe('E_ORTME');
+    expect(R.judge([o('elma', 0, -0.4), o('testi', 0.35, -0.7)], front)).toBe('E_DERINLIK');
+    const row = (s: number[], x = [-1.2, 0, 1.2]) => s.map((v, i) => o('mum', x[i], -0.6, { s: v }));
+    expect(R.judge(row([0.76, 1, 1.24]), { type: 'rhythm' })).toBeNull();
+    expect(R.judge(row([1.24, 1, 0.76]), { type: 'rhythm' })).toBeNull();
+    expect(R.judge(row([1, 1, 1]), { type: 'rhythm' })).toBe('E_RITIM');
+    expect(R.judge(row([0.76, 1, 1.24], [-1.2, 0.5, 1.2]), { type: 'rhythm' })).toBe('E_ARALIK');
+    const depth = { type: 'depth', front: 'mum' };
+    const back = [o('elma', -1, -0.3, { s: 0.84 }), o('armut', 1, -0.3, { s: 0.84 })];
+    expect(R.judge([o('mum', 0, -0.9, { s: 1.24 }), ...back], depth)).toBeNull();
+    expect(R.judge([o('mum', 0, -0.9), ...back], depth)).toBe('E_DERINLIK');
+    expect(R.judge(row([1, 1, 1]), { type: 'line' })).toBeNull();
+    expect(R.judge(row([1.3, 1, 1]), { type: 'line' })).toBe('E_ORAN');
+    const pair = [o('testiAyna', -0.9, -0.6), o('testi', 0.9, -0.6)];
+    expect(R.judge(pair, { type: 'mirror' }, 0)).toBeNull();
+    expect(R.judge(pair, { type: 'mirror' }, 0.5)).toBe('E_EKSEN');
+    expect(R.judge([o('testi', -0.9, -0.6), o('testiAyna', 0.9, -0.6)], { type: 'mirror' }, 0)).toBe('E_AYNA');
+    expect(R.judge([o('vazoSol', 0, 0), o('vazoSag', 0.05, 0)], { type: 'join' })).toBeNull();
+    expect(R.judge([o('vazoSol', 0, 0), o('vazoSag', 0.6, 0)], { type: 'join' })).toBe('E_YARIM');
+    const plan = { type: 'plan', spots: [[0, 0], [1, 0]] };
+    expect(R.judge([o('elma', 0, -0.5), o('testi', 1, -0.5)], plan)).toBeNull();
+    expect(R.judge([o('elma', 1, -0.5), o('testi', 0, -0.5)], plan)).toBe('E_PLAN');
+  });
+
+  it('yanlış parça seçiliyken görev tutmaz', () => {
+    const S = upTo(18);
+    while (S.stage === 'play' && !good(S).startsWith('bak')) { const id = good(S); if (id.startsWith('pick')) act(S, id); else act(S, id); }
+    const c = S.task.choose;
+    S.task.pieces[c.i].shape = c.options.find((o: string) => o !== S.task.pieces[c.i].shape);
+    expect(R.verdict(S)).toBe('E_YARIM');
+  });
+
+  it('çok bırakışla bulunan tek parça bağımsız kanıt sayılmaz; rastgele bırakış %5 altında tutar', () => {
+    const solve = (releases: number) => {
+      const S = upTo(1, 2);
+      for (let i = 0; i < releases; i++) act(S, 'settle');
+      let n = 0;
+      while (S.stage === 'play' && n++ < 300) act(S, good(S));
+      return S.records.at(-1).independent;
+    };
+    expect(solve(0)).toBe(true);
+    expect(solve(12)).toBe(false);
+    for (const start of SOLO.filter((s) => !s.task.lamp && !s.task.rule && !s.task.choose && s.task.pieces.length === 1 && !s.task.pieces[0].move)) {
+      const q = start.task.pieces[0];
+      const names = [...q.axes].map((c: string) => ({ y: 'yaw', p: 'pitch', r: 'roll' } as Record<string, string>)[c]);
+      let pass = 0;
+      const N = 400;
+      for (let i = 0; i < N; i++) {
+        const S = clone(start);
+        names.forEach((a, k) => { S.pose[0][a] = 4 * (((i * (k ? 37 : 1) + k * 11) % 90) - 45); });
+        if (!R.verdict(S)) pass++;
+      }
+      expect(pass / N, `L${start.lv + 1} ${q.shape}`).toBeLessThan(0.05);
+    }
+  }, 60000);
 
   it('üçgen kendi içinde ölçülür: yeri önemli değil, yanlar aynı hizada olmalı', () => {
     const o = (shape: string, x: number, base: number, h: number, extra = {}) => ({ shape, x, base, top: base + h, w: 0.5, s: 1, ...extra });
@@ -161,8 +234,12 @@ describe(`${ID} 20 seviye`, () => {
 
   it('ipucu tek adım gösterir; ipucuyla çözülen yardımsız görev yeni parçayla tekrar gelir', () => {
     const S = upTo(1, 2);
-    expect(R.maxHint(S)).toBe(1);
     act(S, 'hint');
+    const firstHint = S.msg.key;
+    expect(firstHint).toMatch(/^look\./); // önce nereye bakılacağı
+    act(S, 'hint');
+    expect(S.msg.key).toMatch(/^hint\./); // sonra hareket; aynı ipucu iki kez gelmez
+    expect(tr[S.msg.key]).not.toBe(tr[firstHint]);
     expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false);
     const before = S.queue.length, first = S.task.pieces[0].shape;
     let n = 0;
@@ -207,7 +284,7 @@ describe(`${ID} 20 seviye`, () => {
       const S = clone(start);
       act(S, 'hint');
       expect(tr[S.msg.key], `L${S.lv + 1} ${S.msg.key}`).toBeTruthy();
-      if (R.maxHint(S) === 2) { act(S, 'hint'); expect(tr[S.msg.key]).toBeTruthy(); }
+      act(S, 'hint'); expect(tr[S.msg.key], S.msg.key).toBeTruthy();
     }
   });
 
@@ -226,7 +303,7 @@ describe(`${ID} 20 seviye`, () => {
   });
 
   it('metinler: her anahtar var, gölge görevi metni cevabı söylemez, ad temizlenir', () => {
-    for (let n = 1; n <= 20; n++) for (const k of [`L${n}.title`, `L${n}.intro`, `goal.L${n}`, `found.L${n}`, `end.L${n}`]) expect(tr[k], k).toBeTruthy();
+    for (let n = 1; n <= 20; n++) for (const k of [`L${n}.title`, `L${n}.intro`, `goal.L${n}`, `end.L${n}`, ...(n === 1 ? ['elma', 'testi', 'sise', 'armut', 'mum', 'limon'].map((x) => `found.L1.${x}`) : [`found.L${n}`])]) expect(tr[k], k).toBeTruthy();
     for (const S of run.starts) expect(tr[S.msg.key], S.msg.key).toBeTruthy();
     for (const l of LV) for (const t of l.tasks) for (const shape of [...t.pieces.map((p: any) => p.shape), ...(t.choose?.options || []), ...(t.label ? [t.label] : [])]) expect(tr[`name.${shape}`], shape).toBeTruthy();
     const spoilers = /\b(elma|testi|süt|armut|vazo|fincan|mum\b|çaydanlık)/i;

@@ -58,17 +58,17 @@ Kaide yok: büyüklükle odak kur.|Ortadaki en iri.|E_ORAN: yan daha iri.
 Odak arkada, yanlar önde: derinlikle üçgen.|Önden bakışta üçgen.|E_TEPE: öndeki nesne tepeyi geçti.
 Ressamın tablosundaki odağı bulup aynı düzeni kur.|Tablo ile aynı tepe.|E_ODAK: tablo odağı okunmadı.
 İki farklı odaklı iki resim art arda.|İki ayrı tepe.|E_AYNI: aynı tepe yinelendi.""")
-grup('Eksen onarımı', 'Bozulmuş düzeni eksene göre onarır; neyin eğdiğini söyler.', 'Bozulan nesne ve bozulma türü değişir.', 'Terazi çubuğu göstergesi; gıcırtı.', 'bölüm sonu 1 yer', """
-Tepe sağa kaymış.|Tepe iki yanın tam ortasına döner.|E_TEPE: eksen tepeden geçmiyor.
-Bir yan uzaklaşmış.|İki yan tepeye eşit uzaklıkta.|E_ARALIK: uzaklıklar farklı.
-İki meyve aynı yanda.|Her yanda bir.|E_DENGE: yan ağır.
-Tek iri nesne yanlardan birinde.|İri nesne tepeye.|E_DENGE: görsel ağırlık.
-Yalnız lambayı taşıyarak gölge ağırlığını dengele.|Gölgeler iki yana benzer.|E_ISIK: gölge tek yana yığıldı. (zenginleştirme)
-Yalnız bir nesneyi değiştirerek onar.|Tek parça değişince kural yeniden tutar.|E_ESIT: yanlar eş değil.
-Yalnız derinlikle onar.|İki yan boyu eşlenip tepe korunur.|E_ORAN: yan boylar farklı.
-Alt parça kaymış: tepenin altındaki gölgeyi yerine al.|Alt parça gölgesi tepenin tam altında.|E_TEPE: kaide yanda.
-İki hata birden.|İki neden de giderilir.|E_ARALIK: biri kaldı.
-Onardıktan sonra nedeni üç karttan seç.|Doğru neden kartı.|E_SAYI: neden yanlış okundu.""")
+grup('Boşluk, ritim ve ayna', 'L09, L12, L15, L17 ve L18 fikirlerini yeni biçimlerle kurar: aradaki boşluk, tekrar, derinlik, ayna, yarım.', 'Biçim, yön ve aralık değişir.', 'Yeni profil ve yarım parçalar; iki parmak sesi.', 'bölüm sonu 1 yer', """
+İki profil arasında fincan biçimli boşluk bırak.|Aradaki ışık fincan çizgisiyle örtüşür.|E_BOSLUK: aralık dar.
+İki dal arasında kuş biçimli boşluk.|Boşluk kuş siluetiyle örtüşür.|E_BOSLUK: biri yüksekte.
+Büyük-küçük-büyük dönüşümlü ritim (beş gölge).|Boylar sırayla değişir, aralıklar eşit.|E_RITIM: sıra bozuldu.
+Aralığı giderek açılan ritim.|Her aralık öncekinden büyük.|E_ARALIK: iki aralık eşit.
+Üç sıra derinlik: ön, orta, arka.|Boy ve taban yüksekliği sırayla değişir.|E_DERINLIK: orta öne geçti.
+Örtme zinciri: elma fincanın, fincan testinin önünde.|İki kısmi örtme, hiçbiri kaybolmaz.|E_ORTME: biri tamamen kapandı.
+Yatay ayna: nesne ve sudaki yansıması.|Alt parça üsttekinin ters görüntüsü.|E_AYNA: yansıma düz.
+Sağ yarı hazır, sol yarıyı üç adaydan seç.|Doğru yarı, çizgiler buluşur.|E_YARIM: başka yarı.
+Dört parçalı simetrik desen (iki eksen).|Her parça iki eksene göre eşini bulur.|E_AYNA: bir çeyrek ters.
+Aynı parçadan iki gölge: biri dik, biri yan okunan iki resim art arda.|İki okuma da tanınır.|E_BICIM: ikinci okuma yok.""")
 grup('Oran ölçeri', 'Uzattığı füzen kalemle yükseklik-genişlik ölçer, tuvale aktarır.', 'Model nesne ve tuval boyu değişir.', 'Füzen kalem, ölçü çentiği; kalem sesi.', 'bölüm sonu 2 yer', """
 Şişenin boyu eninin kaç katı: çentikle ölç, tuvalde uzat.|Boy en oranı modelden en çok %10 sapar.|E_ORAN: en fazla geniş.
 Testinin karnı ile boyu eşit mi: ölç.|Karın ve boy oranı en çok %10 sapar.|E_ORAN: boy kısa.

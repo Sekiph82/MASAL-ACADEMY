@@ -10,6 +10,8 @@ const COLOURS = {
   elma: ['#e4533c', '#8f1f1d'], testi: ['#d98a52', '#8a4424'], sise: ['#f7f3e6', '#aebfc9'], armut: ['#d6c455', '#7d8a24'],
   vazo: ['#3f93a8', '#163f5c'], fincan: ['#efe3cc', '#8d7c9e'], mum: ['#f2d596', '#b7652f'], caydanlik: ['#dd9055', '#7c3b22'],
   limon: ['#f4d94e', '#a8871f'], muz: ['#f0d455', '#9a7a22'], uzum: ['#9a63b8', '#43215e'], lale: ['#e8567a', '#7a1f4a'], fener: ['#f2a84a', '#8f3a1f'], surahi: ['#5fb6c9', '#1f4f72'],
+  vazoSol: ['#3f93a8', '#163f5c'], vazoSag: ['#3f93a8', '#163f5c'], testiSag: ['#d98a52', '#8a4424'], surahiSag: ['#5fb6c9', '#1f4f72'],
+  testiAyna: ['#d98a52', '#8a4424'], profilSol: ['#7b5aa8', '#33204f'], profilSag: ['#7b5aa8', '#33204f'],
 };
 
 export function createRoom(canvas, { reducedMotion }) {
@@ -207,9 +209,10 @@ export function createRoom(canvas, { reducedMotion }) {
   deco = green;
   const frameMat = std({ color: '#d7d2bd', roughness: 0.6 });
   for (const side of [-1, 1]) {
-    add(new THREE.PlaneGeometry(1.9, 3.2), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#8fc7b4' }), side * 4.2, 2.6, 0.02);
-    for (const dx of [-0.95, -0.32, 0.32, 0.95]) box(0.06, 3.25, 0.08, frameMat, side * 4.2 + dx, 2.6, 0.05);
-    for (const dy of [-1.6, -0.55, 0.55, 1.6]) box(1.96, 0.06, 0.08, frameMat, side * 4.2, 2.6 + dy, 0.05);
+    const gx = side < 0 ? -5.05 : 4.2; // sol bölme galeri resimlerinin yanında durur
+    add(new THREE.PlaneGeometry(1.9, 3.2), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#8fc7b4' }), gx, 2.6, 0.02);
+    for (const dx of [-0.95, -0.32, 0.32, 0.95]) box(0.06, 3.25, 0.08, frameMat, gx + dx, 2.6, 0.05);
+    for (const dy of [-1.6, -0.55, 0.55, 1.6]) box(1.96, 0.06, 0.08, frameMat, gx, 2.6 + dy, 0.05);
   }
   const leafShape = new THREE.Shape(); leafShape.moveTo(0, 0); leafShape.quadraticCurveTo(0.2, 0.22, 0.02, 0.62); leafShape.quadraticCurveTo(-0.2, 0.25, 0, 0);
   const leafGeo = new THREE.ShapeGeometry(leafShape);
@@ -312,6 +315,21 @@ export function createRoom(canvas, { reducedMotion }) {
   }
   const extraMats = [std({ color: '#c9a35a', metalness: 0.8, roughness: 0.3 }), std({ color: '#5f6470', metalness: 0.7, roughness: 0.45 }), std({ color: '#8a5a34', roughness: 0.6 })];
 
+  // Bulununca parçalar gözden silinir ama gölge vermeyi sürdürür.
+  const pieceMats = [...Object.values(materials), ...extraMats];
+  let seen = 1;
+  function fade(dt) {
+    const goal = sway || vanish ? 0.06 : 1;
+    if (seen === goal) return;
+    seen = reducedMotion ? goal : seen + (goal - seen) * Math.min(1, dt * 2.6);
+    if (Math.abs(seen - goal) < 0.01) seen = goal;
+    for (const m of pieceMats) {
+      const thin = seen < 1;
+      if (m.transparent !== thin) { m.transparent = thin; m.needsUpdate = true; }
+      m.opacity = seen; m.depthWrite = !thin;
+    }
+  }
+
   // ---- son seviye: duvardaki resme seçilen çerçeve
   const picFrame = new THREE.Group(); scene.add(picFrame);
   const frameMats = ['#c49a45', '#5a3620', '#2d6472'].map((c, i) => std({ color: c, metalness: i ? 0.1 : 0.75, roughness: 0.35 }));
@@ -369,6 +387,8 @@ export function createRoom(canvas, { reducedMotion }) {
     const w = wallSpec, ink = lineSheet.ink, col = hueSheet.ink;
     ink.clearRect(0, 0, lineSheet.c.width, lineSheet.c.height);
     col.clearRect(0, 0, hueSheet.c.width, hueSheet.c.height);
+    if (w.box) { const [px, py] = toPx(w.box[0] - w.box[2] / 2, w.box[1] + w.box[3] / 2); ink.setLineDash([]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,230,180,.8)'; ink.strokeRect(px, py, w.box[2] * PPU, w.box[3] * PPU); }
+    if (w.sketch) { ink.save(); ink.setLineDash([]); ink.lineWidth = 4; for (const p of w.sketch) { const [light] = COLOURS[p.shape]; trace(ink, placed(p)); ink.strokeStyle = 'rgba(50,28,14,.9)'; ink.stroke(); ink.fillStyle = light; ink.fill(); } ink.restore(); }
     for (const c of w.circles || []) { const [px, py] = toPx(...c); ink.beginPath(); ink.arc(px, py, 22, 0, 7); ink.setLineDash([7, 7]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,244,218,.75)'; ink.stroke(); ink.setLineDash([]); }
     for (const p of w.ghost || []) outline(placed(p), 'rgba(255,240,210,.75)', 8, [17, 12]);
     for (const p of w.paint || []) {
@@ -429,7 +449,7 @@ export function createRoom(canvas, { reducedMotion }) {
   }
 
   // ---- görev sahnesi
-  let dirty = true, taskKey = '', hungKey = '', pieces = [], lit = 0, litGoal = 0, fit = 1, lampKey = '', sway = false, shown = [];
+  let dirty = true, taskKey = '', hungKey = '', pieces = [], lit = 0, litGoal = 0, fit = 1, lampKey = '', sway = false, vanish = false, shown = [];
   const at2 = (p, o) => [p.at[0] + o.u, p.at[1] + o.v];
   function place(h, p, o) {
     h.matrix.set(...G.matrix(h.userData.centre, p.at, o));
@@ -453,6 +473,7 @@ export function createRoom(canvas, { reducedMotion }) {
     }
     const found = S.stage === 'found' || S.stage === 'levelDone';
     sway = found && !reducedMotion && !t.lamp;
+    vanish = found;
     pieces.forEach((h, i) => {
       const p = t.pieces[i], o = vis.pose[i] || { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
       const sig = `${o.yaw},${o.pitch},${o.roll},${o.u},${o.v},${o.s}`;
@@ -520,6 +541,7 @@ export function createRoom(canvas, { reducedMotion }) {
     hue.uTime.value = reducedMotion ? 0 : now;
     // Bulununca parçalar hafifçe salınır: gerçek gölge duvarda kıpırdar.
     if (sway) pieces.forEach((h, i) => { const o = h.userData.pose; place(h, h.userData.piece, { ...o, roll: o.roll + 1.6 * Math.sin(wallAge * 2.1 + i * 2) * Math.min(1, wallAge) }); shown[i] = ''; });
+    fade(dt);
     if (dirty) { renderer.shadowMap.needsUpdate = true; dirty = false; }
     renderer.render(scene, camera);
   }

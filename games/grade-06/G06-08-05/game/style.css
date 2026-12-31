@@ -64,7 +64,15 @@ h1 { font-size: 26px; font-weight: 800; color: #ffd98c; letter-spacing: .5px; }
   .group { position: relative; }
   .group > span { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); font-size: 17px; line-height: 17px; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   #deck { margin-top: 14px; }
-  #deck, #keys { row-gap: 22px; }
+  /* alçak ekranda tek sıra düğme: parçalar ve gölge açık kalır */
+  #deck, #keys { flex-wrap: nowrap; column-gap: 6px; }
+  #deck { max-width: 99vw; }
+  #keys { gap: 6px; }
+  .group { gap: 3px; padding: 2px 3px; }
+  .turn { width: 46px; }
+  .turn.word { width: auto; padding: 0 8px; font-size: 17px; }
+  #pieceNext { display: none; } /* parçaya dokunmak onu seçer */
+  .soft { padding: 0 12px; }
   #feedback strong { font-size: 24px; }
   #low { bottom: 8px; gap: 6px; }
   .tool, .soft, .turn { min-height: 48px; }

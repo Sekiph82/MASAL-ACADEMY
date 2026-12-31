@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const t = await window.GAI18n;
 const SAVE = 'masal:G06-08-05', params = new URLSearchParams(location.search);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HOLD = 1.0; // parmak kalktıktan sonra gölgenin yerinde durması gereken süre (sn)
+const HOLD = 1.3; // parmak kalktıktan sonra gölgenin yerinde durması gereken süre (sn)
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
@@ -104,7 +104,7 @@ function keys(S, ids) {
       group(t('ui.lamp'), ['lx-', 'lx+', 'ly+', 'ly-'].map((v) => [v, v]));
       group(t('ui.dist'), ['ld-', 'ld+'].map((v) => [v, v]));
     } else {
-      if (q.choose) group(t('ui.pick'), q.choose.options.map((c) => [`pick:${c}`, 'pick', t(`name.${c}`)]));
+      if (q.choose) group(t('ui.pick'), q.choose.options.map((c, n) => [`pick:${c}`, 'pick', q.choose.blind ? t('ui.pieceNo', { n: n + 1 }) : t(`name.${c}`)]));
       const i = current(q), p = q.pieces[i], many = unlocked(q).length > 1;
       group(t('ui.turn'), [...p.axes].flatMap((c) => AXKEYS[c]).map((v) => [`${v}:${i}`, v]));
       if (p.move) group(many ? t('ui.movePiece', { n: i + 1 }) : t('ui.move'), ['ml', 'mr', 'mu', 'md'].map((v) => [`${v}:${i}`, v]));
@@ -130,13 +130,23 @@ function scenery(S) {
       if (q.lamp) spec.ghost = q.pieces.map(home); // hedef: gölge bu çizgiye oturacak
       else if (!q.rule) {
         spec.circles = q.pieces.filter((p) => p.move).map((p) => p.at);
-        if (S.hint >= 2) spec.ghost = q.pieces.map(home);
+        if (S.hint >= 2 || q.pieces.some((p) => p.size)) spec.ghost = q.pieces.map(home);
       }
     }
     // Büyüklük görevinde resimdeki boy ilişkisi küçük bir eskizle gösterilir.
-    if (q.ref && S.stage === 'play') spec.ghost = [...q.pieces].sort((a, b) => a.shape.localeCompare(b.shape)).map((p, i) => ({ shape: p.shape, k: p.k * 0.42, at: [-2.05 + i * 0.52, 1.12] }));
+    // Küçük eskiz (dolu siluet): boy ilişkisi ya da aranan dış çizgi.
+    if (q.ref && S.stage === 'play') {
+      if (q.choose) spec.sketch = S.queue[S.ti].pieces.map((p) => ({ shape: p.shape, k: p.k * 0.55, at: [-1.85, 0.95] }));
+      else spec.sketch = [...q.pieces].sort((a, b) => a.shape.localeCompare(b.shape)).map((p, i) => ({ shape: p.shape, k: p.k * 0.6, at: [-2.15 + i * 0.66, 1.12] }));
+    }
+    // Taslak görevi: küçük bir resim, her gölgenin yeri.
+    if (q.rule?.type === 'plan' && S.stage === 'play') {
+      spec.sketch = q.pieces.map((p, i) => ({ shape: p.shape, k: p.k * 0.42, at: [-1.55 + q.rule.spots[i][0] * 0.5, 1.02 + q.rule.spots[i][1] * 0.5] }));
+      spec.box = [-1.55, 1.02, 1.9, 1.05];
+      if (S.hint >= 2) spec.circles = q.rule.spots;
+    }
     const why = S.msg.tone === 'warn';
-    if (q.rule && (solved || why || S.hint >= 2)) {
+    if (q.rule && !q.rule.type && (solved || why || S.hint >= 2)) {
       const l = R.wallList(S);
       if (l.length === 3) {
         const apex = [...l].sort((a, b) => b.top - a.top)[0];
@@ -164,12 +174,13 @@ function render() {
   const mech = q.lamp ? 'light' : 'turn';
   document.body.dataset.mech = mech;
   $('level').textContent = `${t(`room.${D.LEVELS[S.lv].room}`)} · ${t('ui.levelNo', { n })}`;
-  $('goal').textContent = t(S.stage === 'intro' ? 'goal.intro' : S.stage === 'done' ? 'goal.done' : S.stage === 'play' ? `goal.L${n}` : 'goal.found');
+  const chosen = q.rule?.front || q.rule?.focus, focus = chosen ? t(`name.${chosen}`) : '';
+  $('goal').textContent = t(S.stage === 'intro' ? 'goal.intro' : S.stage === 'done' ? 'goal.done' : S.stage === 'play' ? `goal.L${n}` : 'goal.found', { name: focus });
   const f = $('feedback');
   f.hidden = S.stage !== 'play' && S.stage !== 'found';
   f.dataset.tone = S.msg.tone;
   const names = q.label ? [q.label] : q.pieces.map((p) => p.shape);
-  f.replaceChildren(...(S.stage === 'found' ? [h('strong', {}, names.map((s) => t(`name.${s}`)).join(' · ')), t(S.msg.key)] : [t(S.msg.key, { name: q.rule?.focus ? t(`name.${q.rule.focus}`) : '', label: q.label ? t(`name.${q.label}`) : '' })]));
+  f.replaceChildren(...(S.stage === 'found' ? [h('strong', {}, names.map((s) => t(`name.${s}`)).join(' · ')), t(S.msg.key)] : [t(S.msg.key, { n: S.msg.n, name: focus, label: q.label ? t(`name.${q.label}`) : '' })]));
   if (lastAction) f.setAttribute('data-ga-confirmed', lastAction);
   card(S);
   $('low').hidden = S.stage !== 'play' && S.stage !== 'found';
@@ -218,6 +229,7 @@ const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 // Parmağın bıraktığı yer aynen kalır (adımlara yuvarlanmaz).
 function commit() {
   const d = drag; drag = null; twist = null;
+  // Kımıldatmayan dokunuş hiçbir şeyi bozmaz: geri sayım kaldığı yerden sürer.
   if (!d || !playing() || !d.moved) return;
   const value = d.kind === 'lamp' ? vis.lamp : d.kind === 'axis' ? vis.axis : vis.pose[d.key];
   acted = true;
@@ -252,31 +264,53 @@ $('stage').addEventListener('pointerdown', (e) => {
   if (!playing()) return;
   startAmbience();
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 2 && drag?.kind === 'turn') { const [a, b] = [...fingers.values()]; const o = vis.pose[drag.key]; twist = { a: Math.atan2(b.y - a.y, b.x - a.x), d: Math.hypot(b.x - a.x, b.y - a.y) || 1, base: o.roll, s: o.s }; return; }
+  if (fingers.size === 2 && !drag) { // ilk parmak boşa değdiyse iki parmağın ortası tutar
+    const [a, b] = [...fingers.values()], hit = pickHandle({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+    if (hit) begin(e, hit);
+  }
+  if (fingers.size === 2 && drag && !drag.moved && (drag.kind === 'turn' || drag.kind === 'move') && task().pieces.length > 1) {
+    // İki parmak, arasında kalan parçayı tutar (ilk parmak komşu parçaya değmiş olabilir).
+    const [a, b] = [...fingers.values()], hit = pickHandle({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+    if (hit && (hit.kind === 'turn' || hit.kind === 'move')) { drag.kind = hit.kind; drag.key = hit.id; selected = Math.max(0, unlocked(task()).indexOf(hit.id)); keys(K.S, new Set(K.api.legalActions().map((x) => x.id))); }
+  }
+  if (fingers.size === 2 && drag?.kind === 'lamp' && task().lamp.includes('d')) { // iki parmak lambanın uzaklığı
+    const [a, b] = [...fingers.values()];
+    twist = { d: Math.hypot(b.x - a.x, b.y - a.y), base: vis.lamp.d };
+    return;
+  }
+  if (fingers.size === 2 && (drag?.kind === 'turn' || drag?.kind === 'move')) { const [a, b] = [...fingers.values()]; const o = vis.pose[drag.key]; twist = { a: Math.atan2(b.y - a.y, b.x - a.x), d: Math.hypot(b.x - a.x, b.y - a.y) || 1, base: o.roll, s: o.s }; return; }
   if (drag) return;
   const hit = pickHandle(e);
-  if (!hit) return;
-  hold = 0; demo = 1; idle = 0; vis = fromState(K.S);
+  if (hit) begin(e, hit);
+});
+function begin(e, hit) {
+  demo = 1; idle = 0; vis = fromState(K.S);
   if (hit.kind === 'turn' || hit.kind === 'move') { selected = Math.max(0, unlocked(task()).indexOf(hit.id)); keys(K.S, new Set(K.api.legalActions().map((a) => a.id))); }
   drag = { id: e.pointerId, kind: hit.kind, key: hit.id, x: e.clientX, y: e.clientY, base: fromState(K.S), moved: false };
   $('stage').setPointerCapture(e.pointerId);
-});
+}
 $('stage').addEventListener('pointermove', (e) => {
   const f = fingers.get(e.pointerId);
   if (f) { f.x = e.clientX; f.y = e.clientY; }
   if (!drag) return;
   const q = task();
+  if (twist && fingers.size === 2 && drag.kind === 'lamp') { // parmakları aç: gölge büyür
+    const [a, b] = [...fingers.values()], spread = Math.hypot(b.x - a.x, b.y - a.y) - twist.d;
+    if (Math.abs(spread) > 4) { vis.lamp.d = clamp(twist.base - spread / ($('stage').clientHeight / 30), -10, 10); drag.moved = true; hold = 0; room.sync(K.S, vis); }
+    return;
+  }
   if (twist && fingers.size === 2) {
     const [a, b] = [...fingers.values()], p = q.pieces[drag.key], o = vis.pose[drag.key];
     if (p.axes.includes('r')) { o.roll = twist.base - ((Math.atan2(b.y - a.y, b.x - a.x) - twist.a) * 180) / Math.PI; drag.moved = true; }
     if (p.size) { o.s = clamp(twist.s * Math.hypot(b.x - a.x, b.y - a.y) / twist.d, 0.68, 1.4); drag.moved = true; }
+    if (drag.moved) hold = 0;
     room.sync(K.S, vis);
     return;
   }
   if (e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.moved && Math.hypot(dx, dy) < 8) return;
-  drag.moved = true; idle = 0;
+  drag.moved = true; idle = 0; hold = 0; // yalnız gerçek sürükleme geri sayımı sıfırlar
   if (drag.kind === 'turn') {
     const p = q.pieces[drag.key], o = vis.pose[drag.key], b = drag.base.pose[drag.key];
     // Yalnız burulan parça: yana sürüklemek burar.
@@ -301,7 +335,7 @@ $('stage').addEventListener('pointermove', (e) => {
 });
 for (const type of ['pointerup', 'pointercancel']) $('stage').addEventListener(type, (e) => {
   fingers.delete(e.pointerId);
-  if (drag && e.pointerId === drag.id) commit();
+  if (drag && (e.pointerId === drag.id || twist)) commit();
 });
 
 function onStep(a) {

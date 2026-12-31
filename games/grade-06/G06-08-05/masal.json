@@ -6,7 +6,7 @@
  "entry": "games/G06-08-05/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4. seviyeler nesne biçimi ve oran hazırlığıdır; 5, 8, 9 ve 11-20. seviyelerde öğrenci simetrik üçgen natürmortu havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7, 10) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
+ "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4, 8 ve 11. seviyeler nesne biçimi ve oran hazırlığıdır; 5, 13, 14 ve 20. seviyelerde öğrenci simetrik üçgeni, 9-10, 12 ve 15-19. seviyelerde boşluk, örtme, ritim, derinlik, oran, ayna, yarım ve taslak düzenlerini havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
  "outcomeIds": [
   "G6-GS-6"
  ],
@@ -26,15 +26,6 @@
   },
   {
    "levelId": "G06-08-05-L02",
-   "title": "İki yöne dönenler",
-   "phase": "guided",
-   "outcomeIds": [
-    "G6-GS-6"
-   ],
-   "errorCodes": []
-  },
-  {
-   "levelId": "G06-08-05-L03",
    "title": "Bir parça, iki okuma",
    "phase": "guided",
    "outcomeIds": [
@@ -43,8 +34,19 @@
    "errorCodes": []
   },
   {
+   "levelId": "G06-08-05-L03",
+   "title": "Hangi parça?",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_BICIM"
+   ]
+  },
+  {
    "levelId": "G06-08-05-L04",
-   "title": "İki parça, iki boy",
+   "title": "Yaklaşan büyür",
    "phase": "guided",
    "outcomeIds": [
     "G6-GS-6"
@@ -58,7 +60,11 @@
    "outcomeIds": [
     "G6-GS-6"
    ],
-   "errorCodes": []
+   "errorCodes": [
+    "E_TEPE",
+    "E_ARALIK",
+    "E_SAYI"
+   ]
   },
   {
    "levelId": "G06-08-05-L06",
@@ -82,7 +88,7 @@
   },
   {
    "levelId": "G06-08-05-L08",
-   "title": "Temel biçimler",
+   "title": "Temel biçimlerden nesne",
    "phase": "transfer",
    "outcomeIds": [
     "G6-GS-6"
@@ -91,23 +97,26 @@
   },
   {
    "levelId": "G06-08-05-L09",
-   "title": "Gölgenin arkasındaki biçim",
+   "title": "Aradaki boşluk",
    "phase": "transfer",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_BICIM"
+    "E_BOSLUK"
    ]
   },
   {
    "levelId": "G06-08-05-L10",
-   "title": "İki gölge, tek lamba",
+   "title": "Biri ötekinin önünde",
    "phase": "transfer",
    "outcomeIds": [
     "G6-GS-6"
    ],
-   "errorCodes": []
+   "errorCodes": [
+    "E_ORTME",
+    "E_CAKISMA"
+   ]
   },
   {
    "levelId": "G06-08-05-L11",
@@ -120,15 +129,13 @@
   },
   {
    "levelId": "G06-08-05-L12",
-   "title": "Üçgeni sen kur",
+   "title": "Ritim",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_ARALIK",
-    "E_SAYI",
-    "E_CAKISMA"
+    "E_RITIM"
    ]
   },
   {
@@ -151,23 +158,23 @@
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_TEPE"
+    "E_ODAK"
    ]
   },
   {
    "levelId": "G06-08-05-L15",
-   "title": "Tepeyi sen seç",
+   "title": "Önde ve arkada",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_ODAK"
+    "E_DERINLIK"
    ]
   },
   {
    "levelId": "G06-08-05-L16",
-   "title": "Oran ustası",
+   "title": "Eskizdeki oran",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
@@ -178,34 +185,37 @@
   },
   {
    "levelId": "G06-08-05-L17",
-   "title": "Simetri ekseni",
+   "title": "Ayna",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_EKSEN"
+    "E_EKSEN",
+    "E_AYNA"
    ]
   },
   {
    "levelId": "G06-08-05-L18",
-   "title": "Eşini bul",
+   "title": "Öteki yarı",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_ESIT"
+    "E_YARIM"
    ]
   },
   {
    "levelId": "G06-08-05-L19",
-   "title": "Sipariş natürmort",
+   "title": "Taslaktaki yerler",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
-   "errorCodes": []
+   "errorCodes": [
+    "E_PLAN"
+   ]
   },
   {
    "levelId": "G06-08-05-L20",
@@ -220,18 +230,24 @@
   }
  ],
  "errorToLevel": {
-  "E_BICIM": "G06-08-05-L09",
+  "E_BICIM": "G06-08-05-L03",
   "E_ISIK": "G06-08-05-L07",
-  "E_TEPE": "G06-08-05-L14",
-  "E_ARALIK": "G06-08-05-L12",
-  "E_SAYI": "G06-08-05-L12",
-  "E_CAKISMA": "G06-08-05-L12",
+  "E_TEPE": "G06-08-05-L05",
+  "E_ARALIK": "G06-08-05-L05",
+  "E_SAYI": "G06-08-05-L05",
+  "E_BOSLUK": "G06-08-05-L09",
+  "E_ORTME": "G06-08-05-L10",
+  "E_CAKISMA": "G06-08-05-L10",
+  "E_RITIM": "G06-08-05-L12",
   "E_DENGE": "G06-08-05-L13",
   "E_TABAN": "G06-08-05-L13",
-  "E_ODAK": "G06-08-05-L15",
+  "E_ODAK": "G06-08-05-L14",
+  "E_DERINLIK": "G06-08-05-L15",
   "E_ORAN": "G06-08-05-L16",
   "E_EKSEN": "G06-08-05-L17",
-  "E_ESIT": "G06-08-05-L18",
+  "E_AYNA": "G06-08-05-L17",
+  "E_YARIM": "G06-08-05-L18",
+  "E_PLAN": "G06-08-05-L19",
   "E_GALERI": "G06-08-05-L20"
  },
  "upstream": {
