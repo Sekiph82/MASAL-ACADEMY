@@ -179,7 +179,14 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.events[0].payload).toMatchObject({ stepId: 'kanit', correct: false, errorCode: 'E_NORMAL' });
     draw(S, 'normal', R.proof(S).normal);
     act(S, 'check');
-    expect(S.stage).toBe('explained');
+    // Küçük adımlar: normalden sonra gelme açısı, sonra yansıyan ışın.
+    expect([S.stage, S.ev]).toEqual(['evidence', 'angle']);
+    const i = Math.round(R.proof(S).i);
+    act(S, `deg-${R.degChoices(i).find((d: number) => d !== i)}`);
+    expect(S.ev).toBe('angle');
+    act(S, `deg-${i}`);
+    expect(S.ev).toBe('ray');
+    play(S, (x) => x.stage === 'explained');
     act(S, 'next');
     expect([S.level, S.round, S.hint]).toEqual([0, 1, 1]);
   });
@@ -252,7 +259,7 @@ describe(`${ID} öğrenme akışı`, () => {
   });
 
   it('ekrana çıkabilecek her metin anahtarı tr.json içinde', () => {
-    const keys = ['fb.short', 'fb.okHelp', 'fb.again.help', 'fb.again.alone', 'fb.proofWrong', 'fb.miss.kur', 'say.evidence', 'say.why', 'say.explained', 'say.levelDone', 'say.done', 'goal.evidence', 'ui.checkMine'];
+    const keys = ['fb.short', 'fb.okHelp', 'fb.again.help', 'fb.again.alone', 'fb.proofWrong', 'fb.miss.kur', 'say.ev.normal', 'say.ev.angle', 'say.ev.ray', 'fb.ev.angle', 'fb.ev.ray', 'fb.ev.angleSurface', 'fb.ev.angleWrong', 'fb.ev.rayWrong', 'fb.miss.glare.siyirma', 'name.oldpath', 'lens.title', 'lens.in', 'lens.smooth', 'lens.rough', 'step.angle', 'say.why', 'say.explained', 'say.levelDone', 'say.done', 'goal.ev.normal', 'goal.ev.angle', 'goal.ev.ray', 'goal.ev.done', 'ui.checkMine'];
     for (const r of ['surface', 'side', 'behind', 'unequal', 'normal']) keys.push(`fb.miss.${r}`);
     for (const k of ['ornek', 'tahmin', 'normal', 'kur', 'done', 'level', ...R.ORDER]) keys.push(`goal.${k}`);
     for (const k of ['tahmin', 'normal', 'kur']) keys.push(`hint.${k}`, `fb.ok.${k}`, `say.${k}`, `say.ok.${k}`, `explain.${k}`);

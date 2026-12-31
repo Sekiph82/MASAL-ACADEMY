@@ -29,7 +29,12 @@
     const end = along(H, o, out), e = edge(H, o);
     return [along(H, inDir + 180, len), H, Math.hypot(end[0] - H[0], end[1] - H[1]) < Math.hypot(e[0] - H[0], e[1] - H[1]) ? end : e];
   };
-  const proofAt = (H, inDir, theta) => ({ H, normal: O.facingNormal(inDir, theta), i: O.incidence(inDir, theta) });
+  // Büyüteçte açılar 5°'lik adımlarla okunur ve çizilir.
+  const proofAt = (H, dir, theta, mat) => { const d = snap5(dir); return { H, normal: O.facingNormal(d, theta), i: O.incidence(d, theta), in: d, mat: mat || null }; };
+  // Büyüteç, tahtada o an görülen aynayı gösterir; ayna ışığa paralel kaldıysa (yansıma yoksa) doğru açıyı.
+  const drawnAngle = (dir, now, goal) => (O.incidence(dir, now) > 80 ? goal : now);
+  // Pürüzlü yüzeyde büyüteçteki küçük düz parçanın açısı (ışık ona 20° gelme açısıyla çarpar).
+  const bumpOf = (inDir) => (O.norm(inDir) > 270 ? 40 : 140);
   const angle = (step = 15, mod = 180) => ({ type: 'turn', step, mod });
   const lit = (sc) => {
     const out = { lit: [], bounces: [] };
@@ -39,10 +44,10 @@
   const part = (step, ok, code) => ({ step, ok, code });
   const rayCode = (w, ray) => {
     const n = O.vec(w.normal), r = O.vec(ray), back = O.vec(w.in + 180);
-    const side = (u) => Math.sign(n.x * u.y - n.y * u.x);
+    const side = (u) => { const k = n.x * u.y - n.y * u.x; return Math.abs(k) < 1e-6 ? 0 : Math.sign(k); };
     if (n.x * r.x + n.y * r.y <= 0) return 'E_BEHIND';
     const fn = O.diff(ray, w.normal);
-    if (side(r) === side(back) && fn > TOL) return 'E_SAME_SIDE';
+    if (side(back) !== 0 && side(r) === side(back) && fn > 0.5) return 'E_SAME_SIDE';
     return Math.abs(fn - (90 - w.i)) <= TOL ? 'E_SURFACE' : 'E_ANGLE';
   };
   const rayPart = (step, H, inDir, theta, ray) => {
@@ -101,7 +106,7 @@
     need: ['m1', 'm2'],
     judge: (v, c) => ({ parts: [part('periskop', lit(peri.scene(v, c)).lit.includes('goal'), 'E_MIRROR')] }),
     goal: (v) => v.sol,
-    proof: (v) => proofAt([v.x, v.y1], 0, v.sol.m1),
+    proof: (v, c) => proofAt([v.x, v.y1], 0, drawnAngle(0, c.m1, v.sol.m1)),
   };
   // b düzeninde boru aşağıdan yukarı bakar: yükseklik seçenekleri 0'ı da kapsar.
   peri.variants[2].ys = true;
@@ -171,7 +176,8 @@
       return {
         lamps: [lamp([v.lamp[0], v.lamp[1]], v.lamp[2])],
         tiles: [...v.m.map(([H], i) => mirror(`m${i + 1}`, H, as[i], { ring: c.which === i })), target('goal', v.t, { look: 'obj_shop' })],
-        items: [], hit: v.m[v.bad][0], alwaysOn: true,
+        items: [{ kind: 'oldpath', pts: O.trace({ cols: COLS, rows: ROWS, lamp: lamp([v.lamp[0], v.lamp[1]], v.lamp[2]), tiles: [...v.m.map(([H, a], i) => mirror(`m${i + 1}`, H, i === v.bad ? v.was : a)), target('goal', v.t)] }).beams.map((b) => b.points) }],
+        hit: v.m[v.bad][0],
       };
     },
     need: ['which', 'a'],
@@ -179,10 +185,12 @@
       parts: [part('hangisi', c.which === v.bad, 'E_WHICH'), part('onarim', lit(repair.scene(v, c)).lit.includes('goal'), 'E_MIRROR')],
     }),
     goal: (v) => ({ which: v.bad, a: v.m[v.bad][1] }),
-    proof: (v) => {
+    proof: (v, c) => {
+      // Büyüteçte tahtada şu an görülen ayna açısı gösterilir.
       let dir = v.lamp[2];
-      for (let i = 0; i < v.bad; i++) dir = O.reflect(dir, v.m[i][1]);
-      return proofAt(v.m[v.bad][0], dir, v.m[v.bad][1]);
+      const as = repair.angles(v, c);
+      for (let i = 0; i < v.bad; i++) dir = O.reflect(dir, as[i]);
+      return proofAt(v.m[v.bad][0], dir, as[v.bad]);
     },
   };
 
@@ -315,7 +323,8 @@
     goal: (v) => Object.fromEntries(XS.map((_, i) => (v.mode === 'draw' ? [`r${i}`, O.reflect(270, v.a[i])] : [`a${i}`, (270 + v.out) / 2 % 180]))),
     proof: (v, c) => {
       const i = Math.max(0, XS.findIndex((_, n) => (v.mode === 'draw' ? !near(c[`r${n}`], O.reflect(270, v.a[n])) : c[`a${n}`] !== (270 + v.out) / 2 % 180)));
-      return proofAt(facet(i), 270, v.mode === 'draw' ? v.a[i] : (270 + v.out) / 2 % 180);
+      const flat = (270 + v.out) / 2 % 180, drawn = v.mode === 'draw' ? v.a[i] : c[`a${i}`];
+      return proofAt(facet(i), 270, drawn % 180 === 90 ? flat : drawn, { kind: 'foil' });
     },
   };
 
@@ -325,6 +334,24 @@
   const WAVE = [30, 0, 15];
   const wxOf = (v) => v.wx || WX;
   const spotX = (x, a) => { const o = O.reflect(315, a), d = O.vec(o); return x + d.x * ((WY - WALLY) / -d.y); };
+  /** Su yüzeyi: her çarpma noktasında hesaptaki eğimle aynı, düz bir parça; aralar yumuşak bağlanır. */
+  function waterLine(it) {
+    const slope = (a) => -Math.tan((a * Math.PI) / 180);
+    const lo = Math.max(-0.45, it.hits[0].x - 1.1), hi = Math.min(7.45, it.hits[it.hits.length - 1].x + 1.1);
+    const knots = [{ x: lo, y: it.y, m: 0 }];
+    for (const h of it.hits) for (const d of [-it.half, it.half]) knots.push({ x: h.x + d, y: it.y + slope(h.a) * d, m: slope(h.a) });
+    knots.push({ x: hi, y: it.y, m: 0 });
+    const pts = [];
+    for (let k = 1; k < knots.length; k++) {
+      const p = knots[k - 1], q = knots[k], w = q.x - p.x;
+      for (let j = k === 1 ? 0 : 1; j <= 12; j++) {
+        const u = j / 12, u2 = u * u, u3 = u2 * u;
+        const y = (2 * u3 - 3 * u2 + 1) * p.y + (u3 - 2 * u2 + u) * w * p.m + (-2 * u3 + 3 * u2) * q.y + (u3 - u2) * w * q.m;
+        pts.push([p.x + u * w, y]);
+      }
+    }
+    return pts;
+  }
   const water = {
     task: 'IZ-SU', name: 'water',
     variants: [
@@ -343,8 +370,9 @@
       const a = water.waves(v, c);
       return {
         lamps: wxOf(v).map((x) => lamp(along([x, WY], 135, 1.9), 315)),
-        tiles: wxOf(v).map((x, i) => mirror(`m${i + 1}`, [x, WY], a[i], { water: true, half: 0.55 })),
-        items: [{ kind: 'water', y: WY, amp: a.some((q) => q) ? 1 : 0 }, { kind: 'strip', y: WALLY },
+        tiles: wxOf(v).map((x, i) => mirror(`m${i + 1}`, [x, WY], a[i], { water: true, half: 0.42 })),
+        items: [{ kind: 'water', y: WY, half: 0.42, hits: wxOf(v).map((x, i) => ({ x, a: a[i] })) }, { kind: 'strip', y: WALLY },
+          ...wxOf(v).map((x, i) => ({ kind: 'normal', H: [x, WY], a: O.norm(a[i] + 90) })),
           ...(v.sluice ? [{ kind: 'sluice', p: [6.4, 3.9], closed: !!c.calm }] : []),
           ...wxOf(v).map((_, i) => ({ kind: 'marker', x: CELLS[c[`s${i}`]], y: WALLY, n: i + 1 }))],
         beams: wxOf(v).map((x, i) => bounce([x, WY], 315, a[i], 1.9, 6)), hit: [wxOf(v)[0], WY],
@@ -366,7 +394,7 @@
     proof: (v, c) => {
       const a = water.waves(v, c);
       const i = Math.max(0, WX.findIndex((x, n) => Math.abs(CELLS[c[`s${n}`]] - spotX(x, a[n])) > 0.45));
-      return proofAt([wxOf(v)[i], WY], 315, a[i]);
+      return proofAt([wxOf(v)[i], WY], 315, a[i], { kind: 'water' });
     },
   };
 
@@ -420,7 +448,7 @@
       const d = dirTo(sg(v), watchOf(v)[v.only]);
       return { surf: 0, a: Math.round(((v.in + d) / 2) / 15) * 15 % 180, ...marks };
     },
-    proof: (v) => proofAt(sg(v), v.in, guards.goal(v).a ?? 160),
+    proof: (v, c) => (c.surf === 0 ? proofAt(sg(v), v.in, c.a, { kind: 'mirror' }) : proofAt(sg(v), v.in, bumpOf(v.in), { kind: 'paint', rough: true })),
   };
 
   // ------------------------------------------------------------ 17 · Göz alan vitrin
@@ -455,14 +483,16 @@
     judge: (v, c) => {
       const dz = glare.dazzled(v, c);
       if (v.fixed) return { parts: [part('yuzey', c.glass === 1, 'E_SCATTER'), part('tahmin', dz.every((z, i) => z === !!c[`k${i}`]), 'E_WHO')] };
-      return { parts: [part('parilti', !dz.some(Boolean), 'E_ANGLE'), rayPart('yansiyan', winOf(v), v.in, c.a, c.ray)] };
+      // Cam ışığa paralele yakınsa ışık yansımaz, sıyırıp geçer: bu bir çözüm değildir.
+      const graze = O.incidence(v.in, c.a) > 80;
+      return { parts: [...(graze ? [part('siyirma', false, 'E_ANGLE')] : []), part('parilti', !dz.some(Boolean), 'E_ANGLE'), rayPart('yansiyan', winOf(v), v.in, c.a, c.ray)] };
     },
     goal: (v) => {
       if (v.fixed) return { glass: 1 };
       const a = [0, 15, 165, 30, 150].find((q) => v.walkers.every((d) => O.diff(O.reflect(v.in, q), d) > 40) && O.vec(O.reflect(v.in, q)).y < 0);
       return { a, ray: O.reflect(v.in, a) };
     },
-    proof: (v, c) => proofAt(winOf(v), v.in, v.fixed ? v.a0 : c.a),
+    proof: (v, c) => (v.fixed && c.glass === 1 ? proofAt(winOf(v), v.in, bumpOf(v.in), { kind: 'glass', rough: true }) : proofAt(winOf(v), v.in, v.fixed ? v.a0 : c.a, { kind: 'glass' })),
   };
 
   // ------------------------------------------------------------ 18 · Yüzey avı: fener tut, sepete ayır
@@ -504,7 +534,8 @@
     goal: (v) => v.items.flatMap((s, i) => [['test', i], [`b${i}`, SMOOTH[s] ? 1 : 2]]),
     proof: (v, c) => {
       const i = Math.max(0, v.items.findIndex((s, n) => c[`b${n}`] !== (SMOOTH[s] ? 1 : 2)));
-      return proofAt([HX[i], HY], 315, SMOOTH[v.items[i]] ? 0 : FACETS[0]);
+      const rough = !SMOOTH[v.items[i]];
+      return proofAt([HX[i], HY], 315, rough ? FACETS[0] : 0, { kind: v.items[i], rough });
     },
   };
 
@@ -549,7 +580,10 @@
       return { parts };
     },
     goal: (v) => ({ which: v.who, ray: v.win === 'wide' ? Math.round(dirTo(v.spots[v.who][0], casefile.window(v)[0]) / 5) * 5 : Math.round(casefile.out(v) / 5) * 5 }),
-    proof: (v) => proofAt(v.spots[v.who][0], casefile.inDir(v, v.who), v.spots[v.who][1]),
+    proof: (v) => {
+      const [p, a, rough] = v.spots[v.who], din = casefile.inDir(v, v.who);
+      return rough ? proofAt(p, din, bumpOf(din), { kind: 'paint', rough: true }) : proofAt(p, din, a);
+    },
   };
 
   // ------------------------------------------------------------ 20 · Yaratıcı laboratuvar: kendi bulmacanı kur, sonra çöz
@@ -587,7 +621,7 @@
       if (v.two) return { t: 8, x: 2, m1: 45, m2: 45 };
       return { t: 2, x: 3, wx: 2, m1: 45 };
     },
-    proof: (v, c) => proofAt([lab.X[c.x], 4], 0, 45),
+    proof: (v, c) => proofAt([lab.X[c.x], 4], 0, c.m1 % 180 ? c.m1 : 45),
   };
 
   // ------------------------------------------------------------ 2 · Tersten iz: yansıyan yol belli, geleni geriye doğru çiz
@@ -654,7 +688,7 @@
     need: null,
     judge: (v, c) => ({ parts: [part('ayna', lit(gap.scene(v, c)).lit.includes('goal'), 'E_MIRROR')] }),
     goal: (v) => v.sol,
-    proof: (v) => proofAt([v.xs[v.sol.x], v.y], v.lamp[2], v.sol.m),
+    proof: (v, c) => proofAt([v.xs[c.x], v.y], v.lamp[2], drawnAngle(v.lamp[2], c.m, v.sol.m)),
   };
 
   // ------------------------------------------------------------ 4 · Sahte ölçüm: yanlış tebeşirleri bul (iki de olabilir, hiç de)
@@ -694,7 +728,7 @@
     goal: (v) => Object.fromEntries(v.items.flatMap((it, i) => (v.bad.includes(i) ? [[`w${i}`, 1], [`r${i}`, it.out]] : [[`w${i}`, 2]]))),
     proof: (v, c) => {
       const i = [0, 1, 2].find((n) => c[`w${n}`] !== (v.bad.includes(n) ? 1 : 2) || (v.bad.includes(n) && !near(c[`r${n}`], v.items[n].out))) ?? 0;
-      return { H: v.items[i].H, normal: v.items[i].normal, i: v.items[i].i };
+      return { H: v.items[i].H, normal: v.items[i].normal, i: v.items[i].i, in: v.items[i].in, mat: null };
     },
   };
 
@@ -728,7 +762,7 @@
       return { parts: [part('lamba', lampOk, code), rayPart('yansiyan', v.H, d + 180, v.theta, c.ray)] };
     },
     goal: (v) => ({ l: Math.round((((v.lamp - v.normal + 80 + 360) % 360)) / 5), ray: O.reflect(v.lamp + 180, v.theta) }),
-    proof: (v) => ({ H: v.H, normal: v.normal, i: O.diff(v.lamp, v.normal) }),
+    proof: (v) => ({ H: v.H, normal: v.normal, i: O.diff(v.lamp, v.normal), in: O.norm(v.lamp + 180), mat: null }),
   };
 
   // ------------------------------------------------------------ 6 · İki ev, tek ayna
@@ -770,7 +804,7 @@
       return { parts: [part('ayna', got.includes('goal') && got.includes('goal2'), 'E_MIRROR')] };
     },
     goal: (v) => (v.ys ? { y: v.ys.indexOf(v.H[1]), m: v.theta } : v.one ? { m: v.theta, ray: O.reflect(v.dirs[1], v.theta) } : { m: v.theta }),
-    proof: (v) => proofAt(v.H, v.dirs[0], v.theta),
+    proof: (v, c) => proofAt(pair.at(v, c), v.dirs[0], drawnAngle(v.dirs[0], c.m, v.theta)),
   };
 
   const LIST = [back, gap, chalk, note, pair, rail, peri, path, repair, witness, data, fair, foil, water, guards, glare, hunt, casefile, lab];
@@ -890,5 +924,5 @@
     return 'light';
   }
 
-  window.ISIK_CASES = { CASES, LIST, act, actions, steps, ready, next, lit, edge, along, SMOOTH };
+  window.ISIK_CASES = { waterLine, CASES, LIST, act, actions, steps, ready, next, lit, edge, along, SMOOTH };
 })();

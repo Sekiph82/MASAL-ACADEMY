@@ -78,10 +78,10 @@
   function proof(S) {
     const v = variant(S), k = round(S).k;
     if (caseOf(S)) return caseOf(S).proof(v, S.c);
-    if (AIM.includes(k)) return { H: v.H, normal: v.normal, i: v.i };
+    if (AIM.includes(k)) return { H: v.H, normal: v.normal, i: v.i, in: v.in, mat: null };
     const m = v.m.length > 1 && mirrorOk(v, 0, S.mirrors[0]) ? 1 : 0;
     const inDir = m === 0 ? v.lamps[0][2] : O.reflect(v.lamps[0][2], v.sol[0]);
-    return { H: v.m[m], normal: O.facingNormal(inDir, v.sol[m]), i: O.incidence(inDir, v.sol[m]), m };
+    return { H: v.m[m], normal: O.facingNormal(inDir, v.sol[m]), i: O.incidence(inDir, v.sol[m]), in: inDir, mat: null, m };
   }
 
   /** Sahnenin optik tarifi: lambalar ve karolar. */
@@ -136,11 +136,11 @@
     const n = O.vec(v.normal), r = O.vec(ray);
     const fromNormal = O.diff(ray, v.normal);
     const back = O.vec(v.in + 180);
-    const side = (u) => Math.sign(n.x * u.y - n.y * u.x);
+    const side = (u) => { const k = n.x * u.y - n.y * u.x; return Math.abs(k) < 1e-6 ? 0 : Math.sign(k); };
     const front = n.x * r.x + n.y * r.y > 0;
     return {
       behind: !front,
-      side: front && side(r) === side(back) && fromNormal > TOL,
+      side: front && side(back) !== 0 && side(r) === side(back) && fromNormal > 0.5,
       surface: front && Math.abs(fromNormal - (90 - v.i)) <= TOL && side(r) !== side(back),
       unequal: Math.abs(fromNormal - v.i) > TOL,
     };
@@ -153,8 +153,18 @@
     emit(S, 'attempt', { levelId: levelOf(S).id, taskId: taskOf(S), stepId, correct, errorCode: correct ? null : errorCode, hintLevel: S.hint, response: String(response).slice(0, 60) });
   }
 
+  /** Büyüteçteki gelme açısı seçenekleri: doğrusu, yüzeyden ölçülmüşü ve bir komşusu (küçükten büyüğe). */
+  function degChoices(i) {
+    const set = new Set([i]);
+    for (const x of [90 - i, i >= 45 ? i - 15 : i + 15, i + 30, i - 30]) if (set.size < 3 && x >= 0 && x <= 90) set.add(x);
+    return [...set].sort((a, b) => a - b);
+  }
+  /** Büyüteçteki yansıyan ışının doğru yönü. */
+  const evOut = (p) => O.reflect(p.in, O.norm(p.normal - 90));
+  const evRayOk = (S) => S.evRay !== null && O.diff(S.evRay, evOut(proof(S))) <= TOL;
+
   function setup(S, extra) {
-    S.ray = null; S.normal = null; S.turns = 0; S.last = null;
+    S.ray = null; S.normal = null; S.turns = 0; S.last = null; S.ev = null; S.evRay = null;
     const r = round(S), k = r.k, cs = C.CASES[k];
     S.hint = (r.help || 0) + (extra ? 1 : 0);
     if (cs) {
@@ -212,7 +222,7 @@
       S.stage = 'shown';
       S.feedback = { key: S.hint > (r.help || 0) ? 'fb.okHelp' : `fb.ok.${k}`, vars: { i: j.w?.i ?? 0 }, tone: 'ok' };
     } else {
-      S.stage = 'evidence'; S.normal = null;
+      S.stage = 'evidence'; S.ev = 'normal'; S.normal = null; S.evRay = null;
       S.slips[S.level] = (S.slips[S.level] || 0) + 1;
       S.feedback = { key: caseOf(S) ? `fb.miss.${k}.${j.why}` : BUILD.includes(k) ? 'fb.miss.kur' : `fb.miss.${j.why}`, vars: { i: j.w?.i ?? 0, s: 90 - (j.w?.i ?? 0) }, tone: 'warn' };
     }
@@ -259,6 +269,7 @@
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAN, VARIANTS, ORDER, COLS, ROWS, RAY_STEP, MIRROR_STEP, TOL, NORMAL_TOL, AIM, BUILD,
+    degChoices, evOut,
     round, variant, taskOf, caseOf, scene, traceAll, answer, proof, judge, rayFacts, rayOk, normalOk,
     jumpTo(S, n) { if (!LEVELS[n]) return false; S.done = false; startLevel(S, n); return true; },
     goodActions: (S) => new Set([RULES.goodAction(S)].filter(Boolean)),
@@ -268,7 +279,7 @@
       order.base = Math.floor(t.rand() * 2);
       order.lay = Math.floor(t.rand() * 60);
       const S = {
-        v: 3, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
+        v: 4, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
         errors: {}, events: [], done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
       };
       startLevel(S, 0);
@@ -300,8 +311,10 @@
         hint();
       } else if (S.stage === 'shown') add('next');
       else if (S.stage === 'evidence') {
-        add('normal-l'); add('normal-r');
-        if (S.normal !== null) add('check');
+        // Küçük adımlar: önce normal, sonra gelme açısı, sonra yansıyan ışın.
+        if (S.ev === 'angle') for (const d of degChoices(Math.round(proof(S).i))) add(`deg-${d}`);
+        else if (S.ev === 'ray') { add('evray-l'); add('evray-r'); if (S.evRay !== null) add('check'); }
+        else { add('normal-l'); add('normal-r'); if (S.normal !== null) add('check'); }
       } else if (S.stage === 'explained') add('next');
       else if (S.stage === 'level-done') add('next-level');
       add('listen', { idle: true });
@@ -328,11 +341,24 @@
         // Laboratuvarda kurulan bulmaca yalnız bu cihazın kaydında kalır (ad ve paylaşım yok).
         if (k === 'lab' && S.last.ok) S.made = [...S.made, { ...S.c, touched: undefined }].slice(-4);
         nextStep(S);
+      } else if (id === 'check' && S.ev === 'ray') {
+        const p = proof(S), right = evRayOk(S);
+        attempt(S, 'kanit-isin', right, 'E_ANGLE', `ray=${S.evRay};g=${evOut(p)}`);
+        if (right) { S.stage = 'explained'; S.feedback = { key: `explain.${k}`, vars: { i: Math.round(p.i) }, tone: 'ok' }; }
+        else S.feedback = { key: 'fb.ev.rayWrong', vars: { i: Math.round(p.i) }, tone: 'warn' };
       } else if (id === 'check') {
         const p = proof(S), right = normalOk(p, S.normal);
         attempt(S, 'kanit', right, 'E_NORMAL', `n=${S.normal};g=${p.normal}`);
-        if (right) { S.stage = 'explained'; S.feedback = { key: `explain.${k}`, vars: { i: Math.round(p.i) }, tone: 'ok' }; }
+        if (right) { S.ev = 'angle'; S.feedback = { key: 'fb.ev.angle', tone: 'info' }; }
         else S.feedback = { key: 'fb.proofWrong', tone: 'warn' };
+      } else if (id.startsWith('deg-')) {
+        const i = Math.round(proof(S).i), d = Number(id.slice(4)), right = d === i;
+        attempt(S, 'kanit-aci', right, d === 90 - i ? 'E_SURFACE' : 'E_ANGLE', `d=${d};g=${i}`);
+        if (right) { S.ev = 'ray'; S.feedback = { key: 'fb.ev.ray', vars: { i }, tone: 'info' }; }
+        else S.feedback = { key: d === 90 - i ? 'fb.ev.angleSurface' : 'fb.ev.angleWrong', vars: { d }, tone: 'warn' };
+      } else if (id.startsWith('evray-')) {
+        const base = S.evRay ?? proof(S).normal;
+        S.evRay = O.norm(base + (id === 'evray-l' ? RAY_STEP : -RAY_STEP));
       } else if (id.startsWith('c-')) {
         C.act(caseOf(S), variant(S), S.c, id);
       } else if (id === 'tool-normal' || id === 'tool-ray') {
@@ -356,7 +382,7 @@
     phase: (S) => LEVELS[S?.level ?? 0].id,
     tags(S, a) {
       if (!DECISIVE.test(a.id)) return [];
-      if (a.id === 'check') return [`K1:${normalOk(proof(S), S.normal) ? 'follow' : 'violate'}`];
+      if (a.id === 'check') return [`K1:${(S.ev === 'ray' ? evRayOk(S) : normalOk(proof(S), S.normal)) ? 'follow' : 'violate'}`];
       if (!['aim', 'build', 'case'].includes(S.stage)) return [];
       return [`K1:${judge(S).ok ? 'follow' : 'violate'}`];
     },
@@ -376,7 +402,12 @@
         if (base === goal) return cur === null ? `${name}-l` : null;
         return O.norm(goal - base) <= 180 ? `${name}-l` : `${name}-r`;
       };
-      if (S.stage === 'evidence') { const p = proof(S); return toward(S.normal, p.normal, p.normal + 90, 'normal') || 'check'; }
+      if (S.stage === 'evidence') {
+        const p = proof(S);
+        if (S.ev === 'angle') return `deg-${Math.round(p.i)}`;
+        if (S.ev === 'ray') return toward(S.evRay, evOut(p), p.normal, 'evray') || 'check';
+        return toward(S.normal, p.normal, p.normal + 90, 'normal') || 'check';
+      }
       const v = variant(S);
       if (S.stage === 'case') return C.next(caseOf(S), v, S.c);
       if (S.stage === 'build') {

@@ -219,7 +219,10 @@ const GEN = {
       const into = pick([240, 250, 260, 280, 290, 300]);
       const walkers = shuffle([200, 215, 235, 255, 270, 285, 305, 325, 340]).slice(0, 3).sort((p, q) => p - q);
       if (walkers[1] - walkers[0] < 30 || walkers[2] - walkers[1] < 30) return null;
-      return { sit, in: into, walkers, a0: pick([0, 15, 30, 45, 135, 150, 165]), fixed: true, W };
+      const a0 = pick([0, 15, 30, 45, 135, 150, 165]);
+      // Parlak cam en az bir kişinin gözünü almalı; yoksa parlak cam da doğru cevap olurdu.
+      if (!walkers.some((d) => O.diff(O.reflect(into, a0), d) <= 22)) return null;
+      return { sit, in: into, walkers, a0, fixed: true, W };
     }
     const into = sit === 'g' ? pick([225, 240, 250, 260]) : pick([280, 290, 300, 315]);
     const a0 = sit === 'g' ? pick([30, 45, 60]) : pick([120, 135, 150]);
