@@ -1,4 +1,4 @@
-type HostInit = { locale?: string; muted?: boolean; savedSnapshot?: unknown; startLevelId?: string | null }
+type HostInit = { locale?: string; muted?: boolean; savedSnapshot?: unknown; startLevelId?: string | null; profile?: { nickname?: string } }
 type Bridge = {
   emit: (type: string, payload: Record<string, unknown>) => boolean
   on: (type: string, handler: (payload: Record<string, unknown>) => void) => void
@@ -39,17 +39,19 @@ function clearGameSave(): void {
 }
 
 function progress(): { completed: number; total: number } {
+  const total = window.GAME_RULES.LEVELS.length
   try {
-    const parsed = JSON.parse(localStorage.getItem('hivebound:queen:v1') ?? '{"done":0}') as { done?: number }
-    const completed = Number.isSafeInteger(parsed.done) ? Math.max(0, Math.min(180, parsed.done as number)) : 0
-    return { completed, total: 180 }
+    const parsed = JSON.parse(localStorage.getItem('hivebound:planner:v1') ?? '{}') as { level?: number, closed?: boolean }
+    return { completed: parsed.closed ? total : Math.min(total, parsed.level ?? 0), total }
   }
-  catch { return { completed: 0, total: 180 } }
+  catch { return { completed: 0, total } }
 }
 
 export default defineNuxtPlugin(() => {
   const ready = useState<boolean>('masal-host-ready', () => false)
   const muted = useState<boolean>('masal-host-muted', () => false)
+  // Shown on screen only: never saved, logged or sent back.
+  const nickname = useState<string>('masal-nickname', () => '')
   if (window.parent === window) {
     ready.value = true
     return
@@ -68,6 +70,7 @@ export default defineNuxtPlugin(() => {
       : restore(init.savedSnapshot)
     if (!restored) clearGameSave()
     muted.value = init.muted === true
+    nickname.value = String(init.profile?.nickname ?? '').trim().slice(0, 24)
     if (!restored) console.warn('[masal] kayıt biçimi tanınmadı; temiz oyun kaydıyla devam ediliyor')
     ready.value = true
     save()
@@ -77,12 +80,12 @@ export default defineNuxtPlugin(() => {
   bridge.on('resume', () => undefined)
   window.addEventListener('masal-save-request', save)
   window.addEventListener('pagehide', save)
-  bridge.emit('ready', { gaVersion: 1, levelIds: Array.from({ length: 180 }, (_, i) => `G06-03-08-L${String(i + 1).padStart(3, '0')}`) })
+  bridge.emit('ready', { gaVersion: 1, levelIds: window.GAME_RULES.LEVELS.map(level => level.id) })
 
   window.__GA__ = {
     snapshot: () => ({ version: SAVE_VERSION, entries: entries() }),
     restore,
-    phase: () => `G06-03-08-L${String(Math.min(180, progress().completed + 1)).padStart(3, '0')}`,
+    phase: () => window.GAME_RULES.LEVELS[Math.min(window.GAME_RULES.LEVELS.length - 1, progress().completed)]!.id,
     progress,
   }
 })

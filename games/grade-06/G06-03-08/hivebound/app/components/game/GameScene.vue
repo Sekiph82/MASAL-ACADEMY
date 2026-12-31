@@ -12,6 +12,8 @@ import { ResourceMarkers } from '~/game/resourceMarkers'
 import { GoldenSparkles } from '~/game/goldenSparkles'
 import { Fireflies } from '~/game/fireflies'
 import { ReadySign } from '~/game/readySign'
+import { PlanView } from '~/game/planView'
+import { usePlanner } from '~/stores/planner'
 import { useQueen } from '~/stores/queen'
 import { isGoldenSpot } from '~/utils/golden'
 import { nightAmount } from '~/utils/daylight'
@@ -22,7 +24,7 @@ import type { SpeciesId } from '~/utils/species'
 import type { Tile } from '~/utils/world'
 import { PALETTE_CVD, PALETTE_DEFAULT } from '~/utils/palette'
 import { RESOURCE_INFO, tileSource } from '~/utils/resources'
-import { useWorldData } from '~/utils/world'
+import { DOORSTEP, useWorldData } from '~/utils/world'
 import { useColony, workCell } from '~/stores/colony'
 import { useGame } from '~/stores/game'
 import { HIVE_CELLS, QUEEN_CELL, useHive } from '~/stores/hive'
@@ -162,6 +164,13 @@ const fireflies = new Fireflies()
 worldLayer.add(worldView.group, hoverRing, destRing, dots, previewDots, gatherRing, gatherMotes, markers.group, outdoorBees.group, golden.group, fireflies.group)
 const hiveView = new HiveView(HIVE_CELLS, QUEEN_CELL)
 
+/* The planning task: its flowers, trails and flights. */
+const planner = usePlanner()
+const planView = new PlanView(h => world.byKey.get(hexKey(h))?.height ?? 0)
+worldLayer.add(planView.group)
+/** The task holds the camera and the taps while it is on the screen. */
+const planning = () => planner.active && game.scene === 'world'
+
 const rig = new THREE.Group()
 const hemi = new THREE.HemisphereLight('#fff6e6', '#b9d9a4', 1.15)
 const ambient = new THREE.AmbientLight('#ffe9d6', 0.25)
@@ -175,7 +184,7 @@ const DAY = { sun: new THREE.Color('#fff0d6'), sunI: 2.1, sky: new THREE.Color('
 const NIGHT = { sun: new THREE.Color('#a9bcff'), sunI: 0.7, sky: new THREE.Color('#7c8cc4'), ground: new THREE.Color('#34465e'), hemiI: 0.65, amb: new THREE.Color('#8f9fd8'), ambI: 0.35, fog: new THREE.Color('#2c3760') }
 let nightNow = -1
 function applyDaylight(dt: number) {
-  const target = game.scene === 'world' && settings.dayNight ? nightAmount() : 0
+  const target = game.scene === 'world' && settings.dayNight && !planner.active ? nightAmount() : 0
   // Start at the right time of day; after that ease, so toggling the setting doesn't snap.
   if (nightNow < 0) nightNow = target
   nightNow += (target - nightNow) * (1 - Math.exp(-dt * 2))
@@ -352,7 +361,14 @@ function onPointerUp(ev: PointerEvent) {
     return
   }
   const h = pick(ev)
-  if (h) game.travelTo(h)
+  if (!h) return
+  if (planning()) {
+    // While planning, tapping a flower tile (or the hive) adds it to the plan.
+    const stop = h.q === 0 && h.r === 0 ? 'hive' : planner.variant.flowers.find(f => f.q === h.q && f.r === h.r)?.id
+    if (stop) planner.addStop(stop)
+    return
+  }
+  game.travelTo(h)
 }
 
 function onPointerLeave() {
@@ -797,12 +813,100 @@ let markersIn = 0
 /* Camera                                                             */
 /* ------------------------------------------------------------------ */
 const camFocus = new THREE.Vector3()
+/** The task's places as map points, for flights and trails. */
+const placesOf = (stops: string[]) => stops.map(id => planner.variant.flowers.find(f => f.id === id) ?? { q: 0, r: 0 })
+
+watch(() => [planner.active, planner.level, planner.round], () => {
+  planView.group.visible = planner.active
+  // Only the task's own flowers and bees are on the map while planning.
+  worldView.setPoisHidden(planner.active)
+  for (const extra of [outdoorBees.group, markers.group, golden.group]) extra.visible = !planner.active
+  if (!planner.active) return
+  planView.setFlowers(planner.variant.flowers)
+  for (const f of planner.variant.flowers) game.reveal({ q: f.q, r: f.r }, true)
+  game.reveal({ q: 0, r: 0 }, true)
+}, { immediate: true })
+
+watch(() => [planner.phase, planner.plan.length, planner.round], () => {
+  const phase = planner.phase
+  const tried = ['replay', 'replayed', 'diagnose', 'compare', 'done'].includes(phase) ? placesOf(planner.variant.tried) : null
+  const mine = ['plan', 'sentence', 'flying', 'failed', 'compare', 'done'].includes(phase) ? placesOf(planner.plan) : null
+  planView.showTrails(tried, mine)
+}, { immediate: true })
+
+watch(() => planner.phase, (phase) => {
+  planView.stop()
+  planView.friend.root.visible = phase === 'replay' || phase === 'replayed' || phase === 'diagnose'
+  if (phase === 'replay') {
+    const steps = planner.tried.steps
+    planView.point({ q: 0, r: 0 }, planView.friend.root.position).y += 1.55
+    planView.fly(placesOf(planner.variant.tried), i => steps[i] && planner.reachStop(steps[i]!), () => planner.flightEnded())
+  }
+  else if (phase === 'flying') {
+    const result = planner.result
+    // The flight stops where the sun sets.
+    planView.fly(placesOf(planner.plan.slice(0, result.steps.length)), i => planner.reachStop(result.steps[i]!), () => planner.flightEnded())
+  }
+}, { immediate: true })
+
+const planGoal = new THREE.Vector3()
+function updatePlan(dt: number, rm: boolean) {
+  if (planner.phase === 'replay') {
+    const rig = planView.friend
+    const before = tmpV2.copy(rig.root.position)
+    if (planView.update(dt, rm, planGoal)) rig.root.position.copy(planGoal)
+    const dx = rig.root.position.x - before.x
+    const dz = rig.root.position.z - before.z
+    if (Math.hypot(dx, dz) > 1e-3) rig.root.rotation.y = Math.atan2(dx, dz)
+  }
+  if (planView.friend.root.visible) animateBee(planView.friend, time, 0.4, planView.flying ? 1 : 0.2, rm)
+  if (planner.phase === 'flying') {
+    if (planView.update(dt, rm, planGoal)) bee.root.position.copy(planGoal)
+    fly += (1 - fly) * (1 - Math.exp(-dt * 5))
+  }
+  else {
+    // Waiting by the hive door; after a flight it drifts back there.
+    if (planner.phase === 'failed') return
+    worldPos(DOORSTEP, planGoal)
+    planGoal.y += 0.8 + (rm ? 0 : Math.sin(time * 2.4) * 0.05)
+    bee.root.position.lerp(planGoal, 1 - Math.exp(-dt * 3))
+    fly += (0 - fly) * (1 - Math.exp(-dt * 3))
+  }
+  groundY = 0
+}
+
+const labelAt = new THREE.Vector3()
+/** Keeps each name tag under its flower (and the hive). */
+function updateLabels(cam: THREE.PerspectiveCamera) {
+  const el = renderer.domElement
+  for (const node of document.querySelectorAll<HTMLElement>('[data-site]')) {
+    const flower = planner.variant.flowers.find(f => f.id === node.dataset.site)
+    planView.point(flower ?? { q: 0, r: 0 }, labelAt)
+    // Near flowers carry the tag on their outer side, so it never covers the flower below.
+    const side = !flower ? 'over' : window.GAME_RULES.distance({ q: 0, r: 0 }, flower) > 2 ? 'under' : labelAt.x < -0.1 ? 'left' : labelAt.x > 0.1 ? 'right' : 'under'
+    node.dataset.side = side
+    if (!flower) labelAt.set(0, 1.5, 0)
+    else if (side === 'under') labelAt.z += 0.3
+    else labelAt.set(labelAt.x + (side === 'left' ? -0.55 : 0.55), labelAt.y + 0.45, labelAt.z)
+    labelAt.project(cam)
+    const x = (labelAt.x * 0.5 + 0.5) * el.clientWidth
+    const y = (-labelAt.y * 0.5 + 0.5) * el.clientHeight
+    node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+  }
+}
+
 /** Base distance multiplier for the current scene. */
 function sceneDistance(cam: THREE.PerspectiveCamera) {
   // Portrait screens pull the camera back so a similar area stays visible.
   const portrait = Math.min(1.9, Math.max(1, 1 / Math.max(0.3, cam.aspect)))
   // The hive (radius 3) needs a little more room than the old radius-2 comb.
   const zoom = game.scene === 'hive' ? THREE.MathUtils.clamp(settings.zoom, 0.75, 1.3) * 1.02 : settings.zoom
+  if (planning()) {
+    // Far enough for the hive and every task flower, beside the task card.
+    const wide = (planView.size.x + 4) / Math.max(0.5, cam.aspect * 0.66) / 9.8
+    const deep = (planView.size.z + 4.5) / 9.8
+    return THREE.MathUtils.clamp(Math.max(wide, deep), 0.75, 1.9)
+  }
   return zoom * Math.pow(portrait, 0.75)
 }
 
@@ -824,6 +928,7 @@ function focusFor(out: THREE.Vector3) {
     if (trans) out.lerp(tmpV.set(bee.root.position.x, 0.1, bee.root.position.z), 0.5)
     return out
   }
+  if (planner.active) return out.set(planView.center.x, 0, planView.center.z + 0.5)
   return out.set(bee.root.position.x, groundY, bee.root.position.z)
 }
 
@@ -841,6 +946,11 @@ function updateViewShift(cam: THREE.PerspectiveCamera, dt: number) {
     viewShift.measureIn = 0.3
     viewShift.tx = 0
     viewShift.ty = 0
+    const card = planning() ? document.querySelector('.plan-card') : null
+    if (card) {
+      const r = card.getBoundingClientRect()
+      if (r.right < w * 0.6) viewShift.tx = -r.right / 2
+    }
     const panel = game.scene === 'hive' && !trans ? document.querySelector('.hive-panel') : null
     if (panel) {
       const r = panel.getBoundingClientRect()
@@ -1001,6 +1111,9 @@ onBeforeRender(({ delta }) => {
   else if (game.scene === 'hive') {
     updateHiveBee(dt, rm)
   }
+  else if (planner.active) {
+    updatePlan(dt, rm)
+  }
   else {
     gathering = updateWorldFlight(dt, rm, speed)
   }
@@ -1035,7 +1148,7 @@ onBeforeRender(({ delta }) => {
   bee.wingR.rotation.z = f
   bee.wingL.rotation.z = -f
   bee.antennae.rotation.x = rm ? 0 : -0.25 * speedNorm + Math.sin(time * (gathering ? 9 : 3)) * 0.08
-  gameAudio.setFlight(trans ? 0.8 : speedNorm, gathering, !game.journalOpen && !game.settingsOpen)
+  gameAudio.setFlight(trans ? 0.8 : planner.active && !planView.flying ? 0 : speedNorm, gathering, !game.journalOpen && !game.settingsOpen)
 
   // --- blink every few seconds (a quick squash of the eyes, then open again) ---
   blinkIn -= dt
@@ -1063,6 +1176,7 @@ onBeforeRender(({ delta }) => {
     updateViewShift(cam, dt)
     updatePrompt(cam)
     cam.updateMatrixWorld()
+    if (planning()) updateLabels(cam)
     updateFrustum(cam)
   }
 

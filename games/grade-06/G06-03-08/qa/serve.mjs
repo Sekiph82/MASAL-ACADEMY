@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 export const BASE = '/games/G06-03-08/game/';
 const dir = fileURLToPath(new URL('../game', import.meta.url));
+// Academy eşitlemesinin pakete eklediği ortak köprü.
+const bridge = fileURLToPath(new URL('../../../../packages/game-sdk/game/masal-bridge.js', import.meta.url));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 export async function serve() {
@@ -15,6 +17,7 @@ export async function serve() {
     let file = normalize(join(dir, path.slice(BASE.length) || 'index.html'));
     if (file !== dir && !file.startsWith(dir + sep)) { res.writeHead(404); return res.end(); }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (path.slice(BASE.length) === 'masal-bridge.js') file = bridge;
     if (!existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
     res.end(readFileSync(file));

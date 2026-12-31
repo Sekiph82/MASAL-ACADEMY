@@ -7,6 +7,7 @@ import { useGame } from '~/stores/game'
 import { useColony } from '~/stores/colony'
 import { useHive } from '~/stores/hive'
 import { useQueen } from '~/stores/queen'
+import { usePlanner } from '~/stores/planner'
 import { useSettings } from '~/stores/settings'
 
 // The Academy opens game/index.html; main.js rewrites it, this is the fallback route.
@@ -29,6 +30,8 @@ colony.load()
 hive.tick()
 endAway()
 queen.load()
+const planner = usePlanner()
+planner.load()
 const welcome = useWelcomeBack()
 useGameAudio()
 
@@ -39,7 +42,7 @@ watch(() => settings.$state, () => settings.save(), { deep: true })
 // The sky behind the island fades to a deep blue at night (checked every few seconds).
 const night = ref(0)
 const updateNight = () => {
-  night.value = settings.dayNight && game.scene === 'world' ? nightAmount() : 0
+  night.value = settings.dayNight && game.scene === 'world' && !usePlanner().active ? nightAmount() : 0
   if (night.value > 0.5 && hive.first('night')) {
     game.addJournal({
       id: 'first-night',
@@ -101,6 +104,11 @@ function onKeyDown(e: KeyboardEvent) {
   }
   const target = e.target as HTMLElement | null
   if (target?.closest('input, textarea, select, [contenteditable]')) return
+  // The task is played on the map and the card; the keys don't steer the bee then.
+  if (planner.active) {
+    if (e.code === 'Escape') game.settingsOpen = true
+    return
+  }
   // Nothing steers the bee while it's flying through the hive door.
   if (game.transition) return
   // Befriending dance: F (or Space) to catch the green, Esc to back away.
@@ -189,6 +197,7 @@ const saveNow = () => {
   hive.save()
   colony.save()
   queen.save()
+  planner.save()
 }
 // Buildings run on real time: advance them every second, and catch up when the tab returns.
 let hiveClock: ReturnType<typeof setInterval> | undefined
@@ -245,13 +254,15 @@ watch(() => game.journalOpen || game.settingsOpen, open => open && held.clear())
         </div>
       </template>
     </ClientOnly>
-    <GameHud />
+    <GameHud v-if="!planner.active" />
+    <PlannerLabels />
+    <PlannerPanel />
     <JournalPanel />
     <SettingsPanel />
     <Announcer />
     <HiveIris />
     <BefriendDance />
-    <WelcomeBack />
+    <WelcomeBack v-if="!planner.active" />
     <ThanksCard />
     <BuildMenu />
     <HiveSheet />

@@ -1,8 +1,8 @@
 {
   "id": "g06-03-08",
   "title": "Görev Planlayıcısı",
-  "tagline": "Amaç-sonuç ilişkileri ve planlama",
-  "knowledgeGoal": "Var olan Hivebound görevleri sırasında metindeki sorunu ve amacı ilişkilendir; uygun planı seç ve yazılı çözümünü kısa yanıtla ifade et.",
+  "tagline": "Sorunu bul, kendi planını uçur",
+  "knowledgeGoal": "Metindeki sorunu ve denenmiş çözümü incele; alternatif bir plan kur, gerekçesini bağlantı ifadeleriyle söyle, uçur ve karşılaştır.",
   "genre": "keşif ve koloni kurma",
   "minutes": 20,
   "entry": "game/index.html",
@@ -22,7 +22,7 @@
     "firstAction": "move"
   },
   "engine": "custom-nuxt-tresjs",
-  "domain": "6. sınıf Türkçe — amaç-sonuç ilişkileri ve planlama",
+  "domain": "6. sınıf Türkçe — probleme alternatif çözüm üretme",
   "platforms": [
     "tablet"
   ],

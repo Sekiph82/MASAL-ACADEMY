@@ -1,0 +1,183 @@
+import * as THREE from 'three'
+import { buildBeeVariant } from '~/game/beeVariants'
+import { type Hex, hexToWorld } from '~/utils/hex'
+
+/*
+ * The planning task in the world: the task's flowers, the two flight paths as dotted trails,
+ * the friend bee that flies the tried plan, and the flight itself along a list of stops.
+ */
+
+const SPEED = 2.9 // world units per second
+export const FLIGHT_ALT = 1.0
+const HIVE_TOP_Y = 1.55
+
+const LOOKS = {
+  daisy: { petal: '#ffffff', centre: '#ffc933', petals: 9, size: 1 },
+  clover: { petal: '#c98be8', centre: '#8e56b5', petals: 6, size: 0.95 },
+  poppy: { petal: '#ff6b5e', centre: '#4a2a24', petals: 5, size: 1.05 },
+  sunflower: { petal: '#ffcf2e', centre: '#7a4a1e', petals: 14, size: 1.65 },
+} as const
+
+const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.75 })
+
+function buildFlower(look: keyof typeof LOOKS): THREE.Group {
+  const style = LOOKS[look]
+  const group = new THREE.Group()
+  const height = look === 'sunflower' ? 0.95 : 0.45
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, height, 10), mat('#5da84f'))
+  stem.position.y = height / 2
+  group.add(stem)
+  for (const side of [-1, 1]) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), mat('#6fbb5c'))
+    leaf.scale.set(1.3, 0.25, 0.7)
+    leaf.position.set(side * 0.19, height * 0.35, 0)
+    leaf.rotation.z = side * 0.45
+    group.add(leaf)
+  }
+  const head = new THREE.Group()
+  head.position.y = height
+  head.rotation.x = 0.35 // tipped towards the camera
+  const petalGeo = new THREE.SphereGeometry(0.17, 14, 10)
+  const petalMat = mat(style.petal)
+  for (let i = 0; i < style.petals; i++) {
+    const a = (i / style.petals) * Math.PI * 2
+    const petal = new THREE.Mesh(petalGeo, petalMat)
+    petal.scale.set(1.25, 0.3, style.petals > 7 ? 0.55 : 0.95)
+    petal.position.set(Math.cos(a) * 0.23, 0, Math.sin(a) * 0.23)
+    petal.rotation.y = -a
+    head.add(petal)
+  }
+  const centre = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), mat(style.centre))
+  centre.scale.y = 0.6
+  centre.position.y = 0.04
+  head.add(centre)
+  head.scale.setScalar(style.size)
+  group.add(head)
+  group.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true })
+  return group
+}
+
+/** A trail of round dots on the ground along a list of points. */
+function buildTrail(color: string, size: number) {
+  const mesh = new THREE.InstancedMesh(
+    new THREE.CircleGeometry(size, 14).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }),
+    160,
+  )
+  mesh.count = 0
+  mesh.renderOrder = 4
+  mesh.frustumCulled = false
+  return mesh
+}
+
+const m4 = new THREE.Matrix4()
+function layTrail(mesh: THREE.InstancedMesh, points: THREE.Vector3[], shift: number) {
+  let n = 0
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!
+    const b = points[i]!
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const len = Math.hypot(dx, dz)
+    // Each direction keeps to its own side, so going and coming back stay two visible trails.
+    const sx = (-dz / len) * shift
+    const sz = (dx / len) * shift
+    for (let d = 0.6; d < len - 0.5 && n < 160; d += 0.34) {
+      const u = d / len
+      m4.makeTranslation(a.x + dx * u + sx, THREE.MathUtils.lerp(a.y, b.y, u) + 0.12, a.z + dz * u + sz)
+      mesh.setMatrixAt(n++, m4)
+    }
+  }
+  mesh.count = n
+  mesh.instanceMatrix.needsUpdate = true
+}
+
+interface Flight { points: THREE.Vector3[], leg: number, t: number, pause: number, onStop: (i: number) => void, onEnd: () => void }
+
+export class PlanView {
+  readonly group = new THREE.Group()
+  readonly friend = buildBeeVariant('nocturnal')
+  readonly center = new THREE.Vector3()
+  private flowers = new THREE.Group()
+  private triedTrail = buildTrail('#7b5bd6', 0.085)
+  private planTrail = buildTrail('#e8730c', 0.1)
+  private flight: Flight | null = null
+  private top: (h: Hex) => number
+
+  constructor(top: (h: Hex) => number) {
+    this.top = top
+    this.friend.root.visible = false
+    this.group.add(this.flowers, this.triedTrail, this.planTrail, this.friend.root)
+  }
+
+  /** Ground point of a place: the hive or a flower tile. */
+  point(at: Hex, out = new THREE.Vector3()) {
+    const { x, z } = hexToWorld(at)
+    return out.set(x, at.q === 0 && at.r === 0 ? 0.2 : this.top(at), z)
+  }
+
+  setFlowers(list: PlanFlower[]) {
+    this.flowers.clear()
+    const box = new THREE.Box3().expandByPoint(this.point({ q: 0, r: 0 }))
+    for (const f of list) {
+      const flower = buildFlower(f.look)
+      this.point(f, flower.position)
+      this.flowers.add(flower)
+      box.expandByPoint(flower.position)
+    }
+    box.getCenter(this.center)
+    this.center.y = 0
+    box.getSize(this.size)
+  }
+
+  readonly size = new THREE.Vector3()
+
+  private route(stops: PlanFlower[] | Hex[]) {
+    return [{ q: 0, r: 0 }, ...stops].map(s => this.point(s))
+  }
+
+  showTrails(tried: Hex[] | null, plan: Hex[] | null) {
+    layTrail(this.triedTrail, tried ? this.route(tried) : [], 0.2)
+    layTrail(this.planTrail, plan ? this.route(plan) : [], 0.2)
+  }
+
+  fly(stops: Hex[], onStop: (i: number) => void, onEnd: () => void) {
+    this.flight = { points: this.route(stops), leg: 1, t: 0, pause: 0.35, onStop, onEnd }
+  }
+
+  stop() {
+    this.flight = null
+  }
+
+  get flying() {
+    return !!this.flight
+  }
+
+  /** Advances the flight and writes the flying bee's position. */
+  update(dt: number, fast: boolean, out: THREE.Vector3) {
+    const f = this.flight
+    if (!f) return false
+    const a = f.points[f.leg - 1]
+    const b = f.points[f.leg]
+    if (!a || !b) {
+      this.flight = null
+      f.onEnd()
+      return false
+    }
+    if (f.pause > 0) f.pause -= dt
+    else f.t += (dt * SPEED * (fast ? 1.6 : 1)) / Math.max(0.001, a.distanceTo(b))
+    const u = Math.min(1, f.t)
+    const e = u * u * (3 - 2 * u)
+    out.lerpVectors(a, b, e)
+    const hive = (p: THREE.Vector3) => p.x === 0 && p.z === 0
+    const lift = THREE.MathUtils.lerp(hive(a) ? HIVE_TOP_Y : FLIGHT_ALT, hive(b) ? HIVE_TOP_Y : FLIGHT_ALT, e)
+    out.y += lift + Math.sin(Math.PI * u) * 0.35
+    if (u >= 1) {
+      f.onStop(f.leg - 1)
+      f.leg++
+      f.t = 0
+      f.pause = 0.45
+    }
+    return true
+  }
+}

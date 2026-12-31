@@ -434,7 +434,7 @@ export class WorldView {
       im.instanceMatrix.needsUpdate = true
     }
     if (v.poi) {
-      v.poi.visible = v.discovered
+      v.poi.visible = v.discovered && !this.poisHidden
       const k = v.anim >= 0 ? easeOutBack(Math.min(1, p * 1.2)) : 1
       v.poi.scale.setScalar(Math.max(0.001, k) * 1.3)
     }
@@ -503,7 +503,7 @@ export class WorldView {
       this.writeTile(v, 1)
       this.colorTile(v)
     }
-    for (const v of this.sparkles) v.sparkle!.visible = v.discovered && !this.visitedPois.includes(v.tile.poi!)
+    for (const v of this.sparkles) v.sparkle!.visible = v.discovered && !this.poisHidden && !this.visitedPois.includes(v.tile.poi!)
   }
 
   /**
@@ -530,13 +530,21 @@ export class WorldView {
   setVisitedPois(visited: PoiId[]) {
     this.visitedPois = [...visited]
     for (const v of this.sparkles) {
-      v.sparkle!.visible = v.discovered && !visited.includes(v.tile.poi!)
+      v.sparkle!.visible = v.discovered && !this.poisHidden && !visited.includes(v.tile.poi!)
     }
   }
 
   private fading = new Set<TileView>()
 
   /** How much of a tile's resource is left (0..1); its flowers / lilies / mushrooms follow. */
+  /** A planning task shows only its own flowers: the island's places would read as more of them. */
+  private poisHidden = false
+  setPoisHidden(hidden: boolean) {
+    this.poisHidden = hidden
+    for (const v of this.byKey.values()) if (v.poi) v.poi.visible = v.discovered && !hidden
+    this.setVisitedPois(this.visitedPois)
+  }
+
   setFullness(key: string, full: number) {
     const v = this.byKey.get(key)
     if (!v || Math.abs(v.fullTarget - full) < 1e-3) return

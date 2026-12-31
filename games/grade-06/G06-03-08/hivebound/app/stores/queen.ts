@@ -12,8 +12,9 @@ import { HOME, POI_BY_ID, useWorldData } from '~/utils/world'
 import { useColony } from './colony'
 import { useGame } from './game'
 import { useHive } from './hive'
+import { usePlanner } from './planner'
 import { LEARNING_TASK_BY_ID } from '~/utils/learning-tasks'
-import { emitGameCompleted, emitTaskAttempt, emitTaskCompleted, emitTaskStarted, requestMasalSave } from '~/utils/masal-bridge'
+import { requestMasalSave } from '~/utils/masal-bridge'
 
 /*
  * The Queen's requests: one at a time, handed in at the Queen with F. Deliveries are taken
@@ -425,6 +426,7 @@ export const useQueen = defineStore('queen', {
       this.planSunflowerNectar = 0
       this.planPatchRanOut = false
       this.showPlan = false
+      usePlanner().reset()
       this.startCurrent()
     },
 
@@ -1025,7 +1027,6 @@ export const useQueen = defineStore('queen', {
         ...(correct ? {} : { errorCode: option.errorCode ?? 'E_PLAN_MISMATCH' }),
       }
       this.learningTaskFeedback[taskId] = correct ? task.answerRationale : option.feedback
-      emitTaskAttempt(task, option.id, correct, correct ? undefined : option.errorCode)
       this.save()
       return correct
     },
@@ -1095,7 +1096,6 @@ export const useQueen = defineStore('queen', {
         game.addJournal({ id: `queen:${req.id}`, title: req.title, body: `Özlem Hoca şöyle dedi: “${req.thanks}”`, icon: 'hive', subject: 'hive' }, false)
       }
       this.done++
-      if (learningTask?.responseMode !== 'short-writing' && learningResult?.correct) emitTaskCompleted(learningTask!)
       this.planDraft = ''
       this.planReason = ''
       this.planEvidenceChoice = ''
@@ -1141,7 +1141,6 @@ export const useQueen = defineStore('queen', {
       if (this.done === STORY.length) {
         this.finishStory()
         track('story_finished', { day: game.day, steps: game.steps })
-        emitGameCompleted()
       }
       game.toast(`Özlem Hoca çok sevindi!${gifts.length ? ` ${gifts.join(', ')} kazandın.` : ''}`)
       game.announce(`Özlem Hoca: “${req.thanks}”${gifts.length ? ` Kazandıkların: ${gifts.join(', ')}.` : ''}`)
@@ -1182,8 +1181,6 @@ export const useQueen = defineStore('queen', {
     /** Marks the new request's place (or the nearest golden pollen) on the map, once. */
     startCurrent() {
       const req = this.current
-      const learningTask = LEARNING_TASK_BY_ID.get(req.id)
-      if (learningTask) emitTaskStarted(learningTask)
       if (req.id !== 'sweet-start') this.planRoute = null
       if (!req.reveal) return
       const alreadyMarked = this.revealed.includes(req.id)

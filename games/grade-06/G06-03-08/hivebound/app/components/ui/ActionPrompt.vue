@@ -20,10 +20,10 @@ const action = computed(() => {
         :key="action.id"
         class="prompt"
         aria-keyshortcuts="F"
-        :aria-label="`${action.label} (F)`"
+        :aria-label="action.label"
         @click="game.doAction()"
       >
-        <span class="key" aria-hidden="true">F</span>
+        <span class="key hide-touch" aria-hidden="true">F</span>
         <span>{{ action.label }}</span>
       </button>
     </Transition>
@@ -49,7 +49,7 @@ const action = computed(() => {
   align-items: center;
   gap: 8px;
   min-height: 48px;
-  padding: 6px 16px 6px 7px;
+  padding: 6px 16px;
   border-radius: 99px;
   border: 2px solid rgba(240, 220, 192, 0.95);
   background: var(--panel-bg);
