@@ -242,3 +242,15 @@ describe('ip benzetimi', () => {
     expect(w.pts[0].y).toBeGreaterThan(y + 50);
   });
 });
+
+describe('G06-03-16 sipariş metni', () => {
+  it('eke uygun kök işinde istenen kök siparişte yazmaz', () => {
+    const w: any = {};
+    new Function('window', readFileSync('games/grade-06/G06-03-16/game/content.js', 'utf8'))(w);
+    for (const [key, it_] of Object.entries<any>(w.KF_CONTENT.ITEMS)) {
+      if (!key.startsWith('kk')) continue;
+      const root = it_.crates.find((c: any) => c.ok).s;
+      expect(it_.order.toLocaleLowerCase('tr'), key).not.toContain(root);
+    }
+  });
+});

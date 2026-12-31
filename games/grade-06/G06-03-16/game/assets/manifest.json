@@ -134,6 +134,28 @@
    }
   },
   {
+   "path": "p-agac.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "744a676716b43aceced046d8ac3fb9676525e564731a32ef98328f0446ec5d11"
+   }
+  },
+  {
+   "path": "p-at.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "58b327b4141dce05b6c0d961cacf06bed3c067c4ace0519598bc57bc8f736cbf"
+   }
+  },
+  {
    "path": "p-bal.webp",
    "kind": "image",
    "source": {
@@ -186,6 +208,28 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "2a25c2f7494576e62a970b2eefd043e72ce808ba3942d63e8d5174d09198f453"
+   }
+  },
+  {
+   "path": "p-cocuk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "b3c9f8853e9772921257a91c25065197fb2e297f3979a84ec1d676ffb264a3eb"
+   }
+  },
+  {
+   "path": "p-corap.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "eff8db42a530568d07ba619f63e1ccc089e193125cf0f5fd4179427bbfdf6750"
    }
   },
   {
@@ -266,6 +310,17 @@
    }
   },
   {
+   "path": "p-kanat.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "ce0ec63baa7f6e04f4cdd4a07c2a00c09da39672a9d0934a7bb5682a392d6992"
+   }
+  },
+  {
    "path": "p-kapilar.webp",
    "kind": "image",
    "source": {
@@ -274,6 +329,17 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "07a5fa835df14ddad1faa2524a705addb3a70141347c2c886dd032fff11d94f1"
+   }
+  },
+  {
+   "path": "p-kar.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "4b29964a0e99f1d9000811bed509f1cc6056475cb47ae5d3cba7a4a33e9aaf84"
    }
   },
   {
@@ -296,6 +362,17 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "8f9f9f4a366e6dbdeeb67c5f5d340c04e0b07ace9d2383fb7138f1fd7a2f4c0f"
+   }
+  },
+  {
+   "path": "p-kitap.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "dc7901a719914a22c38408d037cdd18419c67f8999057a4fb9ff684b74559a6c"
    }
   },
   {
@@ -329,6 +406,17 @@
     "manifest": "art/imagegen-2.json",
     "license": "codex-imagegen-owner",
     "sha256": "c89ddfdb8191e72931f8c5cf1765138c6a6c8598fb56dc82f1dc4bd0a9e687c1"
+   }
+  },
+  {
+   "path": "p-kopek.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "1c5f3b3c82e20301ead543d63b64fe8245fdd4e4eb15726ee84ec52a74538e1d"
    }
   },
   {
@@ -409,6 +497,17 @@
    }
   },
   {
+   "path": "p-sepet.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "ed470a6b51f20cb8fa98a3db8a5a0775a8204c78881b2404d8c9ece2fcb9b263"
+   }
+  },
+  {
    "path": "p-simit.webp",
    "kind": "image",
    "source": {
@@ -431,6 +530,17 @@
    }
   },
   {
+   "path": "p-su.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "51150d68b9cca2b5db779b3b4d2b5b1c5e55b4f9c58dd583aa11a9676951d5a6"
+   }
+  },
+  {
    "path": "p-sut.webp",
    "kind": "image",
    "source": {
@@ -450,6 +560,17 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "b753b9c66c485a03b2194e055146ece15ebb39f98a16826ec93ed8f798b9fc9e"
+   }
+  },
+  {
+   "path": "p-top.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-3.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "2758a339a84b0450198f8b1fde0036f9e021dd38ac9fe84b6dcbad9dc90661c0"
    }
   },
   {

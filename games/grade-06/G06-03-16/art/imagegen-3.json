@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-16/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "icons5.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 3 equal rows of single picture-dictionary objects. Row 1: a small heap of fresh white snow with three snowflakes; a clear drinking glass full of water; one brown horse standing, side view; one single closed hardcover book with a blank cover. Row 2: one green leafy tree with a brown trunk; one single bird wing with white and brown feathers; one striped children's ball; one friendly puppy dog sitting. Row 3: one single knitted sock; one woven wicker basket with a handle; one smiling school child about eleven years old standing; the fourth cell stays completely empty. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

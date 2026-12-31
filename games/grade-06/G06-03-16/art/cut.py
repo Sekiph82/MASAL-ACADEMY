@@ -39,6 +39,7 @@ sheet('icons2.png',4,3,['p-kulak','p-kulaklik','p-balik','p-bal','p-balikci','p-
 sheet('icons3.png',3,2,['p-kitaplar','p-ev','p-yol',None,'p-corba','p-kapilar'],300)
 sheet('parts.png',3,1,['machine','block','crate'],{'_':700,'block':192,'machine':800})
 sheet('icons4.png',3,1,['p-gozlukcu','p-kitapci','p-kitaplik'],300)
+sheet('icons5.png',4,3,['p-kar','p-su','p-at','p-kitap','p-agac','p-kanat','p-top','p-kopek','p-corap','p-sepet','p-cocuk'],300)
 for nm in ['bg','bg-paint','bg-store','bg-roof','bg-night']:
     p=os.path.join(HERE,'drafts',nm+'.png')
     if os.path.exists(p): Image.open(p).convert('RGB').resize((1536,1024),Image.LANCZOS).save(os.path.join(OUT,nm+'.webp'),quality=80,method=6)

@@ -108,10 +108,10 @@ function buildScene(S) {
     const root = Array.from(rootText), head = Array.from(it.head || ''), tail = Array.from(it.tail || (plain ? it.suffix : ''));
     const slotW = it.head ? 100 : slotCount ? Math.max(110, ...list.map((c) => measure(c.s, 46) + 44)) : 0;
     const n = root.length + head.length + tail.length;
-    const tile = Math.min(76, (free - 120 - slotW * slotCount - 30) / Math.max(n, 1));
+    const tile = Math.min(it.kind === 'gate' ? 112 : 76, (free - 120 - slotW * slotCount - 30) / Math.max(n, 1));
     const total = n * tile + slotW * slotCount + (plain ? 30 : 0);
     let x = L.wordCx - total / 2;
-    const y = plain ? 470 : it.kind === 'twin' ? 420 : 500;
+    const y = it.kind === 'gate' ? 500 : plain ? 470 : it.kind === 'twin' ? 420 : 500;
     const row = { y, tile, letters: [], slots: [], x0: x, slotW };
     const put = (ch, role, i) => { row.letters.push({ x: x + tile / 2, y, ch, role, i }); x += tile; };
     const slot = () => { for (let j = 0; j < slotCount; j++) { row.slots.push({ x: x + slotW / 2, y, w: slotW - 10 }); x += slotW; } };
@@ -128,20 +128,24 @@ function buildScene(S) {
     const fam = !!it.family;
     const n = list.length, gap = Math.min(250, (free - 100) / n);
     const widest = Math.max(132, ...list.map((c) => (c.pic ? 160 : measure(c.s, 40) + 40)));
-    V.cw = Math.min(widest, gap - 14); V.ch = V.pics ? 160 : 76;
-    const y = it.kind === 'letter' || it.kind === 'twin' || fam || it.kind === 'wish' ? 250 : V.pics ? 340 : 300;
+    // Ailede kasalar iki sıra asılır: yazılar büyür, boş duvar dolar.
+    V.cw = fam ? Math.min(230, gap * 2 - 30) : Math.min(widest, gap - 14); V.ch = V.pics ? 160 : fam ? 100 : 76; V.fam = fam;
+    const y = fam ? 230 : it.kind === 'letter' || it.kind === 'twin' || it.kind === 'wish' ? 250 : V.pics ? 340 : 300;
     V.crates = list.map((_, slotNo) => {
       const i = S.order[slotNo], c = list[i];
       const x = L.wordCx - (gap * (n - 1)) / 2 + gap * slotNo;
-      return { slot: slotNo, i, s: c.s, pic: c.pic, ax: x, ay: RAIL, len: y - RAIL, x, y: y + (slotNo % 2 ? 14 : 0), hx: x, hy: y + (slotNo % 2 ? 14 : 0), a: 0, held: true, scale: 1 };
+      const hy = y + (slotNo % 2 ? (fam ? 115 : 14) : 0);
+      return { slot: slotNo, i, s: c.s, pic: c.pic, ax: x, ay: RAIL, len: hy - RAIL, x, y: hy, hx: x, hy, a: 0, held: true, scale: 1 };
     });
     settleCrates(S, true);
   }
 }
 /** Kasanın duruma göre durduğu yer (yoksa ipte asılı). */
+/** Yuvaya giren plaka harflerle aynı boyda, yuva kadar geniş çizilir: komşu harfi örtmez. */
+const inSlot = (s) => s && { x: s.x, y: s.y, fit: { w: s.w, h: V.row.tile * 0.94 } };
 function spotFor(S, c) {
-  if (V.it.kind === 'twin') { const at = S.fed.includes(c.i) ? (c.i === 0 ? 0 : 1) : -1; if (at >= 0) return V.row.slots[at]; }
-  else { const at = S.done_.indexOf(c.i); if (at >= 0 && V.row) return V.row.slots[at] || V.row.slots[0]; }
+  if (V.it.kind === 'twin') { const at = S.fed.includes(c.i) ? (c.i === 0 ? 0 : 1) : -1; if (at >= 0) return inSlot(V.row.slots[at]); }
+  else { const at = S.done_.indexOf(c.i); if (at >= 0 && V.row) return inSlot(V.row.slots[at] || V.row.slots[0]); }
   if (S.held === c.i) return { x: c.hx, y: c.hy + 74, scale: 1 };
   const k = S.sel.indexOf(c.i);
   if (k >= 0) return V.it.family ? familySpot(k) : basketSpot(k, S.sel.length);
@@ -152,16 +156,16 @@ function settleCrates(S, now) {
     c.dim = S.dim === c.i; c.lifted = S.held === c.i;
     const at = spotFor(S, c);
     if (at) dock(c, at, now);
-    else if (!c.held) { c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.back = false; c.home = true; }
+    else if (!c.held) { c.fit = null; c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.back = false; c.home = true; }
   }
 }
-const FAMILY_AT = [[-190, 468], [190, 468], [-190, 566], [190, 566], [0, 566]];
-function familySpot(k) { const [dx, y] = FAMILY_AT[k % FAMILY_AT.length]; return { x: L.wordCx + dx, y, scale: 1 }; }
+const FAMILY_AT = [[-240, 470], [240, 470], [0, 566], [240, 564], [0, 372]];
+function familySpot(k) { const [dx, y] = FAMILY_AT[k % FAMILY_AT.length]; return { x: L.wordCx + dx, y, scale: 0.82 }; }
 const HOPPER = (side) => ({ x: L.wordCx + (side === 'a' ? -170 : 170), y: 546 });
-const gateAt = () => ({ x: V.row.letters.find((l) => l.role === 'tail').x - V.row.tile / 2 - 16, y: 328 });
+const gateAt = () => ({ x: V.row.letters.find((l) => l.role === 'tail').x - V.row.tile / 2 - 16, y: 318 });
 function basketSpot(k, n) { const w = Math.min(150, V.cw + 8); return { x: L.wordCx - (w * (n - 1)) / 2 + w * k, y: L.bin.y + (V.pics ? -20 : 2), scale: Math.min(1, (w - 8) / V.cw) }; }
 function dock(c, at, now) {
-  c.to = { x: at.x, y: at.y, scale: at.scale || 1 }; c.held = false; c.docked = now; c.back = false;
+  c.to = { x: at.x, y: at.y, scale: at.scale || 1 }; c.fit = at.fit || null; c.held = false; c.docked = now; c.back = false;
   if (now) Object.assign(c, { x: at.x, y: at.y, scale: at.scale || 1 });
 }
 
@@ -184,14 +188,15 @@ function buildButtons(S) {
   } else {
     for (const c of V.crates) {
       const w = Math.max(64, V.cw), h = V.ch + 70;
-      if (legal.has(`drop-${c.slot}`)) add(`drop-${c.slot}`, t('ui.crate', { s: c.s }), w, h, () => ({ x: c.ax, y: c.hy - 30 })); // asılı kasanın yeri: sallanırken ya da geri dönerken hedefler üst üste binmez
-      if (legal.has(`take-${c.slot}`)) add(`take-${c.slot}`, t('ui.take', { s: c.s }), w, V.ch + 40, () => ({ x: c.ax, y: c.hy - 18 }));
+      // asılı kasanın yeri: sallanırken ya da geri dönerken hedefler üst üste binmez (ailede iki sıra: hedef plaka kadar)
+      if (legal.has(`drop-${c.slot}`)) add(`drop-${c.slot}`, t('ui.crate', { s: c.s }), w, V.fam ? V.ch + 8 : h, () => ({ x: c.ax, y: c.hy - (V.fam ? 0 : 30) }));
+      if (legal.has(`take-${c.slot}`)) add(`take-${c.slot}`, t('ui.take', { s: c.s }), w, V.fam ? V.ch + 8 : V.ch + 40, () => ({ x: c.ax, y: c.hy - (V.fam ? 0 : 18) }));
       if (legal.has(`hang-${c.slot}`)) add(`hang-${c.slot}`, t('ui.hang', { s: c.s }), Math.max(64, V.cw * c.scale), V.ch + 10, () => ({ x: c.x, y: c.y }));
     }
     if (legal.has('side-L')) add('side-L', t('ui.sideL'), Math.max(90, V.row.slotW), 100, () => V.row.front);
     if (legal.has('side-R')) add('side-R', t('ui.sideR'), Math.max(90, V.row.slotW), 100, () => V.row.slots[0]);
     for (const side of ['a', 'b']) if (legal.has(`feed-${side}`)) add(`feed-${side}`, t(side === 'a' ? 'ui.feedA' : 'ui.feedB'), 300, 104, () => HOPPER(side));
-    if (legal.has('turn')) add('turn', t('ui.turn'), 230, 104, () => gateAt());
+    if (legal.has('turn')) add('turn', t('ui.turn'), 300, 130, () => gateAt());
     if (it.kind === 'letter' && !S.step) for (const l of V.row.letters) if (l.role === 'root' && legal.has(`pick-${l.i}`)) add(`pick-${l.i}`, t('ui.pick', { ch: l.ch }), V.row.tile, 100, () => l);
   }
   // Yalnız en baştaki örnekte, hiç yanlış yokken: kesilecek bağın altında yanıp sönen parmak izi.
@@ -229,7 +234,7 @@ function react(S, id) {
   if (V.it.kind === 'wish' || V.it.kind === 'twin' || V.it.family) {
     if (verb === 'side' || verb === 'feed') {
       const c = V.crates.find((x) => x.lifted); settleCrates(S);
-      if (c && S.fb.tone === 'warn') { dock(c, verb === 'side' ? (raw === 'L' ? V.row.front : V.row.slots[0]) : HOPPER(raw)); c.back = true; c.t = 0; }
+      if (c && S.fb.tone === 'warn') { dock(c, verb === 'side' ? inSlot(raw === 'L' ? V.row.front : V.row.slots[0]) : HOPPER(raw)); c.back = true; c.t = 0; }
       play('clack'); return;
     }
     settleCrates(S); play(verb === 'take' ? 'join' : verb === 'drop' ? 'cut' : 'clack'); return;
@@ -252,21 +257,21 @@ function react(S, id) {
   } else if (id === 'retie') { S0.tieAll(V.sim); S0.winch(V.sim, V.rest); later(800, () => S0.winch(V.sim, null)); play('join'); }
   else if (verb === 'drop') {
     const c = V.crates[Number(raw)]; if (!c) return;
-    spark({ x: c.x, y: c.y - V.ch / 2 - 30 }); play('cut'); later(reduced.matches ? 0 : 520, () => play('clack'));
+    spark({ x: c.x, y: c.y - V.ch / 2 - 30 }); play('cut'); c.fit = null; later(reduced.matches ? 0 : 520, () => play('clack'));
     if (V.mode === 'set') dock(c, basketSpot(S.sel.indexOf(c.i), S.sel.length));
     else {
       const right = S.done_.includes(c.i);
-      const at = right ? (V.row?.slots[S.done_.indexOf(c.i)] || { x: L.wordCx, y: L.bin.y }) : (V.row?.slots[S.done_.length] || { x: L.wordCx, y: L.bin.y - 20 });
+      const at = right ? (inSlot(V.row?.slots[S.done_.indexOf(c.i)]) || { x: L.wordCx, y: L.bin.y }) : (inSlot(V.row?.slots[S.done_.length]) || { x: L.wordCx, y: L.bin.y - 20 });
       dock(c, at); c.back = !right; c.t = 0;
     }
     if (V.mode === 'set') S.sel.forEach((i, k) => dock(V.crates.find((x) => x.i === i), basketSpot(k, S.sel.length)));
   } else if (verb === 'hang') {
     const c = V.crates[Number(raw)]; if (!c) return;
-    play('join'); c.to = { x: c.hx, y: c.hy, scale: 1 }; c.back = false; c.docked = false; c.held = false; c.home = true;
+    play('join'); c.fit = null; c.to = { x: c.hx, y: c.hy, scale: 1 }; c.back = false; c.docked = false; c.held = false; c.home = true;
     S.sel.forEach((i, k) => dock(V.crates.find((x) => x.i === i), basketSpot(k, S.sel.length)));
   } else if (id === 'send') {
     if (S.stage === 'solved') { play('clack'); return; }
-    later(900, () => { for (const c of V.crates) if (!c.held) { c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.home = true; } play('join'); });
+    later(900, () => { for (const c of V.crates) if (!c.held) { c.fit = null; c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.home = true; } play('join'); });
   } else if (verb === 'pick' || id === 'keep') {
     play(S.fb.tone === 'warn' ? 'clack' : 'cut');
     if (verb === 'pick' && S.fb.tone !== 'warn') spark(V.row.letters.find((l) => l.role === 'root' && l.i === Number(raw)));
@@ -283,7 +288,7 @@ function stepCrates() {
     const to = c.back && c.t > 1.6 ? { x: c.hx, y: c.hy, scale: 1 } : c.to;
     c.x += (to.x - c.x) * 0.07; c.y += (to.y - c.y) * 0.07; c.scale += (to.scale - c.scale) * 0.07;
     if (Math.abs(c.x - to.x) < 1 && Math.abs(c.y - to.y) < 1) {
-      if (c.home || (c.back && c.t > 1.6)) { c.held = true; c.home = false; c.back = false; c.x = c.hx; c.y = c.hy; c.scale = 1; c.t = 0; }
+      if (c.home || (c.back && c.t > 1.6)) { c.held = true; c.home = false; c.back = false; c.fit = null; c.x = c.hx; c.y = c.hy; c.scale = 1; c.t = 0; }
       else if (!c.back) { c.docked = true; c.x = to.x; c.y = to.y; c.scale = to.scale; }
     }
   }
@@ -458,18 +463,18 @@ function hopper(side, armed) {
 }
 function drawGate(S) {
   const a = gateAt(), y = V.row.y;
-  g.strokeStyle = '#8d98a3'; g.lineWidth = 14; g.beginPath(); g.moveTo(a.x - 96, y - 40); g.lineTo(a.x - 96, a.y); g.moveTo(a.x + 96, y - 40); g.lineTo(a.x + 96, a.y); g.stroke();
-  g.fillStyle = '#16655f'; g.beginPath(); g.roundRect(a.x - 115, a.y - 52, 230, 104, 26); g.fill(); g.strokeStyle = '#c9913a'; g.lineWidth = 7; g.stroke();
+  g.strokeStyle = '#8d98a3'; g.lineWidth = 14; g.beginPath(); g.moveTo(a.x - 126, y - 56); g.lineTo(a.x - 126, a.y); g.moveTo(a.x + 126, y - 56); g.lineTo(a.x + 126, a.y); g.stroke();
+  g.fillStyle = '#16655f'; g.beginPath(); g.roundRect(a.x - 150, a.y - 65, 300, 130, 30); g.fill(); g.strokeStyle = '#c9913a'; g.lineWidth = 7; g.stroke();
   g.fillStyle = '#fff4dc'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '600 40px KF, system-ui'; g.fillText(C.GATES[S.gate], a.x, a.y - 10);
-  g.font = '600 25px KF, system-ui'; g.fillText(t('ui.turnHint'), a.x, a.y + 28);
+  g.font = '600 54px KF, system-ui'; g.fillText(C.GATES[S.gate], a.x, a.y - 14);
+  g.font = '600 30px KF, system-ui'; g.fillText(t('ui.turnHint'), a.x, a.y + 36);
 }
 /** Ailede kök ortada; çekilen kelimeler iplerle köke bağlanır. */
 function drawFamily(S, it) {
-  const c = { x: L.wordCx, y: 468 };
+  const c = { x: L.wordCx, y: 470 };
   for (const k of V.crates) if (S.sel.includes(k.i)) rope(c.x, c.y, k.x, k.y, 12);
-  g.fillStyle = '#e8862a'; g.beginPath(); g.roundRect(c.x - 80, c.y - 40, 160, 80, 20); g.fill(); g.strokeStyle = '#fff4dc'; g.lineWidth = 5; g.stroke();
-  g.fillStyle = '#2b1c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 44px KF, system-ui'; g.fillText(it.root, c.x, c.y + 2);
+  g.fillStyle = '#e8862a'; g.beginPath(); g.roundRect(c.x - 110, c.y - 55, 220, 110, 26); g.fill(); g.strokeStyle = '#fff4dc'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#2b1c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 66px KF, system-ui'; g.fillText(it.root, c.x, c.y + 3);
 }
 function drawScene(S, it) {
   const row = V.row, work = S.stage === 'work';
@@ -480,7 +485,7 @@ function drawScene(S, it) {
     platform(row.x0 - 24, row.y + row.tile / 2, row.x1 - row.x0 + 48);
     if (it.kind === 'twin') for (const side of ['a', 'b']) hopper(side, S.held !== null);
     if (it.kind === 'gate') drawGate(S);
-    for (const s of [...row.slots, ...(row.front && S.held !== null ? [row.front] : [])]) { g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(s.x - s.w / 2, s.y - 42, s.w, 84, 14); g.stroke(); g.setLineDash([]); }
+    for (const s of [...row.slots, ...(row.front && S.held !== null ? [row.front] : [])]) { if (V.crates.some((c) => !c.held && Math.abs(c.x - s.x) < s.w / 2 && Math.abs(c.y - s.y) < 40)) continue; const sh = row.tile * 0.94; g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(s.x - s.w / 2, s.y - sh / 2, s.w, sh, 14); g.stroke(); g.setLineDash([]); }
     let ls = row.letters;
     if ((it.kind === 'letter' || it.kind === 'gate') && S.stage === 'solved') { // yeni hâl: harf değişti, düştü ya da aynı kaldı
       const out = Array.from(it.made), x0 = L.wordCx - (out.length * row.tile) / 2;
@@ -505,15 +510,15 @@ function drawScene(S, it) {
   }
 }
 function board(c) {
-  const w = V.cw, h = V.ch, pic = c.pic ? img(`p-${c.pic}`) : null;
-  const sp = sprite(`c|${c.pic || c.s}|${Math.round(w)}|${h}|${pic && ready(pic) ? 1 : 0}`, w + 40, h + 44, (p) => {
+  const w = c.fit?.w ?? V.cw, h = c.fit?.h ?? V.ch, pic = c.pic ? img(`p-${c.pic}`) : null;
+  const sp = sprite(`c|${c.pic || c.s}|${Math.round(w)}|${Math.round(h)}|${V.fam ? 1 : 0}|${pic && ready(pic) ? 1 : 0}`, w + 40, h + 44, (p) => {
     p.shadowColor = 'rgba(0,0,0,.45)'; p.shadowBlur = 10; p.shadowOffsetY = 8;
     const gr = p.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#f2d9a6'); gr.addColorStop(1, '#c99655');
     p.fillStyle = gr; p.beginPath(); p.roundRect(-w / 2, -h / 2, w, h, 13); p.fill(); p.shadowColor = 'transparent';
     p.strokeStyle = '#7a5327'; p.lineWidth = 5; p.stroke();
     p.fillStyle = '#c9913a'; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.beginPath(); p.arc(dx * (w / 2 - 11), dy * (h / 2 - 11), 4, 0, 7); p.fill(); }
     if (pic) { if (ready(pic)) { const k = Math.min((w - 20) / pic.naturalWidth, (h - 20) / pic.naturalHeight); p.drawImage(pic, -pic.naturalWidth * k / 2, -pic.naturalHeight * k / 2, pic.naturalWidth * k, pic.naturalHeight * k); } return; }
-    let px = c.s.length < 3 ? 48 : 40; p.font = `600 ${px}px KF, system-ui`;
+    let px = V.fam ? 56 : c.s.length < 3 ? 48 : 40; p.font = `600 ${px}px KF, system-ui`;
     while (p.measureText(c.s).width > w - 20 && px > 22) p.font = `600 ${--px}px KF, system-ui`;
     p.fillStyle = '#2b1c14'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(c.s, 0, 2);
   });
@@ -540,9 +545,11 @@ function render() {
   $('next').hidden = !legal.has('next') || over; $('retie').hidden = !legal.has('retie'); $('send').hidden = !legal.has('send'); $('keep').hidden = !legal.has('keep');
   $('confirm').hidden = !legal.has('confirm'); $('isroot').hidden = !legal.has('root'); $('show').hidden = !legal.has('show'); $('run').hidden = !legal.has('run');
   const stack = BUTTONS.filter((id) => !$(id).hidden), bb = L.bubble;
-  stack.forEach((id, i) => place($(id), bb.x + bb.w - 244, stack.length > 1 ? bb.y + bb.h - 84 - (stack.length - 1 - i) * 86 : bb.y + bb.h / 2 - 38));
   $('keep').textContent = t(it.code === 'E_UNLU_DUSMESI' ? 'ui.noFall' : 'ui.noChange');
-  $('bubble').classList.toggle('with-button', stack.length > 0);
+  $('bubble').hidden = false; // düğme genişliği ölçülsün
+  const wide = Math.max(0, ...stack.map((id) => $(id).offsetWidth));
+  stack.forEach((id, i) => place($(id), bb.x + bb.w - $(id).offsetWidth - 16, stack.length > 1 ? bb.y + bb.h - 84 - (stack.length - 1 - i) * 86 : bb.y + bb.h / 2 - 38));
+  $('bubble').style.paddingRight = stack.length ? `${wide + 32}px` : '';
   // İlk siparişten sonraki yönlendirme: sıradaki sipariş düğmesi.
   if (S.i === 0 && !S.done && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
   if (S.i === 0 && S.mark) $('confirm').dataset.gaPrompt = 'confirm'; else delete $('confirm').dataset.gaPrompt;

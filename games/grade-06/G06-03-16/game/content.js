@@ -94,7 +94,7 @@
     cmgozluk: crates('one', [yes('gözlükçü', 'gozlukcu'), no('gözlük', 'E_ANLAM', 'Gözlük onaramaz; onaran bir kişi.', 'gozluk'), no('göz', 'E_ANLAM', 'Sapı onaran bir meslek sahibi.', 'goz')], { order: '“Camlı çerçevemin sapını ustası onardı.” Onaran hangisi?', made: 'gözlükçü', mean: '“-çü” meslek adı yaptı.' }),
     cmkulak: crates('one', [yes('kulaklık', 'kulaklik'), no('kulak', 'E_ANLAM', 'Çekmeceye kulağın konmaz; bir eşya.', 'kulak'), no('balıkçı', 'E_ANLAM', 'Cümlede bir eşyadan söz ediliyor.', 'balikci')], { order: '“Müzik dinlediğim aracı çekmeceye koydum.” Hangisi?', made: 'kulaklık', mean: '“-lık” araç adı yaptı.' }),
     // ---------- 10 eke uygun kök (ek bekliyor): her çeldirici de gerçek bir kelime kurar
-    kkdemir: crates('one', [yes('demir'), no('peynir', 'E_ANLAM', '“peynirci”: peynir yapan veya satan.'), no('gemi', 'E_ANLAM', '“gemici”: gemide çalışan.')], { tail: 'ci', order: 'Demirden eşya yapan kişiyi kur: kökü seç.', made: 'demirci', mean: 'demirci: demir eşya yapan veya onaran.' }),
+    kkdemir: crates('one', [yes('demir'), no('peynir', 'E_ANLAM', '“peynirci”: peynir yapan veya satan.'), no('gemi', 'E_ANLAM', '“gemici”: gemide çalışan.')], { tail: 'ci', order: 'Metali kızdırıp döverek eşya yapan kişiyi kur: kökü seç.', made: 'demirci', mean: 'demirci: demir eşya yapan veya onaran.' }),
     kkodun: crates('one', [yes('odun'), no('oyun', 'E_ANLAM', '“oyuncu”: oyunda oynayan.'), no('yol', 'E_ANLAM', '“yolcu”: yolculuğa çıkan.')], { tail: 'cu', order: 'Ağaç kesip yakacak satan kişiyi kur: kökü seç.', made: 'oduncu', mean: 'oduncu: odun kesen veya satan.' }),
     kkbal: crates('one', [yes('bal'), no('kapı', 'E_ANLAM', '“kapıcı”: apartman görevlisi.'), no('yama', 'E_ANLAM', '“yamacı”: ayakkabı onaran.')], { tail: 'cı', order: 'Arı besleyip tatlı satan kişiyi kur: kökü seç.', made: 'balcı', mean: 'balcı: bal elde eden veya satan.' }),
     kkgemi: crates('one', [yes('gemi'), no('deri', 'E_ANLAM', '“derici”: deri işleyen veya satan.'), no('peynir', 'E_ANLAM', '“peynirci”: peynir satan.')], { tail: 'ci', order: 'Denizde yolculuk eden araçta çalışanı kur: kökü seç.', made: 'gemici', mean: 'gemici: gemide çalışan.' }),
@@ -166,6 +166,10 @@
   ITEMS.gsepet = gt('sepet', 'i', -1, '', '“Bu ___ taşı.” (sepet + i) Kapıyı ayarla.');
   ITEMS.gcocuk = gt('çocuk', 'u', 4, 'ğ', '“Küçük ___ çağır.” (çocuk + u) Kapıyı ayarla.');
   ITEMS.gsut = gt('süt', 'ü', -1, '', '“Bardaktaki ___ iç.” (süt + ü) Kapıyı ayarla.');
+  // Makine ekranı: çözmeden önce kökün resmi, çözünce yapılan kelime bir cümlede.
+  for (const [key, pic, say] of [['gkitap', 'kitap', 'Kitabı aç.'], ['gagac', 'agac', 'Ağacı sula.'], ['gkanat', 'kanat', 'Kuş kanadı açtı.'], ['gtop', 'top', 'Topu at.'], ['gkopek', 'kopek', 'Köpeği gezdir.'],
+    ['gcorap', 'corap', 'Yerdeki çorabı yıka.'], ['gsepet', 'sepet', 'Bu sepeti taşı.'], ['gcocuk', 'cocuk', 'Küçük çocuğu çağır.'], ['gsut', 'sut', 'Bardaktaki sütü iç.']]) Object.assign(ITEMS[key], { pic, mean: `“${say}”` });
+  for (const [key, pic] of [['famkar', 'kar'], ['fambal', 'bal'], ['famkaz', 'kaz'], ['famtuz', 'tuz'], ['famsu', 'su'], ['fampas', 'pas'], ['fammasa', 'masa'], ['famat', 'at']]) ITEMS[key].pic = pic;
   // ---------- 19 ünlü düşmesi: harfi bul
   const fall = (root, suffix, change, result) => letter(root, suffix, change, '', { order: `“${root}” + “${suffix}”: düşen harfi kopar.`, made: result, mean: change < 0 ? `${result}: bu kelimede harf düşmez.` : `${result}: “${root[change]}” düştü.`, code: 'E_UNLU_DUSMESI' });
   ITEMS.dsburun = fall('burun', 'u', 3, 'burnu');
