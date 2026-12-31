@@ -27,14 +27,17 @@ function merge(parts) {
   out.setIndex(idx);
   return out;
 }
-const ball = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
-const cap = (r, len, n = 12) => new THREE.CapsuleGeometry(r, len, 4, n);
+// Komşular daha az köşeyle yontulur (üçgen bütçesi); oyuncu tam ayrıntılıdır.
+let Q = 1;
+const q = (n) => Math.max(6, Math.round(n * Q));
+const ball = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, q(w), q(h));
+const cap = (r, len, n = 12) => new THREE.CapsuleGeometry(r, len, q(4), q(n));
 const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 
 // Döndürme gövdesi: [yarıçap, y] profili, aşağıdan yukarıya; fold(açı, y) kumaş kıvrımı ekler.
 function lathe(profile, seg = 22, fold) {
   const curve = new THREE.CatmullRomCurve3(profile.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.3);
-  const g = new THREE.LatheGeometry(curve.getPoints(profile.length * 2).map((q) => new THREE.Vector2(Math.max(0.0001, q.x), q.y)), seg);
+  const g = new THREE.LatheGeometry(curve.getPoints(profile.length * 2).map((p) => new THREE.Vector2(Math.max(0.0001, p.x), p.y)), q(seg));
   if (fold) warp(g, (v) => { const k = 1 + fold(Math.atan2(v.x, v.z), v.y); v.x *= k; v.z *= k; });
   return g;
 }
@@ -51,7 +54,7 @@ function warp(g, fn) {
   }
   return g;
 }
-const sculpt = (w, h, fn) => warp(new THREE.SphereGeometry(1, w, h), (v) => { v.normalize(); fn(v); });
+const sculpt = (w, h, fn) => warp(new THREE.SphereGeometry(1, q(w), q(h)), (v) => { v.normalize(); fn(v); });
 
 // ——— kafa ———
 const HEAD = new THREE.Vector3(0, 0.175, 0);
@@ -114,7 +117,7 @@ function paintFace(o) {
 }
 // Kafanın önüne oturan yama: aynı yüzeyi izler, düz izdüşümle boyanır.
 function facePatch() {
-  const N = 26, g = new THREE.PlaneGeometry(2, 2, N, N), a = g.attributes.position, uv = g.attributes.uv, d = new THREE.Vector3();
+  const N = q(26), g = new THREE.PlaneGeometry(2, 2, N, N), a = g.attributes.position, uv = g.attributes.uv, d = new THREE.Vector3();
   for (let i = 0; i < a.count; i++) {
     const x = a.getX(i) * 0.82, y = a.getY(i) * 0.82, q = Math.hypot(x, y), k = q > 0.93 ? 0.93 / q : 1;
     d.set(x * k, y * k, Math.sqrt(1 - q * q * k * k)); skull(d, 0.0016); a.setXYZ(i, d.x, d.y, d.z);
@@ -270,6 +273,7 @@ function shoe(o) {
 }
 
 export function makeKid(o) {
+  Q = o.low ? 0.6 : 1;
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
   const mesh = (parts, parent) => { const m = new THREE.Mesh(merge(parts), M); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };

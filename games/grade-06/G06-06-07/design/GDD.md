@@ -8,7 +8,7 @@ Yol gösteren: manav Nermin Abla (özgün karakter). Oyuncu çocuğun cinsiyeti 
 Adada yürü → komşuya yaklaş, yakından bak, sor (balon kişinin ihtiyacını söyletir) → sandıktan nesneyi al, elinde taşı, yerine koy → sonuç adada görünür → komşu İmeceye taş koyar. Arada: ağaç salla, meyve ve kabuk topla, dileği olan komşuya götür.
 
 ## 3. Orta ve uzun döngü
-İmece sayacı 8 (4 ihtiyaç + 4 ayrı komşu). Dolunca komşular toplanır, oyuncunun evi yükselir, havai fişek; sonra serbest dolaşma sürer. Para, puan, süre ve hız ödülü yok. Gün 240 saniyede akşama döner (yalnız hava).
+İmece sayacı 24 (20 iş + 4 ayrı komşu dileği). Dolunca komşular toplanır, oyuncunun evi yükselir, havai fişek; sonra serbest dolaşma sürer. Para, puan, süre ve hız ödülü yok. Gün 240 saniyede akşama döner (yalnız hava).
 
 ## 4. Etkileşim
 Üç yol eşdeğer: ok tuşları/dokunmatik tuş takımı + eylem düğmesi, yere dokunarak yürüme, etikete dokunma (yürür ve yapar). Alıp geri koymak hata sayılmaz.
@@ -26,4 +26,11 @@ Peygamber, kutsal kişi, melek canlandırılmaz. Ayet, hadis, dua yalnız resmî
 Gerçek 3B (Three.js): arkadan-yukarıdan kamera (oyuncu + 0, 6, 9.9), yumuşak gölge, ACES tonlama, kodla boyanmış dokular, eklemli özgün karakterler. Elle boyanmış resimler konuşma portresi, söz kartı, nesne kartı ve bitiş albümü olarak geri döner. Ses kapatılabilir; hiçbir iş sese bağlı değil.
 
 ## 9. Transfer ve sınav
-4. ihtiyaç yeni bağlamdır. MEB sorusu yoktur (kaynak ve hak doğrulanmadı).
+Yirmi iş adada sırayla açılır: 1 örnek, 2 yardımlı, sonrası yeni durumda tek başına; 19-20 değerlendirme. MEB sorusu yoktur (kaynak ve hak doğrulanmadı).
+
+
+## 10. Aradaki oyunlar (boulder-cove düzeni; öğrenme kanıtı değil)
+Olta, böcek filesi (bak ve bırak), dikip sulama, çiçek ve meyve toplama, kayıp eşyayı sahibine götürme, üç eve girme. Komşu dileklerini besler; İmece taşı yalnız iş ve komşu yardımıyla gelir.
+
+## 11. Her işin kendi hareketi
+Komşuyu yanına alıp fotoğraf karesi kurma, zorluğu kare dışına taşıma, adım taşları, üç uzak hedefe kart götürme, rampayı koyup çevirme, rüzgârı okuyup yuvayı çevirme, kapıda sessiz teslim, sofrada tabak, işaret dizip komşuyu yürütme, sızıntıyı bulup onarma, suyun yolunu fidanla kesme, rafı onarıp dizme, ustayı izleyip sıralama, kartı iple kişiye bağlama, ziyaret hazırlığı, gerekçe kürsüleri.

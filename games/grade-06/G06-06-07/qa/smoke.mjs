@@ -34,7 +34,17 @@ await page.goto(`http://127.0.0.1:${server.address().port}/host`);
 let frame = page.frames()[1];
 const ready = async () => { frame = page.frames()[1]; await frame.waitForSelector('html[data-ready]'); };
 await ready();
-await page.evaluate(() => window.send('init', { locale: 'tr', muted: true, profile: { nickname: 'Deneme' }, savedSnapshot: null, startLevelId: null }));
+// İkinci değişken “son” ise: 20 iş kurallarla çözülmüş kayıttan başlar; yalnız ada oyunları ve bitiş denenir.
+const tail = process.argv[3] === 'son';
+let saved = null;
+if (tail) {
+  const win = {};
+  for (const f of ['content.js', 'rules.js']) new Function('window', readFileSync(join(game, f), 'utf8'))(win);
+  const R = win.GAME_RULES, S0 = R.init(1);
+  for (let i = 0; i < 4000 && S0.stage !== 'free'; i++) R.apply(S0, { id: [...R.goodActions(S0)][0] });
+  saved = { ...S0, events: [] };
+}
+await page.evaluate((s) => window.send('init', { locale: 'tr', muted: true, profile: { nickname: 'Deneme' }, savedSnapshot: s, startLevelId: null }), saved);
 await page.waitForTimeout(300);
 const S = () => frame.evaluate(() => JSON.parse(JSON.stringify(window.GAME_RULES && window.__GA__.snapshot())));
 const good = () => frame.evaluate(() => { const s = window.__GA__.state(); return { s, next: [...window.GAME_RULES.goodActions(s)][0] }; });
@@ -74,8 +84,10 @@ async function act(id) {
   const before = JSON.stringify((await good()).s);
   const { s } = await good();
   const el = frame.locator(`[data-ga-action="${id}"]:visible`).first();
-  const changed = async (ms) => { for (let t = 0; t < ms; t += 250) { if (JSON.stringify((await good()).s) !== before) return true; await page.waitForTimeout(250); } return false; };
+  const key = (q) => JSON.stringify(id.startsWith('get-') || id.startsWith('give-') ? [q.pocket, q.wish] : [q.k, q.vi, q.stage, q.notes, q.hold, q.placed, q.stones, q.hint]);
+  const changed = async (ms) => { for (let t = 0; t < ms; t += 250) { if (key((await good()).s) !== key(JSON.parse(before))) return true; await page.waitForTimeout(250); } return false; };
   for (let tries = 0; tries < 3; tries++) {
+    if (tries && !id.startsWith('get-') && !id.startsWith('give-')) { const [x, z] = await frame.evaluate((i) => window.__IS__.where(i), id); await walk(x, z); }
     if (!(await el.count())) {
       const [kind, ...rest] = id.split('-'), r = rest.join('-');
       if (kind === 'get') await walk(TREE[r][0] + 0.4, TREE[r][1] + (r === 'shell' ? -3 : 2.6));
@@ -104,12 +116,15 @@ const reload = async () => {
 };
 
 try {
+  if (!tail) {
   await shot('01-acilis');
   await frame.locator('#start-go').tap();
   await act('look-dede'); await shot('02-balon');
   await act('ask-nasil'); await act('take-torba'); await shot('03-elde');
   await act('put-kapi'); await shot('04-yanlis'); await act('next');
+  }
   const seen = {};
+  let lastMark = '', same = 0;
   for (let guard = 0; guard < 2400; guard++) {
     const { s, next } = await good();
     if (!next) break;
@@ -128,10 +143,10 @@ try {
       for (const [n, x, z] of [['dede', -6.6, 1.5], ['okul', -15.4, 3.2]]) { await walk(x, z); await frame.locator('.mk.door').first().tap({ force: true }); await page.waitForTimeout(1500); await still(); await shot(`5-oda-${n}`); await frame.locator('.mk.door').tap({ force: true }); await page.waitForTimeout(1500); await still(); }
       // Olta, böcek, dikim, kayıp eşya.
       const G = () => frame.evaluate(() => window.__GA__.snapshot());
-      await walk(8.6, 8); await frame.locator('[data-ga-action="fish"]').tap({ force: true }); await page.waitForTimeout(400); await shot('7-olta');
+      await walk(8.6, 8); await frame.locator('[data-id="fish"]').tap({ force: true }); await page.waitForTimeout(400); await shot('7-olta');
       await frame.locator('.mk.cue').filter({ hasText: 'çek' }).tap({ force: true, timeout: 8000 }).catch(() => problems.push('olta vurmadı'));
       if (!(await G()).pocket.fish) problems.push('balık gelmedi');
-      await walk(-9, 10.5); await frame.locator('[data-ga-action="bug-kelebek"]').tap({ force: true }); await page.waitForTimeout(900); await shot('7-bocek');
+      await walk(-9, 10.5); await frame.locator('[data-id="bug-kelebek"]').tap({ force: true }); await page.waitForTimeout(900); await shot('7-bocek');
       await walk(-20, 10); await walk(-20, 8.8); if (!(await G()).lost.gozluk) problems.push('kayıp gözlük bulunmadı');
       await walk(-9, 5); await walk(-9.6, 4.6); if ((await G()).lost.gozluk !== 2) problems.push('gözlük sahibine gitmedi');
       await walk(-2, 14.6); await walk(-2, 12.6); await page.waitForTimeout(3500);
@@ -143,6 +158,11 @@ try {
       await walk(12.9, -1.5); await shot('5-kopru');
     }
     if (s.stage === 'free' && next.startsWith('give-') && !seen.dilek) { seen.dilek = 1; await shot('6-dilek'); }
+    // Takılma denetimi: kural durumu (cep ve dilek dışında) uzun süre değişmezse dur.
+    const mark = JSON.stringify([s.k, s.vi, s.stage, s.notes, s.hold, s.placed, s.stones, s.pocket]);
+    same = mark === lastMark ? same + 1 : 0; lastMark = mark;
+    console.error(`${guard} iş ${k} ${s.stage} ${next}`);
+    if (same > 6) { problems.push(`takıldı: iş ${k} ${next}`); break; }
     await act(next);
   }
   await page.waitForTimeout(2600); await shot('90-ev-yukseliyor');
@@ -150,10 +170,10 @@ try {
   await shot('91-bitis');
   if (!(await frame.evaluate(() => window.__IS__.sound() === false))) problems.push('sessizde ses çalışıyor');
   await frame.locator('#keep').tap(); await page.waitForTimeout(1500); await shot('92-ev');
-} catch (e) { problems.push(String(e.message).split('\n')[0]); await shot('99-takildi').catch(() => {}); }
+} catch (e) { console.error(e.stack || e.message); problems.push(String(e.message).split('\n')[0]); await shot('99-takildi').catch(() => {}); }
 const log = await page.evaluate(() => window.log);
 const count = (t) => log.filter((m) => m.type === t).length;
-for (const t of ['ready', 'level_started', 'tutorial_completed', 'attempt', 'level_completed', 'save', 'game_completed']) if (!count(t)) problems.push(`olay yok: ${t}`);
+for (const t of tail ? ['ready', 'save', 'game_completed'] : ['ready', 'level_started', 'tutorial_completed', 'attempt', 'level_completed', 'save', 'game_completed']) if (!count(t)) problems.push(`olay yok: ${t}`);
 if (JSON.stringify(log).includes('Deneme')) problems.push('ad olaylara girmiş');
 if (!(await frame.locator('#end-title').textContent()).includes('Deneme')) problems.push('bitişte ad yok');
 const stage = (await good()).s.stage; if (stage !== 'done') problems.push(`bitmedi: ${stage}`);

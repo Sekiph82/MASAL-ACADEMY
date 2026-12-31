@@ -160,6 +160,8 @@ export function fruitTree(parent, x, z, kind) {
   crown.position.y = 2.25; g.add(crown);
   for (const [px, py, pz, r, c] of [[0, 0.25, 0, 1.15, 0x5aa84a], [-0.75, -0.1, 0.2, 0.75, 0x6cbb52], [0.75, -0.05, 0.15, 0.8, 0x4f9a44], [0.15, 0.85, 0.1, 0.72, 0x78c45a], [0, 0, -0.6, 0.8, 0x4a9242]]) mesh(leafGeo, mat(c), px, py, pz, crown).scale.setScalar(r);
   const fruit = [[-0.85, -0.35, 0.8], [0.75, -0.3, 0.85], [0.05, 0.3, 1.13], [-0.35, 0.75, 0.8]].map(([px, py, pz]) => { const f = goods(kind); f.position.set(px, py, pz); crown.add(f); return f; });
+  for (const f of fruit) mergeStatic(f, new Set());
+  mergeStatic(crown, new Set(fruit));
   return { root: g, crown, fruit, kind, x, z };
 }
 export function goods(kind) {
@@ -199,6 +201,7 @@ export function sapling(state) {
 /** Kımıldamayan parçaları malzeme ve bölgeye göre tek ağda toplar: çizim çağrısı az, uzak bölgeler yine elenir. */
 export function mergeStatic(root, keep) {
   root.updateMatrixWorld(true);
+  const back = root.matrixWorld.clone().invert(), local = new THREE.Matrix4();
   const bins = new Map();
   const visit = (o) => {
     if (keep.has(o)) return;
@@ -217,7 +220,7 @@ export function mergeStatic(root, keep) {
     if (list.length < 2) continue;
     const pos = [], nor = [], uv = [];
     for (const o of list) {
-      const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld);
+      const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(local.multiplyMatrices(back, o.matrixWorld));
       for (const v of g.attributes.position.array) pos.push(v);
       for (const v of g.attributes.normal.array) nor.push(v);
       if (g.attributes.uv) for (const v of g.attributes.uv.array) uv.push(v); else for (let i = 0; i < g.attributes.position.count; i++) uv.push(0, 0);

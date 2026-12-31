@@ -79,7 +79,7 @@ const NAME = { nermin: 'Nermin Abla', dede: 'Rafet Dede', deniz: 'Deniz', sevim:
 const HOME = { nermin: [3.4, -11.2, -0.3], dede: [-9.6, 4.2, 0.6], deniz: [-12.2, 11.4, 1.9], sevim: [7.6, 10.6, -2.6], leyla: [18.6, -4.2, -0.8], hasan: [17.6, -10.6, -0.4], kemal: [-9.4, -7.6, 0.5] };
 // Karakterler gölge haritasına girmez (üçgen bütçesi); ayaklarının altında yumuşak bir leke durur.
 const blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a10, transparent: true, opacity: 0.28, depthWrite: false }));
-const person = (key, parent) => { const kid = makeKid(LOOKS[key]); kid.root.traverse((o) => { o.castShadow = false; }); const b = blob.clone(); b.position.y = 0.04; kid.root.add(b); parent.add(kid.root); return { key, kid, root: kid.root, face: 0 }; };
+const person = (key, parent) => { const kid = makeKid({ ...LOOKS[key], low: key !== 'player' }); kid.root.traverse((o) => { o.castShadow = false; }); const b = blob.clone(); b.position.y = 0.04; kid.root.add(b); parent.add(kid.root); return { key, kid, root: kid.root, face: 0 }; };
 const player = person('player', scene);
 player.root.position.set(-4.4, 0, 5.4); player.root.rotation.y = Math.PI * 0.85;
 const folk = Object.fromEntries(Object.keys(HOME).map((k) => { const p = person(k, scene); p.root.position.set(HOME[k][0], 0, HOME[k][1]); p.root.rotation.y = HOME[k][2]; return [k, p]; }));
@@ -539,7 +539,7 @@ function drawMarkers() {
     const key = m.key || m.id;
     let el = marks.get(key);
     if (!el) { el = document.createElement('button'); el.type = 'button'; marks.set(key, el); $('marks').append(el); }
-    el.m = m; keep.add(key);
+    el.m = m; el.dataset.id = m.id; keep.add(key);
     const cls = `mk ${m.cls}`, html = m.html;
     if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     if (m.aria) el.setAttribute('aria-label', m.aria); else el.removeAttribute('aria-label');
@@ -549,7 +549,11 @@ function drawMarkers() {
     let x = Math.max(w / 2 + 6, Math.min(W0 - w / 2 - 6, ((v3.x + 1) / 2) * W0)), y = Math.max(70 + h / 2, Math.min(H0 - h / 2 - 8, ((1 - v3.y) / 2) * H0 + (m.low ? h + 4 : 0)));
     // Etiketler birbirini ve panelleri örtmesin: aşağı, yukarı ya da yana kaydır.
     const free = (px, py) => !placed.some((o) => px - w / 2 < o.right + 3 && px + w / 2 > o.left - 3 && py - h / 2 < o.bottom + 3 && py + h / 2 > o.top - 3) && px - w / 2 > 4 && px + w / 2 < W0 - 4 && py - h / 2 > 66 && py + h / 2 < H0 - 4;
-    if (!free(x, y)) { search: for (let r = 1; r <= 6; r++) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]]) { const px = x + dx * r * w * 0.45, py = y + dy * r * (h * 0.6); if (free(px, py)) { x = px; y = py; break search; } } }
+    if (!free(x, y)) { search: for (let r = 1; r <= 6; r++) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const px = x + dx * r * Math.max(w * 0.45, 56), py = y + dy * r * (h * 0.6); if (free(px, py)) { x = px; y = py; break search; } } }
+    // Yürüme düğmelerinin altında kalacaksa etiket hiç gösterilmez: çocuk yaklaşınca yerinde görünür.
+    const under = [$('pad'), $('act')].some((o) => { const r = o.getBoundingClientRect(); return x - w / 2 < r.right && x + w / 2 > r.left && y - h / 2 < r.bottom && y + h / 2 > r.top; });
+    el.style.visibility = under ? 'hidden' : '';
+    if (under) continue;
     placed.push({ left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 });
     el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h / 2)}px)`;
   }

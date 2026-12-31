@@ -13,7 +13,7 @@ export function makePlay(x) {
   for (const [px, pz, dx, dz] of FISHING) { const g = group(px, pz); W.box(dz ? 1.6 : 2, 0.12, dz ? 2 : 1.6, W.mat(0xc58f5c), dx * 0.3, 0.07, dz * 0.3, g); W.cyl(0.07, 0.07, 0.7, W.mat(0x8a5f3e), dz ? 0.7 : 0.9, 0.35, dz ? 0.8 : 0.7, g, 8); }
   const float = group(0, 0); W.ball(0.13, W.mat(0xe4573f), 0, 0.12, 0, float, 10); W.ball(0.08, W.mat(0xfff4e0), 0, 0.24, 0, float, 8); float.visible = false;
   let cast = null; // { at, bite, i }
-  const flowers = FLOWERS.map(([px, pz]) => { const g = group(px, pz); for (let i = 0; i < 5; i++) { const a = i * 1.3, fx = Math.cos(a) * 0.35, fz = Math.sin(a) * 0.35; W.cyl(0.02, 0.02, 0.35, W.mat(0x66bb4e), fx, 0.18, fz, g, 5); W.ball(0.1, W.mat([0xf2708f, 0xffd25c, 0x9db4ff][i % 3]), fx, 0.4, fz, g, 7); } return { g, x: px, z: pz, back: 0 }; });
+  const flowers = FLOWERS.map(([px, pz]) => { const g = group(px, pz); for (let i = 0; i < 5; i++) { const a = i * 1.3, fx = Math.cos(a) * 0.35, fz = Math.sin(a) * 0.35; W.cyl(0.02, 0.02, 0.35, W.mat(0x66bb4e), fx, 0.18, fz, g, 5); W.ball(0.1, W.mat([0xf2708f, 0xffd25c, 0x9db4ff][i % 3]), fx, 0.4, fz, g, 7); } W.mergeStatic(g, new Set()); return { g, x: px, z: pz, back: 0 }; });
   // Dikim yerleri.
   const beds = PLOTS.map(([px, pz]) => { const g = group(px, pz); W.cyl(0.75, 0.85, 0.12, W.mat(0x8a5a3a), 0, 0.06, 0, g, 16); const plant = new THREE.Group(); g.add(plant); return { g, plant, key: '', x: px, z: pz }; });
   function drawBed(b, state, now) {
@@ -31,6 +31,7 @@ export function makePlay(x) {
     if (k === 'gozluk') for (const s of [-0.16, 0.16]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 16), W.mat(0x1d2a44)); r.position.set(s, 0.16, 0); g.add(r); }
     else if (k === 'oyuncak') { W.ball(0.2, W.mat(0xc08a5a), 0, 0.22, 0, g, 10); W.ball(0.14, W.mat(0xc08a5a), 0, 0.48, 0, g, 10); for (const s of [-0.1, 0.1]) W.ball(0.055, W.mat(0xc08a5a), s, 0.6, 0, g, 7); }
     else { W.box(0.7, 0.07, 0.24, W.mat(0xd9534a), 0, 0.05, 0, g); W.box(0.24, 0.07, 0.6, W.mat(0xd9534a), 0.3, 0.06, 0.2, g); }
+    W.mergeStatic(g, new Set());
     return { k, g, x: px, z: pz };
   });
   // Böcekler.

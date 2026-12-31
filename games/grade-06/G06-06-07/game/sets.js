@@ -87,6 +87,7 @@ export function itemModel(it) {
   const g = g0(), draw = MODEL[it.id];
   if (draw && !it.card) draw(g);
   else { post(g, 0, 0, 0.7); const s = sign(it.label, 1.25, 0.85); s.position.set(0, 1.05, 0.02); s.rotation.x = -0.3; g.add(s); }
+  W.mergeStatic(g, new Set());
   return g;
 }
 
@@ -97,7 +98,7 @@ export const SPOTS = {
   yagmur: { c: [2, -9.5] },
   fidan: { c: [20, 3.5] },
   fotograf: {
-    c: [19, 11], spots: { sol: [-2.6, -1.5, 0], orta: [0, -2, 0], sag: [2.6, -1.5, 0] }, looks: { album: [-4.6, 0.4, 1.3], nermin: [4.6, -0.4, 2.6] }, actors: { nermin: [4.6, -0.4, -0.5] },
+    c: [22, 8], spots: { sol: [-2.6, -1.5, 0], orta: [0, -2, 0], sag: [2.6, -1.5, 0] }, looks: { album: [-4.6, 0.4, 1.3], nermin: [4.6, -0.4, 2.6] }, actors: { nermin: [4.6, -0.4, -0.5] },
     build(g, x) {
       for (const sx of [-2.6, 0, 2.6]) ring(g, sx, sx ? -1.5 : -2);
       for (const sx of [-3.9, 3.9]) post(g, sx, -3, 3);
@@ -157,7 +158,7 @@ export const SPOTS = {
     actorMove(x, t) { if (x.state !== 'ok') return null; const k = Math.min(1, t / 3.5); return { id: 'sevim', x: 4 - 4 * k, z: 0.6 - 4 * k, y: x.vi === 1 ? 0.2 * Math.max(0, k - 0.7) / 0.3 : 0.75 * Math.max(0, (k - 0.55) / 0.45), ry: Math.PI + 0.6 * (1 - k), pose: 'wheel' }; },
   },
   ruzgar: {
-    c: [-16, 15], spots: { sol: [-4.6, -1.6, 0], orta: [0, -0.6, 0], sag: [4.6, -1.6, 0] }, looks: { camasir: [0, -4.6, 2], yaprak: [-2.4, 0.8, 0.5], kedi: [1.8, 0.8, 0.8] }, actors: { kedi: [1.8, 0.8, 0] },
+    c: [-14, 12], spots: { sol: [-4.6, -1.6, 0], orta: [0, -0.6, 0], sag: [4.6, -1.6, 0] }, looks: { camasir: [0, -4.6, 2], yaprak: [-2.4, 0.8, 0.5], kedi: [1.8, 0.8, 0.8] }, actors: { kedi: [1.8, 0.8, 0] },
     build(g, x) {
       const dir = x.vi === 0 ? 1 : -1; // rüzgârın estiği yön
       box(0.5, 1.7, 2.6, mat(STONE), -5.8, 0.85, -1.8, g); box(0.5, 2.2, 2.8, mat(WOOD), 5.8, 1.1, -1.8, g);
@@ -193,7 +194,7 @@ export const SPOTS = {
     },
   },
   yol: {
-    c: [18, 3], spots: { b1: [-4.5, 0, 0], b2: [-1, -2.6, 0], b3: [2.6, -1, 0] }, looks: { leyla: [-6, 2, 2.6], kroki: [4.6, 2, 1.4] }, actors: { leyla: [-6, 2, 0.6] },
+    c: [-16, 9], spots: { b1: [-4.5, 0, 0], b2: [-1, -2.6, 0], b3: [2.6, -1, 0] }, looks: { leyla: [-6, 2, 2.6], kroki: [4.6, 2, 1.4] }, actors: { leyla: [-6, 2, 0.6] },
     build(g, x) {
       for (const [sx, sz, n] of [[-4.5, 0, '1'], [-1, -2.6, '2'], [2.6, -1, '3']]) { ring(g, sx, sz); const s = sign(n, 0.5, 0.5); s.rotation.x = -Math.PI / 2; s.position.set(sx, 0.09, sz + 0.75); g.add(s); }
       post(g, 4.6, 2, 1.2); board(g, 'Mahalle krokisi', 4.6, 1.35, 2, 1.3, 0.8);
@@ -223,7 +224,7 @@ export const SPOTS = {
     },
   },
   yamac: {
-    c: [-4, -16], spots: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`c${i}`, [(i % 3 - 1) * 2.6 + (Math.floor(i / 3) - 1) * 1.1, -3.6 + Math.floor(i / 3) * 1.9, 0]])),
+    c: [-9, -17], spots: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`c${i}`, [(i % 3 - 1) * 2.6 + (Math.floor(i / 3) - 1) * 1.1, -3.6 + Math.floor(i / 3) * 1.9, 0]])),
     looks: { ust: [-5.2, -4.6, 1.4], orta: [5.2, -1.7, 0.6], nermin: [-5.4, 0.4, 2.6] }, actors: { nermin: [-5.4, 0.4, 0.6] },
     build(g, x) {
       // Oluk: birinci durumda çapraz bir yol (4-5-6. çukurlar), ikincisinde alt sıra (7-8-9).
@@ -247,7 +248,7 @@ export const SPOTS = {
     },
   },
   tezgah: {
-    c: [16, -15], spots: { a1: [-3.4, -0.8, 0], a2: [-1.2, -1.3, 0], a3: [1, -1.3, 0], a4: [3.2, -0.8, 0], sergi: [5, -3, 0.8] }, looks: { kamis: [-2, -4, 0.8], usta: [-4.6, -3, 2.6] }, actors: { hasan: [-4.4, -3, 0.5, 'kneel'] },
+    c: [-15, -10], spots: { a1: [-3.4, -0.8, 0], a2: [-1.2, -1.3, 0], a3: [1, -1.3, 0], a4: [3.2, -0.8, 0], sergi: [5, -3, 0.8] }, looks: { kamis: [-2, -4, 0.8], usta: [-4.6, -3, 2.6] }, actors: { hasan: [-4.4, -3, 0.5, 'kneel'] },
     build(g, x) {
       for (const [i, p] of [[-3.4, -0.8], [-1.2, -1.3], [1, -1.3], [3.2, -0.8]].entries()) { cyl(0.6, 0.65, 0.14, mat(STONE), p[0], 0.07, p[1], g, 14); const n = sign(String(i + 1), 0.5, 0.5); n.rotation.x = -Math.PI / 2; n.position.set(p[0], 0.15, p[1]); g.add(n); }
       for (let i = 0; i < 14; i++) { const r = cyl(0.025, 0.035, 1.3 + (i % 3) * 0.2, mat(0xc9b056), -2.6 + (i % 7) * 0.16, 0.65, -4 + Math.floor(i / 7) * 0.2, g, 5); r.rotation.z = (i % 5 - 2) * 0.05; }
