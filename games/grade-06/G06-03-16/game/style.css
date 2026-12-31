@@ -1,0 +1,42 @@
+@font-face { font-family: 'KF'; src: url(assets/fonts/display.woff2) format('woff2'); font-weight: 600; unicode-range: U+0000-00FF; }
+@font-face { font-family: 'KF'; src: url(assets/fonts/display-latin-ext.woff2) format('woff2'); font-weight: 600; unicode-range: U+0100-024F, U+0131; }
+:root { --ink: #2b1c14; --paper: #fff4dc; --teal: #16655f; --brass: #c9913a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #241a14; font-family: 'KF', system-ui, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; }
+#factory { position: fixed; inset: 0; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; height: 800px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 4px solid #ffd55c; outline-offset: 2px; }
+#bar { position: absolute; left: 12px; right: 12px; top: 8px; height: 86px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: linear-gradient(#fff6e2, #f0d9ab); border: 3px solid #7a5327; border-radius: 18px; box-shadow: 0 6px 14px #0007; }
+#titles h1 { font-size: 26px; white-space: nowrap; }
+#titles p { font-size: 18px; color: #6d4a22; white-space: nowrap; }
+#order { flex: 1; text-align: center; font-size: 25px; line-height: 1.15; }
+#dots { display: flex; gap: 6px; list-style: none; }
+#dots li { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #7a5327; }
+#dots li.done { background: var(--teal); }
+#dots li.now { background: var(--brass); }
+.tool { min-width: 104px; min-height: 72px; border-radius: 14px; background: var(--teal); color: #fff; font-size: 21px; box-shadow: inset 0 -4px 0 #0005; padding: 0 12px; }
+.tool:disabled { opacity: .45; }
+#hot button { position: absolute; background: transparent; border-radius: 14px; }
+.cue { position: absolute; left: 50%; bottom: -30px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; border: 6px solid #ffd23c; background: #e8862a; box-shadow: 0 0 18px 6px #ffd23caa; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.72); } }
+@media (prefers-reduced-motion: reduce) { .cue { animation: none; } }
+#screenbox { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; text-align: center; overflow: hidden; padding: 4px; }
+#screenbox img { object-fit: contain; max-width: 100%; flex: none; }
+#screenbox p { font-size: 18px; line-height: 1.18; background: #fdebc4; border-radius: 8px; padding: 2px 6px; }
+#bubble { position: absolute; display: flex; align-items: center; background: var(--paper); border: 3px solid #7a5327; border-radius: 22px; padding: 12px 20px; box-shadow: 0 6px 14px #0006; }
+#bubble::before { content: ''; position: absolute; left: -17px; bottom: 26px; border: 10px solid transparent; border-right-color: #7a5327; border-left-width: 7px; }
+#bubble[data-tone="warn"] { background: #ffe4cf; }
+#bubble[data-tone="ok"] { background: #e5f6d8; }
+#feedback { font-size: 23px; line-height: 1.25; }
+#bubble.with-button { padding-right: 262px; }
+#next, #retie, #end button { position: absolute; min-width: 230px; min-height: 76px; border-radius: 18px; background: #e8862a; color: #241205; font-size: 25px; box-shadow: inset 0 -5px 0 #0004, 0 5px 12px #0007; padding: 0 22px; }
+#retie { background: #f3d9a4; }
+#end { position: absolute; background: var(--paper); border: 5px solid var(--brass); border-radius: 26px; padding: 26px 34px; text-align: center; box-shadow: 0 14px 40px #000a; }
+#end h2 { font-size: 34px; line-height: 1.2; } #end p { font-size: 24px; margin: 14px 0 96px; }
+#end button { left: 50%; transform: translateX(-50%); bottom: 24px; }
+#caption { position: absolute; left: 50%; transform: translateX(-50%); bottom: 4px; font-size: 16px; background: #000a; color: #fff; border-radius: 10px; padding: 2px 12px; }
+[hidden] { display: none !important; }
+/* kernel sonuç geçmişini İngilizce ekliyor; öğrenci ekranı yalnız Türkçe */
+#end [data-ga-history], #end [data-ga-history-label], [data-ga-run-history] { display: none !important; }

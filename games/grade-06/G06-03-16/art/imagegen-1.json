@@ -1,0 +1,38 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-16/art/drafts",
+ "max_jobs": 6,
+ "jobs": [
+  {
+   "name": "bg.png",
+   "prompt": "One wide landscape game background 1536x1024: the inside of a cheerful old word-workshop factory seen straight from the front: tall arched windows with evening sky, a brass pipe and an iron ceiling rail across the very top, big slow gears and teal enamel pipes near the left and right edges, a long wooden conveyor belt with rollers across the bottom fifth. The whole centre is a calm, softly blurred, evenly lit wall with nothing on it, so that hanging game pieces stand out. No characters, no hooks or ropes in the middle. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "civi.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 1 row, the same original character in every cell, full body, facing the viewer, same size and proportions: a friendly hedgehog factory foreman with soft brown quills, brass safety goggles pushed up on the head, a mustard work apron with a wrench in the pocket, small teal boots. (1) standing calmly and smiling, (2) cheering with both arms up, (3) puzzled, scratching the head, one eyebrow raised, (4) pointing upward with one paw and explaining. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "icons1.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 3 equal rows of single picture-dictionary objects. Row 1: one human eye with eyebrow; a pair of round eyeglasses; a glass bottle of white milk; a milk seller man carrying two milk cans. Row 2: one clean white tooth; a dentist in a white coat holding a small dental mirror; a small pile of coarse white salt with a wooden spoon; a glass salt shaker with a metal cap filled with salt. Row 3: one Turkish simit (a ring of bread covered with sesame); a street seller carrying a tall tray of sesame bread rings on the head; an open tin of blue paint with a brush; a house painter in overalls with a paint roller. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "icons2.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 3 equal rows of single picture-dictionary objects. Row 1: one human ear; a pair of headphones; one silver fish; a glass jar of golden honey with a wooden honey dipper. Row 2: a fisherman in a yellow raincoat with a fishing rod; a slice of layered cream cake on a plate; a pastry chef with a white hat holding a whole cake; a knitted wool sweater. Row 3: one white goose standing; an old rusty iron chain; a closed hardcover storybook with a little castle and dragon picture on the cover and no writing; a wooden kitchen table. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "icons3.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 2 equal rows of single picture-dictionary objects. Row 1: a stack of three colourful books with blank covers; a small house with a red roof; a winding dirt road through a tiny patch of grass. Row 2: one wooden door with a brass handle; a bowl of plain vegetable soup next to an upside-down empty salt shaker; three wooden doors side by side. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "parts.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 1 row. (1) a whimsical 'meaning machine': a tall brass and teal enamel apparatus with a very large blank flat cream-coloured rounded rectangular screen filling most of its front, two small lamps and a few pipes on top, short legs, seen straight from the front. (2) one square empty wooden letter block, front view, flat smooth pale wood face with brass corner fittings, nothing drawn on it. (3) an open sturdy wooden shipping crate seen from the front, empty, with teal metal bands. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "sounds": {
+    "cut": {
+      "category": "world",
+      "caption": "İp kesildi",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/cut_v1.wav",
+          "dur_s": 0.351,
+          "peak_dbfs": -8.9,
+          "rms_dbfs": -23.3,
+          "ogg": {
+            "path": "cut_v1.ogg",
+            "sha256": "18778e510fea2e89f33debf945b00bf96c5a1d3bcbdf1e077eb0f5895ea6c063",
+            "bytes": 3097
+          }
+        },
+        {
+          "master": "master/cut_v2.wav",
+          "dur_s": 0.349,
+          "peak_dbfs": -7.9,
+          "rms_dbfs": -23.4,
+          "ogg": {
+            "path": "cut_v2.ogg",
+            "sha256": "0f07d18e6a8ba1f691ef14d266ce5bb01da8ed8c8ec2719cea43915a2e7cf58d",
+            "bytes": 3119
+          }
+        },
+        {
+          "master": "master/cut_v3.wav",
+          "dur_s": 0.342,
+          "peak_dbfs": -6.6,
+          "rms_dbfs": -23.4,
+          "ogg": {
+            "path": "cut_v3.ogg",
+            "sha256": "9d6aa0a65639c2233c3b6c722a635eee516d3d1e951dab95ca92c395102ea913",
+            "bytes": 3112
+          }
+        }
+      ],
+      "recipe_sha": "b401a4c10f0bcc49",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "clack": {
+      "category": "ui",
+      "caption": "Tahta çarptı",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/clack_v1.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -16.1,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "clack_v1.ogg",
+            "sha256": "8ba7986764c7d8a4d060c99b6b8e3fc86a51a22b534f3c6d0873c3ec92e12566",
+            "bytes": 2071
+          }
+        },
+        {
+          "master": "master/clack_v2.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -16.3,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "clack_v2.ogg",
+            "sha256": "d11f009181ecbceedd50c51cb7d5b98758cdb65591d636972b0396d350ef8466",
+            "bytes": 2172
+          }
+        },
+        {
+          "master": "master/clack_v3.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -16.0,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "clack_v3.ogg",
+            "sha256": "008822f7ae2f09f0bc93ee092fdc559dc6ef58b132751a625621a4fe2670aeaf",
+            "bytes": 2172
+          }
+        }
+      ],
+      "recipe_sha": "616ddca5ce5d6d4c",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "join": {
+      "category": "reward",
+      "caption": "Parçalar kenetlendi",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/join.wav",
+          "dur_s": 1.781,
+          "peak_dbfs": -5.5,
+          "rms_dbfs": -22.8,
+          "ogg": {
+            "path": "join.ogg",
+            "sha256": "a03d66098d38d09d58bd34e3e6b953cde6cb6857ce931ec49c6a68f5601a6b37",
+            "bytes": 14667
+          }
+        }
+      ],
+      "recipe_sha": "46b206049cfae6f1",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "correct": {
+      "category": "feedback",
+      "caption": "Doğru!",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/correct_v1.wav",
+          "dur_s": 1.01,
+          "peak_dbfs": -9.8,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "correct_v1.ogg",
+            "sha256": "4dc6e6c43a1816a36b9b31ba13b5ca8b3f542ed098d64b7b4a90b250d96a2620",
+            "bytes": 8744
+          }
+        },
+        {
+          "master": "master/correct_v2.wav",
+          "dur_s": 1.001,
+          "peak_dbfs": -9.9,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "correct_v2.ogg",
+            "sha256": "54d4ae534320fb4082d7b962d96bb8c3583c94fd30e559707840c8c94417bd1b",
+            "bytes": 8831
+          }
+        }
+      ],
+      "recipe_sha": "3f57e780a77ff987",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "try-again": {
+      "category": "feedback",
+      "caption": "Hmm, bir daha bakalım.",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/try-again.wav",
+          "dur_s": 0.996,
+          "peak_dbfs": -8.8,
+          "rms_dbfs": -24.5,
+          "ogg": {
+            "path": "try-again.ogg",
+            "sha256": "4d2d7ad75bb29e3d2f0f8bf2baccca1ce0ae4b5a7fbfc89d97206acf3f789590",
+            "bytes": 7814
+          }
+        }
+      ],
+      "recipe_sha": "442906b21f044e35",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "hint": {
+      "category": "feedback",
+      "caption": "İpucu",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/hint.wav",
+          "dur_s": 1.07,
+          "peak_dbfs": -7.5,
+          "rms_dbfs": -24.1,
+          "ogg": {
+            "path": "hint.ogg",
+            "sha256": "cd1cd96d192711946a94f6cd6d314cecd532edded5e4d07ab9d9cda3f3b4c188",
+            "bytes": 12596
+          }
+        }
+      ],
+      "recipe_sha": "377bde4fafb66a4a",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "level-complete": {
+      "category": "reward",
+      "caption": "Seviye tamamlandı!",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/level-complete.wav",
+          "dur_s": 2.213,
+          "peak_dbfs": -5.4,
+          "rms_dbfs": -21.7,
+          "ogg": {
+            "path": "level-complete.ogg",
+            "sha256": "6c9daf9e1d791a3d023ad7a50d361f11df807d4978ced7d097b32891d2ce11ca",
+            "bytes": 20235
+          }
+        }
+      ],
+      "recipe_sha": "f29dc340c89d90f6",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    }
+  }
+}

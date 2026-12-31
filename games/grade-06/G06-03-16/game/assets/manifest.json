@@ -1,0 +1,588 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "bg.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "0e672a11c115acb343c5e8401df4e07c515ce9889fc403c85ca37550d2b8c9f4"
+   }
+  },
+  {
+   "path": "block.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "5a67d61eb6c2c1fe8aac3a09774977635a9d5b706f69aeef7c9e156699563681"
+   }
+  },
+  {
+   "path": "civi-cheer.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "2dc1addad13cfe5df1eb64b32f6c45d3a2c94eb14649fb67b7243a809756b3e6"
+   }
+  },
+  {
+   "path": "civi-idle.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "02bad2e30aa273c6f315689b3434ac8d68509b5c01cd2bede6244abc77d87df1"
+   }
+  },
+  {
+   "path": "civi-point.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "d2dd5e8d23244e3cff023fde3b36af8234244f51b15dbf82401de183c68f0d17"
+   }
+  },
+  {
+   "path": "civi-puzzled.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "330a59157d6968fd78e04398d5ae9575f46ac0501a0092abc0b0b633da218772"
+   }
+  },
+  {
+   "path": "crate.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "5dac531e57020a1981acbdca6f0418d70517f0a115e230b8a5c6d4c9ed7126b1"
+   }
+  },
+  {
+   "path": "machine.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "fde984ac8943a100896462804020512e03ad171ddaecbd930bf5a2a6a1276af4"
+   }
+  },
+  {
+   "path": "p-bal.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "c4b539f7ab034bfeb8dd37111657e9d0e76e5dd0921cb8ae5d02f1a79d1e5a0a"
+   }
+  },
+  {
+   "path": "p-balik.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "0dc07a6e072710ac1c9d0be0c7c845eeb0a2bf5c8ab41f289f4b48d3725b6509"
+   }
+  },
+  {
+   "path": "p-balikci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "f18b67f8efdf97ee34ca2664e7d1bb75ac52aa1ee84febf6f0df6707988a90dc"
+   }
+  },
+  {
+   "path": "p-boya.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "bf84f2916fe165442e6bd12229917d471e2c68be93a3d5c94a09317e59f0f5ac"
+   }
+  },
+  {
+   "path": "p-boyaci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "2a25c2f7494576e62a970b2eefd043e72ce808ba3942d63e8d5174d09198f453"
+   }
+  },
+  {
+   "path": "p-corba.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "bc2ac51813e45d0de240e82d938c0ae0eb211362450791c74065a6cb8792d8b1"
+   }
+  },
+  {
+   "path": "p-dis.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "0b1bf9958ef62a73009a12a0c66d9dbf1eaae9d222508184b0c70614876e2660"
+   }
+  },
+  {
+   "path": "p-disci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "cdd03d0c13066d3c673558b7f2fcae427f06643f88a178facb10c551732abe19"
+   }
+  },
+  {
+   "path": "p-ev.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "2f76e526ea01d0f8a1d626be650d874a78116265871bfc6a546b35213ecebd26"
+   }
+  },
+  {
+   "path": "p-goz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "c86ba74f23a315bbaa20976fe0fcd92d844e305a38980568024d57f1aeade572"
+   }
+  },
+  {
+   "path": "p-gozluk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "44058d089aeb12fe887c7b4cccaa274f71c574d6337f8e19147bee398807dd7a"
+   }
+  },
+  {
+   "path": "p-kapilar.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "07a5fa835df14ddad1faa2524a705addb3a70141347c2c886dd032fff11d94f1"
+   }
+  },
+  {
+   "path": "p-kaz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "d7b5bcbdcd04505006556616cd846c7a03917a77666561c80fd79dd0b9f21bfe"
+   }
+  },
+  {
+   "path": "p-kazak.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "8f9f9f4a366e6dbdeeb67c5f5d340c04e0b07ace9d2383fb7138f1fd7a2f4c0f"
+   }
+  },
+  {
+   "path": "p-kitaplar.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "3c79645d8f980042a5a8ace8c9d2db179c50a50eda5fa996472eb4c85ef1220a"
+   }
+  },
+  {
+   "path": "p-kulak.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "4e22302b15ae595da4603b1032540ae4a7c76bf719a6b5942075758f2fee6bc7"
+   }
+  },
+  {
+   "path": "p-kulaklik.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "806f3a0236446afc959fac75b8181c4eac5b7f68533df50cc69eb65080364da2"
+   }
+  },
+  {
+   "path": "p-masa.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "be1c5fd1064f03c1d3e102b1f94c8877013696da055f06c83edda9d132fad069"
+   }
+  },
+  {
+   "path": "p-masal.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "accfca881632f3628d494e3146031c143234e4e48bd41f9a1cced163bef34960"
+   }
+  },
+  {
+   "path": "p-pas.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "542394ea1b278b30fcf0a5c8e1c7834e00b521af72cd53538875f9a448ab7fff"
+   }
+  },
+  {
+   "path": "p-pasta.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "40ad17a373aafdc6920d590afc7cebaba5cf8b5e405a108cb8eb0fbc8b220c8a"
+   }
+  },
+  {
+   "path": "p-pastaci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "77ddcb5b5192a21f590ef2739e094ecaca1fbd86863988c3818c465bb14ba1a4"
+   }
+  },
+  {
+   "path": "p-simit.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "1e68dff796bd29936c667c49102e47a76fab2b73928613f4001cb1a7f3a4b366"
+   }
+  },
+  {
+   "path": "p-simitci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "88c0f66c058e73b13f176b5a0acc13151075beae54f6b3bf2bc274af92a9f8d6"
+   }
+  },
+  {
+   "path": "p-sut.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "e543d4d9fcfc41d6370183a66b600d812ee6f0106622dac90673b5d4ce2da7c9"
+   }
+  },
+  {
+   "path": "p-sutcu.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "b753b9c66c485a03b2194e055146ece15ebb39f98a16826ec93ed8f798b9fc9e"
+   }
+  },
+  {
+   "path": "p-tuz.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "6f8d3ec764a29953653e462b3d3ac7796a699fde13546c68e58695830356eeeb"
+   }
+  },
+  {
+   "path": "p-tuzluk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "c3e9f6d631ff32247dd46164d46e9ba67dab45699af219ebae7606cc6b496d55"
+   }
+  },
+  {
+   "path": "p-yol.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-1.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "dd86dc987d8b3c43e8164ee81303196976a60309fcf964aca0aaa25c3bdc44ea"
+   }
+  },
+  {
+   "path": "audio/audio-manifest.json",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "ea457fb40d6e740e5683a36eb2f481876238cc86686a98926468c072f933afd7"
+   }
+  },
+  {
+   "path": "audio/clack_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "8ba7986764c7d8a4d060c99b6b8e3fc86a51a22b534f3c6d0873c3ec92e12566"
+   }
+  },
+  {
+   "path": "audio/clack_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "d11f009181ecbceedd50c51cb7d5b98758cdb65591d636972b0396d350ef8466"
+   }
+  },
+  {
+   "path": "audio/clack_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "008822f7ae2f09f0bc93ee092fdc559dc6ef58b132751a625621a4fe2670aeaf"
+   }
+  },
+  {
+   "path": "audio/correct_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "4dc6e6c43a1816a36b9b31ba13b5ca8b3f542ed098d64b7b4a90b250d96a2620"
+   }
+  },
+  {
+   "path": "audio/correct_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "54d4ae534320fb4082d7b962d96bb8c3583c94fd30e559707840c8c94417bd1b"
+   }
+  },
+  {
+   "path": "audio/cut_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "18778e510fea2e89f33debf945b00bf96c5a1d3bcbdf1e077eb0f5895ea6c063"
+   }
+  },
+  {
+   "path": "audio/cut_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "0f07d18e6a8ba1f691ef14d266ce5bb01da8ed8c8ec2719cea43915a2e7cf58d"
+   }
+  },
+  {
+   "path": "audio/cut_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "9d6aa0a65639c2233c3b6c722a635eee516d3d1e951dab95ca92c395102ea913"
+   }
+  },
+  {
+   "path": "audio/hint.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "cd1cd96d192711946a94f6cd6d314cecd532edded5e4d07ab9d9cda3f3b4c188"
+   }
+  },
+  {
+   "path": "audio/join.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "a03d66098d38d09d58bd34e3e6b953cde6cb6857ce931ec49c6a68f5601a6b37"
+   }
+  },
+  {
+   "path": "audio/level-complete.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "6c9daf9e1d791a3d023ad7a50d361f11df807d4978ced7d097b32891d2ce11ca"
+   }
+  },
+  {
+   "path": "audio/try-again.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipes": "audio/recipes.json",
+    "license": "owner",
+    "sha256": "4d2d7ad75bb29e3d2f0f8bf2baccca1ce0ae4b5a7fbfc89d97206acf3f789590"
+   }
+  },
+  {
+   "path": "fonts/OFL.txt",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955"
+   }
+  },
+  {
+   "path": "fonts/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+   }
+  },
+  {
+   "path": "fonts/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+   }
+  }
+ ]
+}
