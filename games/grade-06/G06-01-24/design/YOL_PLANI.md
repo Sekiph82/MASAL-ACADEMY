@@ -31,8 +31,10 @@ Sırayla değişir, art arda aynı geçiş gelmez: havada asılı taşlar, sayı
 
 Her durakta bir konu ailesi işlenir. Konular yalnız `BECERI.md` içinde resmî programla doğrulanmış 6. sınıf çıktılarından seçilir. Oyunun hareketi konunun kendisi olmalı: TNT duvarında çarpan ve alan, batan taşlarda bölünebilme, kasada yardımsız hesap, testide ölçme, terazide bilinmeyen.
 
-## İlk sürüm (20 level kuralı)
+## İlk sürüm: birinci dünyanın tamamı (sahip kararı, 2026-12-31)
 
-Birinci dünyanın ilk beş durağı: Canavar Meydanı, Futbol, TNT Duvarı, Batan Taşlar, Kasa. 5 × 4 = **20 level**, ardından kapanış olarak Big Burpo patronu (2 level). Kalan 158 level `KALAN_LEVELLER.md` içine bu yol düzenine göre yazılır; bütün oyunlar bittikten sonra yapılır.
+Güneşli Kuleler'in yedi küçük oyunu (7 × 4 = 28 level) ve Big Burpo patronu (2 level): **30 oynanabilir level**. Sonra bu oyun bırakılır, sıradaki oyuna geçilir.
+2–6. dünyaların 150 leveli `KALAN_LEVELLER.md` içine bu yol düzenine göre ayrıntılı yazılır; bütün oyunlar bittikten sonra yapılır.
+Patrondan sonra dünya renklenir, açık bir bitiş görünür, çocuk dünyada serbest gezer ve istediği küçük oyunu yeniden oynar.
 
-Eski iki adadaki (Güneşli Kuleler, Şapır Koyu) 20 görev atılmaz: uyanlar bu duraklara taşınır, uymayanlar kalan levellerde yerini alır. Eski kayıtlar açılmaya devam eder.
+Eski iki adadaki 20 görev atılmaz: uyanlar bu duraklara taşınır, uymayanlar kalan levellerde yerini alır. Eski kayıtlar açılmaya devam eder.
