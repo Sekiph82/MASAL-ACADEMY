@@ -42,7 +42,7 @@
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
-| Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
+| Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Sahip onaylı kaynak: [Wildblocks](https://github.com/a-better-life/wildblocks) (MIT); 3D matematik macerası, 6. sınıf MEB uyarlaması. Eski düello önerisi geçersiz. Tasarımı ve yapımı başlamadı. |
 
 ## Fen Bilimleri (24)
 
@@ -59,7 +59,7 @@
 | [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
-| Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
+| Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Sahip onaylı kaynak: [Solstice Crypt](https://github.com/kanyingidickson/SolsticeCrypt) (MIT); ayna ve ışın yönlendirme bulmacası. Eski Bricks önerisi geçersiz. Tasarımı ve yapımı başlamadı. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
 | [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık: 0f737b6, 9 bölüm, 93 geçit; 76/100. MEB sorusu yok. 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
