@@ -6,11 +6,11 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 22 |
-| 🟠 Yapılıyor | 4 |
+| 🟢 Oynanıyor, geliştiriliyor | 23 |
+| 🟠 Yapılıyor | 5 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 50 |
-| ⚪ Başlanmadı | 61 |
+| 💡 Fikri seçildi | 49 |
+| ⚪ Başlanmadı | 60 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde sabahın 5 bölümü hazır; günün kalan 15 bölümü yapılıyor. |
+| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi oynanıyor; karakterler yenileniyor, sonra bağımsız inceleme var. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -154,7 +154,7 @@
 | Zaman ve Bilgi | Sahur, iftar, orucun kazanımları ve iftar duası | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kavram Adası | Doğduğu çevre, çocukluğu, gençliği ve Fil suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sağlıklı Seçimler | Günlük yaşamda ahlaki seçimler ve sorumluluk | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 💡 Fikri seçildi | Sırada: boşalan ilk ajana verilecek (sahip kararı, 31 Aralık). Örnek oyun: Boulder Cove. |
+| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 🟠 Yapılıyor | 31 Aralık’ta başlandı: tasarım ve ilk bölüm yapılıyor. Örnek oyun: Boulder Cove. |
 | Karar Yolculuğu | Doğru sözlülük, adap ve nezaket | 💡 Fikri seçildi | Örnek oyun seçildi: Last Bus. Tasarımı ve yapımı başlamadı. |
 | Kültür Müzesi | Gelenek, edebiyat ve musikide dinî motifler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bilgi Hazinesi | Bütün üniteler ve dua anlamlarının tekrarı | 💡 Fikri seçildi | Örnek oyun seçildi: Arithmancy Academy. Tasarımı ve yapımı başlamadı. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | ⚪ Başlanmadı | Sırada: boşalan ikinci ajana verilecek (sahip kararı, 31 Aralık). Fikir: gölge bulmacası. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | 31 Aralık’ta başlandı: tasarım ve ilk bölüm yapılıyor. Oynanış Shadowmatic ile birebir olacak (sahip kararı). |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -199,14 +199,14 @@
 | Enstrüman Adası | Türk müziği çalgıları ve çalgı toplulukları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ses Laboratuvarı | Ses kullanımı, nefes ve doğru söyleme | 💡 Fikri seçildi | Örnek oyun seçildi: Canvas Bird. Tasarımı ve yapımı başlamadı. |
 | Melodi Fabrikası | Nota değerlerinden melodiler oluşturma | 💡 Fikri seçildi | Örnek oyun seçildi: Musical Memory. Tasarımı ve yapımı başlamadı. |
-| [Dünya Müziği](https://era-academy.eraacademy.workers.dev/games/G06-09-07/game/) | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta yenilendi: 20 bölüm, incelemede 18 farklı görev sayıldı, 80/100. Benzeyen iki görev değiştiriliyor. Sesler bilgisayarda üretildi; müzik öğretmeni dinlemedi. Eski anonim ezgi yok. |
+| [Dünya Müziği](https://era-academy.eraacademy.workers.dev/games/G06-09-07/game/) | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta yenilendi: 20 bölüm, incelemede 18 farklı görev sayıldı, 80/100. Benzeyen iki görev mehter yürüyüşü ve mani kurmaya çevrildi. Sesler bilgisayarda üretildi; müzik öğretmeni dinlemedi. Eski anonim ezgi yok. |
 | Müzik Stüdyosu | Repertuvar, belirli günlerin şarkıları, söyleme ve eşlik | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
 ## Beden Eğitimi (8)
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 20 bölüm oynanıyor. İkinci inceleme 73/100; ilk yardımdaki iki eksik düzeltiliyor. |
+| [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
 | [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 11 bölümün hepsi aynı salonda oynanıyor; 12–20. bölümler yapılıyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
