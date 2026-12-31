@@ -61,6 +61,8 @@ Süre baskısı, kayıp durumu, sohbet, satın alma, reklam, kişisel veri yok. 
 ## Adım 2: beş vardiya, 20 ayrı iş (2026-12-31)
 - Mekânlar: Ana Atölye, Boya Atölyesi, Depo, Çatı, Gece Vardiyası. Her birinde kendi arka planı, küçük canlısı (boya damlası, fare, güvercin, ateş böceği) ve Çivi'nin bir şakası.
 - Eylemler: bağ kesme, iki ip kesme, tek kasa indirme, seçip “Gönder”, sırayla indirme, bozuk eki koparıp onarma, resim indirme, harfe dokunup değiştirme/koparma, ön parçaya harf takma.
+- Bağımsız inceleme (56/100) sonrası: kesim iki adımdır (işaretle, sonra “Kes”); parmak kayması yanlış sayılmaz. İpucu parlaması yalnız istenen kesimi gösterir. İstenen biçim cevaptan önce ekrana yazılmaz.
+- Yeniden kurulan altı iş: dilekten kelime, sökme, iki makine, yanlış tabela, aile, ses kapısı. Her yanlış eylem makinede kendi anlamını gösterir. Kalan on dört iş aynı kalıba sonraki partide geçecek.
 - Vardiya sonunda Anlam Makinesi o vardiyada yapılan bütün kelimeleri listeler.
 - Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar. Makine karar verilmeden kelimenin anlamını yazmaz.
 - Vardiya 2-5 yerleşimi 1. vardiyayla aynı kuralı izler; iş listesi `LEVEL_PLAN.md`.

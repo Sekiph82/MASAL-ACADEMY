@@ -33,7 +33,7 @@
     },
     {
       "levelId": "G06-03-16-L02",
-      "title": "Anlamı veren ek",
+      "title": "Dilekten kelime",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-94",
@@ -58,7 +58,7 @@
     },
     {
       "levelId": "G06-03-16-L04",
-      "title": "İki ek",
+      "title": "Kökü bulana kadar sök",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-92"
@@ -78,7 +78,7 @@
     },
     {
       "levelId": "G06-03-16-L06",
-      "title": "Yalnız çekim eki",
+      "title": "İki makine",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-93"
@@ -98,7 +98,7 @@
     },
     {
       "levelId": "G06-03-16-L08",
-      "title": "Bozuk sipariş",
+      "title": "Yanlış tabela",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-94"
@@ -134,7 +134,7 @@
     },
     {
       "levelId": "G06-03-16-L12",
-      "title": "Aileye yabancı",
+      "title": "Aileyi topla",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-92"
@@ -200,7 +200,7 @@
     },
     {
       "levelId": "G06-03-16-L18",
-      "title": "Yumuşayan harf",
+      "title": "Ses kapısı",
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-97",

@@ -1,6 +1,6 @@
 # Seviye planı — 20 ayrı iş (hepsi oynanabilir)
 
-Level = çocuğun yaptığı ya da karar verdiği şeyin farklı olduğu iş. Aynı işin başka kelimeyle sorulan örnekleri **tekrar** sayılır, level değildir. Her işte: 1 rehberli örnek + 1 yardımsız örnek (iş 3, 18, 19'da iki); yardımsız hatasız çözüm gelmedikçe aynı işten yeni örnek arka arkaya gelir, atlama yoktur. MEB sorusu yeri: her vardiyanın sonu (ortak durak; bu oyunda henüz soru yok).
+Level = çocuğun yaptığı ya da karar verdiği şeyin farklı olduğu iş. Aynı işin başka kelimeyle sorulan örnekleri **tekrar** sayılır, level değildir. Yeniden kurulan altı işte (2, 4, 6, 8, 12, 18): önce makinenin sayılmayan örneği, sonra yardımlı örnek, sonra yalnız iki yeni kelime. Diğer on dört işte henüz 1 rehberli + 1 yardımsız örnek var (iş 3, 18, 19 hariç iki sonraki partide). Yardımsız hatasız çözüm gelmedikçe aynı işten yeni kelime arka arkaya gelir, atlama yoktur. MEB sorusu yeri: her vardiyanın sonu (ortak durak; bu oyunda henüz soru yok).
 
 Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sırası”, “aileye yabancı” ve “iki ek” işleri bu kazanımların uygulamasıdır; ayrı kazanım değildir. Program dışı (zenginleştirme) iş yoktur.
 
@@ -9,38 +9,41 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 ### 1. Kök ve ek
 - Çıktı: DYS.DO.6.1
 - Oyundaki eylem: harf bağını keser
-- Rehberli örnek: gözlük → göz | lük
-- Tekrarlar: sütçü → süt | çü; dişçi → diş | çi; tuzluk → tuz | luk
+- Rehberli örnek: gözlük
+- Tekrarlar: sütçü; dişçi; tuzluk; kapıcı; simitçi; atçı
 - Yanlış kodu: E_KOK_PARCALANDI, E_EK_PARCALANDI (her yanlışta nedeni yazar)
 - İpucu 1: Kelimenin içinde anlamca bağlı olduğu en küçük kelime hangisi?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 2. Anlamı veren ek
-- Çıktı: DYS.DO.6.3, 6.5
-- Oyundaki eylem: anlamı veren ek kasasını indirir
-- Rehberli örnek: simitçi
-- Tekrarlar: kulaklık; boyacı; tuzsuz
-- Yanlış kodu: E_ANLAM, E_UYUM (her yanlışta nedeni yazar)
-- İpucu 1: Siparişte kişi mi, eşya mı, “olmayan” mı isteniyor? Son ünlüye de bak.
+### 2. Dilekten kelime
+- Çıktı: DYS.DO.6.3
+- Oyundaki eylem: dileği okur, eki salınımdan kelimenin doğru yanına takar ve yeni kelimeyi kendisi kurar
+- Makine örneği: tuzlu
+- Rehberli örnek: evsiz
+- Tekrarlar: sütçü; gözlük; kitaplık; susuz; boyacı; tuzsuz
+- Yanlış kodu: E_ANLAM, E_UYUM, E_SIRA (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: Dilek neyi istiyor: olanı mı, olmayanı mı, kişiyi mi? Ek kelimenin sonuna mı gelir?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
 ### 3. Ek var mı?
 - Çıktı: DYS.DO.6.1
 - Oyundaki eylem: ya bağı keser ya iki ipi (ek yok)
-- Rehberli örnek: balık → balık
-- Tekrarlar: balıkçı → balık | çı; pastacı → pasta | cı; kazak → kazak; masal → masal; pasta → pasta
+- Rehberli örnek: balık
+- Tekrarlar: balıkçı; pastacı; kazak; masal; pasta
 - Yanlış kodu: E_BOLUNMEZ, E_EK_VAR (her yanlışta nedeni yazar)
 - İpucu 1: Ayırdığın parçanın bu kelimeyle anlam bağı var mı?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 4. İki ek
+### 4. Kökü bulana kadar sök
 - Çıktı: DYS.DO.6.1
-- Oyundaki eylem: iki ayrı bağı keser (kaç ek olduğunu kendi bulur)
-- Rehberli örnek: gözlükçü → göz | lük | çü
-- Tekrarlar: kitapçılar → kitap | çı | lar; sütçüler → süt | çü | ler; tuzluklar → tuz | luk | lar
-- Yanlış kodu: E_KOK_PARCALANDI, E_EK_PARCALANDI (her yanlışta nedeni yazar)
-- İpucu 1: Önce kökü bul, sonra ona sırayla neler eklendiğini söyle.
+- Oyundaki eylem: ekleri sondan birer birer söker, kök kaldığında “Kök bu” der
+- Makine örneği: simit|çi
+- Rehberli örnek: göz|lük|çü
+- Tekrarlar: süt|çü|ler; kitap|lık; tuz|luk|lar; masal; balık|çı|lar; kazak; yol|cu|lar
+- Yanlış kodu: E_KOK_PARCALANDI, E_EK_PARCALANDI, E_EK_VAR (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: En sona en son hangi ek eklenmiş?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
+
 
 ## Vardiya 2 — Boya Atölyesi
 
@@ -53,13 +56,14 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - İpucu 1: Bu kelime artık başka bir varlığı ya da kişiyi mi anlatıyor?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 6. Yalnız çekim eki
+### 6. İki makine
 - Çıktı: DYS.DO.6.2
-- Oyundaki eylem: yalnız çekim ekinin bağını keser
-- Rehberli örnek: kitaplıklar → kitaplık | lar
-- Tekrarlar: gözlükçüler → gözlükçü | ler; tuzlukta → tuzluk | ta; oduncular → oduncu | lar
-- Yanlış kodu: E_YAPIM_CEKIM (her yanlışta nedeni yazar)
-- İpucu 1: Hangi ek kopunca yine aynı eşya ya da aynı meslek kalır?
+- Oyundaki eylem: her eki “yeni şey yapan” ya da “sayısını/yerini değiştiren” makineye takar; resim değişir
+- Makine örneği: sütçüler
+- Rehberli örnek: kitapçılar
+- Tekrarlar: gözlükler; tuzlukta; boyacılar; kitaplıkta; simitçiler; balıkçıdan
+- Yanlış kodu: E_YAPIM_CEKIM, E_UYUM (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: Bu ek takılınca başka bir şey mi oluyor, aynı şeyin sayısı ya da yeri mi değişiyor?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
 ### 7. Eklerin sırası
@@ -71,14 +75,16 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - İpucu 1: Önce ne oluştu, sonra kaç tane oldu?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 8. Bozuk sipariş
+### 8. Yanlış tabela
 - Çıktı: DYS.DO.6.3
-- Oyundaki eylem: yanlış eki koparır, doğrusunu takar
-- Rehberli örnek: sütlü → sütçü
-- Tekrarlar: tuzlu → tuzsuz; boyalı → boyacı; kitaplık → kitapçı
-- Yanlış kodu: E_ANLAM, E_UYUM, E_BENZESME (her yanlışta nedeni yazar)
-- İpucu 1: Müşterinin istediği kişi mi, eşya mı, yokluk mu?
+- Oyundaki eylem: dükkân tabelasındaki yanlış eki söker, doğrusunu asar
+- Makine örneği: boyacı
+- Rehberli örnek: sütçü
+- Tekrarlar: kitapçı; tuzcu; demirci; balıkçı; balcı; ayakkabıcı
+- Yanlış kodu: E_ANLAM, E_UYUM, E_BENZESME (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: Dükkânda ne satılıyor; tabelada kim yazmalı?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
+
 
 ## Vardiya 3 — Depo
 
@@ -95,7 +101,7 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - Çıktı: DYS.DO.6.3
 - Oyundaki eylem: bekleyen eke uygun kökü seçer
 - Rehberli örnek: demirci
-- Tekrarlar: oduncu; balcı; saatçi
+- Tekrarlar: oduncu; balcı; gemici
 - Yanlış kodu: E_ANLAM (her yanlışta nedeni yazar)
 - İpucu 1: Bu kişi en çok neyle uğraşır?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
@@ -109,22 +115,24 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - İpucu 1: Müşteri neyle uğraşan birini ya da neye yarayan bir şeyi anlatıyor?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 12. Aileye yabancı
+### 12. Aileyi topla
 - Çıktı: DYS.DO.6.1
-- Oyundaki eylem: aileden olmayan kelimeyi indirir
-- Rehberli örnek: balık yabancıydı
-- Tekrarlar: pasta yabancıydı; masal yabancıydı; kazak yabancıydı
-- Yanlış kodu: E_AKRABA (her yanlışta nedeni yazar)
-- İpucu 1: Bu kelimenin anlamı kökün anlamıyla bağlı mı?
+- Oyundaki eylem: aynı kökten gelen kelimelerin iplerini çeker, “Gönder” ile aileyi toplar
+- Makine örneği: karlı · kardan
+- Rehberli örnek: ballı · balcı
+- Tekrarlar: kazlar · kazdan; tuzsuz · tuzluk · tuzlu; susuz · sulu · sucu; paslı · paslar; masada · masalar; atlı · atçı
+- Yanlış kodu: E_AKRABA (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: Bu kelimenin anlamı kökle bağlı mı, yalnız harfleri mi benziyor?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
+
 
 ## Vardiya 4 — Çatı
 
 ### 13. Ünlü nitelikleri
 - Çıktı: DYS.DO.6.5
 - Oyundaki eylem: ünlüleri niteliğine göre seçer
-- Rehberli örnek: a o
-- Tekrarlar: ö i e; u ö; ı ü
+- Rehberli örnek: a · o
+- Tekrarlar: ö · i · e; u · ö; ı · ü
 - Yanlış kodu: E_UNLU_NITELIK (her yanlışta nedeni yazar)
 - İpucu 1: Sesi söyle: dil geride mi, dudaklar yuvarlak mı, ağız çok mu açık?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
@@ -141,8 +149,8 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 ### 15. Sert ve yumuşak
 - Çıktı: DYS.DO.6.5
 - Oyundaki eylem: ünsüzleri sert/yumuşak ayırır
-- Rehberli örnek: k t ş
-- Tekrarlar: b z; p h; d n r
+- Rehberli örnek: k · t · ş
+- Tekrarlar: b · z; p · h; d · n · r
 - Yanlış kodu: E_UNSUZ_NITELIK (her yanlışta nedeni yazar)
 - İpucu 1: Ses, FıSTıKÇı ŞaHaP’ın içinde var mı?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
@@ -156,6 +164,7 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - İpucu 1: Dört seçeneği sesli dene; dilde kullanılanı seç.
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
+
 ## Vardiya 5 — Gece Vardiyası
 
 ### 17. Araya giren harf
@@ -167,20 +176,21 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - İpucu 1: Cümlede nasıl söylüyorsun? Ağzını dinle.
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
-### 18. Yumuşayan harf
-- Çıktı: DYS.DO.6.6, KY.6.2
-- Oyundaki eylem: değişen harfe dokunur, yenisini takar; ya da “değişmez” der
-- Rehberli örnek: kitap+ı → kitabı
-- Tekrarlar: ağaç+ı → ağacı; kanat+ı → kanadı; çorap+ı → çorabı; top+u → topu
-- Yanlış kodu: E_YUMUSAMA (her yanlışta nedeni yazar)
-- İpucu 1: Kelimeyi ekle birlikte sesli söyle; hangi ses başka çıkıyor?
+### 18. Ses kapısı
+- Çıktı: DYS.DO.6.6
+- Oyundaki eylem: kapıyı çevirip harfin neye döneceğini seçer, kökü kapıdan geçirir
+- Makine örneği: kitabı
+- Rehberli örnek: ağacı
+- Tekrarlar: kanadı; topu; köpeği; çorabı; sepeti; çocuğu; sütü
+- Yanlış kodu: E_YUMUSAMA (her yanlışta nedeni ve makinede o eylemin kendi anlamı görünür)
+- İpucu 1: Ek ünlüyle başlayınca kökün son harfi nasıl söylenir?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
 ### 19. Düşen ses
 - Çıktı: DYS.DO.6.6, KY.6.2
 - Oyundaki eylem: düşen harfi koparır; ya da “düşmez” der
-- Rehberli örnek: burun+u → burnu
-- Tekrarlar: ağız+ı → ağzı; alın+ı → alnı; boyun+u → boynu; oyun+u → oyunu
+- Rehberli örnek: burnu
+- Tekrarlar: ağzı; alnı; boynu; oyunu; kavunu; sabunu
 - Yanlış kodu: E_UNLU_DUSMESI (her yanlışta nedeni yazar)
 - İpucu 1: Ekli hâlini sesli söyle; hangi ünlü duyulmuyor?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
@@ -189,7 +199,7 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - Çıktı: DYS.DO.6.6, KY.6.2
 - Oyundaki eylem: sertliğe ve uyuma göre ek kasasını seçer
 - Rehberli örnek: dolapta
-- Tekrarlar: sokaktan; kitapçık; simitte
+- Tekrarlar: sokaktan; kitapçık; simitte; evde; yoldan; gülcü
 - Yanlış kodu: E_BENZESME, E_UYUM (her yanlışta nedeni yazar)
 - İpucu 1: Kökün son sesi sert mi? Son ünlüsü kalın mı?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri

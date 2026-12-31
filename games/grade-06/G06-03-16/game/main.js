@@ -35,6 +35,7 @@ syncMute();
 // ------------------------------------------------------------ yerleşim
 const RAIL = 118;
 let L = {};
+const BUTTONS = ['next', 'retie', 'send', 'keep', 'confirm', 'isroot', 'show', 'run'];
 function resize() {
   const vw = innerWidth, vh = innerHeight;
   W = Math.round(Math.min(1900, Math.max(1150, H * vw / vh)));
@@ -51,7 +52,7 @@ function resize() {
     bin: { y: 540 },
   };
   const b = L.bubble; Object.assign($('bubble').style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
-  for (const id of ['next', 'retie', 'send', 'keep']) place($(id), b.x + b.w - 244, b.y + b.h / 2 - 38);
+  for (const id of BUTTONS) place($(id), b.x + b.w - 244, b.y + b.h / 2 - 38);
   Object.assign($('end').style, { left: `${Math.max(20, (W - mw) / 2 - 310)}px`, top: '190px', width: '620px' });
   built = null; back = null; sprites.clear(); dirty = true;
 }
@@ -61,11 +62,11 @@ const place = (el, x, y) => { el.style.left = `${x}px`; el.style.top = `${y}px`;
 let built = null, V = null, dirty = true, timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-const itemKey = (S) => `${S.i}:${S.queue[S.i].key}:${W}`;
+const itemKey = (S) => `${S.i}:${S.queue[S.i].key}:${W}:${S.peel}`;
 
 function build(S) {
   clearTimers();
-  const it = R.item(S), list = R.cratesAt(S);
+  const it = R.view(S), list = R.cratesAt(S);
   built = itemKey(S);
   V = { it, list, sim: null, crates: [], sparks: [], row: null };
   if (S.stage === 'shift' || S.done) { V.over = true; buildButtons(S); return; }
@@ -98,47 +99,66 @@ function buildScene(S) {
   const it = V.it, list = V.list, mode = it.kind === 'crates' ? it.mode : 'one';
   const free = W - L.machine.w;
   V.mode = mode;
-  const rootText = it.row || (it.kind === 'repair' || it.kind === 'letter' ? it.root : '');
-  const slotCount = mode === 'seq' ? list.filter((c) => c.ok).length : mode === 'set' ? 0 : it.kind === 'letter' ? 0 : 1;
+  const plain = it.kind === 'letter' || it.kind === 'gate';
+  const rootText = it.row || (it.kind === 'repair' || plain ? it.root : '');
+  const slotCount = it.kind === 'twin' ? 2 : mode === 'seq' ? list.filter((c) => c.ok).length : mode === 'set' || plain ? 0 : 1;
   const pics = !!list && list.some((c) => c.pic);
   V.pics = pics;
   if (mode !== 'set' && !pics) {
-    const root = Array.from(rootText), head = Array.from(it.head || ''), tail = Array.from(it.tail || (it.kind === 'letter' ? it.suffix : ''));
+    const root = Array.from(rootText), head = Array.from(it.head || ''), tail = Array.from(it.tail || (plain ? it.suffix : ''));
     const slotW = it.head ? 100 : slotCount ? Math.max(110, ...list.map((c) => measure(c.s, 46) + 44)) : 0;
     const n = root.length + head.length + tail.length;
     const tile = Math.min(76, (free - 120 - slotW * slotCount - 30) / Math.max(n, 1));
-    const total = n * tile + slotW * slotCount + (it.kind === 'letter' ? 30 : 0);
+    const total = n * tile + slotW * slotCount + (plain ? 30 : 0);
     let x = L.wordCx - total / 2;
-    const y = it.kind === 'letter' ? 440 : 516;
-    const row = { y, tile, letters: [], slots: [], x0: x };
+    const y = plain ? 470 : it.kind === 'twin' ? 420 : 500;
+    const row = { y, tile, letters: [], slots: [], x0: x, slotW };
     const put = (ch, role, i) => { row.letters.push({ x: x + tile / 2, y, ch, role, i }); x += tile; };
     const slot = () => { for (let j = 0; j < slotCount; j++) { row.slots.push({ x: x + slotW / 2, y, w: slotW - 10 }); x += slotW; } };
     head.forEach((c, i) => put(c, 'head', i));
     if (it.head) slot();
     root.forEach((c, i) => put(c, 'root', i));
     if (!it.head) slot();
-    if (it.kind === 'letter') x += 30;
+    if (plain) x += 30;
     tail.forEach((c, i) => put(c, 'tail', i));
     row.x1 = x; V.row = row;
+    if (it.kind === 'wish') row.front = { x: row.x0 - slotW / 2 - 6, y, w: slotW - 10 };
   }
   if (list) {
+    const fam = !!it.family;
     const n = list.length, gap = Math.min(250, (free - 100) / n);
     const widest = Math.max(132, ...list.map((c) => (c.pic ? 160 : measure(c.s, 40) + 40)));
     V.cw = Math.min(widest, gap - 14); V.ch = V.pics ? 160 : 76;
-    const y = it.kind === 'letter' ? 250 : V.pics ? 340 : 300;
+    const y = it.kind === 'letter' || it.kind === 'twin' || fam || it.kind === 'wish' ? 250 : V.pics ? 340 : 300;
     V.crates = list.map((_, slotNo) => {
       const i = S.order[slotNo], c = list[i];
       const x = L.wordCx - (gap * (n - 1)) / 2 + gap * slotNo;
       return { slot: slotNo, i, s: c.s, pic: c.pic, ax: x, ay: RAIL, len: y - RAIL, x, y: y + (slotNo % 2 ? 14 : 0), hx: x, hy: y + (slotNo % 2 ? 14 : 0), a: 0, held: true, scale: 1 };
     });
-    for (const c of V.crates) {
-      const at = S.done_.indexOf(c.i);
-      if (at >= 0 && V.row) dock(c, V.row.slots[at] || V.row.slots[0], true);
-      if (S.sel.includes(c.i)) dock(c, basketSpot(S.sel.indexOf(c.i), S.sel.length), true);
-      if (S.dim === c.i) c.dim = true;
-    }
+    settleCrates(S, true);
   }
 }
+/** Kasanın duruma göre durduğu yer (yoksa ipte asılı). */
+function spotFor(S, c) {
+  if (V.it.kind === 'twin') { const at = S.fed.includes(c.i) ? (c.i === 0 ? 0 : 1) : -1; if (at >= 0) return V.row.slots[at]; }
+  else { const at = S.done_.indexOf(c.i); if (at >= 0 && V.row) return V.row.slots[at] || V.row.slots[0]; }
+  if (S.held === c.i) return { x: c.hx, y: c.hy + 74, scale: 1 };
+  const k = S.sel.indexOf(c.i);
+  if (k >= 0) return V.it.family ? familySpot(k) : basketSpot(k, S.sel.length);
+  return null;
+}
+function settleCrates(S, now) {
+  for (const c of V.crates) {
+    c.dim = S.dim === c.i; c.lifted = S.held === c.i;
+    const at = spotFor(S, c);
+    if (at) dock(c, at, now);
+    else if (!c.held) { c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.back = false; c.home = true; }
+  }
+}
+const FAMILY_AT = [[-190, 468], [190, 468], [-190, 566], [190, 566], [0, 566]];
+function familySpot(k) { const [dx, y] = FAMILY_AT[k % FAMILY_AT.length]; return { x: L.wordCx + dx, y, scale: 1 }; }
+const HOPPER = (side) => ({ x: L.wordCx + (side === 'a' ? -170 : 170), y: 546 });
+const gateAt = () => ({ x: V.row.letters.find((l) => l.role === 'tail').x - V.row.tile / 2 - 16, y: 328 });
 function basketSpot(k, n) { const w = Math.min(150, V.cw + 8); return { x: L.wordCx - (w * (n - 1)) / 2 + w * k, y: L.bin.y + (V.pics ? -20 : 2), scale: Math.min(1, (w - 8) / V.cw) }; }
 function dock(c, at, now) {
   c.to = { x: at.x, y: at.y, scale: at.scale || 1 }; c.held = false; c.docked = now; c.back = false;
@@ -165,8 +185,13 @@ function buildButtons(S) {
     for (const c of V.crates) {
       const w = Math.max(64, V.cw), h = V.ch + 70;
       if (legal.has(`drop-${c.slot}`)) add(`drop-${c.slot}`, t('ui.crate', { s: c.s }), w, h, () => ({ x: c.ax, y: c.hy - 30 })); // asılı kasanın yeri: sallanırken ya da geri dönerken hedefler üst üste binmez
+      if (legal.has(`take-${c.slot}`)) add(`take-${c.slot}`, t('ui.take', { s: c.s }), w, V.ch + 40, () => ({ x: c.ax, y: c.hy - 18 }));
       if (legal.has(`hang-${c.slot}`)) add(`hang-${c.slot}`, t('ui.hang', { s: c.s }), Math.max(64, V.cw * c.scale), V.ch + 10, () => ({ x: c.x, y: c.y }));
     }
+    if (legal.has('side-L')) add('side-L', t('ui.sideL'), Math.max(90, V.row.slotW), 100, () => V.row.front);
+    if (legal.has('side-R')) add('side-R', t('ui.sideR'), Math.max(90, V.row.slotW), 100, () => V.row.slots[0]);
+    for (const side of ['a', 'b']) if (legal.has(`feed-${side}`)) add(`feed-${side}`, t(side === 'a' ? 'ui.feedA' : 'ui.feedB'), 300, 104, () => HOPPER(side));
+    if (legal.has('turn')) add('turn', t('ui.turn'), 230, 104, () => gateAt());
     if (it.kind === 'letter' && !S.step) for (const l of V.row.letters) if (l.role === 'root' && legal.has(`pick-${l.i}`)) add(`pick-${l.i}`, t('ui.pick', { ch: l.ch }), V.row.tile, 100, () => l);
   }
   // Yalnız en baştaki örnekte, hiç yanlış yokken: kesilecek bağın altında yanıp sönen parmak izi.
@@ -191,7 +216,24 @@ function syncButtons() {
 // ------------------------------------------------------------ kural adımına görsel karşılık
 function react(S, id) {
   if (!V || V.over) return;
-  const [verb, raw] = id.split('-');
+  let [verb, raw] = id.split('-');
+  if (verb === 'cut' || verb === 'rope') { V.mark = S.mark; play('hint'); return; } // yalnız işaret
+  if (id === 'confirm') {
+    if (!V.mark) return;
+    id = V.mark; V.mark = null; [verb, raw] = id.split('-');
+    if (V.it.peel || R.item(S).kind === 'peel') { play('cut'); return; } // sökülen kelime yeniden kuruldu
+  }
+  if (id === 'turn') { play('join'); return; }
+  if (id === 'run' || id === 'root') { play(S.fb.tone === 'warn' ? 'clack' : 'join'); return; }
+  if (id === 'show') { built = null; play('join'); return; }
+  if (V.it.kind === 'wish' || V.it.kind === 'twin' || V.it.family) {
+    if (verb === 'side' || verb === 'feed') {
+      const c = V.crates.find((x) => x.lifted); settleCrates(S);
+      if (c && S.fb.tone === 'warn') { dock(c, verb === 'side' ? (raw === 'L' ? V.row.front : V.row.slots[0]) : HOPPER(raw)); c.back = true; c.t = 0; }
+      play('clack'); return;
+    }
+    settleCrates(S); play(verb === 'take' ? 'join' : verb === 'drop' ? 'cut' : 'clack'); return;
+  }
   if (verb === 'cut') {
     const k = Number(raw); if (!V.sim) return;
     spark(mid(V.sim.pts[k - 1], V.sim.pts[k])); play('cut');
@@ -236,7 +278,7 @@ function spark(p) { V.sparks.push({ x: p.x, y: p.y, t: 0 }); }
 
 function stepCrates() {
   for (const c of V.crates) {
-    if (c.held || c.docked) continue;
+    if (c.held || c.docked || !c.to) continue;
     c.t = (c.t || 0) + S0.DT;
     const to = c.back && c.t > 1.6 ? { x: c.hx, y: c.hy, scale: 1 } : c.to;
     c.x += (to.x - c.x) * 0.07; c.y += (to.y - c.y) * 0.07; c.scale += (to.scale - c.scale) * 0.07;
@@ -300,7 +342,8 @@ function backdrop(dpr, name) {
   return c;
 }
 function tag(x, y, text) {
-  g.font = '600 24px KF, system-ui'; const w = g.measureText(text).width + 30;
+  y = Math.min(y, L.bubble.y - 24); // konuşma balonunun altında kalmasın
+  g.font = '600 26px KF, system-ui'; const w = g.measureText(text).width + 30;
   g.fillStyle = '#16655f'; g.beginPath(); g.roundRect(x - w / 2, y - 19, w, 38, 12); g.fill();
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y + 1);
 }
@@ -349,6 +392,7 @@ function draw(now) {
   if (m) Object.assign($('screenbox').style, { left: `${m.x + m.w * SCREEN.x}px`, top: `${m.y + m.h * SCREEN.y}px`, width: `${m.w * SCREEN.w}px`, height: `${m.h * SCREEN.h}px` });
   if (m) tag(m.x + m.w / 2, m.y + 8, t(V.over ? 'ui.made' : 'ui.machine'));
   if (V.over) return;
+  if (it.sign) drawSign();
   if (V.sim) drawWord(S, it); else drawScene(S, it);
   for (const s of V.sparks) {
     const k = s.t / 0.45; if (k >= 1) continue;
@@ -368,21 +412,25 @@ function drawWord(S, it) {
     if (r.on && !w.winch) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8);
     else if (r.on) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8, 10);
     else rope(r.ax, r.ay, r.ax + Math.sin(performance.now() / 300) * 8, r.ay + 60);
-    if (r.on && work && it.kind === 'word') { const m = ropeTag(i); scissors(m.x, m.y, 21); }
+    if (r.on && work && it.kind === 'word' && !it.peel) { const m = ropeTag(i); scissors(m.x, m.y, 21); }
+    if (work && S.mark === `rope-${i ? 'R' : 'L'}`) ring(ropeTag(i), 34);
   }
   for (let i = 0; i < w.links.length; i++) if (w.links[i].on) {
     const a = p[i], b = p[i + 1];
     g.strokeStyle = '#5b3b1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
   }
-  const rootLen = Array.from(it.root).length;
   // Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar; yoksa cevap verilmiş olur.
-  const glow = work && it.kind === 'word' && it.cuts.length > 0 && (S.i === 0 || S.wrong > 0 || S.hint >= 2);
+  // Parlayan bölüm her zaman istenen kesimin solunda biter (rules.glowLen).
+  const glow = work && it.cuts?.length > 0 && ((S.i === 0 && S.wrong === 0) || S.wrong > 0 || S.hint >= 2);
+  const lit = glow ? R.glowLen(S) : 0;
   p.forEach((q, i) => {
     const a = i > 0 && w.links[i - 1].on ? i - 1 : i, b = a === i && i < p.length - 1 ? i + 1 : i;
     const ang = a === b ? 0 : Math.atan2(p[b].y - p[a].y, p[b].x - p[a].x);
-    block(q.x, q.y, V.tile, ang * 0.35, ch[i], glow && i < rootLen);
+    block(q.x, q.y, V.tile, ang * 0.35, ch[i], i < lit);
   });
   if (work && w.links.every((l) => l.on) && w.ropes.every((r) => r.on)) for (let k = 1; k < ch.length; k++) { const m = mid(p[k - 1], p[k]); scissors(m.x, m.y - V.tile / 2 - 22, 15); g.strokeStyle = 'rgba(255,244,220,.9)'; g.setLineDash([5, 6]); g.lineWidth = 3; g.beginPath(); g.moveTo(m.x, m.y - V.tile / 2 - 7); g.lineTo(m.x, m.y + V.tile / 2); g.stroke(); g.setLineDash([]); }
+  if (work && S.mark?.startsWith('cut-')) { const k = Number(S.mark.slice(4)); if (p[k]) { const m = mid(p[k - 1], p[k]); g.strokeStyle = '#e0362c'; g.lineWidth = 9; g.beginPath(); g.moveTo(m.x, m.y - V.tile / 2 - 6); g.lineTo(m.x, m.y + V.tile / 2 + 8); g.stroke(); ring({ x: m.x, y: m.y - V.tile / 2 - 22 }, 22); } }
+  if (!work && it.peel) { tag((p[0].x + p.at(-1).x) / 2, Math.max(p[0].y, p.at(-1).y) + V.tile / 2 + 30, `${t('ui.root')}: ${it.word}`); return; }
   if (!work) {
     const parts = [0, ...it.cuts, ch.length];
     for (let j = 0; j < parts.length - 1; j++) {
@@ -392,15 +440,49 @@ function drawWord(S, it) {
     }
   }
 }
+function ring(m, r) { g.strokeStyle = '#e0362c'; g.lineWidth = 7; g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); }
+/** Çarşıdaki dükkân: tente ve tabela tahtası. */
+function drawSign() {
+  const cx = L.wordCx, w = Math.min(W - L.machine.w - 60, 700), x = cx - w / 2;
+  g.fillStyle = 'rgba(60,34,16,.82)'; g.beginPath(); g.roundRect(x, 210, w, V.sim ? 210 : 370, 24); g.fill();
+  g.strokeStyle = '#c9913a'; g.lineWidth = 6; g.stroke();
+  for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#fff4dc' : '#d9493c'; g.beginPath(); g.moveTo(x + i * w / 10, 196); g.lineTo(x + (i + 1) * w / 10, 196); g.lineTo(x + (i + 1) * w / 10, 224); g.arc(x + (i + 0.5) * w / 10, 224, w / 20, 0, Math.PI); g.fill(); }
+}
+function hopper(side, armed) {
+  const h = HOPPER(side);
+  g.fillStyle = side === 'a' ? '#8a3f2a' : '#1d5c73'; g.beginPath(); g.roundRect(h.x - 150, h.y - 46, 300, 100, 18); g.fill();
+  g.strokeStyle = armed ? '#ffd23c' : '#c9913a'; g.lineWidth = armed ? 9 : 5; g.stroke();
+  g.fillStyle = '#fff4dc'; g.font = '600 30px KF, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(t(side === 'a' ? 'ui.machineA' : 'ui.machineB'), h.x, h.y - 10);
+  g.font = '600 25px KF, system-ui'; g.fillText(t(side === 'a' ? 'ui.machineAsub' : 'ui.machineBsub'), h.x, h.y + 26);
+}
+function drawGate(S) {
+  const a = gateAt(), y = V.row.y;
+  g.strokeStyle = '#8d98a3'; g.lineWidth = 14; g.beginPath(); g.moveTo(a.x - 96, y - 40); g.lineTo(a.x - 96, a.y); g.moveTo(a.x + 96, y - 40); g.lineTo(a.x + 96, a.y); g.stroke();
+  g.fillStyle = '#16655f'; g.beginPath(); g.roundRect(a.x - 115, a.y - 52, 230, 104, 26); g.fill(); g.strokeStyle = '#c9913a'; g.lineWidth = 7; g.stroke();
+  g.fillStyle = '#fff4dc'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '600 40px KF, system-ui'; g.fillText(C.GATES[S.gate], a.x, a.y - 10);
+  g.font = '600 25px KF, system-ui'; g.fillText(t('ui.turnHint'), a.x, a.y + 28);
+}
+/** Ailede kök ortada; çekilen kelimeler iplerle köke bağlanır. */
+function drawFamily(S, it) {
+  const c = { x: L.wordCx, y: 468 };
+  for (const k of V.crates) if (S.sel.includes(k.i)) rope(c.x, c.y, k.x, k.y, 12);
+  g.fillStyle = '#e8862a'; g.beginPath(); g.roundRect(c.x - 80, c.y - 40, 160, 80, 20); g.fill(); g.strokeStyle = '#fff4dc'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#2b1c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 44px KF, system-ui'; g.fillText(it.root, c.x, c.y + 2);
+}
 function drawScene(S, it) {
   const row = V.row, work = S.stage === 'work';
-  if (V.mode === 'set') { const c = img('crate'); const w = Math.min(W - L.machine.w - 260, Math.max(360, V.crates.length * (V.cw + 8))); if (ready(c)) g.drawImage(c, L.wordCx - w / 2, L.bin.y - 2, w, 96); }
+  if (it.family) drawFamily(S, it);
+  else if (V.mode === 'set') { const c = img('crate'); const w = Math.min(W - L.machine.w - 260, Math.max(360, V.crates.length * (V.cw + 8))); if (ready(c)) g.drawImage(c, L.wordCx - w / 2, L.bin.y - 2, w, 96); }
   if (V.pics) { const c = img('crate'); if (ready(c)) g.drawImage(c, L.wordCx - 130, L.bin.y - 14, 260, 104); }
   if (row) {
     platform(row.x0 - 24, row.y + row.tile / 2, row.x1 - row.x0 + 48);
-    for (const s of row.slots) { g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(s.x - s.w / 2, s.y - 42, s.w, 84, 14); g.stroke(); g.setLineDash([]); }
+    if (it.kind === 'twin') for (const side of ['a', 'b']) hopper(side, S.held !== null);
+    if (it.kind === 'gate') drawGate(S);
+    for (const s of [...row.slots, ...(row.front && S.held !== null ? [row.front] : [])]) { g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(s.x - s.w / 2, s.y - 42, s.w, 84, 14); g.stroke(); g.setLineDash([]); }
     let ls = row.letters;
-    if (it.kind === 'letter' && S.stage === 'solved') { // yeni hâl: harf değişti, düştü ya da aynı kaldı
+    if ((it.kind === 'letter' || it.kind === 'gate') && S.stage === 'solved') { // yeni hâl: harf değişti, düştü ya da aynı kaldı
       const out = Array.from(it.made), x0 = L.wordCx - (out.length * row.tile) / 2;
       ls = out.map((ch, i) => ({ x: x0 + i * row.tile + row.tile / 2, y: row.y, ch, role: i === it.change && it.to ? 'new' : 'done' }));
       if (it.change >= 0 && !it.to && V.fell && V.fell.t < 1) { V.fell.t += 0.012; const l = row.letters[it.change]; block(l.x, l.y + V.fell.t * V.fell.t * 260, row.tile * 0.94, V.fell.t * 2, l.ch, false); }
@@ -409,13 +491,15 @@ function drawScene(S, it) {
       const chosen = it.kind === 'letter' && S.step && l.role === 'root' && l.i === S.picked;
       block(l.x, l.y - (chosen ? 22 : 0), row.tile * 0.94, chosen ? -0.12 : 0, l.ch, l.role === 'new' || chosen);
     }
-    if (it.kind === 'letter' && S.stage === 'work') { const a = row.letters.find((l) => l.role === 'tail'); g.fillStyle = '#fff4dc'; g.font = '600 44px KF, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+', a.x - row.tile / 2 - 16, a.y); }
+    if ((it.kind === 'letter' || it.kind === 'gate') && S.stage === 'work') { const a = row.letters.find((l) => l.role === 'tail'); g.fillStyle = '#fff4dc'; g.font = '600 44px KF, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+', a.x - row.tile / 2 - 16, a.y); }
+    if (it.kind === 'gate' && S.stage === 'work' && S.bad?.gate && S.fb.tone === 'warn') tag(L.wordCx, row.y + row.tile / 2 + 40, R.gated(it, S.gate));
     const roots = row.letters.filter((l) => l.role === 'root');
     if (it.kind === 'repair' && roots.length) tag((roots[0].x + roots.at(-1).x) / 2, row.y + row.tile / 2 + 52, `${t('ui.root')}: ${it.root}`);
   }
   for (const c of V.crates) {
     g.fillStyle = '#c9913a'; g.beginPath(); g.arc(c.ax, c.ay, 12, 0, 7); g.fill();
-    if (c.held) { rope(c.ax, c.ay, c.x, c.y - V.ch / 2 + 2); if (work && !c.dim) scissors(c.x, (c.ay + c.y - V.ch / 2) / 2, 21); }
+    if (c.held) { rope(c.ax, c.ay, c.x, c.y - V.ch / 2 + 2); if (work && !c.dim && (it.kind === 'crates' || it.kind === 'repair' || it.kind === 'letter')) scissors(c.x, (c.ay + c.y - V.ch / 2) / 2, 21); }
+    else if (it.kind === 'wish' || it.kind === 'twin' || it.family) { if (c.lifted) rope(c.ax, c.ay, c.x, c.y - V.ch / 2 + 2); }
     else rope(c.ax, c.ay, c.ax + Math.sin(performance.now() / 300) * 8, c.ay + 60);
     if (!(it.kind === 'letter' && S.stage === 'solved')) board(c);
   }
@@ -443,21 +527,25 @@ let lastAction = null;
 function render() {
   const S = K.S;
   if (built !== itemKey(S)) build(S); else buildButtons(S);
-  const it = R.item(S), task = R.task(S), q = S.queue[S.i], shift = C.SHIFTS[task.shift - 1];
+  const it = R.view(S), task = R.task(S), q = S.queue[S.i], shift = C.SHIFTS[task.shift - 1];
   const over = S.done || S.stage === 'shift';
   if (over !== !!V.over) { build(S); }
   $('shift').textContent = t('ui.shift', { n: shift.n, name: shift.name });
-  $('order').textContent = over ? t('ui.shiftOver', { n: shift.n }) : it.order || t(`order.${it.cuts.length > 1 ? 'iki' : task.id === 'butun' ? 'butun' : 'ayir'}`, { word: it.word });
+  $('order').textContent = over ? t('ui.shiftOver', { n: shift.n }) : it.order || t(`order.${it.cuts?.length > 1 ? 'iki' : task.id === 'butun' ? 'butun' : 'ayir'}`, { word: it.word });
   // noktalar: yalnız bu vardiyanın siparişleri
   const mine = S.queue.map((e, i) => ({ e, i })).filter(({ e }) => C.TASKS[e.t].shift === task.shift);
   $('dots').replaceChildren(...mine.map(({ i }) => { const li = document.createElement('li'); li.className = i < S.i || (i === S.i && S.stage !== 'work') ? 'done' : i === S.i ? 'now' : ''; return li; }));
   const legal = new Set(K.api.legalActions().map((a) => a.id));
   $('hint').disabled = !legal.has('hint');
   $('next').hidden = !legal.has('next') || over; $('retie').hidden = !legal.has('retie'); $('send').hidden = !legal.has('send'); $('keep').hidden = !legal.has('keep');
+  $('confirm').hidden = !legal.has('confirm'); $('isroot').hidden = !legal.has('root'); $('show').hidden = !legal.has('show'); $('run').hidden = !legal.has('run');
+  const stack = BUTTONS.filter((id) => !$(id).hidden), bb = L.bubble;
+  stack.forEach((id, i) => place($(id), bb.x + bb.w - 244, stack.length > 1 ? bb.y + 10 + i * (bb.h - 96) : bb.y + bb.h / 2 - 38));
   $('keep').textContent = t(it.code === 'E_UNLU_DUSMESI' ? 'ui.noFall' : 'ui.noChange');
-  $('bubble').classList.toggle('with-button', ['next', 'retie', 'send', 'keep'].some((id) => !$(id).hidden));
+  $('bubble').classList.toggle('with-button', stack.length > 0);
   // İlk siparişten sonraki yönlendirme: sıradaki sipariş düğmesi.
   if (S.i === 0 && !S.done && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
+  if (S.i === 0 && S.mark) $('confirm').dataset.gaPrompt = 'next'; else delete $('confirm').dataset.gaPrompt;
   const fb = S.fb;
   const hello = childName ? ` ${childName}` : '';
   let text = t(fb.key, { tip: task.tip, name: hello, ...(fb.vars || {}) });
@@ -467,22 +555,33 @@ function render() {
   }
   $('feedback').textContent = text.replace(/“-/g, '“-\u2060');
   $('bubble').dataset.tone = fb.tone;
-  $('feedback').classList.toggle('long', text.length > 150);
-  if (lastAction) $('feedback').dataset.gaConfirmed = lastAction; else delete $('feedback').dataset.gaConfirmed;
+    if (lastAction) $('feedback').dataset.gaConfirmed = lastAction; else delete $('feedback').dataset.gaConfirmed;
   // Anlam Makinesi: çalışırken en çok kökün resmi (yazı yok), çözülünce anlam cümlesi, tuzakta parçanın resmi.
   const solved = S.stage === 'solved';
+  const base = R.item(S);
   const trapPic = !solved && fb.pic;
-  const pic = trapPic || (solved ? it.solvedPic || it.pic : it.pic);
-  const el = $('pic');
-  el.hidden = !pic || over;
-  if (pic) { const src = `assets/p-${pic}.webp`; if (el.getAttribute('src') !== src) el.src = src; }
-  el.style.height = solved ? '42%' : '74%';
-  $('mean').hidden = over || !(solved || trapPic || !pic);
-  $('mean').textContent = solved ? it.mean.replace(/“-/g, '“-\u2060') : trapPic ? t('ui.cutWas') : t('ui.wait');
+  let pic = trapPic || (solved ? base.solvedPic || base.pic : base.pic), copies = 1, mean = null;
+  if (base.kind === 'peel') { // makine asılı kelimeyi gösterir; anlamını ancak bir ek söküldükten sonra söyler
+    const at = base.parts.length - 1 - S.peel; pic = base.pics[at]; if (S.peel || solved) mean = base.means[at];
+  } else if (base.kind === 'twin') { // makineyi besledikçe resim değişir
+    pic = S.fed.includes(0) ? base.newPic : base.pic;
+    if (S.fed.includes(1)) { if (base.b_ === 'many') copies = 3; else mean = t(base.b_ === 'in' ? 'ui.in' : 'ui.from', { w: base.made }); }
+    else if (S.fed.includes(0)) mean = t('ui.newThing', { w: base.root + base.a });
+    if (solved) mean = mean || base.made;
+  } else if (solved) mean = base.mean || null;
+  if (fb.screen) mean = fb.screen;
+  if (!solved && trapPic) mean = t('ui.cutWas');
+  if (mean === null && !pic) mean = t('ui.wait');
+  const pics = $('pics');
+  pics.hidden = over || !pic;
+  pics.replaceChildren(...(pic && !over ? Array.from({ length: copies }, () => { const e = document.createElement('img'); e.src = `assets/p-${pic}.webp`; e.alt = ''; return e; }) : []));
+  pics.classList.toggle('many', copies > 1);
+  $('mean').hidden = over || !mean;
+  $('mean').textContent = (mean || '').replace(/“-/g, '“-\u2060');
   $('made').hidden = !over;
   $('made').replaceChildren(...(over ? S.made : []).map((w) => { const li = document.createElement('li'); li.textContent = w; return li; }));
   $('made').classList.toggle('many', S.made.length > 6);
-  $('screenbox').classList.toggle('warn', !!trapPic);
+  $('screenbox').classList.toggle('warn', !!trapPic || !!fb.screen);
   $('end').hidden = !over;
   if (over) {
     $('endTitle').textContent = S.done ? t('ending.won', { name: hello }) : t('shift.title', { n: shift.n, name: shift.name });
@@ -530,7 +629,7 @@ document.addEventListener('click', (e) => {
 });
 const toWorld = (e) => ({ x: (e.clientX - ox) / scale, y: (e.clientY - oy) / scale });
 const crosses = (a, b, c, d) => { const s = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b); };
-addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #end') ? null : toWorld(e); swiped = false; });
+addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #confirm, #isroot, #show, #run, #end') ? null : toWorld(e); swiped = false; });
 addEventListener('pointerup', (e) => {
   if (!from || !V || V.over) return;
   const a = from, b = toWorld(e); from = null;
@@ -541,9 +640,9 @@ addEventListener('pointerup', (e) => {
     const p = V.sim.pts;
     for (let k = 1; k < p.length; k++) { const m = mid(p[k - 1], p[k]); lines.push([`cut-${k}`, { x: m.x, y: m.y - V.tile / 2 - 30 }, { x: m.x, y: m.y + V.tile / 2 }]); }
     V.sim.ropes.forEach((r, i) => lines.push([`rope-${i ? 'R' : 'L'}`, { x: r.ax, y: r.ay }, { x: p[r.p].x, y: p[r.p].y - V.tile / 2 }]));
-  } else for (const c of V.crates) if (c.held) lines.push([`drop-${c.slot}`, { x: c.ax, y: c.ay }, { x: c.x, y: c.y - V.ch / 2 }]);
+  } // kasalar yalnız dokunarak indirilir: kayan parmak seçim sayılmaz
   const legal = new Set(K.api.legalActions().map((x) => x.id));
-  const hit = lines.find(([id, c, d]) => legal.has(id) && crosses(a, b, c, d));
+  const hit = lines.find(([id, c, d]) => legal.has(id) && id !== K.S.mark && crosses(a, b, c, d));
   if (hit) K.api.step(hit[0]);
 });
 
