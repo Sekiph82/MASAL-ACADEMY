@@ -82,6 +82,8 @@ import * as ERA from './era-graphics.js';
     return sum / (9 * 255);
   }
   const dot = (size, stops) => D.texture(canvas(size, size, (c) => { const r = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [k, col] of stops) r.addColorStop(k, col); c.fillStyle = r; c.fillRect(0, 0, size, size); }));
+  tex.halfUs = D.texture(canvas(4, 4, (c) => { c.fillStyle = '#19d3c8'; c.fillRect(0, 0, 4, 4); }));
+  tex.halfThem = D.texture(canvas(4, 4, (c) => { c.fillStyle = '#ff7a2e'; c.fillRect(0, 0, 4, 4); }));
   tex.shadow = dot(64, [[0, 'rgba(10,25,20,.6)'], [0.55, 'rgba(10,25,20,.45)'], [1, 'rgba(10,25,20,0)']]);
   const ring = (col) => D.texture(canvas(256, 256, (c) => { c.strokeStyle = col; c.lineWidth = 17; c.beginPath(); c.arc(128, 128, 108, 0, 7); c.stroke(); c.lineWidth = 6; c.globalAlpha = 0.7; c.beginPath(); c.arc(128, 128, 76, 0, 7); c.stroke(); }));
   tex.ringGold = ring('#ffd326'); tex.ringWhite = ring('#ffffff'); tex.ringTeal = ring('#7dffe8');
@@ -222,7 +224,7 @@ import * as ERA from './era-graphics.js';
   };
   const svg = (n) => `<svg viewBox="0 0 38 38" aria-hidden="true">${ICON[n]}</svg>`;
   const BUTTONS = ['ara', 'havadan', 'hiz', 'pas', 'sut'];
-  const TASK_BTN = { pass: 'pas', through: 'ara', lob: 'havadan', shoot: 'sut', press: 'press', switch: 'switch', slide: 'slide', ask: 'pas', drive: 'hiz', stop: 'stop' };
+  const TASK_BTN = { pass: 'pas', through: 'ara', lob: 'havadan', shoot: 'sut', press: 'press', switch: 'switch', slide: 'slide', ask: 'pas', drive: 'hiz', stop: 'stop', throwin: 'havadan', cornerkick: 'ara', goalkick: 'sut' };
   const LABEL = { sut: 'ui.shoot', pas: 'ui.pass', ara: 'ui.throughShort', havadan: 'ui.lobShort', hiz: 'ui.burst' };
   const ATTACK = { sut: ['sut', 'ui.shoot'], pas: ['pas', 'ui.pass'], ara: ['ara', 'ui.through'], havadan: ['havadan', 'ui.lob'], hiz: ['hiz', 'ui.burst'] };
   const DEFEND = { sut: ['poke', 'ui.poke'], pas: ['press', 'ui.press'], ara: ['slide', 'ui.slide'], havadan: ['switch', 'ui.switch'], hiz: ['hiz', 'ui.burst'] };
@@ -302,10 +304,11 @@ import * as ERA from './era-graphics.js';
       scoreEl = el('div', 'score', null, hud); scoreEl.innerHTML = `<b>${S.w.score[0]}</b><b>${S.w.score[1]}</b>`;
       if (!S.w.practice) clockEl = el('div', 'chip clock', '', hud);
       if (S.w.practice) el('div', 'chip', t('ui.practice'), hud);
-      if (S.free !== null) breakEl = el('div', 'chip break', '', hud);
+      breakEl = el('div', 'chip break', '', hud);
+      if (S.done[S.li] && S.li + 1 < R.LEVELS.length && S.w.mode !== 'son') { const b = el('button', 'chip onward', t('ui.nextShort'), hud); b.type = 'button'; b.dataset.gaAction = 'sonraki'; }
     }
     el('div', 'spacer', null, hud);
-    if (S.screen === 'drill') { const b = iconButton(hud, 'slow', t('ui.slow'), 'slow'); b.dataset.ui = 'slow'; b.setAttribute('aria-pressed', String(slow)); }
+    if (S.screen === 'drill') { const b = iconButton(hud, 'slow', t('ui.slow'), 'slow'); b.dataset.ui = 'slow'; b.setAttribute('aria-pressed', String(slow)); b.classList.toggle('hint', S.fails >= 2 && !slow); }
     if (S.screen === 'match') { const b = iconButton(hud, 'view', t('ui.view')); b.dataset.ui = 'view'; }
     if (S.screen === 'match' && S.w.mode !== 'son') { const b = iconButton(hud, paused ? 'play' : 'pause', t(paused ? 'ui.resume' : 'ui.pause')); b.dataset.gaUi = 'pause'; }
     if (S.screen === 'drill' || S.screen === 'match') { const b = iconButton(hud, 'menu', t('ui.menu')); b.dataset.gaAction = 'geri'; }
@@ -333,7 +336,8 @@ import * as ERA from './era-graphics.js';
       el('p', '', `${nickname ? t('ui.hello', { name: nickname }) : t('ui.helloPlain')} ${t('ui.sub')}`, brand).dataset.gaGoal = '';
       const bar = el('div', 'bar', null, screenEl), items = el('div', 'items', null, bar);
       const next = S.done.indexOf(false);
-      actionButton(items, 'hizli', t('ui.quick'), 'item');
+      if (S.free > 0) actionButton(items, 'hizli', t('ui.quick'), 'item');
+      else { const b = el('button', 'item lock', t('ui.quickLocked'), items); b.type = 'button'; b.disabled = true; }
       const at = next < 0 ? 1 : next + 1;
       const one = actionButton(items, `level-${at}`, t('ui.play', { n: at, name: t(`lv.${at}.name`) }), 'item main');
       if (at === 1) { el('span', 'tag', t('ui.startHere'), one); one.dataset.gaPrompt = 'level-1'; }
@@ -370,6 +374,7 @@ import * as ERA from './era-graphics.js';
     } else if (S.screen === 'done') {
       const lv = R.level(S);
       showCard('wide ok', t('ui.doneTitle', { n: lv.no }), t('ui.doneText'));
+      card.querySelector('.pips')?.remove();
       actionButton(cardActions, 'hizli', t('ui.toMatch'));
       if (S.li + 1 < R.LEVELS.length) actionButton(cardActions, 'sonraki', t('ui.nextDrill'));
       actionButton(cardActions, 'geri', t('ui.menu'), 'plain');
@@ -386,12 +391,14 @@ import * as ERA from './era-graphics.js';
       } else {
         const key = drillKey(S);
         showCard('', t(key), S.round > 1 && R.help(S) === 0 && !key.endsWith('burst') ? '' : t(`${key}.tip`), lv.no);
+        if (S.fails >= 2 && !slow) fbEl.textContent = `${fbEl.textContent} ${t('ui.slowOffer')}`.trim();
         goalEl.dataset.gaPrompt = 'move';
       }
     } else if (S.screen === 'match' && S.w.mode === 'son') {
       const [a, b] = S.w.score;
-      showCard('wide', t(a > b ? 'ui.win' : a < b ? 'ui.lose' : 'ui.draw'), `${t('ui.score', { a, b })}. ${S.free === 0 ? t('ui.breakOver') : nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain')}`);
-      if (S.free !== 0) actionButton(cardActions, 'tekrar', t('ui.again'));
+      showCard('wide', t(a > b ? 'ui.win' : a < b ? 'ui.lose' : 'ui.draw'), `${t('ui.score', { a, b })}. ${S.free === 0 && S.done.some(Boolean) ? t('ui.breakOver') : nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain')}`);
+      if (S.free > 0) actionButton(cardActions, 'tekrar', t('ui.again'));
+      if (S.done[S.li] && S.li + 1 < R.LEVELS.length) actionButton(cardActions, 'sonraki', t('ui.nextDrill'));
       actionButton(cardActions, 'geri', t('ui.menu'), 'plain');
     }
     if (paused && S.screen === 'match' && S.w.mode !== 'son') {
@@ -404,33 +411,38 @@ import * as ERA from './era-graphics.js';
   /** Karar görevleri (2, 3, 5–20): kart, gerekiyorsa seçim düğmeleri ve dokunma yerleri. */
   function renderTask(S) {
     const lv = R.level(S), Dr = S.w.drill, board = GOREV.levels[Dr.no].board;
-    const top = board ? ' side' : '';
+    const top = board || GOREV.levels[Dr.no].close ? ' side' : '';
     if (Dr.result) {
       if (FAST || performance.now() >= resultAt) {
-        if (Dr.result === 'ok') showCard(`ok${top}`, t(`lv.${lv.no}.ok`), t(`lv.${lv.no}.tip`), lv.no);
-        else showCard(`fail${top}`, t('drill.fail'), t(`why.${Dr.code}`), lv.no);
+        if (Dr.result === 'ok') showCard(`ok${top}`, t(`lv.${lv.no}.ok`), lv.no === 20 ? '' : t(`lv.${lv.no}.tip${lv.no === 15 ? `.${Dr.V.kind}` : ''}`), lv.no);
+        else showCard(`fail${top}`, t('drill.fail'), whyText(Dr), lv.no);
+        if (Dr.result === 'ok' && S.last?.hint > 0) fbEl.textContent += ` ${t('ui.alone.next')}`;
         actionButton(cardActions, 'devam', t(Dr.result === 'ok' ? 'ui.next' : 'ui.retry'));
       }
       return;
     }
+    const kind = Dr.no === 15 ? `.${Dr.V.kind}` : '';
     const base = `lv.${Dr.no}`;
     // adımın kendi cümlesi yoksa bir öncekinin cümlesi kalır (çeviri eksikse t() hata verir, o yüzden önce bakılır)
     let n = Dr.step;
     while (n && !has(`${base}.goal.${n}`)) n -= 1;
-    const step = n ? `.${n}` : '';
-    const who = Dr.no === 16 ? { who: t(Dr.V.last === 0 ? 'ui.us' : 'ui.them') } : Dr.no === 15 ? { who: t(Dr.V.ours ? 'ui.us' : 'ui.them') } : {};
-    let title = t(`${base}.goal${step}`, who);
-    if (Dr.match) title = `${t('ui.moment', { n: Dr.part + 1 })} ${title}`;
-    const tip = Dr.note ? t(Dr.note) : R.help(S) > 0 ? t(`${base}.tip`) : '';
-    showCard(`task${top}${board && Dr.picks ? ' choices' : ''}`, title, tip, lv.no);
-    goalEl.dataset.gaPrompt = 'move';
-    if (!board) return;
-    if (Dr.picks) {
-      const steps = el('ol', 'steps', '', fbEl.parentElement);
-      for (const [key, done] of [['ui.step.tur', !!Dr.picks.tur], ['ui.step.takim', Dr.picks.takim !== null], ['ui.step.yer', Dr.picks.yer !== null]]) el('li', done ? 'done' : '', t(key), steps).setAttribute('aria-label', `${t(key)}${done ? ' ✓' : ''}`);
-      for (const [id, key, on] of [['tur-tac', 'ui.r.tac', Dr.picks.tur === 'tac'], ['tur-korner', 'ui.r.korner', Dr.picks.tur === 'korner'], ['tur-kale', 'ui.r.kale', Dr.picks.tur === 'kale'], ['takim-biz', 'ui.r.us', Dr.picks.takim === 0], ['takim-rakip', 'ui.r.them', Dr.picks.takim === 1]]) actionButton(cardActions, id, t(key), on ? 'on' : 'plain').setAttribute('aria-pressed', String(on));
+    const title = t(`${base}.goal${n ? `.${n}` : ''}${kind}`);
+    let tip = Dr.note ? t(Dr.note) : R.help(S) > 0 ? t(`${base}.tip${kind}`) : '';
+    if (Dr.no === 16) { // kural, atışın seçildiği adımda yazılır; kart yön topunun üstüne inmesin
+      tip = `${t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them')} ${Dr.note ? t(Dr.note) : Dr.step === 2 ? t('lv.16.tip') : ''}`.trim();
+      if (Dr.step === 3) tip = t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them');
     }
-    actionButton(cardActions, 'hazir', t('ui.ready'));
+    if (S.fails >= 2 && !slow && !board) tip = `${tip} ${t('ui.slowOffer')}`.trim();
+    showCard(`task${top}`, title, tip, lv.no);
+    goalEl.dataset.gaPrompt = 'move';
+    if (board) actionButton(cardActions, 'hazir', t('ui.ready'));
+  }
+  /** Yanlışın nedeni; güvenli saha görevinde hangi nesne ve neden olduğu söylenir. */
+  function whyText(Dr) {
+    const why = Dr.data?.why;
+    if (!why) return t(`why.${Dr.code}`);
+    const name = t(`ui.item.${why.kind}`);
+    return t(`why.${Dr.code}.${why.where}`, why.where === 'safe' ? { name } : { name, risk: t(`risk.${why.kind}`) });
   }
   const has = (key) => { try { return t(key) !== key; } catch { return false; } };
   function showCard(cls, title, text, no) {
@@ -438,6 +450,15 @@ import * as ERA from './era-graphics.js';
     card.querySelector('.steps')?.remove();
     const num = card.querySelector('.num');
     num.hidden = !no; num.textContent = no ? t('drill.of', { n: no }) : '';
+    card.querySelector('.pips')?.remove();
+    if (no) {
+      const S = K.S, lv = R.level(S), pips = document.createElement('p');
+      pips.className = 'pips';
+      const extra = S.round >= lv.rounds, total = extra ? R.need(S) : lv.rounds, filled = extra ? S.streak : S.round + (S.last?.ok && S.w?.drill?.result ? 1 : 0);
+      pips.textContent = extra ? t('ui.task.extra', { s: S.streak, n: total }) : t('ui.task.round', { r: S.round + 1, n: total });
+      for (let i = 0; i < total; i++) { const d = document.createElement('i'); if (i < filled) d.className = 'on'; pips.append(d); }
+      num.after(pips);
+    }
     fbEl.textContent = text;
     // başlık kartın boşta kalan genişliğine göre satıra bölünür
     goalEl.textContent = title;
@@ -456,7 +477,7 @@ import * as ERA from './era-graphics.js';
     const def = S.screen === 'match' && S.w.ball.owner !== null && S.w.players[S.w.ball.owner].team === 1;
     const sig = task ? `g${S.w.drill.no}-${S.w.drill.step}` : `${drill}-${def}`;
     if (task?.board) { stickEl.hidden = true; buttonsEl.hidden = true; }
-    const shownKeys = task ? Object.keys(task.btn) : drill === 1 ? ['hiz'] : drill === 4 ? ['sut'] : BUTTONS;
+    const shownKeys = task ? (task.stepBtn ? task.stepBtn[S.w.drill.step] || [] : Object.keys(task.btn)) : drill === 1 ? ['hiz'] : drill === 4 ? ['sut'] : BUTTONS;
     buttonsEl.classList.toggle('few', !!drill && shownKeys.length < 3);
     for (const b of buttonsEl.children) b.hidden = !shownKeys.includes(b.dataset.b);
     if (defending === sig) return;
@@ -487,6 +508,8 @@ import * as ERA from './era-graphics.js';
       for (const i of Dr.data.movable || []) list.push([`sec-${i}`, w.players[i].x, 0.9, w.players[i].z, t('ui.tapPlayer')]);
       for (const sp of Dr.spots || []) if (!w.players.some((p) => (Dr.data.movable || []).includes(p.id) && Math.hypot(p.x - sp.x, p.z - sp.z) < 0.5)) list.push([`yer-${sp.id}`, sp.x, 0.1, sp.z, t('ui.tapSpot', { n: sp.id + 1 })]);
       for (const o of Dr.items || []) { const at = itemAt(o); list.push([`esya-${o.id}`, at.x, 0.6, at.z, t(`ui.item.${o.kind}`)]); }
+    } else if (lv.tap) {
+      if (Dr.step === 3) for (const p of w.players) if (!p.keeper) list.push([`sec-${p.id}`, p.x, 0.9, p.z, t('ui.tapPlayer')]);
     } else if (!lv.offBall && !lv.defend) {
       for (const p of w.players) if (p.team === 0 && !p.keeper && p.id !== w.ball.owner) list.push([`sec-${p.id}`, p.x, 0.9, p.z, t('ui.tapMate')]);
     }
@@ -512,14 +535,14 @@ import * as ERA from './era-graphics.js';
     }
     for (const b of [...tapsEl.children]) if (!keep.has(b)) b.remove();
   }
-  const itemAt = (o) => (o.fixed && o.kind !== 'goal' ? { x: o.x, z: -12.6 } : { x: o.x, z: o.z });
-  const signature = () => { const S = K.S; return [S.screen, S.li, S.round, S.finished, S.done.join(), S.w?.drill?.stage === 'hiz', S.w?.drill?.result, S.w?.drill?.result && (FAST || performance.now() >= resultAt), S.w?.mode === 'son', paused, S.fails, S.size, prefs.light, showLevels, S.part, S.w?.drill?.step, S.w?.drill?.note, S.w?.drill?.sel, S.w?.drill?.picks && Object.values(S.w.drill.picks).join()].join('|'); };
+  const itemAt = (o) => (o.fixed ? { x: o.x, z: -15.5 } : { x: o.x, z: o.z }); // kaldırılan, sahadan uzağa konur
+  const signature = () => { const S = K.S; return [slow, S.fails, S.streak, S.screen, S.li, S.round, S.finished, S.done.join(), S.w?.drill?.stage === 'hiz', S.w?.drill?.result, S.w?.drill?.result && (FAST || performance.now() >= resultAt), S.w?.mode === 'son', paused, S.fails, S.size, prefs.light, showLevels, S.part, S.w?.drill?.step, S.w?.drill?.note, S.w?.drill?.sel, S.w?.drill?.picks && Object.values(S.w.drill.picks).join()].join('|'); };
 
   // ------------------------------------------------------------------ olaylar, sesler, kayıt
   function relay() { const ev = K.S.events || []; for (const e of ev) bridge.emit(e.type, e.payload); ev.length = 0; }
   function save(force) {
     if (!bridge.embedded) return;
-    const S = K.S, sig = `${S.screen}|${S.li}|${S.round}|${S.fails}|${S.done}|${S.w?.score}`;
+    const S = K.S, sig = `${S.screen}|${S.li}|${S.round}|${S.fails}|${S.done}|${S.w?.score}|${Math.floor((S.free || 0) / 5)}|${Math.floor((S.w?.clock || 0) / 5)}`;
     if (!force && sig === saved) return;
     saved = sig; bridge.emit('save', { snapshot: K.api.snapshot() });
   }
@@ -536,21 +559,21 @@ import * as ERA from './era-graphics.js';
       else if (e.k === 'goal') { SES.play('goal'); SES.play('whistle'); toast(t('ui.goal'), true, 2200); }
       else if (e.k === 'foul') { SES.play('whistle'); toast(t('ui.foul'), false, 2200); }
       else if (e.k === 'mark') SES.play('ok');
-      else SES.play(e.k);
+      else SES.play(e.k === 'throw' ? 'kick' : e.k);
     }
     w.fx.length = 0;
     const result = w.drill?.result || null;
     if (result && result !== wasResult) { resultAt = now + 800; SES.play(result === 'ok' ? 'ok' : 'again'); }
     wasResult = result;
     if (w.mode !== wasMode) {
-      const word = { tac: 'ui.throw', korner: 'ui.corner', kale: 'ui.goalKick' }[w.mode];
+      const word = { tac: 'ui.throw', korner: 'ui.corner', kale: 'ui.goalKick', penalti: 'ui.penalty' }[w.mode];
       if (word && !w.drill) { toast(t(word)); SES.play('whistle'); }
       if (w.mode === 'son') SES.play('whistle');
       wasMode = w.mode;
     }
     if (w.charge >= SAHA.GOLD_A && w.charge <= SAHA.GOLD_B) { if (!goldPlayed) { goldPlayed = true; SES.play('gold'); } } else goldPlayed = false;
     if (scoreEl) { scoreEl.firstChild.textContent = w.score[0]; scoreEl.lastChild.textContent = w.score[1]; }
-    if (breakEl && S.free !== null) { const s = Math.ceil(S.free); breakEl.textContent = t('ui.break', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }); }
+    if (breakEl) { const s = Math.ceil(S.free); breakEl.textContent = t('ui.break', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }); }
     if (clockEl) { const s = Math.ceil(w.clock); clockEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
   }
 
@@ -711,20 +734,20 @@ import * as ERA from './era-graphics.js';
   const inside = (x0, x1, [lo, hi]) => (x1 - x0 > hi - lo ? (lo + hi - x0 - x1) / 2 : x0 < lo ? lo - x0 : x1 > hi ? hi - x1 : 0);
   const clampZ = (z) => Math.max(-SAHA.GOAL + 0.15, Math.min(SAHA.GOAL - 0.15, z));
   /** Uzanış/yatış yerleşimi: köşeler (ekran), eldiven noktası ve ekrandaki gövde kutusu. */
-  function lying(p, f, w, fit = 1) {
+  function lying(p, f, w, big = 1) {
     const d = p.dv, age = w.t - d.at, gs = p.x > 0 ? 1 : -1, x = gs * (L - PLANE), held = d.met !== undefined;
     const low = f.n >= 4, k = held || p.act === 'beaten' ? 1 : Math.max(0, Math.min(1, (age - 0.08) / 0.22));
     const hz = clampZ(p.z + d.side * 0.7 + (d.hz - p.z - d.side * 0.7) * k);
-    const hy = low && !(held && w.t - d.met < 0.5) ? 0.3 : Math.max(0.35, Math.min(1.9, d.hy));
-    const H = D.project(x, hy, hz), F = D.project(x, low ? 0.2 : Math.max(0.15, hy * 0.3), hz - d.side * 1.5);
+    // havadayken yerçekimiyle iner; yere iniş ve yatış resimleri hep yerdedir
+    const fall = Math.max(0, age - 0.3), hy = low ? 0.25 : Math.max(0.3, Math.min(1.9, d.hy) - 7 * fall * fall);
+    const H = D.project(x, hy, hz), F = D.project(x, low ? 0.2 : Math.max(0.15, hy * 0.3), hz - d.side * 1.9);
     let ux = H.x - F.x, uy = H.y - F.y; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
     const flip = ux < 0, q = pose(p.kid, f.n), m = (pt) => (flip ? [256 - pt[0], pt[1]] : pt);
-    const tip = m(q.tip), tail = m(q.tail), s = (CELL * 0.8 / 256) * (H.s + F.s) / 2 * fit; // uzanış resmi hücreyi doldurur: boyu gerçek boya indirilir
+    const tip = m(q.tip), tail = m(q.tail), s = (CELL * big / 256) * (H.s + F.s) / 2; // ayaktakiyle aynı ölçek
     const turn = Math.atan2(uy, ux) - Math.atan2(tip[1] - tail[1], tip[0] - tail[0]), c = Math.cos(turn) * s, sn = Math.sin(turn) * s;
     const map = (pt) => [H.x + (pt[0] - tip[0]) * c - (pt[1] - tip[1]) * sn, H.y + (pt[0] - tip[0]) * sn + (pt[1] - tip[1]) * c];
     const body = q.pts.map((pt) => map(m(pt))), xs = body.map((v) => v[0]), ys = body.map((v) => v[1]);
-    const mo = mouthOf(gs), wd = Math.max(...xs) - Math.min(...xs);
-    if (fit === 1 && wd > mo[1] - mo[0]) return lying(p, f, w, (mo[1] - mo[0]) / wd); // ağız dar görünüyorsa sığacak kadar küçülür
+    const mo = mouthOf(gs);
     const shift = inside(Math.min(...xs), Math.max(...xs), mo);
     const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = map(pt); return [v[0] + shift, v[1], 0]; });
     return { corners, flip, glove: { x: H.x - ux * 12 * s + shift, y: H.y - uy * 12 * s, s: H.s }, box: { x0: Math.min(...xs) + shift, x1: Math.max(...xs) + shift, y0: Math.min(...ys), y1: Math.max(...ys) }, mouth: mouthOf(gs), mid: (hz + (hz - d.side * 1.5)) / 2 };
@@ -735,7 +758,7 @@ import * as ERA from './era-graphics.js';
     if (window.__KB) window.__KB = {};
     // uzaktan bakılan görevlerde çocuklar biraz büyütülür (tahta görevinde taş gibi daha da iri)
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
-    const big = task ? Math.max(1, Math.min(task.board ? 1.6 : 1.5, cam.camZ / 17)) : 1;
+    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : 1.75, cam.camZ / 14)) : 1;
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const col = f.n % 4, row = Math.floor(f.n / 4), e = 0.5 / 1024;
@@ -753,7 +776,7 @@ import * as ERA from './era-graphics.js';
       const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
       const d = p.keeper ? p.dv : null, met = p.keeper && p.met !== undefined && w.t - p.met < 0.5 && (w.ball.owner === p.id || w.t - p.met < 0.1);
       if (f.along) {
-        const g = lying(p, f, w);
+        const g = lying(p, f, w, big);
         items.push({ z: p.z, draw: () => D.quad(tx, g.corners, { ...look, flip: g.flip, screen: true }) });
         if (met) gloveBall = { ...g.glove, z: p.z };
         if (window.__KB) window.__KB[p.id] = { ...g.box, lo: g.mouth[0], hi: g.mouth[1], n: f.n };
@@ -765,11 +788,10 @@ import * as ERA from './era-graphics.js';
         const pts = f.sheet === 'gk' ? pose(p.kid, f.n).pts : [[128 - 56, 40], [128 + 56, 246]]; // öbür sayfalarda dik gövde
         const xs = pts.map((pt) => at.x + ((f.flip ? 256 - pt[0] : pt[0]) - 128) * s), ys = pts.map((pt) => at.y + (pt[1] - 246) * s);
         const mouth = mouthOf(p.x > 0 ? 1 : -1), x0 = Math.min(...xs), x1 = Math.max(...xs);
-        const fit = Math.min(1, (mouth[1] - mouth[0]) / (x1 - x0)), mid = (x0 + x1) / 2;
-        const shift = inside(mid - ((x1 - x0) * fit) / 2, mid + ((x1 - x0) * fit) / 2, mouth);
-        x += shift / at.s; wide *= fit; tall *= fit;
+        const shift = inside(x0, x1, mouth);
+        x += shift / at.s;
         if (met) gloveBall = { x: at.x + shift + (f.flip ? -1 : 1) * 0.35 * at.s, y: at.y - 0.85 * at.s, s: at.s, z: p.z };
-        if (window.__KB) window.__KB[p.id] = { x0: mid - ((x1 - x0) * fit) / 2 + shift, x1: mid + ((x1 - x0) * fit) / 2 + shift, y0: Math.min(...ys), y1: Math.max(...ys), lo: mouth[0], hi: mouth[1], n: f.sheet === 'gk' ? f.n : 'kid' };
+        if (window.__KB) window.__KB[p.id] = { x0: x0 + shift, x1: x1 + shift, y0: Math.min(...ys), y1: Math.max(...ys), lo: mouth[0], hi: mouth[1], n: f.sheet === 'gk' ? f.n : 'kid' };
       }
       items.push({ z: p.z, draw: () => D.stand(tx, x, p.z, wide, tall, look) });
     }
@@ -792,17 +814,22 @@ import * as ERA from './era-graphics.js';
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
     if (task) {
       // Karar görevinde bütün ilgili oyuncular ve yerler ekranda kalır.
-      const pts = [...w.players, b, ...(w.drill.spots || []), ...(w.drill.items || [])];
+      // atış görevinde yalnız topun çıktığı uç çerçevelenir
+      const end = task.close ? Math.sign(w.drill.V.out[0]) || 1 : 0;
+      const pts = task.close ? [...w.players.filter((p) => !p.keeper), { x: end * L, z: -PW }, { x: end * L, z: PW }, { x: end * 9, z: 0 }]
+        : [...w.players.filter((p) => !(task.sides && p.keeper)), b, ...(w.drill.spots || []), ...(w.drill.items || []),
+          // yerleşim görevinde ilgili kale de görünür (hangi yarı kimin belli olsun)
+          ...(w.drill.V.kind ? [{ x: w.drill.V.kind === 'attack' ? L - 1 : -L + 1, z: 0 }] : [])];
       const xs = pts.map((q) => q.x), lo = Math.min(...xs), hi = Math.max(...xs), zs = pts.map((q) => q.z);
       const mid = (lo + hi) / 2; ease = 2;
       // tahta görevinde kart solda durur; saha sağdaki boşluğa sığar ve yukarıdan (taktik tahtası gibi) görünür
       // kenar payları: tahtada solda kart; öbür görevlerde solda yön topu, sağda düğmeler (oyuncu altlarında kalmasın)
-      const mR = task.board ? 48 : 232, mL = task.board ? Math.min(340, VW * 0.27) + 48 : 250, left = mL - mR;
+      const mR = task.board ? 48 : task.close ? 170 : 232, mL = task.board || task.close ? Math.min(340, VW * 0.27) + 48 : 250, left = mL - mR;
       // her nokta kendi derinliğinde ekranın içinde kalsın: sağ kenar ve soldaki kartın kenarı ayrı ayrı
       const R_ = VW / 2 - mR, Lft = VW / 2 - mL;
-      wantZ = Math.max(task.board ? 27 : view.camZ, Math.max(...zs) + (task.board ? 14 : 9.5),
+      wantZ = Math.max(task.board ? 19 : task.close ? 17 : view.camZ, Math.max(...zs) + (task.board ? 14 : 9.5),
         ...pts.map((q) => ((q.x - mid) * cam.f + R_ * q.z) / (R_ - left / 2)), ...pts.map((q) => (-(q.x - mid) * cam.f + Lft * q.z) / (Lft + left / 2)));
-      cam.camH = task.board ? wantZ * (task.close ? 0.66 : 0.46) : view.camH;
+      cam.camH = task.board ? wantZ * 0.46 : view.camH;
       wantX = mid - ((left / 2) * wantZ) / cam.f;
       cam.yh = VH * (task.board ? 0.56 : 0.64) - (cam.camH * cam.f) / wantZ;
       // yakın çerçeve: uzak köşe üst düğmelerin altında, yakın çizgi alt kenarın üstünde kalacak yükseklik
@@ -827,12 +854,14 @@ import * as ERA from './era-graphics.js';
       if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(p.dv.hz - p.dv.side * 0.75), 0.9, 1.8);
       else D.flat(tex.shadow, p.x + (p.act === 'slide' || p.act === 'down' ? 0 : 0.12), p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
     }
+    if (task?.sides) { // kimin yarısı: zemine çok hafif takım rengi
+      D.flat(tex.halfUs, -L / 2, 0, L, 2 * PW, { alpha: 0.2 }); D.flat(tex.halfThem, L / 2, 0, L, 2 * PW, { alpha: 0.2 });
+    }
     D.flat(tex.shadow, b.x, b.z, 0.55 / (1 + b.y * 0.25), 0.34 / (1 + b.y * 0.25));
     if (w.ctl !== null && !task?.board) { const p = w.players[w.ctl]; D.flat(tex.ringGold, p.x, p.z, 1.5, 1.5); }
     if (task && !w.drill.result) {
       const Dr = w.drill, pulse = reduced ? 1 : 1 + Math.sin(time * 5) * 0.12;
       for (const sp of Dr.spots || []) D.flat(tex.ringWhite, sp.x, sp.z, 2.1, 2.1, { alpha: Dr.picks?.yer === sp.id ? 1 : 0.7 });
-      if (Dr.picks && Dr.picks.yer !== null) { const sp = Dr.spots[Dr.picks.yer]; D.flat(tex.ringGold, sp.x, sp.z, 2.6 * pulse, 2.6 * pulse); }
       if (Dr.sel !== null) { const p = w.players[Dr.sel]; D.flat(tex.ringWhite, p.x, p.z, 2 * pulse, 2 * pulse); }
       if (Dr.no === 9 && Dr.step === 1 && Dr.flight) { const u = Dr.flight.t / Dr.flight.T; D.flat(u >= 0.6 ? tex.ringGold : tex.ringWhite, Dr.flight.x1, Dr.flight.z1, 4.4 - u * 2.8, 4.4 - u * 2.8); }
       hintMark(w, time);
@@ -862,6 +891,23 @@ import * as ERA from './era-graphics.js';
     foreground(time);
     particles(w, now);
     marks(w, mate, now, dt);
+    if (task?.sides) sideSigns();
+  }
+  /** Kimin kalesi ve hücum yönü: kalelerin üstünde takım renginde tabela, yakın çizgide ok. */
+  function sign(text, x, y, fill) {
+    g.font = '700 22px "Atkinson Hyperlegible Next", sans-serif';
+    const wd = g.measureText(text).width + 24, cx = Math.max(wd / 2 + 8, Math.min(VW - wd / 2 - 8, x)), cy = Math.max(84, Math.min(VH - 30, y));
+    g.fillStyle = fill; g.strokeStyle = '#17233f'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(cx - wd / 2, cy - 19, wd, 36, 9); g.fill(); g.stroke();
+    g.fillStyle = '#17233f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cx, cy);
+  }
+  function sideSigns() {
+    const left = card.hidden ? 0 : card.getBoundingClientRect().right;
+    for (const [sx, key, fill] of [[-L, 'ui.goal.mine', '#7ce8df'], [L, 'ui.goal.theirs', '#ffb27a']]) {
+      const at = D.project(sx, BAR + 0.7, 0);
+      if (at.x > left + 20 && at.x < VW - 10) sign(t(key), at.x, at.y, fill);
+    }
+    const a = D.project(0, 0, PW + 0.2);
+    sign(`${t('ui.attack')}  →`, Math.max(left + 110, Math.min(VW - (buttonsEl.hidden ? 140 : 340), a.x)), Math.min(VH - 28, a.y + 24), '#7ce8df');
   }
   /** İkinci yardım: doğru yer ya da oyuncu sahada gösterilir. */
   let hintId = null, hintAt = 0;
@@ -1045,7 +1091,7 @@ import * as ERA from './era-graphics.js';
   bridge.on('init', (p) => {
     if (p.muted !== undefined) SES.set(p.muted);
     nickname = String(p.profile?.nickname || '').slice(0, 24);
-    if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    if (p.savedSnapshot) { const sound = R.restored(p.savedSnapshot); if (sound) { try { K.api.restore(sound); } catch { K.api.reset(1); } } } // bozuk kayıt: baştan
     if (p.startLevelId) {
       const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId);
       if (li >= 0) { const snap = K.api.snapshot(); R.jumpTo(snap, li); K.api.restore(snap); relay(); }

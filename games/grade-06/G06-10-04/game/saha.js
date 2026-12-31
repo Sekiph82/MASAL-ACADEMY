@@ -7,7 +7,7 @@
   // Rakibin gücü. Takım arkadaşları her zaman "orta" oynar.
   const LEVEL = {
     kolay: { speed: 0.8, steal: 0.35, think: 0.55, reach: 0.75, keeperDelay: 0.34, pressGap: 2.4, aim: 1.1 },
-    orta: { speed: 0.92, steal: 0.85, think: 0.3, reach: 1.0, keeperDelay: 0.22, pressGap: 0.9, aim: 0.6 },
+    orta: { speed: 0.97, steal: 1.2, think: 0.23, reach: 1.08, keeperDelay: 0.17, pressGap: 0.55, aim: 0.42 },
     zor: { speed: 1.0, steal: 1.5, think: 0.18, reach: 1.15, keeperDelay: 0.14, pressGap: 0.3, aim: 0.3 },
   };
   const MATE = { speed: 0.95, steal: 0.95, think: 0.25, reach: 1.0, keeperDelay: 0.2, pressGap: 0.8, aim: 0.55 };
@@ -186,6 +186,19 @@
     w.stats.shots[p.team]++;
   }
 
+  /** Taç: top elle, baş üstünden bir arkadaşa atılır. */
+  function throwIn(w, p, sx, sz) {
+    const q = pickMate(w, p, sx, sz);
+    const tx = q ? q.x + q.vx * 0.3 : p.x + p.fx * 5, tz = q ? q.z + q.vz * 0.3 : p.z - Math.sign(p.z) * 4;
+    const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1, T = 0.4 + d * 0.045;
+    p.fx = dx / d; p.fz = dz / d; w.hands = null; w.stats.passes[p.team]++;
+    release(w, p, (dx / d) * (d / T), (dz / d) * (d / T), G * T / 2 - 1.6 / T, q?.id);
+    w.ball.y = 1.6; p.act = 'pass'; p.t = 0.35;
+    if (q) { q.tx = tx; q.tz = tz; if (w.ctl !== null && p.team === 0) w.ctl = q.id; }
+    w.fx.push({ k: 'throw', x: p.x, z: p.z });
+  }
+  const inArea = (team, x, z) => (x + L * dir(team)) * dir(team) < 5 && Math.abs(z) < 5.5; // team'in kendi ceza alanı
+
   // ------------------------------------------------------------------ havadaki top
   /** Oyuncunun yetişebileceği havadaki boş top varsa vuruşun adı: rövaşata, kafa ya da vole. */
   function aerialKind(w, p) {
@@ -233,6 +246,8 @@
   /** Topu olan bilgisayar oyuncusu: şut, pas ya da sürme. */
   function carrier(w, p) {
     const d = dir(p.team), skill = lv(w, p.team);
+    if (w.hands?.id === p.id) { p.vx = 0; p.vz = 0; if (w.hands.t > 0.9) throwIn(w, p, d, -p.z / W); return; }
+    if (w.pen?.id === p.id) { p.vx = 0; p.vz = 0; if (w.pen.t > 1.2) shoot(w, p, (rand(w) < 0.5 ? -1 : 1) * (1.6 + rand(w)), 0.5 + rand(w), GOLD_A + 0.1); return; }
     const gx = L * d, goalD = Math.hypot(gx - p.x, p.z);
     const keeper = w.players.find((q) => q.team !== p.team && q.keeper);
     const pressure = space(w, p.team, p.x, p.z);
@@ -363,6 +378,7 @@
     for (const p of w.players) {
       if (p.think > 0) p.think -= DT;
       if (p.id === w.ctl || p.act === 'slide' || p.act === 'down') continue;
+      if (w.pen && p.id !== w.pen.id && !p.keeper) { p.vx *= 0.7; p.vz *= 0.7; continue; } // penaltıda herkes bekler
       // Kaleye yakın havadaki topa bilgisayar oyuncusu gelişine vurur.
       if (!holder && !w.drill && Math.abs(L * dir(p.team) - p.x) < 12) { const kind = aerialKind(w, p); if (kind) { aerial(w, p, kind, (rand(w) - 0.5) * 4); continue; } }
       if (p.keeper) { keeperAI(w, p); continue; }
@@ -390,6 +406,12 @@
     if (down('sut') && !mine && !w.drill) { const kind = aerialKind(w, p); if (kind) return aerial(w, p, kind, clamp(sz * 2.4, -GOAL + 0.5, GOAL - 0.5)); }
     const teamHasBall = b.owner !== null && w.players[b.owner].team === 0;
     if (p.act === 'slide' || p.act === 'down') return;
+    if (w.hands?.id === p.id) { // taçta elindeyken yalnız atılır
+      p.vx = 0; p.vz = 0;
+      if (down('pas') || down('ara') || down('havadan') || down('sut') || w.hands.t > 6) throwIn(w, p, sx, sz);
+      return;
+    }
+    if (w.pen?.id === p.id) { p.vx = 0; p.vz = 0; if (w.charge < 0) { if (down('sut')) { w.charge = 0; w.aim = { z: 0, y: 1 }; } else if (w.pen.t > 6) shoot(w, p, 1.8, 1, GOLD_A + 0.1); if (w.charge < 0) return; } }
     if (w.charge >= 0) {
       if (!mine) w.charge = -1;
       else {
@@ -471,6 +493,9 @@
       if (d < gap && d > 0.001) { const k = (gap - d) / 2 / d; a.x -= dx * k; a.z -= dz * k; c.x += dx * k; c.z += dz * k; }
     }
     w.players.forEach(hold);
+    // taçı atan ya da penaltıyı kullanan top elinden çıkana kadar korunur
+    if (w.hands) { if (b.owner !== w.hands.id) w.hands = null; else w.hands.t += DT; }
+    if (w.pen) { if (b.owner !== w.pen.id) w.pen = null; else w.pen.t += DT; }
     // Kayarak müdahale: önce topa gelirse temiz, önce rakibe gelirse faul.
     for (const p of w.players) {
       if (p.act !== 'slide' || p.hit) continue;
@@ -493,7 +518,8 @@
       b.x += (tx - b.x) * 0.45; b.z += (tz - b.z) * 0.45; b.y = 0; b.vx = p.vx; b.vz = p.vz; b.vy = 0; b.shot = null;
       // Rakip yakınsa topu kapabilir.
       // Kalecinin elindeki top alınmaz.
-      for (const q of p.keeper ? [] : foes(w, p.team)) {
+      if (w.hands) { b.x = p.x; b.z = p.z + 0.03; b.y = 1.6; b.vx = 0; b.vz = 0; }
+      for (const q of p.keeper || w.hands || w.pen ? [] : foes(w, p.team)) {
         if (q.keeper || q.act === 'down' || q.act === 'slide' || q.cd > 0 || q.id === w.ctl) continue;
         if (Math.hypot(q.x - b.x, q.z - b.z) < 0.85) {
           const chance = lv(w, q.team).steal * DT * (p.burst > 0 ? 0.3 : 1);
@@ -551,13 +577,14 @@
   function foul(w, by, on) {
     w.fx.push({ k: 'foul', x: on.x, z: on.z });
     on.act = 'down'; on.t = 0.8; on.vx = 0; on.vz = 0;
-    dead(w, on.team, on.x, on.z, 'faul');
+    dead(w, on.team, on.x, on.z, inArea(by.team, on.x, on.z) ? 'penalti' : 'faul');
   }
   /** Top oyun dışı / faul: kısa bir duraklama, sonra `team` kullanır. */
   function dead(w, team, x, z, why) {
     if (w.mode !== 'play') return;
     w.mode = why; w.modeT = 1.0; w.charge = -1;
-    w.restart = { team, x: clamp(x, -L + 0.3, L - 0.3), z: clamp(z, -W + 0.2, W - 0.2), why };
+    w.restart = why === 'penalti' ? { team, x: dir(team) * (L - 4), z: 0, why } : { team, x: clamp(x, -L + 0.3, L - 0.3), z: clamp(z, -W + 0.2, W - 0.2), why };
+    w.hands = null; w.pen = null;
     Object.assign(w.ball, { owner: null, vx: 0, vz: 0, vy: 0, y: 0, to: null, shot: null });
   }
   function restart(w) {
@@ -570,6 +597,15 @@
     taker.x = r.x; taker.z = r.z; taker.vx = 0; taker.vz = 0; taker.act = 'idle'; taker.think = 0.9;
     for (const q of foes(w, r.team)) { const d = dist(q, r); if (d < 3.5) { q.x = clamp(r.x + (q.x - r.x || 0.1) / (d || 1) * 3.5, -L, L); q.z = clamp(r.z + (q.z - r.z) / (d || 1) * 3.5, -W, W); } }
     Object.assign(b, { x: r.x, z: r.z, y: 0, owner: taker.id, last: taker.id, lock: null });
+    if (r.why === 'tac') { w.hands = { id: taker.id, t: 0 }; b.y = 1.6; }
+    if (r.why === 'penalti') { // kaleci çizgide, öbür herkes ceza alanının dışında ve topun gerisinde
+      w.pen = { id: taker.id, t: 0 }; taker.x = r.x - dir(r.team) * 0.7; taker.fx = dir(r.team); taker.fz = 0;
+      for (const q of w.players) {
+        if (q.id === taker.id) continue;
+        if (q.keeper) { if (q.team !== r.team) { q.x = dir(r.team) * (L - PLANE); q.z = 0; q.dv = null; } continue; }
+        q.x = dir(r.team) * Math.min(q.x * dir(r.team), L - 7); q.vx = 0; q.vz = 0; q.act = 'idle';
+      }
+    }
     w.mode = 'play'; w.restart = null;
     if (w.ctl !== null && r.team === 0 && !taker.keeper) w.ctl = taker.id;
   }
@@ -635,6 +671,14 @@
         if (w.mode === 'gol' && p.team === w.scorer) { p.act = 'joy'; p.t = 0.3; }
         p.x += p.vx * DT; p.z += p.vz * DT;
         hold(p);
+      }
+      if (w.mode === 'gol' && !w.drill) { // top fileden aşağı düşer, sonra ağır ağır dışarı yuvarlanır
+        const b = w.ball, side = Math.sign(b.x) || 1;
+        if (b.y > 0 || b.vy > 0) {
+          b.vy -= G * DT; b.y = Math.max(0, b.y + b.vy * DT);
+          if (b.y === 0) { if (b.vy < -2) { b.vy *= -0.4; w.fx.push({ k: 'bounce', x: b.x, z: b.z }); } else b.vy = 0; }
+        } else if (w.modeT < 2) b.vx = Math.abs(b.x) > L - 1.6 ? -side * 1.5 * Math.min(1, w.modeT) : 0;
+        b.x += b.vx * DT;
       }
       if (w.drill) judge(w);
       else {

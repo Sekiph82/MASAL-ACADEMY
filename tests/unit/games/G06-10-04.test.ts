@@ -94,9 +94,9 @@ describe('G06-10-04 kurallar', () => {
     }
   });
 
-  it('seviyeler sırayla açılır; atlama eylemi yoktur', () => {
+  it('seviyeler sırayla açılır; atlama eylemi yoktur; maç süresi kazanılmadan hızlı maç yoktur', () => {
     const H = fresh();
-    expect(H.api.legalActions().map((a: any) => a.id)).toEqual(['level-1', 'hizli', 'bekle']);
+    expect(H.api.legalActions().map((a: any) => a.id)).toEqual(['level-1', 'bekle']);
   });
 
   /** Seviye 4'te şutu verilen süre tutup verilen yöne nişan alır. */
@@ -139,6 +139,8 @@ describe('G06-10-04 kurallar', () => {
     expect(H.S.screen).toBe('drill'); // yardımlı çözüm seviyeyi bitirmez
     expect(H.S.round).toBe(3);
     solve(); H.api.step('devam');
+    expect(H.S.screen).toBe('drill'); // yardımsız bir doğru daha gerekir: art arda iki
+    solve(); H.api.step('devam');
     expect(H.S.screen).toBe('done');
     expect(H.S.open[1]).toBe(true);
     expect(H.S.open[2]).toBe(false);
@@ -155,19 +157,30 @@ describe('G06-10-04 kurallar', () => {
     expect(finished).toBeLessThanOrEqual(1);
   });
 
-  it('menajer maçında üç an da doğru olmadan tur sayılmaz', () => {
+  it('son seviye tek bir bütün andır, yardımsız oynanır ve övgü yalnız sonunda gelir', () => {
     const H = fresh(); R.jumpTo(H.S, 19); events(H);
-    const solve = () => { for (let i = 0; i < 300 && !H.S.w.drill.result; i++) H.api.step(R.bot(H.S)); };
-    solve(); H.api.step('devam');
-    expect([H.S.round, H.S.part, H.S.stats.tasks]).toEqual([0, 1, 0]);
-    solve(); H.api.step('devam'); solve(); H.api.step('devam');
-    expect([H.S.round, H.S.part, H.S.stats.tasks]).toEqual([1, 0, 1]);
+    const steps = new Set<number>();
+    expect(R.help(H.S)).toBe(0);
+    for (let i = 0; i < 400 && !H.S.w.drill.result; i++) { steps.add(H.S.w.drill.step); H.api.step(R.bot(H.S)); }
+    expect([...steps]).toEqual([0, 1, 2, 3]);
+    expect(H.S.w.drill.result).toBe('ok');
+  });
+
+  it('bozuk ya da eski kayıt oyunu dondurmaz; ilerleme taşınır', () => {
+    expect(R.restored({})).toBe(null);
+    const a = fresh(4); a.api.step('level-1');
+    expect(R.restored(a.api.snapshot())).toEqual(a.api.snapshot());
+    for (const broken of [{ ...a.api.snapshot(), w: null }, { ...a.api.snapshot(), li: 77 }, { ...a.api.snapshot(), v: 1 }]) {
+      const s = R.restored(broken);
+      expect([s.screen, s.done.length, s.open[0], s.free]).toEqual(['menu', 20, true, 0]);
+      const b = fresh(1); b.api.restore(s); expect(b.api.step('level-1')).toBe(true);
+    }
   });
 
   it('kayıt: alıştırmanın ve maçın ortasında alınan kayıt birebir sürer', () => {
     for (const start of ['level-1', 'mac-orta']) {
       const a = fresh(9);
-      if (start === 'mac-orta') a.api.step('hizli');
+      if (start === 'mac-orta') { const snap = a.api.snapshot(); snap.free = 600; a.api.restore(snap); a.api.step('hizli'); }
       a.api.step(start);
       for (let i = 0; i < 5; i++) a.api.step(start === 'level-1' ? 'git-sag' : 'pas');
       const saved = JSON.parse(JSON.stringify(a.api.snapshot()));
@@ -188,44 +201,44 @@ function doAct(w: any, a: string) {
   GOREV.tick(w, {}); return run(w.drill.no === 6 && a === 'pas' ? 60 : 12, { [a]: true });
 }
 const NOS = Object.keys(GOREV.levels).map(Number);
-const PARTS = (no: number) => (no === 20 ? [0, 1, 2] : [0]);
 
 describe('G06-10-04 karar görevleri', () => {
   it('her seviyenin her durumu (çevrilmiş tekrarlar dahil) çözülebilir', () => {
     const bad: string[] = [];
-    for (const no of NOS) for (let round = 0; round < 8; round++) for (const part of PARTS(no)) {
-      const w = GOREV.build(no, round, part);
-      for (let i = 0; i < 400 && !w.drill.result; i++) doAct(w, GOREV.levels[w.drill.no].solve(w));
-      if (w.drill.result !== 'ok') bad.push(`L${no} tur ${round} parça ${part}: ${w.drill.code}`);
+    for (const no of NOS) for (let round = 0; round < 8; round++) {
+      const w = GOREV.build(no, round);
+      for (let i = 0; i < 400 && !w.drill.result; i++) doAct(w, GOREV.levels[no].solve(w));
+      if (w.drill.result !== 'ok') bad.push(`L${no} tur ${round}: ${w.drill.code ?? 'bitmedi adım ' + w.drill.step}`);
     }
     expect(bad).toEqual([]);
   });
 
-  it('rastgele basan bir seviyeyi nadiren geçer (yardımsız art arda doğru gerekir)', () => {
-    const chance: Record<number, number> = {};
+  it('rastgele basan bir karar seviyesini nadiren bitirir (gerçek kurallarla 1500 eylem)', () => {
+    const rate: string[] = [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (const no of NOS) {
-      let ok = 0, need = 2;
-      const N = 200;
-      for (let n = 0; n < N; n++) {
-        const w = GOREV.build(no, n % 4);
-        need = no === 20 ? 2 : w.drill.need;
-        const lv = GOREV.levels[w.drill.no];
-        const all = ['git-sol', 'git-sag', 'git-yukari', 'git-asagi', 'bekle', 'sec-0', 'sec-1', 'sec-2', 'sec-3', 'yer-0', 'yer-1', 'yer-2', 'yer-3', 'yer-4', 'yer-5', 'yer-6', 'yer-7', 'esya-0', 'esya-1', 'esya-2', 'esya-3', 'esya-4', 'esya-5', 'tur-tac', 'tur-korner', 'tur-kale', 'takim-biz', 'takim-rakip', 'hazir', 'hazir', 'hazir', ...Object.keys(lv.btn), ...Object.keys(lv.btn), ...Object.keys(lv.btn)];
-        for (let i = 0; i < 300 && !w.drill.result; i++) doAct(w, all[Math.floor(rnd() * all.length)]);
-        if (w.drill.result === 'ok') ok++;
+      let done = 0;
+      for (let n = 0; n < 12; n++) {
+        const H = fresh(n + 1); R.jumpTo(H.S, no - 1);
+        for (let i = 0; i < 1500 && H.S.screen === 'drill'; i++) {
+          const a = H.api.legalActions().filter((x: any) => x.id !== 'geri' && x.id !== 'bekle');
+          H.api.step(H.S.w.drill.result ? 'devam' : a[Math.floor(rnd() * a.length)].id);
+          H.S.events.length = 0;
+        }
+        if (H.S.done[no - 1]) done++;
       }
-      chance[no] = (ok / N) ** need;
+      if (done > 2) rate.push(`L${no}: ${done}/12`);
     }
-    for (const no of NOS) expect({ no, ok: chance[no] < 0.12 }).toEqual({ no, ok: true });
-  });
+    expect(rate).toEqual([]);
+  }, 600_000);
 
   it('aynı seviyede tek bir kural yetmez: doğru cevap durumdan duruma değişir', () => {
     const kinds = (no: number) => new Set([0, 1, 2, 3].map((r) => { const w = GOREV.build(no, r); for (let i = 0; i < 400 && !w.drill.result; i++) { const a = GOREV.levels[w.drill.no].solve(w); if (['pas', 'havadan', 'sut', 'hiz'].includes(a)) return a; doAct(w, a); } return ''; }));
     expect(kinds(5).size).toBeGreaterThan(1);
     expect(kinds(14).size).toBe(4);
     expect(new Set([0, 1, 2, 3].map((r) => GOREV.build(16, r).drill.V.type)).size).toBe(3);
+    expect(new Set([0, 1, 2, 3].map((r) => GOREV.build(15, r).drill.V.kind)).size).toBe(4);
   });
 
   it('ekrana yazılan her hata kodu, ipucu ve düğmenin Türkçe metni var', () => {
@@ -235,7 +248,7 @@ describe('G06-10-04 karar görevleri', () => {
     const keys = [...codes].map((c) => `why.${c}`).concat(src.match(/'ui\.[A-Za-z0-9.]+'/g)?.map((k) => k.slice(1, -1)) ?? []);
     for (const no of NOS) {
       for (const b of Object.values(GOREV.levels[no].btn)) keys.push(`ui.b.${b}`, `ui.b.${b}.full`);
-      if (no !== 20) keys.push(`lv.${no}.goal`, `lv.${no}.tip`);
+      if (no !== 20) { const kinds = no === 15 ? GOREV.levels[15].variants.map((v: any) => `.${v.kind}`) : ['']; for (const k of kinds) keys.push(`lv.${no}.goal${k}`, `lv.${no}.tip${k}`); }
       keys.push(`lv.${no}.ok`, `lv.${no}.name`);
     }
     expect(keys.filter((k) => !(k in tr))).toEqual([]);

@@ -19,6 +19,7 @@
     for (const m of V.mates || []) players.push(body(players.length, 0, m, players.length % 4));
     for (const f of V.foes || []) players.push(body(players.length, 1, f, (players.length + 2) % 4));
     if (V.keeper !== undefined) players.push(body(players.length, 1, [L - 0.3, V.keeper], 2, true));
+    if (V.keepers) for (const [t, x] of [[0, -L + 0.3], [1, L - 0.3]]) players.push(body(players.length, t, [x, 0], t ? 2 : 0, true));
     const me = players[0];
     return {
       size: 4, practice: false, t: 0, clock: null, score: [0, 0], mode: 'play', modeT: 0, players, ctl: 0, charge: -1, aim: { z: 0, y: 1 }, prev: {}, fx: [], stats: { passes: [0, 0], shots: [0, 0], steals: [0, 0] },
@@ -57,6 +58,11 @@
     l19a: (w) => { const d = w.drill; d.step = 1; d.pathT = 0; for (const p of w.players) p.pathStart = 0; const q = w.players[2]; if (q.path) q.path = { ...q.path, wait: 0.8 }; },
     l19b: (w) => { w.drill.step = 2; },
     l15: (w) => deliver(w, w.players[w.drill.data.to], 'pas'),
+    l16: (w) => { fx(w, 'whistle', w.ball); w.ball.y = 0; w.drill.step = 1; },
+    l16go(w, x, z) { const d = w.drill, p = w.players[d.data.taker]; p.act = 'pass'; p.t = 0.3; fly(w, { x, z }, d.V.type === 'tac' ? 1.4 : 2.2, 9, ['ok']); },
+    l20run: (w) => { w.drill.step = 2; },
+    l20end: (w) => { w.drill.step = 3; },
+    l20shot(w) { strike(w, true, 'E_GEC_SUT'); },
     lose(w, code, hasWho) {
       if (hasWho) { const q = [...foes(w)].sort((a, c) => dist(a, w.ball) - dist(c, w.ball))[0]; if (q && dist(q, w.ball) < 3) give(w, q); }
       finish(w, false, code);
@@ -151,12 +157,12 @@
   }
 
   // ------------------------------------------------------------------ çocuğun oyuncusunu yürütme
-  function move(w, p, input, speed = 5) {
+  function move(w, p, input, speed = 5, edge = null) { // edge: çizgi dışına da çıkılabilen görevler
     let sx = input.x || 0, sz = input.z || 0;
     const l = Math.hypot(sx, sz); if (l > 1) { sx /= l; sz /= l; }
     if (l > 0.15) { p.vx += (sx * speed - p.vx) * 0.25; p.vz += (sz * speed - p.vz) * 0.25; p.fx = sx; p.fz = sz; }
     else { p.vx *= 0.75; p.vz *= 0.75; }
-    p.x = clamp(p.x + p.vx * DT, -L, L - 2); p.z = clamp(p.z + p.vz * DT, -W, W);
+    p.x = clamp(p.x + p.vx * DT, edge ? -L - 0.8 : -L, edge ? L + 0.8 : L - 2); p.z = clamp(p.z + p.vz * DT, -W - (edge ? 1 : 0), W + (edge ? 1 : 0));
   }
   /** Botlar için: hedefe götüren yön eylemi. */
   const toward = (p, tx, tz) => {
@@ -515,33 +521,43 @@
     },
   };
 
-  // Kaybedilen atağı düzelt: tekrar oynar; hatalı pastan önce durdur, sonra doğrusunu oyna.
+  // Kaybedilen atağı düzelt: atak tekrar oynar (birkaç doğru pas, sonra hatalı pas). Hatalı pastan hemen
+  // önce Dur, sonra doğrusunu oyna. An, olup bitene bağlıdır: pası verecek olan topu almış, rakip yola giriyor.
+  // chain: [saniye, pası alan]; wrong: hatalı pasın gideceği arkadaş; at: hatalı pasın saniyesi.
   G[18] = {
     codes: ['BES.6.5.4'], btn: { hiz: 'stop', pas: 'pass', havadan: 'lob' },
     variants: [
-      { me: [0, 0], mates: [[7, -4], [8, 3]], foes: [[4, -2]], wrong: 1, at: 3 },
-      { me: [2, 3], mates: [[9, 4], [8, -3]], foes: [[5.5, 3.5]], wrong: 1, at: 2.4 },
-      { me: [-3, -2], mates: [[5, 1], [3, -7]], foes: [[1, -0.5]], wrong: 1, at: 3.4 },
-      { me: [4, 1], mates: [[12, -2], [10, 6]], foes: [[8, -0.5], [6, 0]], wrong: 2, at: 2.8 },
+      { me: [0, 0], mates: [[7, -4], [8, 3]], foes: [{ a: [3, 1], b: [4, -2.2], T: 0.7, wait: 1.3, once: true }], chain: [], wrong: 1, at: 2.6 },
+      { me: [-6, 2], mates: [[1, 3], [9, -3], [8, 6]], foes: [{ a: [7.5, 2.5], b: [5, 0.1], T: 0.7, wait: 3.5, once: true }], chain: [[1.4, 1]], wrong: 2, at: 4.8 },
+      { me: [-9, -3], mates: [[-3, 3], [4, -3], [11, 2], [9, -8]], foes: [{ a: [8.5, -3.5], b: [7.5, -0.6], T: 0.7, wait: 5.2, once: true }], chain: [[1.2, 1], [3.4, 2]], wrong: 3, at: 6.5 },
+      { me: [-4, 4], mates: [[3, -2], [11, 3], [10, -7]], foes: [{ a: [6, 3], b: [7, 0.5], T: 0.7, wait: 2.5, once: true }], chain: [[0.8, 1]], wrong: 2, at: 3.8 },
     ],
+    holder: (V) => (V.chain.length ? V.chain[V.chain.length - 1][1] : 0),
     press(w, k, input) {
       const d = w.drill;
       if (d.step === 0) {
         if (k !== 'hiz') return;
-        if (d.t < d.V.at - 1.6) { d.note = 'why.E_ERKEN_DURDUR'; return finish(w, false, 'E_ERKEN_DURDUR'); }
+        if (d.t < d.V.at - 0.9 || d.flight || w.ball.owner !== G[18].holder(d.V)) { d.note = 'why.E_ERKEN_DURDUR'; return finish(w, false, 'E_ERKEN_DURDUR'); }
         d.step = 1; d.note = 'ui.lv.18.now'; return;
       }
-      if (k === 'hiz') return;
+      if (k === 'hiz' || d.flight) return;
       const q = target(w, input); if (!q) return ask(w);
       playPass(w, q, k);
     },
     step(w) {
       const d = w.drill;
-      if (d.step === 0 && !d.result && !d.flight && d.t >= d.V.at) { lose(w, w.players[d.V.wrong], 'E_GEC_DURDUR'); }
+      if (d.step !== 0 || d.result || d.flight) return;
+      d.data.i ??= 0;
+      const next = d.V.chain[d.data.i];
+      if (next && d.t >= next[0]) { d.data.i += 1; return deliver(w, w.players[next[1]], 'pas', 'none'); }
+      // pası verecek oyuncu hatalı arkadaşa döner: görülebilen ipucu
+      if (!next && d.t >= d.V.at - 0.9) { const p = owner(w), q = w.players[d.V.wrong], l = dist(p, q) || 1; p.fx = (q.x - p.x) / l; p.fz = (q.z - p.z) / l; p.act = 'pass'; p.t = 0.2; }
+      if (d.t >= d.V.at) lose(w, w.players[d.V.wrong], 'E_GEC_DURDUR');
     },
     solve(w) {
       const d = w.drill;
-      if (d.step === 0) return d.t > d.V.at - 1.4 ? 'hiz' : 'bekle';
+      if (d.step === 0) return !d.flight && w.ball.owner === G[18].holder(d.V) && d.t > d.V.at - 0.75 ? 'hiz' : 'bekle';
+      if (d.flight) return 'bekle';
       const [q, k] = goodPasses(w)[0]; return sel(w, q) || k;
     },
   };
@@ -582,24 +598,44 @@
     const d = w.drill;
     if (d.data.then && !d.flight) { d.data.wait -= DT; if (d.data.wait <= 0) { const next = d.data.then; d.data.then = null; run(w, next); } }
   }
-  const HOMEHALF = [[-15, 0], [-10, -7], [-10, 7], [-4, -2], [-4, 6], [-15, -7], [5, -5], [5, 5]];
 
-  // Başlamadan yerleş: herkes kendi yarısında; geride bir kişi, iki kanatta birer kişi.
+  // Başlamadan yerleş: dört ayrı durum, dört ayrı doğru yer. Kurala uyan her diziliş kabul edilir.
+  // spots: dokunulabilen halkalar; move: çocuğun yerleştireceği üç oyuncu; plan: botun kullandığı bir çözüm.
+  const KICK_SPOTS = [[-15, 0], [-10, -7], [-10, 7], [-4, -2], [-4, 6], [-15, -7], [5, -5], [5, 5]];
+  const wings = (list) => list.some((p) => p.z <= -5) && list.some((p) => p.z >= 5);
+  const CHECK = {
+    ours: (list) => (list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !wings(list) ? 'E_KANAT_BOS' : null),
+    theirs: (list) => (list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : list.some((p) => Math.hypot(p.x, p.z) < 4.2) ? 'E_DAIRE' : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !wings(list) ? 'E_KANAT_BOS' : null),
+    attack: (list) => {
+      const front = list.filter((p) => p.x > 0);
+      return front.length === list.length ? 'E_ARKA_BOS' : front.length < 2 ? 'E_ILERIDE_AZ' : !wings(front) ? 'E_KANAT_BOS' : null;
+    },
+    defend: (list, w) => {
+      const b = w.ball;
+      return list.some((p) => p.x > b.x) ? 'E_TOPUN_ONUNDE' : !list.some((p) => Math.hypot(p.x - b.x, p.z - b.z) < 4.5) ? 'E_TOPA_YAKIN_YOK'
+        : !list.some((p) => p.x <= -13 && Math.abs(p.z) < 6) ? 'E_KALE_ONU_BOS' : null;
+    },
+  };
   G[15] = {
-    codes: ['BES.6.5.4'], board: true, btn: {},
+    codes: ['BES.6.5.4'], board: true, sides: true, btn: {},
     variants: [
-      { me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[5, -8], [6, 0], [5, 8]], ours: true },
-      { me: [-6, 2], mates: [[1.5, -2.5], [2, 2], [-9, 2]], foes: [[1, 0], [6, -6], [6, 6]], ours: false },
-      { me: [-1, 0], mates: [[-11.5, 2.5], [-11.5, -2.5], [9, 0]], foes: [[5, -2], [7, 5], [9, -6]], ours: true },
-      { me: [-7, -3], mates: [[-1, 1], [1.5, 2.5], [-18, 0]], foes: [[2, -1], [8, 7], [8, -7]], ours: false },
+      { kind: 'ours', me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[5, -8], [6, 0], [5, 8]], keepers: true, move: [1, 2, 3], spots: KICK_SPOTS, plan: [0, 1, 2] },
+      { kind: 'theirs', me: [-6, 2], mates: [[1.5, -2.5], [2, 2], [-9, 2]], foes: [[0.8, 0], [6, -6], [6, 6]], keepers: true, move: [0, 1, 2], spots: KICK_SPOTS, plan: [0, 1, 2] },
+      { kind: 'attack', me: [-7, -2], mates: [[-8, 3], [-2, 1], [6, 2]], foes: [[10, -3], [11, 4], [14, 0]], keepers: true, move: [0, 1, 2], holder: 3,
+        spots: [[-10, 0], [-4, -7], [-4, 0], [4, 7], [8, -7], [8, 8], [13, 0], [12, -4]], plan: [2, 4, 5] },
+      { kind: 'defend', me: [6, -2], mates: [[5, 4], [1, 0], [-10, -6]], foes: [[-7, 2], [-9, -5], [-2, 6]], keepers: true, move: [0, 1, 2], carrier: 4,
+        spots: [[-15, 0], [-9, 3], [-12, -6], [-3, -7], [2, 5], [-4, 6], [-16, 4], [1, -2]], plan: [1, 0, 2] },
     ],
     init(w) {
-      const d = w.drill;
-      d.spots = HOMEHALF.map((s, i) => ({ id: i, x: s[0], z: s[1] }));
-      if (w.players[0].x < -2 || !d.V.ours) Object.assign(w.ball, { owner: null, x: 0, z: 0 });
-      if (!d.V.ours) { const f = foes(w)[0]; f.x = 0.8; f.z = 0; Object.assign(w.ball, { owner: f.id, x: 0, z: 0 }); }
-      d.data.movable = d.V.ours ? [1, 2, 3] : [0, 1, 3];
-      if (!d.V.ours) d.data.movable = [0, 1, 2];
+      const d = w.drill, V = d.V;
+      d.spots = V.spots.map((s, i) => ({ id: i, x: s[0], z: s[1] }));
+      d.data.movable = V.move;
+      if (V.kind === 'ours') Object.assign(w.ball, { owner: null, x: 0, z: 0 });
+      else {
+        const holder = w.players[V.carrier ?? (V.holder ?? foes(w)[0].id)];
+        holder.fx = holder.team ? -1 : 1;
+        Object.assign(w.ball, { owner: holder.id, last: holder.id, x: holder.x + holder.fx * 0.7, z: holder.z });
+      }
     },
     spot(w, k) {
       const d = w.drill, s = d.spots[k];
@@ -610,94 +646,188 @@
     },
     ready(w) {
       const d = w.drill, list = d.data.movable.map((i) => w.players[i]);
-      const code = list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : !d.V.ours && list.some((p) => Math.hypot(p.x, p.z) < 4.2) ? 'E_DAIRE'
-        : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !list.some((p) => p.z <= -5) || !list.some((p) => p.z >= 5) ? 'E_KANAT_BOS' : null;
+      const code = CHECK[d.V.kind](list, w);
       if (code) return finish(w, false, code);
       d.data.done = true; fx(w, 'whistle', w.ball);
-      if (d.V.ours) { const me = w.players[0]; me.x = -0.7; me.z = 0; give(w, me); const q = list.find((p) => p.z >= 5); d.data.to = q.id; later(w, 0.4, ['l15']); }
+      if (d.V.kind === 'ours') { const me = w.players[0]; me.x = -0.7; me.z = 0; give(w, me); d.data.to = list.find((p) => p.z >= 5).id; later(w, 0.4, ['l15']); }
       else later(w, 1.2, ['ok']);
     },
     solve(w) {
-      const d = w.drill, plan = d.V.ours ? [0, 1, 2] : [0, 1, 2];
+      const d = w.drill;
       for (let i = 0; i < 3; i++) {
-        const p = w.players[d.data.movable[i]], s = d.spots[plan[i]];
-        if (Math.hypot(p.x - s.x, p.z - s.z) > 0.5) return d.sel === p.id ? `yer-${plan[i]}` : `sec-${p.id}`;
+        const p = w.players[d.data.movable[i]], s = d.spots[d.V.plan[i]];
+        if (Math.hypot(p.x - s.x, p.z - s.z) > 0.5) return d.sel === p.id ? `yer-${d.V.plan[i]}` : `sec-${p.id}`;
       }
       return d.data.done ? 'bekle' : 'hazir';
     },
   };
 
-  // Oyun durdu: hangi atış, kimin, nereden? (topun tamamı çizgiyi geçince oyun durur)
-  const RESTART_SPOTS = [[20, -11], [20, 11], [-20, -11], [-20, 11], [17, 0], [-17, 0]];
+  // Oyun durdu: top gözünün önünde dışarı çıkar. Çocuk topu alır, atışın kullanılacağı yere taşır, atışın
+  // düğmesine basar, sonra kullanacak takımdan bir oyuncuya dokunur.
+  const KICK_TYPE = { pas: 'tac', ara: 'korner', sut: 'kale' };
   G[16] = {
-    codes: ['BES.6.5.1'], board: true, close: true, btn: {},
+    codes: ['BES.6.5.1'], sides: true, close: true, btn: { pas: 'throwin', ara: 'cornerkick', sut: 'goalkick' },
     variants: [
-      { me: [2, 5], mates: [[6, 2]], foes: [[5, 9]], out: [6, 11], last: 1, type: 'tac', who: 0, spot: 'out' },
-      { me: [12, -3], mates: [[15, 2]], foes: [[17, -6]], out: [20, -6], last: 1, type: 'korner', who: 0, spot: 0 },
-      { me: [13, 4], mates: [[11, -2]], foes: [[17, 2]], out: [20, 6], last: 0, type: 'kale', who: 1, spot: 4 },
-      { me: [-14, 3], mates: [[-16, -1]], foes: [[-11, 1]], out: [-20, 7], last: 0, type: 'korner', who: 1, spot: 3 },
+      { me: [9, 4], mates: [[6, 1]], foes: [[9, 8]], out: [11, 11], last: 1, type: 'tac', who: 0, keepers: true },
+      { me: [13, -1], mates: [[11, -3]], foes: [[17, -5]], out: [20, -7], last: 2, type: 'korner', who: 0, keepers: true },
+      { me: [12, 2], mates: [[13, 4]], foes: [[17, 1]], out: [20, 7], last: 0, type: 'kale', who: 1, keepers: true },
+      { me: [-13, 1], mates: [[-16, -2]], foes: [[-11, 3]], out: [-20, 7], last: 0, type: 'korner', who: 1, keepers: true },
     ],
     init(w) {
-      const d = w.drill, out = d.V.out, z = d.V.out[1];
-      const flip = Math.sign(z) || 1, end = Math.sign(out[0]) || 1;
-      // yalnız topun çıktığı taraf: iki köşe, kale vuruşu noktası ve yan çizgideki nokta (taçta topun çıktığı yer)
-      const side = d.V.type === 'tac' ? out : [end * 8, flip * W];
-      d.spots = [[end * 20, -11], [end * 20, 11], [end * 17, 0], side].map((s, i) => ({ id: i, x: s[0], z: s[1] }));
-      d.data.answer = d.V.type === 'tac' ? 3 : d.V.type === 'kale' ? 2 : flip > 0 ? 1 : 0;
-      d.picks = { tur: null, takim: null, yer: null };
-      const from = w.players[d.V.last === 0 ? 0 : w.players.length - 1];
+      const d = w.drill, out = d.V.out;
+      const from = w.players[d.V.last];
       Object.assign(w.ball, { owner: null, x: from.x, z: from.z, last: from.id });
-      fly(w, { x: out[0] + (Math.abs(out[0]) >= L ? Math.sign(out[0]) * 0.8 : 0), z: out[1] + (Math.abs(z) >= W ? Math.sign(z) * 0.8 : 0) }, 0.4, 9, ['whistle']);
+      from.act = 'kick'; from.t = 0.3;
+      fly(w, { x: out[0] + (Math.abs(out[0]) >= L ? Math.sign(out[0]) * 0.8 : 0), z: out[1] + (Math.abs(out[1]) >= W ? Math.sign(out[1]) * 0.8 : 0) }, 0.6, 7, ['l16']);
     },
-    choose(w, key, value) { const d = w.drill; d.picks[key] = value; d.note = null; },
-    spot(w, k) { const d = w.drill; d.picks.yer = k; fx(w, 'ring', d.spots[k]); d.note = null; },
-    ready(w) {
-      const d = w.drill, P = d.picks;
-      if (!P.tur || P.takim === null || P.yer === null) { d.note = 'ui.pickAll'; return; }
-      const code = P.tur !== d.V.type ? 'E_ATIS_TURU' : P.takim !== d.V.who ? 'E_ATIS_TAKIM' : P.yer !== d.data.answer ? 'E_ATIS_YERI' : null;
-      if (code) return finish(w, false, code);
-      const s = d.spots[P.yer]; d.data.done = true;
-      const taker = team(w, d.V.who)[0] || team(w, 0)[0];
-      taker.x = s.x; taker.z = s.z; give(w, taker); w.ball.x = s.x; w.ball.z = s.z;
-      later(w, 0.8, ['ok']);
+    /** Atışın doğru yeri (yakınlık koşulu). */
+    place(V, p) {
+      const [ox, oz] = V.out, end = Math.sign(ox) || 1, side = Math.sign(oz) || 1;
+      if (V.type === 'tac') return Math.hypot(p.x - ox, p.z - side * W) < 2.2;
+      if (V.type === 'korner') return Math.hypot(p.x - end * L, p.z - side * W) < 2.2;
+      return p.x * end >= L - 5.5 && Math.abs(p.z) <= 5.5;
+    },
+    goal(V) {
+      const [ox, oz] = V.out, end = Math.sign(ox) || 1, side = Math.sign(oz) || 1;
+      return V.type === 'tac' ? { x: ox, z: side * W } : V.type === 'korner' ? { x: end * L, z: side * W } : { x: end * (L - 3), z: 0 };
+    },
+    press(w, k) {
+      const d = w.drill, p = w.players[0];
+      if (d.step !== 2) { if (d.step < 2) d.note = 'ui.lv.16.first'; return; }
+      if (KICK_TYPE[k] !== d.V.type) return finish(w, false, 'E_ATIS_TURU');
+      if (!G[16].place(d.V, p)) return finish(w, false, 'E_ATIS_YERI');
+      const at = G[16].goal(d.V), spot = d.V.type === 'kale' ? { x: p.x, z: p.z } : at;
+      d.step = 3; d.data.spot = spot; p.vx = 0; p.vz = 0;
+      Object.assign(w.ball, { x: spot.x, z: spot.z, y: 0 }); fx(w, 'ring', spot); d.note = 'ui.lv.16.who';
+      // atışı kimin kullanacağını seçtirmek için çocuk toptan biraz geri çekilir
+      p.x = clamp(spot.x - Math.sign(spot.x) * 2.2, -L, L); p.z = clamp(spot.z - Math.sign(spot.z || 1) * 2.2, -W, W);
+    },
+    tap(w, id) {
+      const d = w.drill, q = w.players[id];
+      if (d.step !== 3 || !q || q.keeper) return;
+      if (q.team !== d.V.who) return finish(w, false, 'E_ATIS_TAKIM');
+      const s = d.data.spot, inward = { x: s.x - Math.sign(s.x) * 6, z: s.z * 0.3 };
+      q.x = s.x; q.z = s.z; q.vx = 0; q.vz = 0; q.fx = Math.sign(inward.x - s.x) || 1;
+      d.step = 4; d.data.taker = q.id; w.ball.y = d.V.type === 'tac' ? 1.7 : 0; d.note = null;
+      later(w, 0.6, ['l16go', inward.x, inward.z]);
+    },
+    step(w, input) {
+      const d = w.drill, p = w.players[0], b = w.ball;
+      if (d.step === 1 || d.step === 2) {
+        move(w, p, input, 5, true); // yan ve arka çizginin biraz dışına da çıkılabilir
+        if (d.step === 1 && Math.hypot(p.x - b.x, p.z - b.z) < 1.3) { d.step = 2; fx(w, 'trap', p); }
+        if (d.step === 2) { b.x = p.x + p.fx * 0.35; b.z = p.z + 0.05; b.y = 1.05; }
+      }
     },
     solve(w) {
-      const d = w.drill, P = d.picks;
-      if (d.flight) return 'bekle';
-      if (P.tur !== d.V.type) return `tur-${d.V.type}`;
-      if (P.takim !== d.V.who) return d.V.who === 0 ? 'takim-biz' : 'takim-rakip';
-      if (P.yer !== d.data.answer) return `yer-${d.data.answer}`;
-      return d.data.done ? 'bekle' : 'hazir';
+      const d = w.drill, p = w.players[0], b = w.ball;
+      if (d.step === 1) return toward(p, b.x, b.z);
+      if (d.step === 2) {
+        if (G[16].place(d.V, p)) return Object.keys(KICK_TYPE).find((k) => KICK_TYPE[k] === d.V.type);
+        const g = G[16].goal(d.V); return toward(p, g.x, g.z);
+      }
+      if (d.step === 3) return `sec-${team(w, d.V.who)[0].id}`;
+      return 'bekle';
     },
   };
 
-  // Güvenli saha: tehlikeli olanlara dokun; güvenli olanlar yerinde kalsın.
+  // Güvenli saha: çizgilerin içinde ya da hemen yanında takılınacak, çarpılacak her şey tehlikelidir.
+  // Güvenli olanlar sahadan açıkça uzakta durur.
   const item = (kind, x, z, danger) => ({ kind, x, z, danger });
   G[17] = {
     codes: ['BES.6.5.1'], board: true, btn: {},
     variants: [
-      { me: [-6, 8], items: [item('bags', -3, -2, true), item('puddle', 4, 3, true), item('glass', 9, -5, true), item('cone', -9, -9, false), item('bench', 2, -12.5, false), item('goal', 13, 0, true)] },
-      { me: [6, 8], items: [item('bike', 1, -9.5, true), item('stone', -6, 2, true), item('rug', 8, 10.5, false), item('cone', 9, 9, false), item('bottle', 5, -1, true), item('bench', -5, -12.5, false)] },
-      { me: [0, 8], items: [item('rake', -8, -3, true), item('puddle', -2, 4, true), item('bags', 6, -12.5, false), item('goal', 11, -1, true), item('cone', -10, 9.5, false), item('glass', 3, -6, true)] },
-      { me: [-3, 8], items: [item('stone', 7, -2, true), item('bike', -7, -5, true), item('bench', 4, -12.5, false), item('rug', -7, -12.5, false), item('cone', 10, -9.5, false), item('bags', 0, 1, true)] },
+      { me: [-6, 8], items: [item('bags', -3, -2, true), item('puddle', 4, 3, true), item('glass', 9, -5, true), item('cone', -9, 9, true), item('bench', 2, -14.5, false), item('cone', -8, -14.5, false), item('goal', 13, 0, true)] },
+      { me: [6, 8], items: [item('bike', 1, -11.8, true), item('stone', -6, 2, true), item('rug', 8, 8.5, true), item('cone', 9, -14.5, false), item('bottle', 5, -1, true), item('bench', -5, -14.5, false)] },
+      { me: [0, 8], items: [item('rake', -8, -3, true), item('puddle', -2, 4, true), item('bags', 6, -14.5, false), item('goal', 11, -1, true), item('cone', -10, 11.8, true), item('glass', 3, -6, true)] },
+      { me: [-3, 8], items: [item('stone', 7, -2, true), item('bike', -7, -5, true), item('bench', 4, -11.8, true), item('rug', -7, -14.5, false), item('cone', 10, -14.5, false), item('bags', 0, 1, true)] },
     ],
     init(w) { const d = w.drill; d.items = d.V.items.map((o, i) => ({ ...o, id: i, fixed: false })); Object.assign(w.ball, { owner: null, x: -1, z: 9 }); },
-    pick(w, i) { const o = w.drill.items[i]; if (!o) return; o.fixed = !o.fixed; fx(w, 'ring', o); w.drill.note = o.fixed ? (o.kind === 'goal' ? 'ui.anchored' : 'ui.moved') : 'ui.back2'; },
+    pick(w, i) {
+      const o = w.drill.items[i]; if (!o) return;
+      o.fixed = !o.fixed; fx(w, 'ring', o);
+      w.drill.note = !o.fixed ? 'ui.back2' : o.kind === 'goal' ? 'ui.anchored' : o.kind === 'rug' ? 'ui.asked' : 'ui.moved';
+    },
     ready(w) {
       const d = w.drill;
-      const code = d.items.some((o) => o.danger && !o.fixed) ? 'E_TEHLIKE_KALDI' : d.items.some((o) => !o.danger && o.fixed) ? 'E_GEREKSIZ_TASIMA' : null;
-      if (code) return finish(w, false, code);
+      const left = d.items.find((o) => o.danger && !o.fixed), extra = d.items.find((o) => !o.danger && o.fixed);
+      if (left) {
+        d.data.why = { kind: left.kind, where: Math.abs(left.z) > W ? 'beside' : 'inside' };
+        return finish(w, false, 'E_TEHLIKE_KALDI');
+      }
+      if (extra) { d.data.why = { kind: extra.kind, where: 'safe' }; return finish(w, false, 'E_GEREKSIZ_TASIMA'); }
       d.data.done = true; fx(w, 'whistle', w.ball); later(w, 0.8, ['ok']);
     },
     solve(w) { const d = w.drill, o = d.items.find((x) => x.danger && !x.fixed); if (o) return `esya-${o.id}`; return d.data.done ? 'bekle' : 'hazir'; },
   };
 
-  // Menajer maçı: üç belirlenmiş an — yerleşim, duran top, hücum kararı. Üçü de doğru olmalı.
+  // Menajer maçı: tek, kesintisiz bir an, yardımsız. 0 topu temiz kazan → 1 boş arkadaşa ver →
+  // 2 boş yere koşup topu iste → 3 şut ya da pas kararı.
   G[20] = {
-    codes: ['BES.6.5.1', 'BES.6.5.2', 'BES.6.5.3', 'BES.6.5.4'], board: true, btn: {},
+    codes: ['BES.6.5.1', 'BES.6.5.2', 'BES.6.5.3', 'BES.6.5.4'], sides: true,
+    btn: { ara: 'slide', pas: 'pass', havadan: 'lob', hiz: 'ask', sut: 'shoot' },
+    stepBtn: [['ara'], ['pas', 'havadan'], ['hiz'], ['sut', 'pas', 'havadan']],
     variants: [
-      { parts: [[15, 1], [16, 0], [14, 2]] }, { parts: [[15, 0], [16, 1], [14, 3]] }, { parts: [[15, 3], [16, 2], [14, 0]] }, { parts: [[15, 2], [16, 3], [14, 1]] },
+      { me: [-6, 2], mates: [[0, -6], [1, 6]], foes: [{ a: [-9, 0], b: [-15, 0], T: 9, once: true }, [-4, -3.5], [6, 4]], keeper: 0.8, shoot: true },
+      { me: [-5, -3], mates: [[1, 6], [2, -5]], foes: [{ a: [-8, -1], b: [-14, -1], T: 9, once: true }, [-3, 3], [7, -4]], keeper: -0.8, shoot: false },
+      { me: [-3, 1], mates: [[3, -7], [-2, 7]], foes: [{ a: [-6, -1], b: [-12, 0], T: 9, once: true }, [-1, -4.5], [8, 3]], keeper: -1, shoot: false },
+      { me: [-7, -2], mates: [[-1, 6], [0, -6]], foes: [{ a: [-10, 0], b: [-16, 1], T: 9, once: true }, [-5, 3], [6, -5]], keeper: 1, shoot: true },
     ],
+    init(w) {
+      const f = foes(w)[0]; Object.assign(w.ball, { owner: f.id, last: f.id, x: f.x - 0.6, z: f.z }); f.fx = -1;
+    },
+    press(w, k, input) {
+      const d = w.drill, me = w.players[0];
+      if (d.step === 0) {
+        const f = foes(w)[0], code = G[7].check(w);
+        const dx = w.ball.x - me.x, dz = w.ball.z - me.z, l = Math.hypot(dx, dz) || 1;
+        me.act = 'slide'; me.t = 0.6; me.fx = dx / l; me.fz = dz / l; fx(w, 'slide', me);
+        f.path = null;
+        if (code === 'E_FAUL') { f.act = 'down'; f.t = 1.4; fx(w, 'foul', f); return finish(w, false, code); }
+        if (code) return finish(w, false, code);
+        me.x += me.fx * Math.min(l, 1.2); me.z += me.fz * Math.min(l, 1.2); fx(w, 'tackle', w.ball);
+        give(w, me); me.fx = 1; d.step = 1;
+        // kaybeden rakip geride kalır
+        f.x = clamp(me.x - 2.5, -L + 2, L); f.act = 'down'; f.t = 1.2;
+        return;
+      }
+      if (d.step === 1) {
+        const q = target(w, input); if (!q) return ask(w);
+        return playPass(w, q, k, 'l20run');
+      }
+      if (d.step === 2) return callFor(w, me, (p) => (p.x < 6 ? 'E_KALEDEN_UZAK' : null), 'l20end');
+      const open = goalOpen(w, me);
+      if (k === 'sut') return strike(w, open, 'E_SUT_YOLU_KAPALI');
+      const q = target(w, input); if (!q) return ask(w);
+      if (open) return lose(w, q, 'E_SUT_KACTI', k === 'havadan' ? 3.2 : 0);
+      const code = judgePass(w, q, k);
+      if (code) return lose(w, q, code, k === 'havadan' ? 3.2 : 0);
+      deliver(w, q, k, 'l20shot');
+    },
+    step(w, input) {
+      const d = w.drill, me = w.players[0], f = foes(w)[0];
+      if (d.result) return;
+      if (d.step === 0 && me.act !== 'slide') {
+        move(w, me, input);
+        const gap = dist(me, f); if (gap < 1 && gap > 0.01) { me.x = f.x + (me.x - f.x) / gap; me.z = f.z + (me.z - f.z) / gap; }
+        if (w.ball.owner === f.id && f.x < -13.5) finish(w, false, 'E_BASKI_YOK');
+      }
+      if (d.step === 2 && !d.flight) move(w, me, input);
+    },
+    solve(w) {
+      const d = w.drill, me = w.players[0];
+      if (d.step === 0) return G[7].solve(w);
+      if (d.flight) return 'bekle';
+      if (d.step === 1) { const [q, k] = goodPasses(w).find(([x]) => x.id !== 0) || goodPasses(w)[0]; return sel(w, q) || k; }
+      if (d.step === 2) {
+        const want = d.V.shoot ? (q) => q.x < 10.6 || q.x > 17 || Math.abs(q.z) > 4 || lane(w, q, { x: L, z: 0 }) <= 1.5
+          : (q) => q.x < 7 || (Math.hypot(q.x - L, q.z) < 10.5 && lane(w, q, { x: L, z: 0 }) > 1);
+        const s = spot(w, me, want);
+        return s && Math.hypot(me.x - s.x, me.z - s.z) > 0.9 ? toward(me, s.x, s.z) : 'hiz';
+      }
+      if (goalOpen(w, me)) return 'sut';
+      const [q, k] = goodPasses(w)[0]; return sel(w, q) || k;
+    },
   };
 
   for (const [no, lv] of Object.entries(G)) {
@@ -710,29 +840,23 @@
     /** Eylem adını dünyaya uygular (dokunma ve doğrulayıcı aynı yoldan). Tanımazsa false. */
     act(w, id) {
       const [k, v] = id.split('-');
-      if (k === 'sec') this.select(w, +v); else if (k === 'yer') this.spotAt(w, +v); else if (k === 'esya') this.item(w, +v); else if (k === 'tur') this.choose(w, 'tur', v); else if (k === 'takim') this.choose(w, 'takim', v === 'biz' ? 0 : 1); else if (id === 'hazir') this.ready(w); else return false;
+      if (k === 'sec') this.select(w, +v); else if (k === 'yer') this.spotAt(w, +v); else if (k === 'esya') this.item(w, +v); else if (id === 'hazir') this.ready(w); else return false;
       return true;
     },
     DT, levels: G, make, goodPasses, judgePass, lane, space, spot, mates, foes, team, dist, OPEN,
-    build(no, round, part = 0) {
-      if (no === 20) {
-        const [pn, pr] = G[20].variants[round % G[20].variants.length].parts[part];
-        const w = this.build(pn, pr + 4 * (Math.floor(round / 4) % 2));
-        Object.assign(w.drill, { match: true, part, outerRound: round, need: 2 });
-        return w;
-      }
+    build(no, round) {
       const lv = G[no], n = lv.variants.length;
       let V = lv.variants[round % n];
       // Aynı durum geri gelirse sahanın öbür yanına çevrilir: doğru cevabın yeri değişir.
       if (Math.floor(round / n) % 2) {
         const flip = (s) => (Array.isArray(s) ? [s[0], -s[1]] : { ...s, a: flip(s.a), b: flip(s.b) });
         V = { ...V, me: flip(V.me), mates: (V.mates || []).map(flip), foes: (V.foes || []).map(flip), keeper: V.keeper === undefined ? undefined : -V.keeper, side: V.side === undefined ? undefined : -V.side,
-          out: V.out && flip(V.out), items: V.items && V.items.map((o) => ({ ...o, z: -o.z })) };
+          out: V.out && flip(V.out), items: V.items && V.items.map((o) => ({ ...o, z: -o.z })), spots: V.spots && V.spots.map(flip) };
       }
       const w = make(no, round, V);
       lv.init?.(w);
       // Top havadayken beklenir (orta turunda vuruş anı hariç).
-      w.drill.need = [2, 5, 6, 7, 10, 14].includes(no) ? 3 : 2;
+      w.drill.need = no === 6 ? 4 : [2, 5, 7, 10, 14, 15, 16].includes(no) ? 3 : 2;
       return w;
     },
     /** Bir adım (1/60 sn). girdi: {x,z,pas,ara,havadan,sut,hiz}; dokunulan arkadaş select() ile gelir. */
@@ -763,12 +887,13 @@
       if (!d.result) {
         for (const k of Object.keys(lv.btn)) {
           if (!input[k] || w.prev[k] || d.result) continue;
-          if (d.flight && !(d.no === 9 && d.step === 1)) continue;
+          if (d.flight && !(d.no === 9 && d.step === 1) && !(d.no === 18 && d.step === 0)) continue;
+          if (lv.stepBtn && !lv.stepBtn[d.step]?.includes(k)) continue;
           d.note = null;
           lv.press(w, k, input);
         }
         lv.step?.(w, input);
-        if (lv.board) boardStep(w);
+        boardStep(w);
       }
       // top
       const b = w.ball, f = d.flight;
@@ -789,10 +914,10 @@
     /** Arkadaşa dokunma. */
     spotAt(w, k) { const lv = G[w.drill.no]; if (!w.drill.result && !w.drill.flight && !w.drill.data.done && w.drill.spots?.[k]) lv.spot(w, k); },
     item(w, i) { const lv = G[w.drill.no]; if (!w.drill.result && !w.drill.data.done) lv.pick?.(w, i); },
-    choose(w, key, value) { if (!w.drill.result && !w.drill.data.done) G[w.drill.no].choose?.(w, key, value); },
     ready(w) { if (!w.drill.result && !w.drill.flight && !w.drill.data.done) G[w.drill.no].ready?.(w); },
     select(w, id) {
       const p = w.players[id];
+      if (G[w.drill.no].tap) { if (!w.drill.result) G[w.drill.no].tap(w, id); return; }
       if (w.drill.data.movable) { if (!w.drill.result && w.drill.data.movable.includes(id)) { w.drill.sel = id; w.drill.note = null; } return; }
       if (!w.drill.result && p && p.team === 0 && !p.keeper && id !== w.ball.owner) { w.drill.sel = id; w.drill.note = null; }
     },

@@ -9,7 +9,7 @@
   const FREE = ['E_GOLGE', 'E_DIP_DIBE', 'E_YAKIN', 'E_UZAK'];
   const THROUGH = ['E_AYAGINA', 'E_PAS_TUR', 'E_ERKEN_ARA', 'E_UZAK_SUT', 'E_GEC_SUT'];
   const RESTART = ['E_ATIS_TURU', 'E_ATIS_TAKIM', 'E_ATIS_YERI'];
-  const KICKOFF = ['E_RAKIP_YARI', 'E_DAIRE', 'E_GERIDE_YOK', 'E_KANAT_BOS'];
+  const KICKOFF = ['E_RAKIP_YARI', 'E_DAIRE', 'E_GERIDE_YOK', 'E_KANAT_BOS', 'E_ARKA_BOS', 'E_ILERIDE_AZ', 'E_TOPUN_ONUNDE', 'E_TOPA_YAKIN_YOK', 'E_KALE_ONU_BOS'];
   const ATTACK_CHOICE = ['E_SUT_YOLU_KAPALI', 'E_SUT_KACTI', 'E_ADAMA_SURDU', ...PASS];
   const level_ = (no, phase, errors) => ({ id: `${G}-L${String(no).padStart(2, '0')}`, no, drill: no === 1 || no === 4 ? no : 'g', phase, rounds: 3, errors });
   // Seviyeler: 1 ve 4 top sürme/şut alıştırması (saha.js), ötekiler karar görevleri (gorev.js).
@@ -18,9 +18,9 @@
     level_(4, 'partial', ['E_SUT_ERKEN', 'E_SUT_GEC', 'E_SUT_KALECI', 'E_SUT_AUT']), level_(5, 'partial', PASS), level_(6, 'partial', ['E_GEREKSIZ_DEGIS', 'E_UZAKTAN_BASKI', 'E_BASKI_YOK']),
     level_(7, 'partial', ['E_KAY_UZAK', 'E_FAUL', 'E_BASKI_YOK']), level_(8, 'independent', ['E_UZUN_CEVIRME', 'E_SIKISIK_KANAT', ...PASS]), level_(9, 'independent', ['E_VURUS_ERKEN', 'E_VURUS_GEC', 'E_ACI_DAR', 'E_YERDEN_ORTA', 'E_PAS_ADAM']),
     level_(10, 'independent', ['E_PAS_KESILDI', 'E_PAS_ADAM']), level_(11, 'guided', FREE), level_(12, 'partial', ['E_DOLU_KANAT', 'E_KALABALIK', ...FREE]),
-    level_(13, 'partial', ['E_ERKEN_VER', 'E_GEC_VER', 'E_ARKASINA_GECMEDI', ...FREE]), level_(14, 'independent', ATTACK_CHOICE), level_(15, 'independent', KICKOFF),
-    level_(16, 'independent', RESTART), level_(17, 'partial', ['E_TEHLIKE_KALDI', 'E_GEREKSIZ_TASIMA']), level_(18, 'advanced', ['E_ERKEN_DURDUR', 'E_GEC_DURDUR', ...PASS]),
-    level_(19, 'transfer', [...THROUGH, ...PASS]), level_(20, 'transfer', [...KICKOFF, ...RESTART, ...ATTACK_CHOICE]),
+    level_(13, 'partial', ['E_ERKEN_VER', 'E_GEC_VER', 'E_ARKASINA_GECMEDI', ...FREE]), level_(14, 'independent', ATTACK_CHOICE), { ...level_(15, 'independent', KICKOFF), rounds: 4 },
+    { ...level_(16, 'independent', RESTART), rounds: 4 }, level_(17, 'partial', ['E_TEHLIKE_KALDI', 'E_GEREKSIZ_TASIMA']), level_(18, 'advanced', ['E_ERKEN_DURDUR', 'E_GEC_DURDUR', ...PASS]),
+    level_(19, 'transfer', [...THROUGH, ...PASS]), level_(20, 'transfer', ['E_KAY_UZAK', 'E_FAUL', 'E_BASKI_YOK', ...PASS, ...FREE, 'E_KALEDEN_UZAK', 'E_SUT_YOLU_KAPALI', 'E_SUT_KACTI']),
   ];
   const ERROR_TO_LEVEL = {};
   for (const l of LEVELS) for (const c of l.errors) ERROR_TO_LEVEL[c] ??= l.id;
@@ -29,19 +29,23 @@
 
   const emit = (S, type, payload) => { S.events.push({ type, payload }); if (S.events.length > 40) S.events.shift(); };
   const level = (S) => LEVELS[S.li];
-  /** Bu denemedeki yardım: ilk tur gösterilerek oynanır; yanlıştan sonra ipucu artar. */
-  const help = (S) => Math.min(2, (S.round === 0 ? 1 : 0) + S.fails);
+  /** Bu denemedeki yardım: ilk tur gösterilerek oynanır; yanlıştan sonra ipucu artar. Son seviye hep yardımsız. */
+  const help = (S) => (level(S).no === 20 ? 0 : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
+  /** Seviyenin bitmesi için yardımsız art arda gereken doğru sayısı: çok yanlış yapıldıkça artar (deneme yanılma yetmez). */
+  const need = (S) => (S.w?.drill?.need || S.base || 2) + Math.min(8, Math.floor((S.miss || 0) / 2));
 
+  const VERSION = 3; // kayıt sürümü: görevlerin yapısı değişince artar
   function init(seed) {
-    return { screen: 'menu', li: 0, round: 0, fails: 0, open: LEVELS.map((_, i) => i === 0), done: LEVELS.map(() => false), part: 0, streak: 0, stats: { tasks: 0, ok: 0, alone: 0 }, strength: 'orta', size: 4, free: null, w: null, matches: 0, seedNo: seed, events: [], last: null, finished: false };
+    return { v: VERSION, screen: 'menu', li: 0, round: 0, fails: 0, open: LEVELS.map((_, i) => i === 0), done: LEVELS.map(() => false), part: 0, streak: 0, stats: { tasks: 0, ok: 0, alone: 0 }, strength: 'orta', size: 4, free: 0, miss: 0, w: null, matches: 0, seedNo: seed, events: [], last: null, finished: false };
   }
   function setup(S) {
     const lv = level(S);
-    S.w = lv.drill === 'g' ? GV().build(lv.no, S.round, S.part) : SA().drill(S.seedNo, lv.drill, S.round);
+    S.w = lv.drill === 'g' ? GV().build(lv.no, S.round) : SA().drill(S.seedNo, lv.drill, S.round);
+    S.base = S.w.drill.need || 2;
     S.screen = 'drill'; S.last = null;
   }
   function startLevel(S, li) {
-    S.li = li; S.round = 0; S.fails = 0; S.part = 0; S.streak = 0; S.stats = { tasks: 0, ok: 0, alone: 0 };
+    S.li = li; S.round = 0; S.fails = 0; S.miss = 0; S.streak = 0; S.stats = { tasks: 0, ok: 0, alone: 0 };
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
     setup(S);
   }
@@ -58,32 +62,29 @@
     D.seen = true;
     const lv = level(S), hint = help(S), ok = D.result === 'ok';
     S.last = { ok, code: D.code, hint };
-    const taskId = `${lv.id}-T${S.round + 1}${lv.no === 20 ? `-${S.part + 1}` : ''}`;
+    const taskId = `${lv.id}-T${S.round + 1}`;
     const stepId = lv.drill === 1 ? 'sur-hizlan' : lv.drill === 4 ? 'sut' : `an-${D.no}`;
     const response = lv.drill === 1 ? D.stage : lv.drill === 4 ? `${D.timing || 'yok'}:${D.aimZ === undefined ? '' : D.aimZ < -0.8 ? 'uzak' : D.aimZ > 0.8 ? 'yakin' : 'orta'}` : ok ? 'dogru-karar' : D.code;
     emit(S, 'attempt', { levelId: lv.id, taskId, stepId, correct: ok, errorCode: ok ? null : D.code, hintLevel: hint, response });
-    if (!ok) { S.fails += 1; S.streak = 0; return; }
-    if (lv.no === 20 && S.part < 2) return; // menajer maçında üç an birlikte sayılır
+    if (!ok) { S.fails += 1; S.miss = (S.miss || 0) + 1; S.streak = 0; return; }
     S.stats.ok += 1; S.stats.tasks += 1;
     // Seri: yardımsız ve ilk seferde doğru verilen kararlar.
-    if (hint === 0) { S.stats.alone += 1; S.streak += 1; } else S.streak = 0;
+    if (hint === 0 && S.fails === 0) { S.stats.alone += 1; S.streak += 1; } else S.streak = 0;
     if (S.round === 0) emit(S, 'tutorial_completed', { levelId: lv.id });
   }
 
   function next(S) {
     if (!S.last?.ok) return setup(S); // aynı tur, daha çok yardımla
     const lv = level(S);
-    if (lv.no === 20 && S.part < 2) { S.part += 1; S.fails = 0; return setup(S); }
     // Planlanan turlar bitti ve son kararlar yardımsız doğru: seviye tamam. Yoksa yeni bir durumla bir tur daha.
-    const need = S.w.drill.need || 1;
-    if (S.round + 1 >= lv.rounds && S.streak >= need) {
+    if (S.round + 1 >= lv.rounds && S.streak >= need(S)) {
       S.free = FREE_SECONDS;
       S.done[S.li] = true; if (S.li + 1 < LEVELS.length) S.open[S.li + 1] = true;
       emit(S, 'level_completed', { levelId: lv.id, phase: lv.phase, tasksTotal: S.stats.tasks, tasksCorrect: S.stats.ok, tasksIndependentCorrect: S.stats.alone });
       S.screen = 'done'; S.w = null;
       return;
     }
-    S.round += 1; S.fails = 0; S.part = 0;
+    S.round += 1; S.fails = 0;
     setup(S);
   }
 
@@ -91,8 +92,9 @@
   function tik(S, input) {
     if (!S.w || (S.screen !== 'drill' && S.screen !== 'match')) return;
     if (isTask(S)) GV().tick(S.w, input); else SA().tick(S.w, input);
-    // Seviye sonrası mola süresi yalnız maç oynanırken azalır; bitince süren maç da sona erer.
-    if (S.screen === 'match' && S.free !== null && S.free > 0) { S.free = Math.max(0, S.free - SA().DT); if (S.free === 0 && !S.w.practice) S.w.mode = 'son'; }
+    // Seviye sonrası mola süresi maç ve serbest çalışma oynanırken azalır. Süre bitince süren maç sonuna kadar
+    // oynanır; sonu olmayan serbest çalışma ise o anda biter.
+    if (S.screen === 'match' && S.w.mode !== 'son' && S.free > 0) { S.free = Math.max(0, S.free - SA().DT); if (S.free === 0 && S.w.practice) S.w.mode = 'son'; }
     settle(S);
   }
   function run(S, n, input, first) {
@@ -113,25 +115,26 @@
       for (const i of D.data.movable || []) a.push(`sec-${i}`);
       for (const s of D.spots || []) a.push(`yer-${s.id}`);
       for (const o of D.items || []) a.push(`esya-${o.id}`);
-      if (D.picks) a.push('tur-tac', 'tur-korner', 'tur-kale', 'takim-biz', 'takim-rakip');
       a.push('hazir');
       return a;
     }
-    const mates = w.players.filter((p) => p.team === 0 && !p.keeper && p.id !== w.ball.owner && !lv.offBall && !lv.defend).map((p) => `sec-${p.id}`);
+    const mates = w.players.filter((p) => !p.keeper && (lv.tap ? D.step === 3 : p.team === 0 && p.id !== w.ball.owner && !lv.offBall && !lv.defend)).map((p) => `sec-${p.id}`);
     return [...DIRS, ...Object.keys(lv.btn), ...mates];
   }
   function ids(S) {
     if (S.screen === 'menu') {
       const a = LEVELS.map((_, i) => (S.open[i] ? `level-${i + 1}` : null)).filter(Boolean);
-      a.push('hizli');
+      if (S.free > 0) a.push('hizli');
       if (S.done.every(Boolean)) a.push('bitir');
       a.push('bekle');
       return a;
     }
     if (S.screen === 'zorluk') return ['mac-kolay', 'mac-orta', 'mac-zor', 'boy-2', 'boy-3', 'boy-4', 'serbest', 'geri', 'bekle'];
     if (S.screen === 'done') return S.li + 1 < LEVELS.length ? ['hizli', 'sonraki', 'geri', 'bekle'] : ['hizli', 'geri', 'bekle'];
+    // maçtayken ya da maç sonunda kazanılan sıradaki seviyeye her an geçilebilir
+    const onward = S.screen === 'match' && S.li + 1 < LEVELS.length && S.done[S.li] ? ['sonraki'] : [];
     if (S.screen === 'drill') return S.w.drill.result ? ['devam', 'geri', 'bekle'] : [...playIds(S), 'geri'];
-    if (S.screen === 'match') return S.w.mode === 'son' ? (S.free === 0 ? ['geri', 'bekle'] : ['tekrar', 'geri', 'bekle']) : [...playIds(S), 'geri'];
+    if (S.screen === 'match') return S.w.mode === 'son' ? [...(S.free > 0 ? ['tekrar'] : []), ...onward, 'geri', 'bekle'] : [...playIds(S), ...onward, 'geri'];
     return [];
   }
   const actions = (S) => ids(S).map((id) => (id === 'bekle' ? { id, idle: true } : { id }));
@@ -142,7 +145,7 @@
     if (id === 'bekle' && !((S.screen === 'drill' && !S.w.drill.result) || (S.screen === 'match' && S.w.mode !== 'son'))) return;
     if (id.startsWith('level-')) { const li = Number(id.slice(6)) - 1; if (S.open[li]) startLevel(S, li); return; }
     if (id === 'sonraki') return startLevel(S, S.li + 1);
-    if (id === 'hizli') { if (S.free === 0) S.free = null; S.screen = 'zorluk'; S.w = null; return; }
+    if (id === 'hizli') { if (S.free > 0) { S.screen = 'zorluk'; S.w = null; } return; }
     if (id.startsWith('boy-')) { S.size = Number(id.slice(4)); return; }
     if (id === 'serbest') { S.matches += 1; S.w = SA().match(S.seedNo + S.matches, 'kolay', S.size, { practice: true }); S.screen = 'match'; return; }
     if (id.startsWith('mac-')) return startMatch(S, id.slice(4));
@@ -204,13 +207,26 @@
     return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'git-sag' : 'git-sol') : (dz > 0 ? 'git-asagi' : 'git-yukari');
   }
 
+  /** Dışarıdan gelen kayıt: sağlamsa kendisi; eski ya da yarım ise yalnız ilerleme taşınır; çöp ise null. */
+  function restored(s) {
+    if (!s || typeof s !== 'object' || !Array.isArray(s.done) || !Array.isArray(s.open)) return null;
+    const playing = s.screen === 'drill' || s.screen === 'match', w = s.w;
+    const whole = s.v === VERSION && ['menu', 'zorluk', 'done', 'drill', 'match'].includes(s.screen) && Number.isInteger(s.li) && !!LEVELS[s.li] && Array.isArray(s.events) && !!s.stats
+      && (!playing || (!!w && Array.isArray(w.players) && !!w.players.length && !!w.ball && Array.isArray(w.fx) && (s.screen !== 'drill' || !!w.drill)));
+    if (whole) return s;
+    const out = init(Number.isInteger(s.seedNo) ? s.seedNo : 1);
+    LEVELS.forEach((_, i) => { out.done[i] = s.done[i] === true; out.open[i] = i === 0 || s.open[i] === true; });
+    out.free = Number.isFinite(s.free) ? Math.max(0, Math.min(FREE_SECONDS, s.free)) : out.done.some(Boolean) ? FREE_SECONDS : 0;
+    return out;
+  }
+
   const RULES = {
     id: G, LEVELS, ERROR_TO_LEVEL,
     init, actions, apply, tik,
     status: (S) => (S.finished ? 'won' : 'playing'),
     progress: (S) => (S.done.filter(Boolean).length + (S.screen === 'drill' ? Math.min(0.9, S.round / level(S).rounds) : 0)) / LEVELS.length,
     phase: (S) => (S.screen === 'match' ? 'match' : level(S).id),
-    level, help,
+    level, help, need, restored,
     step: (S) => ({ kind: S.screen === 'drill' ? 'move' : 'menu' }),
     jumpTo: (S, li) => { if (!Array.isArray(S.done)) S.done = LEVELS.map(() => false); startLevel(S, li); return true; }, // ön kontrol done alanını sıfırlar
     goodActions: (S) => new Set([bot(S)]),

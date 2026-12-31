@@ -152,3 +152,15 @@ body.cele #buttons > *, body.cele #stick { pointer-events: none; }
 .steps li::before { content: "\25CB  "; color: #c8401c; }
 .steps li.done { color: #1f7a5a; }
 .steps li.done::before { content: "\2713  "; color: #1f7a5a; }
+
+/* seviye içinde yapılan / kalan */
+#card .pips { margin: 0 0 4px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #17233f; }
+#card .pips i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #17233f; box-sizing: border-box; }
+#card .pips i.on { background: #17948f; }
+#hud .chip.onward { min-height: 48px; padding: 0 16px; font-weight: 800; background: #ffd326; }
+#screen button.item.lock { opacity: .7; font-size: 15px; }
+@media (max-height: 600px) {
+  #card.side { gap: 5px; padding-top: 8px; padding-bottom: 8px; }
+  #card.side #goal { font-size: 16px; }
+  #card.side #feedback { font-size: 14px; }
+}
