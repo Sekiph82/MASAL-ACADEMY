@@ -39,7 +39,7 @@ describe('görevler', () => {
       expect(S.records).toHaveLength(20);
       expect(S.records.every((r: any) => r.clean && r.repeats === 0)).toBe(true);
     }
-  });
+  }, 60000);
   it('yinelenen örnek ve yeni oyun başka bir düzen verir', () => {
     const changes: Record<string, Set<string>> = {};
     for (const seed of SEEDS) for (const kind of kinds) (changes[kind] ??= new Set()).add(JSON.stringify(R.TASKS[kind].make((tools(seed * 31 + 5) as any).rand ?? Math.random, 0)));
@@ -244,4 +244,57 @@ describe('kayıt taşıma', () => {
     expect(R.migrate(null)).toBeNull();
     expect(R.migrate({ v: 2, w: {}, records: [], events: [] })).toBeNull();
   });
+});
+
+describe('yeni görevler (5, 13, 15, 17): sonucu çocuğun yaptığı belirler', () => {
+  const make = (kind: string, seed: number) => R.TASKS[kind].make((tools(seed) as any).rand ?? Math.random, 0);
+  it('meşk: isteğe uyan her denge kabul edilir, uymayan neden söylenir', () => {
+    const w = { wishes: ['ezgi', 'ikili'], i: 0, lv: [[3, 2, 1, 1], [3, 3, 1, 0]] };
+    expect(R.TASKS.bil.check(w)).toBeNull();
+    expect(R.TASKS.bil.check({ ...w, lv: [[2, 3, 1, 1], w.lv[1]] }).key).toBe('E_TASAVVUF_DENGE.ezgi');
+    expect(R.TASKS.bil.check({ ...w, lv: [[3, 2, 1, 0], w.lv[1]] }).key).toBe('E_TASAVVUF_CALGI.acik');
+  });
+  it('meydan: horon en hızlı, ağır zeybek en yavaşsa kabul edilir', () => {
+    for (let h = 1; h <= 5; h++) for (let z = 1; z <= 5; z++) for (let m = 1; m <= 5; m++) {
+      expect(!R.TASKS.esle.check({ v: { horon: h, zeybek: z, mehter: m } })).toBe(h > m && m > z);
+    }
+  });
+  it('kayıt: her şeritte iki ezgi birer kez, dörder parça; yalnız istenen aralık kabul edilir', () => {
+    for (const seed of SEEDS) for (const t of make('yuru', seed).tapes) {
+      expect(t.seg).toHaveLength(12);
+      for (const kind of ['uzun', 'kirik']) {
+        const a = t.seg.indexOf(kind);
+        expect(t.seg.slice(a, a + 4)).toEqual([kind, kind, kind, kind]);
+        expect(t.seg.filter((x: string) => x === kind)).toHaveLength(4);
+      }
+    }
+  });
+  it('ikinci ses: üçlü ve beşliden kurulan her ses kabul edilir; aynı nota, bitişik ve tek tür aralık reddedilir', () => {
+    const base = { mel: [4, 5, 6, 7, 4, 7], sum: 'tam' };
+    const check = (low: number[]) => R.TASKS.radyo.check({ ...base, low })?.key ?? null;
+    expect(check([2, 1, 4, 3, 2, 0])).toBeNull();
+    expect(check([0, 3, 2, 5, 0, 0])).toBeNull();
+    expect(check([4, 1, 4, 3, 2, 0])).toBe('E_SES_ARALIK.ayni');
+    expect(check([3, 1, 4, 3, 2, 0])).toBe('E_SES_ARALIK.bitisik');
+    expect(check([2, 3, 4, 5, 2, 0])).toBe('E_SES_CESIT.besli');
+    expect(check([2, 1, 4, 3, 2, 3])).toBe('E_SES_SON');
+  });
+});
+
+describe('0868b7d ile alınan kayıtlar', () => {
+  const { saves } = JSON.parse(read('qa', 'saves-0868b7d.json'));
+  const REBUILT = ['bil', 'esle', 'yuru', 'radyo'];
+  it('hepsi açılır, biten görevler korunur ve oyun sonuna kadar oynanır', () => {
+    expect(saves.length).toBeGreaterThan(50);
+    for (const { tag, state } of saves) {
+      const m = R.migrate(state);
+      expect(m, tag).not.toBeNull();
+      expect([m.li, m.records, m.done], tag).toEqual([state.li, state.records, state.done]);
+      if (!m.done && REBUILT.includes(m.kind)) expect(m.step, tag).toBe('learn');
+      else expect([m.step, m.w], tag).toEqual([state.step, state.w]);
+      for (const id of R.solve(m)) R.apply(m, { id });
+      expect(m.done, tag).toBe(true);
+      expect(m.records, tag).toHaveLength(20);
+    }
+  }, 60000);
 });

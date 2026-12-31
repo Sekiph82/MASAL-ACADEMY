@@ -104,18 +104,22 @@
     };
     V.yabanci.learn = { rows: [{ label: 'demo.sanat1', ids: ['ud', 'kanun', 'keman', 'tambur'], side: 'sanat' }, { label: 'demo.sanat2', ids: ['klarnet', 'ney', 'darbuka', 'def'], side: 'sanat' }] };
 
+    // 5: her çalgının sesini çocuk ayarlar; sesi açtıkça figür büyür, ezgi o dengeyle duyulur.
     V.bil = ({ s, w, judged }) => {
-      const picked = w.picks.map((x) => x[0]);
-      const stage = floor(w.players.map((id) => {
-        const done = picked.includes(id);
-        return player(id, { a: judged || done || w.i > 3 ? null : 'p-' + id, side: 'tasavvuf', cls: `${done ? 'in' : 'wait'} ${w.sel === id ? 'sel' : ''} ${s.why?.vars?.id === id ? 'culprit' : ''}` });
+      const mix = (i, len) => ({ cast: (k) => R.MESK.flatMap((id, j) => (w.lv[i][j] ? M.band([id], 'tasavvuf')(k).map((e) => ({ ...e, g: [0, 0.3, 0.7, 1.4][w.lv[i][j]] })) : [])), steps: len * M.LOOP });
+      const meter = (v) => h('span', { class: 'meter', 'aria-hidden': 'true' }, [1, 2, 3].map((n) => h('i', { class: n <= v ? 'f' : '' })));
+      const desk = (i, live) => floor(R.MESK.map((id, j) => {
+        const v = w.lv[i][j];
+        return h(live ? 'button' : 'figure', { class: `voice lv${v} ${s.why?.vars?.id === id && s.why.vars.n === i + 1 ? 'culprit' : ''}`, 'data-inst': v ? id : 'sus', ...(live ? { type: 'button', 'data-ga-action': 'p-' + id } : {}) },
+          fig(id), h('b', {}, name(id)), meter(v), h('small', {}, t('level.' + v)));
       }), 'court');
-      const k = Math.min(w.i, 3);
-      const clue = h('p', { class: 'clue' }, w.i < 4 ? `${w.i + 1}/4 · ${t(`clue.${w.clues[k]}.${w.set}`)}` : t('bil.done'));
-      const hows = !judged && w.sel ? h('div', { class: 'cards' }, R.HOWS.map((x) => act('h-' + x, 'card-b', h('b', {}, t('how.' + x))))) : null;
-      return { scene: 'avlu', stage: [clue, stage], dock: [hows || (w.i < 4 && !judged ? cap(t('bil.pick')) : null)], song: picked.length ? together(picked, 'tasavvuf', judged && !s.why ? 4 : 1) : null };
+      if (judged) {
+        return { scene: 'avlu', stage: h('div', { class: 'reveal' }, w.wishes.map((q, i) => panel(`answer ${s.why ? (s.why.vars.n === i + 1 ? 'wrong' : '') : 'right'}`, cap(t('wish.' + q)), desk(i, false)))), dock: [], song: mix(s.why ? s.why.vars.n - 1 : 0, 2) };
+      }
+      const i = w.i;
+      return { scene: 'avlu', stage: [h('p', { class: 'clue' }, `${i + 1}/2 · ${t('wish.' + w.wishes[i])}`), desk(i, true)], dock: [act('kart-' + (1 - i), 'soft big', t('uzun.other', { n: 2 - i }))], song: w.lv[i].some(Boolean) ? mix(i, 2) : null };
     };
-    V.bil.learn = { rows: ['ney', 'kudum', 'rebap', 'bendir'].map((id) => ({ label: 'how.of.' + id, ids: [id], side: 'tasavvuf' })) };
+    V.bil.learn = { rows: ['ney', 'rebap', 'kudum', 'bendir'].map((id) => ({ label: 'how.of.' + id, ids: [id], side: 'tasavvuf' })) };
 
     V.kapi = ({ w, judged }) => {
       if (judged) {
@@ -216,28 +220,25 @@
     };
     V.ilahi.learn = { cards: ['demo.ilahi', 'demo.kaside', 'demo.sema'] };
 
-    // Her köşede bekleyenler; bir ezgi verilince o biçimi çalanlar da gelir.
-    const WAIT = { halay: ['dans1', 'dans2'], coban: ['kaval'], salon: ['tambur'], avlu: ['bendir'], kale: ['zil'], solo: ['rebap'] };
-    const TUNE = { kirikhava: ['davul', 'zurna'], uzunhava: ['soyleyici'], pesrev: ['kanun', 'ud', 'keman'], ilahi: ['soyleyici', 'ney'], mehtermarsi: ['kos', 'zurna'], taksim: ['ney'] };
-    const TSIDE = { kirikhava: 'halk', uzunhava: 'halk', pesrev: 'sanat', ilahi: 'tasavvuf', mehtermarsi: 'mehter', taksim: 'sanat' };
+    // 13: üç topluluk; çocuk her birinin hızını yönetir. Seçili topluluk o hızda çalar, adımlar ve ışıklar aynı hızda yürür.
+    const CREW = { horon: { who: ['dans1', 'dans2'], ids: ['kemence', 'davul'], side: 'halk' }, zeybek: { who: ['dans1'], ids: ['zurna', 'davul'], side: 'halk' }, mehter: { who: ['zurna', 'kos'], ids: ['zurna', 'kos'], side: 'mehter' } };
+    const GAP = [0, 0.42, 0.33, 0.26, 0.2, 0.15];
     V.esle = ({ s, w, judged }) => {
-      const places = h('div', { class: 'reqs' }, w.places.map((p) => {
-        const f = w.at[p], side = TSIDE[f], ok = judged && R.PLACES[p] === f;
-        const people = h('span', { class: 'choir' },
-          WAIT[p].map((id) => h('span', { class: `who ${ok || (f && p === 'halay' && f === 'kirikhava') ? 'dancing' : ''}`, 'data-inst': id }, fig(id))),
-          (TUNE[f] || []).map((id) => h('span', { class: 'who', 'data-inst': id }, fig(id, side === 'mehter' || id === 'soyleyici' ? side : null))));
-        const kids = [h('span', { class: 'cap' }, t('place.' + p)), people, h('b', { class: 'tune' }, f ? t('form.' + f) : '♪ ?')];
-        const cls = `panel req ${judged ? (ok ? 'right' : 'wrong') : ''}`;
-        return !judged && w.sel ? act('y-' + p, `${cls} cur`, ...kids) : h('div', { class: cls }, ...kids);
+      const heard = w.sel || w.groups[0];
+      const stage = h('div', { class: 'reqs' }, w.groups.map((g) => {
+        const v = w.v[g], c = CREW[g];
+        const people = h('span', { class: 'choir' }, c.who.map((id, k) => h('span', { class: `who march speed${v}`, 'data-inst': c.ids[k] || c.ids[0] }, fig(id, g === 'mehter' ? 'mehter' : null))));
+        const keys = judged ? null : h('span', { class: 'tempo' }, v > 1 ? act('yavas-' + g, 'soft', t('tempo.slower')) : h('span', { class: 'soft off' }, t('tempo.slower')), v < R.SPEEDS ? act('hizli-' + g, 'soft', t('tempo.faster')) : h('span', { class: 'soft off' }, t('tempo.faster')), act('dinle-' + g, `soft ${heard === g ? 'picked' : ''}`, t('tempo.listen')));
+        const dots = h('span', { class: 'gauge', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((n) => h('i', { class: n <= v ? 'f' : '' })));
+        return panel(`req group ${judged ? (s.why ? 'wrong' : 'right') : heard === g ? 'cur' : ''}`, cap(t('group.' + g)), people, dots, h('b', { class: 'tune' }, t('tempo.' + v)), keys);
       }));
-      const tunes = judged ? null : h('div', { class: 'cards' }, w.tunes.map((f) => act('t-' + f, `card-b ${w.sel === f ? 'sel' : ''} ${Object.values(w.at).includes(f) ? 'used' : ''}`, h('b', {}, t('form.' + f)))));
-      const last = Object.values(w.at).pop();
-      const songs = w.places.map((p) => w.at[p]).filter(Boolean);
-      const song = judged && !s.why ? { cast: (i) => { const f = songs[Math.floor(i / 16) % songs.length]; return M.band(TUNE[f], f === 'uzunhava' ? 'pop' : TSIDE[f])(i); }, steps: 16 * songs.length }
-        : last ? together(TUNE[last], last === 'uzunhava' ? 'pop' : TSIDE[last], 1) : null;
-      return { scene: 'koy', stage: places, dock: [tunes], song };
+      const part = (g) => (k) => M.band(CREW[g].ids, CREW[g].side)(k);
+      const song = judged
+        ? (s.why ? { cast: part(heard), steps: 2 * M.LOOP, gap: GAP[w.v[heard]] } : { cast: (k) => part(w.groups[Math.floor(k / M.LOOP) % 3])(k), steps: 3 * M.LOOP, gap: 0.22 })
+        : { cast: part(heard), steps: 2 * M.LOOP, gap: GAP[w.v[heard]] };
+      return { scene: 'koy', stage, dock: [], song: w.sel || judged ? song : null };
     };
-    V.esle.learn = { cards: ['demo.esle1', 'demo.esle2'] };
+    V.esle.learn = { cards: ['demo.tempo1', 'demo.tempo2', 'demo.tempo3'] };
 
     V.kanit = ({ w, judged }) => {
       const voice = (ids, bars) => ({ cast: (i) => ids.flatMap((id) => M.band([id], R.homes(id)[0])(i)), steps: bars * M.LOOP });
@@ -255,24 +256,42 @@
     };
     V.kanit.learn = { cards: ['demo.kanit1', 'demo.kanit2'] };
 
-    const AT = { mektep: 'keman', derleme: 'baglama', ozsoy: 'soyleyici', konservatuvar: 'klarnet' };
-    V.yuru = ({ s, w, judged }) => {
-      // Bayrak: o yılda hangi adımlar atılmış? Yalnız "Dur" dedikten sonra görünür ve çalar.
-      const since = (y) => Object.keys(R.YEAR).filter((e) => R.YEAR[e] <= y);
-      const flags = h('div', { class: 'reqs' }, w.stops.map((y, i) => panel(`req ${judged ? (s.why ? '' : 'right') : ''}`, cap(`${i + 1}. ${y}`),
-        h('span', { class: 'choir' }, since(y).map((e) => h('span', { class: 'who', 'data-inst': AT[e] }, fig(AT[e], e === 'ozsoy' ? 'sanat' : null)))),
-        h('small', {}, since(y).map((e) => t('event.' + e)).join(' · ') || t('yuru.none')))));
-      const ruler = h('ol', { class: 'ruler' }, Array.from({ length: R.LAST - R.FIRST + 1 }, (_, i) => R.FIRST + i).map((y) => h('li', { class: y === w.year ? 'here' : y < w.year ? 'past' : '' }, y === w.year ? fig('dans1') : null, h('b', {}, String(y)))));
-      let ask = null;
-      if (w.i < 3 && !judged) {
-        const q = w.reqs[w.i];
-        ask = h('p', { class: 'clue' }, `${w.i + 1}/3 · ${q.b ? t('yuru.ara', { a: t('event.' + q.a), b: t('event.' + q.b) }) : t('yuru.yil', { event: t('event.' + q.a) })}`);
-      }
-      const keys = judged || w.i > 2 ? [] : [w.year > R.FIRST ? act('geri', 'soft big', t('yuru.geri')) : null, h('p', { class: 'year' }, String(w.year)), w.year < R.LAST ? act('ileri', 'soft big', t('yuru.ileri')) : null, act('dur', 'go', t('yuru.dur'))];
-      const ids = w.stops.length ? since(w.stops[w.stops.length - 1]).map((e) => AT[e]) : [];
-      return { scene: 'arsiv', stage: [ask, flags, ruler], dock: keys, song: ids.length ? { cast: (i) => ids.flatMap((id) => M.band([id], id === 'baglama' ? 'halk' : id === 'soyleyici' ? 'pop' : 'sanat')(i)), steps: M.LOOP } : null };
+    // 15: kayıt şeridi. Ezgiler biçiminden tanınır (uzun çizgi: uzun hava; kısa vuruşlar ve davul: kırık hava).
+    const TAPE_IDS = { uzun: 'soyleyici', kirik: 'kaval', soz: 'soyleyici', gurultu: 'zil' };
+    const tapeCast = (tape, a, b) => (k) => {
+      const at = a + Math.floor(k / 4), x = tape.seg[at], q = k % 4, y = tape.shape[at];
+      if (at > b || !x) return [];
+      if (x === 'uzun') return q === 0 ? [{ id: 'soyleyici', v: M.HZ[PITCH[y]] }] : [];
+      if (x === 'kirik') return [{ id: 'kaval', v: M.HZ[PITCH[(y + q) % 4]] }, ...(q % 2 ? [] : [{ id: 'davul', v: q ? 2 : 1 }])];
+      if (x === 'soz') return q < 3 ? [{ id: 'soyleyici', v: M.HZ[q % 2 ? 'A3' : 'G3'] }] : [];
+      return q === 0 || (q === 2 && y > 1) ? [{ id: 'zil', v: 1 }] : [];
     };
-    V.yuru.learn = { cards: ['demo.y1924', 'demo.y1926', 'demo.y1934', 'demo.y1936'] };
+    const mark = (x, y) => {
+      if (x === 'uzun') return h('span', { class: `wave long h${y}` }, h('i'));
+      if (x === 'kirik') return h('span', { class: `wave short h${y}` }, h('i'), h('i'), h('i'), h('em'), h('em'));
+      return h('span', { class: `wave ${x}` }, x === 'soz' ? '…' : '✱');
+    };
+    const strip = (tape, live, from = 0, to = R.TAPE - 1) => h('div', { class: `tape ${live ? '' : 'small'}` }, tape.seg.slice(from, to + 1).map((x, n) => {
+      const k = from + n, inside = tape.a !== null && (tape.b === null ? k === tape.a : k >= tape.a && k <= tape.b);
+      const kids = [mark(x, tape.shape[k]), h('small', {}, t('tape.' + x))];
+      return live ? act('s-' + k, `cut ${inside ? 'in' : ''}`, ...kids) : h('span', { class: `cut ${inside ? 'in' : ''}` }, ...kids);
+    }));
+    const teller = (tape) => h('div', { class: 'choir' }, ['soyleyici', 'kaval'].map((id) => h('span', { class: 'who', 'data-inst': id }, fig(id, id === 'soyleyici' ? 'halk' : null))), h('span', { class: 'who', 'data-inst': 'davul' }, fig('davul')));
+    V.yuru = ({ s, w, judged }) => {
+      const t0 = w.tapes[Math.min(w.i, w.tapes.length - 1)];
+      if (judged || w.i === w.tapes.length) {
+        const show = s.why ? w.tapes[s.why.vars.n - 1] : w.tapes[0];
+        return { scene: 'koy', stage: h('div', { class: 'reveal rows' }, w.tapes.map((tp, i) => panel(`answer ${judged ? (s.why && s.why.vars.n === i + 1 ? 'wrong' : s.why ? '' : 'right') : ''}`, cap(`${i + 1}. ${t('tape.want.' + tp.want)}`), strip(tp, false)))), dock: [], song: { cast: tapeCast(show, show.a, show.b), steps: (show.b - show.a + 1) * 4, gap: 0.2 } };
+      }
+      const has = t0.a !== null, end = t0.b === null ? t0.a : t0.b;
+      return {
+        scene: 'koy',
+        stage: [h('p', { class: 'clue' }, `${w.i + 1}/3 · ${t('tape.want.' + t0.want)}`), teller(t0), strip(t0, true)],
+        dock: [h('p', { class: 'cap' }, t(!has ? 'tape.first' : t0.b === null ? 'tape.last' : 'tape.marked')), t0.b !== null ? act('kaydet', 'go', t('tape.save')) : null],
+        song: has ? { cast: tapeCast(t0, t0.a, end), steps: (end - t0.a + 1) * 4, gap: 0.2 } : null,
+      };
+    };
+    V.yuru.learn = { cards: ['demo.y1926', 'demo.kayit1', 'demo.kayit2'] };
 
     V.hafiza = ({ w, judged }) => {
       const label = (c) => t(c[0] === 'o' ? 'event.' + c.slice(2) : 'kind.' + c.slice(2));
@@ -287,23 +306,28 @@
     };
     V.hafiza.learn = { cards: ['demo.h1', 'demo.h2'] };
 
-    const NEWSFIG = { mektep: ['keman', 'sanat'], derleme: ['baglama', 'halk'], ozsoy: ['soyleyici', 'sanat'], konservatuvar: ['klarnet', 'sanat'], meclis: ['ud', 'sanat'], mehter: ['zurna', 'mehter'] };
+    // 17: ezginin noktaları sabit; çocuk altına ikinci sesi dizer. İki ses birlikte duyulur.
+    const SCALE = ['D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5'];
     V.radyo = ({ s, w, judged }) => {
-      const rail = h('div', { class: 'reqs' }, w.qs.map((q, i) => {
-        const c = w.picks[i], ok = judged && R.ANSWER[q].includes(c);
-        return panel(`req ${judged ? (ok ? 'right' : 'wrong') : i === w.picks.length ? 'cur' : ''}`, cap(t('q.' + q)),
-          h('span', { class: 'choir' }, c ? h('span', { class: 'who', 'data-inst': NEWSFIG[c][0] }, fig(NEWSFIG[c][0], NEWSFIG[c][1])) : null),
-          h('p', { class: 'news' }, c ? t('news.' + c) : '…'));
-      }));
-      const done = w.picks.length === 3;
-      const dock = judged ? [] : [h('div', { class: 'cards' }, done ? w.sums.map((x) => act('o-' + x, `card-b wide ${w.sum === x ? 'sel' : ''}`, h('small', {}, t('sum.' + x)))) : w.cards.filter((c) => !w.picks.includes(c)).map((c) => act('k-' + c, 'card-b news', h('small', {}, t('news.' + c))))),
-        w.picks.length ? act('sil', 'soft', t('act.undo')) : null];
-      const ids = w.picks.map((c) => NEWSFIG[c]);
-      // Yayın, haberlerin konduğu sırayla çalar.
-      const song = ids.length ? { cast: (i) => { const [id, side] = ids[Math.floor(i / 16) % ids.length]; return M.band([id], id === 'soyleyici' ? 'pop' : side)(i); }, steps: 16 * ids.length * (judged && !s.why ? 2 : 1) } : null;
-      return { scene: 'arsiv', stage: [done && !judged ? h('p', { class: 'clue' }, t('radyo.sumask')) : null, rail], dock, song };
+      const done = w.low.every((v) => v >= 0);
+      const grid = h('div', { class: 'duet' }, range8((i) => 7 - i).flatMap((k) => w.mel.map((m, c) => {
+        const cls = `cell ${m === k ? 'mel' : ''} ${w.low[c] === k ? 'on' : ''} ${judged && s.why?.vars?.n === c + 1 ? 'culprit' : ''}`;
+        return judged || w.low[c] === k ? h('i', { class: cls }) : act(`n-${c}-${k}`, cls, h('span', { class: 'sr' }, `${c + 1}.${k + 1}`));
+      })));
+      const events = w.mel.flatMap((m, c) => [[
+        { id: 'kanun', v: M.HZ[SCALE[m]] }, ...(w.low[c] >= 0 ? [{ id: 'ud', v: M.HZ[SCALE[w.low[c]]] }] : [])], []]);
+      const who = (id) => h('span', { class: 'who', 'data-inst': id }, fig(id), h('b', {}, t('duet.' + id)));
+            // Özet, ikinci ses tamamlanınca ızgaranın yanında açılır: ızgara hiç örtülmez.
+      const sums = done && !judged ? h('div', { class: 'sums' }, h('p', { class: 'cap' }, t('radyo.sumask')), w.sums.map((x) => act('o-' + x, `card-b wide ${w.sum === x ? 'sel' : ''}`, h('small', {}, t('sum.' + x))))) : null;
+      const stage = h('div', { class: 'duo-stage' }, who('kanun'), grid, sums || who('ud'));
+      return {
+        scene: 'arsiv',
+        stage: [h('p', { class: 'clue' }, t(done ? 'duet.done' : 'duet.key')), stage],
+        dock: [],
+        song: done || w.low.some((v) => v >= 0) ? seq(events, 0.24) : null,
+      };
     };
-    V.radyo.learn = { cards: ['demo.r1', 'demo.r2', 'demo.r3'] };
+    V.radyo.learn = { cards: ['demo.ses1', 'demo.ses2', 'demo.ses3'] };
 
     const DRUMFIG = { kos: 'kos', davul: 'davul', darbuka: 'darbuka', def: 'def', bateri: 'bateri' };
     V.donustur = ({ w, judged }) => {

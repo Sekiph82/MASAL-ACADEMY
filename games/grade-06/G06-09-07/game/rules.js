@@ -146,34 +146,43 @@
     },
   };
 
-  // 5. Avluda meşk: isteneni çalgıyı seçip doğru hareketle çaldır; her doğru seçim ezgiye bir katman ekler.
-  const HOW = { ney: 'ufle', rebap: 'yay', kudum: 'cubuk', bendir: 'el' };
-  const HOWS = ['ufle', 'yay', 'cubuk', 'el'];
-  const MESK = Object.keys(HOW);
+  // 5. Avluda meşk: her çalgının sesini sen ayarlarsın (0 sus … 3 önde). İstek çalgının adını değil görevini söyler.
+  const MESK = ['ney', 'rebap', 'kudum', 'bendir'];
+  const WISH = { ezgi: [3, 2, 1, 1], usul: [0, 0, 2, 2], yayli: [2, 3, 0, 0], ikili: [2, 2, 1, 0] };
+  const RULE = {
+    ezgi: ([n, r, k, b]) => n > r && r > k && r > b,
+    usul: () => true,
+    yayli: ([n, r]) => r > n,
+    ikili: ([n, r, k]) => n === r && k < n,
+  };
   W.bil = {
-    codes: ['E_TASAVVUF_CALGI', 'E_TASAVVUF_CALIS'],
-    make(r, n) { return { players: shuffle(r, MESK), clues: shuffle(r, MESK), set: n % 2, i: 0, sel: null, picks: [] }; },
-    acts: (w) => (w.i < 4 ? [...w.players.filter((id) => !w.picks.some((p) => p[0] === id)).map((id) => 'p-' + id), ...(w.sel ? HOWS.map((h) => 'h-' + h) : [])] : []),
+    rev: 2,
+    codes: ['E_TASAVVUF_CALGI', 'E_TASAVVUF_DENGE'],
+    make(r) { return { wishes: some(r, Object.keys(WISH), 2), lv: [[0, 0, 0, 0], [0, 0, 0, 0]], i: 0 }; },
+    acts: (w) => [...MESK.map((id) => 'p-' + id), 'kart-' + (1 - w.i)],
     apply(w, a) {
-      const id = a.slice(2);
-      if (a.startsWith('p-')) { w.sel = w.sel === id ? null : id; return; }
-      w.picks.push([w.sel, id]); w.sel = null; w.i += 1;
+      const [k, x] = a.split('-');
+      if (k === 'kart') { w.i = Number(x); return; }
+      const j = MESK.indexOf(x);
+      w.lv[w.i][j] = (w.lv[w.i][j] + 1) % 4;
     },
-    ready: (w) => w.i === 4,
+    ready: (w) => w.lv.every((l) => l.some(Boolean)),
     check(w) {
-      for (let i = 0; i < 4; i++) {
-        const [id, how] = w.picks[i];
-        if (id !== w.clues[i]) return no('E_TASAVVUF_CALGI', null, { id: w.clues[i] });
-        if (how !== HOW[id]) return no('E_TASAVVUF_CALIS', 'E_TASAVVUF_CALIS.' + id);
+      for (let i = 0; i < 2; i++) {
+        const q = w.wishes[i], l = w.lv[i], n = i + 1;
+        const bad = MESK.findIndex((_, j) => (l[j] > 0) !== (WISH[q][j] > 0));
+        if (bad >= 0) return no('E_TASAVVUF_CALGI', 'E_TASAVVUF_CALGI.' + (l[bad] ? 'sus' : 'acik'), { id: MESK[bad], n });
+        if (!RULE[q](l)) return no('E_TASAVVUF_DENGE', 'E_TASAVVUF_DENGE.' + q, { n });
       }
       return null;
     },
     next(w) {
-      if (w.i === 4) return 'go';
-      if (!w.sel) return 'p-' + (w.picks.some((p) => p[0] === w.clues[w.i]) ? w.players.find((id) => !w.picks.some((p) => p[0] === id)) : w.clues[w.i]);
-      return 'h-' + HOW[w.sel];
+      for (let i = 0; i < 2; i++) {
+        const j = MESK.findIndex((_, k) => w.lv[i][k] !== WISH[w.wishes[i]][k]);
+        if (j >= 0) return w.i === i ? 'p-' + MESK[j] : 'kart-' + i;
+      }
+      return 'go';
     },
-    fix(w) { w.i = 0; w.sel = null; w.picks = []; },
   };
 
   // 6. Dört kapı: yeterli kanıt görene kadar perdeyi aç, sonra kapıyı seç.
@@ -347,25 +356,37 @@
     },
   };
 
-  // 13. Meydanın köşeleri: her köşeye oraya yakışan biçimi çaldır; köşe canlanır ya da durur.
-  const PLACES = { halay: 'kirikhava', coban: 'uzunhava', salon: 'pesrev', avlu: 'ilahi', kale: 'mehtermarsi', solo: 'taksim' };
+  // 13. Meydanda üç topluluk yürür ve oynar: her birinin hızını sen yönetirsin.
+  const GROUPS = ['horon', 'zeybek', 'mehter'];
+  const SPEEDS = 5;
+  const order = (v) => v.horon > v.mehter && v.mehter > v.zeybek;
   W.esle = {
-    codes: ['E_ESLE'],
-    make(r) { const places = some(r, Object.keys(PLACES), 4); return { places, tunes: shuffle(r, places.map((p) => PLACES[p])), at: {}, sel: null }; },
-    acts: (w) => [...w.tunes.map((f) => 't-' + f), ...(w.sel ? w.places.map((p) => 'y-' + p) : [])],
+    rev: 2,
+    codes: ['E_TEMPO'],
+    make(r) {
+      const v = Object.fromEntries(GROUPS.map((g) => [g, 1 + Math.floor(r() * SPEEDS)]));
+      if (order(v)) [v.horon, v.zeybek] = [v.zeybek, v.horon];
+      return { groups: shuffle(r, GROUPS), v, sel: null, touched: false };
+    },
+    acts: (w) => w.groups.flatMap((g) => [...(w.v[g] > 1 ? ['yavas-' + g] : []), ...(w.v[g] < SPEEDS ? ['hizli-' + g] : []), 'dinle-' + g]),
     apply(w, a) {
-      const id = a.slice(2);
-      if (a.startsWith('t-')) { w.sel = w.sel === id ? null : id; return; }
-      for (const p of Object.keys(w.at)) if (w.at[p] === w.sel) delete w.at[p];
-      w.at[id] = w.sel; w.sel = null;
+      const [k, g] = a.split('-');
+      if (k !== 'dinle') { w.v[g] += k === 'hizli' ? 1 : -1; w.touched = true; }
+      w.sel = g;
     },
-    ready: (w) => !w.sel && Object.keys(w.at).length === w.places.length,
-    check(w) { const bad = w.places.find((p) => w.at[p] !== PLACES[p]); return bad ? { ...no('E_ESLE', 'E_ESLE.' + bad, { piece: w.at[bad] }), who: bad } : null; },
+    ready: (w) => w.touched,
+    check(w) {
+      const { horon, zeybek, mehter } = w.v;
+      if (horon <= zeybek || horon <= mehter) return no('E_TEMPO', 'E_TEMPO.horon');
+      if (zeybek >= mehter) return no('E_TEMPO', 'E_TEMPO.zeybek');
+      return null;
+    },
     next(w) {
-      if (w.sel) return 'y-' + w.places.find((p) => PLACES[p] === w.sel);
-      const bad = w.places.find((p) => w.at[p] !== PLACES[p]);
-      return bad ? 't-' + PLACES[bad] : 'go';
+      const goal = { horon: 5, mehter: 3, zeybek: 1 };
+      const g = w.groups.find((x) => w.v[x] !== goal[x]);
+      return g ? (w.v[g] < goal[g] ? 'hizli-' : 'yavas-') + g : w.touched ? 'go' : 'hizli-mehter';
     },
+    fix(w) { w.touched = false; },
   };
 
   // 14. Çürütme: konuk tek çalgıya bakıp tür söylüyor; aynı çalgıyla başka türden bir sahne kurup yanılttığını göster.
@@ -402,36 +423,56 @@
     fix(w) { w.i = 0; for (const c of w.cases) c.on = []; },
   };
 
-  // 15. Zaman yolu: yıl yıl yürü, geçtiğin kurum sesini ekler; isteğe uyan yılda dur.
-  const YEAR = { mektep: 1924, derleme: 1926, ozsoy: 1934, konservatuvar: 1936 };
-  const EVENTS = Object.keys(YEAR);
-  const FIRST = 1923, LAST = 1938;
-  const span = (q) => (q.b ? [YEAR[q.a], YEAR[q.b] - 1] : [YEAR[q.a], YEAR[q.a]]);
+  // 15. Derleme kaydı: şeritte konuşma, gürültü ve iki ezgi var; istenen ezginin başını ve sonunu sen işaretlersin.
+  const SONG = 4, TAPE = 12;
+  const span = (tape) => { const a = tape.seg.indexOf(tape.want); return [a, a + SONG - 1]; };
   W.yuru = {
-    codes: ['E_ZAMAN'],
+    rev: 2,
+    codes: ['E_KAYIT_TUR', 'E_KAYIT_KES'],
     make(r) {
-      const between = EVENTS.slice(1).map((b, i) => ({ a: EVENTS[i], b }));
-      return { reqs: shuffle(r, [...some(r, between, 2), { a: one(r, EVENTS) }]), i: 0, year: FIRST, stops: [] };
+      const tapes = shuffle(r, ['uzun', 'kirik', r() < 0.5 ? 'uzun' : 'kirik']).map((want) => {
+        const songs = shuffle(r, ['uzun', 'kirik']), extra = TAPE - 2 * SONG;
+        const mid = 1 + Math.floor(r() * 2), head = Math.floor(r() * (extra - mid + 1)), gaps = [head, mid, extra - mid - head];
+        const fill = () => (r() < 0.5 ? 'soz' : 'gurultu');
+        const seg = [...range(gaps[0]).map(fill), ...range(SONG).map(() => songs[0]), ...range(gaps[1]).map(fill), ...range(SONG).map(() => songs[1]), ...range(gaps[2]).map(fill)];
+        const shape = seg.map(() => Math.floor(r() * 4));
+        return { want, seg, shape, a: null, b: null };
+      });
+      return { tapes, i: 0 };
     },
-    acts: (w) => (w.i < 3 ? [...(w.year > FIRST ? ['geri'] : []), ...(w.year < LAST ? ['ileri'] : []), 'dur'] : []),
-    apply(w, a) { if (a === 'dur') { w.stops.push(w.year); w.i += 1; } else w.year += a === 'ileri' ? 1 : -1; },
-    ready: (w) => w.i === 3,
+    acts(w) {
+      const t = w.tapes[w.i];
+      return t ? [...range(TAPE).map((k) => 's-' + k), ...(t.b !== null ? ['kaydet'] : [])] : [];
+    },
+    apply(w, a) {
+      if (a === 'kaydet') { w.i += 1; return; }
+      const t = w.tapes[w.i], k = Number(a.slice(2));
+      if (t.a === null || t.b !== null) { t.a = k; t.b = null; } else { t.b = Math.max(t.a, k); t.a = Math.min(t.a, k); }
+    },
+    ready: (w) => w.i === w.tapes.length,
     check(w) {
-      for (let i = 0; i < 3; i++) {
-        const q = w.reqs[i], [lo, hi] = span(q), y = w.stops[i];
-        if (y < lo || y > hi) return no('E_ZAMAN', q.b ? 'E_ZAMAN.ara' : 'E_ZAMAN.yil', { year: y, event: q.a, later: q.b || q.a, a: YEAR[q.a], b: q.b ? YEAR[q.b] : YEAR[q.a] });
+      for (let i = 0; i < w.tapes.length; i++) {
+        const t = w.tapes[i], [lo, hi] = span(t), n = i + 1;
+        if (t.a === lo && t.b === hi) continue;
+        const wanted = t.seg.slice(t.a, t.b + 1).filter((x) => x === t.want).length;
+        const other = t.seg.slice(t.a, t.b + 1).filter((x) => x !== t.want && (x === 'uzun' || x === 'kirik')).length;
+        if (other > wanted) return no('E_KAYIT_TUR', 'E_KAYIT_TUR.' + t.want, { n });
+        return no('E_KAYIT_KES', 'E_KAYIT_KES.' + (wanted < SONG ? 'eksik' : 'fazla'), { n });
       }
       return null;
     },
     next(w) {
-      if (w.i === 3) return 'go';
-      const [lo, hi] = span(w.reqs[w.i]);
-      return w.year < lo ? 'ileri' : w.year > hi ? 'geri' : 'dur';
+      const t = w.tapes[w.i];
+      if (!t) return 'go';
+      const [lo, hi] = span(t);
+      if (t.a === lo && t.b === hi) return 'kaydet';
+      return 's-' + (t.a === lo && t.b === null ? hi : t.a !== null && t.b === null ? t.a : lo);
     },
-    fix(w) { w.i = 0; w.stops = []; },
+    fix(w) { w.i = 0; for (const t of w.tapes) { t.a = null; t.b = null; } },
   };
 
   // 16. Hafıza: olay kartı ile türünü eşleştir.
+  const EVENTS = ['mektep', 'derleme', 'ozsoy', 'konservatuvar'];
   W.hafiza = {
     codes: ['E_HAFIZA'],
     make(r) { return { deck: shuffle(r, [...EVENTS.map((e) => 'o:' + e), ...EVENTS.map((e) => 'k:' + e)]), open: [], done: [], miss: 0 }; },
@@ -455,28 +496,38 @@
     fix(w) { w.open = []; w.done = []; w.miss = 0; },
   };
 
-  // 17. Radyo programı: her dinleyici sorusuna yayına bir haber koy, sonunda özeti seç; yayın kurulduğu sırayla çalar.
-  const ANSWER = { yetistirme: ['mektep', 'konservatuvar'], koruma: ['derleme'], uretim: ['ozsoy'] };
-  const NEWS = [...EVENTS, 'meclis', 'mehter'];
+  // 17. İkinci ses: radyoda çalınacak ezginin altına kendi sesini yazar, iki sesi birlikte dinlersin.
+  const BEATS = 6, DEG = 8;
   const SUMS = ['tam', 'yeni', 'eski'];
   W.radyo = {
-    codes: ['E_RADYO_OLGU', 'E_RADYO_OZET'],
-    make(r) { return { qs: shuffle(r, Object.keys(ANSWER)), cards: shuffle(r, NEWS), sums: shuffle(r, SUMS), picks: [], sum: null }; },
-    acts: (w) => [...(w.picks.length < 3 ? w.cards.filter((c) => !w.picks.includes(c)).map((c) => 'k-' + c) : SUMS.filter((x) => x !== w.sum).map((x) => 'o-' + x)), ...(w.picks.length ? ['sil'] : [])],
-    apply(w, a) { if (a === 'sil') { w.picks.pop(); w.sum = null; } else if (a.startsWith('k-')) w.picks.push(a.slice(2)); else w.sum = a.slice(2); },
-    ready: (w) => w.picks.length === 3 && !!w.sum,
+    rev: 2,
+    codes: ['E_SES_ARALIK', 'E_SES_SON', 'E_SES_CESIT', 'E_RADYO_OZET'],
+    make(r) {
+      const mel = range(BEATS - 1).map(() => 4 + Math.floor(r() * 4));
+      return { mel: [...mel, 7], low: range(BEATS).map(() => -1), sums: shuffle(r, SUMS), sum: null };
+    },
+    acts: (w) => [...range(BEATS).flatMap((c) => range(DEG).filter((k) => w.low[c] !== k).map((k) => `n-${c}-${k}`)),
+      ...(w.low.every((v) => v >= 0) ? SUMS.filter((x) => x !== w.sum).map((x) => 'o-' + x) : [])],
+    apply(w, a) { const [k, x, y] = a.split('-'); if (k === 'o') w.sum = x; else w.low[Number(x)] = Number(y); },
+    ready: (w) => w.low.every((v) => v >= 0) && !!w.sum,
     check(w) {
-      const i = w.qs.findIndex((q, k) => !ANSWER[q].includes(w.picks[k]));
-      if (i >= 0) return no('E_RADYO_OLGU', 'E_RADYO.' + w.qs[i]);
+      const gaps = w.mel.map((m, i) => m - w.low[i]), body = gaps.slice(0, -1);
+      for (let i = 0; i < body.length; i++) {
+        if (body[i] === 2 || body[i] === 4) continue;
+        return no('E_SES_ARALIK', 'E_SES_ARALIK.' + (body[i] === 0 ? 'ayni' : body[i] < 0 ? 'ust' : body[i] === 1 ? 'bitisik' : 'baska'), { n: i + 1 });
+      }
+      if (w.low[BEATS - 1] !== 0) return no('E_SES_SON');
+      if (!body.includes(2) || !body.includes(4)) return no('E_SES_CESIT', 'E_SES_CESIT.' + (body.includes(2) ? 'besli' : 'uclu'));
       return w.sum === 'tam' ? null : no('E_RADYO_OZET', 'E_RADYO.' + w.sum);
     },
     next(w) {
-      const i = w.picks.findIndex((c, k) => !ANSWER[w.qs[k]].includes(c));
-      if (i >= 0) return 'sil';
-      if (w.picks.length < 3) return 'k-' + ANSWER[w.qs[w.picks.length]][0];
+      for (let i = 0; i < BEATS; i++) {
+        const goal = i === BEATS - 1 ? 0 : w.mel[i] - (i % 2 ? 4 : 2);
+        if (w.low[i] !== goal) return `n-${i}-${goal}`;
+      }
       return w.sum === 'tam' ? 'go' : 'o-tam';
     },
-    fix(w) { w.picks = []; w.sum = null; },
+    fix(w) { w.sum = null; },
   };
 
   // 18. Aynı ezgi, başka kılık: davulu ve ezgi çalgısını seçerek istenen türe çevir.
@@ -639,7 +690,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, HOW, HOWS, PLACES, ANSWER, FIRST, LAST, STYLE, DRUMS, LEADS, SUNG, FASIL, YEAR,
+    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, MESK, WISH, GROUPS, SPEEDS, SONG, TAPE, BEATS, DEG, STYLE, DRUMS, LEADS, SUNG, FASIL,
     want, homes, decided, own, gateOf, migrate, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => 'guided', step: (s) => ({ kind: s.done ? 'end' : `${LEVELS[s.li].kind}-${s.step}` }), status: (s) => (s.done ? 'won' : 'playing'),

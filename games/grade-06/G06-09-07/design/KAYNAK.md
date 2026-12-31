@@ -29,6 +29,12 @@ Kurallar: birden çok türde olan çalgı tek başına karar verdirmez. "Yalnız
 | 1934 Özsoy operası (A. A. Saygun) | ataturkansiklopedisi.gov.tr, "Ahmet Adnan Saygun" maddesi |
 | 1 Kasım 1934 Meclis konuşmasında müzik | ataturkansiklopedisi.gov.tr, "Millî Musiki ve Temsil Akademisi" maddesi; alıntı yok |
 | 1936 Ankara Devlet Konservatuvarı | MEB, "Devlet Konservatuvarı" (meb.gov.tr, Hasan Âli Yücel sayfaları) |
+| Horon hız ve çeviklik ister | en.wikipedia.org/wiki/Horon_(dance) |
+| Ağır zeybek yavaş ve gösterişlidir (kıvrak zeybek hızlıdır) | en.wikipedia.org/wiki/Zeybek_dance |
+| Mehter yürüyüşünün "orta hızda" olması | **Olgu değil**: yalnız bu görevin isteğidir |
+| Cumhuriyetin ilk yıllarında besteciler halk ögelerini Batı'nın senfonik anlatımıyla birleştirdi; Atatürk'ten destek gördü | en.wikipedia.org/wiki/The_Turkish_Five ("senfonik" = çok sesli orkestra müziği) |
+| Üçlü ve beşli uyumlu, ikili (bitişik) gergin | en.wikipedia.org/wiki/Consonance_and_dissonance |
+| Ezgi ve ikinci ses, kayıt şeridi | Oyun düzeneği; tarihî bir araç ya da eser anlatılmaz |
 
 **Çıkarılanlar:** def'in tasavvufta kullanımı (yalnız zayıf kaynak bulundu); "1937'de derleme başladı" (yanlış; derleme 1920'lerde yapılıyordu). Özsoy'un gösterim günü.
 

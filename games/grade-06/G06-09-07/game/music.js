@@ -146,7 +146,17 @@
     klavye: (t, f) => pluck(t, f, 0.35, 0.2, 2400, 'square'),
     soyleyici: (t, f) => sing(t, f, STEP * 2.2, 0.5),
   };
-  const sound = (list, step, t) => { for (const e of list) VOICE[e.voice || e.id]?.(t + (e.delay || 0), e.v, step); };
+  // e.g: o sesin yüksekliği (meşkte her çalgıyı çocuk ayarlar).
+  const sound = (list, step, t) => {
+    for (const e of list) {
+      const voice = VOICE[e.voice || e.id];
+      if (!voice) continue;
+      const main = out;
+      if (e.g !== undefined) { out = ctx.createGain(); out.gain.value = e.g; out.connect(main); }
+      voice(t + (e.delay || 0), e.v, step);
+      out = main;
+    }
+  };
 
   // Çalma. cast: (step) => [{ id (kim hareket eder), v (vuruş 1/2 ya da frekans), voice?, delay? }]. Sessizken de onBeat çağrılır.
   let timer = null, step = 0, nextAt = 0, job = null;

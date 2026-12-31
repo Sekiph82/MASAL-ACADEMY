@@ -68,7 +68,7 @@ try {
         x = (x * 48271) % 2147483647; const pickAt = Math.floor((x / 2147483647) * rest.length);
         // Uzun görevlerde salt rastgele dokunuş “Dene”ye ulaşmaz: ileride doğru adımlar da karışır.
         const goodId = i > 40 && x % 10 < 7 ? await good() : null;
-        await tap(goodId && goodId !== 'go' && rest.includes(goodId) ? goodId : rest[pickAt]);
+        await tap(goodId && goodId !== 'go' && !goodId.startsWith('s-') && rest.includes(goodId) ? goodId : rest[pickAt]);
       }
       return false;
     };

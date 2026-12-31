@@ -417,3 +417,77 @@ body[data-step="learn"][data-kind="donustur"] #world { grid-template-rows: minma
   body[data-kind="yuru"] .ruler { height: 108px; }
   body[data-kind="yuru"] .ruler li .fig { width: 96px; height: 84px; }
 }
+
+/* 5: ses dengesi */
+.voice { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 0 1 170px; height: 100%; margin: 0; padding: 4px; gap: 2px; border: 3px solid transparent; border-radius: 16px; background: none; }
+button.voice { background: #120d3080; border-color: #6b62a8; }
+.voice .fig { flex: 1; width: 100%; min-height: 40px; transform-origin: bottom; }
+.voice.lv0 .fig { transform: scale(.7); filter: grayscale(1) brightness(.6); }
+.voice.lv1 .fig { transform: scale(.8); } .voice.lv2 .fig { transform: scale(.9); } .voice.lv3 .fig { filter: drop-shadow(0 0 12px #ffc24f); }
+.voice.hit .fig { animation: hop .2s ease-out; }
+.voice b, .voice small { padding: 0 8px; border-radius: 8px; background: #120d30d9; }
+.meter { display: flex; gap: 4px; } .meter i, .gauge i { width: 16px; height: 10px; border-radius: 4px; background: #352c6b; } .meter i.f, .gauge i.f { background: var(--amber); }
+.answer > .floor { flex: 1; min-height: 0; }
+.answer .voice b, .answer .voice small { font-size: 12px; }
+/* 13: hız */
+.req.group { justify-content: flex-end; gap: 6px; }
+.gauge { display: flex; gap: 5px; justify-content: center; } .gauge i { width: 26px; }
+.tempo { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.soft.off { opacity: .35; }
+.who.march { animation: dance 1s ease-in-out infinite; }
+.who.speed1 { animation-duration: 2.6s; } .who.speed2 { animation-duration: 1.8s; } .who.speed3 { animation-duration: 1.1s; } .who.speed4 { animation-duration: .7s; } .who.speed5 { animation-duration: .4s; }
+/* 15: kayıt şeridi */
+.tape { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; width: 100%; flex: none; }
+.cut { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; height: 110px; padding: 6px 2px; border-radius: 10px; border: 3px solid #6b62a8; background: #1b1545; }
+.cut.in { border-color: #fff; background: #7a4a1a; }
+.cut small { font-size: 13px; }
+.wave { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 60px; font-size: 30px; }
+.wave.long i { width: 100%; height: 9px; border-radius: 5px; background: var(--amber); }
+.wave.short i { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+.wave.short i:nth-child(2) { transform: translateY(-12px); }
+.wave.short em { position: absolute; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #fff; left: 18%; } .wave.short em:last-child { left: auto; right: 18%; }
+.wave.h0 i { margin-top: 24px; } .wave.h1 i { margin-top: 8px; } .wave.h2 i { margin-bottom: 8px; } .wave.h3 i { margin-bottom: 24px; }
+.tape.small .cut { height: 56px; padding: 2px; } .tape.small .wave { height: 30px; font-size: 18px; } .tape.small small { font-size: 10px; } .tape.small .wave.short em { display: none; }
+.reveal.rows { flex-direction: column; }
+/* 17: iki ses */
+.duo-stage { flex: 1; display: flex; gap: 14px; justify-content: center; align-items: stretch; min-height: 0; width: 100%; }
+.duo-stage .who { flex: 0 1 150px; max-width: 170px; flex-direction: column; justify-content: flex-end; align-items: center; }
+.duo-stage .who b { padding: 0 8px; border-radius: 8px; background: #120d30d9; }
+.duet { display: grid; grid-template-columns: repeat(6, 64px); grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 3px; padding: 8px; border-radius: 16px; background: #120d30e0; }
+.duet .cell { min-width: 0; min-height: 0; border-radius: 8px; border: 2px solid #4a4186; background: #221b55; padding: 0; position: relative; }
+.duet .cell.on { background: #5ec8e8; border-color: #fff; }
+.duet .cell.mel::after { content: ""; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); }
+.duet .cell.culprit { border-color: #ff7a6a; }
+body[data-kind="radyo"][data-step] #world, body[data-kind="yuru"][data-step] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }
+body[data-kind="bil"][data-step="play"] #world, body[data-kind="esle"][data-step] #world, body[data-kind="ilahi"][data-step="play"] #world, body[data-kind="ilahi"][data-step="judged"] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 80px; }
+body[data-step="learn"][data-kind] #world { grid-template-rows: minmax(70px, auto) minmax(0, 1fr) 80px; }
+/* 12: söyleyenler sahneyi doldurur */
+body[data-kind="ilahi"] .choir .fig { flex: 0 1 140px; }
+@media (max-height: 640px) {
+  .cut { height: 76px; } .cut small { font-size: 10px; } .wave { height: 36px; font-size: 20px; }
+  .wave.h0 i { margin-top: 14px; } .wave.h1 i { margin-top: 5px; } .wave.h2 i { margin-bottom: 5px; } .wave.h3 i { margin-bottom: 14px; }
+  .wave.short em { display: none; }
+  .tape.small .cut { height: 36px; } .tape.small .wave { height: 18px; } .tape.small small { display: none; }
+  .duet { grid-template-columns: repeat(6, 48px); gap: 2px; padding: 4px; }
+  .meter i { width: 12px; height: 7px; }
+  .voice b, .voice small { font-size: 13px; }
+  .req.group { gap: 2px; }
+  .card-b.wide small { font-size: 12px; }
+}
+
+body[data-kind="bil"][data-step="play"] #world, body[data-kind="esle"][data-step="play"] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }
+
+/* 17: ızgara bütün yüksekliği alır; düğmeler sağ alt köşede */
+body[data-kind="radyo"][data-step="play"] #world, body[data-kind="radyo"][data-step="judged"] #world { grid-template-columns: minmax(0, 1fr) 224px; grid-template-rows: minmax(44px, auto) minmax(0, 1fr) 140px; }
+body[data-kind="radyo"]:not([data-step="learn"]) #talk { grid-column: 1 / -1; }
+body[data-kind="radyo"]:not([data-step="learn"]) #stage { grid-column: 1; grid-row: 2 / 4; justify-content: center; padding-bottom: 6px; }
+body[data-kind="radyo"]:not([data-step="learn"]) #dock { grid-column: 2; grid-row: 3; flex-direction: column; justify-content: flex-end; }
+.duet { grid-template-rows: repeat(8, minmax(44px, 1fr)); grid-template-columns: repeat(6, 60px); gap: 2px; padding: 4px; }
+.sums { display: flex; flex-direction: column; justify-content: center; gap: 8px; flex: 0 1 340px; }
+.sums .cap { align-self: center; }
+@media (max-height: 640px) { .duet { grid-template-columns: repeat(6, 56px); } .sums .card-b.wide small { font-size: 13px; } }
+body[data-kind="ilahi"][data-step="play"] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }
+/* 15 sonucu: üç şerit sahne genişliğinde; 5. tanıtım: dört çalgı yan yana */
+.reveal.rows { align-items: center; justify-content: center; }
+.reveal.rows > .panel { width: min(100%, 980px); max-width: none; flex: none; }
+body[data-kind="bil"] .demo.rows4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: minmax(0, 1fr); }

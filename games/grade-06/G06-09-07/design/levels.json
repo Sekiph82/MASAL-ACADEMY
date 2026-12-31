@@ -58,9 +58,9 @@
         "K1"
       ],
       "newConcepts": [
-        "çalgıyı doğru hareketle çaldırma"
+        "çalgıların görevine göre ses dengesi"
       ],
-      "goal": "Tarife uyan çalgıyı çalana dokun, sonra nasıl çalacağını seç."
+      "goal": "İki istek var. Çalgıya dokundukça sesi açılır: sus, hafif, orta, önde."
     },
     {
       "id": "L06",
@@ -154,9 +154,9 @@
         "K1"
       ],
       "newConcepts": [
-        "biçimin yeri"
+        "hız (tempo)"
       ],
-      "goal": "Aşağıdan bir ezgi seç, ona yakışan köşeye dokun."
+      "goal": "Her topluluğu dinle ve hızını ayarla. Mehter yürüyüşü ikisinin ortasında yürüsün."
     },
     {
       "id": "L14",
@@ -178,9 +178,9 @@
         "K1"
       ],
       "newConcepts": [
-        "zaman sırası"
+        "ezgiyi biçiminden tanıyıp kaydetme"
       ],
-      "goal": "İstenen yıla yürü ve “Dur” de."
+      "goal": "İstenen ezginin ilk parçasına, sonra son parçasına dokun. Konuşma ve gürültü kayda girmesin."
     },
     {
       "id": "L16",
@@ -202,9 +202,9 @@
         "K1"
       ],
       "newConcepts": [
-        "programla özet"
+        "iki ses: üçlü ve beşli"
       ],
-      "goal": "Her soruya bir haber koy; sonra özeti seç."
+      "goal": "Sarı noktalar ezgi. Her vuruşta altına ikinci sesi koy: üçlü ya da beşli; ikisini de kullan; son vuruşta en alta in."
     },
     {
       "id": "L18",

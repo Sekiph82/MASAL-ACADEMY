@@ -97,7 +97,7 @@
     if (judged) fb.setAttribute('data-ga-confirmed', 'go'); else if (learn && S.seen) fb.setAttribute('data-ga-confirmed', 'demo'); else fb.removeAttribute('data-ga-confirmed');
 
     const view = learn ? null : V[kind]({ s: S, w: S.w, judged });
-    $('world').dataset.scene = learn ? ({ kur: 'meydan', golge: 'meydan', davet: 'koy', yabanci: 'fasil', bil: 'avlu', kapi: 'meydan', vurus: 'koy', uzun: 'koy', sozlu: 'fasil', fasil: 'fasil', taksim: 'fasil', ilahi: 'avlu', esle: 'arsiv', kanit: 'sahne', yuru: 'arsiv', hafiza: 'arsiv', radyo: 'arsiv', donustur: 'sahne', caz: 'sahne', yanki: 'sahne' })[kind] : view.scene;
+    $('world').dataset.scene = learn ? ({ kur: 'meydan', golge: 'meydan', davet: 'koy', yabanci: 'fasil', bil: 'avlu', kapi: 'meydan', vurus: 'koy', uzun: 'koy', sozlu: 'fasil', fasil: 'fasil', taksim: 'fasil', ilahi: 'avlu', esle: 'koy', kanit: 'sahne', yuru: 'koy', hafiza: 'arsiv', radyo: 'arsiv', donustur: 'sahne', caz: 'sahne', yanki: 'sahne' })[kind] : view.scene;
     $('stage').replaceChildren(...[learn ? learnStage(kind) : view.stage].flat().filter(Boolean));
     const actions = [];
     const ready = S.step === 'play' && R.TASKS[kind].ready(S.w);
