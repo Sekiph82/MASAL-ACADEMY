@@ -313,13 +313,13 @@ const cleanNickname = (raw) => {
   return name.length <= 24 && /^[\p{L}\p{M}]+(?:[ '’\-][\p{L}\p{M}]+)*$/u.test(name) ? name : '';
 };
 // ---- L11: fast break, three attackers against two rivals who have run back ----
-// Basketball fact (FIBA WABC Coaches Manual, Level 1, 2.3.5 "3v2 fast break"): the two defenders set up one behind the
+// Basketball fact (FIBA WABC Coaches Manual, Level 1, 2.3.5 "3v2 fast break", see masal.json): the two defenders set up one behind the
 // other or side by side; when one commits to the dribbler, a quick pass to a free wing creates the extra player.
 const FB_HOOP = Object.freeze({ x: 820, y: 280 });
 const FB_FINISH = Object.freeze({ x: 750, y: 300 });
 const FB_OPEN_GAP = 90; // a team-mate is free when no rival is closer than this and the pass line is open
 const FB_CARRIER_X = Object.freeze([220, 340, 450]); // one rival commits when the ball reaches the last one
-const FB_LANES = Object.freeze([{ id: 'top', y: 105, label: 'KANAT' }, { id: 'mid', y: 280, label: 'ORTA' }, { id: 'bottom', y: 455, label: 'KANAT' }]);
+const FB_LANES = Object.freeze([{ id: 'top', y: 110, label: 'KANAT' }, { id: 'mid', y: 275, label: 'ORTA' }, { id: 'bottom', y: 440, label: 'KANAT' }]);
 // The repeats: another ball carrier, another free player at the start, another defence.
 const FB_SHAPES = Object.freeze([
   { carrier: 'player-1', free: 2, bias: 'top', rivals: [{ x: 590, y: 280 }, { x: 720, y: 280 }] },
@@ -331,7 +331,7 @@ const fbShape = (variant, phase) => FB_SHAPES[(variant + (phase === 'independent
 const fbTeam = (shape) => ({ carrier: shape.carrier, mates: FB_IDS.filter((id) => id !== shape.carrier) });
 const fbNearest = (rivals, point) => rivals.reduce((best, rival) => Math.hypot(rival.x - point.x, rival.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? rival : best);
 function fbFindSetup(shape) {
-  const attackers = FB_IDS.map((id, i) => ({ id, x: 270, y: [120, 285, 450][i] }));
+  const attackers = FB_IDS.map((id, i) => ({ id, x: 270, y: [110, 270, 430][i] }));
   const marked = attackers.filter((_, i) => i !== shape.free);
   const defenders = marked.map((a, i) => ({ id: `opponent-${i + 1}`, x: a.x + 85, y: a.y + (a.y < 280 ? 20 : -20), marks: a.id }));
   return { attackers, defenders, free: attackers[shape.free].id };

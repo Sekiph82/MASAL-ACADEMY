@@ -214,7 +214,7 @@
         "E_FB_FORCED_SHOT",
         "E_FB_COVERED_MATE"
       ],
-      "scopeNote": "BES.6.5.4 (a) find the tactical problem (the extra player), b) propose a plan (three lanes), c) apply it (carry, commit, pass, finish), on a virtual board. Basketball fact checked against FIBA WABC Coaches Manual Level 1, 2.3.5 3v2 fast break. Not evidence of physical skill."
+      "scopeNote": "BES.6.5.4 (a) find the tactical problem (the extra player), b) propose a plan (three lanes), c) apply it (carry, commit, pass, finish), on a virtual board. Basketball fact source: FIBA WABC Coaches Manual Level 1, 2.3.5 Basic fast break (3v2), https://wabc.fiba.com/manual/level-1/l1-team/l1-2-offensive-tactics-and-strategies/2-3-transition/2-3-5-basic-fast-break-3v2-fast-break/ (read as a search excerpt on 2026-12-31; the page itself did not open, so a reviewer should open it). Not evidence of physical skill."
     }
   ],
   "errorToLevel": {

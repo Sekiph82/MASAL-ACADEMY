@@ -233,7 +233,7 @@ const fast = createFastBreak({
       for (const { from, to, group } of paths) { const p = interpolate(from, to, t); group?.setAttribute('transform', `translate(${p.x} ${p.y})`); }
       if (ballTo) { const p = interpolate(ballFrom, ballTo, t); ball.setAttribute('cx', p.x); ball.setAttribute('cy', p.y); }
     });
-    await new Promise((resolve) => setTimeout(resolve, 500)); // let the child see where the ball was lost
+    await new Promise((resolve) => setTimeout(resolve, 1200)); // let the child see where the ball was lost
   },
   async animateBall(to, ms, exact = false) {
     const ball = ballLayer.querySelector('.ball-dot');
@@ -773,6 +773,7 @@ function updateInstruction() {
 
 function updatePanels() {
   $('fb-actions').hidden = true;
+  training.toggleAttribute('data-fast', isFast());
   if (isFast()) { helpActions.hidden = true; safetyActions.hidden = true; safetyReasons.hidden = true; fast.panel(); return; }
   if (isHelpLevel()) {
     safetyActions.hidden = true; safetyReasons.hidden = true; reasonCheck.hidden = true;

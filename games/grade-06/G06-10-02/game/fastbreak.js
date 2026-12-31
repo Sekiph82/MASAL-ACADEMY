@@ -79,12 +79,13 @@ export function createFastBreak(ctx) {
     $('instruction').textContent = copy[2];
     $('rule-title').textContent = 'Fazla oyuncu';
     $('rule-copy').textContent = 'Üç kişi iki savunmacıya karşı yayılırsa biri mutlaka boş kalır. Top sende iken rakibi üstüne çek, sonra boş arkadaşına ver.';
-    $('coach-tip').innerHTML = `<span class="tip-kicker">${guided ? 'İPUCU' : 'KENDİN ÇÖZ'}</span><span>${guided ? 'Halkalar rakibin yetişebileceği yeri gösterir. Koridorlar ayrı olursa tek rakip iki kişiyi tutamaz.' : 'Pas vermeden önce iki rakibin nereye gittiğine bak.'}</span>`;
+    const help = { 'fb-find': 'Her rakip yalnız bir kişiyi tutabilir. Say: siz kaç kişisiniz, onlar kaç kişi?', 'fb-lanes': 'Koridorlar ayrı olursa tek rakip iki kişiyi birden tutamaz.' }[stage] ?? 'Halkalar rakibin yetişebileceği yeri gösterir.';
+    $('coach-tip').innerHTML = `<span class="tip-kicker">${guided ? 'İPUCU' : 'KENDİN ÇÖZ'}</span><span>${guided ? help : 'Pas vermeden önce iki rakibin nereye gittiğine bak.'}</span>`;
     $('court-mode').textContent = guided ? 'HIZLI HÜCUM · REHBERLİ' : 'HIZLI HÜCUM · KENDİN ÇÖZ'; $('court-mode').dataset.mode = 'playing';
     $('court').setAttribute('aria-label', 'Hızlı hücum: üç hücumcu, iki savunmacı.');
     $('court').dataset.gaGoal = 'Boş oyuncuyu bul, üç koridora yayıl, savunmacı sana gelince pas ver ve sayıyı yap.';
     $('ball-label').textContent = `Top ${number(holderId())} numarada`;
-    const progress = { 'fb-find': 0, 'fb-lanes': 1, 'fb-drive': 2, 'fb-finish': 3, 'fb-running': 3, complete: 4 }[stage];
+    const progress = { 'fb-find': 0, 'fb-lanes': 1, 'fb-drive': 2, 'fb-finish': 3, 'fb-running': 2, complete: 4 }[stage];
     $('progress-label').textContent = `${progress} / 4`; $('progress-fill').style.width = `${progress * 25}%`;
     const box = $('fb-actions');
     box.hidden = !['fb-drive', 'fb-finish'].includes(stage);
@@ -155,7 +156,7 @@ export function createFastBreak(ctx) {
       attempt('fb-advance', false, 'E_FB_PASS_LATE', 'held');
       const carrier = layout.players.find((p) => p.id === team().carrier);
       const stopper = R.fbDrive(shape(), lanes, at).stopper;
-      await showMistake([[stopper, { x: carrier.x + 34, y: carrier.y }]], { x: carrier.x + 34, y: carrier.y }, 'Geç kaldın: rakip topa yetişti ve topu aldı. Sana adım attığı anda pasını ver.', restartDrive);
+      await showMistake([[stopper, { x: carrier.x + 62, y: carrier.y }]], { x: carrier.x + 62, y: carrier.y }, 'Geç kaldın: rakip topa yetişti ve topu aldı. Sana adım attığı anda pasını ver.', restartDrive);
       return;
     }
     at += 1;
