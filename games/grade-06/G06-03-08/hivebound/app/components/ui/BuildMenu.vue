@@ -40,7 +40,7 @@ watch(() => game.buildMenuOpen, (v) => {
   if (!v) return
   const firstOk = rows.value.findIndex(r => r.ok)
   active.value = firstOk >= 0 ? firstOk : 0
-  game.announce('Yapı menüsü. Seçmek için yukarı ve aşağı, kurmak için Enter, kapatmak için Escape tuşuna bas.')
+  game.announce('Yapı menüsü açıldı.')
   nextTick(() => list.value?.focus())
 })
 function close() {
@@ -135,9 +135,6 @@ defineExpose({ open })
           </span>
         </li>
       </ul>
-      <p class="keys hide-touch">
-        <span class="kbd">↑</span><span class="kbd">↓</span> seç · <span class="kbd">Enter</span> kur · <span class="kbd">Esc</span> kapat
-      </p>
     </section>
   </Transition>
 </template>

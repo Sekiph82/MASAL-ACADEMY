@@ -103,9 +103,6 @@ const message = computed(() => {
       <div class="tries" :aria-label="`${triesLeft} deneme kaldı`">
         <span v-for="i in 3" :key="i" class="pip" :class="{ used: i > triesLeft }" />
       </div>
-      <p class="keys hide-touch">
-        <span class="kbd">F</span> yakala · <span class="kbd">Esc</span> vazgeç
-      </p>
     </div>
   </Transition>
 </template>

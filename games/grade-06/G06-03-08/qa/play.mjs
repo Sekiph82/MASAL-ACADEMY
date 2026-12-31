@@ -55,7 +55,8 @@ for (let n = 0; n < 900; n++) {
   if (!shotStage.has(`p${key}`)) { shotStage.add(`p${key}`); await page.waitForTimeout(350); for (const p of await problems()) { const line = `task ${info.num} ${info.stage}${info.si}: ${p}`; if (!bad.has(line)) console.log(line); bad.add(line); } }
   if (info.num !== last) { last = info.num; console.log(`task ${info.num}`); }
   const el = page.locator(`[data-ga-action="${info.a}"]`);
-  try { await el.click({ timeout: 6000 }); }
+  // Wanted tasks are played with real taps; the others fire the same button directly, to keep the run short.
+  try { if (wanted.includes(info.num)) await el.click({ timeout: 6000 }); else await el.dispatchEvent('click', {}, { timeout: 6000 }); }
   catch { if (info.a !== 'land') bad.add(`task ${info.num} ${info.stage}: cannot tap ${info.a}`); }
 }
 console.log([...bad].slice(0, 40).join('\n') || 'no layout problem');

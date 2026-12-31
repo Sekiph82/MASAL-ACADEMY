@@ -894,10 +894,16 @@ function updatePlan(dt: number, rm: boolean) {
 }
 
 const labelAt = new THREE.Vector3()
-/** Keeps each name tag under its flower (and the hive). */
+/** Keeps each name tag by its place (and the hive): on screen, beside the card, never over another tag. */
 function updateLabels(cam: THREE.PerspectiveCamera) {
   const el = renderer.domElement
+  const W = el.clientWidth
+  const H = el.clientHeight
+  const minX = (document.querySelector('.plan-card')?.getBoundingClientRect().right ?? 0) + 6
+  // The sound button's corner is taken as well.
+  const boxes: { x: number, y: number, w: number, h: number }[] = [{ x: W - 84, y: H - 84, w: 84, h: 84 }]
   for (const node of document.querySelectorAll<HTMLElement>('[data-site]')) {
+    const tag = node.firstElementChild as HTMLElement
     const flower = planner.variant.sites.find(f => f.id === node.dataset.site)
     planView.point(flower ?? { q: 0, r: 0 }, labelAt)
     // Near flowers carry the tag on their outer side, so it never covers the flower below.
@@ -907,10 +913,36 @@ function updateLabels(cam: THREE.PerspectiveCamera) {
     else if (side === 'under') labelAt.z += 0.3
     else labelAt.set(labelAt.x + (side === 'left' ? -0.55 : 0.55), labelAt.y + 0.45, labelAt.z)
     labelAt.project(cam)
-    const x = (labelAt.x * 0.5 + 0.5) * el.clientWidth
-    const y = (-labelAt.y * 0.5 + 0.5) * el.clientHeight
-    node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+    const x = (labelAt.x * 0.5 + 0.5) * W
+    const y = (-labelAt.y * 0.5 + 0.5) * H
+    const w = tag.offsetWidth
+    const h = tag.offsetHeight
+    const ax = side === 'left' ? w : side === 'right' ? 0 : w / 2
+    const ay = side === 'under' ? -6 : side === 'over' ? h : h / 2
+    const box = placeTag({ x: x - ax, y: y - ay, w, h }, boxes, minX, W, H)
+    boxes.push(box)
+    node.style.transform = `translate(${(box.x + ax).toFixed(1)}px, ${(box.y + ay).toFixed(1)}px)`
   }
+}
+
+/** The free spot nearest to where the tag wants to be. */
+function placeTag(want: { x: number, y: number, w: number, h: number }, taken: typeof want[], minX: number, W: number, H: number) {
+  const fit = (x: number, y: number) => ({ ...want, x: Math.min(Math.max(x, minX), W - want.w - 6), y: Math.min(Math.max(y, 6), H - want.h - 6) })
+  const free = (a: typeof want) => !taken.some(b => a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 4 && b.y < a.y + a.h + 4)
+  const first = fit(want.x, want.y)
+  if (free(first)) return first
+  let best = first
+  let cost = Infinity
+  for (const b of taken) {
+    for (const c of [fit(first.x, b.y - want.h - 5), fit(first.x, b.y + b.h + 5), fit(b.x - want.w - 5, first.y), fit(b.x + b.w + 5, first.y)]) {
+      const d = Math.hypot(c.x - first.x, c.y - first.y)
+      if (d < cost && free(c)) {
+        best = c
+        cost = d
+      }
+    }
+  }
+  return best
 }
 
 /** Base distance multiplier for the current scene. */

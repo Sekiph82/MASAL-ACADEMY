@@ -156,7 +156,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
               : 'Yatakların hepsi dolu. Arı Yatakhanesi kur veya bir yardımcı arıyı çayıra uğurla.' }}
           </p>
           <p v-if="!colony.bees.length" class="blurb">
-            Henüz yardımcın yok. Yabani arılar çayırlarda, çiçekliklerde, su başında ve ormanda dolaşır. Yanlarına uçup <span class="kbd">F</span> tuşuna basarak arkadaşlık dansını deneyebilirsin. Komşu Arıların Yuvası’nda seni bekleyen bir Bombus var.
+            Henüz yardımcın yok. Yabani arılar çayırlarda, çiçekliklerde, su başında ve ormanda dolaşır. Yanlarına uçup arkadaşlık dansını deneyebilirsin. Komşu Arıların Yuvası’nda seni bekleyen bir Bombus var.
           </p>
           <p v-if="onlyBee" id="only-bee-note" class="note">
             Kovanda en az bir arı kalmalı.
@@ -255,9 +255,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
         </ul>
       </div>
 
-      <p class="keys hide-touch">
-        Kapatmak için <span class="kbd">{{ sheet === 'colony' ? 'C' : 'U' }}</span> veya <span class="kbd">Esc</span>
-      </p>
     </section>
   </Transition>
 

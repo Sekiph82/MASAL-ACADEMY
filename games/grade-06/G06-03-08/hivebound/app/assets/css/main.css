@@ -172,3 +172,11 @@ button {
 .kbd {
   display: none !important;
 }
+
+/* Game-Anything çekirdeğinin İngilizce "son oyunlar" kutusu öğrenciye gösterilmez. */
+[data-ga-run-history],
+[data-ga-history-container],
+[data-ga-history],
+[data-ga-history-label] {
+  display: none !important;
+}
