@@ -12,7 +12,7 @@ export function groundZ(x, y) {
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const axisX = (z) => .030 * Math.sin(z * .55 + .4) - .030 * Math.sin(.55 * 6.56 + .4), axisY = (z) => .035 * Math.sin(z * .42 + 2) - .035 * Math.sin(.42 * 6.56 + 2);
 export const limbAxis = (s) => [s, .10 * Math.sin(s * 1.15 + .2) * ss(.2, 1.6, s) + .02 * Math.sin(s * 3.7), 6.395 + .070 * s + .055 * Math.sin(s * 1.55 - .6) * ss(.2, 1.4, s) + .012 * Math.sin(s * 5.1)];
-const limbR = (s) => { let r = .084 * Math.pow(Math.max(1 - s / 5.35, 0), .72) + .030 * Math.exp(-(((s - .24) / .10) ** 2)); for (const [k, a] of [[1.15, .010], [2.05, .008], [2.95, .009], [3.75, .006]]) r += a * Math.exp(-(((s - k) / .05) ** 2)); return Math.max(r, .007); };
+export const limbR = (s) => { let r = .084 * Math.pow(Math.max(1 - s / 5.35, 0), .72) + .030 * Math.exp(-(((s - .24) / .10) ** 2)); for (const [k, a] of [[1.15, .010], [2.05, .008], [2.95, .009], [3.75, .006]]) r += a * Math.exp(-(((s - k) / .05) ** 2)); return Math.max(r, .007); };
 export const landAxis = (s) => [6.55 + s, -.10 + .16 * Math.sin(s * .9 + .3) + .015 * Math.sin(s * 4.3), 6.02 + .10 * s + .03 * Math.sin(s * 2.2)];
 const landR = (s) => .012 + .05 * Math.pow(Math.max(s, 0) / 3.4, .7);
 

@@ -251,13 +251,14 @@ const rope = () => merge([
   [cyl(.014, .014, .20, 8), '#c9a25c', at(.10, -.08, .02, 0, Math.PI / 2, .6), 5],
   [cyl(.02, .02, .045, 8), '#a8452f', at(.19, -.14, .02, 0, Math.PI / 2, .6), 5],
 ]);
-const flask = () => merge([
+// matara yan yatar: ayakta ince uzun durunca dar ekrana sığmıyordu
+const flask = () => merge(moved([
   [cyl(.055, .055, .17, 24), '#2f7f8f', at(0, 0, .095), 3],
   [cyl(.030, .055, .035, 24), '#2f7f8f', at(0, 0, .197), 3],
   [cyl(.028, .028, .035, 20), '#20262a', at(0, 0, .232), 0],
   [ring(.026, .007), '#20262a', at(0, 0, .262, Math.PI / 2, 0, 0), 0],
   [cyl(.0565, .0565, .05, 24, true), '#d9b25a', at(0, 0, .095), 5],
-]);
+], at(0, 0, .057, 0, Math.PI / 2, 0)));
 const paper_map = () => merge([
   ...[0, 1, 2].map((i) => [box(.10, .17, .006), i === 1 ? '#d8cf9f' : '#eadfae', at(-.098 + i * .098, 0, .018 + (i === 1 ? .012 : 0), 0, i === 0 ? -.13 : i === 2 ? .13 : 0, 0), 5]),
   [box(.20, .010, .004), '#4a86b8', at(.01, .02, .040, 0, 0, .5), 0],
@@ -394,7 +395,24 @@ export function propKit(B, U, { bark, images = {} } = {}) {
   const face = (cam) => { for (const it of items.values()) if (it.billboard) { const a = Math.atan2(cam.position.y - it.pos.y, cam.position.x - it.pos.x); it.o.rotation.z = a; it.s.rotation.z = a; } };
   /** Elde taşınan ya da yerine konan nesne. */
   const pose = (id, pos, yaw, scale) => { const it = items.get(id); if (!it) return; for (const o of [it.o, it.s]) { o.position.fromArray(pos); o.rotation.z = yaw; o.scale.setScalar(scale); } it.pos.fromArray(pos); it.billboard = false; };
-  return { add, sign, person, pose, remove, clear, rim, move, face, items, get: (id) => items.get(id) };
+  /** Bir türün en uzun kenarı (ölçek 1'de): sincap dünyasında boy ayarı için. */
+  const size = (kind) => { const b = geo(kind).boundingBox; return Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); };
+  /** Nesnenin dünyadaki noktaları (gölge hariç; köşe noktalarından seyrek örnek): ekrandaki kutusu bunlardan ölçülür. */
+  const corners = (id) => {
+    const it = items.get(id); if (!it) return null;
+    it.o.updateMatrixWorld(true);
+    // duran nesne için her karede yeniden hesaplanmaz
+    if (it.seen?.equals(it.o.matrixWorld)) return it.points;
+    (it.seen ||= new THREE.Matrix4()).copy(it.o.matrixWorld);
+    const out = it.points = [];
+    for (const m of it.o.children) {
+      if (m.geometry === blobGeo) continue;
+      const p = m.geometry.attributes.position, step = Math.max(1, Math.floor(p.count / 400));
+      for (let k = 0; k < p.count; k += step) out.push(new THREE.Vector3().fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld));
+    }
+    return out;
+  };
+  return { add, sign, person, pose, remove, clear, rim, move, face, size, corners, items, get: (id) => items.get(id) };
 }
 
 // ------------------------------------------------------------ duman, alev, damla

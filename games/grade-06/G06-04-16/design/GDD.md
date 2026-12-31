@@ -43,3 +43,11 @@ Uygulanan: kare süresi ölçümü (`summarizeFrameTimes`), uyarlanır çözün�
 
 ## Üst kaynak dosyasında yapılan yerel değişiklik
 - `game/forest/build.js` (MIT, opus-demos «Out on a limb»): yerdeki yapraklar aranacak eşyaların olduğu yerde küçülür (`uTidy`), sincap eşyaları görebilsin diye.
+
+## Adım 3 (L1–L5): seçme ve geçme kuralı
+- Sincap dünyasında eşya sincap boyundadır (en uzun kenar ~0,13 m; olta 0,2 m) ve yaşlı meşenin dalında durur.
+- «Bunu al» yalnız nesnenin ekran kutusu genişliğin %8–45'i, bütünü ekranda, kart ve düğme altında değilken çıkar. Yanında durunca kamera geri çekilip nesneye bakar. Kovuğun içinden seçilmez.
+- Geçme: tek seçimli görevde art arda iki ayrı ipucunda yardımsız doğru; çok seçimli görevde en az üç yardımsız doğru seçim. Yapılmış işi olan görevde yanlış yalnız o adımı yineletir.
+- L4: dört ayrı çöp (bottle, tin, newspaper, jar) yer sözleriyle bulunur, her biri kendi kutusuna gider. Cümle parçaları küçük harfli; yanlış parçalar gerçek hatalardan (fiil biçimi, mustn't, a/some, yer sözü).
+- Ses yoksa ya da kapalıysa duyuru okunur; yardım sayılmaz.
+- Kanıt: `qa/pick.cjs` (her seçilebilir şeyin düğme anındaki kutusu).

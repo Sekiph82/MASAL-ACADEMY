@@ -1,6 +1,6 @@
 // L05–L20'nin ormandaki kurulumu. Hangi cevabın doğru olduğu burada bilinmez: yalnız yer, nesne ve ad.
 import { groundZ, landAxis } from './forest/world.js';
-import { SITES, NAMED_SITES, SQUIRREL_SPOTS, JAY_SPOTS, ARENA, arenaPoint, arenaRow, riverY } from './places.js';
+import { SITES, NAMED_SITES, JAY_SPOTS, ARENA, LIMB_S, onLimb, arenaPoint, arenaRow, riverY } from './places.js';
 
 const g = (x, y, lift = 0) => [x, y, groundZ(x, y) + lift];
 const rotate = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
@@ -15,11 +15,11 @@ export function problem(E, fx, name, [x, y], scale = 1, dirty = true) {
   else if (name === 'fire') {
     E.kit.add('p-fire', 'fire', g(x, y), 0, { scale: 1.6 * s });
     fx.push({ id: 'flame', e: E.fx.add('flame', g(x, y, .05)) }, { id: 'smoke', e: E.fx.add('smoke', g(x, y, .2)) });
-  } else if (name === 'stumps') E.kit.add('p-stumps', 'stumps', g(x, y), 0, { scale: 1.3 * s, blob: false });
+  } else if (name === 'stumps') E.kit.add('p-stumps', 'stumps', g(x, y), 0, { scale: 1.0 * s, blob: false });
   else if (name === 'tap') {
-    E.kit.add('p-tap', 'tap', g(x, y), 0, { scale: 1.6 * s, gloss: .8 });
-    E.water.puddle(x + .26 * s, y, .34 * s);
-    fx.push({ id: 'drip', e: E.fx.add('drip', [x + .215 * 1.6 * s, y, groundZ(x, y) + .50 * 1.6 * s]) });
+    E.kit.add('p-tap', 'tap', g(x, y), 0, { scale: 2.2 * s, gloss: .8 });
+    E.water.puddle(x + .36 * s, y, .42 * s);
+    fx.push({ id: 'drip', e: E.fx.add('drip', [x + .215 * 2.2 * s, y, groundZ(x, y) + .50 * 2.2 * s]) });
   } else if (name === 'river' && dirty) {
     // derede yüzen çöpler
     [[-.7, .05], [.05, -.18], [.75, .12]].forEach(([dx], i) => E.kit.add(`p-river-${i}`, 'litterRest', [x + dx, riverY(x + dx), groundZ(x + dx, riverY(x + dx)) + .03], i * 2.1, { scale: 1.5 * s, blob: false }));
@@ -32,11 +32,12 @@ const SQ_START = { at: [1.45, -.42], look: [2.9, -.22] };
 const SIGN_START = [2.3, -.55];   // levhalar için uzun dalın ötesinden başlanır
 const PREP_LOG = [3.2, -.4];
 function squirrelItems(E, kind, ids, n) {
-  const spots = rotate(SQUIRREL_SPOTS.slice(0, ids.length), n);
+  // eşyalar yaşlı meşenin dalında, sincap boyunda: en uzun kenarı bir sincap kadar
+  const spots = rotate(LIMB_S.slice(0, ids.length), n);
   return ids.map((id, i) => {
-    const [x, y] = spots[i];
-    E.kit.add(id, id, g(x, y, .05), 2.2 + i * 1.3, { scale: id === 'rope' ? 1.25 : id === 'tent' || id === 'bucket' ? 1.3 : 1.9, gloss: .6 });
-    return { id, item: id, at: g(x, y, .05), reach: id === 'tent' ? .5 : .42, label: `en.${id}` };
+    const at = onLimb(spots[i]);
+    E.kit.add(id, id, at, id === 'rod' || id === 'flask' ? 1.57 : 1.2 + i * 1.9, { scale: (id === 'rod' ? .2 : id === 'flask' ? .16 : .13) / E.kit.size(id), gloss: .6, blob: false });
+    return { id, item: id, at: [at[0], at[1], at[2] + .03], label: `en.${id}` };
   });
 }
 // «on / under / behind / between»: dört aynı pusula, dört farklı yer
@@ -159,7 +160,8 @@ function humanScene(E, n, steps, layout, fx) {
 export function buildStep(E, { n, who, opts, variantIndex, steps, layout, fx }) {
   if (who === 'squirrel') {
     const cands = n === 7 ? prepSpots(E) : SIGN_TEXT[opts[0]] ? squirrelSigns(E, opts, variantIndex) : squirrelItems(E, n, opts, variantIndex);
-    return { cands, start: { at: g(...(SIGN_TEXT[opts[0]] ? SIGN_START : SQ_START.at), .04), look: heading(SQ_START.at, SQ_START.look), pitch: -.12 } };
+    const limb = !(n === 7 || SIGN_TEXT[opts[0]]);
+    return { cands, start: limb ? { at: null, look: null, pitch: -.3 } : { at: g(...(SIGN_TEXT[opts[0]] ? SIGN_START : SQ_START.at), .04), look: heading(SQ_START.at, SQ_START.look), pitch: -.12 } };
   }
   if (who === 'jay') {
     const cands = jayItems(E, opts, fx, n);

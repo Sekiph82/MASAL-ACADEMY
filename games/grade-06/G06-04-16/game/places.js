@@ -1,10 +1,17 @@
 // Ormandaki yerler: harita, yol göstergesi ve görev nesneleri aynı verileri kullanır (biri kayarsa hepsi kayar).
 // Saf işlevler (DOM ve ekran yok); tests/unit/games/G06-04-16.test.ts doğrudan yükler.
-import { limbAxis, landAxis } from './forest/world.js';
+import { limbAxis, limbR, landAxis } from './forest/world.js';
 
 export const SITES = { litter: [4.6, -2.9], fire: [-3.2, 2.1], stumps: [6.6, 2.7], tap: [-3.6, -2.4] };
 export const CAMP_S = [.2, .95, 1.75, 2.55];            // devrik kütükteki dört eşya yeri
 export const BRANCH_S = [1.45, 2.55];                   // uzun daldaki iki eşya yeri
+export const TREE_S = [1.15, 1.85, 2.55, 3.25];            // ilk görevde yaşlı meşenin dalındaki dört yer
+export const LIMB_S = [1.0, 1.55, 2.1, 2.65, 3.2, 3.75]; // sonraki görevlerde dal üstündeki yerler
+/** Dalın üstünde duran bir nesnenin ayak noktası. */
+export const onLimb = (s) => { const [x, y, z] = limbAxis(s); return [x, y, z + limbR(s) - .004]; };
+/** Toplanacak çöplerin yerleri: ipucundaki yer sözleriyle bulunur. Kutunun (jar) yeri devrik kütüğün üstü. */
+export const LITTER_AT = { bottle: [3.0, -3.9], can: [-1.05, .5], tent: [-2.7, 2.5] };
+export const BIN_VIEW = { from: [.9, 1.3], to: [3.6, 1.9] };
 export const GROUND_SPOTS = [[2.9, -1.25], [3.45, .95]]; // yerdeki iki eşya yeri
 
 /** Devrik kütüğün noktası: dünya verisindeki satır düzenli 4×4 matrisle (placed.log). */
@@ -38,7 +45,7 @@ export function fromMap([px, py], w, h) { return [MAP.x0 + px / w * (MAP.x1 - MA
 
 /** Görevdeki arama alanı: seçeneklerin hepsini kapsar, hangi varyant olduğundan bağımsızdır. */
 export function taskArea(m, li) {
-  if (li === 0) return { at: mean(CAMP_S.map((s) => logPoint(m, s))), r: 2 };
+  if (li === 0) return { at: mean(TREE_S.map((s) => limbAxis(s))), r: 2 };
   if (li === 1) return { at: mean([...BRANCH_S.map((s) => limbAxis(s)), ...GROUND_SPOTS]), r: 2.4 };
   if (li === 2) return { at: mean(Object.values(SITES)), r: 7 };
   return null;

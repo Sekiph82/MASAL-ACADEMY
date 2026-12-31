@@ -17,7 +17,7 @@ import { propKit, particles, onGround } from './props.js';
 import { feeders, BAR, RIM } from './forest/feeders.js';
 import { stream } from './water.js';
 import { buildStep, problem, nearSuggestions, YAW } from './stages.js';
-import { SITES, CAMP_S, BRANCH_S, GROUND_SPOTS, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
+import { SITES, BRANCH_S, TREE_S, LITTER_AT, BIN_VIEW, onLimb, logPoint, GROUND_SPOTS, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
 import { mapView } from './map.js';
 import * as ERA from './era-graphics.js';
 
@@ -148,7 +148,7 @@ async function boot() {
     const moving = engine.live;
     if (!moving) { idle += real; player.speed = 0; if (who !== 'jay') player.update(real, { x: 0, y: 0 }); }
     else player.update(real, input);
-    camera.position.copy(player.eye); camera.quaternion.copy(player.quat);
+    camera.position.copy(player.eye); camera.quaternion.copy(player.quat); engine.lens?.(camera, real);
     U.uEye.value.copy(camera.position); if (Math.hypot(player.c.x - canAt.x, player.c.y - canAt.y) > me.stray) drawCanopy(player.c);
     const inside = player.den ? 1 - THREE.MathUtils.smoothstep(player.eye.x, .20, .33) : 0; U.uIndoor.value += (inside - U.uIndoor.value) * (1 - Math.exp(-real * 9));
     camera.updateMatrixWorld(true); kit.face(camera);
@@ -196,17 +196,17 @@ async function boot() {
 // insanın başladığı yer: sorunun 3,4 m berisinde, yüzü soruna dönük
 const START = { litter: [2.0, -.9], fire: [-.9, .4], stumps: [4.2, .6] };
 // eğreltisiz bırakılan açıklıklar: kütük, yerdeki eşyalar, dört sorun yeri ve insanın yürüdüğü yol
-const CLEAR = [...SQUIRREL_SPOTS.map(([x, y]) => [x, y, .75]), [2.4, -.2, 2.2], ...[0, 1.2, 2.4, 3.6].flatMap((f) => [-1.6, 0, 1.6].map((s) => [...arenaPoint(f, s), 1.3])), ...Array.from({ length: 34 }, (_, i) => [-9 + i * .68, riverY(-9 + i * .68), .85]), [2.0, .4, 1.7], [2.9, -.3, 1.3], [2.9, -1.3, 1.0], [3.5, 1.0, 1.0], ...Object.values(SITES).map(([x, y]) => [x, y, 1.9]), [3.2, -1.9, 1.4], [-2.0, 1.3, 1.4], [5.3, 1.6, 1.4]];
+const CLEAR = [...Object.values(LITTER_AT).map(([x, y]) => [x, y, 1.2]), ...SQUIRREL_SPOTS.map(([x, y]) => [x, y, .75]), [2.4, -.2, 2.2], ...[0, 1.2, 2.4, 3.6].flatMap((f) => [-1.6, 0, 1.6].map((s) => [...arenaPoint(f, s), 1.3])), ...Array.from({ length: 34 }, (_, i) => [-9 + i * .68, riverY(-9 + i * .68), .85]), [2.0, .4, 1.7], [2.9, -.3, 1.3], [2.9, -1.3, 1.0], [3.5, 1.0, 1.0], ...Object.values(SITES).map(([x, y]) => [x, y, 1.9]), [3.2, -1.9, 1.4], [-2.0, 1.3, 1.4], [5.3, 1.6, 1.4]];
 const TOOL_KIND = { bag: 'bag', bucket: 'bucket', sapling: 'youngTree', torch: 'torch' };
 
 function heading(from, to) { const x = to[0] - from[0], y = to[1] - from[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, 0]; }
-function campSpot(E, i) { const s = CAMP_S[i], p = new THREE.Vector3(...landAxis(s)).applyMatrix4(E.B.log), q = new THREE.Vector3(...landAxis(s + .1)).applyMatrix4(E.B.log); return { pos: [p.x, p.y, p.z + .032], yaw: Math.atan2(q.y - p.y, q.x - p.x) }; }
 
 let scene = { key: '', cands: [], labels: [], guide: [], fxList: [] };
 let near = null, walked = 0;
 
 function setupWorld(E) {
   E.frame = (real, T) => frame(E, real, T);
+  E.lens = lens;
   arrange(true);
 }
 
@@ -231,17 +231,21 @@ function arrange(first) {
   }
   if (S.li === 0) {
     E.become('squirrel');
-    lay.log.forEach((thing, i) => { const s = campSpot(E, i); E.kit.add(thing, thing, s.pos, s.yaw, { gloss: .5, scale: .75 }); scene.cands.push({ id: thing, item: thing, at: s.pos, reach: thing === 'rod' ? .40 : .30, word: thing }); });
-    E.place([3.05, -.05, groundZ(3.05, -.05) + .04], [-1, -.06, 0], -.02);
+    lay.log.forEach((thing, i) => {
+      const pos = onLimb(TREE_S[i]);
+      // olta dala dik yatar: uçtan bakınca incecik görünmesin
+      E.kit.add(thing, thing, pos, thing === 'rod' ? 1.57 : 1.3 + i * 1.7, { gloss: .5, scale: (thing === 'rod' ? .2 : .13) / E.kit.size(thing), blob: false });
+      scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03], word: thing });
+    });
+    E.place(null); E.player.pitch = -.28;
     scene.guide = [scene.cands[1].at];
   } else if (S.li === 1) {
     E.become('squirrel');
-    const limbTop = (s, up) => { const a = limbAxis(s); return [a[0], a[1], a[2] + up]; };
-    const spots = { branch: [limbTop(BRANCH_S[0], .070), limbTop(BRANCH_S[1], .056)], ground: GROUND_SPOTS.map(([x, y]) => onGround(x, y, .01)) };
+    const spots = { branch: BRANCH_S.map((s) => onLimb(s)), ground: GROUND_SPOTS.map(([x, y]) => onGround(x, y, .01)) };
     for (const where of ['branch', 'ground']) lay[where].forEach((thing, i) => {
       const id = `${thing}-${where}`, pos = spots[where][i];
-      E.kit.add(id, thing, pos, where === 'branch' ? .15 : 1.2 + i, { gloss: .5, scale: where === 'ground' ? 1.4 : .55 });
-      scene.cands.push({ id, item: id, at: pos, reach: where === 'ground' ? .40 : .36 });
+      E.kit.add(id, thing, pos, where === 'branch' ? .6 : 1.2 + i, { gloss: .5, scale: .13 / E.kit.size(thing), blob: where === 'ground' });
+      scene.cands.push({ id, item: id, at: [pos[0], pos[1], pos[2] + .03] });
     });
     E.place(null); E.player.pitch = -.12;
     scene.guide = scene.cands.map((c) => c.at);
@@ -254,11 +258,18 @@ function arrange(first) {
     E.become('human');
     const from = START[v], to = site(v), h = heading(from, to), side = [-h[1], h[0]];
     const pt = (f, s, lift = 0) => onGround(from[0] + h[0] * f + side[0] * s, from[1] + h[1] * f + side[1] * s, lift);
-    lay.tools.forEach((tool, i) => { const pos = pt(2.2 + (i % 2) * .25, (i - 1.5) * .86 + .25); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
-    scene.h = h; scene.side = side; scene.pt = pt; scene.site = to;
+    // araçlar kampın çevresine dağınık durur, sıraya dizilmez
+    lay.tools.forEach((tool, i) => { const [f, s] = [[1.7, -1.25], [2.9, -.15], [1.8, 1.05], [3.4, 1.55]][i], pos = pt(f, s); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
+    scene.h = h; scene.side = side; scene.pt = pt; scene.site = to; scene.from3 = [from[0], from[1], 0];
     if (v === 'litter') {
-      [[-.5, -.35], [.15, .55], [.55, -.1], [-.2, .18]].forEach(([dx, dy], i) => { const pos = onGround(to[0] + dx, to[1] + dy, .02); E.kit.add(`collect-${i + 1}`, ['litterBottle', 'litterCan', 'litterBag', 'litterBottle'][i], pos, i * 1.7); });
-      lay.bins.forEach((b, i) => { const pos = pt(2.7, (i - 1.5) * .55 + 1.6); E.kit.add(`bin-${b}`, 'bin', pos, Math.atan2(h[1], h[0]) + Math.PI); });
+      // dört çöp ormanın dört ayrı köşesinde; yerlerini ipucundaki yer sözleri söyler
+      E.kit.add('tent', 'tent', onGround(...LITTER_AT.tent, 0), -.55, { scale: 2.4 });
+      const logTop = logPoint(E.D.placed.log[1], 1.2);
+      const where = { bottle: onGround(...LITTER_AT.bottle, .01), can: onGround(...LITTER_AT.can, .01), newspaper: onGround(LITTER_AT.tent[0] + 1.45, LITTER_AT.tent[1] - .9, .01), jar: [logTop[0], logTop[1], logTop[2] + .05] };
+      const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' };
+      R.LITTER.forEach((thing, i) => E.kit.add(`collect-${i + 1}`, kind[thing], where[thing], 1.1 + i * 1.9, { gloss: .5, scale: thing === 'newspaper' || thing === 'jar' ? 1.3 : 1.2, blob: thing !== 'jar' }));
+      const bh = heading(BIN_VIEW.from, BIN_VIEW.to), bs = [-bh[1], bh[0]];
+      lay.bins.forEach((b, i) => { const k = (i - 1.5) * .62; E.kit.add(`bin-${b}`, 'bin', onGround(BIN_VIEW.to[0] + bs[0] * k, BIN_VIEW.to[1] + bs[1] * k), Math.atan2(bh[1], bh[0]) + Math.PI); });
     }
     if (v === 'stumps') [[-.2, -1.0], [.85, -.55], [1.3, .35]].forEach(([dx, dy], i) => E.kit.add(`plant-${i + 1}`, 'soil', onGround(to[0] + dx, to[1] + dy, .0), 0, { scale: 1.3 }));
     E.place([from[0], from[1], 0], h, -.46);
@@ -348,8 +359,10 @@ function updateWorld() {
   if (S.stage === 'tell' && !scene.faced) { scene.faced = true; E.place(scene.from, scene.h, -.4); }
   if (!['intro', 'tool'].includes(S.stage)) for (const k of R.TOOLS) E.kit.remove(`tool-${k}`);
   if (v === 'litter') {
+    E.kit.remove('p-litter');
     for (const w of S.done_work) if (!(E.pick.busy && scene.picking === w)) E.kit.remove(w);
-    if (S.done_work.length === 4) E.kit.remove('p-litter');
+    // ayırma zamanı: dört kutu karşıda, adları görünür
+    if (S.stage === 'bin' && !scene.atBins) { scene.atBins = true; E.place(onGround(...BIN_VIEW.from), heading(BIN_VIEW.from, BIN_VIEW.to), -.38); }
   }
   if (v === 'fire' && S.done_work.includes('pour')) for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
   if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .25 }); scene.grow = (scene.grow || []).concat(w); } }
@@ -357,40 +370,138 @@ function updateWorld() {
 
 // ------------------------------------------------------------ her kare: yakınlık, etiketler, yol gösterici
 const V3 = new THREE.Vector3();
-function reachTarget() {
-  const E = engine, S = K.S; if (!E.live) return null;
-  const c = E.player.c, stage = S.stage;
-  let list = [];
-  if (R.level(S).task) {
-    if (stage === 'find') list = scene.cands.map((x) => { const flat = Math.hypot(c.x - x.at[0], c.y - x.at[1]); return { action: `take-${x.id}`, at: x.at, d: E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat, reach: x.reach, item: x.item,
-      ok: E.who !== 'jay' || (c.z - x.at[2] < x.air && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (flat || 1) > .35) }; });
-  } else if (stage === 'find' && S.li < 2) list = scene.cands.map((x) => ({ action: `take-${x.id}`, at: x.at, d: c.distanceTo(V3.fromArray(x.at)), reach: x.reach, item: x.item }));
-  else if (stage === 'find') list = scene.cands.map((x) => ({ action: `take-${x.id}`, at: x.at, d: Math.hypot(c.x - x.at[0], c.y - x.at[1]), reach: x.reach, item: null,
-    // kuş alçakta ve yüzü o yere dönükse bildirebilir: gördüğünü bildirir
-    ok: c.z - x.at[2] < x.air && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (Math.hypot(x.at[0] - c.x, x.at[1] - c.y) || 1) > .35 }));
-  else if (stage === 'tool') list = scene.cands.map((x) => ({ action: `tool-${x.id}`, at: x.at, d: Math.hypot(c.x - x.at[0], c.y - x.at[1]), reach: x.reach, item: x.item }));
-  else if (stage === 'do') {
+/** Yanına gidilip seçilebilecek şeyler (doğrusu yanlışı belli değil). */
+function pickables() {
+  const E = engine, S = K.S, stage = S.stage;
+  if (stage === 'find') return scene.cands.map((x) => ({ action: `take-${x.id}`, at: x.at, item: E.kit.get(x.item) ? x.item : E.kit.get(`p-${x.id}`) ? `p-${x.id}` : E.kit.get(`p-${x.id}-0`) ? `p-${x.id}-0` : null, air: x.air }));
+  if (stage === 'tool') return scene.cands.map((x) => ({ action: `tool-${x.id}`, at: x.at, item: x.item }));
+  if (stage === 'do') {
     const v = R.variant(S);
-    for (const w of R.FIX[v].works) {
-      if (S.done_work.includes(w)) continue;
-      const it = w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w); if (!it) continue;
-      list.push({ action: w, at: it.pos.toArray(), d: Math.hypot(c.x - it.pos.x, c.y - it.pos.y), reach: w === 'pour' ? 1.7 : 1.0, item: w === 'pour' ? 'p-fire' : w });
-    }
-  } else if (stage === 'bin') list = R.BINS.map((b) => { const it = E.kit.get(`bin-${b}`); return { action: `bin-${b}`, at: it.pos.toArray(), d: Math.hypot(c.x - it.pos.x, c.y - it.pos.y), reach: .95, item: `bin-${b}` }; });
-  let best = null;
-  if (E.who === 'human') {
-    // insan yukarıdan bakar: yalnız ekranda görünen seçilir; birden çoksa ortaya en yakın (baktığı) olan
-    for (const x of list) {
-      const v = V3.fromArray(x.at).project(E.camera), flat = Math.hypot(c.x - x.at[0], c.y - x.at[1]);
-      const seen = flat < x.reach + .62 && v.z < 1 && Math.abs(v.x) < .86 && Math.abs(v.y) < 1.08;
-      if (!seen && flat > .55) continue; // dibinde duruyorsa da seçilebilir; bakış ona eğilir
-      x.score = (seen ? Math.abs(v.x) : 1) + .3 * flat;
-      if (!best || x.score < best.score) best = x;
-    }
-    return best;
+    return R.FIX[v].works.filter((w) => !S.done_work.includes(w)).map((w) => { const item = w === 'pour' ? 'p-fire' : w, it = E.kit.get(item); return it && { action: w, at: it.pos.toArray(), item }; }).filter(Boolean);
   }
-  for (const x of list) if (x.ok !== false && x.d < x.reach && (!best || x.d / x.reach < best.d / best.reach)) best = x;
+  if (stage === 'bin') return R.BINS.map((b) => ({ action: `bin-${b}`, at: E.kit.get(`bin-${b}`).pos.toArray(), item: `bin-${b}` }));
+  return [];
+}
+/** Nesnenin köşeleri; kit nesnesi olmayan yer (kuşun gördüğü alan) için yarım metrelik bir kutu. */
+function cornersOf(x) {
+  const c = x.item && engine.kit.corners(x.item);
+  if (c?.length) return c;
+  return [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, .5].map((h) => new THREE.Vector3(x.at[0] + a * .4, x.at[1] + b * .4, x.at[2] + h))));
+}
+/** Bakış noktası bir nesnenin (çadır, kutu) içinde ya da ardında mı? */
+const BOX = new THREE.Box3();
+function inThing(p, except) {
+  for (const id of engine.kit.items.keys()) {
+    if (id === except || id !== 'tent') continue; // yalnız çadır görüşü kapatacak kadar büyük ve içi dolu
+    const c = engine.kit.corners(id);
+    if (c?.length && BOX.setFromPoints(c).expandByScalar(.04).containsPoint(p)) return true;
+  }
+  return false;
+}
+function blocked(from, to, except) {
+  const p = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) { p.copy(from).lerp(to, i / 10); if (engine.world.query(p, .02).d < -.015 || (i % 2 === 0 && inThing(p, except))) return true; }
+  return false;
+}
+const UI_BOXES = ['card', 'tools', 'map-btn', 'leap', 'mute'];
+/**
+ * «Bunu al» ancak nesnenin tamamı görünürken çıkar: ekran kutusu genişliğin %8–45'i, bütünü ekranın içinde,
+ * kartın ve düğmelerin altında değil, arkada bir gövdenin gerisinde değil.
+ */
+function screenBox(x) {
+  const E = engine, W = innerWidth, H = innerHeight;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const mid = new THREE.Vector3(), pts = cornersOf(x);
+  for (const p of pts) {
+    mid.add(p);
+    const v = V3.copy(p).project(E.camera);
+    if (v.z > 1) return null;
+    const px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H;
+    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+  }
+  const w = (x1 - x0) / W;
+  screenBox.why = { w: +w.toFixed(3), box: [x0, y0, x1, y1].map(Math.round) };
+  if (w < .08 || w > .45 || x0 < 4 || y0 < 4 || x1 > W - 4 || y1 > H - 4) return null;
+  const rects = UI_BOXES.map((id) => $(id)?.getBoundingClientRect()).filter((r) => r && r.width);
+  rects.push({ left: W / 2 - 190, right: W / 2 + 190, top: H - 108, bottom: H }); // iş düğmesinin yeri
+  if (rects.some((r) => x0 < r.right && x1 > r.left && y0 < r.bottom && y1 > r.top)) return null;
+  mid.divideScalar(pts.length);
+  if (blocked(E.camera.position, mid, x.item)) return null;
+  return { w, x0, y0, x1, y1, off: Math.abs((x0 + x1) / W - 1) + .3 * Math.abs((y0 + y1) / H - 1) };
+}
+const FAR = { squirrel: .8, human: 5, jay: 4.2 };
+function reachTarget() {
+  const E = engine; if (!E.live || E.hold) return null;
+  // kovuğun içinden seçilmez: sincap dala çıkar
+  if (E.who === 'squirrel' && E.player.den) return null;
+  const c = E.player.c;
+  let best = null;
+  for (const x of pickables()) {
+    const flat = Math.hypot(c.x - x.at[0], c.y - x.at[1]), d = E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat;
+    if (d > FAR[E.who]) continue;
+    // kuş alçakta ve yüzü o yere dönükse bildirebilir: gördüğünü bildirir
+    if (E.who === 'jay' && focus.on !== x.action && !(c.z - x.at[2] < (x.air ?? 3.4) && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (flat || 1) > .35)) continue;
+    const box = screenBox(x); if (!box) continue;
+    x.box = box; x.score = box.off + .2 * d;
+    if (!best || x.score < best.score) best = x;
+  }
   return best;
+}
+
+// ------------------------------------------------------------ bakış: yanında durunca geri çekilip nesneye bakar
+const focus = { k: 0, on: null, pos: new THREE.Vector3(), at: new THREE.Vector3(), seen: new THREE.Vector3(), pitch: 0, rest: 0 };
+const LOOK = new THREE.Matrix4(), LOOKQ = new THREE.Quaternion(), camUp = new THREE.Vector3(0, 0, 1);
+function chooseFocus(E, real) {
+  const c = E.player.c, f = E.player.f, i = E.input;
+  // oyuncu yürürken, zıplarken ya da bakışı çevirirken kamera karışmaz
+  if (focus.seen.distanceTo(f) > .02 || Math.abs(E.player.pitch - focus.pitch) > .02) focus.rest = .35;
+  focus.seen.copy(f); focus.pitch = E.player.pitch;
+  focus.rest -= real;
+  if (!E.live || i.x || i.y || i.jump || E.player.grounded === false || focus.rest > 0 || E.pick.busy) { focus.on = null; return; }
+  const reach = E.who === 'squirrel' ? .55 : E.who === 'jay' ? 2.2 : 1.9; // kuş yalnız konmuşken (grounded)
+  let best = null, bd = 1e9;
+  for (const x of pickables()) {
+    const dx = x.at[0] - c.x, dy = x.at[1] - c.y, flat = Math.hypot(dx, dy), d = E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat;
+    if (d > (focus.on === x.action ? reach * 1.3 : reach)) continue;
+    if (E.who !== 'jay' && d > (E.who === 'human' ? .5 : .25) && (dx * f.x + dy * f.y) / (flat || 1) < .2) continue;
+    // en yakın değil, bakılan yöndeki en yakın
+    const score = d * (2 - (dx * f.x + dy * f.y) / (flat || 1));
+    if (score < bd) { bd = score; best = x; }
+  }
+  focus.on = best?.action || null; if (!best) return;
+  const pts = cornersOf(best), mid = focus.at.set(0, 0, 0);
+  for (const p of pts) mid.add(p);
+  mid.divideScalar(pts.length);
+  const radius = Math.max(...pts.map((p) => p.distanceTo(mid)));
+  const tanH = Math.tan(E.camera.fov * Math.PI / 360) * E.camera.aspect;
+  // genişliğe göre yaklaş (ince uzun fidan küçük kalmasın), boyu da ekrana sığsın
+  const wide = Math.max(...pts.map((p) => Math.hypot(p.x - mid.x, p.y - mid.y)));
+  const tanV = Math.tan(E.camera.fov * Math.PI / 360);
+  const dist = Math.min(2.4, Math.max(E.who === 'squirrel' ? .22 : .5, wide / (tanH * .18), radius / (tanV * .55)));
+  const dir = new THREE.Vector3().copy(E.player.eye).sub(mid);
+  dir.z = 0; dir.normalize();
+  // ince uzun nesneye (olta, fener) ucundan değil yanından bakılır
+  let xx = 0, yy = 0, xy = 0;
+  for (const p of pts) { const dx = p.x - mid.x, dy = p.y - mid.y; xx += dx * dx; yy += dy * dy; xy += dx * dy; }
+  const spread = Math.hypot(xx - yy, 2 * xy);
+  if (spread > .5 * (xx + yy)) {
+    const along = .5 * Math.atan2(2 * xy, xx - yy), side = new THREE.Vector3(-Math.sin(along), Math.cos(along), 0);
+    dir.copy(side.multiplyScalar(side.dot(dir) < 0 ? -1 : 1));
+  }
+  // çadırın ya da gövdenin içine düşen bakış yerine yana dönülür
+  for (const turn of [0, .9, -.9, 1.8, -1.8, 3.14]) {
+    const side = dir.clone().applyAxisAngle(camUp, turn);
+    side.z = E.who === 'squirrel' ? .75 : .95; side.normalize();
+    focus.pos.copy(mid).addScaledVector(side, dist);
+    for (let n = 0; n < 6 && E.world.query(focus.pos, .02).d < .03; n++) focus.pos.z += .05;
+    if (!blocked(focus.pos, mid, best.item)) break;
+  }
+}
+function lens(camera, real) {
+  focus.k += ((focus.on ? 1 : 0) - focus.k) * Math.min(1, real * 6);
+  if (focus.k < .002) return;
+  camera.position.lerp(focus.pos, focus.k);
+  camera.quaternion.slerp(LOOKQ.setFromRotationMatrix(LOOK.lookAt(focus.pos, focus.at, camera.up)), focus.k);
 }
 
 const labelEls = new Map();
@@ -401,7 +512,8 @@ function label(E, id, pos, text, lift) {
   V3.set(pos[0], pos[1], pos[2] + lift).project(E.camera);
   const w = innerWidth, h = innerHeight, x = (V3.x + 1) / 2 * w, y = (1 - V3.y) / 2 * h;
   const card = $('card').getBoundingClientRect();
-  const show = V3.z < 1 && x > 60 && x < w - 60 && y > 70 && y < h - 150 && !(x < card.right + 70 && y < card.bottom + 24);
+  const under = $('do').firstElementChild?.getBoundingClientRect();
+  const show = V3.z < 1 && x > 40 && x < w - 40 && y > 40 && y < h - 8 && !(x < card.right + 50 && y < card.bottom + 20) && !(under && x > under.left - 40 && x < under.right + 40 && y > under.top - 4);
   el.hidden = !show;
   if (show) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
   return el;
@@ -411,14 +523,11 @@ function frame(E, real) {
   const S = K.S;
   if (R.level(S).task && E.who === 'human') holdCarried(E);
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
+  chooseFocus(E, real);
   const found = reachTarget();
   const id = found?.action || null;
-  if (id !== (near?.action || null)) {
-    near = found; E.kit.rim(found?.item || null); renderActions();
-    // insan seçtiği şeyi görsün: bakış bir an ona doğru eğilir
-    if (found && E.who === 'human') { const c = E.player.c, flat = Math.hypot(c.x - found.at[0], c.y - found.at[1]); scene.tilt = { to: -Math.min(.95, Math.atan2(c.z + 1.6 - found.at[2], Math.max(.4, flat))) * .85, left: 40 }; }
-  }
-  if (scene.tilt?.left > 0 && E.who === 'human') { scene.tilt.left -= 1; E.player.pitch += (scene.tilt.to - E.player.pitch) * .09; }
+  if (id !== (near?.action || null)) { near = found; E.kit.rim(found?.item || null); renderActions(); }
+  else if (found) near = found;
   const used = new Set();
   const want = (key, pos, text, lift) => { used.add(key); label(E, key, pos, text, lift); };
   if (E.live && S.li === 0 && S.stage === 'find') for (const c of scene.cands) {
@@ -426,7 +535,7 @@ function frame(E, real) {
     if (d < .75) { want(c.id, c.at, t(`en.${c.word}`), c.word === 'rod' ? .07 : .11); if (d < .42 && !scene.said?.[c.id]) { (scene.said ||= {})[c.id] = 1; say(t(`en.${c.word}`), 1); } }
   }
   if (E.live && S.li === 3 && (S.stage === 'tool' || S.stage === 'bin')) {
-    const list = S.stage === 'tool' ? scene.cands.map((c) => [c.id, c.at, t(`en.${c.id}`), .55]) : R.BINS.map((b) => [`bin-${b}`, E.kit.get(`bin-${b}`).pos.toArray(), t(`en.bin.${b}`), .72]);
+    const list = S.stage === 'tool' ? scene.cands.map((c) => [c.id, c.at, t(`en.${c.id}`), .5]) : R.BINS.map((b) => [`bin-${b}`, E.kit.get(`bin-${b}`).pos.toArray(), t(`en.bin.${b}`), .72]);
     for (const [key, pos, text, lift] of list) if (Math.hypot(E.player.c.x - pos[0], E.player.c.y - pos[1]) < 7) want(key, pos, text, lift);
   }
   // görevler: yanına gelinen şeyin İngilizce adı görünür (kurulum bunu isterse)
@@ -447,7 +556,7 @@ function frame(E, real) {
   let left = [];
   if (S.stage === 'tool') left = scene.guide.map((p) => [p[0], p[1]]);
   else if (S.stage === 'bin') left = R.BINS.map((bin) => E.kit.get(`bin-${bin}`).pos.toArray());
-  else if (S.stage === 'do') left = R.FIX[R.variant(S)].works.filter((w) => !S.done_work.includes(w)).map((w) => (w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w))?.pos.toArray()).filter(Boolean);
+  else if (S.stage === 'do' && R.variant(S) !== 'litter') left = R.FIX[R.variant(S)].works.filter((w) => !S.done_work.includes(w)).map((w) => (w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w))?.pos.toArray()).filter(Boolean);
   let area = E.live && !R.level(S).task ? guideArea(E.D.placed.log[1], S.li, S.stage, left) : null;
   if (E.live && R.level(S).task && scene.guide.length) { const at = [0, 1].map((k) => scene.guide.reduce((s, p) => s + p[k], 0) / scene.guide.length); area = { at, r: Math.max(2, ...scene.guide.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1]))) + 1 }; }
   E.guide.quiet = true;
@@ -495,6 +604,7 @@ function say(text, rate = .92) {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate; if (A.voice) try { u.voice = A.voice; } catch { /* cihaz sesi atanamadı: varsayılan */ } speechSynthesis.speak(u);
   } catch { /* ses yoksa yazı yeter */ }
 }
+const noVoice = () => muted || !window.speechSynthesis || !speechSynthesis.getVoices().some((v) => /^en/i.test(v.lang));
 function syncMute() {
   const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.textContent = t ? t(muted ? 'ui.soundOff' : 'ui.soundOn') : '';
   if (engine?.sound.ctx && engine.sound.on === muted) engine.sound.toggle();
@@ -516,6 +626,7 @@ function vars(v = {}) {
   if (v.problem) o.problemTr = t(`word.${v.problem}`);
   if (v.bin) o.binEn = t(`en.bin.${v.bin}`);
   if (v.pick) o.pickTr = wordName(v.pick);
+  if (v.item) { o.itemTr = wordName(v.item); o.itemEn = t(`en.${v.item}`); o.binTr = t(`bin.${v.bin}`); }
   return o;
 }
 function btn(action, cls, text, into) {
@@ -530,13 +641,12 @@ function renderActions() {
   const box = $('do'); box.replaceChildren();
   if (['intro', 'right', 'wrong'].includes(S.stage) && !free) {
     const id = S.stage === 'intro' ? 'ready' : S.stage === 'right' ? 'next' : 'again';
-    const text = S.stage === 'intro' ? t(`intro.go.${R.level(S).who}`) : t(S.stage === 'right' ? (S.hint > 0 ? 'ui.alone' : 'ui.next') : 'ui.tryNew');
+    const text = S.stage === 'intro' ? t(`intro.go.${R.level(S).who}`) : t(S.stage === 'right' ? (S.hint > 0 ? 'ui.alone' : S.clean < R.need(S) ? 'ui.oneMore' : 'ui.next') : 'ui.tryNew');
     btn(id, 'btn go ga-button', text, box).dataset.gaPrompt = id;
   } else if (near && ['find', 'tool', 'do', 'bin'].includes(S.stage)) {
     const a = near.action;
     const key = S.stage === 'find' ? (R.level(S).task ? R.step(S).verb || (engine.who === 'jay' ? 'ui.report' : engine.who === 'squirrel' ? 'ui.take' : 'ui.this') : S.li === 2 ? 'ui.report' : 'ui.take') : S.stage === 'tool' ? 'ui.use' : S.stage === 'bin' ? 'ui.drop' : a === 'pour' ? 'ui.pour' : a.startsWith('plant') ? 'ui.plant' : 'ui.pickUp';
-    // ilk bölüm öğretir: düğme eşyanın İngilizce adını da söyler; sonraki bölümlerde ad verilmez
-    btn(a, 'btn go ga-button', t(key) + (S.li === 0 ? `: ${t(`en.${near.item}`)}` : ''), box);
+    btn(a, 'btn go ga-button', t(key), box);
   }
 }
 function render() {
@@ -549,11 +659,13 @@ function render() {
   $('level').textContent = free ? t('hud.free') : t('hud.level', { n: S.li + 1, total: R.LEVELS.length });
   $('who').textContent = t(`who.${free ? 'squirrel' : eye}`);
   const goalKey = free ? 'goal.free' : stage === 'find' ? (lv.task ? `goal.L${lv.n}.${eye}` : `goal.L${lv.n}`) : stage === 'do' ? `goal.do.${R.variant(S)}` : `goal.${stage}`;
-  $('goal').textContent = t(goalKey);
+  $('goal').textContent = t(goalKey, goalKey === 'goal.bin' ? { item: t(`en.${R.litterNow(S)}`) } : undefined);
   if (lastAction === 'ready' && live) $('goal').dataset.gaConfirmed = 'ready'; else delete $('goal').dataset.gaConfirmed;
-  const clueOn = !free && ['find', 'tool', 'do', 'bin'].includes(stage);
+  const clueOn = !free && ['find', 'tool', 'do'] /* kutu adımında kart kısa kalır: kutuların adları altında kalmasın */.includes(stage);
   // duyuru bölümünde yazı saklıdır: dinlenir; «Yazıyı göster» ya da sessizde yazı gelir
-  const secret = clueOn && lv.hidden && !muted && !(S.hint > 0);
+  const secret = clueOn && lv.hidden && !S.reading && !(S.hint > 0);
+  // ses kapalıysa ya da aygıtta İngilizce ses yoksa duyuru okunur; bu yardım sayılmaz
+  if (ids.has('nosound')) setTimeout(() => { if (noVoice() && K.api.legalActions().some((a) => a.id === 'nosound')) K.api.step('nosound'); }, muted ? 0 : 1500);
   $('clue').hidden = !clueOn || secret; $('clue').textContent = clueOn ? sentenceFor(S) : '';
   $('clue-kind').hidden = !clueOn; $('clue-kind').textContent = clueOn ? t(secret ? 'hud.announcement' : 'hud.clue') : '';
   progress(S, lv, !free && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
@@ -581,12 +693,12 @@ function render() {
     card(`middle over ${stage}`);
     const h = document.createElement('h2'); h.textContent = t(stage === 'right' ? 'fb.title.right' : 'fb.title.wrong'); panel.append(h);
     const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
-    if (stage === 'right' && S.hint > 0) p(t('fb.oneMore'), 'how');
+    if (stage === 'right' && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
   } else if (stage === 'tell') {
     card('tell');
     p(t(lv.task ? `tell.L${lv.n}` : `tell.${R.variant(S)}`));
     p(sentenceFor(S), 'said-clue').lang = 'en';
-    { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? 1 : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
+    { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
     const words = R.sentence(S).words;
     const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
     line.textContent = S.said.length ? S.said.map((i) => words[i]).join(' ') : '…'; panel.append(line);
@@ -616,7 +728,7 @@ function progress(S, lv, on) {
   const box = $('steps'); box.hidden = !on; box.replaceChildren(); if (!on) return;
   let done = 0, total = 1;
   if (lv.task) { total = R.steps(S).length; done = S.step; }
-  else if (S.li === 3) { const v = R.variant(S), w = R.FIX[v].works.length, bin = v === 'litter' ? 1 : 0; total = 2 + w + bin; done = S.stage === 'tool' ? 0 : S.stage === 'do' ? 1 + S.done_work.length : S.stage === 'bin' ? 1 + w : total - 1; }
+  else if (S.li === 3) { const v = R.variant(S), w = R.FIX[v].works.length, bin = v === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = S.stage === 'tool' ? 0 : S.stage === 'do' ? 1 + S.done_work.length : S.stage === 'bin' ? 1 + w + S.sorted : total - 1; }
   const label = document.createElement('span'); label.textContent = t('hud.steps', { done, left: total - done }); box.append(label);
   for (let i = 0; i < total; i++) { const d = document.createElement('i'); d.className = i < done ? 'full' : i === done ? 'now' : ''; box.append(d); }
 }
@@ -625,7 +737,7 @@ function progress(S, lv, on) {
 function mapState() {
   const E = engine, S = K.S, c = E.player.c, f = E.player.f;
   return { you: [c.x, c.y], dir: [f.x, f.y],
-    clue: !free && ['find', 'tool', 'do', 'bin'].includes(S.stage) && !(R.level(S).hidden && !muted && !(S.hint > 0)) ? sentenceFor(S) : '',
+    clue: !free && ['find', 'tool', 'do', 'bin'].includes(S.stage) && !(R.level(S).hidden && !S.reading && !(S.hint > 0)) ? sentenceFor(S) : '',
     glow: !free && S.stage === 'find' && !R.level(S).task ? glowArea(E.D.placed.log[1], S.li, R.target(S), S.glow) : null,
     acorns: free ? free.spots.filter((_, i) => !free.found.has(i)).map((p) => [p[0], p[1]]) : null };
 }
@@ -644,6 +756,7 @@ let saveTimer = null;
 function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
 function onStep(action) {
   const S = K.S, id = action.id;
+  if (id === 'nosound') { render(); save(); return; }
   if (id === 'listen' || id === 'slow') { if (['find', 'tool', 'do', 'bin'].includes(S.stage)) say(sentenceFor(S), id === 'slow' ? .62 : .92); return; }
   lastAction = id;
   const E = engine;
@@ -689,7 +802,7 @@ window.GAI18n.then((table) => {
   };
   bridge.on('init', (p) => {
     muted = !!p.muted; nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-    if (p.savedSnapshot?.order && p.savedSnapshot.stage) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    if (p.savedSnapshot) { try { const ok = R.restoreState(p.savedSnapshot, K.api.snapshot()); if (ok) K.api.restore(ok); } catch { /* bozuk kayıt: baştan */ } }
     syncMute(); render();
   });
   bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -697,7 +810,7 @@ window.GAI18n.then((table) => {
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   K.api.reset(Number(params.get('seed')) || 1);
   render(); syncMute();
-  window.__WX__ = { mapState: () => mapState(), get engine() { return engine; }, get near() { return near; }, get scene() { return scene; }, get free() { return free; } };
+  window.__WX__ = { mapState: () => mapState(), get engine() { return engine; }, get near() { return near; }, get focus() { return focus; }, pickables, screenBox, get scene() { return scene; }, get free() { return free; } };
   // oyun API'si orman hazır olunca açılır: yükleme ekranı düğmeleri örterken oynanabilir görünmez
   return boot().then(() => { scene.key = ''; arrange(); render(); window.__GA__ = K.api; });
 }).catch((e) => { console.error(e); $('loadnote').textContent = 'Orman açılamadı. Sayfayı yenile.'; });

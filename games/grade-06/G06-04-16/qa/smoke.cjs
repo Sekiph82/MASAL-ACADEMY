@@ -27,7 +27,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
 
     /** Hedef eylemin düğmesi çıkana kadar parmakla yürü. */
     async function walk(action, limit = 70000) {
-      const SL = { x: Math.round(W * .14), y: H - 190, id: 1 }, SR = { x: Math.round(W * .72), y: Math.round(H * .5), id: 2 };
+      const SL = { x: Math.round(W * .14), y: H - 110, id: 1 }, SR = { x: Math.round(W * .72), y: Math.round(H * .5), id: 2 };
       const info = () => page.evaluate((action) => {
         const X = window.__WX__, E = X.engine, sc = X.scene, id = action.replace(/^(take|tool|bin)-/, '');
         let at = sc.cands.find((c) => c.id === id)?.at; if (/^(collect|plant|bin)-/.test(action)) at = E.kit.get(action)?.pos.toArray(); if (action === 'pour') at = E.kit.get('p-fire').pos.toArray();
@@ -36,19 +36,37 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       let down = false, stuck = 0, lastC = null; const trace = []; let sr = null; const end = Date.now() + limit;
       while (Date.now() < end) {
         const s = await info();
-        if (s.near === action) break;
+        // uzaktan çıkan düğmeyle yetinmez: nesnenin yanına kadar gider (yakında bakış ona döner)
+        if (s.near === action && (s.who === 'jay' || Math.hypot(s.at[0] - s.c[0], s.at[1] - s.c[1]) < (s.who === 'human' ? 1.05 : .55))) break;
+        // yanına gelince durur (çocuk gibi): kamera geri çekilip nesneye bakar
+        if (s.who !== 'jay' && Math.hypot(s.at[0] - s.c[0], s.at[1] - s.c[1]) < (s.who === 'human' ? 1.0 : .4) && Math.abs(s.at[2] - s.c[2]) < 1.8) {
+          if (down) { await touch('touchEnd', []); down = false; }
+          await page.waitForTimeout(1500);
+          if ((await info()).near === action) break;
+        }
+        // yerdeki hedef: sincap yuvanın altındaki gövdeden aşağı tırmanır (gövdeye yerinde konur, iniş parmakla)
+        if (s.who === 'squirrel' && s.at[2] < 1 && s.c[2] > .3) {
+          if (s.c[2] > 6 && !log.trunk) { await page.evaluate(() => window.__WX__.engine.place([.4, 0, 6.2], [0, 0, -1], -.6)); log.trunk = 1; }
+          if (!down) { await touch('touchStart', [SL]); sr = { ...SR }; await touch('touchStart', [SL, sr]); down = true; }
+          await touch('touchMove', [{ ...SL, y: SL.y - 52 }, sr]); await page.waitForTimeout(200); continue;
+        }
+        log.trunk = 0;
         const want = [s.at[0] - s.c[0], s.at[1] - s.c[1]], d = Math.hypot(...want);
         let err = Math.atan2(s.f[0] * want[1] - s.f[1] * want[0], s.f[0] * want[0] + s.f[1] * want[1]);
+        // kuş: nesne soru kartının altında kalmasın diye bakış biraz sola alınır (çocuk da öyle yapar)
+        if (s.who === 'jay' && d < 3.5) err += .22;
         if (!down) { await touch('touchStart', [SL]); sr = { ...SR }; await touch('touchStart', [SL, sr]); down = true; }
         if (s.who !== 'squirrel') trace.push([...s.c.map((v) => +v.toFixed(1)), +err.toFixed(2), +s.pitch.toFixed(2), await page.evaluate(() => { const i = window.__WX__.engine.input; return `${i.x.toFixed(1)},${i.y.toFixed(1)}`; }), s.grounded ? 'G' : 'F']);
         // başka bir şeyin düğmesi çıktıysa ya da sıkışıldıysa zıpla / yandan dolaş
         if (lastC && Math.hypot(s.c[0] - lastC[0], s.c[1] - lastC[1], s.c[2] - lastC[2]) < .02) stuck++; else stuck = 0; lastC = s.c;
         if ((s.who === 'squirrel' && s.c[2] - s.at[2] > 1.2 && s.grounded && s.c[0] > .7) || (stuck > 3 && s.who === 'squirrel')) { await touch('touchEnd', []); down = false; await page.locator('#leap').tap().catch(() => {}); stuck = 0; await page.waitForTimeout(500); continue; }
         // kuş: bakışı düz tut, alçaldıysa kanat çırp
-        if (s.who === 'jay' && s.c[2] < .5) { await touch('touchEnd', []); down = false; await page.locator('#leap').tap().catch(() => {}); await page.waitForTimeout(300); continue; }
+        if (s.who === 'jay' && s.c[2] < .5) { await touch('touchEnd', []); down = false; const bx = await page.locator('#leap').boundingBox(); const L = { x: Math.round(bx.x + bx.width / 2), y: Math.round(bx.y + bx.height / 2), id: 3 }; await touch('touchStart', [L]); await page.waitForTimeout(800); await touch('touchEnd', []); continue; } // çocuk gibi: düğmeyi basılı tutup yükselir
         const push = s.who === 'jay' && Math.abs(err) > .7 ? -30 : Math.abs(err) > .9 ? 16 : d < .5 && s.who !== 'human' ? 22 : 52;
         const dx = Math.abs(err) > .08 ? Math.max(-120, Math.min(120, -Math.max(-.8, Math.min(.8, err)) / .0062)) : 0;
-        const dy = s.who === 'jay' && Math.abs(s.pitch + .15) > .12 ? Math.max(-90, Math.min(90, (s.pitch + .15) / .0062)) : 0;
+        // kuş baktığı yeri gösterir: bakış hedefe eğilir
+        const aim = -Math.min(.8, Math.atan2(Math.max(0, s.c[2] - s.at[2]), Math.max(.5, d)));
+        const dy = s.who === 'jay' && Math.abs(s.pitch - aim) > .1 ? Math.max(-90, Math.min(90, (s.pitch - aim) / .0062)) : 0;
         // sağ parmak sürekli sürükler; kenara gelince iki parmak kalkıp yeniden basar
         if (sr.x + dx > W * .92 || sr.x + dx < W * .52 || sr.y + dy > H * .75 || sr.y + dy < H * .25) { await touch('touchEnd', []); await touch('touchStart', [SL]); sr = { ...SR }; await touch('touchStart', [SL, sr]); }
         sr = { ...sr, x: sr.x + dx, y: sr.y + dy };
@@ -57,9 +75,10 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         if (stuck > 6) { await touch('touchMove', [{ ...SL, x: SL.x + 52 }, sr]); await page.waitForTimeout(500); stuck = 0; }
       }
       if (down) await touch('touchEnd', []);
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(1500);
       const s = await info();
-      if (s.near !== action) { await shot(`STUCK-${action}`); log.trace = trace.filter((_, i) => i % 3 === 0).slice(0, 80); throw new Error(`yürünemedi: ${action} c=${s.c.map((v) => v.toFixed(2))} hedef=${s.at.map((v) => v.toFixed(2))} near=${s.near}`); }
+      if (s.near !== action) { log.why = await page.evaluate((a) => { const X = window.__WX__, E = X.engine, x = X.pickables().find((y) => y.action === a); if (!x) return 'aday yok'; const pts = E.kit.corners(x.item) || []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const v = new E.THREE.Vector3(), mid = new E.THREE.Vector3(); for (const p of pts) { mid.add(p); v.copy(p).project(E.camera); const px = (v.x + 1) / 2 * innerWidth, py = (1 - v.y) / 2 * innerHeight; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } mid.divideScalar(pts.length); const hit = []; for (let i = 1; i < 8; i++) hit.push(+E.world.query(v.copy(E.camera.position).lerp(mid, i / 10), .02).d.toFixed(2)); const fx = X.pickables().find((y) => y.action === X.focus.on); const fb = fx && X.screenBox(fx); return { fb: !!fb, fwhy: fx && X.screenBox.why, focus: { on: X.focus.on, rest: X.focus.rest, k: X.focus.k }, grounded: E.player.grounded, input: { ...E.input }, live: E.live, busy: E.pick.busy, f: E.player.f.toArray(), pitch: E.player.pitch, c: E.player.c.toArray(), item: x.item, box: [x0, y0, x1, y1].map(Math.round), hit, ids: [...E.kit.items.keys()] }; }, action);
+        await shot(`STUCK-${action}`); log.trace = trace.filter((_, i) => i % 3 === 0).slice(0, 80); throw new Error(`yürünemedi: ${action} c=${s.c.map((v) => v.toFixed(2))} hedef=${s.at.map((v) => v.toFixed(2))} near=${s.near}`); }
     }
     async function mapCheck(name, listen) {
       await page.locator('#map-btn').tap(); await page.waitForTimeout(500);

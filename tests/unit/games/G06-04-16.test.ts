@@ -22,7 +22,7 @@ const act = (S: any, id: string) => {
   return S.events;
 };
 function play(S: any, until: (S: any) => boolean, events: any[] = []) {
-  for (let n = 0; n < 200 && !S.done && !until(S); n++) events.push(...act(S, R.goodAction(S)));
+  for (let n = 0; n < 900 && !S.done && !until(S); n++) events.push(...act(S, R.goodAction(S)));
   return events;
 }
 const done = (ev: any[]) => ev.filter((e) => e.type === 'level_completed').map((e) => e.payload);
@@ -61,6 +61,10 @@ describe(`${ID} kurallar`, () => {
     const third = R.variant(S);
     expect(third).not.toBe(second);
     act(S, `take-${third}`);
+    expect(done(act(S, 'next'))).toEqual([]); // tek yardımsız doğru şans olabilir: bir ipucu daha
+    const fourth = R.variant(S);
+    expect(fourth).not.toBe(third);
+    act(S, `take-${fourth}`);
     const closed = done(act(S, 'next'));
     expect(closed).toEqual([expect.objectContaining({ tasksCorrect: 0, tasksIndependentCorrect: 0 })]);
   });
@@ -122,6 +126,49 @@ describe(`${ID} kurallar`, () => {
     for (const i of [...fix.answer].reverse()) act(copy, `word-${i}`);
     act(copy, 'say');
     expect(copy.last.key).toBe('fb.miss.order');
+  });
+
+  it('çöpler ayrı adlarla ayrı kutulara gider; yanlış kutu yalnız o adımı yineletir', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const S = fresh(seed);
+      play(S, (x) => x.li === 3 && x.stage === 'tool');
+      if (R.variant(S) !== 'litter') continue;
+      act(S, 'tool-bag');
+      play(S, (x) => x.stage === 'bin');
+      expect(new Set(R.LITTER.map((x: string) => R.BIN_OF[x])).size).toBe(4);
+      act(S, `bin-${R.BIN_OF[R.litterNow(S)]}`);
+      const item = R.litterNow(S), vi = S.vi;
+      act(S, `bin-${R.BINS.find((b: string) => b !== R.BIN_OF[item])}`);
+      expect(tr[S.last.key]).toBeTruthy();
+      act(S, 'again');
+      expect([S.stage, S.sorted, S.vi, S.done_work.length, R.litterNow(S)]).toEqual(['bin', 1, vi, 4, item]);
+      return;
+    }
+    throw new Error('çöp görevi çıkmadı');
+  });
+
+  it('ses yoksa sesli duyuru okunur: yardım sayılmaz ve bölüm geçilir', () => {
+    const S = fresh(1);
+    play(S, (x) => x.li === 10 && x.stage === 'find');
+    act(S, 'nosound');
+    expect([S.reading, S.hint]).toEqual([true, 0]);
+    play(S, (x) => x.li === 11);
+    expect(S.li).toBe(11);
+  });
+
+  it('boş, bozuk ve eski kayıt oyunu durdurmaz', () => {
+    const base = () => fresh(1);
+    for (const junk of [{}, { order: [] , li: 'x' }, { order: 5, li: 0 }, null, 'x']) expect(R.restoreState(junk, base())).toBeNull();
+    for (const half of [{ order: base().order.slice(0, 4), li: 2, stage: 'find' }, { order: base().order, li: 7 }, { order: base().order, li: 3, stage: 'bin', done_work: 'x' }]) {
+      const S = R.restoreState(half, base());
+      expect(S.li).toBe(half.li);
+      expect(S.stage).toBe('intro');
+      play(S, () => false);
+      expect(R.status(S)).toBe('won');
+    }
+    const good = fresh(3);
+    play(good, (x) => x.li === 2 && x.stage === 'find');
+    expect(R.restoreState(JSON.parse(JSON.stringify(good)), base())).toEqual({ ...good, events: [] });
   });
 
   it('kayıt düz JSON: kopyadan devam aynı sonucu verir, kişisel veri yok', () => {
