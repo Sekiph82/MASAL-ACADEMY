@@ -1,0 +1,52 @@
+# Baş Editör (G06-03-17) — Oyun tasarımı
+
+Durum: erken inceleme dilimi (1. seviye). Görünüm: 2.5D (boyalı sanat + DOM dizgi kalıbı). Kazanım: T.Y.6.18 yazım.
+
+## Fantezi
+"Sen okul gazetesinin baş editörüsün; gazete bu gece basılacak." Yanında dizgici porsuk **Kurşun** vardır (özgün karakter).
+
+## Üç fikir
+| Fikir | Özet | Karar |
+|---|---|---|
+| A. **Dizgi kalıbı** | Cümle metal harflerle dizilir. Harflerin arasını açar ya da kapatırsın; büyük harf kolunu kaldırır, kesme damgasını basarsın. Baskı koluna basınca gazete çıkar; yanlış yazım fotoğrafı yazının gerçekte anlattığı şeye çevirir. | **Seçildi** |
+| B. Kesme bandı | Kelimeler banttan akar, doğru yerden bıçakla kesilir (BlockNinja gibi). | Reddedildi: nişan ve zaman baskısı; ıskalamak yazım hatası gibi görünür. |
+| C. Kırmızı kalem | Basılı sayfada hatayı işaretlersin. | Reddedildi: test dekoru olur; 03-18 ile aynı eylem. |
+
+A'nın gerekçesi: ayrı/bitişik kararı elle yapılan bir boşluktur; büyük harf ve kesme de aynı tezgâhta birer el hareketidir. Sonuç görünür ve güldürür: "Kedide uyudu" derken "Kedi de uyudu" basarsan fotoğraf uyuyan kedi ile köpeğe döner.
+Kelime Fabrikası (kök-ek bağını ipte keser) ve Kelime Eşleştirme (kart eşler) ile farkı: burada anlam önceden verilmiştir (fotoğraf), çocuk o anlamı **yazıya döker**; ip, sallanan parça ya da eşleştirme yoktur.
+
+## Döngü (30 sn)
+Fotoğrafa bak → kalıpta araya dokun (ya da parmağını aşağı çek) → Baskıya ver → merdane geçer, altyazı basılır → doğruysa BASILDI; yanlışsa fotoğraf okurun anladığı şeye döner, Kurşun nedenini söyler → Dizgiye dön.
+
+## Tahmine karşı
+- Kalıp bitişik de ayrı da gelir; gelişi cevabı ele vermez. Planlı üç tekrarın ikisi yanlış, biri doğru gelir.
+- Aynı harfler iki doğru cümle kurar; hangisinin doğru olduğunu yalnız fotoğraf belirler.
+- Her harf arası aynı görünür ve dokunulabilir.
+- Sayfa, son iki altyazı yardımsız ve ilk baskıda doğru olunca kapanır. Hep "Baskıya ver" ya da hep "da'dan önceye dokun" sayfayı bitiremez (birim testi).
+
+## Yardım azalışı
+1. İlk haber: Kurşun yöntemi söyler, ok yanar.
+2. Sonrakiler: ok yok. İpucu 1: yöntem sorusu; İpucu 2: fotoğrafa dair soru.
+3. Yardımsız çözülene kadar yeni örnek gelir. Atlama yoktur.
+
+## Hata → dünya
+| Kod | Dünyada | Açıklama |
+|---|---|---|
+| E_DA_AYRI | fotoğraf "… da/de …" anlamına döner | yer bildiriyor, bitişik |
+| E_DA_BITISIK | fotoğraf "…da/…de" (yerde) anlamına döner | "dahi" bağlacı, ayrı |
+| E_SINIR | DİZGİ HATASI damgası, bölünen yazı basılır | yalnız gereken yeri değiştir |
+
+## Aşama
+İlk haber `guided`, sonrakiler yardımı azalan uygulama. Sonraki sayfalarda `independent` ve `transfer`. MEB durağı ortak köprüyle sayfa sonlarında.
+
+## Sanat ve ses
+Codex ImageGen: gece matbaası, Kurşun (4 poz), 8 haber resmi, baskı makinesi, merdane. Harfler ve damgalar kodla. Sesler `masal-sfx`: ayırma, birleştirme, baskı, doğru, tekrar dene, ipucu, sayfa sonu.
+
+## ERA grafik standardı
+Tuval katmanı `ERA.configureCanvas2D` ve kare süresi ölçümü. 3B teknikler N/A: sahne DOM + 2B; harfler CSS ışık-gölge.
+
+## Yasaklar
+Süre, can, puan yarışı, sohbet, reklam, silah/bomba yok. Takma ad yalnız ekranda (ilk ve son).
+
+## Dış kaynak
+BlockNinja (github.com/ishaanSh06/BlockNinja, commit a3d523bac6f41302a635b2e01f757e73f460fc71, depo lisansı BSD-3-Clause) incelendi. Depo kendini "Fruit Ninja klonu" diye tanıtıyor ve kodda `__menja__` anahtarı var: kod büyük olasılıkla başka bir yazarın "Menja" çalışmasından türemiş, bu yüzden depodaki lisans beyanı kaynağı tek başına kanıtlamıyor. **Kod, görsel ve ses alınmadı**; yalnız "parmakla çekip kesme, iz ve kıvılcım" fikri kullanıldı, kendimiz yazdık (`game/main.js`).

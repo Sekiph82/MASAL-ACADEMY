@@ -1,0 +1,48 @@
+{
+  "id": "G06-03-17",
+  "subjectId": "TUR",
+  "title": "Baş Editör",
+  "topic": "Yazım kuralları",
+  "entry": "games/G06-03-17/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "2026-2027 Türkçe programı T.Y.6.18 (yazım bölümü: büyük harf Ek 4 C.13-18, C.20-26; dA/-DA; ki/-ki; mI; kısaltmalar ve ekleri). Kurallar TDK Yazım Kılavuzu (design/KAYNAK.md). Yalnız 1. seviye yapıldı; öğretmen incelemesi yok.",
+  "outcomeIds": [
+    "G6-TR-90"
+  ],
+  "rulesDeps": [
+    "content.js"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-03-17-L01",
+      "title": "Fotoğraf altyazısı: -da mı, da mı?",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_DA_AYRI",
+        "E_DA_BITISIK",
+        "E_SINIR"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_DA_AYRI": "G06-03-17-L01",
+    "E_DA_BITISIK": "G06-03-17-L01",
+    "E_SINIR": "G06-03-17-L01"
+  },
+  "upstream": {
+    "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",
+    "components": [
+      "engine/plain: game/ga-kernel.js",
+      "MASAL bridge"
+    ],
+    "customCodeRationale": "Kalıp harflerini ayırıp birleştiren dizgi tezgâhı ve yazılanın anlamına dönüşen gazete fotoğrafı upstream şablonlarında yok. BlockNinja'dan yalnız parmakla kesme fikri alındı; kod alınmadı."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "codex-imagegen-owner"
+  ]
+}

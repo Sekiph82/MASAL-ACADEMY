@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-03-17" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Baş Editör</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main id="house" data-ga-world data-ga-art-stage>
+  <img id="backdrop" src="assets/bg.webp" alt="">
+  <div id="lamp" aria-hidden="true"></div>
+  <div id="world">
+    <header id="bar" data-ga-hud>
+      <div id="titles">
+        <h1 data-ga-copy="title" data-i18n="title"></h1>
+        <p data-ga-copy="subtitle" data-i18n="subtitle"></p>
+      </div>
+      <p id="order" data-ga-goal data-i18n="order"></p>
+      <ol id="dots" aria-hidden="true"></ol>
+      <button type="button" id="hint" class="tool" data-ga-action="hint" data-i18n="ui.hint"></button>
+      <button type="button" id="mute" class="tool" aria-pressed="false"></button>
+    </header>
+
+    <aside id="left">
+      <div id="bubble"><p id="feedback" role="status" aria-live="polite" data-ga-feedback></p></div>
+      <img id="badger" alt="">
+    </aside>
+
+    <article id="page">
+      <p id="masthead" data-i18n="masthead"></p>
+      <figure id="photo">
+        <img id="pic" alt="">
+        <img id="alt" alt="">
+        <figcaption id="tag"></figcaption>
+        <img id="proof" alt="" hidden>
+        <img id="roller" src="assets/roller.webp" alt="">
+      </figure>
+      <p id="caption-line"></p>
+      <p id="stamp" hidden></p>
+    </article>
+
+    <aside id="right">
+      <img id="press-img" src="assets/press.webp" alt="">
+      <button type="button" id="go" class="big"></button>
+    </aside>
+
+    <section id="tray" aria-label="Dizgi tezgâhı" data-ga-world-surface>
+      <div id="tiles"></div>
+      <div id="gaps"></div>
+    </section>
+
+    <section id="end" hidden>
+      <h2 id="endTitle"></h2>
+      <p id="endSum"></p>
+      <ul id="made"></ul>
+      <img id="end-badger" src="assets/kursun-cheer.webp" alt="">
+      <button type="button" id="again" class="big" data-ga-restart data-ga-ui="restart" data-i18n="ui.again"></button>
+    </section>
+    <p id="sound-caption" data-masal-caption aria-live="polite" hidden></p>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</main>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="content.js"></script>
+<script src="rules.js"></script>
+<script src="masal-audio.js"></script>
+<script src="i18n.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

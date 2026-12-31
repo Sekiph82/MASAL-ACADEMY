@@ -1,0 +1,230 @@
+{
+ "version": 1,
+ "sounds": {
+  "cut": {
+   "category": "world",
+   "caption": "Harfler ayrıldı",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.112,
+     "peak_dbfs": -9.1,
+     "rms_dbfs": -24.9,
+     "ogg": {
+      "path": "cut_v1.ogg",
+      "sha256": "75c0b3ec0795880979640b0cc53ac81904e3ce9b9fafa8c0bcab53100d2bb312",
+      "bytes": 1501
+     }
+    },
+    {
+     "dur_s": 0.111,
+     "peak_dbfs": -8.2,
+     "rms_dbfs": -24.9,
+     "ogg": {
+      "path": "cut_v2.ogg",
+      "sha256": "669612d670bb8d7aa9c41cf123f35111c7023ffb1feb195d80ff63b0f5d202a1",
+      "bytes": 1403
+     }
+    },
+    {
+     "dur_s": 0.112,
+     "peak_dbfs": -8.3,
+     "rms_dbfs": -25.0,
+     "ogg": {
+      "path": "cut_v3.ogg",
+      "sha256": "2809d45e120456961629aeb353cef3f5820fa9fb942b2e4f8fc1b18e39ce59cf",
+      "bytes": 1483
+     }
+    }
+   ],
+   "recipe_sha": "1538739fc7e2413e",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "join": {
+   "category": "world",
+   "caption": "Harfler birleşti",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.2,
+     "peak_dbfs": -10.9,
+     "rms_dbfs": -25.6,
+     "ogg": {
+      "path": "join_v1.ogg",
+      "sha256": "a46b2ee6f71bfe4fe5c4f9e23b2753b68d797c2557227f6a8bfdfe76553a526f",
+      "bytes": 2856
+     }
+    },
+    {
+     "dur_s": 0.2,
+     "peak_dbfs": -12.1,
+     "rms_dbfs": -25.6,
+     "ogg": {
+      "path": "join_v2.ogg",
+      "sha256": "d8326f7b43e3d902c39919e20d7d036855de25b07aa53000f5074f0c48e02d13",
+      "bytes": 2747
+     }
+    },
+    {
+     "dur_s": 0.2,
+     "peak_dbfs": -12.3,
+     "rms_dbfs": -25.5,
+     "ogg": {
+      "path": "join_v3.ogg",
+      "sha256": "2c55b7d908f3b711a6ce4212962380c93be81c69fa5405e282c5f6f1e65059c4",
+      "bytes": 2853
+     }
+    }
+   ],
+   "recipe_sha": "1aa112323dcb4ddb",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "press": {
+   "category": "world",
+   "caption": "Baskı makinesi",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.799,
+     "peak_dbfs": -7.5,
+     "rms_dbfs": -25.8,
+     "ogg": {
+      "path": "press.ogg",
+      "sha256": "52d2c24ea4eb24c4c4772c6b38969a3312ec02e4bb9babdf48b685b59ba787f2",
+      "bytes": 6260
+     }
+    }
+   ],
+   "recipe_sha": "311ece05eedf0a08",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "correct": {
+   "category": "feedback",
+   "caption": "Doğru!",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 1.01,
+     "peak_dbfs": -9.8,
+     "rms_dbfs": -24.8,
+     "ogg": {
+      "path": "correct_v1.ogg",
+      "sha256": "26f0409d1a3fd24a314e5a2e8d79747e5a82343deb1220e030afee6045ecc99c",
+      "bytes": 8744
+     }
+    },
+    {
+     "dur_s": 1.001,
+     "peak_dbfs": -9.9,
+     "rms_dbfs": -24.8,
+     "ogg": {
+      "path": "correct_v2.ogg",
+      "sha256": "4823a29b738a3ed624135c6bf1dac2c0536236a1e769412669017b2bb7b19c79",
+      "bytes": 8831
+     }
+    }
+   ],
+   "recipe_sha": "3f57e780a77ff987",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "try-again": {
+   "category": "feedback",
+   "caption": "Hmm, bir daha bakalım.",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.996,
+     "peak_dbfs": -8.8,
+     "rms_dbfs": -24.5,
+     "ogg": {
+      "path": "try-again.ogg",
+      "sha256": "ab9d8d70d3debd91326e27bdbf018adb9e37c282ccb647ecd97788e5991369e9",
+      "bytes": 7814
+     }
+    }
+   ],
+   "recipe_sha": "442906b21f044e35",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "hint": {
+   "category": "feedback",
+   "caption": "İpucu",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 1.07,
+     "peak_dbfs": -7.5,
+     "rms_dbfs": -24.1,
+     "ogg": {
+      "path": "hint.ogg",
+      "sha256": "492cf8ccc2ff6e8e6c9ee0fd3f0b43a5bd1e868fd8f27ba0ade51ea2268d76cf",
+      "bytes": 12596
+     }
+    }
+   ],
+   "recipe_sha": "377bde4fafb66a4a",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "level-complete": {
+   "category": "reward",
+   "caption": "Seviye tamamlandı!",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 2.213,
+     "peak_dbfs": -5.4,
+     "rms_dbfs": -21.7,
+     "ogg": {
+      "path": "level-complete.ogg",
+      "sha256": "fdd29dad53eae1d8f1e08873463493563cbe8114d3bc791c051bedee3dfe1dc4",
+      "bytes": 20235
+     }
+    }
+   ],
+   "recipe_sha": "f29dc340c89d90f6",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx 0.1",
+    "seed": 1,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "goal": "Yer bildiren -da/-de ile bağlaç olan da/de'yi anlamından ayırır.",
+ "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "skill",
+   "statement": "Yer bildiren -da/-de eki bitişik; 'dahi' anlamındaki da/de bağlacı ayrı yazılır.",
+   "source": "TDK Yazım Kılavuzu (design/KAYNAK.md); program T.Y.6.18, curriculum G6-TR-90",
+   "boundary": "approximate",
+   "misconception": "da/de sesi duyulunca hep ayrı (ya da hep bitişik) yazılır.",
+   "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+   "mechanic": "Dizgi kalıbında boşluk açma/kapama ve basıp sonucu görme",
+   "verification": "tests/unit/games/G06-03-17.test.ts"
+  }
+ ]
+}

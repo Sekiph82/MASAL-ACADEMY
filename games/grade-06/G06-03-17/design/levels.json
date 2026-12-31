@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "beats": [
+  {
+   "id": "shift-1",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "yer eki -da/-de",
+    "bağlaç da/de"
+   ],
+   "goal": "Sayfa 1: fotoğrafa uyan altyazıyı diz.",
+   "minutes": 8
+  }
+ ]
+}
