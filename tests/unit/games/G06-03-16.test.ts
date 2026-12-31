@@ -360,3 +360,141 @@ describe('G06-03-16 ip bölümleri (Kes ve Yedir)', () => {
     }
   });
 });
+
+describe('G06-03-16 ip bölümleri: seçmeden geçilemez', () => {
+  const RP = load('rope.js').KF_ROPE;
+  const ROPE = C.TASKS.map((t: any, i: number) => ({ t, i })).filter((x: any) => x.t.rope);
+  const rng = (seed: number) => { let v = (seed * 2654435761) >>> 0; return () => { v = (Math.imul(v, 1664525) + 1013904223) >>> 0; return v / 4294967296; }; };
+  const run = (w: any, n: number) => { const ev: any[] = []; for (let i = 0; i < n; i++) ev.push(...RP.step(w)); return ev; };
+  it('tek kaydırma iki taşıyan ipi keserse Yutak ağzını kapatır, hiçbir kasa yenmez (her bölüm, her kasa çifti)', () => {
+    for (const L of RP.LEVELS) for (let a = 0; a < L.crates.length; a++) for (let b = a + 1; b < L.crates.length; b++) for (const wait of [0, 120, 200]) {
+      const w = RP.make(L.n); w.bare = true; run(w, wait); RP.newStroke(w);
+      const cut = (i: number) => w.ropes.forEach((r: any, k: number) => { if (r.c === i) RP.cutRope(w, k); });
+      cut(a); cut(b);
+      const ev = run(w, 900);
+      expect(ev.map((e) => e.type), `bölüm ${L.n} ${a}+${b}`).toContain('jam');
+      expect(ev.filter((e) => e.type === 'eat')).toEqual([]);
+    }
+  });
+  it('gerçek çizgiyle boydan boya kaydırma da aynı: kaydırılan her yükseklikte en çok tek kasa', () => {
+    for (const L of RP.LEVELS) for (const wait of [0, 120, 260]) for (let y = 140; y < 500; y += 7) {
+      const w = RP.make(L.n); run(w, wait); RP.newStroke(w); RP.slice(w, 0, y, RP.W, y);
+      const loose = w.crates.filter((c: any) => !RP.held(w, c.i)).length, freed = w.freed.size;
+      w.bare = true; // halkalar yalnız çizgi sınaması için gerekliydi
+      const ev = run(w, 900);
+      if (loose > 1 || freed > 1) expect(ev.filter((e) => e.type === 'eat'), `bölüm ${L.n} y=${y}`).toEqual([]);
+      expect(ev.filter((e) => e.type === 'eat').length).toBeLessThanOrEqual(1);
+    }
+    }, 400000);
+  it('iki ayrı kaydırmayla ikinci kasayı da havaya bırakmak da sayılmaz; aynı kasanın iki ipini kesmek serbest', () => {
+    const w = RP.make(1); RP.newStroke(w); RP.cutRope(w, 0); run(w, 20); RP.newStroke(w); RP.cutRope(w, 1);
+    const ev = run(w, 600); expect(ev.map((e) => e.type)).toContain('jam'); expect(ev.filter((e) => e.type === 'eat')).toEqual([]);
+    const two = RP.make(2); RP.newStroke(two); RP.cutRope(two, 0); RP.cutRope(two, 1);
+    expect(run(two, 300).map((e) => e.type)).not.toContain('jam');
+  });
+  it('ipucunun soluklaştırdığı kasa gönderilemez: ipi kesilmez, eylemi kapalıdır', () => {
+    for (const { t } of ROPE) for (const key of [t.first, ...t.pool]) {
+      const S = only(key, 3); act(S, 'hint'); act(S, 'hint');
+      expect(S.fb.key, key).toBe('hint.dimRope'); expect(S.dim, key).not.toBeNull(); expect(R.cratesAt(S)[S.dim].ok).toBeFalsy();
+      const slot = S.order.indexOf(S.dim); expect(ids(S)).not.toContain(`drop-${slot}`);
+      const w = RP.make(C.ITEMS[key].rope); w.crates[slot].locked = true;
+      w.ropes.forEach((r: any, k: number) => { if (r.c === slot) expect(RP.cutRope(w, k)).toBe(false); });
+    }
+  });
+  it('her ip işinde üç kasa, en az bir yanlış ek var; hiçbir yanlış kasa sert/yumuşak ya da uyum hatasını anlam sorusuna karıştırmaz', () => {
+    for (const { t } of ROPE) for (const key of [t.first, ...t.pool]) {
+      const it_ = C.ITEMS[key]; expect(it_.crates, key).toHaveLength(3); expect(it_.crates.some((c: any) => !c.ok), key).toBe(true);
+      for (const c of it_.crates.filter((x: any) => !x.ok && x.err === 'E_ANLAM')) {
+        const last = [...it_.row].at(-1) as string, s = c.s as string;
+        if (/^[cç][ıiuü]/.test(s)) expect(s[0], `${key}: ${s}`).toBe('fstkçşhp'.includes(last) ? 'ç' : 'c');
+        if (it_.row) expect(BACK.includes(lastVowel(s)), `${key}: ${s}`).toBe(BACK.includes(lastVowel(it_.row)));
+      }
+    }
+  });
+  it('rastgele kasa gönderen çocuk hiçbir ip bölümünü %5’ten sık “öğrendi” yapamaz', () => {
+    const N = 6000;
+    for (const { t, i } of ROPE) {
+      let got = 0;
+      for (let seed = 1; seed <= N; seed++) {
+        const S = fresh(seed), rand = rng(seed + 7); expect(R.jumpTo(S, i)).toBe(true);
+        for (let n = 0; n < 200 && !S.done && S.queue[S.i].t === i; n++) {
+          if (S.stage !== 'work') { R.apply(S, { id: 'next' }); continue; }
+          const a = ids(S).filter((x) => x.startsWith('drop-') || x === 'show');
+          R.apply(S, { id: a[Math.floor(rand() * a.length)] });
+        }
+        if (S.mastered[i]) got++;
+      }
+      console.log(`rastgele seçim ${t.id}: %${((100 * got) / N).toFixed(2)}`);
+      expect(got / N, t.id).toBeLessThan(0.05);
+    }
+  }, 120000);
+  it('rastgele kaydıran ve dokunan çocuk da (birkaç ip birden) %5’ten sık geçemez', () => {
+    const N = 100;
+    for (const { t, i } of ROPE) {
+      let got = 0, jams = 0, eats = 0;
+      for (let seed = 1; seed <= N; seed++) {
+        const S = fresh(seed), rand = rng(seed * 31 + i); R.jumpTo(S, i);
+        for (let tries = 0; tries < 60 && !S.done && S.queue[S.i].t === i; tries++) {
+          if (S.stage !== 'work') { R.apply(S, { id: 'next' }); continue; }
+          const it_ = R.item(S), w = RP.make(it_.rope, S.order.map((li: number, slot: number) => (S.done_.includes(li) ? slot : -1)).filter((x: number) => x >= 0));
+          let end = false;
+          for (let k = 0; k < 900 && !end; k++) {
+            if (k % 45 === 0 && rand() < 0.5) {
+              RP.newStroke(w);
+              const r = rand();
+              if (r < 0.45) { const y = 150 + rand() * 340; RP.slice(w, rand() * 500, y, 650 + rand() * 500, y + (rand() - 0.5) * 120); }
+              else if (r < 0.75) { const x = rand() * RP.W, y = 130 + rand() * 350; RP.slice(w, x - 90, y, x + 90, y + (rand() - 0.5) * 60); }
+              else if (w.bellows.length && r < 0.9) RP.puff(w, Math.floor(rand() * w.bellows.length));
+              else w.bubbles.forEach((_: unknown, b: number) => RP.pop(w, b));
+            }
+            for (const e of RP.step(w)) {
+              if (e.type === 'jam') { jams++; end = true; }
+              else if (e.type === 'miss') end = true;
+              else if (e.type === 'eat' && !end) { eats++; end = true; const id = `drop-${e.i}`; if (ids(S).includes(id)) R.apply(S, { id }); }
+            }
+          }
+        }
+        if (S.mastered[i]) got++;
+      }
+      console.log(`rastgele kaydırma ${t.id}: %${((100 * got) / N).toFixed(2)} (yenen ${eats}, “tek kasa” ${jams})`);
+      expect(eats, t.id).toBeGreaterThan(N / 4);
+      expect(got / N, t.id).toBeLessThan(0.05);
+    }
+  }, 600000);
+  it('körük bölümü: üfle-kes ve kes-üfle pencereleri her kasada yaklaşık yarım saniye', () => {
+    const eats = (w: any, i: number) => run(w, 600).some((e) => e.type === 'eat' && e.i === i);
+    const widest = (ok: boolean[]) => { let best = 0, cur = 0; for (const x of ok) { cur = x ? cur + 1 : 0; best = Math.max(best, cur); } return (best * 3) / 120; };
+    const L = RP.LEVELS[3];
+    for (let i = 0; i < L.crates.length; i++) {
+      const bellow = i, rope = (w: any) => w.ropes.findIndex((r: any) => r.c === i);
+      const cutAfter: boolean[] = [], puffAfter: boolean[] = [];
+      for (let t = 0; t < 360; t += 3) { const w = RP.make(4); w.bare = true; RP.puff(w, bellow); run(w, t); RP.cutRope(w, rope(w)); cutAfter.push(eats(w, i)); }
+      for (let t = 0; t < 120; t += 3) { const w = RP.make(4); w.bare = true; RP.cutRope(w, rope(w)); run(w, t); RP.puff(w, bellow); puffAfter.push(eats(w, i)); }
+      expect(widest(cutAfter), `kasa ${i}: üfle-kes`).toBeGreaterThanOrEqual(0.45);
+      expect(widest(puffAfter), `kasa ${i}: kes-üfle`).toBeGreaterThanOrEqual(0.45);
+    }
+  }, 300000);
+});
+
+describe('G06-03-16 eski kayıtlar', () => {
+  const ropeStart = C.TASKS.findIndex((t: any) => t.rope);
+  it('bitmiş eski kayıtta beş ip bölümü açılır; yapılanların hepsi kalır', () => {
+    const S = finish(fresh(4));
+    const old = JSON.parse(JSON.stringify(S));
+    old.queue = old.queue.filter((e: any) => e.t < ropeStart); old.i = old.queue.length - 1;
+    for (let k = ropeStart; k < C.TASKS.length; k++) delete old.mastered[k];
+    old.events = [];
+    const served = old.served, total = { ...old.total }, mastered = { ...old.mastered };
+    expect(R.migrate(old)).toBe(true);
+    expect(old.done).toBe(false); expect(old.stage).toBe('shift'); expect(old.served).toBe(served); expect(old.total).toEqual(total); expect(old.mastered).toEqual(mastered);
+    act(old, 'next'); expect(R.task(old).id).toBe('ip1');
+    finish(old); expect(old.done).toBe(true); expect(Object.keys(old.mastered)).toHaveLength(C.TASKS.length);
+  });
+  it('iki kasalı eski ip kaydı yeni üç kasayla yeniden kurulur ve biter', () => {
+    const S = fresh(6); goTo(S, 'ip1goz');
+    const old = JSON.parse(JSON.stringify(S));
+    for (const e of old.queue) if (C.ITEMS[e.key].rope) e.order = [1, 0];
+    old.order = [1, 0];
+    expect(R.migrate(old)).toBe(true); expect(old.order).toHaveLength(3); finish(old); expect(old.done).toBe(true);
+  });
+});

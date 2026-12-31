@@ -71,3 +71,5 @@ Süre baskısı, kayıp durumu, sohbet, satın alma, reklam, kişisel veri yok. 
 ## Vardiya 6: ip bölümleri (2026-12-31, sahip kararı)
 
 Kural ve his “Cut the Rope” gibidir; kod, çizim, karakter ve düzenler bizimdir. Parmakla ip kesilir; kasa ağırlığıyla sallanır ve uçar. Yutak (bakır çorba kazanı) kasa yaklaşınca ağzını açar. Üç yıldız süs ödülüdür, ilerlemeye etkisi yoktur. Baloncuk kasayı kaldırır (dokununca patlar), körük iter, yuvarlak çivi yaklaşan kasaya ip atar. Kaçan kasa hemen yeniden asılır; can, süre, puan yoktur. Klavye ve yardımcı teknoloji için her kasanın görünmez dokunuş geçirmeyen bir düğmesi vardır. ERA grafik kiti: 2D tuval, yalnız tuval ayarı ve kare ölçümü kullanılır; 3D etkileri N/A.
+
+İp kuralı (2026-12-31 düzeltmesi): her seferde tek kasa. İki kasa birden boşta kalırsa Yutak ağzını kapatır ve hiçbir şey kaydedilmez. Her ip bölümünde üç kasa ve en az bir inandırıcı yanlış vardır. 4. bölümde körük, düşen kasayı hava yastığında tutar: üfle-kes ve kes-üfle pencereleri yaklaşık yarım saniyedir.

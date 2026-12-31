@@ -50,6 +50,7 @@
     // kasalar
     for (const c of w.crates) {
       if (c.state !== 'on') continue;
+      g.globalAlpha = c.locked ? 0.35 : 1;
       const text = o.label(c.i), R0 = R.CRATE_R;
       g.font = '600 40px KF, system-ui'; const bw = Math.max(R0 * 2, g.measureText(text).width + 34), bh = 74;
       g.save(); g.translate(c.x, c.y); g.rotate(Math.max(-0.35, Math.min(0.35, (c.x - c.px) * 0.05)));
@@ -58,7 +59,7 @@
       g.fillStyle = gr; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 14); g.fill();
       g.strokeStyle = '#7a5327'; g.lineWidth = 5; g.stroke();
       g.fillStyle = '#2b1c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, 2);
-      g.restore();
+      g.restore(); g.globalAlpha = 1;
     }
     for (const b of w.bubbles) {
       if (b.popped) continue;
@@ -70,6 +71,11 @@
     g.font = '600 40px KF, system-ui'; const tw = g.measureText(o.word).width + 40;
     g.fillStyle = '#16655f'; g.beginPath(); g.roundRect(24, 126, tw, 62, 16); g.fill(); g.strokeStyle = '#c9913a'; g.lineWidth = 5; g.stroke();
     g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(o.word, 44, 159);
+    if (w.jam) { // kural dünyada görünür: kapalı ağzın üstünde tabela
+      g.font = '600 46px KF, system-ui'; const jw = g.measureText(o.jam).width + 56, jx = w.mouth.x - jw / 2, jy = w.mouth.y - 200;
+      g.fillStyle = '#b3261e'; g.beginPath(); g.roundRect(jx, jy, jw, 76, 18); g.fill(); g.strokeStyle = '#fff4dc'; g.lineWidth = 6; g.stroke();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(o.jam, w.mouth.x, jy + 40); g.textAlign = 'left';
+    }
     w.stars.forEach((s, k) => star(g, 44 + k * 44, 216, 17, s.got));
     if (o.cue) { // ilk bölüm: parmak ipin üstünden geçsin
       const r = w.ropes[0], c = w.crates[r.c], mx = (r.ax + c.x) / 2, my = (r.ay + c.y) / 2, k = (now * 0.8) % 1.4;

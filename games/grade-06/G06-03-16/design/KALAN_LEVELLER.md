@@ -1,1494 +1,799 @@
-# Kalan leveller: 21–180 (planlandı, yapılmadı)
+# Kalan leveller: 26–180 (planlandı, yapılmadı)
 
-Şu an oynanabilir: 1–20 ve sahibin eklediği 5 ip bölümü (kayıtta L21–L25, ayrıntı: `LEVEL_PLAN.md`). Aşağıdaki numaralar plan sırasıdır; yapıldıklarında ip bölümlerinin ardından numaralanır. Aşağıdaki 160 öğe **40 yeni farklı iş** (21, 25, 29 … 177) ve her birinin 3 **tekrarı** (yeni kelime, aynı eylem). Tekrarlar level sayılmaz; 180 içinde 60 farklı iş, 120 tekrar/örnek vardır. Kelimeler yapılmadan önce TDK ile tek tek denetlenecek (henüz denetlenmedi). Fiil kip/kişi ekleri ve ek listesi ezberi yoktur.
+## Dürüst sayım
+| | Sayı |
+|---|---|
+| Oynanabilir ayrı iş | 25 (20 iş + 5 ip bölümü) |
+| Planlanan yeni ayrı iş | 80 |
+| Toplam ayrı iş | 105 |
+| Planlanan tekrar (yalnız aynı levelin içinde, arka arkaya) | 75 |
+| Toplam öğe | 180 |
 
-**İp bölümleri düzenli döner:** her üçüncü vardiyada en az üç iş “ip düzeneği” ile oynanır (salınım, iki ip, baloncuk, körük, otomatik ip). Yeni düzen her seferinde yeni çizilir; kasa sayısı seçenek sayısıdır, fizik kaçırması hata sayılmaz.
+**Nerede bitiyor, neden:** bu konu 180 gerçekten farklı işi dürüstçe taşımıyor. 105 işten sonra önerilen her şey aynı kararın başka kelimeyle sorulmasıdır (ör. bir yumuşama daha, bir meslek adı daha); bunlar tekrar sayılır. Aşağıdaki sayım bile cömert tarafta: bazı işler aynı bilgiyi ters yönden (kurma / sökme / yargılama) kullanır. Yapım sırasında birbirine fazla benzeyen çıkarsa birleştirilir, sayı şişirilmez.
+
+DYS.DO.6.4 (isim çekim eklerinin işlevi) şimdiki oyunda yok; aşağıdaki grupta planlandı. E_HAL, E_IYELIK, E_COGUL, E_SORU ve E_DARALMA yeni hata kodlarıdır. Kelimeler ve ses olayı örnekleri yapılmadan önce TDK ile tek tek denetlenecek (henüz denetlenmedi); öğretmen incelemesi yapılmadı. Ses olayları listesinin 6. sınıf kapsamı (özellikle daralma) program metninden doğrulanacak; kapsam dışı çıkan iş zenginleştirme diye işaretlenir.
+
+**Tekrar kuralı:** tekrar aynı eylemi yeni kelimeyle yaptırır, doğru yanıtın yerini değiştirir, her seferinde yardımı azaltır; yardımsız ve hatasız çözülene kadar sürer; sonraki levellere dağıtılmaz; atlama yoktur. Aynı kelime iki kez sorulmaz.
+
+**Yardım sırası (her level):** ilk örnekte makine gösterir, sonra yardımlı, sonra yalnız, son örnek yeni cümlede.
+
+**İp düzenekleri:** her üçüncü vardiyada en az üç iş ip düzeneğiyle oynanır (salınım, iki ip, baloncuk, körük, otomatik ip). Her seferinde en az üç kasa, en az bir inandırıcı yanlış; tek kaydırmada tek kasa; rastgele denemeyle geçme olasılığı %5’in altında (testle). Fizik kaçırması hata sayılmaz.
 
 ## MEB sorusu yerleri (20)
-
-Resmî soru, kazanım eşlemesi ve kullanım hakkı doğrulanmadan konmaz; o zamana kadar BLOCKED. Uydurma soru MEB diye etiketlenmez.
-
-| Yer | Ne zaman | Kazanım | Durum |
-|---|---|---|---|
-| M01 | vardiya 1 sonu | DYS.DO.6.1 | BLOCKED: kaynak/hak doğrulanmadı |
-| M02 | vardiya 2 sonu | DYS.DO.6.2 | BLOCKED: kaynak/hak doğrulanmadı |
-| M03 | vardiya 3 sonu | DYS.DO.6.3 | BLOCKED: kaynak/hak doğrulanmadı |
-| M04 | vardiya 4 sonu | DYS.DO.6.5 | BLOCKED: kaynak/hak doğrulanmadı |
-| M05 | vardiya 5 sonu | DYS.DO.6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M06 | vardiya 6 sonu | DYS.DO.6.1 | BLOCKED: kaynak/hak doğrulanmadı |
-| M07 | vardiya 7 sonu | DYS.DO.6.2 | BLOCKED: kaynak/hak doğrulanmadı |
-| M08 | vardiya 8 sonu | DYS.DO.6.3 | BLOCKED: kaynak/hak doğrulanmadı |
-| M09 | vardiya 9 sonu | DYS.DO.6.5 | BLOCKED: kaynak/hak doğrulanmadı |
-| M10 | vardiya 10 sonu | DYS.DO.6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M11 | vardiya 11 sonu | DYS.DO.6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M12 | vardiya 12 sonu | DYS.DO.6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M13 | vardiya 13 sonu | DYS.DO.6.1-6.3 | BLOCKED: kaynak/hak doğrulanmadı |
-| M14 | vardiya 14 sonu | DYS.DO.6.1-6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M15 | ara ölçüm: 1–5 sonu | DYS.DO.6.1-6.3 | BLOCKED: kaynak/hak doğrulanmadı |
-| M16 | ara ölçüm: 6–8 sonu | DYS.DO.6.1-6.3 | BLOCKED: kaynak/hak doğrulanmadı |
-| M17 | ara ölçüm: 9–12 sonu | DYS.DO.6.5-6.6 | BLOCKED: kaynak/hak doğrulanmadı |
-| M18 | eksik kazanım dönüşü sonu | DYS.DO.seviyesine göre | BLOCKED: kaynak/hak doğrulanmadı |
-| M19 | yeni sorularla yeniden ölçüm sonu | DYS.DO.seviyesine göre | BLOCKED: kaynak/hak doğrulanmadı |
-| M20 | son ölçüm sonu | DYS.DO.hepsi | BLOCKED: kaynak/hak doğrulanmadı |
-
-
+Resmî soru, kazanım eşlemesi ve kullanım hakkı doğrulanmadan konmaz; hepsi BLOCKED. Uydurma soru MEB diye etiketlenmez. Yer: aşağıda her vardiya sonunda bir durak (M01…), artanlar ara ve son ölçümdür.
 
 ## Vardiya 6
 
-### 21. Kökü aynı görünen, anlamı ayrı
-- Çıktı: DYS.DO.6.1 · yeni iş
-- Eylem: asılı kelimenin bağını keser ya da bütün indirir
-- Görev: “Aşçı kazanı yıkadı.”: “kazan”
-- Doğru cevap: bütün (büyük kap)
-- Yanlışsa (E_BOLUNMEZ): Bu cümlede kazan bir kap; parçalanınca cümlenin anlamı kalmaz.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki cümle levhası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+*Konu: Kök ve ek*
 
-### 22. Kökü aynı görünen, anlamı ayrı — tekrar 1
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: asılı kelimenin bağını keser ya da bütün indirir
-- Görev: “Gölde kazlar yüzüyor.”: “kazlar”
-- Doğru cevap: kaz|lar
-- Yanlışsa (E_BOLUNMEZ): “-lar” yalnız sayıyı artırır; kök “kaz”dır.
-- Yardım: yardımlı. Görsel/ses: iki cümle levhası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 26. Aynı ses, iki kök
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Cümleyi okur; asılı kelimeyi o cümledeki köküne göre keser ya da bütün indirir
+- Görev: “Kışın kazlar göç eder.” — “kazlar”
+- Doğru cevap: kaz + lar
+- Yanlışsa (E_KOK_PARCALANDI): Burada kök bir kuş adı olan “kaz”dır; “-lar” yalnız sayıyı artırır.
+- Tekrar 27 (1, arka arkaya): “yazlar” (mevsim)
+- Görsel/ses: iki cümle levhası; doğru ve tekrar-dene sesleri
 
-### 23. Kökü aynı görünen, anlamı ayrı — tekrar 2
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: asılı kelimenin bağını keser ya da bütün indirir
-- Görev: “Bahçedeki güller açtı.”: “güller”
-- Doğru cevap: gül|ler
-- Yanlışsa (E_BOLUNMEZ): Bu cümlede gül çiçektir; “-ler” sayı bildirir.
-- Yardım: yalnız. Görsel/ses: iki cümle levhası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 28. Kök avı bandı
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Banttan gelen kelimelerden verilen köke ait olanları kancayla çeker
+- Görev: Kök “yol”: yolcu, yoğurt, yolluk, yonca
+- Doğru cevap: yolcu, yolluk
+- Yanlışsa (E_AKRABA): “yoğurt” ve “yonca” yalnız “yo” sesleriyle benziyor; anlam bağı yok.
+- Tekrar 29 (1, arka arkaya): kök “göz”: gözlük, gözde, göze
+- Görsel/ses: dönen bant, kanca sesi; doğru ve tekrar-dene sesleri
 
-### 24. Kökü aynı görünen, anlamı ayrı — tekrar 3
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: asılı kelimenin bağını keser ya da bütün indirir
-- Görev: “Sepet dolu meyveydi; dün dolu yağdı.”: ikinci “dolu”
-- Doğru cevap: bütün (yağış)
-- Yanlışsa (E_BOLUNMEZ): Yağan dolu tek parçadır; dolmakla ilgisi yoktur.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki cümle levhası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 30. Kök ağacı dikme
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Ortadaki kökü kendisi seçer: verilen üç kelimenin ortak kökünü toprağa gömer
+- Görev: “susuz, sulu, sucu”
+- Doğru cevap: su
+- Yanlışsa (E_KOK_PARCALANDI): Üçünde de anlamı taşıyan ortak parça “su”dur.
+- Tekrar 31 (1, arka arkaya): “tuzlu, tuzsuz, tuzluk” → tuz
+- Görsel/ses: büyüyen ağaç; doğru ve tekrar-dene sesleri
 
-### 25. Ek avı: cümlede ekli ad
-- Çıktı: DYS.DO.6.1 · yeni iş
-- Eylem: cümledeki adlardan ek almış olanları sandığa indirir
-- Görev: “Küçük kedi bahçede uyudu.” (adlara bak)
-- Doğru cevap: bahçede|Ekli ad asılı kaldı: bahçe
-- Yanlışsa (E_EK_VAR): de.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: cümle şeridi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 32. Ek zinciri uzatma
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Köke halkaları tek tek takar; her halkada kelimenin yeni anlamını resimden seçer
+- Görev: “Gözlük satanlara” yap: göz + ? + ? + ?
+- Doğru cevap: göz-lük-çü-ler
+- Yanlışsa (E_SIRA): Her halka bir öncekinin kurduğu kelimeye gelir: önce eşya, sonra kişi, sonra sayı.
+- Tekrar 33 (1, arka arkaya): süt-çü-ler-e
+- Görsel/ses: zincir şakırtısı; doğru ve tekrar-dene sesleri
 
-### 26. Ek avı: cümlede ekli ad — tekrar 1
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki adlardan ek almış olanları sandığa indirir
-- Görev: “Ali okula çantayla gitti.”
-- Doğru cevap: okula, çantayla|“okul|a” ve “çanta
-- Yanlışsa (E_EK_VAR): yla” ek almış; “Ali” almamış.
-- Yardım: yardımlı. Görsel/ses: cümle şeridi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 34. Halka sayacı
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Kelimeyi görür; kaç ek aldığını söylemek yerine o kadar makası tezgâha dizer ve hepsini kendisi keser
+- Görev: “yolculuk”
+- Doğru cevap: 2 makas: yol | cu | luk
+- Yanlışsa (E_EK_PARCALANDI): “-cu” ve “-luk” ayrı görevli iki ektir; ortadan bölünmez.
+- Tekrar 35 (1, arka arkaya): “balıkçılar” (2)
+- Görsel/ses: makas rafı; doğru ve tekrar-dene sesleri
 
-### 27. Ek avı: cümlede ekli ad — tekrar 2
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki adlardan ek almış olanları sandığa indirir
-- Görev: “Annem pazardan elma aldı.”
-- Doğru cevap: pazardan|“elma” ek almamış; “pazar
-- Yanlışsa (E_EK_VAR): dan” almış.
-- Yardım: yalnız. Görsel/ses: cümle şeridi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 36. Gizli aynı görünüş
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: İki kelimeden hangisinin içinde gerçekten ek olduğunu seçip onu keser, ötekini bütün indirir
+- Görev: “kalemlik” ile “yemek” yan yana değil: “dolap” ile “dolmalık”
+- Doğru cevap: dolap bütün; dolma + lık
+- Yanlışsa (E_BOLUNMEZ): “dolap” parçalanınca anlam bağı kalmaz.
+- Tekrar 37 (1, arka arkaya): “leylek / leblebilik”
+- Görsel/ses: iki kanca; doğru ve tekrar-dene sesleri
 
-### 28. Ek avı: cümlede ekli ad — tekrar 3
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki adlardan ek almış olanları sandığa indirir
-- Görev: “Kışın yollar buz tutar.”
-- Doğru cevap: yollar, kışın|“buz” ek almamış; “yol
-- Yanlışsa (E_EK_VAR): lar” almış.
-- Yardım: yeni cümlede yalnız. Görsel/ses: cümle şeridi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 38. Fiil kökünü bul
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Hareket canlandırmasını izler; kelimede hareketi anlatan kökü keser
+- Görev: “gülüş” sahnesi
+- Doğru cevap: gül | üş
+- Yanlışsa (E_KOK_PARCALANDI): Hareket “gülmek”tir; kök “gül-”.
+- Tekrar 39 (1, arka arkaya): “yazıcı” → yaz
+- Görsel/ses: küçük hareket canlandırması; doğru ve tekrar-dene sesleri
 
-### 29. Kök ağacı
-- Çıktı: DYS.DO.6.1 · yeni iş
-- Eylem: kökü gövdeye, ailesini dallara asar (ip düzeneği: kasayı ağaca uçur)
-- Görev: kök “su”: sucu, suluk, susuz, susam
-- Doğru cevap: sucu, suluk, susuz
-- Yanlışsa (E_AKRABA): “susam” bir bitkidir; suyla anlam bağı yoktur.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: büyüyen ağaç; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+### 40. Ad mı, hareket mi
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Aynı yazılan kökü cümleye göre “ad kökü” ya da “hareket kökü” oluğuna yuvarlar
+- Görev: “Boyayı aldım.” / “Duvarı boya.”
+- Doğru cevap: ad / hareket
+- Yanlışsa (E_ANLAM): İlk cümlede boya bir nesne, ikincide yapılan iş.
+- Tekrar 41 (1, arka arkaya): “yüz” (surat / yüzmek)
+- Görsel/ses: iki oluk, yuvarlanma sesi; doğru ve tekrar-dene sesleri
 
-### 30. Kök ağacı — tekrar 1
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü gövdeye, ailesini dallara asar (ip düzeneği: kasayı ağaca uçur)
-- Görev: kök “yol”: yolcu, yolluk, yolsuz, yoğurt
-- Doğru cevap: yolcu, yolluk, yolsuz
-- Yanlışsa (E_AKRABA): “yoğurt” yolla ilgili değildir.
-- Yardım: yardımlı. Görsel/ses: büyüyen ağaç; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 31. Kök ağacı — tekrar 2
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü gövdeye, ailesini dallara asar (ip düzeneği: kasayı ağaca uçur)
-- Görev: kök “iş”: işçi, işlik, işsiz, işaret
-- Doğru cevap: işçi, işlik, işsiz
-- Yanlışsa (E_AKRABA): “işaret” başka bir köktür.
-- Yardım: yalnız. Görsel/ses: büyüyen ağaç; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 32. Kök ağacı — tekrar 3
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü gövdeye, ailesini dallara asar (ip düzeneği: kasayı ağaca uçur)
-- Görev: kök “tat”: tatlı, tatsız, tatlıcı, tatil
-- Doğru cevap: tatlı, tatsız, tatlıcı
-- Yanlışsa (E_AKRABA): “tatil” dinlenme zamanıdır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: büyüyen ağaç; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 33. Gizli kök
-- Çıktı: DYS.DO.6.1 · yeni iş
-- Eylem: ekleri sondan tek tek söker, kalan kökü seçer
-- Görev: “gözlüksüz”
-- Doğru cevap: göz|lük|süz
-- Yanlışsa (E_KOK_PARCALANDI): Kök anlamlı en küçük parçadır: “göz”.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: söküm tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 34. Gizli kök — tekrar 1
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ekleri sondan tek tek söker, kalan kökü seçer
-- Görev: “tuzluksuz”
-- Doğru cevap: tuz|luk|suz|“tuzluk” daha sökülür: tuz
-- Yanlışsa (E_KOK_PARCALANDI): luk.
-- Yardım: yardımlı. Görsel/ses: söküm tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 35. Gizli kök — tekrar 2
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ekleri sondan tek tek söker, kalan kökü seçer
-- Görev: “evsizlik”
-- Doğru cevap: ev|siz|lik
-- Yanlışsa (E_KOK_PARCALANDI): “e” anlamlı değildir; kök “ev”.
-- Yardım: yalnız. Görsel/ses: söküm tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
-
-### 36. Gizli kök — tekrar 3
-- Çıktı: DYS.DO.6.1 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ekleri sondan tek tek söker, kalan kökü seçer
-- Görev: “kitapçılık”
-- Doğru cevap: kitap|çı|lık
-- Yanlışsa (E_KOK_PARCALANDI): “kitapçı” daha sökülür.
-- Yardım: yeni cümlede yalnız. Görsel/ses: söküm tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 6 sonu (M06), BLOCKED
+**MEB durağı M01** (vardiya 6 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 7
 
-### 37. Görünüşü aynı, görevi ayrı
-- Çıktı: DYS.DO.6.2 · yeni iş
-- Eylem: aynı görünen parçayı “yeni kelime” ya da “yer/oran” bandına yollar
-- Görev: “Çantam evde.” / “O, sınıfın gözde öğrencisi.”
-- Doğru cevap: evde: yer (çekim) · gözde: en sevilen (yapım)
-- Yanlışsa (E_YAPIM_CEKIM): “gözde” gözün içini değil, en sevileni anlatıyor.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 42. Kökü uçur (İp)
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: İpleri keserek yalnız cümledeki kelimenin kökü olan kasayı Yutak’a yedirir
+- Görev: “Terzilik zor iştir.” — kasalar: terzi, ter, zil
+- Doğru cevap: terzi
+- Yanlışsa (E_KOK_PARCALANDI): “ter” başka anlamlıdır; meslek “terzi”den gelir.
+- Tekrar 43 (1, arka arkaya): “simitçiler”: simit/sim/si
+- Görsel/ses: kasa, ip, Yutak; doğru ve tekrar-dene sesleri
 
-### 38. Görünüşü aynı, görevi ayrı — tekrar 1
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: aynı görünen parçayı “yeni kelime” ya da “yer/oran” bandına yollar
-- Görev: “Sözde yardım edecekti.” / “Bu sözde bir yanlış var.”
-- Doğru cevap: sözde (sanki): yapım · sözde (sözün içinde): çekim
-- Yanlışsa (E_YAPIM_CEKIM): İlk cümlede “sanki” anlamı var.
-- Yardım: yardımlı. Görsel/ses: iki bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 44. Eksik kök tamamlama
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Kelimenin ek kısmı asılıdır; anlam ipucuna göre raftan kök takar
+- Görev: “___cı: ayakkabı tamir eden”
+- Doğru cevap: ayakkabı
+- Yanlışsa (E_ANLAM): İstenen kişi ayakkabıyla uğraşır.
+- Tekrar 45 (1, arka arkaya): “___lik: odun konan yer”
+- Görsel/ses: boş askı; doğru ve tekrar-dene sesleri
 
-### 39. Görünüşü aynı, görevi ayrı — tekrar 2
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: aynı görünen parçayı “yeni kelime” ya da “yer/oran” bandına yollar
-- Görev: “Yüzde yirmi indirim.” / “Yüzde bir leke var.”
-- Doğru cevap: yüzde (oran): yapım · yüzde (yüzün üstünde): çekim
-- Yanlışsa (E_YAPIM_CEKIM): İlk cümlede oran söyleniyor.
-- Yardım: yalnız. Görsel/ses: iki bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 46. Üç parçaya ayır
+- Çıktı: DYS.DO.6.1 · ayrı iş
+- Eylem: Kelime iki yerden işaretlenir, tek seferde giyotin iner
+- Görev: “şekerlik”
+- Doğru cevap: şeker | lik (tek kesik); öteki işaret yapılmaz
+- Yanlışsa (E_EK_VAR): Kökte ikinci bir kesik yoktur; fazla işaret kökü bozar.
+- Tekrar 47 (1, arka arkaya): “simitçiye” (2 kesik)
+- Görsel/ses: giyotin sesi, işaret mandalları; doğru ve tekrar-dene sesleri
 
-### 40. Görünüşü aynı, görevi ayrı — tekrar 3
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: aynı görünen parçayı “yeni kelime” ya da “yer/oran” bandına yollar
-- Görev: “Candan bir arkadaş.” / “Sağlık candan önemli.”
-- Doğru cevap: candan (içten): yapım · candan (cana göre): çekim
-- Yanlışsa (E_YAPIM_CEKIM): İlk cümlede “içten” anlamı var.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+*Konu: Yapım eki ve çekim eki*
 
-### 41. Ek zinciri uzuyor
-- Çıktı: DYS.DO.6.2 · yeni iş
-- Eylem: kasaları sırayla indirir (ip düzeneği: sırayla yedir)
-- Görev: göz + lük + çü + ler
-- Doğru cevap: gözlükçüler
-- Yanlışsa (E_SIRA): Önce yeni kelimeler (lük, çü), en son çokluk.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: uzun vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 48. Etiket değişti mi
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Eki taktıktan sonra raftaki nesnenin etiketi değişecekse “yeni raf”a, değişmeyecekse “aynı raf”a iter
+- Görev: göz + lük
+- Doğru cevap: yeni raf
+- Yanlışsa (E_YAPIM_CEKIM): “gözlük” artık başka bir eşyadır.
+- Tekrar 49 (1, arka arkaya): göz + ler (aynı raf)
+- Görsel/ses: iki raf; doğru ve tekrar-dene sesleri
 
-### 42. Ek zinciri uzuyor — tekrar 1
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kasaları sırayla indirir (ip düzeneği: sırayla yedir)
-- Görev: tuz + luk + lar + da
-- Doğru cevap: tuzluklarda
-- Yanlışsa (E_SIRA): Yer eki en sondadır.
-- Yardım: yardımlı. Görsel/ses: uzun vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 50. Makineyi onar
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: İki makinenin karışan beş ekini doğru hazneye taşır
+- Görev: -ler, -ci, -de, -siz, -in
+- Doğru cevap: yapım: -ci, -siz; çekim: -ler, -de, -in
+- Yanlışsa (E_YAPIM_CEKIM): Yapım eki yeni kelime kurar; çekim eki kurmaz.
+- Tekrar 51 (1, arka arkaya): -lık, -e, -dan, -li, -lar
+- Görsel/ses: hazne kapakları; doğru ve tekrar-dene sesleri
 
-### 43. Ek zinciri uzuyor — tekrar 2
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kasaları sırayla indirir (ip düzeneği: sırayla yedir)
-- Görev: kitap + çı + lar
-- Doğru cevap: kitapçılar
-- Yanlışsa (E_SIRA): “kitaplarçı” denmez: çokluk yapım ekinden sonra gelir.
-- Yardım: yalnız. Görsel/ses: uzun vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 52. Zincirde sınır çiz
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Uzun kelimede “yeni kelime burada biter” çizgisini doğru yere koyar
+- Görev: “gözlükçüler”
+- Doğru cevap: gözlükçü | ler | E_YAPIM_CEKIM | “-ler”e kadar yeni kelimeler kurulur; “-ler” yalnız sayıdır. | “sütçüye” → sütçü
+- Yanlışsa (ye; “kitaplıkta” → kitaplık): ta; “tuzsuzlar” → tuzsuz
+- Tekrar 53 (1, arka arkaya): lar
+- Görsel/ses: tebeşir sesi; doğru ve tekrar-dene sesleri
 
-### 44. Ek zinciri uzuyor — tekrar 3
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kasaları sırayla indirir (ip düzeneği: sırayla yedir)
-- Görev: süt + çü + nün
-- Doğru cevap: sütçünün
-- Yanlışsa (E_SIRA): Önce meslek eki, sonra “kimin” eki.
-- Yardım: yeni cümlede yalnız. Görsel/ses: uzun vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 54. Aynı ek mi, ayrı ek mi
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: İki kelimedeki aynı yazılan eki karşılaştırır; görevleri aynıysa iki ipi birlikte bağlar
+- Görev: “sütlü” / “Ankaralı”
+- Doğru cevap: aynı görev (yapım)
+- Yanlışsa (E_ANLAM): İkisinde de “-li” bir özellik bildiren yeni kelime kurar.
+- Tekrar 55 (1, arka arkaya): “evim” / “seçim” (ayrı)
+- Görsel/ses: iki kanca, bağ düğümü; doğru ve tekrar-dene sesleri
 
-### 45. Fazla eki at
-- Çıktı: DYS.DO.6.2 · yeni iş
-- Eylem: makinenin fazladan taktığı kasayı koparır
-- Görev: “evlerler”
-- Doğru cevap: evler
-- Yanlışsa (E_YAPIM_CEKIM): Çokluk eki iki kez takılmaz.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: sarsılan vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+### 56. İlk çekim ekini kopar
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Yeni kelimeyi bozmadan yalnız çekim eklerini söker
+- Görev: “balıkçıların”
+- Doğru cevap: balıkçı kalır
+- Yanlışsa (E_YAPIM_CEKIM): “-cı” sökülürse anlatılan kişi değişir.
+- Tekrar 57 (1, arka arkaya): “gözlüklerde” → gözlük
+- Görsel/ses: sökme çatırtısı; doğru ve tekrar-dene sesleri
 
-### 46. Fazla eki at — tekrar 1
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: makinenin fazladan taktığı kasayı koparır
-- Görev: “yollarlar”
-- Doğru cevap: yollar
-- Yanlışsa (E_YAPIM_CEKIM): Bir “-lar” yeter.
-- Yardım: yardımlı. Görsel/ses: sarsılan vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 47. Fazla eki at — tekrar 2
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: makinenin fazladan taktığı kasayı koparır
-- Görev: “Bardakta sütlü var.” (süt isteniyor)
-- Doğru cevap: süt
-- Yanlışsa (E_YAPIM_CEKIM): “sütlü” içinde süt olan demektir.
-- Yardım: yalnız. Görsel/ses: sarsılan vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 48. Fazla eki at — tekrar 3
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: makinenin fazladan taktığı kasayı koparır
-- Görev: “kitaplıklık”
-- Doğru cevap: kitaplık
-- Yanlışsa (E_YAPIM_CEKIM): “-lık” bir kez gelir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: sarsılan vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 49. Olan mı, olmayan mı
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: sipariş kartına göre kasayı yedirir (ip düzeneği: tek ip)
-- Görev: “Çayıma şeker koyma.”: çay nasıl olacak?
-- Doğru cevap: şekersiz
-- Yanlışsa (E_ANLAM): “şekerli” şekeri olan demektir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: kafe tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 50. Olan mı, olmayan mı — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sipariş kartına göre kasayı yedirir (ip düzeneği: tek ip)
-- Görev: “Tatlının içinde süt olsun.”
-- Doğru cevap: sütlü
-- Yanlışsa (E_ANLAM): “sütsüz” sütü olmayan demektir.
-- Yardım: yardımlı. Görsel/ses: kafe tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 51. Olan mı, olmayan mı — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sipariş kartına göre kasayı yedirir (ip düzeneği: tek ip)
-- Görev: “Peynirin tuzu hiç olmasın.”
-- Doğru cevap: tuzsuz
-- Yanlışsa (E_ANLAM): “tuzlu” tuzu olan demektir.
-- Yardım: yalnız. Görsel/ses: kafe tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
-
-### 52. Olan mı, olmayan mı — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sipariş kartına göre kasayı yedirir (ip düzeneği: tek ip)
-- Görev: “Kapı henüz boyanmadı.”
-- Doğru cevap: boyasız
-- Yanlışsa (E_ANLAM): “boyalı” boyanmış demektir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: kafe tezgâhı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 7 sonu (M07), BLOCKED
+**MEB durağı M02** (vardiya 7 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 8
 
-### 53. Kişi mi, eşya mı
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: yeni kelimeyi kişi ya da eşya rafına asar
-- Görev: “simitçi” / “simitlik”
-- Doğru cevap: kişi: simitçi · eşya: simitlik (TDK denetimi bekliyor)
-- Yanlışsa (E_ANLAM): “-çi” burada satanı, “-lik” konulan yeri anlatır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki raf; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 58. Çekim eki takmadan sipariş
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Müşteri yalnız “başka bir şey” isterse ek takar, “daha çok” ya da “orada” derse çekim hattını açar
+- Görev: “Bunlardan çok lazım: simitçi.”
+- Doğru cevap: simitçi + ler
+- Yanlışsa (E_YAPIM_CEKIM): Çok istemek sayı işidir; yeni meslek istenmiyor.
+- Tekrar 59 (1, arka arkaya): “Sucunun yanına”
+- Görsel/ses: sipariş zili; doğru ve tekrar-dene sesleri
 
-### 54. Kişi mi, eşya mı — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yeni kelimeyi kişi ya da eşya rafına asar
-- Görev: “oduncu” / “odunluk”
-- Doğru cevap: kişi: oduncu · yer: odunluk
-- Yanlışsa (E_ANLAM): Odunluk odun konan yerdir.
-- Yardım: yardımlı. Görsel/ses: iki raf; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 60. Üret mi, yerleştir mi (İp)
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Yutak’a yalnız yeni kelime kuran kasaları yedirir
+- Görev: kök “kalem”: lik, ler, de, siz
+- Doğru cevap: lik, siz
+- Yanlışsa (E_YAPIM_CEKIM): “-ler” ve “-de” kalemi başka bir şey yapmaz.
+- Tekrar 61 (1, arka arkaya): kök “tuz”: luk, u, suz
+- Görsel/ses: kasalar, ipler; doğru ve tekrar-dene sesleri
 
-### 55. Kişi mi, eşya mı — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yeni kelimeyi kişi ya da eşya rafına asar
-- Görev: “gözcü” / “gözlük”
-- Doğru cevap: kişi: gözcü · eşya: gözlük
-- Yanlışsa (E_ANLAM): Gözcü gözetleyen kişidir.
-- Yardım: yalnız. Görsel/ses: iki raf; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 62. Kaç yeni kelime
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Zinciri sırayla çalıştırır; her yeni nesne doğduğunda zile basar, sayı ve yer ekinde basmaz
+- Görev: “göz-lük-çü-ler-de”
+- Doğru cevap: 2 zil (lük, çü)
+- Yanlışsa (E_YAPIM_CEKIM): Yalnız yapım ekinde yeni bir varlık doğar.
+- Tekrar 63 (1, arka arkaya): “su-suz-luk-tan” (2)
+- Görsel/ses: zil, bant; doğru ve tekrar-dene sesleri
 
-### 56. Kişi mi, eşya mı — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yeni kelimeyi kişi ya da eşya rafına asar
-- Görev: “tuzcu” / “tuzluk”
-- Doğru cevap: kişi: tuzcu · eşya: tuzluk
-- Yanlışsa (E_ANLAM): Tuzluk tuz konan kaptır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki raf; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 64. Sözlüğe girer mi
+- Çıktı: DYS.DO.6.2 · ayrı iş
+- Eylem: Kurulan kelimeyi sözlük rafına (kendi maddesi olur) ya da tezgâhta bırakır
+- Görev: “sütçü” / “sütler”
+- Doğru cevap: sütçü rafa; sütler tezgâhta
+- Yanlışsa (E_YAPIM_CEKIM): Sözlükte yeni anlamlı kelime madde olur; çoğul biçim olmaz.
+- Tekrar 65 (1, arka arkaya): “yazlık”/“yaza”
+- Görsel/ses: sözlük rafı, sayfa sesi; doğru ve tekrar-dene sesleri
 
-### 57. Yeni cümlede anlam
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: cümledeki kelimenin resmini indirir
-- Görev: “Sucu kapıyı çaldı.”
-- Doğru cevap: su satan kişi
-- Yanlışsa (E_ANLAM): “sulu” içinde su olan demektir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: gazete sayfası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+*Konu: Yapım ekinin işlevi*
 
-### 58. Yeni cümlede anlam — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki kelimenin resmini indirir
-- Görev: “Matarasını unutunca suluğunu kullandı.”
-- Doğru cevap: su kabı
-- Yanlışsa (E_ANLAM): Sucu bir kişidir; suluk bir kaptır.
-- Yardım: yardımlı. Görsel/ses: gazete sayfası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 66. Aynı ek, dört iş
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: “-lik” takılı dört kasayı “yer, eşya, durum” kapılarına dağıtır
+- Görev: kitaplık, odunluk, gözlük, çocukluk
+- Doğru cevap: yer: odunluk; eşya: kitaplık, gözlük; durum: çocukluk
+- Yanlışsa (E_ANLAM): “çocukluk” bir eşya değil, bir dönemdir.
+- Tekrar 67 (1, arka arkaya): tuzluk, kömürlük, iyilik
+- Görsel/ses: üç kapı; doğru ve tekrar-dene sesleri
 
-### 59. Yeni cümlede anlam — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki kelimenin resmini indirir
-- Görev: “Nine torununa yolluk hazırladı.”
-- Doğru cevap: yolda yenecek yiyecek
-- Yanlışsa (E_ANLAM): Yolcu yola çıkan kişidir.
-- Yardım: yalnız. Görsel/ses: gazete sayfası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 68. Eki seç, işlevi göster
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Önce resim tahtasında istenen işi (kişi, araç, yokluk, sahip) işaretler, sonra eki takar
+- Görev: “boyası olmayan duvar”
+- Doğru cevap: yokluk → boya + sız
+- Yanlışsa (E_ANLAM): İstenen, bir şeyin bulunmamasıdır.
+- Tekrar 69 (1, arka arkaya): “şapka satan” (kişi)
+- Görsel/ses: dört simge düğmesi; doğru ve tekrar-dene sesleri
 
-### 60. Yeni cümlede anlam — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: cümledeki kelimenin resmini indirir
-- Görev: “Yazının başlığı ilgimi çekti.”
-- Doğru cevap: yazının adı
-- Yanlışsa (E_ANLAM): Bu cümlede başa giyilen şeyden söz edilmiyor.
-- Yardım: yeni cümlede yalnız. Görsel/ses: gazete sayfası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 70. Ters fabrika
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Makineden çıkan resme bakıp hangi kök ve ekin girdiğini raftan ikisini birlikte indirir
+- Görev: resim: şemsiyeci
+- Doğru cevap: şemsiye + ci
+- Yanlışsa (E_ANLAM): Resimdeki şemsiye değil, şemsiyeyi satan kişidir.
+- Tekrar 71 (1, arka arkaya): sebzelik
+- Görsel/ses: makinenin arka kapağı; doğru ve tekrar-dene sesleri
 
-### 61. Kurulan kelime var mı
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: kök ve eki takar, sözlük rafına koyup koymayacağına karar verir
-- Görev: “bulut” + “çu”
-- Doğru cevap: rafa koyma (sözlükte doğrulanacak)
-- Yanlışsa (E_ANLAM): Kurala uyan her birleşim kullanılan bir kelime değildir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: deney tüpü; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+### 72. Uydurma kelime makinesi
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Olmayan bir kelimenin anlamını ekten tahmin eder ve uyan resmi seçer
+- Görev: “zıpzıpçı” ne yapar?
+- Doğru cevap: zıpzıpla uğraşan kişi
+- Yanlışsa (E_ANLAM): “-çı” bir işle uğraşan kişiyi anlatır.
+- Tekrar 73 (1, arka arkaya): “vızvızlık” (yer)
+- Görsel/ses: komik yaratık resimleri; doğru ve tekrar-dene sesleri
 
-### 62. Kurulan kelime var mı — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kök ve eki takar, sözlük rafına koyup koymayacağına karar verir
-- Görev: “taş” + “lık”
-- Doğru cevap: rafa koy: taşlık
-- Yanlışsa (E_ANLAM): Taşlık, taşı çok olan yerdir.
-- Yardım: yardımlı. Görsel/ses: deney tüpü; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 63. Kurulan kelime var mı — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kök ve eki takar, sözlük rafına koyup koymayacağına karar verir
-- Görev: “ay” + “cı”
-- Doğru cevap: rafa koyma (doğrulanacak)
-- Yanlışsa (E_ANLAM): Kullanılan bir meslek adı değildir.
-- Yardım: yalnız. Görsel/ses: deney tüpü; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 64. Kurulan kelime var mı — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kök ve eki takar, sözlük rafına koyup koymayacağına karar verir
-- Görev: “kömür” + “lük”
-- Doğru cevap: rafa koy: kömürlük
-- Yanlışsa (E_ANLAM): Kömür konan yerdir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: deney tüpü; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 65. Cümleye as
-- Çıktı: DYS.DO.6.3, DYS.KY.6.2 · yeni iş
-- Eylem: kurduğu kelimeyi boşluğa asar (ip düzeneği: balonlu)
-- Görev: “Dedem okurken ___ takıyor.” (göz)
-- Doğru cevap: gözlük
-- Yanlışsa (E_ANLAM): “gözcü” gözetleyen kişidir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: cümle ipi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 66. Cümleye as — tekrar 1
-- Çıktı: DYS.DO.6.3, DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kurduğu kelimeyi boşluğa asar (ip düzeneği: balonlu)
-- Görev: “Kapıya her sabah ___ gelir.” (süt)
-- Doğru cevap: sütçü
-- Yanlışsa (E_ANLAM): “sütlü” bir kişi değildir.
-- Yardım: yardımlı. Görsel/ses: cümle ipi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 67. Cümleye as — tekrar 2
-- Çıktı: DYS.DO.6.3, DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kurduğu kelimeyi boşluğa asar (ip düzeneği: balonlu)
-- Görev: “Duvarı ___ boyadı.” (boya)
-- Doğru cevap: boyacı
-- Yanlışsa (E_ANLAM): “boyalı” boyanmış olandır.
-- Yardım: yalnız. Görsel/ses: cümle ipi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
-
-### 68. Cümleye as — tekrar 3
-- Çıktı: DYS.DO.6.3, DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kurduğu kelimeyi boşluğa asar (ip düzeneği: balonlu)
-- Görev: “Müziği ___ ile dinledim.” (kulak)
-- Doğru cevap: kulaklık
-- Yanlışsa (E_ANLAM): “kulak” bir organdır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: cümle ipi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 8 sonu (M08), BLOCKED
+**MEB durağı M03** (vardiya 8 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 9
 
-### 69. Uzun kelimede uyum
-- Çıktı: DYS.DO.6.5 · yeni iş
-- Eylem: uyumu bozan eki koparıp doğrusunu takar
-- Görev: “kapıdakiler”de hangisi uyumu bozar?
-- Doğru cevap: “ki” eki uyuma uymaz; yanlış değildir
-- Yanlışsa (E_UYUM): “-ki” hep ince kalan bir ektir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: dört vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 74. Küçültme atölyesi
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Nesneyi küçültmek için doğru eki takar, resim gerçekten küçülür
+- Görev: küçük kitap
+- Doğru cevap: kitap + çık
+- Yanlışsa (E_ANLAM): “-çık” küçültür; “-lık” eşya yapar.
+- Tekrar 75 (1, arka arkaya): tepecik
+- Görsel/ses: küçülme sesi; doğru ve tekrar-dene sesleri
 
-### 70. Uzun kelimede uyum — tekrar 1
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: uyumu bozan eki koparıp doğrusunu takar
-- Görev: “masamde”
-- Doğru cevap: masamda
-- Yanlışsa (E_UYUM): Son ünlü kalın; ek de kalın.
-- Yardım: yardımlı. Görsel/ses: dört vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 76. Dil ve memleket levhası
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Bayraksız harita levhasına uygun eki takar: konuşulan dil, oralı kişi
+- Görev: “Türk” + dil
+- Doğru cevap: Türkçe
+- Yanlışsa (E_ANLAM): “-çe” dil adı yapar; “-lü” oralı yapar.
+- Tekrar 77 (1, arka arkaya): Almanca
+- Görsel/ses: harita levhası; doğru ve tekrar-dene sesleri
 
-### 71. Uzun kelimede uyum — tekrar 2
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: uyumu bozan eki koparıp doğrusunu takar
-- Görev: “bahçelarda”
-- Doğru cevap: bahçelerde
-- Yanlışsa (E_UYUM): “bahçe” ince biter.
-- Yardım: yalnız. Görsel/ses: dört vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 78. Arkadaşlık bağı
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: “-daş” ile ortaklık bildiren kelimeyi iki karakteri ipe bağlayarak kurar
+- Görev: aynı yolda yürüyen iki kişi
+- Doğru cevap: yol + daş
+- Yanlışsa (E_ANLAM): “-daş” ortaklık bildirir; “-cı” meslek bildirir.
+- Tekrar 79 (1, arka arkaya): meslektaş
+- Görsel/ses: iki kukla; doğru ve tekrar-dene sesleri
 
-### 72. Uzun kelimede uyum — tekrar 3
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: uyumu bozan eki koparıp doğrusunu takar
-- Görev: “oyuncakler”
-- Doğru cevap: oyuncaklar
-- Yanlışsa (E_UYUM): “oyuncak” kalın biter.
-- Yardım: yeni cümlede yalnız. Görsel/ses: dört vagon; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 80. Fiilden alet yap
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Hareketi yapan makine kolunu görür, hareket köküne eki takıp aleti kurar
+- Görev: süzmeye yarayan
+- Doğru cevap: süz + geç
+- Yanlışsa (E_ANLAM): Alet, hareketin kendisinden türetilir.
+- Tekrar 81 (1, arka arkaya): silgi
+- Görsel/ses: alet rafı; doğru ve tekrar-dene sesleri
 
-### 73. Uyuma uymayan kökler
-- Çıktı: DYS.DO.6.5 · yeni iş
-- Eylem: kelimeyi “kök böyle” ya da “ek yanlış” rafına koyar
-- Görev: “elma”
-- Doğru cevap: kök böyle
-- Yanlışsa (E_UYUM): Büyük ünlü uyumuna uymayan yerli kökler de vardır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki sandık; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 82. Fiilden ad yap
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Sahnedeki olayın adını kurar
+- Görev: insanların seçmesi
+- Doğru cevap: seç + im
+- Yanlışsa (E_ANLAM): “-im” hareketin adını yapar.
+- Tekrar 83 (1, arka arkaya): sevinç
+- Görsel/ses: sahne kartları; doğru ve tekrar-dene sesleri
 
-### 74. Uyuma uymayan kökler — tekrar 1
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi “kök böyle” ya da “ek yanlış” rafına koyar
-- Görev: “kardeş”
-- Doğru cevap: kök böyle
-- Yanlışsa (E_UYUM): Kökün kendisi değiştirilmez.
-- Yardım: yardımlı. Görsel/ses: iki sandık; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 84. Addan fiil yap
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Nesne resmini “yapıyor” bandına koyabilmek için ek takar
+- Görev: bahçeye su vermek
+- Doğru cevap: su + la
+- Yanlışsa (E_ANLAM): “-la” addan hareket yapar.
+- Tekrar 85 (1, arka arkaya): tuzla
+- Görsel/ses: hortum sesi; doğru ve tekrar-dene sesleri
 
-### 75. Uyuma uymayan kökler — tekrar 2
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi “kök böyle” ya da “ek yanlış” rafına koyar
-- Görev: “elmaler”
-- Doğru cevap: ek yanlış: elmalar
-- Yanlışsa (E_UYUM): Ek, son ünlü “a”ya uyar.
-- Yardım: yalnız. Görsel/ses: iki sandık; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 86. Değişen hâli kur
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Zamanla değişen resmi anlatan kelimeyi kurar
+- Görev: güzel hâle gelmek
+- Doğru cevap: güzel + leş
+- Yanlışsa (E_ANLAM): “-leş” bir hâle dönüşmeyi anlatır.
+- Tekrar 87 (1, arka arkaya): beyazlaş
+- Görsel/ses: iki kareli resim; doğru ve tekrar-dene sesleri
 
-### 76. Uyuma uymayan kökler — tekrar 3
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi “kök böyle” ya da “ek yanlış” rafına koyar
-- Görev: “kardeşlar”
-- Doğru cevap: ek yanlış: kardeşler
-- Yanlışsa (E_UYUM): Ek, son ünlü “e”ye uyar.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki sandık; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+### 88. Sıra numarası asma
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Yarış kürsüsüne “-ıncı” takılı sayıyı asar
+- Görev: 3. sıra
+- Doğru cevap: üçüncü
+- Yanlışsa (E_ANLAM): “-üncü” sıra bildirir; “-lü” sayıda birliktelik.
+- Tekrar 89 (1, arka arkaya): birinci
+- Görsel/ses: kürsü, alkış; doğru ve tekrar-dene sesleri
 
-### 77. Ağız ve dudak deneyi
-- Çıktı: DYS.DO.6.5 · yeni iş
-- Eylem: ünlüyü üç kapıdan (kalın-ince, düz-yuvarlak, geniş-dar) geçirir (ip düzeneği: hava yastığı)
-- Görev: “ü”
-- Doğru cevap: ince, yuvarlak, dar
-- Yanlışsa (E_UNLU_NITELIK): Söylerken dudaklar büzülür: yuvarlaktır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: üç kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 78. Ağız ve dudak deneyi — tekrar 1
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ünlüyü üç kapıdan (kalın-ince, düz-yuvarlak, geniş-dar) geçirir (ip düzeneği: hava yastığı)
-- Görev: “a”
-- Doğru cevap: kalın, düz, geniş
-- Yanlışsa (E_UNLU_NITELIK): Ağız çok açılır: geniştir.
-- Yardım: yardımlı. Görsel/ses: üç kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 79. Ağız ve dudak deneyi — tekrar 2
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ünlüyü üç kapıdan (kalın-ince, düz-yuvarlak, geniş-dar) geçirir (ip düzeneği: hava yastığı)
-- Görev: “ı”
-- Doğru cevap: kalın, düz, dar
-- Yanlışsa (E_UNLU_NITELIK): Dudaklar büzülmez: düzdür.
-- Yardım: yalnız. Görsel/ses: üç kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 80. Ağız ve dudak deneyi — tekrar 3
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ünlüyü üç kapıdan (kalın-ince, düz-yuvarlak, geniş-dar) geçirir (ip düzeneği: hava yastığı)
-- Görev: “ö”
-- Doğru cevap: ince, yuvarlak, geniş
-- Yanlışsa (E_UNLU_NITELIK): Ağız açık, dudaklar yuvarlaktır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: üç kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 81. Son sesi sert olanlar
-- Çıktı: DYS.DO.6.5 · yeni iş
-- Eylem: sert ünsüzle biten kelimeleri sandığa indirir
-- Görev: “ağaç, ev, süt”
-- Doğru cevap: ağaç, süt
-- Yanlışsa (E_UNSUZ_NITELIK): “v” yumuşaktır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: ses terazisi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 82. Son sesi sert olanlar — tekrar 1
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ünsüzle biten kelimeleri sandığa indirir
-- Görev: “yol, kitap, göz”
-- Doğru cevap: kitap
-- Yanlışsa (E_UNSUZ_NITELIK): “l” ve “z” yumuşaktır.
-- Yardım: yardımlı. Görsel/ses: ses terazisi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 83. Son sesi sert olanlar — tekrar 2
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ünsüzle biten kelimeleri sandığa indirir
-- Görev: “dolap, kaz, kulak”
-- Doğru cevap: dolap, kulak
-- Yanlışsa (E_UNSUZ_NITELIK): “z” yumuşaktır.
-- Yardım: yalnız. Görsel/ses: ses terazisi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
-
-### 84. Son sesi sert olanlar — tekrar 3
-- Çıktı: DYS.DO.6.5 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ünsüzle biten kelimeleri sandığa indirir
-- Görev: “sıra, baş, gül”
-- Doğru cevap: baş
-- Yanlışsa (E_UNSUZ_NITELIK): “sıra” ünlüyle biter.
-- Yardım: yeni cümlede yalnız. Görsel/ses: ses terazisi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 9 sonu (M09), BLOCKED
+**MEB durağı M04** (vardiya 9 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 10
 
-### 85. Pekiştirme cümlede
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: boşluğa giren pekiştirme harfini takar
-- Görev: “Gökyüzü ___ oldu.” (mavi)
-- Doğru cevap: masmavi
-- Yanlışsa (E_PEKISTIRME): Pekiştirme harfi burada “s”.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: renk fıçıları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 90. Meslek rozeti sırala
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Aynı kökten gelen kişi, yer ve araç kelimelerini doğru yuvaya üçlü yerleştirir
+- Görev: kök “kitap”
+- Doğru cevap: kitapçı (kişi), kitaplık (eşya), kitapsız (yokluk)
+- Yanlışsa (E_ANLAM): Kök aynı, işi ek belirler.
+- Tekrar 91 (1, arka arkaya): kök “göz”
+- Görsel/ses: üç yuvalı tepsi; doğru ve tekrar-dene sesleri
 
-### 86. Pekiştirme cümlede — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: boşluğa giren pekiştirme harfini takar
-- Görev: “Yanakları ___.” (kırmızı)
-- Doğru cevap: kıpkırmızı
-- Yanlışsa (E_PEKISTIRME): Burada “p” gelir.
-- Yardım: yardımlı. Görsel/ses: renk fıçıları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 92. Cümle ekseni
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: İki kasadan cümleye uyanı indirir; uymayanda cümle komik biçimde canlanır
+- Görev: “Çorbaya ___ koyma, tansiyonum var.” (tuzlu / tuz)
+- Doğru cevap: tuz
+- Yanlışsa (E_ANLAM): Konan şey nesnenin kendisidir; “tuzlu” bir özellik.
+- Tekrar 93 (1, arka arkaya): “___ (susuz/sucu) kaldık.”
+- Görsel/ses: canlanan cümle; doğru ve tekrar-dene sesleri
 
-### 87. Pekiştirme cümlede — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: boşluğa giren pekiştirme harfini takar
-- Görev: “Çimen ___.” (yeşil)
-- Doğru cevap: yemyeşil
-- Yanlışsa (E_PEKISTIRME): Burada “m” gelir.
-- Yardım: yalnız. Görsel/ses: renk fıçıları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 94. Yanlış dükkân tabelası
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Vitrine bakıp tabeladaki eki değiştirir
+- Görev: vitrinde simit: “Simitlik”
+- Doğru cevap: Simitçi
+- Yanlışsa (E_ANLAM): Dükkânda satan kişi vardır; “-lik” kap olurdu.
+- Tekrar 95 (1, arka arkaya): “Balıklık” → Balıkçı
+- Görsel/ses: vitrin, zil; doğru ve tekrar-dene sesleri
 
-### 88. Pekiştirme cümlede — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: boşluğa giren pekiştirme harfini takar
-- Görev: “Çarşaf ___.” (beyaz)
-- Doğru cevap: bembeyaz
-- Yanlışsa (E_PEKISTIRME): Burada “m” gelir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: renk fıçıları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 96. Anlamdaş olmayan ikizler
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Benzer iki türemiş kelimeyi resimleriyle eşler; önce ek farkını keserek gösterir
+- Görev: tuzlu / tuzluk
+- Doğru cevap: tuz taşıyan yemek / kap
+- Yanlışsa (E_ANLAM): Son ses bir harf farklı ama işlev bambaşka.
+- Tekrar 97 (1, arka arkaya): sulu/suluk
+- Görsel/ses: iki vitrin; doğru ve tekrar-dene sesleri
 
-### 89. Pekiştirmede araya ünlü
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: doğru yazımı seçip asar
-- Görev: “açık” → ?
-- Doğru cevap: apaçık
-- Yanlışsa (E_PEKISTIRME): İlk ses ünlüyse araya “p” gelir: a-p-açık.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: harf presi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 98. Kökü değil işlevi aktar
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Yeni bir kökle aynı işi yapan eki seçer (örnek: süt→sütçü, peki “peynir”?)
+- Görev: peynir satan
+- Doğru cevap: peynir + ci
+- Yanlışsa (E_ANLAM): İşi yapan ek kökten bağımsız aynı görevi görür; biçimi sese uyar.
+- Tekrar 99 (1, arka arkaya): cam → camcı
+- Görsel/ses: yeni mal arabası; doğru ve tekrar-dene sesleri
 
-### 90. Pekiştirmede araya ünlü — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: doğru yazımı seçip asar
-- Görev: “sağlam” → ?
-- Doğru cevap: sapasağlam
-- Yanlışsa (E_PEKISTIRME): “sasağlam” denmez; “pa” eklenir.
-- Yardım: yardımlı. Görsel/ses: harf presi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 100. İki yoldan aynı hedef (İp)
+- Çıktı: DYS.DO.6.3 · ayrı iş
+- Eylem: Yutak’ın istediği anlamı iki farklı kök-ek çiftinden kurulabilenini seçerek yedirir
+- Görev: “süt satan” ya da “sütü olan”?
+- Doğru cevap: süt + çü
+- Yanlışsa (E_ANLAM): “-lü” sahip olmayı, “-çü” satmayı anlatır.
+- Tekrar 101 (1, arka arkaya): balıkçı/balıklı
+- Görsel/ses: iki kasa, baloncuk; doğru ve tekrar-dene sesleri
 
-### 91. Pekiştirmede araya ünlü — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: doğru yazımı seçip asar
-- Görev: “gündüz” → ?
-- Doğru cevap: güpegündüz
-- Yanlışsa (E_PEKISTIRME): “pe” eklenir.
-- Yardım: yalnız. Görsel/ses: harf presi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+*Konu: İsim çekim eklerinin işlevi*
 
-### 92. Pekiştirmede araya ünlü — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: doğru yazımı seçip asar
-- Görev: “yalnız” → ?
-- Doğru cevap: yapayalnız
-- Yanlışsa (E_PEKISTIRME): “pa” eklenir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: harf presi; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 102. Ok levhaları
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Kamyonu doğru yöne sürmek için eki levhaya takar: -e, -de, -den
+- Görev: “Kamyon depo___ çıktı.”
+- Doğru cevap: depodan
+- Yanlışsa (E_HAL): “-den” çıkışı gösterir.
+- Tekrar 103 (1, arka arkaya): depoya girdi
+- Görsel/ses: harita, motor sesi; doğru ve tekrar-dene sesleri
 
-### 93. Kaynaştırmayı bul
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: araya giren harfi işaretler
-- Görev: “Kediye süt verdim.”
-- Doğru cevap: y
-- Yanlışsa (E_KAYNASTIRMA): Kök “kedi”, ek “-e”; araya “y” girer.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: lehim ocağı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+### 104. Kimin bu
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Eşyayı sahibine götürmek için iyelik ve ilgi ekini takar
+- Görev: Çivi’nin makası
+- Doğru cevap: Çivi’nin makası
+- Yanlışsa (E_IYELIK): Sahip “-nin”, sahip olunan “-ı” alır.
+- Tekrar 105 (1, arka arkaya): kirpinin dikeni
+- Görsel/ses: sahip kartları; doğru ve tekrar-dene sesleri
 
-### 94. Kaynaştırmayı bul — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: araya giren harfi işaretler
-- Görev: “Odanın rengi güzel.”
-- Doğru cevap: n
-- Yanlışsa (E_KAYNASTIRMA): “oda” + “-ın”: araya “n”.
-- Yardım: yardımlı. Görsel/ses: lehim ocağı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 95. Kaynaştırmayı bul — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: araya giren harfi işaretler
-- Görev: “Halısı yeni.”
-- Doğru cevap: s
-- Yanlışsa (E_KAYNASTIRMA): “halı” + “-ı”: araya “s”.
-- Yardım: yalnız. Görsel/ses: lehim ocağı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 96. Kaynaştırmayı bul — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: araya giren harfi işaretler
-- Görev: “Elmaları altışar paylaştık.”
-- Doğru cevap: ş
-- Yanlışsa (E_KAYNASTIRMA): “altı” + “-ar”: araya “ş”.
-- Yardım: yeni cümlede yalnız. Görsel/ses: lehim ocağı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 97. Araya harf gerekir mi
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: “gerekir / gerekmez” kapısından geçirir
-- Görev: “ev” + “i”
-- Doğru cevap: gerekmez: evi
-- Yanlışsa (E_KAYNASTIRMA): İki ünlü yan yana gelmiyor.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 98. Araya harf gerekir mi — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “gerekir / gerekmez” kapısından geçirir
-- Görev: “kapı” + “a”
-- Doğru cevap: gerekir: kapıya
-- Yanlışsa (E_KAYNASTIRMA): İki ünlü yan yana geliyor.
-- Yardım: yardımlı. Görsel/ses: iki kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 99. Araya harf gerekir mi — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “gerekir / gerekmez” kapısından geçirir
-- Görev: “yol” + “a”
-- Doğru cevap: gerekmez: yola
-- Yanlışsa (E_KAYNASTIRMA): Kök ünsüzle bitiyor.
-- Yardım: yalnız. Görsel/ses: iki kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
-
-### 100. Araya harf gerekir mi — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “gerekir / gerekmez” kapısından geçirir
-- Görev: “iki” + “er”
-- Doğru cevap: gerekir: ikişer
-- Yanlışsa (E_KAYNASTIRMA): Sayılarda araya “ş” girer.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 10 sonu (M10), BLOCKED
+**MEB durağı M05** (vardiya 10 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 11
 
-### 101. Yumuşama: k → ğ
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: ses kapısını ayarlar
-- Görev: “sokak” + “a”
-- Doğru cevap: sokağa
-- Yanlışsa (E_YUMUSAMA): Ünlü arasında “k” yumuşar.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 106. Benim mi senin mi
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Kutunun üstüne kime ait olduğunu gösteren eki yapıştırır
+- Görev: “(ben) kalem”
+- Doğru cevap: kalemim
+- Yanlışsa (E_IYELIK): “-im” benim olanı bildirir.
+- Tekrar 107 (1, arka arkaya): kalemin
+- Görsel/ses: etiket makinesi; doğru ve tekrar-dene sesleri
 
-### 102. Yumuşama: k → ğ — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ses kapısını ayarlar
-- Görev: “köpek” + “i”
-- Doğru cevap: köpeği
-- Yanlışsa (E_YUMUSAMA): “köpeki” denmez.
-- Yardım: yardımlı. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 108. Bir mi çok mu
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Kasadaki nesne sayısına bakıp çoğul ekini takar ya da takmaz; sayı yazılıysa çoğul gelmez
+- Görev: “üç ___” (kasa)
+- Doğru cevap: üç kasa
+- Yanlışsa (E_COGUL): Sayı söylenince Türkçede ad çoğul almaz.
+- Tekrar 109 (1, arka arkaya): birçok kasa
+- Görsel/ses: sayaç; doğru ve tekrar-dene sesleri
 
-### 103. Yumuşama: k → ğ — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ses kapısını ayarlar
-- Görev: “bardak” + “ı”
-- Doğru cevap: bardağı
-- Yanlışsa (E_YUMUSAMA): “k” → “ğ”.
-- Yardım: yalnız. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 110. Kaynak mı hedef mi
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Borunun akış yönüne göre iki kaba iki ayrı ek takar
+- Görev: süt güğüm___ şişe___ akıyor
+- Doğru cevap: güğümden şişeye
+- Yanlışsa (E_HAL): Akış kaynaktan hedefe doğrudur.
+- Tekrar 111 (1, arka arkaya): kovadan havuza
+- Görsel/ses: borular; doğru ve tekrar-dene sesleri
 
-### 104. Yumuşama: k → ğ — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ses kapısını ayarlar
-- Görev: “yaprak” + “ı”
-- Doğru cevap: yaprağı
-- Yanlışsa (E_YUMUSAMA): “k” → “ğ”.
-- Yardım: yeni cümlede yalnız. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 112. Neyi
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Robot kolun hangi nesneyi alacağını “-i” ile belirtir
+- Görev: “Kol kitap___ aldı.” (masadaki kırmızı kitap)
+- Doğru cevap: kitabı
+- Yanlışsa (E_HAL): Belli bir nesne söylenince “-i” gelir.
+- Tekrar 113 (1, arka arkaya): topu
+- Görsel/ses: robot kol; doğru ve tekrar-dene sesleri
 
-### 105. Yumuşamayanlar
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: “değişmez” ayarını bulur (ip düzeneği: iki ip)
-- Görev: “top” + “u”
-- Doğru cevap: topu
-- Yanlışsa (E_YUMUSAMA): Bu kelimede “p” değişmez.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 114. Soru lambası
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Cümleyi soruya çevirmek için ayrı yazılan soru ekini yerine asar
+- Görev: “Ali geldi ___”
+- Doğru cevap: geldi mi?
+- Yanlışsa (E_SORU): Soru eki ayrı yazılır ve önceki kelimeye uyar.
+- Tekrar 115 (1, arka arkaya): güzel mi
+- Görsel/ses: yanıp sönen lamba; doğru ve tekrar-dene sesleri
 
-### 106. Yumuşamayanlar — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “değişmez” ayarını bulur (ip düzeneği: iki ip)
-- Görev: “saat” + “i”
-- Doğru cevap: saati
-- Yanlışsa (E_YUMUSAMA): “saadi” denmez.
-- Yardım: yardımlı. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 116. Sorunun yeri
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Aynı cümlede lambayı taşıyıp yanıtı değiştirir
+- Görev: “Dün Ece mi geldi?” yanıtı: “Hayır, Efe.”
+- Doğru cevap: lamba “Ece”den sonra
+- Yanlışsa (E_SORU): Soru eki neyin sorulduğunu gösterir.
+- Tekrar 117 (1, arka arkaya): “Ece dün mü geldi?”
+- Görsel/ses: taşınan lamba; doğru ve tekrar-dene sesleri
 
-### 107. Yumuşamayanlar — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “değişmez” ayarını bulur (ip düzeneği: iki ip)
-- Görev: “sepet” + “i”
-- Doğru cevap: sepeti
-- Yanlışsa (E_YUMUSAMA): “t” değişmez.
-- Yardım: yalnız. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 118. Eki cümleden sök
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: Cümleyi bozan yanlış hâl ekini makasla çıkarıp doğrusunu takar
+- Görev: “Okulu gidiyorum.”
+- Doğru cevap: okula
+- Yanlışsa (E_HAL): Gidilen yer “-a” ister.
+- Tekrar 119 (1, arka arkaya): “Evde geldim.”
+- Görsel/ses: bozuk bant sesi; doğru ve tekrar-dene sesleri
 
-### 108. Yumuşamayanlar — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: “değişmez” ayarını bulur (ip düzeneği: iki ip)
-- Görev: “saç” + “ı”
-- Doğru cevap: saçı
-- Yanlışsa (E_YUMUSAMA): “saçı” değişmeden söylenir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: çarklı kapı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+### 120. Çoğul mu, saygı mı, aile mi
+- Çıktı: DYS.DO.6.4 · ayrı iş
+- Eylem: “-ler” kasasını anlamına göre üç askıya asar
+- Görev: “Ayşeler bize geldi.”
+- Doğru cevap: aile (Ayşe ve yanındakiler)
+- Yanlışsa (E_COGUL): Burada tek kişi çoğalmıyor, ailesi anlatılıyor.
+- Tekrar 121 (1, arka arkaya): “kalemler”
+- Görsel/ses: üç askı; doğru ve tekrar-dene sesleri
 
-### 109. Kökü uçur: kök + meslek eki
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: ip düzeneği: doğru kökü, sonra eki yedirir
-- Görev: “Ayakkabı yapan kişi”: ayakkabı + ?
-- Doğru cevap: ayakkabıcı
-- Yanlışsa (E_ANLAM): “-lık” kişi değil eşya/yer yapar.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: ipler, baloncuk, hava yastığı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 110. Kökü uçur: kök + meslek eki — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: doğru kökü, sonra eki yedirir
-- Görev: “Gözlük satan kişi”
-- Doğru cevap: gözlükçü
-- Yanlışsa (E_ANLAM): Önce “gözlük”, sonra “çü”.
-- Yardım: yardımlı. Görsel/ses: ipler, baloncuk, hava yastığı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 111. Kökü uçur: kök + meslek eki — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: doğru kökü, sonra eki yedirir
-- Görev: “Balık tutan kişi”
-- Doğru cevap: balıkçı
-- Yanlışsa (E_ANLAM): “balıklı” içinde balık olandır.
-- Yardım: yalnız. Görsel/ses: ipler, baloncuk, hava yastığı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 112. Kökü uçur: kök + meslek eki — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: doğru kökü, sonra eki yedirir
-- Görev: “Demir işleyen kişi”
-- Doğru cevap: demirci
-- Yanlışsa (E_ANLAM): “demirli” içinde demir olandır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: ipler, baloncuk, hava yastığı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 113. Sırayı koru
-- Çıktı: DYS.DO.6.2 · yeni iş
-- Eylem: ip düzeneği: kökten başlayıp ekleri sırayla yedirir
-- Görev: ev + ler + de
-- Doğru cevap: evlerde
-- Yanlışsa (E_SIRA): Yer eki çokluktan sonra gelir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: ipler, baloncuk; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 114. Sırayı koru — tekrar 1
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: kökten başlayıp ekleri sırayla yedirir
-- Görev: göz + lük + ler
-- Doğru cevap: gözlükler
-- Yanlışsa (E_SIRA): Önce yeni kelime, sonra çokluk.
-- Yardım: yardımlı. Görsel/ses: ipler, baloncuk; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 115. Sırayı koru — tekrar 2
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: kökten başlayıp ekleri sırayla yedirir
-- Görev: yol + cu + lar
-- Doğru cevap: yolcular
-- Yanlışsa (E_SIRA): “yollarcu” denmez.
-- Yardım: yalnız. Görsel/ses: ipler, baloncuk; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
-
-### 116. Sırayı koru — tekrar 3
-- Çıktı: DYS.DO.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: ip düzeneği: kökten başlayıp ekleri sırayla yedirir
-- Görev: boya + cı + nın
-- Doğru cevap: boyacının
-- Yanlışsa (E_SIRA): “kimin” eki en sondadır.
-- Yardım: yeni cümlede yalnız. Görsel/ses: ipler, baloncuk; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 11 sonu (M11), BLOCKED
+**MEB durağı M06** (vardiya 11 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 12
 
-### 117. Küçültmede düşen ses
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: düşen harfe dokunur
-- Görev: “küçük” + “cük”
-- Doğru cevap: küçücük (“k” düşer)
-- Yanlışsa (E_UNLU_DUSMESI): “küçükcük” denmez.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: küçültme merceği; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+*Konu: Ünlü ve ünsüz nitelikleri, uyum*
 
-### 118. Küçültmede düşen ses — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen harfe dokunur
-- Görev: “minik” + “cik”
-- Doğru cevap: minicik
-- Yanlışsa (E_UNLU_DUSMESI): “k” düşer.
-- Yardım: yardımlı. Görsel/ses: küçültme merceği; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 122. Ses ayırma eleği
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Kelimenin ünlülerini kalın/ince olukta, ünsüzlerini sert/yumuşak olukta yuvarlar
+- Görev: “kitap”
+- Doğru cevap: i ince, a kalın; k sert, t sert, p sert
+- Yanlışsa (E_UNLU_NITELIK): “i” ince, “a” kalındır.
+- Tekrar 123 (1, arka arkaya): “çiçek”
+- Görsel/ses: elek, bilye sesi; doğru ve tekrar-dene sesleri
 
-### 119. Küçültmede düşen ses — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen harfe dokunur
-- Görev: “ufak” + “cık”
-- Doğru cevap: ufacık
-- Yanlışsa (E_UNLU_DUSMESI): “k” düşer.
-- Yardım: yalnız. Görsel/ses: küçültme merceği; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 124. Ağız aynası
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Sesli örneği dinlemeden, ayna resmindeki ağza uyan ünlüyü asar (yuvarlak-dar)
+- Görev: yuvarlak ve dar, ince
+- Doğru cevap: ü
+- Yanlışsa (E_UNLU_NITELIK): “ü” dudak yuvarlak, ağız dar, dil önde.
+- Tekrar 125 (1, arka arkaya): u
+- Görsel/ses: ayna, ağız çizimi; doğru ve tekrar-dene sesleri
 
-### 120. Küçültmede düşen ses — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen harfe dokunur
-- Görev: “sıcak” + “cık”
-- Doğru cevap: sıcacık
-- Yanlışsa (E_UNLU_DUSMESI): “k” düşer.
-- Yardım: yeni cümlede yalnız. Görsel/ses: küçültme merceği; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 126. Uyum köprüsü
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Köprüde yalnız uyuma uyan tahtaya basarak kökten eke geçer
+- Görev: “kapı” + (lar/ler)
+- Doğru cevap: lar
+- Yanlışsa (E_UYUM): Son ünlü kalın, ek de kalın olur.
+- Tekrar 127 (1, arka arkaya): “pencere+ler”
+- Görsel/ses: tahta gıcırtısı; doğru ve tekrar-dene sesleri
 
-### 121. İki heceli kelimede düşme
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: düşen ünlüyü koparır
-- Görev: “şehir” + “i”
-- Doğru cevap: şehri
-- Yanlışsa (E_UNLU_DUSMESI): İkinci hecenin ünlüsü düşer.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: pres; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 128. Uyumsuz kökü ayır
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Kendi içinde uyuma uymayan kökleri ayrı sandığa indirir
+- Görev: elma, kapı, kardeş, çiçek
+- Doğru cevap: elma, kardeş
+- Yanlışsa (E_UYUM): “e-a” kalın-ince karışıktır.
+- Tekrar 129 (1, arka arkaya): anne
+- Görsel/ses: iki sandık; doğru ve tekrar-dene sesleri
 
-### 122. İki heceli kelimede düşme — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen ünlüyü koparır
-- Görev: “fikir” + “i”
-- Doğru cevap: fikri
-- Yanlışsa (E_UNLU_DUSMESI): “i” düşer.
-- Yardım: yardımlı. Görsel/ses: pres; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 130. Uymayan köke ek
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Uyuma uymayan kökte ekin son ünlüye baktığını göstererek kasayı seçer
+- Görev: “kardeş” + (ler/lar)
+- Doğru cevap: ler
+- Yanlışsa (E_UYUM): Ek son ünlüye (“e”) uyar.
+- Tekrar 131 (1, arka arkaya): elma+lar
+- Görsel/ses: iki sandık; doğru ve tekrar-dene sesleri
 
-### 123. İki heceli kelimede düşme — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen ünlüyü koparır
-- Görev: “göğüs” + “ü”
-- Doğru cevap: göğsü
-- Yanlışsa (E_UNLU_DUSMESI): “ü” düşer.
-- Yardım: yalnız. Görsel/ses: pres; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 132. Kalıplaşmış ek
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Uyuma uymayan eki (-ki, -ken, -yor) işaretleyip bandı durdurur
+- Görev: sabahki, evdeki, gelirken
+- Doğru cevap: uymayan: sabahki, gelirken
+- Yanlışsa (E_UYUM): Bu ekler uyuma girmez.
+- Tekrar 133 (1, arka arkaya): akşamki
+- Görsel/ses: kırmızı fren; doğru ve tekrar-dene sesleri
 
-### 124. İki heceli kelimede düşme — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: düşen ünlüyü koparır
-- Görev: “beyin” + “i”
-- Doğru cevap: beyni
-- Yanlışsa (E_UNLU_DUSMESI): “i” düşer.
-- Yardım: yeni cümlede yalnız. Görsel/ses: pres; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 134. Sert son ses feneri
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Kökün son sesine fener tutar; sertse kırmızı, değilse mavi kapıyı açar
+- Görev: “ağaç”
+- Doğru cevap: sert (ç)
+- Yanlışsa (E_UNSUZ_NITELIK): “ç” FıSTıKÇı ŞaHaP içinde.
+- Tekrar 135 (1, arka arkaya): süt
+- Görsel/ses: fener; doğru ve tekrar-dene sesleri
 
-### 125. Benzeşme: dört ek
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: sert ya da yumuşak ek kasasını yedirir (ip düzeneği: otomatik ip)
-- Görev: “ağaç” + da/ta
-- Doğru cevap: ağaçta
-- Yanlışsa (E_BENZESME): Sert ünsüzden sonra ek sert başlar.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: dondurucu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+### 136. Sessiz makine
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Sesleri kapalıyken yalnız harflerle doğru biçimi kurar: kural kartını seçip kasayı indirir
+- Görev: ünlü uyumu kartı + “göz-lük”
+- Doğru cevap: lük
+- Yanlışsa (E_UYUM): İnce-yuvarlak köke ince-yuvarlak ek.
+- Tekrar 137 (1, arka arkaya): yol-luk
+- Görsel/ses: kural kartları; doğru ve tekrar-dene sesleri
 
-### 126. Benzeşme: dört ek — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ya da yumuşak ek kasasını yedirir (ip düzeneği: otomatik ip)
-- Görev: “çiçek” + ci/çi
-- Doğru cevap: çiçekçi
-- Yanlışsa (E_BENZESME): “k” serttir.
-- Yardım: yardımlı. Görsel/ses: dondurucu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 127. Benzeşme: dört ek — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ya da yumuşak ek kasasını yedirir (ip düzeneği: otomatik ip)
-- Görev: “kebap” + cı/çı
-- Doğru cevap: kebapçı
-- Yanlışsa (E_BENZESME): “p” serttir.
-- Yardım: yalnız. Görsel/ses: dondurucu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 128. Benzeşme: dört ek — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: sert ya da yumuşak ek kasasını yedirir (ip düzeneği: otomatik ip)
-- Görev: “Türk” + çe/ce
-- Doğru cevap: Türkçe
-- Yanlışsa (E_BENZESME): “k” serttir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: dondurucu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 129. İki ses olayı birden
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: önce benzeşme kapısı, sonra yumuşama kapısı
-- Görev: “kitap” + “cık” + “ı”
-- Doğru cevap: kitapçığı
-- Yanlışsa (E_YUMUSAMA): Ek sertleşir (çık), sonra “k” yumuşar.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: iki kapı art arda; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 130. İki ses olayı birden — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: önce benzeşme kapısı, sonra yumuşama kapısı
-- Görev: “ağaç” + “cık”
-- Doğru cevap: ağaççık
-- Yanlışsa (E_YUMUSAMA): Ek “ç” ile başlar.
-- Yardım: yardımlı. Görsel/ses: iki kapı art arda; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 131. İki ses olayı birden — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: önce benzeşme kapısı, sonra yumuşama kapısı
-- Görev: “dolap” + “cı”
-- Doğru cevap: dolapçı
-- Yanlışsa (E_YUMUSAMA): “p”den sonra “çı”.
-- Yardım: yalnız. Görsel/ses: iki kapı art arda; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
-
-### 132. İki ses olayı birden — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: önce benzeşme kapısı, sonra yumuşama kapısı
-- Görev: “çocuk” + “lar” + “a”
-- Doğru cevap: çocuklara
-- Yanlışsa (E_YUMUSAMA): Araya giren harf gerekmez, “k” ünsüzden önce değişmez.
-- Yardım: yeni cümlede yalnız. Görsel/ses: iki kapı art arda; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 12 sonu (M12), BLOCKED
+**MEB durağı M07** (vardiya 12 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 13
 
-### 133. Hangi ses olayı
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: kelimeyi dört ses kutusundan birine gönderir
-- Görev: “burnu”
-- Doğru cevap: ünlü düşmesi
-- Yanlışsa (E_YUMUSAMA): “u” yok olmuş.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: dört kutu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 138. Dört biçimli ek
+- Çıktı: DYS.DO.6.5 · ayrı iş
+- Eylem: Aynı ekin dört biçimini dört uygun köke eşleştirip hepsini bir seferde dağıtır
+- Görev: -cı/-ci/-cu/-cü; yol, göz, boya, simit
+- Doğru cevap: yolcu, gözcü, boyacı, simitçi
+- Yanlışsa (E_UYUM): Her kök son ünlüsüne ve son sesine göre biçim ister.
+- Tekrar 139 (1, arka arkaya): -lı/-li/-lu/-lü
+- Görsel/ses: dört kanca; doğru ve tekrar-dene sesleri
 
-### 134. Hangi ses olayı — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi dört ses kutusundan birine gönderir
-- Görev: “kitabı”
-- Doğru cevap: yumuşama
-- Yanlışsa (E_YUMUSAMA): “p”, “b” olmuş.
-- Yardım: yardımlı. Görsel/ses: dört kutu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+*Konu: Ses olayları*
 
-### 135. Hangi ses olayı — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi dört ses kutusundan birine gönderir
-- Görev: “sokakta”
-- Doğru cevap: benzeşme
-- Yanlışsa (E_YUMUSAMA): Ek “t” ile başlamış.
-- Yardım: yalnız. Görsel/ses: dört kutu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 140. Olay dedektifi
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Önce/sonra plakalarını üst üste koyup değişen yeri işaretler
+- Görev: “kitap” → “kitabı”
+- Doğru cevap: p → b
+- Yanlışsa (E_YUMUSAMA): İki ünlü arasında “p” yumuşar.
+- Tekrar 141 (1, arka arkaya): ağaç→ağacı
+- Görsel/ses: ışıklı masa; doğru ve tekrar-dene sesleri
 
-### 136. Hangi ses olayı — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi dört ses kutusundan birine gönderir
-- Görev: “arabaya”
-- Doğru cevap: kaynaştırma
-- Yanlışsa (E_YUMUSAMA): Araya “y” girmiş.
-- Yardım: yeni cümlede yalnız. Görsel/ses: dört kutu; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 142. Yumuşamayanı koru
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Banttaki kelimelerden yumuşamayacak olanlara mühür basar
+- Görev: top, sepet, kitap, saat
+- Doğru cevap: top, sepet, saat
+- Yanlışsa (E_YUMUSAMA): Bu kelimelerde son ses değişmeden söylenir.
+- Tekrar 143 (1, arka arkaya): at
+- Görsel/ses: mühür; doğru ve tekrar-dene sesleri
 
-### 137. Müşteri mektubunu düzelt
-- Çıktı: DYS.KY.6.2 · yeni iş
-- Eylem: yanlış kelimeyi koparıp doğrusunu kurar
-- Görev: “Kitapı okudum.”
-- Doğru cevap: kitabı
-- Yanlışsa (E_YUMUSAMA): “p” yumuşar.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: mektup; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 144. Özel ad kapısı
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Kesme işaretli özel adda yazının değişmediğini kapı ayarıyla gösterir
+- Görev: “Ahmet” + e
+- Doğru cevap: Ahmet’e
+- Yanlışsa (E_YUMUSAMA): Özel adın yazılışı değişmez; kesmeyle ek gelir.
+- Tekrar 145 (1, arka arkaya): Sinop’a
+- Görsel/ses: levha, kesme çivisi; doğru ve tekrar-dene sesleri
 
-### 138. Müşteri mektubunu düzelt — tekrar 1
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yanlış kelimeyi koparıp doğrusunu kurar
-- Görev: “Sokakda oynadık.”
-- Doğru cevap: sokakta
-- Yanlışsa (E_YUMUSAMA): Sert ünsüzden sonra “ta”.
-- Yardım: yardımlı. Görsel/ses: mektup; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 146. Düşeni geri tak
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Ekli kelimeden köke dönerken düşen ünlüyü doğru yere geri asar
+- Görev: “alnı” → kök
+- Doğru cevap: alın
+- Yanlışsa (E_UNLU_DUSMESI): Kökte iki ünlü de vardır.
+- Tekrar 147 (1, arka arkaya): burnu→burun
+- Görsel/ses: boş yuva; doğru ve tekrar-dene sesleri
 
-### 139. Müşteri mektubunu düzelt — tekrar 2
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yanlış kelimeyi koparıp doğrusunu kurar
-- Görev: “Ağızım yandı.”
-- Doğru cevap: ağzım
-- Yanlışsa (E_YUMUSAMA): Ünlü düşer.
-- Yardım: yalnız. Görsel/ses: mektup; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 148. Birleşirken düşen
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: İki kelime kasasını çarpıştırıp kaybolan sesi seçer
+- Görev: kahve + altı
+- Doğru cevap: kahvaltı (e düşer)
+- Yanlışsa (E_UNLU_DUSMESI): İki ünlü yan yana gelmez, biri düşer.
+- Tekrar 149 (1, arka arkaya): sütlü + aş
+- Görsel/ses: çarpışma sesi; doğru ve tekrar-dene sesleri
 
-### 140. Müşteri mektubunu düzelt — tekrar 3
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yanlış kelimeyi koparıp doğrusunu kurar
-- Görev: “İkier elma aldık.”
-- Doğru cevap: ikişer
-- Yanlışsa (E_YUMUSAMA): Araya “ş” girer.
-- Yardım: yeni cümlede yalnız. Görsel/ses: mektup; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 150. Daralma musluğu
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: “-yor” gelince geniş ünlüyü daraltan vanayı çevirir
+- Görev: “başla” + yor
+- Doğru cevap: başlıyor
+- Yanlışsa (E_DARALMA): “a” dar bir ünlüye döner.
+- Tekrar 151 (1, arka arkaya): bekle→bekliyor
+- Görsel/ses: vana; doğru ve tekrar-dene sesleri
 
-### 141. Metin tezgâhı
-- Çıktı: DYS.DO.6.1, DYS.6.2 · yeni iş
-- Eylem: kısa metindeki her ekli adın sınırını keser
-- Görev: “Balıkçı tekneyle döndü. Sepeti doluydu.”
-- Doğru cevap: balık|çı, tekne|yle, sepet|i
-- Yanlışsa (E_KOK_PARCALANDI): Kök bölünmez.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: metin bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+### 152. Daralmayan yazım
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: “y” gelen ama “-yor” olmayan biçimde kökü koruyan kasayı seçer
+- Görev: “bekle” + yen
+- Doğru cevap: bekleyen
+- Yanlışsa (E_DARALMA): Yazıda yalnız “-yor” önünde daralma gösterilir.
+- Tekrar 153 (1, arka arkaya): başlayacak
+- Görsel/ses: vana; doğru ve tekrar-dene sesleri
 
-### 142. Metin tezgâhı — tekrar 1
-- Çıktı: DYS.DO.6.1, DYS.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kısa metindeki her ekli adın sınırını keser
-- Görev: “Pazarda simitçi vardı.”
-- Doğru cevap: pazar|da, simit|çi|“pa
-- Yanlışsa (E_KOK_PARCALANDI): zarda” yanlış: kök “pazar”.
-- Yardım: yardımlı. Görsel/ses: metin bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 143. Metin tezgâhı — tekrar 2
-- Çıktı: DYS.DO.6.1, DYS.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kısa metindeki her ekli adın sınırını keser
-- Görev: “Gezide yolcular şarkı söyledi.”
-- Doğru cevap: gezi|de, yol|cu|lar
-- Yanlışsa (E_KOK_PARCALANDI): Her ek ayrı kesilir.
-- Yardım: yalnız. Görsel/ses: metin bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 144. Metin tezgâhı — tekrar 3
-- Çıktı: DYS.DO.6.1, DYS.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kısa metindeki her ekli adın sınırını keser
-- Görev: “Mutfaktaki tuzluk boşalmış.”
-- Doğru cevap: mutfak|ta|ki, tuz|luk|“mut
-- Yanlışsa (E_KOK_PARCALANDI): fak” yanlış: kök “mutfak”.
-- Yardım: yeni cümlede yalnız. Görsel/ses: metin bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 145. Editör bandı
-- Çıktı: DYS.KY.6.2 · yeni iş
-- Eylem: yazım hatasını koparıp düzeltir (ip düzeneği: beşi bir arada)
-- Görev: “Kapınınn kolu”
-- Doğru cevap: kapının
-- Yanlışsa (E_UYUM): Fazla harf atılır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: editör bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 146. Editör bandı — tekrar 1
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yazım hatasını koparıp düzeltir (ip düzeneği: beşi bir arada)
-- Görev: “Ağaçı suladım.”
-- Doğru cevap: ağacı
-- Yanlışsa (E_UYUM): “ç” yumuşar.
-- Yardım: yardımlı. Görsel/ses: editör bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 147. Editör bandı — tekrar 2
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yazım hatasını koparıp düzeltir (ip düzeneği: beşi bir arada)
-- Görev: “Simitde susam”
-- Doğru cevap: simitte
-- Yanlışsa (E_UYUM): Sertten sonra “te”.
-- Yardım: yalnız. Görsel/ses: editör bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
-
-### 148. Editör bandı — tekrar 3
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: yazım hatasını koparıp düzeltir (ip düzeneği: beşi bir arada)
-- Görev: “Defterlar”
-- Doğru cevap: defterler
-- Yanlışsa (E_UYUM): İnce ünlüden sonra ince.
-- Yardım: yeni cümlede yalnız. Görsel/ses: editör bandı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 13 sonu (M13), BLOCKED
+**MEB durağı M08** (vardiya 13 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 14
 
-### 149. Makine hatası dedektifi
-- Çıktı: DYS.DO.6.3, DYS.6.6 · yeni iş
-- Eylem: üç kasadan doğru yazılanı indirir, nedenini seçer
-- Görev: “sütcü, sütçü, sütçi”
-- Doğru cevap: sütçü (sertlik ve uyum)
-- Yanlışsa (E_BENZESME): “t” serttir; ek “çü” olur.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: arıza lambası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 154. Araya hangi harf
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: y, ş, s, n kanallarından doğrusunu açar
+- Görev: “iki” + er
+- Doğru cevap: ikişer
+- Yanlışsa (E_KAYNASTIRMA): Sayılarda üleştirme “ş” ile bağlanır.
+- Tekrar 155 (1, arka arkaya): kapı+sı
+- Görsel/ses: dört kanal; doğru ve tekrar-dene sesleri
 
-### 150. Makine hatası dedektifi — tekrar 1
-- Çıktı: DYS.DO.6.3, DYS.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: üç kasadan doğru yazılanı indirir, nedenini seçer
-- Görev: “dolapde, dolapta, dolapte”
-- Doğru cevap: dolapta
-- Yanlışsa (E_BENZESME): Sert + kalın: “ta”.
-- Yardım: yardımlı. Görsel/ses: arıza lambası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 156. Koruyan mı bağlayan mı
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Verilen “y/n” harfinin kökün mü yoksa bağlamanın mı olduğuna karar verip keser
+- Görev: “çayı” / “arabayı”
+- Doğru cevap: çay + ı; araba + y + ı
+- Yanlışsa (E_KAYNASTIRMA): “çay”ın y’si kökündür.
+- Tekrar 157 (1, arka arkaya): “köyü”/“suyu”
+- Görsel/ses: büyüteç; doğru ve tekrar-dene sesleri
 
-### 151. Makine hatası dedektifi — tekrar 2
-- Çıktı: DYS.DO.6.3, DYS.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: üç kasadan doğru yazılanı indirir, nedenini seçer
-- Görev: “kitapı, kitabı, kitabi”
-- Doğru cevap: kitabı
-- Yanlışsa (E_BENZESME): Yumuşama ve kalın ünlü.
-- Yardım: yalnız. Görsel/ses: arıza lambası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 158. Sertleşen ek kapısı
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Gelen ekin baş harfini kökün son sesine göre çevirir
+- Görev: “sepet” + de
+- Doğru cevap: sepette
+- Yanlışsa (E_BENZESME): Sert sesten sonra ek sert başlar.
+- Tekrar 159 (1, arka arkaya): kitapçı
+- Görsel/ses: çark; doğru ve tekrar-dene sesleri
 
-### 152. Makine hatası dedektifi — tekrar 3
-- Çıktı: DYS.DO.6.3, DYS.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: üç kasadan doğru yazılanı indirir, nedenini seçer
-- Görev: “evda, evte, evde”
-- Doğru cevap: evde
-- Yanlışsa (E_BENZESME): İnce ve yumuşak: “de”.
-- Yardım: yeni cümlede yalnız. Görsel/ses: arıza lambası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 160. Sayı ve saat benzeşmesi
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Rakamla yazılı saate kesme ve eki takar
+- Görev: “saat 5” + de
+- Doğru cevap: 5’te
+- Yanlışsa (E_BENZESME): Okunuşu “beş” sert biter.
+- Tekrar 161 (1, arka arkaya): 3’te
+- Görsel/ses: saat kadranı; doğru ve tekrar-dene sesleri
 
-### 153. Ters fabrika
-- Çıktı: DYS.DO.6.3 · yeni iş
-- Eylem: kelimeyi alır, anlamını anlatan kartı asar
-- Görev: “kulaklık”
-- Doğru cevap: kulağa takılan araç
-- Yanlışsa (E_ANLAM): “-lık” burada araç yaptı.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: ters bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 162. İki olay birden
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Tek kelimede iki olayı iki ayrı damgayla işaretler
+- Görev: “ağzında” / “kitapçığı”
+- Doğru cevap: kitapçığı: benzeşme + yumuşama
+- Yanlışsa (E_YUMUSAMA): Ek önce sertleşir, sonra sonundaki k yumuşar.
+- Tekrar 163 (1, arka arkaya): uçağın
+- Görsel/ses: iki damga; doğru ve tekrar-dene sesleri
 
-### 154. Ters fabrika — tekrar 1
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi alır, anlamını anlatan kartı asar
-- Görev: “tuzluk”
-- Doğru cevap: tuz konan kap
-- Yanlışsa (E_ANLAM): “tuzlu” tuzu olandır.
-- Yardım: yardımlı. Görsel/ses: ters bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 164. Olayı kendin doğur
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: İstenen ses olayını çıkaran kök ve eki raftan kendisi birleştirir
+- Görev: “benzeşme olsun”
+- Doğru cevap: örn. kitap + çı
+- Yanlışsa (E_BENZESME): Sert son ses gerekir.
+- Tekrar 165 (1, arka arkaya): yumuşama olsun
+- Görsel/ses: boş tezgâh; doğru ve tekrar-dene sesleri
 
-### 155. Ters fabrika — tekrar 2
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi alır, anlamını anlatan kartı asar
-- Görev: “boyacı”
-- Doğru cevap: boyama işini yapan kişi
-- Yanlışsa (E_ANLAM): “boyalı” boyanmış olandır.
-- Yardım: yalnız. Görsel/ses: ters bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 166. Hangi olay (dört kapı)
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Kelimeyi yumuşama, düşme, benzeşme, kaynaştırma kapılarından geçirir
+- Görev: “burnu”
+- Doğru cevap: ünlü düşmesi
+- Yanlışsa (E_UNLU_DUSMESI): “u” sesi düşmüş.
+- Tekrar 167 (1, arka arkaya): ağacı
+- Görsel/ses: dört kapı; doğru ve tekrar-dene sesleri
 
-### 156. Ters fabrika — tekrar 3
-- Çıktı: DYS.DO.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi alır, anlamını anlatan kartı asar
-- Görev: “gözlükçü”
-- Doğru cevap: gözlük yapan ya da satan
-- Yanlışsa (E_ANLAM): “gözlük” aracın kendisidir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: ters bant; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+### 168. Ses olayı avı (İp)
+- Çıktı: DYS.DO.6.6 · ayrı iş
+- Eylem: Cümlede ses olayı olan kelimelerin kasalarını Yutak’a yedirir
+- Görev: “Çocuğun burnu üşümüş.”
+- Doğru cevap: çocuğun, burnu
+- Yanlışsa (E_YUMUSAMA): “üşümüş”te ses değişimi ya da düşme yok.
+- Tekrar 169 (1, arka arkaya): “Ağzını kapat.”
+- Görsel/ses: kasalar, ipler; doğru ve tekrar-dene sesleri
 
-### 157. Büyük sipariş
-- Çıktı: DYS.DO.6.1-6.3 · yeni iş
-- Eylem: dört kelimeyi sırayla kurar (süre yok)
-- Görev: kitaplıklar, simitçiler, tuzluklar, sütçüler
-- Doğru cevap: dördü de doğru sırayla
-- Yanlışsa (E_SIRA): Çokluk hep yapım ekinden sonra.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: dört rampa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 158. Büyük sipariş — tekrar 1
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört kelimeyi sırayla kurar (süre yok)
-- Görev: boyacılar, yolcular, balıkçılar, kapıcılar
-- Doğru cevap: dördü de
-- Yanlışsa (E_SIRA): “-lar” en sonda.
-- Yardım: yardımlı. Görsel/ses: dört rampa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 159. Büyük sipariş — tekrar 2
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört kelimeyi sırayla kurar (süre yok)
-- Görev: gözlükler, kulaklıklar, odunluklar, kömürlükler
-- Doğru cevap: dördü de
-- Yanlışsa (E_SIRA): Ek ünlüsü köke uyar.
-- Yardım: yalnız. Görsel/ses: dört rampa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 160. Büyük sipariş — tekrar 3
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört kelimeyi sırayla kurar (süre yok)
-- Görev: işçiler, ayakkabıcılar, demirciler, oduncular
-- Doğru cevap: dördü de
-- Yanlışsa (E_SIRA): Sert “ş”den sonra “çi”.
-- Yardım: yeni cümlede yalnız. Görsel/ses: dört rampa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 161. Büyük onarım
-- Çıktı: DYS.DO.6.6 · yeni iş
-- Eylem: dört bozuk kelimeyi onarır (ip düzeneği: beşi bir arada)
-- Görev: “burunu, ağızı, sokakda, dolapde”
-- Doğru cevap: burnu, ağzı, sokakta, dolapta
-- Yanlışsa (E_UNLU_DUSMESI): Düşme ve benzeşme birlikte.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: onarım masası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 162. Büyük onarım — tekrar 1
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört bozuk kelimeyi onarır (ip düzeneği: beşi bir arada)
-- Görev: “alını, boyunu, kitapda, simitda”
-- Doğru cevap: alnı, boynu, kitapta, simitte
-- Yanlışsa (E_UNLU_DUSMESI): Uyum da denetlenir.
-- Yardım: yardımlı. Görsel/ses: onarım masası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 163. Büyük onarım — tekrar 2
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört bozuk kelimeyi onarır (ip düzeneği: beşi bir arada)
-- Görev: “çiçekci, ağaçı, kapıa, ikier”
-- Doğru cevap: çiçekçi, ağacı, kapıya, ikişer
-- Yanlışsa (E_UNLU_DUSMESI): Dört ayrı olay.
-- Yardım: yalnız. Görsel/ses: onarım masası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
-
-### 164. Büyük onarım — tekrar 3
-- Çıktı: DYS.DO.6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: dört bozuk kelimeyi onarır (ip düzeneği: beşi bir arada)
-- Görev: “beyini, fikiri, evda, yolde”
-- Doğru cevap: beyni, fikri, evde, yolda
-- Yanlışsa (E_UNLU_DUSMESI): Ek ünlüsü son ünlüye uyar.
-- Yardım: yeni cümlede yalnız. Görsel/ses: onarım masası; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 14 sonu (M14), BLOCKED
+**MEB durağı M09** (vardiya 14 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
 ## Vardiya 15
 
-### 165. Sözlük rafı
-- Çıktı: DYS.DO.6.1, DYS.6.3 · yeni iş
-- Eylem: kelimeyi kendi kökünün rafına koyar
-- Görev: “balcı, balık, ballı”
-- Doğru cevap: bal rafı: balcı, ballı · balık ayrı
-- Yanlışsa (E_AKRABA): “balık” balla ilgili değildir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: sözlük rafı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+*Konu: Metinde ve yazıda kullanma*
 
-### 166. Sözlük rafı — tekrar 1
-- Çıktı: DYS.DO.6.1, DYS.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi kendi kökünün rafına koyar
-- Görev: “kazak, kazlar”
-- Doğru cevap: kaz rafı: kazlar · kazak ayrı
-- Yanlışsa (E_AKRABA): “kazak” giysidir.
-- Yardım: yardımlı. Görsel/ses: sözlük rafı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+### 170. Hatalı mektup
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Müşteri mektubunda yanlış yazılmış ekli kelimeyi bulup harf kasasıyla düzeltir
+- Görev: “Kitapcı bey…”
+- Doğru cevap: Kitapçı
+- Yanlışsa (E_BENZESME): Sert “p”den sonra ek “ç” ile başlar.
+- Tekrar 171 (1, arka arkaya): “simitci”
+- Görsel/ses: mektup, kalem sesi; doğru ve tekrar-dene sesleri
 
-### 167. Sözlük rafı — tekrar 2
-- Çıktı: DYS.DO.6.1, DYS.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi kendi kökünün rafına koyar
-- Görev: “masal, masada”
-- Doğru cevap: masa rafı: masada · masal ayrı
-- Yanlışsa (E_AKRABA): “masal” hikâyedir.
-- Yardım: yalnız. Görsel/ses: sözlük rafı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+### 172. Not yazdırma
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Sahneyi görüp Çivi’nin notundaki boşlukları ek kasalarıyla doldurur
+- Görev: “Anahtar masa___ çekmece___.”
+- Doğru cevap: masanın çekmecesinde
+- Yanlışsa (E_HAL): Yer ve sahiplik ekleri birlikte gerekir.
+- Tekrar 173 (1, arka arkaya): “dolabın üstünde”
+- Görsel/ses: not defteri; doğru ve tekrar-dene sesleri
 
-### 168. Sözlük rafı — tekrar 3
-- Çıktı: DYS.DO.6.1, DYS.6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kelimeyi kendi kökünün rafına koyar
-- Görev: “pasta, paslı”
-- Doğru cevap: pas rafı: paslı · pasta ayrı
-- Yanlışsa (E_AKRABA): “pasta” yiyecektir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: sözlük rafı; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+### 174. Cümle kurma bandı
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Kelime köklerine ekleri takarak resmi anlatan cümleyi sıraya dizer
+- Görev: resim: çocuk, bahçe, koşmak
+- Doğru cevap: Çocuk bahçede koşuyor.
+- Yanlışsa (E_HAL): Yer “-de” ister.
+- Tekrar 175 (1, arka arkaya): “Kuş ağaca kondu.”
+- Görsel/ses: cümle bandı; doğru ve tekrar-dene sesleri
 
-### 169. Kendi vardiyan
-- Çıktı: DYS.KY.6.2 · yeni iş
-- Eylem: verilen kökle anlamlı kelime kurup cümlesine asar
-- Görev: kök: kitap; “___ camını sildim.”
-- Doğru cevap: kitaplığın
-- Yanlışsa (E_ANLAM): “kitapçı” kişi ya da dükkândır.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: boş tezgâh; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+### 176. İlan hazırlama
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Verilen kökten türemiş kelimelerle dükkân ilanı kurar
+- Görev: “cam” ile ilan
+- Doğru cevap: camcı, camlı, camsız
+- Yanlışsa (E_ANLAM): Her boşluk ayrı bir işlev ister.
+- Tekrar: yardımsız çözülene kadar yeni kelimeyle: boya ilanı; süt ilanı; kitap ilanı
+- Görsel/ses: ilan panosu; doğru ve tekrar-dene sesleri
 
-### 170. Kendi vardiyan — tekrar 1
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: verilen kökle anlamlı kelime kurup cümlesine asar
-- Görev: kök: ağaç; “___ altında oturduk.”
+### 177. Kısaltarak söyleme
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Uzun anlatımı tek türemiş kelimeyle değiştirir
+- Görev: “şekeri olmayan”
+- Doğru cevap: şekersiz
+- Yanlışsa (E_ANLAM): “-siz” yokluğu tek ekte söyler.
+- Tekrar: yardımsız çözülene kadar yeni kelimeyle: “gazete satan”; “tuz konan kap”; “aynı sınıfta olan”
+- Görsel/ses: presleme sesi; doğru ve tekrar-dene sesleri
+
+### 178. Açarak söyleme
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Türemiş kelimeyi açan resim dizisini doğru sıraya koyar
+- Görev: “odunculuk”
+- Doğru cevap: odun → kesip satan → onun işi
+- Yanlışsa (E_SIRA): Anlam eklerin sırasıyla açılır.
+- Tekrar: yardımsız çözülene kadar yeni kelimeyle: gözlükçülük; sütsüzlük; kitapçılık
+- Görsel/ses: resim şeridi; doğru ve tekrar-dene sesleri
+
+### 179. Redaktör tezgâhı
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Üç cümlelik metinde ek hatası olan cümleyi seçip onarır; hatasızda “temiz” der
+- Görev: “Ağaçın dalı kırıldı.”
 - Doğru cevap: ağacın
-- Yanlışsa (E_ANLAM): “ç” yumuşar.
-- Yardım: yardımlı. Görsel/ses: boş tezgâh; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+- Yanlışsa (E_YUMUSAMA): “ç” iki ünlü arasında “c” olur.
+- Tekrar: yardımsız çözülene kadar yeni kelimeyle: hatasız cümle; “burunu” → burnu; “kitapı” → kitabı
+- Görsel/ses: kırmızı kalem; doğru ve tekrar-dene sesleri
 
-### 171. Kendi vardiyan — tekrar 2
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: verilen kökle anlamlı kelime kurup cümlesine asar
-- Görev: kök: göz; “___ kırıldı.”
-- Doğru cevap: gözlüğüm
-- Yanlışsa (E_ANLAM): “k” yumuşar.
-- Yardım: yalnız. Görsel/ses: boş tezgâh; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+### 180. Kendi siparişin
+- Çıktı: DYS.KY.6.2 · ayrı iş
+- Eylem: Raftan bir kök ve iki ek seçip anlamlı yeni sipariş kurar; makine resimle geri okur
+- Görev: kök “göz”
+- Doğru cevap: örn. gözlükçüler
+- Yanlışsa (E_SIRA): Sıra bozulursa kelime kurulamaz.
+- Tekrar: yardımsız çözülene kadar yeni kelimeyle: kök “yol”; kök “tuz”; kök “kitap”
+- Görsel/ses: boş sipariş fişi; doğru ve tekrar-dene sesleri
 
-### 172. Kendi vardiyan — tekrar 3
-- Çıktı: DYS.KY.6.2 · tekrar (yeni kelime, yardım azalır)
-- Eylem: verilen kökle anlamlı kelime kurup cümlesine asar
-- Görev: kök: burun; “___ kaşındı.”
-- Doğru cevap: burnum
-- Yanlışsa (E_ANLAM): “u” düşer.
-- Yardım: yeni cümlede yalnız. Görsel/ses: boş tezgâh; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+**MEB durağı M10** (vardiya 15 sonu) · BLOCKED: kaynak/hak doğrulanmadı
 
-### 173. Yeni kelimeye aktarım
-- Çıktı: DYS.DO.6.1-6.3 · yeni iş
-- Eylem: daha önce görmediği kelimeyi yardımsız ayırır (ip düzeneği: tek ip)
-- Görev: “balıkçılık”
-- Doğru cevap: balık|çı|lık
-- Yanlışsa (E_EK_PARCALANDI): Ek bütündür.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: yeni kasa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 174. Yeni kelimeye aktarım — tekrar 1
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: daha önce görmediği kelimeyi yardımsız ayırır (ip düzeneği: tek ip)
-- Görev: “sucular”
-- Doğru cevap: su|cu|lar|“suc
-- Yanlışsa (E_EK_PARCALANDI): ular” olmaz.
-- Yardım: yardımlı. Görsel/ses: yeni kasa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 175. Yeni kelimeye aktarım — tekrar 2
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: daha önce görmediği kelimeyi yardımsız ayırır (ip düzeneği: tek ip)
-- Görev: “odunluk”
-- Doğru cevap: odun|luk
-- Yanlışsa (E_EK_PARCALANDI): Kök “odun”.
-- Yardım: yalnız. Görsel/ses: yeni kasa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 176. Yeni kelimeye aktarım — tekrar 3
-- Çıktı: DYS.DO.6.1-6.3 · tekrar (yeni kelime, yardım azalır)
-- Eylem: daha önce görmediği kelimeyi yardımsız ayırır (ip düzeneği: tek ip)
-- Görev: “yolculuk”
-- Doğru cevap: yol|cu|luk
-- Yanlışsa (E_EK_PARCALANDI): İki ek ayrı ayrı.
-- Yardım: yeni cümlede yalnız. Görsel/ses: yeni kasa; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 177. Aktarım: nedenini göster
-- Çıktı: DYS.DO.6.1-6.6 · yeni iş
-- Eylem: kökü, eki ve ses olayını sırayla seçer
-- Görev: “kitabı”
-- Doğru cevap: kök kitap, ek -ı, p→b
-- Yanlışsa (E_YUMUSAMA): Üç parça da seçilir.
-- Yardım: makine gösterir, sonra yardımlı. Görsel/ses: açıklama kartları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 178. Aktarım: nedenini göster — tekrar 1
-- Çıktı: DYS.DO.6.1-6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü, eki ve ses olayını sırayla seçer
-- Görev: “sokağa”
-- Doğru cevap: kök sokak, ek -a, k→ğ
-- Yanlışsa (E_YUMUSAMA): Kök “soka” değildir.
-- Yardım: yardımlı. Görsel/ses: açıklama kartları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 179. Aktarım: nedenini göster — tekrar 2
-- Çıktı: DYS.DO.6.1-6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü, eki ve ses olayını sırayla seçer
-- Görev: “burnu”
-- Doğru cevap: kök burun, ek -u, “u” düşer
-- Yanlışsa (E_YUMUSAMA): Kök “burn” yazılmaz.
-- Yardım: yalnız. Görsel/ses: açıklama kartları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
-
-### 180. Aktarım: nedenini göster — tekrar 3
-- Çıktı: DYS.DO.6.1-6.6 · tekrar (yeni kelime, yardım azalır)
-- Eylem: kökü, eki ve ses olayını sırayla seçer
-- Görev: “arabaya”
-- Doğru cevap: kök araba, ek -a, araya “y”
-- Yanlışsa (E_YUMUSAMA): “y” ek değil, kaynaştırma harfidir.
-- Yardım: yeni cümlede yalnız. Görsel/ses: açıklama kartları; kesme, çarpma, doğru, tekrar-dene sesleri
-- MEB yeri: vardiya 15 sonu (M15), BLOCKED
+**M11–M20:** ara ölçüm, eksik kazanıma dönüş sonrası yeni sorularla yeniden ölçüm ve son ölçüm · BLOCKED: kaynak/hak doğrulanmadı

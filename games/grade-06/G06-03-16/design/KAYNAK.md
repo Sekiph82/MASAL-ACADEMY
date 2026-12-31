@@ -7,6 +7,12 @@ TDK çekimli biçimleri ve ekleri madde başı yapmaz: çekimli biçim satırın
 
 | Biçim | Oyundaki yeri | Dayanak ve anlam |
 |---|---|---|
+| demirciler | ip bölümleri | Çekimli/ekli biçim; kök TDK madde “demir”. |
+| oduncular | ip bölümleri | Çekimli/ekli biçim; kök TDK madde “odun”. |
+| odunluk | ip bölümleri | TDK madde “odunluk”: odun konan yer. |
+| kulaklı | ip bölümleri | Çekimli/ekli biçim; kök TDK madde “kulak”: işitme organı. |
+| odunsuz | ip bölümleri | Ekli biçim; kök TDK madde “odun”. |
+| yolluk | ip bölümleri | TDK madde “yolluk”: yol için hazırlanan yiyecek ya da uzun halı. |
 | alnı | kurulan biçim, kurulan kelime | Çekimli/ekli biçim; kök TDK madde “alın”: yüzün kaşla saç arası. |
 | alın | kök | TDK madde “alın”: yüzün kaşla saç arası. |
 | araba | kök | TDK madde “araba”: tekerlekli taşıt. |

@@ -208,12 +208,16 @@ Tekrar kuralı: işin son örneği yardımsız ve hatasız değilse aynı işten
 
 ## Vardiya 6 — İp Atölyesi (sahip eklemesi, 21–25)
 
-Kasalar gerçek salınımlı iplerde asılıdır. Çocuk **hangi kasanın, hangi sırayla** gideceğine karar verir; kasayı ipini parmağıyla keserek Yutak'a uçurur. Yanlış kasa geri püskürtülür ve nedeni yazar. Zamanlama kaçırması hata sayılmaz, kayda ve ustalığa girmez. Her iş dört ayrı kelimeliktir; öbür işler gibi iki ayrı kelimede hatasız teslim ustalık sayılır, yanlışta yeni kelime gelir. İpte tahminle geçme bu yüzden öbür vardiyalardan kolaydır (iki kasalıda 1/2): ip bölümleri uygulama bölümüdür, asıl ölçme önceki vardiyalardadır.
+Kasalar gerçek salınımlı iplerde asılıdır. Çocuk **hangi kasanın, hangi sırayla** gideceğine karar verir; kasayı ipini parmağıyla keserek Yutak'a uçurur. Her bölümde üç kasa ve en az bir yanlış ek vardır. Yanlış kasa geri püskürtülür ve nedeni yazar. Zamanlama kaçırması hata sayılmaz.
 
-| İş | Düzenek | Karar | Çıktı |
-|---|---|---|---|
-| 21 | tek ipli salınım | istenen anlamı veren yapım eki | DYS.DO.6.3 |
-| 22 | iki ip | önce kök, sonra ek | DYS.DO.6.1, 6.2 |
-| 23 | baloncuk | yapım eki, sonra çekim eki | DYS.DO.6.2 |
-| 24 | hava körüğü | ünlü uyumuna uyan yazım | DYS.DO.6.3, 6.5 |
-| 25 | otomatik ip + baloncuk + körük | iki ek, sırayla | DYS.DO.6.1, 6.2 |
+**Tek kasa kuralı:** tek kaydırmada ya da aynı anda iki kasa boşta kalırsa Yutak ağzını kapatır, “Tek kasa seç” tabelası çıkar, hiçbiri sayılmaz (ne doğru ne dil hatası) ve bölüm hemen yeniden kurulur. İpucu 2 yanlış bir kasayı soluklaştırır; soluk kasanın ipi kesilmez.
+
+| İş | Düzenek | Karar | Ustalık için | Rastgele geçme (testle) | Çıktı |
+|---|---|---|---|---|---|
+| 21 | tek ipli salınım | istenen anlamı veren yapım eki | art arda 3 temiz teslim | %5’in altında | DYS.DO.6.3 |
+| 22 | iki ip | önce kök, sonra ek | 2 temiz iş | %5’in altında | DYS.DO.6.1, 6.2 |
+| 23 | baloncuk | yapım eki, sonra çekim eki (üçüncü kasa yanlış anlam) | 2 temiz iş | %5’in altında | DYS.DO.6.2 |
+| 24 | hava körüğü | iki ek sırayla, ünlü uyumuyla (üçüncü kasa uyumsuz) | 2 temiz iş | %5’in altında | DYS.DO.6.3, 6.5 |
+| 25 | otomatik ip + baloncuk + körük | iki ek, sırayla | 2 temiz iş | %5’in altında | DYS.DO.6.1, 6.2 |
+
+Yanlışlı işte ustalık için bir temiz örnek daha gerekir. 21. işte altı ayrı kelime, 22–25. işlerde dörder ayrı kelime vardır; kelime biterse iş ustalık vermeden kapanır.

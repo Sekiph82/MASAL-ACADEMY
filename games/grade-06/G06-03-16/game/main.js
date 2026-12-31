@@ -99,7 +99,9 @@ function apart(i, cuts) {
 const RP = window.KF_ROPE, fieldX = () => (W - RP.W) / 2;
 let freeze = null, ropeAcc = 0, trail = [], finger = null;
 const delivered = (S) => S.order.map((li, slot) => (S.done_.includes(li) ? slot : -1)).filter((x) => x >= 0);
-function buildRope(S) { V.rope = RP.make(V.it.rope, delivered(S)); V.pose = S.stage === 'solved' ? 'cigne' : 'bekle'; V.cuts = 0; }
+function buildRope(S) { V.rope = RP.make(V.it.rope, delivered(S)); V.pose = S.stage === 'solved' ? 'cigne' : 'bekle'; V.cuts = 0; V.lock = false; lockDim(S); }
+// İpucu yanlış bir kasayı soluklaştırdıysa o kasa Yutak’a gönderilemez.
+function lockDim(S) { for (const c of V.rope.crates) c.locked = S.dim !== null && S.order[c.i] === S.dim; }
 function placeBubble(rope) {
   const b = rope ? { x: fieldX() + 8, y: 652, w: 450, h: 142 } : L.bubble;
   Object.assign($('bubble').style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
@@ -112,18 +114,23 @@ function ropeStep() {
     if (e.type === 'star') play('hint');
     else if (e.type === 'bubble' || e.type === 'catch') play('join');
     else if (S.stage !== 'work') continue;
+    else if (e.type === 'jam') { // iki kasa birden: ne doğru ne yanlış sayılır; kasalar geçip gider, hemen yeniden
+      V.lock = true; V.pose = 'red'; play('clack'); $('feedback').textContent = t('fb.jam'); $('bubble').dataset.tone = 'warn';
+      const world = w; later(1300, () => { if (V?.rope === world) { restartRope(K.S); render(); $('feedback').textContent = t('fb.jam'); } });
+    }
     else if (e.type === 'eat') { V.pose = 'cigne'; play('join'); if (K.api.legalActions().some((a) => a.id === `drop-${e.i}`)) K.api.step(`drop-${e.i}`); }
-    else if (e.type === 'miss') { // fizik kaçırması öğrenme hatası değildir: hiçbir şey bildirilmez, hemen yeniden
+    else if (e.type === 'miss' && !w.jam && !V.lock) { // fizik kaçırması öğrenme hatası değildir: hiçbir şey bildirilmez, hemen yeniden
       play('clack'); $('feedback').textContent = t('fb.missed'); $('bubble').dataset.tone = 'info';
-      const world = w; later(450, () => { if (V?.rope === world) restartRope(K.S); });
+      V.lock = true; const world = w; later(450, () => { if (V?.rope === world) restartRope(K.S); });
     }
     if (V.rope !== w) return;
   }
 }
 function cutLine(a, b) {
-  if (RP.slice(V.rope, a.x - fieldX(), a.y, b.x - fieldX(), b.y)) { V.cuts++; play('cut'); }
+  if (!V.lock && RP.slice(V.rope, a.x - fieldX(), a.y, b.x - fieldX(), b.y)) { V.cuts++; play('cut'); }
 }
 function poke(p) {
+  if (V.lock) return;
   const what = RP.tap(V.rope, p.x - fieldX(), p.y);
   if (what) play(what === 'pop' ? 'clack' : 'cut');
 }
@@ -271,10 +278,11 @@ function react(S, id) {
   let [verb, raw] = id.split('-');
   if (V.rope) {
     if (id === 'show') { built = null; play('join'); return; }
+    if (id === 'hint') { if (S.dim !== null) restartRope(S); return; } // havadaki kasa da yerine asılır, soluk başlar
     if (verb !== 'drop') return;
     const c = V.rope.crates[Number(raw)]; if (c) { c.state = 'eaten'; V.rope.ropes = V.rope.ropes.filter((r) => r.c !== c.i); }
     if (S.fb.tone === 'warn') { // Yutak yanlış kasayı geri püskürtür; kasa yerine asılır
-      V.pose = 'red'; play('clack'); const world = V.rope; later(1100, () => { if (V?.rope === world) restartRope(K.S); });
+      V.pose = 'red'; V.lock = true; play('clack'); const world = V.rope; later(1100, () => { if (V?.rope === world) restartRope(K.S); });
     } else { V.pose = 'cigne'; const world = V.rope; if (S.stage === 'work') later(900, () => { if (V?.rope === world) V.pose = 'bekle'; }); }
     return;
   }
@@ -458,7 +466,7 @@ function draw(now) {
   if (V.rope) {
     const list = V.list, base = R.item(S), done = S.done_.map((i) => list[i].s);
     const word = S.stage === 'solved' ? base.made : `${[base.row, ...done].filter(Boolean).join(' + ') || '?'} + ?`;
-    window.KF_ROPEVIEW.draw(g, { w: V.rope, x0: fieldX(), img, ready, label: (slot) => list[S.order[slot]].s, word, pose: V.pose, now, reduced: reduced.matches, trail, cue: base.rope === 1 && S.queue[S.i].key === 'ip1goz' && !V.cuts && S.stage === 'work' && !S.done_.length });
+    window.KF_ROPEVIEW.draw(g, { w: V.rope, x0: fieldX(), img, ready, label: (slot) => list[S.order[slot]].s, word, pose: V.pose, now, reduced: reduced.matches, trail, jam: t('ui.jam'), cue: base.rope === 1 && S.queue[S.i].key === 'ip1goz' && !V.cuts && S.stage === 'work' && !S.done_.length });
     return;
   }
   // Çivi ve makine
@@ -758,7 +766,7 @@ document.addEventListener('click', (e) => {
 const toWorld = (e) => ({ x: (e.clientX - ox) / scale, y: (e.clientY - oy) / scale });
 const crosses = (a, b, c, d) => { const s = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b); };
 addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #confirm, #isroot, #show, #run, #accept, #glue, #sortNew, #sortSame, #redo, #end') ? null : toWorld(e); swiped = false;
-  if (from && V?.rope && K.S.stage === 'work') { finger = from; trail = [{ ...from, t: performance.now() }]; poke(from); }
+  if (from && V?.rope && K.S.stage === 'work') { finger = from; trail = [{ ...from, t: performance.now() }]; RP.newStroke(V.rope); poke(from); }
 });
 addEventListener('pointermove', (e) => {
   if (!finger || !V?.rope) return;

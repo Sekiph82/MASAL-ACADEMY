@@ -95,7 +95,7 @@
     const need = NEED[C.TASKS[q.t].id];
     const missing = need ? need.filter((x) => !(S.run.seen || []).includes(x)) : [];
     // Ustalık: yardımsız ve yanlışsız art arda iki ayrı örnek. “Ek var mı” işlerinde her türden çözüm aranır (hep aynı düğme yetmez).
-    if (clean && !missing.length && S.run.total - S.run.correct <= 1 && S.run.streak >= 2 + (S.run.total - S.run.correct)) { // yanlışlı işte bir temiz örnek daha istenir
+    if (clean && !missing.length && S.run.total - S.run.correct <= 1 && S.run.streak >= (C.TASKS[q.t].streak || 2) + (S.run.total - S.run.correct)) { // yanlışlı işte bir temiz örnek daha istenir
       S.mastered[q.t] = true;
       emit(S, 'level_completed', { levelId: L.id, phase: L.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent });
       if (q.t === 0) emit(S, 'tutorial_completed', { levelId: L.id });
@@ -203,8 +203,17 @@
       const gone = !known(cur);
       S.queue = kept.concat(added);
       if (!S.queue.length) return false;
+      // Kasa sayısı değişen işlerde (ip bölümleri) eski sıra geçersizdir: yeniden karıştırılır.
+      let reshuffled = false;
+      for (const e of S.queue) {
+        const n = (C.ITEMS[e.key].crates || []).length;
+        if (n && e.order?.length !== n) { e.order = shuffle(ownRand(S), Array.from({ length: n }, (_, i) => i)); if (e === cur) reshuffled = true; }
+      }
       S.i = Math.min(before, S.queue.length - 1);
+      // Bitmiş eski kayıt: yapılanlar kalır, sonradan eklenen işler vardiya sonu ekranından açılır.
+      if (S.done && added.length) { S.done = false; S.i = kept.length - 1; S.stage = 'shift'; S.fb = { key: 'shift.end', tone: 'ok' }; return true; }
       if (gone) { if (S.stage === 'shift') S.i = Math.max(0, S.i - 1); else if (!S.done) openItem(S); }
+      else if (reshuffled && S.stage === 'work') openItem(S);
       return true;
     },
     /** Denetim araçları için: verilen işin ilk siparişine geçer. */
@@ -345,7 +354,7 @@
         else if (list) {
           const wrong = list.map((c, i) => i).filter((i) => !list[i].ok && !S.done_.includes(i));
           S.dim = wrong.length ? wrong[Math.floor(ownRand(S).rand() * wrong.length)] : null;
-          S.fb = { key: 'hint.dim', tone: 'hint' };
+          S.fb = { key: S.dim === null ? 'hint.order' : it.rope ? 'hint.dimRope' : 'hint.dim', tone: 'hint' };
         } else if (it.kind === 'letter') S.fb = { key: it.code === 'E_UNLU_DUSMESI' ? 'hint.fall' : 'hint.soft', tone: 'hint' };
         else S.fb = { key: glowLen(S) ? 'hint.glow' : 'hint.whole', tone: 'hint' };
         return;

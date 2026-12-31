@@ -6,13 +6,15 @@
   // x: 0..1150 sahne, y: oyun yüksekliği. crates: [x, y, hızX]; ropes: [kasa, çiviX, çiviY, uzunluk (yoksa başlangıç mesafesi)].
   const MOUTH = { x: 575, y: 690 };
   const LEVELS = [
-    { n: 1, crates: [[153, 389], [997, 389]], ropes: [[0, 320, 190], [1, 830, 190]], stars: [[366, 467], [469, 574], [733, 508]] },
+    { n: 1, crates: [[153, 389], [997, 389], [490, 330]], ropes: [[0, 320, 190], [1, 830, 190], [2, 575, 110]], stars: [[366, 467], [469, 574], [733, 508]] },
     { n: 2, crates: [[285, 428], [865, 428], [575, 330]], ropes: [[0, 150, 230], [0, 420, 230], [1, 730, 230], [1, 1000, 230], [2, 575, 200]], stars: [[420, 470], [730, 470], [575, 520]] },
-    { n: 3, crates: [[193, 389], [957, 389]], ropes: [[0, 360, 190], [1, 790, 190]], bubbles: [[575, 560]], stars: [[360, 452], [575, 470], [575, 385]] },
-    { n: 4, crates: [[300, 440], [850, 440]], ropes: [[0, 300, 200], [1, 850, 200]], bellows: [[130, 530, 1], [1020, 530, -1]], stars: [[300, 540], [440, 610], [850, 540]] },
+    { n: 3, crates: [[193, 389], [957, 389], [490, 330]], ropes: [[0, 360, 190], [1, 790, 190], [2, 575, 110]], bubbles: [[575, 560]], stars: [[360, 452], [575, 470], [575, 385]] },
+    { n: 4, crates: [[340, 460], [810, 460], [690, 300]], ropes: [[0, 340, 240], [1, 810, 240], [2, 690, 130]], bellows: [[130, 530, 1], [1020, 530, -1], [1040, 300, -1, 100, 2, 210]], stars: [[340, 560], [460, 620], [810, 560]],
+      air: { reach: 360, band: 170, v: 3.4, fall: 0 }, mouth: 84, cushion: 6 }, // pencereler: üfle-kes ve kes-üfle yaklaşık yarım saniye
     { n: 5, crates: [[131, 325], [1019, 325], [575, 215]], ropes: [[0, 290, 200], [1, 860, 200], [2, 575, 120]], autos: [[575, 290, 150]], bubbles: [[575, 545]], bellows: [[130, 560, 1], [1020, 560, -1]], stars: [[360, 380], [575, 400], [790, 380]] },
   ];
 
+  const AIR = { reach: 330, band: 120, v: 6.4, fall: 2.6 };
   const P = (x, y) => ({ x, y, px: x, py: y });
   function makeRope(c, ax, ay, len) {
     const d = len || Math.hypot(c.x - ax, c.y - ay);
@@ -21,8 +23,8 @@
   /** skip: bu denemede teslim edilmiş kasalar (sahnede yok). */
   function make(n, skip = []) {
     const L = LEVELS[n - 1];
-    const w = { n, t: 0, L, mouth: MOUTH, near: false, crates: [], ropes: [], bubbles: (L.bubbles || []).map(([x, y]) => ({ x, y, crate: null, popped: false })),
-      bellows: (L.bellows || []).map(([x, y, dir]) => ({ x, y, dir, puff: -1 })), autos: (L.autos || []).map(([x, y, r]) => ({ x, y, r, used: [] })), stars: L.stars.map(([x, y]) => ({ x, y, got: false })) };
+    const w = { n, t: 0, L, mouth: MOUTH, near: false, jam: false, freed: new Set(), crates: [], ropes: [], bubbles: (L.bubbles || []).map(([x, y]) => ({ x, y, crate: null, popped: false })),
+      bellows: (L.bellows || []).map(([x, y, dir, band, v, fall]) => ({ x, y, dir, band, v, fall, puff: -1 })), autos: (L.autos || []).map(([x, y, r]) => ({ x, y, r, used: [] })), stars: L.stars.map(([x, y]) => ({ x, y, got: false })) };
     w.crates = L.crates.map(([x, y], i) => ({ i, ...P(x, y), state: skip.includes(i) ? 'eaten' : 'on', bubble: null }));
     w.ropes = L.ropes.filter(([c]) => !skip.includes(c)).map(([c, ax, ay, len]) => makeRope(w.crates[c], ax, ay, len));
     return w;
@@ -62,9 +64,12 @@
   function step(w) {
     const ev = [];
     w.t += 1;
+    // Tek kasa kuralı: aynı kaydırmada ya da aynı anda iki kasa boşta kalırsa Yutak ağzını kapatır; hiçbiri yenmez.
+    if (!w.jam && (w.freed.size > 1 || w.crates.filter((c) => c.state === 'on' && !held(w, c.i)).length > 1)) { w.jam = true; ev.push({ type: 'jam' }); }
     for (const c of w.crates) {
       if (c.state !== 'on') continue;
-      if (c.bubble !== null) drift(c, -620, 0.975); else drift(c, G, held(w, c.i) ? 1 : 0.9994);
+      if (c.glide && c.bubble === null) { const vx = (c.x - c.px) * (1 - w.L.cushion * DT); c.px = c.x - vx; drift(c, G, 1); }
+      else if (c.bubble !== null) drift(c, -620, 0.975); else drift(c, G, held(w, c.i) ? 1 : 0.9994);
     }
     for (let it = 0; it < ITER; it++) for (const r of w.ropes) {
       if (!r.on) continue;
@@ -72,7 +77,7 @@
       if (d > r.len) { c.x = r.ax + (dx * r.len) / d; c.y = r.ay + (dy * r.len) / d; }
     }
     for (const c of w.crates) keepSwing(w, c);
-    for (const r of w.ropes) {
+    if (!w.bare) for (const r of w.ropes) { // ip halkaları yalnız süstür ve kaydırma sınaması içindir; çözücü atlar
       const seg = r.len / SEG;
       for (const q of r.pts) drift(q, G, 0.99);
       if (r.on) chain(r.pts, r.ax, r.ay, w.crates[r.c], seg);
@@ -85,7 +90,7 @@
     }
     for (const c of w.crates) {
       if (c.state !== 'on') continue;
-      if (w.touched) for (const s of w.stars) if (!s.got && Math.hypot(c.x - s.x, c.y - s.y) < STAR_R) { s.got = true; ev.push({ type: 'star' }); }
+      if (w.touched && !w.jam) for (const s of w.stars) if (!s.got && Math.hypot(c.x - s.x, c.y - s.y) < STAR_R) { s.got = true; ev.push({ type: 'star' }); }
       if (c.bubble === null) for (let k = 0; k < w.bubbles.length; k++) {
         const b = w.bubbles[k];
         if (!b.popped && b.crate === null && !held(w, c.i) && Math.hypot(c.x - b.x, c.y - b.y) < BUBBLE_R) {
@@ -97,7 +102,7 @@
         w.ropes.push(makeRope(c, a.x, a.y, Math.max(110, Math.hypot(c.x - a.x, c.y - a.y))));
         ev.push({ type: 'catch', i: c.i });
       }
-      if (Math.hypot(c.x - w.mouth.x, c.y - w.mouth.y) < MOUTH_R) {
+      if (!w.jam && Math.hypot(c.x - w.mouth.x, c.y - w.mouth.y) < (w.L.mouth || MOUTH_R)) {
         c.state = 'eaten'; w.ropes = w.ropes.filter((r) => r.c !== c.i); ev.push({ type: 'eat', i: c.i });
       } else if (c.x < -70 || c.x > W + 70 || c.y > H + 70 || c.y < -60) { c.state = 'gone'; ev.push({ type: 'miss', i: c.i }); }
     }
@@ -114,25 +119,33 @@
   function slice(w, x1, y1, x2, y2) {
     let n = 0;
     for (const r of w.ropes) {
-      if (!r.on) continue;
+      if (!r.on || w.crates[r.c].locked) continue; // ipucuyla soluklaşan kasanın ipi kesilmez
       const nodes = [{ x: r.ax, y: r.ay }, ...r.pts, w.crates[r.c]];
       for (let k = 0; k < nodes.length - 1; k++) {
         const a = nodes[k], b = nodes[k + 1];
         const crosses = sideOf(x1, y1, x2, y2, a.x, a.y) !== sideOf(x1, y1, x2, y2, b.x, b.y) && sideOf(a.x, a.y, b.x, b.y, x1, y1) !== sideOf(a.x, a.y, b.x, b.y, x2, y2);
-        if (crosses || (near(x2, y2, a.x, a.y, b.x, b.y) < 16 && Math.hypot(x2 - x1, y2 - y1) > 3)) { r.on = false; r.cutAt = Math.min(k, r.pts.length); r.cutTime = w.t; w.touched = true; n++; break; }
+        if (crosses || (near(x2, y2, a.x, a.y, b.x, b.y) < 16 && Math.hypot(x2 - x1, y2 - y1) > 3)) { r.on = false; r.cutAt = Math.min(k, r.pts.length); r.cutTime = w.t; w.touched = true; if (!held(w, r.c)) w.freed.add(r.c); n++; break; }
       }
     }
     return n;
   }
-  function cutRope(w, k) { const r = w.ropes[k]; if (!r || !r.on) return false; w.touched = true; r.on = false; r.cutAt = SEG >> 1; r.cutTime = w.t; return true; }
+  function cutRope(w, k) { const r = w.ropes[k]; if (!r || !r.on || w.crates[r.c].locked) return false; w.touched = true; r.on = false; r.cutAt = SEG >> 1; r.cutTime = w.t; if (!held(w, r.c)) w.freed.add(r.c); return true; }
+  /** Parmak ekrana yeni değdi: tek kasa kuralı her kaydırma için yeniden sayılır. */
+  const newStroke = (w) => w.freed.clear();
   function pop(w, k) { const b = w.bubbles[k]; if (!b || b.popped || b.crate === null) return false; const c = w.crates[b.crate]; c.bubble = null; b.popped = true; b.crate = null; return true; }
   function puff(w, k) {
     const f = w.bellows[k]; if (!f) return false;
     f.puff = w.t; w.touched = true;
     for (const c of w.crates) {
       const dx = (c.x - f.x) * f.dir, dy = c.y - f.y;
-      if (c.state !== 'on' || dx < 0 || dx > 330 || Math.abs(dy) > 120) continue;
-      c.px -= f.dir * (6.4 - (dx / 330) * 2.6); c.E = null; // hız ekle (adım başına birim)
+      const A = w.L.air || AIR;
+      const loose = !held(w, c.i) && w.L.cushion;
+      if (c.state !== 'on' || dx < 0 || dx > A.reach || Math.abs(dy) > ((loose ? f.fall : f.band) || A.band)) continue;
+      c.E = null;
+      if (!loose) { c.px -= f.dir * ((f.v || A.v) - (dx / A.reach) * A.fall); continue; } // hız ekle (adım başına birim)
+      // Hava yastığı: düşen kasayı bir an tutar ve ağza doğru üfler; hava sürtünmesi yanlamasına hızı söndürür.
+      // Böylece üfleme anı biraz erken ya da geç olsa da kasa aynı yere iner.
+      c.glide = true; c.py = c.y; c.px = c.x - (w.mouth.x - c.x) * w.L.cushion * DT;
     }
     return true;
   }
@@ -148,7 +161,8 @@
    * at: bölüm başından adım sayısı. Ağaç araması; her hamle için zaman 1/10 sn aralıkla denenir.
    */
   function solve(w0, target, { depth = 4, every = 12, span = 420 } = {}) {
-    const clone = (w) => ({ ...w, crates: w.crates.map((c) => ({ ...c })), ropes: w.ropes.map((r) => ({ ...r, pts: r.pts.map((p) => ({ ...p })) })), bubbles: w.bubbles.map((b) => ({ ...b })), bellows: w.bellows.map((b) => ({ ...b })), autos: w.autos.map((a) => ({ ...a, used: a.used.slice() })), stars: w.stars.map((s) => ({ ...s })) });
+    const clone = (w) => ({ ...w, bare: true, freed: new Set(), // her hamle ayrı bir dokunuştur
+       crates: w.crates.map((c) => ({ ...c })), ropes: w.ropes.map((r) => ({ ...r, pts: r.pts.map((p) => ({ ...p })) })), bubbles: w.bubbles.map((b) => ({ ...b })), bellows: w.bellows.map((b) => ({ ...b })), autos: w.autos.map((a) => ({ ...a, used: a.used.slice() })), stars: w.stars.map((s) => ({ ...s })) });
     const moves = (w) => {
       const m = [];
       w.ropes.forEach((r, k) => { if (r.on && r.c === target) m.push(['cut', k]); });
@@ -182,5 +196,5 @@
     return search(clone(w0), depth);
   }
 
-  window.KF_ROPE = { DT, W, H, LEVELS, CRATE_R, MOUTH_R, BUBBLE_R, make, step, slice, cutRope, pop, puff, tap, solve, held };
+  window.KF_ROPE = { DT, W, H, LEVELS, CRATE_R, MOUTH_R, BUBBLE_R, make, step, slice, newStroke, cutRope, pop, puff, tap, solve, held };
 })();

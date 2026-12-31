@@ -35,7 +35,7 @@ page.setDefaultTimeout(180000); // yüklü makinede ekran görüntüsü ve yenid
 page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
 page.on('request', (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
 page.on('response', (r) => { if (r.status() >= 400 && !/giris\//.test(r.url())) missing.push(r.url()); });
-if (part === 'b' || part === 'c') { const saved = readFileSync(saveFile, 'utf8'); await ctx.addInitScript((v) => { if (!localStorage.getItem('s')) localStorage.setItem('s', v); }, saved); }
+if (part === 'b' || part === 'c' || part === 'e') { const saved = readFileSync(saveFile, 'utf8'); await ctx.addInitScript((v) => { if (!localStorage.getItem('s')) localStorage.setItem('s', v); }, saved); }
 await page.goto(`${base}/host.html`);
 let frame;
 const boot = async () => { frame = await (await page.waitForSelector('iframe')).contentFrame(); await frame.waitForFunction(() => document.documentElement.dataset.ready); await page.waitForTimeout(700); };
@@ -50,7 +50,8 @@ const layout = () => frame.evaluate(() => {
   const off = vis.filter((v) => v.r.left < 0 || v.r.top < 0 || v.r.right > innerWidth + 1 || v.r.bottom > innerHeight + 1).map((v) => v.n);
   const covered = all.filter((b) => !b.classList.contains('pass')).filter((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== b; }).map((b) => b.dataset.gaAction || b.id);
   const overlap = [];
-  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const a = vis[i].r, b = vis[j].r; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) overlap.push(`${vis[i].n}+${vis[j].n}`); }
+  const pass = new Set(all.filter((b) => b.classList.contains('pass')).map((b) => b.dataset.gaAction)); // klavye düğmeleri parmağı geçirir
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { if (pass.has(vis[i].n) && pass.has(vis[j].n)) continue; const a = vis[i].r, b = vis[j].r; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) overlap.push(`${vis[i].n}+${vis[j].n}`); }
   const clipped = [...document.querySelectorAll('#order,#feedback,#mean,#made,#titles,#endTitle,#endSum')].filter((e) => e.offsetParent && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)).map((e) => e.id);
   const box = (id) => document.getElementById(id).getBoundingClientRect();
   const s = box('screenbox'); for (const id of ['pics', 'mean', 'made']) { const e = document.getElementById(id); if (e.offsetParent && (box(id).bottom > s.bottom + 1 || box(id).top < s.top - 1)) clipped.push(`screen:${id}`); }
@@ -88,6 +89,19 @@ if (part === 'a') {
 } else if (part === 'd') { // önceki vardiyalar kural motoruyla geçilir: burada yalnız ip bölümleri dokunuşla sınanır
   await frame.evaluate(() => { const R = window.GAME_RULES, K = window.__GA__; let n = 0; while (n++ < 900) { const S = K.state(); if (R.task(S).shift === 6 && S.stage === 'work') break; K.step([...R.goodActions(S)][0]); } });
   await wait(900); check((await st()).shift === 6, 'ip vardiyasına gelindi');
+  // Bütün ip metinleri (yönerge, red nedeni, tek kasa) balona sığmalı.
+  const tight = await frame.evaluate(async () => { const tr = await (await fetch('i18n/tr.json')).json(), C = window.KF_CONTENT, el = document.getElementById('feedback'), box = document.getElementById('bubble'), old = el.textContent, out = [];
+    const texts = [tr['fb.jam'], tr['hint.dimRope'], tr['hint.order'], tr['fb.missed']];
+    for (let n = 1; n <= 5; n++) texts.push(`${C.SHIFTS[5].say} ${tr[`fb.rope${n}`]}`);
+    for (const it of Object.values(C.ITEMS)) if (it.rope) for (const c of it.crates) if (!c.ok) texts.push(tr['fb.wrongCrate'].replace('Makine', 'Yutak').replace('{say}', c.say) + tr['fb.stuck']);
+    for (const t of texts) { el.textContent = t; if (el.getBoundingClientRect().height > box.getBoundingClientRect().height - 8) out.push(t); }
+    el.textContent = old; return out; });
+  check(!tight.length, `bütün ip metinleri balona sığıyor ${tight.join(' || ')}`);
+} else if (part === 'e') { // bitmiş eski kayıt (ip bölümleri yokken): yapılanlar durur, ip vardiyası açılır
+  const s = await st(); check(!s.done && s.stage === 'shift', `eski bitmiş kayıt vardiya sonu ekranında açıldı (${s.stage})`); await shot('eski-kayit');
+  await tap('next'); await wait(1200); check((await st()).shift === 6 && (await frame.evaluate(() => window.__KF__.view().rope.crates.length)) === 3, 'ip bölümü açıldı'); await verify('eski kayıt ip'); await shot('eski-kayit-ip');
+  check(!errors.length, `sayfa hatası yok ${errors.slice(0, 3).join(' | ')}`);
+  await browser.close(); server.close(); console.log(fail ? `${fail} HATA` : 'TAMAM'); process.exit(fail ? 1 : 0);
 } else check((await st()).shift === { b: 2, c: 4 }[part], `parça ${part} kayıttan sürdü`);
 const until = { a: 2, b: 4, c: 6, d: 9 }[part];
 if (part !== 'd') {
@@ -152,7 +166,7 @@ const deliver = async (slot, label) => {
   await frame.waitForFunction((i) => { const w = window.__KF__.view().rope; return !w || w.crates[i].state !== 'on'; }, slot, { timeout: 20000 }).catch(() => check(false, `${label}: kasa Yutak’a varmadı`));
 };
 if (part === 'd') {
-  const done = new Set(); let missed = false, g2 = 0;
+  const done = new Set(); let missed = false, reloadedRope = false, g2 = 0;
   await frame.evaluate(() => window.__KF__.resetFrames());
   while (g2++ < 80) {
     const s = await st();
@@ -168,11 +182,33 @@ if (part === 'd') {
         await shot('ip-kacti'); await wait(900);
         check((await frame.evaluate(() => window.__GA__.state().wrong)) === before && (await rope()).crates.every((c) => c.state === 'on'), 'kaçan kasa hata sayılmadı, yeniden asıldı');
       }
+      { // tek kaydırmada iki kasanın ipi: hiçbiri sayılmaz, Yutak ağzını kapatır, hemen yeniden
+        await frame.evaluate(() => window.__KF__.stopAt(0)); await wait(150);
+        const y = await frame.evaluate(() => { const R = window.KF_ROPE, w = window.__KF__.view().rope; const two = (y) => { const c = structuredClone(w); R.newStroke(c); R.slice(c, 20, y, R.W - 20, y); return c.freed.size > 1; }; for (let y = 240; y < 500; y += 5) if (two(y - 6) && two(y) && two(y + 6)) return y; return null; }); // çivinin tam üstünden geçen çizgi sayılmaz
+        check(y !== null, `${s.key}: iki ipi birden kesen çizgi var`);
+        const before = await frame.evaluate(() => { const S = window.__GA__.state(); return [S.wrong, S.done_.length, S.i]; });
+        const a = await toScreen(20, y), b = await toScreen(1130, y); await swipe(a.x, a.y, b.x, b.y);
+        await frame.evaluate(() => window.__KF__.stopAt(null));
+        await frame.waitForFunction(() => document.getElementById('feedback').textContent.startsWith('Tek kasa'), null, { timeout: 20000 }).catch(async () => check(false, `${s.key}: “Tek kasa seç” görünmedi y=${y} ${JSON.stringify(await frame.evaluate(() => { const w = window.__KF__.view().rope; return { t: w.t, on: w.ropes.map((r) => [r.c, r.on]), freed: [...w.freed], fb: document.getElementById('feedback').textContent }; }))}`));
+        await wait(350); await shot(`${nn(s)}f-tek-kasa`);
+        await wait(2600);
+        const after = await frame.evaluate(() => { const S = window.__GA__.state(); return [S.wrong, S.done_.length, S.i]; });
+        check(JSON.stringify(before) === JSON.stringify(after) && (await rope()).crates.every((c) => c.state === 'on'), `${s.key}: iki ip birden sayılmadı, yeniden asıldı ${before}>${after}`);
+      }
+      { // ipucu: soluk kasanın ipi kesilmez
+        await page.touchscreen.tap(8, page.viewportSize().height / 2); await wait(200);
+        await tap('hint'); await wait(200); await tap('hint'); await wait(500); await shot(`${nn(s)}g-ipucu`); await verify(`ip ${s.key} ipucu`);
+        check((await frame.evaluate(() => window.__KF__.view().rope.crates.filter((c) => c.locked).length)) === 1, `${s.key}: bir kasa soluklaştı`);
+      }
+      if (s.wrong.length) { const open = await frame.evaluate((w) => w.filter((i) => !window.__KF__.view().rope.crates[i].locked), s.wrong); if (open.length) { s.wrong = open; } else s.wrong = []; }
       if (s.wrong.length) { await deliver(s.wrong[0], `${nn(s)}c-yanlis`); await wait(500); await shot(`${nn(s)}d-red`); await verify(`ip ${s.key} yanlış`); check((await frame.evaluate(() => window.__GA__.state().fb.tone)) === 'warn', `${s.key}: yanlış kasanın nedeni yazdı`); await wait(1500); }
       continue;
     }
     const slot = Number(s.next.find((a) => a.startsWith('drop-')).slice(5));
     await deliver(slot, `${nn(s)}e-${slot}`); await wait(700);
+    { const now = await st(); if (!reloadedRope && now.stage === 'work' && now.task === s.task && (await frame.evaluate(() => window.__GA__.state().done_.length)) === 1) { // bölümün ortasında yeniden açma
+      reloadedRope = true; await wait(900); await page.reload({ timeout: 180000 }); await boot(); const after = await st();
+      check(after.key === now.key && (await rope()).crates.filter((c) => c.state === 'on').length === 2, `ip bölümü ortasında yeniden açma: yenen kasa geri gelmedi (${after.key})`); await shot(`${nn(after)}h-yeniden`); } }
     if (fail > 6) break;
   }
 }
