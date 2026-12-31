@@ -363,8 +363,8 @@ img.crate { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radiu
 [hidden]#kescard, #sky[hidden] { display: none; }
 #house[data-layout="slice"] { touch-action: none; user-select: none; }
 
-/* Karanlık duvarda yanlış kesiğin mürekkebi görünsün: kızıl, beyaz kenarlı. */
-.splash.bad { width: 220px; height: 220px; margin: -110px 0 0 -110px; filter: hue-rotate(95deg) saturate(2.2) brightness(1.9) drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #ff4d4d); }
+/* Karanlık duvarda yanlış kesiğin mürekkebi görünsün: mavi matbaa mürekkebi, beyaz kenarlı. */
+.splash.bad { width: 220px; height: 220px; margin: -110px 0 0 -110px; filter: hue-rotate(-35deg) brightness(2.1) saturate(1.8) drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #6fc3ff); }
 /* Bitiş: 25 sayfa; her kartta resim solda, ad sağda. Porsuk düğmenin yanında durur, kartları örtmez. */
 #end { width: min(1260px, calc(100% - 16px)); padding: 12px 14px; gap: 8px; }
 #made { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }

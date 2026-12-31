@@ -78,7 +78,7 @@
   ], { start: 'unset', lines: [['kitap-bag', 'kitap-ek'], ['dolap-ek', 'agac-bag'], ['simit-bag', 'sokak-ek'], ['agac-bag', 'simit-bag']], ok: 'Bağlaç ayrı ve “da/de”; yer eki bitişik, sert ünsüzden sonra “ta/te”.', note: 'İki haberin harfleri döküldü.' });
 
   // ---------------------------------------------------------------- 3. Prova: kırmızı kalemle iki işaret
-  level(3, 'proof', 'Fotoğraf haberi', 'Kırmızı kalem', 'İki satırda dört yeri işaretle.', 'E_DA_CIFT', 'Hangisi “nerede?”ye cevap, hangisi “o da” diyor?', [
+  level(3, 'proof', 'Fotoğraf haberi', 'Kırmızı kalem', 'İşaretlere dokun: orada bitişik mi, ayrı mı yazılır?', 'E_DA_CIFT', 'Hangisi “nerede?”ye cevap, hangisi “o da” diyor?', [
     { k: 'ev', g: 0, note: 'Okulda ders çalıştı, sonra eve geldi.', src: 'Ev{*|_}de{|*_}de ders çalıştı.', ok: 'İlki yer eki, bitişik. İkincisi bağlaç, ayrı.' },
     { k: 'okul', g: 1, note: 'Parkta top oynamıştık.', src: 'Okul{*|_}da{|*_}da top oynadık.', ok: 'Okulda: yer. Ondan sonraki “da”: bağlaç.' },
     { k: 'sen', g: 2, note: 'Kardeşin bahçede bekliyor.', src: 'Sen{|*_}de bahçe{*|_}de bekle.', ok: '“Sen de” bağlaç; “bahçede” yer eki.' },
@@ -87,7 +87,7 @@
   ], { lines: [['ev', 'okul'], ['sen', 'park'], ['dayim', 'ev'], ['okul', 'sen']], ok: 'Yer bildiren ek bitişik; “o da” diyen bağlaç ayrı yazılır.', note: 'Provada iki satır var.' });
 
   // ---------------------------------------------------------------- 4. Kaynak rayı: ki
-  level(4, 'weld', 'Fotoğraf haberi', 'Kaynak rayı', 'Üç parçayı kaynat ya da uzak bırak.', 'E_KI_BAGLAC', 'Bu söz kalıplaşıp tek kelime mi oldu?', [
+  level(4, 'weld', 'Fotoğraf haberi', 'Kaynak rayı', 'Her “ki”: bitişikse Kaynat, ayrıysa Ayır.', 'E_KI_BAGLAC', 'Bu söz kalıplaşıp tek kelime mi oldu?', [
     { k: 'bilmem', g: 0, note: 'Köşe yazısı', src: 'Bilmem{|*_}@E_KI_BAGLACki ne yazsam?', ok: 'Buradaki “ki” bağlaçtır, ayrı yazılır.' },
     { k: 'sanki', g: 1, note: 'Hava haberi', src: 'San{*|_}@E_KI_KALIPki kış geldi.', ok: '“Sanki” kalıplaşmıştır, bitişik yazılır.' },
     { k: 'duydum', g: 2, note: 'Okul haberi', src: 'Duydum{|*_}@E_KI_BAGLACki şenlik varmış.', ok: '“Duydum ki”: bağlaç ayrı yazılır.' },
@@ -187,7 +187,7 @@
 
   // ---------------------------------------------------------------- 11. Pazar oluğu: yer adlı ürünler
   const crate = (k, g, pic, text, codes) => ({ k, g, pic, note: 'Pazarcının etiketi dağıldı.', ...caps(text, codes), ok: 'Yalnız yer adı büyük başlar; ürünün adı küçük kalır.' });
-  level(11, 'chute', 'Gezi köşesi', 'Pazar etiketi', 'İki etiketin her sözünü oluğa at.', 'E_BUYUK_BILESIK', 'Hangi söz tek başına bir yerin ya da milletin adı?', [
+  level(11, 'chute', 'Gezi köşesi', 'Pazar etiketi', 'Etiketteki her söz için BÜYÜK ya da küçük seç.', 'E_BUYUK_BILESIK', 'Hangi söz tek başına bir yerin ya da milletin adı?', [
     crate('antep', 0, 'x-fistik', 'Antep fıstığı', 'E_BUYUK_BILESIK'),
     crate('bruksel', 1, 'x-lahana', 'Brüksel lahanası', 'E_BUYUK_BILESIK'),
     crate('van', 2, 'x-kedi', 'Van kedisi', 'E_BUYUK_BILESIK'),
@@ -199,7 +199,7 @@
     const c = caps(pre, 'E_BUYUK_KURUM');
     return { k, g, pic, note, line: [...c.line, c.slots.length, suffix], slots: [...c.slots, { o: ['', '’'], a: 0, c: 'E_KURUM_KESME' }], ok: 'Kurum adının her sözü büyük; gelen ek kesmeyle ayrılmaz.' };
   };
-  level(12, 'engrave', 'Kültür sayfası', 'Kapı plakası', 'Harfleri döv; kesmeyi tak ya da bırak.', 'E_KURUM_KESME', 'Bu bir kurumun adı mı? Kuruma gelen ek nasıl yazılır?', [
+  level(12, 'engrave', 'Kültür sayfası', 'Kapı plakası', 'Baş harflere dokunup düzelt; kesme işaretine karar ver.', 'E_KURUM_KESME', 'Bu bir kurumun adı mı? Kuruma gelen ek nasıl yazılır?', [
     plate('tdk', 0, 'x-parliament', 'Türk Dil Kurumu', 'ndan', 'Haber: Sözlük bu kurumdan geldi.'),
     plate('tbmm', 1, 'x-parliament', 'Büyük Millet Meclisi', 'ne', 'Haber: Öğrenciler mektup yazdı.'),
     plate('kutuphane', 2, 'x-mansion', 'Millî Kütüphane', 'ye', 'Haber: Eski dergiler bağışlandı.'),
@@ -251,7 +251,7 @@
     const u = up(word);
     return { k, g, note, line: [pre, 0, word.slice(1) + post], slots: [{ o: [u.l[0], u.U[0]], a: u.big ? 1 : 0, c: 'E_BUYUK_TUREMIS' }], ok };
   };
-  level(16, 'hole', 'Kültür sayfası', 'Boş yuva', 'Üç boş yuvaya doğru kalıbı sürükle.', 'E_BUYUK_TUREMIS', 'Söz hâlâ o yeri, kişiyi mi anlatıyor; yeni anlam mı kazanmış?', [
+  level(16, 'hole', 'Kültür sayfası', 'Boş yuva', 'Üç boş yuvaya büyük ya da küçük harfi koy.', 'E_BUYUK_TUREMIS', 'Söz hâlâ o yeri, kişiyi mi anlatıyor; yeni anlam mı kazanmış?', [
     hole('konyali', 0, 'Yeni öğrenci tanıtılıyor.', '', 'Konyalı', ' arkadaşımız geldi.', 'Özel addan türeyen söz büyük başlar.'),
     hole('hicaz', 1, 'Müzik köşesi', 'Korodan ', 'hicaz', ' bir şarkı dinledik.', 'Burada müzik makamının adı: küçük yazılır.'),
     hole('turkce', 2, 'Ders programı', 'Yarın ', 'Türkçe', ' dersi var.', 'Dil adı büyük başlar.'),
@@ -308,17 +308,25 @@
     slots: pairs.map(([right, wrong, rule, why]) => ({ o: [right, wrong], a: 0, c: 'E_SON', rule, why })), ok: 'Sayfa temiz. Her satır kuralına uygun.',
   });
   level(20, 'front', 'Son baskı', 'Son okuma', 'Yanlış satır varsa dokun, düzelt; sonra bas.', 'E_SON', 'Satırı sesli oku: ekler, bağlaçlar, büyük harfler yerinde mi?', [
-    front('f1', 0, [['Okulda da şenlik var.', 'Okul da da şenlik var.', 'da/de', 'Biri yer bildiren ek, biri “o da” diyen bağlaç; ikisini ayrı düşün.'], ['Gösteri bahçede.', 'Gösteri bahçe de.', 'da/de', '“Nerede?” sorusuna cevap veren parça ek mi, bağlaç mı?'], ['Gelecek misin?', 'Gelecekmisin?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Van Gölü gezisi planlandı.', 'Van gölü gezisi planlandı.', 'büyük harf', 'Göl sözü burada adın bir parçası mı?'], ['TDK’den sözlük geldi.', 'TDKden sözlük geldi.', 'kısaltma', 'Büyük harfli kısaltmaya ek gelirken hangi işaret gerekir?']]),
-    front('f2', 1, [['Akşamki maç ertelendi.', 'Akşam ki maç ertelendi.', 'ki', 'Bu “ki” maçı anlatan bir ek mi, iki sözü bağlayan söz mü?'], ['Duydum ki sergi açılmış.', 'Duydumki sergi açılmış.', 'ki', 'Bu “ki” iki sözü birbirine bağlıyor mu?'], ['Konya ili gezildi.', 'Konya İli gezildi.', 'büyük harf', '“İl” sözü özel adın parçası mı?'], ['Sen de gel.', 'Sende gel.', 'da/de', '“Sen dahi” mi diyor, “kimde?” mi?'], ['Kitapta harita var.', 'Kitap ta harita var.', 'da/de', '“Nerede?” diye sor: bu ek mi, bağlaç mı?']]),
-    front('f3', 2, [['Güzel mi güzel bir gün.', 'Güzelmi güzel bir gün.', 'soru eki', 'Pekiştirirken de bu “mi” soru eki gibi yazılır.'], ['Antep fıstığı aldık.', 'Antep Fıstığı aldık.', 'büyük harf', 'Ürün adında hangi söz yer adıdır?'], ['Gül Sokağı kapalı.', 'Gül sokağı kapalı.', 'büyük harf', '“Sokak” sözü adresin adıyla birlikte nasıl yazılır?'], ['Yarınki tören bahçede.', 'Yarın ki tören bahçede.', 'ki', 'Bu “ki” hangi töreni anlatan bir ek mi?'], ['Sanki bahar geldi.', 'San ki bahar geldi.', 'ki', 'Bu söz kalıplaşıp tek kelime olmuş mu?']]),
-    front('f4', 3, [['Türk Dil Kurumundan yanıt geldi.', 'Türk Dil Kurumu’ndan yanıt geldi.', 'kurum adı', 'Kurum adına gelen ek kesmeyle ayrılır mı?'], ['Simit de aldık.', 'Simit te aldık.', 'da/de', 'Bu parça “o da” diyen bağlaç; bağlaç sertleşir mi, ayrı mı durur?'], ['Anneler Günü kutlandı.', 'Anneler günü kutlandı.', 'büyük harf', '“Gün” sözü özel günün adının parçası mı?'], ['Hazır mısınız?', 'Hazır mı sınız?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Ağaç da çiçek açtı.', 'Ağaçda çiçek açtı.', 'da/de', '“Nerede?” mi diyor, “o da” mı?']]),
+    front('f1', 0, [['Okulda da şenlik var.', 'Okul da da şenlik var.', 'da/de', 'Biri yer bildiren ek, biri “o da” diyen bağlaç; ikisini ayrı düşün.'], ['Gösteri bahçede.', 'Gösteri bahçe de.', 'da/de', '“Nerede?” sorusuna cevap veren parça ek mi, bağlaç mı?'], ['Gelecek misin?', 'Gelecekmisin?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Van Gölü gezisi planlandı.', 'Van gölü gezisi planlandı.', 'büyük harf', '“Göl” sözü burada adın bir parçası mı?'], ['TDK’den sözlük geldi.', 'TDKden sözlük geldi.', 'kısaltma', 'Büyük harfli bir kısaltmaya ek gelince hangi işaret kullanılır?']]),
+    front('f2', 1, [['Akşamki maç ertelendi.', 'Akşam ki maç ertelendi.', 'ki', 'Bu “ki” hangi maç olduğunu söyleyen ek mi, yoksa iki sözü mü bağlıyor?'], ['Duydum ki sergi açılmış.', 'Duydumki sergi açılmış.', 'ki', 'Bu “ki” iki sözü birbirine bağlıyor mu?'], ['Konya ili gezildi.', 'Konya İli gezildi.', 'büyük harf', '“İl” sözü yer adının bir parçası mı?'], ['Sen de gel.', 'Sende gel.', 'da/de', 'Cümle “sen dahi” mi diyor, yoksa “kimde?” sorusunu mu cevaplıyor?'], ['Kitapta harita var.', 'Kitap ta harita var.', 'da/de', '“Nerede?” diye sor: bu ek mi, bağlaç mı?']]),
+    front('f3', 2, [['Güzel mi güzel bir gün.', 'Güzelmi güzel bir gün.', 'soru eki', 'Anlamı güçlendiren bu “mi” de soru eki gibi mi yazılır?'], ['Antep fıstığı aldık.', 'Antep Fıstığı aldık.', 'büyük harf', 'Ürün adında hangi söz yer adıdır?'], ['Gül Sokağı kapalı.', 'Gül sokağı kapalı.', 'büyük harf', '“Sokak” sözü sokağın adıyla birlikte nasıl yazılır?'], ['Yarınki tören bahçede.', 'Yarın ki tören bahçede.', 'ki', 'Bu “ki” hangi tören olduğunu söyleyen ek mi, yoksa iki sözü mü bağlıyor?'], ['Sanki bahar geldi.', 'San ki bahar geldi.', 'ki', 'Bu iki parça zamanla birleşip tek kelime olmuş mu?']]),
+    front('f4', 3, [['Türk Dil Kurumundan yanıt geldi.', 'Türk Dil Kurumu’ndan yanıt geldi.', 'kurum adı', 'Kurum adına gelen ek kesme işaretiyle ayrılır mı?'], ['Simit de aldık.', 'Simit te aldık.', 'da/de', 'Bu parça “o da” demek. Böyle bir bağlaç sert harfle yazılır mı?'], ['Anneler Günü kutlandı.', 'Anneler günü kutlandı.', 'büyük harf', '“Gün” sözü bu özel günün adının bir parçası mı?'], ['Hazır mısınız?', 'Hazır mı sınız?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Ağaç da çiçek açtı.', 'Ağaçda çiçek açtı.', 'da/de', 'Cümlede “nerede?” sorusunun cevabı mı var, yoksa “o da” anlamı mı?']]),
   ], { start: 'mixed' });
 
   // ---------------------------------------------------------------- Kesme işleri: şeritler havaya atılır, parmak keser.
   /** [anahtar, uçan yazı, doğrusu (kesilmeyecekse null), kesilirse hata kodu, açıklama] */
   function slice(at, n, title, ask, phase, art, rows) {
-    const items = rows.map(([k, t, a, c, why]) => ({ k, t, a, c, why, kes: true, line: [a || t], slots: [], ok: why, means: why }));
+    const items = rows.map(([k, t, a, c, why]) => ({ k, t, a, c, why, what: a ? splitOf(a, c) : null, kes: true, line: [a || t], slots: [], ok: why, means: why }));
     L.splice(at, 0, { id: `G06-03-17-L${n}`, n, view: 'slice', page: 'Kâğıt avlusu', title, order: CUT, code: rows.find((r) => r[3])[3], ask, phase, art, need: 2, items });
+  }
+  /** Yanlış yerden kesince söylenen “ayrılacak olan …”: her yazıda o sözün kendi görevi. */
+  function splitOf(a, c) {
+    if (/\bya da\b/i.test(a)) return '“ya da” sözündeki “da” (“veya” demek)';
+    if (/\bhem de\b/i.test(a)) return '“hem de” sözündeki “de” (“üstelik” demek)';
+    if (c === 'E_KI_BAGLAC') return 'iki sözü bağlayan “ki”';
+    if (c === 'E_MI_BITISIK') return /\bmi güzel\b/i.test(a) ? 'anlamı güçlendiren “mi” eki' : '“mi” soru eki';
+    return '“o da” anlamındaki bağlaç';
   }
   const CUT = 'Yanlış bitişik yazıyı kes. Doğru yazıya dokunma.';
   const YER = (x) => `Kesme! “${x}” bir yer bildiriyor: ek kelimeye bitişik kalır.`;

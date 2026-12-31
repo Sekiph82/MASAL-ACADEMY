@@ -200,9 +200,13 @@
   /** Balondaki söz: anahtar ve boşlukları. Ekrandaki duruma uymayan hiçbir şey söylemez. */
   function message(S) {
     const l = level(S), key = S.fb.key, it = item(S);
-    if (l.view === 'front' && (key.startsWith('hint.') || key === 'fb.E_SON')) {
-      const bad = wrongLines(S);
-      if (key === 'fb.E_SON') return { key, vars: { n: bad.length } };
+    if (l.view === 'front' && (key.startsWith('hint.') || key === 'fb.E_SON' || key === 'fb.again')) {
+      const bad = wrongLines(S), guided = S.queue[S.i].guided;
+      // İlk işte İpucu düğmesi kapalıdır: söz ona yollamaz, yanlış satırı nedeniyle gösterir.
+      // Yanlış baskının sahnesi içerikteki ilk yanlış satırı gösterir; söz de o satırı anlatır.
+      const first = () => { const x = [...bad].sort((p, q) => it.slots.indexOf(p.slot) - it.slots.indexOf(q.slot))[0]; return { n: bad.length, line: x.line, why: x.slot.why }; };
+      if (key === 'fb.E_SON') return guided ? { key: 'fb.E_SON.first', vars: first() } : { key, vars: { n: bad.length, rules: [...new Set(bad.map((x) => x.slot.rule))].join(', ') } };
+      if (key === 'fb.again') return !bad.length ? { key: 'hint.frontOk', vars: {} } : guided ? { key: 'fb.again.first', vars: first() } : { key: 'fb.again.front', vars: {} };
       if (!bad.length) return { key: 'hint.frontOk', vars: {} };
       if (key === 'hint.1') return { key: 'hint.front1', vars: { n: bad.length } };
       if (key === 'hint.2') return { key: 'hint.front2', vars: { rules: [...new Set(bad.map((x) => x.slot.rule))].join(', ') } };
@@ -214,9 +218,7 @@
       let from = S.miss.at, to = S.miss.at;
       while (from > 0 && letter(c[from - 1])) from -= 1;
       while (to < c.length && letter(c[to])) to += 1;
-      const added = Array.from(m.a).slice(cutOf(m) + 1).join('');
-      const what = /^k[iü]/.test(added) ? 'bağlayan “ki”' : /^m[ıiuü]/.test(added) ? 'soru eki' : '“o da” diyen bağlaç';
-      return { key, vars: { left: c.slice(from, S.miss.at).join(''), right: c.slice(S.miss.at, to).join(''), what } };
+      return { key, vars: { left: c.slice(from, S.miss.at).join(''), right: c.slice(S.miss.at, to).join(''), what: m.what } };
     }
     if (key === 'fb.ok' || key === 'hint.2') return { key, vars: { say: it.ok } };
     if (key === 'hint.1') return { key, vars: { say: l.ask } };

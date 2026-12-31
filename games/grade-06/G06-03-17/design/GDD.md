@@ -78,7 +78,7 @@ Beş iş meyve kesme oyunlarının kuralıyla oynanır: cümle şeritleri aşağ
 
 ## Sayım (2026-12-31 incelemesi)
 25 iş oynanır; **23 farklı görev** sayılır: 24. ve 25. sıradaki iş sayımı içinde da/de, ki, mi kesme eylemi öncekilerle aynıdır (yineleme). Hedef 20 farklı görevin üstündedir.
-- Uçan şeritler iki sütunda atılır; bir sütunda aynı anda tek şerit vardır, yazılar üst üste binmez.
+- Şeritler 7,8 saniyelik turlarda atılır; havada üçe kadar şerit olur, yazılar üst üste binmez. Kesik sayılması için parmak kâğıdın bir kenarından girip öbüründen çıkar; şerit boyunca yatay savurma kesmez.
 - Son okumada yardım üç adımdır: kaç satır yanlış, konusu, hangi satır ve nedeni. Sözler sayfanın o anki hâlinden üretilir (`rules.message`).
 - Eski (sürüm 3) kayıtta atlanmış kesme işleri, süren iş bittikten sonra sırayla açılır. Bozuk kayıt yok sayılır, oyun baştan başlar.
 

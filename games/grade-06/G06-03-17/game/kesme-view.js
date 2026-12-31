@@ -3,7 +3,7 @@ const K = window.KESME;
 
 export function createSky({ sky, R, C, t, play, onCut, reduced, toWorld }) {
   const layer = sky.querySelector('#strips'), card = sky.querySelector('#kescard'), combo = sky.querySelector('#combo');
-  let key = '', S = null, clock = 0, calm = reduced.matches, strips = [], halves = [], last = null, stroke = null, done = 0;
+  let key = '', S = null, clock = 0, calm = reduced.matches, air = { of: {}, next: 0 }, strips = [], halves = [], stroke = null;
   const item = (i) => R.byKey(S.li, S.queue[S.i].words[i]);
   const lettersHtml = (text) => Array.from(text).map((c, i) => `<i style="width:${K.cells(text)[i]}px">${c === ' ' ? '&nbsp;' : c}</i>`).join('');
 
@@ -15,13 +15,14 @@ export function createSky({ sky, R, C, t, play, onCut, reduced, toWorld }) {
   }
   function build() {
     layer.replaceChildren(); halves = [];
-    strips = S.queue[S.i].words.map((_, i) => { const it = item(i), el = paper(it.t); layer.append(el); return { el, it, skip: -2 }; });
-    clock = strips.length ? 0.9 : 0; done = 0;
+    strips = S.queue[S.i].words.map((_, i) => { const it = item(i), el = paper(it.t); layer.append(el); return { el, it }; });
+    clock = 0.5; air = { of: {}, next: 0 };
   }
   const place = (el, x, y, angle, text) => { el.style.transform = `translate(${x - K.width(text) / 2}px, ${y - K.HEIGHT / 2}px) rotate(${angle}rad)`; };
   const pose = (i) => {
-    const p = K.pose(i, strips.length, clock, strips[i].it.t);
-    p.shown = p.live && S.val[i] === 0 && p.cycle !== strips[i].skip;
+    const n = K.airborne(clock).find((m) => air.of[m] === i);
+    const p = n === undefined ? { live: false } : K.pose(n, clock, strips[i].it.t);
+    p.n = n; p.shown = p.live && S.val[i] === 0;
     return p;
   };
 
@@ -58,12 +59,13 @@ export function createSky({ sky, R, C, t, play, onCut, reduced, toWorld }) {
     for (let i = 0; i < strips.length && S.stage === 'work'; i++) {
       const p = pose(i);
       if (!p.shown || stroke.cut.has(i)) continue;
-      const x = K.crossing(p, strips[i].it.t, a, b);
+      if (!stroke.sides.has(i)) stroke.sides.set(i, {});
+      const x = K.through(stroke.sides.get(i), p, strips[i].it.t, a, b);
       if (x === null) continue;
       const it = strips[i].it, k = K.snap(it.t, x, it.a ? R.cutOf(it) : 0), right = !!it.a && k === R.cutOf(it);
       stroke.cut.add(i);
       halve(i, p, k, right);
-      strips[i].skip = p.cycle;
+      air.of[p.n] = -1;
       if (right) { stroke.good += 1; play('slice'); if (stroke.good === 2) { combo.textContent = t('ui.combo'); combo.classList.remove('pop'); void combo.offsetWidth; combo.classList.add('pop'); play('correct'); } } else play('blot');
       onCut(i, k);
     }
@@ -73,7 +75,7 @@ export function createSky({ sky, R, C, t, play, onCut, reduced, toWorld }) {
   addEventListener('pointerdown', (e) => {
     if (sky.hidden || e.target.closest('button')) return;
     e.preventDefault();
-    stroke = { from: local(e), prev: local(e), cut: new Set(), good: 0, long: false };
+    stroke = { from: local(e), prev: local(e), cut: new Set(), sides: new Map(), good: 0, long: false };
   });
   addEventListener('pointermove', (e) => {
     if (!stroke || !S) return;
@@ -88,6 +90,7 @@ export function createSky({ sky, R, C, t, play, onCut, reduced, toWorld }) {
   function tick(dt) {
     if (!S || sky.hidden) return;
     clock += dt * (calm ? 0.65 : 1);
+    if (S.stage === 'work') K.launch(air, clock, strips.length, (i) => S.val[i] === 0);
     const cueAll = S.hint >= 2, guided = S.queue[S.i].guided && S.wrong === 0;
     strips.forEach((s, i) => {
       const p = pose(i), show = p.shown && S.stage === 'work';

@@ -159,52 +159,62 @@ describe('kesme işleri', { timeout: 60_000 }, () => {
     }
   });
   it('uçuş belirlenimcidir, tepede durur ve ekranda kalır', () => {
-    for (const count of [2, 5]) for (let s = 0; s < count; s++) {
+    for (let n = 0; n < 12; n++) {
       let seen = 0;
-      for (let t = 0; t < 30; t += 0.05) {
-        const a = K.pose(s, count, t, 'Bendede kalem var.');
-        expect(K.pose(s, count, t, 'Bendede kalem var.')).toEqual(a);
+      for (let t = 0; t < 40; t += 0.05) {
+        const a = K.pose(n, t, 'Bendede kalem var.');
+        expect(K.pose(n, t, 'Bendede kalem var.')).toEqual(a);
+        expect(K.airborne(t).includes(n)).toBe(a.live);
         if (!a.live) continue;
         seen++; expect(a.x).toBeGreaterThan(0); expect(a.x).toBeLessThan(K.W); expect(Math.abs(a.angle)).toBeLessThan(0.14);
       }
-      expect(seen).toBeGreaterThan(100);
+      expect(seen).toBeGreaterThan(80);
     }
   });
-  it('bütün uçuş boyunca iki şeridin yazısı üst üste binmez; iki ekran boyu aynı sanal gökyüzünü ölçekler', () => {
+  it('havada üçe kadar şerit olur; hiçbir anda yazılar üst üste binmez', () => {
     const texts = cuts.flatMap((l) => l.items.map((i: any) => i.t as string));
     for (const t of texts) expect(K.width(t), t).toBeLessThanOrEqual(K.MAXW);
-    const longest = [...texts].sort((a, b) => K.width(b) - K.width(a)).slice(0, 2), shortest = [...texts].sort((a, b) => K.width(a) - K.width(b))[0];
+    const longest = [...texts].sort((a, b) => K.width(b) - K.width(a))[0], shortest = [...texts].sort((a, b) => K.width(a) - K.width(b))[0];
     /** Döndürülmüş şeridin kapladığı kutu. */
     const box = (p: any, text: string) => { const c = Math.abs(Math.cos(p.angle)), s = Math.abs(Math.sin(p.angle)), hw = (K.width(text) * c + K.HEIGHT * s) / 2, hh = (K.width(text) * s + K.HEIGHT * c) / 2; return [p.x - hw, p.x + hw, p.y - hh, p.y + hh]; };
-    let overlaps = 0, two = 0, frames = 0;
-    for (const set of [longest, [longest[0], shortest]]) for (const count of [2, 3, 4, 5]) for (let t = 0; t < 60; t += 0.02) {
-      const live = Array.from({ length: count }, (_, i) => ({ p: K.pose(i, count, t, set[i % 2]), text: set[i % 2] })).filter((x) => x.p.live && x.p.y < K.H + K.HEIGHT / 2);
-      frames++; if (live.length >= 2) two++;
+    let overlaps = 0, three = 0, two = 0, frames = 0;
+    for (const set of [[longest, longest, longest], [longest, shortest, longest], [shortest, longest, shortest]]) for (let t = 0; t < 4 * K.PERIOD; t += 0.01) {
+      const live = K.airborne(t).map((n: number) => ({ p: K.pose(n, t, set[n % 3]), text: set[n % 3] })).filter((x: any) => x.p.y < K.H - K.HEIGHT / 2);
+      frames++; if (live.length >= 2) two++; if (live.length === 3) three++;
       for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
         const a = box(live[i].p, live[i].text), b = box(live[j].p, live[j].text);
         if (Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0 && Math.min(a[3], b[3]) - Math.max(a[2], b[2]) > 0) overlaps++;
       }
     }
     expect(overlaps).toBe(0);
-    // Tempo: havada çoğu zaman en az iki şerit vardır.
-    expect(two / frames).toBeGreaterThan(0.5);
+    expect(two / frames).toBeGreaterThan(0.6);
+    expect(three / frames).toBeGreaterThan(0.4);
   });
-  it('ikinci ipucu o an havadaki şeritleri anlatır, son kesilenin sözünü yinelemez', () => {
-    for (const l of cuts) {
-      const S = toCut(l.n), i = slot(S, false);
-      act(S, `cut-${i}-${cutAt(S, i)}`); act(S, 'hint'); act(S, 'hint');
-      const m = R.message(S);
-      expect(m.key).toBe('hint.kes2');
-      expect(m.vars.n).toBe(S.queue[S.i].words.filter((k: string, n: number) => R.byKey(S.li, k).a && S.val[n] === 0).length);
+  it('atışlar boş şeritleri sırayla alır: biri aynı anda iki kez uçmaz, kesilen bir daha gelmez', () => {
+    const st = { of: {} as Record<number, number>, next: 0 }, flown = new Set<number>();
+    for (let t = 0; t < 60; t += 0.05) {
+      const air = K.launch(st, t, 5, (i: number) => i !== 3).map((n: number) => st.of[n]).filter((i: number) => i >= 0);
+      expect(new Set(air).size).toBe(air.length);
+      air.forEach((i: number) => flown.add(i));
     }
+    expect([...flown].sort()).toEqual([0, 1, 2, 4]);
   });
-  it('yanlış yerden kesince ne bölündüğü söylenir, doğrusu yazılmaz', () => {
-    for (const l of cuts) {
-      const S = toCut(l.n), i = slot(S, true), it = R.byKey(S.li, S.queue[S.i].words[i]);
-      const k = K.gaps(it.t).find((g: number) => g !== R.cutOf(it));
-      act(S, `cut-${i}-${k}`);
-      const m = R.message(S), line = say(m);
-      expect(m.key).toBe('fb.kesYer'); expect(line).toContain(m.vars.left); expect(line).not.toContain(it.a);
+  it('yalnız kâğıdı baştan başa geçen parmak keser; şerit boyunca yatay savurma kesmez', () => {
+    const t = 'Bendede kalem var.', p = { x: 400, y: 300, angle: 0 };
+    const stroke = (pts: [number, number][]) => { const st = {}; let hit: number | null = null; for (let i = 1; i < pts.length; i++) hit = K.through(st, p, t, { x: pts[i - 1][0], y: pts[i - 1][1] }, { x: pts[i][0], y: pts[i][1] }) ?? hit; return hit; };
+    expect(stroke([[400, 220], [400, 380]])).toBe(0);
+    expect(stroke([[400, 380], [405, 300], [410, 220]])).not.toBeNull();
+    expect(stroke([[300, 260], [420, 300], [500, 345]])).not.toBeNull();
+    expect(stroke([[100, 285], [400, 299], [700, 318]])).toBeNull();
+    expect(stroke([[100, 300], [700, 301]])).toBeNull();
+    expect(stroke([[400, 300], [400, 420]])).toBeNull();
+    expect(stroke([[400, 220], [400, 305], [520, 285]])).toBeNull();
+  });
+  it('yanlış yerden kesince söylenen neden o yazıya uyar', () => {
+    for (const l of cuts) for (const it of l.items.filter((x: any) => x.a)) {
+      const want = / ya da /i.test(it.a) ? /veya/ : /^Hem de|\bhem de\b/i.test(it.a) ? /üstelik/ : it.c === 'E_KI_BAGLAC' ? /bağlayan “ki”/ : it.c === 'E_MI_BITISIK' ? /“mi”/ : /“o da”/;
+      expect(it.what, it.t).toMatch(want);
+      if (!/o da/.test(String(want))) expect(it.what, it.t).not.toContain('o da');
     }
   });
   it('kesik yeri bir parmak eninde doğru yere oturur; uzağa vurulursa oturmaz', () => {
@@ -231,14 +241,14 @@ describe('kesme işleri', { timeout: 60_000 }, () => {
     let passed = 0;
     for (const l of cuts) for (let seed = 1; seed <= 60; seed++) {
       const S = toCut(l.n, seed), li = S.li, rnd = tools(seed + 99);
-      let clock = 0;
+      let clock = 0; const air = { of: {} as Record<number, number>, next: 0 };
       for (let n = 0; n < 1500 && S.li === li && S.stage !== 'page'; n++) {
         if (S.stage === 'printed') { act(S, 'next'); continue; }
         clock += 0.2;
         const a = { x: rnd.rand() * K.W, y: rnd.rand() * K.H }, b = { x: a.x + rnd.rand() * 300 - 150, y: a.y + rnd.rand() * 500 - 250 };
         S.queue[S.i].words.forEach((k: string, i: number) => {
           if (S.stage !== 'work' || S.val[i] !== 0) return;
-          const it = R.byKey(li, k), p = K.pose(i, S.queue[S.i].words.length, clock, it.t), x = p.live ? K.crossing(p, it.t, a, b) : null;
+          const it = R.byKey(li, k), n = K.launch(air, clock, S.queue[S.i].words.length, (s: number) => S.val[s] === 0).find((m: number) => air.of[m] === i), p = n === undefined ? null : K.pose(n, clock, it.t), x = p ? K.crossing(p, it.t, a, b) : null;
           if (x !== null) act(S, `cut-${i}-${K.snap(it.t, x, it.a ? R.cutOf(it) : 0)}`);
         });
       }
@@ -249,6 +259,16 @@ describe('kesme işleri', { timeout: 60_000 }, () => {
 });
 
 describe('yardım sözü ekrandaki sayfaya uyar', { timeout: 120_000 }, () => {
+  it('son okumanın ilk işinde söz kapalı İpucu’na yollamaz, nedeni söyler', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const S = atLevel(20, seed); expect(S.queue[S.i].guided).toBe(true); spoil(S); act(S, 'go');
+      for (const step of ['yanlış', 'dönüş']) {
+        const line = say(R.message(S));
+        expect(ids(S), step).not.toContain('hint'); expect(line).not.toContain('İpucu'); expect(line).toMatch(/satıra bak\. .{20,}/);
+        if (step === 'yanlış') act(S, 'fix');
+      }
+    }
+  });
   /** Sayfa yanlışken hiçbir söz “temiz / her şey doğru” diyemez. */
   const CLEAN = /temiz|yanlış satır yok|kuralına uygun|hepsi doğru/i;
   const spoil = (S: any) => {
