@@ -46,7 +46,7 @@ try {
       if (sheet && sheet.scrollHeight > sheet.clientHeight + 1) out.push(`kart taşıyor ${sheet.scrollHeight - sheet.clientHeight}`);
       const st = document.getElementById('world').getBoundingClientRect();
       if (st.height < innerHeight * 0.8) out.push(`sahne küçük ${Math.round(st.height)}`);
-      const rs = [...document.querySelectorAll('#spots button, #menu button, #ctrl button, #feedback')].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.dataset.gaAction || e.id, e.getBoundingClientRect()]);
+      const rs = [...document.querySelectorAll('#spots button, #menu button, #ctrl button, #feedback, #caption')].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.dataset.gaAction || e.id, e.getBoundingClientRect()]);
       for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const [a, p] = rs[i], [b, q] = rs[j]; if (p.left < q.right - 2 && p.right > q.left + 2 && p.top < q.bottom - 2 && p.bottom > q.top + 2) out.push(`üst üste ${a}/${b}`); }
       return out;
     });
@@ -68,10 +68,11 @@ try {
       const k = `${task}-${s.si}`, q = s.sc.steps[s.si], n = String(s.ti + 1).padStart(2, '0');
       if (!seen.has(`t${n}-${s.si}a`)) await once(`t${n}-${s.si}a`, 2200);
       if (q.type === 'menu' && s.focus) await once(`t${n}-${s.si}b-secenek`, 1200);
-      if (q.type === 'pair' && s.held) await once(`t${n}-${s.si}b-elde`, 700);
+      if (['pair', 'sort'].includes(q.type) && s.held) await once(`t${n}-${s.si}b-elde`, 700);
       if (q.type === 'clip' && s.moment === q.from) await once(`t${n}-${s.si}b-an`, 1800);
       if (!probed.has(k)) {
-        const wrong = await page.evaluate(() => { const st = window.__GA__.state(), g = window.GAME_RULES.goodActions(st); const step = st.sc.steps[st.si]; return window.__GA__.legalActions().map((a) => a.id).find((a) => (/^opt-/.test(a) || (step.type !== 'menu' && step.type !== 'mark' && step.type !== 'clip' && /^pick-/.test(a) && (step.type !== 'pair' || st.held) && !step.sources?.includes(a.slice(5))) || (step.type === 'clip' && a === 'whistle' && st.moment === 0)) && !g.has(a)); });
+        if (q.type === 'dial' && !s.typed) { probed.add(k); await tap('key-2'); await tap('call'); await once(`t${n}-${s.si}c-yanlis`, 1000); continue; }
+        const wrong = await page.evaluate(() => { const st = window.__GA__.state(), g = window.GAME_RULES.goodActions(st); const step = st.sc.steps[st.si]; return window.__GA__.legalActions().map((a) => a.id).find((a) => (/^opt-|^(ok|stop)step$/.test(a) || (step.type !== 'menu' && step.type !== 'mark' && step.type !== 'clip' && /^pick-/.test(a) && (!['pair', 'sort'].includes(step.type) || st.held) && !step.sources?.includes(a.slice(5)) && !(step.look && !st.seen.includes(a.slice(5)))) || (step.type === 'clip' && a === 'whistle' && st.moment === 0)) && !g.has(a)); });
         if (wrong) { probed.add(k); await tap(wrong); await once(`t${n}-${s.si}c-yanlis`, 1000); continue; }
       }
       if (q.type === 'clip' && id === 'tick') { if (await page.locator('#play.on').count()) await page.locator('#play').click(); await tap('tick'); await page.waitForTimeout(150); continue; }
@@ -86,8 +87,12 @@ try {
     }
     if (s.step === 'kickoff') await once('04-saha-hazir', 2500);
     if (task === 'T2' && s.step === 'clip') {
-      if (s.moment === 0) await once('05-top-basla', 1800);
-      if (s.moment === s.sc.enter) await once('06-top-giriyor', 900);
+      if (s.moment === 0) await once(`05-top-basla-${s.ci}`, 1800);
+      if (s.moment === s.sc.clips[s.ci].enter) await once(`06-top-giriyor-${s.ci}`, 900);
+    }
+    if (task === 'T3' && s.step === 'result') {
+      const kind = s.sc.clips[s.ci].foul ? 'faul' : 'temiz';
+      if (!seen.has(`19-yakin-${kind}`)) { for (let k = 0; k < 4; k++) await shot(`19-yakin-${kind}-${k}`, 800); seen.add(`19-yakin-${kind}`); }
     }
     if (s.step === 'result') await once(s.ti < 4 ? `${task}-${s.ci}-sonuc` : `t${String(s.ti + 1).padStart(2, '0')}-z-sonuc`, 1800);
     if (s.step === 'spot') await once(`07-nokta-${s.ci}`, 2200);
@@ -98,30 +103,30 @@ try {
         const view = (kind) => Object.keys(clip.views).find((v) => clip.views[v] === kind);
         await tap('move'); await tap(`view-${view('far')}`);
         if (await page.locator('#play.on').count()) await page.locator('#play').click();
-        for (let k = (await S()).moment; k < 7; k++) await tap('tick');
+        for (let k = (await S()).moment; k < 9; k++) await tap('tick');
         await once('08-uzak-gorus', 1500);
         await tap('move'); await tap(`view-${view('blocked')}`);
         if (await page.locator('#play.on').count()) await page.locator('#play').click();
-        for (let k = (await S()).moment; k < 7; k++) await tap('tick');
+        for (let k = (await S()).moment; k < 9; k++) await tap('tick');
         await once('08-kapali-gorus', 1500);
         await tap('whistle'); await tap('sig-kirmizi'); await once('09-goremedin', 1200);
         wrongT3 = true; continue;
       }
       // görünüm seçilince kendiliğinden oynar: kare kare ilerlemek için durdur
       if (await page.locator('#play.on').count()) await page.locator('#play').click();
-      if (s.moment === 6) await once(`10-an6-${clip.foul ? 'faul' : 'temiz'}`, 3500);
-      if (s.moment === 7) await once(`10-temas-${clip.foul ? 'faul' : 'temiz'}`, 2500);
+      if (s.moment === clip.contact) await once(`10-an6-${clip.foul ? 'faul' : 'temiz'}`, 3500);
+      if (s.moment === clip.contact + 1) await once(`10-temas-${clip.foul ? 'faul' : 'temiz'}`, 2500);
     }
     if (s.step === 'signal') await once('11-isaret', 1400);
     if (task === 'T4') {
       if (s.aid.length === 0 && !s.focus) await once('12-dustu', 2600);
       if (s.aid.length === 0 && s.focus === 'ref') {
         await once('12-duduk-secenek', 1400);
-        if (!wrongT4) { wrongT4 = true; await tap('aid-stand'); await once('13-kaldirma-yanlis', 500); continue; }
+        if (!wrongT4) { wrongT4 = true; await tap(await page.evaluate(() => window.__GA__.legalActions().map((a) => a.id).find((a) => a.startsWith('aid-') && a !== 'aid-whistle'))); await once('13-kaldirma-yanlis', 500); continue; }
       }
       if (s.focus === 'bag' && s.aid.includes('ask')) await once('14-canta', 2000);
-      if (s.aid.length === 3 && !s.focus) await once('14-alan', 2600);
-      if (s.aid.length === 6 && !s.focus) await once('16-bakim', 1800);
+      if (s.aid.length === 4 && !s.focus) await once('14-alan', 2600);
+      if (s.aid.length === 7 && !s.focus) await once('16-bakim', 1800);
     }
     if (s.step === 'clip' && id === 'tick' && task === 'T2') { await tap('tick'); await page.waitForTimeout(120); continue; }
     await tap(id);

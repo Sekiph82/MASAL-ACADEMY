@@ -91,12 +91,27 @@ describe('saha turu', () => {
 });
 
 describe('düdük anı', () => {
-  const clip = (seed: number) => until(seed, (s) => s.ti === 1 && s.step === 'clip');
+  const clip = (seed: number, none = false) => until(seed, (s) => s.ti === 1 && s.step === 'clip' && s.sc.clips[s.ci].none === none);
   it('erken, gereksiz, zamanında, geç ve hiç', () => {
-    const e = clip(1).sc.enter;
-    const cases: [number, string | null][] = [[2, 'E_GEREKSIZ_DURDURMA'], [e - 1, 'E_ERKEN'], [e, null], [e + 2, null], [e + 3, 'E_GEC']];
+    const e = clip(1).sc.clips[0].enter;
+    const cases: [number, string | null][] = [[e - 1, 'E_ERKEN'], [e, null], [e + 2, null], [e + 3, 'E_GEC']];
+    if (e > 2) cases.push([0, 'E_GEREKSIZ_DURDURMA']);
     for (const [m, code] of cases) { const S = clip(1); ticks(S, m); expect(attempt(act(S, 'whistle')).errorCode).toBe(code); }
     const S = clip(1); ticks(S, R.LAST); expect(attempt(act(S, 'letgo')).errorCode).toBe('E_GORMEDI');
+  });
+  it('olaysız anda her düdük yanlış, oyunu sürdürmek doğru', () => {
+    for (const m of [0, 3, 7, 11]) { const S = clip(1, true); ticks(S, m); expect(attempt(act(S, 'whistle')).errorCode).toBe('E_GEREKSIZ_DURDURMA'); }
+    const S = clip(1, true); ticks(S, R.LAST); expect(attempt(act(S, 'letgo')).correct).toBe(true);
+  });
+  it('hep aynı anda düdük çalmak T2, T14 ve T17 görevlerini geçirmez', () => {
+    for (let base = 0; base < 30; base++) {
+      const t2 = R.scenario(base, 1, 0).clips;
+      expect(t2.map((c: any) => c.none).sort()).toEqual([false, true]);
+      const t17 = R.scenario(base, 16, 0).steps.filter((q: any) => q.type === 'clip');
+      expect(t17.map((q: any) => q.none).sort()).toEqual([false, true]);
+    }
+    const moments = new Set(Array.from({ length: 30 }, (_, b) => R.scenario(b, 1, 0).clips[0].enter));
+    expect(moments.size).toBeGreaterThanOrEqual(3);
   });
   it('geri sarmak cezasızdır', () => { const S = clip(3); ticks(S, 6); act(S, 'rewind'); expect(S.moment).toBe(0); expect(S.dirty).toBe(false); });
 });
@@ -108,15 +123,18 @@ describe('pozisyon', () => {
     return { S, c };
   };
   it('kapalı ya da uzak noktadan verilen doğru karar da sayılmaz', () => {
-    for (const kind of ['blocked', 'far']) { const { S, c } = at(4, true, kind); ticks(S, 7); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).errorCode).toBe('E_GORUS'); }
+    for (const kind of ['blocked', 'far']) { const { S, c } = at(4, true, kind); ticks(S, c.contact + 1); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).errorCode).toBe('E_GORUS'); }
   });
   it('çelme: zamanında düdük ve doğru takım; yanlışlar ayrı kodlanır', () => {
     for (const seed of [1, 2, 3, 6]) {
-      let { S, c } = at(seed, true); ticks(S, 7); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).correct).toBe(true);
-      ({ S, c } = at(seed, true)); ticks(S, 7); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team === 'mavi' ? 'kirmizi' : 'mavi'}`)).errorCode).toBe('E_YON');
-      ({ S, c } = at(seed, true)); ticks(S, 3); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).errorCode).toBe('E_ERKEN');
+      let { S, c } = at(seed, true); ticks(S, c.contact + 1); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).correct).toBe(true);
+      ({ S, c } = at(seed, true)); ticks(S, c.contact); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team === 'mavi' ? 'kirmizi' : 'mavi'}`)).errorCode).toBe('E_YON');
+      ({ S, c } = at(seed, true)); ticks(S, c.contact - 2); act(S, 'whistle'); expect(attempt(act(S, `sig-${c.team}`)).errorCode).toBe('E_ERKEN');
       ({ S } = at(seed, true)); ticks(S, R.LAST); expect(attempt(act(S, 'sig-devam')).errorCode).toBe('E_FAUL_KACTI');
     }
+  });
+  it('temas anı tohuma göre değişir', () => {
+    expect(new Set(Array.from({ length: 30 }, (_, b) => R.scenario(b, 2, 0).clips[0].contact)).size).toBeGreaterThanOrEqual(3);
   });
   it('temiz top alma: devam doğru, düdük yanlış', () => {
     let { S } = at(2, false); ticks(S, R.LAST); expect(attempt(act(S, 'sig-devam')).correct).toBe(true);
@@ -125,18 +143,58 @@ describe('pozisyon', () => {
 });
 
 describe('ilk yardım', () => {
-  const care = () => until(8, (s) => s.ti === 3 && s.step === 'care');
-  const use = (S: any, a: string) => { const k = Object.keys(R.OBJECTS).find((o) => R.OBJECTS[o].includes(a)); if (S.focus !== k) act(S, `obj-${k}`); return act(S, `aid-${a}`); };
-  it('her nesnede 3-4 seçenek vardır', () => { for (const list of Object.values(R.OBJECTS) as string[][]) { expect(list.length).toBeGreaterThanOrEqual(3); expect(list.length).toBeLessThanOrEqual(4); } });
-  it('her yanlış uygulama kendi koduyla açıklanır ve bakımı ilerletmez', () => {
-    for (const [a, code] of Object.entries(R.HARM)) { const S = care(); expect(attempt(use(S, a)).errorCode, a).toBe(code); expect(S.aid).toEqual([]); expect(tr[`err.${code}.${a}`], a).toBeTruthy(); }
+  const care = (seed = 8) => until(seed, (s) => s.ti === 3 && s.step === 'care');
+  const objectOf = (a: string) => Object.keys(R.OBJECTS).find((o) => R.OBJECTS[o].includes(a)) as string;
+  const use = (S: any, a: string) => { const k = objectOf(a); if (S.focus !== k) act(S, `obj-${k}`); return act(S, `aid-${a}`); };
+  it('her turda her nesnede 3 seçenek vardır', () => {
+    for (let base = 0; base < 30; base++) for (const list of Object.values(R.scenario(base, 3, 0).order) as string[][]) expect(list.length).toBe(3);
   });
-  it('önce oyun durur, sonra sorulur; soğuk, sarma ve yükseltme her sırada olur', () => {
+  it('her yanlış uygulama kendi koduyla açıklanır ve bakımı ilerletmez', () => {
+    for (const [a, code] of Object.entries(R.HARM)) {
+      let S: any;
+      for (let seed = 1; seed <= 200; seed++) { S = care(seed); if (S.sc.order[objectOf(a)].includes(a)) break; }
+      expect(attempt(use(S, a)).errorCode, a).toBe(code); expect(S.aid).toEqual([]); expect(tr[`err.${code}.${a}`], a).toBeTruthy();
+    }
+  });
+  it('programın burkulma sırası: hareketsiz tut, soğuk, sar, kalp hizasında yukarıda', () => {
     const S = care();
     expect(attempt(use(S, 'ask')).errorCode).toBe('E_SIRA'); use(S, 'whistle');
-    expect(attempt(use(S, 'cold')).errorCode).toBe('E_SIRA'); use(S, 'ask');
-    for (const a of ['raise', 'wrap', 'cold', 'space', 'teacher']) expect(attempt(use(S, a)).correct).toBe(true);
+    expect(attempt(use(S, 'still')).errorCode).toBe('E_SIRA'); use(S, 'ask');
+    for (const early of ['cold', 'wrap', 'raise']) expect(attempt(use(S, early)).errorCode).toBe('E_SIRA');
+    use(S, 'still');
+    for (const early of ['wrap', 'raise']) expect(attempt(use(S, early)).errorCode).toBe('E_SIRA');
+    for (const a of ['cold', 'wrap', 'raise', 'space', 'teacher']) expect(attempt(use(S, a)).correct).toBe(true);
     expect(S.step).toBe('result'); expect(S.ok).toBe(false);
+  });
+  it('bakım görevlerinde yeni tur yeni seçeneklerle gelir', () => {
+    const options = (base: number, ti: number, round: number) => {
+      const sc = R.scenario(base, ti, round);
+      if (ti === 3) return JSON.stringify(Object.values(sc.order).map((l: any) => [...l].sort()));
+      return JSON.stringify(sc.steps.map((q: any) => [
+        ...Object.values(q.choices || {}).flatMap((l: any) => l), ...(q.items || []).map((i: any) => i.id), ...(q.sources || []), ...(q.type === 'mark' ? q.targets : []),
+      ].sort()));
+    };
+    for (let base = 0; base < 30; base++) for (const ti of [3, 7, 11, 14, 15, 18]) expect(options(base, ti, 0), `T${ti + 1} ${base}`).not.toBe(options(base, ti, 1));
+  });
+  it('sıcakta içecek yalnız bilinci açık ve bulantısı olmayana verilir; uykuya meyilde 112 gerekir', () => {
+    for (let base = 0; base < 30; base++) {
+      const sc = R.scenario(base, 15, 0), state = sc.things[0] && sc.things.find((t: any) => ['sleepy', 'dizzy', 'queasy'].includes(t.sign)).sign;
+      const need = sc.steps[1].need.flatMap((n: any) => n.any);
+      expect(need.includes('sip'), state).toBe(state === 'dizzy');
+      expect(need.includes('telladult'), state).toBe(state !== 'sleepy');
+      expect(need).toContain('call112');
+    }
+  });
+  it('itme her zaman karşı takımdan gelir', () => {
+    const red = ['mert', 'deniz', 'ali'];
+    for (let base = 0; base < 60; base++) {
+      const things = R.scenario(base, 9, 0).things, who = (id: string) => things.find((t: any) => t.id === id).who;
+      expect(red.includes(who('att'))).not.toBe(red.includes(who('def')));
+      expect(new Set([who('att'), who('def'), who('mate')]).size).toBe(3);
+      const pos = R.scenario(base, 10, 0).things, w = (id: string) => pos.find((t: any) => t.id === id).who;
+      for (const s of ['A', 'B']) expect(red.includes(w(`${s}1`)), `${s} ${base}`).not.toBe(red.includes(w(`${s}2`)));
+      expect(new Set(['A1', 'A2', 'B1', 'B2'].map(w)).size).toBe(4);
+    }
   });
 });
 
@@ -146,11 +204,12 @@ describe('metin ve paket', () => {
     for (const i of R.ITEMS) for (const p of ['item', 'T1.item', 'ok.T1', 'no.T1']) expect(tr[`${p}.${i.id}`], `${p}.${i.id}`).toBeTruthy();
     for (const a of R.AID) { expect(tr[`aid.${a}`], a).toBeTruthy(); if (R.CARE[a]) expect(tr[`ok.T4.${a}`], a).toBeTruthy(); }
     for (const k of Object.keys(R.OBJECTS)) expect(tr[`obj.${k}`], k).toBeTruthy();
+    for (const k of ['ui.replay', 'act.okstep', 'act.stopstep', 'act.call', 'act.erase', 'act.before']) expect(tr[k], k).toBeTruthy();
     for (const t of R.TASKS.slice(0, 4)) { expect(tr[`again.${t}`]).toBeTruthy(); for (const n of [1, 2]) expect(tr[`hint.${t}.${n}`]).toBeTruthy(); }
     for (const t of R.TASKS) for (const k of ['ui.level', 'goal', 'end.t']) expect(tr[`${k}.${t}`], `${k}.${t}`).toBeTruthy();
   });
   it('doğru bakım eylemi her nesnede en uzun etiket diye seçilemez', () => {
-    const longest = Object.values(R.OBJECTS as Record<string, string[]>).filter((list) => list.some((a) => R.CARE[a])).map((list) => [...list].sort((x, y) => tr[`aid.${y}`].length - tr[`aid.${x}`].length)[0] as string);
+    const longest = Object.values(R.scenario(8, 3, 0).order as Record<string, string[]>).filter((list) => list.some((a) => R.CARE[a])).map((list) => [...list].sort((x, y) => tr[`aid.${y}`].length - tr[`aid.${x}`].length)[0] as string);
     expect(longest.filter((a) => R.CARE[a]).length / longest.length).toBeLessThanOrEqual(0.5);
   });
   it('varlık manifestindeki her dosya var ve özeti tutuyor', async () => {
@@ -178,6 +237,8 @@ describe('T05–T20', () => {
           if (C.msg) fill(C.msg.key);
           if (a.id.startsWith('opt-')) fill(`opt.${a.id.slice(4).split('.').pop()}`);
           if (a.id.startsWith('pick-')) fill(S.sc.things.find((t: any) => t.id === a.id.slice(5)).label);
+          if (a.id.startsWith('key-')) fill(`act.${a.id}`);
+          if (C.sc.steps?.[C.si]?.type === 'watch') fill(`watch.${C.sc.steps[C.si].items[C.wi]?.id ?? C.sc.steps[C.si].items[0].id}`);
           const at = attempt(C.events);
           if (at && !at.correct) { expect(R.CODES).toContain(at.errorCode); expect(C.ti).toBe(S.ti); expect(C.si).toBe(S.si); expect(C.dirty).toBe(true); }
         }

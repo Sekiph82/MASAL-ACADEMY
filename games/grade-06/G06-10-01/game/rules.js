@@ -22,11 +22,20 @@
   const VIEWS = ['v1', 'v2', 'v3'];
   const LAST = 11; // klipteki son an
   const PERMS = [['near', 'blocked', 'far'], ['far', 'near', 'blocked'], ['blocked', 'far', 'near'], ['near', 'far', 'blocked'], ['blocked', 'near', 'far'], ['far', 'blocked', 'near']];
-  // T4: dünyadaki nesne → o nesneden yapılabilecek 3-4 şey.
-  const OBJECTS = { ref: ['whistle', 'play', 'stand'], friends: ['space', 'lift', 'leave'], hurt: ['ask', 'rub', 'press'], teacher: ['teacher', 'hide', 'later'], bag: ['cold', 'ice', 'wrap', 'hot'], foot: ['raise', 'pull', 'walk'] };
-  // Doğru işler ve ön koşulları. Soğuk, sarma ve yükseltme kaynaklarda farklı sırayla verildiği için birbirine bağlı değildir.
-  const CARE = { whistle: [], space: ['whistle'], ask: ['whistle'], teacher: ['whistle'], cold: ['ask'], wrap: ['ask'], raise: ['ask'] };
-  const HARM = { play: 'E_YALNIZ', stand: 'E_HAREKET', lift: 'E_HAREKET', leave: 'E_YALNIZ', rub: 'E_SICAK', press: 'E_HAREKET', hide: 'E_YALNIZ', later: 'E_YALNIZ', ice: 'E_DOGRUDAN_BUZ', hot: 'E_SICAK', pull: 'E_HAREKET', walk: 'E_HAREKET' };
+  // T4: her nesnede doğru iş(ler) sabit, yanlış seçenekler her turda havuzdan değişir.
+  const RIGHT = { ref: ['whistle'], friends: ['space'], hurt: ['ask', 'still'], teacher: ['teacher'], bag: ['cold', 'wrap'], foot: ['raise'] };
+  const WRONG = {
+    ref: { play: 'E_YALNIZ', stand: 'E_HAREKET', argue: 'E_YALNIZ', waitend: 'E_YALNIZ' },
+    friends: { lift: 'E_HAREKET', leave: 'E_YALNIZ', drag: 'E_HAREKET', crowdin: 'E_YALNIZ' },
+    hurt: { rub: 'E_SICAK', press: 'E_HAREKET', bend: 'E_HAREKET', hop: 'E_HAREKET' },
+    teacher: { hide: 'E_YALNIZ', later: 'E_YALNIZ', nothing: 'E_YALNIZ' },
+    bag: { ice: 'E_DOGRUDAN_BUZ', hot: 'E_SICAK', cream: 'E_SICAK', tight: 'E_HAREKET' },
+    foot: { pull: 'E_HAREKET', walk: 'E_HAREKET', jump: 'E_HAREKET', turnfoot: 'E_HAREKET' },
+  };
+  const OBJECTS = Object.fromEntries(Object.keys(RIGHT).map((k) => [k, [...RIGHT[k], ...Object.keys(WRONG[k])]]));
+  // Programın (BES.6.1.3) burkulma sırası: hareket ettirme → soğuk → bandajla sarma → kalp hizasında yukarıda tutma.
+  const CARE = { whistle: [], space: ['whistle'], ask: ['whistle'], teacher: ['whistle'], still: ['ask'], cold: ['still'], wrap: ['cold'], raise: ['wrap'] };
+  const HARM = Object.assign({}, ...Object.values(WRONG));
   const AID = Object.values(OBJECTS).flat();
   const CODES = ['E_RISK_KALDI', 'E_GEREKSIZ_KALDIRMA', 'E_ONLEM_TURU', 'E_GEREKSIZ_DURDURMA', 'E_ERKEN', 'E_GEC', 'E_GORMEDI',
     'E_GORUS', 'E_FAUL_KACTI', 'E_FAUL_YOK', 'E_YON', 'E_SIRA', 'E_HAREKET', 'E_SICAK', 'E_DOGRUDAN_BUZ', 'E_YALNIZ',
@@ -38,31 +47,37 @@
   // Aynı görevin her yeni turu (round) başka eşya, yer, an ve yön getirir.
   function scenario(base, ti, round) {
     const v = base + round, side = (n) => (n % 2 ? 1 : -1);
-    if (ti >= 4) return GEN[ti - 4].make(v);
+    if (ti >= 4) return { v, ...GEN[ti - 4].make(v) };
     if (ti === 0) {
       const items = [...PAIRS.move[v % 4], ...PAIRS.fix[v % 3], ...PAIRS.keep[v % 3]];
       const place = {};
       items.filter((id) => NEED[id] !== 'keep' && id !== 'kale').forEach((id, i) => { place[id] = (v + i * 2) % 6; });
       return { items: rotate(items, v % 6), place, flip: side(v), verbs: rotate(VERBS, v % 3) };
     }
-    if (ti === 1) return { object: v % 2 ? 'frizbi' : 'top', runner: ['mert', 'sude', 'ali'][v % 3], enter: 6 + (Math.floor(v / 2) % 2), side: side(v + Math.floor(v / 2)) };
+    if (ti === 1) {
+      const enter = [3, 5, 7][v % 3], quiet = Math.floor(v / 2) % 2;
+      return { object: v % 2 ? 'frizbi' : 'top', runner: ['mert', 'sude', 'ali'][v % 3], side: side(v + Math.floor(v / 2)), clips: [0, 1].map((i) => ({ enter, none: i === quiet })) };
+    }
     if (ti === 2) {
       const clips = [v % 2 === 0, v % 2 !== 0].map((foul, i) => {
         const p = PERMS[(v + i * 2) % 6];
-        return { foul, team: (v + i + Math.floor(v / 2)) % 2 ? 'mavi' : 'kirmizi', views: { v1: p[0], v2: p[1], v3: p[2] }, side: side(v + i), pair: (v + i) % 3 };
+        return { foul, contact: [5, 6, 8][(v + i) % 3], team: (v + i + Math.floor(v / 2)) % 2 ? 'mavi' : 'kirmizi', views: { v1: p[0], v2: p[1], v3: p[2] }, side: side(v + i), pair: (v + i) % 3 };
       });
       return { clips };
     }
     const order = {};
-    Object.keys(OBJECTS).forEach((k, i) => { order[k] = rotate(OBJECTS[k], (v + i) % OBJECTS[k].length); });
-    return { hurt: ['deniz', 'mert', 'ece'][v % 3], leg: v % 2 ? 'sol' : 'sağ', spot: v % 4, order };
+    Object.keys(OBJECTS).forEach((k, i) => {
+      const list = [...RIGHT[k], ...rotate(Object.keys(WRONG[k]), v % Object.keys(WRONG[k]).length).slice(0, RIGHT[k].length > 1 ? 1 : 2)];
+      order[k] = rotate(list, (v + i) % list.length);
+    });
+    return { v, hurt: ['deniz', 'mert', 'ece'][v % 3], leg: v % 2 ? 'sol' : 'sağ', spot: v % 4, order };
   }
 
   function init(seed) {
     const base = Math.abs(Math.floor(seed)) % 997;
     return {
       v: 2, base, ti: 0, round: 0, step: 'intro', sc: scenario(base, 0, 0), sel: null, resolved: [], ci: 0, view: null, moment: 0, call: null, choice: null,
-      aid: [], focus: null, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, hint: 0, helped: false, tries: 0, dirty: false, records: [], msg: { key: 'intro.ready' }, done: false, events: [],
+      aid: [], focus: null, wi: 0, typed: '', peek: false, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, hint: 0, helped: false, tries: 0, dirty: false, records: [], msg: { key: 'intro.ready' }, done: false, events: [],
     };
   }
 
@@ -80,9 +95,10 @@
   function finishTask(s) { s.step = 'result'; s.ok = !s.dirty && !s.helped; }
 
   function judgeBall(s, m) {
-    const e = s.sc.enter;
+    const c = s.sc.clips[s.ci], e = c.enter;
+    if (c.none) return m === null ? null : 'E_GEREKSIZ_DURDURMA';
     if (m === null) return 'E_GORMEDI';
-    if (m < 5) return 'E_GEREKSIZ_DURDURMA';
+    if (m < e - 2) return 'E_GEREKSIZ_DURDURMA';
     if (m < e) return 'E_ERKEN';
     return m <= e + 2 ? null : 'E_GEC';
   }
@@ -92,11 +108,12 @@
     if (c.views[s.view] !== 'near') return 'E_GORUS';
     if (!c.foul) return s.choice === 'devam' && !whistled ? null : 'E_FAUL_YOK';
     if (!whistled || s.choice === 'devam') return 'E_FAUL_KACTI';
-    if (s.call < 6) return 'E_ERKEN';
-    if (s.call > 9) return 'E_GEC';
+    if (s.call < c.contact) return 'E_ERKEN';
+    if (s.call > c.contact + 3) return 'E_GEC';
     return s.choice === c.team ? null : 'E_YON';
   }
 
+  function ballDone(s) { if (s.ci === 0) { s.step = 'result'; s.half = true; } else finishTask(s); }
   function aidNext(s) { return Object.keys(CARE).filter((a) => !s.aid.includes(a) && CARE[a].every((p) => s.aid.includes(p))); }
   const objectOf = (a) => Object.keys(OBJECTS).find((k) => OBJECTS[k].includes(a));
   const hintMax = (s) => {
@@ -113,8 +130,14 @@
       if (s.focus) out.push(...q.choices[s.focus].filter((c) => !s.did.includes(c)).map((c) => `opt-${c}`));
       return out;
     }
+    if (q.type === 'watch') return ['okstep', 'stopstep'];
+    if (q.type === 'dial') return [...q.keys.map((k) => `key-${k}`), ...(s.typed ? ['erase', 'call'] : [])];
+    if (q.type === 'sort') {
+      const free = q.sources.filter((i) => !s.placed[i] && i !== s.held);
+      return [...pick(free), ...(s.held ? pick(q.targets) : [])];
+    }
     if (q.type === 'order') return pick([...q.phases.flat(), ...Object.keys(q.bad)].filter((i) => !s.did.includes(i)));
-    if (q.type === 'mark') return [...pick(q.targets), 'done'];
+    if (q.type === 'mark') return [...pick(q.targets), ...(q.before ? ['before'] : []), 'done'];
     if (q.type === 'pair') {
       const free = q.sources.filter((i) => !(q.once && Object.values(s.placed).includes(i)) && i !== s.held);
       return [...pick(free), ...(s.held ? pick(q.targets.filter((i) => !s.placed[i])) : [])];
@@ -130,12 +153,38 @@
   function genStepDone(s) {
     s.focus = null; s.held = null;
     if (s.si + 1 >= s.sc.steps.length) { finishTask(s); return; }
-    s.si += 1; s.moment = 0; s.msg = { key: `${tid(s)}.step${s.si + 1}` };
+    s.si += 1; s.moment = 0; s.seen = []; s.marks = []; s.peek = false; s.picked = null; s.msg = { key: `${tid(s)}.step${s.si + 1}` };
   }
   // Yanlış: açıklanır, görev temiz sayılmaz; çocuk aynı adımda yeniden karar verir.
   function genWrong(s, code, response, key) { attempt(s, code, response); s.msg = { key, code }; s.bad = { id: response, n: (s.bad?.n || 0) + 1 }; }
   function genApply(s, id) {
     const q = stepOf(s), t = tid(s), x = id.startsWith('pick-') ? id.slice(5) : null;
+    if (q.type === 'watch') {
+      const item = q.items[s.wi], stop = id === 'stopstep';
+      if (stop !== item.ok) {
+        attempt(s, null, `${item.id}:${id}`);
+        s.msg = { key: stop ? `fixed.${item.id}` : `ok.${item.id}` };
+        s.did.push(item.id); s.wi += 1;
+        if (s.wi >= q.items.length) genStepDone(s);
+      } else genWrong(s, stop ? q.code : item.code, `${item.id}:${id}`, stop ? `stop.${item.id}` : `no.${item.id}`);
+      return;
+    }
+    if (q.type === 'dial') {
+      if (id.startsWith('key-')) { s.typed = (s.typed + id.slice(4)).slice(0, 4); s.msg = { key: 'dial.typed' }; return; }
+      if (id === 'erase') { s.typed = ''; s.msg = { key: `${t}.step${s.si + 1}` }; return; }
+      if (s.typed === q.number) { attempt(s, null, s.typed); genStepDone(s); } else { genWrong(s, q.code, s.typed, 'dial.wrong'); s.typed = ''; }
+      return;
+    }
+    if (q.type === 'sort') {
+      if (q.sources.includes(x)) { s.held = x; s.msg = { key: 'sort.held' }; return; }
+      const src = s.held;
+      if (q.accept[src]?.includes(x)) {
+        attempt(s, null, `${src}>${x}`); s.placed[src] = x; s.held = null; s.msg = { key: `ok.${src}` };
+        if (q.required.every((i) => s.placed[i])) genStepDone(s);
+      } else genWrong(s, q.codes?.[src] || q.code, `${src}>${x}`, q.accept[src] ? `${t}.wrong` : `no.${src}`);
+      return;
+    }
+    if (id === 'before') { s.peek = !s.peek; s.helped = s.helped || false; s.msg = { key: s.peek ? 'peek.on' : 'peek.off' }; return; }
     if (id === 'tick') { s.moment = Math.min(LAST, s.moment + 1); if (s.moment === LAST) s.msg = { key: 'clip.end' }; return; }
     if (id === 'rewind') { s.moment = 0; s.msg = { key: s.si ? `${t}.step${s.si + 1}` : `${t}.start` }; return; }
     if (q.type === 'menu') {
@@ -167,8 +216,9 @@
     if (q.type === 'mark') {
       if (x) {
         const i = s.marks.indexOf(x), th = s.sc.things.find((o) => o.id === x);
+        s.peek = false;
         // İlk dokunuş bakar (ne gördüğünü söyler), sonraki dokunuş işaretler ya da kaldırır.
-        if (!s.seen.includes(x)) { s.seen.push(x); s.msg = { key: th.probe }; return; }
+        if (!q.noLook && !s.seen.includes(x)) { s.seen.push(x); s.msg = { key: th.probe }; return; }
         if (i < 0) { s.marks.push(x); s.msg = { key: 'mark.on' }; } else { s.marks.splice(i, 1); s.msg = { key: 'mark.off' }; }
         return;
       }
@@ -188,7 +238,9 @@
       return;
     }
     if (q.type === 'pick') {
-      if (q.good.includes(x)) { attempt(s, null, x); s.picked = x; s.msg = { key: `${t}.picked` }; genStepDone(s); }
+      // Öncelik seçiminde ilk dokunuş bakar, ikinci dokunuş seçer.
+      if (q.look && !s.seen.includes(x)) { s.seen.push(x); s.msg = { key: s.sc.things.find((o) => o.id === x).probe }; return; }
+      if (q.good.includes(x)) { attempt(s, null, x); s.msg = { key: `${t}.picked` }; genStepDone(s); if (s.step === 'result') s.picked = x; }
       else genWrong(s, q.code[x], x, `no.${x}`);
       return;
     }
@@ -199,6 +251,11 @@
     }
     // clip: an yakalanır. Yanlış an ya da yanlış kişi açıklanır, klip başa döner.
     const fail = (code, key) => { genWrong(s, code, `an${s.moment}:${x || id}`, key); s.moment = 0; };
+    // Olaysız klip: doğru karar düdük çalmamaktır.
+    if (q.none) {
+      if (id === 'letgo') { attempt(s, null, 'oyun-surdu'); s.msg = { key: `${t}.quiet` }; genStepDone(s); } else fail('E_GEREKSIZ_DURDURMA', `${t}.nothing`);
+      return;
+    }
     if (id === 'letgo') { fail(q.miss, `${t}.miss`); return; }
     if (x && !q.good.includes(x)) { fail(q.wrong, `${t}.who`); return; }
     if (s.moment < q.from) { fail(q.early, `${t}.early`); return; }
@@ -211,6 +268,9 @@
       const n = needOpen(q, s).find((m) => met(m, s)), c = n.any[0], k = Object.keys(q.choices).find((key) => q.choices[key].includes(c));
       return [s.focus === k ? `opt-${c}` : `pick-${k}`];
     }
+    if (q.type === 'watch') return [q.items[s.wi].ok ? 'okstep' : 'stopstep'];
+    if (q.type === 'dial') return [q.number.startsWith(s.typed) ? (s.typed === q.number ? 'call' : `key-${q.number[s.typed.length]}`) : 'erase'];
+    if (q.type === 'sort') { const src = s.held && q.accept[s.held] ? s.held : q.required.find((i) => !s.placed[i]); return [s.held === src ? `pick-${q.accept[src][0]}` : `pick-${src}`]; }
     if (q.type === 'order') return q.phases.find((p) => p.some((i) => !s.did.includes(i))).filter((i) => !s.did.includes(i)).map((i) => `pick-${i}`);
     if (q.type === 'mark') { const miss = q.must.find((i) => !s.marks.includes(i)), extra = s.marks.find((i) => !q.must.includes(i) && !q.may.includes(i)); return [miss ? `pick-${miss}` : extra ? `pick-${extra}` : 'done']; }
     if (q.type === 'pair') {
@@ -219,6 +279,7 @@
       return [s.held === src ? `pick-${target}` : `pick-${src}`];
     }
     if (q.type === 'pick' || q.type === 'spot') return q.good.map((i) => `pick-${i}`);
+    if (q.none) return [s.moment < LAST ? 'tick' : 'letgo'];
     if (s.moment < q.from) return ['tick'];
     return [q.good.length ? `pick-${q.good[0]}` : 'whistle'];
   }
@@ -251,7 +312,7 @@
 
   function startTask(s) {
     s.sc = scenario(s.base, s.ti, s.round);
-    Object.assign(s, { si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, picked: null, bad: null, hint: 0, helped: false, tries: 0, dirty: false, sel: null, resolved: [], ci: 0, half: false, moment: 0, call: null, choice: null, view: null, aid: [], focus: null });
+    Object.assign(s, { wi: 0, typed: '', peek: false, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, picked: null, bad: null, hint: 0, helped: false, tries: 0, dirty: false, sel: null, resolved: [], ci: 0, half: false, moment: 0, call: null, choice: null, view: null, aid: [], focus: null });
     const t = tid(s);
     s.step = t === 'T1' ? 'walk' : t === 'T3' ? 'spot' : t === 'T4' ? 'care' : 'clip';
     if (DEF[t]) s.step = 'gen';
@@ -281,6 +342,7 @@
     if (id === 'start') { startLevel(s); startTask(s); return; }
     if (s.step === 'gen' && id !== 'next') { genApply(s, id); return; }
     if (id === 'next') {
+      if (s.half && tid(s) === 'T2') { s.half = false; s.ci = 1; s.step = 'clip'; s.call = null; s.moment = 0; s.msg = { key: 'T2.second' }; return; }
       if (s.half) { s.half = false; s.ci = 1; s.step = 'spot'; s.view = null; s.call = null; s.choice = null; s.moment = 0; s.msg = { key: 'T3.second' }; return; }
       advance(s); return;
     }
@@ -311,11 +373,14 @@
       if (t === 'T2') {
         const code = judgeBall(s, s.moment);
         if (code) { explain(s, code, `an${s.moment}`); return; }
-        attempt(s, null, `an${s.moment}`); s.call = s.moment; s.msg = { key: 'ok.T2' }; finishTask(s); return;
+        attempt(s, null, `an${s.moment}`); s.call = s.moment; s.msg = { key: 'ok.T2' }; ballDone(s); return;
       }
       s.call = s.moment; s.step = 'signal'; s.msg = { key: 'T3.signal' }; return;
     }
-    if (id === 'letgo') { explain(s, 'E_GORMEDI', 'duduk-yok'); return; }
+    if (id === 'letgo') {
+      if (s.sc.clips[s.ci].none) { attempt(s, null, 'oyun-surdu'); s.msg = { key: 'ok.T2.quiet' }; ballDone(s); return; }
+      explain(s, 'E_GORMEDI', 'duduk-yok'); return;
+    }
     if (id.startsWith('sig-')) {
       s.choice = id.slice(4);
       const code = judgeCall(s), c = s.sc.clips[s.ci], resp = `${s.view}:${s.call === null ? '-' : s.call}:${s.choice}`;
@@ -352,10 +417,10 @@
     if (s.step === 'kickoff') return ['whistle'];
     if (s.step === 'spot') { const c = s.sc.clips[s.ci]; return VIEWS.filter((v) => c.views[v] === 'near').map((v) => `view-${v}`); }
     if (s.step === 'clip') {
-      if (t === 'T2') return s.moment < s.sc.enter ? ['tick'] : ['whistle'];
+      if (t === 'T2') { const k = s.sc.clips[s.ci]; if (k.none) return [s.moment < LAST ? 'tick' : 'letgo']; return s.moment < k.enter ? ['tick'] : ['whistle']; }
       const c = s.sc.clips[s.ci];
       if (c.views[s.view] !== 'near') return ['move'];
-      if (c.foul) return s.moment < 7 ? ['tick'] : ['whistle'];
+      if (c.foul) return s.moment < c.contact + 1 ? ['tick'] : ['whistle'];
       return s.moment < LAST ? ['tick'] : ['sig-devam'];
     }
     if (s.step === 'signal') { const c = s.sc.clips[s.ci]; return [`sig-${c.foul ? c.team : 'devam'}`]; }
@@ -384,7 +449,7 @@
     init, actions, apply, goodActions, solve, tags, aidNext, scenario,
     task: (s) => TASKS[s.ti],
     status: (s) => (s.done ? 'won' : 'playing'),
-    progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' && !s.half ? 0.9 : s.ti === 2 ? s.ci * 0.45 : s.sc.steps ? (s.si + (s.did.length + Object.keys(s.placed).length) / 12) / 3 : 0)) / TASKS.length),
+    progress: (s) => (s.done ? 1 : (s.ti + (s.step === 'result' && !s.half ? 0.9 : s.ti === 1 || s.ti === 2 ? s.ci * 0.45 : s.sc.steps ? (s.si + (s.did.length + Object.keys(s.placed).length) / 12) / 3 : 0)) / TASKS.length),
     phase: (s) => (s ? lid(s) : LIDS[0]),
   };
 })();

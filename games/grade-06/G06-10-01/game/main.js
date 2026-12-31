@@ -39,6 +39,8 @@ const vars = (S) => {
   return { ...who(S), ...(v.name ? { name: t(`kid.${v.name}`) } : {}), ...(v.other ? { other: t(`kid.${v.other}`) } : {}) };
 };
 const fb = (S) => t((S.msg || { key: 'intro.ready' }).key, vars(S));
+// Denetleme adımında arkadaşın şu an yaptığı iş yazıyla da söylenir.
+const watching = (S) => { const q = stepOf(S); return q?.type === 'watch' ? ` ${t(`watch.${q.items[S.wi].id}`, vars(S))}` : q?.type === 'dial' && S.typed ? ` ${S.typed}` : ''; };
 const stepOf = (S) => (S.step === 'gen' ? S.sc.steps[S.si] : null);
 const clipOn = (S) => S.step === 'clip' || stepOf(S)?.type === 'clip';
 function tone(S) {
@@ -95,7 +97,7 @@ function render() {
   $('progress').replaceChildren(...R.TASKS.map((k, i) => h('li', { class: S.records.some((r) => r.id === k) ? 'done' : i === S.ti ? 'now' : '' }, S.records.some((r) => r.id === k) ? '✓' : '')));
   const feed = $('feedback'), quiet = S.step === 'intro' || S.done;
   feed.hidden = quiet;
-  feed.textContent = quiet ? '' : S.step === 'result' && !S.ok && !S.half ? `${fb(S)} ${t('result.again')}` : fb(S);
+  feed.textContent = quiet ? '' : S.step === 'result' && !S.ok && !S.half ? `${fb(S)} ${t('result.again')}` : `${fb(S)}${watching(S)}`;
   feed.className = tone(S);
   if (lastAction) feed.setAttribute('data-ga-confirmed', lastAction);
   renderCard(S);
@@ -115,7 +117,7 @@ function render() {
   if (menuIds.includes('whistle') && !world.anchor('menu') && !world.anchor('whistle')) menuIds = menuIds.filter((id) => id !== 'whistle');
   for (const id of ids) {
     if (id === 'start' || spotIds.includes(id) || menuIds.includes(id)) continue;
-    const extra = id === 'whistle' ? 'whistle' : id === 'next' || id === 'retry' || id === 'done' ? 'main' : 'quiet';
+    const extra = id === 'whistle' ? 'whistle' : ['next', 'retry', 'done', 'call', 'okstep', 'stopstep'].includes(id) ? 'main' : id.startsWith('key-') ? 'quiet key' : 'quiet';
     ctrl.append(button(id, extra));
   }
   const menu = $('menu'); menu.replaceChildren(...menuIds.map((id) => {
@@ -166,7 +168,10 @@ function settle(box, placed, W, H) {
 }
 function placeLabels() {
   const stage = $('stage'), W = stage.clientWidth, H = stage.clientHeight, names = new Set();
+  // Altyazının yeri sahnenin üst ortasında hep boş tutulur; hiçbir düğme altında kalmaz.
+  $('caption').style.top = `${Math.round(stage.getBoundingClientRect().top) + 6}px`;
   const placed = ['feedback', 'ctrl', 'turn', 'moment'].map(boxOf).filter(Boolean);
+  placed.push({ x: W / 2 - 150, y: 0, w: 300, h: 40 });
   const set = (node, b) => { node.style.transform = `translate(${Math.round(b.x)}px, ${Math.round(b.y)}px)`; };
   const menu = $('menu'), anchor = world.anchor('menu') || world.anchor('whistle');
   if (!menu.hidden && anchor) {
@@ -190,7 +195,7 @@ function placeLabels() {
     const p = world.project(l.at);
     names.add(l.name);
     let node = tagNodes.get(l.name);
-    if (!node) { node = h('span', { class: 'tag' }, l.name === 'ref' ? t('ui.referee') : l.name); tagNodes.set(l.name, node); $('spots').append(node); }
+    if (!node) { node = h('span', { class: 'tag' }, l.name === 'ref' ? t('ui.referee') : t(l.name)); tagNodes.set(l.name, node); $('spots').append(node); }
     node.style.transform = `translate(${Math.round(p.x - node.offsetWidth / 2)}px, ${Math.round(Math.max(4, p.y - node.offsetHeight))}px)`;
   }
   for (const [n, node] of tagNodes) node.hidden = !names.has(n);

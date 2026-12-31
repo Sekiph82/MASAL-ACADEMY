@@ -98,6 +98,8 @@ const POSES = {
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
   wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
   wheel: (t) => ({ hipY: 0.56, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.85, eR: -0.85, headY: Math.sin(t * 0.7) * 0.2 }),
+  // Hentbolda top elde taşınır: sağ el topu önde tutar, bacaklar koşar.
+  carry: (t) => { const s = Math.sin(t * 9); return { torso: 0.14, tL: [s * 0.6 - 0.1, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 9)) * 0.8, tR: [-s * 0.6 - 0.1, 0], kR: 0.3 + Math.max(0, Math.cos(t * 9)) * 0.8, aR: [-1.0, -0.3], eR: -0.9, aL: [-s * 0.6, 0.3], eL: -0.9 }; },
   hug: () => ({ torso: 0.2, aL: [-1.2, -0.1], aR: [-1.2, 0.1], eL: -0.7, eR: -0.7 }),
 };
 
@@ -150,6 +152,8 @@ export function makeKid(o) {
   return {
     root,
     play(n) { if (POSES[n]) name = n; },
+    // Sağ elin dünyadaki yeri (top elde durur).
+    hand(v) { eR.updateWorldMatrix(true, false); return eR.localToWorld(v.set(0.02, -0.28, 0.06)); },
     anim: () => name,
     update(dt, snap = false) {
       clock += dt;

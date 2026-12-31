@@ -29,7 +29,7 @@
       "id": "K3",
       "kind": "skill",
       "statement": "Karar net görülen yerden verilir; çelme ihlaldir, yalnız topa müdahale değildir.",
-      "source": "IFAB 2026/27 Kural 12 (zenginleştirme)",
+      "source": "IFAB Kural 12 (zenginleştirme); hentbol: IHF Kural 8 (2025)",
       "boundary": "school-level",
       "misconception": "Biri düştüyse mutlaka fauldür.",
       "misconceptionSource": "Yapımcı varsayımı.",
@@ -39,7 +39,7 @@
     {
       "id": "K4",
       "kind": "procedure",
-      "statement": "Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir; havluya sarılı soğuk uygulanır, sıkmayan bandajla sarılır, yüksekte tutulur. Kesikte temizle-baskı-bandaj; baş yaralanmasında bilinç kontrolü ve 112, gerekmedikçe hareket ettirmeme; kırık şüphesinde hareketsiz tutma ve tıbbi yardım.",
+      "statement": "Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir; sonra sırayla havluya sarılı soğuk uygulanır, sıkmayan bandajla sarılır, kalp hizasında yukarıda tutulur. Kesikte temizle-baskı-bandaj; baş yaralanmasında bilinç kontrolü ve 112, gerekmedikçe hareket ettirmeme; kırık şüphesinde hareketsiz tutma ve tıbbi yardım.",
       "source": "TYMM BES 2025 s.38; Sağlık Bakanlığı, Göynük Şehit Ziya Sarpkaya İlçe Devlet Hastanesi 'Kırık, Çıkık ve Burkulmalarda İlk Yardım' (31.03.2022) goynukdh.saglik.gov.tr/TR-740964; MEB ilk yardım sunusu (2025) s.18; MEB ilk yardım \"Yaralanmalarda İlk Yardım\" sunusu ilkyardim.meb.gov.tr/media/eawl0htf/10-yaralanmalarda-ilk-yardim.pdf (baş yaralanması, 112)",
       "boundary": "school-level",
       "misconception": "Ovalamak, sıcak koymak ya da yürütmek iyi gelir.",
@@ -72,8 +72,8 @@
     {
       "id": "K7",
       "kind": "skill",
-      "statement": "Sıcakta zorlanan oyuncu gölgede dinlenir ve su içer.",
-      "source": "TYMM BES 2025 s.38 (dinlenme önleyici tedbirdir)",
+      "statement": "Sıcakta zorlanan serin yere alınır; uykuya meyil ya da bilinç bozukluğunda 112 aranır; bilinci açık ve bulantısı yoksa maden suyu ya da tuzlu su verilir.",
+      "source": "MEB sıcak çarpmasında ilk yardım sunusu; MEB genel ilk yardım bilgileri (112 koşulları)",
       "boundary": "school-level",
       "misconception": "Dayanmak gerekir.",
       "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",

@@ -253,7 +253,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       const p = v.clone().project(camera), w = canvas.clientWidth, h = canvas.clientHeight;
       return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h, visible: p.z < 1 };
     },
-    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, profile: gfx.name, moment: shown }),
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, profile: gfx.name, moment: shown }),
     resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h);
@@ -319,12 +319,12 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         }
         if (S.step === 'kickoff') anchors.menu = V(ref.pos.x, 1, ref.pos.z);
       } else if (task === 'T2') {
-        const e = sc.enter, sd = sc.side, hit = e + 4, run = people[sc.runner];
-        const stopped = S.step === 'result';
-        const mm = stopped ? S.call : m;
+        const clip = sc.clips[S.ci], e = clip.enter, sd = sc.side, hit = Math.min(e + 3, 10), run = people[sc.runner];
+        const stopped = S.step === 'result', quiet = clip.none;
+        const mm = stopped ? S.call ?? 11 : m;
         // Topu süren yan çizgiye doğru koşar; savunan önünü kapatır.
         const k = ramp(mm, 0, hit), mx = lerp(-6, -0.6, k), mz = lerp(-sd * 1.2, sd * 1.2, k);
-        const fell = mm > hit;
+        const fell = !quiet && mm > hit;
         actor(run, mx, mz, fell ? 'trip' : moving ? 'run' : 'dribble', mx + 3, mz + sd);
         balls.play.visible = true; balls.play.position.set(mx + 0.6, 0.22 + Math.abs(Math.sin(mm * 4)) * 0.05, mz + sd * 0.15);
         const others = ['ece', 'can', 'deniz', 'ali', 'mert'].filter((k2) => k2 !== sc.runner);
@@ -336,11 +336,11 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         const fr = sc.object === 'frizbi', extra = fr ? disc : balls.extra, y = fr ? 0.3 : 0.22;
         // Birinci yabancı cisim kalenin arkasından, sahanın dışından geçer.
         const behind = fr ? disc : balls.behind;
-        if (mm >= 0.5 && mm < Math.min(6, e - 1)) { behind.visible = true; behind.position.set(10.6, y, lerp(-5.5, 5.5, ramp(mm, 0.5, 5.5))); }
+        if (mm >= 0.5 && mm < (quiet ? 6 : Math.min(6, e - 1))) { behind.visible = true; behind.position.set(10.6, y, lerp(-5.5, 5.5, ramp(mm, 0.5, 5.5))); }
         const ez = sd * (6 + (e - mm) * 1.2);
-        if (mm >= e - 1.5) { extra.visible = true; extra.position.set(mx + 0.9 + (mm < hit ? (hit - mm) * 0.12 : 0.1), y, mm < hit ? ez : sd * 1.25); extra.rotation.y = mm * 3; }
+        if (!quiet && mm >= e - 1.5) { extra.visible = true; extra.position.set(mx + 0.9 + (mm < hit ? (hit - mm) * 0.12 : 0.1), y, mm < hit ? ez : sd * 1.25); extra.rotation.y = mm * 3; }
         move(ada, 6.9, -7.1, 0, 1, 'wheel', V(0, 0, 0));
-        ref.at(1.6, -sd * 2.2); ref.face(mx, mz); ref.play(stopped ? 'whistle' : 'ready');
+        ref.at(1.6, -sd * 2.2); ref.face(mx, mz); ref.play(stopped && !quiet ? 'whistle' : 'ready');
         cam.wantLook.set(0.6, 0.2, sd * 0.6); cam.wantPos.set(2.8, 6.4, -sd * 10.5);
         if (!stopped && S.step === 'clip') anchors.whistle = V(ref.pos.x, 0.9, ref.pos.z);
       } else if (task === 'T3') {
@@ -353,20 +353,27 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         // Pozisyon, yakın noktadan tam yandan görünecek biçimde kurulur: u koşu yönü, fwd derinlik.
         const u = V(fwd.z, 0, -fwd.x).multiplyScalar(c.side);
         const at = (along, depth) => V(P.x, 0, P.z).addScaledVector(u, along).addScaledVector(fwd, depth);
-        const contact = 6;
-        const aa = lerp(-4.4, -0.45, ramp(m, 0, contact)) + (c.foul ? ramp(m, contact, 7) * 0.2 : ramp(m, contact, 11) * 2.6);
-        const ap = at(aa, c.foul ? 0 : ramp(m, contact, 9) * 0.5);
-        const da = lerp(3.4, c.foul ? 0.3 : 0.92, ramp(m, 2, contact)), dp = at(da, lerp(0.9, 0.04, ramp(m, 2, contact)));
-        actor(a, ap.x, ap.z, c.foul && m > contact + 0.2 ? 'trip' : m >= contact - 0.3 && m < contact + 0.6 ? 'dribble' : moving ? 'run' : 'dribble', ap.x + u.x, ap.z + u.z);
-        actor(d, dp.x, dp.z, m >= contact - 0.5 ? 'tackle' : moving ? 'run' : 'ready', dp.x - u.x, dp.z - u.z);
-        // Faulde ayak ayağa değer, top geride kalır. Temizde ayak yalnız topa değer, top uzaklaşır.
+        // Karar verildikten sonra ayaklar yakından, yavaşça yeniden oynatılır.
+        const contact = c.contact, replay = (S.step === 'result' || S.step === 'explain') && S.msg?.code !== 'E_GORUS';
+        const cm = !replay ? m : reducedMotion ? contact + 0.4 : contact - 2 + ((stageT * 0.9) % 4);
+        // Faulde savunmacının ayağı koşanın ayağına takılır; temizde yalnız topa değer ve arada boşluk kalır.
+        const stopAt = c.foul ? -0.2 : -0.95;
+        const aa = cm <= contact ? lerp(-4.4, stopAt, ramp(cm, 0, contact)) : lerp(stopAt, c.foul ? 0.6 : -1.15, ramp(cm, contact, contact + 1.4));
+        // Düşen oyuncu savunmacıdan öteye, izleyene doğru devrilir: gövdeler birbirine girmez, yalnız ayaklar değer.
+        const fall = c.foul ? ramp(cm, contact, contact + 1.4) : 0;
+        const ap = at(aa - fall * 0.55, -fall * 0.8);
+        const dp = at(lerp(3.4, c.foul ? 0.68 : 0.55, ramp(cm, 1, contact)), lerp(1.4, c.foul ? 0.34 : 0.06, ramp(cm, 1, contact)));
+        const running = replay || moving;
+        actor(a, ap.x, ap.z, c.foul && cm > contact + 0.2 ? 'trip' : !c.foul && cm > contact + 0.4 ? 'ready' : running && cm < contact - 0.6 ? 'run' : 'dribble', ap.x + u.x - fwd.x * fall * 1.3, ap.z + u.z - fwd.z * fall * 1.3);
+        const aim = at(stopAt, 0);
+        actor(d, dp.x, dp.z, cm >= contact - 0.5 ? 'tackle' : running ? 'run' : 'ready', c.foul ? aim.x : dp.x - u.x, c.foul ? aim.z : dp.z - u.z);
         balls.play.visible = true;
-        // Faulde top koşanın gerisinde kalır; ayakların önü açık durur.
-        const bp = c.foul && m > contact - 1.5 ? at(-1.3, lerp(0, 0.8, ramp(m, contact - 1.5, contact)))
-          : m <= contact ? at(lerp(-3.8, c.foul ? -1.3 : 0.2, ramp(m, 0, contact)), 0)
-          : c.foul ? at(-1.3, 0.8)
-            : at(lerp(0.2, -0.6, ramp(m, contact, 9)), lerp(0, 3.2, ramp(m, contact, 10)));
-        balls.play.position.set(bp.x, 0.22, bp.z); balls.play.rotation.z = -m * 2.4;
+        const bp = cm <= contact - 1 ? at(aa + 0.55, 0)
+          : cm <= contact ? at(lerp(aa + 0.55, c.foul ? 0.35 : -0.05, ramp(cm, contact - 1, contact)), 0)
+          : c.foul ? at(0.35, -ramp(cm, contact, contact + 2) * 0.9)
+            : at(lerp(-0.05, -0.5, ramp(cm, contact, contact + 3)), lerp(0, 3.2, ramp(cm, contact, contact + 3)));
+        balls.play.position.set(bp.x, 0.22, bp.z); balls.play.rotation.z = -cm * 2.4;
+        const touch = at(c.foul ? 0.05 : -0.05, c.foul ? 0.08 : 0);
         move(ada, 6.9, -7.1, 0, 1, 'wheel', V(0, 0, 0));
         const choosing = S.step === 'spot';
         const where = S.view ? viewPos(c, S.view) : V(-2, 0, 8.4);
@@ -388,11 +395,17 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
           const there = move(ref, where.x, where.z, dt, 9, 'ready', P);
           if (there) { ref.face(P.x, P.z); if (S.step === 'signal') ref.play('whistle'); }
           if (S.step === 'result') {
-            if (S.choice === 'devam') ref.play('advantage');
+            if (S.choice === 'devam') ref.play('ready');
             else { ref.face(S.choice === 'kirmizi' ? 9 : -9, ref.pos.z); ref.play('point'); }
           }
           // İzlerken hakemin gözündeyiz (kendi gövdesi görünmez); işaret verirken geriden bakarız.
-          if (S.step === 'clip') { ref.root.visible = false; cam.wantLook.set(P.x, 0.4, P.z); cam.wantPos.copy(camFor(where)); }
+          if (replay) {
+            ref.root.visible = false;
+            ['can', 'sude', 'ali', 'deniz'].filter((k) => k !== attName && k !== defName).forEach((k) => { people[k].root.visible = false; });
+            rings[0].visible = true; rings[0].position.set(touch.x, 0.02, touch.z); rings[0].scale.setScalar(0.6);
+            cam.wantLook.set(touch.x, 0.55, touch.z); cam.wantPos.set(touch.x, 1.7, touch.z).addScaledVector(fwd, -3.7);
+            labels.push({ name: 'ui.replay', at: V(touch.x, -0.1, touch.z).addScaledVector(fwd, -1.1) });
+          } else if (S.step === 'clip') { ref.root.visible = false; cam.wantLook.set(P.x, 0.4, P.z); cam.wantPos.copy(camFor(where)); }
           else {
             const d2 = toP(where), side = V(-d2.z, 0, d2.x);
             cam.wantLook.set(where.x + d2.x * 1.3, 0.8, where.z + d2.z * 1.3);
@@ -405,7 +418,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         const hurt = people[sc.hurt], turn = 0.45;
         const fallK = Math.min(1, stageT / 1);
         if (fallK < 1 && !S.aid.length) { hurt.at(lerp(D.x - 2.4, D.x, fallK), D.z, Math.PI / 2); hurt.play(fallK > 0.55 ? 'trip' : 'run'); }
-        else { hurt.at(D.x, D.z, turn); hurt.play(wrongT > 0 && ['press', 'rub', 'pull', 'lift', 'stand', 'walk'].includes(wrongKind) ? 'rest' : has('raise') ? 'rest' : 'sit'); }
+        else { hurt.at(D.x, D.z, turn); hurt.play(wrongT > 0 && ['press', 'rub', 'pull', 'lift', 'stand', 'walk', 'bend', 'hop', 'drag', 'jump', 'turnfoot'].includes(wrongKind) ? 'rest' : has('raise') ? 'rest' : 'sit'); }
         sitting(hurt);
         // Yanlış uygulamada Deniz sarsılır: sonuç görünür.
         if (wrongT > 0.9) hurt.root.position.x += Math.sin(wrongT * 40) * 0.04;
@@ -457,7 +470,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       Object.values(people).forEach((p) => { if (p.root.visible) p.update(dt, first || reducedMotion); });
       first = false;
       // Ad etiketleri
-      if (ref.root.visible && S.step !== 'intro' && task !== 'T4' && !window.GAME_RULES.DEF[task] && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
+      if (ref.root.visible && S.step !== 'intro' && S.step !== 'result' && task !== 'T4' && !window.GAME_RULES.DEF[task] && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
       renderer.render(scene, camera);
     },
     wrong(kind) { wrongKind = kind; wrongT = 1.6; },
