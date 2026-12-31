@@ -17,6 +17,7 @@ import { installTabletControls } from './tablet.js';
 import { installLearning } from './learning.js';
 import './ga-kernel.js';
 import { installAcademy } from './academy.js';
+import { installLostProperty } from './slice/lost-property.js';
 
 window.__ERRORS__ = [];
 window.addEventListener('error', (e) => window.__ERRORS__.push(String(e.message || e.error)));
@@ -129,6 +130,7 @@ const academy = installAcademy({
   onResume: () => ctx.game.resume(),
 });
 if (installLearning(ctx, academy)) renderLearning = academy.renderLearning;
+installLostProperty(ctx, academy);
 academy.announceReady();
 
 // Keep the Game-Anything idle action faithful to its declared time input: it
@@ -196,7 +198,7 @@ function tick(now) {
   }
   game.update?.(dt, ctx.time);
   for (let i = 0; i < ctx.updatables.length; i++) ctx.updatables[i](dt, ctx.time);
-  pipeline.render();
+  if (!ctx.sliceActive) pipeline.render();
   frameCount++;
   if (frameCount === 3) {
     window.__APP_READY__ = true;

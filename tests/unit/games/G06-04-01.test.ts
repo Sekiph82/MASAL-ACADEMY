@@ -317,3 +317,26 @@ describe('My Daily Adventure path', () => {
     expect(listening.filter((stage) => !Object.keys(SPOKEN).some((prefix) => stage.startsWith(prefix)))).toEqual([]);
   }, 120000);
 });
+
+describe('My Daily Adventure lunch hall (L159)', () => {
+  it('sends only actions the kernel accepts, so old saves keep opening', async () => {
+    const source = readFileSync(join(srcDir, 'slice', 'lost-property.js'), 'utf8');
+    const lines = source.split('\n').filter((line) => /^ {2}'school-ownership-[a-z-]+': \{/.test(line));
+    expect(lines).toHaveLength(11);
+    const { api } = await start();
+    const template = api.snapshot();
+    const bad: string[] = [];
+    for (const line of lines) {
+      const [, stage] = /'(school-ownership-[a-z-]+)'/.exec(line)!;
+      const actions = [...line.matchAll(/'((?:alt:)?(?:inspect|pick|deliver|match|start)-[a-z-]+|alt:[a-z-]+)'/g)].map((m) => m[1]);
+      if (!actions.length) bad.push(stage);
+      for (const action of actions) {
+        if (!api.restore({ ...template, stage, turn: 100000 })) { bad.push(stage); continue; }
+        const mistakes = api.state().mistakes;
+        api.step(action);
+        if (api.state().stage === stage && api.state().mistakes === mistakes) bad.push(`${stage} ${action}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});
