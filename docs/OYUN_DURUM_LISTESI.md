@@ -7,10 +7,10 @@
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
 | 🟢 Oynanıyor, geliştiriliyor | 22 |
-| 🟠 Yapılıyor | 3 |
+| 🟠 Yapılıyor | 4 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 50 |
-| ⚪ Başlanmadı | 62 |
+| ⚪ Başlanmadı | 61 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -93,7 +93,7 @@
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
 | Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | İlk bölümün görünüşü kabul edildi (4 farklı görev, 5 tekrar); 20 farklı göreve ilerliyor. Cut the Rope’tan yalnız kural fikri alındı. |
-| Baş Editör | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Baş Editör | Yazım kuralları, metin düzenleme | 🟠 Yapılıyor | 31 Aralık’ta başladı; tasarımı ve ilk bölümü yapılıyor. Kaynak: Block Ninja (BSD-3). |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Stüdyosu | Yaratıcı hikâye oluşturma ve anlatma | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde tıkanan bölümler ve açılmayan kayıtlar düzeldi; ilk 20 bölüm yaşayan bir okul olarak yeniden kuruluyor. |
+| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde sabahın 5 bölümü hazır; günün kalan 15 bölümü yapılıyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -163,7 +163,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [Bilgisayar Toplama](https://era-academy.eraacademy.workers.dev/games/G06-07-01/game/) | Yenilikçi bilişim cihazları ve teknolojileri | 🟢 Oynanıyor, geliştiriliyor | 30 Aralık'ta ilk kez yayınlandı. 9 farklı görev, 10 tekrar; MEB yok. Son inceleme 76/100. |
+| [Bilgisayar Toplama](https://era-academy.eraacademy.workers.dev/games/G06-07-01/game/) | Yenilikçi bilişim cihazları ve teknolojileri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta yenilendi: 4 bölüm, inceleyen ajan 20 farklı görev saydı, 76/100. MEB sorusu yok. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında; sıradaki oyuna geçildi. |
 | Sistem Ustası | Geleceğin bilişim teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Dijital Arşiv | Tablolama, veri düzenleme ve analiz | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ağ Mühendisi | İnternet, ileri arama ve iletişim teknolojileri | 💡 Fikri seçildi | Örnek oyun seçildi: Cable Maze. Tasarımı ve yapımı başlamadı. |
@@ -206,8 +206,8 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 20 bölüm oynanıyor. İlk inceleme 56/100; ilk yardım kaynakları ve kurallar düzeltildi, yeniden incelemede. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Hatalar düzeldi, 11. bölüm gerçek salonda oynanıyor; öbür bölümler aynı salona taşınıyor. |
+| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟠 Yapılıyor | 20 bölüm oynanıyor. İkinci inceleme 73/100; ilk yardımdaki iki eksik düzeltiliyor. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 11 bölümün hepsi aynı salonda oynanıyor; 12–20. bölümler yapılıyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
