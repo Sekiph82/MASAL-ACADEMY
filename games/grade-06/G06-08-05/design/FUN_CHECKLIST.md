@@ -3,7 +3,7 @@
 |---|---|
 | İlk 60 sn oynanabilir mi? | Evet: tek dokunuşla lamba yanar, hemen sürüklenir. |
 | 30 sn'de anlamlı karar? | Evet: hangi yöne, ne kadar; ışıklara göre. |
-| Doğru eylemin tatmin edici sonucu? | Gölge oturur, boyanır, akor çalar, nesne masaya iner. |
+| Doğru eylemin tatmin edici sonucu? | Gölge oturur, gölgenin kendisi renklenip kıpırdar, akor çalar, resim galeriye asılır. |
 | Yanlış merak uyandırıyor mu? | Gölge "neredeyse bir şey" görünür; ceza yok. |
 | Tekrarda yeni durum? | Yeni nesne, yeni başlangıç açısı. |
 | Çocukça mı? | Hayır: karanlık atölye, pirinç, ay ışığı. |

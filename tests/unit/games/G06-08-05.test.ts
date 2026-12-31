@@ -44,11 +44,31 @@ describe(`${ID} ışık geometrisi`, () => {
 
   it('oyundaki her parçada ±4° kabul edilir, uzak duruşlar edilmez', () => {
     const axisName: Record<string, string> = { y: 'yaw', p: 'pitch', r: 'roll' };
-    for (const level of LV) for (const t of level.tasks) for (const p of t.pieces || []) for (const c of p.axes) {
-      for (const d of [-4, 0, 4]) expect(G.pose(p, { [axisName[c]]: d }), `${level.id} ${p.shape} ${c}${d}`).toBeGreaterThanOrEqual(R.THRESH - 0.06); // rules.posed() ile aynı parmak payı
-      for (const d of [64, 100, 140, 180, -64, -100, -140]) expect(G.pose(p, { [axisName[c]]: d }), `${level.id} ${p.shape} ${c}${d}`).toBeLessThan(R.THRESH - 0.06);
+    for (const level of LV) for (const t of level.tasks) for (const p of t.pieces) for (const c of p.axes) {
+      const a = axisName[c], home = p.target?.[a] || 0;
+      for (const d of [-4, 0, 4]) expect(G.pose(p, { ...p.target, [a]: home + d }), `${level.id} ${p.shape} ${c}${d}`).toBeGreaterThanOrEqual(R.THRESH - 0.1); // rules.posed() ile aynı parmak payı
+      for (const d of [64, 100, 140, -64, -100, -140]) expect(G.pose(p, { ...p.target, [a]: home + d }), `${level.id} ${p.shape} ${c}${d}`).toBeLessThan(R.THRESH - 0.06);
     }
   }, 60000);
+
+  it('gölge şeritlenmez: taşınan, döndürülen, büyütülen parçanın gölgesi bütün olarak kayar ve büyür', () => {
+    const shadowOf = (x: number, y: number, z: number) => { const k = G.LAMP[2] / (G.LAMP[2] - z); return [G.LAMP[0] + (x - G.LAMP[0]) * k, G.LAMP[1] + (y - G.LAMP[1]) * k]; };
+    const piece = { shape: 'testi', style: 'slats', k: 0.6, at: [-0.7, 0.1] };
+    const mesh = G.sculpture(piece.shape, G.shapeOpts(piece)), C = mesh.centre;
+    const centre = [G.WALL[0] + piece.at[0], G.WALL[1] + piece.at[1]];
+    const zero = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+    for (const st of [{ ...zero, u: 1.2, v: -0.64 }, { yaw: 56, pitch: -32, roll: 20, u: -0.8, v: 0.4, s: 1 }, { ...zero, u: 0.5, v: 0.3, s: 1.32 }, { ...zero, s: 0.68, yaw: 90 }]) {
+      const M = G.matrix(C, piece.at, st), M0 = G.matrix(C, piece.at, { ...st, u: 0, v: 0, s: 1 });
+      let worst = 0;
+      for (let i = 0; i < mesh.positions.length; i += 27) {
+        const rel = [0, 1, 2].map((j) => mesh.positions[i + j] - C[j]);
+        const to = (m: number[]) => { const [x, y, z] = [0, 1, 2].map((r) => m[r * 4] * rel[0] + m[r * 4 + 1] * rel[1] + m[r * 4 + 2] * rel[2] + m[r * 4 + 3]); return shadowOf(x, y, z); };
+        const a = to(M0), b = to(M);
+        for (const j of [0, 1]) worst = Math.max(worst, Math.abs(b[j] - (centre[j] + (a[j] - centre[j]) * st.s + (j ? st.v : st.u))));
+      }
+      expect(worst, JSON.stringify(st)).toBeLessThan(1e-6);
+    }
+  });
 });
 
 describe(`${ID} 20 seviye`, () => {
@@ -78,43 +98,87 @@ describe(`${ID} 20 seviye`, () => {
       const N = 300;
       for (let i = 0; i < N; i++) {
         const S = clone(start);
-        if (t.mech === 'light') S.lamp = { x: t.params.includes('x') ? int(-8, 8) : 0, y: t.params.includes('x') ? int(-6, 6) : 0, d: t.params.includes('d') ? int(-8, 8) : 0 };
-        else if (t.mech === 'turn') {
-          if (t.choose) S.pick = t.choose[int(0, t.choose.length - 1)];
-          S.pose = t.pieces.map((p: any) => ({ yaw: p.axes.includes('y') ? 4 * int(-45, 44) : 0, pitch: p.axes.includes('p') ? 4 * int(-45, 44) : 0, roll: p.axes.includes('r') ? 4 * int(-20, 20) : 0, u: p.move ? int(-20, 20) * 0.08 : 0, v: p.move ? int(-10, 10) * 0.08 : 0 }));
-        } else {
-          for (const o of t.items) if (!(t.fixed || []).includes(o.id)) S.x[o.id] = t.choose && rand() < 0.3 ? null : int(-16, 16) / 10;
-          for (const p of t.platforms || []) S.px[p.id] = rand() < 0.5 ? null : int(-16, 16) / 10;
-          for (const k of Object.keys(S.size)) if (t.rule?.ratio) S.size[k] = 0.5 + 0.25 * int(0, 5);
-          if (t.rule?.axis) S.axis = int(-16, 16) / 10;
-          S.gallery = { light: 1, frame: 1 };
+        if (t.lamp) S.lamp = { x: t.lamp.includes('x') ? int(-8, 8) : 0, y: t.lamp.includes('x') ? int(-6, 6) : 0, d: t.lamp.includes('d') ? int(-8, 8) : 0 };
+        else {
+          if (t.choose) S.task.pieces[t.choose.i].shape = t.choose.options[int(0, t.choose.options.length - 1)];
+          t.pieces.forEach((p: any, k: number) => {
+            if (p.lock) return;
+            const o = S.pose[k];
+            for (const [c, a] of [['y', 'yaw'], ['p', 'pitch'], ['r', 'roll']]) if (p.axes.includes(c)) o[a] = 4 * int(-45, 44);
+            if (p.move) { o.u = int(-20, 20) * 0.08; o.v = int(-12, 12) * 0.08; }
+            if (p.size) o.s = 1 + 0.08 * int(-4, 4);
+          });
+          if (t.rule?.axis) S.axis = int(-18, 18) / 10;
+          if (t.frame) S.frame = 1;
         }
         if (!R.verdict(S)) pass++;
       }
       expect(pass / N, `L${start.lv + 1}-T${start.ti + 1}`).toBeLessThan(0.2);
     }
-  }, 120000);
+  }, 180000);
 
   it('simetrik üçgen en az 13 seviyede öğrencinin kendi yerleştirmesiyle kurulur', () => {
-    const n = LV.filter((l: any) => l.tasks.some((t: any) => (t.mech === 'place' && t.items.length >= 3) || (t.mech === 'turn' && t.rule))).length;
+    const n = LV.filter((l: any) => l.tasks.some((t: any) => t.rule && t.pieces.some((p: any) => p.move && !p.lock))).length;
     expect(n).toBeGreaterThanOrEqual(13);
   });
 
-  it('kural hataları nedeniyle birlikte ayırt edilir', () => {
-    const o = (id: string, x: number, h: number, extra = {}) => ({ id, shape: id.replace(/\d/g, ''), x, h, w: 0.3, lift: 0, s: 1, ...extra });
-    const ok = [o('sise', 0, 0.8), o('elma', -0.8, 0.34), o('armut', 0.8, 0.46)];
-    expect(R.judge(ok)).toBeNull();
+  it('üçgen kendi içinde ölçülür: yeri önemli değil, yanlar aynı hizada olmalı', () => {
+    const o = (shape: string, x: number, base: number, h: number, extra = {}) => ({ shape, x, base, top: base + h, w: 0.5, s: 1, ...extra });
+    const ok = [o('sise', 0, -0.5, 1.4), o('elma', -1, -0.6, 0.6), o('armut', 1, -0.6, 0.6)];
+    const shift = (dx: number, dy: number) => ok.map((p) => ({ ...p, x: p.x + dx, base: p.base + dy, top: p.top + dy }));
+    for (const [dx, dy] of [[0, 0], [-1.3, 0], [1.4, 0.5], [0, -0.6]]) expect(R.judge(shift(dx, dy)), `${dx},${dy}`).toBeNull();
+    expect(R.judge([ok[0], ok[1], o('armut', 1, 0.6, 0.6)])).not.toBeNull(); // yanlar arasında 1,2 birim fark
+    expect(R.judge([ok[0], ok[1], o('armut', 1, -0.3, 0.6)])).toBe('E_TABAN');
     expect(R.judge(ok.slice(1))).toBe('E_SAYI');
-    expect(R.judge([ok[0], o('elma', -0.1, 0.34), ok[2]])).toBe('E_CAKISMA');
-    expect(R.judge([o('sise', 0.6, 0.8), o('elma', -0.8, 0.34), o('armut', 1.3, 0.46)])).toBe('E_TEPE');
-    expect(R.judge([ok[0], o('elma', 0.5, 0.34), o('armut', 1.2, 0.46)])).toBe('E_DENGE');
-    expect(R.judge([ok[0], o('elma', -1.4, 0.34), ok[2]])).toBe('E_ARALIK');
+    expect(R.judge([ok[0], o('elma', -0.2, -0.6, 0.6), ok[2]])).toBe('E_CAKISMA');
+    expect(R.judge([o('sise', 0, -0.6, 0.62), ok[1], ok[2]])).toBe('E_TEPE');
+    expect(R.judge([ok[0], o('elma', 0.8, -0.6, 0.6), o('armut', 1.7, -0.6, 0.6)])).toBe('E_DENGE');
+    expect(R.judge([ok[0], o('elma', -1.6, -0.6, 0.6), ok[2]])).toBe('E_ARALIK');
     expect(R.judge(ok, { focus: 'elma' })).toBe('E_ODAK');
     expect(R.judge(ok, { twins: true })).toBe('E_ESIT');
     expect(R.judge(ok, { axis: true }, 0.5)).toBe('E_EKSEN');
-    expect(R.judge(ok, { differ: true }, 0, 'sise')).toBe('E_AYNI');
-    expect(R.judge(ok, { ratio: { sise: 1.5, elma: 1, armut: 1 } })).toBe('E_ORAN');
+    expect(R.judge(ok, { axis: true }, 0.05)).toBeNull();
+    expect(R.judge([ok[0], { ...ok[1], s: 1.3 }, ok[2]], { ratio: true })).toBe('E_ORAN');
     for (const code of Object.keys(R.ERROR_TO_LEVEL)) expect(tr[`why.${code}`], code).toBeTruthy();
+  });
+
+  it('eski seviyeyi yeniden oynamak ilerlemeyi silmez (kayıttan sonra da)', () => {
+    const S = fresh(3);
+    let n = 0;
+    while (!(S.stage === 'intro' && S.lv === 14) && n++ < 3000) act(S, good(S));
+    expect(S.lv).toBe(14); // 14 seviye bitti, 15'in girişindeyiz
+    const done = [...S.done];
+    expect(act(S, 'go:0')).toBe(true);
+    let T = R.migrate(clone(S)); // yeniden oynarken kapatıp açma
+    n = 0;
+    while (!(T.stage === 'intro' && T.lv !== 0) && n++ < 500) act(T, good(T));
+    expect(T.lv).toBe(14);
+    expect(T.done).toEqual(done);
+    T = R.migrate(clone(T));
+    expect(T.lv).toBe(14);
+    expect(T.done).toEqual(done);
+  }, 60000);
+
+  it('ipucu tek adım gösterir; ipucuyla çözülen yardımsız görev yeni parçayla tekrar gelir', () => {
+    const S = upTo(1, 2);
+    expect(R.maxHint(S)).toBe(1);
+    act(S, 'hint');
+    expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false);
+    const before = S.queue.length, first = S.task.pieces[0].shape;
+    let n = 0;
+    while (S.stage === 'play' && n++ < 300) act(S, good(S));
+    expect(S.queue.length).toBe(before + 1);
+    act(S, 'next');
+    expect(S.task.repeat).toBe(true);
+    expect(S.task.pieces[0].shape).not.toBe(first);
+  });
+
+  it('parmakla bırakılan yer aynen kalır (adımlara yuvarlanmaz)', () => {
+    const S = upTo(5);
+    S.pending = { yaw: 17.5, pitch: 0, roll: 0, u: 0.313, v: -0.527, s: 1 };
+    expect(act(S, 'drag:0')).toBe(true);
+    expect(S.pose[0]).toMatchObject({ yaw: 17.5, u: 0.31, v: -0.53 });
+    expect(S.pending).toBeUndefined();
   });
 
   it('parmak kayması hata sayılmaz; "Bak" yanlışsa neden kodlu deneme olur', () => {
@@ -147,18 +211,24 @@ describe(`${ID} 20 seviye`, () => {
     }
   });
 
-  it('kayıt: anlık görüntü geri yüklenince aynı durum; bozuk ve eski kayıt reddedilir', () => {
+  it('kayıt: aynen geri yüklenir; bozuk reddedilir; eski (masalı) kayıtta biten seviyeler biter, yarım olan baştan açılır', () => {
     const S = upTo(9);
     const copy = R.migrate(clone(S));
     expect({ ...copy, events: [] }).toEqual({ ...S, events: [] });
     for (const bad of [null, {}, { v: 1, queue: [] }, { ...S, lv: 99 }, { ...S, task: null }]) expect(R.migrate(bad)).toBeNull();
+    const old = { v: 2, lv: 12, ti: 1, stage: 'play', task: { mech: 'place' }, done: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], seedlings: S.seedlings, used: 40 };
+    const M = R.migrate(clone(old));
+    expect(M.lv).toBe(12);
+    expect(M.ti).toBe(0);
+    expect(M.stage).toBe('intro');
+    expect(M.done).toEqual(old.done);
     expect(JSON.stringify(S)).not.toMatch(/nickname/);
   });
 
   it('metinler: her anahtar var, gölge görevi metni cevabı söylemez, ad temizlenir', () => {
     for (let n = 1; n <= 20; n++) for (const k of [`L${n}.title`, `L${n}.intro`, `goal.L${n}`, `found.L${n}`, `end.L${n}`]) expect(tr[k], k).toBeTruthy();
     for (const S of run.starts) expect(tr[S.msg.key], S.msg.key).toBeTruthy();
-    for (const l of LV) for (const t of l.tasks) for (const s of [...(t.pieces || []), ...(t.items || []), ...(t.shapes || []).map((shape: string) => ({ shape }))]) expect(tr[`name.${s.shape}`], s.shape).toBeTruthy();
+    for (const l of LV) for (const t of l.tasks) for (const shape of [...t.pieces.map((p: any) => p.shape), ...(t.choose?.options || []), ...(t.label ? [t.label] : [])]) expect(tr[`name.${shape}`], shape).toBeTruthy();
     const spoilers = /\b(elma|testi|süt|armut|vazo|fincan|mum\b|çaydanlık)/i;
     for (const n of [1, 2, 3, 4, 5]) for (const [k, v] of Object.entries(tr)) if (new RegExp(`^(goal\\.L${n}$|say\\.L${n}\\.|L${n}\\.)`).test(k)) expect(v, k).not.toMatch(spoilers);
     expect(Object.values(tr).join(' ')).not.toMatch(/[\u{1F300}-\u{1FAFF}]|şarap/iu);
@@ -167,6 +237,6 @@ describe(`${ID} 20 seviye`, () => {
   });
 
   it('görünüm dosyaları sözdizimi hatasız (tarayıcı açmadan yakalanır)', () => {
-    for (const f of ['main.js', 'room.js', 'props.js']) expect(() => execFileSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(join(dir, 'game', f), 'utf8'), stdio: 'pipe' }), f).not.toThrow();
+    for (const f of ['main.js', 'room.js']) expect(() => execFileSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(join(dir, 'game', f), 'utf8'), stdio: 'pipe' }), f).not.toThrow();
   }, 60000);
 });

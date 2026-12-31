@@ -92,9 +92,16 @@
     ],
     // Temel biçimler ve düzen parçaları.
     kure: [Array.from({ length: 36 }, (_, i) => [Math.cos((i / 36) * 6.2832) * 0.9, Math.sin((i / 36) * 6.2832) * 0.9])],
-    silindir: [smooth([[-0.5, 0.95], [0, 1.05], [0.5, 0.95], [0.52, 0.8], [0.52, -0.8], [0.5, -0.95], [0, -1.05], [-0.5, -0.95], [-0.52, -0.8], [-0.52, 0.8]], 3)],
+    // Silindir: düz yanlar, üst ve alt kapak elips yayı (makaraya benzemesin).
+    silindir: [[...Array.from({ length: 13 }, (_, i) => [Math.cos(Math.PI - (i / 12) * Math.PI) * 0.55, 0.85 + Math.sin((i / 12) * Math.PI) * 0.2]), ...Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) * 0.55, -0.85 - Math.sin((i / 12) * Math.PI) * 0.2])]],
     koni: [[[0, 1.1], [0.8, -0.85], [0.45, -1.0], [-0.45, -1.0], [-0.8, -0.85]]],
     kitap: [[[-1.0, 0.36], [1.0, 0.36], [1.0, -0.36], [-1.0, -0.36]]],
+    limon: [smooth(mirror([[0, 0.52], [0.34, 0.45], [0.62, 0.24], [0.8, 0.05], [1.0, 0.0], [0.8, -0.07], [0.62, -0.27], [0.34, -0.48], [0, -0.55]]).map(([x, y]) => [y * 1.05, x * 0.95]), 4), leaf(0.3, 1.0, 0.28, 0.13, 0.5)],
+    muz: [tube([[-0.82, 0.66], [-0.7, 0.05], [-0.28, -0.42], [0.3, -0.58], [0.86, -0.36]], [0.3, 0.3]), tube([[-0.82, 0.66], [-0.9, 0.98]], 0.16), tube([[-0.5, -0.05], [-0.05, -0.02], [0.45, -0.12]], [0.34, 0.2])],
+    uzum: [...[[-0.52, 0.42], [0, 0.5], [0.52, 0.42], [-0.28, 0.0], [0.28, 0.0], [0, -0.42], [-0.5, 0.02], [0.5, 0.02], [-0.22, -0.38], [0.22, -0.38], [0, -0.78], [0, 0.12], [-0.25, 0.36], [0.25, 0.36]].map(([x, y]) => Array.from({ length: 18 }, (_, i) => [x + Math.cos((i / 18) * 6.2832) * 0.3, y + Math.sin((i / 18) * 6.2832) * 0.3])), tube([[0, 0.7], [0.02, 0.95], [0.18, 1.12]], 0.12), leaf(-0.36, 0.86, 0.36, 0.2, -0.4)],
+    lale: [smooth([[-0.4, -0.2], [0.4, -0.2], [0.34, -0.55], [0.48, -1.1], [-0.48, -1.1], [-0.34, -0.55]], 4), tube([[0, -0.2], [0, 0.55]], 0.1), smooth([[-0.42, 1.12], [-0.18, 0.9], [0, 1.18], [0.18, 0.9], [0.42, 1.12], [0.4, 0.68], [0.18, 0.46], [-0.18, 0.46], [-0.4, 0.68]], 3), leaf(-0.38, 0.14, 0.42, 0.14, -0.8), leaf(0.38, 0.14, 0.42, 0.14, 0.8)],
+    fener: [smooth([[-0.42, 0.42], [0.42, 0.42], [0.55, -0.2], [0.42, -0.8], [-0.42, -0.8], [-0.55, -0.2]], 4), [[-0.55, 0.42], [-0.2, 0.74], [0.2, 0.74], [0.55, 0.42]], [[-0.55, -0.8], [0.55, -0.8], [0.62, -1.02], [-0.62, -1.02]], tube([[-0.26, 0.72], [-0.3, 1.0], [0, 1.16], [0.3, 1.0], [0.26, 0.72]], 0.1)],
+    surahi: [smooth(mirror([[0, 1.1], [0.34, 1.12], [0.24, 1.0], [0.13, 0.85], [0.13, 0.35], [0.3, 0.12], [0.68, -0.28], [0.7, -0.68], [0.46, -0.98], [0.34, -1.08], [0, -1.08]]), 4)],
     kase: [smooth([[-0.95, 0.4], [0.95, 0.4], [0.8, -0.1], [0.45, -0.45], [0.42, -0.6], [-0.42, -0.6], [-0.45, -0.45], [-0.8, -0.1]], 4)],
   };
 
@@ -135,17 +142,17 @@
   // style: 'slats' yatay şeritler, 'posts' dikey şeritler, 'shards' kırık parçalar. k: boy, (tx,ty): duvardaki yeri.
   // Ayrıca siluetin içinde kalan "şaşırtmaca" parçalar kameradan bakınca dış çizgiyi gizler; doğru duruşta gölgeye eklenmez.
   function sculpture(name, o = {}) {
-    const { style = 'slats', k = 1, tx = 0, ty = 0, decoys = true } = o;
-    const key = `${name}:${style}:${k}:${tx}:${ty}:${decoys}`;
+    const { style = 'slats', k = 1, tx = 0, ty = 0, decoys = true, parts = null, depth = DEPTH, amp = 0.075 } = o;
+    const key = `${name}:${style}:${k}:${tx}:${ty}:${decoys}:${parts}:${depth}:${amp}`;
     if (cache.has(key)) return cache.get(key);
-    const polys = SILHOUETTES[name], swap = style === 'posts';
+    const polys = parts ? parts.map((i) => SILHOUETTES[name][i]) : SILHOUETTES[name], swap = style === 'posts';
     let lo = Infinity, hi = -Infinity, xl = Infinity, xh = -Infinity, yl = Infinity, yh = -Infinity;
     for (const p of polys) for (const q of p) { const v = swap ? q[0] : q[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); xl = Math.min(xl, q[0]); xh = Math.max(xh, q[0]); yl = Math.min(yl, q[1]); yh = Math.max(yh, q[1]); }
-    const STRIP = style === 'shards' ? 0.33 : 0.27, STEP = 0.033, TH = 0.014, AMP = 0.075, WAVE = 0.03;
+    const STRIP = style === 'shards' ? 0.33 : 0.27, STEP = 0.033, TH = 0.014, AMP = amp, WAVE = 0.03;
     const tri = [], part = []; // part: her üçgenin şerit numarası (renk için)
     const n = Math.ceil((hi - lo) / STEP);
     const at = (a, b, strip, side) => {
-      const s = DEPTH + OFFS[((strip % 12) + 12) % 12] * AMP + WAVE * Math.sin(a * 2.4 + strip * 1.9) + side * TH;
+      const s = depth + OFFS[((strip % 12) + 12) % 12] * AMP + WAVE * Math.sin(a * 2.4 + strip * 1.9) + side * TH;
       return swap ? ray(tx + b * k, ty + a * k, s) : ray(tx + a * k, ty + b * k, s);
     };
     const quad = (a, b, c, d, id) => { tri.push(...a, ...b, ...c, ...a, ...c, ...d); part.push(id, id); };
@@ -180,11 +187,11 @@
       for (let tries = 0; tries < 600 && extras.length < 11; tries++) {
         const x = xl + r() * (xh - xl), y = yl + r() * (yh - yl);
         if (![[0, 0], [M, 0], [-M, 0], [0, M], [0, -M]].every(([dx, dy]) => insideAt(polys, x + dx, y + dy))) continue;
-        const s = extras.length % 2 ? 0.41 + r() * 0.09 : 0.63 + r() * 0.1;
+        const s = depth + (extras.length % 2 ? -0.15 + r() * 0.09 : 0.07 + r() * 0.1);
         extras.push({ position: ray(tx + x * k, ty + y * k, s), size: (0.09 + r() * 0.06) * k * s, turn: r() * 6.28, kind: extras.length % 4 });
       }
     }
-    const mesh = { name, positions: Float32Array.from(tri), part: Int16Array.from(part), centre: centre(tx, ty), extras };
+    const mesh = { name, positions: Float32Array.from(tri), part: Int16Array.from(part), centre: ray(tx, ty, depth), extras };
     cache.set(key, mesh);
     return mesh;
   }
@@ -207,23 +214,42 @@
     }
     return [x, y, z];
   }
+  const lampAt = (l) => (l ? [LAMP[0] + l.x * 0.13, LAMP[1] + l.y * 0.11, LAMP[2] + l.d * 0.12] : LAMP);
+  /** Heykelin bir noktasının yeni yeri: önce döner, sonra boyu (s) ve yeri (u,v) ışın boyunca kayar.
+      Kaydırma ve boy her noktanın derinliğine göre ölçeklenir; gölge parçalanmadan taşınır ve büyür. */
+  function transform(p, C, at, st) {
+    const [rx, ry, rz] = rotate(p[0] - C[0], p[1] - C[1], p[2] - C[2], st);
+    let x = C[0] + rx, y = C[1] + ry;
+    const z = C[2] + rz, d = 1 - z / LAMP[2], s = st.s || 1;
+    if (s !== 1) { x = s * x + (1 - s) * (LAMP[0] + d * (WALL[0] + at[0] - LAMP[0])); y = s * y + (1 - s) * (LAMP[1] + d * (WALL[1] + at[1] - LAMP[1])); }
+    return [x + (st.u || 0) * d, y + (st.v || 0) * d, z];
+  }
+  /** Ekran için 4×4 (satır sırası): merkeze göre köşeler → dünya. Büyüyen parça lambaya yaklaşır (gölgeyi değiştirmeyen ölçek). */
+  function matrix(C, at, st) {
+    const m = 1 / (st.s || 1);
+    const f = (p) => transform(p, C, at, st).map((v, i) => LAMP[i] + (v - LAMP[i]) * m);
+    const o = f(C), c = [0, 1, 2].map((i) => f(C.map((v, j) => v + (i === j ? 1 : 0))).map((v, j) => v - o[j]));
+    return [c[0][0], c[1][0], c[2][0], o[0], c[0][1], c[1][1], c[2][1], o[1], c[0][2], c[1][2], c[2][2], o[2], 0, 0, 0, 1];
+  }
+  const shapeOpts = (piece) => ({ style: piece.style, k: piece.k, tx: (piece.at || [0, 0])[0], ty: (piece.at || [0, 0])[1], decoys: piece.decoys, parts: piece.parts, depth: piece.depth, amp: piece.amp });
+  const pieceKey = (piece) => `${piece.shape}:${piece.style}:${piece.k}:${(piece.at || [0, 0]).join(',')}:${piece.decoys}:${piece.parts}:${piece.depth}:${piece.amp}`;
   const masks = new Map();
-  /** piece = { shape, style, k, at: [tx, ty] }; dönüş tam dereceye yuvarlanır. */
-  function mask(piece, pose = {}) {
-    const [tx, ty] = piece.at || [0, 0];
-    const key = `${piece.shape}:${piece.style}:${piece.k}:${tx}:${ty}:${piece.decoys}:${norm(pose.yaw || 0)}:${norm(pose.pitch || 0)}:${norm(pose.roll || 0)}`;
+  /** Parçanın duvardaki gölgesi. state: {yaw,pitch,roll,s}; yer (u,v) stamp() ile eklenir. lamp: {x,y,d} adımları. */
+  function mask(piece, state = {}, lamp = null) {
+    const rot = { yaw: norm(state.yaw || 0), pitch: norm(state.pitch || 0), roll: norm(state.roll || 0), s: Math.round((state.s || 1) * 100) / 100 };
+    const key = `${pieceKey(piece)}:${rot.yaw}:${rot.pitch}:${rot.roll}:${rot.s}:${lamp ? `${lamp.x},${lamp.y},${lamp.d}` : ''}`;
     let grid = masks.get(key);
     if (grid) return grid;
-    const mesh = sculpture(piece.shape, { style: piece.style, k: piece.k, tx, ty, decoys: piece.decoys });
-    const C = mesh.centre, rot = { yaw: norm(pose.yaw || 0), pitch: norm(pose.pitch || 0), roll: norm(pose.roll || 0) };
+    const mesh = sculpture(piece.shape, shapeOpts(piece));
+    const C = mesh.centre, at = piece.at || [0, 0], L = lampAt(lamp);
     grid = new Uint8Array(W * H);
     const ox = WALL[0] - (W * CELL) / 2, oy = WALL[1] - (H * CELL) / 2;
     const xs = [0, 0, 0], ys = [0, 0, 0];
-    const project = (i, v, px, py, pz) => {
-      const [rx, ry, rz] = rotate(px - C[0], py - C[1], pz - C[2], rot);
-      const t = LAMP[2] / Math.max(0.3, LAMP[2] - (C[2] + rz));
-      xs[v] = (LAMP[0] + (C[0] + rx - LAMP[0]) * t - ox) / CELL;
-      ys[v] = (LAMP[1] + (C[1] + ry - LAMP[1]) * t - oy) / CELL;
+    const project = (v, px, py, pz) => {
+      const P = transform([px, py, pz], C, at, rot);
+      const t = L[2] / Math.max(0.3, L[2] - P[2]);
+      xs[v] = (L[0] + (P[0] - L[0]) * t - ox) / CELL;
+      ys[v] = (L[1] + (P[1] - L[1]) * t - oy) / CELL;
     };
     const fill = () => {
       const area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0]);
@@ -243,11 +269,11 @@
       }
     };
     const P = mesh.positions;
-    for (let i = 0; i < P.length; i += 9) { for (let v = 0; v < 3; v++) project(i, v, P[i + v * 3], P[i + v * 3 + 1], P[i + v * 3 + 2]); fill(); }
+    for (let i = 0; i < P.length; i += 9) { for (let v = 0; v < 3; v++) project(v, P[i + v * 3], P[i + v * 3 + 1], P[i + v * 3 + 2]); fill(); }
     for (const e of mesh.extras) { // şaşırtmaca: küçük eşkenar dörtgen
       const [px, py, pz] = e.position, h = e.size * 0.6;
       const q = [[h, 0], [0, h], [-h, 0], [0, -h]];
-      for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) { [a, b, c].forEach((n, v) => project(0, v, px + q[n][0], py + q[n][1], pz)); fill(); }
+      for (const tri of [[0, 1, 2], [0, 2, 3]]) { tri.forEach((n, v) => project(v, px + q[n][0], py + q[n][1], pz)); fill(); }
     }
     if (masks.size > 1500) masks.clear();
     masks.set(key, grid);
@@ -264,19 +290,13 @@
     for (let y = Math.max(0, sy); y < Math.min(H, H + sy); y++) for (let x = Math.max(0, sx); x < Math.min(W, W + sx); x++) out[y * W + x] |= grid[(y - sy) * W + (x - sx)];
     return out;
   }
-  /** Bütün parçaların birlikte gölgesi hedefle ne kadar örtüşüyor (0–1). poses: [{yaw,pitch,roll,u,v}] */
-  function score(pieces, poses) {
-    const want = new Uint8Array(W * H), have = new Uint8Array(W * H);
-    pieces.forEach((p, i) => { stamp(want, mask(p), 0, 0); stamp(have, mask(p, poses[i]), poses[i].u || 0, poses[i].v || 0); });
-    return overlap(want, have);
-  }
   const turned = new Map();
-  /** Tek parçanın yalnız duruşu (yeri sayılmadan). */
-  function pose(piece, p) {
-    const key = `${piece.shape}:${piece.style}:${piece.k}:${(piece.at || [0, 0]).join(',')}:${piece.decoys}:${norm(p.yaw || 0)}:${norm(p.pitch || 0)}:${norm(p.roll || 0)}`;
-    if (!turned.has(key)) turned.set(key, overlap(mask(piece), mask(piece, p)));
+  /** Parçanın şimdiki duruşu hedef duruşun gölgesiyle ne kadar örtüşüyor (yer ve boy sayılmadan). */
+  function pose(piece, p, lamp = null) {
+    const key = `${pieceKey(piece)}:${JSON.stringify(piece.target || 0)}:${norm(p.yaw || 0)}:${norm(p.pitch || 0)}:${norm(p.roll || 0)}:${lamp ? `${lamp.x},${lamp.y},${lamp.d}` : ''}`;
+    if (!turned.has(key)) turned.set(key, overlap(mask(piece, piece.target || {}), mask(piece, { yaw: p.yaw, pitch: p.pitch, roll: p.roll }, lamp)));
     return turned.get(key);
   }
 
-  window.GOLGE_SHAPES = { LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, mask, overlap, stamp, score, pose, spans, centre, rotate, axisRay };
+  window.GOLGE_SHAPES = { LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, shapeOpts, transform, matrix, lampAt, mask, overlap, stamp, pose, spans, rotate, axisRay };
 })();

@@ -10,7 +10,7 @@ Sahip kuralı (20 level, sonra sıradaki oyun): L01–L20 oynanır; aşağıdaki
 | Plan (L21–L180) | 160 | 18 |
 | Toplam | 180 | 18 |
 
-Dürüst not: planın bir bölümü var olan üç düzenekle (gölge, lamba, masa) yeni koşullar kurar; İki duvar, Ton atölyesi ve Büyük perde yeni düzenek ister. Fizik ve ölçütler yapılırken rules.js ile doğrulanır.
+Dürüst not: planın bir bölümü var olan iki düzenekle (asılı parça gölgesi, lamba) yeni koşullar kurar; hiçbir levelde masaya nesne dizilmez; İki duvar, Ton atölyesi ve Büyük perde yeni düzenek ister. Fizik ve ölçütler yapılırken rules.js ile doğrulanır.
 
 Tekrar kuralı: benzer görevler aynı levelde art arda; atlama yok; yanlış ya da yardımlı çözülen hemen yinelenir. Parmak kayması hata sayılmaz.
 
@@ -48,8 +48,8 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 | 33 | Huni için koni ve silindir birleştir. | Koni ağzı yukarıda. | E_BICIM: koni ters. |
 | 34 | Kutu için küpü açılı çevirip kare gölge ver. | Yüz duvara paralel. | E_BICIM: altıgen görünüyor. |
 | 35 | Armut için büyük ve küçük küreyi üst üste koy. | Küçük üstte, ortalı. | E_EKSEN: küreler kaçık. |
-| 36 | Mumluk için disk, silindir, damla sırala. | Sıra doğru. | E_BICIM: alev gövdenin içinde. |
-| 37 | Fincan için yarım küreyi ve halkayı yerleştir. | Kulp yanda. | E_BICIM: kulp önde, gölgede yok. |
+| 36 | Mumluk için disk, silindir, damla sırala. | Parçalar sıra doğru dizilip gölge kapanır. | E_BICIM: alev gövdenin içinde. |
+| 37 | Fincan için yarım küreyi ve halkayı yerleştir. | Kulp gölgede yanda, gövdeye değer. | E_BICIM: kulp önde, gölgede yok. |
 | 38 | Kova için kesik koniyi yönlendir. | Geniş ağız üstte. | E_BICIM: dar uç üstte. |
 | 39 | Karpuz dilimi için kürenin çeyreğini seç. | Üçgen dilim gölgesi. | E_BICIM: tam daire kaldı. |
 | 40 | Aynı duvar gölgesini veren iki farklı cismi bul (küre, silindir ucu). | İkisi de sergilenir, fark ikinci duvarda açıklanır. | E_BICIM: tek yönden karar verildi. |
@@ -62,13 +62,13 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 41 | Önde testi, yanda elma veren parça. | İki örtüşme. | E_BICIM: yalnız bir duvar tuttu. |
-| 42 | Önde şişe, yanda daire (üstten biçim). | İki örtüşme. | E_BICIM: taban daire değil. |
-| 43 | Önde vazo, yanda aynı vazo (dönel biçim). | İki örtüşme. | E_EKSEN: bir duvarda eğik. |
-| 44 | Önde koni üçgeni, yanda daire. | İki örtüşme. | E_BICIM: koni yatık. |
-| 45 | Önde kare, yanda daire (silindir). | İki örtüşme. | E_BICIM: silindir çapraz. |
+| 41 | Önde testi, yanda elma veren parça. | İki duvarda da örtüşme eşiği tutar. | E_BICIM: yalnız bir duvar tuttu. |
+| 42 | Önde şişe, yanda daire (üstten biçim). | İki duvarda da örtüşme eşiği tutar. | E_BICIM: taban daire değil. |
+| 43 | Önde vazo, yanda aynı vazo (dönel biçim). | İki duvarda da örtüşme eşiği tutar. | E_EKSEN: bir duvarda eğik. |
+| 44 | Önde koni üçgeni, yanda daire. | İki duvarda da örtüşme eşiği tutar. | E_BICIM: koni yatık. |
+| 45 | Önde kare, yanda daire (silindir). | İki duvarda da örtüşme eşiği tutar. | E_BICIM: silindir çapraz. |
 | 46 | Önde fincan kulplu, yanda kulpsuz. | Kulp yönü doğru. | E_BICIM: kulp yanlış yanda. |
-| 47 | Önde armut, yanda elma. | İki örtüşme. | E_BICIM: sap yönü ters. |
+| 47 | Önde armut, yanda elma. | İki duvarda da örtüşme eşiği tutar. | E_BICIM: sap yönü ters. |
 | 48 | İki parça, iki duvar: meyve çifti. | Dört gölge parçası. | E_CAKISMA: gölgeler üst üste. |
 | 49 | Bir duvarda hazır gölge, ötekinde tahmin et-kur. | Tahmin sonrası çevirme. | E_BICIM: yanlış tahmin, ikinci duvar gösterir. |
 | 50 | İki duvarlı mini natürmort. | İki örtüşme ve eksen. | E_EKSEN: tepe kayık. |
@@ -81,16 +81,16 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 51 | İki gölge üst üste başlar, ayır ve çevir. | Aralık bırakılır. | E_CAKISMA: biri ötekini kapatıyor. |
+| 51 | İki gölge üst üste başlar, ayır ve çevir. | İki gölge arasında görünür boşluk kalır. | E_CAKISMA: biri ötekini kapatıyor. |
 | 52 | Bilerek örtüştür: elma testinin önünde dursun. | Kısmi örtme, alt çizgi hizalı. | E_CAKISMA: elma tamamen kayboldu. |
-| 53 | Üç meyveyi küçükten büyüğe diz. | Boy sırası. | E_ORAN: sıra karışık. |
-| 54 | İki parça tek nesne: gövde ve kapak. | Birleşim kapanır. | E_BICIM: kapak boşlukta. |
-| 55 | Sap ve yaprak ayrı parça: elmaya tak. | Sap tepede. | E_BICIM: sap yanda. |
-| 56 | Kulp ayrı parça: fincana tak. | Kulp değer. | E_BICIM: boşluk kaldı. |
+| 53 | Üç meyveyi küçükten büyüğe diz. | Gölgeler soldan sağa küçükten büyüğe. | E_ORAN: sıra karışık. |
+| 54 | İki parça tek nesne: gövde ve kapak. | Gövde ve kapak gölgesi boşluksuz birleşir. | E_BICIM: kapak boşlukta. |
+| 55 | Sap ve yaprak ayrı parça: elmaya tak. | Sap elma gölgesinin tam tepesinde. | E_BICIM: sap yanda. |
+| 56 | Kulp ayrı parça: fincana tak. | Kulp gölgesi fincan gövdesine değer. | E_BICIM: boşluk kaldı. |
 | 57 | Üç parça bir çaydanlık. | Emzik ve kulp karşılıklı. | E_DENGE: ikisi aynı yanda. |
-| 58 | Fazla parça var: kullanılmayanı kenara al. | Yalnız gerekenler. | E_SAYI: fazla parça duvarda. |
-| 59 | Parçaların biri yalnız burulur, biri yalnız taşınır. | İki koşul. | E_BICIM: kilitli hareket denenmedi. |
-| 60 | Dört parçadan iki ayrı nesne. | İki örtüşme. | E_BICIM: parçalar yanlış eşleşti. |
+| 58 | Fazla parça var: kullanılmayanı kenara al. | Yalnız gereken parçalar duvarda gölge verir. | E_SAYI: fazla parça duvarda. |
+| 59 | Parçaların biri yalnız burulur, biri yalnız taşınır. | Biri burulup biri taşınınca ikisi tanınır. | E_BICIM: kilitli hareket denenmedi. |
+| 60 | Dört parçadan iki ayrı nesne. | İki nesnenin gölgesi ayrı ayrı örtüşür. | E_BICIM: parçalar yanlış eşleşti. |
 
 ## L61–L70 Odak avı
 
@@ -100,12 +100,12 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 61 | En küçük nesne (fincan) odak olsun: iki kitap üst üste. | Tepe fincan. | E_TEPE: yükselti yetmedi. |
-| 62 | Odak solda bekleyen testi: ortaya al, yanları eşle. | Eşit aralık. | E_ARALIK: eksen eğik. |
-| 63 | İki yüksek nesne var: biri geriye itilip küçültülür. | Tek tepe. | E_TEPE: iki tepe. |
-| 64 | Odak ışıkla: lambayı tepedeki nesneye yönelt. | Işık odakta. | E_ISIK: yan nesne daha aydınlık. (zenginleştirme) |
-| 65 | Odak renk karşıtlığı: kırmızı nesneyi mavi örtüde tepeye koy. | Tepe kırmızı. | E_ODAK: başka nesne tepede. |
-| 66 | Sipariş iki koşullu: tepede şişe, sağda armut. | İki koşul. | E_ODAK: sağ nesne yanlış. |
+| 61 | En küçük nesne (fincan) odak olsun: asılı gölgesini yükselt. | Fincan gölgesinin tepesi ötekilerden yüksek. | E_TEPE: yükselti yetmedi. |
+| 62 | Odak solda bekleyen testi: ortaya al, yanları eşle. | Testi ortada, iki yan eşit uzaklıkta. | E_ARALIK: eksen eğik. |
+| 63 | İki yüksek nesne var: biri geriye itilip küçültülür. | Yalnız bir gölge tepede kalır. | E_TEPE: iki tepe. |
+| 64 | Odak ışıkla: lambayı tepedeki nesneye yönelt. | Işık tepedeki gölgenin ortasına gelir. | E_ISIK: yan nesne daha aydınlık. (zenginleştirme) |
+| 65 | Odak renk karşıtlığı: kırmızı gölge resmini maviler arasında tepeye koy. | Kırmızı gölge resmi tepede durur. | E_ODAK: başka nesne tepede. |
+| 66 | Sipariş iki koşullu: tepede şişe, sağda armut. | Şişe tepede ve armut sağ yanda. | E_ODAK: sağ nesne yanlış. |
 | 67 | Kaide yok: büyüklükle odak kur. | Ortadaki en iri. | E_ORAN: yan daha iri. |
 | 68 | Odak arkada, yanlar önde: derinlikle üçgen. | Önden bakışta üçgen. | E_TEPE: öndeki nesne tepeyi geçti. |
 | 69 | Ressamın tablosundaki odağı bulup aynı düzeni kur. | Tablo ile aynı tepe. | E_ODAK: tablo odağı okunmadı. |
@@ -119,14 +119,14 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 71 | Tepe sağa kaymış. | Tepe ortaya. | E_TEPE: eksen tepeden geçmiyor. |
-| 72 | Bir yan uzaklaşmış. | Eşit aralık. | E_ARALIK: uzaklıklar farklı. |
+| 71 | Tepe sağa kaymış. | Tepe iki yanın tam ortasına döner. | E_TEPE: eksen tepeden geçmiyor. |
+| 72 | Bir yan uzaklaşmış. | İki yan tepeye eşit uzaklıkta. | E_ARALIK: uzaklıklar farklı. |
 | 73 | İki meyve aynı yanda. | Her yanda bir. | E_DENGE: yan ağır. |
 | 74 | Tek iri nesne yanlardan birinde. | İri nesne tepeye. | E_DENGE: görsel ağırlık. |
 | 75 | Yalnız lambayı taşıyarak gölge ağırlığını dengele. | Gölgeler iki yana benzer. | E_ISIK: gölge tek yana yığıldı. (zenginleştirme) |
-| 76 | Yalnız bir nesneyi değiştirerek onar. | Tek hamle. | E_ESIT: yanlar eş değil. |
-| 77 | Yalnız derinlikle onar. | Boylar eşlenir. | E_ORAN: yan boylar farklı. |
-| 78 | Örtü kaymış: kaideyi yerine al. | Kaide ortada. | E_TEPE: kaide yanda. |
+| 76 | Yalnız bir nesneyi değiştirerek onar. | Tek parça değişince kural yeniden tutar. | E_ESIT: yanlar eş değil. |
+| 77 | Yalnız derinlikle onar. | İki yan boyu eşlenip tepe korunur. | E_ORAN: yan boylar farklı. |
+| 78 | Alt parça kaymış: tepenin altındaki gölgeyi yerine al. | Alt parça gölgesi tepenin tam altında. | E_TEPE: kaide yanda. |
 | 79 | İki hata birden. | İki neden de giderilir. | E_ARALIK: biri kaldı. |
 | 80 | Onardıktan sonra nedeni üç karttan seç. | Doğru neden kartı. | E_SAYI: neden yanlış okundu. |
 
@@ -138,15 +138,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 81 | Şişenin boyu eninin kaç katı: çentikle ölç, tuvalde uzat. | Oran ±%10. | E_ORAN: en fazla geniş. |
-| 82 | Testinin karnı ile boyu eşit mi: ölç. | Oran ±%10. | E_ORAN: boy kısa. |
-| 83 | Elmayı birim al, armudu çiz. | Birim katı. | E_ORAN: birim yanlış. |
+| 81 | Şişenin boyu eninin kaç katı: çentikle ölç, tuvalde uzat. | Boy en oranı modelden en çok %10 sapar. | E_ORAN: en fazla geniş. |
+| 82 | Testinin karnı ile boyu eşit mi: ölç. | Karın ve boy oranı en çok %10 sapar. | E_ORAN: boy kısa. |
+| 83 | Elmayı birim al, armudu çiz. | Armut boyu elma biriminin doğru katıdır. | E_ORAN: birim yanlış. |
 | 84 | Küçük tuvale aynı oranla aktar. | Tüm oranlar korunur. | E_ORAN: yalnız boy küçüldü. |
-| 85 | Büyük tuvale aktar. | Oran korunur. | E_ORAN: yalnız en büyüdü. |
-| 86 | Kaidenin yüksekliğini nesneyle ölç. | Oran ±%10. | E_ORAN: kaide yüksek. |
-| 87 | İki nesne arası boşluğu ölç. | Boşluk oranı. | E_ARALIK: boşluk farklı. |
-| 88 | Eksenden yanlara uzaklığı ölç. | Eşit. | E_ARALIK: biri uzun. |
-| 89 | Üçgenin boyu-tabanı oranını tablodan al. | Oran ±%10. | E_ORAN: üçgen basık. |
+| 85 | Büyük tuvale aktar. | Büyük tuvalde de tüm oranlar korunur. | E_ORAN: yalnız en büyüdü. |
+| 86 | Kaidenin yüksekliğini nesneyle ölç. | Kaide boyu oranı en çok %10 sapar. | E_ORAN: kaide yüksek. |
+| 87 | İki nesne arası boşluğu ölç. | Boşluk nesne enine göre doğru orandadır. | E_ARALIK: boşluk farklı. |
+| 88 | Eksenden yanlara uzaklığı ölç. | İki yanın eksene uzaklığı eşit çıkar. | E_ARALIK: biri uzun. |
+| 89 | Üçgenin boyu-tabanı oranını tablodan al. | Üçgen boy taban oranı ±%10 içinde. | E_ORAN: üçgen basık. |
 | 90 | Yanlış çizilmiş taslaktaki hatayı ölçerek bul ve düzelt. | Hatalı ölçü bulunur. | E_ORAN: doğru ölçü değiştirildi. |
 
 ## L91–L100 Taslaktan tuvale
@@ -157,15 +157,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 91 | Üç daireyle üç elma taslağı. | Konumlar üçgende. | E_ARALIK: eşit değil. |
+| 91 | Üç daireyle üç elma taslağı. | Üç daire üçgen köşelerine yerleşir. | E_ARALIK: eşit değil. |
 | 92 | Silindir damgasıyla şişe taslağı. | Silindir ekseni dik. | E_EKSEN: eğik damga. |
-| 93 | Önce ekseni çiz, sonra yerleştir. | Eksen ortada. | E_EKSEN: eksen yanda. |
-| 94 | Üçgen çizgisini parmakla üç köşeden geçir. | Köşeler nesnelerde. | E_TEPE: köşe boşlukta. |
-| 95 | Taslaktaki nesneleri gerçek masaya uygula. | Masa taslakla aynı. | E_ARALIK: aktarma kaydı. |
-| 96 | Masadaki düzeni taslağa geçir. | Aynı konumlar. | E_ARALIK: ayna ters çizildi. |
+| 93 | Önce ekseni çiz, sonra yerleştir. | Eksen ortada, gölgeler iki yanında simetrik. | E_EKSEN: eksen yanda. |
+| 94 | Üçgen çizgisini parmakla üç köşeden geçir. | Çizgi her köşede bir gölgeden geçer. | E_TEPE: köşe boşlukta. |
+| 95 | Taslaktaki yerleşimi asılı parçaların gölgeleriyle duvarda kur. | Masa taslakla aynı. | E_ARALIK: aktarma kaydı. |
+| 96 | Duvardaki taslağı asılı parçaların gölgeleriyle yeniden kur. | Taslaktaki konumlar duvarda aynen tekrarlanır. | E_ARALIK: ayna ters çizildi. |
 | 97 | Fazla ayrıntılı taslağı temel biçime indir. | En çok iki biçim. | E_BICIM: biçim yanlış. |
 | 98 | Boş alanı dengele: kâğıtta yukarı-aşağı yerleştir. | Alt-üst boşluk dengeli. | E_DENGE: kompozisyon dibe yığıldı. |
-| 99 | Yatay ve dikey kâğıt seç. | Düzen sığar. | E_ORAN: üçgen kırpıldı. |
+| 99 | Yatay ve dikey kâğıt seç. | Üçgen kırpılmadan kâğıda bütün sığar. | E_ORAN: üçgen kırpıldı. |
 | 100 | Üç taslaktan kurala uyanı seç ve diğerini onar. | Onarım kurala uyar. | E_TEPE: yanlış taslak seçildi. |
 
 ## L101–L110 Ton atölyesi (zenginleştirme)
@@ -177,15 +177,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
 | 101 | Kürede açık bölgeyi ışık yönüne koy. | Açık lamba yanında. | E_TON: açık ters yanda. |
-| 102 | Kürede koyu yarımayı boya. | Koyu karşıda. | E_TON: koyu ışık tarafında. |
+| 102 | Kürede koyu yarımayı boya. | Koyu yarım ışığın karşı yanında kalır. | E_TON: koyu ışık tarafında. |
 | 103 | Silindirde dikey ton şeritleri. | Açıktan koyuya sıra. | E_TON: şeritler yatay. |
 | 104 | Konide ton geçişi. | Tepeye daralan şeritler. | E_TON: sıra karışık. |
 | 105 | Küpün üç yüzü üç ton. | En açık ışığa bakan. | E_TON: iki yüz aynı. |
-| 106 | Düşen gölgeyi yere çiz. | Işığın karşısında. | E_ISIK: gölge ışığa doğru. |
+| 106 | Düşen gölgeyi yere çiz. | Düşen gölge ışığın karşı yönüne uzanır. | E_ISIK: gölge ışığa doğru. |
 | 107 | Üç nesnede aynı ışık. | Hepsi aynı yön. | E_ISIK: biri farklı. |
-| 108 | Lamba taşınınca tonları güncelle. | Yeni yön. | E_TON: eski ton kaldı. |
+| 108 | Lamba taşınınca tonları güncelle. | Tonlar lambanın yeni yönüne göre değişir. | E_TON: eski ton kaldı. |
 | 109 | Tablodaki yanlış tonlanmış nesneyi bul. | Doğru nesne düzeltilir. | E_TON: başka nesne seçildi. |
-| 110 | Füzenle beş ton basamağı kur. | Sıralı basamak. | E_TON: iki basamak aynı. |
+| 110 | Füzenle beş ton basamağı kur. | Beş basamak açıktan koyuya sırayla dizilir. | E_TON: iki basamak aynı. |
 
 ## L111–L120 Işık sahnesi (zenginleştirme)
 
@@ -195,16 +195,16 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 111 | Öğle gölgesi: kısa gölge. | Lamba yüksek. | E_ISIK: gölge uzun. |
-| 112 | Akşam gölgesi: uzun ve yana. | Lamba alçak. | E_ISIK: yön ters. |
-| 113 | İki lambayla çift gölge. | İki hedef. | E_ISIK: lambalar üst üste. |
-| 114 | Gölgeyi nesnenin arkasına sakla. | Lamba önde. | E_ISIK: gölge yanda. |
+| 111 | Öğle gölgesi: kısa gölge. | Lamba yükselince gölge hedef kadar kısalır. | E_ISIK: gölge uzun. |
+| 112 | Akşam gölgesi: uzun ve yana. | Lamba alçak ve yanda, gölge hedefte. | E_ISIK: yön ters. |
+| 113 | İki lambayla çift gölge. | İki gölge de kendi hedefine oturur. | E_ISIK: lambalar üst üste. |
+| 114 | Gölgeyi nesnenin arkasına sakla. | Gölge parçanın arkasında görünmeden kalır. | E_ISIK: gölge yanda. |
 | 115 | Bir gölgeyi büyüt, ötekini sabit tut. | Lamba uzaklığı ve nesne yeri. | E_ORAN: ikisi birlikte büyüdü. |
-| 116 | Gölge üçgeni: üç nesnenin gölgesi simetrik. | Lamba ortada. | E_DENGE: gölgeler tek yana. |
-| 117 | Pencereden gelen ışığı taklit et. | Yön sağdan. | E_ISIK: soldan. |
+| 116 | Gölge üçgeni: üç nesnenin gölgesi simetrik. | Üç gölge eksene göre simetrik düşer. | E_DENGE: gölgeler tek yana. |
+| 117 | Pencereden gelen ışığı taklit et. | Gölgeler sağdan gelen ışığa uyup sola düşer. | E_ISIK: soldan. |
 | 118 | Yanlış ışıklı tabloyu onar. | Tüm gölgeler aynı. | E_ISIK: biri kaldı. |
-| 119 | Perdeyle ışığı kıs, odağı aydınlık bırak. | Odak aydınlık. | E_ODAK: yan aydınlık. |
-| 120 | Gölge oyunu: parça ve lamba birlikte ayarlanır. | İki koşul. | E_ISIK: parça doğru, ışık yanlış. |
+| 119 | Perdeyle ışığı kıs, odağı aydınlık bırak. | Yalnız odak gölgenin çevresi aydınlık kalır. | E_ODAK: yan aydınlık. |
+| 120 | Gölge oyunu: parça ve lamba birlikte ayarlanır. | Parça duruşu ve lamba yeri birlikte tutar. | E_ISIK: parça doğru, ışık yanlış. |
 
 ## L121–L130 Usta işi düzenler
 
@@ -215,15 +215,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
 | 121 | Tablodaki üçgeni üç noktayla işaretle. | Tepe ve iki köşe. | E_TEPE: köşe yanlış. |
-| 122 | Tablodaki ekseni çiz. | Eksen ortada. | E_EKSEN: kayık. |
-| 123 | Tablodaki odak nesneyi seç. | En yüksek-orta. | E_ODAK: yan seçildi. |
-| 124 | Aynı düzeni başka nesnelerle kur. | Kural korunur. | E_ARALIK: eşitlik bozuldu. |
+| 122 | Tablodaki ekseni çiz. | Çizilen eksen tepenin ortasından geçer. | E_EKSEN: kayık. |
+| 123 | Tablodaki odak nesneyi seç. | Seçilen nesne ortadaki en yüksek nesnedir. | E_ODAK: yan seçildi. |
+| 124 | Aynı düzeni başka nesnelerle kur. | Yeni nesnelerle tepe ve aralık korunur. | E_ARALIK: eşitlik bozuldu. |
 | 125 | İki tablodan simetrik olmayanı bul ve onar. | Onarılan kurala uyar. | E_DENGE: simetrik tablo değiştirildi. |
 | 126 | Tablonun ayna kopyasını kur. | Sağ-sol yer değişir. | E_ARALIK: ayna uygulanmadı. |
 | 127 | Tabloda eksik nesneyi tamamla. | Eş nesne karşı yana. | E_ESIT: farklı biçim. |
-| 128 | Tablodaki oranı masaya taşı. | Oran ±%10. | E_ORAN: boy farklı. |
-| 129 | Tablodaki ışığı lambayla ver. | Yön ±8°. | E_ISIK: ters. (zenginleştirme) |
-| 130 | Tabloyu bellekten kur, sonra karşılaştır. | Kural tutar. | E_TEPE: tepe unutuldu. |
+| 128 | Tablodaki oranı duvardaki gölgelere taşı. | Duvardaki boy oranı tablodan ±%10 sapar. | E_ORAN: boy farklı. |
+| 129 | Tablodaki ışığı lambayla ver. | Lamba yönü tablodakinden ±8° sapar. | E_ISIK: ters. (zenginleştirme) |
+| 130 | Tabloyu bellekten kur, sonra karşılaştır. | Bellekten kurulan düzende kural tutar. | E_TEPE: tepe unutuldu. |
 
 ## L131–L140 Müşteri siparişleri
 
@@ -233,14 +233,14 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 131 | "Meyveli ve sakin": iki meyve yanlarda. | Simetrik üçgen. | E_ESIT: yanlar meyve değil. |
-| 132 | "Mutfak köşesi": testi tepede, fincan ve elma. | Koşullar. | E_ODAK: tepe başka. |
-| 133 | "Kitaplı düzen": yükselti kullan. | Kitap ortada. | E_TEPE: kitap yanda. |
-| 134 | "Dört nesne": ortadaki ikili, yanlar tek. | Eksen korunur. | E_DENGE: bir yan kalabalık. |
+| 131 | "Meyveli ve sakin": iki meyve yanlarda. | Meyve gölgeleri yanlarda, üçgen simetrik olur. | E_ESIT: yanlar meyve değil. |
+| 132 | "Mutfak köşesi": testi tepede, fincan ve elma. | Testi tepede, fincan ve elma yanlarda. | E_ODAK: tepe başka. |
+| 133 | "Kitaplı düzen": kitap gölgesini taban yap. | Kitap gölgesi ortada taban olarak kalır. | E_TEPE: kitap yanda. |
+| 134 | "Dört nesne": ortadaki ikili, yanlar tek. | Eksenin iki yanında ikişer gölge dengelenir. | E_DENGE: bir yan kalabalık. |
 | 135 | "Beş nesne": iki çift ve tepe. | Çiftler eş uzaklıkta. | E_ARALIK: çift kaydı. |
 | 136 | "Geniş tuval": aralıkları aç. | Eşit ve geniş. | E_ARALIK: biri dar. |
-| 137 | "Dar tuval": sıkı ama kapatmadan. | Örtme az. | E_CAKISMA: nesne kayboldu. |
-| 138 | "Aynı odak, başka yanlar". | Tepe sabit. | E_AYNI: yanlar yinelendi. |
+| 137 | "Dar tuval": sıkı ama kapatmadan. | Gölgeler sığar, hiçbiri ötekini kapatmaz. | E_CAKISMA: nesne kayboldu. |
+| 138 | "Aynı odak, başka yanlar". | Tepe aynı kalır, iki yan değişir. | E_AYNI: yanlar yinelendi. |
 | 139 | "Müşteri fikrini değiştirdi": tek hamleyle odağı değiştir. | İki nesne yer değişir. | E_ODAK: eski odak. |
 | 140 | "Hatalı sipariş": kurala uymayan isteği bulup düzelt. | Simetriyi bozan istek seçilir. | E_DENGE: istek aynen uygulandı. |
 
@@ -252,15 +252,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 141 | Üç resimden simetrik üçgen olanları as. | Hepsi seçilir. | E_DENGE: simetrik olmayan asıldı. |
-| 142 | Resme doğru kural etiketini yapıştır (tepe, eksen, aralık). | Etiket uyar. | E_EKSEN: etiket yanlış. |
-| 143 | Hatalı resmi tek hamlede onar. | Kural tutar. | E_ARALIK: yanlış nesne oynatıldı. |
-| 144 | İki doğru resim arasındaki farkı kartla belirt. | Odak farkı. | E_ODAK: fark yanlış. |
+| 141 | Üç resimden simetrik üçgen olanları as. | Simetrik üç resmin hepsi asılır. | E_DENGE: simetrik olmayan asıldı. |
+| 142 | Resme doğru kural etiketini yapıştır (tepe, eksen, aralık). | Seçilen etiket resimdeki kuralı anlatır. | E_EKSEN: etiket yanlış. |
+| 143 | Hatalı resmi tek hamlede onar. | Tek hamleden sonra bütün kural tutar. | E_ARALIK: yanlış nesne oynatıldı. |
+| 144 | İki doğru resim arasındaki farkı kartla belirt. | Seçilen kart odak farkını söyler. | E_ODAK: fark yanlış. |
 | 145 | Kendi resmine kontrol listesi doldur, ölçümle karşılaştır. | Liste ölçümle uyuşur. | E_SAYI: liste gerçeği yansıtmıyor. |
-| 146 | Sergi sırasını odak yüksekliğine göre diz. | Sıra. | E_ORAN: sıra karışık. |
-| 147 | Arkadaş sorusu: "neden eğri duruyor" için neden kartı. | Ölçülen neden. | E_EKSEN: başka neden. |
-| 148 | Eksik etiketli resmin kuralını kur. | Uygulama. | E_TEPE: kural uygulanmadı. |
-| 149 | Işık yönü tutarsız resmi ayır (zenginleştirme). | Doğru resim. | E_ISIK: tutarlı resim ayrıldı. |
+| 146 | Sergi sırasını odak yüksekliğine göre diz. | Resimler odak yüksekliğine göre sıralanır. | E_ORAN: sıra karışık. |
+| 147 | Arkadaş sorusu: "neden eğri duruyor" için neden kartı. | Kart ölçülen eğiklik nedenini gösterir. | E_EKSEN: başka neden. |
+| 148 | Eksik etiketli resmin kuralını kur. | Eksik kural uygulanınca düzen tutar. | E_TEPE: kural uygulanmadı. |
+| 149 | Işık yönü tutarsız resmi ayır (zenginleştirme). | Işık yönü tutarsız resim ayrılır. | E_ISIK: tutarlı resim ayrıldı. |
 | 150 | Ziyaretçi için üçgen çizgisini gösteren son sergi. | Üç resimde çizgi doğru. | E_TEPE: köşe kayık. |
 
 ## L151–L160 Büyük perde
@@ -271,15 +271,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 151 | Önden üçgen, yandan derinlikli dizi. | İki bakış. | E_CAKISMA: yandan üst üste. |
-| 152 | Seyirci yanda: ekseni yeni bakışa göre kur. | Eksen. | E_EKSEN: eski bakış. |
-| 153 | Perde kapanmadan sırayla yerleştir. | Sıra. | E_SAYI: eksik nesne. |
-| 154 | Döner sahne: her çeyrekte kurala uy. | Dönel simetri. | E_DENGE: bir yönden ağır. |
-| 155 | Gölge perdesinde dev testi. | Örtüşme. | E_BICIM: parça dışarıda. |
-| 156 | Gölge perdesinde üçlü. | Üç örtüşme. | E_TEPE: tepe alçak. |
-| 157 | Spotu odak nesneye taşı. | Spot tepede. | E_ODAK: yan aydınlandı. |
-| 158 | Dekor küçüldü: oranla yeniden kur. | Oran. | E_ORAN: biri eski boy. |
-| 159 | Bir nesne kırıldı: yerine eş biçim seç. | Eş biçim. | E_ESIT: farklı biçim. |
+| 151 | Önden üçgen, yandan derinlikli dizi. | Önden üçgen, yandan ayrı derinlik görünür. | E_CAKISMA: yandan üst üste. |
+| 152 | Seyirci yanda: ekseni yeni bakışa göre kur. | Eksen yeni bakışta tepeden geçer. | E_EKSEN: eski bakış. |
+| 153 | Perde kapanmadan sırayla yerleştir. | Gölgeler istenen sırayla yerine oturur. | E_SAYI: eksik nesne. |
+| 154 | Döner sahne: her çeyrekte kurala uy. | Her çeyrek dönüşte kural tutar. | E_DENGE: bir yönden ağır. |
+| 155 | Gölge perdesinde dev testi. | Dev parçanın gölgesi hedefle örtüşür. | E_BICIM: parça dışarıda. |
+| 156 | Gölge perdesinde üçlü. | Üç dev gölge hedefleriyle örtüşür. | E_TEPE: tepe alçak. |
+| 157 | Spotu odak nesneye taşı. | Spot tepedeki gölgenin ortasında durur. | E_ODAK: yan aydınlandı. |
+| 158 | Dekor küçüldü: oranla yeniden kur. | Küçülen dekora göre oranlar korunur. | E_ORAN: biri eski boy. |
+| 159 | Bir nesne kırıldı: yerine eş biçim seç. | Yerine seçilen parça eşiyle aynı biçimde. | E_ESIT: farklı biçim. |
 | 160 | Final sahnesi: üç perde, üç kural. | Üçü de tutar. | E_ARALIK: ikinci perde. |
 
 ## L161–L170 Ressam mektupları
@@ -290,15 +290,15 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 161 | "Yüksek olan ortada durur." | Kural. | E_TEPE: yanda. |
-| 162 | "İki kardeş eşit uzakta." | Eşit aralık. | E_ARALIK: farklı. |
-| 163 | "Çizgim tepeden iner." | Eksen. | E_EKSEN: kayık. |
+| 161 | "Yüksek olan ortada durur." | Yüksek gölge iki yanın ortasında. | E_TEPE: yanda. |
+| 162 | "İki kardeş eşit uzakta." | İki yan tepeye eşit uzaklıkta. | E_ARALIK: farklı. |
+| 163 | "Çizgim tepeden iner." | Eksen çizgisi tepenin ortasından iner. | E_EKSEN: kayık. |
 | 164 | "Küçük olan bugün başrolde." | Yükselti ile odak. | E_ODAK: iri tepede. |
-| 165 | "Aynalarım aynı olsun." | Eş yanlar. | E_ESIT: farklı. |
-| 166 | "Kimse kimseyi saklamasın." | Örtme yok. | E_CAKISMA: kapandı. |
-| 167 | "Arkadaki küçük görünsün." | Derinlik. | E_ORAN: aynı boy. |
-| 168 | "Dün yaptığını yineleme." | Yeni tepe. | E_AYNI: aynı. |
-| 169 | "Üç yeter." | Üç nesne. | E_SAYI: fazla. |
+| 165 | "Aynalarım aynı olsun." | İki yanda aynı biçimden gölge durur. | E_ESIT: farklı. |
+| 166 | "Kimse kimseyi saklamasın." | Hiçbir gölge ötekinin üstüne binmez. | E_CAKISMA: kapandı. |
+| 167 | "Arkadaki küçük görünsün." | Uzak parça daha küçük gölge verir. | E_ORAN: aynı boy. |
+| 168 | "Dün yaptığını yineleme." | Tepe öncekinden farklı bir nesnedir. | E_AYNI: aynı. |
+| 169 | "Üç yeter." | Duvarda tam üç gölge bulunur. | E_SAYI: fazla. |
 | 170 | Kendi mektubunu yaz (kart seç) ve ona göre kur. | Seçilen kurallar tutar. | E_TEPE: kendi kuralına uymadı. |
 
 ## L171–L180 Kişisel sergi
@@ -309,13 +309,13 @@ MEB: 18 yer. GS için izinli kaynak ve kullanım hakkı doğrulanmadı (BLOCKED)
 
 | No | Örnek görev | Doğru cevap / ölçüt | Yanlış → kod: neden |
 |---|---|---|---|
-| 171 | Meyve teması. | Kural listesi. | E_TEPE: tepe yok. |
-| 172 | Mutfak teması. | Kural. | E_ARALIK: eşit değil. |
-| 173 | Atölye teması (fırça, boya kabı). | Kural. | E_DENGE: ağır yan. |
-| 174 | Bahar teması (vazo, meyve). | Kural. | E_ODAK: odak belirsiz. |
+| 171 | Meyve teması. | Tepe, eksen ve aralık birlikte tutar. | E_TEPE: tepe yok. |
+| 172 | Mutfak teması. | Tepe, eksen ve aralık birlikte tutar. | E_ARALIK: eşit değil. |
+| 173 | Atölye teması (fırça, boya kabı). | Tepe, eksen ve aralık birlikte tutar. | E_DENGE: ağır yan. |
+| 174 | Bahar teması (vazo, meyve). | Tepe, eksen ve aralık birlikte tutar. | E_ODAK: odak belirsiz. |
 | 175 | Gece teması (mum). | Kural, ışık seçimi. | E_ISIK: mum ışığı ile gölge uyuşmuyor. |
-| 176 | Tek renk ailesi. | Kural. | E_ESIT: yanlar uyumsuz biçim. |
-| 177 | Karşıt renk odağı. | Odak. | E_ODAK: odak soluk. |
-| 178 | Büyük-küçük karşıtlığı. | Oran. | E_ORAN: karşıtlık yok. |
-| 179 | Üçlü seri: aynı kural, üç farklı tepe. | Üç tepe. | E_AYNI: yinelendi. |
+| 176 | Tek renk ailesi. | Üçgen tutar, yan biçimler uyumlu olur. | E_ESIT: yanlar uyumsuz biçim. |
+| 177 | Karşıt renk odağı. | Karşıt renkli gölge tepede, üçgen tutar. | E_ODAK: odak soluk. |
+| 178 | Büyük-küçük karşıtlığı. | Tepe iri, yanlar küçük, üçgen tutar. | E_ORAN: karşıtlık yok. |
+| 179 | Üçlü seri: aynı kural, üç farklı tepe. | Üç resimde üç ayrı tepe nesnesi. | E_AYNI: yinelendi. |
 | 180 | Son: en sevdiğini seç, hangi kuralları kullandığını işaretle. | İşaretler ölçümle uyuşur. | E_SAYI: işaret yanlış. |

@@ -59,7 +59,7 @@ try {
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const [a, p] = rects[i], [b, q] = rects[j]; if (p.left < q.right - 2 && p.right > q.left + 2 && p.top < q.bottom - 2 && p.bottom > q.top + 2) out.push(`üst üste ${a}/${b}`); }
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) { const e = n.parentElement; if (n.textContent.trim() && !['SCRIPT', 'STYLE'].includes(e.tagName) && shown(e) && parseFloat(getComputedStyle(e).fontSize) < 17) out.push(`küçük yazı "${n.textContent.trim().slice(0, 20)}"`); }
-      if (/\b(ui|say|goal|found|name|end|intro|hint|far|why|key|room|light|frame)\.[a-zL]/.test(document.body.innerText)) out.push('ham anahtar');
+      if (/\b(ui|say|goal|found|name|end|intro|hint|far|why|key|room|frame)\.[a-zL]/.test(document.body.innerText)) out.push('ham anahtar');
       return out;
     });
     if (bad.length) problems.push(`${name}: ${bad.join(', ')}`);
@@ -74,6 +74,7 @@ try {
     await page.waitForTimeout(350);
   };
   let fallback = 0, gestures = 0;
+  const byVerb = {};
   const tap = async (id) => {
     const el = frame.locator(`[data-ga-action="${id}"]:visible`).first();
     const box = await el.boundingBox({ timeout: 8000 });
@@ -88,52 +89,41 @@ try {
   const solveTouch = async () => {
     let s = await S();
     const q = s.task;
-    if (q.mech === 'light') {
+    const u = await frame.evaluate(() => window.__room.unitPx());
+    if (q.lamp) {
       const px = (await frame.evaluate(() => document.getElementById('stage').clientHeight)) / 26;
-      if (q.params.includes('x')) { gestures++; const dx = (q.aim.x - s.lamp.x) * px, dy = -(q.aim.y - s.lamp.y) * px; await swipe(width * 0.45, height * 0.5, width * 0.45 + dx, height * 0.5 + dy); }
-      else { gestures++; await swipe(width * 0.45, height * 0.5, width * 0.45 + (q.aim.d - s.lamp.d) * px, height * 0.5); }
-    } else if (q.mech === 'turn') {
-      if (q.choose) { const h = (await handles()).find((x) => x.kind === 'pick' && x.id === q.pieces[0].shape); gestures++; await touch('touchStart', h.x, h.y); await touch('touchEnd'); await page.waitForTimeout(600); }
+      gestures++;
+      if (q.lamp.includes('x')) await swipe(width * 0.45, height * 0.5, width * 0.45 - s.lamp.x * px, height * 0.5 + s.lamp.y * px);
+      else await swipe(width * 0.45, height * 0.5, width * 0.45 - s.lamp.d * px, height * 0.5);
+    } else {
+      if (q.choose && !q.choose.free) await tap(`pick:${s.queue[s.ti].pieces[q.choose.i].shape}`);
       for (let i = 0; i < q.pieces.length; i++) {
-        const p = q.pieces[i];
+        const p = (await S()).task.pieces[i];
+        if (p.lock) continue;
         s = await S();
-        const o = s.pose[i];
-        if (p.axes.includes('y') || p.axes.includes('p')) {
+        let o = s.pose[i];
+        const aim = p.target || {};
+        const d = { y: wrap(o.yaw - (aim.yaw || 0)), p: wrap(o.pitch - (aim.pitch || 0)), r: wrap(o.roll - (aim.roll || 0)) };
+        let dx = p.axes.includes('y') ? -d.y / 0.36 : p.axes === 'r' ? d.r / 0.36 : 0, dy = p.axes.includes('p') ? -d.p / 0.36 : 0;
+        if (Math.hypot(dx, dy) > 9) {
           const h = (await handles()).find((x) => x.kind === 'turn' && x.id === i);
-          let dx = -wrap(o.yaw) / 0.36, dy = -wrap(o.pitch) / 0.36;
-          if (!p.axes.includes('y')) dx = 0; if (!p.axes.includes('p')) dy = 0;
-          gestures++; await swipe(h.x, h.y, h.x + (dx || (dy ? 0 : 12)), h.y + dy);
+          gestures++; await swipe(h.x, h.y, h.x + dx, h.y + dy);
         }
         if (p.move) {
-          s = await S();
-          const h = (await handles()).find((x) => x.kind === 'move' && x.id === i), u = await frame.evaluate(() => window.__room.unitPx());
-          if (Math.hypot(s.pose[i].u, s.pose[i].v) > 0.05) { gestures++; await swipe(h.x, h.y, h.x - s.pose[i].u * u, h.y + s.pose[i].v * u); }
-        }
-      }
-    } else {
-      const sol = q.solution;
-      const at = (x) => frame.evaluate((v) => window.__room.project([v, window.__room.BENCH.y + 0.3, window.__room.BENCH.z]), x);
-      const shelfY = await frame.evaluate(() => window.__room.project([0, window.__room.BENCH.shelfY, window.__room.BENCH.shelfZ]).y);
-      const all = [...(q.platforms || []), ...q.items].filter((o) => !(q.fixed || []).includes(o.id));
-      for (const o of all) {
-        s = await S();
-        const box = o.id in s.x ? 's' : 'p', have = box === 's' ? s.x[o.id] : s.px[o.id], want = box === 's' ? sol.x[o.id] : sol.px[o.id];
-        if (have !== want) {
-          const h = (await handles()).find((x) => x.kind === 'item' && x.id === o.id), p = await at(want ?? 0);
-          gestures++; await swipe(h.x, h.y, want === null ? h.x : h.x + (p.x - (await at(have ?? 0)).x) + (have === null ? (await at(0)).x - h.x : 0), want === null ? shelfY - 20 : p.y);
-        }
-        if (q.rule?.ratio && sol.size[o.id]) {
-          for (let n = 0; n < 4; n++) {
-            s = await S();
-            const d = sol.size[o.id] - s.size[o.id];
-            if (Math.abs(d) < 0.05) break;
-            if (!(await frame.locator(`[data-ga-action="big:${o.id}"]`).count())) { const h = (await handles()).find((x) => x.kind === 'item' && x.id === o.id); await swipe(h.x, h.y, h.x + 10, h.y); }
-            await tap(`${d > 0 ? 'big' : 'small'}:${o.id}`);
+          s = await S(); o = s.pose[i];
+          const want = s.task.sol?.[i] || { u: 0, v: 0 };
+          if (Math.hypot(want.u - o.u, want.v - o.v) > 0.05) {
+            const h = (await handles()).find((x) => x.kind === 'move' && x.id === i);
+            gestures++; await swipe(h.x, h.y, h.x + (want.u - o.u) * u, h.y - (want.v - o.v) * u);
           }
         }
       }
-      if (q.rule?.axis) { s = await S(); const h = (await handles()).find((x) => x.kind === 'axis'); const p = await at(sol.axis), c = await at(s.axis); gestures++; await swipe(h.x, h.y, h.x + p.x - c.x, h.y); }
-      if (q.gallery) { await tap('isik:2'); await tap('cerceve:1'); }
+      if (q.rule?.axis) {
+        s = await S();
+        const h = (await handles()).find((x) => x.kind === 'axis'), x = await frame.evaluate(() => { const s = window.__GA__.state(), R = window.GAME_RULES; const top = [...R.wallList(s)].sort((a, b) => b.top - a.top)[0]; return top.x; });
+        gestures++; await swipe(h.x, h.y, h.x + (x - s.axis) * u, h.y);
+      }
+      if (q.frame) await tap('frame:1');
     }
     // Kalan küçük farklar düğmelerle tamamlanır (sayısı rapora yazılır).
     for (let n = 0; n < 120; n++) {
@@ -142,17 +132,19 @@ try {
       const next = await frame.evaluate(() => { const s = window.__GA__.state(); return window.GAME_RULES.verdict(s) ? window.GAME_RULES.nextMove(s) : null; });
       if (!next || next === 'bak' || next === 'settle') break;
       fallback++;
+      byVerb[next.split(':')[0]] = (byVerb[next.split(':')[0]] || 0) + 1;
       const [verb, arg] = next.split(':');
-      if (q.mech === 'turn' && verb !== 'pick') await pieceKey(verb, arg);
+      if (arg !== undefined && verb !== 'pick' && verb !== 'frame') await pieceKey(verb, arg);
       else if (await frame.locator(`[data-ga-action="${next}"]`).count()) await tap(next);
       else { await frame.locator('#pieceNext').click(); fallback--; }
     }
     s = await S();
-    if (s.stage === 'play' && (q.mech === 'place' || q.rule)) {
+    if (s.stage === 'play' && q.rule) {
       await tap('bak');
       const d = await frame.evaluate(() => { const s = window.__GA__.state(), b = document.getElementById('bak'), r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { stage: s.stage, releases: s.releases, hidden: b.hidden, ga: b.dataset.gaAction, rule: !!s.task.rule, top: e && (e.id || e.className), v: window.GAME_RULES.verdict(s) }; });
       if (d.stage === 'play' && !d.v) note.push(`bak sonrası ${JSON.stringify(d)}`);
     }
+    await frame.waitForFunction(() => window.__GA__.state().stage !== 'play', null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1800);
   };
 
@@ -160,6 +152,7 @@ try {
   const only = process.argv[4] ? Number(process.argv[4]) : 0, last = process.argv[5] ? Number(process.argv[5]) : 99;
   if (only > 1) await frame.evaluate((lv) => { const K = window.__GA__, R = window.GAME_RULES; while (K.state().lv < lv - 1) K.step([...R.goodActions(K.state())][0]); }, only);
   const geo = [];
+  try {
   for (let guard = 0; guard < 220; guard++) {
     let s = await S();
     if (s.stage === 'done' || s.lv >= last) break;
@@ -194,10 +187,12 @@ try {
       await page.bringToFront();
     }
   }
+  } catch (e) { problems.push(`dur: ${e.message.split('\n')[0]} durum ${JSON.stringify(await S().then((s) => [s.lv, s.ti, s.stage]))}`); }
   const end = await S();
   if (last < 99) note.push(`L${last} sonunda durdu`);
   else if (end.stage !== 'done') problems.push(`oyun bitmedi: L${end.lv + 1} ${end.stage}`);
   else await shot('L21-galeri', 2500);
+  note.push(`düğmeler ${JSON.stringify(byVerb)}`);
   note.push(`dokunuş hareketi ${gestures}, düğmeyle tamamlanan adım ${fallback}; geometri en az ${Math.min(...geo)} en çok ${Math.max(...geo)}`);
   const got = await page.evaluate(() => window.got);
   const count = {};

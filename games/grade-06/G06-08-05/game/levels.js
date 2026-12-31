@@ -1,66 +1,75 @@
-// Gölge Atölyesi — 20 seviyenin verisi (SAF). mech: turn (gölge), light (lamba), place (masa düzeni).
-// kind: model (örnek) · guided (yardımla) · solo (tek başına) · new (yeni durum).
+// Gölge Atölyesi — 20 seviyenin verisi (SAF). Her görevde havada asılı soyut parçalar; resim duvarda gölge olarak çıkar.
+// parça: axes (y yana, p öne, r burma), move (gölgeyi taşı), size (lambaya yaklaştır/uzaklaştır), lock (kımıldamaz),
+// drags (bu parça çevrilince şu parça da döner), target (hedef duruş), parts (siluetin yalnız bu çokgenleri), depth.
+// görev: lamp ('d' | 'xy' | 'xyd'), rule (üçgen: focus, twins, ratio, axis), choose (parça seçimi), frame.
 (() => {
-  const ITEM = { // masadaki gerçek nesnelerin boyu ve eni (masa birimi)
-    elma: [0.34, 0.32], armut: [0.46, 0.3], sise: [0.8, 0.28], testi: [0.62, 0.46], vazo: [0.68, 0.38], fincan: [0.26, 0.44],
-    mum: [0.52, 0.26], caydanlik: [0.44, 0.58], kure: [0.36, 0.36], silindir: [0.62, 0.3], koni: [0.56, 0.38],
-  };
-  const p = (shape, o = {}) => ({ shape, style: 'slats', k: 1, at: [0, 0], axes: 'y', move: false, ...o });
-  const turn = (kind, pieces, o = {}) => ({ mech: 'turn', kind, pieces, ...o });
-  const solid = (shape, k, at) => p(shape, { k, at, axes: '', move: true, style: 'shards', decoys: false });
-  const it = (id, o = {}) => ({ id, shape: o.shape || id, ...o });
-  const place = (kind, items, o = {}) => ({ mech: 'place', kind, items, ...o });
-  const lightT = (kind, shapes, params, o = {}) => ({ mech: 'light', kind, shapes, params, ...o });
-  const trio = (kind, shapes, o) => turn(kind, shapes.map((s, i) => p(s, { k: 0.55, at: [[0, 0.15], [-0.95, -0.25], [0.95, -0.25]][i], move: true })), { rule: {}, ...o });
+  const p = (shape, o = {}) => ({ shape, style: 'slats', k: 1, at: [0, 0], axes: 'y', ...o });
+  const task = (kind, pieces, o = {}) => ({ kind, pieces, ...o });
+  const AT3 = [[0, 0.15], [-0.95, -0.25], [0.95, -0.25]];
+  const trio = (kind, shapes, o = {}, piece = {}) => task(kind, shapes.map((s, i) => p(s, { k: 0.55, at: AT3[i], move: true, depth: 0.49, amp: 0.062, ...(Array.isArray(piece) ? piece[i] : piece) })), { rule: {}, ...o });
+  const lampTask = (kind, lamp, pieces) => task(kind, pieces.map((q) => ({ amp: 0.15, decoys: false, ...q, axes: '' })), { lamp });
+  // Temel biçim parçası: gölgede yalnız küre, silindir, koni.
+  const solid = (shape, k, at, o = {}) => p(shape, { k, at, axes: 'y', move: true, style: 'slats', decoys: false, depth: 0.49, amp: 0.06, ...o });
+  // İki parça tek gölge: biri yakın, biri uzak asılı durur.
+  const joined = (kind, label, a, b) => task(kind, [{ ...a, depth: 0.45 }, { ...b, depth: 0.68 }], { label });
 
   const LEVELS = [
     { room: 'studio', mat: 'brass', tasks: [
-      turn('model', [p('elma')]), turn('guided', [p('testi')]), turn('solo', [p('sise')]), turn('new', [p('armut', { style: 'posts', axes: 'p' })])] },
-    { room: 'studio', mat: 'wood', tasks: [
-      turn('guided', [p('vazo', { axes: 'yp' })]), turn('solo', [p('caydanlik', { axes: 'yp', style: 'posts' })])] },
+      task('model', [p('elma')]), task('guided', [p('testi')]), task('solo', [p('sise')]), task('new', [p('armut', { style: 'posts', axes: 'p' })])] },
+    { room: 'studio', mat: 'wood', tasks: [task('guided', [p('vazo', { axes: 'yp' })]), task('solo', [p('caydanlik', { axes: 'yp', style: 'posts' })])] },
     { room: 'studio', mat: 'porcelain', tasks: [
-      turn('guided', [p('armut', { axes: 'ypr', style: 'shards' })]), turn('solo', [p('testi', { axes: 'ypr', style: 'shards' })])] },
+      task('guided', [p('fener', { axes: 'ypr', style: 'shards' })]), task('solo', [p('surahi', { axes: 'ypr', style: 'shards' })]),
+      // Aynı parça, iki okuma: dik durunca kâse, ters dönünce çan.
+      task('guided', [p('kase', { axes: 'r' })]), task('solo', [p('kase', { axes: 'yr', target: { roll: 180 } })], { label: 'can' })] },
     { room: 'studio', mat: 'copper', tasks: [
-      turn('guided', [p('testi', { k: 0.66, at: [-0.75, 0], move: true }), p('elma', { k: 0.45, at: [0.75, -0.35], move: true })]),
-      turn('solo', [p('vazo', { k: 0.66, at: [0.7, 0], move: true }), p('fincan', { k: 0.5, at: [-0.75, -0.32], move: true })])] },
-    { room: 'studio', mat: 'wire', tasks: [trio('guided', ['sise', 'elma', 'armut']), trio('solo', ['testi', 'elma', 'fincan'])] },
-    { room: 'attic', mat: 'iron', tasks: [lightT('guided', ['testi'], 'd'), lightT('solo', ['sise'], 'd')] },
-    { room: 'attic', mat: 'wood', tasks: [lightT('guided', ['vazo'], 'xy'), lightT('solo', ['caydanlik'], 'xy')] },
+      task('guided', [p('testi', { k: 0.66, at: [-0.75, 0], move: true, depth: 0.5 }), p('elma', { k: 0.45, at: [0.75, -0.35], move: true, depth: 0.64 })]),
+      task('solo', [p('surahi', { k: 0.66, at: [0.7, 0], move: true, depth: 0.64 }), p('limon', { k: 0.45, at: [-0.75, -0.32], move: true, depth: 0.5 })])] },
+    { room: 'studio', mat: 'wire', tasks: [trio('guided', ['sise', 'elma', 'armut']), trio('solo', ['testi', 'limon', 'fincan'])] },
+    { room: 'attic', mat: 'iron', tasks: [lampTask('guided', 'd', [p('lale')]), lampTask('solo', 'd', [p('uzum')])] },
+    { room: 'attic', mat: 'wood', tasks: [lampTask('guided', 'xy', [p('muz', { style: 'posts' })]), lampTask('solo', 'xy', [p('caydanlik', { style: 'shards' })])] },
     { room: 'attic', mat: 'porcelain', tasks: [
-      turn('guided', [solid('koni', 0.5, [0, 0.25]), solid('kure', 0.42, [-0.9, -0.3]), solid('kure', 0.42, [0.9, -0.3])], { rule: {} }),
-      turn('solo', [solid('silindir', 0.62, [0, 0.15]), solid('koni', 0.45, [-0.95, -0.28]), solid('koni', 0.45, [0.95, -0.28])], { rule: {} })] },
+      task('guided', [solid('koni', 0.6, [0, 0.25]), solid('kure', 0.45, [-0.9, -0.3]), solid('kure', 0.45, [0.9, -0.3])], { rule: {} }),
+      task('solo', [solid('silindir', 0.62, [0, 0.15]), solid('koni', 0.45, [-0.95, -0.28]), solid('koni', 0.45, [0.95, -0.28])], { rule: {} })] },
     { room: 'attic', mat: 'iron', tasks: [
-      turn('solo', [p('vazo')], { choose: ['testi', 'vazo', 'sise'] }),
-      place('solo', [it('vazo'), it('elma'), it('armut')], {})] },
-    { room: 'attic', mat: 'brass', tasks: [lightT('guided', ['testi', 'elma'], 'xyd'), lightT('solo', ['vazo', 'mum'], 'xyd')] },
+      joined('guided', 'armut', p('koni', { k: 0.5, at: [0, 0.35], axes: 'y', decoys: false }), p('kure', { k: 0.68, at: [0, -0.35], axes: 'p', style: 'shards' })),
+      joined('solo', 'sise', p('silindir', { k: 0.4, at: [0, 0.68], axes: 'yr', decoys: false }), p('silindir', { k: 0.76, at: [0, -0.34], axes: 'yp' })),
+      // Aynı temel biçimlerle üçgen.
+      trio('solo', ['koni', 'silindir', 'kure'], {}, [{ axes: 'r', style: 'slats', decoys: false }, { axes: 'yp', decoys: false }, { axes: 'y', style: 'shards', decoys: false }])] },
+    { room: 'attic', mat: 'brass', tasks: [
+      lampTask('guided', 'xyd', [p('testi', { k: 0.6, at: [-0.7, 0.1] }), p('elma', { k: 0.5, at: [0.8, -0.25], style: 'posts' })]),
+      lampTask('solo', 'xyd', [p('vazo', { k: 0.6, at: [-0.7, 0.1], style: 'shards' }), p('mum', { k: 0.6, at: [0.8, -0.2] })])] },
     { room: 'green', mat: 'wood', tasks: [
-      turn('guided', ['sise', 'elma', 'elma'].map((s, i) => p(s, { k: 0.52, at: [[0, 0.1], [-0.9, -0.3], [0.9, -0.3]][i], axes: '', move: true })), { rule: {} }),
-      turn('solo', ['vazo', 'armut', 'fincan'].map((s, i) => p(s, { k: 0.52, at: [[0, 0.1], [-0.9, -0.3], [0.9, -0.3]][i], axes: '', move: true, style: 'posts' })), { rule: {} })] },
-    { room: 'green', mat: 'porcelain', tasks: [place('guided', [it('sise'), it('elma'), it('armut')]), place('solo', [it('testi'), it('elma'), it('kure')])] },
+      task('guided', [p('vazo', { k: 0.62, at: [-0.7, 0], drags: 1 }), p('armut', { k: 0.55, at: [0.8, -0.2] })]),
+      task('solo', [p('fener', { k: 0.6, at: [-0.7, 0], axes: 'yp', drags: 1, depth: 0.5 }), p('uzum', { k: 0.55, at: [0.8, -0.2], axes: 'yp', depth: 0.64 })]),
+      trio('solo', ['lale', 'limon', 'fincan'], {}, [{ drags: 1 }, {}, {}])] },
+    { room: 'green', mat: 'porcelain', tasks: [trio('guided', ['surahi', 'elma', 'limon']), trio('solo', ['fener', 'armut', 'uzum'], {}, { axes: 'yp' })] },
     { room: 'green', mat: 'copper', tasks: [
-      place('guided', [it('vazo', { at: 0 }), it('elma', { at: -0.8 }), it('armut', { at: 1.4 })], { fixed: ['vazo', 'elma'] }),
-      place('solo', [it('vazo', { at: 0 }), it('fincan', { at: 0.9 }), it('mum', { at: 0.4 })], { fixed: ['vazo', 'fincan'] })] },
+      trio('guided', ['vazo', 'elma', 'armut'], {}, [{ lock: true, axes: '' }, { lock: true, axes: '' }, { axes: 'r' }]),
+      trio('solo', ['lale', 'fincan', 'limon'], {}, [{ lock: true, axes: '' }, { axes: 'r' }, { lock: true, axes: '' }])] },
     { room: 'green', mat: 'wire', tasks: [
-      place('guided', [it('mum'), it('elma'), it('armut')], { platforms: [{ id: 'kitap', h: 0.34 }] }),
-      place('solo', [it('mum'), it('elma'), it('armut')], { platforms: [{ id: 'kitap', h: 0.34 }], rule: { differ: true } })] },
+      trio('guided', ['elma', 'fincan', 'limon'], { rule: { focus: 'elma' }, lift: true }),
+      trio('solo', ['limon', 'elma', 'kase'], { rule: { focus: 'limon' }, lift: true }, { axes: 'y' })] },
     { room: 'green', mat: 'wood', tasks: [
-      place('guided', [it('elma'), it('fincan'), it('armut')], { platforms: [{ id: 'ortu', h: 0.44 }], rule: { focus: 'elma' } }),
-      place('solo', [it('fincan'), it('elma'), it('mum')], { platforms: [{ id: 'ortu', h: 0.44 }], rule: { focus: 'fincan' } })] },
+      trio('guided', ['mum', 'armut', 'fincan'], { rule: { focus: 'mum' } }),
+      trio('solo', ['fincan', 'armut', 'mum'], { rule: { focus: 'fincan' } })] },
     { room: 'stage', mat: 'brass', tasks: [
-      place('guided', [it('sise'), it('elma'), it('armut')], { rule: { ratio: { sise: 1.25, elma: 1, armut: 1 } } }),
-      place('solo', [it('testi'), it('fincan'), it('elma')], { rule: { ratio: { testi: 1.25, fincan: 1, elma: 0.75 } } })] },
+      trio('guided', ['sise', 'elma', 'armut'], { rule: { ratio: true }, ref: true }, { size: true }),
+      trio('solo', ['testi', 'fincan', 'limon'], { rule: { ratio: true }, ref: true }, { size: true, axes: 'y' })] },
     { room: 'stage', mat: 'iron', tasks: [
-      place('guided', [it('silindir'), it('kure', { shape: 'kure' }), it('kure2', { shape: 'kure' })], { rule: { axis: true }, view: 'sketch' }),
-      place('solo', [it('koni'), it('kure'), it('fincan')], { rule: { axis: true }, view: 'sketch' })] },
+      trio('guided', ['fener', 'kure', 'kure'], { rule: { axis: true } }, { axes: 'y' }),
+      trio('solo', ['surahi', 'limon', 'fincan'], { rule: { axis: true } }, { axes: 'y' })] },
     { room: 'stage', mat: 'porcelain', tasks: [
-      place('guided', [it('sise'), it('elma'), it('elma2', { shape: 'elma' }), it('armut'), it('mum')], { choose: true, rule: { twins: true } }),
-      place('solo', [it('testi'), it('fincan'), it('armut'), it('armut2', { shape: 'armut' }), it('elma')], { choose: true, rule: { twins: true } })] },
+      trio('guided', ['sise', 'elma', 'elma'], { rule: { twins: true }, choose: { i: 2, options: ['armut', 'elma'] } }),
+      trio('solo', ['vazo', 'limon', 'limon'], { rule: { twins: true }, choose: { i: 2, options: ['limon', 'kase', 'fincan'] } })] },
     { room: 'stage', mat: 'copper', tasks: [
-      place('solo', [it('vazo'), it('caydanlik'), it('elma'), it('armut'), it('mum')], { choose: true, rule: { focus: 'caydanlik' }, platforms: [{ id: 'kitap', h: 0.34 }] }),
-      place('new', [it('fincan'), it('testi'), it('elma'), it('armut'), it('sise')], { choose: true, rule: { focus: 'testi' } })] },
+      trio('solo', ['caydanlik', 'elma', 'armut'], { rule: { focus: 'caydanlik' } }, [{ axes: 'yp', depth: 0.48 }, { depth: 0.66 }, { depth: 0.66 }]),
+      trio('new', ['uzum', 'muz', 'testi'], { rule: { focus: 'testi' } }, { axes: 'yp' })] },
     { room: 'stage', mat: 'brass', tasks: [
-      place('new', [it('sise'), it('testi'), it('vazo'), it('elma'), it('armut'), it('mum')], { choose: true, platforms: [{ id: 'kitap', h: 0.34 }, { id: 'ortu', h: 0.44 }], gallery: true })] },
+      trio('new', ['fener', 'limon', 'fincan'], { choose: { i: 0, options: ['fener', 'testi', 'lale'], free: true }, frame: true }, [{ axes: 'yp' }, { axes: 'y' }, { axes: 'y' }])] },
   ].map((l, i) => ({ ...l, id: `G06-08-05-L${String(i + 1).padStart(2, '0')}` }));
 
-  window.GOLGE_LEVELS = { LEVELS, ITEM };
+  // Tek başına görev ipucuyla çözülürse aynı görev bu yeni parçalarla tekrar gelir.
+  const SWAP = { elma: 'limon', limon: 'elma', testi: 'surahi', surahi: 'testi', sise: 'mum', mum: 'sise', armut: 'limon', vazo: 'fener', fener: 'vazo', fincan: 'kase', kase: 'fincan', caydanlik: 'testi', muz: 'armut', uzum: 'lale', lale: 'uzum' };
+
+  window.GOLGE_LEVELS = { LEVELS, SWAP };
 })();

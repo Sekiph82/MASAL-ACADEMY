@@ -22,7 +22,7 @@
    "boundary": "exact",
    "misconception": "Nesneler yan yana dizilince de üçgen olur.",
    "misconceptionSource": "tasarım varsayımı",
-   "mechanic": "Öğrenci üç nesneyi kendisi yerleştirir; tepe, eşit aralık ve eksen ölçülür, yanlışın nedeni çizgiyle gösterilir.",
+   "mechanic": "Öğrenci üç gölgeyi kendisi yerleştirir; tepe, eşit aralık ve eksen ölçülür, yanlışın nedeni çizgiyle gösterilir.",
    "verification": "rules.js judge() birim testleri"
   },
   {
@@ -33,7 +33,7 @@
    "boundary": "approximate",
    "misconception": "Kompozisyon rastgele dizmektir.",
    "misconceptionSource": "tasarım varsayımı",
-   "mechanic": "Rafta, masada ve dengeyi onarma görevlerinde neden kodlu geri bildirim.",
+   "mechanic": "Gölgelerle üçgen kurma ve kayan parçayı onarma görevlerinde neden kodlu geri bildirim.",
    "verification": "rules.js birim testleri"
   },
   {
@@ -44,7 +44,7 @@
    "boundary": "approximate",
    "misconception": "Kompozisyon rastgele dizmektir.",
    "misconceptionSource": "tasarım varsayımı",
-   "mechanic": "Oran, taslak, sipariş ve galeri görevleri.",
+   "mechanic": "Oran, eksen, sipariş ve galeri görevleri (hepsi asılı parçalarla).",
    "verification": "rules.js birim testleri"
   }
  ]

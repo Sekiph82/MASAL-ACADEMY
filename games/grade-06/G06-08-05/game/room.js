@@ -1,15 +1,15 @@
 // Gölge Atölyesi — birinci oda: ressamın gece atölyesi. Yalnız görünüm; doğruluk rules.js + shapes.js'te.
 import * as THREE from 'three';
 import * as ERA from './era-graphics.js';
-import { createProp } from './props.js';
 
 const G = window.GOLGE_SHAPES;
 const V = (a) => new THREE.Vector3(...a);
 
 const COLOURS = {
   kure: ['#e8e1cf', '#8f8a7a'], silindir: ['#e8e1cf', '#8f8a7a'], koni: ['#e8e1cf', '#8f8a7a'], kase: ['#e8c27a', '#8a5a2a'],
-  elma: ['#e4533c', '#8f1f1d'], testi: ['#d98a52', '#8a4424'], sise: ['#4f9a78', '#123f34'], armut: ['#d6c455', '#7d8a24'],
+  elma: ['#e4533c', '#8f1f1d'], testi: ['#d98a52', '#8a4424'], sise: ['#f7f3e6', '#aebfc9'], armut: ['#d6c455', '#7d8a24'],
   vazo: ['#3f93a8', '#163f5c'], fincan: ['#efe3cc', '#8d7c9e'], mum: ['#f2d596', '#b7652f'], caydanlik: ['#dd9055', '#7c3b22'],
+  limon: ['#f4d94e', '#a8871f'], muz: ['#f0d455', '#9a7a22'], uzum: ['#9a63b8', '#43215e'], lale: ['#e8567a', '#7a1f4a'], fener: ['#f2a84a', '#8f3a1f'], surahi: ['#5fb6c9', '#1f4f72'],
 };
 
 export function createRoom(canvas, { reducedMotion }) {
@@ -22,7 +22,7 @@ export function createRoom(canvas, { reducedMotion }) {
   scene.background = new THREE.Color('#0b0d18');
   const camera = new THREE.PerspectiveCamera(34, 1.6, 0.3, 40);
   const HOME = { pos: V([0, 2.1, 9.2]), look: V([0, 1.9, 0]) };
-  const CLOSE = { pos: V([2.55, 2.2, 6.4]), look: V([2.2, 1.45, 1]) };
+  const CLOSE = { pos: V([-3.1, 3, 5.7]), look: V([-3.3, 3.2, 0]) };
   const eye = { pos: HOME.pos.clone(), look: HOME.look.clone(), goal: HOME, finale: false };
 
   // ---- dokular
@@ -91,15 +91,46 @@ export function createRoom(canvas, { reducedMotion }) {
   const brass = std({ color: '#c9964e', metalness: 0.8, roughness: 0.3 });
 
   deco = studio;
-  // ---- tablolar (sol duvar)
-  function hang(name, x, y, w, h) {
-    const art = picture(name);
-    add(new THREE.PlaneGeometry(w, h), std({ map: art, roughness: 0.55, emissive: '#ffffff', emissiveMap: art, emissiveIntensity: 0.3 }), x, y, 0.05);
-    const b = 0.09;
-    for (const [fw, fh, dx, dy] of [[w + b * 2, b, 0, h / 2 + b / 2], [w + b * 2, b, 0, -h / 2 - b / 2], [b, h, -w / 2 - b / 2, 0], [b, h, w / 2 + b / 2, 0]]) box(fw, fh, 0.1, gilt, x + dx, y + dy, 0.06);
+  // ---- galeri: bulunan gölge resimleri sol duvardaki iki çerçeveye asılır (cevap gösteren hazır tablo yok)
+  const galleryArt = [0, 1].map(() => {
+    const c = document.createElement('canvas'); c.width = 400; c.height = 270;
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    return { c, map, mat: std({ map, roughness: 0.6, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.32 }) };
+  });
+  function paintGallery(hung) {
+    galleryArt.forEach(({ c, map }, i) => {
+      const x = c.getContext('2d'), list = hung[i];
+      const sky = x.createLinearGradient(0, 0, 0, c.height);
+      sky.addColorStop(0, '#e9dcbc'); sky.addColorStop(0.68, '#d8bf94'); sky.addColorStop(0.69, '#8a6240'); sky.addColorStop(1, '#5d3f2a');
+      x.fillStyle = sky; x.fillRect(0, 0, c.width, c.height);
+      if (!list) { // henüz resim yok: boş tuval, füzenle birkaç deneme çizgisi
+        x.strokeStyle = 'rgba(80,60,40,.35)'; x.lineWidth = 3;
+        for (let n = 0; n < 5; n++) { x.beginPath(); x.moveTo(60 + n * 55, 150 + (n % 2) * 14); x.quadraticCurveTo(100 + n * 50, 60 + n * 8, 150 + n * 45, 150); x.stroke(); }
+      } else {
+        const polys = list.map((p) => G.SILHOUETTES[p.shape].map((poly) => { const f = Math.abs(p.roll) === 180 ? -1 : 1; return poly.map(([a, b]) => [p.x + a * f * p.k, p.y + b * f * p.k]); }));
+        const all = polys.flat(2), xs = all.map((q) => q[0]), ys = all.map((q) => q[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const k = Math.min((c.width * 0.82) / (x1 - x0), (c.height * 0.8) / (y1 - y0));
+        const px = (a) => c.width / 2 + (a - (x0 + x1) / 2) * k, py = (b) => c.height / 2 - (b - (y0 + y1) / 2) * k;
+        list.forEach((p, n) => {
+          const [light, dark] = COLOURS[p.shape];
+          const g = x.createLinearGradient(0, py(p.y + p.k), 0, py(p.y - p.k)); g.addColorStop(0, light); g.addColorStop(1, dark);
+          x.fillStyle = g;
+          for (const poly of polys[n]) { x.beginPath(); poly.forEach(([a, b], m) => (m ? x.lineTo(px(a), py(b)) : x.moveTo(px(a), py(b)))); x.closePath(); x.fill(); }
+        });
+      }
+      map.needsUpdate = true;
+    });
   }
-  hang('painting-fruit', -3.15, 3.25, 1.35, 0.9);
-  hang('painting-jug', -1.75, 3.62, 0.9, 0.6);
+  function hang(i, x, y, w, h) {
+    add(new THREE.PlaneGeometry(w, h), galleryArt[i].mat, x, y, 0.065, scene);
+    const b = 0.09;
+    for (const [fw, fh, dx, dy] of [[w + b * 2, b, 0, h / 2 + b / 2], [w + b * 2, b, 0, -h / 2 - b / 2], [b, h, -w / 2 - b / 2, 0], [b, h, w / 2 + b / 2, 0]]) box(fw, fh, 0.11, gilt, x + dx, y + dy, 0.06, scene);
+  }
+
+  hang(0, -3.15, 3.25, 1.3, 0.88);
+  hang(1, -1.75, 3.62, 0.9, 0.61);
+  paintGallery([]);
 
   // ---- raf ve kavanozlar
   box(1.7, 0.07, 0.32, wood, -3.2, 1.78, 0.17);
@@ -117,7 +148,7 @@ export function createRoom(canvas, { reducedMotion }) {
   }
 
   // ---- pencere (sağda, ay ışığı) ve perde
-  const wx = 3.62, wy = 3.02;
+  const wx = 3.98, wy = 3.02;
   add(new THREE.PlaneGeometry(1.25, 1.85), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#d8ddf0' }), wx, wy, 0.03);
   for (const [w, h, x, y, d] of [[1.45, 0.11, 0, 0.98, 0.14], [1.6, 0.11, 0, -0.98, 0.3], [0.1, 1.95, -0.67, 0, 0.14], [0.1, 1.95, 0.67, 0, 0.14], [0.05, 1.85, 0, 0, 0.08], [1.25, 0.05, 0, 0.22, 0.08]]) box(w, h, d, darkWood, wx + x, wy + y, d / 2);
   const curtain = (x, w, flip) => {
@@ -149,27 +180,36 @@ export function createRoom(canvas, { reducedMotion }) {
     add(new THREE.CircleGeometry(0.95, 72), linen, 0, TABLE.y - 0.008, 0, g).rotation.x = -Math.PI / 2;
   }
 
+  { // masanın üstünde ressamın malzemeleri (yalnız dekor, oyuna katılmaz)
+    const g = new THREE.Group(); g.position.set(TABLE.x, TABLE.y, TABLE.z); roundTable.add(g);
+    const pot = (x, z, r, h, colour, rough) => add(new THREE.CylinderGeometry(r, r * 0.82, h, 24), std({ color: colour, roughness: rough }), x, h / 2, z, g);
+    pot(0.36, -0.2, 0.14, 0.3, '#31517a', 0.2); pot(0.62, 0.12, 0.1, 0.17, '#a5532f', 0.5); pot(-0.52, 0.16, 0.09, 0.12, '#2e6a5c', 0.25);
+    for (let i = 0; i < 5; i++) { const b = new THREE.Group(); b.position.set(0.36, 0.24, -0.2); b.rotation.z = (i - 2) * 0.2; g.add(b); add(new THREE.CylinderGeometry(0.012, 0.012, 0.4, 6), darkWood, 0, 0.17, 0, b); add(new THREE.ConeGeometry(0.028, 0.1, 8), std({ color: ['#c9a35a', '#8a3b2a', '#eee3cc', '#3f6b45', '#2f4f7a'][i], roughness: 0.8 }), 0, 0.4, 0, b); }
+    add(new THREE.CylinderGeometry(0.27, 0.27, 0.02, 32), wood, -0.12, 0.012, 0.3, g).scale.z = 0.66;
+    ['#d8452f', '#e6b93a', '#3a6fb0', '#f4efe2', '#3f8a55'].forEach((c, i) => { add(new THREE.SphereGeometry(0.035, 12, 8), std({ color: c, roughness: 0.3 }), -0.28 + i * 0.08, 0.03, 0.27 + (i % 2) * 0.08, g).scale.y = 0.45; });
+  }
+
   // ---- çatı katı: kirişler, yuvarlak pencere, sandık, ters duran tuvaller
   deco = attic;
-  for (const [x, rz] of [[-3.9, -0.62], [3.9, 0.62], [-1.9, -0.62], [1.9, 0.62]]) box(0.2, 3.4, 0.16, darkWood, x, 4.55, 0.1).rotation.z = rz;
-  box(10, 0.2, 0.18, darkWood, 0, 4.42, 0.12);
-  add(new THREE.CircleGeometry(0.66, 48), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#c8d6ff' }), 3.5, 3.0, 0.03);
-  add(new THREE.TorusGeometry(0.68, 0.07, 12, 56), darkWood, 3.5, 3.0, 0.06);
-  box(1.34, 0.05, 0.08, darkWood, 3.5, 3.0, 0.05); box(0.05, 1.34, 0.08, darkWood, 3.5, 3.0, 0.05);
+  for (const [x, rz] of [[-4.3, -0.62], [4.3, 0.62], [-0.5, -0.62], [1.9, 0.62]]) box(0.2, 3.4, 0.16, darkWood, x, Math.abs(x) > 4 ? 4.55 : 5.75, 0.1).rotation.z = rz;
+  box(10, 0.2, 0.18, darkWood, 0, 4.55, 0.12);
+  add(new THREE.CircleGeometry(0.66, 48), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#c8d6ff' }), 3.95, 3.0, 0.03);
+  add(new THREE.TorusGeometry(0.68, 0.07, 12, 56), darkWood, 3.95, 3.0, 0.06);
+  box(1.34, 0.05, 0.08, darkWood, 3.95, 3.0, 0.05); box(0.05, 1.34, 0.08, darkWood, 3.95, 3.0, 0.05);
   box(1.3, 0.7, 0.6, wood, -3.5, 0.37, 0.5); box(1.36, 0.14, 0.66, darkWood, -3.5, 0.78, 0.5);
   for (const dx of [-0.45, 0.45]) box(0.08, 0.86, 0.68, brass, -3.5 + dx, 0.43, 0.5);
-  // Sandığa dayalı eski tablolar.
-  for (const [name, x, y, w, h, z, rz] of [['painting-jug', -3.62, 1.5, 0.9, 0.62, 0.1, 0.05], ['painting-fruit', -3.2, 1.22, 0.84, 0.56, 0.34, -0.09]]) {
-    const map = picture(name), m = box(w + 0.1, h + 0.1, 0.06, darkWood, x, y, z), art = add(new THREE.PlaneGeometry(w, h), std({ map, roughness: 0.6, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.18 }), x, y, z + 0.04);
+  // Sandığın üstünde boş tuvaller.
+  for (const [w, h, x, y, z, rz] of [[0.9, 0.62, -3.62, 1.5, 0.1, 0.05], [0.84, 0.56, -3.2, 1.22, 0.34, -0.09]]) {
+    const m = box(w + 0.1, h + 0.1, 0.06, darkWood, x, y, z), art = add(new THREE.PlaneGeometry(w, h), std({ color: '#cbbd9a', roughness: 0.9, emissive: '#cbbd9a', emissiveIntensity: 0.14 }), x, y, z + 0.04);
     m.rotation.z = art.rotation.z = rz;
   }
   // ---- sera: cam bölmeleri ve saksılar
   deco = green;
   const frameMat = std({ color: '#d7d2bd', roughness: 0.6 });
   for (const side of [-1, 1]) {
-    add(new THREE.PlaneGeometry(1.9, 3.2), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#8fc7b4' }), side * 3.6, 2.6, 0.02);
-    for (const dx of [-0.95, -0.32, 0.32, 0.95]) box(0.06, 3.25, 0.08, frameMat, side * 3.6 + dx, 2.6, 0.05);
-    for (const dy of [-1.6, -0.55, 0.55, 1.6]) box(1.96, 0.06, 0.08, frameMat, side * 3.6, 2.6 + dy, 0.05);
+    add(new THREE.PlaneGeometry(1.9, 3.2), new THREE.MeshBasicMaterial({ map: picture('window'), color: '#8fc7b4' }), side * 4.2, 2.6, 0.02);
+    for (const dx of [-0.95, -0.32, 0.32, 0.95]) box(0.06, 3.25, 0.08, frameMat, side * 4.2 + dx, 2.6, 0.05);
+    for (const dy of [-1.6, -0.55, 0.55, 1.6]) box(1.96, 0.06, 0.08, frameMat, side * 4.2, 2.6 + dy, 0.05);
   }
   const leafShape = new THREE.Shape(); leafShape.moveTo(0, 0); leafShape.quadraticCurveTo(0.2, 0.22, 0.02, 0.62); leafShape.quadraticCurveTo(-0.2, 0.25, 0, 0);
   const leafGeo = new THREE.ShapeGeometry(leafShape);
@@ -187,7 +227,7 @@ export function createRoom(canvas, { reducedMotion }) {
     geo.computeVertexNormals();
     add(geo, velvet, x, y, 0.3);
   };
-  drape(-4.0, 2.5, 1.7, 5, 9); drape(4.0, 2.5, 1.7, 5, 9); drape(0, 4.55, 10, 0.7, 34);
+  drape(-4.85, 2.5, 1.7, 5, 9); drape(4.6, 2.5, 1.7, 5, 9); drape(0, 4.55, 10, 0.7, 34);
   box(10, 0.05, 0.06, brass, 0, 4.18, 0.45);
   for (let x = -3; x <= 3; x += 0.75) { add(new THREE.SphereGeometry(0.06, 16, 10), new THREE.MeshBasicMaterial({ color: '#ffd999', toneMapped: false }), x, 0.6, 0.2); add(new THREE.CylinderGeometry(0.09, 0.11, 0.09, 16), brass, x, 0.54, 0.2); }
   deco = scene;
@@ -240,11 +280,12 @@ export function createRoom(canvas, { reducedMotion }) {
     iron: { m: 0.65, r: 0.5, c: ['#7d7f88', '#53565f', '#9a8f80', '#6e4a3a'] },
   };
   const materials = Object.fromEntries(Object.entries(MATS).map(([k, v]) => [k, std({ color: '#ffffff', metalness: v.m, roughness: v.r, vertexColors: true, side: THREE.DoubleSide, flatShading: true })]));
+  const drop = (g) => { scene.remove(g); }; // geometriler önbellekte paylaşılır
   const EXTRA = [new THREE.TorusGeometry(0.75, 0.2, 8, 20), new THREE.OctahedronGeometry(0.9), new THREE.CylinderGeometry(0.26, 0.26, 2, 10), new THREE.ConeGeometry(0.7, 1.5, 8)];
   const geometries = new Map();
   function sculptureMesh(piece, mat) {
-    const data = G.sculpture(piece.shape, { style: piece.style, k: piece.k, tx: piece.at[0], ty: piece.at[1], decoys: piece.decoys });
-    const key = `${piece.shape}:${piece.style}:${piece.k}:${piece.at}:${piece.decoys}:${mat}`;
+    const data = G.sculpture(piece.shape, G.shapeOpts(piece));
+    const key = `${JSON.stringify(G.shapeOpts(piece))}:${piece.shape}:${mat}`;
     const C = data.centre;
     if (!geometries.has(key)) {
       const g = new THREE.BufferGeometry(), pos = new Float32Array(data.positions.length), col = new Float32Array(data.positions.length);
@@ -259,7 +300,7 @@ export function createRoom(canvas, { reducedMotion }) {
       g.computeVertexNormals();
       geometries.set(key, g);
     }
-    const holder = new THREE.Group(); holder.position.set(...C); holder.userData.centre = C;
+    const holder = new THREE.Group(); holder.matrixAutoUpdate = false; holder.userData.centre = C;
     const body = new THREE.Mesh(geometries.get(key), materials[mat]); body.castShadow = true; holder.add(body);
     data.extras.forEach((e, i) => {
       const m = new THREE.Mesh(EXTRA[e.kind], extraMats[i % 3]);
@@ -270,83 +311,43 @@ export function createRoom(canvas, { reducedMotion }) {
     return holder;
   }
   const extraMats = [std({ color: '#c9a35a', metalness: 0.8, roughness: 0.3 }), std({ color: '#5f6470', metalness: 0.7, roughness: 0.45 }), std({ color: '#8a5a34', roughness: 0.6 })];
-  const qy = new THREE.Quaternion(), qp = new THREE.Quaternion(), qr = new THREE.Quaternion(), rayAxis = V(G.axisRay).normalize(), DEG = Math.PI / 180;
 
-  // ---- masa düzeni: uzun tezgâh, duvar rafı, eskiz tahtası, galeri çerçevesi
-  const bench = new THREE.Group(); scene.add(bench);
-  const BENCH = { y: 0.82, z: 1.15, shelfY: 2.42, shelfZ: 0.32 };
-  box(4.3, 0.09, 0.95, wood, 0, BENCH.y - 0.06, BENCH.z, bench).receiveShadow = true;
-  for (const dx of [-1.95, 1.95]) for (const dz of [-0.35, 0.35]) box(0.11, BENCH.y - 0.1, 0.11, darkWood, dx, (BENCH.y - 0.1) / 2, BENCH.z + dz, bench);
-  const runner = box(4.0, 0.012, 0.8, std({ color: '#d9ccae', roughness: 0.95, normalMap: grain.normalMap }), 0, BENCH.y - 0.008, BENCH.z, bench);
-  runner.receiveShadow = true;
-  const shelf = new THREE.Group(); bench.add(shelf);
-  box(4.4, 0.07, 0.4, darkWood, 0, BENCH.shelfY - 0.035, BENCH.shelfZ, shelf);
-  const board = new THREE.Group(); bench.add(board);
-  box(4.0, 1.25, 0.04, std({ color: '#efe5cc', roughness: 0.96 }), 0, BENCH.y + 0.66, BENCH.z - 0.45, board).receiveShadow = true;
-  box(4.1, 0.07, 0.1, wood, 0, BENCH.y + 1.32, BENCH.z - 0.44, board);
-  const gallery = new THREE.Group(); bench.add(gallery);
-  const frameMats = ['#b98d3f', '#4a2c1c', '#2d5560'].map((c) => std({ color: c, metalness: c === '#b98d3f' ? 0.75 : 0.1, roughness: 0.35 }));
-  const galleryBars = [[4.5, 0.13, 0, 2.3], [4.5, 0.13, 0, 0.62], [0.13, 1.8, -2.2, 1.46], [0.13, 1.8, 2.2, 1.46]].map(([w, h, x, y]) => box(w, h, 0.1, frameMats[0], x, y, BENCH.z + 0.52, gallery));
+  // ---- son seviye: duvardaki resme seçilen çerçeve
+  const picFrame = new THREE.Group(); scene.add(picFrame);
+  const frameMats = ['#c49a45', '#5a3620', '#2d6472'].map((c, i) => std({ color: c, metalness: i ? 0.1 : 0.75, roughness: 0.35 }));
+  const frameBars = [[4.7, 0.14, 0, 1.55], [4.7, 0.14, 0, -1.3], [0.14, 2.85, -2.3, 0.12], [0.14, 2.85, 2.3, 0.12]].map(([w, h, x, y]) => box(w, h, 0.09, frameMats[0], G.WALL[0] + x, G.WALL[1] + y, 0.05, picFrame));
+  picFrame.visible = false;
 
-  const graphite = std({ color: '#c9c2b4', roughness: 0.9 }), charcoal = new THREE.LineBasicMaterial({ color: '#2b2622' });
-  const props = new Map();
-  const drop = (g) => { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); };
-  function prop(id, shape, height, sketch) {
-    let g = props.get(id);
-    if (!g || g.userData.shape !== shape || g.userData.sketch !== sketch) {
-      if (g) drop(g);
-      const inner = createProp(shape), size = new THREE.Box3().setFromObject(inner).getSize(new THREE.Vector3());
-      inner.scale.setScalar(height / size.y);
-      // Taslak: açık kâğıt biçim, füzen kenar çizgisi.
-      if (sketch) { const meshes = []; inner.traverse((o) => { if (o.isMesh) meshes.push(o); }); for (const o of meshes) { o.material = graphite; o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), charcoal)); } }
-      inner.traverse((o) => { o.castShadow = true; });
-      g = new THREE.Group(); g.add(inner); scene.add(g);
-      g.userData = { shape, sketch, height };
-      props.set(id, g);
+  // ---- duvar: ipucu çizgisi ve hedef halkası (ayrı düzlem); bulunan gölge ise duvarın kendisinde renklenir
+  const WW = G.W * G.CELL, WH = G.H * G.CELL, PPU = 150;
+  const sheetCanvas = () => { const c = document.createElement('canvas'); c.width = Math.round(WW * PPU); c.height = Math.round(WH * PPU); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t, ink: c.getContext('2d') }; };
+  const lineSheet = sheetCanvas(), hueSheet = sheetCanvas();
+  add(new THREE.PlaneGeometry(WW, WH), new THREE.MeshBasicMaterial({ map: lineSheet.t, transparent: true, depthWrite: false, toneMapped: false }), G.WALL[0], G.WALL[1], 0.012, scene);
+  const hue = { uHue: { value: hueSheet.t }, uReveal: { value: 0 }, uTime: { value: 0 } };
+  wall.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, hue);
+    sh.vertexShader = 'varying vec3 vSpot;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vSpot = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vSpot;\nuniform sampler2D uHue;\nuniform float uReveal;\nuniform float uTime;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+  #if defined( USE_SHADOWMAP ) && NUM_SPOT_LIGHT_SHADOWS > 0
+  if (uReveal > 0.0) {
+    vec2 q = (vSpot.xy - vec2(${G.WALL[0].toFixed(3)}, ${G.WALL[1].toFixed(3)})) / vec2(${WW.toFixed(3)}, ${WH.toFixed(3)}) + 0.5;
+    if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
+      SpotLightShadow sl = spotLightShadows[ 0 ];
+      float open_ = getShadow( spotShadowMap[ 0 ], sl.shadowMapSize, sl.shadowIntensity, sl.shadowBias, sl.shadowRadius, vSpotLightCoord[ 0 ] );
+      vec4 c = texture2D( uHue, q );
+      // Boya alttan yukarı yürür; sonra gölgenin içinde ışıltı dolaşır.
+      float risen = smoothstep( 0.0, 0.08, uReveal * 1.15 - q.y );
+      float wave = 0.92 + 0.14 * sin( vSpot.y * 7.0 + vSpot.x * 3.0 - uTime * 2.2 );
+      outgoingLight = mix( outgoingLight, c.rgb * wave, c.a * ( 1.0 - open_ ) * risen * 0.96 );
+      outgoingLight += vec3( 1.0, 0.72, 0.32 ) * c.a * risen * open_ * ( 1.0 - open_ ) * ( 2.2 + 0.6 * sin( uTime * 3.0 ) );
     }
-    return g;
   }
-
-  // ---- lamba görevleri: ışığın önündeki kesme nesneler
-  const cutouts = new THREE.Group(); scene.add(cutouts);
-  const cutMat = std({ color: '#8a5a34', roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide });
-  const CUT_AT = (n, i) => (n === 1 ? [0.1, 0] : [i ? 0.95 : -0.55, i ? -0.25 : 0.1]);
-  const cutPos = (at) => { const s = G.DEPTH; return [G.LAMP[0] + s * (G.WALL[0] + at[0] - G.LAMP[0]), G.LAMP[1] + s * (G.WALL[1] + at[1] - G.LAMP[1]), G.LAMP[2] * (1 - s)]; };
-  const lampAt = (l) => [G.LAMP[0] + l.x * 0.13, G.LAMP[1] + l.y * 0.11, G.LAMP[2] + l.d * 0.12];
-  const cutK = (n) => (n === 1 ? 0.8 : 0.6);
-  function setCutouts(shapes) {
-    cutouts.clear();
-    shapes.forEach((shape, i) => {
-      const k = cutK(shapes.length) * G.DEPTH;
-      const list = G.SILHOUETTES[shape].map((poly) => new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x * k, y * k))));
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(list, { depth: 0.04, bevelEnabled: false }), cutMat);
-      m.position.set(...cutPos(CUT_AT(shapes.length, i))); m.position.z -= 0.02; m.castShadow = true;
-      cutouts.add(m);
-      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 3, 6), brass); cord.position.set(m.position.x, m.position.y + k * 1.1 + 1.5, m.position.z); cutouts.add(cord);
-    });
-  }
-  /** Lamba verilen yerdeyken kesmelerin duvardaki gölge çokgenleri (duvar merkezine göre). */
-  function lightShadow(shapes, lamp) {
-    const L = lampAt(lamp), out = [];
-    shapes.forEach((shape, i) => {
-      const at = CUT_AT(shapes.length, i), c = cutPos(at), k = cutK(shapes.length) * G.DEPTH;
-      for (const poly of G.SILHOUETTES[shape]) out.push(poly.map(([x, y]) => {
-        const P = [c[0] + x * k, c[1] + y * k, c[2]], t = L[2] / (L[2] - P[2]);
-        return [L[0] + (P[0] - L[0]) * t - G.WALL[0], L[1] + (P[1] - L[1]) * t - G.WALL[1]];
-      }));
-    });
-    return out;
-  }
-
-  // ---- duvar resmi: canlanan gölge, ipucu çizgisi, hedef halkası
-  const WW = G.W * G.CELL, WH = G.H * G.CELL, PPU = 180;
-  const paintCanvas = document.createElement('canvas'); paintCanvas.width = Math.round(WW * PPU); paintCanvas.height = Math.round(WH * PPU);
-  const ink = paintCanvas.getContext('2d');
-  const paintTex = new THREE.CanvasTexture(paintCanvas); paintTex.colorSpace = THREE.SRGBColorSpace;
-  add(new THREE.PlaneGeometry(WW, WH), new THREE.MeshBasicMaterial({ map: paintTex, transparent: true, depthWrite: false, toneMapped: false }), G.WALL[0], G.WALL[1], 0.012);
+  #endif
+  #include <opaque_fragment>`);
+  };
   const toPx = (x, y) => [(x + WW / 2) * PPU, (WH / 2 - y) * PPU];
-  let wallSpec = null, wallKey = '', wallAge = 0, wallWait = 0;
-  function trace(polys) {
+  let wallSpec = null, wallKey = '', wallAge = 0;
+  function trace(ink, polys) {
     ink.beginPath();
     for (const poly of polys) {
       let area = 0;
@@ -356,42 +357,33 @@ export function createRoom(canvas, { reducedMotion }) {
       ink.closePath();
     }
   }
-  const placed = (p) => G.SILHOUETTES[p.shape].map((poly) => poly.map(([x, y]) => [x * p.k + p.at[0], y * p.k + p.at[1]]));
+  const placed = (p) => { const f = Math.abs(p.roll || 0) === 180 ? -1 : 1; return G.SILHOUETTES[p.shape].map((poly) => poly.map(([x, y]) => [x * f * p.k + p.at[0], y * f * p.k + p.at[1]])); };
   function outline(polys, colour, width, dash) {
+    const ink = lineSheet.ink;
     ink.save();
-    trace(polys); ink.setLineDash(dash); ink.lineWidth = width; ink.strokeStyle = colour; ink.stroke();
+    trace(ink, polys); ink.setLineDash(dash); ink.lineWidth = width; ink.strokeStyle = colour; ink.stroke();
     ink.globalCompositeOperation = 'destination-out'; ink.fill(); // iç çizgiler silinir
     ink.restore();
   }
   function paint() {
-    ink.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-    const w = wallSpec, k = reducedMotion ? 1 : Math.min(1, wallAge / 1.3);
-    for (const c of w.circles || []) { const [px, py] = toPx(...c); ink.beginPath(); ink.arc(px, py, 26, 0, 7); ink.setLineDash([8, 8]); ink.lineWidth = 6; ink.strokeStyle = 'rgba(255,244,218,.75)'; ink.stroke(); ink.setLineDash([]); }
-    for (const p of w.ghost || []) outline(placed(p), 'rgba(255,240,210,.75)', 9, [20, 14]);
-    if (w.target) outline(w.target, 'rgba(255,244,218,.85)', 9, [20, 14]);
+    const w = wallSpec, ink = lineSheet.ink, col = hueSheet.ink;
+    ink.clearRect(0, 0, lineSheet.c.width, lineSheet.c.height);
+    col.clearRect(0, 0, hueSheet.c.width, hueSheet.c.height);
+    for (const c of w.circles || []) { const [px, py] = toPx(...c); ink.beginPath(); ink.arc(px, py, 22, 0, 7); ink.setLineDash([7, 7]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,244,218,.75)'; ink.stroke(); ink.setLineDash([]); }
+    for (const p of w.ghost || []) outline(placed(p), 'rgba(255,240,210,.75)', 8, [17, 12]);
     for (const p of w.paint || []) {
       const [light, dark] = COLOURS[p.shape], polys = placed(p), ys = polys.flat().map((q) => q[1]), [, y0] = toPx(0, Math.max(...ys)), [, y1] = toPx(0, Math.min(...ys)), [cx] = toPx(p.at[0], 0);
-      ink.save();
-      ink.globalAlpha = Math.min(1, k * 2);
-      trace(polys); ink.shadowColor = '#ffcf7a'; ink.shadowBlur = 36; ink.lineWidth = 12; ink.strokeStyle = '#ffd98c'; ink.stroke(); ink.shadowBlur = 0;
-      ink.clip();
-      const g = ink.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, light); g.addColorStop(1, dark);
-      ink.fillStyle = g; ink.fillRect(0, y0 - 10, paintCanvas.width, (y1 - y0 + 20) * k);
-      const hi = ink.createRadialGradient(cx - 40, y0 + (y1 - y0) * 0.35, 4, cx - 40, y0 + (y1 - y0) * 0.35, (y1 - y0) * 0.5);
-      hi.addColorStop(0, 'rgba(255,248,225,.42)'); hi.addColorStop(1, 'rgba(255,248,225,0)');
-      ink.fillStyle = hi; ink.fillRect(0, y0, paintCanvas.width, (y1 - y0) * k);
-      ink.restore();
+      const g = col.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, light); g.addColorStop(1, dark);
+      col.save();
+      col.fillStyle = col.strokeStyle = g; col.lineJoin = col.lineCap = 'round';
+      trace(col, polys); col.lineWidth = 26; col.stroke(); col.fill(); // taşma payı: gerçek gölgenin kenarı da boyansın
+      col.globalCompositeOperation = 'source-atop';
+      const hi = col.createRadialGradient(cx - 30, y0 + (y1 - y0) * 0.35, 4, cx - 30, y0 + (y1 - y0) * 0.35, (y1 - y0) * 0.45);
+      hi.addColorStop(0, 'rgba(255,250,232,.55)'); hi.addColorStop(1, 'rgba(255,250,232,0)');
+      col.fillStyle = hi; col.fillRect(cx - (y1 - y0), y0, (y1 - y0) * 2, y1 - y0);
+      col.restore();
     }
-    if (w.paint?.length && !reducedMotion && wallAge < 4) {
-      const p = w.paint[0];
-      for (let i = 0; i < 18; i++) {
-        const a = i * 2.39996, t = (wallAge * 0.35 + i / 18) % 1, rr = (0.45 + t * 0.8) * p.k * PPU, [cx, cy] = toPx(...p.at);
-        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 1.15 - t * 80, q = (1 - t) * 11 + 2;
-        ink.strokeStyle = `rgba(255,232,170,${(1 - t) * Math.max(0, 1 - wallAge / 4)})`; ink.lineWidth = 3;
-        ink.beginPath(); ink.moveTo(x - q, y); ink.lineTo(x + q, y); ink.moveTo(x, y - q); ink.lineTo(x, y + q); ink.stroke();
-      }
-    }
-    paintTex.needsUpdate = true;
+    lineSheet.t.needsUpdate = true; hueSheet.t.needsUpdate = true;
   }
 
   // ---- kompozisyon yardım çizgileri (üçgen ve simetri ekseni)
@@ -415,7 +407,7 @@ export function createRoom(canvas, { reducedMotion }) {
     for (const m of lines.children) m.geometry.dispose();
     lines.clear();
     if (!spec) return;
-    if (spec.pts) spec.pts.forEach((p, i) => rod(p, spec.pts[(i + 1) % 3], spec.bad ? red : gold));
+    if (spec.pts) spec.pts.forEach((p, i) => rod(p, spec.pts[(i + 1) % spec.pts.length], spec.bad ? red : gold));
     if (spec.axis) { const a = spec.axis, t = a.tilt || 0; rod([a.x - t / 2, a.y0, a.z], [a.x + t / 2, a.y1, a.z], spec.bad ? red : gold, true); }
   }
 
@@ -437,122 +429,66 @@ export function createRoom(canvas, { reducedMotion }) {
   }
 
   // ---- görev sahnesi
-  let dirty = true, taskKey = '', topKey = '', pieces = [], view = null, lit = 0, litGoal = 0, fit = 1, lampKey = '';
-  const BENCH_CAM = { pos: V([0, 2.35, 7.3]), look: V([0, 1.5, 0.6]) };
-  const trayX = (i, n) => (n > 1 ? -1.75 + (3.5 * i) / (n - 1) : 0);
-  const PSCALE = 1.3;
+  let dirty = true, taskKey = '', hungKey = '', pieces = [], lit = 0, litGoal = 0, fit = 1, lampKey = '', sway = false, shown = [];
+  const at2 = (p, o) => [p.at[0] + o.u, p.at[1] + o.v];
+  function place(h, p, o) {
+    h.matrix.set(...G.matrix(h.userData.centre, p.at, o));
+    h.matrixWorldNeedsUpdate = true;
+    dirty = true;
+  }
   /** Kuralların durumundan sahneyi kurar; vis = ekrandaki (ara) değerler. */
   function sync(S, vis) {
-    const t = S.task, info = window.GOLGE_LEVELS.LEVELS[S.lv], key = `${S.lv}:${S.ti}:${t.mech}`;
+    const t = S.task, info = window.GOLGE_LEVELS.LEVELS[S.lv];
+    const key = `${S.lv}:${S.ti}:${t.pieces.map((p) => p.shape).join()}`;
     setRoom(info.room);
     if (key !== taskKey) {
-      taskKey = key; topKey = ''; dirty = true;
+      taskKey = key; dirty = true; shown = [];
       for (const p of pieces) drop(p);
+      for (const g of geometries.values()) g.dispose(); // önceki görevin parçaları bellekten atılır
+      geometries.clear();
       // Birden çok parça: her biri ayrı malzeme, hangisinin tutulduğu seçilsin.
       const mats = Object.keys(MATS), from = Math.max(0, mats.indexOf(info.mat));
-      pieces = t.mech === 'turn' ? t.pieces.map((p, i) => sculptureMesh(p, i ? mats[(from + i * 2) % mats.length] : info.mat)) : [];
+      pieces = t.pieces.map((p, i) => sculptureMesh(p, i ? mats[(from + i * 2) % mats.length] : info.mat));
       for (const p of pieces) scene.add(p);
-      setCutouts(t.mech === 'light' ? t.shapes : []);
-      for (const [, g] of props) drop(g);
-      props.clear();
     }
-    const placing = t.mech === 'place';
-    const hung = S.stage !== 'play' && S.stage !== 'intro'; // düzen bitince raf ve kullanılmayanlar çekilir
-    bench.visible = placing; shelf.visible = placing && !hung && !!(t.choose || t.platforms); board.visible = placing && t.view === 'sketch'; gallery.visible = placing && !!t.gallery && !!S.gallery.frame;
-    if (gallery.visible) for (const b of galleryBars) b.material = frameMats[S.gallery.frame - 1];
-    roundTable.visible = !placing && t.mech === 'turn' && !t.pieces.some((p) => p.move);
-    eye.goal = placing ? BENCH_CAM : eye.finale ? CLOSE : HOME;
+    const found = S.stage === 'found' || S.stage === 'levelDone';
+    sway = found && !reducedMotion && !t.lamp;
     pieces.forEach((h, i) => {
-      h.visible = !t.choose || S.pick === t.pieces[0].shape;
-      const o = vis.pose[i] || { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0 }, C = h.userData.centre;
-      qp.setFromAxisAngle(V([1, 0, 0]), o.pitch * DEG); qy.setFromAxisAngle(V([0, 1, 0]), o.yaw * DEG); qr.setFromAxisAngle(rayAxis, o.roll * DEG);
-      // Bulununca heykel duvardaki resmi örtmesin: tek parça küçülüp aşağı süzülür, çok parça çekilir.
-      const solved = S.stage !== 'play' && S.stage !== 'intro';
-      h.userData.to = solved ? (t.pieces.length > 1 ? [0.001, -0.9] : [0.55, -0.55]) : [1, 0];
-      const q = qr.clone().multiply(qy).multiply(qp), pos = [C[0] + o.u * G.DEPTH, C[1] + o.v * G.DEPTH + (h.userData.dy || 0), C[2]];
-      h.userData.y0 = pos[1] - (h.userData.dy || 0);
-      if (!q.equals(h.quaternion) || Math.abs(h.position.x - pos[0]) > 1e-4 || Math.abs(h.position.y - pos[1]) > 1e-4) { h.quaternion.copy(q); h.position.set(...pos); dirty = true; }
+      const p = t.pieces[i], o = vis.pose[i] || { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+      const sig = `${o.yaw},${o.pitch},${o.roll},${o.u},${o.v},${o.s}`;
+      h.userData.pose = o; h.userData.piece = p;
+      if (shown[i] !== sig) { shown[i] = sig; place(h, p, o); }
     });
-    const l = t.mech === 'light' ? lampAt(vis.lamp) : G.LAMP;
+    const l = t.lamp ? G.lampAt(vis.lamp) : G.LAMP;
     if (l.join() !== lampKey) {
       lampKey = l.join(); dirty = true;
       lamp.position.set(...l); lampBody.position.set(...l); glow.position.set(...l);
       const stem = Math.max(0.05, l[1] - 0.55);
       lampStand.scale.y = stem; lampStand.position.set(l[0], stem / 2, l[2]); lampFoot.position.set(l[0], 0.03, l[2]);
-      lamp.angle = t.mech === 'light' ? 0.6 : 0.47;
     }
-    // Yardımcı tabak (L9): seçilecek gerçek nesneler rafta / sehpada.
-    if (t.mech === 'turn' && t.choose) t.choose.forEach((shape, i) => {
-      const g = prop(`pick:${shape}`, shape, window.GOLGE_LEVELS.ITEM[shape][0] * 1.35, false);
-      if (S.pick === shape) g.position.set(TABLE.x, TABLE.y, TABLE.z); else g.position.set(-2.1 + i * 0.95, 0.52, 1.7);
-    });
-    // Bulunan nesneler yuvarlak masaya iner: en yükseği ortada, ikisi yanlarda (simetrik üçgen).
-    if (!placing && !t.choose && roundTable.visible) {
-      const n = S.ti + (S.stage === 'play' || S.stage === 'intro' ? 0 : 1);
-      const names = [...new Set(info.tasks.slice(0, n).flatMap((q) => (q.pieces ? q.pieces.map((p) => p.shape) : q.shapes || [])))];
-      const tall = (x) => window.GOLGE_LEVELS.ITEM[x][0];
-      names.sort((x, y) => tall(y) - tall(x));
-      const pick = names.length > 3 ? [names[0], ...names.slice(-2)] : names;
-      pick.forEach((shape, i) => {
-        const g = prop(`top:${shape}`, shape, tall(shape) * 1.35, false);
-        g.position.set(TABLE.x + [0, -0.55, 0.55][i], TABLE.y, TABLE.z + (i ? 0.12 : -0.1));
-      });
-      for (const [id, g] of props) if (id.startsWith('top:')) g.visible = pick.includes(id.slice(4));
-      if (pick.join() !== topKey) { topKey = pick.join(); dirty = true; }
-    }
-    if (placing) {
-      const all = [...t.items, ...(t.platforms || [])];
-      const plats = t.platforms || [];
-      for (const q of plats) {
-        const g = prop(q.id, q.id, q.h * PSCALE, false), x = vis.px[q.id];
-        const p = x === null ? [trayX(all.indexOf(q), all.length), BENCH.shelfY, BENCH.shelfZ] : [x, BENCH.y, BENCH.z - 0.04];
-        if (g.visible !== !(hung && x === null)) { g.visible = !g.visible; dirty = true; }
-        if (g.position.x !== p[0] || g.position.y !== p[1]) { g.position.set(...p); dirty = true; }
-      }
-      for (const o of t.items) {
-        const h = window.GOLGE_LEVELS.ITEM[o.shape][0], g = prop(o.id, o.shape, h * PSCALE, t.view === 'sketch'), x = vis.x[o.id];
-        const under = x === null ? null : plats.find((q) => S.px[q.id] !== null && Math.abs(S.px[q.id] - x) <= 0.2);
-        const p = x === null ? [trayX(all.indexOf(o), all.length), BENCH.shelfY, BENCH.shelfZ] : [x, BENCH.y + (under ? under.h * PSCALE : 0), BENCH.z];
-        const s = S.size[o.id] || 1;
-        if (g.visible !== !(hung && x === null)) { g.visible = !g.visible; dirty = true; }
-        if (g.position.x !== p[0] || g.position.y !== p[1] || g.scale.x !== s) { g.position.set(...p); g.scale.setScalar(s); dirty = true; }
-      }
-
-    }
+    lamp.angle = t.lamp ? 0.6 : 0.47;
+    picFrame.visible = !!t.frame && !!S.frame && S.stage !== 'done';
+    if (picFrame.visible) for (const b of frameBars) b.material = frameMats[S.frame - 1];
+    const hk = JSON.stringify(S.hung);
+    if (hk !== hungKey) { hungKey = hk; paintGallery(S.hung); }
   }
-  const height = (id) => { const g = props.get(id); return g ? g.userData.height * g.scale.y : 0.4; };
-  /** Masadaki düzenin yardım/neden çizgileri. */
-  const benchPoint = (id) => { const g = props.get(id); return [g.position.x, g.position.y + height(id), BENCH.z + 0.3]; };
 
   function project(p) {
     const v = V(p).project(camera);
     return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight };
   }
-  /** Parmağın tutabileceği yerler (ekran pikseli). */
+  /** Parmağın tutabileceği yerler (ekran pikseli): parça (çevirir), gölgesi (taşır), lamba, eksen çizgisi. */
   function handles(S, vis) {
     const t = S.task, out = [], R = canvas.clientHeight * 0.13;
-    if (t.mech === 'turn') {
-      pieces.forEach((h, i) => {
-        if (!h.visible) return;
-        const p = t.pieces[i];
-        out.push({ kind: 'turn', id: i, r: R, ...project(h.position.toArray()) });
-        if (p.move) out.push({ kind: 'move', id: i, r: R, ...project([G.WALL[0] + p.at[0] + vis.pose[i].u, G.WALL[1] + p.at[1] + vis.pose[i].v, 0]) });
-      });
-      if (t.choose) for (const shape of t.choose) { const g = props.get(`pick:${shape}`); if (g) out.push({ kind: 'pick', id: shape, r: R * 0.6, ...project([g.position.x, g.position.y + height(`pick:${shape}`) / 2, g.position.z]) }); }
-    } else if (t.mech === 'light') out.push({ kind: 'lamp', id: 0, r: R * 1.6, ...project(lampAt(vis.lamp)) });
-    else {
-      for (const o of [...t.items, ...(t.platforms || [])]) {
-        const g = props.get(o.id);
-        if (g && !(t.fixed || []).includes(o.id)) out.push({ kind: 'item', id: o.id, r: R * 0.75, ...project([g.position.x, g.position.y + height(o.id) * 0.5, g.position.z]) });
-      }
-      if (t.rule?.axis) out.push({ kind: 'axis', id: 'axis', r: R * 0.5, ...project([S.axis, BENCH.y + 1.25, BENCH.z + 0.3]) });
-    }
+    if (t.lamp) return [{ kind: 'lamp', id: 0, r: R * 1.6, ...project(G.lampAt(vis.lamp)) }];
+    pieces.forEach((h, i) => {
+      const p = t.pieces[i], e = h.matrix.elements;
+      if (p.lock) return;
+      out.push({ kind: 'turn', id: i, r: R, ...project([e[12], e[13], e[14]]) });
+      if (p.move) { const [x, y] = at2(p, vis.pose[i]); out.push({ kind: 'move', id: i, r: R, ...project([G.WALL[0] + x, G.WALL[1] + y, 0]) }); }
+    });
+    if (t.rule?.axis) out.push({ kind: 'axis', id: 'axis', r: R * 0.6, ...project([G.WALL[0] + S.axis, G.WALL[1] + 1.25, 0.05]) });
     return out;
-  }
-  // Ekrandaki yatay konumu tezgâh düzlemindeki x'e çevirir.
-  function benchX(px) {
-    const a = project([0, BENCH.y + 0.3, BENCH.z]).x, b = project([1, BENCH.y + 0.3, BENCH.z]).x;
-    return (px - a) / (b - a);
   }
   const unitPx = () => Math.abs(project([G.WALL[0] + 1, G.WALL[1], 0]).x - project([G.WALL[0], G.WALL[1], 0]).x);
 
@@ -579,22 +515,20 @@ export function createRoom(canvas, { reducedMotion }) {
       flame.scale.set(1 + 0.06 * Math.sin(now * 13), 1.9 + 0.22 * Math.sin(now * 8.3) * Math.sin(now * 3.1), 1);
       dust.position.y = Math.sin(now * 0.23) * 0.06; dust.position.x = Math.sin(now * 0.11) * 0.08;
     }
-    if (wallSpec) { wallAge += dt; wallWait -= dt; if (wallSpec.paint?.length && wallAge < 4.2 && wallWait <= 0) { wallWait = 0.06; paint(); } }
-    for (const h of pieces) {
-      const [s, dy] = h.userData.to || [1, 0], now_ = h.scale.x, was = h.userData.dy || 0;
-      if (Math.abs(now_ - s) < 0.002 && Math.abs(was - dy) < 0.002) continue;
-      const e = reducedMotion ? 1 : Math.min(1, dt * 3.2);
-      h.scale.setScalar(now_ + (s - now_) * e); h.userData.dy = was + (dy - was) * e; h.position.y = h.userData.y0 + h.userData.dy; dirty = true;
-    }
+    if (wallSpec?.paint?.length) wallAge += dt;
+    hue.uReveal.value = wallSpec?.paint?.length ? (reducedMotion ? 1 : Math.min(1, wallAge / 1.4)) : 0;
+    hue.uTime.value = reducedMotion ? 0 : now;
+    // Bulununca parçalar hafifçe salınır: gerçek gölge duvarda kıpırdar.
+    if (sway) pieces.forEach((h, i) => { const o = h.userData.pose; place(h, h.userData.piece, { ...o, roll: o.roll + 1.6 * Math.sin(wallAge * 2.1 + i * 2) * Math.min(1, wallAge) }); shown[i] = ''; });
     if (dirty) { renderer.shadowMap.needsUpdate = true; dirty = false; }
     renderer.render(scene, camera);
   }
 
   setRoom('studio');
   return {
-    sync, frame, resize, project, handles, benchX, unitPx, guides, benchPoint, lightShadow, BENCH,
+    sync, frame, resize, project, handles, unitPx, guides,
     light(on, instant) { litGoal = on ? 1 : 0.55; if (instant || reducedMotion) lit = litGoal; },
-    finale(on) { eye.finale = on; },
+    finale(on) { eye.finale = on; eye.goal = on ? CLOSE : HOME; for (const a of galleryArt) a.mat.emissiveIntensity = on ? 0.72 : 0.32; },
     wall(spec) {
       const key = JSON.stringify(spec);
       if (key === wallKey) return;

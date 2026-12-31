@@ -4,269 +4,273 @@
   const G = window.GOLGE_SHAPES, D = window.GOLGE_LEVELS;
   const STEP = 4;          // bir çevirme adımı (derece)
   const MOVE = 0.08;       // duvarda bir kaydırma adımı
+  const SIZE = 0.08;       // bir boy adımı
   const THRESH = 0.76;     // tek parçanın gölgesi hedefle bu kadar örtüşünce duruşu doğru
   const DOTS = [0.42, 0.52, 0.6, 0.68, THRESH];
   const SPOT = 0.17;       // yeri belli parçalarda kabul payı (duvar birimi)
-  const XMAX = 1.6;        // masanın yarı eni
   const SOLO = new Set(['solo', 'new']);
   const AXES = { y: 'yaw', p: 'pitch', r: 'roll' };
   const LEVELS = D.LEVELS.map((l, i) => ({ id: l.id, phase: i < 5 ? 'guided' : i < 10 ? 'transfer' : 'independent' }));
   const L = (n) => D.LEVELS[n - 1].id;
   const ERROR_TO_LEVEL = {
-    E_TEPE: L(11), E_ARALIK: L(12), E_SAYI: L(12), E_CAKISMA: L(12), E_DENGE: L(13), E_AYNI: L(14), E_ORAN: L(16),
-    E_EKSEN: L(17), E_ESIT: L(18), E_ODAK: L(19), E_BICIM: L(9), E_ISIK: L(7), E_GALERI: L(20),
+    E_BICIM: L(9), E_ISIK: L(7), E_TEPE: L(14), E_ARALIK: L(12), E_SAYI: L(12), E_CAKISMA: L(12), E_DENGE: L(13), E_TABAN: L(13),
+    E_ODAK: L(15), E_ORAN: L(16), E_EKSEN: L(17), E_ESIT: L(18), E_GALERI: L(20),
   };
 
   const r2 = (v) => Math.round(v * 100) / 100;
   const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const copy = (x) => JSON.parse(JSON.stringify(x));
   const task = (S) => S.task;
   const def = (S) => D.LEVELS[S.lv];
   const id = (S) => def(S).id;
+  const taskId = (S) => `${id(S)}-T${S.ti + 1}`;
   const maxHint = (S) => (SOLO.has(task(S).kind) ? 1 : 2);
 
-  // ---- kompozisyon: simetrik üçgen (tepe ortada, iki yanda birer nesne, eşit uzaklık)
-  function size(shape) {
+  // ---- duvardaki gölgelerin ölçüleri
+  function bounds(shape, roll = 0) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const poly of G.SILHOUETTES[shape]) for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return [y1 - y0, x1 - x0];
+    const flip = Math.abs(roll) === 180 ? -1 : 1;
+    for (const poly of G.SILHOUETTES[shape]) for (const [a, b] of poly) { const x = a * flip, y = b * flip; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, x1, y0, y1 };
   }
-  function judge(list, rule = {}, axisX = 0, prev = null) {
-    // list: [{ id, shape, x, h, w, lift, s }]
+  /** Parçanın gölgesi: orta x, taban ve tepe yüksekliği, en (duvar birimi). */
+  function shadow(q, o) {
+    const b = bounds(q.shape, q.target?.roll), k = q.k * (o.s || 1);
+    const y = q.at[1] + (o.v || 0);
+    return { shape: q.shape, x: r2(q.at[0] + (o.u || 0)), base: r2(y + b.y0 * k), top: r2(y + b.y1 * k), w: r2((b.x1 - b.x0) * k), s: o.s || 1 };
+  }
+  const wallList = (S) => task(S).pieces.map((q, i) => shadow(q, S.pose[i]));
+  /** Simetrik üçgen: üçgen kendi içinde ölçülür (tepe kendi tabanının ortasında, yanlar aynı hizada). */
+  function judge(list, rule = {}, axisX = 0) {
     if (list.length !== 3) return 'E_SAYI';
     const l = [...list].sort((a, b) => a.x - b.x);
-    for (let i = 0; i < 2; i++) if (l[i + 1].x - l[i].x < (l[i].w * (l[i].s || 1) + l[i + 1].w * (l[i + 1].s || 1)) / 2 - 0.04) return 'E_CAKISMA';
-    const top = (o) => o.h * (o.s || 1) + (o.lift || 0);
-    const byTop = [...list].sort((a, b) => top(b) - top(a)), apex = byTop[0];
-    if (rule.focus && apex.shape !== rule.focus) return rule.platformFocus ? 'E_TEPE' : 'E_ODAK';
-    if (top(apex) - top(byTop[1]) < 0.1 || Math.abs(apex.x) > 0.15) return 'E_TEPE';
-    const sides = list.filter((o) => o !== apex);
-    if (sides[0].x * sides[1].x >= 0 || (sides[0].x - apex.x) * (sides[1].x - apex.x) >= 0) return 'E_DENGE';
-    if (Math.abs(Math.abs(sides[0].x - apex.x) - Math.abs(sides[1].x - apex.x)) > 0.22) return 'E_ARALIK';
+    for (let i = 0; i < 2; i++) if (l[i + 1].x - l[i].x < ((l[i].w + l[i + 1].w) / 2) * 0.72) return 'E_CAKISMA';
+    const byTop = [...list].sort((a, b) => b.top - a.top), apex = rule.focus ? list.find((o) => o.shape === rule.focus) : byTop[0];
+    if (rule.focus && byTop[0] !== apex) return 'E_ODAK';
+    const sides = list.filter((o) => o !== apex).sort((a, b) => a.x - b.x);
+    if (apex.top - Math.max(sides[0].top, sides[1].top) < 0.1) return 'E_TEPE';
+    if (apex.x <= sides[0].x || apex.x >= sides[1].x) return 'E_DENGE';
+    if (Math.abs(sides[0].base - sides[1].base) > 0.2 || apex.base < Math.min(sides[0].base, sides[1].base) - 0.2) return 'E_TABAN';
+    if (Math.abs(apex.x - (sides[0].x + sides[1].x) / 2) > 0.14) return 'E_ARALIK';
     if (rule.twins && sides[0].shape !== sides[1].shape) return 'E_ESIT';
-    if (rule.ratio) {
-      const unit = apex.s || 1;
-      for (const o of list) if (Math.abs((o.s || 1) / unit / (rule.ratio[o.id] / rule.ratio[apex.id]) - 1) > 0.11) return 'E_ORAN';
-    }
+    if (rule.ratio && sides.some((o) => Math.abs(o.s / apex.s - 1) > 0.11)) return 'E_ORAN';
     if (rule.axis && Math.abs(axisX - apex.x) > 0.1) return 'E_EKSEN';
-    if (rule.differ && prev && apex.shape === prev) return 'E_AYNI';
     return null;
   }
-  // Masadaki nesneler (yükselti altındaysa boyu eklenir).
-  function table(S) {
-    const t = task(S);
-    return t.items.filter((o) => S.x[o.id] !== null).map((o) => {
-      const [h, w] = D.ITEM[o.shape], x = S.x[o.id];
-      const under = (t.platforms || []).find((q) => S.px[q.id] !== null && Math.abs(S.px[q.id] - x) <= 0.2);
-      return { id: o.id, shape: o.shape, x, h, w, lift: under ? under.h : 0, s: S.size[o.id] || 1 };
-    });
-  }
-  // Duvardaki parçalar (kurallı gölge görevleri).
-  const wallList = (S) => task(S).pieces.map((q, i) => {
-    const [h, w] = size(q.shape), o = S.pose[i];
-    return { id: String(i), shape: q.shape, x: r2(q.at[0] + o.u), h: h * q.k, w: w * q.k * 0.8, lift: q.at[1] + o.v + 0 };
-  });
-  // Duvarda taban yüksekliği: parçanın alt kenarı.
-  const wallJudge = (S) => judge(wallList(S).map((o, i) => ({ ...o, lift: o.lift - o.h / 2 + 1 })), task(S).rule);
 
   // ---- gölge ölçüleri
   const axesOf = (q) => [...q.axes].map((c) => AXES[c]);
+  const aim = (q, a) => q.target?.[a] || 0;
   const posed = (S, i) => {
     const q = task(S).pieces[i], o = S.pose[i];
     if (!axesOf(q).length) return true;
-    return G.pose(q, o) >= THRESH || (axesOf(q).every((a) => Math.abs(o[a]) <= 8) && G.pose(q, o) >= THRESH - 0.06);
+    const v = G.pose(q, o);
+    return v >= THRESH || (v >= THRESH - 0.06 && axesOf(q).every((a) => Math.abs(wrap(o[a] - aim(q, a))) <= 8));
   };
-  const spotted = (S, i) => Math.hypot(S.pose[i].u, S.pose[i].v) <= SPOT;
-  const lightError = (S) => {
-    const t = task(S), l = S.lamp, a = t.aim;
-    return (t.params.includes('x') ? Math.max(Math.abs(l.x - a.x), Math.abs(l.y - a.y)) : 0) <= 1 && (t.params.includes('d') ? Math.abs(l.d - a.d) : 0) <= 1 ? null : 'E_ISIK';
-  };
+  const spotted = (S, i) => Math.hypot(S.pose[i].u, S.pose[i].v) <= SPOT && Math.abs(S.pose[i].s - 1) <= 0.11;
+  const lampKeys = (t) => [...(t.lamp.includes('x') ? ['x', 'y'] : []), ...(t.lamp.includes('d') ? ['d'] : [])];
+  const lampOff = (S) => lampKeys(task(S)).some((k) => Math.abs(S.lamp[k]) > 0.5);
   /** Şimdiki durum hedefi tutuyor mu? null = tuttu, yoksa neden. */
   function verdict(S) {
     const t = task(S);
-    if (t.mech === 'light') return lightError(S);
-    if (t.mech === 'place') return judge(table(S), t.rule || {}, S.axis, S.prevApex) || (t.gallery && !(S.gallery.light && S.gallery.frame) ? 'E_GALERI' : null);
-    if (t.choose && S.pick !== t.pieces[0].shape) return 'E_BICIM';
+    if (t.lamp) return lampOff(S) ? 'E_ISIK' : null;
     for (let i = 0; i < t.pieces.length; i++) if (!posed(S, i)) return 'E_BICIM';
-    if (t.rule) return wallJudge(S);
-    for (let i = 0; i < t.pieces.length; i++) if (t.pieces[i].move && !spotted(S, i)) return 'E_BICIM';
+    if (t.rule) return judge(wallList(S), t.rule, S.axis) || (t.frame && !S.frame ? 'E_GALERI' : null);
+    for (let i = 0; i < t.pieces.length; i++) if ((t.pieces[i].move || t.pieces[i].size) && !spotted(S, i)) return 'E_BICIM';
     return null;
   }
   const near = (S) => verdict(S) === null;
-  // Beş ışık: en uzak parçaya göre.
+  // Beş ışık: en uzak parçaya göre. Üçgen kurulmadan en çok iki ışık yanar.
   function score(S) {
     const t = task(S);
     if (near(S)) return 1;
-    if (t.mech === 'light') {
-      const l = S.lamp, a = t.aim, far = (t.params.includes('x') ? Math.abs(l.x - a.x) + Math.abs(l.y - a.y) : 0) + (t.params.includes('d') ? Math.abs(l.d - a.d) : 0);
-      return Math.max(0, THRESH - 0.01 - far * 0.045);
+    if (t.lamp) {
+      const far = lampKeys(t).reduce((n, k) => n + Math.abs(S.lamp[k]), 0);
+      return Math.max(0, THRESH - 0.01 - far * 0.04);
     }
-    if (t.mech === 'place') return 0;
     let worst = 1;
     t.pieces.forEach((q, i) => {
       let s = axesOf(q).length ? G.pose(q, S.pose[i]) : 1;
       if (q.move && !t.rule) s *= Math.max(0.3, 1 - Math.hypot(S.pose[i].u, S.pose[i].v) * 0.45);
       worst = Math.min(worst, s);
     });
-    return Math.min(worst, THRESH - 0.01);
+    return Math.min(worst, t.rule ? 0.55 : THRESH - 0.01);
   }
   const dots = (v) => DOTS.filter((d) => v >= d).length;
   // Yardımsız görevde ışıklar ancak ipucuyla ya da birkaç denemeden sonra görünür.
   const lit = (S) => !SOLO.has(task(S).kind) || S.hint > 0 || S.releases >= 5;
   // Kurallı görevde oyuncu "Bak" der; tek gölgede bırakıp beklemek yeter.
-  const needsLook = (t) => t.mech === 'place' || !!t.rule;
+  const needsLook = (t) => !!t.rule;
 
   // ---- görev kurma (tohumlu)
-  const far = (t) => (t.chance(0.5) ? 1 : -1) * STEP * t.int(16, 34);
-  function solution(S, t) {
-    const q = S.task;
-    if (q.mech !== 'place') return;
-    const ids = q.items.map((o) => o.id), rule = q.rule || {};
-    const plats = q.platforms || [];
-    const tall = (o) => D.ITEM[o.shape][0];
-    let pool = [...q.items].sort((a, b) => tall(b) - tall(a));
-    let three, lift = null;
-    if (rule.twins) {
-      const two = q.items.filter((o) => q.items.filter((x) => x.shape === o.shape).length === 2);
-      const apex = pool.find((o) => !two.includes(o) && tall(o) - tall(two[0]) > 0.1);
-      three = [apex, ...two];
-    } else if (rule.focus) {
-      const apex = q.items.find((o) => o.shape === rule.focus);
-      const others = [...pool].reverse().filter((o) => o !== apex);
-      three = [apex, others[0], others[1]];
-      if (plats.length && tall(apex) - Math.max(tall(others[0]), tall(others[1])) < 0.12) lift = plats[plats.length - 1];
-    } else if (rule.differ) {
-      const apex = q.items.find((o) => o.shape !== S.prevApex && o.shape !== 'mum') || q.items[1];
-      three = [apex, ...q.items.filter((o) => o !== apex)];
-      lift = plats[0];
-    } else if (q.fixed) {
-      const apex = q.items.find((o) => o.id === q.fixed[0]);
-      three = [apex, ...q.items.filter((o) => o !== apex)];
-    } else {
-      three = [pool[0], pool[1], pool[2]];
-      if (tall(pool[0]) - tall(pool[1]) < 0.1) lift = plats[0];
-    }
-    const sol = { x: {}, px: {}, size: {}, axis: 0 };
-    for (const i of ids) sol.x[i] = null;
-    const side = q.fixed ? Math.abs(q.items.find((o) => o.id === q.fixed[1]).at) : 0.8;
-    const spots = [0, -side, side];
-    three.forEach((o, i) => { sol.x[o.id] = q.fixed && o.id === q.fixed[1] ? o.at : q.fixed && i > 0 ? -q.items.find((x) => x.id === q.fixed[1]).at : spots[i]; });
-    for (const p of plats) sol.px[p.id] = null;
-    if (lift) sol.px[lift.id] = 0;
-    if (rule.ratio) for (const i of ids) sol.size[i] = rule.ratio[i];
-    q.solution = sol;
+  /** Üçgenin bir çözümü: her parçanın (u,v,s) hedefi. İpucu oku ve kilitli parçalar bunu kullanır. */
+  function solution(q) {
+    const tall = (p) => { const b = bounds(p.shape, p.target?.roll); return (b.y1 - b.y0) * p.k; };
+    const order = q.pieces.map((_, i) => i).sort((a, b) => tall(q.pieces[b]) - tall(q.pieces[a]));
+    const apex = q.rule.focus ? q.pieces.findIndex((p) => p.shape === q.rule.focus) : order[0];
+    const sides = [0, 1, 2].filter((i) => i !== apex);
+    const BASE = -0.75, sideTop = Math.max(...sides.map((i) => tall(q.pieces[i])));
+    const lift = Math.max(0, sideTop + 0.26 - tall(q.pieces[apex]));
+    const w = (i) => { const b = bounds(q.pieces[i].shape); return (b.x1 - b.x0) * q.pieces[i].k; };
+    const gap = Math.max(1.04, ...sides.map((i) => Math.ceil(((w(i) + w(apex)) / 2) * 0.78 / 0.08) * 0.08));
+    const at = (i, x, base) => { const p = q.pieces[i], b = bounds(p.shape, p.target?.roll); return { u: r2(Math.round((x - p.at[0]) / MOVE) * MOVE), v: r2(Math.round((base - b.y0 * p.k - p.at[1]) / MOVE) * MOVE), s: 1 }; };
+    const sol = [];
+    sol[apex] = at(apex, 0, BASE + lift);
+    sol[sides[0]] = at(sides[0], -gap, BASE);
+    sol[sides[1]] = at(sides[1], gap, BASE);
+    return { apex, sol };
   }
+  const far = (t, lo = 16, hi = 34) => (t.chance(0.5) ? 1 : -1) * STEP * t.int(lo, hi);
   function open(S, t) {
-    const q = JSON.parse(JSON.stringify(def(S).tasks[S.ti]));
-    S.task = q; S.hint = 0; S.releases = 0; S.pick = null; S.gallery = { light: 0, frame: 0 };
-    S.pose = []; S.lamp = null; S.x = {}; S.px = {}; S.size = {}; S.axis = 0;
-    if (q.mech === 'turn') {
-      const slots = t.chance(0.5) ? [[-0.9, 0.45], [0.9, 0.45], [0, -0.7]] : [[0.9, -0.55], [-0.9, -0.55], [0, 0.65]];
-      S.pose = q.pieces.map((pc, i) => {
-        const o = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0 };
-        for (const a of axesOf(pc)) o[a] = a === 'roll' ? (t.chance(0.5) ? 1 : -1) * STEP * t.int(8, 20) : far(t);
-        if (pc.move) { const [sx, sy] = slots[i % 3]; o.u = r2(Math.round((sx - pc.at[0]) / MOVE) * MOVE); o.v = r2(Math.round((sy - pc.at[1]) / MOVE) * MOVE); if (Math.hypot(o.u, o.v) < 0.4) o.u = r2(o.u + 8 * MOVE); }
-        return o;
-      });
-    } else if (q.mech === 'light') {
-      const one = () => (t.chance(0.5) ? 1 : -1) * t.int(3, 5);
-      q.aim = { x: q.params.includes('x') ? one() : 0, y: q.params.includes('x') ? t.int(-2, 4) : 0, d: q.params.includes('d') ? one() : 0 };
-      S.lamp = { x: 0, y: 0, d: 0 };
-    } else {
-      const free = q.items.filter((o) => o.at === undefined);
-      q.items.forEach((o) => { S.x[o.id] = o.at !== undefined ? o.at : null; S.size[o.id] = 1; });
-      if (!q.choose) {
-        const places = t.chance(0.5) ? [-1.4, -0.7, 0.9] : [1.4, 0.7, -0.9];
-        free.forEach((o, i) => { S.x[o.id] = q.fixed ? (S.x[q.fixed[1]] > 0 ? 1.4 : -1.4) : places[i % 3]; });
-      }
-      for (const p of q.platforms || []) S.px[p.id] = null;
-      if (q.rule?.axis) S.axis = t.chance(0.5) ? 1 : -1;
-      if (q.rule?.focus && q.platforms) q.rule.platformFocus = q.platforms[0].id === 'ortu';
-      solution(S, t);
+    const q = copy(S.queue[S.ti]);
+    S.task = q; S.hint = 0; S.releases = 0; S.pick = null; S.frame = 0; S.axis = 0;
+    if (q.choose) q.pieces[q.choose.i].shape = q.choose.options.find((o) => o !== q.pieces[q.choose.i].shape) || q.choose.options[0];
+    let plan = null;
+    if (q.rule) {
+      // Seçmeli görevde hedef, doğru parça takılıymış gibi hesaplanır.
+      const want = copy(q);
+      if (q.choose) want.pieces[q.choose.i].shape = S.queue[S.ti].pieces[q.choose.i].shape;
+      plan = solution(want);
+      q.sol = plan.sol;
     }
-    S.msg = { key: `say.L${S.lv + 1}.${q.kind === 'solo' || q.kind === 'new' ? 'solo' : q.kind}`, tone: 'info' };
+    S.pose = q.pieces.map((pc) => {
+      const o = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+      for (const a of axesOf(pc)) o[a] = aim(pc, a) + (a === 'roll' ? (t.chance(0.5) ? 1 : -1) * STEP * t.int(14, 30) : far(t));
+      for (const a of Object.values(AXES)) o[a] = wrap(o[a]);
+      if (pc.size) o.s = r2(1 + (t.chance(0.5) ? 1 : -1) * SIZE * t.int(3, 4));
+      return o;
+    });
+    const movers = q.pieces.map((pc, i) => i).filter((i) => q.pieces[i].move && !q.pieces[i].lock);
+    if (q.rule) {
+      const locked = q.pieces.some((pc) => pc.lock);
+      q.pieces.forEach((pc, i) => { if (locked && pc.lock) Object.assign(S.pose[i], plan.sol[i]); });
+      // Dağınık başlangıç: kural tutmayan bir yerleşim.
+      const slots = t.chance(0.5) ? [[-1.35, 0.45], [1.45, -0.55], [0.15, -0.7]] : [[1.35, 0.5], [-1.45, -0.5], [-0.1, -0.75]];
+      if (q.lift) { // yükseltme görevi: üçü de aynı çizgide, yalnız istenen parça alçakta
+        q.pieces.forEach((pc, i) => { Object.assign(S.pose[i], plan.sol[i]); if (i === plan.apex) S.pose[i].v = r2(plan.sol[i].v - Math.round((plan.sol[i].v - (-0.75 - bounds(pc.shape).y0 * pc.k - pc.at[1])) / MOVE) * MOVE); });
+        const side = movers.filter((i) => i !== plan.apex)[0];
+        S.pose[side].u = r2(S.pose[side].u + (S.pose[side].u + q.pieces[side].at[0] > 0 ? 1 : -1) * 6 * MOVE);
+      } else if (locked) {
+        for (const i of movers) { S.pose[i].u = r2(plan.sol[i].u + (t.chance(0.5) ? 1 : -1) * MOVE * t.int(6, 9)); S.pose[i].v = r2(plan.sol[i].v + MOVE * t.int(5, 8)); }
+      } else movers.forEach((i, n) => { const pc = q.pieces[i]; S.pose[i].u = r2(Math.round((slots[n % 3][0] - pc.at[0]) / MOVE) * MOVE); S.pose[i].v = r2(Math.round((slots[n % 3][1] - pc.at[1]) / MOVE) * MOVE); });
+      if (q.rule.axis) S.axis = t.chance(0.5) ? 1.6 : -1.6;
+    } else {
+      const slots = t.chance(0.5) ? [[-0.9, 0.45], [0.9, 0.45], [0, -0.7]] : [[0.9, -0.55], [-0.9, -0.55], [0, 0.65]];
+      movers.forEach((i, n) => { const pc = q.pieces[i], o = S.pose[i]; o.u = r2(Math.round((slots[n][0] - pc.at[0]) / MOVE) * MOVE); o.v = r2(Math.round((slots[n][1] - pc.at[1]) / MOVE) * MOVE); if (Math.hypot(o.u, o.v) < 0.4) o.u = r2(o.u + 8 * MOVE); });
+    }
+    S.lamp = { x: 0, y: 0, d: 0 };
+    if (q.lamp) {
+      const one = () => (t.chance(0.5) ? 1 : -1) * t.int(5, 8);
+      if (q.lamp.includes('x')) { S.lamp.x = one(); S.lamp.y = t.int(3, 6); }
+      if (q.lamp.includes('d')) S.lamp.d = one();
+    }
+    S.msg = { key: `say.L${S.lv + 1}.${SOLO.has(q.kind) ? 'solo' : q.kind}`, tone: 'info' };
   }
   function enter(S, lv, t) {
-    S.lv = lv; S.ti = 0; S.stage = 'intro'; S.records = []; S.prevApex = null;
+    S.lv = lv; S.ti = 0; S.stage = 'intro'; S.records = []; S.errors = 0;
+    S.queue = copy(D.LEVELS[lv].tasks);
     open(S, t);
     S.events.push({ type: 'level_started', payload: { levelId: id(S), phase: LEVELS[lv].phase } });
   }
+  /** Sıradaki seviye: bitmemiş ilk seviye (eski seviyeyi yeniden oynamak ilerlemeyi silmez). */
+  const front = (S) => D.LEVELS.findIndex((_, i) => !S.done.includes(i));
 
   // ---- tanığın bir sonraki doğru hamlesi (ipucu yönü de buradan)
   function nextMove(S) {
     const t = task(S);
-    if (t.mech === 'light') {
-      for (const k of ['x', 'y', 'd']) if (S.lamp[k] !== t.aim[k]) return `l${k}${t.aim[k] > S.lamp[k] ? '+' : '-'}`;
-    } else if (t.mech === 'turn') {
-      if (t.choose && S.pick !== t.pieces[0].shape) return `pick:${t.pieces[0].shape}`;
-      for (let i = 0; i < t.pieces.length; i++) {
-        const q = t.pieces[i], o = S.pose[i];
-        for (const c of q.axes) if (wrap(o[AXES[c]]) !== 0) return `${c}${wrap(o[AXES[c]]) > 0 ? '-' : '+'}:${i}`;
-        if (q.move) { if (Math.abs(o.u) > MOVE / 2) return `m${o.u > 0 ? 'l' : 'r'}:${i}`; if (Math.abs(o.v) > MOVE / 2) return `m${o.v > 0 ? 'd' : 'u'}:${i}`; }
-      }
-    } else {
-      const sol = t.solution;
-      for (const p of t.platforms || []) if (S.px[p.id] !== sol.px[p.id]) return sol.px[p.id] === null ? `off:${p.id}` : S.px[p.id] === null ? `on:${p.id}` : `${sol.px[p.id] > S.px[p.id] ? 'R' : 'L'}:${p.id}`;
-      for (const o of t.items) {
-        if ((t.fixed || []).includes(o.id)) continue;
-        const want = sol.x[o.id], have = S.x[o.id];
-        if (want === null) { if (have !== null) return `off:${o.id}`; continue; }
-        if (have === null) return `on:${o.id}`;
-        if (Math.abs(want - have) > 0.05) return `${want > have ? 'R' : 'L'}:${o.id}`;
-        const s = sol.size[o.id] || 1;
-        if (Math.abs(S.size[o.id] - s) > 0.05) return `${s > S.size[o.id] ? 'big' : 'small'}:${o.id}`;
-      }
-      if (t.rule?.axis && Math.abs(S.axis - sol.axis) > 0.05) return `axis${sol.axis > S.axis ? '+' : '-'}`;
-      if (t.gallery) { if (!S.gallery.light) return 'isik:1'; if (!S.gallery.frame) return 'cerceve:1'; }
+    if (t.choose && !t.choose.free && t.pieces[t.choose.i].shape !== S.queue[S.ti].pieces[t.choose.i].shape) return `pick:${S.queue[S.ti].pieces[t.choose.i].shape}`;
+    if (t.lamp) { for (const k of lampKeys(t)) if (Math.abs(S.lamp[k]) > 0.5) return `l${k}${S.lamp[k] < 0 ? '+' : '-'}`; return 'settle'; }
+    for (let i = 0; i < t.pieces.length; i++) {
+      const q = t.pieces[i], o = S.pose[i];
+      // Sürükleyip bırakınca açı küsuratlı kalabilir; parça doğru duruştaysa dokunulmaz.
+      if (!posed(S, i)) for (const c of q.axes) { const d = wrap(o[AXES[c]] - aim(q, AXES[c])); if (Math.abs(d) >= STEP / 2) return `${c}${d > 0 ? '-' : '+'}:${i}`; }
     }
+    for (let i = 0; i < t.pieces.length; i++) {
+      const q = t.pieces[i], o = S.pose[i];
+      if (q.lock) continue;
+      const want = t.sol ? t.sol[i] : { u: 0, v: 0, s: 1 };
+      if (q.size && Math.abs(o.s - want.s) > SIZE / 2) return `${want.s > o.s ? 'big' : 'small'}:${i}`;
+      if (q.move) {
+        if (Math.abs(o.u - want.u) > MOVE / 2) return `m${o.u > want.u ? 'l' : 'r'}:${i}`;
+        if (Math.abs(o.v - want.v) > MOVE / 2) return `m${o.v > want.v ? 'd' : 'u'}:${i}`;
+      }
+    }
+    if (t.rule?.axis) { const x = wallList(S)[solution(t).apex].x; if (Math.abs(S.axis - x) > 0.05) return `axis${x > S.axis ? '+' : '-'}`; }
+    if (t.frame && !S.frame) return 'frame:1';
     return needsLook(t) ? 'bak' : 'settle';
   }
 
   function solved(S) {
     const t = task(S);
-    const independent = SOLO.has(t.kind) && S.hint === 0;
-    S.records.push({ kind: t.kind, mech: t.mech, hint: S.hint, errors: S.errors, shapes: t.mech === 'place' ? table(S).map((o) => o.shape) : t.mech === 'light' ? t.shapes : t.pieces.map((q) => q.shape), independent: independent && !S.errors });
-    S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: `${id(S)}-T${S.ti + 1}`, stepId: t.mech, correct: true, errorCode: null, hintLevel: S.hint, response: t.mech === 'place' ? table(S).map((o) => `${o.shape}@${o.x}`).join(' ') : t.mech } });
-    if (t.mech === 'place') { const l = table(S); S.prevApex = l.sort((a, b) => b.h * b.s + b.lift - (a.h * a.s + a.lift))[0].shape; }
-    if (t.mech === 'turn') S.pose.forEach((o) => { o.yaw = 0; o.pitch = 0; o.roll = 0; if (!t.rule) { o.u = 0; o.v = 0; } });
+    const alone = SOLO.has(t.kind) && S.hint === 0;
+    const shapes = t.label ? [t.label] : t.pieces.map((q) => q.shape);
+    S.records.push({ kind: t.kind, hint: S.hint, errors: S.errors, shapes, repeat: !!t.repeat, independent: alone && !S.errors });
+    S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: taskId(S), stepId: t.lamp ? 'light' : 'turn', correct: true, errorCode: null, hintLevel: S.hint, response: shapes.join('+') } });
+    // Yardımsız olması gereken görev ipucuyla çözüldüyse yeni parçalarla bir kez daha gelir.
+    if (SOLO.has(t.kind) && S.hint > 0 && !t.repeat) {
+      const again = copy(S.queue[S.ti]);
+      again.repeat = true;
+      const swap = (s) => D.SWAP[s] || s;
+      if (!again.label && !again.choose) {
+        again.pieces.forEach((q) => { q.shape = swap(q.shape); });
+        if (again.rule?.focus) again.rule.focus = swap(again.rule.focus);
+      } else again.pieces.forEach((q) => { q.style = q.style === 'shards' ? 'slats' : 'shards'; });
+      S.queue.splice(S.ti + 1, 0, again);
+    }
+    // Duruş tam oturur; yerleri oyuncunun koyduğu gibi kalır (üçgeni oyun düzeltmez).
+    t.pieces.forEach((q, i) => { const o = S.pose[i]; for (const a of Object.values(AXES)) o[a] = wrap(aim(q, a)); if (!t.rule) { o.u = 0; o.v = 0; o.s = 1; } });
+    if (t.lamp) S.lamp = { x: 0, y: 0, d: 0 };
+    // Bulunan resim atölyenin çerçevesine asılır (son iki resim).
+    const list = wallList(S).map((o, i) => ({ shape: o.shape, x: r2(t.pieces[i].at[0] + S.pose[i].u), y: r2(t.pieces[i].at[1] + S.pose[i].v), k: r2(t.pieces[i].k * S.pose[i].s), roll: t.pieces[i].target?.roll || 0 }));
+    S.hung = [list, ...S.hung].slice(0, 2);
     S.stage = 'found';
     S.msg = { key: `found.L${S.lv + 1}`, tone: 'ok' };
   }
 
-  function step(S, a) {
+  /** Parmakla sürükleyip bırakma: bırakılan değer aynen yazılır (adımlara yuvarlanmaz). */
+  function drop(S, what, value) {
+    const t = task(S), num = (v, lo, hi) => (Number.isFinite(v) ? clamp(v, lo, hi) : 0);
+    if (value === undefined || value === null) return false;
+    if (what === 'lamp') { if (!t.lamp) return false; for (const k of ['x', 'y', 'd']) S.lamp[k] = num(Math.round(value[k] * 4) / 4, -10, 10); return true; }
+    if (what === 'axis') { if (!t.rule?.axis) return false; S.axis = r2(num(value, -1.8, 1.8)); return true; }
+    const q = t.pieces[+what], o = S.pose[+what];
+    if (!q || q.lock) return false;
+    for (const c of q.axes) o[AXES[c]] = r2(wrap(value[AXES[c]] || 0));
+    if (q.drags !== undefined) for (const c of q.axes) if (t.pieces[q.drags].axes.includes(c)) { const other = S.pose[q.drags]; other[AXES[c]] = r2(wrap(other[AXES[c]] + wrap((value[AXES[c]] || 0) - S.before[AXES[c]]))); }
+    if (q.move) { o.u = r2(num(value.u, -2.4, 2.4)); o.v = r2(num(value.v, -1.6, 1.6)); }
+    if (q.size) o.s = r2(num(value.s, 0.68, 1.4));
+    return true;
+  }
+  function step(S, a, value) {
     const t = task(S);
     const [verb, arg] = a.split(':');
-    if (t.mech === 'turn') {
-      if (verb === 'pick') {
-        S.pick = arg;
-        if (arg !== t.pieces[0].shape) {
-          S.errors += 1;
-          S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: `${id(S)}-T${S.ti + 1}`, stepId: 'sec', correct: false, errorCode: 'E_BICIM', hintLevel: S.hint, response: arg } });
-          S.msg = { key: 'why.E_BICIM', tone: 'warn' };
-        } else S.msg = { key: 'say.picked', tone: 'info' };
-        return true;
-      }
-      const o = S.pose[+arg];
-      if (!o) return false;
-      if (AXES[verb[0]]) o[AXES[verb[0]]] = wrap(o[AXES[verb[0]]] + (verb[1] === '+' ? STEP : -STEP));
-      else if (verb[0] === 'm') { const d = verb[1]; if (d === 'l' || d === 'r') o.u = r2(Math.max(-2.4, Math.min(2.4, o.u + (d === 'r' ? MOVE : -MOVE)))); else o.v = r2(Math.max(-1.6, Math.min(1.6, o.v + (d === 'u' ? MOVE : -MOVE)))); }
-      else return false;
+    if (verb === 'drag') {
+      if (S.pose[+arg]) S.before = { ...S.pose[+arg] };
+      const ok = drop(S, arg, value);
+      delete S.before;
+      return ok;
+    }
+    if (verb === 'pick') {
+      if (!t.choose || !t.choose.options.includes(arg)) return false;
+      S.pick = arg; t.pieces[t.choose.i].shape = arg;
+      S.msg = { key: 'say.picked', tone: 'info' };
       return true;
     }
-    if (t.mech === 'light') {
-      const m = /^l([xyd])([+-])$/.exec(a);
-      if (!m) return false;
-      S.lamp[m[1]] = Math.max(-10, Math.min(10, S.lamp[m[1]] + (m[2] === '+' ? 1 : -1)));
-      return true;
-    }
-    if (verb === 'axis+' || verb === 'axis-') { S.axis = r2(Math.max(-XMAX, Math.min(XMAX, S.axis + (verb === 'axis+' ? 0.1 : -0.1)))); return true; }
-    if (verb === 'isik') { S.gallery.light = +arg; return true; }
-    if (verb === 'cerceve') { S.gallery.frame = +arg; return true; }
-    const box = arg in S.x ? S.x : arg in S.px ? S.px : null;
-    if (!box) return false;
-    if (verb === 'on') box[arg] = 0;
-    else if (verb === 'off') box[arg] = null;
-    else if ((verb === 'L' || verb === 'R') && box[arg] !== null) box[arg] = r2(Math.max(-XMAX, Math.min(XMAX, box[arg] + (verb === 'R' ? 0.1 : -0.1))));
-    else if (verb === 'big' || verb === 'small') S.size[arg] = r2(Math.max(0.5, Math.min(1.75, S.size[arg] + (verb === 'big' ? 0.25 : -0.25))));
+    if (verb === 'frame') { S.frame = +arg; return true; }
+    if (verb === 'axis+' || verb === 'axis-') { S.axis = r2(clamp(S.axis + (verb === 'axis+' ? 0.1 : -0.1), -1.8, 1.8)); return true; }
+    const m = /^l([xyd])([+-])$/.exec(a);
+    if (m) { S.lamp[m[1]] = clamp(S.lamp[m[1]] + (m[2] === '+' ? 1 : -1), -10, 10); return true; }
+    const i = +arg, o = S.pose[i];
+    if (!o) return false;
+    if (AXES[verb[0]] && verb.length === 2) {
+      const d = verb[1] === '+' ? STEP : -STEP, axis = AXES[verb[0]];
+      o[axis] = wrap(o[axis] + d);
+      const link = t.pieces[i].drags;
+      if (link !== undefined && t.pieces[link].axes.includes(verb[0])) S.pose[link][axis] = wrap(S.pose[link][axis] + d);
+    } else if (verb === 'big' || verb === 'small') o.s = r2(clamp(o.s + (verb === 'big' ? SIZE : -SIZE), 0.68, 1.4));
+    else if (verb === 'ml' || verb === 'mr') o.u = r2(clamp(o.u + (verb === 'mr' ? MOVE : -MOVE), -2.4, 2.4));
+    else if (verb === 'mu' || verb === 'md') o.v = r2(clamp(o.v + (verb === 'mu' ? MOVE : -MOVE), -1.6, 1.6));
     else return false;
     return true;
   }
@@ -274,34 +278,25 @@
   function moves(S) {
     const t = task(S), out = [];
     const add = (ids) => ids.forEach((i) => out.push({ id: i, type: 'move' }));
-    if (t.mech === 'light') for (const k of ['x', 'y', 'd']) { if (t.params.includes(k) || (k === 'y' && t.params.includes('x'))) add([`l${k}+`, `l${k}-`]); }
-    else if (t.mech === 'turn') {
-      if (t.choose) add(t.choose.map((c) => `pick:${c}`));
-      if (!t.choose || S.pick === t.pieces[0].shape) t.pieces.forEach((q, i) => {
-        for (const c of q.axes) add([`${c}+:${i}`, `${c}-:${i}`]);
-        if (q.move) add([`ml:${i}`, `mr:${i}`, `mu:${i}`, `md:${i}`]);
-      });
-    } else {
-      const movable = [...t.items.filter((o) => !(t.fixed || []).includes(o.id)), ...(t.platforms || [])];
-      for (const o of movable) {
-        const where = o.id in S.x ? S.x[o.id] : S.px[o.id];
-        if (where === null) add([`on:${o.id}`]);
-        else {
-          add([`L:${o.id}`, `R:${o.id}`]);
-          if (t.choose || (t.platforms || []).includes(o)) add([`off:${o.id}`]);
-          if (t.rule?.ratio && o.id in S.x) add([`big:${o.id}`, `small:${o.id}`]);
-        }
-      }
-      if (t.rule?.axis) add(['axis+', 'axis-']);
-      if (t.gallery) add(['isik:1', 'isik:2', 'isik:3', 'cerceve:1', 'cerceve:2', 'cerceve:3']);
-    }
+    const drag = (what) => out.push({ id: `drag:${what}`, type: 'move', idle: true });
+    if (t.lamp) { if (t.lamp.includes('x')) add(['lx+', 'lx-', 'ly+', 'ly-']); if (t.lamp.includes('d')) add(['ld+', 'ld-']); drag('lamp'); return out; }
+    if (t.choose) add(t.choose.options.map((c) => `pick:${c}`));
+    t.pieces.forEach((q, i) => {
+      if (q.lock) return;
+      for (const c of q.axes) add([`${c}+:${i}`, `${c}-:${i}`]);
+      if (q.move) add([`ml:${i}`, `mr:${i}`, `mu:${i}`, `md:${i}`]);
+      if (q.size) add([`big:${i}`, `small:${i}`]);
+      drag(i);
+    });
+    if (t.rule?.axis) { add(['axis+', 'axis-']); drag('axis'); }
+    if (t.frame) add(['frame:1', 'frame:2', 'frame:3']);
     return out;
   }
 
   const RULES = {
-    LEVELS, ERROR_TO_LEVEL, STEP, MOVE, THRESH, DOTS, XMAX,
+    LEVELS, ERROR_TO_LEVEL, STEP, MOVE, SIZE, THRESH, DOTS,
     init(seed, t) {
-      const S = { v: 2, lv: 0, ti: 0, stage: 'intro', task: null, records: [], done: [], errors: 0, gallery: { light: 0, frame: 0 }, msg: null, events: [] };
+      const S = { v: 3, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: [], hung: [], errors: 0, msg: null, events: [] };
       S.seedlings = Array.from({ length: 400 }, () => t.int(0, 1e9));
       S.used = 0;
       enter(S, 0, dice(S));
@@ -331,9 +326,9 @@
       if (S.stage === 'play') {
         if (act === 'hint') {
           S.hint += 1;
-          const move = nextMove(S);
-          S.msg = { key: S.hint === 1 ? `hint.${move.split(':')[0].replace(/[+-]$/, '')}${/[+-]$/.test(move.split(':')[0]) ? (move.split(':')[0].endsWith('+') ? '.on' : '.back') : ''}` : `hint2.${task(S).mech}`, tone: 'hint' };
-          S.events.push({ type: 'hint_used', payload: { levelId: id(S), taskId: `${id(S)}-T${S.ti + 1}`, hintLevel: S.hint } });
+          const verb = nextMove(S).split(':')[0], name = verb.replace(/[+-]$/, '');
+          S.msg = { key: S.hint === 1 ? `hint.${name}${name !== verb ? (verb.endsWith('+') ? '.on' : '.back') : ''}` : `hint2.${task(S).lamp ? 'light' : 'turn'}`, tone: 'hint' };
+          S.events.push({ type: 'hint_used', payload: { levelId: id(S), taskId: taskId(S), hintLevel: S.hint } });
           return;
         }
         if (act === 'settle' || act === 'bak') {
@@ -343,16 +338,17 @@
           if (act === 'settle') { S.msg = { key: `far.${dots(score(S)) >= 3 ? 'close' : 'no'}`, tone: 'info' }; return; } // parmak kayması hata sayılmaz
           // "Bak" bilinçli bir cevaptır: neden gösterilir.
           S.errors += 1;
-          S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: `${id(S)}-T${S.ti + 1}`, stepId: 'bak', correct: false, errorCode: why, hintLevel: S.hint, response: why } });
+          S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: taskId(S), stepId: 'bak', correct: false, errorCode: why, hintLevel: S.hint, response: why } });
           S.msg = { key: `why.${why}`, tone: 'warn' };
           return;
         }
-        if (step(S, act) && !act.startsWith('pick') && /^(far|why|hint)/.test(S.msg.key)) S.msg = { key: `say.L${S.lv + 1}.${SOLO.has(task(S).kind) ? 'solo' : task(S).kind}`, tone: 'info' };
+        const value = S.pending; delete S.pending;
+        if (step(S, act, value) && !act.startsWith('pick') && /^(far|why|hint)/.test(S.msg.key)) S.msg = { key: `say.L${S.lv + 1}.${SOLO.has(task(S).kind) ? 'solo' : task(S).kind}`, tone: 'info' };
         return;
       }
       if (act !== 'next') return;
       if (S.stage === 'found') {
-        if (S.ti + 1 < def(S).tasks.length) { S.ti += 1; S.stage = 'play'; open(S, dice(S)); return; }
+        if (S.ti + 1 < S.queue.length) { S.ti += 1; S.stage = 'play'; open(S, dice(S)); return; }
         S.stage = 'levelDone';
         if (!S.done.includes(S.lv)) S.done.push(S.lv);
         S.msg = { key: `end.L${S.lv + 1}`, tone: 'ok' };
@@ -362,15 +358,16 @@
         return;
       }
       if (S.stage === 'levelDone') {
-        if (S.lv + 1 < D.LEVELS.length) { S.errors = 0; enter(S, S.lv + 1, dice(S)); }
+        const n = front(S);
+        if (n >= 0) enter(S, n, dice(S));
         else S.stage = 'done';
       }
     },
     status(S) { return S.stage === 'done' ? 'won' : 'playing'; },
     phase(S) { return `unit-${Math.floor(S.lv / 5) + 1}`; },
-    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, (S.lv + (S.stage === 'levelDone' ? 1 : S.ti / D.LEVELS[S.lv].tasks.length)) / D.LEVELS.length); },
+    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, (S.done.length + (S.stage === 'levelDone' ? 0 : S.ti / S.queue.length)) / D.LEVELS.length); },
     tags(S, a) {
-      if (S.stage !== 'play' || a.type === 'hint') return [];
+      if (S.stage !== 'play' || a.type === 'hint' || a.id.startsWith('drag:')) return [];
       const k = `K${Math.floor(S.lv / 5) + 1}`;
       if (a.type === 'settle') return [`${k}:${near(S) ? 'follow' : 'violate'}`];
       return a.type === 'move' ? [`${k}:${this.goodActions(S).has(a.id) ? 'follow' : 'violate'}`] : [];
@@ -380,8 +377,8 @@
       if (S.stage === 'found' || S.stage === 'levelDone') return new Set(['next']);
       return S.stage === 'play' ? new Set([nextMove(S)]) : new Set();
     },
-    solve(S0, limit = 9000) {
-      const S = JSON.parse(JSON.stringify(S0));
+    solve(S0, limit = 12000) {
+      const S = copy(S0);
       const out = [];
       while (S.stage !== 'done' && out.length < limit) {
         const [good] = this.goodActions(S);
@@ -391,10 +388,19 @@
       }
       return out;
     },
-    task, def, score, dots, lit, near, verdict, maxHint, nextMove, needsLook, table, judge, wallList, posed, spotted, open,
-    restorable: (s) => !!s && s.v === 2 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && (!s.task.pieces || s.task.pieces.every((q) => G.SILHOUETTES[q.shape])),
-    /** Eski (v1) kayıt yalnız ilk odanın yarım hâlidir; yok sayılır, oyun baştan açılır. */
-    migrate(s) { return RULES.restorable(s) ? { ...s, events: [] } : null; },
+    task, def, score, dots, lit, near, verdict, maxHint, nextMove, needsLook, judge, wallList, shadow, bounds, posed, spotted, open, front,
+    restorable: (s) => !!s && s.v === 3 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.queue) && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && s.task.pieces.every((q) => G.SILHOUETTES[q.shape]),
+    /** Eski kayıt (masa düzenli sürüm): bitmiş seviyeler bitmiş kalır, yarım seviye baştan açılır. */
+    migrate(s) {
+      if (RULES.restorable(s)) return { ...s, events: [] };
+      if (!s || s.v !== 2 || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
+      const S = { v: 3, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: s.done.filter((n) => D.LEVELS[n]), hung: [], errors: 0, msg: null, events: [], seedlings: s.seedlings, used: s.used || 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
+      const n = front(S);
+      enter(S, n < 0 ? D.LEVELS.length - 1 : n, dice(S));
+      if (n < 0) S.stage = 'done';
+      S.events = [];
+      return S;
+    },
     cleanNickname: (v) => (typeof v === 'string' ? v.replace(/[<>{}]/g, '').trim().slice(0, 24) : ''),
   };
   // Tohumdan türeyen küçük zar: görev kurulumu kayıttan sonra da aynı kalır.

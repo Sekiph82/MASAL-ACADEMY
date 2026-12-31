@@ -61,7 +61,10 @@ h1 { font-size: 26px; font-weight: 800; color: #ffd98c; letter-spacing: .5px; }
   h1 { font-size: 22px; }
   #goal { font-size: 19px; }
   #feedback { font-size: 17px; padding: 6px 16px; }
-  .group > span { display: none; }
+  .group { position: relative; }
+  .group > span { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); font-size: 17px; line-height: 17px; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  #deck { margin-top: 14px; }
+  #deck, #keys { row-gap: 22px; }
   #feedback strong { font-size: 24px; }
   #low { bottom: 8px; gap: 6px; }
   .tool, .soft, .turn { min-height: 48px; }
