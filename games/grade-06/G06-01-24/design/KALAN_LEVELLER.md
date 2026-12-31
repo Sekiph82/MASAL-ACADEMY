@@ -1,360 +1,571 @@
-# Matematik Adası: kalan leveller (yalnız plan)
+# Matematik Adası: kalan 150 level (2–6. dünyalar, yalnız plan)
 
-Sahip kuralı: önce bütün oyunlar. 20 farklı görev oynanır (T01–T20, `game/content.js`); aşağıdaki 160 görev sonra yapılır. Hiçbiri oyunda henüz yoktur.
-
-## Sayı
-
-| Oynanan farklı görev | Planlanan yeni farklı görev | Toplam farklı görev hedefi | MEB sorusu (ayrı) |
-|---|---|---|---|
-| 20 | 160 | 180 | 20 hedef; bağlı soru yok, resmî kaynak ve kullanım hakkı doğrulanmadan eklenmez |
-
-Tekrarlar (aynı görevin yeni sayıları, yardımsız doğru olana kadar art arda) 20’ye ve 180’e sayılmaz.
+Sahip kararı 2026-12-31: oyunda birinci dünyanın 30 leveli var (Güneşli Kuleler). Aşağıdaki 150 level bütün oyunlar bittikten sonra yapılır. **Hiçbiri oyunda henüz yok.** Toplam hedef 30 + 150 = 180; 20 MEB sorusu ayrıdır (resmî kaynak ve kullanım hakkı doğrulanmadan eklenmez).
 
 ## Her level için ortak
 
-- Sıra: aynı ailenin yeni biçimleri, o ailenin oynanan görevinden sonra gelir.
-- Cevap dünyada bir eylemdir (taşı, kır, zıpla, kol çek); ekranda cevap düğmesi yoktur.
-- Yanlışta dünya sonucu gösterir, kart tek cümleyle nedenini söyler; can gitmez, kurulan şey kaybolmaz. Cevabın ve parçaların yeri değişir.
-- MEB yeri: her beş görevlik durak bitince site içi MEB durağı (`masal-bridge.js`); özgün görev MEB diye gösterilmez.
-- Seçenekli yazılmış satırlar (“hangisi”) oyunda ayrı taşlar, sandıklar ya da kollar olarak durur; 4’ten az seçenek verilmez. “Ör.” yazan satırlarda ölçüt yapım sırasında tek cevaba indirilir ve birim testiyle doğrulanır.
-- Örnek cevaplar elle yazıldı; yapılırken her biri birim testinde bağımsız hesapla yeniden doğrulanacak.
+- Bir durakta dört level sırasıyla: gösterimli, yarım yardımlı, yardımsız, yeni durumda yardımsız (tablodaki sıra). Öğrenilmediyse benzer sorular aynı levelde art arda gelir; atlama yok. Tekrarlar 180’e sayılmaz.
+- Yanlışta dünya sonucu gösterir, kart tek cümleyle nedeni söyler. Soru kartı: ne isteniyor, çocuk ne yapacak, şu an nerede.
+- Çıktı kodu `G6-MAT-n`; resmî kodlar BECERI.md’deki eşlemeyle aynıdır (MAT.6.1.2–6.1.8, 6.2.1). Alan, açı gibi doğrulanmamış konu sorulmaz.
+- MEB yeri: her durak bitince site içi MEB durağı (`masal-bridge.js`); özgün görev MEB diye gösterilmez.
+- Örnek cevaplar elle yazıldı; yapılırken her biri birim testinde bağımsız hesapla yeniden doğrulanacak. “Ör.”/seçenekli satırlar tek cevaba indirilecek, en az 4 seçenek.
 
-## T01 Metre köprüsü · G6-MAT-8 (MAT.6.1.8)
+## Dünya 2: Şapır Koyu
 
-- Eylem: Kalası taşıyıp boşluğa bırakır, kolu çeker.
-- Tekrarda değişen: Boşluk ve kalas boyları, kalasların yeri.
-- Görsel/ses: Kalas, ip korkuluk; tahta sesi.
+### 2.1 İki Testi
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 21 | Boşluk 280 cm; kalaslar metre yazılı | 1,2 m + 1,6 m | `E_T01_BIRIM` |
-| 22 | Boşluk 3 m: tam üç kalasla kapat | 0,9 m + 110 cm + 100 cm | `E_T01_UZUN` |
-| 23 | Bir kalas çakılı (85 cm), boşluk 2 m: kalanı koy | 115 cm (0,75 m + 40 cm) | `E_T01_KISA` |
-| 24 | İki köprüden uzun olanı onar: 2,05 m ve 210 cm | 210 cm olan | `E_T01_BIRIM` |
-| 25 | Boşluk 2450 mm; kalaslar cm | 120 + 80 + 45 cm | `E_T01_BIRIM` |
-| 26 | Yanlış dizilmiş köprüdeki fazla kalası geri al | Toplamı 2,4 m yapan üçü kalır | `E_T01_UZUN` |
-| 27 | En az kalasla 3,5 m | 200 + 150 cm | `E_T01_KISA` |
-| 28 | Aynı boydan 5 kalasla 4 m: hangi boy? | 80 cm | `E_T01_KISA` |
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Testiyi doldurup boşaltır, sonra hedefi söyler.
+- Tekrarda değişen: Testi boyları ve hedef.
+- Görsel/ses: Testi, su sesi, ölçek çizgisi.
 
-## T02 Obur'un ortak katı · G6-MAT-4 (MAT.6.1.4)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 31 | G6-MAT-8 | 3 L ve 500 mL testiyle 4,5 L: kaç küçük testi eder? | 9 | mL ile L aynı sanıldı | `E_L031_BIRIM` |
+| 32 | G6-MAT-8 | 2 m'lik kap ipinden 35 cm'lik parçalar: artan kaç cm? | 25 cm | metre santimetreye çevrilmedi | `E_L032_BIRIM` |
+| 33 | G6-MAT-6 | 6 L su 4 eş testiye: her testide kaç litre (kesir)? | 6/4 L | bölen üste yazıldı | `E_L033_KESIR` |
+| 34 | G6-MAT-6 | Tersinden: her testide 3/5 L, 5 testi: toplam kaç L? | 3 L | parça sayısı yanlış çarpıldı | `E_L034_CARPIM` |
 
-- Eylem: Kasaları alıp Obura atar, kolu çeker.
-- Tekrarda değişen: Sepet büyüklükleri.
-- Görsel/ses: Obur, meyve kasası; yutma/püskürtme sesi.
+### 2.2 Canavar Meydanı: Balinalar
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 29 | 3, 4 ve 6’lı sepetlere sığan en az meyve | 12 | `E_T02_DEGIL` |
-| 30 | 30’dan büyük ilk ortak kat (4 ve 6) | 36 | `E_T02_KUCUK` |
-| 31 | 8 ve 12 için ikinci ortak kat | 48 | `E_T02_KUCUK` |
-| 32 | Obur 50’den az, 6 ve 7’ye sığan sayı istiyor | 42 | `E_T02_DEGIL` |
-| 33 | 5 ve 9 sepetinden kaç tane dolar? | 9 ve 5 sepet (45 meyve) | `E_T02_DEGIL` |
-| 34 | 2 artan meyveyle: 4 ve 5’e bölünen +2 | 22 | `E_T02_DEGIL` |
-| 35 | Sosis 10’lu, ekmek 8’li: en az kaç paket ekmek? | 5 | `E_T02_KUCUK` |
-| 36 | Önerilen 48 meyveden daha küçüğü var mı (6, 8)? | 24 | `E_T02_KUCUK` |
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Küpü alıp balinaya verir.
+- Tekrarda değişen: Sayılar ve canavar yeri.
+- Görsel/ses: Balina, fıskiye, yutma sesi.
 
-## T03 6'ya bölünen taşlar · G6-MAT-2 (MAT.6.1.2)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 35 | G6-MAT-4 | 8 ve 12 saniyede bir fışkıran iki balina ne zaman birlikte fışkırır? | 24. saniye | iki sayı toplandı | `E_L035_TOPLA` |
+| 36 | G6-MAT-4 | 36 balık, 48 midye eş tabaklara: en çok kaç tabak? | 12 | her ortak bölen en büyük sanıldı | `E_L036_BUYUK` |
+| 37 | G6-MAT-3 | Balina 84'ün asal çarpanlarını ister | 2×2×3×7 | 4 ya da 6 asal sayıldı | `E_L037_BILESIK` |
+| 38 | G6-MAT-4 | Üç fener 4, 6 ve 10 sn: ilk ortak yanış | 60 | yalnız iki süreye bakıldı | `E_L038_EKSIK` |
 
-- Eylem: Doğru taşa zıplar.
-- Tekrarda değişen: Taş sayıları ve yerleri.
-- Görsel/ses: Sayılı taş; çatlama/batma sesi.
+### 2.3 Kalecili Futbol
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 37 | Yalnız 4 ile bölünen taş yolu (134, 232, 318, 422) | 232 | `E_T03_UC` |
-| 38 | Yalnız 3 ile bölünen ama 6’ya bölünmeyen | Tek olan (ör. 231) | `E_T03_IKI` |
-| 39 | 5 ve 2’ye birlikte bölünen (245, 370, 512, 625) | 370 | `E_T03_HIC` |
-| 40 | 9’a bölünen taşlar (234, 243 dışı yanlış seçenekli) | Rakam toplamı 9’un katı | `E_T03_UC` |
-| 41 | İki doğru taşlı sıra: ikisine de bas | Ör. 312 ve 504 | `E_T03_HIC` |
-| 42 | “Çift ama 6’ya bölünmez” taşını kır | Ör. 254 | `E_T03_IKI` |
-| 43 | Dört basamaklı: 6’ya bölünen (1236, 1242, 2315, 3004) | 1236 ve 1242 | `E_T03_UC` |
-| 44 | Kalanı 0 olan köprü: 6’lık adımlarla 6’dan 60’a | 6, 12, 18 … 60 | `E_T03_HIC` |
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Kaleci kıpırdarken doğru yazılı kaleye şut.
+- Tekrarda değişen: Sayılar, kale yazılarının yeri.
+- Görsel/ses: Kaleci yengeç, kale, düdük.
 
-## T04 Ortak sepetler · G6-MAT-4 (MAT.6.1.4)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 39 | G6-MAT-7 | Takım 20 şutun %45'ini gol yaptı: kaç gol? | 9 | yüzde adet sanıldı | `E_L039_YUZDE` |
+| 40 | G6-MAT-7 | 3/8 ve %40: hangisi büyük? | %40 | payda büyük diye 3/8 seçildi | `E_L040_KARSILASTIR` |
+| 41 | G6-MAT-6 | 5 pide 8 oyuncuya: bir oyuncunun payı | 5/8 | 8/5 yazıldı | `E_L041_KESIR` |
+| 42 | G6-MAT-7 | İki dükkân: 60 ₺ %25 indirimli mi, 48 ₺ mi? | 45 ₺ (indirimli) | indirim tutarı ödenecek sanıldı | `E_L042_INDIRIM` |
 
-- Eylem: Kasaları sepete taşır, kolu çeker.
-- Tekrarda değişen: Meyve sayıları.
-- Görsel/ses: Sepet, elma/armut kasası.
+### 2.4 Hazine Haritası
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 45 | 36 ceviz, 48 fındık: en çok kaç paket? | 12 | `E_T04_BUYUK` |
-| 46 | Üç çeşit 12, 18, 30: en çok sepet | 6 | `E_T04_BOLMEZ` |
-| 47 | 45 kız balığı, 60 mavi: her akvaryumda kaç? | 3 ve 4 | `E_T04_ICERIK` |
-| 48 | İpler 24 m ve 40 m: en uzun eş parça | 8 m | `E_T04_BUYUK` |
-| 49 | 24 m ve 40 m ipten kaç parça çıkar? | 8 | `E_T04_ICERIK` |
-| 50 | “6 sepet” diyen haklı mı (48, 72)? | Hayır, 24 olur | `E_T04_BUYUK` |
-| 51 | 54 elma eşit sepetlere: seçeneklerden bölmeyeni kır | Bölen olmayan sayı | `E_T04_BOLMEZ` |
-| 52 | İki gemiye 28 ve 42 sandık, eş kafile | 14 | `E_T04_BOLMEZ` |
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Haritadaki adımları yürür, doğru kazı yerine çubuğu diker.
+- Tekrarda değişen: Yol boyları ve kazı noktaları.
+- Görsel/ses: Kumsal, harita, kürek sesi.
 
-## T05 Yarım köprü · G6-MAT-8 (MAT.6.1.8)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 43 | G6-MAT-8 | 1,2 km + 350 m yürü: toplam kaç m? | 1550 m | km çevrilmeden toplandı | `E_L043_BIRIM` |
+| 44 | G6-MAT-8 | Harita 2 km; 1 km 250 m yüründü: kalan | 750 m | 1 km 100 m sanıldı | `E_L044_BIRIM` |
+| 45 | G6-MAT-9 | ? + 36 = 90 adımda sandık: bilinmeyen adım | 54 | toplama yapıldı | `E_L045_TOPLA` |
+| 46 | G6-MAT-7 | Yolun %30'u 120 m: yolun tamamı kaç m? | 400 m | 120'nin %30'u alındı | `E_L046_TERS` |
 
-- Eylem: Eksik boyu kalaslarla tamamlar.
-- Tekrarda değişen: Toplam, duran parça, birim.
-- Görsel/ses: Kırık köprü; ağaç sesi.
+### 2.5 Terazi
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 53 | 4 m köprünün 1750 mm’si duruyor | 225 cm | `E_T05_KALAN` |
-| 54 | İki yandan 0,8 m ve 90 cm duruyor, toplam 3 m | 130 cm | `E_T05_KALAN` |
-| 55 | Köprü 2 katı: 130 cm’lik iki eş açıklık | 2 × 130 cm | `E_T05_KALAN` |
-| 56 | Fazla uzun köprüden 45 cm’lik parçayı sök | Toplam 3,15 m kalır | `E_T05_KALAN` |
-| 57 | 5 m’den 3 kalas × 120 cm sonrası kalan | 140 cm | `E_T05_KALAN` |
-| 58 | Kalanı tek kalasla: 2,5 m − 1850 mm | 65 cm | `E_T05_KALAN` |
-| 59 | Hangi iki parça eksiği kapatır (3 m − 210 cm)? | 50 + 40 cm | `E_T05_KALAN` |
-| 60 | Ölçüm yazısı yanlış tabelayı düzelt | Kalan = toplam − duran | `E_T05_KALAN` |
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: Ağırlıkları kefeye koyar, denge kurulunca kilitler.
+- Tekrarda değişen: Yükler ve ağırlık takımı.
+- Görsel/ses: Terazi, deniz kabukları, gıcırtı.
 
-## T06 İki fener · G6-MAT-4 (MAT.6.1.4)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 47 | G6-MAT-9 | ▢ + 7 = 25: kutuya kaç kilo? | 18 | 7 eklendi | `E_L047_DENGE` |
+| 48 | G6-MAT-9 | 3 eş kutu = 27 kg: bir kutu | 9 | 3 çıkarıldı | `E_L048_BOL` |
+| 49 | G6-MAT-9 | 2 kutu + 5 = 19: bir kutu | 7 | önce bölündü sonra çıkarıldı | `E_L049_SIRA` |
+| 50 | G6-MAT-9 | Dengedeki iki kefeye aynı 4 kg eklenirse hangi eşitlik doğru kalır? | x + 4 = 10 + 4 | yalnız bir kefeye eklendi | `E_L050_TEKYAN` |
 
-- Eylem: Doğru saniyenin kolunu çeker.
-- Tekrarda değişen: Fener süreleri.
-- Görsel/ses: Sarı ve mavi fener; çan.
+### 2.6 Batan Taşlar: Gelgit
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 61 | Üç fener 2, 3, 4 sn: ilk birlikte | 12. sn | `E_T06_KAT` |
-| 62 | 1 dakikada kaç kez birlikte (6, 10)? | 2 | `E_T06_SIRA` |
-| 63 | Şimdi birlikte yandılar; sonraki (9, 15) | 45. sn | `E_T06_KAT` |
-| 64 | 20’den sonraki ilk ortak an (4, 6) | 24. sn | `E_T06_SIRA` |
-| 65 | Gemi 12 dk, sandal 18 dk: birlikte dönüş | 36. dk | `E_T06_KAT` |
-| 66 | Çanlar 5 ve 8 sn: ikinci buluşma | 80. sn | `E_T06_SIRA` |
-| 67 | Hangi ikinci fener 24. saniyede 8’lik ile buluşur ama 12’de buluşmaz? | Ör. 24 sn’lik | `E_T06_KAT` |
-| 68 | Fener saatini ayarla: ilk buluşma 30 olsun (6 ve ?) | 10 ya da 15 | `E_T06_KAT` |
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (fıskiye).
+- Eylem: Kurala uyan taşlara sırayla zıplar.
+- Tekrarda değişen: Sayılar; su yüksekliği.
+- Görsel/ses: Kayalık, dalga sesi.
 
-## T07 Asal kapı · G6-MAT-3 (MAT.6.1.3)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 51 | G6-MAT-2 | 3'e bölünen taşlardan karşıya geç | rakam toplamı 3'ün katı olanlar | son rakam 3 arandı | `E_L051_SONRAKAM` |
+| 52 | G6-MAT-2 | Hem 2'ye hem 5'e bölünen taş | son rakamı 0 | yalnız 5'e bakıldı | `E_L052_IKI` |
+| 53 | G6-MAT-2 | 4'e bölünen üç taş art arda: 312, 418, 520, 634 | 312 ve 520 | yalnız çiftlik yetti sanıldı | `E_L053_CIFT` |
+| 54 | G6-MAT-2 | Yanlış sınıflanmış taşı bul: "6'ya bölünür" yazan 4 taştan hangisi bölünmez? | 1 ile biten | 3 ölçütü atlandı | `E_L054_UC` |
 
-- Eylem: Asal sandıkları kırar, kolu çeker.
+### 2.7 Kasa: Batık Kasa
+
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Cevabı seçeneksiz tuşlar.
 - Tekrarda değişen: Sayılar.
-- Görsel/ses: Sayılı sandık, taş kapı.
+- Görsel/ses: Batık kasa, kabarcık.
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 69 | 1–20 arası asal sandıklar | 2,3,5,7,11,13,17,19 | `E_T07_EKSIK` |
-| 70 | Tuzak: 1, 9, 15, 21, 2 | Yalnız 2 | `E_T07_BILESIK` |
-| 71 | 30 ile 40 arasındaki asallar | 31, 37 | `E_T07_EKSIK` |
-| 72 | Bileşik sandıkları kır (ters görev) | Asal olmayanlar | `E_T07_BILESIK` |
-| 73 | “Her tek sayı asal” yazan tabelayı çürüt | 9, 15 ya da 21 sandığı | `E_T07_BILESIK` |
-| 74 | En büyük iki basamaklı asal sandık | 97 | `E_T07_EKSIK` |
-| 75 | İki asalın toplamı 24 olan sandık çifti | 5+19, 7+17 ya da 11+13 | `E_T07_TOPLAM` |
-| 76 | Çift asal sandığı bul | 2 | `E_T07_BILESIK` |
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 55 | G6-MAT-4 | 18 ile 24'ün en büyük ortak böleni | 6 | ortak kat yazıldı | `E_L055_KAT` |
+| 56 | G6-MAT-7 | 240'ın %15'i | 36 | 15 yazıldı | `E_L056_YUZDE` |
+| 57 | G6-MAT-9 | ▢ × 8 = 104 | 13 | çıkarma yapıldı | `E_L057_CIKAR` |
+| 58 | G6-MAT-8 | 3,5 km = kaç m? | 3500 | 100 ile çarpıldı | `E_L058_BIRIM` |
 
-## T08 Eksik rakam taşı · G6-MAT-2 (MAT.6.1.2)
+### 2.8 Patron: Gelgit
 
-- Eylem: Rakam küpünü boşluğa takar.
-- Tekrarda değişen: Basamaklar.
-- Görsel/ses: Taş yuva, rakam küpü.
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Dalga yükselmeden yüksek taşa çıkar, sonra yengeçe küp verir.
+- Tekrarda değişen: Sayılar ve dalga sırası.
+- Görsel/ses: Dev yengeç, dalga.
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 77 | 4▢2: 9 ile bölünsün | 3 | `E_T08_DOKUZ` |
-| 78 | 7▢0: hem 3 hem 10 | 2, 5 ya da 8 | `E_T08_DOKUZ` |
-| 79 | ▢36: 4 ve 9 | 1…9 içinden 9 | `E_T08_DOKUZ` |
-| 80 | 15▢: 6 ile bölünsün | 0 ya da 6 | `E_T08_DOKUZ` |
-| 81 | 2▢4▢: 5 ve 9 (birler 0 ya da 5) | (3,0), (7,5)… | `E_T08_DOKUZ` |
-| 82 | 8▢5: 3 ile bölünsün ama 9 ile değil | 2 ya da 8 | `E_T08_DOKUZ` |
-| 83 | Verilen üç küpten hangisi uymaz? | Toplamı 9’un katı yapmayan | `E_T08_DOKUZ` |
-| 84 | En küçük uygun rakam: 6▢3, 3 ile | 0 | `E_T08_DOKUZ` |
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 59 | G6-MAT-4 | 12 ve 18 saniyelik iki dalga ne zaman birlikte vurur? | 36. saniye | ortak bölen verildi | `E_L059_BOLEN` |
+| 60 | G6-MAT-7 | Yengecin 80 incisinin 3/5'i geri alınacak | 48 | 80/5 cevap sayıldı | `E_L060_PARCA` |
 
-## T09 Asal parça makinesi · G6-MAT-3 (MAT.6.1.3)
+## Dünya 3: Mantar Ormanı
 
-- Eylem: Asal küpleri makineye atar.
-- Tekrarda değişen: Hedef sayı.
-- Görsel/ses: Makine, asal küp.
+### 3.1 Uçan Canavar
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 85 | 48’i kur | 2·2·2·2·3 | `E_T09_CARPIM` |
-| 86 | 100’ü kur | 2·2·5·5 | `E_T09_CARPIM` |
-| 87 | Verilen 2·3·7 ile hangi sayı çıkar? | 42 | `E_T09_CARPIM` |
-| 88 | 90 için eksik küp: 2·3·▢·5 | 3 | `E_T09_CARPIM` |
-| 89 | 4 küpüyle kurulan 72’yi düzelt | 2·2·2·3·3 | `E_T09_BILESIK` |
-| 90 | İki makineden aynı sayı hangisi? | Asal küpleri aynı olan | `E_T09_CARPIM` |
-| 91 | Yalnız iki küple 35 | 5·7 | `E_T09_CARPIM` |
-| 92 | En çok küple 64 | 2 altı kez | `E_T09_BILESIK` |
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Uçan canavara küpü zıplayarak verir.
+- Tekrarda değişen: Sayılar, uçuş yolu.
+- Görsel/ses: Yarasa-canavar, mantar zıplaması.
 
-## T10 Döşeme avlusu · G6-MAT-4 (MAT.6.1.4)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 61 | G6-MAT-3 | 17, 21, 27, 33 küplerinden asal olanı ver | 17 | tek sayı asal sanıldı | `E_L061_BILESIK` |
+| 62 | G6-MAT-3 | 40'ın asal çarpanlarını sırayla ver | 2,2,2,5 | 8 ya da 4 verildi | `E_L062_BILESIK` |
+| 63 | G6-MAT-4 | 45'i ve 30'u tam bölen en büyük küp | 15 | 5 en büyük sanıldı | `E_L063_BUYUK` |
+| 64 | G6-MAT-3 | Eksik çarpan: 2 × ▢ × 7 = 70 | 5 | 35 verildi | `E_L064_EKSIK` |
 
-- Eylem: Karo boyunu seçer, karoları taşır.
-- Tekrarda değişen: Avlu kenarları.
-- Görsel/ses: Avlu, kare karo.
+### 3.2 Canavar Kafesleri
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 93 | 42 × 56 avlu: en büyük karo | 14 m | `E_T10_KARO` |
-| 94 | 42 × 56 için karo sayısı | 12 | `E_T10_SAYI` |
-| 95 | Karo 4 m ise 12 × 20 avluya kaç? | 15 | `E_T10_SAYI` |
-| 96 | Hangi karo 15 × 25 avluya sığmaz? | 3 m (25’i bölmez) | `E_T10_KARO` |
-| 97 | Üç avlu 12, 18, 24 kenarlı eş karo | 6 m | `E_T10_KARO` |
-| 98 | En az karoyla 16 × 40 | 8 m, 10 karo | `E_T10_KARO` |
-| 99 | Kenar direkleri: 24 × 36 çevresine en seyrek eş aralık | 12 m | `E_T10_KARO` |
-| 100 | Verilen 30 karo hangi avluyu tam kaplar? | Alanı 30·karo alanı ve kenarları bölünen | `E_T10_SAYI` |
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Eş gruplar kurup kafes kilidini açar.
+- Tekrarda değişen: Hayvan sayıları.
+- Görsel/ses: Kafes, anahtar sesi.
 
-## T11 Yüzdelik iskele · G6-MAT-7 (MAT.6.1.7)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 65 | G6-MAT-4 | 18 kuş, 27 sincap eş kafeslere, karışmadan: en çok kaç kafes? | 9 | 3 en büyük sanıldı | `E_L065_BUYUK` |
+| 66 | G6-MAT-4 | 9 kafeste her kafeste kaç kuş, kaç sincap? | 2 ve 3 | toplam bölündü | `E_L066_ICERIK` |
+| 67 | G6-MAT-3 | 36 hayvan eş sıralara: kaç farklı sıra düzeni? Listeyi tamamla | 1,2,3,4,6,9,12,18,36 | 1 ve kendisi unutuldu | `E_L067_EKSIK` |
+| 68 | G6-MAT-2 | Kalansız paylaştırılan kafesi seç: 74 elma 3'e, 75 elma 3'e | 75 | son rakama bakıldı | `E_L068_SONRAKAM` |
 
-- Eylem: Parçaları iskeleye dizer.
-- Tekrarda değişen: Boy ve yüzde.
-- Görsel/ses: İskele tahtası; su sesi.
+### 3.3 TNT Duvarı: Mantar Kayası
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 101 | 200 cm’nin %60’ı | 120 cm | `E_T11_KISA` |
-| 102 | %75’i biten 4 m iskelede kalan | 100 cm | `E_T11_UZUN` |
-| 103 | 150 cm, %20 daha uzat | 180 cm | `E_T11_KISA` |
-| 104 | İki iskele: 240’ın %25’i mi 180’in %40’ı mı uzun? | %40 (72 cm) | `E_T11_KISA` |
-| 105 | 60 cm, iskelenin %15’i: tamamı kaç? | 400 cm | `E_T11_KISA` |
-| 106 | %10’luk eş tahtalarla %70 kur (boy 350 cm) | 7 tahta = 245 cm | `E_T11_UZUN` |
-| 107 | Yüzdeyi söyle: 500 cm’nin 125 cm’si bitti | %25 | `E_T11_KISA` |
-| 108 | %5’lik tırabzan: 8 m’nin | 40 cm | `E_T11_UZUN` |
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: Duvarı sayıp doğru TNT’yi patlatır.
+- Tekrarda değişen: Sıra, sütun, gizli parça.
+- Görsel/ses: Mantar kaya, patlama.
 
-## T12 Fıçı doldurma · G6-MAT-7 (MAT.6.1.7)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 69 | G6-MAT-3 | Duvar 48 blok, 6 sıra: sütun sayısı | 8 | çıkarıldı | `E_L069_CIKAR` |
+| 70 | G6-MAT-3 | Aynı 24 blokla en az sıralı ama 1'den fazla sıra: kaç sıra? | 2 | 1 sıra seçildi | `E_L070_SINIR` |
+| 71 | G6-MAT-4 | 24×40'lık duvara en büyük kare taş | 8 | 4 en büyük sanıldı | `E_L071_BUYUK` |
+| 72 | G6-MAT-3 | 5 sıra × 12 blok + 4 eksik blok: kalan blok | 56 | eksikler eklendi | `E_L072_EKSIK` |
 
-- Eylem: Kovaları fıçıya taşır.
-- Tekrarda değişen: Litre ve kova kesri.
-- Görsel/ses: Fıçı, kova; dökme sesi.
+### 3.4 Geğirme Makinesi
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 109 | 5 L, 1/2 L kova | 10 | `E_T12_KOVA` |
-| 110 | 6 L, 2/3 L kova | 9 | `E_T12_KOVA` |
-| 111 | 3/4 L suyu 1/8 L bardaklara | 6 | `E_T12_KOVA` |
-| 112 | 7/2 L, 1/2 L kova | 7 | `E_T12_KOVA` |
-| 113 | 12 L, 3/2 L kova | 8 | `E_T12_KOVA` |
-| 114 | 4 L için 8 kova gittiyse kova kaç litre? | 1/2 L | `E_T12_KOVA` |
-| 115 | 2/5 L kovadan 15 tane kaç litre? | 6 L | `E_T12_KOVA` |
-| 116 | İki kovadan hangisi daha az seferde doldurur? | Büyük kesirli olan | `E_T12_KOVA` |
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (mantar).
+- Eylem: Makineye giren ve çıkan sayılardan kuralı bulup sayı besler.
+- Tekrarda değişen: Kural ve girdiler.
+- Görsel/ses: Makine, geğirme.
 
-## T13 Balık paylaşımı · G6-MAT-6 (MAT.6.1.6)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 73 | G6-MAT-9 | Giren 4→7, 9→12; giren 15 → ? | 18 | 3 çıkarıldı | `E_L073_TERS` |
+| 74 | G6-MAT-9 | Çıkış 20 için giriş? (kural +6) | 14 | 26 verildi | `E_L074_ILERI` |
+| 75 | G6-MAT-9 | Kural ×3: 4, 7, ▢ → 12, 21, 33 | 11 | 30 verildi (toplama kuralı) | `E_L075_KURAL` |
+| 76 | G6-MAT-9 | İki adım: ×2 sonra +1; çıkış 17 | 8 | sıra karıştırıldı | `E_L076_SIRA` |
 
-- Eylem: Dilimleri tabağa koyar.
-- Tekrarda değişen: Balık ve martı sayısı.
-- Görsel/ses: Balık dilimi, martı.
+### 3.5 Canavar Meydanı: Mantarcılar
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 117 | 2 balık 5 martı: birine | 2/5 | `E_T13_PAY` |
-| 118 | 7 balık 4 martı (tam + dilim) | 1 + 3/4 | `E_T13_PAY` |
-| 119 | 5 ekmek 2 martı | 2 + 1/2 | `E_T13_PAY` |
-| 120 | Birine 3/8 düşüyorsa 8 martıya kaç balık? | 3 | `E_T13_PAY` |
-| 121 | 1/6’lık dilimlerle 4 ÷ 6 | 4 dilim = 2/3 | `E_T13_PAY` |
-| 122 | Hangi paylaşım daha büyük: 3÷4 mü 4÷5 mi? | 4÷5 | `E_T13_PAY` |
-| 123 | “4 ÷ 3 = 3/4” tabelasını düzelt | 4/3 | `E_T13_PAY` |
-| 124 | 9 balık 12 martı: en sade dilim | 3/4 | `E_T13_PAY` |
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Küpü doğru canavara taşır.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Mantar canavarlar.
 
-## T14 Dengeli sal · G6-MAT-9 (MAT.6.2.1)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 77 | G6-MAT-4 | Mantarların biri 6, biri 9 günde bir açar: birlikte ilk gün | 18 | 54 verildi | `E_L077_CARP` |
+| 78 | G6-MAT-6 | 7 mantar 2 sepete: her sepete kaç (kesir) | 7/2 | 2/7 yazıldı | `E_L078_KESIR` |
+| 79 | G6-MAT-7 | 60 mantarın %35'i kırmızı: kaç tane? | 21 | 35 yazıldı | `E_L079_YUZDE` |
+| 80 | G6-MAT-8 | Üç mantar sapı 45 mm, 3 cm, 0,1 m: toplam cm | 17,5 cm | birimler çevrilmeden toplandı | `E_L080_BIRIM` |
 
-- Eylem: Ağırlık taşlarını kefeye koyar.
-- Tekrarda değişen: Bilinen ve toplam.
-- Görsel/ses: Terazi, sandık, ağırlık.
+### 3.6 Sandık Avı: Kovuklar
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 125 | ▢ + 37 = 90 | 53 | `E_T14_DENGE` |
-| 126 | 45 = ▢ + 18 | 27 | `E_T14_DENGE` |
-| 127 | ▢ − 14 = 30 | 44 | `E_T14_DENGE` |
-| 128 | İki kefe: ▢ + 12 = 20 + 9 | 17 | `E_T14_DENGE` |
-| 129 | Üç bilinen ağırlık ve ▢ toplam 100 (25, 30, 15) | 30 | `E_T14_DENGE` |
-| 130 | Dengede kalan iki taraftan da 10 kg indir | Denge sürer | `E_T14_DENGE` |
-| 131 | Hangi sandık dengeler: 33, 43, 53 (▢ + 27 = 70) | 43 | `E_T14_DENGE` |
-| 132 | Sözel: “bir sayının 16 fazlası 51” | 35 | `E_T14_DENGE` |
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Doğru kovuktaki sandığı açar.
+- Tekrarda değişen: Sayılar, kovuk yeri.
+- Görsel/ses: Ağaç kovuğu, sandık.
 
-## T15 Gizli sandıklar · G6-MAT-9 (MAT.6.2.1)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 81 | G6-MAT-6 | 3 m ip 8 eş parça: bir parça | 3/8 m | 8/3 yazıldı | `E_L081_KESIR` |
+| 82 | G6-MAT-7 | 5 kg bal, 1/2 kg'lık kavanozlar: kaç kavanoz? | 10 | 2,5 verildi | `E_L082_CARP` |
+| 83 | G6-MAT-7 | 3/4'ü 36 olan sayı | 48 | 36'nın 3/4'ü alındı | `E_L083_TERS` |
+| 84 | G6-MAT-7 | %20'si 14 olan torba: tamamı | 70 | 14'ün %20'si alındı | `E_L084_TERS` |
 
-- Eylem: Ağırlıkları taşıyıp bir sandığı dener.
-- Tekrarda değişen: Sandık sayısı.
-- Görsel/ses: Eş sandıklar.
+### 3.7 Kim Yaptı
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 133 | 4▢ = 52 | 13 | `E_T15_GRUP` |
-| 134 | 2▢ + 9 = 45 | 18 | `E_T15_GRUP` |
-| 135 | 5▢ − 7 = 58 | 13 | `E_T15_GRUP` |
-| 136 | 3▢ = ▢ + 24 | 12 | `E_T15_GRUP` |
-| 137 | ▢ ÷ 6 = 7 | 42 | `E_T15_GRUP` |
-| 138 | 6▢ + 4 = 100 | 16 | `E_T15_GRUP` |
-| 139 | “3 eş kasa ve 12 kg = 60 kg” | 16 | `E_T15_GRUP` |
-| 140 | Verilen ▢=8 hangi terazide doğru? | 8 koyunca dengelenen | `E_T15_GRUP` |
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: İpuçlarını okuyup suçlu mantar adamı seçer.
+- Tekrarda değişen: İpucu sayıları.
+- Görsel/ses: Üç şüpheli, büyüteç.
 
-## T16 İndirimli tekne · G6-MAT-7 (MAT.6.1.7)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 85 | G6-MAT-2 | İz bırakan sayı 9'a ve 2'ye bölünüyor: 126, 135, 122 | 126 | yalnız rakam toplamına bakıldı | `E_L085_IKI` |
+| 86 | G6-MAT-3 | Suçlu asal numaralı: 51, 53, 57 | 53 | 51 asal sanıldı | `E_L086_BILESIK` |
+| 87 | G6-MAT-4 | Suçlu 8 ve 12'nin ortak katı olan kapıda: 20, 48, 40 | 48 | yalnız birine bakıldı | `E_L087_TEK` |
+| 88 | G6-MAT-9 | "Sayıma 14 eklersen 50": hangi şüphelinin sayısı? | 36 | 64 seçildi | `E_L088_TOPLA` |
 
-- Eylem: Ucuz teknenin taşına zıplar, ücreti taşır.
-- Tekrarda değişen: Fiyat ve yüzde.
-- Görsel/ses: İki tekne, mücevher.
+### 3.8 Patron: Bölünen Mantar
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 141 | 150’nin %40 indirimi | 90 | `E_T16_INDIRIM` |
-| 142 | Önce %50 sonra 10 eksik mi, doğrudan %60 mı (200)? | %60 (80) | `E_T16_INDIRIM` |
-| 143 | İndirim tutarını taşı: 250, %12 | 30 | `E_T16_UCRET` |
-| 144 | %10 zamlı ücret: 90 | 99 | `E_T16_UCRET` |
-| 145 | 72 ödendi, %10 indirimliydi: eski ücret | 80 | `E_T16_UCRET` |
-| 146 | Üç tekneden en ucuzu (80 %25, 70, 100 %35) | 80 → 60 | `E_T16_INDIRIM` |
-| 147 | Cebinde 45: hangi biletler alınır? | Ücreti ≤45 olanlar | `E_T16_UCRET` |
-| 148 | Yüzdeyi bul: 40 yerine 34 | %15 | `E_T16_INDIRIM` |
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Patron bölündükçe her parçaya doğru küp.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Dev mantar, ikiye bölünme.
 
-## T17 Gelgit merdiveni · G6-MAT-8 (MAT.6.1.8)
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 89 | G6-MAT-3 | 90 = ▢ × ▢ × ▢ × ▢ (asal): parçalar | 2,3,3,5 | 9 bölünmeden bırakıldı | `E_L089_BILESIK` |
+| 90 | G6-MAT-4 | 54 ve 72'yi bölen en büyük sayı | 18 | 9 en büyük sanıldı | `E_L090_BUYUK` |
 
-- Eylem: Basamakları üst üste dizer.
-- Tekrarda değişen: Yükseklik ve basamak boyları.
-- Görsel/ses: Taş basamak, gelgit suyu.
+## Dünya 4: Kar Tepeleri
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 149 | 1,05 m yükseklik | Toplamı 1050 mm | `E_T17_KISA` |
-| 150 | Su 72 cm: üstüne çıkan en alçak merdiven (mm) | Ör. 750 mm | `E_T17_KISA` |
-| 151 | Yedi eş basamak 1,4 m: biri kaç mm? | 200 | `E_T17_UZUN` |
-| 152 | 980 mm’den 2 cm fazla olan merdiveni kır | 1 m | `E_T17_UZUN` |
-| 153 | cm ve mm karışık: 25 cm + 5 mm … | Toplam mm | `E_T17_KISA` |
-| 154 | 1250 mm’yi en az basamakla | 0,7 m + 0,45 m + 10 cm | `E_T17_KISA` |
-| 155 | Fazla basamağı geri al | Tam yükseklik kalır | `E_T17_UZUN` |
-| 156 | İki merdivenden yüksek olanı seç: 0,9 m ve 890 mm | 0,9 m | `E_T17_KISA` |
+### 4.1 Gizli Küpler
 
-## T18 Halat düğümü · G6-MAT-6 (MAT.6.1.6)
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: Buz küplerinin içindeki sayıyı eşitlikten bulup kırar.
+- Tekrarda değişen: Eşitlikler.
+- Görsel/ses: Buz küpü, çatlama.
 
-- Eylem: Kesir taşına zıplar, parçayı taşır.
-- Tekrarda değişen: Halat boyu ve parça sayısı.
-- Görsel/ses: Halat, makara.
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 91 | G6-MAT-9 | ▢ + 19 = 43 | 24 | 62 yazıldı | `E_L091_TOPLA` |
+| 92 | G6-MAT-9 | 4 eş küp 52 eder: bir küp | 13 | 48 yazıldı | `E_L092_CIKAR` |
+| 93 | G6-MAT-9 | 3▢ + 6 = 30: ▢ | 8 | 12 (6 unutuldu) yazıldı | `E_L093_SIRA` |
+| 94 | G6-MAT-9 | İki küp aynı, biri 9: ▢ + ▢ + 9 = 35 | 13 | 26 verildi | `E_L094_GRUP` |
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 157 | 7 m halat 10 parça: biri kaç cm? | 70 | `E_T18_BOY` |
-| 158 | 1 parçanın halata oranı (5 parça) | 1/5 | `E_T18_KESIR` |
-| 159 | 3 m / 4 parça: biri kaç m? | 3/4 | `E_T18_KESIR` |
-| 160 | 2 parça al: halatın kaçta kaçı (8 parça)? | 1/4 | `E_T18_KESIR` |
-| 161 | Her parça 40 cm, halat 2 m: kaç parça? | 5 | `E_T18_BOY` |
-| 162 | Hangi halatın parçası uzun: 5÷8 mi 3÷4 mü? | 3÷4 | `E_T18_BOY` |
-| 163 | 5 m / 2 parça | 250 cm | `E_T18_BOY` |
-| 164 | Makaraya 3/5 m sar | 60 cm | `E_T18_BOY` |
+### 4.2 Buzda Futbol
 
-## T19 Top mesafesi · G6-MAT-8 (MAT.6.1.8)
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (buz).
+- Eylem: Buzda kayan topu doğru kaleye sürer.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Buz sahası, kayma sesi.
 
-- Eylem: Halka taşlarını topa koyar.
-- Tekrarda değişen: Uzaklık parçaları.
-- Görsel/ses: Top, hedef gemi; gürleme.
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 95 | G6-MAT-7 | Sıcaklık yarışı: 25 maçın %40'ı buzda: kaç maç? | 10 | 40 yazıldı | `E_L095_YUZDE` |
+| 96 | G6-MAT-7 | 2/5'e eşit kale | %40 | %25 seçildi | `E_L096_DONUSUM` |
+| 97 | G6-MAT-6 | 9 sıcak süt 4 oyuncuya | 9/4 litre | 4/9 yazıldı | `E_L097_KESIR` |
+| 98 | G6-MAT-8 | Top 0,045 km kaydı: kaç m? | 45 m | 450 m verildi | `E_L098_BIRIM` |
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 165 | 2 km − 650 m | 1350 m | `E_T19_KM` |
-| 166 | Üç parça: 0,3 km + 250 m + 0,15 km | 700 m | `E_T19_KM` |
-| 167 | Gidiş dönüş 450 m | 900 m | `E_T19_KM` |
-| 168 | İki gemiden yakını: 1,2 km ve 1150 m | 1150 m | `E_T19_KM` |
-| 169 | Menzil 800 m, gemi 1,1 km: kaç m yaklaşmalı? | 300 | `E_T19_KM` |
-| 170 | km olarak yaz: 2500 m | 2,5 km | `E_T19_KM` |
-| 171 | 100 m’lik halkalarla 1,6 km | 16 halka | `E_T19_KM` |
-| 172 | Top 0,05 km kısa düştü, hedef 900 m: nereye? | 850 m | `E_T19_KM` |
+### 4.3 Batan Taşlar: Buz Kalıpları
 
-## T20 Kaptanın hazinesi · G6-MAT-7 (MAT.6.1.7)
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Kurala uyan kalıba zıplar; yanlışı kırılır.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Buz kalıpları.
 
-- Eylem: Mücevherleri sandığa taşır.
-- Tekrarda değişen: Toplam, yüzde, kişi.
-- Görsel/ses: Altın sandığı, tayfa.
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 99 | G6-MAT-2 | 9'a bölünen kalıp: 2 7▢ için rakam | 0 (çift olsun diye) | yalnız son rakama bakıldı | `E_L099_DOKUZ` |
+| 100 | G6-MAT-2 | 3'e bölünen ama 6'ya bölünmeyen kalıp | tek olan | çift seçildi | `E_L100_IKI` |
+| 101 | G6-MAT-2 | 5'e bölünen en büyük iki basamaklı kalıp | 95 | 90 seçildi | `E_L101_BUYUK` |
+| 102 | G6-MAT-2 | Kalansız 8'e bölünen: 100, 104, 110, 114 | 104 | çift yeter sanıldı | `E_L102_CIFT` |
 
-| Level | Örnek görev | Doğru cevap / ölçüt | Hata |
-|---|---|---|---|
-| 173 | 240’ın %25’i adaya, kalan 6 kişiye | 30 | `E_T20_PAY` |
-| 174 | Önce 40 ayrılır, kalanın %50’si (200) | 80 | `E_T20_YUZDE` |
-| 175 | Kaptan %10, kalan 9 kişiye (300) | 30 | `E_T20_PAY` |
-| 176 | Bir pay 12, 5 kişi, %20 ayrıldı: toplam? | 75 | `E_T20_YUZDE` |
-| 177 | İki paylaşım planından çok pay vereni seç | Kalan÷kişi büyük olan | `E_T20_PAY` |
-| 178 | %60’ı verilen 150 altından kalan | 60 | `E_T20_YUZDE` |
-| 179 | Artansız bölünen tayfa sayısını seç (kalan 84) | 7, 12 … | `E_T20_PAY` |
-| 180 | Payın toplamın yüzde kaçı: 100 altın, %20 ada, 4 kişi | %20 | `E_T20_YUZDE` |
+### 4.4 Çit Çiftliği
+
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Çit parçalarını dizip ağılı kapatır.
+- Tekrarda değişen: Kenar boyları ve parçalar.
+- Görsel/ses: Çit, koyun sesi.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 103 | G6-MAT-8 | Ağılın üç kenarı 3 m, 250 cm, 4 m: toplam m | 9,5 m | cm çevrilmeden toplandı | `E_L103_BIRIM` |
+| 104 | G6-MAT-8 | 12 m çit, 80 cm'lik parçalar: kaç parça? | 15 | birim çevrilmedi | `E_L104_BIRIM` |
+| 105 | G6-MAT-4 | 24 m ve 36 m kenara eşit aralıkla en az direk: aralık | 12 m | 6 m seçildi | `E_L105_BUYUK` |
+| 106 | G6-MAT-9 | Dört eş kenar toplam 36 m: bir kenar | 9 m | 32 yazıldı | `E_L106_CIKAR` |
+
+### 4.5 Canavar Meydanı: Kartoplar
+
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Kartopuna yazılı küpü atar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Kardan canavar.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 107 | G6-MAT-4 | 10 ve 15 dakikada bir çığ: birlikte | 30. dakika | 25 verildi | `E_L107_TOPLA` |
+| 108 | G6-MAT-3 | 100'ün asal çarpanları | 2,2,5,5 | 10 bırakıldı | `E_L108_BILESIK` |
+| 109 | G6-MAT-7 | 48 kartopunun 5/6'sı | 40 | 8 verildi | `E_L109_PARCA` |
+| 110 | G6-MAT-7 | %12,5 = hangi kesir? | 1/8 | 1/12 seçildi | `E_L110_DONUSUM` |
+
+### 4.6 İki Gölge
+
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Aynı olayın iki gölgesinden birlikte olan anı seçer.
+- Tekrarda değişen: Aralıklar.
+- Görsel/ses: İki gölge, ay ışığı.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 111 | G6-MAT-4 | 6 ve 14 adımda bir iz: ortak ilk adım | 42 | 84 verildi | `E_L111_KATBUYUK` |
+| 112 | G6-MAT-4 | İki yol 45 ve 60: en uzun eş adım | 15 | 5 seçildi | `E_L112_BUYUK` |
+| 113 | G6-MAT-2 | İkisinin de 4'e bölündüğü ayak izi çifti | 128 ve 256 | 130 seçildi | `E_L113_SONIKI` |
+| 114 | G6-MAT-6 | İki gölge 7 m'yi 2 ve 5 parçaya böler: kısa parça | 7/5 m | 7/2 seçildi | `E_L114_KIYAS` |
+
+### 4.7 Kasa: Buz Kasası
+
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: Seçeneksiz tuşlar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Buz kaplı kasa.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 115 | G6-MAT-9 | ▢ − 27 = 35 | 62 | 8 yazıldı | `E_L115_TERS` |
+| 116 | G6-MAT-4 | 9 ile 12'nin en küçük ortak katı | 36 | 108 yazıldı | `E_L116_CARP` |
+| 117 | G6-MAT-7 | 350'nin %8'i | 28 | 8 yazıldı | `E_L117_YUZDE` |
+| 118 | G6-MAT-8 | 2 m 7 cm = kaç cm? | 207 | 27 yazıldı | `E_L118_BASAMAK` |
+
+### 4.8 Patron: Dev Kartopu
+
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (buz).
+- Eylem: Yuvarlanan kartopundan kaçar, sonra küp verir.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Dev kartopu.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 119 | G6-MAT-9 | 2▢ + 14 = 50: ▢ | 18 | 32 verildi | `E_L119_BOL` |
+| 120 | G6-MAT-8 | 1,5 km yolu 300 m'lik atlayışlarla: kaç atlayış? | 5 | birim çevrilmedi | `E_L120_BIRIM` |
+
+## Dünya 5: Lav Ocağı
+
+### 5.1 TNT Duvarı: Lav Kapısı
+
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Gizli parçalı duvarı sayıp patlatır.
+- Tekrarda değişen: Parça boyları.
+- Görsel/ses: Kor taş, patlama.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 121 | G6-MAT-3 | İki duvar parçası 7×6 ve 7×4: toplam (ortak çarpanla) | 7×10 = 70 | yalnız bir parça sayıldı | `E_L121_EKSIK` |
+| 122 | G6-MAT-3 | 72 blok kaç farklı dikdörtgen olur? Eksik olanı bul: 1×72, 2×36, 3×24, 4×18, 6×12, ▢ | 8×9 | 7 ile denendi | `E_L122_CARPAN` |
+| 123 | G6-MAT-4 | 30×45 duvar: kare taş sayısı (en büyük taşla) | 6 | taş kenarı cevap sanıldı | `E_L123_SAYI` |
+| 124 | G6-MAT-9 | Duvar 5 sıra, her sıra ▢ blok, toplam 65 | 13 | 60 verildi | `E_L124_CIKAR` |
+
+### 5.2 Açı Kapısı (konu: uzunluk ve oran)
+
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Kapının kolunu doğru ölçüye ayarlar. Açı çıktısı BECERI.md’de doğrulanmadığı için bu levellerde uzunluk ve kesir sorulur.
+- Tekrarda değişen: Ölçüler.
+- Görsel/ses: Dönen lav kapısı.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 125 | G6-MAT-8 | Kol 1,2 m; 75 cm itildi: kalan cm | 45 | birim çevrilmedi | `E_L125_BIRIM` |
+| 126 | G6-MAT-6 | Tam tur 4 eş parça: 3 parçası kesirle | 3/4 | 4/3 yazıldı | `E_L126_KESIR` |
+| 127 | G6-MAT-7 | Kapı %75 açık: hangi kesir? | 3/4 | 7/5 seçildi | `E_L127_DONUSUM` |
+| 128 | G6-MAT-7 | Kapının 2/3'ü 80 cm: tamamı | 120 cm | 80'in 2/3'ü alındı | `E_L128_TERS` |
+
+### 5.3 Canavar Meydanı: Kor Canavarlar
+
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Küpü kora değmeden taşır.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Kor canavarlar.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 129 | G6-MAT-4 | 16, 24 ve 40'ı birden bölen en büyük | 8 | 4 seçildi | `E_L129_BUYUK` |
+| 130 | G6-MAT-3 | 126'nın asal çarpanları | 2,3,3,7 | 9 bırakıldı | `E_L130_BILESIK` |
+| 131 | G6-MAT-7 | Kalorifer 250 kütüğün %18'ini yaktı | 45 | 18 yazıldı | `E_L131_YUZDE` |
+| 132 | G6-MAT-9 | ▢ + ▢ + ▢ = 57 (eş): ▢ | 19 | 54 verildi | `E_L132_GRUP` |
+
+### 5.4 Sihirli Kare
+
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Boş karelere taş koyup her satırı aynı toplama getirir.
+- Tekrarda değişen: Verilen taşlar.
+- Görsel/ses: Parlayan taş kare.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 133 | G6-MAT-9 | Satır toplamı 15: 8 + ▢ + 6 | 1 | 29 yazıldı | `E_L133_TOPLA` |
+| 134 | G6-MAT-9 | Sütun: ▢ + 5 + 9 = 18 | 4 | 32 yazıldı | `E_L134_TOPLA` |
+| 135 | G6-MAT-8 | Satır 1 m: 40 cm + 0,35 m + ▢ | 25 cm | birim karıştı | `E_L135_BIRIM` |
+| 136 | G6-MAT-6 | Satır toplamı 1: 1/4 + 2/4 + ▢ | 1/4 | 3/4 seçildi | `E_L136_KESIR` |
+
+### 5.5 Geğirme Makinesi: Ocak
+
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: İki adımlı kuralı bulup sayı besler.
+- Tekrarda değişen: Kural.
+- Görsel/ses: Ocak makinesi.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 137 | G6-MAT-9 | ×5 kuralı: çıkış 75 için giriş | 15 | 80 verildi | `E_L137_ILERI` |
+| 138 | G6-MAT-9 | 4→9, 7→15, 10→▢ | 21 | 20 verildi (+10 sanıldı) | `E_L138_KURAL` |
+| 139 | G6-MAT-7 | Makine yarısını alıyor, sonra %10'unu: giren 200 | 90 | yüzde baştaki sayıdan alındı | `E_L139_TABAN` |
+| 140 | G6-MAT-9 | Ters yol: ÷3 sonra −4 çıktı 6; giriş | 30 | 2 verildi | `E_L140_SIRA` |
+
+### 5.6 Sandık Avı: Kor Sandıkları
+
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (lav karosu).
+- Eylem: Doğru sandığı açar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Kor sandık.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 141 | G6-MAT-7 | 2/5 + %30 kaç yüzde? | %70 | %32 yazıldı | `E_L141_DONUSUM` |
+| 142 | G6-MAT-6 | 11 altın külçe 4 eşe: her pay | 11/4 | 4/11 | `E_L142_KESIR` |
+| 143 | G6-MAT-7 | 120 ₺'ye %15 zam | 138 ₺ | 135 verildi | `E_L143_ARTIS` |
+| 144 | G6-MAT-7 | 9 L yağ 3/4 L şişelere | 12 | 6,75 verildi | `E_L144_CARP` |
+
+### 5.7 Futbol: Volkan Kupası
+
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Lav parçasından kaçıp şut atar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Volkan sahası.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 145 | G6-MAT-7 | 40 penaltının 32'si gol: yüzde kaç? | %80 | %32 | `E_L145_YUZDE` |
+| 146 | G6-MAT-4 | Forvet 3, kaleci 4 maçta bir ödül: birlikte ilk maç | 12 | 7 | `E_L146_TOPLA` |
+| 147 | G6-MAT-8 | Saha 0,09 km: kaç cm? | 9000 | 900 | `E_L147_BIRIM` |
+| 148 | G6-MAT-9 | Gol sayısı ▢ × 3 + 2 = 17 | 5 | 15 verildi | `E_L148_SIRA` |
+
+### 5.8 Patron: Ateş Şeritleri
+
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: Şeritlerden zıplar, sonra küp verir.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Ateş ejderi.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 149 | G6-MAT-4 | 8 ve 14 saniyelik iki ateş şeridi birlikte ne zaman? | 56 | 112 | `E_L149_CARP` |
+| 150 | G6-MAT-7 | Ejderin 300 canının %45'i gitti: kalan | 165 | 135 | `E_L150_KALAN` |
+
+## Dünya 6: Yıldız İstasyonu
+
+### 6.1 Uçan Canavar: Uzaylılar
+
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Düşük yer çekiminde zıplayıp küp verir.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Uzaylı, süzülme.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 151 | G6-MAT-3 | 97, 91, 87 içinden asal | 97 | 91 asal sanıldı | `E_L151_BILESIK` |
+| 152 | G6-MAT-4 | 20 ve 28'in en küçük ortak katı | 140 | 560 | `E_L152_CARP` |
+| 153 | G6-MAT-2 | Hem 3'e hem 4'e bölünen: 132, 134, 142 | 132 | yalnız çift seçildi | `E_L153_CIFT` |
+| 154 | G6-MAT-7 | 5/8'e en yakın yüzde: %58, %62,5, %80 | %62,5 | %58 | `E_L154_DONUSUM` |
+
+### 6.2 Terazi: Ay Terazisi
+
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Yıldız ağırlıklarla dengeyi kurar.
+- Tekrarda değişen: Yükler.
+- Görsel/ses: Uzay terazisi.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 155 | G6-MAT-9 | 5▢ = 85 | 17 | 80 | `E_L155_CIKAR` |
+| 156 | G6-MAT-9 | ▢ + ▢ + 12 = ▢ + 30: ▢ | 18 | 9 | `E_L156_DENGE` |
+| 157 | G6-MAT-9 | İki kefede 3x + 4 ve 25: x | 7 | 29/3 yazıldı | `E_L157_SIRA` |
+| 158 | G6-MAT-8 | Sol 1,25 kg yerine uzunluk şeridi: 2,5 m = 180 cm + ▢ | 70 cm | 2,5 cm sanıldı | `E_L158_BIRIM` |
+
+### 6.3 Canavar Kafesleri: Modüller
+
+- Geçiş (bu duraktan önce): zıplama platformu.
+- Eylem: Eş modüller kurup kapıyı açar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: İstasyon modülü.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 159 | G6-MAT-4 | 42 pil, 56 tüp eş kutulara: en çok kaç kutu? | 14 | 7 | `E_L159_BUYUK` |
+| 160 | G6-MAT-4 | Her kutuda kaç pil, kaç tüp? | 3 ve 4 | toplam 7 yazıldı | `E_L160_ICERIK` |
+| 161 | G6-MAT-3 | Kutuları 2×▢×7 = 42 düzeninde diz | 3 | 21 | `E_L161_EKSIK` |
+| 162 | G6-MAT-6 | 14 tüp suyu 6 astronota | 14/6 | 6/14 | `E_L162_KESIR` |
+
+### 6.4 Kasa: Kara Kutu
+
+- Geçiş (bu duraktan önce): dünyanın oyuncağı (düşük yer çekimi).
+- Eylem: İki sayılı şifreyi seçeneksiz tuşlar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Kara kutu, bip.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 163 | G6-MAT-4 | EBOB(64,80) ve EKOK(4,6) art arda | 16 sonra 12 | ikisi karıştı | `E_L163_KARIS` |
+| 164 | G6-MAT-7 | %35'i 63 olan sayı | 180 | 22 yazıldı | `E_L164_TERS` |
+| 165 | G6-MAT-8 | 3 km 40 m = kaç m? | 3040 | 340 | `E_L165_BASAMAK` |
+| 166 | G6-MAT-9 | 4▢ − 9 = 47 | 14 | 38/4 yazıldı | `E_L166_SIRA` |
+
+### 6.5 Batan Taşlar: Yıldız Kareleri
+
+- Geçiş (bu duraktan önce): havada asılı taşlar.
+- Eylem: Kurala uyan yıldız karesine zıplar.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Işıklı kare.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 167 | G6-MAT-2 | 6'ya ve 5'e bölünen kare: 90, 85, 96, 75 | 90 | 96 seçildi | `E_L167_BES` |
+| 168 | G6-MAT-2 | Rakam toplamı 9'un katı olup çift olan: 738, 729, 741 | 738 | 729 | `E_L168_IKI` |
+| 169 | G6-MAT-2 | "4'e bölünür" diyen yanlış kareyi bul | son iki rakamı bölünmeyen | son rakama bakıldı | `E_L169_SONIKI` |
+| 170 | G6-MAT-2 | 3'e bölünen dört kareden rota: başlangıçtan bitişe | yalnız 3 katları | bir yanlış kare geçildi | `E_L170_ROTA` |
+
+### 6.6 Kim Yaptı: İstasyon Dosyası
+
+- Geçiş (bu duraktan önce): sayı köprüsü.
+- Eylem: İpuçlarından doğru kapsülü açar.
+- Tekrarda değişen: İpuçları.
+- Görsel/ses: Kapsüller, alarm.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 171 | G6-MAT-7 | Yakıtın %40'ı kalan kapsül: 2/5, 1/4, 4/5 | 2/5 | 4/5 | `E_L171_DONUSUM` |
+| 172 | G6-MAT-6 | 3 oksijen 7 kişiye: hangi kayıt doğru? | 3/7 | 7/3 | `E_L172_KESIR` |
+| 173 | G6-MAT-8 | En uzun kablo: 0,4 km, 390 m, 4100 cm | 0,4 km | 4100 cm sayıca büyük diye seçildi | `E_L173_BIRIM` |
+| 174 | G6-MAT-9 | x + 45 = 100 diyen mürettebat: x | 55 | 145 | `E_L174_TOPLA` |
+
+### 6.7 Canavar Meydanı: Son Ziyafet
+
+- Geçiş (bu duraktan önce): iki yollu geçit.
+- Eylem: Sırayla iki koşullu küp verir.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Bütün canavar türleri.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 175 | G6-MAT-3 | Asal olup 20 ile 30 arasında iki küp | 23 ve 29 | 27 verildi | `E_L175_BILESIK` |
+| 176 | G6-MAT-4 | 12'nin katı ve 100'e en yakın küçük sayı | 96 | 108 | `E_L176_SINIR` |
+| 177 | G6-MAT-7 | %25 indirimli 240 ₺, sonra 30 ₺ kupon | 150 ₺ | indirim sırası karıştı | `E_L177_SIRA` |
+| 178 | G6-MAT-9 | Ortalama değil toplam: ▢ + 2▢ = 45: ▢ | 15 | 22,5 yazıldı | `E_L178_GRUP` |
+
+### 6.8 Patron: Yıldız Kareleri
+
+- Geçiş (bu duraktan önce): bayraklı parkur.
+- Eylem: Yanan karelerden kaçar, sonra küp verir.
+- Tekrarda değişen: Sayılar.
+- Görsel/ses: Uzay devi.
+
+| Level | Çıktı | Örnek görev | Doğru cevap / ölçüt | Yanlış nedeni | Hata kodu |
+|---|---|---|---|---|---|
+| 179 | G6-MAT-4 | 18, 24 ve 30'u bölen en büyük sayı | 6 | 3 | `E_L179_BUYUK` |
+| 180 | G6-MAT-9 | 3▢ + 8 = 80 | 24 | 72 verildi | `E_L180_BOL` |

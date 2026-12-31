@@ -126,7 +126,7 @@ describe('G06-01-24 kurallar', () => {
     expect(S.completed[R.LEVELS[li].id]).toBeTruthy(); expect(n).toBeGreaterThanOrEqual(6); expect(S.li).not.toBe(li); expect(vi).toBeGreaterThanOrEqual(0);
   });
   it('dalgada çocuk canavar seçer; yarım kalan soru saklanır', () => {
-    const S = R.init(3); step(S);
+    const S = R.init(3);
     const meet = R.actions(S).filter((x: any) => x.id.startsWith('meet-'));
     expect(meet.length).toBeGreaterThan(0);
     const li = S.li, item = JSON.stringify(S.item);

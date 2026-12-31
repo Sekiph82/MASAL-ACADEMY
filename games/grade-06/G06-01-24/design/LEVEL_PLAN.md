@@ -1,31 +1,37 @@
-# Seviye planı — 20 farklı görev
+# Seviye planı — birinci dünya: 30 level
 
-Durum: T01–T20 oynanabilir. Resmî kodlar: G6-MAT-1…8 = MAT.6.1.1…MAT.6.1.8, G6-MAT-9 = MAT.6.2.1. Tekrarlar yalnız sayıları değiştirir ve 20’ye sayılmaz. MEB soruları ayrıdır (ana uygulamanın MEB durağı); bu oyunda MEB sorusu yazılmadı. Kalan 160 görev: `KALAN_LEVELLER.md`.
+Güneşli Kuleler: yedi küçük oyun × 4 level + Big Burpo 2 level = 30 oynanabilir level (30 farklı görev). Sayı köprüsü ayrı bir geçiştir, 30’a sayılmaz. Her levelin turları yalnız sayıları değiştirir ve sayılmaz. MEB sorusu yazılmadı (site içi MEB durağı ayrıdır). Kalan 150 level (2–6. dünyalar): `KALAN_LEVELLER.md`. Soru ekranları: `SORU_METINLERI.md`. Resmî kodlar: G6-MAT-1…8 = MAT.6.1.1…MAT.6.1.8, G6-MAT-9 = MAT.6.2.1. Öğretmen ve öğrenci incelemesi yapılmadı.
 
-## Güneşli Kuleler (çarpan, kat, bölünme, asal)
-| Görev | Çocuk ne yapar | Çıktı | Durum |
-|---|---|---|---|
-| T01 Metre köprüsü | cm ve m yazılı kalaslardan, metre verilen boşluğu tam kapatır | G6-MAT-8 | oynanır |
-| T02 Obur'un ortak katı | iki sepet türüne de sığan en küçük meyve sayısını verir | G6-MAT-4 | oynanır |
-| T03 6'ya bölünen taşlar | yalnız 6 ile bölünen taşa basar | G6-MAT-2 | oynanır |
-| T04 Ortak sepetler | en çok kaç sepet olacağını, sonra bir sepetteki meyveyi verir | G6-MAT-4 | oynanır |
-| T05 Yarım köprü | toplam boy − duran parça (farklı birim), sonra kalanı kurar | G6-MAT-8 | oynanır |
-| T06 İki fener | iki fenerin yanıp sönme aralığından birlikte yanacakları anda doğru saniyenin kolunu çeker | G6-MAT-4 | oynanır |
-| T07 Asal kapı | sandıkların üstündeki sayılardan yalnız asal olanları kırar; kapı şifresi asal sandıkların toplamı | G6-MAT-3 | oynanır |
-| T08 Eksik rakam taşı | üç basamaklı taşta boş rakamı 9 ve 5 ile bölünecek biçimde takar | G6-MAT-2 | oynanır |
-| T09 Asal parçalar makinesi | Obur'un karnındaki sayıyı asal küplerle kurar (çarpım) | G6-MAT-3 | oynanır |
-| T10 Döşeme avlusu | iki kenarı da artansız döşeyen en büyük kare karoyu seçip avluyu kaplar; karo sayısını getirir | G6-MAT-4 (+MAT-1) | oynanır |
-
-## Şapır Koyu (kesir, ondalık, yüzde, bilinmeyen, birim)
-| Görev | Çocuk ne yapar | Çıktı | Durum |
-|---|---|---|---|
-| T11 Yüzdelik iskele | verilen boyun %'si kadar iskeleyi cm kalaslarla uzatır | G6-MAT-7 + MAT-8 (yüzde: boyu bulma; birim: kalas seçme) | oynanır |
-| T12 Fıçı paylaştırma | n litre suyu kesir ölçekli kovalarla kaç kova dolduracağını kurar (kesre bölme) | G6-MAT-7 | oynanır |
-| T13 Bölme kesirdir | a balığı b martıya paylaştırıp her birine düşen kesri dilim blokla verir | G6-MAT-6 | oynanır |
-| T14 Dengeli sal | salın iki yanını bilinmeyen sandık ağırlığını bulup eşitler | G6-MAT-9 | oynanır |
-| T15 Gizli sandıklar | aynı ağırlıktaki kapalı sandıkların her birini teraziden çıkarır | G6-MAT-9 | oynanır |
-| T16 İndirimli tekne | iki iskele ücretinden yüzde indirimli olanı kurar; ödediği mücevheri ayarlar | G6-MAT-7 | oynanır |
-| T17 Gelgit merdiveni | ondalık basamak boylarıyla mm verilen yüksekliğe çıkar | G6-MAT-7 + MAT-8 | oynanır |
-| T18 Halat düğümü | halatı eşit parçalara keser, parça boyunu kesir ve cm olarak eşler | G6-MAT-6 + MAT-8 | oynanır |
-| T19 Top mesafesi | km, m karışık ipuçlarından geminin uzaklığını toplayıp topu ayarlar | G6-MAT-8 | oynanır |
-| T20 Kaptanın hazinesi | kalan yüzdeyi ve pay sayısını birlikte kullanarak sandıkları tayfaya böler | G6-MAT-7 + MAT-4 | oynanır |
+| Level | Ad | Çocuk ne yapar | Çıktı | Yardım |
+|---|---|---|---|---|
+| L01 | Canavar Meydanı 1: Obur'un ortak katı | canavara bloğu atar ya da küpü taşır | G6-MAT-4 | gösterimli |
+| L02 | Canavar Meydanı 2: Asal parça makinesi | canavara bloğu atar ya da küpü taşır | G6-MAT-3 | yarım yardımlı |
+| L03 | Canavar Meydanı 3: Ortak sepetler | canavara bloğu atar ya da küpü taşır | G6-MAT-4 | yardımsız |
+| L04 | Canavar Meydanı 4: İki fener | canavara bloğu atar ya da küpü taşır | G6-MAT-4 | yeni durumda yardımsız |
+| L05 | Futbol 1: Balık paylaşımı | doğru yazılı kaleye şut atar | G6-MAT-6 | gösterimli |
+| L06 | Futbol 2: Yüzdelik iskele | doğru yazılı kaleye şut atar | G6-MAT-7 | yarım yardımlı |
+| L07 | Futbol 3: İndirimli tekne | doğru yazılı kaleye şut atar | G6-MAT-7 | yardımsız |
+| L08 | Futbol 4: Kaptanın hazinesi | doğru yazılı kaleye şut atar | G6-MAT-7 | yeni durumda yardımsız |
+| L09 | TNT Duvarı 1: Asal kapı | doğru TNT’yi patlatır | G6-MAT-3 | gösterimli |
+| L10 | TNT Duvarı 2: Duvar blokları | doğru TNT’yi patlatır | G6-MAT-3 | yarım yardımlı |
+| L11 | TNT Duvarı 3: Döşeme avlusu | doğru TNT’yi patlatır | G6-MAT-4 | yardımsız |
+| L12 | TNT Duvarı 4: Eksik çarpan | doğru TNT’yi patlatır | G6-MAT-3 | yeni durumda yardımsız |
+| L13 | Batan Taşlar 1: 6'ya bölünen taşlar | doğru taşa zıplar | G6-MAT-2 | gösterimli |
+| L14 | Batan Taşlar 2: 4’e bölünen taşlar | doğru taşa zıplar | G6-MAT-2 | yarım yardımlı |
+| L15 | Batan Taşlar 3: Eksik rakam taşı | doğru taşa zıplar | G6-MAT-2 | yardımsız |
+| L16 | Batan Taşlar 4: Kalansız taş | doğru taşa zıplar | G6-MAT-2 | yeni durumda yardımsız |
+| L17 | Kasa 1: Dengeli sal | sayıyı tuşlar (seçenek yok) | G6-MAT-9 | gösterimli |
+| L18 | Kasa 2: Gizli sandıklar | sayıyı tuşlar (seçenek yok) | G6-MAT-9 | yarım yardımlı |
+| L19 | Kasa 3: Eksik çarpan kasası | sayıyı tuşlar (seçenek yok) | G6-MAT-9 | yardımsız |
+| L20 | Kasa 4: Ortak kumbara | sayıyı tuşlar (seçenek yok) | G6-MAT-9 | yeni durumda yardımsız |
+| L21 | Sandık Avı 1: Fıçı doldurma | doğru sandığı açar | G6-MAT-7 | gösterimli |
+| L22 | Sandık Avı 2: Halat düğümü | doğru sandığı açar | G6-MAT-6 | yarım yardımlı |
+| L23 | Sandık Avı 3: Kesir kadarı | doğru sandığı açar | G6-MAT-7 | yardımsız |
+| L24 | Sandık Avı 4: Yüzde sandığı | doğru sandığı açar | G6-MAT-7 | yeni durumda yardımsız |
+| L25 | Sayı Köprüsü | tahtaları boşluğa koyar | G6-MAT-8 | geçiş, gösterimli |
+| L26 | Sayı Kulesi 1: Yarım köprü | blokları üst üste koyar | G6-MAT-8 | gösterimli |
+| L27 | Sayı Kulesi 2: Blok kulesi | blokları üst üste koyar | G6-MAT-8 | yarım yardımlı |
+| L28 | Sayı Kulesi 3: Gelgit merdiveni | blokları üst üste koyar | G6-MAT-8 | yardımsız |
+| L29 | Sayı Kulesi 4: Top mesafesi | blokları üst üste koyar | G6-MAT-8 | yeni durumda yardımsız |
+| L30 | Big Burpo 1: Burpo’nun böleni | dalgadan zıplar, küpü Burpo’ya verir | G6-MAT-4 | yardımsız |
+| L31 | Big Burpo 2: Burpo’nun eşitliği | dalgadan zıplar, küpü Burpo’ya verir | G6-MAT-9 | yardımsız |

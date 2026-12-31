@@ -56,3 +56,6 @@ Ada parçası 1: kapı kapanır, üç canavar sorusunu başının üstünde taş
 - Yanlış cevap can götürmez: canavar "PTÜÜ!" der, nedeni tek cümleyle yazar.
 
 Şimdilik yalnız bu ada parçası bu düzende; kalan görevler sahibin onayından sonra dönüştürülecek.
+
+## Birinci dünya yolu (sahip kararı 2026-12-31; yukarıdaki ada ve görev sayılarının yerine geçer)
+İki ada parçası, 30 level: Canavar Meydanı → Futbol → TNT Duvarı → Batan Taşlar → (yeni parça) Kasa → Sandık Avı → sayı köprüsü → Sayı Kulesi → Big Burpo. Duraklar arasında geçişler: asılı taşlar, iki yollu geçit, zıplama platformu, bayraklı parkur, sonda mantarlar; art arda aynı geçiş yok, yalnız sayı köprüsünde matematik var. Cevap dünyada eylemdir; kasa tuş takımı, sayı kulesi ve köprü karttaki parça düğmeleriyle oynanır. Patron önce yer dalgasıyla saldırır, sonra sorar; çocuk düşünürken saldırmaz. Bitince “Birinci dünya tamam!” ekranı açılır: küçük oyunlar yeniden seçilebilir ya da dünyada gezilir.
