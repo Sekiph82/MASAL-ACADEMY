@@ -75,6 +75,8 @@ function tick() {
 // Recorded lines of the source are not taken. The device voice reads Turkish, only when the child asks for it.
 let vox = null, muted = false;
 export const setMute = (m) => { muted = !!m; if (m) hush(); setVol({ sfx: m ? 0 : 1, music: m ? 0 : 1 }); };
+/** Hoparlör düğmesi: sesli okuma kapalı olsa da basınca okur (bütün ses kapalıysa susar). */
+export function speak(text) { if (muted) return; const was = st.voice; st.voice = true; say(text); st.voice = was; }
 export function say(text) {
   if (!st.voice || muted) return;
   try { const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/_/g, ' ')); u.lang = 'tr-TR'; const v = y.getVoices().find((x) => /^tr/i.test(x.lang)); if (v) u.voice = v; u.rate = 0.95; y.speak(u); } catch { /* no voice on this device */ }

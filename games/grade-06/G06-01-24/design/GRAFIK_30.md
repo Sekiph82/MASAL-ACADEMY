@@ -6,7 +6,7 @@ Motor Wildblocks'tan (MIT) gelen kendi Three.js hattıdır. "Kullanıldı" = kod
 |---|---|---|---|
 | 1 | Procedural Noise | Kullanıldı | tex.js, terrain.js |
 | 2 | Normal Mapping | Kullanıldı | scenery.js, kit.js |
-| 3 | Roughness Map | Kullanıldı | terrain.js, props.js |
+| 3 | Roughness Map | Kısmen: doku dosyası değil, gölgelendiricide hesaplanan pürüzlülük | terrain.js (roughV), props.js (buz); kit.js yalnız model dosyasında varsa haritayı kullanır |
 | 4 | Ambient Occlusion | Kullanıldı (pişmiş/yaklaşık) | gfx.js, terrain.js; SSAO yok |
 | 5 | Soft Directional Shadows | Kullanıldı | look.js (PCFSoft) |
 | 6 | High Poly Mesh / LOD | Kullanıldı | look.js, scenery.js |
@@ -15,7 +15,7 @@ Motor Wildblocks'tan (MIT) gelen kendi Three.js hattıdır. "Kullanıldı" = kod
 | 9 | Volumetric Fog | Yalnız mesafe sisi | look.js, sky.js; hacimsel sis tablet yükü |
 | 10 | Motion Blur | N/A | Sayılar okunur kalmalı |
 | 11 | Emissive Bloom | Kullanıldı | look.js |
-| 12 | ACES Tone Mapping | Kullanıldı | gfx.js, look.js |
+| 12 | ACES Tone Mapping | Kullanılmadı (ACES yok) | look.js: kendi filmik eğrisi (FILMIC) son geçişte; renderer.toneMapping = NoToneMapping |
 | 13 | HDRI Lighting | Kullanıldı | look.js (PMREM ortam ışığı) |
 | 14 | PBR Materials | Kullanıldı | gfx.js (MeshStandardMaterial) |
 | 15 | Subsurface Scattering | N/A | Ayrı yaklaşık yok |

@@ -31,7 +31,7 @@
   const modeled = (S) => (level(S).stop ? level(S).help === 3 && S.rep === 0 : level(S).phase === 'guided' && S.rep === 0 && S.li === 0);
   /** Bir cevap seçeneğinin (tabela, blok, tuş) görünüşü. Yalnız örnek görevde doğru olan büyür ve halka alır;
    *  öteki bütün görevlerde her seçenek aynı boy, aynı yükseklik, aynı parlaklık, halkasızdır. */
-  const look = (S, id) => { const on = modeled(S) && RULES.goodActions(S).has(id); return { scale: on ? 1.3 : 1, lift: 0, ring: on }; };
+  const look = (S, id) => { const on = modeled(S) && RULES.goodActions(S).has(id); return { scale: 1, lift: 0, ring: on }; };
   const emit = (S, e) => S.events.push(e);
   const taskId = (S) => `${GAME}-${level(S).task}-v${S.vi + 1}`;
   const stepOf = (S) => S.item[S.step];
@@ -48,7 +48,7 @@
     const t = task(S);
     S.vi = S.used[t.id] || 0; S.used[t.id] = S.vi + 1;
     S.item = level(S).stop ? C.stop(level(S).stop, t.id, S.vi % t.variants) : level(S).wave ? C.monster(t.id, S.vi % t.variants) : t.make(S.vi % t.variants, S.seed);
-    Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null });
+    Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null, why: null });
     openStep(S);
   }
   function startLevel(S, li) {
@@ -59,7 +59,7 @@
   }
 
   // Dalgada canavar değiştirmek: yarım kalan soru saklanır, geri dönünce sürer.
-  const KEEP = ['item', 'step', 'vi', 'rep', 'wrong', 'hint', 'bag', 'hold', 'order', 'run', 'streak'];
+  const KEEP = ['item', 'step', 'vi', 'rep', 'wrong', 'hint', 'bag', 'hold', 'order', 'run', 'streak', 'why'];
   function load(S, li) { S.li = li; for (const k of KEEP) S[k] = S.kept[li][k]; delete S.kept[li]; S.say = null; }
   function meet(S, li) {
     S.kept[S.li] = {}; for (const k of KEEP) S.kept[S.li][k] = S[k];
@@ -82,7 +82,10 @@
     const single = lv.wave && S.item.length === 1 && S.item[0].mode === 'one';
     S.streak = clean ? (S.streak || 0) + 1 : 0;
     const done = lv.phase === 'guided' && (lv.wave || lv.help === 3) ? true : clean && (!single || S.streak >= 2);
-    if (!done) { S.rep += 1; open(S); S.say = { tone: 'ok', text: independent(S) ? 'Güzel! Yeni sayılarla, yardımsız bir tane daha.' : 'Sıra sende. Takılırsan ampule bas.' }; return; }
+    if (!done) {
+      const why = modeled(S) ? 'Örneği gördün. Sıra sende: yeni sayılar.' : S.hint > 0 ? 'İpucu aldın: yeni sayılarla bir de ipucusuz çöz.' : S.wrong > 0 ? 'Bir yanlış oldu: yeni sayılarla yanlışsız bir tane daha.' : single ? 'Güzel! Sayılmak için art arda bir tane daha.' : 'Güzel! Yeni sayılarla bir tane daha.';
+      S.rep += 1; open(S); S.why = why; S.say = { tone: 'ok', text: why }; return;
+    }
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent } });
     if (lv.phase === 'guided') emit(S, { type: 'tutorial_completed', payload: { levelId: lv.id } });
@@ -146,7 +149,7 @@
     },
     migrate(old) {
       if (!old || !old.used || !old.completed || !Array.isArray(old.item)) return null;
-      if (old.v === 4) { if (!(old.li >= 0 && old.li < LEVELS.length)) return null; const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = []; return S; }
+      if (old.v === 4) { const whole = (it) => Array.isArray(it) && it.length > 0 && it.every((q) => q && typeof q.way === 'string' && Array.isArray(q.items) && (q.way === 'dial' || q.items.length)); if (!(Number.isInteger(old.li) && old.li >= 0 && old.li < LEVELS.length) || !whole(old.item) || !old.item[old.step] || !old.errors || !old.kept || !Object.values(old.kept).every((x) => whole(x.item))) return null; const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = []; return S; }
       if (old.v !== 2 && old.v !== 3) return null;
       // Eski kayıt açılır: aynı görev tek başına çözülmüşse yeni yolda da tamamdır; yol ilk eksik levelden sürer.
       const was = oldOrder(old.v), solved = new Set(Object.keys(old.completed).map((id) => was[Number(id.slice(-2)) - 1]).filter((x) => x && x.phase === 'independent').map((x) => x.task));

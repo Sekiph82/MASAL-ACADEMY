@@ -181,6 +181,17 @@ describe('G06-01-24 cevap ipucu vermez', () => {
   });
 });
 
+describe('G06-01-24 patron ve kayıt', () => {
+  it('patronun her levelinde üç aşama ayrı küçük oyunlardan gelir ve yanlış kendi konusunun hata kodunu verir', () => {
+    for (const id of C.STOPS.P.ids) for (let v = 0; v < 8; v++) { const q = C.stop('P', id, v); expect(new Set(q.map((s: any) => s.tid)).size).toBe(3); for (const s of q) { const w = (s.answer + 1) % s.items.length; expect(C.diagnose(id, 0, s, w).code.startsWith(`E_${s.tid}_`)).toBe(true); expect(R.ERROR_TO_LEVEL[C.diagnose(id, 0, s, w).code], s.tid).toBeTruthy(); } }
+  });
+  it('boş öğeli ya da bozuk kayıt açılmaz', () => {
+    const base = () => JSON.parse(JSON.stringify(R.init(1)));
+    for (const broke of [(b: any) => (b.item = []), (b: any) => (b.item = [{}]), (b: any) => (b.step = 7), (b: any) => delete b.errors, (b: any) => delete b.kept, (b: any) => (b.li = '3')]) { const b = base(); broke(b); expect(R.migrate(b)).toBeNull(); }
+    expect(R.migrate(base())).not.toBeNull();
+  });
+});
+
 describe('G06-01-24 paket', () => {
   it('ağ, öğretmen, aile kaydı, Higgsfield modeli ve ses kaydı pakette yok; paket 25 MB altında', () => {
     let size = 0; const files: string[] = [];
@@ -218,7 +229,7 @@ function truth(id: string, title: string): (label: string) => boolean {
     case 'T03': return (l) => Number(l) % 6 === 0;
     case 'T23': return (l) => Number(l) % 4 === 0;
     case 'T08': return (l) => Number(l) % 45 === 0;
-    case 'T24': { const k = title.startsWith('İki') || title.startsWith('Hem') || title.startsWith('Hangi') ? x.slice(0, 2) : x; return (l) => Number(l) % k[0] === 0 && Number(l) % k[1] === 0; }
+    case 'T24': return (l) => x[0] % Number(l) !== 0;
     case 'T12': { const d = Number(title.match(/1\/(\d+)/)![1]), l_ = ints(title.replace(/1\/\d+/, ''))[0]; return (l) => Number(l) === l_ * d; }
     case 'T18': { const m = Number(title.match(/(\d+) (?:m|metrelik)\b/)![1]), k = x.find((v, i) => i !== x.indexOf(m))!; return (l) => l === `${m}/${k} m`; }
     case 'T27': { const [, a, b] = title.match(/(\d+)\/(\d+)/)!.map(Number), n = ints(title.replace(/\d+\/\d+/, ''))[0]; return (l) => Number(l) * b === n * a; }
@@ -241,6 +252,7 @@ function reasonHolds(id: string, title: string, label: string, code: string, tex
   for (const m of text.matchAll(/rakam toplamı (\d+)/g)) ok(digitSum(w) === Number(m[1]), 'rakam toplamı');
   for (const m of text.matchAll(/(\d+) asal değil/g)) ok(!isPrime(Number(m[1])), 'asal değil');
   if (code === 'UC' || code === 'IKI' || code === 'HIC') ok(code === 'UC' ? w % 2 === 1 && w % 3 === 0 || (w % 2 === 1 && w % 3 === 0) : code === 'IKI' ? w % 2 === 0 && w % 3 !== 0 : w % 2 === 1 && w % 3 !== 0, code);
+  if (id === 'T24') { const m = text.match(/^(\d+) ÷ (\d+) = (\d+)/)!; ok(Number(m[1]) === x[0] && Number(m[2]) === w && Number(m[3]) * w === x[0], 'bölüm'); }
   if (id === 'T23') ok(Number(label.slice(-2)) % 4 !== 0 && text.includes(label.slice(-2)), 'son iki rakam');
   if (id === 'T08') ok(text.includes('0 ya da 5') ? w % 5 !== 0 : w % 5 === 0 && w % 9 !== 0, '9 ve 5');
   if (id === 'T29') { const [a, b] = x; if (code === 'BUYUK') ok(a % w === 0 && b % w === 0 && w < gcd(a, b), 'daha büyüğü var'); if (code === 'BOLMEZ') ok(a % w !== 0 || b % w !== 0, 'bölmez'); if (code === 'KAT') ok(w > a, 'büyük'); }
@@ -272,10 +284,11 @@ describe('G06-01-24 ikinci çözücü: her sorunun her seçeneği', () => {
     const bad: string[] = []; let options = 0, questions = 0;
     for (const [key, d] of Object.entries(C.STOPS) as [string, any][]) if (!'NV'.includes(key)) for (const id of d.ids) for (let v = 0; v < N; v++) for (const s of C.stop(key, id, v)) {
       questions++; options += s.items.length;
-      const f = truth(id, s.title), right = s.items.map((i: any) => i.label).filter(f);
+      const tid = s.tid, f = truth(tid, s.title), right = s.items.map((i: any) => i.label).filter(f);
       if (right.length !== 1 || right[0] !== s.items[s.answer].label) bad.push(`${id} ${s.title}: doğru=${right.join(',')} anahtar=${s.items[s.answer].label}`);
-      if (new Set(s.items.map((i: any) => i.label)).size !== (key === 'F' ? 3 : 4)) bad.push(`${id} ${s.title}: seçenek ${s.items.map((i: any) => i.label)}`);
-      for (const i of s.items) if (i.err) bad.push(...reasonHolds(id, s.title, i.label, i.err[0], i.err[1]));
+      if (new Set(s.items.map((i: any) => i.label)).size !== (['T13', 'T11', 'T16', 'T20'].includes(tid) ? 3 : 4)) bad.push(`${id} ${s.title}: seçenek ${s.items.map((i: any) => i.label)}`);
+      for (const i of s.items) if (i.err) bad.push(...reasonHolds(tid, s.title, i.label, i.err[0], i.err[1]));
+      if (!C.method(s)?.steps.length) bad.push(`${tid} yöntem yok`);
       if (!s.hint || !s.ask) bad.push(`${id} ipucu yok`);
     }
     expect(bad.slice(0, 12)).toEqual([]);
@@ -289,7 +302,7 @@ describe('G06-01-24 ikinci çözücü: her sorunun her seçeneği', () => {
       const [a1, b1] = ints(C.monster(id, v)[0].head);
       C.monster(id, v).forEach((s: any, k: number) => {
         if (s.mode !== 'one') { expect(s.items.filter((i: any) => isPrime(i.v)).length).toBeGreaterThan(0); expect(s.solution.reduce((p: number, i: number) => p * s.items[i].v, 1)).toBe(ints(s.big)[0]); return; }
-        const want = id === 'T04' ? (k ? (a1 + b1) / gcd(a1, b1) : gcd(a1, b1)) : lcm(a1, b1);
+        const want = id === 'T04' ? (k ? (a1 + b1) / gcd(a1, b1) : gcd(a1, b1)) : id === 'T06' ? Math.floor(Number(s.ask.match(/\d+/)![0]) / lcm(a1, b1)) : lcm(a1, b1);
         expect(s.items.filter((i: any) => i.v === want), `${id} v${v} ${s.big}`).toHaveLength(1);
         expect(s.want).toBe(want);
       });

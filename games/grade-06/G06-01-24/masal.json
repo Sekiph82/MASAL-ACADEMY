@@ -56,7 +56,7 @@
     },
     {
       "levelId": "G06-01-24-L04",
-      "title": "Canavar Meydanı 4: İki fener",
+      "title": "Canavar Meydanı 4: Fener sayacı",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-4"
@@ -198,13 +198,13 @@
     },
     {
       "levelId": "G06-01-24-L16",
-      "title": "Batan Taşlar 4: Çifte kural taşı",
+      "title": "Batan Taşlar 4: Bölünmeyen taş",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-2"
       ],
       "errorCodes": [
-        "E_T24_KALAN"
+        "E_T24_BOLUNUR"
       ]
     },
     {
@@ -375,7 +375,15 @@
       "errorCodes": [
         "E_T29_BUYUK",
         "E_T29_BOLMEZ",
-        "E_T29_KAT"
+        "E_T29_KAT",
+        "E_T27_PARCA",
+        "E_T27_KALAN",
+        "E_T27_PAY",
+        "E_T21_ASAL",
+        "E_T21_CARPIM",
+        "E_T11_KISA",
+        "E_T11_UZUN",
+        "E_T23_SON"
       ]
     },
     {
@@ -386,7 +394,13 @@
         "G6-MAT-9"
       ],
       "errorCodes": [
-        "E_T30_KURAL"
+        "E_T30_KURAL",
+        "E_T28_YUZDE",
+        "E_T28_KALAN",
+        "E_T08_DOKUZ",
+        "E_T16_INDIRIM",
+        "E_T16_UCRET",
+        "E_T07_BILESIK"
       ]
     }
   ],
@@ -436,7 +450,7 @@
     "E_T22_BOLEN": "G06-01-24-L12",
     "E_T22_SAYI": "G06-01-24-L12",
     "E_T23_SON": "G06-01-24-L14",
-    "E_T24_KALAN": "G06-01-24-L16",
+    "E_T24_BOLUNUR": "G06-01-24-L16",
     "E_T25_KURAL": "G06-01-24-L19",
     "E_T25_ADIM": "G06-01-24-L19",
     "E_T25_SONUC": "G06-01-24-L19",
