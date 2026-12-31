@@ -92,7 +92,7 @@
 | Sözcük Şehri | İsim çekim ekleri | 💡 Fikri seçildi | Örnek oyun seçildi: yılan oyunu. Tasarımı ve yapımı başlamadı. |
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
-| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | 20 bölüm oynanıyor; bağımsız incelemede. Cut the Rope’tan yalnız kural fikri alındı. |
+| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | Yayında değil. 20 bölüm oynanıyor; inceleme 56/100, 14 farklı görev. Kökler ve ekler doğru; ipuçları ve cevabı ele veren görevler düzeltiliyor. |
 | Baş Editör | Yazım kuralları, metin düzenleme | 🟠 Yapılıyor | İlk bölümün görünüşü kabul edildi (1 farklı görev); 20 farklı göreve ilerliyor. Block Ninja’dan yalnız fikir alındı. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
