@@ -42,7 +42,7 @@
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
-| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun ve patron, 30 level (9e5e6c0e). Geçiş taşları ve yazılar düzeltiliyor, sonra inceleme. Yol planı: 6 dünya, 180 level. |
+| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun ve patron, 30 level (74d1c206); bağımsız incelemede. Yol planı: 6 dünya, 180 level. |
 
 ## Fen Bilimleri (24)
 
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (26352459); yeniden incelemede. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (26352459); inceleme 57/100, düzeltiliyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -117,7 +117,7 @@
 | Magic Library | İngilizce okuduğunu anlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Save the Planet | Çevre sorunları ve çözümleri | 💡 Fikri seçildi | Örnek oyun seçildi: Save The Forest. Tasarımı ve yapımı başlamadı. |
 | Shopping Challenge | Mahallede alışveriş ve iletişim senaryoları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (622ca6c0): harita, dere, sis ve gece var; bağımsız incelemede. |
+| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (622ca6c0); inceleme 44/100. Sincap bölümleri dallara taşınıyor, görevler ormana dağılıyor. |
 | Word Factory | Tema bazlı kelime bilgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Wordle ve kelime avı. Tasarımı ve yapımı başlamadı. |
 | Secret Agent | Dinleme ve dinlediğini anlama | 💡 Fikri seçildi | Örnek oyun seçildi: gizlilik oyunu. Tasarımı ve yapımı başlamadı. |
 | English Traveller | Konuşma ve iletişim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
