@@ -12,7 +12,7 @@ export function toAttempt(
   game: MasalManifest,
   learnerId: string,
   p: AttemptPayload,
-  opts: { attemptId: string; at: string; durationMs?: number },
+  opts: { attemptId: string; at: string; durationMs?: number; taskInstanceId?: string },
 ): Attempt {
   const level = game.levels.find((l) => l.levelId === p.levelId);
   const phase = level?.phase ?? 'guided';
@@ -31,5 +31,10 @@ export function toAttempt(
     durationMs: opts.durationMs ?? 0,
     testVersion: null,
     at: opts.at,
+    // Ortak öğrenme motoru için: hangi oyun, hangi oynanış. Görev ailesi ve alt beceri yalnız oyun bildirince yazılır.
+    gameId: game.id,
+    levelId: p.levelId,
+    stepId: p.stepId,
+    ...(opts.taskInstanceId ? { taskInstanceId: opts.taskInstanceId } : {}),
   };
 }

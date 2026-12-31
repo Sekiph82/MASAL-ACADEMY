@@ -186,6 +186,8 @@ async function applyStudentDocs(sid, docs) {
   return n;
 }
 const CLASS_KEYS = ['tasks', 'duyuru', 'events', 'rewards', 'settings'];
+/** Tek istekte en çok bu kadar kayıt gider (sunucu sınırı 500). */
+const PUSH_MAX = 400;
 const sentKey = (role) => `era.cloud.sent.${role}`;
 
 /** Bir senkron turu. role: teacher | student | parent. → { changed } */
@@ -200,10 +202,10 @@ export async function syncNow(role) {
     for (const k of CLASS_KEYS) { const raw = localStorage.getItem(`era.${k}`); if (raw == null) continue; now[k] = raw; if (last[k] !== raw) { try { push.push({ owner: 'class', k, v: JSON.parse(raw) }); } catch { /* bozuk kayıt gönderilmez */ } } }
   } else if (role === 'student') ({ out: push, sent } = await studentPush(subject));
   else { const raw = localStorage.getItem(`era.vset.${subject}`); if (raw != null && last.vset !== raw) { push.push({ owner: subject, k: 'veli.vset', v: JSON.parse(raw) }); now.vset = raw; } }
-  let changed = 0, since = Number(localStorage.getItem(sinceK) || 0), more = true, first = true;
-  while (more) {
-    const d = await api('sync', { push: first ? push : [], since }, t);
-    first = false; more = d.more; since = d.now;
+  let changed = 0, since = Number(localStorage.getItem(sinceK) || 0), more = true, i = 0;
+  while (more || i < push.length) {
+    const d = await api('sync', { push: push.slice(i, i + PUSH_MAX), since }, t);
+    i += PUSH_MAX; more = d.more; since = d.now;
     if (role === 'teacher' && d.students) changed += await applyRoster(d.students);
     const byOwner = {};
     for (const x of d.pull) (byOwner[x.owner] ||= []).push(x);
@@ -212,6 +214,7 @@ export async function syncNow(role) {
       else changed += await applyStudentDocs(owner, docs.filter((x) => !(role === 'student' && x.k.startsWith('a:') && sent.includes(x.v?.attemptId))));
     }
   }
+  // Yarıda kesilirse kuyruk silinmez; aynı kayıtlar yeniden gider ve sunucuda üst üste yazılır (çift kayıt olmaz).
   if (role === 'student') await clearOutbox(subject, sent);
   localStorage.setItem(sinceK, String(since));
   localStorage.setItem(sentKey(role), JSON.stringify({ ...last, ...now }));

@@ -64,6 +64,15 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [ ] **M03-T06** | testing | Akademik işlem adımı, rubrik ve yardım düzeyi veri modeli | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: packages/learning-engine/src/model.ts; kalan: pilot oyunda G7 kanıtı
 
+### M03-S02 — Ortak adaptif öğrenme (sahip kararı 2026-12-31, docs/ADAPTIVE_LEARNING.md; oyun üretim sırası değişmez)
+
+- [x] **ADAPT-01** | done | Wildblocks ve mevcut motor denetimi, tek motor tasarımı (M03-T03, M03-T04 genişler) | Kabul: kaynak commit, MIT, karşılaştırma, başlangıç testi. | Kanıt: reports/evidence/ADAPTIVE-LEARNING.md
+- [ ] **ADAPT-02** | testing | Beceri haritası, geçmişten yenilik, keşif, onarım, ısınma, iki tekrar takvimi (M03-T06, M06-T02) | Kabul: saf TS motor ve deterministik testler. | Kanıt: packages/learning-engine/test/adaptive.test.ts; reports/evidence/ADAPTIVE-LEARNING.md; kalan: bağımsız kod incelemesi
+- [ ] **ADAPT-03** | in_progress | SDK/kabuk uyarlaması, kayıt, ekranlar, eşitleme (M03-T05, M06-T02, M06-T03) | Bağımlılık: ADAPT-02 | Kabul: çapraz oyun kayıt, v1 regresyon, senkron testleri. | Kanıt: reports/evidence/ADAPTIVE-LEARNING.md; kalan: tek ustalık kuralı ve ekranlar
+- [ ] **ADAPT-04** | todo | Pilotlar: Matematik Adası, Işık Dedektifi, Pizza ile çapraz beceri | Bağımlılık: ADAPT-03 ve oyunların hazır olması | Kabul: bağımsız transfer; gerçek SM-X810 ayrı. | Kanıt: —
+- [ ] **ADAPT-05** | todo | 150 oyun için beceri envanteri ve aşamalı bağlama (M05) | Bağımlılık: ADAPT-04 | Kabul: her oyun için durum ve kanıt. | Kanıt: —
+- [ ] **ADAPT-06** | todo | Çapraz oyun uçtan uca, çevrimdışı, regresyon, bağımsız inceleme, gerçek cihaz ve öğrenci | Bağımlılık: ADAPT-02…05 | Kabul: docs/ADAPTIVE_LEARNING.md §5. | Kanıt: —
+
 ## M04 — Pilot
 
 ### M04-S01 — Uygulama

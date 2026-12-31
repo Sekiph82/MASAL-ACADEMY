@@ -75,6 +75,18 @@ export interface Attempt {
   durationMs: number;
   testVersion: string | null;
   at: string; // ISO zaman
+  // --- Ortak adaptif öğrenme (docs/ADAPTIVE_LEARNING.md). Hepsi isteğe bağlı: eski kayıtlar aynen okunur. ---
+  gameId?: string;
+  levelId?: string;
+  stepId?: string;
+  /** Görevin bu oynanışına özgü kimlik; aynı görevin adımları ve denemeleri aynı kimliği taşır. */
+  taskInstanceId?: string;
+  /** Görev ailesi (yalnız sayıları değişen sorular aynı ailedir). */
+  variantFamilyId?: string;
+  /** Doğrulanmış alt beceri kimlikleri; yoksa outcomeIds kullanılır. */
+  skillIds?: string[];
+  /** false: hareket ya da parkur hatası; öğrenme kanıtı değildir. */
+  academic?: boolean;
 }
 
 export type Band = 'advance' | 'reinforce' | 'related_levels' | 'guided_repeat' | 'prerequisite_check';

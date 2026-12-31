@@ -78,12 +78,17 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
       done.current = true;
       void flushed().then(() => (exitRef.current.onComplete ?? exitRef.current.onExit)());
     });
+    // Aynı görev sonra yeniden oynanırsa ayrı kanıttır: her açılış ve her seviye başlangıcı yeni oynanıştır.
+    const play = uuid();
+    let round = 0;
+    h.on('level_started', () => { round += 1; });
     h.on('attempt', (p) => {
+      const taskInstanceId = `${play}:${round}:${p.levelId}:${p.taskId}`;
       const at = new Date().toISOString();
       const w = getStore()
         .then(async (db) => {
           learnerId ??= (await db.profile()).learnerId;
-          await db.addAttempt(toAttempt(game, learnerId, p, { attemptId: uuid(), at }));
+          await db.addAttempt(toAttempt(game, learnerId, p, { attemptId: uuid(), at, taskInstanceId }));
         })
         .catch((e) => console.warn('[masal] deneme kaydı hatası', e))
         .finally(() => pending.current.delete(w));

@@ -25,3 +25,6 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 - Arbitro XI (EPL-2.0, commit 383a0dd): G06-10-01 yalnız fikir aldı (hakem gözünden izleyip karar verme); kod ve görsel kopyalanmadı.
 - Block Ninja (ishaanSh06/BlockNinja, BSD-3-Clause dosyası, commit a3d523ba): G06-03-17 yalnız dokunup ayırma fikrini aldı; kodun asıl yazarı belirsiz göründüğü için kod ve görsel kopyalanmadı.
 - Cut the Rope (ticari oyun): G06-03-16 yalnız ip kesme fikrini aldı; ad, karakter, çizim, bölüm, ses ve kod kopyalanmadı, dosya indirilmedi.
+
+## Ortak öğrenme motoru (31 Aralık 2026)
+- Wildblocks (a-better-life/wildblocks, commit 8bcd299e837c2d159eff400db7b9050f72bddc51, MIT, Copyright (c) 2026 Brandon Turner): `js/math.js` içindeki görev seçme yöntemi `packages/learning-engine` için TypeScript'e uyarlandı. Lisans metni: `packages/learning-engine/THIRD_PARTY.md`. İçerik, çizim ve ses alınmadı.

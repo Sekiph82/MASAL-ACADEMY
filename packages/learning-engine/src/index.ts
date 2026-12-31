@@ -3,3 +3,7 @@ export * from './scoring';
 export * from './analysis';
 export * from './recommend';
 export * from './review';
+export * from './skills';
+export * from './evidence';
+export * from './learner';
+export * from './adaptive';

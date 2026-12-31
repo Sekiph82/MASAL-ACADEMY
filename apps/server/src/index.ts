@@ -190,10 +190,14 @@ async function sync(env: Env, s: Sess, b: any) {
   const q = s.role === 'teacher'
     ? env.DB.prepare('SELECT owner, k, v, updated FROM docs WHERE class_id = ? AND updated > ? ORDER BY updated LIMIT 2000').bind(s.class_id, since)
     : env.DB.prepare("SELECT owner, k, v, updated FROM docs WHERE class_id = ? AND (owner = ? OR (owner = 'class' AND k IN ('tasks','duyuru','events','rewards'))) AND updated > ? ORDER BY updated LIMIT 2000").bind(s.class_id, s.subject, since);
-  const rows = (await q.all()).results as any[];
+  let rows = (await q.all()).results as any[];
+  // Bir gönderimin bütün satırları aynı saati taşır. Sayfa o grubun ortasında biterse grup sonraki sayfaya bırakılır; yoksa kalanı hiç inmez.
+  const more = rows.length === 2000, end = more ? rows[rows.length - 1].updated : now;
+  const whole = more ? rows.filter((r) => r.updated < end) : rows, cut = whole.length > 0;
+  if (cut) rows = whole;
   const pull = rows.filter((r) => s.role !== 'parent' || !r.k.startsWith('t.')).map((r) => ({ owner: r.owner, k: r.k, v: r.v == null ? null : JSON.parse(r.v), u: r.updated }));
   const extra = s.role === 'teacher' ? await roster(env, s) : {};
-  return { pull, now: rows.length === 2000 ? rows[rows.length - 1].updated : now, more: rows.length === 2000, ...extra };
+  return { pull, now: more && cut ? end - 1 : end, more, ...extra };
 }
 
 const routes: Record<string, (env: Env, req: Request, b: any) => Promise<unknown>> = {

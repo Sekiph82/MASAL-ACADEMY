@@ -1,3 +1,9 @@
+# 2026-12-31 — ortak adaptif öğrenme başladı, iki eşitleme hatası düzeltildi
+- ADAPT-01 bitti, ADAPT-02 motoru yazıldı ve test edildi, ADAPT-03 kayıt kısmı başladı. Ayrıntı: `reports/evidence/ADAPTIVE-LEARNING.md`.
+- Eşitleme: 500'den çok bekleyen kayıt artık parçalar hâlinde gidiyor; yeni cihaza inerken kayıt atlanmıyor. Canlıya henüz alınmadı.
+- İyilik Şehri, sahip kararıyla Boulder Cove'a birebir benzeyen 3D adaya çevriliyor. Gölge Atölyesi'nin ilk odası kabul edildi, 20 seviyeye büyüyor.
+- Bağımsız incelemede: Basketbol Koçu, Görev Planlayıcısı, My Daily Adventure.
+
 # 2026-12-30 — 180 Hivebound Türkçe görev tasarımı ve yerel oyun akışı
 - `games/grade-06/G06-03-08/design/learning-tasks-180.json` ve oyun çalışma verisi `hivebound/app/data/learning-tasks.json` yenilendi. Tüm 180 mevcut request ID’sine bağlı içerik: `T.O.6.26` 60 okuma/çoktan seçmeli, `T.D.6.24` 60 sesli metin/dinleme/çoktan seçmeli, `T.Y.6.16` 60 kısa yazılı yanıt + öz değerlendirme; `T.K.6.19` kullanıcı kapsam kararına göre dışarıda. Her görevde hedef koşullarından türetilmiş doğru cevap/gerekçe ve yanlış plan geri bildirimi var. Tema 4 amaç dili ve Tema 6 planlama içerik etiketidir, ayrı kazanım kodu değildir.
 - `LearningTaskAssessment.vue` ve `queen.ts` içinde tamamlanan Hivebound görevlerine bağlanan değerlendirme adımı eklendi. Görev teslimi denenince eş görev açılıyor; okuma/dinleme kontrolü doğru yanıt olmadan görev teslimini tamamlamıyor. Yazma yanıtı 500 karakter sınırıyla yalnızca yerel Hivebound kaydında tutuluyor ve üç rubrik ölçütü öğrencinin öz değerlendirmesi olarak saklanıyor; öğretmen puanı veya ustalık sayılmıyor. Oyun içi hareket/toplama/kurma/ziyaret hedefleri korunuyor.
