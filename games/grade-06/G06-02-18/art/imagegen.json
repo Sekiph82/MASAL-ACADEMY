@@ -18,6 +18,14 @@
   {
    "name": "clouds.png",
    "prompt": "Original artwork only. Very wide photographic sky texture 3:2 of long thin streaked altocumulus and cirrus clouds, horizontally stretched, painted as pure white to light grey clouds on a pure solid black background (black means clear sky). Soft wispy edges, several layers, denser in the lower half, seamless left to right. No sun, no horizon, no ground, no text."
+  },
+  {
+   "name": "brass.png",
+   "prompt": "Original artwork only. Square seamless tileable photograph of aged cast brass surface, flat even light, brush scratches, small dents, darker tarnish patches, warm gold. No text."
+  },
+  {
+   "name": "drum.png",
+   "prompt": "Original artwork only. Square seamless tileable photograph of the painted steel skin of an old fuel drum, deep red paint chipped to bare metal and rust, scratches and small dents, flat even light. No text."
   }
  ],
  "max_jobs": 4

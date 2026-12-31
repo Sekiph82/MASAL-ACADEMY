@@ -12,7 +12,7 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      bridge: opts.bridge || null, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
@@ -29,7 +29,7 @@
     w.crouch += ((input.egil ? 1 : 0) - w.crouch) * Math.min(1, DT * 9);
     w.grab += ((input.tut && w.air ? 1 : 0) - w.grab) * Math.min(1, DT * 12);
     if (input.tut && w.air) w.grabbed = true;
-    if (input.zipla && !w.jumpHeld) w.jumpBuf = D().lavaAt(C, w.x, w.s + 6) ? 0.25 : 0.12;
+    if (input.zipla && !w.jumpHeld && !w.dry) w.jumpBuf = D().lavaAt(C, w.x, w.s + 6) ? 0.25 : 0.12;
     w.jumpHeld = !!input.zipla;
     w.jumpBuf = Math.max(0, w.jumpBuf - DT);
     w.coyote = w.air ? Math.max(0, w.coyote - DT) : 0.1;
@@ -127,11 +127,13 @@
     if (w.wobble >= 0.999 && rail < 0) crash(w, 'denge');
 
     // Yarık: üstünden zıplanır.
-    if (!w.air && D().holeAt(C, w.s)) crash(w, 'yarik');
+    if (!w.air && D().holeAt(C, w.s)) crash(w, w.dry ? w.fault : 'yarik');
     // Alçak kiriş: altından eğilerek geçilir.
     for (const at of C.low || []) if (prevS < at && w.s >= at) { if (w.air || w.crouch < 0.5) crash(w, 'tavan'); else bonus(w, 0.3, 'near'); }
     // Yandan bastıran kül: içinde iki saniye kalan yutulur.
-    const side = D().sideEdge(C, w.s);
+    // Balon bacayı kapattıysa yandan kül püskürmez.
+    const side = C.id === 'yan' && w.built && !w.fault && w.s > C.shelter ? null : D().sideEdge(C, w.s);
+    if (w.fault) consequence(w, C, input);
     if (side && side.dir * (w.x - D().centre(C, w.s)) > side.edge) { if (!w.sideT) note(w, { k: 'ashIn' }); w.sideT += DT; if (w.sideT >= 2) crash(w, 'kul'); } else w.sideT = Math.max(0, w.sideT - DT * 0.5);
 
     // Kayalar
@@ -171,6 +173,27 @@
     if (C.deck) { if (w.s > C.deck.a && !w.air && !w.crash) { w.v = Math.max(0, w.v); if (w.s >= C.deck.b - 14) { w.end = true; note(w, { k: 'ship' }); } } }
     else if (w.s >= C.len) { w.end = true; note(w, { k: 'finish' }); }
     return w;
+  }
+  /** Sığınakta yanlış kurulan şeyin inişteki sonucu (köprü yapıları ayrıca ele alınır). */
+  function consequence(w, C, input) {
+    const A = C.shelter, f = w.fault;
+    // Fener yanmadı: karanlıkta kayaya çarpılır.
+    if (f === 'karanlik' && w.s > A + 62) crash(w, f);
+    // Kapı açılmadı: fren yapılır; durulursa kül yetişir, durulmazsa kapıya çarpılır.
+    if (f === 'kapi' && w.s > A + 40) {
+      w.v = Math.max(0, w.v - (input.egil ? 16 : 6) * DT);
+      if (w.s >= A + 78.8 || w.v <= 3.4) crash(w, f);
+    }
+    // Yakıt yetmedi: tahta yavaşlar, sıçrayamaz; ilk yarıkta ya da biraz sonra biter.
+    if ((f === 'yakit' || f === 'tasti') && w.s > A + 12) {
+      w.dry = true; w.heat = 0; w.boost = 0; w.v = Math.max(5, w.v - 7 * DT);
+      if (w.s > A + 70 || (w.v <= 5 && w.s > A + 42)) crash(w, f);
+    }
+    // Baca açık kaldı: püsküren kül yolcuyu yana savurur.
+    if (f === 'baca' && w.s > A + 22) {
+      w.ventT += DT; w.x += 7 * DT; w.wobble = Math.min(0.9, w.wobble + DT);
+      if (w.ventT >= 1.6) crash(w, f);
+    }
   }
   const bridgeFault = (C, br) => (br.under ? (C.bridge.a + C.bridge.b) / 2 : C.bridge.b - 1.2);
 
@@ -234,7 +257,7 @@
     const lavaAhead = D().lavaAt(C, w.x, w.s + 5) === 2 && w.burn > 1.2;
     const duck = (C.low || []).some((at) => at > w.s && at - w.s < 14);
     const hop = (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2);
-    return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < 30 };
+    return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < 30 };
   }
 
   window.SURUS = { make, tick, pilot, DT, bridgeFault };

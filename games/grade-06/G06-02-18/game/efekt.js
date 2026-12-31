@@ -3,7 +3,7 @@ import * as THREE from './assets/three/three.module.js';
 import { glsl, rockGeometry } from './sahne.js';
 
 /** Tek çizim çağrılı parçacık havuzu. */
-export function particles(n, { additive = false, gravity = -6, drag = 1.6, soft = 1 } = {}) {
+export function particles(n, { additive = false, gravity = -6, drag = 1.6, soft = 1, max: cap = 180 } = {}) {
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 4), size = new Float32Array(n), vel = new Float32Array(n * 3), life = new Float32Array(n), max = new Float32Array(n), grow = new Float32Array(n), base = new Float32Array(n), alpha = new Float32Array(n);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -11,7 +11,7 @@ export function particles(n, { additive = false, gravity = -6, drag = 1.6, soft 
   g.setAttribute('size', new THREE.BufferAttribute(size, 1).setUsage(THREE.DynamicDrawUsage));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { scale: { value: 500 } },
-    vertexShader: 'attribute float size;attribute vec4 tint;varying vec4 c;uniform float scale;void main(){c=tint;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(180.,size*scale/max(1.,-mv.z));gl_Position=projectionMatrix*mv;}',
+    vertexShader: `attribute float size;attribute vec4 tint;varying vec4 c;uniform float scale;void main(){c=tint;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(${cap}.,size*scale/max(1.,-mv.z));gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `varying vec4 c;void main(){vec2 p=gl_PointCoord-.5;float a=smoothstep(.5,${(0.5 - 0.4 * soft).toFixed(2)},length(p))*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,
   });
   const points = new THREE.Points(g, m); points.frustumCulled = false; points.renderOrder = 3;
@@ -147,7 +147,7 @@ void main(){float seed=e.x,spin=e.y,ground=e.z,thin=e.w;
         // Dipte öne kaynar: yumaklar yuvarlanarak öne çıkıp yukarı kıvrılır.
         const roll = (t * p.sp * 0.55 + p.ph) % 6.283, back = p.b + Math.cos(roll) * 1.8 - p.r * 0.7;
         const ss = frontS - back, o = live[i];
-        o.x = cx + p.x + Math.sin(t * 0.6 + p.ph) * 1.2; o.z = -ss; o.g = groundAt(cx + p.x * 0.4, ss);
+        o.x = cx + p.x * (p.wing ? 1 - 0.38 * near : 1) + Math.sin(t * 0.6 + p.ph) * 1.2; o.z = -ss; o.g = groundAt(cx + p.x * 0.4, ss);
         o.y = o.g + (p.h + p.r * 0.45) * (1 + near * 0.9) + Math.sin(roll) * 1.3;
         // Yandan bastıran duvar: ön yüz yola paraleldir, dir yönüne doğru derinleşir.
         if (side) { o.x = cx + side.dir * (back + p.r * 0.9); o.z = -(frontS + p.x * 0.55); o.g = groundAt(cx, -o.z); o.y = o.g + p.h * 0.8 + p.r * 0.45 + Math.sin(roll); }

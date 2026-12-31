@@ -24,9 +24,9 @@ export async function loadTextures() {
     t.userData.mean = Math.max(0.01, sum / (d.length / 4));
     return t;
   };
-  const [rock, ash, suit, clouds] = await Promise.all([one('rock'), one('ash'), one('suit'), one('clouds', false)]);
+  const [rock, ash, suit, clouds, brass, drum] = await Promise.all([one('rock'), one('ash'), one('suit'), one('clouds', false), one('brass'), one('drum')]);
   clouds.wrapT = THREE.ClampToEdgeWrapping;
-  return { rock, ash, suit, clouds };
+  return { rock, ash, suit, clouds, brass, drum };
 }
 
 // ------------------------------------------------------------------ kaya biçimi

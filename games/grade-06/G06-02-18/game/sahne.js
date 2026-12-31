@@ -254,6 +254,8 @@ function span(C) {
 
 /** Yolun tehlikeleri ve işin sonucu: tünel, alçak kirişler, yarık kenarları, kapı, tıkaç. */
 function extras(C, rockMat, geo) {
+  // Fener yanmazsa tünel lambaları da sönük kalır.
+  const tunnelLamp = new THREE.MeshBasicMaterial({ color: 0xffb35a });
   const g = new THREE.Group();
   const warn = new THREE.MeshStandardMaterial({ color: 0xffc531, emissive: 0x8a5a00, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x241a22, roughness: 0.8 });
   const at = (s, off = 0) => { const x = D().centre(C, s) + off; return { x, y: D().ground(C, x, s), z: -s }; };
@@ -267,7 +269,7 @@ function extras(C, rockMat, geo) {
       o.scale.set(2.1, 1.7, 2.3); o.rotation.set(k, s, k * s); o.updateMatrix(); list.push(o.matrix.clone());
     }
     const im = new THREE.InstancedMesh(geo[1], rockMat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); g.add(im);
-    for (let s = C.tunnel[0] + 8; s < C.tunnel[1]; s += 24) { const p = at(s, -D().halfWidth(C, s)); g.add(box(0.3, 0.5, 0.3, new THREE.MeshBasicMaterial({ color: 0xffb35a }), p.x, p.y + 2.2, p.z)); }
+    for (let s = C.tunnel[0] + 8; s < C.tunnel[1]; s += 24) { const p = at(s, -D().halfWidth(C, s)); g.add(box(0.3, 0.5, 0.3, tunnelLamp, p.x, p.y + 2.2, p.z)); }
   }
   // Yarığın karşı duvarı kaya kaya görünür (düz, çizgili yüzey yerine).
   const walls = [];
@@ -286,6 +288,21 @@ function extras(C, rockMat, geo) {
     const hw = D().halfWidth(C, s), p = at(s);
     for (let x = -hw + 0.5; x < hw; x += 1.5) g.add(box(0.75, 0.09, 0.4, warn, p.x + x, D().ground(C, p.x + x, s) + 0.06, p.z));
   }
+  // Yarık uzaktan seçilsin: iki kenarda kor çizgi ve içinden yükselen kızıl ışık perdesi.
+  if ((C.holes || []).length) {
+    const fade = document.createElement('canvas'); fade.width = 4; fade.height = 64;
+    const cg = fade.getContext('2d'), grad = cg.createLinearGradient(0, 64, 0, 0);
+    grad.addColorStop(0, 'rgba(255,140,40,.95)'); grad.addColorStop(0.35, 'rgba(255,80,20,.4)'); grad.addColorStop(1, 'rgba(255,60,10,0)');
+    cg.fillStyle = grad; cg.fillRect(0, 0, 4, 64);
+    const map = new THREE.CanvasTexture(fade); map.colorSpace = THREE.SRGBColorSpace;
+    const curtain = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), ember = new THREE.MeshBasicMaterial({ color: 0xff7a1a, fog: false });
+    for (const [a, b] of C.holes) {
+      const hw = D().halfWidth(C, b), q = at(b), ground = D().ground(C, q.x, b + 0.4);
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, 2.6), curtain); sheet.position.set(q.x, ground + 0.5, -b); sheet.renderOrder = 1; g.add(sheet);
+      for (const s of [a - 0.05, b + 0.05]) { const p = at(s); g.add(box(D().halfWidth(C, s) * 2, 0.08, 0.14, ember, p.x, D().ground(C, p.x, s) + 0.03, p.z)); }
+    }
+  }
+  g.userData.lamp = tunnelLamp;
   return g;
 }
 
@@ -401,14 +418,15 @@ export function createWorld(ERA, settings, tex, renderer, small) {
   const key = new THREE.DirectionalLight(0xffba8a, 2.7);
   ERA.configureDirectionalShadow(key, { ...settings, bias: -0.0005, normalBias: 0.04, bounds: { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 110 } });
   key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
   scene.add(key, key.target);
   const back = new THREE.DirectionalLight(0xff6a3a, 0.35); back.position.set(-0.7, 0.15, 0.7); scene.add(back);
 
   const terrain = groundMaterial(tex, uniforms), lava = lavaMaterial(tex, uniforms);
   const boulderMat = rockMaterial(tex, 0x565a6e, 0.05), hazardMat = rockMaterial(tex, 0x5e5866, 0.22);
   // Üç boy kaya, her boyda birkaç ayrı biçim: yan yana aynı biçim düşmez.
-  const big = [3, 17, 29, 41].map((s, i) => rockGeometry(s, 10, 0.5 + (i % 2) * 0.1));
-  const mid = [5, 11, 23, 31, 47].map((s, i) => rockGeometry(s, 5, 0.55 + (i % 3) * 0.08));
+  const big = [3, 17, 29, 41].map((s, i) => rockGeometry(s, 7, 0.5 + (i % 2) * 0.1));
+  const mid = [5, 11, 23, 31, 47].map((s, i) => rockGeometry(s, 4, 0.55 + (i % 3) * 0.08));
   const tiny = [7, 13, 19].map((s) => rockGeometry(s, 1, 0.6));
   const geos = [...big, ...mid, ...tiny];
   const fogColor = new THREE.Color(HAZE);
@@ -505,9 +523,9 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       if (bench) { bench.group.position.copy(rig.group.position); course.add(bench.group); course.userData.bench = bench; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
       if (id === 'yarik') { const door = gate(C); course.add(door); course.userData.gate = door; }
-      if (id === 'yan') course.add(plug(C));
+      if (id === 'yan') { const stopper = plug(C); course.add(stopper); course.userData.plug = stopper; }
     }
-    course.add(extras(C, boulderMat, mid));
+    const props = extras(C, boulderMat, mid); course.add(props); course.userData.lamp = props.userData.lamp;
     if (C.deck) course.add(ship(C));
     else {
       const s = C.len, x = D().centre(C, s), y = D().surface(C, x, s), post = new THREE.MeshStandardMaterial({ color: 0x17948f, emissive: 0x0a4a47 });

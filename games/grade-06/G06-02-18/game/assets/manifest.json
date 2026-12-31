@@ -79,6 +79,26 @@
     "note": "bu oyun için Codex ImageGen ile üretildi; istem art/imagegen.json",
     "sha256": "ef10db78b9767a641884ae44df2c89dd4fe0e6a0f83dc9ace2586289bcb7fc55"
    }
+  },
+  {
+   "path": "era/brass.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "Bu oyun için Codex ImageGen ile üretildi (art/imagegen.json).",
+    "sha256": "ced06792b954df1a3f595970a34333afa16a97ffaef9c33c21764a63c383fc1f"
+   }
+  },
+  {
+   "path": "era/drum.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "Bu oyun için Codex ImageGen ile üretildi (art/imagegen.json).",
+    "sha256": "f1a1c696ccc6e280e9a654b7b02c376244f8c8a16d3faa23da4acd91831085d9"
+   }
   }
  ]
 }

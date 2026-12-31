@@ -1,4 +1,5 @@
 // Termal Mühendis (G06-02-18) — görünüm ve girdi. Kurallar rules.js, sürüş surus.js, yamaç dunya.js.
+import { DOCK } from './tezgah.js';
 import * as THREE from './assets/three/three.module.js';
 import * as ERA from './era-graphics.js';
 import { createWorld } from './sahne.js';
@@ -42,6 +43,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   const software = !!dbg && /swiftshader|llvmpipe|software/i.test(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL));
   let drawnAt = -1e9;
   if (software) { renderer.setPixelRatio(0.4); renderer.shadowMap.enabled = false; }
+  renderer.shadowMap.autoUpdate = false;
+  let frameNo = 0;
   const tex = await loadTextures();
   const world = createWorld(ERA, settings, tex, renderer, software);
   const scene = world.scene;
@@ -55,17 +58,18 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   const sideCloud = ashCloud(36); sideCloud.mesh.visible = false; scene.add(sideCloud.mesh);
   // Tünel ve gece için yolcunun başlık feneri.
   const lamp = new THREE.PointLight(0xffe2b0, 0, 26, 1.2); scene.add(lamp);
-  const dust = particles(700, { gravity: -3.5, drag: 1.8 }), fire = particles(320, { additive: true, gravity: 2.5, drag: 2 }), sparks = particles(500, { additive: true, gravity: -4, drag: 0.6, soft: 0.6 });
+  const dust = particles(700, { gravity: -3.5, drag: 1.8 }), fire = particles(320, { additive: true, gravity: 2.5, drag: 2, max: 34 }), sparks = particles(500, { additive: true, gravity: -4, drag: 0.6, soft: 0.6, max: 22 });
   scene.add(dust.points, fire.points, sparks.points);
   const trail = track(); scene.add(trail.mesh);
   const blaze = flames(); outer.add(blaze.mesh);
+  const wreck = flames(); rider.board.add(wreck.mesh); // düşüşte kopan tahta yanmayı sürdürür
   const geyser = fountain(); scene.add(geyser.points);
   const bomb = bombs(scene);
   // Lavdan ve alevden yolcuya vuran sıcak ışık.
   const glow = new THREE.PointLight(0xff5a14, 0, 9, 1.6); scene.add(glow);
   // Arkayı gösteren küçük ayna.
   const rt = new THREE.WebGLRenderTarget(400, 180, { type: THREE.HalfFloatType });
-  const mirrorCam = new THREE.PerspectiveCamera(52, 400 / 180, 0.5, 900);
+  const mirrorCam = new THREE.PerspectiveCamera(52, 400 / 180, 0.5, 110); // Ayna yalnız yakını gösterir (gök arka planda kalır): çizim yarıya iner.
   const hudScene = new THREE.Scene(), hudCam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
   const frame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x120a16, depthTest: false, toneMapped: false }));
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rt.texture, depthTest: false }));
@@ -147,7 +151,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       } else if (e.k === 'finish' || e.k === 'ship') SES.play('ok');
     }
   }
-  const col = { dust: new THREE.Color(0.04, 0.035, 0.046), lit: new THREE.Color(0.11, 0.07, 0.065), smoke: new THREE.Color(0.07, 0.055, 0.068), redSmoke: new THREE.Color(0.26, 0.035, 0.018), spark: new THREE.Color(1.9, 0.45, 0.05), flame: new THREE.Color(0.85, 0.2, 0.012), flame2: new THREE.Color(0.55, 0.05, 0.004), ember: new THREE.Color(2, 0.55, 0.08) };
+  const col = { dust: new THREE.Color(0.04, 0.035, 0.046), lit: new THREE.Color(0.11, 0.07, 0.065), smoke: new THREE.Color(0.07, 0.055, 0.068), redSmoke: new THREE.Color(0.26, 0.035, 0.018), spark: new THREE.Color(1.9, 0.45, 0.05), flame: new THREE.Color(0.85, 0.2, 0.012), flame2: new THREE.Color(0.55, 0.05, 0.004), ember: new THREE.Color(2, 0.55, 0.08), steam: new THREE.Color(0.5, 0.4, 0.42) };
   function puff(x, y, z, n, w) {
     for (let i = 0; i < n; i++) dust.emit({ x: x + (Math.random() - 0.5), y: y + 0.1, z: z + (Math.random() - 0.5) }, { x: (Math.random() - 0.5) * 5, y: Math.random() * 3.4, z: -w.v * 0.4 + (Math.random() - 0.5) * 5 }, Math.random() > 0.6 ? col.lit : col.dust, 0.7, 0.3 + Math.random() * 0.4, 0.7 + Math.random() * 0.6, 3);
   }
@@ -183,6 +187,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     }
     // Havada uçuşan korlar.
     for (let i = 0; i < 2; i++) if (Math.random() < 0.7) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 36, y: pos.y + Math.random() * 7 - 1, z: -pos.s - 6 - Math.random() * 32 }, { x: -1.5 + Math.random(), y: 3.8 + Math.random() * 2, z: 2 * Math.random() }, col.ember, 0.85, 0.045 + Math.random() * 0.05, 1.6);
+    // Yarıklardan buhar: uzaktan da yer belli olur.
+    const ahead = D.COURSES[w.c].holes;
+    if (ahead && steamTick++ % 5 === 0) for (const [a, b] of ahead) if (b - pos.s > 2 && a - pos.s < 75) dust.emit({ x: D.centre(D.COURSES[w.c], a) + (Math.random() - 0.5) * 8, y: D.surface(D.COURSES[w.c], D.centre(D.COURSES[w.c], a), a - 0.5) - 0.6, z: -(a + Math.random() * (b - a)) }, { x: (Math.random() - 0.5) * 0.5, y: 2.6 + Math.random(), z: 0 }, col.steam, 0.3, 0.8, 1.5, 1.8);
     geyser.update(time, (world.group.userData.fountains || []).filter((f) => Math.abs(f.z + pos.s) < 260));
     hotBoard += ((w.burn > 0.3 ? Math.min(1, w.burn / 2) : w.boost > 0 ? 0.5 : 0) - hotBoard) * Math.min(1, dt * 6);
     rider.board.userData.ply.emissiveIntensity = hotBoard * 0.7;
@@ -191,6 +198,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const host = doll.on ? rider.board : outer;
     if (blaze.mesh.parent !== host) host.add(blaze.mesh);
     blaze.set(time, doll.on ? 0 : hotBoard);
+    wreck.set(time, doll.on && crashAt < 4 && hotBoard > 0.3 ? 1 : 0);
     glow.position.set(pos.x + 0.3, pos.y + 0.35, -pos.s + 0.2);
     glow.intensity = hotBoard * 9 + (w.onLava ? 14 : 0) + (D.lavaAt(C, pos.x - 3, pos.s) || D.lavaAt(C, pos.x + 3, pos.s) ? 6 : 0);
   }
@@ -277,6 +285,12 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const door = world.group.userData.gate;
     if (door) door.userData.set(S.built?.ok ? clamp((w.s - C.shelter - 1) / 9, 0, 1) : 0);
 
+    // Balon bacayı kapattıysa tıkaç görünür; fener yanmadıysa tünel lambaları da fener de sönük.
+    const stopper = world.group.userData.plug;
+    if (stopper) stopper.visible = !!S.built?.ok;
+    const dark = w.fault === 'karanlik';
+    world.group.userData.lamp?.color.setHex(dark ? 0x1a1210 : 0xffb35a);
+
     if (doll.on) {
       crashAt += dt;
       doll.step(Math.min(dt, 0.033), (x, s) => D.surface(C, x, s));
@@ -290,7 +304,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         // Boşluk üstten görünür; bükülme ve sarkma yandan.
         if (S.built.why === 'aralik' || S.built.why === 'ray_genis') fixedCam(B.x + 7, y + 11, -at + 6, B.x, y, -at - 1.5, 46, -W * 0.19, dt);
         else fixedCam(B.x + 9, y + 5, -at + 11, B.x, y - 2.5, -at, 52, -W * 0.19, dt);
-      } else fixedCam(c.x + 2.4, Math.max(c.y + 2.6, deck + 2.6), c.z + 3.6, c.x, c.y - 0.1, c.z - 0.6, 52, -W * 0.2, dt);
+      } else fixedCam(c.x + 2.1, Math.max(c.y + 2.4, deck + 2.4), c.z + 3, c.x, c.y - 0.1, c.z - 0.4, 50, -W * 0.2, dt * (crashAt < 2 ? 3 : 1));
       // Devrilen tahta yanarak savrulur: dil dil alev ve is.
       if (crashAt < 2.4 && hotBoard > 0.05) for (let i = 0; i < 5; i++) { const o = rider.board.position; fire.emit({ x: o.x + (Math.random() - 0.5) * 0.9, y: o.y + 0.05, z: o.z + (Math.random() - 0.5) * 0.9 }, { x: (Math.random() - 0.5) * 1.4, y: 1 + Math.random() * 2.4, z: (Math.random() - 0.5) * 1.4 }, Math.random() > 0.5 ? col.flame : col.flame2, 0.5, 0.09 + Math.random() * 0.14, 0.3 + Math.random() * 0.45); }
       if (crashAt < 1.6 && Math.random() < 0.7) dust.emit({ x: rider.board.position.x, y: rider.board.position.y + 0.25, z: rider.board.position.z }, { x: (Math.random() - 0.5), y: 1.1, z: (Math.random() - 0.5) }, col.redSmoke, 0.4, 0.4, 1.1, 2.6);
@@ -310,8 +324,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
           fixedCam(x + 8.6, y + 2.7, -s, x, y - 0.35, -s, 38, off, dt);
           camera.rotateZ(-Math.atan(D.SLOPE));
         } else {
-          const r = world.group.userData.rig.group.position;
+          const r = world.group.userData.rig.group.position, side = J.phase === 'exam' ? DOCK[S.place] : 0;
+          r.x += side;
           fixedCam(r.x + 0.6, r.y + 1.7, r.z + 9.6, r.x + 0.2, r.y - 0.35, r.z, 40, hold > 0 ? 0 : off, dt);
+          r.x -= side;
         }
       } else if (mode === 'passed' || mode === 'done') {
         fixedCam(pos.x + 4, pos.y + 4.6, -pos.s - 8, pos.x - 2, pos.y + 2, -pos.s + 22, 56, 0, dt);
@@ -325,8 +341,16 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const span = J.id === 'ray' || J.id === 'kablo';
     if (rig) { rig.group.visible = J.id === 'kopru' || (span && observing); rig.update(mode === 'shelter' ? (S.sample / 10) * (J.id === 'kablo' ? -1 : 1) : 0, time); }
     if (bench) {
-      bench.group.visible = J.phase !== 'exam' && !(span && observing) && (mode === 'shelter' || hold > 0);
-      if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: R.cond(S), digits: window.ISLER.digits, dt, time, wrong: S.wrong, opened: hold > 0 && hold < 1.9 });
+      bench.group.visible = !(span && observing) && (mode === 'shelter' || hold > 0);
+      if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: R.cond(S), digits: window.ISLER.digits, dt, time, wrong: hold > 0 ? (S.built?.ok ? null : S.built?.code) : S.step === 'yanlis' ? S.wrong : null, opened: hold > 0 && hold < 1.9, tried: S.tried });
+    }
+    // Gece limanı: yolcu iskelede yürüyüp yanına gidilen nesnenin başında durur.
+    if (bench && mode === 'shelter' && J.phase === 'exam') {
+      const r = bench.group.position, goal = DOCK[S.place] - 2.9;
+      walk = walk === null || cam.snap ? goal : walk + (goal - walk) * (1 - Math.exp(-dt * 3));
+      outer.visible = true; outer.position.set(r.x + walk, r.y - 2.25, r.z + 0.9); outer.rotation.set(0, -Math.PI * (Math.abs(goal - walk) > 0.4 ? (goal > walk ? 0.5 : -0.5) : 0.85), 0);
+      pivot.rotation.x = 0;
+    } else { walk = null;
     }
     if (pins.length) { camera.updateMatrixWorld(); placePins(); }
     effects(w, pos, dt, time);
@@ -347,7 +371,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else sideCloud.mesh.visible = false;
     }
     const dim = C.theme === 'gece' || C.theme === 'tunel';
-    lamp.intensity = dim ? (mode === 'shelter' ? 60 : 40) : 0;
+    lamp.intensity = dim && !dark ? (mode === 'shelter' ? 60 : 40) : 0;
     if (mode === 'shelter' && rig) lamp.position.copy(rig.group.position).add({ x: 0, y: 2.6, z: 4 }); else lamp.position.set(pos.x, pos.y + 2.2, -pos.s - 2.5);
     const veil = $('veil');
     const inAsh = (mode === 'ride' || mode === 'free' || mode === 'crash') && (w.inAsh > 0 || w.sideT > 0 || w.crash === 'kul');
@@ -362,10 +386,12 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     renderer.setRenderTarget(null);
     // Yazılımla çizimde sahne seyrek çizilir; arada düğmeler yanıt verir.
     const draw = !software || now - drawnAt > 2500;
+    // Gölge haritası her ikinci karede tazelenir: görünüş aynı, çizim yükü yarıya iner.
+    renderer.shadowMap.needsUpdate = (frameNo++ & 1) === 0;
     if (draw) { renderer.render(scene, camera); drawnAt = now; }
 
     // Ayna: kül arkada görünsün.
-    const mirror = !software && opts.mirror && (mode === 'ride' || mode === 'free') && !doll.on && !(cam.orbit > 0.4) && gap < 40;
+    const mirror = !software && opts.mirror && hold <= 0 && (mode === 'ride' || mode === 'free') && !doll.on && !(cam.orbit > 0.4) && gap < 40;
     if (mirror) {
       if (mirrorTick++ % 6 === 0) {
         mirrorCam.position.set(pos.x, pos.y + 3.4, -pos.s - 1.5);
@@ -373,9 +399,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         outer.visible = false; trail.mesh.visible = false;
         world.follow(mirrorCam, outer.position, time);
         const real = cloud.mesh.visible; cloud.update(time, w.s - clamp(gap * 0.75, 6, 55), D.centre(C, w.s), (x, s) => -0.36 * s, near, mirrorCam);
-        renderer.shadowMap.autoUpdate = false;
         renderer.setRenderTarget(rt); renderer.render(scene, mirrorCam); renderer.setRenderTarget(null);
-        renderer.shadowMap.autoUpdate = true;
         cloud.update(time, front, D.centre(C, w.s), (x, s) => -0.36 * s, near, camera); cloud.mesh.visible = real;
         outer.visible = true; trail.mesh.visible = true;
         world.follow(camera, outer.position, time);
@@ -391,7 +415,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   }
   const ashFog = new THREE.Color(0x3a1c18);
   let hold = 0;
-  let menuW = null, shelterW = null, endW = null, stage = null, dragging = false;
+  let menuW = null, shelterW = null, endW = null, stage = null, dragging = false, walk = null, steamTick = 0;
   var compiled = false; // eslint-disable-line no-var
 
   function loop(now) {
@@ -514,7 +538,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   // ------------------------------------------------------------------ ekranlar
   const screenEl = $('screen');
   let panelAt = 0, lastAction = null;
-  const signature = () => { const S = K.S; return [S.screen, S.step, S.gap, S.sample, S.round, S.q, S.fails, S.done[0], S.finished].join('|'); };
+  const signature = () => { const S = K.S; return [S.screen, S.step, S.gap, S.hand, S.place, S.tried, S.asked, S.sample, S.round, S.q, S.fails, S.done[0], S.finished].join('|'); };
   function act(id) { SES.unlock(); SES.play('tap'); K.api.step(id); driven = -1e9; }
   function button(parent, id, text, cls) {
     const b = el('button', cls, text, parent); b.type = 'button'; b.dataset.gaAction = id;
@@ -530,7 +554,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (to === 'shelter') { shelterW = null; cam.snap = true; }
       if (to === 'passed' || to === 'done') { endW = null; cam.snap = true; SES.play('ok'); }
       // Sığınakta kurulan şey doğruysa: önce nesnede sonucu gör, sonra yola çık.
-      if (from === 'shelter' && to === 'ride' && S.built?.ok && !R.job(S).inRide && !FAST) hold = 2.6;
+      // Kanıt anı yalnız sığınaktan yola çıkışta sürer; menüye dönülürse ya da ekran değişirse biter.
+      hold = 0;
+      if (from === 'shelter' && to === 'ride' && !R.job(S).inRide && !FAST) hold = 2.6;
       if (to === 'ride' || to === 'free') {
         cam.snap = true; trail.clear(); dust.clear(); fire.clear(); acc = 0; prevPose = null; swingT = 0; swingCool = 5; landKick = 0; rider.reset();
         intro = S.w && S.w.s < 5 && !FAST && from === 'menu' ? 2.1 : 0;
@@ -554,43 +580,30 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   function pin(node, at, dx = 0, dy = 0) { screenEl.append(node); pins.push({ node, at, dx, dy }); return node; }
   function onScreen(v) { spot.copy(v).project(camera); return { x: (spot.x * 0.5 + 0.5) * W, y: (0.5 - spot.y * 0.5) * H }; }
   function placePins() {
+    // Panelle aynı yükseklikte kalan yazı ve düğmeler panelin soluna itilir; altındakiler serbesttir.
+    const panel = screenEl.querySelector('.panel')?.getBoundingClientRect();
     for (const p of pins) {
       const v = p.at(); if (!v) continue;
       const q = onScreen(v), bw = p.node.offsetWidth / 2, bh = p.node.offsetHeight / 2;
-      p.node.style.left = `${clamp(q.x + p.dx, bw + 8, W - bw - 8)}px`; p.node.style.top = `${clamp(q.y + p.dy, bh + 62, H - bh - 8)}px`;
+      const top = clamp(q.y + p.dy, bh + 62, H - bh - 8), right = panel && top - bh < panel.bottom + 4 ? panel.left - 4 : W - 8;
+      p.node.style.left = `${clamp(q.x + p.dx, bw + 8, right - bw)}px`; p.node.style.top = `${top}px`;
     }
   }
   const rigAt = (x, y, z = 0.4) => () => { const rig = world.group.userData.rig; return rig ? spot2.copy(rig.group.position).add({ x: typeof x === 'function' ? x(rig) : x, y, z }) : null; };
   const deckAt = (x, y, s) => () => { const C = D.COURSES.ders, at = typeof s === 'function' ? s() : s; return spot2.set(x, D.deckY(C, Math.min(C.bridge.b, at)) + y, -at); };
   const tag = (text, at, dx, dy, cls = '') => pin(el('span', `tag ${cls}`, text), at, dx, dy);
 
-  /** Sınav: düz sayfa. Dünya, etiket ve ipucu yok; üç nesne yan yana kart. */
-  function examSheet(S, J, c) {
-    const k = `job.${J.id}`, d = window.ISLER.digits(S.gap, 32, 3);
-    const p = el('div', 'sheet', null, screenEl);
-    idle(el('h2', '', t(`${k}.title`), p));
-    el('p', 'q', t(`${k}.task`, { a: c.t[0], b: c.t[1], c: c.t[2] }), p).dataset.gaGoal = '';
-    const row = el('div', 'cards', null, p);
-    d.forEach((v, i) => {
-      const card = el('div', 'card', null, row);
-      el('h3', '', t(`${k}.item${i}`), card);
-      el('div', `pic pic${i}`, null, card).style.setProperty('--v', String((v - J.limits[i][0]) / (J.limits[i][1] - J.limits[i][0])));
-      stepper(card, `uc-${i}-eksi`, `uc-${i}-arti`, t(`${k}.val${i}`, { n: v }), v <= J.limits[i][0], v >= J.limits[i][1]);
-    });
-    el('p', 'note', R.help(S) ? t(`${k}.help`) : t('ui.exam'), p);
-    button(p, 'yola-cik', t(`${k}.go`), 'big');
-  }
+  /** Sığınak: panel yalnız işi söyler; cevap nesnenin üstünde verilir. */
   function shelterPanel(S) {
     pins = [];
-    const J = R.job(S), k = `job.${J.id}`, c = R.cond(S);
-    if (J.phase === 'exam') return examSheet(S, J, c);
+    const J = R.job(S), k = `job.${J.id}`, c = R.cond(S), exam = J.phase === 'exam';
     const p = el('div', 'panel', null, screenEl);
-    idle(el('h2', '', t(`${k}.title`, { n: S.li + 1 }), p));
+    idle(el('h2', '', t(`${k}.title`), p));
     const at = S.step === 'tahmin' ? 0 : S.step === 'deney' ? 1 : 2;
-    steps(p, at, J);
-    const C = D.COURSES[J.course], B = C.bridge, observing = at < 2;
+    if (!exam) steps(p, at, J);
     const bench = () => world.group.userData.bench;
     const local = (name, ...args) => () => { const b = bench(); return b ? spot2.copy(b.group.position).add(b.anchors[name](...args)) : null; };
+    const observing = !exam && at < 2;
     if (observing && (J.id === 'kopru' || J.id === 'ray' || J.id === 'kablo')) {
       // Deneme düzeneği: sol uç mengenede, sağ uç cetvelin üstünde.
       const dir = J.id === 'kablo' ? -1 : 1;
@@ -601,37 +614,40 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     } else if (observing) {
       if (J.id === 'kavanoz') { tag(t('job.kavanoz.metal'), local('a'), 40, -26, 'soft'); tag(t('job.kavanoz.glass'), local('b'), 40, -26, 'soft'); }
       if (J.id === 'halka') { tag(t('job.halka.left'), local('a'), 0, 0, 'soft'); tag(t('job.halka.right'), local('b'), 0, 0, 'soft'); }
-      if (J.id === 'bidon') { tag(t('job.bidon.tube'), local('name'), 0, 0, 'soft'); for (let i = 0; i <= 2; i++) tag(String(i), local('mark', i), 40, 0, 'tick'); }
+      if (J.id === 'bidon') { tag(t('job.bidon.tube'), local('name'), 0, 0, 'soft'); for (let i = 0; i <= 2; i++) tag(`${180 + i * 2} L`, local('mark', 2 + i), 112, 0, 'tick'); }
       if (J.id === 'balon') tag(t('job.balon.sample'), local('name'), 0, 0, 'soft');
     }
     if (S.step === 'tahmin') {
-      el('p', '', t(`${k}.intro`), p);
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
-      if (J.id === 'kopru') {
-        // Tahmin cetvelin üstünde işaretlenir: ucun nereye geleceği.
-        for (const [id, dx, side] of [['kisalir', -1, -190], ['ayni', 0, 0], ['uzar', 1, 190]]) {
-          const b = button(screenEl, `tahmin-${id}`, t(`${k}.opt.${id}`), 'mark');
-          pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), side, 92);
-        }
-      } else {
-        const list = el('div', 'choices', null, p);
-        for (const id of ['uzar', 'kisalir', 'ayni']) button(list, `tahmin-${id}`, t(`${k}.opt.${id}`), '');
-      }
+      // Tahmin nesnenin yanında işaretlenir: ucun, seviyenin ya da kenarın ne olacağı.
+      const line = J.id === 'kopru' || J.id === 'ray' || J.id === 'kablo', tall = J.id === 'bidon';
+      [['kisalir', -1], ['ayni', 0], ['uzar', 1]].forEach(([id, dx]) => {
+        const b = button(screenEl, `tahmin-${id}`, t(`${k}.opt.${id}`), 'mark');
+        if (line) pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), dx * 190, 92);
+        else if (tall) pin(b, local('ask'), 0, -dx * 80);
+        else pin(b, local('ask'), dx * 190, 26);
+      });
     } else if (S.step === 'deney') {
-      el('p', 'note', t(S.guess === J.predict ? 'predict.right' : 'predict.wrong'), p);
-      el('p', 'q', t(`${k}.test`), p).dataset.gaGoal = '';
-      if (S.sample) el('p', 'seen', t(`${k}.obs${S.sample}`), p);
+      el('p', 'q', S.sample ? t(`${k}.obs${S.sample}`) : t(`${k}.test`), p).dataset.gaGoal = '';
       button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
+    } else if (S.step === 'sor') {
+      el('p', 'q', t(`${k}.ask`), p).dataset.gaGoal = '';
+      const list = el('div', 'choices', null, p);
+      for (let i = 0; i < J.ask.n; i++) button(list, `sor-${i}`, t(`${k}.sor${R.askText(S, i)}`), '');
     } else if (S.step === 'yanlis') {
       el('p', 'q bad', t(`why.${S.wrong}.title`), p).dataset.gaGoal = '';
       el('p', '', t(`why.${S.wrong}`, c), p);
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
-      // Gözlem kayıtları görülenlerdir; sınavda gösterilmez.
-      if (J.observe) for (const d of J.observe) el('p', 'seen', t(`${k}.obs${d}`), p);
-      el('p', 'q', t(`${k}.task`, c.t ? { a: c.t[0], b: c.t[1], c: c.t[2] } : { ...c, t: c.dT, a: c.heat?.[0] }), p).dataset.gaGoal = '';
+      const values = c.t ? { a: c.t[0], b: c.t[1], c: c.t[2] } : { ...c, t: c.dT, m: 80 * (c.kat || 1) };
+      const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : `${k}.task`;
+      el('p', 'q', t(task, values), p).dataset.gaGoal = '';
+      // Kendi denemesinin kaydı; yardım gerekince ipucu onun yerini alır. Sınavda yalnız o yerde yaptığı deneme.
+      if (R.help(S) > (exam ? 0 : 1)) el('p', 'note', t(`${k}.help`, values), p);
+      else if (exam) { if (S.tried >> S.place & 1) el('p', 'seen', t(`${k}.obs${S.place}`), p); }
+      else if (J.observe) el('p', 'seen', t('ui.yourTrial', { x: t(`${k}.obs10`) }), p);
+      else el('p', 'note', t(`${k}.hint`), p);
       controls(S, J, c, p, local);
-      el('p', 'note', R.help(S) > 1 ? t(`${k}.help`, { ...c, t: c.dT }) : t(`${k}.hint`), p);
       if (J.ready(S.gap)) button(p, 'yola-cik', t(`${k}.go`), 'big');
     }
   }
@@ -641,9 +657,14 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     el('output', '', text, st);
     const b = button(st, plus, '+', ''); b.setAttribute('aria-label', t('ui.more')); b.disabled = hi;
   }
-  /** Cevap nesnenin üstünde verilir: tutup çekilen uç, dokunulan ek yeri, seçilen araç. */
+  /** Cevap nesnenin üstünde verilir: tutup çekilen uç, dokunulan ek yeri, parçaya bırakılan ibrik ya da buz. */
   function controls(S, J, c, p, local) {
     const k = `job.${J.id}`, digits = window.ISLER.digits;
+    // Nesnenin yanındaki küçük − + : parmakla çekmenin yanında bir birimlik ince ayar.
+    const nudge = (minus, plus, at, dx, dy, gap, lo, hi) => [[minus, '−', -1, lo], [plus, '+', 1, hi]].forEach(([id, mark, side, off]) => {
+      const b = button(screenEl, id, mark, 'mark round2'); b.setAttribute('aria-label', t(side < 0 ? 'ui.less' : 'ui.more')); b.disabled = off;
+      pin(b, at, dx + (gap.x || 0) * side, dy + (gap.y || 0) * side);
+    });
     if (J.type === 'derz') {
       const d = digits(S.gap, 5, 3);
       for (let i = 0; i < 3; i++) {
@@ -654,40 +675,108 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       return;
     }
     if (J.type === 'sec') {
-      const d = digits(S.gap, 5, 2);
-      c.forEach((free, i) => {
-        tag(t(`${k}.item${i}`), local('item', i), 0, 30, 'soft');
-        el('p', 'item', t(`${k}.ask${i}`), p);
-        const row = el('div', 'row3', null, p);
-        for (const o of free) button(row, `sec-${i}-${o}`, t(`${k}.act${o}`), d[i] === o ? 'pick on' : 'pick').setAttribute('aria-pressed', String(d[i] === o));
+      const d = digits(S.gap, 5, 2), mark = ['♨', '❄'];
+      [0, 1].forEach((n) => {
+        const b = el('button', `mark tool ${n ? 'cold' : 'hot'}${S.hand === n ? ' on' : ''}`, `${mark[n]} ${t(`ui.tool${n}`)}`, screenEl);
+        b.type = 'button'; b.dataset.gaAction = `al-${n}`; b.setAttribute('aria-pressed', String(S.hand === n));
+        b.addEventListener('click', (e) => { if (!e.detail) act(`al-${n}`); });
+        b.addEventListener('pointerdown', (e) => dragTool(e, n));
+        pin(b, local('tool', n), n ? 62 : -62, 44);
+      });
+      [0, 1].forEach((i) => {
+        tag(t(`${k}.item${i}`), local('top', i), 0, -8, 'soft');
+        [0, 1].forEach((part) => {
+          const done = d[i] < 4 && d[i] % 2 === part, label = `${done ? `${mark[d[i] >> 1]} ` : ''}${t(`${k}.part${i}${part}`)}`;
+          if (S.hand < 0) { pin(el('span', `tag zone${done ? ' on' : ''}`, label), local('part', i, part), 0, 0); return; }
+          const b = button(screenEl, `sec-${i}-${part + 2 * S.hand}`, label, `mark zone${done ? ' on' : ''}`);
+          b.dataset.zone = '1'; pin(b, local('part', i, part), 0, 0);
+        });
       });
       return;
     }
-    const v = S.gap;
+    if (J.phase === 'exam') return harbourControls(S, J, c, local, nudge);
+    const v = S.gap, shown = J.shown ? J.shown(v) : v, off = [v <= J.min, v >= J.max];
+    const value = (text, at, dx, dy) => tag(text, at, dx, dy, 'gap').setAttribute('role', 'status');
     if (J.id === 'kopru') {
       const C = D.COURSES.ders, B = C.bridge, end = () => B.b - K.S.gap * 0.3;
       tag(`◀ ${t('ui.fixedFar')}`, deckAt(0, 0.6, B.b - 9), 0, -48, 'soft');
       tag(t('ui.freeEnd'), deckAt(B.hw + 0.4, 0.45, end), -66, -30, 'hot');
       tag(t('ui.rock'), deckAt(B.hw + 0.9, 1.15, B.b + 0.5), -6, -30);
       for (let i = 0; i <= 12; i += 2) tag(String(i), deckAt(B.hw + 0.45, -0.9, B.b - i * 0.3), 0, 16, 'tick');
-      tag(t('ui.gapNow', { cm: v }), deckAt(B.hw + 0.45, -0.9, () => B.b - K.S.gap * 0.15), 0, 62, 'gap').setAttribute('role', 'status');
+      const at = deckAt(B.hw + 0.45, -0.9, () => B.b - K.S.gap * 0.15);
+      value(t('ui.gapNow', { cm: v }), at, 0, 70);
+      nudge('aralik-eksi', 'aralik-arti', at, 0, 70, { x: 132 }, ...off);
       grip(J, deckAt(B.hw + 0.3, 0.05, end), (x) => deckAt(B.hw + 0.3, 0.05, B.b - x * 0.3)(), -40);
     } else if (J.id === 'bidon') {
-      for (let i = 0; i <= 12; i += 3) tag(String(i), local('at', i), 92, 0, 'tick');
+      for (let i = 0; i <= 12; i += 3) tag(`${176 + 2 * i} L`, local('at', i), 112, 0, 'tick');
       tag(t('job.bidon.lid'), local('top'), 0, -6, 'soft');
-      tag(t('job.bidon.val', { n: v }), local('at', v), -190, 0, 'gap').setAttribute('role', 'status');
+      value(t('job.bidon.val', { n: shown }), local('at', v), -200, 0);
+      nudge('aralik-eksi', 'aralik-arti', local('at', v), -200, 0, { y: -70 }, ...off);
       grip(J, local('at', v), (x) => local('at', x)(), -52, '⇅');
     } else if (J.id === 'balon') {
       tag(t('job.balon.hole', { n: c.delik }), local('half', c.delik), 0, -8, 'hot');
-      tag(t('job.balon.val', { n: v }), local('ruler'), 0, 14, 'gap').setAttribute('role', 'status');
+      value(t('job.balon.val', { n: shown }), local('ruler'), 0, 14);
+      nudge('aralik-eksi', 'aralik-arti', local('ruler'), 0, 14, { x: 132 }, ...off);
       grip(J, local('edge', v), (x) => local('edge', x)(), 0);
     } else if (J.id === 'kablo') {
-      tag(t('job.kablo.span', { n: c.kat }), local('name'), 0, 0, 'soft');
-      tag(t('job.kablo.val', { n: v }), local('mid', v), 140, 0, 'gap').setAttribute('role', 'status');
+      tag(t('job.kablo.span', { m: 80 * c.kat }), local('name'), 0, 0, 'soft');
+      value(t('job.kablo.val', { n: shown }), local('mid', v), 150, 0);
+      nudge('aralik-eksi', 'aralik-arti', local('mid', v), 150, 0, { y: -70 }, ...off);
       grip(J, local('mid', v), (x) => local('mid', x)(), 0, '⇅');
     }
-    el('p', 'note', t(`${k}.drag`), p);
-    stepper(p, 'aralik-eksi', 'aralik-arti', t(`${k}.unit`, { n: v }), v <= J.min, v >= J.max);
+  }
+  /** Gece limanı: yanında durulan nesne ayarlanır ve denenir; öbür yerlerin tabelasına dokununca oraya gidilir. */
+  function harbourControls(S, J, c, local, nudge) {
+    const i = S.place, v = window.ISLER.digits(S.gap, 32, 3)[i], [lo, hi] = J.limits[i];
+    const shown = i === 0 ? v : i === 1 ? 176 + 2 * v : 70 + v;
+    tag(t(`job.liman.val${i}`, { n: shown }), local('value', i), 0, -10, 'gap').setAttribute('role', 'status');
+    nudge(`uc-${i}-eksi`, `uc-${i}-arti`, local('value', i), 0, -10, { x: 128 }, v <= lo, v >= hi);
+    if (!(S.tried >> i & 1)) pin(button(screenEl, 'dene', t(`job.liman.try${i}`), 'mark'), local('dene', i), 0, 0);
+    [0, 1, 2].filter((n) => n !== i).forEach((n) => pin(button(screenEl, `git-${n}`, `${n < i ? '◀ ' : ''}${t(`job.liman.item${n}`)}${n > i ? ' ▶' : ''}`, 'mark sign'), local('sign', n), 0, (Math.abs(n - i) - 1) * 80));
+    const set = (x) => { for (let n = 0; n < 40; n++) { const now = window.ISLER.digits(K.S.gap, 32, 3)[i]; if (now === x) break; act(`uc-${i}-${now < x ? 'arti' : 'eksi'}`); } };
+    const name = i === 0 ? 'plateEnd' : i === 1 ? 'at' : 'edge';
+    const g = el('div', 'grip', i === 1 ? '⇅' : '⇆'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', t(`job.liman.item${i}`));
+    g.setAttribute('aria-valuemin', String(lo)); g.setAttribute('aria-valuemax', String(hi)); g.setAttribute('aria-valuenow', String(v));
+    g.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); SES.unlock();
+      const a = onScreen(local(name, lo)()), b = onScreen(local(name, hi)());
+      const ux = (b.x - a.x) / (hi - lo), uy = (b.y - a.y) / (hi - lo), len = ux * ux + uy * uy || 1;
+      follow(e, (ev) => set(clamp(Math.round(v + ((ev.clientX - e.clientX) * ux + (ev.clientY - e.clientY) * uy) / len), lo, hi)));
+    });
+    pin(g, local(name, v), i === 1 ? -58 : 0, 0);
+  }
+  /** Parmak kalkana kadar izle (ekran yeniden kurulsa da). */
+  function follow(e, move, end) {
+    const id = e.pointerId;
+    const onMove = (ev) => { if (ev.pointerId === id && K.S.screen === 'shelter') move(ev); };
+    const onUp = (ev) => {
+      if (ev.pointerId !== id) return;
+      removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      end?.(ev); setTimeout(() => { dragging = false; }, 0);
+    };
+    dragging = true;
+    addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+  }
+  /** İbriği ya da buzu parçaya taşı: araç parmağın altında gider, bırakılan yere en yakın parçaya uygulanır. */
+  const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+  function dragTool(e, n) {
+    e.preventDefault(); SES.unlock(); act(`al-${n}`);
+    const zoneAt = (ev) => {
+      let best = null, d = 90;
+      for (const z of screenEl.querySelectorAll('[data-zone]')) { const r = z.getBoundingClientRect(), q = Math.hypot(ev.clientX - (r.x + r.width / 2), ev.clientY - (r.y + r.height / 2)); if (q < d) { d = q; best = z; } }
+      return best;
+    };
+    follow(e, (ev) => {
+      const b = world.group.userData.bench; if (!b?.hold) return;
+      ray.setFromCamera({ x: (ev.clientX / W) * 2 - 1, y: 1 - (ev.clientY / H) * 2 }, camera);
+      plane.constant = -(b.group.position.z + 0.8);
+      if (ray.ray.intersectPlane(plane, hit)) b.hold(n ? 'cold' : 'hot', hit.sub(b.group.position));
+      const near = zoneAt(ev);
+      for (const z of screenEl.querySelectorAll('[data-zone]')) z.classList.toggle('aim', z === near);
+    }, (ev) => {
+      world.group.userData.bench?.hold?.(null);
+      const z = zoneAt(ev); if (z) act(z.dataset.gaAction);
+    });
   }
   function grip(J, at, where, dx, mark = '⇆') {
     const g = el('div', 'grip', mark); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', t(`job.${J.id}.drag`));
@@ -707,8 +796,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (want === K.S.gap) return;
       for (let i = 0; i < 30 && K.S.gap !== want; i++) act(K.S.gap < want ? 'aralik-arti' : 'aralik-eksi');
       // Sürükleme sürerken ekran yeniden kurulmaz (parmağın altındaki öğe kaybolmasın); yalnız yazılar yenilenir.
-      for (const n of screenEl.querySelectorAll('.stepper output')) n.textContent = t(`job.${J.id}.unit`, { n: K.S.gap });
-      for (const n of screenEl.querySelectorAll('.tag.gap')) n.textContent = J.id === 'kopru' ? t('ui.gapNow', { cm: K.S.gap }) : t(`job.${J.id}.val`, { n: K.S.gap });
+      for (const n of screenEl.querySelectorAll('.tag.gap')) n.textContent = J.id === 'kopru' ? t('ui.gapNow', { cm: K.S.gap }) : t(`job.${J.id}.val`, { n: J.shown ? J.shown(K.S.gap) : K.S.gap });
       for (const n of screenEl.querySelectorAll('.grip')) n.setAttribute('aria-valuenow', String(K.S.gap));
     };
     dragging = true;
@@ -749,7 +837,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     // Bir eylem kimliği yalnız tek yerde durur: sürüş tuşları yalnız sürüşte işaretlidir.
     for (const id in btn) { if (riding) btn[id].dataset.gaAction = id; else delete btn[id].dataset.gaAction; }
     renderHud();
-    if (hold > 0 && S.screen === 'ride') { const b = el('div', 'proof', null, screenEl); el('h2', '', t(`job.${R.job(S).id}.proof`), b); return; }
+    if (hold > 0 && S.screen === 'ride') { const b = el('div', `proof${S.built.ok ? '' : ' bad'}`, null, screenEl); el('h2', '', t(S.built.ok ? `job.${R.job(S).id}.proof` : `why.${S.built.code}.title`), b); return; }
     if (S.finished) { const d = center(t('ui.finished')); el('p', '', nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain'), d); el('p', '', t('ui.credit'), d); return; }
     if (S.screen === 'menu') {
       const m = el('div', 'menu', null, screenEl);
@@ -769,7 +857,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const why = S.why, bridgeWhy = !!S.built && !S.built.ok, c = R.cond(S);
       const d = center(t(`why.${why}.title`));
       // Limanda üç iş var: hangisinin yanlış olduğu söylenir.
-      if (why === 'liman' && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`), d); d.classList.add('side');
+      if (['liman', 'karanlik', 'kapi', 'yakit', 'tasti', 'baca'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
+      d.classList.add('side');
       el('p', '', t(`why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
       if (bridgeWhy && (why === 'bukuldu' || why === 'aralik')) { particleCanvas(d); el('p', '', t('why.particles'), d); }
       else if (S.built && S.built.ok) el('p', '', t('why.kept'), d);
@@ -777,7 +866,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     } else if (S.screen === 'passed') {
       const k = `job.${R.job(S).id}`, c = R.cond(S);
       const d = center(t(`${k}.passTitle`));
-      if (S.note === 'sayildi') el('p', '', t('ui.counted'), d); else el('p', '', t(`${k}.pass`, { ...c, t: c.dT, n: S.built.built }), d);
+      if (S.note === 'sayildi') el('p', '', t('ui.counted'), d); else el('p', '', t(`${k}.pass`, { ...c, t: c.dT, n: R.job(S).shown ? R.job(S).shown(S.built.built) : S.built.built }), d);
       el('p', '', t('ui.passNext'), d);
       button(d, 'devam', t('ui.next'), 'big');
     } else if (S.screen === 'done') {
@@ -838,7 +927,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   loading.hidden = true;
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   // Ölçüm ve ekran görüntüsü için.
-  window.__TM = { K, times, renderer, camera, scene, rider, doll, cloud, opts, get paused() { return paused; }, live() { driven = -1e9; } };
+  window.__TM = { mirrorCam, K, times, renderer, camera, scene, rider, doll, cloud, opts, get paused() { return paused; }, live() { driven = -1e9; } };
   const tickLoop = (now) => { if (paused) last = now; else loop(now); requestAnimationFrame(tickLoop); };
   requestAnimationFrame(tickLoop);
 })();

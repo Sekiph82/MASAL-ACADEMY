@@ -6,7 +6,7 @@
  "entry": "games/G06-02-18/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye). Sekiz seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Uzama miktarları oyun için yuvarlanmıştır ve fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
+ "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye). Sekiz seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Ölçüler gerçek katsayılara göre yuvarlanmıştır (çelik 80 m ≈ 1 cm/10 °C, benzin 200 L ≈ 2 L/10 °C, 90 cm balon ≈ 1 cm/10 °C; kapak, halka ve santimetre farkları büyüteçle gösterilir); fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
  "outcomeIds": [
   "G6-FEN-24"
  ],
