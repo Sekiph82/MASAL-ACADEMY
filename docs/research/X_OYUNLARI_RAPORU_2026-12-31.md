@@ -14,13 +14,13 @@ Tarih: 31 Aralık 2026. Amaç: Wildblocks gibi renkli, içinde gezilen ve oynama
 
 | Sıra | Bizim oyun | Kaynak | Alınacak şey | Kod |
 |---|---|---|---|---|
-| 1 | Roket Mühendisi (02-05), bileşke kuvvet | [Land the rocket](https://tomreilly.dev/land-the-rocket/) | Düşen roketi motor kuvvetiyle gemiye indirme. Yer çekimi, itme ve rüzgâr oklarla görünür. Süre baskısı kaldırılır, ağır çekim eklenir | MIT |
-| 2 | Ekolojik Ev (02-19), ısınma ve yalıtım | [What's inside your walls](https://tomreilly.dev/walls/) | Kesiti görünen ev, ısı kamerası, ısının duvar ve çatıdan kaçması. Çocuk evi yalıtır, yakıt ve güneş enerjisini karşılaştırır | MIT |
-| 3 | Yarış Mühendisi (02-06), sürat ve hız | Sunwind / Sunward | Ayçiçeği vadisinde bisiklet; hız göstergesi, km sayacı ve harita zaten oyunun parçası. Yol ve zamandan sürat bulunur | Lisans yok; Sunwind'in kodu sayfasında okunuyor, yöntem öğrenilir, kopyalanmaz |
+| 1 | Roket Mühendisi (02-05), bileşke kuvvet — **sahip kararı: bağlandı** | [Land the rocket](https://tomreilly.dev/land-the-rocket/) | Düşen roketi motor kuvvetiyle gemiye indirme. Yer çekimi, itme ve rüzgâr oklarla görünür. Süre baskısı kaldırılır, ağır çekim eklenir | MIT |
+| 2 | Ekolojik Ev (02-19), ısınma yakıtları ve güneş enerjisi — **sahip kararı: bağlandı** | [What's inside your walls](https://tomreilly.dev/walls/) | Kesiti görünen ev, kazan, hava kanalları ve ısı kamerası. Çocuk evi farklı yakıtlarla ve güneş enerjisiyle ısıtır; bacadan çıkanın havaya, insana ve doğaya etkisini karşılaştırır. Isı yalıtımı 2026-2027 6. sınıf programında yok; yalnız zenginleştirme olabilir | MIT |
+| 3 | Yarış Mühendisi (02-06), sürat ve hız | Sunwind / Sunward | Ayçiçeği vadisinde bisiklet; hız göstergesi, km sayacı ve harita zaten oyunun parçası. Yol ve zamandan sürat bulunur | Lisans yok; Sunwind'in kodu sayfasında okunuyor, yöntem öğrenilir, kopyalanmaz. Ayrıntılı plan: [YARIS_MUHENDISI_PLANI.md](../game-plans/YARIS_MUHENDISI_PLANI.md) |
 | 4 | Time Machine (04-11), gelecekte yaşam ve gezegenler | Fall Up | Rampadan gökteki ters dünyaya düşme. İngilizce ipucuna uyan dünyanın rampası seçilir | Yalnız fikir |
 | 5 | Takım Menajeri – futbol (10-04) — **sahip kararı: birebir yapılacak** | Bicycle Kicks | Dokuz antrenman ilk dokuz level; her level sonunda 10 dakika tam maç | Kod yayımlanmamış; kendimiz yazarız |
 | 6 | Trafik Kontrolü (02-07) | [Cause a traffic jam](https://tomreilly.dev/traffic-jam/) | Bir frenin arkada yaptığı sıkışıklık; araçların yön ve süratini karşılaştırma | MIT |
-| 7 | Wildlife Explorer (04-16), doğal yaşam | [Out on a limb](https://tomreilly.dev/out-on-a-limb/) | Sincap, kuş ve insan gözünden orman; İngilizce yönergeyle hayvan ve bitki bulma | MIT, ama çok ağır |
+| 7 | Wildlife Explorer (04-16), doğada yaşam — **sahip kararı: bağlandı** | [Out on a limb](https://tomreilly.dev/out-on-a-limb/) | Sincap, kuş ve insan gözünden orman; İngilizce yönergeyle hayvan ve bitki bulma | MIT, ama çok ağır |
 | 8 | Tren İstasyonu (01-02), katlar | [Headway](https://github.com/0xnairb/headway) (gerçekçi Subway Surfers'ın benzeri) | Katı olan vagonların üstünden koşma. Yakalanma ve süre baskısı olmaz | Lisans yok, fikir |
 | 9 | City Explorer (04-05), şehir ve ulaşım | Nocturne | Tramvayla şehri gezip altı damga toplama. Gündüz ve neşeli bir şehir; polis ve silah olmaz | Yalnız fikir |
 | 10 | Dünya Elçisi (05-16), Türk dünyası | Slop Heaven, Above the Forgotten Kingdom | Planörle ülkeden ülkeye süzülme | Yalnız fikir |
@@ -74,3 +74,18 @@ Wildblocks'un tamamı **Matematik Adası**'nda kullanılıyor; yapımı başlad�
 ## 6. Lisans sınırı
 
 MIT lisanslı kod, lisans metniyle birlikte kullanılır. Lisansı olmayan ya da taşımayı yasaklayan oyunlardan kod, görsel ve ses alınmaz; yalnız oynanış fikri alınır.
+
+## 7. Bicycle Kicks: asıl oyun ve kopyaları
+
+| | [Rive'daki asıl oyun](https://rive.app/realm/?post=bicycle-kicks-d6xg4v) | [leomarston](https://github.com/leomarston/bicycle-kicks) | [aya3690](https://github.com/aya3690/bicycle-kicks) |
+|---|---|---|---|
+| Ne? | Guido Rosso'nun yayımladığı oyun | Yayımlanmış oyun dosyasının kopyası ve ondan makineyle geri çıkarılmış parçalar | Aynı oyunun Çince uyarlaması; ayrıca oyuncu çizme sayfası |
+| Yazarın kaynak kodu | Yok | Yok | Yok |
+| Lisans | Yazmıyor | Yok; deposu da "genel lisans verilmiyor" diyor | Yok |
+| Oyun bu dosyalardan yeniden kurulabilir mi? | – | Hayır. Kendi notu, eksik asıl kod yüzünden derlenmediğini söylüyor | Hayır; hazır oyun dosyasını açıyor |
+| Bizim laptopta | Çalıştı, 44–50 kare/sn | Menü açıldı, sonrası boş ekran (üç deneme) | Boş ekran (üç deneme) |
+
+- Rive kaydında oyun "uyarlanabilir" diye işaretli, ama düğmesi yalnız Rive'ın ana sayfasını açıyor; kaynak dosya sunmuyor.
+- Geri çıkarılan kodda anlamlı adlar yok (yaklaşık 2,2 MB, `a.b`, `f_gg` gibi). Yalnız kuralları anlamaya yarar.
+- Kopyaların boş kalmasının nedeni kesin değil: leomarston'da grafik hatası, aya3690'da engellenen dosya isteği görüldü. Başka bilgisayarda çalışabilirler.
+- Karar: kodu, çizimleri ve sesleri kendimiz yapıyoruz.

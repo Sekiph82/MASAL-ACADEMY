@@ -26,5 +26,11 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 - Block Ninja (ishaanSh06/BlockNinja, BSD-3-Clause dosyası, commit a3d523ba): G06-03-17 yalnız dokunup ayırma fikrini aldı; kodun asıl yazarı belirsiz göründüğü için kod ve görsel kopyalanmadı.
 - Cut the Rope (ticari oyun): G06-03-16 yalnız ip kesme fikrini aldı; ad, karakter, çizim, bölüm, ses ve kod kopyalanmadı, dosya indirilmedi.
 
+- Bicycle Kicks (Guido Rosso, Rive; kopyaları leomarston/bicycle-kicks fb3aed50 ve aya3690/bicycle-kicks 9070393d, lisans yok): G06-10-04 yalnız oynanış fikrini alır; kod, görsel ve ses kopyalanmaz.
+- Sunwind / Sunward (TokenGremlin, lisans yok): G06-02-06 yalnız oynanış ve yöntem fikrini alır; kod, model, görsel ve ses kopyalanmaz.
+
+## Kod kaynağı olarak seçildi, henüz kullanılmadı (31 Aralık 2026)
+- thom-reilly/opus-demos (commit bd44dc164420d135f05fdd54e08811cfb3ae2d6d, MIT, Copyright (c) 2026 the opus-demos authors): `land-the-rocket` → G06-02-05, `walls` → G06-02-19, `out-on-a-limb` → G06-04-16. Sincap oyunundaki orman ve patiler Zambrini/squirrel-view-opus-5-6 kaynaklı (MIT, Copyright (c) 2026 Zambrini); iki lisans metni de pakete konur.
+
 ## Ortak öğrenme motoru (31 Aralık 2026)
 - Wildblocks (a-better-life/wildblocks, commit 8bcd299e837c2d159eff400db7b9050f72bddc51, MIT, Copyright (c) 2026 Brandon Turner): `js/math.js` içindeki görev seçme yöntemi `packages/learning-engine` için TypeScript'e uyarlandı. Lisans metni: `packages/learning-engine/THIRD_PARTY.md`. İçerik, çizim ve ses alınmadı.
