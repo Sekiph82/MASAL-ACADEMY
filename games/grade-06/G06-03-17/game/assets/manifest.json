@@ -1725,6 +1725,160 @@
     "license": "codex-imagegen-owner",
     "sha256": "e76404ba5c8c168472dafdc88ce6a312e0020067e5cd71e545a0edad9022ca34"
    }
+  },
+  {
+   "path": "k-bg.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "12127e2f1fdbf4d8323f54ad9d2c0b8a69e6c2b68de3272cab8c35da59981d86"
+   }
+  },
+  {
+   "path": "k-throw.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "bcea6a647cf13155b35849aa635739b946dbd08c7f4ac901389962ff80f1cbc5"
+   }
+  },
+  {
+   "path": "k-splash-ink.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "23639f1f25de28357d507e80c6e1e6ae3b00769560b9dbf2b94a49ec4b71ca15"
+   }
+  },
+  {
+   "path": "k-splash-gold.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "eed5de46d0dcd10e9055860a4967f99bb6ececb7b99673e036f99dff2b76d6de"
+   }
+  },
+  {
+   "path": "k-slip.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "b6863b65babc013c6ee853fb6eda90c3c71d8cf24ef90d3ae64be2cfad5220dd"
+   }
+  },
+  {
+   "path": "audio/swish_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "ffd222c8b9af052519eeb14a4bdcf2893d0fa8c70b9f48df311749216b3e1c3d"
+   }
+  },
+  {
+   "path": "audio/swish_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "0a36877036a35513190d000e6c6eca8a8ae67309fd29805e3c89cf198c06e970"
+   }
+  },
+  {
+   "path": "audio/swish_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "73f59e333cc6f25ce5d298f4b49705c1cc0d78897fcd7186988273a3d2e80b7c"
+   }
+  },
+  {
+   "path": "audio/slice_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "c46cc9060a73c60ee9d61d1f58492f59b729fb0b54b72019e40264c7e80a0a9b"
+   }
+  },
+  {
+   "path": "audio/slice_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "4e0c7944371f4cbabe453288dc15441abaf5299ff269bf6bc7fe74bf7bee2432"
+   }
+  },
+  {
+   "path": "audio/slice_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "582d87becea8f296e37d48407a0efcdd298a2b2d499861b9b996f6597abe6548"
+   }
+  },
+  {
+   "path": "audio/blot_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "80a42280ac1d6c698f32552a78932b44d88b6f1fb44fe9d737bad7cc16c2c099"
+   }
+  },
+  {
+   "path": "audio/blot_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "4a28f077440d87ff62d83be98838ff3fd3a3e01c5d4f0b9d5c9e246eb1f3e9b2"
+   }
+  },
+  {
+   "path": "audio/blot_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "manifest": "audio/kesme-ses.py",
+    "license": "project-original",
+    "sha256": "5ea7584a20af35035698f876fa298e0c25b8ac5c307371e1018effc4306623be"
+   }
   }
  ]
 }

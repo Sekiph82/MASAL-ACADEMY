@@ -75,6 +75,18 @@ const swipe = async (x1, y1, x2, y2) => {
 
 check((await frame.locator('#feedback').textContent()).includes('Merhaba Zeytin'), 'adıyla karşılama');
 const nn = (s) => String(s.li + 1).padStart(2, '0');
+// Kesme işleri: şerit havadayken gerçek parmak savurmasıyla kesilir.
+const cdpCut = await ctx.newCDPSession(page);
+const finger = (type, x, y) => cdpCut.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+const slash = async (pick) => {
+  for (let n = 0; n < 150; n++) {
+    const q = (await frame.evaluate(() => window.__BE__.strips())).find((x) => x.shown && pick(x) && x.y < h * 0.72 && x.y > h * 0.22);
+    if (q) { await finger('touchStart', q.x - 14, q.y - 90); for (let i = 1; i <= 5; i++) await finger('touchMove', q.x - 14 + 28 * i / 5, q.y - 90 + 180 * i / 5); await finger('touchEnd'); await wait(150); return true; }
+    await wait(120);
+  }
+  return false;
+};
+const seenCut = new Set(); let blotted = new Set(), missed = 0;
 const step = async (s) => {
   const loc = frame.locator(`[data-ga-action="${s.good}"]`);
   if (await loc.count() === 0) throw new Error(`${s.view}: denetim çizilmemiş ${s.good}`);
@@ -82,10 +94,21 @@ const step = async (s) => {
 };
 let guard = 0, dragged = new Set(), reloads = 0, hinted = false;
 const seenLevel = new Set(), seenWrong = new Set(), seenPage = new Set();
-while (guard++ < 1500) {
+while (guard++ < 2500) {
   let s = await st();
   if (s.stage === 'done') break;
-  if (s.stage === 'page') { if (!seenPage.has(s.li)) { seenPage.add(s.li); await wait(700); await verify(`${nn(s)} sayfa`); if ([0, 4, 9, 13, 19].includes(s.li)) await shot(`${nn(s)}c-sayfa`); } await tap('turn'); await wait(300); continue; }
+  if (s.stage === 'page') { if (!seenPage.has(s.li)) { seenPage.add(s.li); await wait(700); await verify(`${nn(s)} sayfa`); if ([0, 1, 6, 12, 24].includes(s.li)) await shot(`${nn(s)}c-sayfa`); } await tap('turn'); await wait(300); continue; }
+  if (s.view === 'slice' && s.stage === 'work') {
+    if (!seenCut.has(s.li)) { seenCut.add(s.li); await wait(2600); await verify(`${nn(s)} kesme açılış`); await shot(`${nn(s)}a-slice`); }
+    // Her kesme işinde bir kez doğru yazıya da vurulur: leke çıkar, can gitmez.
+    if (!blotted.has(s.li) && !s.guided) {
+      blotted.add(s.li); await slash((x) => !x.bad && s.val[x.slot] === 0); const t = await st();
+      check(t.wrong > 0, `${nn(s)} doğru yazı kesilince leke (${t.fb})`); await shot(`${nn(s)}b-leke`);
+      continue;
+    }
+    if (!(await slash((x) => x.bad && s.val[x.slot] === 0)) && ++missed > 3) throw new Error(`${nn(s)} kesilecek şerit yakalanamadı`);
+    continue;
+  }
   if (s.stage === 'misprint') { await tap('fix'); continue; }
   if (s.stage === 'printed') { await wait(150); await tap('next'); continue; }
   if (!seenLevel.has(s.li)) { seenLevel.add(s.li); await wait(500); await verify(`${nn(s)} ${s.view} açılış`); await shot(`${nn(s)}a-${s.view}`); }
@@ -105,7 +128,7 @@ while (guard++ < 1500) {
       await tap('go'); await wait(1300); s = await st();
       check(s.stage === 'misprint', `${nn(s)} yanlış baskı (${s.fb})`); await verify(`${nn(s)} yanlış`); await shot(`${nn(s)}b-yanlis`);
       seenWrong.add(s.li); await tap('fix');
-      if (!hinted && s.li >= 1) { hinted = true; await tap('hint'); await verify('ipucu 1'); await tap('hint'); check((await st()).fb === 'hint.2', 'ikinci ipucu yanlıştan sonra'); await verify('ipucu 2'); }
+      if (!hinted && s.li >= 2) { hinted = true; await tap('hint'); await verify('ipucu 1'); await tap('hint'); check((await st()).fb === 'hint.2', 'ikinci ipucu yanlıştan sonra'); await verify('ipucu 2'); }
     } else seenWrong.add(s.li);
     continue;
   }
@@ -121,7 +144,7 @@ while (guard++ < 1500) {
   if (s.good === 'go') {
     await tap('go'); await wait(250);
     const t = await st(); if (t.stage === 'misprint') check(false, `${nn(s)} doğru dizgi yanlış sayıldı: ${s.text}`);
-    if (reloads < 2 && (s.li === 6 || s.li === 13) && !s.guided) {
+    if (reloads < 2 && (s.li === 7 || s.li === 16) && !s.guided) {
       reloads++; await wait(700); const before = await st(); await page.reload(); await boot(); const after = await st();
       check(after.li === before.li && after.i === before.i && after.stage === before.stage && after.text === before.text, `yeniden açınca aynı yer (iş ${after.li + 1}, ${after.stage})`);
     }
@@ -131,11 +154,11 @@ while (guard++ < 1500) {
 }
 await wait(900);
 check((await st()).stage === 'done', `gazete bitti (iş ${(await st()).li + 1})`);
-check(seenLevel.size === 20 && seenPage.size === 20, `20 iş açıldı, 20 sayfa basıldı (${seenLevel.size}/${seenPage.size})`);
-check(seenWrong.size === 20, `her işte yanlış baskı denendi (${seenWrong.size})`);
+check(seenLevel.size === 20 && seenCut.size === 5 && seenPage.size === 25, `20 dizgi + 5 kesme işi açıldı, 25 sayfa basıldı (${seenLevel.size}+${seenCut.size}/${seenPage.size})`);
+check(seenWrong.size === 20 && blotted.size === 5, `her işte yanlış baskı denendi (${seenWrong.size})`);
 check((await frame.locator('#endTitle').textContent()).includes('Zeytin'), 'bitişte ad');
 await verify('bitiş'); await shot('90-bitis');
-const openBtn = frame.locator('[data-open="11"]'); const ob = await openBtn.boundingBox(); await page.touchscreen.tap(ob.x + ob.width / 2, ob.y + ob.height / 2); await wait(600); await shot('91-sayfa-ac');
+const openBtn = frame.locator('[data-open="14"]'); const ob = await openBtn.boundingBox(); await page.touchscreen.tap(ob.x + ob.width / 2, ob.y + ob.height / 2); await wait(600); await shot('91-sayfa-ac');
 const cl = await frame.locator('[data-close]').boundingBox(); await page.touchscreen.tap(cl.x + cl.width / 2, cl.y + cl.height / 2); await wait(400);
 check(!(await page.evaluate(() => localStorage.getItem('s') || '')).includes('Zeytin'), 'ad kayda yazılmadı');
 const got = await page.evaluate(() => got.map((m) => m.type));

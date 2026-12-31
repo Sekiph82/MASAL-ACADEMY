@@ -65,3 +65,13 @@ Süre, can, puan yarışı, sohbet, reklam, silah/bomba yok. Takma ad yalnız ek
 
 ## Dış kaynak
 BlockNinja (github.com/ishaanSh06/BlockNinja, commit a3d523bac6f41302a635b2e01f757e73f460fc71, depo lisansı BSD-3-Clause) incelendi. Depo kendini "Fruit Ninja klonu" diye tanıtıyor ve kodda `__menja__` anahtarı var: kod büyük olasılıkla başka bir yazarın "Menja" çalışmasından türemiş, bu yüzden depodaki lisans beyanı kaynağı tek başına kanıtlamıyor. **Kod, görsel ve ses alınmadı**; yalnız "parmakla çekip kesme, iz ve kıvılcım" fikri kullanıldı, kendimiz yazdık (`game/main.js`).
+
+## Kesme işleri (sahip kararı 2026-12-31)
+Beş iş meyve kesme oyunlarının kuralıyla oynanır: cümle şeritleri aşağıdan havaya atılır, tepede kısa süre durur, parmak savrulunca kesildiği yerden ikiye bölünür, mürekkep saçılır. Yalnız kural ve his alındı; kod, görsel, ses, ad yeni yapıldı (BlockNinja kodu kullanılmadı).
+- Kesilmesi gereken: yanlış bitişik yazı. Kesik, doğru yere bir parmak eni (30 birim) yakınsa oraya oturur; değilse şerit bölünür, sonra yeniden gelir.
+- Kesilmemesi gereken: doğru yazı (bombanın yerinde). Kesilirse mürekkep lekesi ve nedeni çıkar; can, süre, puan kaybı yoktur, o dalga temiz sayılmaz.
+- Kaçan şerit yanlış sayılmaz, yeniden havalanır. Süre ve hız ödülü yoktur. “Yavaş akış” düğmesi uçuşu %65 hıza indirir (azaltılmış hareket ayarında açık gelir).
+- İlk dalga rehberli (makas çizgisi ve parmak), sonra iki dalga arka arkaya yardımsız temiz olana dek sürer.
+- Aynı savurmada iki yanlış yazı kesilince “İkisi birden!” çıkar.
+- Sıra: 2, 6, 11, 20 ve 24. işler (da/de, ki, mi, aynı söz, karışık). “Şey” yazımı T.Y.6.18 6. sınıf notundaki kapsamda sayılmadığı için eklenmedi.
+- Uçuş, kesik ve dalga kuralları `game/kesme.js` ile `game/rules.js` içinde belirlenimcidir; görünüm `game/kesme-view.js`.

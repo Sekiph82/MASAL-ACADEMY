@@ -20,6 +20,7 @@
       <p id="order" data-ga-goal></p>
       <ol id="dots" aria-hidden="true"></ol>
       <button type="button" id="hint" class="tool" data-ga-action="hint" data-i18n="ui.hint"></button>
+      <button type="button" id="calm" class="tool" aria-pressed="false" hidden></button>
       <button type="button" id="mute" class="tool" aria-pressed="false"></button>
     </header>
 
@@ -53,6 +54,12 @@
 
     <section id="desk" data-ga-world-surface hidden></section>
 
+    <section id="sky" data-ga-world-surface hidden>
+      <div id="strips"></div>
+      <p id="combo" aria-live="polite"></p>
+      <div id="kescard" hidden><h2 data-i18n="ui.kesDone"></h2><ul></ul></div>
+    </section>
+
     <section id="end" hidden>
       <h2 id="endTitle"></h2>
       <p id="endSum"></p>
@@ -67,6 +74,7 @@
 </main>
 <script src="ga-kernel.js"></script>
 <script src="masal-bridge.js"></script>
+<script src="kesme.js"></script>
 <script src="content.js"></script>
 <script src="rules.js"></script>
 <script src="masal-audio.js"></script>

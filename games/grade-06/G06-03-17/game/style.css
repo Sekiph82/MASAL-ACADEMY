@@ -332,3 +332,33 @@ img.crate { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radiu
 .wrongsign.fall b { display: inline-block; white-space: nowrap; font-weight: inherit; }
 .oops .wrongsign { bottom: 46px; max-width: 84%; }
 .oops .meant { bottom: 160px; }
+
+/* ---- Kesme işleri ---- */
+#sky { position: absolute; top: 100px; left: calc((100% - 1000px) / 2 + 120px); width: 1000px; height: 690px; overflow: visible; touch-action: none; user-select: none; }
+#house[data-layout="slice"] #left { width: 232px !important; left: 8px !important; }
+#house[data-layout="slice"] :is(#press-img) { display: none; }
+#house[data-layout="slice"] #right { display: none; }
+#strips { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.strip { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; font-size: 43px; white-space: nowrap; font-kerning: none; color: #24140a; border-radius: 10px; background: url(assets/k-slip.webp) center / 100% 100%; filter: drop-shadow(0 10px 8px #0009); will-change: transform; }
+.strip i { font-style: normal; text-align: center; line-height: 1; flex: none; }
+.strip.half.good { filter: drop-shadow(0 0 12px #ffd23c); }
+.strip.half.bad { filter: drop-shadow(0 8px 8px #0009) sepia(.8) hue-rotate(-30deg) saturate(2); }
+.cutmark { position: absolute; top: -18px; bottom: -18px; border-left: 4px dashed #c2341c; margin-left: -2px; }
+.cutmark .finger { position: absolute; left: -22px; top: -30px; animation: slash 1.2s ease-in-out infinite; }
+@keyframes slash { from { translate: 0 -6px; } 70%, to { translate: 0 90px; } }
+.splash { position: absolute; width: 240px; height: 240px; margin: -120px 0 0 -120px; object-fit: contain; pointer-events: none; animation: splash .75s ease-out forwards; }
+.splash.bad { width: 180px; height: 180px; margin: -90px 0 0 -90px; }
+@keyframes splash { from { scale: .3; opacity: 1; } 35% { scale: 1.05; opacity: .95; } to { scale: 1.2; opacity: 0; } }
+#combo { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 58px; color: #ffe27a; text-shadow: 0 4px 0 #6b3b00, 0 0 24px #ffb000; opacity: 0; pointer-events: none; margin: 0; }
+#combo.pop { animation: combo 1.4s ease-out; }
+@keyframes combo { from { scale: .4; opacity: 0; } 20% { scale: 1.15; opacity: 1; } 75% { scale: 1; opacity: 1; } to { opacity: 0; translate: 0 -30px; } }
+#kescard { position: absolute; left: 50%; top: 56px; translate: -50%; width: 580px; padding: 18px 26px 22px; background: var(--paper); border: 4px solid #7a5327; border-radius: 20px; box-shadow: 0 18px 40px #000c; text-align: center; animation: cardin .4s ease-out .5s backwards; }
+@keyframes cardin { from { opacity: 0; scale: .8; } }
+#kescard h2 { margin: 0 0 8px; font-size: 30px; }
+#kescard ul { list-style: none; margin: 0 0 14px; padding: 0; }
+#kescard li { font-size: 30px; padding: 5px 0; border-bottom: 2px dashed #7a532755; }
+#kescard li.was-cut::before { content: '✂ '; color: #c2341c; }
+#kescard li.kept::before { content: '✓ '; color: #1c7a4a; }
+#kescard #go { width: 100%; }
+[hidden]#kescard, #sky[hidden] { display: none; }
+#house[data-layout="slice"] { touch-action: none; user-select: none; }

@@ -25,3 +25,100 @@ Yapılan: **20 / 20** oynanabilir. Kural: T.Y.6.18; kaynak sayfaları KAYNAK.md.
 | L20 Son okuma | Yanlış satır varsa dokun, düzelt; sonra bas. | ilk sayfa son okuması | Okulda da şenlik var. ⏎ Gösteri bahçede. ⏎ Gelecek misin? ⏎ Van Gölü gezisi planlandı. ⏎ TDK’den sözlük geldi. | E_SON | 4 | hepsi; T.Y.6.15 destek |
 
 Sayılar: 20 farklı iş; 106 madde (cümle/sahne) havuzu. Bir baştan sona oyunda en az 61 baskı: 20 rehberli + 41 planlı tekrar, hata olursa fazlası.
+
+# Kesme işleri
+
+## Sıra 2 (L21): Uçan kâğıtlar: da, de
+Soru: “da/de” bir yer mi söylüyor, yoksa “o da” mı diyor?
+
+| Uçan yazı | Doğrusu | Kesilirse ya da yeri tutmazsa | Açıklama |
+|---|---|---|---|
+| Sende gel. | Sen de gel. | E_SINIR (yanlış yer) | Sen de: “sen dahi” demek. Bağlaç ayrı. |
+| Hemde güldü. | Hem de güldü. | E_SINIR (yanlış yer) | “Hem de” her zaman ayrı yazılır. |
+| Çay yada süt iç. | Çay ya da süt iç. | E_SINIR (yanlış yer) | “Ya da” her zaman ayrı yazılır. |
+| Bendede kalem var. | Bende de kalem var. | E_SINIR (yanlış yer) | İlk “de” ek, ikinci “de” bağlaç: Bende de. |
+| Evdede kedi var. | Evde de kedi var. | E_SINIR (yanlış yer) | Evde: yer eki. Sonraki “de”: bağlaç. |
+| Kitapda aldım. | Kitap da aldım. | E_SINIR (yanlış yer) | Kitap da: “kitap dahi”. Bağlaç ayrı. |
+| Simitde aldık. | Simit de aldık. | E_SINIR (yanlış yer) | Simit de: “simit dahi”. Bağlaç ayrı. |
+| Okuldada oynadık. | Okulda da oynadık. | E_SINIR (yanlış yer) | Okulda: yer. Sonraki “da”: bağlaç. |
+| Evde kaldım. | kesilmez | E_DA_AYRI | Kesme! “Evde” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Okulda buluştuk. | kesilmez | E_DA_AYRI | Kesme! “Okulda” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Ağaçta kuş var. | kesilmez | E_DA_AYRI | Kesme! “Ağaçta” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Çantamda silgi var. | kesilmez | E_DA_AYRI | Kesme! “Çantamda” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Sınıfta ders var. | kesilmez | E_DA_AYRI | Kesme! “Sınıfta” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Parkta koştuk. | kesilmez | E_DA_AYRI | Kesme! “Parkta” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Masada defter var. | kesilmez | E_DA_AYRI | Kesme! “Masada” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Bahçede çiçek açtı. | kesilmez | E_DA_AYRI | Kesme! “Bahçede” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+
+## Sıra 6 (L22): Uçan kâğıtlar: ki
+Soru: Bu “ki” bir ek mi, iki sözü bağlayan ayrı bir söz mü?
+
+| Uçan yazı | Doğrusu | Kesilirse ya da yeri tutmazsa | Açıklama |
+|---|---|---|---|
+| Duydumki gelmişsin. | Duydum ki gelmişsin. | E_SINIR (yanlış yer) | “Duydum ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Bilmemki ne yapsam? | Bilmem ki ne yapsam? | E_SINIR (yanlış yer) | “Bilmem ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Gördümki hava açmış. | Gördüm ki hava açmış. | E_SINIR (yanlış yer) | “Gördüm ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Demekki haber doğru. | Demek ki haber doğru. | E_SINIR (yanlış yer) | “Demek ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Baktımki kapı açık. | Baktım ki kapı açık. | E_SINIR (yanlış yer) | “Baktım ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Öyleki herkes güldü. | Öyle ki herkes güldü. | E_SINIR (yanlış yer) | “Öyle ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Evdeki kedi uyudu. | kesilmez | E_KI_EK | Kesme! “Evdeki” içindeki “-ki” ektir: bitişik kalır. |
+| Akşamki maç güzeldi. | kesilmez | E_KI_EK | Kesme! “Akşamki” içindeki “-ki” ektir: bitişik kalır. |
+| Benimki mavi renkli. | kesilmez | E_KI_EK | Kesme! “Benimki” içindeki “-ki” ektir: bitişik kalır. |
+| Yarınki tören erken. | kesilmez | E_KI_EK | Kesme! “Yarınki” içindeki “-ki” ektir: bitişik kalır. |
+| Sanki kış geldi. | kesilmez | E_KI_KALIP | Kesme! “Sanki” kalıplaşmış tek kelimedir. |
+| Belki yarın gelir. | kesilmez | E_KI_KALIP | Kesme! “Belki” kalıplaşmış tek kelimedir. |
+| Oysaki hava güzeldi. | kesilmez | E_KI_KALIP | Kesme! “Oysaki” kalıplaşmış tek kelimedir. |
+
+## Sıra 11 (L23): Uçan kâğıtlar: mi
+Soru: “mi” soru eki mi, yoksa kelimenin kendi parçası mı?
+
+| Uçan yazı | Doğrusu | Kesilirse ya da yeri tutmazsa | Açıklama |
+|---|---|---|---|
+| Eve geldinmi? | Eve geldin mi? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Bunu okudunmu? | Bunu okudun mu? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Hazırmısınız? | Hazır mısınız? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Gelecekmisin? | Gelecek misin? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Senmi aradın? | Sen mi aradın? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Ödevin bittimi? | Ödevin bitti mi? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Güzelmi güzel bir gün. | Güzel mi güzel bir gün. | E_SINIR (yanlış yer) | Pekiştirirken de “mi” ayrı yazılır: güzel mi güzel. |
+| Gemi limana geldi. | kesilmez | E_MI_KELIME | Kesme! “Gemi” kelimesinin sonu soru eki değil. |
+| Cami çok kalabalık. | kesilmez | E_MI_KELIME | Kesme! “Cami” kelimesinin sonu soru eki değil. |
+| Kalemi masaya koy. | kesilmez | E_MI_KELIME | Kesme! “Kalemi” kelimesinin sonu soru eki değil. |
+| Elimi yıkadım. | kesilmez | E_MI_KELIME | Kesme! “Elimi” kelimesinin sonu soru eki değil. |
+| Komşumu gördüm. | kesilmez | E_MI_KELIME | Kesme! “Komşumu” kelimesinin sonu soru eki değil. |
+| Mumu dikkatle yaktık. | kesilmez | E_MI_KELIME | Kesme! “Mumu” kelimesinin sonu soru eki değil. |
+| Resmi duvara astık. | kesilmez | E_MI_KELIME | Kesme! “Resmi” kelimesinin sonu soru eki değil. |
+
+## Sıra 20 (L24): Uçan kâğıtlar: aynı söz
+Soru: Cümleyi sonuna kadar oku: “nerede, kimde?” mi, “o da” mı?
+
+| Uçan yazı | Doğrusu | Kesilirse ya da yeri tutmazsa | Açıklama |
+|---|---|---|---|
+| Oyunda bende varım. | Oyunda ben de varım. | E_SINIR (yanlış yer) | Ben de: “ben dahi”. Bağlaç ayrı. |
+| Yarın sende gel. | Yarın sen de gel. | E_SINIR (yanlış yer) | Sen de: “sen dahi”. Bağlaç ayrı. |
+| Dün bizde yorulduk. | Dün biz de yorulduk. | E_SINIR (yanlış yer) | Biz de: “biz dahi”. Bağlaç ayrı. |
+| Bize kardeşimde geldi. | Bize kardeşim de geldi. | E_SINIR (yanlış yer) | Kardeşim de: “o da geldi”. Ayrı yazılır. |
+| Soruyu oda bildi. | Soruyu o da bildi. | E_SINIR (yanlış yer) | O da: bağlaç. “Oda” ise içinde oturulan yerdir. |
+| Anahtar bende kaldı. | kesilmez | E_DA_AYRI | Kesme! Anahtar kimde? Bende: ek bitişik. |
+| Kitabın sende kalsın. | kesilmez | E_DA_AYRI | Kesme! Kitap kimde kalsın? Sende: ek bitişik. |
+| Akşam yemeği bizde. | kesilmez | E_DA_AYRI | Kesme! Yemek kimde? Bizde: ek bitişik. |
+| Top kardeşimde kaldı. | kesilmez | E_DA_AYRI | Kesme! Top kimde? Kardeşimde: ek bitişik. |
+| Oda çok sıcak. | kesilmez | E_SINIR | Kesme! Burada “oda” tek bir kelimedir. |
+
+## Sıra 24 (L25): Uçan kâğıtlar: karışık
+Soru: Önce ne olduğuna karar ver: da/de, ki, mi; yoksa kelimenin parçası mı?
+
+| Uçan yazı | Doğrusu | Kesilirse ya da yeri tutmazsa | Açıklama |
+|---|---|---|---|
+| Anladımki sorun yok. | Anladım ki sorun yok. | E_SINIR (yanlış yer) | “Anladım ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Kapı açıkmı? | Kapı açık mı? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Elma yada armut al. | Elma ya da armut al. | E_SINIR (yanlış yer) | “Ya da” her zaman ayrı yazılır. |
+| Erken uyudunmu? | Erken uyudun mu? | E_SINIR (yanlış yer) | Soru eki “mı/mi” ayrı yazılır; sonraki ekler ona bitişir. |
+| Atda bizimle koştu. | At da bizimle koştu. | E_SINIR (yanlış yer) | At da: “at dahi”. Bağlaç ayrı. |
+| Sezdimki yaz gelmiş. | Sezdim ki yaz gelmiş. | E_SINIR (yanlış yer) | “Sezdim ki”: bu “ki” iki sözü bağlıyor, ayrı yazılır. |
+| Sinemada film var. | kesilmez | E_DA_AYRI | Kesme! “Sinemada” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Dolapta süt kaldı. | kesilmez | E_DA_AYRI | Kesme! “Dolapta” bir yer bildiriyor: ek kelimeye bitişik kalır. |
+| Yarınki sınav kolay. | kesilmez | E_KI_EK | Kesme! “Yarınki” içindeki “-ki” ektir: bitişik kalır. |
+| Belki biraz uyur. | kesilmez | E_KI_KALIP | Kesme! “Belki” kalıplaşmış tek kelimedir. |
+| Kedimi çok severim. | kesilmez | E_MI_KELIME | Kesme! “Kedimi” kelimesinin sonu soru eki değil. |
+| Gemi yavaşça yanaştı. | kesilmez | E_MI_KELIME | Kesme! “Gemi” kelimesinin sonu soru eki değil. |

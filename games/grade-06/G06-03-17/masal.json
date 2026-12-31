@@ -6,12 +6,13 @@
   "entry": "games/G06-03-17/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "2026-2027 Türkçe programı T.Y.6.18 (yazım bölümü: büyük harf Ek 4 C.13-18, C.20-26; dA/-DA; ki/-ki; mI; kısaltmalar ve ekleri), destek T.Y.6.15. Kurallar TDK Yazım Kılavuzu (design/KAYNAK.md). 20 iş yapıldı; öğretmen incelemesi ve MEB sorusu yok.",
+  "curriculumNote": "2026-2027 Türkçe programı T.Y.6.18 (yazım bölümü: büyük harf Ek 4 C.13-18, C.20-26; dA/-DA; ki/-ki; mI; kısaltmalar ve ekleri), destek T.Y.6.15. Kurallar TDK Yazım Kılavuzu (design/KAYNAK.md). 25 iş yapıldı (20 dizgi, 5 kesme); öğretmen incelemesi ve MEB sorusu yok.",
   "outcomeIds": [
     "G6-TR-90",
     "G6-TR-87"
   ],
   "rulesDeps": [
+    "kesme.js",
     "content.js"
   ],
   "levels": [
@@ -26,6 +27,19 @@
         "E_SINIR",
         "E_DA_AYRI",
         "E_DA_BITISIK"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L21",
+      "title": "Uçan kâğıtlar: da, de",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_DA_BITISIK",
+        "E_DA_AYRI",
+        "E_SINIR"
       ]
     },
     {
@@ -62,6 +76,20 @@
       "errorCodes": [
         "E_KI_BAGLAC",
         "E_KI_KALIP"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L22",
+      "title": "Uçan kâğıtlar: ki",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KI_BAGLAC",
+        "E_KI_EK",
+        "E_KI_KALIP",
+        "E_SINIR"
       ]
     },
     {
@@ -109,6 +137,19 @@
       "errorCodes": [
         "E_MI_ANLAM",
         "E_MI_KELIME"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L23",
+      "title": "Uçan kâğıtlar: mi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_MI_BITISIK",
+        "E_MI_KELIME",
+        "E_SINIR"
       ]
     },
     {
@@ -203,6 +244,19 @@
       ]
     },
     {
+      "levelId": "G06-03-17-L24",
+      "title": "Uçan kâğıtlar: aynı söz",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_DA_BITISIK",
+        "E_DA_AYRI",
+        "E_SINIR"
+      ]
+    },
+    {
       "levelId": "G06-03-17-L17",
       "title": "Kısaltma zımbası",
       "phase": "independent",
@@ -235,6 +289,24 @@
       "errorCodes": [
         "E_KISA_NOKTA",
         "E_KISA_GEREKCE"
+      ]
+    },
+    {
+      "levelId": "G06-03-17-L25",
+      "title": "Uçan kâğıtlar: karışık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-90"
+      ],
+      "errorCodes": [
+        "E_KI_BAGLAC",
+        "E_MI_BITISIK",
+        "E_DA_BITISIK",
+        "E_DA_AYRI",
+        "E_KI_EK",
+        "E_KI_KALIP",
+        "E_MI_KELIME",
+        "E_SINIR"
       ]
     },
     {
@@ -288,7 +360,7 @@
       "engine/plain: game/ga-kernel.js",
       "MASAL bridge"
     ],
-    "customCodeRationale": "Yirmi ayrı dizgi eylemi (kalıp kesme, harf çarkı, prova işareti, kaynak rayı, kadranlı telefon, daktilo, kasaba haritası vb.) upstream şablonlarında yok. BlockNinja'dan yalnız parmakla kesme fikri alındı; kod alınmadı."
+    "customCodeRationale": "Yirmi ayrı dizgi eylemi (kalıp kesme, harf çarkı, prova işareti, kaynak rayı, kadranlı telefon, daktilo, kasaba haritası vb.) upstream şablonlarında yok. Kesme işlerinde yalnız meyve kesme oyunlarının kuralı ve hissi alındı; BlockNinja dahil hiçbir kod, görsel ya da ses alınmadı."
   },
   "assetLicenses": [
     "OFL-1.1",

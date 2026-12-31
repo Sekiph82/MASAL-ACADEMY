@@ -2,6 +2,16 @@
 Sahip kuralı: her oyunda önce 20 iş; kalanlar bütün oyunlardan sonra. Kural kaynağı KAYNAK.md’deki TDK sayfaları; her örnek yapılmadan önce o sayfadan yeniden doğrulanır, TDK’de açık olmayan örnek elenir.
 Hepsinde ortak: rehberli örnek → yardımsız tekrarlar arka arkaya → yardımsız doğru olmadan geçilmez; ipucu 1 soru, ipucu 2 yanlıştan sonra cevap. MEB yeri: her 10 işte bir “Bakanlık sınavından” sütunu (yalnız izinli, kaynağı doğrulanmış sorular; kaynak/hak yoksa BLOCKED, özgün soru MEB diye etiketlenmez). Ölçme payı: T.Y.6.18; son sayfa işlerinde destek T.Y.6.15.
 
+## Kesme işleri düzenli döner
+Kalan her on işlik bölümün ortasında bir kesme işi vardır (şeritler havalanır, parmak keser); konusu o bölümün kuralıdır ve önceki bölümlerden üçte bir karışır. Ölçüt aynıdır: yanlış bitişik yazı kesilir, doğru yazı kesilmez, iki temiz dalga olmadan geçilmez. Kesmeyle gösterilemeyen kurallarda (büyük harf, kısaltma) kesme işi en son işlenen da/de, ki, mi cümlelerini yineler. Aşağıdaki numaralar dizgi işlerinin eski numaralarıdır; oyundaki sıra kesme işleriyle birlikte sayılır.
+
+| Bölüm | Kesme işinin konusu | Yeni öge |
+|---|---|---|
+| 21-40 | da/de, ta/te ile karışmadan | rüzgârda savrulan şerit |
+| 41-60 | ki: ek, bağlaç, kalıplaşmış | iki şerit birbirine dolanır |
+| 61-80 | mi: soru, pekiştirme, kelime sonu | şerit dönerken okunur |
+| 81-180 | üç kural karışık | gazetenin sayfa sayfa toplandığı uzun dalga |
+
 ## İş 21-30: Bağlaç da/de: konuşma ve duyuru
 MEB sütunu: İş 30 sonrasında (bu konunun eksik koduna göre soru).
 

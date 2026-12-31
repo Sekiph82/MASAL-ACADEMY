@@ -1,10 +1,10 @@
 {
   "id": "g06-03-17",
   "title": "Baş Editör",
-  "tagline": "Yirmi iş, bir okul gazetesi",
+  "tagline": "Yirmi beş iş, bir okul gazetesi",
   "knowledgeGoal": "Büyük harf, da/de, ki, soru eki ve kısaltmaların yazımını bağlama bakarak doğru yapar.",
   "genre": "bulmaca",
-  "minutes": 25,
+  "minutes": 30,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,

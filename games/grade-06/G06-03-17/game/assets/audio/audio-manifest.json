@@ -225,6 +225,138 @@
     "license": "MASAL-original (procedural, no third-party audio)",
     "samples": []
    }
+  },
+  "swish": {
+   "category": "world",
+   "caption": "Parmak savruldu",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.17,
+     "peak_dbfs": -14,
+     "rms_dbfs": -28.3,
+     "ogg": {
+      "path": "swish_v1.ogg",
+      "sha256": "ffd222c8b9af052519eeb14a4bdcf2893d0fa8c70b9f48df311749216b3e1c3d",
+      "bytes": 1813
+     }
+    },
+    {
+     "dur_s": 0.17,
+     "peak_dbfs": -14,
+     "rms_dbfs": -27.9,
+     "ogg": {
+      "path": "swish_v2.ogg",
+      "sha256": "0a36877036a35513190d000e6c6eca8a8ae67309fd29805e3c89cf198c06e970",
+      "bytes": 1803
+     }
+    },
+    {
+     "dur_s": 0.17,
+     "peak_dbfs": -14,
+     "rms_dbfs": -29.4,
+     "ogg": {
+      "path": "swish_v3.ogg",
+      "sha256": "73f59e333cc6f25ce5d298f4b49705c1cc0d78897fcd7186988273a3d2e80b7c",
+      "bytes": 1782
+     }
+    }
+   ],
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "seed": 7,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "slice": {
+   "category": "world",
+   "caption": "Kâğıt kesildi",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.18,
+     "peak_dbfs": -8,
+     "rms_dbfs": -28.7,
+     "ogg": {
+      "path": "slice_v1.ogg",
+      "sha256": "c46cc9060a73c60ee9d61d1f58492f59b729fb0b54b72019e40264c7e80a0a9b",
+      "bytes": 1758
+     }
+    },
+    {
+     "dur_s": 0.18,
+     "peak_dbfs": -8,
+     "rms_dbfs": -25.8,
+     "ogg": {
+      "path": "slice_v2.ogg",
+      "sha256": "4e0c7944371f4cbabe453288dc15441abaf5299ff269bf6bc7fe74bf7bee2432",
+      "bytes": 1786
+     }
+    },
+    {
+     "dur_s": 0.18,
+     "peak_dbfs": -8,
+     "rms_dbfs": -26.4,
+     "ogg": {
+      "path": "slice_v3.ogg",
+      "sha256": "582d87becea8f296e37d48407a0efcdd298a2b2d499861b9b996f6597abe6548",
+      "bytes": 1800
+     }
+    }
+   ],
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "seed": 7,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
+  },
+  "blot": {
+   "category": "world",
+   "caption": "Mürekkep lekesi",
+   "loop": false,
+   "variants": [
+    {
+     "dur_s": 0.26,
+     "peak_dbfs": -9,
+     "rms_dbfs": -19.5,
+     "ogg": {
+      "path": "blot_v1.ogg",
+      "sha256": "80a42280ac1d6c698f32552a78932b44d88b6f1fb44fe9d737bad7cc16c2c099",
+      "bytes": 2344
+     }
+    },
+    {
+     "dur_s": 0.26,
+     "peak_dbfs": -9,
+     "rms_dbfs": -19.3,
+     "ogg": {
+      "path": "blot_v2.ogg",
+      "sha256": "4a28f077440d87ff62d83be98838ff3fd3a3e01c5d4f0b9d5c9e246eb1f3e9b2",
+      "bytes": 2357
+     }
+    },
+    {
+     "dur_s": 0.26,
+     "peak_dbfs": -9,
+     "rms_dbfs": -18.8,
+     "ogg": {
+      "path": "blot_v3.ogg",
+      "sha256": "5ea7584a20af35035698f876fa298e0c25b8ac5c307371e1018effc4306623be",
+      "bytes": 2372
+     }
+    }
+   ],
+   "source": {
+    "kind": "generated",
+    "tool": "audio/kesme-ses.py",
+    "seed": 7,
+    "license": "MASAL-original (procedural, no third-party audio)",
+    "samples": []
+   }
   }
  }
 }

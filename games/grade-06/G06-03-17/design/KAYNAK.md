@@ -132,3 +132,6 @@ Sayfalar 31.12.2026'da doğrudan okundu (dizin: https://yazim.tdk.gov.tr/index.h
 | 20 | f2 | Baskıdan önce son okuma. Yanlış sayısı belli değil, hiç olmayabilir. | Akşamki maç ertelendi. ⏎ Duydum ki sergi açılmış. ⏎ Konya ili gezildi. ⏎ Sen de gel. ⏎ Kitapta harita var. |
 | 20 | f3 | Baskıdan önce son okuma. Yanlış sayısı belli değil, hiç olmayabilir. | Güzel mi güzel bir gün. ⏎ Antep fıstığı aldık. ⏎ Gül Sokağı kapalı. ⏎ Yarınki tören bahçede. ⏎ Sanki bahar geldi. |
 | 20 | f4 | Baskıdan önce son okuma. Yanlış sayısı belli değil, hiç olmayabilir. | Türk Dil Kurumundan yanıt geldi. ⏎ Simit de aldık. ⏎ Anneler Günü kutlandı. ⏎ Hazır mısınız? ⏎ Ağaç da çiçek açtı. |
+
+## Kesme işlerinin cümleleri
+Cümleler özgündür (LEVEL_PLAN.md “Kesme işleri”). Kurallar yukarıdaki TDK sayfalarındandır: bağlaç “da/de” ayrı, “ya da” ve “hem de” ayrı; bulunma durumu eki bitişik; bağlaç “ki” ayrı; sanki, belki, oysaki kalıplaşmış bitişik; sıfat ve zamir yapan “-ki” bitişik; soru eki “mı/mi/mu/mü” ayrı, sonraki ekler ona bitişik; pekiştirmede “güzel mi güzel” ayrı. Öğretmen incelemesi yapılmadı.

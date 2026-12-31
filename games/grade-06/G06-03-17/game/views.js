@@ -215,15 +215,16 @@ const ART = [null, 'p-kedi-bag', 'p-vapur-ek', 'x-city', 'p-balon-bag', 'p3-kiz-
 /** Haber resmi olan işlerde sayfaya son basılan haberin resmi girer. */
 const NEWS = new Set([2, 3, 4, 6, 7, 14, 15, 16, 17, 18, 19]);
 export function pageArt(C, R, page, li) {
-  const k = page.rows[page.rows.length - 1].k, first = k.split('+')[0], n = li + 1;
-  if (li === 0) return R.byKey(0, k).photo;
+  const k = page.rows[page.rows.length - 1].k, first = k.split('+')[0], n = C.LEVELS[li].n;
+  if (C.LEVELS[li].art) return C.LEVELS[li].art;
+  if (n === 1) return R.byKey(0, k).photo;
   if (n === 5) return DUEL[first];
-  return NEWS.has(n) ? `n-${n}-${first}` : ART[li];
+  return NEWS.has(n) ? `n-${n}-${first}` : ART[n - 1];
 }
 
 /** Basılan sayfa: o işte dizilen her satır gazetede okunur. */
 export function drawPage(desk, S, li, { C, R, t }) {
-  const level = C.LEVELS[li], page = S.pages[li];
+  const level = C.LEVELS[li], page = S.pages.find((p) => p.li === li);
   // Çok satırlı işlerde (harita, kart, son okuma) son iki baskı yeter; sığsın.
   const long = ['map', 'cork', 'front', 'wheel', 'proof', 'weld', 'duel', 'string', 'hole', 'sign', 'chute'].includes(level.view);
   const rows = page.rows.slice(long ? -2 : -5).map((r) => {

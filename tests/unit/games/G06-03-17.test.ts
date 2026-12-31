@@ -7,7 +7,12 @@ import { gamesDir, loadRules, tools } from '../helpers/game-rules';
 const ID = 'G06-03-17', dir = join(gamesDir, ID), R = loadRules(ID);
 const w: any = {};
 new Function('window', readFileSync(join(dir, 'game', 'content.js'), 'utf8'))(w);
-const levels = w.BE_CONTENT.LEVELS as any[];
+const all = w.BE_CONTENT.LEVELS as any[];
+/** Dizgi işleri (20) ve kesme işleri ayrı sınanır; sıra numarası içerik numarasıdır. */
+const levels = all.filter((l) => l.view !== 'slice').sort((a, b) => a.n - b.n);
+const cuts = all.filter((l) => l.view === 'slice');
+new Function('window', readFileSync(join(dir, 'game', 'kesme.js'), 'utf8'))(w);
+const K = w.KESME;
 const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
 const fresh = (seed = 1): any => R.init(seed, tools(seed));
 const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
@@ -15,7 +20,7 @@ const act = (S: any, id: string) => { expect(ids(S), `${S.li}/${S.queue[S.i].k}:
 const good = (S: any, sink: any[] = []) => { sink.push(...act(S, [...R.goodActions(S)][0] as string)); };
 const finish = (S: any, sink: any[] = []) => { let n = 0; while (S.stage !== 'done' && n++ < 3000) good(S, sink); return S; };
 /** İlgili işin ilk (rehberli) maddesine kadar doğru oynar. */
-const atLevel = (n: number, seed = 1) => { const S = fresh(seed); let k = 0; while (S.li < n - 1 && k++ < 2000) good(S); return S; };
+const atLevel = (n: number, seed = 1) => { const S = fresh(seed); let k = 0; while (R.level(S).n !== n && k++ < 3000) good(S); return S; };
 const toWork = (S: any) => { let k = 0; while (S.queue[S.i].guided && k++ < 60) good(S); return S; };
 
 describe('içerik', () => {
@@ -23,7 +28,7 @@ describe('içerik', () => {
     expect(levels).toHaveLength(20);
     expect(new Set(levels.map((l) => l.view)).size).toBe(20);
     expect(new Set(levels.map((l) => l.order)).size).toBe(20);
-    expect(R.LEVELS.map((l: any) => l.id)).toEqual(levels.map((l) => l.id));
+    expect(R.LEVELS.map((l: any) => l.id)).toEqual(all.map((l) => l.id));
   });
   it('her maddenin tek doğrusu, hata kodu, hata mesajı ve açıklaması var', () => {
     for (const l of levels) {
@@ -59,10 +64,10 @@ describe('akış', { timeout: 60_000 }, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const events: any[] = []; const S = finish(fresh(seed), events);
       expect(S.stage).toBe('done');
-      expect(S.pages).toHaveLength(20);
-      for (const [li, p] of S.pages.entries()) expect(p.rows.length, levels[li].id).toBeGreaterThanOrEqual(levels[li].need + 1);
+      expect(S.pages).toHaveLength(all.length);
+      for (const p of S.pages) if (all[p.li].view !== 'slice') expect(p.rows.length, all[p.li].id).toBeGreaterThanOrEqual(all[p.li].need + 1);
       const done = events.filter((e) => e.type === 'level_completed').map((e) => e.payload);
-      expect(done.map((d) => d.levelId)).toEqual(levels.map((l) => l.id));
+      expect(done.map((d) => d.levelId)).toEqual(all.map((l) => l.id));
       for (const d of done) expect(d.tasksIndependentCorrect).toBeGreaterThanOrEqual(2);
     }
   });
@@ -127,6 +132,7 @@ describe('akış', { timeout: 60_000 }, () => {
   it('yanlış olan yer hangi işteyse o işin koduyla bildirilir', () => {
     for (const l of levels) {
       const S = atLevel(l.n), it = R.item(S);
+      expect(R.level(S).id).toBe(l.id);
       if (it.seq) { act(S, ids(S).find((a) => a.startsWith('add-'))!); if (R.text(S) !== R.answer(it)) expect(act(S, 'go')[0].payload.errorCode).toBe(l.code); continue; }
       it.slots.forEach((s: any, i: number) => { const want = i === 0 ? (s.a + 1) % s.o.length : s.a; if (S.val[i] !== want) act(S, `s-${i}-${want}`); });
       const code = act(S, 'go')[0].payload.errorCode;
@@ -136,7 +142,91 @@ describe('akış', { timeout: 60_000 }, () => {
   });
 });
 
+describe('kesme işleri', { timeout: 60_000 }, () => {
+  const toCut = (n: number, seed = 1) => toWork(atLevel(n, seed));
+  const slot = (S: any, bad: boolean) => S.queue[S.i].words.findIndex((k: string, i: number) => !!R.byKey(S.li, k).a === bad && S.val[i] === 0);
+  const cutAt = (S: any, i: number) => { const it = R.byKey(S.li, S.queue[S.i].words[i]); return it.a ? R.cutOf(it) : K.gaps(it.t)[0]; };
+  it('ilk kesme işi ikinci sıradadır ve her maddenin tek bir kesik yeri vardır', () => {
+    expect(all[1].view).toBe('slice');
+    for (const l of cuts) for (const it of l.items) {
+      expect(tr[`fb.${it.c}`], it.k).toBeTruthy(); expect(it.why.split(/\s+/).length, it.why).toBeLessThanOrEqual(20);
+      expect(K.width(it.t), it.t).toBeLessThanOrEqual(540);
+      if (!it.a) continue;
+      const k = R.cutOf(it), c = Array.from(it.t);
+      expect(`${c.slice(0, k).join('')} ${c.slice(k).join('')}`, it.k).toBe(it.a);
+      expect(K.gaps(it.t)).toContain(k);
+    }
+  });
+  it('uçuş belirlenimcidir, tepede durur ve ekranda kalır', () => {
+    for (const count of [2, 5]) for (let s = 0; s < count; s++) {
+      let seen = 0;
+      for (let t = 0; t < 30; t += 0.05) {
+        const a = K.pose(s, count, t, 'Bendede kalem var.');
+        expect(K.pose(s, count, t, 'Bendede kalem var.')).toEqual(a);
+        if (!a.live) continue;
+        seen++; expect(a.x).toBeGreaterThan(0); expect(a.x).toBeLessThan(K.W); expect(Math.abs(a.angle)).toBeLessThan(0.14);
+      }
+      expect(seen).toBeGreaterThan(100);
+    }
+  });
+  it('tepede duran iki şerit, en uzun yazıyla bile üst üste binmez', () => {
+    const text = cuts.flatMap((l) => l.items.map((i: any) => i.t)).sort((a: string, b: string) => K.width(b) - K.width(a))[0];
+    for (const count of [2, 5]) for (let t = 0; t < 40; t += 0.05) {
+      const up = Array.from({ length: count }, (_, s) => K.pose(s, count, t, text)).filter((p: any) => p.live && p.y < 345);
+      for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
+        expect(Math.abs(up[i].x - up[j].x) < K.width(text) * 0.6 && Math.abs(up[i].y - up[j].y) < 40, `${count} ${t.toFixed(2)}`).toBe(false);
+      }
+    }
+  });
+  it('kesik yeri bir parmak eninde doğru yere oturur; uzağa vurulursa oturmaz', () => {
+    const t = 'Kitapda aldım.';
+    expect(K.snap(t, K.gapX(t, 5) + 28, 5)).toBe(5);
+    expect(K.snap(t, K.gapX(t, 2), 5)).toBe(2);
+    const p = { x: 400, y: 300, angle: 0.1 };
+    expect(K.crossing(p, t, { x: 400, y: 200 }, { x: 400, y: 400 })).not.toBeNull();
+    expect(K.crossing(p, t, { x: 100, y: 200 }, { x: 100, y: 400 })).toBeNull();
+    expect(K.crossing({ ...p, angle: 0 }, t, { x: 300, y: 290 }, { x: 500, y: 291 })).toBeNull();
+  });
+  it('yanlış bitişikler kesilince iş biter; doğru yazı kesilirse dalga temiz sayılmaz', () => {
+    for (const l of cuts) {
+      const S = toCut(l.n), i = slot(S, false);
+      const ev = act(S, `cut-${i}-${cutAt(S, i)}`);
+      expect(ev[0].payload.correct).toBe(false);
+      expect(ev[0].payload.errorCode).toBe(R.byKey(S.li, S.queue[S.i].words[i]).c);
+      expect(S.val[i]).toBe(-1); expect(S.wrong).toBe(1); expect(S.stage).toBe('work');
+      for (let n = 0; n < 9 && S.stage === 'work'; n++) good(S);
+      expect(S.stage).toBe('printed'); expect(S.streak).toBe(0);
+    }
+  });
+  it('rastgele savurmak kesme işini geçirmez', () => {
+    let passed = 0;
+    for (const l of cuts) for (let seed = 1; seed <= 60; seed++) {
+      const S = toCut(l.n, seed), li = S.li, rnd = tools(seed + 99);
+      let clock = 0;
+      for (let n = 0; n < 1500 && S.li === li && S.stage !== 'page'; n++) {
+        if (S.stage === 'printed') { act(S, 'next'); continue; }
+        clock += 0.2;
+        const a = { x: rnd.rand() * K.W, y: rnd.rand() * K.H }, b = { x: a.x + rnd.rand() * 300 - 150, y: a.y + rnd.rand() * 500 - 250 };
+        S.queue[S.i].words.forEach((k: string, i: number) => {
+          if (S.stage !== 'work' || S.val[i] !== 0) return;
+          const it = R.byKey(li, k), p = K.pose(i, S.queue[S.i].words.length, clock, it.t), x = p.live ? K.crossing(p, it.t, a, b) : null;
+          if (x !== null) act(S, `cut-${i}-${K.snap(it.t, x, it.a ? R.cutOf(it) : 0)}`);
+        });
+      }
+      if (S.li !== li || S.stage === 'page') passed++;
+    }
+    expect(passed).toBe(0);
+  });
+});
+
 describe('kayıt', () => {
+  it('kesme işleri yokken alınmış (sürüm 3) kayıt aynı işten sürer', () => {
+    const S = atLevel(6); for (let n = 0; n < 2; n++) good(S);
+    const old = { ...JSON.parse(JSON.stringify(S)), v: 3, li: 5, pages: S.pages.filter((p: any) => all[p.li].view !== 'slice').map((p: any) => ({ rows: p.rows })) };
+    const T = R.migrate(old);
+    expect(R.level(T).n).toBe(6); expect(T.pages.map((p: any) => all[p.li].n)).toEqual([1, 2, 3, 4, 5]);
+    finish(T); expect(T.stage).toBe('done');
+  });
   it('yarıda alınan kayıt aynı yerden, aynı kuyrukla sürer', () => {
     for (const steps of [3, 40, 130, 220]) {
       const S = fresh(9); for (let n = 0; n < steps; n++) good(S);

@@ -1,0 +1,16 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-17/art/drafts",
+ "max_jobs": 2,
+ "jobs": [
+  {
+   "name": "k-bg.png",
+   "prompt": "One wide 1536x1024 game background: the tall upper loft of an old newspaper print shop at dusk, seen straight on. A big round skylight window with a deep blue evening sky, wooden beams, hanging lamps and drying lines with blank sheets only along the top and side edges, type cabinets and paper stacks low at the bottom edge. The whole central area is calm, dark and uncluttered so that bright paper slips flying there stay very readable. No people, no animals. Art style: polished hand-painted 2.5D mobile-game illustration, warm light from upper left, soft volumetric shading, clean readable silhouettes, appealing for age 11-12. Original designs only. Absolutely no text, no letters, no numbers, no logos, no watermark, no UI."
+  },
+  {
+   "name": "k-parts.png",
+   "prompt": "One image 1536x1024 split into a 2x2 grid of four separate cut-out game sprites, each centred in its own quarter with a wide empty margin, on a completely flat pure magenta (#ff00ff) background with no shadows on the background and no grid lines. (top left) a cheerful badger printer with green visor and ink-blue apron, full body, flinging a handful of blank paper slips high up with both paws. (top right) one large dramatic splash of deep indigo-black printing ink with round droplets. (bottom left) one large splash of warm golden-orange ink with sparkles and droplets. (bottom right) one long horizontal blank cream paper slip with slightly torn left and right ends and a soft paper texture, very wide and low. Art style: polished hand-painted 2.5D mobile-game illustration, warm light from upper left, soft volumetric shading, clean readable silhouettes, appealing for age 11-12. Original designs only. Absolutely no text, no letters, no numbers, no logos, no watermark, no UI."
+  }
+ ]
+}

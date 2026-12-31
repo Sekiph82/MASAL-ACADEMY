@@ -1,6 +1,7 @@
 // Baş Editör — görünüm. Kurallar rules.js'te; burada yalnız çizim, dokunuş, ses ve köprü var.
 import * as ERA from './era-graphics.js';
 import { drawDesk, drawPage, pageArt } from './views.js';
+import { createSky } from './kesme-view.js';
 
 const t = await window.GAI18n;
 const R = window.GAME_RULES, C = window.BE_CONTENT;
@@ -99,11 +100,15 @@ let painted = false;
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); if (now > last) frames.push(now - last); if (frames.length > 600) frames.shift(); last = now;
+  air.tick(dt);
   if (painted) { g.clearRect(0, 0, innerWidth, innerHeight); painted = false; }
-  for (let i = trail.length - 1; i >= 0; i--) if (now - trail[i].at > 160) trail.splice(i, 1);
+  for (let i = trail.length - 1; i >= 0; i--) if (now - trail[i].at > 220) trail.splice(i, 1);
   painted = trail.length > 0 || sparks.length > 0;
   g.lineCap = 'round';
-  for (let i = 1; i < trail.length; i++) { g.strokeStyle = `rgba(255,236,170,${i / trail.length})`; g.lineWidth = 9 * i / trail.length; g.beginPath(); g.moveTo(trail[i - 1].x, trail[i - 1].y); g.lineTo(trail[i].x, trail[i].y); g.stroke(); }
+  // Parmak izi: dışta sıcak ışıma, içte beyaz bıçak ağzı.
+  for (const [width, rgb, alpha] of [[24, '255,180,60', 0.35], [12, '255,236,170', 0.9], [4, '255,255,255', 1]]) {
+    for (let i = 1; i < trail.length; i++) { const f = i / trail.length; g.strokeStyle = `rgba(${rgb},${f * alpha})`; g.lineWidth = width * f; g.beginPath(); g.moveTo(trail[i - 1].x, trail[i - 1].y); g.lineTo(trail[i].x, trail[i].y); g.stroke(); }
+  }
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i]; s.t += dt; if (s.t > 0.5) { sparks.splice(i, 1); continue; }
     s.vy += 600 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -111,6 +116,14 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
+
+// ------------------------------------------------------------ kesme işleri
+const toWorld = (x, y) => ({ x: (x - ox) / scale, y: (y - oy) / scale });
+const air = createSky({ sky: $('sky'), R, C, t, play, reduced, toWorld, onCut: (i, k) => K.api.step(`cut-${i}-${k}`) });
+const calmBtn = $('calm');
+const syncCalm = () => { calmBtn.setAttribute('aria-pressed', String(air.calm)); calmBtn.textContent = t(air.calm ? 'ui.calmOn' : 'ui.calmOff'); };
+calmBtn.addEventListener('click', () => { air.setCalm(!air.calm); syncCalm(); });
+syncCalm();
 
 // ------------------------------------------------------------ çizim
 let lastAction = null, shownStage = '', openPage = -1;
@@ -120,31 +133,38 @@ function feedbackText(S, level, it) {
   const k = S.fb.key;
   if (k === 'fb.ok' || k === 'hint.2') return t(k, { say: it.ok });
   if (k === 'hint.1') return t(k, { say: level.ask });
-  if (k === 'fb.guided') return level.guided ? t('fb.first', { name: childName ? ` ${childName}` : '' }) : t(level.n <= 3 ? 'fb.guidedShow' : 'fb.guided', { ask: level.ask });
+  if (k === 'fb.guided') return level.guided ? t('fb.first', { name: childName ? ` ${childName}` : '' }) : t(level.view === 'slice' ? 'fb.kesShow' : level.n <= 3 ? 'fb.guidedShow' : 'fb.guided', { ask: level.ask });
+  if (level.view === 'slice' && (k === 'fb.work' || k === 'fb.again')) return t('fb.kesWork');
   return t(k, { means: it.means, name: childName ? ` ${childName}` : '' });
 }
 function render() {
   const S = K.S, level = R.level(S), it = R.item(S);
   const over = S.stage === 'done', mis = S.stage === 'misprint', printed = S.stage === 'printed', paged = S.stage === 'page';
   const tray = level.view === 'tray' && !over && !paged;
+  const slicing = level.view === 'slice' && !over && !paged;
   const hello = childName ? ` ${childName}` : '';
-  show('page', tray); show('tray', tray); show('desk', !tray && !over); show('end', over);
+  show('page', tray); show('tray', tray); show('desk', !tray && !slicing && !over); show('end', over);
   if (!tray) { tiles.replaceChildren(); gaps.replaceChildren(); built = ''; } else $('desk').replaceChildren();
   for (const id of ['left', 'right']) $(id).style.visibility = over ? 'hidden' : '';
-  $('house').dataset.layout = tray ? 'tray' : 'desk';
-  $('subtitle').textContent = t('subtitle', { page: level.page, n: level.n, all: C.LEVELS.length });
+  $('house').dataset.layout = tray ? 'tray' : slicing ? 'slice' : 'desk';
+  show('sky', slicing); show('calm', slicing);
+  setSrc($('backdrop'), `assets/${slicing ? 'k-bg' : 'bg'}.webp`);
+  // Kesme işinde pres yoktur; “sıradaki” düğmesi sonuç kâğıdının altına taşınır.
+  const home = slicing ? $('kescard') : $('right');
+  if ($('go').parentElement !== home) home.append($('go'));
+  $('subtitle').textContent = t('subtitle', { page: level.page, n: S.li + 1, all: C.LEVELS.length });
   $('order').textContent = level.order;
 
   $('feedback').textContent = feedbackText(S, level, it);
   $('bubble').dataset.tone = S.fb.tone;
   if (lastAction) $('feedback').dataset.gaConfirmed = lastAction; else delete $('feedback').dataset.gaConfirmed;
   const pose = over || printed || paged ? 'cheer' : mis ? 'puzzled' : S.fb.tone === 'hint' || S.queue[S.i].guided ? 'point' : 'idle';
-  setSrc($('badger'), `assets/kursun-${pose}.webp`);
+  setSrc($('badger'), slicing && S.stage === 'work' ? 'assets/k-throw.webp' : `assets/kursun-${pose}.webp`);
 
   const legal = new Set(K.api.legalActions().map((a) => a.id));
   $('hint').disabled = !legal.has('hint');
   const go = $('go'), act = ['fix', 'next', 'turn'].find((a) => legal.has(a)) || 'go';
-  go.dataset.gaAction = act; go.textContent = t(`ui.${act}`); go.hidden = over; go.disabled = !legal.has(act);
+  go.dataset.gaAction = act; go.textContent = t(`ui.${act}`); go.hidden = over || (slicing && S.stage === 'work'); go.disabled = !legal.has(act);
   mark(go, S.queue[S.i].guided && S.wrong === 0 && S.stage === 'work' && R.goodActions(S).has('go'));
 
   if (tray) {
@@ -162,7 +182,8 @@ function render() {
     const cap = $('caption-line');
     cap.classList.toggle('blank', !(mis || printed));
     cap.textContent = mis || printed ? R.text(S) : t('ui.blank');
-  } else if (paged) drawPage($('desk'), S, S.li, { C, R, t });
+  } else if (slicing) { $('desk').replaceChildren(); air.sync(S); }
+  else if (paged) drawPage($('desk'), S, S.li, { C, R, t });
   else if (!over) {
     drawDesk($('desk'), S, { C, R, t, legal });
     const cue = S.queue[S.i].guided && S.wrong === 0 && S.stage === 'work';
@@ -179,7 +200,8 @@ function render() {
 function drawEnd(S, hello) {
   $('endTitle').textContent = t('ending.won', { name: hello });
   $('endSum').textContent = t('ending.sum', { total: S.total.total, clean: S.total.independent });
-  $('made').replaceChildren(...S.pages.map((p, li) => {
+  $('made').replaceChildren(...S.pages.map((p) => {
+    const li = p.li;
     const el = document.createElement('li'), b = document.createElement('button'), im = document.createElement('img'), sp = document.createElement('span');
     b.type = 'button'; b.dataset.open = li; im.src = `assets/${pageArt(C, R, p, li)}.webp`; im.alt = ''; sp.textContent = `${li + 1}. ${C.LEVELS[li].title}`;
     b.append(im, sp); el.append(b); return el;
@@ -196,7 +218,7 @@ bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
   const snap = R.migrate(p.savedSnapshot);
-  if (snap) { built = ''; openPage = -1; K.api.restore(snap); }
+  if (snap) { built = ''; openPage = -1; air.reset(); K.api.restore(snap); }
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -205,7 +227,7 @@ bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: 
 // ------------------------------------------------------------ eylem
 function onStep(action) {
   const S = K.S; lastAction = action.id;
-  if (action.type === 'set' && R.level(S).view === 'tray') {
+  if (action.type === 'cut') { /* sesi ve görüntüsü gökyüzünde */ } else if (action.type === 'set' && R.level(S).view === 'tray') {
     const k = Number(action.id.split('-')[1]) + 1, cut = S.val[k - 1] === 1;
     render();
     burst((geo.x[k - 1] + geo.pitch + geo.x[k]) / 2 + 12, 700, cut ? '#fff2b0' : '#8ff0e2');
@@ -218,13 +240,14 @@ function onStep(action) {
   } else if (action.id === 'hint') play('hint');
   if ((S.events || []).some((e) => e.type === 'level_completed')) setTimeout(() => play('level-complete'), 1500);
   relay(S.events);
+  if (action.type === 'cut' && S.stage === 'printed') setTimeout(() => play('press'), 500);
   if (S.stage === 'done' && action.id === 'turn') bridge.emit('game_completed', { levelsCompleted: R.LEVELS.length, levelsTotal: R.LEVELS.length });
   save();
 }
 let swiped = false, from = null, drag = null;
 document.addEventListener('click', (e) => {
   if (swiped) { swiped = false; return; }
-  if (e.target.closest('[data-ga-restart]')) { built = ''; shownStage = ''; openPage = -1; K.api.reset(Number(params.get('seed')) || 1); save(); return; }
+  if (e.target.closest('[data-ga-restart]')) { built = ''; shownStage = ''; openPage = -1; air.reset(); K.api.reset(Number(params.get('seed')) || 1); save(); return; }
   const o = e.target.closest('[data-open], [data-close]');
   if (o) { openPage = o.dataset.open === undefined ? -1 : Number(o.dataset.open); render(); return; }
   const b = e.target.closest('[data-ga-action]');
@@ -253,14 +276,14 @@ const endDrag = (e) => {
 addEventListener('pointerup', endDrag);
 addEventListener('pointercancel', endDrag);
 // Parmakla: aşağı çekiş ayırır (bıçak gibi), yana çekiş boşluğun iki yanını birleştirir. Kıl payı ıskalama sayılmaz.
-addEventListener('pointerdown', (e) => { swiped = false; from = e.target.closest('#tray') ? { x: e.clientX, y: e.clientY } : null; if (from) trail.push({ ...from, at: performance.now() }); });
+addEventListener('pointerdown', (e) => { swiped = false; from = e.target.closest('#tray, #sky') ? { x: e.clientX, y: e.clientY } : null; if (from) trail.push({ ...from, at: performance.now() }); });
 addEventListener('pointermove', (e) => { if (from) trail.push({ x: e.clientX, y: e.clientY, at: performance.now() }); });
 addEventListener('pointercancel', () => { from = null; });
 addEventListener('pointerup', (e) => {
   if (!from) return;
   const a = from, b = { x: e.clientX, y: e.clientY }; from = null;
   const dx = b.x - a.x, dy = b.y - a.y;
-  if (Math.hypot(dx, dy) < 30 || K.S.stage !== 'work') return;
+  if (Math.hypot(dx, dy) < 30 || K.S.stage !== 'work' || R.level(K.S).view !== 'tray') return;
   const spaces = spacesOf(K.S);
   swiped = true; setTimeout(() => { swiped = false; }, 0);
   const wx = (px) => (px - ox) / scale - 12;
@@ -287,7 +310,7 @@ K.api.structureWitness = () => {
   const seed = K.S.seed; const Hk = window.GAKernel(R); Hk.api.reset(seed);
   return { version: 1, fill: 'G06-03-17', routes: [{ seed, actions: R.solve(Hk.S) }] };
 };
-window.__BE__ = { resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames) };
+window.__BE__ = { strips: () => air.strips().map((s) => { const sky = $('sky'), at = (x, y) => ({ x: ox + (sky.offsetLeft + x) * scale, y: oy + (sky.offsetTop + y) * scale }); return { ...s, ...at(s.x, s.y), center: at(s.cx, s.cy), px: s.width * scale }; }), resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames) };
 window.__GA__ = K.api;
 K.api.reset(Number(params.get('seed')) || 1);
 addEventListener('resize', () => { resize(); render(); });
