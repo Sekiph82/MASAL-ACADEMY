@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "modern.png",
+   "prompt": "Character sprite sheet, 1536x1024, on a perfectly flat uniform pure chroma-key green #00FF00 background with no gradient and no green anywhere on the people or instruments, an exact grid of 4 equal columns and 2 equal rows, exactly one full-body musician centred in each cell, standing or seated as said, fully inside the cell with clear margin, nothing overlapping between cells, no lines, no frames, no ground, no cast shadow. Polished modern animated-film style, clean crisp edges, warm light from upper left, friendly, lively and dignified, not babyish, original characters, a mix of women and men, adults. The players wear lively modern concert clothes in different warm colours, age-appropriate, no logos. Every instrument is large, clearly visible and accurately shaped. Row 1 from left: (1) a singer singing into a stand microphone, one hand raised; (2) playing an electric guitar with a cable; (3) playing a drum kit, seated, with bass drum, snare and cymbal; (4) playing a double bass standing. Row 2 from left: (5) playing a golden saxophone; (6) playing an electric keyboard on a stand; (7) a young folk dancer in mid-step with arms raised, in simple modern clothes, no instrument; (8) a second young folk dancer in mid-step with a handkerchief in one hand, no instrument. No text, no letters, no numbers, no logos, no flags, no watermark.",
+   "references": []
+  }
+ ]
+}

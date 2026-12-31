@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "mehter.png",
+   "prompt": "Character sprite sheet, 1536x1024, on a perfectly flat uniform pure chroma-key green #00FF00 background with no gradient and no green anywhere on the people or instruments, an exact grid of 4 equal columns and 2 equal rows, exactly one full-body musician centred in each cell, standing or seated as said, fully inside the cell with clear margin, nothing overlapping between cells, no lines, no frames, no ground, no cast shadow. Polished modern animated-film style, clean crisp edges, warm light from upper left, friendly, lively and dignified, not babyish, original characters, a mix of women and men, adults. All eight wear the SAME historical Ottoman mehter military band dress: long bright red robe over a cream inner robe, wide sash at the waist, red baggy trousers, flat yellow leather shoes, and a tall headdress made of a purple quilted cap wound with a white cloth turban. Men and women alike wear the full dress. Every instrument is large, clearly visible and accurately shaped. Row 1 from left: (1) playing a Turkish kos: one very large single copper kettle drum standing on a low wooden stand, struck with one big beater; (2) playing Turkish nakkare: a pair of very small copper kettle drums on a small stand, struck with two thin sticks; (3) playing a Turkish zurna: a straight conical wooden shawm with a flared bell, blown with puffed cheeks; (4) playing a Turkish davul: a big double-headed wooden bass drum on a strap, thick beater in one hand and thin stick in the other. Row 2 from left: (5) playing zil: a pair of round bronze hand cymbals held apart; (6) playing a brass trumpet with three piston valves; (7) playing a large brass tuba with a big upward bell; (8) playing a snare drum hung at the waist with two wooden sticks. No text, no letters, no numbers, no logos, no flags, no watermark.",
+   "references": []
+  }
+ ]
+}

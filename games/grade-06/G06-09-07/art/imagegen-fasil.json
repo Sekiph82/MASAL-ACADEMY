@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "fasil.png",
+   "prompt": "Wide 16:9 game background, polished modern animated-film style, rich and warm, no people, no animals, no text, no letters, no numbers, no flags, no portraits, no logos, no watermark. The lower 45 percent is a calm open floor where game characters will stand. An elegant old Istanbul music salon at night: tall arched windows showing the Bosphorus and a lit skyline, patterned carpet, low cushioned benches along the back wall, brass lamps, warm wood.",
+   "references": []
+  }
+ ]
+}

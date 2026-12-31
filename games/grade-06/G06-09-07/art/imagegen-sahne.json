@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "sahne.png",
+   "prompt": "Wide 16:9 game background, polished modern animated-film style, rich and warm, no people, no animals, no text, no letters, no numbers, no flags, no portraits, no logos, no watermark. The lower 45 percent is a calm open floor where game characters will stand. A lively open-air concert stage at night in a town park: colourful stage lights and beams, speakers, amplifiers, strings of bulbs, wooden stage floor, violet and teal sky.",
+   "references": []
+  }
+ ]
+}

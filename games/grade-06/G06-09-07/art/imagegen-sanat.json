@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "sanat.png",
+   "prompt": "Character sprite sheet, 1536x1024, on a perfectly flat uniform pure chroma-key green #00FF00 background with no gradient and no green anywhere on the people or instruments, an exact grid of 4 equal columns and 2 equal rows, exactly one full-body musician centred in each cell, standing or seated as said, fully inside the cell with clear margin, nothing overlapping between cells, no lines, no frames, no ground, no cast shadow. Polished modern animated-film style, clean crisp edges, warm light from upper left, friendly, lively and dignified, not babyish, original characters, a mix of women and men, adults. All eight wear the SAME plain modern rehearsal outfit: cream collared shirt, dark burgundy waistcoat, dark trousers, no hat. Every instrument is large, clearly visible and accurately shaped. Row 1 from left: (1) playing a Turkish kanun: a flat trapezoid zither resting on the lap, plucked with finger picks, seated; (2) playing a violin (keman) upright on the shoulder; (3) playing a Turkish tambur: a lute with a very long thin neck and a round hemispherical bowl, seated; (4) playing a clarinet (Turkish G clarinet). Row 2 from left: (5) playing a Turkish ney: a long end-blown reed flute held obliquely; (6) playing a rebap: a small round-bodied spike fiddle with a long neck held upright on the knee, bowed, seated; (7) playing a bendir: a large plain frame drum without jingles held upright; (8) playing Turkish kudum: a pair of small leather-covered copper kettle drums on a low cushion stand, struck with two slim sticks, seated. No text, no letters, no numbers, no logos, no flags, no watermark.",
+   "references": []
+  }
+ ]
+}

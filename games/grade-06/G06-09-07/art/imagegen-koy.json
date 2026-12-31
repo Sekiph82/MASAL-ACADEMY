@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "koy.png",
+   "prompt": "Wide 16:9 game background, polished modern animated-film style, rich and warm, no people, no animals, no text, no letters, no numbers, no flags, no portraits, no logos, no watermark. The lower 45 percent is a calm open floor where game characters will stand. An Anatolian village square at golden evening for a folk festival: stone houses with wooden balconies, a big plane tree, a fountain, strings of lanterns, hills behind, paved open floor.",
+   "references": []
+  }
+ ]
+}
