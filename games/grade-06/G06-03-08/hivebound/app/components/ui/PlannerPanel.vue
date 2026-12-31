@@ -63,12 +63,12 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 
         <template v-else-if="S.stage === 'replay'">
           <p class="note" :data-ga-confirmed="planner.lastAction">{{ t('ui.watching', { helper: v.helper }) }}</p>
-          <button class="soft" data-ga-action="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+          <button class="soft" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
         </template>
 
         <template v-else-if="S.stage === 'flying'">
           <p class="note">{{ t('ui.flying') }}</p>
-          <button class="soft" data-ga-action="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+          <button class="soft" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
         </template>
 
         <template v-else-if="S.stage === 'failed'">
@@ -190,7 +190,7 @@ h2 {
 }
 h3 {
   margin: 8px 0 4px;
-  font-size: 1.08rem;
+  font-size: 1.15rem;
   line-height: 1.3;
 }
 p {

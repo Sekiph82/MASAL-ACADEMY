@@ -22,8 +22,9 @@ const light = softwareGl()
       :shadow-map-type="PCFShadowMap"
       :tone-mapping="ACESFilmicToneMapping"
       :tone-mapping-exposure="1.05"
-      :dpr="light ? 0.5 : [1, 2]"
+      :dpr="light ? 0.35 : [1, 2]"
       power-preference="high-performance"
+      :antialias="!light"
     >
       <GameScene />
     </TresCanvas>
