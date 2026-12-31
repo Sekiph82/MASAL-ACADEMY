@@ -130,12 +130,10 @@ let lastAction = null, shownStage = '', openPage = -1;
 const setSrc = (el, src) => { if (el.getAttribute('src') !== src) el.setAttribute('src', src); };
 const show = (id, on) => { $(id).hidden = !on; };
 function feedbackText(S, level, it) {
-  const k = S.fb.key;
-  if (k === 'fb.ok' || k === 'hint.2') return t(k, { say: it.ok });
-  if (k === 'hint.1') return t(k, { say: level.ask });
+  const said = R.message(S), k = said.key;
   if (k === 'fb.guided') return level.guided ? t('fb.first', { name: childName ? ` ${childName}` : '' }) : t(level.view === 'slice' ? 'fb.kesShow' : level.n <= 3 ? 'fb.guidedShow' : 'fb.guided', { ask: level.ask });
   if (level.view === 'slice' && (k === 'fb.work' || k === 'fb.again')) return t('fb.kesWork');
-  return t(k, { means: it.means, name: childName ? ` ${childName}` : '' });
+  return t(k, { ...said.vars, name: childName ? ` ${childName}` : '' });
 }
 function render() {
   const S = K.S, level = R.level(S), it = R.item(S);
@@ -200,7 +198,7 @@ function render() {
 function drawEnd(S, hello) {
   $('endTitle').textContent = t('ending.won', { name: hello });
   $('endSum').textContent = t('ending.sum', { total: S.total.total, clean: S.total.independent });
-  $('made').replaceChildren(...S.pages.map((p) => {
+  $('made').replaceChildren(...[...S.pages].sort((a, b) => a.li - b.li).map((p) => {
     const li = p.li;
     const el = document.createElement('li'), b = document.createElement('button'), im = document.createElement('img'), sp = document.createElement('span');
     b.type = 'button'; b.dataset.open = li; im.src = `assets/${pageArt(C, R, p, li)}.webp`; im.alt = ''; sp.textContent = `${li + 1}. ${C.LEVELS[li].title}`;

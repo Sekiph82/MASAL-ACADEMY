@@ -305,13 +305,13 @@
   // ---------------------------------------------------------------- 20. Son sayfa denetimi: kaç yanlış bilinmiyor
   const front = (k, g, pairs) => ({
     k, g, note: 'Baskıdan önce son okuma. Yanlış sayısı belli değil, hiç olmayabilir.', line: pairs.flatMap((p, i) => [i ? '\n' : '', i]),
-    slots: pairs.map(([right, wrong]) => ({ o: [right, wrong], a: 0, c: 'E_SON' })), ok: 'Sayfa temiz. Her satır kuralına uygun.',
+    slots: pairs.map(([right, wrong, rule, why]) => ({ o: [right, wrong], a: 0, c: 'E_SON', rule, why })), ok: 'Sayfa temiz. Her satır kuralına uygun.',
   });
   level(20, 'front', 'Son baskı', 'Son okuma', 'Yanlış satır varsa dokun, düzelt; sonra bas.', 'E_SON', 'Satırı sesli oku: ekler, bağlaçlar, büyük harfler yerinde mi?', [
-    front('f1', 0, [['Okulda da şenlik var.', 'Okul da da şenlik var.'], ['Gösteri bahçede.', 'Gösteri bahçe de.'], ['Gelecek misin?', 'Gelecekmisin?'], ['Van Gölü gezisi planlandı.', 'Van gölü gezisi planlandı.'], ['TDK’den sözlük geldi.', 'TDKden sözlük geldi.']]),
-    front('f2', 1, [['Akşamki maç ertelendi.', 'Akşam ki maç ertelendi.'], ['Duydum ki sergi açılmış.', 'Duydumki sergi açılmış.'], ['Konya ili gezildi.', 'Konya İli gezildi.'], ['Sen de gel.', 'Sende gel.'], ['Kitapta harita var.', 'Kitap ta harita var.']]),
-    front('f3', 2, [['Güzel mi güzel bir gün.', 'Güzelmi güzel bir gün.'], ['Antep fıstığı aldık.', 'Antep Fıstığı aldık.'], ['Gül Sokağı kapalı.', 'Gül sokağı kapalı.'], ['Yarınki tören bahçede.', 'Yarın ki tören bahçede.'], ['Sanki bahar geldi.', 'San ki bahar geldi.']]),
-    front('f4', 3, [['Türk Dil Kurumundan yanıt geldi.', 'Türk Dil Kurumu’ndan yanıt geldi.'], ['Simit de aldık.', 'Simit te aldık.'], ['Anneler Günü kutlandı.', 'Anneler günü kutlandı.'], ['Hazır mısınız?', 'Hazır mı sınız?'], ['Ağaç da çiçek açtı.', 'Ağaçda çiçek açtı.']]),
+    front('f1', 0, [['Okulda da şenlik var.', 'Okul da da şenlik var.', 'da/de', 'Biri yer bildiren ek, biri “o da” diyen bağlaç; ikisini ayrı düşün.'], ['Gösteri bahçede.', 'Gösteri bahçe de.', 'da/de', '“Nerede?” sorusuna cevap veren parça ek mi, bağlaç mı?'], ['Gelecek misin?', 'Gelecekmisin?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Van Gölü gezisi planlandı.', 'Van gölü gezisi planlandı.', 'büyük harf', 'Göl sözü burada adın bir parçası mı?'], ['TDK’den sözlük geldi.', 'TDKden sözlük geldi.', 'kısaltma', 'Büyük harfli kısaltmaya ek gelirken hangi işaret gerekir?']]),
+    front('f2', 1, [['Akşamki maç ertelendi.', 'Akşam ki maç ertelendi.', 'ki', 'Bu “ki” maçı anlatan bir ek mi, iki sözü bağlayan söz mü?'], ['Duydum ki sergi açılmış.', 'Duydumki sergi açılmış.', 'ki', 'Bu “ki” iki sözü birbirine bağlıyor mu?'], ['Konya ili gezildi.', 'Konya İli gezildi.', 'büyük harf', '“İl” sözü özel adın parçası mı?'], ['Sen de gel.', 'Sende gel.', 'da/de', '“Sen dahi” mi diyor, “kimde?” mi?'], ['Kitapta harita var.', 'Kitap ta harita var.', 'da/de', '“Nerede?” diye sor: bu ek mi, bağlaç mı?']]),
+    front('f3', 2, [['Güzel mi güzel bir gün.', 'Güzelmi güzel bir gün.', 'soru eki', 'Pekiştirirken de bu “mi” soru eki gibi yazılır.'], ['Antep fıstığı aldık.', 'Antep Fıstığı aldık.', 'büyük harf', 'Ürün adında hangi söz yer adıdır?'], ['Gül Sokağı kapalı.', 'Gül sokağı kapalı.', 'büyük harf', '“Sokak” sözü adresin adıyla birlikte nasıl yazılır?'], ['Yarınki tören bahçede.', 'Yarın ki tören bahçede.', 'ki', 'Bu “ki” hangi töreni anlatan bir ek mi?'], ['Sanki bahar geldi.', 'San ki bahar geldi.', 'ki', 'Bu söz kalıplaşıp tek kelime olmuş mu?']]),
+    front('f4', 3, [['Türk Dil Kurumundan yanıt geldi.', 'Türk Dil Kurumu’ndan yanıt geldi.', 'kurum adı', 'Kurum adına gelen ek kesmeyle ayrılır mı?'], ['Simit de aldık.', 'Simit te aldık.', 'da/de', 'Bu parça “o da” diyen bağlaç; bağlaç sertleşir mi, ayrı mı durur?'], ['Anneler Günü kutlandı.', 'Anneler günü kutlandı.', 'büyük harf', '“Gün” sözü özel günün adının parçası mı?'], ['Hazır mısınız?', 'Hazır mı sınız?', 'soru eki', 'Soru eki nereden başlar, sonraki ekler neye yapışır?'], ['Ağaç da çiçek açtı.', 'Ağaçda çiçek açtı.', 'da/de', '“Nerede?” mi diyor, “o da” mı?']]),
   ], { start: 'mixed' });
 
   // ---------------------------------------------------------------- Kesme işleri: şeritler havaya atılır, parmak keser.
@@ -334,11 +334,11 @@
     ['evde', 'Evde kaldım.', null, 'E_DA_AYRI', YER('Evde')],
     ['okulda', 'Okulda buluştuk.', null, 'E_DA_AYRI', YER('Okulda')],
     ['agacta', 'Ağaçta kuş var.', null, 'E_DA_AYRI', YER('Ağaçta')],
-    ['cantamda', 'Çantamda silgi var.', null, 'E_DA_AYRI', YER('Çantamda')],
+    ['cantamda', 'Denizde yüzdük.', null, 'E_DA_AYRI', YER('Denizde')],
     ['sinifta', 'Sınıfta ders var.', null, 'E_DA_AYRI', YER('Sınıfta')],
-    ['parkta', 'Parkta koştuk.', null, 'E_DA_AYRI', YER('Parkta')],
-    ['masada', 'Masada defter var.', null, 'E_DA_AYRI', YER('Masada')],
-    ['bahcede', 'Bahçede çiçek açtı.', null, 'E_DA_AYRI', YER('Bahçede')],
+    ['parkta', 'Parkta oynadık.', null, 'E_DA_AYRI', YER('Parkta')],
+    ['masada', 'Odada uyudum.', null, 'E_DA_AYRI', YER('Odada')],
+    ['bahcede', 'Bahçede koştuk.', null, 'E_DA_AYRI', YER('Bahçede')],
   ]);
 
   const KI = (x) => `“${x}”: bu “ki” iki sözü bağlıyor, ayrı yazılır.`;
@@ -348,13 +348,13 @@
   const KELIME = (x) => `Kesme! “${x}” kelimesinin sonu soru eki değil.`;
   slice(5, 22, 'Uçan kâğıtlar: ki', 'Bu “ki” bir ek mi, iki sözü bağlayan ayrı bir söz mü?', 'partial', 'n-4-duydum', [
     ['duydumki', 'Duydumki gelmişsin.', 'Duydum ki gelmişsin.', 'E_KI_BAGLAC', KI('Duydum ki')],
-    ['bilmemki', 'Bilmemki ne yapsam?', 'Bilmem ki ne yapsam?', 'E_KI_BAGLAC', KI('Bilmem ki')],
-    ['gordumki', 'Gördümki hava açmış.', 'Gördüm ki hava açmış.', 'E_KI_BAGLAC', KI('Gördüm ki')],
-    ['demekki', 'Demekki haber doğru.', 'Demek ki haber doğru.', 'E_KI_BAGLAC', KI('Demek ki')],
+    ['bilmemki', 'Bilmemki kim gelir?', 'Bilmem ki kim gelir?', 'E_KI_BAGLAC', KI('Bilmem ki')],
+    ['gordumki', 'Gördümki yaz bitmiş.', 'Gördüm ki yaz bitmiş.', 'E_KI_BAGLAC', KI('Gördüm ki')],
+    ['demekki', 'Demekki iş tamam.', 'Demek ki iş tamam.', 'E_KI_BAGLAC', KI('Demek ki')],
     ['baktimki', 'Baktımki kapı açık.', 'Baktım ki kapı açık.', 'E_KI_BAGLAC', KI('Baktım ki')],
     ['oyleki', 'Öyleki herkes güldü.', 'Öyle ki herkes güldü.', 'E_KI_BAGLAC', KI('Öyle ki')],
     ['evdeki', 'Evdeki kedi uyudu.', null, 'E_KI_EK', EKI('Evdeki')],
-    ['aksamki', 'Akşamki maç güzeldi.', null, 'E_KI_EK', EKI('Akşamki')],
+    ['aksamki', 'Akşamki film güzel.', null, 'E_KI_EK', EKI('Akşamki')],
     ['benimki', 'Benimki mavi renkli.', null, 'E_KI_EK', EKI('Benimki')],
     ['yarinki', 'Yarınki tören erken.', null, 'E_KI_EK', EKI('Yarınki')],
     ['sanki', 'Sanki kış geldi.', null, 'E_KI_KALIP', KALIP('Sanki')],
@@ -368,26 +368,26 @@
     ['gelecekmi', 'Gelecekmisin?', 'Gelecek misin?', 'E_MI_BITISIK', MI],
     ['senmi', 'Senmi aradın?', 'Sen mi aradın?', 'E_MI_BITISIK', MI],
     ['bittimi', 'Ödevin bittimi?', 'Ödevin bitti mi?', 'E_MI_BITISIK', MI],
-    ['guzelmi', 'Güzelmi güzel bir gün.', 'Güzel mi güzel bir gün.', 'E_MI_BITISIK', 'Pekiştirirken de “mi” ayrı yazılır: güzel mi güzel.'],
+    ['guzelmi', 'Güzelmi güzel bir ev.', 'Güzel mi güzel bir ev.', 'E_MI_BITISIK', 'Pekiştirirken de “mi” ayrı yazılır: güzel mi güzel.'],
     ['gemi', 'Gemi limana geldi.', null, 'E_MI_KELIME', KELIME('Gemi')],
     ['cami', 'Cami çok kalabalık.', null, 'E_MI_KELIME', KELIME('Cami')],
     ['kalemi', 'Kalemi masaya koy.', null, 'E_MI_KELIME', KELIME('Kalemi')],
     ['elimi', 'Elimi yıkadım.', null, 'E_MI_KELIME', KELIME('Elimi')],
     ['komsumu', 'Komşumu gördüm.', null, 'E_MI_KELIME', KELIME('Komşumu')],
-    ['mumu', 'Mumu dikkatle yaktık.', null, 'E_MI_KELIME', KELIME('Mumu')],
+    ['mumu', 'Mumu annem yaktı.', null, 'E_MI_KELIME', KELIME('Mumu')],
     ['resmi', 'Resmi duvara astık.', null, 'E_MI_KELIME', KELIME('Resmi')],
   ]);
   slice(19, 24, 'Uçan kâğıtlar: aynı söz', 'Cümleyi sonuna kadar oku: “nerede, kimde?” mi, “o da” mı?', 'partial', 'n-3-dayim', [
     ['oyunbende', 'Oyunda bende varım.', 'Oyunda ben de varım.', 'E_DA_BITISIK', 'Ben de: “ben dahi”. Bağlaç ayrı.'],
     ['yarinsende', 'Yarın sende gel.', 'Yarın sen de gel.', 'E_DA_BITISIK', 'Sen de: “sen dahi”. Bağlaç ayrı.'],
-    ['dunbizde', 'Dün bizde yorulduk.', 'Dün biz de yorulduk.', 'E_DA_BITISIK', 'Biz de: “biz dahi”. Bağlaç ayrı.'],
-    ['kardesimde', 'Bize kardeşimde geldi.', 'Bize kardeşim de geldi.', 'E_DA_BITISIK', 'Kardeşim de: “o da geldi”. Ayrı yazılır.'],
+    ['dunbizde', 'Parka bizde gideriz.', 'Parka biz de gideriz.', 'E_DA_BITISIK', 'Biz de: “biz dahi”. Bağlaç ayrı.'],
+    ['kardesimde', 'Maça babamda geldi.', 'Maça babam da geldi.', 'E_DA_BITISIK', 'Babam da: “o da geldi”. Ayrı yazılır.'],
     ['odabildi', 'Soruyu oda bildi.', 'Soruyu o da bildi.', 'E_DA_BITISIK', 'O da: bağlaç. “Oda” ise içinde oturulan yerdir.'],
     ['anahtar', 'Anahtar bende kaldı.', null, 'E_DA_AYRI', 'Kesme! Anahtar kimde? Bende: ek bitişik.'],
     ['kitabin', 'Kitabın sende kalsın.', null, 'E_DA_AYRI', 'Kesme! Kitap kimde kalsın? Sende: ek bitişik.'],
     ['yemek', 'Akşam yemeği bizde.', null, 'E_DA_AYRI', 'Kesme! Yemek kimde? Bizde: ek bitişik.'],
-    ['top', 'Top kardeşimde kaldı.', null, 'E_DA_AYRI', 'Kesme! Top kimde? Kardeşimde: ek bitişik.'],
-    ['odasicak', 'Oda çok sıcak.', null, 'E_SINIR', 'Kesme! Burada “oda” tek bir kelimedir.'],
+    ['top', 'Top dedemde kaldı.', null, 'E_DA_AYRI', 'Kesme! Top kimde? Dedemde: ek bitişik.'],
+    ['odasicak', 'Odanın kapısı açık.', null, 'E_SINIR', 'Kesme! “Odanın” tek bir kelimedir.'],
   ]);
   slice(23, 25, 'Uçan kâğıtlar: karışık', 'Önce ne olduğuna karar ver: da/de, ki, mi; yoksa kelimenin parçası mı?', 'independent', 'n-3-okul', [
     ['anladimki', 'Anladımki sorun yok.', 'Anladım ki sorun yok.', 'E_KI_BAGLAC', KI('Anladım ki')],
@@ -396,12 +396,12 @@
     ['uyudunmu', 'Erken uyudunmu?', 'Erken uyudun mu?', 'E_MI_BITISIK', MI],
     ['atda', 'Atda bizimle koştu.', 'At da bizimle koştu.', 'E_DA_BITISIK', 'At da: “at dahi”. Bağlaç ayrı.'],
     ['hissettimki', 'Sezdimki yaz gelmiş.', 'Sezdim ki yaz gelmiş.', 'E_KI_BAGLAC', KI('Sezdim ki')],
-    ['sinema', 'Sinemada film var.', null, 'E_DA_AYRI', YER('Sinemada')],
+    ['sinema', 'Sinemada uyudum.', null, 'E_DA_AYRI', YER('Sinemada')],
     ['dolap', 'Dolapta süt kaldı.', null, 'E_DA_AYRI', YER('Dolapta')],
     ['sinav', 'Yarınki sınav kolay.', null, 'E_KI_EK', EKI('Yarınki')],
     ['belki2', 'Belki biraz uyur.', null, 'E_KI_KALIP', KALIP('Belki')],
     ['kedimi', 'Kedimi çok severim.', null, 'E_MI_KELIME', KELIME('Kedimi')],
-    ['gemi2', 'Gemi yavaşça yanaştı.', null, 'E_MI_KELIME', KELIME('Gemi')],
+    ['gemi2', 'Gemi erken yanaştı.', null, 'E_MI_KELIME', KELIME('Gemi')],
   ]);
 
   window.BE_CONTENT = { LEVELS: L, split };

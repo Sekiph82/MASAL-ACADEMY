@@ -129,7 +129,7 @@
     const code = right ? null : it.a ? 'E_SINIR' : it.c;
     const c = Array.from(it.t);
     emit(S, 'attempt', { levelId: l.id, taskId: `${taskId(S)}-${it.k}`, stepId: 'cut', correct: right, errorCode: code, hintLevel: q.guided ? 1 : Math.min(3, S.hint), response: `${c.slice(0, k).join('')} ${c.slice(k).join('')}`.slice(0, 40) });
-    S.last = it.k;
+    S.last = it.k; S.miss = !right && it.a ? { k: it.k, at: k } : null;
     if (right) { S.val[slot] = 1; S.fb = { key: 'fb.ok', tone: 'ok' }; }
     else {
       S.wrong += 1; S.streak = 0; S.errors[code] = (S.errors[code] || 0) + 1;
@@ -148,15 +148,33 @@
     return S;
   }
   /** Kayıt: sürüm ve içerik uyuyorsa aynen; uymuyorsa null (baştan başlanır). */
+  /** Kayıttaki her alan beklenen biçimde mi? Değilse oyun baştan, güvenle başlar. */
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const ints = (a) => Array.isArray(a) && a.every((v) => Number.isInteger(v));
+  const nums = (o, keys) => isObj(o) && keys.every((k) => Number.isFinite(o[k]));
+  function sound(s) {
+    if (!isObj(s) || s.v !== VERSION || !nums(s, ['seed', 'r2', 'li', 'i', 'hint', 'wrong', 'streak']) || !isObj(s.errors) || !isObj(s.fb) || typeof s.fb.key !== 'string') return false;
+    if (!nums(s.total, ['total', 'correct', 'independent']) || !nums(s.count, ['total', 'correct', 'independent']) || !['work', 'misprint', 'printed', 'page', 'done'].includes(s.stage)) return false;
+    const l = C.LEVELS[s.li];
+    if (!l || !Array.isArray(s.queue) || !Array.isArray(s.rows) || !Array.isArray(s.pages) || !ints(s.val)) return false;
+    const has = (li, k) => !!byKey(li, k);
+    const entryOk = (e) => isObj(e) && ints(e.start) && ints(e.order) && (isCut(l) ? Array.isArray(e.words) && e.words.length > 0 && e.words.every((k) => has(s.li, k)) && e.start.length === e.words.length : has(s.li, e.k));
+    if (!s.queue.every(entryOk) || !isObj(s.queue[s.i])) return false;
+    const it = isCut(l) ? null : byKey(s.li, s.queue[s.i].k);
+    if (isCut(l) ? s.val.length !== s.queue[s.i].words.length : it.seq ? !s.val.every((v) => v >= 0 && v < it.seq.keys.length) : s.val.length !== it.slots.length || !s.val.every((v, n) => v >= -1 && v < it.slots[n].o.length)) return false;
+    const rowsOk = (li, rows) => Array.isArray(rows) && rows.every((r) => isObj(r) && has(li, r.k) && typeof r.text === 'string');
+    return rowsOk(s.li, s.rows) && s.pages.every((p) => isObj(p) && !!C.LEVELS[p.li] && rowsOk(p.li, p.rows) && p.rows.length > 0);
+  }
   function migrate(save) {
     let old = save;
     // Sürüm 3: kesme işleri yoktu; işler sıra numarasıyla tutuluyordu. Yeni sıraya taşınır.
-    if (old && old.v === 3 && Array.isArray(old.pages)) {
+    if (isObj(old) && old.v === 3 && Array.isArray(old.pages)) {
       const at = (n) => C.LEVELS.findIndex((l) => l.n === n);
-      old = { ...old, v: VERSION, last: null, li: at(old.li + 1), pages: old.pages.map((p, i) => ({ li: at(i + 1), rows: p.rows })) };
+      old = { ...old, v: VERSION, last: null, li: at(old.li + 1), pages: old.pages.map((p, i) => (isObj(p) ? { li: at(i + 1), rows: p.rows } : p)) };
+      // Gazeteyi bitirmiş olan da atlanan kesme işlerine geçebilsin.
+      if (old.stage === 'done') old.stage = 'page';
     }
-    if (!old || old.v !== VERSION || !Array.isArray(old.queue) || !Array.isArray(old.val) || !Array.isArray(old.pages) || !old.total || !old.queue[old.i] || !C.LEVELS[old.li]) return null;
-    if (old.queue.some((e) => (e.words || [e.k]).some((k) => !byKey(old.li, k))) || old.pages.some((p) => !C.LEVELS[p.li] || p.rows.some((r) => !byKey(p.li, r.k)))) return null;
+    if (!sound(old)) return null;
     return { ...JSON.parse(JSON.stringify(old)), events: [] };
   }
 
@@ -173,6 +191,36 @@
     const rest = ans.slice(now.length);
     const i = keys.map((_, k) => k).filter((k) => rest.startsWith(keys[k])).sort((a, b) => keys[b].length - keys[a].length)[0];
     return i === undefined ? 'back' : `add-${i}`;
+  }
+  /** Son okumada yanlış duran satırlar, ekrandaki sırayla (satır numarası 1’den). */
+  function wrongLines(S) {
+    const it = item(S), shown = S.queue[S.i].order.filter((i) => i < it.slots.length);
+    return shown.map((slot, n) => ({ line: n + 1, slot: it.slots[slot], bad: S.val[slot] !== it.slots[slot].a })).filter((x) => x.bad);
+  }
+  /** Balondaki söz: anahtar ve boşlukları. Ekrandaki duruma uymayan hiçbir şey söylemez. */
+  function message(S) {
+    const l = level(S), key = S.fb.key, it = item(S);
+    if (l.view === 'front' && (key.startsWith('hint.') || key === 'fb.E_SON')) {
+      const bad = wrongLines(S);
+      if (key === 'fb.E_SON') return { key, vars: { n: bad.length } };
+      if (!bad.length) return { key: 'hint.frontOk', vars: {} };
+      if (key === 'hint.1') return { key: 'hint.front1', vars: { n: bad.length } };
+      if (key === 'hint.2') return { key: 'hint.front2', vars: { rules: [...new Set(bad.map((x) => x.slot.rule))].join(', ') } };
+      return { key: 'hint.front3', vars: { line: bad[0].line, why: bad[0].slot.why } };
+    }
+    if (isCut(l) && key === 'hint.2') return { key: 'hint.kes2', vars: { n: S.queue[S.i].words.filter((w, i) => byKey(S.li, w).a && S.val[i] === 0).length } };
+    if (key === 'fb.kesYer' && S.miss) {
+      const m = byKey(S.li, S.miss.k), c = Array.from(m.t), letter = (ch) => /\p{L}/u.test(ch || '');
+      let from = S.miss.at, to = S.miss.at;
+      while (from > 0 && letter(c[from - 1])) from -= 1;
+      while (to < c.length && letter(c[to])) to += 1;
+      const added = Array.from(m.a).slice(cutOf(m) + 1).join('');
+      const what = /^k[iü]/.test(added) ? 'bağlayan “ki”' : /^m[ıiuü]/.test(added) ? 'soru eki' : '“o da” diyen bağlaç';
+      return { key, vars: { left: c.slice(from, S.miss.at).join(''), right: c.slice(S.miss.at, to).join(''), what } };
+    }
+    if (key === 'fb.ok' || key === 'hint.2') return { key, vars: { say: it.ok } };
+    if (key === 'hint.1') return { key, vars: { say: l.ask } };
+    return { key, vars: { means: it.means } };
   }
   function goodActions(S) {
     const one = { misprint: 'fix', printed: 'next', page: 'turn' }[S.stage];
@@ -202,7 +250,7 @@
         } else it.slots.forEach((s, i) => s.o.forEach((_, o) => { if (S.val[i] !== o) a.push({ id: `s-${i}-${o}`, type: 'set' }); }));
         if (ready(S)) a.push({ id: 'go', type: 'go' });
         // İkinci ipucu cevabı açar; ancak bir yanlış baskıdan sonra gelir.
-        if (!S.queue[S.i].guided && S.hint < (S.wrong ? 2 : 1)) a.push({ id: 'hint', type: 'hint' });
+        if (!S.queue[S.i].guided && S.hint < (S.wrong ? (level(S).view === 'front' ? 3 : 2) : 1)) a.push({ id: 'hint', type: 'hint' });
       } else if (S.stage === 'misprint') a.push({ id: 'fix', type: 'fix' });
       else if (S.stage === 'printed') a.push({ id: 'next', type: 'next' });
       else if (S.stage === 'page') a.push({ id: 'turn', type: 'turn' });
@@ -223,8 +271,9 @@
         return;
       }
       if (id === 'turn') {
-        if (S.li >= C.LEVELS.length - 1) { Object.assign(S, { stage: 'done', fb: { key: 'fb.page', tone: 'ok' } }); return; }
-        S.li += 1; openLevel(S); return;
+        const next = C.LEVELS.findIndex((_, i) => !S.pages.some((p) => p.li === i));
+        if (next < 0) { Object.assign(S, { stage: 'done', fb: { key: 'fb.page', tone: 'ok' } }); return; }
+        S.li = next; openLevel(S); return;
       }
       if (id === 'hint') {
         S.hint += 1;
@@ -239,7 +288,7 @@
     },
     status(S) { return S.stage === 'done' ? 'won' : 'playing'; },
     phase(S) { return S.stage === 'done' ? 'done' : S.stage !== 'page' && S.queue[S.i].guided ? 'guided' : LEVELS[S.li].phase; },
-    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, (S.li + (S.stage === 'page' ? 1 : S.i / S.queue.length)) / C.LEVELS.length); },
+    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, (S.pages.length + (S.stage === 'page' ? 0 : S.i / S.queue.length)) / C.LEVELS.length); },
     tags(S, a) {
       if (a.id === 'look') return [];
       return [`K1:${goodActions(S).has(a.id) ? 'follow' : 'violate'}`];
@@ -251,5 +300,5 @@
     },
   };
   window.GAME_RULES = RULES;
-  RULES.cutOf = cutOf;
+  Object.assign(RULES, { cutOf, message });
 })();

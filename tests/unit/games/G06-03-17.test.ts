@@ -15,6 +15,7 @@ new Function('window', readFileSync(join(dir, 'game', 'kesme.js'), 'utf8'))(w);
 const K = w.KESME;
 const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
 const fresh = (seed = 1): any => R.init(seed, tools(seed));
+const say = (m: any): string => String(tr[m.key]).replace(/\{(\w+)\}/g, (_, v) => String(m.vars[v] ?? ''));
 const ids = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const act = (S: any, id: string) => { expect(ids(S), `${S.li}/${S.queue[S.i].k}: ${id}`).toContain(id); R.apply(S, { id }); return S.events as any[]; };
 const good = (S: any, sink: any[] = []) => { sink.push(...act(S, [...R.goodActions(S)][0] as string)); };
@@ -169,13 +170,41 @@ describe('kesme işleri', { timeout: 60_000 }, () => {
       expect(seen).toBeGreaterThan(100);
     }
   });
-  it('tepede duran iki şerit, en uzun yazıyla bile üst üste binmez', () => {
-    const text = cuts.flatMap((l) => l.items.map((i: any) => i.t)).sort((a: string, b: string) => K.width(b) - K.width(a))[0];
-    for (const count of [2, 5]) for (let t = 0; t < 40; t += 0.05) {
-      const up = Array.from({ length: count }, (_, s) => K.pose(s, count, t, text)).filter((p: any) => p.live && p.y < 345);
-      for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
-        expect(Math.abs(up[i].x - up[j].x) < K.width(text) * 0.6 && Math.abs(up[i].y - up[j].y) < 40, `${count} ${t.toFixed(2)}`).toBe(false);
+  it('bütün uçuş boyunca iki şeridin yazısı üst üste binmez; iki ekran boyu aynı sanal gökyüzünü ölçekler', () => {
+    const texts = cuts.flatMap((l) => l.items.map((i: any) => i.t as string));
+    for (const t of texts) expect(K.width(t), t).toBeLessThanOrEqual(K.MAXW);
+    const longest = [...texts].sort((a, b) => K.width(b) - K.width(a)).slice(0, 2), shortest = [...texts].sort((a, b) => K.width(a) - K.width(b))[0];
+    /** Döndürülmüş şeridin kapladığı kutu. */
+    const box = (p: any, text: string) => { const c = Math.abs(Math.cos(p.angle)), s = Math.abs(Math.sin(p.angle)), hw = (K.width(text) * c + K.HEIGHT * s) / 2, hh = (K.width(text) * s + K.HEIGHT * c) / 2; return [p.x - hw, p.x + hw, p.y - hh, p.y + hh]; };
+    let overlaps = 0, two = 0, frames = 0;
+    for (const set of [longest, [longest[0], shortest]]) for (const count of [2, 3, 4, 5]) for (let t = 0; t < 60; t += 0.02) {
+      const live = Array.from({ length: count }, (_, i) => ({ p: K.pose(i, count, t, set[i % 2]), text: set[i % 2] })).filter((x) => x.p.live && x.p.y < K.H + K.HEIGHT / 2);
+      frames++; if (live.length >= 2) two++;
+      for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+        const a = box(live[i].p, live[i].text), b = box(live[j].p, live[j].text);
+        if (Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0 && Math.min(a[3], b[3]) - Math.max(a[2], b[2]) > 0) overlaps++;
       }
+    }
+    expect(overlaps).toBe(0);
+    // Tempo: havada çoğu zaman en az iki şerit vardır.
+    expect(two / frames).toBeGreaterThan(0.5);
+  });
+  it('ikinci ipucu o an havadaki şeritleri anlatır, son kesilenin sözünü yinelemez', () => {
+    for (const l of cuts) {
+      const S = toCut(l.n), i = slot(S, false);
+      act(S, `cut-${i}-${cutAt(S, i)}`); act(S, 'hint'); act(S, 'hint');
+      const m = R.message(S);
+      expect(m.key).toBe('hint.kes2');
+      expect(m.vars.n).toBe(S.queue[S.i].words.filter((k: string, n: number) => R.byKey(S.li, k).a && S.val[n] === 0).length);
+    }
+  });
+  it('yanlış yerden kesince ne bölündüğü söylenir, doğrusu yazılmaz', () => {
+    for (const l of cuts) {
+      const S = toCut(l.n), i = slot(S, true), it = R.byKey(S.li, S.queue[S.i].words[i]);
+      const k = K.gaps(it.t).find((g: number) => g !== R.cutOf(it));
+      act(S, `cut-${i}-${k}`);
+      const m = R.message(S), line = say(m);
+      expect(m.key).toBe('fb.kesYer'); expect(line).toContain(m.vars.left); expect(line).not.toContain(it.a);
     }
   });
   it('kesik yeri bir parmak eninde doğru yere oturur; uzağa vurulursa oturmaz', () => {
@@ -219,7 +248,66 @@ describe('kesme işleri', { timeout: 60_000 }, () => {
   });
 });
 
+describe('yardım sözü ekrandaki sayfaya uyar', { timeout: 120_000 }, () => {
+  /** Sayfa yanlışken hiçbir söz “temiz / her şey doğru” diyemez. */
+  const CLEAN = /temiz|yanlış satır yok|kuralına uygun|hepsi doğru/i;
+  const spoil = (S: any) => {
+    const it = R.item(S);
+    if (it.seq) { while (R.text(S) === R.answer(it) || !R.text(S)) act(S, ids(S).find((a) => a.startsWith('add-'))!); return; }
+    const i = it.slots.findIndex((x: any) => x.o.length > 1);
+    for (let n = 0; n < it.slots.length; n++) if (n !== i && S.val[n] !== it.slots[n].a) act(S, `s-${n}-${it.slots[n].a}`);
+    const bad = (it.slots[i].a + 1) % it.slots[i].o.length;
+    if (S.val[i] !== bad) act(S, `s-${i}-${bad}`);
+  };
+  it('her dizgi işinde yanlış sayfada ipuçları ve uyarılar “temiz” demez', () => {
+    for (const l of levels) for (let seed = 1; seed <= 6; seed++) {
+      const S = toWork(atLevel(l.n, seed));
+      spoil(S); act(S, 'go'); expect(S.stage, l.id).toBe('misprint');
+      expect(say(R.message(S)), l.id).not.toMatch(CLEAN);
+      act(S, 'fix');
+      for (let n = 0; n < 4 && ids(S).includes('hint'); n++) { act(S, 'hint'); const line = say(R.message(S)); expect(line, `${l.id} ipucu ${S.hint}`).not.toMatch(CLEAN); expect(line).not.toContain('{'); }
+    }
+  });
+  it('son okumada yardım üç adımdır: kaç satır, hangi konu, hangi satır; doğrusu yazılmaz', () => {
+    const l = levels[19];
+    for (let seed = 1; seed <= 30; seed++) {
+      const S = toWork(atLevel(l.n, seed)); spoil(S); act(S, 'go'); act(S, 'fix');
+      const it = R.item(S), bad = it.slots.filter((s: any, i: number) => S.val[i] !== s.a);
+      act(S, 'hint'); expect(R.message(S)).toMatchObject({ key: 'hint.front1', vars: { n: bad.length } });
+      act(S, 'hint'); expect(R.message(S).key).toBe('hint.front2');
+      act(S, 'hint'); const m = R.message(S); expect(m.key).toBe('hint.front3');
+      const shown = S.queue[S.i].order.filter((i: number) => i < it.slots.length)[m.vars.line - 1];
+      expect(S.val[shown]).not.toBe(it.slots[shown].a);
+      for (const k of ['hint.front1', 'hint.front2', 'hint.front3']) expect(say({ key: k, vars: m.vars })).not.toContain(it.slots[shown].o[0]);
+    }
+    for (const x of l.items) for (const s of x.slots) { expect(s.rule).toBeTruthy(); expect(s.why).not.toContain(s.o[0]); expect(s.why.split(/\s+/).length).toBeLessThanOrEqual(17); }
+  });
+});
+
 describe('kayıt', () => {
+  it('bozuk kayıt hata atmaz; baştan güvenle başlanır', () => {
+    const base = () => { const S = atLevel(5); return JSON.parse(JSON.stringify(S)); };
+    const breaks: ((s: any) => void)[] = [
+      (s) => { s.val = []; }, (s) => { s.pages = [null]; }, (s) => { delete s.errors; }, (s) => { delete s.total; }, (s) => { s.queue = []; },
+      (s) => { s.queue[s.i] = null; }, (s) => { s.rows = null; }, (s) => { s.li = 99; }, (s) => { s.stage = 'x'; }, (s) => { delete s.r2; },
+      (s) => { s.val = [9, 9, 9]; }, (s) => { delete s.fb; }, (s) => { s.pages[0].rows = [null]; }, (s) => { delete s.queue[s.i].order; },
+    ];
+    for (const [n, f] of breaks.entries()) for (const v of [4, 3]) { const s = base(); s.v = v; f(s); let out: any; expect(() => { out = R.migrate(s); }, `${n}`).not.toThrow(); if (out) { expect(() => finish(out), `${n} v${v}`).not.toThrow(); expect(out.stage).toBe('done'); } }
+    for (const junk of [1, 'x', [], {}, { v: 3 }, { v: 3, pages: [null], li: 2 }]) expect(R.migrate(junk)).toBeNull();
+  });
+  it('sürüm 3 kaydında atlanan kesme işleri sonradan açılır; yapılanlar korunur', () => {
+    const v3 = (S: any) => ({ ...JSON.parse(JSON.stringify(S)), v: 3, li: levels.findIndex((l) => l.n === R.level(S).n), pages: S.pages.filter((p: any) => all[p.li].view !== 'slice').map((p: any) => ({ rows: p.rows })) });
+    for (const n of [3, 9, 20]) {
+      const S = atLevel(n), T = R.migrate(v3(S));
+      expect(R.level(T).n).toBe(n); const kept = T.pages.length; expect(kept).toBe(n - 1);
+      const events: any[] = []; finish(T, events);
+      expect(T.stage).toBe('done'); expect(T.pages).toHaveLength(all.length);
+      expect(new Set(events.filter((e) => e.type === 'level_completed').map((e) => e.payload.levelId)).size).toBe(all.length - kept);
+    }
+    // Gazeteyi bitirmiş eski kayıt: beş kesme işi açılır.
+    const done = finish(fresh(4)); const old = R.migrate({ ...v3(done), stage: 'done', li: 19 });
+    expect(old.stage).toBe('page'); finish(old); expect(old.pages).toHaveLength(all.length);
+  });
   it('kesme işleri yokken alınmış (sürüm 3) kayıt aynı işten sürer', () => {
     const S = atLevel(6); for (let n = 0; n < 2; n++) good(S);
     const old = { ...JSON.parse(JSON.stringify(S)), v: 3, li: 5, pages: S.pages.filter((p: any) => all[p.li].view !== 'slice').map((p: any) => ({ rows: p.rows })) };

@@ -75,3 +75,10 @@ Beş iş meyve kesme oyunlarının kuralıyla oynanır: cümle şeritleri aşağ
 - Aynı savurmada iki yanlış yazı kesilince “İkisi birden!” çıkar.
 - Sıra: 2, 6, 11, 20 ve 24. işler (da/de, ki, mi, aynı söz, karışık). “Şey” yazımı T.Y.6.18 6. sınıf notundaki kapsamda sayılmadığı için eklenmedi.
 - Uçuş, kesik ve dalga kuralları `game/kesme.js` ile `game/rules.js` içinde belirlenimcidir; görünüm `game/kesme-view.js`.
+
+## Sayım (2026-12-31 incelemesi)
+25 iş oynanır; **23 farklı görev** sayılır: 24. ve 25. sıradaki iş sayımı içinde da/de, ki, mi kesme eylemi öncekilerle aynıdır (yineleme). Hedef 20 farklı görevin üstündedir.
+- Uçan şeritler iki sütunda atılır; bir sütunda aynı anda tek şerit vardır, yazılar üst üste binmez.
+- Son okumada yardım üç adımdır: kaç satır yanlış, konusu, hangi satır ve nedeni. Sözler sayfanın o anki hâlinden üretilir (`rules.message`).
+- Eski (sürüm 3) kayıtta atlanmış kesme işleri, süren iş bittikten sonra sırayla açılır. Bozuk kayıt yok sayılır, oyun baştan başlar.
+
