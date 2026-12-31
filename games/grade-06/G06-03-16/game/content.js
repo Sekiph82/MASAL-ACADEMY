@@ -52,19 +52,19 @@
     pmasal: peel(['masal'], ['masal'], ['masal: hayale dayanan hikâye.'], '“masal”: sökülecek ek var mı? Yoksa “Kök bu” de.'),
     pbalikcilar: peel(['balık', 'çı', 'lar'], ['balik', 'balikci', 'balikci'], ['balık: suda yaşayan hayvan.', 'balıkçı: balık tutan veya satan.', 'balıkçılar: birden çok balıkçı.'], '“Balıkçılar ağlarını topluyor.” İlk kelimeyi köküne kadar sök.'),
     pkazak: peel(['kazak'], ['kazak'], ['kazak: örme üst giysisi.'], '“Dedem kazak giydi.” “kazak” kelimesini köküne kadar sök.'),
-    pyolcular: peel(['yol', 'cu', 'lar'], ['yol', 'yol', 'yol'], ['yol: gidip gelinen yer.', 'yolcu: yolculuğa çıkan kişi.', 'yolcular: birden çok yolcu.'], '“Yolcular otobüse bindi.” İlk kelimeyi köküne kadar sök.'),
+    pyolcular: peel(['yol', 'cu', 'lar'], ['yol', 'yolcu', 'yolcu'], ['yol: gidip gelinen yer.', 'yolcu: yolculuğa çıkan kişi.', 'yolcular: birden çok yolcu.'], '“Yolcular otobüse bindi.” İlk kelimeyi köküne kadar sök.'),
     // ---------- 3 ek var mı yok mu
-    balik: word('balık', 'balık', 'balik', 'balık: suda yaşayan hayvan. Ek almamış, kendisi kök.', { traps: { 3: { pic: 'bal', say: '“bal” tatlı bir yiyecektir; balıkla anlam bağı yok. “-ık” burada ek değil.' } } }),
-    balikci: word('balıkçı', 'balık', 'balikci', 'balıkçı: balık tutan veya satan kişi.', { traps: { 3: { pic: 'bal', say: '“bal” balıkla ilgili değil. Balıkçı balıkla uğraşır.' } } }),
-    pastaci: word('pastacı', 'pasta', 'pastaci', 'pastacı: pasta yapan veya satan kişi.', { traps: { 3: { pic: 'pas', say: '“pas” metaldeki lekedir; pastacıyla bağı yok.' } } }),
-    kazak: word('kazak', 'kazak', 'kazak', 'kazak: örme üst giysisi. Ek almamış, kendisi kök.', { traps: { 3: { pic: 'kaz', say: '“kaz” bir kuştur; kazakla anlam bağı yok.' } } }),
-    masal: word('masal', 'masal', 'masal', 'masal: hayale dayanan hikâye. Ek almamış, kendisi kök.', { traps: { 4: { pic: 'masa', say: '“masa” bir eşyadır; masalla anlam bağı yok.' } } }),
-    pasta: word('pasta', 'pasta', 'pasta', 'pasta: tatlı bir yiyecek. Ek almamış, kendisi kök.', { traps: { 3: { pic: 'pas', say: '“pas” metaldeki lekedir; pastayla bağı yok.' } } }),
+    balik: word('balık', 'balık', 'balik', 'balık: suda yaşayan hayvan. Ek almamış, kendisi kök.', { machine: 3, traps: { 3: { pic: 'bal', say: '“bal” tatlı bir yiyecektir; balıkla anlam bağı yok. “-ık” burada ek değil.' } } }),
+    balikci: word('balıkçı', 'balık', 'balikci', 'balıkçı: balık tutan veya satan kişi.', { machine: 5, traps: { 3: { pic: 'bal', say: '“bal” balıkla ilgili değil. Balıkçı balıkla uğraşır.' } } }),
+    pastaci: word('pastacı', 'pasta', 'pastaci', 'pastacı: pasta yapan veya satan kişi.', { machine: 3, traps: { 3: { pic: 'pas', say: '“pas” metaldeki lekedir; pastacıyla bağı yok.' } } }),
+    kazak: word('kazak', 'kazak', 'kazak', 'kazak: örme üst giysisi. Ek almamış, kendisi kök.', { machine: 3, traps: { 3: { pic: 'kaz', say: '“kaz” bir kuştur; kazakla anlam bağı yok.' } } }),
+    masal: word('masal', 'masal', 'masal', 'masal: hayale dayanan hikâye. Ek almamış, kendisi kök.', { machine: 4, traps: { 4: { pic: 'masa', say: '“masa” bir eşyadır; masalla anlam bağı yok.' } } }),
+    pasta: word('pasta', 'pasta', 'pasta', 'pasta: tatlı bir yiyecek. Ek almamış, kendisi kök.', { machine: 3, traps: { 3: { pic: 'pas', say: '“pas” metaldeki lekedir; pastayla bağı yok.' } } }),
     // ---------- 5 yeni kelime yapanlar (seç ve gönder)
-    ailegoz: crates('set', [yes('gözlük'), yes('gözlükçü'), no('gözler', 'E_YAPIM_CEKIM', '“gözler” hâlâ göz; yalnız sayısı arttı.'), no('gözüm', 'E_YAPIM_CEKIM', '“gözüm” yine göz; kimin olduğunu söyler.')], { row: '', pic: 'goz', order: '“göz”den yeni kelime olanları indir, “Gönder”e bas.', made: 'gözlük, gözlükçü', mean: 'Yapım eki yeni kelime yapar; çekim eki kelimeyi cümleye uydurur.' }),
-    aileyol: crates('set', [yes('yolcu'), no('yollar', 'E_YAPIM_CEKIM', '“yollar” hâlâ yol; yalnız sayısı arttı.'), no('yoldan', 'E_YAPIM_CEKIM', '“yoldan” hâlâ yol; ayrıldığın yeri söyler.'), no('yolda', 'E_YAPIM_CEKIM', '“yolda” hâlâ yol; bulunduğun yeri söyler.')], { pic: 'yol', order: '“yol”dan yeni kelime olanları indir, “Gönder”e bas.', made: 'yolcu', mean: 'yolcu yeni bir kelime: yolculuğa çıkan kişi.' }),
-    ailekitap: crates('set', [yes('kitapçı'), yes('kitaplık'), yes('kitapçık'), no('kitaplar', 'E_YAPIM_CEKIM', '“kitaplar” hâlâ kitap; yalnız sayısı arttı.')], { pic: 'kitaplar', order: '“kitap”tan yeni kelime olanları indir, “Gönder”e bas.', made: 'kitapçı, kitaplık, kitapçık', mean: 'Üç yeni kelime çıktı: satıcı, mobilya, küçük kitap.' }),
-    ailesut: crates('set', [yes('sütçü'), yes('sütlü'), no('sütler', 'E_YAPIM_CEKIM', '“sütler” hâlâ süt; yalnız sayısı arttı.'), no('sütten', 'E_YAPIM_CEKIM', '“sütten” hâlâ süt; neyden olduğunu söyler.')], { pic: 'sut', order: '“süt”ten yeni kelime olanları indir, “Gönder”e bas.', made: 'sütçü, sütlü', mean: 'sütçü ve sütlü yeni kelimelerdir.' }),
+    ailegoz: crates('belt', [yes('gözlük'), yes('gözlükçü'), no('gözler', 'E_YAPIM_CEKIM', '“gözler” hâlâ göz; yalnız sayısı arttı.'), no('gözüm', 'E_YAPIM_CEKIM', '“gözüm” yine göz; kimin olduğunu söyler.')], { row: '', pic: 'goz', order: '“göz”den gelen kelimeleri ayır: yeni kelime mi, aynı şey mi?', made: 'gözlük, gözlükçü', mean: 'Yapım eki yeni kelime yapar; çekim eki kelimeyi cümleye uydurur.' }),
+    aileyol: crates('belt', [yes('yolcu'), no('yollar', 'E_YAPIM_CEKIM', '“yollar” hâlâ yol; yalnız sayısı arttı.'), no('yoldan', 'E_YAPIM_CEKIM', '“yoldan” hâlâ yol; ayrıldığın yeri söyler.'), no('yolda', 'E_YAPIM_CEKIM', '“yolda” hâlâ yol; bulunduğun yeri söyler.')], { pic: 'yol', order: '“yol”dan gelen kelimeleri ayır: yeni kelime mi, aynı şey mi?', made: 'yolcu', mean: 'yolcu yeni bir kelime: yolculuğa çıkan kişi.' }),
+    ailekitap: crates('belt', [yes('kitapçı'), yes('kitaplık'), yes('kitapçık'), no('kitaplar', 'E_YAPIM_CEKIM', '“kitaplar” hâlâ kitap; yalnız sayısı arttı.')], { pic: 'kitaplar', order: '“kitap”tan gelen kelimeleri ayır: yeni kelime mi, aynı şey mi?', made: 'kitapçı, kitaplık, kitapçık', mean: 'Üç yeni kelime çıktı: satıcı, mobilya, küçük kitap.' }),
+    ailesut: crates('belt', [yes('sütçü'), yes('sütlü'), no('sütler', 'E_YAPIM_CEKIM', '“sütler” hâlâ süt; yalnız sayısı arttı.'), no('sütten', 'E_YAPIM_CEKIM', '“sütten” hâlâ süt; neyden olduğunu söyler.')], { pic: 'sut', order: '“süt”ten gelen kelimeleri ayır: yeni kelime mi, aynı şey mi?', made: 'sütçü, sütlü', mean: 'sütçü ve sütlü yeni kelimelerdir.' }),
     // ---------- 6 iki makine: yeni kelime mi, sayı/yer mi
     tsut: twin('süt', 'çü', 'ler', 'lar', { pic: 'sut', newPic: 'sutcu', b_: 'many', order: '“Köyden ___ geldi.” (süt) Makineleri besle.' }),
     tkitap: twin('kitap', 'çı', 'lar', 'ler', { pic: 'kitaplar', newPic: 'kitapci', b_: 'many', order: '“Çarşıda ___ yan yana.” (kitap) Makineleri besle.' }),
@@ -90,7 +90,7 @@
     onayak: sign('ayakkabılık', 'ayakkabı', 'Taban diken ustanın dükkânı: tabela yanlış.', '“ayakkabılık”: ayakkabı konan dolap.', [yes('cı'), no('lar', 'E_ANLAM', '“ayakkabılar”: birden çok ayakkabı.'), no('da', 'E_ANLAM', '“ayakkabıda”: ayakkabının içinde.')], { made: 'ayakkabıcı', mean: 'ayakkabıcı: ayakkabı yapan veya satan.' }),
     // ---------- 9 cümlede ne anlatılıyor (resim indir)
     cmkitaplik: crates('one', [yes('kitaplık', 'kitaplik'), no('kitapçı', 'E_ANLAM', 'Cümlede “camı sildi” diyor: bir eşya. Kitapçı kitap satar.', 'kitapci'), no('kitaplar', 'E_ANLAM', '“kitaplık” kitapların kendisi değil, durdukları yerdir.', 'kitaplar')], { order: '“Dedem, ciltleri dizdiği mobilyanın camını sildi.” Hangisi?', made: 'kitaplık', mean: '“-lık” burada eşya adı yaptı.' }),
-    cmtuzluk: crates('one', [yes('tuzluk', 'tuzluk'), no('tuz', 'E_ANLAM', 'Masaya istenen tuzun kendisi değil, kabı.', 'tuz'), no('çorba', 'E_ANLAM', 'Cümlede bir kap isteniyor, yemek değil.', 'corba')], { order: '“Serpmek için o küçük kabı uzatır mısın?” İstenen hangisi?', made: 'tuzluk', mean: '“-luk” burada kap adı yaptı.' }),
+    cmtuzluk: crates('one', [yes('tuzluk', 'tuzluk'), no('tuz', 'E_ANLAM', 'Masaya istenen tuzun kendisi değil, kabı.', 'tuz'), no('çorba', 'E_ANLAM', 'Cümlede bir kap isteniyor, yemek değil.', 'kase')], { order: '“Serpmek için o küçük kabı uzatır mısın?” İstenen hangisi?', made: 'tuzluk', mean: '“-luk” burada kap adı yaptı.' }),
     cmgozluk: crates('one', [yes('gözlükçü', 'gozlukcu'), no('gözlük', 'E_ANLAM', 'Gözlük onaramaz; onaran bir kişi.', 'gozluk'), no('göz', 'E_ANLAM', 'Sapı onaran bir meslek sahibi.', 'goz')], { order: '“Camlı çerçevemin sapını ustası onardı.” Onaran hangisi?', made: 'gözlükçü', mean: '“-çü” meslek adı yaptı.' }),
     cmkulak: crates('one', [yes('kulaklık', 'kulaklik'), no('kulak', 'E_ANLAM', 'Çekmeceye kulağın konmaz; bir eşya.', 'kulak'), no('balıkçı', 'E_ANLAM', 'Cümlede bir eşyadan söz ediliyor.', 'balikci')], { order: '“Müzik dinlediğim aracı çekmeceye koydum.” Hangisi?', made: 'kulaklık', mean: '“-lık” araç adı yaptı.' }),
     // ---------- 10 eke uygun kök (ek bekliyor): her çeldirici de gerçek bir kelime kurar
@@ -102,14 +102,14 @@
     mudisci: crates('seq', [yes('diş', null, 0), yes('çi', null, 1), no('göz', 'E_ANLAM', 'Ağrıyan yer göz değil.'), no('siz', 'E_ANLAM', '“dişsiz” dişi olmayan demektir.')], { pic: null, order: '“Ağzımda sızı var, beni iyileştirecek birini arıyorum.”', made: 'dişçi', solvedPic: 'disci', mean: 'diş + -çi: diş hekimi.' }),
     mutuzluk: crates('seq', [yes('tuz', null, 0), yes('luk', null, 1), no('süt', 'E_ANLAM', 'Sofrada serpilen şey istiyor.'), no('suz', 'E_ANLAM', '“tuzsuz” kap değildir.')], { order: '“Sofraya, yemeğe serpeceğim şeyi koyacak bir kap lazım.”', made: 'tuzluk', solvedPic: 'tuzluk', mean: 'tuz + -luk: tuz kabı.' }),
     mubalik: crates('seq', [yes('balık', null, 0), yes('çı', null, 1), no('bal', 'E_ANLAM', 'Ağla denizden bal tutulmaz.'), no('lı', 'E_ANLAM', '“balıklı” içinde balık olan demektir.')], { order: '“Ağını denize atıp akşam tezgâh açan birini arıyorum.”', made: 'balıkçı', solvedPic: 'balikci', mean: 'balık + -çı: balık tutan veya satan kişi.' }),
-    muayak: crates('seq', [yes('ayakkabı', null, 0), yes('cı', null, 1), no('halı', 'E_ANLAM', 'Tabanı açılan şey halı değil.'), no('sız', 'E_ANLAM', '“-sız” yokluk bildirir; kişi yapmaz.')], { order: '“Tabanım açıldı, onu dikecek bir usta arıyorum.”', made: 'ayakkabıcı', mean: 'ayakkabı + -cı: ayakkabı yapan veya satan kişi.' }),
+    muayak: crates('seq', [yes('ayakkabı', null, 0), yes('cı', null, 1), no('halı', 'E_ANLAM', 'Tabanı açılan şey halı değil.'), no('sız', 'E_ANLAM', '“-sız” yokluk bildirir; kişi yapmaz.')], { order: '“Pabucumun tabanı açıldı, onu dikecek bir usta arıyorum.”', made: 'ayakkabıcı', mean: 'ayakkabı + -cı: ayakkabı yapan veya satan kişi.' }),
     // ---------- 12 aileyi topla: kökle anlam bağı olanları ipiyle çek
     famkar: family('kar', ['karlı', 'kardan'], { kardeş: '“kardeş”: aynı anne babanın çocuğu.', karga: '“karga”: bir kuş.' }, 'Makine topluyor: “kar” ailesi.'),
     fambal: family('bal', ['ballı', 'balcı'], { balık: '“balık”: suda yaşayan hayvan.', balkon: '“balkon”: evin dışa çıkık bölümü.' }, '“bal” ailesini köke çek.'),
     famkaz: family('kaz', ['kazlar', 'kazdan'], { kazak: '“kazak”: örme üst giysisi.', kazan: '“kazan”: büyük kap.' }, 'Kuş olan “kaz”ın ailesini köke çek.'),
     famtuz: family('tuz', ['tuzsuz', 'tuzluk', 'tuzlu'], { tuzak: '“tuzak”: av yakalama düzeni.' }, '“tuz” ailesini köke çek.'),
     famsu: family('su', ['susuz', 'sulu', 'sucu'], { susam: '“susam”: küçük tohumlu bitki.', sucuk: '“sucuk”: baharatlı bir yiyecek.' }, '“su” ailesini köke çek.'),
-    fampas: family('pas', ['paslı', 'paslar'], { pasta: '“pasta”: tatlı bir yiyecek.', paspas: '“paspas”: ayak silinen örtü.' }, '“Demiri pas sarmış.” Son anlamlı kökün ailesini topla: “pas”.'),
+    fampas: family('pas', ['paslı', 'paslar'], { pasta: '“pasta”: tatlı bir yiyecek.', paspas: '“paspas”: ayak silinen örtü.' }, '“Demiri pas sarmış.” “pas” ailesini köke çek.'),
     fammasa: family('masa', ['masada', 'masalar'], { masal: '“masal”: hayale dayanan hikâye.', masaj: '“masaj”: ovarak yapılan bakım.' }, '“Yemek masaya kondu.” “masa” ailesini topla.'),
     famat: family('at', ['atlı', 'atçı'], { atkı: '“atkı”: boyna sarılan örgü.', atlas: '“atlas”: harita kitabı.' }, '“Çiftlikte bir at gördük.” “at” ailesini topla.'),
   };
@@ -122,10 +122,12 @@
   sesler('unince', 'İnce ünlüleri indir.', ['ö', 'i', 'e'], ['ı', 'u'], 'E_UNLU_NITELIK', 'kalın ünlüdür.', 'İnce ünlüler: e i ö ü.');
   sesler('unyuvarlak', 'Dudakları yuvarlayan ünlüleri indir.', ['u', 'ö'], ['a', 'i', 'e'], 'E_UNLU_NITELIK', 'düz ünlüdür.', 'Yuvarlak ünlüler: o ö u ü.');
   sesler('undar', 'Ağzı az açtıran (dar) ünlüleri indir.', ['ı', 'ü'], ['a', 'o', 'e'], 'E_UNLU_NITELIK', 'geniş ünlüdür.', 'Dar ünlüler: ı i u ü. Geniş ünlüler: a e o ö.');
-  sesler('sert', 'Sert ünsüzleri indir.', ['k', 't', 'ş'], ['b', 'm'], 'E_UNSUZ_NITELIK', 'yumuşak ünsüzdür.', 'Sert ünsüzler: ç f h k p s ş t.');
-  sesler('yumusak', 'Yumuşak ünsüzleri indir.', ['b', 'z'], ['ç', 'f', 'p'], 'E_UNSUZ_NITELIK', 'sert ünsüzdür.', 'Yumuşak ünsüzler: sert olmayan ünsüzlerin hepsi.');
-  sesler('sert2', 'Sert ünsüzleri indir.', ['p', 'h'], ['d', 'g', 'l'], 'E_UNSUZ_NITELIK', 'yumuşak ünsüzdür.', 'Sert ünsüzler: ç f h k p s ş t.');
-  sesler('yumusak2', 'Yumuşak ünsüzleri indir.', ['d', 'n', 'r'], ['s', 'h'], 'E_UNSUZ_NITELIK', 'sert ünsüzdür.', 'Yumuşak ünsüzler: sert olmayan ünsüzlerin hepsi.');
+  // ---------- 15 sert / yumuşak: kelimenin harflerine damga vur
+  const stamp = (key, word, hard, mean) => { ITEMS[key] = { kind: 'stamp', word, hard, made: word, mean, order: `“${word}”: ${hard ? 'sert' : 'yumuşak'} ünsüzleri damgala.` }; };
+  stamp('sert', 'kitapçı', true, 'kitapçı: k, t, p, ç sert ünsüzdür.');
+  stamp('yumusak', 'gözlükçü', false, 'gözlükçü: g, z, l yumuşak ünsüzdür.');
+  stamp('sert2', 'balıkçı', true, 'balıkçı: k ve ç sert ünsüzdür.');
+  stamp('yumusak2', 'demirci', false, 'demirci: d, m, r, c yumuşak ünsüzdür.');
 
   // ---------- 14 uyumu bozan kasa
   const bozuk = (key, wrong, goods, fix) => {
@@ -198,9 +200,9 @@
   const TASKS = [
     T('kes', 1, 'Kök ve ek', 'gozluk', ['sutcu', 'disci', 'tuzluk', 'kapiciw', 'simitciw', 'atciw'], 'Kök, anlamlı en küçük parçadır. Parlayan kök bitince bağı işaretle, sonra “Kes”.', 'Kelimenin içindeki, anlamca bağlı en küçük kelime hangisi?'),
     T('kur', 1, 'Dilekten kelime', 'wevsiz', ['wsutcu', 'wgozluk', 'wkitaplik', 'wsusuz', 'wboyaci', 'wtuzsuz'], 'Kasaya dokun: ek sallanır. Sonra kelimenin yanındaki yuvaya tak.', 'İstek kişi mi, eşya mı, “olmayan” mı anlatıyor?', { demo: 'wtuzlu', steps: [['wsutcu', 'wgozluk', 'wkitaplik'], ['wsusuz', 'wboyaci', 'wtuzsuz']] }),
-    T('butun', 1, 'Ek var mı?', 'balik', ['balikci', 'pastaci', 'kazak', 'masal', 'pasta'], 'Her kelime bölünmez! Ayrılan parçanın kelimeyle anlam bağı yoksa ek yoktur: iki ipi de kes, kelime bütün insin.', 'Ayırdığın parçanın bu kelimeyle anlam bağı var mı?', { mix: true }),
+    T('butun', 1, 'Ek var mı?', 'balik', ['balikci', 'pastaci', 'kazak', 'masal', 'pasta'], 'Makine bazen yanlış keser! Ayrılan parçanın kelimeyle anlam bağı yoksa o kesik yanlıştır: yapıştır.', 'Ayırdığın parçanın bu kelimeyle anlam bağı var mı?', { mix: true }),
     T('iki', 1, 'Kökü bulana kadar sök', 'pgozlukcu', ['psutculer', 'pkitaplik', 'ptuzluklar', 'pmasal', 'pbalikcilar', 'pkazak', 'pyolcular'], 'Sondan bir ek sök: bağı işaretle, “Kes”. Sökülecek ek kalmadıysa “Kök bu”.', 'Sondaki parça çıkınca geriye anlamlı bir kelime kalıyor mu?', { demo: 'psimit', steps: [['psutculer', 'pkitaplik', 'ptuzluklar', 'pmasal'], ['pbalikcilar', 'pkazak', 'pyolcular']] }),
-    T('aile', 2, 'Yeni kelime mi?', 'ailegoz', ['aileyol', 'ailekitap', 'ailesut'], '“sucu” sudan başka bir şeydir: yeni kelime. “sular” yine sudur. Yeni kelime olanların ipini kes, sonra “Gönder”.', 'Bu kelime artık başka bir varlığı ya da kişiyi mi anlatıyor?'),
+    T('aile', 2, 'Yeni kelime mi?', 'ailegoz', ['aileyol', 'ailekitap', 'ailesut'], '“sucu” sudan başka bir şeydir: yeni kelime. “sular” yine sudur. Banttaki her kelime için düğmesini seç.', 'Bu kelime artık başka bir varlığı ya da kişiyi mi anlatıyor?'),
     T('cekim', 2, 'İki makine', 'tkitap', ['tgoz', 'ttuz', 'tboya', 'tkitaplik', 'tsimit', 'tbalik'], 'Yeni şey yapan ek soldaki makineye; sayı ya da yer bildiren ek sağdakine gider.', 'Bu ek gelince başka bir şey mi oluyor, yoksa aynı şeyin sayısı ya da yeri mi?', { demo: 'tsut', steps: [['tgoz', 'ttuz', 'tboya'], ['tkitaplik', 'tsimit', 'tbalik']] }),
     T('sira', 2, 'Eklerin sırası', 'srkitap', ['srsimit', 'srtuz', 'srboya'], 'Makine ekleri sırayla alır: önce yeni kelimeyi yapan, sonra çokluk. Kasaları o sırayla indir.', 'Önce ne oluştu, sonra kaç tane oldu?'),
     T('onar', 2, 'Yanlış tabela', 'onsut', ['onkitap', 'ontuz', 'ondemir', 'onbalik', 'onbal', 'onayak'], 'Tabeladaki yanlış parçayı bağından sök, sonra dükkâna uyan eki as.', 'Dükkânda kim çalışıyor, ne satılıyor?', { demo: 'onboya', steps: [['onkitap', 'ontuz', 'ondemir'], ['onbalik', 'onbal', 'onayak']] }),
@@ -210,13 +212,42 @@
     T('yabanci', 3, 'Aileyi topla', 'fambal', ['famkaz', 'famtuz', 'famsu', 'fampas', 'fammasa', 'famat'], 'Kökle anlam bağı olanın ipini çek, sonra “Gönder”. Yalnız harfleri benzeyen aileden değildir.', 'Bu kelimenin anlamı kökle bağlı mı?', { demo: 'famkar', steps: [['famkaz', 'famtuz', 'famsu'], ['fampas', 'fammasa', 'famat']] }),
     T('unlu', 4, 'Ünlü nitelikleri', 'unkalin', ['unince', 'unyuvarlak', 'undar'], 'Ünlüler kalın (a ı o u) ya da ince (e i ö ü) olur. İstenenlerin ipini kes, sonra “Gönder”.', 'Sesi söyle: dil geride mi, dudaklar yuvarlak mı, ağız çok mu açık?'),
     T('bozuk', 4, 'Uyumu bozan', 'bzsokak', ['bzev', 'bzdefter', 'bzdolap'], 'Büyük ünlü uyumu: kalın ünlüden sonra kalın, ince ünlüden sonra ince gelir. Bozuk kasayı bul.', 'Her kelimede kökün son ünlüsüyle ekin ünlüsünü yan yana söyle.'),
-    T('unsuz', 4, 'Sert ve yumuşak', 'sert', ['yumusak', 'sert2', 'yumusak2'], 'Sert ünsüzleri “FıSTıKÇı ŞaHaP” sözünden hatırla: f s t k ç ş h p. Kalanlar yumuşaktır.', 'Ses, FıSTıKÇı ŞaHaP’ın içinde var mı?'),
+    T('unsuz', 4, 'Sert ve yumuşak', 'sert', ['yumusak', 'sert2', 'yumusak2'], 'Sert ünsüzleri “FıSTıKÇı ŞaHaP” sözünden hatırla: f s t k ç ş h p. Kalanlar yumuşaktır. Harflere damga vur, sonra “Gönder”.', 'Ses, FıSTıKÇı ŞaHaP’ın içinde var mı?'),
     T('pekistir', 4, 'Pekiştirme', 'pkmavi', ['pkkirmizi', 'pkbeyaz', 'pktemiz', 'pkyesil'], 'Anlamı güçlendirmek için ilk heceye m, p, r ya da s eklenir: “kapkara” gibi. Doğru harfi indir.', 'Dört seçeneği sesli dene; dilde kullanılanı seç.'),
     T('kaynas', 5, 'Araya giren harf', 'kyaraba', ['kyiki', 'kyoda', 'kyhali'], 'Kökle ek birleşirken iki ünlü yan yana gelecekse araya y, ş, s ya da n girer: “kedi+e” → “kediye”.', 'Cümlede nasıl söylüyorsun? Ağzını dinle.'),
     T('yumusa', 5, 'Ses kapısı', 'gagac', ['gkanat', 'gtop', 'gkopek', 'gcorap', 'gsepet', 'gcocuk', 'gsut'], 'Çarkı çevir: hangi harf neye döner, ya da hiç değişmez? Sonra “Çalıştır”.', 'Kelimeyi ekle birlikte sesli söyle; son ses nasıl çıkıyor?', { demo: 'gkitap', steps: [['gkanat', 'gtop', 'gkopek'], ['gcorap', 'gsepet', 'gcocuk', 'gsut']] }),
     T('dusme', 5, 'Düşen ses', 'dsburun', ['dsagiz', 'dsalin', 'dsboyun', 'dsoyun', 'dskavun', 'dssabun'], 'Bazı kelimeler ek alınca bir ünlüsünü yitirir. Düşen harfe dokun; hiçbiri düşmüyorsa düğmeye bas.', 'Ekli hâlini sesli söyle; hangi ünlü duyulmuyor?', { mix: true }),
     T('benzes', 5, 'Sert ses kardeşliği', 'bndolap', ['bnsokak', 'bnkitap', 'bnsimit', 'bnev', 'bnyol', 'bnbahce'], 'Sert ünsüzle biten köke ek sert başlar (ta, çi), ötekilere yumuşak (de, cü). Uyuma da bak.', 'Kökün son sesi sert mi? Son ünlüsü kalın mı?'),
+    T('ip1', 6, 'İp 1: Salla, kes', 'ip1goz', ['ip1kulak', 'ip1sut', 'ip1kitap'], 'Kasa sallanırken ipi parmağınla kes: doğru anda kes ki Yutak’ın ağzına uçsun. Yalnız doğru eki yedir.', 'Hangi ek, istenen anlamı verir?', { rope: true }),
+    T('ip2', 6, 'İp 2: Sıra kimde?', 'ip2tuz', ['ip2simit', 'ip2yol', 'ip2boya'], 'Bu kasalar iki ipte: hangisini önce keseceğini düşün. Yutak’a önce kökü, sonra eki yedir.', 'Kelime nereden başlar?', { rope: true }),
+    T('ip3', 6, 'İp 3: Baloncuk', 'ip3kitap', ['ip3sut', 'ip3balik', 'ip3yol'], 'Kasa baloncuğa girince yükselir; baloncuğa dokunup patlat. Ekleri sırayla yedir.', 'Önce ne oluşuyor, sonra kaç tane oluyor?', { rope: true }),
+    T('ip4', 6, 'İp 4: Körük', 'ip4boya', ['ip4simit', 'ip4demir', 'ip4odun'], 'Körüğe dokun: hava kasayı iter. Sallandır, sonra doğru anda kes.', 'Kökün son ünlüsü kalın mı, ince mi?', { rope: true }),
+    T('ip5', 6, 'İp 5: Hepsi birden', 'ip5goz', ['ip5tuz', 'ip5odun', 'ip5kitap'], 'Yuvarlak çiviye yaklaşan kasaya kendiliğinden ip atılır. İp, baloncuk, körük: hepsini kullan.', 'Ekler hangi sırayla gelir?', { rope: true }),
   ];
+  // ---------- 21-25 ip bölümleri: hangi kasa, hangi sırayla? Kasayı ipini keserek Yutak'a uçur.
+  const ipli = (key, n, row, list, order, made, mean, pic) => { ITEMS[key] = crates('seq', list, { rope: n, row, order, made, mean, pic }); };
+  const ek = (s, k = 0) => yes(s, null, k), yok = (s, say, err = 'E_ANLAM') => no(s, err, say);
+  ipli('ip1goz', 1, 'göz', [ek('lük'), yok('çü', '“gözcü”: gözetleyen kişi.')], '“Göze takılan araç” olacak: hangi kasa?', 'gözlük', 'gözlük: göze takılan araç.', 'gozluk');
+  ipli('ip1kulak', 1, 'kulak', [ek('lık'), yok('sız', '“kulaksız”: kulağı olmayan.')], '“Kulağa takılıp müzik dinlenen araç” olacak: hangi kasa?', 'kulaklık', 'kulaklık: kulağa takılan araç.', 'kulaklik');
+  ipli('ip1sut', 1, 'süt', [ek('çü'), yok('lü', '“sütlü”: içinde süt olan.')], '“Süt satan kişi” olacak: hangi kasa?', 'sütçü', 'sütçü: süt satan kişi.', 'sutcu');
+  ipli('ip1kitap', 1, 'kitap', [ek('çı'), yok('lık', '“kitaplık”: kitap dizilen mobilya.')], '“Kitap satan kişi” olacak: hangi kasa?', 'kitapçı', 'kitapçı: kitap satan kişi.', 'kitapci');
+  ipli('ip2tuz', 2, '', [ek('tuz', 0), ek('luk', 1), yok('süz', '“-süz” yokluk bildirir; bu kapta tuz olacak.')], '“Sofradaki tuz kabı” olacak: önce kök, sonra ek.', 'tuzluk', 'tuz + -luk: tuz kabı.', 'tuzluk');
+  ipli('ip2simit', 2, '', [ek('simit', 0), ek('çi', 1), yok('siz', '“-siz” yokluk bildirir; satıcıda simit çoktur.')], '“Tepsiyle halka ekmek satan kişi” olacak: önce kök, sonra ek.', 'simitçi', 'simit + -çi: simit satan kişi.', 'simitci');
+  ipli('ip2yol', 2, '', [ek('yol', 0), ek('cu', 1), yok('suz', '“-suz” yokluk bildirir; bu kişi yola çıkıyor.')], '“Bavulunu alıp seyahate çıkan kişi” olacak: önce kök, sonra ek.', 'yolcu', 'yol + -cu: yolculuğa çıkan kişi.', 'yolcu');
+  ipli('ip2boya', 2, '', [ek('boya', 0), ek('cı', 1), yok('sız', '“-sız” yokluk bildirir; bu kişi boyuyor.')], '“Duvarları renklendiren usta” olacak: önce kök, sonra ek.', 'boyacı', 'boya + -cı: boyama işini yapan.', 'boyaci');
+  ipli('ip3kitap', 3, 'kitap', [ek('çı', 0), ek('lar', 1)], '“Kitap satan birden çok kişi” olacak: eklerin sırası?', 'kitapçılar', 'Önce yeni kelime (-çı), sonra çokluk (-lar).', 'kitapci');
+  ipli('ip3sut', 3, 'süt', [ek('çü', 0), ek('ler', 1)], '“Süt satan birden çok kişi” olacak: eklerin sırası?', 'sütçüler', 'Önce yeni kelime (-çü), sonra çokluk (-ler).', 'sutcu');
+  ipli('ip3balik', 3, 'balık', [ek('çı', 0), ek('lar', 1)], '“Ağ atan birden çok kişi” olacak: eklerin sırası?', 'balıkçılar', 'Önce yeni kelime (-çı), sonra çokluk (-lar).', 'balikci');
+  ipli('ip3yol', 3, 'yol', [ek('cu', 0), ek('lar', 1)], '“Seyahate çıkan birden çok kişi” olacak: eklerin sırası?', 'yolcular', 'Önce yeni kelime (-cu), sonra çokluk (-lar).', 'yolcu');
+  ipli('ip4boya', 4, 'boya', [ek('cı'), yok('ci', '“boyaci” diye yazılmaz: son ünlü kalın.', 'E_UYUM')], '“Duvar boyayan usta” olacak: uyuma uyan kasa hangisi?', 'boyacı', 'boyacı: kalın ünlüden sonra kalın.', 'boyaci');
+  ipli('ip4simit', 4, 'simit', [ek('çi'), yok('çı', '“simitçı” diye yazılmaz: son ünlü ince.', 'E_UYUM')], '“Halka ekmek satan kişi” olacak: uyuma uyan kasa hangisi?', 'simitçi', 'simitçi: ince ünlüden sonra ince.', 'simitci');
+  ipli('ip4demir', 4, 'demir', [ek('ci'), yok('cı', '“demircı” diye yazılmaz: son ünlü ince.', 'E_UYUM')], '“Metal döven usta” olacak: uyuma uyan kasa hangisi?', 'demirci', 'demirci: ince ünlüden sonra ince.', null);
+  ipli('ip4odun', 4, 'odun', [ek('cu'), yok('cü', '“oduncü” diye yazılmaz: son ünlü kalın.', 'E_UYUM')], '“Yakacak kesip satan kişi” olacak: uyuma uyan kasa hangisi?', 'oduncu', 'oduncu: kalın ünlüden sonra kalın.', null);
+  ipli('ip5goz', 5, 'göz', [ek('lük', 0), ek('çü', 1), yok('süz', '“-süz” yokluk bildirir.')], '“Camlı çerçeve yapan usta” olacak: iki kasa, sırayla.', 'gözlükçü', 'göz + -lük + -çü.', 'gozlukcu');
+  ipli('ip5tuz', 5, 'tuz', [ek('luk', 0), ek('lar', 1), yok('lük', '“tuzlük” diye yazılmaz: son ünlü kalın.', 'E_UYUM')], '“Sofradaki birden çok tuz kabı” olacak: iki kasa, sırayla.', 'tuzluklar', 'tuz + -luk + -lar.', 'tuzluk');
+  ipli('ip5odun', 5, 'odun', [ek('luk', 0), ek('lar', 1), yok('lik', '“odunlik” diye yazılmaz: son ünlü kalın.', 'E_UYUM')], '“Yakacak konan birden çok yer” olacak: iki kasa, sırayla.', 'odunluklar', 'odun + -luk + -lar.', null);
+  ipli('ip5kitap', 5, 'kitap', [ek('lık', 0), ek('lar', 1), yok('lik', '“kitaplik” diye yazılmaz: son ünlü kalın.', 'E_UYUM')], '“Kitap dizilen birden çok mobilya” olacak: iki kasa, sırayla.', 'kitaplıklar', 'kitap + -lık + -lar.', 'kitaplik');
+
   // Aynı işte karışık sıra: düşen/düşmeyen, ekli/eksiz ikisi de tekrar olarak gelsin.
   const MIX = { kes: [['sutcu', 'disci', 'tuzluk', 'kapiciw'], ['simitciw', 'atciw']], benzes: [['bnsokak', 'bnkitap', 'bnsimit'], ['bnev', 'bnyol', 'bnbahce']], butun: [['balikci', 'pastaci'], ['kazak', 'masal', 'pasta']], dusme: [['dsagiz', 'dsalin', 'dsboyun'], ['dsoyun', 'dskavun', 'dssabun']] };
   for (const t of TASKS) t.planned = t.steps || MIX[t.id] || [t.pool];
@@ -228,6 +259,7 @@
     { n: 3, bg: 'bg-store', name: 'Depo', say: 'Depodayız. Kasalar fısıldaşıyor: “Biz aynı aileden miyiz?”' },
     { n: 4, bg: 'bg-roof', name: 'Çatı', say: 'Çatıdayız. Güvercinler sesleri tekrar ediyor, sen de et!' },
     { n: 5, bg: 'bg-night', name: 'Gece Vardiyası', say: 'Gece vardiyası. Fener bende; harfler uyumasın!' },
+    { n: 6, bg: 'bg-store', name: 'İp Atölyesi', say: 'İp atölyesi! Bu Yutak; yalnız doğru kasayı yutar.' },
   ];
 
   const GATES = ['değişmez', 'p → b', 'ç → c', 't → d', 'k → ğ'];

@@ -1,4 +1,4 @@
-# Seviye planı — 20 ayrı iş (hepsi oynanabilir)
+# Seviye planı — 20 ayrı iş + 5 ip bölümü (hepsi oynanabilir)
 
 Level = çocuğun yaptığı ya da karar verdiği şeyin farklı olduğu iş. Aynı işin başka kelimeyle sorulan örnekleri **tekrar** sayılır, level değildir. Yeniden kurulan altı işte (2, 4, 6, 8, 12, 18): önce makinenin sayılmayan örneği, sonra yardımlı örnek, sonra yalnız iki yeni kelime. Diğer on dört işte henüz 1 rehberli + 1 yardımsız örnek var (iş 3, 18, 19 hariç iki sonraki partide). Yardımsız hatasız çözüm gelmedikçe aynı işten yeni kelime arka arkaya gelir, atlama yoktur. MEB sorusu yeri: her vardiyanın sonu (ortak durak; bu oyunda henüz soru yok).
 
@@ -27,7 +27,7 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 
 ### 3. Ek var mı?
 - Çıktı: DYS.DO.6.1
-- Oyundaki eylem: ya bağı keser ya iki ipi (ek yok)
+- Oyundaki eylem: makinenin kesiğini yargılar (“Doğru kesmiş” ya da “Yapıştır”); sonra bağı keser ya da iki ipi (ek yok)
 - Rehberli örnek: balık
 - Tekrarlar: balıkçı; pastacı; kazak; masal; pasta
 - Yanlış kodu: E_BOLUNMEZ, E_EK_VAR (her yanlışta nedeni yazar)
@@ -49,7 +49,7 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 
 ### 5. Yeni kelime mi?
 - Çıktı: DYS.DO.6.2
-- Oyundaki eylem: yeni kelime olanları seçip gönderir
+- Oyundaki eylem: banttaki her kelimeyi “Yeni kelime” ya da “Aynı şey” rafına yollar
 - Rehberli örnek: gözlük, gözlükçü
 - Tekrarlar: yolcu; kitapçı, kitaplık, kitapçık; sütçü, sütlü
 - Yanlış kodu: E_YAPIM_CEKIM (her yanlışta nedeni yazar)
@@ -148,9 +148,9 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 
 ### 15. Sert ve yumuşak
 - Çıktı: DYS.DO.6.5
-- Oyundaki eylem: ünsüzleri sert/yumuşak ayırır
-- Rehberli örnek: k · t · ş
-- Tekrarlar: b · z; p · h; d · n · r
+- Oyundaki eylem: kelimedeki istenen ünsüzlere damga vurur, sonra “Gönder”
+- Rehberli örnek: kitapçı (sert)
+- Tekrarlar: gözlükçü (yumuşak); balıkçı (sert); demirci (yumuşak)
 - Yanlış kodu: E_UNSUZ_NITELIK (her yanlışta nedeni yazar)
 - İpucu 1: Ses, FıSTıKÇı ŞaHaP’ın içinde var mı?
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
@@ -205,3 +205,15 @@ Kapsam: program kodları 2026-2027 Türkçe programı Ek 1 s.199. “Eklerin sı
 - Görsel/ses: vardiya mekânı, kasa/harf bloğu, kesme, çarpma, doğru ve tekrar-dene sesleri
 
 Tekrar kuralı: işin son örneği yardımsız ve hatasız değilse aynı işten yeni örnek gelir; iş içinde herhangi bir yanlış olduysa sonuncu doğru olsa bile bir yeni örnek daha gelir.
+
+## Vardiya 6 — İp Atölyesi (sahip eklemesi, 21–25)
+
+Kasalar gerçek salınımlı iplerde asılıdır. Çocuk **hangi kasanın, hangi sırayla** gideceğine karar verir; kasayı ipini parmağıyla keserek Yutak'a uçurur. Yanlış kasa geri püskürtülür ve nedeni yazar. Zamanlama kaçırması hata sayılmaz, kayda ve ustalığa girmez. Her iş dört ayrı kelimeliktir; öbür işler gibi iki ayrı kelimede hatasız teslim ustalık sayılır, yanlışta yeni kelime gelir. İpte tahminle geçme bu yüzden öbür vardiyalardan kolaydır (iki kasalıda 1/2): ip bölümleri uygulama bölümüdür, asıl ölçme önceki vardiyalardadır.
+
+| İş | Düzenek | Karar | Çıktı |
+|---|---|---|---|
+| 21 | tek ipli salınım | istenen anlamı veren yapım eki | DYS.DO.6.3 |
+| 22 | iki ip | önce kök, sonra ek | DYS.DO.6.1, 6.2 |
+| 23 | baloncuk | yapım eki, sonra çekim eki | DYS.DO.6.2 |
+| 24 | hava körüğü | ünlü uyumuna uyan yazım | DYS.DO.6.3, 6.5 |
+| 25 | otomatik ip + baloncuk + körük | iki ek, sırayla | DYS.DO.6.1, 6.2 |

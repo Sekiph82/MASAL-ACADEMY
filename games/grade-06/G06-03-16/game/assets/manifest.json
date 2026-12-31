@@ -123,6 +123,17 @@
    }
   },
   {
+   "path": "koruk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "4ae3aed638a28be6eb87634b24cb50ac2fcb598c4ab14b16b606cd809b6f4c13"
+   }
+  },
+  {
    "path": "machine.webp",
    "kind": "image",
    "source": {
@@ -340,6 +351,17 @@
     "manifest": "art/imagegen-3.json",
     "license": "codex-imagegen-owner",
     "sha256": "4b29964a0e99f1d9000811bed509f1cc6056475cb47ae5d3cba7a4a33e9aaf84"
+   }
+  },
+  {
+   "path": "p-kase.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "823c3f485fed8aab2a0733e36f53b5e39ec9dedf8dcd2b8490adbee806c1cb1f"
    }
   },
   {
@@ -604,6 +626,61 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "dd86dc987d8b3c43e8164ee81303196976a60309fcf964aca0aaa25c3bdc44ea"
+   }
+  },
+  {
+   "path": "p-yolcu.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-5.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "51db8713ff7059a3c8134c8ff7fe11133d07a98875618dc330b98dd675498744"
+   }
+  },
+  {
+   "path": "yutak-ac.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "a9f34b0006e444722ec08807c927c2905da3d2308bca52b1acce468679d9cc11"
+   }
+  },
+  {
+   "path": "yutak-bekle.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "eadeda0dedcf4f5a98b6dd1580a2840fe763555057ae704885260e7253cbde77"
+   }
+  },
+  {
+   "path": "yutak-cigne.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "00c998ca623eb3985c2c4ab765cbe24473466be8756c27afcdcded18d1e5376f"
+   }
+  },
+  {
+   "path": "yutak-red.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-4.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "0ef5b6083de8db6083f7d6694d91f1e28851de723b698be7b2da1ec9727ba18f"
    }
   },
   {

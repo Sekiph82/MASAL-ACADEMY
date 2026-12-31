@@ -67,3 +67,7 @@ Süre baskısı, kayıp durumu, sohbet, satın alma, reklam, kişisel veri yok. 
 - Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar. Makine karar verilmeden kelimenin anlamını yazmaz.
 - Vardiya 2-5 yerleşimi 1. vardiyayla aynı kuralı izler; iş listesi `LEVEL_PLAN.md`.
 
+
+## Vardiya 6: ip bölümleri (2026-12-31, sahip kararı)
+
+Kural ve his “Cut the Rope” gibidir; kod, çizim, karakter ve düzenler bizimdir. Parmakla ip kesilir; kasa ağırlığıyla sallanır ve uçar. Yutak (bakır çorba kazanı) kasa yaklaşınca ağzını açar. Üç yıldız süs ödülüdür, ilerlemeye etkisi yoktur. Baloncuk kasayı kaldırır (dokununca patlar), körük iter, yuvarlak çivi yaklaşan kasaya ip atar. Kaçan kasa hemen yeniden asılır; can, süre, puan yoktur. Klavye ve yardımcı teknoloji için her kasanın görünmez dokunuş geçirmeyen bir düğmesi vardır. ERA grafik kiti: 2D tuval, yalnız tuval ayarı ve kare ölçümü kullanılır; 3D etkileri N/A.

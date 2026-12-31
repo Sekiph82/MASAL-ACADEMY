@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-16/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "yolcu.png",
+   "prompt": "A single picture-dictionary figure, centred on a 1024x1024 image: a friendly adult traveller person with a suitcase in one hand and a backpack, walking, full body. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

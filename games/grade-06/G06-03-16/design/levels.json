@@ -70,6 +70,17 @@
       ],
       "goal": "Vardiya 5: Gece Vardiyası, dört ayrı iş.",
       "minutes": 8
+    },
+    {
+      "id": "shift-6",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K5"
+      ],
+      "newConcepts": [],
+      "goal": "Vardiya 6: İp Atölyesi, beş ip bölümü.",
+      "minutes": 8
     }
   ]
 }

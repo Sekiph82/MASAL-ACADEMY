@@ -40,6 +40,7 @@ sheet('icons3.png',3,2,['p-kitaplar','p-ev','p-yol',None,'p-corba','p-kapilar'],
 sheet('parts.png',3,1,['machine','block','crate'],{'_':700,'block':192,'machine':800})
 sheet('icons4.png',3,1,['p-gozlukcu','p-kitapci','p-kitaplik'],300)
 sheet('icons5.png',4,3,['p-kar','p-su','p-at','p-kitap','p-agac','p-kanat','p-top','p-kopek','p-corap','p-sepet','p-cocuk'],300)
+sheet('icons6b.png',4,2,['yutak-bekle','yutak-ac','yutak-cigne','yutak-red','koruk','p-yolcu','p-kase',None],{'_':300,'yutak-bekle':420,'yutak-ac':420,'yutak-cigne':420,'yutak-red':420})
 for nm in ['bg','bg-paint','bg-store','bg-roof','bg-night']:
     p=os.path.join(HERE,'drafts',nm+'.png')
     if os.path.exists(p): Image.open(p).convert('RGB').resize((1536,1024),Image.LANCZOS).save(os.path.join(OUT,nm+'.webp'),quality=80,method=6)
@@ -48,3 +49,7 @@ from PIL import ImageFilter
 for nm in ['p-goz','p-kulak']:
     f=os.path.join(OUT,nm+'.webp'); c=Image.open(f).convert('RGBA'); c.putalpha(c.getchannel('A').filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(0.8))); c.save(f,quality=88,method=6)
 print(sorted(os.listdir(OUT)))
+# yolcu resmi ayrı sayfadan (insan yolcu); kazanlı yolcunun yerine geçer
+p=os.path.join(HERE,'drafts','yolcu.png')
+if os.path.exists(p):
+    a=key(Image.open(p)); c=Image.fromarray(a,'RGBA'); c=c.crop(c.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox()); k=300/max(c.size); c.resize((round(c.width*k),round(c.height*k)),Image.LANCZOS).save(os.path.join(OUT,'p-yolcu.webp'),quality=88,method=6)

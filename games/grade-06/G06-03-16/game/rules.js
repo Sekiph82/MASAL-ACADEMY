@@ -65,11 +65,14 @@
   function emit(S, type, payload) { S.events.push({ type, payload }); }
   function openItem(S) {
     const q = S.queue[S.i], it = item(S);
-    Object.assign(S, { stage: 'work', step: 0, cuts: [], ropes: [true, true], sel: [], done_: [], picked: null, hint: 0, wrong: 0, bad: null, dim: null, mark: null, held: null, peel: 0, fed: [], gate: q.gate0 });
+    Object.assign(S, { stage: 'work', step: 0, cuts: [], ropes: [true, true], sel: [], done_: [], picked: null, hint: 0, wrong: 0, bad: null, dim: null, mark: null, held: null, peel: 0, fed: [], gate: q.gate0, probe: false });
     S.order = q.order;
-    S.fb = { key: q.demo ? 'fb.demo' : q.guided ? 'fb.guided' : `fb.${it.family ? 'family' : it.sign ? 'sign' : it.kind === 'crates' ? it.mode : it.kind === 'word' ? 'work' : it.kind}`, tone: 'info' };
+    S.fb = { key: it.rope ? `fb.rope${it.rope}` : q.demo ? 'fb.demo' : q.guided ? 'fb.guided' : `fb.${it.family ? 'family' : it.sign ? 'sign' : it.kind === 'crates' ? it.mode : it.kind === 'word' ? (it.machine ? 'judge' : 'work') : it.kind}`, tone: 'info' };
   }
-  function openTask(S) { S.run = { total: 0, correct: 0, independent: 0, extra: false }; emit(S, 'level_started', { levelId: LEVELS[S.queue[S.i].t].id, phase: LEVELS[S.queue[S.i].t].phase }); }
+  /** Kelimede ek var mı? “Ek var mı” ve “sökme” işinde ustalık, ekli bir kelimeyi de yardımsız çözmeyi ister. */
+  const suffixed = (k) => { const x = C.ITEMS[k]; return x.kind === 'peel' ? x.parts.length > 1 : x.cuts?.length > 0; };
+  const NEED = { butun: [true, false], iki: [true] };
+  function openTask(S) { S.run = { total: 0, correct: 0, independent: 0, extra: 0, streak: 0, seen: [] }; emit(S, 'level_started', { levelId: LEVELS[S.queue[S.i].t].id, phase: LEVELS[S.queue[S.i].t].phase }); }
 
   function record(S, stepId, correct, code, response) {
     if (!correct) { S.wrong += 1; S.errors[code] = (S.errors[code] || 0) + 1; }
@@ -78,29 +81,34 @@
   }
   function solved(S) {
     const q = S.queue[S.i], it = item(S), L = LEVELS[q.t];
-    const clean = !q.guided && S.hint === 0 && S.wrong === 0;
+    const clean = !q.guided && S.hint === 0 && S.wrong === 0 && !S.probe;
     S.stage = 'solved';
     S.run.total += 1; if (S.wrong === 0) { S.run.correct += 1; if (clean) S.run.independent += 1; }
     S.served += 1; S.total.total += 1; if (clean) S.total.independent += 1;
     for (const w of it.made.split(', ')) if (!S.made.includes(w)) S.made.push(w);
+    S.run.streak = clean ? (S.run.streak || 0) + 1 : 0;
+    if (clean) (S.run.seen ||= []).push(suffixed(q.key));
     emit(S, 'served', null);
     S.fb = { key: 'fb.solved', tone: 'ok' };
     const next = S.queue[S.i + 1];
     if (next && next.t === q.t) return;
-    // İş içinde bir yanlış olduysa, sonuncu doğru olsa bile hata sonrası bir yeni örnek daha gelir (yeniden ölçüm).
-    const recheck = S.run.total > S.run.correct && !S.run.extra;
-    if (clean && !recheck) {
+    const need = NEED[C.TASKS[q.t].id];
+    const missing = need ? need.filter((x) => !(S.run.seen || []).includes(x)) : [];
+    // Ustalık: yardımsız ve yanlışsız art arda iki ayrı örnek. “Ek var mı” işlerinde her türden çözüm aranır (hep aynı düğme yetmez).
+    if (clean && !missing.length && S.run.total - S.run.correct <= 1 && S.run.streak >= 2 + (S.run.total - S.run.correct)) { // yanlışlı işte bir temiz örnek daha istenir
       S.mastered[q.t] = true;
       emit(S, 'level_completed', { levelId: L.id, phase: L.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent });
       if (q.t === 0) emit(S, 'tutorial_completed', { levelId: L.id });
       return;
     }
-    S.run.extra = true;
     // İşin son örneği yardımsız ve hatasız değilse aynı işin başka örneği hemen arkasına eklenir.
     const task_ = C.TASKS[q.t];
     const used = S.queue.filter((e) => e.t === q.t).map((e) => e.key);
-    let pick = task_.pool.find((k) => !used.includes(k));
-    if (!pick) pick = task_.pool[(task_.pool.indexOf(q.key) + 1) % task_.pool.length];
+    const free = task_.pool.filter((k) => !used.includes(k));
+    const pick = free.find((k) => missing.includes(suffixed(k))) || free[0];
+    // Yeni kelime kalmadıysa aynı kelime yeniden sorulmaz: iş ustalık vermeden kapanır (hata, seviyesine döner).
+    if (!pick || S.run.extra >= 3) return;
+    S.run.extra += 1;
     S.queue.splice(S.i + 1, 0, entry(ownRand(S), pick, q.t, false));
   }
   /** Makinenin örneği: çözülmüş hâli gösterilir; sayılmaz, ustalık vermez. */
@@ -111,10 +119,21 @@
     else if (it.kind === 'twin') S.fed = [0, 1];
     else if (it.kind === 'gate') S.gate = gateOf(it);
     else if (it.kind === 'repair') { S.cuts = it.cuts.slice(); S.step = 1; S.done_ = [list.findIndex((c) => c.ok)]; }
-    else if (it.family) S.sel = list.map((c, i) => i).filter((i) => list[i].ok);
+    else if (it.kind === 'letter') { S.picked = it.change < 0 ? null : it.change; }
+    else if (it.kind === 'stamp') S.sel = stamped(it);
+    else if (it.kind === 'word') { S.step = 1; S.cuts = it.cuts.slice(); if (!it.cuts.length) S.ropes = [false, false]; }
+    else if (modeOf(it) === 'set') S.sel = list.map((c, i) => i).filter((i) => list[i].ok);
+    else if (modeOf(it) === 'belt') S.step = list.length;
+    else S.done_ = list.map((c, i) => ({ c, i })).filter(({ c }) => c.ok).sort((a, b) => a.c.n - b.c.n).map(({ i }) => i);
+    S.mark = null; S.held = null;
     S.stage = 'solved';
     S.fb = { key: 'fb.shown', tone: 'ok' };
   }
+  /** Damga işi: istenen sınıftaki ünsüzlerin yerleri. */
+  const HARD = 'çfhkpsşt';
+  const stamped = (it) => chars(it.word).map((c, i) => i).filter((i) => { const c = chars(it.word)[i]; return !VOWEL(c) && HARD.includes(c) === it.hard; });
+  /** Üç yanlıştan sonra makineden yardım istenebilir. */
+  const STUCK = 3;
   function finish(S) {
     S.done = true; S.stage = 'done';
     S.fb = { key: 'ending.won', tone: 'ok' };
@@ -136,6 +155,13 @@
     if (S.queue[S.i].demo) { g.add('show'); return g; }
     const it = view(S), list = cratesAt(S);
     const slot = (i) => S.order.indexOf(i);
+    if (it.machine && !S.step) { g.add(it.cuts.includes(it.machine) ? 'accept' : 'glue'); return g; }
+    if (it.kind === 'stamp') {
+      const want = stamped(it), extra = S.sel.filter((i) => !want.includes(i)), miss = want.filter((i) => !S.sel.includes(i));
+      if (extra.length) extra.forEach((i) => g.add(`pick-${i}`)); else if (miss.length) miss.forEach((i) => g.add(`pick-${i}`)); else g.add('send');
+      return g;
+    }
+    if (it.kind === 'crates' && it.mode === 'belt') { g.add(list[S.order[S.step]].ok ? 'sort-new' : 'sort-same'); return g; }
     if (it.kind === 'gate') { g.add(S.gate === gateOf(it) ? 'run' : 'turn'); return g; }
     if (it.kind === 'wish') { const i = list.findIndex((c) => c.ok); g.add(S.held === i ? 'side-R' : `take-${slot(i)}`); return g; }
     if (it.kind === 'twin') {
@@ -157,7 +183,7 @@
       if (want.length) g.add(`drop-${slot(want[0].i)}`);
       return g;
     }
-    if (it.peel && !it.cuts.length) { g.add('root'); return g; }
+    if (it.peel && !it.cuts.length) { g.add(S.mark === 'root' ? 'confirm' : 'root'); return g; }
     if (it.cuts.length && !(S.ropes[0] && S.ropes[1])) { g.add('retie'); return g; }
     const want = it.cuts.length ? it.cuts.filter((k) => !S.cuts.includes(k)).map((k) => `cut-${k}`) : ['rope-L', 'rope-R'].filter((_, i) => S.ropes[i]);
     if (want.includes(S.mark)) g.add('confirm'); else want.forEach((a) => g.add(a));
@@ -166,7 +192,21 @@
 
   const VOWEL = (c) => C.VOWELS.includes(c);
   const RULES = {
-    LEVELS, ERROR_TO_LEVEL, CODES, item, task, letters, cratesAt, modeOf, view, glowLen, gateOf, gated, stemParts,
+    LEVELS, ERROR_TO_LEVEL, CODES, item, task, letters, cratesAt, modeOf, view, glowLen, gateOf, gated, stemParts, stamped, STUCK,
+    /** Eski kayıt: artık olmayan kelimeler atlanır, sonradan eklenen işler sona eklenir. */
+    migrate(S) {
+      const known = (e) => e && C.ITEMS[e.key] && C.TASKS[e.t] && [C.TASKS[e.t].demo, C.TASKS[e.t].first, ...C.TASKS[e.t].pool].includes(e.key);
+      const cur = S.queue[S.i], kept = S.queue.filter(known);
+      const before = S.queue.slice(0, S.i).filter(known).length;
+      const added = [];
+      C.TASKS.forEach((tk, ti) => { if (!kept.some((e) => e.t === ti) && ti > (cur?.t ?? 0)) added.push(entry(ownRand(S), tk.first, ti, true)); });
+      const gone = !known(cur);
+      S.queue = kept.concat(added);
+      if (!S.queue.length) return false;
+      S.i = Math.min(before, S.queue.length - 1);
+      if (gone) { if (S.stage === 'shift') S.i = Math.max(0, S.i - 1); else if (!S.done) openItem(S); }
+      return true;
+    },
     /** Denetim araçları için: verilen işin ilk siparişine geçer. */
     jumpTo(S, li) {
       const at = S.queue.findIndex((e) => e.t === li);
@@ -179,7 +219,7 @@
       C.TASKS.forEach((tk, ti) => {
         // Yeni kavram: makinenin örneği, yardımlı, yalnız, yeni bir cümlede.
         if (tk.demo) S.queue.push(entry(t, tk.demo, ti, false, true));
-        S.queue.push(entry(t, tk.first, ti, true));
+        S.queue.push(entry(t, tk.first, ti, !tk.rope)); // ip bölümünde yardımsız başlanır: tek temiz teslim yeter
         let picks = tk.planned.map((list) => list[Math.floor(t.rand() * list.length)]);
         if (picks.length > 1 && !tk.steps) picks = shuffle(t, picks);
         for (const k of picks) S.queue.push(entry(t, k, ti, false));
@@ -194,7 +234,10 @@
         else if (S.queue[S.i].demo) a.push({ id: 'show', type: 'show' });
         else {
           const it = view(S), list = cratesAt(S);
-          if (it.kind === 'gate') a.push({ id: 'turn', type: 'turn' }, { id: 'run', type: 'run' });
+          if (it.machine && !S.step) a.push({ id: 'accept', type: 'accept' }, { id: 'glue', type: 'glue' });
+          else if (it.kind === 'stamp') { chars(it.word).forEach((_, i) => a.push({ id: `pick-${i}`, type: 'pick' })); if (S.sel.length) a.push({ id: 'send', type: 'send' }); }
+          else if (it.kind === 'crates' && it.mode === 'belt') a.push({ id: 'sort-new', type: 'sort' }, { id: 'sort-same', type: 'sort' });
+          else if (it.kind === 'gate') a.push({ id: 'turn', type: 'turn' }, { id: 'run', type: 'run' });
           else if (it.kind === 'wish' || it.kind === 'twin') {
             list.forEach((_, slot) => { const i = S.order[slot]; if (S.dim !== i && !S.fed.includes(i)) a.push({ id: `take-${slot}`, type: 'take' }); });
             if (S.held !== null) a.push(...(it.kind === 'wish' ? [{ id: 'side-L', type: 'side' }, { id: 'side-R', type: 'side' }] : [{ id: 'feed-a', type: 'feed' }, { id: 'feed-b', type: 'feed' }]));
@@ -220,6 +263,7 @@
           }
           if (S.mark) a.push({ id: 'confirm', type: 'confirm' });
           if (S.hint < (S.queue[S.i].guided ? 0 : 2)) a.push({ id: 'hint', type: 'hint' });
+          if (S.wrong >= STUCK) a.push({ id: 'show', type: 'show' });
         }
       }
       a.push({ id: 'look', idle: true });
@@ -231,19 +275,62 @@
       if (id === 'look' || S.done) return;
       if (id === 'next') { if (S.stage !== 'work') advance(S); return; }
       if (S.stage !== 'work') return;
-      if (id === 'show') { if (S.queue[S.i].demo) show(S); return; }
+      if (id === 'show') {
+        if (S.queue[S.i].demo) return show(S);
+        if (S.wrong < STUCK) return;
+        show(S); solved(S); S.fb = { key: 'fb.shown', tone: 'ok' }; return;
+      }
       if (S.queue[S.i].demo) return;
       const it = view(S), list = cratesAt(S);
       let [verb, raw] = id.split('-'), num = Number(raw);
       // Kesme iki adımlıdır: önce işaret (hiçbir şeye sayılmaz), sonra “Kes”. Parmak kayması dil yanlışı olmaz.
-      if (verb === 'cut' || verb === 'rope') {
-        if (list || it.kind === 'letter' || it.kind === 'gate') return;
+      if (id === 'root' && !it.peel) return;
+      if (verb === 'cut' || verb === 'rope' || id === 'root') {
+        if (list || it.kind === 'letter' || it.kind === 'gate' || it.kind === 'stamp' || (it.machine && !S.step)) return;
         if (verb === 'cut' && (!S.ropes[0] || !S.ropes[1] || S.cuts.includes(num) || !(num >= 1 && num < chars(it.word).length))) return;
         if (verb === 'rope' && (it.kind !== 'word' || it.peel || !S.ropes[raw === 'L' ? 0 : 1])) return;
         if (S.mark === id) { S.mark = null; S.fb = { key: 'fb.unmarked', tone: 'info' }; return; }
         S.mark = id; S.fb = { key: 'fb.marked', tone: 'info' }; return;
       }
       if (id === 'confirm') { if (!S.mark) return; id = S.mark; S.mark = null; [verb, raw] = id.split('-'); num = Number(raw); }
+      if (id === 'accept' || id === 'glue') {
+        if (!it.machine || S.step) return;
+        const good = it.cuts.includes(it.machine), w = chars(it.word);
+        const right = id === 'accept' ? good : !good;
+        const code = !it.cuts.length ? 'E_BOLUNMEZ' : id === 'glue' ? 'E_EK_VAR' : it.machine < chars(it.root).length ? 'E_KOK_PARCALANDI' : 'E_EK_PARCALANDI';
+        record(S, id, right, code, `${w.slice(0, it.machine).join('')}|${w.slice(it.machine).join('')}`);
+        if (!right) {
+          S.bad = { judge: id, n: S.wrong };
+          const trap = it.traps[it.machine];
+          S.fb = id === 'glue' ? { key: 'fb.goodCut', tone: 'warn' } : trap ? { key: 'fb.trap', tone: 'warn', vars: { say: trap.say }, pic: trap.pic } : { key: `fb.${code}`, tone: 'warn', vars: { left: w.slice(0, it.machine).join(''), right: w.slice(it.machine).join('') } };
+          return;
+        }
+        if (id === 'accept' || !it.cuts.length) { S.step = 1; S.cuts = it.cuts.slice(); if (!it.cuts.length) S.ropes = [false, false]; return solved(S); }
+        S.step = 1; S.fb = { key: 'fb.glued', tone: 'ok' }; return;
+      }
+      if (verb === 'sort') {
+        if (it.kind !== 'crates' || it.mode !== 'belt') return;
+        const c = list[S.order[S.step]], right = c.ok === (raw === 'new');
+        record(S, 'sort', right, 'E_YAPIM_CEKIM', `${c.s}>${raw}`);
+        if (!right) { S.bad = { sort: raw, n: S.wrong }; S.fb = c.ok ? { key: 'fb.isNew', tone: 'warn', vars: { s: c.s }, screen: `“${c.s}” yeni bir kelime.` } : { key: 'fb.wrongSort', tone: 'warn', vars: { say: c.say }, screen: c.say }; return; }
+        S.step += 1;
+        if (S.step === list.length) return solved(S);
+        S.fb = { key: c.ok ? 'fb.sortedNew' : 'fb.sortedSame', tone: 'ok', vars: { s: c.s } }; return;
+      }
+      if (it.kind === 'stamp' && verb === 'pick') {
+        if (!(num >= 0 && num < chars(it.word).length)) return;
+        const on = S.sel.includes(num); S.sel = on ? S.sel.filter((x) => x !== num) : [...S.sel, num];
+        S.fb = { key: on ? 'fb.unstamped' : 'fb.stamped', tone: 'info', vars: { ch: chars(it.word)[num] } }; return;
+      }
+      if (it.kind === 'stamp' && id === 'send') {
+        if (!S.sel.length) return;
+        const w = chars(it.word), want = stamped(it), extra = S.sel.find((i) => !want.includes(i)), right = extra === undefined && want.every((i) => S.sel.includes(i));
+        record(S, 'send', right, 'E_UNSUZ_NITELIK', S.sel.map((i) => w[i]).join(''));
+        if (right) return solved(S);
+        S.sel = []; S.bad = { send: true, n: S.wrong };
+        S.fb = extra === undefined ? { key: 'fb.stampMissing', tone: 'warn' } : { key: VOWEL(w[extra]) ? 'fb.stampVowel' : it.hard ? 'fb.stampSoft' : 'fb.stampHard', tone: 'warn', vars: { ch: w[extra] } };
+        return;
+      }
       if (id === 'hint') {
         if (S.hint >= (S.queue[S.i].guided ? 0 : 2)) return;
         S.hint += 1; S.hintsUsed += 1;
@@ -251,6 +338,9 @@
         emit(S, 'hint_used', { levelId: L.id, taskId: `${L.id}-${S.queue[S.i].key}`, hintLevel: S.hint });
         if (S.hint === 1) S.fb = { key: 'hint.clue', tone: 'hint', vars: { say: task(S).clue } };
         else if (it.kind === 'gate') S.fb = { key: 'hint.gate', tone: 'hint' };
+        else if (it.kind === 'stamp') S.fb = { key: 'hint.stamps', tone: 'hint', vars: { n: stamped(it).length } };
+        else if (it.machine && !S.step) S.fb = { key: 'hint.judge', tone: 'hint' };
+        else if (list && modeOf(it) === 'belt') S.fb = { key: 'hint.belt', tone: 'hint' };
         else if (list && modeOf(it) === 'set') S.fb = { key: 'hint.count', tone: 'hint', vars: { n: list.filter((c) => c.ok).length } };
         else if (list) {
           const wrong = list.map((c, i) => i).filter((i) => !list[i].ok && !S.done_.includes(i));
@@ -306,6 +396,11 @@
       if (id === 'run') {
         if (it.kind !== 'gate') return;
         const out = gated(it, S.gate), right = S.gate === gateOf(it);
+        if (!right && out === it.made) {
+          // Kelime doğru çıktı ama seçilen kural bu kelimeye uymuyor: yanlış sayılmaz, ustalık da vermez.
+          S.probe = true; S.fb = { key: 'fb.gateIdle', tone: 'info', vars: { out, g: C.GATES[S.gate], last: chars(it.root).at(-1) }, screen: `“${out}” doğru söylenir.` };
+          return;
+        }
         record(S, 'run', right, 'E_YUMUSAMA', out);
         if (right) return solved(S);
         S.bad = { gate: true, n: S.wrong };
@@ -400,7 +495,7 @@
     progress(S) { return S.done ? 1 : Math.min(0.99, S.served / Math.max(S.queue.length, 1)); },
     tags(S, a) {
       const kind = a.type || a.id.split('-')[0];
-      if (!['cut', 'rope', 'drop', 'hang', 'pick', 'keep', 'send', 'confirm', 'root', 'run', 'turn', 'take', 'side', 'feed', 'show'].includes(kind)) return [];
+      if (!['cut', 'rope', 'drop', 'hang', 'pick', 'keep', 'send', 'confirm', 'root', 'run', 'turn', 'take', 'side', 'feed', 'show', 'accept', 'glue', 'sort'].includes(kind)) return [];
       return [`K${task(S).shift}:${goodActions(S).has(a.id) ? 'follow' : 'violate'}`];
     },
     goodActions,

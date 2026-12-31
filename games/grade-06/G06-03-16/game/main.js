@@ -19,7 +19,7 @@ const img = (name) => {
   return images[name];
 };
 const ready = (i) => i.complete && i.naturalWidth > 0;
-for (const n of ['bg', 'bg-paint', 'bg-store', 'bg-roof', 'bg-night', 'civi-idle', 'civi-cheer', 'civi-puzzled', 'civi-point', 'machine', 'block', 'crate']) img(n);
+for (const n of ['yutak-bekle', 'yutak-ac', 'yutak-cigne', 'yutak-red', 'koruk', 'bg', 'bg-paint', 'bg-store', 'bg-roof', 'bg-night', 'civi-idle', 'civi-cheer', 'civi-puzzled', 'civi-point', 'machine', 'block', 'crate']) img(n);
 
 // ------------------------------------------------------------ ses
 let muted = params.has('mute'), audio = null;
@@ -35,7 +35,7 @@ syncMute();
 // ------------------------------------------------------------ yerleşim
 const RAIL = 118;
 let L = {};
-const BUTTONS = ['next', 'retie', 'send', 'keep', 'confirm', 'isroot', 'show', 'run'];
+const BUTTONS = ['redo', 'next', 'retie', 'send', 'keep', 'confirm', 'isroot', 'show', 'run'];
 function resize() {
   const vw = innerWidth, vh = innerHeight;
   W = Math.round(Math.min(1900, Math.max(1150, H * vw / vh)));
@@ -68,7 +68,9 @@ function build(S) {
   clearTimers();
   const it = R.view(S), list = R.cratesAt(S);
   built = itemKey(S);
-  V = { it, list, sim: null, crates: [], sparks: [], row: null };
+  V = { it, list, sim: null, crates: [], sparks: [], row: null, rope: null };
+  $('bubble').classList.toggle('rope', !!it.rope && !S.done && S.stage !== 'shift');
+  placeBubble(!!it.rope && !S.done && S.stage !== 'shift');
   if (S.stage === 'shift' || S.done) { V.over = true; buildButtons(S); return; }
   if (it.kind === 'word' || (it.kind === 'repair' && !S.step)) {
     const n = Array.from(it.word).length, pitch = Math.min(100, (W - L.machine.w - 90) / n);
@@ -83,7 +85,9 @@ function build(S) {
       S.ropes.forEach((on, i) => { if (!on) S0.cutRope(V.sim, i); });
       if (S.ropes.some((on) => !on)) S0.settle(V.sim, 900, L.bin.y + 4);
     }
-  } else buildScene(S);
+    if (judging(S, it)) { S0.cut(V.sim, it.machine); S0.winch(V.sim, targets([it.machine])); S0.settle(V.sim, 900, L.bin.y + 4); } // parçalar düz durur, düğmelerin arkasına sarkmaz
+  } else if (it.rope) buildRope(S);
+  else buildScene(S);
   buildButtons(S);
 }
 /** Kesilen parçaların ayrı ve düz duracağı yerler. */
@@ -91,6 +95,39 @@ function apart(i, cuts) {
   const part = cuts.filter((k) => k <= i).length;
   return { x: V.rest[i].x + (part - cuts.length / 2) * 84, y: V.rest[i].y + 10 };
 }
+// ---------- ip bölümleri: kasalar gerçekten sallanır; kasa Yutak'a varınca kurala “drop-<yuva>” bildirilir.
+const RP = window.KF_ROPE, fieldX = () => (W - RP.W) / 2;
+let freeze = null, ropeAcc = 0, trail = [], finger = null;
+const delivered = (S) => S.order.map((li, slot) => (S.done_.includes(li) ? slot : -1)).filter((x) => x >= 0);
+function buildRope(S) { V.rope = RP.make(V.it.rope, delivered(S)); V.pose = S.stage === 'solved' ? 'cigne' : 'bekle'; V.cuts = 0; }
+function placeBubble(rope) {
+  const b = rope ? { x: fieldX() + 8, y: 652, w: 450, h: 142 } : L.bubble;
+  Object.assign($('bubble').style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+}
+const buttonBox = () => (V.rope ? { x: fieldX() + 700, y: 646, w: 442, h: 146 } : L.bubble);
+function restartRope(S) { if (V?.rope && S.stage === 'work') { buildRope(S); buildButtons(S); } }
+function ropeStep() {
+  const w = V.rope, S = K.S;
+  for (const e of RP.step(w)) {
+    if (e.type === 'star') play('hint');
+    else if (e.type === 'bubble' || e.type === 'catch') play('join');
+    else if (S.stage !== 'work') continue;
+    else if (e.type === 'eat') { V.pose = 'cigne'; play('join'); if (K.api.legalActions().some((a) => a.id === `drop-${e.i}`)) K.api.step(`drop-${e.i}`); }
+    else if (e.type === 'miss') { // fizik kaçırması öğrenme hatası değildir: hiçbir şey bildirilmez, hemen yeniden
+      play('clack'); $('feedback').textContent = t('fb.missed'); $('bubble').dataset.tone = 'info';
+      const world = w; later(450, () => { if (V?.rope === world) restartRope(K.S); });
+    }
+    if (V.rope !== w) return;
+  }
+}
+function cutLine(a, b) {
+  if (RP.slice(V.rope, a.x - fieldX(), a.y, b.x - fieldX(), b.y)) { V.cuts++; play('cut'); }
+}
+function poke(p) {
+  const what = RP.tap(V.rope, p.x - fieldX(), p.y);
+  if (what) play(what === 'pop' ? 'clack' : 'cut');
+}
+const judging = (S, it) => !!it.machine && !S.step && S.stage === 'work';
 const targets = (cuts) => V.sim.pts.map((_, i) => apart(i, cuts));
 
 // ---------- kasalı sahne: yuvadaki harfler, boş yuvalar, asılı kasalar
@@ -99,6 +136,12 @@ function buildScene(S) {
   const it = V.it, list = V.list, mode = it.kind === 'crates' ? it.mode : 'one';
   const free = W - L.machine.w;
   V.mode = mode;
+  if (mode === 'belt') { V.belt = { shown: S.step, a: 1 }; return; }
+  if (it.kind === 'stamp') {
+    const ch = Array.from(it.word), tile = Math.min(112, (free - 120) / ch.length), x = L.wordCx - (ch.length * tile) / 2;
+    V.row = { y: 420, tile, slots: [], x0: x, x1: x + ch.length * tile, letters: ch.map((c, i) => ({ x: x + i * tile + tile / 2, y: 420, ch: c, role: 'stamp', i })) };
+    return;
+  }
   const plain = it.kind === 'letter' || it.kind === 'gate';
   const rootText = it.row || (it.kind === 'repair' || plain ? it.root : '');
   const slotCount = it.kind === 'twin' ? 2 : mode === 'seq' ? list.filter((c) => c.ok).length : mode === 'set' || plain ? 0 : 1;
@@ -180,7 +223,10 @@ function buildButtons(S) {
     hot.append(b); const o = { b, w, h, at }; buttons.push(o); return o;
   };
   const it = V.it, legal = new Set(K.api.legalActions().map((a) => a.id));
-  if (V.sim) {
+  if (V.rope) {
+    // Dokunuş ipe gider (düğme dokunuşu geçirir); klavye ve yardımcı teknoloji bu düğmelerle kasayı gönderebilir.
+    for (const c of V.rope.crates) if (c.state === 'on' && legal.has(`drop-${c.i}`)) { const o = add(`drop-${c.i}`, t('ui.crate', { s: V.list[S.order[c.i]].s }), 96, 80, () => ({ x: (V.rope.crates[c.i]?.x ?? 0) + fieldX(), y: V.rope.crates[c.i]?.y ?? 0 })); o.b.classList.add('pass'); }
+  } else if (V.sim) {
     const ch = Array.from(it.word);
     for (let k = 1; k < ch.length; k++) if (legal.has(`cut-${k}`)) add(`cut-${k}`, t('ui.cutGap', { a: ch[k - 1], b: ch[k] }), cutWidth(k), V.tile + 36,
       () => (V.busy ? mid(V.rest[k - 1], V.rest[k], 0, -14) : mid(V.sim.pts[k - 1], V.sim.pts[k], 0, -14))); // parçalar sallanırken hedefler yerinde kalır
@@ -197,6 +243,7 @@ function buildButtons(S) {
     if (legal.has('side-R')) add('side-R', t('ui.sideR'), Math.max(90, V.row.slotW), 100, () => V.row.slots[0]);
     for (const side of ['a', 'b']) if (legal.has(`feed-${side}`)) add(`feed-${side}`, t(side === 'a' ? 'ui.feedA' : 'ui.feedB'), 300, 104, () => HOPPER(side));
     if (legal.has('turn')) add('turn', t('ui.turn'), 300, 130, () => gateAt());
+    if (it.kind === 'stamp') for (const l of V.row.letters) if (legal.has(`pick-${l.i}`)) add(`pick-${l.i}`, t('ui.pick', { ch: l.ch }), V.row.tile, 130, () => l);
     if (it.kind === 'letter' && !S.step) for (const l of V.row.letters) if (l.role === 'root' && legal.has(`pick-${l.i}`)) add(`pick-${l.i}`, t('ui.pick', { ch: l.ch }), V.row.tile, 100, () => l);
   }
   // Yalnız en baştaki örnekte, hiç yanlış yokken: kesilecek bağın altında yanıp sönen parmak izi.
@@ -222,12 +269,31 @@ function syncButtons() {
 function react(S, id) {
   if (!V || V.over) return;
   let [verb, raw] = id.split('-');
+  if (V.rope) {
+    if (id === 'show') { built = null; play('join'); return; }
+    if (verb !== 'drop') return;
+    const c = V.rope.crates[Number(raw)]; if (c) { c.state = 'eaten'; V.rope.ropes = V.rope.ropes.filter((r) => r.c !== c.i); }
+    if (S.fb.tone === 'warn') { // Yutak yanlış kasayı geri püskürtür; kasa yerine asılır
+      V.pose = 'red'; play('clack'); const world = V.rope; later(1100, () => { if (V?.rope === world) restartRope(K.S); });
+    } else { V.pose = 'cigne'; const world = V.rope; if (S.stage === 'work') later(900, () => { if (V?.rope === world) V.pose = 'bekle'; }); }
+    return;
+  }
   if (verb === 'cut' || verb === 'rope') { V.mark = S.mark; play('hint'); return; } // yalnız işaret
   if (id === 'confirm') {
     if (!V.mark) return;
     id = V.mark; V.mark = null; [verb, raw] = id.split('-');
     if (V.it.peel || R.item(S).kind === 'peel') { play('cut'); return; } // sökülen kelime yeniden kuruldu
   }
+  if (id === 'accept' || id === 'glue') {
+    const sim = V.sim, it = V.it;
+    if (S.fb.tone === 'warn') { play('clack'); return; }
+    if (id === 'accept') { spark(mid(sim.pts[it.machine - 1], sim.pts[it.machine])); later(300, () => S0.winch(sim, targets(it.cuts))); play('join'); return; }
+    S0.join(sim, it.machine); S0.winch(sim, V.rest); play('join');
+    later(900, () => { S0.winch(sim, null); if (!it.cuts.length) { S0.cutRope(sim, 0); S0.cutRope(sim, 1); play('clack'); } });
+    return;
+  }
+  if (verb === 'sort') { play(S.fb.tone === 'warn' ? 'clack' : 'join'); return; }
+  if (V.it.kind === 'stamp' && verb === 'pick') { play('clack'); return; }
   if (id === 'turn') { play('join'); return; }
   if (id === 'run' || id === 'root') { play(S.fb.tone === 'warn' ? 'clack' : 'join'); return; }
   if (id === 'show') { built = null; play('join'); return; }
@@ -389,6 +455,12 @@ function draw(now) {
   g.drawImage(backdrop(dpr, shift.bg), 0, 0, innerWidth, innerHeight);
   g.translate(ox, oy); g.scale(scale, scale);
   ambient(shift.n, now);
+  if (V.rope) {
+    const list = V.list, base = R.item(S), done = S.done_.map((i) => list[i].s);
+    const word = S.stage === 'solved' ? base.made : `${[base.row, ...done].filter(Boolean).join(' + ') || '?'} + ?`;
+    window.KF_ROPEVIEW.draw(g, { w: V.rope, x0: fieldX(), img, ready, label: (slot) => list[S.order[slot]].s, word, pose: V.pose, now, reduced: reduced.matches, trail, cue: base.rope === 1 && S.queue[S.i].key === 'ip1goz' && !V.cuts && S.stage === 'work' && !S.done_.length });
+    return;
+  }
   // Çivi ve makine
   const pose = S.done || S.stage === 'shift' ? 'cheer' : S.fb.tone === 'warn' ? 'puzzled' : S.stage === 'solved' ? 'cheer' : S.fb.tone === 'hint' || S.queue[S.i].guided ? 'point' : 'idle';
   const bob = reduced.matches ? 0 : Math.sin(now / 600) * 3;
@@ -417,7 +489,7 @@ function drawWord(S, it) {
     if (r.on && !w.winch) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8);
     else if (r.on) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8, 10);
     else rope(r.ax, r.ay, r.ax + Math.sin(performance.now() / 300) * 8, r.ay + 60);
-    if (r.on && work && it.kind === 'word' && !it.peel) { const m = ropeTag(i); scissors(m.x, m.y, 21); }
+    if (r.on && work && it.kind === 'word' && !it.peel && !judging(S, it)) { const m = ropeTag(i); scissors(m.x, m.y, 21); }
     if (work && S.mark === `rope-${i ? 'R' : 'L'}`) ring(ropeTag(i), 34);
   }
   for (let i = 0; i < w.links.length; i++) if (w.links[i].on) {
@@ -426,7 +498,7 @@ function drawWord(S, it) {
   }
   // Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar; yoksa cevap verilmiş olur.
   // Parlayan bölüm her zaman istenen kesimin solunda biter (rules.glowLen).
-  const glow = work && it.cuts?.length > 0 && ((S.i === 0 && S.wrong === 0) || S.wrong > 0 || S.hint >= 2);
+  const glow = work && !judging(S, it) && it.cuts?.length > 0 && ((S.i === 0 && S.wrong === 0) || S.wrong > 0 || S.hint >= 2);
   const lit = glow ? R.glowLen(S) : 0;
   p.forEach((q, i) => {
     const a = i > 0 && w.links[i - 1].on ? i - 1 : i, b = a === i && i < p.length - 1 ? i + 1 : i;
@@ -478,6 +550,8 @@ function drawFamily(S, it) {
 }
 function drawScene(S, it) {
   const row = V.row, work = S.stage === 'work';
+  if (V.mode === 'belt') return drawBelt(S, it);
+  if (it.kind === 'stamp') return drawStamp(S);
   if (it.family) drawFamily(S, it);
   else if (V.mode === 'set') { const c = img('crate'); const w = Math.min(W - L.machine.w - 260, Math.max(360, V.crates.length * (V.cw + 8))); if (ready(c)) g.drawImage(c, L.wordCx - w / 2, L.bin.y - 2, w, 96); }
   if (V.pics) { const c = img('crate'); if (ready(c)) g.drawImage(c, L.wordCx - 130, L.bin.y - 14, 260, 104); }
@@ -509,6 +583,37 @@ function drawScene(S, it) {
     if (!(it.kind === 'letter' && S.stage === 'solved')) board(c);
   }
 }
+/** Yürüyen bant: sıradaki kelime ortada, bekleyenler solda, ayrılanlar iki rafta. */
+function plate(x, y, w, h, text, px, fill = '#e8c48a') {
+  g.fillStyle = fill; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 16); g.fill(); g.strokeStyle = '#7a5327'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#2b1c14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${px}px KF, system-ui`; g.fillText(text, x, y + 2);
+}
+function drawBelt(S, it) {
+  const b = V.belt, free = W - L.machine.w, cx = L.wordCx, y = 420, list = V.list;
+  if (b.shown !== S.step) { b.shown = S.step; b.a = 0; }
+  b.a = Math.min(1, b.a + (reduced.matches ? 1 : 0.04));
+  g.fillStyle = '#3c444d'; g.beginPath(); g.roundRect(30, y + 62, free - 60, 46, 23); g.fill();
+  const roll = reduced.matches ? 0 : (S.step + b.a) * 90;
+  g.fillStyle = '#8d98a3'; for (let x = 54 + (roll % 60); x < free - 50; x += 60) { g.beginPath(); g.arc(x, y + 85, 13, 0, 7); g.fill(); }
+  for (const [side, key, dx] of [['new', 'ui.sortNew', -1], ['same', 'ui.sortSame', 1]]) {
+    const x = cx + dx * 210, done = S.order.slice(0, S.step).map((i) => list[i]).filter((c) => c.ok === (side === 'new'));
+    g.fillStyle = side === 'new' ? '#8a3f2a' : '#1d5c73'; g.beginPath(); g.roundRect(x - 135, 140, 270, 170, 18); g.fill(); g.strokeStyle = '#c9913a'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#fff4dc'; g.font = '600 28px KF, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t(key), x, 166);
+    done.forEach((c, k) => plate(x + (k % 2 ? 64 : -64), 214 + Math.floor(k / 2) * 56, 122, 48, c.s, 26));
+  }
+  S.order.slice(S.step + 1).forEach((i, k) => plate(cx - 250 - k * 130 + (1 - b.a) * -40, y + 24, 118, 64, list[i].s, 27, '#c99655'));
+  if (S.step < list.length) plate(cx - (1 - b.a) * 200, y, 300, 116, list[S.order[S.step]].s, 58);
+  else plate(cx, y, 300, 116, it.root || Array.from(it.made.split(',')[0]).join(''), 46, '#e5f6d8');
+}
+function drawStamp(S) {
+  const row = V.row;
+  platform(row.x0 - 24, row.y + row.tile / 2, row.x1 - row.x0 + 48);
+  for (const l of row.letters) {
+    const on = S.sel.includes(l.i);
+    block(l.x, l.y - (on ? 20 : 0), row.tile * 0.94, 0, l.ch, false);
+    if (on) { g.save(); g.translate(l.x, l.y - 20 - row.tile * 0.62); g.fillStyle = '#c8302a'; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.strokeStyle = '#fff4dc'; g.lineWidth = 4; g.stroke(); g.beginPath(); g.moveTo(-11, 1); g.lineTo(-3, 10); g.lineTo(12, -9); g.stroke(); g.restore(); }
+  }
+}
 function board(c) {
   const w = c.fit?.w ?? V.cw, h = c.fit?.h ?? V.ch, pic = c.pic ? img(`p-${c.pic}`) : null;
   const sp = sprite(`c|${c.pic || c.s}|${Math.round(w)}|${Math.round(h)}|${V.fam ? 1 : 0}|${pic && ready(pic) ? 1 : 0}`, w + 40, h + 44, (p) => {
@@ -536,7 +641,7 @@ function render() {
   const over = S.done || S.stage === 'shift';
   if (over !== !!V.over) { build(S); }
   $('shift').textContent = t('ui.shift', { n: shift.n, name: shift.name });
-  $('order').textContent = over ? t('ui.shiftOver', { n: shift.n }) : it.order || t(`order.${it.cuts?.length > 1 ? 'iki' : task.id === 'butun' ? 'butun' : 'ayir'}`, { word: it.word });
+  $('order').textContent = over ? t('ui.shiftOver', { n: shift.n }) : it.order || t(`order.${judging(S, it) ? 'judge' : it.cuts?.length > 1 ? 'iki' : task.id === 'butun' ? 'butun' : 'ayir'}`, { word: it.word });
   // noktalar: yalnız bu vardiyanın siparişleri
   const mine = S.queue.map((e, i) => ({ e, i })).filter(({ e }) => C.TASKS[e.t].shift === task.shift);
   $('dots').replaceChildren(...mine.map(({ i }) => { const li = document.createElement('li'); li.className = i < S.i || (i === S.i && S.stage !== 'work') ? 'done' : i === S.i ? 'now' : ''; return li; }));
@@ -544,12 +649,19 @@ function render() {
   $('hint').disabled = !legal.has('hint');
   $('next').hidden = !legal.has('next') || over; $('retie').hidden = !legal.has('retie'); $('send').hidden = !legal.has('send'); $('keep').hidden = !legal.has('keep');
   $('confirm').hidden = !legal.has('confirm'); $('isroot').hidden = !legal.has('root'); $('show').hidden = !legal.has('show'); $('run').hidden = !legal.has('run');
-  const stack = BUTTONS.filter((id) => !$(id).hidden), bb = L.bubble;
+  $('redo').hidden = !(V.rope && S.stage === 'work' && !over);
+  const stack = BUTTONS.filter((id) => !$(id).hidden), bb = buttonBox();
   $('keep').textContent = t(it.code === 'E_UNLU_DUSMESI' ? 'ui.noFall' : 'ui.noChange');
+  $('confirm').textContent = t(S.mark === 'root' ? 'ui.sure' : 'ui.confirm');
+  $('isroot').classList.toggle('marked', S.mark === 'root');
+  // İki seçenekli düğmeler sahnenin içinde, yan yana durur.
+  for (const [id, action, side] of [['accept', 'accept', 0], ['glue', 'glue', 1], ['sortNew', 'sort-new', 0], ['sortSame', 'sort-same', 1]]) {
+    $(id).hidden = !legal.has(action); place($(id), L.wordCx + (side ? 30 : -300), 528);
+  }
   $('bubble').hidden = false; // düğme genişliği ölçülsün
   const wide = Math.max(0, ...stack.map((id) => $(id).offsetWidth));
   stack.forEach((id, i) => place($(id), bb.x + bb.w - $(id).offsetWidth - 16, stack.length > 1 ? bb.y + bb.h - 84 - (stack.length - 1 - i) * 86 : bb.y + bb.h / 2 - 38));
-  $('bubble').style.paddingRight = stack.length ? `${wide + 32}px` : '';
+  $('bubble').style.paddingRight = stack.length && !V.rope ? `${wide + 32}px` : '';
   // İlk siparişten sonraki yönlendirme: sıradaki sipariş düğmesi.
   if (S.i === 0 && !S.done && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
   if (S.i === 0 && S.mark) $('confirm').dataset.gaPrompt = 'confirm'; else delete $('confirm').dataset.gaPrompt;
@@ -561,7 +673,13 @@ function render() {
     if (S.i === 0 && S.cuts.length === 0) text = t('fb.hello', { name: hello, tip: task.tip });
     else if (C.TASKS[S.queue[S.i - 1]?.t]?.shift !== task.shift) text = `${shift.say} ${task.tip}`;
   }
-  $('feedback').textContent = text.replace(/“-/g, '“-\u2060');
+  if (/^fb\.rope/.test(fb.key) && C.TASKS[S.queue[S.i - 1]?.t]?.shift !== task.shift) text = `${shift.say} ${text}`;
+  if (S.stage === 'work' && !q.demo && S.wrong >= R.STUCK) text += t('fb.stuck');
+  if (V.rope) { // makine bu sahnede yok: geri iten Yutak, anlam da balonda
+    text = text.replace('Makine kasayı', 'Yutak kasayı');
+    if (S.stage === 'solved' && R.item(S).mean) text = `Sipariş hazır! ${R.item(S).mean}`;
+  }
+  $('feedback').textContent = text.replace(/([“(])-/g, '$1-\u2060');
   $('bubble').dataset.tone = fb.tone;
     if (lastAction) $('feedback').dataset.gaConfirmed = lastAction; else delete $('feedback').dataset.gaConfirmed;
   // Anlam Makinesi: çalışırken en çok kökün resmi (yazı yok), çözülünce anlam cümlesi, tuzakta parçanın resmi.
@@ -586,6 +704,7 @@ function render() {
   pics.classList.toggle('many', copies > 1);
   $('mean').hidden = over || !mean;
   $('mean').textContent = (mean || '').replace(/“-/g, '“-\u2060');
+  $('screenbox').hidden = !!V.rope;
   $('made').hidden = !over;
   $('made').replaceChildren(...(over ? S.made : []).map((w) => { const li = document.createElement('li'); li.textContent = w; return li; }));
   $('made').classList.toggle('many', S.made.length > 6);
@@ -609,7 +728,7 @@ function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTim
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   childName = String(p.profile?.nickname || '').trim();
-  if (p.savedSnapshot?.queue && p.savedSnapshot.total) { try { K.api.restore(p.savedSnapshot); built = null; } catch { /* bozuk kayıt: baştan */ } }
+  if (p.savedSnapshot?.queue && p.savedSnapshot.total) { try { const snap = structuredClone(p.savedSnapshot); if (R.migrate(snap)) { K.api.restore(snap); built = null; } } catch { /* bozuk kayıt: baştan */ } }
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -632,13 +751,25 @@ let swiped = false, from = null;
 document.addEventListener('click', (e) => {
   if (swiped) { swiped = false; return; }
   if (e.target.closest('[data-ga-restart]')) { built = null; K.api.reset(Number(params.get('seed')) || 1); save(); return; }
+  if (e.target.closest('#redo')) { restartRope(K.S); render(); return; }
   const b = e.target.closest('[data-ga-action]');
   if (b && !b.disabled) K.api.step(b.dataset.gaAction);
 });
 const toWorld = (e) => ({ x: (e.clientX - ox) / scale, y: (e.clientY - oy) / scale });
 const crosses = (a, b, c, d) => { const s = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b); };
-addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #confirm, #isroot, #show, #run, #end') ? null : toWorld(e); swiped = false; });
+addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #confirm, #isroot, #show, #run, #accept, #glue, #sortNew, #sortSame, #redo, #end') ? null : toWorld(e); swiped = false;
+  if (from && V?.rope && K.S.stage === 'work') { finger = from; trail = [{ ...from, t: performance.now() }]; poke(from); }
+});
+addEventListener('pointermove', (e) => {
+  if (!finger || !V?.rope) return;
+  const p = toWorld(e);
+  if (K.S.stage === 'work') cutLine(finger, p);
+  finger = p; trail.push({ ...p, t: performance.now() }); if (trail.length > 14) trail.shift();
+});
+addEventListener('pointercancel', () => { finger = null; });
 addEventListener('pointerup', (e) => {
+  finger = null;
+  if (V?.rope) { from = null; return; }
   if (!from || !V || V.over) return;
   const a = from, b = toWorld(e); from = null;
   if (Math.hypot(b.x - a.x, b.y - a.y) < 40 || K.S.stage !== 'work') return;
@@ -667,7 +798,7 @@ K.api.structureWitness = () => {
   return { version: 1, fill: 'G06-03-16', routes: [{ seed, actions: R.solve(Hk.S) }] };
 };
 const frames = [];
-window.__KF__ = { resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames), view: () => V };
+window.__KF__ = { resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames), view: () => V, stopAt: (n) => { freeze = n; }, ropeRestart: () => { restartRope(K.S); render(); } };
 window.__GA__ = K.api;
 K.api.reset(Number(params.get('seed')) || 1);
 addEventListener('resize', () => { resize(); render(); });
@@ -678,6 +809,8 @@ document.documentElement.dataset.ready = '1';
 let last = performance.now(), acc = 0;
 (function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); if (now > last) frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; acc += dt;
+  ropeAcc = V?.rope ? ropeAcc + dt : 0;
+  while (ropeAcc >= RP.DT && V?.rope) { ropeAcc -= RP.DT; if (freeze !== null && V.rope.t >= freeze) { ropeAcc = 0; break; } ropeStep(); }
   while (acc >= S0.DT) {
     acc -= S0.DT;
     if (!V) continue;

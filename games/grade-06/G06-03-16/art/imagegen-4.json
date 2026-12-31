@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-16/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "icons6b.png",
+   "prompt": "One image 1536x1024 laid out as an exact grid of 4 equal columns and 2 equal rows. Row 1 shows the SAME character in four poses, same size, front view, facing the viewer: an original hungry factory creature: a round squat copper soup-kettle with a teal enamel belly, two big friendly eyes on short brass stalks on top, two tiny stubby brass feet, a wide hinged lid as its mouth, a small red scarf. Not green, not a frog, not a blob monster. (1) waiting with mouth closed and eyes looking up, (2) mouth wide open, lid lifted, dark inside visible, eager, (3) happily chewing with closed smiling eyes, (4) refusing: mouth pressed shut, frowning, one eyebrow raised. Row 2: (5) a small wooden-and-leather bellows with a brass nozzle pointing to the right, side view; (6) a traveller walking with a suitcase and a backpack; (7) a single bowl of plain vegetable soup, only the bowl, nothing else beside it; (8) the cell stays completely empty. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, warm workshop light from upper left, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}
