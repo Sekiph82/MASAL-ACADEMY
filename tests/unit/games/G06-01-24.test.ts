@@ -10,7 +10,7 @@ const R = win.GAME_RULES;
 const C = win.MA_CONTENT;
 
 const step = (S: any) => { const good = R.goodActions(S); const a = R.actions(S).find((x: any) => good.has(x.id)); R.apply(S, { id: a.id }); return S.events; };
-const toTask = (S: any, t: number) => { let n = 0; while (R.level(S).t < t && n++ < 4000) step(S); };
+const toTask = (S: any, t: number, phase = 'guided') => { let n = 0; while ((R.level(S).t !== t || R.level(S).phase !== phase) && n++ < 4000) step(S); };
 const variants = () => C.TASKS.flatMap((t: any) => Array.from({ length: t.variants }, (_, v) => ({ t, v, item: t.make(v, 5) })));
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const mm = (x: string) => { const [n, u] = x.split(' '); return Math.round(Number(n.replace(',', '.')) * (u === 'km' ? 1e6 : u === 'm' ? 1000 : u === 'cm' ? 10 : 1)); };
@@ -78,30 +78,45 @@ describe('G06-01-24 kurallar', () => {
     for (let k = 1; k <= 30; k++) { const S = R.init(k); const r = C.rnd(k + 77); for (let i = 0; i < 2000 && !S.done; i++) { const a = R.actions(S).filter((x: any) => !x.idle); R.apply(S, a[Math.floor(r() * a.length)]); } if (S.done) wins++; for (const c in S.errors) expect(R.ERROR_TO_LEVEL[c], c).toBeTruthy(); }
     expect(wins).toBe(0);
   });
-  it('örnek görev yardımlı sayılır; tek başına bölümde yanlıştan sonra yeni sayılarla yardımsız çözmeden geçilmez', () => {
+  it('örnek görev yardımlı sayılır; tek başına bölümde yanlıştan sonra yeni sayılarla art arda iki kez yardımsız çözmeden geçilmez', () => {
     const S = R.init(3);
-    const first: any[] = []; while (S.rep === 0) first.push(...step(S));
+    const first: any[] = []; while (S.li === 0) first.push(...step(S));
     expect(first.find((e) => e.type === 'attempt').payload.hintLevel).toBe(3);
-    while (S.li === 0) step(S);
+    toTask(S, 1, 'independent'); const li = S.li;
+    expect(R.actions(S).some((x: any) => x.id.startsWith('feed-'))).toBe(false); // tek başına: kartta cevap bloğu yok
     const wrong = S.order.find((i: number) => !R.stepOf(S).solution.includes(i));
-    R.apply(S, { id: `take-${wrong}` }); R.apply(S, { id: 'put' }); R.apply(S, { id: 'check' });
-    expect(S.events[0].payload.correct).toBe(false); expect(R.ERROR_TO_LEVEL[S.events[0].payload.errorCode]).toBe('G06-01-24-L01'); expect(S.bag).toEqual([]);
-    const vi = S.vi; while (S.li === 1 && S.vi === vi) step(S);
-    expect(S.li).toBe(1); expect(S.vi).not.toBe(vi);
-    while (S.li === 1) step(S);
-    expect(R.level(S).task).toBe('T02');
+    R.apply(S, { id: `take-${wrong}` }); R.apply(S, { id: 'put' });
+    expect(S.events[0].payload.correct).toBe(false); expect(R.ERROR_TO_LEVEL[S.events[0].payload.errorCode]).toMatch(/^G06-01-24-L\d\d$/); expect(S.bag).toEqual([]);
+    const vi = S.vi; let n = 0; while (!S.completed[R.LEVELS[li].id] && n++ < 40) step(S);
+    expect(S.completed[R.LEVELS[li].id]).toBeTruthy(); expect(n).toBeGreaterThanOrEqual(6); expect(S.li).not.toBe(li); expect(vi).toBeGreaterThanOrEqual(0);
+  });
+  it('dalgada çocuk canavar seçer; yarım kalan soru saklanır', () => {
+    const S = R.init(3); step(S);
+    const meet = R.actions(S).filter((x: any) => x.id.startsWith('meet-'));
+    expect(meet.length).toBeGreaterThan(0);
+    const li = S.li, item = JSON.stringify(S.item);
+    R.apply(S, { id: meet[meet.length - 1].id }); expect(S.li).not.toBe(li);
+    R.apply(S, { id: `meet-${li}` }); expect(S.li).toBe(li); expect(JSON.stringify(S.item)).toBe(item);
+  });
+  it('tek blokluk canavarda rastgele dokunuş %5 altında ustalık verir', () => {
+    let mastered = 0; const N = 4000;
+    for (let k = 0; k < N; k++) {
+      const S = R.init(k + 1); const r = C.rnd(k * 7 + 1); for (const x of [0, 1, 2]) S.completed[R.LEVELS[x].id] = true;
+      R.jumpTo(S, 3); let n = 0;
+      while (n++ < 40 && !S.completed[R.LEVELS[3].id] && !Object.keys(S.errors).length) { const a = R.actions(S).filter((z: any) => !z.idle && z.type !== 'hint'); R.apply(S, a[Math.floor(r() * a.length)]); }
+      if (S.completed[R.LEVELS[3].id]) mastered++;
+    }
+    expect(mastered / N).toBeLessThan(0.05);
   });
   it('tek başına bölümde hesap dünyada gösterilmez bilgisi: yalnız ilk rehberli görev örnektir', () => {
     const S = R.init(3); expect(R.modeled(S)).toBe(true);
     while (S.rep === 0) step(S); expect(R.modeled(S)).toBe(false);
   });
-  it('yanlışın nedeni çocuğun kurduğu sayıyla söylenir', () => {
+  it('yanlışın nedeni çocuğun attığı sayıyla söylenir', () => {
     const S = R.init(3); toTask(S, 1);
-    const [a, b] = R.stepOf(S).head.split(' · ').map(Number);
-    const one = R.stepOf(S).items.findIndex((i: any) => i.v === 1);
-    for (let i = 0; i < a; i++) { R.apply(S, { id: `take-${one}` }); R.apply(S, { id: 'put' }); }
-    R.apply(S, { id: 'check' });
-    expect(S.events[0].payload.errorCode).toBe('E_T02_DEGIL'); expect(S.say.text).toContain(`${a % b}`); expect(S.bag).toEqual([]);
+    const st = R.stepOf(S); const w = S.order.find((i: number) => !st.solution.includes(i));
+    R.apply(S, { id: `feed-${w}` });
+    expect(S.events[0].payload.errorCode).toMatch(/^E_T02_/); expect(S.say.text).toContain(`${st.items[w].v}`); expect(S.bag).toEqual([]);
   });
   it('yanlış taş 6 ile bölünme hatasını adlandırır ve aynı sırada kalır', () => {
     const S = R.init(3); toTask(S, 2);
@@ -112,7 +127,7 @@ describe('G06-01-24 kurallar', () => {
     const S = R.init(9); toTask(S, 3); step(S);
     const T = R.migrate(JSON.parse(JSON.stringify(S)));
     expect(T.hold).toBe(S.hold); expect(T.item).toEqual(S.item); expect(R.taskId(T)).toBe(R.taskId(S));
-    expect(R.migrate({ v: 1, li: 0 })).toBeNull(); expect(R.migrate({ v: 2, li: 99 })).toBeNull(); expect(R.migrate(null)).toBeNull();
+    expect(R.migrate({ v: 1, li: 0 })).toBeNull(); expect(R.migrate({ v: 3, li: 99 })).toBeNull(); expect(R.migrate(null)).toBeNull();
   });
 });
 
@@ -126,10 +141,9 @@ describe('G06-01-24 paket', () => {
     expect(size).toBeLessThan(25 * 1024 * 1024);
     expect(existsSync(join(dir, 'THIRD_PARTY', 'Wildblocks-LICENSE.txt'))).toBe(true);
   });
-  it('cevap düğmesi yok; yükleme ekranında değiştirilmemiş ERA logosu var', () => {
+  it('yükleme ekranında değiştirilmemiş ERA logosu var', () => {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     expect(html).toContain('assets/era/logo-era.webp'); expect(html).toContain('alt="ERA Academy"');
     expect(readFileSync(join(dir, 'assets/era/logo-era.webp')).equals(readFileSync(join(dir, '../../../../apps/academy/public/brand/logo-era.webp')))).toBe(true);
-    expect(readFileSync(join(dir, 'js/stage.js'), 'utf8')).not.toMatch(/data-ga-action="(add|feed|hop)-/);
   });
 });

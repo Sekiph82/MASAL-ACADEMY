@@ -44,3 +44,15 @@ AI öğretmen, aile kaydı, ağ çağrıları, okul/öğretmen ekranları, Higgs
 
 ## ERA grafik kiti
 Uygulanmadı (N/A): kaynağın kendi ışık, gölge, su, parlama ve kalite ayarı zinciri korunuyor; üstüne ikinci bir ardıl işlem aynı işi iki kez yapar.
+
+## Canavar soruları (sahip kararı 31 Aralık 2026, kaynak: Wildblocks foes.js, stage.js)
+
+Ada parçası 1: kapı kapanır, üç canavar sorusunu başının üstünde taşır (T02 iki sayı, T09 büyük sayı, T04 meyve paylaşımı). Yanına gidilen canavar seçilir. Doğru cevapta "BÜÜÜRP!", hayvanlar kurtulur, mücevher uçar; üç canavar bitince kapı açılır, "Bir güç seç!" gelir, sonra cetvelli köprü (T01).
+
+- Rehberli dalga: kartta büyük cevap blokları (yanlış yöntemlerin sonuçları). Tek başına dalga: kartta düğme yok, adadaki küpler taşınır.
+- T09: asal çarpanlar tek tek verilir; kart "4 şimdiye kadar" der.
+- Tek blokla yanıtlanan soru tek başına bölümde art arda iki ayrı sayıyla yanlışsız çözülmeden sayılmaz (rastgele dokunuş %5 altı; birim testi).
+- Köprü: kartta kalaslar gerçek boylarıyla orantılı genişlikte; cetvele düşer, tam boyda köprü açılır.
+- Yanlış cevap can götürmez: canavar "PTÜÜ!" der, nedeni tek cümleyle yazar.
+
+Şimdilik yalnız bu ada parçası bu düzende; kalan görevler sahibin onayından sonra dönüştürülecek.

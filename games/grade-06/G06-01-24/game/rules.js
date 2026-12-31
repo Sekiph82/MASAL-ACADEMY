@@ -6,17 +6,22 @@
   const C = window.MA_CONTENT;
   const GAME = 'G06-01-24';
   const LV = (n) => `${GAME}-L${String(n).padStart(2, '0')}`;
-  const LEVELS = C.TASKS.flatMap((t, i) => ['guided', 'independent'].map((phase, p) => ({
-    id: LV(i * 2 + p + 1), n: i * 2 + p + 1, task: t.id, t: i, phase, title: p ? `${t.title}: tek başına` : t.title, island: i < 10 ? 0 : 1,
-  })));
+  // Oyun sırası: ada parçası 1 (üç canavar, iki dalga), köprü, sonra diğer görevler. Dalga içinde çocuk istediği canavara gider.
+  const IDX = (id) => C.TASKS.findIndex((t) => t.id === id);
+  const PHASES = ['guided', 'independent'];
+  const PLAN = [...PHASES.flatMap((phase) => C.MONSTERS.map((id) => ({ t: IDX(id), phase, wave: phase }))), ...[IDX('T01'), ...C.TASKS.map((_, i) => i).filter((i) => i !== IDX('T01') && !C.MONSTERS.includes(C.TASKS[i].id))].flatMap((t) => PHASES.map((phase) => ({ t, phase })))];
+  const LEVELS = PLAN.map(({ t, phase, wave }, k) => ({
+    id: LV(k + 1), n: k + 1, task: C.TASKS[t].id, t, phase, wave, title: phase === 'independent' ? `${C.TASKS[t].title}: tek başına` : C.TASKS[t].title, island: t < 10 ? 0 : 1,
+  }));
   const ERROR_TO_LEVEL = {};
-  C.TASKS.forEach((t, i) => { for (const c of C.ERROR_CODES[t.id]) ERROR_TO_LEVEL[`E_${t.id}_${c}`] = LV(i * 2 + 1); });
+  C.TASKS.forEach((t) => { for (const c of C.ERROR_CODES[t.id]) ERROR_TO_LEVEL[`E_${t.id}_${c}`] = LEVELS.find((l) => l.task === t.id).id; });
 
   const level = (S) => LEVELS[S.li];
   const task = (S) => C.TASKS[level(S).t];
   const independent = (S) => level(S).phase !== 'guided';
   /** İlk rehberli görev örnektir: Dot doğru parçaları parlatır, hesap dünyada büyür; o çözüm yardımlı sayılır. */
-  const modeled = (S) => level(S).phase === 'guided' && S.rep === 0;
+  // Canavar dalgasında yalnız ilk canavar örnektir.
+  const modeled = (S) => level(S).phase === 'guided' && S.rep === 0 && (!level(S).wave || S.li === 0);
   const emit = (S, e) => S.events.push(e);
   const taskId = (S) => `${GAME}-${level(S).task}-v${S.vi + 1}`;
   const stepOf = (S) => S.item[S.step];
@@ -32,16 +37,25 @@
   function open(S) {
     const t = task(S);
     S.vi = S.used[t.id] || 0; S.used[t.id] = S.vi + 1;
-    S.item = t.make(S.vi % t.variants, S.seed);
+    S.item = level(S).wave ? C.monster(t.id, S.vi % t.variants) : t.make(S.vi % t.variants, S.seed);
     Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null });
     openStep(S);
   }
   function startLevel(S, li) {
-    S.li = li; S.rep = 0; S.run = { total: 0, correct: 0, independent: 0 };
+    S.li = li; S.rep = 0; S.streak = 0; S.run = { total: 0, correct: 0, independent: 0 };
     open(S);
     S.say = null;
     emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } });
   }
+
+  // Dalgada canavar değiştirmek: yarım kalan soru saklanır, geri dönünce sürer.
+  const KEEP = ['item', 'step', 'vi', 'rep', 'wrong', 'hint', 'bag', 'hold', 'order', 'run', 'streak'];
+  function load(S, li) { S.li = li; for (const k of KEEP) S[k] = S.kept[li][k]; delete S.kept[li]; S.say = null; }
+  function meet(S, li) {
+    S.kept[S.li] = {}; for (const k of KEEP) S.kept[S.li][k] = S[k];
+    if (S.kept[li]) load(S, li); else { startLevel(S, li); }
+  }
+  const mates = (S) => (level(S).wave ? LEVELS.map((l, i) => i).filter((i) => i !== S.li && LEVELS[i].wave === level(S).wave && !S.completed[LEVELS[i].id]) : []);
 
   function attempt(S, correct, code, response) {
     if (!correct) { S.errors[code] = (S.errors[code] || 0) + 1; S.wrong += 1; }
@@ -54,12 +68,17 @@
     S.run.total += 1; if (S.wrong === 0) S.run.correct += 1; if (clean) S.run.independent += 1;
     S.served += 1;
     const lv = level(S);
-    const done = lv.phase === 'guided' ? S.rep >= 1 : clean;
+    // Tek blokla yanıtlanan canavar: iki ayrı sayıyla art arda yanlışsız (rastgele şans 1/36).
+    const single = lv.wave && S.item.length === 1 && S.item[0].mode === 'one';
+    S.streak = clean ? (S.streak || 0) + 1 : 0;
+    const done = lv.phase === 'guided' ? S.rep >= (lv.wave ? 0 : 1) : clean && (!single || S.streak >= 2);
     if (!done) { S.rep += 1; open(S); S.say = { tone: 'ok', text: independent(S) ? 'Güzel! Yeni sayılarla, yardımsız bir tane daha.' : 'Sıra sende. Takılırsan ampule bas.' }; return; }
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent } });
     if (lv.phase === 'guided') emit(S, { type: 'tutorial_completed', payload: { levelId: lv.id } });
-    if (S.li + 1 < LEVELS.length) { startLevel(S, S.li + 1); if (level(S).task === lv.task) S.say = { tone: 'ok', text: 'Harika! Artık tek başınasın.' }; }
+    delete S.kept[S.li];
+    const next = LEVELS.findIndex((l) => !S.completed[l.id]);
+    if (next >= 0) { if (S.kept[next]) load(S, next); else startLevel(S, next); if (level(S).task === lv.task) S.say = { tone: 'ok', text: 'Harika! Artık tek başınasın.' }; }
     else { S.done = true; S.say = { tone: 'ok', text: 'Bütün görevler tamam!' }; }
   }
 
@@ -69,15 +88,16 @@
       const d = C.diagnose(level(S).task, S.step, st, chosen);
       attempt(S, false, d.code, response);
       S.say = { tone: 'warn', text: d.text };
-      S.result = { ok: false, code: d.code, value: st.way === 'carry' ? C.value(st, chosen) : null, chosen };
-      if (st.way === 'carry' || st.way === 'smash') { S.bag = []; S.hold = null; }
+      S.result = { ok: false, code: d.code, value: st.way === 'carry' || st.way === 'feed' ? C.value2(st, chosen) : null, chosen, li: S.li };
+      if (st.way === 'carry' || st.way === 'smash' || st.way === 'feed') { S.bag = []; S.hold = null; }
       return;
     }
     attempt(S, true, null, response);
-    const value = st.way === 'carry' ? st.want : null;
-    if (S.step + 1 < S.item.length) { S.step += 1; openStep(S); S.result = { ok: true, value, chosen }; S.say = { tone: 'ok', text: 'Doğru! Sıradaki adım.' }; return; }
+    const value = st.way === 'carry' || st.way === 'feed' ? st.want : null;
+    const li = S.li;
+    if (S.step + 1 < S.item.length) { S.step += 1; openStep(S); S.result = { ok: true, value, chosen, li }; S.say = { tone: 'ok', text: 'Doğru! Sıradaki adım.' }; return; }
     finishItem(S);
-    S.result = { ok: true, value, chosen, final: true };
+    S.result = { ok: true, value, chosen, li, final: true };
   }
 
   const right = (st, bag) => {
@@ -87,17 +107,26 @@
     return st.mode !== 'product' || bag.every((i) => st.items[i].v !== 4 && st.items[i].v !== 6);
   };
   const MAX_BAG = 24;
+  const bridge = (st) => st.way === 'carry' && st.target === 'gap';
+  /** Canavara giden sayı: doğruysa yutar, taştıysa geri çevirir, eksikse bekler. */
+  function eat(S, i) {
+    const st = stepOf(S);
+    if (st.mode === 'one') { judge(S, st.items[i].v === st.want, [i]); return; }
+    S.bag.push(i); S.hold = null;
+    const v = C.value2(st, S.bag), prime = S.bag.every((k) => st.items[k].v !== 4 && st.items[k].v !== 6);
+    if (v === st.want && prime) judge(S, true, S.bag.slice()); else if (v >= st.want || st.want % v) judge(S, false, S.bag.slice());
+  }
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL,
     init(seed) {
-      const S = { v: 2, seed: seed >>> 0 || 1, li: 0, rep: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
+      const S = { v: 3, seed: seed >>> 0 || 1, li: 0, rep: 0, kept: {}, streak: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
       startLevel(S, 0);
       S.events = [];
       return S;
     },
     migrate(old) {
-      if (!old || old.v !== 2 || !(old.li >= 0 && old.li < LEVELS.length) || !Array.isArray(old.item) || !old.used || !old.completed) return null;
+      if (!old || old.v !== 3 || !(old.li >= 0 && old.li < LEVELS.length) || !Array.isArray(old.item) || !old.used || !old.completed) return null;
       const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = [];
       return S;
     },
@@ -105,10 +134,17 @@
       const acts = [];
       if (!S.done) {
         const st = stepOf(S);
+        for (const li of mates(S)) acts.push({ id: `meet-${li}`, type: 'meet', idle: true });
+        if (st.way === 'feed') {
+          // örnek ve rehberli: karttaki cevap blokları; tek başına: adadaki küpler
+          if (!independent(S)) for (const i of S.order) acts.push({ id: `feed-${i}`, type: 'check' });
+          else if (S.hold === null) for (const i of S.order) acts.push({ id: `take-${i}`, type: 'take' });
+          else { acts.push({ id: 'put', type: 'check' }); acts.push({ id: 'drop', type: 'drop' }); }
+        }
         if (st.way === 'carry') {
           if (S.hold === null) {
             if (S.bag.length < Math.min(st.max || MAX_BAG, MAX_BAG)) for (const i of S.order) { if (st.items[i].inf || !S.bag.includes(i)) acts.push({ id: `take-${i}`, type: 'take' }); }
-            if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); acts.push({ id: 'check', type: 'check' }); }
+            if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); if (!bridge(st)) acts.push({ id: 'check', type: 'check' }); }
           } else { acts.push({ id: 'put', type: 'put' }); acts.push({ id: 'drop', type: 'drop' }); }
         }
         if (st.way === 'smash') { for (const i of S.order) acts.push({ id: `hit-${i}`, type: 'hit' }); if (S.bag.length) acts.push({ id: 'check', type: 'check' }); }
@@ -130,8 +166,11 @@
       }
       S.say = null;
       const st = stepOf(S), i = Number(id.split('-')[1]);
+      if (id.startsWith('meet-')) { meet(S, i); return; }
+      if (id.startsWith('feed-')) { eat(S, i); return; }
       if (id.startsWith('take-')) { S.hold = i; return; }
-      if (id === 'put') { S.bag.push(S.hold); S.hold = null; return; }
+      if (id === 'put' && st.way === 'feed') { eat(S, S.hold); return; }
+      if (id === 'put') { S.bag.push(S.hold); S.hold = null; if (bridge(st) && C.value(st, S.bag) >= st.want) judge(S, C.value(st, S.bag) === st.want, S.bag.slice()); return; }
       if (id === 'drop') { S.hold = null; return; }
       if (id === 'back') { S.bag.pop(); return; }
       if (id.startsWith('hit-')) { const k = S.bag.indexOf(i); if (k < 0) S.bag.push(i); else S.bag.splice(k, 1); return; }
@@ -140,7 +179,7 @@
     },
     status(S) { return S.done ? 'won' : 'playing'; },
     phase(S) { return level(S).task; },
-    progress(S) { return S.done ? 1 : (S.li + Math.min(0.9, S.rep * 0.3 + S.step * 0.2)) / LEVELS.length; },
+    progress(S) { return S.done ? 1 : (Object.keys(S.completed).length + Math.min(0.9, S.rep * 0.3 + S.step * 0.2)) / LEVELS.length; },
     tags(S, a) {
       if (a.type !== 'check') return [];
       return [`K${level(S).t + 1}:${this.goodActions(S).has(a.id) ? 'follow' : 'violate'}`];
@@ -151,6 +190,11 @@
       if (S.done) return good;
       const st = stepOf(S);
       if (st.way === 'jump' || st.way === 'lever') { good.add(`pick-${st.answer}`); return good; }
+      if (st.way === 'feed') {
+        const need = st.solution.slice(); for (const i of S.bag) { const k = need.indexOf(i); if (k >= 0) need.splice(k, 1); }
+        if (!independent(S)) good.add(`feed-${need[0]}`); else if (S.hold === null) good.add(`take-${need[0]}`); else good.add(need.includes(S.hold) ? 'put' : 'drop');
+        return good;
+      }
       if (st.way === 'smash') {
         const wrong = S.bag.find((i) => !st.solution.includes(i)), missing = st.solution.find((i) => !S.bag.includes(i));
         good.add(wrong !== undefined ? `hit-${wrong}` : missing !== undefined ? `hit-${missing}` : 'check'); return good;
@@ -171,7 +215,7 @@
       }
       return out;
     },
-    jumpTo(S, li) { if (!(li >= 0 && li < LEVELS.length) || (li > 0 && !S.completed[LEVELS[li - 1].id])) return false; S.events = []; S.done = false; startLevel(S, li); return true; },
+    jumpTo(S, li) { if (!(li >= 0 && li < LEVELS.length) || (li > 0 && !S.completed[LEVELS[li - 1].id])) return false; S.events = []; S.done = false; S.kept = {}; startLevel(S, li); return true; },
     level, task, independent, modeled, stepOf, stepId, taskId,
   };
   window.GAME_RULES = RULES;

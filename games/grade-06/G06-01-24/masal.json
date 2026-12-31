@@ -19,32 +19,6 @@
   "levels": [
     {
       "levelId": "G06-01-24-L01",
-      "title": "Metre köprüsü",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T01_BIRIM",
-        "E_T01_KISA",
-        "E_T01_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L02",
-      "title": "Metre köprüsü: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T01_BIRIM",
-        "E_T01_KISA",
-        "E_T01_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L03",
       "title": "Obur'un ortak katı",
       "phase": "guided",
       "outcomeIds": [
@@ -53,6 +27,31 @@
       "errorCodes": [
         "E_T02_DEGIL",
         "E_T02_KUCUK"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L02",
+      "title": "Asal parça makinesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-3"
+      ],
+      "errorCodes": [
+        "E_T09_BILESIK",
+        "E_T09_CARPIM"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L03",
+      "title": "Ortak sepetler",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_T04_BOLMEZ",
+        "E_T04_BUYUK",
+        "E_T04_ICERIK"
       ]
     },
     {
@@ -69,45 +68,18 @@
     },
     {
       "levelId": "G06-01-24-L05",
-      "title": "6'ya bölünen taşlar",
-      "phase": "guided",
+      "title": "Asal parça makinesi: tek başına",
+      "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-2"
+        "G6-MAT-3"
       ],
       "errorCodes": [
-        "E_T03_UC",
-        "E_T03_IKI",
-        "E_T03_HIC"
+        "E_T09_BILESIK",
+        "E_T09_CARPIM"
       ]
     },
     {
       "levelId": "G06-01-24-L06",
-      "title": "6'ya bölünen taşlar: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-2"
-      ],
-      "errorCodes": [
-        "E_T03_UC",
-        "E_T03_IKI",
-        "E_T03_HIC"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L07",
-      "title": "Ortak sepetler",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T04_BOLMEZ",
-        "E_T04_BUYUK",
-        "E_T04_ICERIK"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L08",
       "title": "Ortak sepetler: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -120,7 +92,59 @@
       ]
     },
     {
+      "levelId": "G06-01-24-L07",
+      "title": "Metre köprüsü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_T01_BIRIM",
+        "E_T01_KISA",
+        "E_T01_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L08",
+      "title": "Metre köprüsü: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_T01_BIRIM",
+        "E_T01_KISA",
+        "E_T01_UZUN"
+      ]
+    },
+    {
       "levelId": "G06-01-24-L09",
+      "title": "6'ya bölünen taşlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-2"
+      ],
+      "errorCodes": [
+        "E_T03_UC",
+        "E_T03_IKI",
+        "E_T03_HIC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L10",
+      "title": "6'ya bölünen taşlar: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-2"
+      ],
+      "errorCodes": [
+        "E_T03_UC",
+        "E_T03_IKI",
+        "E_T03_HIC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L11",
       "title": "Yarım köprü",
       "phase": "guided",
       "outcomeIds": [
@@ -131,7 +155,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L10",
+      "levelId": "G06-01-24-L12",
       "title": "Yarım köprü: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -142,7 +166,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L11",
+      "levelId": "G06-01-24-L13",
       "title": "İki fener",
       "phase": "guided",
       "outcomeIds": [
@@ -154,7 +178,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L12",
+      "levelId": "G06-01-24-L14",
       "title": "İki fener: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -166,7 +190,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L13",
+      "levelId": "G06-01-24-L15",
       "title": "Asal kapı",
       "phase": "guided",
       "outcomeIds": [
@@ -179,7 +203,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L14",
+      "levelId": "G06-01-24-L16",
       "title": "Asal kapı: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -192,7 +216,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L15",
+      "levelId": "G06-01-24-L17",
       "title": "Eksik rakam taşı",
       "phase": "guided",
       "outcomeIds": [
@@ -203,7 +227,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L16",
+      "levelId": "G06-01-24-L18",
       "title": "Eksik rakam taşı: tek başına",
       "phase": "independent",
       "outcomeIds": [
@@ -211,30 +235,6 @@
       ],
       "errorCodes": [
         "E_T08_DOKUZ"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L17",
-      "title": "Asal parça makinesi",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-3"
-      ],
-      "errorCodes": [
-        "E_T09_BILESIK",
-        "E_T09_CARPIM"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L18",
-      "title": "Asal parça makinesi: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-3"
-      ],
-      "errorCodes": [
-        "E_T09_BILESIK",
-        "E_T09_CARPIM"
       ]
     },
     {
@@ -493,26 +493,26 @@
     }
   ],
   "errorToLevel": {
-    "E_T01_BIRIM": "G06-01-24-L01",
-    "E_T01_KISA": "G06-01-24-L01",
-    "E_T01_UZUN": "G06-01-24-L01",
-    "E_T02_DEGIL": "G06-01-24-L03",
-    "E_T02_KUCUK": "G06-01-24-L03",
-    "E_T03_UC": "G06-01-24-L05",
-    "E_T03_IKI": "G06-01-24-L05",
-    "E_T03_HIC": "G06-01-24-L05",
-    "E_T04_BOLMEZ": "G06-01-24-L07",
-    "E_T04_BUYUK": "G06-01-24-L07",
-    "E_T04_ICERIK": "G06-01-24-L07",
-    "E_T05_KALAN": "G06-01-24-L09",
-    "E_T06_KAT": "G06-01-24-L11",
-    "E_T06_SIRA": "G06-01-24-L11",
-    "E_T07_BILESIK": "G06-01-24-L13",
-    "E_T07_EKSIK": "G06-01-24-L13",
-    "E_T07_TOPLAM": "G06-01-24-L13",
-    "E_T08_DOKUZ": "G06-01-24-L15",
-    "E_T09_BILESIK": "G06-01-24-L17",
-    "E_T09_CARPIM": "G06-01-24-L17",
+    "E_T01_BIRIM": "G06-01-24-L07",
+    "E_T01_KISA": "G06-01-24-L07",
+    "E_T01_UZUN": "G06-01-24-L07",
+    "E_T02_DEGIL": "G06-01-24-L01",
+    "E_T02_KUCUK": "G06-01-24-L01",
+    "E_T03_UC": "G06-01-24-L09",
+    "E_T03_IKI": "G06-01-24-L09",
+    "E_T03_HIC": "G06-01-24-L09",
+    "E_T04_BOLMEZ": "G06-01-24-L03",
+    "E_T04_BUYUK": "G06-01-24-L03",
+    "E_T04_ICERIK": "G06-01-24-L03",
+    "E_T05_KALAN": "G06-01-24-L11",
+    "E_T06_KAT": "G06-01-24-L13",
+    "E_T06_SIRA": "G06-01-24-L13",
+    "E_T07_BILESIK": "G06-01-24-L15",
+    "E_T07_EKSIK": "G06-01-24-L15",
+    "E_T07_TOPLAM": "G06-01-24-L15",
+    "E_T08_DOKUZ": "G06-01-24-L17",
+    "E_T09_BILESIK": "G06-01-24-L02",
+    "E_T09_CARPIM": "G06-01-24-L02",
     "E_T10_KARO": "G06-01-24-L19",
     "E_T10_SAYI": "G06-01-24-L19",
     "E_T11_KISA": "G06-01-24-L21",

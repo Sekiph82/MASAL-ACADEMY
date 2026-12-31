@@ -22,7 +22,7 @@
       "boundary": "exact",
       "misconception": "İki sayıyı çarpmayı her zaman en küçük sanmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Canavara karttan sayı atmak ya da adadan küp taşımak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -44,7 +44,7 @@
       "boundary": "exact",
       "misconception": "Herhangi bir ortak böleni en büyük sanmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Canavara karttan sayı atmak ya da adadan küp taşımak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -99,7 +99,7 @@
       "boundary": "exact",
       "misconception": "4 ve 6 gibi bileşik sayıları asal çarpan saymak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Canavara karttan sayı atmak ya da adadan küp taşımak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {

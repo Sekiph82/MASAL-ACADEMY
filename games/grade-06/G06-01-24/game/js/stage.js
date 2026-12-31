@@ -26,38 +26,46 @@ export const POWERS = { // ad, üç düzeyde ne yaptığı, resim, renk
 export const PET_PERK = () => null;
 
 // ---------- yerleşim: her bölümde beş görev, her görev adada kendi durağında ----------
-const CH = (t) => Math.floor(t / 5), WORLD = (c) => (c < 2 ? 0 : 1);
-const tasksOf = (c) => [0, 1, 2, 3, 4].map((k) => c * 5 + k);
+// Bölümler: her bölümde duraklar sırayla. 'W' = ada parçası 1'deki üç canavar (T02, T09, T04), ardından köprü (T01).
+const CHAPTERS = [['W', 0], [2, 4, 5, 6, 7, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]];
+const WAVE_T = [1, 8, 3];
+const CH = (t) => (t === 'W' || t === 0 || WAVE_T.includes(t) ? 0 : CHAPTERS.findIndex((c) => c.includes(t)));
+const WORLD = (c) => (c < 2 ? 0 : 1);
+const tasksOf = (c) => CHAPTERS[c];
+const skey = () => (K.S.done ? 19 : level().wave ? 'W' : level().t);
 function layout(c) {
   const rooms = [{ type: 'start', r: 7 }], gaps = [], at = {};
   let bridge = false;
   const link = () => { gaps.push({ kind: bridge ? 'math' : 'open', len: bridge ? 8 : 4 }); bridge = false; };
   for (const t of tasksOf(c)) {
-    const scene = C.TASKS[t].scene;
-    if (scene === 'bridge') { at[t] = { room: rooms.length - 1, gap: gaps.length }; bridge = true; const last = tasksOf(c).indexOf(t) === 4; if (!last) { link(); rooms.push({ type: 'arena', r: 7, flat: 1, waves: [] }); } continue; }
-    link(); rooms.push(scene === 'stones' ? { type: 'stones', r: 9 } : { type: 'arena', r: 9, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
+    const scene = t === 'W' ? 'monsters' : C.TASKS[t].scene;
+    if (scene === 'bridge') { at[t] = { room: rooms.length - 1, gap: gaps.length }; bridge = true; const last = tasksOf(c).indexOf(t) === tasksOf(c).length - 1; if (!last) { link(); rooms.push({ type: 'arena', r: 7, flat: 1, waves: [] }); } continue; }
+    link(); rooms.push(scene === 'stones' ? { type: 'stones', r: 9 } : { type: 'arena', r: scene === 'monsters' ? 11 : 9, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
   }
   link(); rooms.push({ type: 'end', r: 5 });
   return { rooms, gaps, at };
 }
 
 export function startStage(o = {}) {
-  clearFoes(); const s = cur(), now_ = K.S.done ? 19 : level().t, c = CH(now_), w = WORLD(c), seed = 20240 + c * 17, r = rng(seed), L = layout(c);
+  clearFoes(); const s = cur(), now_ = skey(), c = CH(now_), w = WORLD(c), seed = 20240 + c * 17, r = rng(seed), L = layout(c);
   early(w); newScene(w, { drain: o.intro ? 1 : 0 }); G.mode = 'stage'; G.tier = 1; G.gold = 0; G.pw = s.pw; G.perk = null; G.fight = false; G.noAtk = false; G.calm = 0; G.hintOn = false; G.zz = null; G.camH = G.camB = null; G.ko = false; G.endless = 0; G.twist = null;
   G.S = buildStage(G.scene, w, L.rooms, L.gaps, seed, {}); U.uSee.value = 2; carve(G.S); makePaint(G.S);
   st = { c, w, L, o, open: null, free: null, cine: false, crates: [], upd: [], stations: {}, t0: G.t }; G.st = st; G.crates = st.crates;
   H.max = 5 + (G.pw.heart || 0); H.hp = H.max; H.wild = 0; H.combo = 0;
   dressRooms(); buildStations(now_); landmark(w);
-  spawnHero(0, 30, 0); toStation(now_, true); if (now_ === 0 && o.intro) greeter();
+  spawnHero(0, 30, 0); toStation(now_, true); 
   ui.hud(true); ui.hearts(H.hp, H.max); ui.gems(s.gems); ui.combo(0); ui.ask(null); prog(); $('#smash').innerHTML = I.smash; $('#jump').innerHTML = I.jump; music(w); musicRate(1); G.tick = tick;
   if (o.intro) tutorial();
   if (K.S.done) st.done = true;
   card(); return st;
 }
-const prog = () => { const n = K.S.done ? 5 : level().t - st.c * 5; ui.prog(Math.max(0, Math.min(5, n)), 5, C.ISLANDS[st.w]); };
+const prog = () => {
+  if (!K.S.done && level().wave) { const all = R.LEVELS.filter((l) => l.wave); ui.prog(all.filter((l) => K.S.completed[l.id]).length, all.length, 'Kurtarılan dostlar'); return; }
+  const list = tasksOf(st.c), n = K.S.done ? list.length : Math.max(0, list.indexOf(skey())); ui.prog(n, list.length, C.ISLANDS[st.w]);
+};
 /** Kahramanı görevin başladığı yere koyar. */
 function toStation(t, snap) {
-  const q = st.stations[t] || st.stations[st.c * 5]; const p = q.spawn;
+  const q = st.stations[t] || st.stations[tasksOf(st.c)[0]]; const p = q.spawn;
   H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; H.air = false; G.snapSoft = snap ? 0 : 1; G.snap = !!snap; splat(p.x, p.z, 14, 0.4);
 }
 
@@ -108,7 +116,7 @@ function landmark(w) {
 
 // ---------- açılış: Koca Gurk renkleri yutar (kaynaktan); kimse beklemek zorunda değil ----------
 async function tutorial() {
-  const a = G.S.R[0], run = G.run; st.cine = true; card(); G.canMove = false; U.uDrain.value = 0; U.uSea.value = 1; H.face = 1e9; ui.hud(false); G.camB = 11.8; G.camH = 7.4;
+  const a = st.stations.W ? st.stations.W.r : G.S.R[0], run = G.run; st.cine = true; card(); G.canMove = false; U.uDrain.value = 0; U.uSea.value = 1; H.face = 1e9; ui.hud(false); G.camB = 11.8; G.camH = 7.4;
   const g = M.makeBoss(0, foeCol(0), 1.5), bx = a.cx + 0.4, bz = a.cz - 4; G.scene.add(g); g.position.set(bx, a.y + 16, bz); let open = 0, pose = null, snap = 0; const upd = () => M.animGulper(g, G.t, { open, pose, snap, look: { x: 0, y: 0 } }); st.upd.push(upd); await wait(1.7); H.face = 0; await tw(0.45, (k) => { g.position.set(bx, a.y + 12 * (1 - k), bz); }, E.in); sfx('slam'); shake(1); H.scare = 1; H.yaw = Math.atan2(bx - H.pos.x, bz - H.pos.z); say('Eyvah! Koca Gurk renkleri yutuyor!'); ui.bubble(`${G.childName ? `${G.childName}, eyvah!` : 'Eyvah!'} Koca Gurk renkleri yutuyor!`, 2400); open = 1.2;
   await tw(1.6, (k) => { U.uDrain.value = Math.min(1, k * 1.15); U.uSea.value = 1 - 0.65 * k; pose = { sx: 1 + k * 0.35, sy: 1 + k * 0.2 }; });
   if (run !== G.run) return; st.flee?.(); open = 0; snap = 1; sfx('mega'); shake(0.9); pop3('BÜÜÜRP!', bx + 0.4, a.y + 2.9, bz + 1.4, { h: 1.5, color: '#b6ff6e', tilt: 0.12 }); await wait(1); snap = 0; pose = null; await tw(0.7, (k) => { g.position.set(bx, a.y + Math.sin(k * 1.57) * 13, bz - k * 16); }, E.in); if (run !== G.run) return; st.upd.splice(st.upd.indexOf(upd), 1); drop(g);
@@ -174,7 +182,9 @@ function greeter() {
 
 // ---------- bir görev durağı ----------
 function station(t, now_) {
-  const task = C.TASKS[t], at = st.L.at[t], done = t < now_ || K.S.done, kind = TARGET[task.scene];
+  const list = tasksOf(st.c), done = K.S.done || list.indexOf(t) < list.indexOf(now_);
+  if (t === 'W') return waveStation(done);
+  const task = C.TASKS[t], at = st.L.at[t], kind = TARGET[task.scene];
   const g = at.gap != null ? G.S.G[at.gap] : null, r = G.S.R[at.room];
   const x0 = g ? g.lane : r.cx, y = g ? g.y : r.y, tz = g ? g.za + 0.6 : r.cz - 3.2;
   const q = { t, kind, r, g, x: x0, y, target: new V3(x0, y, tz), lever: new V3(x0 + (g ? 3.2 : 4.4), y, tz + (g ? 0.9 : 1.4)), dyn: [], held: null, heldKey: '', built: false, done };
@@ -183,7 +193,7 @@ function station(t, now_) {
   q.home = (i, n) => { const k = K.S.order.indexOf(i), sp = Math.min(2.05, 10.4 / n); return new V3(x0 + (k - (n - 1) / 2) * sp, y, homeZ + (k % 2) * 1.35); };
   q.pad = (i, n) => { const k = K.S.order.indexOf(i), sp = Math.min(3.2, 11 / n); return new V3(x0 + (k - (n - 1) / 2) * sp, y, r.cz - 0.2); };
   q.spawn = g ? new V3(x0, y, homeZ + 2.2) : new V3(x0, y, r.cz + 4);
-  if (t === 0) q.spawn = new V3(x0 - 4.8, y, homeZ + 0.9);
+  if (t === 0) q.spawn = new V3(x0, y, homeZ + 1.6);
   if (g) bridgeFrame(q);
   if (done) { if (g) fillBridge(q, true); else if (kind !== 'stones') { const p = targetProp(kind === 'obur' || kind === 'machine' ? 'none' : kind, x0, y, tz); if (p.userData.door) p.userData.door.position.y = 4; } else stonesDone(q); return q; }
   if (kind === 'stones') return stonesSetup(q);
@@ -204,6 +214,10 @@ function bridgeFrame(q) {
   const { g, y } = q, L = g.len, b = new VB();
   for (const s of [-1, 1]) for (const z of [0.3, -L - 0.3]) b.box(0.3, 1.5, 0.3, s * 1.6, 0.4, z, '#7a4d28', { r: 0.05 }).box(0.42, 0.2, 0.42, s * 1.6, 1.2, z, '#ffc628', { r: 0.05 });
   const m = b.mesh(mat({ rough: 0.8 })); m.position.set(g.lane, y, g.za - 0.5); G.scene.add(m);
+  // cetvel: iki direğin arasında, çeyreklerde çentik ve uzunluk
+  const sp = C.TASKS[0].make(Math.max(0, (K.S.used.T01 || 0) - 1) % C.TASKS[0].variants, K.S.seed)[0], rv = new VB(); for (let i = 0; i <= 8; i++) rv.box(i % 2 ? 0.3 : 0.55, 0.08, 0.1, 0, 0, -L * i / 8, '#ffffff', { r: 0.02 }); rv.box(0.1, 0.06, L, 0, -0.02, -L / 2, '#ffffff', { r: 0.02 });
+  const rm = rv.mesh(mat({ world: false, glow: 0.5 })); rm.position.set(g.lane + 1.75, y + 0.12, g.za - 0.5); G.scene.add(rm);
+  q.ruler = [rm]; for (const k of [0, 0.5, 1]) { const l = label(k ? C.show(sp, Math.round(sp.want * k)) : '0', 0.5); l.position.set(g.lane + 2.5, y + 0.4, g.za - 0.5 - L * k); G.scene.add(l); q.ruler.push(l); }
 }
 function fillBridge(q) {
   const { g, y } = q, L = g.len, n = Math.round(L / 1.2), d = L / n, v = new VB(); for (let k = 0; k < n; k++) v.box(2.5, 0.26, d * 0.94, 0, 0, -(k + 0.5) * d, BC[k % 6], { r: 0.06 });
@@ -262,8 +276,79 @@ function twist(q, sp, key) {
 }
 function unboxAll(q) { for (const o of q.items || []) if (o.boxed) { const c = o.boxed, i = st.crates.indexOf(c); if (i >= 0) { st.crates.splice(i, 1); unbox(c.b); drop(c.g); } o.boxed = null; } }
 
+// ---------- canavar dalgaları (kaynaktaki arena): kapı, başının üstünde soru taşıyan canavarlar, kartta bloklar ya da adada küpler ----------
+const MCOL = [0, 3, 2];
+function waveStation(done) {
+  const r = G.S.R[st.L.at.W.room], y = r.y;
+  const q = { t: 'W', wave: true, r, x: r.cx, y, target: new V3(r.cx, y, r.cz - 2.6), dyn: [], items: [], mons: new Map(), built: false, done, spawn: new V3(r.cx, y, r.cz + 5.2) };
+  for (const sol of G.S.solids) if (Math.hypot(sol.x - r.cx, sol.z - r.cz) < 7.5) sol.off = true;
+  return q;
+}
+const waveLevels = () => R.LEVELS.map((l, i) => ({ l, i })).filter((x) => x.l.wave === level().wave);
+const itemOf = (li) => { const s = K.S, l = R.LEVELS[li]; if (li === s.li) return { item: s.item, step: s.step }; if (s.kept[li]) return { item: s.kept[li].item, step: s.kept[li].step }; const n = C.TASKS[l.t].variants; return { item: C.monster(l.task, (s.used[l.task] || 0) % n), step: 0 }; };
+function addMonster(q, li, k, fromSky) {
+  const col = foeCol(MCOL[k]), f = M.makeGulper({ col, size: k === 2 ? 1.5 : 1.25, horn: k, eyes: k === 1 ? 1 : 2 });
+  const p = new V3(q.x + (k - 1) * 5.2, q.y, q.r.cz - 2.8 + (k === 1 ? -0.9 : 0)); f.position.copy(p); G.scene.add(f);
+  const m = { li, k, f, p, open: 0, fat: 0, pose: null, snap: 0, h: k === 2 ? 4 : 3.5, blk: box(p.x, p.z, 2.2, 2, q.y + 2.4, q.y), lb: null, text: '' };
+  m.ring = halo(); m.ring.scale.setScalar(2.1); m.ring.position.set(p.x, p.y + 0.07, p.z);
+  m.arrow = new T.Mesh(new T.ConeGeometry(0.34, 0.55, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#ffffff' })); G.scene.add(m.arrow);
+  m.upd = (dt) => {
+    m.fat *= Math.pow(0.5, dt); const mine = K.S.li === li;
+    M.animGulper(f, G.t + k, { open: m.open || (mine && st.open === 'W' ? 0.2 + Math.sin(G.t * 4) * 0.08 : 0), fat: m.fat, pose: m.pose, snap: m.snap, look: { x: clamp((H.pos.x - p.x) / 6, -1, 1), y: 0 } });
+    m.ring.visible = mine && st.open === 'W'; m.arrow.visible = m.ring.visible; m.arrow.position.set(p.x, p.y + m.h + 0.95 + Math.sin(G.t * 6) * 0.12, p.z);
+    if (m.lb) m.lb.material.opacity = mine ? 1 : 0.55;
+  };
+  st.upd.push(m.upd); q.mons.set(li, m);
+  if (fromSky && !calm()) tw(0.45 + k * 0.12, (e) => { f.position.y = p.y + (1 - e) * 11; }, E.in).then(() => { sfx('slam'); shake(0.4); parts.burst(p.x, p.y + 0.3, p.z, ['#fff', '#ffe066'], 14, { up: 4 }); });
+  return m;
+}
+function dropMonster(q, m) { const i = st.upd.indexOf(m.upd); if (i >= 0) st.upd.splice(i, 1); unbox(m.blk); drop(m.ring); drop(m.arrow); if (m.lb) drop(m.lb); q.mons.delete(m.li); }
+function syncWave(q) {
+  const s = K.S; if (!level().wave) return;
+  const phase = level().wave, fresh = q.phase !== phase;
+  if (fresh) { for (const m of [...q.mons.values()]) { drop(m.f); dropMonster(q, m); } const later = !!q.phase; q.phase = phase; waveLevels().forEach(({ l, i }, k) => { if (!s.completed[l.id]) addMonster(q, i, k, later); }); }
+  for (const m of q.mons.values()) {
+    const { item, step } = itemOf(m.li), text = item[step].big;
+    if (m.text !== text) { if (m.lb) drop(m.lb); m.text = text; m.lb = label(text, m.k === 1 ? 1.25 : 1.1, { color: '#ffe066' }); m.lb.position.set(m.p.x, m.p.y + m.h, m.p.z); G.scene.add(m.lb); }
+  }
+  // tek başına dalga: cevap blokları adada, altlarında halka
+  const sp = R.stepOf(s); q.built = true;
+  for (const m of q.dyn) drop(m); q.dyn = []; q.items = [];
+  const key = `${s.li}-${s.rep}-${s.step}`, popNow = q.popKey !== key; q.popKey = key;
+  if (R.independent(s)) {
+    const n = sp.items.length, gapx = Math.min(2.1, 11.5 / n);
+    q.items = sp.items.map((it, i) => { const k = s.order.indexOf(i), p = new V3(q.x + (k - (n - 1) / 2) * gapx, q.y, q.r.cz + 1.7 + (k % 2) * 1.3); return { i, p, gone: s.hold === i && sp.mode === 'one' }; });
+    for (const o of q.items) {
+      const ring_ = halo(); ring_.visible = true; ring_.scale.setScalar(0.75); ring_.material.color.set('#ffffff'); ring_.position.set(o.p.x, o.p.y + 0.06, o.p.z); q.dyn.push(ring_);
+      if (o.gone) continue;
+      const g = new T.Group(), cube = numberCube(sp.items[o.i].v, CUBE[s.order.indexOf(o.i) % CUBE.length], 1.05); cube.position.y = 0.62; g.add(cube); o.g = put_(q, g, o.p);
+      if (popNow && st.open === 'W') popIn(o.g, s.order.indexOf(o.i), o.p);
+    }
+  }
+  const cur2 = q.mons.get(s.li);
+  if (cur2 && sp.mode === 'multi' && s.bag.length) { cur2.fat = 0.12 + s.bag.length * 0.05; put_(q, label(`${C.value2(sp, s.bag)} şimdiye kadar`, 0.7), new V3(cur2.p.x, q.y + 0.75, cur2.p.z + 2)); }
+}
+const mouthOf = (m) => new V3(m.p.x, m.p.y + 1.5, m.p.z + 0.9);
+function throwTo(m, v) { if (!m) return Promise.resolve(); sfx('throw'); H.throwT = 0.32; H.yaw = Math.atan2(m.p.x - H.pos.x, m.p.z - H.pos.z); m.open = 1.2; const c = numberCube(v, CUBE[m.k % CUBE.length], 0.9); return lob(new V3(H.pos.x, H.pos.y + 1.6, H.pos.z), mouthOf(m), c, 0.45, 2.2).then(() => { drop(c); sfx('gulp'); m.open = 0; }); }
+function burp(q, m) {
+  m.snap = 1; m.pose = { sx: 1.25, sy: 1.15 };
+  wait(0.35).then(() => {
+    m.pose = { sx: 0.85, sy: 1.25, lean: 0.3 }; burpFx(m.p.x, q.y, m.p.z, 1.6, { word: 'BÜÜÜRP!' }); shake(0.5);
+    wait(0.45).then(() => {
+      dropMonster(q, m); tw(0.3, (k) => { m.f.scale.setScalar(Math.max(0.01, 1 - k)); m.f.rotation.y = k * 6; }, E.in).then(() => drop(m.f));
+      for (let i = 0; i < 3; i++) friend(m.p.x + (i - 1) * 1.1, q.y, m.p.z + 0.6);
+      dropGems(m.p.x, q.y, m.p.z + 1.5, 6);
+    });
+  });
+}
+/** Kurtulan dost kahramanın peşinden yürür (kaynaktaki gibi). */
+function friend(x, y, z) {
+  const kinds = WORLDS[st.w].critters, c = M.makeCritter(kinds[(st.friends || 0) % kinds.length], true), k = st.friends = (st.friends || 0) + 1; c.position.set(x, y, z); c.scale.setScalar(0.01); G.scene.add(c); tw(0.35, (e) => c.scale.setScalar(Math.max(0.01, 0.78 * e)), E.back);
+  st.upd.push((dt) => { if (k <= st.friends - 9) { c.visible = false; return; } const a = k * 1.7, tx = H.pos.x + Math.cos(a) * (1.4 + (k % 3) * 0.5), tz = H.pos.z + 1.1 + Math.sin(a) * 0.9, dx = tx - c.position.x, dz = tz - c.position.z, d = Math.hypot(dx, dz); if (d > 0.3) { const v = Math.min(d, 5.5 * dt); c.position.x += dx / d * v; c.position.z += dz / d * v; c.rotation.y = Math.atan2(dx, dz); } c.position.y += (H.pos.y + (d > 0.3 ? Math.abs(Math.sin(G.t * 9 + k)) * 0.35 : 0) - c.position.y) * Math.min(1, dt * 8); });
+}
+
 // ---------- kuralların durumunu dünyada göstermek ----------
-const cur_ = () => (st && !K.S.done && !st.free ? st.stations[level().t] : null);
+const cur_ = () => (st && !K.S.done && !st.free ? st.stations[skey()] : null);
 function clearDyn(q) { unboxAll(q); clearBoxes(q); for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; q.rest = null; }
 const put_ = (q, mesh, p) => { mesh.position.copy(p); G.scene.add(mesh); q.dyn.push(mesh); return mesh; };
 /** Hedefe konmuş parçaların yeri (görevin hedefine göre). */
@@ -286,9 +371,10 @@ function placed(q, sp, bag) {
 }
 /** Durağı kuralların o anki durumundan yeniden kurar. */
 function sync(q) {
-  if (!q || !K || K.S.done) return; const s = K.S, sp = R.stepOf(s); clearDyn(q); q.built = true;
+  if (!q || !K || K.S.done) return; if (q.wave) { syncWave(q); return; }
+  const s = K.S, sp = R.stepOf(s); clearDyn(q); q.built = true;
   if (q.kind === 'stones') { if (!q.rows.length) q.build(); return; }
-  if (q.leverProp) q.leverProp.visible = sp.way === 'carry' || sp.way === 'smash';
+  if (q.leverProp) q.leverProp.visible = !q.g && (sp.way === 'carry' || sp.way === 'smash');
   const key = `${s.li}-${s.rep}-${s.step}`, fresh = q.popKey !== key; q.popKey = key;
   const dropped = fresh ? -1 : s.bag.length > (q.had || 0) ? s.bag.length - 1 : -1; q.had = s.bag.length;
   const n = sp.items.length;
@@ -300,14 +386,16 @@ function sync(q) {
       put_(q, g, p); return { i, p, g }; });
   } else if (sp.way === 'smash') {
     q.items = sp.items.map((it, i) => { const p = q.home(i, n), open = s.bag.includes(i), c = M.makeChest(open), g = new T.Group(); c.scale.setScalar(open ? 0.8 : 1); if (open) c.rotation.z = 0.35; g.add(c); const lb = label(open ? `✓ ${it.label}` : it.label, 0.78, open ? { color: '#ffe066' } : {}); lb.position.set(0, 1.75, 0); g.add(lb); put_(q, g, p); return { i, p, g, lb }; });
+  } else if (q.g) {
+    // köprü: kalaslar kartta (genişlik gerçek boyla orantılı); konan parça cetvelin üstüne düşer
+    q.items = []; const n0 = q.dyn.length; laid(q, sp, s.bag, true); if (dropped >= 0) fall(q.dyn[n0 + dropped]);
   } else {
     q.items = sp.items.map((it, i) => ({ i, p: q.home(i, n), gone: !it.inf && (s.bag.includes(i) || s.hold === i) }));
     for (const o of q.items) if (!o.gone) { o.g = put_(q, itemMesh(sp.look, sp.items[o.i].label, o.i, sp.items[o.i].v), o.p); if (sp.items[o.i].inf) for (const d of [[-0.5, -0.5], [0.5, -0.55]]) { const extra = itemMesh(sp.look, '', o.i); extra.scale.setScalar(0.62); put_(q, extra, new V3(o.p.x + d[0], o.p.y, o.p.z + d[1])); } }
     for (const o of q.items) if (o.g) o.lb = o.g.children.find((c) => c.isSprite);
     twist(q, sp, key);
     // Köprüde tek başına görevde parçalar denenene kadar yanda istiflenir (önden belli olmaz).
-    if (q.g) { const n0 = q.dyn.length; laid(q, sp, s.bag, R.modeled(s) || !R.independent(s)); if (dropped >= 0) fall(q.dyn[n0 + dropped]); }
-    else {
+    {
       if (q.kind === 'court' && !sp.max) { const t = Number(sp.head.split(' ')[0]); q.tile = t || 1; }
       placed(q, sp, s.bag).forEach((w, k) => { if (!w) return; const it = sp.items[s.bag[k]]; let m;
         if (w.w) { m = new T.Group(); m.add(bx3(w.w * 0.96, 0.24, 0.62, BC[s.bag[k] % 6])); const lb = label(it.label, 0.55); lb.position.y = 0.6 + (k % 2) * 0.5; m.add(lb); }
@@ -324,7 +412,7 @@ function sync(q) {
   const z = q.g ? q.g.za - q.g.len / 2 : q.target.z;
   if (sp.head) put_(q, label(sp.head, 1.05, { color: '#ffe066' }), new V3(q.x, q.y + high, z));
   const counted = sp.items[0]?.inf && sp.unit !== 'frac' && sp.mode !== 'product';
-  const line = sp.way === 'carry' && s.bag.length ? (R.modeled(s) ? C.sumLine(sp, s.bag) : counted ? C.show(sp, C.value(sp, s.bag)) : '') : '';
+  const line = sp.way === 'carry' && !q.g && s.bag.length ? (R.modeled(s) ? C.sumLine(sp, s.bag) : counted ? C.show(sp, C.value(sp, s.bag)) : '') : '';
   if (line) put_(q, label(line, 0.82), new V3(q.x, q.y + high - 0.95, z + (q.mon ? 1.9 : 0.2)));
   if (q.mon) q.mon.fat = Math.min(0.3, s.bag.length * 0.03);
 }
@@ -346,6 +434,12 @@ function nearest(list, d) { let best = null, bd = d; for (const o of list) { if 
 function context(q) {
   if (!q || st.open !== q.t || st.cine || !q.built || K.S.done) return null;
   const s = K.S, sp = R.stepOf(s), legal = (id) => R.actions(s).some((a) => a.id === id), out = (id, text) => (legal(id) ? { id, text } : null);
+  if (q.wave) {
+    const m = q.mons.get(s.li); if (!R.independent(s) || !m) return null;
+    if (s.hold !== null) return Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 4 ? out('put', 'Ver') : out('drop', 'Bırak');
+    const o = nearest(q.items, 1.5); return o ? out(`take-${o.i}`, 'Al') : null;
+  }
+  if (q.g) return null;
   if (sp.way === 'carry') {
     if (s.hold !== null) return near2(q.target, q.g ? 2.6 : 3.4) ? out('put', 'Koy') : out('drop', 'Bırak');
     if (s.bag.length && near2(q.lever, 1.8)) return out('check', 'Kolu çek');
@@ -363,15 +457,15 @@ function useButton() {
   if (c) { b.textContent = c.text; b.setAttribute('data-ga-action', c.id); b.setAttribute('data-ga-prompt', c.id); } else { b.removeAttribute('data-ga-action'); b.removeAttribute('data-ga-prompt'); }
 }
 /** Kahraman parçanın önündeyken yazı başının üstüne çıkar. */
-function liftLabels(q) { for (const o of q?.items || []) { if (!o.lb) continue; o.ly ??= o.lb.position.y; const near = Math.hypot(H.pos.x - o.p.x, H.pos.z - o.p.z) < 1.9; o.lb.position.y += ((near ? o.ly + 1.7 : o.ly) - o.lb.position.y) * 0.3; } }
+function liftLabels(q) { for (const o of q?.items || []) { if (!o.lb) continue; if (!o.lb) continue; o.ly ??= o.lb.position.y; const near = Math.hypot(H.pos.x - o.p.x, H.pos.z - o.p.z) < 1.9; o.lb.position.y += ((near ? o.ly + 1.7 : o.ly) - o.lb.position.y) * 0.3; } }
 function heldUpdate(q) {
   const s = K.S, i = q && !s.done ? s.hold : null, key = i == null ? '' : `${level().id}:${s.step}:${i}`;
-  if (st.heldKey !== key) { if (st.held) drop(st.held); st.held = null; st.heldKey = key; if (i != null) { const sp = R.stepOf(s); st.held = itemMesh(sp.look, sp.items[i].label, i, sp.items[i].v); st.held.scale.setScalar(0.8); G.scene.add(st.held); } }
+  if (st.heldKey !== key) { if (st.held) drop(st.held); st.held = null; st.heldKey = key; if (i != null) { const sp = R.stepOf(s); if (sp.way === 'feed') { st.held = new T.Group(); const c = numberCube(sp.items[i].v, CUBE[s.order.indexOf(i) % CUBE.length], 1.05); c.position.y = 0.4; st.held.add(c); } else st.held = itemMesh(sp.look, sp.items[i].label, i, sp.items[i].v); st.held.scale.setScalar(0.8); G.scene.add(st.held); } }
   if (st.held) st.held.position.set(H.pos.x, H.pos.y + 2.05, H.pos.z);
 }
 /** Örnek görevde sıradaki doğru parça ve hedef parlar. */
 function glow(q) {
-  if (!q?.halo) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
+  if (!q?.halo || q.wave || q.g) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
   if (!R.modeled(s) || st.open !== q.t || !q.items) return;
   const sp = R.stepOf(s), good = [...R.goodActions(s)][0] || '', i = Number(good.split('-')[1]);
   const p = /^(take|hit|pick)-/.test(good) ? q.items.find((o) => o.i === i)?.p : good === 'put' ? q.target : good === 'check' ? q.lever : null;
@@ -380,20 +474,61 @@ function glow(q) {
 
 function openStation(t) {
   if (st.open === t) return; st.open = t; st.hold = G.t + 0.4; const q = st.stations[t];
-  G.focus = q.g ? { x: q.x, z: q.g.za - 2.2, k: 0.75 } : { x: q.x, z: q.r.cz - 1.5, k: 0.72 }; G.zoom = q.g ? 1.16 : 1.08;
+  if (q.wave) { gate(q.r, true); G.focus = { x: q.r.cx, z: q.r.cz - 0.6, k: 0.62 }; G.zoom = 1.14; sync(q); prog(); card(); say(R.stepOf(K.S).ask); return; }
+  G.focus = q.g ? { x: q.x, z: q.g.za - 2.2, k: 0.75 } : { x: q.x, z: q.r.cz - 1.5, k: 0.72 }; G.zoom = q.g ? 0.92 : 1.08;
   if (!q.built) sync(q); card(); say(R.stepOf(K.S).ask);
 }
-const inStation = (q) => (q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
+const inStation = (q) => (q.wave ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 : q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
 
 // ---------- kurallar bir şeye karar verdi: dünyada gör ----------
+function waveStep(q, a, before, res) {
+  const s = K.S;
+  if (a.id.startsWith('meet-')) { sfx('plank'); sync(q); card(); return; }
+  if (!res) {
+    if (a.id.startsWith('take-')) { sfx('plank'); H.throwT = 0.25; }
+    else if (a.id === 'put' || a.id.startsWith('feed-')) { const m = q.mons.get(s.li), sp = R.stepOf(s), i = s.bag[s.bag.length - 1]; if (i != null) throwTo(m, sp.items[i].v); }
+    sync(q); card(); return;
+  }
+  const m = q.mons.get(res.li), i = res.chosen[res.chosen.length - 1], lv = R.LEVELS[res.li];
+  const item = res.li === s.li ? null : s.kept[res.li]?.item, v = a.id.startsWith('feed-') ? Number(a.id.slice(5)) : null;
+  const value = (document.querySelector(`#ask [data-ga-action="${a.id}"]`)?.textContent) || st.heldValue;
+  if (!res.ok) {
+    H.combo = 0; ui.combo(0); card();
+    throwTo(m, value ?? '?').then(() => { if (!m) return; sfx('spit'); shake(0.3); pop3('PTÜÜ!', m.p.x + 1.4, q.y + 2.4, m.p.z + 1.2, { h: 0.85, color: '#ffb3c7' }); parts.burst(m.p.x, q.y + 1.6, m.p.z + 1, BC, 10, { up: 5 }); m.open = 1; wait(0.6).then(() => { m.open = 0; }); });
+    sync(q); return;
+  }
+  const done = !!s.completed[lv.id];
+  sfx('yes', H.combo);
+  if (done) {
+    H.combo++; H.wild = Math.min(1, H.wild + 0.34); ui.combo(H.combo);
+    const sp = st.last || {}; st.flash = { text: `${sp.head || ''} → ${C.show(sp, sp.want)}`, until: G.t + 2.6 };
+    wait(2.7).then(() => { if (st) card(); });
+  }
+  card(); prog();
+  throwTo(m, value ?? '✓').then(() => {
+    if (!st || !m) return;
+    if (!done) { m.fat = 0.3; ui.bubble(null); sync(q); card(); return; }
+    burp(q, m); if (H.combo % 3 === 0) ui.banner(`Üst üste ${H.combo}!`, '', 1300, 'gold');
+    const finishedWave = !R.LEVELS.some((l) => l.wave && !s.completed[l.id]);
+    if (finishedWave) wait(1.3).then(() => finishWave(q));
+    else wait(R.level(s).wave === lv.wave ? 1.1 : 2).then(() => { if (st) { sync(q); card(); } });
+  });
+}
+function finishWave(q) {
+  if (!st || q.done) return; q.done = true; for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; st.open = null; G.focus = null; G.zoom = 1; gate(q.r, false);
+  splat(q.r.cx, q.r.cz, q.r.rx + 4, 1.4); sfx('chest'); party(); heal(1); ui.banner('HERKES KURTULDU!', '', 1400, 'green'); prog(); card();
+  startFree(q);
+}
+
 export function onStep(a, before) {
   if (!st) return; const s = K.S, res = s.result;
   if (st.free) endFree(false);
-  if (CH(before.t) !== st.c) { leaveStage(); startStage({}); return; }
+  if (CH(before.t) !== st.c || !st.stations[before.t]) { leaveStage(); startStage({}); return; }
   const q = st.stations[before.t];
   if (st.open !== before.t) { openStation(before.t); if (!inStation(q)) toStation(before.t); }
   if (a.id === 'listen') return;
   if (a.id === 'hint') { sfx('power'); card(); return; }
+  if (q.wave) { waveStep(q, a, before, res); return; }
   if (!res) {
     if (a.id.startsWith('take-')) { sfx('plank'); H.throwT = 0.25; }
     else if (a.id === 'put') { sfx(q.mon ? 'gulp' : 'plank'); H.throwT = 0.3; if (q.mon) { q.mon.fat = 0.2; q.mon.open = 1; wait(0.35).then(() => { q.mon.open = 0; }); } }
@@ -401,7 +536,7 @@ export function onStep(a, before) {
     else sfx('plank');
     sync(q); card(); return;
   }
-  const finished = s.done || level().t !== before.t;
+  const finished = s.done || skey() !== before.t;
   if (res.ok) sfx('yes', H.combo); else { H.combo = 0; ui.combo(0); }
   if (a.id === 'check') q.leverProp?.pull();
   if (!res.ok) return wrong(q, before, res);
@@ -456,6 +591,7 @@ function finishStation(q, before) {
 // ---------- görev sonrası serbest oyun (en çok 10 dakika; çocuk istediğinde çıkar) ----------
 function startFree(q) {
   const r = q.g ? G.S.R[st.L.at[q.t].room] : q.r;
+  const pw_ = q.wave || q.t === 2;
   st.free = { t: q.t, end: G.t + 600, r, minions: [] }; card();
   wait(1.4).then(() => {
     const f = st?.free; if (!f || f.t !== q.t) return;
@@ -464,7 +600,7 @@ function startFree(q) {
     for (let k = 0; k < 6; k++) putGem(r.cx + Math.cos(k) * 3, r.y + 0.7, r.cz + Math.sin(k) * 2.4);
     putGem(r.cx, r.y + 0.8, r.cz + 3, 'heart');
     document.getElementById('next').hidden = false;
-    if (q.t === st.c * 5 + 1) powerCards();
+    if (pw_) powerCards();
   });
 }
 function freeUpdate(dt) {
@@ -476,12 +612,12 @@ function freeUpdate(dt) {
   }
   if (over && !f.told) { f.told = true; ui.bubble('Haydi sıradaki göreve!', 5000); for (const o of f.minions) { drop(o.m); o.m = null; } }
   // sıradaki durağa yürümek de serbest oyundan çıkarır
-  const t = level().t; if (CH(t) === st.c && t !== f.t) { const n = st.stations[t]; if (n && n.r !== r && inStation(n)) endFree(false); }
+  const t = skey(); if (CH(t) === st.c && t !== f.t) { const n = st.stations[t]; if (n && n.r !== r && inStation(n)) endFree(false); }
 }
 export function endFree(go) {
   const f = st?.free; if (!f) return; st.free = null; for (const o of f.minions) drop(o.m); document.getElementById('next').hidden = true; document.getElementById('powers').hidden = true;
   if (!go) { card(); return; }
-  const t = level().t; if (CH(t) !== st.c) { leaveStage(); startStage({}); return; }
+  const t = skey(); if (CH(t) !== st.c) { leaveStage(); startStage({}); return; }
   toStation(t); openStation(t); card();
 }
 
@@ -497,16 +633,37 @@ function sentence() {
   if (lastAct?.startsWith('hit-')) return { text: s.bag.length ? 'Kırdıkların açık. Bitince kolu çek.' : sp.ask, tone: 'info', did: true };
   return { text: sp.ask, tone: 'info' };
 }
+/** Kaynaktaki büyük soru kartı: sorunun kendisi büyük, altında kısa satır, sesli oku solda, ampul sağda, altında bloklar ya da kalaslar. */
+function bigCard(q, sp) {
+  const s = K.S, say_ = s.say, hint = R.actions(s).some((a) => a.id === 'hint'), flash = st.flash && G.t < st.flash.until;
+  const big = q.g ? `Köprü: ${sp.head.replace(' − ', ' − ')}` : sp.big;
+  const sub_ = say_?.text && say_.tone !== 'ok' ? say_.text : q.g ? (s.bag.length ? `Cetvelde ${C.show(sp, C.value(sp, s.bag))}. Tam o kadar yap!` : 'Tam o kadar uzun yap!') : sp.mode === 'multi' && s.bag.length ? `${C.value2(sp, s.bag)} şimdiye kadar` : sp.ask;
+  let row = '';
+  const fed = sp.mode === 'multi' && s.bag.length ? `<span class="fed">${s.bag.map((i) => `<i class="b${s.order.indexOf(i) % 4}">${esc(sp.items[i].label)}</i>`).join('')}</span>` : '';
+  if (q.g) {
+    const max = Math.max(...sp.items.map((i) => i.v)), legal = new Set(R.actions(s).map((a) => a.id)), good = R.modeled(s) ? R.goodActions(s) : new Set();
+    row = `<div class="planks">${s.order.map((i) => { const id = `take-${i}`, it = sp.items[i]; return `<button class="pl ${good.has(id) ? 'show' : ''}" style="--w:${(it.v / max).toFixed(3)};--c:${BC[s.order.indexOf(i) % 6]}" ${legal.has(id) ? `data-ga-action="${id}" data-ga-prompt="${id}"` : 'disabled'}>${esc(it.label)}</button>`; }).join('')}${legal.has('back') ? '<button class="undo" data-ga-action="back">Geri al</button>' : ''}</div>`;
+  } else if (!R.independent(s)) {
+    const good = R.modeled(s) ? R.goodActions(s) : new Set();
+    row = `<div class="blocks">${s.order.map((i, k) => `<button class="num b${k % 4} ${good.has(`feed-${i}`) ? 'show' : ''}" data-ga-action="feed-${i}" data-ga-prompt="feed-${i}">${esc(sp.items[i].label)}</button>`).join('')}</div>`;
+  } else row = `<p class="grab">${s.hold !== null ? 'Canavara götür!' : 'Doğru bloğu yakala!'}</p>`;
+  const conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
+  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${fed}${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p></div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
+}
 export function card() {
   if (!K) return; const e = document.getElementById('ask');
   const s = K.S; if (s.done || !st || st.free || st.cine) { ui.ask(null); return; }
-  const far = st.open !== level().t, m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
+  const far = st.open !== skey();
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  e.classList.remove('big');
+  const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
   ui.ask(`<button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><p class="${m.tone || 'info'}" data-ga-goal${m.did && lastAct ? ` data-ga-confirmed="${lastAct}"` : ''}>${R.modeled(s) && !m.did ? '<i>Örnek</i> ' : ''}${esc(m.text)}</p>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : ''}`);
   e.dataset.tone = m.tone || 'info';
 }
 export function press(id) {
   if (!st || G.paused || G.t < (st.tap || 0)) return; st.tap = G.t + 0.15;
+  if (id.startsWith('take-') && st.stations[skey()]?.g) { act(id); act('put'); return; }
   if (id === 'listen') { G.forceSay?.(); say(sentence().text); return; }
   act(id);
 }
@@ -543,6 +700,8 @@ function tick(dt) {
   const q = cur_();
   if (q && !st.cine) {
     if (st.open !== q.t && !H.air && inStation(q)) openStation(q.t);
+    // yanına gidilen canavar seçilir (sorular sırayla değil, çocuğun seçtiği canavardan)
+    if (q.wave && st.open === 'W' && K.S.hold === null && !K.S.bag.length && G.t > (st.meetAt || 0)) { for (const m of q.mons.values()) if (m.li !== K.S.li && Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 3.2) { st.meetAt = G.t + 1.2; act(`meet-${m.li}`); break; } }
     // taşların üstü: atlanan taş cevaptır
     const sp = R.stepOf(K.S); if (st.open === q.t && sp.way === 'jump' && q.kind !== 'stones' && !H.air && H.on?.pad != null && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > 0.4) { q.stand = 0; st.hold = G.t + 1.5; press(`pick-${H.on.pad}`); } } else q.stand = 0;
     if (q.prop?.userData.lamps && sp.a) q.prop.userData.lamps.forEach((l, i) => { const p = (i ? sp.b : sp.a) * 0.35, on = (G.t % p) < 0.35; l.scale.setScalar(on ? 1.35 : 0.8); l.material.color.setScalar(on ? 1.6 : 0.45); });

@@ -59,7 +59,7 @@
 
   const TASKS = [
     task('T01', 8, 'Metre köprüsü', 'bridge', T01.length, (v) => [bridge(v)], 'Önce aynı birime çevir: 1 m = 100 cm.'),
-    task('T02', 4, "Obur'un ortak katı", 'obur', T02.length, (v) => { const [a, b] = T02[v]; return [count(lcm(a, b), `Obur'a ${a} ve ${b}'li sepete sığan en az meyve.`, { head: `${a} · ${b}`, vals: [10, 1] })]; }, 'İki sayının katlarını yaz; ilk ortak olanı bul.'),
+    task('T02', 4, "Obur'un ortak katı", 'obur', T02.length, (v) => { const [a, b] = T02[v]; return [count(lcm(a, b), `Obur'a ${a} ve ${b}'${LI(b)} sepete sığan en az meyve.`, { head: `${a} · ${b}`, vals: [10, 1] })]; }, 'İki sayının katlarını yaz; ilk ortak olanı bul.'),
     task('T03', 2, "6'ya bölünen taşlar", 'stones', 8, (v, seed) => { const r = rnd((seed + v * 7919) >>> 0); return [0, 1].map(() => { const row = div6(r); return pick('jump', row.map(String), row.findIndex((n) => n % 6 === 0), 'Yalnız 6 ile bölünen taşa zıpla.', { values: row }); }); }, 'Hem çift olmalı hem rakam toplamı 3’ün katı.'),
     task('T04', 4, 'Ortak sepetler', 'obur', T04.length, (v) => { const [a, b] = T04[v], g = gcd(a, b); return [count(g, `${a} elma, ${b} armut: en çok kaç sepet?`, { head: `${a} elma · ${b} armut` }), count(a / g + b / g, `${g} sepet hazır. Bir sepette kaç meyve?`, { head: `${g} sepet` })]; }, 'İki sayıyı da artansız bölen en büyük sayıyı ara.'),
     task('T05', 8, 'Yarım köprü', 'bridge', T05.length, (v) => [half(v)], 'Hepsini santimetre yap: 10 mm = 1 cm.'),
@@ -95,8 +95,10 @@
   }
 
   /** Yanlışın adı ve tek cümlelik nedeni. chosen: taşınan/kırılan sıra numaraları ya da seçilen numara. */
+  const LI = (n) => (n % 10 ? ['li', 'li', 'lü', 'lü', 'li', 'lı', 'li', 'li', 'lu'][(n % 10) - 1] : n % 100 ? ['lu', 'li', 'lu', 'lı', 'li', 'lı', 'li', 'li', 'lı'][((n % 100) / 10) - 1] : 'lü');
   function diagnose(id, k, st, chosen) {
     const E = (code, text) => ({ code: `E_${id}_${code}`, text });
+    if (st.way === 'feed') st = { ...st, way: 'carry', mode: st.product ? 'product' : '' };
     if (st.way === 'jump' || st.way === 'lever') {
       const it = st.items[chosen];
       if (id === 'T03') { const n = it.v; return n % 2 === 0 ? E('UC', `${n} çift ama 3'e bölünmez.`) : n % 3 === 0 ? E('IKI', `${n} 3'e bölünür ama tek.`) : E('HIC', `${n} ne 2'ye ne 3'e bölünür.`); }
@@ -116,7 +118,7 @@
     }
     if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${diff} taştı.` : `${diff} kısa kaldı.`);
     if (id === 'T05') return E('KALAN', more ? `Boşluktan ${diff} uzun oldu.` : `Boşluk için ${diff} daha gerek.`);
-    if (id === 'T02') { const [a, b] = st.head.split(' · ').map(Number); if (v && v % a === 0 && v % b === 0) return E('KUCUK', `${v} sığar, ama daha küçüğü de var.`); const x = v % a ? a : b; return E('DEGIL', `${v} meyve ${x}'li sepette ${v % x} artırır.`); }
+    if (id === 'T02') { const [a, b] = st.head.split(' · ').map(Number); if (v && v % a === 0 && v % b === 0) return E('KUCUK', `${v} sığar, ama daha küçüğü de var.`); const x = v % a ? a : b; return E('DEGIL', `${v} meyve ${x}'${LI(x)} sepette ${v % x} artırır.`); }
     if (id === 'T04') { if (k) return E('ICERIK', 'Elmayı da armudu da sepete böl, topla.'); const [a, b] = st.head.match(/\d+/g).map(Number); return v && a % v === 0 && b % v === 0 ? E('BUYUK', `${v} sepet olur, ama daha çoğu da olur.`) : E('BOLMEZ', `${v} sepete eşit paylaşılmıyor.`); }
     if (id === 'T07') return E('TOPLAM', `Toplam ${v} oldu; asalları yeniden topla.`);
     if (id === 'T08') { const d = v - 1; return E('DOKUZ', `${st.h}+${d}+${st.u}=${st.h + st.u + d}; 9'a bölünmez.`); }
@@ -133,5 +135,16 @@
   }
 
   const ERROR_CODES = { T01: ['BIRIM', 'KISA', 'UZUN'], T02: ['DEGIL', 'KUCUK'], T03: ['UC', 'IKI', 'HIC'], T04: ['BOLMEZ', 'BUYUK', 'ICERIK'], T05: ['KALAN'], T06: ['KAT', 'SIRA'], T07: ['BILESIK', 'EKSIK', 'TOPLAM'], T08: ['DOKUZ'], T09: ['BILESIK', 'CARPIM'], T10: ['KARO', 'SAYI'], T11: ['KISA', 'UZUN'], T12: ['KOVA'], T13: ['PAY'], T14: ['DENGE'], T15: ['GRUP'], T16: ['INDIRIM', 'UCRET'], T17: ['KISA', 'UZUN'], T18: ['KESIR', 'BOY'], T19: ['KM'], T20: ['YUZDE', 'PAY'] };
-  window.MA_CONTENT = { TASKS, ERROR_CODES, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
+  // ---- Canavar soruları: ada parçası 1'de T02, T09, T04 canavarların başının üstünde sorulur ----
+  /** Seçenekler yanlış yöntemlerin sonuçlarıdır; rastgele seçim 1/6. */
+  const choices = (want, wrong) => { const out = [want]; for (const x of wrong) if (Number.isInteger(x) && x > 0 && !out.includes(x) && out.length < 6) out.push(x); for (let k = 1; out.length < 6; k++) if (!out.includes(want + k)) out.push(want + k); return out.sort((a, b) => a - b); };
+  const one = (want, wrong, o) => { const list = choices(want, wrong); return { way: 'feed', mode: 'one', items: list.map((v) => ({ v, label: String(v), inf: 1 })), want, solution: [list.indexOf(want)], unit: '', ...o }; };
+  const MONSTER = {
+    T02: (v) => { const [a, b] = T02[v], l = lcm(a, b); return [one(l, [a * b, a + b, gcd(a, b), 2 * l, l - Math.min(a, b)], { head: `${a} · ${b}`, big: `${a} · ${b}`, ask: 'İkisine de tam sığan en az sayı!' })]; },
+    T04: (v) => { const [a, b] = T04[v], g = gcd(a, b); return [one(g, [g / 2, lcm(a, b), b - a, g * 2, 2], { head: `${a} elma · ${b} armut`, big: `${a} · ${b}`, ask: `${a} elma, ${b} armut: en çok kaç sepet?` }), one(a / g + b / g, [a / g, b / g, g, a + b, b / g - a / g], { head: `${g} sepet`, big: `${g} sepet`, ask: 'Bir sepette toplam kaç meyve?' })]; },
+    T09: (v) => { const n = T09[v], vals = [2, 3, 4, 5, 6, 7], sol = []; let m = n; for (const p of [2, 3, 5, 7]) while (m % p === 0) { sol.push(vals.indexOf(p)); m /= p; } return [{ way: 'feed', mode: 'multi', product: true, items: supply(vals), want: n, solution: sol, unit: '', head: String(n), big: String(n), ask: 'Asal sayıyla besle: çarpımı tam olsun!' }]; },
+  };
+  const monster = (id, v) => MONSTER[id](v).map((s) => (s.product ? { ...s, mode: 'multi' } : s));
+  const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
+  window.MA_CONTENT = { TASKS, monster, value2, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
 })();
