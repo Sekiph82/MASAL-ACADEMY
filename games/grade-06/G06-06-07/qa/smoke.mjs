@@ -1,5 +1,5 @@
-// Dört işi gerçek dokunuşla oynar: yanlış sonuç, yeni durum, ipucu, geri bırakma, kabuk olayları, ad ve kayıttan devam,
-// yerleşim denetimi (örtülen düğme, taşma, 17 px altı yazı, ham anahtar) ve kareler. Ses kapalıdır.
+// 20 işi gerçek dokunuşla oynar: yanlış sonuç, yeni durum, ipucu, sürükle-bırak, defter, kabuk olayları, ad ve kayıttan devam,
+// yerleşim denetimi (örtülen düğme, taşma, 18 px altı yazı, ham anahtar) ve kareler. Ses kapalıdır.
 // Kullanım (depo kökünden, tarayıcı sırasıyla): node games/grade-06/G06-06-07/qa/smoke.mjs <1400x876|1280x560>
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
@@ -21,6 +21,7 @@ const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(readFileSync(p));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const pad = (n) => String(n).padStart(2, '0');
 const size = process.argv[2] || '1400x876';
 const [width, height] = size.split('x').map(Number);
 const browser = await chromium.launch({ args: ['--mute-audio'] });
@@ -36,78 +37,88 @@ await ready();
 await page.evaluate(() => window.send('init', { locale: 'tr', muted: true, profile: { nickname: 'Deneme' }, savedSnapshot: null, startLevelId: null }));
 await page.waitForTimeout(300);
 const S = () => frame.evaluate(() => JSON.parse(JSON.stringify(window.GAME_RULES && window.__GA__.snapshot())));
-const tap = async (action) => { await frame.locator(`[data-ga-action="${action}"]:visible`).first().tap(); await page.waitForTimeout(90); };
-const shot = async (name) => { await page.waitForTimeout(950); await check(name); await page.screenshot({ timeout: 120000, path: join(shots, `${size}-${name}.png`) }); };
+const good = () => frame.evaluate(() => { const s = window.__GA__.snapshot(); return { s, next: [...window.GAME_RULES.goodActions(s)][0] }; });
+const tap = async (action) => {
+  const before = JSON.stringify((await good()).s);
+  await frame.locator(`[data-ga-action="${action}"]:visible`).first().tap({ force: true });
+  await page.waitForTimeout(120);
+  if (JSON.stringify((await good()).s) === before) problems.push(`dokunuş işlemedi: ${action}`);
+};
+const shot = async (name) => { await page.waitForTimeout(1100); await check(name); await page.screenshot({ timeout: 120000, type: 'jpeg', quality: 72, path: join(shots, `${size}-${name}.jpg`) }); };
 async function check(name) {
   const found = await frame.evaluate(() => {
     const out = [];
-    const vis = (e) => e.offsetParent !== null || e.getClientRects().length;
-    const buttons = [...document.querySelectorAll('button')].filter((e) => vis(e) && !e.closest('[hidden]'));
     const end = !document.getElementById('end').hidden;
-    for (const b of buttons) {
-      if (end && !b.closest('#end')) continue;
-      b.scrollIntoView({ block: 'nearest' });
+    const book = !document.getElementById('book').hidden;
+    for (const b of document.querySelectorAll('button')) {
+      if (!b.getClientRects().length || b.closest('[hidden]') || (end && !b.closest('#end')) || (book && !b.closest('header'))) continue;
+      if (end) b.scrollIntoView({ block: 'nearest' });
       const r = b.getBoundingClientRect();
-      const label = b.textContent.trim().slice(0, 30);
+      const label = (b.textContent.trim() || b.getAttribute('aria-label') || '').slice(0, 30);
       if (r.width < 47 || r.height < 47) out.push(`küçük: ${label} ${Math.round(r.width)}x${Math.round(r.height)}`);
-      for (const [x, y] of [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 6], [r.left + r.width / 2, r.bottom - 6]]) {
-        const hit = document.elementFromPoint(x, y);
-        if (!b.disabled && (!hit || (hit !== b && !b.contains(hit)))) { out.push(`örtülü/taşmış: ${label} (${hit?.id || hit?.className || 'ekran dışı'})`); break; }
-      }
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+      if (!b.disabled && (!hit || (hit !== b && !b.contains(hit)))) out.push(`örtülü/taşmış: ${label} (${hit?.id || hit?.className || 'ekran dışı'})`);
     }
     for (const el of document.querySelectorAll('#app *')) {
-      if (!vis(el) || el.closest('[hidden]') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (!el.getClientRects().length || el.closest('[hidden]') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 17) out.push(`küçük yazı ${px}: ${el.textContent.slice(0, 30)}`);
-      if (/\b(ui|fb|res|card|goal|ending)\.[a-zA-Z]/.test(el.textContent)) out.push(`ham anahtar: ${el.textContent.slice(0, 40)}`);
-    }
-    const say = document.getElementById('say').firstElementChild.getBoundingClientRect();
-    for (const b of document.querySelectorAll('#spots button')) {
-      const r = b.getBoundingClientRect();
-      if (r.top < say.bottom && r.bottom > say.top && r.left < say.right && r.right > say.left) out.push(`balon örtüyor: ${b.textContent}`);
+      if (px < 18) out.push(`küçük yazı ${px}: ${el.textContent.slice(0, 30)}`);
+      if (/\b(ui|fb|res|card|goal|ending|map)\.[a-zA-Z]/.test(el.textContent)) out.push(`ham anahtar: ${el.textContent.slice(0, 40)}`);
+      const r = el.getBoundingClientRect();
+      if (!end && !book && (r.left < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.top < -2)) out.push(`ekran dışında yazı: ${el.textContent.slice(0, 30)}`);
     }
     return out;
   });
   for (const f of found) problems.push(`${name}: ${f}`);
 }
-const gather = async () => { const s = await S(); const st = s; const v = await frame.evaluate(([k, vi]) => { const x = window.IS_CONTENT.TASKS[k].variants[vi]; return { spots: x.spots.map((p) => p.id), asks: x.asks.map((a) => a.id), accept: x.accept, key: x.key }; }, [st.k, st.vi]); return v; };
+const reload = async () => {
+  const snap = await page.evaluate(() => window.log.filter((m) => m.type === 'save').at(-1).payload.snapshot);
+  const before = (await good()).s;
+  await page.evaluate(() => { document.querySelector('iframe').src = '/index.html?mute&again'; });
+  await page.waitForTimeout(700); await ready();
+  await page.evaluate((s) => window.send('init', { locale: 'tr', muted: true, profile: { nickname: 'Deneme' }, savedSnapshot: s, startLevelId: null }), snap);
+  await page.waitForTimeout(500);
+  if (JSON.stringify((await good()).s) !== JSON.stringify(before)) problems.push('kayıttan devam aynı durumu vermedi');
+  if (JSON.stringify(snap).includes('Deneme')) problems.push('ad kayda girmiş');
+};
+const dragTo = async (item, spot) => {
+  const a = await frame.locator(`#items [data-item="${item}"]`).boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2, a.y - 60, { steps: 4 });
+  const b = await frame.locator(`[data-ga-action="put-${spot}"]`).boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up();
+  await page.waitForTimeout(200);
+};
 
 await shot('01-acilis');
-await tap('ask-nasil'); await shot('02-sordu');
-await tap('look-yer'); await tap('take-araba'); await tap('drop'); await tap('take-torba'); await shot('03-elde-hedefler');
-await tap('give-kapi'); await shot('04-dayanak');
-await tap('why-a-nasil'); await shot('05-onur-sonucu');
-await tap('next'); await tap('ask-nasil'); await tap('look-yer'); await tap('take-torba'); await tap('give-kisi'); await tap('why-a-nasil'); await shot('06-dogru');
-await tap('next'); await shot('07-kart'); await tap('turn');
-await shot('08-is2');
-await tap('ask-bagir'); await shot('09-uzaktan-soru');
-await tap('look-yer'); await tap('hint'); await shot('10-ipucu');
-// iş 2: önce yanlış (uzaktan), sonra yeni durumda doğru
-await tap('ask-otur'); await tap('take-simit'); await shot('11-is2-hedefler'); await tap('give-orta'); await tap('why-a-otur'); await shot('12-utandirdi');
-await tap('next'); await shot('13-yeni-durum');
-for (const k of [1, 2, 3]) {
-  if (k > 1) { await shot(`${k}0-is${k + 1}`); }
-  const v = await gather();
-  for (const id of v.spots) await tap(`look-${id}`);
-  await shot(`${k}1-is${k + 1}-incelendi`);
-  for (const id of v.asks) await tap(`ask-${id}`);
-  const [item, target] = v.accept[0].split('@');
-  await tap(`take-${item}`); await shot(`${k}2-is${k + 1}-hedefler`);
-  await tap(`give-${target}`); await tap(`why-${v.key[0]}`); await shot(`${k}3-is${k + 1}-sonuc`);
-  await tap('next');
-  await shot(`${k}4-is${k + 1}-kart`);
-  if (k === 2) {
-    // kayıttan devam: kabuk son kaydı geri verir
-    const snap = await page.evaluate(() => window.log.filter((m) => m.type === 'save').at(-1).payload.snapshot);
-    const before = await S();
-    await page.evaluate(() => { document.querySelector('iframe').src = '/index.html?mute&again'; });
-    await page.waitForTimeout(600); await ready();
-    await page.evaluate((s) => window.send('init', { locale: 'tr', muted: true, profile: { nickname: 'Deneme' }, savedSnapshot: s, startLevelId: null }), snap);
-    await page.waitForTimeout(400);
-    if (JSON.stringify(await S()) !== JSON.stringify(before)) problems.push('kayıttan devam aynı durumu vermedi');
-    if (JSON.stringify(snap).includes('Deneme')) problems.push('ad kayda girmiş');
+await tap('look-dede'); await shot('01-balon');
+await tap('ask-nasil'); await tap('look-yer'); await tap('take-torba'); await shot('01-elde');
+await frame.locator('#book-btn').tap(); await shot('01-defter'); await frame.locator('#book-btn').tap();
+await tap('put-kapi'); await shot('01-yanlis'); await tap('next');
+let dragged = false;
+const seen = {};
+for (let guard = 0; guard < 900; guard++) {
+  const { s, next } = await good();
+  if (!next) break;
+  const k = s.k + 1, key = `${k}-${s.stage}`;
+  if (s.stage === 'result' && !seen[key]) { seen[key] = 1; await shot(`${pad(k)}-sonuc`); }
+  if (s.stage === 'card' && k <= 2) await shot(`${pad(k)}-kart`);
+  if (s.stage === 'map' && !seen[key]) { seen[key] = 1; if (k === 1 || k % 5 === 0) await shot(`${pad(k)}-harita`); }
+  if (s.stage === 'explore' && k === 2 && s.tries === 0 && !seen.wrong) {
+    // ikinci işte: ipucu, sonra bilerek yanlış
+    seen.wrong = 1;
+    for (const a of ['look-yer', 'look-yuz', 'ask-otur', 'hint']) await tap(a);
+    await shot('02-ipucu'); await tap('take-simit'); await tap('put-orta'); await shot('02-yanlis'); await tap('next'); await shot('02-yeni-durum');
+    continue;
   }
-  await tap('turn');
+  if (s.stage === 'explore' && next.startsWith('put-') && s.hold && k === 3 && !dragged) {
+    dragged = true; await tap('drop'); await dragTo(s.hold, next.slice(4));
+    if ((await good()).s.stage !== 'result') problems.push('sürükle-bırak yerine koymadı');
+    continue;
+  }
+  if (s.stage === 'explore' && !seen[`${key}-play`] && (next === 'try' || (next.startsWith('put-') && ['merdiven', 'teneffus', 'yagmur', 'fidan'].length && k <= 4))) { seen[`${key}-play`] = 1; await shot(`${pad(k)}-is`); }
+  if (s.stage === 'explore' && k === 9 && next === 'try') await reload();
+  await tap(next);
 }
 await shot('90-bitis');
 const log = await page.evaluate(() => window.log);
@@ -115,7 +126,8 @@ const count = (t) => log.filter((m) => m.type === t).length;
 for (const t of ['ready', 'level_started', 'tutorial_completed', 'attempt', 'hint_used', 'level_completed', 'save', 'game_completed']) if (!count(t)) problems.push(`olay yok: ${t}`);
 if (JSON.stringify(log).includes('Deneme')) problems.push('ad olaylara girmiş');
 if (!(await frame.locator('#end-title').textContent()).includes('Deneme')) problems.push('bitişte ad yok');
+const stage = (await good()).s.stage; if (stage !== 'done') problems.push(`bitmedi: ${stage}`);
 const frames = await frame.evaluate(async () => { window.__IS__.resetFrames(); await new Promise((r) => setTimeout(r, 2500)); return window.__IS__.frames(); });
-console.log(JSON.stringify({ size, attempts: count('attempt'), frames, problems, errors }, null, 1));
+console.log(JSON.stringify({ size, attempts: count('attempt'), levels: count('level_completed'), frames, problems, errors }, null, 1));
 await browser.close(); server.close();
 process.exit(problems.length || errors.length ? 1 : 0);

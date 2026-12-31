@@ -8,7 +8,8 @@
   "curriculumStatus": "partially_verified",
   "curriculumNote": "2026-2027 DKAB programı s.68-69: DKAB.6.3.2 (ilk bölüm, 4 level) oynanabilir; DKAB.6.3.4 yalnız planda. Kavram tanımları TDK (design/KAYNAK.md). Öğretmen incelemesi ve MEB sorusu yok.",
   "outcomeIds": [
-    "G6-DKAB-10"
+    "G6-DKAB-10",
+    "G6-DKAB-12"
   ],
   "rulesDeps": [
     "content.js"
@@ -25,6 +26,7 @@
         "E_IHTIYAC",
         "E_ONUR",
         "E_BEKLE",
+        "E_SIRA",
         "E_KANIT"
       ]
     },
@@ -39,6 +41,7 @@
         "E_IHTIYAC",
         "E_ONUR",
         "E_BEKLE",
+        "E_SIRA",
         "E_KANIT"
       ]
     },
@@ -53,6 +56,7 @@
         "E_IHTIYAC",
         "E_ONUR",
         "E_BEKLE",
+        "E_SIRA",
         "E_KANIT"
       ]
     },
@@ -67,6 +71,247 @@
         "E_IHTIYAC",
         "E_ONUR",
         "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L05",
+      "title": "Fotoğraf günü",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L06",
+      "title": "Bir parçayı çıkar",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L07",
+      "title": "Kimse görmedi",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L08",
+      "title": "Mahalle panosu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L09",
+      "title": "Rampa",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L10",
+      "title": "Rüzgârlı gece",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L11",
+      "title": "Sessiz kapı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L12",
+      "title": "Mahalle sofrası",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L13",
+      "title": "Yeni komşu",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L14",
+      "title": "Kuruyan çeşme",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L15",
+      "title": "Yamaca fidan",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L16",
+      "title": "Kasaba kitaplığı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L17",
+      "title": "Ustanın tezgâhı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L18",
+      "title": "Meydan duvarı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L19",
+      "title": "Kemal Amca’ya ziyaret",
+      "phase": "assessment",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L20",
+      "title": "Öneri kürsüsü",
+      "phase": "assessment",
+      "outcomeIds": [
+        "G6-DKAB-12"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_SIRA",
         "E_KANIT"
       ]
     }
@@ -75,6 +320,7 @@
     "E_IHTIYAC": "G06-06-07-L01",
     "E_ONUR": "G06-06-07-L01",
     "E_BEKLE": "G06-06-07-L01",
+    "E_SIRA": "G06-06-07-L01",
     "E_KANIT": "G06-06-07-L01"
   },
   "upstream": {

@@ -1,0 +1,78 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-06-07/art/drafts",
+ "max_jobs": 14,
+ "jobs": [
+  {
+   "name": "bg-map.png",
+   "prompt": "Wide illustrated game map 1536x1024 of a small friendly Turkish hillside town seen from a high three-quarter bird's-eye view, NO people and NO animals. Winding cobbled lanes connect many small places spread evenly over the whole picture: tiled-roof houses, a school with a yard, a market corner, a square with a dry fountain, a library building, a workshop, a long garden terrace, a bare hillside path, small empty green plots and unlit street lamps. Muted, calm early-morning colours with plenty of empty space beside each building.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-ramp.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. The front of a friendly one-storey house: a teal front door in the CENTRE with three wide low stone steps leading up to it and no ramp and no railing, flower pots at the sides, open paved ground in front. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-night.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A windy evening courtyard in the same town: on the LEFT a stone wall corner, in the middle a clothes line with laundry blowing strongly, on the RIGHT a wooden shed wall; dry autumn leaves flying, warm street lamp, deep blue evening sky. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-door.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. The quiet landing of an old apartment building: a closed wooden front door in the CENTRE with a small round doorbell button beside it and a doormat, a window on the LEFT, a plant on the RIGHT, plain floor, soft daylight. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-table.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A leafy neighbourhood courtyard prepared for a shared meal: one very long empty wooden table with a plain cloth across the middle of the picture, benches behind it, strings of small lamps, no food and no dishes.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-hill.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A bare earth hillside above the town with a clear eroded channel where rain water has washed soil diagonally down from the top left to the bottom right, a few stones and grass tufts, rooftops far below, cloudy bright sky. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-library.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. The inside of a small cosy town library: an empty wooden bookshelf with three wide shelves in the CENTRE, a reading rug and a small child's chair on the LEFT, an armchair on the RIGHT, warm window light. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-workshop.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. An old basket weaver's workshop: a low wooden work bench in the middle, finished baskets and bundles of willow reeds along the walls, a small empty display table near a sunny window on the RIGHT. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-living.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A tidy warm living room of an older person: an armchair on the LEFT, a low table in the middle, a second plain chair, a shelf with plants and framed landscape paintings without people, a window with curtains. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "people2.png",
+   "prompt": "Character sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no shadows on the background), 1536x1024, the figures arranged in ONE single horizontal row, evenly spaced with wide empty magenta gaps so no two figures touch, every figure full body with feet on the same baseline, identical face, hair, clothes and proportions in every pose. Eight figures in TWO rows of four. Top row figures 1,2 are the SAME woman, Sevim, about 50, short silver-brown hair, lilac blouse, sitting in a modern light wheelchair: (1) calm friendly smile, hands in lap, (2) happily holding up a colourful diamond kite she is mending with needle and thread. Top row figures 3,4 are the SAME young mother, Leyla, long dark braid, mustard coat, holding a travel bag: (3) looking around a bit lost, holding a paper, (4) smiling with relief and waving. Bottom row figures 1,2 are the SAME old craftsman, Hasan usta, white beard, round glasses, brown leather apron, sitting on a low stool: (1) weaving a willow basket, (2) smiling and holding up a finished basket. Bottom row figures 3,4 are the SAME elderly man, Kemal amca, neat grey hair, brown jacket, walking with a cane, dignified: (3) standing calmly, (4) warmly smiling with a hand on his heart. All face slightly left. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "items2.png",
+   "prompt": "Game sprite sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no cast shadows), 1536x1024, exactly two rows of five separate items each, evenly spaced in a grid with very wide empty magenta gaps, nothing touching or overlapping, every item complete and large in its cell. Top row: (1) a simple wooden chair, (2) a small tray with two tulip-shaped glasses of tea, (3) a broken terracotta flower pot with spilled soil, (4) a new empty terracotta flower pot filled with dark soil, (5) a small red geranium plant with its root ball. Bottom row: (1) a straw broom with a dustpan, (2) a long wooden ramp board with raised side edges and grip grooves, seen from the side as a flat horizontal plank, (3) a short smooth glossy thin plank, horizontal, (4) a small dark grey rain cloud with raindrops, (5) a tiny young tree seedling with a root ball.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "items3.png",
+   "prompt": "Game sprite sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no cast shadows), 1536x1024, exactly two rows of five separate items each, evenly spaced in a grid with very wide empty magenta gaps, nothing touching or overlapping, every item complete and large in its cell. Top row: (1) a lidded pot of warm soup with a cloth, (2) a blank folded paper note with a small drawn heart and a pin, (3) a low wooden stool, (4) a metal adjustable wrench, (5) a black rubber sealing ring gasket. Bottom row: (1) a roll of silver tape, (2) a short straight new metal water pipe piece, (3) a small metal shelf bracket with screws, (4) a stack of colourful children's picture books, (5) a stack of thick old hardback books.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "items4.png",
+   "prompt": "Game sprite sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no cast shadows), 1536x1024, exactly two rows of five separate items each, evenly spaced in a grid with very wide empty magenta gaps, nothing touching or overlapping, every item complete and large in its cell. Top row: (1) a deep bowl of lentil soup with a spoon, (2) a plate of fresh salad, (3) a plate of sliced fruit, (4) a basket of fresh bread, (5) a plate of plain rice pilaf with vegetables. Bottom row: (1) a bundle of willow reeds soaking in a bucket of water, (2) a flat round woven basket base, (3) a half-woven basket with upright stakes, (4) a finished woven basket with a rim and handle, (5) a small wooden kitten house with a warm blanket inside.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "rewards.png",
+   "prompt": "Game sprite sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no cast shadows), 1536x1024, exactly two rows of four separate items each, evenly spaced in a grid with very wide empty magenta gaps, nothing touching or overlapping, every item complete and large in its cell. Top row: (1) a tall vintage street lamp glowing warm yellow, (2) a round leafy young tree in full green, (3) a small stone fountain splashing clear water, (4) a colourful flower bed. Bottom row: (1) a small group of three neighbours of different ages standing and chatting happily outdoors, (2) a string of colourful bunting flags without symbols between two poles, (3) a small wooden street book stall with books, (4) a long table with a cloth and dishes and two benches.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

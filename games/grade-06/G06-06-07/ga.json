@@ -4,7 +4,7 @@
   "tagline": "Önce bak ve sor, sonra yap",
   "knowledgeGoal": "Merhameti ilişkili kavramlardan ayırır; ihtiyaca uyan ve onuru koruyan davranışı bulur.",
   "genre": "keşif",
-  "minutes": 10,
+  "minutes": 45,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "ask-nasil"
+    "firstAction": "look-dede"
   },
   "firstlook": {
     "tr": {
@@ -36,16 +36,16 @@
         "Nermin"
       ],
       "goal": [
-        "sor"
+        "bak"
       ],
       "firstAction": [
-        "yardımcı"
+        "Rafet"
       ],
       "confirmed": [
-        "Kollarım"
+        "kollarını"
       ],
       "nextAction": [
-        "bilgi"
+        "nasıl"
       ]
     }
   },
@@ -133,7 +133,7 @@
         "events": [
           {
             "kind": "click",
-            "target": "[data-ga-action=\"ask-nasil\"]"
+            "target": "[data-ga-action=\"look-dede\"]"
           }
         ],
         "expect": {
@@ -142,7 +142,7 @@
             "notes",
             "0"
           ],
-          "equals": "a-nasil"
+          "equals": "s-dede"
         }
       }
     ]

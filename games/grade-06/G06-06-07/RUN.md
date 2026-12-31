@@ -1,8 +1,8 @@
 # İyilik Şehri (G06-06-07)
 
-Din Kültürü ve Ahlak Bilgisi, 2026-2027 programı. Bu dilim: DKAB.6.3.2 (merhamet), 1. bölüm, 4 iş. DKAB.6.3.4 yalnız planda.
+Din Kültürü ve Ahlak Bilgisi, 2026-2027 programı. 20 level: DKAB.6.3.2 (1-13), DKAB.6.3.4 (14-20).
 
-Akış: bak ve sor → arabandan bir şey al → dünyada bir yere götür → kararını hangi bilgiye göre verdiğini defterinden göster → sonucu gör.
+Akış: dokun ve yakından bak → sor → nesneyi sahnede yerine sürükle (ya da dokun-dokun) → dene → sonuç → şehir haritası.
 
 Doğrulama (depo kökünden):
 
