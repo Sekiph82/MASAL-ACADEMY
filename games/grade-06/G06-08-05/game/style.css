@@ -56,23 +56,26 @@ h1 { font-size: 26px; font-weight: 800; color: #ffd98c; letter-spacing: .5px; }
 #card .act { align-self: flex-start; }
 #caption { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); font-size: 17px; padding: 3px 14px; border-radius: 12px; background: rgba(10, 8, 18, .8); }
 #caption:empty { display: none; }
+/* Her boyda tek sıra düğme: yalnız seçili parçanınkiler; sahne açık kalır. */
+.group { position: relative; }
+.group > span { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: 18px; line-height: 18px; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+#deck { margin-top: 14px; }
+/* alçak ekranda tek sıra düğme: parçalar ve gölge açık kalır */
+#deck, #keys { flex-wrap: nowrap; column-gap: 8px; }
+#deck { max-width: 99vw; }
+#keys { gap: 8px; }
+.group { gap: 8px; padding: 2px 1px; }
+.turn.word { width: auto; padding: 0 8px; font-size: 18px; }
+.soft { padding: 0 12px; }
+#pieceNext { display: none; } /* parçaya dokunmak onu seçer */
+
 @media (max-height: 640px) {
+  .turn.word { font-size: 17px; }
   #bar { padding-top: 6px; }
   h1 { font-size: 22px; }
   #goal { font-size: 19px; }
   #feedback { font-size: 17px; padding: 6px 16px; }
-  .group { position: relative; }
-  .group > span { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); font-size: 17px; line-height: 17px; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-  #deck { margin-top: 14px; }
-  /* alçak ekranda tek sıra düğme: parçalar ve gölge açık kalır */
-  #deck, #keys { flex-wrap: nowrap; column-gap: 8px; }
-  #deck { max-width: 99vw; }
-  #keys { gap: 8px; }
-  .group { gap: 8px; padding: 2px 1px; }
   .turn { width: 46px; }
-  .turn.word { width: auto; padding: 0 8px; font-size: 17px; }
-  #pieceNext { display: none; } /* parçaya dokunmak onu seçer */
-  .soft { padding: 0 12px; }
   #feedback strong { font-size: 24px; }
   #low { bottom: 8px; gap: 6px; }
   .tool, .soft, .turn { min-height: 48px; }
@@ -100,6 +103,7 @@ h1 { font-size: 26px; font-weight: 800; color: #ffd98c; letter-spacing: .5px; }
 .badge.on { background: #ffd36b; color: #2a1c08; }
 .turn.word[aria-pressed="true"] { background: #ffd36b; color: #2a1c08; border-color: #ffd36b; }
 @media (max-height: 640px) {
+  .turn.word { font-size: 17px; }
   .turn { width: 48px; }
   .turn.word { width: auto; padding: 0 7px; }
   .tag.turn { width: 104px; height: 104px; }

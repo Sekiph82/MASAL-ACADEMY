@@ -11,7 +11,7 @@ const COLOURS = {
   vazo: ['#3f93a8', '#163f5c'], fincan: ['#efe3cc', '#8d7c9e'], mum: ['#f2d596', '#b7652f'], caydanlik: ['#dd9055', '#7c3b22'],
   limon: ['#f4d94e', '#a8871f'], muz: ['#f0d455', '#9a7a22'], uzum: ['#9a63b8', '#43215e'], lale: ['#e8567a', '#7a1f4a'], fener: ['#f2a84a', '#8f3a1f'], surahi: ['#5fb6c9', '#1f4f72'],
   vazoSol: ['#3f93a8', '#163f5c'], vazoSag: ['#3f93a8', '#163f5c'], testiSag: ['#d98a52', '#8a4424'], surahiSag: ['#5fb6c9', '#1f4f72'],
-  testiAyna: ['#d98a52', '#8a4424'], profilSol: ['#7b5aa8', '#33204f'], profilSag: ['#7b5aa8', '#33204f'],
+  testiAyna: ['#d98a52', '#8a4424'], testiIki: ['#d98a52', '#8a4424'], caydanlikAyna: ['#d0683f', '#6f2c1c'], caydanlikKulp: ['#d0683f', '#6f2c1c'], vazoSagDar: ['#3f93a8', '#163f5c'], vazoSagAlt: ['#3f93a8', '#163f5c'], profilSol: ['#7b5aa8', '#33204f'], profilSag: ['#7b5aa8', '#33204f'],
 };
 
 // Sık değişen tuvaller işlemcide tutulur: ekran kartından geri okuma çözüm anında kareyi takıltıyordu.

@@ -9,7 +9,7 @@
     })
     .then((table) => {
       function t(key, vars = {}) {
-        if (!Object.hasOwn(table, key)) throw new Error(`Eksik çeviri: ${key}`);
+        if (!Object.hasOwn(table, key)) { console.warn(`Eksik çeviri: ${key}`); return ''; } // eksik metin oyunu durdurmaz
         return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
       }
       for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);

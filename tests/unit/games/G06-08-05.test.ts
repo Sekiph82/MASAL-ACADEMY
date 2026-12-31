@@ -334,6 +334,39 @@ describe(`${ID} 20 seviye`, () => {
     for (const code of Object.keys(R.ERROR_TO_LEVEL)) expect(tr[`why.${code}`], code).toBeTruthy();
   });
 
+  it('seçmeli görev açılırken durum cevabı seçili göstermez', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const picks = playAll(seed).starts.filter((s) => s.task.choose);
+      expect(picks.length).toBeGreaterThan(0);
+      for (const s of picks) {
+        const i = s.task.choose.i;
+        expect(s.pick ?? null).toBeNull();
+        expect(s.task.pieces[i].shape, `L${s.lv + 1} seed ${seed}`).not.toBe(s.queue[s.ti].pieces[i].shape);
+      }
+    }
+  }, 120000);
+
+  it('üçgen görevlerinde doğru görünen her dizilim kabul edilir, kalanın nedeni doğrudur', () => {
+    const size = (shape: string, k: number) => { const pts = G.SILHOUETTES[shape].flat(); const w = pts.map((p: number[]) => p[0]), h = pts.map((p: number[]) => p[1]); return { shape, w: (Math.max(...w) - Math.min(...w)) * k, h: (Math.max(...h) - Math.min(...h)) * k, s: 1 }; };
+    let seen = 0;
+    for (const level of LV) for (const t of level.tasks) {
+      if (!t.rule || t.rule.type || t.rule.twins || t.rule.ratio || t.rule.axis || t.rule.focus) continue;
+      const lists = (t.choose ? t.choose.options : [null]).map((c: string | null) => t.pieces.map((q: any, i: number) => size(c && i === t.choose.i ? c : q.shape, q.k)));
+      for (const list of lists) {
+        const [tall, ...rest] = [...list].sort((a, b) => b.h - a.h);
+        expect(tall.h - rest[0].h, `${level.id}: tepe açıkça uzun`).toBeGreaterThanOrEqual(0.3);
+        for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) for (const gap of [1.04, 1.2, 1.36]) for (const lift of [-0.08, 0, 0.08, 0.4]) for (const off of [-0.08, 0, 0.08]) {
+          const at = order.map((n, slot) => { const o = list[n], x = (slot - 1) * gap + (slot === 1 ? off : 0), base = -0.7 + (slot === 1 ? lift : slot === 2 ? off : 0); return { ...o, x, base, top: base + o.h }; });
+          const middle = order[1] === list.indexOf(tall), got = R.judge(at, t.rule);
+          seen++;
+          if (middle) expect(got, `${level.id} ${order} ${gap} ${lift} ${off}`).toBeNull();
+          else expect(got, `${level.id} ${order}`).toBe('E_DENGE');
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
+  });
+
   it('eski seviyeyi yeniden oynamak ilerlemeyi silmez (kayıttan sonra da)', () => {
     const S = fresh(3);
     let n = 0;
@@ -411,7 +444,13 @@ describe(`${ID} 20 seviye`, () => {
     const S = upTo(9);
     const copy = R.migrate(clone(S));
     expect({ ...copy, events: [] }).toEqual({ ...S, events: [] });
-    for (const bad of [null, {}, { v: 1, queue: [] }, { ...S, lv: 99 }, { ...S, task: null }]) expect(R.migrate(bad)).toBeNull();
+    for (const bad of [null, {}, { v: 1, queue: [] }]) expect(R.migrate(bad)).toBeNull();
+    // Bozuk kayıt (olmayan görev sırası, boş kuyruk, görevsiz oyun) seviyeyi baştan açar; bitenler kalır.
+    for (const bad of [{ ...S, ti: -1 }, { ...S, ti: 9 }, { ...S, ti: 1.5 }, { ...S, queue: [] }, { ...S, task: null }, { ...S, pose: [null] }, { ...S, msg: null }, { ...S, records: null }]) {
+      const B = R.migrate(clone(bad));
+      expect([B.lv, B.ti, B.stage]).toEqual([8, 0, 'intro']);
+      expect(B.done).toEqual(S.done);
+    }
     const old = { v: 2, lv: 12, ti: 1, stage: 'play', task: { mech: 'place' }, done: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], seedlings: S.seedlings, used: 40 };
     const M = R.migrate(clone(old));
     expect(M.lv).toBe(12);

@@ -114,7 +114,7 @@ function keys(S, ids) {
       group(t('ui.lamp'), ['lx-', 'lx+', 'ly+', 'ly-'].map((v) => [v, v]));
       group(t('ui.dist'), ['ld-', 'ld+'].map((v) => [v, v, t(`ui.${v === 'ld-' ? 'near' : 'away'}`)]));
     } else {
-      if (q.choose && !q.choose.blind) groups.push(h('div', { class: 'group' }, h('span', {}, t('ui.pick')), ...q.choose.options.map((c) => press(`pick:${c}`, 'pick', t(`name.${c}`), q.pieces[q.choose.i].shape === c))));
+      if (q.choose && !q.choose.blind) groups.push(h('div', { class: 'group' }, h('span', {}, t('ui.pick')), ...q.choose.options.map((c) => press(`pick:${c}`, 'pick', t(`name.${c}`), S.pick === c))));
       if (q.twin) groups.push(h('div', { class: 'group' }, h('span', {}, t('ui.lamp')), ...[0, 1].map((n) => press(`side:${n}`, 'side', t('ui.lampNo', { n: n + 1 }), S.side === n))));
       if (q.walk) groups.push(h('div', { class: 'group' }, press(S.walking ? 'stop:0' : 'walk:0', S.walking ? 'stop' : 'walk', t(S.walking ? 'ui.stop' : 'ui.walk'), !S.walking)));
       const i = current(q), p = q.pieces[i] || { axes: '' }, many = unlocked(q).length > 1; // seçilmeden tutulacak parça yok
@@ -171,7 +171,7 @@ function scenery(S) {
     if (q.rule && !q.rule.type && (solved || why || S.hint >= 2)) {
       const l = R.wallList(S);
       if (l.length === 3) {
-        const apex = [...l].sort((a, b) => b.top - a.top)[0];
+        const apex = [...l].sort((a, b) => (b.top - b.base) - (a.top - a.base))[0];
         const at = (o, y) => [G.WALL[0] + o.x, G.WALL[1] + y, 0.05];
         const sides = l.filter((o) => o !== apex).sort((a, b) => a.x - b.x);
         const mid = G.WALL[0] + (sides[0].x + sides[1].x) / 2;
@@ -233,7 +233,7 @@ function buildTags() {
     tagList.push({ el, where });
   };
   if (playing()) {
-    if (q.choose?.blind) q.choose.options.forEach((c, n) => tag(`pick:${c}`, 'ABC'[n], t('ui.cand', { n: 'ABC'[n] }), q.pieces[q.choose.i].shape === c, () => room.candidates()[n]));
+    if (q.choose?.blind) q.choose.options.forEach((c, n) => tag(`pick:${c}`, 'ABC'[n], t('ui.cand', { n: 'ABC'[n] }), S.pick === c, () => room.candidates()[n]));
     if (q.twin) [0, 1].forEach((n) => tag(`side:${n}`, n + 1, t('ui.lampNo', { n: n + 1 }), S.side === n, () => room.lamps()[n], 'lampTag'));
     const free = unlocked(q);
     if (free.length > 1) free.forEach((i, n) => tag(null, i + 1, '', free[selected % free.length] === i, () => { const c = room.handles(K.S, vis).find((x) => x.kind === 'turn' && x.id === i); return c && { x: c.x, y: c.y - $('stage').clientHeight * 0.09 }; }));
@@ -427,7 +427,9 @@ document.addEventListener('click', (e) => {
   const id = b.dataset.gaAction;
   if (id === 'stop:0' || id === 'walk:0') { if (K.S.walking === (id === 'stop:0')) catchWalk(); return; }
   step(id);
-  if (b.classList.contains('turn') && playing() && !R.needsLook(task()) && !walking()) hold = HOLD;
+  // Seçim, lamba ve çerçeve bırakış değildir: bekleyen sayaç da iptal olur. Yalnız parça oynatan düğme sayılır.
+  if (/^(pick|side|frame):/.test(id)) hold = 0;
+  else if (b.classList.contains('turn') && playing() && !R.needsLook(task()) && !walking()) hold = HOLD;
 });
 
 function syncMute() {
@@ -502,6 +504,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 window.__perf = () => ({ ...ERA.summarizeFrameTimes(frames.slice(-200)), ...room.info() });
+window.__load = load; // QA: eski kayıtları açma denemesi
 window.__room = { handles: () => room.handles(K.S, vis), unitPx: room.unitPx, project: room.project, shown: () => vis, boxes: () => room.boxes(K.S, vis) };
 window.__GA__ = K.api;
 window.__ready = true;

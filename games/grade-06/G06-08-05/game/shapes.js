@@ -144,6 +144,12 @@
   SILHOUETTES.testiSag = clip(SILHOUETTES.testi, 1);
   SILHOUETTES.surahiSag = clip(SILHOUETTES.surahi, 1);
   SILHOUETTES.testiAyna = flip(SILHOUETTES.testi);
+  // Seçmeli görevlerin yakın çeldiricileri: aynı tür nesne, kulpu, emziği ya da oranı başka.
+  SILHOUETTES.testiIki = [...SILHOUETTES.testi, ...flip([SILHOUETTES.testi[1]])];
+  SILHOUETTES.caydanlikAyna = flip(SILHOUETTES.caydanlik);
+  SILHOUETTES.caydanlikKulp = [SILHOUETTES.caydanlik[0], SILHOUETTES.caydanlik[2], ...flip([SILHOUETTES.caydanlik[2]]), ...SILHOUETTES.caydanlik.slice(3)];
+  SILHOUETTES.vazoSagDar = SILHOUETTES.vazoSag.map((poly) => poly.map(([x, y]) => [x * 0.66, y]));
+  SILHOUETTES.vazoSagAlt = SILHOUETTES.vazoSag.map((poly) => poly.map(([x, y]) => [x, y - 0.45 * Math.max(0, 1 - (y / 1.05) ** 2)])); // karnı aşağıda
   // Boşluk bulmacası: iki parçanın arasında kalan aydınlık bir vazo olur.
   // İki yüz: alın, burun, dudak, çene; aralarındaki aydınlık vazo (Rubin vazosu).
   const FACE = [[-1, 0.42], [-0.8, 0.5], [-0.66, 0.47], [-0.55, 0.2], [-0.45, 0.19], [-0.38, 0.36], [-0.29, 0.25], [-0.23, 0.24], [-0.16, 0.37], [-0.09, 0.23], [-0.02, 0.25], [0.05, 0.34], [0.12, 0.11], [0.18, 0.09], [0.3, 0.22], [0.46, 0.43], [0.56, 0.36], [0.74, 0.4], [0.9, 0.46], [1, 0.58]];

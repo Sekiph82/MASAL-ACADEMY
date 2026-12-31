@@ -49,12 +49,13 @@
     if (list.length !== 3) return 'E_SAYI';
     const l = [...list].sort((a, b) => a.x - b.x);
     for (let i = 0; i < 2; i++) if (l[i + 1].x - l[i].x < ((l[i].w + l[i + 1].w) / 2) * 0.72) return 'E_CAKISMA';
-    const byTop = [...list].sort((a, b) => b.top - a.top), apex = rule.focus ? list.find((o) => o.shape === rule.focus) : byTop[0];
+    // Tepe, en uzun nesnedir (boylar seviyelerde açıkça farklıdır).
+    const apex = rule.focus ? list.find((o) => o.shape === rule.focus) : [...list].sort((a, b) => (b.top - b.base) - (a.top - a.base))[0];
     const sides = list.filter((o) => o !== apex).sort((a, b) => a.x - b.x);
-    if (apex.top - Math.max(sides[0].top, sides[1].top) < 0.1) return 'E_TEPE';
     if (apex.x <= sides[0].x || apex.x >= sides[1].x) return 'E_DENGE';
-    if (Math.abs(sides[0].base - sides[1].base) > 0.2 || apex.base < Math.min(sides[0].base, sides[1].base) - 0.2) return 'E_TABAN';
-    if (Math.abs(apex.x - (sides[0].x + sides[1].x) / 2) > 0.14) return 'E_ARALIK';
+    if (Math.abs(sides[0].base - sides[1].base) > 0.2 || apex.base < Math.max(sides[0].base, sides[1].base) - 0.17) return 'E_TABAN';
+    if (apex.top - Math.max(sides[0].top, sides[1].top) < 0.1) return 'E_TEPE';
+    if (Math.abs(apex.x - (sides[0].x + sides[1].x) / 2) > 0.18) return 'E_ARALIK';
     if (rule.twins && sides[0].shape !== sides[1].shape) return 'E_ESIT';
     if (rule.ratio && sides.some((o) => Math.abs(o.s / apex.s - 1) > 0.11)) return 'E_ORAN';
     if (rule.axis && Math.abs(axisX - apex.x) > 0.1) return 'E_EKSEN';
@@ -210,6 +211,7 @@
       if (c.blind) { // sıra tohuma göre karışır; hiçbiri önceden seçili değildir
         for (let i = list.length - 1; i > 0; i--) { const j = t.int(0, i); [list[i], list[j]] = [list[j], list[i]]; }
         q.pieces[c.i].none = true;
+        q.pieces[c.i].shape = list.find((o) => o !== q.pieces[c.i].shape); // gizli yer tutucu cevap değildir
       } else q.pieces[c.i].shape = list.find((o) => o !== q.pieces[c.i].shape) || list[0];
     }
     let plan = null;
@@ -399,7 +401,7 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, STEP, MOVE, SIZE, THRESH, DOTS,
     init(seed, t) {
-      const S = { v: 5, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: [], hung: [], errors: 0, msg: null, events: [] };
+      const S = { v: 6, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: [], hung: [], errors: 0, msg: null, events: [] };
       S.seedlings = Array.from({ length: 400 }, () => t.int(0, 1e9));
       S.used = 0;
       enter(S, 0, dice(S));
@@ -512,15 +514,27 @@
       return out;
     },
     paintOrder, WALK, task, def, score, dots, lit, near, verdict, maxHint, nextMove, needsLook, judge, wallList, shadow, bounds, posed, spotted, open, front,
-    restorable: (s) => !!s && s.v === 5 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.queue) && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && s.task.pieces.every((q) => G.SILHOUETTES[q.shape]),
-    /** Eski kayıt (masa düzenli sürüm): bitmiş seviyeler bitmiş kalır, yarım seviye baştan açılır. */
+    /** Kayıt bu sürümün ve eksiksiz mi? Değilse açılmaya çalışılmaz; seviye baştan kurulur. */
+    restorable(s) {
+      const shapes = (list) => Array.isArray(list) && list.length > 0 && list.every((q) => q && G.SILHOUETTES[q.shape]);
+      const nums = (o, keys) => !!o && keys.every((k) => Number.isFinite(o[k]));
+      const level = !!s && s.v === 6 && Number.isInteger(s.lv) && D.LEVELS[s.lv];
+      if (!level || !['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage)) return false;
+      if (![s.queue, s.records, s.done, s.seedlings, s.hung, s.seen].every(Array.isArray) || !s.seedlings.length || !Number.isInteger(s.used)) return false;
+      if (s.queue.length < level.tasks.length || s.queue.length > level.tasks.length * 2 || !s.queue.every((q) => q && shapes(q.pieces))) return false;
+      if (!Number.isInteger(s.ti) || s.ti < 0 || s.ti >= s.queue.length || !s.task || !shapes(s.task.pieces) || s.task.pieces.length !== s.queue[s.ti].pieces.length) return false;
+      return Array.isArray(s.pose) && s.pose.length === s.task.pieces.length && s.pose.every((o) => nums(o, ['yaw', 'pitch', 'roll', 'u', 'v', 's']))
+        && nums(s.lamp, ['x', 'y', 'd']) && typeof s.msg?.key === 'string' && s.hung.every(shapes);
+    },
+    /** Başka sürümden ya da bozuk kayıt: bitmiş seviyeler bitmiş kalır, bulunulan seviye baştan açılır. */
     migrate(s) {
-      // Duruşu eksik kayıt açılamaz: o seviye baştan kurulur.
-      const ok = RULES.restorable(s), whole = ok && (s.stage === 'intro' || s.stage === 'done' || (Array.isArray(s.pose) && s.pose.length === s.task.pieces.length));
-      if (whole) return { ...s, events: [] };
-      if (!s || !(ok || [2, 3, 4].includes(s.v)) || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
-      const S = { v: 5, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: s.done.filter((n) => D.LEVELS[n]), hung: [], errors: 0, msg: null, events: [], seedlings: s.seedlings, used: s.used || 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
-      const n = ok ? s.lv : front(S);
+      if (RULES.restorable(s)) return { ...s, events: [] };
+      if (!s || ![1, 2, 3, 4, 5, 6].includes(s.v) || !Array.isArray(s.done) || !Array.isArray(s.seedlings) || !s.seedlings.length) return null;
+      const done = [...new Set(s.done.filter((n) => Number.isInteger(n) && D.LEVELS[n]))];
+      const hung = (Array.isArray(s.hung) ? s.hung : []).filter((list) => Array.isArray(list) && list.every((o) => o && G.SILHOUETTES[o.shape] && [o.x, o.y, o.k].every(Number.isFinite)));
+      const S = { v: 6, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done, hung, errors: 0, msg: null, events: [], seedlings: s.seedlings, used: Number.isInteger(s.used) ? s.used : 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
+      const here = Number.isInteger(s.lv) && D.LEVELS[s.lv] && s.stage !== 'done' && !(s.stage === 'levelDone' && done.includes(s.lv));
+      const n = here ? s.lv : front(S);
       enter(S, n < 0 ? D.LEVELS.length - 1 : n, dice(S));
       if (n < 0) S.stage = 'done';
       S.events = [];

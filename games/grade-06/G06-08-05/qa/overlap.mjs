@@ -1,4 +1,5 @@
 // 100 tohumda her görevin açılışında: hiçbir düğme oynatılan parçanın ya da gölgesinin üstünde değil, eskiz başlığın altında.
+// Ayrıca: seçmeli görev açılırken hiçbir aday seçili görünmez, ekrandaki durum doğru cevabı taşımaz.
 // node qa/overlap.mjs [tohum sayısı]   (tarayıcı: sira.sh browser ile)
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -30,11 +31,11 @@ try {
       return window.__bases.length;
     });
     const bad = new Map();
-    let openings = 0;
+    let openings = 0, choices = 0;
     for (let i = 0; i < tasks; i++) {
       const found = await page.evaluate(async ([i, seeds]) => {
         const G = window.__GA__, clone = (x) => JSON.parse(JSON.stringify(x)), out = [], base = window.__bases[i];
-        let count = 0;
+        let count = 0, picks = 0;
         const check = (seed) => {
           count++;
           const rects = [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.closest('#card')).map((b) => [b.dataset.gaAction || b.id, b.getBoundingClientRect()]);
@@ -54,14 +55,21 @@ try {
           await new Promise(requestAnimationFrame);
           check(seed);
           const c = G.state().task.choose;
+          if (c) {
+            const st = G.state(), marked = [...document.querySelectorAll('button[data-ga-action^="pick:"]')];
+            picks++;
+            if (!marked.length) out.push([`${base.name} aday düğmesi yok`, seed]);
+            if (marked.some((b) => b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) out.push([`${base.name} açılışta işaretli aday`, seed]);
+            if (st.pick || st.task.pieces[c.i].shape === st.queue[st.ti].pieces[c.i].shape) out.push([`${base.name} durum cevabı taşıyor`, seed]);
+          }
           if (c?.blind) for (const o of c.options) { G.step(`pick:${o}`); await new Promise(requestAnimationFrame); check(seed); }
         }
-        return { out, count };
+        return { out, count, picks };
       }, [i, seeds]);
-      openings += found.count;
+      openings += found.count; choices += found.picks;
       for (const [key, seed] of found.out) { const e = bad.get(key) || [0, seed]; e[0]++; bad.set(key, e); }
     }
-    console.log(`${width}x${height}: ${openings} açılış, ${bad.size ? '' : 'üst üste yok'}`);
+    console.log(`${width}x${height}: ${openings} açılış (${choices} seçmeli görev açılışı), ${bad.size ? '' : 'üst üste yok'}`);
     for (const [k, [n, seed]] of bad) console.log(`  ${k}: ${n} kez (ör. tohum ${seed})`);
     failed ||= !!bad.size;
     await page.close();

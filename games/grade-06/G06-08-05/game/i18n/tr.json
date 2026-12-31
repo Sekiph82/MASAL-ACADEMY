@@ -341,10 +341,15 @@
  "pick.first": "Önce sağdaki parçalardan birine dokun.",
  "why.E_SEC": "Önce sağdaki parçalardan birine dokun.",
  "twin.turn": "Öteki lamba yandı, parça döndü: bu lambanın resmi için yeniden çevir.",
- "diff.elma": "Bunun kulpu yok, tepesinde sap ve yaprak var. Eskizde yanda büyük bir kulp görünüyor.",
- "diff.fincan": "Bunun ağzı geniş, boynu yok, altında tabak var. Eskizde ince bir boyun ve uzun gövde var.",
- "diff.vazo": "Bunun yanında emzik yok, boynu uzun. Eskizde bir yanda emzik, öteki yanda kulp var.",
- "diff.kase": "Bunun ağzı geniş ve açık, kapağı yok. Eskizde tepede kapak topuzu, yanda emzik var.",
- "diff.testiSag": "Bu yarımın yanında kulp var; soldaki yarıda kulp yok. İki yan aynı olmalı.",
- "diff.surahiSag": "Bu yarımın boynu çok ince, karnı aşağıda. Soldaki yarının boynu ve karnı farklı."
+ "name.testiIki": "Çift kulplu testi",
+ "name.caydanlikAyna": "Ters çaydanlık",
+ "name.caydanlikKulp": "Kulplu tencere",
+ "name.vazoSagDar": "Dar yarım",
+ "name.vazoSagAlt": "Alçak karınlı yarım",
+ "diff.testiAyna": "Bunun kulpu solda; eskizde kulp sağ yanda.",
+ "diff.testiIki": "Bunun iki yanında da kulp var; eskizde yalnız bir yanda.",
+ "diff.caydanlikAyna": "Bunun emziği sağda, kulpu solda; eskizde tam tersi.",
+ "diff.caydanlikKulp": "Bunun emziği yok, iki yanında kulp var; eskizde bir yanda emzik uzanıyor.",
+ "diff.vazoSagDar": "Bu yarım daha dar: karnı soldaki yarınınki kadar geniş değil.",
+ "diff.vazoSagAlt": "Bu yarımın karnı daha aşağıda; soldaki yarının karnı hangi yükseklikte, bak."
 }

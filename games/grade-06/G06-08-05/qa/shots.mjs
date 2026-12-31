@@ -102,12 +102,25 @@ try {
   const pinch = async (x, y, from, to) => two([x - from / 2, y], [x + from / 2, y], [x - to / 2, y], [x + to / 2, y]);
   const verdict = () => frame.evaluate(() => window.GAME_RULES.verdict(window.__GA__.state()));
   let tapped = 0, waits = 100;
+  // Lambaya ya da adaya dokunmak bırakış değildir: mesaj kalır, deneme sayılmaz.
+  const unmoved = async (id, what) => {
+    await tap(id);
+    const read = async () => { const s = await S(); return JSON.stringify([s.stage, s.msg.key, s.errors, s.records]); };
+    const before = await read();
+    await page.waitForTimeout(2600);
+    const after = await read();
+    if (before !== after) problems.push(`${what} sayıldı: ${before.slice(0, 40)} → ${after.slice(0, 40)}`);
+  };
   const solveTouch = async () => {
     let s = await S();
     const q = s.task;
     const u = await frame.evaluate(() => window.__room.unitPx());
     const ch = await frame.evaluate(() => document.getElementById('stage').clientHeight);
-    if (q.choose && !q.choose.free) await tap(`pick:${s.queue[s.ti].pieces[q.choose.i].shape}`);
+    if (q.choose && !q.choose.free) {
+      const right = s.queue[s.ti].pieces[q.choose.i].shape;
+      await unmoved(`pick:${q.choose.options.find((o) => o !== right)}`, 'aday dokunuşu');
+      await tap(`pick:${right}`);
+    }
     for (let round = 0; round < 3; round++) {
       s = await S();
       if (s.stage !== 'play') break;
@@ -159,7 +172,7 @@ try {
     if (q.twin) { // iki lamba: öteki lambaya etiketinden dokun
       await page.waitForTimeout(2000);
       s = await S();
-      if (s.stage === 'play') { await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-ilk`, 100); await tap(`side:${1 - s.side}`); gestures++; await page.waitForTimeout(600);
+      if (s.stage === 'play') { await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-ilk`, 100); await unmoved(`side:${1 - s.side}`, 'lamba dokunuşu'); gestures++;
         for (let n = 0; n < 3; n++) { // öteki lamba: parça döndü, yeniden çevrilir
           s = await S(); if (s.stage !== 'play') break;
           const d = wrap(s.pose[0].yaw), h = (await handles()).find((x) => x.kind === 'turn');
