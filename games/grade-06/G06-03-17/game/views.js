@@ -212,7 +212,14 @@ export function drawDesk(desk, S, { C, R, t, legal }) {
 }
 
 const ART = [null, 'p-kedi-bag', 'p-vapur-ek', 'x-city', 'p-balon-bag', 'p3-kiz-kopek', 'p-vapur-bag', 'p3-dede-papagan', 'x-lake', 'x-town', 'x-fistik', 'x-parliament', 'x-mansion', 'x-gazebo', 'x-villagers', 'p3-balon-yalniz', 'x-mountain', 'p-kedi-ek', 'x-river', 'x-town'];
-export const pageArt = (C, R, page, li) => (li === 0 ? R.byKey(0, page.rows[page.rows.length - 1].k).photo : ART[li]);
+/** Haber resmi olan işlerde sayfaya son basılan haberin resmi girer. */
+const NEWS = new Set([2, 3, 4, 6, 7, 14, 15, 16, 17, 18, 19]);
+export function pageArt(C, R, page, li) {
+  const k = page.rows[page.rows.length - 1].k, first = k.split('+')[0], n = li + 1;
+  if (li === 0) return R.byKey(0, k).photo;
+  if (n === 5) return DUEL[first];
+  return NEWS.has(n) ? `n-${n}-${first}` : ART[li];
+}
 
 /** Basılan sayfa: o işte dizilen her satır gazetede okunur. */
 export function drawPage(desk, S, li, { C, R, t }) {
@@ -226,5 +233,5 @@ export function drawPage(desk, S, li, { C, R, t }) {
   });
   desk.dataset.view = 'page'; desk.dataset.stage = 'page';
   desk.innerHTML = `<article class="sheet"><p class="masthead">${t('masthead')}</p><h2>${li + 1}. sayfa: ${esc(level.title)}</h2>
-    ${li === 0 ? '' : img(ART[li], 'hero')}<ul class="${li === 0 ? 'photos' : ''}">${rows.join('')}</ul></article>`;
+    ${li === 0 ? '' : img(pageArt(C, R, page, li), 'hero')}<ul class="${li === 0 ? 'photos' : ''}">${rows.join('')}</ul></article>`;
 }

@@ -120,7 +120,7 @@ button:focus-visible { outline: 5px solid #ffd55c; outline-offset: 2px; }
 .join { position: relative; display: inline-block; width: 0; }
 .join.apart { width: 16px; }
 #desk .proofmark { position: absolute; left: 50%; translate: -50%; bottom: 40px; min-width: 76px; min-height: 72px; background: #fff2eecc; border: 4px dashed #c2341c !important; border-radius: 14px; color: #a92a14; font-size: 32px; line-height: .9; padding: 0; }
-#desk .join.under .proofmark { bottom: auto; top: 40px; min-height: 66px; }
+#desk .join.under .proofmark { bottom: auto; top: 40px; min-height: 72px; }
 .proofmark.apart { border-style: solid !important; }
 .proofmark small { display: block; font-size: 25px; }
 /* 4 lehim rayı */
@@ -330,3 +330,5 @@ img.crate { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radiu
 #desk[data-stage="printed"] .calendar p { font-size: 26px; }
 .calendar p { font-size: 29px; gap: 8px 10px; margin-top: -30px; line-height: 1.1; width: 68%; } .calendar .drum { font-size: 36px; }
 .wrongsign.fall b { display: inline-block; white-space: nowrap; font-weight: inherit; }
+.oops .wrongsign { bottom: 46px; max-width: 84%; }
+.oops .meant { bottom: 160px; }
