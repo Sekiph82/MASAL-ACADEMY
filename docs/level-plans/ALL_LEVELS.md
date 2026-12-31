@@ -762,6 +762,9 @@ Konu: Olasılık. Oyun mekaniği: Renkli toplarla deney yap. Hedef: 180 farklı 
 
 ### G06-01-24 — Matematik Adası
 
+**Sahip kararı (2026-12-31):** Onaylı ana kaynak [Wildblocks](https://github.com/a-better-life/wildblocks) (MIT). İzinli orijinal 3D dünya, parkur, köprü, bulmaca ve adaptif öğrenme mekaniklerini koru; 6. sınıf karma matematik içeriğine uyarla; RS kapsam kararı geçerlidir. Aşağıdaki eski taslak uygulamadan önce yeni kaynak, müfredat ve GAME_LEVELS.json ile uzlaştırılacak; çelişkide bu kaynak kararı geçerlidir. Mevcut görev hedefleri ve kalite kapıları değişmez. Lisans ve kaynak commit ayrıntısı: [GITHUB_REPO_LISTESI.md](../GITHUB_REPO_LISTESI.md).
+
+
 Konu: Karma problemler. Oyun mekaniği: Kaynak, harita ve bütçe görevlerini çöz. Hedef: 180 farklı görev (165 özgün, 15 MEB kaynaklı, izin bekliyor).
 
 | Seviye | Oyun görevi örneği | Öğretilecek beceri | Aşama | Görev hedefi |
@@ -1144,6 +1147,9 @@ Konu: Denetleyici sistemler. Oyun mekaniği: Organlar arası iletişimi simüle 
 
 
 ### G06-02-12 — Işık Dedektifi
+
+**Sahip kararı (2026-12-31):** Onaylı ana kaynak [Solstice Crypt](https://github.com/kanyingidickson/SolsticeCrypt) (MIT). Orijinal ayna/ışın yönlendirme bulmacasını ve seviye editörünü koru; FB.6.4.1–6.4.2 yansıma fiziğini doğru öğret. Aşağıdaki eski taslak uygulamadan önce yeni kaynak, müfredat ve GAME_LEVELS.json ile uzlaştırılacak; çelişkide bu kaynak kararı geçerlidir. Mevcut görev hedefleri ve kalite kapıları değişmez. Lisans ve kaynak commit ayrıntısı: [GITHUB_REPO_LISTESI.md](../GITHUB_REPO_LISTESI.md).
+
 
 Konu: Işık. Oyun mekaniği: Işık kaynaklarıyla gölge oluştur. Hedef: 180 farklı görev (165 özgün, 15 MEB kaynaklı, izin bekliyor).
 
