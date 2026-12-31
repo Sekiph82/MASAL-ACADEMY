@@ -1,5 +1,6 @@
 # 2026-12-31 — Takım Menajeri: Bicycle Kicks birebir (sahip kararı)
 - Sıradaki yeni oyun: G06-10-04 Takım Menajeri (futbol), Kültür Yolculuğu'ndan önce. Dokuz antrenman ilk dokuz level; her level bitince 10 dakika tam maç. Kod ve çizimler bizim. Çevrimiçi oyun çocuk güvenliği için yok. İlk parçanın yapımı başladı.
+- Yeni oyun sırası (sahip kararı): Takım Menajeri (futbol) → Wildlife Explorer (sincaplı oyun) → Kültür Yolculuğu.
 - Kaynaklar bağlandı: Roket Mühendisi (land-the-rocket), Ekolojik Ev (walls), Wildlife Explorer (out-on-a-limb), hepsi MIT. Yarış Mühendisi planı: `docs/game-plans/YARIS_MUHENDISI_PLANI.md`.
 - Gölge Atölyesi: sahip kararıyla masaya dizme kalkıyor, parçalar bütün seviyelerde havada asılı kalacak.
 - Görev Planlayıcısı düzeltmeleri bitti (6faffe31), yeniden inceleme bekliyor.
