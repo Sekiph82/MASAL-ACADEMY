@@ -193,6 +193,13 @@
 # Geliştirme checkpoint — 2026-12-28
 Onaylı 10 oyun hedefi açık; yalnızca `G06-04-01 My Daily Adventure` üzerinde sırayla çalışılıyor. Son checkpoint'te L001–L008 uygulanmış, 0 seviye kabul edilmiş. L008, ENG.6.1.L3.d–e için rehberli sınıf yardımcısı çıkarımıdır: öğrenci okuma rutininin bittiği, kitapların masada olduğu ve rafta boş yer bulunduğu ipuçlarını birleştirip kitapları rafa kaldırmayı seçer; sahne durumu buna göre değişir. 180 aday planın 46/46 resmi çıktı ve 166/166 süreç bileşeni yapısal olarak kapsanıyor; bunlar uzman incelemesi bekleyen plan kayıtlarıdır. Bağlayıcı `games/grade-06/G06-04-01/design/visual-consistency-contract.json` oyundaki tüm görsel varlıkları kapsar: sahne, karakter, nesne, doku, öğrenme kartı/şeması, ikon, düğme, HUD, geri bildirim, önizleme ve küçük resimler. Planın bütün 180 satırı bu kontrata bağlıdır; görsel kabul her uygulanmış level için ayrıca kanıtlanmalıdır. L008 açılış/aktif kareleri yerel olarak gözle incelendi ve Cozy Room sıcak palet, dokulu ahşap/kâğıt ve yumuşak ışık diliyle tutarlı görünüyor; bu, kalan level görsellerinin kabul edildiği anlamına gelmez. 20 MEB sorusunun kullanım hakkı (0/20), fiziksel SM-X810, öğretmen/öğrenci incelemesi ve G0–G7 kapıları açık. Son branch: `my-daily-adventure`.
 
+## 2026-12-31 — Dünya Müziği yenilendi (canlı 783bcfc7)
+- G06-09-07 de5e8ba (önceki 0868b7d). Bağımsız ajan incelemesi 80/100, 18 farklı görev. 5, 13, 15 ve 17. görevler yeniden kuruldu.
+- Kanıt: birim 26/26 (temiz kopya); 217 eski kayıt açıldı, 13'ü sona kadar oynandı; paket ve canlı baştan sona oynandı, sayfa hatası yok; diğer oyunların dosyaları değişmedi.
+- Açık: benzeyen iki görev, 1280x560'ta gizlenen davul işareti ve küçük yazılar, 16. görevde okul bilgisinin önceden öğretilmemesi, 17. görevin kuralı için müzik öğretmeni görüşü. Yapımcıda.
+- G06-03-16 cd1ed81: 20 bölüm, bağımsız incelemede. G06-03-08 f140435: ilk 5 görev yeni düzende.
+- Sesler kulakla dinlenmedi; tablet, öğrenci ve öğretmen denemesi yapılmadı.
+
 ## 2026-12-31 — Bilgisayar Toplama yenilendi (canlı 12bf7362)
 - G06-07-01 cdd7e74 (önceki a164eee). Bağımsız ajan incelemesi 6ecab52 sürümünde 76/100, 20 farklı görev; sonraki küçük fark (eksik P2 yazıları, M20, O2y, ilk yanlışta tek kart) okunarak kontrol edildi, ayrıca puanlanmadı.
 - Kanıt: birim 95/95 (temiz kopya); 150 eski kayıt açıldı, 13'ü sona kadar oynandı; paket ve canlı baştan sona oynandı, sayfa hatası yok; diğer oyunların dosyaları değişmedi.

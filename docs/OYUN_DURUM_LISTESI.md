@@ -84,7 +84,7 @@
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Yayında değil. 20 bölüm oynanıyor ama inceleme 54/100; görevlerin yaklaşık 10’u farklı. Çocuğun planı oyunun kendisi olacak biçimde yenileniyor. |
+| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Yayında değil. İlk inceleme 54/100. İlk 5 görevde çocuğun planı artık oyunun kendisi; kalan 15 görev aynı biçimde yenileniyor. |
 | Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -92,7 +92,7 @@
 | Sözcük Şehri | İsim çekim ekleri | 💡 Fikri seçildi | Örnek oyun seçildi: yılan oyunu. Tasarımı ve yapımı başlamadı. |
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
-| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | İlk bölümün görünüşü kabul edildi (4 farklı görev, 5 tekrar); 20 farklı göreve ilerliyor. Cut the Rope’tan yalnız kural fikri alındı. |
+| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | 20 bölüm oynanıyor; bağımsız incelemede. Cut the Rope’tan yalnız kural fikri alındı. |
 | Baş Editör | Yazım kuralları, metin düzenleme | 🟠 Yapılıyor | 31 Aralık’ta başladı; tasarımı ve ilk bölümü yapılıyor. Kaynak: Block Ninja (BSD-3). |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -199,7 +199,7 @@
 | Enstrüman Adası | Türk müziği çalgıları ve çalgı toplulukları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ses Laboratuvarı | Ses kullanımı, nefes ve doğru söyleme | 💡 Fikri seçildi | Örnek oyun seçildi: Canvas Bird. Tasarımı ve yapımı başlamadı. |
 | Melodi Fabrikası | Nota değerlerinden melodiler oluşturma | 💡 Fikri seçildi | Örnek oyun seçildi: Musical Memory. Tasarımı ve yapımı başlamadı. |
-| [Dünya Müziği](https://era-academy.eraacademy.workers.dev/games/G06-09-07/game/) | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede 17 farklı görev sayıldı, 77/100. Kalan 3 görev yapılıyor. Sesler bilgisayarda üretildi; müzik öğretmeni dinlemedi. Eski anonim ezgi yok. |
+| [Dünya Müziği](https://era-academy.eraacademy.workers.dev/games/G06-09-07/game/) | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta yenilendi: 20 bölüm, incelemede 18 farklı görev sayıldı, 80/100. Benzeyen iki görev değiştiriliyor. Sesler bilgisayarda üretildi; müzik öğretmeni dinlemedi. Eski anonim ezgi yok. |
 | Müzik Stüdyosu | Repertuvar, belirli günlerin şarkıları, söyleme ve eşlik | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
 ## Beden Eğitimi (8)
