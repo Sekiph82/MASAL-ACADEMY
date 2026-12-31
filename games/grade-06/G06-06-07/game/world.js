@@ -29,10 +29,35 @@ const stripes = (base, line, rows, cols, stagger) => canvasTex(256, (c, S) => {
   }
 });
 
+// Kamera ile çocuk arasında kalan çatı, ağaç ve duvarlar o noktada seyrelir: çocuk her zaman görünür.
+const SEE = { value: new THREE.Vector3(0, -99, 0) };
+export function seeThrough(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uKid = SEE;
+    sh.vertexShader = `varying vec3 vSee;\n${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    vec4 seeAt = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+    seeAt = instanceMatrix * seeAt;
+    #endif
+    vSee = (modelMatrix * seeAt).xyz;`)}`;
+    sh.fragmentShader = `uniform vec3 uKid;\nvarying vec3 vSee;\n${sh.fragmentShader.replace('void main() {', `void main() {
+    if (vSee.y > 0.45) {
+      vec3 ray = uKid - cameraPosition;
+      float along = dot(vSee - cameraPosition, ray) / dot(ray, ray);
+      if (along > 0.0 && along < 0.9) {
+        float off = length(vSee - cameraPosition - ray * along);
+        float keep = smoothstep(1.0, 2.1, off);
+        if (fract(dot(floor(gl_FragCoord.xy), vec2(0.7548776662, 0.5698402910))) > keep + 0.14) discard;
+      }
+    }`)}`;
+  };
+  m.customProgramCacheKey = () => 'see';
+  return m;
+}
 const mats = new Map();
 export const mat = (color, extra = {}) => {
   const k = `${color}:${JSON.stringify(extra, (key, v) => (v?.isTexture ? v.uuid : v))}`;
-  if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra }));
+  if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra })));
   return mats.get(k);
 };
 let TEX;
@@ -172,7 +197,7 @@ export function sapling(state) {
 }
 
 /** Kımıldamayan parçaları malzeme ve bölgeye göre tek ağda toplar: çizim çağrısı az, uzak bölgeler yine elenir. */
-function mergeStatic(root, keep) {
+export function mergeStatic(root, keep) {
   root.updateMatrixWorld(true);
   const bins = new Map();
   const visit = (o) => {
@@ -207,7 +232,8 @@ function mergeStatic(root, keep) {
 }
 
 // ——— ada ———
-export function buildIsland(scene) {
+export function buildIsland(scene, keepClear = []) {
+  const open = (x, z) => keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 6.5);
   const T = textures(), root = new THREE.Group(); scene.add(root);
   const disc = (r, m, y) => { const o = mesh(new THREE.CircleGeometry(r, 72), m, 0, y, 0, root, false); o.rotation.x = -Math.PI / 2; return o; };
   disc(31.5, mat(0xffffff, { map: T.grass }), 0);
@@ -254,11 +280,11 @@ export function buildIsland(scene) {
   fence(root, -12.6, -3.6, -10.4, -4.8); fence(root, -20, 3, -20, 9); fence(root, 6, 17.6, 12.6, 17); fence(root, 17, -10.6, 20.4, -11.6);
   // Ağaçlar.
   const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [7.5, 6, 'apple'], [9, -6, 'fig'], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x, z, k]) => { block(x, z, 0.6); return fruitTree(root, x, z, k); });
-  for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
-  for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { cypress(root, x, z, 1.1); block(x, z, 0.6); }
+  for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; if (!open(x, z)) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
+  for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
   // Çiçek ve ot kümeleri (tek çizim çağrısı).
   const clear = (x, z) => !(x > RIVER.x0 - 0.6 && x < RIVER.x1 + 0.6) && Math.hypot(x, z) < 28 && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 0.3);
-  const scatter = (geo, color, n, y, s0, s1, clump) => { const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z)) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };
+  const scatter = (geo, color, n, y, s0, s1, clump) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 })), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z)) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };
   const tuft = new THREE.ConeGeometry(0.09, 0.32, 5);
   scatter(tuft, 0x5fa344, 650, 0.14, 0.6, 1.3, 8);
   for (const c of [0xfff4f0, 0xffd25c, 0xf59ac0, 0x9db4ff]) scatter(new THREE.IcosahedronGeometry(0.09, 0), c, 90, 0.14, 0.7, 1.3, 9);
@@ -275,23 +301,42 @@ export function buildIsland(scene) {
     foam.forEach((f, i) => { const k = (t * 0.12 + i / 3) % 1; f.scale.setScalar(39 - k * 4.8); f.material.opacity = 0.75 * Math.sin(Math.PI * k); });
     for (const c of clouds) { c.position.x += dt * 0.5; if (c.position.x > 70) c.position.x = -70; }
   }
-  return { root, solid, fruitTrees, lamps, shop, update, sea };
+  const see = (cam, kid) => { SEE.value.set(kid.x, kid.y + 1, kid.z); };
+  return { root, solid, fruitTrees, lamps, shop, update, sea, see };
 }
 
-/** Nermin Abla'nın dükkânının içi. */
-export function buildRoom(scene, x0) {
+/** İç mekânlar: Nermin Abla'nın dükkânı, Rafet Dede'nin evi (home), okul sınıfı (class). */
+export function buildRoom(scene, x0, style) {
   const T = textures(), g = new THREE.Group(); g.position.x = x0; scene.add(g);
   const wood = mat(0xc08a5a, { map: T.wood });
   box(10, 0.2, 8, mat(0xd9a878, { map: T.wood }), 0, -0.1, 0, g);
   box(10, 4, 0.25, mat(0xf7dfc4, { map: T.wall }), 0, 2, -4, g);
   for (const s of [-1, 1]) box(0.25, 4, 8, mat(0xf1d3b6, { map: T.wall }), s * 5, 2, 0, g);
+  const solid = [];
+  const block = (x, z, r) => solid.push({ x: x0 + x, z, r });
+  if (style === 'home') {
+    // Rafet Dede'nin evi: divan, sini, saksılar, kitaplık.
+    box(3.6, 0.55, 1.1, mat(0xb5484a), -2.4, 0.3, -3.2, g); box(3.6, 0.8, 0.3, mat(0xc9585a), -2.4, 0.9, -3.7, g); for (const x of [-3.6, -2.4, -1.2]) box(0.7, 0.55, 0.22, mat(0xf2c14e), x, 0.9, -3.45, g);
+    block(-3.4, -3, 0.9); block(-1.6, -3, 0.9);
+    cyl(0.9, 0.9, 0.08, mat(0xd8a45a, { metalness: 0.4 }), 2.2, 0.5, -1.4, g, 24); cyl(0.14, 0.3, 0.45, wood, 2.2, 0.23, -1.4, g); cyl(0.12, 0.09, 0.24, mat(0xfdf6e6), 2.5, 0.66, -1.3, g); cyl(0.18, 0.12, 0.3, mat(0xc4654a), 1.9, 0.69, -1.5, g); block(2.2, -1.4, 1);
+    for (let j = 0; j < 3; j++) { box(2.2, 0.09, 0.45, wood, 3, 0.7 + j * 0.7, -3.65, g); for (let i = 0; i < 9; i++) box(0.17, 0.45, 0.32, mat([0x6b3b2a, 0x2f4d63, 0x5a7a3c, 0x8a3a3a][(i + j) % 4]), 2.15 + i * 0.21, 0.98 + j * 0.7, -3.65, g); }
+    for (const [x, z] of [[-4.3, -1], [4.3, 0.6]]) { cyl(0.28, 0.2, 0.45, mat(0xc4654a), x, 0.23, z, g); ball(0.4, mat(0x4f9a44), x, 0.8, z, g, 9); block(x, z, 0.5); }
+  } else if (style === 'class') {
+    // Okul: kara tahta, sıralar, dünya küresi.
+    box(4.6, 1.6, 0.08, mat(0x2f5f4a), 0, 1.7, -3.84, g); box(4.8, 0.12, 0.2, wood, 0, 0.86, -3.75, g);
+    for (const x of [-2.6, 0, 2.6]) { box(1.4, 0.09, 0.8, wood, x, 0.75, -1.3, g); for (const s of [-0.6, 0.6]) box(0.09, 0.72, 0.7, mat(0x6b4a32), x + s, 0.36, -1.3, g); box(0.5, 0.06, 0.4, mat([0xe4573f, 0x5a8fd6, 0xf6d04d][Math.round(x / 2.6) + 1]), x - 0.2, 0.82, -1.3, g); block(x, -1.3, 0.8); }
+    cyl(0.12, 0.3, 0.8, wood, 4, 0.4, -3, g); ball(0.45, mat(0x5a8fd6), 4, 1.2, -3, g, 14); ball(0.2, mat(0x6ab552), 4.22, 1.36, -2.7, g, 8); block(4, -3, 0.6);
+    for (const x of [-4.3, -3.6]) { box(0.55, 1.6, 0.4, mat(0x7fb7d6), x, 0.8, -3.6, g); block(x, -3.5, 0.45); }
+  } else {
   for (const sx of [-3, 0, 3]) for (let j = 0; j < 3; j++) { box(2.4, 0.09, 0.55, wood, sx, 1.0 + j * 0.8, -3.6, g); for (let i = 0; i < 6; i++) { const c = [0xe4573f, 0xf2a23c, 0x8dbb45, 0x7fb7d6, 0xf6d04d, 0xb78ac8][(i + j * 2 + sx + 3) % 6]; if (j === 1) cyl(0.13, 0.13, 0.34, mat(c, { roughness: 0.3 }), sx - 0.95 + i * 0.38, 2.02, -3.6, g); else box(0.3, 0.36, 0.3, mat(c), sx - 0.95 + i * 0.38, 1.24 + j * 0.8, -3.6, g); } }
   box(3, 1, 0.9, wood, -2.4, 0.5, -1.2, g); box(3.2, 0.1, 1.05, mat(0xfff0d6), -2.4, 1.05, -1.2, g);
   cyl(0.34, 0.28, 0.3, mat(0xd8a45a), -3.2, 1.25, -1.2, g); for (let i = 0; i < 7; i++) ball(0.11, mat(i % 2 ? 0xe4573f : 0xf2a23c), -3.2 + Math.cos(i) * 0.18, 1.45, -1.2 + Math.sin(i) * 0.18, g, 8);
   for (const [bx, bz] of [[3.8, -2.2], [4.1, -0.8], [-4.1, 1.8]]) { box(0.95, 0.7, 0.95, wood, bx, 0.35, bz, g); for (let i = 0; i < 9; i++) ball(0.14, mat([0x8dbb45, 0xf2a23c, 0xe4573f][Math.abs(Math.round(bx + bz)) % 3]), bx - 0.28 + (i % 3) * 0.28, 0.76, bz - 0.28 + Math.floor(i / 3) * 0.28, g, 8); }
+    block(-3.2, -1.2, 0.8); block(-1.6, -1.2, 0.8); block(3.9, -1.6, 1.1); block(-4.1, 1.8, 0.6);
+  }
   cyl(1.6, 1.6, 0.03, mat(0x5f9e8f), 0.6, 0.02, 0.2, g, 32);
   box(1.8, 1.2, 0.1, mat(0xfdf6e6), 0, 3.25, -3.85, g); box(1.6, 1, 0.12, mat(0x9fdcf0, { emissive: 0x335566 }), 0, 3.25, -3.85, g);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.09, 10, 36), new THREE.MeshStandardMaterial({ color: 0xffe28a, emissive: 0xffb52e, emissiveIntensity: 0.9 })); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.09, 2.6); g.add(ring);
   const light = new THREE.PointLight(0xffe2b0, 30, 18); light.position.set(0, 3.4, 0.5); g.add(light);
-  return { root: g, ring, exit: { x: x0, z: 2.6 }, solid: [{ x: x0 - 3.2, z: -1.2, r: 0.8 }, { x: x0 - 1.6, z: -1.2, r: 0.8 }, { x: x0 + 3.9, z: -1.6, r: 1.1 }, { x: x0 - 4.1, z: 1.8, r: 0.6 }] };
+  return { root: g, ring, exit: { x: x0, z: 2.6 }, solid };
 }

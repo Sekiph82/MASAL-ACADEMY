@@ -350,6 +350,9 @@ export function makeKid(o) {
   };
   return {
     root,
+    // Yön denetimi: başın kalçaya göre yüksekliği (eksi ise figür baş aşağıdır).
+    upright(v) { head.updateWorldMatrix(true, false); const top = head.getWorldPosition(v).y; return top - hips.getWorldPosition(v).y; },
+    pose: () => ({ name, ...cur }),
     play(n) { if (POSES[n]) name = n; },
     // Sağ elin dünyadaki yeri (top elde durur).
     hand(v) { eR.updateWorldMatrix(true, false); return eR.localToWorld(v.set(0.02, -0.28, 0.06)); },

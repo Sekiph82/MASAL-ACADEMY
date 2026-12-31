@@ -15,6 +15,10 @@ button.big.soft { background: #fff8e8; color: #33261c; box-shadow: 0 4px 0 #c79f
 #marks { position: absolute; inset: 0; pointer-events: none; }
 .mk { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 5px 14px 5px 9px; font-size: 18px; }
 .mk.put { background: #ffe9a6; }
+.mk.try { background: #1f6e67; color: #fff; padding: 8px 22px; font-size: 20px; }
+.mk.tree { padding-left: 12px; }
+.mk.pin { padding: 4px; min-width: 48px; width: 48px; height: 48px; justify-content: center; opacity: .9; }
+.mk.pin .mag { width: 30px; height: 30px; }
 .mk.item { padding-left: 14px; }
 .mk.give { background: #dff5d2; }
 .mk.door { padding-left: 14px; background: #e9ddff; }
@@ -77,9 +81,10 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #end { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: linear-gradient(transparent, rgba(30,20,50,.35)); overflow: auto; z-index: 5; }
 .sheet { background: #fffdf6; border-radius: 26px; border: 3px solid #e8c48e; padding: 14px 22px; text-align: center; max-width: 860px; }
 .sheet h2 { color: #2f635e; font-size: 25px; }
-#album { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 4px; flex-wrap: wrap; }
-#album li { width: 150px; display: flex; flex-direction: column; align-items: center; font-size: 18px; line-height: 1.2; }
-#album img { height: 100px; max-width: 140px; object-fit: contain; }
+#album { list-style: none; display: flex; justify-content: center; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; max-height: 52vh; overflow: auto; }
+#album li { width: 148px; display: flex; flex-direction: column; align-items: center; font-size: 18px; line-height: 1.2; }
+#album img, #album .star { height: 54px; max-width: 110px; object-fit: contain; }
+#album .star { font-style: normal; font-size: 40px; line-height: 54px; color: #f2a23c; }
 /* Dar ekran (hedef değil; yine üst üste binmesin) */
 @media (max-width: 900px) {
   .brand { max-width: 45%; }

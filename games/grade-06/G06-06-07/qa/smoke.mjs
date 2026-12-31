@@ -40,11 +40,12 @@ const S = () => frame.evaluate(() => JSON.parse(JSON.stringify(window.GAME_RULES
 const good = () => frame.evaluate(() => { const s = window.__GA__.state(); return { s, next: [...window.GAME_RULES.goodActions(s)][0] }; });
 const still = async () => { await frame.waitForFunction(() => !window.__IS__.walking(), null, { timeout: 60000 }); await page.waitForTimeout(350); };
 const walk = async (x, z) => { await frame.evaluate(([x, z]) => window.__IS__.walkTo(x, z), [x, z]); await still(); };
-const CENTERS = [[-4, 2], [-14.5, 7], [2, -9.5], [20, 3.5]];
 const HOME = { nermin: [3.4, -11.2], dede: [-9.6, 4.2], deniz: [-12.2, 11.4], sevim: [7.6, 10.6] };
 const TREE = { apple: [-2, 12.5], fig: [9, -6], shell: [-2, 28] };
 const shot = async (name) => { await page.waitForTimeout(1100); await check(name); await page.screenshot({ timeout: 120000, type: 'jpeg', quality: 72, path: join(shots, `${size}-${name}.jpg`) }); };
 async function check(name) {
+  // Her sahnede her figür dik durmalı: baş kalçanın üstünde.
+  for (const f of await frame.evaluate(() => window.__IS__.figures())) if (!(f.up > 0.2)) problems.push(`${name}: baş aşağı/yatık figür ${f.k} (${f.pose}, ${f.up.toFixed(2)})`);
   const found = await frame.evaluate(() => {
     const out = [];
     const end = !document.getElementById('end').hidden;
@@ -79,7 +80,7 @@ async function act(id) {
       const [kind, ...rest] = id.split('-'), r = rest.join('-');
       if (kind === 'get') await walk(TREE[r][0] + 0.4, TREE[r][1] + (r === 'shell' ? -3 : 2.6));
       else if (kind === 'give') await walk(HOME[r][0] + 2.4, HOME[r][1] + 1.6);
-      else await walk(CENTERS[s.k][0], CENTERS[s.k][1] + 2.2);
+      else { const [x, z] = await frame.evaluate((i) => window.__IS__.where(i), id); await walk(x, z); }
       if (await changed(600)) return;
     }
     if (await el.count()) await el.tap({ force: true, timeout: 5000 }).catch(() => {});
@@ -109,19 +110,36 @@ try {
   await act('ask-nasil'); await act('take-torba'); await shot('03-elde');
   await act('put-kapi'); await shot('04-yanlis'); await act('next');
   const seen = {};
-  for (let guard = 0; guard < 160; guard++) {
+  for (let guard = 0; guard < 2400; guard++) {
     const { s, next } = await good();
     if (!next) break;
     const k = s.k + 1, key = `${k}-${s.stage}`;
     if (s.stage === 'result' && !seen[key]) { seen[key] = 1; await shot(`${k}-sonuc`); }
     if (s.stage === 'card' && !seen[key]) { seen[key] = 1; await shot(`${k}-soz`); }
-    if (s.stage === 'explore' && next.startsWith('put-') && !seen[`${k}-is`]) { seen[`${k}-is`] = 1; await shot(`${k}-is`); }
+    if (s.stage === 'explore' && !seen[`${k}-acik`]) { seen[`${k}-acik`] = 1; await walk(...(await frame.evaluate(() => window.__IS__.where('x')))); await shot(`${k}-acik`); continue; }
+    if (s.stage === 'explore' && (next.startsWith('put-') || next === 'try') && !seen[`${k}-is`]) { seen[`${k}-is`] = 1; await shot(`${k}-is`); }
     if (s.stage === 'explore' && k === 3 && !seen.reload) { seen.reload = 1; await reload(); await shot('3-devam'); }
     if (s.stage === 'free' && !seen.free) {
       seen.free = 1; await shot('5-serbest');
       // Dükkânın içi ve köprü.
-      await walk(2, -11); await frame.locator('.mk.door').tap({ force: true }); await page.waitForTimeout(1500); await still(); await shot('5-oda');
+      await walk(2, -11); await frame.locator('.mk.door').first().tap({ force: true }); await page.waitForTimeout(1500); await still(); await shot('5-oda');
       await frame.locator('.mk.door').tap({ force: true }); await page.waitForTimeout(1500); await still();
+      // Öbür odalar.
+      for (const [n, x, z] of [['dede', -6.6, 1.5], ['okul', -15.4, 3.2]]) { await walk(x, z); await frame.locator('.mk.door').first().tap({ force: true }); await page.waitForTimeout(1500); await still(); await shot(`5-oda-${n}`); await frame.locator('.mk.door').tap({ force: true }); await page.waitForTimeout(1500); await still(); }
+      // Olta, böcek, dikim, kayıp eşya.
+      const G = () => frame.evaluate(() => window.__GA__.snapshot());
+      await walk(8.6, 8); await frame.locator('[data-ga-action="fish"]').tap({ force: true }); await page.waitForTimeout(400); await shot('7-olta');
+      await frame.locator('.mk.cue').filter({ hasText: 'çek' }).tap({ force: true, timeout: 8000 }).catch(() => problems.push('olta vurmadı'));
+      if (!(await G()).pocket.fish) problems.push('balık gelmedi');
+      await walk(-9, 10.5); await frame.locator('[data-ga-action="bug-kelebek"]').tap({ force: true }); await page.waitForTimeout(900); await shot('7-bocek');
+      await walk(-20, 10); await walk(-20, 8.8); if (!(await G()).lost.gozluk) problems.push('kayıp gözlük bulunmadı');
+      await walk(-9, 5); await walk(-9.6, 4.6); if ((await G()).lost.gozluk !== 2) problems.push('gözlük sahibine gitmedi');
+      await walk(-2, 14.6); await walk(-2, 12.6); await page.waitForTimeout(3500);
+      if ((await G()).pocket.apple) {
+        await walk(-6.6, 14.8); await frame.locator('[data-ga-action="plant-0-apple"]').tap({ force: true }); await still();
+        for (let i = 0; i < 2; i++) { await frame.locator('[data-ga-action="water-0"]').tap({ force: true, timeout: 8000 }); await still(); await page.waitForTimeout(500); }
+        await shot('7-dikim');
+      } else problems.push('elma toplanmadı');
       await walk(12.9, -1.5); await shot('5-kopru');
     }
     if (s.stage === 'free' && next.startsWith('give-') && !seen.dilek) { seen.dilek = 1; await shot('6-dilek'); }
@@ -130,6 +148,7 @@ try {
   await page.waitForTimeout(2600); await shot('90-ev-yukseliyor');
   await frame.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 60000 });
   await shot('91-bitis');
+  if (!(await frame.evaluate(() => window.__IS__.sound() === false))) problems.push('sessizde ses çalışıyor');
   await frame.locator('#keep').tap(); await page.waitForTimeout(1500); await shot('92-ev');
 } catch (e) { problems.push(String(e.message).split('\n')[0]); await shot('99-takildi').catch(() => {}); }
 const log = await page.evaluate(() => window.log);

@@ -15,16 +15,16 @@ const solveUntil = (S: any, stop: (s: any) => boolean) => { for (let i = 0; i < 
 const at = (k: number, seed = 5) => solveUntil(R.init(seed), (s) => s.k === k && s.stage === 'explore');
 
 describe(`${ID} kurallar`, () => {
-  it('belirlenimci; doğru yolla 4 ihtiyaç ve 4 komşu dileğiyle ev yükselir', () => {
+  it('belirlenimci; doğru yolla 20 iş ve 4 komşu dileğiyle ev yükselir', () => {
     expect(R.init(7)).toEqual(R.init(7));
-    const S = solveUntil(R.init(7), (s) => s.stage === 'done');
+    const S = R.init(7); for (let i = 0; i < 40 && S.stage !== 'done'; i++) solveUntil(S, (s) => s.stage === 'done');
     expect(S.stage).toBe('done');
-    expect(S.count).toEqual({ total: 4, correct: 4, independent: 3 });
-    expect([S.stones, S.helped.length, S.done.length]).toEqual([8, 4, 4]);
+    expect(S.count).toEqual({ total: 20, correct: 20, independent: 19 });
+    expect([S.stones, S.helped.length, S.done.length]).toEqual([24, 4, 20]);
   });
-  it('adada 4 iş oynanır; içerik arşivindeki 20 işin kimliği ve eylemi farklı', () => {
+  it('adada 20 iş oynanır; kimlikleri ve eylemleri farklı', () => {
     expect(TASKS).toHaveLength(20);
-    expect(R.LEVELS.map((l: any) => l.id)).toEqual(TASKS.slice(0, 4).map((_, i) => `${ID}-L${String(i + 1).padStart(2, '0')}`));
+    expect(R.LEVELS.map((l: any) => l.id)).toEqual(TASKS.map((_, i) => `${ID}-L${String(i + 1).padStart(2, '0')}`));
     expect(new Set(TASKS.map((t) => t.id)).size).toBe(20);
     expect(new Set(TASKS.map((t) => t.act)).size).toBe(20);
     for (const t of TASKS) expect(t.variants.length, t.id).toBeGreaterThanOrEqual(t.phase === 'guided' ? 1 : 2);
@@ -33,9 +33,9 @@ describe(`${ID} kurallar`, () => {
     for (const t of TASKS.slice(4)) expect(t.variants.some((v: any) => v.solve.length >= 2), t.id).toBe(true);
   });
   it('her durum çözülebilir; kuralların nesne ve yerleri gerçek; gerekli bilgiler var', () => {
-    TASKS.slice(0, 4).forEach((t, k) => t.variants.forEach((v: any, vi: number) => {
+    TASKS.forEach((t, k) => t.variants.forEach((v: any, vi: number) => {
       const S = at(k); S.vi = vi; Object.assign(S, { notes: [], hold: null, look: null, placed: Object.fromEntries(Object.entries(v.start || {}).map(([i, s]) => [i, { s, r: 0 }])), order: v.items.map((i: any) => i.id) });
-      for (let n = 0; n < 60 && S.stage === 'explore'; n++) { const id = [...R.goodActions(S)][0] as string; expect(legal(S), `${t.id}/${vi} ${id}`).toContain(id); step(S, id); }
+      for (let n = 0; n < 120 && S.stage === 'explore'; n++) { const id = [...R.goodActions(S)][0] as string; expect(legal(S), `${t.id}/${vi} ${id}`).toContain(id); step(S, id); }
       expect(S.result, `${t.id}/${vi}`).toMatchObject({ ok: true, seen: true });
       for (const n of v.need) expect(v.looks.some((l: any) => l.id === n || l.asks.some((q: any) => q.id === n)), `${t.id} ${n}`).toBe(true);
       for (const r of v.rules) {
@@ -70,8 +70,8 @@ describe(`${ID} kurallar`, () => {
   });
   it('olaylar: her deneme, ipucu, seviye başı ve sonu; adsız', () => {
     const S = R.init(1), types: string[] = S.events.map((e: any) => e.type);
-    for (let i = 0; i < 900 && S.stage !== 'done'; i++) { step(S, [...R.goodActions(S)][0] as string); types.push(...S.events.map((e: any) => e.type)); }
-    for (const [t, n] of [['level_started', 4], ['tutorial_completed', 1], ['level_completed', 4], ['attempt', 4]] as const) expect(types.filter((x) => x === t), t).toHaveLength(n);
+    for (let i = 0; i < 4000 && S.stage !== 'done'; i++) { step(S, [...R.goodActions(S)][0] as string); types.push(...S.events.map((e: any) => e.type)); }
+    for (const [t, n] of [['level_started', 20], ['tutorial_completed', 1], ['level_completed', 20], ['attempt', 20]] as const) expect(types.filter((x) => x === t), t).toHaveLength(n);
     expect(JSON.stringify(S)).not.toMatch(/nickname|profile/);
   });
   it('her hata kodu bir kuralda kullanılır', () => {
@@ -81,20 +81,20 @@ describe(`${ID} kurallar`, () => {
   it('her şeyi deneyen biri hiçbir bağımsız işi %20’den sık “öğrenmiş” bitiremez (150 rastgele dokunuş)', () => {
     const { pick } = tools(11);
     const rates: string[] = [];
-    for (let k = 1; k < 4; k++) {
+    for (let k = 1; k < 20; k++) {
       const start = JSON.stringify(at(k));
       let passed = 0;
       const RUNS = 300;
       for (let n = 0; n < RUNS; n++) {
         const S = JSON.parse(start); S.r2 = n * 977 + 1;
-        for (let i = 0; i < 150 && S.stage !== 'card'; i++) step(S, pick(legal(S).filter((x) => !/^(idle|get-|give-|wish-)/.test(x))) as string);
+        for (let i = 0; i < 150 && S.stage !== 'card'; i++) step(S, pick(legal(S).filter((x) => !/^(idle|get-|give-|wish-|plant-|water-|find-|return-|bug-)/.test(x))) as string);
         if (S.stage === 'card') passed++;
       }
       rates.push(`L${k + 1}:${Math.round((100 * passed) / RUNS)}`);
       expect(passed / RUNS, TASKS[k].id).toBeLessThan(0.2);
     }
     console.log(rates.join(' '));
-  }, 120000);
+  }, 900000);
   it('cep, dilek ve İmece: isteği karşılayacak kadar yoksa verilmez; aynı komşu ikinci kez taş koymaz', () => {
     const S = R.init(2);
     expect(legal(S)).not.toContain('give-sevim');
@@ -107,7 +107,19 @@ describe(`${ID} kurallar`, () => {
     const S = at(2, 9); step(S, 'look-kedi'); step(S, 'get-shell');
     const back = R.migrate(JSON.parse(JSON.stringify(S)));
     expect(back).toEqual({ ...S, events: [] });
-    for (const bad of [null, {}, { ...S, v: 2 }, { ...S, k: 4 }, { ...S, notes: ['s-yok'] }, { ...S, pocket: undefined }]) expect(R.migrate(bad)).toBeNull();
+    for (const bad of [null, {}, { ...S, v: 2 }, { ...S, k: 20 }, { ...S, notes: ['s-yok'] }, { ...S, pocket: undefined }]) expect(R.migrate(bad)).toBeNull();
+  });
+  it('eski dört işlik kayıt açılır ve beşinci işten sürer', () => {
+    const S = at(3); solveUntil(S, (s) => s.stage === 'card');
+    const old = JSON.parse(JSON.stringify(S)); Object.assign(old, { stage: 'free', stones: 8 }); delete old.garden; delete old.lost; delete old.bugs; old.pocket = { apple: 1, fig: 0, shell: 0 };
+    const back = R.migrate(old);
+    expect([back.k, back.stage, back.pocket.apple, back.pocket.fish, back.garden.length]).toEqual([4, 'explore', 1, 0, 3]);
+  });
+  it('adadaki oyun: dik, sula, kayıp eşyayı götür; İmece taşı vermez', () => {
+    const S = R.init(4);
+    for (const id of ['get-apple', 'plant-0-apple', 'water-0', 'water-0', 'find-gozluk', 'return-gozluk', 'bug-kelebek', 'get-fish']) { expect(legal(S), id).toContain(id); step(S, id); }
+    expect([S.garden[0], S.lost.gozluk, S.bugs, S.pocket.fish, S.stones]).toEqual([{ kind: 'apple', water: 2 }, 2, ['kelebek'], 1, 0]);
+    expect(legal(S)).not.toContain('water-0');
   });
   it('görseller, sesler ve dil anahtarları yerinde', () => {
     const arts = new Set<string>();

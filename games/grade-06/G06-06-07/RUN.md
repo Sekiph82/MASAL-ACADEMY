@@ -2,7 +2,7 @@
 
 Din Kültürü ve Ahlak Bilgisi, 2026-2027 programı. Sahip kararı (31 Aralık): “Boulder Cove” gibi oynanan 3B ada.
 
-**Adım A (şimdiki sürüm):** yürünebilen ada, takip eden kamera, meyve ağaçları ve deniz kabuğu toplama, cep, bir oda (Nermin Abla’nın dükkânı), dört komşu ve dilekleri, İmece sayacı (8), evin yükselişi, adanın içinde dört ihtiyaç (DKAB.6.3.2). Öbür 16 iş ve DKAB.6.3.4 henüz adaya taşınmadı (içerik: `game/content.js`, `design/icerik-20-level.js`, `design/KALAN_LEVELLER.md`). Balık, böcek, fide dikme, kayıp eşya henüz yok.
+**Adım B (şimdiki sürüm):** yürünebilen ada, takip eden kamera (araya giren çatı ve ağaç seyrelir), meyve, deniz kabuğu, çiçek, olta, böcek filesi, dikip sulama, kayıp eşya, üç oda, yedi komşu, İmece sayacı (24) ve evin yükselişi; adada sırayla yirmi iş (1-13 DKAB.6.3.2, 14-20 DKAB.6.3.4). Aradaki oyunlar öğrenme kanıtı sayılmaz. Ada sesi (dalga, rüzgâr, ezgi, ayak) `game/ambience.js` ile üretilir ve ses düğmesiyle susar.
 
 Kaynak: github.com/mintdotgg/mint-playground, `experiences/boulder-cove`, MIT, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a. Lisans: `game/THIRD_PARTY/boulder-cove-LICENSE`. Kaynağın modeli, resmi, sesi, adı ya da metni kullanılmadı; bütün 3B biçimler ve dokular kodla yapıldı.
 

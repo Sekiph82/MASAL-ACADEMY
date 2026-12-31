@@ -343,7 +343,7 @@
         sortRule('kapi', 'tek', 'Kapı için toplantı beklerken komşu kolilerle kapıda kaldı.', 'Küçük iyilik hemen yapılır.'),
         sortRule('sofra', 'komsu', 'Tek kişiyle yemek yetişmedi.', 'Yüz kişilik sofra ortak iştir.'),
       ], {
-        intro: 'Panoda beş istek var. Her kartı yapılacağı yola sürükle.',
+        intro: 'Panoda beş istek var. Her kartı yapılacağı yola taşı.',
         looks: [L('nermin', 84, 56, 'Nermin Abla', 'Nermin Abla panoyu tutuyor.', [Q('tehlike', 'Hangi işe biz dokunmayız?', 'Elektrik, ateş, derin su: büyüğe haber.', 'Nermin Abla: “Elektrik, ateş, derin su: büyüğe haber.”'), Q('buyukis', 'Hangi iş tek kişiye büyük gelir?', 'Kaç el gerekiyor, ona bak.', 'Nermin Abla: “Kaç el gerekiyor, ona bak.”')]),
           L('pano', 47, 40, 'Pano', 'Panoda üç yol çizili: tek başıma, birlikte, yetişkine haber.')],
         need: ['tehlike'], good: G('Her istek yoluna girdi: mektup verildi, duvar boyanıyor, ekip tele karşı arandı.', 'Kimi işi kendin, kimini birlikte, tehlikeliyi yetişkinle çözdün.'),
@@ -374,7 +374,7 @@
     card: { word: 'Karşılıklı iyilik', ours: 'Yardım alan da yardım eder: Sevim Hanım sana uçurtma dikmeyi gösterdi.' },
     variants: [
       d9({
-        intro: 'Sevim Hanım tekerlekli sandalyesiyle kapısına çıkamıyor. Tahtayı koy; dokununca döner.',
+        intro: 'Sevim Hanım tekerlekli sandalyesiyle kapısına çıkamıyor. Tahtayı koy; “Çevir” ile yönünü ayarla.',
         items: [I('tahta', 'Uzun, oluklu tahta'), I('ince', 'Kısa, kaygan tahta'), I('tabure', 'Tabure'), I('cit', 'Kenar korkuluğu')],
         looks: [
           L('basamak', 50, 56, 'Basamaklar', 'Üç basamak var; en alttan kapıya kadar uzun bir yol.'),
@@ -510,7 +510,7 @@
     card: { word: 'Gözetmek', ours: 'Sofrada herkesin yiyebildiği başkadır; sormadan bilemezsin.' },
     variants: [
       d12({
-        intro: 'Ortak sofra kuruluyor. Her misafire dokun, sor; sonra tabakları yerine sürükle.',
+        intro: 'Ortak sofra kuruluyor. Her misafire dokun, sor; sonra tabakları yerine götür.',
         looks: [
           L('dede', 20, 40, 'Rafet Dede', 'Rafet Dede çatalını inceliyor.', [Q('dede', 'Ne yiyebilirsiniz?', 'Dişim ağrıyor, çiğnemeden yiyeceğim bir şey olsun.', 'Rafet Dede: çiğnenmeyen, yumuşak.')]),
           L('sevim', 40, 40, 'Sevim Hanım', 'Sevim Hanım masaya bakıyor.', [Q('sevim', 'Size ne koyayım?', 'Pişmiş yemek dokunuyor bugün; taze, yeşil bir şey.', 'Sevim Hanım: taze ve yeşil.')]),
