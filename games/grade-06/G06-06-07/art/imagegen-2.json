@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-06-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props.png",
+   "prompt": "Game prop sprite sheet on a perfectly flat solid magenta #FF00FF background, 1536x1024, exactly one row of four objects seen from slightly above, evenly spaced with wide empty magenta gaps, nothing touching, no shadows: (1) a small pile of five red apples spilled beside a torn knitted net shopping bag with one broken handle, (2) an overturned teal lunch box with a fallen dusty sandwich, (3) a loose tangle of thin brown twine cord, (4) a short trail of several small muddy sneaker footprints. Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "sounds": {
+    "select": {
+      "category": "ui",
+      "caption": "Soru soruldu",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/select_v1.wav",
+          "dur_s": 0.123,
+          "peak_dbfs": -16.2,
+          "rms_dbfs": -27.6,
+          "ogg": {
+            "path": "select_v1.ogg",
+            "sha256": "826763cc221379efbcfafbbeefda3e8cf33fce01e9efb2676b711defa5717c14",
+            "bytes": 1541
+          }
+        },
+        {
+          "master": "master/select_v2.wav",
+          "dur_s": 0.123,
+          "peak_dbfs": -16.0,
+          "rms_dbfs": -27.6,
+          "ogg": {
+            "path": "select_v2.ogg",
+            "sha256": "7a15cb0d51e96bc28f5c5ad2be4758397462da9a6d26d712ea0059a77ef37be8",
+            "bytes": 1531
+          }
+        },
+        {
+          "master": "master/select_v3.wav",
+          "dur_s": 0.123,
+          "peak_dbfs": -16.0,
+          "rms_dbfs": -27.6,
+          "ogg": {
+            "path": "select_v3.ogg",
+            "sha256": "4bd4d8f0fc91c0af8bbf10843381cfabb94eaea5da4146983c401192d873c05e",
+            "bytes": 1520
+          }
+        }
+      ],
+      "recipe_sha": "5a2a44bafe21977f",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "drop": {
+      "category": "ui",
+      "caption": "Götürüyorsun",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/drop_v1.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -16.4,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "drop_v1.ogg",
+            "sha256": "a792bf92c9e735b22e6d5bbd1d28aa6666cc01c10a2ad49e97aa9fe5b176ea0a",
+            "bytes": 2217
+          }
+        },
+        {
+          "master": "master/drop_v2.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -16.6,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "drop_v2.ogg",
+            "sha256": "a895f87bd4dd25eaee82e8a6e12473ec2e7bfae6f6b7abba21632bbba6f88203",
+            "bytes": 2093
+          }
+        },
+        {
+          "master": "master/drop_v3.wav",
+          "dur_s": 0.16,
+          "peak_dbfs": -15.8,
+          "rms_dbfs": -28.6,
+          "ogg": {
+            "path": "drop_v3.ogg",
+            "sha256": "7fc7f0291ba99939083c18c589bd38c8838d6e75c6450cc3dc04f3a8884189ca",
+            "bytes": 2173
+          }
+        }
+      ],
+      "recipe_sha": "a0c357cd3f8732ca",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "correct": {
+      "category": "feedback",
+      "caption": "İşe yaradı",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/correct_v1.wav",
+          "dur_s": 1.01,
+          "peak_dbfs": -9.8,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "correct_v1.ogg",
+            "sha256": "e46987accfbecab3ef90ffd6a5574864e48eecef9103546dc9996ad02456364c",
+            "bytes": 8744
+          }
+        },
+        {
+          "master": "master/correct_v2.wav",
+          "dur_s": 1.001,
+          "peak_dbfs": -9.9,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "correct_v2.ogg",
+            "sha256": "758d9b705d002ec5214d76770d06f364c178df38ca43109e4eba78d538926ac0",
+            "bytes": 8831
+          }
+        }
+      ],
+      "recipe_sha": "c49f0b9f64bbd4e9",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "try-again": {
+      "category": "feedback",
+      "caption": "Bir daha bak",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/try-again.wav",
+          "dur_s": 0.996,
+          "peak_dbfs": -8.8,
+          "rms_dbfs": -24.5,
+          "ogg": {
+            "path": "try-again.ogg",
+            "sha256": "28eeb77557358812d7adb85ffc0a1b87ad16e802c8657f5188bf0220739961a6",
+            "bytes": 7814
+          }
+        }
+      ],
+      "recipe_sha": "a520e5db037b2321",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "hint": {
+      "category": "feedback",
+      "caption": "İpucu",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/hint.wav",
+          "dur_s": 1.07,
+          "peak_dbfs": -7.5,
+          "rms_dbfs": -24.1,
+          "ogg": {
+            "path": "hint.ogg",
+            "sha256": "2da513952ba4446a193cb4e0e95b40a4f39a97f71d846f712a2dae566ed6cd84",
+            "bytes": 12596
+          }
+        }
+      ],
+      "recipe_sha": "377bde4fafb66a4a",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "level-complete": {
+      "category": "reward",
+      "caption": "Gün tamamlandı",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/level-complete.wav",
+          "dur_s": 2.213,
+          "peak_dbfs": -5.4,
+          "rms_dbfs": -21.7,
+          "ogg": {
+            "path": "level-complete.ogg",
+            "sha256": "f98a9b2c2cff388cae4f3020167442db801f09196e35569f0ed61ea0109e3487",
+            "bytes": 20235
+          }
+        }
+      ],
+      "recipe_sha": "ca0278d6535119cb",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "pop": {
+      "category": "world",
+      "caption": "Elinde",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/pop_v1.wav",
+          "dur_s": 0.088,
+          "peak_dbfs": -12.2,
+          "rms_dbfs": -24.4,
+          "ogg": {
+            "path": "pop_v1.ogg",
+            "sha256": "b90ad9f3069953898ab52515654c1c39fd9a9eb1a426621e1fd3add15e3fb146",
+            "bytes": 1317
+          }
+        },
+        {
+          "master": "master/pop_v2.wav",
+          "dur_s": 0.087,
+          "peak_dbfs": -12.4,
+          "rms_dbfs": -24.3,
+          "ogg": {
+            "path": "pop_v2.ogg",
+            "sha256": "aee05c95c43b75328001f8f66759466f0609637ae6d37cad35fce88bc8e34832",
+            "bytes": 1322
+          }
+        },
+        {
+          "master": "master/pop_v3.wav",
+          "dur_s": 0.087,
+          "peak_dbfs": -12.4,
+          "rms_dbfs": -24.3,
+          "ogg": {
+            "path": "pop_v3.ogg",
+            "sha256": "fc12e219d082779e8c1f9c69b157928b8fe2835a0abef023600241704db040a5",
+            "bytes": 1313
+          }
+        },
+        {
+          "master": "master/pop_v4.wav",
+          "dur_s": 0.12,
+          "peak_dbfs": -12.2,
+          "rms_dbfs": -25.7,
+          "ogg": {
+            "path": "pop_v4.ogg",
+            "sha256": "98bbc0ee62b6c85ae8d6d5cf3eb308c326d626d566cd506726199d4a2f7bd83d",
+            "bytes": 1947
+          }
+        }
+      ],
+      "recipe_sha": "c59a786b96e85b68",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "reveal": {
+      "category": "world",
+      "caption": "Bir bilgi buldun",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/reveal.wav",
+          "dur_s": 1.66,
+          "peak_dbfs": -8.9,
+          "rms_dbfs": -25.4,
+          "ogg": {
+            "path": "reveal.ogg",
+            "sha256": "695b4aa032852a10d09787b786f2d2595844f898cab243ecac04da99f6d2814e",
+            "bytes": 13591
+          }
+        }
+      ],
+      "recipe_sha": "fff86464b07f63eb",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "page": {
+      "category": "world",
+      "caption": "Yeni iş",
+      "loop": false,
+      "variants": [
+        {
+          "master": "master/page_v1.wav",
+          "dur_s": 0.239,
+          "peak_dbfs": -7.4,
+          "rms_dbfs": -23.8,
+          "ogg": {
+            "path": "page_v1.ogg",
+            "sha256": "e660c9140a7d55b0770526241fc187a4bf30f4f4a5f1d6f2ea77700fff61b80c",
+            "bytes": 2432
+          }
+        },
+        {
+          "master": "master/page_v2.wav",
+          "dur_s": 0.238,
+          "peak_dbfs": -7.1,
+          "rms_dbfs": -23.9,
+          "ogg": {
+            "path": "page_v2.ogg",
+            "sha256": "f40e2742d1e760fb3aa45ce452ffb8b4df037a7840fbd5b82df262195f937a2b",
+            "bytes": 2215
+          }
+        },
+        {
+          "master": "master/page_v3.wav",
+          "dur_s": 0.238,
+          "peak_dbfs": -7.3,
+          "rms_dbfs": -23.8,
+          "ogg": {
+            "path": "page_v3.ogg",
+            "sha256": "6b0cdff14e7d279f99fb0ffdba4bd53c65ac34208350bc876868b5d3a42a102c",
+            "bytes": 2430
+          }
+        }
+      ],
+      "recipe_sha": "f0500374e2239827",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    }
+  }
+}

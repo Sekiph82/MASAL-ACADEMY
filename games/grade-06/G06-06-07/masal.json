@@ -1,0 +1,92 @@
+{
+  "id": "G06-06-07",
+  "subjectId": "DKAB",
+  "title": "İyilik Şehri",
+  "topic": "Merhamet ve vatan sevgisi",
+  "entry": "games/G06-06-07/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "2026-2027 DKAB programı s.68-69: DKAB.6.3.2 (ilk bölüm, 4 level) oynanabilir; DKAB.6.3.4 yalnız planda. Kavram tanımları TDK (design/KAYNAK.md). Öğretmen incelemesi ve MEB sorusu yok.",
+  "outcomeIds": [
+    "G6-DKAB-10"
+  ],
+  "rulesDeps": [
+    "content.js"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-06-07-L01",
+      "title": "Merdivenin önünde",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L02",
+      "title": "Teneffüste",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L03",
+      "title": "Yağmurlu köşe",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-06-07-L04",
+      "title": "Meydandaki fidan",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-DKAB-10"
+      ],
+      "errorCodes": [
+        "E_IHTIYAC",
+        "E_ONUR",
+        "E_BEKLE",
+        "E_KANIT"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_IHTIYAC": "G06-06-07-L01",
+    "E_ONUR": "G06-06-07-L01",
+    "E_BEKLE": "G06-06-07-L01",
+    "E_KANIT": "G06-06-07-L01"
+  },
+  "upstream": {
+    "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",
+    "components": [
+      "game/ga-kernel.js",
+      "game/i18n.js"
+    ],
+    "customCodeRationale": "DOM/2.5D sahne; GA çekirdeği kullanılır. Alıp götürme düzeni mintdotgg/mint-playground boulder-cove (MIT, 6d6f979) örneğinden uyarlandı."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "MIT"
+  ]
+}

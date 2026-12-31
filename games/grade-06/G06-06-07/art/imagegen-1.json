@@ -1,0 +1,53 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-06-07/art/drafts",
+ "max_jobs": 9,
+ "jobs": [
+  {
+   "name": "bg-street.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A friendly small Turkish town street: on the LEFT a pale yellow house with a wooden blue door and three wide stone steps in front of it; in the middle a low garden wall with flower pots; on the RIGHT a very large old plane tree with a round wooden bench. Cobblestone pavement in the foreground. Sunny morning.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-yard.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A school garden at break time: on the LEFT a quiet corner with one wooden bench under a linden tree; on the RIGHT a paved open play area with a painted hopscotch without numbers and a low fence; soft school building far behind. Bright day.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-rain.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. A rainy street corner in the same town: on the LEFT a wooden market handcart with a striped awning standing on wet cobblestones, with dry empty space visible under it; on the RIGHT a doorway with a small porch roof; puddles with reflections, light rain streaks, cosy warm window light.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-square.png",
+   "prompt": "Wide game background 1536x1024, side-on view with gentle depth, NO people and NO animals anywhere. The lower 45 percent is an open, uncluttered walkable ground plane seen slightly from above, where game characters will stand. All important objects sit between 45 and 80 percent of the image height; the top is only roofs, foliage and sky. The town square: a round stone fountain on the far LEFT, a wide square bed of bare brown soil edged with stones in the CENTRE RIGHT of the foreground (empty, nothing planted), benches and tidy houses behind. Late afternoon golden light.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "child.png",
+   "prompt": "Character sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no shadows on the background), 1536x1024, the figures arranged in ONE single horizontal row, evenly spaced with wide empty magenta gaps so no two figures touch, every figure full body with feet on the same baseline, identical face, hair, clothes and proportions in every pose. Four poses of one 11-year-old neighbourhood helper child with short curly dark brown hair, a mustard yellow cap, a teal hoodie, dark trousers, red sneakers and a small brown satchel; neutral friendly look. Poses left to right: (1) standing relaxed facing slightly right, (2) walking to the right mid-step, (3) crouching and kindly reaching forward to the right with one hand, (4) happy, smiling with a raised thumb.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "elders.png",
+   "prompt": "Character sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no shadows on the background), 1536x1024, the figures arranged in ONE single horizontal row, evenly spaced with wide empty magenta gaps so no two figures touch, every figure full body with feet on the same baseline, identical face, hair, clothes and proportions in every pose. Five figures. Figures 1,2,3 are the SAME old man, Rafet: white moustache, flat grey cap, dark green knitted vest over a cream shirt, brown trousers. (1) bending a little, looking down with concern, empty hands; (2) stiff and a bit offended, arms crossed, turning slightly away; (3) standing straight, warmly smiling, one hand on chest. Figures 4 and 5 are the SAME woman, Nermin, a greengrocer about 45 with a plum headscarf loosely tied, a sage green apron and rolled sleeves: (4) standing smiling and waving, (5) pointing gently to her own eye as if saying look carefully. All characters face slightly left.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "deniz.png",
+   "prompt": "Character sheet on a perfectly flat solid magenta #FF00FF background (no gradient, no ground, no shadows on the background), 1536x1024, the figures arranged in ONE single horizontal row, evenly spaced with wide empty magenta gaps so no two figures touch, every figure full body with feet on the same baseline, identical face, hair, clothes and proportions in every pose. Four poses of one 11-year-old child, Deniz, with straight auburn bob hair, round glasses, a coral red cardigan over a white shirt, navy skirt-like culottes and white sneakers: (1) sitting on an invisible bench, shoulders down, looking at own knees, quiet and sad, (2) sitting, turned away with flushed embarrassed face and hands covering part of the face, (3) sitting, looking up with a small relieved smile, (4) standing, cheerful, waving.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "animals.png",
+   "prompt": "Game sprite sheet on a perfectly flat solid magenta #FF00FF background, 1536x1024, two rows of three items with wide empty magenta gaps, nothing touching. Top row: (1) a tiny grey-and-white kitten soaked wet, fur clumped, hunched and shivering; (2) the same kitten dry and content, curled up; (3) an adult grey-and-white mother cat walking to the left, alert. Bottom row: (1) a young thin tree sapling with drooping dull leaves standing in a small patch of pale cracked dry soil; (2) the same sapling leaning strongly to one side with a snapped wooden stake beside it, standing in a small patch of dark wet muddy soil; (3) the same sapling upright and fresh with bright green leaves in a small patch of healthy dark soil.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "items.png",
+   "prompt": "Game item icon sheet on a perfectly flat solid magenta #FF00FF background, 1536x1024, exactly two rows of five objects, evenly spaced with wide empty magenta gaps, nothing touching, each object large and centred in its cell. Top row: (1) an empty sturdy beige cloth tote bag, (2) a small two-wheeled wooden handcart, (3) a blue metal water bottle, (4) a cardboard box lying open on its side with a folded dry towel inside, (5) a red-and-white ball. Bottom row: (1) a fresh sesame bread ring (simit) on a clean napkin, (2) a green watering can, (3) a new wooden stake with a coil of soft rope, (4) a short low wooden picket fence section, (5) a round shallow ceramic bowl filled with clear water.  Art style: polished hand-painted 2.5D mobile-game illustration, warm soft light from upper left, soft volumetric shading, rich but calm colours, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only, not resembling any existing game or cartoon. No text, no letters, no numbers, no signs, no flags, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}
