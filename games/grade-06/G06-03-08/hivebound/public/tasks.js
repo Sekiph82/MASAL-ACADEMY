@@ -18,8 +18,8 @@
   /** Haritadaki bir yer ya da iş: [kimlik, ad, görünüş, ek]. */
   var S = function (id, name, look, extra) { var o = { id: id, name: name, look: look }; for (var k in extra) o[k] = extra[k]; return o }
 
-  var ICIN = ['için', ['ama', '“Ama” karşıtlık bildirir; burada amaç anlatılıyor.'], ['oysa', '“Oysa” beklenenin tersini bildirir; burada amaç anlatılıyor.']]
-  var BUYUZDEN = ['bu yüzden', ['çünkü', '“Çünkü” sonrasında neden gelir; burada ikinci kısım sonuç.'], ['buna karşın', '“Buna karşın” karşıtlık bildirir; burada ikinci kısım sonuç.']]
+  var ICIN = [['için'], ['ama', '“Ama” karşıtlık bildirir; burada amaç anlatılıyor.'], ['oysa', '“Oysa” beklenenin tersini bildirir; burada amaç anlatılıyor.']]
+  var BUYUZDEN = [['bu yüzden'], ['çünkü', '“Çünkü” sonrasında neden gelir; burada ikinci kısım sonuç.'], ['buna karşın', '“Buna karşın” karşıtlık bildirir; burada ikinci kısım sonuç.']]
 
   var TASKS = []
   var task = function (key, o) { o.key = key; TASKS.push(o) }

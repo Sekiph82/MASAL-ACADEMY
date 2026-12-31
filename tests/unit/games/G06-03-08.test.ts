@@ -125,6 +125,11 @@ describe('G06-03-08 yirmi planlama görevi', () => {
     let longest = 0;
     let shortest = 0;
     for (const p of picks) {
+      // Her seçenek tam bir söz ya da cümledir (tek harfe düşen seçenek hatası).
+      for (const o of p.options) {
+        expect(Array.isArray(o)).toBe(true);
+        expect(o[0].length).toBeGreaterThanOrEqual(3);
+      }
       for (const o of p.options.slice(1)) expect(o[1].length).toBeGreaterThan(10);
       const len = p.options.map((o: any) => o[0].length);
       if (len[0] === Math.max(...len) && len.filter((x: number) => x === len[0]).length === 1) longest++;
