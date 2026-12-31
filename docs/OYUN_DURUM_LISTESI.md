@@ -65,7 +65,7 @@
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk 8 level oynanıyor (9224681d); sığınak soruları elle yapılan işe çevriliyor, sonra 9–20. leveller. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk 8 level oynanıyor (b197545c), sığınak işleri elle yapılıyor; erken incelemede, sonra 9–20. leveller. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
@@ -207,7 +207,7 @@
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta oynanıyor; bağımsız incelemede. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta; inceleme 55/100, 11. bölümdeki sürükleme ve iki yanlış bilgi düzeltiliyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (c3a9db83); inceleme 67/100. Yanlış güvenlik bilgisi (17. level), belirsiz sorular ve ödül süresi düzeltiliyor. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
