@@ -144,8 +144,7 @@
   const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
   const keep = !bridge.embedded && !params.has('seed');
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-  const valid = (s) => s && s.v === 3 && s.w && Array.isArray(s.records) && R.LEVELS[s.li];
-  const load = (snap) => { if (valid(snap)) K.api.restore(snap); };
+  const load = (snap) => { const s = R.migrate(snap); if (s) K.api.restore(s); };
   bridge.on('init', (p) => {
     setMuted(!!p.muted);
     childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);

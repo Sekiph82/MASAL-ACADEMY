@@ -560,9 +560,25 @@
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: LEVELS[s.li].id, ...payload } });
   const fresh = (s) => W[LEVELS[s.li].kind].make(mix(s.seed, s.li * 101 + s.n * 7 + 1), s.n);
 
+  // Kayıt hangi görevin hangi biçimiyle alındığını taşır. Bir görevin w yapısı değişirse W[kind].rev artırılır.
+  const stamp = (li) => ({ kind: LEVELS[li].kind, rev: W[LEVELS[li].kind].rev || 1 });
+  function migrate(old) {
+    if (!old || old.v !== 3 || !old.w || !Array.isArray(old.records) || !Array.isArray(old.events)) return null;
+    const s = JSON.parse(JSON.stringify(old));
+    const li = ORDER.indexOf(s.kind) >= 0 ? ORDER.indexOf(s.kind) : s.li;
+    if (!LEVELS[li]) return null;
+    s.li = li; s.events = [];
+    if (s.done) return s;
+    const keys = (w) => Object.keys(w).sort().join();
+    // Görev değişmişse yalnız o görev baştan açılır; biten görevler korunur.
+    if ((s.rev && s.rev !== stamp(li).rev) || keys(s.w) !== keys(fresh(s))) Object.assign(s, { step: 'learn', seen: false, help: 0, tries: 0, why: null, w: fresh(s) });
+    Object.assign(s, stamp(li));
+    return s;
+  }
   function open(s, li) {
     Object.assign(s, { li, n: 0, step: 'learn', seen: false, help: 0, tries: 0, why: null });
     s.w = fresh(s);
+    Object.assign(s, stamp(li));
     event(s, 'level_started', { phase: 'guided' });
   }
   function init(seed) {
@@ -624,7 +640,7 @@
 
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, HOW, HOWS, PLACES, ANSWER, FIRST, LAST, STYLE, DRUMS, LEADS, SUNG, FASIL, YEAR,
-    want, homes, decided, own, gateOf, init, actions, apply, solve,
+    want, homes, decided, own, gateOf, migrate, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => 'guided', step: (s) => ({ kind: s.done ? 'end' : `${LEVELS[s.li].kind}-${s.step}` }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.li + (s.step === 'learn' ? 0 : s.step === 'play' ? 0.3 : 0.7)) / LEVELS.length),

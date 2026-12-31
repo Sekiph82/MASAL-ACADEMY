@@ -396,3 +396,24 @@ body[data-step="learn"][data-kind] #world { grid-template-rows: minmax(70px, aut
 }
 
 .answer .player b { font-size: 13px; }
+
+/* 18. görevin seçici figürleri ve 15. görevde yürüyen */
+body[data-kind="donustur"] #world { grid-template-rows: minmax(70px, auto) minmax(0, 1fr) clamp(220px, 38vh, 320px); }
+body[data-step="learn"][data-kind="donustur"] #world { grid-template-rows: minmax(70px, auto) minmax(0, 1fr) 80px; }
+.pick { width: 92px; }
+.ruler { height: 180px; }
+.ruler li { position: relative; }
+.ruler li .fig { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 130px; height: 140px; }
+@media (max-height: 640px) {
+  .pick { width: 90px; }
+  .ruler { height: 130px; }
+  .ruler li .fig { width: 110px; height: 100px; bottom: 24px; }
+}
+@media (max-height: 640px) {
+  /* 15: bayraklar cetvelin üstüne taşmasın */
+  body[data-kind="yuru"][data-step] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }
+  body[data-kind="yuru"] .req > .choir { min-height: 24px; }
+  body[data-kind="yuru"] .req small { font-size: 11px; line-height: 1.15; }
+  body[data-kind="yuru"] .ruler { height: 108px; }
+  body[data-kind="yuru"] .ruler li .fig { width: 96px; height: 84px; }
+}

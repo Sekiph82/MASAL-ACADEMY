@@ -169,7 +169,7 @@
       const keys = [act('davul-1', `soft big ${d === 1 ? 'picked' : ''}`, t('uzun.davulYes')), act('davul-0', `soft big ${d === 0 ? 'picked' : ''}`, t('uzun.davulNo')), act('kart-' + (1 - i), 'soft', t('uzun.other', { n: 2 - i }))];
       return { scene: 'koy', stage: [h('p', { class: 'clue' }, `${i + 1}/2 · ${t('uzun.req.' + w.reqs[i] + (w.reqs[i] === 'uzun' ? w.end : ''))}`), stage], dock: keys, song: tune(i) };
     };
-    V.uzun.learn = { rows: [{ label: 'demo.uzun', ids: ['soyleyici'], side: 'pop' }] };
+    V.uzun.learn = { rows: [{ label: 'demo.uzun', ids: ['soyleyici'], side: 'pop', wear: 'halk' }] };
 
     const PIECE = { sarki: ['sanat', 'kanun'], gazel: ['sanat', 'ud'], turku: ['halk', 'baglama'], uzunhava: ['halk', 'kaval'], ilahi: ['tasavvuf', 'ney'], kaside: ['tasavvuf', 'ney'], taksim: ['sanat', 'tambur'], pesrev: ['sanat', 'keman'], semai: ['sanat', 'kanun'] };
     V.sozlu = ({ s, w, judged }) => {

@@ -205,3 +205,43 @@ describe('çalgı × tür tablosu: hiçbir görev ve metin ona aykırı değil',
     expect(all).not.toContain('yan tutul');
   });
 });
+
+describe('yanlış metinleri kaynağın söylediğinden fazlasını söylemez', () => {
+  const wrong = Object.entries(tr).filter(([k]) => k.startsWith('no.')) as [string, string][];
+  it('“olamaz, kurulamaz, yoktur” gibi kesin yokluk iddiası yok; “yok” denirse listeden söz edilir', () => {
+    for (const [key, text] of wrong) {
+      expect(text.toLocaleLowerCase('tr'), key).not.toMatch(/kurulamaz|imkânsız|asla|hiçbir|yoktur|olamaz|seçilemez|çalınmaz|bulunmaz/);
+      if (/(^|[^a-zçğıöşü])yok([^a-zçğıöşü]|$)|yer almı?[az]/i.test(text)) expect(text, key).toContain('list');
+    }
+  });
+  it('def ile rebap ya da bendir için yalnız görev listesinden söz edilir', () => {
+    for (const other of ['rebap', 'bendir']) {
+      const bad = R.TASKS.kanit.check({ cases: [{ clue: 'def', said: 'halk', to: 'sanat', cards: [], on: ['def', other] }], i: 1 });
+      expect(bad.key).toBe('E_KANIT_KARISIK');
+      expect(tr['no.' + bad.key]).toContain('bu görevin çalgı listesinde');
+    }
+  });
+  it('radyo özetlerinin uzunluğu doğru olanı ele vermez', () => {
+    const len = ['tam', 'yeni', 'eski'].map((k) => tr['sum.' + k].length);
+    expect(Math.max(...len) - Math.min(...len)).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('kayıt taşıma', () => {
+  it('yayın sürümünün her kaydı aynen açılır; görev yapısı değişirse yalnız o görev yeniden açılır', () => {
+    const S = fresh(5);
+    for (let n = 0; n < 400 && !S.done; n++) {
+      const copy = R.migrate(JSON.parse(JSON.stringify(S)));
+      expect([copy.li, copy.step, copy.w, copy.records]).toEqual([S.li, S.step, S.w, S.records]);
+      act(S, good(S));
+    }
+    const T = at('bil', 4);
+    for (const changed of [{ ...T, rev: 0.5 }, { ...T, w: { eski: 1 } }]) {
+      const m = R.migrate(changed);
+      expect([m.li, m.step, m.records]).toEqual([T.li, 'learn', T.records]);
+      expect(Object.keys(m.w).sort()).toEqual(Object.keys(T.w).sort());
+    }
+    expect(R.migrate(null)).toBeNull();
+    expect(R.migrate({ v: 2, w: {}, records: [], events: [] })).toBeNull();
+  });
+});
