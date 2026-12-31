@@ -378,7 +378,7 @@
           if (hinted(S) && !S.hint) add('hint')
         }
       }
-      acts.push({ id: 'reread', type: 'idle', idle: true })
+      if (S.stage === 'step') acts.push({ id: 'reread', type: 'idle', idle: true })
       return acts
     },
     apply: function (S, a) {
