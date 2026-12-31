@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { gamesDir, loadRules } from '../helpers/game-rules';
 
 const id = 'G06-04-01';
+const srcDir = join(gamesDir, id, 'source', 'src');
 const manifest = JSON.parse(readFileSync(join(gamesDir, id, 'masal.json'), 'utf8'));
 const rules = loadRules(id);
 
@@ -187,4 +189,124 @@ describe('My Daily Adventure contract metadata', () => {
     expect(manifest.status).toBe('in_development');
     expect(manifest.curriculumStatus).toBe('partially_verified');
   });
+});
+
+type Api = {
+  state(): { stage: string; mistakes: number; turn: number; predictionClues: string[]; visitorClues: string[]; visitorBellHeard: boolean };
+  legalActions(): { id: string }[];
+  step(action: string): unknown;
+  snapshot(): Record<string, unknown>;
+  restore(snapshot: unknown): boolean;
+};
+
+async function start() {
+  (globalThis as Record<string, unknown>).window = globalThis;
+  await import(pathToFileURL(join(srcDir, 'ga-kernel.js')).href);
+  const academyModule = await import(pathToFileURL(join(srcDir, 'academy.js')).href);
+  const events: [string, Record<string, unknown>][] = [];
+  const bridge = { embedded: false, on() {}, emit: (type: string, payload: Record<string, unknown>) => events.push([type, payload]) };
+  const academy = academyModule.installAcademy({ render() {}, useDeskLamp() {}, setMuted() {}, bridge });
+  return { api: academy.api as Api, academy, events };
+}
+
+const signature = (api: Api) => { const s = api.state(); return `${s.stage}|${s.predictionClues.length}|${s.visitorClues.length}|${s.visitorBellHeard}`; };
+
+/** One unbroken path from the first task to the last, choosing by what each answer does. */
+async function walk(wrongFirst: boolean) {
+  const { api, academy, events } = await start();
+  const visited: string[] = [];
+  const unrestorable: string[] = [];
+  const unanswered: string[] = [];
+  const used = new Set<string>();
+  for (let guard = 0; guard < 1500; guard += 1) {
+    const stage = api.state().stage;
+    visited.push(stage);
+    if (!api.restore(api.snapshot())) unrestorable.push(stage);
+    const actions = api.legalActions().map((a) => a.id).filter((a) => a !== 'wait' && a !== 'read-instead' && !/hint/.test(a));
+    const before = api.snapshot();
+    const from = signature(api);
+    let forward: string | undefined;
+    const wrong: string[] = [];
+    for (const action of actions) {
+      const mistakes = api.state().mistakes;
+      const count = events.length;
+      api.step(action);
+      if (api.state().mistakes > mistakes) wrong.push(action);
+      else if (!forward && signature(api) !== from && (!stage.endsWith('-playing') || /heard/.test(action))) forward = action;
+      events.length = count;
+      api.restore({ ...before, turn: 100000 });
+    }
+    if (stage === 'school-reflection-transfer-complete') forward = 'finish-game';
+    if (!forward) { unanswered.push(stage); break; }
+    used.add(forward);
+    if (wrongFirst) for (const action of wrong) api.step(action);
+    api.restore({ ...api.snapshot(), turn: Number(before.turn) });
+    api.step(forward);
+    if (forward === 'finish-game') break;
+  }
+  return { api, academy, events, visited, unrestorable, unanswered, used };
+}
+
+describe('My Daily Adventure path', () => {
+  const levelIds = manifest.levels.map((level: { levelId: string }) => level.levelId);
+
+  it('takes a child through all 86 levels to the end, and every step can be saved and reopened', async () => {
+    const { events, unrestorable, unanswered } = await walk(false);
+    expect(unanswered).toEqual([]);
+    expect(unrestorable).toEqual([]);
+    const completed = new Set(events.filter(([type]) => type === 'level_completed').map(([, p]) => p.levelId));
+    expect(levelIds.filter((level: string) => !completed.has(level))).toEqual([]);
+    expect(events.filter(([type]) => type === 'game_completed')).toHaveLength(1);
+  }, 120000);
+
+  it('puts a button or a tappable object on screen for every step of the path', async () => {
+    // The kernel accepting an action is not enough: L157 and L160 led nowhere because nothing on screen sent it.
+    const { used } = await walk(false);
+    const world = join(srcDir, 'world');
+    const sources = [join(srcDir, 'learning.js'), join(srcDir, 'main.js'), ...readdirSync(world).map((file) => join(world, file))].map((file) => readFileSync(file, 'utf8')).join('\n');
+    for (const action of ['start-weekly-study-planner', 'start-next-study-desk', 'finish-game']) expect(used.has(action)).toBe(true);
+    expect([...used].filter((action) => action.startsWith('start-') || action === 'finish-game').filter((action) => !sources.includes(`'${action}'`))).toEqual([]);
+  }, 120000);
+
+  it('reads the short clock hand as drawn, so dropping it on 9 gives 9 and not 8', () => {
+    const learning = readFileSync(join(srcDir, 'learning.js'), 'utf8');
+    expect(learning).toContain('Math.round(a/(Math.PI/6)-minute/60)');
+  });
+
+  it('never counts a level as independent after a wrong answer', async () => {
+    const { events } = await walk(true);
+    const counted = events.filter(([type, p]) => type === 'level_completed' && Number(p.tasksIndependentCorrect) > 0);
+    const dirty = new Set(events.filter(([type, p]) => type === 'attempt' && p.correct === false).map(([, p]) => p.levelId));
+    expect(dirty.size).toBeGreaterThan(70);
+    expect(counted.filter(([, p]) => dirty.has(p.levelId)).map(([, p]) => p.levelId)).toEqual([]);
+  }, 120000);
+
+  it('gives every two-option question a third answer and reports it as wrong', async () => {
+    const { CHOICES } = await import(pathToFileURL(join(srcDir, 'choices.js')).href);
+    const { api, events } = await start();
+    const template = api.snapshot();
+    const missing: string[] = [];
+    for (const stage of Object.keys(CHOICES)) {
+      const clues = { predictionClues: ['select-paired-desks', 'select-question-cards'], visitorClues: ['select-visitor-badge', 'select-campus-map'], visitorBellHeard: true, announcementPlayed: true, announcementHeard: true };
+      if (!api.restore({ ...template, ...clues, stage, turn: 100000 })) { missing.push(stage); continue; }
+      events.length = 0;
+      api.step(`alt:${stage}`);
+      if (api.state().stage !== stage || api.state().mistakes !== 1 || events.some(([type, p]) => type === 'attempt' && p.correct !== false)) missing.push(stage);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('plays only our own recordings and offers the text of every listening step', async () => {
+    const { SPOKEN } = await import(pathToFileURL(join(srcDir, 'spoken.js')).href);
+    const learning = readFileSync(join(srcDir, 'learning.js'), 'utf8');
+    expect(learning).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+    const files = [...learning.matchAll(/new Audio\('(assets\/audio\/[^']+)'\)/g)].map((m) => m[1]);
+    expect(files.length).toBeGreaterThan(9);
+    expect(files.filter((file) => !existsSync(join(gamesDir, id, 'game', file)))).toEqual([]);
+    const { events, visited } = await walk(false);
+    expect(events.length).toBeGreaterThan(0);
+    const listening = visited.filter((stage) => stage.endsWith('-playing'));
+    expect(listening.length).toBeGreaterThan(10);
+    expect(listening.filter((stage) => !Object.keys(SPOKEN).some((prefix) => stage.startsWith(prefix)))).toEqual([]);
+  }, 120000);
 });

@@ -90,3 +90,7 @@
 - SHA-256: `21AE8FABB01030EE971B70C989F3C529843839570E5C7590E8A9B9242DC7AB4E`.
 - Use: independent non-speaking practice proxy for reconstructing a new school-responsibility sentence from audio and selecting a positive-statement contour. No microphone, speech recording, or spontaneous oral mastery is assessed or claimed. This is original fictional content, not an MEB item.
 - Review: human listening must confirm the positive-statement contour, pronunciation, naturalness, intelligibility and age suitability; the alignment to P1.e requires curriculum/teacher review.
+
+## Classroom supply requests (L174)
+
+`classroom-supply-request.mp3` and `art-club-supply-request.mp3` were made offline on 2026-12-31 with the Windows System.Speech English voice (Microsoft David) from `design/scripts/generate-supply-requests.ps1`, then encoded with ffmpeg (48 kbit/s mono). No third-party audio. They replace the live device voice. Nobody has listened to them yet (see `design/DINLENECEK_SESLER.md`).

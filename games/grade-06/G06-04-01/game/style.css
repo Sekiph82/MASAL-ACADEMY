@@ -627,3 +627,6 @@ body.nohud #ui { display: none !important; }
 #lesson-scroll { padding: 8px 0; }
 #lesson-scroll > .lesson-panel { position: relative; inset: auto; left: auto; top: auto; right: auto; width: 100%; max-width: 100%; margin: 0; transform: none; }
 #lesson-scroll > .lesson-panel.lesson-panel-school { width: 100%; max-width: 100%; }
+.lesson-transcript { margin: 0; padding: 12px; border-radius: 12px; background: #fff9eb; color: #2d2140; font-weight: 700; line-height: 1.35; }
+
+.lesson-model:empty { display: none !important; }

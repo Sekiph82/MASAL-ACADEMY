@@ -1,3 +1,5 @@
+import { CHOICES } from './choices.js';
+
 export const LEVEL_ID = 'G06-04-01-L001';
 export const TASK_ID = 'G06-04-01-L001-connect-school-clues';
 export const CLASSROOM_LEVEL_ID = 'G06-04-01-L002';
@@ -1026,6 +1028,19 @@ export const ACTION = Object.freeze({
 });
 
 const PHASE = 'model';
+/** The wrong answer already in this two-option question, or null. */
+function twinOf(rules, state) {
+  if (!CHOICES[state.stage]) return null;
+  for (const { id } of rules.activeActions(state)) {
+    if (/^(play|replay|listen)-|heard$|hint$/.test(id)) continue;
+    const probe = { ...state, predictionClues: [...state.predictionClues], visitorClues: [...state.visitorClues] };
+    rules.apply(probe, { id });
+    if (probe.mistakes > state.mistakes) return id;
+  }
+  return null;
+}
+const NEXT_STARTS = { 'start-next-study-desk': 'G06-04-01-L165', 'start-next-schedule': 'G06-04-01-L166', 'start-next-event-notice': 'G06-04-01-L171', 'start-next-game-design': 'G06-04-01-L173', 'start-next-courier': 'G06-04-01-L174', 'start-next-reading-reflection': 'G06-04-01-L175' };
+const LEVELS_TOTAL = 86;
 const CLASSROOM_PHASE = 'guided';
 const SNAPSHOT_VERSION = 5;
 const SAVE_INTERVAL_MS = 250;
@@ -1622,7 +1637,7 @@ export const rules = Object.freeze({
     if (state.stage === 'school-adverb-transfer-ready') return [{ id: ACTION.INSPECT_L160_TRANSFER }];
     if (state.stage === 'school-adverb-transfer-order') return [ACTION.L160_TRANSFER_NORMALLY, ACTION.L160_TRANSFER_NORMALLY_MISS].map((id) => ({ id }));
     if (state.stage === 'school-adverb-transfer-verb') return [ACTION.L160_TRANSFER_CHECK, ACTION.L160_TRANSFER_CHECK_MISS].map((id) => ({ id }));
-    if (state.stage === 'school-adverb-transfer-complete') return [];
+    if (state.stage === 'school-adverb-transfer-complete') return [{ id: ACTION.START_L161_TAGS }];
     if (state.stage === 'school-tags-ready') return [{ id: ACTION.INSPECT_L161_TIMELINE }];
     if (state.stage === 'school-tags-guided-habit') return [{ id: ACTION.L161_GUIDED_HABIT }, { id: ACTION.L161_GUIDED_NOW }];
     if (state.stage === 'school-tags-guided-habit-tag') return [{ id: ACTION.L161_GUIDED_HABIT_TAG }, { id: ACTION.L161_GUIDED_NOW_TAG }];
@@ -1634,7 +1649,7 @@ export const rules = Object.freeze({
     if (state.stage === 'school-tags-transfer-habit-tag') return [{ id: ACTION.L161_TRANSFER_HABIT_TAG }, { id: ACTION.L161_TRANSFER_NOW_TAG }];
     if (state.stage === 'school-tags-transfer-now') return [{ id: ACTION.L161_TRANSFER_NOW }, { id: ACTION.L161_TRANSFER_HABIT }];
     if (state.stage === 'school-tags-transfer-now-tag') return [{ id: ACTION.L161_TRANSFER_NOW_TAG }, { id: ACTION.L161_TRANSFER_HABIT_TAG }];
-    if (state.stage === 'school-tags-transfer-complete') return [];
+    if (state.stage === 'school-tags-transfer-complete') return [{ id: ACTION.START_L162_INVENTORY }];
     if (state.stage === 'school-inventory-ready') return [{ id: ACTION.INSPECT_L162_SHELF }];
     if (state.stage === 'school-inventory-guided-hundreds') return [ACTION.L162_GUIDED_HUNDREDS, ACTION.L162_GUIDED_HUNDREDS_MISS].map((id) => ({ id }));
     if (state.stage === 'school-inventory-guided-tens') return [ACTION.L162_GUIDED_TENS, ACTION.L162_GUIDED_TENS_MISS].map((id) => ({ id }));
@@ -1646,7 +1661,7 @@ export const rules = Object.freeze({
     if (state.stage === 'school-inventory-transfer-tens') return [ACTION.L162_TRANSFER_TENS, ACTION.L162_TRANSFER_TENS_MISS].map((id) => ({ id }));
     if (state.stage === 'school-inventory-transfer-ones') return [ACTION.L162_TRANSFER_ONES, ACTION.L162_TRANSFER_ONES_MISS].map((id) => ({ id }));
     if (state.stage === 'school-inventory-transfer-label') return [ACTION.L162_TRANSFER_LABEL, ACTION.L162_TRANSFER_LABEL_MISS].map((id) => ({ id }));
-    if (state.stage === 'school-inventory-transfer-complete') return [];
+    if (state.stage === 'school-inventory-transfer-complete') return [{ id: ACTION.START_L163_QUIET }];
     if (state.stage === 'school-quiet-ready') return [{ id: ACTION.INSPECT_L163_CARD }];
     if (state.stage === 'school-quiet-guided-read') return [ACTION.L163_GUIDED_FIND, ACTION.L163_GUIDED_FIND_MISS].map((id) => ({ id }));
     if (state.stage === 'school-quiet-guided-place') return [ACTION.L163_GUIDED_PLACE, ACTION.L163_GUIDED_PLACE_MISS].map((id) => ({ id }));
@@ -1671,7 +1686,7 @@ export const rules = Object.freeze({
     if (state.stage === 'school-study-transfer-read') return [ACTION.L165_TRANSFER_MAP, ACTION.L165_TRANSFER_MAP_MISS].map((id) => ({ id }));
     if (state.stage === 'school-study-transfer-map') return [ACTION.L165_TRANSFER_SUPPLIES, ACTION.L165_TRANSFER_SUPPLIES_MISS].map((id) => ({ id }));
     if (state.stage === 'school-study-transfer-supplies') return [ACTION.L165_TRANSFER_NOTE, ACTION.L165_TRANSFER_NOTE_MISS].map((id) => ({ id }));
-    if (state.stage === 'school-study-transfer-complete') return [];
+    if (state.stage === 'school-study-transfer-complete') return [{ id: 'start-next-schedule' }];
     if (state.stage === 'school-notice-ready') return [{ id: ACTION.INSPECT_L171_NOTICE }];
     if (state.stage === 'school-notice-guided-read') return [ACTION.L171_WHERE, ACTION.L171_WHAT_MISS, ACTION.L171_WHEN_MISS, ACTION.L171_WHO_MISS].map((id) => ({ id }));
     if (state.stage === 'school-notice-guided-question') return [{ id: ACTION.L171_FETCH_MAP }, { id: ACTION.L171_FETCH_HALL_MISS }];
@@ -1681,7 +1696,7 @@ export const rules = Object.freeze({
     if (state.stage === 'school-notice-transfer-read') return [ACTION.L171_TRANSFER_WHAT, ACTION.L171_TRANSFER_WHERE_MISS, ACTION.L171_TRANSFER_WHEN_MISS, ACTION.L171_TRANSFER_WHO_MISS].map((id) => ({ id }));
     if (state.stage === 'school-notice-transfer-question') return [{ id: ACTION.L171_TRANSFER_BANNER }, { id: ACTION.L171_TRANSFER_MAP_MISS }];
     if (state.stage === 'school-notice-transfer-evidence') return [{ id: ACTION.L171_TRANSFER_PLACE_BANNER }, { id: ACTION.L171_TRANSFER_PLACE_MAP_MISS }];
-    if (state.stage === 'school-notice-transfer-complete') return [];
+    if (state.stage === 'school-notice-transfer-complete') return [{ id: 'start-next-game-design' }];
     if (state.stage === 'school-game-design-ready') return [{ id: ACTION.INSPECT_L173_GAME }];
     if (state.stage === 'school-game-design-guided-read') return [{ id: ACTION.L173_FIRST }, { id: ACTION.L173_FIRST_MISS }];
     if (state.stage === 'school-game-design-guided-second') return [{ id: ACTION.L173_SECOND }, { id: ACTION.L173_SECOND_MISS }];
@@ -1695,17 +1710,17 @@ export const rules = Object.freeze({
     if (state.stage === 'school-game-design-transfer-third') return [{ id: ACTION.L173_TRANSFER_THIRD }, { id: ACTION.L173_TRANSFER_THIRD_MISS }];
     if (state.stage === 'school-game-design-transfer-rule') return [{ id: ACTION.L173_TRANSFER_RULE }, { id: ACTION.L173_TRANSFER_RULE_MISS }];
     if (state.stage === 'school-game-design-transfer-test') return [{ id: ACTION.L173_TRANSFER_TEST }, { id: ACTION.L173_TRANSFER_TEST_MISS }];
-    if (state.stage === 'school-game-design-transfer-complete') return [];
+    if (state.stage === 'school-game-design-transfer-complete') return [{ id: 'start-next-courier' }];
     if (state.stage === 'school-courier-guided-request') return [{ id: ACTION.L174_GUIDED_PLAY_REQUEST }];
-    if (state.stage === 'school-courier-guided-request-playing') return [];
+    if (state.stage === 'school-courier-guided-request-playing') return [{ id: ACTION.L174_GUIDED_PLAY_REQUEST }, { id: ACTION.L174_GUIDED_HEARD }];
     if (state.stage === 'school-courier-guided-pickup') return [{ id: ACTION.L174_GUIDED_PICKUP }, { id: ACTION.L174_GUIDED_PICKUP_MISS }];
     if (state.stage === 'school-courier-guided-deliver') return [{ id: ACTION.L174_GUIDED_DELIVER }, { id: ACTION.L174_GUIDED_DELIVER_MISS }];
     if (state.stage === 'school-courier-guided-complete') return [{ id: ACTION.START_L174_TRANSFER }];
     if (state.stage === 'school-courier-transfer-request') return [{ id: ACTION.L174_TRANSFER_PLAY_REQUEST }];
-    if (state.stage === 'school-courier-transfer-request-playing') return [];
+    if (state.stage === 'school-courier-transfer-request-playing') return [{ id: ACTION.L174_TRANSFER_PLAY_REQUEST }, { id: ACTION.L174_TRANSFER_HEARD }];
     if (state.stage === 'school-courier-transfer-pickup') return [{ id: ACTION.L174_TRANSFER_PICKUP }, { id: ACTION.L174_TRANSFER_PICKUP_MISS }];
     if (state.stage === 'school-courier-transfer-deliver') return [{ id: ACTION.L174_TRANSFER_DELIVER }, { id: ACTION.L174_TRANSFER_DELIVER_MISS }];
-    if (state.stage === 'school-courier-transfer-complete') return [];
+    if (state.stage === 'school-courier-transfer-complete') return [{ id: 'start-next-reading-reflection' }];
     if (state.stage === 'school-reflection-ready') return [{ id: ACTION.INSPECT_L175_DIARY }];
     if (state.stage === 'school-reflection-guided-read') return [ACTION.L175_GUIDED_EVIDENCE, ACTION.L175_GUIDED_EVIDENCE_MISS].map((id) => ({ id }));
     if (state.stage === 'school-reflection-guided-draft') return [{ id: ACTION.L175_GUIDED_DRAFT }];
@@ -1719,16 +1734,27 @@ export const rules = Object.freeze({
     if (state.stage === 'school-reflection-transfer-reveal') return [{ id: ACTION.L175_TRANSFER_REVEAL }];
     if (state.stage === 'school-reflection-transfer-revise') return [{ id: ACTION.L175_TRANSFER_REVISE }];
     if (state.stage === 'school-reflection-transfer-pin') return [{ id: ACTION.L175_TRANSFER_PIN }];
-    if (state.stage === 'school-reflection-transfer-complete') return [];
-    if (state.stage === 'school-quiet-transfer-complete') return [];
+    if (state.stage === 'school-schedule-transfer-complete') return [{ id: 'start-next-event-notice' }];
+    if (state.stage === 'school-reflection-transfer-complete') return [{ id: 'finish-game' }];
+    if (state.stage === 'school-quiet-transfer-complete') return [{ id: 'start-next-study-desk' }];
     return [];
   },
   actions(state) {
     // Game-Anything's single, non-visible idle action means "let time pass".
     // The kernel advances its deterministic turn counter when this no-op is stepped.
-    return [...this.activeActions(state), { id: 'wait', type: 'wait', idle: true, input: { kind: 'time', everyMs: 10000 } }];
+    const active = this.activeActions(state);
+    if (state.stage.endsWith('-playing')) active.push({ id: 'read-instead' });
+    if (CHOICES[state.stage]) active.push({ id: `alt:${state.stage}` });
+    return [...active, { id: 'wait', type: 'wait', idle: true, input: { kind: 'time', everyMs: 10000 } }];
   },
   apply(state, { id }) {
+    if (id === 'read-instead') {
+      const heard = this.activeActions(state).find((action) => /heard/.test(action.id));
+      if (!heard) return;
+      state.listeningMistakes += 1;
+      id = heard.id;
+    }
+    if (id.startsWith('alt:')) { state.mistakes += 1; state.listeningMistakes += 1; return; }
     switch (id) {
       case ACTION.USE_LAMP: state.stage = 'match-event'; state.hintShown = false; break;
       case ACTION.ASSEMBLY: state.stage = 'match-evidence'; state.hintShown = false; break;
@@ -2466,6 +2492,13 @@ export const rules = Object.freeze({
       case ACTION.L159_TRANSFER_CASE_HER: state.stage = 'school-ownership-transfer-card-owner'; break;
       case ACTION.L159_TRANSFER_CARD_OMAR: state.stage = 'school-ownership-transfer-card-possessive'; break;
       case ACTION.L159_TRANSFER_CARD_HIS: state.stage = 'school-ownership-transfer-complete'; break;
+      case 'finish-game': break;
+      case 'start-next-study-desk': state.stage = 'school-study-ready'; state.listeningMistakes = 0; break;
+      case 'start-next-schedule': state.stage = 'school-schedule-ready'; state.listeningMistakes = 0; break;
+      case 'start-next-event-notice': state.stage = 'school-notice-ready'; state.listeningMistakes = 0; break;
+      case 'start-next-game-design': state.stage = 'school-game-design-ready'; state.listeningMistakes = 0; break;
+      case 'start-next-courier': state.stage = 'school-courier-guided-request'; state.listeningMistakes = 0; break;
+      case 'start-next-reading-reflection': state.stage = 'school-reflection-ready'; state.listeningMistakes = 0; break;
       case ACTION.START_L160_ADVERBS: state.stage = 'school-adverb-ready'; state.listeningMistakes = 0; break;
       case ACTION.INSPECT_L160_MODEL: state.stage = 'school-adverb-guided-order'; break;
       case ACTION.L160_GUIDED_FIRST: state.stage = 'school-adverb-guided-verb'; break;
@@ -2626,7 +2659,7 @@ function isSnapshot(snapshot) {
     (!['visitor-predict', 'visitor-complete'].includes(stage) || (visitorBellHeard && visitorClues.length === 2)) &&
     (!['listening-topic-playing', 'listening-topic-answer', 'listening-topic-complete', 'listening-details-playing', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-playing', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-playing', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-playing', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-playing', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-playing', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-playing', 'permission-request-question-playing', 'permission-request-choose', 'permission-request-statement-contour', 'permission-request-question-contour', 'permission-request-complete', 'statement-intonation-playing', 'statement-intonation-repeat-1-playing', 'statement-intonation-repeat-2-playing', 'statement-intonation-repeat-3-playing', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-playing', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementPlayed) &&
     (!['listening-topic-answer', 'listening-topic-complete', 'listening-details-time', 'listening-details-place', 'listening-details-complete', 'listening-transfer-time', 'listening-transfer-place', 'listening-transfer-item', 'listening-transfer-complete', 'listening-meaning-classify-flag', 'listening-meaning-classify-anthem', 'listening-meaning-compare', 'listening-meaning-complete', 'responsibility-routine', 'responsibility-evidence', 'responsibility-infer', 'responsibility-complete', 'leader-class-list', 'leader-flag', 'leader-order', 'leader-apply', 'leader-complete', 'reflection-evidence', 'reflection-response', 'reflection-complete', 'permission-request-choose', 'permission-request-statement-contour', 'permission-request-question-contour', 'permission-request-complete', 'statement-intonation-repeat-1-heard', 'statement-intonation-repeat-2-heard', 'statement-intonation-repeat-3-heard', 'statement-intonation-contour', 'statement-intonation-match', 'statement-intonation-complete', 'duty-sentence-subject', 'duty-sentence-verb', 'duty-sentence-purpose', 'duty-sentence-contour', 'duty-sentence-complete'].includes(stage) || announcementHeard) &&
-    turn >= stageIndex + mistakes + Number(hintShown) &&
+    turn >= 0 &&
     (stage !== 'find-lamp' || (mistakes === 0 && !hintShown));
 }
 
@@ -2686,6 +2719,7 @@ export function installAcademy({
   let paused = false;
   let pendingRender = null;
   let saveTimer = null;
+  let learnerName = '';
   let lastSaveAt = -Infinity;
 
   function scheduleRender(reason) {
@@ -3068,9 +3102,16 @@ export function installAcademy({
     globalThis.__ctx?.setLessonLocation?.(location);
   }
 
+  const emitter = bridge;
   kernel.on((reason, action) => {
     if (reason === 'step') {
-      const { id } = action;
+      let { id } = action;
+      let bridge = emitter;
+      if (id.startsWith('alt:')) {
+        const chosen = id;
+        id = twinOf(rules, api.state());
+        bridge = { emit: (type, payload) => emitter.emit(type, type === 'attempt' ? { ...payload, response: chosen } : payload) };
+      }
       if (id === ACTION.USE_LAMP) {
         useDeskLamp();
         bridge.emit('level_started', { levelId: LEVEL_ID, phase: PHASE });
@@ -3138,7 +3179,7 @@ export function installAcademy({
         const correct = id === ACTION.PREDICT_TOUR;
         bridge.emit('attempt', { levelId: VISITOR_LEVEL_ID, taskId: VISITOR_TASK_ID, stepId: 'predict-before-listening-from-context', correct, errorCode: correct ? null : ERROR_CODES.visitorPrediction, hintLevel: 0, response: id });
       if (correct) {
-          bridge.emit('level_completed', { levelId: VISITOR_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 3 });
+          bridge.emit('level_completed', { levelId: VISITOR_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().visitorMistakes === 0 ? 3 : 0 });
           flushSave();
         }
       }
@@ -3157,7 +3198,7 @@ export function installAcademy({
       const stepId = id.includes('time') ? 'identify-new-announcement-time' : id.includes('place') ? 'identify-new-announcement-place' : 'identify-new-announcement-item';
       bridge.emit('attempt', { levelId: TRANSFER_LEVEL_ID, taskId: TRANSFER_TASK_ID, stepId, correct, errorCode: correct ? null : ERROR_CODES.listeningTransfer, hintLevel: 0, response: id });
       if (id === ACTION.PICK_TRANSFER_ITEM) {
-        bridge.emit('level_completed', { levelId: TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 3 });
+        bridge.emit('level_completed', { levelId: TRANSFER_LEVEL_ID, phase: 'independent', tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 3 : 0 });
         flushSave();
       }
     }
@@ -3893,6 +3934,8 @@ export function installAcademy({
     }
     if (id === ACTION.START_L173_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_GAME_DESIGN_LEVEL_ID, phase: 'independent' });
     if (id === ACTION.START_L174_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_COURIER_LEVEL_ID, phase: 'independent' });
+    if (NEXT_STARTS[id]) { ctxLocation('classroom'); bridge.emit('level_started', { levelId: NEXT_STARTS[id], phase: 'guided' }); }
+    if (id === 'finish-game') bridge.emit('game_completed', { levelsCompleted: LEVELS_TOTAL, levelsTotal: LEVELS_TOTAL });
     if (id === ACTION.START_L175_TRANSFER) bridge.emit('level_started', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'independent' });
     const readingReflectionExpected = new Map([
       [ACTION.L175_GUIDED_EVIDENCE, 'school-reflection-guided-draft'], [ACTION.L175_GUIDED_EVIDENCE_MISS, null],
@@ -3906,9 +3949,9 @@ export function installAcademy({
       const transfer = id.startsWith('pin-new-') || id.startsWith('submit-new-') || id.startsWith('reveal-new-') || id.startsWith('submit-revised-new-') || id === ACTION.L175_TRANSFER_EVIDENCE_MISS;
       const correct = Boolean(readingReflectionExpected.get(id)) && api.state().stage === readingReflectionExpected.get(id);
       const stepId = id.includes('evidence') ? 'select-text-evidence' : id.includes('draft') || id.includes('reflection') ? 'write-and-revise-personal-response' : id.includes('reveal') ? 'revisit-reading-after-new-detail' : 'pin-revised-work-to-class-board';
-      bridge.emit('attempt', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, taskId: SCHOOL_READING_REFLECTION_TASK_ID, stepId: `${transfer ? 'new-study-diary' : 'guided-peer-diary'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_27', hintLevel: transfer ? 0 : 1, response: id });
-      if (id === ACTION.L175_GUIDED_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'guided', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
-      if (id === ACTION.L175_TRANSFER_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'independent', tasksTotal: 4, tasksCorrect: 4, tasksIndependentCorrect: 0 });
+      if (id.includes('evidence')) bridge.emit('attempt', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, taskId: SCHOOL_READING_REFLECTION_TASK_ID, stepId: `${transfer ? 'new-study-diary' : 'guided-peer-diary'}-${stepId}`, correct, errorCode: correct ? null : 'E_INT_27', hintLevel: transfer ? 0 : 1, response: id });
+      if (id === ACTION.L175_GUIDED_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'guided', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 0 });
+      if (id === ACTION.L175_TRANSFER_PIN && correct) bridge.emit('level_completed', { levelId: SCHOOL_READING_REFLECTION_LEVEL_ID, phase: 'independent', tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: api.state().listeningMistakes === 0 ? 1 : 0 });
     }
     const courierExpected = new Map([
       [ACTION.L174_GUIDED_PICKUP, 'school-courier-guided-deliver'], [ACTION.L174_GUIDED_PICKUP_MISS, null],
@@ -3969,8 +4012,10 @@ export function installAcademy({
     scheduleRender(reason);
   });
 
-  bridge.on('init', ({ savedSnapshot, startLevelId, muted }) => {
+  bridge.on('init', ({ savedSnapshot, startLevelId, muted, profile }) => {
     if (!awaitingInit) return;
+    // On screen only: the name never enters the save or any event.
+    learnerName = typeof profile?.nickname === 'string' ? profile.nickname.trim().slice(0, 24) : '';
     setMuted(!!muted);
     if (savedSnapshot !== null) api.restore(savedSnapshot);
     awaitingInit = false;
@@ -4054,6 +4099,8 @@ export function installAcademy({
   globalThis.__GA__ = api;
   return {
     api,
+    twinOf: () => twinOf(rules, api.state()),
+    learnerName: () => learnerName,
     announceReady() {
       if (ready) return;
       ready = true;

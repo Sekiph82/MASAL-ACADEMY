@@ -1,3 +1,6 @@
+import { CHOICES } from './choices.js';
+import { SPOKEN } from './spoken.js';
+
 // First MEB-mapped prototype: connect familiar school knowledge to visual clues.
 // This is the preparation/model stage; it does not claim independent mastery.
 export function installLearning(ctx, academy) {
@@ -39,6 +42,14 @@ export function installLearning(ctx, academy) {
   const permissionRequestAudio = new Audio('assets/audio/permission-request-model.wav');
   const positiveStatementAudio = new Audio('assets/audio/positive-statement-model.wav');
   const classLeaderDutyAudio = new Audio('assets/audio/class-leader-duty-model.wav');
+  const classroomRequestAudio = new Audio('assets/audio/classroom-supply-request.mp3');
+  const artRequestAudio = new Audio('assets/audio/art-club-supply-request.mp3');
+  classroomRequestAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'school-courier-guided-request-playing') academy.api.step('classroom-supply-request-heard');
+  });
+  artRequestAudio.addEventListener('ended', () => {
+    if (academy.api.state().stage === 'school-courier-transfer-request-playing') academy.api.step('art-club-supply-request-heard');
+  });
   announcementAudio.preload = 'auto';
   transferAudio.preload = 'auto';
   meaningAudio.preload = 'auto';
@@ -908,26 +919,16 @@ export function installLearning(ctx, academy) {
         academy.api.step(id);
       }
       else if (id === 'listen-to-classroom-supply-request' || id === 'listen-to-art-club-supply-request') {
-        if (ctx.game.audio.isMuted) { prompt.textContent = 'Sesi aç, ardından isteği dinleyip doğru malzeme sandığını bul.'; return; }
-        if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { prompt.textContent = 'Bu tarayıcıda cihazın İngilizce seslendirmesi kullanılamıyor. Metin ipucu görünür; ses desteği olan bir tarayıcıda yeniden dene.'; return; }
         academy.api.step(id);
-        const line = id === 'listen-to-classroom-supply-request'
-          ? 'Please bring two hundred and thirty-six books to the reading table by the window.'
-          : 'Please bring three hundred and fourteen paper packs to the art table.';
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(line);
-        utterance.lang = 'en-US'; utterance.rate = 0.88;
-        utterance.onend = () => { const heardId = id === 'listen-to-classroom-supply-request' ? 'classroom-supply-request-heard' : 'art-club-supply-request-heard'; if ((academy.api.legalActions?.() || []).some((item) => item.id === heardId)) academy.api.step(heardId); };
-        utterance.onerror = () => { prompt.textContent = 'Seslendirme başlamadı. Sesi denetle ve isteği yeniden dinle.'; };
-        window.speechSynthesis.speak(utterance);
+        if (!ctx.game.audio.isMuted) {
+          const request = id === 'listen-to-classroom-supply-request' ? classroomRequestAudio : artRequestAudio;
+          request.currentTime = 0;
+          request.play()?.catch?.(() => { prompt.textContent = 'Ses oynatılamadı. Yeniden dinle ya da metni oku.'; });
+        }
       }
       else if (permissionRequestWorldIdByAction.has(id)) ctx.onPermissionRequestCardTap?.(id);
       else if (statementIntonationActions.has(id)) ctx.onStatementIntonationCardTap?.(id);
       else if (id === 'play-school-announcement' || id === 'play-details-announcement' || id === 'play-republic-day-announcement' || id === 'play-republic-day-meaning-announcement' || id === 'play-responsibility-announcement' || id === 'play-class-leader-assembly-announcement' || id === 'replay-class-leader-assembly-announcement' || id === 'play-listening-reflection-announcement' || id === 'play-quiet-entry-announcement' || id === 'play-visitor-guide-announcement' || id === 'play-permission-request-model' || id === 'play-positive-statement-model' || id === 'play-class-leader-duty-model') {
-        if (ctx.game.audio.isMuted) {
-          prompt.textContent = 'Duyuruyu dinlemek için oyunun sesini aç; bu seviye dinleme becerisini çalıştırıyor.';
-          return;
-        }
         academy.api.step(id);
       } else academy.api.step(id);
       const afterStage = academy.api.state().stage;
@@ -969,7 +970,7 @@ export function installLearning(ctx, academy) {
     check.textContent = 'Sıramı kontrol et';
     check.disabled = true;
     const selected = [];
-    const pool = [...new Set(candidates.flatMap((option) => option.parts))];
+    const pool = [...new Set(candidates.flatMap((option) => option.parts))].sort((left, right) => left.length % 7 - right.length % 7 || right.localeCompare(left));
     const clean = (value) => value.toLocaleLowerCase('tr').replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
     const paint = () => {
       sequence.replaceChildren();
@@ -1003,7 +1004,7 @@ export function installLearning(ctx, academy) {
     check.addEventListener('click', () => {
       const built = selected.map(clean);
       const candidate = candidates.find((option) => option.parts.map(clean).every((part, index) => part === built[index]));
-      const action = candidate || candidates[1];
+      const action = candidate || candidates.find((option) => option.id === academy.twinOf?.()) || candidates[1];
       const beforeStage = academy.api.state().stage;
       academy.api.step(action.id);
       if (academy.api.state().stage !== beforeStage) {
@@ -1014,11 +1015,9 @@ export function installLearning(ctx, academy) {
     });
     root.append(title, help, bank, sequence, status, check);
     choices.prepend(root);
-    if (academy.api.state().stage === 'reading-share-guided-choice') {
-      for (const option of candidates) {
-        const answerButton = choices.querySelector(`[data-ga-action="${CSS.escape(option.id)}"]`);
-        if (answerButton) answerButton.hidden = true;
-      }
+    for (const option of candidates) {
+      const answerButton = choices.querySelector(`[data-ga-action="${CSS.escape(option.id)}"]`);
+      if (answerButton) answerButton.hidden = true;
     }
     paint();
   }
@@ -1048,7 +1047,7 @@ export function installLearning(ctx, academy) {
     const paint=()=>{const hp=point((hour%12+minute/60)*Math.PI/6,48),mp=point(minute*Math.PI/30,72);hourLine.setAttribute('x2',hp.x);hourLine.setAttribute('y2',hp.y);minuteLine.setAttribute('x2',mp.x);minuteLine.setAttribute('y2',mp.y);hourHandle.setAttribute('cx',hp.x);hourHandle.setAttribute('cy',hp.y);minuteHandle.setAttribute('cx',mp.x);minuteHandle.setAttribute('cy',mp.y);digital.textContent=`${hour}:${String(minute).padStart(2,'0')}`;};
     const angleFrom=(event)=>{const r=clock.getBoundingClientRect(),x=(event.clientX-r.left)*240/r.width-120,y=(event.clientY-r.top)*240/r.height-120;let a=(Math.atan2(x,-y)+Math.PI*2)%(Math.PI*2);return a;};
     clock.addEventListener('pointerdown',event=>{if(!event.target.matches('.clock-hand-hit'))return;activeHand=event.target.dataset.hand;clock.setPointerCapture(event.pointerId);event.preventDefault();});
-    clock.addEventListener('pointermove',event=>{if(!activeHand)return;const a=angleFrom(event);if(activeHand==='minute')minute=(Math.round(a/(Math.PI/6))%12)*5;else {hour=Math.floor(a/(Math.PI/6))%12;if(hour===0)hour=12;}paint();});
+    clock.addEventListener('pointermove',event=>{if(!activeHand)return;const a=angleFrom(event);if(activeHand==='minute')minute=(Math.round(a/(Math.PI/6))%12)*5;else {hour=(Math.round(a/(Math.PI/6)-minute/60)+12)%12;if(hour===0)hour=12;}paint();});
     const release=()=>{activeHand='';}; clock.addEventListener('pointerup',release); clock.addEventListener('pointercancel',release);
     check.addEventListener('click',()=>academy.api.step(hour===targetHour&&minute===targetMinute?submitAction:missAction));
     paint(); wrap.append(clock,digital,help,check); choices.append(wrap);
@@ -1060,14 +1059,88 @@ export function installLearning(ctx, academy) {
     model.querySelector('.lesson-model-icon')?.remove();
   }
 
-  function render(state, { actions: legalActions }) {
+  // The hand-over button of each finished block in the second half of the path.
+  const NEXT_BUTTONS = {
+    'school-routine-transfer-complete': ['Plan the study week', 'start-weekly-study-planner'],
+    'school-inventory-transfer-complete': ["Read the teacher's instruction card", 'start-quiet-listening-scene'],
+    'school-quiet-transfer-complete': ['Tidy the study desk', 'start-next-study-desk'],
+    'school-study-transfer-complete': ['Check the visitor schedule', 'start-next-schedule'],
+    'school-schedule-transfer-complete': ['Repair the event notice', 'start-next-event-notice'],
+    'school-notice-transfer-complete': ['Design a classroom game', 'start-next-game-design'],
+    'school-game-design-transfer-complete': ['Take the supply request', 'start-next-courier'],
+    'school-courier-transfer-complete': ['Read the study diary', 'start-next-reading-reflection'],
+    'school-reflection-transfer-complete': ['Oyunu bitir', 'finish-game'],
+  };
+  function render(state, meta) {
+    renderStage(state, meta);
+    const next = NEXT_BUTTONS[state.stage];
+    if (next && !choices.querySelector(`[data-ga-action="${next[1]}"]`)) addAction(...next);
+    decorateChoices(state);
+    if (state.stage.endsWith('-playing')) offerText(state.stage);
+    if (state.stage === 'school-reflection-transfer-complete') {
+      const name = academy.learnerName?.() || '';
+      prompt.textContent = `${name ? `Harikasın ${name}! ` : 'Harikasın! '}Okul maceranı tamamladın.`;
+    }
+  }
+
+  // Third answer, replaced silly answers and a fixed mixed order (the right one is not always first).
+  function decorateChoices(state) {
+    const extra = CHOICES[state.stage];
+    const twin = extra && academy.twinOf?.();
+    const twinButton = twin && choices.querySelector(`[data-ga-action="${twin}"]`);
+    if (twinButton) {
+      const [label, why, replacement] = extra;
+      if (replacement) twinButton.textContent = replacement;
+      const id = `alt:${state.stage}`;
+      addAction(label, id);
+      choices.querySelector(`[data-ga-action="${id}"]`)?.addEventListener('click', () => setTimeout(() => { prompt.textContent = why; }, 0));
+    }
+    const answers = [...choices.querySelectorAll(':scope > button[data-ga-action]')]
+      .filter((button) => !/^(play|replay|listen|start|inspect|open)-|hint|^read-/.test(button.dataset.gaAction));
+    if (answers.length < 2) return;
+    const rank = (button) => [...`${state.stage}|${button.dataset.gaAction}`].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    const first = answers[0].previousSibling;
+    const sorted = [...answers].sort((left, right) => rank(left) - rank(right));
+    for (const button of answers) button.remove();
+    let anchor = first;
+    for (const button of sorted) {
+      if (anchor) anchor.after(button); else choices.prepend(button);
+      anchor = button;
+    }
+  }
+
+  // A child who cannot hear (sound off, broken speaker) reads the sentence and goes on;
+  // that run does not count as independent listening.
+  function offerText(stage) {
+    const key = Object.keys(SPOKEN).find((prefix) => stage.startsWith(prefix));
+    if (!key) return;
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'lesson-choice lesson-read-offer';
+    open.textContent = 'Duyamıyorum, metni göster';
+    const show = () => {
+      open.remove();
+      const line = document.createElement('p');
+      line.className = 'lesson-transcript';
+      line.lang = 'en';
+      line.textContent = SPOKEN[key];
+      choices.append(line);
+      addAction('Okudum, devam et', 'read-instead');
+    };
+    open.addEventListener('click', show);
+    choices.append(open);
+    if (ctx.game.audio.isMuted) show();
+  }
+
+  function renderStage(state, { actions: legalActions }) {
     const gameState = ctx.game.state, ui = ctx.game.ui;
     visibleWorldPromptStage = state.stage;
     if (openingCue) openingCue.hidden = state.stage !== 'find-lamp';
     const useControl = document.querySelector('[data-touch-action="use"]');
     panel.hidden = !gameState.started || gameState.photo || ui.introOpen || ui.pauseOpen || ui.completeOpen;
     worldFirstCue.hidden = state.stage !== 'find-lamp' || gameState.photo || ui.pauseOpen || ui.completeOpen;
-    goal.hidden = !['find-lamp', 'match-event'].includes(state.stage);
+    // At find-lamp the opening cue above already shows this goal.
+    goal.hidden = state.stage !== 'match-event' && !(state.stage === 'find-lamp' && !openingCue);
     if (state.stage === 'match-event') {
       goal.textContent = 'Yeni hedef: Tahtadaki bayrak, kitap ve yemek ipuçlarından duyurudaki okul bağlamını bul.';
     } else if (state.stage === 'find-lamp') {
@@ -1093,6 +1166,8 @@ export function installLearning(ctx, academy) {
       useControl?.setAttribute('aria-label', 'Use nearby object');
     } else {
       model.removeAttribute('data-ga-prompt');
+      // A reload mid-task must not keep the first screen's lamp card.
+      if (model.dataset.gaLabelFor === 'use-desk-lamp') model.textContent = '';
       model.removeAttribute('data-ga-label-for');
       // The first-action cue sits over the lamp in the home room. Once the
       // learner arrives at the classroom board, keep that world unobstructed.
@@ -4341,13 +4416,13 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'school-game-design-transfer-complete') { showModel('<div class="school-notice-preview"><strong>STUDY-GROUP GAME · TESTED</strong><div class="notice-scan-lines turn-routine-lines"><span>1ST <b>Plan together</b></span><span>2ND <b>Read source card</b></span><span>3RD <b>Share feedback</b></span><span>TEST <b>Rule and route match</b></span></div></div><span>You created and tested a different classroom mini-game for another player.</span>'); prompt.textContent = state.listeningMistakes ? 'You repaired the game; this is not clean independent mastery evidence.' : 'Independent game-design transfer complete.'; return; }
     if (state.stage === 'school-courier-guided-request') { showModel('<div class="school-notice-preview"><strong>LISTEN FOR THREE CLUES</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>What is needed?</b></span><span>NUMBER <b>How many?</b></span><span>DESTINATION <b>Which table?</b></span></div></div><span>Listen to the classroom request. Use the words and quantity to choose a real supply crate.</span>'); prompt.textContent = 'Play the classroom request, then find the matching crate on a student desk.'; addAction('Play classroom request', 'listen-to-classroom-supply-request'); return; }
     if (state.stage === 'school-courier-guided-request-playing') { prompt.textContent = 'Listen for the item, the quantity and the destination.'; return; }
-    if (state.stage === 'school-courier-guided-pickup') { prompt.textContent = 'The request was for 236 books. Select the crate whose label matches the item and quantity.'; return; }
-    if (state.stage === 'school-courier-guided-deliver') { prompt.textContent = 'You have the requested books. Carry them to the reading table by the window.'; return; }
+    if (state.stage === 'school-courier-guided-pickup') { prompt.textContent = 'Select the crate that matches the item and number you heard.'; return; }
+    if (state.stage === 'school-courier-guided-deliver') { prompt.textContent = 'Carry the crate to the table named in the request.'; return; }
     if (state.stage === 'school-courier-guided-complete') { showModel('<div class="school-notice-preview"><strong>REQUEST DELIVERED</strong><div class="notice-scan-lines turn-routine-lines"><span>236 <b>Books collected</b></span><span>BY THE WINDOW <b>Reading table</b></span></div></div><span>Listen, identify the supply and quantity, then match the named destination. Now try a new request in the art club.</span>'); prompt.textContent = state.listeningMistakes ? 'A repaired choice is practice; continue with a new request.' : 'The classroom request is complete. Apply the same listening strategy in a new setting.'; addAction('Try the art-club request', 'start-art-club-supply-delivery'); return; }
-    if (state.stage === 'school-courier-transfer-request') { showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · ART CLUB</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>Paper packs</b></span><span>NUMBER <b>Three hundred fourteen</b></span><span>DESTINATION <b>Art table</b></span></div></div><span>The request has changed. Listen without the guided example, then collect and deliver the correct supplies.</span>'); prompt.textContent = 'Listen to the art-club request. The room layout and supplies are different.'; addAction('Play art-club request', 'listen-to-art-club-supply-request'); return; }
+    if (state.stage === 'school-courier-transfer-request') { showModel('<div class="school-notice-preview"><strong>NEW CONTEXT · ART CLUB</strong><div class="notice-scan-lines turn-routine-lines"><span>ITEM <b>What is needed?</b></span><span>NUMBER <b>How many?</b></span><span>DESTINATION <b>Which table?</b></span></div></div><span>The request has changed. Listen without the guided example, then collect and deliver the correct supplies.</span>'); prompt.textContent = 'Listen to the art-club request. The room layout and supplies are different.'; addAction('Play art-club request', 'listen-to-art-club-supply-request'); return; }
     if (state.stage === 'school-courier-transfer-request-playing') { prompt.textContent = 'Listen carefully; find the item, quantity and destination in this new request.'; return; }
-    if (state.stage === 'school-courier-transfer-pickup') { prompt.textContent = 'Find the paper crate marked 314 on the classroom desk.'; return; }
-    if (state.stage === 'school-courier-transfer-deliver') { prompt.textContent = 'Carry the paper packs to the art table, not the reading table.'; return; }
+    if (state.stage === 'school-courier-transfer-pickup') { prompt.textContent = 'Find the crate that matches the new request.'; return; }
+    if (state.stage === 'school-courier-transfer-deliver') { prompt.textContent = 'Carry the crate to the table named in the request.'; return; }
     if (state.stage === 'school-courier-transfer-complete') { showModel('<div class="school-notice-preview"><strong>ART-CLUB REQUEST DELIVERED</strong><div class="notice-scan-lines turn-routine-lines"><span>314 <b>Paper packs</b></span><span>DESTINATION <b>Art table</b></span></div></div><span>You used the spoken request to select supplies and deliver them in a different classroom activity.</span>'); prompt.textContent = state.listeningMistakes ? 'You repaired a choice; this run is not clean independent evidence.' : 'Independent listening and delivery transfer complete.'; return; }
 
     if (state.stage === 'school-reflection-ready') {
