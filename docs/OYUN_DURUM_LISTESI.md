@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (1ba3af5d); 57 sonrası düzeltmeler bitti, yeniden puanlanıyor. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (1ba3af5d); inceleme 61/100: sahneler düzeldi, örnek ekranları ve oynanış düzeltiliyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; son inceleme 71/100: iki levelde doğru cevap baştan işaretli görünüyor, düzeltiliyor. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; 71 sonrası düzeltmeler bitti (07f5d5ec), yeniden puanlanıyor. |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
