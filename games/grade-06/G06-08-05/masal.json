@@ -1,0 +1,42 @@
+{
+ "id": "G06-08-05",
+ "subjectId": "GOR",
+ "title": "Gölge Atölyesi",
+ "topic": "Natürmort ve simetrik üçgen kompozisyon; nesnelerin temel biçimleri",
+ "entry": "games/G06-08-05/game/index.html",
+ "status": "in_development",
+ "curriculumStatus": "partially_verified",
+ "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1. oda yalnız nesneleri temel biçimlerle ilişkilendirme (s.151) ve simetrik üçgen düzenin örneğini gösterir; düzeni kurma ve sınama sonraki görevlerdedir. Işık, gölge ve ton programda bu çıktıda yoktur: oyundaki gölge bulmacası oynanış aracıdır, lamba/ton görevleri zenginleştirmedir. Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
+ "outcomeIds": [
+  "G6-GS-6"
+ ],
+ "rulesDeps": [
+  "shapes.js"
+ ],
+ "levels": [
+  {
+   "levelId": "G06-08-05-L01",
+   "title": "Gölgede ne saklı?",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  }
+ ],
+ "errorToLevel": {},
+ "upstream": {
+  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+  "components": [
+   "ga-kernel.js",
+   "ga init plain layout",
+   "ga validate"
+  ],
+  "customCodeRationale": "Işık geometrisiyle gölge eşleştirme ve sürükleyerek 3B çevirme GA şablonlarında yok; Three.js görünümü ve shapes.js oyuna özgüdür."
+ },
+ "assetLicenses": [
+  "OFL-1.1",
+  "MIT",
+  "generated"
+ ]
+}

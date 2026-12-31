@@ -1,0 +1,33 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-08-05/art/drafts/imagegen-20261231",
+ "max_jobs": 5,
+ "jobs": [
+  {
+   "name": "wall-plaster.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. Seamless tileable square texture, flat orthographic front view, perfectly even lighting, no objects, no cast shadows, no vignette, edges wrap. Material: old hand-applied lime plaster wall of an artist's studio in pale warm cream-ochre, soft trowel marks, a few faint hairline cracks and very subtle old paint smudges. Low contrast, calm, suitable as a surface on which shadows are read clearly. 1024x1024. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image.",
+   "references": []
+  },
+  {
+   "name": "wood-boards.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. Seamless tileable square texture, top-down orthographic view, even lighting, no objects, no shadows, edges wrap. Material: dark aged oak floor boards of an old studio, warm brown, visible grain, a few tiny old paint drops. 1024x1024. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image.",
+   "references": []
+  },
+  {
+   "name": "window-night.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. Portrait-oriented view straight out of an old window at night, without the window frame itself: deep blue night sky with soft clouds, a thin crescent moon and few stars, far below the dark silhouettes of old tiled roofs and a few warm lit windows of an imaginary old hillside town. Tall composition, 1024x1536. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image.",
+   "references": []
+  },
+  {
+   "name": "painting-fruit.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. An original oil painting, visible brush strokes, straight front view, the painting fills the whole image: still life with one tall dark green bottle in the middle and two apples at equal distance on both sides on a cream cloth, warm side light from the left, dark brown background. Landscape 1536x1024. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image.",
+   "references": []
+  },
+  {
+   "name": "painting-jug.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. An original oil painting, visible brush strokes, straight front view, the painting fills the whole image: still life with a terracotta jug, a pear and a small copper bowl with plums on a blue cloth near a window, soft morning light. Landscape 1536x1024. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image.",
+   "references": []
+  }
+ ]
+}

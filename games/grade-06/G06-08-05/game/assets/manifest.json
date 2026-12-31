@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "audio/awaken.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "7a4927c96537253e1b126840d0b7107fbc0b4bde59f199ef2e17392a9dacfc77"
+   }
+  },
+  {
+   "path": "audio/drop_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "6a31d8298305303304de5ce6ce689fc0f6c4c2ad2717a7590b8e95661d263eb1"
+   }
+  },
+  {
+   "path": "audio/drop_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "1fc11160626ef4175737cec4988f56baafb42009c2064b80a7c46cb9f62e7d99"
+   }
+  },
+  {
+   "path": "audio/drop_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "0204ed0996f17265ad16be3ff3925b25d213d1bafdf31003c864928417bdc385"
+   }
+  },
+  {
+   "path": "audio/hint.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "209c8e54da4419e39c17372f4d4bf134f81d9e237ee3f0ce23bfa0df654d211d"
+   }
+  },
+  {
+   "path": "audio/level-complete.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "f6fe3e818b700ef645b4793ee388672a8c3224c779ebd9f3cf559c06c3ba05cf"
+   }
+  },
+  {
+   "path": "audio/music-studio.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "70f34a91519428ecc8bb5d3658c625634cf4e2376dcf2cf10dd55ca59b6ac3a3"
+   }
+  },
+  {
+   "path": "audio/studio-night.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "834f12c9fc07ceadc10f98284fc9b8d9e8d0cfd86e17240ac1fe902f8c29126b"
+   }
+  },
+  {
+   "path": "audio/turn-tick_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "b42c240a72a478cf600de33b1abc830a74ba88103d2e01d9a70934e83f38c8a6"
+   }
+  },
+  {
+   "path": "audio/turn-tick_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "f260403aa4371dedd60c0a62fda53d6b05cf332f3a45d475a968505ec5497c16"
+   }
+  },
+  {
+   "path": "audio/turn-tick_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "86454b9c2370ff92409516e58d28297f0ace8565f79d4c87eee16b15bcf959b2"
+   }
+  },
+  {
+   "path": "audio/ui-tap_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "cffc671c2db204170bd7c2b3b5eabdc87efa9618b2c08d8ea61df66908f3dd65"
+   }
+  },
+  {
+   "path": "audio/ui-tap_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "59414f66f9a0e3507c92f60eec497f06612b673926caa9aa6176e83ebdf62315"
+   }
+  },
+  {
+   "path": "audio/ui-tap_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx sfxgen.py",
+    "recipe": "audio/recipes.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "0b27ec65ca6e61a71423f68fa31228a255da19e5272d6f40d58ffe8e3775f24a"
+   }
+  },
+  {
+   "path": "fonts/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "library",
+    "name": "Atkinson Hyperlegible (diğer oyunlarımızdaki kopya)",
+    "license": "OFL-1.1",
+    "at": "2026-12-31",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+   }
+  },
+  {
+   "path": "fonts/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "library",
+    "name": "Atkinson Hyperlegible (diğer oyunlarımızdaki kopya)",
+    "license": "OFL-1.1",
+    "at": "2026-12-31",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+   }
+  },
+  {
+   "path": "fonts/OFL.txt",
+   "kind": "font",
+   "source": {
+    "kind": "library",
+    "name": "Atkinson Hyperlegible (diğer oyunlarımızdaki kopya)",
+    "license": "OFL-1.1",
+    "at": "2026-12-31",
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955"
+   }
+  },
+  {
+   "path": "img/floor.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen",
+    "request": "art/drafts/imagegen-20261231.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "324ccd58e03fcb93a3d920613b644146e19c65efc87eb90756f62dddb7da4d3d"
+   }
+  },
+  {
+   "path": "img/painting-fruit.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen",
+    "request": "art/drafts/imagegen-20261231.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "2afd6640bb62c3cbddb317d770b4d3fca72b3448932a7f287e6303f92a4fd7dd"
+   }
+  },
+  {
+   "path": "img/painting-jug.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen",
+    "request": "art/drafts/imagegen-20261231.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "62dc878947e43d4437b855bfd42f1d61749db8d06e9be25fc7f4285f189dfc32"
+   }
+  },
+  {
+   "path": "img/wall.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen",
+    "request": "art/drafts/imagegen-20261231.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "2b76ff2f311abe080ece3c823ac33dba29e24d71670fb8491315946f7bf7e3cb"
+   }
+  },
+  {
+   "path": "img/window.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen",
+    "request": "art/drafts/imagegen-20261231.json",
+    "license": "generated",
+    "at": "2026-12-31",
+    "sha256": "9ca4a42d4bc4fc463d497185ba9ede9d31dfd8d1b8a782df7e1c095e6900c2cf"
+   }
+  },
+  {
+   "path": "three/LICENSE",
+   "kind": "code",
+   "source": {
+    "kind": "library",
+    "name": "three.js",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "at": "2026-12-31",
+    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+   }
+  },
+  {
+   "path": "three/three.core.js",
+   "kind": "code",
+   "source": {
+    "kind": "library",
+    "name": "three.js",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "at": "2026-12-31",
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b"
+   }
+  },
+  {
+   "path": "three/three.module.js",
+   "kind": "code",
+   "source": {
+    "kind": "library",
+    "name": "three.js",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "at": "2026-12-31",
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b"
+   }
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "beats": [
+    { "id": "unit-1", "kind": "teach", "intendedDifficulty": 1, "rules": ["K1", "K2"], "newConcepts": ["temel biçim", "simetrik üçgen kompozisyon"], "goal": "Havadaki nesneleri çevirip gölgedeki natürmort nesnelerini bul", "minutes": 6 }
+  ]
+}

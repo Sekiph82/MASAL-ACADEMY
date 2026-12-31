@@ -1,0 +1,798 @@
+{
+ "version": 1,
+ "note": "Gölge Atölyesi sesleri: ortak setten seçilenler + odaya özgü olanlar.",
+ "sounds": [
+  {
+   "name": "ui-tap",
+   "category": "ui",
+   "dur": 0.08,
+   "variations": 3,
+   "vary": {
+    "pitch": 0.04,
+    "gain": 1.0
+   },
+   "note": "düğmeye dokunma",
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 1400,
+     "freq_end": 900,
+     "gain": 0.6,
+     "env": {
+      "a": 0.001,
+      "d": 0.05,
+      "r": 0.01
+     }
+    },
+    {
+     "type": "noise",
+     "color": "white",
+     "dur": 0.02,
+     "gain": 0.15,
+     "filter": {
+      "type": "highpass",
+      "f0": 4000
+     },
+     "env": {
+      "a": 0.0005,
+      "d": 0.015,
+      "r": 0.003
+     }
+    }
+   ]
+  },
+  {
+   "name": "drop",
+   "category": "ui",
+   "dur": 0.16,
+   "variations": 3,
+   "vary": {
+    "pitch": 0.05
+   },
+   "note": "sürükleneni bırak / yerleştir",
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 220,
+     "freq_end": 140,
+     "gain": 0.7,
+     "env": {
+      "a": 0.001,
+      "d": 0.12,
+      "r": 0.02
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "dur": 0.05,
+     "gain": 0.2,
+     "filter": {
+      "type": "lowpass",
+      "f0": 1800
+     },
+     "env": {
+      "a": 0.001,
+      "d": 0.04,
+      "r": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "name": "hint",
+   "category": "feedback",
+   "dur": 0.6,
+   "caption": "İpucu",
+   "note": "ipucu açıldı (parıltı)",
+   "layers": [
+    {
+     "type": "fm",
+     "freq": 1568,
+     "ratio": 3.5,
+     "index": 2.0,
+     "index_decay": 6,
+     "gain": 0.3,
+     "env": {
+      "a": 0.002,
+      "d": 0.4,
+      "r": 0.1
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 2093,
+     "ratio": 3.5,
+     "index": 2.0,
+     "index_decay": 6,
+     "start": 0.07,
+     "gain": 0.25,
+     "env": {
+      "a": 0.002,
+      "d": 0.4,
+      "r": 0.1
+     }
+    }
+   ],
+   "fx": {
+    "echo": {
+     "time": 0.09,
+     "fb": 0.35,
+     "mix": 0.35
+    },
+    "reverb": {
+     "mix": 0.2,
+     "size": 0.5
+    }
+   }
+  },
+  {
+   "name": "level-complete",
+   "category": "reward",
+   "dur": 2.0,
+   "caption": "Seviye tamamlandı!",
+   "note": "seviye sonu kutlaması",
+   "layers": [
+    {
+     "type": "fm",
+     "freq": 392.0,
+     "ratio": 2,
+     "index": 1.4,
+     "index_decay": 6,
+     "dur": 0.2,
+     "gain": 0.35,
+     "env": {
+      "a": 0.004,
+      "d": 0.18,
+      "r": 0.02
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 523.3,
+     "ratio": 2,
+     "index": 1.4,
+     "index_decay": 6,
+     "start": 0.15,
+     "dur": 0.2,
+     "gain": 0.35,
+     "env": {
+      "a": 0.004,
+      "d": 0.18,
+      "r": 0.02
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 659.3,
+     "ratio": 2,
+     "index": 1.4,
+     "index_decay": 6,
+     "start": 0.3,
+     "dur": 0.2,
+     "gain": 0.35,
+     "env": {
+      "a": 0.004,
+      "d": 0.18,
+      "r": 0.02
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 784.0,
+     "ratio": 2,
+     "index": 1.4,
+     "index_decay": 4,
+     "start": 0.45,
+     "gain": 0.35,
+     "env": {
+      "a": 0.004,
+      "d": 1.0,
+      "s": 0.0,
+      "r": 0.2
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 1046.5,
+     "ratio": 2,
+     "index": 1.0,
+     "index_decay": 3,
+     "start": 0.45,
+     "gain": 0.3,
+     "env": {
+      "a": 0.004,
+      "d": 1.1,
+      "r": 0.2
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 196.0,
+     "start": 0.45,
+     "gain": 0.3,
+     "env": {
+      "a": 0.01,
+      "d": 1.0,
+      "r": 0.2
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "start": 0.45,
+     "dur": 0.9,
+     "gain": 0.07,
+     "filter": {
+      "type": "highpass",
+      "f0": 5000
+     },
+     "env": {
+      "a": 0.02,
+      "d": 0.8,
+      "r": 0.1
+     }
+    }
+   ],
+   "fx": {
+    "reverb": {
+     "mix": 0.25,
+     "size": 0.75
+    }
+   }
+  },
+  {
+   "name": "awaken",
+   "category": "reward",
+   "dur": 2.4,
+   "caption": null,
+   "note": "gölge yerine oturunca: sıcak akor ve parıltı",
+   "layers": [
+    {
+     "type": "fm",
+     "freq": 293.66,
+     "ratio": 2.0,
+     "index": 1.0,
+     "index_decay": 6,
+     "start": 0,
+     "dur": 1.6,
+     "gain": 0.3,
+     "env": {
+      "a": 0.006,
+      "d": 1.36,
+      "r": 0.192
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 440,
+     "ratio": 2.0,
+     "index": 1.0,
+     "index_decay": 6,
+     "start": 0.09,
+     "dur": 1.6,
+     "gain": 0.28,
+     "env": {
+      "a": 0.006,
+      "d": 1.36,
+      "r": 0.192
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 587.33,
+     "ratio": 2.0,
+     "index": 1.0,
+     "index_decay": 6,
+     "start": 0.18,
+     "dur": 1.7,
+     "gain": 0.28,
+     "env": {
+      "a": 0.006,
+      "d": 1.4449999999999998,
+      "r": 0.204
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 739.99,
+     "ratio": 2.0,
+     "index": 1.0,
+     "index_decay": 6,
+     "start": 0.3,
+     "dur": 1.7,
+     "gain": 0.24,
+     "env": {
+      "a": 0.006,
+      "d": 1.4449999999999998,
+      "r": 0.204
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 1174.66,
+     "ratio": 3.5,
+     "index": 1.6,
+     "index_decay": 6,
+     "start": 0.46,
+     "dur": 1.5,
+     "gain": 0.14,
+     "env": {
+      "a": 0.006,
+      "d": 1.275,
+      "r": 0.18
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 1479.98,
+     "ratio": 3.5,
+     "index": 1.6,
+     "index_decay": 6,
+     "start": 0.6,
+     "dur": 1.3,
+     "gain": 0.1,
+     "env": {
+      "a": 0.006,
+      "d": 1.105,
+      "r": 0.156
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 146.83,
+     "gain": 0.35,
+     "dur": 1.8,
+     "env": {
+      "a": 0.08,
+      "d": 1.5,
+      "r": 0.2
+     }
+    }
+   ],
+   "fx": {
+    "reverb": {
+     "mix": 0.3,
+     "size": 0.75
+    }
+   }
+  },
+  {
+   "name": "turn-tick",
+   "category": "ui",
+   "dur": 0.07,
+   "variations": 3,
+   "vary": {
+    "pitch": 0.08
+   },
+   "note": "nesne dönerken hafif ahşap tık",
+   "layers": [
+    {
+     "type": "tone",
+     "wave": "triangle",
+     "freq": 520,
+     "freq_end": 340,
+     "gain": 0.45,
+     "env": {
+      "a": 0.001,
+      "d": 0.04,
+      "r": 0.01
+     }
+    },
+    {
+     "type": "noise",
+     "color": "pink",
+     "dur": 0.02,
+     "gain": 0.2,
+     "filter": {
+      "type": "bandpass",
+      "f0": 1800,
+      "q": 2
+     },
+     "env": {
+      "a": 0.0005,
+      "d": 0.015,
+      "r": 0.003
+     }
+    }
+   ]
+  },
+  {
+   "name": "studio-night",
+   "category": "ambience",
+   "dur": 8.0,
+   "loop": true,
+   "loop_xfade": 1.0,
+   "note": "gece atölyesi: uzak rüzgâr ve cırcır böceği",
+   "layers": [
+    {
+     "type": "noise",
+     "color": "brown",
+     "gain": 0.5,
+     "filter": {
+      "type": "lowpass",
+      "f0": 420
+     },
+     "env": {
+      "a": 0.5,
+      "d": 0.1,
+      "s": 1,
+      "hold": 7,
+      "r": 0.4
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 0.7,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 0.7899999999999999,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 0.8799999999999999,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 0.97,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 3.6,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 3.69,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 3.7800000000000002,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 3.87,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 6.4,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 6.49,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 6.58,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 4200,
+     "start": 6.67,
+     "dur": 0.05,
+     "gain": 0.035,
+     "env": {
+      "a": 0.008,
+      "d": 0.035,
+      "r": 0.008
+     }
+    }
+   ]
+  },
+  {
+   "name": "music-studio",
+   "category": "music",
+   "dur": 8.0,
+   "loop": true,
+   "loop_xfade": 0.6,
+   "note": "1. oda müziği",
+   "layers": [
+    {
+     "type": "fm",
+     "freq": 587.33,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 0.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 739.99,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 1.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 880,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 1.5,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 739.99,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 2.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 659.26,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 2.5,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 587.33,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 3.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 493.88,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 4.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 587.33,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 4.5,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 739.99,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 5.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 659.26,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 6.0,
+     "dur": 1.3,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 1.2,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "fm",
+     "freq": 440,
+     "ratio": 2.0,
+     "index": 0.7,
+     "index_decay": 9,
+     "start": 7.0,
+     "dur": 1.0,
+     "gain": 0.3,
+     "env": {
+      "a": 0.008,
+      "d": 0.9000000000000004,
+      "r": 0.06
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 146.83,
+     "start": 0.0,
+     "dur": 4.0,
+     "gain": 0.22,
+     "env": {
+      "a": 0.2,
+      "d": 0.4,
+      "s": 0.6,
+      "hold": 2.8,
+      "r": 0.5
+     }
+    },
+    {
+     "type": "tone",
+     "wave": "sine",
+     "freq": 123.47,
+     "start": 4.0,
+     "dur": 4.0,
+     "gain": 0.22,
+     "env": {
+      "a": 0.2,
+      "d": 0.4,
+      "s": 0.6,
+      "hold": 2.8,
+      "r": 0.5
+     }
+    }
+   ],
+   "fx": {
+    "reverb": {
+     "mix": 0.3,
+     "size": 0.7
+    }
+   }
+  }
+ ]
+}

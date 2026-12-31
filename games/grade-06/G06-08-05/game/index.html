@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-08-05" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0d18" />
+<title data-i18n="title"></title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./assets/three/three.module.js" } }</script>
+</head>
+<body>
+<main id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" data-ga-world-surface></canvas>
+  <svg id="guide" aria-hidden="true"></svg>
+  <div id="vignette" aria-hidden="true"></div>
+  <header id="bar" data-ga-hud>
+    <div class="name"><h1 data-ga-copy="title" data-i18n="title"></h1><p id="level" data-ga-copy="subtitle" data-i18n="ui.level"></p></div>
+    <p id="goal" data-ga-goal></p>
+    <div class="tools">
+      <button class="tool" id="listen" type="button" data-ga-action="listen" data-i18n="ui.listen"></button>
+      <button class="tool" id="mute" type="button" aria-pressed="false"></button>
+    </div>
+  </header>
+  <div id="low">
+    <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
+    <div id="deck">
+      <button type="button" class="turn" id="turn-l" data-ga-action="turn-l"></button>
+      <button type="button" id="meter" data-ga-action="settle"><i></i><i></i><i></i><i></i><i></i></button>
+      <button type="button" class="turn" id="turn-r" data-ga-action="turn-r"></button>
+      <button type="button" class="soft" id="hint" data-ga-action="hint" data-i18n="ui.hint"></button>
+      <button type="button" class="main" id="next" data-ga-action="next"></button>
+    </div>
+  </div>
+  <div id="card" hidden></div>
+  <span id="caption" data-masal-caption></span>
+</main>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="shapes.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="masal-audio.js"></script>
+<script src="audio-manifest.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
