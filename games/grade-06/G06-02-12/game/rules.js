@@ -264,6 +264,9 @@
       });
       // Her izde yapılan ölçüm kanıt panosuna yazılır.
       S.clues[S.level] = Math.round(proof(S).i) || 0;
+      if (S.free) { S.stage = 'free'; S.feedback = { key: 'fb.free.back', tone: 'ok' }; return; }
+      const who = Object.keys(CLEARED).find((x) => CLEARED[x] === S.level + 1);
+      S.sus = who ? { who, v: 0, open: !S.cleared.includes(who) } : null;
       S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' };
       return;
     }
@@ -284,7 +287,26 @@
   const SUSPECTS = ['cirak', 'camci', 'saatci', 'balikci'];
   /** Şüpheli hangi izden sonra elenir (kanıt panosunda üstü çizilir). */
   const CLEARED = { saatci: 6, balikci: 11, camci: 18 };
-  const PROOFS = 3, REASONS = 4;
+  const REASONS = 4;
+  /** Karar panosundaki ipuçları (iz sırası, 0'dan) ve suçluyu gerçekten gösteren üçü. */
+  const PINS = [4, 10, 12, 14, 18, 19], PIN_NEED = [4, 18, 19];
+  const SUS_ANGLES = [40, 55, 30, 65], SUS_KINDS = ['out', 'incoming', 'surface'];
+  /** Şüpheli sorusu: ayna, gelen ışın, ölçülen açı ve üç yer. Parıltıyı yalnız yansıyan yolun üstündeki yer görür. */
+  function susOf(S) {
+    const { who, v } = S.sus, measured = S.clues[CLEARED[who] - 1];
+    const i = v === 0 && measured >= 20 && measured <= 70 && Math.abs(measured - 45) > 5 ? measured : SUS_ANGLES[(v + S.order.lay) % SUS_ANGLES.length];
+    const turn = (v + S.order.lay) % 3;
+    const spots = [0, 1, 2].map((n) => SUS_KINDS[(n + turn) % 3]).map((kind) => ({ kind, angle: kind === 'out' ? i : kind === 'incoming' ? -i : 90 - i }));
+    const wrongAt = (v + S.order.base) % 2 ? 'incoming' : 'surface';
+    return { who, v, i, spots, at: spots.findIndex((q) => q.kind === wrongAt) };
+  }
+  function suspect(S, id) {
+    const q = susOf(S), n = Number(id.slice(4)), kind = q.spots[n].kind, right = kind === 'out';
+    if (!right) S.errors[kind === 'surface' ? 'E_SURFACE' : 'E_ANGLE'] = (S.errors[kind === 'surface' ? 'E_SURFACE' : 'E_ANGLE'] || 0) + 1;
+    emit(S, 'attempt', { levelId: levelOf(S).id, taskId: `IZ-SUPHELI-${q.who}-V${q.v}`, stepId: 'supheli', correct: right, errorCode: right ? null : kind === 'surface' ? 'E_SURFACE' : 'E_ANGLE', hintLevel: 0, response: `${n}:${kind};i=${q.i}` });
+    if (right) { S.cleared = [...S.cleared, q.who]; S.sus = { ...S.sus, open: false }; S.feedback = { key: 'fb.see.right', vars: { who: q.who, i: q.i }, tone: 'ok' }; }
+    else { S.sus = { ...S.sus, v: S.sus.v + 1 }; S.feedback = { key: `fb.see.${kind}`, vars: { i: q.i }, tone: 'warn' }; }
+  }
   /** Kâğıt üstünde iki görev: yardım ve ipucu yok; yanlışta aynı görev başka açıyla gelir. */
   const EXAM = [
     [{ in: 315, theta: 0 }, { in: 240, theta: 0 }, { in: 300, theta: 0 }, { in: 210, theta: 0 }],
@@ -308,11 +330,16 @@
   function closing(S, id) {
     if (S.stage === 'verdict' && id.startsWith('who-')) {
       const who = SUSPECTS[Number(id.slice(4))];
-      if (who === 'cirak') { S.vstep = 'proof'; S.feedback = { key: 'fb.who.right', tone: 'ok' }; }
+      if (who === 'cirak') { S.vstep = 'pins'; S.pins = []; S.feedback = { key: 'fb.who.right', tone: 'ok' }; }
       else S.feedback = { key: `fb.who.${who}`, tone: 'warn' };
-    } else if (S.stage === 'verdict' && id.startsWith('why-')) {
-      if (id === 'why-0') { examStart(S, 0, 0); S.feedback = { key: 'fb.why.right', tone: 'ok' }; }
-      else S.feedback = { key: `fb.why.${id.slice(4)}`, tone: 'warn' };
+    } else if (S.stage === 'verdict' && id.startsWith('pin-')) {
+      const n = Number(id.slice(4));
+      S.pins = S.pins.includes(n) ? S.pins.filter((x) => x !== n) : S.pins.length < PIN_NEED.length ? [...S.pins, n] : S.pins;
+      S.feedback = { key: 'fb.pin.count', vars: { n: S.pins.length }, tone: 'info' };
+    } else if (S.stage === 'verdict' && id === 'accuse' && S.pins.length === PIN_NEED.length) {
+      const bad = S.pins.find((x) => !PIN_NEED.includes(x));
+      if (bad === undefined) { examStart(S, 0, 0); S.feedback = { key: 'fb.why.right', tone: 'ok' }; }
+      else { S.pins = S.pins.filter((x) => PIN_NEED.includes(x)); S.feedback = { key: `fb.pin.${bad}`, tone: 'warn' }; }
     } else if (S.stage === 'exam') {
       const p = examOf(S);
       // Yanlışta nedeni söylenir ve aynı görev başka açıyla, baştan gelir.
@@ -339,7 +366,7 @@
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAN, VARIANTS, ORDER, COLS, ROWS, RAY_STEP, MIRROR_STEP, TOL, NORMAL_TOL, AIM, BUILD,
-    degChoices, evOut, hasDemo, SUSPECTS, CLEARED, PROOFS, REASONS, EXAM,
+    degChoices, evOut, hasDemo, SUSPECTS, CLEARED, PINS, PIN_NEED, susOf, REASONS, EXAM,
     round, variant, taskOf, caseOf, scene, traceAll, answer, proof, judge, rayFacts, rayOk, normalOk,
     jumpTo(S, n) { if (!LEVELS[n]) return false; S.done = false; startLevel(S, n); return true; },
     goodActions: (S) => new Set([RULES.goodAction(S)].filter(Boolean)),
@@ -349,7 +376,7 @@
       order.base = Math.floor(t.rand() * 2);
       order.lay = Math.floor(t.rand() * 60);
       const S = {
-        v: 5, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
+        v: 6, sus: null, cleared: [], pins: [], free: false, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
         errors: {}, events: [], clues: {}, replay: false, vstep: 'who', exam: null, done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
       };
       startLevel(S, 0);
@@ -387,12 +414,13 @@
         else { add('normal-l'); add('normal-r'); if (S.normal !== null) add('check'); }
       } else if (S.stage === 'explained') add('next');
       else if (S.stage === 'level-done') {
-        add('next-level');
+        if (S.sus?.open) { add('see-0'); add('see-1'); add('see-2'); }
+        else add('next-level');
         if (S.level === LEVELS.length - 1) S.made.forEach((_, n) => add(`open-${n}`));
-      }
+      } else if (S.stage === 'free') LEVELS.forEach((_, n) => add(`go-${n}`));
       else if (S.stage === 'verdict') {
         if (S.vstep === 'who') SUSPECTS.forEach((_, n) => add(`who-${n}`));
-        else for (let n = 0; n < PROOFS; n++) add(`why-${n}`);
+        else { PINS.forEach((n) => add(`pin-${n}`)); if (S.pins.length === PIN_NEED.length) add('accuse'); }
       } else if (S.stage === 'exam') {
         if (S.ev === 'reason') for (const n of S.exam.order) add(`reason-${n}`);
         else if (S.ev === 'ray') { add('evray-l'); add('evray-r'); if (S.evRay !== null) add('check'); }
@@ -419,7 +447,9 @@
         else { S.stage = 'verdict'; S.vstep = 'who'; S.feedback = { key: 'fb.who.start', tone: 'info' }; }
         return;
       }
-      if (/^(who|why|reason)-/.test(id) || (S.stage === 'exam' && id === 'check')) { closing(S, id); return; }
+      if (/^(who|pin|reason)-/.test(id) || id === 'accuse' || (S.stage === 'exam' && id === 'check')) { closing(S, id); return; }
+      if (S.stage === 'level-done' && id.startsWith('see-')) { suspect(S, id); return; }
+      if (S.stage === 'free' && id.startsWith('go-')) { S.free = true; startLevel(S, Number(id.slice(3))); return; }
       const k = round(S).k;
       if (id === 'hint') {
         S.hint = (round(S).help || 0) + 1;
@@ -484,8 +514,13 @@
     /** Doğru çözüme götüren bir sonraki eylem (doğrulama tanığı ve testler). */
     goodAction(S) {
       if (S.done) return null;
-      if (S.stage === 'level-done') return 'next-level';
-      if (S.stage === 'verdict') return S.vstep === 'who' ? 'who-0' : 'why-0';
+      if (S.stage === 'level-done') return S.sus?.open ? `see-${susOf(S).spots.findIndex((q) => q.kind === 'out')}` : 'next-level';
+      if (S.stage === 'free') return 'go-0';
+      if (S.stage === 'verdict') {
+        if (S.vstep === 'who') return 'who-0';
+        const bad = S.pins.find((x) => !PIN_NEED.includes(x)), missing = PIN_NEED.find((x) => !S.pins.includes(x));
+        return bad !== undefined ? `pin-${bad}` : missing !== undefined ? `pin-${missing}` : 'accuse';
+      }
       if (S.stage === 'exam' && S.ev === 'reason') return 'reason-0';
       if (S.stage === 'ex-dark') return 'light';
       if (S.stage === 'ex-lit') {

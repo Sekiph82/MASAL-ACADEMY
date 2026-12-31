@@ -63,7 +63,7 @@ srv.listen(0, async () => {
   for (let i = 0; i < 1500; i++) {
     const s = await info();
     if (s.done || s.level > TO) break;
-    if (!seen.has(`a${s.level}`) && ['ex-dark', 'aim', 'case', 'verdict', 'exam'].includes(s.stage)) { seen.add(`a${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-a`, 700); }
+    if (!seen.has(`a${s.level}`) && ['ex-dark', 'aim', 'case', 'verdict', 'exam', 'level-done'].includes(s.stage)) { seen.add(`a${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-a`, 700); }
     if (!seen.has(`b${s.level}`) && s.stage === 'shown') { seen.add(`b${s.level}`); await shot(`iz${String(s.level).padStart(2, '0')}-b`, 3200); }
     try {
       if (s.drag) {

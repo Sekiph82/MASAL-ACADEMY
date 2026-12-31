@@ -1,0 +1,16 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "suspects.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 2 equal rows. Row 1, four head-and-shoulders portraits of original characters facing the viewer: (1) a lanky 14-year-old apprentice boy with tousled sandy hair, a leather work apron and a smudge on the cheek; (2) a sturdy woman glazier with a green headscarf tied at the back and work gloves; (3) a thin old watchmaker with round spectacles and a grey waistcoat; (4) a broad fisherman with a red knitted cap and a short brown beard. Row 2, full-body game figures: (1) the same apprentice boy carefully holding a round polished mirror with both hands, hopeful; (2) the same apprentice boy cheering with both arms up; (3) the old lighthouse keeper grandfather (white moustache, navy knitted cap, striped sweater) rowing in a small wooden rowing boat with two oars, side view; (4) a clever black cat with a tiny teal bandana pushing a small round brass-framed mirror with one paw, playful. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": [
+    "games/grade-06/G06-02-12/art/drafts/cast.png",
+    "games/grade-06/G06-02-12/art/drafts/figures.png"
+   ]
+  }
+ ]
+}

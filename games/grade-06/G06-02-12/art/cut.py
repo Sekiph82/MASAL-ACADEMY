@@ -10,6 +10,8 @@ SHEETS = {
     'figures.png': (4, 1, ['fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap'], 384),
     'things.png': (4, 2, ['obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket'], 320),
     'surfaces.png': (4, 3, ['sf_metal', 'sf_water', 'sf_marble', 'sf_lacquer', 'sf_stoneP', 'sf_foilP', 'sf_brick', 'sf_paper', 'sf_foilC', 'sf_frost', 'sf_stoneR', 'sf_cloth'], 256),
+    'suspects.png': (4, 2, ['sus_cirak', 'sus_camci', 'sus_saatci', 'sus_balikci', 'cirak_mirror', 'cirak_joy', 'reis_row', 'cat_push'], 320),
+    'clues.png': (4, 3, [f'ic_{i}' for i in range(12)], 192),
     'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
 }
 
@@ -42,6 +44,9 @@ for sheet, (cols, rows, names, size) in SHEETS.items():
         sq.paste(cell, ((side - cell.width) // 2, (side - cell.height) // 2))
         sq.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
         print(name, box, (cw, ch))
+
+if (DRAFT / 'harbourmap.png').exists():
+    Image.open(DRAFT / 'harbourmap.png').convert('RGB').save(OUT / 'harbourmap.jpg', quality=84)
 
 for name in ['boathouse', 'tower', 'market', 'workshop', 'lane', 'bridge', 'clockyard', 'cellar', 'engine', 'roof', 'archive', 'glassworks', 'smokehouse', 'pond', 'gate', 'street', 'garden', 'library', 'attic']:
     if (DRAFT / f'{name}.png').exists():

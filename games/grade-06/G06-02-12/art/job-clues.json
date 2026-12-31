@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "clues.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 3 equal rows of detective clue objects, each a single bold readable object: row 1: (1) a round brass mirror turned on its stand, (2) a small wooden boat with a light reflection, (3) a lit arched window, (4) a piece of chalk drawing a white line on dark slate; row 2: (1) a crumpled handwritten paper note with only wavy scribbles, (2) a glowing footprint made of light on cobblestones, (3) a brass periscope, (4) a broken polished mirror in three shards; row 3: (1) a crumpled sheet of silver foil, (2) a small patch of rippling water with sparkles, (3) a rough dull grey metal plate with a scratched surface, (4) a sparkling shop window pane. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": [
+    "games/grade-06/G06-02-12/art/drafts/things.png"
+   ]
+  }
+ ]
+}

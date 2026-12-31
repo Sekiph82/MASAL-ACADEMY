@@ -126,21 +126,95 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
-/* Kanıt panosu ve liman haritası (izler arasında) */
-#board { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #0b1130; z-index: 3; }
-#board[hidden] { display: none; }
-#map { position: relative; border-radius: 12px; border: 2px solid var(--brass); background: #10204a center / cover no-repeat url(assets/art/roof.jpg); overflow: hidden; min-height: 0; }
-#map i { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; font: 700 17px Arial, sans-serif; font-style: normal; color: #cfd8ff; background: rgba(9, 13, 36, 0.88); border: 2px solid #5a6aa8; }
-#map i.on { color: #2b1a00; background: #ffd27a; border-color: #fff3cf; box-shadow: 0 0 16px 6px rgba(255, 200, 100, 0.75); }
-#map .boat { position: absolute; width: 74px; bottom: 6px; left: 2%; animation: row 9s ease-in-out infinite alternate; }
-@keyframes row { from { left: 2%; transform: rotate(-4deg); } 50% { transform: rotate(4deg); } to { left: calc(98% - 74px); transform: rotate(-4deg); } }
-@media (prefers-reduced-motion: reduce) { #map .boat { animation: none; } }
-#case { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-#case h2 { margin: 0; font-size: 21px; color: #ffd27a; }
-#case .who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
-#case .who li { font-size: 17px; padding: 6px 8px; border-radius: 8px; background: rgba(42, 52, 112, 0.9); }
-#case .who li.out { text-decoration: line-through; color: #8f97c4; background: rgba(42, 52, 112, 0.35); }
-#case p { margin: 0; font-size: 17px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; background: rgba(240, 232, 200, 0.12); }
-#case p.new { background: #f1e6bd; color: #2b1a00; font-weight: 700; }
-#case .btn { flex: none; min-height: 52px; font-size: 18px; white-space: normal; text-align: left; padding: 8px 12px; }
+/* İzler arasında: liman haritası, mantar pano, karar, kapanış */
+#term { font-size: 17px; color: var(--amber); line-height: 1.25; }
+#term:empty { display: none; }
+#board { position: absolute; inset: 0; display: flex; padding: 6px; background: #0b1130; z-index: 3; }
+.mapwrap { position: relative; flex: 1; display: grid; place-items: center; container-type: size; }
+#map { position: relative; width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; border: 2px solid var(--brass); border-radius: 12px; overflow: hidden; }
+#map .sea, #map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#map svg { pointer-events: none; }
+#map .lit { mix-blend-mode: screen; }
+#map .fresh { animation: glow 1.6s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: 0.6; } to { opacity: 1; } }
+#map .beam { fill: none; stroke: #ffd98a; stroke-width: 3; stroke-linecap: round; opacity: 0.4; }
+#map .beam.halo { stroke: #ffb347; stroke-width: 12; opacity: 0.12; }
+#map .beam.go { stroke-dasharray: 26 16; animation: travel 0.9s linear infinite; stroke-width: 9; opacity: 1; }
+#map .beam.go.halo { stroke-width: 24; opacity: 0.35; }
+@keyframes travel { to { stroke-dashoffset: -42; } }
+#map i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; display: grid; place-items: center; font: 700 17px Arial, sans-serif; font-style: normal; color: #cfd8ff; background: rgba(9, 13, 36, 0.8); }
+#map i.on { color: #2b1a00; background: #ffd27a; }
+#map i.next { color: #2b1a00; background: #66e3d4; box-shadow: 0 0 12px 4px rgba(102, 227, 212, 0.8); }
+#map .pin { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border-radius: 50%; border: 2px solid #ffd27a; font: 700 18px Arial, sans-serif; color: #fff; background: rgba(9, 13, 36, 0.82); }
+#map .pin.on { color: #2b1a00; background: #ffd27a; }
+.mapnote { position: absolute; left: 12px; bottom: 10px; font-size: 19px; padding: 6px 14px; border-radius: 10px; background: rgba(9, 13, 36, 0.88); border: 2px solid var(--brass); }
+#map .cone { fill: #fff1c4; opacity: 0.4; mix-blend-mode: screen; }
+#map .sweep { animation: sweep 6s ease-in-out infinite alternate; }
+@keyframes sweep { from { transform: rotate(-22deg); } to { transform: rotate(34deg); } }
+#map .frame { fill: rgba(9, 13, 36, 0.75); stroke: #c99a4b; stroke-width: 8; }
+#map .lastmirror { stroke: #e8f4ff; stroke-width: 12; stroke-linecap: round; }
+.party { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; display: flex; gap: 8px; align-items: flex-end; height: 26%; }
+.party img { height: 100%; animation: hop 0.9s ease-in-out infinite alternate; }
+.party img:nth-child(even) { animation-delay: 0.35s; }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.endnote { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: max-content; max-width: 90%; font-size: 19px; font-weight: 700; padding: 8px 16px; border-radius: 10px; background: #f1e6bd; color: #2b1a00; text-align: center; }
+
+#cork { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border: 10px solid #6b4526; border-radius: 12px; overflow: hidden; color: #2b1a00;
+  background-color: #b98a55; background-image: radial-gradient(#8f6437 1.4px, transparent 1.8px), radial-gradient(#d8ae78 1px, transparent 1.5px), radial-gradient(#9c7040 1px, transparent 1.6px); background-size: 17px 19px, 11px 13px, 29px 23px; }
+#cork h2 { font-size: 21px; padding: 4px 16px; border-radius: 6px; background: #f6f0dc; }
+.paper, .suspects figure, .who { position: relative; background: #f6f0dc; color: #2b1a00; border-radius: 4px; box-shadow: 0 4px 8px rgba(40, 20, 0, 0.45); }
+.paper::before, .suspects figure::before { content: ''; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c4372c; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
+.suspects { flex: none; display: flex; gap: 14px; justify-content: center; }
+.suspects figure { margin: 0; padding: 5px 5px 2px; text-align: center; }
+.suspects img { display: block; width: 76px; height: 76px; }
+.suspects figcaption { font-size: 17px; font-weight: 700; }
+.suspects figure.out img { filter: grayscale(1) opacity(0.55); }
+.suspects figure.out::after { content: '✕'; position: absolute; inset: 0 0 18px; display: grid; place-items: center; font: 700 74px Arial, sans-serif; color: #c4372c; }
+.lower { position: relative; flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 40% 1fr; gap: 16px; }
+.strings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.strings path { fill: none; stroke: #a8231b; stroke-width: 2; opacity: 0.75; }
+.big { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; text-align: center; align-self: start; max-height: 100%; }
+.big h3, .ask h3 { font-size: 19px; }
+.big img { width: 132px; max-height: 34%; min-height: 0; object-fit: contain; }
+.big p { font-size: 18px; }
+.big .small { font-size: 17px; }
+.big.new { background: #fff6cf; }
+.cards { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 68px; gap: 10px; align-content: start; }
+.card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 0; padding: 3px; border-radius: 4px; background: #f6f0dc; box-shadow: 0 3px 6px rgba(40, 20, 0, 0.4); }
+.card img { width: 46px; height: 42px; object-fit: contain; }
+.card span { font: 700 17px Arial, sans-serif; color: #2b1a00; }
+.ask { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; text-align: center; }
+.ask p { font-size: 18px; }
+.seen { position: relative; flex: 1; min-height: 0; aspect-ratio: 2 / 1; max-width: 100%; background: #14204a; border-radius: 8px; }
+.seen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seen .glass { fill: #9fc4cf; }
+.seen path { fill: none; stroke: #ffd27a; stroke-width: 3; }
+.seen path.normal { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.seen path.out { stroke: #66e3d4; }
+.seen text { fill: #f6efd8; font: 700 13px Arial, sans-serif; }
+.seen .here { position: absolute; width: 76px; height: 76px; translate: -50% -108%; border-radius: 50%; background: #f6f0dc; border: 2px solid var(--brass); }
+.seen .place { position: absolute; width: 50px; height: 50px; translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; padding: 0; font: 700 22px Arial, sans-serif; color: #2b1a00; background: #ffd27a; border: 3px solid #fff3cf; }
+.seen span.place.right { background: #66e3d4; }
+.suspects.choose { flex: 1; align-items: center; gap: 18px; }
+.who { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; padding: 10px; font-size: 19px; font-weight: 700; }
+.suspects.choose .who img { width: min(150px, 14vw); height: auto; aspect-ratio: 1; }
+.pins { flex: 1; min-height: 0; width: 100%; display: flex; gap: 14px; align-items: flex-start; }
+.accused { margin: 0; padding: 8px; text-align: center; font-weight: 700; }
+.accused img { width: 120px; display: block; }
+.choices { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pincard { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid transparent; padding: 6px; font-size: 17px; line-height: 1.2; }
+.pincard::before { display: none; }
+.pincard.pinned { border-color: #c4372c; background: #fff6cf; }
+.pincard.pinned::before { display: block; }
+.pincard img { width: 72px; height: 64px; object-fit: contain; }
+#cork > .btn.go { flex: none; min-height: 52px; }
+@media (max-height: 640px) {
+  .suspects img { width: 60px; height: 60px; }
+  .suspects figure.out::after { font-size: 58px; }
+  .big img { width: 90px; }
+  .cards { grid-auto-rows: 60px; gap: 8px; }
+  .card img { height: 36px; }
+  .pincard img { width: 52px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { #map .fresh, #map .beam.go, #map .sweep, .party img { animation: none; } }
 .btn.chip { min-width: 52px; min-height: 52px; }

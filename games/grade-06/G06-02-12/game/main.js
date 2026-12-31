@@ -18,7 +18,7 @@ let nickname = '';
 
 // ------------------------------------------------------------ görseller
 const art = {};
-const ART = ['lamp_off', 'lamp_on', 'base', 'wall', 'crates', 'catnap', 'fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap',
+const ART = ['lamp_off', 'lamp_on', 'base', 'wall', 'crates', 'catnap', 'fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap', 'reis_row', 'cat_push',
   'obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket',
   ...['firin', 'saat', 'kediler', 'tekne'].flatMap((p) => [`${p}_dark`, `${p}_lit`]),
   ...['metal', 'water', 'marble', 'lacquer', 'stoneP', 'foilP', 'brick', 'paper', 'foilC', 'frost', 'stoneR', 'cloth'].map((k) => `sf_${k}`), 'st_foil', 'st_calm', 'st_wave', 'st_cork', 'st_wall'];
@@ -322,10 +322,19 @@ function cast(S, sc, now, happy, buttons) {
   const taken = [...occupied(sc), ...buttons];
   const corners = [...(sc.items.some((i) => i.kind === 'water') ? [] : [[0, 4.85], [7, 4.85]]), [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.15));
   const still = reduced.matches;
-  const who = [['fig_lodos', 1.35], ['fig_reis', 1.35], [happy ? 'fig_leap' : 'fig_cat', 1.0]];
+  const rowing = sc.items.some((i) => i.kind === 'water'), shove = S.level === 9 && S.stage === 'shown' && happy;
+  if (rowing) {
+    const k = still ? 0.7 : (Math.sin(now / 4200) + 1) / 2, bob = still ? 0 : Math.sin(now / 320) * 0.05;
+    put('reis_row', sx(2.6 + k * 3.6), sy(4.4 + bob), view.c * 2, bob);
+  }
+  if (shove) {
+    const k = still ? 1 : Math.min(1, Math.max(0, now - stageAt) / 1400);
+    put('cat_push', sx(0.6 + k * 1.7), sy(4.1), view.c * 2, still || k === 1 ? 0 : Math.sin(now / 90) * 0.08);
+  }
+  const who = [['fig_lodos', 1.35], rowing ? ['', 0] : ['fig_reis', 1.35], shove ? ['', 0] : [happy ? 'fig_leap' : 'fig_cat', 1.0]];
   const wrong = S.stage === 'evidence', age = Math.max(0, now - stageAt), goal = sc.tiles.find((q) => q.type === 'target' && anim.trace?.lit.includes(q.id)) || sc.tiles.find((q) => q.type === 'mirror');
   who.forEach(([name, size], i) => {
-    let at = corners[i]; if (!at) return;
+    let at = corners[i]; if (!at || !name) return;
     // Kedi Kömür doğru cevapta ışığın vardığı yere koşar ve yanında zıplar.
     if (i === 2 && happy && goal) { const k = still ? 1 : Math.min(1, age / 900); at = [at[0] + (goal.x + 0.75 - at[0]) * k, at[1] + (goal.y + 0.1 - at[1]) * k]; }
     const hop = happy && !still ? Math.abs(Math.sin(now / 180 + i)) * 14 : 0;
@@ -371,17 +380,13 @@ function strip(name, x0, y, w, at = 0.5) {
 }
 const dashArrow = (H, a, len, color) => arrow(H, a, len, color, 5, [3, 7]);
 function drawWater(it) {
-  const pts = window.ISIK_CASES.waterLine(it), deep = sy(it.y) + view.c * 0.55;
-  g.save();
-  const fill = g.createLinearGradient(0, sy(it.y) - view.c * 0.3, 0, deep);
-  fill.addColorStop(0, 'rgba(52, 140, 190, 0.92)'); fill.addColorStop(1, 'rgba(20, 60, 110, 0.55)');
-  g.fillStyle = fill; g.beginPath(); g.moveTo(sx(pts[0][0]), deep);
-  for (const [x, y] of pts) g.lineTo(sx(x), sy(y));
-  g.lineTo(sx(pts[pts.length - 1][0]), deep); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(225, 245, 255, 0.85)'; g.lineWidth = 3; g.beginPath();
+  const pts = window.ISIK_CASES.waterLine(it);
+  strip(it.hits.some((h) => h.a) ? 'st_wave' : 'st_calm', sx(-0.45), sy(it.y), view.c * 5.5, 0.5);
+  g.save(); g.strokeStyle = 'rgba(225, 245, 255, 0.9)'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
   pts.forEach(([x, y], i) => (i ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y)))); g.stroke();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 6;
-  for (const h of it.hits) { const k = -Math.tan((h.a * Math.PI) / 180); g.beginPath(); g.moveTo(sx(h.x - it.half), sy(it.y - k * it.half)); g.lineTo(sx(h.x + it.half), sy(it.y + k * it.half)); g.stroke(); }
+  // Işığın çarptığı noktadaki eğim: kısa, ince bir çizgi.
+  g.strokeStyle = '#ffffff'; g.lineWidth = 3.5; g.lineCap = 'round';
+  for (const h of it.hits) { const k = -Math.tan((h.a * Math.PI) / 180), d = it.half * 0.7; g.beginPath(); g.moveTo(sx(h.x - d), sy(it.y - k * d)); g.lineTo(sx(h.x + d), sy(it.y + k * d)); g.stroke(); }
   g.restore();
 }
 
@@ -393,8 +398,6 @@ const MAT = { water: '#2b7fb0', paint: '#8d4a35', glass: '#4f8f9d', foil: '#8f9b
 /** Yeni terimin tek cümlelik tanımı ve çözümlü örneğin ışını resmin üstünde. */
 const TERMS = { 1: ['term.in', 'term.out'], 14: ['term.rough', 'term.diffuse'], 16: ['term.smooth'] };
 function teach(S) {
-  const show = S.stage === 'ex-lit' || (S.stage === 'case' && R.round(S).help);
-  if (show) (TERMS[S.level + 1] || []).forEach((key, i) => label(t(key), view.W / 2, S.level === 13 ? 20 + i * 30 : view.BH - 22 - (1 - i) * 30, '#fff3cf', 18));
   const b = R.hasDemo(S) && ['water', 'foil'].includes(R.round(S).k) && anim.scene.beams?.[0];
   if (!b) return;
   for (let i = 1; i < b.length; i++) line(sx(b[i - 1][0]), sy(b[i - 1][1]), sx(b[i][0]), sy(b[i][1]), '#ffd27a', 5, [10, 7]);
@@ -413,11 +416,45 @@ function drawLens(S) {
   const p = R.proof(S), { x, y, R: r } = lens(), rad = Math.PI / 180;
   const surf = O.norm(p.normal - 90), u = O.vec(surf), n = O.vec(p.normal);
   const at = (a, len) => [x + Math.cos(a * rad) * len, y - Math.sin(a * rad) * len];
-  const seg = (a, b, color, width, dash = []) => line(a[0], a[1], b[0], b[1], color, width, dash);
+  // Yazılar çizgilerin ve birbirinin üstüne gelmez: her çizgi ve yazı yer kaplar.
+  const taken = [];
+  const occupy = (x0, y0, w, h) => taken.push({ x: x0, y: y0, w, h });
+  const seg = (a, b, color, width, dash = []) => {
+    line(a[0], a[1], b[0], b[1], color, width, dash);
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10);
+    for (let i = 0; i <= n; i++) occupy(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, 10, 10);
+  };
+  const words = [];
+  const say = (text, px, py) => words.push({ text, px, py });
+  const write = () => {
+    g.save(); g.font = `700 18px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const q of words) {
+      const w = g.measureText(q.text).width + 8, h = 22;
+      let best = null;
+      for (let d = 0; d <= 150 && !(best && best.cost === 0); d += 12) for (let k = 0; k < (d ? 12 : 1); k++) {
+        const bx = { x: Math.min(view.W - w / 2, Math.max(w / 2, q.px + Math.cos((k * Math.PI) / 6) * d)), y: Math.min(view.BH - h / 2, Math.max(h / 2, q.py + Math.sin((k * Math.PI) / 6) * d)), w, h };
+        const cost = taken.reduce((n, o) => n + overlap(bx, o), 0);
+        if (!best || cost < best.cost) best = { ...bx, cost };
+      }
+      occupy(best.x, best.y, w, h);
+      if (!paper) { g.lineWidth = 4; g.strokeStyle = 'rgba(9, 13, 36, 0.9)'; g.strokeText(q.text, best.x, best.y); }
+      g.fillStyle = paper ? '#2a2438' : '#f6efd8'; g.fillText(q.text, best.x, best.y);
+    }
+    g.restore();
+  };
   const head = (tip, a, color) => { for (const s of [150, -150]) seg(tip, [tip[0] + Math.cos((a + s) * rad) * 15, tip[1] - Math.sin((a + s) * rad) * 15], color, 5); };
   g.save();
   g.fillStyle = 'rgba(5, 8, 24, 0.95)'; g.fillRect(0, 0, view.W, view.H);
-  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = paper ? '#f3ecd6' : '#16204a'; g.fill(); g.save(); g.clip();
+  // Büyüteç yuvarlaktır; dosya çizimi düz bir kâğıttır.
+  const sheet = () => { g.beginPath(); if (paper) g.roundRect(x - r * 1.28, y - r * 1.04, r * 2.56, r * 2.08, 8); else g.arc(x, y, r, 0, 7); };
+  sheet(); g.fillStyle = paper ? '#f6f0dc' : '#16204a'; g.fill(); g.save(); g.clip();
+  if (paper) { g.strokeStyle = 'rgba(90, 120, 170, 0.18)'; g.lineWidth = 1; g.beginPath(); for (let k = y - r; k < y + r; k += 26) { g.moveTo(x - r * 1.28, k); g.lineTo(x + r * 1.28, k); } g.stroke(); }
+  if (paper) {
+    // Kurşun kalemle yüzey çizgisi ve altında tarama.
+    const at3 = (k, d) => [x + u.x * k + n.x * d, y + u.y * k + n.y * d];
+    seg(at3(-r * 0.8, 0), at3(r * 0.8, 0), '#3b3846', 4);
+    for (let k = -r * 0.78; k < r * 0.78; k += 18) line(...at3(k, -3), ...at3(k - 12, -17), 'rgba(59, 56, 70, 0.55)', 2);
+  } else {
   // Yüzey profili: t yüzey boyunca, d normal yönünde.
   const at2 = (t, d) => [x + u.x * t + n.x * d, y + u.y * t + n.y * d];
   const flat = r * 0.5, rough = !!p.mat?.rough, pts = [[-r * 1.1, 0]];
@@ -432,41 +469,43 @@ function drawLens(S) {
   g.strokeStyle = 'rgba(255, 255, 255, 0.55)'; g.lineWidth = 3; g.beginPath();
   pts.forEach(([t, d], i) => { const q = at2(t, d); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke();
   seg(at2(-flat, 0), at2(flat, 0), paper ? '#3a2a10' : '#ffe4ad', 8);
+  }
   g.restore();
-  g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = '#c99a4b'; g.lineWidth = 10; g.stroke();
+  sheet(); g.strokeStyle = paper ? '#8a7f63' : '#c99a4b'; g.lineWidth = paper ? 2 : 10; g.stroke();
   const from = O.norm(p.in + 180);
   const step = S.stage === 'explained' ? 'done' : S.ev === 'reason' ? 'ray' : S.ev;
   // Açıölçer, normal bulunduktan sonra: sıfırı normalde.
   if (step === 'angle' || step === 'ray') {
     const rr = r * 0.56;
     for (let d = -90; d <= 90; d += 5) seg(at(p.normal + d, rr - (d % 10 ? 6 : 12)), at(p.normal + d, rr), paper ? '#4a4160' : 'rgba(240, 232, 200, 0.85)', d % 30 ? 1.5 : 3);
-    for (let d = -90; d <= 90; d += 30) { if (!d) continue; const q = at(p.normal + d, rr + 20); plain(`${Math.abs(d)}°`, q[0], q[1]); }
+    for (let d = -90; d <= 90; d += 30) { if (!d) continue; const q = at(p.normal + d, rr + 20); say(`${Math.abs(d)}°`, q[0], q[1]); }
   }
   // Gelen ışın: noktaya doğru.
-  seg(at(from, r * 0.92), [x, y], paper ? '#b0680a' : '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, paper ? '#b0680a' : '#ffd27a'); }
-  { const side = ((from - p.normal + 540) % 360) - 180 < 0 ? -1 : 1, q = at(from + side * 16, r * 0.8); plain(t('lens.in'), q[0], q[1]); }
+  seg(at(from, r * 0.92), [x, y], paper ? '#8a5a12' : '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, paper ? '#8a5a12' : '#ffd27a'); }
+  { const side = ((from - p.normal + 540) % 360) - 180 < 0 ? -1 : 1, q = at(from + side * 16, r * 0.8); say(t('lens.in'), q[0], q[1]); }
   const drawn = (a, len, color, dash) => { seg([x, y], at(a, len), color, 5, dash); };
   if (step === 'normal') {
     const a = drag?.kind === 'normal' && drag.angle !== null ? drag.angle : S.normal;
-    if (a !== null) { drawn(a, r * 0.82, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(a, r * 0.9); plain(t('ui.yours'), q[0], q[1]); }
+    if (a !== null) { drawn(a, r * 0.82, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(a, r * 0.9); say(t('ui.yours'), q[0], q[1]); }
   } else {
-    drawn(p.normal, r * 0.84, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(p.normal, r * 0.9); plain(t('ui.normal'), q[0], q[1]);
+    drawn(p.normal, r * 0.84, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(p.normal, r * 0.9); say(t('ui.normal'), q[0], q[1]);
   }
   if (step === 'ray') {
     const a = drag?.kind === 'evray' && drag.angle !== null ? drag.angle : S.evRay;
-    if (a !== null) { drawn(a, r * 0.86, paper ? '#a8146f' : '#ff9bd8', [12, 8]); head(at(a, r * 0.86), a, paper ? '#a8146f' : '#ff9bd8'); const q = at(a, r * 0.72); plain(t('ui.yours'), q[0] + 14, q[1] - 14); }
+    if (a !== null) { drawn(a, r * 0.86, paper ? '#a8146f' : '#ff9bd8', [12, 8]); head(at(a, r * 0.86), a, paper ? '#a8146f' : '#ff9bd8'); const q = at(a, r * 0.9); say(t('ui.yours'), q[0], q[1]); }
   }
   if (step === 'done') {
     const out = R.evOut(p), i = Math.round(p.i);
     seg([x, y], at(out, r * 0.9), '#66e3d4', 7); head(at(out, r * 0.6), out, '#66e3d4');
     const sweep = (to, radius, color) => { const d = ((to - p.normal + 540) % 360) - 180; g.save(); g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.arc(x, y, radius, -p.normal * rad, -(p.normal + d) * rad, d > 0); g.stroke(); g.restore(); };
     if (i) { sweep(from, r * 0.3, '#ffd27a'); sweep(out, r * 0.42, '#66e3d4'); }
-    plain(`${t('ui.in')} ${i}°`, x - r * 0.45, y + r * 0.62);
-    plain(`${t('ui.out')} ${i}°`, x + r * 0.45, y + r * 0.62);
+    say(`${t('ui.in')} ${i}°`, x - r * 0.45, y + r * 0.62);
+    say(`${t('ui.out')} ${i}°`, x + r * 0.45, y + r * 0.62);
   }
   g.fillStyle = paper ? '#1b1440' : '#ffffff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
-  plain(t(paper ? 'lens.exam' : 'lens.title'), x - r * 0.98, y - r * 0.9);
-  plain(t(paper ? 'lens.paper' : p.mat?.rough ? 'lens.rough' : 'lens.smooth'), x, y + r - 24);
+  say(t(paper ? 'lens.exam' : 'lens.title'), x - r * 0.98, y - r * 0.9);
+  say(t(paper ? 'lens.paper' : p.mat?.rough ? 'lens.rough' : 'lens.smooth'), x, y + r - 24);
+  write();
   g.restore();
 }
 
@@ -508,7 +547,7 @@ function drawItem(it, S, sc, lit, now) {
     label(t('ui.redEnd'), x + e.x * 62, y + e.y * 40, '#ffc2bc', 18);
   } else if (it.kind === 'foil') {
     strip('st_foil', sx(it.x0), sy(it.y) + c * 0.2, sx(it.x1) - sx(it.x0));
-    label(t('name.foil'), sx(it.x1) - 50, sy(it.y) + c * 0.7, '#ffe4ad', 18);
+    label(t('name.foil'), sx(it.x0) + 10, sy(it.y) + c * 0.75, '#ffe4ad', 18);
   } else if (it.kind === 'spotmark') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     disc(Math.min(view.W - 26, Math.max(26, x)), Math.min(view.H - 26, Math.max(26, y)), 20, lit);
@@ -840,7 +879,9 @@ const SPEAKER = {
 function speaker(S) {
   const r = R.round(S), k = r.k, cs = R.caseOf(S);
   if (S.stage === 'done') return ['reis', 'reis_smile', 'say.done'];
-  if (S.stage === 'level-done') return ['lodos', 'lodos_joy', 'say.levelDone'];
+  if (S.stage === 'shown' && S.level === 9 && S.last?.ok) return ['komur', 'cat_startled', 'say.catMirror'];
+  if (S.stage === 'level-done') return ['lodos', 'lodos_joy', S.sus?.open ? 'say.see' : 'say.levelDone'];
+  if (S.stage === 'free') return ['reis', 'reis_smile', 'say.free'];
   if (S.stage === 'verdict') return ['reis', 'reis_surprised', `say.verdict.${S.vstep}`];
   if (S.stage === 'exam') return ['reis', 'reis_smile', `say.exam.${S.ev}`];
   if (S.stage === 'evidence') return ['lodos', 'lodos_think', `say.ev.${S.ev}`];
@@ -851,6 +892,7 @@ function speaker(S) {
   return [...SPEAKER[k], cs ? `say.${k}.${R.variant(S).sit}` : `say.${k}`];
 }
 function renderPanel() {
+  window.ISIK_STORY.sync(K.S);
   const S = K.S, legal = K.api.legalActions(), ids = new Set(legal.map((a) => a.id));
   const k = R.round(S).k;
   const [who, face, key] = speaker(S);
@@ -858,12 +900,15 @@ function renderPanel() {
   $('who').textContent = t(`who.${who}`);
   const name = nickname ? `${nickname}, ` : '';
   const first = key === 'say.ex.dark' || key === 'say.done' || key === 'say.levelDone';
-  let text = t(key, { s: R.variant(S)?.s ?? '' });
+  let text = t(key, { s: R.variant(S)?.s ?? '', who: S.sus ? t(`sus.${S.sus.who}`) : '' });
   if (first && name) text = `${name}${text.charAt(0).toLocaleLowerCase('tr')}${text.slice(1)}`;
   $('say').textContent = text;
   const fb = $('feedback'), f = note || S.feedback;
+  // Yeni terimin tek cümlelik tanımı yan kartta durur, resmin üstünü kapatmaz.
+  const terms = S.stage === 'ex-lit' || (S.stage === 'case' && R.round(S).help) ? TERMS[S.level + 1] || [] : [];
+  $('term').textContent = terms.map((x) => t(x)).join(' ');
   const startLine = f.key.startsWith('fb.start.') || f.key === 'ending.won';
-  fb.textContent = startLine && !note ? '' : t(f.key, f.vars || {});
+  fb.textContent = startLine && !note ? '' : t(f.key, f.vars?.who ? { ...f.vars, who: t(`sus.${f.vars.who}`) } : f.vars || {});
   fb.dataset.tone = f.tone;
   if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
 
@@ -902,18 +947,19 @@ function renderPanel() {
   if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
   else if (S.stage === 'level-done') {
     if (S.level === R.LEVELS.length - 1) S.made.forEach((_, n) => button(`open-${n}`, 'btn reason', t('ui.openPuzzle', { n: n + 1 }), acts));
-    primary('next-level', 'ui.nextLevel');
+    window.ISIK_STORY.controls(S, story(), acts, primary);
   }
-  else if (S.stage === 'done') {
-    const b = button(null, 'btn go', t('ui.again'), acts);
+  else if (S.stage === 'done' || S.stage === 'free') {
+    if (S.stage === 'done') window.ISIK_STORY.controls(S, story(), acts, primary);
+    const b = button(null, 'btn', t('ui.again'), acts);
     b.setAttribute('data-ga-restart', ''); b.setAttribute('data-ga-ui', 'restart');
   }
   if (S.stage === 'evidence' && S.ev === 'angle') for (const d of R.degChoices(Math.round(R.proof(S).i))) button(`deg-${d}`, 'btn chip', `${d}°`, acts);
   renderSpots(S, ids);
-  renderBoard(S);
+  window.ISIK_STORY.render(S, story());
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : S.stage === 'verdict' ? 'verdict' : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? 'verdict' : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
@@ -923,31 +969,13 @@ function renderPanel() {
   }
 }
 
-/** İzler arasında: ışıkları yanık kalan liman haritası ve kanıt panosu. */
-const MAP = [[8, 82], [17, 68], [9, 52], [20, 40], [10, 24], [24, 14], [36, 26], [31, 44], [42, 56], [30, 72], [45, 82], [58, 70], [52, 40], [56, 16], [70, 26], [66, 50], [76, 66], [89, 54], [83, 36], [90, 14]];
-function renderBoard(S) {
-  const box = $('board'), open = ['level-done', 'verdict', 'done'].includes(S.stage);
-  box.hidden = !open; box.replaceChildren();
-  if (!open) return;
-  const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
-  const map = el('div', box); map.id = 'map';
-  const solved = Object.keys(S.clues).map(Number);
-  MAP.forEach(([x, y], n) => { const dot = el('i', map, String(n + 1), solved.includes(n) ? 'on' : ''); dot.style.left = `${x}%`; dot.style.top = `${y}%`; });
-  const boat = el('img', map, undefined, 'boat'); boat.src = 'assets/art/obj_boat.png'; boat.alt = '';
-  const file = el('div', box); file.id = 'case';
-  const clue = (n) => t(`clue.${n + 1}`, { i: S.clues[n] });
-  if (S.stage === 'verdict') {
-    el('h2', file, t(`verdict.${S.vstep}`));
-    if (S.vstep === 'who') for (const k of R.SUSPECTS.keys()) { const n = (k + 1 + S.order.lay) % R.SUSPECTS.length; button(`who-${n}`, 'btn', t(`sus.${R.SUSPECTS[n]}`), file); }
-    else for (const n of [1, 0, 2]) button(`why-${n}`, 'btn', t(`verdict.why${n}`), file);
-    return;
-  }
-  el('h2', file, t(S.stage === 'done' ? 'board.solved' : 'board.title'));
-  if (S.stage === 'done') { el('p', file, t('board.end'), 'new'); return; }
-  const list = el('ul', file, undefined, 'who');
-  for (const s of R.SUSPECTS) el('li', list, t(`sus.${s}`), R.CLEARED[s] && solved.includes(R.CLEARED[s] - 1) ? 'out' : '');
-  for (const n of [...solved].sort((a, b) => b - a)) el('p', file, `${n + 1}. ${clue(n)}${n === S.level && S.clues[n] ? ` ${t('board.measure', { i: S.clues[n] })}` : ''}`, n === S.level ? 'new' : '');
-}
+/** İzler arasındaki sahneler story.js'te çizilir. */
+const story = () => ({
+  box: $('board'), t, button: (id, cls, text, parent) => button(id, cls, text, parent),
+  redraw: () => renderPanel(),
+  // Harita, dosya kapandıktan sonra açılır: biten oyundan tek tek izlere dönülür.
+  toMap: () => { const s = K.api.snapshot(); Object.assign(s, { done: false, stage: 'free', feedback: { key: 'fb.free', tone: 'info' } }); K.api.restore(s); render(); },
+});
 
 /** Yapılanlar ve kalanlar: hangi iş bitti, hangisi bekliyor. */
 function checklist(S) {
@@ -1108,7 +1136,7 @@ function restoreSafe(snap) {
   try {
     const probe = JSON.parse(JSON.stringify(snap));
     const round = R.round(probe);
-    if (!R.LEVELS[probe.level] || !round || !Number.isFinite(probe.order?.lay) || !Array.isArray(probe.records) || !probe.stats || !probe.slips || !Array.isArray(probe.solved) || !Array.isArray(probe.made) || typeof probe.clues !== 'object') return;
+    if (!R.LEVELS[probe.level] || !round || !Number.isFinite(probe.order?.lay) || !Array.isArray(probe.records) || !probe.stats || !probe.slips || !Array.isArray(probe.solved) || !Array.isArray(probe.made) || typeof probe.clues !== 'object' || !Array.isArray(probe.cleared) || !Array.isArray(probe.pins)) return;
     R.actions(probe); R.scene(probe); R.goodAction(probe);
     K.api.restore(probe); refreshBeam(K.S); renderPanel(); paint(performance.now());
   } catch { K.api.restore(before); }
@@ -1116,7 +1144,7 @@ function restoreSafe(snap) {
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 5) restoreSafe(p.savedSnapshot);
+  if (p.savedSnapshot?.v === 6) restoreSafe(p.savedSnapshot);
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });

@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "harbourmap.png",
+   "prompt": "One wide image 1536x1024: a night harbour town seen from high above (bird's-eye, slightly tilted), used as a game map. Dark calm sea in the middle and lower part, a crescent shaped shore with stone quays and winding lanes. Many clearly SEPARATE small buildings and landmarks with space between them, spread evenly over the whole picture, each recognisable by silhouette: a tall lighthouse on a rocky point at the right, a shipyard with a boat on a slipway, a fish market hall, a mirror maker's yard, two neighbouring little houses, an arched stone bridge, a courtyard with a periscope tube, a cellar door, a machine house with a big gear and chimney, a flat rooftop terrace, an old archive house, a glass workshop with a furnace, a smokehouse, a round pond, a town gate, a street of shop windows, a walled garden, a library, a house with an attic window. All windows are dark, lamps are off, moonlit only. No people. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": [
+    "games/grade-06/G06-02-12/art/drafts/figures.png"
+   ]
+  }
+ ]
+}
