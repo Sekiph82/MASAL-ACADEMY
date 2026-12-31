@@ -46,4 +46,11 @@ export function fixFontsIn(dir, write = true) {
   return out;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) for (const d of process.argv.slice(2)) console.log(d, fixFontsIn(d));
+/** Yalnız "latin" dosyası olan yazı tipleri: ğ ş İ Ğ Ş başka yazı tipinden gelir; latin-ext dosyası eklenmeli. */
+export function missingExt(names) {
+  const has = new Set(names);
+  return names.filter((n) => /-latin(?!-ext)[-.].*\.woff2$/.test(n) && !has.has(n.replace('-latin-', '-latin-ext-')));
+}
+export const missingExtIn = (dir) => missingExt(readdirSync(dir, { recursive: true }).map((e) => String(e).replaceAll('\\', '/')).filter((e) => e.endsWith('.woff2') && !e.includes('node_modules')));
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) for (const d of process.argv.slice(2)) { console.log(d, fixFontsIn(d)); const m = missingExtIn(d); if (m.length) { console.error(`Türkçe harf dosyası eksik: ${m.join(", ")}`); process.exitCode = 1; } }

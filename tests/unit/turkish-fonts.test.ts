@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error düz JS betiği
-import { fixFontCss } from '../../scripts/turkish-fonts.mjs';
+import { fixFontCss, missingExt } from '../../scripts/turkish-fonts.mjs';
 
 const main = (range = '') => `@font-face { font-family: 'X'; src: url(a/display.woff2) format('woff2'); font-weight: 600;${range && ` unicode-range: ${range};`} }`;
 const ext = (range = 'U+0100-024F') => `@font-face { font-family: 'X'; src: url(a/display-latin-ext.woff2) format('woff2'); font-weight: 600 800; unicode-range: ${range}; }`;
@@ -22,5 +22,8 @@ describe('Türkçe harfler oyunun kendi yazı tipinden gelir', () => {
   it('dosya yoksa dokunmaz, ikinci kez çalışınca değişmez', () => {
     expect(fixFontCss(main(), () => false)).toBe(main());
     for (const css of [main(), ext(), `${main('U+0000-00FF')}\n${ext()}`]) expect(fixFontCss(fixFontCss(css))).toBe(fixFontCss(css));
+  });
+  it('yalnız latin dosyası olan yazı tipini bildirir', () => {
+    expect(missingExt(['f/quicksand-latin-500.woff2', 'f/a-latin-400.woff2', 'f/a-latin-ext-400.woff2', 'f/display-latin-ext.woff2'])).toEqual(['f/quicksand-latin-500.woff2']);
   });
 });
