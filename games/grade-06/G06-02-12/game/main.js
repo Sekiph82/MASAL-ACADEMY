@@ -938,7 +938,7 @@ function renderBoard(S) {
   const clue = (n) => t(`clue.${n + 1}`, { i: S.clues[n] });
   if (S.stage === 'verdict') {
     el('h2', file, t(`verdict.${S.vstep}`));
-    if (S.vstep === 'who') R.SUSPECTS.forEach((s, n) => button(`who-${n}`, 'btn', t(`sus.${s}`), file));
+    if (S.vstep === 'who') for (const k of R.SUSPECTS.keys()) { const n = (k + 1 + S.order.lay) % R.SUSPECTS.length; button(`who-${n}`, 'btn', t(`sus.${R.SUSPECTS[n]}`), file); }
     else for (const n of [1, 0, 2]) button(`why-${n}`, 'btn', t(`verdict.why${n}`), file);
     return;
   }
@@ -946,7 +946,7 @@ function renderBoard(S) {
   if (S.stage === 'done') { el('p', file, t('board.end'), 'new'); return; }
   const list = el('ul', file, undefined, 'who');
   for (const s of R.SUSPECTS) el('li', list, t(`sus.${s}`), R.CLEARED[s] && solved.includes(R.CLEARED[s] - 1) ? 'out' : '');
-  for (const n of [...solved].sort((a, b) => b - a)) el('p', file, `${n + 1}. ${clue(n)}`, n === S.level ? 'new' : '');
+  for (const n of [...solved].sort((a, b) => b - a)) el('p', file, `${n + 1}. ${clue(n)}${n === S.level && S.clues[n] ? ` ${t('board.measure', { i: S.clues[n] })}` : ''}`, n === S.level ? 'new' : '');
 }
 
 /** Yapılanlar ve kalanlar: hangi iş bitti, hangisi bekliyor. */

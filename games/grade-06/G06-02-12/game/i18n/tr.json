@@ -482,8 +482,8 @@
  "board.end": "Çırak fener aynasını yanlışlıkla kırmış, yerine pürüzlü levha koymuş. Işık dağılınca aynaları çevirip onarmaya çalışmış. Birlikte parlak bir ayna taktınız: fener yine uzakları aydınlatıyor, liman ışıl ışıl!",
  "verdict.who": "Fener aynasını kim değiştirdi?",
  "verdict.proof": "Bunu en iyi hangi kanıt gösterir?",
- "verdict.why0": "Atölyede kırık ayna ile pürüzlü levhanın eşi duruyor; çırağın notundaki yanlış da orada.",
- "verdict.why1": "Balıkçı o gece iskeledeydi; parıltının görüldüğü tek yerden uzaktaydı.",
+ "verdict.why0": "Atölyede kırık ayna, levhanın eşi ve çırağın yanlış ölçülü notu duruyor.",
+ "verdict.why1": "Balıkçı o gece iskeledeydi; parıltının görüldüğü tek yerden çok uzaktaydı.",
  "verdict.why2": "Dalgalı su ışığı dağıttı; o gece sudaki parıltılar bu yüzden kırık kırıktı.",
  "goal.verdict": "Kanıtlarına bak ve karar ver.",
  "say.verdict.who": "Bütün izler tamam. Panondaki kanıtlara göre kim yaptı?",
@@ -532,5 +532,6 @@
  "ctl.rebuild": "Yeniden kur",
  "step.build": "Bulmacayı kur ve kaydet",
  "ui.openPuzzle": "{n}. bulmacamı aç",
- "fb.open": "Kaydettiğin bulmaca açıldı. Aynaları sen ayarla, sonra feneri yak."
+ "fb.open": "Kaydettiğin bulmaca açıldı. Aynaları sen ayarla, sonra feneri yak.",
+ "board.measure": "(Bu izde gelme açısı: {i}°.)"
 }
