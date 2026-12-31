@@ -1,254 +1,297 @@
-/* My Daily Adventure — pure rules of the new game world (GAME_RULES + GAKernel → __GA__).
- * The whole school day: twenty levels in day order. The older levels follow in bundle.js (loaded later).
- * Variant 1 of a task is played only after a mistake in variant 0 (measured again with a new task). */
+/* My Daily Adventure — pure rules of the school day (GAME_RULES + GAKernel → __GA__).
+ * Twenty levels in day order. A level first shows how (model), then helps (guided), then lets the child
+ * do it alone (independent) and finally uses the same language in a new situation (transfer).
+ * A task is left only when it is solved cleanly; a mistake brings a different version of it. */
 (function () {
   'use strict';
   const LOOKS = 6;
   const L = (n) => `G06-04-01-L${n}`;
-  // tap: one right thing. order: things/word cards in order. clock: set the time. say: a dialogue line.
+
+  // What every touchable thing is called, so a wrong choice can be explained with its own name.
+  const NAMES = {
+    bakery: ['the bakery', 'fırın'], busstop: ['the bus stop', 'otobüs durağı'], park: ['the park', 'park'], shop: ['the shop', 'bakkal'], gate: ['the school gate', 'okul kapısı'],
+    art: ['the art room', 'resim odası'], library: ['the library', 'kütüphane'], gym: ['the gym', 'spor salonu'], lab: ['the science lab', 'fen laboratuvarı'],
+    bell: ['the bell', 'zil'], vcard: ['the visitor card', 'ziyaretçi kartı'], map: ['the school map', 'okul haritası'],
+    maths: ['Maths', 'matematik'], english: ['English', 'İngilizce'], music: ['Music', 'müzik'],
+    globe: ['the globe', 'küre'], ball: ['the ball', 'top'], shelf: ['the bookshelf', 'kitaplık'], box: ['the box', 'kutu'], bag: ['the school bag', 'okul çantası'],
+    chair: ['the chair', 'sandalye'], desk: ['the desk', 'sıra'], books: ['the books', 'kitaplar'],
+    door: ['the door', 'kapı'], window: ['the window', 'pencere'], bottle: ['the water bottle', 'su şişesi'],
+    red: ['the red table', 'kırmızı masa'], blue: ['the blue table', 'mavi masa'], group: ['the big round table', 'büyük yuvarlak masa'], single: ['the single desk', 'tek kişilik sıra'],
+    n14: ['box fourteen', '14 numaralı kutu'], n40: ['box forty', '40 numaralı kutu'], n30: ['box thirty', '30 numaralı kutu'], n13: ['box thirteen', '13 numaralı kutu'], n50: ['box fifty', '50 numaralı kutu'], n15: ['box fifteen', '15 numaralı kutu'],
+    notebook: ['the notebook', 'defter'], artcase: ['the art case', 'resim çantası'], lunch: ['the lunch card', 'yemek kartı'], scarf: ['the scarf', 'atkı'],
+    easel: ['the art corner', 'resim köşesi'], drum: ['the music corner', 'müzik köşesi'], goal: ['the sports corner', 'spor köşesi'],
+    can: ['the watering can', 'sulama kabı'], sponge: ['the sponge', 'sünger'], paper: ['the paper', 'kâğıt'], plants: ['the plants', 'çiçekler'], board: ['the board', 'tahta'],
+    glue: ['the glue', 'yapıştırıcı'], crayons: ['the crayons', 'pastel boyalar'], ruler: ['the ruler', 'cetvel'], flag: ['the flag', 'bayrak'], apple: ['the apple', 'elma'],
+    mon: ['Monday', 'pazartesi'], tue: ['Tuesday', 'salı'], wed: ['Wednesday', 'çarşamba'], thu: ['Thursday', 'perşembe'], fri: ['Friday', 'cuma'],
+    a_library: ['“in the library”', 'kütüphanede'], a_two: ['“at two o’clock”', 'saat ikide'], a_gym: ['“in the gym”', 'spor salonunda'], a_half: ['“at half past four”', 'dört buçukta'],
+    slot_where: ['WHERE?', 'yer kutusu'], slot_when: ['WHEN?', 'zaman kutusu'],
+    st_read: ['the reading stop', 'okuma durağı'], st_draw: ['the drawing stop', 'çizim durağı'], st_sing: ['the singing stop', 'şarkı durağı'],
+    e_flag: ['the flag team', 'bayrak ekibi'], e_choir: ['the choir', 'koro'], e_dance: ['the dance', 'dans'], e_quiz: ['the quiz', 'bilgi yarışması'],
+    h8: ['eight o’clock', 'saat sekiz'], h9: ['nine o’clock', 'saat dokuz'], h10: ['ten o’clock', 'saat on'],
+    n_home: ['homework', 'ödev'], n_dinner: ['dinner', 'akşam yemeği'], n_bed: ['bed', 'yatak'], n_shower: ['shower', 'duş'], n_read: ['reading', 'kitap okuma'],
+    ten: ['a bundle of ten', 'onluk'], one: ['one', 'birlik'],
+    maya: ['Maya', 'Maya'], leo: ['Leo', 'Leo'], nora: ['Nora', 'Nora'], ali: ['Ali', 'Ali'], mert: ['Mert', 'Mert'], ece: ['Ece', 'Ece'], sam: ['Sam', 'Sam'],
+  };
+
+  // tap: one right thing. order: things or word cards in order. clock: set the time. say: a dialogue line.
   const tap = (tr, who, say, spots, good, why, extra) => ({ type: 'tap', tr, who, say, spots, good: [good], why, ...extra });
   const order = (tr, who, say, spots, good, why, extra) => ({ type: 'order', tr, who, say, spots, good, why, ...extra });
-  const words = (tr, who, say, cards, good, why) => ({ type: 'words', tr, who, say, spots: cards, good, why });
-  const clock = (tr, who, say, time, why) => ({ type: 'clock', tr, who, say, time, why, spots: ['hour', 'min', 'ok'], good: ['ok'] });
-  const talk = (tr, who, say, lines, right, why) => ({ type: 'say', tr, who, say, spots: lines, good: [right], why });
-
-  // pairs: pick a thing, then tap where it belongs. multi: choose all that fit, then check. count: build a number.
-  const pairs = (tr, who, say, map, targets, why, extra) => ({ type: 'pairs', tr, who, say, map, spots: [...Object.keys(map), ...targets], good: Object.keys(map), why, ...extra });
+  const words = (tr, who, say, cards, good, why, extra) => ({ type: 'words', tr, who, say, spots: cards, good, why, ...extra });
+  const clock = (tr, who, say, time, why, extra) => ({ type: 'clock', tr, who, say, time, why, spots: ['hour', 'min', 'ok'], good: ['ok'], ...extra });
+  // pairs: pick a thing up, then tap where it goes. A thing mapped to null has no right place (a distractor).
+  const pairs = (tr, who, say, map, targets, why, extra) => ({ type: 'pairs', tr, who, say, map, spots: [...Object.keys(map), ...targets], good: Object.keys(map).filter((k) => map[k]), why, ...extra });
   const multi = (tr, who, say, spots, good, why, extra) => ({ type: 'multi', tr, who, say, spots, good, why, ...extra });
-  const count = (tr, who, say, target, why, unit) => ({ type: 'count', tr, who, say, target, why, unit, spots: ['p100', 'p10', 'p1', 'clear', 'ok'], good: ['ok'] });
-  const lv = (n, place, code, tasks, phase = 'guided') => ({ level: L(n), phase, place, code, tasks: tasks.map(([id, ...v]) => ({ id, v })) });
+  const count = (tr, who, say, target, why, unit, extra) => ({ type: 'count', tr, who, say, target, why, unit, spots: [...(target >= 10 ? ['ten'] : []), 'one', 'clear', 'ok'], good: ['ok'], ...extra });
+  // A demonstration before the child's turn: the friend shows the move with another example.
+  const demo = (tr, say, spot) => ({ tr, say, spot });
+  const lv = (n, phase, place, code, tasks) => ({ level: L(n), phase, place, code, tasks: tasks.map(([id, ...v]) => ({ id, v })) });
 
   const DAY = [
-    { level: L(149), phase: 'guided', place: 'street', code: 'E_EX_ROUTE_EVIDENCE', tasks: [
-      { id: 'walk', v: [
-        order('Ece’nin söylediği sırayla yürü.', 'ece', 'First go to the bus stop. Then go to the bakery.', ['bakery', 'busstop', 'park', 'shop'], ['busstop', 'bakery'], 'Sıra: “First … then …”. Ece’ye dokunup yeniden oku.'),
-        order('Ece’nin söylediği sırayla yürü.', 'ece', 'First go to the park. Then go to the shop.', ['bakery', 'busstop', 'park', 'shop'], ['park', 'shop'], 'Sıra: “First … then …”. Ece’ye dokunup yeniden oku.'),
-      ] },
-      { id: 'sign', v: [
-        words('Ece’ye cevabını kartlarla yaz.', 'ece', 'How do you go to school?', ['school', 'walk', 'I', 'to'], ['I', 'walk', 'to', 'school'], 'İngilizcede sıra: kim, ne yapıyor, nereye.'),
-        words('Ece’ye cevabını kartlarla yaz.', 'ece', 'How does Leo go to school?', ['bus', 'Leo', 'by', 'goes'], ['Leo', 'goes', 'by', 'bus'], 'İngilizcede sıra: kim, ne yapıyor, nasıl.'),
-      ] },
-      { id: 'gate', v: [
-        tap('Ece’nin beklediğini söylediği yeri bul.', 'ece', 'Meet me at the school gate at eight o’clock.', ['gate', 'busstop', 'bakery'], 'gate', '“School gate” okulun giriş kapısıdır.'),
-        tap('Ece’nin beklediğini söylediği yeri bul.', 'ece', 'I’m waiting at the bus stop.', ['gate', 'busstop', 'bakery'], 'busstop', '“Bus stop” otobüs durağıdır.'),
-      ] },
-    ] },
-    { level: L(139), phase: 'guided', place: 'corridor', code: 'E_EX_SCHOOL_MAP_DETAIL', tasks: [
-      { id: 'library', v: [
-        tap('Anlatılan kapıyı bul.', 'mert', 'The library is between the art room and the gym.', ['art', 'library', 'gym', 'lab'], 'library', '“Between” ikisinin arasında demektir.'),
-        tap('Anlatılan kapıyı bul.', 'mert', 'The science lab is next to the gym.', ['art', 'library', 'gym', 'lab'], 'lab', '“Next to” hemen yanında demektir.'),
-      ] },
-      { id: 'two', v: [
-        order('Mert’in iki yerine sırayla git.', 'mert', 'We have art first. Then we have sport.', ['art', 'library', 'gym', 'lab'], ['art', 'gym'], '“Art” resim odasında, “sport” spor salonunda yapılır.'),
-        order('Mert’in iki yerine sırayla git.', 'mert', 'First we read books. Then we do an experiment.', ['art', 'library', 'gym', 'lab'], ['library', 'lab'], 'Kitap kütüphanede okunur, deney laboratuvarda yapılır.'),
-      ] },
-      { id: 'where', v: [
-        words('“Where is the gym?” sorusunu kartlarla cevapla. Koridora bak.', 'mert', 'Where is the gym?', ['next to', 'It’s', 'the lab', 'under'], ['It’s', 'next to', 'the lab'], 'Spor salonu laboratuvarın yanında: “next to”.'),
-        words('Soruyu kartlarla cevapla. Koridora bak.', 'mert', 'Where is the library?', ['the art room', 'It’s', 'next to', 'on'], ['It’s', 'next to', 'the art room'], 'Kütüphane resim odasının yanında: “next to”.'),
-      ] },
-    ] },
-    { level: L('012'), phase: 'independent', place: 'corridor', code: 'E_ENG_6_1_L4_3', tasks: [
-      { id: 'greet', v: [
-        talk('Yeni öğrenci Sam’e cevap ver.', 'sam', 'Hi, I’m new here. Can you help me?', ['Sure. Come with me.', 'Sorry, I’m a school book.', 'It’s half past ten.'], 'Sure. Come with me.', 'Sam yardım istiyor: kabul edip onu çağır.'),
-        talk('Sam’e cevap ver.', 'sam', 'I’m nervous. It’s my first day.', ['Don’t worry. I can help.', 'The gym is a sandwich.', 'Yes, it’s a Monday lunch box.'], 'Don’t worry. I can help.', 'Sam heyecanlı: onu rahatlat.'),
-      ] },
-      { id: 'lead', v: [
-        order('Sam’i istediği yerlere sırayla götür.', 'sam', 'I want to see the library. After that, the gym, please.', ['art', 'library', 'gym', 'lab'], ['library', 'gym'], '“After that” ondan sonra demektir.'),
-        order('Sam’i istediği yerlere sırayla götür.', 'sam', 'Can we see the lab? Then the art room, please.', ['art', 'library', 'gym', 'lab'], ['lab', 'art'], '“Then” sonra demektir.'),
-      ] },
-      { id: 'duty', v: [
-        tap('Anonsu oku. Sam’le doğru kişiye git.', 'mert', 'New students, please meet the class leader at the library.', ['art', 'library', 'gym'], 'library', 'Anonsta yer “at the library”.'),
-        tap('Anonsu oku. Sam’le doğru yere git.', 'mert', 'New students, please go to the art room for your timetable.', ['art', 'library', 'gym'], 'art', 'Anonsta yer “the art room”.'),
-      ] },
-    ] },
-    { level: L(140), phase: 'guided', place: 'classroom', code: 'E_EX_SCHOOL_START_FINISH_SWAP', tasks: [
-      { id: 'start', v: [
-        clock('Sınıf saatini Ms Demir’in söylediği saate kur.', 'teacher', 'Our lessons start at half past eight.', '8:30', '“Half past eight” sekiz buçuktur.'),
-        clock('Sınıf saatini Ms Demir’in söylediği saate kur.', 'teacher', 'Our lessons start at nine o’clock.', '9:00', '“Nine o’clock” tam dokuzdur.'),
-      ] },
-      { id: 'finish', v: [
-        clock('Okulun bittiği saati kur.', 'teacher', 'School finishes at quarter past three.', '3:15', '“Quarter past three” üçü çeyrek geçedir.'),
-        clock('Okulun bittiği saati kur.', 'teacher', 'School finishes at half past three.', '3:30', '“Half past three” üç buçuktur.'),
-      ] },
-      { id: 'table', v: [
-        tap('Ders programına bak ve soruyu cevapla: doğru karta dokun.', 'leo', 'What lesson do we have at ten o’clock?', ['maths', 'english', 'music'], 'english', 'Programda 10:00 satırını bul.'),
-        tap('Ders programına bak ve doğru karta dokun.', 'leo', 'What lesson do we have after English?', ['maths', 'english', 'music'], 'music', 'Programda İngilizceden sonraki satıra bak.'),
-      ] },
-    ] },
-    { level: L(144), phase: 'guided', place: 'classroom', code: 'E_EX_CLASSROOM_OBJECT_LOCATION', tasks: [
-      { id: 'globe', v: [
-        order('Önce eşyayı, sonra yerini seç.', 'teacher', 'Put the globe on the bookshelf, please.', ['globe', 'ball', 'desk', 'shelf', 'box'], ['globe', 'shelf'], '“Globe” küre, “bookshelf” kitaplık; “on” üstüne.', { put: true }),
-        order('Önce eşyayı, sonra yerini seç.', 'teacher', 'Put the ball in the box, please.', ['globe', 'ball', 'desk', 'shelf', 'box'], ['ball', 'box'], '“In the box” kutunun içine demektir.', { put: true }),
-      ] },
-      { id: 'cat', v: [
-        words('Kedinin yerini kartlarla söyle.', 'leo', 'Where is the cat?', ['under', 'The cat', 'the desk', 'is'], ['The cat', 'is', 'under', 'the desk'], 'Kedi sıranın altında: “under”.'),
-        words('Kitapların yerini kartlarla söyle.', 'leo', 'Where are the books?', ['on', 'The books', 'the bookshelf', 'are'], ['The books', 'are', 'on', 'the bookshelf'], 'Kitaplar çoğul: “are”; kitaplığın üstünde: “on”.'),
-      ] },
-      { id: 'describe', v: [
-        talk('Sam’e sınıfı anlat. Sınıfa bakıp doğru cümleyi söyle.', 'sam', 'Is there a board in your classroom?', ['Yes, there is.', 'Yes, there are.', 'No, there isn’t.'], 'Yes, there is.', 'Sınıfta bir tahta var; tek şey için “there is”.'),
-        talk('Sınıfa bakıp Sam’e cevap ver.', 'sam', 'How many desks are there?', ['There are two.', 'There is two.', 'There are five.'], 'There are two.', 'İki sıra var; çoğul için “there are”.'),
-      ] },
-    ] },
-
-    lv(146, 'classroom', 'E_EX_PERMISSION_REQUEST_FORM', [
+    lv(149, 'model', 'street', 'E_EX_ROUTE_EVIDENCE', [
+      ['walk',
+        order('Ece’nin söylediği yerlere sırayla yürü.', 'ece', 'First go to the bus stop. Then go to the bakery.', ['bakery', 'busstop', 'park', 'shop'], ['busstop', 'bakery'], '“First” ilk gidilen, “then” ondan sonra gidilen yerdir.', { demo: demo('Bak: “Go to the shop.” dersem bakkala yürürüm. Şimdi sen dinle ve yürü.', 'Look! Go to the shop.', 'shop') }),
+        order('Ece’nin söylediği yerlere sırayla yürü.', 'ece', 'First go to the park. Then go to the shop.', ['bakery', 'busstop', 'park', 'shop'], ['park', 'shop'], '“First” ilk gidilen, “then” ondan sonra gidilen yerdir.')],
+      ['sign',
+        words('Ece sana okula nasıl gittiğini soruyor. Kartlara sırayla dokunup cevap ver: “Yürüyerek giderim.”', 'ece', 'How do you go to school?', ['school', 'walk', 'I', 'to'], ['I', 'walk', 'to', 'school'], 'İngilizcede sıra: kim, ne yapıyor, nereye.'),
+        words('Leo okula otobüsle gidiyor. Kartlara sırayla dokunup Ece’ye anlat.', 'ece', 'How does Leo go to school?', ['bus', 'Leo', 'by', 'goes'], ['Leo', 'goes', 'by', 'bus'], 'İngilizcede sıra: kim, ne yapıyor, neyle.')],
+      ['gate',
+        tap('Ece’nin buluşmak istediği yere yürü.', 'ece', 'Meet me at the school gate at eight o’clock.', ['gate', 'busstop', 'bakery'], 'gate', '“School gate” okulun giriş kapısıdır.'),
+        tap('Ece’nin beklediği yere yürü.', 'ece', 'I’m waiting at the bus stop.', ['gate', 'busstop', 'bakery'], 'busstop', '“Bus stop” otobüs durağıdır.')],
+    ]),
+    lv(139, 'guided', 'corridor', 'E_EX_SCHOOL_MAP_DETAIL', [
+      ['library',
+        tap('Mert’in anlattığı odanın kapısına yürü. Kapıların üstündeki resimlere bak.', 'mert', 'The library is between the art room and the gym.', ['art', 'library', 'gym', 'lab'], 'library', '“Between” ikisinin arasında demektir.', { demo: demo('Bak: “The art room is next to the library.” Resim odası kütüphanenin yanındadır. Sıra sende.', 'Look! The art room is next to the library.', 'art') }),
+        tap('Mert’in anlattığı odanın kapısına yürü.', 'mert', 'The science lab is next to the gym.', ['art', 'library', 'gym', 'lab'], 'lab', '“Next to” hemen yanında demektir.')],
+      ['two',
+        order('Mert’in iki dersi var. O odalara sırayla yürü.', 'mert', 'We have art first. Then we have sport.', ['art', 'library', 'gym', 'lab'], ['art', 'gym'], '“Art” resim odasında, “sport” spor salonunda yapılır.'),
+        order('Mert’in iki işi var. O odalara sırayla yürü.', 'mert', 'First we read books. Then we do an experiment.', ['art', 'library', 'gym', 'lab'], ['library', 'lab'], '“Read books” kütüphanede, “experiment” (deney) laboratuvarda yapılır.')],
+      ['where',
+        words('Mert spor salonunun yerini soruyor. Koridora bak, kartlara sırayla dokun.', 'mert', 'Where is the gym?', ['next to', 'It’s', 'the lab', 'under'], ['It’s', 'next to', 'the lab'], 'Spor salonu laboratuvarın yanında: “next to”.'),
+        words('Mert kütüphanenin yerini soruyor. Koridora bak, kartlara sırayla dokun.', 'mert', 'Where is the library?', ['the art room', 'It’s', 'next to', 'on'], ['It’s', 'next to', 'the art room'], 'Kütüphane resim odasının yanında: “next to”.')],
+    ]),
+    lv('012', 'guided', 'entrance', 'E_ENG_6_1_L4_3', [
+      ['greet',
+        order('Okula yeni öğrenci Sam geldi. Ms Demir’in söylediklerini sırayla yap.', 'teacher', 'Ring the bell. Then take the visitor card.', ['map', 'bell', 'vcard'], ['bell', 'vcard'], '“Ring the bell” zili çal, “visitor card” ziyaretçi kartı.', { demo: demo('Bak: “Look at the school map.” Haritaya giderim. Sıra sende.', 'Look! Look at the school map.', 'map') }),
+        order('Ms Demir’in söylediklerini sırayla yap.', 'teacher', 'First look at the school map. Then ring the bell.', ['map', 'bell', 'vcard'], ['map', 'bell'], '“School map” okul haritası, “bell” zil.')],
+      ['card',
+        pairs('Sam’in istediği eşyayı al ve Sam’e ver.', 'teacher', 'Sam is our visitor. Give him the visitor card, please.', { vcard: 'sam', map: null }, ['sam'], '“Visitor card” ziyaretçi kartıdır.'),
+        pairs('Sam’in istediği eşyayı al ve Sam’e ver.', 'teacher', 'Sam can’t find the rooms. Give him the school map, please.', { map: 'sam', vcard: null }, ['sam'], '“School map” okulu gösteren haritadır.')],
+      ['duty',
+        tap('Anonsu dinle: Sam’i götürmen gereken odanın kapısına yürü.', 'mert', 'New students, please meet the class leader at the library.', ['art', 'library', 'gym'], 'library', 'Anonsta buluşma yeri “at the library”.', { listen: true, place: 'corridor' }),
+        tap('Anonsu dinle: Sam’i götürmen gereken odanın kapısına yürü.', 'mert', 'New students, please go to the art room for your timetable.', ['art', 'library', 'gym'], 'art', 'Anonsta gidilecek yer “the art room”.', { listen: true, place: 'corridor' })],
+    ]),
+    lv(140, 'guided', 'classroom', 'E_EX_SCHOOL_START_FINISH_SWAP', [
+      ['start',
+        clock('Duvardaki saati Ms Demir’in söylediği saate kur.', 'teacher', 'Our lessons start at half past eight.', '8:30', '“Half past eight” sekiz buçuktur.', { demo: demo('Bak: “seven o’clock” tam yedidir; kısa ibre 7’de, uzun ibre 12’de. Şimdi sen kur.', 'Look! It’s seven o’clock.') }),
+        clock('Duvardaki saati Ms Demir’in söylediği saate kur.', 'teacher', 'Our lessons start at nine o’clock.', '9:00', '“Nine o’clock” tam dokuzdur.')],
+      ['finish',
+        clock('Saati okulun bittiği zamana kur.', 'teacher', 'School finishes at quarter past three.', '3:15', '“Quarter past three” üçü çeyrek geçedir.'),
+        clock('Saati okulun bittiği zamana kur.', 'teacher', 'School finishes at half past three.', '3:30', '“Half past three” üç buçuktur.')],
+      ['table',
+        tap('Ders programına bak. Leo’nun sorduğu dersin panosuna dokun.', 'leo', 'What lesson do we have at ten o’clock?', ['maths', 'english', 'music'], 'english', 'Programda 10:00 satırını bul.'),
+        tap('Ders programına bak. Leo’nun sorduğu dersin panosuna dokun.', 'leo', 'What lesson do we have after English?', ['maths', 'english', 'music'], 'music', 'Programda İngilizceden sonraki satıra bak.')],
+    ]),
+    lv(144, 'guided', 'classroom', 'E_EX_CLASSROOM_OBJECT_LOCATION', [
+      ['globe',
+        pairs('Ms Demir’in istediği eşyayı al ve söylediği yere koy.', 'teacher', 'Put the globe on the bookshelf, please.', { globe: 'shelf', ball: null }, ['shelf', 'box'], '“Globe” küre, “on the bookshelf” kitaplığın üstüne.'),
+        pairs('Ms Demir’in istediği eşyayı al ve söylediği yere koy.', 'teacher', 'Put the ball in the box, please.', { ball: 'box', globe: null }, ['shelf', 'box'], '“In the box” kutunun içine demektir.')],
+      ['cat',
+        words('Leo kediyi arıyor. Sınıfa bak, kartlarla kedinin yerini söyle.', 'leo', 'Where is the cat?', ['under', 'The cat', 'the desk', 'is'], ['The cat', 'is', 'under', 'the desk'], 'Kedi sıranın altında: “under”.'),
+        words('Leo kitapları arıyor. Sınıfa bak, kartlarla kitapların yerini söyle.', 'leo', 'Where are the books?', ['on', 'The books', 'the bookshelf', 'are'], ['The books', 'are', 'on', 'the bookshelf'], 'Kitaplar çoğul olduğu için “are”; kitaplığın üstünde: “on”.')],
+      ['seat',
+        pairs('Sam’in eşyalarını söylediği yerlere koy.', 'sam', 'My bag goes on the chair and my books go on the desk.', { bag: 'chair', books: 'desk' }, ['desk', 'chair'], '“Chair” sandalye, “desk” sıra.'),
+        pairs('Sam’in eşyalarını söylediği yerlere koy.', 'sam', 'Put my books on the chair and my ball on the desk, please.', { books: 'chair', ball: 'desk' }, ['chair', 'desk'], 'Her eşyanın yanında söylenen yeri yeniden oku.')],
+    ]),
+    lv(146, 'guided', 'classroom', 'E_EX_PERMISSION_REQUEST_FORM', [
       ['ask',
-        words('Öğretmenden pencereyi açmak için izin iste.', 'teacher', 'It’s very hot today.', ['the window', 'May I', 'please?', 'open'], ['May I', 'open', 'the window', 'please?'], 'İzin isterken “May I …, please?” denir.'),
-        words('Öğretmenden su içmek için izin iste.', 'teacher', 'Do you need something?', ['some water', 'May I', 'please?', 'drink'], ['May I', 'drink', 'some water', 'please?'], 'Sıra: “May I” + fiil + nesne.')],
+        words('Hava çok sıcak. Ms Demir’den pencereyi açmak için kartlarla izin iste.', 'teacher', 'It’s very hot today.', ['the window', 'May I', 'please?', 'open'], ['May I', 'open', 'the window', 'please?'], 'İzin isterken “May I …, please?” denir.'),
+        words('Susadın. Ms Demir’den su içmek için kartlarla izin iste.', 'teacher', 'Do you need something?', ['some water', 'May I', 'please?', 'drink'], ['May I', 'drink', 'some water', 'please?'], 'Sıra: “May I” + eylem + eşya.')],
       ['do',
-        tap('Öğretmenin izin verdiği eşyaya git.', 'teacher', 'No, you mustn’t open the door. You may open the window.', ['door', 'window', 'bottle'], 'window', '“May” yapabilirsin, “mustn’t” yapma demektir.'),
-        tap('Öğretmenin izin verdiği eşyaya git.', 'teacher', 'You may drink your water, but don’t open the window.', ['door', 'window', 'bottle'], 'bottle', '“You may” ile başlayan işi yapabilirsin.')],
+        tap('Ms Demir’in izin verdiği şeye dokun.', 'teacher', 'No, you mustn’t open the door. You may open the window.', ['door', 'window', 'bottle'], 'window', '“You may” yapabilirsin, “you mustn’t” yapma demektir.'),
+        tap('Ms Demir’in izin verdiği şeye dokun.', 'teacher', 'You may drink your water, but don’t open the window.', ['door', 'window', 'bottle'], 'bottle', '“You may” ile başlayan işi yapabilirsin.')],
     ]),
-    lv(148, 'classroom', 'E_EX_PROHIBITION_POLARITY', [
+    lv(148, 'guided', 'classroom', 'E_EX_PROHIBITION_POLARITY', [
       ['stop',
-        multi('Kuralı bozan herkese dokun, sonra onayla.', 'teacher', 'We mustn’t run or shout in class.', ['maya', 'leo', 'nora', 'ali'], ['leo', 'ali'], 'Koşan ve bağıran kuralı bozuyor.', { cast: { maya: ['idle', '📖'], leo: ['run', '👟'], nora: ['sit', '🪑'], ali: ['cheer', '📣'] } }),
-        multi('Kuralı bozan herkese dokun, sonra onayla.', 'teacher', 'Don’t eat or sleep in the lesson.', ['maya', 'leo', 'nora', 'ali'], ['maya', 'nora'], 'Yemek yiyen ve uyuyan kuralı bozuyor.', { cast: { maya: ['drink', '🥪'], leo: ['idle', '📖'], nora: ['lie', '💤'], ali: ['wave', '✋'] } })],
+        multi('Kuralı bozan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'teacher', 'We mustn’t run or shout in class.', ['maya', 'leo', 'nora', 'ali'], ['leo', 'ali'], '“Run” koşmak, “shout” bağırmak.', { cast: { maya: ['idle', 'books'], leo: ['run'], nora: ['sit'], ali: ['cheer'] }, demo: demo('Bak: kural “Don’t shout” ise bağırana dokunurum. Sıra sende.', 'Look! Don’t shout.') }),
+        multi('Kuralı bozan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'teacher', 'Don’t eat or sleep in the lesson.', ['maya', 'leo', 'nora', 'ali'], ['maya', 'nora'], '“Eat” yemek yemek, “sleep” uyumak.', { cast: { maya: ['drink', 'apple'], leo: ['idle', 'books'], nora: ['lie'], ali: ['wave'] } })],
       ['good',
-        multi('Kurala uyan herkese dokun, sonra onayla.', 'teacher', 'Put your hand up and wait.', ['mert', 'ece', 'sam', 'leo'], ['mert', 'sam'], 'Parmak kaldırıp bekleyenler kurala uyuyor.', { cast: { mert: ['wave', '✋'], ece: ['cheer', '📣'], sam: ['wave', '✋'], leo: ['run', '👟'] } }),
-        multi('Kurala uyan herkese dokun, sonra onayla.', 'teacher', 'Read your book quietly.', ['mert', 'ece', 'sam', 'leo'], ['ece', 'leo'], 'Kitap okuyanlar kurala uyuyor.', { cast: { mert: ['run', '👟'], ece: ['idle', '📖'], sam: ['cheer', '📣'], leo: ['sit', '📖'] } })],
+        multi('Kurala uyan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'teacher', 'Put your hand up and wait.', ['mert', 'ece', 'sam', 'leo'], ['mert', 'sam'], '“Put your hand up” parmak kaldır demektir.', { cast: { mert: ['wave'], ece: ['cheer'], sam: ['wave'], leo: ['run'] } }),
+        multi('Kurala uyan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'teacher', 'Read your book quietly.', ['mert', 'ece', 'sam', 'leo'], ['ece', 'leo'], '“Read your book” kitabını oku demektir.', { cast: { mert: ['run'], ece: ['idle', 'books'], sam: ['cheer'], leo: ['sit', 'books'] } })],
     ]),
-    lv(157, 'corridor', 'E_EX_HABIT_VS_NOW', [
-      ['sort',
-        pairs('Her kartı doğru panoya koy: her zaman mı, şu anda mı?', 'ece', 'Help me with our class board.', { c_read: 'always', c_run: 'now' }, ['now', 'always'], '“Every day” alışkanlık; “Look! … is …ing” şu an.'),
-        pairs('Her kartı doğru panoya koy: her zaman mı, şu anda mı?', 'ece', 'Two new cards for the board.', { c_draw: 'now', c_swim: 'always' }, ['always', 'now'], '“On Fridays” hep yapılan; “at the moment” şimdi.')],
+    lv(157, 'independent', 'corridor', 'E_EX_HABIT_VS_NOW', [
       ['who',
-        tap('Ms Demir’in anlattığı kişiye dokun.', 'teacher', 'He usually reads, but now he is running.', ['mert', 'sam', 'leo'], 'leo', 'Şu an ne yaptığına bak: “is running”.', { cast: { mert: ['idle', '📖'], sam: ['wave', '👋'], leo: ['run', '👟'] } }),
-        tap('Ms Demir’in anlattığı kişiye dokun.', 'teacher', 'She usually walks, but now she is sleeping.', ['maya', 'nora', 'ece'], 'nora', '“Is sleeping”: şu anda uyuyan.', { cast: { maya: ['walk', '👟'], nora: ['lie', '💤'], ece: ['wave', '👋'] } })],
+        tap('Ms Demir’in şu anda anlattığı arkadaşa dokun.', 'teacher', 'He usually reads, but now he is running.', ['mert', 'sam', 'leo'], 'leo', '“Now he is running” şu anda koşuyor demektir; “usually reads” her zamanki alışkanlığıdır.', { cast: { mert: ['idle', 'books'], sam: ['wave'], leo: ['run'] } }),
+        tap('Ms Demir’in şu anda anlattığı arkadaşa dokun.', 'teacher', 'She usually walks, but now she is sleeping.', ['maya', 'nora', 'ece'], 'nora', '“Now she is sleeping” şu anda uyuyor demektir.', { cast: { maya: ['walk'], nora: ['lie'], ece: ['wave'] } })],
+      ['moment',
+        multi('Şu anda anlatılan işi yapan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'ece', 'Look! Who is reading at the moment?', ['maya', 'leo', 'sam', 'ali'], ['maya', 'sam'], '“At the moment” şu anda demektir.', { cast: { maya: ['idle', 'books'], leo: ['run'], sam: ['sit', 'books'], ali: ['wave'] } }),
+        multi('Şu anda anlatılan işi yapan arkadaşların hepsine dokun, sonra “Tamam”a bas.', 'ece', 'Look! Who is waving at the moment?', ['maya', 'leo', 'sam', 'ali'], ['leo', 'ali'], '“Waving” el sallıyor demektir.', { cast: { maya: ['idle', 'books'], leo: ['wave'], sam: ['run'], ali: ['wave'] } })],
     ]),
-    lv(145, 'classroom', 'E_EX_GROUP_LAYOUT_SEQUENCE', [
+    lv(145, 'independent', 'classroom', 'E_EX_GROUP_LAYOUT_SEQUENCE', [
       ['pairs',
-        pairs('Arkadaşları öğretmenin dediği masalara götür.', 'teacher', 'Maya and Leo, work in a pair at the red table. Ali, go to the blue table.', { maya: 'red', leo: 'red', ali: 'blue' }, ['red', 'blue'], '“Pair” iki kişi demektir; adları yeniden oku.'),
-        pairs('Arkadaşları öğretmenin dediği masalara götür.', 'teacher', 'Nora and Sam are a pair. Blue table, please. Mert, the red table.', { nora: 'blue', sam: 'blue', mert: 'red' }, ['red', 'blue'], 'Hangi ad hangi renkle söylendi?')],
-      ['steps',
-        order('Çalışma sırasını yerdeki kartlarda sırayla yürü.', 'teacher', 'First work alone, then in pairs, then in groups.', ['pair', 'group', 'alone'], ['alone', 'pair', 'group'], 'Alone: tek; pair: iki; group: daha çok.'),
-        order('Çalışma sırasını yerdeki kartlarda sırayla yürü.', 'teacher', 'Start in groups. Then work in pairs. Finish alone.', ['pair', 'group', 'alone'], ['group', 'pair', 'alone'], '“Start”, “then”, “finish” sırayı söyler.')],
+        pairs('Arkadaşlarını Ms Demir’in söylediği masalara götür.', 'teacher', 'Maya and Leo, work in a pair at the red table. Ali, go to the blue table.', { maya: 'red', leo: 'red', ali: 'blue' }, ['red', 'blue'], '“Pair” iki kişilik grup demektir.'),
+        pairs('Arkadaşlarını Ms Demir’in söylediği masalara götür.', 'teacher', 'Nora and Sam are a pair. Blue table, please. Mert, the red table.', { nora: 'blue', sam: 'blue', mert: 'red' }, ['red', 'blue'], 'Her adın yanında söylenen rengi bul.')],
+      ['groups',
+        pairs('Kim tek, kim grupla çalışacak? Arkadaşlarını doğru masaya götür.', 'teacher', 'Ali, work alone. Maya, Leo and Nora, work in a group.', { ali: 'single', maya: 'group', leo: 'group', nora: 'group' }, ['single', 'group'], '“Alone” tek başına, “group” grup demektir.'),
+        pairs('Kim tek, kim grupla çalışacak? Arkadaşlarını doğru masaya götür.', 'teacher', 'Sam, Ece and Mert are a group today. Maya works alone.', { sam: 'group', ece: 'group', mert: 'group', maya: 'single' }, ['single', 'group'], '“Alone” tek başına, “group” grup demektir.')],
     ]),
-    lv(162, 'club', 'E_EX_PLACE_VALUE_COUNT', [
+    lv(162, 'independent', 'club', 'E_EX_PLACE_VALUE_COUNT', [
       ['pencils',
-        count('Kutuya istenen sayıda kalem koy, sonra onayla.', 'teacher', 'We need one hundred and twenty pencils.', 120, '“One hundred and twenty” = 100 + 20.', '✏️'),
-        count('Kutuya istenen sayıda kalem koy, sonra onayla.', 'teacher', 'We need two hundred and five pencils.', 205, '“Two hundred and five” = 200 + 5.', '✏️')],
+        count('Kutuya istenen sayıda kalem koy: onluk demete ya da tek kaleme dokun, sonra “Tamam”a bas.', 'teacher', 'We need twenty-three pencils.', 23, '“Twenty-three” = 20 + 3: iki onluk, üç tek.', 'pencil', { demo: demo('Bak: “twelve” için bir onluk demet ve iki tek kalem koyarım. Sıra sende.', 'Look! Twelve pencils.') }),
+        count('Kutuya istenen sayıda kalem koy, sonra “Tamam”a bas.', 'teacher', 'We need thirty-one pencils.', 31, '“Thirty-one” = 30 + 1: üç onluk, bir tek.', 'pencil')],
       ['label',
-        tap('Ms Demir’in istediği kutuyu bul.', 'teacher', 'Bring me box three hundred and fifty, please.', ['n305', 'n350', 'n315'], 'n350', '“Fifty” 50, “fifteen” 15, “five” 5.'),
-        tap('Ms Demir’in istediği kutuyu bul.', 'teacher', 'Bring me box four hundred and twelve, please.', ['n420', 'n402', 'n412'], 'n412', '“Twelve” on ikidir; “twenty” yirmi.')],
+        tap('Ms Demir’in istediği numaralı kutuya dokun.', 'teacher', 'Bring me box fourteen, please.', ['n14', 'n40', 'n13'], 'n14', '“Fourteen” 14, “forty” 40.'),
+        tap('Ms Demir’in istediği numaralı kutuya dokun.', 'teacher', 'Bring me box fifty, please.', ['n15', 'n50', 'n30'], 'n50', '“Fifty” 50, “fifteen” 15.')],
     ]),
-    lv(159, 'canteen', 'E_EX_OWNER_PRONOUN', [
+    lv(159, 'independent', 'canteen', 'E_EX_OWNER_PRONOUN', [
       ['give',
-        pairs('Kayıp eşyaları sahiplerine ver. Kimin ne aradığını duymak için dokun.', 'gul', 'Lost things! Ask your friends.', { notebook: 'maya', artcase: 'nora', card: 'leo' }, ['leo', 'maya', 'nora'], 'Arkadaşa dokun ve ne aradığını yeniden oku.', { lines: { maya: 'My notebook has got a yellow star.', nora: 'My art case is purple.', leo: 'No card, no soup! My lunch card!' } }),
-        pairs('Kayıp eşyaları sahiplerine ver. Kimin ne aradığını duymak için dokun.', 'gul', 'More lost things today!', { bottle: 'leo', scarf: 'maya', ball: 'nora' }, ['maya', 'nora', 'leo'], 'Arkadaşa dokun ve ne aradığını yeniden oku.', { lines: { maya: 'Where is my red scarf?', nora: 'I play basketball. My ball!', leo: 'I’m thirsty. Where is my bottle?' } })],
+        pairs('Kayıp eşyaları sahiplerine ver. Önce arkadaşlara dokunup ne aradıklarını öğren.', 'gul', 'Lost things! Ask your friends.', { notebook: 'maya', artcase: 'nora', lunch: 'leo' }, ['leo', 'maya', 'nora'], 'Arkadaşın ne aradığını yeniden dinle.', { lines: { maya: 'My notebook has got a yellow star.', nora: 'My art case is purple.', leo: 'No card, no soup! My lunch card!' } }),
+        pairs('Kayıp eşyaları sahiplerine ver. Önce arkadaşlara dokunup ne aradıklarını öğren.', 'gul', 'More lost things today!', { bottle: 'leo', scarf: 'maya', ball: 'nora' }, ['maya', 'nora', 'leo'], 'Arkadaşın ne aradığını yeniden dinle.', { lines: { maya: 'Where is my red scarf?', nora: 'I play basketball. My ball!', leo: 'I’m thirsty. Where is my water bottle?' } })],
       ['whose',
-        words('Gül Hanım’ın sorusunu kartlarla cevapla: defter Maya’nın.', 'gul', 'Whose notebook is it?', ['notebook.', 'It’s', 'his', 'her'], ['It’s', 'her', 'notebook.'], 'Maya kız öğrenci: “her”.'),
-        words('Gül Hanım’ın sorusunu kartlarla cevapla: şişe Leo’nun.', 'gul', 'Whose bottle is it?', ['her', 'bottle.', 'It’s', 'his'], ['It’s', 'his', 'bottle.'], 'Leo erkek öğrenci: “his”.')],
+        words('Gül Hanım defterin kimin olduğunu soruyor. Defter Maya’nın: kartlarla söyle.', 'gul', 'Whose notebook is it?', ['notebook.', 'It’s', 'his', 'her'], ['It’s', 'her', 'notebook.'], 'Maya kız: “her”. Erkek için “his” denir.'),
+        words('Gül Hanım şişenin kimin olduğunu soruyor. Şişe Leo’nun: kartlarla söyle.', 'gul', 'Whose bottle is it?', ['her', 'bottle.', 'It’s', 'his'], ['It’s', 'his', 'bottle.'], 'Leo erkek: “his”. Kız için “her” denir.')],
     ]),
-    lv(141, 'club', 'E_EX_ACTIVITY_REASON_MISMATCH', [
+    lv(141, 'independent', 'club', 'E_EX_ACTIVITY_REASON_MISMATCH', [
       ['take',
-        pairs('Her arkadaşını seveceği köşeye götür.', 'teacher', 'Ask them what they like.', { maya: 'artc', leo: 'sportc' }, ['artc', 'musicc', 'sportc'], 'Arkadaşa dokun: “because” sonrası nedenini söylüyor.', { lines: { maya: 'I like drawing because I love colours.', leo: 'I like running because it’s fun.' } }),
-        pairs('Her arkadaşını seveceği köşeye götür.', 'teacher', 'Two friends need a club.', { nora: 'musicc', ali: 'artc' }, ['artc', 'musicc', 'sportc'], 'Arkadaşa dokun ve sevdiği şeyi yeniden oku.', { lines: { nora: 'I like singing. I’ve got a good voice.', ali: 'I love painting because it’s relaxing.' } })],
+        pairs('Arkadaşlarını dokunup dinle, sonra seveceği köşeye götür.', 'teacher', 'Ask them what they like.', { maya: 'easel', leo: 'goal' }, ['easel', 'drum', 'goal'], '“Because” kelimesinden sonrası nedenini anlatır.', { lines: { maya: 'I like drawing because I love colours.', leo: 'I like running because it’s fun.' } }),
+        pairs('Arkadaşlarını dokunup dinle, sonra seveceği köşeye götür.', 'teacher', 'Two friends need a club.', { nora: 'drum', ali: 'easel' }, ['easel', 'drum', 'goal'], 'Arkadaşın neyi sevdiğini yeniden dinle.', { lines: { nora: 'I like singing and music. I’ve got a good voice.', ali: 'I love painting because it’s relaxing.' } })],
       ['why',
-        words('Sam’e neden resim kulübünü sevdiğini yaz.', 'sam', 'Why do you like the art club?', ['I can', 'Because', 'paint.', 'there'], ['Because', 'I can', 'paint.'], '“Why?” sorusuna “Because …” ile cevap verilir.'),
-        words('Sam’e neden müziği sevdiğini yaz.', 'sam', 'Why do you like music?', ['fun.', 'Because', 'it’s', 'at'], ['Because', 'it’s', 'fun.'], '“Because” + “it’s” + sıfat.')],
+        words('Sam resim kulübünü neden sevdiğini soruyor: “Çünkü resim yapabilirim.” Kartlarla söyle.', 'sam', 'Why do you like the art club?', ['I can', 'Because', 'paint.', 'there'], ['Because', 'I can', 'paint.'], '“Why?” sorusuna “Because …” ile cevap verilir.'),
+        words('Sam müziği neden sevdiğini soruyor: “Çünkü eğlenceli.” Kartlarla söyle.', 'sam', 'Why do you like music?', ['fun.', 'Because', 'it’s', 'at'], ['Because', 'it’s', 'fun.'], '“Because” + “it’s” + nasıl olduğu.')],
     ]),
-    lv(143, 'classroom', 'E_EX_ROLE_DUTY_LINK', [
+    lv(143, 'independent', 'classroom', 'E_EX_ROLE_DUTY_LINK', [
       ['tools',
-        pairs('Görev eşyalarını doğru arkadaşa ver.', 'teacher', 'Leo waters the plants. Maya collects the books. Nora cleans the board.', { can: 'leo', books: 'maya', sponge: 'nora' }, ['maya', 'nora', 'leo'], 'Cümleyi oku: kim hangi işi yapıyor?'),
-        pairs('Görev eşyalarını doğru arkadaşa ver.', 'teacher', 'Today Nora waters the plants, Leo cleans the board and Maya hands out paper.', { can: 'nora', sponge: 'leo', paper: 'maya' }, ['maya', 'nora', 'leo'], 'Görevler bugün değişti; yeniden oku.')],
+        pairs('Görev eşyalarını doğru arkadaşa ver.', 'teacher', 'Leo waters the plants. Maya collects the books. Nora cleans the board.', { can: 'leo', books: 'maya', sponge: 'nora' }, ['maya', 'nora', 'leo'], 'Her adın yanında hangi iş yazdığını bul.'),
+        pairs('Görev eşyalarını doğru arkadaşa ver.', 'teacher', 'Today Nora waters the plants, Leo cleans the board and Maya gets the paper.', { can: 'nora', sponge: 'leo', paper: 'maya' }, ['maya', 'nora', 'leo'], 'Görevler bugün değişti: cümleyi yeniden dinle.')],
       ['fix',
-        tap('Sınıfta yarım kalan işe git.', 'teacher', 'The books are tidy and the board is clean, but the plants are thirsty.', ['books', 'sponge', 'can'], 'can', '“Thirsty plants” sulanmak ister.'),
-        tap('Sınıfta yarım kalan işe git.', 'teacher', 'The plants are fine, but the board is dirty.', ['books', 'sponge', 'can'], 'sponge', '“Dirty board” silinmelidir.')],
+        tap('Yarım kalan işi bul ve ona dokun.', 'teacher', 'The books are tidy and the board is clean, but the plants are thirsty.', ['books', 'board', 'plants'], 'plants', '“The plants are thirsty” çiçekler susuz demektir.'),
+        tap('Yarım kalan işi bul ve ona dokun.', 'teacher', 'The plants are fine, but the board is dirty.', ['books', 'board', 'plants'], 'board', '“The board is dirty” tahta kirli demektir.')],
     ]),
-    lv(158, 'club', 'E_EX_FREQUENCY_COUNT', [
+    lv(158, 'independent', 'club', 'E_EX_FREQUENCY_COUNT', [
       ['week',
-        multi('Takvimde Ece’nin söylediği günleri işaretle, sonra onayla.', 'ece', 'I play tennis on Monday and Friday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['mon', 'fri'], 'Monday pazartesi, Friday cuma.'),
-        multi('Takvimde Ece’nin söylediği günleri işaretle, sonra onayla.', 'ece', 'We have chess on Tuesday, Wednesday and Thursday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['tue', 'wed', 'thu'], 'Tuesday salı, Wednesday çarşamba, Thursday perşembe.')],
+        multi('Takvimde Ece’nin söylediği günlere dokun, sonra “Tamam”a bas.', 'ece', 'I play tennis on Monday and Friday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['mon', 'fri'], '“Monday” pazartesi, “Friday” cuma.'),
+        multi('Takvimde Ece’nin söylediği günlere dokun, sonra “Tamam”a bas.', 'ece', 'We have chess on Tuesday, Wednesday and Thursday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['tue', 'wed', 'thu'], '“Tuesday” salı, “Wednesday” çarşamba, “Thursday” perşembe.')],
       ['often',
-        count('Haftada kaç kez? Takvim sayacını ayarla.', 'mert', 'I swim twice a week.', 2, '“Twice a week” haftada iki kez.', '🏊'),
-        count('Haftada kaç kez? Takvim sayacını ayarla.', 'mert', 'I read every day, from Monday to Sunday.', 7, '“Every day” haftanın yedi günü.', '📖')],
+        multi('Mert’in yüzdüğü günlerin hepsine dokun, sonra “Tamam”a bas.', 'mert', 'I swim every day from Monday to Wednesday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['mon', 'tue', 'wed'], '“From Monday to Wednesday” pazartesiden çarşambaya her gün.'),
+        multi('Mert’in kitap okuduğu günlerin hepsine dokun, sonra “Tamam”a bas.', 'mert', 'I read every school day but not on Friday.', ['mon', 'tue', 'wed', 'thu', 'fri'], ['mon', 'tue', 'wed', 'thu'], '“But not on Friday” cuma hariç demektir.')],
     ]),
-    lv(171, 'corridor', 'E_INT_23', [
+    lv(171, 'independent', 'corridor', 'E_INT_23', [
       ['ask',
-        words('Duyuruda yer yazmıyor. Mert’e soruyu sor.', 'mert', 'There is a party on Friday!', ['the party?', 'Where', 'When', 'is'], ['Where', 'is', 'the party?'], 'Yer sorulurken “Where” kullanılır.'),
-        words('Duyuruda saat yazmıyor. Mert’e soruyu sor.', 'mert', 'The match is in the gym!', ['the match?', 'When', 'Where', 'is'], ['When', 'is', 'the match?'], 'Zaman sorulurken “When” kullanılır.')],
+        words('Mert parti olduğunu söylüyor ama yerini söylemiyor. Kartlarla yerini sor.', 'mert', 'There is a party on Friday!', ['the party?', 'Where', 'When', 'is'], ['Where', 'is', 'the party?'], 'Yer sorulurken “Where” kullanılır.'),
+        words('Mert maçın yerini söylüyor ama saatini söylemiyor. Kartlarla zamanını sor.', 'mert', 'The match is in the gym!', ['the match?', 'When', 'Where', 'is'], ['When', 'is', 'the match?'], 'Zaman sorulurken “When” kullanılır.')],
       ['pin',
-        pairs('Cevapları afişin doğru kutusuna yerleştir.', 'mert', 'It’s in the library, at two o’clock.', { a_library: 'slot_where', a_two: 'slot_when' }, ['slot_when', 'slot_where'], '“Where” yer, “When” zaman kutusudur.'),
-        pairs('Cevapları afişin doğru kutusuna yerleştir.', 'mert', 'Come to the gym at half past four.', { a_gym: 'slot_where', a_half: 'slot_when' }, ['slot_when', 'slot_where'], 'Yeri WHERE kutusuna, saati WHEN kutusuna koy.')],
+        pairs('Mert’in cevabındaki iki parçayı afişin doğru kutusuna as.', 'mert', 'It’s in the library, at two o’clock.', { a_library: 'slot_where', a_two: 'slot_when' }, ['slot_when', 'slot_where'], '“Where” yer, “When” zaman kutusudur.'),
+        pairs('Mert’in cevabındaki iki parçayı afişin doğru kutusuna as.', 'mert', 'Come to the gym at half past four.', { a_gym: 'slot_where', a_half: 'slot_when' }, ['slot_when', 'slot_where'], 'Yeri WHERE kutusuna, saati WHEN kutusuna koy.')],
     ]),
-    lv(174, 'classroom', 'E_INT_26', [
+    lv(174, 'independent', 'classroom', 'E_INT_26', [
       ['collect',
-        count('İstenen sayıda kitabı topla, sonra onayla.', 'sam', 'Please bring fourteen books to our table.', 14, '“Fourteen” on dört, “forty” kırk.', '📕'),
-        count('İstenen sayıda makası topla, sonra onayla.', 'sam', 'We need thirteen pairs of scissors.', 13, '“Thirteen” on üç, “thirty” otuz.', '✂️')],
+        count('Masaya istenen sayıda kitap koy: onluk yığına ya da tek kitaba dokun, sonra “Tamam”a bas.', 'sam', 'Please bring fourteen books to our table.', 14, '“Fourteen” 14, “forty” 40.', 'book'),
+        count('Masaya istenen sayıda kitap koy, sonra “Tamam”a bas.', 'sam', 'We need twelve books, please.', 12, '“Twelve” on iki, “twenty” yirmi.', 'book')],
       ['deliver',
         pairs('Malzemeleri söylenen masaya götür.', 'sam', 'Glue for the red table and paper for the blue table, please.', { glue: 'red', paper: 'blue' }, ['blue', 'red'], '“Glue” yapıştırıcı, “paper” kâğıt.'),
         pairs('Malzemeleri söylenen masaya götür.', 'sam', 'The blue table needs crayons. The red table needs a ruler.', { crayons: 'blue', ruler: 'red' }, ['red', 'blue'], '“Crayons” pastel boya, “ruler” cetvel.')],
     ]),
-    lv(173, 'club', 'E_INT_25', [
+    lv(173, 'transfer', 'club', 'E_INT_25', [
       ['path',
-        order('Oyun parkurunu kur: durakları kurala göre sırayla seç.', 'ece', 'First you read, next you draw, then you sing.', ['st_draw', 'st_sing', 'st_read'], ['st_read', 'st_draw', 'st_sing'], '“First, next, then” sırayı verir.'),
-        order('Oyun parkurunu kur: durakları kurala göre sırayla seç.', 'ece', 'You sing before you read. You draw at the end.', ['st_draw', 'st_sing', 'st_read'], ['st_sing', 'st_read', 'st_draw'], '“Before” önce, “at the end” en sonda.')],
-      ['play',
-        count('Zar gibi adım say: piyonu doğru kareye götür.', 'ece', 'Go five steps. Then go three more steps.', 8, 'Beş adım ve üç adım daha: sekiz.', '👣'),
-        count('Piyonu doğru kareye götür.', 'ece', 'Go nine steps. Oh! Go back two steps.', 7, '“Go back” geri git: dokuzdan iki geri.', '👣')],
+        order('Oyun parkurunda duraklara Ece’nin kuralındaki sırayla yürü.', 'ece', 'First you read, next you draw, then you sing.', ['st_draw', 'st_sing', 'st_read'], ['st_read', 'st_draw', 'st_sing'], '“First”, “next”, “then” sırayı verir.'),
+        order('Oyun parkurunda duraklara Ece’nin kuralındaki sırayla yürü.', 'ece', 'You sing before you read. You draw at the end.', ['st_draw', 'st_sing', 'st_read'], ['st_sing', 'st_read', 'st_draw'], '“Before” önce, “at the end” en sonda demektir.')],
+      ['steps',
+        count('Piyonu yürüt: her dokunuş bir kare. Bitince “Tamam”a bas.', 'ece', 'Go five steps. Then go three more steps.', 8, '“Five steps” ve “three more” toplam sekiz kare.', 'step'),
+        count('Piyonu yürüt: her dokunuş bir kare. Bitince “Tamam”a bas.', 'ece', 'Go nine steps. Oh! Go back two steps.', 7, '“Go back two” iki kare geri demektir.', 'step')],
     ]),
-    lv(166, 'club', 'E_INT_18', [
+    lv(166, 'transfer', 'club', 'E_INT_18', [
       ['clash',
-        pairs('Etkinlik kartlarını doğru saate as.', 'teacher', 'The flag team meets at eight. The choir sings at nine.', { e_choir: 'h9', e_flag: 'h8' }, ['h8', 'h9', 'h10'], 'Her etkinliğin yanındaki saati oku.'),
-        pairs('Etkinlik kartlarını doğru saate as.', 'teacher', 'The dance is at ten and the quiz is at eight.', { e_dance: 'h10', e_quiz: 'h8' }, ['h8', 'h9', 'h10'], '“Eight” sekiz, “ten” on.')],
+        pairs('Etkinlik kâğıtlarını doğru saatin altına as.', 'teacher', 'The flag team meets at eight. The choir sings at nine.', { e_choir: 'h9', e_flag: 'h8' }, ['h8', 'h9', 'h10'], 'Her etkinliğin yanında söylenen saati bul.'),
+        pairs('Etkinlik kâğıtlarını doğru saatin altına as.', 'teacher', 'The dance is at ten and the quiz is at eight.', { e_dance: 'h10', e_quiz: 'h8' }, ['h8', 'h9', 'h10'], '“Eight” sekiz, “ten” on.')],
       ['free',
-        tap('Toplantı için boş saati bul.', 'teacher', 'We can’t meet at eight or at ten. We are busy.', ['h8', 'h9', 'h10'], 'h9', '“Busy” dolu demektir; kalan saati seç.'),
-        tap('Gösteri için boş saati bul.', 'teacher', 'Nine and ten are full. When is the hall free?', ['h8', 'h9', 'h10'], 'h8', '“Full” dolu; “free” boş.')],
+        tap('Toplantı yapılabilecek boş saate dokun.', 'teacher', 'We can’t meet at eight or at ten. We are busy.', ['h8', 'h9', 'h10'], 'h9', '“Busy” dolu demektir; kalan saati seç.'),
+        tap('Gösteri yapılabilecek boş saate dokun.', 'teacher', 'Nine and ten are full. When is the hall free?', ['h8', 'h9', 'h10'], 'h8', '“Full” dolu, “free” boş demektir.')],
     ]),
-    lv('006', 'bedroom', 'E_ENG_6_1_L2_3', [
+    lv('006', 'transfer', 'bedroom', 'E_ENG_6_1_L2_3', [
       ['pack',
-        multi('Duyuruda istenen eşyaları çantaya seç, sonra onayla.', 'teacher', 'Tomorrow is Republic Day. Bring your flag and your water.', ['ball', 'flag', 'books', 'bottle', 'scarf'], ['flag', 'bottle'], '“Flag” bayrak, “water” su.'),
-        multi('Duyuruda istenen eşyaları çantaya seç, sonra onayla.', 'teacher', 'We have a show tomorrow. Please bring a red scarf and your crayons.', ['flag', 'bottle', 'scarf', 'books', 'crayons'], ['scarf', 'crayons'], '“Scarf” atkı, “crayons” pastel boya.')],
+        pairs('Yarın için anonsu dinle. İstenen eşyaları çantaya koy.', 'teacher', 'Tomorrow is Republic Day. Bring your flag and your water bottle.', { flag: 'bag', bottle: 'bag', scarf: null, books: null }, ['bag'], '“Flag” bayrak, “water bottle” su şişesi.', { listen: true }),
+        pairs('Yarın için anonsu dinle. İstenen eşyaları çantaya koy.', 'teacher', 'We have a show tomorrow. Please bring a red scarf and your crayons.', { scarf: 'bag', crayons: 'bag', flag: null, ball: null }, ['bag'], '“Scarf” atkı, “crayons” pastel boya.', { listen: true })],
       ['alarm',
-        clock('Duyurudaki saate göre çalar saati kur.', 'teacher', 'Please be at school at eight o’clock.', '8:00', '“Eight o’clock” tam sekizdir.'),
-        clock('Duyurudaki saate göre çalar saati kur.', 'teacher', 'Please come at quarter to eight.', '7:45', '“Quarter to eight” sekize çeyrek var.')],
-    ], 'independent'),
-    lv(165, 'bedroom', 'E_INT_17', [
+        clock('Anonsu dinle ve çalar saati okula gitme saatine kur.', 'teacher', 'Please be at school at eight o’clock.', '8:00', '“Eight o’clock” tam sekizdir.', { listen: true }),
+        clock('Anonsu dinle ve çalar saati okula gitme saatine kur.', 'teacher', 'Please come at quarter to eight.', '7:45', '“Quarter to eight” sekize çeyrek var demektir.', { listen: true })],
+    ]),
+    lv(165, 'transfer', 'bedroom', 'E_INT_17', [
       ['tidy',
-        pairs('Odanı topla: her eşyayı yerine koy.', 'gul', 'Put your books on the shelf and your ball in the box.', { books: 'shelf', ball: 'box' }, ['box', 'desk', 'shelf'], '“On the shelf” rafa, “in the box” kutuya.'),
-        pairs('Odanı topla: her eşyayı yerine koy.', 'gul', 'Put the crayons on the desk and the scarf in the box.', { crayons: 'desk', scarf: 'box' }, ['shelf', 'box', 'desk'], '“On the desk” masaya, “in the box” kutuya.')],
+        pairs('Akşam oldu. Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Put your books on the shelf and your ball in the box.', { books: 'shelf', ball: 'box' }, ['box', 'desk', 'shelf'], '“On the shelf” rafa, “in the box” kutuya.'),
+        pairs('Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Put the crayons on the desk and the scarf in the box.', { crayons: 'desk', scarf: 'box' }, ['shelf', 'box', 'desk'], '“On the desk” sıranın üstüne, “in the box” kutuya.')],
       ['night',
-        order('Akşam sırasını yap: kartlara sırayla git.', 'gul', 'First do your homework. Then have dinner. Then go to bed.', ['n_bed', 'n_home', 'n_dinner'], ['n_home', 'n_dinner', 'n_bed'], '“Homework” ödev, “dinner” akşam yemeği.'),
-        order('Akşam sırasını yap: kartlara sırayla git.', 'gul', 'Have a shower before dinner. Read after dinner.', ['n_read', 'n_dinner', 'n_shower'], ['n_shower', 'n_dinner', 'n_read'], '“Before” önce, “after” sonra.')],
+        order('Akşam işlerini söylenen sırayla yap: eşyalara sırayla yürü.', 'gul', 'First do your homework. Then have dinner. Then go to bed.', ['n_bed', 'n_home', 'n_dinner'], ['n_home', 'n_dinner', 'n_bed'], '“Homework” ödev, “dinner” akşam yemeği, “bed” yatak.'),
+        order('Akşam işlerini söylenen sırayla yap: eşyalara sırayla yürü.', 'gul', 'Have a shower before dinner. Read after dinner.', ['n_read', 'n_dinner', 'n_shower'], ['n_shower', 'n_dinner', 'n_read'], '“Before” önce, “after” sonra demektir.')],
     ]),
   ];
-  // Levels that still live in the older world (bundle.js), in play order after the morning.
-  const OLDER = '001 002 003 004 005 007 008 009 010 011 013 014 015 016 017 018 019 020 021 022 023 024 025 026 027 028 029 030 031 032 033 034 035 036 037 038 039 040 041 042 043 044 045 046 047 048 049 050 051 052 053 054 055 056 057 058 059 060 061 142 147 150 160 161 163 175'.split(' ');
-  const LEVELS = [...DAY.map((d) => ({ id: d.level, phase: d.phase })), ...OLDER.map((n) => ({ id: L(n) }))];
-  const ERROR_TO_LEVEL = {"E_SCHOOL_EVENT_CONTEXT":"G06-04-01-L001","E_SCHOOL_EVENT_EVIDENCE":"G06-04-01-L001","E_CLASSROOM_PREDICTION_CLUE":"G06-04-01-L002","E_CLASSROOM_PREDICTION":"G06-04-01-L002","E_VISITOR_GUIDE_CLUE":"G06-04-01-L003","E_ENG_6_1_L1_3":"G06-04-01-L003","E_ENG_6_1_L2_1":"G06-04-01-L004","E_ENG_6_1_L2_2":"G06-04-01-L005","E_ENG_6_1_L2_3":"G06-04-01-L006","E_ENG_6_1_L3_1":"G06-04-01-L007","E_ENG_6_1_L3_2":"G06-04-01-L008","E_ENG_6_1_L3_3":"G06-04-01-L009","E_ENG_6_1_L4_1":"G06-04-01-L010","E_ENG_6_1_L4_2":"G06-04-01-L011","E_ENG_6_1_L4_3":"G06-04-01-L012","E_ENG_6_1_P1_2":"G06-04-01-L014","E_ENG_6_1_P1_3":"G06-04-01-L015","E_ENG_6_1_R1_1":"G06-04-01-L016","E_ENG_6_1_R1_2":"G06-04-01-L017","E_ENG_6_1_R1_3":"G06-04-01-L018","E_ENG_6_1_R2_1":"G06-04-01-L019","E_ENG_6_1_R2_2":"G06-04-01-L020","E_ENG_6_1_R2_3":"G06-04-01-L021","E_ENG_6_1_R3_1":"G06-04-01-L022","E_ENG_6_1_R3_2":"G06-04-01-L023","E_ENG_6_1_R3_3":"G06-04-01-L024","E_ENG_6_1_R4_1":"G06-04-01-L025","E_ENG_6_1_R4_2":"G06-04-01-L026","E_ENG_6_1_R4_3":"G06-04-01-L027","E_ENG_6_1_V1_1":"G06-04-01-L028","E_ENG_6_1_V1_2":"G06-04-01-L029","E_ENG_6_1_V1_3":"G06-04-01-L030","E_ENG_6_1_G1_1":"G06-04-01-L031","E_ENG_6_1_G1_2":"G06-04-01-L032","E_ENG_6_1_G1_3":"G06-04-01-L033","E_ENG_6_1_W1_1":"G06-04-01-L034","E_ENG_6_1_W1_2":"G06-04-01-L035","E_ENG_6_1_W1_3":"G06-04-01-L036","E_ENG_6_1_W2_1":"G06-04-01-L037","E_ENG_6_1_W2_2":"G06-04-01-L038","E_ENG_6_1_W2_3":"G06-04-01-L039","E_ENG_6_1_W3_1":"G06-04-01-L040","E_ENG_6_1_W3_2":"G06-04-01-L041","E_ENG_6_1_W3_3":"G06-04-01-L042","E_ENG_6_1_W4_1":"G06-04-01-L043","E_ENG_6_1_W4_2":"G06-04-01-L044","E_ENG_6_1_W4_3":"G06-04-01-L045","E_ENG_6_1_W5_1":"G06-04-01-L046","E_ENG_6_1_W5_2":"G06-04-01-L047","E_ENG_6_1_W5_3":"G06-04-01-L048","E_ENG_6_1_W6_1":"G06-04-01-L049","E_ENG_6_1_W6_2":"G06-04-01-L050","E_ENG_6_1_W6_3":"G06-04-01-L051","E_ENG_6_1_S1_1":"G06-04-01-L052","E_ENG_6_1_S1_2":"G06-04-01-L053","E_ENG_6_1_S1_3":"G06-04-01-L054","E_ENG_6_1_P1_1":"G06-04-01-L013","E_ENG_6_1_S2_2":"G06-04-01-L056","E_ENG_6_1_S2_3":"G06-04-01-L057","E_ENG_6_1_S3_1":"G06-04-01-L058","E_ENG_6_1_S3_2":"G06-04-01-L059","E_ENG_6_1_S3_3":"G06-04-01-L060","E_ENG_6_1_S4_1":"G06-04-01-L061","E_ENG_6_1_S2_1":"G06-04-01-L055","E_EX_SCHOOL_MAP_DETAIL":"G06-04-01-L139","E_EX_SCHOOL_START_FINISH_SWAP":"G06-04-01-L140","E_EX_ACTIVITY_REASON_MISMATCH":"G06-04-01-L141","E_EX_RULE_POLARITY":"G06-04-01-L142","E_EX_ROLE_DUTY_LINK":"G06-04-01-L143","E_EX_CLASSROOM_OBJECT_LOCATION":"G06-04-01-L144","E_EX_GROUP_LAYOUT_SEQUENCE":"G06-04-01-L145","E_EX_GROUP_PREFERENCE_REASON":"G06-04-01-L145","E_EX_PERMISSION_REQUEST_FORM":"G06-04-01-L146","E_EX_PERMISSION_REQUEST_RESPONSE":"G06-04-01-L146","E_EX_LISTENING_TURN_TAKING":"G06-04-01-L147","E_EX_PROHIBITION_POLARITY":"G06-04-01-L148","E_EX_ROUTE_EVIDENCE":"G06-04-01-L149","E_EX_ROLE_STATION_BALANCE":"G06-04-01-L150","E_EX_HABIT_VS_NOW":"G06-04-01-L157","E_EX_FREQUENCY_COUNT":"G06-04-01-L158","E_EX_OWNER_PRONOUN":"G06-04-01-L159","E_EX_ADVERB_ORDER":"G06-04-01-L160","E_EX_TAG_TIME_HELPER":"G06-04-01-L161","E_EX_PLACE_VALUE_COUNT":"G06-04-01-L162","E_EX_INSTRUCTION_ACTION":"G06-04-01-L163","E_INT_18":"G06-04-01-L166","E_INT_23":"G06-04-01-L171","E_INT_25":"G06-04-01-L173","E_INT_26":"G06-04-01-L174","E_INT_27":"G06-04-01-L175","E_INT_17":"G06-04-01-L165"};
+
+  const LEVELS = DAY.map((d) => ({ id: d.level, phase: d.phase }));
+  const ERROR_TO_LEVEL = Object.fromEntries(DAY.map((d) => [d.code, d.level]));
   const FLAT = DAY.flatMap((d) => d.tasks.map((t) => ({ ...t, level: d.level, phase: d.phase, place: d.place, code: d.code })));
 
   const task = (s) => FLAT[s.ti];
-  const variant = (s) => task(s).v[s.round];
-  const taskId = (s) => `${task(s).level}-${task(s).id}-${s.round}`;
+  const variant = (s) => task(s).v[s.round % 2];
+  const taskId = (s) => `${task(s).level}-${task(s).id}-${s.round % 2}`;
+  // A listening task counts as listening only while the text stays hidden.
+  const mode = (s) => (variant(s).listen ? (s.read ? 'reading' : 'listening') : 'reading');
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: task(s).level, ...payload } });
-  function startTask(s) { Object.assign(s, { step: 'play', seq: [], held: null, n: 0, hour: 7, min: 0, dirty: false, hint: 0, msg: null }); }
+  // After a mistake, or in a guided level, a sparkle shows where to start.
+  const helped = (s) => s.tries >= 2 || (s.tries >= 1 && ['model', 'guided'].includes(task(s).phase)) || Boolean(s.hint > 1);
+  function startTask(s) {
+    Object.assign(s, { step: s.tries === 0 && variant(s).demo ? 'demo' : 'play', seq: [], held: null, n: 0, hour: 7, min: 0, dirty: false, hint: 0, read: false, msg: null });
+  }
   function startLevel(s) { if (s.round === 0 && (s.ti === 0 || FLAT[s.ti - 1].level !== task(s).level)) event(s, 'level_started', { phase: task(s).phase }); }
-  function attempt(s, ok, response) {
-    event(s, 'attempt', { taskId: taskId(s), stepId: `${taskId(s)}-${s.seq.length}`, correct: ok, errorCode: ok ? null : task(s).code, hintLevel: s.hint, response: String(response) });
-    if (!ok) { s.dirty = true; s.msg = 'why'; s.seq = []; }
+
+  const name = (id) => (NAMES[id] ? NAMES[id][0] : id);
+  const tr = (id) => (NAMES[id] ? NAMES[id][1] : id);
+  // What was wrong, said for this kind of mistake; the task's own clue follows it.
+  function reason(q, kind, x, want) {
+    if (kind === 'wrong-thing') return `Dokunduğun ${tr(x)} (${name(x)}). İstenen o değil.`;
+    if (kind === 'wrong-order') return `${tr(x)} (${name(x)}) sırada var ama daha sonra. Önce söylenen başka.`;
+    if (kind === 'not-needed') return `${tr(x)} (${name(x)}) bu cümlede istenmedi.`;
+    if (kind === 'wrong-place') return `${tr(x)} doğru eşya, ama yeri ${tr(want)} değil.`;
+    if (kind === 'word-order') return `“${x}” kartı bu sıraya gelmiyor.`;
+    if (kind === 'extra-word') return `“${x}” kartı bu cümlede kullanılmıyor.`;
+    if (kind === 'missing') return 'Eksik var: söylenenlerin hepsini seçmedin.';
+    if (kind === 'extra') return `${tr(x)} bu söze uymuyor.`;
+    if (kind === 'too-few') return `${x} tane koydun; daha fazlası gerekiyordu.`;
+    if (kind === 'too-many') return `${x} tane koydun; bu fazla.`;
+    if (kind === 'teen-ty') return `${x} tane koydun. “-teen” ile “-ty” sayılarını karıştırma.`;
+    if (kind === 'wrong-hour') return `Saati ${x} yaptın. Kısa ibre (saat) yanlış yerde.`;
+    if (kind === 'wrong-minute') return `Saati ${x} yaptın. Saat doğru, uzun ibre (dakika) yanlış.`;
+    return '';
+  }
+  function attempt(s, ok, response, kind = null, x, want) {
+    const q = variant(s);
+    event(s, 'attempt', { taskId: taskId(s), stepId: `${taskId(s)}-${s.seq.length}`, correct: ok, errorCode: ok ? null : task(s).code, errorKind: kind, hintLevel: s.hint, mode: mode(s), response: String(response) });
+    if (!ok) { s.dirty = true; s.msg = `${reason(q, kind, x, want)} ${q.why}`; }
   }
   function advance(s) {
-    if (s.dirty && s.round === 0) { s.round = 1; startTask(s); return; }
-    s.records.push({ level: task(s).level, clean: s.round === 0 && !s.dirty && !s.hint });
+    const clean = !s.dirty && !s.hint && !helped(s);
+    // A slip brings the other version of the task; the third try is solved with help and never counts as mastery.
+    if (s.dirty && s.tries < 2) { s.tries += 1; s.round += 1; startTask(s); return; }
+    s.records.push({ level: task(s).level, task: task(s).id, clean: clean && s.tries === 0 });
     const next = FLAT[s.ti + 1];
     if (!next || next.level !== task(s).level) {
       const mine = s.records.filter((r) => r.level === task(s).level);
       event(s, 'level_completed', { phase: task(s).phase, tasksTotal: mine.length, tasksCorrect: mine.length, tasksIndependentCorrect: mine.filter((r) => r.clean).length });
     }
-    if (!next) { s.done = true; return; }
-    s.ti += 1; s.round = 0; startTask(s); startLevel(s);
+    if (!next) { s.done = true; event(s, 'game_completed', { tasksTotal: s.records.length, tasksIndependentCorrect: s.records.filter((r) => r.clean).length }); return; }
+    s.ti += 1; s.round = 0; s.tries = 0; startTask(s); startLevel(s);
   }
 
-  function init() { return { v: 'day1', step: 'intro', look: 0, ti: 0, round: 0, held: null, n: 0, seq: [], hour: 7, min: 0, dirty: false, hint: 0, msg: null, done: false, records: [], events: [], greeted: false }; }
+  function init() { return { v: 'day2', step: 'intro', look: 0, ti: 0, round: 0, tries: 0, held: null, n: 0, seq: [], hour: 7, min: 0, dirty: false, hint: 0, read: false, msg: null, done: false, records: [], events: [] }; }
   function ids(s) {
     if (s.done) return [];
     if (s.step === 'intro') return [...Array.from({ length: LOOKS }, (_, i) => `look-${i}`), 'start'];
+    if (s.step === 'demo') return ['go'];
     if (s.step === 'right') return ['next'];
     const q = variant(s);
-    const open = q.type === 'words' ? q.spots.filter((w) => !s.seq.includes(w)) : q.type === 'pairs' ? q.spots.filter((w) => (q.map[w] ? !s.seq.includes(w) : Boolean(s.held))) : q.type === 'multi' ? [...q.spots, 'ok'] : q.spots;
-    return [...open.map((id) => `t-${id}`), ...(s.seq.length && (q.type === 'words' || q.type === 'order') ? ['undo'] : []), ...(s.hint ? [] : ['hint'])];
+    const open = q.type === 'words' ? q.spots.filter((w) => !s.seq.includes(w))
+      : q.type === 'pairs' ? q.spots.filter((w) => (w in q.map ? !s.seq.includes(w) : Boolean(s.held)))
+        : q.type === 'multi' ? [...q.spots, 'ok'] : q.spots;
+    return [...open.map((id) => `t-${id}`), ...(s.seq.length && (q.type === 'words' || q.type === 'order') ? ['undo'] : []), ...(s.hint > 1 ? [] : ['hint']), ...(q.listen && !s.read ? ['read'] : [])];
   }
-  // 'listen' only repeats the line on screen.
+  // 'listen' only repeats the line.
   const actions = (s) => [...ids(s).map((id) => ({ id })), ...(s.done ? [] : [{ id: 'listen', idle: true }])];
   function apply(s, a) {
     s.events = [];
@@ -256,8 +299,10 @@
     if (id === 'listen') return;
     if (id.startsWith('look-')) { s.look = Number(id.slice(5)); return; }
     if (id === 'start') { startLevel(s); startTask(s); return; }
+    if (id === 'go') { s.step = 'play'; return; }
     if (id === 'next') { advance(s); return; }
-    if (id === 'hint') { s.hint = 1; s.msg = 'why'; event(s, 'hint_used', { taskId: taskId(s), hintLevel: 1 }); return; }
+    if (id === 'hint') { s.hint += 1; s.msg = variant(s).why; event(s, 'hint_used', { taskId: taskId(s), hintLevel: s.hint }); return; }
+    if (id === 'read') { s.read = true; return; }
     if (id === 'undo') { s.seq.pop(); return; }
     const q = variant(s), x = id.slice(2);
     s.msg = null;
@@ -266,45 +311,54 @@
       else if (x === 'min') s.min = (s.min + 15) % 60;
       else {
         const set = `${s.hour}:${String(s.min).padStart(2, '0')}`, ok = set === q.time;
-        attempt(s, ok, set);
+        attempt(s, ok, set, ok ? null : s.hour !== Number(q.time.split(':')[0]) ? 'wrong-hour' : 'wrong-minute', set);
         if (ok) s.step = 'right';
       }
       return;
     }
     if (q.type === 'count') {
-      const add = { p100: 100, p10: 10, p1: 1 }[x];
-      if (add) s.n = Math.min(999, s.n + add);
+      const add = { ten: 10, one: 1 }[x];
+      if (add) s.n = Math.min(99, s.n + add);
       else if (x === 'clear') s.n = 0;
-      else { const ok = s.n === q.target; attempt(s, ok, s.n); if (ok) s.step = 'right'; else s.n = 0; }
+      else {
+        const ok = s.n === q.target, swapped = q.target >= 13 && q.target <= 19 && s.n === (q.target - 10) * 10;
+        attempt(s, ok, s.n, ok ? null : swapped ? 'teen-ty' : s.n < q.target ? 'too-few' : 'too-many', s.n);
+        if (ok) s.step = 'right'; else s.n = 0;
+      }
       return;
     }
     if (q.type === 'multi') {
       if (x !== 'ok') { if (s.seq.includes(x)) s.seq = s.seq.filter((v) => v !== x); else s.seq.push(x); return; }
-      const ok = s.seq.length === q.good.length && q.good.every((v) => s.seq.includes(v));
-      attempt(s, ok, [...s.seq].sort().join(' '));
-      if (ok) s.step = 'right';
+      const extra = s.seq.find((v) => !q.good.includes(v)), ok = !extra && s.seq.length === q.good.length;
+      attempt(s, ok, [...s.seq].sort().join(' '), ok ? null : extra ? 'extra' : 'missing', extra);
+      if (ok) s.step = 'right'; else s.seq = [];
       return;
     }
     if (q.type === 'pairs') {
       // Things are picked up freely; only putting one somewhere is an answer. Placed ones stay placed.
-      if (q.map[x]) { s.held = x; return; }
+      if (x in q.map) { s.held = x; return; }
       if (!s.held) return;
       const thing = s.held, ok = q.map[thing] === x;
       s.held = null;
-      const kept = [...s.seq];
-      attempt(s, ok, `${thing}>${x}`);
-      if (!ok) { s.seq = kept; return; }
+      attempt(s, ok, `${thing}>${x}`, ok ? null : q.map[thing] ? 'wrong-place' : 'not-needed', thing, x);
+      if (!ok) return;
       s.seq.push(thing);
       if (s.seq.length === q.good.length) s.step = 'right';
       return;
     }
-    if (x !== q.good[s.seq.length]) { attempt(s, false, [...s.seq, x].join(' ')); return; }
+    if (x !== q.good[s.seq.length]) {
+      const kind = q.type === 'words' ? (q.good.includes(x) ? 'word-order' : 'extra-word') : q.good.includes(x) ? 'wrong-order' : 'wrong-thing';
+      attempt(s, false, [...s.seq, x].join(' '), kind, x);
+      s.seq = [];
+      return;
+    }
     s.seq.push(x);
     if (s.seq.length === q.good.length) { attempt(s, true, s.seq.join(' ')); s.step = 'right'; }
   }
   function goodList(s) {
     if (s.done) return [];
     if (s.step === 'intro') return ['start'];
+    if (s.step === 'demo') return ['go'];
     if (s.step === 'right') return ['next'];
     const q = variant(s);
     if (q.type === 'clock') {
@@ -314,7 +368,7 @@
     if (q.type === 'count') {
       if (s.n > q.target) return ['t-clear'];
       const left = q.target - s.n;
-      return [left >= 100 ? 't-p100' : left >= 10 ? 't-p10' : left ? 't-p1' : 't-ok'];
+      return [left >= 10 ? 't-ten' : left ? 't-one' : 't-ok'];
     }
     if (q.type === 'multi') {
       const wrong = s.seq.find((v) => !q.good.includes(v)), miss = q.good.find((v) => !s.seq.includes(v));
@@ -325,12 +379,12 @@
   }
   function solve(state) {
     const s = JSON.parse(JSON.stringify(state)), out = [];
-    while (!s.done && out.length < 600) { const id = goodList(s)[0]; out.push(id); apply(s, { id }); }
+    while (!s.done && out.length < 700) { const id = goodList(s)[0]; out.push(id); apply(s, { id }); }
     return out;
   }
   function tags(s, a) {
     if (!a.id.startsWith('t-')) return [];
-    if (!['ok'].includes(a.id.slice(2)) && ['multi', 'count'].includes(variant(s).type)) return [];
+    if (a.id !== 't-ok' && ['multi', 'count'].includes(variant(s).type)) return [];
     const probe = JSON.parse(JSON.stringify(s));
     apply(probe, a);
     const at = probe.events.find((e) => e.type === 'attempt');
@@ -338,8 +392,8 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, DAY, TASKS: FLAT, LOOKS,
-    init, actions, apply, solve, tags, task, variant, taskId,
+    LEVELS, ERROR_TO_LEVEL, DAY, TASKS: FLAT, LOOKS, NAMES,
+    init, actions, apply, solve, tags, task, variant, taskId, helped, mode,
     goodActions: (s) => new Set(goodList(s)),
     status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : s.ti / FLAT.length),

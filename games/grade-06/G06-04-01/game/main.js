@@ -1,1 +1,1 @@
-/* Runtime entry is the source-built bundle.js loaded by game/index.html. */
+/* Runtime entry is day/main.js, loaded by index.html. */

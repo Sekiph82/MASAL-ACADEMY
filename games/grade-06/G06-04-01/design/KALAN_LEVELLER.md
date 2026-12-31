@@ -14,7 +14,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 1 — Sabah hazırlığı
 
-Çıktı ENG.6.1.G1. · Hata kodu E_EX_ROUTINE_TIME · Eylem: Saati kur, sonra eşyayı çantaya koy · Görsel/ses: yatak odası, çanta, çalar saat; zil sesi · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.G1. · Hata kodu E_EX_ROUTINE_TIME · Eylem: Saati kur, sonra eşyayı çantaya koy · Görsel/ses: yatak odası, çanta, çalar saat; zil sesi.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): saat 6:30–8:30 arasında değişir, eşya (kitap, beslenme, mont) ve sırası değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -26,7 +28,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 2 — Servis durağı
 
-Çıktı ENG.6.1.L2. · Hata kodu E_EX_TRANSPORT_WORD · Eylem: Duyulan araca bin · Görsel/ses: durak, otobüs, bisiklet, araba; motor sesi · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.L2. · Hata kodu E_EX_TRANSPORT_WORD · Eylem: Duyulan araca bin · Görsel/ses: durak, otobüs, bisiklet, araba; motor sesi.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): araç ve yolcu değişir; duraktaki araçların yeri karışır.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -38,7 +42,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 3 — Okul girişi
 
-Çıktı ENG.6.1.R1. · Hata kodu E_EX_SIGN_MEANING · Eylem: Tabelayı okuyup doğru kapıya git · Görsel/ses: kapı tabelaları · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.R1. · Hata kodu E_EX_SIGN_MEANING · Eylem: Tabelayı okuyup doğru kapıya git · Görsel/ses: kapı tabelaları.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): tabela metni ve kapı yeri değişir; bir sonraki sürümde kapı yerine eşya üzerindeki etiket okunur.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -50,7 +56,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 4 — Nöbet görevleri
 
-Çıktı ENG.6.1.V1. · Hata kodu E_EX_ROLE_WORD · Eylem: Rolü söylenen kişiye görev kartını ver · Görsel/ses: yaka kartları, görev kartları · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.V1. · Hata kodu E_EX_ROLE_WORD · Eylem: Rolü söylenen kişiye görev kartını ver · Görsel/ses: yaka kartları, görev kartları.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): rol–kişi eşlemesi değişir, kartı teslim alan kişiler yer değiştirir.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -62,7 +70,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 5 — Kulüp seçimi
 
-Çıktı ENG.6.1.S2. · Hata kodu E_EX_LIKE_DISLIKE · Eylem: Arkadaşı sevdiği kulübe götür · Görsel/ses: kulüp köşeleri · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.S2. · Hata kodu E_EX_LIKE_DISLIKE · Eylem: Arkadaşı sevdiği kulübe götür · Görsel/ses: kulüp köşeleri.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): sevilen/sevilmeyen etkinlik ve konuşan arkadaş değişir; olumsuz cümle başka yere düşer.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -74,7 +84,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 6 — Millî gün hazırlığı
 
-Çıktı ENG.6.1.W2. · Hata kodu E_EX_EVENT_DETAIL · Eylem: Afişe eksik bilgiyi kartlarla yerleştir · Görsel/ses: boş afiş, kartlar, bayrak · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.W2. · Hata kodu E_EX_EVENT_DETAIL · Eylem: Afişe eksik bilgiyi kartlarla yerleştir · Görsel/ses: boş afiş, kartlar, bayrak.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): tarih, yer, saat ve giysi değerleri değişir; bir sürümde dinlenir, birinde okunur.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -86,7 +98,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 7 — Tören provası
 
-Çıktı ENG.6.1.L3. · Hata kodu E_EX_ORDER_WORD · Eylem: Söylenen sırayla sahneye diz · Görsel/ses: sahne, dört öğrenci, bayrak · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.L3. · Hata kodu E_EX_ORDER_WORD · Eylem: Söylenen sırayla sahneye diz · Görsel/ses: sahne, dört öğrenci, bayrak.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): sıra sözcüğü (first/after/before/between/last) ve gösteri sırası değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -98,7 +112,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 8 — Ziyaretçi turu
 
-Çıktı ENG.6.1.S3. · Hata kodu E_EX_DIRECTION_WORD · Eylem: Ziyaretçiyi tarifle yürüt (yön karoları) · Görsel/ses: koridor planı, ok karoları · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.S3. · Hata kodu E_EX_DIRECTION_WORD · Eylem: Ziyaretçiyi tarifle yürüt (yön karoları) · Görsel/ses: koridor planı, ok karoları.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): başlangıç kapısı ve yön sırası değişir; iki adımlı tarif üç adıma çıkar.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -110,7 +126,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 9 — Nöbet raporu
 
-Çıktı ENG.6.1.W4. · Hata kodu E_EX_SENTENCE_ORDER · Eylem: Karışık kelimelerden rapor cümlesi kur · Görsel/ses: kelime kartları, rapor panosu · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.W4. · Hata kodu E_EX_SENTENCE_ORDER · Eylem: Karışık kelimelerden rapor cümlesi kur · Görsel/ses: kelime kartları, rapor panosu.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): kelime kartları yeni nesne, sayı ve zamanla gelir; çeldirici kart (is/are) değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -122,7 +140,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 10 — Sınıf eşyaları
 
-Çıktı ENG.6.2.V1. · Hata kodu E_EX_OBJECT_WORD · Eylem: Duyulan eşyayı öğretmene getir · Görsel/ses: eşya rafı · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.V1. · Hata kodu E_EX_OBJECT_WORD · Eylem: Duyulan eşyayı öğretmene getir · Görsel/ses: eşya rafı.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): istenen eşya ve rafın düzeni değişir; bir sürümde iki eşya istenir.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -134,7 +154,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 11 — Sıra sayıları
 
-Çıktı ENG.6.2.V1. · Hata kodu E_EX_ORDINAL · Eylem: Sıradaki doğru rafa/dolaba koy · Görsel/ses: numaralı dolaplar 1–50 · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.V1. · Hata kodu E_EX_ORDINAL · Eylem: Sıradaki doğru rafa/dolaba koy · Görsel/ses: numaralı dolaplar 1–50.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): sıra sayısı 1–50 içinde değişir; -st/-nd/-rd/-th biçimleri dönüşümlü gelir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -146,7 +168,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 12 — Sayma işi
 
-Çıktı ENG.6.2.V1. · Hata kodu E_EX_PLACE_VALUE · Eylem: Yüzlük, onluk, birlik paketlerle sayı kur · Görsel/ses: paketler, raf · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.V1. · Hata kodu E_EX_PLACE_VALUE · Eylem: Yüzlük, onluk, birlik paketlerle sayı kur · Görsel/ses: paketler, raf.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): sayı 100–500 içinde değişir; sıfır içeren ve teen/ty karışan sayılar ayrı sürüm olur.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -158,7 +182,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 13 — Sınıf kuralları panosu
 
-Çıktı ENG.6.2.G1. · Hata kodu E_EX_RULE_FORM · Eylem: Kuralı must / mustn’t sütununa as · Görsel/ses: iki sütunlu pano · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.G1. · Hata kodu E_EX_RULE_FORM · Eylem: Kuralı must / mustn’t sütununa as · Görsel/ses: iki sütunlu pano.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): kural ve sütun değişir; olumlu kuraldan sonra olumsuz sürüm gelir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -170,7 +196,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 14 — İzin sahnesi
 
-Çıktı ENG.6.2.S1. · Hata kodu E_EX_PERMISSION_REPLY · Eylem: Arkadaşın isteğine kartlarla cevap yaz · Görsel/ses: öğretmen masası, kartlar · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.S1. · Hata kodu E_EX_PERMISSION_REPLY · Eylem: Arkadaşın isteğine kartlarla cevap yaz · Görsel/ses: öğretmen masası, kartlar.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): istek, isteyen kişi ve cevabın olumlu/olumsuz oluşu değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -182,7 +210,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 15 — Şu anda ne oluyor
 
-Çıktı ENG.6.2.G1. · Hata kodu E_EX_PRESENT_PROGRESSIVE · Eylem: Sahneyi izle, cümleyi kartlarla kur · Görsel/ses: hareketli sınıf sahnesi · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.G1. · Hata kodu E_EX_PRESENT_PROGRESSIVE · Eylem: Sahneyi izle, cümleyi kartlarla kur · Görsel/ses: hareketli sınıf sahnesi.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): kişi, eylem ve sahnedeki yer değişir; tekil sürümün ardından çoğul gelir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -194,7 +224,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 16 — Haftalık plan
 
-Çıktı ENG.6.2.G1. · Hata kodu E_EX_FREQUENCY_WORD · Eylem: Takvimde sıklığı işaretle · Görsel/ses: haftalık takvim · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.G1. · Hata kodu E_EX_FREQUENCY_WORD · Eylem: Takvimde sıklığı işaretle · Görsel/ses: haftalık takvim.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): etkinlik, gün sayısı ve sıklık sözcüğü değişir.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -206,7 +238,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 17 — Grup çalışması
 
-Çıktı ENG.6.2.S3. · Hata kodu E_EX_GROUP_ROLE · Eylem: Rolü olan kişiyi masadaki yerine oturt · Görsel/ses: grup masası, rol kartları · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.S3. · Hata kodu E_EX_GROUP_ROLE · Eylem: Rolü olan kişiyi masadaki yerine oturt · Görsel/ses: grup masası, rol kartları.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): rol, kişi ve oturulacak yer değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -218,7 +252,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 18 — Ders programı
 
-Çıktı ENG.6.2.R1. · Hata kodu E_EX_TIMETABLE · Eylem: Programı okuyup doğru sınıfa git · Görsel/ses: program tablosu, dört kapı · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.R1. · Hata kodu E_EX_TIMETABLE · Eylem: Programı okuyup doğru sınıfa git · Görsel/ses: program tablosu, dört kapı.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): program tablosunun satırları ve sorulan saat değişir.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -230,7 +266,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 19 — Kütüphanede
 
-Çıktı ENG.6.2.L2. · Hata kodu E_EX_QUIET_INSTRUCTION · Eylem: Yönergeyi duyup uygun davranışı yap · Görsel/ses: okuma köşesi · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.L2. · Hata kodu E_EX_QUIET_INSTRUCTION · Eylem: Yönergeyi duyup uygun davranışı yap · Görsel/ses: okuma köşesi.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): yönerge ve yapılacak davranış değişir; bir sürümde yasak, birinde rica gelir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -242,7 +280,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 20 — Fen laboratuvarı
 
-Çıktı ENG.6.2.L3. · Hata kodu E_EX_SAFETY_RULE · Eylem: Güvenlik kuralına göre eşya seç · Görsel/ses: lab tezgâhı · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.L3. · Hata kodu E_EX_SAFETY_RULE · Eylem: Güvenlik kuralına göre eşya seç · Görsel/ses: lab tezgâhı.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): kural, malzeme ve tezgâh düzeni değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -254,7 +294,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 21 — Kantin sırası
 
-Çıktı ENG.6.2.S2. · Hata kodu E_EX_POLITE_REQUEST · Eylem: Kartlarla nazik istek kur · Görsel/ses: kantin tezgâhı, yiyecekler · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.S2. · Hata kodu E_EX_POLITE_REQUEST · Eylem: Kartlarla nazik istek kur · Görsel/ses: kantin tezgâhı, yiyecekler.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): yiyecek, adet ve nazik kalıp (Can I / May I / I would like) değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -266,7 +308,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 22 — Oyun kurma
 
-Çıktı ENG.6.2.W1. · Hata kodu E_EX_GAME_RULE · Eylem: Masa oyununa kural kartları diz ve oyna · Görsel/ses: oyun tahtası, piyon, zar · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.W1. · Hata kodu E_EX_GAME_RULE · Eylem: Masa oyununa kural kartları diz ve oyna · Görsel/ses: oyun tahtası, piyon, zar.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): kural kartları, tahta kareleri ve zar sonuçları değişir.
+MEB yeri: bu blokta yok.
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -278,7 +322,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 23 — Duyuru yazma
 
-Çıktı ENG.6.2.W2. · Hata kodu E_EX_NOTICE_PART · Eylem: Duyurunun eksik parçasını seçip diz · Görsel/ses: pano, kartlar · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.W2. · Hata kodu E_EX_NOTICE_PART · Eylem: Duyurunun eksik parçasını seçip diz · Görsel/ses: pano, kartlar.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): etkinlik, gün, saat ve yer parçası değişir; eksik parça her sürümde başkadır.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -290,7 +336,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 24 — Arkadaşa not
 
-Çıktı ENG.6.2.W3. · Hata kodu E_EX_MESSAGE_ORDER · Eylem: Notu selam–mesaj–imza sırasıyla kur · Görsel/ses: not kâğıdı · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.W3. · Hata kodu E_EX_MESSAGE_ORDER · Eylem: Notu selam–mesaj–imza sırasıyla kur · Görsel/ses: not kâğıdı.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): alıcı, mesaj ve imza değişir; kart sayısı üçten dörde çıkar.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -302,7 +350,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 25 — Günün sonu sohbeti
 
-Çıktı ENG.6.1.S4. · Hata kodu E_EX_DAY_REPORT · Eylem: Aileye günü resim sırasıyla anlat · Görsel/ses: akşam sofrası, olay resimleri · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.S4. · Hata kodu E_EX_DAY_REPORT · Eylem: Aileye günü resim sırasıyla anlat · Görsel/ses: akşam sofrası, olay resimleri.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): anlatılan gün olayları ve sıraları değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -314,7 +364,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 26 — Hafta sonu planı
 
-Çıktı ENG.6.2.S4. · Hata kodu E_EX_WEEKEND_ROUTINE · Eylem: Cumartesi/pazar panosuna etkinlik as · Görsel/ses: iki günlük pano · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.2.S4. · Hata kodu E_EX_WEEKEND_ROUTINE · Eylem: Cumartesi/pazar panosuna etkinlik as · Görsel/ses: iki günlük pano.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): gün, günün bölümü ve etkinlik değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
@@ -326,7 +378,9 @@ Blok sonlarındaki ara durak: 1., 3., 5., 7., 9., 11., 13., 15., 17., 19., 21., 
 
 ## Blok 27 — Yeni öğrenciye rehber
 
-Çıktı ENG.6.1.S1. · Hata kodu E_EX_HELP_OFFER · Eylem: Yeni öğrencinin sorununu dinle, doğru yardımı yap · Görsel/ses: koridor, kantin, kitaplık · İkinci sürüm: aynı eylem, başka ad/sayı/yer.
+Çıktı ENG.6.1.S1. · Hata kodu E_EX_HELP_OFFER · Eylem: Yeni öğrencinin sorununu dinle, doğru yardımı yap · Görsel/ses: koridor, kantin, kitaplık.
+Tekrar (yanlıştan sonra ve aynı blok içinde art arda): yeni öğrencinin sorunu ve yardımın yapılacağı yer değişir.
+MEB yeri: blok sonunda 1 soruluk ara durak (kaynak ve kullanım hakkı doğrulanana kadar BLOCKED).
 
 | No | Örnek görev | Doğru cevap ya da ölçüt | Yanlışın nedeni |
 |---|---|---|---|
