@@ -62,7 +62,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
         </template>
 
         <template v-else-if="S.stage === 'replay'">
-          <p class="note">{{ t('ui.watching', { helper: v.helper }) }}</p>
+          <p class="note" :data-ga-confirmed="planner.lastAction">{{ t('ui.watching', { helper: v.helper }) }}</p>
           <button class="soft" data-ga-action="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
         </template>
 
@@ -174,8 +174,8 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 18px 16px;
-  font-size: 1.05rem;
-  line-height: 1.45;
+  font-size: 1.15rem;
+  line-height: 1.4;
 }
 header {
   display: flex;
@@ -198,7 +198,7 @@ p {
 }
 .count {
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: 1.15rem;
   color: var(--ink-soft);
 }
 .hello {
@@ -209,7 +209,7 @@ p {
   color: var(--ink-soft);
 }
 .listen {
-  font-size: 0.9rem;
+  font-size: 1.15rem;
 }
 .ask {
   font-weight: 700;
@@ -298,7 +298,7 @@ p {
   margin: 6px 0;
   padding: 0;
   list-style: none;
-  font-size: 0.93rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 .terms li {
@@ -365,7 +365,7 @@ p {
   grid-column: 1 / -1;
 }
 .meters dt {
-  font-size: 0.82rem;
+  font-size: 1.15rem;
   color: var(--ink-soft);
 }
 .meters dd {
@@ -406,6 +406,12 @@ p {
   }
   h2 {
     font-size: 1.05rem;
+  }
+  .count,
+  .listen,
+  .terms,
+  .meters dt {
+    font-size: 0.9rem;
   }
   h3 {
     font-size: 0.95rem;
