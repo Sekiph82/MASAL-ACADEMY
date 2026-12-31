@@ -1,39 +1,32 @@
-# Seviye planı: 5 bölüm, 20 gerçekten farklı iş
+# Seviye planı: 20 oynanabilir level (21-180: KALAN_LEVELLER.md)
 
-Her iş için: çocuğun YAPTIĞI şey. Kavramlar yalnız programdakiler (KAYNAK.md). 1. bölüm oynanabilir; 2-5 plandır, yazılmış içerik değildir.
+| Level | Ad | Aşama | Kazanım | Çocuğun yaptığı | İlk durum | Durum sayısı | Hata kodları |
+|---|---|---|---|---|---|---|---|
+| 1 | Merdivenin önünde | guided | DKAB.6.3.2 | Eksik olanı yerine götür | Rafet Dede pazardan dönmüş, evinin önünde duruyor. Dokunup bak, sor; sonra eksik olanı sürükle. | 1 | E_ONUR, E_IHTIYAC |
+| 2 | Teneffüste | partial | DKAB.6.3.2 | Gerekeni, doğru biçimde götür | Sınıf arkadaşın Deniz teneffüste tek başına oturuyor. | 2 | E_ONUR, E_IHTIYAC |
+| 3 | Yağmurlu köşe | independent | DKAB.6.3.2 | Halinden anla, uygun olanı yap | Tezgâhın oradan ince bir miyavlama geliyor. Bu kez yol gösteren yok. | 2 | E_IHTIYAC, E_BEKLE |
+| 4 | Meydandaki fidan | transfer | DKAB.6.3.2 | Konuşamayan fidanı oku | Meydana dikilen genç fidanın bir derdi var gibi. O konuşamaz. | 2 | E_IHTIYAC |
+| 5 | Fotoğraf günü | partial | DKAB.6.3.2 | Kareyi kur, fotoğrafı çek | Mahalle albümüne “kimse darda değil, herkes saygı görüyor” karesi lazım. Üç yeri doldur. | 2 | E_ONUR, E_IHTIYAC |
+| 6 | Bir parçayı çıkar | independent | DKAB.6.3.2 | Zorluğu çıkar, sevgi kalsın | Bu karede bir zorluk var. Yalnız zorluğu çıkar; geriye güzel olan her şey kalsın. | 2 | E_IHTIYAC, E_BEKLE |
+| 7 | Kimse görmedi | independent | DKAB.6.3.2 | Zararı onarmanın adımlarını diz | Topun Sevim Hanım’ın saksısını devirdi. Kimse görmedi. Ne yapacaksan adım adım diz. | 2 | E_ONUR, E_SIRA |
+| 8 | Mahalle panosu | independent | DKAB.6.3.2 | Her isteği doğru yola koy | Panoda beş istek var. Her kartı yapılacağı yola sürükle. | 2 | E_IHTIYAC |
+| 9 | Rampa | transfer | DKAB.6.3.2 | Tahtayı yerleştir, yönünü çevir | Sevim Hanım tekerlekli sandalyesiyle kapısına çıkamıyor. Tahtayı koy; dokununca döner. | 2 | E_IHTIYAC, E_ONUR |
+| 10 | Rüzgârlı gece | transfer | DKAB.6.3.2 | Rüzgârı oku, yuvayı koy, kapısını çevir | Gece rüzgâr çıkacak. Yavrunun evini nereye, kapısı hangi yana koyacaksın? | 2 | E_IHTIYAC |
+| 11 | Sessiz kapı | transfer | DKAB.6.3.2 | Kapıyı çalmadan ulaştır | Üst komşu hasta. Nermin Abla çorba yaptı. Kapıdaki yazıya bakmadan bir şey yapma. | 2 | E_IHTIYAC, E_ONUR |
+| 12 | Mahalle sofrası | transfer | DKAB.6.3.2 | Her misafirin önüne yiyebileceğini koy | Ortak sofra kuruluyor. Her misafire dokun, sor; sonra tabakları yerine sürükle. | 2 | E_IHTIYAC |
+| 13 | Yeni komşu | transfer | DKAB.6.3.2 | Resim kartlarıyla yol kur | Leyla abla yeni taşındı, Türkçeyi az biliyor. Ekmek almak istiyor. Sözle değil, resimle yol kur. | 2 | E_SIRA |
+| 14 | Kuruyan çeşme | transfer | DKAB.6.3.4 | Sızıntıyı bul, onar | Çeşmeden su gelmiyor. Boruyu incele; sızan yeri bul. | 2 | E_SIRA, E_IHTIYAC |
+| 15 | Yamaca fidan | transfer | DKAB.6.3.4 | Suyun yolunu kes: çukur seç, fidan dik | Yağmur toprağı alıp götürüyor. Suyun yolunu incele; üç fidanı o yolu kesecek çukurlara dik. | 2 | E_IHTIYAC |
+| 16 | Kasaba kitaplığı | transfer | DKAB.6.3.4 | Rafı onar, kitapları okuruna göre diz | Kitaplığın bir rafı kopuk, bağış kitapları yerde. Kim okuyacak, ona göre diz. | 2 | E_SIRA, E_IHTIYAC |
+| 17 | Ustanın tezgâhı | transfer | DKAB.6.3.4 | Ustayı izle, adımları diz, sergile | Hasan Usta sepet örüyor. İzle, sor; adım kartlarını sırasıyla diz, bitmiş sepeti sergile. | 2 | E_SIRA, E_ONUR, E_IHTIYAC |
+| 18 | Meydan duvarı | transfer | DKAB.6.3.4 | Komşuları dinle, kavram kartını iple bağla | Meydan duvarına beş kart asılacak. Her komşuyu dinle; kartını ona bağla. | 2 | E_IHTIYAC |
+| 19 | Kemal Amca’ya ziyaret | assessment | DKAB.6.3.4 | Ziyaretin adımlarını onun isteğine göre diz | Sınıf duvarı için Kemal Amca’nın anısını yazacaksın. Ziyareti adım adım hazırla. | 2 | E_ONUR, E_IHTIYAC, E_SIRA |
+| 20 | Öneri kürsüsü | assessment | DKAB.6.3.4 | Gerekçelerini şehirden örneklerle destekle | “Vatan sevgisi önemlidir, çünkü…” Her gerekçenin altına şehirden iki örnek koy. | 2 | E_IHTIYAC |
 
-## Bölüm 1 — Önce anla (DKAB.6.3.2) — OYNANABİLİR
-1. Merdivenin önünde (örnek): yere ve kişiye bakar, sorar, eksik olan kabı seçer, taşımak yerine eline verir. Hata: E_ONUR, E_IHTIYAC, E_BEKLE, E_KANIT.
-2. Teneffüste (yardımlı): arkadaşının eksiğini bulur; nesneyi **ve söyleme biçimini** (yanında / uzaktan) seçer. Durumlar: aç ve utanıyor / yalnız / susuz.
-3. Yağmurlu köşe (yardımsız): konuşamayan canlıyı halinden okur, tanığa sorar. Durumlar: ıslak (kuru yuva koy) / annesi bekliyor (geri çekil) / ipe dolanmış (yetişkin çağır).
-4. Meydandaki fidan (yeni bağlam): toprağı, yaprağı, gövdeyi inceler; sorunu giderir. Durumlar: susuz / desteği kırık / çiğneniyor.
+Doğru cevap ölçütü ve her yanlışın metni `game/content.js` içinde kural kural yazılıdır (testle her durum çözülür).
 
-## Bölüm 2 — Adını koy (DKAB.6.3.2 a, c)
-5. Fotoğraf günü: iki komşuyu ve eşyaları sahneye yerleştirip "kimse darda değilken saygı" karesini kurar.
-6. Bir parçayı çıkar: merhamet karesinden tek öğeyi kaldırarak geriye yalnız sevgi kalan kareyi yapar (merhameti ayıran şey: zor durum).
-7. Kırılan saksı: kimse görmeden kendi devirdiği saksı; toplar, yeniden diker, sahibine gider (vicdan). Ölçüt: zarar giderildi ve sahibi öğrendi.
-8. Mahalle panosu: gelen istekleri "tek başıma / komşularla / yetişkine haber" yollarına yürütür (bireysel ve toplumsal davranış).
-
-## Bölüm 3 — Birlikte (DKAB.6.3.2 c)
-9. Sevim Hanım'ın rampası: tekerlekli sandalyesiyle geçemediği yeri birlikte ölçer, tahtayı yerleştirir; sonra Sevim Hanım çocuğa yırtık uçurtmayı dikmeyi gösterir.
-10. Rüzgârlı gece: bayrak direği olmayan sokakta savrulan yapraklardan rüzgârın yönünü okur, hayvan kulübesini korunaklı köşeye kurar.
-11. Sessiz kapı: uyuyan bebeği olan hasta komşuya zili çalmadan, not ve kapı önü yoluyla yemek ulaştırır (kapıdaki nottan öğrenir).
-12. Mahalle sofrası: her evin söylediğini dinleyip tabakları hazırlar (yiyemediği şey, kaşık, sıcak/soğuk).
-13. Yeni komşu: az Türkçe bilen komşuya kelimeyle değil, yürüyerek ve resim kartlarıyla çarşı yolunu kurar.
-
-## Bölüm 4 — Ortak evimiz (DKAB.6.3.4: geliştirmek, güzelleştirmek)
-14. Kuruyan çeşme: sızıntıyı bakarak ve dinleyerek bulur (ses kapalıyken ıslak iz yeter), ustayla doğru parçayı takar.
-15. Yamaca fidan: yağmurun toprağı götürdüğü yolu izleyip fidanları o hattı kesecek yere diker.
-16. Kasaba kitaplığı: kırık rafı onarır, bağış kitaplarını okurun bulacağı düzene koyar.
-17. Ustanın tezgâhı: yaşlı ustanın sepet örme adımlarını izleyip sırasıyla kaydeder, sergi köşesine koyar.
-
-## Bölüm 5 — Bizi biz yapan (DKAB.6.3.4)
-18. Meydan duvarı: vatan, millet, bayrak, şehitlik, gazilik kartlarını komşulardan topladığı örneklerle ipleyerek bağlar (program ayrıca KKTC bağlamını ister). Metinler MEB ders kitabından doğrulanacak.
-19. Gazi komşunun ziyareti: odayı hazırlar, izin ister, dinler, anlattığını onun onayıyla deftere geçirir. Savaş sahnesi yok.
-20. Öneri kürsüsü: yaptıklarından "vatan sevgisi önemlidir, çünkü…" önermesi kurar, her önermeyi şehirden bir örnekle sınar (değerlendirme).
-
-## Ölçütler ve kalanlar
-- 5-20 için durum metinleri, tekrar durumları ve hata kodları yapımdan önce yazılacak; bu plan tam seviye sözleşmesi değildir.
-- DKAB.6.3.2 b (İslam ahlakındaki yeri) için resmî metinli bir iş gerekir; 2. bölüme kaynak doğrulanınca eklenecek.
-- MEB sorusu yeri: her bölüm sonunda ortak MEB durağı (kaynaklı soru varsa).
-- Sayı: şimdi 4 farklı iş (+6 tekrar durumu); plan 20 farklı iş; 180 hedefi ertelenmiş.
+## Açık kalanlar
+- DKAB.6.3.2 b (İslam ahlakındaki yeri): MEB ders kitabı ya da Diyanet metni doğrulanmadı; hiçbir level ayet, hadis ya da tanım kullanmaz.
+- vatan, millet, bayrak, şehitlik, gazilik tanımları: ders kitabından doğrulanmadı; 18. level yalnız yaşantı cümleleriyle eşleştirir (oyunun kendi cümleleri).
+- Programdaki KKTC bağlamı yazılmadı.
+- MEB sorusu yok. Öğretmen ve gerçek çocuk incelemesi yok.

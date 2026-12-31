@@ -20,8 +20,11 @@ Programın adını verdiği ilişkili kavramlar: vicdan, şefkat, sevgi, saygı.
 Not: TDK'ye göre merhamet üzüntü ve acımayı içerir. Oyun "acımak merhamet değildir" demez; duygunun ihtiyaca uyan davranışa dönmesini ister.
 Kartlardaki "burada ne yaptın" cümleleri yapımcının uygulamasıdır; öğretmen onayı bekliyor.
 
+## Açık (doğrulanmadı, oyunda yok)
+vatan, millet, bayrak, şehitlik, gazilik tanımları ve DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. 5-20. levellerin kartlarında tanım alıntısı yoktur; yalnız “Oyunun cümlesi” vardır. 1-4. kartlardaki TDK alıntıları korunur.
+
 ## Din içeriği
-Bu dilimde ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.
+Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.
 
 ## Kaynak oyun
 mintdotgg/mint-playground, `experiences/boulder-cove`, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a, MIT (kök LICENSE; dosyada telif sahibi satırı yok). Lisans: `game/licenses/mint-playground-MIT.txt`.
