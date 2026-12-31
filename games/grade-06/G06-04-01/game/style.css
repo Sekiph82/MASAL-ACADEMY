@@ -1,18 +1,13 @@
-/* My Daily Adventure. Font: Quicksand (SIL Open Font License 1.1), woff2 in ./fonts/. */
+/* My Daily Adventure. Font: Quicksand (SIL Open Font License 1.1), woff2 in ./fonts/ (full files, with the Turkish letters). */
 @font-face {
   font-family: 'Quicksand';
-  src: url('./fonts/quicksand-latin-500.woff2') format('woff2');
-  font-weight: 500; font-style: normal; font-display: swap;
+  src: url('./fonts/quicksand-regular.woff2') format('woff2');
+  font-weight: 400 500; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Quicksand';
-  src: url('./fonts/quicksand-latin-600.woff2') format('woff2');
-  font-weight: 600; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Quicksand';
-  src: url('./fonts/quicksand-latin-700.woff2') format('woff2');
-  font-weight: 700; font-style: normal; font-display: swap;
+  src: url('./fonts/quicksand-bold.woff2') format('woff2');
+  font-weight: 600 900; font-style: normal; font-display: swap;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2b3a55; font-family: Quicksand, sans-serif; }
 /* Loading screen: a picture of the game's own street, the academy logo, the title, a real progress bar and mute. */

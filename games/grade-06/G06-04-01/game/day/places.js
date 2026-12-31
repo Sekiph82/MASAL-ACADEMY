@@ -117,7 +117,7 @@ function plant(g, x, z, thirsty) {
   const leaves = group(p, 0, 0.32, 0);
   for (let i = 0; i < 6; i++) {
     const stem = group(leaves); stem.rotation.y = i * 1.05;
-    const arm = group(stem); arm.rotation.z = thirsty ? -1.7 - (i % 2) * 0.3 : -0.45 - (i % 3) * 0.2; arm.userData.arm = i;
+    const arm = group(stem); arm.rotation.z = thirsty ? -1.25 - (i % 2) * 0.3 : -0.45 - (i % 3) * 0.2; arm.userData.arm = i;
     tube(arm, 0.012, 0.012, 0.34, 0x5a7a2a, 0, 0.17, 0);
     const leaf = ball(arm, 0.09, thirsty ? 0x9a9a3a : 0x3f9b52, 0, 0.36, 0); leaf.scale.set(0.7, 1.3, 0.35);
   }
@@ -137,6 +137,29 @@ const dayBoard = (day) => board((c, W, H) => {
 }, 0.66, 0.7);
 const numberBox = (n, color) => (g) => { box(g, 0.66, 0.6, 0.5, color, 0, 0.3, 0); box(g, 0.72, 0.09, 0.56, 0x8a5228, 0, 0.62, 0); face(g, card(String(n), 0.5, 0.36, '#ffffff', 0.78), 0, 0.3, 0.256); };
 
+function football(g, r, x, y, z) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const black = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map((v) => new THREE.Vector3(...v).normalize());
+  // The white panels sit over the middles of the twenty triangles of the same solid.
+  const white = [];
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) if ([[i, j], [j, k], [i, k]].every(([a, b]) => black[a].dot(black[b]) > 0.4)) white.push(black[i].clone().add(black[j]).add(black[k]).normalize());
+  const panels = [...black.map((v) => ({ v, dark: true, pull: 0.035 })), ...white.map((v) => ({ v, dark: false, pull: 0 }))];
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const d = c.getContext('2d'), image = d.createImageData(512, 256), p = new THREE.Vector3();
+  for (let row = 0; row < 256; row++) for (let col = 0; col < 512; col++) {
+    // The same place on the sphere that this pixel of its picture covers.
+    const phi = (col + 0.5) / 512 * Math.PI * 2, theta = (row + 0.5) / 256 * Math.PI;
+    p.set(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
+    let first = 9, second = 9, dark = false;
+    for (const panel of panels) { const far = Math.acos(Math.min(1, p.dot(panel.v))) - panel.pull; if (far < first) { second = first; first = far; dark = panel.dark; } else if (far < second) second = far; }
+    const shade = second - first < 0.035 ? 70 : dark ? 28 : 250, at = (row * 512 + col) * 4;
+    image.data.set([shade, shade, shade, 255], at);
+  }
+  d.putImageData(image, 0, 0);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const mesh = put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), new THREE.MeshStandardMaterial({ map, roughness: 0.45 })), x, y, z);
+  mesh.rotation.set(0.35, 0.5, 0);
+}
 export const PROPS = {
   bell: (g) => {
     for (const x of [-0.34, 0.34]) box(g, 0.09, 1.45, 0.09, 0x6d4a2f, x, 0.72, 0); box(g, 0.82, 0.1, 0.12, 0x6d4a2f, 0, 1.46, 0);
@@ -165,6 +188,23 @@ export const PROPS = {
     c.fillStyle = '#d9483b'; c.beginPath(); c.arc(W * 0.3, H * 0.66, H * 0.07, Math.PI, 0); c.lineTo(W * 0.3, H * 0.82); c.closePath(); c.fill();
     write(c, W, H * 0.22, 'SCHOOL MAP', 0.62, '#14233f', 0.55);
   }, 1.15, 0.86),
+  // How somebody gets to school, as a picture: the answer is said in English, never written in Turkish.
+  how_walk: board((c, W, H) => {
+    c.fillStyle = '#d6ecf8'; c.fillRect(0, 0, W, H); c.fillStyle = '#9aa5b1'; c.fillRect(0, H * 0.84, W, H * 0.16);
+    c.strokeStyle = '#14233f'; c.lineWidth = W * 0.05; c.lineCap = 'round'; c.lineJoin = 'round'; c.fillStyle = '#14233f';
+    c.beginPath(); c.arc(W * 0.52, H * 0.18, W * 0.085, 0, 7); c.fill();
+    const stroke = (...p) => { c.beginPath(); c.moveTo(W * p[0], H * p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(W * p[i], H * p[i + 1]); c.stroke(); };
+    stroke(0.5, 0.3, 0.47, 0.55, 0.34, 0.82); stroke(0.47, 0.55, 0.62, 0.66, 0.66, 0.82); stroke(0.5, 0.34, 0.34, 0.5); stroke(0.5, 0.34, 0.66, 0.46);
+    c.fillStyle = '#c0663a'; c.beginPath(); c.roundRect(W * 0.3, H * 0.34, W * 0.14, H * 0.22, 10); c.fill();
+    c.fillStyle = '#6d4a2f'; for (const [x, y] of [[0.08, 0.9], [0.18, 0.96], [0.28, 0.9]]) { c.beginPath(); c.ellipse(W * x, H * y, W * 0.035, H * 0.028, 0, 0, 7); c.fill(); }
+  }),
+  how_bus: board((c, W, H) => {
+    c.fillStyle = '#d6ecf8'; c.fillRect(0, 0, W, H); c.fillStyle = '#9aa5b1'; c.fillRect(0, H * 0.78, W, H * 0.22);
+    c.fillStyle = '#f2a02c'; c.beginPath(); c.roundRect(W * 0.08, H * 0.2, W * 0.84, H * 0.56, 22); c.fill();
+    c.fillStyle = '#cfe8ff'; for (let i = 0; i < 4; i++) c.fillRect(W * (0.13 + i * 0.19), H * 0.28, W * 0.14, H * 0.2);
+    c.fillStyle = '#14233f'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.77, W * 0.09, 0, 7); c.fill(); }
+    c.fillStyle = '#fffdf5'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.77, W * 0.035, 0, 7); c.fill(); }
+  }),
   maths: textBoard('123\nMaths', '#cfe6ff'), english: textBoard('ABC\nEnglish', '#ffe3b0'), music: textBoard('♫\nMusic', '#e8d4ff'),
   globe: (g) => {
     stool(g, 0.4); tube(g, 0.13, 0.16, 0.05, 0x6d4a2f, 0, 0.43, 0); tube(g, 0.025, 0.025, 0.12, 0xb8791a, 0, 0.5, 0, 0.3, 0.7);
@@ -192,7 +232,6 @@ export const PROPS = {
     g.userData.open = () => { leaf.rotation.y = -1.1; };
   },
   window: (g) => {
-    box(g, 0.1, 0.55, 0.1, 0x8a5228, 0, 0.27, -0.05);
     face(g, drawn(0.92, 0.9, (c, W, H) => { const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6db8ef'); sky.addColorStop(1, '#dff1fb'); c.fillStyle = sky; c.fillRect(0, 0, W, H); c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(W * 0.72, H * 0.26, W * 0.11, 0, 7); c.fill(); c.fillStyle = '#4f9b4a'; for (const [x, r] of [[0.15, 0.22], [0.42, 0.17], [0.8, 0.25]]) { c.beginPath(); c.arc(W * x, H * 0.98, W * r, Math.PI, 0); c.fill(); } }), 0, 1.02, -0.05);
     const white = 0xfff6e0; for (const y of [0.55, 1.49]) box(g, 1.02, 0.09, 0.1, white, 0, y, 0); for (const x of [-0.48, 0.48]) box(g, 0.09, 0.96, 0.1, white, x, 1.02, 0); box(g, 1.12, 0.06, 0.2, 0xc47f45, 0, 0.5, 0.05);
     const pane = group(g, -0.44, 1.02, 0.02); const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.86), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.28, roughness: 0.05 })); glass.position.x = 0.44; pane.add(glass);
@@ -221,14 +260,14 @@ export const PROPS = {
   goal: (g) => {
     const white = 0xffffff; for (const x of [-0.55, 0.55]) tube(g, 0.035, 0.035, 0.9, white, x, 0.45, 0, 0.4); box(g, 1.17, 0.07, 0.07, white, 0, 0.91, 0);
     face(g, drawn(1.1, 0.88, (c, W, H) => { c.strokeStyle = '#ffffffaa'; c.lineWidth = 2; for (let x = 0; x <= W; x += 22) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 0; y <= H; y += 22) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }), 0, 0.45, -0.12);
-    ball(g, 0.17, 0xfafafa, 0.1, 0.17, 0.2, 0.6); for (const [x, y] of [[0.1, 0.2], [0.02, 0.1], [0.2, 0.12]]) ball(g, 0.045, 0x222222, x, y, 0.35).scale.z = 0.25;
+    football(g, 0.19, 0.1, 0.19, 0.24);
   },
   can: (g) => { stool(g, 0.3); tube(g, 0.2, 0.2, 0.3, 0x3f9b52, -0.04, 0.47, 0, 0.35, 0.3); const spout = tube(g, 0.03, 0.045, 0.34, 0x3f9b52, 0.25, 0.52, 0, 0.35, 0.3); spout.rotation.z = -0.95; tube(g, 0.07, 0.035, 0.06, 0x2f7a40, 0.4, 0.62, 0).rotation.z = -0.95; ring(g, 0.15, 0.025, 0x2f7a40, -0.08, 0.63, 0, Math.PI); },
   sponge: (g) => { stool(g, 0.42); box(g, 0.44, 0.16, 0.3, 0xffd21f, 0, 0.51, 0, 1); box(g, 0.44, 0.06, 0.3, 0x3f9b52, 0, 0.62, 0, 1); for (const [x, y] of [[-0.14, 0.5], [0.02, 0.54], [0.15, 0.48], [-0.05, 0.47], [0.1, 0.56]]) ball(g, 0.022, 0xc9a514, x, y, 0.15).scale.z = 0.3; },
   paper: (g) => { stool(g, 0.42); for (let i = 0; i < 5; i++) box(g, 0.44, 0.022, 0.34, i % 2 ? 0xf1f3f5 : 0xffffff, (i % 3) * 0.015, 0.44 + i * 0.026, 0).rotation.y = (i % 2 - 0.5) * 0.12; face(g, drawn(0.34, 0.42, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8aa8c8'; c.lineWidth = 4; for (let y = 0.2; y < 0.9; y += 0.14) { c.beginPath(); c.moveTo(W * 0.12, H * y); c.lineTo(W * 0.88, H * y); c.stroke(); } c.strokeStyle = '#14233f'; c.strokeRect(0, 0, W, H); }), 0, 0.8, -0.1); },
-  plants: (g) => { stool(g, 0.3); const holder = group(g, 0, 0.3, 0); plant(holder, -0.22, 0, true); const one = holder.userData.water; plant(holder, 0.22, 0, true); const two = holder.userData.water; g.userData.water = () => { one(); two(); }; },
-  board: (g) => {
-    board((c, W, H) => scribble(c, W, H, true), 1.3, 0.8)(g);
+  plants: (g, state) => { stool(g, 0.3); const holder = group(g, 0, 0.3, 0), dry = state !== 'fine'; plant(holder, -0.22, 0, dry); const one = holder.userData.water; plant(holder, 0.22, 0, dry); const two = holder.userData.water; g.userData.water = () => { one(); two(); }; },
+  board: (g, state) => {
+    board((c, W, H) => scribble(c, W, H, state !== 'clean'), 1.3, 0.8)(g);
     const screen = g.children[g.children.length - 1];
     g.userData.wipe = () => { const c = screen.material.map.image; scribble(c.getContext('2d'), c.width, c.height, false); screen.material.map.needsUpdate = true; };
   },
@@ -282,8 +321,11 @@ export function pile(g, unit, n) {
 // Targets that are part of the painting: [left, top, right, bottom] as fractions of the picture.
 export const WALL = { w: 7.2, h: 4.8, z: -3.2 };
 // Where the floor begins in each painting.
-const FLOOR_AT = { street: 0.79, corridor: 0.865, club: 0.965, bedroom: 0.965, classroom: 0.965, canteen: 0.88, entrance: 0.965 };
-const wallBottom = (name) => -(1 - FLOOR_AT[name]) * WALL.h;
+const FLOOR_AT = { street: 0.79, corridor: 0.865, club: 0.965, bedroom: 0.965, classroom: 0.965, canteen: 0.88, entrance: 0.965, field: 0.5, square: 0.775 };
+// The open places are painted larger, so that trees and houses stand as high as they should.
+const LARGE = { field: 1.5 };
+const wallHeight = (name) => WALL.h * (LARGE[name] ?? 1);
+const wallBottom = (name) => -(1 - FLOOR_AT[name]) * wallHeight(name);
 export const PAINTED = {
   street: { bakery: [0.01, 0.42, 0.20, 0.79], busstop: [0.21, 0.45, 0.39, 0.79], park: [0.41, 0.45, 0.58, 0.79], shop: [0.60, 0.40, 0.775, 0.79], gate: [0.79, 0.48, 0.99, 0.79] },
   corridor: { art: [0.035, 0.22, 0.24, 0.865], library: [0.285, 0.22, 0.48, 0.865], gym: [0.52, 0.22, 0.72, 0.865], lab: [0.76, 0.22, 0.96, 0.865] },
@@ -296,8 +338,8 @@ export const paintedRect = (place, id) => {
 };
 
 export const PLACES = {
-  street: { floor: 'cobble' }, corridor: { floor: 'tiles', sides: ['#f7e2ae', '#5f86ae'] }, classroom: { floor: 'wood' },
-  entrance: { floor: 'tiles' }, canteen: { floor: 'tiles' }, club: { floor: 'wood' }, bedroom: { floor: 'wood' },
+  street: { floor: 'cobble' }, corridor: { floor: 'tiles' }, classroom: { floor: 'wood' },
+  entrance: { floor: 'tiles' }, canteen: { floor: 'tiles' }, club: { floor: 'wood' }, bedroom: { floor: 'wood' }, field: { floor: 'grass' }, square: { floor: 'cobble' },
 };
 
 // ---- painted floors and walls, loaded once ----
@@ -312,6 +354,9 @@ function floorTexture(kind) {
     for (let y = 0; y < 8; y++) for (let x = -1; x < 9; x++) { g.fillStyle = shade(32, 24, 68); g.beginPath(); g.roundRect(x * 64 + (y % 2) * 32 + 3, y * 64 + 3, 58, 58, 20); g.fill(); }
   } else if (kind === 'tiles') {
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = shade(34, (x + y) % 2 ? 42 : 30, (x + y) % 2 ? 66 : 80); g.fillRect(x * 128, y * 128, 128, 128); g.strokeStyle = '#8a7358'; g.lineWidth = 3; g.strokeRect(x * 128, y * 128, 128, 128); }
+  } else if (kind === 'grass') {
+    g.fillStyle = '#7fb23c'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = shade(82, 48, 46); const x = rand() * 512, y = rand() * 512; g.fillRect(x, y, 3 + rand() * 4, 7 + rand() * 7); }
   } else {
     for (let y = 0; y < 8; y++) {
       const off = rand() * 512;
@@ -321,53 +366,55 @@ function floorTexture(kind) {
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(7, 4); map.anisotropy = 4;
   return map;
 }
-// The street goes on beside the painting: sky, round tree crowns and a low hedge.
-function treeTexture() {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 384;
-  const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 384); sky.addColorStop(0, '#7fbdea'); sky.addColorStop(1, '#d6ecf8'); g.fillStyle = sky; g.fillRect(0, 0, 640, 384);
-  let seed = 11; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 7; i++) {
-    const x = i * 100 + rand() * 40, y = 170 + rand() * 60;
-    g.fillStyle = '#7a4a28'; g.fillRect(x - 7, y, 14, 140);
-    for (let k = 0; k < 26; k++) { g.fillStyle = `hsl(${88 + rand() * 34} 45% ${30 + rand() * 24}%)`; g.beginPath(); g.arc(x + (rand() - 0.5) * 100, y + (rand() - 0.6) * 100, 20 + rand() * 16, 0, 7); g.fill(); }
-  }
-  g.fillStyle = '#3f7a38'; g.fillRect(0, 318, 640, 66);
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+const loader = new THREE.TextureLoader();
+// A wall with doors, shops or houses is shown once; a calm wall is repeated, mirrored, to both sides.
+// Beside the corridor doors the plain wall at the painting's edge goes on: its colour, row by row, without
+// the decorations at the top, so that there is no seam and no streak.
+function besideCorridor(done) {
+  const canvas = document.createElement('canvas'); canvas.width = 8; canvas.height = 1024;
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
+  const image = new Image();
+  image.onload = () => {
+    const g = canvas.getContext('2d'), strip = document.createElement('canvas'); strip.width = 1; strip.height = 1024;
+    const s = strip.getContext('2d'); s.drawImage(image, 2, 0, 24, image.height, 0, 0, 1, 1024);
+    g.drawImage(strip, 0, 0, 8, 1024);
+    // Above the panelling the wall is one colour.
+    const plain = document.createElement('canvas').getContext('2d'); plain.canvas.width = plain.canvas.height = 1; plain.drawImage(image, 2, image.height * 0.24, 24, image.height * 0.3, 0, 0, 1, 1); g.drawImage(plain.canvas, 0, 0, 8, 600); map.needsUpdate = true; done?.();
+  };
+  image.onerror = () => done?.();
+  image.src = 'assets/day/corridor.webp';
   return map;
 }
-const loader = new THREE.TextureLoader();
+function paintedWall(name, done) {
+  if (name === 'side:corridor') return besideCorridor(done);
+  const map = loader.load(`assets/day/${name}.webp`, done, undefined, done); map.colorSpace = THREE.SRGBColorSpace;
+  if (!PAINTED[name] && name !== 'streetside') { map.wrapS = THREE.MirroredRepeatWrapping; map.repeat.set(3, 1); map.offset.set(-1, 0); }
+  return map;
+}
 export function shared(name) {
-  if (textures.has(name)) return textures.get(name);
-  let map;
-  if (name.startsWith('floor:')) map = floorTexture(name.slice(6));
-  else if (name === 'side:trees') map = treeTexture();
-  else { map = loader.load(`assets/day/${name}.webp`); map.colorSpace = THREE.SRGBColorSpace; if (!PAINTED[name]) { map.wrapS = THREE.MirroredRepeatWrapping; map.repeat.set(3, 1); map.offset.set(-1, 0); } }
-  textures.set(name, map); return map;
+  if (!textures.has(name)) textures.set(name, name.startsWith('floor:') ? floorTexture(name.slice(6)) : paintedWall(name));
+  return textures.get(name);
 }
 export const preload = (name) => new Promise((done) => {
   if (textures.has(name)) return done();
-  const map = loader.load(`assets/day/${name}.webp`, done, undefined, done); map.colorSpace = THREE.SRGBColorSpace;
-  if (!PAINTED[name]) { map.wrapS = THREE.MirroredRepeatWrapping; map.repeat.set(3, 1); map.offset.set(-1, 0); }
-  textures.set(name, map);
+  textures.set(name, paintedWall(name, done));
 });
 
 export function buildPlace(name) {
-  const spec = PLACES[name], g = new THREE.Group(), painted = Boolean(PAINTED[name]);
+  const spec = PLACES[name], g = new THREE.Group(), painted = Boolean(PAINTED[name]), high = wallHeight(name), wide = WALL.w * (LARGE[name] ?? 1);
   // A wall with doors or shops is shown once: mirrored copies would look like second doors.
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * (painted ? 1 : 3), WALL.h), new THREE.MeshBasicMaterial({ map: shared(name), toneMapped: false }));
-  far.position.set(0, wallBottom(name) + WALL.h / 2, WALL.z); g.add(far);
-  if (name === 'street') for (const x of [-1, 1]) {
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(8, 4.8), new THREE.MeshBasicMaterial({ map: shared('side:trees'), toneMapped: false })); side.position.set(x * (WALL.w / 2 + 4), wallBottom(name) + 2.4, WALL.z + 0.01); side.scale.x = x; g.add(side);
-  }
-  else if (spec.sides) for (const x of [-1, 1]) {
-    const [top, bottom] = spec.sides;
-    const upper = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshBasicMaterial({ color: top, toneMapped: false })); upper.position.set(x * (WALL.w / 2 + 4), 3.1, WALL.z + 0.01); g.add(upper);
-    const lower = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), new THREE.MeshBasicMaterial({ color: bottom, toneMapped: false })); lower.position.set(x * (WALL.w / 2 + 4), 0.55, WALL.z + 0.01); g.add(lower);
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(wide * (painted ? 1 : 3), high), new THREE.MeshBasicMaterial({ map: shared(name), toneMapped: false }));
+  far.position.set(0, wallBottom(name) + high / 2, WALL.z); g.add(far);
+  // A painted wall with targets goes on to both sides, so that the view has no edge: more houses beside
+  // the street (standing on the same ground), and the plain wall and panelling beside the corridor.
+  if (painted) for (const x of [-1, 1]) {
+    const beside = name === 'street' ? { map: shared('streetside'), w: 6.3, h: 4.2, bottom: -0.045 * 4.2 } : { map: shared('side:corridor'), w: 8, h: WALL.h, bottom: wallBottom(name) };
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(beside.w, beside.h), new THREE.MeshBasicMaterial({ map: beside.map, toneMapped: false, side: THREE.DoubleSide }));
+    side.position.set(x * (WALL.w / 2 + beside.w / 2 - 0.01), beside.bottom + beside.h / 2, WALL.z + 0.01); side.scale.x = x; g.add(side);
   }
   // Above the painting: sky outdoors, a ceiling beam indoors, for screens that look higher.
-  const above = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * 3, 4), new THREE.MeshBasicMaterial({ color: { street: '#86bfe8', corridor: '#f7e2ae' }[name] ?? '#8a6242', toneMapped: false }));
-  above.position.set(0, wallBottom(name) + WALL.h + 2, WALL.z); g.add(above);
+  const above = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * 3, 4), new THREE.MeshBasicMaterial({ color: { street: '#86bfe8', corridor: '#f7e2ae', field: '#86bfe8', square: '#86bfe8' }[name] ?? '#8a6242', toneMapped: false }));
+  above.position.set(0, wallBottom(name) + high + 2, WALL.z); g.add(above);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(21, 9), new THREE.MeshLambertMaterial({ map: shared(`floor:${spec.floor}`) }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, WALL.z + 4.5); floor.receiveShadow = true; g.add(floor);
   return g;

@@ -63,17 +63,17 @@ function skull(d, grow = 0) {
   const deep = z > 0 ? 0.183 * (1 - 0.1 * low * low) : 0.196 * (1 - 0.3 * low * low);
   return d.set(x * (wide + grow), y * (0.211 + grow) - (z > 0 ? 0.008 * low * z : 0), z * (deep + grow));
 }
-const E = { calm: 0, blink: 1, sad: 2, happy: 3 }, CELL = 384;
+const E = { calm: 0, blink: 1, sad: 2, happy: 3, shout: 4 }, CELL = 384;
 const css = (hex, k = 1) => `#${new THREE.Color(hex).multiplyScalar(k).getHexString()}`;
 const INK = '#2a1712';
 
 // Dört ifade tek dokuda: sakin, göz kırpma, üzgün, sevinçli.
 function paintFace(o) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = CELL * 2;
+  const cv = document.createElement('canvas'); cv.width = CELL * 3; cv.height = CELL * 2;
   const c = cv.getContext('2d'), line = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; };
   const iris = o.eye ?? 0x6b3d1e, lip = css(o.skin, 0.42);
   for (const [key, i] of Object.entries(E)) {
-    c.save(); c.translate((i % 2) * CELL, (i >> 1) * CELL); c.beginPath(); c.rect(0, 0, CELL, CELL); c.clip(); c.translate(CELL / 2, CELL / 2 + 6); c.scale(1.2, 1.2);
+    c.save(); c.translate((i % 3) * CELL, Math.floor(i / 3) * CELL); c.beginPath(); c.rect(0, 0, CELL, CELL); c.clip(); c.translate(CELL / 2, CELL / 2 + 6); c.scale(1.2, 1.2);
     for (const s of [-1, 1]) {
       const blush = c.createRadialGradient(s * 104, 66, 0, s * 104, 66, 38);
       blush.addColorStop(0, 'rgba(226,92,78,.36)'); blush.addColorStop(1, 'rgba(226,92,78,0)');
@@ -97,20 +97,23 @@ function paintFace(o) {
         line(2.5, 'rgba(70,35,25,.35)'); c.beginPath(); c.ellipse(ex, ey, 27, 33, 0, Math.PI * 0.2, Math.PI * 0.8); c.stroke();
       }
       if (o.girl) { line(5, INK); for (const [a, b] of [[-14, -15], [-3, -8]]) { c.beginPath(); c.moveTo(ex + s * 25, ey + a); c.lineTo(ex + s * 35, ey + a + b * 0.7); c.stroke(); } }
-      const by = -50 + (key === 'happy' ? -8 : 0), tilt = key === 'sad' ? -13 : 3;
+      const by = -50 + (key === 'happy' || key === 'shout' ? -8 : 0), tilt = key === 'sad' ? -13 : 3;
       line(o.girl ? 8 : 11, css(o.hairColor, 0.8)); c.beginPath(); c.moveTo(ex - s * 23, by + tilt); c.quadraticCurveTo(ex + s * 2, by - 11, ex + s * 26, by + (key === 'sad' ? 9 : 5)); c.stroke();
       if (o.freckles) { c.fillStyle = css(o.skin, 0.62); for (const [fx, fy] of [[36, 52], [48, 60], [58, 50], [70, 60]]) { c.beginPath(); c.arc(s * fx, fy, 2.6, 0, 7); c.fill(); } }
     }
     // Burun gölgesi ve ağız.
     line(4, css(o.skin, 0.6)); c.beginPath(); c.arc(0, 50, 11, Math.PI * 0.2, Math.PI * 0.8); c.stroke();
-    if (key === 'happy') {
+    if (key === 'shout') {
+      c.beginPath(); c.ellipse(0, 100, 27, 34, 0, 0, 7); c.fillStyle = '#5c1714'; c.fill(); c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-30, 64, 60, 15); c.fillStyle = '#e8736b'; c.beginPath(); c.ellipse(0, 132, 20, 13, 0, 0, 7); c.fill(); c.restore();
+      line(5, lip); c.stroke();
+    } else if (key === 'happy') {
       c.beginPath(); c.moveTo(-34, 84); c.quadraticCurveTo(0, 93, 34, 84); c.quadraticCurveTo(26, 124, 0, 125); c.quadraticCurveTo(-26, 124, -34, 84); c.closePath();
       c.fillStyle = '#7c2320'; c.fill(); c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-36, 80, 72, 17); c.fillStyle = '#e8736b'; c.beginPath(); c.ellipse(0, 126, 20, 12, 0, 0, 7); c.fill(); c.restore();
       line(4, lip); c.stroke();
     } else { line(6.5, lip); c.beginPath(); if (key === 'sad') c.arc(0, 118, 24, Math.PI * 1.22, Math.PI * 1.78); else c.arc(0, 66, 33, Math.PI * 0.24, Math.PI * 0.76); c.stroke(); }
     c.restore();
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(0.5, 0.5);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(1 / 3, 0.5);
   return t;
 }
 // Kafanın önüne oturan yama: aynı yüzeyi izler, düz izdüşümle boyanır.
@@ -210,14 +213,15 @@ function numberMat(n, dark) {
   return numbers.get(k);
 }
 
-const BASE = { hipY: 0.66, hip: 0, torso: 0, headX: 0, headY: 0, aL: [0.02, 0.14], eL: -0.16, aR: [0.02, -0.14], eR: -0.16, tL: [0, 0.02], kL: 0, tR: [0, -0.02], kR: 0 };
+const BASE = { turn: 0, hipY: 0.66, hip: 0, torso: 0, headX: 0, headY: 0, aL: [0.02, 0.14], eL: -0.16, aR: [0.02, -0.14], eR: -0.16, tL: [0, 0.02], kL: 0, tR: [0, -0.02], kR: 0 };
 
 // Her poz (süre) → eklem açıları. Negatif x = uzvun öne gitmesi.
 const POSES = {
   idle: (t) => ({ torso: Math.sin(t * 1.7) * 0.015, headY: Math.sin(t * 0.6) * 0.18 }),
   ready: () => ({ hipY: 0.63, torso: 0.14, tL: [-0.22, 0.09], kL: 0.34, tR: [-0.1, -0.09], kR: 0.25, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.7, eR: -0.7 }),
   walk: (t) => { const s = Math.sin(t * 7); return { tL: [s * 0.5, 0], kL: Math.max(0, -Math.cos(t * 7)) * 0.7, tR: [-s * 0.5, 0], kR: Math.max(0, Math.cos(t * 7)) * 0.7, aL: [-s * 0.35, 0.12], aR: [s * 0.35, -0.12], torso: 0.05 }; },
-  run: (t) => { const s = Math.sin(t * 11); return { hipY: 0.66 + Math.abs(Math.cos(t * 11)) * 0.04, torso: 0.22, tL: [s * 0.85 - 0.15, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 11)) * 1.2, tR: [-s * 0.85 - 0.15, 0], kR: 0.3 + Math.max(0, Math.cos(t * 11)) * 1.2, aL: [-s * 0.9, 0.2], aR: [s * 0.9, -0.2], eL: -1.3, eR: -1.3 }; },
+  // Seen from the side, so that the long stride and the pumping arms read as running.
+  run: (t) => { const s = Math.sin(t * 9); return { turn: 1.25, hipY: 0.66 + Math.abs(Math.cos(t * 9)) * 0.06, torso: 0.3, tL: [s * 1.0 - 0.15, 0], kL: 0.25 + Math.max(0, -Math.cos(t * 9)) * 1.5, tR: [-s * 1.0 - 0.15, 0], kR: 0.25 + Math.max(0, Math.cos(t * 9)) * 1.5, aL: [-s * 1.2, 0.15], aR: [s * 1.2, -0.15], eL: -1.45, eR: -1.45 }; },
   dribble: () => ({ torso: 0.16, tL: [-0.55, 0], kL: 0.55, tR: [0.4, 0], kR: 0.75, aL: [0.5, 0.35], aR: [-0.6, -0.35], eL: -0.9, eR: -0.9 }),
   // Öndeki ayak yere yakın uzanır: topa ya da rakibin ayağına değdiği açıkça görünür.
   tackle: () => ({ hipY: 0.44, torso: -0.3, tR: [-1.25, -0.02], kR: 0.05, tL: [0.3, 0.06], kL: 1.3, aL: [-0.5, 0.7], aR: [0.5, -0.7], eL: -0.5, eR: -0.5 }),
@@ -237,14 +241,17 @@ const POSES = {
   point: () => ({ aR: [-1.65, -0.12], eR: -0.02, aL: [0.02, 0.18] }),
   advantage: () => ({ aL: [-1.35, 0.2], aR: [-1.35, -0.2], eL: -0.05, eR: -0.05, torso: 0.1 }),
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
-  wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
+  wave: (t) => ({ aR: [-0.2, -2.2 + Math.sin(t * 7) * 0.45], eR: -0.9 }),
+  // One pose for one action: a single straight arm is “my hand is up”, both hands at an open mouth is shouting.
+  hand: () => ({ aR: [-0.15, -2.62], eR: 0, aL: [0.02, 0.14] }),
+  shout: (t) => ({ headX: -0.18 + Math.sin(t * 5) * 0.03, torso: -0.04, aL: [-1.35, -0.32], aR: [-1.35, 0.32], eL: -2.05, eR: -2.05 }),
   wheel: (t) => ({ hipY: 0.56, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.85, eR: -0.85, headY: Math.sin(t * 0.7) * 0.2 }),
   // Hentbolda top elde taşınır: sağ el topu önde tutar, bacaklar koşar.
   carry: (t) => { const s = Math.sin(t * 9); return { torso: 0.14, tL: [s * 0.6 - 0.1, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 9)) * 0.8, tR: [-s * 0.6 - 0.1, 0], kR: 0.3 + Math.max(0, Math.cos(t * 9)) * 0.8, aR: [-1.0, -0.3], eR: -0.9, aL: [-s * 0.6, 0.3], eL: -0.9 }; },
   hug: () => ({ torso: 0.2, aL: [-1.2, -0.1], aR: [-1.2, 0.1], eL: -0.7, eR: -0.7 }),
 };
 
-const FACE = { sad: 'sad', sit: 'sad', lie: 'blink', dizzy: 'sad', trip: 'sad', cheer: 'happy', wave: 'happy', hug: 'happy' };
+const FACE = { sad: 'sad', sit: 'sad', lie: 'blink', dizzy: 'sad', trip: 'sad', cheer: 'happy', wave: 'happy', hug: 'happy', shout: 'shout' };
 const SHIRT = [[0.146, -0.055], [0.15, -0.03], [0.145, 0.06], [0.148, 0.16], [0.16, 0.28], [0.157, 0.35], [0.12, 0.413], [0.062, 0.446]];
 const DEEP = 0.76;
 const shirtAt = (y) => { for (let i = 1; i < SHIRT.length; i++) if (y <= SHIRT[i][1]) { const [a, b] = [SHIRT[i - 1], SHIRT[i]]; return mix(a[0], b[0], (y - a[1]) / (b[1] - a[1])); } return 0.06; };
@@ -338,10 +345,10 @@ export function makeKid(o) {
     let k = FACE[name] ?? 'calm';
     if ((k === 'calm' || k === 'sad') && clock % 3.7 < 0.13) k = 'blink';
     if (k === shownFace) return;
-    shownFace = k; faceMap.offset.set((E[k] % 2) * 0.5, E[k] < 2 ? 0.5 : 0);
+    shownFace = k; faceMap.offset.set((E[k] % 3) / 3, E[k] < 3 ? 0.5 : 0);
   };
   const apply = () => {
-    hips.position.y = cur.hipY; hips.rotation.x = cur.hip; torso.rotation.x = cur.torso; head.rotation.set(cur.headX, cur.headY, 0);
+    body.rotation.y = cur.turn; hips.position.y = cur.hipY; hips.rotation.x = cur.hip; torso.rotation.x = cur.torso; head.rotation.set(cur.headX, cur.headY, 0);
     sL.rotation.set(cur.aL[0], 0, cur.aL[1]); sR.rotation.set(cur.aR[0], 0, cur.aR[1]); eL.rotation.x = cur.eL; eR.rotation.x = cur.eR;
     tL.rotation.set(cur.tL[0], 0, cur.tL[1]); tR.rotation.set(cur.tR[0], 0, cur.tR[1]); kL.rotation.x = cur.kL; kR.rotation.x = cur.kR;
   };

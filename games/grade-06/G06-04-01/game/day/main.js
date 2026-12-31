@@ -2,7 +2,7 @@
 import * as THREE from '../assets/three/three.module.js';
 import * as ERA from '../era-graphics.js';
 import { makeKid } from './kid.js';
-import { PROPS, buildPlace, disposePlace, preload, card, paintedRect, furnish, pile, contact } from './places.js';
+import { PROPS, buildPlace, disposePlace, preload, card, paintedRect, PAINTED, furnish, pile, contact } from './places.js';
 
 const R = window.GAME_RULES, K = window.GAKernel(R), bridge = window.MasalBridge;
 const $ = (tag, cls, parent) => { const el = document.createElement(tag); if (cls) el.className = cls; parent?.append(el); return el; };
@@ -162,8 +162,8 @@ function makePerson(id) {
   kid.root.position.set(0, 0, 0); kid.root.rotation.set(0, 0, 0);
   return { id, kid, root: kid.root, tag, height, width: 0.82 };
 }
-function makeThing(id, prop = id) {
-  const g = new THREE.Group(); PROPS[prop](g);
+function makeThing(id, prop = id, state) {
+  const g = new THREE.Group(); PROPS[prop](g, state);
   const size = new THREE.Box3().setFromObject(g);
   g.add(contact(Math.max(0.5, size.max.x - size.min.x) * 1.15, 0.7));
   return { id, root: g, min: size.min.clone(), max: size.max.clone(), width: size.max.x - size.min.x };
@@ -182,17 +182,19 @@ function lineUp(list, z, shift = 0, gap = 0.16) {
 }
 // What a spoken sentence names stands in the scene, also when the answer is given with word cards.
 const SCENERY = {
-  'How does Leo go to school?': ['leo'], 'It’s very hot today.': ['window'], 'Do you need something?': ['bottle'],
+  'How do you go to school?': ['how_walk'], 'How does Leo go to school?': ['leo', 'how_bus'], 'It’s very hot today.': ['window'], 'Do you need something?': ['bottle'],
   'Whose notebook is it?': ['maya', 'notebook'], 'Whose bottle is it?': ['leo', 'bottle'],
   'Why do you like the art club?': ['easel'], 'Why do you like music?': ['drum'],
 };
+// Things that belong to the wall, with how far above the floor they hang.
+const IN_WALL = { window: 0.42, door: 0 };
 function populate(t, q) {
   for (const thing of Object.values(things)) leave(thing);
   things = {}; counter = null;
   if (friend) friend.root.removeFromParent();
   friend = null;
   if (!q) return;
-  const where = q.place || t.place;
+  const where = q.place || t.place, state = R.sceneState(q.say);
   const targets = ['words', 'say', 'clock'].includes(q.type) ? [] : q.spots.filter((id) => id !== 'clear' && id !== 'ok');
   const painted = targets.filter((id) => paintedRect(where, id));
   for (const id of painted) { const [a, b] = paintedRect(where, id); things[id] = { id, painted: true, rect: [a, b], x: (a.x + b.x) / 2, z: -2.7 }; }
@@ -201,11 +203,13 @@ function populate(t, q) {
   if (SCENERY[q.say]) lineUp(SCENERY[q.say].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id))), -1.2, 0, 0.3);
   else if (q.type === 'count') {
     lineUp(targets.map((id) => makeThing(id, `${q.unit}_${id}`)), -0.7, 0, 1.75);
+    // The things to count with are small: they stand larger and nearer, for low screens too.
+    if (q.unit !== 'step') for (const id of targets) { const t = things[id]; t.root.scale.setScalar(1.35); t.width *= 1.35; }
     // The stepping button waits in front of the path, not over its squares.
     if (q.unit === 'step') { const sign = things.one; sign.root.scale.setScalar(0.8); sign.z = -0.4; sign.root.position.set(0, 0, -0.4); sign.homeAt = [0, -0.4]; sign.x = 0; }
     counter = { unit: q.unit, n: -1, group: null };
   } else if (front.length) {
-    const made = (id) => (PEOPLE[id] ? makePerson(id) : makeThing(id));
+    const made = (id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id]));
     const moved = front.map(made), stays = back.map(made);
     const wide = [...moved, ...stays].reduce((sum, t) => sum + t.width, 0) + 0.2 * (front.length + back.length - 1);
     // One row when it fits. Otherwise the low row stands in front, so that nothing hides what is behind it:
@@ -216,14 +220,28 @@ function populate(t, q) {
       lineUp(swap ? moved : stays, -2.2, 0, 0.45); lineUp(swap ? stays : moved, -0.45, 0, 0.3);
     }
   } else {
-    const list = back.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id)));
+    const list = back.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
     lineUp(list, -1.2, 0, q.cast ? 0.2 : 0.28);
+  }
+  for (const [id, lift] of Object.entries(IN_WALL)) {
+    const thing = things[id]; if (!thing || thing.painted) continue;
+    // Moved back to the wall along the line of sight, and as much larger, so that it looks as big as before.
+    const far = (REACH - 1 + 3.08) / (REACH - 1 - thing.z);
+    thing.x *= far; thing.z = -3.08; thing.lift = lift; thing.homeAt = [thing.x, thing.z]; thing.wall = true;
+    thing.root.position.set(thing.x, lift, thing.z); thing.root.scale.setScalar(1.3); thing.root.children.at(-1).visible = false;
   }
   for (const [id, [anim, held]] of Object.entries(q.cast || {})) {
     const thing = things[id]; if (!thing?.kid) continue;
     thing.anim = anim; thing.held = [];
     // What a friend is doing is shown with the real thing in their hands.
     if (anim === 'sit') { const chair = new THREE.Group(); PROPS.chair(chair); chair.scale.setScalar(0.85); chair.position.z = -0.1; thing.root.add(chair); thing.held.push(chair); }
+    // Shouting and running are also drawn: arcs of sound beside the mouth, speed lines behind the runner.
+    if (anim === 'shout' || anim === 'run') {
+      const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: 0x14233f, toneMapped: false }), k = (thing.height - 0.46) / 1.45;
+      if (anim === 'shout') for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.085, 0.018, 6, 16, 1.5), ink); arc.position.set(side * 0.3, 1.08 * k, 0.3); arc.rotation.z = side > 0 ? -0.75 : Math.PI - 0.75; g.add(arc); }
+      else for (let i = 0; i < 3; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3 - (i % 2) * 0.08, 0.028, 0.01), ink); bar.position.set(-0.52 - (i % 2) * 0.05, (0.5 + i * 0.24) * k, 0); g.add(bar); }
+      thing.root.add(g); thing.held.push(g);
+    }
     if (held) {
       const g = new THREE.Group();
       if (held === 'apple') { PROPS.apple(g); g.position.set(0.14, 1.06, 0.24); }
@@ -237,7 +255,7 @@ function populate(t, q) {
   friendHome.set(-clearOf(-1.0, wide), 0, -1.0);
   friend.root.position.copy(friendHome);
 }
-const still = new THREE.PerspectiveCamera(); still.position.set(0, 2.15, REACH - 1); still.lookAt(0, 1.05, -1); still.updateMatrixWorld();
+const still = new THREE.PerspectiveCamera(); still.position.set(0, 2.15, REACH - 1); still.lookAt(0, 2.15, -1); still.updateMatrixWorld();
 const seen = (p) => { const v = p.clone().applyMatrix4(still.matrixWorldInverse); return [v.x / -v.z, v.y / -v.z]; };
 function corners(thing) {
   if (thing.painted) return thing.rect;
@@ -371,8 +389,9 @@ function render() {
 
   where.hidden = intro;
   if (t) { const n = R.DAY.findIndex((d) => d.level === t.level) + 1; where.textContent = `${n}/${R.DAY.length} · ${PHASE[t.phase]}`; }
+  // Without a voice (or once the words are shown) an announcement is read, so the bar says so.
   task.textContent = intro ? `Merhaba${childName ? ` ${childName}` : ''}! Okulda bir gün geçireceksin. Bir çocuk seç, sonra güne başla.`
-    : s.step === 'demo' ? q.demo.tr : s.step === 'right' ? 'Harika, doğru yaptın!' : q.tr;
+    : s.step === 'demo' ? q.demo.tr : s.step === 'right' ? 'Harika, doğru yaptın!' : !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
   const line = intro ? `Good morning${childName ? `, ${childName}` : ''}!` : s.step === 'demo' ? q.demo.say : s.step === 'right' ? 'Great, thank you!' : aside ? aside.text : q.say;
   const speakerId = intro ? '' : aside && s.step === 'play' ? aside.id : q.who;
   const hidden = Boolean(q?.listen && !s.read && s.step === 'play' && !aside);
@@ -433,7 +452,7 @@ function render() {
   // The friend who speaks can be touched to say it again.
   if (friend) { const b = $('button', 'spot', spotLayer); b.type = 'button'; b.dataset.friend = ''; b.setAttribute('aria-label', `${PEOPLE[q.who][0]}: tekrar söylesin`); b.addEventListener('click', () => { wake(); aside = null; spoken = ''; render(); }); }
   if (s.seq.length && (q.type === 'words' || q.type === 'order')) button(tools, 'undo', '↶ Geri al', null, '');
-  if (s.hint < 2) button(tools, 'hint', s.hint ? '⭐ Yerini göster' : '💡 İpucu', null, '');
+  if (s.hint < 2 && t.phase !== 'transfer') button(tools, 'hint', s.hint ? '⭐ Yerini göster' : '💡 İpucu', null, '');
 }
 
 function walkTo(id) {
@@ -443,12 +462,12 @@ function walkTo(id) {
   clearTimeout(backHome);
   // The child stops beside the thing, never in front of it.
   const x = thing.x ?? thing.root.position.x, half = thing.painted ? 0.55 : thing.width / 2 + 0.25;
-  goal = { point: new THREE.Vector3(THREE.MathUtils.clamp(x + half, -3.5, 3.5), 0, thing.painted ? -2.3 : thing.root.position.z - 0.15), id };
+  goal = { point: new THREE.Vector3(THREE.MathUtils.clamp(x + half, -3.5, 3.5), 0, thing.painted || thing.wall ? -2.3 : thing.root.position.z - 0.15), id };
 }
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(state); return; }
+  if (data.v === 'day2') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -482,6 +501,13 @@ function longest() {
   probe.remove();
   return [w, h];
 }
+const NAMES_PAINTING = ['G06-04-01-L149', 'G06-04-01-L139'];
+function namedRects() {
+  const s = K.api.state();
+  if (s.step === 'intro' || s.done || !NAMES_PAINTING.includes(R.task(s).level)) return [];
+  const spot = R.variant(s).place || R.task(s).place;
+  return Object.keys(PAINTED[spot] ?? {}).map((id) => paintedRect(spot, id));
+}
 function frame(width, height) {
   if (width < 100 || height < 200) return;
   const under = bar.offsetHeight ? bar.offsetHeight + 14 : 14;
@@ -493,6 +519,7 @@ function frame(width, height) {
   if (placeKey === 'intro') boxes.push(box3(-2.95, 1.75, 2.95, 0, -0.9));
   if (counter) boxes.push(counter.unit === 'step' ? box3(-1.95, 2.0, 1.95, 0, -1.5) : box3(-0.9, 1.15, 0.9, 0, -1.7));
   if (clockFace.visible) boxes.push(box3(-0.95, clockFace.position.y + 0.95, 0.95, clockFace.position.y - 0.95, -2.2));
+  boxes.push(...namedRects());
   if (friend) { const p = friendHome; boxes.push(box3(p.x - 0.55, friend.height - 0.08, p.x + 0.55, 0, p.z)); }
   if (you?.root.visible) boxes.push(box3(home.x - 0.55, 1.7, home.x + 0.55, 0, home.z));
   const at = boxes.map(([p, q]) => { const [x1, y1] = seen(p), [x2, y2] = seen(q); return [x1, y1, x2, y2]; });
@@ -536,7 +563,7 @@ function loop(now) {
   if (canvas.width !== Math.round(width * renderer.getPixelRatio()) || canvas.height !== Math.round(height * renderer.getPixelRatio())) renderer.setSize(width, height, false);
   // The view follows the finger softly (camera damping).
   view = calm ? yaw : view + (yaw - view) * (1 - Math.exp(-9 * dt));
-  camera.position.set(Math.sin(view) * REACH, 2.15, -1 + Math.cos(view) * REACH); camera.lookAt(0, 1.05, -1);
+  camera.position.set(Math.sin(view) * REACH, 2.15, -1 + Math.cos(view) * REACH); camera.lookAt(0, 2.15, -1);
   frame(width, height);
   if (goal && you && walk(you, goal.point, dt)) {
     const { id } = goal; goal = null; you.play('idle'); you.root.rotation.y = 0;
@@ -600,7 +627,15 @@ function marks() {
     return { id: b.dataset.spot, name: R.NAMES[b.dataset.spot]?.[0], rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], covered };
   });
 }
-window.__day__ = { busy: () => Boolean(goal?.id), marks, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+// The named parts of the painting on the screen, and whether a bar or the bubble lies over one of them.
+function named() {
+  const hud = [top, bubble, mute, whyBox, sentence, ...row.children, ...tools.children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+  return namedRects().map(([a, b]) => {
+    const [x1, y1] = screen(a), [x2, y2] = screen(b);
+    return { rect: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], covered: x1 < -2 || y1 < -2 || x2 > root.clientWidth + 2 || hud.some((h) => Math.min(x2, h.right) - Math.max(x1, h.left) > 4 && Math.min(y2, h.bottom) - Math.max(y1, h.top) > 4) };
+  });
+}
+window.__day__ = { busy: () => Boolean(goal?.id), marks, named, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 
 // ---- opening: the world is prepared in small steps behind the loading screen ----
 const boot = document.getElementById('boot'), fill = boot?.querySelector('.boot-bar i');
@@ -609,12 +644,12 @@ const progress = async (part) => { performance.mark(`boot ${part.toFixed(2)}`); 
 async function open() {
   const resume = K.S.step !== 'intro';
   const first = K.S.done ? 'bedroom' : resume ? R.variant(K.S).place || R.task(K.S).place : 'corridor';
-  const wall = preload(first);
+  const wall = Promise.all([first, ...({ street: ['streetside'], corridor: ['side:corridor'] }[first] ?? [])].map(preload));
   await progress(0.1);
   await wall; await progress(0.25);
   if (!resume) for (let i = 0; i < LOOKS.length && K.S.step === 'intro'; i++) { const kid = person(LOOKS[i]); kid.root.position.set(i - 2.5, 0, -0.9); kid.update(0, true); scene.add(kid.root); chooser.push(kid); await progress(0.25 + (i + 1) * 0.09); }
   running = true; render(); await progress(0.85);
-  camera.position.set(0, 2.15, -1 + REACH); camera.lookAt(0, 1.05, -1); frame(root.clientWidth, root.clientHeight);
+  camera.position.set(0, 2.15, -1 + REACH); camera.lookAt(0, 2.15, -1); frame(root.clientWidth, root.clientHeight);
   try { await renderer.compileAsync(scene, camera); } catch { /* compiled on first draw */ }
   // The first drawing is shared out over several frames: pictures first, then one group of the world at a time.
   const parts = [...(place?.children ?? []), ...scene.children.filter((o) => o !== place && !o.isLight)].filter((o) => o.visible);
@@ -633,6 +668,6 @@ async function open() {
   window.__APP_READY__ = true;
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   // The other walls are fetched one by one while the child plays.
-  for (const name of ['street', 'entrance', 'classroom', 'club', 'canteen', 'bedroom']) await preload(name);
+  for (const name of ['corridor', 'street', 'streetside', 'side:corridor', 'entrance', 'classroom', 'club', 'canteen', 'field', 'square', 'bedroom']) await preload(name);
 }
 open();

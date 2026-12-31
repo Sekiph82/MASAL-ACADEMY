@@ -52,7 +52,7 @@ describe('My Daily Adventure screen', () => {
     const main = read('day/main.js');
     const says = rules.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type === 'words').map((q: any) => q.say);
     const listed = [...main.slice(main.indexOf('const SCENERY'), main.indexOf('function populate')).matchAll(/'([^']*[.?!])':/g)].map((m) => m[1]);
-    expect(listed).toHaveLength(7);
+    expect(listed).toHaveLength(8);
     expect(listed.filter((say) => !says.includes(say))).toEqual([]);
   });
 
@@ -143,3 +143,44 @@ describe('My Daily Adventure finished day', () => {
     expect(events.filter((e) => e.type === 'attempt' && e.payload.mode === 'reading').length).toBeGreaterThan(0);
   });
 });
+
+describe('My Daily Adventure scene and saves', () => {
+  const all = rules.TASKS.flatMap((t: any) => t.v);
+
+  it('shows every state a sentence names: a clean board is clean, fine plants are fine', () => {
+    for (const q of all) {
+      const words = [...q.say.toLowerCase().matchAll(/\b[a-z]+\b/g)].map((m) => m[0]);
+      // “fine” and “open” also appear as other words only where no thing is described.
+      const named = words.filter((w, i) => rules.STATE_WORDS.includes(w) && ['is', 'are'].includes(words[i - 1]));
+      expect(Object.values(rules.sceneState(q.say))).toEqual(named);
+    }
+    expect(rules.sceneState('The books are tidy and the board is clean, but the plants are thirsty.')).toEqual({ books: 'tidy', board: 'clean', plants: 'thirsty' });
+    expect(rules.sceneState('The plants are fine, but the board is dirty.')).toEqual({ plants: 'fine', board: 'dirty' });
+    expect(read('day/places.js')).toContain("state !== 'fine'");
+    expect(read('day/places.js')).toContain("state !== 'clean'");
+    expect(read('day/main.js')).toContain('R.sceneState(q.say)');
+  });
+
+  it('gives each action its own pose', () => {
+    const casts = all.filter((q: any) => q.cast).flatMap((q: any) => Object.values(q.cast).map((c: any) => c[0]));
+    expect(casts).not.toContain('cheer');
+    const kid = read('day/kid.js');
+    for (const pose of ['hand', 'shout', 'run', 'wave']) expect(kid).toContain(`  ${pose}: (`);
+  });
+
+  it('answers a wrong choice with a whole sentence for friends, things and phrases', () => {
+    for (const q of all.filter((v: any) => v.type === 'words')) expect(q.tr).not.toMatch(/Çünkü|Yürüyerek|pencereyi|su içmek|Maya’nın|Leo’nun/);
+    const source = read('rules.js');
+    expect(source).not.toContain('doğru eşya');
+  });
+
+  it('opens a damaged or incomplete save', () => {
+    for (const saved of [{ v: 'day2', ti: 999, step: 'play' }, { v: 'day2' }, { v: 'day2', step: 'nowhere', ti: -3, seq: null, records: 'x', hour: 99 }, { v: 'day2', step: 'play', ti: 1, seq: ['nothing'], held: 'x' }]) {
+      const s = rules.repair(saved);
+      expect(rules.variant(s)).toBeTruthy();
+      expect(() => rules.solve(s)).not.toThrow();
+      expect(rules.solve(s).length).toBeGreaterThan(0);
+    }
+  });
+});
+
