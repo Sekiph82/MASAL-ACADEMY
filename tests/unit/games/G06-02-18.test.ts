@@ -6,24 +6,49 @@ import { gamesDir } from '../helpers/game-rules';
 const dir = join(gamesDir, 'G06-02-18', 'game');
 function load() {
   const win: any = {};
-  for (const f of ['dunya.js', 'surus.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
+  for (const f of ['dunya.js', 'surus.js', 'isler.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
   new Function('window', 'location', 'crypto', 'document', readFileSync(join(dir, 'ga-kernel.js'), 'utf8'))(win, { pathname: '/' }, globalThis.crypto, {});
-  return win as { DUNYA: any; SURUS: any; GAME_RULES: any; GAKernel: any };
+  return win as { DUNYA: any; SURUS: any; ISLER: any; GAME_RULES: any; GAKernel: any };
 }
-const { DUNYA, SURUS, GAME_RULES: R, GAKernel } = load();
+const { DUNYA, SURUS, ISLER, GAME_RULES: R, GAKernel } = load();
 const fresh = (seed = 1) => { const H = GAKernel(R); H.api.reset(seed); return H; };
 const events = (H: any, type?: string) => H.S.events.splice(0).filter((e: any) => !type || e.type === type);
 /** Sığınağa kadar (ya da verilen ekrana kadar) doğru oyuncu. */
 const until = (H: any, screen: string, max = 3000) => { for (let i = 0; i < max && H.S.screen !== screen; i++) H.api.step(R.bot(H.S)); expect(H.S.screen).toBe(screen); };
 const setGap = (H: any, cm: number) => { while (H.S.gap < cm) H.api.step('aralik-arti'); while (H.S.gap > cm) H.api.step('aralik-eksi'); };
-const atShelter = (seed = 1) => { const H = fresh(seed); H.api.step('level-1'); until(H, 'shelter'); events(H); return H; };
-const build = (H: any, cm: number) => {
-  if (H.S.step === 'tahmin') H.api.step('tahmin-uzar');
-  while (H.S.step === 'deney') H.api.step('isit');
-  setGap(H, cm); H.api.step('yola-cik');
-};
+const atShelter = (no = 1, seed = 1) => { const H = fresh(seed); H.S.done = R.LEVELS.map((_: any, i: number) => i < no - 1); H.api.step(`level-${no}`); until(H, 'shelter'); events(H); return H; };
+const predict = (H: any) => { if (H.S.step === 'tahmin') H.api.step(`tahmin-${R.job(H.S).predict}`); while (H.S.step === 'deney') H.api.step('isit'); };
+/** Sığınakta doğru cevabı eylemlerle kurar. */
+const buildRight = (H: any) => { predict(H); for (let i = 0; i < 90; i++) { const a = R.solve(H.S); if (a === 'yola-cik') break; H.api.step(a); } H.api.step('yola-cik'); };
+const build = (H: any, cm: number) => { predict(H); setGap(H, cm); H.api.step('yola-cik'); };
 /** Sürüş bitene kadar (düşüş ya da karşıya geçiş). */
 const rideOut = (H: any) => { for (let i = 0; i < 1500 && H.S.screen === 'ride'; i++) H.api.step(R.bot(H.S)); return H.S.screen; };
+const NOS = [1, 2, 3, 4, 5, 6, 7, 8];
+const manifest = JSON.parse(readFileSync(join(gamesDir, 'G06-02-18', 'masal.json'), 'utf8'));
+const texts = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
+
+/** Kurallardan bağımsız fizik: ısınan büyür (+), soğuyan küçülür (−). */
+const sizes = (option: number) => { const part = option % 2, sign = option < 2 ? 1 : -1; return part ? [0, sign] : [sign, 0]; };
+const loosens = (o: number) => { const [outer, inner] = sizes(o); return outer - inner > 0; };
+/** 0 topu ısıt, 1 halkayı ısıt, 2 topu soğut, 3 halkayı soğut → delik ile top arasındaki pay nasıl değişir. */
+const room = (o: number) => { const [ball, ring] = sizes(o); return ring - ball; };
+const truth: Record<string, (c: any, v: number) => boolean> = {
+  kopru: (c, v) => v === c.dT * 0.1,
+  ray: (c, v) => ISLER.digits(v, 5, 3).every((g: number, i: number) => g * 10 === c.heat[i]),
+  kavanoz: (c, v) => ISLER.digits(v, 5, 2).every((o: number, i: number) => c[i].includes(o) && loosens(o)),
+  halka: (c, v) => { const [a, b] = ISLER.digits(v, 5, 2); return c[0].includes(a) && c[1].includes(b) && room(a) > 0 && room(b) < 0; },
+  bidon: (c, v) => v + c.dT / 10 === 12,
+  balon: (c, v) => v + c.dT / 10 === c.delik,
+  kablo: (c, v) => v - (c.dT / 10) * c.kat === 0,
+  liman: (c, v) => { const [cover, fill, air] = ISLER.digits(v, 32, 3); return cover * 10 === c.t[0] && fill + c.t[1] / 10 === 12 && air - c.t[2] / 10 === 20; },
+};
+const values = (job: any): number[] => {
+  if (job.type === 'mark') return Array.from({ length: job.max - job.min + 1 }, (_, i) => job.min + i);
+  if (job.type === 'derz') return Array.from({ length: 125 }, (_, i) => i);
+  if (job.type === 'sec') return Array.from({ length: 25 }, (_, i) => i);
+  const [a, b, c] = job.limits.map(([lo, hi]: number[]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
+  return a.flatMap((x: number) => b.flatMap((y: number) => c.map((z: number) => ISLER.pack([x, y, z], 32))));
+};
 
 describe('G06-02-18 sürüş', () => {
   const run = (course: string, opts: any = {}, input?: (w: any) => any, seconds = 120) => {
@@ -59,60 +84,123 @@ describe('G06-02-18 sürüş', () => {
     expect(land({ vy: -7 })).toBe(null);
   });
   it('köprü: doğru aralık taşır; dar aralık büker, geniş aralık takar', () => {
-    const cross = (built: number) => run('ders', { s: 206, v: 19, gap: 60, bridge: { built, need: 3, ok: built === 3 } }, undefined, 20).w;
-    expect(cross(3).crash).toBe(null); expect(cross(3).s).toBeGreaterThan(DUNYA.COURSES.ders.bridge.b);
-    expect(cross(1).crash).toBe('bukuldu'); expect(cross(6).crash).toBe('aralik');
+    const cross = (why: string | null) => run('ders', { s: 206, v: 19, gap: 60, bridge: { ok: !why, under: why === 'bukuldu', why } }, undefined, 20).w;
+    expect(cross(null).crash).toBe(null); expect(cross(null).s).toBeGreaterThan(DUNYA.COURSES.ders.bridge.b);
+    expect(cross('bukuldu').crash).toBe('bukuldu'); expect(cross('aralik').crash).toBe('aralik');
+  });
+  it('her yamaçta yardımcı sığınağa ve sona varır', () => {
+    for (const id of ['ray', 'tunel', 'yarik', 'ucurum', 'yan', 'kablo', 'liman']) {
+      const C = DUNYA.COURSES[id];
+      const first = SURUS.make(id);
+      for (let i = 0; i < 3600 && !first.crash && first.s < C.shelter; i++) SURUS.tick(first, SURUS.pilot(first));
+      expect([id, first.crash]).toEqual([id, null]);
+      const { w } = run(id, { s: C.shelter + 1, v: 19, gap: 34, bridge: C.bridge ? { ok: true } : null }, undefined, 40);
+      expect([id, w.crash]).toEqual([id, null]); expect(w.s).toBeGreaterThanOrEqual(C.len);
+    }
+  });
+  it('yeni tehlikeler: yarık zıplanmazsa, kiriş eğilinmezse, yan kül terk edilmezse bitirir', () => {
+    const go = (id: string, s: number, input: any, x?: number) => { const w = SURUS.make(id, { s, v: 16, gap: 300 }); if (x !== undefined) w.x = x; for (let i = 0; i < 400 && !w.crash; i++) { if (x !== undefined) w.x = DUNYA.centre(DUNYA.COURSES[id], w.s) + x; SURUS.tick(w, input); } return w.crash; };
+    expect(go('yarik', 60, {})).toBe('yarik');
+    expect(go('tunel', 90, {})).toBe('tavan');
+    expect(go('yan', 80, {}, 8)).toBe('kul');
+  });
+});
+
+describe('G06-02-18 sekiz seviye', () => {
+  it('doğru oyuncu sekiz seviyeyi bitirir; her birinde yardımsız geçiş vardır', () => {
+    const H = fresh(); const all: any[] = [];
+    for (let i = 0; i < 20000 && H.api.status() === 'playing'; i++) { H.api.step(R.bot(H.S)); all.push(...events(H)); }
+    expect(H.api.status()).toBe('won');
+    const done = all.filter((e) => e.type === 'level_completed');
+    expect(done.map((e) => e.payload.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
+    for (const e of done) expect(e.payload.tasksIndependentCorrect).toBeGreaterThanOrEqual(1);
+    expect(all.filter((e) => e.type === 'attempt').every((e) => e.payload.correct)).toBe(true);
+  });
+  it('her işin her durumunda tek doğru cevap vardır; öteki her cevap gerçekten yanlıştır', () => {
+    for (const job of ISLER.JOBS) for (const c of job.conds) {
+      const right = values(job).filter((v) => job.judge(c, v) === null);
+      expect([job.id, right]).toEqual([job.id, [job.right(c)]]);
+      for (const v of values(job)) expect(truth[job.id](c, v)).toBe(job.judge(c, v) === null);
+      for (const v of values(job)) { const code = job.judge(c, v); if (code) expect(job.errors).toContain(code); }
+    }
+  });
+  it('yanlış cevabın nedeni doğrudur: az olana dar, çok olana geniş kodu', () => {
+    const job = (id: string) => ISLER.JOBS.find((j: any) => j.id === id);
+    for (const [id, under, over] of [['kopru', 'E_ARALIK_DAR', 'E_ARALIK_GENIS'], ['bidon', 'E_SIVI_EKSIK', 'E_SIVI_TASTI'], ['balon', 'E_AZ_SIS', 'E_COK_SIS'], ['kablo', 'E_TEL_GERGIN', 'E_TEL_SARKIK']]) {
+      const j = job(id); for (const c of j.conds) { const r = j.right(c); expect(r).toBeGreaterThan(j.min); expect(r).toBeLessThan(j.max); expect(j.judge(c, r - 1)).toBe(under); expect(j.judge(c, r + 1)).toBe(over); }
+    }
+    const pair = job('kavanoz'), c = [[0, 1, 2], [0, 1, 2]];
+    expect(pair.judge(c, ISLER.pack([1, 0], 5))).toBe('E_ICI_ISITTI');
+    expect(pair.judge(c, ISLER.pack([2, 0], 5))).toBe('E_DISI_SOGUTTU');
+    const ring = job('halka'), d = [[0, 1, 3], [0, 1, 2]];
+    expect(ring.judge(d, ISLER.pack([0, 0], 5))).toBe('E_TOP_BUYUDU');
+    expect(ring.judge(d, ISLER.pack([3, 0], 5))).toBe('E_HALKA_DARALDI');
+    expect(ring.judge(d, ISLER.pack([1, 1], 5))).toBe('E_HALKA_DARALDI');
+    expect(ring.judge(d, ISLER.pack([1, 2], 5))).toBe('E_TOP_BUYUDU');
+  });
+  it('yanlış kurulum: köprü, ray, tel ve iskele sürüşte bozulur; öbürleri nesnede görünür, yola çıkılmaz', () => {
+    for (const no of NOS) {
+      const H = atShelter(no); predict(H);
+      const job = R.job(H.S), c = R.cond(H.S), right = job.right(c);
+      const wrong = values(job).find((v) => v !== right && job.ready(v) && (job.type !== 'sec' || ISLER.digits(v, 5, 2).every((o: number, i: number) => c[i].includes(o))))!;
+      H.S.gap = wrong; H.api.step('yola-cik');
+      if (job.inRide) { expect(rideOut(H)).toBe('crash'); H.api.step('devam'); }
+      else { expect([H.S.screen, H.S.step]).toEqual(['shelter', 'yanlis']); expect(texts[`why.${H.S.wrong}`]).toBeTruthy(); H.api.step('yeniden'); }
+      expect(H.S.screen).toBe('shelter'); expect(R.cond(H.S)).not.toEqual(c); expect(R.help(H.S)).toBeGreaterThan(0); expect(H.S.done[no - 1]).toBe(false);
+    }
+  });
+  it('yardım önce, sonra tek başına; 8. seviye baştan yardımsız ve gözlemsiz', () => {
+    for (const no of [1, 2, 3, 4, 5, 6, 7]) { const H = atShelter(no); expect(R.help(H.S)).toBe(1); expect(H.S.step).toBe('tahmin'); buildRight(H); expect(rideOut(H)).toBe('passed'); H.api.step('devam'); expect(H.S.step).toBe('ayar'); expect(R.help(H.S)).toBe(0); }
+    const H = atShelter(8); expect(R.help(H.S)).toBe(0); expect(H.S.step).toBe('ayar'); buildRight(H); expect(rideOut(H)).toBe('passed'); expect(H.S.done[7]).toBe(false);
+    H.api.step('devam'); expect(R.help(H.S)).toBe(0); buildRight(H); expect(rideOut(H)).toBe('done');
+  });
+  it('seviye yeniden açılınca başka koşullu görevle başlar; numarayla atlama doğru seviyeye gider', () => {
+    const H = atShelter(4); const first = R.cond(H.S); H.api.step('geri'); H.api.step('level-4'); until(H, 'shelter');
+    expect(R.cond(H.S)).not.toEqual(first);
+    const H2 = fresh(); R.jumpTo(H2.S, 5); expect(H2.S.li).toBe(5);
+  });
+  it('rastgele seçimle ustalık seyrektir', () => {
+    for (const job of ISLER.JOBS) {
+      const c = job.conds[0];
+      const open = values(job).filter((v) => job.ready(v) && (job.type !== 'sec' || ISLER.digits(v, 5, 2).every((o: number, i: number) => c[i].includes(o))));
+      const p = 1 / open.length, mastery = job.phase === 'exam' ? p : p * p;
+      expect([job.id, mastery < 0.02]).toEqual([job.id, true]);
+    }
   });
 });
 
 describe('G06-02-18 öğretim', () => {
-  it('doğru oyuncu seviyeyi ve oyunu bitirir; olaylar tutarlı', () => {
-    const H = fresh(); const all: any[] = [];
-    for (let i = 0; i < 4000 && H.api.status() === 'playing'; i++) { H.api.step(R.bot(H.S)); all.push(...events(H)); }
-    expect(H.api.status()).toBe('won');
-    const done = all.filter((e) => e.type === 'level_completed');
-    expect(done).toHaveLength(1);
-    expect(done[0].payload).toMatchObject({ tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 1 });
-    expect(all.filter((e) => e.type === 'attempt').map((e) => e.payload.response)).toEqual(['uzar', '3cm/30C', '5cm/50C']);
-  });
   it('sığınakta saat ve kül durur', () => {
     const H = atShelter();
     expect(H.S.w).toBe(null);
     const before = H.api.snapshot(); for (let i = 0; i < 40; i++) { H.api.step('bekle'); R.tik(H.S, {}); }
     expect(H.api.snapshot().w).toBe(null); expect(H.S.screen).toBe(before.screen);
   });
-  it('üç hata kodu doğru tetiklenir ve manifestte var', () => {
-    const codes = (fn: (H: any) => void) => { const H = atShelter(); fn(H); return events(H, 'attempt').map((e: any) => e.payload.errorCode).filter(Boolean); };
-    expect(codes((H) => H.api.step('tahmin-kisalir'))).toEqual(['E_YON']);
-    expect(codes((H) => build(H, 1))).toEqual(['E_ARALIK_DAR']);
-    expect(codes((H) => build(H, 7))).toEqual(['E_ARALIK_GENIS']);
-    const manifest = JSON.parse(readFileSync(join(gamesDir, 'G06-02-18', 'masal.json'), 'utf8'));
-    expect(manifest.levels[0].errorCodes).toEqual(R.LEVELS[0].errors);
+  it('hata kodları manifestle aynı ve her seviyede tahmin hatası ayrı kodlanır', () => {
+    expect(manifest.levels.map((l: any) => l.errorCodes)).toEqual(R.LEVELS.map((l: any) => l.errors));
+    expect(manifest.errorToLevel).toEqual(R.ERROR_TO_LEVEL);
+    expect(Object.keys(R.ERROR_TO_LEVEL)).toHaveLength(24);
+    for (const no of [1, 2, 3, 4, 5, 6, 7]) {
+      const H = atShelter(no); const miss = R.job(H.S).predict === 'uzar' ? 'kisalir' : 'uzar';
+      H.api.step(`tahmin-${miss}`);
+      expect(events(H, 'attempt').map((e: any) => e.payload.errorCode)).toEqual([R.LEVELS[no - 1].errors[0]]);
+    }
   });
-  it('yanlış aralıktan sonra sıcaklık değişir; aynı soru dönmez, yardım artar', () => {
-    const H = atShelter(); const first = R.dT(H.S);
-    build(H, 1); expect(rideOut(H)).toBe('crash'); expect(H.S.why).toBe('bukuldu');
-    H.api.step('devam');
-    expect(H.S.screen).toBe('shelter'); expect(R.dT(H.S)).not.toBe(first); expect(R.help(H.S)).toBe(2); expect(H.S.gap).toBe(0);
+  it('her işin metinleri tamdır', () => {
+    for (const job of ISLER.JOBS) {
+      const keys = ['name', 'title', 'task', ...(job.phase === 'exam' ? [] : ['hint']), 'help', 'go', 'goal', 'done', 'pass', 'passTitle'];
+      if (job.observe) keys.push('intro', 'predict', 'opt.uzar', 'opt.kisalir', 'opt.ayni', 'test', 'heat', 'obs10', 'obs20');
+      if (job.inRide) keys.push('ride');
+      for (const k of keys) expect([job.id, k, !!texts[`job.${job.id}.${k}`]]).toEqual([job.id, k, true]);
+    }
   });
   it('yardımlı geçiş ustalık vermez: ikinci tur hatalıysa bir tur daha gerekir', () => {
     const H = atShelter(); build(H, 3); expect(rideOut(H)).toBe('passed'); H.api.step('devam');
     build(H, 1); expect(rideOut(H)).toBe('crash'); H.api.step('devam');
-    build(H, R.need(R.dT(H.S))); expect(rideOut(H)).toBe('passed'); expect(H.S.done[0]).toBe(false);
-    H.api.step('devam'); build(H, R.need(R.dT(H.S))); expect(rideOut(H)).toBe('done'); expect(H.S.done[0]).toBe(true);
+    buildRight(H); expect(rideOut(H)).toBe('passed'); expect(H.S.done[0]).toBe(false);
+    H.api.step('devam'); buildRight(H); expect(rideOut(H)).toBe('done'); expect(H.S.done[0]).toBe(true);
   });
-  it('rastgele aralık seçimi 200 denemede ustalığı en çok seyrek verir', () => {
-    let s = 12345; const rnd = (n: number) => ((s = (s * 16807) % 2147483647) % n);
-    let mastered = 0;
-    for (let game = 0; game < 200; game++) {
-      // İki turluk ustalık için art arda iki doğru aralık gerekir (13 seçenek, her turda koşul değişir).
-      let round = 0, q = 0, ok = false;
-      for (let tries = 0; tries < 4 && !ok; tries++, q++) { const right = rnd(13) === R.need(R.HEATS[q % R.HEATS.length]); if (right) { if (round >= 1) ok = true; round++; } }
-      if (ok) mastered++;
-    }
-    expect(mastered).toBeLessThan(10);
-  });
-  it('doğru kurulan köprüde üç düşüşten sonra ders sayılır; yardımcı olmadan düşmek ilerlemeyi silmez', () => {
+  it('doğru kurulan yapıda üç düşüşten sonra ders sayılır', () => {
     const H = atShelter(); build(H, 3);
     for (let i = 0; i < 3; i++) { H.S.w.crash = 'kaya'; R.tik(H.S, {}); expect(H.S.screen).toBe('crash'); H.api.step('devam'); }
     expect(H.S.screen).toBe('passed'); expect(H.S.note).toBe('sayildi');
@@ -125,11 +213,13 @@ describe('G06-02-18 öğretim', () => {
     expect(H.S.free).toBe(600);
     H.api.step('serbest'); expect(H.S.screen).toBe('free'); H.api.step('egil'); expect(H.S.free).toBeLessThan(600);
   });
-  it('kayıt aynen geri döner', () => {
+  it('seviyeler sırayla açılır; kayıt aynen geri döner, eski kayıt sekize tamamlanır', () => {
+    expect(fresh().api.legalActions().map((a: any) => a.id)).not.toContain('level-2');
     const H = fresh(7); H.api.step('level-1'); for (let i = 0; i < 40; i++) H.api.step(R.bot(H.S));
     const snap = H.api.snapshot(); const H2 = fresh(1); H2.api.restore(R.migrate(snap));
     for (let i = 0; i < 60; i++) { const a = R.bot(H.S); H.api.step(a); H2.api.step(a); }
     expect(JSON.stringify(H2.api.snapshot())).toBe(JSON.stringify(H.api.snapshot()));
+    expect(R.migrate({ screen: 'menu', done: [true] }).done).toEqual([true, false, false, false, false, false, false, false]);
     expect(R.migrate({})).toBe(null);
   });
 });

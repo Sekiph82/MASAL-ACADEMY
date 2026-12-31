@@ -1,6 +1,7 @@
 // Termal Mühendis — dünya: yamaç, kayalar, lav, raylar, köprü, sığınak, gemi ve uzak görünüm.
 import * as THREE from './assets/three/three.module.js';
 import { flames } from './efekt.js';
+import { createBench } from './tezgah.js';
 import { SUN, HAZE, glsl, rockGeometry, rockMaterial, groundMaterial, skyDome, seaPlane, massif, mountainMaterial, lavaMaterial } from './manzara.js';
 export { SUN, glsl, rockGeometry };
 
@@ -32,7 +33,7 @@ function chunk(C, s0, s1, mat, mounds) {
   const rows = [];
   for (let s = s0; s < s1 - 0.01; s += 0.8) rows.push(s);
   rows.push(s1);
-  for (const e of [C.bridge?.a, C.bridge?.b, C.deck?.lip]) if (e !== undefined && e > s0 && e < s1) rows.push(e - 0.02, e + 0.02);
+  for (const e of [C.bridge?.a, C.bridge?.b, C.deck?.lip, ...(C.holes || []).flat()]) if (e !== undefined && e > s0 && e < s1) rows.push(e - 0.02, e + 0.02);
   rows.sort((a, b) => a - b);
   const n = xs.length, pos = new Float32Array(rows.length * n * 3), uv = new Float32Array(rows.length * n * 2), col = new Float32Array(rows.length * n * 3), glow = new Float32Array(rows.length * n);
   let k = 0;
@@ -41,11 +42,13 @@ function chunk(C, s0, s1, mat, mounds) {
     for (const off of xs) {
       const x = cx + off;
       let y = D().ground(C, x, s), deep = false;
+      if (D().holeAt(C, s) && Math.abs(off) < D().halfWidth(C, s) + 3) { y -= 9; deep = true; }
       // Kayaların dibine rüzgârın yığdığı kül (yalnız görünüm, yolun dışında).
       for (const m of mounds) { const dx = x - m.x, dz = s - m.s; if (Math.abs(dz) < m.r && Math.abs(dx) < m.r && Math.abs(off) > D().halfWidth(C, s)) { const q = 1 - (dx * dx + dz * dz) / (m.r * m.r); if (q > 0) y += q * q * m.h; } }
       if (C.bridge && s > C.bridge.a && s < C.bridge.b) { y = -0.36 * s - 16 + (D().noise(x / 6, s / 6) - 0.5) * 2 + Math.max(0, Math.abs(off) - 24) * 0.9; deep = true; }
       if (C.deck && s > C.deck.lip) { y = -0.36 * C.deck.lip - 60; deep = true; }
-      pos.set([x, y, -s], k * 3); uv.set([x / 3.2, s / 3.2], k * 2);
+      // Yarık duvarında doku çizgi çizgi uzamasın: dipte doku koordinatı derinlik kadar kayar.
+      pos.set([x, y, -s], k * 3); uv.set([x / 3.2, (s + (deep ? 11 : 0)) / 3.2], k * 2);
       // Lav ışığı: kıyıya yakın köşeler turuncuya boyanır.
       let g = 0;
       for (const l of C.lava) {
@@ -53,13 +56,14 @@ function chunk(C, s0, s1, mat, mounds) {
         const d = Math.abs(x - D().lavaX(C, l, s)) - l[3] * 0.85;
         g = Math.max(g, Math.max(0, 1 - Math.max(0, d) / 5.5) * Math.min(1, (s - l[0] + 6) / 8, (l[1] + 6 - s) / 8));
       }
-      if (deep && C.bridge) g = 0.55 + D().noise(x / 4, s / 4) * 0.5;
+      if (deep && (C.bridge || C.holeLava)) g = 0.55 + D().noise(x / 4, s / 4) * 0.5;
       glow[k] = g;
       const out = Math.max(0, Math.abs(off) - D().halfWidth(C, s));
       const rock = Math.min(1, out / 4);
       // Kara bazalt külü; kenarda bir ton açık, kahverengiye çalan kaya.
       const t = D().noise(x / 17 + 3, s / 29);
-      col.set([0.046 + t * 0.016 + rock * 0.012, 0.05 + t * 0.014 + rock * 0.006, 0.072 + t * 0.01], k * 3);
+      const dim = deep && !g ? 0.3 : 1;
+      col.set([(0.046 + t * 0.016 + rock * 0.012) * dim, (0.05 + t * 0.014 + rock * 0.006) * dim, (0.072 + t * 0.01) * dim], k * 3);
       k++;
     }
   }
@@ -98,6 +102,21 @@ function lavaRibbon(C, l, mat) {
 const steel = () => new THREE.MeshStandardMaterial({ color: 0xaab4ca, metalness: 0.42, roughness: 0.36, emissive: 0x0c0e14 });
 const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; return b; };
 
+/** Perçinli, aşınmış çelik levha dokusu (kodla çizilir). */
+let plates = null;
+function plateTexture() {
+  if (plates) return plates;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#6c6f7a'; g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 4; i++) { const v = 130 + rnd() * 50 | 0; g.fillStyle = `rgb(${v},${v + 3},${v + 10})`; g.fillRect(i * 128 + 3, 4, 122, 120); }
+  for (let i = 0; i < 260; i++) { const x = rnd() * 512, y = rnd() * 128; g.strokeStyle = rnd() > 0.5 ? 'rgba(235,238,245,.45)' : 'rgba(40,30,34,.45)'; g.lineWidth = 0.8 + rnd() * 1.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 40, y + (rnd() - 0.5) * 14); g.stroke(); }
+  for (let i = 0; i < 44; i++) { const x = rnd() * 512, y = rnd() * 128, r = 4 + rnd() * 16, grd = g.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, 'rgba(130,64,26,.7)'); grd.addColorStop(1, 'rgba(130,64,26,0)'); g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (let i = 0; i < 4; i++) for (const y of [15, 113]) for (let x = 14; x <= 114; x += 25) { g.fillStyle = '#36323c'; g.beginPath(); g.arc(i * 128 + x + 1.5, y + 2.5, 7, 0, 7); g.fill(); g.fillStyle = '#dfe3ea'; g.beginPath(); g.arc(i * 128 + x, y, 5.5, 0, 7); g.fill(); }
+  plates = new THREE.CanvasTexture(c); plates.colorSpace = THREE.SRGBColorSpace; plates.anisotropy = 4;
+  return plates;
+}
+
 /** Birkaç kutuyu tek ağda birleştirir. */
 function mergeGeometries(list) {
   const pos = [], nor = [], uv = [], idx = [];
@@ -111,6 +130,7 @@ function mergeGeometries(list) {
 function bridge(C) {
   const B = C.bridge, g = new THREE.Group(), L = B.b - B.a, N = 34;
   const metal = steel(), dark = new THREE.MeshStandardMaterial({ color: 0x3a3440, metalness: 0.7, roughness: 0.5 });
+  const plate = plateTexture(); metal.map = plate; metal.bumpMap = plate; metal.bumpScale = 2.5; metal.color.setHex(0xaeb4c2);
   const paint = new THREE.MeshStandardMaterial({ color: 0xc9772a, metalness: 0.45, roughness: 0.45, emissive: 0x3a1204 });
   const rails = [];
   g.userData.rails = (on) => rails.forEach((o) => (o.visible = on));
@@ -202,6 +222,98 @@ function ship(C) {
   return g;
 }
 
+/** Vadinin üstünden geçen ray ya da çelik tel. set(ok, why, t): t 0..1 ısınma/soğuma. */
+function span(C) {
+  const B = C.bridge, g = new THREE.Group(), N = 40, L = B.b - B.a, wire = B.kind === 'kablo';
+  const metal = steel(), wood = new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.9 }), hot = new THREE.MeshStandardMaterial({ color: 0xffc531, emissive: 0x6a4a00 });
+  const lanes = wire ? [0] : [-0.55, 0.55];
+  const tubes = lanes.map((x) => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(wire ? 0.2 : 0.14, wire ? 0.14 : 0.16, L / N + 0.03), metal, N); im.frustumCulled = false; g.add(im); return { x, im }; });
+  const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(B.hw * 2, 0.1, 0.45), wood, N); ties.frustumCulled = false; if (!wire) g.add(ties);
+  for (const s of [B.a, B.b]) for (const sx of [-1, 1]) g.add(box(0.35, 3.2, 0.35, hot, sx * (B.hw + 0.4), D().deckY(C, s) + 0.9, -s));
+  const p = new THREE.Object3D();
+  g.userData.set = (ok, why, t) => {
+    const mid = B.a + L / 2;
+    for (let i = 0; i < N; i++) {
+      const s = B.a + (L / N) * (i + 0.5), u = (s - B.a) / L;
+      const bend = (at) => Math.max(0, 1 - Math.abs(s - at) / 7);
+      let y = D().deckY(C, s) - 0.1, x = 0, gone = false;
+      if (!ok && why === 'ray_dar') { x = Math.sin((s - mid) * 0.8) * bend(mid) * 1.5 * t; y += bend(mid) * 1.1 * t; }
+      if (!ok && why === 'ray_genis') gone = Math.abs(s - B.b + 2) < 2.4 * t;
+      if (!ok && why === 'tel_koptu' && t > 0.6) { y -= Math.min(u, 1 - u) * 14 * (t - 0.6); gone = Math.abs(s - mid) < 4; }
+      if (!ok && why === 'tel_sarkik') y -= Math.sin(u * Math.PI) * 5 * t;
+      p.scale.setScalar(gone ? 0.001 : 1); p.rotation.set(-Math.atan(D().SLOPE), 0, 0);
+      for (const l of tubes) { p.position.set(l.x + x, y, -s); p.updateMatrix(); l.im.setMatrixAt(i, p.matrix); }
+      p.position.set(x, y - 0.16, -s); p.updateMatrix(); ties.setMatrixAt(i, p.matrix);
+    }
+    for (const l of tubes) l.im.instanceMatrix.needsUpdate = true;
+    ties.instanceMatrix.needsUpdate = true;
+  };
+  g.userData.set(true, null, 0);
+  return g;
+}
+
+/** Yolun tehlikeleri ve işin sonucu: tünel, alçak kirişler, yarık kenarları, kapı, tıkaç. */
+function extras(C, rockMat, geo) {
+  const g = new THREE.Group();
+  const warn = new THREE.MeshStandardMaterial({ color: 0xffc531, emissive: 0x8a5a00, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x241a22, roughness: 0.8 });
+  const at = (s, off = 0) => { const x = D().centre(C, s) + off; return { x, y: D().ground(C, x, s), z: -s }; };
+  if (C.tunnel) {
+    const list = [];
+    for (let s = C.tunnel[0]; s < C.tunnel[1]; s += 3.2) for (let k = 0; k <= 10; k++) {
+      // Kemer: kayalardan örülür; ortada gök yarığı kalır ki yol okunsun.
+      if (k === 5 && Math.floor(s / 3.2) % 3 === 0) continue;
+      const a = (k / 10) * Math.PI, hw = D().halfWidth(C, s) + 1.6, p = at(s);
+      const o = new THREE.Object3D(); o.position.set(p.x + Math.cos(a) * hw, p.y + 0.4 + Math.sin(a) * 6.4, p.z);
+      o.scale.set(2.1, 1.7, 2.3); o.rotation.set(k, s, k * s); o.updateMatrix(); list.push(o.matrix.clone());
+    }
+    const im = new THREE.InstancedMesh(geo[1], rockMat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); g.add(im);
+    for (let s = C.tunnel[0] + 8; s < C.tunnel[1]; s += 24) { const p = at(s, -D().halfWidth(C, s)); g.add(box(0.3, 0.5, 0.3, new THREE.MeshBasicMaterial({ color: 0xffb35a }), p.x, p.y + 2.2, p.z)); }
+  }
+  // Yarığın karşı duvarı kaya kaya görünür (düz, çizgili yüzey yerine).
+  const walls = [];
+  for (const [, b] of C.holes || []) for (let x = -D().halfWidth(C, b) - 2; x <= D().halfWidth(C, b) + 2; x += 1.7) for (const [drop, depth] of [[1.5, 0.45], [3.6, 0.75], [6, 1]]) {
+    const p = at(b, x + drop % 1.3), o = new THREE.Object3D(), k = x * 3.1 + drop;
+    o.position.set(p.x, D().ground(C, p.x, b + 1) - drop, -b + depth); o.scale.set(1.25, 1.2, 0.8); o.rotation.set(k, k * 1.7, k * 0.6); o.updateMatrix(); walls.push(o.matrix.clone());
+  }
+  if (walls.length) { const im = new THREE.InstancedMesh(geo[1], rockMat, walls.length); walls.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); g.add(im); }
+  for (const s of C.low || []) {
+    const hw = D().halfWidth(C, s) + 1.4, p = at(s);
+    g.add(box(hw * 2, 0.5, 0.5, dark, p.x, p.y + 1.75, p.z));
+    for (let x = -hw + 0.8; x < hw; x += 1.6) g.add(box(0.7, 0.52, 0.52, warn, p.x + x, p.y + 1.75, p.z));
+    for (const sx of [-1, 1]) g.add(box(0.5, 2.6, 0.5, dark, p.x + sx * hw, p.y + 0.9, p.z));
+  }
+  for (const [a, b] of C.holes || []) for (const s of [a - 0.35, b + 0.35]) {
+    const hw = D().halfWidth(C, s), p = at(s);
+    for (let x = -hw + 0.5; x < hw; x += 1.5) g.add(box(0.75, 0.09, 0.4, warn, p.x + x, D().ground(C, p.x + x, s) + 0.06, p.z));
+  }
+  return g;
+}
+
+/** Ağırlık topu halkadan düşünce açılan kapı (4. seviyenin kanıtı). */
+function gate(C) {
+  const g = new THREE.Group(), s = C.shelter + 58, x = D().centre(C, s), y = D().ground(C, x, s);
+  const stone = new THREE.MeshStandardMaterial({ color: 0x6a6478, roughness: 0.9 }), brass = new THREE.MeshStandardMaterial({ color: 0xd59a3c, metalness: 0.6, roughness: 0.4 });
+  g.position.set(x, y, -s);
+  for (const sx of [-1, 1]) g.add(box(1.2, 8, 1.4, stone, sx * 7, 3.4, 0));
+  g.add(box(15.2, 1, 1.4, stone, 0, 7.6, 0));
+  const door = box(12.8, 5.6, 0.35, new THREE.MeshStandardMaterial({ color: 0x8a4a2a, metalness: 0.5, roughness: 0.55 }), 0, 2.6, 0);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.15, 12, 32), brass); ring.rotation.x = Math.PI / 2; ring.position.set(8.6, 4.2, 0);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.65, 24, 18), steel()); ball.position.set(8.6, 6, 0);
+  g.add(door, ring, ball);
+  g.userData.set = (t) => { door.position.y = 2.6 + t * 6.4; ball.position.y = 6 - t * 4.6; };
+  return g;
+}
+
+/** Yan kül bacasını tıkayan balon (6. seviyenin kanıtı). */
+function plug(C) {
+  const g = new THREE.Group(), s = C.shelter + 80, x = D().centre(C, s) + D().halfWidth(C, s) - 2.5, y = D().ground(C, x, s);
+  g.position.set(x, y, -s);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.6, 2.4, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x5a5566, roughness: 0.8, side: THREE.DoubleSide }));
+  pipe.position.y = 1; const skin = new THREE.Mesh(new THREE.SphereGeometry(2.25, 32, 20), new THREE.MeshStandardMaterial({ color: 0x18a0a0, roughness: 0.45, emissive: 0x053a3a }));
+  skin.position.y = 2; skin.scale.y = 0.7; g.add(pipe, skin);
+  return g;
+}
+
 const CM = 0.3; // köprüde 1 cm'in görünen boyu
 
 /** Karşı kaya: köprünün serbest ucunun dayanacağı yar yüzü; altında santimetre cetveli. */
@@ -233,8 +345,15 @@ function testRig(C, tex) {
   const dark = new THREE.MeshStandardMaterial({ color: 0x2a2630, metalness: 0.7, roughness: 0.5 });
   const bar = new THREE.MeshStandardMaterial({ color: 0xd4dcec, metalness: 0.35, roughness: 0.34, emissive: 0xff4a08, emissiveIntensity: 0 });
   const strip = new THREE.MeshStandardMaterial({ color: 0xffd34a, emissive: 0x5a3e00, roughness: 0.55 }), ink = new THREE.MeshBasicMaterial({ color: 0x1a1008 });
+  // Ayaklar: perçinli çelik dikmeler, çapraz bağlar ve taş pabuçlar.
+  for (const x of [0.2, 2.6]) {
+    for (const dz of [-0.17, 0.17]) g.add(box(0.34, 3, 0.07, dark, x, -1.95, -0.2 + dz));
+    g.add(box(0.07, 3, 0.3, dark, x, -1.95, -0.2), box(0.8, 0.35, 0.8, stone, x, -3.4, -0.2));
+    for (let y = -0.8; y > -3.2; y -= 0.55) g.add(box(0.09, 0.09, 0.09, bar.clone(), x, y, 0.02));
+  }
+  for (const k of [-1, 1]) { const brace = box(3.1, 0.1, 0.1, dark, 1.4, -1.9, -0.2); brace.rotation.z = k * 0.62; g.add(brace); }
   g.add(box(1.5, 4.2, 1.5, stone, -3.6, -1.7, 0), box(0.35, 0.5, 1.0, dark, -2.95, 0.62, 0), box(0.7, 0.18, 1.0, dark, -3.1, 0.92, 0));
-  g.add(box(0.4, 3, 0.4, dark, 0.2, -1.95, -0.2), box(0.4, 3, 0.4, dark, 2.6, -1.95, -0.2), box(8.4, 0.16, 0.9, dark, 0.3, -0.42, -0.2));
+  g.add(box(8.4, 0.16, 0.9, dark, 0.3, -0.42, -0.2));
   const beam = box(1, 0.42, 0.5, bar); g.add(beam);
   const END = 2.4, UNIT = 0.7;
   g.add(box(4 * UNIT + 0.5, 0.42, 0.08, strip, END + UNIT, -0.3, 0.34));
@@ -242,6 +361,7 @@ function testRig(C, tex) {
   const flame = flames(); // altta ısıtıcı alevi
   flame.mesh.position.set(0.3, -0.36, 0); flame.mesh.rotation.y = Math.PI / 2; flame.mesh.scale.set(0.5, 0.9, 2.6); g.add(flame.mesh);
   const tip = box(0.05, 0.9, 0.56, new THREE.MeshBasicMaterial({ color: 0xff7a22 })); g.add(tip);
+  const cool = bar.color.clone(), ember = new THREE.Color(0x4a1a14), frost = new THREE.Color(0x8fc0ec), red = new THREE.Color(0x8a0e00), orange = new THREE.Color(0xe04a00);
   let shown = 0, heat = 0, last = 0;
   const rig = {
     group: g, END, UNIT,
@@ -254,7 +374,10 @@ function testRig(C, tex) {
       const end = END + shown * UNIT;
       beam.scale.x = end + 3.1; beam.position.set((end - 3.1) / 2, 0.14, 0);
       tip.position.set(end, 0.1, 0.02);
-      bar.emissiveIntensity = heat * 0.35;
+      // Kor rengi: ısındıkça koyu kızıldan turuncuya; soğudukça buz mavisi.
+      const q = Math.min(1, Math.abs(shown) / 2);
+      if (cm < 0) { bar.color.copy(cool).lerp(frost, q); bar.emissive.setHex(0x0a2440); bar.emissiveIntensity = q * 0.8; }
+      else { bar.color.copy(cool).lerp(ember, Math.min(1, q * 1.4)); bar.emissive.copy(red).lerp(orange, q); bar.emissiveIntensity = Math.max(q, heat * 0.4) * 0.85; }
       flame.set(time, heat > 0.5 ? heat : 0);
       return end;
     },
@@ -263,14 +386,18 @@ function testRig(C, tex) {
   return rig;
 }
 
-export function createWorld(ERA, settings, tex) {
+export function createWorld(ERA, settings, tex, renderer, small) {
   const uniforms = { time: { value: 0 } };
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(HAZE, 0.0036);
-  const sky = skyDome(tex); scene.add(sky);
-  const far = farWorld(); scene.add(far);
+  // Gök, deniz ve uzak dağlar her karede değil, bir kez küp dokuya çizilir: dolgu yükü düşer.
+  const distant = new THREE.Scene(), sky = skyDome(tex), far = farWorld();
+  far.position.y = -8; distant.add(sky, far);
+  const cube = new THREE.WebGLCubeRenderTarget(small ? 256 : 1024, { type: THREE.HalfFloatType });
+  new THREE.CubeCamera(1, 3000, cube).update(renderer, distant);
+  scene.background = cube.texture;
   // İki ışık yarışır: gökten soğuk mavi, alçak güneşten sıcak ve yalayan turuncu.
-  scene.add(new THREE.HemisphereLight(0x8fb0ff, 0x241c22, 1.7));
+  const hemi = new THREE.HemisphereLight(0x8fb0ff, 0x241c22, 1.7); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffba8a, 2.7);
   ERA.configureDirectionalShadow(key, { ...settings, bias: -0.0005, normalBias: 0.04, bounds: { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 110 } });
   key.castShadow = true;
@@ -284,6 +411,7 @@ export function createWorld(ERA, settings, tex) {
   const mid = [5, 11, 23, 31, 47].map((s, i) => rockGeometry(s, 5, 0.55 + (i % 3) * 0.08));
   const tiny = [7, 13, 19].map((s) => rockGeometry(s, 1, 0.6));
   const geos = [...big, ...mid, ...tiny];
+  const fogColor = new THREE.Color(HAZE);
   let course = null, C = null, mounds = [];
   const chunks = new Map();
   const SIZE = 48, SECTOR = 90;
@@ -293,6 +421,12 @@ export function createWorld(ERA, settings, tex) {
     for (const m of chunks.values()) m.geometry.dispose();
     chunks.clear(); mounds = [];
     C = D().COURSES[id]; course = new THREE.Group(); scene.add(course);
+    // Gece ve tünel: gök kararır, ışık soğur.
+    const night = C.theme === 'gece', cave = C.theme === 'tunel';
+    scene.backgroundIntensity = night ? 0.16 : cave ? 0.3 : 1;
+    hemi.intensity = night ? 0.85 : cave ? 0.75 : 1.7; key.intensity = night ? 1.1 : cave ? 0.7 : 2.7; key.color.setHex(night ? 0x8fa8ff : 0xffba8a);
+    fogColor.setHex(night ? 0x0e1430 : cave ? 0x140e16 : 0x5d6586);
+    const job = window.ISLER.JOBS.find((j) => j.course === id)?.id;
     for (const l of C.lava) course.add(lavaRibbon(C, l, lava));
     for (const r of C.rails) course.add(railMesh(C, r));
     // Çarpılan kayalar.
@@ -350,18 +484,30 @@ export function createWorld(ERA, settings, tex) {
       im.castShadow = b.shadow; im.receiveShadow = true; im.computeBoundingSphere(); course.add(im);
     }
     if (C.bridge) {
-      const br = bridge(C); course.add(br); course.userData.bridge = br;
-      const pool = new THREE.PlaneGeometry(56, C.bridge.b - C.bridge.a, 1, 8);
-      pool.rotateX(-Math.PI / 2);
-      const p = pool.attributes.position, uv = pool.attributes.uv, edge = new Float32Array(p.count);
-      const half = (C.bridge.a + C.bridge.b) / 2;
-      for (let i = 0; i < p.count; i++) { const s = half - p.getZ(i); p.setXYZ(i, p.getX(i), -0.36 * s - 14.2, -s); uv.setXY(i, p.getX(i) * 0.6, s * 0.6); edge[i] = 0.55; }
-      pool.setAttribute('edge', new THREE.BufferAttribute(edge, 1));
-      course.add(new THREE.Mesh(pool, lava));
-      course.add(shelter(C));
-      const far = abutment(C, hazardMat, mid); course.add(far.group); course.userData.abutment = far;
-      const rig = testRig(C, tex); course.add(rig.group); course.userData.rig = rig;
+      const br = C.bridge.kind === 'ray' || C.bridge.kind === 'kablo' ? span(C) : bridge(C); course.add(br); course.userData.bridge = br;
     }
+    if (C.bridge || C.holeLava) {
+      const from = C.bridge ? C.bridge.a : C.holes[0][0] - 2, to = C.bridge ? C.bridge.b : C.holes[C.holes.length - 1][1] + 2;
+      for (const [a, b] of C.bridge ? [[from, to]] : C.holes) {
+        const pool = new THREE.PlaneGeometry(C.bridge ? 56 : 40, b - a, 1, 4);
+        pool.rotateX(-Math.PI / 2);
+        const p = pool.attributes.position, uv = pool.attributes.uv, edge = new Float32Array(p.count);
+        const half = (a + b) / 2;
+        for (let i = 0; i < p.count; i++) { const s = half - p.getZ(i); p.setXYZ(i, p.getX(i), -0.36 * s - (C.bridge ? 14.2 : 2.2), -s); uv.setXY(i, p.getX(i) * 0.6, s * 0.6); edge[i] = 0.55; }
+        pool.setAttribute('edge', new THREE.BufferAttribute(edge, 1));
+        course.add(new THREE.Mesh(pool, lava));
+      }
+    }
+    if (C.shelter) {
+      course.add(shelter(C));
+      const rig = testRig(C, tex); course.add(rig.group); course.userData.rig = rig;
+      const bench = job && createBench(job, tex);
+      if (bench) { bench.group.position.copy(rig.group.position); course.add(bench.group); course.userData.bench = bench; }
+      if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
+      if (id === 'yarik') { const door = gate(C); course.add(door); course.userData.gate = door; }
+      if (id === 'yan') course.add(plug(C));
+    }
+    course.add(extras(C, boulderMat, mid));
     if (C.deck) course.add(ship(C));
     else {
       const s = C.len, x = D().centre(C, s), y = D().surface(C, x, s), post = new THREE.MeshStandardMaterial({ color: 0x17948f, emissive: 0x0a4a47 });
@@ -399,14 +545,10 @@ export function createWorld(ERA, settings, tex) {
 
   function follow(camera, focus, time) {
     uniforms.time.value = time;
-    sky.position.copy(camera.position);
-    sky.material.uniforms.time.value = time;
-    far.position.set(camera.position.x * 0.9, camera.position.y - 8, camera.position.z);
-    far.userData.sea.material.uniforms.time.value = time;
     // Alçak, yandan yalayan güneş: kül tanecikleri ve kayalar uzun gölge verir.
     key.position.set(focus.x + 30, focus.y + 15, focus.z - 22);
     key.target.position.copy(focus);
   }
 
-  return { scene, load, stream, follow, uniforms, get course() { return C; }, get group() { return course; } };
+  return { scene, load, stream, follow, uniforms, fogColor, get course() { return C; }, get group() { return course; } };
 }

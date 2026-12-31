@@ -12,7 +12,7 @@
     "K3"
    ],
    "newConcepts": [
-    "genleşme"
+    "katının genleşmesi"
    ],
    "goal": "Isınan köprü kirişine yer bırak ve üstünden geç.",
    "minutes": 6,
@@ -20,6 +20,146 @@
     "E_YON",
     "E_ARALIK_DAR",
     "E_ARALIK_GENIS"
+   ]
+  },
+  {
+   "id": "L02",
+   "levelId": "G06-02-18-L02",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "farklı ısınma"
+   ],
+   "goal": "Her ray parçasına ısınacağı kadar boşluk bırak.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_RAY_YON",
+    "E_DERZ_DAR",
+    "E_DERZ_GENIS"
+   ]
+  },
+  {
+   "id": "L03",
+   "levelId": "G06-02-18-L03",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "büzülme ve sıkışma açma"
+   ],
+   "goal": "Sıkışan kapağı ve somunu ısıtarak ya da soğutarak gevşet.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_KAPAK_YON",
+    "E_ICI_ISITTI",
+    "E_DISI_SOGUTTU"
+   ]
+  },
+  {
+   "id": "L04",
+   "levelId": "G06-02-18-L04",
+   "kind": "apply",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "deliğin genleşmesi"
+   ],
+   "goal": "Bir topu halkadan geçir, öbürünü tut.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_DELIK_YON",
+    "E_TOP_BUYUDU",
+    "E_HALKA_DARALDI"
+   ]
+  },
+  {
+   "id": "L05",
+   "levelId": "G06-02-18-L05",
+   "kind": "apply",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "sıvının genleşmesi"
+   ],
+   "goal": "Isınacak sıvıya yer bırakarak bidonu doldur.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_SIVI_YON",
+    "E_SIVI_TASTI",
+    "E_SIVI_EKSIK"
+   ]
+  },
+  {
+   "id": "L06",
+   "levelId": "G06-02-18-L06",
+   "kind": "apply",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "gazın genleşmesi"
+   ],
+   "goal": "Sıcak delikte tam oturacak kadar balon şişir.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_GAZ_YON",
+    "E_AZ_SIS",
+    "E_COK_SIS"
+   ]
+  },
+  {
+   "id": "L07",
+   "levelId": "G06-02-18-L07",
+   "kind": "apply",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "telin büzülmesi"
+   ],
+   "goal": "Soğuyacak tele yetecek kadar pay bırak.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_SOGUMA_YON",
+    "E_TEL_GERGIN",
+    "E_TEL_SARKIK"
+   ]
+  },
+  {
+   "id": "L08",
+   "levelId": "G06-02-18-L08",
+   "kind": "exam",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "bağımsız uygulama"
+   ],
+   "goal": "Katı, sıvı ve gazda üç işi yardımsız kur.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_LIMAN_KAPAK",
+    "E_LIMAN_SIVI",
+    "E_LIMAN_BALON"
    ]
   }
  ]

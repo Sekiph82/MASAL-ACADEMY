@@ -24,6 +24,59 @@
       ramps: [{ s: 82, x: -6, len: 6, h: 1.3, hw: 3.2 }, { s: 168, x: 1, len: 7, h: 1.7, hw: 3.6 }],
       bombs: [{ s: 130, x: -9 }, { s: 372, x: -1 }],
     },
+    // 2: krater kenarı — uzun raylar, sonra ek yerli ray köprüsü.
+    ray: {
+      id: 'ray', len: 330, shelter: 150,
+      bridge: { a: 195, b: 265, x: 0, hw: 1.3, kind: 'ray' }, deck: null,
+      lava: [[35, 110, 7, 5], [95, 140, -8, 4.5]],
+      rails: [{ s0: 30, s1: 72, x: -4 }, { s0: 76, s1: 120, x: 1 }, { s0: 286, s1: 318, x: -3 }],
+      rocks: rocks([[55, 5, 1.4], [88, -7, 1.6], [128, 3, 1.3], [138, -2, 1.1], [296, 4, 1.5]]),
+      ramps: [], bombs: [{ s: 112, x: -2 }],
+    },
+    // 3: lav tüpü — karanlık tünel, alçak kirişlerin altından eğilerek.
+    tunel: {
+      id: 'tunel', len: 330, shelter: 140, theme: 'tunel',
+      bridge: null, deck: null, lava: [[60, 100, -8, 3.5]], rails: [],
+      rocks: rocks([[42, 4, 1.3], [78, 2, 1.4], [112, -4, 1.5], [196, 5, 1.6], [240, -5, 1.4], [276, 3, 1.3]]),
+      ramps: [], bombs: [], low: [66, 104, 172, 214, 258, 296], tunnel: [34, 322], narrow: 9,
+    },
+    // 4: lav yarıkları — üstünden zıpla.
+    yarik: {
+      id: 'yarik', len: 340, shelter: 150,
+      bridge: null, deck: null, lava: [], rails: [],
+      rocks: rocks([[40, -5, 1.3], [96, 5, 1.6], [130, -3, 1.2], [210, 6, 1.7], [246, -6, 1.4], [318, 2, 1.3]]),
+      ramps: [], bombs: [{ s: 112, x: 0 }], holes: [[72, 77], [118, 123], [188, 193], [228, 234], [272, 278]], holeLava: true,
+    },
+    // 5: çöken sırt — yol daralır, parçalar boşluğa düşer.
+    ucurum: {
+      id: 'ucurum', len: 340, shelter: 150,
+      bridge: null, deck: null, lava: [[280, 320, 4, 3]], rails: [],
+      rocks: rocks([[50, 3, 1.2], [104, -3, 1.3], [208, 3, 1.4], [252, -2, 1.1]]),
+      ramps: [], bombs: [], holes: [[66, 71], [122, 127], [184, 189], [236, 241], [266, 271]], narrow: 9,
+    },
+    // 6: kül yandan bastırır — açık tarafta kal.
+    yan: {
+      id: 'yan', len: 340, shelter: 150,
+      bridge: null, deck: null, lava: [[190, 250, -9, 4]], rails: [{ s0: 60, s1: 92, x: -5 }],
+      rocks: rocks([[46, 0, 1.3], [104, -8, 1.6], [134, -2, 1.2], [216, -9, 1.4], [268, -9, 1.7], [300, -3, 1.3]]),
+      ramps: [{ s: 120, x: -6, len: 6, h: 1.3, hw: 3 }], bombs: [], sides: [{ s0: 55, s1: 135, dir: 1 }, { s0: 225, s1: 310, dir: 1 }],
+    },
+    // 7: gece — vadinin üstünde tek çelik tel.
+    kablo: {
+      id: 'kablo', len: 320, shelter: 140, theme: 'gece',
+      bridge: { a: 185, b: 262, x: 0, hw: 1.1, kind: 'kablo' }, deck: null,
+      lava: [[50, 100, 8, 4]], rails: [],
+      rocks: rocks([[44, -4, 1.4], [76, -1, 1.2], [108, 3, 1.6], [128, -6, 1.3], [292, 4, 1.4]]),
+      ramps: [{ s: 90, x: -3, len: 6, h: 1.4, hw: 3.5 }], bombs: [{ s: 118, x: 1 }],
+    },
+    // 8: gece limanı — yarık, alçak vinç ve iskele köprüsü.
+    liman: {
+      id: 'liman', len: 360, shelter: 160, theme: 'gece',
+      bridge: { a: 230, b: 292, x: 0, hw: 3.4, kind: 'iskele' }, deck: null,
+      lava: [[60, 108, -7, 4]], rails: [],
+      rocks: rocks([[46, 3, 1.4], [88, 1, 1.2], [148, -4, 1.5], [330, 2, 1.3]]),
+      ramps: [], bombs: [{ s: 128, x: 2 }], holes: [[112, 117], [196, 201]], low: [78, 186, 318], sides: [{ s0: 200, s1: 228, dir: -1 }],
+    },
     serbest: {
       id: 'serbest', len: 1060, shelter: null,
       bridge: null, deck: { lip: 985, a: 1004, b: 1070, y: 11 },
@@ -38,7 +91,7 @@
   /** Yamacın orta çizgisi ve kullanılabilir yarı genişliği. */
   const centre = (C, s) => 5 * Math.sin(s / 85) * clamp((s - 20) / 60, 0, 1) * (C.bridge ? clamp(Math.abs(s - (C.bridge.a + C.bridge.b) / 2) / 60 - 0.9, 0, 1) : clamp((C.len - 80 - s) / 60, 0, 1));
   function halfWidth(C, s) {
-    let w = 17 + 2.5 * Math.sin(s / 47 + 1);
+    let w = C.narrow ?? 17 + 2.5 * Math.sin(s / 47 + 1);
     const B = C.bridge;
     if (B) { const d = s < B.a ? B.a - s : s > B.b ? s - B.b : 0; w = Math.min(w, B.hw + d * 0.34); }
     return w;
@@ -84,6 +137,12 @@
     }
     return ground(C, x, s);
   }
+  const holeAt = (C, s) => !!C.holes && C.holes.some(([a, b]) => s > a && s < b);
+  /** Yandan bastıran külün kenarı: yamacın ortasından dir yönünde bu kadar ötesi küldür (yoksa null). */
+  function sideEdge(C, s) {
+    for (const z of C.sides || []) if (s > z.s0 && s < z.s1) return { dir: z.dir, edge: halfWidth(C, s) * (1 - clamp(Math.min(s - z.s0, z.s1 - s) / 14, 0, 1)) + 1.5 * clamp(Math.min(s - z.s0, z.s1 - s) / 14, 0, 1) };
+    return null;
+  }
   const lavaX = (C, l, s) => centre(C, s) + l[2] + 2.2 * Math.sin(s / 17 + l[0]);
   /** 0: lav yok, 1: koyu kabuk (kenar), 2: parlak orta. */
   function lavaAt(C, x, s) {
@@ -96,5 +155,5 @@
     return 0;
   }
 
-  window.DUNYA = { SLOPE, COURSES, noise, hash, centre, halfWidth, ground, surface, deckY, lavaAt, lavaX, clamp, smooth };
+  window.DUNYA = { SLOPE, COURSES, noise, hash, centre, halfWidth, ground, surface, deckY, lavaAt, lavaX, holeAt, sideEdge, clamp, smooth };
 })();

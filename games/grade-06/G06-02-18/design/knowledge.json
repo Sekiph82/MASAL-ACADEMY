@@ -6,7 +6,7 @@
   {
    "id": "K1",
    "kind": "fact",
-   "statement": "Isınan katı genleşir (boyu uzar); soğuyan büzülür.",
+   "statement": "Isınan katı, sıvı ve gaz genleşir; soğuyan büzülür.",
    "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-24 (FB.6.5.1)",
    "misconception": "Isınan metal küçülür ya da değişmez.",
    "mechanic": "Deneme kirişini ısıtıp cetvelde uzamayı gözler.",

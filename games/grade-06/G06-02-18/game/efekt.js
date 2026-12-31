@@ -139,7 +139,7 @@ void main(){float seed=e.x,spin=e.y,ground=e.z,thin=e.w;
   return {
     mesh, uniforms,
     /** frontS: ön yüzün yolu; groundAt(x, s): zemin yüksekliği; cam: sıralama için kamera. */
-    update(t, frontS, cx, groundAt, near = 0, cam = null) {
+    update(t, frontS, cx, groundAt, near = 0, cam = null, side = null) {
       uniforms.time.value = t;
       uniforms.flash.value = Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 5.7) - 0.82) * 6;
       if (cam) eye.copy(cam.position);
@@ -148,7 +148,9 @@ void main(){float seed=e.x,spin=e.y,ground=e.z,thin=e.w;
         const roll = (t * p.sp * 0.55 + p.ph) % 6.283, back = p.b + Math.cos(roll) * 1.8 - p.r * 0.7;
         const ss = frontS - back, o = live[i];
         o.x = cx + p.x + Math.sin(t * 0.6 + p.ph) * 1.2; o.z = -ss; o.g = groundAt(cx + p.x * 0.4, ss);
-        o.y = o.g + p.h + p.r * 0.45 + Math.sin(roll) * 1.3;
+        o.y = o.g + (p.h + p.r * 0.45) * (1 + near * 0.9) + Math.sin(roll) * 1.3;
+        // Yandan bastıran duvar: ön yüz yola paraleldir, dir yönüne doğru derinleşir.
+        if (side) { o.x = cx + side.dir * (back + p.r * 0.9); o.z = -(frontS + p.x * 0.55); o.g = groundAt(cx, -o.z); o.y = o.g + p.h * 0.8 + p.r * 0.45 + Math.sin(roll); }
         o.r = p.r * (1 + 0.12 * Math.sin(t * 1.9 + p.ph)) * (p.wing ? Math.max(0.001, Math.min(1, near * 1.6 - 0.25)) : 1);
         o.d = (o.x - eye.x) ** 2 + (o.y - eye.y) ** 2 + (o.z - eye.z) ** 2; o.p = p;
       });

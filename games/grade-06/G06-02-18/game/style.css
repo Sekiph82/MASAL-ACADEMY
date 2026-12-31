@@ -94,3 +94,38 @@ h1[data-ga-action],h2[data-ga-action]{min-height:48px;flex:none}
 button.mark{position:absolute;transform:translate(-50%,-50%);min-height:64px;max-width:182px;padding:6px 12px;border-radius:14px;background:#3a2a48;border:3px solid #ffd34a;color:#fff;font-size:18px;font-weight:800;line-height:1.2}
 .grip{position:absolute;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,106,42,.92);border:3px solid #fff;color:#1b0b06;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ew-resize}
 #screen>.tag{pointer-events:none}
+
+.steps li{white-space:normal;word-break:keep-all;hyphens:none;font-size:15px;padding:5px 1px}
+.choices button{color:#fff;padding:8px 12px}
+.panel .item{font-weight:800;color:#ffc27a}
+.row3{display:flex;gap:8px}
+.row3 button{flex:1;min-height:56px;border-radius:12px;background:#3a2a48;border:2px solid #8a6aa8;font-size:17px;font-weight:800;line-height:1.15;padding:4px}
+.row3 button.on{background:#ff6a2a;color:#1b0b06;border-color:#fff}
+.panel .q.bad{color:#ff9a6a}
+button.mark.small{min-height:58px;font-size:18px}
+button.mark.round2{width:66px;height:66px;min-height:66px;border-radius:50%;font-size:34px;padding:0}
+button.mark:disabled{opacity:.3}
+.proof{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:rgba(24,14,28,.92);border:2px solid #ffd34a;border-radius:18px;padding:12px 26px;text-align:center}
+.proof h2{font-size:28px;color:#ffd34a}
+.menu .row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost.num{padding:6px 14px;min-width:64px}
+@media (max-height:640px){.row3 button{min-height:48px;font-size:15px}.steps li{font-size:13px;padding:3px 1px}.menu .small{display:none}}
+
+.sheet{position:absolute;inset:0;background:#1d1222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 24px 16px;overflow:auto;text-align:center}
+.sheet h2{margin:0;font-size:28px;color:#ffc27a}
+.sheet .q{max-width:900px;margin:0;font-size:21px;line-height:1.35}
+.sheet .note{margin:0}
+.cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.card{width:300px;background:#2d1f38;border:2px solid #6a4a86;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card h3{margin:0;font-size:19px}
+.pic{width:220px;height:110px;position:relative}
+.pic::before,.pic::after{content:'';position:absolute}
+.pic0::before{left:0;top:48px;width:150px;height:30px;background:#8d93a6;border-radius:4px}
+.pic0::after{left:150px;top:44px;width:calc(8px + var(--v) * 62px);height:12px;background:#ffd34a;border-radius:3px}
+.pic1::before{left:75px;top:4px;width:70px;height:102px;border:4px solid #c9d2e8;border-radius:10px;box-sizing:border-box}
+.pic1::after{left:81px;bottom:8px;width:58px;height:calc(var(--v) * 92px);background:#e0902a;border-radius:4px}
+.pic2::before{left:calc(110px - (26px + var(--v) * 28px));top:calc(55px - (26px + var(--v) * 28px));width:calc(52px + var(--v) * 56px);height:calc(52px + var(--v) * 56px);background:#1fb39a;border-radius:50%}
+.card .stepper output{min-width:110px;font-size:24px}
+.sheet .big{min-width:320px}
+@media (max-height:700px){.panel .seen{padding:2px 10px;margin:0;font-size:14px}.panel{gap:5px}.panel p{margin:0}.panel h2{margin:0}.row3 button{min-height:48px}.panel .big{min-height:50px}.panel .q{font-size:17px}.panel .note{font-size:13px}
+.sheet{gap:7px;padding-top:46px}.sheet h2{font-size:22px}.sheet .q{font-size:17px}.pic{zoom:.7}.card{padding:6px;gap:4px}}

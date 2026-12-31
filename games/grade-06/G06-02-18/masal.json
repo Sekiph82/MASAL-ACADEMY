@@ -6,7 +6,7 @@
  "entry": "games/G06-02-18/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "FB.6.5.1 (genleşme ve büzülme) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Bu dilimde yalnız 1. seviye (ısınan çelik kiriş) oynanır; 20 seviyelik plan design/LEVEL_PLAN.md içindedir. Uzama miktarları oyun için yuvarlanmıştır (80 m çelikte 10 °C ≈ 1 cm) ve öğretmen onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
+ "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye). Sekiz seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Uzama miktarları oyun için yuvarlanmıştır ve fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
  "outcomeIds": [
   "G6-FEN-24"
  ],
@@ -23,16 +23,129 @@
     "E_ARALIK_DAR",
     "E_ARALIK_GENIS"
    ]
+  },
+  {
+   "levelId": "G06-02-18-L02",
+   "title": "Ray ek yerleri",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_RAY_YON",
+    "E_DERZ_DAR",
+    "E_DERZ_GENIS"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L03",
+   "title": "Sıkışan kapak",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_KAPAK_YON",
+    "E_ICI_ISITTI",
+    "E_DISI_SOGUTTU"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L04",
+   "title": "Top ve halka",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_DELIK_YON",
+    "E_TOP_BUYUDU",
+    "E_HALKA_DARALDI"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L05",
+   "title": "Yakıt bidonu",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_SIVI_YON",
+    "E_SIVI_TASTI",
+    "E_SIVI_EKSIK"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L06",
+   "title": "Balon tıkaç",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_GAZ_YON",
+    "E_AZ_SIS",
+    "E_COK_SIS"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L07",
+   "title": "Kışlık tel",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_SOGUMA_YON",
+    "E_TEL_GERGIN",
+    "E_TEL_SARKIK"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L08",
+   "title": "Gece limanı",
+   "phase": "exam",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_LIMAN_KAPAK",
+    "E_LIMAN_SIVI",
+    "E_LIMAN_BALON"
+   ]
   }
  ],
  "errorToLevel": {
   "E_YON": "G06-02-18-L01",
   "E_ARALIK_DAR": "G06-02-18-L01",
-  "E_ARALIK_GENIS": "G06-02-18-L01"
+  "E_ARALIK_GENIS": "G06-02-18-L01",
+  "E_RAY_YON": "G06-02-18-L02",
+  "E_DERZ_DAR": "G06-02-18-L02",
+  "E_DERZ_GENIS": "G06-02-18-L02",
+  "E_KAPAK_YON": "G06-02-18-L03",
+  "E_ICI_ISITTI": "G06-02-18-L03",
+  "E_DISI_SOGUTTU": "G06-02-18-L03",
+  "E_DELIK_YON": "G06-02-18-L04",
+  "E_TOP_BUYUDU": "G06-02-18-L04",
+  "E_HALKA_DARALDI": "G06-02-18-L04",
+  "E_SIVI_YON": "G06-02-18-L05",
+  "E_SIVI_TASTI": "G06-02-18-L05",
+  "E_SIVI_EKSIK": "G06-02-18-L05",
+  "E_GAZ_YON": "G06-02-18-L06",
+  "E_AZ_SIS": "G06-02-18-L06",
+  "E_COK_SIS": "G06-02-18-L06",
+  "E_SOGUMA_YON": "G06-02-18-L07",
+  "E_TEL_GERGIN": "G06-02-18-L07",
+  "E_TEL_SARKIK": "G06-02-18-L07",
+  "E_LIMAN_KAPAK": "G06-02-18-L08",
+  "E_LIMAN_SIVI": "G06-02-18-L08",
+  "E_LIMAN_BALON": "G06-02-18-L08"
  },
  "rulesDeps": [
   "dunya.js",
-  "surus.js"
+  "surus.js",
+  "isler.js"
  ],
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

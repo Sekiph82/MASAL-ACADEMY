@@ -12,7 +12,7 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      bridge: opts.bridge || null, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      bridge: opts.bridge || null, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
@@ -126,6 +126,14 @@
     w.wobble = Math.max(0, w.wobble - DT * (Math.sign(want) !== Math.sign(w.wobbleDir || 0) && want ? 1.8 : 0.7));
     if (w.wobble >= 0.999 && rail < 0) crash(w, 'denge');
 
+    // Yarık: üstünden zıplanır.
+    if (!w.air && D().holeAt(C, w.s)) crash(w, 'yarik');
+    // Alçak kiriş: altından eğilerek geçilir.
+    for (const at of C.low || []) if (prevS < at && w.s >= at) { if (w.air || w.crouch < 0.5) crash(w, 'tavan'); else bonus(w, 0.3, 'near'); }
+    // Yandan bastıran kül: içinde iki saniye kalan yutulur.
+    const side = D().sideEdge(C, w.s);
+    if (side && side.dir * (w.x - D().centre(C, w.s)) > side.edge) { if (!w.sideT) note(w, { k: 'ashIn' }); w.sideT += DT; if (w.sideT >= 2) crash(w, 'kul'); } else w.sideT = Math.max(0, w.sideT - DT * 0.5);
+
     // Kayalar
     C.rocks.forEach((r, i) => {
       const rx = D().centre(C, r.s) + r.x, ds = r.s - w.s;
@@ -152,7 +160,7 @@
     }
 
     // Köprü: ayarlanan aralık yanlışsa kiriş bükülür ya da boşluk kalır.
-    if (B && w.bridge && !w.bridge.ok && prevS < bridgeFault(C, w.bridge) && w.s >= bridgeFault(C, w.bridge)) crash(w, w.bridge.built < w.bridge.need ? 'bukuldu' : 'aralik');
+    if (B && w.bridge && !w.bridge.ok && prevS < bridgeFault(C, w.bridge) && w.s >= bridgeFault(C, w.bridge)) crash(w, w.bridge.why);
     if (C.deck && w.s > C.deck.lip && w.y < -0.36 * C.deck.lip - C.deck.y - 6) crash(w, 'gemi');
     if (C.bridge && w.y < D().deckY(C, clamp(w.s, B.a, B.b)) - 6 && w.s > B.a && w.s < B.b) crash(w, 'yandi');
 
@@ -164,7 +172,7 @@
     else if (w.s >= C.len) { w.end = true; note(w, { k: 'finish' }); }
     return w;
   }
-  const bridgeFault = (C, br) => (br.built < br.need ? (C.bridge.a + C.bridge.b) / 2 : C.bridge.b - 1.2);
+  const bridgeFault = (C, br) => (br.under ? (C.bridge.a + C.bridge.b) / 2 : C.bridge.b - 1.2);
 
   function land(w, C, groundY, groundVy) {
     const impact = groundVy - w.vy;
@@ -215,6 +223,8 @@
       if (cost < bestCost) { bestCost = cost; best = x; }
     }
     const B = C.bridge;
+    const side = D().sideEdge(C, w.s + 22);
+    if (side) best = cx - side.dir * 4;
     if (B && w.s > B.a - 45 && w.s < B.b) best = B.x;
     if (C.deck && w.s > C.deck.lip - 60) best = 0;
     const wantHead = Math.atan2(best - w.x, 11);
@@ -222,7 +232,9 @@
     if (w.rail >= 0) x = D().clamp(x, -0.6, 0.6);
     if (w.air) x = 0;
     const lavaAhead = D().lavaAt(C, w.x, w.s + 5) === 2 && w.burn > 1.2;
-    return { x, egil: !w.air && Math.abs(x) < 0.35, zipla: lavaAhead && !w.air, hiz: w.heat >= 1 && w.s - w.ash < 30 };
+    const duck = (C.low || []).some((at) => at > w.s && at - w.s < 14);
+    const hop = (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2);
+    return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < 30 };
   }
 
   window.SURUS = { make, tick, pilot, DT, bridgeFault };
