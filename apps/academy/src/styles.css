@@ -41,4 +41,17 @@ h1 { font-size: 1.6rem; margin: 0; color: var(--accent); }
 .player-bar { display: flex; align-items: center; gap: 12px; padding: 2px 10px; background: var(--bg); }
 .player-bar .btn { min-height: 48px; }
 .player-bar h2 { margin: 0; font-size: 1.1rem; }
+.game-stage { position: relative; flex: 1; min-height: 0; display: flex; }
 .game-frame { flex: 1; width: 100%; border: 0; background: #000; }
+/* Açılış ekranı: ERA Academy logosu, oyunun kart resmi ve adı; oyun hazır olunca kalkar. */
+.splash { position: absolute; inset: 0; z-index: 2; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 18px); background: var(--bg); transition: opacity 0.35s ease; }
+.splash-fading { opacity: 0; pointer-events: none; }
+.splash [hidden] { display: none; }
+.splash-back { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(0.5) saturate(1.2); }
+.splash-logo { position: relative; width: auto; height: clamp(96px, 22vh, 170px); filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.45)); }
+.splash-art { position: relative; width: auto; height: clamp(120px, 32vh, 260px); max-width: 80%; border-radius: var(--radius); box-shadow: 0 10px 34px rgb(0 0 0 / 0.5); }
+.splash-title { position: relative; margin: 0; font-size: clamp(1.4rem, 4vh, 2.2rem); font-weight: 800; color: #fff; text-align: center; text-shadow: 0 2px 10px rgb(0 0 0 / 0.6); }
+.splash-bar { position: relative; width: min(320px, 60%); height: 10px; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / 0.22); }
+.splash-bar i { position: absolute; inset: 0 60% 0 0; border-radius: inherit; background: var(--accent); animation: splash-bar 1.2s ease-in-out infinite alternate; }
+@keyframes splash-bar { to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .splash { transition: none; } .splash-bar i { animation: none; inset: 0; opacity: 0.6; } }

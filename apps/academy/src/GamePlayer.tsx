@@ -19,6 +19,11 @@ interface Props {
 const LEAVE_WAIT_MS = 1200;
 /** Çıkışta bekleyen kayıt/deneme yazımları için en uzun bekleme (ms). */
 const FLUSH_MAX_MS = 8000;
+/** Açılış ekranı (logo): en az MIN görünür. 'ready' haberini geç veren oyunda sayfa yüklendikten LOADED sonra, her durumda en geç MAX sonunda kalkar. */
+const SPLASH_MIN_MS = 1400;
+const SPLASH_LOADED_MS = 2500;
+const SPLASH_MAX_MS = 12000;
+const SPLASH_FADE_MS = 350;
 
 /** Oyunu izole iframe içinde çalıştırır; yalnız doğrulanmış SDK mesajlarını kabul eder. */
 export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplete }: Props) {
@@ -26,6 +31,9 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
   const host = useRef<GameHost | null>(null);
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [splash, setSplash] = useState<'on' | 'fading' | 'off'>('on');
+  const [loaded, setLoaded] = useState(false);
+  const opened = useRef(Date.now());
   // Son kayıt yazımı (IndexedDB) ve bir sonraki 'save' olayını bekleyenler: çıkışta ilerleme kaybolmasın.
   const saving = useRef<Promise<void>>(Promise.resolve());
   const saveWaiters = useRef<Array<() => void>>([]);
@@ -104,6 +112,17 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
     if (ready) host.current?.send('set_muted', { muted });
   }, [muted, ready]);
 
+  useEffect(() => {
+    let fade = 0;
+    const since = Date.now() - opened.current;
+    const wait = ready ? Math.max(0, SPLASH_MIN_MS - since) : loaded ? SPLASH_LOADED_MS : Math.max(0, SPLASH_MAX_MS - since);
+    const hide = window.setTimeout(() => {
+      setSplash('fading');
+      fade = window.setTimeout(() => setSplash('off'), SPLASH_FADE_MS);
+    }, wait);
+    return () => { clearTimeout(hide); clearTimeout(fade); };
+  }, [ready, loaded]);
+
   /** Geri: oyundan güncel kaydı iste (pause → save), yazılmasını bekle, sonra çık. */
   const leave = () => {
     if (done.current) return;
@@ -117,6 +136,9 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
     void gotSave.then(flushed).then(() => exitRef.current.onExit());
   };
 
+  const art = `${import.meta.env.BASE_URL}oyun-resim/${game.id}.webp`;
+  const hideBroken = (e: { currentTarget: HTMLImageElement }) => { e.currentTarget.hidden = true; };
+
   return (
     <section className="player" aria-label={game.title}>
       <header className="player-bar">
@@ -125,14 +147,26 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
         </button>
         <h2>{game.title}</h2>
       </header>
-      <iframe
-        ref={frame}
-        className="game-frame"
-        title={game.title}
-        src={`${import.meta.env.BASE_URL}${game.entry}`}
-        sandbox="allow-scripts allow-same-origin"
-        allow="fullscreen"
-      />
+      <div className="game-stage">
+        <iframe
+          ref={frame}
+          className="game-frame"
+          title={game.title}
+          src={`${import.meta.env.BASE_URL}${game.entry}`}
+          sandbox="allow-scripts allow-same-origin"
+          allow="fullscreen"
+          onLoad={() => setLoaded(true)}
+        />
+        {splash !== 'off' && (
+          <div className={`splash${splash === 'fading' ? ' splash-fading' : ''}`} role="status" aria-label={`${game.title} açılıyor`}>
+            <img className="splash-back" src={art} alt="" onError={hideBroken} />
+            <img className="splash-logo" src={`${import.meta.env.BASE_URL}brand/logo-era.webp`} alt="ERA Academy" width="256" height="308" />
+            <img className="splash-art" src={art} alt="" onError={hideBroken} />
+            <p className="splash-title">{game.title}</p>
+            <span className="splash-bar" aria-hidden="true"><i /></span>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
