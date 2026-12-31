@@ -36,8 +36,8 @@
 |---|---|---|
 | [kunjgit/GameZone](https://github.com/kunjgit/GameZone) | Mario → Asal Gezegen, Doodle Jump → Sayı Gezgini ve diğer eşlemeler | 737 kaydın 25'i açıldı. Karakterler başkasına ait, kod baştan yazılacak. |
 | [TomMalbran/games](https://github.com/TomMalbran/games) | Yapboz → Sanat Müzesi (Pac-Man için artık Phaser örneğini kullanıyoruz) | MIT |
-| [erkamyaman/rea-games](https://github.com/erkamyaman/rea-games) | 2048 → Hazine Paylaşımı, yılan → Sözcük Şehri, tuğla kırma → Işık Dedektifi, mayın → Şans Laboratuvarı | MIT |
-| [leigest519/OpenGame](https://github.com/leigest519/OpenGame) | Arithmancy → Bilgi Hazinesi, düello → Matematik Adası | Oyun üreten araç; kendisini kullanmadık |
+| [erkamyaman/rea-games](https://github.com/erkamyaman/rea-games) | 2048 → Hazine Paylaşımı, yılan → Sözcük Şehri, tuğla kırma → Işık Dedektifi (eski; Solstice Crypt ile değiştirildi), mayın → Şans Laboratuvarı | MIT |
+| [leigest519/OpenGame](https://github.com/leigest519/OpenGame) | Arithmancy → Bilgi Hazinesi, düello → Matematik Adası (eski; Wildblocks ile değiştirildi) | Oyun üreten araç; kendisini kullanmadık |
 | [CoolDude2349/Offline-HTML-Games-Pack](https://github.com/CoolDude2349/Offline-HTML-Games-Pack) | Cut the Rope → Kelime Fabrikası, Ateş ve Su → Buz Krallığı, Bloxorz → Robot Labirenti | Ticari oyunların kopyaları, lisans yok. Dosya indirmedik. |
 | [HaozheH3/awesome-rea-games](https://github.com/HaozheH3/awesome-rea-games) | Animal Crossing → İyilik Şehri, Theme Hospital → Vücut Kontrolü | İçinde oyun yok, yalnız bağlantı listesi |
 | [gokayfem/chained-canyon-city](https://github.com/gokayfem/chained-canyon-city) | 3D Sokak için derinlik fikri | Oyun değil, lisans yok |
@@ -66,7 +66,7 @@ Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OY
 
 **Yeni oyunların sırası:** aşağıdaki 7. bölümde (sahip kararı 2026-12-26). 25 Aralık sırasının yerine geçer.
 
-**Kaynağı olmayan 44 oyun ve Türkçe eğitim repoları:** [ADAY_LISTESI_2026-12-25.md](research/ADAY_LISTESI_2026-12-25.md). Kültür Yolculuğu, Siber Dedektif, Robot Labirenti ve Matematik Adası için yukarıdaki eski kaynaklar yedek kalır. Lisansı olmayan repolardan kod, metin ve çizim kopyalanmaz; oynanış bizim kodumuz ve çizimlerimizle kurulur.
+**Kaynağı olmayan 44 oyun ve Türkçe eğitim repoları:** [ADAY_LISTESI_2026-12-25.md](research/ADAY_LISTESI_2026-12-25.md). Kültür Yolculuğu, Siber Dedektif ve Robot Labirenti için yukarıdaki eski kaynaklar yedek kalır; Matematik Adası için 31 Aralık kararı geçerlidir. Lisansı olmayan repolardan kod, metin ve çizim kopyalanmaz; oynanış bizim kodumuz ve çizimlerimizle kurulur.
 
 ## 7. Yeni oyunların sırası — sahip kararı 2026-12-26
 
@@ -97,3 +97,16 @@ Codex'e ayrılan 10 onaylı kaynak ve geliştirme sırası: `tasks-codex.md`. Cl
 
 ## 2026-12-28 — Onaylı Codex üretim kapsamı
 Güncel sahiplik (2026-12-31): GAME_OWNERSHIP.json kaydına göre Claude 150 / Codex 0. Önceki Codex görev listesi emekli arşivdir; etkin görev kaynağı tasks.md ve tasks-claude.md. Aktarılmış oyunların kendi branch commitleri ve açık kalite/akademik kapıları raporlarda korunur.
+
+## 2026-12-31 — Sahip onaylı ana kaynak değişiklikleri
+
+| Oyun | Onaylı kaynak | Lisans / incelenen commit | Önceki kaynak |
+|---|---|---|---|
+| G06-01-24 Matematik Adası | [Wildblocks](https://github.com/a-better-life/wildblocks) | MIT / `8bcd299e837c2d159eff400db7b9050f72bddc51` | Düello, Matematik Adaları ve Sky Isles artık ana kaynak değildir |
+| G06-02-12 Işık Dedektifi | [Solstice Crypt](https://github.com/kanyingidickson/SolsticeCrypt) | MIT / `5dc806889f2696a10481a7e5df3b5d346d89a713` | Bricks (tuğla kırma) geçersiz |
+
+Bunlar yalnız fikir değil, lisanslı kodu mümkün olduğunca koruyarak uyarlamak için sahip tarafından seçilmiş ana kaynaklardır. Matematik Adası: orijinal 3D dünya, parkur, köprü, bulmaca, ödül ve adaptif öğrenme korunur; ilkokul içeriği doğrulanmış 6. sınıf MEB karma matematik içeriğiyle değiştirilir. RS-G06-01-24 kapsam kararı korunur. MIT bildirimi ve varlık lisansları korunur; CC0 dokular kullanılabilir, yedi Higgsfield land_*.glb yapısı hak doğrulanmadan alınmaz. aiTeacher ve familySave kapalı kalır; ERA ilerleme entegrasyonu kullanılır.
+
+Işık Dedektifi: ayna döndürme, ışın yönlendirme, optik ızgara, bulmaca ve Creative Lab korunur; FB.6.4.1–6.4.2 kapsamında normal, gelme/yansıma açıları ve yansıma türleri bilimsel olarak doğru öğretilir. Fantastik optik ve zaman baskısı öğrenmeyi bozuyorsa ayrıştırılır veya kapatılır. MIT bildirimi ve üçüncü taraf varlık hakları kontrol edilir.
+
+Mevcut üretim sırası, sahiplik, branch, görev hedefleri ve G6/G7 kapıları değişmez. Eski tasarım/seviye taslakları, GAME_CATALOG.json ve GAME_LEVELS.json dahil, üretim öncesi yeni kaynaklarla uzlaştırılacak. Henüz kod aktarımı, derleme veya oynanış testi yapılmadı.

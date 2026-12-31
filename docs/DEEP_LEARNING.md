@@ -15,3 +15,6 @@ Her görev için benzersiz ID, öğrenme çıktısı, seviye, somut başlangıç
 
 ## 2026-12-28 — Onaylı Codex üretim kapsamı
 Güncel sahiplik (2026-12-31): GAME_OWNERSHIP.json kaydına göre Claude 150 / Codex 0. Önceki Codex görev listesi emekli arşivdir; etkin görev kaynağı tasks.md ve tasks-claude.md. Aktarılmış oyunların kendi branch commitleri ve açık kalite/akademik kapıları raporlarda korunur.
+
+## 2026-12-31 — Ortak adaptif öğrenme (sahip kararı, P0)
+`docs/ADAPTIVE_LEARNING.md` bağlayıcıdır. Wildblocks MIT kaynaklı adaptif seçim yöntemlerini mevcut `packages/learning-engine` üzerinde genelleştir; ikinci öğrenme motoru kurma. Oyunların özgün mekanikleri, müfredat/RS kapsamı, G6/G7, mevcut akademik tekrar takvimi ve çocuk güvenliği korunur. 150 oyun için ortak adaptör hedefi; önce çapraz oyun pilotları, sonra aşamalı yaygınlaştırma. Claude ortak platform sorumlusudur; `tasks-claude.md` ADAPT-01…06 görevlerini ana tasks.md ile eşleştirir. Henüz kod veya test tamamlanmış değildir.
