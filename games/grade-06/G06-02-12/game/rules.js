@@ -164,6 +164,17 @@
   const evOut = (p) => O.reflect(p.in, O.norm(p.normal - 90));
   const evRayOk = (S) => S.evRay !== null && O.diff(S.evRay, evOut(proof(S))) <= TOL;
 
+  /** Çözümlü örnek (14–18. izler, yardımlı tur): ilk parça yapılmış gelir, kalanını çocuk bitirir. */
+  const mark = (c, key) => { (c.touched ||= {})[key] = 1; };
+  const DEMO = {
+    foil: (k, v, c) => { if (v.mode === 'match') c.s0 = k.goal(v, c).s0; else { c.a0 = k.goal(v, c).a0; mark(c, 'a0'); } },
+    water: (k, v, c) => { c.s0 = k.goal(v, c).s0; mark(c, 's0'); },
+    guards: (k, v, c) => { c.surf = k.goal(v, c).surf; mark(c, 'surf'); },
+    glare: (k, v, c) => { if (v.fixed) { c.glass = 1; mark(c, 'glass'); } else { c.a = k.goal(v, c).a; mark(c, 'a'); } },
+    hunt: (k, v, c) => { c.test = 0; c.b0 = C.SMOOTH[v.items[0]] ? 1 : 2; mark(c, 'b0'); },
+  };
+  const hasDemo = (S) => S.stage === 'case' && !!round(S).help && !!DEMO[round(S).k];
+
   function setup(S, extra) {
     S.ray = null; S.normal = null; S.turns = 0; S.last = null; S.ev = null; S.evRay = null;
     const r = round(S), k = r.k, cs = C.CASES[k];
@@ -175,6 +186,7 @@
       S.cv = pool[((S.order.lay || 0) + (S.slips[S.level] || 0)) % pool.length];
       S.c = JSON.parse(JSON.stringify(cs.init(cs.variants[S.cv])));
       S.stage = 'case';
+      if (r.help && DEMO[k]) DEMO[k](cs, cs.variants[S.cv], S.c);
     } else {
       S.stage = k === 'ornek' ? 'ex-dark' : BUILD.includes(k) ? 'build' : 'aim';
       S.tool = k === 'normal' ? 'normal' : 'ray';
@@ -259,11 +271,12 @@
     if (ok) S.slips[S.level] = (S.slips[S.level] || 0) + 1;
     S.vi += 1; setup(S, !ok);
     S.feedback = { key: ok ? 'fb.again.alone' : 'fb.again.help', tone: 'info' };
+    if (hasDemo(S)) S.feedback = { key: `demo.${round(S).k}`, tone: 'info' };
   }
 
   function startLevel(S, n) {
     S.level = n; S.round = 0; S.vi = 0; S.records = []; S.stats = Object.fromEntries(Object.entries(S.stats).filter(([k]) => Number(k.split('.')[0]) !== n)); setup(S, false);
-    S.feedback = { key: `fb.start.${n ? 'next' : 'ornek'}`, tone: 'info' };
+    S.feedback = hasDemo(S) ? { key: `demo.${round(S).k}`, tone: 'info' } : { key: `fb.start.${n ? 'next' : 'ornek'}`, tone: 'info' };
     emit(S, 'level_started', { levelId: levelOf(S).id, phase: levelOf(S).phase });
   }
 
@@ -326,7 +339,7 @@
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAN, VARIANTS, ORDER, COLS, ROWS, RAY_STEP, MIRROR_STEP, TOL, NORMAL_TOL, AIM, BUILD,
-    degChoices, evOut, SUSPECTS, CLEARED, PROOFS, REASONS, EXAM,
+    degChoices, evOut, hasDemo, SUSPECTS, CLEARED, PROOFS, REASONS, EXAM,
     round, variant, taskOf, caseOf, scene, traceAll, answer, proof, judge, rayFacts, rayOk, normalOk,
     jumpTo(S, n) { if (!LEVELS[n]) return false; S.done = false; startLevel(S, n); return true; },
     goodActions: (S) => new Set([RULES.goodAction(S)].filter(Boolean)),

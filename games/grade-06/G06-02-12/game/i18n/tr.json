@@ -6,7 +6,7 @@
  "goal.tahmin": "Lambayı yakmadan yansıyan ışını çiz.",
  "goal.normal": "Önce normali, sonra yansıyan ışını çiz.",
  "goal.kur": "İki aynayı kur, ışığı kedilere ulaştır.",
- "goal.done": "İlk iz tamam!",
+ "goal.done": "Dosya kapandı!",
  "place.firin": "Fırın",
  "place.tekne": "Tekne",
  "place.saat": "Saat kulesi",
@@ -516,5 +516,16 @@
  "exam.reason3": "Normalin üzerinden gider, yansıma açısı hep sıfır olur.",
  "step.reason": "Nedenini seç",
  "lens.exam": "Dosya çizimi",
- "lens.paper": "Düz ve parlak yüzey"
+ "lens.paper": "Düz ve parlak yüzey",
+ "term.in": "Gelme açısı: gelen ışın ile normal arasındaki açı.",
+ "term.out": "Yansıma açısı: yansıyan ışın ile normal arasındaki açı.",
+ "term.rough": "Pürüzlü yüzey: normalleri farklı yönlere bakar.",
+ "term.diffuse": "Dağınık yansıma: paralel gelen ışınlar ayrı yönlere döner.",
+ "term.smooth": "Düzgün yüzey: normaller paralel, ışınlar birlikte döner.",
+ "demo.tag": "örnek",
+ "demo.foil": "Örnek: 1. kırığın ışını kesik çizgiyle gösterildi. Öbür iki kırığı sen eşle.",
+ "demo.water": "Örnek: 1. ışık suya çarpınca kesik çizgiden gider, leke oraya düşer. Öbür ikisini sen işaretle.",
+ "demo.guards": "Örnek: doğru yüzey seçildi. Herkes görecekse pürüzlü, tek kişi görecekse parlak. Gerisi sende.",
+ "demo.glare": "Örnek: cam hazır ayarlandı, ışık yolcuya gitmiyor. Kalanını sen bitir.",
+ "demo.hunt": "Örnek: 1. eşyaya fener tutuldu. Işınların durumuna göre sepete ayrıldı. Kalanı sende."
 }

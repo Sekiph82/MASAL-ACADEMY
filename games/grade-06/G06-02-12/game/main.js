@@ -334,7 +334,7 @@ function cast(S, sc, now, happy, buttons) {
     put(name, sx(at[0]), sy(at[1]) - hop, view.c * size * (1 + breathe), sway);
     // Lodos ışığın gittiği yeri gösterir: doğruda hedefe, yanlışta vardığı yere.
     if (i === 0 && (happy || wrong)) {
-      const last = anim.trace?.beams.at(-1)?.points.at(-1); const end = wrong ? last : goal && { x: goal.x, y: goal.y }; if (!end) return;
+      const q = anim.scene?.beams?.at(-1)?.at(-1) ?? anim.trace?.traces.at(-1)?.beams.at(-1)?.points.at(-1), last = Array.isArray(q) ? { x: q[0], y: q[1] } : q; const end = wrong ? last : goal && { x: goal.x, y: goal.y }; if (!end) return;
       const dx = end.x - at[0], dy = end.y - at[1], len = Math.hypot(dx, dy) || 1, from = [at[0] + (dx / len) * 0.55, at[1] + (dy / len) * 0.55], to = [at[0] + (dx / len) * 1.25, at[1] + (dy / len) * 1.25];
       line(sx(from[0]), sy(from[1]), sx(to[0]), sy(to[1]), wrong ? '#ff9b9b' : '#ffd27a', 5, [2, 9]);
       g.font = '700 30px Arial'; g.fillStyle = wrong ? '#ff9b9b' : '#ffd27a'; g.textAlign = 'center'; g.fillText(wrong ? '?' : '!', sx(at[0]), sy(at[1]) - view.c * size * 0.62);
@@ -390,6 +390,17 @@ const lens = () => ({ x: view.W / 2, y: view.BH / 2, R: Math.min(view.BH * 0.46,
 const MAT = { water: '#2b7fb0', paint: '#8d4a35', glass: '#4f8f9d', foil: '#8f9bb0', mirror: '#8793b5', brick: '#8d4a35', paper: '#d8cda8', foilC: '#8f9bb0', frost: '#9fc4cf', stoneR: '#7a756c', cloth: '#6b5a8d',
   metal: '#aab4cc', marble: '#d9d4cc', lacquer: '#7a3d1f', stoneP: '#77808f', foilP: '#c4cde0' };
 /** Büyüteçte çizilen yüzey, hesaplanan yüzeyin aynısıdır: orta parça düz ve tam o açıda. */
+/** Yeni terimin tek cümlelik tanımı ve çözümlü örneğin ışını resmin üstünde. */
+const TERMS = { 1: ['term.in', 'term.out'], 14: ['term.rough', 'term.diffuse'], 16: ['term.smooth'] };
+function teach(S) {
+  const show = S.stage === 'ex-lit' || (S.stage === 'case' && R.round(S).help);
+  if (show) (TERMS[S.level + 1] || []).forEach((key, i) => label(t(key), view.W / 2, S.level === 13 ? 20 + i * 30 : view.BH - 22 - (1 - i) * 30, '#fff3cf', 18));
+  const b = R.hasDemo(S) && ['water', 'foil'].includes(R.round(S).k) && anim.scene.beams?.[0];
+  if (!b) return;
+  for (let i = 1; i < b.length; i++) line(sx(b[i - 1][0]), sy(b[i - 1][1]), sx(b[i][0]), sy(b[i][1]), '#ffd27a', 5, [10, 7]);
+  label(t('demo.tag'), sx(b[1][0]), sy(b[1][1]) + view.c * 0.5, '#ffd27a', 18);
+}
+
 /** Büyüteç, yanlış yakışta ışık ve tepki görüldükten sonra açılır. */
 let stageSeen = '', stageAt = 0;
 function lensOn(S, now) {
@@ -398,6 +409,7 @@ function lensOn(S, now) {
   return S.stage === 'explained' || S.stage === 'exam' || (S.stage === 'evidence' && (reduced.matches || now - stageAt > 1600 || S.ev !== 'normal' || S.normal !== null || drag !== null));
 }
 function drawLens(S) {
+  const paper = S.stage === 'exam';
   const p = R.proof(S), { x, y, R: r } = lens(), rad = Math.PI / 180;
   const surf = O.norm(p.normal - 90), u = O.vec(surf), n = O.vec(p.normal);
   const at = (a, len) => [x + Math.cos(a * rad) * len, y - Math.sin(a * rad) * len];
@@ -423,8 +435,7 @@ function drawLens(S) {
   g.restore();
   g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = '#c99a4b'; g.lineWidth = 10; g.stroke();
   const from = O.norm(p.in + 180);
-  const step = S.stage === 'explained' ? 'done' : S.ev === 'reason' ? 'done' : S.ev;
-  const paper = S.stage === 'exam';
+  const step = S.stage === 'explained' ? 'done' : S.ev === 'reason' ? 'ray' : S.ev;
   // Açıölçer, normal bulunduktan sonra: sıfırı normalde.
   if (step === 'angle' || step === 'ray') {
     const rr = r * 0.56;
@@ -433,7 +444,7 @@ function drawLens(S) {
   }
   // Gelen ışın: noktaya doğru.
   seg(at(from, r * 0.92), [x, y], paper ? '#b0680a' : '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, paper ? '#b0680a' : '#ffd27a'); }
-  { const q = at(from + 14, r * 0.82); plain(t('lens.in'), q[0], q[1]); }
+  { const side = ((from - p.normal + 540) % 360) - 180 < 0 ? -1 : 1, q = at(from + side * 16, r * 0.8); plain(t('lens.in'), q[0], q[1]); }
   const drawn = (a, len, color, dash) => { seg([x, y], at(a, len), color, 5, dash); };
   if (step === 'normal') {
     const a = drag?.kind === 'normal' && drag.angle !== null ? drag.angle : S.normal;
@@ -577,7 +588,7 @@ function bounceAngles(sc) {
 function draw(now) {
   queued2 = [];
   paint(now);
-  if (anim.scene) { rings(); flushLabels(anim.scene); if (lensOn(K.S, now)) drawLens(K.S); }
+  if (anim.scene) { rings(); teach(K.S); flushLabels(anim.scene); if (lensOn(K.S, now)) drawLens(K.S); }
 }
 /** Seçili (okların çevirdiği) nesne altın, seçilmiş cevap yeşil halkayla belli olur. */
 function rings() {
