@@ -107,7 +107,7 @@ describe(`${ID} öğrenme akışı`, () => {
       const attempts = events.filter((e) => e.type === 'attempt');
       expect(attempts.every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
       // 1. izde üç, sonraki on dokuz izde yardımlı durum ile değişen durum.
-      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2);
+      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2 + 2); // son iki: dosya sonundaki yardımsız çizimler
     }
   });
 
@@ -189,6 +189,28 @@ describe(`${ID} öğrenme akışı`, () => {
     play(S, (x) => x.stage === 'explained');
     act(S, 'next');
     expect([S.level, S.round, S.hint]).toEqual([0, 1, 1]);
+  });
+
+  it('dosya sonu: yanlış şüpheli ve yanlış kanıt açıklanır; kâğıt görevi yardımsızdır, yanlışta yeni açıyla gelir', () => {
+    const S = fresh(9);
+    play(S, (x) => x.stage === 'verdict');
+    act(S, 'who-2');
+    expect([S.vstep, S.feedback.key]).toEqual(['who', 'fb.who.saatci']);
+    act(S, 'who-0'); act(S, 'why-2');
+    expect([S.stage, S.feedback.key]).toEqual(['verdict', 'fb.why.2']);
+    act(S, 'why-0');
+    expect([S.stage, S.ev]).toEqual(['exam', 'normal']);
+    expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false);
+    const first = JSON.stringify(R.proof(S));
+    draw(S, 'normal', R.proof(S).normal + 45);
+    act(S, 'check');
+    expect(S.events[0].payload).toMatchObject({ stepId: 'sinav-normal', correct: false, errorCode: 'E_NORMAL', hintLevel: 0 });
+    expect(JSON.stringify(R.proof(S))).not.toBe(first);
+    play(S, (x) => x.stage === 'exam' && x.ev === 'reason');
+    act(S, 'reason-1');
+    expect([S.ev, S.exam.n]).toEqual(['normal', 0]);
+    play(S, (x) => x.done);
+    expect(S.stage).toBe('done');
   });
 
   it('lamba, çizim yapılmadan yakılamaz', () => {

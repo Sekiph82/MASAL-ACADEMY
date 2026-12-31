@@ -296,35 +296,40 @@
   // ------------------------------------------------------------ 14 · Buruşuk folyo: her noktada ayrı normal
   const XS = [1.6, 3.6, 5.6];
   const facet = (i) => [XS[i], 3.8];
-  const foilDraw = (sit, a) => ({ sit, a, mode: 'draw' });
+  /** Üç lekenin yeri ve soldan sağa adları (A, B, C); doğru harf: kırığın lekesinin sırası. */
+  const spotsOf = (v) => v.a.map((a) => edge(facet(v.a.indexOf(a)), O.reflect(270, a)));
+  const lettersOf = (v) => { const xs = spotsOf(v).map((p) => p[0]), sorted = [...xs].sort((a, b) => a - b); return xs.map((x) => sorted.indexOf(x)); };
+  const flatOf = (v) => (270 + v.out) / 2 % 180;
   const foil = {
     task: 'IZ-FOLYO', name: 'foil',
-    variants: [foilDraw('g', [20, 0, 160]), foilDraw('a', [155, 30, 15]), { sit: 'b', a: [30, 150, 45], mode: 'flat', out: 60 }],
-    init: (v) => (v.mode === 'draw' ? { r0: null, r1: null, r2: null } : { a0: v.a[0], a1: v.a[1], a2: v.a[2] }),
-    controls: (v) => XS.map((x, i) => (v.mode === 'draw'
-      ? { id: `r${i}`, type: 'ray', at: [x, 4.75], pivot: facet(i), from: 90, label: `ray${i + 1}` }
-      : { id: `a${i}`, ...angle(), at: [x, 4.75], pivot: facet(i), thing: facet(i), label: `facet${i + 1}` })),
+    variants: [{ sit: 'g', a: [20, 0, 160], mode: 'match' }, { sit: 'a', a: [155, 30, 15], mode: 'match' }, { sit: 'b', a: [30, 150, 45], mode: 'flat', out: 60 }],
+    init: (v) => (v.mode === 'match' ? { s0: null, s1: null, s2: null } : { a0: v.a[0], a1: v.a[1], a2: v.a[2] }),
+    controls: (v, c) => (v.mode === 'match'
+      ? XS.map((x, i) => ({ id: `s${i}`, type: 'cycle', at: [x, 4.8], label: 'letter', n1: c[`s${i}`] === null ? '?' : 'ABC'[c[`s${i}`]], facet: i + 1, on: c[`s${i}`] !== null }))
+      : XS.map((x, i) => ({ id: `a${i}`, ...angle(), at: [x, 4.75], pivot: facet(i), thing: facet(i), label: `facet${i + 1}` }))),
     scene: (v, c) => {
-      const as = XS.map((_, i) => (v.mode === 'draw' ? v.a[i] : c[`a${i}`]));
+      const as = XS.map((_, i) => (v.mode === 'match' ? v.a[i] : c[`a${i}`]));
+      const spots = v.mode === 'match' ? spotsOf(v) : XS.map((_, i) => edge(facet(i), v.out));
+      const letters = v.mode === 'match' ? lettersOf(v) : null;
       return {
         lamps: XS.map((x) => lamp([x, 0.5], 270)),
         tiles: as.map((a, i) => mirror(`m${i + 1}`, facet(i), a, { foil: true })),
-        items: [{ kind: 'foil', y: 3.8, x0: 0.9, x1: 6.3 },
-          ...(v.mode === 'flat' ? XS.map((_, i) => ({ kind: 'spotmark', p: edge(facet(i), v.out) })) : [])],
-        beams: XS.map((x, i) => bounce(facet(i), 270, as[i], 3.3, 3)), hit: facet(0),
+        items: [{ kind: 'foil', y: 3.8, x0: 0.9, x1: 6.3 }, ...spots.map((p, i) => ({ kind: 'spotmark', p, tag: letters ? 'ABC'[letters[i]] : null }))],
+        beams: XS.map((x, i) => bounce(facet(i), 270, as[i], 3.3, 9)), hit: facet(0),
       };
     },
     need: null,
     judge: (v, c) => ({
-      parts: XS.map((_, i) => (v.mode === 'draw'
-        ? rayPart(`nokta${i + 1}`, facet(i), 270, v.a[i], c[`r${i}`])
-        : part(`yuzey${i + 1}`, c[`a${i}`] === (270 + v.out) / 2 % 180, 'E_SCATTER'))),
+      parts: XS.map((_, i) => (v.mode === 'match'
+        ? part(`nokta${i + 1}`, c[`s${i}`] === lettersOf(v)[i], 'E_SCATTER')
+        : part(`yuzey${i + 1}`, c[`a${i}`] === flatOf(v), 'E_SCATTER'))),
     }),
-    goal: (v) => Object.fromEntries(XS.map((_, i) => (v.mode === 'draw' ? [`r${i}`, O.reflect(270, v.a[i])] : [`a${i}`, (270 + v.out) / 2 % 180]))),
+    goal: (v) => Object.fromEntries(XS.map((_, i) => (v.mode === 'match' ? [`s${i}`, lettersOf(v)[i]] : [`a${i}`, flatOf(v)]))),
     proof: (v, c) => {
-      const i = Math.max(0, XS.findIndex((_, n) => (v.mode === 'draw' ? !near(c[`r${n}`], O.reflect(270, v.a[n])) : c[`a${n}`] !== (270 + v.out) / 2 % 180)));
-      const flat = (270 + v.out) / 2 % 180, drawn = v.mode === 'draw' ? v.a[i] : c[`a${i}`];
-      return proofAt(facet(i), 270, drawn % 180 === 90 ? flat : drawn, { kind: 'foil' });
+      const want = v.mode === 'match' ? lettersOf(v) : null;
+      const i = Math.max(0, XS.findIndex((_, n) => (want ? c[`s${n}`] !== want[n] : c[`a${n}`] !== flatOf(v))));
+      const drawn = want ? v.a[i] : c[`a${i}`];
+      return proofAt(facet(i), 270, drawn % 180 === 90 ? flatOf(v) : drawn, { kind: 'foil' });
     },
   };
 
@@ -575,6 +580,7 @@
     need: ['which'],
     judge: (v, c) => {
       const wins = casefile.window(v);
+      if (v.win !== 'wide' && c.which !== null && v.spots[c.which][2]) return { parts: [part('puruzlu', false, 'E_SCATTER')] };
       const parts = [part('yuzey', c.which === v.who, v.win === 'wide' ? 'E_SCATTER' : 'E_WHICH')];
       if (v.win === 'wide') {
         const p = v.spots[v.who][0];
@@ -671,28 +677,37 @@
     proof: (v, c) => (v.M && near(c.r1, back.first(v)) ? proofAt(wallHit(v, back.first(v)), back.first(v), 90) : proofAt(v.H, O.norm(v.out + 180), v.theta)),
   };
 
-  // ------------------------------------------------------------ 3 · Kayıp ayna: aynayı yerine koy ve kur
+  // ------------------------------------------------------------ 3 · Hangi pencere? Fener sönükken ışığın gideceği pencereyi bil
+  /** Aynalardan geçen yol: her aynada gelen yön, sonunda çıkan yön. */
+  const chain = (v) => { let dir = v.lamp[2]; const ins = []; for (const [, a] of v.m) { ins.push(dir); dir = O.reflect(dir, a); } return { ins, out: dir }; };
+  /** İlk aynadaki gelme açısı için üç seçenek: doğrusu, yüzeyle yapılan açı ve bir komşusu. */
+  const degs = (i) => { const set = new Set([i]); for (const x of [90 - i, i >= 45 ? i - 15 : i + 15, i + 30, i - 30]) if (set.size < 3 && x >= 0 && x <= 90) set.add(x); return [...set].sort((a, b) => a - b); };
+  const gapDeg = (v) => Math.round(O.incidence(v.lamp[2], v.m[0][1]));
   const gap = {
     task: 'IZ-KAYIP', name: 'gap',
+    // w: dört pencere (sırayla A, B, C, D); sol: ışığın gerçekten vardığı pencere.
     variants: [
-      { sit: 'g', lamp: [1.6, 3.6, 0], xs: [4], y: 3.6, t: [5.15, 1.6], w: null, sol: { m: 30, x: 0 }, start: { m: 90, x: 0 } },
-      { sit: 'a', lamp: [0, 4, 0], xs: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6], y: 4, t: [6, 1], w: [6, 3], sol: { m: 30, x: 5 }, start: { m: 90, x: 1 } },
-      { sit: 'b', lamp: [7, 4, 180], xs: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], y: 4, t: [1, 1], w: [1, 3], sol: { m: 150, x: 3 }, start: { m: 90, x: 7 } },
+      { sit: 'g', lamp: [0, 3.6, 0], m: [[[4.5, 3.6], 60]], w: [[6.9, 3.6], [4.5, 0.4], [5.018, 1.668], [3.3, 1.522]], sol: 3 },
+      { sit: 'a', lamp: [0.5, 4, 0], m: [[[4.5, 4], 75], [[2.248, 2.7], 75]], w: [[4.086, 0.862], [4.848, 2.7], [2.248, 4.7], [-0.004, 1.4]], sol: 1 },
+      { sit: 'b', lamp: [7, 1, 180], m: [[[4, 1], 60], [[5.5, 3.598], 45]], w: [[3.768, 4.598], [2.409, 4.426], [7, 1], [2.902, 2.098]], sol: 3 },
     ],
-    init: (v) => ({ m: v.start.m, x: v.start.x }),
+    init: () => ({ w: null, deg: null }),
     controls: (v, c) => [
-      { id: 'm', ...angle(), at: [v.xs[c.x], v.y - 1.05], pivot: [v.xs[c.x], v.y], thing: [v.xs[c.x], v.y], label: 'mirror' },
-      ...(v.xs.length > 1 ? [{ id: 'x', type: 'slide', n: v.xs.length, at: [v.xs[c.x], v.y + 0.95], drag: (x) => v.xs.reduce((b, q, i) => (Math.abs(q - x) < Math.abs(v.xs[b] - x) ? i : b), 0), icons: ['◀', '▶'], flip: true, label: 'place', thing: [v.xs[c.x], v.y] }] : []),
+      ...v.w.map((p, i) => ({ id: 'w', type: 'pick', value: i, at: [p[0], p[1] + 0.8], thing: p, label: 'pane', n1: 'ABCD'[i] })),
+      ...degs(gapDeg(v)).map((d, k) => ({ id: 'deg', type: 'pick', value: d, at: [v.m[0][0][0] + (k - 1) * 0.95, v.m[0][0][1] + (v.m[0][0][1] > 2.5 ? 0.95 : -0.95)], text: 'deg', n1: d, label: 'deg', group: 'deg', on: c.deg === d })),
     ],
     scene: (v, c) => ({
       lamps: [lamp([v.lamp[0], v.lamp[1]], v.lamp[2])],
-      tiles: [mirror('m1', [v.xs[c.x], v.y], c.m), ...(v.w ? [wall('w0', v.w)] : []), target('goal', v.t, { look: 'saat' })],
-      items: v.xs.length > 1 ? [{ kind: 'walk', pts: v.xs.map((x) => [x, v.y]) }] : [], hit: [v.xs[c.x], v.y],
+      tiles: [...v.m.map(([H, a], i) => mirror(`m${i + 1}`, H, a)), ...v.w.map((p, i) => target(`w${i}`, p, { look: 'obj_shop', tag: 'ABCD'[i] }))],
+      items: [], hit: v.m[0][0],
     }),
-    need: null,
-    judge: (v, c) => ({ parts: [part('ayna', lit(gap.scene(v, c)).lit.includes('goal'), 'E_MIRROR')] }),
-    goal: (v) => v.sol,
-    proof: (v, c) => proofAt([v.xs[c.x], v.y], v.lamp[2], drawnAngle(v.lamp[2], c.m, v.sol.m)),
+    need: ['w', 'deg'],
+    judge: (v, c) => ({ parts: [part('pencere', c.w !== null && lit(gap.scene(v, c)).lit.includes(`w${c.w}`), 'E_MIRROR'), part('aci', c.deg === gapDeg(v), 'E_ANGLE')] }),
+    goal: (v) => ({ w: v.sol, deg: gapDeg(v) }),
+    proof: (v, c) => {
+      const k = c.deg === gapDeg(v) && v.m.length > 1 ? 1 : 0;
+      return proofAt(v.m[k][0], chain(v).ins[k], v.m[k][1]);
+    },
   };
 
   // ------------------------------------------------------------ 4 · Sahte ölçüm: yanlış tebeşirleri bul (iki de olabilir, hiç de)
@@ -836,6 +851,7 @@
       return true;
     }
     if (ctl.type === 'toggle') { c[key] = c[key] ? 0 : 1; (c.touched ||= {})[key] = 1; return true; }
+    if (ctl.type === 'cycle') { c[key] = c[key] === null ? 0 : (c[key] + 1) % 3; (c.touched ||= {})[key] = 1; return true; }
     const plus = how === 'l';
     if (ctl.type === 'ray') {
       const base = c[key] ?? snap5(ctl.from);
@@ -853,7 +869,7 @@
     const out = [];
     for (const q of k.controls(v, c)) {
       if (q.type === 'pick') out.push(`c-${q.id}-${q.value}`);
-      else if (q.type === 'toggle' || q.type === 'record') out.push(`c-${q.id}-t`);
+      else if (q.type === 'toggle' || q.type === 'record' || q.type === 'cycle') out.push(`c-${q.id}-t`);
       else out.push(`c-${q.id}-l`, `c-${q.id}-r`);
     }
     return out;
@@ -862,17 +878,17 @@
   function steps(k, v, c) {
     const t = c.touched || {};
     if (k.name === 'back') return v.M ? [{ key: 'ray1', done: c.r1 !== null }, { key: 'ray2', done: c.r2 !== null }] : [{ key: 'ray1', done: c.r1 !== null }];
-    if (k.name === 'gap') return v.xs.length > 1 ? [{ key: 'place', done: !!t.x }, { key: 'mirror', done: !!t.m }] : [{ key: 'mirror', done: !!t.m }];
+    if (k.name === 'gap') return [{ key: 'pane', done: c.w !== null }, { key: 'angle', done: c.deg !== null }];
     if (k.name === 'chalk') { const n = [0, 1, 2].filter((i) => c[`w${i}`]).length, w = [0, 1, 2].filter((i) => c[`w${i}`] === 1); return [{ key: 'decide', done: n === 3, n: `${n}/3` }, { key: 'redraw', done: n === 3 && w.every((i) => c[`r${i}`] !== null) }]; }
     if (k.name === 'note') return [{ key: 'lamp', done: !!t.l }, { key: 'ray1', done: c.ray !== null }];
     if (k.name === 'pair') return [...(v.ys ? [{ key: 'height', done: !!t.y }] : []), { key: 'mirror', done: !!t.m }, ...(v.one ? [{ key: 'ray2', done: c.ray !== null }] : [])];
     if (k.name === 'data') return [{ key: 'measure', done: c.rows.length >= v.need, n: `${Math.min(c.rows.length, v.need)}/${v.need}` }, { key: v.back ? 'rayIn' : 'ray1', done: c.ray !== null }];
     if (k.name === 'path') return [{ key: 'ray1', done: c.r1 !== null }, { key: 'ray2', done: c.r2 !== null }];
-    if (k.name === 'foil') return [0, 1, 2].map((i) => (v.mode === 'draw' ? { key: `ray${i + 1}`, done: c[`r${i}`] !== null } : { key: `facet${i + 1}`, done: !!t[`a${i}`] }));
+    if (k.name === 'foil') return [0, 1, 2].map((i) => (v.mode === 'match' ? { key: `match${i + 1}`, done: c[`s${i}`] !== null } : { key: `facet${i + 1}`, done: !!t[`a${i}`] }));
     if (k.name === 'glare') return v.fixed ? [{ key: 'surface', done: c.glass !== null }, { key: 'who', done: v.walkers.some((_, i) => t[`k${i}`]) }] : [{ key: 'window', done: !!t.a }, { key: 'ray1', done: c.ray !== null }];
     if (k.name === 'guards') return [{ key: 'surface', done: c.surf !== null }, { key: 'who', done: [0, 1, 2].some((i) => t[`k${i}`]) }];
     if (k.name === 'hunt') { const n = [0, 1, 2, 3].filter((i) => c[`b${i}`]).length; return [{ key: 'sort', done: n === 4, n: `${n}/4` }]; }
-    if (k.name === 'casefile') return [{ key: 'surface', done: c.which !== null }, { key: 'ray1', done: c.ray !== null }];
+    if (k.name === 'casefile') return [{ key: 'surface', done: c.which !== null }, ...(c.which !== null && v.win !== 'wide' && v.spots[c.which][2] ? [] : [{ key: 'ray1', done: c.ray !== null }])];
     if (k.name === 'water') return [...[0, 1, 2].map((i) => ({ key: `spot${i + 1}`, done: !!t[`s${i}`] })), ...(v.sluice ? [{ key: 'sluice', done: !!c.calm }] : [])];
     if (k.name === 'repair') return [{ key: 'pick', done: c.which !== null }, { key: 'turn', done: !!t.a }];
     if (k.name === 'peri') return [{ key: 'mirror1', done: !!t.m1 }, { key: 'mirror2', done: !!t.m2 }];
@@ -884,13 +900,13 @@
   /** Fener yakılabilir mi: gerekli adımlar yapıldı mı? */
   const ready = (k, v, c) => {
     if (k.name === 'chalk') return [0, 1, 2].every((i) => c[`w${i}`] === 2 || (c[`w${i}`] === 1 && c[`r${i}`] !== null));
-    if (k.name === 'gap') return !!(c.touched?.m || c.touched?.x);
     if (k.name === 'pair') return !!(c.touched?.m) && (!v.one || c.ray !== null);
     if (k.name === 'rail') return !!(c.touched?.pos || c.touched?.aim);
     if (k.name === 'peri') return !!(c.touched?.m1 || c.touched?.m2 || c.touched?.y);
     if (k.name === 'guards') return c.surf !== null && [0, 1, 2].some((i) => c.touched?.[`k${i}`]);
     if (k.name === 'glare' && v.fixed) return c.glass !== null;
-    if (k.name === 'casefile') return c.which !== null && c.ray !== null;
+    // Pürüzlü yüzey seçilince çizilecek tek bir yol yoktur; o cevap da yakılıp açıklanır.
+    if (k.name === 'casefile') return c.which !== null && (c.ray !== null || (v.win !== 'wide' && v.spots[c.which][2]));
     if (k.name === 'water') return [0, 1, 2].every((i) => c.touched?.[`s${i}`]);
     return steps(k, v, c).every((s) => s.done);
   };
@@ -908,7 +924,7 @@
       const q = controls.find((x) => x.id === key && (x.type !== 'pick' || x.value === want));
       if (!q) continue;
       if (q.type === 'pick') { if (c[key] !== want) return `c-${key}-${want}`; continue; }
-      if (q.type === 'toggle') { if (c[key] !== want) return `c-${key}-t`; continue; }
+      if (q.type === 'toggle' || q.type === 'cycle') { if (c[key] !== want) return `c-${key}-t`; continue; }
       if (q.type === 'ray') {
         const base = c[key] ?? snap5(q.from);
         if (base === want) { if (c[key] === null) return `c-${key}-l`; continue; }

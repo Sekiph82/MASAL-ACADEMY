@@ -125,3 +125,21 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
   #notebook.extra { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* Kanıt panosu ve liman haritası (izler arasında) */
+#board { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #0b1130; z-index: 3; }
+#board[hidden] { display: none; }
+#map { position: relative; border-radius: 12px; border: 2px solid var(--brass); background: #10204a center / cover no-repeat url(assets/art/roof.jpg); overflow: hidden; min-height: 0; }
+#map i { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; font: 700 17px Arial, sans-serif; font-style: normal; color: #cfd8ff; background: rgba(9, 13, 36, 0.88); border: 2px solid #5a6aa8; }
+#map i.on { color: #2b1a00; background: #ffd27a; border-color: #fff3cf; box-shadow: 0 0 16px 6px rgba(255, 200, 100, 0.75); }
+#map .boat { position: absolute; width: 74px; bottom: 6px; left: 2%; animation: row 9s ease-in-out infinite alternate; }
+@keyframes row { from { left: 2%; transform: rotate(-4deg); } 50% { transform: rotate(4deg); } to { left: calc(98% - 74px); transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { #map .boat { animation: none; } }
+#case { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+#case h2 { margin: 0; font-size: 21px; color: #ffd27a; }
+#case .who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#case .who li { font-size: 17px; padding: 6px 8px; border-radius: 8px; background: rgba(42, 52, 112, 0.9); }
+#case .who li.out { text-decoration: line-through; color: #8f97c4; background: rgba(42, 52, 112, 0.35); }
+#case p { margin: 0; font-size: 17px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; background: rgba(240, 232, 200, 0.12); }
+#case p.new { background: #f1e6bd; color: #2b1a00; font-weight: 700; }
+#case .btn { flex: none; min-height: 52px; font-size: 18px; white-space: normal; text-align: left; padding: 8px 12px; }

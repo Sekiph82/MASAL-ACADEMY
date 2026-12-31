@@ -323,12 +323,22 @@ function cast(S, sc, now, happy, buttons) {
   const corners = [...(sc.items.some((i) => i.kind === 'water') ? [] : [[0, 4.85], [7, 4.85]]), [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.15));
   const still = reduced.matches;
   const who = [['fig_lodos', 1.35], ['fig_reis', 1.35], [happy ? 'fig_leap' : 'fig_cat', 1.0]];
+  const wrong = S.stage === 'evidence', age = Math.max(0, now - stageAt), goal = sc.tiles.find((q) => q.type === 'target' && anim.trace?.lit.includes(q.id)) || sc.tiles.find((q) => q.type === 'mirror');
   who.forEach(([name, size], i) => {
-    const at = corners[i]; if (!at) return;
+    let at = corners[i]; if (!at) return;
+    // Kedi Kömür doğru cevapta ışığın vardığı yere koşar ve yanında zıplar.
+    if (i === 2 && happy && goal) { const k = still ? 1 : Math.min(1, age / 900); at = [at[0] + (goal.x + 0.75 - at[0]) * k, at[1] + (goal.y + 0.1 - at[1]) * k]; }
     const hop = happy && !still ? Math.abs(Math.sin(now / 180 + i)) * 14 : 0;
-    const sway = still ? 0 : Math.sin(now / 900 + i * 2) * 0.045, breathe = still ? 0 : Math.sin(now / 520 + i) * 0.022;
+    const sway = still ? 0 : wrong && i === 0 ? Math.sin(now / 90) * 0.14 : Math.sin(now / 900 + i * 2) * 0.045, breathe = still ? 0 : Math.sin(now / 520 + i) * 0.022;
     g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(sx(at[0]), sy(at[1]) + view.c * size * 0.45, view.c * size * 0.3, view.c * 0.1, 0, 0, 7); g.fill();
     put(name, sx(at[0]), sy(at[1]) - hop, view.c * size * (1 + breathe), sway);
+    // Lodos ışığın gittiği yeri gösterir: doğruda hedefe, yanlışta vardığı yere.
+    if (i === 0 && (happy || wrong)) {
+      const last = anim.trace?.beams.at(-1)?.points.at(-1); const end = wrong ? last : goal && { x: goal.x, y: goal.y }; if (!end) return;
+      const dx = end.x - at[0], dy = end.y - at[1], len = Math.hypot(dx, dy) || 1, from = [at[0] + (dx / len) * 0.55, at[1] + (dy / len) * 0.55], to = [at[0] + (dx / len) * 1.25, at[1] + (dy / len) * 1.25];
+      line(sx(from[0]), sy(from[1]), sx(to[0]), sy(to[1]), wrong ? '#ff9b9b' : '#ffd27a', 5, [2, 9]);
+      g.font = '700 30px Arial'; g.fillStyle = wrong ? '#ff9b9b' : '#ffd27a'; g.textAlign = 'center'; g.fillText(wrong ? '?' : '!', sx(at[0]), sy(at[1]) - view.c * size * 0.62);
+    }
   });
 }
 const nameOf = { firin: 'name.firin', saat: 'name.saat', kediler: 'name.kediler', tekne: 'name.tekne', obj_granny: 'name.granny', obj_shop: 'name.window' };
@@ -347,7 +357,8 @@ function drawTarget(tile, lit) {
   disc(x, y, c * O.TARGET_R, lit);
   if (look.startsWith('obj_')) put(look, x, y, c * 1.0, 0, lit ? 1 : 0.8);
   else put(`${look}_${lit ? 'lit' : 'dark'}`, x, y, c * 1.08);
-  if (nameOf[look]) label(t(nameOf[look]), x, y + c * 0.62, '#ffe4ad', 18);
+  if (tile.tag) label(t('name.tagWindow', { tag: tile.tag }), x, y + c * 0.62, '#ffe4ad', 18);
+  else if (nameOf[look]) label(t(nameOf[look]), x, y + c * 0.62, '#ffe4ad', 18);
 }
 const rrect = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } };
 /** Gerçek nesne resmi: tepsi, su kabı, tuğla, buruşuk kâğıt… çocuk yazıyı okumadan tanır. */
@@ -379,6 +390,13 @@ const lens = () => ({ x: view.W / 2, y: view.BH / 2, R: Math.min(view.BH * 0.46,
 const MAT = { water: '#2b7fb0', paint: '#8d4a35', glass: '#4f8f9d', foil: '#8f9bb0', mirror: '#8793b5', brick: '#8d4a35', paper: '#d8cda8', foilC: '#8f9bb0', frost: '#9fc4cf', stoneR: '#7a756c', cloth: '#6b5a8d',
   metal: '#aab4cc', marble: '#d9d4cc', lacquer: '#7a3d1f', stoneP: '#77808f', foilP: '#c4cde0' };
 /** Büyüteçte çizilen yüzey, hesaplanan yüzeyin aynısıdır: orta parça düz ve tam o açıda. */
+/** Büyüteç, yanlış yakışta ışık ve tepki görüldükten sonra açılır. */
+let stageSeen = '', stageAt = 0;
+function lensOn(S, now) {
+  const key = `${S.stage}.${S.level}.${S.round}.${S.lit}`;
+  if (key !== stageSeen) { stageSeen = key; stageAt = now; }
+  return S.stage === 'explained' || S.stage === 'exam' || (S.stage === 'evidence' && (reduced.matches || now - stageAt > 1600 || S.ev !== 'normal' || S.normal !== null || drag !== null));
+}
 function drawLens(S) {
   const p = R.proof(S), { x, y, R: r } = lens(), rad = Math.PI / 180;
   const surf = O.norm(p.normal - 90), u = O.vec(surf), n = O.vec(p.normal);
@@ -387,7 +405,7 @@ function drawLens(S) {
   const head = (tip, a, color) => { for (const s of [150, -150]) seg(tip, [tip[0] + Math.cos((a + s) * rad) * 15, tip[1] - Math.sin((a + s) * rad) * 15], color, 5); };
   g.save();
   g.fillStyle = 'rgba(5, 8, 24, 0.95)'; g.fillRect(0, 0, view.W, view.H);
-  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#16204a'; g.fill(); g.save(); g.clip();
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = paper ? '#f3ecd6' : '#16204a'; g.fill(); g.save(); g.clip();
   // Yüzey profili: t yüzey boyunca, d normal yönünde.
   const at2 = (t, d) => [x + u.x * t + n.x * d, y + u.y * t + n.y * d];
   const flat = r * 0.5, rough = !!p.mat?.rough, pts = [[-r * 1.1, 0]];
@@ -398,33 +416,34 @@ function drawLens(S) {
   pts.push([r * 1.1, 0]);
   g.beginPath(); pts.forEach(([t, d], i) => { const q = at2(t, d); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
   for (const t of [r * 1.1, -r * 1.1]) { const q = at2(t, -r * 1.6); g.lineTo(q[0], q[1]); }
-  g.closePath(); g.fillStyle = MAT[p.mat?.kind] || MAT.mirror; g.fill();
+  g.closePath(); g.fillStyle = paper ? '#c9b98f' : MAT[p.mat?.kind] || MAT.mirror; g.fill();
   g.strokeStyle = 'rgba(255, 255, 255, 0.55)'; g.lineWidth = 3; g.beginPath();
   pts.forEach(([t, d], i) => { const q = at2(t, d); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke();
-  seg(at2(-flat, 0), at2(flat, 0), '#ffe4ad', 8);
+  seg(at2(-flat, 0), at2(flat, 0), paper ? '#3a2a10' : '#ffe4ad', 8);
   g.restore();
   g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = '#c99a4b'; g.lineWidth = 10; g.stroke();
   const from = O.norm(p.in + 180);
-  const step = S.stage === 'explained' ? 'done' : S.ev;
+  const step = S.stage === 'explained' ? 'done' : S.ev === 'reason' ? 'done' : S.ev;
+  const paper = S.stage === 'exam';
   // Açıölçer, normal bulunduktan sonra: sıfırı normalde.
   if (step === 'angle' || step === 'ray') {
     const rr = r * 0.56;
-    for (let d = -90; d <= 90; d += 5) seg(at(p.normal + d, rr - (d % 10 ? 6 : 12)), at(p.normal + d, rr), 'rgba(240, 232, 200, 0.85)', d % 30 ? 1.5 : 3);
+    for (let d = -90; d <= 90; d += 5) seg(at(p.normal + d, rr - (d % 10 ? 6 : 12)), at(p.normal + d, rr), paper ? '#4a4160' : 'rgba(240, 232, 200, 0.85)', d % 30 ? 1.5 : 3);
     for (let d = -90; d <= 90; d += 30) { if (!d) continue; const q = at(p.normal + d, rr + 20); plain(`${Math.abs(d)}°`, q[0], q[1]); }
   }
   // Gelen ışın: noktaya doğru.
-  seg(at(from, r * 0.92), [x, y], '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, '#ffd27a'); }
-  { const q = at(from, r * 0.8); plain(t('lens.in'), q[0], q[1] - 18); }
+  seg(at(from, r * 0.92), [x, y], paper ? '#b0680a' : '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, paper ? '#b0680a' : '#ffd27a'); }
+  { const q = at(from + 14, r * 0.82); plain(t('lens.in'), q[0], q[1]); }
   const drawn = (a, len, color, dash) => { seg([x, y], at(a, len), color, 5, dash); };
   if (step === 'normal') {
     const a = drag?.kind === 'normal' && drag.angle !== null ? drag.angle : S.normal;
-    if (a !== null) { drawn(a, r * 0.82, '#ffffff', [10, 8]); const q = at(a, r * 0.9); plain(t('ui.yours'), q[0], q[1]); }
+    if (a !== null) { drawn(a, r * 0.82, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(a, r * 0.9); plain(t('ui.yours'), q[0], q[1]); }
   } else {
-    drawn(p.normal, r * 0.84, '#ffffff', [10, 8]); const q = at(p.normal, r * 0.9); plain(t('ui.normal'), q[0], q[1]);
+    drawn(p.normal, r * 0.84, paper ? '#1b1440' : '#ffffff', [10, 8]); const q = at(p.normal, r * 0.9); plain(t('ui.normal'), q[0], q[1]);
   }
   if (step === 'ray') {
     const a = drag?.kind === 'evray' && drag.angle !== null ? drag.angle : S.evRay;
-    if (a !== null) { drawn(a, r * 0.86, '#ff9bd8', [12, 8]); head(at(a, r * 0.86), a, '#ff9bd8'); const q = at(a, r * 0.72); plain(t('ui.yours'), q[0] + 14, q[1] - 14); }
+    if (a !== null) { drawn(a, r * 0.86, paper ? '#a8146f' : '#ff9bd8', [12, 8]); head(at(a, r * 0.86), a, paper ? '#a8146f' : '#ff9bd8'); const q = at(a, r * 0.72); plain(t('ui.yours'), q[0] + 14, q[1] - 14); }
   }
   if (step === 'done') {
     const out = R.evOut(p), i = Math.round(p.i);
@@ -434,9 +453,9 @@ function drawLens(S) {
     plain(`${t('ui.in')} ${i}°`, x - r * 0.45, y + r * 0.62);
     plain(`${t('ui.out')} ${i}°`, x + r * 0.45, y + r * 0.62);
   }
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
-  plain(t('lens.title'), x - r * 0.98, y - r * 0.9);
-  plain(t(p.mat?.rough ? 'lens.rough' : 'lens.smooth'), x, y + r - 24);
+  g.fillStyle = paper ? '#1b1440' : '#ffffff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
+  plain(t(paper ? 'lens.exam' : 'lens.title'), x - r * 0.98, y - r * 0.9);
+  plain(t(paper ? 'lens.paper' : p.mat?.rough ? 'lens.rough' : 'lens.smooth'), x, y + r - 24);
   g.restore();
 }
 
@@ -482,6 +501,7 @@ function drawItem(it, S, sc, lit, now) {
   } else if (it.kind === 'spotmark') {
     const x = sx(it.p[0]), y = sy(it.p[1]);
     disc(Math.min(view.W - 26, Math.max(26, x)), Math.min(view.H - 26, Math.max(26, y)), 20, lit);
+    if (it.tag) label(it.tag, Math.min(view.W - 26, Math.max(26, x)), Math.min(view.H - 26, Math.max(26, y)), '#ffffff', 22);
   } else if (it.kind === 'water') {
     drawWater(it);
     label(t(it.hits.some((h) => h.a) ? 'name.waves' : 'name.calm'), sx(Math.max(0.3, it.hits[0].x - 1)), sy(it.y) + c * 0.75, '#cfeeff', 18);
@@ -557,7 +577,7 @@ function bounceAngles(sc) {
 function draw(now) {
   queued2 = [];
   paint(now);
-  if (anim.scene) { rings(); flushLabels(anim.scene); if (K.S.stage === 'evidence' || K.S.stage === 'explained') drawLens(K.S); }
+  if (anim.scene) { rings(); flushLabels(anim.scene); if (lensOn(K.S, now)) drawLens(K.S); }
 }
 /** Seçili (okların çevirdiği) nesne altın, seçilmiş cevap yeşil halkayla belli olur. */
 function rings() {
@@ -682,7 +702,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const S = K.S, sc = anim.scene, { px, py } = pointerInfo(e), x = unX(px), y = unY(py);
   const cs = R.caseOf(S);
   if (S.stage === 'aim') drag = { kind: S.tool, angle: null };
-  else if (S.stage === 'evidence') { if (S.ev === 'angle') return; drag = { kind: S.ev === 'ray' ? 'evray' : 'normal', angle: null }; }
+  else if (S.stage === 'evidence' || S.stage === 'exam') { if (S.ev === 'angle' || S.ev === 'reason') return; drag = { kind: S.ev === 'ray' ? 'evray' : 'normal', angle: null }; }
   else if (S.stage === 'build' || S.stage === 'ex-lit') {
     const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
     const i = mirrors.findIndex((m) => Math.hypot(m.x - x, m.y - y) < 0.8);
@@ -740,7 +760,7 @@ function move(e) {
     return;
   }
   // Kayan parmak hata sayılmaz: aynanın dibindeki kısa dokunuş çizgi çizmez.
-  const L = K.S.stage === 'evidence' ? lens() : { x: sx(H.x), y: sy(H.y) };
+  const L = K.S.stage === 'evidence' || K.S.stage === 'exam' ? lens() : { x: sx(H.x), y: sy(H.y) };
   if (Math.hypot(px - L.x, py - L.y) < view.c * 0.55) return;
   const a = snap(O.angleOf(px - L.x, py - L.y), R.RAY_STEP);
   if (a !== drag.angle) { drag.angle = a; A.chalk(); }
@@ -810,6 +830,8 @@ function speaker(S) {
   const r = R.round(S), k = r.k, cs = R.caseOf(S);
   if (S.stage === 'done') return ['reis', 'reis_smile', 'say.done'];
   if (S.stage === 'level-done') return ['lodos', 'lodos_joy', 'say.levelDone'];
+  if (S.stage === 'verdict') return ['reis', 'reis_surprised', `say.verdict.${S.vstep}`];
+  if (S.stage === 'exam') return ['reis', 'reis_smile', `say.exam.${S.ev}`];
   if (S.stage === 'evidence') return ['lodos', 'lodos_think', `say.ev.${S.ev}`];
   if (S.stage === 'shown') return S.last.ok ? ['lodos', 'lodos_joy', `say.ok.${k}`] : ['lodos', 'lodos_puzzled', 'say.why'];
   if (S.stage === 'explained') return ['reis', 'reis_smile', 'say.explained'];
@@ -865,6 +887,7 @@ function renderPanel() {
     const b = button('light', 'btn go', t(sc.alwaysOn ? 'ui.checkMine' : sc.lamps.filter((l) => !l.off).length > 1 ? 'ui.lightAll' : 'ui.light'), acts);
     b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light';
   }
+  if (S.stage === 'exam' && S.ev === 'reason') for (const n of S.exam.order) button(`reason-${n}`, 'btn reason', t(`exam.reason${n}`), acts);
   if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
   else if (S.stage === 'level-done') primary('next-level', 'ui.nextLevel');
   else if (S.stage === 'done') {
@@ -873,9 +896,10 @@ function renderPanel() {
   }
   if (S.stage === 'evidence' && S.ev === 'angle') for (const d of R.degChoices(Math.round(R.proof(S).i))) button(`deg-${d}`, 'btn chip', `${d}°`, acts);
   renderSpots(S, ids);
+  renderBoard(S);
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : S.stage === 'verdict' ? 'verdict' : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
@@ -883,6 +907,32 @@ function renderPanel() {
     const img = document.createElement('img'); img.src = `assets/art/${p}_${lit ? 'lit' : 'dark'}.png`; img.alt = t(`place.${p}`); if (lit) img.className = 'on';
     places.append(img);
   }
+}
+
+/** İzler arasında: ışıkları yanık kalan liman haritası ve kanıt panosu. */
+const MAP = [[8, 82], [17, 68], [9, 52], [20, 40], [10, 24], [24, 14], [36, 26], [31, 44], [42, 56], [30, 72], [45, 82], [58, 70], [52, 40], [56, 16], [70, 26], [66, 50], [76, 66], [89, 54], [83, 36], [90, 14]];
+function renderBoard(S) {
+  const box = $('board'), open = ['level-done', 'verdict', 'done'].includes(S.stage);
+  box.hidden = !open; box.replaceChildren();
+  if (!open) return;
+  const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+  const map = el('div', box); map.id = 'map';
+  const solved = Object.keys(S.clues).map(Number);
+  MAP.forEach(([x, y], n) => { const dot = el('i', map, String(n + 1), solved.includes(n) ? 'on' : ''); dot.style.left = `${x}%`; dot.style.top = `${y}%`; });
+  const boat = el('img', map, undefined, 'boat'); boat.src = 'assets/art/obj_boat.png'; boat.alt = '';
+  const file = el('div', box); file.id = 'case';
+  const clue = (n) => t(`clue.${n + 1}`, { i: S.clues[n] });
+  if (S.stage === 'verdict') {
+    el('h2', file, t(`verdict.${S.vstep}`));
+    if (S.vstep === 'who') R.SUSPECTS.forEach((s, n) => button(`who-${n}`, 'btn', t(`sus.${s}`), file));
+    else for (const n of [1, 0, 2]) button(`why-${n}`, 'btn', t(`verdict.why${n}`), file);
+    return;
+  }
+  el('h2', file, t(S.stage === 'done' ? 'board.solved' : 'board.title'));
+  if (S.stage === 'done') { el('p', file, t('board.end'), 'new'); return; }
+  const list = el('ul', file, undefined, 'who');
+  for (const s of R.SUSPECTS) el('li', list, t(`sus.${s}`), R.CLEARED[s] && solved.includes(R.CLEARED[s] - 1) ? 'out' : '');
+  for (const n of [...solved].sort((a, b) => b - a)) el('p', file, `${n + 1}. ${clue(n)}`, n === S.level ? 'new' : '');
 }
 
 /** Yapılanlar ve kalanlar: hangi iş bitti, hangisi bekliyor. */
@@ -895,6 +945,7 @@ function checklist(S) {
   else if (S.stage === 'build') list = [{ key: 'mirror', done: S.turns > 0 }];
   else if (S.stage === 'ex-lit') list = [{ key: 'measure', done: S.records.length >= 3, n: `${Math.min(S.records.length, 3)}/3` }];
   else if (S.stage === 'evidence') list = ['normal', 'angle', 'reflect'].map((key, i) => ({ key, done: ['normal', 'angle', 'ray'].indexOf(S.ev) > i }));
+  else if (S.stage === 'exam') list = ['normal', 'reflect', 'reason'].map((key, i) => ({ key, done: ['normal', 'ray', 'reason'].indexOf(S.ev) > i }));
   if (!list.length) return;
   if (['case', 'aim', 'build'].includes(S.stage)) list = [...list, { key: anim.scene.alwaysOn ? 'check' : 'light', done: false }];
   for (const it of list) {
@@ -976,6 +1027,7 @@ function renderSpots(S, ids) {
   } else if (S.stage === 'case') {
     const list = R.caseOf(S).controls(R.variant(S), S.c);
     const name = (q) => (/^surface\d/.test(q.label) ? t('ctl.surface', { n: q.label.slice(-1) }) : t(`ctl.${q.label}`, { n: q.n1 ?? '' }));
+    const bars = {};
     for (const q of list) {
       if ((q.type === 'pick' || q.type === 'toggle') && q.thing) {
         // Nesnenin kendisine dokunulur: adı tahtada bir kez yazar.
@@ -985,8 +1037,13 @@ function renderSpots(S, ids) {
         b.setAttribute('aria-label', name(q)); b.setAttribute('aria-pressed', String(on)); b.dataset.size = 1.05;
         spot(b, q.thing[0], q.thing[1]);
       } else if (q.type === 'pick') {
-        const bar = spot(group(), q.at[0], q.at[1]);
+        if (q.group && !bars[q.group]) { bars[q.group] = spot(group(), q.at[0], q.at[1]); tag(bars[q.group], t(`ui.group.${q.group}`)); }
+        const bar = q.group ? bars[q.group] : spot(group(), q.at[0], q.at[1]);
         button(`c-${q.id}-${q.value}`, 'btn chip', name(q), bar).setAttribute('aria-pressed', String(q.on));
+      } else if (q.type === 'cycle') {
+        const bar = spot(group(), q.at[0], q.at[1]);
+        const b = button(`c-${q.id}-t`, 'btn chip', name(q), bar);
+        b.setAttribute('aria-pressed', String(q.on)); b.setAttribute('aria-label', t('ui.cycleLabel', { n: q.facet, x: q.n1 }));
       } else if (q.type === 'record') button(`c-${q.id}-t`, 'btn go small', name(q), dock);
     }
     const sel = selected(list);
@@ -1000,6 +1057,8 @@ function renderSpots(S, ids) {
       }
       if (new Set(adjustable(list).map((q) => q.thing.join())).size > 1) tip('ui.dockOther');
     } else if (list.some((q) => q.type === 'ray')) tip('ui.dockDraw');
+    else if (k === 'gap') tip('ui.dockPane');
+    else if (k === 'foil') tip('ui.dockLetter');
     else if (list.some((q) => q.type === 'pick' && !q.thing)) tip('ui.dockDecide');
     else if (list.length) tip('ui.dockTap');
   } else if (S.stage === 'aim') {
@@ -1012,7 +1071,7 @@ function renderSpots(S, ids) {
     const what = mirrors.length > 1 ? `${selMirror + 1}. ${t('ui.mirror')}` : t('ui.mirrorOne');
     arrows(barFor(what), `turn${selMirror + 1}-l`, `turn${selMirror + 1}-r`, what);
     if (mirrors.length > 1) tip('ui.dockOther');
-  } else if (S.stage === 'evidence' && S.ev !== 'angle') {
+  } else if ((S.stage === 'evidence' && S.ev !== 'angle') || (S.stage === 'exam' && S.ev !== 'reason')) {
     const ray = S.ev === 'ray', what = t(ray ? 'ui.tool.ray' : 'ui.tool.normal'), bar = barFor(what);
     arrows(bar, ray ? 'evray-l' : 'normal-l', ray ? 'evray-r' : 'normal-r', what);
     if (ids.has('check')) button('check', 'btn go small', t(ray ? 'ui.checkRay' : 'ui.check'), bar).dataset.gaPrompt = 'check';
@@ -1035,7 +1094,7 @@ function restoreSafe(snap) {
   try {
     const probe = JSON.parse(JSON.stringify(snap));
     const round = R.round(probe);
-    if (!R.LEVELS[probe.level] || !round || !Number.isFinite(probe.order?.lay) || !Array.isArray(probe.records) || !probe.stats || !probe.slips || !Array.isArray(probe.solved) || !Array.isArray(probe.made)) return;
+    if (!R.LEVELS[probe.level] || !round || !Number.isFinite(probe.order?.lay) || !Array.isArray(probe.records) || !probe.stats || !probe.slips || !Array.isArray(probe.solved) || !Array.isArray(probe.made) || typeof probe.clues !== 'object') return;
     R.actions(probe); R.scene(probe); R.goodAction(probe);
     K.api.restore(probe); refreshBeam(K.S); renderPanel(); paint(performance.now());
   } catch { K.api.restore(before); }

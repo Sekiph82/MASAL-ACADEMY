@@ -76,6 +76,7 @@
   const mirrorOk = (v, k, a) => (a - v.sol[k] + 360) % 180 === 0;
   /** Kanıt adımında normali çizilecek nokta ve doğru normal. */
   function proof(S) {
+    if (S.stage === 'exam') return examOf(S);
     const v = variant(S), k = round(S).k;
     if (caseOf(S)) return caseOf(S).proof(v, S.c);
     if (AIM.includes(k)) return { H: v.H, normal: v.normal, i: v.i, in: v.in, mat: null };
@@ -249,8 +250,9 @@
         levelId: levelOf(S).id, phase: levelOf(S).phase, tasksTotal: st.length,
         tasksCorrect: st.filter((x) => x.correct).length, tasksIndependentCorrect: st.filter((x) => x.independent).length,
       });
-      if (S.level + 1 < LEVELS.length) { S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' }; }
-      else { S.done = true; S.stage = 'done'; S.feedback = { key: 'ending.won', tone: 'ok' }; }
+      // Her izde yapılan ölçüm kanıt panosuna yazılır.
+      S.clues[S.level] = Math.round(proof(S).i) || 0;
+      S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' };
       return;
     }
     // Yardımla çözülen tur yeni durumla, yardımsız yinelenir; yanlışta yardımla.
@@ -265,11 +267,66 @@
     emit(S, 'level_started', { levelId: levelOf(S).id, phase: levelOf(S).phase });
   }
 
+  // ------------------------------------------------------------ dosyanın sonu: suçlu, en güçlü kanıt, yazılı yoklama
+  const SUSPECTS = ['cirak', 'camci', 'saatci', 'balikci'];
+  /** Şüpheli hangi izden sonra elenir (kanıt panosunda üstü çizilir). */
+  const CLEARED = { saatci: 6, balikci: 11, camci: 18 };
+  const PROOFS = 3, REASONS = 4;
+  /** Kâğıt üstünde iki görev: yardım ve ipucu yok; yanlışta aynı görev başka açıyla gelir. */
+  const EXAM = [
+    [{ in: 315, theta: 0 }, { in: 240, theta: 0 }, { in: 300, theta: 0 }, { in: 210, theta: 0 }],
+    [{ in: 270, theta: 30 }, { in: 285, theta: 150 }, { in: 255, theta: 45 }, { in: 300, theta: 165 }],
+  ];
+  function examOf(S) {
+    const list = EXAM[S.exam.n], v = list[(S.exam.v + S.exam.base) % list.length];
+    return { H: [3.5, 3], normal: O.facingNormal(v.in, v.theta), i: O.incidence(v.in, v.theta), in: v.in, mat: null };
+  }
+  const examTask = (S) => `IZ-SINAV${S.exam.n + 1}-V${(S.exam.v + S.exam.base) % EXAM[S.exam.n].length}`;
+  function examStart(S, n, v) {
+    S.exam = { n, v, base: S.exam?.base ?? S.order.base, order: S.exam?.order ?? [0, 1, 2, 3].map((k) => (k + S.order.lay) % 4) };
+    S.stage = 'exam'; S.ev = 'normal'; S.normal = null; S.evRay = null;
+  }
+  function examAttempt(S, stepId, correct, errorCode, response) {
+    if (!correct) S.errors[errorCode] = (S.errors[errorCode] || 0) + 1;
+    emit(S, 'attempt', { levelId: levelOf(S).id, taskId: examTask(S), stepId, correct, errorCode: correct ? null : errorCode, hintLevel: 0, response: String(response).slice(0, 60) });
+  }
+  function finish(S) { S.done = true; S.stage = 'done'; S.feedback = { key: 'ending.won', tone: 'ok' }; }
+  /** Dosya sonu eylemleri (suçlu, kanıt, yoklama). */
+  function closing(S, id) {
+    if (S.stage === 'verdict' && id.startsWith('who-')) {
+      const who = SUSPECTS[Number(id.slice(4))];
+      if (who === 'cirak') { S.vstep = 'proof'; S.feedback = { key: 'fb.who.right', tone: 'ok' }; }
+      else S.feedback = { key: `fb.who.${who}`, tone: 'warn' };
+    } else if (S.stage === 'verdict' && id.startsWith('why-')) {
+      if (id === 'why-0') { examStart(S, 0, 0); S.feedback = { key: 'fb.why.right', tone: 'ok' }; }
+      else S.feedback = { key: `fb.why.${id.slice(4)}`, tone: 'warn' };
+    } else if (S.stage === 'exam') {
+      const p = examOf(S);
+      // Yanlışta nedeni söylenir ve aynı görev başka açıyla, baştan gelir.
+      const retry = (key, vars) => { examStart(S, S.exam.n, S.exam.v + 1); S.feedback = { key, vars, tone: 'warn' }; };
+      if (id === 'check' && S.ev === 'normal') {
+        const right = normalOk(p, S.normal);
+        examAttempt(S, 'sinav-normal', right, 'E_NORMAL', `n=${S.normal};g=${p.normal}`);
+        if (right) { S.ev = 'ray'; S.feedback = { key: 'fb.exam.ray', tone: 'info' }; } else retry('fb.exam.normalWrong');
+      } else if (id === 'check' && S.ev === 'ray') {
+        const right = evRayOk(S);
+        examAttempt(S, 'sinav-isin', right, 'E_ANGLE', `ray=${S.evRay};g=${evOut(p)}`);
+        if (right) { S.ev = 'reason'; S.feedback = { key: 'fb.exam.reason', tone: 'info' }; } else retry('fb.exam.rayWrong', { i: Math.round(p.i) });
+      } else if (id.startsWith('reason-')) {
+        const r = Number(id.slice(7)), right = r === 0;
+        examAttempt(S, 'sinav-neden', right, r === 1 ? 'E_SURFACE' : 'E_ANGLE', `r=${r}`);
+        if (!right) retry(`fb.exam.reason${r}`);
+        else if (S.exam.n + 1 < EXAM.length) { examStart(S, S.exam.n + 1, 0); S.feedback = { key: 'fb.exam.next', tone: 'ok' }; }
+        else finish(S);
+      }
+    }
+  }
+
   const DECISIVE = /^(light|check)$/;
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAN, VARIANTS, ORDER, COLS, ROWS, RAY_STEP, MIRROR_STEP, TOL, NORMAL_TOL, AIM, BUILD,
-    degChoices, evOut,
+    degChoices, evOut, SUSPECTS, CLEARED, PROOFS, REASONS, EXAM,
     round, variant, taskOf, caseOf, scene, traceAll, answer, proof, judge, rayFacts, rayOk, normalOk,
     jumpTo(S, n) { if (!LEVELS[n]) return false; S.done = false; startLevel(S, n); return true; },
     goodActions: (S) => new Set([RULES.goodAction(S)].filter(Boolean)),
@@ -280,7 +337,7 @@
       order.lay = Math.floor(t.rand() * 60);
       const S = {
         v: 4, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
-        errors: {}, events: [], done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
+        errors: {}, events: [], clues: {}, vstep: 'who', exam: null, done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
       };
       startLevel(S, 0);
       return S;
@@ -317,6 +374,14 @@
         else { add('normal-l'); add('normal-r'); if (S.normal !== null) add('check'); }
       } else if (S.stage === 'explained') add('next');
       else if (S.stage === 'level-done') add('next-level');
+      else if (S.stage === 'verdict') {
+        if (S.vstep === 'who') SUSPECTS.forEach((_, n) => add(`who-${n}`));
+        else for (let n = 0; n < PROOFS; n++) add(`why-${n}`);
+      } else if (S.stage === 'exam') {
+        if (S.ev === 'reason') for (const n of S.exam.order) add(`reason-${n}`);
+        else if (S.ev === 'ray') { add('evray-l'); add('evray-r'); if (S.evRay !== null) add('check'); }
+        else { add('normal-l'); add('normal-r'); if (S.normal !== null) add('check'); }
+      }
       add('listen', { idle: true });
       return acts;
     },
@@ -324,7 +389,12 @@
       S.events = [];
       const id = a.id;
       if (id === 'listen') return;
-      if (id === 'next-level') { startLevel(S, S.level + 1); return; }
+      if (id === 'next-level') {
+        if (S.level + 1 < LEVELS.length) startLevel(S, S.level + 1);
+        else { S.stage = 'verdict'; S.vstep = 'who'; S.feedback = { key: 'fb.who.start', tone: 'info' }; }
+        return;
+      }
+      if (/^(who|why|reason)-/.test(id) || (S.stage === 'exam' && id === 'check')) { closing(S, id); return; }
       const k = round(S).k;
       if (id === 'hint') {
         S.hint = (round(S).help || 0) + 1;
@@ -367,7 +437,7 @@
         const base = S.ray ?? O.norm(answer(S).in + 180);
         S.ray = O.norm(base + (id === 'ray-l' ? RAY_STEP : -RAY_STEP)); S.tool = 'ray';
       } else if (id.startsWith('normal-')) {
-        const base = S.normal ?? (S.stage === 'evidence' ? O.norm(proof(S).normal + 90) : O.norm(variant(S).in + 180));
+        const base = S.normal ?? (S.stage === 'evidence' || S.stage === 'exam' ? O.norm(proof(S).normal + 90) : O.norm(variant(S).in + 180));
         S.normal = O.norm(base + (id === 'normal-l' ? RAY_STEP : -RAY_STEP)); S.tool = 'normal';
       } else if (id.startsWith('turn')) {
         const m = Number(id[4]) - 1, d = id.endsWith('-l') ? MIRROR_STEP : -MIRROR_STEP;
@@ -382,7 +452,7 @@
     phase: (S) => LEVELS[S?.level ?? 0].id,
     tags(S, a) {
       if (!DECISIVE.test(a.id)) return [];
-      if (a.id === 'check') return [`K1:${(S.ev === 'ray' ? evRayOk(S) : normalOk(proof(S), S.normal)) ? 'follow' : 'violate'}`];
+      if (a.id === 'check' && S.stage !== 'exam') return [`K1:${(S.ev === 'ray' ? evRayOk(S) : normalOk(proof(S), S.normal)) ? 'follow' : 'violate'}`];
       if (!['aim', 'build', 'case'].includes(S.stage)) return [];
       return [`K1:${judge(S).ok ? 'follow' : 'violate'}`];
     },
@@ -390,6 +460,8 @@
     goodAction(S) {
       if (S.done) return null;
       if (S.stage === 'level-done') return 'next-level';
+      if (S.stage === 'verdict') return S.vstep === 'who' ? 'who-0' : 'why-0';
+      if (S.stage === 'exam' && S.ev === 'reason') return 'reason-0';
       if (S.stage === 'ex-dark') return 'light';
       if (S.stage === 'ex-lit') {
         if (S.records.length >= 3) return 'next';
@@ -402,7 +474,7 @@
         if (base === goal) return cur === null ? `${name}-l` : null;
         return O.norm(goal - base) <= 180 ? `${name}-l` : `${name}-r`;
       };
-      if (S.stage === 'evidence') {
+      if (S.stage === 'evidence' || S.stage === 'exam') {
         const p = proof(S);
         if (S.ev === 'angle') return `deg-${Math.round(p.i)}`;
         if (S.ev === 'ray') return toward(S.evRay, evOut(p), p.normal, 'evray') || 'check';

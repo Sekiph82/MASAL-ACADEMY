@@ -57,7 +57,8 @@
       ],
       "errorCodes": [
         "E_MIRROR",
-        "E_NORMAL"
+        "E_NORMAL",
+        "E_ANGLE"
       ]
     },
     {
@@ -296,7 +297,9 @@
       "errorCodes": [
         "E_MIRROR",
         "E_NORMAL",
-        "E_PATH"
+        "E_PATH",
+        "E_ANGLE",
+        "E_SURFACE"
       ]
     }
   ],

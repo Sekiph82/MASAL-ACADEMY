@@ -57,19 +57,38 @@ const GEN = {
     return v;
   },
   gap(sit) {
-    const left = sit !== 'b', y = sit === 'g' ? pick([3.6, 4]) : 4;
-    const m = left ? pick([30, 60, 75]) : pick([105, 120, 150]);
-    if (sit === 'g') {
-      const x = pick([2.5, 3, 3.5, 4, 4.5]), t = along([x, y], (2 * m + (left ? 0 : 180)) % 360, pick([2, 2.3, 2.6]));
-      return { sit, lamp: [+(x - 2.4).toFixed(2), y, 0], xs: [x], y, t, w: null, sol: { m, x: 0 }, start: { m: 90, x: 0 } };
+    const left = sit !== 'b', y = sit === 'g' ? pick([3.6, 4]) : pick([1, 4]);
+    const lamp = left ? [pick([0, 0.5]), y, 0] : [pick([7, 6.5]), y, 180];
+    const H = [pick(range(2.5, 4.5, 0.5)), y];
+    const a1 = pick(y < 2 ? (left ? [105, 120, 135, 150] : [30, 45, 60, 75]) : (left ? [30, 45, 60, 75] : [105, 120, 135, 150]));
+    let dir = lamp[2], out = O.reflect(dir, a1), last = H;
+    const m = [[H, a1]];
+    if (sit !== 'g') {
+      const H2 = along(H, out, pick([2.4, 2.6, 3])), a2 = pick(range(0, 165, 15));
+      if (!onBoard(H2, 0.3) || O.incidence(out, a2) > 75) return null;
+      m.push([H2, a2]); dir = out; out = O.reflect(out, a2); last = H2;
     }
-    const xs = left ? range(2, 6, 0.5) : range(1, 5, 0.5), sx = Math.floor(rnd() * xs.length);
-    const lamp = left ? [0, y, 0] : [7, y, 180];
-    const t = along([xs[sx], y], left ? 2 * m : (2 * m - 180 + 360) % 360, pick([2.8, 3.2, 3.5]));
-    if (!onBoard(t, 0.3)) return null;
-    const w = [t[0], +((y + t[1]) / 2).toFixed(2)];
-    if (Math.abs(t[0] - xs[sx]) < 0.9) return null;
-    return { sit, lamp, xs, y, t, w, sol: { m, x: sx }, start: { m: 90, x: (sx + 3) % xs.length } };
+    const inLast = sit === 'g' ? lamp[2] : dir, aLast = m[m.length - 1][1];
+    const i = O.incidence(inLast, aLast), nrm = O.facingNormal(inLast, aLast);
+    if (i < 15 || i > 75) return null;
+    // Yanılgılar: yüzeyle açı, ışığın düz devam etmesi, geldiği yana eşit sapma, komşu açılar.
+    const flip = O.norm(2 * nrm - out);
+    const wrong = shuffle([O.norm(nrm + (O.diff(O.norm(nrm + 90 - i), out) < 5 ? -(90 - i) : 90 - i)), inLast, flip, O.norm(out + 45), O.norm(out - 45), O.norm(nrm + (90 - i)), O.norm(nrm - (90 - i))]);
+    const d = pick([2.4, 2.6, 3]), good = along(last, out, d), w = [good];
+    if (!onBoard(good, 0.25)) return null;
+    for (const q of wrong) {
+      if (w.length === 4) break;
+      if (O.diff(q, out) < 20) continue;
+      for (const len of [d, 2, 3.2]) {
+        const p = along(last, q, len);
+        if (onBoard(p, 0.25) && w.every((z) => dist(z, p) >= 1.3) && m.every(([z]) => dist(z, p) >= 1.3)) { w.push(p); break; }
+      }
+    }
+    if (w.length < 4) return null;
+    const order = shuffle([0, 1, 2, 3]), v = { sit, lamp, m, w: order.map((k) => w[k]), sol: order.indexOf(0) };
+    // Yalnız doğru pencere yanmalı.
+    const got = C.lit(C.CASES.gap.scene(v, {})).lit;
+    return got.length === 1 && got[0] === `w${v.sol}` ? v : null;
   },
   chalk(sit) {
     const H = [[pick([1.3, 1.5, 1.7]), 4], [pick([3.8, 4, 4.2]), pick([1.9, 2.1])], [pick([5.8, 6.05]), 4]];
@@ -192,7 +211,12 @@ const GEN = {
       return new Set(a).size === 3 ? { sit, a, mode: 'flat', out } : null;
     }
     const a = [0, 1, 2].map(() => pick([0, 15, 20, 25, 30, 150, 155, 160, 165]));
-    return new Set(a).size === 3 ? { sit, a, mode: 'draw' } : null;
+    if (new Set(a).size !== 3) return null;
+    const v = { sit, a, mode: 'match' };
+    const spots = C.CASES.foil.scene(v, C.CASES.foil.init(v)).items.filter((q) => q.kind === 'spotmark').map((q) => q.p);
+    // Üç leke birbirinden ayrı seçilebilmeli.
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (dist(spots[i], spots[j]) < 1.1 || Math.abs(spots[i][0] - spots[j][0]) < 0.5) return null;
+    return v;
   },
   water(sit) {
     const x0 = pick(range(1.1, 1.7, 0.1)), step = pick([1, 1.1, 1.2]);

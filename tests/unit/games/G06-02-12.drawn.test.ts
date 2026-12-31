@@ -86,7 +86,6 @@ const mirrorAt = (sc: any, H: P) => sc.tiles.find((t: any) => t.type === 'mirror
 describe('G06-02-12 çizilenden ikinci çözücü', () => {
   it('ışığın hedefe vardığı işler: her düzende her ayar, çizilen aynalarla aynı sonucu verir', () => {
     const spaces: Record<string, (v: any) => Record<string, any[]>> = {
-      gap: (v) => ({ m: TURNS, x: range(v.xs.length) }),
       rail: () => ({ pos: range(5), aim: range(7) }),
       peri: () => ({ m1: TURNS, y: range(4), m2: TURNS }),
       repair: (v) => ({ which: range(v.m.length), a: TURNS }),
@@ -142,14 +141,31 @@ describe('G06-02-12 çizilenden ikinci çözücü', () => {
       }
     }
     for (const { k, v, id } of layouts('foil')) {
-      if (v.mode === 'draw') {
-        const sc = k.scene(v, k.init(v));
-        sc.tiles.forEach((m: any, n: number) => checkRay(k, v, k.init(v), `r${n}`, `nokta${n + 1}`, sc.lamps[n].dir, m.angle, id));
+      if (v.mode === 'match') {
+        const sc = k.scene(v, k.init(v)), spots = sc.items.filter((q: any) => q.kind === 'spotmark');
+        sc.tiles.forEach((m: any, n: number) => {
+          // Çizilen kırıktan yansıyan ışın hangi lekeden geçiyor?
+          const out = vec(bounce(sc.lamps[n].dir, m.angle));
+          const near = spots.filter((q: any) => { const f: P = [q.p[0] - m.x, q.p[1] - m.y], a = dot(f, out); return a > 0 && Math.sqrt(Math.max(0, dot(f, f) - a * a)) < 0.1; });
+          expect(near.length, `${id} kırık ${n + 1} tek lekeye gitmeli`).toBe(1);
+          for (const s of [0, 1, 2]) expect(k.judge(v, { ...k.init(v), [`s${n}`]: s }).parts[n].ok, `${id} kırık ${n + 1} harf ${s}`).toBe('ABC'[s] === near[0].tag);
+        });
       } else {
         for (const n of range(3)) for (const a of TURNS) {
           const c = { ...k.init(v), [`a${n}`]: a }, sc = k.scene(v, c);
           expect(k.judge(v, c).parts[n].ok, `${id} yüzey${n + 1} ${a}`).toBe(gap(bounce(sc.lamps[n].dir, sc.tiles[n].angle), v.out) <= 6);
         }
+      }
+    }
+    for (const { k, v, id } of layouts('gap')) {
+      const sc = k.scene(v, k.init(v)), got = shine(sc).lit;
+      expect([...got], id).toEqual([`w${v.sol}`]);
+      let dirIn = sc.lamps[0].dir;
+      const first = sc.tiles[0], n = vec(first.angle + 90), back = vec(dirIn + 180);
+      const i = Math.round(gap(dirIn + 180, ang(dot(n, back) >= 0 ? n : [-n[0], -n[1]])));
+      for (const c of k.controls(v, k.init(v))) {
+        const parts = k.judge(v, { ...k.init(v), w: v.sol, deg: i, [c.id]: c.value }).parts;
+        expect(okOf(parts), `${id} ${c.id}=${c.value}`).toBe(c.value === (c.id === 'w' ? v.sol : i));
       }
     }
     for (const { k, v, id } of layouts('chalk')) {
@@ -240,7 +256,7 @@ describe('G06-02-12 çizilenden ikinci çözücü', () => {
     for (const { k, v, id } of layouts('casefile')) {
       const sc = k.scene(v, k.init(v)), spots = sc.items.filter((q: any) => q.kind === 'candidate'), windows = sc.items.filter((q: any) => q.kind === 'sprite');
       const lamp: P = [sc.lamps[0].x, sc.lamps[0].y], wide = windows.length > 1;
-      const reaches = spots.map((s: any) => {
+      const reaches: boolean[] = spots.map((s: any) => {
         if (wide) return s.rough; // yalnız dağıtan yüzey iki uzak pencereyi birden aydınlatır
         if (s.rough) return false;
         const out = vec(bounce(to(lamp, s.p), s.a)), f: P = [windows[0].p[0] - s.p[0], windows[0].p[1] - s.p[1]], a = dot(f, out);
@@ -250,6 +266,7 @@ describe('G06-02-12 çizilenden ikinci çözücü', () => {
       const who = reaches.indexOf(true);
       for (const which of range(spots.length)) for (const ray of RAYS) {
         const parts = k.judge(v, { ...k.init(v), which, ray }).parts;
+        if (!wide && spots[which].rough) { expect(okOf(parts), `${id} pürüzlü ${which}`).toBe(false); continue; }
         expect(parts[0].ok, `${id} yüzey ${which}`).toBe(which === who);
         if (which === who) expect(parts[1].ok, `${id} ışın ${ray}`).toBe(windows.some((w: any) => gap(ray, to(spots[who].p, w.p)) <= 6));
       }
