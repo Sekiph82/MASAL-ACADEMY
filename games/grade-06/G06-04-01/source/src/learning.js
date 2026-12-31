@@ -1063,7 +1063,7 @@ export function installLearning(ctx, academy) {
   const NEXT_BUTTONS = {
     'school-routine-transfer-complete': ['Plan the study week', 'start-weekly-study-planner'],
     'school-inventory-transfer-complete': ["Read the teacher's instruction card", 'start-quiet-listening-scene'],
-    'school-quiet-transfer-complete': ['Tidy the study desk', 'start-next-study-desk'],
+    'school-quiet-transfer-complete': ['Open the study diary', 'start-next-reading-reflection'],
     'school-study-transfer-complete': ['Check the visitor schedule', 'start-next-schedule'],
     'school-schedule-transfer-complete': ['Repair the event notice', 'start-next-event-notice'],
     'school-notice-transfer-complete': ['Design a classroom game', 'start-next-game-design'],
@@ -3304,7 +3304,7 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'speaking-content-s4-model-complete') {
       showModel('<div class="school-notice-preview"><strong>MODEL MESSAGE · REPUBLIC DAY</strong><div class="notice-scan-lines"><span>FORM <b>Short helper message</b></span><span>CONTENT <b>Greeting → setup purpose → evidence-backed detail</b></span><span>CLUE <b>Flags by the entrance board at 10:00</b></span></div></div><span>Mesajı oluşturan parçaları ve hangi kanıtın ayrıntıyı desteklediğini buldun. Bu model adımı bağımsız ustalık puanı vermez.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Model içeriği ve kanıt eşleşmesi tamam.' : 'Düzeltmeli model rotası tamamlandı; bağımsız puan yok.';
-      addAction('Continue to “Can you describe your school?”', 'start-school-description-map');
+      addAction('Continue to the school rules', 'start-school-rules-board');
       return;
     }
 
@@ -3532,7 +3532,7 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'school-rules-transfer-complete') {
       showModel('<div class="school-notice-preview"><strong>HILLSIDE SCHOOL · RULES APPLIED</strong><div class="notice-scan-lines"><span>SCIENCE LAB <b>goggles protect eyes</b></span><span>LUNCH QUEUE <b>waiting gives fair turns</b></span></div></div><span>Yeni laboratuvar ve kuyruk bağlamlarında okul kurallarını sonuçlarına göre uyguladın.</span>');
       prompt.textContent = state.listeningMistakes === 0 ? 'Bağımsız aktarım doğru tamamlandı.' : 'Bu aktarımda düzeltme kullandın; bağımsız ustalık puanı verilmedi.';
-      addAction('Continue to school responsibilities', 'start-school-responsibility-board');
+      addAction('Continue to careful listening', 'start-teacher-speaking-routine');
       return;
     }
     if (state.stage === 'school-duty-ready') {
@@ -3851,7 +3851,7 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'school-listening-transfer-complete') {
       showModel('<div class="school-notice-preview"><strong>SCIENCE TASK READY</strong><div class="notice-scan-lines turn-routine-lines"><span>FIRST <b>listen to the full direction</b></span><span>NEXT <b>raise hand if confused</b></span><span>THEN <b>follow when the teacher says begin</b></span></div></div><span>Öğretmen konuşurken dinleme, yardım isteme ve yönergeyi uygulama sırasını yeni etkinliğe aktardın.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bağımsız ustalık verilmedi.' : 'Bağımsız yeni bağlam aktarımı tamamlandı.';
-      addAction('Continue to the lesson rule challenge', 'start-lesson-rule-challenge');
+      addAction('Plan the duty team', 'start-school-duty-team-plan');
       return;
     }
     if (state.stage === 'school-prohibition-ready') {
@@ -4000,7 +4000,7 @@ export function installLearning(ctx, academy) {
     if (state.stage === 'school-team-transfer-complete') {
       showModel('<div class="school-notice-preview"><strong>EVENT TEAM · READY</strong><div class="notice-scan-lines turn-routine-lines"><span>LIBRARY · WELCOME <b>helper · visitor guide</b></span><span>SCHEDULE <b>leader · check the activity order</b></span></div></div><span>Yeni olaydaki üç işi, aynı rolü iki kez kullanmadan dağıttın.</span>');
       prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bağımsız takım planı ustalığı verilmedi.' : 'Bağımsız yeni bağlam takım planı tamamlandı.';
-      addAction('Sort a classroom routine', 'start-classroom-routine-contrast');
+      addAction('Build a routine sentence', 'start-routine-sentence-rail');
       return;
     }
     if (state.stage === 'school-routine-ready') {
@@ -4239,7 +4239,7 @@ export function installLearning(ctx, academy) {
     }
     if (state.stage === 'school-tags-transfer-complete') {
       showModel('<div class="school-notice-preview"><strong>NEW CONTEXT TRANSFER</strong><div class="notice-scan-lines turn-routine-lines"><span>CLUB · HABIT <b>Leo practises Tuesdays, doesn’t he?</b></span><span>CLASS · NOW <b>Leo is drawing, isn’t he?</b></span></div></div><span>Two new scenes used their time clues and verb helpers to support each tag.</span>');
-      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Independent tags matched the new context.'; addAction('Count book bundles and build the shelf label', 'start-resource-shelf-inventory'); return;
+      prompt.textContent = state.listeningMistakes ? 'Düzeltme kullandın; bu deneme bağımsız ustalık sayılmadı.' : 'Independent tags matched the new context.'; addAction('Listen in a quiet class', 'start-quiet-listening-scene'); return;
     }
     if (state.stage === 'school-inventory-ready') {
       showModel('<div class="school-notice-preview"><strong>RESOURCE SHELF · GROUP KEY</strong><div class="notice-scan-lines turn-routine-lines"><span>ONE LARGE BUNDLE <b>100 books</b></span><span>ONE SMALL PACK <b>10 books</b></span><span>ONE LOOSE BOOK <b>1 book</b></span></div></div><span>Count each size of group separately. For example, 2 hundreds, 3 tens and 6 single books make 200 + 30 + 6 = 236. Put each shelf count in place, then choose the label that keeps hundreds, tens and ones in order.</span>');

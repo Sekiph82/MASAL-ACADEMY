@@ -250,12 +250,16 @@ async function walk(wrongFirst: boolean) {
 describe('My Daily Adventure path', () => {
   const levelIds = manifest.levels.map((level: { levelId: string }) => level.levelId);
 
-  it('takes a child through all 86 levels to the end, and every step can be saved and reopened', async () => {
+  // The school day teaches these topics, so the older path steps over its own versions.
+  const inDay = (level: string) => ['139', '140', '141', '143', '144', '145', '146', '148', '149', '157', '158', '159', '162', '165', '166', '171', '173', '174'].includes(level.slice(-3));
+
+  it('takes a child through every older level not taught in the school day, and every step can be saved and reopened', async () => {
     const { events, unrestorable, unanswered } = await walk(false);
     expect(unanswered).toEqual([]);
     expect(unrestorable).toEqual([]);
     const completed = new Set(events.filter(([type]) => type === 'level_completed').map(([, p]) => p.levelId));
-    expect(levelIds.filter((level: string) => !completed.has(level))).toEqual([]);
+    expect(levelIds.filter((level: string) => !completed.has(level) && !inDay(level))).toEqual([]);
+    expect([...completed].filter((level) => inDay(String(level)))).toEqual([]);
     expect(events.filter(([type]) => type === 'game_completed')).toHaveLength(1);
   }, 120000);
 
@@ -264,7 +268,7 @@ describe('My Daily Adventure path', () => {
     const { used } = await walk(false);
     const world = join(srcDir, 'world');
     const sources = [join(srcDir, 'learning.js'), join(srcDir, 'main.js'), ...readdirSync(world).map((file) => join(world, file))].map((file) => readFileSync(file, 'utf8')).join('\n');
-    for (const action of ['start-weekly-study-planner', 'start-next-study-desk', 'finish-game']) expect(used.has(action)).toBe(true);
+    for (const action of ['start-routine-sentence-rail', 'start-next-reading-reflection', 'finish-game']) expect(used.has(action)).toBe(true);
     expect([...used].filter((action) => action.startsWith('start-') || action === 'finish-game').filter((action) => !sources.includes(`'${action}'`))).toEqual([]);
   }, 120000);
 
@@ -277,7 +281,7 @@ describe('My Daily Adventure path', () => {
     const { events } = await walk(true);
     const counted = events.filter(([type, p]) => type === 'level_completed' && Number(p.tasksIndependentCorrect) > 0);
     const dirty = new Set(events.filter(([type, p]) => type === 'attempt' && p.correct === false).map(([, p]) => p.levelId));
-    expect(dirty.size).toBeGreaterThan(70);
+    expect(dirty.size).toBeGreaterThan(50);
     expect(counted.filter(([, p]) => dirty.has(p.levelId)).map(([, p]) => p.levelId)).toEqual([]);
   }, 120000);
 
@@ -341,7 +345,7 @@ describe('My Daily Adventure lunch hall (L159)', () => {
   });
 });
 
-describe('My Daily Adventure morning (shared kernel)', () => {
+describe('My Daily Adventure school day (shared kernel)', () => {
   const load = () => {
     const win: Record<string, any> = {};
     new Function('window', readFileSync(join(gamesDir, id, 'game', 'rules.js'), 'utf8'))(win);
@@ -349,13 +353,34 @@ describe('My Daily Adventure morning (shared kernel)', () => {
   };
   const begin = (R: any) => { const s = R.init(); R.apply(s, { id: 'start' }); return s; };
 
-  it('has fifteen different tasks, each with a different second version, and at least three choices', () => {
+  it('has twenty levels of different tasks, each with a different second version, and few pick-a-line tasks', () => {
     const R = load();
-    const all = R.TASKS.flatMap((t: any) => t.v.map((q: any) => JSON.stringify([q.say, q.good, q.time])));
-    expect(R.TASKS).toHaveLength(15);
-    expect(new Set(all).size).toBe(30);
-    expect(R.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.spots.length < 3)).toEqual([]);
-    expect(R.TASKS.filter((t: any) => t.v[0].type === 'say').length).toBeLessThanOrEqual(5);
+    const all = R.TASKS.flatMap((t: any) => t.v.map((q: any) => JSON.stringify([q.say, q.good, q.map, q.target, q.time])));
+    expect(R.DAY).toHaveLength(20);
+    expect(R.TASKS).toHaveLength(45);
+    expect(new Set(all).size).toBe(90);
+    expect(R.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type !== 'count' && q.type !== 'clock' && q.spots.length < 3)).toEqual([]);
+    expect(R.TASKS.filter((t: any) => t.v[0].type === 'say').length).toBeLessThanOrEqual(15);
+    expect(new Set(R.TASKS.map((t: any) => t.v[0].type)).size).toBe(8);
+  });
+
+  it('offers only moves that change something, and every move on the answer path is offered', () => {
+    const R = load();
+    const s = R.init();
+    for (const id of R.solve(R.init())) {
+      expect(R.actions(s).map((a: any) => a.id), R.taskId(s)).toContain(id);
+      R.apply(s, { id });
+    }
+    expect(s.done).toBe(true);
+  });
+
+  it('keeps a thing already put in its place when the next one is wrong', () => {
+    const R = load();
+    const s = begin(R);
+    while (R.task(s).level !== 'G06-04-01-L159') R.apply(s, { id: R.solve({ ...structuredClone(s) })[0] });
+    for (const action of ['t-notebook', 't-maya', 't-artcase', 't-leo']) R.apply(s, { id: action });
+    expect(s.seq).toEqual(['notebook']);
+    expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_EX_OWNER_PRONOUN' });
   });
 
   it('counts a task as independent only without a mistake or a hint, then gives a new one', () => {
@@ -363,13 +388,13 @@ describe('My Daily Adventure morning (shared kernel)', () => {
     const s = begin(R);
     R.apply(s, { id: 't-park' });
     expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_EX_ROUTE_EVIDENCE' });
-    for (const action of ['t-bakery', 't-busstop', 'next']) R.apply(s, { id: action });
+    for (const action of ['t-busstop', 't-bakery', 'next']) R.apply(s, { id: action });
     expect(R.taskId(s)).toBe('G06-04-01-L149-walk-1');
     for (const action of R.solve(s)) { R.apply(s, { id: action }); if (s.events.some((e: any) => e.type === 'level_completed')) break; }
     expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 2 });
   });
 
-  it('reaches the end of the morning from every look', () => {
+  it('reaches the end of the school day from every look', () => {
     const R = load();
     for (let look = 0; look < R.LOOKS; look += 1) {
       const s = R.init();

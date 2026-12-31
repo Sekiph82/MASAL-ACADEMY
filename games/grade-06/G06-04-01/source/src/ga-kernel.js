@@ -87,7 +87,7 @@
     };
   }
 
-  const resultOutcomes = new Set(['won', 'lost', 'draw']);
+  const resultOutcomes = new Set(['won', 'loss', 'draw']);
 
   function runHistoryStore() {
     const limit = 5;
@@ -203,7 +203,7 @@
       const [heading, won, lost, draw] = lang === 'zh-CN'
         ? ['最近五局', '胜利', '失败', '平局']
         : ['Last five games', 'Win', 'Loss', 'Draw'];
-      const outcomes = { won, lost, draw };
+      const outcomes = { won, loss: lost, draw };
       const date = new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' });
       label.textContent = heading;
       list.replaceChildren(...entries.map(({ outcome, good, target, at }) => {

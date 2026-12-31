@@ -1,6 +1,6 @@
 # Adım 2: gerçek oyuna dönüşecek 20 seviye
 
-Gün akışı. Sabah beşlisi (L149, L139, L012, L140, L144) yeni dünyada ve yolun başında; L159 yeni görünümde ama henüz eski yerinde. Kalanı onay bekliyor.
+Gün akışı. Yirmi seviyenin hepsi yeni okul dünyasında, bu sırayla oynanır. Sonrasında eski ek görevler isteğe bağlı açılır; günün öğrettiği konuların eski sürümleri atlanır.
 
 | Zaman | Seviye | Dünyadaki eylem |
 |---|---|---|
@@ -14,7 +14,7 @@ Gün akışı. Sabah beşlisi (L149, L139, L012, L140, L144) yeni dünyada ve yo
 | Ders | L157 | Şimdi yapanı ve her zaman yapanı bul |
 | Ders | L145 | Arkadaşlarını ikili ve gruplara ayır |
 | Ders | L162 | Kaynak odasında 100–500 say |
-| Öğle | L159 | Kayıp eşyayı sahibine ver (hazır) |
+| Öğle | L159 | Kayıp eşyayı sahibine ver |
 | Öğle | L141 | Arkadaşınla etkinlik ve neden konuş |
 | Kulüp | L143 | Görevleri doğru kişilere ver |
 | Kulüp | L158 | Haftalık planı diz |
