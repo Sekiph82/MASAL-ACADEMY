@@ -393,7 +393,7 @@ const booth = (a, ...kids) => [img(`stall-${a}`, 'booth'), h('b', { class: 'boar
 function smartView(S, q) {
   const predict = q.kind === 'predict';
   const cards = R.shown(S).map((x) => {
-    const on = S.marks[x.id], wrong = S.back.includes(x.id), why = wrong ? h('em', {}, t(`${q.id}.no.${x.id}`)) : null;
+    const on = S.marks[x.id], wrong = S.back.includes(x.id), why = wrong ? h('em', {}, t(S.tries > 1 ? `${q.id}.no.${x.id}` : `ui.${q.kind}.ask`)) : null;
     const cls = `thing ${on ? 'on' : ''} ${wrong ? 'no' : ''}`;
     if (!predict) return act(`mark-${x.id}`, cls, { 'aria-pressed': String(!!on) }, img(`prop-${x.img}`, ''), h('span', {}, t(`${q.id}.x.${x.id}`)), h('b', {}, t(on ? 'ui.smart.yes' : 'ui.smart.unmarked')), why);
     const say = (v, label) => act(`${v ? 'yes' : 'no'}-${x.id}`, `choice ${on === v ? 'on' : ''}`, { 'aria-pressed': String(on === v) }, t(label));
@@ -506,7 +506,7 @@ function render() {
     text = miss ? t('ui.back', { n: S.back.length }) : t('ui.sortPick');
     tone_ = miss ? 'bad' : '';
   }
-  if (mode === 'smart') { text = S.back.length ? t('ui.smart.back', { n: S.back.length }) : t(`ui.${q.kind}.hint`); tone_ = S.back.length ? 'bad' : ''; }
+  if (mode === 'smart') { text = S.back.length ? (S.tries > 1 ? t('ui.smart.back', { n: S.back.length }) : t('ui.smart.first')) : t(`ui.${q.kind}.hint`); tone_ = S.back.length ? 'bad' : ''; }
   fb.textContent = text; fb.className = tone_;
   if (lastAction && text) fb.setAttribute('data-ga-confirmed', lastAction); else fb.removeAttribute('data-ga-confirmed');
 

@@ -521,9 +521,14 @@ describe('yeni kararlar', () => {
     for (const x of q.items.slice(0, 3)) act(S, `yes-${x.id}`);
     expect(ids(S)).not.toContain('check');
     act(S, `yes-${q.items[3].id}`);
+    const wrong = q.items.filter((x: any) => !x.yes).map((x: any) => x.id);
     expect(act(S, 'check')[0]).toMatchObject({ type: 'attempt', payload: { errorCode: 'E_KAVRAM' } });
-    expect(S.back.sort()).toEqual(q.items.filter((x: any) => !x.yes).map((x: any) => x.id).sort());
-    for (const id of [...S.back]) act(S, `no-${id}`);
+    // İlk yanlışta yalnız bir yanlış kart işaretlenir; hepsi ikinci yanlışta açılır.
+    expect(S.back).toHaveLength(1);
+    expect(wrong).toContain(S.back[0]);
+    act(S, `yes-${S.back[0]}`); act(S, 'check');
+    expect([...S.back].sort()).toEqual([...wrong].sort());
+    for (const id of wrong) act(S, `no-${id}`);
     act(S, 'check');
     expect(S.records.at(-1)).toMatchObject({ id: 'O20', clean: false });
   });
@@ -544,8 +549,12 @@ describe('yeni kararlar', () => {
     expect(ids(S)).not.toContain('check');
     for (const x of q.items) act(S, `mark-${x.id}`);
     expect(act(S, 'check')[0]).toMatchObject({ payload: { errorCode: 'E_KAVRAM' } });
-    expect(S.back).toEqual(q.items.filter((x: any) => !x.yes).map((x: any) => x.id));
-    for (const id of [...S.back]) act(S, `mark-${id}`);
+    const wrong = q.items.filter((x: any) => !x.yes).map((x: any) => x.id);
+    expect(S.back).toHaveLength(1);
+    expect(wrong).toContain(S.back[0]);
+    act(S, `mark-${wrong[0]}`); act(S, `mark-${wrong[0]}`); act(S, 'check');
+    expect([...S.back].sort()).toEqual([...wrong].sort());
+    for (const id of wrong) act(S, `mark-${id}`);
     act(S, 'check');
     expect(S.records.at(-1)).toMatchObject({ id: 'P20', clean: false });
     for (const x of q.items) expect(tr[`P20.no.${x.id}`]).toBeTruthy();
@@ -587,6 +596,57 @@ describe('yayımlanmış sürüm kaydı (69647f2)', () => {
     expect(s.res.ok).toBe(false);
     for (const a of R.solve(s)) act(s, a);
     expect(R.status(s)).toBe('won');
+  });
+});
+
+describe('metin anahtarları', () => {
+  // Oyun eksik anahtarda hata atar. Her iş ve her benzeri için ekranın isteyeceği anahtarlar burada toplanır.
+  it('her işin adı, sahibi, isteği, ipucu, olayları, nedenleri ve stant yazıları var', () => {
+    const miss = new Set<string>();
+    const need = (...keys: string[]) => keys.forEach((k) => { if (!(k in tr)) miss.add(k); });
+    for (const q of R.JOBS) {
+      if (q.extra === 2) need(`ui.lesson.${q.skill}.p`, `ui.lesson.${q.skill}.e`);
+      if (q.kind === 'fair') continue;
+      need(`${q.id}.name`, `${q.id}.who`, `${q.id}.need`);
+      if (q.items) {
+        need(`ui.${q.kind}.hint`, `ui.${q.kind}.check`, `ui.${q.kind}.ask`, 'ui.smart.first', 'ui.smart.back');
+        for (const x of q.items) need(`${q.id}.x.${x.id}`, `${q.id}.no.${x.id}`);
+        continue;
+      }
+      need(`${q.id}.ok`);
+      if (q.phase === 'guided' || q.phase === 'independent') need(`${q.id}.hint`);
+      for (const e of q.events) need(`${q.id}.ev.${e.id}`);
+      for (const k of q.open) { need(`slot.${k}`); for (const m of q.tray[k]) need(`m.${m}`, `d.${m}`); }
+      for (const b of R.combos(q)) {
+        const res = R.simulate(q, b);
+        for (const e of res.events) {
+          need(R.lineKey(q, b, e));
+          if (b.cikti) need(`did.${b.cikti}`);
+          if (R.picture(q, b, e).message === 'got') need(`msg.${q.id}`);
+        }
+        if (res.ok) continue;
+        const { key, long, general } = R.reasonKey(q, b, res);
+        if (!(long in tr) && !(key in tr)) need(general);
+      }
+      if (q.stalls) {
+        need(`${q.id}.area`, `${q.id}.concept`, `why.${q.id}.x1`, `why.${q.id}.x2`);
+        for (const a of q.stalls) need(`area.${a}`);
+        for (const a of q.area) need(`why.${q.id}.${a}`);
+      }
+      if (q.argue) need(`why.${q.id}.ok`, `why.${q.id}.x1`, `why.${q.id}.x2`);
+      if (q.two) {
+        need(`${q.id}.a.who`, `${q.id}.a.need`, `${q.id}.a.fact`);
+        for (const e of q.two.events) need(`${q.id}a.ev.${e.id}`);
+        for (const x of ['ok', 'x1', 'x2']) need(`why.${q.id}.n.${x}`);
+      }
+    }
+    // Fuar: raftaki buluşlar, ziyaretçiler ve iki ayırma turu.
+    for (const d of R.DEVICES) need(`${d}.name`, `do.${d}`);
+    need('T9.name');
+    for (const c of R.SAMPLES) need(`x.${c.id}`, `x2.${c.id}`);
+    for (const a of R.ROUNDS.area) need(`z.${a}`, `zn.${a}`);
+    for (const k of R.ROUNDS.kind) need(`k.${k}`, `kn.${k}`, `kd.${k}`);
+    expect([...miss]).toEqual([]);
   });
 });
 

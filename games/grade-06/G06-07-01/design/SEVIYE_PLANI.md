@@ -76,7 +76,7 @@ Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdür�
 ## L04 Yeni kararlar (yazıldı; 4 farklı + 4 tekrar + 4 yedek)
 | İş | Yeni karar | Yanlışta | Hata |
 |---|---|---|---|
-| Kaybolmayan Sera Günlüğü (M20, M2a, M2y) | kayıt nerede dursun: cihazdaki kart mı, internetteki depo mu | tablet kaybolunca kayıt gider; internetsiz yerde depo dolmaz | E_HAFIZA |
+| Evden Bakılan Sera Günlüğü (M20, M2a, M2y) | kayıt nerede dursun: cihazdaki kart mı, internetteki depo mu | kart serada kalır, evden açılamaz; internetsiz yerde depo dolmaz | E_HAFIZA |
 | İki Komşu, Bir Durak (N20, N2a, N2y) | iki kişiye iki ayrı çıktı | biri dışarıda kalır | E_CIKTI |
 | Önceden Söyle (O20, O2a, O2y) | verilen cihazın her durumda çalışıp çalışmayacağını denemeden söyle | cihazdan istek okuması beklenir: yalnız ölçtüğü veriye bakar | E_KAVRAM |
 | Akıllı mı, Değil mi (P20, P2a, P2y) | ölçen, karar veren, iş yapan sistemi ayır | pil ya da fiş akıllı sanılır | E_KAVRAM |

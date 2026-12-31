@@ -570,7 +570,7 @@
       const wrong = misses(s);
       s.tries += 1;
       event(s, 'attempt', { taskId: q.id, stepId: 'check', correct: !wrong.length, errorCode: wrong.length ? 'E_KAVRAM' : null, hintLevel: 0, response: q.items.filter((x) => s.marks[x.id]).map((x) => x.id).join(',') });
-      if (wrong.length) { s.back = wrong; return; }
+      if (wrong.length) { s.back = s.tries > 1 ? wrong : shown(s).map((x) => x.id).filter((x) => wrong.includes(x)).slice(0, 1); return; }
       s.records.push({ id: q.id, phase: q.phase, clean: s.tries === 1 });
       finishTask(s); return;
     }
