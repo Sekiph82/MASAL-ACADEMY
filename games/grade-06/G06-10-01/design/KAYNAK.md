@@ -27,11 +27,11 @@ Bütün oyuncular `game/kid.js` içinde kodla kurulan özgün modellerdir (dış
 | T8 sıyrık | temizle → bastır → temiz bandaj; yetişkine haber | PROG s.38 |
 | T8 | başkasının kanına dokunma, yetişkin çağır | GENEL (kan ve vücut sıvılarına temas, ilk yardımcının güvenliği) |
 | T12 parmak | eli/bileği destekle, yüzük çıkar, yumuşak sargı, sağlık kuruluşu | KIRIK (el ve parmak yaralanmaları) |
-| T10 hentbol | önden, bükülü kolla karşılamak serbest; itme, tutma, eldeki topa vurma yasak | IHF Kural 8:1–8:2 |
+| T10 hentbol | önden, bükülü kolla karşılamak serbest; itme, tutma, eldeki topu yumruklama ya da çekip alma yasak (açık elle oynamak serbest, 8:1a) | IHF Kural 8:1–8:2 |
 | T12 yapılmaz | çekip düzeltme, ovma, sıcak, oynamaya devam | KIRIK (şekil bozukluğu düzeltilmez; masaj/sıcak yok; hareket ettirme yok) |
 | T15 baş | seslen, bilinci yokla; kaldırma, taşıma, sarsma yok; 112 | GENEL (yanıt veren/vermeyen), YARA (baş, boyun-omurga) |
 | T15 | hareket etmesine izin verme, yanında kal, solunumu (yaşam bulgularını) izle | YARA (boyun-omurga; baş yaralanmaları); KIRIK (yalnız bırakma) |
-| T15 112 | ilk söylenen yer | SAĞLIK-112: https://istanbulism.saglik.gov.tr/TR,56073/112-acil-saglik-hizmetleri.html (“Nasıl aramalıyım?”: önce konum) |
+| T15 112 | yer, olaydan önce söylenir; kendini tanıtmak her sırada kabul edilir (iki kaynak sırada ayrılıyor) | SAĞLIK-112: https://istanbulism.saglik.gov.tr/TR,56073/112-acil-saglik-hizmetleri.html (“Nasıl aramalıyım?”: önce konum) |
 | T15 112 | kendini tanıt, olayı, yaralı sayısını, durumunu, yeri söyle | GENEL (112’nin aranmasında dikkat) |
 | T16 sıcak | serin havadar yer, giysi çıkar, sırt üstü kol-bacak yukarıda; bilinç açık ve bulantı yoksa tarif aynen (1 L su, 1 çay kaşığı karbonat, 1 çay kaşığı tuz) ya da soda/maden suyu | SICAK (sıcak çarpmasında ilk yardım) |
 | T16 | uykuya meyil, bilinç bozukluğu → 112; bu durumda yiyecek-içecek yok | GENEL (112 koşulları; yiyecek-içecek) |

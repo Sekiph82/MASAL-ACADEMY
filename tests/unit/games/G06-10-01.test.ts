@@ -185,6 +185,17 @@ describe('ilk yardım', () => {
       expect(need).toContain('call112');
     }
   });
+  it('112 aranınca kendini tanıtmak her sırada doğrudur, olay yerden önce söylenmez', () => {
+    for (const order of [['sayself', 'sayplace'], ['sayplace', 'sayself']]) {
+      const S = until(3, (s) => R.task(s) === 'T15' && s.si === 2 && s.step === 'gen');
+      for (const id of order) expect(attempt(act(S, `pick-${id}`))?.ok ?? true, `${order} ${id}`).toBe(true);
+      expect(S.did).toEqual(expect.arrayContaining(order));
+    }
+    const S = until(3, (s) => R.task(s) === 'T15' && s.si === 2 && s.step === 'gen');
+    act(S, 'pick-saywhat');
+    expect(S.did).not.toContain('saywhat');
+    expect(S.msg.key).toBe('early.saywhat');
+  });
   it('1000 tohumda hiçbir güvenlik adımı ya da bilgisi rastgele düşmez', () => {
     const uniq = (list: string[]) => JSON.stringify([...list].sort());
     for (let base = 0; base < 1000; base++) {

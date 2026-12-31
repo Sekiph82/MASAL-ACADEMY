@@ -237,7 +237,7 @@
     }
     if (q.type === 'order') {
       const open = q.phases.find((p) => p.some((i) => !s.did.includes(i)));
-      if (open.includes(x)) {
+      if (open.includes(x) || q.free?.includes(x)) {
         attempt(s, null, x); s.did.push(x); s.msg = { key: `ok.${x}` };
         if (q.phases.flat().every((i) => s.did.includes(i))) genStepDone(s);
       } else genWrong(s, q.bad[x] || q.code, x, q.bad[x] ? `no.${x}` : `early.${x}`);
@@ -302,7 +302,7 @@
     if (q.type === 'watch') return [q.items[s.wi].ok ? 'okstep' : 'stopstep'];
     if (q.type === 'dial') return [q.number.startsWith(s.typed) ? (s.typed === q.number ? 'call' : `key-${q.number[s.typed.length]}`) : 'erase'];
     if (q.type === 'sort') { const src = s.held && q.accept[s.held] ? s.held : q.required.find((i) => !s.placed[i]); return [s.held === src ? `pick-${q.accept[src][0]}` : `pick-${src}`]; }
-    if (q.type === 'order') return q.phases.find((p) => p.some((i) => !s.did.includes(i))).filter((i) => !s.did.includes(i)).map((i) => `pick-${i}`);
+    if (q.type === 'order') return [...new Set([...q.phases.find((p) => p.some((i) => !s.did.includes(i))), ...(q.free || [])])].filter((i) => !s.did.includes(i)).map((i) => `pick-${i}`);
     if (q.type === 'mark') { const miss = q.must.find((i) => !s.marks.includes(i)), extra = s.marks.find((i) => !q.must.includes(i) && !q.may.includes(i)); return [miss ? `pick-${miss}` : extra ? `pick-${extra}` : 'done']; }
     if (q.type === 'pair') {
       const g = q.groups.find((list) => !list.some((i) => s.placed[i])), target = g[0];

@@ -256,7 +256,7 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
       little.root.visible = true; place(little, nx, nz, far > 0.06 ? 'walk' : 'idle', far > 0.06 ? Math.atan2(dx, dz) : 0);
       if (S.si > 0 || !playing) { people.ref.at(nx - 0.8, nz - 0.3); people.ref.play(far > 0.06 ? 'walk' : 'ready'); people.ref.face(nx, nz); }
       const t = thing('teacher'); people.hoca.at(t.at[0], t.at[1]); people.hoca.face(lx, lz); people.hoca.play(playing ? 'wave' : 'open');
-      look(0, 0.2, 3.8, 0, 9.2, 13);
+      look(0, 0.2, 4.6, 0, 10.6, 14.8);
       where.little = V(nx, 0, nz);
     } else if (play?.kind === 'compare') {
       const clock = reducedMotion ? 7.5 : (stageT * 3.2) % 12;

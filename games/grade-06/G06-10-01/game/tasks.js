@@ -108,7 +108,7 @@
   // Savunmayı kur: savunmacıyı kurallı yere koy, kollarının nasıl duracağını öğret.
   add('T10', 4, 'independent', 'hall', ['E_FAUL_KACTI'], (v) => {
     const dir = v % 2 ? 1 : -1, att = kid(v), def = rival(att, v), mate = kid(v, 4) === def ? kid(v, 2) : kid(v, 4);
-    const spots = rot([['front', 1.7, 0], ['back', -1.7, 0], ['beside', 0, -1.9]], v % 3).map(([id, x, z]) => O(id, 'spot', dir * x, z, { label: `spot.${id}` }));
+    const spots = rot([['front', 1.7, 0], ['back', -1.7, 0], ['beside', 0, -1.9]], v % 3).map(([id, x, z], i) => O(id, 'spot', dir * x, z, { label: `spot.${i + 1}` }));
     return {
       vars: { name: att, other: def },
       play: { kind: 'defend', dir },
@@ -187,7 +187,7 @@
   // Baş çarpması: bilinç, 112 tuşlama, doğru bilgi.
   add('T15', 5, 'independent', 'frisbee', ['E_SIRA', 'E_HAREKET', 'E_YALNIZ'], (v) => {
     const who = kid(v), x = [0.8, -2.2, 2.6][v % 3];
-    // 112'ye söylenecek beş bilginin beşi de her turda istenir; ilk söylenen yerdir.
+    // 112'ye söylenecek beş bilginin beşi de her turda istenir; yer olaydan önce gelir, kendini tanıtmak her sırada doğrudur.
     const say = ['sayplace', 'saywhat', 'saycount', 'saystate', 'sayself'], junk = some(['sayscore', 'saylater', 'sayblame'], v, 2);
     const cards = rot([...say, ...junk], (v * 3 + 2) % 7).map((id, i) => O(id, 'card', -4.8 + i * 1.6, i % 2 ? 3.4 : 2.3, { label: `th.${id}` }));
     return {
@@ -196,7 +196,7 @@
       steps: [
         menu({ hurt: rot(['callname', ...some(['standup', 'shake', 'carry'], v, 2)], v % 3) }, [{ any: ['callname'] }], { standup: 'E_HAREKET', shake: 'E_HAREKET', carry: 'E_HAREKET' }),
         { type: 'dial', number: '112', keys: rot(['1', '2', '5', '0'], v % 4), code: 'E_YALNIZ' },
-        { type: 'order', phases: [['sayplace'], ['saywhat', 'saycount', 'saystate', 'sayself']], bad: Object.fromEntries(junk.map((c) => [c, 'E_YALNIZ'])), code: 'E_SIRA' },
+        { type: 'order', phases: [['sayplace'], ['saywhat', 'saycount', 'saystate', 'sayself']], free: ['sayself'], bad: Object.fromEntries(junk.map((c) => [c, 'E_YALNIZ'])), code: 'E_SIRA' },
         // Yardım gelene kadar: hareketsiz kalsın, yanında dur, solunumunu izle.
         menu({
           hurt: rot(['keepstill', 'watchbreath', ...some(['situp', 'givewater'], v, 1)], v % 3),
