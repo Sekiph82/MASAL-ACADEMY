@@ -30,6 +30,76 @@
         "E_MIRROR",
         "E_REASON"
       ]
+    },
+    {
+      "levelId": "G06-02-12-L02",
+      "title": "Tekne tersanesi: ışık nereden gelmeli",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_SAME_SIDE",
+        "E_BEHIND",
+        "E_ANGLE",
+        "E_NORMAL"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L03",
+      "title": "Fener kulesi: aynayı kur",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_MIRROR",
+        "E_NORMAL"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L04",
+      "title": "Balık hali: yanlış tebeşiri yakala",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_CHECK",
+        "E_NORMAL",
+        "E_SURFACE",
+        "E_SAME_SIDE",
+        "E_BEHIND",
+        "E_ANGLE"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L05",
+      "title": "Aynacı avlusu: çırağın notu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_ANGLE",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_BEHIND"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L06",
+      "title": "İki ev, tek ayna",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_MIRROR",
+        "E_NORMAL"
+      ]
     }
   ],
   "errorToLevel": {
@@ -37,8 +107,9 @@
     "E_SURFACE": "G06-02-12-L01",
     "E_SAME_SIDE": "G06-02-12-L01",
     "E_BEHIND": "G06-02-12-L01",
-    "E_ANGLE": "G06-02-12-L01",
-    "E_MIRROR": "G06-02-12-L01",
+    "E_ANGLE": "G06-02-12-L02",
+    "E_MIRROR": "G06-02-12-L03",
+    "E_CHECK": "G06-02-12-L04",
     "E_REASON": "G06-02-12-L01"
   },
   "upstream": {

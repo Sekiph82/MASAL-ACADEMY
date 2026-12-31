@@ -24,22 +24,23 @@ body {
 #places img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(201, 154, 75, 0.45); }
 #places img.on { border-color: var(--amber); box-shadow: 0 0 14px 2px rgba(255, 196, 92, 0.75); }
 #tools { display: flex; gap: 8px; }
-main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 8px; }
+main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 8px; }
 #world { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 2px solid var(--brass); border-radius: 18px; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #panel {
-  min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  align-self: start; max-height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px;
   background: var(--panel); border: 2px solid var(--brass); border-radius: 18px;
 }
 #talk { display: flex; gap: 12px; align-items: flex-start; }
-#face { width: 108px; height: 108px; flex: none; border-radius: 16px; border: 2px solid var(--brass); background: radial-gradient(circle at 50% 35%, #3a4488, #171d45); object-fit: cover; }
+#face { width: 84px; height: 84px; flex: none; border-radius: 16px; border: 2px solid var(--brass); background: radial-gradient(circle at 50% 35%, #3a4488, #171d45); object-fit: cover; }
 #who { font-size: 18px; font-weight: 700; color: var(--teal); }
 #say { font-size: 18px; }
 #feedback { font-size: 18px; padding: 10px 12px; border-radius: 12px; background: rgba(102, 227, 212, 0.12); border-left: 6px solid var(--teal); }
 #feedback:empty { display: none; }
 #feedback[data-tone="ok"] { background: rgba(155, 232, 137, 0.14); border-color: var(--ok); }
 #feedback[data-tone="warn"] { background: rgba(255, 157, 122, 0.15); border-color: var(--warn); }
-#notebook { min-height: 0; flex: 1; overflow: hidden; }
+#notebook { min-height: 0; overflow: hidden; }
+#notebook:empty { display: none; }
 #notebook table { width: 100%; border-collapse: collapse; background: #f3e7c6; color: #2a2140; border-radius: 10px; overflow: hidden; }
 #notebook caption { background: #10163a; border-radius: 8px 8px 0 0; text-align: left; font-size: 18px; font-weight: 700; color: var(--amber); padding: 3px 10px; }
 #notebook th, #notebook td { font-size: 18px; padding: 3px 8px; text-align: center; border-bottom: 1px solid rgba(42, 33, 64, 0.18); }
@@ -78,13 +79,23 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px
 /* Oyun kendi sonunu gösterir; çekirdeğin İngilizce geçmiş kutusu gizli. */
 [data-ga-run-history], [data-ga-history-container] { display: none !important; }
 
+.lampspot.far span { top: auto; bottom: calc(50% - 26px); left: calc(100% - 4px); transform: none; }
+.btn.lampturn { background: rgba(122, 82, 30, 0.95); }
+#loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0c1230 url(assets/art/town.jpg) center / cover no-repeat; }
+#loading .logo { width: 180px; height: auto; }
+#loading p { font-size: 20px; padding: 4px 18px; border-radius: 12px; background: rgba(12, 18, 48, 0.85); }
+#loading .t { font-size: 40px; font-weight: 700; color: var(--amber); }
+#loading .track { width: 340px; height: 16px; border-radius: 10px; border: 2px solid var(--brass); background: rgba(12, 18, 48, 0.85); overflow: hidden; }
+#bar { width: 0; height: 100%; background: linear-gradient(90deg, #f0a63a, #ffd27a); }
+#mute { position: relative; z-index: 60; }
+
 @media (max-height: 700px) {
   body { gap: 6px; padding: 6px; font-size: 17px; }
   #hud { min-height: 56px; padding: 2px 10px; gap: 10px; }
   #hud h1 { font-size: 20px; }
   #goal { font-size: 17px; line-height: 1.2; }
   #places img { width: 40px; height: 40px; }
-  main { grid-template-columns: minmax(0, 1fr) 440px; gap: 6px; }
+  main { grid-template-columns: minmax(0, 1fr) 360px; gap: 6px; }
   #panel { padding: 8px 10px; gap: 6px; }
   #face { width: 68px; height: 68px; }
   #say, #feedback { font-size: 17px; line-height: 1.22; }

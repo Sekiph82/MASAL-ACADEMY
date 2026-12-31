@@ -4,12 +4,12 @@
 
 | # | İz | Öğrencinin yaptığı | Kod |
 |---|---|---|---|
-| 1 | İlk iz (hazır) | Lamba sönükken yansıyan ışını ve normali çizer, iki aynayı kurar. | 18 |
-| 2 | Tersten iz | Duvardaki ışık lekesinden geriye gidip lambanın durduğu yere gelen ışını çizer. | 18 |
-| 3 | Kayıp ayna | İki ışın izi belli; aynayı hangi açıyla yerleştireceğini çizer. | 18 |
-| 4 | Sahte ölçüm | Kömür'ün defterindeki bozuk satırı deneyi yineleyerek yakalar ve düzeltir. | 18 |
-| 5 | Çırağın notu | Yüzeyden ölçülmüş notu normale göre çevirip lambayı o açıya kurar. | 18 |
-| 6 | Ortak ayna | Tek aynayı, iki ayrı lambayı iki pencereye birden gönderecek tek konuma getirir. | 18 |
+| 1 | İlk iz (hazır, rıhtım) | Lamba sönükken yansıyan ışını ve normali çizer, iki aynayı kurar. | 18 |
+| 2 | Tersten iz (hazır, tekne tersanesi) | Işığın tekneye gideceği yol verilir; lambadan gelmesi gereken ışını çizer. | 18 |
+| 3 | Kayıp ayna (hazır, fener kulesi) | Aynayı saat kulesine ışık verecek açıda kurar; yardımlı turda iki normal yardımcısı görünür. | 18 |
+| 4 | Sahte ölçüm (hazır, balık hali) | Kömür'ün üç tebeşir yolundan yanlış olanı siler, doğrusunu çizer. | 18 |
+| 5 | Çırağın notu (hazır, aynacı avlusu) | Yüzeyden ölçülmüş notu çevirip feneri yerine koyar, yansıyanı çizer. | 18 |
+| 6 | Ortak ayna (hazır, iki ev) | Tek aynayı, iki lambayı iki pencereye birden gönderecek açıya getirir. | 18 |
 | 7 | Çakılı aynalar | Aynalar sabit; hedeften geriye düşünüp lambayı rayda yerleştirir ve yönünü verir. | 18 |
 | 8 | Periskop | Duvarın üstünden bakan düzeneği kurar, ışığın çıkacağı yüksekliği işaretler. | 18 |
 | 9 | Köşe aynası | Dik iki aynada dönen ışının bütün yolunu çizer ve geri dönüşünü sınar. | 18 |

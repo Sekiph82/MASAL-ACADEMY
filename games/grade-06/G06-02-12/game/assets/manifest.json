@@ -52,6 +52,17 @@
       }
     },
     {
+      "path": "art/boathouse.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "39d057ef1fb2cb2c64814f34f5ec621a035a56dcb15e29c21939f2df511e8397",
+        "at": "2026-12-31"
+      }
+    },
+    {
       "path": "art/cat_smug.png",
       "kind": "sprite",
       "source": {
@@ -92,6 +103,50 @@
         "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
         "license": "project-original",
         "sha256": "56128f04e08911024299a706c9a2057817579683986eaddbe911f91b7ee94a3e",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/fig_cat.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "0dca885880f3f0140052dcce2154b57698ffd9cb5e5c18492b1974d97e76c1f9",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/fig_leap.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "37706fe1fe576ba0f4b1449844433266cee6c4ede515d119fd81517b842ba76f",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/fig_lodos.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "4f1b104f8b1e57dcccd01e26609c7fa4e13dd8f166127fa17f4f356058489900",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/fig_reis.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "9f5153dec0389cc036b5ba8a6c5e33fd5b2eb5cb95979b447dda13c5346be1a2",
         "at": "2026-12-31"
       }
     },
@@ -162,6 +217,17 @@
       }
     },
     {
+      "path": "art/lane.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "cd9a0307c8d852019863cddb025c67f4f82879259ede82d2955e6817025af5ce",
+        "at": "2026-12-31"
+      }
+    },
+    {
       "path": "art/lodos_joy.png",
       "kind": "sprite",
       "source": {
@@ -202,6 +268,17 @@
         "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
         "license": "project-original",
         "sha256": "93c1197d561048201052834964b4002d83b0c8c6fde902e71ed6a9c37c35af0e",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/market.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "7008c0616f713738de14f3407d756e082c8f9e974aed7bfbba90f55cd671b8d1",
         "at": "2026-12-31"
       }
     },
@@ -272,6 +349,17 @@
       }
     },
     {
+      "path": "art/tower.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "f993937c214e5e75cd681b6741a581dbe5d6deb66fa9fae8ef2b965378f2f84f",
+        "at": "2026-12-31"
+      }
+    },
+    {
       "path": "art/town.jpg",
       "kind": "background",
       "source": {
@@ -290,6 +378,28 @@
         "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
         "license": "project-original",
         "sha256": "6e9b9e10f465ef71a13d70068b9f5c53648f51e5dfa92d5eb4b2fa41fffee496",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/workshop.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "f3875750c3b20061964fdf83848b4b3676b022dab5ff353850d46b6839221ce4",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "era/logo-era.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "project",
+        "author": "ERA Academy (apps/academy/public/brand/logo-era.webp, değiştirilmeden)",
+        "license": "project-original",
+        "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c",
         "at": "2026-12-31"
       }
     }

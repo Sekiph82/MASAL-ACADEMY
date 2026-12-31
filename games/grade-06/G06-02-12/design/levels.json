@@ -14,6 +14,67 @@
       ],
       "goal": "Işığın yolunu lamba yanmadan önce çiz; sonra iki aynayla karanlık yere ulaştır.",
       "minutes": 8
+    },
+    {
+      "id": "G06-02-12-L02",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "ışık yolunun tersine çevrilebilmesi"
+      ],
+      "goal": "Verilen yansıyan yoldan gelen yolu bul.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L03",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Aynayı iki yolun ortasındaki normale göre kur.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L04",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "ölçümü denetleme"
+      ],
+      "goal": "Üç çizimden yanlış olanı bul ve düzelt.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L05",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "yüzeyle açı ile normalle açı"
+      ],
+      "goal": "Yüzeyden ölçülmüş notu normale çevir.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L06",
+      "kind": "transfer",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Tek aynayı iki ışın için birden kur.",
+      "minutes": 4
     }
   ]
 }

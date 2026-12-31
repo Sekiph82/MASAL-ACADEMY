@@ -20,6 +20,10 @@ Solstice Crypt (MIT, commit 5dc806889f2696a10481a7e5df3b5d346d89a713). Oyun hiss
 ## Döngü
 Bak (lamba sönük, ışığın yalnız ilk aynaya kadar yolu kesikli) → çiz ya da kur → feneri yak → ışık ilerler, her aynada tınlar, açı yayları çıkar, karanlık yer görünür → tutmadıysa neden sorulur → aynı beceri yeni bir düzende gelir.
 
+## 2.-6. izler
+
+Her iz ayrı bir liman yeri ve ayrı bir eylemdir (`BECERI.md`): tersten çizim, ayna kurma, yanlış tebeşiri silme, notu çevirme, ortak ayna. Her izde bir yardımlı, bir yardımsız düzen vardır. Yanlış yakışta gerçek ışık ve çocuğun çizgisi yan yana kalır; çocuk işaretli aynanın normalini kendisi çizmeden geçemez. Yanan ışığın geçtiği yerler aydınlık kalır.
+
 ## 1. iz (oynanabilir dilim)
 1. **Örnek:** feneri yak, normali ve iki açıyı gör, aynayı çevirip üç ölçümü deftere yaz.
 2. **Yardımlı:** normal ve gelme açısı yazılı, açıölçer açık; yansıyan ışını parmakla çiz.

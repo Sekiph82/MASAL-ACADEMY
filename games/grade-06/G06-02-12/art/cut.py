@@ -7,6 +7,7 @@ DRAFT, OUT = ROOT / 'art' / 'drafts', ROOT / 'game' / 'assets' / 'art'
 SHEETS = {
     'props.png': (3, 2, ['base', 'lamp_off', 'lamp_on', 'wall', 'crates', 'catnap'], 256),
     'places.png': (4, 2, ['firin_dark', 'saat_dark', 'tekne_dark', 'kediler_dark', 'firin_lit', 'saat_lit', 'tekne_lit', 'kediler_lit'], 256),
+    'figures.png': (4, 1, ['fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap'], 384),
     'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
 }
 
@@ -39,3 +40,10 @@ for sheet, (cols, rows, names, size) in SHEETS.items():
         sq.paste(cell, ((side - cell.width) // 2, (side - cell.height) // 2))
         sq.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
         print(name, box, (cw, ch))
+
+for name in ['boathouse', 'tower', 'market', 'workshop', 'lane']:
+    if (DRAFT / f'{name}.png').exists():
+        Image.open(DRAFT / f'{name}.png').convert('RGB').save(OUT / f'{name}.jpg', quality=84)
+        print(name, 'jpg')
+    else:
+        print('yok', name)

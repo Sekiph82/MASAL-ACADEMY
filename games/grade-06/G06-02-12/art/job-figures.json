@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "figures.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 1 row of full-body standing game characters seen from a high three-quarter top view, each casting no shadow: (1) a young detective girl of about 12, short curly dark-auburn hair, round brass monocle, mustard-yellow raincoat, deep teal scarf, holding a small brass hand lantern, pointing; (2) a sturdy old lighthouse keeper grandfather with white moustache, navy knitted cap, striped sweater, navy coat with a coil of rope, waving; (3) a clever black cat with a tiny teal bandana and amber eyes, sitting; (4) the same cat leaping happily. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient and no texture; never use magenta inside the characters. Each character fully inside its own cell with a clear magenta margin. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes with strong relief and cast shadows, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": [
+    "games/grade-06/G06-02-12/art/drafts/cast.png"
+   ]
+  }
+ ]
+}
