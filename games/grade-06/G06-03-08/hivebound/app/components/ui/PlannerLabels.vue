@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '~/utils/t'
+import { HELPERS } from '~/game/taskProps'
 import { usePlanner } from '~/stores/planner'
 import { useGame } from '~/stores/game'
 
@@ -10,13 +11,12 @@ const game = useGame()
 const sites = computed(() => {
   const v = planner.variant
   const route = v.need !== undefined
-  const list = v.sites.map(s => ({ id: s.id, name: s.name, drops: s.drops ?? 0, steps: route ? window.GAME_RULES.distance({ q: 0, r: 0 }, s) : 0 }))
-  // Away from flight tasks the hive keeps the message: tapping it brings the text back.
-  list.push({ id: 'hive', name: t(route ? 'ui.hive' : 'ui.reread'), drops: 0, steps: 0 })
+  const list = window.GAME_RULES.sitesOf(v, planner.step).map(s => ({ id: s.id, name: s.name, drops: s.drops ?? 0, steps: route ? window.GAME_RULES.distance({ q: 0, r: 0 }, s) : 0 }))
+  if (route) list.push({ id: 'hive', name: t('ui.hive'), drops: 0, steps: 0 })
   return list
 })
 const show = computed(() => planner.active && game.scene === 'world' && !planner.S!.done)
-const move = (id: string) => (id === 'hive' && planner.variant.need === undefined ? 'reread' : `site-${id}`)
+const move = (id: string) => `site-${id}`
 const tappable = (id: string) => planner.legal.includes(move(id))
 /** What the tag says about the current plan: its place in the order, chosen, or who does the job. */
 function mark(id: string) {
@@ -26,12 +26,27 @@ function mark(id: string) {
     const e = S.act.list.slice(0, S.act.i + 1).find(x => x.at === id || x.moves?.some(m => m.at === id))
     return e ? (e.ok ? '✓' : '✗') : ''
   }
-  if (S.stage !== 'step' || step?.t !== 'build') return ''
-  if (step.mode === 'who') return step.helpers!.find(h => h.id === S.assign[id])?.name ?? ''
+  if (S.stage !== 'step' || !step) return ''
+  const m = step.mode
+  if (m === 'who' || m === 'swap') return step.helpers!.find(h => h.id === S.assign[id])?.name ?? ''
+  if (m === 'moments' || m === 'look' || m === 'predict' || m === 'route' || m === 'stop' || m === 'duel' || m === 'tell') return ''
   const i = S.plan.indexOf(id)
-  if (i < 0 || step.mode === 'route') return ''
-  return step.mode === 'seq' ? String(i + 1) : '✓'
+  if (m === 'later') return i < 0 ? t('ui.later') : t('ui.now')
+  if (m === 'flag') return i < 0 ? '' : t('ui.closed')
+  if (m === 'try' && i < 0) return S.tested.includes(id) ? '…' : ''
+  if (i < 0) return ''
+  return m === 'seq' || m === 'front' || m === 'cut' ? String(i + 1) : '✓'
 }
+/** The bee at work says what is happening, over its own head. */
+const speech = computed(() => {
+  const S = planner.S!
+  if (!S.act || !(S.stage === 'running' || S.stage === 'replay' || S.stage === 'failed' || S.stage === 'step')) return null
+  const e = S.act.list[S.act.i]
+  if (!e) return null
+  const name = planner.variant.helper
+  const bee = e.moves?.find(m => m.at === e.at)?.bee ?? Object.keys(HELPERS).find(id => HELPERS[id]!.name === name) ?? 'tombik'
+  return { bee, name: HELPERS[bee]!.name, color: HELPERS[bee]!.color, text: e.text, bad: !e.ok }
+})
 </script>
 
 <template>
@@ -52,6 +67,10 @@ function mark(id: string) {
         <span v-if="mark(s.id)" class="mark">{{ mark(s.id) }}</span>
       </button>
     </div>
+    <div v-if="speech" :key="`${speech.bee}-${speech.text}`" class="say" :class="{ bad: speech.bad }" :data-say="speech.bee">
+      <strong :style="{ background: speech.color }">{{ speech.name }}</strong>
+      <span>{{ speech.text }}</span>
+    </div>
   </div>
 </template>
 
@@ -68,6 +87,32 @@ function mark(id: string) {
   top: 0;
   width: 0;
   height: 0;
+}
+.say {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  max-width: 330px;
+  padding: 8px 14px 10px;
+  border-radius: 18px;
+  border: 3px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.say.bad {
+  border-color: #d6452f;
+}
+.say strong {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: #241407;
+  font-weight: 800;
 }
 .site {
   position: absolute;

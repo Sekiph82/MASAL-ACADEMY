@@ -18,10 +18,11 @@ const step = computed(() => planner.step)
 const can = (id: string) => planner.legal.includes(id)
 const hello = computed(() => (nickname.value ? t('ui.hello.name', { name: nickname.value }) : t('ui.hello')))
 const wonTitle = computed(() => (nickname.value ? t('ui.won.name', { name: nickname.value }) : t('ui.won')))
-const stopName = (id: string) => (id === 'hive' ? t('ui.hive') : v.value.sites.find(s => s.id === id)?.name ?? '')
+const sites = computed(() => window.GAME_RULES.sitesOf(v.value, step.value))
+const stopName = (id: string) => (id === 'hive' ? t('ui.hive') : sites.value.find(x => x.id === id)?.name ?? v.value.sites.find(x => x.id === id)?.name ?? '')
 const order = computed(() => window.GAME_RULES.order(S.value))
 const legs = computed(() => (step.value?.mode === 'route' ? window.GAME_RULES.legs(v.value, S.value.plan) : []))
-const tried = computed(() => (step.value?.mode === 'route' ? window.GAME_RULES.simulate(v.value, v.value.tried) : null))
+const tried = computed(() => (v.value.need !== undefined ? window.GAME_RULES.simulate(v.value, v.value.tried) : null))
 const counting = computed(() => !!v.value.need && (S.value.stage === 'flying' || S.value.stage === 'failed' || S.value.stage === 'replay'))
 const live = useState<{ sun: number, pouch: number, delivered: number }>('plan-flight', () => ({ sun: 0, pouch: 0, delivered: 0 }))
 const said = computed(() => {
@@ -30,11 +31,25 @@ const said = computed(() => {
 })
 const buildHint = computed(() => (S.value.stage === 'step' && step.value && (planner.level.phase === 'guided' || S.value.hint) ? t(`help.${step.value.code}`) : ''))
 const pendingName = computed(() => (S.value.job ? stopName(S.value.job) : ''))
-
-/** What has happened so far while a plan runs. */
-const seen = computed(() => (S.value.act ? S.value.act.list.slice(0, S.value.act.i + 1) : []).slice(-3))
+const moment = computed(() => (step.value?.mode === 'moments' ? step.value.moments![S.value.moment] : null))
+const line = computed(() => (step.value?.mode === 'tell' ? step.value.lines![S.value.plan.length] : null))
+/** The plan as a row of chips; only where the order or the choice itself is the answer. */
+const strip = computed(() => {
+  const m = step.value?.mode
+  if (!m || m === 'who' || m === 'swap' || m === 'tell' || m === 'duel' || m === 'moments' || m === 'look' || m === 'predict' || m === 'stop') return null
+  if (m === 'fill') return step.value!.base!.map(x => (x === null ? S.value.plan[0] ?? '' : x))
+  if (m === 'flag') return S.value.plan
+  return S.value.plan
+})
+const running = computed(() => S.value.stage === 'replay' || S.value.stage === 'running')
 const more = computed(() => !!S.value.act && S.value.act.i + 1 < S.value.act.list.length)
 const card = ref<HTMLElement>()
+const glow = ref(0)
+function reread() {
+  planner.act('reread')
+  glow.value++
+  card.value?.scrollTo({ top: 0 })
+}
 watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.attempt], () => nextTick(() => card.value?.scrollTo({ top: 0 })))
 </script>
 
@@ -56,18 +71,14 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 
       <template v-else>
         <p v-if="S.stage === 'story' && planner.number === 1 && !S.attempt" class="hello">{{ hello }} {{ t('ui.start.text') }}</p>
-        <p class="story">{{ v.text }}</p>
+        <p :key="glow" class="story" :class="{ glow: glow }">{{ v.text }}</p>
 
         <template v-if="S.stage === 'story'">
           <p v-if="said" class="fb" :data-ga-confirmed="planner.lastAction || undefined">{{ said }}</p>
-          <button class="go" data-ga-action="watch" data-ga-prompt="watch" @click="planner.act('watch')">{{ t('ui.watch', { helper: v.helper }) }}</button>
         </template>
 
-        <template v-else-if="S.stage === 'replay' || S.stage === 'running'">
+        <template v-else-if="running">
           <p class="note" :data-ga-confirmed="planner.lastAction">{{ t(S.stage === 'replay' ? 'ui.watching' : 'ui.running', { helper: v.helper }) }}</p>
-          <ul v-if="seen.length" class="log">
-            <li v-for="(e, i) in seen" :key="i" :class="{ bad: !e.ok }">{{ e.text }}</li>
-          </ul>
         </template>
 
         <template v-else-if="S.stage === 'flying'">
@@ -76,66 +87,40 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 
         <template v-else-if="S.stage === 'failed'">
           <h3>{{ t('ui.fail') }}</h3>
-          <ul v-if="seen.length" class="log">
-            <li v-for="(e, i) in seen" :key="i" :class="{ bad: !e.ok }">{{ e.text }}</li>
-          </ul>
-          <p v-if="said !== seen[seen.length - 1]?.text" class="fb warn" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
-          <p v-else class="sr-only" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
-          <button class="go" data-ga-action="fix" @click="planner.act('fix')">{{ t('ui.fix') }}</button>
+          <p class="fb warn" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
         </template>
 
         <template v-else-if="S.stage === 'done'">
           <h3>{{ t('ui.done.title') }}</h3>
           <p v-if="tried && S.flight" class="note">{{ t('ui.compare', { helper: v.helper, tried: tried.delivered, mine: S.flight.delivered }) }}</p>
           <p class="fb" :data-ga-confirmed="planner.lastAction">{{ S.wrong ? t('ui.done.help') : t('ui.done.alone') }}</p>
-          <button class="go" data-ga-action="proceed" data-act="proceed" @click="planner.act('proceed')">{{ S.wrong ? t('ui.more') : t('ui.next') }}</button>
-          <button class="soft" data-act="roam" @click="planner.roam = true">{{ t('ui.roam') }}</button>
-        </template>
-
-        <template v-else-if="step.mode === 'stop'">
-          <p class="ask">{{ step.ask }}</p>
-          <p class="answer">{{ t('ui.heading', { helper: v.helper, place: stopName(v.tried[S.heading ?? 0]!) }) }}</p>
-          <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
-        </template>
-
-        <template v-else-if="step.t === 'pick'">
-          <h3 v-if="step.link" class="sentence">{{ step.link[0] }} <span class="slot">…</span> {{ step.link[1] }}</h3>
-          <h3 v-else>{{ step.q }}</h3>
-          <p v-if="step.link" class="note">{{ t('ui.sentence') }}</p>
-          <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
         </template>
 
         <template v-else>
-          <p class="ask">{{ step.ask }}</p>
           <p v-if="step.note" class="answer">{{ step.note }}</p>
+          <p class="ask">{{ moment ? moment.say : step.ask }}</p>
+          <p v-if="moment" class="note">{{ step.ask }}</p>
+          <p v-if="step.mode === 'stop'" class="answer">{{ t('ui.heading', { helper: v.helper, place: stopName(v.tried[S.heading ?? 0]!) }) }}</p>
+          <p v-if="line" class="answer">{{ line.sa }} <span class="slot">…</span> {{ line.sb }}</p>
           <ul v-if="step.mode === 'route'" class="terms">
             <li>{{ t('ui.need', { need: v.need! }) }}</li>
             <li>{{ t('ui.budget', { budget: v.budget! }) }}</li>
             <li>{{ t('ui.cap', { cap: v.cap! }) }}</li>
             <li>{{ t('ui.endhome') }}</li>
           </ul>
-          <ol v-if="step.mode !== 'who'" class="strip">
+          <ol v-if="strip" class="strip">
             <li v-if="step.mode === 'route'">{{ t('ui.hive') }}</li>
-            <li v-for="(p, i) in S.plan" :key="i">
+            <li v-for="(p, i) in strip" :key="i">
               <small v-if="step.mode === 'route'">{{ t('ui.steps', { n: legs[i]! }) }}</small>
-              <span>{{ step.mode === 'seq' ? `${i + 1}. ` : '' }}{{ stopName(p) }}</span>
+              <span>{{ step.mode === 'seq' || step.mode === 'fill' || step.mode === 'cut' || step.mode === 'front' ? `${i + 1}. ` : '' }}{{ p ? stopName(p) : t('ui.gap') }}</span>
             </li>
-            <li v-if="!S.plan.length && step.mode !== 'route'" class="empty">{{ t('ui.empty') }}</li>
+            <li v-if="!strip.length && step.mode !== 'route'" class="empty">{{ t(step.mode === 'flag' ? 'ui.noflag' : 'ui.empty') }}</li>
           </ol>
           <template v-if="step.mode === 'who' && S.job">
             <p class="note">{{ t('ui.who.pick', { job: pendingName }) }}</p>
-            <div class="bees">
-              <button v-for="h in step.helpers" :key="h.id" class="word" :data-ga-action="`bee-${h.id}`" @click="planner.act(`bee-${h.id}`)">{{ h.name }}</button>
-            </div>
           </template>
           <p v-if="buildHint" class="hint">{{ buildHint }}</p>
           <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
-          <div class="pair">
-            <button v-if="can('undo')" class="soft" data-ga-action="undo" @click="planner.act('undo')">{{ t('ui.undo') }}</button>
-            <button v-if="can('clear')" class="soft" data-ga-action="clear" @click="planner.act('clear')">{{ t('ui.clear') }}</button>
-            <button v-if="can('hint')" class="soft" data-ga-action="hint" @click="planner.act('hint')">{{ t('ui.hint') }}</button>
-          </div>
-          <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.run') }}</button>
         </template>
 
         <dl v-if="counting" class="meters">
@@ -146,22 +131,52 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
           <div><dt>{{ t('ui.pouch') }}</dt><dd>{{ live.pouch }} / {{ v.cap }}</dd></div>
           <div><dt>{{ t('ui.home') }}</dt><dd>{{ live.delivered }} / {{ v.need }}</dd></div>
         </dl>
-        <button v-if="can('reread') && v.need !== undefined" class="reread" data-ga-action="reread" @click="planner.act('reread')">{{ t('ui.reread') }}</button>
       </template>
     </section>
-    <!-- Three bees on the map each say one answer; the child taps the bee they agree with. -->
-    <div v-if="!S.done && S.stage === 'step' && step.t === 'pick'" class="bubbles">
-      <button v-for="(original, i) in order" :key="`${S.li}-${S.ti}-${S.si}-${i}`" class="choice" :data-ga-action="`opt-${i}`" @click="planner.act(`opt-${i}`)">{{ step.options![original]![0] }}</button>
+    <!-- Every move that is not on a place of the map: big buttons beside it, never on the card. -->
+    <div v-if="!S.done" class="bubbles">
+      <template v-if="S.stage === 'story'">
+        <button class="go" data-ga-action="watch" data-ga-prompt="watch" @click="planner.act('watch')">{{ t('ui.watch', { helper: v.helper }) }}</button>
+      </template>
+      <template v-else-if="running || S.stage === 'flying'">
+        <button v-if="S.stage !== 'flying' && more" class="choice" data-ga-action="next" data-ga-prompt="next" @click="planner.act('next')">{{ t('ui.next.step') }}</button>
+        <button v-else class="choice" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+      </template>
+      <button v-else-if="S.stage === 'failed'" class="go" data-ga-action="fix" @click="planner.act('fix')">{{ t('ui.fix') }}</button>
+      <template v-else-if="S.stage === 'done'">
+        <button class="go" data-ga-action="proceed" data-act="proceed" @click="planner.act('proceed')">{{ S.wrong ? t('ui.more') : t('ui.next') }}</button>
+        <button class="soft" data-act="roam" @click="planner.roam = true">{{ t('ui.roam') }}</button>
+      </template>
+      <template v-else>
+        <template v-if="step.mode === 'stop'">
+          <button class="choice stop" data-ga-action="stop" @click="planner.act('stop')">{{ t('ui.stop') }}</button>
+          <button class="choice" data-ga-action="next" @click="planner.act('next')">{{ t('ui.go') }}</button>
+        </template>
+        <template v-if="step.mode === 'tell'">
+          <button v-for="i in order" :key="i" class="choice" :data-ga-action="`word-${i}`" @click="planner.act(`word-${i}`)">{{ step.words![i] }}</button>
+        </template>
+        <template v-if="step.mode === 'duel'">
+          <template v-for="i in order" :key="i">
+            <button v-if="!S.ran[i]" class="choice" :data-ga-action="`run-${i}`" @click="planner.act(`run-${i}`)">{{ t('ui.run.a', { name: step.plans![i]!.name }) }}</button>
+            <div v-else class="seenplan">
+              <p>{{ step.plans![i]!.name }}: {{ step.plans![i]!.end }}</p>
+              <button v-if="can(`take-${i}`)" class="choice" :data-ga-action="`take-${i}`" @click="planner.act(`take-${i}`)">{{ t('ui.take', { name: step.plans![i]!.name }) }}</button>
+              <button v-else class="soft" :data-ga-action="`run-${i}`" @click="planner.act(`run-${i}`)">{{ t('ui.run.a', { name: step.plans![i]!.name }) }}</button>
+            </div>
+          </template>
+        </template>
+        <div v-if="step.mode === 'who' && S.job" class="bees">
+          <button v-for="h in step.helpers" :key="h.id" class="word" :data-ga-action="`bee-${h.id}`" @click="planner.act(`bee-${h.id}`)">{{ h.name }}</button>
+        </div>
+        <div v-if="can('undo') || can('clear') || can('hint')" class="pair">
+          <button v-if="can('undo')" class="soft" data-ga-action="undo" @click="planner.act('undo')">{{ t('ui.undo') }}</button>
+          <button v-if="can('clear')" class="soft" data-ga-action="clear" @click="planner.act('clear')">{{ t('ui.clear') }}</button>
+          <button v-if="can('hint')" class="soft" data-ga-action="hint" @click="planner.act('hint')">{{ t('ui.hint') }}</button>
+        </div>
+        <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.run') }}</button>
+      </template>
     </div>
-    <!-- Running a plan is driven from the bees beside the map, not from the card. -->
-    <div v-if="!S.done && (S.stage === 'replay' || S.stage === 'running' || S.stage === 'flying')" class="bubbles">
-      <button v-if="S.stage !== 'flying' && more" class="choice" data-ga-action="next" data-ga-prompt="next" @click="planner.act('next')">{{ t('ui.next.step') }}</button>
-      <button v-else class="choice" data-ga-action="land" data-ga-prompt="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
-    </div>
-    <div v-if="!S.done && S.stage === 'step' && step.mode === 'stop'" class="bubbles">
-      <button class="choice stop" data-ga-action="stop" @click="planner.act('stop')">{{ t('ui.stop') }}</button>
-      <button class="choice" data-ga-action="next" @click="planner.act('next')">{{ t('ui.go') }}</button>
-    </div>
+    <button v-if="!S.done && can('reread')" class="reread" data-ga-action="reread" @click="reread">{{ t('ui.reread') }}</button>
     <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? t('ui.sound.off') : t('ui.sound.on')" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
   </div>
 </template>
@@ -251,6 +266,7 @@ p {
   border-radius: 14px;
   border: 2px solid var(--line);
   background: #fff;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 .go {
@@ -298,14 +314,37 @@ p {
   border-bottom: 0;
   border-top-color: var(--line);
 }
+.story.glow {
+  animation: glow 1.4s ease-out;
+}
+@keyframes glow {
+  0%, 45% { background: #ffe08a; box-shadow: 0 0 0 6px #ffe08a; }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+.seenplan {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.seenplan p {
+  margin: 0 0 6px;
+}
+.seenplan button {
+  width: 100%;
+}
 .reread {
-  display: block;
-  margin: 8px 0 0;
-  min-height: 48px;
+  font-size: 1.15rem;
+  position: absolute;
+  right: 76px;
+  bottom: 14px;
+  min-height: 52px;
   padding: 0 14px;
   border-radius: 12px;
   border: 2px solid var(--line);
-  background: transparent;
+  background: #fff;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -478,9 +517,6 @@ p {
   .go,
   .soft {
     min-height: 48px;
-    margin-top: 4px;
-  }
-  .reread {
     margin-top: 4px;
   }
   .strip {

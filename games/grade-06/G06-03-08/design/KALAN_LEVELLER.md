@@ -1,8 +1,8 @@
 # G06-03-08 Görev Planlayıcısı — kalan leveller (21–180)
 
-Şimdi oynanan: 20 ayrı görev (oyunda 15 seviye; bağımsız ve aktarım seviyelerinde ikişer görev). Aşağıdaki 160 görev **plandır**, yazılmış oyun içeriği değildir.
+Şimdi oynanan: 20 ayrı görev, üçer biçim (oyunda 15 seviye; bağımsız ve aktarım seviyelerinde ikişer görev). Yapılan işler: uçuş yolu çizme, sıraya dizme, durdurup onarma, arılara dağıtma, gerekmeyeni bırakma, acili öne çekme, her anda iş seçme, iki arının işini değiştirme, iki planı çalıştırıp seçme, dönüş yerini kesme, bilgi kaynağına bakma, sürprize göre yön değiştirme, boş saati doldurma, bozulacağı yeri tahmin etme, bayrak dikme, notu güncelleme, fikri deneyip alma, bağlayan sözle anlatma, nedeni geriye izleme, bekleyeni sonraya bırakma. Aşağıdaki 160 görev **plandır**, yazılmış oyun içeriği değildir.
 
-Her bölüm başlığındaki kazanım kodu, oyundaki eylem, hata kodu, yanlışın nedeni, tekrarın nasıl değişeceği ve gereken görsel/ses o bölümdeki sekiz görevin hepsi için geçerlidir. Her görev en az iki biçimle yazılır; yanlışta öteki biçim hemen ardından gelir; doğru seçenek yer değiştirir ve en uzun cümle olmaz.
+Her bölüm başlığındaki kazanım kodu, oyundaki eylem, hata kodu, yanlışın nedeni, tekrarın nasıl değişeceği ve gereken görsel/ses o bölümdeki sekiz görevin hepsi için geçerlidir. Her görev üç biçimle yazılır; yanlışta bir sonraki biçim hemen ardından gelir. Üç şıklı soru kullanılmaz: cevap haritada yapılan bir iştir, doğru yerin sabit bir köşesi yoktur. Metin en çok 45 sözcüktür ve bütün koşullar metnin içindedir.
 
 Kodlar program PDF'sine göredir: G6-TR-71 = T.O.6.24, G6-TR-22 = T.D.6.22 (yalnız insan sesi kaydı varken kanıt sayılır), G6-TR-89 = T.Y.6.17 (yalnız bağlantı sözü seçilen görevlerde).
 
@@ -50,7 +50,7 @@ Yardım: her bölümün ilk iki görevi rehberli, sonraki iki görevi yarı yard
 
 ## 3. En acil iş
 - Kazanım: G6-TR-71
-- Eylem: en acilinden başlayarak işleri sıralar
+- Eylem: beklemeyecek işi en öne çeker
 - Hata: E_PRIORITY — bekleyebilen iş, bekleyemeyenin önüne konur
 - Tekrar: acil durum ve diğer işler değişir
 - Görsel/ses: yavru, hasta, sızıntı görselleri; uyarı tınısı
@@ -190,7 +190,7 @@ Yardım: her bölümün ilk iki görevi rehberli, sonraki iki görevi yarı yard
 
 ## 10. Neden mi sonuç mu
 - Kazanım: G6-TR-71
-- Eylem: nedeni seçer, gideren işleri sıralar
+- Eylem: haritada sonuçtan nedene halka halka geri gider, sonra gideren işleri sıralar
 - Hata: E_CAUSE — sonuç neden sanılır
 - Tekrar: olay zinciri değişir
 - Görsel/ses: sebep okları
@@ -230,8 +230,8 @@ Yardım: her bölümün ilk iki görevi rehberli, sonraki iki görevi yarı yard
 
 ## 12. İki iyi plandan seçim
 - Kazanım: G6-TR-71
-- Eylem: ölçüte uyan planı seçer ve gerekçeler
-- Hata: E_CRITERION / E_REASON — kendi sevdiği ölçüt nottakinin yerine konur
+- Eylem: her yeni durumda ölçüte uyan yere dokunur; sürprizde planını değiştirir
+- Hata: E_CRITERION — kendi sevdiği ölçüt nottakinin yerine konur
 - Tekrar: ölçüt (hız, güvenlik, sessizlik, tasarruf) değişir
 - Görsel/ses: iki rota çizgisi
 

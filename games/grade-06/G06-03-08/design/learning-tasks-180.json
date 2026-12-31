@@ -4,9 +4,9 @@
   "subject": "Türkçe",
   "topic": "Amaç-sonuç ilişkileri ve planlama",
   "outcomeSources": {
-    "T.O.6.26": "Metindeki probleme çözüm üretebilme",
-    "T.D.6.24": "Dinleme metnindeki probleme çözüm üretebilme",
-    "T.Y.6.16": "Problem çözümünü kısa yazılı yanıtla ifade etme"
+    "T.O.6.24": "Metindeki probleme çözüm üretebilme",
+    "T.D.6.22": "Dinleme metnindeki probleme çözüm üretebilme",
+    "T.Y.6.17": "Problem çözümünü kısa yazılı yanıtla ifade etme"
   },
   "items": [
     {
@@ -21,7 +21,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -84,7 +84,7 @@
           "description": "depodaki 3 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -147,7 +147,7 @@
           "description": "1 yeni arıyla arkadaş olup onları kovana getirmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -222,7 +222,7 @@
           "description": "depodaki 2 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -278,7 +278,7 @@
           "description": "depodaki 4 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -342,7 +342,7 @@
           "description": "Arı Yatakhanesi kurman"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -405,7 +405,7 @@
           "description": "3 yeni arıyla arkadaş olup onları kovana getirmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -475,7 +475,7 @@
           "description": "depodaki 1 altın polen ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -525,7 +525,7 @@
           "description": "Eski Petek noktasını ziyaret etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -588,7 +588,7 @@
           "description": "depodaki 12 bal ve 4 arı ekmeği ve 3 altın polen ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -651,7 +651,7 @@
           "description": "Mor Çatılı Ev noktasını ziyaret etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -721,7 +721,7 @@
           "description": "1 Lavanta Arısı arısını bulup kovana katman"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -771,7 +771,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 10 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -834,7 +834,7 @@
           "description": "Koca Meşe noktasını ziyaret etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -902,7 +902,7 @@
           "description": "depodaki 3 altın polen ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -978,7 +978,7 @@
           "description": "depodaki 20 bal ve 10 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1034,7 +1034,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1103,7 +1103,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1172,7 +1172,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1248,7 +1248,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1304,7 +1304,7 @@
           "description": "depodaki 6 polen ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1373,7 +1373,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1442,7 +1442,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1518,7 +1518,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1574,7 +1574,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1643,7 +1643,7 @@
           "description": "depodaki 2 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1712,7 +1712,7 @@
           "description": "depodaki 3 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1793,7 +1793,7 @@
           "description": "depodaki 3 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1850,7 +1850,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 12 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1919,7 +1919,7 @@
           "description": "depodaki 4 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -1993,7 +1993,7 @@
           "description": "depodaki 3 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2070,7 +2070,7 @@
           "description": "depodaki 7 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2126,7 +2126,7 @@
           "description": "depodaki 5 bal ve 3 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2195,7 +2195,7 @@
           "description": "depodaki 8 balmumu ve 4 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2264,7 +2264,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2340,7 +2340,7 @@
           "description": "depodaki 6 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2396,7 +2396,7 @@
           "description": "depodaki 9 balmumu ve 5 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2465,7 +2465,7 @@
           "description": "depodaki 6 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2539,7 +2539,7 @@
           "description": "depodaki 4 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2621,7 +2621,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2688,7 +2688,7 @@
           "description": "depodaki 6 bal ve 4 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2759,7 +2759,7 @@
           "description": "depodaki 4 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2833,7 +2833,7 @@
           "description": "depodaki 2 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2910,7 +2910,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -2966,7 +2966,7 @@
           "description": "depodaki 3 arı ekmeği ve 8 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3035,7 +3035,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3104,7 +3104,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen ve 6 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3185,7 +3185,7 @@
           "description": "depodaki 6 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3242,7 +3242,7 @@
           "description": "depodaki 4 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3316,7 +3316,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3391,7 +3391,7 @@
           "description": "depodaki 9 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3468,7 +3468,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3529,7 +3529,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 10 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3604,7 +3604,7 @@
           "description": "depodaki 7 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3674,7 +3674,7 @@
           "description": "depodaki 6 bal ve 6 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3755,7 +3755,7 @@
           "description": "depodaki 8 balmumu ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3817,7 +3817,7 @@
           "description": "depodaki 5 bal ve 4 arı ekmeği ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3887,7 +3887,7 @@
           "description": "depodaki 9 balmumu ve 6 bal ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -3956,7 +3956,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 10 nektar ve 10 polen ve 8 su ve 8 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4032,7 +4032,7 @@
           "description": "depodaki 10 bal ve 8 arı ekmeği ve 8 balmumu ve 3 altın polen ürünü Özlem Hoca'ya teslim etmen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4083,7 +4083,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4146,7 +4146,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4209,7 +4209,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4279,7 +4279,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4329,7 +4329,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4392,7 +4392,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4455,7 +4455,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 4 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4525,7 +4525,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 reçine ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4575,7 +4575,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 5 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4638,7 +4638,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4701,7 +4701,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar ve 4 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4771,7 +4771,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 nektar ve 5 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4821,7 +4821,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 6 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4884,7 +4884,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 10 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -4947,7 +4947,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5017,7 +5017,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 nektar ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5067,7 +5067,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 6 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5130,7 +5130,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 4 su ve 7 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5193,7 +5193,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen ve 5 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5263,7 +5263,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 3 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5313,7 +5313,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 7 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5376,7 +5376,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar ve 4 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5439,7 +5439,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5509,7 +5509,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 4 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5559,7 +5559,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 polen ve 5 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5622,7 +5622,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 4 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5685,7 +5685,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 5 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5755,7 +5755,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5805,7 +5805,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 5 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5868,7 +5868,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 nektar ve 5 polen ve 4 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -5931,7 +5931,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 5 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6001,7 +6001,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 polen ve 4 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6051,7 +6051,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 4 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6114,7 +6114,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6177,7 +6177,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 7 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6247,7 +6247,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 polen ve 5 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6297,7 +6297,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 6 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6360,7 +6360,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 polen ve 5 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6423,7 +6423,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 3 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6493,7 +6493,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6543,7 +6543,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine ve 5 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6606,7 +6606,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 6 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6669,7 +6669,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 5 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6739,7 +6739,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 reçine ve 7 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6789,7 +6789,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 11 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6852,7 +6852,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 4 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6915,7 +6915,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 5 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -6985,7 +6985,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7035,7 +7035,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine ve 5 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7098,7 +7098,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 4 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7161,7 +7161,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 reçine ve 6 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7231,7 +7231,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 su ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7281,7 +7281,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 4 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7344,7 +7344,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 3 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7407,7 +7407,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 5 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7477,7 +7477,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 5 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7527,7 +7527,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 polen ve 4 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7590,7 +7590,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen ve 7 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7653,7 +7653,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 6 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7723,7 +7723,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 polen ve 4 su ve 4 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7773,7 +7773,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar ve 5 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7836,7 +7836,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 11 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7899,7 +7899,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7949,7 +7949,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -7999,7 +7999,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 5 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8062,7 +8062,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 polen ve 4 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8125,7 +8125,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 su ve 3 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8175,7 +8175,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8225,7 +8225,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 5 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8288,7 +8288,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 8 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8351,7 +8351,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 5 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8401,7 +8401,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8451,7 +8451,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 polen ve 5 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8514,7 +8514,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 4 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8577,7 +8577,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 nektar ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8627,7 +8627,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 polen ve 4 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8677,7 +8677,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 2 altın polen ve 5 reçine"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8740,7 +8740,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 5 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8803,7 +8803,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8853,7 +8853,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 10 su ve 1 altın polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8903,7 +8903,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 reçine ve 5 polen"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -8966,7 +8966,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 7 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9029,7 +9029,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 su ve 5 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9079,7 +9079,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 polen ve 6 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9129,7 +9129,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 4 reçine ve 7 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9192,7 +9192,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 1 altın polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9255,7 +9255,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine ve 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9305,7 +9305,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9355,7 +9355,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 polen ve 4 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9418,7 +9418,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 su ve 5 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9481,7 +9481,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 6 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9531,7 +9531,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 nektar ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9581,7 +9581,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 5 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9644,7 +9644,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 nektar ve 4 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9707,7 +9707,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 6 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9757,7 +9757,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 polen ve 4 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9807,7 +9807,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 12 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9870,7 +9870,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 7 nektar"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9933,7 +9933,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -9983,7 +9983,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 5 reçine ve 6 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10033,7 +10033,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 polen ve 4 su"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10096,7 +10096,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10159,7 +10159,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 su ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10209,7 +10209,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 7 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10259,7 +10259,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 5 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10322,7 +10322,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 6 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10385,7 +10385,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 1 altın polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10435,7 +10435,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 8 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10485,7 +10485,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 reçine ve 5 su ve 4 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10548,7 +10548,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 su ve 6 reçine"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10611,7 +10611,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 nektar ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10661,7 +10661,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 8 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10711,7 +10711,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 polen ve 6 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10774,7 +10774,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 9 reçine ve 5 su"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10837,7 +10837,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 su ve 5 polen"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10887,7 +10887,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 8 reçine ve 4 nektar"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -10937,7 +10937,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 7 su ve 7 nektar"
         }
       ],
-      "outcomeId": "T.O.6.26",
+      "outcomeId": "T.O.6.24",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -11000,7 +11000,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 reçine ve 6 polen"
         }
       ],
-      "outcomeId": "T.D.6.24",
+      "outcomeId": "T.D.6.22",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -11063,7 +11063,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 6 nektar ve 5 polen ve 5 su"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"
@@ -11113,7 +11113,7 @@
           "description": "kendin toplayıp kovana getirmen gereken 1 altın polen ve 6 nektar ve 4 reçine"
         }
       ],
-      "outcomeId": "T.Y.6.16",
+      "outcomeId": "T.Y.6.17",
       "contentTags": [
         "amaç-bildiren-dil",
         "planlama-zaman-yönetimi"

@@ -33,7 +33,7 @@ await game().waitForSelector('[data-ga-action="watch"]', { timeout: 90000 });
 for (let n = 0; n < 60; n++) {
   const next = await game().evaluate(() => { const S = window.__GA__.state(); const g = window.GAME_RULES.goodActions(S); const a = window.__GA__.legalActions().find((x) => g.has(x.id)); return { li: S.li, a: a.id }; });
   if (next.li >= 2) break;
-  await game().locator(`[data-ga-action="${next.a}"]:visible`).first().click({ timeout: 8000 });
+  await game().locator(`[data-ga-action="${next.a}"]:visible`).first().click({ timeout: 60000 });
 }
 await page.waitForTimeout(500);
 const types = await page.evaluate(() => window.got.reduce((o, m) => ((o[m.type] = (o[m.type] || 0) + 1), o), {}));

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { buildBeeVariant } from '~/game/beeVariants'
+import { HONEY_BEE, buildBee, type BeeRig } from '~/game/bee'
+import { HELPERS, buildHat, buildProp, mat } from '~/game/taskProps'
 import { type Hex, hexToWorld } from '~/utils/hex'
 
 /*
@@ -11,15 +12,6 @@ const SPEED = 2.9 // world units per second
 export const FLIGHT_ALT = 1.0
 const HIVE_TOP_Y = 1.55
 
-const LOOKS = {
-  daisy: { petal: '#ffffff', centre: '#ffc933', petals: 9, size: 1 },
-  clover: { petal: '#c98be8', centre: '#8e56b5', petals: 6, size: 0.95 },
-  poppy: { petal: '#ff6b5e', centre: '#4a2a24', petals: 5, size: 1.05 },
-  sunflower: { petal: '#ffcf2e', centre: '#7a4a1e', petals: 14, size: 1.65 },
-} as const
-
-const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.75 })
-
 /** Frees the GPU buffers of everything under a node (flowers and props are built per task). */
 function disposeTree(root: THREE.Object3D) {
   root.traverse((o) => {
@@ -30,100 +22,30 @@ function disposeTree(root: THREE.Object3D) {
 }
 
 /** What a step of the plan does to its place, so a wrong plan shows its own consequence. */
-export type PlanEffect = 'done' | 'spill' | 'tumble' | 'wilt' | 'shake'
-interface Running { target: THREE.Object3D, kind: PlanEffect, t: number, wait: number, extra: THREE.Mesh | null, x: number }
+export type PlanEffect = 'done' | 'spill' | 'tumble' | 'wilt' | 'shake' | 'sneeze' | 'tear' | 'dark' | 'wake'
+const LONG = 2.4 // seconds a consequence plays
 
-function buildFlower(look: keyof typeof LOOKS): THREE.Group {
-  const style = LOOKS[look]
-  const group = new THREE.Group()
-  const height = look === 'sunflower' ? 0.95 : 0.45
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, height, 10), mat('#5da84f'))
-  stem.position.y = height / 2
-  group.add(stem)
-  for (const side of [-1, 1]) {
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), mat('#6fbb5c'))
-    leaf.scale.set(1.3, 0.25, 0.7)
-    leaf.position.set(side * 0.19, height * 0.35, 0)
-    leaf.rotation.z = side * 0.45
-    group.add(leaf)
-  }
-  const head = new THREE.Group()
-  head.position.y = height
-  head.rotation.x = 0.35 // tipped towards the camera
-  const petalGeo = new THREE.SphereGeometry(0.17, 14, 10)
-  const petalMat = mat(style.petal)
-  for (let i = 0; i < style.petals; i++) {
-    const a = (i / style.petals) * Math.PI * 2
-    const petal = new THREE.Mesh(petalGeo, petalMat)
-    petal.scale.set(1.25, 0.3, style.petals > 7 ? 0.55 : 0.95)
-    petal.position.set(Math.cos(a) * 0.23, 0, Math.sin(a) * 0.23)
-    petal.rotation.y = -a
-    head.add(petal)
-  }
-  const centre = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), mat(style.centre))
-  centre.scale.y = 0.6
-  centre.position.y = 0.04
-  head.add(centre)
-  head.scale.setScalar(style.size)
-  group.add(head)
-  group.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true })
-  return group
+interface Bit { mesh: THREE.Mesh, v: THREE.Vector3, gravity: number, grow: number, floor: number }
+interface Running { target: THREE.Object3D, kind: PlanEffect, t: number, wait: number, bits: Bit[], home: THREE.Vector3, size: number }
+
+/** A small helper bee with its own colour, size and hat, so the four are never mixed up. */
+function helperBee(id: string): BeeRig {
+  const h = HELPERS[id]!
+  const rig = buildBee({ ...HONEY_BEE, colors: { ...HONEY_BEE.colors, body: h.color, belly: '#fff1c9' } })
+  const hat = buildHat(h.hat)
+  hat.scale.setScalar(1.15)
+  rig.anchors.head.add(hat)
+  rig.root.scale.setScalar(h.size)
+  rig.root.visible = false
+  return rig
 }
 
-/** A place of a task: a flower, or a thing the task talks about. */
-function buildSite(look: string): THREE.Group {
-  if (look in LOOKS) return buildFlower(look as keyof typeof LOOKS)
-  const group = new THREE.Group()
-  const add = (geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
-    const m = new THREE.Mesh(geo, mat(color))
-    m.position.set(x, y, z)
-    m.castShadow = true
-    group.add(m)
-    return m
-  }
-  const hex = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 6)
-  if (look === 'water') {
-    add(new THREE.CylinderGeometry(0.42, 0.3, 0.22, 24), '#c9a06a', 0, 0.11, 0)
-    add(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), '#58b7ea', 0, 0.23, 0)
-    add(new THREE.SphereGeometry(0.12, 16, 12), '#8fd3f7', 0.05, 0.48, 0).scale.y = 1.35
-  }
-  else if (look === 'comb') {
-    for (const [x, y] of [[-0.22, 0.2], [0.22, 0.2], [0, 0.55]] as const) {
-      add(hex(0.24, 0.22), '#f2b233', x, y, 0).rotation.x = Math.PI / 2
-      add(hex(0.13, 0.24), '#a9691c', x, y, 0).rotation.x = Math.PI / 2
-    }
-  }
-  else if (look === 'wax') {
-    add(hex(0.34, 0.24), '#ffd873', 0, 0.12, 0)
-    add(hex(0.26, 0.22), '#f6c65a', 0.06, 0.35, 0.02)
-    add(hex(0.16, 0.2), '#efb84a', 0, 0.56, 0)
-  }
-  else if (look === 'leaf') {
-    for (let i = 0; i < 3; i++) {
-      const leaf = add(new THREE.SphereGeometry(0.34, 16, 10), ['#6fbb5c', '#8ccc63', '#5da84f'][i]!, Math.cos(i * 2.1) * 0.2, 0.12 + i * 0.07, Math.sin(i * 2.1) * 0.2)
-      leaf.scale.set(1.2, 0.18, 0.62)
-      leaf.rotation.y = -i * 2.1
-    }
-  }
-  else if (look === 'lantern') {
-    add(new THREE.CylinderGeometry(0.05, 0.07, 0.5, 10), '#8a5a34', 0, 0.25, 0)
-    const glow = add(new THREE.SphereGeometry(0.22, 20, 14), '#ffd34d', 0, 0.66, 0)
-    ;(glow.material as THREE.MeshStandardMaterial).emissive.set('#ff9f1a')
-    add(new THREE.ConeGeometry(0.22, 0.18, 12), '#c8462b', 0, 0.94, 0)
-  }
-  else if (look === 'note') {
-    add(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 10), '#8a5a34', 0, 0.27, 0)
-    const board = add(new THREE.BoxGeometry(0.66, 0.46, 0.07), '#f7e6c4', 0, 0.7, 0)
-    board.rotation.x = -0.25
-    for (const y of [0.8, 0.7, 0.6]) add(new THREE.BoxGeometry(0.44, 0.035, 0.02), '#8a6a4a', 0, y, 0.06 - (y - 0.7) * 0.25)
-  }
-  else {
-    add(new THREE.DodecahedronGeometry(0.34), '#b9b2a6', -0.08, 0.26, 0)
-    add(new THREE.DodecahedronGeometry(0.22), '#9d968c', 0.27, 0.17, 0.12)
-    add(new THREE.DodecahedronGeometry(0.16), '#cfc8bb', 0.05, 0.56, -0.02)
-  }
-  group.scale.setScalar(1.12)
-  return group
+const BIT = {
+  drop: new THREE.SphereGeometry(0.09, 10, 8),
+  puff: new THREE.SphereGeometry(0.2, 12, 10),
+  chip: new THREE.BoxGeometry(0.17, 0.12, 0.06),
+  disc: new THREE.CircleGeometry(0.5, 28).rotateX(-Math.PI / 2),
+  ring: new THREE.TorusGeometry(0.6, 0.07, 8, 32).rotateX(Math.PI / 2),
 }
 
 /** A trail of round dots on the ground along a list of points. */
@@ -162,31 +84,31 @@ function layTrail(mesh: THREE.InstancedMesh, points: THREE.Vector3[], shift: num
 }
 
 interface Flight { points: THREE.Vector3[], leg: number, t: number, pause: number, onStop: (i: number) => void, onEnd: () => void }
+export type PickKind = 'flag' | 'basket' | 'ring' | 'later'
 
 export class PlanView {
   readonly group = new THREE.Group()
-  readonly friend = buildBeeVariant('nocturnal')
   readonly center = new THREE.Vector3()
   private flowers = new THREE.Group()
+  private marks = new THREE.Group()
+  private party = new THREE.Group()
+  private partyT = -1
   readonly garden = new THREE.Group()
   private triedTrail = buildTrail('#7b5bd6', 0.085)
   private planTrail = buildTrail('#e8730c', 0.1)
   private flight: Flight | null = null
   private byId = new Map<string, THREE.Group>()
   private effects: Running[] = []
-  /** Helper bees for plans where several bees work at the same time. */
-  readonly workers = [buildBeeVariant('nocturnal'), buildBeeVariant('nocturnal'), buildBeeVariant('nocturnal')]
-  private errands: ({ from: THREE.Vector3, to: THREE.Vector3, t: number } | null)[] = [null, null, null]
+  /** The four helper bees of the stories. */
+  readonly workers: Record<string, BeeRig> = Object.fromEntries(Object.keys(HELPERS).map(id => [id, helperBee(id)]))
+  private errands: Record<string, { from: THREE.Vector3, to: THREE.Vector3, t: number } | null> = {}
+  private slips: Record<string, number> = {}
   private top: (h: Hex) => number
 
   constructor(top: (h: Hex) => number) {
     this.top = top
-    this.friend.root.visible = false
-    this.group.add(this.flowers, this.triedTrail, this.planTrail, this.friend.root)
-    for (const w of this.workers) {
-      w.root.visible = false
-      this.group.add(w.root)
-    }
+    this.group.add(this.flowers, this.marks, this.party, this.triedTrail, this.planTrail)
+    for (const w of Object.values(this.workers)) this.group.add(w.root)
   }
 
   /** Ground point of a place: the hive or a flower tile. */
@@ -202,29 +124,46 @@ export class PlanView {
       disposeTree(last)
       this.garden.remove(last)
     }
-    const looks = ['daisy', 'clover', 'poppy', 'sunflower'] as const
+    const looks = ['daisy', 'clover', 'poppy', 'sunflower']
     for (let i = this.garden.children.length; i < count; i++) {
-      const flower = buildFlower(looks[i % looks.length]!)
+      const flower = buildProp(looks[i % looks.length]!)
       const a = i * 2.4
-      const r = 2.1 + (i % 5) * 0.42
+      const r = 4.6 + (i % 5) * 0.45
       flower.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r)
-      flower.scale.setScalar(0.55)
+      flower.scale.setScalar(0.5)
       this.garden.add(flower)
     }
   }
 
-  setSites(list: PlanSite[]) {
+  private clearEffects() {
+    for (const e of this.effects) for (const b of e.bits) {
+      this.group.remove(b.mesh)
+      ;(b.mesh.material as THREE.Material).dispose()
+    }
     this.effects = []
+    this.slips = {}
+  }
+
+  /** The places of the current step, plus someone far away who is only looked at. */
+  setSites(list: PlanSite[], far?: { q: number, r: number }) {
+    this.clearEffects()
     disposeTree(this.flowers)
     this.flowers.clear()
     this.byId.clear()
+    this.setPicks([], 'ring')
     const box = new THREE.Box3().expandByPoint(this.point({ q: 0, r: 0 }))
     for (const f of list) {
-      const flower = buildSite(f.look)
-      this.point(f, flower.position)
-      this.flowers.add(flower)
-      this.byId.set(f.id, flower)
-      box.expandByPoint(flower.position)
+      const prop = buildProp(f.look)
+      this.point(f, prop.position)
+      this.flowers.add(prop)
+      this.byId.set(f.id, prop)
+      box.expandByPoint(prop.position)
+    }
+    if (far) {
+      const sick = buildProp('sickbee')
+      this.point(far, sick.position)
+      this.flowers.add(sick)
+      box.expandByPoint(sick.position)
     }
     box.getCenter(this.center)
     this.center.y = 0
@@ -233,21 +172,92 @@ export class PlanView {
 
   readonly size = new THREE.Vector3()
 
+  /** Shows the chosen things in the world: flags on closed places, a filling basket, rings. */
+  setPicks(ids: string[], kind: PickKind) {
+    disposeTree(this.marks)
+    this.marks.clear()
+    let basket: THREE.Group | null = null
+    if (kind === 'basket') {
+      basket = new THREE.Group()
+      basket.position.set(0, 0.25, 2.2)
+      const side = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.55, 0.35, 20, 1, true), mat('#b8793f'))
+      side.material.side = THREE.DoubleSide
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.05, 20), mat('#8a5a34'))
+      floor.position.y = -0.15
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.05, 8, 24, Math.PI), mat('#8a5a34'))
+      handle.position.y = 0.15
+      basket.add(side, floor, handle)
+      this.marks.add(basket)
+    }
+    ids.forEach((id, i) => {
+      const at = this.byId.get(id)
+      if (!at) return
+      if (basket) {
+        const copy = at.clone(true)
+        copy.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry = o.geometry.clone(); o.material = (o.material as THREE.Material).clone() } })
+        copy.scale.setScalar(0.6)
+        copy.position.set(((i % 3) - 1) * 0.38, -0.1 + Math.floor(i / 3) * 0.3, (i % 2) * 0.18)
+        basket.add(copy)
+      }
+      if (kind === 'flag') {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 8), mat('#5a3a22'))
+        pole.position.set(at.position.x + 0.45, at.position.y + 0.95, at.position.z + 0.2)
+        const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.04), mat('#e0301e'))
+        cloth.position.set(pole.position.x - 0.4, at.position.y + 1.65, pole.position.z)
+        this.marks.add(pole, cloth)
+      }
+      else {
+        const ring = new THREE.Mesh(BIT.ring.clone(), mat(kind === 'later' ? '#7b5bd6' : '#ff9f1a'))
+        ring.position.set(at.position.x, at.position.y + 0.08, at.position.z)
+        this.marks.add(ring)
+      }
+    })
+  }
+
+  private bit(e: Running, geo: THREE.BufferGeometry, color: string, offset: [number, number, number], v: [number, number, number], gravity = 0, grow = 0, opacity = 1) {
+    const m = mat(color)
+    if (opacity < 1) {
+      m.transparent = true
+      m.opacity = opacity
+      m.depthWrite = false
+    }
+    const mesh = new THREE.Mesh(geo, m)
+    mesh.position.set(e.home.x + offset[0], e.home.y + offset[1], e.home.z + offset[2])
+    mesh.visible = false
+    this.group.add(mesh)
+    e.bits.push({ mesh, v: new THREE.Vector3(...v), gravity, grow, floor: e.home.y + 0.06 })
+  }
+
   /** Plays the outcome of a step on its place, after the bee has had time to get there. */
   effect(id: string, kind: PlanEffect, wait = 0.7) {
     const target = this.byId.get(id)
     if (!target) return
-    let extra: THREE.Mesh | null = null
-    if (kind === 'spill' || kind === 'done') {
-      extra = kind === 'spill'
-        ? new THREE.Mesh(new THREE.CircleGeometry(0.5, 24).rotateX(-Math.PI / 2), mat('#f0a114'))
-        : new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 10, 32).rotateX(Math.PI / 2), mat('#4fb548'))
-      extra.position.copy(target.position)
-      extra.position.y += 0.09
-      extra.scale.setScalar(0.01)
-      this.flowers.add(extra)
+    const e: Running = { target, kind, t: 0, wait, bits: [], home: target.position.clone(), size: target.scale.x }
+    const around = (n: number) => Array.from({ length: n }, (_, i) => [Math.cos(i * Math.PI * 2 / n), Math.sin(i * Math.PI * 2 / n), i] as const)
+    if (kind === 'done') {
+      this.bit(e, BIT.ring, '#4fb548', [0, 0.1, 0], [0, 0, 0], 0, 0.35)
+      for (const [x, z] of around(6)) this.bit(e, BIT.drop, '#ffd12e', [x * 0.3, 0.5, z * 0.3], [x * 0.5, 1.6, z * 0.5], 2.6)
     }
-    this.effects.push({ target, kind, t: 0, wait, extra, x: target.position.x })
+    else if (kind === 'spill') {
+      this.bit(e, BIT.disc, '#f0a114', [0, 0.09, 0], [0, 0, 0], 0, 1.6)
+      for (const [x, z, i] of around(18)) this.bit(e, BIT.drop, i % 3 ? '#f4a51d' : '#ffc94a', [0, 0.7, 0], [x * (0.7 + (i % 3) * 0.45), 1.8 + (i % 4) * 0.5, z * (0.7 + (i % 3) * 0.45)], 4.2)
+    }
+    else if (kind === 'sneeze') {
+      for (const [x, z, i] of around(14)) this.bit(e, BIT.puff, i % 2 ? '#c6e65a' : '#f2ffd0', [0, 0.8, 0], [x * (0.8 + (i % 3) * 0.35), 0.35 + (i % 4) * 0.25, z * (0.8 + (i % 3) * 0.35)], 0, 0.9, 0.75)
+    }
+    else if (kind === 'tear') {
+      for (const [x, z, i] of around(18)) this.bit(e, BIT.chip, ['#b8793f', '#f4a51d', '#58b7ea', '#ffffff'][i % 4]!, [0, 0.7, 0], [x * (0.8 + (i % 3) * 0.4), 2.2 + (i % 4) * 0.45, z * (0.8 + (i % 3) * 0.4)], 4.6)
+    }
+    else if (kind === 'wilt') {
+      for (const [x, z, i] of around(9)) this.bit(e, BIT.puff, '#a79c92', [x * 0.3, 0.9 + (i % 3) * 0.2, z * 0.3], [x * 0.25, 0.35, z * 0.25], 0, 0.5, 0.7)
+    }
+    else if (kind === 'dark') {
+      this.bit(e, new THREE.SphereGeometry(1.4, 24, 16), '#14183a', [0, 0.5, 0], [0, 0, 0], 0, 0.3, 0.45)
+    }
+    else {
+      for (const [x, z] of around(7)) this.bit(e, BIT.drop, '#ffffff', [x * 0.45, 1.0, z * 0.45], [x * 0.9, 0.9, z * 0.9], 2.2)
+    }
+    this.effects.push(e)
   }
 
   private animateEffects(dt: number) {
@@ -256,49 +266,135 @@ export class PlanView {
         e.wait -= dt
         continue
       }
-      e.t = Math.min(1, e.t + dt / 0.9)
+      const before = e.t
+      e.t = Math.min(LONG, e.t + dt)
+      const u = e.t / LONG
+      const fast = Math.min(1, e.t / 0.9)
+      for (const b of e.bits) {
+        b.mesh.visible = true
+        if (e.t === before) continue
+        b.v.y -= b.gravity * dt
+        b.mesh.position.addScaledVector(b.v, dt)
+        if (b.gravity && b.mesh.position.y < b.floor) {
+          b.mesh.position.y = b.floor
+          b.v.set(0, 0, 0)
+        }
+        if (b.grow) b.mesh.scale.setScalar(0.35 + Math.min(1, u * 1.6) * b.grow * 1.6)
+        if (b.gravity) b.mesh.rotation.x += dt * 5
+      }
       const o = e.target
-      if (e.kind === 'spill') e.extra!.scale.setScalar(0.2 + e.t * 1.7)
-      else if (e.kind === 'done') e.extra!.scale.setScalar(e.t)
-      else if (e.kind === 'tumble') {
-        o.rotation.z = -e.t * 1.7
-        o.position.x = e.x + e.t * 0.7
+      const s = e.size
+      if (e.kind === 'tumble') {
+        o.rotation.z = -fast * Math.PI * 2 * 1.25
+        o.position.x = e.home.x + fast * 1.1
+        o.position.y = e.home.y + Math.abs(Math.sin(fast * Math.PI * 2)) * 0.7
       }
       else if (e.kind === 'wilt') {
-        o.scale.y = 1.12 * (1 - 0.65 * e.t)
-        o.rotation.z = e.t * 0.35
+        o.scale.y = s * (1 - 0.6 * fast)
+        o.rotation.z = fast * 0.4
       }
-      else o.position.x = e.x + (e.t < 1 ? Math.sin(e.t * 40) * 0.14 : 0)
+      else if (e.kind === 'tear') o.scale.set(s * (1 + 0.45 * fast), s * (1 - 0.55 * fast), s * (1 + 0.45 * fast))
+      else if (e.kind === 'sneeze') o.scale.setScalar(s * (1 + Math.max(0, Math.sin(e.t * 9)) * 0.28 * (1 - u)))
+      else if (e.kind === 'done' || e.kind === 'wake') o.position.y = e.home.y + Math.abs(Math.sin(e.t * 7)) * 0.3 * (1 - u)
+      else o.position.x = e.home.x + Math.sin(e.t * 30) * 0.2 * (1 - u)
     }
   }
 
+  /** The good ending: the hive lights up and the brood jumps and eats. */
+  celebrate() {
+    this.calm()
+    this.partyT = 0
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.35, depthWrite: false }))
+    glow.position.y = 0.9
+    // Yeni bir ışık eklenmez: sahnedeki bütün gölgelendiriciler yeniden derlenip oyun takılırdı.
+    this.party.add(glow)
+    for (let i = 0; i < 4; i++) {
+      const larva = new THREE.Group()
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat('#fff3d6'))
+      body.scale.y = 1.25
+      larva.add(body)
+      for (const x of [-0.07, 0.07]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mat('#3d2108'))
+        eye.position.set(x, 0.08, 0.2)
+        larva.add(eye)
+      }
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 6, 12), mat('#c8462b'))
+      mouth.position.set(0, -0.04, 0.21)
+      const drop = new THREE.Mesh(BIT.drop, mat('#f4a51d'))
+      drop.position.set(0, 0.45, 0.2)
+      larva.add(mouth, drop)
+      larva.position.set(-1.5 + i, 0.5, 1.75)
+      this.party.add(larva)
+    }
+  }
+
+  calm() {
+    this.partyT = -1
+    this.party.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.Material).dispose() })
+    this.party.clear()
+  }
+
+  private animateParty(dt: number) {
+    if (this.partyT < 0) return
+    this.partyT += dt
+    const t = this.partyT
+    this.party.children.forEach((o, i) => {
+      if (o instanceof THREE.Group) {
+        o.position.y = 0.5 + Math.abs(Math.sin(t * 6 + i)) * 0.45
+        const drop = o.children[o.children.length - 1]!
+        drop.position.y = 0.45 - (t % 0.8) * 0.55
+        o.scale.setScalar(1 + Math.min(0.35, t * 0.15))
+      }
+      else if (o instanceof THREE.Mesh) o.scale.setScalar(1 + Math.sin(t * 4) * 0.09)
+    })
+  }
+
   /** Sends a helper bee from the hive (or where it is) to a place; short stops before landing. */
-  send(n: number, at: Hex, short = false) {
-    const bee = this.workers[n]!
-    if (!bee.root.visible) this.point({ q: 0, r: 0 }, bee.root.position).y += 1.4 + n * 0.25
+  send(id: string, at: Hex, short = false) {
+    const bee = this.workers[id]!
+    if (!bee.root.visible) this.point({ q: 0, r: 0 }, bee.root.position).y += 1.6 + Object.keys(this.workers).indexOf(id) * 0.2
     bee.root.visible = true
-    const to = this.point(at).setY(this.point(at).y + 1.0)
+    const to = this.point(at).setY(this.point(at).y + 1.45)
+    to.z += 0.35
     if (short) to.lerpVectors(bee.root.position, to, 0.62)
-    this.errands[n] = { from: bee.root.position.clone(), to, t: 0 }
+    this.errands[id] = { from: bee.root.position.clone(), to, t: 0 }
+  }
+
+  /** The bee at a bad step loses its balance: it spins and drops. */
+  slip(id: string, wait = 0.9) {
+    this.slips[id] = -wait
   }
 
   rest() {
-    this.errands = [null, null, null]
-    for (const w of this.workers) w.root.visible = false
+    this.errands = {}
+    this.slips = {}
+    for (const w of Object.values(this.workers)) {
+      w.root.visible = false
+      w.root.rotation.set(0, 0, 0)
+    }
   }
 
   /** Moves helper bees and outcomes; `dt` in seconds. */
   tick(dt: number) {
-    this.errands.forEach((e, n) => {
-      if (!e) return
+    for (const [id, e] of Object.entries(this.errands)) {
+      if (!e) continue
       e.t = Math.min(1, e.t + dt / 0.8)
-      const root = this.workers[n]!.root
+      const root = this.workers[id]!.root
       root.position.lerpVectors(e.from, e.to, e.t * e.t * (3 - 2 * e.t))
       root.position.y += Math.sin(Math.PI * e.t) * 0.5
-      root.rotation.y = Math.atan2(e.to.x - e.from.x, e.to.z - e.from.z)
-      if (e.t >= 1) this.errands[n] = null
-    })
+      root.rotation.y = e.t < 1 ? Math.atan2(e.to.x - e.from.x, e.to.z - e.from.z) : 0
+      if (e.t >= 1) this.errands[id] = null
+    }
+    for (const id of Object.keys(this.slips)) {
+      const t = this.slips[id]! + dt
+      this.slips[id] = t
+      if (t <= 0 || t > LONG) continue
+      const root = this.workers[id]!.root
+      root.rotation.z = Math.min(1, t / 1.1) * Math.PI * 2 + (t > 1.1 ? Math.PI / 2 : 0)
+      if (t > 1.1) root.position.y = Math.max(0.75, root.position.y - dt * 3)
+    }
     this.animateEffects(dt)
+    this.animateParty(dt)
   }
 
   private route(stops: Hex[]) {

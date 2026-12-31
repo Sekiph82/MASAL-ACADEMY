@@ -18,14 +18,14 @@ npm run precheck -- G06-03-08
 node scripts/verify-games.mjs G06-03-08
 node games/grade-06/G06-03-08/qa/orders.mjs        # her görevde bütün sıralar: kabul / ret nedeni
 node games/grade-06/G06-03-08/qa/bridge.mjs        # köprü: öğrenme olayları ana sayfaya ulaşıyor mu
-node games/grade-06/G06-03-08/qa/play5.mjs 1280x560   # ilk beş görev: yanlış plan, sonucu, onarım; kareler qa/shots/
+node games/grade-06/G06-03-08/qa/play20.mjs 1280x560  # yirmi görevin her biri: yanlış, sonucu, onarım; kareler qa/shots/
 ```
 
 ## Sınırlar
 
-- Planı yürüten görevler: ilk beş (rota, sıra, dur ve onar, aynı anda paylaşım, gerekmeyeni bırakma). Kalan görevlerde seçenekli sorular henüz duruyor.
+- Yirmi görevin hepsi haritada yapılan iştir; planı arılar yürütür ve yanlışın sonucu görülür. Nesneler `hivebound/app/game/taskProps.ts`, dört yardımcı arı aynı dosyada renk, boy ve şapkayla ayrılır. Kartlı boyalı görsel (ImageGen) üretilmedi; her şey küçük 3D nesnedir.
 - Duyuru, konuşma ve acil mesaj görevlerinde ses kaydı yok; metin gösterilir, dinleme kanıtı sayılmaz.
-- Her görevin iki biçimi var; üçüncü yanlışta ilk biçim geri gelir.
+- Her görevin üç biçimi var; dördüncü denemede ilk biçim geri gelir. Üç şıklı soru yok: cevap haritada yapılan iştir.
 - ERA grafik kiti uygulanmadı (N/A): mevcut TresJS dünyası ve ışığı korunuyor; kit çağrısı yok, önce/sonra performans karşılaştırması yapılmadı. Grafik çipi olmayan cihazda gölgesiz, düşük çözünürlüklü görüntüye geçilir.
 - Gerçek tablet, öğrenci ve öğretmen denemesi yapılmadı.
 - Kalan leveller: `design/KALAN_LEVELLER.md`. `design/` altındaki eski 180'lik soru dosyaları yalnız arşivdir; pakete girmez.

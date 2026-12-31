@@ -37,7 +37,7 @@ const ga = {
   id: 'g06-03-08',
   title: 'Görev Planlayıcısı',
   tagline: 'Sorunu bul, kendi planını uçur',
-  knowledgeGoal: 'Metindeki sorunu ve denenmiş çözümü incele; alternatif bir plan kur, gerekçesini bağlantı ifadeleriyle söyle, uçur ve karşılaştır.',
+  knowledgeGoal: 'Metindeki sorunu ve koşulları oku; denenmiş planı incele, haritada yeni bir plan kur, çalıştır ve sonucu gör. Bir görevde sırayı bağlantı sözleriyle anlat.',
   genre: 'keşif ve koloni kurma',
   minutes: 35,
   entry: 'game/index.html',

@@ -11,12 +11,22 @@ function softwareGl() {
   return /swiftshader|llvmpipe|software/i.test(name)
 }
 const light = softwareGl()
+
+// Without a graphics chip each frame is drawn by the processor; drawing without a pause left
+// no time for taps. There the picture is redrawn a few times a second instead.
+let timer: ReturnType<typeof setInterval> | undefined
+function ready(context: { renderer: { advance: () => void } }) {
+  if (light) timer = setInterval(() => context.renderer.advance(), 200)
+}
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
   <div class="canvas-wrap" aria-hidden="true">
     <TresCanvas
       alpha
+      :render-mode="light ? 'manual' : 'always'"
+      @ready="ready"
       :clear-alpha="0"
       :shadows="!light"
       :shadow-map-type="PCFShadowMap"

@@ -28,7 +28,7 @@
     },
     {
       "levelId": "G06-03-08-L002",
-      "title": "Önce hangisi?",
+      "title": "Sıraya diz",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-71"
@@ -50,7 +50,7 @@
     },
     {
       "levelId": "G06-03-08-L004",
-      "title": "İş bölümü adil mi?",
+      "title": "Adil paylaşım",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-71"
@@ -61,7 +61,7 @@
     },
     {
       "levelId": "G06-03-08-L005",
-      "title": "Tek sefer, iki ihtiyaç",
+      "title": "Tek sefer",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-71"
@@ -72,15 +72,13 @@
     },
     {
       "levelId": "G06-03-08-L006",
-      "title": "En acil olan",
+      "title": "Önce acil olan",
       "phase": "partial",
       "outcomeIds": [
-        "G6-TR-71",
-        "G6-TR-89"
+        "G6-TR-71"
       ],
       "errorCodes": [
-        "E_PRIORITY",
-        "E_LINK_WORD"
+        "E_PRIORITY"
       ]
     },
     {
@@ -91,8 +89,7 @@
         "G6-TR-71"
       ],
       "errorCodes": [
-        "E_GOAL_CONFLICT",
-        "E_PLAN_EVALUATION"
+        "E_GOAL_CONFLICT"
       ]
     },
     {
@@ -108,44 +105,41 @@
     },
     {
       "levelId": "G06-03-08-L009",
-      "title": "İşe yarıyor ama pahalı",
+      "title": "İki planı yarıştır",
       "phase": "partial",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
-        "E_COST",
-        "E_PLAN_EVALUATION"
+        "E_COST"
       ]
     },
     {
       "levelId": "G06-03-08-L010",
-      "title": "Yağmur payı",
+      "title": "Eve dönüş payı",
       "phase": "partial",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
-        "E_NO_MARGIN",
-        "E_PLAN_EVALUATION"
+        "E_NO_MARGIN"
       ]
     },
     {
       "levelId": "G06-03-08-L011",
-      "title": "Önce sor · İki iyi plan",
+      "title": "Önce öğren · Sürpriz!",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
         "E_MISSING_INFO",
-        "E_CRITERION",
-        "E_REASON"
+        "E_CRITERION"
       ]
     },
     {
       "levelId": "G06-03-08-L012",
-      "title": "Beklerken ne yapılır? · Emin misin?",
+      "title": "Boş saati doldur · Tahmin et",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-71"
@@ -157,7 +151,7 @@
     },
     {
       "levelId": "G06-03-08-L013",
-      "title": "Kovan duyurusu · İki not, bir doğru",
+      "title": "Bayrak dik · Notu güncelle",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-71"
@@ -169,28 +163,27 @@
     },
     {
       "levelId": "G06-03-08-L014",
-      "title": "Çözdü mü, bozdu mu? · İki arı konuşuyor",
+      "title": "Dene ve gör · Yeni arıya anlat",
       "phase": "transfer",
       "outcomeIds": [
-        "G6-TR-71"
+        "G6-TR-71",
+        "G6-TR-89"
       ],
       "errorCodes": [
         "E_SIDE_EFFECT",
-        "E_PLAN_EVALUATION",
-        "E_ORDER"
+        "E_LINK_WORD"
       ]
     },
     {
       "levelId": "G06-03-08-L015",
-      "title": "Neden mi, sonuç mu? · Acil mesaj",
+      "title": "İzini sür · Süreye yetiş",
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-71"
       ],
       "errorCodes": [
         "E_CAUSE",
-        "E_DEADLINE",
-        "E_PLAN_EVALUATION"
+        "E_DEADLINE"
       ]
     }
   ],
@@ -204,20 +197,18 @@
     "E_UNFAIR": "G06-03-08-L004",
     "E_CAPACITY": "G06-03-08-L005",
     "E_PRIORITY": "G06-03-08-L006",
-    "E_LINK_WORD": "G06-03-08-L006",
     "E_GOAL_CONFLICT": "G06-03-08-L007",
-    "E_PLAN_EVALUATION": "G06-03-08-L007",
     "E_SKILL": "G06-03-08-L008",
     "E_COST": "G06-03-08-L009",
     "E_NO_MARGIN": "G06-03-08-L010",
     "E_MISSING_INFO": "G06-03-08-L011",
     "E_CRITERION": "G06-03-08-L011",
-    "E_REASON": "G06-03-08-L011",
     "E_WAITING": "G06-03-08-L012",
     "E_UNCHECKED": "G06-03-08-L012",
     "E_DETAIL": "G06-03-08-L013",
     "E_OLD_INFO": "G06-03-08-L013",
     "E_SIDE_EFFECT": "G06-03-08-L014",
+    "E_LINK_WORD": "G06-03-08-L014",
     "E_CAUSE": "G06-03-08-L015",
     "E_DEADLINE": "G06-03-08-L015"
   },

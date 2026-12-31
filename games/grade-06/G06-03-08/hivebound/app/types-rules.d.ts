@@ -1,17 +1,22 @@
 export {}
 
 declare global {
-  interface PlanSite { id: string, name: string, look: string, q: number, r: number, drops?: number, cost?: number, gain?: number }
+  interface PlanSite { id: string, name: string, look: string, q: number, r: number, drops?: number, cost?: number, group?: string }
+  type PlanMode = 'route' | 'seq' | 'stop' | 'set' | 'who' | 'front' | 'moments' | 'swap' | 'duel' | 'cut' | 'fill' | 'predict' | 'look' | 'flag' | 'edit' | 'try' | 'tell' | 'later'
   interface PlanStepDef {
-    t: 'pick' | 'build'
-    q?: string
-    options?: string[][]
-    link?: [string, string]
-    mode?: 'seq' | 'set' | 'who' | 'route' | 'stop'
+    t: 'build'
+    mode: PlanMode
     from?: 'tried'
-    ask?: string
+    ask: string
+    base?: (string | null)[]
     note?: string
     helpers?: { id: string, name: string }[]
+    sites?: PlanSite[]
+    rules?: (string | number | string[])[][]
+    moments?: { say: string, ok: string[] }[]
+    plans?: { name: string, ids: string[], end: string, why: string }[]
+    lines?: { a: string, b: string, sa: string, sb: string, want: string }[]
+    words?: string[]
     code: string
   }
   interface PlanVariant {
@@ -21,11 +26,12 @@ declare global {
     need?: number
     cap?: number
     budget?: number
+    far?: { name: string, q: number, r: number }
     sites: PlanSite[]
     tried: string[]
     steps: PlanStepDef[]
   }
-  interface PlanEvent { at: string, ok: boolean, text: string, fx?: 'spill' | 'tumble' | 'wilt' | 'shake', why?: string, moves?: { bee: string, at: string }[] }
+  interface PlanEvent { at: string, ok: boolean, text: string, fx?: 'done' | 'spill' | 'tumble' | 'wilt' | 'shake' | 'sneeze' | 'tear' | 'dark' | 'wake', why?: string, moves?: { bee: string, at: string }[] }
   interface PlanTask { key: string, title: string, listen?: boolean, variants: PlanVariant[] }
   interface PlanLevel { id: string, n: number, phase: string, tasks: string[], outcomeIds: string[], listening: boolean, codes: string[] }
   interface FlightStop { stop: string, sun: number, pouch: number, delivered: number }
@@ -47,6 +53,10 @@ declare global {
     plan: string[]
     assign: Record<string, string>
     job: string | null
+    moment: number
+    tested: string[]
+    ran: boolean[]
+    duel: number | null
     flight: FlightResult | null
     flown?: string[]
     stars: string[]
@@ -64,6 +74,7 @@ declare global {
     taskDef: (s: GameState) => PlanTask
     variant: (s: GameState) => PlanVariant
     step: (s: GameState) => PlanStepDef
+    sitesOf: (variant: PlanVariant, step?: PlanStepDef) => PlanSite[]
     order: (s: GameState) => number[]
     hinted: (s: GameState) => boolean
     task: (key: string) => PlanTask

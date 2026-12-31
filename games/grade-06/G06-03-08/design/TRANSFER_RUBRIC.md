@@ -25,7 +25,7 @@ Dilbilgisi, yazım, uzunluk veya kullanılan eşdeğer Türkçe ifade tek başı
 | Kanıt-hedef bağı | Kanıtın hedefe katkısı açıklanmıyor | “Yardım etti” gibi bağ belirsiz | Seçilen yolun sayacının altı damla teslim hedefini nasıl desteklediğini söyler |
 | Değerlendirme / alternatif | Sonuç veya sınırlama yok | Seçimini tekrarlar fakat sonucu değerlendirmez | Gözlemden sonra seçiminin işe yarayıp yaramadığını ve gerekirse başka yolu neden deneyeceğini belirtir |
 
-Bu bölüm resmi `T.O.6.26`, `T.Y.6.16` veya `T.K.6.19` kabulü değildir. Kod-kazanım uyuşmazlığı ortak sahibi tarafından çözülmelidir.
+Bu bölüm resmi `T.O.6.24`, `T.Y.6.17` veya `T.K.6.19` kabulü değildir. Kod-kazanım uyuşmazlığı ortak sahibi tarafından çözülmelidir.
 
 ## B. İlk yeni bağlam: 5 kart, yakın/uzak kutu
 
