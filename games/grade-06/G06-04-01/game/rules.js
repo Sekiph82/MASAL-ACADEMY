@@ -121,7 +121,8 @@
     const open = q.type === 'words' ? q.spots.filter((w) => !s.seq.includes(w)) : q.spots;
     return [...open.map((id) => `t-${id}`), ...(s.seq.length && q.type !== 'say' ? ['undo'] : []), ...(s.hint ? [] : ['hint'])];
   }
-  const actions = (s) => [...ids(s).map((id) => ({ id })), { id: 'listen', idle: true }];
+  // 'listen' only repeats the line on screen.
+  const actions = (s) => [...ids(s).map((id) => ({ id })), ...(s.done ? [] : [{ id: 'listen', idle: true }])];
   function apply(s, a) {
     s.events = [];
     const id = a.id;

@@ -6,52 +6,450 @@
   "genre": "first-person room exploration",
   "minutes": 4,
   "entry": "game/index.html",
-  "viewport": {"width": 1400, "height": 876},
-  "playtest": {"episodes": 1, "randomEpisodes": 0, "idleEpisodes": 0, "maxSteps": 30, "minWinSteps": 2, "rollouts": 1, "rolloutDepth": 4},
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 1,
+    "randomEpisodes": 0,
+    "idleEpisodes": 0,
+    "maxSteps": 30,
+    "minWinSteps": 2,
+    "rollouts": 1,
+    "rolloutDepth": 4
+  },
   "version": "0.1.0-review",
-  "i18n": {"locales": ["tr"], "default": "tr"},
-  "onboarding": {"firstAction": "use-desk-lamp"},
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
   "firstlook": {
     "tr": {
-      "about": ["okul yaşamı", "sınıf etkinliği", "görsel ipuçları"],
-      "goal": ["önceki okul bilgini görsel ipuçlarıyla bağla"],
-      "firstAction": ["E to use the desk lamp, or tap the tablet's Use button"],
-      "confirmed": ["okul etkinliği bağlamını, sınıf tahminini ve yeni ziyaretçi sahnesindeki ses-görsel kanıtları birleştir"],
-      "nextAction": ["önce okul toplantısı örneğini tamamla, sonra sınıf ve ziyaretçi görevlerinde kanıtları kendin seç"]
+      "about": [
+        "okul günü",
+        "sabah",
+        "İngilizce"
+      ],
+      "goal": [
+        "Bir çocuk seç, sonra güne başla"
+      ],
+      "firstAction": [
+        "Güne başla"
+      ],
+      "confirmed": [
+        "Harika"
+      ],
+      "nextAction": [
+        "Ece’nin söylediği sırayla yürü"
+      ]
     }
   },
   "levels": [
-    {"id": "G06-04-01-L001", "title": "Connect school clues", "phase": "model", "outcomeIds": ["ENG.6.1.L1."]},
-    {"id": "G06-04-01-L002", "title": "Predict a classroom activity", "phase": "guided", "outcomeIds": ["ENG.6.1.L1."]},
-    {"id": "G06-04-01-L003", "title": "Predict a visitor's next step", "phase": "transfer", "outcomeIds": ["ENG.6.1.L1."]},
-    {"id": "G06-04-01-L004", "title": "Listen for an announcement's main topic", "phase": "model", "outcomeIds": ["ENG.6.1.L2."]},
-    {"id": "G06-04-01-L005", "title": "Replay and find announcement details", "phase": "guided", "outcomeIds": ["ENG.6.1.L2."]},
-    {"id": "G06-04-01-L006", "title": "Find details in a new announcement", "phase": "independent", "outcomeIds": ["ENG.6.1.L2."]},
-    {"id": "G06-04-01-L007", "title": "Check and compare Republic Day listening clues", "phase": "model", "outcomeIds": ["ENG.6.1.L3."]},
-    {"id": "G06-04-01-L008", "title": "Connect class-helper clues and infer the next action", "phase": "guided", "outcomeIds": ["ENG.6.1.L3."]},
-    {"id": "G06-04-01-L009", "title": "Build and apply class leader meaning", "phase": "independent", "outcomeIds": ["ENG.6.1.L3."]},
-    {"id": "G06-04-01-L010", "title": "Reflect on listening evidence", "phase": "model", "outcomeIds": ["ENG.6.1.L4."]}
+    {
+      "id": "G06-04-01-L001",
+      "title": "Connect school clues",
+      "phase": "model",
+      "outcomeIds": [
+        "ENG.6.1.L1."
+      ]
+    },
+    {
+      "id": "G06-04-01-L002",
+      "title": "Predict a classroom activity",
+      "phase": "guided",
+      "outcomeIds": [
+        "ENG.6.1.L1."
+      ]
+    },
+    {
+      "id": "G06-04-01-L003",
+      "title": "Predict a visitor's next step",
+      "phase": "transfer",
+      "outcomeIds": [
+        "ENG.6.1.L1."
+      ]
+    },
+    {
+      "id": "G06-04-01-L004",
+      "title": "Listen for an announcement's main topic",
+      "phase": "model",
+      "outcomeIds": [
+        "ENG.6.1.L2."
+      ]
+    },
+    {
+      "id": "G06-04-01-L005",
+      "title": "Replay and find announcement details",
+      "phase": "guided",
+      "outcomeIds": [
+        "ENG.6.1.L2."
+      ]
+    },
+    {
+      "id": "G06-04-01-L006",
+      "title": "Find details in a new announcement",
+      "phase": "independent",
+      "outcomeIds": [
+        "ENG.6.1.L2."
+      ]
+    },
+    {
+      "id": "G06-04-01-L007",
+      "title": "Check and compare Republic Day listening clues",
+      "phase": "model",
+      "outcomeIds": [
+        "ENG.6.1.L3."
+      ]
+    },
+    {
+      "id": "G06-04-01-L008",
+      "title": "Connect class-helper clues and infer the next action",
+      "phase": "guided",
+      "outcomeIds": [
+        "ENG.6.1.L3."
+      ]
+    },
+    {
+      "id": "G06-04-01-L009",
+      "title": "Build and apply class leader meaning",
+      "phase": "independent",
+      "outcomeIds": [
+        "ENG.6.1.L3."
+      ]
+    },
+    {
+      "id": "G06-04-01-L010",
+      "title": "Reflect on listening evidence",
+      "phase": "model",
+      "outcomeIds": [
+        "ENG.6.1.L4."
+      ]
+    }
   ],
-  "anim": {"cases": [
-    {"id": "school-clue-match", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly"], "action": "choose-flag-evidence"},
-    {"id": "classroom-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards"], "action": "predict-pair-survey"},
-    {"id": "visitor-prediction", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map"], "action": "predict-school-tour"},
-    {"id": "announcement-topic", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard"], "action": "pick-topic-assembly"},
-    {"id": "announcement-details", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine"], "action": "pick-place-main-hall"},
-    {"id": "independent-announcement-transfer", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine", "pick-place-main-hall", "start-independent-listening-transfer", "play-republic-day-announcement", "republic-day-announcement-heard", "pick-transfer-time-ten", "pick-transfer-place-garden"], "action": "pick-transfer-item-banner"},
-    {"id": "republic-day-meaning-model", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine", "pick-place-main-hall", "start-independent-listening-transfer", "play-republic-day-announcement", "republic-day-announcement-heard", "pick-transfer-time-ten", "pick-transfer-place-garden", "pick-transfer-item-banner", "start-listening-meaning-model", "predict-meaning-celebration", "play-republic-day-meaning-announcement", "republic-day-meaning-announcement-heard", "classify-meaning-flag-team", "classify-meaning-national-anthem"], "action": "compare-meaning-celebration-clues"},
-    {"id": "class-helper-responsibility-guided", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine", "pick-place-main-hall", "start-independent-listening-transfer", "play-republic-day-announcement", "republic-day-announcement-heard", "pick-transfer-time-ten", "pick-transfer-place-garden", "pick-transfer-item-banner", "start-listening-meaning-model", "predict-meaning-celebration", "play-republic-day-meaning-announcement", "republic-day-meaning-announcement-heard", "classify-meaning-flag-team", "classify-meaning-national-anthem", "compare-meaning-celebration-clues", "start-responsibility-guided-level", "play-responsibility-announcement", "responsibility-announcement-heard", "identify-responsibility-ended-routine", "connect-responsibility-book-and-shelf-clues"], "action": "infer-class-helper-next-action"},
-    {"id": "class-leader-independent-meaning-transfer", "seed": 1, "prefix": ["use-desk-lamp", "choose-assembly", "choose-flag-evidence", "start-classroom-prediction", "select-paired-desks", "select-question-cards", "predict-pair-survey", "start-visitor-prediction", "hear-school-bell", "select-visitor-badge", "select-campus-map", "predict-school-tour", "start-listening-main-topic", "play-school-announcement", "school-announcement-heard", "pick-topic-assembly", "start-guided-listening-details", "play-details-announcement", "details-announcement-heard", "pick-time-nine", "pick-place-main-hall", "start-independent-listening-transfer", "play-republic-day-announcement", "republic-day-announcement-heard", "pick-transfer-time-ten", "pick-transfer-place-garden", "pick-transfer-item-banner", "start-listening-meaning-model", "predict-meaning-celebration", "play-republic-day-meaning-announcement", "republic-day-meaning-announcement-heard", "classify-meaning-flag-team", "classify-meaning-national-anthem", "compare-meaning-celebration-clues", "start-responsibility-guided-level", "play-responsibility-announcement", "responsibility-announcement-heard", "identify-responsibility-ended-routine", "connect-responsibility-book-and-shelf-clues", "infer-class-helper-next-action", "start-independent-class-leader-transfer", "play-class-leader-assembly-announcement", "class-leader-announcement-heard", "class-leader-check-class-list", "class-leader-take-school-flag", "class-leader-order-duty-sequence"], "action": "class-leader-wait-for-everyone-ready"}
-  ]},
-  "art": {"line": "in_progress", "staging": {"cases": [{"id": "era-room-school-clues", "actor": "student", "seed": 1, "prefix": [], "action": "use-desk-lamp"}]}},
-  "life": {"cast": "solo"},
+  "anim": {
+    "cases": [
+      {
+        "id": "school-clue-match",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly"
+        ],
+        "action": "choose-flag-evidence"
+      },
+      {
+        "id": "classroom-prediction",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards"
+        ],
+        "action": "predict-pair-survey"
+      },
+      {
+        "id": "visitor-prediction",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map"
+        ],
+        "action": "predict-school-tour"
+      },
+      {
+        "id": "announcement-topic",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard"
+        ],
+        "action": "pick-topic-assembly"
+      },
+      {
+        "id": "announcement-details",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard",
+          "pick-topic-assembly",
+          "start-guided-listening-details",
+          "play-details-announcement",
+          "details-announcement-heard",
+          "pick-time-nine"
+        ],
+        "action": "pick-place-main-hall"
+      },
+      {
+        "id": "independent-announcement-transfer",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard",
+          "pick-topic-assembly",
+          "start-guided-listening-details",
+          "play-details-announcement",
+          "details-announcement-heard",
+          "pick-time-nine",
+          "pick-place-main-hall",
+          "start-independent-listening-transfer",
+          "play-republic-day-announcement",
+          "republic-day-announcement-heard",
+          "pick-transfer-time-ten",
+          "pick-transfer-place-garden"
+        ],
+        "action": "pick-transfer-item-banner"
+      },
+      {
+        "id": "republic-day-meaning-model",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard",
+          "pick-topic-assembly",
+          "start-guided-listening-details",
+          "play-details-announcement",
+          "details-announcement-heard",
+          "pick-time-nine",
+          "pick-place-main-hall",
+          "start-independent-listening-transfer",
+          "play-republic-day-announcement",
+          "republic-day-announcement-heard",
+          "pick-transfer-time-ten",
+          "pick-transfer-place-garden",
+          "pick-transfer-item-banner",
+          "start-listening-meaning-model",
+          "predict-meaning-celebration",
+          "play-republic-day-meaning-announcement",
+          "republic-day-meaning-announcement-heard",
+          "classify-meaning-flag-team",
+          "classify-meaning-national-anthem"
+        ],
+        "action": "compare-meaning-celebration-clues"
+      },
+      {
+        "id": "class-helper-responsibility-guided",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard",
+          "pick-topic-assembly",
+          "start-guided-listening-details",
+          "play-details-announcement",
+          "details-announcement-heard",
+          "pick-time-nine",
+          "pick-place-main-hall",
+          "start-independent-listening-transfer",
+          "play-republic-day-announcement",
+          "republic-day-announcement-heard",
+          "pick-transfer-time-ten",
+          "pick-transfer-place-garden",
+          "pick-transfer-item-banner",
+          "start-listening-meaning-model",
+          "predict-meaning-celebration",
+          "play-republic-day-meaning-announcement",
+          "republic-day-meaning-announcement-heard",
+          "classify-meaning-flag-team",
+          "classify-meaning-national-anthem",
+          "compare-meaning-celebration-clues",
+          "start-responsibility-guided-level",
+          "play-responsibility-announcement",
+          "responsibility-announcement-heard",
+          "identify-responsibility-ended-routine",
+          "connect-responsibility-book-and-shelf-clues"
+        ],
+        "action": "infer-class-helper-next-action"
+      },
+      {
+        "id": "class-leader-independent-meaning-transfer",
+        "seed": 1,
+        "prefix": [
+          "use-desk-lamp",
+          "choose-assembly",
+          "choose-flag-evidence",
+          "start-classroom-prediction",
+          "select-paired-desks",
+          "select-question-cards",
+          "predict-pair-survey",
+          "start-visitor-prediction",
+          "hear-school-bell",
+          "select-visitor-badge",
+          "select-campus-map",
+          "predict-school-tour",
+          "start-listening-main-topic",
+          "play-school-announcement",
+          "school-announcement-heard",
+          "pick-topic-assembly",
+          "start-guided-listening-details",
+          "play-details-announcement",
+          "details-announcement-heard",
+          "pick-time-nine",
+          "pick-place-main-hall",
+          "start-independent-listening-transfer",
+          "play-republic-day-announcement",
+          "republic-day-announcement-heard",
+          "pick-transfer-time-ten",
+          "pick-transfer-place-garden",
+          "pick-transfer-item-banner",
+          "start-listening-meaning-model",
+          "predict-meaning-celebration",
+          "play-republic-day-meaning-announcement",
+          "republic-day-meaning-announcement-heard",
+          "classify-meaning-flag-team",
+          "classify-meaning-national-anthem",
+          "compare-meaning-celebration-clues",
+          "start-responsibility-guided-level",
+          "play-responsibility-announcement",
+          "responsibility-announcement-heard",
+          "identify-responsibility-ended-routine",
+          "connect-responsibility-book-and-shelf-clues",
+          "infer-class-helper-next-action",
+          "start-independent-class-leader-transfer",
+          "play-class-leader-assembly-announcement",
+          "class-leader-announcement-heard",
+          "class-leader-check-class-list",
+          "class-leader-take-school-flag",
+          "class-leader-order-duty-sequence"
+        ],
+        "action": "class-leader-wait-for-everyone-ready"
+      }
+    ]
+  },
+  "art": {
+    "line": "in_progress",
+    "staging": {
+      "cases": [
+        {
+          "id": "era-room-school-clues",
+          "actor": "student",
+          "seed": 1,
+          "prefix": [],
+          "action": "use-desk-lamp"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
   "engine": "plain",
-  "style": {"pack": "cozy-room-3d", "contract": "G06-04-01-COZY-ROOM-VISUALS-v1"},
-  "look": {"dimension": "3d", "style": "cozy stylised room exploration", "stylisation": "One consistent Cozy Room visual language across the bedroom, classroom and school entrance: warm textured wood, soft plaster and fabric materials, rounded authored props, golden-hour lighting, and selective teal, coral and sky-blue accents.", "palette": ["#f6ead7", "#315348", "#d38c4c", "#d88369", "#a8d7e4"], "camera": "First-person room view", "conceit": "A room becomes an interactive English learning space"},
+  "style": {
+    "pack": "cozy-room-3d",
+    "contract": "G06-04-01-COZY-ROOM-VISUALS-v1"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "cozy stylised room exploration",
+    "stylisation": "One consistent Cozy Room visual language across the bedroom, classroom and school entrance: warm textured wood, soft plaster and fabric materials, rounded authored props, golden-hour lighting, and selective teal, coral and sky-blue accents.",
+    "palette": [
+      "#f6ead7",
+      "#315348",
+      "#d38c4c",
+      "#d88369",
+      "#a8d7e4"
+    ],
+    "camera": "First-person room view",
+    "conceit": "A room becomes an interactive English learning space"
+  },
   "domain": "English listening preparation prototype",
-  "platforms": ["tablet"],
+  "platforms": [
+    "tablet"
+  ],
   "orientation": "landscape",
-  "claims": {"knowledge": false, "agents": false},
-  "ux": {"loss": "none", "numericMeters": false, "turnLimits": false, "consequences": "reaction"},
-  "notext": {"textDriven": true, "endings": "single"}
+  "claims": {
+    "knowledge": false,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
 }

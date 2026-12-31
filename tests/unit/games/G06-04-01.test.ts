@@ -340,3 +340,42 @@ describe('My Daily Adventure lunch hall (L159)', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('My Daily Adventure morning (shared kernel)', () => {
+  const load = () => {
+    const win: Record<string, any> = {};
+    new Function('window', readFileSync(join(gamesDir, id, 'game', 'rules.js'), 'utf8'))(win);
+    return win.GAME_RULES;
+  };
+  const begin = (R: any) => { const s = R.init(); R.apply(s, { id: 'start' }); return s; };
+
+  it('has fifteen different tasks, each with a different second version, and at least three choices', () => {
+    const R = load();
+    const all = R.TASKS.flatMap((t: any) => t.v.map((q: any) => JSON.stringify([q.say, q.good, q.time])));
+    expect(R.TASKS).toHaveLength(15);
+    expect(new Set(all).size).toBe(30);
+    expect(R.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.spots.length < 3)).toEqual([]);
+    expect(R.TASKS.filter((t: any) => t.v[0].type === 'say').length).toBeLessThanOrEqual(5);
+  });
+
+  it('counts a task as independent only without a mistake or a hint, then gives a new one', () => {
+    const R = load();
+    const s = begin(R);
+    R.apply(s, { id: 't-park' });
+    expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_EX_ROUTE_EVIDENCE' });
+    for (const action of ['t-bakery', 't-busstop', 'next']) R.apply(s, { id: action });
+    expect(R.taskId(s)).toBe('G06-04-01-L149-walk-1');
+    for (const action of R.solve(s)) { R.apply(s, { id: action }); if (s.events.some((e: any) => e.type === 'level_completed')) break; }
+    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 2 });
+  });
+
+  it('reaches the end of the morning from every look', () => {
+    const R = load();
+    for (let look = 0; look < R.LOOKS; look += 1) {
+      const s = R.init();
+      R.apply(s, { id: `look-${look}` });
+      for (const action of R.solve(s)) R.apply(s, { id: action });
+      expect([s.done, s.look]).toEqual([true, look]);
+    }
+  });
+});

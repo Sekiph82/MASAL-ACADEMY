@@ -28,6 +28,7 @@ css.textContent = `
 #day .say{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,60%);padding:9px 14px;border-radius:16px;background:#fff;color:#14233f;font-size:19px;line-height:1.3;font-weight:600;box-shadow:0 4px 14px #0004;pointer-events:none}
 #day .spot{position:absolute;transform:translate(-50%,-50%);width:88px;height:96px;border:0;background:transparent;cursor:pointer}
 #day .spot.done{outline:4px solid #2fd07a;border-radius:18px}
+#day .mute{position:absolute;z-index:5;top:6px;right:8px;width:52px;height:52px;border:0;border-radius:50%;background:#14233fdd;color:#fff;font-size:22px}
 #day .bar{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #day .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #day .bar button{pointer-events:auto;min-height:52px;min-width:56px;padding:8px 18px;border:3px solid #2f9e8f;border-radius:22px;background:#fff;color:#14233f;font-family:inherit;font-size:20px;font-weight:700;box-shadow:0 3px 10px #0004}
@@ -35,7 +36,9 @@ css.textContent = `
 #day .sentence{padding:6px 14px;border-radius:12px;background:#14233fee;color:#ffd21f;font-size:20px;font-weight:700}
 #day [hidden]{display:none!important}`;
 const root = $('div', '', document.body); root.id = 'day';
-const task = $('div', 'task', root); task.setAttribute('role', 'status');
+const task = $('div', 'task', root); task.setAttribute('role', 'status'); task.dataset.gaGoal = '';
+const mute = $('button', 'mute', root); mute.type = 'button'; mute.id = 'mute'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sesi kapat veya aç'); mute.setAttribute('aria-pressed', 'false');
+mute.addEventListener('click', () => { wake(); setMuted(!muted); });
 const bubble = $('div', 'say', root); bubble.lang = 'en';
 const spotLayer = $('div', '', root);
 const bar = $('div', 'bar', root), whyBox = $('div', 'why', bar), sentence = $('div', 'sentence', bar), row = $('div', 'row', bar);
@@ -59,7 +62,7 @@ function voice(text) {
     o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.08);
   }
 }
-const setMuted = (value) => { muted = !!value; if (hall) { if (muted) hall.pause(); else hall.play().catch(() => {}); } };
+const setMuted = (value) => { muted = !!value; const b = document.querySelector('#day .mute'); if (b) { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(muted)); } if (hall) { if (muted) hall.pause(); else hall.play().catch(() => {}); } };
 
 // ---- scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -110,6 +113,7 @@ function save() {
 function act(action) {
   const before = K.api.state();
   if (!K.api.step(action)) return;
+  row.dataset.gaConfirmed = action;
   const after = K.api.state();
   let wrong = false;
   for (const e of after.events) { bridge.emit(e.type, e.payload); if (e.type === 'attempt' && !e.payload.correct) wrong = true; if (e.type === 'level_completed') play('level-complete'); }
@@ -157,9 +161,12 @@ function render() {
   row.replaceChildren(); spotLayer.replaceChildren();
   if (intro) {
     LOOKS.forEach((_, i) => { const b = button(spotLayer, `look-${i}`, ''); b.className = 'spot'; b.dataset.look = i; b.setAttribute('aria-label', `${i + 1}. görünüm`); if (i === s.look) b.classList.add('done'); });
-    button(row, 'start', 'Güne başla ▶');
+    button(row, 'start', 'Güne başla ▶').dataset.gaPrompt = 'start';
+    button(row, 'listen', '↻ Tekrar dinle', () => { spoken = ''; render(); });
     return;
   }
+  // The same line again, spoken and on screen.
+  button(row, 'listen', '↻ Tekrar dinle', () => { spoken = ''; render(); });
   if (s.step !== 'play') return;
   if (q.type === 'words') for (const w of q.spots) { if (!s.seq.includes(w)) button(row, `t-${w}`, w); }
   else if (q.type === 'say') for (const line2 of mix(q.spots, key)) button(row, `t-${line2}`, line2);
@@ -169,7 +176,7 @@ function render() {
     if (s.seq.includes(id)) b.classList.add('done');
   }
   if (s.seq.length && q.type !== 'say') button(row, 'undo', '↶ Geri al');
-  if (!s.hint && !s.msg) button(row, 'hint', 'İpucu');
+  if (!s.hint) button(row, 'hint', 'İpucu');
 }
 
 function walkTo(id) {
