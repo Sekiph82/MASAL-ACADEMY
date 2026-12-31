@@ -25,7 +25,7 @@
     actors: [who('dede', 'Rafet Dede', 'dede-bak', 30, 78, 44), NERMIN], home: [58, 80],
     card: { word: 'Saygı', def: 'Değeri, üstünlüğü, yaşlılığı, yararlılığı, kutsallığı dolayısıyla bir kimseye, bir şeye karşı dikkatli, özenli, ölçülü davranmaya sebep olan sevgi duygusu.', ours: 'Karşındakini küçük düşürmeden, onun yapabildiğine yer bırakarak davranmak da saygıdır.' },
     variants: [{
-      intro: 'Rafet Dede pazardan dönmüş, evinin önünde duruyor. Dokunup bak, sor; sonra eksik olanı sürükle.',
+      intro: 'Rafet Dede pazardan dönmüş, evinin önünde duruyor. Dokunup bak, sor; sonra eksik olanı götür.',
       props: [S('i-elma', 40, 80, 11)],
       looks: [
         L('yer', 40, 80, 'Yerdekiler', 'Filenin sapı kopmuş; elmalar yere dağılmış.'),

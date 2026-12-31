@@ -27,5 +27,5 @@ vatan, millet, bayrak, şehitlik, gazilik tanımları ve DKAB.6.3.2 b metinleri 
 Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.
 
 ## Kaynak oyun
-mintdotgg/mint-playground, `experiences/boulder-cove`, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a, MIT (kök LICENSE; dosyada telif sahibi satırı yok). Lisans: `game/licenses/mint-playground-MIT.txt`.
+mintdotgg/mint-playground, `experiences/boulder-cove`, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a, MIT (kök LICENSE; dosyada telif sahibi satırı yok). Lisans: `game/THIRD_PARTY/boulder-cove-LICENSE`.
 Uyarlanan yalnız düzen fikri: komşunun yanına nesne götürüp vermek, taşınan nesnenin oyuncunun elinde görünmesi (`deliverTo`, taşıma). Kod satırı kopyalanmadı; model, görsel, ses alınmadı.

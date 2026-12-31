@@ -1,8 +1,12 @@
 # İyilik Şehri (G06-06-07)
 
-Din Kültürü ve Ahlak Bilgisi, 2026-2027 programı. 20 level: DKAB.6.3.2 (1-13), DKAB.6.3.4 (14-20).
+Din Kültürü ve Ahlak Bilgisi, 2026-2027 programı. Sahip kararı (31 Aralık): “Boulder Cove” gibi oynanan 3B ada.
 
-Akış: dokun ve yakından bak → sor → nesneyi sahnede yerine sürükle (ya da dokun-dokun) → dene → sonuç → şehir haritası.
+**Adım A (şimdiki sürüm):** yürünebilen ada, takip eden kamera, meyve ağaçları ve deniz kabuğu toplama, cep, bir oda (Nermin Abla’nın dükkânı), dört komşu ve dilekleri, İmece sayacı (8), evin yükselişi, adanın içinde dört ihtiyaç (DKAB.6.3.2). Öbür 16 iş ve DKAB.6.3.4 henüz adaya taşınmadı (içerik: `game/content.js`, `design/icerik-20-level.js`, `design/KALAN_LEVELLER.md`). Balık, böcek, fide dikme, kayıp eşya henüz yok.
+
+Kaynak: github.com/mintdotgg/mint-playground, `experiences/boulder-cove`, MIT, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a. Lisans: `game/THIRD_PARTY/boulder-cove-LICENSE`. Kaynağın modeli, resmi, sesi, adı ya da metni kullanılmadı; bütün 3B biçimler ve dokular kodla yapıldı.
+
+Kontrol: yürü (sol alttaki oklar, yere dokunma, WASD), bir etikete dokun (çocuk oraya yürür ve yapar), sağ alttaki düğme yakındakini yapar.
 
 Doğrulama (depo kökünden):
 

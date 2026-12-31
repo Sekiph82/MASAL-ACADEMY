@@ -1,14 +1,22 @@
 // İyilik Şehri (G06-06-07) — saf kurallar (DOM yok). GAME_CONTRACT v1. İçerik content.js'ten gelir.
-// Döngü: dünyada bak / sor → nesneyi al, yerine koy (gerekirse çevir) → “dene” → dünyada sonucu gör → şehir haritası.
+// Döngü: adada yürü → bak / sor → nesneyi al, yerine koy → sonucu gör → İmece taşı. Arada meyve ve deniz kabuğu toplayıp komşulara götür.
+// Adada ilk N iş oynanır; content.js’teki öbür işler sonraki adımda adaya taşınacak (design/KALAN_LEVELLER.md).
 (() => {
   const C = window.IS_CONTENT;
   const GAME = 'G06-06-07';
   const pad = (n) => String(n).padStart(2, '0');
-  const LEVELS = C.TASKS.map((t, i) => ({ id: `${GAME}-L${pad(i + 1)}`, n: i + 1, phase: t.phase, title: t.title }));
+  const N = 4;
+  const LEVELS = C.TASKS.slice(0, N).map((t, i) => ({ id: `${GAME}-L${pad(i + 1)}`, n: i + 1, phase: t.phase, title: t.title }));
   const CODES = ['E_IHTIYAC', 'E_ONUR', 'E_BEKLE', 'E_SIRA', 'E_KANIT'];
   const ERROR_TO_LEVEL = Object.fromEntries(CODES.map((c) => [c, LEVELS[0].id]));
-  const VERSION = 2;
+  const VERSION = 3;
   const MIN_NOTES = 2;
+  const GOAL = 8; // İmece: 4 ihtiyaç + 4 ayrı komşu
+  const PEOPLE = ['nermin', 'dede', 'deniz', 'sevim'];
+  const GOODS = ['apple', 'fig', 'shell'];
+  const WISHES = { nermin: [['fig', 1], ['shell', 1], ['apple', 2]], dede: [['apple', 2], ['fig', 1], ['shell', 2]], deniz: [['shell', 2], ['apple', 1], ['fig', 2]], sevim: [['apple', 1], ['shell', 1], ['fig', 1]] };
+  /** Süren ihtiyaçta rol alan komşu o sırada istek dilemez. */
+  const busy = (S, id) => ['explore', 'result', 'card'].includes(S.stage) && C.TASKS[S.k].actors.some((a) => a.id === id);
 
   const rnd = (S) => { S.r2 = (S.r2 + 0x6d2b79f5) >>> 0; let v = S.r2; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; };
   const shuffle = (S, a) => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -49,14 +57,15 @@
     S.order = shuffle(S, v.items.map((i) => i.id));
   }
   function init(seed) {
-    const S = { v: VERSION, seed, r2: (seed >>> 0) || 1, k: 0, vi: 0, tries: 0, streak: 0, done: [], errors: {}, count: { total: 0, correct: 0, independent: 0 }, events: [] };
+    const S = { v: VERSION, seed, r2: (seed >>> 0) || 1, k: 0, vi: 0, tries: 0, streak: 0, done: [], errors: {}, count: { total: 0, correct: 0, independent: 0 }, events: [],
+      pocket: { apple: 0, fig: 0, shell: 0 }, wish: Object.fromEntries(PEOPLE.map((p) => [p, { t: WISHES[p][0][0], n: WISHES[p][0][1] }])), wishNo: Object.fromEntries(PEOPLE.map((p) => [p, 0])), helped: [], stones: 0 };
     open(S);
     started(S);
     return S;
   }
   /** Kayıt: sürüm ve içerik uyuyorsa aynen; uymuyorsa null. */
   function migrate(old) {
-    if (!old || old.v !== VERSION || !Array.isArray(old.notes) || !Array.isArray(old.done) || !old.count || !old.errors || !old.placed) return null;
+    if (!old || old.v !== VERSION || !old.pocket || !old.wish || !Array.isArray(old.helped) || old.k >= N || !Array.isArray(old.notes) || !Array.isArray(old.done) || !old.count || !old.errors || !old.placed) return null;
     const v = C.TASKS[old.k]?.variants[old.vi];
     if (!v || old.notes.some((n) => !noteText(v, n))) return null;
     if (Object.entries(old.placed).some(([i, p]) => !v.items.some((x) => x.id === i) || !v.spots.some((s) => s.id === p.s))) return null;
@@ -102,6 +111,13 @@
     if (S.stage === 'card') return new Set(['map']);
     if (S.stage === 'map') return new Set(['go']);
     const v = variant(S);
+    if (S.stage === 'free') {
+      const p = PEOPLE.find((x) => !S.helped.includes(x));
+      const w = p && S.wish[p];
+      if (!p) return new Set();
+      if (!w) return new Set([`wish-${p}`]);
+      return new Set([S.pocket[w.t] >= w.n ? `give-${p}` : `get-${w.t}`]);
+    }
     const miss = v.need.find((n) => !has(S, n)) ?? (S.notes.length < MIN_NOTES ? v.looks.find((l) => !has(S, l.id))?.id : null);
     if (miss) {
       if (look(v, miss)) return new Set([`look-${miss}`]);
@@ -126,7 +142,7 @@
   }
 
   const RULES = {
-    LEVELS, CODES, ERROR_TO_LEVEL, VERSION, MIN_NOTES, task, variant, noteText, failing, evidence, init, migrate, goodActions,
+    LEVELS, CODES, ERROR_TO_LEVEL, VERSION, MIN_NOTES, GOAL, PEOPLE, GOODS, busy, task, variant, noteText, failing, evidence, init, migrate, goodActions,
     actions(S) {
       const a = [];
       if (S.stage === 'explore') {
@@ -148,6 +164,15 @@
       } else if (S.stage === 'result') a.push({ id: 'next', type: 'next' });
       else if (S.stage === 'card') a.push({ id: 'map', type: 'map' });
       else if (S.stage === 'map') a.push({ id: 'go', type: 'go' });
+      if (S.stage !== 'done') {
+        for (const g of GOODS) if (S.pocket[g] < 6) a.push({ id: `get-${g}`, type: 'get' });
+        for (const p of PEOPLE) {
+          if (busy(S, p)) continue;
+          const w = S.wish[p];
+          if (!w) a.push({ id: `wish-${p}`, type: 'wish' });
+          else if (S.pocket[w.t] >= w.n) a.push({ id: `give-${p}`, type: 'give' });
+        }
+      }
       a.push({ id: 'idle', idle: true });
       return a;
     },
@@ -155,6 +180,15 @@
       S.events = [];
       const id = a.id;
       if (!RULES.actions(S).some((x) => x.id === id) || id === 'idle') return;
+      const stone = () => { S.stones += 1; if (S.done.length >= N && S.stones >= GOAL) S.stage = 'done'; };
+      if (id.startsWith('get-')) { S.pocket[id.slice(4)] += 1; return; }
+      if (id.startsWith('wish-')) { const p = id.slice(5), w = WISHES[p][(S.wishNo[p] += 1) % WISHES[p].length]; S.wish[p] = { t: w[0], n: w[1] }; return; }
+      if (id.startsWith('give-')) {
+        const p = id.slice(5), w = S.wish[p];
+        S.pocket[w.t] -= w.n; S.wish[p] = null;
+        if (!S.helped.includes(p)) { S.helped.push(p); stone(); }
+        return;
+      }
       const v = variant(S);
       const note = (n) => { if (!S.notes.includes(n)) S.notes.push(n); };
       const rest = id.slice(id.indexOf('-') + 1);
@@ -179,14 +213,15 @@
         const d = S.done[S.done.length - 1];
         emit(S, 'level_completed', { levelId: levelId(S), phase: LEVELS[d.k].phase, tasksTotal: 1, tasksCorrect: S.result.first ? 1 : 0, tasksIndependentCorrect: S.result.clean && S.result.first ? 1 : 0 });
         S.stage = 'map';
+        S.stones += 1;
       } else if (id === 'go') {
-        if (S.k < C.TASKS.length - 1) { Object.assign(S, { k: S.k + 1, vi: 0, tries: 0, streak: 0 }); open(S); started(S); return; }
-        S.stage = 'done';
+        if (S.k < N - 1) { Object.assign(S, { k: S.k + 1, vi: 0, tries: 0, streak: 0 }); open(S); started(S); return; }
+        S.stage = S.stones >= GOAL ? 'done' : 'free';
       }
     },
     status(S) { return S.stage === 'done' ? 'won' : 'playing'; },
-    phase(S) { return S.stage === 'done' ? 'done' : task(S).phase; },
-    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, S.done.length / C.TASKS.length); },
+    phase(S) { return S.stage === 'done' ? 'done' : S.stage === 'free' ? 'free' : task(S).phase; },
+    progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, S.stones / GOAL); },
     tags(S, a) {
       if (!['take', 'put', 'try'].includes(a.type)) return [];
       return [`K1:${goodActions(S).has(a.id) ? 'follow' : 'violate'}`];

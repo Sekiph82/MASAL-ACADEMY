@@ -1,4 +1,4 @@
-# Seviye planı: 20 oynanabilir level (21-180: KALAN_LEVELLER.md)
+# Seviye planı: adada 4 level oynanır (adım A); 5-20 içeriği hazır, adaya taşınacak; 21-180: KALAN_LEVELLER.md
 
 | Level | Ad | Aşama | Kazanım | Çocuğun yaptığı | İlk durum | Durum sayısı | Hata kodları |
 |---|---|---|---|---|---|---|---|

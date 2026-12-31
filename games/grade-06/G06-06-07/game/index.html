@@ -6,47 +6,46 @@
 <title>İyilik Şehri</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css" />
+<link rel="modulepreload" href="assets/three/three.module.js"><link rel="modulepreload" href="assets/three/three.core.js">
 </head>
 <body>
-<main id="app">
-  <header>
-    <div class="brand"><h1 data-i18n="title">İyilik Şehri</h1><p id="where"></p></div>
-    <p id="goal" data-ga-goal></p>
-    <span id="meter" aria-hidden="true"></span>
-    <button id="book-btn" type="button"></button>
-    <button id="hint" type="button" data-ga-action="hint"></button>
-    <button id="mute" type="button" aria-pressed="false"></button>
+<main id="app" data-ga-world data-ga-art-stage>
+  <canvas id="view" role="img" aria-label="İyilik Şehri adası"></canvas>
+  <div id="marks"></div>
+  <header id="top">
+    <div class="brand"><h1 data-i18n="title">İyilik Şehri</h1><p id="goal" data-ga-goal></p></div>
+    <div id="wishes"></div>
+    <div id="side"><div id="meter"><span data-i18n="ui.meter">İmece</span><b id="meter-n"></b><i><u id="meter-bar"></u></i></div><button id="mute" type="button" aria-pressed="false"></button></div>
   </header>
-  <section id="stage" data-ga-world data-ga-art-stage>
-    <div id="backdrop" aria-hidden="true"></div>
-    <div id="world">
-      <img id="bg" alt="">
-      <div id="actors"></div>
-      <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div id="props"></div>
-      <div id="frame" hidden></div>
-      <div id="player" class="actor"><img id="kid" alt=""></div>
-      <div id="map"></div>
-      <div id="spots"></div>
-      <div id="bubbles"></div>
-    </div>
-    <div id="say"><p id="feedback" role="status"></p></div>
-    <div id="go"></div>
-    <section id="outcome" hidden></section>
-    <div id="items" role="group" data-i18n-label="ui.cart"></div>
-    <aside id="book" hidden>
-      <h2 data-i18n="ui.bookTitle">Defterim</h2>
-      <p id="book-help"></p>
-      <ul id="notes"></ul>
-    </aside>
-    <p id="sound-caption" data-masal-caption aria-live="polite"></p>
+  <div id="say"><p id="feedback" role="status"></p><button id="hint" type="button" data-ga-action="hint" data-i18n="ui.hint"></button></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="banter" hidden></div>
+  <section id="bubble" hidden></section>
+  <section id="outcome" hidden></section>
+  <button id="guide" type="button" hidden></button>
+  <div id="pocket"></div>
+  <button id="drop" type="button" data-ga-action="drop" data-i18n="ui.drop" hidden></button>
+  <div id="pad" role="group" data-i18n-label="ui.pad">
+    <button type="button" data-dir="up" data-i18n-label="ui.up">▲</button>
+    <button type="button" data-dir="left" data-i18n-label="ui.left">◀</button>
+    <button type="button" data-dir="down" data-i18n-label="ui.down">▼</button>
+    <button type="button" data-dir="right" data-i18n-label="ui.right">▶</button>
+  </div>
+  <button id="act" type="button" data-i18n-label="ui.action"></button>
+  <section id="start">
+    <h2 id="start-title"></h2>
+    <p data-i18n="start.text"></p>
+    <button id="start-go" type="button" class="big" data-i18n="start.go"></button>
   </section>
+  <div id="fade"></div>
+  <p id="sound-caption" data-masal-caption aria-live="polite"></p>
   <section id="end" hidden>
     <div class="sheet">
       <h2 id="end-title"></h2>
       <p id="end-sum"></p>
       <ol id="album"></ol>
-      <button type="button" data-ga-restart data-i18n="ui.again">Baştan oyna</button>
+      <button type="button" id="keep" class="big" data-i18n="ui.keep"></button>
+      <button type="button" class="big soft" data-ga-restart data-i18n="ui.again"></button>
     </div>
   </section>
 </main>
