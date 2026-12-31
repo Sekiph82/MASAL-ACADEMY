@@ -37,7 +37,47 @@
     "kind": "project",
     "license": "project-original",
     "note": "oyunun kendi ekran görüntüsü",
-    "sha256": "e6f6bc5cb0f7fd4d038cd93fa4493689ada81e8d5a0811c29f98d8e4e66ff15f"
+    "sha256": "2cbc6707e38f8241e9ffd3692e5a33228003ec29aab660a2c0a93344babb7832"
+   }
+  },
+  {
+   "path": "era/rock.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "bu oyun için Codex ImageGen ile üretildi; istem art/imagegen.json",
+    "sha256": "7bc2ba65701cf23b92dcc4950ba7ccd5d438180a250a8f43f52c67540fd40df3"
+   }
+  },
+  {
+   "path": "era/ash.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "bu oyun için Codex ImageGen ile üretildi; istem art/imagegen.json",
+    "sha256": "63c96df845340b098c2b95d4342a61bf5392797653e1416947421d39634c1404"
+   }
+  },
+  {
+   "path": "era/suit.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "bu oyun için Codex ImageGen ile üretildi; istem art/imagegen.json",
+    "sha256": "52b534c805ae7594019fa4cc3187bdd0a35b2411ddf5a23cd84013ad55eb1a17"
+   }
+  },
+  {
+   "path": "era/clouds.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "bu oyun için Codex ImageGen ile üretildi; istem art/imagegen.json",
+    "sha256": "ef10db78b9767a641884ae44df2c89dd4fe0e6a0f83dc9ace2586289bcb7fc55"
    }
   }
  ]

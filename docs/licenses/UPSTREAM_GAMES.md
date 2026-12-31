@@ -41,3 +41,7 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 
 ## Ortak öğrenme motoru (31 Aralık 2026)
 - Wildblocks (a-better-life/wildblocks, commit 8bcd299e837c2d159eff400db7b9050f72bddc51, MIT, Copyright (c) 2026 Brandon Turner): `js/math.js` içindeki görev seçme yöntemi `packages/learning-engine` için TypeScript'e uyarlandı. Lisans metni: `packages/learning-engine/THIRD_PARTY.md`. İçerik, çizim ve ses alınmadı.
+
+## Kullanılan kitaplık (31 Aralık 2026)
+
+- three.js r187 (MIT, https://github.com/mrdoob/three.js): G06-02-18 Termal Mühendis çizimi; paket ve lisans metni `games/grade-06/G06-02-18/game/assets/three/`. Oyunun yapım rehberi ve istemi: "Prompt and build notes by wood (@woodxbt)".

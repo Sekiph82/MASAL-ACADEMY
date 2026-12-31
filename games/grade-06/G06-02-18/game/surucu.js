@@ -6,35 +6,51 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const Y = V(0, 1, 0);
 export const JOINTS = ['footL', 'footR', 'kneeL', 'kneeR', 'hipL', 'hipR', 'chest', 'neck', 'head', 'shL', 'shR', 'elL', 'elR', 'haL', 'haR'];
 
-function fabric(base, seed, worn) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() > 0.55 ? `rgba(40,10,5,${rnd() * 0.12})` : `rgba(255,220,180,${rnd() * 0.07})`; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 256, rnd() * 9 + 1, rnd() * 3 + 1, rnd() * 3, 0, 7); g.fill(); }
-  g.strokeStyle = 'rgba(60,14,4,.35)'; g.lineWidth = 1.5;
-  for (const y of [34, 128, 214]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y + 6); g.stroke(); }
-  if (worn) for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(25,18,16,${rnd() * 0.25})`; g.fillRect(rnd() * 256, 180 + rnd() * 76, rnd() * 7, 2); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-}
 /** Kenar ışığı: yolcu karanlıkta da ateşte de seçilir. */
 function rim(m, color = 'vec3(1.0,0.38,0.12)', power = 0.55) {
   m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat rimv=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=${color}*rimv*${power.toFixed(2)};`); };
   m.customProgramCacheKey = () => `rim${color}${power}`;
   return m;
 }
-/** Boyu 1 olan, iki ucu yuvarlak, kıvrımlı kol/bacak parçası. r: alttan üste yarıçaplar. */
-function limbGeo(r, folds = 0.05, seed = 1) {
-  const pts = [V(0.001, -0.5 - r[0] * 0.8)];
-  const N = 22;
-  pts.push(V(r[0] * 0.75, -0.5 - r[0] * 0.5));
-  for (let i = 0; i <= N; i++) {
-    const t = i / N, f = t * (r.length - 1), k = Math.min(r.length - 2, Math.floor(f)), rr = r[k] + (r[k + 1] - r[k]) * (f - k);
-    pts.push(V(rr * (1 + folds * Math.sin(t * 31 + seed) * Math.sin(t * 13 + seed * 2)), t - 0.5));
+/** Üç eklemden geçen kesintisiz giysi borusu: eklem yumuşak bükülür, dirsek ve dizde kumaş kırışır. */
+function sleeve(radii, mat, seed, { flat = 1, folds = 0.085, rings = 34, around = 18 } = {}) {
+  const n = (rings + 1) * (around + 1), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+  for (let r = 0; r < rings; r++) for (let k = 0; k < around; k++) { const a = r * (around + 1) + k, b = a + 1, c = a + around + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  for (let r = 0; r <= rings; r++) for (let k = 0; k <= around; k++) uv.set([k / around * 2, r / rings * 2.6], (r * (around + 1) + k) * 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+  const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.frustumCulled = false;
+  const P = V(), T = V(), N = V(), B = V(), Q = V(), m1 = V(), m2 = V(), last = V();
+  const radius = (t) => { const f = t * (radii.length - 1), k = Math.min(radii.length - 2, Math.floor(f)); return radii[k] + (radii[k + 1] - radii[k]) * (f - k); };
+  /** a: başlangıç, m: orta eklem, b: uç, side: kesitin geniş yönü. */
+  function set(a, m, b, side) {
+    m1.copy(a).lerp(m, 0.72); m2.copy(b).lerp(m, 0.72);
+    const at = (t, out) => {
+      if (t < 0.36) return out.copy(a).lerp(m1, t / 0.36);
+      if (t > 0.64) return out.copy(m2).lerp(b, (t - 0.64) / 0.36);
+      const u = (t - 0.36) / 0.28;
+      return out.copy(m1).multiplyScalar((1 - u) * (1 - u)).addScaledVector(m, 2 * u * (1 - u)).addScaledVector(m2, u * u);
+    };
+    last.copy(side);
+    for (let r = 0; r <= rings; r++) {
+      const t = r / rings;
+      at(t, P); at(Math.min(1, t + 0.02), T).sub(at(Math.max(0, t - 0.02), Q)).normalize();
+      N.copy(last).addScaledVector(T, -last.dot(T)).normalize(); last.copy(N); B.crossVectors(T, N);
+      const joint = Math.exp(-(((t - 0.5) / 0.17) ** 2)), ends = Math.exp(-(((t - 0.93) / 0.07) ** 2));
+      const cap = t < 0.06 ? Math.sqrt(Math.max(0.05, t / 0.06)) : t > 0.95 ? Math.sqrt(Math.max(0.05, (1 - t) / 0.05)) : 1;
+      for (let k = 0; k <= around; k++) {
+        const ang = k / around * Math.PI * 2;
+        const wr = Math.sin(t * 74 + 2.4 * Math.sin(ang * 2 + seed) + seed) * (joint + ends * 0.8) + 0.45 * Math.sin(t * 27 + ang * 3 + seed * 2);
+        const rr = radius(t) * cap * (1 + folds * wr);
+        const i = (r * (around + 1) + k) * 3, cx = Math.cos(ang) * rr, cy = Math.sin(ang) * rr * flat;
+        pos[i] = P.x + N.x * cx + B.x * cy; pos[i + 1] = P.y + N.y * cx + B.y * cy; pos[i + 2] = P.z + N.z * cx + B.z * cy;
+      }
+    }
+    g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   }
-  const e = r[r.length - 1];
-  pts.push(V(e * 0.75, 0.5 + e * 0.5), V(0.001, 0.5 + e * 0.8));
-  return new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p.x, p.y)), 16);
+  return { mesh, set };
 }
+
 function roundedBox(w, h, d, r) {
   const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), p = g.attributes.position, v = V(), c = V();
   for (let i = 0; i < p.count; i++) {
@@ -72,10 +88,10 @@ function boardMesh() {
   return g;
 }
 
-export function createRider() {
-  const orange = fabric('#f2661c', 11, false), worn = fabric('#e65d18', 29, true);
-  const suit = rim(new THREE.MeshStandardMaterial({ map: orange, roughness: 0.72, emissive: 0x3a0e00 }));
-  const suit2 = rim(new THREE.MeshStandardMaterial({ map: worn, roughness: 0.78, emissive: 0x330c00 }));
+export function createRider(tex) {
+  const cloth = tex.suit;
+  const suit = rim(new THREE.MeshStandardMaterial({ map: cloth, bumpMap: cloth, bumpScale: 1.6, color: 0xffd9c4, roughness: 0.76, emissive: 0x2a0a00 }));
+  const suit2 = rim(new THREE.MeshStandardMaterial({ map: cloth, bumpMap: cloth, bumpScale: 2, color: 0xc9a08c, roughness: 0.82, emissive: 0x200800 }));
   const dark = rim(new THREE.MeshStandardMaterial({ color: 0x24222a, roughness: 0.6 }), 'vec3(0.45,0.5,1.0)', 0.45);
   const black = new THREE.MeshStandardMaterial({ color: 0x121116, roughness: 0.45, metalness: 0.25 });
   const white = rim(new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.28, metalness: 0.08 }), 'vec3(1.0,0.55,0.25)', 0.5);
@@ -87,17 +103,14 @@ export function createRider() {
   const root = new THREE.Group(), body = new THREE.Group(), board = boardMesh();
   root.add(body, board);
   const mesh = (g, m, parent = body) => { const o = new THREE.Mesh(g, m); o.castShadow = true; parent.add(o); return o; };
-  const limbs = [];
-  const limb = (a, b, radii, mat, seed, folds) => { const m = mesh(limbGeo(radii, folds, seed), mat); limbs.push({ m, a, b }); return m; };
-  const band = (parent, y, r) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.07, 14, 1, true), stripe); t.position.y = y; parent.add(t); };
-  for (const s of ['L', 'R']) {
-    limb('hip' + s, 'knee' + s, [0.108, 0.097, 0.075], suit, s === 'L' ? 1 : 4, 0.045);
-    const shin = limb('knee' + s, 'foot' + s, [0.08, 0.088, 0.065], suit2, s === 'L' ? 2 : 5, 0.06); band(shin, 0.17, 0.089);
-    limb('sh' + s, 'el' + s, [0.072, 0.062, 0.05], suit, s === 'L' ? 3 : 6, 0.05);
-    const fore = limb('el' + s, 'ha' + s, [0.055, 0.058, 0.04], suit, s === 'L' ? 7 : 8, 0.07); band(fore, 0.14, 0.058);
-  }
+  const sleeveOf = (...args) => { const o = sleeve(...args); body.add(o.mesh); return o; };
+  const legs = ['L', 'R'].map((n, i) => ({ n, o: sleeveOf([0.108, 0.114, 0.098, 0.084, 0.093, 0.087, 0.066], suit, i * 2.7 + 1) }));
+  const arms = ['L', 'R'].map((n, i) => ({ n, o: sleeveOf([0.086, 0.08, 0.066, 0.058, 0.063, 0.052, 0.04], suit, i * 3.1 + 2, { rings: 28, around: 14 }) }));
+  const trunk = sleeveOf([0.105, 0.14, 0.134, 0.158, 0.183, 0.17, 0.075], suit, 5, { flat: 0.72, folds: 0.045, rings: 30, around: 24 });
+  const stripes = ['L', 'R'].flatMap((n) => [['knee', 'foot', 0.62, 0.091], ['el', 'ha', 0.6, 0.062]].map(([a, b, at, r]) => { const t = mesh(new THREE.CylinderGeometry(r, r * 0.96, 0.05, 18, 1, true), stripe); return { t, a: a + n, b: b + n, at }; }));
+  const seat = mesh(new THREE.SphereGeometry(0.125, 18, 12), suit2);
   // Dirsek ve diz koruyucuları, omuzlar.
-  const pads = ['L', 'R'].map((s) => ({ s, knee: mesh(roundedBox(0.15, 0.19, 0.1, 0.045), black), elbow: mesh(new THREE.SphereGeometry(0.07, 12, 10), dark), sh: mesh(new THREE.SphereGeometry(0.098, 16, 12), suit) }));
+  const pads = ['L', 'R'].map((s) => ({ s, knee: mesh(roundedBox(0.15, 0.19, 0.1, 0.045), black), elbow: mesh(new THREE.SphereGeometry(0.07, 12, 10), dark), sh: mesh(new THREE.SphereGeometry(0.086, 16, 12), suit) }));
   // Eldivenler: avuç ve beş parmak.
   const gloves = ['L', 'R'].map((s) => {
     const g = new THREE.Group(); body.add(g);
@@ -118,9 +131,6 @@ export function createRider() {
   });
   // Gövde: eğri kesitli, omuza doğru genişleyen.
   const torso = new THREE.Group(); body.add(torso);
-  const tg = new THREE.LatheGeometry([[0.001, -0.08], [0.12, -0.06], [0.15, 0.04], [0.136, 0.13], [0.148, 0.24], [0.176, 0.36], [0.17, 0.45], [0.11, 0.52], [0.001, 0.54]].map((p) => new THREE.Vector2(p[0], p[1])), 20);
-  { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.035 * Math.sin(y * 70 + a * 3) * Math.sin(a * 5 + y * 20); p.setXYZ(i, p.getX(i) * k * 1.14, y, p.getZ(i) * k * 0.82); } tg.computeVertexNormals(); }
-  mesh(tg, suit, torso);
   const belt = mesh(new THREE.CylinderGeometry(0.158, 0.158, 0.055, 20, 1, true), black, torso); belt.position.y = 0.06; belt.scale.set(1.12, 1, 0.82);
   for (const sx of [-1, 1]) {
     mesh(roundedBox(0.045, 0.4, 0.02, 0.008), black, torso).position.set(sx * 0.095, 0.29, 0.14);
@@ -154,10 +164,12 @@ export function createRider() {
 
   /** Eklem noktalarından parçaları yerleştirir. look: başın baktığı yön (gövde uzayında). */
   function apply(j, look) {
-    for (const { m, a, b } of limbs) {
-      tmp.subVectors(j[b], j[a]); const len = tmp.length();
-      m.position.copy(j[a]).addScaledVector(tmp, 0.5); m.quaternion.setFromUnitVectors(Y, tmp.divideScalar(len || 1)); m.scale.set(1, len, 1);
-    }
+    for (const { n, o } of legs) o.set(j['hip' + n], j['knee' + n], j['foot' + n], tmp.set(0, 0, 1));
+    for (const { n, o } of arms) o.set(j['sh' + n], j['el' + n], j['ha' + n], tmp.set(0, 0, 1));
+    for (const x of stripes) { x.t.position.copy(j[x.a]).lerp(j[x.b], x.at); x.t.quaternion.setFromUnitVectors(Y, tmp.subVectors(j[x.b], j[x.a]).normalize()); }
+    const across = V().subVectors(j.shL, j.shR).normalize(), low = V().addVectors(j.hipL, j.hipR).multiplyScalar(0.5);
+    seat.position.copy(low); low.addScaledVector(V().subVectors(low, j.chest).normalize(), 0.07);
+    trunk.set(low, V().copy(j.chest).addScaledVector(V().subVectors(j.chest, seat.position), -0.22), V().copy(j.neck), across);
     const hipM = tmp2.addVectors(j.hipL, j.hipR).multiplyScalar(0.5);
     torso.position.copy(hipM);
     // Sağ omuzdan sol omuza: gövdenin +x yönü (ön yüz +z).
@@ -190,33 +202,33 @@ export function createRider() {
   };
 
   const spring = { hip: 0, v: 0, air: false };
-  const FACE = V(0.93, 0, -0.36).normalize(), LOOK = V(0.45, 0, -0.9).normalize();
+  const FACE = V(0.8, 0, -0.6).normalize(), LOOK = V(0.45, 0, -0.9).normalize();
   /** Sürüş duruşu. w: benzetim durumu, t: zaman. Ayaklar tahtadan hiç ayrılmaz. */
   function pose(w, t, dt, landed) {
     if (landed) spring.v -= Math.min(2.4, 0.5 + landed * 0.16);
     spring.v += (-spring.hip * 90 - spring.v * 11) * dt; spring.hip += spring.v * dt;
     const cr = w.crouch, steer = w.steer, air = w.air ? 1 : 0, shake = w.inAsh ? 1 : 0;
-    const bob = Math.sin(t * 9.3) * 0.008 * (w.v / 30) * (1 - air) + Math.sin(t * 31) * 0.014 * shake;
-    const tuck = air * (0.14 + 0.1 * Math.min(1, w.grab + Math.abs(w.flip) / 3));
-    const hipH = 0.83 - cr * 0.27 - Math.abs(steer) * 0.09 - tuck + spring.hip + bob;
-    const footY = 0.155 + (tuck * 0.0);
-    J.footL.set(0.01, footY, -0.34); J.footR.set(0.01, footY, 0.34);
-    const hx = -0.03 + steer * 0.07 - cr * 0.05, hz = -0.02 - cr * 0.05;
-    J.hipL.set(hx + 0.02, hipH, hz - 0.11); J.hipR.set(hx - 0.02, hipH, hz + 0.11);
-    ik(J.hipL, J.footL, 0.43, 0.43, V(1, 0.1, -0.32), J.kneeL); ik(J.hipR, J.footR, 0.43, 0.43, V(1, 0.1, 0.22), J.kneeR);
+    const bob = Math.sin(t * 9.3) * 0.012 * (w.v / 30) * (1 - air) + Math.sin(t * 31) * 0.014 * shake;
+    const tuck = air * (0.13 + 0.1 * Math.min(1, w.grab + Math.abs(w.flip) / 3));
+    const hipH = 0.7 - cr * 0.2 - Math.abs(steer) * 0.07 - tuck + spring.hip + bob;
+    const footY = 0.155;
+    J.footL.set(0.07, footY, -0.36); J.footR.set(-0.05, footY, 0.34);
+    const hx = -0.1 + steer * 0.14 - cr * 0.08, hz = -0.03 - cr * 0.04;
+    J.hipL.set(hx + 0.04, hipH, hz - 0.1); J.hipR.set(hx - 0.04, hipH, hz + 0.1);
+    ik(J.hipL, J.footL, 0.43, 0.43, V(1, 0.1, -0.45), J.kneeL); ik(J.hipR, J.footR, 0.43, 0.43, V(1, 0.1, 0.12), J.kneeR);
     const hipM = V().addVectors(J.hipL, J.hipR).multiplyScalar(0.5);
-    const lean = 0.2 + cr * 0.42 + tuck * 0.5 + (w.inAsh ? 0.1 : 0);
-    const up = V(FACE.x * lean, 1, FACE.z * lean - 0.1 - cr * 0.1).normalize();
-    J.chest.copy(hipM).addScaledVector(up, 0.42);
-    J.neck.copy(hipM).addScaledVector(up, 0.53);
-    J.head.copy(J.neck).addScaledVector(V(up.x * 0.3, 1, up.z * 0.3 - 0.05).normalize(), 0.15);
+    const lean = 0.42 + cr * 0.38 + tuck * 0.4 + (w.inAsh ? 0.1 : 0);
+    const up = V(FACE.x * lean + steer * 0.22, 1, FACE.z * lean - 0.12 - cr * 0.1).normalize();
+    J.chest.copy(hipM).addScaledVector(up, 0.4);
+    J.neck.copy(hipM).addScaledVector(up, 0.54);
+    J.head.copy(J.neck).addScaledVector(V(up.x * 0.15, 1, up.z * 0.15 - 0.1).normalize(), 0.14);
     // Omuzlar: gövde yana bakar, sol omuz önde (-z).
     const across = V().crossVectors(up, FACE).normalize(); // sol omuz yönü
     if (across.z > 0) across.negate();
-    J.shL.copy(J.chest).addScaledVector(across, 0.2).addScaledVector(up, 0.04); J.shR.copy(J.chest).addScaledVector(across, -0.2).addScaledVector(up, 0.04);
+    J.shL.copy(J.chest).addScaledVector(across, 0.21).addScaledVector(up, 0.05); J.shR.copy(J.chest).addScaledVector(across, -0.21).addScaledVector(up, 0.05);
     const sway = Math.sin(t * 3.1) * 0.035, flail = w.wobble * Math.sin(t * 22) * 0.2;
-    const hl = V(J.shL.x + 0.2 - steer * 0.14, J.shL.y - 0.24 + air * 0.2 + sway + flail - cr * 0.06, J.shL.z - 0.38 + cr * 0.06);
-    const hr = V(J.shR.x + 0.08 - steer * 0.2, J.shR.y - 0.3 + air * 0.3 - sway - flail + Math.abs(steer) * 0.12, J.shR.z + 0.36 - cr * 0.05);
+    const hl = V(J.shL.x + 0.16 - steer * 0.22, J.shL.y - 0.16 + air * 0.22 + sway + flail - cr * 0.1 - steer * 0.12, J.shL.z - 0.44 + cr * 0.08);
+    const hr = V(J.shR.x - 0.04 - steer * 0.28, J.shR.y - 0.2 + air * 0.32 - sway - flail + steer * 0.14, J.shR.z + 0.44 - cr * 0.08);
     if (w.grab > 0.05) hr.lerp(V(0.2, 0.2, 0.06), w.grab);
     if (cr > 0.5) { hl.lerp(V(0.22, J.shL.y - 0.42, -0.42), (cr - 0.5) * 1.4); }
     ik(J.shL, hl, 0.27, 0.27, V(-0.4, -0.6, 0.2), J.elL); ik(J.shR, hr, 0.27, 0.27, V(-0.4, -0.6, -0.2), J.elR);

@@ -1,0 +1,24 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-18/art/drafts",
+ "jobs": [
+  {
+   "name": "rock.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. Surface of dark weathered volcanic basalt rock: rough fractured faces, fine cracks, small pits and vesicles, charcoal grey with very subtle brown and slate variation."
+  },
+  {
+   "name": "ash.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. Ground of fine near-black volcanic ash and tiny cinder grains, a few small dark pebbles, soft irregular ripples without any regular pattern, matte charcoal."
+  },
+  {
+   "name": "suit.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. Heavy orange heat-protective fabric of a mountaineering suit: tight woven ripstop, soft creases and wrinkles, light dust and scuffs, saturated safety orange."
+  },
+  {
+   "name": "clouds.png",
+   "prompt": "Original artwork only. Very wide photographic sky texture 3:2 of long thin streaked altocumulus and cirrus clouds, horizontally stretched, painted as pure white to light grey clouds on a pure solid black background (black means clear sky). Soft wispy edges, several layers, denser in the lower half, seamless left to right. No sun, no horizon, no ground, no text."
+  }
+ ],
+ "max_jobs": 4
+}
