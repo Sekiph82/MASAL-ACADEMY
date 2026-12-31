@@ -82,6 +82,46 @@ for kid in 'abcd':
         atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
     save(atlas, f'kid_{kid}.webp', f'kid_{kid}.png', 90)
 
+# Hareket sayfaları: 0–7 koşu, 8 top alma, 9 kafa, 10 vole, 11 pas, 12–13 rövaşata, 14 kayma, 15 sevinç.
+for kid in 'abcd':
+    if not (D / f'act_{kid}.png').exists():
+        continue
+    cells = dict(grid(f'act_{kid}.png', 4, 4, 5))
+    heights = sorted(bbox(cells[i])[3] - bbox(cells[i])[1] for i in range(8))
+    s = 190 / heights[4]  # koşarken boy, ayakta boydan (200) biraz kısadır
+    atlas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    for i, a in cells.items():
+        r_, g_, b_, al = (a[..., k].astype(float) for k in range(4))
+        shirt = (al > 200) & (g_ > r_ * 1.6) & (b_ > r_ * 1.6) & (g_ > 70)
+        bx0, by0, bx1, by1 = bbox(a)
+        cx = np.where(shirt)[1].mean() if shirt.sum() > 100 else (bx0 + bx1) / 2
+        part = Image.fromarray(a[by0:by1, bx0:bx1], 'RGBA')
+        k = min(s, 250 / part.height, 250 / part.width)
+        part = part.resize((max(1, round(part.width * k)), max(1, round(part.height * k))), Image.LANCZOS)
+        left = min(max(round(128 - (cx - bx0) * k), 1), 255 - part.width)
+        cell = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+        cell.paste(part, (left, max(1, 246 - part.height)))
+        atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
+    save(atlas, f'act_{kid}.webp', f'act_{kid}.png', 90)
+
+if (D / 'far_v2.png').exists():
+    for n, w in (('far', 2048), ('cafe', 1024)):
+        a = clean(keyed(Image.open(D / ('far_v2.png' if n == 'far' else f'{n}.png'))), 200)
+        x0, y0, x1, y1 = bbox(a)
+        part = a[y0:y1, x0:x1].copy()
+        if n == 'far':
+            ramp = np.clip(np.minimum(np.arange(part.shape[1]), np.arange(part.shape[1])[::-1]) / 50.0, 0, 1)
+            part[..., 3] = (part[..., 3] * ramp).astype('uint8')
+        im = Image.fromarray(part, 'RGBA')
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        save(im, f'{n}.webp', 'far_v2.png' if n == 'far' else f'{n}.png', 84)
+if (D / 'props2.png').exists():
+    for i, a in grid('props2.png', 3, 3, 4):
+        x0, y0, x1, y1 = bbox(a)
+        im = Image.fromarray(a[y0:y1, x0:x1], 'RGBA')
+        im.thumbnail((512, 512), Image.LANCZOS)
+        save(im, ['tree-d', 'cypress', 'willow', 'pole', 'wall', 'fountain', 'tallgrass', 'fans', 'fig'][i] + '.webp', 'props2.png')
+
 NAMES = ['tree-a', 'tree-b', 'tree-c', 'hedge', 'bench', 'rug', 'car', 'bags', 'branch']
 if (D / 'props.png').exists():
     for i, a in grid('props.png', 3, 3, 4):
@@ -92,7 +132,7 @@ if (D / 'props.png').exists():
 
 for n in ('street_l', 'street_r'):
     if (D / f'{n}.png').exists():
-        a = clean(keyed(Image.open(D / f'{n}.png')), 200)
+        a = clean(keyed(Image.open(D / ('far_v2.png' if n == 'far' else f'{n}.png'))), 200)
         x0, y0, x1, y1 = bbox(a)
         if n == 'street_l':  # alttaki asfalt atılır: iki şerit aynı kaldırımda biter
             y1 = round(a.shape[0] * 828 / 887)
@@ -101,7 +141,7 @@ for n in ('street_l', 'street_r'):
         part[..., 3] = (part[..., 3] * ramp).astype('uint8')
         im = Image.fromarray(part, 'RGBA')
         im = im.resize((1536, round(im.height * 1536 / im.width)), Image.LANCZOS)
-        save(im, f'{n}.webp', f'{n}.png', 84)
+        save(im, f'{n}.webp', 'far_v2.png' if n == 'far' else f'{n}.png', 84)
 
 for n, w in (('sky', 1536), ('title', 1536)):
     if (D / f'{n}.png').exists():

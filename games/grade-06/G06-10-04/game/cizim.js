@@ -8,30 +8,40 @@ void main(){v=u;al=a;wp=p;
  if(flat2>.5){gl_Position=vec4(p.x/scr.x*2.-1.,1.-p.y/scr.y*2.,0.,1.);return;}
  float d=cam.z-p.z;
  gl_Position=vec4(2.*cam.w*(p.x-cam.x)/scr.x,(1.-2.*scr.z/scr.y)*d-2.*cam.w*(cam.y-p.y)/scr.y,0.,d);}`;
-  const FS = `precision mediump float;varying vec2 v;varying float al;uniform sampler2D tex;uniform vec4 tint;
-void main(){vec4 c=texture2D(tex,v)*al;c.rgb=mix(c.rgb,tint.rgb*c.a,tint.a);if(c.a<.01)discard;gl_FragColor=c;}`;
+  const FS = `precision mediump float;varying vec2 v;varying float al;uniform sampler2D tex;uniform vec4 tint;uniform vec3 lit;
+void main(){vec4 c=texture2D(tex,v)*al;c.rgb=mix(c.rgb,tint.rgb*c.a,tint.a)*lit;if(c.a<.01)discard;gl_FragColor=c;}`;
   const GS = `precision mediump float;varying vec3 wp;uniform sampler2D grass;uniform sampler2D lines;uniform sampler2D shade;
-uniform float time;uniform vec2 half_;
+uniform float time;uniform vec2 half_;uniform vec3 lit;
 void main(){
  vec3 g=texture2D(grass,wp.xz/4.6).rgb;
  vec3 g2=texture2D(grass,wp.zx/23.+.37).rgb;
- g=mix(g,g2,.35);
- // biçilmiş çim şeritleri ve ılık öğle sonrası rengi
+ g=mix(g,g2,.45);
+ // ılık, tozlu yaz sonu çimeni: neon değil
  float stripe=step(.5,fract((wp.x+half_.x)/8.));
- g*=mix(.94,1.07,stripe);
- g=mix(vec3(dot(g,vec3(.33))),g,.93)*(1.+(g.g-.42)*.5);
- g=g*vec3(1.16,1.12,.82)+vec3(.015,.02,0.);
- // ağaç gölgeleri: rüzgârla hafifçe kımıldar
- vec2 sway=vec2(sin(time*.9+wp.z*.6),cos(time*.7+wp.x*.4))*.0035;
- float s=texture2D(shade,wp.xz*vec2(.031,.05)+sway).r;
- float near=smoothstep(3.,13.,wp.z);
- float far=smoothstep(-9.,-17.,wp.z);
- float dark=clamp(s*.95+near*.3,0.,1.);
- g*=mix(vec3(1.1,1.07,.95),vec3(.45,.6,.66),dark);
- g=mix(g,vec3(.72,.78,.42),far*.3);
+ g*=mix(.96,1.04,stripe);
+ float grey=dot(g,vec3(.3,.55,.15));
+ g=mix(vec3(grey),g,.66)*vec3(1.2,1.06,.78)+vec3(.045,.025,0.);
+ float patch_=texture2D(shade,wp.zx*vec2(.013,.021)+.41).r;
+ g=mix(g,vec3(.66,.6,.3),patch_*.16);
+ // büyük, yumuşak ağaç gölgeleri sahanın üstünde yavaşça kayar (main.js aynı hesabı oyunculara uygular)
+ float s=texture2D(shade,wp.xz*vec2(.019,.029)+vec2(time*.0021,time*.0008)).r;
+ float near=smoothstep(6.,15.,wp.z);
+ float dark=clamp(s*.92+near*.28,0.,1.);
+ g*=mix(vec3(1.08,1.05,.95),vec3(.52,.62,.64),dark);
  vec2 lu=(wp.xz+half_+1.)/(2.*half_+2.);
- if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float l=texture2D(lines,lu).a;g=mix(g,vec3(.95,.96,.84)*(1.-dark*.3),l*.75);}
- gl_FragColor=vec4(g,1.);}`;
+ if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float l=texture2D(lines,lu).a;g=mix(g,vec3(.94,.93,.82)*(1.-dark*.3),l*.68);}
+ // sahanın arkasında kaldırım, yol ve yokuşa çıkan arnavut kaldırımlı sokak
+ if(wp.z<-19.4){
+  float road=step(wp.z,-22.6);
+  vec2 cell=floor(vec2(wp.x*1.6+step(1.,mod(floor(wp.z*1.6),2.))*.5,wp.z*1.6));
+  float n=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+  vec3 stone=mix(vec3(.74,.66,.52),vec3(.83,.75,.6),n);
+  vec3 tar=mix(vec3(.47,.43,.4),vec3(.53,.48,.44),n);
+  float street=step(abs(wp.x+1.),3.4+(wp.z+19.4)*.06);
+  g=mix(stone,mix(tar,stone*.93,street),road);
+  g*=1.-.3*s;
+ }
+ gl_FragColor=vec4(g*lit,1.);}`;
 
   function make(canvas) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -44,7 +54,7 @@ void main(){
       gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
       const loc = {};
-      for (const n of ['cam', 'scr', 'flat2', 'tex', 'tint', 'grass', 'lines', 'shade', 'time', 'half_']) loc[n] = gl.getUniformLocation(p, n);
+      for (const n of ['cam', 'scr', 'flat2', 'tex', 'tint', 'grass', 'lines', 'shade', 'time', 'half_', 'lit']) loc[n] = gl.getUniformLocation(p, n);
       return { p, loc };
     };
     const sprite = program(VS, FS), ground = program(VS, GS);
@@ -53,7 +63,7 @@ void main(){
     for (const [i, n, o] of [[0, 3, 0], [1, 2, 12], [2, 1, 20]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 24, o); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    const view = { W: 1, H: 1, cx: 0, camH: 6, camZ: 22, f: 1000, yh: 200 };
+    const view = { lit: [1, 1, 1], W: 1, H: 1, cx: 0, camH: 6, camZ: 22, f: 1000, yh: 200 };
 
     function texture(source, { repeat = false } = {}) {
       const t = gl.createTexture();
@@ -74,6 +84,7 @@ void main(){
       current = pr; gl.useProgram(pr.p);
       gl.uniform4f(pr.loc.cam, view.cx, view.camH, view.camZ, view.f);
       gl.uniform3f(pr.loc.scr, view.W, view.H, view.yh);
+      gl.uniform3fv(pr.loc.lit, view.lit);
     };
     const write = (c, uv, alpha) => {
       const order = [0, 1, 2, 0, 2, 3];
@@ -87,6 +98,7 @@ void main(){
       use(sprite);
       gl.uniform1f(sprite.loc.flat2, o.screen ? 1 : 0);
       gl.uniform4fv(sprite.loc.tint, o.tint || [0, 0, 0, 0]);
+      gl.uniform3fv(sprite.loc.lit, o.lit || view.lit);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.t); gl.uniform1i(sprite.loc.tex, 0);
       let uv = o.uv || UV;
       if (o.flip) uv = [uv[1], uv[0], uv[3], uv[2]];
@@ -108,7 +120,7 @@ void main(){
       [[grass, 'grass'], [lines, 'lines'], [shade, 'shade']].forEach(([t, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(ground.loc[n], i); });
       gl.uniform1f(ground.loc.time, time);
       gl.uniform2f(ground.loc.half_, halfL, halfW);
-      const far = -19.8, near = Math.min(view.camZ - 4, 18), x0 = view.cx - 42, x1 = view.cx + 42;
+      const far = -60, near = view.camZ - 4, x0 = view.cx - 70, x1 = view.cx + 70;
       write([[x0, 0, far], [x1, 0, far], [x1, 0, near], [x0, 0, near]], UV, 1);
     }
     function begin(W, H, cam) {

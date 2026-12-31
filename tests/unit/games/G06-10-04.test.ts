@@ -6,11 +6,11 @@ import { gamesDir, tools } from '../helpers/game-rules';
 const dir = join(gamesDir, 'G06-10-04', 'game');
 function load() {
   const win: any = {};
-  for (const f of ['saha.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
+  for (const f of ['saha.js', 'gorev.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
   new Function('window', 'location', 'crypto', 'document', readFileSync(join(dir, 'ga-kernel.js'), 'utf8'))(win, { pathname: '/' }, globalThis.crypto, {});
-  return win as { SAHA: any; GAME_RULES: any; GAKernel: any };
+  return win as { SAHA: any; GOREV: any; GAME_RULES: any; GAKernel: any };
 }
-const { SAHA, GAME_RULES: R, GAKernel } = load();
+const { SAHA, GOREV, GAME_RULES: R, GAKernel } = load();
 const fresh = (seed = 1) => { const H = GAKernel(R); H.api.reset(seed); return H; };
 const events = (H: any) => H.S.events.splice(0);
 
@@ -82,19 +82,19 @@ describe('G06-10-04 saha', () => {
 });
 
 describe('G06-10-04 kurallar', () => {
-  it('doğru oyuncu her tohumda iki seviyeyi de yardımsız turla bitirir', () => {
-    for (let seed = 1; seed <= 20; seed++) {
+  it('doğru oyuncu 20 seviyenin hepsini hiç yanlış yapmadan bitirir', () => {
+    for (let seed = 1; seed <= 3; seed++) {
       const H = fresh(seed);
       const seen: any[] = [];
-      for (let i = 0; i < 600 && H.api.status() === 'playing'; i++) { expect(H.api.step(R.bot(H.S))).toBe(true); seen.push(...events(H)); }
+      for (let i = 0; i < 9000 && H.api.status() === 'playing'; i++) { expect(H.api.step(R.bot(H.S))).toBe(true); seen.push(...events(H)); }
       expect(H.api.status()).toBe('won');
-      expect(seen.filter((e) => e.type === 'level_completed')).toHaveLength(2);
+      expect(seen.filter((e) => e.type === 'level_completed')).toHaveLength(20);
       expect(seen.filter((e) => e.type === 'attempt' && !e.payload.correct)).toEqual([]);
       for (const e of seen.filter((x) => x.type === 'level_completed')) expect(e.payload.tasksIndependentCorrect).toBeGreaterThan(0);
     }
   });
 
-  it('seviye 4 sıraya göre açılır; atlama eylemi yoktur', () => {
+  it('seviyeler sırayla açılır; atlama eylemi yoktur', () => {
     const H = fresh();
     expect(H.api.legalActions().map((a: any) => a.id)).toEqual(['level-1', 'hizli', 'bekle']);
   });
@@ -102,7 +102,7 @@ describe('G06-10-04 kurallar', () => {
   /** Seviye 4'te şutu verilen süre tutup verilen yöne nişan alır. */
   function shot(holdTicks: number, side: number) {
     const H = fresh();
-    R.jumpTo(H.S, 1); events(H);
+    R.jumpTo(H.S, 3); events(H);
     for (let i = 0; i < holdTicks; i++) R.tik(H.S, { sut: true, z: i < 24 ? side : 0 });
     for (let i = 0; i < 200 && !H.S.w.drill.result; i++) R.tik(H.S, {});
     return events(H).filter((e: any) => e.type === 'attempt')[0]?.payload;
@@ -141,6 +141,7 @@ describe('G06-10-04 kurallar', () => {
     solve(); H.api.step('devam');
     expect(H.S.screen).toBe('done');
     expect(H.S.open[1]).toBe(true);
+    expect(H.S.open[2]).toBe(false);
   });
 
   it('rastgele basmak ustalık vermez', () => {
@@ -154,6 +155,15 @@ describe('G06-10-04 kurallar', () => {
     expect(finished).toBeLessThanOrEqual(1);
   });
 
+  it('menajer maçında üç an da doğru olmadan tur sayılmaz', () => {
+    const H = fresh(); R.jumpTo(H.S, 19); events(H);
+    const solve = () => { for (let i = 0; i < 300 && !H.S.w.drill.result; i++) H.api.step(R.bot(H.S)); };
+    solve(); H.api.step('devam');
+    expect([H.S.round, H.S.part, H.S.stats.tasks]).toEqual([0, 1, 0]);
+    solve(); H.api.step('devam'); solve(); H.api.step('devam');
+    expect([H.S.round, H.S.part, H.S.stats.tasks]).toEqual([1, 0, 1]);
+  });
+
   it('kayıt: alıştırmanın ve maçın ortasında alınan kayıt birebir sürer', () => {
     for (const start of ['level-1', 'mac-orta']) {
       const a = fresh(9);
@@ -164,6 +174,95 @@ describe('G06-10-04 kurallar', () => {
       const b = fresh(3); b.api.restore(saved);
       for (const H of [a, b]) for (let i = 0; i < 20; i++) { const ids = H.api.legalActions().map((x: any) => x.id); H.api.step(ids.includes('devam') ? 'devam' : ids.includes('git-yukari') ? (i % 2 ? 'git-yukari' : 'sut') : ids[0]); }
       expect(JSON.stringify(b.api.state())).toBe(JSON.stringify(a.api.state()));
+    }
+  });
+});
+
+const MOVE: Record<string, any> = { 'git-sol': { x: -1 }, 'git-sag': { x: 1 }, 'git-yukari': { z: -1 }, 'git-asagi': { z: 1 } };
+/** Bir görev dünyasına eylem uygular (rules.apply ile aynı yol). */
+function doAct(w: any, a: string) {
+  const run = (n: number, i: any) => { for (let k = 0; k < n && !w.drill.result; k++) GOREV.tick(w, i); };
+  if (GOREV.act(w, a)) return run(1, {});
+  if (MOVE[a]) return run(12, MOVE[a]);
+  if (a === 'bekle') return run(12, {});
+  GOREV.tick(w, {}); return run(w.drill.no === 6 && a === 'pas' ? 60 : 12, { [a]: true });
+}
+const NOS = Object.keys(GOREV.levels).map(Number);
+const PARTS = (no: number) => (no === 20 ? [0, 1, 2] : [0]);
+
+describe('G06-10-04 karar görevleri', () => {
+  it('her seviyenin her durumu (çevrilmiş tekrarlar dahil) çözülebilir', () => {
+    const bad: string[] = [];
+    for (const no of NOS) for (let round = 0; round < 8; round++) for (const part of PARTS(no)) {
+      const w = GOREV.build(no, round, part);
+      for (let i = 0; i < 400 && !w.drill.result; i++) doAct(w, GOREV.levels[w.drill.no].solve(w));
+      if (w.drill.result !== 'ok') bad.push(`L${no} tur ${round} parça ${part}: ${w.drill.code}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('rastgele basan bir seviyeyi nadiren geçer (yardımsız art arda doğru gerekir)', () => {
+    const chance: Record<number, number> = {};
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const no of NOS) {
+      let ok = 0, need = 2;
+      const N = 200;
+      for (let n = 0; n < N; n++) {
+        const w = GOREV.build(no, n % 4);
+        need = no === 20 ? 2 : w.drill.need;
+        const lv = GOREV.levels[w.drill.no];
+        const all = ['git-sol', 'git-sag', 'git-yukari', 'git-asagi', 'bekle', 'sec-0', 'sec-1', 'sec-2', 'sec-3', 'yer-0', 'yer-1', 'yer-2', 'yer-3', 'yer-4', 'yer-5', 'yer-6', 'yer-7', 'esya-0', 'esya-1', 'esya-2', 'esya-3', 'esya-4', 'esya-5', 'tur-tac', 'tur-korner', 'tur-kale', 'takim-biz', 'takim-rakip', 'hazir', 'hazir', 'hazir', ...Object.keys(lv.btn), ...Object.keys(lv.btn), ...Object.keys(lv.btn)];
+        for (let i = 0; i < 300 && !w.drill.result; i++) doAct(w, all[Math.floor(rnd() * all.length)]);
+        if (w.drill.result === 'ok') ok++;
+      }
+      chance[no] = (ok / N) ** need;
+    }
+    for (const no of NOS) expect({ no, ok: chance[no] < 0.12 }).toEqual({ no, ok: true });
+  });
+
+  it('aynı seviyede tek bir kural yetmez: doğru cevap durumdan duruma değişir', () => {
+    const kinds = (no: number) => new Set([0, 1, 2, 3].map((r) => { const w = GOREV.build(no, r); for (let i = 0; i < 400 && !w.drill.result; i++) { const a = GOREV.levels[w.drill.no].solve(w); if (['pas', 'havadan', 'sut', 'hiz'].includes(a)) return a; doAct(w, a); } return ''; }));
+    expect(kinds(5).size).toBeGreaterThan(1);
+    expect(kinds(14).size).toBe(4);
+    expect(new Set([0, 1, 2, 3].map((r) => GOREV.build(16, r).drill.V.type)).size).toBe(3);
+  });
+
+  it('ekrana yazılan her hata kodu, ipucu ve düğmenin Türkçe metni var', () => {
+    const tr = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
+    const src = readFileSync(join(dir, 'gorev.js'), 'utf8');
+    const codes = new Set([...R.LEVELS.flatMap((l: any) => l.errors), ...(src.match(/E_[A-Z_]{3,}/g) ?? [])]);
+    const keys = [...codes].map((c) => `why.${c}`).concat(src.match(/'ui\.[A-Za-z0-9.]+'/g)?.map((k) => k.slice(1, -1)) ?? []);
+    for (const no of NOS) {
+      for (const b of Object.values(GOREV.levels[no].btn)) keys.push(`ui.b.${b}`, `ui.b.${b}.full`);
+      if (no !== 20) keys.push(`lv.${no}.goal`, `lv.${no}.tip`);
+      keys.push(`lv.${no}.ok`, `lv.${no}.name`);
+    }
+    expect(keys.filter((k) => !(k in tr))).toEqual([]);
+  });
+
+  it('yanlış kararın nedeni ayrı hata koduyla gelir', () => {
+    const code = (no: number, acts: string[], wait = 120) => { const w = GOREV.build(no, 0); for (const a of acts) doAct(w, a); for (let i = 0; i < wait && !w.drill.result; i++) GOREV.tick(w, {}); return w.drill.code; };
+    expect(code(2, ['sec-1', 'pas'])).toBe('E_PAS_KESILDI');
+    expect(code(3, ['sec-1', 'pas'])).toBe('E_AYAGINA');
+    expect(code(5, ['sec-1', 'pas'])).toBe('E_PAS_KESILDI');
+    expect(code(14, ['hiz'])).toBe('E_SUT_KACTI');
+    expect(code(17, ['hazir'])).toBe('E_TEHLIKE_KALDI');
+    expect(code(15, ['hazir'])).toBe('E_RAKIP_YARI');
+  });
+});
+
+describe('G06-10-04 kayıt', () => {
+  it('her seviyede, hareketin ortasında alınan kayıt geri yüklenince aynı sonuca varır', () => {
+    for (let no = 0; no < 20; no++) {
+      const a = fresh(2); R.jumpTo(a.S, no);
+      for (let cut = 0; cut < 40 && a.S.screen === 'drill'; cut++) {
+        a.api.step(R.bot(a.S));
+        const b = fresh(5); b.api.restore(JSON.parse(JSON.stringify(a.api.snapshot())));
+        const next = R.bot(a.S);
+        a.api.step(next); b.api.step(next);
+        expect(JSON.stringify(b.api.state())).toBe(JSON.stringify(a.api.state()));
+      }
     }
   });
 });

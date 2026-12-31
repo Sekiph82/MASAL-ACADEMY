@@ -4,7 +4,7 @@
  "tagline": "Mahalle sahasında öğren, sonra maça çık",
  "knowledgeGoal": "Futbolda topu yakın sürmek, boş alanı görmek ve doğru anda doğru köşeye şut atmak",
  "genre": "yan kameralı mahalle futbolu",
- "minutes": 12,
+ "minutes": 45,
  "entry": "game/index.html",
  "viewport": {
   "width": 1400,
@@ -14,7 +14,7 @@
   "episodes": 3,
   "randomEpisodes": 4,
   "idleEpisodes": 2,
-  "maxSteps": 500,
+  "maxSteps": 6000,
   "minWinSteps": 10,
   "rollouts": 1,
   "rolloutDepth": 4

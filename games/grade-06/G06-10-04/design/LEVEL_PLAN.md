@@ -1,6 +1,6 @@
 # Takım Menajeri — 20 seviye
 
-Yapılan: **1 ve 4**. Ötekiler ikinci adımda yapılacak. 1–9 referansın dokuz alıştırması (aynı sıra), 10–20 kazanımın istediği yeni durumlar.
+**20 seviyenin hepsi oynanır.** 1–9 referansın dokuz alıştırması (aynı sıra), 10–20 kazanımın istediği yeni durumlar.
 Her satır farklı bir iş yaptırır; tekrar turları aynı seviyenin içinde, yeni yer/yeni durumla arka arkaya oynanır.
 
 | # | Ad | Çocuk ne YAPAR | Başarı ölçütü | Kazanım | Aşama |
@@ -26,4 +26,4 @@ Her satır farklı bir iş yaptırır; tekrar turları aynı seviyenin içinde, 
 | 19 | Son dakika | Bir gol geride, yardımsız yeni durumda plan kurar (yerleşim + paslar) | gol | BES.6.5.2–6.5.4 | transfer |
 | 20 | Menajer maçı | Rakibin dizilişine göre takımını kurar ve maçın belirlenmiş üç anını yönetir | üç durumda da amaç gerçekleşir | BES.6.5.1–6.5.4 | transfer |
 
-Kalan leveller (180 hedefine) ikinci adımın sonunda `KALAN_LEVELLER.md` içine yazılacak. Aynı tablette iki kişilik oyun oraya yazılacak; çevrimiçi oyun yapılmayacak.
+Kalan 160 seviye (180 hedefi): `KALAN_LEVELLER.md`.

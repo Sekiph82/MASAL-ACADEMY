@@ -35,6 +35,12 @@ Topu olan takım genişliğe açılır ve pas yolu arar; savunan takımda en yak
 | E_SUT_KALECI | kalecinin köşesine | uzak köşeye nişan al |
 | E_SUT_AUT | kaleyi bulmadı | yıldızı direklerin arasında tut |
 
+## Karar görevleri (2, 3, 5–20)
+Sayılan şey karardır: kime, nereye, ne zaman, neden. Doğru karar verilince hareketi oyun yapar; kol becerisi geçme ölçütü değildir. Süre sınırı yoktur, Yavaş çekim açıktır. İlk tur ipuçlu; yanlıştan sonra neden söylenir ve ipucu, ikinci yanlışta sahada doğru yer gösterilir. Seviye, yardımsız ve ilk seferde art arda 2 (tek düğmeli ya da az seçenekli olanlarda 3) doğru kararla biter. Her seviyeden sonra en çok 10 dakika serbest maç; çocuk istediği an çıkar.
+
+## Kural kaynakları (7, 15, 16, 17)
+IFAB Laws of the Game, theifab.com/laws/latest (2026-12-31’de okundu): Law 12 (dikkatsiz müdahale direkt serbest vuruş; kontrolsüz olan sarı, aşırı güç kırmızı), Law 8.1 (başlama vuruşunda herkes kendi yarısında; rakip en az 9,15 m), Law 15–17 (taç, kale vuruşu, korner), Law 1.10 (taşınabilir kaleler dahil sağlam sabitleme). Program: MEB Beden Eğitimi ve Spor öğretim programı (tymm.meb.gov.tr/assets/pdf/beden-egitimi-ve-spor-tegm.pdf, s. 54), BES.6.5.1–6.5.4. Oyundaki saha küçüktür; 9,15 m yerine orta daire kullanılır.
+
 ## Güvenlik ve erişilebilirlik
 Süre baskısı yok (alıştırmalarda), reklam/sohbet/satın alma/seri yok, çevrimiçi oyun yok. Ad yalnız ekranda selamlamada. Ses kapatma kalıcı. Hareket azaltma tercihi yaprak ve sallanmayı kapatır. Dokunma hedefleri en az 64 px.
 

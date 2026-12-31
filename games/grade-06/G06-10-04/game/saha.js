@@ -29,11 +29,12 @@
   const DRILL_KEEPER = { ...LEVEL.kolay, keeperDelay: 0.24, reach: 0.85 };
   const lv = (w, team) => (team === 0 ? MATE : w.drill ? DRILL_KEEPER : LEVEL[w.strength]);
 
-  function player(id, team, keeper, x, z, kid) {
-    return { id, team, keeper, x, z, vx: 0, vz: 0, fx: dir(team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0, burst: 0, burstCd: 0, kid, tx: x, tz: z };
+  function player(id, team, keeper, x, z, kid, slot = 0) {
+    return { id, slot, team, keeper, x, z, vx: 0, vz: 0, fx: dir(team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0, burst: 0, burstCd: 0, kid, tx: x, tz: z };
   }
   function empty(seed, strength) {
     return {
+      size: 4, practice: false,
       rng: (Math.imul(seed >>> 0 || 1, 2654435761) >>> 0), strength, t: 0, clock: MATCH_SECONDS, score: [0, 0], mode: 'play', modeT: 0,
       players: [], ball: { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, owner: null, last: null, lock: null, lockT: 0, to: null, lift: 0 },
       ctl: null, charge: -1, aim: { z: 0, y: 1 }, prev: {}, fx: [], drill: null, stats: { passes: [0, 0], shots: [0, 0], steals: [0, 0] },
@@ -41,26 +42,36 @@
   }
 
   // ------------------------------------------------------------------ kurulumlar
-  const HOME = [[-19, 0], [-8, -5], [-8, 5], [-3, 0]];
-  function match(seed, strength) {
+  // Dizilişler: 2'ye 2, 3'e 3, 4'e 4. İlk oyuncu kaleci, sonuncu başlama vuruşunu yapar.
+  const SHAPES = { 2: [[-19, 0], [-3, 0]], 3: [[-19, 0], [-8, -4], [-3, 1]], 4: [[-19, 0], [-8, -5], [-8, 5], [-3, 0]] };
+  const HOME = SHAPES[4];
+  const homeOf = (w, p) => SHAPES[w.size][p.slot];
+  /** o: {practice:true} rakipsiz serbest çalışma (yalnız karşı kaleci). */
+  function match(seed, strength, size = 4, o = {}) {
     const w = empty(seed, strength);
+    w.size = size; w.practice = !!o.practice;
     for (let team = 0; team < 2; team++) {
-      for (let i = 0; i < 4; i++) w.players.push(player(team * 4 + i, team, i === 0, HOME[i][0] * dir(team), HOME[i][1], (i + team * 2) % 4));
+      for (let i = 0; i < size; i++) {
+        if (w.practice && team === 1 && i > 0) continue;
+        const h = SHAPES[size][i];
+        w.players.push(player(w.players.length, team, i === 0, h[0] * dir(team), h[1], (i + team * 2) % 4, i));
+      }
     }
-    w.ctl = 3;
+    w.ctl = size - 1;
+    if (w.practice) w.clock = null;
     kickoff(w, 0);
     return w;
   }
   function kickoff(w, team) {
     for (const p of w.players) {
-      const h = HOME[p.id % 4];
+      const h = homeOf(w, p);
       Object.assign(p, { x: h[0] * dir(p.team), z: h[1], vx: 0, vz: 0, fx: dir(p.team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0.6, burst: 0 });
     }
-    const taker = w.players[team * 4 + 3];
+    const taker = w.practice ? w.players[w.size - 1] : w.players[team * w.size + w.size - 1];
     taker.x = -0.7 * dir(team); taker.z = 0;
     Object.assign(w.ball, { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, owner: taker.id, last: taker.id, lock: null, lockT: 0, to: null, lift: 0 });
     w.mode = 'play'; w.modeT = 0; w.charge = -1;
-    if (w.ctl !== null) w.ctl = team === 0 ? taker.id : 3;
+    if (w.ctl !== null) w.ctl = team === 0 ? taker.id : w.size - 1;
   }
 
   // Alıştırmalar. Her tur farklı bir yer / farklı bir durum: aynı görevin kopyası değil.
@@ -154,6 +165,7 @@
     } else {
       const v = groundSpeed(d, kind === 'ara' ? 2.5 : 5);
       release(w, p, (dx / d) * v, (dz / d) * v, 0, q.id);
+      p.act = 'pass';
     }
     q.tx = tx; q.tz = tz;
     w.fx.push({ k: 'ring', x: tx, z: tz });
@@ -172,6 +184,31 @@
     release(w, p, (dx / d) * speed * 1.04, (dz / d) * speed * 1.04, clamp(y / T + G * T / 2, 0, 11), null);
     w.ball.shot = { team: p.team, timing, t: 0 };
     w.stats.shots[p.team]++;
+  }
+
+  // ------------------------------------------------------------------ havadaki top
+  /** Oyuncunun yetişebileceği havadaki boş top varsa vuruşun adı: rövaşata, kafa ya da vole. */
+  function aerialKind(w, p) {
+    const b = w.ball;
+    if (b.owner !== null || b.y < 0.45 || b.y > 2.3 || b.lock === p.id || p.keeper) return null;
+    if (Math.hypot(b.x - p.x, b.z - p.z) > 1.45 || p.act === 'down' || p.act === 'slide') return null;
+    const gx = L * dir(p.team), goalD = Math.hypot(gx - p.x, p.z);
+    if (p.fx * dir(p.team) < -0.15 && goalD < 14) return 'rovasata'; // sırtı kaleye dönük: rövaşata
+    return b.y > 1.15 ? 'kafa' : 'vole';
+  }
+  function aerial(w, p, kind, aimZ) {
+    const b = w.ball, gx = L * dir(p.team);
+    const dx = gx - b.x, dz = aimZ - b.z, d = Math.hypot(dx, dz) || 1;
+    const speed = kind === 'kafa' ? 14 : kind === 'vole' ? 18 : 19;
+    const T = d / speed;
+    b.lock = p.id; b.lockT = 0.45; b.last = p.id; b.to = null; b.lift = 1;
+    b.vx = (dx / d) * speed; b.vz = (dz / d) * speed; b.vy = clamp((0.9 - b.y) / T + G * T / 2, -3, 9);
+    b.shot = { team: p.team, timing: 'gold', t: 0, kind };
+    p.act = kind; p.t = kind === 'rovasata' ? 0.7 : 0.45; p.fx = kind === 'rovasata' ? -dir(p.team) : dx / d; p.fz = kind === 'rovasata' ? 0 : dz / d;
+    p.vx *= 0.3; p.vz *= 0.3;
+    w.stats.shots[p.team]++;
+    w.stats.aerial = (w.stats.aerial || 0) + 1;
+    w.fx.push({ k: 'kick', x: p.x, z: p.z, s: speed }, { k: kind, x: p.x, z: p.z });
   }
 
   // ------------------------------------------------------------------ yapay zekâ
@@ -236,7 +273,7 @@
 
   /** Topu olan takımın boştakileri: genişliğe açıl, ileri koş, pas yolu aç. */
   function support(w, p, holder) {
-    if (holder.keeper) { const h = HOME[p.id % 4]; moveTo(p, (h[0] + 2) * dir(p.team), h[1] * 1.3, RUN * lv(w, p.team).speed); return; }
+    if (holder.keeper) { const h = homeOf(w, p); moveTo(p, (h[0] + 2) * dir(p.team), h[1] * 1.3, RUN * lv(w, p.team).speed); return; }
     const d = dir(p.team), b = w.ball;
     const rank = mates(w, holder).sort((a, c) => a.z - c.z).findIndex((q) => q.id === p.id);
     const slots = [[6, -6.5], [6, 6.5], [-5, 0]];
@@ -258,7 +295,7 @@
   /** Savunan takım: en yakın oyuncu basar, diğerleri adam tutar (kale tarafında durur). */
   function defend(w, p, holder) {
     const skill = lv(w, p.team), own = -L * dir(p.team);
-    if (holder.keeper) { const h = HOME[p.id % 4]; moveTo(p, h[0] * dir(p.team) * 0.8, h[1], RUN * skill.speed); return; }
+    if (holder.keeper) { const h = homeOf(w, p); moveTo(p, h[0] * dir(p.team) * 0.8, h[1], RUN * skill.speed); return; }
     const field = w.players.filter((q) => q.team === p.team && !q.keeper);
     const presser = field.filter((q) => q.id !== w.ctl).sort((a, c) => dist(a, holder) - dist(c, holder))[0];
     if (p === presser) {
@@ -280,7 +317,6 @@
     const b = w.ball, skill = lv(w, p.team), own = -L * dir(p.team), line = own + dir(p.team) * 0.9;
     if (b.owner === p.id) {
       p.vx = 0; p.vz = 0; p.fx = dir(p.team); p.fz = 0;
-      p.t -= DT;
       if (p.think <= 0 && !w.drill) { pass(w, p, rand(w) < 0.5 ? 'havadan' : 'pas', dir(p.team), rand(w) - 0.5); }
       return;
     }
@@ -315,13 +351,15 @@
     for (const p of w.players) {
       if (p.think > 0) p.think -= DT;
       if (p.id === w.ctl || p.act === 'slide' || p.act === 'down') continue;
+      // Kaleye yakın havadaki topa bilgisayar oyuncusu gelişine vurur.
+      if (!holder && !w.drill && Math.abs(L * dir(p.team) - p.x) < 12) { const kind = aerialKind(w, p); if (kind) { aerial(w, p, kind, (rand(w) - 0.5) * 4); continue; } }
       if (p.keeper) { keeperAI(w, p); continue; }
       if (holder === p) carrier(w, p);
       else if (holder) (holder.team === p.team ? support : defend)(w, p, holder);
       else if (chasers.includes(p.id)) { const i = intercept(p, b, RUN * lv(w, p.team).speed); moveTo(p, i.at.x, i.at.z, RUN * lv(w, p.team).speed); }
       else {
         const lead = b.last === null ? 0 : w.players[b.last].team;
-        const h = HOME[p.id % 4];
+        const h = homeOf(w, p);
         const x = clamp(b.x + dir(p.team) * (p.team === lead ? 3 + h[1] * 0.2 : -5), -L + 2, L - 2);
         moveTo(p, x, h[1] + b.z * 0.25, RUN * lv(w, p.team).speed * 0.85);
       }
@@ -337,6 +375,7 @@
     let sx = input.x || 0, sz = input.z || 0;
     const sl = Math.hypot(sx, sz); if (sl > 1) { sx /= sl; sz /= sl; }
     const mine = b.owner === p.id;
+    if (down('sut') && !mine && !w.drill) { const kind = aerialKind(w, p); if (kind) return aerial(w, p, kind, clamp(sz * 2.4, -GOAL + 0.5, GOAL - 0.5)); }
     const teamHasBall = b.owner !== null && w.players[b.owner].team === 0;
     if (p.act === 'slide' || p.act === 'down') return;
     if (w.charge >= 0) {
@@ -401,7 +440,7 @@
       if (p.burst > 0) p.burst -= DT;
       if (p.burstCd > 0) p.burstCd -= DT;
       if (p.cd > 0) p.cd -= DT;
-      if (p.t > 0 && b.owner !== p.id) { p.t -= DT; }
+      if (p.t > 0) p.t -= DT;
       if (p.t <= 0 && p.act !== 'idle' && p.act !== 'run') {
         if (p.act === 'slide') { p.act = 'down'; p.t = 0.35; p.vx = 0; p.vz = 0; } else p.act = 'idle';
       }
@@ -476,6 +515,7 @@
         } else {
           if (b.shot && got.keeper) { w.fx.push({ k: 'save', x: got.x, z: got.z }); got.think = 1.1; if (w.drill) w.drill.saved = true; }
           b.owner = got.id; b.last = got.id; b.to = null; b.shot = null; b.y = 0; got.hold = 0;
+          if (!got.keeper && fast > 2) { got.act = 'receive'; got.t = 0.2; }
           if (got.keeper) got.think = 1.1; else got.think = Math.max(got.think, lv(w, got.team).think);
           if (w.ctl !== null && got.team === 0 && !got.keeper) w.ctl = got.id;
           if (w.ctl !== null && got.team === 1 && !w.drill) switchPlayerToNearest(w);
@@ -505,6 +545,8 @@
     let taker;
     if (r.why === 'kale') taker = w.players.find((p) => p.team === r.team && p.keeper);
     else taker = w.players.filter((p) => p.team === r.team && !p.keeper).sort((a, c) => dist(a, r) - dist(c, r))[0];
+    // serbest çalışmada karşı takımda yalnız kaleci vardır
+    taker ??= w.players.find((p) => p.team === r.team);
     taker.x = r.x; taker.z = r.z; taker.vx = 0; taker.vz = 0; taker.act = 'idle'; taker.think = 0.9;
     for (const q of foes(w, r.team)) { const d = dist(q, r); if (d < 3.5) { q.x = clamp(r.x + (q.x - r.x || 0.1) / (d || 1) * 3.5, -L, L); q.z = clamp(r.z + (q.z - r.z) / (d || 1) * 3.5, -W, W); } }
     Object.assign(b, { x: r.x, z: r.z, y: 0, owner: taker.id, last: taker.id, lock: null });
@@ -571,7 +613,7 @@
         if (w.clock !== null && w.mode !== 'gol') w.clock -= DT;
         if (w.modeT <= 0) {
           if (w.mode === 'gol') {
-            if (w.score[w.scorer] >= TARGET_GOALS || w.clock <= 0) w.mode = 'son';
+            if (!w.practice && (w.score[w.scorer] >= TARGET_GOALS || w.clock <= 0)) w.mode = 'son';
             else kickoff(w, 1 - w.scorer);
           } else restart(w);
         }
@@ -588,5 +630,5 @@
     w.prev = { ...input };
   }
 
-  window.SAHA = { L, W, GOAL, BAR, DT, GOLD_A, GOLD_B, MATCH_SECONDS, TARGET_GOALS, match, drill, tick, pickMate, lane, space };
+  window.SAHA = { SHAPES, aerialKind, L, W, GOAL, BAR, DT, GOLD_A, GOLD_B, MATCH_SECONDS, TARGET_GOALS, match, drill, tick, pickMate, lane, space };
 })();

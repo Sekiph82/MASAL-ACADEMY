@@ -20,6 +20,168 @@
    "misconception": "En sert ya da tam ortaya vurulan şut en iyisidir.",
    "mechanic": "Çocuk Şut'u basılı tutar, yıldızı köşeye götürür, gösterge altınken bırakır.",
    "verification": "game/saha.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S2",
+   "kind": "decision",
+   "statement": "Pas, yolu rakipten açık arkadaşa verilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.3; design/GDD.md",
+   "misconception": "En yakın ya da en ilerideki arkadaş en iyisidir.",
+   "mechanic": "Arkadaşa dokunur, Pas’a basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S3",
+   "kind": "decision",
+   "statement": "Koşan arkadaşa top, koşu başladıktan sonra önündeki boşluğa atılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.2, BES.6.5.4; design/GDD.md",
+   "misconception": "Pas her zaman ayağa atılır.",
+   "mechanic": "Ara’ya basar, ardından Şut emri verir.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S5",
+   "kind": "decision",
+   "statement": "Arada savunmacı varsa havadan, yol açıksa yerden pas verilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.3; design/GDD.md",
+   "misconception": "Havadan pas her zaman daha güvenlidir.",
+   "mechanic": "Arkadaşı ve pas türünü seçer.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S6",
+   "kind": "decision",
+   "statement": "Topa en yakın oyuncu baskı yapar.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "Hep elimdeki oyuncuyla kovalarım.",
+   "mechanic": "Değiş ile oyuncu seçer, Baskı’yı basılı tutar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S7",
+   "kind": "decision",
+   "statement": "Kayarak müdahalede topa gidilir; rakibe dikkatsiz temas fauldür, tehlikeli girişte kart çıkar, aşırı güçte oyuncu atılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.1; IFAB Laws of the Game (theifab.com/laws/latest, 2026-12-31 okundu): Law 12; design/GDD.md",
+   "misconception": "Topu alırsam nasıl girdiğim önemli değil.",
+   "mechanic": "Yerini alır, Kay’a basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S8",
+   "kind": "decision",
+   "statement": "Sıkışan kanattan ortadaki arkadaşla öbür kanada geçilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "En uzaktaki arkadaşa doğrudan atmak en hızlısıdır.",
+   "mechanic": "İki ayrı pas verir.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S9",
+   "kind": "decision",
+   "statement": "Orta boş arkadaşa yapılır ve top inerken vurulur.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.3; design/GDD.md",
+   "misconception": "Top gelir gelmez vurulur.",
+   "mechanic": "Aşır ile ortalar, halka altınken Şut’a basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S10",
+   "kind": "decision",
+   "statement": "Savunmacılar hareket ederken pas, yol açık olduğu anda verilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "Bir kez boş olan hep boştur.",
+   "mechanic": "Arkadaşa dokunur, doğru anda Pas’a basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S11",
+   "kind": "decision",
+   "statement": "Pas almak için rakibin gölgesinden çıkılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.2; design/GDD.md",
+   "misconception": "Topa yaklaşmak her zaman yardımdır.",
+   "mechanic": "Yön koluyla koşar, İste’ye basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S12",
+   "kind": "decision",
+   "statement": "Takım genişliğe yayılır; boş kanat doldurulur.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.2, BES.6.5.4; design/GDD.md",
+   "misconception": "Herkes topun yanında olmalıdır.",
+   "mechanic": "Boş kanada koşar, İste’ye basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S13",
+   "kind": "decision",
+   "statement": "Ver-kaçta rakip yaklaşınca verilir ve arkasına koşulur.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "Pası verince işim biter.",
+   "mechanic": "Pas, koşu, İste.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S14",
+   "kind": "decision",
+   "statement": "Şut, sürme ya da pas sahadaki duruma göre seçilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "Kaleyi gören her durumda şut atar.",
+   "mechanic": "Dört hamleden birini yapar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S15",
+   "kind": "decision",
+   "statement": "Başlama vuruşunda herkes kendi yarı sahasında olur; rakip orta daire dışında durur.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; IFAB Laws of the Game (theifab.com/laws/latest, 2026-12-31 okundu): Law 8; design/GDD.md",
+   "misconception": "Başlamadan önce ileride beklenir.",
+   "mechanic": "Oyuncuya dokunur, yerine dokunur.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S16",
+   "kind": "decision",
+   "statement": "Topun tamamı çizgiyi geçince oyun durur. Yan çizgi: son dokunanın rakibine taç, çıktığı yerden. Kale çizgisi: son dokunan hücumsa savunmaya kale vuruşu (kale alanından), savunmaysa hücuma korner (en yakın köşeden).",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.1; IFAB Laws of the Game (theifab.com/laws/latest, 2026-12-31 okundu): Law 9, 15, 16, 17; design/GDD.md",
+   "misconception": "Topu kim yakalarsa o atar.",
+   "mechanic": "Atış türünü, takımı ve yeri seçer.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S17",
+   "kind": "decision",
+   "statement": "Kaleler (taşınabilir olanlar da) yere sağlam bağlanır; takılan, kaydıran, kesen şeyler sahadan kaldırılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.1; IFAB Laws of the Game (theifab.com/laws/latest, 2026-12-31 okundu): Law 1 (1.10); design/GDD.md",
+   "misconception": "Kenardaki her şey tehlikelidir ya da hiçbiri değildir.",
+   "mechanic": "Eşyalara dokunur, Hazır’a basar.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S18",
+   "kind": "decision",
+   "statement": "Hatalı hamle, sonuç çıkmadan önceki karardır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.4; design/GDD.md",
+   "misconception": "Hata topu kaybettiğim anda başlar.",
+   "mechanic": "Tekrarı durdurur, doğru pası verir.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S19",
+   "kind": "decision",
+   "statement": "Geride olunca da önce boş arkadaş, sonra koşu, sonra şut.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.2, BES.6.5.3, BES.6.5.4; design/GDD.md",
+   "misconception": "Acele edip uzaktan vurmak gerekir.",
+   "mechanic": "Üç kararı arka arkaya verir.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "S20",
+   "kind": "decision",
+   "statement": "Maçta yerleşim, duran top ve hücum kararı birlikte yönetilir.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.1–6.5.4; design/GDD.md",
+   "misconception": "Maçı yalnız şut kazandırır.",
+   "mechanic": "Üç anı arka arkaya çözer.",
+   "verification": "game/gorev.js; tests/unit/games/G06-10-04.test.ts"
   }
  ]
 }

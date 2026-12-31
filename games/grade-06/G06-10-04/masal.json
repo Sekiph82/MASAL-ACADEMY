@@ -6,8 +6,9 @@
  "entry": "games/G06-10-04/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "BES.6.5.1–6.5.4 (Hücum Oyunları) kazanımları curriculum/grade-06/outcomes/BES.json içinde doğrulanmış kayıtlardır; seviye eşlemesi aday olup beden eğitimi öğretmeni onayı bekler. Ekrandaki hamle bedensel beceri kanıtı değildir. Bu konu için kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Bu sürüm yalnız 1. ve 4. seviyeyi içeren ilk dilimdir.",
+ "curriculumNote": "BES.6.5.1–6.5.4 (Hücum Oyunları) kazanımları curriculum/grade-06/outcomes/BES.json içinde doğrulanmış kayıtlardır; seviye eşlemesi aday olup beden eğitimi öğretmeni onayı bekler. Ekrandaki hamle bedensel beceri kanıtı değildir. Bu konu için kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Bu sürümde 20 seviye oynanır; kalan 160 seviye design/KALAN_LEVELLER.md içinde planlıdır. Kural dayanağı: IFAB Laws of the Game (Law 1, 8, 9, 12, 15–17).",
  "outcomeIds": [
+  "G6-BES-14",
   "G6-BES-15",
   "G6-BES-16",
   "G6-BES-17"
@@ -27,6 +28,34 @@
    ]
   },
   {
+   "levelId": "G06-10-04-L02",
+   "title": "Kısa pas",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-BES-16"
+   ],
+   "errorCodes": [
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L03",
+   "title": "Ara pası",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-15",
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_AYAGINA",
+    "E_PAS_TUR",
+    "E_ERKEN_ARA",
+    "E_UZAK_SUT",
+    "E_GEC_SUT"
+   ]
+  },
+  {
    "levelId": "G06-10-04-L04",
    "title": "Köşeni seç",
    "phase": "partial",
@@ -40,18 +69,312 @@
     "E_SUT_KALECI",
     "E_SUT_AUT"
    ]
+  },
+  {
+   "levelId": "G06-10-04-L05",
+   "title": "Aşırtma",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-16"
+   ],
+   "errorCodes": [
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L06",
+   "title": "Değiştir ve bas",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_GEREKSIZ_DEGIS",
+    "E_UZAKTAN_BASKI",
+    "E_BASKI_YOK"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L07",
+   "title": "Temiz müdahale",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-14"
+   ],
+   "errorCodes": [
+    "E_KAY_UZAK",
+    "E_FAUL",
+    "E_BASKI_YOK"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L08",
+   "title": "Kanat değiştir",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_UZUN_CEVIRME",
+    "E_SIKISIK_KANAT",
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L09",
+   "title": "Orta ve gelişine vuruş",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-16"
+   ],
+   "errorCodes": [
+    "E_VURUS_ERKEN",
+    "E_VURUS_GEC",
+    "E_ACI_DAR",
+    "E_YERDEN_ORTA",
+    "E_PAS_ADAM"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L10",
+   "title": "Boş arkadaşı bul",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L11",
+   "title": "Pas yolu aç",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-BES-15"
+   ],
+   "errorCodes": [
+    "E_GOLGE",
+    "E_DIP_DIBE",
+    "E_YAKIN",
+    "E_UZAK"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L12",
+   "title": "Kalabalığı dağıt",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-15",
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_DOLU_KANAT",
+    "E_KALABALIK",
+    "E_GOLGE",
+    "E_DIP_DIBE",
+    "E_YAKIN",
+    "E_UZAK"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L13",
+   "title": "İkiye bir",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_ERKEN_VER",
+    "E_GEC_VER",
+    "E_ARKASINA_GECMEDI",
+    "E_GOLGE",
+    "E_DIP_DIBE",
+    "E_YAKIN",
+    "E_UZAK"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L14",
+   "title": "Pas mı, sür mü, şut mu?",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_SUT_YOLU_KAPALI",
+    "E_SUT_KACTI",
+    "E_ADAMA_SURDU",
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L15",
+   "title": "Başlamadan yerleş",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_RAKIP_YARI",
+    "E_DAIRE",
+    "E_GERIDE_YOK",
+    "E_KANAT_BOS"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L16",
+   "title": "Oyun durdu",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-BES-14"
+   ],
+   "errorCodes": [
+    "E_ATIS_TURU",
+    "E_ATIS_TAKIM",
+    "E_ATIS_YERI"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L17",
+   "title": "Güvenli saha",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-14"
+   ],
+   "errorCodes": [
+    "E_TEHLIKE_KALDI",
+    "E_GEREKSIZ_TASIMA"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L18",
+   "title": "Kaybedilen atağı düzelt",
+   "phase": "advanced",
+   "outcomeIds": [
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_ERKEN_DURDUR",
+    "E_GEC_DURDUR",
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L19",
+   "title": "Son dakika",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-BES-15",
+    "G6-BES-16",
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_AYAGINA",
+    "E_PAS_TUR",
+    "E_ERKEN_ARA",
+    "E_UZAK_SUT",
+    "E_GEC_SUT",
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L20",
+   "title": "Menajer maçı",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-BES-14",
+    "G6-BES-15",
+    "G6-BES-16",
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_RAKIP_YARI",
+    "E_DAIRE",
+    "E_GERIDE_YOK",
+    "E_KANAT_BOS",
+    "E_ATIS_TURU",
+    "E_ATIS_TAKIM",
+    "E_ATIS_YERI",
+    "E_SUT_YOLU_KAPALI",
+    "E_SUT_KACTI",
+    "E_ADAMA_SURDU",
+    "E_PAS_KESILDI",
+    "E_PAS_ADAM",
+    "E_PAS_GEREKSIZ_HAVA",
+    "E_PAS_TUR"
+   ]
   }
  ],
  "errorToLevel": {
   "E_TOP_KACTI": "G06-10-04-L01",
   "E_KONI": "G06-10-04-L01",
+  "E_PAS_KESILDI": "G06-10-04-L02",
+  "E_PAS_ADAM": "G06-10-04-L02",
+  "E_AYAGINA": "G06-10-04-L03",
+  "E_PAS_TUR": "G06-10-04-L03",
+  "E_ERKEN_ARA": "G06-10-04-L03",
+  "E_UZAK_SUT": "G06-10-04-L03",
+  "E_GEC_SUT": "G06-10-04-L03",
   "E_SUT_ERKEN": "G06-10-04-L04",
   "E_SUT_GEC": "G06-10-04-L04",
   "E_SUT_KALECI": "G06-10-04-L04",
-  "E_SUT_AUT": "G06-10-04-L04"
+  "E_SUT_AUT": "G06-10-04-L04",
+  "E_PAS_GEREKSIZ_HAVA": "G06-10-04-L05",
+  "E_GEREKSIZ_DEGIS": "G06-10-04-L06",
+  "E_UZAKTAN_BASKI": "G06-10-04-L06",
+  "E_BASKI_YOK": "G06-10-04-L06",
+  "E_KAY_UZAK": "G06-10-04-L07",
+  "E_FAUL": "G06-10-04-L07",
+  "E_UZUN_CEVIRME": "G06-10-04-L08",
+  "E_SIKISIK_KANAT": "G06-10-04-L08",
+  "E_VURUS_ERKEN": "G06-10-04-L09",
+  "E_VURUS_GEC": "G06-10-04-L09",
+  "E_ACI_DAR": "G06-10-04-L09",
+  "E_YERDEN_ORTA": "G06-10-04-L09",
+  "E_GOLGE": "G06-10-04-L11",
+  "E_DIP_DIBE": "G06-10-04-L11",
+  "E_YAKIN": "G06-10-04-L11",
+  "E_UZAK": "G06-10-04-L11",
+  "E_DOLU_KANAT": "G06-10-04-L12",
+  "E_KALABALIK": "G06-10-04-L12",
+  "E_ERKEN_VER": "G06-10-04-L13",
+  "E_GEC_VER": "G06-10-04-L13",
+  "E_ARKASINA_GECMEDI": "G06-10-04-L13",
+  "E_SUT_YOLU_KAPALI": "G06-10-04-L14",
+  "E_SUT_KACTI": "G06-10-04-L14",
+  "E_ADAMA_SURDU": "G06-10-04-L14",
+  "E_RAKIP_YARI": "G06-10-04-L15",
+  "E_DAIRE": "G06-10-04-L15",
+  "E_GERIDE_YOK": "G06-10-04-L15",
+  "E_KANAT_BOS": "G06-10-04-L15",
+  "E_ATIS_TURU": "G06-10-04-L16",
+  "E_ATIS_TAKIM": "G06-10-04-L16",
+  "E_ATIS_YERI": "G06-10-04-L16",
+  "E_TEHLIKE_KALDI": "G06-10-04-L17",
+  "E_GEREKSIZ_TASIMA": "G06-10-04-L17",
+  "E_ERKEN_DURDUR": "G06-10-04-L18",
+  "E_GEC_DURDUR": "G06-10-04-L18"
  },
  "rulesDeps": [
-  "saha.js"
+  "saha.js",
+  "gorev.js"
  ],
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

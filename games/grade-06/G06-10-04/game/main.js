@@ -15,15 +15,35 @@ import * as ERA from './era-graphics.js';
   const D = window.CIZIM.make(glCanvas);
   const { L, W: PW, GOAL, BAR } = SAHA;
 
-  // ------------------------------------------------------------------ resimler
-  const NAMES = ['kid_a', 'kid_b', 'kid_c', 'kid_d', 'sky', 'title', 'street_l', 'street_r', 'grass', 'tree-a', 'tree-b', 'tree-c', 'hedge', 'bench', 'rug', 'car', 'bags', 'branch'];
+  // ------------------------------------------------------------------ yükleme ekranı ve resimler
+  const NAMES = ['kid_a', 'kid_b', 'kid_c', 'kid_d', 'act_a', 'act_b', 'act_c', 'act_d', 'sky', 'title', 'far', 'cafe', 'street_l', 'street_r', 'grass',
+    'tree-a', 'tree-b', 'tree-c', 'tree-d', 'cypress', 'willow', 'fig', 'pole', 'wall', 'fountain', 'tallgrass', 'fans', 'hedge', 'bench', 'rug', 'car', 'bags', 'branch'];
+  const loading = $('loading'), bar = $('loadbar'), lmute = $('lmute');
+  const muteLabel = () => { lmute.innerHTML = hudSvg(SES.muted ? 'soundOff' : 'soundOn'); lmute.setAttribute('aria-label', t(SES.muted ? 'ui.soundOff' : 'ui.soundOn')); lmute.setAttribute('aria-pressed', String(SES.muted)); };
+  const HUD_ICON = {
+    soundOn: '<path d="M5 14h7l9-8v26l-9-8H5z" fill="#17233f"/><path d="M26 12q6 7 0 14M30 7q11 12 0 24" stroke="#17233f" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    soundOff: '<path d="M5 14h7l9-8v26l-9-8H5z" fill="#17233f"/><path d="M25 13l11 12M36 13L25 25" stroke="#e2582f" stroke-width="4" stroke-linecap="round"/>',
+    slow: '<path d="M7 26q1-15 14-15t13 15z" fill="#17948f" stroke="#17233f" stroke-width="2.5"/><circle cx="35" cy="21" r="4" fill="#17233f"/><path d="M11 27v6M28 27v6" stroke="#17233f" stroke-width="5" stroke-linecap="round"/>',
+    menu: '<path d="M7 10h24M7 19h24M7 28h24" stroke="#17233f" stroke-width="4.5" stroke-linecap="round"/>',
+    pause: '<path d="M13 8v22M25 8v22" stroke="#17233f" stroke-width="6" stroke-linecap="round"/>',
+    play: '<path d="M11 7l22 12-22 12z" fill="#17233f"/>',
+    view: '<rect x="4" y="11" width="32" height="22" rx="4" fill="#17233f"/><path d="M13 11l3-5h9l3 5z" fill="#17233f"/><circle cx="20" cy="22" r="7" fill="#fbf3df"/><circle cx="20" cy="22" r="3.5" fill="#17948f"/>',
+  };
+  function hudSvg(n) { return `<svg viewBox="0 0 40 38" width="34" height="32" aria-hidden="true">${HUD_ICON[n]}</svg>`; }
+  lmute.addEventListener('click', (e) => { e.stopPropagation(); SES.set(!SES.muted); muteLabel(); });
+  muteLabel();
   const IMG = {};
-  await Promise.all(NAMES.map(async (n) => { const im = new Image(); im.src = `assets/img/${n}.webp`; await im.decode(); IMG[n] = im; }));
+  let loaded = 0;
+  await Promise.all(NAMES.map(async (n) => {
+    const im = new Image(); im.src = `assets/img/${n}.webp`; await im.decode(); IMG[n] = im;
+    loaded += 1; bar.style.width = `${Math.round((loaded / (NAMES.length + 1)) * 100)}%`; bar.parentElement.setAttribute('aria-valuenow', String(Math.round((loaded / NAMES.length) * 100)));
+  }));
   await document.fonts.load('800 30px "Atkinson Hyperlegible Next"', 'ŞİĞ').catch(() => {});
+  await document.fonts.load('24px "TM El"', 'ŞİĞ').catch(() => {});
 
   const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
   const tex = {};
-  for (const n of NAMES) if (!n.startsWith('kid_')) tex[n] = D.texture(IMG[n], { repeat: n === 'grass' });
+  for (const n of NAMES) if (!/^(kid|act)_/.test(n)) tex[n] = D.texture(IMG[n], { repeat: n === 'grass' });
   tex.lines = D.texture(canvas(1024, 1024, (c) => {
     const sx = 1024 / (2 * L + 2), sz = 1024 / (2 * PW + 2), X = (x) => (x + L + 1) * sx, Z = (z) => (z + PW + 1) * sz;
     c.strokeStyle = '#fff'; c.lineWidth = 0.14 * sx;
@@ -36,7 +56,8 @@ import * as ERA from './era-graphics.js';
     }
   }));
   // Ağaç gölgesi lekeleri: döşenebilir, yumuşak.
-  tex.shade = D.texture(canvas(512, 512, (c) => {
+  let shadePix = null;
+  const shadeCanvas = canvas(512, 512, (c) => {
     const noise = ERA.noiseField(512, 29, 5);
     c.fillStyle = '#000'; c.fillRect(0, 0, 512, 512);
     let s = 4211;
@@ -45,11 +66,21 @@ import * as ERA from './era-graphics.js';
     for (let i = 0; i < 5200; i++) {
       const x = rnd() * 512, y = rnd() * 512;
       if (noise[Math.floor(y) * 512 + Math.floor(x)] < 0.54) continue;
-      const rx = 3 + rnd() * 9, a = rnd() * 3.14;
+      const rx = 4 + rnd() * 10, a = rnd() * 3.14;
       c.fillStyle = `rgba(255,0,0,${0.5 + rnd() * 0.45})`;
-      for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) { if (Math.abs(x + dx - 256) > 268 || Math.abs(y + dy - 256) > 268) continue; c.beginPath(); c.ellipse(x + dx, y + dy, rx, rx * 0.55, a, 0, 7); c.fill(); }
+      for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) { if (Math.abs(x + dx - 256) > 270 || Math.abs(y + dy - 256) > 270) continue; c.beginPath(); c.ellipse(x + dx, y + dy, rx, rx * 0.55, a, 0, 7); c.fill(); }
     }
-  }), { repeat: true });
+    shadePix = c.getImageData(0, 0, 512, 512).data;
+  });
+  tex.shade = D.texture(shadeCanvas, { repeat: true });
+  /** Zemindeki gölgenin (x,z) noktasındaki koyuluğu; shader ile aynı örnekleme. */
+  function shadeAt(x, z, time) {
+    const u = x * 0.019 + time * 0.0021, v = z * 0.029 + time * 0.0008;
+    const px = Math.floor((u - Math.floor(u)) * 512), py = Math.floor((v - Math.floor(v)) * 512);
+    let sum = 0;
+    for (let i = -6; i <= 6; i += 6) for (let j = -6; j <= 6; j += 6) sum += shadePix[(((py + j + 512) % 512) * 512 + ((px + i + 512) % 512)) * 4];
+    return sum / (9 * 255);
+  }
   const dot = (size, stops) => D.texture(canvas(size, size, (c) => { const r = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [k, col] of stops) r.addColorStop(k, col); c.fillStyle = r; c.fillRect(0, 0, size, size); }));
   tex.shadow = dot(64, [[0, 'rgba(10,25,20,.6)'], [0.55, 'rgba(10,25,20,.45)'], [1, 'rgba(10,25,20,0)']]);
   const ring = (col) => D.texture(canvas(256, 256, (c) => { c.strokeStyle = col; c.lineWidth = 17; c.beginPath(); c.arc(128, 128, 108, 0, 7); c.stroke(); c.lineWidth = 6; c.globalAlpha = 0.7; c.beginPath(); c.arc(128, 128, 76, 0, 7); c.stroke(); }));
@@ -76,6 +107,29 @@ import * as ERA from './era-graphics.js';
     }
     if (k === 2) for (let i = 0; i < 4; i++) { const x = 34 + rnd() * 60, y = 30 + rnd() * 30; c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.fillStyle = '#ffd326'; c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill(); }
   })));
+  // güvenli saha eşyaları: kendi çizimimiz
+  const art = (w, h, draw) => D.texture(canvas(w, h, (c) => { c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#17233f'; c.lineWidth = 6; draw(c, w, h); }));
+  tex.puddle = art(256, 128, (c) => { c.fillStyle = 'rgba(110,170,225,.92)'; c.beginPath(); c.ellipse(120, 66, 108, 46, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(196, 86, 46, 24, 0, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.beginPath(); c.arc(100, 66, 42, 3.4, 4.6); c.stroke(); });
+  tex.glass = art(256, 128, (c) => { c.fillStyle = 'rgba(190,245,230,.96)'; for (const [x, y, k] of [[50, 70, 1], [110, 40, 0.8], [150, 92, 1.2], [200, 56, 0.9], [96, 100, 0.6]]) { c.beginPath(); c.moveTo(x - 26 * k, y + 14 * k); c.lineTo(x, y - 30 * k); c.lineTo(x + 24 * k, y + 8 * k); c.closePath(); c.fill(); c.stroke(); } });
+  tex.stone = art(192, 144, (c) => { c.fillStyle = '#a79c8d'; c.beginPath(); c.moveTo(14, 132); c.lineTo(34, 60); c.lineTo(92, 26); c.lineTo(156, 54); c.lineTo(180, 132); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#d8d0c2'; c.beginPath(); c.moveTo(56, 66); c.lineTo(92, 46); c.lineTo(128, 62); c.stroke(); });
+  tex.bottle = art(128, 224, (c) => { c.fillStyle = '#5fae7a'; c.beginPath(); c.roundRect(34, 80, 60, 136, 20); c.fill(); c.stroke(); c.beginPath(); c.roundRect(48, 26, 32, 58, 6); c.fill(); c.stroke(); c.fillStyle = '#fbf3df'; c.fillRect(38, 124, 52, 46); });
+  tex.rake = art(192, 256, (c) => { c.strokeStyle = '#8a5a2b'; c.lineWidth = 16; c.beginPath(); c.moveTo(150, 14); c.lineTo(62, 206); c.stroke(); c.strokeStyle = '#4a4f5c'; c.lineWidth = 14; c.beginPath(); c.moveTo(14, 190); c.lineTo(118, 236); c.stroke(); c.lineWidth = 9; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(20 + i * 19, 193 + i * 8.4); c.lineTo(12 + i * 19, 232 + i * 8.4); c.stroke(); } });
+  tex.bike = art(320, 200, (c) => { c.lineWidth = 12; for (const x of [66, 254]) { c.beginPath(); c.arc(x, 134, 54, 0, 7); c.stroke(); } c.strokeStyle = '#d8462c'; c.lineWidth = 14; c.beginPath(); c.moveTo(66, 134); c.lineTo(130, 62); c.lineTo(226, 62); c.lineTo(160, 138); c.lineTo(66, 134); c.moveTo(130, 62); c.lineTo(160, 138); c.moveTo(254, 134); c.lineTo(218, 34); c.lineTo(250, 28); c.moveTo(130, 62); c.lineTo(122, 36); c.stroke(); c.strokeStyle = '#17233f'; c.beginPath(); c.moveTo(102, 34); c.lineTo(146, 34); c.stroke(); });
+  tex.goal = art(256, 200, (c) => { c.save(); c.translate(128, 190); c.rotate(-0.16); c.strokeStyle = '#17233f'; c.lineWidth = 20; const post = () => { c.beginPath(); c.moveTo(-96, 0); c.lineTo(-96, -150); c.lineTo(96, -150); c.lineTo(96, 0); c.stroke(); }; post(); c.strokeStyle = '#fff'; c.lineWidth = 11; post(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; for (let x = -76; x < 96; x += 22) { c.beginPath(); c.moveTo(x, -146); c.lineTo(x, -4); c.stroke(); } c.restore(); });
+  tex.sandbag = art(192, 80, (c) => { c.fillStyle = '#c9a86a'; for (const x of [10, 96]) { c.beginPath(); c.roundRect(x, 22, 86, 50, 22); c.fill(); c.stroke(); } });
+  const ITEM = { bags: { tex: 'bags', w: 1.5, h: 0.95 }, puddle: { tex: 'puddle', w: 2.6, h: 1.5, flat: true }, glass: { tex: 'glass', w: 2.2, h: 1.3, flat: true }, cone: { tex: 'cone', w: 0.64, h: 0.8 }, bench: { tex: 'bench', w: 1.9, h: 1.75 }, goal: { tex: 'goal', w: 2.2, h: 1.7 }, bike: { tex: 'bike', w: 2.2, h: 1.4 }, stone: { tex: 'stone', w: 1.2, h: 0.9 }, rug: { tex: 'rug', w: 2.1, h: 1.4 }, bottle: { tex: 'bottle', w: 0.5, h: 0.9 }, rake: { tex: 'rake', w: 1.2, h: 1.6 } };
+  tex.wire = D.texture(canvas(4, 4, (c) => { c.fillStyle = '#2b2a33'; c.fillRect(0, 0, 4, 4); }));
+  tex.cloud = D.texture(canvas(512, 256, (c) => {
+    // kendi bulutumuz: üst üste yumuşak yuvarlaklar, altı hafif gölgeli
+    let k = 977;
+    const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 90; i++) {
+      const x = 70 + rnd() * 372, spread = 1 - Math.abs(x - 256) / 230, y = 190 - rnd() * 130 * spread, rad = 22 + rnd() * 46 * spread;
+      const gr = c.createRadialGradient(x - rad * 0.2, y - rad * 0.3, rad * 0.2, x, y, rad);
+      gr.addColorStop(0, 'rgba(255,252,240,.85)'); gr.addColorStop(0.7, 'rgba(255,231,205,.55)'); gr.addColorStop(1, 'rgba(255,225,200,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+    }
+  }));
   tex.cone = D.texture(canvas(128, 160, (c) => {
     c.fillStyle = '#c94a12'; c.beginPath(); c.roundRect(8, 134, 112, 24, 8); c.fill();
     c.fillStyle = '#ff7a21'; c.beginPath(); c.moveTo(52, 8); c.lineTo(76, 8); c.lineTo(104, 140); c.lineTo(24, 140); c.fill();
@@ -85,10 +139,10 @@ import * as ERA from './era-graphics.js';
   // Forma rengi: resimlerdeki turkuaz tişört yüklenirken takım rengine çevrilir.
   const KITS = { teal: null, brick: [1.55, 0.45, 0.24], gold: [1.62, 1.22, 0.16], plum: [1.0, 0.55, 1.35] };
   const atlases = {};
-  function atlas(kid, kit) {
-    const key = `${kid}-${kit}`;
+  function atlas(kid, kit, sheet = 'kid') {
+    const key = `${sheet}-${kid}-${kit}`;
     if (atlases[key]) return atlases[key];
-    const src = IMG[`kid_${'abcd'[kid]}`];
+    const src = IMG[`${sheet}_${'abcd'[kid]}`];
     const c = canvas(1024, 1024, (x) => {
       x.drawImage(src, 0, 0);
       const mix = KITS[kit];
@@ -107,16 +161,34 @@ import * as ERA from './era-graphics.js';
   }
   const kitOf = (p) => (p.keeper ? (p.team === 0 ? 'gold' : 'plum') : p.team === 0 ? 'teal' : 'brick');
 
+  // ------------------------------------------------------------------ tercihler: ışık ve kamera (yalnız görünüm)
+  const LIGHTS = {
+    gunduz: { lit: [1, 1, 1], sky: [0, 0, 0, 0], clouds: 1 },
+    aksam: { lit: [1.08, 0.85, 0.7], sky: [0.96, 0.52, 0.32, 0.38], clouds: 0.9 },
+    gece: { lit: [0.46, 0.55, 0.86], sky: [0.05, 0.09, 0.24, 0.82], clouds: 0.3 },
+  };
+  const VIEWS = { yan: { camH: 3.9, camZ: 15.5 }, genis: { camH: 6.6, camZ: 23 } };
+  const prefs = { light: 'gunduz', view: 'yan' };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('masal-tm-pref') || '{}')); } catch { /* bozuksa varsayılan */ }
+  if (!LIGHTS[prefs.light]) prefs.light = 'gunduz';
+  if (!VIEWS[prefs.view]) prefs.view = 'yan';
+  const savePrefs = () => { try { localStorage.setItem('masal-tm-pref', JSON.stringify(prefs)); } catch { /* depo yok */ } };
+
   // ------------------------------------------------------------------ boyut ve kamera
   let VW = 1, VH = 1, dpr = 1;
-  const cam = { cx: 0, camH: 6, camZ: 22, f: 1300, yh: 200 };
+  const cam = { cx: 0, camH: 4.5, camZ: 18.5, f: 1300, yh: 200 };
+  function frame() {
+    cam.camH = VIEWS[prefs.view].camH;
+    cam.f = (VH * 1.6 + VW * 0.95) / 2;
+    // Saha ortasındaki top ekranın üçte ikisinde durur; ufuk üstte kalır.
+    cam.yh = VH * (prefs.view === 'yan' ? 0.665 : 0.64) - (cam.camH * cam.f) / VIEWS[prefs.view].camZ;
+  }
   function resize() {
     VW = innerWidth; VH = innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, settings.pixelRatio);
     glCanvas.width = Math.round(VW * dpr); glCanvas.height = Math.round(VH * dpr);
     ERA.configureCanvas2D(over, g, VW, VH, { quality: settings.name });
-    cam.f = (VH * 1.6 + VW * 0.95) / 2;
-    cam.yh = VH * 0.5 - (cam.camH * cam.f) / 36;
+    frame();
   }
 
   // ------------------------------------------------------------------ durum
@@ -159,9 +231,12 @@ import * as ERA from './era-graphics.js';
     slide: '<path d="M6 10l10 12 18 6" stroke="#17233f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="8" cy="8" r="5" fill="#17233f"/><path d="M3 34h30" stroke="#17948f" stroke-width="4"/>',
     switch: '<path d="M8 14a13 13 0 0 1 22-2M30 24a13 13 0 0 1-22 2" stroke="#17233f" stroke-width="4" fill="none"/><path d="M33 4v11H22zM5 34V23h11z" fill="#17233f"/>',
     poke: '<path d="M6 6l8 16 14 6" stroke="#17233f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="32" cy="31" r="5" fill="#e2582f"/>',
+    stop: '<rect x="8" y="6" width="8" height="26" rx="3" fill="#17233f"/><rect x="22" y="6" width="8" height="26" rx="3" fill="#17233f"/>',
   };
   const svg = (n) => `<svg viewBox="0 0 38 38" aria-hidden="true">${ICON[n]}</svg>`;
   const BUTTONS = ['ara', 'havadan', 'hiz', 'pas', 'sut'];
+  const TASK_BTN = { pass: 'pas', through: 'ara', lob: 'havadan', shoot: 'sut', press: 'press', switch: 'switch', slide: 'slide', ask: 'pas', drive: 'hiz', stop: 'stop' };
+  const LABEL = { sut: 'ui.shoot', pas: 'ui.pass', ara: 'ui.throughShort', havadan: 'ui.lobShort', hiz: 'ui.burst' };
   const ATTACK = { sut: ['sut', 'ui.shoot'], pas: ['pas', 'ui.pass'], ara: ['ara', 'ui.through'], havadan: ['havadan', 'ui.lob'], hiz: ['hiz', 'ui.burst'] };
   const DEFEND = { sut: ['poke', 'ui.poke'], pas: ['press', 'ui.press'], ara: ['slide', 'ui.slide'], havadan: ['switch', 'ui.switch'], hiz: ['hiz', 'ui.burst'] };
   const down = (id, on) => {
@@ -202,7 +277,10 @@ import * as ERA from './era-graphics.js';
     if (b.dataset.gaUi === 'restart') { K.api.reset(K.S.seedNo + 1); return; }
     if (b.id === 'mute') { SES.set(!SES.muted); SES.unlock(); renderHud(); return; }
     if (b.dataset.gaUi === 'pause') { paused = !paused; shown = null; return; }
+    if (b.dataset.levels) { showLevels = b.dataset.levels === '1'; SES.play('click'); shown = null; return; }
     if (b.dataset.ui === 'slow') { slow = !slow; renderHud(); return; }
+    if (b.dataset.ui === 'view') { prefs.view = prefs.view === 'yan' ? 'genis' : 'yan'; savePrefs(); frame(); return; }
+    if (b.dataset.light) { prefs.light = b.dataset.light; savePrefs(); shown = null; return; }
     const id = b.dataset.gaAction;
     if (!id) return;
     // Oyun düğmeleri canlı oyunda basılı tutularak çalışır; tıklama yalnız doğrulayıcıda (fast) adım atar.
@@ -214,24 +292,37 @@ import * as ERA from './era-graphics.js';
   const el = (tag, cls, text, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; parent?.append(n); return n; };
   const actionButton = (parent, id, label, cls = '') => { const b = el('button', cls, label, parent); b.type = 'button'; b.dataset.gaAction = id; return b; };
   const hud = $('hud'), screenEl = $('screen'), card = $('card'), goalEl = $('goal'), fbEl = $('feedback'), cardActions = $('cardActions'), toastEl = $('toast');
-  let scoreEl = null, clockEl = null, toastUntil = 0;
+  let showLevels = false;
+  let scoreEl = null, clockEl = null, breakEl = null, toastUntil = 0;
+  /** Yalnız simgeli küçük düğme; adı ekran okuyucu için aria-label'da. */
+  function iconButton(parent, icon, label, cls = '') {
+    const b = el('button', `chip icon ${cls}`, null, parent); b.type = 'button'; b.innerHTML = hudSvg(icon); b.setAttribute('aria-label', label); b.title = label;
+    return b;
+  }
   // Ses düğmesi bir kez kurulur: ekran yenilenirken aynı düğme kalır.
   const muteBtn = document.createElement('button');
-  muteBtn.type = 'button'; muteBtn.id = 'mute'; muteBtn.className = 'chip';
-  function toast(text, big = false, ms = 1800) { toastEl.textContent = text; toastEl.className = `show${big ? ' big' : ''}`; toastUntil = performance.now() + ms; }
+  muteBtn.type = 'button'; muteBtn.id = 'mute'; muteBtn.className = 'chip icon';
+
+  function toast(text, big = false, ms = 1800) {
+    toastEl.textContent = text;
+    toastEl.className = `show${big ? ' big' : ''}`; toastUntil = performance.now() + ms;
+  }
 
   function renderHud() {
     const S = K.S;
-    hud.replaceChildren(); scoreEl = clockEl = null;
+    hud.replaceChildren(); scoreEl = clockEl = breakEl = null;
     if (S.screen === 'match') {
       scoreEl = el('div', 'score', null, hud); scoreEl.innerHTML = `<b>${S.w.score[0]}</b><b>${S.w.score[1]}</b>`;
-      clockEl = el('div', 'chip clock', '', hud);
+      if (!S.w.practice) clockEl = el('div', 'chip clock', '', hud);
+      if (S.w.practice) el('div', 'chip', t('ui.practice'), hud);
+      if (S.free !== null) breakEl = el('div', 'chip break', '', hud);
     }
     el('div', 'spacer', null, hud);
-    if (S.screen === 'drill') { const s = el('button', 'chip slow', t('ui.slow'), hud); s.type = 'button'; s.dataset.ui = 'slow'; s.setAttribute('aria-pressed', String(slow)); }
-    if (S.screen === 'match' && S.w.mode !== 'son') { const p = el('button', 'chip', t(paused ? 'ui.resume' : 'ui.pause'), hud); p.type = 'button'; p.dataset.gaUi = 'pause'; }
-    if (S.screen === 'drill' || S.screen === 'match') actionButton(hud, 'geri', t('ui.menu'), 'chip');
-    muteBtn.textContent = t(SES.muted ? 'ui.soundOff' : 'ui.soundOn'); muteBtn.setAttribute('aria-pressed', String(SES.muted));
+    if (S.screen === 'drill') { const b = iconButton(hud, 'slow', t('ui.slow'), 'slow'); b.dataset.ui = 'slow'; b.setAttribute('aria-pressed', String(slow)); }
+    if (S.screen === 'match') { const b = iconButton(hud, 'view', t('ui.view')); b.dataset.ui = 'view'; }
+    if (S.screen === 'match' && S.w.mode !== 'son') { const b = iconButton(hud, paused ? 'play' : 'pause', t(paused ? 'ui.resume' : 'ui.pause')); b.dataset.gaUi = 'pause'; }
+    if (S.screen === 'drill' || S.screen === 'match') { const b = iconButton(hud, 'menu', t('ui.menu')); b.dataset.gaAction = 'geri'; }
+    muteBtn.innerHTML = hudSvg(SES.muted ? 'soundOff' : 'soundOn'); muteBtn.setAttribute('aria-label', t(SES.muted ? 'ui.soundOff' : 'ui.soundOn')); muteBtn.setAttribute('aria-pressed', String(SES.muted));
     hud.append(muteBtn);
   }
 
@@ -254,12 +345,24 @@ import * as ERA from './era-graphics.js';
       actionButton(brand, 'bekle', null, 'logo').append(el('h1', '', t('title')));
       el('p', '', `${nickname ? t('ui.hello', { name: nickname }) : t('ui.helloPlain')} ${t('ui.sub')}`, brand).dataset.gaGoal = '';
       const bar = el('div', 'bar', null, screenEl), items = el('div', 'items', null, bar);
+      const next = S.done.indexOf(false);
       actionButton(items, 'hizli', t('ui.quick'), 'item');
-      const one = actionButton(items, 'level-1', t('ui.drill1'), `item${S.done[0] ? '' : ' main'}`);
-      if (!S.done[0]) { el('span', 'tag', t('ui.startHere'), one); one.dataset.gaPrompt = 'level-1'; }
-      if (S.open[1]) actionButton(items, 'level-4', t('ui.drill4'), `item${S.done[0] && !S.done[1] ? ' main' : ''}`);
-      else el('button', 'item', t('ui.locked4'), items).disabled = true;
+      const at = next < 0 ? 1 : next + 1;
+      const one = actionButton(items, `level-${at}`, t('ui.play', { n: at, name: t(`lv.${at}.name`) }), 'item main');
+      if (at === 1) { el('span', 'tag', t('ui.startHere'), one); one.dataset.gaPrompt = 'level-1'; }
+      const all = el('button', 'item', t('ui.levels'), items); all.type = 'button'; all.dataset.levels = '1';
       if (S.done.every(Boolean)) actionButton(items, 'bitir', t('ui.finish'), 'item');
+      if (showLevels) {
+        const sheet = el('div', 'levels', null, screenEl);
+        el('h2', '', t('ui.levels'), sheet);
+        const grid = el('div', 'grid', null, sheet);
+        R.LEVELS.forEach((lv, i) => {
+          const b = S.open[i] ? actionButton(grid, `level-${lv.no}`, null, S.done[i] ? 'done' : '') : el('button', 'lock', null, grid);
+          if (!S.open[i]) b.disabled = true;
+          el('b', '', String(lv.no), b); el('small', '', t(`lv.${lv.no}.name`), b);
+        });
+        const close = el('button', 'close', t('ui.back'), sheet); close.type = 'button'; close.dataset.levels = '0';
+      }
       el('p', 'note', t('ui.menuNote'), bar);
     } else if (S.screen === 'zorluk') {
       const sheet = el('div', 'sheet', null, screenEl);
@@ -269,13 +372,22 @@ import * as ERA from './era-graphics.js';
         const b = actionButton(sheet, id, null, id === 'mac-orta' ? 'main' : '');
         el('b', '', t(name), b); el('small', '', t(note), b);
       }
-      actionButton(sheet, 'geri', t('ui.back'));
+      const row = (label) => { const n = el('div', 'row', null, sheet); el('span', '', t(label), n); return n; };
+      const sizes = row('ui.size');
+      for (const n of [2, 3, 4]) actionButton(sizes, `boy-${n}`, `${n}'ye ${n}`.replace("3'ye", "3'e").replace("4'ye", "4'e"), S.size === n ? 'main' : '');
+      const lights = row('ui.light');
+      for (const k of Object.keys(LIGHTS)) { const b = el('button', prefs.light === k ? 'main' : '', t(`ui.light.${k}`), lights); b.type = 'button'; b.dataset.light = k; b.setAttribute('aria-pressed', String(prefs.light === k)); }
+      const foot = el('div', 'row', null, sheet);
+      actionButton(foot, 'serbest', t('ui.practice'));
+      actionButton(foot, 'geri', t('ui.back'));
     } else if (S.screen === 'done') {
       const lv = R.level(S);
       showCard('wide ok', t('ui.doneTitle', { n: lv.no }), t('ui.doneText'));
       actionButton(cardActions, 'hizli', t('ui.toMatch'));
       if (S.li + 1 < R.LEVELS.length) actionButton(cardActions, 'sonraki', t('ui.nextDrill'));
       actionButton(cardActions, 'geri', t('ui.menu'), 'plain');
+    } else if (S.screen === 'drill' && S.w.drill.id === 'g') {
+      renderTask(S);
     } else if (S.screen === 'drill') {
       const lv = R.level(S), Dr = S.w.drill;
       if (Dr.result) {
@@ -291,8 +403,8 @@ import * as ERA from './era-graphics.js';
       }
     } else if (S.screen === 'match' && S.w.mode === 'son') {
       const [a, b] = S.w.score;
-      showCard('wide', t(a > b ? 'ui.win' : a < b ? 'ui.lose' : 'ui.draw'), `${t('ui.score', { a, b })}. ${nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain')}`);
-      actionButton(cardActions, 'tekrar', t('ui.again'));
+      showCard('wide', t(a > b ? 'ui.win' : a < b ? 'ui.lose' : 'ui.draw'), `${t('ui.score', { a, b })}. ${S.free === 0 ? t('ui.breakOver') : nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain')}`);
+      if (S.free !== 0) actionButton(cardActions, 'tekrar', t('ui.again'));
       actionButton(cardActions, 'geri', t('ui.menu'), 'plain');
     }
     if (paused && S.screen === 'match' && S.w.mode !== 'son') {
@@ -302,11 +414,43 @@ import * as ERA from './era-graphics.js';
     if (lastAction) fbEl.dataset.gaConfirmed = lastAction; else delete fbEl.dataset.gaConfirmed;
     syncControls();
   }
+  /** Karar görevleri (2, 3, 5–20): kart, gerekiyorsa seçim düğmeleri ve dokunma yerleri. */
+  function renderTask(S) {
+    const lv = R.level(S), Dr = S.w.drill, board = GOREV.levels[Dr.no].board;
+    const top = board ? ' side' : '';
+    if (Dr.result) {
+      if (FAST || performance.now() >= resultAt) {
+        if (Dr.result === 'ok') showCard(`ok${top}`, t(`lv.${lv.no}.ok`), t(`lv.${lv.no}.tip`), lv.no);
+        else showCard(`fail${top}`, t('drill.fail'), t(`why.${Dr.code}`), lv.no);
+        actionButton(cardActions, 'devam', t(Dr.result === 'ok' ? 'ui.next' : 'ui.retry'));
+      }
+      return;
+    }
+    const base = `lv.${Dr.no}`;
+    // adımın kendi cümlesi yoksa bir öncekinin cümlesi kalır (çeviri eksikse t() hata verir, o yüzden önce bakılır)
+    let n = Dr.step;
+    while (n && !has(`${base}.goal.${n}`)) n -= 1;
+    const step = n ? `.${n}` : '';
+    const who = Dr.no === 16 ? { who: t(Dr.V.last === 0 ? 'ui.us' : 'ui.them') } : Dr.no === 15 ? { who: t(Dr.V.ours ? 'ui.us' : 'ui.them') } : {};
+    let title = t(`${base}.goal${step}`, who);
+    if (Dr.match) title = `${t('ui.moment', { n: Dr.part + 1 })} ${title}`;
+    const tip = Dr.note ? t(Dr.note) : R.help(S) > 0 ? t(`${base}.tip`) : '';
+    showCard(`task${top}${board && Dr.picks ? ' choices' : ''}`, title, tip, lv.no);
+    goalEl.dataset.gaPrompt = 'move';
+    if (!board) return;
+    if (Dr.picks) {
+      for (const [id, key, on] of [['tur-tac', 'ui.r.tac', Dr.picks.tur === 'tac'], ['tur-korner', 'ui.r.korner', Dr.picks.tur === 'korner'], ['tur-kale', 'ui.r.kale', Dr.picks.tur === 'kale'], ['takim-biz', 'ui.r.us', Dr.picks.takim === 0], ['takim-rakip', 'ui.r.them', Dr.picks.takim === 1]]) actionButton(cardActions, id, t(key), on ? 'on' : 'plain').setAttribute('aria-pressed', String(on));
+    }
+    actionButton(cardActions, 'hazir', t('ui.ready'));
+  }
+  const has = (key) => { try { return t(key) !== key; } catch { return false; } };
   function showCard(cls, title, text, no) {
     card.hidden = false; card.className = cls;
-    goalEl.textContent = title; fbEl.textContent = text;
     const num = card.querySelector('.num');
     num.hidden = !no; num.textContent = no ? t('drill.of', { n: no }) : '';
+    fbEl.textContent = text;
+    // başlık kartın boşta kalan genişliğine göre satıra bölünür
+    goalEl.textContent = title;
   }
   function drillKey(S) {
     const Dr = S.w.drill, id = Dr.id;
@@ -318,18 +462,68 @@ import * as ERA from './era-graphics.js';
   function syncControls() {
     const S = K.S;
     const drill = S.screen === 'drill' ? R.level(S).drill : null;
+    const task = drill === 'g' ? GOREV.levels[S.w.drill.no] : null;
     const def = S.screen === 'match' && S.w.ball.owner !== null && S.w.players[S.w.ball.owner].team === 1;
-    const sig = `${drill}-${def}`;
-    buttonsEl.classList.toggle('few', !!drill);
-    for (const b of buttonsEl.children) b.hidden = !!drill && b.dataset.b !== (drill === 1 ? 'hiz' : 'sut');
+    const sig = task ? `g${S.w.drill.no}-${S.w.drill.step}` : `${drill}-${def}`;
+    if (task?.board) { stickEl.hidden = true; buttonsEl.hidden = true; }
+    const shownKeys = task ? Object.keys(task.btn) : drill === 1 ? ['hiz'] : drill === 4 ? ['sut'] : BUTTONS;
+    buttonsEl.classList.toggle('few', !!drill && shownKeys.length < 3);
+    for (const b of buttonsEl.children) b.hidden = !shownKeys.includes(b.dataset.b);
     if (defending === sig) return;
     defending = sig;
     for (const b of buttonsEl.children) {
-      const [icon, key] = (def ? DEFEND : ATTACK)[b.dataset.b];
-      b.innerHTML = `${svg(icon)}<span></span>`; b.lastChild.textContent = t(key);
+      const k = b.dataset.b;
+      let icon, short, full;
+      if (task) {
+        const name = task.btn[k]; if (!name) continue;
+        icon = TASK_BTN[name]; short = `ui.b.${name}`; full = `ui.b.${name}.full`;
+      } else {
+        const [i, key] = (def ? DEFEND : ATTACK)[k];
+        icon = i; full = key; short = def ? `${key}Short` : LABEL[k];
+      }
+      b.innerHTML = `${svg(icon)}<span></span>`; b.lastChild.textContent = t(short);
+      b.setAttribute('aria-label', t(full));
     }
   }
-  const signature = () => { const S = K.S; return [S.screen, S.li, S.round, S.finished, S.done.join(), S.w?.drill?.stage === 'hiz', S.w?.drill?.result, S.w?.drill?.result && (FAST || performance.now() >= resultAt), S.w?.mode === 'son', paused, S.fails].join('|'); };
+
+  // ------------------------------------------------------------------ sahaya dokunma
+  const tapsEl = $('taps');
+  /** Şu an dokunulabilecek şeyler: [eylem, dünya x, yükseklik, z, ad]. */
+  function tapList() {
+    const S = K.S, w = S.w;
+    if (S.screen !== 'drill' || !w || w.drill.id !== 'g' || w.drill.result || paused) return [];
+    const Dr = w.drill, lv = GOREV.levels[Dr.no], list = [];
+    if (lv.board) {
+      for (const i of Dr.data.movable || []) list.push([`sec-${i}`, w.players[i].x, 0.9, w.players[i].z, t('ui.tapPlayer')]);
+      for (const sp of Dr.spots || []) if (!w.players.some((p) => (Dr.data.movable || []).includes(p.id) && Math.hypot(p.x - sp.x, p.z - sp.z) < 0.5)) list.push([`yer-${sp.id}`, sp.x, 0.1, sp.z, t('ui.tapSpot', { n: sp.id + 1 })]);
+      for (const o of Dr.items || []) { const at = itemAt(o); list.push([`esya-${o.id}`, at.x, 0.6, at.z, t(`ui.item.${o.kind}`)]); }
+    } else if (!lv.offBall && !lv.defend) {
+      for (const p of w.players) if (p.team === 0 && !p.keeper && p.id !== w.ball.owner) list.push([`sec-${p.id}`, p.x, 0.9, p.z, t('ui.tapMate')]);
+    }
+    return list;
+  }
+  function syncTaps() {
+    const list = tapList(), keep = new Set(), placed = [];
+    const covers = list.length ? [...buttonsEl.children, stickEl, card].filter((e) => e.offsetParent !== null || e === card && !card.hidden).map((e) => e.getBoundingClientRect()).filter((q) => q.width) : [];
+    for (const [id, x, y, z, label] of list) {
+      let b = tapsEl.querySelector(`[data-ga-action="${id}"]`);
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.gaAction = id; tapsEl.append(b); }
+      b.setAttribute('aria-label', label);
+      const at = D.project(x, y, z);
+      // dokunma yerleri birbirinin, düğmelerin, yön topunun ve kartın üstüne binmesin
+      const under = () => covers.find((q) => at.x > q.left - 34 && at.x < q.right + 34 && at.y > q.top - 36 && at.y < q.bottom + 34);
+      const near = () => placed.find((q) => Math.abs(at.x - q.x) < 70 && Math.abs(at.y - q.y) < 70);
+      const first = near();
+      if (first) { const dx = at.x - first.x, dy = at.y - first.y; if (Math.abs(dx) > Math.abs(dy)) at.x = first.x + 70 * (dx < 0 ? -1 : 1); else at.y = first.y + 70 * (dy < 0 ? -1 : 1); }
+      for (let i = 0; i < 12; i++) { const c = under(), q = near(); if (!c && !q) break; at.y = (c ? c.top - 36 : q.y - 70); }
+      placed.push(at);
+      b.style.transform = `translate(${Math.round(at.x - 34)}px, ${Math.round(at.y - 34)}px)`;
+      keep.add(b);
+    }
+    for (const b of [...tapsEl.children]) if (!keep.has(b)) b.remove();
+  }
+  const itemAt = (o) => (o.fixed && o.kind !== 'goal' ? { x: o.x, z: -12.6 } : { x: o.x, z: o.z });
+  const signature = () => { const S = K.S; return [S.screen, S.li, S.round, S.finished, S.done.join(), S.w?.drill?.stage === 'hiz', S.w?.drill?.result, S.w?.drill?.result && (FAST || performance.now() >= resultAt), S.w?.mode === 'son', paused, S.fails, S.size, prefs.light, showLevels, S.part, S.w?.drill?.step, S.w?.drill?.note, S.w?.drill?.sel, S.w?.drill?.picks && Object.values(S.w.drill.picks).join()].join('|'); };
 
   // ------------------------------------------------------------------ olaylar, sesler, kayıt
   function relay() { const ev = K.S.events || []; for (const e of ev) bridge.emit(e.type, e.payload); ev.length = 0; }
@@ -363,6 +557,7 @@ import * as ERA from './era-graphics.js';
     }
     if (w.charge >= SAHA.GOLD_A && w.charge <= SAHA.GOLD_B) { if (!goldPlayed) { goldPlayed = true; SES.play('gold'); } } else goldPlayed = false;
     if (scoreEl) { scoreEl.firstChild.textContent = w.score[0]; scoreEl.lastChild.textContent = w.score[1]; }
+    if (breakEl && S.free !== null) { const s = Math.ceil(S.free); breakEl.textContent = t('ui.break', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }); }
     if (clockEl) { const s = Math.ceil(w.clock); clockEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
   }
 
@@ -373,23 +568,51 @@ import * as ERA from './era-graphics.js';
     D.quad(tx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { screen: true });
   }
   function screenQuad(tx, x, y, w, h, o = {}) { D.quad(tx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { screen: true, ...o }); }
+  const prop = (n, x, z, h, o) => D.stand(tex[n], x, z, (h * tex[n].w) / tex[n].h, h, o);
   function scenery(time) {
-    // gökyüzü
-    const skyW = VW * 1.2, skyH = skyW / (tex.sky.w / tex.sky.h), bottom = cam.yh + VH * 0.12;
-    screenQuad(tex.sky, -VW * 0.1 - cam.cx * 6, bottom - skyH, skyW, skyH);
+    const L0 = LIGHTS[prefs.light];
+    // gökyüzü ve ağır ağır yürüyen bulutlar
+    const bottom = cam.yh + VH * 0.06, skyW = VW * 1.25, skyH = skyW / (tex.sky.w / tex.sky.h);
+    screenQuad(tex.sky, -VW * 0.12 - cam.cx * 3, bottom - skyH, skyW, skyH, { lit: [1, 1, 1], tint: L0.sky });
+    for (let i = 0; i < 4; i++) {
+      const w = VW * (0.2 + hill(i) * 0.2), x = ((i * 0.31 + time * 0.0025 * (1 + i * 0.3)) % 1.4) * VW * 1.2 - VW * 0.3 - cam.cx * (5 + i);
+      screenQuad(tex.cloud, x, VH * (0.01 + hill(i + 5) * 0.1), w, w * 0.42, { alpha: 0.8 * L0.clouds, lit: [1, 1, 1], tint: [L0.sky[0], L0.sky[1], L0.sky[2], L0.sky[3] * 0.5] });
+    }
     D.ground(tex.grass, tex.lines, tex.shade, time, L, PW);
-    // evler
-    const houses = [['street_r', -34, 20, false], ['street_l', -12, 24, false], ['street_r', 10, 20, true], ['street_l', 32, 24, true]];
-    for (const [n, x, hw, flip] of houses) D.stand(tex[n], x, -19.5, hw + 1, (hw * tex[n].h) / tex[n].w, { flip });
-    // geçen araba
+    // uzak katman: yokuşa tırmanan sokak ve yamaç evleri
+    const farW = 66, farH = (farW * tex.far.h) / tex.far.w;
+    D.stand(tex.far, -1, -56, farW, farH, {});
+    D.stand(tex.far, -66, -57, farW, farH * 0.88, { flip: true });
+    D.stand(tex.far, 64, -57, farW, farH * 0.8, { flip: true });
+    // orta katman: köşe kahvesi ve sokak evleri (ortada sokak açık kalır)
+    prop('cafe', -13.5, -30, 10.5);
+    prop('cypress', 7.4, -31, 8);
+    D.stand(tex.street_r, 24, -31, 27, (27 * tex.street_r.h) / tex.street_r.w, {});
+    D.stand(tex.street_l, -35, -32, 27, (27 * tex.street_l.h) / tex.street_l.w, {});
+    D.stand(tex.street_l, 50, -33, 27, (27 * tex.street_l.h) / tex.street_l.w, { flip: true });
+    // elektrik direkleri ve sarkan teller
+    const poles = [-30, -7, 17, 40];
+    for (let i = 0; i < poles.length; i++) {
+      prop('pole', poles[i], -24.5, 8.6);
+      if (i === poles.length - 1) continue;
+      for (const [y, sag] of [[8.3, 0.7], [7.8, 0.9]]) {
+        for (let k = 0; k < 10; k++) {
+          const at = (n) => { const u = n / 10; return [poles[i] + (poles[i + 1] - poles[i]) * u, y - Math.sin(u * Math.PI) * sag, -24.4]; };
+          const a = at(k), b = at(k + 1);
+          D.quad(tex.wire, [[a[0], a[1] + 0.025, a[2]], [b[0], b[1] + 0.025, b[2]], [b[0], b[1] - 0.025, b[2]], [a[0], a[1] - 0.025, a[2]]]);
+        }
+      }
+    }
+    // sokaktan geçen araba
     const carX = ((time * 2.3 + 30) % 110) - 55;
-    D.stand(tex.car, carX, -18.6, 3.4, (3.4 * tex.car.h) / tex.car.w);
-    const prop = (n, x, z, h, o) => D.stand(tex[n], x, z, (h * tex[n].w) / tex[n].h, h, o);
-    // Ev şeritlerinin ek yerleri ağaçların arkasında kalır.
-    for (let i = -18; i <= 18; i++) prop('hedge', i * 2.1, -18.3 - hill(i + 4) * 0.4, 0.8 + hill(i) * 0.35, { flip: i % 2 === 0 });
-    for (const [n, x, h] of [['tree-c', -33, 7], ['tree-a', -23.5, 8.4], ['tree-b', -11, 6], ['tree-a', -0.5, 7.6], ['tree-c', 9.5, 5.4], ['tree-b', 20.5, 8.2], ['tree-c', 31, 7]]) prop(n, x, -17.4, h, { flip: hill(x) > 0.5 });
-    prop('bench', -13, -12.6, 1.6); prop('bench', 15, -12.6, 1.6, { flip: true });
-    prop('rug', 3.5, -12.4, 1.15); prop('bags', -23, -8, 0.7); prop('bags', 21.8, 5.4, 0.7, { flip: true });
+    D.stand(tex.car, carX, -24, 4, (4 * tex.car.h) / tex.car.w);
+    // yolun bu yanı: duvar, çalılar, çeşme, her biri başka ağaç
+    for (const [x, h] of [[-29, 1.3], [-17.5, 1.1], [14, 1.25], [27, 1.15]]) prop('wall', x, -20.4, h, { flip: x > 0 });
+    for (let i = -14; i <= 14; i++) if (Math.abs(i) > 2) prop('hedge', i * 2.35 + hill(i) * 1.2, -19.6 - hill(i + 4) * 0.5, 0.65 + hill(i) * 0.5, { flip: i % 2 === 0 });
+    prop('fountain', 7, -18, 2.1);
+    for (const [n, x, z, h, f] of [['willow', -33, -20, 8.6, false], ['tree-d', -21.5, -19, 12.5, false], ['tree-b', -10, -21, 6.4, true], ['fig', 11.5, -20.5, 5.2, false], ['tree-a', 21, -19, 9.6, true], ['tree-c', 31, -20, 7.6, false]]) prop(n, x, z, h, { flip: f });
+    // seyirciler
+    prop('bench', -13, -13, 1.6); prop('fans', 15.5, -13.2, 1.7); prop('rug', 3.5, -12.6, 1.15); prop('bags', -23, -8, 0.7); prop('bags', 21.8, 5.4, 0.7, { flip: true });
   }
   function goalParts(side, items) {
     const x = side * L, bx = side * (L + 1.5), h = BAR, g3 = GOAL;
@@ -406,57 +629,99 @@ import * as ERA from './era-graphics.js';
       D.quad(tex.white, [[x - 0.06, h + 0.05, -g3], [x + 0.06, h + 0.05, -g3], [x + 0.06, h - 0.07, -g3], [x - 0.06, h - 0.07, -g3]]);
     } });
   }
+  // act sayfası: 0–7 koşu, 8 top alma, 9 kafa, 10 vole, 11 pas, 12–13 rövaşata, 14 kayma, 15 sevinç.
+  const STRIDE = 0.3; // bir karede alınan yol (m): 8 kare ≈ 2,4 m'lik bir adım çifti
   function frameOf(p, w, dt) {
-    let a = anim.get(p.id); if (!a) anim.set(p.id, (a = { phase: p.id * 0.7, face: p.fx >= 0 ? 1 : -1 }));
+    let a = anim.get(p.id); if (!a) anim.set(p.id, (a = { phase: p.id * 1.7, face: p.fx >= 0 ? 1 : -1 }));
     const v = Math.hypot(p.vx, p.vz);
-    a.phase += (v * dt) / 0.62;
+    a.phase += (v * dt) / STRIDE;
     if (Math.abs(p.fx) > 0.25) a.face = p.fx > 0 ? 1 : -1;
-    const side = (n) => ({ n, flip: a.face < 0 });
-    if (p.act === 'joy') return { n: 14, flip: false, hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.3 };
-    if (p.act === 'slide' || p.act === 'down') return side(7);
-    if (p.act === 'kick') return side(p.t > 0.15 ? 5 : 6);
-    if (p.act === 'dive') return { n: 15, flip: p.vz < 0 ? false : true, hop: 0.45 };
+    const act = (n, o = {}) => ({ sheet: 'act', n, flip: a.face < 0, ...o });
+    const kid = (n, o = {}) => ({ sheet: 'kid', n, flip: false, ...o });
+    if (p.act === 'joy') return act(15, { flip: false, hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.35 });
+    if (p.act === 'slide' || p.act === 'down') return act(14);
+    if (p.act === 'rovasata') return act(p.t > 0.45 ? 12 : 13, { hop: Math.sin(Math.min(1, (0.7 - p.t) / 0.7) * Math.PI) * 1.1 });
+    if (p.act === 'kafa') return act(9, { hop: Math.sin(Math.min(1, (0.45 - p.t) / 0.45) * Math.PI) * 0.6 });
+    if (p.act === 'vole') return act(10, { hop: 0.15 });
+    if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip: a.face < 0 };
+    if (p.act === 'pass') return act(11);
+    if (p.act === 'receive') return act(8);
+    if (p.act === 'dive') return kid(15, { flip: p.vz >= 0, hop: 0.45 });
     if (v > 0.9) {
-      const k = Math.floor(a.phase);
-      if (Math.abs(p.vz) > Math.abs(p.vx) * 1.5) return { n: (p.vz < 0 ? 8 : 10) + (k % 2), flip: false };
-      return { n: k % 4, flip: p.vx < 0 };
+      if (Math.abs(p.vz) > Math.abs(p.vx) * 3) return kid((p.vz < 0 ? 8 : 10) + (Math.floor(a.phase / 2.5) % 2), { hop: Math.abs(Math.sin(a.phase * 0.63)) * 0.07 });
+      return { sheet: 'act', n: Math.floor(a.phase) % 8, flip: p.vx < 0 };
     }
-    if (p.keeper) return { n: 15, flip: p.team === 1 };
+    if (p.keeper) return kid(15, { flip: p.team === 1 });
     const toBall = w.ball.x - p.x;
-    if (Math.abs(toBall) < 1.3 && w.ball.z < p.z - 1.5) return { n: 12, flip: false };
-    if (Math.abs(toBall) < 1.3 && w.ball.z > p.z + 1.5) return { n: 13, flip: false };
+    if (Math.abs(toBall) < 1.3 && w.ball.z < p.z - 1.5) return kid(12);
+    if (Math.abs(toBall) < 1.3 && w.ball.z > p.z + 1.5) return kid(13);
     if (w.ball.owner !== p.id && Math.abs(toBall) > 0.5) a.face = toBall > 0 ? 1 : -1;
-    return { n: 4, flip: a.face < 0 };
+    return { sheet: 'kid', n: 4, flip: a.face < 0 };
   }
-  const CELL = 2.34; // hücrenin dünyadaki boyu: ayakta çocuk ≈ 1.83 m (sahada iyi seçilsin)
-  const TUFTS = Array.from({ length: 150 }, (_, i) => ({ x: hill(i * 3 + 1) * 2 * (L + 4) - L - 4, z: hill(i * 7 + 2) * 2 * PW - PW + 0.5, s: 0.17 + hill(i + 11) * 0.2, k: i % 3, flip: i % 2 === 0 }));
-  function actors(w, dt, items) {
+  const CELL = 2.34; // hücrenin dünyadaki boyu: ayakta çocuk ≈ 1.83 m
+  const TUFTS = Array.from({ length: 190 }, (_, i) => ({ x: hill(i * 3 + 1) * 2 * (L + 4) - L - 4, z: hill(i * 7 + 2) * 2 * PW - PW + 0.5, s: 0.15 + hill(i + 11) * 0.18, k: i % 3, flip: i % 2 === 0 }));
+  function actors(w, dt, items, time) {
     for (const p of w.players) {
-      const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p));
+      const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const col = f.n % 4, row = Math.floor(f.n / 4), e = 0.5 / 1024;
       const uv = [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]];
-      items.push({ z: p.z, draw: () => D.stand(tx, p.x, p.z, CELL, CELL, { uv, flip: f.flip, ay: 246 / 256, y: f.hop || 0 }) });
+      // ağaç gölgesi oyuncunun da üstüne düşer
+      const dark = shadeAt(p.x, p.z, time);
+      // kameraya çok yaklaşan oyuncu ekranı kapatmasın diye solar
+      const alpha = Math.max(0, Math.min(1, (cam.camZ - p.z - 3.5) / 3));
+      items.push({ z: p.z, draw: () => D.stand(tx, p.x, p.z, CELL, CELL, { alpha, uv, flip: f.flip, ay: 246 / 256, y: f.hop || 0, tint: [0.08, 0.17, 0.22, dark * 0.42] }) });
     }
     const b = w.ball;
     ballSpin += Math.hypot(b.vx, b.vz) * dt * 3 * (b.vx < 0 ? -1 : 1);
-    const cs = Math.cos(ballSpin), sn = Math.sin(ballSpin), r = 0.19;
+    const cs = Math.cos(ballSpin), sn = Math.sin(ballSpin), r = 0.2;
     const corner = (dx, dy) => [b.x + (dx * cs - dy * sn) * r, b.y + r + (dx * sn + dy * cs) * r, b.z];
     items.push({ z: b.z + 0.02, draw: () => D.quad(tex.ball, [corner(-1, 1), corner(1, 1), corner(1, -1), corner(-1, -1)]) });
   }
   function world(time, dt, now) {
     const S = K.S, w = S.w;
-    const b = w.ball, half = (VW / 2) * 22 / cam.f, lim = Math.max(0, L + 2.8 - half);
+    const view = VIEWS[prefs.view];
+    const b = w.ball, half = (VW / 2) * view.camZ / cam.f, lim = Math.max(0, L + 2.8 - half);
     let target = b.x + b.vx * 0.22;
     if (w.drill?.id === 4) target = (b.x + L) / 2 + 1;
     if (w.drill?.id === 1) target = (w.players[0].x * 2 + w.drill.mark.x) / 3;
-    cam.cx += (Math.max(-lim, Math.min(lim, target)) - cam.cx) * Math.min(1, dt * 3.2);
-    cam.camZ += (22 + Math.max(-PW, Math.min(PW, b.z)) * 0.42 - cam.camZ) * Math.min(1, dt * 2.4);
+    let wantZ = view.camZ + Math.max(-PW, Math.min(PW, b.z)) * 0.8, ease = 3.2, wantX = Math.max(-lim, Math.min(lim, target));
+    const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
+    if (task) {
+      // Karar görevinde bütün ilgili oyuncular ve yerler ekranda kalır.
+      const pts = [...w.players, b, ...(w.drill.spots || []), ...(w.drill.items || [])];
+      const xs = pts.map((q) => q.x), lo = Math.min(...xs), hi = Math.max(...xs), zs = pts.map((q) => q.z);
+      const mid = (lo + hi) / 2; ease = 2;
+      // tahta görevinde kart solda durur; saha sağdaki boşluğa sığar ve yukarıdan (taktik tahtası gibi) görünür
+      // kenar payları: tahtada solda kart; öbür görevlerde solda yön topu, sağda düğmeler (oyuncu altlarında kalmasın)
+      const mR = task.board ? 48 : 232, mL = task.board ? Math.min(340, VW * 0.27) + 48 : 250, left = mL - mR;
+      // her nokta kendi derinliğinde ekranın içinde kalsın: sağ kenar ve soldaki kartın kenarı ayrı ayrı
+      const R_ = VW / 2 - mR, Lft = VW / 2 - mL;
+      wantZ = Math.max(task.board ? 27 : view.camZ, Math.max(...zs) + (task.board ? 14 : 9.5),
+        ...pts.map((q) => ((q.x - mid) * cam.f + R_ * q.z) / (R_ - left / 2)), ...pts.map((q) => (-(q.x - mid) * cam.f + Lft * q.z) / (Lft + left / 2)));
+      cam.camH = task.board ? wantZ * 0.46 : view.camH;
+      wantX = mid - ((left / 2) * wantZ) / cam.f;
+      cam.yh = VH * (task.board ? 0.56 : 0.64) - (cam.camH * cam.f) / wantZ;
+    } else if (cam.camH !== view.camH || task !== lastTask) frame();
+    lastTask = task;
+    // yeni bir durum açılınca kamera kayarak değil doğrudan yerine geçer (dokunma yerleri hemen ekranda olur)
+    const fresh = w !== lastWorld; lastWorld = w;
+    cam.cx += (wantX - cam.cx) * (fresh ? 1 : Math.min(1, dt * ease));
+    cam.camZ += (wantZ - cam.camZ) * (fresh ? 1 : Math.min(1, dt * 2.4));
+    D.view.lit = LIGHTS[prefs.light].lit;
     D.begin(VW, VH, cam);
     scenery(time);
     // yerdeki gölgeler ve halkalar
     for (const p of w.players) D.flat(tex.shadow, p.x + 0.12, p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
     D.flat(tex.shadow, b.x, b.z, 0.55 / (1 + b.y * 0.25), 0.34 / (1 + b.y * 0.25));
-    if (w.ctl !== null) { const p = w.players[w.ctl]; D.flat(tex.ringGold, p.x, p.z, 1.5, 1.5); }
+    if (w.ctl !== null && !task?.board) { const p = w.players[w.ctl]; D.flat(tex.ringGold, p.x, p.z, 1.5, 1.5); }
+    if (task && !w.drill.result) {
+      const Dr = w.drill, pulse = reduced ? 1 : 1 + Math.sin(time * 5) * 0.12;
+      for (const sp of Dr.spots || []) D.flat(tex.ringWhite, sp.x, sp.z, 2.1, 2.1, { alpha: Dr.picks?.yer === sp.id ? 1 : 0.7 });
+      if (Dr.picks && Dr.picks.yer !== null) { const sp = Dr.spots[Dr.picks.yer]; D.flat(tex.ringGold, sp.x, sp.z, 2.6 * pulse, 2.6 * pulse); }
+      if (Dr.sel !== null) { const p = w.players[Dr.sel]; D.flat(tex.ringWhite, p.x, p.z, 2 * pulse, 2 * pulse); }
+      if (Dr.no === 9 && Dr.step === 1 && Dr.flight) { const u = Dr.flight.t / Dr.flight.T; D.flat(u >= 0.6 ? tex.ringGold : tex.ringWhite, Dr.flight.x1, Dr.flight.z1, 4.4 - u * 2.8, 4.4 - u * 2.8); }
+      hintMark(w, time);
+    }
     const mate = passTarget(w);
     if (mate) D.flat(tex.ringGold, mate.x, mate.z, 1.2, 1.2, { alpha: 0.75 });
     rings = rings.filter((q) => now - q.at < 1100);
@@ -468,16 +733,37 @@ import * as ERA from './era-graphics.js';
       if (Dr.stage === 'git') { const s = 2.6 + (reduced ? 0 : Math.sin(time * 4) * 0.18); D.flat(tex.ringWhite, Dr.mark.x, Dr.mark.z, s, s); }
       if (Dr.cone) { D.flat(tex.shadow, Dr.cone.x, Dr.cone.z, 0.9, 0.5); items.push({ z: Dr.cone.z, draw: () => D.stand(tex.cone, Dr.cone.x, Dr.cone.z, 0.64, 0.8) }); }
     }
+    for (const o of Dr?.items || []) {
+      const at = itemAt(o), base = ITEM[o.kind], m = { ...base, w: base.w * 1.6, h: base.h * 1.6 }; // yukarıdan bakışta seçilebilsin
+      if (m.flat) { if (!o.fixed) D.flat(tex[m.tex], at.x, at.z, m.w, m.h); else items.push({ z: at.z, draw: () => D.stand(tex.bags, at.x, at.z, 1.1, 0.7) }); }
+      else items.push({ z: at.z, draw: () => D.stand(tex[m.tex], at.x, at.z, m.w, m.h) });
+      if (o.kind === 'goal' && o.fixed) items.push({ z: at.z + 0.05, draw: () => D.stand(tex.sandbag, at.x, at.z + 0.05, 1.3, 0.5) });
+      else if (o.fixed) D.flat(tex.ringGold, at.x, at.z, 1.8, 1);
+    }
     goalParts(-1, items); goalParts(1, items);
-    actors(w, dt, items);
+    actors(w, dt, items, time);
     items.sort((a, c) => a.z - c.z);
     for (const it of items) it.draw();
     foreground(time);
     marks(w, mate, now, dt);
   }
+  /** İkinci yardım: doğru yer ya da oyuncu sahada gösterilir. */
+  let hintId = null, hintAt = 0;
+  function hintMark(w, time) {
+    const S = K.S;
+    if (R.help(S) < 2) { hintId = null; } else if (performance.now() - hintAt > 250) { hintAt = performance.now(); const a = GOREV.levels[w.drill.no].solve(w); hintId = a === 'bekle' ? null : a; }
+    for (const b of buttonsEl.children) b.classList.toggle('hint', hintId === b.dataset.b);
+    for (const b of cardActions.children) b.classList.toggle('hint', hintId === b.dataset.gaAction);
+    if (!hintId) return;
+    const [k, v] = hintId.split('-'), pulse = reduced ? 1 : 1 + Math.sin(time * 6) * 0.15;
+    const at = k === 'sec' ? w.players[+v] : k === 'yer' ? w.drill.spots[+v] : k === 'esya' ? itemAt(w.drill.items[+v]) : null;
+    if (at) D.flat(tex.ringGold, at.x, at.z, 2.6 * pulse, 2.6 * pulse);
+    else if (GOREV.levels[w.drill.no].offBall && k === 'git') { const sp = GOREV.spot(w, w.players[0], w.drill.V.side ? (q) => q.z * w.drill.V.side < 5.5 : null); if (sp) D.flat(tex.ringGold, sp.x, sp.z, 2.4 * pulse, 2.4 * pulse); }
+  }
+  let lastTask = null, lastWorld = null;
   function foreground(time) {
-    D.stand(tex.rug, -15, 11.2, (1.35 * tex.rug.w) / tex.rug.h, 1.35);
-    D.stand(tex.hedge, 13, 11.6, (1.1 * tex.hedge.w) / tex.hedge.h, 1.1);
+    // ön kenar: uzun otlar ve papatyalar
+    for (const [x, z, h] of [[-19, 12.2, 1], [-12.5, 12.8, 0.75], [-4, 12.6, 0.6], [6, 12.9, 0.7], [11.5, 12.3, 1.05], [18.5, 12.5, 0.8]]) if (z < cam.camZ - 4.5) prop('tallgrass', x, z, h, { flip: x > 0 });
     const bw = VW * 0.27, bh = (bw * tex.branch.h) / tex.branch.w, sway = reduced ? 0 : Math.sin(time * 0.9) * 4;
     screenQuad(tex.branch, VW - bw * 0.82 - cam.cx * 2 + sway, -bh * 0.42, bw, bh);
     screenQuad(tex.branch, -bw * 0.45 - cam.cx * 2 - sway, -bh * 0.55, bw, bh, { flip: true });
@@ -489,16 +775,40 @@ import * as ERA from './era-graphics.js';
     const q = SAHA.pickMate(w, me, input.x, input.z);
     return q && SAHA.lane(w, 0, me.x, me.z, q.x, q.z) > 1.1 ? q : null;
   }
-  function bubble(x, y, text, size) {
-    g.save(); g.translate(x, y); g.rotate(-0.06);
-    g.font = `800 ${size}px "Atkinson Hyperlegible Next", sans-serif`;
-    const w = g.measureText(text).width + size * 0.9, h = size * 1.45;
-    g.fillStyle = '#fbf3df'; g.strokeStyle = '#17233f'; g.lineWidth = 3;
-    g.beginPath(); g.ellipse(0, -h, w / 2, h / 2, 0, 0, 7); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(-8, -h * 0.56); g.lineTo(0, 0); g.lineTo(9, -h * 0.56); g.fill();
-    g.beginPath(); g.moveTo(-8, -h * 0.53); g.lineTo(0, 0); g.lineTo(9, -h * 0.53); g.stroke();
-    g.fillStyle = '#17233f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, -h + 2);
+  const Y = window.YAZI;
+  /** Elle yazılmış sesleniş balonu; her sesleniş biraz başka biçimde. */
+  function bubble(x, y, text, size, seed = 1, spiky = false) {
+    const w = Y.measure(text, size) + size * 1.1, h = size * 2.05, v = hill(seed * 3.7);
+    g.save(); g.translate(x, y); g.rotate((v - 0.5) * 0.18);
+    g.fillStyle = v > 0.66 ? '#fff6c9' : '#fbf3df'; g.strokeStyle = '#17233f'; g.lineWidth = 3; g.lineJoin = 'round';
+    g.beginPath();
+    if (spiky) {
+      for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, k = i % 2 ? 1 : 1.3; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * (w / 2) * k, -h + Math.sin(a) * (h / 2) * k); }
+      g.closePath(); g.fill(); g.stroke();
+    } else {
+      g.ellipse(0, -h, w / 2, h / 2 + v * 3, 0, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-9, -h * 0.56); g.lineTo((v - 0.5) * 16, -2); g.lineTo(10, -h * 0.56); g.fill();
+      g.beginPath(); g.moveTo(-9, -h * 0.53); g.lineTo((v - 0.5) * 16, -2); g.lineTo(10, -h * 0.53); g.stroke();
+    }
+    Y.draw(g, text, { x: -Y.measure(text, size) / 2, y: -h - size / 2, size, seed, color: spiky ? '#c8401c' : '#17233f' });
     g.restore();
+  }
+  let call = null, nextCall = 0, callSeed = 3;
+  /** Arkadaşlar oyunun durumuna göre seslenir: boştaysa BANA, kale açıksa ŞUT, ilerisi boşsa KOŞ. */
+  function calls(w, mate, now) {
+    if (w.drill || w.ctl === null || w.mode !== 'play') { call = null; return; }
+    if (call && now - call.at > 1300) call = null;
+    if (!call && now > nextCall && w.ball.owner === w.ctl) {
+      const me = w.players[w.ctl], others = w.players.filter((q) => q.team === 0 && !q.keeper && q.id !== w.ctl);
+      const free = others.filter((q) => SAHA.lane(w, 0, me.x, me.z, q.x, q.z) > 1.4 && SAHA.space(w, 0, q.x, q.z) > 2.2).sort((a, c) => c.x - a.x)[0];
+      callSeed += 1;
+      let word = null, who = null;
+      if (L - me.x < 10 && SAHA.lane(w, 0, me.x, me.z, L, 0) > 1.2 && others.length) { word = 'ui.callShoot'; who = others[0]; }
+      else if (SAHA.space(w, 0, me.x + 4, me.z) > 3.5 && me.x < L - 9 && others.length && callSeed % 2) { word = 'ui.callRun'; who = others[callSeed % others.length]; }
+      else if (free) { word = callSeed % 3 ? 'ui.callMe' : 'ui.passBubble'; who = free; }
+      if (word) { call = { word, id: who.id, at: now, seed: callSeed }; nextCall = now + 2600; SES.play('call'); }
+    }
+    if (call) { const q = w.players[call.id]; const at = D.project(q.x, 2.1, q.z); if (at.x > 60 && at.x < VW - 60) bubble(at.x, at.y, t(call.word), 17, call.seed, call.word === 'ui.callShoot'); }
   }
   function triangle(x, y, size, fill) {
     g.fillStyle = fill; g.strokeStyle = '#17233f'; g.lineWidth = 3; g.lineJoin = 'round';
@@ -516,7 +826,7 @@ import * as ERA from './era-graphics.js';
       g.lineWidth = a.s * 0.11 * (1 - k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(c.x, c.y); g.stroke();
     }
     if (w.ctl !== null) { const p = w.players[w.ctl], at = D.project(p.x, 2.0, p.z); triangle(at.x, at.y + (reduced ? 0 : Math.sin(now / 220) * 3), 12, '#ffd326'); }
-    if (mate) { const at = D.project(mate.x, 2.05, mate.z); bubble(at.x, at.y, t('ui.passBubble'), 24); }
+    calls(w, mate, now);
     const Dr = w.drill;
     if (Dr?.id === 1 && Dr.stage === 'git' && !Dr.result) { const at = D.project(Dr.mark.x, 1.5, Dr.mark.z); triangle(at.x, at.y + (reduced ? 0 : Math.sin(now / 200) * 6), 17, '#fff'); }
     if (w.charge >= 0) {
@@ -532,10 +842,11 @@ import * as ERA from './era-graphics.js';
       g.fillStyle = '#17233f'; g.beginPath(); g.roundRect(x - 4, y - 4, wide + 8, 28, 14); g.fill();
       g.fillStyle = '#8a6b16'; g.fillRect(x + (wide * SAHA.GOLD_A) / full, y, (wide * (SAHA.GOLD_B - SAHA.GOLD_A)) / full, 20);
       g.fillStyle = late ? '#e2582f' : gold ? '#ffd326' : '#e9eefc'; g.beginPath(); g.roundRect(x, y, Math.max(20, wide * k), 20, 10); g.fill();
-      g.font = '800 20px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
       const word = t(gold ? 'ui.gold' : late ? 'ui.late' : 'ui.wait');
-      g.lineWidth = 5; g.strokeStyle = '#17233f'; g.strokeText(word, at.x, y - 7); g.fillStyle = '#fff'; g.fillText(word, at.x, y - 7);
+      Y.draw(g, word, { x: at.x - Y.measure(word, 18) / 2, y: y - 28, size: 18, seed: 5, color: '#fff', outline: '#17233f' });
     }
+    if (Dr?.no === 18 && Dr.step === 0 && !Dr.result) { const word = t('ui.replay'); Y.draw(g, word, { x: VW / 2 - Y.measure(word, 26) / 2, y: 96, size: 26, seed: 9, color: '#fff', outline: '#c8401c' }); }
+    lamps();
     leaves(now);
   }
   function leaves(now) {
@@ -547,7 +858,22 @@ import * as ERA from './era-graphics.js';
       g.fillStyle = i % 3 ? '#d9b52c' : '#8fbe3a'; g.beginPath(); g.ellipse(0, 0, 8, 4, 0, 0, 7); g.fill(); g.restore();
     }
   }
+  /** Gece: sokak lambaları ve kahvenin ışıkları. */
+  function lamps() {
+    if (prefs.light === 'gunduz') return;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const k = prefs.light === 'gece' ? 1 : 0.35;
+    for (const [x, y, z, r] of [[-30, 7.6, -24.5, 3.4], [-7, 7.6, -24.5, 3.4], [17, 7.6, -24.5, 3.4], [40, 7.6, -24.5, 3.4], [-15, 2, -30, 5], [-10, 2, -30, 4]]) {
+      const at = D.project(x, y, z), rad = r * at.s;
+      if (at.x < -rad || at.x > VW + rad) continue;
+      const gr = g.createRadialGradient(at.x, at.y, 0, at.x, at.y, rad);
+      gr.addColorStop(0, `rgba(255,205,110,${0.55 * k})`); gr.addColorStop(1, 'rgba(255,170,60,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(at.x, at.y, rad, 0, 7); g.fill();
+    }
+    g.restore();
+  }
   function titleScene(time, now) {
+    D.view.lit = LIGHTS[prefs.light].lit;
     D.begin(VW, VH, cam);
     cover(tex.title, reduced ? 1.02 : 1.04 + Math.sin(time * 0.16) * 0.025, reduced ? 0 : Math.sin(time * 0.11) * 12);
     g.clearRect(0, 0, VW, VH);
@@ -559,13 +885,14 @@ import * as ERA from './era-graphics.js';
   window.__PERF = () => ({ ...ERA.summarizeFrameTimes(frames), profile: settings.name, dpr });
   window.__PERF_RESET = () => { frames.length = 0; };
   let last = performance.now(), acc = 0;
+  let driven = false;
   function loop(now) {
     const raw = now - last; last = now;
     frames.push(raw); if (frames.length > 1200) frames.shift();
     const dt = Math.min(0.1, raw / 1000);
     clockT += dt;
     const S = K.S;
-    if (!FAST && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
+    if (!FAST && !driven && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
       acc += dt * (slow && S.screen === 'drill' ? 0.55 : 1);
       let n = 0;
       while (acc >= SAHA.DT && n < 6) { R.tik(S, readInput()); for (const id of BUTTONS) pulse[id] = false; acc -= SAHA.DT; n += 1; effects(); }
@@ -576,6 +903,7 @@ import * as ERA from './era-graphics.js';
     if (sig !== shown) { shown = sig; relay(); save(); render(); }
     else if (S.screen === 'match') syncControls();
     if (S.w) world(clockT, dt, now); else titleScene(clockT, now);
+    syncTaps();
     if (toastUntil && now > toastUntil) { toastUntil = 0; toastEl.className = toastEl.className.replace('show', '').trim(); }
     SES.music(!S.w || S.screen === 'match'); SES.tick();
     requestAnimationFrame(loop);
@@ -586,7 +914,7 @@ import * as ERA from './era-graphics.js';
   K.on((ev, action) => {
     lastAction = ev === 'step' ? action.id : null;
     if (ev !== 'step') paused = false;
-    if (ev !== 'step' || ['level-1', 'level-4', 'sonraki', 'devam', 'tekrar', 'geri', 'mac-kolay', 'mac-orta', 'mac-zor'].includes(action.id)) {
+    if (ev !== 'step' || ['level-1', 'level-4', 'sonraki', 'devam', 'tekrar', 'geri', 'mac-kolay', 'mac-orta', 'mac-zor', 'serbest'].includes(action.id)) {
       paused = false; snapCamera(); wasResult = wasMode = null; goldPlayed = false; toastEl.className = '';
       if (K.S.screen === 'match') SES.play('whistle');
     }
@@ -611,10 +939,14 @@ import * as ERA from './era-graphics.js';
   addEventListener('resize', () => { resize(); shown = null; });
 
   K.api.structureWitness = () => R.structureWitness();
-  window.__GA__ = K.api;
+  // Oyun dışarıdan api.step ile sürülürken (doğrulayıcı) canlı saat, gerçek bir dokunuş ya da tuş gelene dek bekler.
+  window.__GA__ = { ...K.api, step: (id) => { driven = true; return K.api.step(id); }, reset: (...a) => { driven = true; return K.api.reset(...a); } };
+  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => { driven = false; }, true);
   resize();
   K.api.reset(Number(params.get('seed')) || (FAST ? 1 : 1 + (Date.now() % 100000)));
   render();
+  bar.style.width = '100%';
+  loading.hidden = true;
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   requestAnimationFrame(loop);
 })();
