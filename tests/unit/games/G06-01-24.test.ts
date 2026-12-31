@@ -166,6 +166,32 @@ describe('G06-01-24 kurallar', () => {
   });
 });
 
+describe('G06-01-24 cevap ipucu vermez', () => {
+  it('örnek olmayan her görevde bütün seçenekler aynı boy, aynı yükseklik, halkasız; doğru cevabın yeri değişir', () => {
+    const place: Record<string, Set<number>> = {}; let plain = 0, examples = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const S = R.init(seed);
+      for (let n = 0; n < 4000 && !S.done; n++) {
+        const acts = R.actions(S).filter((a: any) => /^(pick|feed|take|dig)-/.test(a.id));
+        const looks = acts.map((a: any) => R.look(S, a.id));
+        if (R.modeled(S)) examples++;
+        else if (looks.length) {
+          plain++;
+          for (const l of looks) expect(l).toEqual({ scale: 1, lift: 0, ring: false });
+          const sp = R.stepOf(S);
+          if (sp.answer != null && S.order?.length > 1) (place[R.level(S).task] ||= new Set()).add(S.order.indexOf(sp.answer));
+        }
+        step(S);
+      }
+    }
+    expect(plain).toBeGreaterThan(100);
+    expect(examples).toBeGreaterThan(0);
+    const fixed = Object.entries(place).filter(([, p]) => p.size < 2).map(([t]) => t);
+    expect(Object.keys(place).length).toBeGreaterThan(5);
+    expect(fixed).toEqual([]);
+  });
+});
+
 describe('G06-01-24 paket', () => {
   it('ağ, öğretmen, aile kaydı, Higgsfield modeli ve ses kaydı pakette yok; paket 25 MB altında', () => {
     let size = 0; const files: string[] = [];

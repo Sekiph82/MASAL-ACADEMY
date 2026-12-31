@@ -5,7 +5,7 @@ Kaynak: Wildblocks (a-better-life/wildblocks, commit 8bcd299, MIT © 2026 Brando
 ## Kaynağı eğlenceli yapan şeyler
 - Koş, zıpla, sandık kır: her an yapacak bir hareket var.
 - Kalp, canavar vuruşu ve düşme gerçek; heyecan korunur. Kalp biterse yalnız bulunulan durağa dönülür.
-- Açılışta Koca Gurk renkleri yutar; her durak adaya renk geri getirir.
+- Açılışta Big Burpo renkleri yutar; her durak adaya renk geri getirir.
 - Canavar beslemek, köprü kurmak, taşa zıplamak: cevap bir eylemdir, dünya hemen tepki verir.
 
 ## Döngü

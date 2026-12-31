@@ -191,6 +191,6 @@ async function assetsIn(tick) {
 K.api.reset(Number(params.get('seed')) || 1);
 ST.bind(K, act);
 // tek dinleyici: kart yeniden çizilse de dokunuş kaybolmaz
-document.addEventListener('click', (e) => { const b = e.target.closest?.('#ask [data-ga-action]'); if (b && !b.disabled) ST.press(b.dataset.gaAction); });
+document.addEventListener('click', (e) => { const b = e.target.closest?.('#ask [data-ga-action], #spots [data-ga-action]'); if (b && !b.disabled) ST.press(b.dataset.gaAction); });
 const afterPaint = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(boot, 60)));
 if (document.readyState === 'complete') afterPaint(); else addEventListener('load', afterPaint);

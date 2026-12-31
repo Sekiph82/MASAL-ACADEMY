@@ -19,8 +19,8 @@ export function calmSound(on) {
 }
 export function suspend(v) { if (!ctx) return; v ? ctx.suspend?.() : ctx.resume?.(); }
 const N = () => ctx.currentTime;
-function tone(f, dur, o = {}) { const t = N() + (o.at || 0), a = ctx.createOscillator(), g = ctx.createGain(); a.type = o.type || 'square'; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur); const v = (o.vol ?? 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); a.connect(g); g.connect(o.out || sfxG); a.start(t); a.stop(t + dur + 0.02); }
-function noise(dur, o = {}) { const t = N() + (o.at || 0), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = o.type || 'lowpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || 0.8; g.gain.setValueAtTime(o.vol ?? 0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(o.out || sfxG); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); }
+function tone(f, dur, o = {}) { if (muted) return; const t = N() + (o.at || 0), a = ctx.createOscillator(), g = ctx.createGain(); a.type = o.type || 'square'; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur); const v = (o.vol ?? 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); a.connect(g); g.connect(o.out || sfxG); a.start(t); a.stop(t + dur + 0.02); }
+function noise(dur, o = {}) { if (muted) return; const t = N() + (o.at || 0), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = o.type || 'lowpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || 0.8; g.gain.setValueAtTime(o.vol ?? 0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(o.out || sfxG); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); }
 function burp(size = 1, long = 1) { // the star of the show
   const t = N(), dur = (0.42 + size * 0.28) * long, a = ctx.createOscillator(), b = ctx.createOscillator(), am = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); a.type = 'sawtooth'; b.type = 'square'; const f0 = 150 / (0.8 + size * 0.5) * (0.9 + Math.random() * 0.25);
   for (const o of [a, b]) { o.frequency.setValueAtTime(f0 * 0.8, t); o.frequency.linearRampToValueAtTime(f0 * 1.35, t + dur * 0.25); for (let i = 1; i < 9; i++) o.frequency.linearRampToValueAtTime(f0 * (1.3 - i * 0.07 + Math.random() * 0.16), t + dur * (0.25 + i * 0.083)); } b.detune.value = 14;
@@ -41,7 +41,7 @@ const F = {
   plank: () => { tone(260, 0.07, { vol: 0.2, type: 'triangle' }); noise(0.06, { f: 1300, vol: 0.2 }); }, wild: () => { for (let i = 0; i < 14; i++) tone(nt(60 + SC[i % 11]), 0.12, { vol: 0.08, at: i * 0.04 }); }, slam: () => { noise(0.4, { f: 300, vol: 0.6 }); tone(80, 0.35, { to: 34, vol: 0.55, type: 'sine' }); }, grow: () => tone(140, 0.5, { to: 90, vol: 0.18, type: 'sawtooth' }), wob: () => tone(240, 0.2, { to: 300, vol: 0.12, type: 'triangle' }),
   hatch: () => { noise(0.14, { f: 2600, vol: 0.25 }); tone(900, 0.06, { vol: 0.1 }); }, star: (k = 0) => { tone(nt(79 + k * 3), 0.35, { vol: 0.12, type: 'triangle' }); tone(nt(86 + k * 3), 0.45, { vol: 0.08, type: 'triangle', at: 0.05 }); }, gate: () => { noise(0.25, { f: 400, vol: 0.3 }); tone(120, 0.2, { vol: 0.15 }); }, warn: () => tone(520, 0.08, { vol: 0.05, type: 'triangle' }), thunk: () => tone(120, 0.12, { to: 70, vol: 0.3, type: 'triangle' }),
 };
-export function sfx(n, k) { if (!ctx || !st.sfx || calm || ctx.state !== 'running') return; try { F[n]?.(k); } catch { } }
+export function sfx(n, k) { if (!ctx || muted || !st.sfx || calm || ctx.state !== 'running') return; try { F[n]?.(k); } catch { } }
 
 // ---------- music: a tiny band for each world ----------
 const TUNES = [ // root, tempo, chords, scale, lead sound, feel
@@ -63,7 +63,7 @@ export function music(k) { // k: 0-5 worlds, 'boss', 'home'
 export function musicRate(v) { rate = v; if (fileSrc) fileSrc.playbackRate.value = v; }
 export function stopMusic() { clearInterval(seqT); seqT = null; if (fileSrc) { const f = fileSrc; try { f.g.gain.linearRampToValueAtTime(0.0001, N() + 0.5); f.stop(N() + 0.6); } catch { } fileSrc = null; } tune = null; }
 function tick() {
-  if (!ctx || ctx.state !== 'running') { next = ctx ? N() + 0.1 : 0; return; } const T = TUNES[tune]; if (!T) return; const sp = 60 / (T.b * rate) / 4;
+  if (!ctx || muted || ctx.state !== 'running') { next = ctx ? N() + 0.1 : 0; return; } const T = TUNES[tune]; if (!T) return; const sp = 60 / (T.b * rate) / 4;
   while (next < N() + 0.2) { const at = next - N(), bar = Math.floor(step / 16) % 8, i = step % 16, ch = T.c[bar], o = { out: musG };
     if (i % 8 === 0 || (T.d && i === 6)) tone(nt(T.r - 24 + ch[0]), sp * 5, { ...o, at, vol: 0.34, type: 'triangle' });
     if (T.d !== 0 ? i % 4 === 2 : i % 8 === 4) ch.forEach(c => tone(nt(T.r + c), sp * 1.8, { ...o, at, vol: 0.06, type: 'square' })); if (T.d === 0 && i % 2 === 0) tone(nt(T.r + 12 + ch[(i / 2) % 3]), sp * 3.5, { ...o, at, vol: 0.09, type: 'sine' });

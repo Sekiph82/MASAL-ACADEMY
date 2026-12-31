@@ -29,6 +29,9 @@
   /** İlk rehberli görev örnektir: Dot doğru parçaları parlatır, hesap dünyada büyür; o çözüm yardımlı sayılır. */
   // Canavar dalgasında yalnız ilk canavar örnektir.
   const modeled = (S) => (level(S).stop ? level(S).help === 3 && S.rep === 0 : level(S).phase === 'guided' && S.rep === 0 && S.li === 0);
+  /** Bir cevap seçeneğinin (tabela, blok, tuş) görünüşü. Yalnız örnek görevde doğru olan büyür ve halka alır;
+   *  öteki bütün görevlerde her seçenek aynı boy, aynı yükseklik, aynı parlaklık, halkasızdır. */
+  const look = (S, id) => { const on = modeled(S) && RULES.goodActions(S).has(id); return { scale: on ? 1.3 : 1, lift: 0, ring: on }; };
   const emit = (S, e) => S.events.push(e);
   const taskId = (S) => `${GAME}-${level(S).task}-v${S.vi + 1}`;
   const stepOf = (S) => S.item[S.step];
@@ -246,7 +249,7 @@
       return out;
     },
     jumpTo(S, li) { if (!(li >= 0 && li < LEVELS.length) || (li > 0 && !S.completed[LEVELS[li - 1].id])) return false; S.events = []; S.done = false; S.kept = {}; startLevel(S, li); return true; },
-    level, task, independent, modeled, stepOf, stepId, taskId,
+    level, task, independent, modeled, look, stepOf, stepId, taskId,
   };
   window.GAME_RULES = RULES;
 })();
