@@ -1,28 +1,29 @@
-# Seviye planı: oynanabilir 20 farklı görev
-Durum: **1 görev yapıldı**, 19 planlandı. 20'ye ulaşınca durulur ve kalanlar `KALAN_LEVELLER.md`ye yazılır (sahip kuralı).
-Çekirdek = program metninde geçen kazanım: **17**. Zenginleştirme (caz, rock, pop): **3**.
+# Seviye planı: oynanabilir 20 görev
+Durum: **20 görev yapıldı** (öğrenci ve öğretmen denemesi yok). Kalanlar `KALAN_LEVELLER.md`.
+Her görev: tanıt (örneği izle) → oyna → sonuç. Yanlışta neden yazılır, düzeltilir; yardımsız ve ilk denemede olmadıysa hemen başka bir örnek gelir. Atlama yok.
+Çekirdek (6.2.1, 6.2.3, 6.2.5): 1–17. Zenginleştirme: 18–20.
 
-| # | Görev | Çocuğun eylemi | Kazanım | Tür |
-|--:|---|---|---|---|
-| 1 ✔ | Kale kapısı ve park | Mehter ve bandoyu sahnelere ve köprüye kurar; perde arkasında ayırt eder | 6.2.3 | çekirdek |
-| 2 | Köy meydanı | Halk çalgılarından (bağlama, cura, kaval, kabak kemane, zurna, davul, def) takım kurar, horon için canlı döngü | 6.2.3 | çekirdek |
-| 3 | Fasıl salonu | Sanat çalgıları (ud, kanun, keman, tambur, klarnet, ney, darbuka, def); halkla ortak olanları köprüye | 6.2.3 | çekirdek |
-| 4 | Dergâh avlusu | Ney, kudüm, rebap, bendir; kudümü mehterle ortak köprüye (program iki listede de sayar). Sakin, sıcak | 6.2.3 | çekirdek |
-| 5 | Dört kapı | Gölge ve vuruştan topluluğu bulur; ayırt etmiyorsa "daha çalgıcı çağır" der | 6.2.3 | çekirdek |
-| 6 | Kırık hava | Horon/zeybek için vuruş halkasına düzenli vuruş dizer; oyuncular ancak düzen tutunca adım atar | 6.2.1 | çekirdek |
-| 7 | Uzun hava | Serbest söyleyişe sabit davul koyup koymamayı dener; koyunca söyleyiş sıkışır | 6.2.1 | çekirdek |
-| 8 | Sözlü mü, sözsüz mü | Sahneye söyleyici koyar ya da koymaz: şarkı, gazel / taksim, peşrev, saz semaisi | 6.2.1 | çekirdek |
-| 9 | Fasıl gecesi | Programı dizer: peşrev, şarkılar, saz semaisi (sıra öğretmence doğrulanacak) | 6.2.1 | çekirdek |
-| 10 | Taksim anı | Tek sazı öne alır, ötekiler susar; peşrevle karşılaştırır | 6.2.1 | çekirdek |
-| 11 | İlahi ve kaside | Sözlü tasavvuf biçimlerinin ortamını kurar (sözsüz mırıltı ezgisi, saygılı avlu; sema ve semah yalnız adıyla ve doğrulanmış bilgiyle) | 6.2.1 | çekirdek |
-| 12 | Halk–sanat köprüsü | Ses, çalgı, tartım kartlarını iki sahneye ve köprüye yerleştirir; iki topluluk kartlara göre çalar | 6.2.1 | çekirdek |
-| 13 | Konuk istekleri | Her konuğun tarifine göre tür, çalgı ve biçimi seçip sahneyi kurar (dört tür) | 6.2.1 | çekirdek |
-| 14 | Şenlik gecesi provası | Yeni kısa ezgilerden kapı seçer, ayırt eden kanıtı (çalgı/tartım/söz) da koyar | 6.2.1, 6.2.3 | çekirdek |
-| 15 | Arşiv odası: zaman yolu | Belgeli kurum ve olayları sıraya dizer | 6.2.5 a | çekirdek |
-| 16 | Arşiv odası: üç raf | Olguları eğitim / kurum / derleme ve tanıtma raflarına ayırır | 6.2.5 b | çekirdek |
-| 17 | Radyo programı | Olgu kartlarından kendi özet yayınını kurar, gerekçe parçasını seçer | 6.2.5 c | çekirdek |
-| 18 | Aynı ezgi, başka kılık | Kendi ezgimizi topluluk ve tartım değiştirerek halk, sanat, mehter, pop, rock yapar (tasavvuf yok) | 6.2.1 + zenginleştirme | zenginleştirme |
-| 19 | Caz köşesi | Salınımlı tartım kurar; doğaçlamayı taksimle karşılaştırır | zenginleştirme | zenginleştirme |
-| 20 | Anadolu rock ve Türk pop köprüsü | Bağlamayı elektro gitar ve davul setiyle aynı sahneye kurar; neyin halktan, neyin rocktan geldiğini köprüye dizer | zenginleştirme | zenginleştirme |
+| # | Görev | Çocuğun eylemi | Kazanım |
+|--:|---|---|---|
+| 1 | Kale kapısı ve park | çalgıcıyı mehter, bando ya da köprüye yerleştirir; yabancıyı meydanda bırakır | 6.2.3 |
+| 2 | Perde arkası | gölge provasına sancak diker | 6.2.3 |
+| 3 | Horon takımı | kalabalıktan halk çalgıcılarını halkaya çağırır | 6.2.3 |
+| 4 | Fasıla karışanlar | karışanı seçip doğrusuyla değiştirir | 6.2.3 |
+| 5 | Tasavvuf avlusu | tarifi okuyup çalgıyı bulur | 6.2.3 |
+| 6 | Dört kapı | kanıt yetene dek çalgıcı açtırır, kapı seçer | 6.2.3 |
+| 7 | Kırık hava | ayak izlerine uyan yinelenen vuruş dizer | 6.2.1 |
+| 8 | Uzun hava | ezginin yolunu parmakla çizer, davulu susturur | 6.2.1 |
+| 9 | Sözlü mü, sözsüz mü | sehpalara söyleyici koyar | 6.2.1 |
+| 10 | Fasıl gecesi | programı sıraya dizer | 6.2.1 |
+| 11 | Taksim anı | çalgıları susturup tek sazı bırakır | 6.2.1 |
+| 12 | İlahi ve kaside | ses sayısını ve usulü ayarlar | 6.2.1 |
+| 13 | Biçim ipleri | biçimle tarifi iple bağlar | 6.2.1 |
+| 14 | Kanıtlı kapı | kapıyı seçip kanıt çalgıcıyı gösterir | 6.2.1, 6.2.3 |
+| 15 | Zaman yolu | yolda yürürken her yılın olayını seçer | 6.2.5 a |
+| 16 | Arşiv hafızası | kart çevirip olayla işlevini eşler | 6.2.5 b |
+| 17 | Radyo yayını | cümle boşluklarını doldurup özetini yayınlar | 6.2.5 c |
+| 18 | Aynı ezgi, başka kılık | davul ve çalgı seçerek türü değiştirir | 6.2.1 + zenginleştirme |
+| 19 | Caz köşesi | salınımı ayarlar, çağrıya kendi cevabını doğaçlar | zenginleştirme |
+| 20 | Anadolu rock | bağlamanın ezgisini gitarda yankılar, takımı seçer | zenginleştirme |
 
-Açık işler: her görev için çalgı/biçim bilgisinde müzik öğretmeni onayı; 15–17 için olgu kaynakları (Atatürk Araştırma Merkezi, TBMM tutanakları, konservatuvar tarihçeleri) toplanmadan yazılmaz; caz/rock/pop'ta yalnız kendi bestemiz. MEB soruları oyuna gömülmez, ayrı durak sunar.
+MEB soruları oyuna gömülmez; ayrı durak olarak (kaynak ve hak doğrulanınca) eklenir.

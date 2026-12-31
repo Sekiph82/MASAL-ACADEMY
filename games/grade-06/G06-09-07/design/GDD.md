@@ -18,34 +18,23 @@ TYMM Müzik Dersi Öğretim Programı, 6. sınıf, "Müzik Kültürü" (resmî P
 ## Çekirdek döngü
 Gözle/dinle → karar (hangi takım, ikisi de mi) → sürükle ya da dokun → meydan döngüsüne katman eklenir → "Geçidi başlat" → takımlar sırayla, sonra birlikte çalar ya da geçit durur ve neden açıklanır.
 
-## İlk bölüm: Kale kapısı ve park (mehter–bando)
-| Adım | Aşama | Çocuk ne yapar | Yardım |
-|---|---|---|---|
-| İki gösteri | model | "Mehteri izle", "Bandoyu izle": çalgıcılar birer birer katılır | — |
-| Takımları kur | guided | 8 çalgıcıyı 2 sahne + köprüye koyar, geçidi başlatır | Gösteriyi yeniden izlemek yardım sayılır |
-| Perde arkası | guided (yardımsız karar) | 4 prova: gölge ve vuruştan "Mehter kapısı / İki kapı da / Bando kapısı" | yok |
+## Yirmi görev
+Liste, eylem ve kazanım: `LEVEL_PLAN.md`; kalan 160 görev `KALAN_LEVELLER.md`. İlk görev mehter–bando kurulumudur (köprü = ortak çalgı); sonraki görevlerin her biri ayrı bir eylemdir (gölge, halka, değiştirme, tarif, perde, vuruş dizme, çizme, sehpa, sıralama, susturma, ayar, ip, kanıt, yol, kart, yayın, kılık, doğaçlama, yankı).
 
-Tahmine karşı: kurulumda 3^8 seçenek ve geçit düğmesinden önce hiçbir doğru/yanlış işareti yok (döngü müziği her yerleşimde büyür). Perde arkasında yanlış sancak → aynı türden, başka çalgılarla bir perde daha (atlama yok).
+Her görev: örneği izle → oyna → sonuç. Yanlışta neden yazılır ve düzeltilir; yardımsız ilk denemede olmayan görev hemen başka bir örnekle yinelenir. Atlama ve "biliyorum" düğmesi yok.
 
 ## Hata → dünya → açıklama
-| Kod | Dünyada | Açıklama |
-|---|---|---|
-| E_MEHTER_OZEL / E_BANDO_OZEL | Geçit durur, yanlış yerdeki çalgıcı sallanır | Çalgının hangi takıma ait olduğu |
-| E_ORTAK | Aynı | Davul/zil iki takıma da gerekir |
-| E_GOLGE_ORTAK | Perde açılır, adlar görünür | Ortak çalgı ayırt ettirmez |
-| E_GOLGE_AYIRT | Aynı | Ayırt eden çalgı adıyla gösterilir |
-
-Onarım seviyesi: G06-09-07-L01.
+Yanlış olan çalgıcı ya da parça sahnede işaretlenir, nedeni tek cümleyle yazılır (`game/i18n/tr.json` `no.*`). Kod → görev eşlemesi `masal.json` `errorToLevel` alanındadır.
 
 ## Müzik
 - Bütün sesler oyunda WebAudio ile üretilir; ezgiler bu oyun için yazıldı. Kayıt, örnek ses ve bilinen eser alıntısı yok.
 - Kıvrak (dörtlük ≈ 136), dört ölçülük döngü, vurmalılar önde. İyi kurulum zenginleşen müzikle ödüllenir; geçidin sonunda iki takım birlikte çalar.
 - Ses kapalıyken: çalan zıplar, altındaki noktalar vuruş düzenini, meydandaki dört lamba tartımı gösterir.
-- Sonraki bölümlerde geleneksel ezgi ancak anonim olduğu kaynakla gösterilen ya da bestecisi 70 yıldan uzun süre önce ölmüş eserlerden, kendi düzenlememizle alınır; her biri `design/EZGI_KAYNAKLARI.md`ye yazılır. Bu seviyede kullanılmadı.
+- Geleneksel ezgi kullanılmadı: doğrulanabilir nota bulunamadı (ayrıntı `KAYNAKLAR.md`).
 - **Öğretmen kontrolü gerekli:** çalgı tınıları yalnız kabaca benzer; makam aralıkları (koma sesleri) ve usuller uygulanmadı. Oyunda da "gerçek çalgıların sesi daha zengindir" yazar; "otantik" denmez.
 
 ## Görsel
-Akşam meydanı (solda taş kale kapısı, ortada köprü, sağda park çardağı) ve sekiz yetişkin çalgıcı; hepsi aynı prova giysisinde (kıyafet takımı ele vermesin, kültür kalıbı kurulmasın). Arka plan ve çalgıcılar Codex ImageGen; yazı ve işaretler kodla. Çalgı biçimleri müzik öğretmenince kontrol edilmeli.
+Altı sahne (akşam meydanı, köy meydanı, avlu, fasıl salonu, arşiv, sahne) ve yetişkin çalgıcılar. Yerleştirmeden önce herkes nötr prova giysisinde; mehter ya da bando kıyafeti yalnız takıma konunca giyilir (cevabı ele vermez). Arka planlar ve çalgıcılar Codex ImageGen; yazı ve işaretler kodla. Çalgı biçimleri müzik öğretmenince kontrol edilmeli.
 
 ## Saygı kuralları
 - Tasavvuf: kısa, sıcak, kendi karakterinde; peygamber tasviri yok, derviş ya da ibadet karikatürü yok; pop/rock/caza çevrilmez ve "aynı ezgi, başka kılık" bölümünde yer almaz; sözlü dinî metin yok.

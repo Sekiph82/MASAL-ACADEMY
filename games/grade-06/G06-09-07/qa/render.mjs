@@ -53,32 +53,28 @@ function measure(x, step) {
   return { seconds: +(x.length / RATE).toFixed(1), peakDb: db(peak), rmsDb: db(Math.sqrt(sum / x.length)), clippedSamples: clip, share2to5kHz: +(harsh / all).toFixed(3), shareAbove5kHz: +(high / all).toFixed(3), beatsWithOnset: `${onBeat}/${beats}` };
 }
 
+// Her Türk türü ve ek türler için birer dinleme dosyası (sahibe gönderilecek).
+const KINDS = {
+  mehter: ['kos', 'nakkare', 'zurna', 'davul', 'zil'], bando: ['trompet', 'tuba', 'trampet', 'davul', 'zil'], halk: ['baglama', 'kaval', 'davul', 'darbuka', 'def'],
+  sanat: ['kanun', 'ud', 'keman', 'klarnet', 'darbuka'], tasavvuf: ['ney', 'rebap', 'kudum', 'bendir'], caz: ['saksofon', 'kontrbas', 'bateri'], rock: ['gitar', 'baglama', 'bateri'], pop: ['klavye', 'soyleyici', 'bateri'],
+};
 try {
   const page = await browser.newPage();
   await page.goto(server.url + '?seed=1');
   await page.waitForFunction(() => window.MEYDAN_MUSIC && window.__GA__);
   const step = await page.evaluate(() => window.MEYDAN_MUSIC.STEP);
-  const get = (kind, arg) => page.evaluate(async ({ kind, arg, RATE }) => {
-    const M = window.MEYDAN_MUSIC, R = window.GAME_RULES;
-    const plan = {
-      gecit: [M.paradeCast(R.roster), 3 * M.LOOP],
-      meydan: [M.layerCast(R.INSTRUMENTS), 2 * M.LOOP],
-      mehter: [() => R.roster('mehter').map((id) => ({ id, side: 'mehter' })), M.LOOP],
-      bando: [() => R.roster('bando').map((id) => ({ id, side: 'bando' })), M.LOOP],
-      tek: [() => [{ id: arg, side: M.sideFor(arg) }], 16],
-    }[kind];
-    return Array.from(await M.render(plan[0], plan[1], RATE));
-  }, { kind, arg, RATE });
   const report = { stepSeconds: step, quarterBpm: Math.round(60 / (2 * step)), tracks: {} };
-  for (const name of ['gecit', 'meydan', 'mehter', 'bando']) {
-    const x = await get(name);
-    report.tracks[name] = measure(x, step);
-    if (name === 'gecit') writeFileSync(join(out, 'gecit.wav'), wav(x));
-    if (name === 'meydan') writeFileSync(join(out, 'meydan-dongusu.wav'), wav(x));
+  for (const [kind, ids] of Object.entries(KINDS)) {
+    // İki tur: ilk turda çalgılar birer birer katılır, ikincide hep birlikte.
+    const x = Array.from(await page.evaluate(async ({ kind, ids, RATE }) => {
+      const M = window.MEYDAN_MUSIC, steps = 2 * M.LOOP, each = Math.floor(M.LOOP / ids.length);
+      return Array.from(await M.render((i) => M.band(ids.slice(0, 1 + Math.floor(i / each)), kind)(i), steps, RATE));
+    }, { kind, ids, RATE }));
+    report.tracks[kind] = measure(x, step);
+    writeFileSync(join(out, `${kind}.wav`), wav(x));
   }
-  for (const id of await page.evaluate(() => window.GAME_RULES.INSTRUMENTS)) report.tracks['tek-' + id] = measure(await get('tek', id), step);
   writeFileSync(join(out, 'olcum.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify(report, null, 1));
+  console.log(JSON.stringify(report.tracks, null, 1));
 } finally {
   await browser.close();
   server.close();

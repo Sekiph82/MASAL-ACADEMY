@@ -2,7 +2,19 @@
   "version": 1,
   "beats": [
     {
-      "id": "guided",
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "mehter ve bando"
+      ],
+      "goal": "Takımları kur: davul ve zil gibi ortak olanlar köprüye. Hiçbir takıma ait olmayan meydanda kalır."
+    },
+    {
+      "id": "L02",
       "kind": "teach",
       "intendedDifficulty": 2,
       "rules": [
@@ -10,10 +22,225 @@
         "K2"
       ],
       "newConcepts": [
-        "mehter",
-        "bando"
+        "ayırt edici çalgı"
       ],
-      "goal": "İki topluluğu kur ve perde arkasında ayırt et."
+      "goal": "Gölgelere ve vuruşlara bak: sancağı kimin kapısına dikeceksin?"
+    },
+    {
+      "id": "L03",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "halk müziği takımı"
+      ],
+      "goal": "Horon için yalnız halk müziği çalgıcılarının hepsini halkaya çağır. Geri yollamak için yine dokun."
+    },
+    {
+      "id": "L04",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "fasıl takımı"
+      ],
+      "goal": "Fasıl takımına karışan var. Ona dokun, sonra sıradan doğrusunu seç."
+    },
+    {
+      "id": "L05",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "tasavvuf çalgıları"
+      ],
+      "goal": "Tarifi oku, o çalgıyı çalana dokun."
+    },
+    {
+      "id": "L06",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "yeterli kanıt"
+      ],
+      "goal": "Perde arkasında kim var? Kanıt yetmiyorsa bir çalgıcı daha çağır, sonra kapıyı seç."
+    },
+    {
+      "id": "L07",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "kırık hava"
+      ],
+      "goal": "Üstteki ayak izlerine uyan davul vuruşunu diz. İki ölçü aynı olmalı."
+    },
+    {
+      "id": "L08",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "uzun hava"
+      ],
+      "goal": "Parmağını gezdirip ezginin yolunu çiz; sesi uzatmak için aynı yükseklikte kal. Davulu da düşün."
+    },
+    {
+      "id": "L09",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "sözlü ve sözsüz biçim"
+      ],
+      "goal": "Yalnız sözlü biçimlerin sehpasına söyleyici koy."
+    },
+    {
+      "id": "L10",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "fasıl sırası"
+      ],
+      "goal": "Kartları fasılın sırasına göre seç. Her seçtiğin bölüm çalmaya başlar."
+    },
+    {
+      "id": "L11",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "taksim"
+      ],
+      "goal": "Taksim için sahneyi hazırla: susması gerekenlere dokun."
+    },
+    {
+      "id": "L12",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "ilahi ve kaside"
+      ],
+      "goal": "Her istek için ses sayısını ve usulü ayarla."
+    },
+    {
+      "id": "L13",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "biçim tarifi"
+      ],
+      "goal": "Soldan bir biçim, sağdan onun tarifini seç."
+    },
+    {
+      "id": "L14",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "kanıt gösterme"
+      ],
+      "goal": "Her sahne için kapıyı seç ve kanıtın olan çalgıcıya dokun."
+    },
+    {
+      "id": "L15",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Atatürk dönemi müzik kurumları"
+      ],
+      "goal": "Yürüdüğün her durakta o yıl olan olayı seç."
+    },
+    {
+      "id": "L16",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "kurumların işlevi"
+      ],
+      "goal": "Her olayı işleviyle eşleştir. Az yanlışla bitir."
+    },
+    {
+      "id": "L17",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Atatürk ve Türk müziği özeti"
+      ],
+      "goal": "Boşlukları doldur."
+    },
+    {
+      "id": "L18",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "tür ve çalgı ilişkisi"
+      ],
+      "goal": "İki istek var. Her biri için davulu ve ezgiyi çalan çalgıyı seç."
+    },
+    {
+      "id": "L19",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "salınım ve doğaçlama"
+      ],
+      "goal": "Salınımı caza ayarla, sonra çağrıya dört sesle cevap ver: çağrıyı aynen yineleme, en kalın seste bitir."
+    },
+    {
+      "id": "L20",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Anadolu rock"
+      ],
+      "goal": "Bağlamanın altı sesini gitarda yankıla; sonra Anadolu rock takımını seç."
     }
   ]
 }
