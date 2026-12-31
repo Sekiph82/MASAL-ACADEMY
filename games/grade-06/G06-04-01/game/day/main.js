@@ -229,6 +229,11 @@ function arrange(t, front, back) {
     for (const thing of list) thing.root.children.slice(0, thing.id.startsWith('h') ? 1 : 2).forEach((part) => { part.visible = false; });
     toWall(list, height, t.id === 'clash' ? 1.75 : 1.3);
     for (const thing of list) thing.lift = thing.id.startsWith('h') ? 0.42 : height, thing.root.position.y = thing.lift;
+    // The two boxes of the poster hang on the bare wall left and right of the doors, so no door picture is covered.
+    if (t.id === 'pin' && list.length === 2) {
+      const [left, right] = [...list].sort((p, q) => p.x - q.x), unit = (right.x - left.x) / 0.127;
+      for (const [thing, at] of [[left, -0.3], [right, 0.3]]) { thing.x = at * unit; thing.root.position.x = thing.x; thing.homeAt = [thing.x, thing.z]; }
+    }
     const carried = front.map((id) => things[id]).filter(Boolean);
     if (carried.length) lineUp(carried, -0.7, 0, 0.6);
   }
