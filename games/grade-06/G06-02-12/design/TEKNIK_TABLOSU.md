@@ -6,7 +6,7 @@ Oyun 2B Canvas, kuşbakışı: açıların doğru okunması için 3B’ye taşı
 |---|---|---|
 | 1 | Procedural Noise | N/A: zemin boyalı resim; üretilmiş gürültü gerekmiyor |
 | 2 | Normal Mapping | N/A: 2B kuşbakışı canvas, ışıklandırılan 3B yüzey yok |
-| 3 | Roughness Map | N/A: 2B; pürüz ders içeriği olarak kenar kesitiyle çizilir |
+| 3 | Roughness Map | N/A: 2B; pürüzlülük doku haritasıyla değil, büyüteçte yüzeyin kesit çizgisiyle gösterilir (ders içeriği) |
 | 4 | Ambient Occlusion | Kullanıldı: nesne ve karakter altında koyu temas gölgesi (2B yaklaşık) |
 | 5 | Soft Directional Shadows | Kısmen: kaydırılmış yarı saydam gölge; yönlü ışık yok |
 | 6 | High Poly Mesh | N/A: 3B model yok |

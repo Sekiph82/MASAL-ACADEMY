@@ -122,7 +122,7 @@ const GEN = {
     const v = { sit, m, t, w, sol: { pos, aim }, start };
     let ways = 0;
     for (let p = 0; p < 5; p++) for (let q = 0; q < 7; q++) if (C.CASES.rail.judge(v, { pos: p, aim: q }).parts.every((x) => x.ok)) ways++;
-    return ways >= 1 && ways <= 2 ? v : null;
+    return ways >= 1 && ways <= (sit === 'a' ? 3 : 2) ? v : null;
   },
   peri(sit) {
     const x = pick([2, 2.5, 3, 3.5]), y1 = sit === 'g' ? pick([0, 1]) : sit === 'a' ? 0 : pick([4, 5]);
@@ -263,7 +263,7 @@ const GEN = {
 /** Denetimden geçen, birbirinden farklı düzenler. */
 function make(name, sit, n, have) {
   const k = C.CASES[name], seen = new Set(have.map((v) => sig(v))), out = [];
-  for (let tries = 0; out.length < n && tries < 60000; tries++) {
+  for (let tries = 0; out.length < n && tries < 500000; tries++) {
     const v = GEN[name](sit);
     if (!v || seen.has(sig(v))) continue;
     let ok = false;

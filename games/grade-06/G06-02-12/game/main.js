@@ -344,7 +344,7 @@ function disc(x, y, r, lit) {
 }
 function drawTarget(tile, lit) {
   const x = sx(tile.x), y = sy(tile.y), c = view.c, look = tile.look || 'firin';
-  disc(x, y, c * 0.54, lit);
+  disc(x, y, c * O.TARGET_R, lit);
   if (look.startsWith('obj_')) put(look, x, y, c * 1.0, 0, lit ? 1 : 0.8);
   else put(`${look}_${lit ? 'lit' : 'dark'}`, x, y, c * 1.08);
   if (nameOf[look]) label(t(nameOf[look]), x, y + c * 0.62, '#ffe4ad', 18);
@@ -485,6 +485,11 @@ function drawItem(it, S, sc, lit, now) {
   } else if (it.kind === 'water') {
     drawWater(it);
     label(t(it.hits.some((h) => h.a) ? 'name.waves' : 'name.calm'), sx(Math.max(0.3, it.hits[0].x - 1)), sy(it.y) + c * 0.75, '#cfeeff', 18);
+  } else if (it.kind === 'lantern') {
+    // Işığı gönderen fener, yol bulunup yakılınca yerinde görünür.
+    if (lit) put('lamp_on', sx(it.p[0]), sy(it.p[1]), c * 0.9, (-it.dir * Math.PI) / 180);
+  } else if (it.kind === 'lightspot') {
+    if (lit) disc(sx(it.p[0]), sy(it.p[1]), c * 0.17, true);
   } else if (it.kind === 'oldpath') {
     // Dün geceden kalan iz: oynatılmış aynayla ışığın gittiği yol. Ayna çevrildikçe değişmez.
     for (const pts of it.pts) for (let i = 1; i < pts.length; i++) line(sx(pts[i - 1].x), sy(pts[i - 1].y), sx(pts[i].x), sy(pts[i].y), 'rgba(170, 200, 255, 0.55)', 6, [2, 14]);
@@ -584,6 +589,8 @@ function paint(now) {
   for (const tile of sc.tiles) if (tile.type === 'wall') put('crates', sx(tile.x), sy(tile.y), c * 1.02);
   for (const it of sc.items) if (['rail', 'tube', 'walk', 'long', 'water', 'strip', 'foil'].includes(it.kind)) drawItem(it, S, sc, lit, now);
   // Gidiş yönü belli olsun: lamba merceğin baktığı yöne döner.
+  // Parlak fener gerçekten daha parlak görünsün.
+  for (const l of sc.lamps) if (l.big) disc(sx(l.x), sy(l.y), c * 0.6, true);
   for (const l of sc.lamps) put(beam && !l.off ? 'lamp_on' : 'lamp_off', sx(l.x), sy(l.y), c * (l.big ? 1.35 : l.small ? 0.75 : 1.02), (-l.dir * Math.PI) / 180);
   for (const tile of sc.tiles) if (tile.type === 'mirror' && !tile.water && tile.id !== 'long') mirrorAt(tile, !!beam);
   for (const tile of sc.tiles) if (tile.id === 'long') mirrorAt(tile, !!beam);
@@ -1022,10 +1029,21 @@ function save() {
   saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250);
 }
 function render() { refreshBeam(K.S); renderPanel(); }
+/** Kayıt bozuksa (eksik ya da yanlış alan) oyun baştan açılır; hiçbir zaman boş ekran kalmaz. */
+function restoreSafe(snap) {
+  const before = K.api.snapshot();
+  try {
+    const probe = JSON.parse(JSON.stringify(snap));
+    const round = R.round(probe);
+    if (!R.LEVELS[probe.level] || !round || !Number.isFinite(probe.order?.lay) || !Array.isArray(probe.records) || !probe.stats || !probe.slips || !Array.isArray(probe.solved) || !Array.isArray(probe.made)) return;
+    R.actions(probe); R.scene(probe); R.goodAction(probe);
+    K.api.restore(probe); refreshBeam(K.S); renderPanel(); paint(performance.now());
+  } catch { K.api.restore(before); }
+}
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 4) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+  if (p.savedSnapshot?.v === 4) restoreSafe(p.savedSnapshot);
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });

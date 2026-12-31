@@ -352,6 +352,8 @@
     }
     return pts;
   }
+  /** Yansıyan ışın arka duvara (tahtanın içinde) varıyor mu? */
+  const onWall = (s, a) => O.vec(O.reflect(315, a)).y < 0 && s >= -0.45 && s <= 7.45;
   const water = {
     task: 'IZ-SU', name: 'water',
     variants: [
@@ -373,9 +375,10 @@
         tiles: wxOf(v).map((x, i) => mirror(`m${i + 1}`, [x, WY], a[i], { water: true, half: 0.42 })),
         items: [{ kind: 'water', y: WY, half: 0.42, hits: wxOf(v).map((x, i) => ({ x, a: a[i] })) }, { kind: 'strip', y: WALLY },
           ...wxOf(v).map((x, i) => ({ kind: 'normal', H: [x, WY], a: O.norm(a[i] + 90) })),
+          ...wxOf(v).flatMap((x, i) => (onWall(spotX(x, a[i]), a[i]) ? [{ kind: 'lightspot', p: [spotX(x, a[i]), WALLY] }] : [])),
           ...(v.sluice ? [{ kind: 'sluice', p: [6.4, 3.9], closed: !!c.calm }] : []),
           ...wxOf(v).map((_, i) => ({ kind: 'marker', x: CELLS[c[`s${i}`]], y: WALLY, n: i + 1 }))],
-        beams: wxOf(v).map((x, i) => bounce([x, WY], 315, a[i], 1.9, 6)), hit: [wxOf(v)[0], WY],
+        beams: wxOf(v).map((x, i) => (onWall(spotX(x, a[i]), a[i]) ? [along([x, WY], 135, 1.9), [x, WY], [spotX(x, a[i]), WALLY]] : bounce([x, WY], 315, a[i], 1.9, 6))), hit: [wxOf(v)[0], WY],
       };
     },
     need: ['s0', 's1', 's2'],
@@ -650,7 +653,8 @@
       return {
         lamps: [], beams: [], alwaysOn: false,
         tiles: [mirror('m1', v.H, v.theta), ...(v.M ? [mirror('long', v.M, 90, { half: 2.7 })] : []), target('goal', t, { look: 'tekne' })],
-        items: [{ kind: 'path', pts: [v.H, t] }], hit: v.H,
+        items: [{ kind: 'path', pts: [v.H, t] },
+          ...(() => { const d = back.first(v); return [{ kind: 'lantern', p: v.M ? along(wallHit(v, d), 180 - d, 2.2) : along(v.H, d, 2.6), dir: v.M ? d - 180 : O.norm(d + 180) }]; })()], hit: v.H,
         after: v.M ? (() => { const d = back.first(v), H2 = wallHit(v, d); return [[along(H2, 180 - d, 2.2), H2, v.H, t]]; })() : [[along(v.H, back.first(v), 2.6), v.H, t]],
       };
     },

@@ -39,7 +39,7 @@ function shine(sc: any, lamps = sc.lamps) {
         else if (t.type === 'wall') {
           const c: P[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [t.x + i * 0.46, t.y + j * 0.46]);
           for (let i = 0; i < 4; i++) { const q = seg(p, v, c[i], c[(i + 1) % 4]); if (q && (hit === null || q.t < hit)) hit = q.t; }
-        } else { const f: P = [t.x - p[0], t.y - p[1]], a = dot(f, v); if (a > 0 && dot(f, f) - a * a <= 0.34 * 0.34) hit = a; }
+        } else { const f: P = [t.x - p[0], t.y - p[1]], a = dot(f, v); if (a > 0 && dot(f, f) - a * a <= 0.45 * 0.45) hit = a; }
         if (hit !== null && hit < best) { best = hit; tile = t; }
       }
       if (!tile) break;

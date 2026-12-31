@@ -8,7 +8,7 @@
   const MAX_SEGMENTS = 500;
   const HALF_MIRROR = 0.42;
   const HALF_WALL = 0.46;
-  const TARGET_R = 0.34;
+  const TARGET_R = 0.45;
   const RAD = Math.PI / 180;
 
   const norm = (a) => ((a % 360) + 360) % 360;
