@@ -6,7 +6,7 @@
  "entry": "games/G06-08-05/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4, 8 ve 11. seviyeler nesne biçimi ve oran hazırlığıdır; 5, 13, 14 ve 20. seviyelerde öğrenci simetrik üçgeni, 9-10, 12 ve 15-19. seviyelerde boşluk, örtme, ritim, derinlik, oran, ayna, yarım ve taslak düzenlerini havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
+ "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4, 8, 11, 13 ve 14. seviyeler nesne biçimi, bakış yönü ve oran hazırlığıdır; 5 ve 20. seviyelerde öğrenci simetrik üçgeni, 9-10, 12 ve 15-19. seviyelerde boşluk, örtme, ritim, derinlik, oran, ayna, yarım ve taslak düzenlerini havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
  "outcomeIds": [
   "G6-GS-6"
  ],
@@ -63,7 +63,9 @@
    "errorCodes": [
     "E_TEPE",
     "E_ARALIK",
-    "E_SAYI"
+    "E_SAYI",
+    "E_DENGE",
+    "E_TABAN"
    ]
   },
   {
@@ -120,12 +122,14 @@
   },
   {
    "levelId": "G06-08-05-L11",
-   "title": "Bağlı parçalar",
+   "title": "Yürüyen gölge",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
-   "errorCodes": []
+   "errorCodes": [
+    "E_YER"
+   ]
   },
   {
    "levelId": "G06-08-05-L12",
@@ -140,26 +144,23 @@
   },
   {
    "levelId": "G06-08-05-L13",
-   "title": "Kayan parça",
+   "title": "İki lamba, iki resim",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
    "errorCodes": [
-    "E_DENGE",
-    "E_TABAN"
+    "E_IKI"
    ]
   },
   {
    "levelId": "G06-08-05-L14",
-   "title": "Alçakta kalan tepe",
+   "title": "Duvar resmini tamamla",
    "phase": "independent",
    "outcomeIds": [
     "G6-GS-6"
    ],
-   "errorCodes": [
-    "E_ODAK"
-   ]
+   "errorCodes": []
   },
   {
    "levelId": "G06-08-05-L15",
@@ -239,9 +240,10 @@
   "E_ORTME": "G06-08-05-L10",
   "E_CAKISMA": "G06-08-05-L10",
   "E_RITIM": "G06-08-05-L12",
-  "E_DENGE": "G06-08-05-L13",
-  "E_TABAN": "G06-08-05-L13",
-  "E_ODAK": "G06-08-05-L14",
+  "E_DENGE": "G06-08-05-L05",
+  "E_TABAN": "G06-08-05-L05",
+  "E_YER": "G06-08-05-L11",
+  "E_IKI": "G06-08-05-L13",
   "E_DERINLIK": "G06-08-05-L15",
   "E_ORAN": "G06-08-05-L16",
   "E_EKSEN": "G06-08-05-L17",

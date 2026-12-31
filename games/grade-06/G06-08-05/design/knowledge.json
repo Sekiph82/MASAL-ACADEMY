@@ -33,7 +33,7 @@
    "boundary": "approximate",
    "misconception": "Kompozisyon rastgele dizmektir.",
    "misconceptionSource": "tasarım varsayımı",
-   "mechanic": "Gölgelerle üçgen kurma ve kayan parçayı onarma görevlerinde neden kodlu geri bildirim.",
+   "mechanic": "Gölgelerle üçgen ve ayna kurma görevlerinde neden kodlu geri bildirim.",
    "verification": "rules.js birim testleri"
   },
   {

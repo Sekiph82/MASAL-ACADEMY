@@ -99,7 +99,7 @@
     limon: [smooth(mirror([[0, 0.52], [0.34, 0.45], [0.62, 0.24], [0.8, 0.05], [1.0, 0.0], [0.8, -0.07], [0.62, -0.27], [0.34, -0.48], [0, -0.55]]).map(([x, y]) => [y * 1.05, x * 0.95]), 4), leaf(0.3, 1.0, 0.28, 0.13, 0.5)],
     muz: [tube([[-0.82, 0.66], [-0.7, 0.05], [-0.28, -0.42], [0.3, -0.58], [0.86, -0.36]], [0.3, 0.3]), tube([[-0.82, 0.66], [-0.9, 0.98]], 0.16), tube([[-0.5, -0.05], [-0.05, -0.02], [0.45, -0.12]], [0.34, 0.2])],
     uzum: [...[[-0.52, 0.42], [0, 0.5], [0.52, 0.42], [-0.28, 0.0], [0.28, 0.0], [0, -0.42], [-0.5, 0.02], [0.5, 0.02], [-0.22, -0.38], [0.22, -0.38], [0, -0.78], [0, 0.12], [-0.25, 0.36], [0.25, 0.36]].map(([x, y]) => Array.from({ length: 18 }, (_, i) => [x + Math.cos((i / 18) * 6.2832) * 0.3, y + Math.sin((i / 18) * 6.2832) * 0.3])), tube([[0, 0.7], [0.02, 0.95], [0.18, 1.12]], 0.12), leaf(-0.36, 0.86, 0.36, 0.2, -0.4)],
-    lale: [smooth([[-0.4, -0.2], [0.4, -0.2], [0.34, -0.55], [0.48, -1.1], [-0.48, -1.1], [-0.34, -0.55]], 4), tube([[0, -0.2], [0, 0.55]], 0.1), smooth([[-0.42, 1.12], [-0.18, 0.9], [0, 1.18], [0.18, 0.9], [0.42, 1.12], [0.4, 0.68], [0.18, 0.46], [-0.18, 0.46], [-0.4, 0.68]], 3), leaf(-0.38, 0.14, 0.42, 0.14, -0.8), leaf(0.38, 0.14, 0.42, 0.14, 0.8)],
+    lale: [[[-0.48, -0.18], [0.48, -0.18], [0.48, -0.36], [0.4, -0.36], [0.28, -1.1], [-0.28, -1.1], [-0.4, -0.36], [-0.48, -0.36]], tube([[0, -0.2], [0, 0.55]], 0.1), smooth([[-0.42, 1.12], [-0.18, 0.9], [0, 1.18], [0.18, 0.9], [0.42, 1.12], [0.4, 0.68], [0.18, 0.46], [-0.18, 0.46], [-0.4, 0.68]], 3), leaf(-0.38, 0.14, 0.42, 0.14, -0.8), leaf(0.38, 0.14, 0.42, 0.14, 0.8)],
     fener: [smooth([[-0.42, 0.42], [0.42, 0.42], [0.55, -0.2], [0.42, -0.8], [-0.42, -0.8], [-0.55, -0.2]], 4), [[-0.55, 0.42], [-0.2, 0.74], [0.2, 0.74], [0.55, 0.42]], [[-0.55, -0.8], [0.55, -0.8], [0.62, -1.02], [-0.62, -1.02]], tube([[-0.26, 0.72], [-0.3, 1.0], [0, 1.16], [0.3, 1.0], [0.26, 0.72]], 0.1)],
     surahi: [smooth(mirror([[0, 1.1], [0.34, 1.12], [0.24, 1.0], [0.13, 0.85], [0.13, 0.35], [0.3, 0.12], [0.68, -0.28], [0.7, -0.68], [0.46, -0.98], [0.34, -1.08], [0, -1.08]]), 4)],
     kase: [smooth([[-0.95, 0.4], [0.95, 0.4], [0.8, -0.1], [0.45, -0.45], [0.42, -0.6], [-0.42, -0.6], [-0.45, -0.45], [-0.8, -0.1]], 4)],
@@ -145,10 +145,11 @@
   SILHOUETTES.surahiSag = clip(SILHOUETTES.surahi, 1);
   SILHOUETTES.testiAyna = flip(SILHOUETTES.testi);
   // Boşluk bulmacası: iki parçanın arasında kalan aydınlık bir vazo olur.
-  const WAIST = [[-1, 0.42], [-0.72, 0.6], [-0.35, 0.64], [0.05, 0.36], [0.4, 0.16], [0.7, 0.16], [0.86, 0.28], [1, 0.46]];
-  SILHOUETTES.profilSol = [[[-0.5, -1], ...WAIST.map(([y, w]) => [0.55 - w, y]), [-0.5, 1]]];
+  // İki yüz: alın, burun, dudak, çene; aralarındaki aydınlık vazo (Rubin vazosu).
+  const FACE = [[-1, 0.42], [-0.8, 0.5], [-0.66, 0.47], [-0.55, 0.2], [-0.45, 0.19], [-0.38, 0.36], [-0.29, 0.25], [-0.23, 0.24], [-0.16, 0.37], [-0.09, 0.23], [-0.02, 0.25], [0.05, 0.34], [0.12, 0.11], [0.18, 0.09], [0.3, 0.22], [0.46, 0.43], [0.56, 0.36], [0.74, 0.4], [0.9, 0.46], [1, 0.58]];
+  SILHOUETTES.profilSol = [[[-0.52, -1], ...FACE.map(([y, w]) => [0.55 - w, y]), [-0.18, 1.1], [-0.52, 1.02], [-0.76, 0.8], [-0.84, 0.45], [-0.76, 0.1], [-0.5, -0.25], [-0.42, -0.55]]];
   SILHOUETTES.profilSag = flip(SILHOUETTES.profilSol);
-  const GAP = WAIST.map(([y, w]) => [w, y]).concat([...WAIST].reverse().map(([y, w]) => [-w, y]));
+  const GAP = FACE.map(([y, w]) => [w, y]).concat([...FACE].reverse().map(([y, w]) => [-w, y]));
 
   const ray = (u, v, s) => {
     const wx = WALL[0] + u, wy = WALL[1] + v;
@@ -160,13 +161,46 @@
   const rnd = (seed) => { let n = (seed * 2654435761) >>> 0 || 1; return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296); };
   const insideAt = (polys, x, y) => spans(polys, y, false).some(([a, b]) => x >= a && x <= b);
   const cache = new Map();
+  const LAMP_STEP = { x: 29, y: 0, d: 0 };                       // ikinci lamba (lamba adımıyla)
+  const LAMP_B = [LAMP[0] + LAMP_STEP.x * 0.13, LAMP[1], LAMP[2]];
+  /** İki lambalı heykel: her küçük parça, iki lambanın ışınlarının kesiştiği yerdedir. A lambası (tx) yerinde ilk,
+      B lambası (−tx) yerinde ikinci silueti düşürür. İki lamba aynı yükseklikte olduğu için ışınlar satır satır kesişir. */
+  function twinSculpture(name, other, k, tx, ty) {
+    const box = (n) => { const ys = SILHOUETTES[n].flat().map((q) => q[1]); return [Math.min(...ys), Math.max(...ys)]; };
+    const [a0, a1] = box(name), [b0, b1] = box(other), ROW = 0.05, STEP = 0.07, D = LAMP_B[0] - LAMP[0];
+    const along = (iv, f) => { let left = f * iv.reduce((n, [a, b]) => n + b - a, 0); for (const [a, b] of iv) { if (left <= b - a) return a + left; left -= b - a; } return iv[iv.length - 1][1]; };
+    const tri = [], part = [], sum = [0, 0, 0];
+    let count = 0, row = 0;
+    for (let y = a0 + ROW / 2; y < a1; y += ROW, row++) {
+      const A = spans(SILHOUETTES[name], y, false), B = spans(SILHOUETTES[other], b0 + ((y - a0) / (a1 - a0)) * (b1 - b0), false);
+      if (!A.length || !B.length) continue;
+      const len = (iv) => iv.reduce((n, [a, b]) => n + b - a, 0), wide = Math.max(len(A), len(B)), n = Math.max(1, Math.ceil(wide / STEP));
+      for (let j = 0; j < n; j++) {
+        const f = (j + 0.5) / n, wa = WALL[0] + tx + along(A, f) * k, wb = WALL[0] - tx + along(B, f) * k, wy = WALL[1] + ty + y * k;
+        const t = D / (wa - wb + D);
+        const p = [LAMP[0] + t * (wa - LAMP[0]), LAMP[1] + t * (wy - LAMP[1]), LAMP[2] * (1 - t)];
+        const hx = (wide / n) * k * t * 0.56, hy = ROW * k * t * 0.56, hz = 0.012;
+        const v = (i, j2, l) => [p[0] + i * hx, p[1] + j2 * hy, p[2] + l * hz];
+        const id = Math.floor(row / 3) + Math.floor(j / 4) * 3;
+        for (const [q, r, s, u] of [
+          [v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], [v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1), v(1, -1, -1)],
+          [v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1)], [v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), v(1, -1, 1)],
+          [v(-1, 1, -1), v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1)], [v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1)],
+        ]) { tri.push(...q, ...r, ...s, ...q, ...s, ...u); part.push(id, id); }
+        for (let i = 0; i < 3; i++) sum[i] += p[i];
+        count++;
+      }
+    }
+    return { name, positions: Float32Array.from(tri), part: Int16Array.from(part), centre: sum.map((v) => v / count), extras: [] };
+  }
   // Heykel: hedef siluetin her noktası lamba ışını üzerinde başka bir derinliğe konur.
   // style: 'slats' yatay şeritler, 'posts' dikey şeritler, 'shards' kırık parçalar. k: boy, (tx,ty): duvardaki yeri.
   // Ayrıca siluetin içinde kalan "şaşırtmaca" parçalar kameradan bakınca dış çizgiyi gizler; doğru duruşta gölgeye eklenmez.
   function sculpture(name, o = {}) {
     const { style = 'slats', k = 1, tx = 0, ty = 0, decoys = true, parts = null, depth = DEPTH, amp = 0.075 } = o;
-    const key = `${name}:${style}:${k}:${tx}:${ty}:${decoys}:${parts}:${depth}:${amp}`;
+    const key = `${name}:${style}:${k}:${tx}:${ty}:${decoys}:${parts}:${depth}:${amp}:${o.twin}`;
     if (cache.has(key)) return cache.get(key);
+    if (style === 'twin') { const twin = twinSculpture(name, o.twin, k, tx, ty); cache.set(key, twin); return twin; }
     const polys = parts ? parts.map((i) => SILHOUETTES[name][i]) : SILHOUETTES[name], swap = style === 'posts';
     let lo = Infinity, hi = -Infinity, xl = Infinity, xh = -Infinity, yl = Infinity, yh = -Infinity;
     for (const p of polys) for (const q of p) { const v = swap ? q[0] : q[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); xl = Math.min(xl, q[0]); xh = Math.max(xh, q[0]); yl = Math.min(yl, q[1]); yh = Math.max(yh, q[1]); }
@@ -253,8 +287,8 @@
     const o = f(C), c = [0, 1, 2].map((i) => f(C.map((v, j) => v + (i === j ? 1 : 0))).map((v, j) => v - o[j]));
     return [c[0][0], c[1][0], c[2][0], o[0], c[0][1], c[1][1], c[2][1], o[1], c[0][2], c[1][2], c[2][2], o[2], 0, 0, 0, 1];
   }
-  const shapeOpts = (piece) => ({ style: piece.style, k: piece.k, tx: (piece.at || [0, 0])[0], ty: (piece.at || [0, 0])[1], decoys: piece.decoys, parts: piece.parts, depth: piece.depth, amp: piece.amp });
-  const pieceKey = (piece) => `${piece.shape}:${piece.style}:${piece.k}:${(piece.at || [0, 0]).join(',')}:${piece.decoys}:${piece.parts}:${piece.depth}:${piece.amp}`;
+  const shapeOpts = (piece) => ({ style: piece.style, k: piece.k, tx: (piece.at || [0, 0])[0], ty: (piece.at || [0, 0])[1], decoys: piece.decoys, parts: piece.parts, depth: piece.depth, amp: piece.amp, twin: piece.twin });
+  const pieceKey = (piece) => `${piece.shape}:${piece.style}:${piece.k}:${(piece.at || [0, 0]).join(',')}:${piece.decoys}:${piece.parts}:${piece.depth}:${piece.amp}:${piece.twin}`;
   const masks = new Map();
   /** Parçanın duvardaki gölgesi. state: {yaw,pitch,roll,s}; yer (u,v) stamp() ile eklenir. lamp: {x,y,d} adımları. */
   function mask(piece, state = {}, lamp = null) {
@@ -320,5 +354,5 @@
     return turned.get(key);
   }
 
-  window.GOLGE_SHAPES = { GAP, LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, shapeOpts, transform, matrix, lampAt, mask, overlap, stamp, pose, spans, rotate, axisRay };
+  window.GOLGE_SHAPES = { LAMP_B, LAMP_STEP, GAP, LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, shapeOpts, transform, matrix, lampAt, mask, overlap, stamp, pose, spans, rotate, axisRay };
 })();

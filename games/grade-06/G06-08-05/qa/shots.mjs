@@ -145,8 +145,23 @@ try {
       }
     }
     if (q.frame) await tap('frame:1');
+    if (q.walk) { // yürüyen gölge: çizgiden tam boyda geçerken dokun
+      for (let n = 0; n < 4; n++) {
+        s = await S(); if (s.stage !== 'play') break;
+        if (!s.walking) { await touch('touchStart', width * 0.5, height * 0.3); await touch('touchEnd'); await page.waitForTimeout(200); }
+        await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-y`, 100);
+        await frame.waitForFunction(() => { const p = window.__room.shown().pose[0]; return Math.abs(p.u) < 0.16 && p.s < 1.05; }, null, { timeout: 30000, polling: 'raf' });
+        await touch('touchStart', width * 0.5, height * 0.3); await touch('touchEnd'); gestures++;
+        await page.waitForTimeout(500);
+      }
+    }
+    if (q.twin) { // iki lamba: öteki lambaya etiketinden dokun
+      await page.waitForTimeout(2000);
+      s = await S();
+      if (s.stage === 'play') { await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-ilk`, 100); await tap(`side:${1 - s.side}`); gestures++; await page.waitForTimeout(2000); }
+    }
     // Parmakla tutmayan bir şey kaldıysa düğmeler (sayısı rapora yazılır).
-    for (let n = 0; n < 60; n++) {
+    for (let n = 0; n < 60 && !q.walk && !q.twin; n++) {
       s = await S();
       if (s.stage !== 'play') break;
       const next = await frame.evaluate(() => { const s = window.__GA__.state(); return window.GAME_RULES.verdict(s) ? window.GAME_RULES.nextMove(s) : null; });
@@ -191,7 +206,8 @@ try {
     await shot(`${L}-b`, 1800);
     const info = await frame.evaluate(() => window.__perf());
     geo.push(info.geometries);
-    note.push(`${L} p95 ${Math.round(info.p95Ms ?? info.p95)}ms geometri ${info.geometries} çizim ${info.calls}`);
+    const hitch = await frame.evaluate(() => { const h = window.__hitch || 0; window.__hitch = 0; return h; });
+    note.push(`${L} çözümde en uzun kare ${Math.round(hitch)}ms p95 ${Math.round(info.p95Ms ?? info.p95)}ms geometri ${info.geometries} çizim ${info.calls}`);
     if (s.lv === 8 && s.ti === 0) {
       // Kayıt: kabuğun son anlık görüntüsüyle yeniden açılış.
       const snap = await page.evaluate(() => window.got.filter((m) => m.type === 'save').at(-1).payload.snapshot);

@@ -14,6 +14,8 @@ const COLOURS = {
   testiAyna: ['#d98a52', '#8a4424'], profilSol: ['#7b5aa8', '#33204f'], profilSag: ['#7b5aa8', '#33204f'],
 };
 
+// Sık değişen tuvaller işlemcide tutulur: ekran kartından geri okuma çözüm anında kareyi takıltıyordu.
+const CPU = { willReadFrequently: true };
 export function createRoom(canvas, { reducedMotion }) {
   const settings = { quality: 'HIGH', reducedMotion };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
@@ -101,7 +103,7 @@ export function createRoom(canvas, { reducedMotion }) {
   });
   function paintGallery(hung) {
     galleryArt.forEach(({ c, map }, i) => {
-      const x = c.getContext('2d'), list = hung[i];
+      const x = c.getContext('2d', CPU), list = hung[i];
       const sky = x.createLinearGradient(0, 0, 0, c.height);
       sky.addColorStop(0, '#e9dcbc'); sky.addColorStop(0.68, '#d8bf94'); sky.addColorStop(0.69, '#8a6240'); sky.addColorStop(1, '#5d3f2a');
       x.fillStyle = sky; x.fillRect(0, 0, c.width, c.height);
@@ -282,7 +284,7 @@ export function createRoom(canvas, { reducedMotion }) {
     wire: { m: 0.9, r: 0.22, c: ['#c3c9d2', '#8d96a6', '#e2e6ec', '#6d7482'] },
     iron: { m: 0.65, r: 0.5, c: ['#7d7f88', '#53565f', '#9a8f80', '#6e4a3a'] },
   };
-  const materials = Object.fromEntries(Object.entries(MATS).map(([k, v]) => [k, std({ color: '#ffffff', metalness: v.m, roughness: v.r, vertexColors: true, side: THREE.DoubleSide, flatShading: true })]));
+  const materials = Object.fromEntries(Object.entries(MATS).map(([k, v]) => [k, std({ color: '#ffffff', metalness: v.m, roughness: v.r, vertexColors: true, side: THREE.DoubleSide, flatShading: true, transparent: true })])); // saydamlık baştan açık: çözülünce gölgelendirici yeniden derlenmez
   const drop = (g) => { scene.remove(g); }; // geometriler önbellekte paylaşılır
   const EXTRA = [new THREE.TorusGeometry(0.75, 0.2, 8, 20), new THREE.OctahedronGeometry(0.9), new THREE.CylinderGeometry(0.26, 0.26, 2, 10), new THREE.ConeGeometry(0.7, 1.5, 8)];
   const geometries = new Map();
@@ -313,7 +315,7 @@ export function createRoom(canvas, { reducedMotion }) {
     });
     return holder;
   }
-  const extraMats = [std({ color: '#c9a35a', metalness: 0.8, roughness: 0.3 }), std({ color: '#5f6470', metalness: 0.7, roughness: 0.45 }), std({ color: '#8a5a34', roughness: 0.6 })];
+  const extraMats = [std({ color: '#c9a35a', metalness: 0.8, roughness: 0.3, transparent: true }), std({ color: '#5f6470', metalness: 0.7, roughness: 0.45, transparent: true }), std({ color: '#8a5a34', roughness: 0.6, transparent: true })];
 
   // Bulununca parçalar gözden silinir ama gölge vermeyi sürdürür.
   const pieceMats = [...Object.values(materials), ...extraMats];
@@ -323,12 +325,43 @@ export function createRoom(canvas, { reducedMotion }) {
     if (seen === goal) return;
     seen = reducedMotion ? goal : seen + (goal - seen) * Math.min(1, dt * 2.6);
     if (Math.abs(seen - goal) < 0.01) seen = goal;
-    for (const m of pieceMats) {
-      const thin = seen < 1;
-      if (m.transparent !== thin) { m.transparent = thin; m.needsUpdate = true; }
-      m.opacity = seen; m.depthWrite = !thin;
-    }
+    for (const m of pieceMats) { m.opacity = seen; m.depthWrite = seen === 1; }
   }
+
+  // Seçilecek parçalar sağda küçük asılı durur (gölge vermez); dokunulan parça lambanın önüne geçer.
+  const candMats = [...Object.values(MATS)].length && std({ color: '#ffffff', metalness: 0.4, roughness: 0.4, vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+  let cands = [], candKey = '', candAt = [];
+  function setCandidates(t, mat, show) {
+    const key = show ? `${t.choose.options}:${t.pieces[t.choose.i].k}` : '';
+    if (key === candKey) return;
+    candKey = key;
+    for (const c of cands) scene.remove(c);
+    cands = !show ? [] : t.choose.options.map((shape) => {
+      const h = sculptureMesh({ ...t.pieces[t.choose.i], shape }, mat);
+      h.traverse((m) => { if (m.isMesh) { m.castShadow = false; if (m.material === materials[mat]) m.material = candMats; } });
+      const body = h.children[0].geometry; body.computeBoundingSphere();
+      h.userData.radius = body.boundingSphere.radius; h.userData.off = body.boundingSphere.center.clone();
+      scene.add(h);
+      return h;
+    });
+  }
+  function placeCandidates() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, ray = new THREE.Raycaster();
+    candAt = cands.map((c, i) => {
+      const at = { x: w * 0.83, y: h * (0.22 + i * 0.18) };
+      ray.setFromCamera(new THREE.Vector2((at.x / w) * 2 - 1, 1 - (at.y / h) * 2), camera);
+      const p = ray.ray.origin.clone().addScaledVector(ray.ray.direction, (1.3 - ray.ray.origin.z) / ray.ray.direction.z);
+      const perUnit = Math.abs(project([p.x + 1, p.y, p.z]).x - at.x), s = (h * 0.082) / (c.userData.radius * perUnit);
+      c.matrix.makeScale(s, s, s).setPosition(p.clone().addScaledVector(c.userData.off, -s));
+      c.matrixWorldNeedsUpdate = true;
+      return at;
+    });
+  }
+  // İkinci lamba: yalnız iki lambalı görevde görünür.
+  const second = [lampBody, lampStand, lampFoot].map((m) => m.clone());
+  for (const m of second) { m.visible = false; scene.add(m); }
+  const stemB = Math.max(0.05, G.LAMP_B[1] - 0.55);
+  second[0].position.set(...G.LAMP_B); second[1].position.set(G.LAMP_B[0], stemB / 2, G.LAMP_B[2]); second[1].scale.y = stemB; second[2].position.set(G.LAMP_B[0], 0.03, G.LAMP_B[2]);
 
   // ---- son seviye: duvardaki resme seçilen çerçeve
   const picFrame = new THREE.Group(); scene.add(picFrame);
@@ -338,7 +371,7 @@ export function createRoom(canvas, { reducedMotion }) {
 
   // ---- duvar: ipucu çizgisi ve hedef halkası (ayrı düzlem); bulunan gölge ise duvarın kendisinde renklenir
   const WW = G.W * G.CELL, WH = G.H * G.CELL, PPU = 150;
-  const sheetCanvas = () => { const c = document.createElement('canvas'); c.width = Math.round(WW * PPU); c.height = Math.round(WH * PPU); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t, ink: c.getContext('2d') }; };
+  const sheetCanvas = () => { const c = document.createElement('canvas'); c.width = Math.round(WW * PPU); c.height = Math.round(WH * PPU); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return { c, t, ink: c.getContext('2d', CPU) }; };
   const lineSheet = sheetCanvas(), hueSheet = sheetCanvas();
   add(new THREE.PlaneGeometry(WW, WH), new THREE.MeshBasicMaterial({ map: lineSheet.t, transparent: true, depthWrite: false, toneMapped: false }), G.WALL[0], G.WALL[1], 0.012, scene);
   const hue = { uHue: { value: hueSheet.t }, uReveal: { value: 0 }, uTime: { value: 0 } };
@@ -388,6 +421,12 @@ export function createRoom(canvas, { reducedMotion }) {
     ink.clearRect(0, 0, lineSheet.c.width, lineSheet.c.height);
     col.clearRect(0, 0, hueSheet.c.width, hueSheet.c.height);
     if (w.box) { const [px, py] = toPx(w.box[0] - w.box[2] / 2, w.box[1] + w.box[3] / 2); ink.setLineDash([]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,230,180,.8)'; ink.strokeRect(px, py, w.box[2] * PPU, w.box[3] * PPU); }
+    for (const m of w.mural || []) { // duvara boyanmış yarım resim
+      const polys = placed(m).filter((_, i) => m.parts.includes(i));
+      ink.save(); ink.setLineDash([]); ink.lineJoin = 'round';
+      trace(ink, polys); ink.lineWidth = 9; ink.strokeStyle = 'rgba(58,32,16,.95)'; ink.stroke(); ink.fillStyle = COLOURS[m.shape][1]; ink.globalAlpha = 0.92; ink.fill();
+      ink.restore();
+    }
     if (w.sketch) { ink.save(); ink.setLineDash([]); ink.lineWidth = 4; for (const p of w.sketch) { const [light] = COLOURS[p.shape]; trace(ink, placed(p)); ink.strokeStyle = 'rgba(50,28,14,.9)'; ink.stroke(); ink.fillStyle = light; ink.fill(); } ink.restore(); }
     for (const c of w.circles || []) { const [px, py] = toPx(...c); ink.beginPath(); ink.arc(px, py, 22, 0, 7); ink.setLineDash([7, 7]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,244,218,.75)'; ink.stroke(); ink.setLineDash([]); }
     for (const p of w.ghost || []) outline(placed(p), 'rgba(255,240,210,.75)', 8, [17, 12]);
@@ -396,7 +435,8 @@ export function createRoom(canvas, { reducedMotion }) {
       const g = col.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, light); g.addColorStop(1, dark);
       col.save();
       col.fillStyle = col.strokeStyle = g; col.lineJoin = col.lineCap = 'round';
-      trace(col, polys); col.lineWidth = 26; col.stroke(); col.fill(); // taşma payı: gerçek gölgenin kenarı da boyansın
+      trace(col, polys); col.lineWidth = 26; col.stroke(); // taşma payı: gerçek gölgenin kenarı da boyansın
+      col.strokeStyle = 'rgba(48,24,12,.85)'; col.lineWidth = 11; col.stroke(); col.fill(); // koyu kenar: öndeki, arkadakinden ayrılır
       col.globalCompositeOperation = 'source-atop';
       const hi = col.createRadialGradient(cx - 30, y0 + (y1 - y0) * 0.35, 4, cx - 30, y0 + (y1 - y0) * 0.35, (y1 - y0) * 0.45);
       hi.addColorStop(0, 'rgba(255,250,232,.55)'); hi.addColorStop(1, 'rgba(255,250,232,0)');
@@ -480,12 +520,15 @@ export function createRoom(canvas, { reducedMotion }) {
       h.userData.pose = o; h.userData.piece = p;
       if (shown[i] !== sig) { shown[i] = sig; place(h, p, o); }
     });
-    const l = t.lamp ? G.lampAt(vis.lamp) : G.LAMP;
+    setCandidates(t, info.mat, S.stage === 'play' && !!t.choose?.blind);
+    for (const m of second) m.visible = !!t.twin;
+    const other = t.twin && S.side === 1;
+    const l = t.lamp ? G.lampAt(vis.lamp) : other ? G.LAMP_B : G.LAMP;
     if (l.join() !== lampKey) {
       lampKey = l.join(); dirty = true;
-      lamp.position.set(...l); lampBody.position.set(...l); glow.position.set(...l);
-      const stem = Math.max(0.05, l[1] - 0.55);
-      lampStand.scale.y = stem; lampStand.position.set(l[0], stem / 2, l[2]); lampFoot.position.set(l[0], 0.03, l[2]);
+      lamp.position.set(...l); glow.position.set(...l);
+      const body = other ? G.LAMP : l, stem = Math.max(0.05, body[1] - 0.55); // ışık öteki lambadaysa ilk lamba yerinde durur
+      lampBody.position.set(...body); lampStand.scale.y = stem; lampStand.position.set(body[0], stem / 2, body[2]); lampFoot.position.set(body[0], 0.03, body[2]);
     }
     lamp.angle = t.lamp ? 0.6 : 0.47;
     picFrame.visible = !!t.frame && !!S.frame && S.stage !== 'done';
@@ -504,7 +547,6 @@ export function createRoom(canvas, { reducedMotion }) {
     if (t.lamp) return [{ kind: 'lamp', id: 0, r: R * 1.6, ...project(G.lampAt(vis.lamp)) }];
     pieces.forEach((h, i) => {
       const p = t.pieces[i], e = h.matrix.elements;
-      if (p.lock) return;
       out.push({ kind: 'turn', id: i, r: R, ...project([e[12], e[13], e[14]]) });
       if (p.move) { const [x, y] = at2(p, vis.pose[i]); out.push({ kind: 'move', id: i, r: R, ...project([G.WALL[0] + x, G.WALL[1] + y, 0]) }); }
     });
@@ -517,6 +559,8 @@ export function createRoom(canvas, { reducedMotion }) {
     const w = canvas.clientWidth || 1400, h = canvas.clientHeight || 876;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Alçak ekranda sahne biraz yukarı kayar: lamba düğmelerin arkasında kalmaz.
+    if (h < 640) camera.setViewOffset(w, h, 0, h * 0.085, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     fit = Math.max(1, 8.9 / (2 * HOME.pos.distanceTo(HOME.look) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect));
     dirty = true;
@@ -532,6 +576,7 @@ export function createRoom(canvas, { reducedMotion }) {
     const goalPos = eye.goal.pos.clone().sub(eye.goal.look).multiplyScalar(fit).add(eye.goal.look);
     eye.pos.lerp(goalPos, k); eye.look.lerp(eye.goal.look, k);
     camera.position.copy(eye.pos); camera.lookAt(eye.look);
+    if (cands.length) { camera.updateMatrixWorld(); placeCandidates(); }
     if (!reducedMotion) {
       flame.scale.set(1 + 0.06 * Math.sin(now * 13), 1.9 + 0.22 * Math.sin(now * 8.3) * Math.sin(now * 3.1), 1);
       dust.position.y = Math.sin(now * 0.23) * 0.06; dust.position.x = Math.sin(now * 0.11) * 0.08;
@@ -549,6 +594,8 @@ export function createRoom(canvas, { reducedMotion }) {
   setRoom('studio');
   return {
     sync, frame, resize, project, handles, unitPx, guides,
+    candidates: () => candAt,
+    lamps: () => [project(G.LAMP), project(G.LAMP_B)],
     light(on, instant) { litGoal = on ? 1 : 0.55; if (instant || reducedMotion) lit = litGoal; },
     finale(on) { eye.finale = on; eye.goal = on ? CLOSE : HOME; for (const a of galleryArt) a.mat.emissiveIntensity = on ? 0.72 : 0.32; },
     wall(spec) {

@@ -98,6 +98,8 @@ describe(`${ID} 20 seviye`, () => {
       const N = 300;
       for (let i = 0; i < N; i++) {
         const S = clone(start);
+        if (t.walk) { S.walking = false; S.pose[0].u = int(-15, 15) / 10; S.pose[0].s = 1 + int(0, 26) / 100; }
+        if (t.twin) S.seen = [1, 1];
         if (t.lamp) S.lamp = { x: t.lamp.includes('x') ? int(-8, 8) : 0, y: t.lamp.includes('x') ? int(-6, 6) : 0, d: t.lamp.includes('d') ? int(-8, 8) : 0 };
         else {
           if (t.choose) S.task.pieces[t.choose.i].shape = t.choose.options[int(0, t.choose.options.length - 1)];
@@ -121,10 +123,12 @@ describe(`${ID} 20 seviye`, () => {
     const idea = (l: any) => {
       const t = l.tasks[0];
       if (t.lamp) return `lamba:${t.lamp}`;
+      if (t.walk) return 'yürüyen gölge';
+      if (t.twin) return 'iki lamba iki resim';
+      if (t.mural) return 'duvar resmini tamamla';
       if (t.rule?.type) return `kural:${t.rule.type}`;
       if (t.choose) return t.choose.blind ? 'hangi parça' : 'kendi resmin';
-      if (t.rule) return t.lift ? 'yükselt' : t.pieces.some((p: any) => p.lock) ? 'onar' : 'üçgen';
-      if (t.pieces.some((p: any) => p.drags !== undefined)) return 'bağlı';
+      if (t.rule) return 'üçgen';
       if (t.pieces.some((p: any) => p.size)) return 'boy-uzaklık';
       if (t.label) return 'temel biçimlerden nesne';
       return l.tasks.some((x: any) => x.label) ? 'iki okuma' : 'duruşu bul';
@@ -171,7 +175,7 @@ describe(`${ID} 20 seviye`, () => {
     expect(R.verdict(S)).toBe('E_YARIM');
   });
 
-  it('çok bırakışla bulunan tek parça bağımsız kanıt sayılmaz; rastgele bırakış %5 altında tutar', () => {
+  it('çok bırakışla bulunan tek parça bağımsız kanıt sayılmaz; rastgele bırakış en çok %3 tutar', () => {
     const solve = (releases: number) => {
       const S = upTo(1, 2);
       for (let i = 0; i < releases; i++) act(S, 'settle');
@@ -191,9 +195,64 @@ describe(`${ID} 20 seviye`, () => {
         names.forEach((a, k) => { S.pose[0][a] = 4 * (((i * (k ? 37 : 1) + k * 11) % 90) - 45); });
         if (!R.verdict(S)) pass++;
       }
-      expect(pass / N, `L${start.lv + 1} ${q.shape}`).toBeLessThan(0.05);
+      expect(pass / N, `L${start.lv + 1} ${q.shape}`).toBeLessThanOrEqual(0.03);
     }
   }, 60000);
+
+  it('üst üste binen her seviyede öndeki parça en son boyanır (duvar ve galeri)', () => {
+    let seen = 0;
+    for (const start of run.starts.filter((s) => ['overlap', 'depth'].includes(s.task.rule?.type))) {
+      const S = clone(start), front = S.task.rule.front;
+      let n = 0;
+      while (S.stage === 'play' && n++ < 600) act(S, good(S));
+      const list = R.wallList(S), order = R.paintOrder(list, S.task.rule), last = list[order.at(-1)!];
+      expect(last.shape, `L${S.lv + 1}`).toBe(front);
+      expect(S.hung[0].at(-1).shape, `galeri L${S.lv + 1}`).toBe(front);
+      // öndeki, tabanı en aşağıda olandır; sıra arkadan öne gider
+      expect(Math.min(...list.map((o: any) => o.base))).toBe(last.base);
+      const bases = order.map((i: number) => list[i].base);
+      expect([...bases].sort((a, b) => b - a)).toEqual(bases);
+      expect(R.paintOrder([...list].reverse(), S.task.rule).map((i: number) => [...list].reverse()[i].shape).at(-1)).toBe(front);
+      seen++;
+    }
+    expect(seen).toBeGreaterThanOrEqual(4);
+  }, 60000);
+
+  it('iki lamba: aynı parça her lambada kendi resmini verir; ikisi de görülmeden görev bitmez', () => {
+    const tasks = LV.flatMap((l: any) => l.tasks).filter((t: any) => t.twin);
+    expect(tasks.length).toBeGreaterThanOrEqual(2);
+    for (const t of tasks) {
+      const q = t.pieces[0], A = G.mask(q, {}), B = G.mask(q, {}, G.LAMP_STEP);
+      expect(G.overlap(A, B), `${q.shape}/${q.twin}`).toBeLessThan(0.05); // duvarda ayrı yerler
+      const flat = (name: string, lamp: any, piece: any) => G.mask({ ...piece, shape: name }, {}, lamp);
+      expect(G.overlap(A, flat(q.shape, undefined, q))).toBe(1);
+      expect(G.overlap(B, flat(q.twin, undefined, q))).toBeLessThan(0.05);
+    }
+    const S = upTo(13);
+    expect(S.task.twin).toBe(true);
+    S.pending = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+    act(S, 'drag:0');
+    act(S, 'settle'); // parmak kalkınca
+    expect(S.stage).toBe('play');
+    expect(S.msg.key).toBe('twin.other');
+    expect(act(S, 'side:1')).toBe(true);
+    act(S, 'settle');
+    expect(S.stage).toBe('found');
+  });
+
+  it('yürüyen gölge: yanlış anda durdurmak bitirmez, biçim ve yer birlikte gerekir', () => {
+    const S = upTo(11);
+    expect(S.walking).toBe(true);
+    const stop = (u: number, s: number) => { S.pending = { u, s }; return act(S, 'stop:0'); };
+    S.pose[0] = { ...S.pose[0], yaw: 0, pitch: 0, roll: 0 };
+    stop(1.4, 1.2);
+    expect(S.stage).toBe('play');
+    expect(S.msg.key).toBe('walk.no');
+    expect(act(S, 'stop:0')).toBe(false); // durmuşken yalnız yürütülür
+    act(S, 'walk:0');
+    stop(0.1, 1);
+    expect(S.stage).toBe('found');
+  });
 
   it('üçgen kendi içinde ölçülür: yeri önemli değil, yanlar aynı hizada olmalı', () => {
     const o = (shape: string, x: number, base: number, h: number, extra = {}) => ({ shape, x, base, top: base + h, w: 0.5, s: 1, ...extra });
@@ -207,7 +266,6 @@ describe(`${ID} 20 seviye`, () => {
     expect(R.judge([o('sise', 0, -0.6, 0.62), ok[1], ok[2]])).toBe('E_TEPE');
     expect(R.judge([ok[0], o('elma', 0.8, -0.6, 0.6), o('armut', 1.7, -0.6, 0.6)])).toBe('E_DENGE');
     expect(R.judge([ok[0], o('elma', -1.6, -0.6, 0.6), ok[2]])).toBe('E_ARALIK');
-    expect(R.judge(ok, { focus: 'elma' })).toBe('E_ODAK');
     expect(R.judge(ok, { twins: true })).toBe('E_ESIT');
     expect(R.judge(ok, { axis: true }, 0.5)).toBe('E_EKSEN');
     expect(R.judge(ok, { axis: true }, 0.05)).toBeNull();

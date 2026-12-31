@@ -13,8 +13,10 @@ Gölgeye bak → parmağınla çevir, iki parmakla burk ya da büyüt → gölge
 |---|---|---|
 | 1–5 | duruşu bul; bir parça iki okuma; hangi parça bu gölgeyi verir; lambaya yaklaşan büyür (iki parmak); simetrik üçgen | akşam atölyesi |
 | 6–10 | lamba uzaklığı; lamba yönü; iki temel biçimden nesne; boşluk (negatif alan); örtme | tavan arası |
-| 11–15 | bağlı parçalar; ritim; kayan parçayı onarma; alçak gölgeyi yükseltme; önde-arkada | sera |
+| 11–15 | yürüyen gölgeyi yakalama; ritim; iki lamba, aynı parçadan iki resim; duvardaki yarım resmi gölgeyle tamamlama; önde-arkada | sera |
 | 16–20 | eskizdeki oran; ayna ve eksen; öteki yarı; küçük taslağı büyütme; kendi resmin | sahne |
+
+Seçilecek parçalar sağda küçük asılı durur; çocuk parçanın kendisine dokunur, seçili olan halkalanır. Üst satırda görev n/m ve çok parçada tanınan gölge sayısı yazar. Üst üste binen gölgelerde arkadaki önce, öndeki en son boyanır (duvar ve galeri).
 
 Asılı heykel malzemesi seviyeden seviyeye değişir. Bulununca parçalar saydamlaşır, gölgenin tamamı görünür.
 
@@ -28,7 +30,7 @@ Asılı heykel malzemesi seviyeden seviyeye değişir. Bulununca parçalar sayda
 Oyun sonunda tek cümle: aynı simetrik üçgen kâğıtta gerçek nesneleri çizerken de kullanılır. Çizimin kendisi (kalemle nesne resmi) oyunda yapılmaz; okulda uygulanır. Oyun yalnız yerleştirme, denge, oran ve biçim okuma bölümünü çalıştırır.
 
 ## 6. Doğruluk
-Gölge ve eşleşme aynı geometriden gelir: heykelin köşeleri lambadan hedef siluete giden ışınların üstündedir (game/shapes.js). Taşıma ve büyütme her köşeyi derinliğiyle orantılı kaydırır, gölge parçalanmaz (birim testi). Eşleşme maske örtüşmesidir (0,90 ve üstü, ya da 0,66 üstü ve açı farkı en çok 6°). Kompozisyon ölçütü game/rules.js judge(). Ekran pikseli okunmaz.
+Gölge ve eşleşme aynı geometriden gelir: heykelin köşeleri lambadan hedef siluete giden ışınların üstündedir (game/shapes.js). Taşıma ve büyütme her köşeyi derinliğiyle orantılı kaydırır, gölge parçalanmaz (birim testi). Eşleşme maske örtüşmesidir (0,93 ve üstü, ya da 0,66 üstü ve açı farkı en çok 4°). Kompozisyon ölçütü game/rules.js judge(). Ekran pikseli okunmaz.
 
 ## 7. Görsel ve ses
 Kendi 3B oda ve nesne kodumuz (dönel yüzeyler); doku ve tablolar Codex ImageGen; sesler masal-sfx (kendi tarifleri). Tek gölge veren ışık, 1536 gölge haritası. Ses kapalıyken her görev çözülür.
