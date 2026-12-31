@@ -1,0 +1,59 @@
+# Kelime Fabrikası (G06-03-16) — Oyun tasarımı
+
+Durum: erken inceleme dilimi. Görünüm: 2.5D (2B tuval, boyalı sanat). Kazanım: DYS.DO.6.1, 6.2, 6.3, 6.5, 6.6, DYS.KY.6.2.
+
+## Kural kaynağı
+Yalnız "ipe asılı bir şey vardır, hangi bağı keseceğine sen karar verirsin, kesince sallanır ve düşer" kuralı alındı. Başka bir oyunun adı, karakteri, çizimi, bölümü, sesi ya da kodu yoktur. Fizik kendi küçük, belirlenimci benzetimimizdir (`game/sim.js`).
+
+## Üç fikir
+| Fikir | Özet | Karar |
+|---|---|---|
+| A. **Kesim tezgâhı** | Kelime, harf kasalarından bir zincir olarak iki ipe asılıdır. Harflerin arasındaki bağı ya da ipi kesersin. Parçalar sallanır; Anlam Makinesi parçanın ne demek olduğunu gösterir. Ek kasaları ipte bekler, ipini kestiğin kasa köke çarpıp kenetlenir. | **Seçildi** |
+| B. Ek vinci | Sallanan ek kasasını doğru iskelenin üstündeyken bırakırsın. | Reddedildi: zamanlama ve nişan ister; ıskalamak dil hatası gibi görünür. |
+| C. Kaydırak bandı | Kasaları rampalarla yönlendirirsin. | Reddedildi: dil kararı rampa bulmacasının arkasında kalır. |
+
+A'nın gerekçesi: kök–ek sınırı elle tutulur bir bağdır; yanlış kesimin sonucu görünür ve kendini anlatır ("bal" çıkınca makine bal kavanozu gösterir); nişan ve hız gerekmez; her iş aynı iki elle yapılır: **kes** ve **indir**.
+Kelime Eşleştirme (kart eşleme), Deyimler Ülkesi (hikâye sahnesi) ve Mini Oyun Stüdyosu (blok kodlama) ile ortak eylemi yoktur.
+
+## Oyuncu ve dünya
+"Sen fabrikanın yeni vardiya ustasısın; siparişleri yetiştirmek için kelimeleri parçalarından ayırıp yeni kelimeler kuruyorsun." Yanında kirpi ustabaşı **Çivi** vardır (özgün karakter).
+
+## Döngü
+Sipariş oku → anlamı düşün → kes ya da indir → parçalar sallanır → Anlam Makinesi resmi ve cümleyi gösterir → sıradaki sipariş.
+Bölüm = bir vardiya (4 farklı iş + tekrarları, 4–8 dk). Beş vardiya = 20 iş. Süre, can, puan yarışı yoktur.
+
+## Dokunmatik
+- Bağı kesmek: harflerin arasındaki makas düğmesine dokun ya da parmağını bağın üstünden geçir.
+- İpi kesmek: ipteki düğüm etiketine dokun ya da ipin üstünden geçir. İki ip de kesilince kelime bütün olarak sandığa düşer. Tek ip kesikken "İpi bağla" ile geri alınır.
+- Ek kasası indirmek: kasanın yan ipine dokun.
+- Nişan almak, beklemek ya da hızlı davranmak gerekmez.
+
+## Yardım azalışı ve tekrar
+1. İlk iş: Çivi yöntemi söyler, kökün harfleri parlar.
+2. Tekrar: parlama yok. "İpucu" 1: soru; 2: kök parlar.
+3. Yardımsız ve hatasız çözülene kadar aynı işin yeni kelimeli tekrarı arka arkaya gelir. Aynı kelime tekrar sorulmaz. Atlama yoktur.
+
+## Hata → dünya
+| Kod | Ne olur | Açıklama |
+|---|---|---|
+| E_KOK_PARCALANDI | parçalar sallanır, makine duman çıkarır; parça gerçek bir kelimeyse onun resmini gösterir | Kök, kelimeyle anlamca bağlı en küçük parçadır. |
+| E_EK_PARCALANDI | ek ikiye ayrılır, geri kenetlenir | Ek bir bütündür. |
+| E_BOLUNMEZ | bütün kelime kesilince makine sol parçanın ilgisiz anlamını gösterir | Anlam bağı yoksa ek de yoktur. |
+| E_EK_VAR | ekli kelime sandığa düşer, sandık geri iter | İçinde ek var. |
+| E_ANLAM | kasa kenetlenir, makine çıkan kelimeyi gösterir, kasa geri döner | Bu ek o anlamı vermedi. |
+| E_UYUM | kasa tak diye oturmaz, titreşir | Ünlü uyumu bozuldu. |
+
+## Aşama eşlemesi
+İlk iş `guided`, tekrarlar `partial`; sonraki vardiyalarda `independent` ve `transfer`. Bağımsız aşamada yardım en çok 1.
+
+## Sanat ve ses
+Codex ImageGen: fabrika arka planı, Çivi pozları, Anlam Makinesi, anlam resimleri. Harfler, ipler, makaslar ve kasalar kodla çizilir (görselde yazı yok). Sesler `masal-sfx` sentezi: ip kesme, tahta çarpma, kenetlenme, makine, doğru, tekrar dene. Ses düğmesi ve altyazı yerine her olayın görsel karşılığı vardır.
+
+## ERA grafik standardı
+2B tuval: `ERA.configureCanvas2D` (DPR tavanı) ve kare süresi ölçümü (`summarizeFrameTimes`). 3B teknikler (normal/pürüzlülük haritası, gölge haritası, ACES, bloom, yansıma, sis, hareket bulanıklığı, LOD) **N/A**: sahne 3B değil. Derinlik, boyalı arka plan ve tuvalde yumuşak gölgeyle verilir.
+
+## MEB yeri
+Her vardiya bitince ortak MEB durağı (köprü, `level_started`) açılır. Özgün işler MEB sorusu olarak etiketlenmez.
+
+## Yasaklar
+Süre baskısı, kayıp durumu, sohbet, satın alma, reklam, kişisel veri yok. Takma ad yalnız ekranda, başta ve sonda.

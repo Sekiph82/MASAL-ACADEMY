@@ -1,0 +1,11 @@
+# Eğlence denetimi (vardiya 1)
+| Soru | Durum |
+|---|---|
+| İlk 60 sn oynanabilir, metin duvarı yok | Evet: ilk ekranda asılı kelime ve tek sipariş cümlesi |
+| 30 sn'de en az bir anlamlı karar | Evet: her iş bir kesim/indirme kararı |
+| Doğru eylemin görünür sonucu | Parçalar sallanır, ayrılır, makine resmi gösterir, kirpi sevinir |
+| Yanlış eylem merak uyandırır | Parçanın gerçek anlamı resimle çıkar (bal, kaz, pas, masa) |
+| Tekrarda yeni durum | Her tekrar yeni kelime; kesim yeri ve doğru kasa yeri değişir |
+| 12 yaş "çocukça" bulur mu | Fabrika teması, yarı gerçekçi boyama; gerçek çocukla denenmedi |
+| Rastgele dokunarak ilerlenir mi | Yanlışlı çözüm ustalık vermez; yeni tekrar eklenir. Dokuna dokuna bitirmek mümkün ama yardımsız sayılmaz |
+| Nişan/refleks gerekir mi | Hayır |
