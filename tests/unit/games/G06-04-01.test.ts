@@ -49,9 +49,8 @@ describe('My Daily Adventure screen', () => {
   });
 
   it('shows the named thing also in word-card tasks', () => {
-    const main = read('day/main.js');
     const says = rules.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type === 'words').map((q: any) => q.say);
-    const listed = [...main.slice(main.indexOf('const SCENERY'), main.indexOf('function populate')).matchAll(/'([^']*[.?!])':/g)].map((m) => m[1]);
+    const listed = Object.keys(rules.SCENERY);
     expect(listed).toHaveLength(8);
     expect(listed.filter((say) => !says.includes(say))).toEqual([]);
   });
@@ -111,8 +110,8 @@ describe('My Daily Adventure school day (shared kernel)', () => {
     for (const action of ['t-busstop', 't-bakery', 'next']) R.apply(s, { id: action });
     expect(R.taskId(s)).toBe('G06-04-01-L149-walk-1');
     for (const action of R.solve(s)) { R.apply(s, { id: action }); if (s.events.some((e: any) => e.type === 'level_completed')) break; }
-    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 0 });
-    // In the watching lesson the first step is made together, so nothing there counts as done alone.
+    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 1 });
+    // A first step made together and a task with a slip do not count as done alone; the third task does.
   });
 
   it('reaches the end of the school day from every look', () => {
@@ -187,7 +186,8 @@ describe('My Daily Adventure scene and saves', () => {
   it('shows each new point once, begins the guided lessons together and gives a new clue as the first hint', () => {
     for (const t of rules.TASKS.filter((x: any) => x.phase !== 'transfer')) {
       for (const v of t.v) { expect(v.clue).toBeTruthy(); expect(v.clue).not.toBe(v.why); }
-      if (['model', 'guided'].includes(t.phase)) { expect(t.v[0].demo).toBeTruthy(); expect(t.v[0].join).toBeTruthy(); }
+      // A guided lesson begins with a demonstration, then a turn made together or a job with the language point beside it.
+      if (['model', 'guided'].includes(t.phase)) { expect(t.v[0].demo).toBeTruthy(); expect(t.v[0].join || t.v[0].tip).toBeTruthy(); }
       // A demonstration uses another example than the child's own task.
       if (t.v[0].demo) expect(t.v[0].demo.say).not.toBe(t.v[0].say);
     }
@@ -195,3 +195,46 @@ describe('My Daily Adventure scene and saves', () => {
   });
 });
 
+
+describe('My Daily Adventure: every sentence is about what is on screen', () => {
+  // A word that names a thing, a friend or a colour, and the ids of which one must stand in the scene.
+  const NAMED: [RegExp, string][] = [
+    [/\bbakery\b|\bfırın/i, 'bakery'], [/\bbus stop\b|\bdurağ|\bdurak/i, 'busstop st_read st_draw st_sing'], [/\bpark\b|\bpark(a|ta)?\b/i, 'park'], [/\bshop\b|\bbakkal/i, 'shop'],
+    [/\bschool gate\b|\bdemir kapı/i, 'gate'], [/\bart room\b|\bresim oda/i, 'art'], [/\bthe library\b|\bkütüphane/i, 'library books shelf'],
+    [/\bthe gym\b|\bspor salon/i, 'gym'], [/\bthe lab\b|\blaboratuvar/i, 'lab'],
+    [/\bschool map\b|\bharita/i, 'map'], [/\bbell\b|\bzil/i, 'bell'], [/\bbooks?\b|\bkitap(?!lık)|\bkitab/i, 'books reading book one shelf library'],
+    [/\bdesk\b|\bsıra(nın üstü|ya git)/i, 'desk bluedesk reddesk greendesk yellowdesk single pairdesk group'], [/\bbox\b|\bkutu/i, 'box bin slot_where slot_when n23 n32 n13 n30 n14 n40 n15 n50 n31 n16 n60'],
+    [/\bball\b|\btop(u|a|un)?\b(?!la)/i, 'ball goalball gym'], [/\bchair\b|\bsandalye/i, 'chair'], [/\bdoor\b|\bkapı(yı|nın|ya)?\b/i, 'door art library gym lab gate'],
+    [/\bwindow\b|\bpencere/i, 'window'], [/\bboard\b|\btahta/i, 'board'], [/\bplants?\b|\bçiçek/i, 'plants'], [/\bcar\b|\baraba/i, 'how_car'],
+    [/\bsponge\b|\bsünger/i, 'sponge'], [/\bruler\b|\bcetvel/i, 'ruler'], [/\bdrum\b|\bdavul/i, 'drum'], [/\bbottle\b|\bmatara|\bşişe/i, 'bottle'],
+    [/\bEce\b|\bEce[’']/, 'ece'], [/\bMert\b/, 'mert'], [/\bSam\b/, 'sam'], [/\bLeo\b/, 'leo'], [/\bMaya\b/, 'maya'], [/\bNora\b/, 'nora'], [/\bAli\b(?! )|\bAli\b/, 'ali'],
+    [/\bMs Demir\b/, 'teacher'],
+  ];
+  const missing = (text: string, scene: Set<string>) => NAMED.filter(([word, ids]) => word.test(text) && !ids.split(' ').some((x) => scene.has(x))).map(([word]) => word.source);
+  const rows = (pick: (q: any) => (string | undefined)[], showing: boolean) => rules.TASKS.flatMap((t: any) => t.v.flatMap((q: any, i: number) => (showing && !q.demo ? [] : pick(q).filter(Boolean).flatMap((text: any) => {
+    const gone = missing(text, rules.sceneOf(t, q, showing));
+    return gone.length ? [`${t.level.slice(-3)} ${t.id}-${i}: ${text} -> ${gone.join(' ')}`] : [];
+  }))));
+
+  it('in every demonstration', () => {
+    expect(rows((q) => [q.demo?.tr, q.demo?.say], true)).toEqual([]);
+  });
+
+  it('in every task, spoken line, shared step, language point, hint and reason', () => {
+    expect(rows((q) => [q.tr, q.say, ...Object.values(q.lines ?? {}) as string[], q.join, q.clue, q.why], false)).toEqual([]);
+  });
+
+  it('performs every demonstration with things that stand in it', () => {
+    const verbs = ['go', 'send', 'carry', 'clock', 'pose', 'cross', 'close', 'tick', 'cards', 'count'];
+    for (const t of rules.TASKS) for (const q of t.v) {
+      if (!q.demo) continue;
+      const scene = rules.sceneOf(t, q, true);
+      expect(q.demo.acts.length, t.id).toBeGreaterThan(0);
+      for (const [verb, a, b, c] of q.demo.acts) {
+        expect(verbs).toContain(verb);
+        const used = verb === 'carry' ? [a, b, c] : verb === 'send' ? [a, b] : ['go', 'tick'].includes(verb) ? [a] : verb === 'close' ? [a] : [];
+        expect(used.filter((x: string) => x && !scene.has(x)), `${t.id} ${verb}`).toEqual([]);
+      }
+    }
+  });
+});

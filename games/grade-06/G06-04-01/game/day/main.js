@@ -37,11 +37,14 @@ const css = $('style', '', document.head);
 css.textContent = `
 #day{position:fixed;inset:0;z-index:40;background:#cfe0ee;overflow:hidden;overflow:clip;touch-action:none;user-select:none;font-family:Quicksand,sans-serif}
 #day canvas{display:block;width:100%;height:100%}
-#day .top{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 150px);display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:24px;background:#14233ff2;color:#fff;pointer-events:none}
+#day .top{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 190px);display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:24px;background:#14233ff2;color:#fff;pointer-events:none}
 #day .where{flex:none;padding:3px 10px;border-radius:14px;background:#ffd21f;color:#14233f;font-size:18px;font-weight:700;text-align:center;line-height:1.15}
 #day .task{font-size:21px;font-weight:700;line-height:1.25;text-align:center}
 #day .say{z-index:2;position:absolute;width:max-content;max-width:min(var(--say,330px),60%);padding:8px 14px;border-radius:16px;background:#fff;color:#14233f;font-size:22px;line-height:1.25;font-weight:600;box-shadow:0 4px 14px #0004;pointer-events:none}
 #day .say small{display:block;font-size:18px;font-weight:700;color:#1f5aa8}
+#day .say .tip{display:block;margin-top:6px;padding-top:4px;border-top:2px dashed #9db8de;font-size:17px;color:#6a4a00}
+#day .story{position:absolute;z-index:4;right:12px;top:70px;padding:8px 18px;border-radius:30px;background:#fffdf5f2;color:#14233f;font-size:19px;font-weight:700;box-shadow:0 6px 24px #0005;pointer-events:none;text-align:center;width:max-content;max-width:34%}
+#day .job{position:absolute;z-index:4;transform:translate(-50%,-50%);border:4px dashed #fff;border-radius:22px;background:#ffd21f33;box-shadow:0 0 0 4px #ffd21f,0 0 24px 6px #ffd21f;touch-action:none;cursor:grab;padding:0;font-size:40px}
 #day .say button{pointer-events:auto;display:block;margin-top:6px;min-height:48px;padding:4px 14px;border:2px solid #2f6fc4;border-radius:12px;background:#e6f1ff;color:#10305c;font:700 18px Quicksand,sans-serif}
 #day .spot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;border-radius:18px;padding:0}
 #day .spot.painted{box-shadow:inset 0 0 0 3px #ffffffb0}
@@ -68,6 +71,8 @@ css.textContent = `
 const root = $('div', '', document.body); root.id = 'day';
 const top = $('div', 'top', root), where = $('div', 'where', top), task = $('div', 'task', top); task.setAttribute('role', 'status'); task.dataset.gaGoal = '';
 const mute = $('button', 'mute', root); mute.type = 'button'; mute.id = 'mute'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sesi kapat veya aç'); mute.setAttribute('aria-pressed', 'false');
+const night = $('div', '', root); night.style.cssText = 'position:absolute;inset:0;background:#0b1640;opacity:0;pointer-events:none;display:none';
+const story = $('div', 'story', root); story.hidden = true;
 const bubble = $('div', 'say', root);
 const spotLayer = $('div', '', root);
 spotLayer.style.cssText = 'position:absolute;left:0;top:0;z-index:1';
@@ -120,7 +125,7 @@ ERA.configureRenderer(THREE, renderer, { quality: 'HIGH', exposure: 1.12 });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfe0ee);
-scene.add(new THREE.HemisphereLight(0xfff6e0, 0x8a6a4a, 1.7));
+const hemi = new THREE.HemisphereLight(0xfff6e0, 0x8a6a4a, 1.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 1.5); sun.position.set(-3, 6, 4); ERA.configureDirectionalShadow(sun, { quality: 'HIGH', maxTextureSize: 1024, bounds: { left: -5, right: 5, top: 5, bottom: -5 }, normalBias: 0.02 }); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
 const REACH = 4.4;
@@ -134,7 +139,7 @@ const spark = new THREE.Group(); scene.add(spark); spark.visible = false;
 }
 
 let place = null, placeKey = '', placeName = '', you = null, youLook = -1, friend = null, things = {}, extra = [], chooser = [], counter = null;
-let goal = null, friendGoal = null, yaw = 0, view = 0, spoken = '', classic = null, childName = '', backHome = 0, aside = null, effects = [], lastDemo = '';
+let stage = null, job = null, goal = null, friendGoal = null, yaw = 0, view = 0, spoken = '', classic = null, childName = '', backHome = 0, aside = null, effects = [], lastDemo = '';
 const home = new THREE.Vector3(2.2, 0, -0.9), friendHome = new THREE.Vector3(-1.3, 0, -0.9);
 const clockFace = new THREE.Group(); scene.add(clockFace);
 function drawClock(s, alarm) {
@@ -180,12 +185,6 @@ function lineUp(list, z, shift = 0, gap = 0.16) {
   let at = -(list.reduce((sum, t) => sum + t.width, 0) + gap * (list.length - 1)) / 2;
   for (const t of list) { t.x = at + t.width / 2 + shift; t.z = z; t.lift = 0; at += t.width + gap; t.root.position.set(t.x, 0, z); t.homeAt = [t.x, z]; place.add(t.root); things[t.id] = t; }
 }
-// What a spoken sentence names stands in the scene, also when the answer is given with word cards.
-const SCENERY = {
-  'How do you go to school?': ['how_walk'], 'How does Leo go to school?': ['leo', 'how_bus'], 'It’s very hot today.': ['window'], 'Do you need something?': ['bottle'],
-  'Whose notebook is it?': ['maya', 'notebook'], 'Whose bottle is it?': ['leo', 'bottle'],
-  'Why do you like the art club?': ['easel'], 'Why do you like music?': ['drum'],
-};
 // Things that belong to the wall, with how far above the floor they hang.
 const IN_WALL = { window: 0.42, door: 0 };
 // Each of these tasks has its own place for things. 'move': what is carried waits on a shelf on the wall and
@@ -207,9 +206,12 @@ function wallShelf(list, y) {
   const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x8a5228, roughness: 0.7 });
   const plank = new THREE.Mesh(new THREE.BoxGeometry(to - from + 0.3, 0.09, 0.45), wood); plank.position.set((from + to) / 2, y - 0.045, -2.98); plank.castShadow = true; g.add(plank);
   for (const x of [from + 0.1, to - 0.1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.3), wood); arm.position.set(x, y - 0.24, -3.05); g.add(arm); }
-  // A calm panel behind them, so that they stand out from whatever is painted on the wall.
-  const panel = card('', to - from + 0.3, 1.05, '#fff6e0'); panel.position.set((from + to) / 2, y + 0.5, -3.14); g.add(panel);
-  place.add(g);
+  // A wooden back board with darker slats, so that the things stand out from whatever is painted on the wall.
+  const back = new THREE.MeshStandardMaterial({ color: 0xd9a96a, roughness: 0.8 }), w = to - from + 0.3;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, 0.96, 0.04), back); board.position.set((from + to) / 2, y + 0.46, -3.16); board.receiveShadow = true; g.add(board);
+  for (const h of [0.24, 0.55, 0.86]) { const slat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.018, 0.01), wood); slat.position.set((from + to) / 2, y + h, -3.135); g.add(slat); }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.09, 0.12), wood); rail.position.set((from + to) / 2, y + 0.97, -3.12); g.add(rail);
+  g.userData.furniture = true; place.add(g);
 }
 function arrange(t, front, back) {
   const [mode, height] = ARRANGE[t.id] ?? [];
@@ -238,10 +240,27 @@ function arrange(t, front, back) {
     if (carried.length) lineUp(carried, -0.7, 0, 0.6);
   }
 }
+// One wooden counter under all the small things of a row, instead of a stool under each.
+function counterFor(list) {
+  const rows = new Map();
+  for (const x of list) { const key = `${x.z.toFixed(2)}|${x.root.userData.base}`; rows.set(key, [...(rows.get(key) ?? []), x]); }
+  for (const row of rows.values()) {
+    if (row.length < 2) continue;
+    const from = Math.min(...row.map((x) => x.x - x.width / 2)) - 0.12, to = Math.max(...row.map((x) => x.x + x.width / 2)) + 0.12, h = row[0].root.userData.base, z = row[0].z - 0.02;
+    const g = new THREE.Group(), top = new THREE.MeshStandardMaterial({ color: 0xc47f45, roughness: 0.65 }), leg = new THREE.MeshStandardMaterial({ color: 0x8a5228, roughness: 0.7 });
+    const part = (w, ht, d, m, x, y, dz = 0) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, ht, d), m); mesh.position.set(x, y, z + dz); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); };
+    part(to - from, 0.07, 0.56, top, (from + to) / 2, h - 0.035);
+    part(to - from - 0.16, 0.14, 0.05, leg, (from + to) / 2, h - 0.14, 0.2);
+    for (const x of [from + 0.1, to - 0.1]) part(0.1, h - 0.07, 0.42, leg, x, (h - 0.07) / 2);
+    g.userData.furniture = true; place.add(g);
+    for (const x of row) x.root.userData.stool.visible = false, x.counter = true;
+  }
+}
 function populate(t, q) {
   for (const thing of Object.values(things)) leave(thing);
   things = {}; counter = null;
-  if (friend) friend.root.removeFromParent();
+  // The friend is kept from scene to scene: what they held or did in a demonstration does not go along.
+  if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; friend.walking = false; friend.root.removeFromParent(); }
   friend = null;
   if (!q) return;
   const where = q.place || t.place, state = R.sceneState(q.say);
@@ -250,17 +269,17 @@ function populate(t, q) {
   for (const id of painted) { const [a, b] = paintedRect(where, id); things[id] = { id, painted: true, rect: [a, b], x: (a.x + b.x) / 2, z: -2.7 }; }
   const front = q.type === 'pairs' ? Object.keys(q.map) : [];
   const back = targets.filter((id) => !front.includes(id) && !painted.includes(id));
-  if (SCENERY[q.say]) lineUp(SCENERY[q.say].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id))), -1.2, 0, 0.3);
+  if (R.SCENERY[q.say]) lineUp(R.SCENERY[q.say].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id))), -1.2, 0, 0.3);
   else if (q.type === 'count') {
     lineUp(targets.map((id) => makeThing(id, `${q.unit}_${id}`)), -0.7, 0, 1.75);
     // The things to count with are small: they stand larger and nearer, for low screens too.
-    if (q.unit !== 'step') for (const id of targets) { const t = things[id]; t.root.scale.setScalar(1.35); t.width *= 1.35; }
+    if (q.unit !== 'step') for (const id of targets) { const t = things[id]; t.root.scale.setScalar(1.7); t.width *= 1.7; }
     // The stepping button waits in front of the path, not over its squares.
     if (q.unit === 'step') { const sign = things.one; sign.root.scale.setScalar(0.8); sign.z = -0.4; sign.root.position.set(0, 0, -0.4); sign.homeAt = [0, -0.4]; sign.x = 0; }
     counter = { unit: q.unit, n: -1, group: null };
   } else if (front.length) {
     const made = (id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id]));
-    const moved = front.map(made), stays = back.map(made);
+    const moved = front.map(made), stays = [...back, ...(q.extra ?? [])].map(made);
     const wide = [...moved, ...stays].reduce((sum, t) => sum + t.width, 0) + 0.2 * (front.length + back.length - 1);
     // One row when it fits. Otherwise the low row stands in front, so that nothing hides what is behind it:
     // friends wait behind the tables and corners, things wait in front of their owners.
@@ -270,10 +289,13 @@ function populate(t, q) {
       lineUp(swap ? moved : stays, -2.2, 0, 0.45); lineUp(swap ? stays : moved, -0.45, 0, 0.3);
     }
   } else {
-    const list = back.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
+    const list = [...back, ...(q.extra ?? [])].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
     lineUp(list, -1.2, 0, q.cast ? 0.2 : 0.28);
+    // Somebody who only stands by does not stand in front of the painted doors and shops.
+    if (painted.length && !back.length) for (const t of list) { t.x = -2.5; t.homeAt = [t.x, t.z]; t.root.position.x = t.x; }
   }
   arrange(t, front, back);
+  counterFor(Object.values(things).filter((x) => !x.painted && !x.kid && !x.wall && x.root.userData.stool?.visible));
   for (const [id, lift] of Object.entries(IN_WALL)) {
     const thing = things[id]; if (!thing || thing.painted) continue;
     // Moved back to the wall along the line of sight, and as much larger, so that it looks as big as before.
@@ -287,9 +309,10 @@ function populate(t, q) {
     // What a friend is doing is shown with the real thing in their hands.
     if (anim === 'sit') { const chair = new THREE.Group(); PROPS.chair(chair); chair.scale.setScalar(0.85); chair.position.z = -0.1; thing.root.add(chair); thing.held.push(chair); }
     // Shouting and running are also drawn: arcs of sound beside the mouth, speed lines behind the runner.
-    if (anim === 'shout' || anim === 'run') {
+    if (anim === 'shout' || anim === 'run' || anim === 'wave') {
       const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: 0x14233f, toneMapped: false }), k = (thing.height - 0.46) / 1.45;
       if (anim === 'shout') for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.085, 0.018, 6, 16, 1.5), ink); arc.position.set(side * 0.3, 1.08 * k, 0.3); arc.rotation.z = side > 0 ? -0.75 : Math.PI - 0.75; g.add(arc); }
+      else if (anim === 'wave') for (let i = 0; i < 2; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.12 + i * 0.09, 0.018, 6, 16, 1.3), ink); arc.position.set(-0.52, 1.12 * k, 0.25); arc.rotation.z = Math.PI - 0.65; g.add(arc); }
       else for (let i = 0; i < 3; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3 - (i % 2) * 0.08, 0.028, 0.01), ink); bar.position.set(-0.52 - (i % 2) * 0.05, (0.5 + i * 0.24) * k, 0); g.add(bar); }
       thing.root.add(g); thing.held.push(g);
     }
@@ -347,7 +370,7 @@ function settle(s, q) {
   const n = {};
   for (const thing of Object.values(things)) if (!thing.painted && q.map[thing.id] !== undefined && !s.seq.includes(thing.id) && s.held !== thing.id) {
     const rest = thing.rest;
-    stoolOf(thing, rest.stool); thing.placed = false;
+    stoolOf(thing, rest.stool && !thing.counter); thing.placed = false;
     if (thing.carried) { thing.carried = false; fly(thing, rest.x, rest.y, rest.z, rest.size); }
     else if (!thing.flying) { thing.root.position.set(rest.x, rest.y, rest.z); thing.root.scale.setScalar(rest.size); thing.lift = rest.y; }
   }
@@ -388,6 +411,165 @@ function makeYou(index) {
   you?.root.removeFromParent(); you = person(LOOKS[index]); youLook = index; scene.add(you.root);
 }
 
+// ---- the demonstration before a turn: the sentence is performed with what stands in the scene ----
+function hideTaskThings() {
+  for (const thing of Object.values(things)) if (!thing.painted) { thing.root.visible = false; }
+  for (const child of place.children) if (child.userData.furniture) child.visible = false;
+}
+function demoScene(q) {
+  const ids = q.demo.scene;
+  // A painted door or shop that the sentence speaks about can be walked to, also where it is not a thing to touch.
+  for (const id of q.demo.acts.flatMap(([, a, b]) => [a, b])) {
+    const rect = typeof id === 'string' && !things[id] && paintedRect(placeName, id);
+    if (rect) things[id] = { id, painted: true, rect, x: (rect[0].x + rect[1].x) / 2, z: -2.7 };
+  }
+  if (!ids.length) return;
+  hideTaskThings();
+  const made = ids.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id)));
+  const had = { ...things };
+  for (const key of Object.keys(had)) if (!had[key].painted) { things[`task:${key}`] = had[key]; delete things[key]; }
+  lineUp(made, -1.15, 0, 0.55);
+  if (things.door) things.door.root.userData.progress(1);
+}
+// The child and the speaker keep to the two sides of whatever stands in the demonstration.
+const actorOf = (id) => (id && things[id]?.kid ? things[id] : friend);
+function walkAct(actor, to, behind = false) {
+  let from = null, end = null;
+  return { long: 1.1, start: () => { from = actor().root.position.clone(); end = to(); },
+    run: (p) => { const a = actor(), at = from.clone().lerp(end, p); a.root.position.copy(at); a.root.rotation.y = p < 1 ? Math.atan2(end.x - from.x, end.z - from.z) : 0; a.walking = p < 1; } };
+}
+const nextTo = (id, side = 0.55) => () => { const t = things[id]; if (t.painted) return new THREE.Vector3(t.x + 0.5, 0, -2.35); return new THREE.Vector3(t.root.position.x + side * (t.root.position.x > 0 ? 1 : -1) * (t.width / 2 + 0.25) / 0.55, 0, t.root.position.z + 0.1); };
+function steps(q) {
+  const out = [{ long: 0.7, run: () => {} }];
+  for (const [verb, a, b, c] of q.demo.acts) {
+    if (verb === 'go') out.push(walkAct(() => friend, nextTo(a)));
+    else if (verb === 'send') out.push(walkAct(() => things[a], () => { const t = things[b]; return new THREE.Vector3(t.root.position.x + 0.15, 0, t.root.position.z - 0.55); }));
+    else if (verb === 'carry') {
+      const who = () => actorOf(c);
+      out.push(walkAct(who, nextTo(a)));
+      out.push({ long: 0.4, start: () => { const t = things[a], w = who(); stoolOf(t, false); t.dragged = true; t.follow = w; }, run: () => {} });
+      out.push(walkAct(who, nextTo(b)));
+      out.push({ long: 0.7, start: () => { const t = things[a], to = things[b]; t.follow = null; who().doing = c ? 'push' : 'point'; const x = to.root.position.x, z = to.root.position.z; // Into a box it comes to rest on top, where it can be seen.
+      const y = to.kid ? 0.55 : b === 'box' ? 0.5 : SURFACE[b] ?? 0.5; fly(t, x + (to.kid ? 0.4 : 0), y - (t.root.userData.base ?? 0) * 0.7, z + (to.wall ? 0.3 : 0.2), 0.7); }, run: () => {} });
+    } else if (verb === 'clock') {
+      const [h, m] = a.split(':').map(Number), to = (h % 12) * 60 + m;
+      out.push({ long: 2.4, run: (p) => { const now = Math.round((420 + ((to - 420 + 720) % 720) * p) / 5) * 5; drawClock({ hour: Math.floor(now / 60) % 12 || 12, min: now % 60 }); } });
+    } else if (verb === 'pose') {
+      if (a === 'sit') { out.push(walkAct(() => friend, () => new THREE.Vector3(things.chair.root.position.x, 0, things.chair.root.position.z + 0.12))); }
+      out.push({ long: 1.4, start: () => { friend.doing = a; if (a === 'sit') { const c = things.chair.root; c.rotation.y = 1; c.scale.setScalar(1.3); friend.root.rotation.y = 1; friend.root.position.set(c.position.x + 0.1, 0.05, c.position.z + 0.08); } if (a === 'shout') { const arcs = soundArcs((friend.height - 0.46) / 1.45); friend.root.add(arcs); friend.held = [arcs]; } }, run: () => {} });
+    } else if (verb === 'cross') out.push({ long: 0.9, start: () => { friend.doing = null; for (const held of friend.held?.splice(0) ?? []) held.removeFromParent(); const x = card('✕', 0.5, 0.5, '#d9483b', 0.8, '#ffffff'); x.position.set(0.55, friend.height - 0.55, 0.3); friend.root.add(x); (friend.held ??= []).push(x); }, run: () => {} });
+    else if (verb === 'close') out.push(walkAct(() => friend, nextTo(b ?? a))), out.push({ long: 1.1, run: (p) => things[a].root.userData.progress(1 - p) });
+    else if (verb === 'tick') out.push({ long: 0.6, start: () => { const t = things[a], x = card('✓', 0.3, 0.3, '#17703f', 0.8, '#ffffff'); x.position.set(0.3, t.max.y - 0.05, 0.14); t.root.add(x); }, run: () => {} });
+    else if (verb === 'cards') a.forEach((_, i) => out.push({ long: 0.75, start: () => { sentence.hidden = false; sentence.textContent = a.slice(0, i + 1).join(' '); }, run: () => {} }));
+    else if (verb === 'count') {
+      const list = [...Array(Math.floor(a / 10)).fill(10), ...Array(a % 10).fill(1)];
+      let sum = 0;
+      for (const add of list) { sum += add; const n = sum; out.push({ long: 0.7, start: () => { if (counter.group) disposePlace(counter.group); counter.group = new THREE.Group(); counter.group.position.z = -1.7; pile(counter.group, counter.unit, n); place.add(counter.group); counter.n = -1; sentence.hidden = false; sentence.textContent = `${n}`; }, run: () => {} }); }
+    }
+  }
+  return out;
+}
+function playStage(dt) {
+  if (!stage) return;
+  const now = stage.list[stage.at];
+  if (!now) return;
+  if (!stage.on) { now.start?.(); stage.on = true; stage.t = 0; }
+  stage.t += dt;
+  const p = calm ? 1 : Math.min(1, stage.t / now.long);
+  now.run(p);
+  if (stage.t >= now.long) { now.run(1); stage.at += 1; stage.on = false; }
+}
+
+// ---- a job for the hands after a right answer: the thing itself is pulled, rubbed, pushed open ----
+const rope = (g) => { const r = g.root.userData.ring; return r; };
+function jobFor(t, q) {
+  const door = () => [...q.good].reverse().find((id) => things[id]?.painted);
+  if (t.level.endsWith('L139') && q.type !== 'words') { const id = door(); return id && { on: id, dx: 1, tr: 'Kapıyı aç: parmağını kapının üstünde sağa sürükle.' }; }
+  if (t.id === 'greet') return { on: 'bell', dy: 1, tr: 'Zili çal: ipi parmağınla aşağı çek, bırak, yine çek.' };
+  if ((t.id === 'do' && q.good[0] === 'window') || (t.id === 'ask' && q.good.includes('the window'))) return { on: 'window', dx: 1, tr: 'Pencereyi aç: parmağını pencerenin üstünde yana sürükle.' };
+  if (t.id === 'fix') return q.good[0] === 'board' ? { on: 'board', dx: 1, tr: 'Tahtayı sil: parmağını tahtanın üstünde sağa sola sürt.' } : { on: 'plants', dy: 1, tr: 'Çiçekleri sula: parmağını çiçeklerin üstünde aşağı yukarı gezdir.' };
+  if (t.id === 'label') return { on: q.good[0], dy: 1, tr: 'Kutunun kapağını aç: parmağını kutudan yukarı sürükle.' };
+  if (t.id === 'steps') return { on: 'kick', dy: 1, tr: 'Gol at: parmağını topun üstünden yukarı sürükle.' };
+  if (t.id === 'pack') return { on: 'bag', dx: 1, tr: 'Fermuarı çek: parmağını çantanın üstünde sağa sürükle.' };
+  if (t.id === 'night') return { on: q.good.at(-1), dy: 1, tr: 'Günü bitir: ışığı kapatmak için parmağını aşağı çek.' };
+  return null;
+}
+function startJob(t, q) {
+  const found = jobFor(t, q);
+  if (!found) return;
+  job = { ...found, k: 0, idle: 0, done: false };
+  if (job.on === 'kick') {
+    if (things.one) things.one.root.visible = false;
+    const net = new THREE.Group(); PROPS.goal(net); net.position.set(0, 0, -0.9); net.scale.setScalar(1.15); place.add(net);
+    const ball = net.children.at(-1); place.attach(ball); ball.position.set(0, 0.22, 0.35);
+    job.ball = ball;
+  }
+  if (job.on === 'bag') { const zip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0xffd21f })); things.bag.root.add(zip); job.zip = zip; zip.position.set(-0.24, 0.68, 0.2); }
+  if (job.on === q.good[0] && t.id === 'label') { const lid = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.58), new THREE.MeshStandardMaterial({ color: 0x8a5228 })); top.position.z = 0.29; lid.add(top); lid.position.set(0, 0.7, -0.29); things[job.on].root.add(lid); job.lid = lid; const inside = new THREE.Group(); PROPS.pencil_ten(inside); inside.userData.stool.visible = false; inside.position.set(0, -0.02, 0); inside.visible = false; things[job.on].root.add(inside); job.inside = inside; }
+}
+// How far the job has come, 0 to 1: the thing follows the finger.
+function jobShow(k) {
+  const thing = things[job.on];
+  if (job.on === 'kick') { job.ball.position.set(0.15 * Math.sin(k * Math.PI), 0.22 + Math.sin(k * Math.PI) * 0.55 + 0.25 * k, 0.35 - 1.3 * k); job.ball.rotation.x = -k * 12; return; }
+  if (thing?.painted) { job.leaf ??= openDoor(job.on); job.leaf.rotation.y = -1.25 * k; return; }
+  if (job.on === 'bell') { const swing = thing.root.userData.ring; swing.rotation.z = Math.sin(k * Math.PI * 6) * 0.5; return; }
+  if (job.lid) { job.lid.rotation.x = -1.9 * k; job.inside.visible = k > 0.5; return; }
+  if (job.zip) { job.zip.position.x = -0.24 + 0.48 * k; return; }
+  if (job.on?.startsWith('n_')) { sun.intensity = 1.5 * (1 - 0.8 * k); hemi.intensity = 1.7 * (1 - 0.6 * k); root.style.setProperty('--night', `${0.45 * k}`); night.style.display = 'block'; night.style.opacity = `${0.45 * k}`; return; }
+  thing?.root.userData.progress?.(k);
+  if (job.on === 'plants' && !job.poured) { job.poured = true; water(thing.root.position.x, thing.root.position.z + 0.3); }
+}
+function jobStep(amount) {
+  if (!job || job.done) return;
+  const before = job.k;
+  job.k = Math.min(1, job.k + amount); job.idle = 0; jobShow(job.k);
+  if (job.on === 'bell' && Math.floor(job.k * 3) > Math.floor(before * 3)) ding();
+  if (job.k < 1) return;
+  job.done = true; play('correct_v1', 0.5);
+  if (job.on === 'bell') { // The bell brings the children in.
+    const guests = ['ece', 'ali'].map((id) => makePerson(id));
+    guests.forEach((g, i) => { g.root.position.set(5 + i, 0, -2); place.add(g.root); extraKids.push(g); const end = new THREE.Vector3(1.0 + i * 0.75, 0, -2.1); effects.push({ t: 0, long: 1.6, run: (p) => { g.root.position.lerpVectors(new THREE.Vector3(5 + i, 0, -2), end, p); g.root.rotation.y = p < 1 ? -Math.PI / 2 : 0; g.kid.play(p < 1 ? 'walk' : 'wave'); } }); });
+  }
+  if (job.on === 'kick') play('level-complete', 0.5);
+  setTimeout(() => { if (K.S.step === 'right') act('next'); }, 1800);
+  render();
+}
+const extraKids = [];
+
+// ---- dragging a thing to its place, and turning the clock's hands with a finger ----
+let drag = null;
+function dragStart(e, id) { drag = { id, x: e.clientX, y: e.clientY, on: false, pointer: e.pointerId }; }
+addEventListener('pointermove', (e) => {
+  if (job && !job.done && job.down) { const dx = e.clientX - job.down.x, dy = e.clientY - job.down.y; job.down = { x: e.clientX, y: e.clientY }; jobStep((job.dx ? Math.abs(dx) : Math.abs(dy)) / 260); return; }
+  if (turning) { turnClock(e); return; }
+  if (!drag || e.pointerId !== drag.pointer || K.S.step !== 'play') return;
+  if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return;
+  if (!drag.on) { drag.on = true; const thing = things[drag.id]; thing.dragged = true; if (K.S.held !== drag.id) act(`t-${drag.id}`); }
+  const thing = things[drag.id];
+  if (!thing) return;
+  const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(e.clientX / root.clientWidth * 2 - 1, 1 - e.clientY / root.clientHeight * 2), camera);
+  const at = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.6), new THREE.Vector3());
+  if (at) { thing.carried = true; stoolOf(thing, false); thing.root.position.set(at.x, at.y - (thing.kid ? 1 : (thing.root.userData.base ?? 0.3) * thing.root.scale.x + 0.2), -0.6); }
+});
+addEventListener('pointerup', (e) => {
+  if (job) job.down = null;
+  turning = false;
+  if (!drag || e.pointerId !== drag.pointer) return;
+  const { id, on } = drag; drag = null;
+  if (!on) return;
+  if (things[id]) things[id].dragged = false;
+  const map = R.variant(K.S).map ?? {};
+  const over = [...spotLayer.children].find((b) => b.dataset.spot && !(b.dataset.spot in map) && (() => { const r = b.getBoundingClientRect(); return e.clientX >= r.left - 20 && e.clientX <= r.right + 20 && e.clientY >= r.top - 20 && e.clientY <= r.bottom + 20; })());
+  if (over && K.S.held === id) act(`t-${over.dataset.spot}`);
+});
+let turning = false;
+function turnClock(e) {
+  const c = screen(clockFace.position.clone()), edge = screen(clockFace.position.clone().add(new THREE.Vector3(0.72, 0, 0)));
+  const dx = e.clientX - c[0], dy = e.clientY - c[1], far = Math.hypot(dx, dy) / (edge[0] - c[0]), angle = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2);
+  if (far < 0.62) { const hour = Math.round(angle / (Math.PI / 6)) % 12 || 12; for (let i = 0; i < 12 && K.S.hour !== hour && K.S.step === 'play'; i++) act('t-hour'); }
+  else { const min = (Math.round(angle / (Math.PI / 2)) % 4) * 15; for (let i = 0; i < 4 && K.S.min !== min && K.S.step === 'play'; i++) act('t-min'); }
+}
+
 // ---- actions, events, save ----
 const snapshot = () => ({ ...K.api.snapshot(), events: [] });
 function save() {
@@ -411,8 +593,9 @@ function act(action) {
     // A small squash and stretch: the thing answers the touch.
     const hit = things[id]?.root;
     if (hit && !calm) { const size = hit.scale.x; effects.push({ t: 0, long: 0.45, run: (k) => { const q = Math.sin(k * Math.PI * 3) * (1 - k) * 0.14, base = hit.scale.x || size; hit.scale.set(base, base * (1 + q), base); } }); }
-    things[id]?.root?.userData.open?.();
-    things[id]?.root?.userData.water?.(); things[id]?.root?.userData.wipe?.();
+    // What the child is about to do by hand has not happened yet.
+    const byHand = after.step === 'right' ? jobFor(R.task(after), R.variant(after))?.on : null;
+    if (id !== byHand) { things[id]?.root?.userData.open?.(); things[id]?.root?.userData.water?.(); things[id]?.root?.userData.wipe?.(); }
     if (before.held === 'can') things.plants?.root.userData.water?.();
   }
   save(); render();
@@ -434,7 +617,12 @@ function openDoor(id) {
   const hinge = new THREE.Group(); hinge.position.z = 0.01; g.add(hinge);
   const leaf = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, side: THREE.DoubleSide })); leaf.position.set(w / 2, h / 2, 0); hinge.add(leaf);
   place.add(g);
-  effects.push({ t: 0, long: 0.8, run: (p) => { hinge.rotation.y = -1.25 * p; } });
+  return hinge;
+}
+function soundArcs(k) {
+  const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: 0x14233f, toneMapped: false });
+  for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.085, 0.018, 6, 16, 1.5), ink); arc.position.set(side * 0.3, 1.08 * k, 0.3); arc.rotation.z = side > 0 ? -0.75 : Math.PI - 0.75; g.add(arc); }
+  return g;
 }
 function answer(action, id, before, after, right) {
   const thing = things[id];
@@ -447,7 +635,6 @@ function answer(action, id, before, after, right) {
   // A day card turns round when it is chosen.
   if (action.startsWith('t-') && ['mon', 'tue', 'wed', 'thu', 'fri'].includes(id) && thing) effects.push({ t: 0, long: 0.5, run: (p) => { thing.root.rotation.y = Math.sin(p * Math.PI * 2) * 0.9; } });
   if (!right) return;
-  if (placeName === 'corridor' && thing?.painted) openDoor(id);
   // A friend starts the job with what they were given.
   const to = things[id];
   if (before.held && to?.kid) {
@@ -486,21 +673,26 @@ function render() {
   const intro = s.step === 'intro', done = Boolean(s.done), t = intro || done ? null : R.task(s), q = t ? R.variant(s) : null;
   // A listening task without a voice (or with the sound off) is read instead, and counted as reading.
   if (q?.listen && !s.read && s.step === 'play' && !canSpeak()) { act('read'); return; }
-  const key = intro ? 'intro' : done ? 'end' : `${R.taskId(s)}-${s.tries}`;
+  const key = intro ? 'intro' : done ? 'end' : `${R.taskId(s)}-${s.tries}-${s.streak}-${s.step === 'demo' ? 'show' : 'turn'}`;
   if (key !== placeKey) {
     const nextPlace = intro ? 'corridor' : done ? 'bedroom' : q.place || t.place;
     if (place) { populate(null, null); disposePlace(place); }
     place = buildPlace(nextPlace); scene.add(place); placeKey = key; placeName = nextPlace;
     populate(t, q);
-    goal = friendGoal = null; aside = null; effects = []; extra = [];
+    goal = friendGoal = null; aside = null; effects = []; extra = []; stage = null; job = null; drag = null;
+    for (const g of extraKids.splice(0)) g.root.removeFromParent();
+    if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; }
+    night.style.opacity = '0'; night.style.display = 'none'; sun.intensity = 1.5; hemi.intensity = 1.7;
     if (t) extra.push(...furnish(place, t.id));
     if (t?.id === 'table') { const table = card('9:00  Maths\n10:00  English\n11:00  Music', 1.7, 0.86, '#ffffff', 0.74); table.position.set(0, 2.15, -2.6); place.add(table); extra.push([new THREE.Vector3(-0.85, 2.58, -2.6), new THREE.Vector3(0.85, 1.72, -2.6)]); }
     const wide = Math.max(1.1, counter?.unit === 'step' ? 1.95 : 0, ...Object.values(things).filter((x) => !x.painted).map((x) => Math.abs(x.x) + x.width / 2));
     home.set(done ? 0 : Object.keys(things).length ? clearOf(-0.8, wide) : 2.2, 0, done ? -0.4 : -0.8);
     you?.root.position.copy(home); you?.root.rotation.set(0, 0, 0); framed = '';
+    if (s.step === 'demo') { demoScene(q); stage = { list: steps(q), at: 0, on: false, t: 0 }; }
+    if (t) storyFor(s, t);
   }
-  settle(s, q);
-  if (counter && counter.n !== s.n) {
+  if (s.step !== 'demo') settle(s, q);
+  if (counter && counter.n !== s.n && s.step !== 'demo') {
     if (counter.group) disposePlace(counter.group);
     counter.n = s.n; counter.group = new THREE.Group(); counter.group.position.z = counter.unit === 'step' ? -1.5 : -1.7; pile(counter.group, counter.unit, s.n); place.add(counter.group);
   }
@@ -508,7 +700,7 @@ function render() {
   if (!intro && chooser.length) { chooser.forEach((c) => { if (c !== you) c.root.removeFromParent(); }); chooser = []; }
   if (you) { you.root.visible = !intro; if (!intro && !you.root.parent) scene.add(you.root); }
   clockFace.visible = q?.type === 'clock';
-  if (clockFace.visible) drawClock(s.step === 'demo' ? { hour: 7, min: 0 } : s, t.id === 'alarm');
+  if (clockFace.visible && !(s.step === 'demo' && stage?.at > 0)) drawClock(s.step === 'demo' ? { hour: 7, min: 0 } : s, t.id === 'alarm');
 
   row.replaceChildren(); spotLayer.replaceChildren(); tools.replaceChildren();
   endBox.hidden = true;
@@ -517,13 +709,14 @@ function render() {
 
   where.hidden = intro;
   if (t) { const n = R.DAY.findIndex((d) => d.level === t.level) + 1; where.textContent = `${n}/${R.DAY.length} · ${PHASE[t.phase]}`; }
-  // Without a voice (or once the words are shown) an announcement is read, so the bar says so.
-  task.textContent = intro ? `Merhaba${childName ? ` ${childName}` : ''}! Okulda bir gün geçireceksin. Bir çocuk seç, sonra güne başla.`
-    : s.step === 'demo' ? q.demo.tr : s.step === 'right' ? 'Harika, doğru yaptın!' : R.together(s) && s.step === 'play' && R.atFirstStep(s) ? `Birlikte: ${q.join}` : R.together(s) && q.type === 'tap' ? `Birlikte: ${q.join}` : !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
+  // The bar says what to do now; a point of language is said by the speaker, under the sentence.
+  task.textContent = intro ? `Merhaba${childName ? ` ${childName}` : ''}! Okulda bir gün geçireceksin. Bir çocuk seç, sonra güne başla.` : barText(s, t, q);
+  if (t && s.tries >= 2) where.textContent = `${where.textContent.split(' · ')[0]} · birlikte`;
   const line = intro ? `Good morning${childName ? `, ${childName}` : ''}!` : s.step === 'demo' ? q.demo.say : s.step === 'right' ? 'Great, thank you!' : aside ? aside.text : q.say;
   const speakerId = intro ? '' : aside && s.step === 'play' ? aside.id : q.who;
   const hidden = Boolean(q?.listen && !s.read && s.step === 'play' && !aside);
-  const signature = `${speakerId}|${line}|${hidden}`;
+  const tip = q?.tip && s.step === 'play' && s.tries === 0 && s.round === 0 && !aside ? q.tip : '';
+  const signature = `${speakerId}|${line}|${hidden}|${tip}`;
   if (signature !== spoken) {
     spoken = signature; bubble.replaceChildren();
     if (speakerId) $('small', '', bubble).textContent = PEOPLE[speakerId][0];
@@ -532,14 +725,16 @@ function render() {
       const b = button(bubble, 'read', 'Yazıyı göster (okuma sayılır)', null, '');
       b.lang = 'tr';
     } else { const text = $('span', '', bubble); text.lang = 'en'; text.textContent = line; }
+    if (tip) { const note = $('span', 'tip', bubble); note.lang = 'tr'; note.textContent = `💡 ${tip}`; }
     speak(line);
   }
   whyBox.hidden = !s.msg; whyBox.textContent = s.msg || '';
-  sentence.hidden = !(q && (q.type === 'words' || q.type === 'count') && s.step === 'play');
-  if (q?.type === 'words') sentence.textContent = s.seq.join(' ') || '✍️ ………';
-  if (q?.type === 'count') sentence.textContent = q.unit === 'step' ? `Yürüdüğün kare: ${s.n}` : `${q.unit === 'pencil' ? 'Kutudaki kalem' : 'Masadaki kitap'}: ${s.n}`;
+  if (s.step !== 'demo') sentence.hidden = !(q && (q.type === 'words' || q.type === 'count') && s.step === 'play');
+  else if (!stage || stage.at === 0) sentence.hidden = true;
+  if (q?.type === 'words' && s.step !== 'demo') sentence.textContent = s.seq.join(' ') || '✍️ ………';
+  if (q?.type === 'count' && s.step !== 'demo') sentence.textContent = q.unit === 'step' ? `Yürüdüğün kare: ${s.n}` : `${q.unit === 'pencil' ? 'Kutudaki kalem' : 'Masadaki kitap'}: ${s.n}`;
 
-  const listen = () => { if (!(q?.listen)) aside = null; spoken = ''; render(); };
+  const listen = () => { if (!(q?.listen)) aside = null; spoken = ''; if (K.S.step === 'demo') placeKey = ''; render(); };
   if (intro) {
     LOOKS.forEach((_, i) => { const b = button(spotLayer, `look-${i}`, '', null, 'spot'); b.dataset.look = i; b.setAttribute('aria-label', `${i + 1}. görünüm`); if (i === s.look) b.classList.add('done'); });
     button(row, 'start', 'Güne başla ▶', null, 'big go').dataset.gaPrompt = 'start';
@@ -547,25 +742,35 @@ function render() {
     return;
   }
   button(tools, 'listen', canSpeak() ? '↻ Tekrar dinle' : '↻ Tekrar oku', listen, '');
-  if (s.step === 'demo') {
-    button(row, 'go', 'Sıra bende ▶', null, 'big go');
-    if (q.demo.spot && lastDemo !== key) { lastDemo = key; const to = things[q.demo.spot]; if (to) friendGoal = { point: new THREE.Vector3(to.x, 0, to.painted ? -2.3 : to.z + 0.55), back: false }; }
-    // Without a place to walk to, the friend shows the words with a gesture.
-    if (friend) friend.gesture = q.demo.spot ? null : 'point';
-    return;
-  }
-  friendGoal = null; if (friend) { friend.root.position.copy(friendHome); friend.root.rotation.y = 0; }
+  if (s.step === 'demo') { button(row, 'go', 'Sıra bende ▶', null, 'big go'); return; }
+  friendGoal = null; if (friend && !friend.doing) { friend.root.position.copy(friendHome); friend.root.rotation.y = 0; }
   // The day goes on by itself after a right answer, also when the game is reopened at that moment.
   clearTimeout(onward);
-  if (s.step === 'right') onward = setTimeout(() => { if (K.S.step === 'right') act('next'); }, 1900);
+  if (s.step === 'right') {
+    if (!job) startJob(t, q);
+    if (!job) onward = setTimeout(() => { if (K.S.step === 'right') act('next'); }, 1900);
+    else if (!job.done) {
+      task.textContent = job.tr;
+      // A hand left still for long: the day goes on.
+      onward = setTimeout(() => { if (K.S.step === 'right') act('next'); }, 12000);
+      const b = $('button', 'job', spotLayer); b.type = 'button'; b.dataset.job = job.on; b.textContent = '👆'; b.setAttribute('aria-label', job.tr);
+      b.addEventListener('pointerdown', (e) => { wake(); job.down = { x: e.clientX, y: e.clientY }; clearTimeout(onward); onward = setTimeout(() => { if (K.S.step === 'right') act('next'); }, 12000); });
+      b.addEventListener('click', () => jobStep(0.34));
+    }
+  }
   if (s.step !== 'play') return;
   const hint = R.helped(s) ? [...R.goodActions(s)][0] : null;
-  if (q.type === 'words') for (const w of q.spots) { if (!s.seq.includes(w)) button(row, `t-${w}`, w).lang = 'en'; }
+  if (q.type === 'words') for (const w of q.spots) { if (!s.seq.includes(w) && w !== s.out) button(row, `t-${w}`, w).lang = 'en'; }
   else if (q.type === 'say') for (const line2 of mix(q.spots, key)) button(row, `t-${line2}`, line2, null, 'big line').lang = 'en';
-  else if (q.type === 'clock') { button(row, 't-hour', 'Kısa ibre +1 saat', null, 'big line'); button(row, 't-min', 'Uzun ibre +15 dakika', null, 'big line'); button(row, 't-ok', 'Saati kur ✓', null, 'big go'); }
+  else if (q.type === 'clock') {
+    const dial = $('button', 'spot', spotLayer); dial.type = 'button'; dial.dataset.dial = ''; dial.setAttribute('aria-label', 'İbreleri parmağınla çevir');
+    dial.addEventListener('pointerdown', (e) => { wake(); turning = true; turnClock(e); });
+    button(row, 't-hour', 'Kısa ibre +1 saat', null, 'big line'); button(row, 't-min', 'Uzun ibre +15 dakika', null, 'big line'); button(row, 't-ok', 'Saati kur ✓', null, 'big go');
+  }
   else {
     for (const id of q.spots) {
       if (id === 'clear' || id === 'ok') continue;
+      if (id === s.out) continue;
       const thing = things[id];
       const b = button(spotLayer, `t-${id}`, '', () => (q.type === 'count' || q.type === 'multi' ? act(`t-${id}`) : tapSpot(id)), thing.painted ? 'spot painted' : 'spot'); b.dataset.spot = id; b.setAttribute('aria-label', R.NAMES[id]?.[1] ?? id);
       const fixed = s.seq.includes(id);
@@ -574,10 +779,12 @@ function render() {
       // A place to put things is a move only while something is being carried.
       if (q.type === 'pairs' && !(id in q.map) && !s.held) delete b.dataset.gaAction;
       if (s.held === id) b.classList.add('held');
+      if (q.type === 'pairs' && id in q.map && !fixed) b.addEventListener('pointerdown', (e) => dragStart(e, id));
     }
     if (q.type === 'count') { button(row, 't-clear', 'Boşalt ↺', null, 'big line'); button(row, 't-ok', 'Tamam ✓', null, 'big go'); }
     if (q.type === 'multi') button(row, 't-ok', 'Tamam ✓', null, 'big go');
   }
+  if (s.out && things[s.out] && !things[s.out].painted && !things[s.out].out) { const x = card('✕', 0.34, 0.34, '#8a94a3', 0.8, '#ffffff'); x.position.set(0, (things[s.out].max?.y ?? things[s.out].height) + 0.2, 0.15); things[s.out].root.add(x); things[s.out].out = true; (things[s.out].held ??= []).push(x); }
   if (hint) row.querySelector(`[data-ga-action="${CSS.escape(hint)}"]`)?.classList.add('help');
   // The friend who speaks can be touched to say it again.
   if (friend) { const b = $('button', 'spot', spotLayer); b.type = 'button'; b.dataset.friend = ''; b.setAttribute('aria-label', `${PEOPLE[q.who][0]}: tekrar söylesin`); b.addEventListener('click', () => { wake(); aside = null; spoken = ''; render(); }); }
@@ -585,6 +792,51 @@ function render() {
   if (s.hint < 2 && t.phase !== 'transfer') button(tools, 'hint', s.hint ? '⭐ Yerini göster' : '💡 İpucu', null, '');
 }
 
+const DRAGGY = new Set(['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy']);
+function barText(s, t, q) {
+  if (s.step === 'demo') return q.demo.tr;
+  if (s.step === 'right') return 'Harika, doğru yaptın!';
+  const heard = !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
+  if (s.tries >= 2) return `Birlikte: parlayanı izle. ${heard}`;
+  if (s.tries === 1 && ['model', 'guided'].includes(t.phase)) return q.type === 'tap' || s.out ? `Bir yanlış seçenek elendi. ${heard}` : q.type === 'clock' ? `Kısa ibre hazır. Uzun ibreyi sen ayarla.` : q.type === 'count' ? `Onluklar hazır. Kalanını sen koy.` : `İlk parça hazır, sen devam et. ${heard}`;
+  if (s.streak) return `Bir daha, yeni bir durum: ${heard}`;
+  if (R.together(s) && (R.atFirstStep(s) || q.type === 'tap')) return `Birlikte: ${q.join}`;
+  return DRAGGY.has(t.id) ? `${heard} Parmağınla sürükle.` : q.type === 'clock' ? `${heard} İbreyi parmağınla çevir ya da düğmelere bas.` : heard;
+}
+// One story from morning to evening, with a little surprise now and then.
+let storyTimer = 0;
+function storyFor(s, t) {
+  const n = R.DAY.findIndex((d) => d.level === t.level), first = R.DAY[n].tasks[0].id === t.id && !s.tries && !s.streak;
+  if (n === 17 && placeName === 'square') rain();
+  if (!first || s.step === 'right') { story.hidden = true; return; }
+  story.textContent = R.STORY[n]; story.hidden = false; clearTimeout(storyTimer); storyTimer = setTimeout(() => { story.hidden = true; }, 2600);
+  // The surprises pass while the example is watched, so that nothing drives across the child's own turn.
+  if (n === 0 && s.step === 'demo') bus();
+  if (n === 11 && s.step === 'demo') stray();
+}
+function rain() {
+  const g = new THREE.Group(), drop = new THREE.MeshBasicMaterial({ color: 0x8fc4ee, transparent: true, opacity: 0.55 });
+  for (let i = 0; i < 70; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.012), drop); d.rotation.z = 0.25; g.add(d); }
+  place.add(g);
+  effects.push({ t: 0, long: 1e9, run: () => { g.children.forEach((d, i) => { const k = (clock * 0.9 + i * 0.137) % 1; d.position.set(((i * 1.37) % 9) - 4.5 - k * 0.5, 3.6 - k * 3.6, -3.05); d.visible = !calm; }); } });
+}
+function bus() {
+  const g = new THREE.Group(), paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
+  const part = (w, h, d, c, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paint(c)); m.position.set(x, y, 0); g.add(m); };
+  part(2.4, 0.95, 0.5, 0xf2a02c, 0, 0.72); for (let i = 0; i < 4; i++) part(0.4, 0.36, 0.52, 0xcfe8ff, -0.82 + i * 0.52, 0.9);
+  for (const x of [-0.75, 0.75]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.56, 20), paint(0x14233f)); w.rotation.x = Math.PI / 2; w.position.set(x, 0.24, 0); g.add(w); }
+  g.position.set(-8, 0, -2.6); place.add(g);
+  effects.push({ t: 0, long: 2.6, run: (p) => { g.position.x = -8 + 16 * p; g.visible = p < 1; } });
+}
+function stray() {
+  const g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: 0xd9883a, roughness: 0.9 });
+  const ball = (r, x, y, sx = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), fur); m.position.set(x, y, 0); m.scale.x = sx; g.add(m); };
+  ball(0.17, 0, 0.24, 1.4); ball(0.13, 0.28, 0.4); for (const x of [0.22, 0.35]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.1, 8), fur); ear.position.set(x, 0.55, 0); g.add(ear); }
+  for (const x of [-0.16, -0.05, 0.08, 0.18]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.05), fur); leg.position.set(x, 0.07, 0); g.add(leg); }
+  const tail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20, Math.PI), fur); tail.position.set(-0.32, 0.32, 0); tail.rotation.z = 0.9; g.add(tail);
+  place.add(g);
+  effects.push({ t: 0, long: 5, run: (p) => { g.position.set(-6 + 12 * p, Math.abs(Math.sin(p * 60)) * 0.04, 0.1); g.visible = p < 1; } });
+}
 function walkTo(id) {
   const thing = things[id];
   // Walking back or strolling never swallows a tap; only a visit that is under way does.
@@ -597,7 +849,7 @@ function walkTo(id) {
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
+  if (data.v === 'day2' || data.v === 'day3') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -624,9 +876,9 @@ function longest() {
   const s = K.api.state(), q = s.step === 'intro' || s.done ? null : R.variant(s), probe = bubble.cloneNode();
   let w = bubble.offsetWidth, h = bubble.offsetHeight;
   probe.hidden = false; probe.style.visibility = 'hidden'; root.append(probe);
-  for (const text of [q?.say, q?.demo?.say, ...Object.values(q?.lines ?? {})].filter(Boolean)) {
+  for (const text of [q?.say, q?.demo?.say, q?.tip && `💡 ${q.tip}`, ...Object.values(q?.lines ?? {})].filter(Boolean)) {
     probe.replaceChildren(); $('small', '', probe).textContent = 'Ms Demir'; probe.append(text);
-    w = Math.max(w, probe.offsetWidth); h = Math.max(h, probe.offsetHeight);
+    w = Math.max(w, probe.offsetWidth); h = Math.max(h, probe.offsetHeight + (q?.tip ? 44 : 0));
   }
   probe.remove();
   return [w, h];
@@ -641,7 +893,7 @@ function namedRects() {
 function frame(width, height) {
   if (width < 100 || height < 200) return;
   const under = bar.offsetHeight ? bar.offsetHeight + 14 : 14;
-  const key = `${placeKey}|${K.S.step}|${width}x${height}`;
+  const key = `${placeKey}|${K.S.step}|${tools.children.length > 0}|${width}x${height}`;
   if (key === framed && under <= floorRoom) return;
   framed = key; floorRoom = under;
   const box3 = (x1, y1, x2, y2, z) => [new THREE.Vector3(x1, y1, z), new THREE.Vector3(x2, y2, z)];
@@ -659,7 +911,8 @@ function frame(width, height) {
   root.style.setProperty('--say', `${width > 1100 && height < 620 ? 290 : 430}px`);
   const [widest, highest] = longest();
   const bw = bubble.hidden ? 0 : widest + 10, bh = bubble.hidden ? 0 : Math.max(92, highest) + 4;
-  const most = Math.min((width / 2 - 24) / side, height * 1.7);
+  const wing = tools.children.length && width > 700 ? Math.min(176, width * 0.15) : 24;
+  const most = Math.min((width / 2 - wing) / side, height * 1.7);
   const place2 = (f, room) => room + f * topY + Math.max(0, height - under - room - f * tall) * 0.6;
   // Bubble above everything, or in the top left corner if nothing that can be tapped reaches into it.
   const above = Math.max(most * 0.3, Math.min(most, (height - banner - bh - under) / tall));
@@ -701,15 +954,17 @@ function loop(now) {
     if (id) { act(`t-${id}`); clearTimeout(backHome); backHome = setTimeout(() => { if (!goal) goal = { point: home.clone() }; }, id === 'bottle' ? 1800 : 500); }
   }
   you?.update(dt);
+  playStage(dt);
   if (friend) {
-    if (friendGoal) { if (walk(friend.kid, friendGoal.point, dt)) friendGoal = friendGoal.back ? (friend.kid.play('idle'), friend.root.rotation.y = 0, null) : { point: friendHome, back: true }; }
-    else friend.kid.play(K.S.step === 'right' ? 'cheer' : K.S.step === 'demo' ? friend.gesture ?? 'idle' : 'idle');
+    friend.kid.play(friend.walking ? 'walk' : friend.doing ?? (K.S.step === 'right' && !job ? 'cheer' : job?.done ? 'cheer' : 'idle'));
     friend.kid.update(dt); friend.tag.visible = false;
   }
+  for (const g of extraKids) g.kid.update(dt);
   for (const thing of Object.values(things)) {
     if (thing.painted) continue;
-    if (!thing.flying) { if (K.S.held === thing.id && you?.root.visible) carry(thing, dt); else thing.root.position.y = thing.lift || 0; }
-    if (thing.kid) { thing.kid.play(thing.anim || 'idle'); thing.kid.update(dt); thing.tag.quaternion.copy(camera.quaternion); }
+    if (thing.follow) { const at = thing.follow.root.position; thing.root.position.set(at.x, 0.72 - (thing.root.userData.base ?? 0) * 0.75, at.z + 0.34); thing.root.scale.setScalar(0.75); }
+    else if (!thing.flying && !thing.dragged) { if (K.S.held === thing.id && you?.root.visible) carry(thing, dt); else thing.root.position.y = thing.lift || 0; }
+    if (thing.kid) { thing.kid.play(thing.walking ? 'walk' : thing.doing ?? thing.anim ?? 'idle'); thing.kid.update(dt); thing.tag.quaternion.copy(camera.quaternion); }
   }
   chooser.forEach((c) => c.update(dt));
   effects = effects.filter((e) => { e.t += dt; e.run(Math.min(1, e.t / e.long)); return e.t < e.long; });
@@ -727,6 +982,8 @@ function loop(now) {
     let box2;
     if (b.dataset.look !== undefined) { const x = (b.dataset.look - 2.5) * 1.0; box2 = [new THREE.Vector3(x - 0.45, 1.6, -0.9), new THREE.Vector3(x + 0.45, 0, -0.9)]; }
     else if (b.dataset.friend !== undefined) { if (!friend) continue; const p = friend.root.position; box2 = [new THREE.Vector3(p.x - 0.35, friend.height - 0.45, p.z), new THREE.Vector3(p.x + 0.35, 0, p.z)]; }
+    else if (b.dataset.dial !== undefined) box2 = [new THREE.Vector3(-0.72, clockFace.position.y + 0.72, -2.2), new THREE.Vector3(0.72, clockFace.position.y - 0.72, -2.2)];
+    else if (b.dataset.job !== undefined) { const t = things[b.dataset.job]; box2 = !t ? [new THREE.Vector3(-0.4, 0.6, 0.35), new THREE.Vector3(0.4, -0.05, 0.35)] : corners(t); }
     else box2 = corners(things[b.dataset.spot]);
     // Width is read at mid height and height at the middle, so perspective does not widen boxes into each other.
     const [a, z] = box2, mid = a.clone().lerp(z, 0.5);
@@ -765,7 +1022,7 @@ function named() {
     return { rect: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], covered: x1 < -2 || y1 < -2 || x2 > root.clientWidth + 2 || hud.some((h) => Math.min(x2, h.right) - Math.max(x1, h.left) > 4 && Math.min(y2, h.bottom) - Math.max(y1, h.top) > 4) };
   });
 }
-window.__day__ = { busy: () => Boolean(goal?.id), marks, named, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+window.__day__ = { busy: () => Boolean(goal?.id), marks, named, shown: () => !stage || stage.at >= stage.list.length, job: () => job && !job.done ? job.on : null, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 
 // ---- opening: the world is prepared in small steps behind the loading screen ----
 const boot = document.getElementById('boot'), fill = boot?.querySelector('.boot-bar i');

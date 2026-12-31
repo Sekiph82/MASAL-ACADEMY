@@ -1,6 +1,6 @@
 # Sahne tablosu: cümle → sahnede ne var → uyuyor mu
 
-Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürümün ekran görüntüsüne tek tek bakılarak işlendi (2026-12-31, 1400x876 ve 1280x560).
+Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürümün ekran görüntüsüne tek tek bakılarak işlendi (2027-01-01, 1400x876 ve 1280x560).
 
 | Seviye / görev | Sürüm | Söylenen | Sahnede | Uyuyor |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L144 seat | 2 | Put my books on the chair and my ball on the desk, please. | dokunulanlar: books, ball, chair, desk | evet |
 | L146 ask | 1 | It’s very hot today. | kartlar: the window, May I, close, please?, open | evet |
 | L146 ask | 2 | Do you need something? | kartlar: some water, May I, open, please?, drink | evet |
-| L146 do | 1 | No, you mustn’t open the door. You may open the window. | dokunulanlar: door, window, water bottle | evet |
+| L146 do | 1 | You mustn’t open the door. You may open the window. | dokunulanlar: door, window, water bottle | evet |
 | L146 do | 2 | You may drink your water, but don’t open the window. | dokunulanlar: door, window, water bottle | evet |
 | L148 stop | 1 | We mustn’t run or shout in class. | maya: idle,books, leo: run, nora: sit, ali: shout; dokunulanlar: Maya, Leo, Nora, Ali | evet |
 | L148 stop | 2 | Don’t eat or sleep in the lesson. | maya: drink,apple, leo: idle,books, nora: lie, ali: wave; dokunulanlar: Maya, Leo, Nora, Ali | evet |
@@ -69,7 +69,7 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L158 week | 1 | I play tennis on Monday and Friday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
 | L158 week | 2 | We have chess on Tuesday, Wednesday and Thursday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
 | L158 often | 1 | I swim every day from Monday to Wednesday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
-| L158 often | 2 | I read every school day but not on Friday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
+| L158 often | 2 | I read every school day except Friday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
 | L171 ask | 1 | There is a party on Friday! | kartlar: the party?, Where, When, is | evet |
 | L171 ask | 2 | The match is in the gym! | kartlar: the match?, When, Where, is | evet |
 | L171 pin | 1 | It’s in the library, at two o’clock. | dokunulanlar: “in the library”, “at two o’clock”, WHEN?, WHERE? | evet |
@@ -85,7 +85,7 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L166 clash | 1 | The flag team meets at eight. The choir sings at nine. | dokunulanlar: choir, flag team, eight o’clock, nine o’clock, ten o’clock | evet |
 | L166 clash | 2 | The dance is at ten and the quiz is at eight. | dokunulanlar: dance, quiz, eight o’clock, nine o’clock, ten o’clock | evet |
 | L166 free | 1 | We can’t meet at eight or at ten. We are busy. | dokunulanlar: eight o’clock, nine o’clock, ten o’clock | evet |
-| L166 free | 2 | Nine and ten are full. When is the hall free? | dokunulanlar: eight o’clock, nine o’clock, ten o’clock | evet |
+| L166 free | 2 | Nine and ten are full. When is the square free? | dokunulanlar: eight o’clock, nine o’clock, ten o’clock | evet |
 | L006 pack | 1 | Tomorrow is Republic Day. Bring your flag and your water bottle. | dokunulanlar: flag, water bottle, scarf, books, school bag | evet |
 | L006 pack | 2 | We have a show tomorrow. Please bring a red scarf and your crayons. | dokunulanlar: scarf, crayons, flag, ball, school bag | evet |
 | L006 alarm | 1 | Please be at school at eight o’clock. | dokunulanlar: hour, min, ok; saat 7:00’de başlar | evet |
@@ -94,3 +94,38 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L165 tidy | 2 | Put the crayons on the desk and the scarf in the box. | dokunulanlar: crayons, scarf, bookshelf, box, desk | evet |
 | L165 night | 1 | First do your homework. Then have dinner. Then go to bed. | dokunulanlar: bed, homework, dinner | evet |
 | L165 night | 2 | Have a shower before dinner. Read after dinner. | dokunulanlar: reading, dinner, shower | evet |
+
+## Gösterimler (“Bak:”)
+
+Her gösterim görevin kendi sahnesinden kurulur; anlatılan iş yapılır. Birim testi adı geçen her eşya, kişi ve rengin sahnede olduğunu denetler.
+
+| Seviye / görev | Açıklama | Söylenen | Yapılan |
+|---|---|---|---|
+| L149 walk | Bak: Ece bakkala yürüyor. “Go to” bir yere git demek. | Look! I go to the shop. | go shop |
+| L149 sign | Bak: resimde araba var. Ece kartları sırayla diziyor. | I go to school by car. | cards I go to school by car. |
+| L149 gate | Bak: Ece fırına yürüyor. “Meet me” benimle buluş demek. | Meet me at the bakery. | go bakery |
+| L139 library | Bak: Mert resim odasına yürüyor. “next to” yanında demek. | The art room is next to the library. | go art |
+| L139 two | Bak: Mert laboratuvara yürüyor. | We have science. I go to the lab. | go lab |
+| L139 where | Bak: Mert resim odasını gösterip yerini söylüyor. | Where is the art room? It’s next to the library. | go art; cards It’s next to the library. |
+| L012 greet | Bak: Ms Demir okul haritasının yanına gidiyor. | Look! I look at the school map. | go map |
+| L012 card | Bak: Ms Demir okul haritasını alıp Sam’e veriyor. | I give Sam the school map. | carry map sam |
+| L012 duty | Bak: Mert spor salonunun kapısına yürüyor. | Listen! I go to the gym. | go gym |
+| L140 start | Bak: Ms Demir ibreleri çeviriyor, saat on oluyor. | Look! It’s ten o’clock. | clock 10:00 |
+| L140 finish | Bak: Ms Demir ibreleri ikiyi çeyrek geçeye getiriyor. | It’s quarter past two. | clock 2:15 |
+| L140 table | Bak: Leo saat dokuzdaki dersin panosuna gidiyor. | At nine we have Maths. | go maths |
+| L144 globe | Bak: Ms Demir kitapları alıp sıranın üstüne koyuyor. | I put the books on the desk. | carry books desk |
+| L144 cat | Bak: Leo topu kutuya koyup yerini söylüyor. | Where is the ball? The ball is in the box. | carry ball box; cards The ball is in the box. |
+| L144 seat | Bak: Sam topunu kutuya koyuyor. | My ball goes in the box. | carry ball box |
+| L146 ask | Bak: Ms Demir izin cümlesini diziyor, sonra kapıyı kapatıyor. | May I close the door, please? | cards May I close the door, please?; close door |
+| L146 do | Bak: Ms Demir sandalyeye oturuyor. “You may” yapabilirsin demek. | You may sit on the chair. | pose sit |
+| L148 stop | Bak: Ms Demir bağırıyor, sonra susup çarpı koyuyor. “Don’t shout” bağırma demek. | Don’t shout! | pose shout; cross |
+| L148 good | Bak: Ms Demir sandalyeye oturuyor. | I sit on the chair. | pose sit |
+| L157 who | Bak: Ms Demir el sallıyor. “now” şu anda demek. | Look! I am waving now. | pose wave |
+| L145 pairs | Bak: Ece tek kişilik sıraya gidiyor. “alone” tek başına demek. | Ece, work alone. | send ece single |
+| L162 pencils | Bak: on iki için bir onluk demet, iki tek kalem. | Look! Twelve pencils. | count 12 |
+| L159 give | Bak: Ece cetvelini arıyor. Gül Hanım cetveli ona veriyor. | Ece says: my ruler! I give Ece the ruler. | carry ruler ece |
+| L141 take | Bak: Ece müziği seviyor, davula gidiyor. “because” çünkü demek. | Ece likes music because it’s fun. | send ece drum |
+| L143 tools | Bak: Ali süngeri alıp pencereyi siliyor. | Ali cleans the window. | carry sponge window ali |
+| L158 week | Bak: Ece perşembeye dokunuyor. “on” günün önüne gelir. | I swim on Thursday. | go thu; tick thu |
+| L171 ask | Bak: afişte konser yazıyor ama yeri yok. Mert yerini soruyor. | There is a concert! Where is the concert? | cards Where is the concert? |
+| L174 collect | Bak: on bir için bir onluk yığın ve bir tek kitap. | Look! Eleven books. | count 11 |

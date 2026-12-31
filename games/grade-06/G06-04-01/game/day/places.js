@@ -94,7 +94,7 @@ function clockOn(g, hour, y = 1.35, r = 0.34) {
     hand(hour * Math.PI / 6, m * 0.38, m * 0.1, '#14233f'); hand(0, m * 0.56, m * 0.05, '#d9483b');
   }), 0, y, 0.01);
 }
-const wallClock = (hour) => (g) => { box(g, 0.08, 1.0, 0.08, 0x6d4a2f, 0, 0.5, -0.04); clockOn(g, hour); face(g, card(`${hour}:00`, 0.5, 0.22, '#fff3cd', 0.72), 0, 0.82, 0.02); };
+const wallClock = (hour) => (g) => { box(g, 0.08, 1.0, 0.08, 0x6d4a2f, 0, 0.5, -0.04); clockOn(g, hour); };
 
 function backpack(g, color, open) {
   box(g, 0.56, 0.56, 0.34, color, 0, 0.29, 0, 0.6); box(g, 0.56, 0.16, 0.34, color, 0, 0.62, open ? -0.12 : 0, 0.6);
@@ -205,6 +205,14 @@ export const PROPS = {
     c.fillStyle = '#14233f'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.77, W * 0.09, 0, 7); c.fill(); }
     c.fillStyle = '#fffdf5'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.77, W * 0.035, 0, 7); c.fill(); }
   }),
+  how_car: board((c, W, H) => {
+    c.fillStyle = '#d6ecf8'; c.fillRect(0, 0, W, H); c.fillStyle = '#9aa5b1'; c.fillRect(0, H * 0.78, W, H * 0.22);
+    c.fillStyle = '#d9483b'; c.beginPath(); c.roundRect(W * 0.08, H * 0.46, W * 0.84, H * 0.27, 18); c.fill(); c.beginPath(); c.moveTo(W * 0.24, H * 0.47); c.lineTo(W * 0.34, H * 0.23); c.lineTo(W * 0.68, H * 0.23); c.lineTo(W * 0.8, H * 0.47); c.fill();
+    c.fillStyle = '#cfe8ff'; c.fillRect(W * 0.35, H * 0.28, W * 0.14, H * 0.16); c.fillRect(W * 0.53, H * 0.28, W * 0.14, H * 0.16);
+    c.fillStyle = '#14233f'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.74, W * 0.1, 0, 7); c.fill(); }
+    c.fillStyle = '#b8c4cf'; for (const x of [0.27, 0.73]) { c.beginPath(); c.arc(W * x, H * 0.74, W * 0.04, 0, 7); c.fill(); }
+  }),
+  poster_concert: textBoard('♫ CONCERT ♫', '#e8d4ff', 0.26),
   maths: textBoard('123\nMaths', '#cfe6ff'), english: textBoard('ABC\nEnglish', '#ffe3b0'), music: textBoard('♫\nMusic', '#e8d4ff'),
   globe: (g) => {
     stool(g, 0.4); tube(g, 0.13, 0.16, 0.05, 0x6d4a2f, 0, 0.43, 0); tube(g, 0.025, 0.025, 0.12, 0xb8791a, 0, 0.5, 0, 0.3, 0.7);
@@ -229,14 +237,19 @@ export const PROPS = {
   door: (g) => {
     box(g, 0.1, 1.5, 0.14, 0x6d4a2f, -0.44, 0.75, 0); box(g, 0.1, 1.5, 0.14, 0x6d4a2f, 0.44, 0.75, 0); box(g, 0.98, 0.1, 0.14, 0x6d4a2f, 0, 1.52, 0);
     const leaf = group(g, -0.39, 0, 0); box(leaf, 0.78, 1.46, 0.07, 0xb5672e, 0.39, 0.73, 0); for (const y of [0.42, 1.05]) box(leaf, 0.54, 0.45, 0.02, 0xcd8246, 0.39, y, 0.045); ball(leaf, 0.045, 0xe8b23a, 0.68, 0.72, 0.07, 0.3);
-    g.userData.open = () => { leaf.rotation.y = -1.1; };
+    g.userData.progress = (k) => { leaf.rotation.y = -1.1 * k; };
+    g.userData.open = () => g.userData.progress(1);
   },
   window: (g) => {
     face(g, drawn(0.92, 0.9, (c, W, H) => { const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6db8ef'); sky.addColorStop(1, '#dff1fb'); c.fillStyle = sky; c.fillRect(0, 0, W, H); c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(W * 0.72, H * 0.26, W * 0.11, 0, 7); c.fill(); c.fillStyle = '#4f9b4a'; for (const [x, r] of [[0.15, 0.22], [0.42, 0.17], [0.8, 0.25]]) { c.beginPath(); c.arc(W * x, H * 0.98, W * r, Math.PI, 0); c.fill(); } }), 0, 1.02, -0.05);
     const white = 0xfff6e0; for (const y of [0.55, 1.49]) box(g, 1.02, 0.09, 0.1, white, 0, y, 0); for (const x of [-0.48, 0.48]) box(g, 0.09, 0.96, 0.1, white, x, 1.02, 0); box(g, 1.12, 0.06, 0.2, 0xc47f45, 0, 0.5, 0.05);
     const pane = group(g, -0.44, 1.02, 0.02); const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.86), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.28, roughness: 0.05 })); glass.position.x = 0.44; pane.add(glass);
     box(pane, 0.06, 0.86, 0.05, white, 0.44, 0, 0); box(pane, 0.88, 0.05, 0.05, white, 0.44, 0, 0); box(pane, 0.05, 0.14, 0.07, 0xe8b23a, 0.8, 0, 0.03);
-    g.userData.open = () => { pane.rotation.y = -1.15; };
+    const curtains = [-1, 1].map((side) => { const c = group(g, side * 0.6, 1.02, 0.09); for (let i = 0; i < 3; i++) tube(c, 0.045, 0.065, 1.08, i % 2 ? 0xc9486a : 0xe0567a, side * (i * 0.075 - 0.13), 0, 0, 0.95); return c; });
+    box(g, 1.55, 0.05, 0.06, 0x6d4a2f, 0, 1.6, 0.09);
+    // How far it is open, from 0 to 1: the pane swings, the curtains are drawn aside and move in the air.
+    g.userData.progress = (k) => { pane.rotation.y = -1.15 * k; curtains.forEach((c, i) => { c.scale.x = 1 - 0.45 * k; c.position.x = (i ? 1 : -1) * (0.6 + 0.1 * k); c.rotation.z = (i ? 1 : -1) * 0.09 * k; }); };
+    g.userData.open = () => g.userData.progress(1);
   },
   bottle: (g) => { stool(g, 0.42); tube(g, 0.13, 0.13, 0.44, 0x2f9bd6, 0, 0.64, 0, 0.15); tube(g, 0.06, 0.12, 0.1, 0x2f9bd6, 0, 0.91, 0, 0.15); tube(g, 0.07, 0.07, 0.08, 0xd9483b, 0, 0.99, 0); tube(g, 0.133, 0.133, 0.16, 0xffffff, 0, 0.62, 0); },
   red: table(0xd9483b), blue: table(0x3577d4),
@@ -265,10 +278,12 @@ export const PROPS = {
   can: (g) => { stool(g, 0.3); tube(g, 0.2, 0.2, 0.3, 0x3f9b52, -0.04, 0.47, 0, 0.35, 0.3); const spout = tube(g, 0.03, 0.045, 0.34, 0x3f9b52, 0.25, 0.52, 0, 0.35, 0.3); spout.rotation.z = -0.95; tube(g, 0.07, 0.035, 0.06, 0x2f7a40, 0.4, 0.62, 0).rotation.z = -0.95; ring(g, 0.15, 0.025, 0x2f7a40, -0.08, 0.63, 0, Math.PI); },
   sponge: (g) => { stool(g, 0.42); box(g, 0.44, 0.16, 0.3, 0xffd21f, 0, 0.51, 0, 1); box(g, 0.44, 0.06, 0.3, 0x3f9b52, 0, 0.62, 0, 1); for (const [x, y] of [[-0.14, 0.5], [0.02, 0.54], [0.15, 0.48], [-0.05, 0.47], [0.1, 0.56]]) ball(g, 0.022, 0xc9a514, x, y, 0.15).scale.z = 0.3; },
   paper: (g) => { stool(g, 0.42); for (let i = 0; i < 5; i++) box(g, 0.44, 0.022, 0.34, i % 2 ? 0xf1f3f5 : 0xffffff, (i % 3) * 0.015, 0.44 + i * 0.026, 0).rotation.y = (i % 2 - 0.5) * 0.12; face(g, drawn(0.34, 0.42, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8aa8c8'; c.lineWidth = 4; for (let y = 0.2; y < 0.9; y += 0.14) { c.beginPath(); c.moveTo(W * 0.12, H * y); c.lineTo(W * 0.88, H * y); c.stroke(); } c.strokeStyle = '#14233f'; c.strokeRect(0, 0, W, H); }), 0, 0.8, -0.1); },
-  plants: (g, state) => { stool(g, 0.3); const holder = group(g, 0, 0.3, 0), dry = state !== 'fine'; plant(holder, -0.22, 0, dry); const one = holder.userData.water; plant(holder, 0.22, 0, dry); const two = holder.userData.water; g.userData.water = () => { one(); two(); }; },
+  plants: (g, state) => { stool(g, 0.3); const holder = group(g, 0, 0.3, 0), dry = state !== 'fine'; plant(holder, -0.22, 0, dry); const one = holder.userData.water; plant(holder, 0.22, 0, dry); const two = holder.userData.water; g.userData.water = () => { one(); two(); };
+    g.userData.progress = (k) => holder.traverse((o) => { if (o.userData.arm !== undefined && dry) o.rotation.z = (-1.25 - (o.userData.arm % 2) * 0.3) * (1 - k) + (-0.4 - (o.userData.arm % 3) * 0.2) * k; if (k >= 1 && o.isMesh && o.geometry.type === 'SphereGeometry') o.material = std(0x3f9b52); }); },
   board: (g, state) => {
     board((c, W, H) => scribble(c, W, H, state !== 'clean'), 1.3, 0.8)(g);
     const screen = g.children[g.children.length - 1];
+    g.userData.progress = (k) => { const c = screen.material.map.image, x = c.getContext('2d'); scribble(x, c.width, c.height, state !== 'clean'); x.fillStyle = '#2f6b4a'; x.fillRect(0, 0, c.width * k, c.height); screen.material.map.needsUpdate = true; };
     g.userData.wipe = () => { const c = screen.material.map.image; scribble(c.getContext('2d'), c.width, c.height, false); screen.material.map.needsUpdate = true; };
   },
   apple: (g) => { ball(g, 0.1, 0xd9483b, 0, 0, 0, 0.4).scale.y = 0.9; box(g, 0.015, 0.06, 0.015, 0x6d4a2f, 0, 0.11, 0); ball(g, 0.035, 0x3f9b52, 0.05, 0.11, 0).scale.y = 0.4; },
@@ -306,14 +321,16 @@ export function pile(g, unit, n) {
     // The path stands up like a wall game, so every square and the piece on it are easy to see.
     box(g, 3.9, 0.5, 0.05, 0x8a5228, 0, 1.3, -0.04); for (const x of [-1.7, 1.7]) box(g, 0.09, 1.1, 0.09, 0x6d4a2f, x, 0.55, -0.08);
     for (let i = 0; i < 10; i++) face(g, card(String(i + 1), 0.34, 0.38, i < n ? '#ffd21f' : '#ffffff', 0.62), -1.67 + i * 0.372, 1.3, 0);
-    if (n) { const x = -1.67 + (Math.min(n, 10) - 1) * 0.372; tube(g, 0.04, 0.13, 0.28, 0xd9483b, x, 1.69, 0); ball(g, 0.1, 0xd9483b, x, 1.9, 0); }
+    const x = n ? -1.67 + (Math.min(n, 10) - 1) * 0.372 : -2.08; tube(g, 0.04, 0.13, 0.28, 0xd9483b, x, 1.69, 0); ball(g, 0.1, 0xd9483b, x, 1.9, 0);
     return;
   }
   table(0xc47f45, 1.7, 0.4)(g);
+  // Pencils are counted into an open box standing on the table.
+  if (unit === 'pencil') { box(g, 1.66, 0.04, 0.6, 0xb98a50, 0, 0.46, 0); box(g, 1.66, 0.2, 0.04, 0xd9a96a, 0, 0.56, 0.3); box(g, 1.66, 0.34, 0.04, 0xc99a5c, 0, 0.63, -0.3); for (const e of [-0.83, 0.83]) box(g, 0.04, 0.24, 0.62, 0xcfa060, e, 0.58, 0); }
   const tens = Math.floor(n / 10), ones = n % 10;
-  for (let i = 0; i < tens; i++) { const h = group(g, -0.7 + i * 0.27, 0, 0); h.scale.setScalar(0.62); h.position.y = 0.44; bundle(h, 0, unit); }
+  for (let i = 0; i < tens; i++) { const h = group(g, -0.7 + i * 0.27, 0, 0); h.scale.setScalar(0.78); h.position.y = 0.46; bundle(h, 0, unit); }
   for (let i = 0; i < ones; i++) {
-    if (unit === 'pencil') { const h = group(g, 0.25 + (i % 5) * 0.11, 0.44, i < 5 ? -0.12 : 0.14); h.scale.setScalar(0.7); pencil(h, 0, 0); }
+    if (unit === 'pencil') { const h = group(g, 0.25 + (i % 5) * 0.11, 0.44, i < 5 ? -0.12 : 0.14); h.scale.setScalar(0.95); pencil(h, 0, 0); }
     else box(g, 0.24, 0.05, 0.2, [0xd9483b, 0x3577d4, 0x3f9b52][i % 3], 0.3 + Math.floor(i / 5) * 0.3, 0.47 + (i % 5) * 0.055, 0.04, 0.6);
   }
 }
@@ -323,7 +340,7 @@ export const WALL = { w: 7.2, h: 4.8, z: -3.2 };
 // Where the floor begins in each painting.
 const FLOOR_AT = { street: 0.79, corridor: 0.865, club: 0.965, bedroom: 0.965, classroom: 0.965, canteen: 0.88, entrance: 0.965, field: 0.5, square: 0.775 };
 // The open places are painted larger, so that trees and houses stand as high as they should.
-const LARGE = { field: 1.5 };
+const LARGE = { field: 1.5, square: 1.25 };
 const wallHeight = (name) => WALL.h * (LARGE[name] ?? 1);
 const wallBottom = (name) => -(1 - FLOOR_AT[name]) * wallHeight(name);
 export const PAINTED = {
@@ -400,6 +417,28 @@ export const preload = (name) => new Promise((done) => {
   textures.set(name, paintedWall(name, done));
 });
 
+const made = new Map();
+function once(key, width, height, paint) {
+  if (!made.has(key)) {
+    const c = document.createElement('canvas'); c.width = width; c.height = height; paint(c.getContext('2d'));
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; textures.set(`made:${key}`, map); made.set(key, map);
+  }
+  return made.get(key);
+}
+// The inner edge of a side painting, from see-through to solid.
+const fadeEdge = () => once('fade', 256, 4, (g) => { const f = g.createLinearGradient(0, 0, 256, 0); f.addColorStop(0, '#000'); f.addColorStop(0.036, '#fff'); f.addColorStop(1, '#fff'); g.fillStyle = f; g.fillRect(0, 0, 256, 4); });
+// The picture above a wall. It begins with the colour at the top of the painting, so nothing shows where they meet.
+const overhead = (wall) => once(wall ?? 'sky', 1024, 192, (g) => {
+  if (!wall) {
+    const f = g.createLinearGradient(0, 192, 0, 0); f.addColorStop(0, '#86bfe8'); f.addColorStop(1, '#5da3da'); g.fillStyle = f; g.fillRect(0, 0, 1024, 192);
+    g.fillStyle = '#ffffffd8'; for (const [x, y, r] of [[90, 120, 20], [118, 112, 28], [150, 122, 19], [420, 70, 17], [446, 62, 24], [640, 130, 22], [668, 122, 31], [702, 133, 20], [920, 80, 18], [944, 72, 26]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    return;
+  }
+  g.fillStyle = wall; g.fillRect(0, 0, 1024, 192);
+  g.fillStyle = '#fff6e2'; g.fillRect(0, 108, 1024, 30); g.fillStyle = '#d9b98a'; g.fillRect(0, 138, 1024, 7); g.fillRect(0, 104, 1024, 4);
+  g.fillStyle = '#efe4cc'; g.fillRect(0, 0, 1024, 104); g.fillStyle = '#d9b98a'; for (let x = 0; x < 1024; x += 128) g.fillRect(x, 0, 6, 104);
+});
+
 export function buildPlace(name) {
   const spec = PLACES[name], g = new THREE.Group(), painted = Boolean(PAINTED[name]), high = wallHeight(name), wide = WALL.w * (LARGE[name] ?? 1);
   // A wall with doors or shops is shown once: mirrored copies would look like second doors.
@@ -410,10 +449,13 @@ export function buildPlace(name) {
   if (painted) for (const x of [-1, 1]) {
     const beside = name === 'street' ? { map: shared('streetside'), w: 6.3, h: 4.2, bottom: -0.045 * 4.2 } : { map: shared('side:corridor'), w: 8, h: WALL.h, bottom: wallBottom(name) };
     const side = new THREE.Mesh(new THREE.PlaneGeometry(beside.w, beside.h), new THREE.MeshBasicMaterial({ map: beside.map, toneMapped: false, side: THREE.DoubleSide }));
-    side.position.set(x * (WALL.w / 2 + beside.w / 2 - 0.01), beside.bottom + beside.h / 2, WALL.z + 0.01); side.scale.x = x; g.add(side);
+    const over = name === 'street' ? 0.34 : 0.01;
+    if (name === 'street') { side.material.alphaMap = fadeEdge(); side.material.transparent = true; side.material.depthWrite = false; }
+    side.position.set(x * (WALL.w / 2 + beside.w / 2 - over), beside.bottom + beside.h / 2, WALL.z + 0.012); side.scale.x = x; g.add(side);
   }
-  // Above the painting: sky outdoors, a ceiling beam indoors, for screens that look higher.
-  const above = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * 3, 4), new THREE.MeshBasicMaterial({ color: { street: '#86bfe8', field: '#86bfe8', square: '#86bfe8', corridor: '#fec572', entrance: '#fdc649', classroom: '#fbd393', canteen: '#e1aa81', club: '#c4e3ae', bedroom: '#f8aa82' }[name] ?? '#8a6242', toneMapped: false }));
+  // Above the painting, for screens that look higher: sky with clouds outdoors, a moulding and ceiling indoors.
+  const open = ['street', 'field', 'square'].includes(name), wall = { corridor: '#fec572', entrance: '#fdc649', classroom: '#fbd393', canteen: '#e1aa81', club: '#c4e3ae', bedroom: '#f8aa82' }[name];
+  const above = new THREE.Mesh(new THREE.PlaneGeometry(WALL.w * 3, 4), new THREE.MeshBasicMaterial({ map: overhead(open ? null : wall), toneMapped: false }));
   above.position.set(0, wallBottom(name) + high + 2, WALL.z); g.add(above);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(21, 9), new THREE.MeshLambertMaterial({ map: shared(`floor:${spec.floor}`) }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, WALL.z + 4.5); floor.receiveShadow = true; g.add(floor);
@@ -434,9 +476,9 @@ export function disposePlace(g) {
 // The classroom as the child is asked to describe it: a cat under one desk, books on the bookshelf.
 export function furnish(parent, id) {
   if (id !== 'cat') return [];
-  const add = (prop, x, z) => { const g = new THREE.Group(); PROPS[prop](g); g.position.set(x, 0, z); parent.add(g); return g; };
+  const add = (prop, x, z) => { const g = new THREE.Group(); PROPS[prop](g); g.position.set(x, 0, z); g.userData.furniture = true; parent.add(g); return g; };
   add('desk', -0.45, -1.5);
-  const cat = group(parent, -0.45, 0, -1.35), fur = 0xd9883a;
+  const cat = group(parent, -0.45, 0, -1.35), fur = 0xd9883a; cat.userData.furniture = true;
   ball(cat, 0.17, fur, 0, 0.17, 0).scale.set(1.25, 1, 1); ball(cat, 0.13, fur, 0.2, 0.33, 0.06);
   for (const x of [0.13, 0.27]) tube(cat, 0.001, 0.045, 0.09, fur, x, 0.47, 0.06);
   for (const x of [0.16, 0.25]) ball(cat, 0.022, 0x14233f, x, 0.36, 0.18);

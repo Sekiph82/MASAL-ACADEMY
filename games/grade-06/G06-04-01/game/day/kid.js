@@ -241,7 +241,7 @@ const POSES = {
   point: () => ({ aR: [-1.65, -0.12], eR: -0.02, aL: [0.02, 0.18] }),
   advantage: () => ({ aL: [-1.35, 0.2], aR: [-1.35, -0.2], eL: -0.05, eR: -0.05, torso: 0.1 }),
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
-  wave: (t) => ({ aR: [-0.2, -2.2 + Math.sin(t * 7) * 0.45], eR: -0.9 }),
+  wave: (t) => ({ aR: [-1.3, -0.95 + Math.sin(t * 8) * 0.4], eR: -1.75, aL: [0.02, 0.14], headX: -0.05 }),
   // One pose for one action: a single straight arm is “my hand is up”, both hands at an open mouth is shouting.
   hand: () => ({ aR: [-0.15, -2.62], eR: 0, aL: [0.02, 0.14] }),
   shout: (t) => ({ headX: -0.18 + Math.sin(t * 5) * 0.03, torso: -0.04, aL: [-1.35, -0.32], aR: [-1.35, 0.32], eL: -2.05, eR: -2.05 }),
