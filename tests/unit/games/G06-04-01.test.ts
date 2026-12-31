@@ -281,6 +281,13 @@ describe('My Daily Adventure path', () => {
     expect(counted.filter(([, p]) => dirty.has(p.levelId)).map(([, p]) => p.levelId)).toEqual([]);
   }, 120000);
 
+  it('does not score the L175 free-text drafts', async () => {
+    const { events } = await walk(false);
+    const scored = events.filter(([type, p]) => type === 'attempt' && p.levelId === 'G06-04-01-L175').map(([, p]) => String(p.response));
+    expect(scored.length).toBeGreaterThan(0);
+    expect(scored.filter((response) => !response.includes('evidence'))).toEqual([]);
+  }, 120000);
+
   it('gives every two-option question a third answer and reports it as wrong', async () => {
     const { CHOICES } = await import(pathToFileURL(join(srcDir, 'choices.js')).href);
     const { api, events } = await start();
