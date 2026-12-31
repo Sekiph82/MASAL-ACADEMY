@@ -184,7 +184,7 @@ export const PROPS = {
   map: board((c, W, H) => {
     c.fillStyle = '#bfe3a8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#e8d7a8'; c.lineWidth = H * 0.09; c.beginPath(); c.moveTo(W * 0.08, H * 0.92); c.lineTo(W * 0.3, H * 0.55); c.lineTo(W * 0.75, H * 0.55); c.lineTo(W * 0.85, H * 0.2); c.stroke();
     const house = (x, y, w, h, roof) => { c.fillStyle = '#fff4dc'; c.fillRect(W * x, H * y, W * w, H * h); c.fillStyle = roof; c.beginPath(); c.moveTo(W * (x - 0.02), H * y); c.lineTo(W * (x + w / 2), H * (y - 0.14)); c.lineTo(W * (x + w + 0.02), H * y); c.fill(); c.fillStyle = '#2f6fc4'; for (let i = 0; i < 3; i++) c.fillRect(W * (x + 0.03 + i * w / 3.2), H * (y + 0.06), W * w * 0.16, H * 0.08); };
-    house(0.08, 0.2, 0.3, 0.22, '#d9483b'); house(0.48, 0.66, 0.34, 0.2, '#3577d4'); house(0.5, 0.36, 0.2, 0.18, '#f2a02c');
+    house(0.08, 0.34, 0.3, 0.22, '#d9483b'); house(0.48, 0.66, 0.34, 0.2, '#3577d4'); house(0.5, 0.36, 0.2, 0.18, '#f2a02c');
     c.fillStyle = '#d9483b'; c.beginPath(); c.arc(W * 0.3, H * 0.66, H * 0.07, Math.PI, 0); c.lineTo(W * 0.3, H * 0.82); c.closePath(); c.fill();
     write(c, W, H * 0.22, 'SCHOOL MAP', 0.62, '#14233f', 0.55);
   }, 1.15, 0.86),
