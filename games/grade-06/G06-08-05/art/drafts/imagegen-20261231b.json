@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-08-05/art/drafts/imagegen-20261231b",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "painting-milk-still-life.png",
+   "prompt": "Painterly, richly textured, realistic-stylised art for a premium evening puzzle game set in an old painter's studio, for players aged 11-12. Warm lamp light against deep cool night blues, muted earthy palette (umber, ochre, terracotta, deep teal, cream). Calm, quiet, beautiful. An original oil painting, visible brush strokes, straight front view, the painting fills the whole image: still life with one tall clear glass milk bottle full of white milk, with no label and no cap, in the middle. No wine, no alcohol and two apples at equal distance on both sides on a cream cloth, warm side light from the left, dark brown background. Landscape 1536x1024. No text, no letters, no numbers, no signature, no logos, no watermarks, no people, no faces, no UI elements, no frames around the image. The frame shows only the painting itself.",
+   "references": []
+  }
+ ]
+}

@@ -57,8 +57,9 @@
       smooth([[-0.5, 1.02], [-0.2, 0.93], [0.28, 0.97], [0.34, 0.9], [0.22, 0.72], [0.22, 0.5], [0.5, 0.26], [0.66, -0.14], [0.62, -0.52], [0.42, -0.84], [0.3, -0.9], [0.38, -1.03], [-0.38, -1.03], [-0.3, -0.9], [-0.42, -0.84], [-0.62, -0.52], [-0.66, -0.14], [-0.5, 0.26], [-0.22, 0.5], [-0.22, 0.72], [-0.3, 0.88]], 5),
       tube([[0.22, 0.8], [0.52, 0.86], [0.8, 0.72], [0.93, 0.45], [0.88, 0.16], [0.72, -0.05], [0.56, -0.16]], 0.15),
     ],
+    // Cam süt şişesi (etiketsiz): geniş ağız halkası, kısa boyun, yuvarlak omuz.
     sise: [
-      [[-0.15, 1.2], [0.15, 1.2], [0.15, 1.08], [0.12, 1.07], [0.13, 0.62], [0.17, 0.48], [0.32, 0.33], [0.42, 0.18], [0.45, 0.0], [0.45, -0.98], [0.4, -1.1], [-0.4, -1.1], [-0.45, -0.98], [-0.45, 0.0], [-0.42, 0.18], [-0.32, 0.33], [-0.17, 0.48], [-0.13, 0.62], [-0.12, 1.07], [-0.15, 1.08]],
+      smooth([[-0.25, 1.14], [0.25, 1.14], [0.26, 1.04], [0.2, 0.99], [0.2, 0.74], [0.3, 0.55], [0.45, 0.32], [0.48, 0.05], [0.48, -0.92], [0.4, -1.08], [-0.4, -1.08], [-0.48, -0.92], [-0.48, 0.05], [-0.45, 0.32], [-0.3, 0.55], [-0.2, 0.74], [-0.2, 0.99], [-0.26, 1.04]], 3),
     ],
     armut: [
       smooth(mirror([[0, 0.68], [0.19, 0.62], [0.27, 0.42], [0.3, 0.16], [0.47, -0.1], [0.68, -0.42], [0.66, -0.72], [0.46, -0.94], [0.2, -1.0], [0, -0.93]])),
@@ -89,6 +90,12 @@
       smooth([[-0.44, 0.36], [-0.2, 0.55], [0.2, 0.55], [0.44, 0.36]], 5),
       leaf(0, 0.66, 0.15, 0.12, 0),
     ],
+    // Temel biçimler ve düzen parçaları.
+    kure: [Array.from({ length: 36 }, (_, i) => [Math.cos((i / 36) * 6.2832) * 0.9, Math.sin((i / 36) * 6.2832) * 0.9])],
+    silindir: [smooth([[-0.5, 0.95], [0, 1.05], [0.5, 0.95], [0.52, 0.8], [0.52, -0.8], [0.5, -0.95], [0, -1.05], [-0.5, -0.95], [-0.52, -0.8], [-0.52, 0.8]], 3)],
+    koni: [[[0, 1.1], [0.8, -0.85], [0.45, -1.0], [-0.45, -1.0], [-0.8, -0.85]]],
+    kitap: [[[-1.0, 0.36], [1.0, 0.36], [1.0, -0.36], [-1.0, -0.36]]],
+    kase: [smooth([[-0.95, 0.4], [0.95, 0.4], [0.8, -0.1], [0.45, -0.45], [0.42, -0.6], [-0.42, -0.6], [-0.45, -0.45], [-0.8, -0.1]], 4)],
   };
 
   // Bir yatay çizgide çokgenlerin birleşimi: [x0, x1] aralıkları.
@@ -118,87 +125,132 @@
     const wx = WALL[0] + u, wy = WALL[1] + v;
     return [LAMP[0] + s * (wx - LAMP[0]), LAMP[1] + s * (wy - LAMP[1]), LAMP[2] * (1 - s)];
   };
-  const centre = () => ray(0, 0, DEPTH);
+  const centre = (tx = 0, ty = 0) => ray(tx, ty, DEPTH);
 
   const OFFS = [0.55, -0.8, 0.2, 1, -0.45, 0.75, -1, 0.35, -0.2, 0.9, -0.65, 0.05];
+  const rnd = (seed) => { let n = (seed * 2654435761) >>> 0 || 1; return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296); };
+  const insideAt = (polys, x, y) => spans(polys, y, false).some(([a, b]) => x >= a && x <= b);
   const cache = new Map();
-  // Heykel: ince dilimlerden şeritler; her şerit ışın boyunca başka derinlikte. axis 'y' → yatay şeritler,
-  // axis 'x' → dikey şeritler (yukarı-aşağı çevirme görevleri).
-  function sculpture(name, axis = 'y') {
-    const key = `${name}:${axis}`;
+  // Heykel: hedef siluetin her noktası lamba ışını üzerinde başka bir derinliğe konur.
+  // style: 'slats' yatay şeritler, 'posts' dikey şeritler, 'shards' kırık parçalar. k: boy, (tx,ty): duvardaki yeri.
+  // Ayrıca siluetin içinde kalan "şaşırtmaca" parçalar kameradan bakınca dış çizgiyi gizler; doğru duruşta gölgeye eklenmez.
+  function sculpture(name, o = {}) {
+    const { style = 'slats', k = 1, tx = 0, ty = 0, decoys = true } = o;
+    const key = `${name}:${style}:${k}:${tx}:${ty}:${decoys}`;
     if (cache.has(key)) return cache.get(key);
-    const polys = SILHOUETTES[name], swap = axis === 'x';
-    let lo = Infinity, hi = -Infinity;
-    for (const p of polys) for (const q of p) { const v = swap ? q[0] : q[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    const STRIP = 0.27, STEP = 0.03, TH = 0.014, AMP = 0.056, WAVE = 0.028;
-    const tri = [];
+    const polys = SILHOUETTES[name], swap = style === 'posts';
+    let lo = Infinity, hi = -Infinity, xl = Infinity, xh = -Infinity, yl = Infinity, yh = -Infinity;
+    for (const p of polys) for (const q of p) { const v = swap ? q[0] : q[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); xl = Math.min(xl, q[0]); xh = Math.max(xh, q[0]); yl = Math.min(yl, q[1]); yh = Math.max(yh, q[1]); }
+    const STRIP = style === 'shards' ? 0.33 : 0.27, STEP = 0.033, TH = 0.014, AMP = 0.075, WAVE = 0.03;
+    const tri = [], part = []; // part: her üçgenin şerit numarası (renk için)
     const n = Math.ceil((hi - lo) / STEP);
     const at = (a, b, strip, side) => {
-      const s = DEPTH + OFFS[strip % OFFS.length] * AMP + WAVE * Math.sin(a * 2.4 + strip * 1.9) + side * TH;
-      return swap ? ray(b, a, s) : ray(a, b, s);
+      const s = DEPTH + OFFS[((strip % 12) + 12) % 12] * AMP + WAVE * Math.sin(a * 2.4 + strip * 1.9) + side * TH;
+      return swap ? ray(tx + b * k, ty + a * k, s) : ray(tx + a * k, ty + b * k, s);
     };
-    const quad = (a, b, c, d) => { tri.push(...a, ...b, ...c, ...a, ...c, ...d); };
+    const quad = (a, b, c, d, id) => { tri.push(...a, ...b, ...c, ...a, ...c, ...d); part.push(id, id); };
     for (let i = 0; i < n; i++) {
       const y0 = lo + i * STEP, y1 = Math.min(hi, y0 + STEP);
-      const strip = Math.floor((i * STEP) / STRIP);
+      const row = Math.floor((i * STEP) / STRIP);
       const mid = spans(polys, (y0 + y1) / 2, swap);
       const bot = spans(polys, y0 + 1e-4, swap), top = spans(polys, y1 - 1e-4, swap);
       const match = bot.length === mid.length && top.length === mid.length;
-      mid.forEach((m, k) => {
-        const b = match ? bot[k] : m, t = match ? top[k] : m;
-        const parts = Math.max(1, Math.ceil((Math.max(b[1], t[1]) - Math.min(b[0], t[0])) / 0.16));
+      mid.forEach((m, c) => {
+        const b = match ? bot[c] : m, t = match ? top[c] : m;
+        const parts = Math.max(1, Math.ceil((Math.max(b[1], t[1]) - Math.min(b[0], t[0])) / 0.17));
+        let first = 0, last = 0;
         for (let j = 0; j < parts; j++) {
           const f = j / parts, g = (j + 1) / parts;
           const p = [b[0] + (b[1] - b[0]) * f, y0], q = [b[0] + (b[1] - b[0]) * g, y0];
-          const r = [t[0] + (t[1] - t[0]) * g, y1], s = [t[0] + (t[1] - t[0]) * f, y1];
-          for (const side of [-1, 1]) quad(at(...p, strip, side), at(...q, strip, side), at(...r, strip, side), at(...s, strip, side));
-          quad(at(...p, strip, -1), at(...q, strip, -1), at(...q, strip, 1), at(...p, strip, 1));
-          quad(at(...s, strip, -1), at(...r, strip, -1), at(...r, strip, 1), at(...s, strip, 1));
+          const r = [t[0] + (t[1] - t[0]) * g, y1], u = [t[0] + (t[1] - t[0]) * f, y1];
+          const strip = style === 'shards' ? row * 5 + Math.floor((p[0] + q[0] + (row % 2) * 0.3) / 0.72) * 3 : row;
+          if (j === 0) first = strip;
+          last = strip;
+          for (const side of [-1, 1]) quad(at(...p, strip, side), at(...q, strip, side), at(...r, strip, side), at(...u, strip, side), strip);
+          quad(at(...p, strip, -1), at(...q, strip, -1), at(...q, strip, 1), at(...p, strip, 1), strip);
+          quad(at(...u, strip, -1), at(...r, strip, -1), at(...r, strip, 1), at(...u, strip, 1), strip);
         }
-        quad(at(b[0], y0, strip, -1), at(t[0], y1, strip, -1), at(t[0], y1, strip, 1), at(b[0], y0, strip, 1));
-        quad(at(b[1], y0, strip, -1), at(t[1], y1, strip, -1), at(t[1], y1, strip, 1), at(b[1], y0, strip, 1));
+        quad(at(b[0], y0, first, -1), at(t[0], y1, first, -1), at(t[0], y1, first, 1), at(b[0], y0, first, 1), first);
+        quad(at(b[1], y0, last, -1), at(t[1], y1, last, -1), at(t[1], y1, last, 1), at(b[1], y0, last, 1), last);
       });
     }
-    const mesh = { name, axis, positions: Float32Array.from(tri), centre: centre() };
+    const extras = [];
+    if (decoys) {
+      const r = rnd(name.length * 31 + name.charCodeAt(0) + name.charCodeAt(1)), M = 0.2;
+      for (let tries = 0; tries < 600 && extras.length < 11; tries++) {
+        const x = xl + r() * (xh - xl), y = yl + r() * (yh - yl);
+        if (![[0, 0], [M, 0], [-M, 0], [0, M], [0, -M]].every(([dx, dy]) => insideAt(polys, x + dx, y + dy))) continue;
+        const s = extras.length % 2 ? 0.41 + r() * 0.09 : 0.63 + r() * 0.1;
+        extras.push({ position: ray(tx + x * k, ty + y * k, s), size: (0.09 + r() * 0.06) * k * s, turn: r() * 6.28, kind: extras.length % 4 });
+      }
+    }
+    const mesh = { name, positions: Float32Array.from(tri), part: Int16Array.from(part), centre: centre(tx, ty), extras };
     cache.set(key, mesh);
     return mesh;
   }
 
-  // Duruş: heykel merkezinden geçen eksende derece cinsinden dönüş; lamba ışını ile duvara izdüşüm.
-  const N = 84, SPAN = 3.4; // karşılaştırma ızgarası ve duvarda kapladığı kare
-  function mask(name, axis, deg) {
-    const { positions: P, centre: C } = sculpture(name, axis);
-    const a = (deg * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const grid = new Uint8Array(N * N);
-    const x = [0, 0, 0], y = [0, 0, 0];
-    const k = N / SPAN, ox = WALL[0] - SPAN / 2, oy = WALL[1] - SPAN / 2;
-    for (let i = 0; i < P.length; i += 9) {
-      for (let v = 0; v < 3; v++) {
-        const dx = P[i + v * 3] - C[0], dy = P[i + v * 3 + 1] - C[1], dz = P[i + v * 3 + 2] - C[2];
-        let rx = dx, ry = dy, rz = dz;
-        if (axis === 'y') { rx = dx * ca + dz * sa; rz = -dx * sa + dz * ca; }
-        else { ry = dy * ca - dz * sa; rz = dy * sa + dz * ca; }
-        const px = C[0] + rx, py = C[1] + ry, pz = C[2] + rz;
-        const t = LAMP[2] / (LAMP[2] - pz);
-        x[v] = (LAMP[0] + (px - LAMP[0]) * t - ox) * k;
-        y[v] = (LAMP[1] + (py - LAMP[1]) * t - oy) * k;
-      }
-      const area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
-      if (Math.abs(area) < 1e-9) continue;
+  // Gölge ızgarası: duvarda 5,28 × 3,68 birim; hücre 0,04.
+  const CELL = 0.04, W = 132, H = 92;
+  const norm = (d) => ((Math.round(d) % 360) + 360) % 360;
+  const axisRay = (() => { const c = centre(), d = [c[0] - LAMP[0], c[1] - LAMP[1], c[2] - LAMP[2]], l = Math.hypot(...d); return d.map((v) => v / l); })();
+  /** Parçayı merkezinde döndür: önce öne-arkaya (pitch), sonra yana (yaw), sonra lamba ışını etrafında burma (roll). */
+  function rotate(x, y, z, pose) {
+    const P = ((pose.pitch || 0) * Math.PI) / 180, Y = ((pose.yaw || 0) * Math.PI) / 180, T = ((pose.roll || 0) * Math.PI) / 180;
+    let c = Math.cos(P), s = Math.sin(P);
+    [y, z] = [y * c - z * s, y * s + z * c];
+    c = Math.cos(Y); s = Math.sin(Y);
+    [x, z] = [x * c + z * s, -x * s + z * c];
+    if (T) {
+      const [a, b, d] = axisRay; c = Math.cos(T); s = Math.sin(T);
+      const dot = (a * x + b * y + d * z) * (1 - c);
+      [x, y, z] = [x * c + (b * z - d * y) * s + a * dot, y * c + (d * x - a * z) * s + b * dot, z * c + (a * y - b * x) * s + d * dot];
+    }
+    return [x, y, z];
+  }
+  const masks = new Map();
+  /** piece = { shape, style, k, at: [tx, ty] }; dönüş tam dereceye yuvarlanır. */
+  function mask(piece, pose = {}) {
+    const [tx, ty] = piece.at || [0, 0];
+    const key = `${piece.shape}:${piece.style}:${piece.k}:${tx}:${ty}:${piece.decoys}:${norm(pose.yaw || 0)}:${norm(pose.pitch || 0)}:${norm(pose.roll || 0)}`;
+    let grid = masks.get(key);
+    if (grid) return grid;
+    const mesh = sculpture(piece.shape, { style: piece.style, k: piece.k, tx, ty, decoys: piece.decoys });
+    const C = mesh.centre, rot = { yaw: norm(pose.yaw || 0), pitch: norm(pose.pitch || 0), roll: norm(pose.roll || 0) };
+    grid = new Uint8Array(W * H);
+    const ox = WALL[0] - (W * CELL) / 2, oy = WALL[1] - (H * CELL) / 2;
+    const xs = [0, 0, 0], ys = [0, 0, 0];
+    const project = (i, v, px, py, pz) => {
+      const [rx, ry, rz] = rotate(px - C[0], py - C[1], pz - C[2], rot);
+      const t = LAMP[2] / Math.max(0.3, LAMP[2] - (C[2] + rz));
+      xs[v] = (LAMP[0] + (C[0] + rx - LAMP[0]) * t - ox) / CELL;
+      ys[v] = (LAMP[1] + (C[1] + ry - LAMP[1]) * t - oy) / CELL;
+    };
+    const fill = () => {
+      const area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0]);
+      if (Math.abs(area) < 1e-9) return;
       const sign = area > 0 ? 1 : -1;
-      const x0 = Math.max(0, Math.floor(Math.min(x[0], x[1], x[2]))), x1 = Math.min(N - 1, Math.ceil(Math.max(x[0], x[1], x[2])));
-      const y0 = Math.max(0, Math.floor(Math.min(y[0], y[1], y[2]))), y1 = Math.min(N - 1, Math.ceil(Math.max(y[0], y[1], y[2])));
+      const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(W - 1, Math.ceil(Math.max(...xs)));
+      const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(H - 1, Math.ceil(Math.max(...ys)));
       for (let gy = y0; gy <= y1; gy++) {
         const cy = gy + 0.5;
         for (let gx = x0; gx <= x1; gx++) {
           const cx = gx + 0.5;
-          if (((x[1] - x[0]) * (cy - y[0]) - (y[1] - y[0]) * (cx - x[0])) * sign < -1e-7) continue;
-          if (((x[2] - x[1]) * (cy - y[1]) - (y[2] - y[1]) * (cx - x[1])) * sign < -1e-7) continue;
-          if (((x[0] - x[2]) * (cy - y[2]) - (y[0] - y[2]) * (cx - x[2])) * sign < -1e-7) continue;
-          grid[gy * N + gx] = 1;
+          if (((xs[1] - xs[0]) * (cy - ys[0]) - (ys[1] - ys[0]) * (cx - xs[0])) * sign < -1e-7) continue;
+          if (((xs[2] - xs[1]) * (cy - ys[1]) - (ys[2] - ys[1]) * (cx - xs[1])) * sign < -1e-7) continue;
+          if (((xs[0] - xs[2]) * (cy - ys[2]) - (ys[0] - ys[2]) * (cx - xs[2])) * sign < -1e-7) continue;
+          grid[gy * W + gx] = 1;
         }
       }
+    };
+    const P = mesh.positions;
+    for (let i = 0; i < P.length; i += 9) { for (let v = 0; v < 3; v++) project(i, v, P[i + v * 3], P[i + v * 3 + 1], P[i + v * 3 + 2]); fill(); }
+    for (const e of mesh.extras) { // şaşırtmaca: küçük eşkenar dörtgen
+      const [px, py, pz] = e.position, h = e.size * 0.6;
+      const q = [[h, 0], [0, h], [-h, 0], [0, -h]];
+      for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) { [a, b, c].forEach((n, v) => project(0, v, px + q[n][0], py + q[n][1], pz)); fill(); }
     }
+    if (masks.size > 1500) masks.clear();
+    masks.set(key, grid);
     return grid;
   }
   function overlap(a, b) {
@@ -206,18 +258,25 @@
     for (let i = 0; i < a.length; i++) { both += a[i] & b[i]; any += a[i] | b[i]; }
     return any ? both / any : 0;
   }
-  const targets = new Map(), scores = new Map();
-  const norm = (d) => ((Math.round(d) % 360) + 360) % 360;
-  /** Gölgenin hedef siluetle örtüşmesi (0–1), tam derece adımında; sonuç saklanır. */
-  function score(name, axis, deg) {
-    const d = norm(deg), key = `${name}:${axis}:${d}`;
-    if (scores.has(key)) return scores.get(key);
-    const t = `${name}:${axis}`;
-    if (!targets.has(t)) targets.set(t, mask(name, axis, 0));
-    const s = overlap(targets.get(t), mask(name, axis, d));
-    scores.set(key, s);
-    return s;
+  // Izgarayı (du, dv) duvar birimi kaydırıp hedefe ekle.
+  function stamp(out, grid, du, dv) {
+    const sx = Math.round(du / CELL), sy = Math.round(dv / CELL);
+    for (let y = Math.max(0, sy); y < Math.min(H, H + sy); y++) for (let x = Math.max(0, sx); x < Math.min(W, W + sx); x++) out[y * W + x] |= grid[(y - sy) * W + (x - sx)];
+    return out;
+  }
+  /** Bütün parçaların birlikte gölgesi hedefle ne kadar örtüşüyor (0–1). poses: [{yaw,pitch,roll,u,v}] */
+  function score(pieces, poses) {
+    const want = new Uint8Array(W * H), have = new Uint8Array(W * H);
+    pieces.forEach((p, i) => { stamp(want, mask(p), 0, 0); stamp(have, mask(p, poses[i]), poses[i].u || 0, poses[i].v || 0); });
+    return overlap(want, have);
+  }
+  const turned = new Map();
+  /** Tek parçanın yalnız duruşu (yeri sayılmadan). */
+  function pose(piece, p) {
+    const key = `${piece.shape}:${piece.style}:${piece.k}:${(piece.at || [0, 0]).join(',')}:${piece.decoys}:${norm(p.yaw || 0)}:${norm(p.pitch || 0)}:${norm(p.roll || 0)}`;
+    if (!turned.has(key)) turned.set(key, overlap(mask(piece), mask(piece, p)));
+    return turned.get(key);
   }
 
-  window.GOLGE_SHAPES = { LAMP, WALL, DEPTH, SILHOUETTES, sculpture, mask, overlap, score, spans, centre };
+  window.GOLGE_SHAPES = { LAMP, WALL, DEPTH, CELL, W, H, SILHOUETTES, sculpture, mask, overlap, stamp, score, pose, spans, centre, rotate, axisRay };
 })();

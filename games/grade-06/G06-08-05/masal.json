@@ -6,12 +6,13 @@
  "entry": "games/G06-08-05/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1. oda yalnız nesneleri temel biçimlerle ilişkilendirme (s.151) ve simetrik üçgen düzenin örneğini gösterir; düzeni kurma ve sınama sonraki görevlerdedir. Işık, gölge ve ton programda bu çıktıda yoktur: oyundaki gölge bulmacası oynanış aracıdır, lamba/ton görevleri zenginleştirmedir. Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
+ "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4. seviyeler nesne biçimi ve oran hazırlığıdır; 5, 8, 9, 11-20. seviyelerde öğrenci simetrik üçgen natürmortu kendi yerleştirmesiyle kurar. Lamba görevleri (6, 7, 10) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
  "outcomeIds": [
   "G6-GS-6"
  ],
  "rulesDeps": [
-  "shapes.js"
+  "shapes.js",
+  "levels.js"
  ],
  "levels": [
   {
@@ -22,9 +23,218 @@
     "G6-GS-6"
    ],
    "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L02",
+   "title": "İki yöne dönenler",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L03",
+   "title": "Burarak doğrult",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L04",
+   "title": "İki parça, iki boy",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L05",
+   "title": "Üç gölgeden üçgen",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L06",
+   "title": "Lamba ve boy",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L07",
+   "title": "Işığın yönü",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_ISIK"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L08",
+   "title": "Biçimlerden düzen",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L09",
+   "title": "Gölgenin sahibi",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_BICIM"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L10",
+   "title": "İki gölge, tek lamba",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L11",
+   "title": "Rafta üçgen",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_TEPE"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L12",
+   "title": "Gerçek masa",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_ARALIK",
+    "E_SAYI",
+    "E_CAKISMA"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L13",
+   "title": "Bozulan denge",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_DENGE"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L14",
+   "title": "Kitabın üstünde",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_AYNI"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L15",
+   "title": "Örtünün sırrı",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": []
+  },
+  {
+   "levelId": "G06-08-05-L16",
+   "title": "Oran ustası",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_ORAN"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L17",
+   "title": "Eskiz defteri",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_EKSEN"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L18",
+   "title": "Eşleşen yanlar",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_ESIT"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L19",
+   "title": "Sipariş natürmort",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_ODAK"
+   ]
+  },
+  {
+   "levelId": "G06-08-05-L20",
+   "title": "Galeri gecesi",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-GS-6"
+   ],
+   "errorCodes": [
+    "E_GALERI"
+   ]
   }
  ],
- "errorToLevel": {},
+ "errorToLevel": {
+  "E_TEPE": "G06-08-05-L11",
+  "E_ARALIK": "G06-08-05-L12",
+  "E_SAYI": "G06-08-05-L12",
+  "E_CAKISMA": "G06-08-05-L12",
+  "E_DENGE": "G06-08-05-L13",
+  "E_AYNI": "G06-08-05-L14",
+  "E_ORAN": "G06-08-05-L16",
+  "E_EKSEN": "G06-08-05-L17",
+  "E_ESIT": "G06-08-05-L18",
+  "E_ODAK": "G06-08-05-L19",
+  "E_BICIM": "G06-08-05-L09",
+  "E_ISIK": "G06-08-05-L07",
+  "E_GALERI": "G06-08-05-L20"
+ },
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
   "components": [

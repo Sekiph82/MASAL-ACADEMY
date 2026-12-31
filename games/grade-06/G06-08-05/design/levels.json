@@ -1,6 +1,52 @@
 {
-  "version": 1,
-  "beats": [
-    { "id": "unit-1", "kind": "teach", "intendedDifficulty": 1, "rules": ["K1", "K2"], "newConcepts": ["temel biçim", "simetrik üçgen kompozisyon"], "goal": "Havadaki nesneleri çevirip gölgedeki natürmort nesnelerini bul", "minutes": 6 }
-  ]
+ "version": 1,
+ "beats": [
+  {
+   "id": "unit-1",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [],
+   "goal": "Gölgedeki natürmort nesnelerini bul",
+   "minutes": 8
+  },
+  {
+   "id": "unit-2",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "Biçimlerle ve ışıkla düzen kur",
+   "minutes": 8
+  },
+  {
+   "id": "unit-3",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K2",
+    "K3"
+   ],
+   "newConcepts": [],
+   "goal": "Simetrik üçgeni kendin kur",
+   "minutes": 8
+  },
+  {
+   "id": "unit-4",
+   "kind": "test",
+   "intendedDifficulty": 4,
+   "rules": [
+    "K3",
+    "K4"
+   ],
+   "newConcepts": [],
+   "goal": "Kendi natürmortunu tasarla",
+   "minutes": 8
+  }
+ ]
 }

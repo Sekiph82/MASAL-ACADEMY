@@ -4,7 +4,7 @@
  "tagline": "Tuhaf parçaları çevir, gölgedeki natürmortu bul",
  "knowledgeGoal": "Natürmort nesnelerini biçimleriyle tanır; simetrik üçgen kompozisyon düzeninde natürmort kurar.",
  "genre": "gölge bulmacası",
- "minutes": 6,
+ "minutes": 45,
  "entry": "game/index.html",
  "viewport": {
   "width": 1400,
@@ -14,7 +14,7 @@
   "episodes": 4,
   "randomEpisodes": 8,
   "idleEpisodes": 2,
-  "maxSteps": 600,
+  "maxSteps": 6000,
   "minWinSteps": 20,
   "rollouts": 1,
   "rolloutDepth": 6
@@ -36,13 +36,13 @@
     "atölyesindesin"
    ],
    "goal": [
-    "sır"
+    "gölge"
    ],
    "firstAction": [
-    "Lambayı"
+    "Başla"
    ],
    "confirmed": [
-    "ışıklar"
+    "ışık"
    ],
    "nextAction": [
     "sürükle"

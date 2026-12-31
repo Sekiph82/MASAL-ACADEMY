@@ -1,9 +1,51 @@
 {
-  "version": 1,
-  "goal": "Natürmort nesnelerini temel biçimleriyle tanımak ve simetrik üçgen kompozisyon kurmak",
-  "learner": "6. sınıf öğrencisi; kompozisyonda vurguyu bildiği kabul edilir (program s.150).",
-  "rules": [
-    { "id": "K1", "kind": "skill", "statement": "Natürmorttaki nesneler küre ve silindir gibi temel biçimlerle ilişkilendirilebilir.", "source": "TYMM Görsel Sanatlar, GS.6.4.1 öğrenme-öğretme uygulamaları, s.151", "boundary": "approximate", "misconception": "Her nesne ayrı ve karmaşık bir biçimdir.", "misconceptionSource": "tasarım varsayımı; öğretmen incelemesi yok", "mechanic": "Gölge yerine oturunca nesnenin temel biçimi söylenir.", "verification": "Gölge eşleşmesi shapes.js örtüşme hesabıyla" },
-    { "id": "K2", "kind": "skill", "statement": "Simetrik üçgen düzende odak nesne tepededir, diğerleri iki yanda eşit aralıkla daha aşağıdadır.", "source": "TYMM Görsel Sanatlar, GS.6.4.1, s.151", "boundary": "exact", "misconception": "Nesneler yan yana dizilince de üçgen olur.", "misconceptionSource": "tasarım varsayımı", "mechanic": "1. oda sonunda bulunan nesneler masada dizilir, üçgen ve simetri ekseni çizilir.", "verification": "Masa yerleşimi simetrik (birim testi)" }
-  ]
+ "version": 1,
+ "goal": "Natürmort nesnelerini temel biçimleriyle tanımak ve simetrik üçgen kompozisyon kurmak",
+ "learner": "6. sınıf öğrencisi; kompozisyonda vurguyu bildiği kabul edilir (program s.150).",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "skill",
+   "statement": "Natürmorttaki nesneler küre ve silindir gibi temel biçimlerle ilişkilendirilebilir.",
+   "source": "TYMM Görsel Sanatlar, GS.6.4.1 öğrenme-öğretme uygulamaları, s.151",
+   "boundary": "approximate",
+   "misconception": "Her nesne ayrı ve karmaşık bir biçimdir.",
+   "misconceptionSource": "tasarım varsayımı; öğretmen incelemesi yok",
+   "mechanic": "Gölge yerine oturunca nesnenin temel biçimi söylenir.",
+   "verification": "Gölge eşleşmesi shapes.js örtüşme hesabıyla"
+  },
+  {
+   "id": "K2",
+   "kind": "skill",
+   "statement": "Simetrik üçgen düzende odak nesne tepededir, diğerleri iki yanda eşit aralıkla daha aşağıdadır.",
+   "source": "TYMM Görsel Sanatlar, GS.6.4.1, s.151",
+   "boundary": "exact",
+   "misconception": "Nesneler yan yana dizilince de üçgen olur.",
+   "misconceptionSource": "tasarım varsayımı",
+   "mechanic": "Öğrenci üç nesneyi kendisi yerleştirir; tepe, eşit aralık ve eksen ölçülür, yanlışın nedeni çizgiyle gösterilir.",
+   "verification": "rules.js judge() birim testleri"
+  },
+  {
+   "id": "K3",
+   "kind": "skill",
+   "statement": "Denge ve simetri ekseni yerleştirmeyle kurulur ve onarılır.",
+   "source": "TYMM Görsel Sanatlar, GS.6.4.1, s.150-151",
+   "boundary": "approximate",
+   "misconception": "Kompozisyon rastgele dizmektir.",
+   "misconceptionSource": "tasarım varsayımı",
+   "mechanic": "Rafta, masada ve dengeyi onarma görevlerinde neden kodlu geri bildirim.",
+   "verification": "rules.js birim testleri"
+  },
+  {
+   "id": "K4",
+   "kind": "skill",
+   "statement": "Oran-orantı ve yerleştirme kurallarıyla kendi natürmortunu tasarlar.",
+   "source": "TYMM Görsel Sanatlar, GS.6.4.1, s.150-151",
+   "boundary": "approximate",
+   "misconception": "Kompozisyon rastgele dizmektir.",
+   "misconceptionSource": "tasarım varsayımı",
+   "mechanic": "Oran, taslak, sipariş ve galeri görevleri.",
+   "verification": "rules.js birim testleri"
+  }
+ ]
 }
