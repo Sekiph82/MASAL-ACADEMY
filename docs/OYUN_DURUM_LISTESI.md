@@ -154,7 +154,7 @@
 | Zaman ve Bilgi | Sahur, iftar, orucun kazanımları ve iftar duası | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kavram Adası | Doğduğu çevre, çocukluğu, gençliği ve Fil suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sağlıklı Seçimler | Günlük yaşamda ahlaki seçimler ve sorumluluk | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Animal Crossing. Tasarımı ve yapımı başlamadı. |
+| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 💡 Fikri seçildi | Sırada: boşalan ilk ajana verilecek (sahip kararı, 31 Aralık). Örnek oyun: Boulder Cove. |
 | Karar Yolculuğu | Doğru sözlülük, adap ve nezaket | 💡 Fikri seçildi | Örnek oyun seçildi: Last Bus. Tasarımı ve yapımı başlamadı. |
 | Kültür Müzesi | Gelenek, edebiyat ve musikide dinî motifler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bilgi Hazinesi | Bütün üniteler ve dua anlamlarının tekrarı | 💡 Fikri seçildi | Örnek oyun seçildi: Arithmancy Academy. Tasarımı ve yapımı başlamadı. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | ⚪ Başlanmadı | Sırada: boşalan ikinci ajana verilecek (sahip kararı, 31 Aralık). Fikir: gölge bulmacası. |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |

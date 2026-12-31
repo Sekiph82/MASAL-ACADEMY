@@ -83,6 +83,8 @@ Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OY
 | 9 | Bug Hunter (07-11) | Slippy (sahibin kendi oyunu) | Sahibin | BTY.6.6.2: hata ayıklama |
 | 10 | Holiday Adventure (04-10) | Whatajong (mahjong taş eşleme) | MIT; resim ve müzik alınmaz | ENG.6.6: ülkeler, milliyetler, diller ve kültürel etkinlikler. Türkiye ↔ Turkish: ülke ile milliyet ya da dil eşlenir, yalnız üstü açık taşlar |
 
+**Sahip kararı 2026-12-31:** boşalan ilk iki ajana bir Din Kültürü ve bir Görsel Sanatlar oyunu verilir; 8. sıradan önce gelir. Seçilenler: **İyilik Şehri (06-07)**, DKAB.6.3.2 ve 6.3.4, örnek Boulder Cove ([mint-playground](https://github.com/mintdotgg/mint-playground), MIT; yapımda yeniden doğrulanacak) ve **Gölge Atölyesi (08-05)**, GS.6.4.1, gölge bulmacası fikri (Three.js Lighting Lab, lisans yok: kod alınmaz).
+
 Lisans bilgileri 1–5, 7 ve 8. sıralar için 2026-12-26'da depolardan ve PhET'in sitesinden okundu. Her oyunun ilk işi: kaynağı gerçekten oynamak, lisansı dosya dosya kontrol etmek, oyunu programdaki çıktıya uyarlamak.
 
 **Güneş Kasabası (02-20):** sahip seçti (2026-12-26), FB.6.4.7. Program s.127 ve s.130 eleştirel değerlendirme istiyor: yalnız panel yerleştirmek yetmez, kullanımın yarar ve sınırları tartılır. İncelenecek örnekler (lisansları henüz doğrulanmadı): HELIOS – The Longest Day, YosanAI solar-power-tower-simulation. Katalog, konu sırası ve kart resmi değişti (2026-12-26). Tasarım başlarken değişecek kayıtlar (hâlâ Karanlık Şehir yazıyor): level-plans, game-plans/02.md, GAME_CONTENT_PLAN.md.
