@@ -305,3 +305,64 @@ describe('G06-10-04 kaleci', () => {
     expect(goals).toBeGreaterThan(10);
   });
 });
+
+describe('G06-10-04 mola ve maç kuralları', () => {
+  it('maç süresi: süre bitince süren maç sonuna dek oynanır, sonra sıradaki seviye sunulur', () => {
+    const H = fresh(); H.S.done[0] = true; H.S.open[1] = true; H.S.free = 1; H.S.screen = 'done';
+    H.api.step('hizli'); H.api.step('mac-orta');
+    for (let i = 0; i < 90; i++) R.tik(H.S, {});
+    expect([H.S.free, H.S.w.mode !== 'son']).toEqual([0, true]);
+    expect(H.api.legalActions().map((a: any) => a.id)).toContain('sonraki');
+    for (let i = 0; i < 60 * 200 && H.S.w.mode !== 'son'; i++) R.tik(H.S, {});
+    expect(H.api.legalActions().map((a: any) => a.id)).toEqual(['sonraki', 'geri', 'bekle']);
+    H.api.step('geri');
+    expect(H.api.legalActions().map((a: any) => a.id)).not.toContain('hizli');
+  });
+
+  it('serbest çalışma da aynı süreyi harcar', () => {
+    const H = fresh(); H.S.done[0] = true; H.S.free = 1; H.S.screen = 'done';
+    H.api.step('hizli'); H.api.step('serbest');
+    for (let i = 0; i < 90; i++) R.tik(H.S, {});
+    expect([H.S.free, H.S.w.mode]).toEqual([0, 'son']);
+  });
+
+  it('taç elle atılır: top baş üstünde durur, rakip alamaz, atılınca uçar', () => {
+    const w = SAHA.match(3, 'zor'); Object.assign(w.ball, { owner: null, x: 0, z: SAHA.W + 0.5, y: 0, vx: 0, vz: 0, last: 3 }); w.ball.lock = 3; w.ball.lockT = 1;
+    for (let i = 0; i < 200; i++) SAHA.tick(w, {});
+    expect(w.mode).toBe('play'); // çizgide beklemek yeniden taç saymaz
+    Object.assign(w.ball, { owner: null, x: 0, z: SAHA.W + 0.5, y: 0, vx: 0, vz: 0, last: 3 }); w.ball.lock = 3; w.ball.lockT = 1; w.hands = null;
+    for (let i = 0; i < 70; i++) SAHA.tick(w, {});
+    expect(w.hands).toBeTruthy();
+    expect(w.ball.y).toBeGreaterThan(1.4);
+    const taker = w.ball.owner;
+    for (let i = 0; i < 90 && w.hands; i++) SAHA.tick(w, {});
+    expect([w.hands, w.ball.owner === taker]).toEqual([null, false]);
+  });
+
+  it('ceza alanında faul penaltıdır; dışında serbest vuruş', () => {
+    const at = (x: number) => {
+      const w = SAHA.match(2, 'orta'); for (const p of w.players) { p.x = 0; p.z = p.id - 4; }
+      const me = w.players[3], foe = w.players[7]; me.x = x + 0.4; me.z = 0; foe.x = x; foe.z = 0; w.ctl = 3;
+      Object.assign(w.ball, { owner: foe.id, x: x - 3, z: 0 });
+      SAHA.tick(w, { ara: true, x: -1 }); for (let i = 0; i < 20; i++) SAHA.tick(w, {});
+      return w;
+    };
+    expect(at(-5).restart?.why ?? 'faul').toBe('faul');
+    const p = at(-17);
+    expect(p.restart.why).toBe('penalti');
+    expect(p.restart.x).toBeCloseTo(-(SAHA.L - 4));
+    for (let i = 0; i < 70; i++) SAHA.tick(p, {});
+    expect(p.pen).toBeTruthy();
+    for (const q of p.players) if (!q.keeper && q.id !== p.pen.id) expect(q.x).toBeGreaterThan(-(SAHA.L - 6.5));
+  });
+
+  it('golden sonra top fileden düşer ve dışarı yuvarlanır', () => {
+    const w = SAHA.match(4, 'orta'); w.players.forEach((p: any) => { if (p.keeper) p.z = -2.2; });
+    Object.assign(w.ball, { owner: null, x: SAHA.L - 0.1, z: 2, y: 1.4, vx: 12, vz: 0, vy: 0, last: 3, shot: null });
+    SAHA.tick(w, {});
+    expect(w.mode).toBe('gol');
+    for (let i = 0; i < 150; i++) SAHA.tick(w, {});
+    expect(w.ball.y).toBeLessThan(0.05);
+    expect(w.ball.x).toBeLessThan(SAHA.L);
+  });
+});

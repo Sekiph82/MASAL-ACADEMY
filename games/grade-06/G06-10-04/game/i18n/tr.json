@@ -341,5 +341,6 @@
  "ui.slowOffer": "Yavaş oynamak için üstteki kaplumbağaya dokun.",
  "ui.goal.mine": "SENİN KALEN",
  "ui.goal.theirs": "RAKİP KALE",
- "ui.attack": "Senin hücumun"
+ "ui.attack": "Senin hücumun",
+ "ui.throwHow": "Taç sende: Pas düğmesine bas, elle at."
 }

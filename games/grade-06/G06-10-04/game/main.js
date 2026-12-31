@@ -546,7 +546,7 @@ import * as ERA from './era-graphics.js';
     if (!force && sig === saved) return;
     saved = sig; bridge.emit('save', { snapshot: K.api.snapshot() });
   }
-  let wasResult = null, wasMode = null;
+  let wasResult = null, wasMode = null, wasThrow = null;
   function effects() {
     const S = K.S, w = S.w, now = performance.now();
     if (!w) { wasResult = wasMode = null; return; }
@@ -565,6 +565,10 @@ import * as ERA from './era-graphics.js';
     const result = w.drill?.result || null;
     if (result && result !== wasResult) { resultAt = now + 800; SES.play(result === 'ok' ? 'ok' : 'again'); }
     wasResult = result;
+    // taç sende: nasıl atılacağı bir kez söylenir
+    const myThrow = !w.drill && w.hands?.id === w.ctl ? w.hands.id : null;
+    if (myThrow !== null && wasThrow === null) toast(t('ui.throwHow'), false, 3000);
+    wasThrow = myThrow;
     if (w.mode !== wasMode) {
       const word = { tac: 'ui.throw', korner: 'ui.corner', kale: 'ui.goalKick', penalti: 'ui.penalty' }[w.mode];
       if (word && !w.drill) { toast(t(word)); SES.play('whistle'); }
@@ -758,7 +762,7 @@ import * as ERA from './era-graphics.js';
     if (window.__KB) window.__KB = {};
     // uzaktan bakılan görevlerde çocuklar biraz büyütülür (tahta görevinde taş gibi daha da iri)
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
-    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : 1.75, cam.camZ / 14)) : 1;
+    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : 2.25, cam.camZ / (task.board || task.close ? 14 : 12))) : 1;
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const col = f.n % 4, row = Math.floor(f.n / 4), e = 0.5 / 1024;
@@ -772,11 +776,12 @@ import * as ERA from './era-graphics.js';
       if (hop > 0.12) a.air = true; else if (a.air) { a.air = false; a.land = w.t; dust(p.x, p.z, 7); }
       const land = a.land !== undefined && w.t >= a.land ? Math.max(0, 1 - (w.t - a.land) / 0.18) : 0;
       const squash = reduced || f.lying ? 0 : land * 0.12 - (hop > 0.12 ? 0.05 : 0);
-      let wide = CELL * big * (1 + squash), tall = CELL * big * (1 - squash);
+      const size = p.keeper ? Math.min(big, 1.3) : big; // kaleci kale direğinden uzun görünmez
+      let wide = CELL * size * (1 + squash), tall = CELL * size * (1 - squash);
       const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
       const d = p.keeper ? p.dv : null, met = p.keeper && p.met !== undefined && w.t - p.met < 0.5 && (w.ball.owner === p.id || w.t - p.met < 0.1);
       if (f.along) {
-        const g = lying(p, f, w, big);
+        const g = lying(p, f, w, size);
         items.push({ z: p.z, draw: () => D.quad(tx, g.corners, { ...look, flip: g.flip, screen: true }) });
         if (met) gloveBall = { ...g.glove, z: p.z };
         if (window.__KB) window.__KB[p.id] = { ...g.box, lo: g.mouth[0], hi: g.mouth[1], n: f.n };
@@ -784,7 +789,7 @@ import * as ERA from './era-graphics.js';
       }
       let x = p.x;
       if (p.keeper && Math.abs(Math.abs(p.x) - (L - PLANE)) < 1) { // kalede duran kaleci de ağzın içinde görünür
-        const at = D.project(p.x, 0, p.z), s = (CELL * big / 256) * at.s;
+        const at = D.project(p.x, 0, p.z), s = (CELL * size / 256) * at.s;
         const pts = f.sheet === 'gk' ? pose(p.kid, f.n).pts : [[128 - 56, 40], [128 + 56, 246]]; // öbür sayfalarda dik gövde
         const xs = pts.map((pt) => at.x + ((f.flip ? 256 - pt[0] : pt[0]) - 128) * s), ys = pts.map((pt) => at.y + (pt[1] - 246) * s);
         const mouth = mouthOf(p.x > 0 ? 1 : -1), x0 = Math.min(...xs), x1 = Math.max(...xs);
@@ -1065,8 +1070,9 @@ import * as ERA from './era-graphics.js';
     } else acc = 0;
     effects();
     const sig = signature();
-    if (sig !== shown) { shown = sig; relay(); save(); render(); }
+    if (sig !== shown) { shown = sig; relay(); render(); }
     else if (S.screen === 'match') syncControls();
+    save(); // kendi kısa imzası var: maç ve mola süresi en geç 5 saniyede bir yazılır
     if (S.w) world(clockT, dt, now); else titleScene(clockT, now);
     syncTaps();
     if (toastUntil && now > toastUntil) { toastUntil = 0; toastEl.className = toastEl.className.replace('show', '').trim(); }

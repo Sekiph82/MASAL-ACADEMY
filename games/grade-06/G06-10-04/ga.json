@@ -107,26 +107,6 @@
      ],
      "equals": "hiz"
     }
-   },
-   {
-    "id": "start-match",
-    "events": [
-     {
-      "kind": "click",
-      "target": "[data-ga-action=\"hizli\"]"
-     },
-     {
-      "kind": "click",
-      "target": "[data-ga-action=\"mac-orta\"]"
-     }
-    ],
-    "expect": {
-     "source": "state",
-     "path": [
-      "screen"
-     ],
-     "equals": "match"
-    }
    }
   ]
  }

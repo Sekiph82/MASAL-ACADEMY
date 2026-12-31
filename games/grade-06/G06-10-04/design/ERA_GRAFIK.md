@@ -4,7 +4,7 @@ Kendi WebGL1 çizicisi (boyalı 2.5D). Kit: game/era-graphics.js (ortak kopya, d
 
 | # | Teknik | Durum |
 |---|---|---|
-| 1 | Procedural Noise | Kullanıldı: çim dokusu (kit noiseField), kaldırım taşı tonları |
+| 1 | Procedural Noise | Kullanıldı: ağaç gölgesi lekeleri (kit noiseField) ve zemin çizicisinde kaldırım tonu; çim dokusu boyalı resim |
 | 2 | Normal Mapping | N/A: boyalı resim kartlarında ışık hesabı yok |
 | 3 | Roughness Map | N/A: parlak yüzey yok |
 | 4 | Ambient Occlusion | Uyarlandı: ayak altı temas gölgesi |
@@ -20,7 +20,7 @@ Kendi WebGL1 çizicisi (boyalı 2.5D). Kit: game/era-graphics.js (ortak kopya, d
 | 14 | PBR Materials | N/A: ışık hesabı yok |
 | 15 | Subsurface Scattering | N/A: ışık hesabı yok |
 | 16 | Caustics | N/A: su yüzeyi yok |
-| 17 | GPU Particles | Uyarlandı: toz ve yaprak parçacıkları 2B tuvalde, sayı sınırlı (60) |
+| 17 | GPU Particles | N/A: GPU parçacığı yok; toz bulutları 2B üst tuvalde çizilir, sayısı sınırlı (60) |
 | 18 | Color Grading | Kullanıldı: sahne üstünde tek renk havası ve kenar koyuluğu; ışık seçimine göre sahne tonu |
 | 19 | Global Illumination | N/A: ışık resimde pişmiş |
 | 20 | Fresnel Rim Light | N/A: karakterler ince dış çizgiyle zeminden ayrılıyor |

@@ -7,8 +7,8 @@
   // Rakibin gücü. Takım arkadaşları her zaman "orta" oynar.
   const LEVEL = {
     kolay: { speed: 0.8, steal: 0.35, think: 0.55, reach: 0.75, keeperDelay: 0.34, pressGap: 2.4, aim: 1.1 },
-    orta: { speed: 0.97, steal: 1.2, think: 0.23, reach: 1.08, keeperDelay: 0.17, pressGap: 0.55, aim: 0.42 },
-    zor: { speed: 1.0, steal: 1.5, think: 0.18, reach: 1.15, keeperDelay: 0.14, pressGap: 0.3, aim: 0.3 },
+    orta: { speed: 1.0, steal: 1.6, think: 0.18, reach: 1.22, keeperDelay: 0.13, pressGap: 0.3, aim: 0.32 },
+    zor: { speed: 1.07, steal: 2.0, think: 0.14, reach: 1.38, keeperDelay: 0.09, pressGap: 0.2, aim: 0.25 },
   };
   const MATE = { speed: 0.95, steal: 0.95, think: 0.25, reach: 1.0, keeperDelay: 0.2, pressGap: 0.8, aim: 0.55 };
   const RUN = 5.2, BURST = 8.4, FRICTION = 4.2, G = 12;
@@ -611,7 +611,7 @@
   }
   function bounds(w) {
     const b = w.ball;
-    if (w.mode !== 'play') return;
+    if (w.mode !== 'play' || w.hands) return; // taçta atan oyuncu çizgide durur: top elindeyken dışarı sayılmaz
     const lastTeam = b.last === null ? 0 : w.players[b.last].team;
     if (Math.abs(b.x) > L) {
       const side = Math.sign(b.x), scorer = side > 0 ? 0 : 1;
