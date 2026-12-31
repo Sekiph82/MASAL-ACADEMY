@@ -4,12 +4,14 @@
 
 Her bölüm başlığındaki kazanım kodu, oyundaki eylem, hata kodu, yanlışın nedeni, tekrarın nasıl değişeceği ve gereken görsel/ses o bölümdeki sekiz görevin hepsi için geçerlidir. Her görev üç biçimle yazılır; yanlışta bir sonraki biçim hemen ardından gelir. Üç şıklı soru kullanılmaz: cevap haritada yapılan bir iştir, doğru yerin sabit bir köşesi yoktur. Metin en çok 45 sözcüktür ve bütün koşullar metnin içindedir.
 
-Kodlar program PDF'sine göredir: G6-TR-71 = T.O.6.24, G6-TR-22 = T.D.6.22 (yalnız insan sesi kaydı varken kanıt sayılır), G6-TR-89 = T.Y.6.17 (yalnız bağlantı sözü seçilen görevlerde).
+Kodlar program PDF'sine göredir: G6-TR-71 = T.O.6.24, G6-TR-22 = T.D.6.22 (yalnız insan sesi kaydı varken kanıt sayılır), G6-TR-53 = T.O.6.6, G6-TR-55 = T.O.6.8, G6-TR-57 = T.O.6.10. T.Y.6.17 kanıtı sayılmaz: 6. sınıf bağlantı sözleri (sınırlandırma, varsayım, vurgulama, kesinlik, şart, zıtlık, olasılık) henüz bir levelde çalışılmıyor; bunları soran leveller ayrıca yazılmalıdır.
+
+Oynanan görevlerin eşlemesi `hivebound/public/rules.js` içindeki OUTCOMES tablosudur ve aşağıdaki şablon başlığındaki koddan önce gelir.
 
 Yardım: her bölümün ilk iki görevi rehberli, sonraki iki görevi yarı yardımlı, son dört görevi bağımsız ve yeni bağlamda.
 
 ## 1. Uçuş planı: yol, güneş, kese
-- Kazanım: G6-TR-71, G6-TR-89
+- Kazanım: G6-TR-71
 - Eylem: haritada durakları sırayla kurar
 - Hata: E_SUN_LATE / E_POUCH_WASTE — uzak yerler aynı sefere konur; kese boşaltılmadan gidilir
 - Tekrar: yerler, damla sayıları, güneş ve kese sınırı değişir

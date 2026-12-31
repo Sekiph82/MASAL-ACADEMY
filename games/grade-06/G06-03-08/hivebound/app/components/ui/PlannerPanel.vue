@@ -36,11 +36,12 @@ const line = computed(() => (step.value?.mode === 'tell' ? step.value.lines![S.v
 /** The plan as a row of chips; only where the order or the choice itself is the answer. */
 const strip = computed(() => {
   const m = step.value?.mode
-  if (!m || m === 'who' || m === 'swap' || m === 'tell' || m === 'duel' || m === 'moments' || m === 'look' || m === 'predict' || m === 'stop') return null
+  if (!m || bare.includes(m)) return null
   if (m === 'fill') return step.value!.base!.map(x => (x === null ? S.value.plan[0] ?? '' : x))
   if (m === 'flag') return S.value.plan
   return S.value.plan
 })
+const bare = ['who', 'swap', 'tell', 'duel', 'moments', 'look', 'predict', 'stop', 'move', 'method']
 const running = computed(() => S.value.stage === 'replay' || S.value.stage === 'running')
 const more = computed(() => !!S.value.act && S.value.act.i + 1 < S.value.act.list.length)
 const card = ref<HTMLElement>()
@@ -56,6 +57,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 <template>
   <button v-if="planner.roam" class="back chip-btn primary" data-act="back" @click="planner.roam = false">{{ t('ui.back') }}</button>
   <div v-if="planner.active && game.scene === 'world'" class="planner">
+    <div class="column">
     <section ref="card" class="plan-card panel" :class="`is-${S.stage}`" :data-stage="S.stage" data-ga-hud>
       <header>
         <h2 data-ga-copy="title">{{ S.done ? t('title') : planner.task.title }}</h2>
@@ -112,13 +114,14 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
             <li v-if="step.mode === 'route'">{{ t('ui.hive') }}</li>
             <li v-for="(p, i) in strip" :key="i">
               <small v-if="step.mode === 'route'">{{ t('ui.steps', { n: legs[i]! }) }}</small>
-              <span>{{ step.mode === 'seq' || step.mode === 'fill' || step.mode === 'cut' || step.mode === 'front' ? `${i + 1}. ` : '' }}{{ p ? stopName(p) : t('ui.gap') }}</span>
+              <span>{{ step.mode === 'seq' || step.mode === 'fill' || step.mode === 'count' || step.mode === 'front' ? `${i + 1}. ` : '' }}{{ p ? stopName(p) : t('ui.gap') }}</span>
             </li>
             <li v-if="!strip.length && step.mode !== 'route'" class="empty">{{ t(step.mode === 'flag' ? 'ui.noflag' : 'ui.empty') }}</li>
           </ol>
           <template v-if="step.mode === 'who' && S.job">
             <p class="note">{{ t('ui.who.pick', { job: pendingName }) }}</p>
           </template>
+          <p v-if="step.mode === 'move' && S.job" class="note">{{ t('ui.move.where', { job: pendingName }) }}</p>
           <p v-if="buildHint" class="hint">{{ buildHint }}</p>
           <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
         </template>
@@ -176,6 +179,7 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
         <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.run') }}</button>
       </template>
     </div>
+    </div>
     <button v-if="!S.done && can('reread')" class="reread" data-ga-action="reread" @click="reread">{{ t('ui.reread') }}</button>
     <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? t('ui.sound.off') : t('ui.sound.on')" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
   </div>
@@ -202,12 +206,24 @@ watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.att
 .planner > * {
   pointer-events: auto;
 }
-.plan-card {
+/* Card and buttons share the left side; the whole rest of the screen belongs to the map. */
+.column {
   position: absolute;
   left: 12px;
   top: 12px;
+  bottom: 12px;
   width: 430px;
-  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.column > * {
+  pointer-events: auto;
+}
+.plan-card {
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 18px 16px;
@@ -282,12 +298,9 @@ p {
   margin-top: 8px;
 }
 .bubbles {
-  position: absolute;
-  right: 16px;
-  bottom: 84px;
+  flex: 0 0 auto;
   display: grid;
-  gap: 14px;
-  width: min(380px, calc(100vw - 560px));
+  gap: 12px;
 }
 .choice {
   position: relative;
@@ -476,8 +489,11 @@ p {
   font-size: 1.3rem;
 }
 @media (max-height: 650px) {
+  .column {
+    width: 500px;
+    gap: 8px;
+  }
   .plan-card {
-    width: 520px;
     padding: 6px 14px 8px;
     font-size: 1.07rem;
     line-height: 1.22;
@@ -506,8 +522,7 @@ p {
     padding: 4px 9px;
   }
   .bubbles {
-    gap: 12px;
-    bottom: 76px;
+    gap: 8px;
   }
   .choice {
     padding: 6px 10px 6px 48px;

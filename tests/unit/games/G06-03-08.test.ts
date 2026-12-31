@@ -8,7 +8,7 @@ const source = (...p: string[]) => readFileSync(join(dir, 'hivebound', ...p), 'u
 const R = loadRules('G06-03-08');
 const tasks: any[] = R.LEVELS.flatMap((l: any) => l.tasks).map((k: string) => R.task(k));
 const tr = JSON.parse(source('public', 'i18n', 'tr.json'));
-const MODES = ['route', 'seq', 'stop', 'set', 'who', 'front', 'moments', 'swap', 'duel', 'cut', 'fill', 'predict', 'look', 'flag', 'edit', 'try', 'tell', 'later'];
+const MODES = ['count', 'method', 'move', 'route', 'seq', 'stop', 'set', 'who', 'front', 'moments', 'swap', 'duel', 'cut', 'fill', 'predict', 'look', 'flag', 'edit', 'try', 'tell', 'later'];
 
 /** Kernel olmadan durum: rules.init + apply. */
 const start = (seed = 1) => R.init(seed, tools(seed));
@@ -156,7 +156,7 @@ describe('G06-03-08 yirmi planlama görevi', () => {
   it('kurulan her planın en az bir çözümü vardır ve yazılan örnek çözüm koşulları sağlar', () => {
     for (const t of tasks) for (const v of t.variants) for (const s of v.steps) {
       if (!s.rules || s.mode === 'route' || s.mode === 'stop' || s.mode === 'predict') continue;
-      const assigns = s.mode === 'who' || s.mode === 'swap';
+      const assigns = s.mode === 'who' || s.mode === 'swap' || s.mode === 'move';
       expect(R.solutions(v, s).length, t.key).toBeGreaterThan(0);
       expect(R.violation(v, s, assigns ? [] : R.listOf(v, s, s.solution), assigns ? s.solution : {}), t.key).toBeNull();
     }
@@ -187,17 +187,29 @@ describe('G06-03-08 yirmi planlama görevi', () => {
     }
   });
 
-  it('alışkanlıkla bilinmez: dönüş yeri, acil işin sırası ve durma anı biçimden biçime değişir', () => {
-    // İlk doğru dönüş yeri.
-    expect(new Set(R.task('pay').variants.map((v: any) => v.tried.findIndex((_: string, i: number) => !R.violation(v, v.steps[0], v.tried.slice(0, i + 1), {})))).size).toBe(3);
+  it('alışkanlıkla bilinmez: sefer sayısı, acil işin sırası ve durma anı biçimden biçime değişir', () => {
+    expect(new Set(R.task('pay').variants.map((v: any) => v.steps[0].solution.length)).size).toBe(3);
+    expect(new Set(R.task('sure').variants.map((v: any) => v.steps[0].solution.length)).size).toBe(3);
     expect(new Set(R.task('oncelik').variants.map((v: any) => v.tried.indexOf(v.steps[0].solution[0]))).size).toBeGreaterThan(1);
     expect(new Set(R.task('kosul').variants.map((v: any) => v.tried.findIndex((id: string) => v.steps[0].rules.some((r: any[]) => r[0] === 'ban' && r[1] === id)))).size).toBeGreaterThan(1);
   });
 
-  it('her hata kodu bir seviyeye yönlendirir; bağlantı ifadesi yalnız çalışıldığı yerde kazanım sayılır', () => {
+  it('rastgele seçimle geçmek zordur: paylaşım, plan seçimi ve bekleme görevleri en çok dörtte bir', () => {
+    for (const v of R.task('adalet').variants) {
+      const s = v.steps[0];
+      const all = s.helpers.length ** v.sites.length;
+      expect(R.solutions(v, s).length / all).toBeLessThanOrEqual(0.25);
+    }
+    for (const key of ['bedel', 'bekleme']) for (const v of R.task(key).variants) {
+      const chance = v.steps.reduce((n: number, s: any) => n / (s.mode === 'duel' ? 2 : (s.sites ?? v.sites).length - (s.base?.filter(Boolean).length ?? 0)), 1);
+      expect(chance, key).toBeLessThanOrEqual(0.25);
+    }
+  });
+
+  it('her hata kodu bir seviyeye yönlendirir; her seviye yalnız ölçtüğü çıktıyı sayar', () => {
     for (const l of R.LEVELS) {
       for (const c of l.codes) expect(R.ERROR_TO_LEVEL[c]).toBeTruthy();
-      expect(l.outcomeIds.includes('G6-TR-89')).toBe(l.codes.includes('E_LINK_WORD'));
+      expect(l.outcomeIds.every((id: string) => ['G6-TR-53', 'G6-TR-55', 'G6-TR-57', 'G6-TR-71'].includes(id))).toBe(true);
     }
   });
 
@@ -224,15 +236,15 @@ describe('G06-03-08 yirmi planlama görevi', () => {
     };
     expect(ok('petek', 1, ['onarim', 'temizlik', 'yumurta'])).toBe(true);
     // Sıra serbesttir: şart olan, süre içinde ve gereksiz iş eklenmeden de yapılabilir.
-    expect(ok('pay', 0, ['su'])).toBe(true);
-    expect(ok('pay', 0, ['polen'])).toBe(false);
-    expect(ok('pay', 1, ['mum'])).toBe(true);
-    expect(ok('pay', 2, ['su', 'polen'])).toBe(false);
+    expect(ok('pay', 0, ['sefer', 'sefer', 'sefer'])).toBe(true);
+    expect(ok('pay', 0, ['sefer', 'sefer'])).toBe(false);
+    expect(ok('pay', 0, ['sefer', 'sefer', 'sefer', 'sefer'])).toBe(false);
     expect(ok('sepet', 0, ['su', 'bal'])).toBe(true);
     expect(ok('sepet', 0, ['su', 'bal', 'polen'])).toBe(true);
     expect(ok('sepet', 1, ['yag', 'yaprak'])).toBe(true);
     expect(ok('sure', 0, ['catlak', 'su'])).toBe(true);
-    expect(ok('duyuru', 0, ['bati', 'ust'])).toBe(true);
+    expect(ok('sure', 0, ['catlak'])).toBe(false);
+    expect(ok('sure', 0, ['catlak', 'su', 'boya'])).toBe(false);
     expect(ok('bekleme', 0, ['bekle'])).toBe(false);
   });
 
@@ -247,6 +259,21 @@ describe('G06-03-08 yirmi planlama görevi', () => {
         for (const e of run) expect(e.text.length).toBeGreaterThan(5);
       }
     }
+  });
+
+  it('taşıma görevinde yanlış yer sonucunu gösterir; her eşya taşınmadan plan yürümez', () => {
+    for (const v of R.task('duyuru').variants) {
+      const s = v.steps[0];
+      for (const a of s.spots) for (const b of s.spots) {
+        const assign = { [s.things[0]]: a, [s.things[1]]: b };
+        expect(R.run(v, s, [], assign).every((e: any) => e.ok)).toBe(R.violation(v, s, [], assign) === null);
+      }
+    }
+  });
+
+  it('ilk seviyenin başlangıç olayı ilk dokunuşta gider', () => {
+    const S = start(1);
+    expect(step(S, 'watch').filter((e: any) => e.type === 'level_started')).toHaveLength(1);
   });
 
   it('yeni arı sözü aynen yapar: yanlış bağlama sırayı bozar, doğrusu bozmaz', () => {

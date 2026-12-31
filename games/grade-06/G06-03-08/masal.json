@@ -7,10 +7,12 @@
   "status": "in_development",
   "outcomeIds": [
     "G6-TR-71",
-    "G6-TR-89"
+    "G6-TR-53",
+    "G6-TR-57",
+    "G6-TR-55"
   ],
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "Kodlar resmî program PDF'sindeki numaralandırmaya göredir: T.O.6.24 (G6-TR-71) ve T.Y.6.17 (G6-TR-89). TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı. Dinleme görevlerinde (duyuru, konuşma, acil mesaj) henüz ses kaydı yok; metin gösterilir ve T.D.6.22 (G6-TR-22) kanıtı sayılmaz.",
+  "curriculumNote": "Kodlar resmî program PDF'sindeki numaralandırmaya göredir. T.O.6.24 (G6-TR-71): probleme çözüm üretilen görevler. T.O.6.6 (G6-TR-53): duyurudaki yerleri uygulama ve bağlantı sözü seçimi. T.O.6.8 (G6-TR-55): olayın nedenini metinden çıkarma. T.O.6.10 (G6-TR-57): eski ve yeni notu karşılaştırma. T.Y.6.17 kanıtı sayılmaz. TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı. Dinleme görevlerinde (duyuru, konuşma, acil mesaj) henüz ses kaydı yok; metin gösterilir ve T.D.6.22 (G6-TR-22) kanıtı sayılmaz.",
   "levels": [
     {
       "levelId": "G06-03-08-L001",
@@ -151,10 +153,11 @@
     },
     {
       "levelId": "G06-03-08-L013",
-      "title": "Bayrak dik · Notu güncelle",
+      "title": "Yerine taşı · Notu güncelle",
       "phase": "independent",
       "outcomeIds": [
-        "G6-TR-71"
+        "G6-TR-53",
+        "G6-TR-57"
       ],
       "errorCodes": [
         "E_DETAIL",
@@ -167,7 +170,7 @@
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-71",
-        "G6-TR-89"
+        "G6-TR-53"
       ],
       "errorCodes": [
         "E_SIDE_EFFECT",
@@ -176,9 +179,10 @@
     },
     {
       "levelId": "G06-03-08-L015",
-      "title": "İzini sür · Süreye yetiş",
+      "title": "İzini sür · Acele mi, özen mi?",
       "phase": "transfer",
       "outcomeIds": [
+        "G6-TR-55",
         "G6-TR-71"
       ],
       "errorCodes": [
@@ -219,11 +223,19 @@
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
     "components": [
       "Game-Anything kernel (ga-kernel.js), contract and metadata",
-      "Hivebound Nuxt/TresJS game world (MIT, zernonia)"
+      "Hivebound Nuxt/TresJS game world (MIT, zernonia; licence text in game/licenses/hivebound-MIT.txt)"
     ],
     "customCodeRationale": "The 3D world and flight are the upstream Nuxt/TresJS game; the twenty planning tasks and their pure rules (public/tasks.js, public/rules.js) are new and run on the Game-Anything kernel."
   },
   "assetLicenses": [
     "MIT"
+  ],
+  "assetSources": [
+    {
+      "name": "Hivebound (3D world, bees, flight)",
+      "author": "zernonia",
+      "license": "MIT",
+      "licenseFile": "game/licenses/hivebound-MIT.txt"
+    }
   ]
 }

@@ -93,23 +93,23 @@
   ])
 
   /* 4 — İşleri arılara dağıt; aynı anda çalışsınlar. */
-  var fair = function (text, sites, helpers, max, min, solution) {
+  var fair = function (text, sites, helpers, max, min, only, solution) {
     var all = {}
     sites.forEach(function (x) { all[x.id] = helpers[0] })
     return F('Minnoş', text, sites, sites.map(function (x) { return x.id }), [
-      B('who', 'E_UNFAIR', 'Bir işe, sonra o işi yapacak arıya dokun.', { helpers: bees(helpers), rules: [['max', 2, max], ['min', 1, min]], solution: solution }),
+      B('who', 'E_UNFAIR', 'Bir işe, sonra o işi yapacak arıya dokun.', { helpers: bees(helpers), rules: [only, ['max', 2, max], ['min', 1, min]], solution: solution }),
     ], { triedAssign: all, fx: { 'max 2': ['wilt', 'Üçüncü işte arı yorulup yere serildi!'], 'min 1': ['shake', 'Bir arı horlayarak bekliyor!'] } })
   }
   task('adalet', 'Adil paylaşım', [
-    fair('Dört iş var. Pıtır: “Kimseye ikiden fazla iş düşmesin, herkes en az bir iş alsın.” Listede hepsi hızlı Minnoş’a yazılmış.',
+    fair('Dört iş var. Pıtır: “Nöbeti yalnız güçlü Tombik tutsun. Kimseye ikiden fazla iş düşmesin, herkes en az bir iş alsın.” Listede hepsi Minnoş’a yazılmış.',
       [S('su', 'Su getir', 'bucket'), S('polen', 'Polen diz', 'pollen'), S('nobet', 'Nöbet tut', 'guard'), S('temiz', 'Temizlik yap', 'broom')], ['minnos', 'tombik', 'pitir'],
-      'Kimseye ikiden fazla iş düşmemeli.', 'Herkes en az bir iş almalı.', { su: 'minnos', polen: 'tombik', nobet: 'pitir', temiz: 'minnos' }),
-    fair('Kışlık dört iş var. Minnoş: “Güçlü olan da dinlenir. Kimse ikiden fazla iş almasın, kimse boş oturmasın.” Listede hepsi Tombik’e yazılmış.',
+      'Kimseye ikiden fazla iş düşmemeli.', 'Herkes en az bir iş almalı.', ['can', 'nobet', ['tombik'], 'Nöbeti yalnız güçlü Tombik tutar.'], { su: 'minnos', polen: 'pitir', nobet: 'tombik', temiz: 'minnos' }),
+    fair('Kışlık dört iş var. Minnoş: “Yaprağı yalnız uçan Vızvız toplar. Kimse ikiden fazla iş almasın, kimse boş oturmasın.” Listede hepsi Tombik’e yazılmış.',
       [S('bal', 'Balı diz', 'comb'), S('mum', 'Mum yoğur', 'wax'), S('yaprak', 'Yaprak topla', 'dryleaf'), S('tas', 'Kapıyı destekle', 'stone')], ['tombik', 'minnos', 'vizviz'],
-      'Kimse ikiden fazla iş almamalı.', 'Kimse boş oturmamalı.', { bal: 'tombik', mum: 'minnos', yaprak: 'vizviz', tas: 'tombik' }),
-    fair('Şenlikten sonra dört iş kaldı. Kraliçe: “Bir arıya en çok iki iş; işsiz arı kalmasın.” Listede hepsi Vızvız’a yazılmış.',
+      'Kimse ikiden fazla iş almamalı.', 'Kimse boş oturmamalı.', ['can', 'yaprak', ['vizviz'], 'Yaprağı yalnız uçan Vızvız toplar.'], { bal: 'tombik', mum: 'minnos', yaprak: 'vizviz', tas: 'tombik' }),
+    fair('Şenlikten sonra dört iş kaldı. Kraliçe: “Davulu yalnız Pıtır kaldırabilir. Bir arıya en çok iki iş; işsiz arı kalmasın.” Listede hepsi Vızvız’a yazılmış.',
       [S('bardak', 'Bardak yıka', 'cup'), S('sus', 'Süs topla', 'ribbon'), S('yer', 'Yeri süpür', 'broom'), S('davul', 'Davulu kaldır', 'drum')], ['vizviz', 'pitir', 'minnos'],
-      'Bir arıya en çok iki iş düşmeli.', 'İşsiz arı kalmamalı.', { bardak: 'vizviz', sus: 'pitir', yer: 'minnos', davul: 'vizviz' }),
+      'Bir arıya en çok iki iş düşmeli.', 'İşsiz arı kalmamalı.', ['can', 'davul', ['pitir'], 'Davulu yalnız Pıtır kaldırabilir.'], { bardak: 'vizviz', sus: 'vizviz', yer: 'minnos', davul: 'pitir' }),
   ])
 
   /* 5 — Gerekmeyeni bırak. */
@@ -201,44 +201,49 @@
   ])
 
   /* 9 — İki planı da çalıştır, sonra seç. */
-  var duel = function (helper, text, sites, plans, right) {
-    return F(helper, text, sites, [], [B('duel', 'E_COST', 'İki planı da çalıştır, sonra metne uyanı seç.', { plans: plans, right: right })])
+  var duel = function (helper, text, sites, plans, right, what) {
+    return F(helper, text, sites, [], [B('duel', 'E_COST', 'İki planı da çalıştır, sonra metne uyanı seç.', { plans: plans, right: right }),
+      B('look', 'E_COST', 'Seçmediğin plan neyi gözetmedi? Haritada göster.', { sites: what, right: 'k1' })])
   }
   var P = function (name, ids, end, why, fx) { return { name: name, ids: ids, end: end, why: why, fx: fx } }
   task('bedel', 'İki planı yarıştır', [
     duel('Tombik', 'Çatı damlıyor, 6 mumumuz var; kışa mum artmalı. Tombik bütün çatıyı kaplamak istiyor. Vızvız çatlağı tıkayıp üstüne yaprak örtecek.',
       [S('tum', 'Tüm çatı · 6 mum', 'roof'), S('catlak', 'Çatlak · 2 mum', 'crack'), S('ortu', 'Yaprak · 1 mum', 'dryleaf')],
-      [P('Tombik’in planı', ['tum'], 'Su durdu. Kalan mum: 0.', 'Kışa mum artmalı; bu plan hepsini bitirdi.', 'wilt'), P('Vızvız’ın planı', ['catlak', 'ortu'], 'Su durdu. Kalan mum: 3.', '', 'done')], 1),
+      [P('Tombik’in planı', ['tum'], 'Su durdu. Kalan mum: 0.', 'Kışa mum artmalı; bu plan hepsini bitirdi.', 'wilt'), P('Vızvız’ın planı', ['catlak', 'ortu'], 'Su durdu. Kalan mum: 3.', '', 'done')], 1,
+      [S('k1', 'Kışlık mum', 'wax'), S('k2', 'Çatının suyu', 'drip', { why: 'Su iki planda da durdu.' }), S('k3', 'Yaprak', 'dryleaf', { why: 'Metin yaprak artsın demiyor.' })]),
     duel('Pıtır', 'Yol iki yerde karanlık: köprü ve dönemeç. 10 ölçü yağ var; yarına yağ kalmalı. Minnoş iki yere birer fener koyacak. Pıtır on fener yakacak.',
       [S('kopru', 'Köprü · 2 yağ', 'bridge'), S('donemec', 'Dönemeç · 2 yağ', 'bend'), S('on', 'On fener · 10 yağ', 'lantern')],
-      [P('Minnoş’un planı', ['kopru', 'donemec'], 'İki yer aydınlık. Kalan yağ: 6.', '', 'done'), P('Pıtır’ın planı', ['on'], 'Her yer aydınlık. Kalan yağ: 0.', 'Yarına yağ kalmalı; bu plan hepsini yaktı.', 'dark')], 0),
+      [P('Minnoş’un planı', ['kopru', 'donemec'], 'İki yer aydınlık. Kalan yağ: 6.', '', 'done'), P('Pıtır’ın planı', ['on'], 'Her yer aydınlık. Kalan yağ: 0.', 'Yarına yağ kalmalı; bu plan hepsini yaktı.', 'dark')], 0,
+      [S('k1', 'Yarının yağı', 'oil'), S('k2', 'Köprünün ışığı', 'bridge', { why: 'Köprü iki planda da aydınlandı.' }), S('k3', 'Dönemecin ışığı', 'bend', { why: 'Dönemeç iki planda da aydınlandı.' })]),
     duel('Minnoş', 'Yavrulara gölge lazım; çiçekler nektar versin diye yaprakları üstünde kalmalı. Tombik canlı yaprak koparacak. Pıtır yerdeki kuru yaprakları serecek.',
       [S('canli', 'Canlı yaprak', 'rose'), S('kuru', 'Kuru yaprak', 'dryleaf'), S('cadir', 'Gölgelik', 'tent')],
-      [P('Tombik’in planı', ['canli', 'cadir'], 'Gölge oldu. Çiçekler soldu.', 'Çiçeklerin yaprakları üstünde kalmalı.', 'wilt'), P('Pıtır’ın planı', ['kuru', 'cadir'], 'Gölge oldu. Çiçekler capcanlı.', '', 'done')], 1),
+      [P('Tombik’in planı', ['canli', 'cadir'], 'Gölge oldu. Çiçekler soldu.', 'Çiçeklerin yaprakları üstünde kalmalı.', 'wilt'), P('Pıtır’ın planı', ['kuru', 'cadir'], 'Gölge oldu. Çiçekler capcanlı.', '', 'done')], 1,
+      [S('k1', 'Çiçeğin yaprağı', 'clover'), S('k2', 'Gölge', 'tent', { why: 'Gölge iki planda da oldu.' }), S('k3', 'Yerdeki yaprak', 'dryleaf', { why: 'Yerdeki yaprak kullanılabilir.' })]),
   ])
 
-  /* 10 — Nereden sonra eve dönmeli? */
-  var cutFx = function (max, why) { var f = {}; f['maxcost ' + max] = ['dark', why + ' Arılar yolda kaldı!']; return f }
-  var cut = function (helper, text, sites, must, mustWhy, max, maxWhy, solution) {
-    return F(helper, text, sites, sites.map(function (x) { return x.id }), [
-      B('cut', 'E_NO_MARGIN', 'Son yapılacak işe dokun; ondan sonra eve dön.', { rules: [['need', must, mustWhy], ['maxcost', max, maxWhy]], solution: solution }),
-    ], { fx: cutFx(max, maxWhy) })
+  /* 10 — Kaç sefer sığar? Her dokunuş bir sefer ekler. */
+  var count = function (helper, text, trip, tried, max, maxWhy, n, fx) {
+    var f = {}
+    f['maxcost ' + max] = ['dark', fx]
+    return F(helper, text, [trip], Array(tried).fill(trip.id), [B('count', 'E_NO_MARGIN', 'Sefer yerine, sefer sayısı kadar dokun.', {
+      rules: [['mingain', n, 'Güvenli sürede bir sefer daha sığardı.'], ['maxcost', max, maxWhy]], solution: Array(n).fill(trip.id),
+    })], { fx: f, done: { sefer: 'Bir sefer daha tamam.' } })
   }
-  var hour = function (id, name, look, cost) { return S(id, name + ' · ' + cost + ' saat', look, { cost: cost }) }
+  var trip = function (name, look, cost) { return S('sefer', name + ' · ' + cost + ' saat', look, { cost: cost }) }
   task('pay', 'Eve dönüş payı', [
-    cut('Pıtır', 'Güneşli süre 6 saat; son 2 saatte yağmur bastırabilir, o saatlerde dışarıda kalma. Su getirmek şart. Pıtır’ın sırası: polen, tohum, su, uzak dere.',
-      [hour('polen', 'Polen', 'pollen', 2), hour('tohum', 'Tohum', 'soil', 1), hour('su', 'Su', 'bucket', 1), hour('dere', 'Uzak dere', 'stream', 2)], 'su', 'Su getirmek şart.', 4, 'Son iki saatte yağmur bastırabilir.', ['polen', 'tohum', 'su']),
-    cut('Tombik', 'Nöbete 5 saat var; son saatte rüzgâr sertleşir, o saatte dışarıda kalma. Mum getirmek şart. Tombik’in sırası: kanat, mum, uzak tepe.',
-      [hour('kanat', 'Kanat', 'fan', 2), hour('mum', 'Mum', 'wax', 2), hour('tepe', 'Uzak tepe', 'hill', 3)], 'mum', 'Mum getirmek şart.', 4, 'Son saatte rüzgâr sertleşir.', ['kanat', 'mum']),
-    cut('Minnoş', 'Hava 3 saat sonra kararır; karanlıkta uçulmaz. Su getirmek şart. Minnoş’un sırası: su, polen, göl gezisi.',
-      [hour('su', 'Su', 'bucket', 2), hour('polen', 'Polen', 'pollen', 2), hour('gol', 'Göl gezisi', 'pool', 2)], 'su', 'Su getirmek şart.', 3, 'Karanlıkta uçulmaz.', ['su']),
+    count('Pıtır', 'Güneş 8 saat sonra batar; son 2 saatte yağmur bastırabilir, o saatlerde dışarıda kalma. Her polen seferi 2 saat. Olabildiğince çok sefer yap. Pıtır dört sefer planlamıştı.',
+      trip('Polen seferi', 'pollen', 2), 4, 6, 'Son iki saatte yağmur bastırabilir.', 3, 'Yağmur bastırdı; Pıtır dışarıda kaldı!'),
+    count('Tombik', 'Nöbete 7 saat var; son saatte rüzgâr sertleşir, o saatte uçulmaz. Her mum seferi 3 saat. Olabildiğince çok sefer yap. Tombik üç sefer planlamıştı.',
+      trip('Mum seferi', 'wax', 3), 3, 6, 'Son saatte rüzgâr sertleşir.', 2, 'Rüzgâr Tombik’i savurdu!'),
+    count('Minnoş', 'Hava 6 saat sonra kararır; son 2 saatte yuvada olmalısın. Her su seferi 1 saat. Olabildiğince çok sefer yap. Minnoş altı sefer planlamıştı.',
+      trip('Su seferi', 'bucket', 1), 6, 4, 'Son iki saatte yuvada olmalısın.', 4, 'Karanlık bastı; Minnoş yolda kaldı!'),
   ])
 
   /* 11 — Sonuçtan nedene geri git. */
   task('neden', 'İzini sür', [
     live('Minnoş', 'Zemin yapış yapış; Minnoş durmadan siliyor. Yukarıdaki petek gözü çatlak, oradan bal damlıyor. Damlayan bala basan arılar yapışkanlığı yayıyor.',
       [S('zemin', 'Yapışkan zemin', 'puddle'), S('bez', 'Silme bezi', 'sponge'), S('damla', 'Damlayan bal', 'drip'), S('catlak', 'Çatlak göz', 'crack')], [
-        M('Zemin neden yapışkan?', ['damla'], { zemin: 'Bu görünen sonuç; zemine ne düşüyor?', bez: 'Bez yalnız siliyor.', catlak: 'Arada bir halka var: zemine ne düşüyor?' }, 'Evet: damlayan bal.', 'spill'),
+        M('Zemine ne damlayıp yapıştırıyor?', ['damla'], { zemin: 'Bu zeminin kendisi; üstüne ne düşüyor?', bez: 'Bez damlamaz; yalnız siliyor.', catlak: 'Çatlak göz damlamaz; oradan damlayan ne?' }, 'Evet: damlayan bal.', 'spill'),
         M('Bal neden damlıyor?', ['catlak'], { zemin: 'Zemin damlatmaz; damla zemine düşer.', bez: 'Bez damlatmaz.', damla: 'Damlanın çıktığı yeri göster.' }, 'Evet: çatlak göz.', 'shake'),
       ], 'E_CAUSE', 'Nedeni haritada göster.'),
     live('Vızvız', 'Arılar çiçeklere uğramıyor, çünkü çiçekler soldu. Bahçıvanın notu: “Hortum delik, su yola akıyor, toprak kupkuru.”',
@@ -255,25 +260,30 @@
   ])
 
   /* 12 — Eksik adımı bul. */
-  var fill = function (helper, text, sites, base, rules, solution, done, fx) {
-    return F(helper, text, sites, [], [B('fill', 'E_WAITING', 'Boş kalan saate yapılacak işe dokun.', { base: base, rules: rules, solution: solution })], { done: done, fx: fx })
+  var fill = function (helper, text, sites, base, rules, solution, done, fx, alone) {
+    return F(helper, text, sites, [], [
+      B('look', 'E_WAITING', 'Hangi iş, başında durmadan kendi yürür? Dokun.', { sites: alone, right: 'k1' }),
+      B('fill', 'E_WAITING', 'O sürede yapılacak işe dokun.', { base: base, rules: rules, solution: solution })], { done: done, fx: fx })
   }
   task('bekleme', 'Boş saati doldur', [
     fill('Tombik', 'Mum güneşte bir saatte kendi yumuşar; başında durmak gerekmez. Akşama petek örülecek, yapraklar da dizilecek. Tombik mumun başında boş boş bekliyordu.',
       [S('koy', 'Mumu güneşe koy', 'sun'), S('bekle', 'Başında bekle', 'stool'), S('yaprak', 'Yaprak diz', 'dryleaf'), S('or', 'Petek ör', 'comb')], ['koy', null, 'or'],
       need([['yaprak', 'Yapraklar da dizilecekti.']]), ['yaprak'],
       { koy: 'Mum güneşte.', yaprak: 'Yapraklar dizildi.', bekle: 'Bekledi… bekledi…', or: 'Petek örüldü!' },
-      { 'need yaprak': ['wilt', 'Bir saat boşa geçti; yapraklar akşama dizilemedi!'] }),
+      { 'need yaprak': ['wilt', 'Bir saat boşa geçti; yapraklar akşama dizilemedi!'] },
+      [S('k1', 'Mumun yumuşaması', 'wax'), S('k2', 'Peteğin örülmesi', 'comb', { why: 'Petek kendi örülmez; arı ister.' }), S('k3', 'Yaprak dizmek', 'dryleaf', { why: 'Yaprak kendi dizilmez.' })]),
     fill('Pıtır', 'Polen suda yarım saat kendi bekler. Sonra mama yapılır; mama temiz kap ister, kaplar kirli. Pıtır polenin başında oturuyordu.',
       [S('islat', 'Poleni ıslat', 'bucket'), S('otur', 'Başında otur', 'stool'), S('sus', 'Süs as', 'ribbon'), S('yika', 'Kapları yıka', 'tub'), S('mama', 'Mama yap', 'bowl')], ['islat', null, 'mama'],
       need([['yika', 'Mama temiz kap ister; kaplar kirli.']]), ['yika'],
       { islat: 'Polen suda.', yika: 'Kaplar tertemiz!', otur: 'Oturdu…', sus: 'Süs asıldı.', mama: 'Mama hazır!' },
-      { 'need yika': ['wilt', 'Mama kirli kaba kondu: ööö!'] }),
+      { 'need yika': ['wilt', 'Mama kirli kaba kondu: ööö!'] },
+      [S('k1', 'Polenin suda beklemesi', 'pollen'), S('k2', 'Mamanın yapılması', 'bowl', { why: 'Mama kendi yapılmaz.' }), S('k3', 'Süs asmak', 'ribbon', { why: 'Süs kendi asılmaz.' })]),
     fill('Vızvız', 'Boya bir saatte kendi kurur, sonra tabela asılır. Misafirler gelmeden masa da kurulacak. Vızvız boyanın kurumasını seyrediyordu.',
       [S('boya', 'Tabela boya', 'paint'), S('masa', 'Masayı kur', 'cup'), S('seyret', 'Boyayı seyret', 'stool'), S('oyun', 'Top oyna', 'ball'), S('as', 'Tabelayı as', 'sign')], ['boya', null, 'as'],
       need([['masa', 'Masa da misafirlerden önce kurulacaktı.']]), ['masa'],
       { boya: 'Tabela boyandı.', masa: 'Masa hazır!', seyret: 'Seyretti…', oyun: 'Top oynadı.', as: 'Tabela asıldı!' },
-      { 'need masa': ['wilt', 'Misafirler geldi; masa yok!'] }),
+      { 'need masa': ['wilt', 'Misafirler geldi; masa yok!'] },
+      [S('k1', 'Boyanın kuruması', 'paint'), S('k2', 'Masanın kurulması', 'cup', { why: 'Masa kendi kurulmaz.' }), S('k3', 'Tabelanın asılması', 'sign', { why: 'Tabela kendi asılmaz.' })]),
   ])
 
   /* 13 — Önce tahmin et, sonra çalıştır, sonra onar. */
@@ -340,30 +350,35 @@
         M('Nöbeti nasıl kurarsın?', ['uc'], { tek: 'Kimse altı saat ayakta kalmasın.', bos: 'Kapı hiç boş kalmasın.', iki: 'Sağlam üç arı var; hepsi paylaşmalı.' }, 'Üç arı sırayla nöbette.', 'shake'),
         M('SÜRPRİZ: Bir nöbetçi hastalandı!', ['iki'], { tek: 'Kimse altı saat ayakta kalmasın.', bos: 'Kapı hiç boş kalmasın.', uc: 'Üçüncü arı hasta; artık iki arı var.' }, 'İki arı üçer saat paylaştı.', 'wilt'),
       ], 'E_CRITERION', SUR),
-    live('Tombik', 'Yavrulara su götüreceksin; bir damla ziyan olmasın. Kapaklı testi ağır ama dökülmez. Açık tabak hafif ama sallanınca dökülür.',
-      [S('tabak', 'Açık tabak', 'saucer'), S('testi', 'Kapaklı testi', 'flask'), S('acik', 'Açık yol', 'stream'), S('cali', 'Rüzgârsız çalı yolu', 'bush')], [
+    live('Tombik', 'Yavrulara su götüreceksin; bir damla ziyan olmasın. Kapaklı testi ağır ama dökülmez. Açık tabak hafif ama sallanınca dökülür. Çalılar rüzgârı keser.',
+      [S('tabak', 'Açık tabak', 'saucer'), S('testi', 'Kapaklı testi', 'flask'), S('acik', 'Açık yol', 'stream'), S('cali', 'Çalı yolu', 'bush')], [
         M('Hangi kapla?', ['testi'], { tabak: 'Açık tabak sallanınca dökülür.', acik: 'Önce kabını seç.', cali: 'Önce kabını seç.' }, 'Testi doldu, kapağı kapandı.', 'spill'),
         M('SÜRPRİZ: Sert rüzgâr çıktı, testinin kapağı kayboldu!', ['cali'], { tabak: 'Tabak daha da kolay dökülür.', testi: 'Testi elinde; şimdi yolu seç.', acik: 'Açıkta rüzgâr suyu savurur.' }, 'Çalıların içinden, damlamadan vardınız.', 'spill'),
       ], 'E_CRITERION', SUR),
   ])
 
-  /* 16 — Duyuruyu dinle, kapalı yerlere bayrak dik. */
-  var flag = function (helper, text, sites, rules, solution, done, fx) {
-    return F(helper, text, sites, [], [B('flag', 'E_DETAIL', 'Gidilmeyecek yerlere bayrak dik; ' + helper + ' ötekilere uçacak.', { rules: rules, solution: solution })], { done: done, fx: fx })
+  /* 16 — Duyuruyu oku, yeri değişen eşyaları yeni yerlerine taşı. */
+  var move = function (helper, text, things, spots, solution, whys, fx) {
+    var rules = []
+    var f = {}
+    things.forEach(function (t, i) {
+      rules.push(['placed', t.id, 'Duyuruda taşınacak iki şey var.'], ['can', t.id, [solution[t.id]], whys[i]])
+      f['can ' + t.id] = fx[i]
+    })
+    return F(helper, text, things.concat(spots), [], [B('move', 'E_DETAIL', 'Taşınacak eşyaya, sonra yeni yerine dokun.', {
+      things: things.map(function (t) { return t.id }), spots: spots.map(function (t) { return t.id }), rules: rules, solution: solution,
+    })], { fx: f })
   }
-  task('duyuru', 'Bayrak dik', [
-    flag('Tombik', 'Duyuru: “Batı kapısı onarımda. Üst ambar akşama kadar kapalı. Polen getirenler doğu kapısından girip alt ambara bıraksın.”',
-      [S('dogu', 'Doğu kapısı', 'door'), S('bati', 'Batı kapısı', 'gate'), S('alt', 'Alt ambar', 'jar'), S('ust', 'Üst ambar', 'shelf')],
-      [['ban', 'bati', 'Batı kapısı onarımda.'], ['ban', 'ust', 'Üst ambar akşama kadar kapalı.'], ['need', 'dogu', 'Girişin doğu kapısından olduğu duyuruldu.'], ['need', 'alt', 'Polen alt ambara bırakılacak.']], ['bati', 'ust'],
-      { dogu: 'Doğu kapısından girdi.', alt: 'Polen alt ambarda.' }, { 'ban bati': ['tumble', 'GÜM! Tombik onarımdaki kapıya tosladı!'], 'ban ust': ['shake', 'Yeni muma yapışıp kaldı!'], 'need dogu': ['shake', 'Açık kapıya bayrak diktin!'], 'need alt': ['wilt', 'Polen ortada kaldı!'] }),
-    flag('Pıtır', 'Duyuru: “Ziyaretçiler güney çitinden girecek. Kuzey çiti boyalı. İkram gölgedeki taşa konacak; güneşli masa balı akıtıyor.”',
-      [S('kuzey', 'Kuzey çiti', 'fence'), S('guney', 'Güney çiti', 'gate'), S('masa', 'Güneşli masa', 'cup'), S('tas', 'Gölgedeki taş', 'stone')],
-      [['ban', 'kuzey', 'Kuzey çiti boyalı.'], ['ban', 'masa', 'Güneşli masa balı akıtıyor.'], ['need', 'guney', 'Giriş güney çitinden.'], ['need', 'tas', 'İkram gölgedeki taşa konacak.']], ['kuzey', 'masa'],
-      { guney: 'Güney çitinden geçti.', tas: 'İkram gölgede.' }, { 'ban kuzey': ['wilt', 'Pıtır boyaya yapıştı: masmavi arı!'], 'ban masa': ['spill', 'Bal güneşte eriyip aktı!'], 'need guney': ['shake', 'Açık girişe bayrak diktin!'], 'need tas': ['shake', 'İkramı koyacak yer kalmadı!'] }),
-    flag('Minnoş', 'Duyuru: “Gül köşesi ilaçlandı. Gölette ördekler var, yaklaşmayın. Bugün su çeşmeden, polen papatyadan alınacak.”',
-      [S('cesme', 'Çeşme', 'tap'), S('gul', 'Gül köşesi', 'rose'), S('papatya', 'Papatya', 'daisy'), S('golet', 'Gölet', 'pool')],
-      [['ban', 'gul', 'Gül köşesi ilaçlandı.'], ['ban', 'golet', 'Gölette ördekler var.'], ['need', 'cesme', 'Su çeşmeden alınacak.'], ['need', 'papatya', 'Polen papatyadan alınacak.']], ['gul', 'golet'],
-      { cesme: 'Çeşmeden su alındı.', papatya: 'Papatyadan polen alındı.' }, { 'ban gul': ['sneeze', 'HAPŞU! İlaçlı güller!'], 'ban golet': ['tumble', 'VAK! Ördek Minnoş’u suya savurdu!'], 'need cesme': ['shake', 'Su alınacak yeri kapattın!'], 'need papatya': ['shake', 'Polen alınacak yeri kapattın!'] }),
+  task('duyuru', 'Yerine taşı', [
+    move('Tombik', 'Duyuru: “Bal kavanozu güneşten ağacın gölgesine alınacak. Su kovası artık kapıda değil, petek gözlerinin yanında duracak.”',
+      [S('bal', 'Bal kavanozu', 'jar'), S('su', 'Su kovası', 'bucket')], [S('agac', 'Ağaç gölgesi', 'tree'), S('kapi', 'Kapı', 'door'), S('petek', 'Petek gözleri', 'comb')],
+      { bal: 'agac', su: 'petek' }, ['Bal ağacın gölgesine alınacak.', 'Su kovası petek gözlerinin yanında duracak.'], [['spill', 'Bal güneşte eriyip aktı!'], ['spill', 'Su yanlış yerde döküldü!']]),
+    move('Pıtır', 'Duyuru: “Davul yavru odasının yanından çıkarılıp söğüdün altına gidecek. Fener de karanlık köprüye konacak.”',
+      [S('davul', 'Davul', 'drum'), S('fener', 'Fener', 'lantern')], [S('oda', 'Yavru odası', 'bed'), S('sogut', 'Söğüt altı', 'willow'), S('kopru', 'Köprü', 'bridge')],
+      { davul: 'sogut', fener: 'kopru' }, ['Davul söğüdün altına gidecek.', 'Fener köprüye konacak.'], [['wake', 'GÜM! Davul yanlış yerde; yavrular uyandı!'], ['dark', 'Köprü hâlâ karanlık!']]),
+    move('Minnoş', 'Duyuru: “Polen sepeti ıslak çeşmeden alınıp rafa kaldırılacak. Süpürge ise raftan inip kapının önüne konacak.”',
+      [S('sepet', 'Polen sepeti', 'pollen'), S('supurge', 'Süpürge', 'broom')], [S('cesme', 'Çeşme', 'tap'), S('raf', 'Raf', 'shelf'), S('kapi', 'Kapı önü', 'door')],
+      { sepet: 'raf', supurge: 'kapi' }, ['Polen sepeti rafa kaldırılacak.', 'Süpürge kapının önüne konacak.'], [['wilt', 'Polen ıslandı, topak topak!'], ['shake', 'Arılar süpürgeyi arıyor!']]),
   ], { listen: true })
 
   /* 17 — Eski notta değişen parçayı yenile. */
@@ -429,25 +444,24 @@
       { yika: 'Kap yıkandı.', kurula: 'Kap kupkuru.', doldur: 'Bal kapta.', cesme: 'Çeşmeden su alındı.', kova: 'Kovadan su alındı.' }),
   ], { listen: true })
 
-  /* 20 — Bekleyebilen işi sonraya bırak. */
-  var later = function (helper, text, sites, needs, max, maxWhy, solution, fx) {
+  /* 20 — Hangi işte acele edilir, hangisinde edilmez? Dokunuş, yapılış biçimini değiştirir. */
+  var method = function (helper, text, sites, careful, max, maxWhy, fx) {
+    var rules = careful.map(function (c) { return ['need', c[0], c[1]] }).concat([['maxcost', max, maxWhy]])
     var f = {}
     f['maxcost ' + max] = ['dark', fx]
-    return F(helper, text, sites, sites.map(function (x) { return x.id }), [
-      B('later', 'E_DEADLINE', 'Bekleyebilen işe dokun: “sonra”ya gitsin.', { rules: need(needs).concat([['maxcost', max, maxWhy]]), solution: solution }),
-    ], { fx: f })
+    return F(helper, text, sites, [], [B('method', 'E_DEADLINE', 'Özen isteyen işe dokun; ötekiler hızlıca yapılır.', { rules: rules, solution: careful.map(function (c) { return c[0] }) })], { fx: f })
   }
-  var job = function (id, name, look, cost) { return S(id, name, look, { cost: cost }) }
-  task('sure', 'Süreye yetiş', [
-    later('Pıtır', 'Mesaj: “Gün batımına iki saat var. Bekçilere su gitmeli, çatlak kapanmalı. Boya ve süs haftaya kalabilir.” Her iş bir saat sürer.',
-      [job('boya', 'Boyama', 'paint', 1), job('su', 'Bekçilere su', 'bucket', 1), job('sus', 'Süsleme', 'ribbon', 1), job('catlak', 'Çatlağı kapat', 'crack', 1)],
-      [['su', 'Su gün batmadan gitmeli.'], ['catlak', 'Çatlak gün batmadan kapanmalı.']], 2, 'Gün batımına yalnız iki saat var.', ['su', 'catlak'], 'Güneş battı; iş yarım kaldı!'),
-    later('Tombik', 'Mesaj: “Akşama üç saat var. Polen kurutulmalı (2 saat), kapak onarılmalı (1 saat). Raf ve etiket gelecek aya kalabilir (1’er saat).”',
-      [job('polen', 'Poleni kurut', 'pollen', 2), job('etiket', 'Etiket yaz', 'paper', 1), job('kapak', 'Kapağı onar', 'lid', 1), job('raf', 'Raf sil', 'shelf', 1)],
-      [['polen', 'Polen kurutulmalı.'], ['kapak', 'Kapak onarılmalı.']], 3, 'Akşama yalnız üç saat var.', ['polen', 'kapak'], 'Akşam oldu; polen küflendi!'),
-    later('Minnoş', 'Mesaj: “Misafirler bir saat sonra gelecek. Masa silinmeli, bardaklar dizilmeli. Tohum ekmek ve not ayırmak yarına kalabilir.” Her iş yarım saat.',
-      [job('masa', 'Masayı sil', 'sponge', 1), job('tohum', 'Tohum ek', 'soil', 1), job('bardak', 'Bardak diz', 'cup', 1), job('not', 'Not ayır', 'paper', 1)],
-      [['masa', 'Masa silinmeli.'], ['bardak', 'Bardaklar dizilmeli.']], 2, 'Misafirlere yalnız bir saat var.', ['masa', 'bardak'], 'Kapı çaldı; hazırlık bitmedi!'),
+  var job = function (id, name, look) { return S(id, name, look) }
+  task('sure', 'Acele mi, özen mi?', [
+    method('Pıtır', 'Mesaj: “Gün batımına altı saat var. Özenli iş iki, hızlı iş bir saat. Su kabı sızmasın, çatlak yeniden açılmasın; boya ile süs hızlıca olur.”',
+      [job('boya', 'Boyama', 'paint'), job('su', 'Su kabı', 'bucket'), job('sus', 'Süsleme', 'ribbon'), job('catlak', 'Çatlak', 'crack')],
+      [['su', 'Su kabı sızmamalı; özen ister.'], ['catlak', 'Çatlak yeniden açılmamalı; özen ister.']], 6, 'Gün batımına altı saat var.', 'Güneş battı; iş yarım kaldı!'),
+    method('Tombik', 'Mesaj: “Akşama beş saat var. Özenli iş iki, hızlı iş bir saat. Polen iyi kurumazsa küflenir. Kapak, etiket ve raf hızlıca da olur.”',
+      [job('polen', 'Polen kurutma', 'pollen'), job('etiket', 'Etiket', 'paper'), job('kapak', 'Kapak', 'lid'), job('raf', 'Raf', 'shelf')],
+      [['polen', 'Polen iyi kurumalı; özen ister.']], 5, 'Akşama beş saat var.', 'Akşam oldu; iş bitmedi!'),
+    method('Minnoş', 'Mesaj: “Misafirlere yedi saat var. Özenli iş iki, hızlı iş bir saat. Bardak çatlamasın, mum eğri olmasın, mama yanmasın. Masa hızlıca silinir.”',
+      [job('masa', 'Masa', 'sponge'), job('bardak', 'Bardak', 'cup'), job('mum', 'Mum', 'wax'), job('mama', 'Mama', 'bowl')],
+      [['bardak', 'Bardak çatlamamalı; özen ister.'], ['mum', 'Mum eğri olmamalı; özen ister.'], ['mama', 'Mama yanmamalı; özen ister.']], 7, 'Misafirlere yedi saat var.', 'Kapı çaldı; hazırlık bitmedi!'),
   ], { listen: true })
 
   window.GAME_TASKS = TASKS

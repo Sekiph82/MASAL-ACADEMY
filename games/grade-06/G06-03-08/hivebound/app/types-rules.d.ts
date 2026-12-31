@@ -2,7 +2,7 @@ export {}
 
 declare global {
   interface PlanSite { id: string, name: string, look: string, q: number, r: number, drops?: number, cost?: number, group?: string }
-  type PlanMode = 'route' | 'seq' | 'stop' | 'set' | 'who' | 'front' | 'moments' | 'swap' | 'duel' | 'cut' | 'fill' | 'predict' | 'look' | 'flag' | 'edit' | 'try' | 'tell' | 'later'
+  type PlanMode = 'route' | 'seq' | 'stop' | 'set' | 'who' | 'front' | 'moments' | 'swap' | 'duel' | 'cut' | 'fill' | 'predict' | 'look' | 'flag' | 'edit' | 'try' | 'tell' | 'later' | 'count' | 'method' | 'move'
   interface PlanStepDef {
     t: 'build'
     mode: PlanMode
@@ -11,6 +11,8 @@ declare global {
     base?: (string | null)[]
     note?: string
     helpers?: { id: string, name: string }[]
+    things?: string[]
+    spots?: string[]
     sites?: PlanSite[]
     rules?: (string | number | string[])[][]
     moments?: { say: string, ok: string[] }[]

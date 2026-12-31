@@ -41,6 +41,15 @@ const problems = () => page.evaluate(() => {
   }
   const tags = [...document.querySelectorAll('.site')].filter((e) => e.checkVisibility());
   tags.forEach((a, i) => tags.slice(i + 1).forEach((b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(`tags overlap ${a.textContent.trim()} / ${b.textContent.trim()}`); }));
+  // Görev eşyaları düğme, etiket ya da balon altında kalmaz (yanlışın sonucu görülürken de).
+  const over = [...document.querySelectorAll('.plan-card, .site, .say, button')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0);
+  for (const [id, x, y, w, h] of JSON.parse(document.documentElement.dataset.things || '[]')) {
+    if (x < 0 || y < 0 || x + w > innerWidth || y + h > innerHeight) out.push(`cropped ${id}`);
+    for (const e of over) {
+      const r = e.getBoundingClientRect();
+      if (Math.min(x + w, r.right) - Math.max(x, r.left) > 6 && Math.min(y + h, r.bottom) - Math.max(y, r.top) > 6) out.push(`${id} under ${e.textContent.trim().slice(0, 30)}`);
+    }
+  }
   return out;
 });
 /** Bu adımda çocuğun yapabileceği bir yanlış: dokunuş sırası. */
@@ -57,7 +66,9 @@ const wrongTaps = () => page.evaluate(() => {
   if (st.mode === 'stop') return ['next', 'next', 'next'];
   if (st.mode === 'who') return [...v.sites.flatMap((x) => [`site-${x.id}`, `bee-${st.helpers[0].id}`]), 'check'];
   if (st.mode === 'set') return [...(st.from ? [] : v.tried).map((id) => `site-${id}`), 'check'];
-  if (['front', 'swap', 'cut', 'later', 'edit'].includes(st.mode)) return ['check'];
+  if (['front', 'swap', 'later', 'edit', 'method'].includes(st.mode)) return ['check'];
+  if (st.mode === 'count') return ['site-sefer', 'check'];
+  if (st.mode === 'move') return [...st.things.flatMap((id) => [`site-${id}`, `site-${st.spots.find((x) => x !== st.solution[id])}`]), 'check'];
   if (st.mode === 'moments') return [`site-${all.find((id) => !st.moments[0].ok.includes(id))}`];
   if (st.mode === 'look') return [`site-${all.find((id) => id !== st.right)}`];
   if (st.mode === 'predict') return [`site-${all.find((id) => id !== R.breaksAt(v, st))}`];
@@ -70,7 +81,7 @@ const bad = new Set();
 const seen = new Set();
 const info = () => page.evaluate(() => { const S = window.__GA__.state(); const R = window.GAME_RULES; const num = R.LEVELS.slice(0, S.li).reduce((a, l) => a + l.tasks.length, 0) + S.ti + 1; const g = R.goodActions(S); const a = window.__GA__.legalActions().find((x) => g.has(x.id)); return { num, stage: S.stage, si: S.si, more: S.act && S.act.i + 1 < S.act.list.length, a: a && a.id, done: S.done, mode: R.step(S)?.mode }; });
 const tap = async (id) => {
-  try { await page.locator(`[data-ga-action="${id}"]:visible`).first().click({ timeout: 90000 }); }
+  try { await page.locator(`[data-ga-action="${id}"]:visible`).first().tap({ timeout: 90000 }); }
   catch (e) { const i = await info(); await page.screenshot({ path: `${out}/${W}-stuck.png` }); throw new Error(`cannot tap ${id} at task ${i.num} ${i.stage} ${i.mode}: ${e.message.split('\n').slice(0, 8).join(' | ')}`); }
 };
 const words = () => page.evaluate(() => { const c = document.querySelector('.story'); return c ? c.textContent.trim().split(/\s+/).length : 0; });

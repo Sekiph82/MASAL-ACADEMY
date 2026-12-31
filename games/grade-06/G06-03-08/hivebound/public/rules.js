@@ -28,6 +28,12 @@
     ['independent', ['bilgi', 'secim']], ['independent', ['bekleme', 'varsayim']], ['independent', ['duyuru', 'notlar']],
     ['transfer', ['yanetki', 'konusma']], ['transfer', ['neden', 'sure']],
   ]
+  /*
+   * Varsayılan: T.O.6.24 (G6-TR-71) probleme çözüm önerme. Ayrıkları:
+   * duyuru, konusma: T.O.6.6 metnin açıkça verilen anlamı; notlar: T.O.6.10 metinleri karşılaştırma;
+   * neden: T.O.6.8 basit çıkarımla örtük anlam.
+   */
+  var OUTCOMES = { duyuru: 'G6-TR-53', konusma: 'G6-TR-53', notlar: 'G6-TR-57', neden: 'G6-TR-55' }
   var byKey = {}
   TASKS.forEach(function (t) { byKey[t.key] = t })
 
@@ -72,8 +78,8 @@
       n: i + 1,
       phase: row[0],
       tasks: row[1],
-      /* T.O.6.24 okuma; bağlantı ifadesi adımı olan görevlerde T.Y.6.17. Kayıt yokken dinleme kanıtı sayılmaz. */
-      outcomeIds: codes.E_LINK_WORD ? ['G6-TR-71', 'G6-TR-89'] : ['G6-TR-71'],
+      /* Her görev gerçekten ölçtüğü çıktıya bağlanır (OUTCOMES). Ses kaydı yokken dinleme kanıtı sayılmaz. */
+      outcomeIds: row[1].map(function (k) { return OUTCOMES[k] || 'G6-TR-71' }).filter(function (x, n, all) { return all.indexOf(x) === n }),
       listening: listen,
       codes: Object.keys(codes),
     }
@@ -150,6 +156,13 @@
   /** Planın çiğnediği ilk koşulun nedeni; koşulların hepsi sağlanıyorsa null. */
   function violation(variant, step, plan, assign) {
     var jobs = jobsOf(variant)
+    if (step.mode === 'method') {
+      for (var m = 0; m < step.rules.length; m++) {
+        var w = step.rules[m]
+        if (w[0] === 'need' ? plan.indexOf(w[1]) < 0 : jobs.length + plan.length > w[1]) return w[w.length - 1]
+      }
+      return null
+    }
     for (var i = 0; i < step.rules.length; i++) {
       var r = step.rules[i]
       var bad = false
@@ -160,6 +173,7 @@
       else if (r[0] === 'before') bad = plan.indexOf(r[1]) >= 0 && plan.indexOf(r[2]) >= 0 && plan.indexOf(r[1]) > plan.indexOf(r[2])
       else if (r[0] === 'maxcost') bad = sum(variant, plan, 'cost') > r[1] || (!variant.sites[0].cost && plan.length > r[1])
       else if (r[0] === 'mingain') bad = plan.length < r[1]
+      else if (r[0] === 'placed') bad = assign[r[1]] === undefined
       else if (r[0] === 'can') bad = assign[r[1]] !== undefined && r[2].indexOf(assign[r[1]]) < 0
       else if (r[0] === 'max') bad = step.helpers.some(function (h) { return jobs.filter(function (j) { return assign[j] === h.id }).length > r[1] })
       else if (r[0] === 'min') bad = step.helpers.some(function (h) { return jobs.filter(function (j) { return assign[j] === h.id }).length < r[1] })
@@ -188,8 +202,17 @@
         step.helpers.forEach(function (h) { a[ids[i]] = h.id; walk(i + 1, a); delete a[ids[i]] })
       })(0, {})
     }
+    else if (step.mode === 'move') {
+      ;(function walk(i, a) {
+        if (i === step.things.length) { if (!violation(variant, step, [], a)) out.push(Object.assign({}, a)); return }
+        step.spots.forEach(function (x) { a[step.things[i]] = x; walk(i + 1, a); delete a[step.things[i]] })
+      })(0, {})
+    }
+    else if (step.mode === 'count') {
+      for (var n = 1; n <= MAX_ROUTE; n++) { var p = Array(n).fill(ids[0]); if (!violation(variant, step, p, {})) out.push(p) }
+    }
     else {
-      var unordered = step.mode === 'set' || step.mode === 'flag' || step.mode === 'try' || step.mode === 'later'
+      var unordered = step.mode === 'method' || step.mode === 'set' || step.mode === 'flag' || step.mode === 'try' || step.mode === 'later'
       ;(function walk(plan) {
         if (plan.length && !violation(variant, step, listOf(variant, step, plan), {})) out.push(plan.slice())
         if (step.mode === 'fill' && plan.length) return
@@ -268,7 +291,34 @@
     if (why) events.push(broken(variant, step.rules.find(function (x) { return x[x.length - 1] === why }), events[events.length - 1].at))
     return events
   }
+  /** Her iş sırayla yapılır; plan, özenle yapılacak işleri söyler. */
+  function runMethod(variant, step, plan) {
+    var events = []
+    var cost = 0
+    for (var i = 0; i < variant.sites.length; i++) {
+      var s = variant.sites[i]
+      var careful = plan.indexOf(s.id) >= 0
+      cost += careful ? 2 : 1
+      var bad = step.rules.find(function (r) { return r[0] === 'need' ? r[1] === s.id && !careful : cost > r[1] })
+      if (bad) { events.push(broken(variant, bad, s.id)); return events }
+      events.push({ at: s.id, ok: true, text: s.name + (careful ? ': özenle yapıldı.' : ': hızlıca yapıldı.') })
+    }
+    return events
+  }
+  /** Eşyalar sırayla taşınır; yanlış yere konanda sonuç görülür. */
+  function runMove(variant, step, assign) {
+    var events = []
+    for (var i = 0; i < step.things.length; i++) {
+      var thing = step.things[i]
+      var bad = step.rules.find(function (r) { return r[1] === thing && r[0] === 'can' && r[2].indexOf(assign[thing]) < 0 })
+      if (bad) { events.push(broken(variant, bad, assign[thing])); return events }
+      events.push({ at: assign[thing], ok: true, text: nameOf(variant, thing) + ' → ' + nameOf(variant, assign[thing]).toLocaleLowerCase('tr') + '.' })
+    }
+    return events
+  }
   function run(variant, step, plan, assign) {
+    if (step.mode === 'method') return runMethod(variant, step, plan)
+    if (step.mode === 'move') return runMove(variant, step, assign)
     return step.mode === 'who' || step.mode === 'swap' ? runShare(variant, step, assign) : runList(variant, step, listOf(variant, step, plan))
   }
 
@@ -300,7 +350,7 @@
   }
 
   /** Çocuğun önce izlediği, denenmiş plan. */
-  var WATCHED = ['seq', 'set', 'who', 'front', 'swap', 'cut', 'later', 'edit', 'route']
+  var WATCHED = ['seq', 'set', 'who', 'front', 'swap', 'count', 'later', 'edit', 'route']
   function triedRun(variant) {
     var st = variant.steps[0]
     if (st.mode === 'route' || WATCHED.indexOf(st.mode) < 0 || !variant.tried.length || (st.mode === 'set' && st.sites)) return []
@@ -473,7 +523,17 @@
     }
     else if (st.mode === 'front') { if (ok()) good.add('check'); else sites(sol) }
     else if (st.mode === 'fill') { if (S.plan.length && ok()) good.add('check'); else sites(sol) }
-    else if (st.mode === 'cut') { if (ok()) good.add('check'); else good.add('site-' + sol[sol.length - 1]) }
+    else if (st.mode === 'count') good.add(S.plan.length === sol.length ? 'check' : S.plan.length < sol.length ? 'site-' + sol[0] : 'undo')
+    else if (st.mode === 'method') {
+      if (ok()) good.add('check')
+      else sites(S.plan.filter(function (x) { return sol.indexOf(x) < 0 }).concat(sol.filter(function (x) { return S.plan.indexOf(x) < 0 })).slice(0, 1))
+    }
+    else if (st.mode === 'move') {
+      var wrong = st.things.filter(function (t) { return S.assign[t] !== sol[t] })
+      if (!wrong.length) good.add('check')
+      else if (S.job && S.assign[S.job] !== sol[S.job]) good.add('site-' + sol[S.job])
+      else sites(wrong)
+    }
     else if (st.mode === 'later') {
       if (ok()) good.add('check')
       else sites(S.plan.filter(function (x) { return sol.indexOf(x) < 0 }).concat(sol.filter(function (x) { return S.plan.indexOf(x) < 0 })).slice(0, 1))
@@ -518,6 +578,21 @@
     if (st.mode === 'route') {
       if (S.plan.length) { add('check'); add('undo') }
       tap(all.concat('hive').filter(function (id) { return S.plan.length < MAX_ROUTE && S.plan[S.plan.length - 1] !== id && !(id === 'hive' && !S.plan.length) }))
+    }
+    else if (st.mode === 'move') {
+      if (st.things.every(function (t) { return S.assign[t] !== undefined })) add('check')
+      tap(st.things.filter(function (t) { return S.job !== t }))
+      if (S.job) tap(st.spots)
+      if (Object.keys(S.assign).length) add('clear')
+    }
+    else if (st.mode === 'count') {
+      if (S.plan.length) { add('check'); add('undo') }
+      if (S.plan.length < MAX_ROUTE) tap(all)
+    }
+    else if (st.mode === 'method') {
+      add('check')
+      if (S.plan.length) add('clear')
+      tap(all)
     }
     else if (st.mode === 'who') {
       if (complete(v, st, S.assign)) add('check')
@@ -610,6 +685,10 @@
       var id = a.id
       if (id === 'reread') { S.reread = (S.reread || 0) + 1; S.feedback = { key: 'fb.reread', tone: 'info' }; return }
       if (id === 'watch') {
+        if (!S.begun) {
+          S.begun = true
+          if (S.li === 0) emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase })
+        }
         S.feedback = null
         var seen = triedRun(variant(S))
         S.act = seen.length ? { list: seen, i: 0 } : null
@@ -652,7 +731,7 @@
         // Kartta, dünyada görülen sonucun nedeni yazar.
         var seenBad = S.act.list.find(function (e) { return !e.ok })
         if (why && st.mode !== 'predict' && seenBad && seenBad.why) why = seenBad.why
-        var said = st.mode === 'who' || st.mode === 'swap' ? v.sites.map(function (s) { return s.id + ':' + S.assign[s.id] }).join(',') : st.mode === 'predict' ? S.guess : S.plan.join('>')
+        var said = st.mode === 'who' || st.mode === 'swap' || st.mode === 'move' ? v.sites.map(function (s) { return s.id + ':' + S.assign[s.id] }).join(',') : st.mode === 'predict' ? S.guess : S.plan.join('>')
         attempt(S, !why, st.code, said)
         if (why) { S.stage = 'failed'; S.feedback = { text: why, tone: 'warn' } }
         else { S.flown = []; var last = S.act; advance(S); if (S.stage === 'done') S.act = last }
@@ -701,6 +780,11 @@
         S.act = null
         var i = S.plan.indexOf(target)
         if (st.mode === 'who') S.job = target
+        else if (st.mode === 'move') {
+          if (st.things.indexOf(target) >= 0) S.job = target
+          else { S.assign[S.job] = target; S.job = null }
+        }
+        else if (st.mode === 'count') S.plan.push(target)
         else if (st.mode === 'swap') {
           if (!S.job) S.job = target
           else if (S.job === target) S.job = null

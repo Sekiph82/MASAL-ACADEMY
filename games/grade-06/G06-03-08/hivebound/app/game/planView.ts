@@ -172,6 +172,25 @@ export class PlanView {
 
   readonly size = new THREE.Vector3()
 
+  /** A moved thing stands beside its new place. */
+  moveTo(id: string, at: Hex) {
+    const prop = this.byId.get(id)
+    if (!prop) return
+    this.point(at, prop.position)
+    prop.position.x += 0.5
+    prop.position.z += 0.45
+  }
+
+  /** World boxes of the things of the task, for the camera and for the name tags. */
+  boxes() {
+    const out: { id: string, box: THREE.Box3 }[] = []
+    for (const [id, prop] of this.byId) out.push({ id, box: new THREE.Box3().setFromObject(prop) })
+    for (const child of this.flowers.children) if (![...this.byId.values()].includes(child as THREE.Group)) out.push({ id: 'far', box: new THREE.Box3().setFromObject(child) })
+    const hive = this.point({ q: 0, r: 0 })
+    out.push({ id: 'hive', box: new THREE.Box3(new THREE.Vector3(-0.85, hive.y, -0.85), new THREE.Vector3(0.85, hive.y + 1.9, 0.85)) })
+    return out
+  }
+
   /** Shows the chosen things in the world: flags on closed places, a filling basket, rings. */
   setPicks(ids: string[], kind: PickKind) {
     disposeTree(this.marks)
@@ -286,7 +305,8 @@ export class PlanView {
       const s = e.size
       if (e.kind === 'tumble') {
         o.rotation.z = -fast * Math.PI * 2 * 1.25
-        o.position.x = e.home.x + fast * 1.1
+        // Rolls towards the middle of the task, so it stays on the screen.
+        o.position.x = e.home.x + fast * 1.1 * (e.home.x > this.center.x ? -1 : 1)
         o.position.y = e.home.y + Math.abs(Math.sin(fast * Math.PI * 2)) * 0.7
       }
       else if (e.kind === 'wilt') {

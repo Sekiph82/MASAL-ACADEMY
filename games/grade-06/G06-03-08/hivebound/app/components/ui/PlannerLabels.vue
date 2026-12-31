@@ -28,6 +28,9 @@ function mark(id: string) {
   }
   if (S.stage !== 'step' || !step) return ''
   const m = step.mode
+  if (m === 'move') return S.assign[id] ? `→ ${sites.value.find(x => x.id === S.assign[id])?.name ?? ''}` : ''
+  if (m === 'method') return t(S.plan.includes(id) ? 'ui.careful' : 'ui.quick')
+  if (m === 'count') return S.plan.length ? t('ui.trips', { n: S.plan.length }) : ''
   if (m === 'who' || m === 'swap') return step.helpers!.find(h => h.id === S.assign[id])?.name ?? ''
   if (m === 'moments' || m === 'look' || m === 'predict' || m === 'route' || m === 'stop' || m === 'duel' || m === 'tell') return ''
   const i = S.plan.indexOf(id)
@@ -35,7 +38,7 @@ function mark(id: string) {
   if (m === 'flag') return i < 0 ? '' : t('ui.closed')
   if (m === 'try' && i < 0) return S.tested.includes(id) ? '…' : ''
   if (i < 0) return ''
-  return m === 'seq' || m === 'front' || m === 'cut' ? String(i + 1) : '✓'
+  return m === 'seq' || m === 'front' ? String(i + 1) : '✓'
 }
 /** The bee at work says what is happening, over its own head. */
 const speech = computed(() => {
@@ -54,7 +57,7 @@ const speech = computed(() => {
     <div v-for="s in sites" :key="`${planner.task.key}-${s.id}`" class="anchor" :data-site="s.id">
       <button
         class="site"
-        :class="{ tappable: tappable(s.id), hive: s.id === 'hive', picked: mark(s.id) || planner.S!.job === s.id }"
+        :class="{ tappable: tappable(s.id), hive: s.id === 'hive', picked: planner.step?.mode === 'method' ? planner.S!.plan.includes(s.id) : mark(s.id) || planner.S!.job === s.id }"
         :data-ga-action="tappable(s.id) ? move(s.id) : undefined"
         :aria-disabled="!tappable(s.id)"
         @click="tappable(s.id) && planner.act(move(s.id))"

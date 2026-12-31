@@ -21,16 +21,17 @@ const manifest = {
   status: 'in_development',
   outcomeIds: [...new Set(levels.flatMap((l) => l.outcomeIds))],
   curriculumStatus: 'partially_verified',
-  curriculumNote: 'Kodlar resmî program PDF\u0027sindeki numaralandırmaya göredir: T.O.6.24 (G6-TR-71) ve T.Y.6.17 (G6-TR-89). TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı. Dinleme görevlerinde (duyuru, konuşma, acil mesaj) henüz ses kaydı yok; metin gösterilir ve T.D.6.22 (G6-TR-22) kanıtı sayılmaz.',
+  curriculumNote: 'Kodlar resmî program PDF\u0027sindeki numaralandırmaya göredir. T.O.6.24 (G6-TR-71): probleme çözüm üretilen görevler. T.O.6.6 (G6-TR-53): duyurudaki yerleri uygulama ve bağlantı sözü seçimi. T.O.6.8 (G6-TR-55): olayın nedenini metinden çıkarma. T.O.6.10 (G6-TR-57): eski ve yeni notu karşılaştırma. T.Y.6.17 kanıtı sayılmaz. TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı. Dinleme görevlerinde (duyuru, konuşma, acil mesaj) henüz ses kaydı yok; metin gösterilir ve T.D.6.22 (G6-TR-22) kanıtı sayılmaz.',
   levels,
   errorToLevel: R.ERROR_TO_LEVEL,
   rulesDeps: ['tasks.js'],
   upstream: {
     commit: lock.commit,
-    components: ['Game-Anything kernel (ga-kernel.js), contract and metadata', 'Hivebound Nuxt/TresJS game world (MIT, zernonia)'],
+    components: ['Game-Anything kernel (ga-kernel.js), contract and metadata', 'Hivebound Nuxt/TresJS game world (MIT, zernonia; licence text in game/licenses/hivebound-MIT.txt)'],
     customCodeRationale: 'The 3D world and flight are the upstream Nuxt/TresJS game; the twenty planning tasks and their pure rules (public/tasks.js, public/rules.js) are new and run on the Game-Anything kernel.',
   },
   assetLicenses: ['MIT'],
+  assetSources: [{ name: 'Hivebound (3D world, bees, flight)', author: 'zernonia', license: 'MIT', licenseFile: 'game/licenses/hivebound-MIT.txt' }],
 }
 
 const ga = {

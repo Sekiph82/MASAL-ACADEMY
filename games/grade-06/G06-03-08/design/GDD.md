@@ -13,7 +13,7 @@ Masal, Özlem Hoca’nın arı kolonisindeki gerçek ihtiyaçlarına yardım ede
 
 ## Eğitim eşlemesi ve sınırlar
 
-Kodlar program PDF’sine göredir: `T.O.6.24` (G6-TR-71, okuduğunu değerlendirme ve çözüm üretme), `T.D.6.22` (G6-TR-22, dinleme; yalnız insan sesi kaydı varken kanıt sayılır), `T.Y.6.17` (G6-TR-89, bağlantı sözü). Bu belgenin aşağısı eski Hivebound tasarımını anlatır; oynanan oyunun görevleri `hivebound/public/tasks.js`, kalan plan `KALAN_LEVELLER.md` içindedir.
+Kodlar program PDF’sine göredir: `T.O.6.24` (G6-TR-71, okuduğunu değerlendirme ve çözüm üretme), `T.D.6.22` (G6-TR-22, dinleme; yalnız insan sesi kaydı varken kanıt sayılır), `T.O.6.6/6.8/6.10` (G6-TR-53/55/57; yeri bulma, neden, not karşılaştırma). `T.Y.6.17` sayılmaz. Bu belgenin aşağısı eski Hivebound tasarımını anlatır; oynanan oyunun görevleri `hivebound/public/tasks.js`, kalan plan `KALAN_LEVELLER.md` içindedir.
 
 Mevcut 180 hikâye isteğinin yalnızca ikisinde aday/kısmi oyun-içi değerlendirme vardır: `sweet-start` ve `three-habitats`; diğer 178 isteğin kazanım eşlemesi yok. Resmî Fen Bilimleri `FB.6.7.1` sürecinin bazı adımları (soruyu seçme, oyun türlerini keşfetme, verilen kaynakları karşılaştırma, veriden kanıt ve çıkarım seçme) `three-habitats` içinde rehberli çoktan seçmeli pratik olarak bulunur; öğrenci kendi sorusunu üretmez, gerçek dünyada bağımsız bilgi toplayıp doğrulamaz veya puanlanan rapor/performans ürünü hazırlamaz. Bu nedenle bu kazanım resmî olarak ölçülmüş/başarılmış gösterilmez; `FB.6.7.2/.3/.4` bu akışta ölçülmez. Gerçek MEB soruları ayrı tutulur; 20 soru kaynak, anahtar, güncel eşleme ve dijital kullanım hakkı kanıtlanana dek 0/20'dir.
 

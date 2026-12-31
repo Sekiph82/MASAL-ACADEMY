@@ -831,6 +831,15 @@ function buildPlaces(force = false) {
   planView.setSites(list, planner.variant.far)
   for (const f of list) game.reveal({ q: f.q, r: f.r }, true)
   if (planner.variant.far) game.reveal(planner.variant.far, true)
+  placeMoved()
+}
+function placeMoved() {
+  const step = planner.step
+  if (step?.mode !== 'move') return
+  for (const id of step.things!) {
+    const spot = planner.S!.assign[id]
+    planView.moveTo(id, spot ? siteAt(spot) : siteAt(id))
+  }
 }
 
 watch(() => [planner.active, planner.S!.li, planner.S!.ti, planner.S!.attempt, planner.S!.si], () => {
@@ -845,7 +854,8 @@ watch(() => [planner.active, planner.S!.li, planner.S!.ti, planner.S!.attempt, p
 }, { immediate: true })
 
 /** Chosen things are seen in the world too: flags, a filling basket, rings. */
-watch(() => [planner.stage, planner.S!.plan.join(), planner.S!.si, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
+watch(() => [planner.stage, planner.S!.plan.join(), JSON.stringify(planner.S!.assign), planner.S!.si, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
+  if (planner.stage === 'step') placeMoved()
   const stage = planner.stage
   const step = planner.step
   const route = planner.variant.need !== undefined
@@ -854,9 +864,9 @@ watch(() => [planner.stage, planner.S!.plan.join(), planner.S!.si, planner.S!.li
   planView.showTrails(trail, mine)
   const mode = step?.mode
   const shown = planner.active && (stage === 'step' || stage === 'running') && !!mode
-  const kind = mode === 'flag' ? 'flag' : mode === 'set' && step!.rules?.some(r => r[0] === 'maxcost') ? 'basket' : mode === 'later' ? 'later' : 'ring'
+  const kind = mode === 'set' && step!.rules?.some(r => r[0] === 'maxcost') ? 'basket' : mode === 'later' ? 'later' : 'ring'
   const picks = !shown ? [] : mode === 'later' ? sitesNow().map(x => x.id).filter(id => !planner.S!.plan.includes(id))
-    : mode === 'fill' || mode === 'flag' || mode === 'set' || mode === 'try' || mode === 'front' || mode === 'cut' ? (mode === 'front' ? planner.S!.plan.slice(0, 1) : planner.S!.plan) : []
+    : mode === 'fill' || mode === 'method' || mode === 'set' || mode === 'try' || mode === 'front' ? (mode === 'front' ? planner.S!.plan.slice(0, 1) : planner.S!.plan) : []
   planView.setPicks(picks, kind)
 }, { immediate: true })
 
@@ -973,12 +983,12 @@ function updateLabels(cam: THREE.PerspectiveCamera) {
   const W = el.clientWidth
   const H = el.clientHeight
   const minX = (document.querySelector('.plan-card')?.getBoundingClientRect().right ?? 0) + 6
-  // The sound button's corner is taken as well.
+  // The sound button's corner is taken as well, and so is every thing of the task.
   const boxes: { x: number, y: number, w: number, h: number }[] = [{ x: W - 84, y: H - 84, w: 84, h: 84 }]
-  for (const bubble of document.querySelectorAll('.bubbles button, .bubbles .seenplan, .reread')) {
-    const r = bubble.getBoundingClientRect()
-    boxes.push({ x: r.left, y: r.top, w: r.width, h: r.height })
-  }
+  const reread = document.querySelector('.reread')?.getBoundingClientRect()
+  if (reread) boxes.push({ x: reread.left, y: reread.top, w: reread.width, h: reread.height })
+  const things = planView.boxes().map(t => ({ id: t.id, ...screenBox(t.box, cam, W, H) }))
+  boxes.push(...things)
   for (const node of document.querySelectorAll<HTMLElement>('[data-site]')) {
     const tag = node.firstElementChild as HTMLElement
     const flower = sitesNow().find(f => f.id === node.dataset.site)
@@ -999,7 +1009,12 @@ function updateLabels(cam: THREE.PerspectiveCamera) {
     const box = placeTag({ x: x - ax, y: y - ay, w, h }, boxes, minX, W, H)
     boxes.push(box)
     node.style.transform = `translate(${(box.x + ax).toFixed(1)}px, ${(box.y + ay).toFixed(1)}px)`
+    const own = things.find(t => t.id === node.dataset.site)
+    if (own) node.dataset.thing = [own.x, own.y, own.w, own.h].map(Math.round).join(',')
   }
+  taken = boxes
+  // For the layout check (qa/cover.mjs): where every thing of the task is on the screen.
+  document.documentElement.dataset.things = JSON.stringify(things.map(t => [t.id, Math.round(t.x), Math.round(t.y), Math.round(t.w), Math.round(t.h)]))
 }
 
 /** A bee's words stay over the bee that says them. */
@@ -1017,9 +1032,9 @@ function updateSpeech(cam: THREE.PerspectiveCamera) {
   else labelAt.set(0, 1.6, 0)
   labelAt.y += 0.75
   labelAt.project(cam)
-  const x = Math.min(Math.max((labelAt.x * 0.5 + 0.5) * W - w / 2, minX), W - w - 8)
-  const y = Math.min(Math.max((-labelAt.y * 0.5 + 0.5) * H - h - 8, 8), H - h - 90)
-  node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+  // Over the bee when that is free; otherwise the nearest spot that covers nothing.
+  const box = placeTag({ x: (labelAt.x * 0.5 + 0.5) * W - w / 2, y: (-labelAt.y * 0.5 + 0.5) * H - h - 8, w, h }, taken, minX, W, H)
+  node.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`
 }
 
 /** The free spot nearest to where the tag wants to be. */
@@ -1039,6 +1054,18 @@ function placeTag(want: { x: number, y: number, w: number, h: number }, taken: t
       }
     }
   }
+  if (cost < Infinity) return best
+  // Crowded: look over the whole free side of the screen.
+  for (let y = 6; y <= H - want.h - 6; y += 16) {
+    for (let x = minX; x <= W - want.w - 6; x += 16) {
+      const c = fit(x, y)
+      const d = Math.hypot(c.x - first.x, c.y - first.y)
+      if (d < cost && free(c)) {
+        best = c
+        cost = d
+      }
+    }
+  }
   return best
 }
 
@@ -1049,10 +1076,7 @@ function sceneDistance(cam: THREE.PerspectiveCamera) {
   // The hive (radius 3) needs a little more room than the old radius-2 comb.
   const zoom = game.scene === 'hive' ? THREE.MathUtils.clamp(settings.zoom, 0.75, 1.3) * 1.02 : settings.zoom
   if (planning()) {
-    // Far enough for the hive and every task flower, beside the task card.
-    const wide = (planView.size.x + 2.2) / Math.max(0.5, cam.aspect * 0.66) / 9.8
-    const deep = (planView.size.z + 2.6) / 10.8
-    return THREE.MathUtils.clamp(Math.max(wide, deep), 0.55, 1.8)
+    return fit.z
   }
   return zoom * Math.pow(portrait, 0.75)
 }
@@ -1093,10 +1117,10 @@ function updateViewShift(cam: THREE.PerspectiveCamera, dt: number) {
     viewShift.measureIn = 0.3
     viewShift.tx = 0
     viewShift.ty = 0
-    const card = planning() ? document.querySelector('.plan-card') : null
-    if (card) {
-      const r = card.getBoundingClientRect()
-      if (r.right < w * 0.6) viewShift.tx = -r.right / 2
+    if (planning()) {
+      planFit(cam, w, h)
+      viewShift.tx = fit.x
+      viewShift.ty = fit.y
     }
     const panel = game.scene === 'hive' && !trans ? document.querySelector('.hive-panel') : null
     if (panel) {
@@ -1115,6 +1139,80 @@ function updateViewShift(cam: THREE.PerspectiveCamera, dt: number) {
     cam.setViewOffset(w, h, viewShift.x, viewShift.y, w, h)
   }
 }
+
+/**
+ * While planning, the camera stands so that every thing of the task (and room for its name)
+ * lies in the free part of the screen: right of the card and buttons, above the corner buttons.
+ */
+const fit = { key: '', z: 1, x: 0, y: 0 }
+function planFit(cam: THREE.PerspectiveCamera, w: number, h: number) {
+  const card = document.querySelector('.plan-card')
+  if (!card) return
+  const left = card.getBoundingClientRect().right
+  const key = `${builtForm}:${w}x${h}:${Math.round(left)}`
+  if (key === fit.key) return
+  fit.key = key
+  const points: THREE.Vector3[] = []
+  for (const { box } of planView.boxes()) {
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) points.push(new THREE.Vector3(x, y, z))
+  }
+  // Room for the name tags beside and under the things.
+  const side = Math.min(105, w * 0.075)
+  const top = 48
+  const bottom = 62
+  const free = { x0: left + 8 + side, x1: w - 8 - side, y0: 8 + top, y1: h - 84 - bottom }
+  const focus = focusFor(new THREE.Vector3())
+  const probe = cam.clone()
+  probe.clearViewOffset()
+  const seen = (z: number) => {
+    probe.position.copy(focus).add(new THREE.Vector3(0, 12.5 * z, 10 * z))
+    probe.lookAt(focus.x, focus.y + 0.2, focus.z)
+    probe.updateMatrixWorld()
+    const out = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }
+    const p = new THREE.Vector3()
+    for (const point of points) {
+      p.copy(point).project(probe)
+      const x = (p.x * 0.5 + 0.5) * w
+      const y = (-p.y * 0.5 + 0.5) * h
+      out.x0 = Math.min(out.x0, x); out.x1 = Math.max(out.x1, x)
+      out.y0 = Math.min(out.y0, y); out.y1 = Math.max(out.y1, y)
+    }
+    return out
+  }
+  let near = 0.55
+  let far = 3
+  for (let i = 0; i < 14; i++) {
+    const mid = (near + far) / 2
+    const b = seen(mid)
+    if (b.x1 - b.x0 <= free.x1 - free.x0 && b.y1 - b.y0 <= free.y1 - free.y0) far = mid
+    else near = mid
+  }
+  const b = seen(far)
+  fit.z = far
+  fit.x = (b.x0 + b.x1) / 2 - (free.x0 + free.x1) / 2
+  fit.y = (b.y0 + b.y1) / 2 - (free.y0 + free.y1) / 2
+}
+
+/** The screen rectangle of a world box. */
+function screenBox(box: THREE.Box3, cam: THREE.PerspectiveCamera, W: number, H: number) {
+  let x0 = Infinity
+  let x1 = -Infinity
+  let y0 = Infinity
+  let y1 = -Infinity
+  const p = new THREE.Vector3()
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    p.set(x, y, z).project(cam)
+    const sx = (p.x * 0.5 + 0.5) * W
+    const sy = (-p.y * 0.5 + 0.5) * H
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx)
+    y0 = Math.min(y0, sy); y1 = Math.max(y1, sy)
+  }
+  // The corners of a box reach past the rounded thing inside it.
+  const dx = (x1 - x0) * 0.1
+  const dy = (y1 - y0) * 0.1
+  return { x: x0 + dx, y: y0 + dy, w: x1 - x0 - 2 * dx, h: y1 - y0 - 2 * dy }
+}
+let taken: { x: number, y: number, w: number, h: number }[] = []
 
 /** Keeps the floating action prompt over the tile (outside) or the selected cell (inside). */
 const promptAnchor = new THREE.Vector3()
