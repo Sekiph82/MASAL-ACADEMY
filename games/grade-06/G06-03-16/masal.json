@@ -1,0 +1,58 @@
+{
+  "id": "G06-03-16",
+  "subjectId": "TUR",
+  "title": "Kelime Fabrikası",
+  "topic": "Kök ve ekler",
+  "entry": "games/G06-03-16/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "2026-2027 Türkçe programı Ek 1 (s.199): DYS.DO.6.1, 6.3 (yapım eklerinin işlevi, ezber yok) ve 6.5 (büyük ünlü uyumu). Vardiya 1 bu üçünün bir bölümüne dokunur; 6.2, 6.6 ve DYS.KY.6.2 planlandı (design/LEVEL_PLAN.md), yapılmadı. Kelime çözümlemeleri TDK maddeleriyle denetlendi. Öğretmen incelemesi yapılmadı.",
+  "outcomeIds": [
+    "G6-TR-92",
+    "G6-TR-94",
+    "G6-TR-96"
+  ],
+  "rulesDeps": [
+    "content.js"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-03-16-L01",
+      "title": "İlk Vardiya",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-92",
+        "G6-TR-94",
+        "G6-TR-96"
+      ],
+      "errorCodes": [
+        "E_KOK_PARCALANDI",
+        "E_EK_PARCALANDI",
+        "E_BOLUNMEZ",
+        "E_EK_VAR",
+        "E_ANLAM",
+        "E_UYUM"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_KOK_PARCALANDI": "G06-03-16-L01",
+    "E_EK_PARCALANDI": "G06-03-16-L01",
+    "E_BOLUNMEZ": "G06-03-16-L01",
+    "E_EK_VAR": "G06-03-16-L01",
+    "E_ANLAM": "G06-03-16-L01",
+    "E_UYUM": "G06-03-16-L01"
+  },
+  "upstream": {
+    "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",
+    "components": [
+      "engine/plain: game/ga-kernel.js",
+      "MASAL bridge"
+    ],
+    "customCodeRationale": "İpte asılı harf kasaları ve kesme eylemi upstream şablonlarında yok; küçük Verlet benzetimi (game/sim.js) yazıldı."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "codex-imagegen-owner"
+  ]
+}

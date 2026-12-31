@@ -24,7 +24,7 @@ Bölüm = bir vardiya (4 farklı iş + tekrarları, 4–8 dk). Beş vardiya = 20
 
 ## Dokunmatik
 - Bağı kesmek: harflerin arasındaki makas düğmesine dokun ya da parmağını bağın üstünden geçir.
-- İpi kesmek: ipteki düğüm etiketine dokun ya da ipin üstünden geçir. İki ip de kesilince kelime bütün olarak sandığa düşer. Tek ip kesikken "İpi bağla" ile geri alınır.
+- İpi kesmek: ipteki düğüm etiketine dokun ya da ipin üstünden geçir. İki ip de kesilince kelime bütün olarak sandığa düşer. Tek ip kesikken bağ kesilmez; "İpi bağla" ile geri alınır.
 - Ek kasası indirmek: kasanın yan ipine dokun.
 - Nişan almak, beklemek ya da hızlı davranmak gerekmez.
 

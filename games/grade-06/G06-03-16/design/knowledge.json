@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "goal": "Kelimede kökü ve eki ayırır; ekin anlama katkısını görür.",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Kök, kelimenin anlamca bağlı en küçük parçasıdır; ekler köke gelir. Bölününce anlam bağı kalmıyorsa o parça ek değildir.",
+      "source": "curriculum/grade-06/outcomes: G6-TR-92 (DYS.DO.6.1, program s.199); content/v9/turkish/word-factory/WORDS.md (TDK)",
+      "boundary": "approximate",
+      "misconception": "Kelimenin içinde bildiğim bir kelime görüyorsam kök odur (bal+ık).",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Harf bağını kesme ya da iki ipi kesip bütün indirme",
+      "verification": "tests/unit/games/G06-03-16.test.ts"
+    }
+  ]
+}

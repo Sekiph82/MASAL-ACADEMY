@@ -1,0 +1,107 @@
+{
+  "id": "g06-03-16",
+  "title": "Kelime Fabrikası",
+  "tagline": "Bağı kes, kelimeyi kur",
+  "knowledgeGoal": "Kökü ekten ayır, ekin kelimeye kattığı anlamı gör.",
+  "genre": "bulmaca",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 800,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "cut-3"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "Fabrikası"
+      ],
+      "goal": [
+        "gözlük"
+      ],
+      "firstAction": [
+        "bağı kes"
+      ],
+      "confirmed": [
+        "Sipariş hazır"
+      ],
+      "nextAction": [
+        "Sıradaki"
+      ]
+    }
+  },
+  "engine": "plain",
+  "look": {
+    "dimension": "2.5d",
+    "style": "stylized",
+    "palette": [
+      "#241a14",
+      "#16655f",
+      "#c9913a",
+      "#fff4dc",
+      "#e8862a"
+    ],
+    "camera": "Önden görünüm",
+    "conceit": "Kök ile ek arasındaki bağ kesilince parçalar ipte sallanır"
+  },
+  "domain": "Türkçe dil bilgisi: kök ve ek",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "seed": 1,
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"cut-3\"]"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "stage"
+          ],
+          "equals": "solved"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "shift-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "kök",
+        "ek"
+      ],
+      "goal": "Vardiya 1: kes, ek indir, bütün bırak, çekim ekli kelimeyi ayır.",
+      "minutes": 8
+    }
+  ]
+}
