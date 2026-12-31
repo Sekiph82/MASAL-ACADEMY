@@ -42,7 +42,7 @@
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
-| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya yapılıyor: yedi küçük oyun ve patron, 30 level. Canavar Meydanı ve Futbol oynanıyor. Yol planı: 6 dünya, 180 level. |
+| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun ve patron, 30 level (9e5e6c0e). Geçiş taşları ve yazılar düzeltiliyor, sonra inceleme. Yol planı: 6 dünya, 180 level. |
 
 ## Fen Bilimleri (24)
 
@@ -65,7 +65,7 @@
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. wood’un volkan oyunu gibi: kül kovalar, lav yakar. İlk parça (iniş, köprü durağı, serbest iniş) yapılıyor. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk level oynanıyor (5d00aa0f), görüntüsü orijinale yaklaştırılıyor. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | 2026-12-31 canlıdan kaldırıldı (sahip kararı): sorudaki nesneler sahnede yoktu ya da yuvarlakların altındaydı. Yeni 20 bölümlük sürüm incelemede 49/100 aldı; düzeltme sırasının başında, 75 geçince yayınlanır. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (26352459); yeniden incelemede. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -117,7 +117,7 @@
 | Magic Library | İngilizce okuduğunu anlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Save the Planet | Çevre sorunları ve çözümleri | 💡 Fikri seçildi | Örnek oyun seçildi: Save The Forest. Tasarımı ve yapımı başlamadı. |
 | Shopping Challenge | Mahallede alışveriş ve iletişim senaryoları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 4 level oynanıyor, orman haritası var; düzeltme ve 20 level sürüyor. |
+| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (622ca6c0): harita, dere, sis ve gece var; bağımsız incelemede. |
 | Word Factory | Tema bazlı kelime bilgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Wordle ve kelime avı. Tasarımı ve yapımı başlamadı. |
 | Secret Agent | Dinleme ve dinlediğini anlama | 💡 Fikri seçildi | Örnek oyun seçildi: gizlilik oyunu. Tasarımı ve yapımı başlamadı. |
 | English Traveller | Konuşma ve iletişim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; üçüncü inceleme 67/100, düzeltiliyor. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; dördüncü inceleme 72/100, son küçük düzeltmeler yapılıyor. |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -209,7 +209,7 @@
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
 | [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta oynanıyor; bağımsız incelemede. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. Bicycle Kicks gibi futbol; 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (21b74ed6). Kaleci ve gökyüzü düzelecek, sonra inceleme. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (075bb2f5). Kalecinin uzak direk atlayışı düzeltiliyor, sonra inceleme. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
