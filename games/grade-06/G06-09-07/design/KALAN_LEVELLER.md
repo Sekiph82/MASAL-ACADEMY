@@ -1,6 +1,8 @@
 # Kalan seviyeler (21–180)
 Bunlar **planlandı, yapılmadı**. Her satır ayrı bir görevdir. Öğretmen ve kaynak doğrulaması olmayan bilgi oyuna girmez. Tekrarda örnek değişir; yardımsız doğruya kadar ardışık sürer. MEB soru yeri her 8 görevden sonra (20 yer): yalnız kaynağı ve kullanım hakkı doğrulanan gerçek soru konur; yoksa BLOCKED kalır, özgün soru MEB diye etiketlenmez.
 
+İlk 20 içinde 2. görev artık “Mehter yürüyüşü” (yürüyüşü kurma), 3. görev “Mani söyle” (mani kurma). Küme 2 (gölge) ve Küme 3 (takım çağırma) eylemleri ilk 20’de kalmadı; yapılırken yeni eylemler olarak kurulacak. Mani ve yürüyüş için yeni örnekler: tema, yol uzunluğu ve parçalar değişir.
+
 ## Küme 1: yerleştir (iki sahne ve köprü)
 Kazanım: 6.2.3 · Eylem: yerleştir (iki sahne ve köprü) · Yanlış nedeni: çalgıyı tek topluluğa ait sanma (E_YER_ORTAK) · Tekrar: gelen çalgılar ve hiçbirine ait olmayan değişir · Görsel/ses: iki sahne, köprü; topluluk döngüleri
 

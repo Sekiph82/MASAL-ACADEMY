@@ -22,9 +22,9 @@
         "K2"
       ],
       "newConcepts": [
-        "ayırt edici çalgı"
+        "mehter yürüyüş düzeni"
       ],
-      "goal": "Gölgelere ve vuruşlara bak: sancağı kimin kapısına dikeceksin?"
+      "goal": "Mehter yürüyüşünü adım adım kur: üç adım, sağa selam; üç adım, sola selam. Adımı vuracak mehter vurmalısını seç."
     },
     {
       "id": "L03",
@@ -34,9 +34,9 @@
         "K1"
       ],
       "newConcepts": [
-        "halk müziği takımı"
+        "mani: 7 hece, uyak"
       ],
-      "goal": "Horon için yalnız halk müziği çalgıcılarının hepsini halkaya çağır. Geri yollamak için yine dokun."
+      "goal": "Mani kur: her dize 7 hece; 2. ve 4. dize ilk dizeyle uyaklı, 3. dize serbest."
     },
     {
       "id": "L04",

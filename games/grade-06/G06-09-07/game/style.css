@@ -440,14 +440,14 @@ button.voice { background: #120d3080; border-color: #6b62a8; }
 .tape { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; width: 100%; flex: none; }
 .cut { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; height: 110px; padding: 6px 2px; border-radius: 10px; border: 3px solid #6b62a8; background: #1b1545; }
 .cut.in { border-color: #fff; background: #7a4a1a; }
-.cut small { font-size: 13px; }
+.cut small { font-size: 17px; line-height: 1.1; }
 .wave { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 60px; font-size: 30px; }
 .wave.long i { width: 100%; height: 9px; border-radius: 5px; background: var(--amber); }
 .wave.short i { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
 .wave.short i:nth-child(2) { transform: translateY(-12px); }
 .wave.short em { position: absolute; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #fff; left: 18%; } .wave.short em:last-child { left: auto; right: 18%; }
 .wave.h0 i { margin-top: 24px; } .wave.h1 i { margin-top: 8px; } .wave.h2 i { margin-bottom: 8px; } .wave.h3 i { margin-bottom: 24px; }
-.tape.small .cut { height: 56px; padding: 2px; } .tape.small .wave { height: 30px; font-size: 18px; } .tape.small small { font-size: 10px; } .tape.small .wave.short em { display: none; }
+.tape.small .cut { height: 56px; padding: 2px; } .tape.small .wave { height: 30px; font-size: 18px; } .tape.small small { font-size: 17px; } 
 .reveal.rows { flex-direction: column; }
 /* 17: iki ses */
 .duo-stage { flex: 1; display: flex; gap: 14px; justify-content: center; align-items: stretch; min-height: 0; width: 100%; }
@@ -464,10 +464,9 @@ body[data-step="learn"][data-kind] #world { grid-template-rows: minmax(70px, aut
 /* 12: söyleyenler sahneyi doldurur */
 body[data-kind="ilahi"] .choir .fig { flex: 0 1 140px; }
 @media (max-height: 640px) {
-  .cut { height: 76px; } .cut small { font-size: 10px; } .wave { height: 36px; font-size: 20px; }
+  .cut { height: 80px; padding: 3px 1px; } .wave { height: 36px; font-size: 20px; }
   .wave.h0 i { margin-top: 14px; } .wave.h1 i { margin-top: 5px; } .wave.h2 i { margin-bottom: 5px; } .wave.h3 i { margin-bottom: 14px; }
-  .wave.short em { display: none; }
-  .tape.small .cut { height: 36px; } .tape.small .wave { height: 18px; } .tape.small small { display: none; }
+  .tape.small .cut { height: 46px; padding: 0 1px; } .tape.small .wave { height: 22px; }
   .duet { grid-template-columns: repeat(6, 48px); gap: 2px; padding: 4px; }
   .meter i { width: 12px; height: 7px; }
   .voice b, .voice small { font-size: 13px; }
@@ -491,3 +490,45 @@ body[data-kind="ilahi"][data-step="play"] #world { grid-template-rows: minmax(60
 .reveal.rows { align-items: center; justify-content: center; }
 .reveal.rows > .panel { width: min(100%, 980px); max-width: none; flex: none; }
 body[data-kind="bil"] .demo.rows4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: minmax(0, 1fr); }
+
+/* 2: mehter yolu */
+.march-road { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; width: 100%; flex: none; }
+.march-road li { min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 10px; border: 3px solid #6b62a8; background: #1b1545e8; font-size: 17px; line-height: 1.1; padding: 2px; }
+.march-road li.adim { background: #7a4a1a; border-color: #fff; }
+.march-road li.sag, .march-road li.sol { background: var(--wine); border-color: var(--amber); }
+.march-road li.culprit { border-color: #ff7a6a; border-style: dashed; }
+.marchers { align-self: flex-start; display: flex; gap: 6px; flex: 1; min-height: 90px; width: 240px; margin-left: calc((100% - 240px) * var(--at)); transition: margin-left .25s; }
+.marchers .who { flex: 1; height: 100%; display: flex; } .marchers .fig { flex: 1; }
+.marchers.sag { transform: skewX(-6deg) rotate(5deg); } .marchers.sol { transform: scaleX(-1) rotate(5deg); }
+.drum-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; flex: none; }
+.drum-pick .soft { min-height: 48px; }
+.drum-pick p.soft { display: flex; align-items: center; padding: 4px 14px; border-radius: 14px; background: #231d52; }
+.drum-pick p.soft.picked { background: #ffd77a; }
+body[data-kind="golge"][data-step] #world, body[data-kind="davet"][data-step] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 80px; }
+body[data-kind="davet"][data-step="play"] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }
+body[data-kind="golge"] .actions, body[data-kind="golge"] .tray { align-items: center; }
+/* 3: mani */
+.mani .verses { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex: 0 1 auto; }
+.verse { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 2px 10px; border-radius: 12px; border: 3px solid #4a4186; background: #120d30e8; }
+.verse.here { border-color: var(--amber); }
+.verse.culprit { border-color: #ff7a6a; border-style: dashed; }
+.verse .boxes { display: flex; gap: 3px; }
+.verse i { width: 52px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px dashed #6b62a8; font-size: 18px; }
+.verse i.full { border-style: solid; background: #3a2470; }
+.verse i.end { border-color: var(--amber); }
+.verse i.over { background: #7a3a2a; border-color: #ff7a6a; }
+body[data-kind="davet"] .tray { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.chips { display: flex; gap: 8px; justify-content: center; }
+.chips .chip { min-height: 52px; min-width: 130px; padding: 4px 14px; border-radius: 14px; border: 2px solid #8a7fc4; background: #231d52; display: flex; align-items: center; justify-content: center; }
+.chips .chip.picked { background: #ffd77a; color: var(--ink); border-color: #fff; }
+/* 17: çarpışan komşu notalar */
+.duet .cell.clash { background: repeating-linear-gradient(135deg, #d4483a 0 5px, #ffd77a 5px 10px); border-color: #ff7a6a; }
+.clue.warn { border-color: #ff7a6a; background: #7a2a2af0; }
+@media (max-height: 640px) {
+  .march-road li { min-height: 48px; }
+  .marchers { min-height: 60px; }
+  .verse { min-height: 48px; }
+  .verse i { width: 46px; height: 36px; }
+  .chips .chip { min-height: 48px; }
+}
+body[data-kind="golge"][data-step="play"] #world { grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 132px; }

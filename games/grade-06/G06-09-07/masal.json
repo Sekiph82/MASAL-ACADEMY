@@ -28,26 +28,27 @@
     },
     {
       "levelId": "G06-09-07-L02",
-      "title": "Perde arkası",
+      "title": "Mehter yürüyüşü",
       "phase": "guided",
       "outcomeIds": [
         "G6-MUZ-9"
       ],
       "errorCodes": [
-        "E_GOLGE_ORTAK",
-        "E_GOLGE_AYIRT"
+        "E_YURUYUS_ADIM",
+        "E_YURUYUS_SELAM",
+        "E_YURUYUS_CALGI"
       ]
     },
     {
       "levelId": "G06-09-07-L03",
-      "title": "Horon takımı",
+      "title": "Mani söyle",
       "phase": "guided",
       "outcomeIds": [
         "G6-MUZ-9"
       ],
       "errorCodes": [
-        "E_DAVET_YABANCI",
-        "E_DAVET_EKSIK"
+        "E_MANI_HECE",
+        "E_MANI_UYAK"
       ]
     },
     {
@@ -263,10 +264,10 @@
     "E_ORTAK": "G06-09-07-L01",
     "E_DISARI": "G06-09-07-L01",
     "E_EKSIK": "G06-09-07-L01",
-    "E_GOLGE_ORTAK": "G06-09-07-L02",
-    "E_GOLGE_AYIRT": "G06-09-07-L02",
-    "E_DAVET_YABANCI": "G06-09-07-L03",
-    "E_DAVET_EKSIK": "G06-09-07-L03",
+    "E_YURUYUS_ADIM": "G06-09-07-L02",
+    "E_YURUYUS_SELAM": "G06-09-07-L02",
+    "E_MANI_HECE": "G06-09-07-L03",
+    "E_MANI_UYAK": "G06-09-07-L03",
     "E_FASIL_YABANCI": "G06-09-07-L04",
     "E_TASAVVUF_CALGI": "G06-09-07-L05",
     "E_TASAVVUF_DENGE": "G06-09-07-L05",
@@ -302,7 +303,8 @@
     "E_CAZ_AYNI": "G06-09-07-L19",
     "E_CAZ_EV": "G06-09-07-L19",
     "E_YANKI_EZGI": "G06-09-07-L20",
-    "E_YANKI_TAKIM": "G06-09-07-L20"
+    "E_YANKI_TAKIM": "G06-09-07-L20",
+    "E_YURUYUS_CALGI": "G06-09-07-L02"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

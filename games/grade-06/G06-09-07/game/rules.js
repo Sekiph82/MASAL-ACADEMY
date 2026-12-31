@@ -74,49 +74,84 @@
     },
   };
 
-  // 2. Perde arkası: üç gölge provası, her birine sancak.
-  const gateOf = (set) => (set.some((id) => HOME[id] === 'mehter') ? 'mehter' : set.some((id) => HOME[id] === 'bando') ? 'bando' : 'kopru');
+  // 2. Mehter yürüyüşü: yolu çocuk kurar (üç adım, sağa selam; üç adım, sola selam) ve adımı vuracak mehter vurmalısını seçer.
+  const WALK_DRUMS = ['kos', 'davul', 'nakkare', 'trampet', 'bateri'];
+  const walkOf = (groups) => range(groups).flatMap((g) => ['adim', 'adim', 'adim', g % 2 ? 'sol' : 'sag']);
   W.golge = {
-    codes: ['E_GOLGE_ORTAK', 'E_GOLGE_AYIRT'],
-    make(r) {
-      const qs = shuffle(r, SIDES).map((type) => {
-        const base = one(r, [['davul'], ['zil'], ['davul', 'zil']]);
-        return { type, set: shuffle(r, type === 'kopru' ? base : [...(r() < 0.3 ? [] : base), one(r, Object.keys(HOME).filter((id) => HOME[id] === type))]) };
-      });
-      return { qs, i: 0, picks: [] };
+    rev: 2,
+    codes: ['E_YURUYUS_ADIM', 'E_YURUYUS_SELAM', 'E_YURUYUS_CALGI'],
+    make(r, n) { return { groups: n % 2 ? 3 : 2, drums: shuffle(r, WALK_DRUMS), walk: [], drum: null }; },
+    acts: (w) => [...w.drums.filter((d) => d !== w.drum).map((d) => 'd-' + d), ...(w.walk.length < 4 * w.groups ? ['y-adim', 'y-sag', 'y-sol'] : []), ...(w.walk.length ? ['undo'] : [])],
+    apply(w, a) {
+      if (a === 'undo') w.walk.pop();
+      else if (a.startsWith('d-')) w.drum = a.slice(2);
+      else w.walk.push(a.slice(2));
     },
-    acts: (w) => (w.i < w.qs.length ? SIDES.map((s) => 'gate-' + s) : []),
-    apply(w, a) { w.picks.push(a.slice(5)); w.i += 1; },
-    ready: (w) => w.i === w.qs.length,
+    ready: (w) => !!w.drum && w.walk.length === 4 * w.groups,
     check(w) {
-      const i = w.qs.findIndex((q, k) => w.picks[k] !== q.type);
-      if (i < 0) return null;
-      const t = w.qs[i].type;
-      return { ...no(t === 'kopru' ? 'E_GOLGE_ORTAK' : 'E_GOLGE_AYIRT', 'E_GOLGE.' + t, { n: i + 1, set: w.qs[i].set }), at: i };
-    },
-    next: (w) => (w.i < w.qs.length ? 'gate-' + gateOf(w.qs[w.i].set) : 'go'),
-    fix(w) { w.i = 0; w.picks = []; },
-  };
-
-  // 3. Horon takımı: kalabalıktan halk çalgıcılarını çağır.
-  const HALK = ENS.halk;
-  W.davet = {
-    codes: ['E_DAVET_YABANCI', 'E_DAVET_EKSIK'],
-    make(r) {
-      const n = 4 + Math.floor(r() * 2);
-      return { crowd: shuffle(r, [...some(r, ['baglama', 'cura', 'kaval', 'kabak', 'kemence', 'zurna', 'davul', 'def'], n), ...some(r, ['trompet', 'tuba', 'trampet', 'kanun', 'klarnet'], 8 - n)]), in: [] };
-    },
-    acts: (w) => w.crowd.map((id) => 'p-' + id),
-    apply(w, a) { w.in = flip(w.in, a.slice(2)); },
-    ready: (w) => w.in.length >= 2,
-    check(w) {
-      const bad = w.in.find((id) => !HALK.includes(id));
-      if (bad) return { ...no('E_DAVET_YABANCI', 'E_DAVET_YABANCI', { id: bad }), who: bad };
-      return w.crowd.some((id) => HALK.includes(id) && !w.in.includes(id)) ? no('E_DAVET_EKSIK') : null;
+      const right = walkOf(w.groups), i = w.walk.findIndex((x, k) => x !== right[k]);
+      if (i >= 0) {
+        const side = right[i] !== 'adim' && w.walk[i] !== 'adim';
+        return no(side ? 'E_YURUYUS_SELAM' : 'E_YURUYUS_ADIM', side ? 'E_YURUYUS_SELAM.' + right[i] : null, { n: i + 1 });
+      }
+      return TABLE[w.drum].mehter ? null : no('E_YURUYUS_CALGI', null, { id: w.drum });
     },
     next(w) {
-      const bad = w.in.find((id) => !HALK.includes(id)) || w.crowd.find((id) => HALK.includes(id) && !w.in.includes(id));
-      return bad ? 'p-' + bad : 'go';
+      const right = walkOf(w.groups), i = w.walk.findIndex((x, k) => x !== right[k]);
+      if (i >= 0) return 'undo';
+      if (w.walk.length < right.length) return 'y-' + right[w.walk.length];
+      return w.drum && TABLE[w.drum].mehter ? 'go' : 'd-' + w.drums.find((d) => TABLE[d].mehter);
+    },
+  };
+
+  // 3. Mani: ilk dize hazır; öteki üç dizeyi çocuk parçalardan kurar. 7 hece; 1, 2, 4 uyaklı, 3 serbest.
+  const HALK = ENS.halk;
+  // Parçalar: [ad, hece sayısı, uyaklı mı]. Metinleri tr.json "mani.<ad>"; test hece sayısını metinden sayar.
+  const MANI = {
+    bahce: { given: ['bahcemizde', 'gulacar'], lines: [
+      { a: [['dalustunde', 4], ['dalda', 2], ['dallarinda', 4]], b: [['kusucar', 3, 1], ['serceucar', 4, 1], ['kusoter', 3, 0]] },
+      { a: [['arilarda', 4], ['ari', 2], ['kucukari', 4]], b: [['vizgelir', 3, 0], ['kokusacar', 4, 1], ['missacar', 3, 1]] },
+      { a: [['aksamyeli', 4], ['ruzgar', 2], ['sabahyeli', 4]], b: [['missacar', 3, 1], ['hoseser', 3, 0], ['kokusacar', 4, 1]] },
+    ] },
+    koy: { given: ['yaylamizda', 'karyagar'], lines: [
+      { a: [['tepemizden', 4], ['tepeden', 3], ['dagardindan', 4]], b: [['gundogar', 3, 1], ['gunesdogar', 4, 1], ['aycikar', 3, 0]] },
+      { a: [['ninemerken', 4], ['ninem', 2], ['guzelninem', 4]], b: [['kalkiyor', 3, 0], ['caydemler', 3, 0], ['sutsagar', 3, 1]] },
+      { a: [['odamiza', 4], ['odaya', 3], ['camimiza', 4]], b: [['nuryagar', 3, 1], ['isikyagar', 4, 1], ['gundolar', 3, 0]] },
+    ] },
+  };
+  const part = (w, k, p) => (w.lines[k][p] === null ? null : MANI[w.theme].lines[k][p].find((x) => x[0] === w.lines[k][p]));
+  const beats = (w, k) => (part(w, k, 'a')?.[1] || 0) + (part(w, k, 'b')?.[1] || 0);
+  const rhymed = (k) => k !== 1; // üç dizeden ortadaki (maninin 3. dizesi) serbesttir
+  const lineBad = (w, k) => (beats(w, k) !== 7 ? 'hece' : !!part(w, k, 'b')[2] !== rhymed(k) ? 'uyak' : null);
+  const fitting = (th, k) => {
+    for (const a of MANI[th].lines[k].a) for (const b of MANI[th].lines[k].b) if (a[1] + b[1] === 7 && !!b[2] === rhymed(k)) return { a: a[0], b: b[0] };
+    return null;
+  };
+  W.davet = {
+    rev: 2,
+    codes: ['E_MANI_HECE', 'E_MANI_UYAK'],
+    make(r, n) {
+      const theme = n % 2 ? 'koy' : 'bahce';
+      return { theme, order: MANI[theme].lines.map((l) => ({ a: shuffle(r, l.a.map((x) => x[0])), b: shuffle(r, l.b.map((x) => x[0])) })), lines: [0, 1, 2].map(() => ({ a: null, b: null })), i: 0 };
+    },
+    acts: (w) => [...['a', 'b'].flatMap((p) => w.order[w.i][p].filter((id) => w.lines[w.i][p] !== id).map((id) => `m-${p}-${id}`)), ...[0, 1, 2].filter((k) => k !== w.i).map((k) => 'sat-' + k)],
+    apply(w, a) {
+      if (a.startsWith('sat-')) w.i = Number(a.slice(4));
+      else w.lines[w.i][a[2]] = a.slice(4);
+    },
+    ready: (w) => w.lines.every((l) => l.a !== null && l.b !== null),
+    check(w) {
+      const k = [0, 1, 2].find((x) => lineBad(w, x));
+      if (k === undefined) return null;
+      const hece = lineBad(w, k) === 'hece';
+      return no(hece ? 'E_MANI_HECE' : 'E_MANI_UYAK', hece ? null : 'E_MANI_UYAK.' + (rhymed(k) ? 'eksik' : 'fazla'), { n: k + 2, s: beats(w, k) });
+    },
+    next(w) {
+      const k = [0, 1, 2].find((x) => w.lines[x].a === null || w.lines[x].b === null || lineBad(w, x));
+      if (k === undefined) return 'go';
+      if (w.i !== k) return 'sat-' + k;
+      const good = fitting(w.theme, k);
+      return w.lines[k].a !== good.a ? 'm-a-' + good.a : 'm-b-' + good.b;
     },
   };
 
@@ -690,8 +725,8 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, MESK, WISH, GROUPS, SPEEDS, SONG, TAPE, BEATS, DEG, STYLE, DRUMS, LEADS, SUNG, FASIL,
-    want, homes, decided, own, gateOf, migrate, init, actions, apply, solve,
+    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, MESK, WISH, GROUPS, SPEEDS, SONG, TAPE, BEATS, DEG, MANI, WALK_DRUMS, walkOf, beats, STYLE, DRUMS, LEADS, SUNG, FASIL,
+    want, homes, decided, own, migrate, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => 'guided', step: (s) => ({ kind: s.done ? 'end' : `${LEVELS[s.li].kind}-${s.step}` }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.li + (s.step === 'learn' ? 0 : s.step === 'play' ? 0.3 : 0.7)) / LEVELS.length),

@@ -50,7 +50,7 @@
     } else {
       quiet(); document.body.dataset.playing = '1';
       const cards = () => [...box.querySelectorAll('.concept')];
-      M.play((i) => M.band(['kanun', 'def'], 'sanat')(i), (i) => cards().forEach((el, k) => el.classList.toggle('spot', k === Math.floor(i / 16) % L.cards.length)), { steps: L.cards.length * 16, done: quiet });
+      M.play(L.sound || ((i) => M.band(['kanun', 'def'], 'sanat')(i)), (i, list) => { cards().forEach((el, k) => el.classList.toggle('spot', k === Math.floor(i / 16) % L.cards.length)); beat(i, list); }, { steps: L.cards.length * 16, done: quiet });
     }
   }
   function learnStage(kind) {

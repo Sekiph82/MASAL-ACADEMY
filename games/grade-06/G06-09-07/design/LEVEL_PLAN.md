@@ -6,8 +6,8 @@ Her görev: tanıt (örneği izle) → oyna → sonuç. Yanlışta neden yazıl�
 | # | Görev | Çocuğun eylemi | Kazanım |
 |--:|---|---|---|
 | 1 | Kale kapısı ve park | çalgıcıyı mehter, bando ya da köprüye yerleştirir; yabancıyı meydanda bırakır | 6.2.3 |
-| 2 | Perde arkası | gölge provasına sancak diker | 6.2.3 |
-| 3 | Horon takımı | kalabalıktan halk çalgıcılarını halkaya çağırır | 6.2.3 |
+| 2 | Mehter yürüyüşü | yürüyüşü adım ve selamlarla kurar, adımı vuracak çalgıyı seçer | 6.2.3 |
+| 3 | Mani söyle | parçalardan 7 heceli, uyaklı mani kurar ve dinler | 6.2.3 |
 | 4 | Fasıla karışanlar | karışanı seçip doğrusuyla değiştirir | 6.2.3 |
 | 5 | Avluda meşk | her çalgının sesini isteğe göre açar ve kısar; meşk o dengeyle duyulur | 6.2.3 |
 | 6 | Dört kapı | kanıt yetene dek çalgıcı açtırır, kapı seçer | 6.2.3 |

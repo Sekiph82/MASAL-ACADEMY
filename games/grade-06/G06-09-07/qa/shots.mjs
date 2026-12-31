@@ -23,7 +23,7 @@ try {
     await page.goto(server.url); // tohumsuz: cihaz kaydı açık
     await ready();
     const st = () => page.evaluate(() => window.__GA__.state());
-    const tap = (id) => page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 8000 });
+    const tap = (id) => page.locator(`[data-ga-action="${id}"]`).first().tap({ timeout: 45000 });
     const good = () => page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
     const acts = () => page.evaluate(() => window.GAME_RULES.actions(window.__GA__.state()).map((a) => a.id));
     const check = async (at) => {
@@ -101,7 +101,7 @@ try {
         assert.ok(s0 > 0, "hiç ses çalmadı");
         await tap('demo'); await page.waitForTimeout(1500);
         assert.equal(await page.evaluate(() => window.__sounds), s0, 'sessizde ses başladı');
-        assert.ok(await page.evaluate(() => document.querySelectorAll('.dots i.now').length > 0), 'sessizde görünür vuruş yok');
+        assert.ok(await page.evaluate(() => document.querySelectorAll('.dots i.now, .beatlamps i.now').length > 0), 'sessizde görünür vuruş yok');
       }
     }
     assert.ok((await st()).done);

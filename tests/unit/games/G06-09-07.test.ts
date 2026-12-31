@@ -168,7 +168,7 @@ describe('çalgı × tür tablosu: hiçbir görev ve metin ona aykırı değil',
   });
   it('tanıtım ve açıklama metinlerinde bir türe sayılan her çalgı tabloda o türde', () => {
     const claims: [string, string][] = [
-      ['learn.davet', 'halk'], ['learn.yabanci', 'sanat'], ['demo.halk1', 'halk'], ['demo.halk2', 'halk'], ['demo.sanat1', 'sanat'], ['demo.sanat2', 'sanat'],
+      ['learn.yabanci', 'sanat'], ['demo.sanat1', 'sanat'], ['demo.sanat2', 'sanat'],
       ['no.E_DONUS_DAVUL.mehter', 'mehter'], ['no.E_DONUS_DAVUL.halk', 'halk'], ['no.E_DONUS_DAVUL.sanat', 'sanat'], ['no.E_DONUS_EZGI.mehter', 'mehter'], ['no.E_DONUS_EZGI.halk', 'halk'], ['no.E_DONUS_EZGI.sanat', 'sanat'],
     ];
     for (const [key, kind] of claims) for (const id of named(tr[key] ?? '')) expect(R.TABLE[id][kind], `${key}: ${id} → ${kind}`).toBeTruthy();
@@ -283,7 +283,7 @@ describe('yeni görevler (5, 13, 15, 17): sonucu çocuğun yaptığı belirler',
 
 describe('0868b7d ile alınan kayıtlar', () => {
   const { saves } = JSON.parse(read('qa', 'saves-0868b7d.json'));
-  const REBUILT = ['bil', 'esle', 'yuru', 'radyo'];
+  const REBUILT = ['golge', 'davet', 'bil', 'esle', 'yuru', 'radyo'];
   it('hepsi açılır, biten görevler korunur ve oyun sonuna kadar oynanır', () => {
     expect(saves.length).toBeGreaterThan(50);
     for (const { tag, state } of saves) {
@@ -291,6 +291,54 @@ describe('0868b7d ile alınan kayıtlar', () => {
       expect(m, tag).not.toBeNull();
       expect([m.li, m.records, m.done], tag).toEqual([state.li, state.records, state.done]);
       if (!m.done && REBUILT.includes(m.kind)) expect(m.step, tag).toBe('learn');
+      else expect([m.step, m.w], tag).toEqual([state.step, state.w]);
+      for (const id of R.solve(m)) R.apply(m, { id });
+      expect(m.done, tag).toBe(true);
+      expect(m.records, tag).toHaveLength(20);
+    }
+  }, 60000);
+});
+
+describe('mehter yürüyüşü ve mani', () => {
+  const vowels = (id: string) => (tr['mani.' + id].match(/[aeıioöuüâîû]/gi) || []).length;
+  it('mani parçalarının hece sayısı metindekiyle aynı; her dizenin doğru bir çözümü var', () => {
+    for (const th of Object.values(R.MANI) as any[]) {
+      expect(th.given.reduce((n: number, id: string) => n + vowels(id), 0)).toBe(7);
+      th.lines.forEach((l: any, k: number) => {
+        for (const [id, syl] of [...l.a, ...l.b]) expect(vowels(id), id).toBe(syl);
+        const ok = l.a.flatMap((a: any) => l.b.filter((b: any) => a[1] + b[1] === 7 && !!b[2] === (k !== 1)));
+        expect(ok.length, `dize ${k + 2}`).toBeGreaterThan(0);
+      });
+    }
+  });
+  it('mani: eksik hece ve yanlış uyak ayrı ayrı söylenir', () => {
+    const w = (lines: any[]) => ({ theme: 'bahce', lines: lines.map(([a, b]) => ({ a, b })), i: 0 });
+    const right = [['dalustunde', 'kusucar'], ['arilarda', 'vizgelir'], ['aksamyeli', 'missacar']];
+    expect(R.TASKS.davet.check(w(right))).toBeNull();
+    expect(R.TASKS.davet.check(w([['dalda', 'kusucar'], right[1], right[2]])).code).toBe('E_MANI_HECE');
+    expect(R.TASKS.davet.check(w([['dalustunde', 'kusoter'], right[1], right[2]])).key).toBe('E_MANI_UYAK.eksik');
+    expect(R.TASKS.davet.check(w([right[0], ['arilarda', 'missacar'], right[2]])).key).toBe('E_MANI_UYAK.fazla');
+  });
+  it('mehter yürüyüşü: adım sayısı, selam sırası ve adımı vuran çalgı denetlenir', () => {
+    const walk = R.walkOf(2);
+    expect(walk).toEqual(['adim', 'adim', 'adim', 'sag', 'adim', 'adim', 'adim', 'sol']);
+    const check = (over: any) => R.TASKS.golge.check({ groups: 2, walk, drum: 'davul', ...over })?.code ?? null;
+    expect(check({})).toBeNull();
+    expect(check({ walk: ['adim', 'adim', 'sag', ...walk.slice(3)] })).toBe('E_YURUYUS_ADIM');
+    expect(check({ walk: [...walk.slice(0, 7), 'sag'] })).toBe('E_YURUYUS_SELAM');
+    for (const d of R.WALK_DRUMS) expect(check({ drum: d })).toBe(R.TABLE[d].mehter ? null : 'E_YURUYUS_CALGI');
+  });
+});
+
+describe('de5e8ba ile alınan kayıtlar', () => {
+  const { saves } = JSON.parse(read('qa', 'saves-de5e8ba.json'));
+  it('hepsi açılır, biten görevler korunur ve oyun sonuna kadar oynanır', () => {
+    expect(saves.length).toBeGreaterThan(50);
+    for (const { tag, state } of saves) {
+      const m = R.migrate(state);
+      expect(m, tag).not.toBeNull();
+      expect([m.li, m.records, m.done], tag).toEqual([state.li, state.records, state.done]);
+      if (!m.done && ['golge', 'davet'].includes(m.kind)) expect(m.step, tag).toBe('learn');
       else expect([m.step, m.w], tag).toEqual([state.step, state.w]);
       for (const id of R.solve(m)) R.apply(m, { id });
       expect(m.done, tag).toBe(true);
