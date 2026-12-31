@@ -42,7 +42,7 @@
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
-| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun ve patron, 30 level (74d1c206); bağımsız incelemede. Yol planı: 6 dünya, 180 level. |
+| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun ve patron, 30 level (74d1c206); inceleme 49/100. Bir yanlış cevap anahtarı, yanlış birimler ve uzaktan dokunma düzeltiliyor. Yol planı: 6 dünya, 180 level. |
 
 ## Fen Bilimleri (24)
 
@@ -65,7 +65,7 @@
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk level oynanıyor (5d00aa0f), görüntüsü orijinale yaklaştırılıyor. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk level oynanıyor (b9688627), görüntüsü yenilendi; 2–8. leveller yapılıyor. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
