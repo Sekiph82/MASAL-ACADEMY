@@ -358,7 +358,7 @@ $('stage').addEventListener('pointerdown', (e) => {
 function begin(e, hit) {
   demo = 1; idle = 0; vis = fromState(K.S);
   if (walking()) walkPose();
-  if (hit.kind === 'turn' || hit.kind === 'move') { selected = Math.max(0, unlocked(task()).indexOf(hit.id)); keys(K.S, new Set(K.api.legalActions().map((a) => a.id))); }
+  if (hit.kind === 'turn' || hit.kind === 'move') { selected = Math.max(0, unlocked(task()).indexOf(hit.id)); keys(K.S, new Set(K.api.legalActions().map((a) => a.id))); buildTags(); }
   drag = { id: e.pointerId, kind: hit.kind, key: hit.id, x: e.clientX, y: e.clientY, base: fromState(K.S), moved: false };
   $('stage').setPointerCapture(e.pointerId);
 }
@@ -428,7 +428,8 @@ document.addEventListener('click', (e) => {
   if (id === 'stop:0' || id === 'walk:0') { if (K.S.walking === (id === 'stop:0')) catchWalk(); return; }
   step(id);
   // Seçim, lamba ve çerçeve bırakış değildir: bekleyen sayaç da iptal olur. Yalnız parça oynatan düğme sayılır.
-  if (/^(pick|side|frame):/.test(id)) hold = 0;
+  // Seçilen parça zaten doğru duruyorsa (açısı öncekinden kalır) sayaç başlar, yoksa çocuk boşuna bekler.
+  if (/^(pick|side|frame):/.test(id)) hold = id.startsWith('pick:') && playing() && !R.needsLook(task()) && R.near(K.S) ? HOLD : 0;
   else if (b.classList.contains('turn') && playing() && !R.needsLook(task()) && !walking()) hold = HOLD;
 });
 
