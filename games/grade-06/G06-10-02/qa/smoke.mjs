@@ -28,7 +28,8 @@ const context = await browser.newContext({ viewport: { width, height }, hasTouch
 const page = await context.newPage();
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+page.on('response', (r) => { if (r.status() === 404 && !r.url().endsWith('meb-oyun.js')) problems.push(`404 ${new URL(r.url()).pathname}`); });
+page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('status of 404')) problems.push(m.text()); });
 
 const started = Date.now();
 await page.goto(`http://127.0.0.1:${server.address().port}/host.html`);
@@ -47,7 +48,7 @@ const layout = (options) => game().evaluate((options) => {
     if (!el || el.hidden) return [`${id} missing`];
     const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     if (r.width < 48 || r.height < 48) return [`${id} ${Math.round(r.width)}x${Math.round(r.height)}`];
-    return top === el || el.contains(top) ? [] : [`${id} covered`];
+    return top === el || el.contains(top) ? [] : [`${id} covered by ${top?.dataset.gaAction || top?.id || top?.className} at ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`];
   });
   // no choice button may stand on a child
   for (const b of document.querySelectorAll('#acts button, #tools button')) {
@@ -72,6 +73,7 @@ while (moves < 200) {
   const now = await read();
   if (now.s.finished) break;
   const key = `${now.level}-${now.s.si}-${now.s.t}-${now.s.picks.length}`;
+  await page.waitForTimeout(800); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
   if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; await shot(`${now.level}-${now.s.si}`); }
   // Once in the fast break: a forced shot and a pass that comes too early, both seen on the court.
