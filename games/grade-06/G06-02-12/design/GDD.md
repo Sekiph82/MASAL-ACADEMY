@@ -1,0 +1,42 @@
+# Işık Dedektifi · tasarım
+
+## Fikir
+Fenerli Koy'un ışıkları söndü. Elde yalnız deniz fenerinin lambası ve pirinç aynalar var. Dedektif Lodos, fener bekçisi Rüstem Reis ve kedi Kömür karanlıkta kalan yerlere ışık taşır. Karanlık yer önce görünmez; ışık varınca ortaya çıkar.
+
+## Kaynak
+Solstice Crypt (MIT, commit 5dc806889f2696a10481a7e5df3b5d346d89a713). Oyun hissi korunur: ızgaralı tahta, dokununca dönen aynalar, lambadan hedefe uzanan parlak ışın, kendi bulmacanı kurma (Creative Lab, sonraki adım).
+
+| Kaynakta | Bizde |
+|---|---|
+| BFS ışın izleyici (`updateBeams`), ziyaret kümesi, 500 parça sınırı | `game/optics.js` içine taşındı |
+| Ayna yalnız "/" veya "\\", 90° döner | Her açıda durur; 15° adımla döner; yansıma r = d − 2(d·n)n |
+| Alıcı, duvar, verici, karo listesiyle seviye | Hedef, sandık, fener lambası; aynı düzen |
+| Canlı ışın: çevirdikçe görünür | Lamba sönük; önce tahmin, sonra tek yakış |
+| Ortam müziği ve sentez sesler | Aynı kurgu, yeni tınılar ve dalga sesi (`audio.js`) |
+| Terminal görünümü, Turing/bayram metinleri | Gece kasabası, kendi hikâyemiz |
+| Prizma, renk süzgeci, ışınlanma kapısı, süreli kayma | Çıkarıldı (fizik dışı ya da başka oyunun konusu; süre baskısı yok) |
+| Paylaşım kodu | Sonraki adımda da yok: bulmaca yalnız cihazda kalır, ad yazılmaz |
+
+## Döngü
+Bak (lamba sönük, ışığın yalnız ilk aynaya kadar yolu kesikli) → çiz ya da kur → feneri yak → ışık ilerler, her aynada tınlar, açı yayları çıkar, karanlık yer görünür → tutmadıysa neden sorulur → aynı beceri yeni bir düzende gelir.
+
+## 1. iz (oynanabilir dilim)
+1. **Örnek:** feneri yak, normali ve iki açıyı gör, aynayı çevirip üç ölçümü deftere yaz.
+2. **Yardımlı:** normal ve gelme açısı yazılı, açıölçer açık; yansıyan ışını parmakla çiz.
+3. **Kendi başına:** önce normali çiz (açıölçer ona oturur), sonra yansıyan ışını çiz.
+4. **Yeni durum:** duvarın arkasındaki kedilere iki aynayla ışık ulaştır; her aynanın normali görünür, ışın görünmez.
+
+Yanlışta: neden sorusu → yardımlı yeni düzen → yardımsız bir düzen daha. Atlama yok. Süre yok.
+
+## Parmak hatası
+Aynanın dibindeki kısa dokunuş çizgi çizmez. Çizgi 5° adıma oturur, ışın için ±5°, normal için ±10° kabul edilir. Yakmadan önce istendiği kadar yeniden çizilir; ↺ ↻ ile ince ayar yapılır.
+
+## Görünüm
+Tam tepeden: eğik bakış açıları bozar ve öğrenci açıyı ekranda ölçer. Derinlik boyalı kasaba, gölgeler, karanlık örtüsü ve ışığın açtığı sıcak boşluklarla verilir. Işın üst üste ışıma katmanları ve içinde toz zerreleri.
+
+ERA grafik: `configureCanvas2D` ve `summarizeFrameTimes` kullanıldı. Ağ tabanlı 3D teknikleri (normal haritası, gölge haritası, ACES, yansıma, sis, hareket bulanıklığı) N/A: oyun 2B tuval; renk ve açı doğruluğu için ton eşleme yok.
+
+## Sonraki izler
+`LEVEL_PLAN.md`. Yaratıcı laboratuvar 20. izdir.
+
+Lamba ve ayna kolları dünyanın üstünde durur (lambaya dokun = yak; aynaya dokun = çevir).

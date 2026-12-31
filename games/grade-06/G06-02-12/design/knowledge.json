@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "goal": "Düz aynada gelme açısı yansıma açısına eşittir; ikisi de normalden ölçülür.",
+  "learner": "Konuyu hiç bilmeyen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Gelen ışın, yansıyan ışın ve normal ilişkisini kullan: açı normalden ölçülür, gelme açısı yansıma açısına eşittir, iki ışın normalin iki yanındadır.",
+      "source": "TYMM Fen Bilimleri 2026, FB.6.4.2, s.127-128",
+      "boundary": "exact",
+      "misconception": "Açıyı yüzeyden ölçmek; ışını geldiği yanda bırakmak; ışını aynadan geçirmek.",
+      "misconceptionSource": "Yaygın çizim yanlışları (tasarım varsayımı, öğretmenle doğrulanacak)",
+      "mechanic": "Lamba yanmadan ışını ve normali parmakla çiz, aynayı kur.",
+      "verification": "tests/unit/games/G06-02-12.test.ts: her düzende optik hesabı gelme=yansıma verir; yanlış çizimler doğru koda düşer."
+    }
+  ]
+}

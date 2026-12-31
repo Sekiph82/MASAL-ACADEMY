@@ -1,0 +1,41 @@
+"""Magenta zeminli sayfaları keser → game/assets/art/*.png. Kullanım: python art/cut.py (oyun klasöründen)."""
+from pathlib import Path
+from PIL import Image, ImageChops, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+DRAFT, OUT = ROOT / 'art' / 'drafts', ROOT / 'game' / 'assets' / 'art'
+SHEETS = {
+    'props.png': (3, 2, ['base', 'lamp_off', 'lamp_on', 'wall', 'crates', 'catnap'], 256),
+    'places.png': (4, 2, ['firin_dark', 'saat_dark', 'tekne_dark', 'kediler_dark', 'firin_lit', 'saat_lit', 'tekne_lit', 'kediler_lit'], 256),
+    'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
+}
+
+def key(im):
+    im = im.convert('RGBA')
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            m = min(r, b) - g  # magentalık
+            if m > 150:
+                px[x, y] = (0, 0, 0, 0)
+            elif m > 40:
+                alpha = int(255 * (150 - m) / 110)
+                px[x, y] = (max(0, r - m), g, max(0, b - m), alpha)
+    return im
+
+for sheet, (cols, rows, names, size) in SHEETS.items():
+    if not (DRAFT / sheet).exists():
+        print('yok', sheet)
+        continue
+    im = Image.open(DRAFT / sheet)
+    cw, ch = im.width // cols, im.height // rows
+    for i, name in enumerate(names):
+        cell = key(im.crop((i % cols * cw, i // cols * ch, (i % cols + 1) * cw, (i // cols + 1) * ch)))
+        box = cell.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+        cell = cell.crop(box)
+        side = max(cell.size)
+        sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+        sq.paste(cell, ((side - cell.width) // 2, (side - cell.height) // 2))
+        sq.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
+        print(name, box, (cw, ch))

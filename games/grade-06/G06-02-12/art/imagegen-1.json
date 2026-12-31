@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "town.png",
+   "prompt": "One wide landscape game background 1536x960: an old seaside lighthouse town at night seen STRAIGHT FROM ABOVE (true top-down map view, no horizon, no perspective tilt). The large central area (about the middle 65 percent of width and 75 percent of height) is an empty, calm, evenly paved town square of dark blue-grey cobblestones with nothing on it, so a game board can be drawn over it. Around the edges only: slate and terracotta rooftops with small chimneys, a few tiny warm windows and skylights, narrow alleys, washing lines, barrels, a wooden pier with two small boats and dark rippled sea along the right edge, and a round lighthouse tower seen from above in the upper right corner. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal shadows with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

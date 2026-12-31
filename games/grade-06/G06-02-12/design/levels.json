@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-12-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "normal",
+        "gelme ve yansıma açısı"
+      ],
+      "goal": "Işığın yolunu lamba yanmadan önce çiz; sonra iki aynayla karanlık yere ulaştır.",
+      "minutes": 8
+    }
+  ]
+}

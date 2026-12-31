@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-31T10:51:57.499Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-31T10:51:57.525Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "art/base.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "6deaf0d3061c7a62242ed791b5e4bd2e0c95991d52a680d0577ae2eb71d5f008",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/cat_smug.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "f37f02ed644711192c73c2f322de3a5d24251e46a1c0b4978d0aeaeed5f6616d",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/cat_startled.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "6465ed1596e8e40775b3200b62b824f2a9cdf4579512f9791d79967f0e354f99",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/catnap.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "7dc275b34376dc2a1cf5fc97f6ab0057f746bd9dd65bfba6c8505d50b7ce8356",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/crates.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "56128f04e08911024299a706c9a2057817579683986eaddbe911f91b7ee94a3e",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/firin_dark.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "547cabcb89710bedc7ddfabe6e4ea12e28c51ca487b166db0c509dbc2171ec10",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/firin_lit.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "a4db5baff677286f0143b17c5a45c063b4015bc4e8627cce2c31f415a1ef0c60",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/kediler_dark.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "a6a5a327f532ed8051c13e2576dedc3db4800654e528b072ea456ec91b4361fb",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/kediler_lit.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "583b91751bd9c1992f7b4ca0546848c7640a3ad4e746d9cc6bd734ad75fdb996",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lamp_off.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "d5a27f3ecf823ae363da7229a7c5c81266889699dc55176d574a928d05591ab0",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lamp_on.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "294bc16547cdf7d0f81da6044d1a266528daf9420970dface5730008ab83a40a",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lodos_joy.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "8c388c1bcc180faf4eaa708a9dd5a748ebac62eb5408ed6269bff6103e0e5828",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lodos_puzzled.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "e66bdbeb907e85c21469bed985bf059744b5064c57917bfde98bc09aa4e09f8c",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lodos_smile.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "bf8cef7be690177ab368ae7664a0cb3177ce0fc02b34173c91d1ab25f3d67386",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/lodos_think.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "93c1197d561048201052834964b4002d83b0c8c6fde902e71ed6a9c37c35af0e",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/reis_smile.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "b27309b39a29a7650dcb471953b83ea17d5dc099f5d615563c5f7797b1abc1ae",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/reis_surprised.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "d68064b2656853ba872dbfe146e22cc7a29d1ab6699784589eb421cbd23e23f2",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/saat_dark.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "e1819fc8873e073ec782a992a9fa2d015d1d77ea6edbae669012859445e685fd",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/saat_lit.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "6383cea31cd2a7954d6e9a4f58f7c1efb6d63c11f50396abba118738c3f05de7",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/tekne_dark.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "c1260ad19e02add4c462ebcb9aae181a99d17594ecdbf9508d52f2aae235f5d1",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/tekne_lit.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "4204694f327134fd1ffa86a1620692f7fff3c4009c5c8fbf9d8a8ff685d0214a",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/town.jpg",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "901935cda424520741b32867e0e3095171d6961fd22a731fa5e436af516148fb",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/wall.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "6e9b9e10f465ef71a13d70068b9f5c53648f51e5dfa92d5eb4b2fa41fffee496",
+        "at": "2026-12-31"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "props.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 2 equal rows of game sprites, every object seen STRAIGHT FROM ABOVE (true top-down view). Row 1: (1) a heavy round brass swivel base of a mirror stand with a small toothed turning rim and rivets, seen from directly above, with NO mirror on it, just the round brass plate; (2) a big brass lighthouse signal lamp lying horizontally with its round glass lens nozzle pointing to the RIGHT, unlit; (3) the same signal lamp pointing RIGHT with its lens glowing bright warm yellow. Row 2: (1) a square block of old mossy stone wall seen from above; (2) a stack of two weathered wooden fish crates with a coiled rope seen from above; (3) a small black cat curled up asleep seen from above. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin around it and touches nothing else. No grid lines, no frames. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal shadows with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

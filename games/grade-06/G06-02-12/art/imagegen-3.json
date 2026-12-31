@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "places.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 2 equal rows of small round town vignettes (each a circular medallion, three-quarter view). Columns: (1) a bakery shop window with bread and a round loaf sign without letters; (2) a small stone town clock tower with a plain clock face without numbers; (3) a wooden rowing boat tied to a dock post with an unlit ship lantern; (4) a wicker basket with three sleeping kittens on a doorstep. Row 1: all four places DARK at night, deep blue, barely visible, lanterns and windows off. Row 2: exactly the same four places in the same composition, now LIT by warm golden light, windows glowing, cheerful. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin around it and touches nothing else. No grid lines, no frames. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal shadows with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}
