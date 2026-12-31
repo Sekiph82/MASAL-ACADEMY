@@ -184,7 +184,7 @@ Kazanım: 6.2.5 · Eylem: yolda yürü · Yanlış nedeni: yıl ve olayı karı�
 |--:|---|---|---|
 | 109 | Önce mi sonra mı | iki olay | erken olan |
 | 110 | Aradaki olay | 1924 ile 1936 arası | 1934 Özsoy |
-| 111 | Geriye yürü | 1937 yılından başla | ters sıra |
+| 111 | Geriye yürü | 1936 yılından başla | ters sıra |
 | 112 | Kaç yıl sonra | okuldan konservatuvara | 12 |
 | 113 | Cumhuriyet çizgisi | 1923 işaretine göre yerleştir | hepsi sonra |
 | 114 | Yeni durak | belgesi bulunan yeni olay | kaynak eklenince |

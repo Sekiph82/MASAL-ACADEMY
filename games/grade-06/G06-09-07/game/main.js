@@ -73,7 +73,8 @@
     const v = {};
     for (const [k, x] of Object.entries(why.vars || {})) {
       v[k] = k === 'id' ? t('name.' + x) : k === 'piece' ? t('form.' + x) : k === 'door' ? t('door.' + x) : k === 'event' ? t('event.' + x)
-        : k === 'set' ? cap(x.map((id) => t('name.' + id).toLocaleLowerCase('tr')).join(', ')) : x;
+        : k === 'later' ? t('event.' + x) : k === 'doors' ? x.map((d) => t('door.' + d).toLocaleLowerCase('tr')).join(', ')
+          : k === 'set' ? cap(x.map((id) => (id === 'kemence' ? t('name.' + id) : t('name.' + id).toLocaleLowerCase('tr'))).join(', ')) : x;
     }
     return t('no.' + why.key, v);
   }
@@ -143,7 +144,7 @@
   const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
   const keep = !bridge.embedded && !params.has('seed');
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-  const valid = (s) => s && s.v === 2 && s.w && Array.isArray(s.records) && R.LEVELS[s.li];
+  const valid = (s) => s && s.v === 3 && s.w && Array.isArray(s.records) && R.LEVELS[s.li];
   const load = (snap) => { if (valid(snap)) K.api.restore(snap); };
   bridge.on('init', (p) => {
     setMuted(!!p.muted);

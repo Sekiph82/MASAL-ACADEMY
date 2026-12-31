@@ -30,7 +30,7 @@ Yanlış olan çalgıcı ya da parça sahnede işaretlenir, nedeni tek cümleyle
 - Bütün sesler oyunda WebAudio ile üretilir; ezgiler bu oyun için yazıldı. Kayıt, örnek ses ve bilinen eser alıntısı yok.
 - Kıvrak (dörtlük ≈ 136), dört ölçülük döngü, vurmalılar önde. İyi kurulum zenginleşen müzikle ödüllenir; geçidin sonunda iki takım birlikte çalar.
 - Ses kapalıyken: çalan zıplar, altındaki noktalar vuruş düzenini, meydandaki dört lamba tartımı gösterir.
-- Geleneksel ezgi kullanılmadı: doğrulanabilir nota bulunamadı (ayrıntı `KAYNAKLAR.md`).
+- Geleneksel ezgi kullanılmadı: doğrulanabilir nota bulunamadı (ayrıntı `KAYNAK.md`).
 - **Öğretmen kontrolü gerekli:** çalgı tınıları yalnız kabaca benzer; makam aralıkları (koma sesleri) ve usuller uygulanmadı. Oyunda da "gerçek çalgıların sesi daha zengindir" yazar; "otantik" denmez.
 
 ## Görsel

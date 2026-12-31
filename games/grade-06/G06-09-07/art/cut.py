@@ -13,6 +13,7 @@ SHEETS = {
     'bando': ['bando-' + n for n in BASE],
     'halk': ['baglama', 'cura', 'kaval', 'kemence', 'kabak', 'def', 'darbuka', 'ud'],
     'sanat': ['kanun', 'keman', 'tambur', 'klarnet', 'ney', 'rebap', 'bendir', 'kudum'],
+    'singers': ['soyleyici-tasavvuf', 'soyleyici-tasavvuf2', 'soyleyici-halk', 'soyleyici-halk2', 'soyleyici-sanat', 'soyleyici-sanat2', 'soyleyici-tasavvuf3', 'soyleyici-tasavvuf4'],
     'modern': ['soyleyici', 'gitar', 'bateri', 'kontrbas', 'saksofon', 'klavye', 'dans1', 'dans2'],
 }
 SCENES = ['square', 'koy', 'avlu', 'fasil', 'arsiv', 'sahne']

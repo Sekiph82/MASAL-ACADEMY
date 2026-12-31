@@ -1,0 +1,13 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-09-07/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "singers.png",
+   "prompt": "Character sprite sheet, 1536x1024, on a perfectly flat uniform pure chroma-key green #00FF00 background with no gradient and no green anywhere on the people or instruments, an exact grid of 4 equal columns and 2 equal rows, exactly one full-body musician centred in each cell, standing or seated as said, fully inside the cell with clear margin, nothing overlapping between cells, no lines, no frames, no ground, no cast shadow. Polished modern animated-film style, clean crisp edges, warm light from upper left, friendly, lively and dignified, not babyish, original characters, a mix of women and men, adults. All eight are SINGERS only: no instrument, no microphone, no stand, no costume of any religion, no hat; calm and dignified. Every instrument is large, clearly visible and accurately shaped. Row 1 from left: (1) a man singing with closed eyes and one hand on his chest, plain long-sleeved charcoal shirt buttoned to the neck and dark trousers; (2) a woman singing calmly with hands folded, plain modest long-sleeved navy blue long dress, hair tied back; (3) a man singing a folk song with one hand open forward, cream collared shirt, brown waistcoat, dark trousers; (4) a woman singing a folk song with one hand on her chest, cream blouse with long sleeves, dark green long skirt. Row 2 from left: (5) a woman art-music singer standing upright with hands clasped, elegant modest long-sleeved deep purple long dress; (6) a man art-music singer standing upright, dark suit, white shirt and dark tie; (7) an older man singing gently, plain long-sleeved dark grey collarless shirt and dark trousers; (8) a young woman singing gently, plain long-sleeved dark teal tunic and dark trousers. No text, no letters, no numbers, no logos, no flags, no watermark.",
+   "references": []
+  }
+ ]
+}

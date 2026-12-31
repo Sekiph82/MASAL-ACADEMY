@@ -336,3 +336,63 @@ body[data-step="learn"] #world { grid-template-rows: minmax(70px, auto) minmax(0
 body[data-step="learn"] .actions { width: 100%; flex-direction: row; justify-content: center; align-items: center; gap: 16px; }
 body[data-step="learn"] .tray { display: none; }
 body[data-step="learn"] #stage { padding-bottom: 4px; }
+
+/* her türün kendi söyleyicisi */
+.fig.f-soyleyici-tasavvuf { background-image: url("assets/player-soyleyici-tasavvuf.webp"); }
+.fig.f-soyleyici-tasavvuf2 { background-image: url("assets/player-soyleyici-tasavvuf2.webp"); }
+.fig.f-soyleyici-tasavvuf3 { background-image: url("assets/player-soyleyici-tasavvuf3.webp"); }
+.fig.f-soyleyici-tasavvuf4 { background-image: url("assets/player-soyleyici-tasavvuf4.webp"); }
+.fig.f-soyleyici-halk { background-image: url("assets/player-soyleyici-halk.webp"); }
+.fig.f-soyleyici-halk2 { background-image: url("assets/player-soyleyici-halk2.webp"); }
+.fig.f-soyleyici-sanat { background-image: url("assets/player-soyleyici-sanat.webp"); }
+.fig.f-soyleyici-sanat2 { background-image: url("assets/player-soyleyici-sanat2.webp"); }
+
+.duo { flex: 1; min-height: 0; width: 100%; display: flex; }
+.duo .fig { flex: 1; }
+.who { display: flex; flex: 0 1 90px; min-width: 0; height: 100%; }
+.who .fig { flex: 1; }
+.who.dancing { animation: dance .9s ease-in-out infinite; }
+.req > .choir { min-height: 70px; }
+.req .tune { padding: 2px 14px; border-radius: 12px; background: #120d30; color: var(--amber); }
+button.req { font: inherit; }
+.req .news { min-height: 44px; text-align: center; }
+.card-b.used { opacity: .6; }
+.card-b.sel, .soft.picked { outline: 4px solid #fff; background: #ffd77a; color: var(--ink); }
+.card-b.news { min-width: 120px; max-width: 200px; }
+.card-b.wide { max-width: 330px; }
+.card-b.news small, .card-b.wide small { font-size: 17px; }
+.feet i.x { background: repeating-linear-gradient(45deg, #7a3a2a, #7a3a2a 6px, #120d30 6px, #120d30 12px); border-color: #ffb29a; }
+.grid.small { grid-template-columns: repeat(8, 26px); grid-template-rows: repeat(4, 20px); padding: 4px; gap: 3px; flex: none; }
+.grid.small .cell { min-width: 0; min-height: 0; border-radius: 5px; }
+.answer > .player { flex: 1; min-height: 60px; }
+.ruler { display: grid; grid-template-columns: repeat(16, 1fr); align-items: end; height: 120px; flex: none; }
+.ruler li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; border-bottom: 12px solid #b9a27a; min-width: 0; }
+.ruler li.past { border-bottom-color: var(--amber); }
+.ruler .fig { flex: 1; }
+.ruler b { font-size: 15px; background: #120d30d9; border-radius: 6px; padding: 0 3px; }
+.ruler li.here b { background: var(--wine); border: 2px solid var(--amber); font-size: 19px; }
+.year { align-self: center; padding: 6px 18px; border-radius: 14px; background: var(--wine); border: 3px solid var(--amber); font-size: 28px; }
+body[data-kind="davet"] #world, body[data-kind="yabanci"] #world, body[data-kind="kur"] #world, body[data-kind="kanit"] #world { grid-template-rows: minmax(70px, auto) minmax(0, 1fr) clamp(200px, 36vh, 300px); }
+body[data-step="learn"][data-kind] #world { grid-template-rows: minmax(70px, auto) minmax(0, 1fr) 80px; }
+@media (max-height: 640px) {
+  .ruler { height: 80px; }
+  .card-b.news small, .card-b.wide small { font-size: 14px; }
+  .card-b.news { min-width: 100px; padding: 4px 6px; }
+  .who { flex-basis: 60px; }
+  .req > .choir { min-height: 44px; }
+  .year { font-size: 22px; padding: 4px 10px; }
+}
+
+/* uzun adlar iki satıra iner, yan yana adlar üst üste binmez */
+.player b { white-space: normal; max-width: 100%; line-height: 1.1; text-align: center; }
+.soft { white-space: nowrap; }
+.who { flex: 1 1 0; max-width: 150px; justify-content: center; }
+.req > .choir { flex: 1; width: 100%; justify-content: center; align-items: stretch; }
+.answer > .player { min-height: 96px; }
+@media (max-height: 640px) {
+  .who { flex-basis: 0; max-width: 96px; }
+  .req > .choir { min-height: 80px; }
+  .grid.small { grid-template-columns: repeat(8, 18px); grid-template-rows: repeat(4, 11px); gap: 2px; }
+}
+
+.answer .player b { font-size: 13px; }

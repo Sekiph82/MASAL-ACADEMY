@@ -521,6 +521,102 @@
       }
     },
     {
+      "path": "player-soyleyici-tasavvuf.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "aa2909f8107f696c5e36dc513a8cac0c8a7d54ddac104a61e92fe34497a7e832",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-tasavvuf2.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "b70ed9ee3fa662dc2a99521cfb108fa4bcc095101056f0f05597f0802fcb8d8f",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-halk.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "9cfed23e37ef97613e543aecbf8d7bbb5c9fa087049a05438c100fe1e4b2feca",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-halk2.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d8b25fab3c8b74f99d7a7db3ee049f45ee9cf9fdcfc007b2c36fc8a8ed059d26",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-sanat.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "68f8a1daa681ce5a0c346b9e23af0d1abb12ea7c46eb56eefa67a3324d8402c6",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-sanat2.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "f01496ef50cbe30b0ad401523c4c6dfdd0bedeaf0dbd17b0e96e5edebbbf966e",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-tasavvuf3.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "3629b530b21a9be4109f6b4d0052a854a8221620d1c47762316667f2df283997",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "player-soyleyici-tasavvuf4.webp",
+      "kind": "image",
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen (ChatGPT oturumlu Codex CLI)",
+        "draft": "art/drafts/singers.png",
+        "license": "LicenseRef-Codex-ImageGen",
+        "sha256": "d0a52829077e1c0e0150bd8d13787117a025d05529aac69adb2e9f11a1c20c23",
+        "at": "2026-12-31"
+      }
+    },
+    {
       "path": "player-soyleyici.webp",
       "kind": "image",
       "source": {

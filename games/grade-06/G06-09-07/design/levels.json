@@ -58,9 +58,9 @@
         "K1"
       ],
       "newConcepts": [
-        "tasavvuf çalgıları"
+        "çalgıyı doğru hareketle çaldırma"
       ],
-      "goal": "Tarifi oku, o çalgıyı çalana dokun."
+      "goal": "Tarife uyan çalgıyı çalana dokun, sonra nasıl çalacağını seç."
     },
     {
       "id": "L06",
@@ -82,9 +82,9 @@
         "K1"
       ],
       "newConcepts": [
-        "kırık hava"
+        "kendi usulünü kurma"
       ],
-      "goal": "Üstteki ayak izlerine uyan davul vuruşunu diz. İki ölçü aynı olmalı."
+      "goal": "Dansçıların isteğini oku ve davul düzenini kendin kur. İki ölçü aynı olmalı."
     },
     {
       "id": "L08",
@@ -94,9 +94,9 @@
         "K1"
       ],
       "newConcepts": [
-        "uzun hava"
+        "usullü ve usulsüz söyleyiş kurma"
       ],
-      "goal": "Parmağını gezdirip ezginin yolunu çiz; sesi uzatmak için aynı yükseklikte kal. Davulu da düşün."
+      "goal": "İki istek var. Davula sen karar ver, ezgiyi kutulara dokunarak kur."
     },
     {
       "id": "L09",
@@ -154,9 +154,9 @@
         "K1"
       ],
       "newConcepts": [
-        "biçim tarifi"
+        "biçimin yeri"
       ],
-      "goal": "Soldan bir biçim, sağdan onun tarifini seç."
+      "goal": "Aşağıdan bir ezgi seç, ona yakışan köşeye dokun."
     },
     {
       "id": "L14",
@@ -166,9 +166,9 @@
         "K1"
       ],
       "newConcepts": [
-        "kanıt gösterme"
+        "ortak çalgı kanıt değildir"
       ],
-      "goal": "Her sahne için kapıyı seç ve kanıtın olan çalgıcıya dokun."
+      "goal": "Konuk tek çalgıyla karar verdi. Aynı çalgıyla başka türden bir sahne kur: sahnendeki herkes o toplulukta çalabilsin."
     },
     {
       "id": "L15",
@@ -178,9 +178,9 @@
         "K1"
       ],
       "newConcepts": [
-        "Atatürk dönemi müzik kurumları"
+        "zaman sırası"
       ],
-      "goal": "Yürüdüğün her durakta o yıl olan olayı seç."
+      "goal": "İstenen yıla yürü ve “Dur” de."
     },
     {
       "id": "L16",
@@ -202,9 +202,9 @@
         "K1"
       ],
       "newConcepts": [
-        "Atatürk ve Türk müziği özeti"
+        "programla özet"
       ],
-      "goal": "Boşlukları doldur."
+      "goal": "Her soruya bir haber koy; sonra özeti seç."
     },
     {
       "id": "L18",

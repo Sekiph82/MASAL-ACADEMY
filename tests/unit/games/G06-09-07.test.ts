@@ -116,7 +116,7 @@ describe('konu', () => {
     expect([...R.ENS.tasavvuf].sort()).toEqual(['bendir', 'kudum', 'ney', 'rebap']);
     expect(R.ENS.mehter).toEqual(expect.arrayContaining(['kos', 'nakkare', 'zurna', 'davul', 'zil', 'kudum']));
     expect(R.homes('ney').sort()).toEqual(['sanat', 'tasavvuf']);
-    expect(R.decided(['davul'])).toEqual(['mehter', 'halk']);
+    expect(R.decided(['davul'])).toEqual(['mehter', 'halk', 'bando']);
     expect(R.decided(['davul', 'baglama'])).toEqual(['halk']);
   });
   it('dört kapıda kanıt görülmeden karar verilemez', () => {
@@ -141,7 +141,7 @@ describe('kayıt', () => {
 
 describe('müzik ve metin', () => {
   it('her görevde kullanılan her çalgının bir bölümü ve adı var', () => {
-    for (const side of ['mehter', 'bando', 'halk', 'sanat', 'tasavvuf']) for (const id of R.ENS[side] ?? ['trompet', 'tuba', 'trampet', 'davul', 'zil']) {
+    for (const side of R.KINDS) for (const id of R.ENS[side]) {
       expect(music.part(id, side).length, `${side} ${id}`).toBeGreaterThan(0);
       expect(tr['name.' + id], id).toBeTruthy();
     }
@@ -149,5 +149,59 @@ describe('müzik ve metin', () => {
   it('her görevin başlığı, tanıtımı, amacı, doğrusu ve düğmesi yazılı; varlıklar tam', () => {
     for (const k of kinds) for (const p of ['title', 'learn', 'goal', 'ok', 'act.go']) expect(tr[`${p}.${k}`], `${p}.${k}`).toBeTruthy();
     for (const a of JSON.parse(read('game', 'assets', 'manifest.json')).assets) expect(existsSync(join(dir, 'game', 'assets', a.path)), a.path).toBe(true);
+  });
+});
+
+describe('çalgı × tür tablosu: hiçbir görev ve metin ona aykırı değil', () => {
+  const kindsOf = (id: string) => R.KINDS.filter((k: string) => R.TABLE[id][k]);
+  const sources = read('design', 'KAYNAK.md');
+  const lower = (x: string) => x.toLocaleLowerCase('tr');
+  /** Metinde adı geçen çalgılar (ek almış biçimiyle de). */
+  const named = (text: string) => Object.keys(R.TABLE).filter((id) => new RegExp(`(^|[^a-zçğıöşü])${lower(tr['name.' + id]).replace('kabak kemane', 'kabak')}`).test(lower(text).replace(/kabak kemane/g, 'kabak').replace(/klasik kemençe/g, '')));
+
+  it('her eşleşmenin kaynağı var ve KAYNAK.md içinde açıklanmış; listeler tablodan türüyor', () => {
+    for (const [id, row] of Object.entries(R.TABLE) as [string, Record<string, string>][]) {
+      expect(tr['name.' + id], id).toBeTruthy();
+      for (const [kind, src] of Object.entries(row)) for (const letter of src.split(' ')) expect(sources, `${id} ${kind} ${letter}`).toContain(`| ${letter} |`);
+    }
+    for (const k of R.KINDS) expect([...R.ENS[k]].sort()).toEqual(Object.keys(R.TABLE).filter((id) => R.TABLE[id][k]).sort());
+  });
+  it('tanıtım ve açıklama metinlerinde bir türe sayılan her çalgı tabloda o türde', () => {
+    const claims: [string, string][] = [
+      ['learn.davet', 'halk'], ['learn.yabanci', 'sanat'], ['demo.halk1', 'halk'], ['demo.halk2', 'halk'], ['demo.sanat1', 'sanat'], ['demo.sanat2', 'sanat'],
+      ['no.E_DONUS_DAVUL.mehter', 'mehter'], ['no.E_DONUS_DAVUL.halk', 'halk'], ['no.E_DONUS_DAVUL.sanat', 'sanat'], ['no.E_DONUS_EZGI.mehter', 'mehter'], ['no.E_DONUS_EZGI.halk', 'halk'], ['no.E_DONUS_EZGI.sanat', 'sanat'],
+    ];
+    for (const [key, kind] of claims) for (const id of named(tr[key] ?? '')) expect(R.TABLE[id][kind], `${key}: ${id} → ${kind}`).toBeTruthy();
+    for (const k of ['mehter', 'halk', 'sanat']) expect(named(tr['no.E_DONUS_DAVUL.' + k]).sort(), k).toEqual([...R.STYLE[k].drum].sort());
+  });
+  it('davul seçimi: tabloda o türde olan her vurmalı kabul edilir, olmayan reddedilir', () => {
+    for (const k of ['mehter', 'halk', 'sanat']) for (const drum of R.DRUMS) {
+      const w = { targets: [k, k], i: 1, drum: [drum, drum], lead: [R.STYLE[k].lead[0], R.STYLE[k].lead[0]] };
+      expect(R.TASKS.donustur.check(w)?.code ?? null, `${drum} → ${k}`).toBe(R.TABLE[drum][k] ? null : 'E_DONUS_DAVUL');
+    }
+  });
+  it('dört kapı ve yanıltan sahne: birden çok türe uyan ipucu karar verdirmez, yanlış metni bunu söyler', () => {
+    for (const seed of SEEDS) {
+      const w = R.TASKS.kapi.make((tools(seed) as any).rand ?? Math.random, 0);
+      for (const c of w.cases) {
+        const set = c.cards.slice(0, 1), doors = R.decided(set);
+        expect(doors.length, set.join()).toBeGreaterThan(1);
+        for (const pick of R.DOORS) {
+          const probe = { cases: [{ ...c, pick }], i: 1 }, bad = R.TASKS.kapi.check(probe);
+          expect(bad.code, `${set} ${pick}`).toBe(doors.includes(pick) ? 'E_KAPI_KANIT' : 'E_KAPI_YANLIS');
+          expect(bad.vars.doors).toEqual(doors);
+          if (!doors.includes(pick)) expect(tr['no.' + bad.key]).toContain('tek başına');
+        }
+      }
+      for (const c of R.TASKS.kanit.make((tools(seed) as any).rand ?? Math.random, 0).cases) {
+        expect(kindsOf(c.clue)).toContain(c.said);
+        expect(kindsOf(c.clue)).toContain(c.to);
+      }
+    }
+  });
+  it('yanlış bilinen tarih ve ifadeler metinde yok', () => {
+    const all = Object.values(tr).join(' ');
+    expect(all).not.toContain('1937');
+    expect(all).not.toContain('yan tutul');
   });
 });

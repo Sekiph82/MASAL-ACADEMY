@@ -1,21 +1,29 @@
 // Dünya Müziği — SAF kurallar (DOM ve ses yok). 20 görev, her biri ayrı bir eylem.
-// Çalgı ve biçim listeleri TYMM Müzik Dersi Öğretim Programı s.77–79'dan; olgu kaynakları design/KAYNAKLAR.md'de.
+// Çalgı × tür bilgisi tek tablodan (TABLE) okunur; kaynaklar design/KAYNAK.md'de.
 // Akış: tanı (örneği izle) → oyna → sonucu gör. Yardımsız ve ilk denemede çözülmeyen görev, başka bir örnekle
 // hemen yinelenir; atlama yoktur.
 (function () {
   'use strict';
-  const HOME = { kos: 'mehter', nakkare: 'mehter', zurna: 'mehter', davul: 'ortak', zil: 'ortak', trompet: 'bando', tuba: 'bando', trampet: 'bando' };
-  const SIDES = ['mehter', 'kopru', 'bando'];
-  // Program s.79'daki topluluk listeleri (oyunda resmi olan çalgılar).
-  const ENS = {
-    mehter: ['kos', 'nakkare', 'zurna', 'davul', 'zil', 'kudum'],
-    halk: ['baglama', 'cura', 'kaval', 'kabak', 'kemence', 'zurna', 'davul', 'darbuka', 'def'],
-    sanat: ['ud', 'kanun', 'keman', 'tambur', 'klarnet', 'ney', 'darbuka', 'def'],
-    tasavvuf: ['ney', 'kudum', 'rebap', 'bendir'],
+  // Tek tablo: çalgı × tür → kaynak. Bütün görevler ve açıklamalar buradan okur; test de bunu denetler.
+  // P: TYMM Müzik Programı s.79 · M: KTB mehter sayfası · W: en.wikipedia Kudüm · O: zenginleştirme seçimi (program dışı)
+  const TABLE = {
+    kos: { mehter: 'P M' }, nakkare: { mehter: 'P M' }, zurna: { mehter: 'P M', halk: 'P' }, davul: { mehter: 'P M', halk: 'P', bando: 'P' },
+    zil: { mehter: 'P M', bando: 'P' }, kudum: { mehter: 'P', tasavvuf: 'P', sanat: 'W' },
+    baglama: { halk: 'P' }, cura: { halk: 'P' }, kaval: { halk: 'P' }, kabak: { halk: 'P' }, kemence: { halk: 'P' },
+    darbuka: { halk: 'P', sanat: 'P' }, def: { halk: 'P', sanat: 'P' },
+    ud: { sanat: 'P' }, kanun: { sanat: 'P' }, keman: { sanat: 'P' }, tambur: { sanat: 'P' }, klarnet: { sanat: 'P', bando: 'P' },
+    ney: { sanat: 'P', tasavvuf: 'P' }, rebap: { tasavvuf: 'P' }, bendir: { tasavvuf: 'P' },
+    trompet: { bando: 'P' }, tuba: { bando: 'P' }, trampet: { bando: 'P' }, saksofon: { bando: 'P', caz: 'O' },
+    gitar: { rock: 'O' }, bateri: { rock: 'O', pop: 'O', caz: 'O' }, klavye: { pop: 'O' }, kontrbas: { caz: 'O' },
   };
-  const DOORS = Object.keys(ENS);
-  const homes = (id) => DOORS.filter((e) => ENS[e].includes(id));
-  const decided = (ids) => DOORS.filter((e) => ids.every((id) => ENS[e].includes(id)));
+  const DOORS = ['mehter', 'halk', 'sanat', 'tasavvuf'];
+  const KINDS = [...DOORS, 'bando'];
+  const ENS = Object.fromEntries(KINDS.map((k) => [k, Object.keys(TABLE).filter((id) => TABLE[id][k])]));
+  const homes = (id) => KINDS.filter((k) => TABLE[id][k]);
+  const decided = (ids) => KINDS.filter((k) => ids.every((id) => TABLE[id][k]));
+  const own = (k) => ENS[k].filter((id) => homes(id).length === 1);
+  const HOME = Object.fromEntries(['kos', 'nakkare', 'zurna', 'davul', 'zil', 'trompet', 'tuba', 'trampet'].map((id) => [id, TABLE[id].mehter && TABLE[id].bando ? 'ortak' : TABLE[id].mehter ? 'mehter' : 'bando']));
+  const SIDES = ['mehter', 'kopru', 'bando'];
 
   const mix = (seed, salt) => {
     let s = Math.imul((seed >>> 0) + salt, 2654435761) >>> 0;
@@ -138,19 +146,34 @@
     },
   };
 
-  // 5. Tasavvuf avlusu: tarifi oku, çalgıyı seç.
+  // 5. Avluda meşk: isteneni çalgıyı seçip doğru hareketle çaldır; her doğru seçim ezgiye bir katman ekler.
+  const HOW = { ney: 'ufle', rebap: 'yay', kudum: 'cubuk', bendir: 'el' };
+  const HOWS = ['ufle', 'yay', 'cubuk', 'el'];
+  const MESK = Object.keys(HOW);
   W.bil = {
-    codes: ['E_TASAVVUF_CALGI'],
-    make(r, n) { return { players: shuffle(r, ENS.tasavvuf), clues: shuffle(r, ENS.tasavvuf), set: n % 2, i: 0, picks: [] }; },
-    acts: (w) => (w.i < 4 ? w.players.map((id) => 'p-' + id) : []),
-    apply(w, a) { w.picks.push(a.slice(2)); w.i += 1; },
+    codes: ['E_TASAVVUF_CALGI', 'E_TASAVVUF_CALIS'],
+    make(r, n) { return { players: shuffle(r, MESK), clues: shuffle(r, MESK), set: n % 2, i: 0, sel: null, picks: [] }; },
+    acts: (w) => (w.i < 4 ? [...w.players.filter((id) => !w.picks.some((p) => p[0] === id)).map((id) => 'p-' + id), ...(w.sel ? HOWS.map((h) => 'h-' + h) : [])] : []),
+    apply(w, a) {
+      const id = a.slice(2);
+      if (a.startsWith('p-')) { w.sel = w.sel === id ? null : id; return; }
+      w.picks.push([w.sel, id]); w.sel = null; w.i += 1;
+    },
     ready: (w) => w.i === 4,
     check(w) {
-      const i = w.clues.findIndex((id, k) => w.picks[k] !== id);
-      return i < 0 ? null : no('E_TASAVVUF_CALGI', 'E_TASAVVUF_CALGI', { id: w.clues[i] });
+      for (let i = 0; i < 4; i++) {
+        const [id, how] = w.picks[i];
+        if (id !== w.clues[i]) return no('E_TASAVVUF_CALGI', null, { id: w.clues[i] });
+        if (how !== HOW[id]) return no('E_TASAVVUF_CALIS', 'E_TASAVVUF_CALIS.' + id);
+      }
+      return null;
     },
-    next: (w) => (w.i < 4 ? 'p-' + w.clues[w.i] : 'go'),
-    fix(w) { w.i = 0; w.picks = []; },
+    next(w) {
+      if (w.i === 4) return 'go';
+      if (!w.sel) return 'p-' + (w.picks.some((p) => p[0] === w.clues[w.i]) ? w.players.find((id) => !w.picks.some((p) => p[0] === id)) : w.clues[w.i]);
+      return 'h-' + HOW[w.sel];
+    },
+    fix(w) { w.i = 0; w.sel = null; w.picks = []; },
   };
 
   // 6. Dört kapı: yeterli kanıt görene kadar perdeyi aç, sonra kapıyı seç.
@@ -159,8 +182,7 @@
     make(r) {
       const cases = some(r, DOORS, 2).map((door) => {
         const shared = some(r, ENS[door].filter((id) => homes(id).length > 1), 1);
-        const own = some(r, ENS[door].filter((id) => homes(id).length === 1), 2);
-        return { door, cards: [...shared, ...own], shown: 1, pick: null };
+        return { door, cards: [...shared, ...some(r, own(door), 2)], shown: 1, pick: null };
       });
       return { cases, i: 0 };
     },
@@ -175,8 +197,9 @@
     ready: (w) => w.i === w.cases.length,
     check(w) {
       for (const c of w.cases) {
-        if (c.pick !== c.door) return no('E_KAPI_YANLIS', 'E_KAPI_YANLIS', { door: c.door, set: c.cards.slice(0, c.shown) });
-        if (decided(c.cards.slice(0, c.shown)).length > 1) return no('E_KAPI_KANIT', 'E_KAPI_KANIT', { set: c.cards.slice(0, c.shown) });
+        const set = c.cards.slice(0, c.shown), doors = decided(set);
+        if (!doors.includes(c.pick)) return no('E_KAPI_YANLIS', doors.length > 1 ? 'E_KAPI_YANLIS.cok' : null, { doors, set, door: c.pick });
+        if (doors.length > 1) return no('E_KAPI_KANIT', null, { doors, set });
       }
       return null;
     },
@@ -188,41 +211,60 @@
     fix(w) { w.i = 0; for (const c of w.cases) { c.pick = null; c.shown = 1; } },
   };
 
-  // 7. Kırık hava: dansçıların adımına uyan, ölçüden ölçüye yinelenen vuruşu diz.
+  // 7. Kırık hava: dansçıların isteğine uyan kendi usulünü kur; her ölçüde yinele.
   W.vurus = {
     codes: ['E_VURUS_DUZEN', 'E_VURUS_ADIM'],
-    make(r) { return { target: one(r, [[1, 0, 1, 1], [1, 1, 0, 1], [1, 0, 0, 1], [1, 1, 1, 0], [1, 0, 1, 0]]), pads: range(8).map(() => 0) }; },
+    make(r) { return { rest: 1 + Math.floor(r() * 3), count: 2 + Math.floor(r() * 2), pads: range(8).map(() => 0) }; },
     acts: () => range(8).map((i) => 'pad-' + i),
     apply(w, a) { const i = Number(a.slice(4)); w.pads[i] = 1 - w.pads[i]; },
     ready: (w) => w.pads.some(Boolean),
     check(w) {
-      if (w.pads.slice(0, 4).join('') !== w.pads.slice(4).join('')) return no('E_VURUS_DUZEN');
-      return w.pads.slice(0, 4).join('') === w.target.join('') ? null : no('E_VURUS_ADIM');
-    },
-    next(w) { const i = w.pads.findIndex((v, k) => v !== w.target[k % 4]); return i < 0 ? 'go' : 'pad-' + i; },
-  };
-
-  // 8. Uzun hava: ezginin yolunu parmağınla çiz, davulu sustur.
-  const SHAPES = {
-    in: { ok: (c) => c[0] >= 2 && c[7] === 0, demo: [3, 3, 2, 2, 1, 1, 0, 0] },
-    cik: { ok: (c) => c[0] === 0 && c[7] === 3, demo: [0, 0, 1, 1, 2, 2, 3, 3] },
-    tepe: { ok: (c) => c[0] <= 1 && c[7] <= 1 && c.slice(2, 6).includes(3), demo: [0, 1, 2, 3, 3, 2, 1, 1] },
-  };
-  W.uzun = {
-    codes: ['E_UZUN_USUL', 'E_UZUN_SEKIL', 'E_UZUN_UZAT'],
-    make(r, n) { return { shape: ['in', 'tepe', 'cik'][(Math.floor(r() * 3) + n) % 3], cells: range(8).map(() => -1), davul: 1 }; },
-    acts: (w) => [...range(8).flatMap((c) => range(4).filter((k) => w.cells[c] !== k).map((k) => `n-${c}-${k}`)), 'davul'],
-    apply(w, a) { if (a === 'davul') w.davul = 1 - w.davul; else { const [, c, k] = a.split('-').map(Number); w.cells[c] = k; } },
-    ready: (w) => w.cells.every((v) => v >= 0),
-    check(w) {
-      if (w.davul) return no('E_UZUN_USUL');
-      if (!SHAPES[w.shape].ok(w.cells)) return no('E_UZUN_SEKIL', 'E_UZUN_SEKIL.' + w.shape);
-      return w.cells.some((v, i) => i && v === w.cells[i - 1]) ? null : no('E_UZUN_UZAT');
+      const bar = w.pads.slice(0, 4);
+      if (bar.join('') !== w.pads.slice(4).join('')) return no('E_VURUS_DUZEN');
+      return bar[0] && !bar[w.rest] && bar.filter(Boolean).length === w.count ? null : no('E_VURUS_ADIM', null, { r: w.rest + 1, n: w.count });
     },
     next(w) {
-      if (w.davul) return 'davul';
-      const d = SHAPES[w.shape].demo, i = w.cells.findIndex((v, k) => v !== d[k]);
-      return i < 0 ? 'go' : `n-${i}-${d[i]}`;
+      const others = [1, 2, 3].filter((i) => i !== w.rest).slice(0, w.count - 1);
+      const goal = range(4).map((i) => (i === 0 || others.includes(i) ? 1 : 0));
+      const i = w.pads.findIndex((v, k) => v !== goal[k % 4]);
+      return i < 0 ? 'go' : 'pad-' + i;
+    },
+  };
+
+  // 8. İki söyleyiş: biri uzun hava, biri kırık hava isteği. Davula sen karar verir, ezgiyi sen kurarsın.
+  const HAVA = { uzun: { davul: 0, demo: [3, 3, 2, 2, 1, 1, 0, 0] }, kirik: { davul: 1, demo: [1, 2, 3, 2, 1, 2, 3, 2] } };
+  const holds = (c) => c.filter((v, i) => i && v === c[i - 1]).length;
+  W.uzun = {
+    codes: ['E_UZUN_USUL', 'E_UZUN_SEKIL', 'E_UZUN_UZAT'],
+    make(r) { return { reqs: shuffle(r, ['uzun', 'kirik']), end: r() < 0.5 ? 0 : 3, i: 0, cells: [range(8).map(() => -1), range(8).map(() => -1)], davul: [null, null] }; },
+    acts: (w) => [...range(8).flatMap((c) => range(4).filter((k) => w.cells[w.i][c] !== k).map((k) => `n-${c}-${k}`)), 'davul-0', 'davul-1', 'kart-' + (1 - w.i)],
+    apply(w, a) {
+      const [k, x, y] = a.split('-');
+      if (k === 'kart') w.i = Number(x); else if (k === 'davul') w.davul[w.i] = Number(x); else w.cells[w.i][Number(x)] = Number(y);
+    },
+    ready: (w) => w.cells.every((c) => c.every((v) => v >= 0)) && w.davul.every((d) => d !== null),
+    check(w) {
+      for (let i = 0; i < 2; i++) {
+        const q = w.reqs[i], c = w.cells[i], vars = { n: i + 1 };
+        if (w.davul[i] !== HAVA[q].davul) return no('E_UZUN_USUL', 'E_UZUN_USUL.' + q, vars);
+        if (q === 'uzun') {
+          if (holds(c) < 2) return no('E_UZUN_UZAT', null, vars);
+          if (c[7] !== w.end) return no('E_UZUN_SEKIL', 'E_UZUN_SEKIL.son' + w.end, vars);
+        } else {
+          if (holds(c)) return no('E_UZUN_SEKIL', 'E_UZUN_SEKIL.vurus', vars);
+          if (c.slice(0, 4).join() !== c.slice(4).join()) return no('E_UZUN_SEKIL', 'E_UZUN_SEKIL.yinele', vars);
+        }
+      }
+      return null;
+    },
+    next(w) {
+      for (let i = 0; i < 2; i++) {
+        const h = HAVA[w.reqs[i]], goal = w.reqs[i] === 'uzun' && w.end === 3 ? h.demo.map((v) => 3 - v) : h.demo, c = w.cells[i].findIndex((v, k) => v !== goal[k]);
+        if (w.davul[i] === h.davul && c < 0) continue;
+        if (w.i !== i) return 'kart-' + i;
+        return w.davul[i] !== h.davul ? 'davul-' + h.davul : `n-${c}-${goal[c]}`;
+      }
+      return 'go';
     },
   };
 
@@ -305,76 +347,88 @@
     },
   };
 
-  // 13. Biçim ve tarif arasında ip ger.
-  const FORMS = ['oyunhavasi', 'pesrev', 'gazel', 'uzunhava', 'kirikhava', 'taksim', 'semai', 'ilahi', 'mehtermarsi'];
+  // 13. Meydanın köşeleri: her köşeye oraya yakışan biçimi çaldır; köşe canlanır ya da durur.
+  const PLACES = { halay: 'kirikhava', coban: 'uzunhava', salon: 'pesrev', avlu: 'ilahi', kale: 'mehtermarsi', solo: 'taksim' };
   W.esle = {
     codes: ['E_ESLE'],
-    make(r) { const forms = some(r, FORMS, 4); return { forms, descs: shuffle(r, forms), pairs: {}, sel: null }; },
-    acts: (w) => [...w.forms.map((f) => 'f-' + f), ...(w.sel ? w.descs.map((d) => 'd-' + d) : [])],
+    make(r) { const places = some(r, Object.keys(PLACES), 4); return { places, tunes: shuffle(r, places.map((p) => PLACES[p])), at: {}, sel: null }; },
+    acts: (w) => [...w.tunes.map((f) => 't-' + f), ...(w.sel ? w.places.map((p) => 'y-' + p) : [])],
     apply(w, a) {
       const id = a.slice(2);
-      if (a.startsWith('f-')) { w.sel = w.sel === id ? null : id; return; }
-      for (const f of Object.keys(w.pairs)) if (w.pairs[f] === id) delete w.pairs[f];
-      w.pairs[w.sel] = id; w.sel = null;
+      if (a.startsWith('t-')) { w.sel = w.sel === id ? null : id; return; }
+      for (const p of Object.keys(w.at)) if (w.at[p] === w.sel) delete w.at[p];
+      w.at[id] = w.sel; w.sel = null;
     },
-    ready: (w) => !w.sel && Object.keys(w.pairs).length === w.forms.length,
-    check(w) { const bad = w.forms.find((f) => w.pairs[f] !== f); return bad ? { ...no('E_ESLE', 'E_ESLE', { piece: bad }), who: bad } : null; },
+    ready: (w) => !w.sel && Object.keys(w.at).length === w.places.length,
+    check(w) { const bad = w.places.find((p) => w.at[p] !== PLACES[p]); return bad ? { ...no('E_ESLE', 'E_ESLE.' + bad, { piece: w.at[bad] }), who: bad } : null; },
     next(w) {
-      if (w.sel) return 'd-' + w.sel;
-      const bad = w.forms.find((f) => w.pairs[f] !== f);
-      return bad ? 'f-' + bad : 'go';
+      if (w.sel) return 'y-' + w.places.find((p) => PLACES[p] === w.sel);
+      const bad = w.places.find((p) => w.at[p] !== PLACES[p]);
+      return bad ? 't-' + PLACES[bad] : 'go';
     },
   };
 
-  // 14. Kanıtlı kapı: sahneye bak, kapıyı seç ve seni ikna eden çalgıcıyı göster.
+  // 14. Çürütme: konuk tek çalgıya bakıp tür söylüyor; aynı çalgıyla başka türden bir sahne kurup yanılttığını göster.
+  const CLAIMS = [['def', 'halk'], ['ney', 'tasavvuf'], ['darbuka', 'sanat'], ['davul', 'mehter'], ['zurna', 'halk'], ['kudum', 'tasavvuf']];
   W.kanit = {
     codes: ['E_KANIT_KAPI', 'E_KANIT_IZ'],
     make(r) {
-      const cases = some(r, DOORS, 2).map((door) => ({
-        door, cards: shuffle(r, [...some(r, ENS[door].filter((id) => homes(id).length > 1), 2), one(r, ENS[door].filter((id) => homes(id).length === 1))]), pick: null, clue: null,
-      }));
+      const cases = some(r, CLAIMS, 2).map(([clue, said]) => {
+        const to = one(r, homes(clue).filter((k) => k !== said));
+        const third = one(r, DOORS.filter((k) => k !== said && k !== to && !TABLE[clue][k]));
+        return { clue, said, to, cards: shuffle(r, [clue, ...some(r, own(to), 2), ...some(r, own(said), 2), one(r, own(third))]), on: [] };
+      });
       return { cases, i: 0 };
     },
-    acts(w) { const c = w.cases[w.i]; return c ? [...DOORS.map((d) => 'gate-' + d), ...c.cards.map((id) => 'p-' + id)] : []; },
-    apply(w, a) {
-      const c = w.cases[w.i];
-      if (a.startsWith('gate-')) c.pick = a.slice(5); else c.clue = a.slice(2);
-      if (c.pick && c.clue) w.i += 1;
-    },
+    acts(w) { const c = w.cases[w.i]; return c ? [...c.cards.map((id) => 'p-' + id), ...(c.on.length >= 2 ? ['tamam'] : [])] : []; },
+    apply(w, a) { if (a === 'tamam') w.i += 1; else w.cases[w.i].on = flip(w.cases[w.i].on, a.slice(2)); },
     ready: (w) => w.i === w.cases.length,
     check(w) {
       for (const c of w.cases) {
-        if (c.pick !== c.door) return no('E_KANIT_KAPI', null, { door: c.door });
-        if (homes(c.clue).length > 1) return no('E_KANIT_IZ', null, { id: c.clue });
+        if (!c.on.includes(c.clue)) return no('E_KANIT_IZ', null, { id: c.clue });
+        const doors = decided(c.on);
+        if (!doors.length) return no('E_KANIT_KAPI', 'E_KANIT_KARISIK', { set: c.on });
+        if (doors.includes(c.said)) return no('E_KANIT_KAPI', 'E_KANIT_HALA', { set: c.on, door: c.said });
       }
       return null;
     },
     next(w) {
       const c = w.cases[w.i];
       if (!c) return 'go';
-      return c.pick !== c.door ? 'gate-' + c.door : 'p-' + c.cards.find((id) => homes(id).length === 1);
+      const goal = [c.clue, c.cards.find((id) => id !== c.clue && own(c.to).includes(id))];
+      const bad = c.cards.find((id) => goal.includes(id) !== c.on.includes(id));
+      return bad ? 'p-' + bad : 'tamam';
     },
-    fix(w) { w.i = 0; for (const c of w.cases) { c.pick = null; c.clue = null; } },
+    fix(w) { w.i = 0; for (const c of w.cases) c.on = []; },
   };
 
-  // 15. Zaman yolu: her durakta o yıl olanı seçip yürü.
-  const YEAR = { mektep: 1924, ozsoy: 1934, konservatuvar: 1936, derleme: 1937 };
+  // 15. Zaman yolu: yıl yıl yürü, geçtiğin kurum sesini ekler; isteğe uyan yılda dur.
+  const YEAR = { mektep: 1924, derleme: 1926, ozsoy: 1934, konservatuvar: 1936 };
   const EVENTS = Object.keys(YEAR);
+  const FIRST = 1923, LAST = 1938;
+  const span = (q) => (q.b ? [YEAR[q.a], YEAR[q.b] - 1] : [YEAR[q.a], YEAR[q.a]]);
   W.yuru = {
     codes: ['E_ZAMAN'],
-    make(r, n) {
-      const path = n % 2 ? [...EVENTS].reverse() : EVENTS;
-      return { path, opts: path.map((e) => shuffle(r, [e, ...some(r, EVENTS.filter((x) => x !== e), 2)])), i: 0, picks: [] };
+    make(r) {
+      const between = EVENTS.slice(1).map((b, i) => ({ a: EVENTS[i], b }));
+      return { reqs: shuffle(r, [...some(r, between, 2), { a: one(r, EVENTS) }]), i: 0, year: FIRST, stops: [] };
     },
-    acts: (w) => (w.i < w.path.length ? w.opts[w.i].map((e) => 'o-' + e) : []),
-    apply(w, a) { w.picks.push(a.slice(2)); w.i += 1; },
-    ready: (w) => w.i === w.path.length,
+    acts: (w) => (w.i < 3 ? [...(w.year > FIRST ? ['geri'] : []), ...(w.year < LAST ? ['ileri'] : []), 'dur'] : []),
+    apply(w, a) { if (a === 'dur') { w.stops.push(w.year); w.i += 1; } else w.year += a === 'ileri' ? 1 : -1; },
+    ready: (w) => w.i === 3,
     check(w) {
-      const i = w.path.findIndex((e, k) => w.picks[k] !== e);
-      return i < 0 ? null : no('E_ZAMAN', null, { year: YEAR[w.path[i]], event: w.path[i] });
+      for (let i = 0; i < 3; i++) {
+        const q = w.reqs[i], [lo, hi] = span(q), y = w.stops[i];
+        if (y < lo || y > hi) return no('E_ZAMAN', q.b ? 'E_ZAMAN.ara' : 'E_ZAMAN.yil', { year: y, event: q.a, later: q.b || q.a, a: YEAR[q.a], b: q.b ? YEAR[q.b] : YEAR[q.a] });
+      }
+      return null;
     },
-    next: (w) => (w.i < w.path.length ? 'o-' + w.path[w.i] : 'go'),
-    fix(w) { w.i = 0; w.picks = []; },
+    next(w) {
+      if (w.i === 3) return 'go';
+      const [lo, hi] = span(w.reqs[w.i]);
+      return w.year < lo ? 'ileri' : w.year > hi ? 'geri' : 'dur';
+    },
+    fix(w) { w.i = 0; w.stops = []; },
   };
 
   // 16. Hafıza: olay kartı ile türünü eşleştir.
@@ -401,27 +455,35 @@
     fix(w) { w.open = []; w.done = []; w.miss = 0; },
   };
 
-  // 17. Radyo yayını: cümlelerin boşluklarını doldurup kendi özetini kur.
-  const LINES = { okul: 0, derleme: 1, ozsoy: 2, ozet: 0, konservatuvar: 1, meclis: 2 };
+  // 17. Radyo programı: her dinleyici sorusuna yayına bir haber koy, sonunda özeti seç; yayın kurulduğu sırayla çalar.
+  const ANSWER = { yetistirme: ['mektep', 'konservatuvar'], koruma: ['derleme'], uretim: ['ozsoy'] };
+  const NEWS = [...EVENTS, 'meclis', 'mehter'];
+  const SUMS = ['tam', 'yeni', 'eski'];
   W.radyo = {
     codes: ['E_RADYO_OLGU', 'E_RADYO_OZET'],
-    make(r, n) {
-      const lines = n % 2 ? ['meclis', 'konservatuvar', 'derleme', 'ozet'] : ['okul', 'derleme', 'ozsoy', 'ozet'];
-      return { lines, opts: lines.map(() => shuffle(r, [0, 1, 2])), picks: lines.map(() => null) };
-    },
-    acts: (w) => w.lines.flatMap((_, i) => [0, 1, 2].map((k) => `b-${i}-${k}`)),
-    apply(w, a) { const [, i, k] = a.split('-').map(Number); w.picks[i] = k; },
-    ready: (w) => w.picks.every((v) => v !== null),
+    make(r) { return { qs: shuffle(r, Object.keys(ANSWER)), cards: shuffle(r, NEWS), sums: shuffle(r, SUMS), picks: [], sum: null }; },
+    acts: (w) => [...(w.picks.length < 3 ? w.cards.filter((c) => !w.picks.includes(c)).map((c) => 'k-' + c) : SUMS.filter((x) => x !== w.sum).map((x) => 'o-' + x)), ...(w.picks.length ? ['sil'] : [])],
+    apply(w, a) { if (a === 'sil') { w.picks.pop(); w.sum = null; } else if (a.startsWith('k-')) w.picks.push(a.slice(2)); else w.sum = a.slice(2); },
+    ready: (w) => w.picks.length === 3 && !!w.sum,
     check(w) {
-      const i = w.lines.findIndex((id, k) => w.picks[k] !== LINES[id]);
-      return i < 0 ? null : no(w.lines[i] === 'ozet' ? 'E_RADYO_OZET' : 'E_RADYO_OLGU', 'E_RADYO.' + w.lines[i]);
+      const i = w.qs.findIndex((q, k) => !ANSWER[q].includes(w.picks[k]));
+      if (i >= 0) return no('E_RADYO_OLGU', 'E_RADYO.' + w.qs[i]);
+      return w.sum === 'tam' ? null : no('E_RADYO_OZET', 'E_RADYO.' + w.sum);
     },
-    next(w) { const i = w.lines.findIndex((id, k) => w.picks[k] !== LINES[id]); return i < 0 ? 'go' : `b-${i}-${LINES[w.lines[i]]}`; },
+    next(w) {
+      const i = w.picks.findIndex((c, k) => !ANSWER[w.qs[k]].includes(c));
+      if (i >= 0) return 'sil';
+      if (w.picks.length < 3) return 'k-' + ANSWER[w.qs[w.picks.length]][0];
+      return w.sum === 'tam' ? 'go' : 'o-tam';
+    },
+    fix(w) { w.picks = []; w.sum = null; },
   };
 
   // 18. Aynı ezgi, başka kılık: davulu ve ezgi çalgısını seçerek istenen türe çevir.
-  const DRUMS = ['kos', 'davul', 'darbuka', 'bateri'], LEADS = ['zurna', 'baglama', 'kanun', 'gitar', 'klavye'];
-  const STYLE = { mehter: { drum: ['kos'], lead: ['zurna'] }, halk: { drum: ['davul'], lead: ['baglama', 'zurna'] }, sanat: { drum: ['darbuka'], lead: ['kanun'] }, rock: { drum: ['bateri'], lead: ['gitar'] }, pop: { drum: ['bateri'], lead: ['klavye'] } };
+  const DRUMS = ['kos', 'davul', 'darbuka', 'def', 'bateri'], LEADS = ['zurna', 'baglama', 'kanun', 'gitar', 'klavye'];
+  // Davul: tablodaki her vurmalı kabul edilir. Ezgi: o türün tablodaki ezgi çalgısı.
+  const LEAD = { mehter: ['zurna'], halk: ['baglama', 'zurna'], sanat: ['kanun'], rock: ['gitar'], pop: ['klavye'] };
+  const STYLE = Object.fromEntries(Object.keys(LEAD).map((k) => [k, { drum: DRUMS.filter((d) => TABLE[d][k]), lead: LEAD[k] }]));
   W.donustur = {
     codes: ['E_DONUS_DAVUL', 'E_DONUS_EZGI'],
     make(r) { return { targets: some(r, Object.keys(STYLE), 2), drum: [null, null], lead: [null, null], i: 0 }; },
@@ -504,7 +566,7 @@
     event(s, 'level_started', { phase: 'guided' });
   }
   function init(seed) {
-    const s = { v: 2, seed: (seed || 1) >>> 0, done: false, records: [], events: [] };
+    const s = { v: 3, seed: (seed || 1) >>> 0, done: false, records: [], events: [] };
     open(s, 0);
     return s;
   }
@@ -561,8 +623,8 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, SHAPES, STYLE, DRUMS, LEADS, SUNG, FASIL, YEAR, LINES,
-    want, homes, decided, gateOf, init, actions, apply, solve,
+    LEVELS, ERROR_TO_LEVEL, TASKS: W, HOME, SIDES, ENS, DOORS, TABLE, KINDS, HOW, HOWS, PLACES, ANSWER, FIRST, LAST, STYLE, DRUMS, LEADS, SUNG, FASIL, YEAR,
+    want, homes, decided, own, gateOf, init, actions, apply, solve,
     goodActions: (s) => new Set(goodList(s)),
     phase: () => 'guided', step: (s) => ({ kind: s.done ? 'end' : `${LEVELS[s.li].kind}-${s.step}` }), status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : (s.li + (s.step === 'learn' ? 0 : s.step === 'play' ? 0.3 : 0.7)) / LEVELS.length),

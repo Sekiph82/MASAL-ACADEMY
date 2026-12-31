@@ -66,7 +66,9 @@ try {
         const rest = list.filter((a) => a !== 'go' && a !== 'undo');
         if (!rest.length) { if (!list.includes('go')) return false; await tap('go'); return (await st()).why != null; }
         x = (x * 48271) % 2147483647; const pickAt = Math.floor((x / 2147483647) * rest.length);
-        await tap(rest[pickAt]);
+        // Uzun görevlerde salt rastgele dokunuş “Dene”ye ulaşmaz: ileride doğru adımlar da karışır.
+        const goodId = i > 40 && x % 10 < 7 ? await good() : null;
+        await tap(goodId && goodId !== 'go' && rest.includes(goodId) ? goodId : rest[pickAt]);
       }
       return false;
     };
