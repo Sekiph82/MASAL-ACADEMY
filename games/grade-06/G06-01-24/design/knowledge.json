@@ -33,7 +33,7 @@
       "boundary": "exact",
       "misconception": "Yalnız çift olmayı yeterli saymak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Taşa zıplamak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -66,7 +66,7 @@
       "boundary": "exact",
       "misconception": "İki süreyi toplamak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Doğru kolu çekmek",
+      "mechanic": "Canavara karttan sayı atmak ya da adadan küp taşımak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -77,7 +77,7 @@
       "boundary": "exact",
       "misconception": "Her tek sayıyı asal sanmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Sandık kırmak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -88,7 +88,7 @@
       "boundary": "exact",
       "misconception": "9 ölçütünde yalnız son rakama bakmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -110,7 +110,7 @@
       "boundary": "exact",
       "misconception": "Herhangi bir ortak böleni yeterli saymak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -121,7 +121,7 @@
       "boundary": "exact",
       "misconception": "Yüzdeyi santimetre gibi okumak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -132,7 +132,7 @@
       "boundary": "exact",
       "misconception": "Bölme yerine çarpmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -143,7 +143,7 @@
       "boundary": "exact",
       "misconception": "Bölen ile bölüneni yer değiştirmek.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -154,7 +154,7 @@
       "boundary": "exact",
       "misconception": "Bilinen sayıyı toplama eklemek.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Sayıyı tuşlayıp kasayı açmak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -165,7 +165,7 @@
       "boundary": "exact",
       "misconception": "Önce bölüp sonra çıkarmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "mechanic": "Sayıyı tuşlayıp kasayı açmak",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -176,7 +176,7 @@
       "boundary": "exact",
       "misconception": "İndirim tutarını ödenecek ücret sanmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Taşa zıplamak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -198,7 +198,7 @@
       "boundary": "exact",
       "misconception": "Halatın boyuyla parça kesrini karıştırmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
-      "mechanic": "Taşa zıplamak",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     },
     {
@@ -220,7 +220,128 @@
       "boundary": "exact",
       "misconception": "Yüzdeyi sayı gibi çıkarmak.",
       "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K21",
+      "kind": "skill",
+      "statement": "Metre ve santimetreyi aynı birime çevirip eş bloklarla boyu kurar.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-8 (MAT.6.1.8)",
+      "boundary": "exact",
+      "misconception": "Birimi çevirmeden saymak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
       "mechanic": "Parçayı taşıyıp hedefe koymak",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K22",
+      "kind": "skill",
+      "statement": "Sıra ve sütundan blok sayısını çarpımla bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-3 (MAT.6.1.3)",
+      "boundary": "exact",
+      "misconception": "Sıra ve blok sayısını toplamak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K23",
+      "kind": "skill",
+      "statement": "Bir sayının eksik çarpanını bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-3 (MAT.6.1.3)",
+      "boundary": "exact",
+      "misconception": "Çarpma yerine çıkarma yapmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K24",
+      "kind": "skill",
+      "statement": "4 ile bölünebilmeyi son iki rakamdan belirler.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-2 (MAT.6.1.2)",
+      "boundary": "exact",
+      "misconception": "Yalnız son rakama bakmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K25",
+      "kind": "skill",
+      "statement": "Verilen sayıya kalansız bölünen çokluğu seçer.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-2 (MAT.6.1.2)",
+      "boundary": "exact",
+      "misconception": "Kalanı önemsememek.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K26",
+      "kind": "skill",
+      "statement": "Çarpmadaki bilinmeyeni bölmeyle bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-9 (MAT.6.2.1)",
+      "boundary": "exact",
+      "misconception": "Bölme yerine çıkarmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Sayıyı tuşlayıp kasayı açmak",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K27",
+      "kind": "skill",
+      "statement": "Eş katkılı bir durumdaki bilinmeyeni iki adımda bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-9 (MAT.6.2.1)",
+      "boundary": "exact",
+      "misconception": "Hazır parayı çıkarmadan bölmek.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Sayıyı tuşlayıp kasayı açmak",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K28",
+      "kind": "skill",
+      "statement": "Bir çokluğun kesir kadarını bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-7 (MAT.6.1.7)",
+      "boundary": "exact",
+      "misconception": "Yalnız bir parçayı cevap saymak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K29",
+      "kind": "skill",
+      "statement": "Bir çokluğun yüzdesini bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-7 (MAT.6.1.7)",
+      "boundary": "exact",
+      "misconception": "Yüzdeyi adet sanmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K30",
+      "kind": "skill",
+      "statement": "İki sayının en büyük ortak bölenini bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-4 (MAT.6.1.4)",
+      "boundary": "exact",
+      "misconception": "Herhangi bir ortak böleni en büyük sanmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K31",
+      "kind": "skill",
+      "statement": "Toplamadaki bilinmeyeni yardımsız bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-9 (MAT.6.2.1)",
+      "boundary": "exact",
+      "misconception": "Bilinen sayıyı toplama eklemek.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Cevabı dünyada seçmek: kaleye şut, TNT patlatmak, taşa zıplamak, sandık açmak, küp vermek",
       "verification": "tests/unit/games/G06-01-24.test.ts"
     }
   ]

@@ -9,9 +9,16 @@
   // Oyun sırası: ada parçası 1 (üç canavar, iki dalga), köprü, sonra diğer görevler. Dalga içinde çocuk istediği canavara gider.
   const IDX = (id) => C.TASKS.findIndex((t) => t.id === id);
   const PHASES = ['guided', 'independent'];
-  const PLAN = [...PHASES.flatMap((phase) => C.MONSTERS.map((id) => ({ t: IDX(id), phase, wave: phase }))), ...Object.entries(C.STOPS).flatMap(([stop, d]) => d.ids.map((id, k) => ({ t: IDX(id), stop, help: [3, 1, 0, 0][k], phase: k < 2 ? 'guided' : 'independent' }))), ...[IDX('T01'), ...C.TASKS.map((_, i) => i).filter((i) => i !== IDX('T01') && !C.MONSTERS.includes(C.TASKS[i].id) && !Object.values(C.STOPS).some((d) => d.ids.includes(C.TASKS[i].id)))].flatMap((t) => PHASES.map((phase) => ({ t, phase })))];
-  const LEVELS = PLAN.map(({ t, phase, wave, stop, help }, k) => ({
-    id: LV(k + 1), n: k + 1, task: C.TASKS[t].id, t, phase, wave, stop, help, title: stop ? `${C.STOPS[stop].name} ${help === 3 ? 1 : help === 1 ? 2 : k % 4 === 2 ? 3 : 4}: ${C.TASKS[t].title}` : phase === 'independent' ? `${C.TASKS[t].title}: tek başına` : C.TASKS[t].title, island: t < 10 ? 0 : 1,
+  // Yol: Canavar Meydanı (4) → Futbol → TNT → Batan Taşlar → Kasa → Sandık Avı → Sayı Kulesi (4'er) → Big Burpo (2) = 30 level.
+  const STOP_LEVELS = (stop) => C.STOPS[stop].ids.map((id, k) => ({ t: IDX(id), stop, k, help: stop === 'P' ? 0 : [3, 1, 0, 0][k], phase: stop !== 'P' && k < 2 ? 'guided' : 'independent' }));
+  const WAVES = [['guided', 'T02'], ['guided', 'T09'], ['independent', 'T04'], ['independent', 'T06']].map(([phase, id], k) => ({ t: IDX(id), phase, wave: phase, k }));
+  // Sayı köprüsü bir geçiştir: matematik sorulan tek geçiş; 30 levelin dışında sayılır.
+  const BRIDGE = { t: IDX('T01'), phase: 'guided', k: 0, help: 3, crossing: true };
+  const PLAN = [...WAVES, ...['F', 'M', 'S', 'V', 'C'].flatMap(STOP_LEVELS), BRIDGE, ...['N', 'P'].flatMap(STOP_LEVELS)];
+  const groupOf = (l) => l.stop || (l.wave ? 'W' : 'B');
+  const GROUPS = ['W', 'F', 'M', 'S', 'V', 'C', 'N', 'P'];
+  const LEVELS = PLAN.map(({ t, phase, wave, stop, help, crossing, k: nth }, k) => ({
+    id: LV(k + 1), n: k + 1, task: C.TASKS[t].id, t, phase, wave, stop, help, crossing, title: crossing ? 'Sayı Köprüsü' : `${stop ? C.STOPS[stop].name : 'Canavar Meydanı'} ${nth + 1}: ${C.TASKS[t].title}`, island: 0,
   }));
   const ERROR_TO_LEVEL = {};
   C.TASKS.forEach((t) => { for (const c of C.ERROR_CODES[t.id]) ERROR_TO_LEVEL[`E_${t.id}_${c}`] = LEVELS.find((l) => l.task === t.id).id; });
@@ -21,7 +28,7 @@
   const independent = (S) => level(S).phase !== 'guided';
   /** İlk rehberli görev örnektir: Dot doğru parçaları parlatır, hesap dünyada büyür; o çözüm yardımlı sayılır. */
   // Canavar dalgasında yalnız ilk canavar örnektir.
-  const modeled = (S) => (level(S).stop ? level(S).help === 3 && S.rep === 0 : level(S).phase === 'guided' && S.rep === 0 && (!level(S).wave || S.li === 0));
+  const modeled = (S) => (level(S).stop ? level(S).help === 3 && S.rep === 0 : level(S).phase === 'guided' && S.rep === 0 && S.li === 0);
   const emit = (S, e) => S.events.push(e);
   const taskId = (S) => `${GAME}-${level(S).task}-v${S.vi + 1}`;
   const stepOf = (S) => S.item[S.step];
@@ -71,7 +78,7 @@
     // Tek blokla yanıtlanan canavar: iki ayrı sayıyla art arda yanlışsız (rastgele şans 1/36).
     const single = lv.wave && S.item.length === 1 && S.item[0].mode === 'one';
     S.streak = clean ? (S.streak || 0) + 1 : 0;
-    const done = lv.stop ? lv.help === 3 || clean : lv.phase === 'guided' ? S.rep >= (lv.wave ? 0 : 1) : clean && (!single || S.streak >= 2);
+    const done = lv.phase === 'guided' && (lv.wave || lv.help === 3) ? true : clean && (!single || S.streak >= 2);
     if (!done) { S.rep += 1; open(S); S.say = { tone: 'ok', text: independent(S) ? 'Güzel! Yeni sayılarla, yardımsız bir tane daha.' : 'Sıra sende. Takılırsan ampule bas.' }; return; }
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: S.run.total, tasksCorrect: S.run.correct, tasksIndependentCorrect: S.run.independent } });
@@ -83,7 +90,7 @@
   }
 
   function judge(S, correct, chosen) {
-    const st = stepOf(S), response = Array.isArray(chosen) ? chosen.map((i) => st.items[i].label).join(' ') : st.items[chosen].label;
+    const st = stepOf(S), response = st.way === 'dial' ? chosen.join('') : Array.isArray(chosen) ? chosen.map((i) => st.items[i].label).join(' ') : st.items[chosen].label;
     if (!correct) {
       const d = C.diagnose(level(S).task, S.step, st, chosen);
       attempt(S, false, d.code, response);
@@ -107,7 +114,7 @@
     return st.mode !== 'product' || bag.every((i) => st.items[i].v !== 4 && st.items[i].v !== 6);
   };
   const MAX_BAG = 24;
-  const bridge = (st) => st.way === 'carry' && st.target === 'gap';
+  const bridge = (st) => st.way === 'carry' && (st.target === 'gap' || st.target === 'tower');
   /** Canavara giden sayı: doğruysa yutar, taştıysa geri çevirir, eksikse bekler. */
   function eat(S, i) {
     const st = stepOf(S);
@@ -146,11 +153,13 @@
       startLevel(S, li < 0 ? 0 : li); S.done = li < 0; S.events = [];
       return S;
     },
+    GROUPS, groupOf,
     actions(S) {
       const acts = [];
       if (!S.done) {
         const st = stepOf(S);
         for (const li of mates(S)) acts.push({ id: `meet-${li}`, type: 'meet', idle: true });
+        if (st.way === 'dial') { if (S.bag.length < 3) for (let d = 0; d < 10; d++) acts.push({ id: `dig-${d}`, type: 'put' }); if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); acts.push({ id: 'check', type: 'check' }); } }
         if (st.way === 'feed') {
           // örnek ve rehberli: karttaki cevap blokları; tek başına: adadaki küpler
           if (!independent(S)) for (const i of S.order) acts.push({ id: `feed-${i}`, type: 'check' });
@@ -173,6 +182,8 @@
     apply(S, a) {
       S.events = []; S.result = null;
       const id = a.id;
+      // Dünya bitince istenen küçük oyun yeniden oynanır: yalnız onun levelleri açılır.
+      if (S.done && id.startsWith('replay-')) { const g = id.slice(7), list = LEVELS.filter((l) => groupOf(l) === g); if (!list.length) return; for (const l of list) delete S.completed[l.id]; S.done = false; S.kept = {}; startLevel(S, list[0].n - 1); return; }
       if (id === 'listen' || S.done) return;
       if (id === 'hint') {
         S.hint += 1;
@@ -183,6 +194,8 @@
       S.say = null;
       const st = stepOf(S), i = Number(id.split('-')[1]);
       if (id.startsWith('meet-')) { meet(S, i); return; }
+      if (id.startsWith('dig-')) { S.bag.push(i); return; }
+      if (id === 'check' && st.way === 'dial') { judge(S, Number(S.bag.join('')) === st.want, S.bag.slice()); if (S.result && !S.result.ok) S.bag = []; return; }
       if (id.startsWith('feed-')) { eat(S, i); return; }
       if (id.startsWith('take-')) { S.hold = i; return; }
       if (id === 'put' && st.way === 'feed') { eat(S, S.hold); return; }
@@ -206,6 +219,7 @@
       if (S.done) return good;
       const st = stepOf(S);
       if (st.way === 'jump' || st.way === 'lever' || st.way === 'kick') { good.add(`pick-${st.answer}`); return good; }
+      if (st.way === 'dial') { const want = String(st.want), typed = S.bag.join(''); good.add(!want.startsWith(typed) ? 'back' : typed === want ? 'check' : `dig-${want[typed.length]}`); return good; }
       if (st.way === 'feed') {
         const need = st.solution.slice(); for (const i of S.bag) { const k = need.indexOf(i); if (k >= 0) need.splice(k, 1); }
         if (!independent(S)) good.add(`feed-${need[0]}`); else if (S.hold === null) good.add(`take-${need[0]}`); else good.add(need.includes(S.hold) ? 'put' : 'drop');

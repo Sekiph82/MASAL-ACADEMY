@@ -98,6 +98,7 @@
   const LI = (n) => (n % 10 ? ['li', 'li', 'lü', 'lü', 'li', 'lı', 'li', 'li', 'lu'][(n % 10) - 1] : n % 100 ? ['lu', 'li', 'lu', 'lı', 'li', 'lı', 'li', 'li', 'lı'][((n % 100) / 10) - 1] : 'lü');
   function diagnose(id, k, st, chosen) {
     const E = (code, text) => ({ code: `E_${id}_${code}`, text });
+    if (st.way === 'dial') { const n = Number(chosen.join('')), hit = st.wrong.find((w) => w[0] === n); return hit ? { code: `E_${id}_${hit[1]}`, text: hit[2] } : { code: `E_${id}_SONUC`, text: `${n} olmaz: yerine koy, eşitlik tutmuyor.` }; }
     if (st.way === 'kick') { const [c, text] = st.items[chosen].err; return { code: `E_${id}_${c}`, text }; }
     if (st.way === 'feed') st = { ...st, way: 'carry', mode: st.product ? 'product' : '' };
     if (st.way === 'jump' || st.way === 'lever') {
@@ -118,8 +119,9 @@
       if (Math.abs(raw - num(st.head.split(' ')[0])) < 0.001) return E('BIRIM', 'Birimi çevirmeden topladın: 1 m = 100 cm.');
     }
     if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${diff} taştı.` : `${diff} kısa kaldı.`);
-    if (id === 'T05') return E('KALAN', more ? `Boşluktan ${diff} uzun oldu.` : `Boşluk için ${diff} daha gerek.`);
-    if (id === 'T02') { const [a, b] = st.head.split(' · ').map(Number); if (v && v % a === 0 && v % b === 0) return E('KUCUK', `${v} sığar, ama daha küçüğü de var.`); const x = v % a ? a : b; return E('DEGIL', `${v} meyve ${x}'${LI(x)} sepette ${v % x} artırır.`); }
+    if (id === 'T05') return E('KALAN', more ? `Gereken boydan ${diff} uzun oldu.` : `${diff} daha gerek.`);
+    if (id === 'T06' && st.way === 'carry') { const [a, b] = st.head.match(/\d+/g).map(Number), bad = v % a ? a : v % b ? b : 0; return bad ? E('KAT', `${v}, ${bad} sayısının katı değil.`) : E('SIRA', `${v} ikisinin de katı, ama daha küçüğü var.`); }
+    if (id === 'T02') { const [a, b] = st.head.match(/\d+/g).map(Number); if (v && v % a === 0 && v % b === 0) return E('KUCUK', `${v} ikisinin de katı, ama daha küçüğü de var.`); const x = v % a ? a : b; return E('DEGIL', `${v} meyve ${x}'${LI(x)} sepette ${v % x} artırır.`); }
     if (id === 'T04') { if (k) return E('ICERIK', 'Elmayı da armudu da sepete böl, topla.'); const [a, b] = st.head.match(/\d+/g).map(Number); return v && a % v === 0 && b % v === 0 ? E('BUYUK', `${v} sepet olur, ama daha çoğu da olur.`) : E('BOLMEZ', `${v} sepete eşit paylaşılmıyor.`); }
     if (id === 'T07') return E('TOPLAM', `Toplam ${v} oldu; asalları yeniden topla.`);
     if (id === 'T08') { const d = v - 1; return E('DOKUZ', `${st.h}+${d}+${st.u}=${st.h + st.u + d}; 9'a bölünmez.`); }
@@ -131,11 +133,23 @@
     if (id === 'T15') return E('GRUP', `${st.n}×${v}+${st.k} = ${st.n * v + st.k} kg, ${st.t} değil.`);
     if (id === 'T16') return E('UCRET', more ? `${diff} mücevher fazla.` : `${diff} mücevher eksik.`);
     if (id === 'T18') return E('BOY', `${st.n} parça × ${v} cm = ${st.n * v} cm eder.`);
-    if (id === 'T19') return E('KM', more ? `Gülle ${diff} ileri düştü.` : `Gülle ${diff} geride kaldı.`);
+    if (id === 'T19') return E('KM', more ? `Toplam yoldan ${diff} fazla.` : `Toplam yoldan ${diff} eksik.`);
+    if (id === 'T31') return E('ADET', more ? `Kule ${diff} fazla uzadı.` : `Kule ${diff} kısa kaldı.`);
     return E(k ? 'PAY' : 'YUZDE', k ? `${st.k}×${v} = ${st.k * v}; kalanla aynı değil.` : `Ayrılan %${st.p}; kalan bu değil.`);
   }
 
-  const ERROR_CODES = { T01: ['BIRIM', 'KISA', 'UZUN'], T02: ['DEGIL', 'KUCUK'], T03: ['UC', 'IKI', 'HIC'], T04: ['BOLMEZ', 'BUYUK', 'ICERIK'], T05: ['KALAN'], T06: ['KAT', 'SIRA'], T07: ['BILESIK', 'EKSIK', 'TOPLAM'], T08: ['DOKUZ'], T09: ['BILESIK', 'CARPIM'], T10: ['KARO', 'SAYI'], T11: ['KISA', 'UZUN'], T12: ['KOVA'], T13: ['PAY'], T14: ['DENGE'], T15: ['GRUP'], T16: ['INDIRIM', 'UCRET'], T17: ['KISA', 'UZUN'], T18: ['KESIR', 'BOY'], T19: ['KM'], T20: ['YUZDE', 'PAY'] };
+  TASKS.push({ id: 'T31', code: 'G6-MAT-8', official: 'MAT.6.1.8', title: 'Blok kulesi', scene: 'stop', variants: 5, make: () => [], hint: 'Önce iki uzunluğu aynı birime çevir.' });
+  TASKS.push({ id: 'T21', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Duvar blokları', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T22', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Eksik çarpan', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T23', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: '4’e bölünen taşlar', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T24', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: 'Kalansız taş', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T25', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Eksik çarpan kasası', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T26', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Ortak kumbara', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T27', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Kesir kadarı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T28', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Yüzde sandığı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T29', code: 'G6-MAT-4', official: 'MAT.6.1.4', title: 'Burpo’nun böleni', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T30', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Burpo’nun eşitliği', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  const ERROR_CODES = { T01: ['BIRIM', 'KISA', 'UZUN'], T02: ['DEGIL', 'KUCUK'], T03: ['UC', 'IKI', 'HIC'], T04: ['BOLMEZ', 'BUYUK', 'ICERIK'], T05: ['KALAN'], T06: ['KAT', 'SIRA'], T07: ['BILESIK'], T08: ['DOKUZ'], T09: ['BILESIK', 'CARPIM'], T10: ['KARO', 'SAYI'], T11: ['KISA', 'UZUN'], T12: ['KOVA'], T13: ['PAY'], T14: ['DENGE', 'SONUC'], T15: ['GRUP', 'SONUC'], T16: ['INDIRIM', 'UCRET'], T17: ['KISA', 'UZUN'], T18: ['KESIR', 'BOY'], T19: ['KM'], T20: ['YUZDE', 'PAY'], T21: ['TOPLA', 'EKSIK', 'CEVRE'], T22: ['CIKAR', 'CARPAN'], T23: ['SON'], T24: ['KALAN'], T25: ['CIKAR', 'SONUC'], T26: ['ARTI', 'SONUC'], T27: ['PARCA', 'KALAN', 'PAY'], T28: ['YUZDE', 'KALAN'], T29: ['BUYUK', 'BOLMEZ', 'KAT'], T30: ['TOPLA', 'YAKIN'], T31: ['ADET'] };
   // ---- Canavar soruları: ada parçası 1'de T02, T09, T04 canavarların başının üstünde sorulur ----
   /** Seçenekler yanlış yöntemlerin sonuçlarıdır; rastgele seçim 1/6. */
   const choices = (want, wrong) => { const out = [want]; for (const x of wrong) if (Number.isInteger(x) && x > 0 && !out.includes(x) && out.length < 6) out.push(x); for (let k = 1; out.length < 6; k++) if (!out.includes(want + k)) out.push(want + k); return out.sort((a, b) => a - b); };
@@ -144,6 +158,7 @@
     T02: (v) => { const [a, b] = T02[v], l = lcm(a, b); return [one(l, [a * b, a + b, gcd(a, b), 2 * l, l - Math.min(a, b)], { head: `${a} ve ${b}`, big: `${a} ve ${b}`, ask: 'İkisinin de katı olan en küçük sayı', expl: 'Kat: sayının 1, 2, 3… ile çarpımı. 6’nın katları: 6, 12, 18.' })]; },
     T04: (v) => { const [a, b] = T04[v], g = gcd(a, b); return [one(g, [g / 2, lcm(a, b), b - a, g * 2, 2], { head: `${a} elma, ${b} armut`, tag: `${a} ve ${b}`, big: `${a} elma, ${b} armut`, ask: 'En çok kaç sepete eşit dağıtılır?', expl: 'Her sepette aynı sayıda meyve olur, hiç meyve artmaz.' }), one(a / g + b / g, [a / g, b / g, g, a + b, b / g - a / g], { head: `${g} sepet`, big: `${g} sepet`, ask: 'Bir sepette toplam kaç meyve var?' })]; },
     T09: (v) => { const n = T09[v], vals = [2, 3, 4, 5, 6, 7], sol = []; let m = n; for (const p of [2, 3, 5, 7]) while (m % p === 0) { sol.push(vals.indexOf(p)); m /= p; } return [{ way: 'feed', mode: 'multi', product: true, items: supply(vals), want: n, solution: sol, unit: '', head: String(n), big: `Çarpımı ${n} yap!`, ask: 'Yalnız asal sayılar ver.', expl: 'Asal sayı: yalnız 1’e ve kendisine bölünür. 2, 3, 5, 7 gibi.' }]; },
+    T06: (v) => { const [a, b] = T06[v], l = lcm(a, b); return [one(l, [a + b, a * b, gcd(a, b), 2 * l, Math.abs(a - b)], { head: `${a} sn ve ${b} sn`, tag: `${a} sn, ${b} sn`, big: `İki fener: ${a} ve ${b} saniyede bir`, ask: 'İlk kez kaçıncı saniyede birlikte yanar?', expl: 'Birlikte yandıkları an iki sayının da katıdır.' })]; },
   };
   const monster = (id, v) => MONSTER[id](v).map((s) => (s.product ? { ...s, mode: 'multi' } : s));
   const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
@@ -159,7 +174,52 @@
     T16: (v) => { const [price, p] = T16[v], off = price * p / 100, r = tl(price - off); return kick(`${tl(price)} top, %${p} indirimli`, 'İndirimden sonra kaça satılır?', 'İndirim: fiyatın o yüzdesi kadar az ödersin.', r, two(r, [[tl(off), 'INDIRIM', `${tl(off)} indirimin kendisi. Fiyattan çıkar.`], [tl(price - p), 'UCRET', `%${p}, ${p} ₺ değil: fiyatın yüzdesi.`]], [[tl(price + off), 'UCRET', 'İndirim fiyatı azaltır.']])); },
     T20: (v) => { const [n, p, k] = T20[v], left = n - n * p / 100, r = String(left / k); return kick(`${n} elmas: %${p}’i kaleciye, kalanı ${k} oyuncuya`, 'Bir oyuncu kaç elmas alır?', 'İki adım: önce kaleciye gideni çıkar, sonra kalanı eşit böl.', r, two(r, [whole(n / k) && [String(n / k), 'PAY', `Önce kaleciye giden ${n - left} elması çıkar.`], whole((n - left) / k) && [String((n - left) / k), 'PAY', 'Oyuncular kalanı paylaşır, kalecininkini değil.'], [String(left), 'PAY', `${left} kalan elmas. ${k} oyuncuya böl.`]], [[String(left / k + k), 'YUZDE', 'Kalanı bulup eşit böl.']])); },
   };
-  const STOPS = { F: { name: 'Futbol', ids: ['T13', 'T11', 'T16', 'T20'], make: SOCCER } };
-  const stop = (key, id, v) => { const n = TASKS.find((t) => t.id === id).variants; return [0, 1, 2].map((r) => STOPS[key].make[id]((v + r) % n)); };
+  // ---- Seçmeli duraklar: TNT duvarı, batan taşlar, sandık avı, patron. Her görev üç tur; yanlışlar yanlış yöntemin sonucu. ----
+  const pickRows = (rows) => (v) => { const [title, ask, expl, right, wrong, extra] = rows[v % rows.length]; const list = [{ label: String(right) }, ...wrong.map(([l, code, text]) => ({ label: String(l), err: [code, text] }))]; const at = (title.length + String(right).length * 3 + v) % list.length; [list[0], list[at]] = [list[at], list[0]]; return { way: 'kick', items: list, answer: at, title, big: title, ask, expl, head: title, unit: '', solution: [at], want: at, ...extra }; };
+  const ASAL = 'Asal sayı: yalnız 1’e ve kendisine bölünür.';
+  const TNT = {
+    T07: pickRows([[7, [9, 15, 21]], [11, [15, 27, 33]], [13, [25, 39, 51]], [5, [49, 57, 35]], [17, [63, 45, 55]]].map(([p, ws]) => ['Hangi sayı yalnız tek sıra olur?', 'Bloklar o sayıda olunca iki sıraya bölünemez.', ASAL, p, ws.map((w) => { const d = [3, 5, 7].find((x) => w % x === 0); return [w, 'BILESIK', `${w} = ${d} × ${w / d}: ${d} sıra da olur.`]; })])),
+    T21: pickRows([[4, 6, 24], [6, 7, 42], [5, 8, 40], [7, 8, 56], [6, 9, 54]].map(([r, c, n]) => [`Duvar: ${r} sıra, her sırada ${c} blok`, 'Kaç blok var? O TNT’yi patlat.', 'Sıra sayısı × bir sıradaki blok = bütün bloklar.', n, [[r + c, 'TOPLA', `Toplama değil: ${r} sıra, her biri ${c} blok.`], [n - c, 'EKSIK', `${n - c} eksik sayım: ${r} sıra var.`], [2 * (r + c), 'CEVRE', 'O yalnız kenar ölçüsü; içteki bloklar da sayılır.']], { wall: [r, c] }])),
+    T10: pickRows([[12, 18, 6], [16, 24, 8], [20, 30, 10], [18, 27, 9], [24, 32, 8]].map(([a, b, x]) => [`Zemin ${a} m × ${b} m. En büyük kare taş?`, 'Boşluk kalmayacak. Taşın kenarı kaç metre?', 'Kenar, iki uzunluğu da tam bölen en büyük sayıdır.', `${x} m`, [[`${x / 2} m`, 'KARO', 'Bu da tam böler, ama daha büyüğü var.'], [`${a} m`, 'SAYI', `${a}, ${b}’yi tam bölmez.`], [`${x + 1} m`, 'SAYI', `${x + 1}, iki kenarı birden tam bölmez.`]]])),
+    T22: pickRows([[36, 4, 9], [48, 6, 8], [60, 5, 12], [72, 8, 9], [84, 7, 12]].map(([n, r, c]) => [`${n} blok, ${r} eş sıra`, 'Bir sırada kaç blok olur?', `${r} × ? = ${n}`, c, [[n - r, 'CIKAR', `Çıkarma değil: ${r} eş sıraya böl.`], [c + 1, 'CARPAN', `${r} × ${c + 1}, ${n} etmez.`], [c - 2, 'CARPAN', `${r} × ${c - 2}, ${n} etmez.`]], { wall: [r, c] }])),
+  };
+  const STONES = {
+    T03: pickRows([[24, [16, 15, 22]], [36, [26, 33, 28]], [42, [44, 39, 20]], [54, [52, 57, 34]], [66, [62, 63, 46]]].map(([r, ws]) => ['6’ya tam bölünen taşa zıpla', 'Yanlış taş batar.', 'Sayı hem 2’ye hem 3’e bölünüyorsa 6’ya bölünür.', r, ws.map((w) => [w, w % 2 === 0 ? 'IKI' : w % 3 === 0 ? 'UC' : 'HIC', w % 2 === 0 ? `${w} çift ama rakam toplamı 3’e bölünmez.` : w % 3 === 0 ? `${w} 3’e bölünür ama tek sayı.` : `${w} ne 2’ye ne 3’e bölünür.`])])),
+    T23: pickRows([[124, [134, 142, 150]], [316, [310, 322, 326]], [528, [522, 534, 510]], [732, [730, 742, 718]], [908, [906, 914, 918]]].map(([r, ws]) => ['4’e tam bölünen taşa zıpla', 'Yanlış taş batar.', 'Son iki rakam 4’e bölünüyorsa sayı 4’e bölünür.', r, ws.map((w) => [w, 'SON', `Son iki rakam ${String(w).slice(-2)}: 4’e bölünmez.`])])),
+    T08: pickRows([[450, [454, 459, 405]], [720, [721, 715, 702]], [855, [850, 846, 585 + 1]], [990, [909, 995, 980]], [315, [310, 325, 306]]].map(([r, ws]) => ['9’a ve 5’e bölünen taşa zıpla', 'İki kurala birden uyan taş.', '5: son rakam 0 ya da 5. 9: rakam toplamı 9’un katı.', r, ws.map((w) => [w, 'DOKUZ', w % 5 ? `${w}, 0 ya da 5 ile bitmiyor.` : `${w}: rakam toplamı 9’un katı değil.`])])),
+    T24: pickRows([[96, '6’ya', 6, [92, 94, 100]], [104, '8’e', 8, [100, 108, 110]], [105, '7’ye', 7, [100, 110, 115]], [99, '9’a', 9, [100, 97, 101]], [88, '8’e', 8, [86, 90, 92]]].map(([r, say, k, ws]) => [`${say} kalansız bölünen taşa zıpla`, 'Yanlış taş batar.', 'Kalansız: bölünce artan olmaz.', r, ws.map((w) => [w, 'KALAN', `${w} ÷ ${k}: ${w % k} artar.`])])),
+  };
+  const HUNT = {
+    T12: pickRows([[6, 4], [4, 5], [9, 5], [8, 3], [10, 6]].map(([n, d]) => [`${n} litre süt, 1/${d} litrelik bardaklar`, 'Kaç bardak dolar? O sandığı aç.', `1 litreden ${d} bardak çıkar.`, n * d, [[n + d, 'KOVA', `Toplama değil: her litreden ${d} bardak çıkar.`], [n, 'KOVA', 'Bardak sayısı litreden çok olur.'], [d, 'KOVA', `${d} bardak yalnız 1 litreden.`]]])),
+    T18: pickRows([[2, 5], [3, 7], [4, 9], [3, 4], [5, 8]].map(([m, k]) => [`${m} m halat, ${k} eş parça`, 'Bir parça kaç metre?', 'Bölünen üste, bölen alta yazılır.', `${m}/${k} m`, [[`${k}/${m} m`, 'KESIR', `Halat ${m} m, parça ${k} tane: ${m} ÷ ${k}.`], [`1/${k} m`, 'BOY', `1/${k} m, 1 metrelik halatta olurdu.`], [`${m} m`, 'BOY', 'Parça halattan kısa olur.']]])),
+    T27: pickRows([[60, 3, 4], [80, 3, 5], [45, 2, 5], [90, 2, 3], [70, 3, 7]].map(([n, a, b]) => [`${n} altının ${a}/${b} kadarı`, 'Kaç altın eder? O sandığı aç.', `Önce ${b} eş parçaya böl, sonra ${a} parçasını al.`, (n / b) * a, [[n / b, 'PARCA', `${n / b} yalnız bir parça. ${a} parça isteniyor.`], n - (n / b) * a === n / b ? [n - a, 'PAY', 'Payı çıkarmak olmaz: önce eş parçalara böl.'] : [n - (n / b) * a, 'KALAN', 'O geriye kalan altın.'], [n + a, 'PAY', 'Parça bütünden büyük olamaz.']]])),
+    T28: pickRows([[200, 30, 60], [150, 20, 30], [400, 15, 60], [500, 14, 70], [300, 25, 75]].map(([n, p, w]) => [`${n} altının %${p}’i`, 'Kaç altın eder? O sandığı aç.', `%${p}: her 100 altından ${p} tanesi.`, w, [[p, 'YUZDE', `%${p}, ${p} altın demek değil.`], [n - w, 'KALAN', 'O geriye kalan.'], [n - p, 'YUZDE', 'Yüzdeyi çıkarma; yüzdesini bul.']]])),
+  };
+  const BOSS = {
+    T29: pickRows([[36, 48, 12], [24, 40, 8], [45, 60, 15], [28, 42, 14], [32, 56, 8]].map(([a, b, x]) => [`${a} ve ${b}’i birden bölen en büyük sayı`, 'O sayıyı Burpo’ya ver.', 'Bölen: sayıyı kalansız bölen sayı.', x, [[x / 2, 'BUYUK', 'Bu da böler, ama daha büyüğü var.'], [b - x, 'BOLMEZ', 'İki sayıyı birden tam bölmüyor.'], [a * 2, 'KAT', 'Bu bir kat; bölen isteniyor.']]])),
+    T30: pickRows([[14, 5, 9], [23, 8, 15], [31, 17, 14], [42, 26, 16], [55, 19, 36]].map(([t, k, x]) => [`? + ${k} = ${t}`, 'Soru işareti kaç? Onu Burpo’ya ver.', 'Toplamdan bilinen sayıyı çıkar.', x, [[t + k, 'TOPLA', `Toplama değil: ${t} − ${k}.`], [x + 2, 'YAKIN', `${x + 2} + ${k}, ${t} etmez.`], [x - 1, 'YAKIN', `${x - 1} + ${k}, ${t} etmez.`]]])),
+  };
+  // ---- Kasa: seçenek yok, sayı tuşlanır. ----
+  const dial = (title, ask, expl, want, wrong) => ({ way: 'dial', items: [], want, title, big: title, ask, expl, head: title, unit: '', wrong, solution: String(want).split('').map(Number) });
+  const VAULT = {
+    T14: (v) => { const [a, t] = T14[v]; return dial(`${a} + ? = ${t}`, 'Soru işareti kaç? Sayıyı tuşla.', 'Toplamdan bilinen sayıyı çıkar.', t - a, [[t + a, 'DENGE', `Toplama değil: ${t} − ${a}.`]]); },
+    T15: (v) => { const [n, k, t] = T15[v]; return dial(`${n} eş kutu ve ${k} top: hepsi ${t} top`, 'Bir kutuda kaç top var? Tuşla.', `Önce ${k} topu çıkar, sonra ${n} kutuya böl.`, (t - k) / n, [[t - k, 'GRUP', `${t - k} bütün kutulardaki toplam; ${n}’e böl.`]]); },
+    T25: (v) => { const [a, t] = [[6, 42], [7, 63], [8, 96], [9, 108], [12, 144]][v % 5]; return dial(`${a} × ? = ${t}`, 'Soru işareti kaç? Sayıyı tuşla.', 'Çarpımı bilinen çarpana böl.', t / a, [[t - a, 'CIKAR', `Çarpmanın tersi bölmedir: ${t} ÷ ${a}.`]]); },
+    T26: (v) => { const [x, k, t] = [[4, 12, 40], [3, 15, 39], [5, 8, 48], [6, 10, 64], [7, 9, 58]][v % 5]; return dial(`${x} kişi eşit para koydu, ${k} ₺ vardı: ${t} ₺ oldu`, 'Bir kişi kaç ₺ koydu? Tuşla.', `Önce hazır ${k} ₺’yi çıkar, sonra ${x}’e böl.`, (t - k) / x, [[t - k, 'ARTI', `${t - k} ₺ hepsinin koyduğu; ${x}’e böl.`]]); },
+  };
+  // ---- Sayı Kulesi: uzunluk blokları üst üste, tam yüksekliğe. ----
+  const tower = (id, title) => (v) => { const t = TASKS.find((x) => x.id === id), s = t.make(v % t.variants, 1)[0]; return { ...s, way: 'carry', target: 'tower', mode: '', title: title(s), big: title(s), ask: 'Blokları seç, kuleyi tam o boya çıkar.', expl: 'Önce aynı birime çevir: 1 m = 100 cm, 1 km = 1000 m.' }; };
+  const T31 = (v) => { const [each, total] = [[40, 240], [30, 180], [50, 350], [25, 150], [60, 300]][v % 5], k = total / each; return { way: 'carry', target: 'tower', mode: '', items: Array.from({ length: k + 2 }, () => ({ v: each, label: `${each} cm` })), want: total, solution: Array.from({ length: k }, (_, i) => i), unit: 'cm', head: `${String(total / 100).replace('.', ',')} m`, title: `Kule ${String(total / 100).replace('.', ',')} metre olacak`, big: `Kule ${String(total / 100).replace('.', ',')} metre olacak`, ask: `Her blok ${each} cm. Kaç blok gerekirse o kadar koy.`, expl: '1 metre = 100 santimetre.' }; };
+  const TOWER = { T31, T01: tower('T01', (s) => `Kule ${s.head.replace(/ m$/, ' metre')} olacak`), T05: tower('T05', (s) => `${s.head.split(' − ')[0].replace(/ m$/, ' metrelik')} kule, ${s.head.split(' − ')[1]} hazır`), T17: tower('T17', (s) => `Kule ${s.head} olacak`), T19: tower('T19', (s) => `Toplam yol: ${s.head.replace(' + ', ' ve ')}`) };
+  const STOPS = {
+    F: { name: 'Futbol', ids: ['T13', 'T11', 'T16', 'T20'], make: SOCCER, rounds: 3 },
+    M: { name: 'TNT Duvarı', ids: ['T07', 'T21', 'T10', 'T22'], make: TNT, rounds: 3 },
+    S: { name: 'Batan Taşlar', ids: ['T03', 'T23', 'T08', 'T24'], make: STONES, rounds: 3 },
+    V: { name: 'Kasa', ids: ['T14', 'T15', 'T25', 'T26'], make: VAULT, rounds: 2 },
+    C: { name: 'Sandık Avı', ids: ['T12', 'T18', 'T27', 'T28'], make: HUNT, rounds: 3 },
+    N: { name: 'Sayı Kulesi', ids: ['T05', 'T31', 'T17', 'T19'], make: TOWER, rounds: 1 },
+    P: { name: 'Big Burpo', ids: ['T29', 'T30'], make: BOSS, rounds: 3 },
+  };
+  const stop = (key, id, v) => Array.from({ length: STOPS[key].rounds }, (_, r) => STOPS[key].make[id]((v + r) % TASKS.find((t) => t.id === id).variants));
   window.MA_CONTENT = { TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
 })();

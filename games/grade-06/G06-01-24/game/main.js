@@ -51,17 +51,23 @@ function restart(intro) {
   ST.leaveStage(); ST.startStage({ intro }); mark();
   if (K.S.done) end();
 }
+/** Bitmiş dünyada küçük oyun yeniden açılır. Çekirdek biten oyunda adım kabul etmediği için durum buradan yüklenir. */
+function replay(g) {
+  const S = K.api.snapshot(); R.apply(S, { id: `replay-${g}` }); const events = S.events; S.events = []; K.api.restore(S); relay(events); save();
+}
 function end() {
   if (endShown) return; endShown = true;
-  const worlds = [['Güneşli Kuleler', true], ['Şapır Koyu'], ['Işıltı Korusu'], ['Buzlu Tepeler'], ['Kor Ocağı'], ['Yıldız İstasyonu']];
-  setTimeout(() => {
+  const games = R.GROUPS.map((g) => [g, g === 'W' ? 'Canavar Meydanı' : window.MA_CONTENT.STOPS[g].name]);
+    setTimeout(() => {
     if (!K.S.done) return;
     const bye = childName ? t('end.byeName', { name: childName }) : t('end.bye');
-    const e = ui.screen(`<div class="panel end" data-ga-end><h1>${esc(t('end.title'))}</h1><p>${esc(bye)}</p><ul>${worlds.map(([n, open]) => `<li class="${open ? 'got' : ''}"><b>${n}</b><span>${open ? esc(t('end.saved')) : esc(t('end.soon'))}</span></li>`).join('')}</ul><button class="btn" data-ga-restart>${esc(t('ui.again'))}</button></div>`, 'dim');
+    const e = ui.screen(`<div class="panel end" data-ga-end><h1>Birinci dünya tamam!</h1><p>${esc(bye)}</p><p>Yeniden oynamak istediğin oyunu seç.</p><div class="again">${games.map(([g, n]) => `<button class="btn sun sm" data-again="${g}">${n}</button>`).join('')}</div><button class="btn" data-roam>Dünyada gez</button><button class="btn plain sm" data-ga-restart>${esc(t('ui.again'))}</button></div>`, 'dim');
+    for (const b of e.querySelectorAll('[data-again]')) b.onclick = () => { ui.screen(null); endShown = false; replay(b.dataset.again); };
+    e.querySelector('[data-roam]').onclick = () => { ui.screen(null); ST.roam(); };
     e.querySelector('[data-ga-restart]').onclick = () => { loadWorld(null); K.api.reset(1); relay(K.S.events); save(); };
   }, 4200);
 }
-G.onStageDone = () => end();
+G.onStageDone = (again) => { if (again) endShown = false; end(); };
 
 // ---------- duraklat ve ses ----------
 function setPaused(v) {

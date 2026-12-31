@@ -1,7 +1,7 @@
 {
   "id": "g06-01-24",
   "title": "Matematik Adası",
-  "tagline": "Koş, taşı, kır, zıpla: matematikle adayı kurtar.",
+  "tagline": "Koş, şut at, patlat, zıpla: yedi küçük oyunla dünyayı renklendir.",
   "knowledgeGoal": "Ortak kat ve ortak bölen, bölünebilme, uzunluk birimi ve yüzde-kesir bilgisini birleştirip bir sonuca ulaşır.",
   "genre": "3B macera",
   "minutes": 60,
@@ -25,7 +25,7 @@
     "episodes": 3,
     "randomEpisodes": 4,
     "idleEpisodes": 3,
-    "maxSteps": 1500,
+    "maxSteps": 2500,
     "minWinSteps": 100,
     "rollouts": 2,
     "rolloutDepth": 6

@@ -260,6 +260,149 @@
       ],
       "goal": "Yüzde ve eşit paylaşımı art arda kullanan bir problemi çözer.",
       "minutes": 3
+    },
+    {
+      "id": "T31",
+      "kind": "teach",
+      "intendedDifficulty": 6,
+      "rules": [
+        "K21"
+      ],
+      "newConcepts": [
+        "Blok kulesi"
+      ],
+      "goal": "Metre ve santimetreyi aynı birime çevirip eş bloklarla boyu kurar.",
+      "minutes": 3
+    },
+    {
+      "id": "T21",
+      "kind": "teach",
+      "intendedDifficulty": 6,
+      "rules": [
+        "K22"
+      ],
+      "newConcepts": [
+        "Duvar blokları"
+      ],
+      "goal": "Sıra ve sütundan blok sayısını çarpımla bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T22",
+      "kind": "teach",
+      "intendedDifficulty": 6,
+      "rules": [
+        "K23"
+      ],
+      "newConcepts": [
+        "Eksik çarpan"
+      ],
+      "goal": "Bir sayının eksik çarpanını bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T23",
+      "kind": "teach",
+      "intendedDifficulty": 6,
+      "rules": [
+        "K24"
+      ],
+      "newConcepts": [
+        "4’e bölünen taşlar"
+      ],
+      "goal": "4 ile bölünebilmeyi son iki rakamdan belirler.",
+      "minutes": 3
+    },
+    {
+      "id": "T24",
+      "kind": "teach",
+      "intendedDifficulty": 7,
+      "rules": [
+        "K25"
+      ],
+      "newConcepts": [
+        "Kalansız taş"
+      ],
+      "goal": "Verilen sayıya kalansız bölünen çokluğu seçer.",
+      "minutes": 3
+    },
+    {
+      "id": "T25",
+      "kind": "teach",
+      "intendedDifficulty": 7,
+      "rules": [
+        "K26"
+      ],
+      "newConcepts": [
+        "Eksik çarpan kasası"
+      ],
+      "goal": "Çarpmadaki bilinmeyeni bölmeyle bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T26",
+      "kind": "teach",
+      "intendedDifficulty": 7,
+      "rules": [
+        "K27"
+      ],
+      "newConcepts": [
+        "Ortak kumbara"
+      ],
+      "goal": "Eş katkılı bir durumdaki bilinmeyeni iki adımda bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T27",
+      "kind": "teach",
+      "intendedDifficulty": 7,
+      "rules": [
+        "K28"
+      ],
+      "newConcepts": [
+        "Kesir kadarı"
+      ],
+      "goal": "Bir çokluğun kesir kadarını bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T28",
+      "kind": "teach",
+      "intendedDifficulty": 8,
+      "rules": [
+        "K29"
+      ],
+      "newConcepts": [
+        "Yüzde sandığı"
+      ],
+      "goal": "Bir çokluğun yüzdesini bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T29",
+      "kind": "teach",
+      "intendedDifficulty": 8,
+      "rules": [
+        "K30"
+      ],
+      "newConcepts": [
+        "Burpo’nun böleni"
+      ],
+      "goal": "İki sayının en büyük ortak bölenini bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T30",
+      "kind": "teach",
+      "intendedDifficulty": 8,
+      "rules": [
+        "K31"
+      ],
+      "newConcepts": [
+        "Burpo’nun eşitliği"
+      ],
+      "goal": "Toplamadaki bilinmeyeni yardımsız bulur.",
+      "minutes": 3
     }
   ]
 }

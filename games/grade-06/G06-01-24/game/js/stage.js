@@ -27,22 +27,24 @@ export const PET_PERK = () => null;
 
 // ---------- yerleşim: her bölümde beş görev, her görev adada kendi durağında ----------
 // Bölümler: her bölümde duraklar sırayla. 'W' = ada parçası 1'deki üç canavar (T02, T09, T04), ardından köprü (T01).
-const CHAPTERS = [['W', 'F', 0], [2, 4, 5, 6, 7, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]];
-const WAVE_T = [1, 8, 3];
-const CH = (t) => (t === 'W' || t === 'F' || t === 0 || WAVE_T.includes(t) ? 0 : CHAPTERS.findIndex((c) => c.includes(t)));
-const WORLD = (c) => (c < 2 ? 0 : 1);
+// Yol (birinci dünya): iki ada parçası. Küçük harf yok: 'W' canavarlar, harfler duraklar, 0 sayı köprüsü geçişi.
+const CHAPTERS = [['W', 'F', 'M', 'S'], ['V', 'C', 0, 'N', 'P']];
+const WAVE_T = [1, 8, 3, 5];
+const CH = (t) => Math.max(0, CHAPTERS.findIndex((c) => c.includes(WAVE_T.includes(t) ? 'W' : t)));
+const WORLD = () => 0;
 const tasksOf = (c) => CHAPTERS[c];
-const skey = () => (K.S.done ? 19 : level().stop || (level().wave ? 'W' : level().t));
+const skey = () => (K.S.done ? 'P' : level().stop || (level().wave ? 'W' : level().t));
+// Her durağın önündeki geçiş; art arda aynısı gelmez.
+const CROSS = { F: 'hang', M: 'fork', S: 'hang', V: 'bounce', C: 'hang', P: 'flag', end: 'toy' };
 function layout(c) {
   const rooms = [{ type: 'start', r: 7 }], gaps = [], at = {};
   let bridge = false;
-  const link = (kind) => { gaps.push(bridge ? { kind: 'math', len: 8 } : { kind: kind || 'open', len: kind === 'jump' ? 9 : 4 }); bridge = false; };
+  const link = (kind, cross) => { gaps.push(bridge ? { kind: 'math', len: 8 } : { kind: kind || 'open', len: kind === 'jump' ? 9 : 4, cross }); bridge = false; };
   for (const t of tasksOf(c)) {
-    const scene = t === 'W' ? 'monsters' : t === 'F' ? 'soccer' : C.TASKS[t].scene;
-    if (scene === 'bridge') { at[t] = { room: rooms.length - 1, gap: gaps.length }; bridge = true; const last = tasksOf(c).indexOf(t) === tasksOf(c).length - 1; if (!last) { link(); rooms.push({ type: 'arena', r: 7, flat: 1, waves: [] }); } continue; }
-    link(t === 'F' ? 'jump' : undefined); rooms.push(scene === 'stones' ? { type: 'stones', r: 9 } : { type: 'arena', r: scene === 'monsters' ? 11 : 9, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
+    if (t === 0) { at[t] = { room: rooms.length - 1, gap: gaps.length }; bridge = true; continue; }
+    link(CROSS[t] ? 'jump' : undefined, CROSS[t]); rooms.push({ type: 'arena', r: t === 'W' || t === 'P' ? 11 : 10, flat: 1, waves: [] }); at[t] = { room: rooms.length - 1 };
   }
-  link(); rooms.push({ type: 'end', r: 5 });
+  if (c === CHAPTERS.length - 1) { link('jump', 'toy'); rooms.push({ type: 'end', r: 5 }); }
   return { rooms, gaps, at };
 }
 
@@ -186,6 +188,7 @@ function station(t, now_) {
   const list = tasksOf(st.c), done = K.S.done || list.indexOf(t) < list.indexOf(now_);
   if (t === 'W') return waveStation(done);
   if (t === 'F') return soccerStation(done);
+  if (typeof t === 'string') return roomStation(t, done);
   const task = C.TASKS[t], at = st.L.at[t], kind = TARGET[task.scene];
   const g = at.gap != null ? G.S.G[at.gap] : null, r = G.S.R[at.room];
   const x0 = g ? g.lane : r.cx, y = g ? g.y : r.y, tz = g ? g.za + 0.6 : r.cz - 3.2;
@@ -254,6 +257,7 @@ function stonesSetup(q) {
 
 function buildStations(now_) {
   for (const g of G.S.G) { g.len = g.za - g.zb - 1; if (g.kind !== 'open') continue; const mid = (g.za + g.zb) / 2, len = g.len, b = new VB(); for (let k = 0; k < len * 2; k++) b.box(2.5, 0.16, 0.44, 0, -0.08, g.za - 0.75 - k * 0.5 - mid, k % 2 ? '#b97a42' : '#a56a36', { r: 0.03 }); for (const s of [-1, 1]) b.box(0.16, 0.9, 0.16, s * 1.25, 0.35, (len + 0.8) / 2, '#7a4d28', { r: 0.03 }).box(0.16, 0.9, 0.16, s * 1.25, 0.35, -(len + 0.8) / 2, '#7a4d28', { r: 0.03 }).box(0.08, 0.08, len + 0.8, s * 1.25, 0.62, 0, '#e8d6a8', { r: 0.02 }); const m = b.mesh(mat({ rough: 0.9 })); m.position.set(g.lane, g.y, mid); G.scene.add(m); solidWalk(g.lane, g.y, mid, 2.7, len + 1.4); }
+  G.S.G.forEach((g, i) => { if (g.kind === 'jump') crossing(g, st.L.gaps[i]?.cross || 'hang'); });
   for (const t of tasksOf(st.c)) st.stations[t] = station(t, now_);
 }
 
@@ -377,6 +381,7 @@ function soccerStation(done) {
 function ballReset(q) { const b = q.ball; parts.burst(b.x, q.y + 0.4, b.z, '#fff', 8); b.x = b.home[0]; b.z = b.home[1]; b.y = 2; b.vx = b.vz = b.vy = 0; }
 function ballUpdate(q, dt) {
   const b = q.ball, r = q.r; if (!b) return;
+  showAim(q);
   if (st.open === 'F' && !q.done) {
     const d = Math.hypot(b.x - H.pos.x, b.z - H.pos.z);
     if (d < 0.86 && H.pos.y < q.y + 1.2) { const a = Math.atan2(b.x - H.pos.x, b.z - H.pos.z), v = 2.4 + H.speed * 6.5; b.vx += (Math.sin(a) * v - b.vx) * 0.5; b.vz += (Math.cos(a) * v - b.vz) * 0.5; b.x = H.pos.x + Math.sin(a) * 0.87; b.z = H.pos.z + Math.cos(a) * 0.87; }
@@ -389,12 +394,21 @@ function ballUpdate(q, dt) {
   if (!q.wait && b.z < q.gz - 0.7) ballReset(q); // ağın arkasında kalan top geri gelir
   if (!q.wait && st.open === 'F' && !q.done && b.z < q.gz + 0.1 && pz >= q.gz - 0.6 && b.y < 1.7) for (const n of q.nets) if (Math.abs(b.x - n.x) < 1.2) { if (n.no || !R.actions(K.S).some((a) => a.id === `pick-${n.i}`)) { ballReset(q); break; } q.wait = true; q.shot = n; act(`pick-${n.i}`); break; }
 }
+/** Şutun gideceği yön: çocuğun baktığı yön; bir kaleye yakınsa o kaleye. Doğru cevabı bilmez. */
+function aimAt(q) {
+  const b = q.ball, fa = G.move.x || G.move.z ? Math.atan2(G.move.x, G.move.z) : Math.atan2(b.x - H.pos.x, b.z - H.pos.z); let a = fa, net = null, bd = 0.75;
+  for (const n of q.nets) { if (n.no) continue; const x = Math.atan2(n.x - b.x, q.gz - b.z), e = Math.abs(Math.atan2(Math.sin(x - fa), Math.cos(x - fa))); if (e < bd) { bd = e; a = x; net = n; } }
+  return { a, net };
+}
+function showAim(q) {
+  q.aim ||= (() => { const m = new T.Mesh(new T.ConeGeometry(0.55, 0.9, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#ffffff' })); G.scene.add(m); return m; })();
+  const b = q.ball, n = b && st.open === 'F' && !q.wait && !q.done && Math.hypot(b.x - H.pos.x, b.z - H.pos.z) < 3 ? aimAt(q).net : null;
+  q.aim.visible = !!n; if (n) q.aim.position.set(n.x, q.y + 3.8 + Math.sin(G.t * 6) * 0.15, q.gz);
+}
 /** ⚽ düğmesi: top yakındaysa bakılan kaleye vurur. */
 function kickBall(q, R_) {
   const b = q.ball; if (!b || q.wait || st.open !== 'F' || G.t < (st.tap || 0)) return; if (Math.hypot(b.x - H.pos.x, b.z - H.pos.z) > R_ + 0.7) return;
-  const fa = G.move.x || G.move.z ? Math.atan2(G.move.x, G.move.z) : Math.atan2(b.x - H.pos.x, b.z - H.pos.z); let best = null, bd = 0.75;
-  for (const n of q.nets) { if (n.no) continue; const a = Math.atan2(n.x - b.x, q.gz - b.z), e = Math.abs(Math.atan2(Math.sin(a - fa), Math.cos(a - fa))); if (e < bd) { bd = e; best = a; } }
-  const a = best ?? fa; b.vx = Math.sin(a) * 15; b.vz = Math.cos(a) * 15; b.vy = 3.2; sfx('smash'); shake(0.25); parts.burst(b.x, q.y + 0.4, b.z, '#fff', 8);
+  const { a } = aimAt(q); b.vx = Math.sin(a) * 15; b.vz = Math.cos(a) * 15; b.vy = 3.2; sfx('smash'); shake(0.25); parts.burst(b.x, q.y + 0.4, b.z, '#fff', 8);
 }
 function syncSoccer(q) {
   const s = K.S, sp = R.stepOf(s), key = `${s.li}-${s.rep}-${s.step}`, good = R.modeled(s) ? R.goodActions(s) : new Set();
@@ -410,7 +424,7 @@ function openSoccer(q) {
   if (!q.gated) { q.gated = true; gate(q.r, true); }
   G.kick = (R_) => kickBall(q, R_); $('#smash').innerHTML = '<span style="font-size:44px">⚽</span>';
   G.focus = { x: q.x, z: q.r.cz + 0.2, k: 0.7 }; G.zoom = 1.16; if (document.getElementById('goal')) document.getElementById('goal').hidden = true; sync(q); prog(); card();
-  if (!st.kickTold) { st.kickTold = true; ui.bubble(null); say('Topu doğru cevabın yazdığı kaleye at.'); }
+  if (!st.kickTold) { st.kickTold = true; ui.bubble(null); say('Doğru cevabın yazdığı kaleye şut at.'); }
   say(R.stepOf(K.S).title);
 }
 function soccerStep(q, a, before, res) {
@@ -428,6 +442,126 @@ function soccerStep(q, a, before, res) {
     if (!st) return; ballReset(q); q.wait = false; st.flash = null;
     if (skey() !== 'F') { q.done = true; G.kick = null; $('#smash').innerHTML = I.smash; finishStop(q); return; }
     sync(q); card(); say(R.stepOf(s).title);
+  });
+}
+
+// ---------- diğer duraklar: TNT duvarı, batan taşlar, kasa, sandık avı, sayı kulesi, Big Burpo ----------
+const HOW = { M: 'Doğru sayının yazdığı TNT’ye git, “Patlat”a bas.', S: 'Doğru taşa zıpla ve üstünde dur.', C: 'Doğru sandığa git, “Aç”a bas.', P: 'Doğru küpün yanına git, “Ver”e bas.' };
+const VERB = { M: 'Patlat', C: 'Aç', P: 'Ver' };
+const INTRO = { M: 'TNT Duvarı! Doğru sayının TNT’sini patlat.', S: 'Batan taşlar! Yanlış taş batar.', V: 'Kasa! Cevabı kendin tuşla.', C: 'Sandık avı! Doğru sandığı aç.', N: 'Sayı kulesi! Blokları üst üste koy.', P: 'Big Burpo! Önce dalgadan zıpla, sonra onu doyur.' };
+const vb = (f) => { const b = new VB(); f(b); return b.mesh(mat({ world: false, rough: 0.8 })); };
+const rock = (w, d, top = '#5fcf52') => vb((b) => b.box(w, 0.22, d, 0, -0.11, 0, top, { r: 0.08 }).box(w * 0.92, 0.5, d * 0.92, 0, -0.45, 0, '#9a8b76', { r: 0.16 }).box(w * 0.62, 0.45, d * 0.62, 0.1, -0.86, 0, '#83725f', { r: 0.18 }).box(w * 0.28, 0.4, d * 0.28, -0.05, -1.22, 0, '#6b5a4a', { r: 0.12 }).box(0.08, 0.7, 0.08, w * 0.4, -0.55, d * 0.36, '#3f9b3a', { r: 0.02 }).box(0.08, 0.45, 0.08, -w * 0.36, -0.42, d * 0.42, '#3f9b3a', { r: 0.02 }));
+
+/** Geçiş: boşluğun üstünde yüzen yosunlu taşlar ve çeşitleri. Soru yok; taşların üstünde elmas var. */
+function crossing(g, kind) {
+  const len = g.za - g.zb, x = g.lane, y = g.y, n = 4, step = len / (n + 0.2);
+  const stone = (sx, sz, w, d, o = {}) => {
+    const m = o.mush ? vb((b) => b.box(0.55, 1.4, 0.55, 0, -0.85, 0, '#f4efe2', { r: 0.2 }).box(w, 0.45, d, 0, -0.22, 0, '#ff5a3c', { r: 0.22 }).box(0.34, 0.06, 0.34, -0.5, 0.02, 0.3, '#fff', { r: 0.02 }).box(0.3, 0.06, 0.3, 0.45, 0.02, -0.3, '#fff', { r: 0.02 }))
+      : o.pad ? vb((b) => b.box(w, 0.3, d, 0, -0.3, 0, '#4a5468', { r: 0.08 }).box(w * 0.82, 0.24, d * 0.82, 0, -0.08, 0, '#ff5f9e', { r: 0.1 }).box(w * 0.4, 0.06, d * 0.4, 0, 0.06, 0, '#ffd0e4', { r: 0.02 }))
+        : rock(w, d, o.top);
+    m.position.set(sx, y, sz); G.scene.add(m);
+    if (o.flag) { const f = vb((b) => b.box(0.08, 1.3, 0.08, 0, 0.65, 0, '#8a5a35', { r: 0.02 }).box(0.6, 0.36, 0.05, 0.32, 1.12, 0, o.flag, { r: 0.02 })); f.position.set(w * 0.38, 0, -d * 0.3); m.add(f); }
+    const b = box(sx, sz, w, d, y + 0.02, y - 0.5, { safe: false, unsafe: true, bounce: o.pad || o.mush ? 11 : 0, g: m });
+    if (o.mx || o.my) st.upd.push(() => { const t = G.t * 1.3 + sz, dx = Math.sin(t) * (o.mx || 0), dy = Math.sin(t) * (o.my || 0), was = (b.x0 + b.x1) / 2, on = H.on === b; m.position.set(sx + dx, y + dy, sz); b.x0 = sx + dx - w / 2; b.x1 = sx + dx + w / 2; b.top = y + 0.02 + dy; if (on && !H.air) { H.pos.x += sx + dx - was; H.pos.y = b.top; } });
+    putGem(sx, y + 1.2, sz);
+  };
+  for (let k = 0; k < n; k++) {
+    const z = g.za - step * (k + 0.7), w = 2.3, d = step - 0.55;
+    if (kind === 'fork') { stone(x - 2.1, z, w, d, { mx: k % 2 ? 0.35 : 0 }); stone(x + 2.1, z, 1.5, step + 0.05, { top: '#c98a45' }); }
+    else if (kind === 'bounce') stone(x + (k % 2 ? 0.5 : -0.5), z, w, d, { pad: k === 1 });
+    else if (kind === 'flag') stone(x + (k % 2 ? 0.8 : -0.8), z, w, d, { my: k % 2 ? 0.35 : 0, flag: BC[k] });
+    else if (kind === 'toy') stone(x + (k % 2 ? 0.6 : -0.6), z, 2.1, d, { mush: true });
+    else stone(x + (k % 2 ? 0.55 : -0.55), z, w, d, { mx: k === 1 || k === 2 ? 0.7 : 0 });
+  }
+}
+
+function roomStation(key, done) {
+  const r = G.S.R[st.L.at[key].room], y = r.y;
+  const q = { t: key, room: true, kind: key, r, x: r.cx, y, target: new V3(r.cx, y, r.cz - 3), dyn: [], fixed: [], items: [], boxes: [], built: false, done, wait: false, spawn: new V3(r.cx, y, r.cz + 5.5) };
+  for (const sol of G.S.solids) if (Math.hypot(sol.x - r.cx, sol.z - r.cz) < 7.5) sol.off = true;
+  if (done) return q;
+  if (key === 'V') {
+    const frame = vb((b) => b.box(1, 4.2, 1.2, -2.3, 2.1, 0, '#8a93a8', { r: 0.2 }).box(1, 4.2, 1.2, 2.3, 2.1, 0, '#8a93a8', { r: 0.2 }).box(5.8, 1, 1.3, 0, 4.4, 0, '#5b667d', { r: 0.24 }));
+    const door = vb((b) => b.box(3.6, 3.9, 0.45, 1.8, 1.95, 0, '#ffc628', { r: 0.3 }).box(1.4, 1.4, 0.2, 1.8, 2, 0.3, '#c98a10', { r: 0.6 }).box(0.3, 1.9, 0.2, 1.8, 2, 0.45, '#fff2b0', { r: 0.06 }).box(1.9, 0.3, 0.2, 1.8, 2, 0.45, '#fff2b0', { r: 0.06 }));
+    frame.position.set(r.cx, y, r.cz - 4); door.position.set(r.cx - 1.8, y, r.cz - 3.7); G.scene.add(frame, door); q.door = door; q.fixed.push(frame, door);
+  }
+  if (key === 'P') {
+    const boss = M.makeBoss(0, foeCol(0), 1.5); boss.position.set(r.cx, y, r.cz - 4.6); G.scene.add(boss); q.boss = boss; q.open_ = 0; q.fixed.push(boss); box(r.cx, r.cz - 4.6, 3.4, 2.4, y + 3, y);
+    st.upd.push(() => { if (boss.parent) M.animGulper(boss, G.t, { open: q.open_, look: { x: clamp((H.pos.x - r.cx) / 6, -1, 1), y: 0 } }); });
+  }
+  return q;
+}
+function clearRoom(q) { for (const m of q.dyn) drop(m); q.dyn = []; q.items = []; clearBoxes(q); }
+const itemPos = (q, i, n) => { const k = K.S.order.indexOf(i), gap = Math.min(3.4, 12 / n); return new V3(q.x + (k - (n - 1) / 2) * gap, q.y, q.r.cz - 1.2 + (k % 2) * 1.2); };
+function syncRoom(q) {
+  const s = K.S, sp = R.stepOf(s), key = `${s.li}-${s.rep}-${s.step}-${q.kind === 'N' ? s.bag.join('.') : ''}`;
+  if (q.wait || q.attacking || q.key === key) return;
+  const fresh = q.lv !== `${s.li}-${s.rep}-${s.step}`; q.lv = `${s.li}-${s.rep}-${s.step}`;
+  clearRoom(q); q.key = key; q.built = true;
+  if (q.door) q.door.rotation.y = 0;
+  const good = R.modeled(s) ? R.goodActions(s) : new Set();
+  if (q.kind === 'N') {
+    const u = 4.6 / sp.want; let h = 0;
+    s.bag.forEach((i, k) => { const v = sp.items[i].v * u, m = vb((b) => b.box(2.2, v * 0.94, 1.6, 0, v / 2, 0, BC[k % 6], { r: 0.1 })); put_(q, m, new V3(q.x, q.y + h, q.target.z)); const lb = label(sp.items[i].label, 0.55); lb.position.set(1.7, v / 2, 0); m.add(lb); h += v; if (!fresh && k === s.bag.length - 1) fall(m); });
+    put_(q, vb((b) => b.box(0.16, 4.6, 0.16, -1.8, 2.3, 0, '#8a5a35', { r: 0.03 }).box(3.8, 0.12, 0.12, 0, 4.6, 0, '#ffe066', { r: 0.03 })), new V3(q.x, q.y, q.target.z));
+    put_(q, label(inUnit(sp.want, sp), 1.0, { color: '#ffe066' }), new V3(q.x, q.y + 5.4, q.target.z));
+    return;
+  }
+  if (q.kind === 'V') return;
+  if (sp.wall) { const [rows, cols] = sp.wall, c = Math.min(0.62, 6.4 / cols, 3.8 / rows); put_(q, vb((b) => { for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) b.box(c * 0.9, c * 0.9, c * 0.9, (j - (cols - 1) / 2) * c, c / 2 + i * c, 0, (i + j) % 2 ? '#c98a45' : '#e0a860', { r: 0.05 }); }), new V3(q.x, q.y, q.r.cz - 5)); }
+  const n = sp.items.length;
+  q.items = sp.items.map((it, i) => {
+    const p = itemPos(q, i, n), g = new T.Group(); let top = 2.1;
+    if (q.kind === 'M') { g.add(vb((b) => b.box(1.2, 1.2, 1.2, 0, 0.6, 0, '#ff4b4b', { r: 0.16 }).box(1.26, 0.22, 1.26, 0, 0.36, 0, '#fff4dc', { r: 0.02 }).box(0.1, 0.5, 0.1, 0.2, 1.4, 0, '#3b2b1c', { r: 0.03 }).box(0.2, 0.2, 0.2, 0.28, 1.68, 0, '#ffd23f', { r: 0.08 }))); (q.boxes ||= []).push(box(p.x, p.z, 1.1, 1.1, p.y + 1.2, p.y)); }
+    else if (q.kind === 'S') { g.add(rock(2.3, 2.1)); g.children[0].position.y = 0.42; const b = box(p.x, p.z, 2.3, 2.1, q.y + 0.42, q.y - 0.2, { safe: true }); b.pad = i; q.boxes.push(b); top = 1.6; }
+    else if (q.kind === 'C') { const chest = M.makeChest(false); chest.scale.setScalar(1.25); g.add(chest); g.userData.chest = chest; (q.boxes ||= []).push(box(p.x, p.z, 1.3, 1, p.y + 1, p.y)); }
+    else { const c = numberCube(it.label, CUBE[s.order.indexOf(i) % CUBE.length], 1.2); c.position.y = 0.7; g.add(c); top = 0; }
+    if (top) { const lb = label(it.label, 0.9, { bg: BC[s.order.indexOf(i) % 6], border: '#1c2340' }); lb.position.y = top + (s.order.indexOf(i) % 2) * 0.25; if (good.has(`pick-${i}`)) lb.scale.multiplyScalar(1.3); g.add(lb); }
+    put_(q, g, p); if (fresh && st.open === q.t) popIn(g, s.order.indexOf(i), p);
+    return { i, p, g };
+  });
+}
+function openRoom(q) {
+  if (!q.gated) { q.gated = true; gate(q.r, true); }
+  G.focus = { x: q.x, z: q.r.cz - 1, k: 0.66 }; G.zoom = 1.14;
+  (st.told ||= {}); if (!st.told[q.t]) { st.told[q.t] = 1; say(INTRO[q.kind]); ui.banner(C.STOPS[q.kind].name, '', 1500, 'gold'); }
+  if (q.kind === 'P') burpoAttack(q); else { sync(q); card(); }
+  prog();
+}
+/** Patron önce saldırır (halkadan zıpla), sonra acıkır ve sorar. Çocuk düşünürken saldırmaz. */
+function burpoAttack(q) {
+  if (q.attacking || q.hit === K.S.li) { sync(q); card(); return; }
+  q.hit = K.S.li; clearRoom(q); q.key = null; q.attacking = true; card(); sfx('slam'); shake(0.7); pop3('GÜM!', q.x, q.y + 4, q.r.cz - 3, { h: 1.1, color: '#ffb3c7' });
+  const m = new T.Mesh(new T.TorusGeometry(1, 0.09, 8, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffb52e' })); G.scene.add(m); const cx = q.x, cz = q.r.cz - 4.6; m.position.set(cx, q.y + 0.25, cz);
+  let hit = false;
+  wait(0.9).then(() => tw(2.6, (k) => { const rad = 1.5 + k * 13; m.scale.set(rad, 1, rad); if (!hit && !H.air && Math.abs(Math.hypot(H.pos.x - cx, H.pos.z - cz) - rad) < 0.45) { hit = true; hurt(new V3(cx, q.y, cz)); } })).then(() => { drop(m); q.attacking = false; if (!st) return; say('Burpo acıktı!'); sync(q); card(); });
+}
+function roomStep(q, a, before, res) {
+  const s = K.S;
+  if (!res) { if (a.id.startsWith('take-') || a.id === 'put') sfx('plank'); else if (a.id.startsWith('dig-') || a.id === 'back') sfx('tick'); if (a.id !== 'listen') sync(q); card(); return; }
+  const o = q.items.find((x) => x.i === res.chosen);
+  q.wait = true;
+  if (!res.ok) {
+    H.combo = 0; ui.combo(0); sfx('spit'); card();
+    if (q.kind === 'S' && o) { const p = q.spawn; st.hold = G.t + 2; G.noFallCost = true; unbox(q.boxes.find((b) => b.pad === o.i)); tw(0.6, (k) => { o.g.position.y = q.y - k * 3; }).then(() => { H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; G.snapSoft = 1; G.noFallCost = false; }); }
+    else if (q.kind === 'V') { const d = q.door; if (d) { const x = d.position.x; tw(0.4, (k) => { d.position.x = x + Math.sin(k * 30) * 0.12 * (1 - k); }); } }
+    else if (q.kind === 'N') { for (const m of q.dyn.slice(0, -2)) tw(0.6, (k) => { m.rotation.z = k * 1.2; m.position.x += k * 0.12; }); shake(0.4); }
+    else if (o) { pop3(q.kind === 'P' ? 'PTÜÜ!' : '✗', o.p.x, q.y + 2.6, o.p.z + 0.4, { h: 0.9, color: '#ffb3c7' }); parts.burst(o.p.x, o.p.y + 1, o.p.z, ['#8a93a8', '#c6d0e0'], 14, { up: 4 }); }
+    wait(1.4).then(() => { if (!st) return; q.wait = false; q.key = null; sync(q); card(); }); return;
+  }
+  H.combo++; H.wild = Math.min(1, H.wild + 0.34); ui.combo(H.combo); sfx('win');
+  const lv = R.LEVELS[res.li], done = !!s.completed[lv.id];
+  if (q.kind === 'M' && o) { sfx('slam'); shake(0.9); pop3('BOOM!', o.p.x, q.y + 2.4, o.p.z, { h: 1.2, color: '#ffe066' }); parts.burst(o.p.x, q.y + 1, o.p.z, ['#ffb52e', '#ff5a1f', '#fff'], 40, { up: 9, speed: 8 }); for (let i = 0; i < 24; i++) parts.burst(q.x + rnd(-3, 3), q.y + rnd(0.3, 3), q.r.cz - 5, ['#c98a45', '#e0a860'], 3, { up: 7, size: 0.34 }); clearRoom(q); dropGems(q.x, q.y, q.r.cz - 3, 8); }
+  else if (q.kind === 'C' && o) { sfx('chest'); const c = o.g.userData.chest; if (c) tw(0.4, (k) => { c.rotation.x = -k * 0.35; }); parts.burst(o.p.x, q.y + 1.4, o.p.z, ['#ffc628', '#fff2b0'], 34, { glow: 1, up: 8 }); dropGems(o.p.x, q.y, o.p.z + 1.5, 6); }
+  else if (q.kind === 'S' && o) { parts.burst(o.p.x, q.y + 1.3, o.p.z, ['#a8f56a', '#fff'], 24, { glow: 1, up: 6 }); dropGems(o.p.x, q.y, o.p.z + 1.6, 4); st.hold = G.t + 2; }
+  else if (q.kind === 'V') { sfx('chest'); const d = q.door; if (d) tw(0.9, (k) => { d.rotation.y = -k * 1.9; }, E.out); parts.burst(q.x, q.y + 2, q.r.cz - 3.5, ['#ffc628', '#fff2b0', '#7ef0ff'], 40, { glow: 1, up: 8 }); dropGems(q.x, q.y + 1, q.r.cz - 3, 6); }
+  else if (q.kind === 'N') { sfx('chest'); parts.burst(q.x, q.y + 5, q.target.z, BC, 34, { up: 7, speed: 5 }); dropGems(q.x, q.y, q.target.z + 2, 6); }
+  else if (q.kind === 'P' && o) { drop(o.g); q.open_ = 1.2; sfx('gulp'); wait(0.5).then(() => { q.open_ = 0; burpFx(q.x, q.y, q.r.cz - 4, 2.2, { word: 'BÜÜÜRP!' }); shake(0.7); }); }
+  card(); prog();
+  wait(1.8).then(() => {
+    if (!st) return; q.wait = false;
+    if (K.S.done || skey() !== q.t) { q.done = true; clearRoom(q); finishStop(q); if (K.S.done) { splat(q.r.cx, q.r.cz, 60, 3); ui.banner('BİRİNCİ DÜNYA TAMAM!', '', 3000, 'gold'); } return; }
+    q.key = null; if (q.kind === 'P' && done) burpoAttack(q); else { sync(q); card(); } say(R.stepOf(K.S).title);
   });
 }
 
@@ -455,7 +589,7 @@ function placed(q, sp, bag) {
 }
 /** Durağı kuralların o anki durumundan yeniden kurar. */
 function sync(q) {
-  if (!q || !K || K.S.done) return; if (q.wave) { syncWave(q); return; } if (q.soccer) { syncSoccer(q); return; }
+  if (!q || !K || K.S.done) return; if (q.wave) { syncWave(q); return; } if (q.soccer) { syncSoccer(q); return; } if (q.room) { syncRoom(q); return; }
   const s = K.S, sp = R.stepOf(s); clearDyn(q); q.built = true;
   if (q.kind === 'stones') { if (!q.rows.length) q.build(); return; }
   if (q.leverProp) q.leverProp.visible = !q.g && (sp.way === 'carry' || sp.way === 'smash');
@@ -524,6 +658,7 @@ function context(q) {
     const o = nearest(q.items, 1.5); return o ? out(`take-${o.i}`, 'Al') : null;
   }
   if (q.g || q.soccer) return null;
+  if (q.room) { if (q.wait || !VERB[q.kind]) return null; const o = nearest(q.items, 2.0); return o ? out(`pick-${o.i}`, VERB[q.kind]) : null; }
   if (sp.way === 'carry') {
     if (s.hold !== null) return near2(q.target, q.g ? 2.6 : 3.4) ? out('put', 'Koy') : out('drop', 'Bırak');
     if (s.bag.length && near2(q.lever, 1.8)) return out('check', 'Kolu çek');
@@ -549,7 +684,7 @@ function heldUpdate(q) {
 }
 /** Örnek görevde sıradaki doğru parça ve hedef parlar. */
 function glow(q) {
-  if (!q?.halo || q.wave || q.g || q.soccer) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
+  if (!q?.halo || q.wave || q.g || q.soccer || q.room) return; const s = K.S; q.halo.visible = q.halo2.visible = false;
   if (!R.modeled(s) || st.open !== q.t || !q.items) return;
   const sp = R.stepOf(s), good = [...R.goodActions(s)][0] || '', i = Number(good.split('-')[1]);
   const p = /^(take|hit|pick)-/.test(good) ? q.items.find((o) => o.i === i)?.p : good === 'put' ? q.target : good === 'check' ? q.lever : null;
@@ -560,11 +695,12 @@ function openStation(t) {
   const tip = document.getElementById('goal'); if (tip) tip.hidden = true;
   if (st.open === t) return; st.open = t; st.hold = G.t + 0.4; const q = st.stations[t];
   if (q.soccer) { openSoccer(q); return; }
+  if (q.room) { openRoom(q); return; }
   if (q.wave) { gate(q.r, true); G.focus = { x: q.r.cx, z: q.r.cz - 0.6, k: 0.62 }; G.zoom = 1.14; sync(q); prog(); card(); say(R.stepOf(K.S).ask); return; }
   G.focus = q.g ? { x: q.x, z: q.g.za - 0.2, k: 0.75 } : { x: q.x, z: q.r.cz - 1.5, k: 0.72 }; G.zoom = q.g ? 0.92 : 1.08;
   if (!q.built) sync(q); card(); say(R.stepOf(K.S).ask);
 }
-const inStation = (q) => (q.soccer ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.72 : q.wave ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 : q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
+const inStation = (q) => (q.soccer || q.room ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.72 : q.wave ? Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 : q.g ? H.pos.z < q.g.za + 7.5 && H.pos.z > q.g.za - 1 && Math.abs(H.pos.x - q.x) < 8 : Math.hypot((H.pos.x - q.r.cx) / q.r.rx, (H.pos.z - q.r.cz) / q.r.rz) < 0.95 || (q.kind === 'stones' && H.pos.z < q.r.zS + 3.4 && H.pos.z > q.r.zN && Math.abs(H.pos.x - q.x) < q.r.rx));
 
 // ---------- kurallar bir şeye karar verdi: dünyada gör ----------
 function waveStep(q, a, before, res) {
@@ -602,7 +738,8 @@ function waveStep(q, a, before, res) {
 }
 function finishStop(q) {
   st.open = null; G.focus = null; G.zoom = 1; gate(q.r, false);
-  if (q.soccer) { for (const n of q.nets) { drop(n.m); n.lb && drop(n.lb); for (const b of n.blk) unbox(b); } drop(q.ball.m); q.ball = null; }
+  if (q.room) { clearRoom(q); if (q.fixed) { for (const m of q.fixed) drop(m); q.fixed = []; } if (q.aim) drop(q.aim); }
+  if (q.soccer) { if (q.aim) drop(q.aim); for (const n of q.nets) { drop(n.m); n.lb && drop(n.lb); for (const b of n.blk) unbox(b); } drop(q.ball.m); q.ball = null; }
   splat(q.r.cx, q.r.cz, q.r.rx + 4, 1.4); sfx('chest'); party(); heal(1); ui.banner('HARİKA!', '', 1400, 'green'); prog(); card(); startFree(q);
   for (let i = 0; i < 3; i++) friend(q.x + (i - 1) * 1.4, q.y, q.r.cz + 2);
 }
@@ -622,6 +759,7 @@ export function onStep(a, before) {
   if (a.id === 'hint') { sfx('power'); card(); return; }
   if (q.wave) { waveStep(q, a, before, res); return; }
   if (q.soccer) { soccerStep(q, a, before, res); return; }
+  if (q.room) { roomStep(q, a, before, res); return; }
   if (!res) {
     if (a.id.startsWith('take-')) { sfx('plank'); H.throwT = 0.25; }
     else if (a.id === 'put') { sfx(q.mon ? 'gulp' : 'plank'); H.throwT = 0.3; if (q.mon) { q.mon.fat = 0.2; q.mon.open = 1; wait(0.35).then(() => { q.mon.open = 0; }); } }
@@ -684,7 +822,7 @@ function finishStation(q, before) {
 // ---------- görev sonrası serbest oyun (en çok 10 dakika; çocuk istediğinde çıkar) ----------
 function startFree(q) {
   const r = q.g ? G.S.R[st.L.at[q.t].room] : q.r;
-  const pw_ = q.wave || q.soccer || q.t === 2;
+  const pw_ = q.wave || q.soccer || q.room;
   st.free = { t: q.t, end: G.t + 600, r, minions: [] }; card();
   wait(1.4).then(() => {
     const f = st?.free; if (!f || f.t !== q.t) return;
@@ -692,7 +830,7 @@ function startFree(q) {
     for (let k = 0; k < 4; k++) addCrate(Math.round(r.cx + (k - 1.5) * 2.4), r.y, Math.round(r.cz + (k % 2 ? 2.5 : -0.5)), k === 3);
     for (let k = 0; k < 6; k++) putGem(r.cx + Math.cos(k) * 3, r.y + 0.7, r.cz + Math.sin(k) * 2.4);
     putGem(r.cx, r.y + 0.8, r.cz + 3, 'heart');
-    document.getElementById('next').hidden = false;
+    const nx = document.getElementById('next'); nx.dataset.first ||= nx.innerHTML; nx.innerHTML = K.S.done ? 'Oyun listesi' : nx.dataset.first; nx.hidden = false;
     if (pw_) powerCards();
   });
 }
@@ -731,7 +869,8 @@ function sentence() {
 /** 60'a, 84'e: sayıdan sonra yönelme eki. */
 const DAT = (n) => (n % 10 ? ['e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'][(n % 10) - 1] : n % 100 ? ['a', 'ye', 'a', 'a', 'ye', 'a', 'e', 'e', 'a'][((n % 100) / 10) - 1] : 'e');
 const sumText = (sp, bag) => `${bag.map((i) => sp.items[i].label).join(' × ')}${bag.length ? ' × ' : ''}? = ${sp.want}`;
-const inUnit = (v, sp) => (/ m$/.test(sp.head) ? `${String(v / 100).replace('.', ',')} m` : `${v} cm`);
+// Durum satırı başlıktaki birimle yazılır (başlıkta ilk geçen birim metre ise metre).
+const inUnit = (v, sp) => (/^[\d,]+ m\b/.test(sp.head) ? `${String(v / 100).replace('.', ',')} m` : `${v} cm`);
 function stateRow(q, sp) {
   const s = K.S, lv = level();
   if (q.soccer) return `<div class="state dots" aria-label="${s.step} gol">${s.item.map((_, i) => `<i class="${i < s.step ? 'on' : i === s.step ? 'now' : ''}">⚽</i>`).join('')}<span>${s.step + 1}. şut / ${s.item.length}</span></div>`;
@@ -754,10 +893,16 @@ function bigCard(q, sp) {
   const expl = sp.expl && (R.modeled(s) || s.hint > 0 || (level().wave && level().phase === 'guided')) ? `<small class="expl">${esc(sp.expl)}</small>` : '';
   let row = '';
   const demo = st.demo && G.t < st.demo.until;
-  if (q.soccer) row = '<p class="grab">Topu o kaleye sür ya da ⚽ düğmesine bas.</p>';
+  if (q.soccer) row = '<p class="grab">Doğru cevabın yazdığı kaleye şut at.</p>';
   else   if (q.g) {
     const max = Math.max(...sp.items.map((i) => i.v)), legal = new Set(R.actions(s).map((a) => a.id)), good = R.modeled(s) ? R.goodActions(s) : new Set();
     row = `<div class="planks">${s.order.map((i) => { const id = `take-${i}`, it = sp.items[i]; return `<button class="pl ${good.has(id) ? 'show' : ''}" style="--w:${(it.v / max).toFixed(3)};--c:${BC[s.order.indexOf(i) % 6]}" ${legal.has(id) ? `data-ga-action="${id}" data-ga-prompt="${id}"` : 'disabled'}>${esc(it.label)}</button>`; }).join('')}${legal.has('back') ? '<button class="undo" data-ga-action="back">Geri al</button>' : ''}</div>`;
+  } else if (q.room) {
+    const legal = new Set(R.actions(s).map((x) => x.id)), good = R.modeled(s) ? R.goodActions(s) : new Set();
+    const btn = (id, text, cls = 'num b0') => `<button class="${cls} ${good.has(id) ? 'show' : ''}" ${legal.has(id) && !q.wait ? `data-ga-action="${id}" data-ga-prompt="${id}"` : 'disabled'}>${text}</button>`;
+    if (q.kind === 'V') row = `<div class="state sum"><span class="typed">${esc(s.bag.join('') || '?')}</span></div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => btn(`dig-${d}`, d, `num b${d % 4}`)).join('')}${btn('back', 'Sil', 'num b1')}${btn('check', 'Kasayı aç', 'num b2')}</div>`;
+    else if (q.kind === 'N') { const v = C.value(sp, s.bag); row = `<div class="state"><div class="bar"><i style="width:${Math.min(100, (v / sp.want) * 100).toFixed(1)}%"></i></div><span>Kulen: ${inUnit(v, sp)}</span><span>Kalan: ${level().phase === 'guided' ? inUnit(Math.max(0, sp.want - v), sp) : '?'}</span></div><div class="blocks">${s.order.map((i, k) => btn(`take-${i}`, esc(sp.items[i].label), `num b${k % 4}`)).join('')}${btn('back', 'Geri al', 'num b1')}</div>`; }
+    else row = `<p class="grab">${q.attacking ? 'Burpo yer dalgası yapıyor: zıpla!' : HOW[q.kind]}</p>`;
   } else if (!R.independent(s)) {
     const good = R.modeled(s) ? R.goodActions(s) : new Set();
     row = `<div class="blocks">${s.order.map((i, k) => `<button class="num b${k % 4} ${good.has(`feed-${i}`) ? 'show' : ''}" ${demo ? 'disabled' : `data-ga-action="feed-${i}" data-ga-prompt="feed-${i}"`}>${esc(sp.items[i].label)}</button>`).join('')}</div>`;
@@ -769,7 +914,7 @@ export function card() {
   if (!K) return; const e = document.getElementById('ask');
   const s = K.S; if (s.done || !st || st.free || st.cine) { ui.ask(null); return; }
   const far = st.open !== skey();
-  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g || q.soccer) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');
   const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
@@ -778,11 +923,13 @@ export function card() {
 }
 export function press(id) {
   if (!st || G.paused || G.t < (st.tap || 0)) return; st.tap = G.t + 0.15;
-  if (id.startsWith('take-') && st.stations[skey()]?.g) { act(id); act('put'); return; }
+  if (id.startsWith('take-') && (st.stations[skey()]?.g || st.stations[skey()]?.kind === 'N')) { act(id); act('put'); return; }
   if (id === 'listen') { G.forceSay?.(); say(sentence().text); return; }
   act(id);
 }
-export function next() { if (st && !G.paused) endFree(true); }
+export function next() { if (!st || G.paused) return; if (K.S.done) { G.onStageDone?.(true); return; } endFree(true); }
+/** Bitmiş dünyada serbest gezinti: düğme küçük oyun listesini geri getirir. */
+export function roam() { if (!st) return; G.canMove = true; const q = st.stations.P || st.stations[tasksOf(st.c)[0]]; startFree(q); }
 export function refresh() { card(); }
 
 export function powerCards() {
@@ -819,7 +966,7 @@ function tick(dt) {
     // yanına gidilen canavar seçilir (sorular sırayla değil, çocuğun seçtiği canavardan)
     if (q.wave && st.open === 'W' && K.S.hold === null && !K.S.bag.length && G.t > (st.meetAt || 0)) { for (const m of q.mons.values()) if (m.li !== K.S.li && Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 3.2) { st.meetAt = G.t + 1.2; act(`meet-${m.li}`); break; } }
     // taşların üstü: atlanan taş cevaptır
-    const sp = R.stepOf(K.S); if (st.open === q.t && sp.way === 'jump' && q.kind !== 'stones' && !H.air && H.on?.pad != null && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > 0.4) { q.stand = 0; st.hold = G.t + 1.5; press(`pick-${H.on.pad}`); } } else q.stand = 0;
+    const sp = R.stepOf(K.S); if (st.open === q.t && !q.wait && (sp.way === 'jump' || q.kind === 'S') && q.kind !== 'stones' && !H.air && H.on?.pad != null && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > 0.4) { q.stand = 0; st.hold = G.t + 1.5; press(`pick-${H.on.pad}`); } } else q.stand = 0;
     if (q.prop?.userData.lamps && sp.a) q.prop.userData.lamps.forEach((l, i) => { const p = (i ? sp.b : sp.a) * 0.35, on = (G.t % p) < 0.35; l.scale.setScalar(on ? 1.35 : 0.8); l.material.color.setScalar(on ? 1.6 : 0.45); });
     glow(q);
   }

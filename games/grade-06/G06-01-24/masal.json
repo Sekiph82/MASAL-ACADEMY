@@ -19,7 +19,7 @@
   "levels": [
     {
       "levelId": "G06-01-24-L01",
-      "title": "Obur'un ortak katı",
+      "title": "Canavar Meydanı 1: Obur'un ortak katı",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-4"
@@ -31,7 +31,7 @@
     },
     {
       "levelId": "G06-01-24-L02",
-      "title": "Asal parça makinesi",
+      "title": "Canavar Meydanı 2: Asal parça makinesi",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-3"
@@ -43,8 +43,8 @@
     },
     {
       "levelId": "G06-01-24-L03",
-      "title": "Ortak sepetler",
-      "phase": "guided",
+      "title": "Canavar Meydanı 3: Ortak sepetler",
+      "phase": "independent",
       "outcomeIds": [
         "G6-MAT-4"
       ],
@@ -56,43 +56,18 @@
     },
     {
       "levelId": "G06-01-24-L04",
-      "title": "Obur'un ortak katı: tek başına",
+      "title": "Canavar Meydanı 4: İki fener",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-4"
       ],
       "errorCodes": [
-        "E_T02_DEGIL",
-        "E_T02_KUCUK"
+        "E_T06_KAT",
+        "E_T06_SIRA"
       ]
     },
     {
       "levelId": "G06-01-24-L05",
-      "title": "Asal parça makinesi: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-3"
-      ],
-      "errorCodes": [
-        "E_T09_BILESIK",
-        "E_T09_CARPIM"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L06",
-      "title": "Ortak sepetler: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T04_BOLMEZ",
-        "E_T04_BUYUK",
-        "E_T04_ICERIK"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L07",
       "title": "Futbol 1: Balık paylaşımı",
       "phase": "guided",
       "outcomeIds": [
@@ -103,7 +78,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L08",
+      "levelId": "G06-01-24-L06",
       "title": "Futbol 2: Yüzdelik iskele",
       "phase": "guided",
       "outcomeIds": [
@@ -115,8 +90,8 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L09",
-      "title": "Futbol 4: İndirimli tekne",
+      "levelId": "G06-01-24-L07",
+      "title": "Futbol 3: İndirimli tekne",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-7"
@@ -127,7 +102,7 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L10",
+      "levelId": "G06-01-24-L08",
       "title": "Futbol 4: Kaptanın hazinesi",
       "phase": "independent",
       "outcomeIds": [
@@ -139,34 +114,56 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L11",
-      "title": "Metre köprüsü",
+      "levelId": "G06-01-24-L09",
+      "title": "TNT Duvarı 1: Asal kapı",
       "phase": "guided",
       "outcomeIds": [
-        "G6-MAT-8"
+        "G6-MAT-3"
       ],
       "errorCodes": [
-        "E_T01_BIRIM",
-        "E_T01_KISA",
-        "E_T01_UZUN"
+        "E_T07_BILESIK"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L10",
+      "title": "TNT Duvarı 2: Duvar blokları",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-3"
+      ],
+      "errorCodes": [
+        "E_T21_TOPLA",
+        "E_T21_EKSIK",
+        "E_T21_CEVRE"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L11",
+      "title": "TNT Duvarı 3: Döşeme avlusu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_T10_KARO",
+        "E_T10_SAYI"
       ]
     },
     {
       "levelId": "G06-01-24-L12",
-      "title": "Metre köprüsü: tek başına",
+      "title": "TNT Duvarı 4: Eksik çarpan",
       "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-8"
+        "G6-MAT-3"
       ],
       "errorCodes": [
-        "E_T01_BIRIM",
-        "E_T01_KISA",
-        "E_T01_UZUN"
+        "E_T22_CIKAR",
+        "E_T22_CARPAN"
       ]
     },
     {
       "levelId": "G06-01-24-L13",
-      "title": "6'ya bölünen taşlar",
+      "title": "Batan Taşlar 1: 6'ya bölünen taşlar",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-2"
@@ -179,32 +176,150 @@
     },
     {
       "levelId": "G06-01-24-L14",
-      "title": "6'ya bölünen taşlar: tek başına",
-      "phase": "independent",
+      "title": "Batan Taşlar 2: 4’e bölünen taşlar",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-2"
       ],
       "errorCodes": [
-        "E_T03_UC",
-        "E_T03_IKI",
-        "E_T03_HIC"
+        "E_T23_SON"
       ]
     },
     {
       "levelId": "G06-01-24-L15",
-      "title": "Yarım köprü",
-      "phase": "guided",
+      "title": "Batan Taşlar 3: Eksik rakam taşı",
+      "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-8"
+        "G6-MAT-2"
       ],
       "errorCodes": [
-        "E_T05_KALAN"
+        "E_T08_DOKUZ"
       ]
     },
     {
       "levelId": "G06-01-24-L16",
-      "title": "Yarım köprü: tek başına",
+      "title": "Batan Taşlar 4: Kalansız taş",
       "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-2"
+      ],
+      "errorCodes": [
+        "E_T24_KALAN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L17",
+      "title": "Kasa 1: Dengeli sal",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-9"
+      ],
+      "errorCodes": [
+        "E_T14_DENGE",
+        "E_T14_SONUC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L18",
+      "title": "Kasa 2: Gizli sandıklar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-9"
+      ],
+      "errorCodes": [
+        "E_T15_GRUP",
+        "E_T15_SONUC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L19",
+      "title": "Kasa 3: Eksik çarpan kasası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-9"
+      ],
+      "errorCodes": [
+        "E_T25_CIKAR",
+        "E_T25_SONUC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L20",
+      "title": "Kasa 4: Ortak kumbara",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-9"
+      ],
+      "errorCodes": [
+        "E_T26_ARTI",
+        "E_T26_SONUC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L21",
+      "title": "Sandık Avı 1: Fıçı doldurma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T12_KOVA"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L22",
+      "title": "Sandık Avı 2: Halat düğümü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-6"
+      ],
+      "errorCodes": [
+        "E_T18_KESIR",
+        "E_T18_BOY"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L23",
+      "title": "Sandık Avı 3: Kesir kadarı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T27_PARCA",
+        "E_T27_KALAN",
+        "E_T27_PAY"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L24",
+      "title": "Sandık Avı 4: Yüzde sandığı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_T28_YUZDE",
+        "E_T28_KALAN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L25",
+      "title": "Sayı Köprüsü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_T01_BIRIM",
+        "E_T01_KISA",
+        "E_T01_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L26",
+      "title": "Sayı Kulesi 1: Yarım köprü",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-8"
       ],
@@ -213,242 +328,69 @@
       ]
     },
     {
-      "levelId": "G06-01-24-L17",
-      "title": "İki fener",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T06_KAT",
-        "E_T06_SIRA"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L18",
-      "title": "İki fener: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T06_KAT",
-        "E_T06_SIRA"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L19",
-      "title": "Asal kapı",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-3"
-      ],
-      "errorCodes": [
-        "E_T07_BILESIK",
-        "E_T07_EKSIK",
-        "E_T07_TOPLAM"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L20",
-      "title": "Asal kapı: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-3"
-      ],
-      "errorCodes": [
-        "E_T07_BILESIK",
-        "E_T07_EKSIK",
-        "E_T07_TOPLAM"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L21",
-      "title": "Eksik rakam taşı",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-2"
-      ],
-      "errorCodes": [
-        "E_T08_DOKUZ"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L22",
-      "title": "Eksik rakam taşı: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-2"
-      ],
-      "errorCodes": [
-        "E_T08_DOKUZ"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L23",
-      "title": "Döşeme avlusu",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T10_KARO",
-        "E_T10_SAYI"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L24",
-      "title": "Döşeme avlusu: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-4"
-      ],
-      "errorCodes": [
-        "E_T10_KARO",
-        "E_T10_SAYI"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L25",
-      "title": "Fıçı doldurma",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T12_KOVA"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L26",
-      "title": "Fıçı doldurma: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_T12_KOVA"
-      ]
-    },
-    {
       "levelId": "G06-01-24-L27",
-      "title": "Dengeli sal",
+      "title": "Sayı Kulesi 2: Blok kulesi",
       "phase": "guided",
       "outcomeIds": [
-        "G6-MAT-9"
+        "G6-MAT-8"
       ],
       "errorCodes": [
-        "E_T14_DENGE"
+        "E_T31_ADET"
       ]
     },
     {
       "levelId": "G06-01-24-L28",
-      "title": "Dengeli sal: tek başına",
+      "title": "Sayı Kulesi 3: Gelgit merdiveni",
       "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-9"
+        "G6-MAT-8"
       ],
       "errorCodes": [
-        "E_T14_DENGE"
+        "E_T17_KISA",
+        "E_T17_UZUN"
       ]
     },
     {
       "levelId": "G06-01-24-L29",
-      "title": "Gizli sandıklar",
-      "phase": "guided",
+      "title": "Sayı Kulesi 4: Top mesafesi",
+      "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-9"
+        "G6-MAT-8"
       ],
       "errorCodes": [
-        "E_T15_GRUP"
+        "E_T19_KM"
       ]
     },
     {
       "levelId": "G06-01-24-L30",
-      "title": "Gizli sandıklar: tek başına",
+      "title": "Big Burpo 1: Burpo’nun böleni",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_T29_BUYUK",
+        "E_T29_BOLMEZ",
+        "E_T29_KAT"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L31",
+      "title": "Big Burpo 2: Burpo’nun eşitliği",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-9"
       ],
       "errorCodes": [
-        "E_T15_GRUP"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L31",
-      "title": "Gelgit merdiveni",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T17_KISA",
-        "E_T17_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L32",
-      "title": "Gelgit merdiveni: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T17_KISA",
-        "E_T17_UZUN"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L33",
-      "title": "Halat düğümü",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-6"
-      ],
-      "errorCodes": [
-        "E_T18_KESIR",
-        "E_T18_BOY"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L34",
-      "title": "Halat düğümü: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-6"
-      ],
-      "errorCodes": [
-        "E_T18_KESIR",
-        "E_T18_BOY"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L35",
-      "title": "Top mesafesi",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T19_KM"
-      ]
-    },
-    {
-      "levelId": "G06-01-24-L36",
-      "title": "Top mesafesi: tek başına",
-      "phase": "independent",
-      "outcomeIds": [
-        "G6-MAT-8"
-      ],
-      "errorCodes": [
-        "E_T19_KM"
+        "E_T30_TOPLA",
+        "E_T30_YAKIN"
       ]
     }
   ],
   "errorToLevel": {
-    "E_T01_BIRIM": "G06-01-24-L11",
-    "E_T01_KISA": "G06-01-24-L11",
-    "E_T01_UZUN": "G06-01-24-L11",
+    "E_T01_BIRIM": "G06-01-24-L25",
+    "E_T01_KISA": "G06-01-24-L25",
+    "E_T01_UZUN": "G06-01-24-L25",
     "E_T02_DEGIL": "G06-01-24-L01",
     "E_T02_KUCUK": "G06-01-24-L01",
     "E_T03_UC": "G06-01-24-L13",
@@ -457,32 +399,54 @@
     "E_T04_BOLMEZ": "G06-01-24-L03",
     "E_T04_BUYUK": "G06-01-24-L03",
     "E_T04_ICERIK": "G06-01-24-L03",
-    "E_T05_KALAN": "G06-01-24-L15",
-    "E_T06_KAT": "G06-01-24-L17",
-    "E_T06_SIRA": "G06-01-24-L17",
-    "E_T07_BILESIK": "G06-01-24-L19",
-    "E_T07_EKSIK": "G06-01-24-L19",
-    "E_T07_TOPLAM": "G06-01-24-L19",
-    "E_T08_DOKUZ": "G06-01-24-L21",
+    "E_T05_KALAN": "G06-01-24-L26",
+    "E_T06_KAT": "G06-01-24-L04",
+    "E_T06_SIRA": "G06-01-24-L04",
+    "E_T07_BILESIK": "G06-01-24-L09",
+    "E_T08_DOKUZ": "G06-01-24-L15",
     "E_T09_BILESIK": "G06-01-24-L02",
     "E_T09_CARPIM": "G06-01-24-L02",
-    "E_T10_KARO": "G06-01-24-L23",
-    "E_T10_SAYI": "G06-01-24-L23",
-    "E_T11_KISA": "G06-01-24-L08",
-    "E_T11_UZUN": "G06-01-24-L08",
-    "E_T12_KOVA": "G06-01-24-L25",
-    "E_T13_PAY": "G06-01-24-L07",
-    "E_T14_DENGE": "G06-01-24-L27",
-    "E_T15_GRUP": "G06-01-24-L29",
-    "E_T16_INDIRIM": "G06-01-24-L09",
-    "E_T16_UCRET": "G06-01-24-L09",
-    "E_T17_KISA": "G06-01-24-L31",
-    "E_T17_UZUN": "G06-01-24-L31",
-    "E_T18_KESIR": "G06-01-24-L33",
-    "E_T18_BOY": "G06-01-24-L33",
-    "E_T19_KM": "G06-01-24-L35",
-    "E_T20_YUZDE": "G06-01-24-L10",
-    "E_T20_PAY": "G06-01-24-L10"
+    "E_T10_KARO": "G06-01-24-L11",
+    "E_T10_SAYI": "G06-01-24-L11",
+    "E_T11_KISA": "G06-01-24-L06",
+    "E_T11_UZUN": "G06-01-24-L06",
+    "E_T12_KOVA": "G06-01-24-L21",
+    "E_T13_PAY": "G06-01-24-L05",
+    "E_T14_DENGE": "G06-01-24-L17",
+    "E_T14_SONUC": "G06-01-24-L17",
+    "E_T15_GRUP": "G06-01-24-L18",
+    "E_T15_SONUC": "G06-01-24-L18",
+    "E_T16_INDIRIM": "G06-01-24-L07",
+    "E_T16_UCRET": "G06-01-24-L07",
+    "E_T17_KISA": "G06-01-24-L28",
+    "E_T17_UZUN": "G06-01-24-L28",
+    "E_T18_KESIR": "G06-01-24-L22",
+    "E_T18_BOY": "G06-01-24-L22",
+    "E_T19_KM": "G06-01-24-L29",
+    "E_T20_YUZDE": "G06-01-24-L08",
+    "E_T20_PAY": "G06-01-24-L08",
+    "E_T31_ADET": "G06-01-24-L27",
+    "E_T21_TOPLA": "G06-01-24-L10",
+    "E_T21_EKSIK": "G06-01-24-L10",
+    "E_T21_CEVRE": "G06-01-24-L10",
+    "E_T22_CIKAR": "G06-01-24-L12",
+    "E_T22_CARPAN": "G06-01-24-L12",
+    "E_T23_SON": "G06-01-24-L14",
+    "E_T24_KALAN": "G06-01-24-L16",
+    "E_T25_CIKAR": "G06-01-24-L19",
+    "E_T25_SONUC": "G06-01-24-L19",
+    "E_T26_ARTI": "G06-01-24-L20",
+    "E_T26_SONUC": "G06-01-24-L20",
+    "E_T27_PARCA": "G06-01-24-L23",
+    "E_T27_KALAN": "G06-01-24-L23",
+    "E_T27_PAY": "G06-01-24-L23",
+    "E_T28_YUZDE": "G06-01-24-L24",
+    "E_T28_KALAN": "G06-01-24-L24",
+    "E_T29_BUYUK": "G06-01-24-L30",
+    "E_T29_BOLMEZ": "G06-01-24-L30",
+    "E_T29_KAT": "G06-01-24-L30",
+    "E_T30_TOPLA": "G06-01-24-L31",
+    "E_T30_YAKIN": "G06-01-24-L31"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
