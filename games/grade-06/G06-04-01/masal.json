@@ -16,7 +16,26 @@
     "G6-ING-6",
     "G6-ING-7",
     "G6-ING-8",
-    "G6-ING-9"
+    "G6-ING-9",
+    "G6-ING-10",
+    "G6-ING-11",
+    "G6-ING-12",
+    "G6-ING-13",
+    "G6-ING-14",
+    "G6-ING-15",
+    "G6-ING-16",
+    "G6-ING-17",
+    "G6-ING-18",
+    "G6-ING-20",
+    "G6-ING-21",
+    "G6-ING-26",
+    "G6-ING-30",
+    "G6-ING-31",
+    "G6-ING-32",
+    "G6-ING-33",
+    "G6-ING-34",
+    "G6-ING-37",
+    "G6-ING-38"
   ],
   "levels": [
     {
@@ -925,50 +944,50 @@
       "errorCodes": [
         "E_INT_18"
       ]
-  },
-  {
-    "levelId": "G06-04-01-L171",
-    "title": "Repair the school event notice",
-    "phase": "guided",
-    "outcomeIds": [
-      "G6-ING-11"
-    ],
-    "errorCodes": [
-      "E_INT_23"
-    ]
-  },
-  {
-    "levelId": "G06-04-01-L173",
-    "title": "Design and test a class mini-game",
-    "phase": "guided",
-    "outcomeIds": [
-      "G6-ING-37"
-    ],
-    "errorCodes": [
-      "E_INT_25"
-    ]
-  },
-  {
-    "levelId": "G06-04-01-L174",
-    "title": "Listen, collect and deliver classroom supplies",
-    "phase": "guided",
-    "outcomeIds": [
-      "G6-ING-26"
-    ],
-    "errorCodes": [
-      "E_INT_26"
-    ]
-  },
-  {
-    "levelId": "G06-04-01-L175",
-    "title": "Review diary evidence",
-    "phase": "guided",
-    "outcomeIds": [
-      "G6-ING-32"
-    ],
-    "errorCodes": [
-      "E_INT_27"
-    ]
+    },
+    {
+      "levelId": "G06-04-01-L171",
+      "title": "Repair the school event notice",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-11"
+      ],
+      "errorCodes": [
+        "E_INT_23"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L173",
+      "title": "Design and test a class mini-game",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-37"
+      ],
+      "errorCodes": [
+        "E_INT_25"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L174",
+      "title": "Listen, collect and deliver classroom supplies",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-26"
+      ],
+      "errorCodes": [
+        "E_INT_26"
+      ]
+    },
+    {
+      "levelId": "G06-04-01-L175",
+      "title": "Review diary evidence",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-32"
+      ],
+      "errorCodes": [
+        "E_INT_27"
+      ]
     }
   ],
   "errorToLevel": {
@@ -1061,7 +1080,8 @@
     "E_INT_23": "G06-04-01-L171",
     "E_INT_25": "G06-04-01-L173",
     "E_INT_26": "G06-04-01-L174",
-    "E_INT_27": "G06-04-01-L175"
+    "E_INT_27": "G06-04-01-L175",
+    "E_INT_17": "G06-04-01-L165"
   },
   "upstream": {
     "repository": "https://github.com/kiuckhuang/cozy-room",

@@ -1,4 +1,4 @@
-/* Shared-contract metadata adapter. Gameplay is implemented in source/src and bundle.js. */
+/* Level list and error mapping for the shared contract (play order). Gameplay is in source/src. */
 window.GAME_RULES = {
   LEVELS: [
     { id: 'G06-04-01-L001' },
@@ -81,6 +81,12 @@ window.GAME_RULES = {
     { id: 'G06-04-01-L161' },
     { id: 'G06-04-01-L162' },
     { id: 'G06-04-01-L163' },
+    { id: 'G06-04-01-L165' },
+    { id: 'G06-04-01-L166' },
+    { id: 'G06-04-01-L171' },
+    { id: 'G06-04-01-L173' },
+    { id: 'G06-04-01-L174' },
+    { id: 'G06-04-01-L175' },
   ],
   ERROR_TO_LEVEL: {
     E_SCHOOL_EVENT_CONTEXT: 'G06-04-01-L001',
@@ -98,7 +104,6 @@ window.GAME_RULES = {
     E_ENG_6_1_L4_1: 'G06-04-01-L010',
     E_ENG_6_1_L4_2: 'G06-04-01-L011',
     E_ENG_6_1_L4_3: 'G06-04-01-L012',
-    E_ENG_6_1_P1_1: 'G06-04-01-L013',
     E_ENG_6_1_P1_2: 'G06-04-01-L014',
     E_ENG_6_1_P1_3: 'G06-04-01-L015',
     E_ENG_6_1_R1_1: 'G06-04-01-L016',
@@ -140,13 +145,14 @@ window.GAME_RULES = {
     E_ENG_6_1_S1_1: 'G06-04-01-L052',
     E_ENG_6_1_S1_2: 'G06-04-01-L053',
     E_ENG_6_1_S1_3: 'G06-04-01-L054',
-    E_ENG_6_1_S2_1: 'G06-04-01-L055',
+    E_ENG_6_1_P1_1: 'G06-04-01-L013',
     E_ENG_6_1_S2_2: 'G06-04-01-L056',
     E_ENG_6_1_S2_3: 'G06-04-01-L057',
     E_ENG_6_1_S3_1: 'G06-04-01-L058',
     E_ENG_6_1_S3_2: 'G06-04-01-L059',
     E_ENG_6_1_S3_3: 'G06-04-01-L060',
     E_ENG_6_1_S4_1: 'G06-04-01-L061',
+    E_ENG_6_1_S2_1: 'G06-04-01-L055',
     E_EX_SCHOOL_MAP_DETAIL: 'G06-04-01-L139',
     E_EX_SCHOOL_START_FINISH_SWAP: 'G06-04-01-L140',
     E_EX_ACTIVITY_REASON_MISMATCH: 'G06-04-01-L141',
@@ -168,5 +174,11 @@ window.GAME_RULES = {
     E_EX_TAG_TIME_HELPER: 'G06-04-01-L161',
     E_EX_PLACE_VALUE_COUNT: 'G06-04-01-L162',
     E_EX_INSTRUCTION_ACTION: 'G06-04-01-L163',
+    E_INT_18: 'G06-04-01-L166',
+    E_INT_23: 'G06-04-01-L171',
+    E_INT_25: 'G06-04-01-L173',
+    E_INT_26: 'G06-04-01-L174',
+    E_INT_27: 'G06-04-01-L175',
+    E_INT_17: 'G06-04-01-L165',
   },
 };
