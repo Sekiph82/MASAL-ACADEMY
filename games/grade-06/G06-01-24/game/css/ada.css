@@ -114,4 +114,42 @@
 #ask.far .q small{font-size:18px}
 .act.go{background:#14803f;border-color:#0c5a2b}
 .did{margin:6px 0 0;background:#1c2340;color:#fff;border-radius:12px;padding:2px 12px;font:700 18px var(--big)}
-#hearts{display:none !important}
+
+/* ---- yeniden kurgu: tek başparmak düğmesi, simge düğmeler, yükleme resmi ---- */
+body #corner{top:calc(66px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));flex-direction:row;gap:8px;width:max-content;left:auto;z-index:31}
+body #corner button,body #corner #pause{width:50px;height:50px;min-width:50px;min-height:50px;padding:11px;border-radius:15px;display:grid;place-items:center;visibility:visible;position:static}
+#corner svg{width:28px;height:28px}
+#mute[aria-pressed="false"] .off,#mute[aria-pressed="true"] .on,#voice[aria-pressed="true"] .off{display:none}
+#use,#next{position:fixed;z-index:8;font:900 30px var(--big);border:0;color:#fff;touch-action:manipulation}
+#use{right:calc(260px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));min-width:136px;height:100px;padding:0 20px;border-radius:30px;background:#14803f;border-bottom:9px solid #0d5c2d}
+#next{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));min-height:64px;padding:8px 26px;border-radius:22px;background:#1e5fae;border-bottom:8px solid #14437d;font-size:24px}
+#use[hidden],#next[hidden]{display:none}
+/* kart: tek kısa cümle, sesli oku ve ipucu */
+body #dock{max-width:min(720px,calc(100vw - 820px)) !important;min-width:380px;bottom:calc(10px + env(safe-area-inset-bottom))}
+#ask .say,#ask .bulbx{flex:none;width:48px;height:48px;border:0;border-radius:14px;display:grid;place-items:center;background:#1e5fae;color:#fff;padding:9px}
+#ask .bulbx{background:#ffd23f;color:#1c2340}
+#ask .say svg,#ask .bulbx svg{width:100%;height:100%}
+body #ask,body #ask.far{flex-direction:row;gap:12px;align-items:center;background:var(--paper);border-radius:22px;border-bottom:7px solid #d9ccb0;padding:8px 12px}
+#ask p{margin:0;font:700 21px/1.25 var(--big);color:var(--ink);text-align:left;flex:1}
+#ask p i{font-style:normal;background:#ffd23f;border-radius:8px;padding:0 7px;margin-right:6px}
+#ask[data-tone="warn"] p{color:#9d1f30}
+#ask[data-tone="ok"] p{color:#14803f}
+#ask[data-tone="warn"]{border-bottom-color:#d4526a}
+/* kart, konuşma balonu ve güç kartları aynı anda görünmez */
+body:has(#ask:not([hidden])) #bubble{display:none}
+body:has(#powers:not([hidden])) #dock{visibility:hidden}
+#goal{pointer-events:none}
+/* yükleme resmi: ada görünene kadar yalnız resim, logo, ad, ilerleme ve ses düğmesi */
+body:not(.ready) #hud,body:not(.ready) #dock,body:not(.ready) #goal,body:not(.ready) #bubble,body:not(.ready) #banner,body:not(.ready) #toasts,body:not(.ready) #voice,body:not(.ready) #pause,body:not(.ready) #use,body:not(.ready) #next{visibility:hidden !important}
+body:not(.ready) #corner{top:calc(14px + env(safe-area-inset-top))}
+#fade,#fade.on{display:block;background:#57b6f5;z-index:20;transition:opacity .75s}
+#fade .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fade .lc{position:absolute;left:0;right:0;top:2.5vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh}
+#fade .era{height:min(140px,16vh);width:auto}
+#fade .logo{font-size:min(84px,9.4vh);padding:0;line-height:1.1}
+#fade .logo span{animation:none;-webkit-text-stroke-width:min(14px,1.6vh)}
+#fade .logo span:nth-child(1){color:#ffe066}
+#fade .logo span:nth-child(2){color:#7be34f}
+#loadbar{width:min(360px,40vw);height:18px;border-radius:12px;background:#1c2340;padding:4px;box-sizing:border-box}
+#loadbar i{display:block;height:100%;border-radius:8px;background:#ffd23f;transform-origin:left;transform:scaleX(.04);transition:transform .3s}
+#fade[hidden]{display:none}

@@ -2,8 +2,8 @@
 | Soru | Durum |
 |---|---|
 | Koşma, zıplama, sandık kırma her an var mı? | Evet (kaynak) |
-| Cevap bir eylem mi? | Kalas dizme, meyve atma, taşa zıplama |
-| Dünya hemen tepki veriyor mu? | Köprü kurulur, Obur yutar/püskürtür, taş taşır/batar |
-| Yanlış cezasız mı? | Evet; bilgi ve can kaybı yok |
-| Düşman baskısı okumayı bölüyor mu? | Balçık örnek/ipucu/açıklama sırasında atılmaz |
+| Cevap dünyada bir eylem mi? | Evet; ekranda cevap düğmesi yok (kalas, meyve, ağırlık taşıma, sandık kırma, taşa zıplama, kol) |
+| Dünya hemen tepki veriyor mu? | Köprü kurulur ya da kısa/uzun kalır, Obur yutar/püskürtür, taş batar, terazi yatar |
+| Heyecan korunuyor mu? | Kalp var; kalp biterse yalnız durağa dönülür; yanlış cevap kalp götürmez |
+| Görevler arasında serbest oyun var mı? | Evet, en çok 10 dakika, istenince çıkılır |
 | Kaynakta olup burada olmayan | bölüm sonu dövüşü, evcil hayvan, yumurta, futbol/maden/kasa odaları, ada haritası, yatak/ev |

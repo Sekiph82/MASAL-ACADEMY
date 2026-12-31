@@ -1,10 +1,10 @@
 {
   "id": "g06-01-24",
   "title": "Matematik Adası",
-  "tagline": "Köprüyü kur, Obur'u doyur, sağlam taşa bas.",
+  "tagline": "Koş, taşı, kır, zıpla: matematikle adayı kurtar.",
   "knowledgeGoal": "Ortak kat ve ortak bölen, bölünebilme, uzunluk birimi ve yüzde-kesir bilgisini birleştirip bir sonuca ulaşır.",
   "genre": "3B macera",
-  "minutes": 20,
+  "minutes": 60,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -25,8 +25,8 @@
     "episodes": 3,
     "randomEpisodes": 4,
     "idleEpisodes": 3,
-    "maxSteps": 400,
-    "minWinSteps": 20,
+    "maxSteps": 1500,
+    "minWinSteps": 100,
     "rollouts": 2,
     "rolloutDepth": 6
   },
@@ -39,6 +39,6 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "add-0"
+    "firstAction": "take-0"
   }
 }

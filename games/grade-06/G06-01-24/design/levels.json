@@ -2,7 +2,7 @@
   "version": 1,
   "beats": [
     {
-      "id": "room-1",
+      "id": "T01",
       "kind": "teach",
       "intendedDifficulty": 1,
       "rules": [
@@ -12,12 +12,12 @@
         "Metre köprüsü"
       ],
       "goal": "Uzunlukları aynı birime çevirip bir boşluğu tam kapatacak parçaları seçer.",
-      "minutes": 4
+      "minutes": 3
     },
     {
-      "id": "room-2",
+      "id": "T02",
       "kind": "teach",
-      "intendedDifficulty": 2,
+      "intendedDifficulty": 1,
       "rules": [
         "K2"
       ],
@@ -25,12 +25,12 @@
         "Obur'un ortak katı"
       ],
       "goal": "İki sayının en küçük ortak katını bir durumda bulur.",
-      "minutes": 4
+      "minutes": 3
     },
     {
-      "id": "room-3",
+      "id": "T03",
       "kind": "teach",
-      "intendedDifficulty": 3,
+      "intendedDifficulty": 1,
       "rules": [
         "K3"
       ],
@@ -38,12 +38,12 @@
         "6'ya bölünen taşlar"
       ],
       "goal": "Bir sayının 6 ile bölünebildiğini 2 ve 3 ölçütlerini birlikte kullanarak belirler.",
-      "minutes": 4
+      "minutes": 3
     },
     {
-      "id": "room-4",
+      "id": "T04",
       "kind": "teach",
-      "intendedDifficulty": 4,
+      "intendedDifficulty": 1,
       "rules": [
         "K4"
       ],
@@ -51,12 +51,12 @@
         "Ortak sepetler"
       ],
       "goal": "İki çokluğu artansız paylaştıracak en büyük grup sayısını bulur ve grubun içeriğini hesaplar.",
-      "minutes": 4
+      "minutes": 3
     },
     {
-      "id": "room-5",
-      "kind": "test",
-      "intendedDifficulty": 5,
+      "id": "T05",
+      "kind": "teach",
+      "intendedDifficulty": 2,
       "rules": [
         "K5"
       ],
@@ -64,7 +64,202 @@
         "Yarım köprü"
       ],
       "goal": "Farklı birimle verilen toplam ve parçadan eksik uzunluğu bulup kurar.",
-      "minutes": 4
+      "minutes": 3
+    },
+    {
+      "id": "T06",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K6"
+      ],
+      "newConcepts": [
+        "İki fener"
+      ],
+      "goal": "İki yinelenen olayın birlikte gerçekleştiği anı ortak katla bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T07",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K7"
+      ],
+      "newConcepts": [
+        "Asal kapı"
+      ],
+      "goal": "Verilen sayılar içinde asal olanları ayırt eder.",
+      "minutes": 3
+    },
+    {
+      "id": "T08",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K8"
+      ],
+      "newConcepts": [
+        "Eksik rakam taşı"
+      ],
+      "goal": "9 ve 5 ile bölünebilmeyi birlikte sağlayan rakamı bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T09",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K9"
+      ],
+      "newConcepts": [
+        "Asal parça makinesi"
+      ],
+      "goal": "Bir sayıyı asal çarpanlarının çarpımı olarak yazar.",
+      "minutes": 3
+    },
+    {
+      "id": "T10",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K10"
+      ],
+      "newConcepts": [
+        "Döşeme avlusu"
+      ],
+      "goal": "Bir alanı artansız döşeyen en büyük kare kenarını ve karo sayısını bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T11",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K11"
+      ],
+      "newConcepts": [
+        "Yüzdelik iskele"
+      ],
+      "goal": "Bir uzunluğun yüzdesini hesaplayıp o boyu kurar.",
+      "minutes": 3
+    },
+    {
+      "id": "T12",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K12"
+      ],
+      "newConcepts": [
+        "Fıçı doldurma"
+      ],
+      "goal": "Bir doğal sayıyı birim kesre ve kesre bölüp sonucu bir durumda kullanır.",
+      "minutes": 3
+    },
+    {
+      "id": "T13",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K13"
+      ],
+      "newConcepts": [
+        "Balık paylaşımı"
+      ],
+      "goal": "Bir doğal sayı bölümünü kesir olarak ifade eder.",
+      "minutes": 3
+    },
+    {
+      "id": "T14",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K14"
+      ],
+      "newConcepts": [
+        "Dengeli sal"
+      ],
+      "goal": "Toplamadaki bilinmeyeni dengeyi koruyarak bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T15",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K15"
+      ],
+      "newConcepts": [
+        "Gizli sandıklar"
+      ],
+      "goal": "Eş bilinmeyenli bir eşitliği ters işlemlerle çözer.",
+      "minutes": 3
+    },
+    {
+      "id": "T16",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K16"
+      ],
+      "newConcepts": [
+        "İndirimli tekne"
+      ],
+      "goal": "İndirimli fiyatı yüzdeyle hesaplayıp iki seçeneği karşılaştırır.",
+      "minutes": 3
+    },
+    {
+      "id": "T17",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K17"
+      ],
+      "newConcepts": [
+        "Gelgit merdiveni"
+      ],
+      "goal": "Metre ve santimetreyi milimetreye çevirip verilen yüksekliği tam kurar.",
+      "minutes": 3
+    },
+    {
+      "id": "T18",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K18"
+      ],
+      "newConcepts": [
+        "Halat düğümü"
+      ],
+      "goal": "Eşit bölmede bir parçanın kesrini ve boyunu bulur.",
+      "minutes": 3
+    },
+    {
+      "id": "T19",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K19"
+      ],
+      "newConcepts": [
+        "Top mesafesi"
+      ],
+      "goal": "Kilometre ve metreyle verilen uzaklıkları aynı birimde toplar.",
+      "minutes": 3
+    },
+    {
+      "id": "T20",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K20"
+      ],
+      "newConcepts": [
+        "Kaptanın hazinesi"
+      ],
+      "goal": "Yüzde ve eşit paylaşımı art arda kullanan bir problemi çözer.",
+      "minutes": 3
     }
   ]
 }

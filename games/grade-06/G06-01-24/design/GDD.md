@@ -1,33 +1,46 @@
-# G06-01-24 Matematik Adası — tasarım (ilk dilim)
+# G06-01-24 Matematik Adası — tasarım
 
 Kaynak: Wildblocks (a-better-life/wildblocks, commit 8bcd299, MIT © 2026 Brandon Turner). Oyun yeniden çizilmedi; kaynağın kodu taşındı.
 
-## Kaynağı eğlenceli yapan şeyler (kaynak kodundan ve kare karşılaştırmasından)
-- Koş, zıpla, sandık kır: her an yapacak bir hareket var; düşmek hiçbir şey kaybettirmez.
-- Açılışta Koca Gurk renkleri yutar; her durak adaya renk geri getirir. Hedef ekranda görünür.
+## Kaynağı eğlenceli yapan şeyler
+- Koş, zıpla, sandık kır: her an yapacak bir hareket var.
+- Kalp, canavar vuruşu ve düşme gerçek; heyecan korunur. Kalp biterse yalnız bulunulan durağa dönülür.
+- Açılışta Koca Gurk renkleri yutar; her durak adaya renk geri getirir.
 - Canavar beslemek, köprü kurmak, taşa zıplamak: cevap bir eylemdir, dünya hemen tepki verir.
-- Mücevher, güç kartı, coşma modu, gökkuşağı kapısı: küçük ve sık ödüller.
 
 ## Döngü
-Durağa koş → görevi gör → sayıyı dünyada kur (kalas, meyve, taş) → dene → dünya tepki verir (köprü kurulur / Obur doyar ya da püskürtür / taş taşır ya da batar) → yol açılır → ganimet → sıradaki durak.
+Durağa koş → görevi gör (kartta tek kısa cümle) → dünyadaki parçaları taşı / kır / zıpla / kol çek → dünya tepki verir → yol açılır → serbest oyun → sıradaki durak.
+
+## Cevap nasıl verilir (ekranda cevap düğmesi yoktur)
+| Eylem | Kullanıldığı görevler | Yanlışta dünya |
+|---|---|---|
+| Taşı ve bırak (kalas, meyve, ağırlık, dilim, karo, küp), sonra kolu çek | çoğu görev | köprü kısa kalır ya da taşar, Obur püskürtür, terazi yatar, gülle erken/geç düşer |
+| Sandık kır, sonra kolu çek | T07 | sandıklar yeniden kapanır |
+| Taşa / levhaya zıpla | T03, T16, T18 | taş batar ya da çöker, çocuk kenara döner |
+| Doğru anda yazan kolu çek | T06 | kart hangi fenerin sönük olduğunu söyler |
+
+Başparmağın yanında tek büyük düğme (Al / Koy / Bırak / Geri al / Kır / Kolu çek) yakındaki nesneye göre çıkar. Konan parça geri alınabilir.
 
 ## Öğretim
-Her durak: örnek (Dot adımları parlatır ve nedenini yazar; yardımlı sayılır) → birlikte (ipucu) → tek başına (yardımsız doğru olana kadar yeni sayılarla aynı görev) → son durakta yeni durum. Zaman sınırı yok, hız ödülü yok. Yanlışta neden, çocuğun kurduğu sayıdan söylenir.
+Her görev bir duraktır ve iki bölümden oluşur: rehberli (ilk örnekte doğru parça parlar ve hesap dünyada toplanarak büyür; yardımlı sayılır, sonra bir tane de ipucuyla) ve tek başına (yardımsız doğru olana kadar yeni sayılarla art arda). Yanlışta neden, çocuğun kurduğu sayıdan tek cümleyle söylenir. Zaman sınırı ve hız ödülü yoktur.
 
-## Ada 1 — Güneşli Kuleler (oynanabilir)
-| Durak | Kaynaktaki parça | Matematik |
-|---|---|---|
-| 1 | sayı köprüsü | farklı birimde kalaslarla tam boşluk |
-| 2 | Chonk (meyveyle beslenen canavar) → "Obur" | en küçük ortak kat |
-| 3 | sayı taşları | 6 ile bölünme |
-| 4 | Obur, ikinci kez | en büyük ortak bölen, sepet içeriği |
-| 5 | sayı köprüsü | yarım köprü: toplam ve duran parça farklı birimde |
+## Kalpler ve kayıp
+Canavar vuruşu ve düşme kalp götürür (kaynaktaki gibi). Kalp biterse kahraman o anki durakta dolu kalple kalkar. Öğrenilen ve kurulan hiçbir şey kaybolmaz, oyun bitmez, kayıp ekranı yoktur (`ux.loss: none` bu anlamdadır). Yanlış cevap kalp götürmez; vuruşlar ve düşmeler öğrenme hatası olarak kaydedilmez.
 
-## Sonraki dünyalar (henüz yok, haritada "Yakında")
-Şapır Koyu (kesir, ondalık, yüzde), Işıltı Korusu (örüntü, cebir), Buzlu Tepeler (şekil, açı), Kor Ocağı (uzunluk, alan), Yıldız İstasyonu (veri, olasılık).
+## Serbest oyun
+Her görevden sonra durak alanında minik canavarlar, sandıklar, mücevherler ve Coş; en çok 10 dakika. "Sıradaki görev" düğmesiyle ya da sonraki durağa yürüyerek istenen an çıkılır.
+
+## Adalar
+- Güneşli Kuleler: T01–T10 (kat, bölen, bölünebilme, asal, birim).
+- Şapır Koyu: T11–T20 (yüzde, kesir, bilinmeyen, birim).
+
+Görev listesi: `LEVEL_PLAN.md`; sonraki 160 görev: `KALAN_LEVELLER.md`.
+
+## Yükleme ekranı
+Oyunun kendi adasından alınmış resim, ERA Academy logosu (değiştirilmeden), "Matematik Adası", gerçek ilerleme çubuğu ve ses düğmesi. Ada görününce resim canlı görüntüye geçer.
 
 ## Kapalı ya da alınmayanlar
 AI öğretmen, aile kaydı, ağ çağrıları, okul/öğretmen ekranları, Higgsfield land_*.glb modelleri, kayıtlı ses/müzik, aile adları, hız ödülleri, uyarlamalı "Brain".
 
 ## ERA grafik kiti
-Uygulanmadı (N/A): kaynağın kendi ışık, gölge, su, parlama ve kalite ayarı zinciri korunuyor; üstüne ikinci bir ardıl işlem eklemek aynı işi iki kez yapar. packages/game-sdk/game/era-graphics.js oyunda yüklenmez.
+Uygulanmadı (N/A): kaynağın kendi ışık, gölge, su, parlama ve kalite ayarı zinciri korunuyor; üstüne ikinci bir ardıl işlem aynı işi iki kez yapar.
