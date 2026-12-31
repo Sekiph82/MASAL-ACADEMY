@@ -138,7 +138,7 @@ def parts(name, cols, rows):
 
 
 # Boyalı saha eşyaları.
-for sheet, cols, rows, names in (('hazards', 3, 1, ['cone', 'puddle', 'glass']), ('hazards2', 3, 2, ['stone', 'bottle', 'rake', 'bike', 'goal', 'sandbag'])):
+for sheet, cols, rows, names in (('hazards', 3, 1, ['cone', 'puddle', 'glass']), ('hazards2', 3, 2, ['stone', 'bottle', 'rake', 'bike', 'goal', 'sandbag']), ('hazards3', 2, 1, ['puddle', 'glass'])):  # son tur öncekinin üstüne yazar
     if not (D / f'{sheet}.png').exists():
         continue
     for i, a in parts(sheet, cols, rows).items():

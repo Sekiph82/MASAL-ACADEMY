@@ -132,32 +132,6 @@
    }
   },
   {
-   "path": "img/glass.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-31",
-    "sha256": "eab154e121cf75afbe3ce0f93fbec8cd532a3dfdd5f8f2b6bb12cc5f74c68617",
-    "draft": "art/drafts/hazards.png",
-    "draftSha256": "441f307b7bbeafb87533a28c26e99cb728c49ce829073a73873495a8b45666ea"
-   }
-  },
-  {
-   "path": "img/puddle.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-31",
-    "sha256": "ac9679f14b5774c30e3b055442bbbdfc4247c08d46ca7200040c1a02df78b93a",
-    "draft": "art/drafts/hazards.png",
-    "draftSha256": "441f307b7bbeafb87533a28c26e99cb728c49ce829073a73873495a8b45666ea"
-   }
-  },
-  {
    "path": "img/bottle.webp",
    "kind": "sprite",
    "source": {
@@ -233,6 +207,32 @@
     "sha256": "184a95f8ba1f33a45cdb18b617965c422b0ba8f28e61ece7e4e3f3de77d2376b",
     "draft": "art/drafts/hazards2.png",
     "draftSha256": "22c3fa5588bfaaf2d0267ec7ecbba592bcf33bede21614c0bb9f54973e794007"
+   }
+  },
+  {
+   "path": "img/puddle.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-31",
+    "sha256": "d80d5c567a38d7bad5606d6b41e4b8666a34bcfa3735ecb1a64cfabe63550c56",
+    "draft": "art/drafts/hazards3.png",
+    "draftSha256": "832827976a9b4a304ae0d8c1ac597b0647cae56375a4f4dee4369b0ad8760ca2"
+   }
+  },
+  {
+   "path": "img/glass.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-31",
+    "sha256": "c79ffb884c4487f691dcc0875bc2bda18fc3d6a7a2c5c5d7998a21952a6fb138",
+    "draft": "art/drafts/hazards3.png",
+    "draftSha256": "832827976a9b4a304ae0d8c1ac597b0647cae56375a4f4dee4369b0ad8760ca2"
    }
   },
   {

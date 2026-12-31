@@ -110,8 +110,8 @@ import * as ERA from './era-graphics.js';
     if (k === 2) for (let i = 0; i < 4; i++) { const x = 34 + rnd() * 60, y = 30 + rnd() * 30; c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.fillStyle = '#ffd326'; c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill(); }
   })));
   // genişlik metre; yükseklik boyalı resmin oranından (yerde yatanlarda derinlik)
-  const ITEM = Object.fromEntries(Object.entries({ bags: 1.5, puddle: 2.6, glass: 2.2, cone: 0.75, bench: 1.9, goal: 2.2, bike: 2, stone: 1.3, rug: 2.1, bottle: 0.34, rake: 1.6 })
-    .map(([k, w]) => [k, { tex: k, w, get h() { return ((k === 'glass' ? 0.8 : 1) * w * tex[k].h) / tex[k].w; }, flat: k === 'puddle' || k === 'rake' }])); // cam kırıkları yerde yatık ezilmesin diye dik kart
+  const ITEM = Object.fromEntries(Object.entries({ bags: 1.5, puddle: 2.6, glass: 1.7, cone: 0.75, bench: 1.9, goal: 2.2, bike: 2, stone: 1.3, rug: 2.1, bottle: 0.34, rake: 1.6 })
+    .map(([k, w]) => [k, { tex: k, w, get h() { return (w * tex[k].h) / tex[k].w; }, flat: k === 'puddle' || k === 'rake' }])); // kırık şişe yatarken boyandı; ikinci kez ezilmesin diye kart
   tex.wire = D.texture(canvas(4, 4, (c) => { c.fillStyle = '#2b2a33'; c.fillRect(0, 0, 4, 4); }));
   tex.cloud = D.texture(canvas(512, 256, (c) => {
     // kendi bulutumuz: üst üste yumuşak yuvarlaklar, altı hafif gölgeli
@@ -659,7 +659,7 @@ import * as ERA from './era-graphics.js';
     prop('fountain', 7, -18, 2.1);
     for (const [n, x, z, h, f] of [['willow', -33, -20, 8.6, false], ['tree-d', -21.5, -19, 12.5, false], ['tree-b', -10, -21, 6.4, true], ['fig', 11.5, -20.5, 5.2, false], ['tree-a', 21, -19, 9.6, true], ['tree-c', 31, -20, 7.6, false]]) prop(n, x, z, h, { flip: f });
     // seyirciler
-    prop('bench', -13, -13, 1.6); prop('fans', 15.5, -13.2, 1.7); prop('rug', 3.5, -12.6, 1.15); prop('bags', -23, -8, 0.7); prop('bags', 21.8, 5.4, 0.7, { flip: true });
+    prop('bench', -13, -13, 1.6); prop('fans', 15.5, -13.2, 1.7); prop('rug', 3.5, -12.6, 1.15); prop('bags', -24.5, -13, 0.7); prop('bags', 24, -13, 0.7, { flip: true });
   }
   function goalParts(side, items) {
     const x = side * L, bx = side * (L + 1.5), h = BAR, g3 = GOAL;
@@ -712,8 +712,8 @@ import * as ERA from './era-graphics.js';
     const flip = d ? (d.side < 0) === (goal > 0) : goal > 0;
     if (age < 0.08) return { sheet: 'gk', n: 1, flip };
     if (age < 0.5) return { sheet: 'gk', n: d.high ? 3 : 2, along: true, lying: true };
-    // gol yediyse yerde kalıp topa bakar; yediği sırada uzanmadıysa ayakta arkasına bakar
-    if (beaten) return d ? { sheet: 'gk', n: age < 0.75 ? 4 : 5, along: true, lying: true } : { sheet: 'gk', n: 7, flip: goal > 0 };
+    // gol yediyse yerde kalıp topa bakar; yediği sırada uzanmadıysa diz çöker, başı önde
+    if (beaten) return d ? { sheet: 'gk', n: age < 0.75 ? 4 : 5, along: true, lying: true } : { sheet: 'gk', n: 6, flip: goal > 0 };
     if (age < 0.8) return { sheet: 'gk', n: 4, along: true, lying: true };
     if (age < 1.15) return { sheet: 'gk', n: 6, flip };
     return null;
@@ -737,7 +737,11 @@ import * as ERA from './era-graphics.js';
   const mouthOf = (gs) => { const a = D.project(gs * L, 0, -SAHA.GOAL).x, b = D.project(gs * L, 0, SAHA.GOAL).x; return [Math.min(a, b) + 3, Math.max(a, b) - 3]; };
   const inside = (x0, x1, [lo, hi]) => (x1 - x0 > hi - lo ? (lo + hi - x0 - x1) / 2 : x0 < lo ? lo - x0 : x1 > hi ? hi - x1 : 0);
   const clampZ = (z) => Math.max(-SAHA.GOAL + 0.15, Math.min(SAHA.GOAL - 0.15, z));
-  /** Uzanış/yatış yerleşimi: köşeler (ekran), eldiven noktası ve ekrandaki gövde kutusu. */
+  const BALL_R = 0.2;
+  /** Ekranda kale çizgisinin eğimi: çizgi boyunca yana kayan gövde yerden kopmaz. */
+  const lineSlope = (gs) => { const a = D.project(gs * L, 0, -SAHA.GOAL), b = D.project(gs * L, 0, SAHA.GOAL); return (b.y - a.y) / (b.x - a.x || 1); };
+  /** Uzanış/yatış yerleşimi: köşeler (ekran), eldiven noktası ve ekrandaki gövde kutusu.
+   *  Boy her karede aynıdır. Gövde ve top iki direğin arasına sığmıyorsa uzanış dikleşir, başlangıç ortaya kayar. */
   function lying(p, f, w, big = 1) {
     const d = p.dv, age = w.t - d.at, gs = p.x > 0 ? 1 : -1, x = gs * (L - PLANE), held = d.met !== undefined;
     const low = f.n >= 4, k = held || p.act === 'beaten' ? 1 : Math.max(0, Math.min(1, (age - 0.08) / 0.22));
@@ -745,16 +749,46 @@ import * as ERA from './era-graphics.js';
     // havadayken yerçekimiyle iner; yere iniş ve yatış resimleri hep yerdedir
     const fall = Math.max(0, age - 0.3), hy = low ? 0.25 : Math.max(0.3, Math.min(1.9, d.hy) - 7 * fall * fall);
     const H = D.project(x, hy, hz), F = D.project(x, low ? 0.2 : Math.max(0.15, hy * 0.3), hz - d.side * 1.9);
-    let ux = H.x - F.x, uy = H.y - F.y; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
-    const flip = ux < 0, q = pose(p.kid, f.n), m = (pt) => (flip ? [256 - pt[0], pt[1]] : pt);
-    const tip = m(q.tip), tail = m(q.tail), s = (CELL * big / 256) * (H.s + F.s) / 2; // ayaktakiyle aynı ölçek
-    const turn = Math.atan2(uy, ux) - Math.atan2(tip[1] - tail[1], tip[0] - tail[0]), c = Math.cos(turn) * s, sn = Math.sin(turn) * s;
-    const map = (pt) => [H.x + (pt[0] - tip[0]) * c - (pt[1] - tip[1]) * sn, H.y + (pt[0] - tip[0]) * sn + (pt[1] - tip[1]) * c];
-    const body = q.pts.map((pt) => map(m(pt))), xs = body.map((v) => v[0]), ys = body.map((v) => v[1]);
-    const mo = mouthOf(gs);
-    const shift = inside(Math.min(...xs), Math.max(...xs), mo);
-    const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = map(pt); return [v[0] + shift, v[1], 0]; });
-    return { corners, flip, glove: { x: H.x - ux * 12 * s + shift, y: H.y - uy * 12 * s, s: H.s }, box: { x0: Math.min(...xs) + shift, x1: Math.max(...xs) + shift, y0: Math.min(...ys), y1: Math.max(...ys) }, mouth: mouthOf(gs), mid: (hz + (hz - d.side * 1.5)) / 2 };
+    const a0 = Math.atan2(H.y - F.y, H.x - F.x), up = Math.atan2(Math.sin(-Math.PI / 2 - a0), Math.cos(-Math.PI / 2 - a0));
+    const flip = Math.cos(a0) < 0, q = pose(p.kid, f.n), m = (pt) => (flip ? [256 - pt[0], pt[1]] : pt);
+    const tip = m(q.tip), tail = m(q.tail), s = (CELL * big / 256) * D.project(x, 0, hz - d.side * 0.95).s; // ayaktakiyle aynı ölçek
+    const [lo, hi] = mouthOf(gs), r = BALL_R * H.s;
+    const place = (lambda) => {
+      const a = a0 + up * lambda, turn = a - Math.atan2(tip[1] - tail[1], tip[0] - tail[0]), c = Math.cos(turn) * s, sn = Math.sin(turn) * s;
+      const map = (pt) => [H.x + (pt[0] - tip[0]) * c - (pt[1] - tip[1]) * sn, H.y + (pt[0] - tip[0]) * sn + (pt[1] - tip[1]) * c];
+      const body = q.pts.map((pt) => map(m(pt))), glove = [H.x - Math.cos(a) * 10 * s, H.y - Math.sin(a) * 10 * s];
+      let x0 = glove[0] - r, x1 = glove[0] + r, y0 = Infinity, y1 = -Infinity;
+      for (const [vx, vy] of body) { x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); y0 = Math.min(y0, vy); y1 = Math.max(y1, vy); }
+      return { map, body, glove, x0, x1, y0, y1 };
+    };
+    const room = hi - lo - 10;
+    let at = place(0);
+    const floor = at.y1;
+    for (let i = 1; i <= 20 && at.x1 - at.x0 > room; i++) at = place(i / 20);
+    const dx = inside(at.x0, at.x1, [lo + 4, hi - 4]), dy = dx * lineSlope(gs) + Math.min(0, floor - at.y1); // ayaklar yere batmaz
+    const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = at.map(pt); return [v[0] + dx, v[1] + dy, 0]; });
+    const glove = { x: at.glove[0] + dx, y: at.glove[1] + dy, s: H.s };
+    const near = Math.min(...at.body.map(([vx, vy]) => Math.hypot(vx - at.glove[0], vy - at.glove[1])));
+    return { corners, flip, glove, box: { x0: at.x0 + dx, x1: at.x1 + dx, y0: at.y0 + dy, y1: at.y1 + dy, touch: near <= r, ratio: s / ((CELL * big / 256) * D.project(x, 0, hz - d.side * 0.95).s) }, mouth: [lo, hi] };
+  }
+  /** Ayaktaki kaleci de ağzın içinde durur: sığmıyorsa çizgi boyunca ortaya doğru kayar. */
+  function upright(p, f, size, squash, met) {
+    const gs = p.x > 0 ? 1 : -1, mouth = mouthOf(gs), sheet = f.sheet === 'gk' ? pose(p.kid, f.n) : null;
+    const pts = sheet ? sheet.pts : [[128 - 56, 40], [128 + 56, 246]]; // öbür sayfalarda dik gövde
+    const mx = (v) => (f.flip ? 256 - v : v) - 128;
+    const hand = sheet ? [mx(sheet.tip[0] - 10), sheet.tip[1] - 246] : [f.flip ? -45 : 45, -109];
+    const place = (z) => {
+      const at = D.project(p.x, 0, z), s = (CELL * size / 256) * at.s, wide = s * (1 + squash), tall = s * (1 - squash);
+      const xs = pts.map((pt) => at.x + mx(pt[0]) * wide), ys = pts.map((pt) => at.y + (pt[1] - 246) * tall);
+      const glove = { x: at.x + hand[0] * wide, y: at.y + hand[1] * tall, s: at.s };
+      if (met) { xs.push(glove.x - BALL_R * at.s, glove.x + BALL_R * at.s); }
+      return { z, at, glove, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    let r = place(clampZ(p.z));
+    while (inside(r.x0, r.x1, mouth) && Math.abs(r.z) > 0.01) r = place(r.z - Math.sign(r.z) * Math.min(0.1, Math.abs(r.z)));
+    const shift = inside(r.x0, r.x1, mouth); // ortada bile sığmazsa yana
+    r.x = p.x + shift / r.at.s; r.glove.x += shift; r.x0 += shift; r.x1 += shift; r.mouth = mouth;
+    return r;
   }
   let gloveBall = null;
   function actors(w, dt, items, time) {
@@ -784,21 +818,17 @@ import * as ERA from './era-graphics.js';
         const g = lying(p, f, w, size);
         items.push({ z: p.z, draw: () => D.quad(tx, g.corners, { ...look, flip: g.flip, screen: true }) });
         if (met) gloveBall = { ...g.glove, z: p.z };
-        if (window.__KB) window.__KB[p.id] = { ...g.box, lo: g.mouth[0], hi: g.mouth[1], n: f.n };
+        if (window.__KB) window.__KB[p.id] = { ...g.box, lo: g.mouth[0], hi: g.mouth[1], n: f.n, held: met };
         continue;
       }
-      let x = p.x;
-      if (p.keeper && Math.abs(Math.abs(p.x) - (L - PLANE)) < 1) { // kalede duran kaleci de ağzın içinde görünür
-        const at = D.project(p.x, 0, p.z), s = (CELL * size / 256) * at.s;
-        const pts = f.sheet === 'gk' ? pose(p.kid, f.n).pts : [[128 - 56, 40], [128 + 56, 246]]; // öbür sayfalarda dik gövde
-        const xs = pts.map((pt) => at.x + ((f.flip ? 256 - pt[0] : pt[0]) - 128) * s), ys = pts.map((pt) => at.y + (pt[1] - 246) * s);
-        const mouth = mouthOf(p.x > 0 ? 1 : -1), x0 = Math.min(...xs), x1 = Math.max(...xs);
-        const shift = inside(x0, x1, mouth);
-        x += shift / at.s;
-        if (met) gloveBall = { x: at.x + shift + (f.flip ? -1 : 1) * 0.35 * at.s, y: at.y - 0.85 * at.s, s: at.s, z: p.z };
-        if (window.__KB) window.__KB[p.id] = { x0: x0 + shift, x1: x1 + shift, y0: Math.min(...ys), y1: Math.max(...ys), lo: mouth[0], hi: mouth[1], n: f.sheet === 'gk' ? f.n : 'kid' };
-      }
-      items.push({ z: p.z, draw: () => D.stand(tx, x, p.z, wide, tall, look) });
+      let x = p.x, z = p.z;
+      if (p.keeper && Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6) {
+        const u = upright(p, f, size, squash, met);
+        x = u.x; z = u.z;
+        if (met) gloveBall = { ...u.glove, z };
+        if (window.__KB) window.__KB[p.id] = { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? f.n : 'kid', ratio: 1, touch: true, held: met };
+      } else if (met) gloveBall = { x: D.project(p.x, 0, p.z).x + (f.flip ? -0.35 : 0.35) * D.project(p.x, 0, p.z).s, y: D.project(p.x, 0.85, p.z).y, s: D.project(p.x, 0, p.z).s, z: p.z };
+      items.push({ z, draw: () => D.stand(tx, x, z, wide, tall, look) });
     }
     const b = w.ball;
     ballSpin += Math.hypot(b.vx, b.vz) * dt * 3 * (b.vx < 0 ? -1 : 1);
@@ -824,7 +854,7 @@ import * as ERA from './era-graphics.js';
       const pts = task.close ? [...w.players.filter((p) => !p.keeper), { x: end * L, z: -PW }, { x: end * L, z: PW }, { x: end * 9, z: 0 }]
         : [...w.players.filter((p) => !(task.sides && p.keeper)), b, ...(w.drill.spots || []), ...(w.drill.items || []),
           // yerleşim görevinde ilgili kale de görünür (hangi yarı kimin belli olsun)
-          ...(w.drill.V.kind ? [{ x: w.drill.V.kind === 'attack' ? L - 1 : -L + 1, z: 0 }] : [])];
+          ...(w.drill.V.kind ? [{ x: w.drill.V.kind === 'attack' ? L + 2 : -L - 2, z: 0 }] : [])];
       const xs = pts.map((q) => q.x), lo = Math.min(...xs), hi = Math.max(...xs), zs = pts.map((q) => q.z);
       const mid = (lo + hi) / 2; ease = 2;
       // tahta görevinde kart solda durur; saha sağdaki boşluğa sığar ve yukarıdan (taktik tahtası gibi) görünür
@@ -885,7 +915,7 @@ import * as ERA from './era-graphics.js';
     for (const o of Dr?.items || []) {
       const at = itemAt(o), base = ITEM[o.kind], m = { ...base, w: base.w * 2.3, h: base.h * 2.3 }; // yukarıdan bakışta seçilebilsin
       if (m.flat) D.flat(tex[m.tex], at.x, at.z, m.w, m.h); // kenara alınan nesne yine kendisi olarak görünür
-      else items.push({ z: at.z, draw: () => D.stand(tex[m.tex], at.x, at.z, m.w, m.h) });
+      else { D.flat(tex.shadow, at.x, at.z, m.w * 1.05, m.w * 0.34); items.push({ z: at.z, draw: () => D.stand(tex[m.tex], at.x, at.z, m.w, m.h) }); } // temas gölgesi: hiçbir nesne havada durmaz
       if (o.kind === 'goal' && o.fixed) items.push({ z: at.z + 0.05, draw: () => D.stand(tex.sandbag, at.x, at.z + 0.05, 1.3, 0.5) });
       else if (o.fixed) D.flat(tex.ringGold, at.x, at.z, 1.8, 1);
     }
@@ -909,7 +939,7 @@ import * as ERA from './era-graphics.js';
     const left = card.hidden ? 0 : card.getBoundingClientRect().right;
     for (const [sx, key, fill] of [[-L, 'ui.goal.mine', '#7ce8df'], [L, 'ui.goal.theirs', '#ffb27a']]) {
       const at = D.project(sx, BAR + 0.7, 0);
-      if (at.x > left + 20 && at.x < VW - 10) sign(t(key), at.x, at.y, fill);
+      if (at.x > 0 && at.x < VW - 10) sign(t(key), Math.max(left + 90, at.x), at.y, fill); // yazı görev kartının altında kalmaz
     }
     const a = D.project(0, 0, PW + 0.2);
     sign(`${t('ui.attack')}  →`, Math.max(left + 110, Math.min(VW - (buttonsEl.hidden ? 140 : 340), a.x)), Math.min(VH - 28, a.y + 24), '#7ce8df');

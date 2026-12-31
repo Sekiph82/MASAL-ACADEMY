@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-10-04/art/drafts",
+ "jobs": [
+  {
+   "name": "hazards3.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, film, studio, character or brand. Style: premium hand-painted 2D animation-film look, lush painterly backgrounds, warm late-afternoon summer sun from upper right, deep saturated greens, warm orange roofs, clear blue sky, soft long shadows. Friendly, not babyish. No text, no letters, no numbers, no logos, no flags, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no ground, no gradient, no vignette. No magenta, pink or purple anywhere inside the subjects. Two separate ground hazards painted for a children football pitch, side by side in 2 equal cells, wide 2:1 image, wide empty gap, nothing crosses a cell border, no grass, no cast shadow. Both are lying FLAT on the ground and seen from a high viewpoint looking down (not standing). Cell 1: a shallow muddy rain puddle: opaque dark brown-grey water, clearly a water surface with three concentric ripple rings and a few thin pale highlights, a wide rim of wet brown mud with small splashes and footprints. No sky, no clouds, no blue reflection, not a hole, nothing that looks deep. Cell 2: one broken green glass bottle lying horizontally on its side flat on the ground: the neck with cap end intact on the left, the body snapped with a jagged edge, a few small sharp shards with white glints lying close beside it. Nothing upright, nothing floating. ",
+   "references": [
+    "games/grade-06/G06-10-04/art/drafts/hazards.png"
+   ]
+  }
+ ],
+ "max_jobs": 1
+}

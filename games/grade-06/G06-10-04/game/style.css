@@ -66,7 +66,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 #buttons button { border-radius: 50%; background: var(--paper); border: 4px solid var(--navy); box-shadow: 0 6px 0 rgba(16,28,56,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; line-height: 1.05; padding: 0 8px; text-align: center; }
 #buttons button svg { width: 38px; height: 38px; }
 #buttons button.down { transform: translateY(4px); box-shadow: 0 2px 0 rgba(16,28,56,.45); background: var(--gold); }
-#buttons [data-b="sut"] { grid-area: 2 / 3; background: #ffe08a; } #buttons [data-b="pas"] { grid-area: 2 / 2; }
+#buttons [data-b="sut"] { grid-area: 2 / 3; } #buttons [data-b="pas"] { grid-area: 2 / 2; }
 #buttons [data-b="hiz"] { grid-area: 2 / 1; } #buttons [data-b="havadan"] { grid-area: 1 / 3; } #buttons [data-b="ara"] { grid-area: 1 / 2; }
 #buttons.few { grid-template-columns: 128px; grid-auto-rows: 128px; }
 #buttons.few button { grid-area: auto; font-size: 22px; } #buttons.few svg { width: 56px; height: 56px; }
