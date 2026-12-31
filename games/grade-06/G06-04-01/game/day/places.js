@@ -158,7 +158,7 @@ export function buildPlace(name) {
     const upper = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshBasicMaterial({ color: top })); upper.position.set(x * (WALL.w / 2 + 4), 3.1, WALL.z + 0.01); group.add(upper);
     const lower = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), new THREE.MeshBasicMaterial({ color: bottom })); lower.position.set(x * (WALL.w / 2 + 4), 0.55, WALL.z + 0.01); group.add(lower);
   }
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(21, 9), new THREE.MeshStandardMaterial({ map: shared(`floor:${spec.floor}`), roughness: 0.9 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(21, 9), new THREE.MeshLambertMaterial({ map: shared(`floor:${spec.floor}`) }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, WALL.z + 4.5); floor.receiveShadow = true; group.add(floor);
   return group;
 }

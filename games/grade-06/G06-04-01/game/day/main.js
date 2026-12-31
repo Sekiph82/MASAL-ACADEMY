@@ -40,9 +40,9 @@ css.textContent = `
 #day .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #day button.big{pointer-events:auto;min-height:60px;min-width:84px;padding:8px 22px;border:3px solid #b8791a;border-bottom-width:7px;border-radius:14px;background:#ffe08a;color:#3a2500;font-family:inherit;font-size:23px;font-weight:800;box-shadow:0 4px 12px #0005}
 #day button.big.line{border-color:#2f6fc4;background:#e6f1ff;color:#10305c;font-size:20px}
-#day button.big.go{border-color:#1d7a4a;background:#2fae68;color:#fff}
+#day button.big.go{border-color:#0c4a29;background:#17703f;color:#fff}
 #day .tools{z-index:3;position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;width:160px}
-#day .tools button{min-height:48px;padding:4px 10px;border:2px solid #fff8;border-radius:24px;background:#14233fe6;color:#fff;font-family:inherit;font-size:15px;font-weight:700}
+#day .tools button{min-height:48px;padding:4px 10px;border:2px solid #fff8;border-radius:24px;background:#14233fe6;color:#fff;font-family:inherit;font-size:18px;font-weight:700;white-space:nowrap}
 #day .why{max-width:100%;padding:7px 14px;border-radius:14px;background:#fff3cd;color:#4a3200;font-size:17px;font-weight:600;text-align:center}
 #day .sentence{min-width:260px;padding:6px 18px;border-radius:12px;background:#fffdf5;border:2px dashed #14233f;color:#14233f;font-size:24px;font-weight:800;text-align:center}
 #day .end{z-index:4;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);padding:22px;border-radius:24px;background:#fffdf5f5;color:#14233f;text-align:center;box-shadow:0 10px 40px #0006}
@@ -88,7 +88,7 @@ renderer.shadowMap.enabled = true;
 root.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfe0ee);
 scene.add(new THREE.HemisphereLight(0xfff6e0, 0x8a6a4a, 1.7));
-const sun = new THREE.DirectionalLight(0xfff0d0, 1.5); sun.position.set(-3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+const sun = new THREE.DirectionalLight(0xfff0d0, 1.5); sun.position.set(-3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(512, 512);
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
 
@@ -173,7 +173,7 @@ function save() {
 function act(action) {
   const before = K.api.state();
   if (!K.api.step(action)) return;
-  row.dataset.gaConfirmed = action;
+  task.dataset.gaConfirmed = action;
   const after = K.api.state();
   let wrong = false;
   for (const e of after.events) { bridge.emit(e.type, e.payload); if (e.type === 'attempt' && !e.payload.correct) wrong = true; if (e.type === 'level_completed') play('level-complete'); }
@@ -320,10 +320,13 @@ canvas.addEventListener('pointerup', (e) => {
 });
 
 const screen = (v) => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * root.clientWidth, (1 - p.y) / 2 * root.clientHeight]; };
-let last = performance.now(), clock = 0, stepAt = 0, frames = 0;
+let last = performance.now(), clock = 0, stepAt = 0, frames = 0, slow = 0;
 function loop(now) {
   if (handed && !root.isConnected) return;
   requestAnimationFrame(loop);
+  // A device that cannot keep up draws fewer pixels and no shadows, so taps stay quick.
+  if (now - last > 90) slow++; else slow = Math.max(0, slow - 1);
+  if (slow > 5 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; renderer.setPixelRatio(0.75); scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
   const width = root.clientWidth, height = root.clientHeight;
   if (canvas.width !== Math.round(width * renderer.getPixelRatio()) || canvas.height !== Math.round(height * renderer.getPixelRatio())) renderer.setSize(width, height, false);
@@ -367,8 +370,10 @@ function loop(now) {
         box2 = thing.kid ? [new THREE.Vector3(p.x - 0.45, 1.6, p.z), new THREE.Vector3(p.x + 0.45, 0.05, p.z)] : [new THREE.Vector3(p.x - thing.half, thing.top, p.z), new THREE.Vector3(p.x + thing.half, thing.bottom, p.z)];
       }
     }
-    const [x1, y1] = screen(box2[0]), [x2, y2] = screen(box2[1]);
-    Object.assign(b.style, { left: `${(x1 + x2) / 2}px`, top: `${(y1 + y2) / 2}px`, width: `${Math.max(64, x2 - x1)}px`, height: `${Math.max(64, y2 - y1)}px`, zIndex: b.classList.contains('held') ? 0 : K.S.held && !R.variant(K.S).map?.[b.dataset.spot] ? 3 : things[b.dataset.spot]?.z > -1 ? 2 : 1 });
+    // Width is read at mid height and height at the middle, so perspective does not widen boxes into each other.
+    const [a, z] = box2, mid = a.clone().lerp(z, 0.5);
+    const [x1] = screen(mid.clone().setX(a.x)), [x2] = screen(mid.clone().setX(z.x)), [, y1] = screen(mid.clone().setY(a.y)), [, y2] = screen(mid.clone().setY(z.y));
+    Object.assign(b.style, { left: `${(x1 + x2) / 2}px`, top: `${(y1 + y2) / 2}px`, width: `${Math.max(64, x2 - x1 - 8)}px`, height: `${Math.max(64, y2 - y1)}px`, zIndex: b.classList.contains('held') ? 0 : K.S.held && !R.variant(K.S).map?.[b.dataset.spot] ? 3 : things[b.dataset.spot]?.z > -1 ? 2 : 1 });
   }
   renderer.render(scene, camera);
   if (++frames === 3) window.__APP_READY__ = true;
