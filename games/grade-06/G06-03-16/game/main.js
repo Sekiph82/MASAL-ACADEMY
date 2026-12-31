@@ -540,12 +540,13 @@ function render() {
   $('next').hidden = !legal.has('next') || over; $('retie').hidden = !legal.has('retie'); $('send').hidden = !legal.has('send'); $('keep').hidden = !legal.has('keep');
   $('confirm').hidden = !legal.has('confirm'); $('isroot').hidden = !legal.has('root'); $('show').hidden = !legal.has('show'); $('run').hidden = !legal.has('run');
   const stack = BUTTONS.filter((id) => !$(id).hidden), bb = L.bubble;
-  stack.forEach((id, i) => place($(id), bb.x + bb.w - 244, stack.length > 1 ? bb.y + 10 + i * (bb.h - 96) : bb.y + bb.h / 2 - 38));
+  stack.forEach((id, i) => place($(id), bb.x + bb.w - 244, stack.length > 1 ? bb.y + bb.h - 84 - (stack.length - 1 - i) * 86 : bb.y + bb.h / 2 - 38));
   $('keep').textContent = t(it.code === 'E_UNLU_DUSMESI' ? 'ui.noFall' : 'ui.noChange');
   $('bubble').classList.toggle('with-button', stack.length > 0);
   // İlk siparişten sonraki yönlendirme: sıradaki sipariş düğmesi.
   if (S.i === 0 && !S.done && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
-  if (S.i === 0 && S.mark) $('confirm').dataset.gaPrompt = 'next'; else delete $('confirm').dataset.gaPrompt;
+  if (S.i === 0 && S.mark) $('confirm').dataset.gaPrompt = 'confirm'; else delete $('confirm').dataset.gaPrompt;
+  for (const c of hot.querySelectorAll('.cue')) c.style.display = S.mark ? 'none' : ''; // bağ işaretlenince parmak izi “Kes”e geçer
   const fb = S.fb;
   const hello = childName ? ` ${childName}` : '';
   let text = t(fb.key, { tip: task.tip, name: hello, ...(fb.vars || {}) });

@@ -92,6 +92,10 @@
           {
             "kind": "click",
             "target": "[data-ga-action=\"cut-3\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"confirm\"]"
           }
         ],
         "expect": {
