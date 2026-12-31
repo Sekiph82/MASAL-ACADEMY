@@ -16,7 +16,7 @@ Level = birbirinden farklı görev. Yalnız sayısı değişen tekrar, geçiş v
 | 5 Lav Ocağı | TNT Duvarı | Açı Kapısı | Canavar Meydanı | Sihirli Kare | Geğirme Makinesi | Sandık Avı | Futbol | ateş şeritleri |
 | 6 Yıldız İstasyonu | Uçan Canavar | Terazi | Canavar Kafesleri | Kasa | Batan Taşlar | Kim Yaptı | Canavar Meydanı | yıldız kareleri |
 
-18 ayrı küçük oyun var. Bir dünyada aynı oyun iki kez gelmez. Oyun başka dünyada geri gelince yeni konu ve yeni bir zorluk getirir (kaleci, buz, düşük yer çekimi, yeni canavar türü).
+19 ayrı küçük oyun var. Bir dünyada aynı oyun iki kez gelmez. Oyun başka dünyada geri gelince yeni konu ve yeni bir zorluk getirir (kaleci, buz, düşük yer çekimi, yeni canavar türü).
 
 ## Geçişler
 
