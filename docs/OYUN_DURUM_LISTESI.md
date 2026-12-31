@@ -6,11 +6,11 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 24 |
+| 🟢 Oynanıyor, geliştiriliyor | 25 |
 | 🟠 Yapılıyor | 8 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 46 |
-| ⚪ Başlanmadı | 59 |
+| ⚪ Başlanmadı | 58 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -59,13 +59,13 @@
 | [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
-| Işık Dedektifi | Yansıma ve yansıma kanunları | 🟠 Yapılıyor | Yayında değil. Solstice Crypt (MIT) üstünde 20 levele tamamlanıyor. |
+| Işık Dedektifi | Yansıma ve yansıma kanunları | 🟠 Yapılıyor | Yayında değil. Solstice Crypt (MIT) üstünde ilk 6 level hazır; 20’ye tamamlanacak. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
 | [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık: 0f737b6, 9 bölüm, 93 geçit; 76/100. MEB sorusu yok. 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. wood’un volkan oyunu gibi: kül kovalar, lav yakar. İlk parça (iniş, köprü durağı, serbest iniş) yapılıyor. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
@@ -93,7 +93,7 @@
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
 | Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta yayında (bf5d150a). Bağımsız inceleme 80/100, 25 farklı görev; beşi Cut the Rope tarzı ip bölümü. Plan: toplam 105 farklı görev ve 75 tekrar. Bağlı MEB sorusu yok. |
-| Baş Editör | Yazım kuralları, metin düzenleme | 🟠 Yapılıyor | Yayında değil. İkinci inceleme 77/100 (geçti), 25 bölüm, 23 farklı görev; beşi Fruit Ninja tarzı. Yayından önce yanlış bir açıklama düzeltiliyor. |
+| [Baş Editör](https://era-academy.eraacademy.workers.dev/games/G06-03-17/game/) | Yazım kuralları, metin düzenleme | 🟢 Oynanıyor, geliştiriliyor | 2026-12-31 yayınlandı; 77/100. 25 bölüm, 23 farklı görev; beşi Fruit Ninja tarzı. 20 leveli geçti: kalan levellerin planı yazıldı. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Stüdyosu | Yaratıcı hikâye oluşturma ve anlatma | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -154,7 +154,7 @@
 | Zaman ve Bilgi | Sahur, iftar, orucun kazanımları ve iftar duası | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kavram Adası | Doğduğu çevre, çocukluğu, gençliği ve Fil suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sağlıklı Seçimler | Günlük yaşamda ahlaki seçimler ve sorumluluk | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 🟠 Yapılıyor | Yayında değil. Boulder Cove tarzı 3B adada 20 görev oynanıyor; önceki inceleme 45/100, görevler yenilendi, yeni inceleme bekliyor. |
+| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 🟠 Yapılıyor | Yayında değil. Boulder Cove tarzı 3B adada 20 görev oynanıyor; inceleme 50/100. Görevler gerçek el işine çevriliyor, 30 grafik tekniğinden uyanlar ekleniyor. |
 | Karar Yolculuğu | Doğru sözlülük, adap ve nezaket | 💡 Fikri seçildi | Örnek oyun seçildi: Last Bus. Tasarımı ve yapımı başlamadı. |
 | Kültür Müzesi | Gelenek, edebiyat ve musikide dinî motifler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bilgi Hazinesi | Bütün üniteler ve dua anlamlarının tekrarı | 💡 Fikri seçildi | Örnek oyun seçildi: Arithmancy Academy. Tasarımı ve yapımı başlamadı. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; son inceleme 63/100, düzeltildi (697c435f), yeniden inceleniyor. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; üçüncü inceleme 67/100, düzeltiliyor. |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -209,7 +209,7 @@
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
 | [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta oynanıyor; bağımsız incelemede. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. Bicycle Kicks gibi 3B futbol; antrenman levelleri yapılıyor. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. Bicycle Kicks gibi futbol; 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (21b74ed6). Kaleci ve gökyüzü düzelecek, sonra inceleme. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |

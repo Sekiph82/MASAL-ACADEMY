@@ -1,3 +1,9 @@
+# 2026-12-31 — Baş Editör yayında, Türkçe harfler düzeldi
+- G06-03-17 a156b099 ilk kez yayınlandı (canlı sürüm 3eaa039f, 28 oyun). İnceleme 77/100, birim 33/33, robot pakette ve canlıda sonuna kadar oynadı, sayfa hatası yok. Kart resmi yenilendi.
+- "ı" ya da "ğ ş İ" harfleri yayındaki 12 oyunda başka yazı tipinden geliyordu (yanlış unicode-range ya da bağlanmamış ikinci dosya). `scripts/turkish-fonts.mjs` düzeltir; yayın, sync-games ve new-game içinde kendiliğinden çalışır. En çok etkilenen 10 oyun eski/yeni oynatıldı, yeni taşan yazı yok.
+- İyilik Şehri 32b66258: 50/100. Gölge Atölyesi 697c435f: 67/100. İkisi de düzeltmede. Futbol 21b74ed6: 20 level; kaleci direğin dışında görünüyor (sahip buldu), düzeltmede, sonra inceleme.
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2026-12-31 — My Daily Adventure canlıdan kaldırıldı, grafik listesi 30 teknik
 - G06-04-01 sahip kararıyla canlıdan çıktı (sürüm d2491e39, 27 oyun; eski adres 404). Neden: sorudaki zil, ziyaretçi kartı ve harita sahnede yok ya da (+) yuvarlaklarının altında. Eski sürüm Codex'indi ve tam incelemeden geçmemişti; bu, sahibine zamanında söylenmedi. Yeni sürüm (0cbc08d6) 49/100; düzeltme sırasının başında.
 - `docs/ERA_GAME_GRAPHICS.md`: sahibin 26 maddelik listesinden 18 yeni teknik eklendi, 8'i zaten vardı. Yeni on sekizin ortak kitte hazır fonksiyonu yok.
