@@ -62,6 +62,6 @@
       "goal": "Tek kuralın yettiği ve yetmediği işleri ayır.",
       "minutes": 20
     },
-    {"id": "L04a", "kind": "practice", "intendedDifficulty": 4, "rules": ["K1", "K2", "K3"], "newConcepts": ["kaydın yeri", "akıllı sistem"], "goal": "Kaydın nerede duracağına, iki kişiye neyin ulaşacağına, buluşun yerine ve neyin akıllı olduğuna karar ver.", "minutes": 16}
+    {"id": "L04a", "kind": "practice", "intendedDifficulty": 4, "rules": ["K1", "K2", "K3"], "newConcepts": ["kaydın yeri", "akıllı sistem"], "goal": "Kaydın nerede duracağına, iki kişiye neyin ulaşacağına, cihazın her durumda ne yapacağına ve neyin akıllı olduğuna karar ver.", "minutes": 16}
   ]
 }

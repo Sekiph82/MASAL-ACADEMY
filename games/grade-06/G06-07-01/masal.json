@@ -72,7 +72,7 @@
         "E_KAVRAM"
       ]
     },
-    {"levelId": "G06-07-01-L04", "title": "Yeni kararlar: kayıt, iki kişi, doğru yer, akıllı mı", "phase": "independent", "outcomeIds": ["G6-BTY-1"], "errorCodes": ["E_HAFIZA", "E_CIKTI", "E_BAG", "E_ALAN", "E_KAVRAM"]}
+    {"levelId": "G06-07-01-L04", "title": "Yeni kararlar: kayıt, iki kişi, doğru yer, akıllı mı", "phase": "independent", "outcomeIds": ["G6-BTY-1"], "errorCodes": ["E_HAFIZA", "E_CIKTI", "E_BAG", "E_KAVRAM"]}
   ],
   "errorToLevel": {
     "E_MERCEK": "G06-07-01-L01",

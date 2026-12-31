@@ -78,7 +78,7 @@ Bir oturumda en çok on iş gelir; sonra durak ekranı (çocuk isterse sürdür�
 |---|---|---|---|
 | Kaybolmayan Sera Günlüğü (M20, M2a, M2y) | kayıt nerede dursun: cihazdaki kart mı, internetteki depo mu | tablet kaybolunca kayıt gider; internetsiz yerde depo dolmaz | E_HAFIZA |
 | İki Komşu, Bir Durak (N20, N2a, N2y) | iki kişiye iki ayrı çıktı | biri dışarıda kalır | E_CIKTI |
-| Yanlış Stant (O20, O2a, O2y) | yanlış duran buluşu bul, taşı, nedenini söyle | doğru duran buluş seçilir ya da yanlış alan | E_ALAN, E_KAVRAM |
+| Önceden Söyle (O20, O2a, O2y) | verilen cihazın her durumda çalışıp çalışmayacağını denemeden söyle | cihazdan istek okuması beklenir: yalnız ölçtüğü veriye bakar | E_KAVRAM |
 | Akıllı mı, Değil mi (P20, P2a, P2y) | ölçen, karar veren, iş yapan sistemi ayır | pil ya da fiş akıllı sanılır | E_KAVRAM |
 
 ## L04–L12

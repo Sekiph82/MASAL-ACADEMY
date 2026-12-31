@@ -59,17 +59,50 @@ describe('doğruluk tablosu', () => {
     // Duş buharı nemdir: nem sözü geçen işte buhar "ıslaklık değil" diye sunulmaz.
     expect(Object.entries(tr).filter(([k, v]) => k.startsWith('A2y.') && /buhar/i.test(v as string))).toEqual([]);
   });
-  it('uzun neden doğru cevabı ele vermez: en uzun ve en kısa olma sayısı dengeli', () => {
-    const sets = BUILDS.filter((q: any) => q.level).flatMap((q: any) => {
-      const keys = q.two ? [`why.${q.id}.n.ok`, `why.${q.id}.n.x1`, `why.${q.id}.n.x2`]
-        : q.stalls ? [`why.${q.id}.${q.area[0]}`, `why.${q.id}.x1`, `why.${q.id}.x2`]
-          : q.argue ? [`why.${q.id}.ok`, `why.${q.id}.x1`, `why.${q.id}.x2`] : [];
-      return keys.length ? [keys.map((k) => (tr[k] as string).length)] : [];
+  it('neden uzunluğu doğruyu ele vermez: kısa, orta ve uzun olduğu soru sayısı birbirine yakın', () => {
+    const sets = R.JOBS.flatMap((q: any) => {
+      const list: string[][] = q.two ? [['n.ok', 'n.x1', 'n.x2']] : [];
+      if (q.stalls) for (const a of q.area) list.push([a, 'x1', 'x2']);
+      else if (q.argue) list.push(['ok', 'x1', 'x2']);
+      return list.map((keys) => keys.map((k) => (tr[`why.${q.id}.${k}`] as string).length));
     });
-    expect(sets).toHaveLength(16);
-    const longest = sets.filter(([ok, a, b]) => ok! >= Math.max(a!, b!)).length, shortest = sets.filter(([ok, a, b]) => ok! <= Math.min(a!, b!)).length;
-    expect(longest).toBeGreaterThanOrEqual(4); expect(longest).toBeLessThanOrEqual(6);
-    expect(shortest).toBeGreaterThanOrEqual(4); expect(shortest).toBeLessThanOrEqual(7);
+    const count = { long: 0, middle: 0, short: 0 };
+    for (const [ok, a, b] of sets) count[ok! >= Math.max(a!, b!) ? 'long' : ok! <= Math.min(a!, b!) ? 'short' : 'middle']++;
+    expect(sets.length).toBeGreaterThanOrEqual(24);
+    for (const n of Object.values(count)) { expect(n).toBeGreaterThanOrEqual(Math.floor(sets.length * 0.3)); expect(n).toBeLessThanOrEqual(Math.ceil(sets.length * 0.37)); }
+  });
+  it('ayırma işlerinde hiçbir sözcük tek başına cevabı ayırmaz; başlıklar da söylemez', () => {
+    // Bir sözcük iki ya da daha çok kartta geçiyorsa bu kartların hepsi aynı tarafta olamaz.
+    const words = (x: string) => new Set(x.toLocaleLowerCase('tr').split(/[^a-zçğıöşü0-9]+/).filter(Boolean));
+    const leaks = (cards: { text: string; sides: string[] }[]) => {
+      const seen = new Map<string, string[][]>();
+      for (const c of cards) for (const w of words(c.text)) seen.set(w, [...(seen.get(w) || []), c.sides]);
+      return [...seen].filter(([, l]) => l.length > 1 && l[0]!.some((k) => l.every((sides) => sides.includes(k)))).map(([w]) => w);
+    };
+    const binary = R.JOBS.filter((q: any) => q.items);
+    expect(binary.length).toBe(6);
+    const of = (q: any) => q.items.map((x: any) => ({ text: tr[`${q.id}.x.${x.id}`], sides: [String(x.yes)] }));
+    for (const q of binary) expect(leaks(of(q)), q.id).toEqual([]);
+    for (const kind of ['smart', 'predict']) expect(leaks(binary.filter((q: any) => q.kind === kind).flatMap(of)), kind).toEqual([]);
+    for (const round of ['area', 'kind']) for (const key of ['x', 'x2']) {
+      expect(leaks(R.cards(round).map((c: any) => ({ text: tr[`${key}.${c.id}`], sides: c[round] }))), `${round} ${key}`).toEqual([]);
+    }
+  });
+  it('pil boyu yazıda, resimde ve denetimde aynı', () => {
+    const size: Record<string, string> = { 'küçük pil': 'pilk', 'büyük pil': 'pilb' };
+    for (const q of BUILDS) {
+      for (const [word, m] of Object.entries(size)) {
+        const facts = [`${q.id}.need`, `${q.id}.f1`].map((k) => (tr[k] || '').toLocaleLowerCase('tr'));
+        if (q.fixed.guc && facts.some((x) => x.includes(word))) expect(q.fixed.guc, q.id).toBe(m);
+      }
+      for (const b of R.combos(q)) {
+        const res = R.simulate(q, b);
+        if (res.err !== 'E_PIL') continue;
+        const { key, long, general } = R.reasonKey(q, b, res);
+        const shown = String(tr[long] || tr[key] || tr[general]).toLocaleLowerCase('tr');
+        for (const [word, m] of Object.entries(size)) if (shown.includes(word)) expect(b.guc, `${q.id} ${shown}`).toBe(m);
+      }
+    }
   });
   it('iki müşteri: hazır cihaz birine aynen uyar, öbürüne uymaz; tek parça değişince uyar', () => {
     const jobs = BUILDS.filter((x: any) => x.two);
@@ -482,13 +515,29 @@ describe('yeni kararlar', () => {
     while (R.job(S).id !== id || S.step === 'lesson' || S.step === 'intro') act(S, [...R.goodActions(S)][0] as string);
     return S;
   };
-  it('yanlış stant: doğru yerdeki buluşu seçmek E_ALAN verir ve sahne değişmez', () => {
-    const S = at('O20');
-    expect(S.step).toBe('spot');
-    expect(act(S, 'spot-T3')[0]).toMatchObject({ type: 'attempt', payload: { errorCode: 'E_ALAN' } });
-    expect(S.step).toBe('spot');
-    act(S, 'spot-T1'); act(S, 'area-uretim'); act(S, 'why-ok');
+  it('önceden söyle: her durum için karar verilmeden denenmez; yanlış kartlar nedeniyle döner', () => {
+    const S = at('O20'), q = R.job(S);
+    expect(S.step).toBe('predict');
+    for (const x of q.items.slice(0, 3)) act(S, `yes-${x.id}`);
+    expect(ids(S)).not.toContain('check');
+    act(S, `yes-${q.items[3].id}`);
+    expect(act(S, 'check')[0]).toMatchObject({ type: 'attempt', payload: { errorCode: 'E_KAVRAM' } });
+    expect(S.back.sort()).toEqual(q.items.filter((x: any) => !x.yes).map((x: any) => x.id).sort());
+    for (const id of [...S.back]) act(S, `no-${id}`);
+    act(S, 'check');
     expect(S.records.at(-1)).toMatchObject({ id: 'O20', clean: false });
+  });
+  it('kartların sırası tohuma göre değişir', () => {
+    const orders = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => R.actions(at('P20', seed)).map((a: any) => a.id).filter((x: string) => x.startsWith('mark-')).join()));
+    expect(orders.size).toBeGreaterThan(2);
+  });
+  it.each(['spot', 'shelf', 'why'])('0ba6d50 kaydı, yanlış stant işinin "%s" adımında: tahmin işi baştan açılır ve biter', (step) => {
+    const S = at('O20');
+    const old = { ...JSON.parse(JSON.stringify(S)), step, area: 'uretim', marks: undefined, back: undefined, bay: null };
+    const s = R.upgrade(old);
+    expect(s).toMatchObject({ jid: 'O20', step: 'predict' });
+    for (const id of R.solve(s)) act(s, id);
+    expect(R.status(s)).toBe('won');
   });
   it('akıllı mı: hepsini işaretlemek ya da birini atlamak geçmez, yanlış kartlar söylenir', () => {
     const S = at('P20'), q = R.job(S);

@@ -1,6 +1,6 @@
 # Kalan leveller — G06-07-01 (plan; yazılmadı, oynanamaz)
 
-Şimdi oynanabilir: **24 farklı görev** (L01 9, L02 6, L03 5, L04 "Yeni kararlar" 4) + 35 tekrar. Oyun burada durur. Aşağıdaki L06 "İki cihazdan aç / Bulut gerekmez", L09 "İki kullanıcı", L10 "Yanlışı bul" ve "Örnek / örnek değil" satırları oyundaki L04 işlerinde ilk biçimiyle yazıldı; kalan sayılar geliştirme turunda buna göre düşülür.
+Şimdi oynanabilir: **24 farklı görev** (L01 9, L02 6, L03 5, L04 "Yeni kararlar" 4) + 35 tekrar. Oyun burada durur. Aşağıdaki L06 "İki cihazdan aç / Bulut gerekmez", L09 "İki kullanıcı", L10 "Örnek / örnek değil" satırları ("Yanlışı bul" henüz yazılmadı) oyundaki L04 işlerinde ilk biçimiyle yazıldı; kalan sayılar geliştirme turunda buna göre düşülür.
 Kalan: **44 farklı + 85 tekrar**. Hedef toplam 64 + 116 = 180. Sayılar plandır; aynı kararı yazan iki görev birleştirilir, sayı düşebilir.
 
 ## Ortak kurallar

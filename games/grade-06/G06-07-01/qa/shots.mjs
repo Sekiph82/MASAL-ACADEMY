@@ -32,11 +32,12 @@ const WRONG = {
 };
 const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [], errors = [];
+let last = 'açılış';
 try {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'tr-TR' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('ReadPixels')) errors.push(`${last}: ${m.text()}`); });
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
   await page.goto(url);
   await page.waitForFunction(() => window.__GA__ && document.fonts.status === 'loaded');
@@ -81,7 +82,7 @@ try {
     });
     for (const b of bad) problems.push(`${at}: ${b}`);
   };
-  const shot = async (n) => { await page.waitForTimeout(900); await check(n); await page.screenshot({ path: join(out, `${mode}-${n}.png`), timeout: 75000, animations: 'disabled' }); };
+  const shot = async (n) => { last = n; await page.waitForTimeout(900); await check(n); await page.screenshot({ path: join(out, `${mode}-${n}.png`), timeout: 75000, animations: 'disabled' }); };
   const setParts = async (parts, useDrag) => {
     for (const [slot, m] of Object.entries(parts)) {
       const s = await st();
@@ -111,16 +112,13 @@ try {
     }
     // Onarım işi belirtiyle açılır.
     if (s.step === 'result') { await shot(`${k}-0-belirti`); await tap('fix'); }
-    // Yanlış stant: önce doğru yerdeki buluş, sonra doğrusu, yanlış alan ve yanlış neden.
-    if (s.step === 'spot') {
-      await shot(`${k}-0-stantlar`);
-      const good = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
-      await tap(await page.evaluate((ok) => window.__GA__.legalActions().map((a) => a.id).find((x) => x.startsWith('spot-') && x !== ok), good));
-      await shot(`${k}-1-yanlis-secim`); await tap(good);
-      await shot(`${k}-2-tasi`);
-      const area = await page.evaluate(() => [...window.GAME_RULES.goodActions(window.__GA__.state())][0]);
-      await dragTo('.hand', `[data-ga-action="${area}"]`);
-      await shot(`${k}-3-neden`); await tap('why-x1'); await check(`${k} yanlış neden`); await tap('why-ok');
+    if (s.step === 'predict') {
+      await shot(`${k}-0-durumlar`);
+      const items = await page.evaluate((id) => window.GAME_RULES.JOBS.find((j) => j.id === id).items, k);
+      for (const x of items) await tap(`yes-${x.id}`);
+      await tap('check'); await shot(`${k}-1-geri`);
+      for (const x of items.filter((y) => !y.yes)) await tap(`no-${x.id}`);
+      await shot(`${k}-2-dogru`); await tap('check');
       continue;
     }
     if (s.step === 'smart') {
