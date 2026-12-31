@@ -1,4 +1,4 @@
-# 150 oyunun güncel durumu — 2026-12-31
+# 150 oyunun güncel durumu — 2027-01-01
 
 **Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 75/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
 
@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 25 |
-| 🟠 Yapılıyor | 8 |
+| 🟢 Oynanıyor, geliştiriliyor | 26 |
+| 🟠 Yapılıyor | 7 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 46 |
 | ⚪ Başlanmadı | 58 |
@@ -59,7 +59,7 @@
 | [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
-| Işık Dedektifi | Yansıma ve yansıma kanunları | 🟠 Yapılıyor | Yayında değil. Solstice Crypt (MIT) üstünde 20 level oynanıyor (e7a4a677); bağımsız incelemede. |
+| Işık Dedektifi | Yansıma ve yansıma kanunları | 🟠 Yapılıyor | Yayında değil. Solstice Crypt (MIT) üstünde 20 level oynanıyor (e7a4a677); inceleme 58/100. 15. ve 17. levelde soru hatası var, dedektif hikâyesi de güçlendiriliyor. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
 | [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık: 0f737b6, 9 bölüm, 93 geçit; 76/100. MEB sorusu yok. 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
@@ -117,7 +117,7 @@
 | Magic Library | İngilizce okuduğunu anlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Save the Planet | Çevre sorunları ve çözümleri | 💡 Fikri seçildi | Örnek oyun seçildi: Save The Forest. Tasarımı ve yapımı başlamadı. |
 | Shopping Challenge | Mahallede alışveriş ve iletişim senaryoları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (622ca6c0); inceleme 44/100. Sincap bölümleri dallara taşınıyor, görevler ormana dağılıyor. |
+| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (f669156e); inceleme 44/100, ilk beş level yenileniyor. Sincap bölümleri dallara taşınıyor, görevler ormana dağılıyor. |
 | Word Factory | Tema bazlı kelime bilgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Wordle ve kelime avı. Tasarımı ve yapımı başlamadı. |
 | Secret Agent | Dinleme ve dinlediğini anlama | 💡 Fikri seçildi | Örnek oyun seçildi: gizlilik oyunu. Tasarımı ve yapımı başlamadı. |
 | English Traveller | Konuşma ve iletişim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
@@ -184,7 +184,7 @@
 | Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
 | Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | 🟠 Yapılıyor | Yayında değil. Parçaları havada asılı 20 level oynanıyor; 71 sonrası düzeltmeler bitti (07f5d5ec), yeniden puanlanıyor. |
+| [Gölge Atölyesi](https://era-academy.eraacademy.workers.dev/games/G06-08-05/game/) | Işık, gölge ve natürmort çalışmaları | 🟢 Oynanıyor, geliştiriliyor | 2027-01-01 yayınlandı; 80/100. Shadowmatic gibi, parçaları havada asılı 20 level. Kalan levellerin planı yazıldı. |
 | Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
 | Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |

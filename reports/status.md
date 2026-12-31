@@ -1,3 +1,10 @@
+# 2027-01-01 — Gölge Atölyesi yayında
+- G06-08-05 50ce5fe8 ilk kez yayınlandı (canlı sürüm af2e852a, 29 oyun). İnceleme 80/100 (07f5d5ec); sonra iki küçük kusur düzeltildi (doğru parça seçilince değerlendirme, numara rozeti). Birim 29/29. Canlıda robot 854 adım oynadı, sayfa hatası yok; süre sınırı nedeniyle sona kadar gitmedi. 20 level iki ekran boyunda dokunarak yapımcı ajan tarafından bitirildi.
+- İncelemeden geçemeyenler, düzeltmede: Futbol 67, My Daily Adventure 61, Işık Dedektifi 58, Matematik Adası 49.
+- Termal Mühendis 8 level (9224681d); sığınak soruları elle yapılan işe çevriliyor. Sincap oyunu ilk beş level (f669156e) yenileniyor.
+- Yeni ortak kurallar: testler her soruyu kendisi çözer; açılışta cevap belli olmaz; örnek, ipucu ve geri bildirimde adı geçen her şey sahnededir; eski kayıtlar her sürümde denenir.
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2026-12-31 — Baş Editör yayında, Türkçe harfler düzeldi
 - G06-03-17 a156b099 ilk kez yayınlandı (canlı sürüm 3eaa039f, 28 oyun). İnceleme 77/100, birim 33/33, robot pakette ve canlıda sonuna kadar oynadı, sayfa hatası yok. Kart resmi yenilendi.
 - "ı" ya da "ğ ş İ" harfleri yayındaki 8 oyunda başka yazı tipinden geliyordu (4 oyunda da kullanılmayan tanımda aynı eksik vardı) (yanlış unicode-range ya da bağlanmamış ikinci dosya). `scripts/turkish-fonts.mjs` düzeltir; yayın, sync-games ve new-game içinde kendiliğinden çalışır. En çok etkilenen 10 oyun eski/yeni oynatıldı, yeni taşan yazı yok.
