@@ -195,6 +195,9 @@
     LEVELS, ERROR_TO_LEVEL, CODES, item, task, letters, cratesAt, modeOf, view, glowLen, gateOf, gated, stemParts, stamped, STUCK,
     /** Eski kayıt: artık olmayan kelimeler atlanır, sonradan eklenen işler sona eklenir. */
     migrate(S) {
+      if (!Array.isArray(S.queue)) return false;
+      if (!S.mastered || typeof S.mastered !== 'object') S.mastered = {}; // yarım kalmış kayıt oyunu durdurmasın
+      if (!S.run || typeof S.run !== 'object') S.run = { total: 0, correct: 0, independent: 0, extra: 0, streak: 0, seen: [] };
       const known = (e) => e && C.ITEMS[e.key] && C.TASKS[e.t] && [C.TASKS[e.t].demo, C.TASKS[e.t].first, ...C.TASKS[e.t].pool].includes(e.key);
       const cur = S.queue[S.i], kept = S.queue.filter(known);
       const before = S.queue.slice(0, S.i).filter(known).length;

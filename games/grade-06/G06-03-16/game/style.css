@@ -14,6 +14,8 @@ button:focus-visible { outline: 4px solid #ffd55c; outline-offset: 2px; }
 #order { flex: 1; min-width: 0; text-align: center; font-size: 26px; line-height: 1.2; }
 #dots { display: flex; gap: 6px; list-style: none; }
 #dots li { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #7a5327; }
+#dots:has(li:nth-child(9)) { gap: 3px; }
+#dots:has(li:nth-child(9)) li { width: 11px; height: 11px; border-width: 2px; }
 #dots li.done { background: var(--teal); }
 #dots li.now { background: var(--brass); }
 .tool { min-width: 104px; min-height: 72px; border-radius: 14px; background: var(--teal); color: #fff; font-size: 25px; box-shadow: inset 0 -4px 0 #0005; padding: 0 12px; }

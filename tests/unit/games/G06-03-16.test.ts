@@ -310,6 +310,10 @@ describe('G06-03-16 inceleme düzeltmeleri', () => {
     const keys = S.queue.map((e: any) => e.key);
     expect(S.done).toBe(true); expect(new Set(keys).size).toBe(keys.length);
   });
+  it('ustalık ya da tur alanı eksik kayıt oyunu durdurmaz', () => {
+    for (const f of ['mastered', 'run']) { const T: any = fresh(5); delete T[f]; expect(R.migrate(T)).toBe(true); finish(T); expect(T.done).toBe(true); }
+    expect(R.migrate({ total: {}, queue: 'x' } as any)).toBe(false);
+  });
   it('eski kayıttaki olmayan kelimeler atlanır', () => {
     const S = fresh(2); goTo(S, 'wevsiz'); const T = JSON.parse(JSON.stringify(S));
     T.queue.splice(T.i, 0, { key: 'eskiKelime', t: T.queue[T.i].t, order: null }); T.queue[T.i + 1].key = 'eskiIki';
