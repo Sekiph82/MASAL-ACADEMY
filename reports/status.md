@@ -1,3 +1,10 @@
+# 2026-12-31 — Kelime Fabrikası yayında
+- G06-03-16 bf5d150a ilk kez yayınlandı (canlı sürüm af1bade2). Bağımsız inceleme 80/100, birim 56/56, canlıda robot 25 işi sonuna kadar oynadı, sayfa hatası yok. Yeni kart resmi. Takım Menajeri (basketbol) kartındaki futbol topu da düzeldi.
+- Bilinen küçük kusurlar: üç eski görevde rastgele "öğrenildi" olasılığı %6–11; "Tek kasa seç" tabelası düşen kasayı kısa süre örtüyor. Gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi yapılmadı.
+- Matematik Adası kapsamı (sahip kararı): birinci dünya, yedi küçük oyun ve patron, 30 level; sonra bırakılır. Yol planı: `games/grade-06/G06-01-24/design/YOL_PLANI.md`.
+- Bütün oyunlarda soru ekranı ne istendiğini, ne yapılacağını ve ne kaldığını açık söyler (sahip kararı); anlaşılmayan soru önemli hatadır.
+- Baş Editör 77/100 geçti; "ya da" açıklaması düzelince yayınlanacak. Gölge Atölyesi düzeltildi (697c435f), yeniden incelemede.
+
 # 2026-12-31 — Takım Menajeri: Bicycle Kicks birebir (sahip kararı)
 - Sıradaki yeni oyun: G06-10-04 Takım Menajeri (futbol), Kültür Yolculuğu'ndan önce. Dokuz antrenman ilk dokuz level; her level bitince 10 dakika tam maç. Kod ve çizimler bizim. Çevrimiçi oyun çocuk güvenliği için yok. İlk parçanın yapımı başladı.
 - Yeni oyun sırası (sahip kararı): Takım Menajeri (futbol) → Wildlife Explorer (sincaplı oyun) → Termal Mühendis (volkan oyunu ASHLINE gibi: kül kovalar, lav yakar, düşüş serttir; bölüm aralarında serbest tam iniş) → Hazine Paylaşımı (su samuru oyunu gibi) → Harita Kaptanı (paraşüt oyunu gibi) → Kültür Yolculuğu.
