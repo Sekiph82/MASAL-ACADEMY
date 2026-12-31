@@ -43,7 +43,13 @@ Her iş kendi sahnesi ve el hareketiyle gelir (kalıp kesme, harf çarkı, prova
 | E_DA_AYRI | fotoğraf "… da/de …" anlamına döner | yer bildiriyor, bitişik |
 | E_DA_BITISIK | fotoğraf "…da/…de" (yerde) anlamına döner | "dahi" bağlacı, ayrı |
 | E_SINIR | DİZGİ HATASI damgası, bölünen yazı basılır | yalnız gereken yeri değiştir |
-| öteki kodlar | yanlış satır aynen basılır, bir okur (Sincap, Leylek, Pamuk) tepki verir | işin kuralı, en çok 20 kelime |
+| öteki kodlar | yanlış yazı o işin sonuç sahnesinde görünür (devrilen harfler, sallanan tabela, gülen kasaba, dolanan sincap…), okurun sözü üstte | işin kuralı, en çok 20 kelime |
+
+## Sonuç sahneleri
+Anlam gerçekten değişiyorsa o anlam çizilir ve “Okur bunu anladı” etiketiyle gösterilir (kitabın içinde alışveriş, ikiye bölünen gemi, kaçan kale, gözlüklü ev; 13. işte öteki resim). Anlam değişmiyorsa matbaada ya da kasabada bir aksilik gösterilir; anlam farkı iddia edilmez.
+
+## Bir baskıda birkaç karar
+2, 3, 4, 5, 9, 11, 13 ve 16. işlerde bir baskı iki ya da üç satırdan oluşur; 10. işte iki tabela yanlıştır.
 
 ## Aşama
 İlk haber `guided`, sonrakiler yardımı azalan uygulama. Sonraki sayfalarda `independent` ve `transfer`. MEB durağı ortak köprüyle sayfa sonlarında.

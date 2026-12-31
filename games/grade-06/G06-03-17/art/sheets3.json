@@ -1,0 +1,139 @@
+{
+ "n1.png": [
+  "n-2-kitap-bag",
+  "n-2-kitap-ek",
+  "n-2-dolap-ek",
+  "n-2-agac-bag",
+  "n-2-simit-bag",
+  "n-2-sokak-ek",
+  "n-3-ev",
+  "n-3-okul",
+  "n-3-sen"
+ ],
+ "n2.png": [
+  "n-3-park",
+  "n-3-dayim",
+  "n-4-bilmem",
+  "n-4-sanki",
+  "n-4-duydum",
+  "n-4-cunku",
+  "n-4-belki",
+  "n-4-demek",
+  "n-4-oysa"
+ ],
+ "n3.png": [
+  "n-6-mac",
+  "n-6-kitap",
+  "n-6-odev",
+  "n-6-takim",
+  "n-6-hava",
+  "n-6-sut",
+  "n-6-yol",
+  "n-7-hazir",
+  "n-7-gelecek"
+ ],
+ "n4.png": [
+  "n-7-okuyor",
+  "n-7-miydi",
+  "n-7-yorgun",
+  "n-7-uzgun",
+  "n-14-suc",
+  "n-14-leyla",
+  "n-14-milliyet",
+  "n-14-mai",
+  "n-14-ben"
+ ],
+ "n5.png": [
+  "n-14-dergi",
+  "n-15-cumhuriyet",
+  "n-15-anneler",
+  "n-15-kurtulus",
+  "n-15-ilkcag",
+  "n-15-lale",
+  "n-15-kurban",
+  "n-16-konyali",
+  "n-16-hicaz"
+ ],
+ "n6.png": [
+  "n-16-turkce",
+  "n-16-amper",
+  "n-16-avrupali",
+  "n-16-lira",
+  "n-16-nihavent",
+  "n-17-tdk",
+  "n-17-kg",
+  "n-17-tbmm",
+  "n-17-cm"
+ ],
+ "n7.png": [
+  "n-17-abd",
+  "n-17-km",
+  "n-18-tdk",
+  "n-18-nato",
+  "n-18-cm",
+  "n-18-unesco",
+  "n-18-kg",
+  "n-18-trt",
+  "n-18-vb"
+ ],
+ "n8.png": [
+  "n-18-m2",
+  "n-19-vb",
+  "n-19-m2",
+  "n-19-cm",
+  "n-19-alm",
+  "n-19-tdk",
+  "n-19-cm3",
+  "n-5-aksam",
+  "n-5-yarin"
+ ],
+ "o1.png": [
+  "o-kitap-bag",
+  "o-kitap-ek",
+  "o-dolap",
+  "o-simit",
+  "o-sokak",
+  "o-ev",
+  "o-gemi",
+  "o-kale",
+  "o-okul"
+ ],
+ "o2.png": [
+  "o-tabela",
+  "o-postaci",
+  "o-pazar",
+  "o-harfler",
+  "o-kutuphane",
+  "o-takvim",
+  "o-koro",
+  "o-leylek",
+  "o-telefon"
+ ],
+ "o3.png": [
+  "o-daktilo",
+  "o-lehim",
+  "o-okur",
+  "o-mercek",
+  "o-kulak",
+  "o-basmurettip",
+  "o-kalabalik",
+  "o-kagit",
+  "o-boya"
+ ],
+ "t1.png": [
+  "t-cark",
+  "t-lehim",
+  "t-telefon",
+  "t-daktilo"
+ ],
+ "t2.png": [
+  "t-raf",
+  "t-takvim",
+  "t-kasa",
+  "t-zimba"
+ ],
+ "t3.png": [
+  "t-cetvel",
+  "t-prova"
+ ]
+}

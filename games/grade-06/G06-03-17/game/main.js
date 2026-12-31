@@ -120,7 +120,7 @@ function feedbackText(S, level, it) {
   const k = S.fb.key;
   if (k === 'fb.ok' || k === 'hint.2') return t(k, { say: it.ok });
   if (k === 'hint.1') return t(k, { say: level.ask });
-  if (k === 'fb.guided') return level.guided ? t('fb.first', { name: childName ? ` ${childName}` : '' }) : t('fb.guided', { ask: level.ask });
+  if (k === 'fb.guided') return level.guided ? t('fb.first', { name: childName ? ` ${childName}` : '' }) : t(level.n <= 3 ? 'fb.guidedShow' : 'fb.guided', { ask: level.ask });
   return t(k, { means: it.means, name: childName ? ` ${childName}` : '' });
 }
 function render() {

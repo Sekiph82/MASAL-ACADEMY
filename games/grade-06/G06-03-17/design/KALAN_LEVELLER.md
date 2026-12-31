@@ -141,7 +141,7 @@ MEB sütunu: İş 110 sonrasında (bu konunun eksik koduna göre soru).
 | L104 | T.Y.6.18 | Dağcı ipine flama asar | Zigana Geçidi | büyük | E_BUYUK_YER: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
 | L105 | T.Y.6.18 | Kanal gemisine ad boyar | Süveyş Kanalı | büyük | E_BUYUK_YER: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
 | L106 | T.Y.6.18 | Uçak camından şehir etiketler | Asya Yakası | büyük | E_BUYUK_YER: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
-| L107 | T.Y.6.18 | Köy kahvesine duvar yazısı yazar | Akçaköy’den Taflan köyüne | köy adı büyük, köyü küçük | E_BUYUK_IL: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
+| L107 | T.Y.6.18 | Köy kahvesine duvar yazısı yazar | Akçaköy’ün köyü değil: Taflan köyü | köyü küçük | E_BUYUK_IL: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
 | L108 | T.Y.6.18 | Irmak boyunca kayık yazısı dizer | Dicle Irmağı | büyük | E_BUYUK_YER: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
 | L109 | T.Y.6.18 | Kısaltılmış söyleyişte yeri büyütür | Boğaz’dan geçtik | Boğaz büyük | E_BUYUK_KASIT: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
 | L110 | T.Y.6.18 | Aynı sözü organ anlamında yazar | boğazım ağrıyor | küçük | E_BUYUK_KASIT: Tür sözü ada dâhilse büyük, il/ilçe/köy küçük. | başka coğrafi tür ve harita | kabartma harita; pusula tıkırtısı |
@@ -204,11 +204,11 @@ MEB sütunu: İş 150 sonrasında (bu konunun eksik koduna göre soru).
 | L143 | T.Y.6.18 | Bayrak töreni programı dizer | Ulusal Egemenlik ve Çocuk Bayramı | ve küçük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 | L144 | T.Y.6.18 | Kandil simidi kutusu etiketler | Miraç Kandili | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 | L145 | T.Y.6.18 | Tiyatro günü davetiyesi yazar | Dünya Tiyatro Günü | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
-| L146 | T.Y.6.18 | Bilim şöleni afişi kurar | Karamanlı Türkçesi Araştırmaları Çalıştayı | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
+| L146 | T.Y.6.18 | Bilim şöleni afişi kurar | Bilgi Şöleni adlarında her söz | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 | L147 | T.Y.6.18 | Tarih şeridine olay yerleştirir | Millî Mücadele | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 | L148 | T.Y.6.18 | Edebiyat rafında dönem adlandırır | Servetifünun Dönemi’nin | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 | L149 | T.Y.6.18 | Aynı yazıda “bir savaş” yazar | eski bir savaş | küçük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
-| L150 | T.Y.6.18 | Çalıştay kapısına not asar | Millî Edebiyat Dönemi açık oturumu | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
+| L150 | T.Y.6.18 | Çalıştay kapısına not asar | Türkçe Çalıştayı | büyük | E_BUYUK_OLAY: Adın bütün sözleri büyük; sıradan söz küçük. | gün, toplantı, olay, çağ sırayla | zaman tüneli; davul sesi |
 
 ## İş 151-160: Türeyen sözler, yeni anlam, birleşikler
 MEB sütunu: İş 160 sonrasında (bu konunun eksik koduna göre soru).
@@ -247,7 +247,7 @@ MEB sütunu: İş 180 sonrasında (bu konunun eksik koduna göre soru).
 
 | İş | Kazanım | Eylem | Somut örnek | Doğru / ölçüt | Hata kodu ve neden | Tekrar nasıl değişir | Görsel / ses |
 |---|---|---|---|---|---|---|---|
-| L171 | T.Y.6.18 | Hece kartlarıyla eki kurar | BDT’ye | -ye | E_KISA_EK: Ek okunuşa uyar; noktalı ve üslüde kesme yok. | kısaltma, ek, yanlış sayısı değişir | matbaa makinesi; baskı sesi |
+| L171 | T.Y.6.18 | Bant kaydını dinleme yerine hece kartı dizer | BDT’ye | -ye | E_KISA_EK: Ek okunuşa uyar; noktalı ve üslüde kesme yok. | kısaltma, ek, yanlış sayısı değişir | matbaa makinesi; baskı sesi |
 | L172 | T.Y.6.18 | Koli etiketine ek yapıştırır | mm’den | -den | E_KISA_EK: Ek okunuşa uyar; noktalı ve üslüde kesme yok. | kısaltma, ek, yanlış sayısı değişir | matbaa makinesi; baskı sesi |
 | L173 | T.Y.6.18 | Maç tabelasına ek takar | BOTAŞ’ın | -ın | E_KISA_EK: Ek okunuşa uyar; noktalı ve üslüde kesme yok. | kısaltma, ek, yanlış sayısı değişir | matbaa makinesi; baskı sesi |
 | L174 | T.Y.6.18 | Bilim panosunda ölçü cümlesi kurar | m²ye | kesmesiz | E_KISA_NOKTA: Ek okunuşa uyar; noktalı ve üslüde kesme yok. | kısaltma, ek, yanlış sayısı değişir | matbaa makinesi; baskı sesi |

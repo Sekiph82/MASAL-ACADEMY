@@ -38,30 +38,22 @@ Sayfalar 31.12.2026'da doğrudan okundu (dizin: https://yazim.tdk.gov.tr/index.h
 | 1 | balon-bag | Muhabir: Önce uçurtma havalandı. | Balon da uçtu. |
 | 1 | vapur-ek | Muhabir: Nine yolculukta oyun havası açtı. | Vapurda dans etti. |
 | 1 | vapur-bag | Muhabir: Müzik başlayınca kimse duramadı. | Vapur da dans etti. |
-| 2 | kitap-bag | Önce kalem almıştı. | Kitap da aldı. |
-| 2 | kitap-ek | Soru: Bu bilgi nerede yazıyor? | Kitapta yazıyor. |
-| 2 | dolap-ek | Soru: Mont nerede kaldı? | Mont dolapta kaldı. |
-| 2 | agac-bag | Önce güller açmıştı. | Ağaç da çiçek açtı. |
-| 2 | simit-bag | Önce ayran almıştık. | Simit de aldık. |
-| 2 | sokak-ek | Soru: Çocuk nerede oynuyor? | Çocuk sokakta oynuyor. |
-| 3 | ev | Okulda ders çalıştı, sonra eve geldi. | Evde de ders çalıştı. |
-| 3 | okul | Parkta top oynamıştık. | Okulda da top oynadık. |
-| 3 | sen | Kardeşin bahçede bekliyor. | Sen de bahçede bekle. |
-| 3 | park | Meydanda müzik vardı. | Parkta da müzik vardı. |
-| 3 | dayim | Teyzem köyde kaldı. | Dayım da köyde kaldı. |
-| 4 | bilmem | Köşe yazısı | Bilmem ki ne yazsam? |
-| 4 | sanki | Hava haberi | Sanki kış geldi. |
-| 4 | duydum | Okul haberi | Duydum ki şenlik varmış. |
-| 4 | cunku | Spor haberi | Maç ertelendi çünkü yağmur yağdı. |
-| 4 | belki | Duyuru | Belki yarın gelir. |
-| 4 | demek | Muhabir notu | Demek ki haber doğru. |
-| 4 | oysa | Gezi yazısı | Oysaki hava güneşliydi. |
-| 5 | aksam | İki muhabir iki ayrı yazım getirdi. | Akşamki maçı kazandık. |
-| 5 | yoruldu | İki muhabir iki ayrı yazım getirdi. | Öyle yoruldu ki hemen uyudu. |
-| 5 | yarin | İki muhabir iki ayrı yazım getirdi. | Yarınki tören bahçede. |
-| 5 | gordum | İki muhabir iki ayrı yazım getirdi. | Gördüm ki herkes gelmiş. |
-| 5 | dunku | İki muhabir iki ayrı yazım getirdi. | Dünkü yarışı izledik. |
-| 5 | yoldaki | İki muhabir iki ayrı yazım getirdi. | Yoldaki tabelayı okuduk. |
+| 2 | kitap-bag+kitap-ek | İki haberin harfleri döküldü. | Kitap da aldı. ⏎ Kitapta yazıyor. |
+| 2 | dolap-ek+agac-bag | İki haberin harfleri döküldü. | Mont dolapta kaldı. ⏎ Ağaç da çiçek açtı. |
+| 2 | simit-bag+sokak-ek | İki haberin harfleri döküldü. | Simit de aldık. ⏎ Çocuk sokakta oynuyor. |
+| 2 | agac-bag+simit-bag | İki haberin harfleri döküldü. | Ağaç da çiçek açtı. ⏎ Simit de aldık. |
+| 3 | ev+okul | Provada iki satır var. | Evde de ders çalıştı. ⏎ Okulda da top oynadık. |
+| 3 | sen+park | Provada iki satır var. | Sen de bahçede bekle. ⏎ Parkta da müzik vardı. |
+| 3 | dayim+ev | Provada iki satır var. | Dayım da köyde kaldı. ⏎ Evde de ders çalıştı. |
+| 3 | okul+sen | Provada iki satır var. | Okulda da top oynadık. ⏎ Sen de bahçede bekle. |
+| 4 | bilmem+sanki+cunku | Üç haber satırı rayda bekliyor. | Bilmem ki ne yazsam? ⏎ Sanki kış geldi. ⏎ Maç ertelendi çünkü yağmur yağdı. |
+| 4 | duydum+demek+belki | Üç haber satırı rayda bekliyor. | Duydum ki şenlik varmış. ⏎ Demek ki haber doğru. ⏎ Belki yarın gelir. |
+| 4 | oysa+bilmem+duydum | Üç haber satırı rayda bekliyor. | Oysaki hava güneşliydi. ⏎ Bilmem ki ne yazsam? ⏎ Duydum ki şenlik varmış. |
+| 4 | sanki+belki+demek | Üç haber satırı rayda bekliyor. | Sanki kış geldi. ⏎ Belki yarın gelir. ⏎ Demek ki haber doğru. |
+| 5 | aksam+yoruldu | Muhabirler iki satırda anlaşamadı. | Akşamki maçı kazandık. ⏎ Öyle yoruldu ki hemen uyudu. |
+| 5 | yarin+gordum | Muhabirler iki satırda anlaşamadı. | Yarınki tören bahçede. ⏎ Gördüm ki herkes gelmiş. |
+| 5 | dunku+yoldaki | Muhabirler iki satırda anlaşamadı. | Dünkü yarışı izledik. ⏎ Yoldaki tabelayı okuduk. |
+| 5 | yoruldu+gordum | Muhabirler iki satırda anlaşamadı. | Öyle yoruldu ki hemen uyudu. ⏎ Gördüm ki herkes gelmiş. |
 | 6 | mac | Hattın ucunda takım kaptanı var. | Maçı gördün mü? |
 | 6 | kitap | Hattın ucunda kütüphaneci var. | Kitabı okudun mu? |
 | 6 | odev | Hattın ucunda sınıf başkanı var. | Ödevin bitti mi? |
@@ -79,31 +71,27 @@ Sayfalar 31.12.2026'da doğrudan okundu (dizin: https://yazim.tdk.gov.tr/index.h
 | 8 | k2 | Çırak Pamuk bu parçaları hangi sütuna asacağını bilmiyor. | Kuş yemi aldık.  •  Sen de mi geldin?  •  Hızlı mı hızlı! |
 | 8 | k3 | Çırak Pamuk bu parçaları hangi sütuna asacağını bilmiyor. | Kalemi kayboldu.  •  Tatlı mı tatlı!  •  Hamur yoğurdu. |
 | 8 | k4 | Çırak Pamuk bu parçaları hangi sütuna asacağını bilmiyor. | Zil çaldı mı koşarız.  •  Kemik buldu.  •  Uzun mu uzun bir yol. |
-| 9 | van | Tabela ustası boyayı sana bıraktı. | Van Gölü |
-| 9 | konya | Tabela ustası boyayı sana bıraktı. | Konya ili |
-| 9 | erciyes | Tabela ustası boyayı sana bıraktı. | Erciyes Dağı |
-| 9 | etimesgut | Tabela ustası boyayı sana bıraktı. | Etimesgut ilçesi |
-| 9 | tuna | Tabela ustası boyayı sana bıraktı. | Tuna Nehri |
-| 9 | taflan | Tabela ustası boyayı sana bıraktı. | Taflan köyü |
-| 9 | ege | Tabela ustası boyayı sana bıraktı. | Ege Denizi |
-| 10 | h1 | Haritada bir tabela yanlış. | Gül Sokağı  •  Galata Köprüsü  •  Taflan köyü  •  Zafer Meydanı |
-| 10 | h2 | Belediye bir tabelayı yanlış asmış. | Nene Hatun Caddesi  •  Beyazıt Kulesi  •  Konya ili  •  Yunus Emre Mahallesi |
-| 10 | h3 | Turistler bir tabelaya gülüyor. | Ankara Kalesi  •  Ziya Gökalp Bulvarı  •  Horozlu Han  •  Etimesgut ilçesi |
-| 10 | h4 | Postacı bir adreste takıldı. | İnkılap Sokağı  •  Karaköy Meydanı  •  Uzungöl beldesi  •  Mostar Köprüsü |
-| 11 | antep | Pazarcının etiketi dağıldı. | Antep fıstığı |
-| 11 | bruksel | Pazarcının etiketi dağıldı. | Brüksel lahanası |
-| 11 | van | Pazarcının etiketi dağıldı. | Van kedisi |
-| 11 | hindistan | Pazarcının etiketi dağıldı. | Hindistan cevizi |
+| 9 | van+konya | Tabela ustası boyayı sana bıraktı. | Van Gölü ⏎ Konya ili |
+| 9 | erciyes+etimesgut | Tabela ustası boyayı sana bıraktı. | Erciyes Dağı ⏎ Etimesgut ilçesi |
+| 9 | tuna+taflan | Tabela ustası boyayı sana bıraktı. | Tuna Nehri ⏎ Taflan köyü |
+| 9 | ege+konya | Tabela ustası boyayı sana bıraktı. | Ege Denizi ⏎ Konya ili |
+| 10 | h1 | Haritada iki tabela yanlış. | Gül Sokağı  •  Galata Köprüsü  •  Taflan köyü  •  Zafer Meydanı |
+| 10 | h2 | Belediye iki tabelayı yanlış asmış. | Nene Hatun Caddesi  •  Beyazıt Kulesi  •  Konya ili  •  Yunus Emre Mahallesi |
+| 10 | h3 | Turistler iki tabelaya gülüyor. | Ankara Kalesi  •  Ziya Gökalp Bulvarı  •  Horozlu Han  •  Etimesgut ilçesi |
+| 10 | h4 | Postacı iki adreste takıldı. | İnkılap Sokağı  •  Karaköy Meydanı  •  Uzungöl beldesi  •  Mostar Köprüsü |
+| 11 | antep+bruksel | Pazarcının etiketi dağıldı. | Antep fıstığı ⏎ Brüksel lahanası |
+| 11 | van+hindistan | Pazarcının etiketi dağıldı. | Van kedisi ⏎ Hindistan cevizi |
+| 11 | antep+hindistan | Pazarcının etiketi dağıldı. | Antep fıstığı ⏎ Hindistan cevizi |
+| 11 | bruksel+van | Pazarcının etiketi dağıldı. | Brüksel lahanası ⏎ Van kedisi |
 | 12 | tdk | Haber: Sözlük bu kurumdan geldi. | Türk Dil Kurumundan |
 | 12 | tbmm | Haber: Öğrenciler mektup yazdı. | Büyük Millet Meclisine |
 | 12 | kutuphane | Haber: Eski dergiler bağışlandı. | Millî Kütüphaneye |
 | 12 | yesilay | Haber: Sınıfımız başvurdu. | Yeşilay Derneğine |
 | 12 | lise | Haber: Sergi açıldı. | Çankaya Lisesinde |
-| 13 | meclis | Önceki cümle: Türkiye Büyük Millet Meclisi toplandı. | Bu yıl Meclis erken açıldı. |
-| 13 | sinifmeclis | Haber: Sınıfta bir toplantı grubu var. | Sınıfça bir meclis kurduk. |
-| 13 | kosk | Önceki cümle: Heyet Çankaya Köşkü’ne gitti. | Konuklar Köşk’ten ayrıldı. |
-| 13 | bahcekosk | Haber: Dedem bahçede çalışıyor. | Dedem bahçeye küçük bir köşk yaptı. |
-| 13 | koymeclis | Haber: Akşam köy odasında sohbet vardı. | Komşular ayrı bir meclis kurdu. |
+| 13 | meclis+sinifmeclis+bahcekosk | Üç haberde de aynı tür sözler var. | Bu yıl Meclis erken açıldı. ⏎ Sınıfça bir meclis kurduk. ⏎ Dedem bahçeye küçük bir köşk yaptı. |
+| 13 | kosk+koymeclis+meclis | Üç haberde de aynı tür sözler var. | Konuklar Köşk’ten ayrıldı. ⏎ Komşular ayrı bir meclis kurdu. ⏎ Bu yıl Meclis erken açıldı. |
+| 13 | sinifmeclis+kosk+bahcekosk | Üç haberde de aynı tür sözler var. | Sınıfça bir meclis kurduk. ⏎ Konuklar Köşk’ten ayrıldı. ⏎ Dedem bahçeye küçük bir köşk yaptı. |
+| 13 | meclis+kosk+koymeclis | Üç haberde de aynı tür sözler var. | Bu yıl Meclis erken açıldı. ⏎ Konuklar Köşk’ten ayrıldı. ⏎ Komşular ayrı bir meclis kurdu. |
 | 14 | suc | Rafta roman: suç ve ceza | Suç ve Ceza |
 | 14 | leyla | Rafta eski hikâye: leyla ile mecnun | Leyla ile Mecnun |
 | 14 | milliyet | Cümle: Dedem her sabah milliyet gazetesi okur. | Milliyet gazetesi |
@@ -116,13 +104,10 @@ Sayfalar 31.12.2026'da doğrudan okundu (dizin: https://yazim.tdk.gov.tr/index.h
 | 15 | ilkcag | Takvim yaprağının harf silindirleri döndü. | Duvarda İlk Çağ haritası asılı. |
 | 15 | lale | Takvim yaprağının harf silindirleri döndü. | Parka Lale Devri bahçesi kurdular. |
 | 15 | kurban | Takvim yaprağının harf silindirleri döndü. | Dedem Kurban Bayramı sabahı erken kalktı. |
-| 16 | konyali | Yeni öğrenci tanıtılıyor. | Konyalı arkadaşımız geldi. |
-| 16 | hicaz | Müzik köşesi | Korodan hicaz bir şarkı dinledik. |
-| 16 | turkce | Ders programı | Yarın Türkçe dersi var. |
-| 16 | amper | Bilim köşesi | Beş amperlik sigorta taktık. |
-| 16 | avrupali | Konuk haberi | Avrupalı konuklar okulu gezdi. |
-| 16 | lira | Kantin haberi | Simit on lira oldu. |
-| 16 | nihavent | Müzik köşesi | Sonra nihavent bir beste çaldı. |
+| 16 | konyali+hicaz+turkce | Üç satırda birer yuva boş. | Konyalı arkadaşımız geldi. ⏎ Korodan hicaz bir şarkı dinledik. ⏎ Yarın Türkçe dersi var. |
+| 16 | amper+avrupali+lira | Üç satırda birer yuva boş. | Beş amperlik sigorta taktık. ⏎ Avrupalı konuklar okulu gezdi. ⏎ Simit on lira oldu. |
+| 16 | nihavent+turkce+konyali | Üç satırda birer yuva boş. | Sonra nihavent bir beste çaldı. ⏎ Yarın Türkçe dersi var. ⏎ Konyalı arkadaşımız geldi. |
+| 16 | lira+hicaz+amper | Üç satırda birer yuva boş. | Simit on lira oldu. ⏎ Korodan hicaz bir şarkı dinledik. ⏎ Beş amperlik sigorta taktık. |
 | 17 | tdk | Manşete sığmıyor; kısaltman gerek. | TDK |
 | 17 | kg | Manşete sığmıyor; kısaltman gerek. | kg |
 | 17 | tbmm | Manşete sığmıyor; kısaltman gerek. | TBMM |

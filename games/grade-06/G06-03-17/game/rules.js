@@ -8,7 +8,7 @@
   const ERROR_TO_LEVEL = {};
   for (const l of C.LEVELS) for (const it of l.items) for (const s of it.slots || [{ c: l.code }]) if (!ERROR_TO_LEVEL[s.c]) ERROR_TO_LEVEL[s.c] = l.id;
   const CODES = Object.keys(ERROR_TO_LEVEL);
-  const VERSION = 2;
+  const VERSION = 3;
 
   // Üreteç durumda tutulur: sonradan eklenen tekrarlar da kayıtla aynı kalır.
   const rnd = (S) => { S.r2 = (S.r2 + 0x6d2b79f5) >>> 0; let v = S.r2; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; };
@@ -30,19 +30,15 @@
   const emit = (S, type, payload) => S.events.push({ type, payload });
   const taskId = (S) => `${level(S).id}-${S.queue[S.i].k}`;
 
-  /** İşin açılış dizilişi. Doğru baskı açılıştan anlaşılmasın diye karışık, boş ya da bazen zaten doğru gelir. */
+  /** İşin açılış dizilişi. Doğru baskı açılıştan anlaşılmasın: boş ya da her yeri ayrı ayrı rastgele. */
   function startOf(S, l, it, wrong) {
     if (it.seq) return [];
     if (l.start === 'unset') return it.slots.map(() => -1);
     const val = it.slots.map((s) => s.a);
     const flip = (i) => { val[i] = 1 - val[i]; };
     if (l.view === 'tray') { if (wrong) flip(it.daAt - 1); return val; }
-    if (l.start === 'one') { flip(int(S, val.length)); return val; }
-    if (l.start === 'some') { for (const i of shuffle(S, val.map((_, i) => i)).slice(0, wrong)) flip(i); return val; }
-    if (!wrong) return val;
-    val.forEach((_, i) => { if (rnd(S) < 0.5) flip(i); });
-    if (it.slots.every((s, i) => val[i] === s.a)) flip(int(S, val.length));
-    return val;
+    if (l.start === 'two') { for (const i of shuffle(S, val.map((_, i) => i)).slice(0, 2)) flip(i); return val; }
+    return val.map(() => int(S, 2));
   }
   /** Düzen: yazıda her tuşun sırası da karışır (görünüm için); doğru seçenek hep aynı yerde durmaz. */
   const entry = (S, l, it, wrong, guided) => ({ k: it.k, guided, start: startOf(S, l, it, wrong), order: shuffle(S, (it.seq ? it.seq.keys : [0, 1, 2, 3, 4, 5]).map((_, i) => i)) });
@@ -51,8 +47,8 @@
     const l = level(S), groups = l.n === 1 ? [1, 2, 3] : [1, 2];
     const of = (g) => l.items.filter((it) => it.g === g);
     const pick = (g) => { const a = of(g); return a[int(S, a.length)]; };
-    const wrongs = l.start === 'some' ? shuffle(S, [1, 2, 0]) : shuffle(S, [1, 1, 0]);
-    const first = entry(S, l, pick(0), l.start === 'some' ? 1 : 1, true);
+    const wrongs = shuffle(S, [1, 1, 0]);
+    const first = entry(S, l, pick(0), 1, true);
     const rest = shuffle(S, groups.filter((g) => of(g).length).map(pick));
     return [first, ...rest.map((it, i) => entry(S, l, it, wrongs[i % 3], false))];
   }
@@ -62,7 +58,7 @@
     const pool = l.items.filter((it) => it.k !== S.queue[S.i].k);
     const min = Math.min(...pool.map((it) => seen(it.k)));
     const least = pool.filter((it) => seen(it.k) === min);
-    const wrong = l.start === 'some' ? int(S, 3) : rnd(S) < 0.67 ? 1 : 0;
+    const wrong = rnd(S) < 0.67 ? 1 : 0;
     return entry(S, l, least[int(S, least.length)], wrong, false);
   }
 

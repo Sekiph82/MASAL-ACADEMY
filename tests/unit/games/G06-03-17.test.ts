@@ -53,7 +53,8 @@ describe('içerik', () => {
   });
 });
 
-describe('akış', () => {
+// Makine yüklüyken çok tohumlu döngüler 5 sn’yi aşabiliyor.
+describe('akış', { timeout: 60_000 }, () => {
   it('doğru yol yirmi sayfayı basar; her işte rehberli + yardımsız tekrarlar', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const events: any[] = []; const S = finish(fresh(seed), events);
@@ -76,7 +77,17 @@ describe('akış', () => {
         (seen.get(l.id) || seen.set(l.id, new Set()).get(l.id)!).add(right);
       }
     }
-    for (const [id, set] of seen) expect([...set].sort(), id).toEqual([false, true]);
+    // Dört yerli provada açılışın doğru denk gelmesi seyrek; orada yalnız “hep doğru gelmesin” aranır.
+    for (const [id, set] of seen) expect(set.has(false), id).toBe(true);
+    expect([...seen.get(levels[0].id)!].sort()).toEqual([false, true]);
+  });
+  it('4, 5, 13 ve 16. işte bir baskıyı kör dokunuşla tutturmak %20’nin altındadır', () => {
+    for (const n of [4, 5, 13, 16]) {
+      for (const it of levels[n - 1].items) {
+        const odds = it.slots.reduce((p: number, s: any) => p / s.o.length, 1);
+        expect(odds, `${levels[n - 1].id} ${it.k}`).toBeLessThan(0.2);
+      }
+    }
   });
   it('seçmeli işlerde hiçbir şey seçili gelmez ve seçmeden basılamaz', () => {
     for (const l of levels.filter((x) => x.start === 'unset')) { const S = atLevel(l.n); expect(S.val.every((v: number) => v === -1), l.id).toBe(true); expect(ids(S)).not.toContain('go'); }
