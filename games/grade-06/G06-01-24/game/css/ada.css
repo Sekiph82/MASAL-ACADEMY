@@ -114,3 +114,4 @@
 #ask.far .q small{font-size:18px}
 .act.go{background:#14803f;border-color:#0c5a2b}
 .did{margin:6px 0 0;background:#1c2340;color:#fff;border-radius:12px;padding:2px 12px;font:700 18px var(--big)}
+#hearts{display:none !important}

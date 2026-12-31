@@ -319,7 +319,7 @@ export function refresh() { card(); }
 
 export function powerCards() {
   if (G.mode !== 'stage' || !st) return;
-  const s = cur(), ids = shuffle(Math.random, Object.keys(POWERS).filter((k) => k === 'heart' || (s.pw[k] || 0) < 3)).slice(0, 3), box = document.getElementById('powers');
+  const s = cur(), ids = shuffle(Math.random, Object.keys(POWERS).filter((k) => k !== 'heart' && (s.pw[k] || 0) < 3)).slice(0, 3), box = document.getElementById('powers');
   sfx('power'); box.hidden = false;
   box.innerHTML = `<h2>Bir güç seç!</h2><div>${ids.map((k) => { const [n, d, ic, c] = POWERS[k], lv = k === 'heart' ? 0 : (s.pw[k] || 0); return `<button class="pw" data-k="${k}"><i style="background:${c}">${I[ic]}</i><b>${n}</b><small>${d[Math.min(lv, d.length - 1)]}</small></button>`; }).join('')}</div>`;
   const shut = () => { box.hidden = true; box.innerHTML = ''; };

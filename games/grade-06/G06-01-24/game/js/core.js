@@ -56,7 +56,8 @@ export function ring(x, y, z, r, color, dur = 0.4, th = 0.16) { const m = new T.
 export const hitCost = () => G.endless ? Math.min(4, 1 + Math.floor((G.endless - 1) / 4)) : 1; // deeper Endless floors hit harder: two hearts from floor 5, three from floor 9
 export function hurt(from, force) {
   if (H.inv > 0 || H.wildT > 0 || !G.canMove || H.stun > 0) return false; if (H.bub > 0 && !force) { H.bub = 0; H.bubT = 14 + 2 * (G.endless || 0); H.inv = 1.2; sfx('pop'); parts.burst(H.pos.x, H.pos.y + 0.9, H.pos.z, ['#8fe8ff', '#fff'], 18, { glow: 1, speed: 4 }); return false; }
-  const cost = hitCost(); H.hp -= cost; if (cost > 1) pop3(`-${cost}`, H.pos.x, H.pos.y + 2.6, H.pos.z, { h: 1.1, color: '#ff5a6e' }); H.inv = 1.7; H.combo = Math.floor(H.combo / 2); sfx('hurt'); shake(0.5); ui.vig(1); ui.hearts(Math.max(0, H.hp), H.max); if (from) { const a = Math.atan2(H.pos.x - from.x, H.pos.z - from.z); H.vx = Math.sin(a) * 7; H.vz = Math.cos(a) * 7; H.vy = 5; H.air = true; }
+  H.inv = 1.7; // platform rule: no hearts or lives — a hit only knocks the hero back
+  H.combo = Math.floor(H.combo / 2); sfx('hurt'); shake(0.5); ui.vig(1); ui.hearts(Math.max(0, H.hp), H.max); if (from) { const a = Math.atan2(H.pos.x - from.x, H.pos.z - from.z); H.vx = Math.sin(a) * 7; H.vz = Math.cos(a) * 7; H.vy = 5; H.air = true; }
   if (H.hp <= 0) G.onDown?.(); return true;
 }
 export function heal(n = 1) { H.hp = Math.min(H.max, H.hp + n); ui.hearts(H.hp, H.max); sfx('heal'); }
