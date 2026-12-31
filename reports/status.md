@@ -1,9 +1,9 @@
 # 2026-12-31 — Takım Menajeri: Bicycle Kicks birebir (sahip kararı)
 - Sıradaki yeni oyun: G06-10-04 Takım Menajeri (futbol), Kültür Yolculuğu'ndan önce. Dokuz antrenman ilk dokuz level; her level bitince 10 dakika tam maç. Kod ve çizimler bizim. Çevrimiçi oyun çocuk güvenliği için yok. İlk parçanın yapımı başladı.
-- Yeni oyun sırası (sahip kararı): Takım Menajeri (futbol) → Wildlife Explorer (sincaplı oyun) → Termal Mühendis (volkan oyunu ASHLINE gibi: kül kovalar, lav yakar, düşüş serttir; bölüm aralarında serbest tam iniş) → Kültür Yolculuğu.
+- Yeni oyun sırası (sahip kararı): Takım Menajeri (futbol) → Wildlife Explorer (sincaplı oyun) → Termal Mühendis (volkan oyunu ASHLINE gibi: kül kovalar, lav yakar, düşüş serttir; bölüm aralarında serbest tam iniş) → Hazine Paylaşımı (su samuru oyunu gibi) → Harita Kaptanı (paraşüt oyunu gibi) → Kültür Yolculuğu.
 - Kaynaklar bağlandı: Roket Mühendisi (land-the-rocket), Ekolojik Ev (walls), Wildlife Explorer (out-on-a-limb), hepsi MIT. Yarış Mühendisi planı: `docs/game-plans/YARIS_MUHENDISI_PLANI.md`.
 - Gölge Atölyesi: sahip kararıyla masaya dizme kalkıyor, parçalar bütün seviyelerde havada asılı kalacak.
-- Görev Planlayıcısı düzeltmeleri bitti (6faffe31), yeniden inceleme bekliyor.
+- Görev Planlayıcısı (G06-03-08) ilk kez yayınlandı: 6faffe31, bağımsız inceleme 78/100, birim 27/27, platform 90/90. Bilinen küçük kusurlar: görev 10 cümlesi, görev 13 ve 20 kolay tahmin, kazanım eşlemesi (görev 18, 19). Gerçek tablet, duyulan ses ve öğrenci denemesi yapılmadı.
 - Gölge Atölyesi 20 oynanabilir seviyeye ulaştı (26c4e3b8), bağımsız incelemede.
 - Ekran görüntülerindeki 19 oyunun raporu: `docs/research/X_OYUNLARI_RAPORU_2026-12-31.md`.
 

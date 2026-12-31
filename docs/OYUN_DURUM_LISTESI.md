@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 23 |
-| 🟠 Yapılıyor | 5 |
+| 🟢 Oynanıyor, geliştiriliyor | 24 |
+| 🟠 Yapılıyor | 4 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 49 |
 | ⚪ Başlanmadı | 60 |
@@ -23,7 +23,7 @@
 | Tren İstasyonu | Katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sayı Kasası | Bölünebilme kuralları | 💡 Fikri seçildi | Oyun tasarımı (Korkuluk Takımı) yazıldı. Yapımına başlanmadı. |
 | Asal Gezegen | Asal sayılar ve asal çarpanlar | 💡 Fikri seçildi | Mario tarzı platform oyunu olarak tasarlandı. Yapımına başlanmadı. |
-| Hazine Paylaşımı | Ortak bölenler | 💡 Fikri seçildi | Örnek oyun seçildi: 2048. Tasarımı ve yapımı başlamadı. |
+| Hazine Paylaşımı | Ortak bölenler | 💡 Fikri seçildi | Örnek oyun seçildi: wood’un su samuru oyunu. Tasarımı ve yapımı başlamadı. |
 | Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. pizza-imparatorlugu dalında daha yeni görevler ve testler var, henüz birleştirilmedi. |
 | Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | 📝 Görevleri yazıldı | 200 görevi 15 Aralık’ta yazıldı (pastane-ustasi dalında). Oyunun yapımına başlanmadı. |
@@ -84,7 +84,7 @@
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | 🟠 Yapılıyor | Yayında değil. İlk inceleme 54/100. İlk 5 görevde çocuğun planı artık oyunun kendisi; kalan 15 görev aynı biçimde yenileniyor. |
+| [Görev Planlayıcısı](https://era-academy.eraacademy.workers.dev/games/G06-03-08/game/) | Amaç-sonuç ilişkileri ve planlama | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 farklı görev, bağımsız incelemede 78/100. Kovandaki arılara plan yaptırılır. MEB sorusu yok; gerçek tablet ve öğrenci denemesi yapılmadı. |
 | Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
@@ -134,7 +134,7 @@
 | Bozkır Macerası | İlk Türk devletleri ve Türkistan | 💡 Fikri seçildi | Örnek oyun seçildi: BrowserQuest. Tasarımı ve yapımı başlamadı. |
 | İpek Yolu | Ticaret yolları ve kültürel etkileşim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
+| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: wood’un paraşüt oyunu. Tasarımı ve yapımı başlamadı. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
 | [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. 31 Aralık: 2c613bc, 14 bölüm, 110 özgün görev, 10 MEB sorusu; 80/100. Kalan 55 görev planlandı (design/KALAN_LEVELLER.md). |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
