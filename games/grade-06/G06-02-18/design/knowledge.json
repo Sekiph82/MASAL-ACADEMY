@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "goal": "Isınan cismin büyüyeceğini gözleme dayanarak tahmin etmek ve genleşmeye gereken kadar yer bırakmak",
+ "learner": "Genleşmeyi hiç duymamış 6. sınıf öğrencisi.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "fact",
+   "statement": "Isınan katı genleşir (boyu uzar); soğuyan büzülür.",
+   "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-24 (FB.6.5.1)",
+   "misconception": "Isınan metal küçülür ya da değişmez.",
+   "mechanic": "Deneme kirişini ısıtıp cetvelde uzamayı gözler.",
+   "verification": "game/rules.js; tests/unit/games/G06-02-18.test.ts"
+  },
+  {
+   "id": "K2",
+   "kind": "decision",
+   "statement": "Aynı kiriş ne kadar çok ısınırsa o kadar çok uzar; yapıda bu uzama kadar yer bırakılır.",
+   "source": "FB.6.5.1; design/GDD.md",
+   "misconception": "Aralık bırakmaya gerek yoktur ya da ne kadar çok olursa o kadar iyidir.",
+   "mechanic": "Gözlemden yeni sıcaklık için aralığı tahmin eder, ayarlar ve köprüden geçer.",
+   "verification": "game/surus.js köprü sonucu; aynı test"
+  },
+  {
+   "id": "K3",
+   "kind": "fact",
+   "statement": "Genleşmede tanecikler büyümez ve sayıları artmaz; daha hızlı titreşir, aralarındaki uzaklık artar.",
+   "source": "sahip kararı (brief 2026-12-31) ve genel fen bilgisi; öğretmen onayı bekler",
+   "misconception": "Isınınca tanecikler şişer.",
+   "mechanic": "Yanlıştan sonra soğuk ve sıcak çelik tanecikleri yan yana izlenir.",
+   "verification": "game/main.js particleCanvas"
+  }
+ ]
+}

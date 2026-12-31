@@ -1,0 +1,83 @@
+{
+ "id": "g06-02-18",
+ "title": "Termal Mühendis",
+ "tagline": "Külden kaç, köprüyü kur, üstünden geç",
+ "knowledgeGoal": "Isınan çeliğin uzayacağını gözleme dayanarak tahmin edip genleşmeye yer bırakmak",
+ "genre": "üçüncü şahıs yanardağ kızağı",
+ "minutes": 15,
+ "entry": "game/index.html",
+ "viewport": {
+  "width": 1400,
+  "height": 876
+ },
+ "playtest": {
+  "episodes": 2,
+  "randomEpisodes": 2,
+  "idleEpisodes": 1,
+  "maxSteps": 4000,
+  "minWinSteps": 10,
+  "rollouts": 1,
+  "rolloutDepth": 4
+ },
+ "version": "0.1.0",
+ "i18n": {
+  "locales": [
+   "tr"
+  ],
+  "default": "tr",
+  "dir": "game/i18n"
+ },
+ "onboarding": {
+  "firstAction": "level-1"
+ },
+ "engine": "plain",
+ "platforms": [
+  "tablet"
+ ],
+ "orientation": "landscape",
+ "claims": {
+  "knowledge": true,
+  "agents": false
+ },
+ "ux": {
+  "loss": "none",
+  "numericMeters": false,
+  "turnLimits": false,
+  "consequences": "reaction"
+ },
+ "look": {
+  "dimension": "3d",
+  "style": "volcanic dusk",
+  "stylisation": "procedural 3D rider, basalt slope, lava and ash",
+  "palette": [
+   "#ff6a2a",
+   "#3d3043",
+   "#17706a",
+   "#ffc27a",
+   "#140c16"
+  ],
+  "camera": "low third person chase",
+  "conceit": "volcano boarding escape"
+ },
+ "inputWitness": {
+  "version": 2,
+  "cases": [
+   {
+    "id": "start-ride",
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"level-1\"]"
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "screen"
+     ],
+     "equals": "ride"
+    }
+   }
+  ]
+ }
+}

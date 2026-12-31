@@ -1,0 +1,49 @@
+{
+ "id": "G06-02-18",
+ "subjectId": "FEN",
+ "title": "Termal Mühendis",
+ "topic": "Isının maddeleri genleştirip büzmesi",
+ "entry": "games/G06-02-18/game/index.html",
+ "status": "in_development",
+ "curriculumStatus": "partially_verified",
+ "curriculumNote": "FB.6.5.1 (genleşme ve büzülme) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Bu dilimde yalnız 1. seviye (ısınan çelik kiriş) oynanır; 20 seviyelik plan design/LEVEL_PLAN.md içindedir. Uzama miktarları oyun için yuvarlanmıştır (80 m çelikte 10 °C ≈ 1 cm) ve öğretmen onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
+ "outcomeIds": [
+  "G6-FEN-24"
+ ],
+ "levels": [
+  {
+   "levelId": "G06-02-18-L01",
+   "title": "Köprü aralığı",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_YON",
+    "E_ARALIK_DAR",
+    "E_ARALIK_GENIS"
+   ]
+  }
+ ],
+ "errorToLevel": {
+  "E_YON": "G06-02-18-L01",
+  "E_ARALIK_DAR": "G06-02-18-L01",
+  "E_ARALIK_GENIS": "G06-02-18-L01"
+ },
+ "rulesDeps": [
+  "dunya.js",
+  "surus.js"
+ ],
+ "upstream": {
+  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+  "components": [
+   "ga-kernel.js (ga init kopyası)",
+   "ga validate"
+  ],
+  "customCodeRationale": "Upstream şablonlarında gerçek zamanlı 3B yamaç sürüşü yoktur. Sürüş benzetimi, dünya, yolcu, kül bulutu ve sesler bu oyun için yazıldı. Çizim için resmî three.js paketi (MIT) kullanılır."
+ },
+ "assetLicenses": [
+  "project-original",
+  "MIT"
+ ]
+}

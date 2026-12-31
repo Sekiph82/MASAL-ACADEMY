@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "era/logo-era.webp",
+   "kind": "logo",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c",
+    "note": "apps/academy/public/brand/logo-era.webp kopyası"
+   }
+  },
+  {
+   "path": "three/three.module.js",
+   "kind": "library",
+   "source": {
+    "kind": "third-party",
+    "license": "MIT",
+    "note": "three.js r187, lisans: assets/three/LICENSE",
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b"
+   }
+  },
+  {
+   "path": "three/three.core.js",
+   "kind": "library",
+   "source": {
+    "kind": "third-party",
+    "license": "MIT",
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b"
+   }
+  },
+  {
+   "path": "era/dunya.jpg",
+   "kind": "image",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "oyunun kendi ekran görüntüsü",
+    "sha256": "e6f6bc5cb0f7fd4d038cd93fa4493689ada81e8d5a0811c29f98d8e4e66ff15f"
+   }
+  }
+ ]
+}

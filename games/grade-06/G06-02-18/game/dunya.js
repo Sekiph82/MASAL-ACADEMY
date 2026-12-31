@@ -1,0 +1,100 @@
+// Termal Mühendis (G06-02-18) — yamaçların saf tanımı. s: iniş yönünde yol (m), x: yana (sağ +).
+// Çizim de çarpışma da aynı yükseklik işlevini kullanır.
+(() => {
+  'use strict';
+  const SLOPE = 0.36;
+  const hash = (i, j) => { let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function noise(x, y) {
+    const i = Math.floor(x), j = Math.floor(y), a = smooth(x - i), b = smooth(y - j);
+    return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b;
+  }
+
+  // Elle yerleştirilen tehlikeler. lav: [s0, s1, merkezX, yarıGenişlik]; ray: [s0, s1, x]; kaya: [s, x, yarıçap];
+  // rampa: [s, x, uzunluk, yükseklik, yarıGenişlik]; bomba: [s, x]
+  const rocks = (list) => list.map(([s, x, r]) => ({ s, x, r }));
+  const COURSES = {
+    ders: {
+      id: 'ders', len: 420, shelter: 205,
+      bridge: { a: 248, b: 318, x: 0, hw: 5.5 }, deck: null,
+      lava: [[55, 130, 9, 5.5], [150, 196, -11, 4], [346, 410, -9, 5]],
+      rails: [{ s0: 100, s1: 132, x: -5 }, { s0: 340, s1: 368, x: 4 }],
+      rocks: rocks([[48, -7, 1.6], [72, -1, 1.3], [92, -12, 2.2], [112, 2, 1.2], [140, 6, 1.7], [158, -3, 1.3], [178, 9, 2], [190, 2, 1.1], [356, -2, 1.4], [380, 8, 1.8], [396, -5, 1.3]]),
+      ramps: [{ s: 82, x: -6, len: 6, h: 1.3, hw: 3.2 }, { s: 168, x: 1, len: 7, h: 1.7, hw: 3.6 }],
+      bombs: [{ s: 130, x: -9 }, { s: 372, x: -1 }],
+    },
+    serbest: {
+      id: 'serbest', len: 1060, shelter: null,
+      bridge: null, deck: { lip: 985, a: 1004, b: 1070, y: 11 },
+      lava: [[40, 175, -12, 6], [300, 345, 8, 3.5], [420, 640, 0, 4.2], [700, 760, -10, 5], [790, 870, 9, 5], [900, 960, -7, 4]],
+      rails: [{ s0: 120, s1: 150, x: 3 }, { s0: 480, s1: 525, x: -7.5 }, { s0: 565, s1: 610, x: 7.5 }, { s0: 668, s1: 715, x: 1 }, { s0: 740, s1: 775, x: 5 }, { s0: 880, s1: 912, x: 2 }],
+      rocks: rocks([[55, 8, 1.8], [78, -2, 1.2], [96, 6, 1.4], [140, -5, 1.6], [170, 10, 2.2], [198, -1, 1.3], [214, 8, 1.7], [236, -9, 2], [252, 3, 1.2], [276, -4, 1.5], [292, 11, 2], [318, -8, 1.6], [352, 1, 1.4], [366, -12, 2.2], [388, 7, 1.5], [408, -3, 1.2], [470, 12, 1.6], [462, -10, 1.8], [540, 9, 1.5], [548, -11, 2], [630, -9, 1.7], [656, 8, 1.9], [690, -6, 1.3], [704, 9, 2.1], [726, -2, 1.5], [762, -8, 1.6], [782, 0, 1.3], [806, -6, 2], [834, -1, 1.4], [858, -10, 1.8], [872, 5, 1.2], [926, 4, 1.6], [944, 9, 2], [962, 3, 1.1]]),
+      ramps: [{ s: 66, x: 0, len: 6, h: 1.4, hw: 4 }, { s: 228, x: -2, len: 8, h: 2, hw: 4.5 }, { s: 332, x: -3, len: 7, h: 1.6, hw: 4 }, { s: 410, x: 4, len: 9, h: 2.1, hw: 5 }, { s: 548, x: 0, len: 7, h: 1.6, hw: 3.5 }, { s: 655, x: -1, len: 7, h: 1.6, hw: 4 }, { s: 846, x: -3, len: 8, h: 2.2, hw: 4 }, { s: 977, x: 0, len: 12, h: 2.4, hw: 9 }],
+      bombs: [{ s: 210, x: 1 }, { s: 242, x: 6 }, { s: 268, x: -7 }, { s: 300, x: -1 }, { s: 345, x: 6 }, { s: 392, x: -6 }, { s: 670, x: -5 }, { s: 796, x: 2 }, { s: 940, x: -2 }],
+    },
+  };
+
+  /** Yamacın orta çizgisi ve kullanılabilir yarı genişliği. */
+  const centre = (C, s) => 5 * Math.sin(s / 85) * clamp((s - 20) / 60, 0, 1) * (C.bridge ? clamp(Math.abs(s - (C.bridge.a + C.bridge.b) / 2) / 60 - 0.9, 0, 1) : clamp((C.len - 80 - s) / 60, 0, 1));
+  function halfWidth(C, s) {
+    let w = 17 + 2.5 * Math.sin(s / 47 + 1);
+    const B = C.bridge;
+    if (B) { const d = s < B.a ? B.a - s : s > B.b ? s - B.b : 0; w = Math.min(w, B.hw + d * 0.34); }
+    return w;
+  }
+  /** Köprü ya da güverte dışındaki zemin yüksekliği. */
+  function ground(C, x, s) {
+    let y = -SLOPE * s;
+    // Köprü başlarında zemin düzdür: tabliyeye basamaksız geçilir.
+    const flat = C.bridge ? clamp(Math.max(C.bridge.a - s, s - C.bridge.b) / 10, 0, 1) : 1;
+    y += ((noise(x / 13 + 7, s / 13) - 0.5) * 0.9 + (noise(x / 3.7, s / 3.7 + 3) - 0.5) * 0.14) * flat;
+    const d = Math.abs(x - centre(C, s)) - halfWidth(C, s);
+    if (d > 0) {
+      // Kenarlarda kayalık set: sağda yüksek sırt, solda deniz tarafına açılan alçak set.
+      const side = x > centre(C, s) ? 1 : 0.55;
+      y += Math.min(13, d * 0.55 + d * d * 0.06) * side * (0.65 + 0.7 * noise(x / 6, s / 9 + 11)) + (noise(x / 2.3, s / 2.3) - 0.5) * Math.min(1.6, d * 0.4);
+      if (d > 16) y -= (d - 16) * (d - 16) * 0.05;
+    }
+    for (const r of C.ramps) {
+      const u = (s - (r.s - r.len)) / r.len;
+      if (u > 0 && u <= 1) { const k = clamp(1.4 - Math.abs(x - r.x) / r.hw, 0, 1); y += r.h * u * u * smooth(k); }
+    }
+    for (const l of C.lava) {
+      if (s > l[0] - 4 && s < l[1] + 4) {
+        const k = clamp(1 - (Math.abs(x - lavaX(C, l, s)) - l[3]) / 1.2, 0, 1) * clamp(Math.min(s - l[0] + 4, l[1] + 4 - s) / 4, 0, 1);
+        y -= 0.22 * k;
+      }
+    }
+    return y;
+  }
+  /** Köprü tabliyesinin yüksekliği (iki yamaç kenarını düz birleştirir). */
+  function deckY(C, s) {
+    const B = C.bridge, t = (s - B.a) / (B.b - B.a);
+    return -SLOPE * B.a * (1 - t) + -SLOPE * B.b * t;
+  }
+  /** Fiziğin ve görüntünün bastığı yüzey. */
+  function surface(C, x, s) {
+    const B = C.bridge;
+    if (B && s > B.a && s < B.b) return Math.abs(x - B.x) <= B.hw ? deckY(C, s) : -SLOPE * s - 14;
+    const D = C.deck;
+    if (D && s > D.lip) {
+      if (s >= D.a && s <= D.b && Math.abs(x) < 12) return -SLOPE * D.lip - D.y;
+      return -SLOPE * D.lip - 34;
+    }
+    return ground(C, x, s);
+  }
+  const lavaX = (C, l, s) => centre(C, s) + l[2] + 2.2 * Math.sin(s / 17 + l[0]);
+  /** 0: lav yok, 1: koyu kabuk (kenar), 2: parlak orta. */
+  function lavaAt(C, x, s) {
+    for (const l of C.lava) {
+      if (s < l[0] || s > l[1]) continue;
+      const taper = clamp(Math.min(s - l[0], l[1] - s) / 6, 0.25, 1);
+      const d = Math.abs(x - lavaX(C, l, s)) / (l[3] * taper);
+      if (d < 1) return d < 0.5 ? 2 : 1;
+    }
+    return 0;
+  }
+
+  window.DUNYA = { SLOPE, COURSES, noise, hash, centre, halfWidth, ground, surface, deckY, lavaAt, lavaX, clamp, smooth };
+})();

@@ -1,0 +1,26 @@
+{
+ "version": 2,
+ "beats": [
+  {
+   "id": "L01",
+   "levelId": "G06-02-18-L01",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1",
+    "K2",
+    "K3"
+   ],
+   "newConcepts": [
+    "genleşme"
+   ],
+   "goal": "Isınan köprü kirişine yer bırak ve üstünden geç.",
+   "minutes": 6,
+   "errorCodes": [
+    "E_YON",
+    "E_ARALIK_DAR",
+    "E_ARALIK_GENIS"
+   ]
+  }
+ ]
+}
