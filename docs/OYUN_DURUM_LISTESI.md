@@ -209,7 +209,7 @@
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
 | [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta oynanıyor; bağımsız incelemede. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (c3a9db83); bağımsız incelemede. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (c3a9db83); inceleme 67/100. Yanlış güvenlik bilgisi (17. level), belirsiz sorular ve ödül süresi düzeltiliyor. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
