@@ -43,6 +43,68 @@
       ],
       "goal": "Yaralanan arkadaşa doğru yardım et.",
       "minutes": 4
+    },
+    {
+      "id": "L04",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K4",
+        "K5",
+        "K6"
+      ],
+      "newConcepts": [
+        "ısınma sırası",
+        "kesikte ilk yardım"
+      ],
+      "goal": "Yağmur sonrası sahayı, ısınmayı ve oyuncuları hazırla.",
+      "minutes": 6
+    },
+    {
+      "id": "L05",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [],
+      "goal": "Hentbol salonunda güvenlik, faul ve incinme kararlarını yardımsız ver.",
+      "minutes": 7
+    },
+    {
+      "id": "L06",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K4",
+        "K7"
+      ],
+      "newConcepts": [
+        "baş yaralanmasında 112",
+        "sıcakta mola"
+      ],
+      "goal": "Frizbi sahasında tehlikeyi önceden gör.",
+      "minutes": 7
+    },
+    {
+      "id": "L07",
+      "kind": "transfer",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K4",
+        "K8"
+      ],
+      "newConcepts": [
+        "kişisel sınır"
+      ],
+      "goal": "Finalde yeni durumlarda hakem ol.",
+      "minutes": 7
     }
   ]
 }

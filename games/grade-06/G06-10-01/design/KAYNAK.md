@@ -16,3 +16,14 @@
 
 ## Karakterler
 Bütün oyuncular `game/kid.js` içinde kodla kurulan özgün modellerdir (dış model yok). Hakem açılış ve rapor resmindeki kızdır: kıvırcık saç, sarı forma, siyah şort.
+
+## T05–T20 ilk yardım denetimi (2026-12-31)
+| Oyundaki karar | Kaynak |
+|---|---|
+| Kesik/sıyrık: temizle → baskı → temiz bandaj | TYMM BES 2025 s.38, BES.6.1.3 |
+| Baş çarpması: bilinci kontrol et, 112, yaşam bulgularını izle | MEB "Yaralanmalarda İlk Yardım" sunusu, baş yaralanmaları |
+| Baş çarpması: boyun/omurga da yaralanabilir, hareket ettirme (tehlike yoksa) | Aynı sunu, boyun ve omurga yaralanmaları |
+| Kırık şüphesi: hareket ettirme, yerine oturtma, yüzük/saat çıkar, sıcak tut, tıbbi yardım | Sağlık Bakanlığı Göynük hastanesi sayfası, "Kırık ... İlk Yardım" |
+| Isınma, uygun ekipman, dinlenme: önleyici tedbir | TYMM BES 2025 s.38 |
+
+Onay bekleyen: parmak incinmesinde soğuk/sargı, sıcak günde mola belirtileri, "o gün oynamaz" ifadesi (baş çarpması) ve kişisel sınır dili öğretmen/sağlık uzmanı onayı ister.

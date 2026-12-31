@@ -39,12 +39,56 @@
     {
       "id": "K4",
       "kind": "procedure",
-      "statement": "Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir; havluya sarılı soğuk uygulanır, sıkmayan bandajla sarılır, yüksekte tutulur.",
-      "source": "TYMM BES 2025 s.38; Sağlık Bakanlığı, Göynük Şehit Ziya Sarpkaya İlçe Devlet Hastanesi 'Kırık, Çıkık ve Burkulmalarda İlk Yardım' (31.03.2022) goynukdh.saglik.gov.tr/TR-740964; MEB ilk yardım sunusu (2025) s.18",
+      "statement": "Burkulmada oyun durdurulur, yaralı bölge hareket ettirilmez, yetişkine haber verilir; havluya sarılı soğuk uygulanır, sıkmayan bandajla sarılır, yüksekte tutulur. Kesikte temizle-baskı-bandaj; baş yaralanmasında bilinç kontrolü ve 112, gerekmedikçe hareket ettirmeme; kırık şüphesinde hareketsiz tutma ve tıbbi yardım.",
+      "source": "TYMM BES 2025 s.38; Sağlık Bakanlığı, Göynük Şehit Ziya Sarpkaya İlçe Devlet Hastanesi 'Kırık, Çıkık ve Burkulmalarda İlk Yardım' (31.03.2022) goynukdh.saglik.gov.tr/TR-740964; MEB ilk yardım sunusu (2025) s.18; MEB ilk yardım \"Yaralanmalarda İlk Yardım\" sunusu ilkyardim.meb.gov.tr/media/eawl0htf/10-yaralanmalarda-ilk-yardim.pdf (baş yaralanması, 112)",
       "boundary": "school-level",
       "misconception": "Ovalamak, sıcak koymak ya da yürütmek iyi gelir.",
       "misconceptionSource": "Yapımcı varsayımı.",
       "mechanic": "Sahadaki kişilere ve eşyalara dokunma",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "procedure",
+      "statement": "Isınma hafiften zora ilerler; soğuk kasla sprint yapılmaz.",
+      "source": "TYMM BES 2025 s.38 (ısınma önleyici tedbirdir); sıralama okul uygulamasıdır",
+      "boundary": "school-level",
+      "misconception": "Maça hemen hızlı başlanabilir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "İstasyon sırası",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Uygun ekipman kullanılır; bağcık bağlanır, takı ve saat çıkarılır.",
+      "source": "TYMM BES 2025 s.38 (uygun ekipman); ayrıntılar okul uygulamasıdır",
+      "boundary": "school-level",
+      "misconception": "Saat ya da kolye zarar vermez.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Oyuncu denetimi",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K7",
+      "kind": "skill",
+      "statement": "Sıcakta zorlanan oyuncu gölgede dinlenir ve su içer.",
+      "source": "TYMM BES 2025 s.38 (dinlenme önleyici tedbirdir)",
+      "boundary": "school-level",
+      "misconception": "Dayanmak gerekir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Belirti gözleme",
+      "verification": "tests/unit/games/G06-10-01.test.ts"
+    },
+    {
+      "id": "K8",
+      "kind": "skill",
+      "statement": "Rahatsız eden davranışta oyun durur, sınır ve saygı konuşulur, güvenilir yetişkine anlatılır; kimse utandırılmaz ya da sarılmaya zorlanmaz.",
+      "source": "TYMM BES.6.5.1 (güvenli ortam); kişisel sınır dili okul rehberliği onayı bekliyor",
+      "boundary": "school-level",
+      "misconception": "Şakaysa karışılmaz.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Sahadaki kişilere dokunma",
       "verification": "tests/unit/games/G06-10-01.test.ts"
     }
   ]
