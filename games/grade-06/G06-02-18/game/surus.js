@@ -12,11 +12,11 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      coach: opts.coach ? { i: 0, at: s + 55, miss: 0 } : null, ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
-  function crash(w, why) { if (w.crash) return; w.crash = why; note(w, { k: 'crash', why }); }
+  function crash(w, why) { if (w.crash || w.coach) return; w.crash = why; note(w, { k: 'crash', why }); }
   const bonus = (w, add, key) => { w.mult = Math.min(9, w.mult + add); note(w, { k: 'bonus', key, add }); };
 
   /** girdi: { x: -1..1, egil, zipla, hiz, tut } */
@@ -136,6 +136,16 @@
     if (w.fault) consequence(w, C, input);
     if (side && side.dir * (w.x - D().centre(C, w.s)) > side.edge) { if (!w.sideT) note(w, { k: 'ashIn' }); w.sideT += DT; if (w.sideT >= 2) crash(w, 'kul'); } else w.sideT = Math.max(0, w.sideT - DT * 0.5);
 
+    // Alıştırma: her hareket kendi zararsız engeliyle; yapamazsan engel ileride yeniden gelir.
+    const q = w.coach;
+    if (q && q.i < 3 && prevS < q.at && w.s >= q.at) {
+      const done = q.i === 0 ? Math.abs(w.x - D().centre(C, w.s)) > 2.6 : q.i === 1 ? w.air : !w.air && w.crouch >= 0.5;
+      if (done) { q.i += 1; q.miss = 0; note(w, { k: 'coachOk' }); } else { q.miss += 1; w.wobble = Math.min(0.8, w.wobble + 0.5); note(w, { k: 'coachNo' }); }
+      q.at = w.s + 55;
+      if (q.i === 3) q.end = w.s + 18;
+    }
+    if (q && q.i === 3 && w.s >= q.end) { w.end = true; note(w, { k: 'finish' }); }
+
     // Kayalar
     C.rocks.forEach((r, i) => {
       const rx = D().centre(C, r.s) + r.x, ds = r.s - w.s;
@@ -199,6 +209,8 @@
 
   function land(w, C, groundY, groundVy) {
     const impact = groundVy - w.vy;
+    // Alıştırmada takla ve dönüş sayılmaz: erken basılan Eğil düşürmez.
+    if (w.coach) { w.spin = 0; w.flip = 0; }
     const off = (a) => Math.abs(a - Math.round(a / (Math.PI * 2)) * Math.PI * 2);
     const bad = Math.max(off(w.spin), off(w.flip));
     const onDeck = C.deck && w.s >= C.deck.a;
@@ -220,6 +232,8 @@
     if (gap > 108) speed = Math.max(speed, w.v + 6);
     // İçindeyken bulut yolcuyla birlikte sürüklenmez: güçle dışarı çıkılabilir.
     w.ash += speed * DT;
+    // Alıştırmada kül arkada görünür ama yaklaşmaz.
+    if (w.coach) w.ash = Math.min(w.ash, w.s - 26);
     if (w.s - w.ash < -14) w.ash = w.s + 14;
     if (w.s - w.ash < 0) {
       if (!w.inAsh) note(w, { k: 'ashIn' });
@@ -250,13 +264,15 @@
     if (side) best = cx - side.dir * 4;
     if (B && w.s > B.a - 45 && w.s < B.b) best = B.x;
     if (C.deck && w.s > C.deck.lip - 60) best = 0;
+    const q = w.coach;
+    if (q) best = cx + (q.i === 0 && q.at - w.s < 45 ? 5 : 0);
     const wantHead = Math.atan2(best - w.x, 11);
     let x = D().clamp(wantHead / 0.4, -1, 1);
     if (w.rail >= 0) x = D().clamp(x, -0.6, 0.6);
     if (w.air) x = 0;
     const lavaAhead = D().lavaAt(C, w.x, w.s + 5) === 2 && w.burn > 1.2;
-    const duck = (C.low || []).some((at) => at > w.s && at - w.s < 14);
-    const hop = (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2);
+    const duck = (C.low || []).some((at) => at > w.s && at - w.s < 14) || (!!q && q.i === 2 && q.at > w.s && q.at - w.s < 14);
+    const hop = (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2) || (!!q && q.i === 1 && q.at > w.s && q.at - w.s < w.v * 0.2);
     return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < 30 };
   }
 

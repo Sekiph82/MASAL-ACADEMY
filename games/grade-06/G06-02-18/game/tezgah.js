@@ -50,9 +50,17 @@ function kit(tex) {
   const hands = (g, at) => {
     const shelf = [tool(g), tool(g)], held = tool(g);
     shelf[0]('hot', at[0].x, at[0].y, at[0].z); shelf[1]('cold', at[1].x, at[1].y, at[1].z);
-    return { hold: (kind, p) => { held(p ? kind : null, p ? p.x : 0, p ? p.y : 0, p ? p.z + 0.2 : 0); }, shelf: (on) => { shelf[0](on ? 'hot' : null, at[0].x, at[0].y, at[0].z); shelf[1](on ? 'cold' : null, at[1].x, at[1].y, at[1].z); } };
+    return { hold: (kind, p) => { held(p ? kind : null, p ? p.x : 0, p ? p.y : 0, p ? p.z + 0.2 : 0); }, shelf: (on, only) => { shelf[0](on && only !== 1 ? 'hot' : null, at[0].x, at[0].y, at[0].z); shelf[1](on && only !== 0 ? 'cold' : null, at[1].x, at[1].y, at[1].z); } };
   };
-  return { M, std, add, box, cyl, tor, ball, table, tool, lathe, chain, hands };
+  /** Büyütülerek gösterilen yerin üstüne çizilen büyüteç. */
+  const magnifier = (g, x, y, z, r) => {
+    const m = new THREE.Group(); m.position.set(x, y, z); g.add(m);
+    tor(m, r, 0.05, M.brass, 0, 0, 0).castShadow = false;
+    const lens = add(m, new THREE.CircleGeometry(r, 40), std({ color: 0xbfe8ff, transparent: true, opacity: 0.1, depthWrite: false }), 0, 0, 0); lens.castShadow = false;
+    const grip = cyl(m, 0.07, r * 0.9, M.wood, r * 1.02, -r * 1.02, 0); grip.rotation.z = Math.PI / 4;
+    return m;
+  };
+  return { M, std, add, box, cyl, tor, ball, table, tool, lathe, chain, hands, magnifier };
 }
 const ease = (from, to, dt, k = 3) => from + (to - from) * Math.min(1, dt * k);
 
@@ -101,6 +109,7 @@ function jarBench(K) {
     for (let i = 0; i <= 8; i++) K.box(test, 0.03, i % 2 ? 0.12 : 0.22, 0.02, K.M.ink, 1.2 + i * 0.22, s.y - 0.26, 0.35);
     s.tip = K.box(test, 0.05, 0.7, 0.56, K.M.mark, 0, s.y, 0);
   }
+  for (const s of strips) K.magnifier(test, 1.95, s.y - 0.08, 0.55, 0.45);
   const fire = flames(); fire.mesh.position.set(-0.6, -1.4, 0); fire.mesh.rotation.y = Math.PI / 2; fire.mesh.scale.set(0.6, 0.8, 2.4); test.add(fire.mesh);
   // İş: cam kavanoz (dışta alüminyum kapak, içte cam ağız) ve cıvata (dışta somun, içte cıvata).
   const work = new THREE.Group(); g.add(work);
@@ -117,6 +126,13 @@ function jarBench(K) {
   for (let i = 0; i < 15; i++) K.tor(bolt, 0.27, 0.035, boltM, 0, -1.3 + i * 0.15, 0).rotation.x = Math.PI / 2 + 0.06;
   K.cyl(screw, 0.62, 0.3, K.M.dark, 0, -1.32, 0, 6);
   const nut = new THREE.Group(); screw.add(nut); K.cyl(nut, 0.6, 0.4, nutM, 0, 0, 0, 6); K.tor(nut, 0.42, 0.05, K.M.dark, 0, 0.21, 0).rotation.x = Math.PI / 2;
+  const lantern = new THREE.Group(); lantern.position.set(0.15, -0.62, -0.4); work.add(lantern);
+  const flameM = K.std({ color: 0x3a3038, emissive: 0x000000, roughness: 0.4 });
+  K.cyl(lantern, 0.34, 0.12, K.M.brass, 0, -0.55, 0); K.cyl(lantern, 0.3, 0.12, K.M.brass, 0, 0.42, 0); K.tor(lantern, 0.22, 0.035, K.M.dark, 0, 0.62, 0);
+  for (const a of [0.5, 2.1, 3.7, 5.3]) K.cyl(lantern, 0.022, 0.9, K.M.dark, Math.cos(a) * 0.28, -0.06, Math.sin(a) * 0.28, 8);
+  K.cyl(lantern, 0.27, 0.82, K.M.glass, 0, -0.06, 0);
+  const wick = K.ball(lantern, 0.13, flameM, 0, -0.18, 0); wick.scale.y = 1.7;
+  const halo = K.ball(lantern, 0.62, new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }), 0, -0.1, 0); halo.castShadow = false;
   const hands = K.hands(work, [V(-0.35, -1.2, 0.75), V(0.6, -1.2, 0.75)]);
   const applied = [K.tool(work), K.tool(work)];
   let lift = 0, spin = 0, grow = 0, swap = 0;
@@ -127,11 +143,12 @@ function jarBench(K) {
     hold: hands.hold,
     parts: () => ({ a: strips[0].o, b: strips[1].o, part00: lid, part01: neck, part10: nut, part11: bolt }),
     anchors: {
-      a: () => V(-1.5, 0.15, 0.3), b: () => V(-1.5, -0.75, 0.3), ask: () => V(0.4, -1.45, 0.5),
+      lantern: () => V(0.15, 0.15, -0.1), a: () => V(-1.5, 0.15, 0.3), b: () => V(-1.5, -0.75, 0.3), ask: () => V(0.4, -1.45, 0.5),
       item: (i) => V(X(i), -1.75, 0.8), top: (i) => V(X(i), 1.25), part: (i, p) => (i === 1 && p === 0 ? V(X(i) - 1.02, -0.1, 0.8) : V(X(i), zoneY[i][p], 0.8)), tool: (k) => V(k ? 0.6 : -0.35, -1.2, 0.75),
     },
     update({ step, sample, v, cond, digits, dt, time, opened }) {
       const observing = step === 'tahmin' || step === 'deney';
+      hands.shelf(!observing, cond.only);
       test.visible = observing; work.visible = !observing;
       swap = cond.swap; jar.position.x = X(0); screw.position.x = X(1);
       grow = ease(grow, sample / 10, dt, 1.6);
@@ -151,6 +168,8 @@ function jarBench(K) {
       heat(lidM, d[0], 0); heat(nutM, d[1], 0); heat(boltM, d[1], 1);
       // Gevşeyen parça döner ve kalkar; sıkışan yerinde titrer.
       const free = [0, 1].map((i) => d[i] === 0 || d[i] === 3);
+      const lit = !!opened && free[0];
+      flameM.emissive.setHex(lit ? 0xffa526 : 0x000000); halo.visible = lit; if (lit) wick.scale.setScalar(1 + Math.sin(time * 17) * 0.08);
       lift = ease(lift, opened ? 1 : 0, dt, 2); spin += opened ? dt * 4 : 0;
       const shake = opened ? Math.sin(time * 30) * 0.05 : 0;
       lid.position.set(free[0] ? 0 : shake, 0.45 + (free[0] ? lift * 0.75 : 0), 0); lid.rotation.y = free[0] ? spin : shake * 2;
@@ -175,6 +194,7 @@ function ringBench(K) {
     return { x, ringR, ringM, ball, ballM, chain: K.chain(s, 0), y: 0.9, br: 1, rr: 1 };
   };
   const A = station(SX[0]), B = station(SX[1]), both = [A, B];
+  const loupe = SX.map((x) => K.magnifier(g, x, -0.6, 0.85, 1.05));
   const hands = K.hands(g, [V(-0.3, -1.75, 0.8), V(0.75, -1.75, 0.8)]);
   const applied = [K.tool(g), K.tool(g)];
   const set = (S, ballSize, ringSize, ballHot, ringHot, dt, time, released) => {
@@ -198,6 +218,7 @@ function ringBench(K) {
     update({ step, sample, v, cond, digits, dt, time, opened }) {
       const observing = step === 'tahmin' || step === 'deney';
       hands.shelf(!observing);
+      loupe[0].visible = observing && sample > 0; loupe[1].visible = observing && sample >= 20;
       if (observing) {
         // Deney: solda top ısıtılır (geçemez), sağda halka ısıtılır (ısıtılmış top bile geçer).
         set(A, sample >= 10 ? 1.2 : 0.98, 1, sample >= 10 ? 1 : 0, 0, dt, time, true);

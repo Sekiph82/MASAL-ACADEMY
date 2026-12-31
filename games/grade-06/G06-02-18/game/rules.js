@@ -18,7 +18,8 @@
   const cond = (S) => job(S).conds[S.q % job(S).conds.length];
   // Sınav seviyesinde ilk deneme yardımsızdır.
   // Sınavda yardım yalnız iki başarısız denemeden sonra gelir (ve o tur sayılmaz).
-  const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
+  // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
+  const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
   const SAVE_V = 2;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
@@ -44,6 +45,7 @@
     const li = int(snap.li, 0, LEVELS.length - 1, -1);
     if (snap.screen !== 'menu' && li >= 0 && !S.done[li] && !S.prog[li]) { const p = progressOf(snap); if (p) S.prog[li] = p; }
     S.free = Number.isFinite(snap.free) ? Math.max(0, Math.min(FREE_SECONDS, snap.free)) : 0;
+    S.coached = snap.coached === true || S.done[0] || !!S.prog[0];
     S.best = int(snap.best, 0, 1e9, 0); S.runs = int(snap.runs, 0, 1e9, 0);
     return { _rng: int(snap._rng, 0, 4294967295, seed), seed: int(snap.seed, 1, 4294967295, seed), turn: int(snap.turn, 0, 1e9, 0), log: [], ...S };
   }
@@ -58,14 +60,14 @@
   };
 
   function init(seed) {
-    return { v: SAVE_V, prog: {}, falls: 0, screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
+    return { v: SAVE_V, prog: {}, falls: 0, coached: false, screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
   }
 
   function startLevel(S, li) {
     const p = S.prog[li];
     S.li = li; S.round = p ? p.round : 0; S.q = S.used[li]; S.fails = 0; S.sample = 0; S.rideFails = 0; S.falls = 0; S.built = null; S.wrong = null; S.stats = p ? { ...p.stats } : { tasks: 0, ok: 0, alone: 0 }; S.note = null;
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
-    S.screen = 'ride'; S.w = SU().make(job(S).course);
+    S.screen = 'ride'; S.w = li === 0 && !S.coached ? SU().make('okul', { coach: true }) : SU().make(job(S).course);
   }
   function toShelter(S) {
     const j = job(S);
@@ -97,7 +99,7 @@
     if (S.round === 0) emit(S, 'tutorial_completed', { levelId: level(S).id });
     S.w = null;
     // Ustalık: yardımsız ve farklı koşullu ikinci görev de gerekir (sınavda da).
-    if (alone && (job(S).phase === 'exam' ? S.stats.alone >= 2 : S.round >= 1)) {
+    if (alone && (job(S).phase === 'exam' ? S.stats.alone >= 2 : S.round >= 2)) {
       S.done[S.li] = true; delete S.prog[S.li]; S.free = FREE_SECONDS; S.screen = 'done';
       emit(S, 'level_completed', { levelId: level(S).id, phase: level(S).phase, tasksTotal: S.stats.tasks, tasksCorrect: S.stats.ok, tasksIndependentCorrect: S.stats.alone });
       return;
@@ -113,6 +115,8 @@
       return;
     }
     const C = window.DUNYA.COURSES[w.c];
+    // Alıştırma yamacı bitince gerçek iniş başlar.
+    if (w.coach) { if (w.end) { S.coached = true; S.w = SU().make(job(S).course); } return; }
     if (w.crash) {
       S.why = w.crash; S.falls += 1;
       if (S.built && S.built.ok) S.rideFails += 1;
@@ -174,13 +178,15 @@
     if (ok) { S.asked = true; S.step = 'ayar'; return build(S); }
     S.wrong = job(S).ask.code; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
   }
+  /** Elde olan araçlar: 0 sıcak su, 1 buz. */
+  const tools = (S) => (cond(S).only === undefined ? [0, 1] : [cond(S).only]);
   /** Sığınakta cevabı değiştiren eylemler: her iş türünün kendi dokunuşu. */
   function builds(S) {
     const j = job(S), v = S.gap;
     if (j.type === 'mark') return [...(v < j.max ? ['aralik-arti'] : []), ...(v > j.min ? ['aralik-eksi'] : [])];
     if (j.type === 'derz') return ['derz-0', 'derz-1', 'derz-2'];
     // Önce ibrik ya da buz ele alınır, sonra bir parçaya bırakılır.
-    if (j.type === 'sec') return ['al-0', 'al-1', ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => [0, 1].map((p) => `sec-${i}-${p + 2 * S.hand}`)))];
+    if (j.type === 'sec') return [...tools(S).map((k) => `al-${k}`), ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => [0, 1].map((p) => `sec-${i}-${p + 2 * S.hand}`)))];
     // Liman: üç ayrı yer; yalnız yanında durulan nesne ayarlanır ve denenir.
     const d = I().digits(v, 32, 3), i = S.place, [lo, hi] = j.limits[i];
     return [...(d[i] < hi ? [`uc-${i}-arti`] : []), ...(d[i] > lo ? [`uc-${i}-eksi`] : []), ...[0, 1, 2].filter((p) => p !== i).map((p) => `git-${p}`), ...(S.tried >> i & 1 ? [] : ['dene'])];
@@ -222,7 +228,7 @@
     if (id === 'isit') { const steps = job(S).observe; S.sample = steps[Math.min(steps.length - 1, steps.indexOf(S.sample) + 1)]; return; }
     if (id === 'anladim') { S.step = 'ayar'; return; }
     if (id === 'yola-cik') {
-      if (job(S).ask && S.round >= 1 && !S.asked) { S.step = 'sor'; return; }
+      if (job(S).ask && !S.asked) { S.step = 'sor'; return; }
       return build(S);
     }
     if (id.startsWith('al-')) { S.hand = Number(id.slice(3)); return; }
@@ -269,7 +275,7 @@
 
   const RULES = {
     id: ID, LEVELS, ERROR_TO_LEVEL,
-    init, actions, apply, seen, migrate, tik, help, job, cond, solve, unlocked, askText,
+    init, actions, apply, seen, migrate, tools, tik, help, job, cond, solve, unlocked, askText,
     status: (S) => (S.finished ? 'won' : 'playing'),
     progress: (S) => (S.done.filter(Boolean).length + (S.done[S.li] || S.screen === 'menu' ? 0 : Math.min(0.9, (S.round * 2 + (S.built ? 1.5 : S.screen === 'shelter' ? 1 : 0)) / 4))) / LEVELS.length,
     phase: (S) => (S.screen === 'free' || S.screen === 'freeOver' ? 'serbest' : level(S).id),

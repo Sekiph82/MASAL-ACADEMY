@@ -77,6 +77,8 @@
       rocks: rocks([[46, 3, 1.4], [88, 1, 1.2], [148, -4, 1.5], [330, 2, 1.3]]),
       ramps: [], bombs: [{ s: 128, x: 2 }], holes: [[112, 117]], low: [78, 318], sides: [{ s0: 200, s1: 228, dir: -1 }],
     },
+    // İlk inişten önceki alıştırma yamacı: düz, engelsiz; hareket engellerini sürüş kendisi koyar.
+    okul: { id: 'okul', straight: true, len: 3000, shelter: null, bridge: null, deck: null, lava: [], rails: [], rocks: [], ramps: [], bombs: [] },
     serbest: {
       id: 'serbest', len: 1060, shelter: null,
       bridge: null, deck: { lip: 985, a: 1004, b: 1070, y: 11 },
@@ -89,7 +91,7 @@
   };
 
   /** Yamacın orta çizgisi ve kullanılabilir yarı genişliği. */
-  const centre = (C, s) => 5 * Math.sin(s / 85) * clamp((s - 20) / 60, 0, 1) * (C.bridge ? clamp(Math.abs(s - (C.bridge.a + C.bridge.b) / 2) / 60 - 0.9, 0, 1) : clamp((C.len - 80 - s) / 60, 0, 1));
+  const centre = (C, s) => (C.straight ? 0 : 5) * Math.sin(s / 85) * clamp((s - 20) / 60, 0, 1) * (C.bridge ? clamp(Math.abs(s - (C.bridge.a + C.bridge.b) / 2) / 60 - 0.9, 0, 1) : clamp((C.len - 80 - s) / 60, 0, 1));
   function halfWidth(C, s) {
     let w = C.narrow ?? 17 + 2.5 * Math.sin(s / 47 + 1);
     const B = C.bridge;

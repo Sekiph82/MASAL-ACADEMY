@@ -176,15 +176,20 @@ function bridge(C) {
   return g;
 }
 
+/** Sığınak yapısı: tezgâhın arkasında, sürüş yolunun kenarında; kapısı ve tabelasıyla. */
 function shelter(C) {
-  const g = new THREE.Group(), s = C.shelter + 7, x = D().centre(C, s) - 10, y = D().ground(C, x, s);
+  const g = new THREE.Group(), s = C.shelter + 36, x = D().centre(C, s) - 9, y = D().ground(C, x, s);
   const wall = new THREE.MeshStandardMaterial({ color: 0x4b5566, metalness: 0.5, roughness: 0.55 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x17948f, metalness: 0.3, roughness: 0.5 });
   const lamp = new THREE.MeshBasicMaterial({ color: 0xffe2a0 });
   g.add(box(4.4, 2.8, 5, wall, 0, 1.5, 0), box(5, 0.3, 5.6, trim, 0, 3.05, 0), box(0.1, 2.1, 1.5, new THREE.MeshBasicMaterial({ color: 0xffb35a }), 2.22, 1.1, 0.4));
   for (let i = -2; i <= 2; i++) g.add(box(0.14, 2.8, 0.14, trim, 2.25, 1.5, i * 1.25));
   g.add(box(0.12, 3.4, 0.12, wall, 1.8, 4.5, -2.4), box(0.4, 0.4, 0.4, lamp, 1.8, 6.3, -2.4));
-  g.position.set(x, y - 0.2, -s);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const q = c.getContext('2d'); q.fillStyle = '#10222a'; q.fillRect(0, 0, 256, 64); q.fillStyle = '#ffe2a0'; q.font = '700 44px system-ui'; q.textAlign = 'center'; q.fillText('SIĞINAK', 128, 47);
+  const face = new THREE.CanvasTexture(c); face.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: face })); sign.position.set(2.34, 2.65, 0); sign.rotation.y = Math.PI / 2; g.add(sign);
+  g.position.set(x, y - 0.2, -s); g.rotation.y = -Math.PI / 2; g.scale.setScalar(1.5);
   return g;
 }
 
@@ -463,7 +468,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
     };
     const blocked = (x, s, pad) => (C.bridge && s > C.bridge.a - 4 - pad && s < C.bridge.b + 4 + pad) || (C.deck && s > C.deck.lip - 6 - pad)
       || C.lava.some((l) => s > l[0] - 2 && s < l[1] + 2 && Math.abs(x - D().lavaX(C, l, s)) < l[3] + 1 + pad)
-      || (C.shelter && Math.abs(s - C.shelter - 7) < 9 + pad && Math.abs(x - D().centre(C, s) + 10) < 6 + pad);
+      || (C.shelter && Math.abs(s - C.shelter - 36) < 9 + pad && Math.abs(x - D().centre(C, s) + 9) < 7 + pad);
     let n = 0;
     for (const side of [-1, 1]) for (let s0 = -20; s0 < L + 50; s0 += 9, n++) {
       const rnd = (k) => D().hash(n * 13 + k, side * 7 + k * 31);

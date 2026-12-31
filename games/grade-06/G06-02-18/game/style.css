@@ -123,3 +123,10 @@ button.mark.zone.aim{background:#ffd34a;color:#1b0b06}
 .tag.zone.on{border-color:#17c0a8}
 button.mark.sign{background:#17706a;border-color:#fff;font-size:20px}
 .proof.bad h2{color:#ff9a6a}
+
+/* Terim açıklaması, tanecik resmi ve alıştırmada parlayan düğme. */
+.panel p.term{margin:0;font-size:16px;color:#ffe2a0;line-height:1.3}
+.panel canvas.particles,.center canvas.particles{width:100%;max-height:112px;object-fit:contain}
+.panel p.small{font-size:16px;margin:0;line-height:1.3}
+#pad.glow,#acts button.glow{box-shadow:0 0 0 5px #66f0ff,0 0 26px 8px #66f0ffaa;animation:glow .9s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 9px #66f0ff,0 0 34px 12px #66f0ff}}

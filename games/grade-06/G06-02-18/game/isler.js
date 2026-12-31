@@ -13,9 +13,10 @@
   const pairJob = (good, code) => ({
     type: 'sec', max: 24,
     start: () => 24,
-    right: (c) => pack([0, 1].map((i) => good(c, i)[0]), 5),
+    // Koşulda tek araç varsa (only: 0 sıcak su, 1 buz) doğru yol o araçla olanıdır.
+    right: (c) => pack([0, 1].map((i) => good(c, i).find((o) => c.only === undefined || o >> 1 === c.only)), 5),
     judge(c, v) {
-      const d = digits(v, 5, 2), i = d.findIndex((o, k) => !good(c, k).includes(o));
+      const d = digits(v, 5, 2), i = d.findIndex((o, k) => !good(c, k).includes(o) || (c.only !== undefined && o >> 1 !== c.only));
       return i < 0 ? null : code(c, i, d[i]);
     },
     ready: (v) => digits(v, 5, 2).every((d) => d < 4),
@@ -54,7 +55,8 @@
       id: 'kavanoz', phase: 'partial', course: 'tunel',
       errors: ['E_KAPAK_YON', 'E_ICI_ISITTI', 'E_DISI_SOGUTTU'],
       predict: 'uzar', observe: [10, 20],
-      conds: [{ swap: 0 }, { swap: 1 }],
+      // Turlar: iki araç da var; yalnız buz; yalnız sıcak su. Doğru cevap her turda değişir.
+      conds: [{ swap: 0 }, { swap: 1, only: 1 }, { swap: 0, only: 0 }],
       // Dıştakini ısıtmak ya da içtekini soğutmak gevşetir.
       ...pairJob(() => [0, 3], (c, i, o) => (o === 2 ? 'E_DISI_SOGUTTU' : 'E_ICI_ISITTI')),
       fault: () => 'karanlik',
