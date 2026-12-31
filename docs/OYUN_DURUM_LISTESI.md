@@ -7,9 +7,9 @@
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
 | 🟢 Oynanıyor, geliştiriliyor | 21 |
-| 🟠 Yapılıyor | 3 |
+| 🟠 Yapılıyor | 4 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 51 |
+| 💡 Fikri seçildi | 50 |
 | ⚪ Başlanmadı | 62 |
 | **Toplam** | **150** |
 
@@ -69,7 +69,7 @@
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
-| [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | Yayında, 10 bölüm; son inceleme 71,5/100. Atlamasız yeni sürüm (bf4677e) bağımsız incelemede. 72 görev hazır, kalanı planlandı (design/KALAN_LEVELLER.md). |
+| [Elektrik Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-22/game/) | İletken ve yalıtkan maddeler | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 10 bölüm, atlama yok; 78/100. İnceleyen ajan bir oynayışta 51 farklı görev saydı. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. |
 | [Yeşil Dünya](https://era-academy.eraacademy.workers.dev/games/G06-02-23/game/) | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta sahibin isteğiyle yeniden yayına alındı. Latent Legends uyarlaması, kart oyunu; ilk 4 bölüm. |
 | Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 
@@ -92,7 +92,7 @@
 | Sözcük Şehri | İsim çekim ekleri | 💡 Fikri seçildi | Örnek oyun seçildi: yılan oyunu. Tasarımı ve yapımı başlamadı. |
 | Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
-| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 💡 Fikri seçildi | Örnek oyun seçildi: Cut the Rope. Tasarımı ve yapımı başlamadı. |
+| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 🟠 Yapılıyor | 31 Aralık’ta başladı; tasarımı ve ilk bölümü yapılıyor. Cut the Rope’tan yalnız kural fikri alınır. |
 | Baş Editör | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |

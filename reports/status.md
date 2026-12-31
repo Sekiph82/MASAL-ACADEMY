@@ -193,6 +193,13 @@
 # Geliştirme checkpoint — 2026-12-28
 Onaylı 10 oyun hedefi açık; yalnızca `G06-04-01 My Daily Adventure` üzerinde sırayla çalışılıyor. Son checkpoint'te L001–L008 uygulanmış, 0 seviye kabul edilmiş. L008, ENG.6.1.L3.d–e için rehberli sınıf yardımcısı çıkarımıdır: öğrenci okuma rutininin bittiği, kitapların masada olduğu ve rafta boş yer bulunduğu ipuçlarını birleştirip kitapları rafa kaldırmayı seçer; sahne durumu buna göre değişir. 180 aday planın 46/46 resmi çıktı ve 166/166 süreç bileşeni yapısal olarak kapsanıyor; bunlar uzman incelemesi bekleyen plan kayıtlarıdır. Bağlayıcı `games/grade-06/G06-04-01/design/visual-consistency-contract.json` oyundaki tüm görsel varlıkları kapsar: sahne, karakter, nesne, doku, öğrenme kartı/şeması, ikon, düğme, HUD, geri bildirim, önizleme ve küçük resimler. Planın bütün 180 satırı bu kontrata bağlıdır; görsel kabul her uygulanmış level için ayrıca kanıtlanmalıdır. L008 açılış/aktif kareleri yerel olarak gözle incelendi ve Cozy Room sıcak palet, dokulu ahşap/kâğıt ve yumuşak ışık diliyle tutarlı görünüyor; bu, kalan level görsellerinin kabul edildiği anlamına gelmez. 20 MEB sorusunun kullanım hakkı (0/20), fiziksel SM-X810, öğretmen/öğrenci incelemesi ve G0–G7 kapıları açık. Son branch: `my-daily-adventure`.
 
+## 2026-12-31 — Elektrik Dedektifi yenilendi (canlı 379307ca)
+- G06-02-22 c0ac80a (önceki 8b28765). Bağımsız ajan incelemesi 0daf251 sürümünde 78/100; sonraki küçük fark (L10 geçme kuralı, iki dokunma noktası, adla selam) okunarak kontrol edildi, ayrıca puanlanmadı.
+- Kanıt: birim 48/48; 1000 eski kayıt açıldı, 13'ü sona kadar oynandı; paket ve canlı baştan sona oynandı, sayfa hatası yok; diğer oyunların dosyaları değişmedi.
+- G06-07-01 69647f2: 72/100, yayınlanmadı (A2y nem algılayıcısı ve C20 internet gerekçesi yanlış); yapımcıda.
+- G06-10-02: sekiz hata düzeldi, 11. bölüm oynanıyor; görünüş yenileniyor. G06-10-01: görünüş düzeldi, 20 göreve ilerliyor. G06-03-16 Kelime Fabrikası başladı.
+- Tablet, öğrenci, öğretmen ve kulakla ses denemesi yapılmadı.
+
 ## 2026-12-31 — Devre Mühendisi ve Güneş Kasabası yenilendi (canlı 65bc7041)
 - G06-02-21 64ab631 (önceki ace9f06): bağımsız ajan incelemesi 78/100. Birim 50/50; 122 eski kayıt açıldı, 13'ü sona kadar oynandı. Yapımcı 20, inceleyen dar sayımla 15 farklı görev saydı; ayrıca 3 sınav işi.
 - G06-02-20 fd65427 (önceki 74d7092): 73'ten 76/100'e. Birim 49/49; 38 eski kayıt açıldı, 13'ü sona kadar oynandı. 30 farklı + 7 tekrar.
