@@ -4,6 +4,7 @@ import * as ERA from './era-graphics.js';
 
 const t = await window.GAI18n;
 const R = window.GAME_RULES;
+const C = window.ISIK_CASES;
 const O = window.ISIK_OPTICS;
 const A = window.ISIK_AUDIO;
 const K = window.GAKernel(R);
@@ -18,6 +19,7 @@ let nickname = '';
 // ------------------------------------------------------------ görseller
 const art = {};
 const ART = ['lamp_off', 'lamp_on', 'base', 'wall', 'crates', 'catnap', 'fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap',
+  'obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket',
   ...['firin', 'saat', 'kediler', 'tekne'].flatMap((p) => [`${p}_dark`, `${p}_lit`])];
 for (const name of ART) { const img = new Image(); img.src = `assets/art/${name}.png`; art[name] = img; }
 const put = (name, x, y, size, rot = 0, alpha = 1) => {
@@ -58,7 +60,7 @@ const unX = (px) => (px - view.ox) / view.c - 0.5;
 const unY = (py) => (py - view.oy) / view.c - 0.5;
 
 /** Her izin kendi liman köşesi; hepsi tam tepeden boyalı. */
-const PLACES = ['town', 'boathouse', 'tower', 'market', 'workshop', 'lane'];
+const PLACES = ['town', 'boathouse', 'tower', 'market', 'workshop', 'lane', 'bridge', 'clockyard', 'cellar', 'engine', 'roof', 'archive', 'glassworks', 'smokehouse', 'pond', 'gate', 'street', 'garden', 'library', 'attic'];
 const scenery = PLACES.map((n) => { const img = new Image(); img.src = `assets/art/${n}.jpg`; return img; });
 const bgOf = (level) => scenery[level] ?? scenery[0];
 function drawPlace(g, img) {
@@ -81,25 +83,25 @@ function makeGround(img) {
 // ------------------------------------------------------------ ışık animasyonu
 const anim = { key: '', start: 0, beams: [], sounded: 0, scene: null, trace: null, level: -1, trail: [] };
 const lampOn = (S) => ['ex-lit', 'shown', 'evidence', 'explained', 'level-done', 'done'].includes(S.stage);
+const pathOf = (pts) => { const path = pts.map((p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p)); return { path, lengths: path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y)) }; };
 function refreshBeam(S) {
   const sc = R.scene(S);
-  const on = lampOn(S);
-  const key = `${on}|${S.level}|${S.round}|${S.vi}|${S.level === 0 && S.round === 0 ? S.exTheta : ''}|${S.mirrors.join()}|${S.lampA}|${on ? S.ray : ''}`;
-  if (on && sc.reveal) sc.tiles.push({ type: 'target', id: 'reveal', x: sc.reveal.x, y: sc.reveal.y });
+  const lit = lampOn(S), on = lit || sc.alwaysOn;
+  const key = `${on}|${lit}|${S.level}|${S.round}|${S.cv}|${S.vi}|${S.level === 0 && S.round === 0 ? S.exTheta : ''}|${S.mirrors.join()}|${on ? JSON.stringify([S.ray, S.c]) : ''}`;
+  if (lit && sc.reveal) sc.tiles.push({ type: 'target', id: 'reveal', x: sc.reveal.x, y: sc.reveal.y, look: sc.revealLook });
   anim.scene = sc;
   // Aydınlanan yer izin sonuna kadar aydınlık kalır.
   if (anim.level !== S.level) { anim.level = S.level; anim.trail = []; darkKey = ''; }
   if (key === anim.key) return;
   anim.key = key;
   anim.trace = on ? R.traceAll(sc) : null;
-  anim.beams = on ? anim.trace.traces.map((tr) => {
-    const path = [tr.beams[0].points[0], ...tr.beams.map((b) => b.points[b.points.length - 1])];
-    const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
-    return { path, lengths };
-  }) : [];
-  for (const b of anim.beams) if (anim.trail.length < 24) anim.trail.push(b.path);
+  let lists = [];
+  if (on) lists = sc.beams ? [...sc.beams, ...(lit ? sc.after : [])] : [...anim.trace.traces.map((tr) => [tr.beams[0].points[0], ...tr.beams.map((b) => b.points[b.points.length - 1])]), ...(lit ? sc.after : [])];
+  anim.beams = lists.map(pathOf);
+  if (lit) for (const b of anim.beams) if (anim.trail.length < 24) anim.trail.push(b.path);
   darkKey = '';
-  anim.start = performance.now(); anim.sounded = 0;
+  // Ölçüm sahnelerinde ışık açıktır; her çevirişte baştan yürümez.
+  anim.start = sc.alwaysOn && !lit ? -1e9 : performance.now(); anim.sounded = sc.alwaysOn && !lit ? 99 : 0;
 }
 /** Işıkların şu ana kadar ilerlediği yollar (hareket azaltmada hemen tamamı). */
 function beamSoFar(now) {
@@ -129,7 +131,7 @@ function line(x1, y1, x2, y2, color, width, dash = []) {
 }
 const placed = [];
 function label(text, x, y, color = '#fff', size = 19) {
-  g.save(); g.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.save(); g.font = `700 ${size}px ${/\d/.test(text) ? 'Arial, sans-serif' : getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const w = g.measureText(text).width + 14;
   x = Math.min(view.W - w / 2 - 2, Math.max(w / 2 + 2, x)); y = Math.min(view.H - 14, Math.max(14, y));
   // Etiketler üst üste binmez: çakışan, boş kalana dek aşağı ya da yukarı kayar.
@@ -178,14 +180,21 @@ function protractor(H, n) {
   if (view.c >= 66) for (let d = -60; d <= 60; d += 30) { const v = O.vec(n + d); plain(`${Math.abs(d)}`, x + v.x * (r - 27), y + v.y * (r - 27)); }
 }
 function mirrorAt(m, glow) {
-  const x = sx(m.x), y = sy(m.y), c = view.c, v = O.vec(m.angle), h = O.HALF_MIRROR * c;
-  put('base', x, y, c * 0.78, (-m.angle * Math.PI) / 180);
-  line(x - v.x * h + 3, y - v.y * h + 5, x + v.x * h + 3, y + v.y * h + 5, 'rgba(0,0,0,0.45)', 11);
-  line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, '#8a6a34', 11);
-  line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, glow ? '#ffffff' : '#cfe9ff', 6);
+  const x = sx(m.x), y = sy(m.y), c = view.c, v = O.vec(m.angle), h = (m.half || O.HALF_MIRROR) * c;
+  if (m.water) return; // su yüzeyi ayrıca çizilir
+  if (m.pane || m.foil) { // cam ya da folyo parçası: ayaksız
+    line(x - v.x * h + 3, y - v.y * h + 5, x + v.x * h + 3, y + v.y * h + 5, 'rgba(0,0,0,0.45)', 14);
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, m.matte ? '#b9c6d8' : m.pane ? '#7fc4e8' : '#e8edf5', 12);
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, m.matte ? 'rgba(255,255,255,0.9)' : '#ffffff', 3, m.matte ? [2, 6] : []);
+  } else {
+    put('base', x, y, c * 0.78, (-m.angle * Math.PI) / 180);
+    line(x - v.x * h + 3, y - v.y * h + 5, x + v.x * h + 3, y + v.y * h + 5, 'rgba(0,0,0,0.45)', 11);
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, '#8a6a34', 11);
+    line(x - v.x * h, y - v.y * h, x + v.x * h, y + v.y * h, glow ? '#ffffff' : '#cfe9ff', 6);
+  }
   for (const s of [-1, 1]) { g.fillStyle = '#e9bd68'; g.beginPath(); g.arc(x + s * v.x * h, y + s * v.y * h, 6, 0, 7); g.fill(); }
+  if (m.ring) { g.strokeStyle = '#9be889'; g.lineWidth = 4; g.setLineDash([8, 8]); g.beginPath(); g.arc(x, y, c * 0.62, 0, 7); g.stroke(); g.setLineDash([]); }
 }
-
 function drawDarkness(S, beam) {
   const key = `${anim.key}|${beam ? beam.list.map((p) => { const tip = p[p.length - 1]; return `${tip.x.toFixed(2)},${tip.y.toFixed(2)}`; }).join(';') : ''}`;
   if (key === darkKey) { g.drawImage(dark, 0, 0, view.W, view.H); return; }
@@ -210,6 +219,7 @@ function drawDarkness(S, beam) {
   const sc = anim.scene;
   for (const l of sc.lamps) hole(sx(l.x), sy(l.y), view.c * 1.3, 0.85);
   for (const m of sc.tiles) if (m.type !== 'wall') hole(sx(m.x), sy(m.y), view.c * 1.6, 0.7);
+  for (const it of sc.items) if (it.p) hole(sx(it.p[0]), sy(it.p[1]), view.c * 1.2, 0.75);
   for (const pts of anim.trail.slice(0, anim.trail.length - anim.beams.length)) along(pts, 1.1, 0.45);
   if (beam) for (const pts of beam.list) along(pts, 1.1, 0.6);
   g.drawImage(dark, 0, 0, view.W, view.H);
@@ -263,80 +273,237 @@ function drawNight(now, sc, on) {
   if (!on) for (const l of sc.lamps) glow(sx(l.x) + O.vec(l.dir).x * view.c * 0.3, sy(l.y) + O.vec(l.dir).y * view.c * 0.3, view.c * 0.55, 0.3 + 0.22 * Math.sin(time * 3));
   g.restore();
 }
-/** Karakterler tahtanın boş köşelerinde durur (verilen parçalara göre; çözüm yoluna bakılmaz). */
-function cast(S, sc, now, happy) {
-  const taken = [...sc.lamps, ...sc.tiles.filter((x) => x.id !== 'reveal')];
-  const corners = [[0, 4.85], [7, 4.85], [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.25));
-  const bob = reduced.matches ? 0 : Math.sin(now / 600) * 3;
-  const who = [['fig_lodos', 1.45], ['fig_reis', 1.45], [happy ? 'fig_leap' : 'fig_cat', 1.05]];
+/** Sahnedeki dolu yerler (tahta birimi): düğmeler ve karakterler bunların üstüne konmaz. */
+function occupied(sc) {
+  const out = [];
+  for (const l of sc.lamps) out.push({ x: l.x, y: l.y, r: 0.45 });
+  for (const q of sc.tiles) if (q.id !== 'long') out.push({ x: q.x, y: q.y, r: q.type === 'target' ? 0.52 : 0.42 });
+  for (const it of sc.items) {
+    if (it.kind === 'claim') { const v = O.vec(it.dir); out.push({ x: it.H[0] + v.x * 1.55, y: it.H[1] + v.y * 1.55, r: 0.55 }); }
+    if (it.p) out.push({ x: it.p[0], y: it.p[1], r: 0.48 });
+    if (it.kind === 'marker') out.push({ x: it.x, y: it.y, r: 0.25 });
+  }
+  return out;
+}
+/** Karakterler tahtanın boş köşelerinde durur, nefes alır; ışık yerine varınca sevinir. */
+function cast(S, sc, now, happy, buttons) {
+  const taken = [...occupied(sc), ...buttons];
+  const corners = [[0, 4.85], [7, 4.85], [0, 0.1], [7, 0.1]].filter(([x, y]) => taken.every((p) => Math.hypot(p.x - x, p.y - y) > 1.15));
+  const still = reduced.matches;
+  const who = [['fig_lodos', 1.35], ['fig_reis', 1.35], [happy ? 'fig_leap' : 'fig_cat', 1.0]];
   who.forEach(([name, size], i) => {
     const at = corners[i]; if (!at) return;
-    const hop = happy && !reduced.matches ? Math.abs(Math.sin(now / 180 + i)) * 12 : 0;
+    const hop = happy && !still ? Math.abs(Math.sin(now / 180 + i)) * 14 : 0;
+    const sway = still ? 0 : Math.sin(now / 900 + i * 2) * 0.045, breathe = still ? 0 : Math.sin(now / 520 + i) * 0.022;
     g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(sx(at[0]), sy(at[1]) + view.c * size * 0.45, view.c * size * 0.3, view.c * 0.1, 0, 0, 7); g.fill();
-    put(name, sx(at[0]), sy(at[1]) + bob - hop, view.c * size);
+    put(name, sx(at[0]), sy(at[1]) - hop, view.c * size * (1 + breathe), sway);
   });
+}
+const nameOf = { firin: 'name.firin', saat: 'name.saat', kediler: 'name.kediler', tekne: 'name.tekne', obj_granny: 'name.granny', obj_shop: 'name.window' };
+function disc(x, y, r, lit) {
+  if (lit) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const grd = g.createRadialGradient(x, y, 0, x, y, r * 2.3);
+    grd.addColorStop(0, 'rgba(255,200,100,0.55)'); grd.addColorStop(1, 'rgba(255,170,60,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(x, y, r * 2.3, 0, 7); g.fill(); g.restore();
+  }
+  g.strokeStyle = lit ? '#ffd27a' : 'rgba(170, 195, 255, 0.85)'; g.lineWidth = 3; g.setLineDash(lit ? [] : [7, 7]);
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
+}
+function drawTarget(tile, lit) {
+  const x = sx(tile.x), y = sy(tile.y), c = view.c, look = tile.look || 'firin';
+  disc(x, y, c * 0.54, lit);
+  if (look.startsWith('obj_')) put(look, x, y, c * 1.0, 0, lit ? 1 : 0.8);
+  else put(`${look}_${lit ? 'lit' : 'dark'}`, x, y, c * 1.08);
+  if (nameOf[look]) label(t(nameOf[look]), x, y + c * 0.62, '#ffe4ad', 18);
+}
+const rrect = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } };
+const SURF = {
+  metal: ['#c9d2dc', 'smooth'], water: ['#2f6f9a', 'smooth'], marble: ['#d8d2c4', 'smooth'], lacquer: ['#8a3b24', 'smooth'], stoneP: ['#7d8590', 'smooth'], foilP: ['#d5dae2', 'smooth'],
+  brick: ['#9a4a32', 'rough'], paper: ['#e9e3d2', 'rough'], foilC: ['#c3c9d3', 'rough'], frost: ['#aebfd0', 'rough'], stoneR: ['#6f7580', 'rough'], cloth: ['#4b5a8c', 'rough'],
+};
+/** Yüzey örneği: pürüz kenardan görünür (dalgalı üst çizgi), düzgün yüzey düz ve parlaktır. */
+function surfaceAt(x, y, w, key) {
+  const [color, kind] = SURF[key] ?? SURF.metal, h = w * 0.34;
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,0.4)'; rrect(x - w / 2 + 4, y - 2, w, h + 8, 8, 'rgba(0,0,0,0.4)');
+  g.fillStyle = color; g.beginPath(); g.moveTo(x - w / 2, y);
+  for (let i = 0; i <= 14; i++) g.lineTo(x - w / 2 + (w * i) / 14, y - (kind === 'rough' ? ((i * 37) % 11) - 2 : 0));
+  g.lineTo(x + w / 2, y + h); g.lineTo(x - w / 2, y + h); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 2; g.stroke();
+  if (kind === 'smooth') { line(x - w * 0.3, y + h * 0.2, x - w * 0.05, y + h * 0.8, 'rgba(255,255,255,0.55)', 4); line(x - w * 0.1, y + h * 0.2, x + w * 0.1, y + h * 0.7, 'rgba(255,255,255,0.3)', 3); }
+  else for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(x - w / 2 + 6 + ((i * 53) % (w - 12)), y + 4 + ((i * 29) % Math.max(4, h - 8)), 2, 0, 7); g.fill(); }
+  g.restore();
+}
+const dashArrow = (H, a, len, color) => arrow(H, a, len, color, 5, [3, 7]);
+function drawItem(it, S, sc, lit, now) {
+  const c = view.c;
+  if (it.kind === 'sprite') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    put(it.name, x, y, c * it.size);
+    const name = { obj_watch: 'name.watch', obj_walker: 'name.walker', obj_shop: 'name.window' }[it.name];
+    if (name) label(`${t(name)}${it.tag ? ` ${it.tag}` : ''}`, x, y + c * it.size * 0.52, '#ffe4ad', 18);
+    if (it.mark) label(t(`mark.${it.mark}`), x, y - c * it.size * 0.55, '#9be889', 18);
+  } else if (it.kind === 'rail') {
+    line(sx(it.x), sy(it.y0), sx(it.x), sy(it.y1), 'rgba(233,189,104,0.6)', 10);
+    for (let y = it.y0; y <= it.y1; y++) { g.fillStyle = '#e9bd68'; g.beginPath(); g.arc(sx(it.x), sy(y), 6, 0, 7); g.fill(); }
+  } else if (it.kind === 'tube') {
+    rrect(sx(it.x) - c * 0.55, sy(it.y0) - c * 0.55, c * 1.1, sy(it.y1) - sy(it.y0) + c * 0.6, 18, 'rgba(12,18,48,0.35)', '#c99a4b');
+  } else if (it.kind === 'walk') {
+    for (let i = 0; i + 1 < it.pts.length; i++) line(sx(it.pts[i][0]), sy(it.pts[i][1]), sx(it.pts[i + 1][0]), sy(it.pts[i + 1][1]), 'rgba(233,189,104,0.5)', 5, [2, 10]);
+    for (const p of it.pts) { g.strokeStyle = 'rgba(233,189,104,0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(sx(p[0]), sy(p[1]), 7, 0, 7); g.stroke(); }
+  } else if (it.kind === 'long') {
+    line(sx(it.x - it.len / 2 - 0.4), sy(it.y) + 4, sx(it.x + it.len / 2 + 0.4), sy(it.y) + 4, 'rgba(0,0,0,0.4)', 10);
+    line(sx(it.x - it.len / 2 - 0.4), sy(it.y), sx(it.x + it.len / 2 + 0.4), sy(it.y), '#cfe9ff', 7);
+  } else if (it.kind === 'protractor') protractor({ x: it.H[0], y: it.H[1] }, it.normal);
+  else if (it.kind === 'normal') normalLine({ x: it.H[0], y: it.H[1] }, it.a, '#ffffff', 1.3);
+  else if (it.kind === 'arc') { if (!lit) arc({ x: it.H[0], y: it.H[1] }, it.from, it.to, 0.75, '#ffc45c', it.text); }
+  else if (it.kind === 'given') {
+    const H = { x: it.from[0], y: it.from[1] }, far = ray(H, it.dir, it.len);
+    line(far.x, far.y, sx(H.x), sy(H.y), '#ffd27a', 5, [6, 8]);
+    const mid = ray(H, it.dir, it.len * 0.55), head = it.arrow === 'in' ? it.dir + 180 : it.dir;
+    for (const s of [150, -150]) { const v = O.vec(head + s); line(mid.x, mid.y, mid.x + v.x * 18, mid.y + v.y * 18, '#ffd27a', 5); }
+    label(t(it.arrow === 'in' ? 'ui.in' : 'ui.out'), far.x, far.y - 14, '#ffd27a', 18);
+  } else if (it.kind === 'path') {
+    line(sx(it.pts[0][0]), sy(it.pts[0][1]), sx(it.pts[1][0]), sy(it.pts[1][1]), 'rgba(160, 220, 255, 0.95)', 5, [4, 12]);
+  } else if (it.kind === 'claim') {
+    const p = dashArrow({ x: it.H[0], y: it.H[1] }, it.dir, 1.35, '#ffe98a');
+    label(t('ui.claim', { n: it.n }), p.x, p.y - 20, '#ffe98a', 18);
+  } else if (it.kind === 'redend') {
+    const e = O.vec(it.a), x = sx(it.H[0]) + e.x * O.HALF_MIRROR * c, y = sy(it.H[1]) + e.y * O.HALF_MIRROR * c;
+    g.fillStyle = '#ff5a4d'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke();
+    label(t('ui.redEnd'), x + e.x * 62, y + e.y * 40, '#ffc2bc', 18);
+  } else if (it.kind === 'foil') {
+    g.save(); g.strokeStyle = 'rgba(200,210,225,0.7)'; g.lineWidth = 6; g.beginPath();
+    for (let i = 0; i <= 36; i++) { const x = sx(it.x0 + ((it.x1 - it.x0) * i) / 36), y = sy(it.y) + 14 + ((i * 41) % 13) - 6; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke(); g.restore(); label(t('name.foil'), sx(it.x1), sy(it.y) + 34, '#ffe4ad', 18);
+  } else if (it.kind === 'spotmark') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    disc(Math.min(view.W - 26, Math.max(26, x)), Math.min(view.H - 26, Math.max(26, y)), 20, lit);
+  } else if (it.kind === 'water') {
+    g.save();
+    rrect(sx(-0.4), sy(it.y) + 2, c * 5.4, c * 0.8, 14, 'rgba(40, 110, 160, 0.55)', 'rgba(170, 220, 255, 0.5)');
+    g.strokeStyle = '#cfeeff'; g.lineWidth = 4; g.beginPath();
+    const t0 = reduced.matches ? 0 : now / 350;
+    for (let i = 0; i <= 80; i++) { const x = sx(-0.4) + (c * 5.4 * i) / 80, y = sy(it.y) + (it.amp ? Math.sin(i * 0.8 + t0) * 7 : 0); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke(); g.restore(); label(t(it.amp ? 'name.waves' : 'name.calm'), sx(0.2), sy(it.y) + c * 0.62, '#cfeeff', 18);
+  } else if (it.kind === 'strip') {
+    rrect(sx(-0.45), sy(it.y) - c * 0.3, c * 7.9, c * 0.55, 10, 'rgba(90, 70, 60, 0.75)', '#c99a4b');
+    for (let i = 0; i <= 14; i++) line(sx(i / 2), sy(it.y) + c * 0.12, sx(i / 2), sy(it.y) + c * 0.22, 'rgba(255,230,190,0.6)', 2);
+  } else if (it.kind === 'sluice') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    rrect(x - 30, y - 36, 60, 72, 8, '#6b4a2e', '#c99a4b'); rrect(x - 22, it.closed ? y - 4 : y - 30, 44, 30, 4, '#9fb8c8');
+    label(t('name.sluice'), x, y - 50, '#ffe4ad', 18);
+  } else if (it.kind === 'marker') {
+    const x = sx(it.x), y = sy(it.y);
+    g.fillStyle = ['#ff9bd8', '#66e3d4', '#ffd27a'][it.n - 1]; g.strokeStyle = '#1b1440'; g.lineWidth = 3;
+    g.beginPath(); g.arc(x, y - (it.n - 2) * 6, 15, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#1b1440'; g.font = '700 18px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(it.n), x, y - (it.n - 2) * 6 + 1);
+  } else if (it.kind === 'post') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    put('obj_sign', x, y - c * 0.15, c * 1.15);
+    if (it.surf === 1) surfaceAt(x, y - c * 0.1, c * 0.8, 'brick');
+    label(t('name.sign'), x, y - c * 0.85, '#ffe4ad', 18);
+  } else if (it.kind === 'plate') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    surfaceAt(x, y - c * 0.1, c * 0.95, it.rough ? 'brick' : 'metal');
+    if (it.used) { g.strokeStyle = '#9be889'; g.lineWidth = 4; g.strokeRect(x - c * 0.55, y - c * 0.28, c * 1.1, c * 0.56); }
+  } else if (it.kind === 'badge') {
+    label(t('mark.duty'), sx(it.p[0]), sy(it.p[1]) + c * 0.85, '#ffc45c', 18);
+  } else if (it.kind === 'surface') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    surfaceAt(x, y - c * 0.12, c * 1.3, it.s);
+    label(t(`surf.${it.s}`), x, y + c * 0.45, it.sel ? '#9be889' : '#ffe4ad', 18);
+    if (it.basket) label(t(it.basket === 1 ? 'mark.smooth' : 'mark.rough'), x, y - c * 0.5, '#66e3d4', 18);
+  } else if (it.kind === 'basket') {
+    const x = sx(it.p[0]), y = sy(it.p[1]);
+    put('obj_basket', x, y, c * 1.15);
+    label(t(it.n === 1 ? 'name.basketSmooth' : 'name.basketRough'), x, y + c * 0.55, '#ffe4ad', 18);
+    if (it.inside.length) label(it.inside.map((s) => t(`surf.${s}`)).join(', '), x, y - c * 0.7, '#cfe9ff', 18);
+  } else if (it.kind === 'candidate') {
+    const H = { x: it.p[0], y: it.p[1] };
+    if (it.rough) surfaceAt(sx(H.x), sy(H.y), c * 0.9, 'brick'); else mirrorAt({ x: H.x, y: H.y, angle: it.a, ring: it.sel }, lit);
+    label(`${t(it.rough ? 'name.roughWall' : 'name.mirror')} ${it.n}`, sx(H.x), sy(H.y) + c * 0.5, it.sel ? '#9be889' : '#ffe4ad', 18);
+  }
 }
 /** Aynanın normallerinin iki yönü de: ayna hangi yüzden aydınlanırsa aydınlansın aynı çizgi. */
 const bothNormals = (m, len = 0.8) => { for (const a of [m.angle + 90, m.angle - 90]) normalLine(m, a, 'rgba(255,255,255,0.8)', len, false); };
+/** Çocuğun çizdiği ışın: aynadan dışarı, pembe kesik ok. */
+function childRay(H, a, text) {
+  const p = arrow(H, a, 1.75, '#ff9bd8', 5, [11, 8]);
+  if (text) label(text, p.x, p.y + (p.y < sy(H.y) ? -20 : 20), '#ffc3e8', 18);
+}
+/** Yanan sekmelerde normal ve iki açı. */
+function bounceAngles(sc) {
+  const seen = {};
+  anim.trace.bounces.forEach((b) => {
+    const tile = sc.tiles.find((x) => x.id === b.id); if (!tile) return;
+    const n = O.facingNormal(b.inDir, tile.angle);
+    const j = (seen[b.id] = (seen[b.id] ?? -1) + 1); // aynı aynaya ikinci ışın: yaylar dışarıda, etiketler ayrık
+    const at = b.id === 'long' ? b.at : tile;
+    normalLine(at, n, '#ffffff', 0.9 + j * 0.7, false);
+    arc(at, n, b.inDir + 180, 0.46 + j * 0.62, '#ffc45c', `${Math.round(b.incidence)}°`);
+    arc(at, n, b.outDir, 0.74 + j * 0.62, '#66e3d4', `${Math.round(b.incidence)}°`);
+  });
+}
 function draw(now) {
   const S = K.S; if (!anim.scene) return;
-  const sc = anim.scene, r = R.round(S), k = r.k, v = R.variant(S), H = sc.hit, c = view.c;
+  const sc = anim.scene, r = R.round(S), k = r.k, v = R.variant(S), H = sc.hit, c = view.c, cs = R.caseOf(S);
   placed.length = 0;
-  const img = bgOf(S.level);
+  let img = bgOf(S.level);
+  if (img.complete && !img.naturalWidth) img = scenery[0];
   if ((!ground || groundLevel !== S.level) && img.complete && img.naturalWidth) { ground = makeGround(img); groundLevel = S.level; }
   g.clearRect(0, 0, view.W, view.H);
   if (ground) g.drawImage(ground, 0, 0, view.W, view.H);
   const beam = anim.trace ? beamSoFar(now) : null;
-  const on = !!beam;
-  const happy = !!(beam?.done && (S.last?.ok || S.done));
-  cast(S, sc, now, happy && S.stage !== 'ex-lit');
+  const lit = lampOn(S) && !!beam?.done;
+  const happy = lit && !!(S.last?.ok || S.done);
+  cast(S, sc, now, happy && S.stage !== 'ex-lit', buttonSpots());
   for (const tile of sc.tiles) if (tile.type === 'wall') put('crates', sx(tile.x), sy(tile.y), c * 1.02);
+  for (const it of sc.items) if (['rail', 'tube', 'walk', 'long', 'water', 'strip', 'foil'].includes(it.kind)) drawItem(it, S, sc, lit, now);
   // Gidiş yönü belli olsun: lamba merceğin baktığı yöne döner.
-  for (const l of sc.lamps) put(on ? 'lamp_on' : 'lamp_off', sx(l.x), sy(l.y), c * 1.05, (-l.dir * Math.PI) / 180);
-  for (const tile of sc.tiles) if (tile.type === 'mirror') mirrorAt(tile, on);
+  for (const l of sc.lamps) put(beam && !l.off ? 'lamp_on' : 'lamp_off', sx(l.x), sy(l.y), c * (l.big ? 1.35 : l.small ? 0.75 : 1.02), (-l.dir * Math.PI) / 180);
+  for (const tile of sc.tiles) if (tile.type === 'mirror' && !tile.water && tile.id !== 'long') mirrorAt(tile, !!beam);
+  for (const tile of sc.tiles) if (tile.id === 'long') mirrorAt(tile, !!beam);
   drawDarkness(S, beam);
-  drawNight(now, sc, on);
-
-  // Hedef (önceden görünür) ya da ışığın açığa çıkardığı yer.
+  drawNight(now, sc, !!beam);
+  for (const it of sc.items) if (!['rail', 'tube', 'walk', 'long', 'water', 'strip', 'foil'].includes(it.kind)) drawItem(it, S, sc, lit, now);
   for (const tile of sc.tiles) {
     if (tile.type !== 'target') continue;
-    const lit = beam?.done && anim.trace.lit.includes(tile.id);
-    if (tile.id === 'reveal' && !lit) continue;
-    const x = sx(tile.x), y = sy(tile.y);
-    if (lit) {
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const grd = g.createRadialGradient(x, y, 0, x, y, c * 1.25);
-      grd.addColorStop(0, 'rgba(255,200,100,0.55)'); grd.addColorStop(1, 'rgba(255,170,60,0)');
-      g.fillStyle = grd; g.beginPath(); g.arc(x, y, c * 1.25, 0, 7); g.fill(); g.restore();
-    }
-    const place = k === 'ortak' && tile.id === 'goal2' ? 'saat' : r.place ?? 'firin';
-    put(`${place}_${lit ? 'lit' : 'dark'}`, x, y, c * 1.08);
-    g.strokeStyle = lit ? '#ffd27a' : 'rgba(170, 195, 255, 0.85)'; g.lineWidth = 3; g.setLineDash(lit ? [] : [7, 7]);
-    g.beginPath(); g.arc(x, y, c * 0.54, 0, 7); g.stroke(); g.setLineDash([]);
+    const got = lit && anim.trace.lit.includes(tile.id);
+    if (tile.id === 'reveal' && !got) continue;
+    if (tile.plain) { disc(sx(tile.x), sy(tile.y), c * 0.54, got); put(tile.look, sx(tile.x), sy(tile.y), c * 1.0); label(t('name.witness'), sx(tile.x), sy(tile.y) - c * 0.62, '#ffe4ad', 18); continue; }
+    drawTarget(tile, got);
   }
-
   // Lamba sönükken: ışığın ilk aynaya kadar gideceği yol.
-  if (!on) for (const l of sc.lamps) {
+  if (!beam) for (const l of sc.lamps) {
+    if (l.off) continue;
     const m = sc.tiles.filter((x) => x.type === 'mirror').sort((a, b) => O.diff(O.angleOf(a.x - l.x, a.y - l.y), l.dir) - O.diff(O.angleOf(b.x - l.x, b.y - l.y), l.dir))[0];
-    line(sx(l.x) + O.vec(l.dir).x * c * 0.55, sy(l.y) + O.vec(l.dir).y * c * 0.55, sx(m.x), sy(m.y), 'rgba(255, 214, 130, 0.9)', 4, [4, 12]);
+    const first = O.trace({ cols: R.COLS, rows: R.ROWS, lamp: l, tiles: m ? [m] : [] }).beams[0].points;
+    const b = first[first.length - 1];
+    line(sx(l.x) + O.vec(l.dir).x * c * 0.6, sy(l.y) + O.vec(l.dir).y * c * 0.6, sx(b.x), sy(b.y), 'rgba(255, 220, 150, 0.6)', 5, [3, 12]);
   }
-  if (beam) for (const pts of beam.list) drawBeam(pts, now);
+  for (const p of sc.preview) line(sx(p[0][0]), sy(p[0][1]), sx(p[1][0]), sy(p[1][1]), 'rgba(255, 220, 150, 0.7)', 5, [3, 12]);
+  if (beam) for (const pts of beam.list) if (pts.length > 1) drawBeam(pts, now);
 
   const helped = S.hint > 0, shown = ['shown', 'evidence', 'explained', 'level-done', 'done'].includes(S.stage);
   const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
-  if (S.stage === 'evidence' || (S.stage === 'explained' && S.level > 0)) {
+  if (S.stage === 'evidence' || S.stage === 'explained') {
     const p = R.proof(S), at = { x: p.H[0], y: p.H[1] };
+    // Yanlış çizim gerçek ışıkla yan yana durur.
+    if (S.stage === 'evidence') {
+      if (cs) for (const q of cs.controls(v, S.c)) { if (q.type === 'ray' && S.c[q.id] !== null) childRay({ x: q.pivot[0], y: q.pivot[1] }, S.c[q.id], t('ui.yours')); }
+      else if (R.AIM.includes(k) && S.ray !== null) childRay(at, S.ray, t('ui.yours'));
+    }
     g.strokeStyle = '#9be889'; g.lineWidth = 4; g.setLineDash([8, 8]); g.beginPath(); g.arc(sx(at.x), sy(at.y), c * 0.62, 0, 7); g.stroke(); g.setLineDash([]);
     const n = drag?.kind === 'normal' ? drag.angle : S.normal;
-    // Yanlış çizim gerçek ışıkla yan yana durur.
-    if (R.AIM.includes(k) && S.ray !== null && !S.last.ok) { const q = arrow(at, S.ray, 2.05, '#ff9bd8', 5, [11, 8]); label(t('ui.yours'), q.x, q.y + (q.y < sy(at.y) ? -20 : 20), '#ffc3e8', 19); }
     if (S.stage === 'evidence') { if (n !== null) normalLine(at, n, '#ffffff', 1.6); }
     else normalLine(at, p.normal, '#ffffff', 1.6);
     return;
   }
   if (k === 'ornek') {
     const n = O.facingNormal(0, S.exTheta), i = O.incidence(0, S.exTheta);
-    if (on) protractor(H, n);
+    if (beam) protractor(H, n);
     normalLine(H, n, '#ffffff');
     if (beam?.done) {
       arc(H, n, 180, 0.6, '#ffc45c', i ? `${t('ui.in')} ${i}°` : null);
@@ -344,80 +511,47 @@ function draw(now) {
     }
     return;
   }
-  if (k === 'not') {
-    // Aynanın kırmızı ucu: not açıyı bu uçtan ölçmüş.
-    const m = mirrors[0], e = O.vec(v.theta), x = sx(m.x) + e.x * O.HALF_MIRROR * c, y = sy(m.y) + e.y * O.HALF_MIRROR * c;
-    g.fillStyle = '#ff5a4d'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke();
-    label(t('ui.redEnd'), x + e.x * 62, y + e.y * 40, '#ffc2bc', 19);
+  if (cs) {
+    if (helped && !shown) for (const n of sc.normals) normalLine({ x: n.H[0], y: n.H[1] }, n.a, '#ffffff', 1.3, false);
+    if (helped && !shown && !sc.normals.length) for (const m of mirrors) if (m.id !== 'long' && !m.water) bothNormals(m);
+    for (const q of cs.controls(v, S.c)) {
+      if (q.type !== 'ray') continue;
+      const at = { x: q.pivot[0], y: q.pivot[1] };
+      const a = drag?.kind === 'c' && drag.q.id === q.id && drag.angle !== null ? drag.angle : S.c[q.id];
+      if (!shown) { g.strokeStyle = '#ff9bd8'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.arc(sx(at.x), sy(at.y), c * 0.34, 0, 7); g.stroke(); g.setLineDash([]); }
+      if (a !== null) childRay(at, a, shown ? null : t('ui.yours'));
+    }
+    if (shown && beam?.done) bounceAngles(sc);
+    return;
   }
   if (R.BUILD.includes(k)) {
     if (S.stage === 'build') {
       if (helped) for (const m of mirrors) bothNormals(m);
-      if (S.hint > (r.help || 0)) {
-        if (k === 'kur') { const [m1, m2] = sc.tiles, goal = sc.tiles.find((x) => x.id === 'goal'); line(sx(m1.x), sy(m1.y), sx(m2.x), sy(m2.y), '#9be889', 4, [3, 10]); line(sx(m2.x), sy(m2.y), sx(goal.x), sy(goal.y), '#9be889', 4, [3, 10]); }
-        else for (const goal of sc.tiles.filter((x) => x.type === 'target')) line(sx(mirrors[0].x), sy(mirrors[0].y), sx(goal.x), sy(goal.y), '#9be889', 4, [3, 10]);
-      }
-      if (mirrors.length > 1) mirrors.forEach((m, i) => label(`${i + 1}. ${t('ui.mirror')}`, sx(m.x), sy(m.y) - c * 0.62, '#ffe4ad', 19));
-    } else if (beam?.done) {
-      const seen = {};
-      anim.trace.bounces.forEach((b) => {
-        const tile = sc.tiles.find((x) => x.id === b.id), n = O.facingNormal(b.inDir, tile.angle);
-        const j = (seen[b.id] = (seen[b.id] ?? -1) + 1); // aynı aynaya ikinci ışın: yaylar dışarıda, etiketler ayrık
-        normalLine(tile, n, '#ffffff', 0.9 + j * 0.7, false);
-        arc(tile, n, b.inDir + 180, 0.46 + j * 0.62, '#ffc45c', `${b.incidence}°`);
-        arc(tile, n, b.outDir, 0.74 + j * 0.62, '#66e3d4', `${b.incidence}°`);
-      });
-    }
+      if (S.hint > (r.help || 0)) { const [m1, m2] = sc.tiles, goal = sc.tiles.find((x) => x.id === 'goal'); line(sx(m1.x), sy(m1.y), sx(m2.x), sy(m2.y), '#9be889', 4, [3, 10]); line(sx(m2.x), sy(m2.y), sx(goal.x), sy(goal.y), '#9be889', 4, [3, 10]); }
+      mirrors.forEach((m, i) => label(`${i + 1}. ${t('ui.mirror')}`, sx(m.x), sy(m.y) - c * 0.62, '#ffe4ad', 18));
+    } else if (beam?.done) bounceAngles(sc);
     return;
   }
-  // Çizim turları.
+  // Çizim turları (1. iz).
   const nDrag = drag?.kind === 'normal' ? drag.angle : S.normal;
   const rDrag = drag?.kind === 'ray' ? drag.angle : S.ray;
-  if (k === 'geri') { // hedefe giden yol verilmiş
-    const goal = sc.tiles.find((x) => x.id === 'goal');
-    if (!shown) line(sx(H.x), sy(H.y), sx(goal.x), sy(goal.y), 'rgba(160, 220, 255, 0.95)', 5, [4, 12]);
-  }
-  if (k === 'sil') {
-    v.items.forEach((it, i) => {
-      if (helped) normalLine({ x: it.H[0], y: it.H[1] }, it.normal, '#ffffff', 1.5, false);
-      if (S.wiped === i || (shown && i !== v.bad)) return;
-      const at = { x: it.H[0], y: it.H[1] };
-      const p = arrow(at, it.claim, 1.55, '#ffe98a', 5, [3, 7]);
-      if (!shown) label(t('ui.claim', { n: i + 1 }), p.x, p.y - 20, '#ffe98a', 19);
-    });
-    if (S.wiped === null && !shown) return;
-  }
   const w = R.answer(S);
   const given = helped || shown;
   const base = k === 'normal' ? nDrag : given ? w.normal : null;
-  if (base !== null && given) {
-    const face = O.diff(base, w.normal) <= 90 ? base : O.norm(base + 180);
-    if (!shown && k !== 'sil') protractor(H, face);
-  }
+  if (base !== null && given && !shown) protractor(H, O.diff(base, w.normal) <= 90 ? base : O.norm(base + 180));
   if (k === 'normal') {
     if (!shown && !given && nDrag !== null) protractor(H, O.diff(nDrag, w.normal) <= 90 ? nDrag : O.norm(nDrag + 180));
     if (nDrag !== null) normalLine(H, nDrag, shown ? '#ff9bd8' : '#ffffff');
-  } else if (k === 'not') { if (given) normalLine(H, w.normal, '#ffffff', 1.4, false); }
-  else if (k !== 'sil' && given) normalLine(H, w.normal, '#ffffff');
+  } else if (given) normalLine(H, w.normal, '#ffffff');
   if (k === 'tahmin' && given && !shown) arc(H, w.normal, w.in + 180, 0.58, '#ffc45c', `${t('ui.in')} ${w.i}°`);
-  if (rDrag !== null && !(shown && S.last.ok && k === 'geri')) {
+  if (rDrag !== null) {
     const p = arrow(H, rDrag, 2.05, '#ff9bd8', 5, [11, 8]);
-    if (!shown) {
-      const read = k === 'tahmin' && given ? ` ${O.diff(rDrag, w.normal)}°` : '';
-      label(`${t('ui.yours')}${read}`, p.x, p.y + (p.y < sy(H.y) ? -20 : 20), '#ffc3e8', 19);
-    } else if (!S.last.ok) label(t('ui.yours'), p.x, p.y + (p.y < sy(H.y) ? -20 : 20), '#ffc3e8', 19);
+    if (!shown) label(`${t('ui.yours')}${k === 'tahmin' && given ? ` ${O.diff(rDrag, w.normal)}°` : ''}`, p.x, p.y + (p.y < sy(H.y) ? -20 : 20), '#ffc3e8', 18);
   }
-  if (shown && beam?.done && k !== 'sil') {
-    if (k === 'normal' && !S.last.nOk) normalLine(H, w.normal, '#ffd27a');
+  if (shown && beam?.done) {
     arc(H, w.normal, w.in + 180, 0.62, '#ffc45c', `${t('ui.in')} ${w.i}°`);
     arc(H, w.normal, w.out, 0.95, '#66e3d4', `${t('ui.out')} ${w.i}°`);
   }
-  if (shown && beam?.done && k === 'sil') anim.trace.bounces.forEach((b) => {
-    const tile = sc.tiles.find((x) => x.id === b.id), n = O.facingNormal(b.inDir, tile.angle);
-    normalLine(tile, n, '#ffffff', 0.9, false);
-    arc(tile, n, b.inDir + 180, 0.46, '#ffc45c', `${b.incidence}°`);
-    arc(tile, n, b.outDir, 0.7, '#66e3d4', `${b.incidence}°`);
-  });
 }
 
 // ------------------------------------------------------------ parmakla çizme ve çevirme
@@ -426,21 +560,32 @@ function pointerInfo(e) {
   const r = canvas.getBoundingClientRect();
   return { px: e.clientX - r.left, py: e.clientY - r.top };
 }
+const dist = (p, x, y) => Math.hypot(p[0] - x, p[1] - y);
 canvas.addEventListener('pointerdown', (e) => {
   const S = K.S, sc = anim.scene, { px, py } = pointerInfo(e), x = unX(px), y = unY(py);
-  const k = R.round(S).k;
-  if (S.stage === 'aim' && k === 'not' && Math.hypot(sc.lamps[0].x - x, sc.lamps[0].y - y) < 0.85) {
-    drag = { kind: 'lamp' };
-  } else if (S.stage === 'aim') {
-    if (k === 'sil' && S.wiped === null) return;
-    drag = { kind: S.tool, angle: null };
-  } else if (S.stage === 'evidence') {
-    drag = { kind: 'normal', angle: null };
-  } else if (S.stage === 'build' || S.stage === 'ex-lit') {
+  const cs = R.caseOf(S);
+  if (S.stage === 'aim') drag = { kind: S.tool, angle: null };
+  else if (S.stage === 'evidence') drag = { kind: 'normal', angle: null };
+  else if (S.stage === 'build' || S.stage === 'ex-lit') {
     const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
     const i = mirrors.findIndex((m) => Math.hypot(m.x - x, m.y - y) < 0.8);
     if (i < 0) return;
     drag = { kind: 'mirror', i, x0: px, y0: py, moved: false };
+  } else if (S.stage === 'case') {
+    const list = cs.controls(R.variant(S), S.c);
+    // Sıra: çevrilen ayna (dibinde), çizilen ışın (noktasından sürükle), kaydırılan nesne, dokunulan nesne.
+    const near = (items, key) => items.map((q) => [dist(key(q), x, y), q]).sort((a, b) => a[0] - b[0])[0];
+    const turn = near(list.filter((q) => q.type === 'turn' && q.pivot), (q) => q.pivot);
+    const rayQ = near(list.filter((q) => q.type === 'ray'), (q) => q.pivot);
+    const slide = near(list.filter((q) => q.drag), (q) => q.at);
+    const pick = near(list.filter((q) => q.type === 'pick' || q.type === 'toggle'), (q) => q.at);
+    // Aynı noktada hem çevrilen ayna hem çizilen yol varsa sürükleme yolu çizer; ayna kendi düğmeleriyle döner.
+    const shared = turn && rayQ && dist(turn[1].pivot, rayQ[1].pivot[0], rayQ[1].pivot[1]) < 0.1;
+    if (turn && !shared && turn[0] < 0.7) drag = { kind: 'c', q: turn[1], x0: px, y0: py, angle: null };
+    else if (rayQ && rayQ[0] < 2.6) drag = { kind: 'c', q: rayQ[1], angle: null };
+    else if (slide && slide[0] < 1.6) drag = { kind: 'c', q: slide[1], angle: null };
+    else if (pick && pick[0] < 1.1) { K.api.step(pick[1].type === 'toggle' ? `c-${pick[1].id}-t` : `c-${pick[1].id}-${pick[1].value}`); return; }
+    else return;
   } else return;
   canvas.setPointerCapture(e.pointerId);
   move(e);
@@ -448,13 +593,6 @@ canvas.addEventListener('pointerdown', (e) => {
 function move(e) {
   if (!drag) return;
   const { px, py } = pointerInfo(e), H = anim.scene.hit;
-  if (drag.kind === 'lamp') {
-    const goal = snap(O.angleOf(px - sx(H.x), py - sy(H.y)), R.RAY_STEP);
-    batch = true;
-    for (let n = 0; n < 40 && K.S.lampA !== goal; n++) { const before = K.S.lampA; K.api.step(`lamp-${O.norm(goal - before) <= 180 ? 'l' : 'r'}`); if (K.S.lampA === before) break; }
-    batch = false;
-    return;
-  }
   if (drag.kind === 'mirror') {
     if (Math.hypot(px - drag.x0, py - drag.y0) < 14 && !drag.moved) return;
     drag.moved = true;
@@ -462,6 +600,22 @@ function move(e) {
     const m = anim.scene.tiles.filter((x) => x.type === 'mirror')[drag.i];
     if (Math.hypot(px - sx(m.x), py - sy(m.y)) < view.c * 0.25) return;
     setMirror(drag.i, snap(O.angleOf(px - sx(m.x), py - sy(m.y)), R.MIRROR_STEP) % 180);
+    return;
+  }
+  if (drag.kind === 'c') {
+    const q = drag.q;
+    if (q.type === 'ray') {
+      const x = sx(q.pivot[0]), y = sy(q.pivot[1]);
+      if (Math.hypot(px - x, py - y) < view.c * 0.5) return;
+      const a = snap(O.angleOf(px - x, py - y), 5);
+      if (a !== drag.angle) { drag.angle = a; A.chalk(); }
+    } else if (q.type === 'turn' && !q.drag) {
+      const x = sx(q.pivot[0]), y = sy(q.pivot[1]);
+      if (Math.hypot(px - drag.x0, py - drag.y0) < 14 && !drag.moved) return;
+      drag.moved = true;
+      if (Math.hypot(px - x, py - y) < view.c * 0.25) return;
+      setControl(q.id, snap(O.angleOf(px - x, py - y), q.step) % q.mod);
+    } else setControl(q.id, q.drag(unX(px), unY(py)));
     return;
   }
   // Kayan parmak hata sayılmaz: aynanın dibindeki kısa dokunuş çizgi çizmez.
@@ -473,12 +627,16 @@ canvas.addEventListener('pointermove', move);
 canvas.addEventListener('pointerup', () => {
   const d = drag; if (!d) return;
   drag = null;
-  if (d.kind === 'lamp') return;
   if (d.kind === 'mirror') { if (!d.moved) K.api.step(`turn${d.i + 1}-l`); return; }
+  if (d.kind === 'c') {
+    if (d.q.type === 'ray') { if (d.angle === null) say2('fb.short', 'info'); else setControl(d.q.id, d.angle); }
+    else if (d.q.type === 'turn' && !d.q.drag && !d.moved) K.api.step(`c-${d.q.id}-l`);
+    return;
+  }
   if (d.angle === null) { say2('fb.short', 'info'); return; }
   const hadNormal = K.S.normal !== null;
   setLine(d.kind, d.angle);
-  if (d.kind === 'normal' && !hadNormal) K.api.step('tool-ray');
+  if (d.kind === 'normal' && !hadNormal && K.S.stage === 'aim') K.api.step('tool-ray');
 });
 canvas.addEventListener('pointercancel', () => { drag = null; });
 let batch = false;
@@ -487,6 +645,20 @@ function setLine(kind, goal) {
   const S = () => K.S;
   if (S()[kind] === null) K.api.step(`${kind}-l`);
   for (let n = 0; n < 80 && S()[kind] !== goal; n++) K.api.step(`${kind}-${O.norm(goal - S()[kind]) <= 180 ? 'l' : 'r'}`);
+  batch = false;
+}
+/** Vaka denetimini eylem adımlarıyla istenen değere götürür (kayıt ve sınama aynı yolu kullanır). */
+function setControl(id, goal) {
+  batch = true;
+  for (let n = 0; n < 80 && K.S.c[id] !== goal; n++) {
+    const q = R.caseOf(K.S).controls(R.variant(K.S), K.S.c).find((x) => x.id === id);
+    if (!q) break;
+    let plus;
+    if (q.type === 'ray') plus = K.S.c[id] === null || O.norm(goal - K.S.c[id]) <= 180;
+    else if (q.type === 'slide' || q.clamp) plus = goal > K.S.c[id];
+    else plus = (goal - K.S.c[id] + q.mod) % q.mod <= q.mod / 2;
+    if (!K.api.step(`c-${id}-${plus ? 'l' : 'r'}`)) break;
+  }
   batch = false;
 }
 function setMirror(i, goal) {
@@ -503,8 +675,15 @@ function button(action, cls, text, parent) {
   b.type = 'button'; b.className = cls; if (action) b.dataset.gaAction = action;
   b.textContent = text; parent.append(b); return b;
 }
+const SPEAKER = {
+  tahmin: ['lodos', 'lodos_smile'], normal: ['komur', 'cat_smug'], kur: ['reis', 'reis_smile'],
+  back: ['lodos', 'lodos_smile'], gap: ['reis', 'reis_surprised'], chalk: ['komur', 'cat_smug'], note: ['lodos', 'lodos_think'], pair: ['reis', 'reis_smile'],
+  rail: ['reis', 'reis_smile'], peri: ['lodos', 'lodos_smile'], path: ['lodos', 'lodos_think'], repair: ['reis', 'reis_surprised'], witness: ['komur', 'cat_smug'],
+  data: ['lodos', 'lodos_smile'], fair: ['lodos', 'lodos_think'], foil: ['komur', 'cat_smug'], water: ['reis', 'reis_smile'], guards: ['reis', 'reis_surprised'],
+  glare: ['lodos', 'lodos_puzzled'], hunt: ['lodos', 'lodos_smile'], casefile: ['lodos', 'lodos_think'], lab: ['reis', 'reis_smile'],
+};
 function speaker(S) {
-  const r = R.round(S), k = r.k;
+  const r = R.round(S), k = r.k, cs = R.caseOf(S);
   if (S.stage === 'done') return ['reis', 'reis_smile', 'say.done'];
   if (S.stage === 'level-done') return ['lodos', 'lodos_joy', 'say.levelDone'];
   if (S.stage === 'evidence') return ['lodos', 'lodos_think', 'say.evidence'];
@@ -512,8 +691,7 @@ function speaker(S) {
   if (S.stage === 'explained') return ['reis', 'reis_smile', 'say.explained'];
   if (S.stage === 'ex-dark') return ['reis', 'reis_surprised', 'say.ex.dark'];
   if (S.stage === 'ex-lit') return ['lodos', 'lodos_think', 'say.ex.lit'];
-  const own = { tahmin: ['lodos', 'lodos_smile'], normal: ['komur', 'cat_smug'], kur: ['reis', 'reis_smile'], geri: ['lodos', 'lodos_smile'], kayip: ['reis', 'reis_surprised'], sil: ['komur', 'cat_smug'], not: ['lodos', 'lodos_think'], ortak: ['reis', 'reis_smile'] };
-  return [...own[k], R.LEVELS[S.level].n > 1 && !r.help ? `say.${k}.alone` : `say.${k}`];
+  return [...SPEAKER[k], cs ? `say.${k}.${R.variant(S).sit}` : `say.${k}`];
 }
 function renderPanel() {
   const S = K.S, legal = K.api.legalActions(), ids = new Set(legal.map((a) => a.id));
@@ -533,17 +711,19 @@ function renderPanel() {
   if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
 
   const book = $('notebook'); book.replaceChildren(); book.className = '';
-  const rows = S.records.slice(-4);
-  const measuring = k === 'ornek' && S.stage === 'ex-lit';
+  checklist(S);
+  const data = k === 'data' && S.stage === 'case';
+  const rows = data ? S.c.rows.slice(-4) : S.records.slice(-4);
+  const measuring = (k === 'ornek' && S.stage === 'ex-lit') || data;
   const quiet = !measuring && S.stage !== 'shown' && S.stage !== 'level-done' && S.stage !== 'done';
   const wrong = (S.stage === 'shown' && !S.last.ok) || S.stage === 'evidence';
-  if (measuring || (rows.length && !wrong && !quiet)) {
+  if (measuring || (rows.length && !wrong && !quiet && !R.caseOf(S))) {
     book.classList.toggle('extra', !measuring); // alçak ekranda yalnız ölçüm sırasında görünür
     const table = document.createElement('table');
     table.innerHTML = `<caption></caption><thead><tr><th></th><th></th><th></th></tr></thead><tbody></tbody>`;
     table.querySelector('caption').textContent = t('book.title');
     table.querySelectorAll('th').forEach((th, i) => { th.textContent = t(`book.h${i}`); });
-    const first = S.records.length - rows.length;
+    const first = (data ? S.c.rows : S.records).length - rows.length;
     for (let i = 0; i < Math.max(3, rows.length); i++) {
       const r = rows[i];
       const tr = table.tBodies[0].insertRow();
@@ -555,10 +735,13 @@ function renderPanel() {
   const acts = $('actions'); acts.replaceChildren();
   const primary = (id, keyText) => { const b = button(id, 'btn go', t(keyText), acts); b.dataset.gaPrompt = id; };
   if ((S.stage === 'aim' || S.stage === 'build') && ids.has('hint')) button('hint', 'btn', t('ui.hint'), acts);
-  if (S.stage === 'aim' && k === 'sil') { const b = button('light', 'btn go', t('ui.lightAll'), acts); b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light'; }
-  if (S.stage === 'shown' && !S.last.ok) {
-    for (const o of S.why) button(`why-${o}`, 'btn reason', t(`why.${o}`), acts);
-  } else if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
+  if (S.stage === 'case') {
+    if (ids.has('hint')) button('hint', 'btn', t('ui.hint'), acts);
+    const sc = anim.scene;
+    const b = button('light', 'btn go', t(sc.alwaysOn ? 'ui.checkMine' : sc.lamps.filter((l) => !l.off).length > 1 ? 'ui.lightAll' : 'ui.light'), acts);
+    b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light';
+  }
+  if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
   else if (S.stage === 'level-done') primary('next-level', 'ui.nextLevel');
   else if (S.stage === 'done') {
     const b = button(null, 'btn go', t('ui.again'), acts);
@@ -567,102 +750,122 @@ function renderPanel() {
   renderSpots(S, ids);
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? 'level' : ['evidence', 'explained'].includes(S.stage) ? 'evidence' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
-  for (const p of ['firin', 'tekne', 'saat', 'kediler']) {
+  for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
     const lit = S.solved.some((key) => { const [l, n] = key.split('.').map(Number); return R.PLAN[l][n].place === p; });
     const img = document.createElement('img'); img.src = `assets/art/${p}_${lit ? 'lit' : 'dark'}.png`; img.alt = t(`place.${p}`); if (lit) img.className = 'on';
     places.append(img);
   }
 }
 
-// ------------------------------------------------------------ dünyadaki düğmeler (lamba ve ayna kolları)
-/** Tahta noktasına oturan katman; tahtanın dışına taşmaz. */
+/** Yapılanlar ve kalanlar: hangi iş bitti, hangisi bekliyor. */
+function checklist(S) {
+  const box = $('steps'); box.replaceChildren();
+  let list = [];
+  const k = R.round(S).k;
+  if (S.stage === 'case') list = C.steps(R.caseOf(S), R.variant(S), S.c);
+  else if (S.stage === 'aim') list = [...(k === 'normal' ? [{ key: 'normal', done: S.normal !== null }] : []), { key: 'ray1', done: S.ray !== null }];
+  else if (S.stage === 'build') list = [{ key: 'mirror', done: S.turns > 0 }];
+  else if (S.stage === 'ex-lit') list = [{ key: 'measure', done: S.records.length >= 3, n: `${Math.min(S.records.length, 3)}/3` }];
+  else if (S.stage === 'evidence') list = [{ key: 'normal', done: S.normal !== null }];
+  if (!list.length) return;
+  if (['case', 'aim', 'build'].includes(S.stage)) list = [...list, { key: anim.scene.alwaysOn ? 'check' : 'light', done: false }];
+  for (const it of list) {
+    const li = document.createElement('li');
+    li.className = it.done ? 'done' : '';
+    li.textContent = `${it.done ? '✔' : '○'} ${t(`step.${it.key}`)}${it.n ? ` (${it.n})` : ''}`;
+    box.append(li);
+  }
+}
+
+// ------------------------------------------------------------ dünyadaki düğmeler (lamba, ayna ve nesne kolları)
+let placedSpots = [];
+/** Karakterler için: düğmelerin tahta üzerindeki yerleri. */
+const buttonSpots = () => placedSpots;
+/** Her düğme ait olduğu yere en yakın boş noktaya oturur: nesneyi ve başka düğmeyi örtmez. */
 function place() {
+  const sc = anim.scene;
+  const blocks = occupied(sc).map((o) => { const x = sx(o.x), y = sy(o.y), h = o.r * view.c * 0.85; return { l: x - h, r: x + h, t: y - h, b: y + h, w: 1 }; });
+  // Yol çizilen noktanın çevresi boş kalsın: parmak sürüklemeye oradan başlar.
+  const cs = R.caseOf(K.S);
+  if (cs && K.S.stage === 'case') for (const q of cs.controls(R.variant(K.S), K.S.c)) if (q.type === 'ray') { const x = sx(q.pivot[0]), y = sy(q.pivot[1]), h = view.c * 0.8; blocks.push({ l: x - h, r: x + h, t: y - h, b: y + h, w: 2 }); }
+  placedSpots = [];
+  const cover = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   for (const el of $('spots').children) {
-    const w = el.offsetWidth, h = el.offsetHeight;
-    const x = Math.min(view.W - w / 2 - 4, Math.max(w / 2 + 4, sx(Number(el.dataset.x))));
-    const y = Math.min(view.H - h / 2 - 4, Math.max(h / 2 + 4, sy(Number(el.dataset.y))));
-    el.style.left = `${x - w / 2}px`; el.style.top = `${y - h / 2}px`;
+    const w = el.offsetWidth, h = el.offsetHeight, x0 = sx(Number(el.dataset.x)), y0 = sy(Number(el.dataset.y));
+    let best = null;
+    const tryAt = (x, y, cost) => {
+      x = Math.min(view.W - w / 2 - 4, Math.max(w / 2 + 4, x)); y = Math.min(view.H - h / 2 - 6, Math.max(h / 2 + 4, y));
+      const box = { l: x - w / 2 - 3, r: x + w / 2 + 3, t: y - h / 2 - 3, b: y + h / 2 + 3 };
+      const score = blocks.reduce((n, b) => n + cover(box, b) * b.w, 0) * 10 + cost;
+      if (!best || score < best.score) best = { score, x, y, box };
+    };
+    if (el.classList.contains('lampspot')) tryAt(x0, y0, 0);
+    else for (const d of [0, 0.35, 0.7, 1.05, 1.45]) for (let a = 0; a < (d ? 360 : 1); a += 45) {
+      const v = O.vec(a); tryAt(x0 + v.x * d * view.c * 1.25, y0 + v.y * d * view.c, d * 900);
+    }
+    el.style.left = `${best.x - w / 2}px`; el.style.top = `${best.y - h / 2}px`;
+    blocks.push({ ...best.box, w: 3 });
+    placedSpots.push({ x: unX(best.x), y: unY(best.y), r: Math.max(0.35, w / view.c / 2.4) });
   }
 }
 function spot(el, x, y) { el.dataset.x = x; el.dataset.y = y; $('spots').append(el); return el; }
-/** Aynanın arkasında (ışığın hiç gitmediği yanda) ya da altında duran küçük kol takımı. */
-function handles(m, away) {
-  const bar = document.createElement('div'); bar.className = 'handles';
-  const v = away === null ? { x: 0, y: m.y > R.ROWS - 2 ? -1 : 1 } : O.vec(away);
-  return spot(bar, m.x + v.x * 1.05, m.y + v.y * 1.05);
-}
-/** Çevirme düğmeleri lambayı, hedefi, gelen ışını ve yak düğmesini örtmeyen yöne konur. */
-function freeSide(m, sc) {
-  const keep = [];
-  for (const l of sc.lamps) {
-    keep.push(l, { x: l.x, y: l.y + (l.y > R.ROWS - 2.2 ? -0.85 : 0.85) });
-    for (const u of [0.3, 0.6]) keep.push({ x: l.x + (m.x - l.x) * u, y: l.y + (m.y - l.y) * u });
-  }
-  for (const o of sc.tiles) if (o !== m) keep.push(o);
-  let best = 90, far = -1;
-  for (let a = 0; a < 360; a += 15) {
-    const v = O.vec(a), x = m.x + v.x * 1.15, y = m.y + v.y * 1.15;
-    if (x < 0.7 || x > R.COLS - 0.7 || y < 0.4 || y > R.ROWS - 0.4) continue;
-    // Düğme çifti yataydır: yatay uzaklık yarıya sayılır.
-    const d = Math.min(...keep.map((q) => Math.hypot((q.x - x) * 0.65, q.y - y)));
-    if (d > far + 0.02) { far = d; best = a; }
-  }
-  return best;
-}
+const group = () => { const bar = document.createElement('div'); bar.className = 'handles'; return bar; };
 function renderSpots(S, ids) {
-  $('spots').replaceChildren();
-  const sc = anim.scene, r = R.round(S), k = r.k;
-  const turn = (bar, a, b, what) => {
-    for (const [id, icon, dir] of [[a, '↺', 'ui.ccw'], [b, '↻', 'ui.cw']]) button(id, 'btn round', icon, bar).setAttribute('aria-label', t('ui.turnLabel', { what, dir: t(dir) }));
+  $('spots').replaceChildren(); placedSpots = [];
+  const sc = anim.scene, k = R.round(S).k;
+  const arrows = (bar, a, b, what, icons = ['↺', '↻'], dirs = ['ui.ccw', 'ui.cw'], cls = 'btn round') => {
+    [a, b].forEach((id, i) => button(id, cls, icons[i], bar).setAttribute('aria-label', t('ui.turnLabel', { what, dir: t(dirs[i]) })));
   };
   const mirrors = sc.tiles.filter((m) => m.type === 'mirror');
   const lamp = sc.lamps[0];
-  if (lamp && k !== 'sil' && (S.stage === 'ex-dark' || S.stage === 'aim' || S.stage === 'build')) {
+  if (lamp && (S.stage === 'ex-dark' || S.stage === 'aim' || S.stage === 'build')) {
     const b = button('light', 'lampspot', '', $('spots')); b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light';
-    const text = t(sc.lamps.length > 1 ? 'ui.lightAll' : 'ui.light');
+    const text = t('ui.light');
     b.setAttribute('aria-label', text);
     const pill = document.createElement('span'); pill.textContent = text; b.append(pill);
     if (lamp.dir % 180 === 0) b.classList.toggle('up', lamp.y > R.ROWS - 2.2);
     else if (lamp.dir % 90 === 0) b.classList.add('side');
     else b.classList.toggle('up', lamp.y > R.ROWS - 2.2);
     spot(b, lamp.x, lamp.y);
-    if (k === 'not') b.classList.add('far');
   }
   if (S.stage === 'ex-lit') {
-    const bar = document.createElement('div'); bar.className = 'handles stack';
+    const bar = group(); bar.className = 'handles stack';
     spot(bar, mirrors[0].x + 2.15, mirrors[0].y);
-    turn(bar, 'turn1-l', 'turn1-r', t('ui.mirrorOne'));
+    arrows(bar, 'turn1-l', 'turn1-r', t('ui.mirrorOne'));
     for (const [id, key] of [['record', 'ui.record'], ['next', 'ui.startCase']]) {
       if (ids.has(id)) button(id, 'btn go small', t(key), bar).dataset.gaPrompt = id;
     }
-  } else if (S.stage === 'aim' && k === 'sil') {
-    r && R.variant(S).items.forEach((it, i) => {
-      const bar = document.createElement('div'); bar.className = 'handles';
-      spot(bar, it.H[0], it.H[1] + 0.85);
-      if (S.wiped === i) turn(bar, 'ray-l', 'ray-r', t('ui.tool.ray'));
-      else { const b = button(`wipe-${i + 1}`, 'btn chip', t('ui.wipe', { n: i + 1 }), bar); b.setAttribute('aria-label', t('ui.wipeLabel', { n: i + 1 })); }
-    });
+  } else if (S.stage === 'case') {
+    for (const q of R.caseOf(S).controls(R.variant(S), S.c)) {
+      const bar = group();
+      const what = /^surface\d/.test(q.label) ? t('ctl.surface', { n: q.label.slice(-1) }) : t(`ctl.${q.label}`, { n: q.n1 ?? '' });
+      spot(bar, q.at[0], q.at[1]);
+      if (q.type === 'pick') {
+        button(`c-${q.id}-${q.value}`, 'btn chip', what, bar).setAttribute('aria-pressed', String(q.on ?? S.c[q.id] === q.value));
+      } else if (q.type === 'toggle' || q.type === 'record') {
+        const b = button(`c-${q.id}-t`, 'btn chip', what, bar);
+        if (q.type === 'toggle') b.setAttribute('aria-pressed', String(!!S.c[q.id]));
+      } else {
+        const plus = `c-${q.id}-l`, minus = `c-${q.id}-r`, order = q.flip ? [minus, plus] : [plus, minus];
+        const dirs = !q.icons ? ['ui.ccw', 'ui.cw'] : q.flip ? ['ui.minus', 'ui.plus'] : ['ui.plus', 'ui.minus'];
+        arrows(bar, order[0], order[1], what, q.icons || ['↺', '↻'], dirs, q.icon === 'lamp' ? 'btn round lampturn' : 'btn round');
+        const tag = document.createElement('small'); tag.textContent = what; bar.append(tag);
+      }
+    }
   } else if (S.stage === 'aim') {
     const w = R.answer(S);
-    // Kollar aynanın arkasında: ışığın gitmediği yanda. Lamba gezerken yerinden oynamasın.
-    const back = k === 'not' || k === 'geri' || k === 'tahmin' || k === 'normal' ? w.normal + 180 : 270;
-    const bar = handles(sc.hit, back);
+    // Kollar aynanın arkasında: ışığın gitmediği yanda.
+    const bar = spot(group(), sc.hit.x + O.vec(w.normal + 180).x * 1.1, sc.hit.y + O.vec(w.normal + 180).y * 1.1);
     if (k === 'normal') for (const kind of ['normal', 'ray']) button(`tool-${kind}`, 'btn chip', t(`ui.tool.${kind}`), bar).setAttribute('aria-pressed', String(S.tool === kind));
-    turn(bar, `${S.tool}-l`, `${S.tool}-r`, t(`ui.tool.${S.tool}`));
-    if (k === 'not') {
-      const arms = document.createElement('div'); arms.className = 'handles';
-      for (const [id, icon, dir] of [['lamp-l', '⟲', 'ui.ccw'], ['lamp-r', '⟳', 'ui.cw']]) button(id, 'btn round lampturn', icon, arms).setAttribute('aria-label', t('ui.lampLabel', { dir: t(dir) }));
-      spot(arms, lamp.x, lamp.y + (lamp.y > 2.5 ? 0.95 : -0.95));
-    }
+    arrows(bar, `${S.tool}-l`, `${S.tool}-r`, t(`ui.tool.${S.tool}`));
   } else if (S.stage === 'build') {
-    mirrors.forEach((m, i) => turn(handles(m, mirrors.length > 1 ? null : freeSide(m, sc)), `turn${i + 1}-l`, `turn${i + 1}-r`, mirrors.length > 1 ? `${i + 1}. ${t('ui.mirror')}` : t('ui.mirrorOne')));
+    mirrors.forEach((m, i) => arrows(spot(group(), m.x, m.y + (m.y > R.ROWS - 2 ? -1 : 1) * 1.05), `turn${i + 1}-l`, `turn${i + 1}-r`, mirrors.length > 1 ? `${i + 1}. ${t('ui.mirror')}` : t('ui.mirrorOne')));
   } else if (S.stage === 'evidence') {
-    const bar = document.createElement('div'); bar.className = 'handles';
-    spot(bar, sc.hit.x, sc.hit.y > R.ROWS - 2.2 ? sc.hit.y - 1.15 : sc.hit.y + 1.15);
-    turn(bar, 'normal-l', 'normal-r', t('ui.tool.normal'));
+    const bar = spot(group(), sc.hit.x, sc.hit.y > R.ROWS - 2.2 ? sc.hit.y - 1.15 : sc.hit.y + 1.15);
+    arrows(bar, 'normal-l', 'normal-r', t('ui.tool.normal'));
     if (ids.has('check')) button('check', 'btn go small', t('ui.check'), bar).dataset.gaPrompt = 'check';
   }
   place();
@@ -680,7 +883,7 @@ function render() { refreshBeam(K.S); renderPanel(); }
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 2) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+  if (p.savedSnapshot?.v === 3) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -698,8 +901,8 @@ function onStep(action) {
   else if (id === 'light') { A.lamp(); if (S.last && S.stage === 'shown') setTimeout(() => (S.last?.ok ? A.ok() : A.miss()), 900); }
   else if (id === 'record') A.note();
   else if (id === 'check') (S.stage === 'explained' ? A.note : A.miss)();
-  else if (id.startsWith('lamp-') || id.startsWith('wipe-')) { if (!batch) A.turn(); }
-  else if (id.startsWith('why-')) (S.stage === 'explained' ? A.note : A.miss)();
+  else if (id === 'c-rec-t') A.note();
+  else if (id.startsWith('c-')) { if (!batch) (/-[lr]$/.test(id) ? A.turn : A.chalk)(); }
   else if (id === 'next' && (S.done || S.stage === 'level-done')) A.ok();
   else if (!batch) A.chalk();
   relay(S.events); save();

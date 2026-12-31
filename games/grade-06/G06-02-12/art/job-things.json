@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "things.png",
+   "prompt": "One image 1536x1024: an exact grid of 4 equal columns and 2 rows of separate single objects and characters seen from a high three-quarter top view, no cast shadows: (1) a wooden signpost with one blank square board; (2) a night watchman with cap and lantern standing; (3) a kind elderly woman with a shawl standing and looking; (4) a child walking with a basket of bread; (5) a shop window with a wooden frame and toys on display; (6) a small toy sailing boat; (7) a brass hand torch lantern; (8) a wicker basket, empty. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient and no texture; never use magenta inside objects. Each item fully inside its own cell with a clear magenta margin. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes with strong relief and cast shadows, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

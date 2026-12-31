@@ -44,3 +44,6 @@ ERA grafik: `configureCanvas2D` ve `summarizeFrameTimes` kullanıldı. Ağ taban
 `LEVEL_PLAN.md`. Yaratıcı laboratuvar 20. izdir.
 
 Lamba ve ayna kolları dünyanın üstünde durur (lambaya dokun = yak; aynaya dokun = çevir).
+
+## İz 7-20 (2026-12-31)
+Vaka kuralları `game/cases.js` içinde; her vaka tek bir iş ister (liste: BECERI.md). Yardımsız tur sayıları değil durumu değiştirir. Yanlışta sıradaki deneme öbür durumla ve yardımla gelir. Kayıt sürümü 3.

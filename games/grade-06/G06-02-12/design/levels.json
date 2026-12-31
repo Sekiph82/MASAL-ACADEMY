@@ -8,72 +8,217 @@
       "rules": [
         "K1"
       ],
-      "newConcepts": [
-        "normal",
-        "gelme ve yansıma açısı"
-      ],
-      "goal": "Işığın yolunu lamba yanmadan önce çiz; sonra iki aynayla karanlık yere ulaştır.",
+      "newConcepts": [],
+      "goal": "Lambayı yakmadan yansıyan ışını çiz.",
       "minutes": 8
     },
     {
       "id": "G06-02-12-L02",
       "kind": "practice",
-      "intendedDifficulty": 2,
+      "intendedDifficulty": 1,
       "rules": [
         "K1"
       ],
-      "newConcepts": [
-        "ışık yolunun tersine çevrilebilmesi"
-      ],
-      "goal": "Verilen yansıyan yoldan gelen yolu bul.",
+      "newConcepts": [],
+      "goal": "Işığın hangi yoldan gelmesi gerektiğini çiz.",
       "minutes": 4
     },
     {
       "id": "G06-02-12-L03",
+      "kind": "practice",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Aynayı kur: ışık saat kulesine ulaşsın.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L04",
+      "kind": "practice",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Her tebeşir çizgisine karar ver: sil ya da doğru bul.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L05",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Feneri çırağın notuna göre koy, sonra yansıyan yolu çiz.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L06",
+      "kind": "test",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Tek aynayı iki fenere göre kur.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L07",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Aynalar çakılı: feneri raydan yerine koy ve yönünü ver.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L08",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Periskobu kur: Nine’yi aydınlat.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L09",
       "kind": "practice",
       "intendedDifficulty": 3,
       "rules": [
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Aynayı iki yolun ortasındaki normale göre kur.",
+      "goal": "Işığın bütün yolunu sırayla çiz.",
       "minutes": 4
     },
     {
-      "id": "G06-02-12-L04",
-      "kind": "test",
+      "id": "G06-02-12-L10",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Oynatılmış aynayı bul, yalnız onu düzelt.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L11",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Nine’yi parıltıyı göreceği yere götür.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L12",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Ölç, deftere yaz, sonra yeni açıyı çiz.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L13",
+      "kind": "practice",
       "intendedDifficulty": 4,
       "rules": [
         "K1"
       ],
-      "newConcepts": [
-        "ölçümü denetleme"
-      ],
-      "goal": "Üç çizimden yanlış olanı bul ve düzelt.",
+      "newConcepts": [],
+      "goal": "Adil deney kur: yalnız bir şey farklı kalsın.",
       "minutes": 4
     },
     {
-      "id": "G06-02-12-L05",
-      "kind": "test",
-      "intendedDifficulty": 5,
+      "id": "G06-02-12-L14",
+      "kind": "practice",
+      "intendedDifficulty": 4,
       "rules": [
         "K1"
       ],
-      "newConcepts": [
-        "yüzeyle açı ile normalle açı"
-      ],
-      "goal": "Yüzeyden ölçülmüş notu normale çevir.",
+      "newConcepts": [],
+      "goal": "Pürüzlü yüzeyde her noktanın kendi normali var.",
       "minutes": 4
     },
     {
-      "id": "G06-02-12-L06",
-      "kind": "transfer",
+      "id": "G06-02-12-L15",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Işık lekeleri duvarın neresine düşecek? İşaretle.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L16",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Doğru yüzeyi seç, kimin göreceğini işaretle.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L17",
+      "kind": "practice",
       "intendedDifficulty": 5,
       "rules": [
         "K1"
       ],
       "newConcepts": [],
-      "goal": "Tek aynayı iki ışın için birden kur.",
+      "goal": "Vitrindeki parıltı kimsenin gözünü almasın.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L18",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Her eşyaya fener tut, doğru sepete ayır.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L19",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Işığı hangi yüzey yolladı? Seç ve yolu çiz.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-12-L20",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Kendi bulmacanı kur, sonra çöz.",
       "minutes": 4
     }
   ]

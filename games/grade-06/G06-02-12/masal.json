@@ -6,12 +6,14 @@
   "entry": "games/G06-02-12/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Fen 2026-27 programı s.127-128 (PDF sha256 a56aab9c…eeb97) okundu. Bu dilim yalnız FB.6.4.2'ye (gelen ışın, yansıyan ışın, normal) dayanır; FB.6.4.1 sonraki izlerde. Öğretmen denetimi yok.",
+  "curriculumNote": "TYMM Fen 2026-27 programı s.127-128 (PDF sha256 a56aab9c…eeb97) okundu. 1-13 ve 20. izler FB.6.4.2 (gelen ışın, yansıyan ışın, normal), 15-18. izler FB.6.4.1 (farklı yüzeylerde yansıma), 14 ve 19. izler ikisi. Öğretmen denetimi yok.",
   "outcomeIds": [
+    "G6-FEN-17",
     "G6-FEN-18"
   ],
   "rulesDeps": [
-    "optics.js"
+    "optics.js",
+    "cases.js"
   ],
   "levels": [
     {
@@ -22,34 +24,33 @@
         "G6-FEN-18"
       ],
       "errorCodes": [
-        "E_NORMAL",
-        "E_SURFACE",
-        "E_SAME_SIDE",
-        "E_BEHIND",
         "E_ANGLE",
+        "E_BEHIND",
         "E_MIRROR",
-        "E_REASON"
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SURFACE"
       ]
     },
     {
       "levelId": "G06-02-12-L02",
       "title": "Tekne tersanesi: ışık nereden gelmeli",
-      "phase": "guided",
+      "phase": "independent",
       "outcomeIds": [
         "G6-FEN-18"
       ],
       "errorCodes": [
-        "E_SURFACE",
-        "E_SAME_SIDE",
-        "E_BEHIND",
         "E_ANGLE",
-        "E_NORMAL"
+        "E_BEHIND",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SURFACE"
       ]
     },
     {
       "levelId": "G06-02-12-L03",
-      "title": "Fener kulesi: aynayı kur",
-      "phase": "guided",
+      "title": "Fener kulesi: aynayı yerine koy",
+      "phase": "independent",
       "outcomeIds": [
         "G6-FEN-18"
       ],
@@ -60,18 +61,18 @@
     },
     {
       "levelId": "G06-02-12-L04",
-      "title": "Balık hali: yanlış tebeşiri yakala",
+      "title": "Balık hali: tebeşir denetimi",
       "phase": "independent",
       "outcomeIds": [
         "G6-FEN-18"
       ],
       "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
         "E_CHECK",
         "E_NORMAL",
-        "E_SURFACE",
         "E_SAME_SIDE",
-        "E_BEHIND",
-        "E_ANGLE"
+        "E_SURFACE"
       ]
     },
     {
@@ -82,11 +83,11 @@
         "G6-FEN-18"
       ],
       "errorCodes": [
-        "E_SURFACE",
         "E_ANGLE",
+        "E_BEHIND",
         "E_NORMAL",
         "E_SAME_SIDE",
-        "E_BEHIND"
+        "E_SURFACE"
       ]
     },
     {
@@ -97,8 +98,204 @@
         "G6-FEN-18"
       ],
       "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
+        "E_MIRROR",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SURFACE"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L07",
+      "title": "Köprü altı: çakılı aynalar",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_NORMAL",
+        "E_PATH"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L08",
+      "title": "Periskop avlusu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
         "E_MIRROR",
         "E_NORMAL"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L09",
+      "title": "Mahzen köşesi: bütün yol",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SURFACE"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L10",
+      "title": "Makine dairesi: kurcalanan ağ",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_MIRROR",
+        "E_NORMAL",
+        "E_WHICH"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L11",
+      "title": "Çatı: parıltıyı kim görür",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_NORMAL"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L12",
+      "title": "Arşiv: kendi verin",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_DATA",
+        "E_NORMAL"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L13",
+      "title": "Camhane: adil deney",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
+        "E_FAIR",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SURFACE"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L14",
+      "title": "Tütsühane: buruşuk folyo",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-17",
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SCATTER",
+        "E_SURFACE"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L15",
+      "title": "Gölet: dalgalı su",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-17"
+      ],
+      "errorCodes": [
+        "E_NORMAL",
+        "E_SCATTER"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L16",
+      "title": "Nöbet kapısı: hangi yüzey",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-17"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_NORMAL",
+        "E_SCATTER",
+        "E_WHO"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L17",
+      "title": "Vitrin sokağı: göz alan parıltı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-17"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_BEHIND",
+        "E_NORMAL",
+        "E_SAME_SIDE",
+        "E_SCATTER",
+        "E_SURFACE",
+        "E_WHO"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L18",
+      "title": "Bahçe: yüzey avı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-17"
+      ],
+      "errorCodes": [
+        "E_NORMAL",
+        "E_SORT"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L19",
+      "title": "Kütüphane: büyük dosya",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-17",
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_ANGLE",
+        "E_NORMAL",
+        "E_SCATTER",
+        "E_WHICH"
+      ]
+    },
+    {
+      "levelId": "G06-02-12-L20",
+      "title": "Tavan arası: kendi bulmacan",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-18"
+      ],
+      "errorCodes": [
+        "E_MIRROR",
+        "E_NORMAL",
+        "E_PATH"
       ]
     }
   ],
@@ -110,7 +307,13 @@
     "E_ANGLE": "G06-02-12-L02",
     "E_MIRROR": "G06-02-12-L03",
     "E_CHECK": "G06-02-12-L04",
-    "E_REASON": "G06-02-12-L01"
+    "E_PATH": "G06-02-12-L07",
+    "E_WHICH": "G06-02-12-L10",
+    "E_DATA": "G06-02-12-L12",
+    "E_FAIR": "G06-02-12-L13",
+    "E_SCATTER": "G06-02-12-L14",
+    "E_WHO": "G06-02-12-L16",
+    "E_SORT": "G06-02-12-L18"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

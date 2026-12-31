@@ -1,15 +1,15 @@
 # Seviye planı · 20 farklı görev
 
-17 = FB.6.4.1 (G6-FEN-17, düzgün ve dağınık yansıma) · 18 = FB.6.4.2 (G6-FEN-18, gelen, yansıyan, normal). Her izde sıra: örnek → yardımlı → tek başına → yeni durum; yanlışta aynı izde yeni düzen. Yalnız 1. iz yapıldı.
+17 = FB.6.4.1 (G6-FEN-17, düzgün ve dağınık yansıma) · 18 = FB.6.4.2 (G6-FEN-18, gelen, yansıyan, normal). Her izde sıra: örnek → yardımlı → tek başına → yeni durum; yanlışta aynı izde yeni düzen. 20 izin hepsi oynanır.
 
 | # | İz | Öğrencinin yaptığı | Kod |
 |---|---|---|---|
-| 1 | İlk iz (hazır, rıhtım) | Lamba sönükken yansıyan ışını ve normali çizer, iki aynayı kurar. | 18 |
-| 2 | Tersten iz (hazır, tekne tersanesi) | Işığın tekneye gideceği yol verilir; lambadan gelmesi gereken ışını çizer. | 18 |
-| 3 | Kayıp ayna (hazır, fener kulesi) | Aynayı saat kulesine ışık verecek açıda kurar; yardımlı turda iki normal yardımcısı görünür. | 18 |
-| 4 | Sahte ölçüm (hazır, balık hali) | Kömür'ün üç tebeşir yolundan yanlış olanı siler, doğrusunu çizer. | 18 |
-| 5 | Çırağın notu (hazır, aynacı avlusu) | Yüzeyden ölçülmüş notu çevirip feneri yerine koyar, yansıyanı çizer. | 18 |
-| 6 | Ortak ayna (hazır, iki ev) | Tek aynayı, iki lambayı iki pencereye birden gönderecek açıya getirir. | 18 |
+| 1 | İlk iz (rıhtım) | Lamba sönükken yansıyan ışını ve normali çizer, iki aynayı kurar. | 18 |
+| 2 | Tersten iz (tekne tersanesi) | Işığın tekneye gideceği yol verilir; lambadan gelmesi gereken ışını çizer. | 18 |
+| 3 | Kayıp ayna (fener kulesi) | Aynayı saat kulesine ışık verecek açıda kurar; yardımlı turda iki normal yardımcısı görünür. | 18 |
+| 4 | Sahte ölçüm (balık hali) | Kömür'ün üç tebeşir yolundan yanlış olanı siler, doğrusunu çizer. | 18 |
+| 5 | Çırağın notu (aynacı avlusu) | Yüzeyden ölçülmüş notu çevirip feneri yerine koyar, yansıyanı çizer. | 18 |
+| 6 | İki ev, tek ayna | Tek aynayı, iki lambayı iki pencereye birden gönderecek açıya getirir. | 18 |
 | 7 | Çakılı aynalar | Aynalar sabit; hedeften geriye düşünüp lambayı rayda yerleştirir ve yönünü verir. | 18 |
 | 8 | Periskop | Duvarın üstünden bakan düzeneği kurar, ışığın çıkacağı yüksekliği işaretler. | 18 |
 | 9 | Köşe aynası | Dik iki aynada dönen ışının bütün yolunu çizer ve geri dönüşünü sınar. | 18 |
@@ -27,3 +27,10 @@
 
 ## Aynalar Sarayı (02-13) ile fark
 Orada: kristali doğru yere taşıma, hazır düzende aynayı çevirme, folyo gözlemi, düz/çukur/tümsek ayna. Burada çukur ve tümsek ayna, renk karışımı ve prizma yok. Burada: geriye doğru akıl yürütme (2, 7), aynayı izlerden bulma (3), ölçümü denetleme (4, 5, 12, 13), ağ teşhisi (6, 10), kendi bulmacasını kurma (20). İki aynayla hedefe ışık götürme 02-13 6. salona yakındır; farkı ışının yakılana dek hiç görünmemesi ve tek yakış hakkıdır.
+
+## Yapımda değişenler
+- 4. iz: yanlış çizgi sayısı düzene göre bir, iki ya da hiç.
+- 8. iz: yükseklik işaretleme yerine üst aynanın borudaki yeri seçilir.
+- 9. iz: dik köşe yerine iki ayrı aynada bütün yol çizilir.
+- 12. iz: 3–4 ölçüm (5 yerine); son turda gelen yol sorulur.
+- 20. iz: kurulan bulmaca yalnız cihaz kaydında tutulur (en çok 4).

@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "attic.png",
+   "prompt": "One wide landscape game level background 1536x960, seen STRAIGHT FROM ABOVE (true top-down map view, no horizon, no perspective tilt). The central area (about the middle 72 percent of width and 80 percent of height) is open walkable ground with visible relief and texture and NO objects standing on it, so light beams and mirrors can be drawn over it; all the props are around the edges and lavishly detailed. Place: an inventor's bright attic laboratory: ground of clean pale wooden boards with faint inlaid brass grid lines; around the edges workbenches, mirrors on stands, jars, a round window with stars. Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes with strong relief and cast shadows, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Calm quiet workshop. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

@@ -8,6 +8,7 @@ SHEETS = {
     'props.png': (3, 2, ['base', 'lamp_off', 'lamp_on', 'wall', 'crates', 'catnap'], 256),
     'places.png': (4, 2, ['firin_dark', 'saat_dark', 'tekne_dark', 'kediler_dark', 'firin_lit', 'saat_lit', 'tekne_lit', 'kediler_lit'], 256),
     'figures.png': (4, 1, ['fig_lodos', 'fig_reis', 'fig_cat', 'fig_leap'], 384),
+    'things.png': (4, 2, ['obj_sign', 'obj_watch', 'obj_granny', 'obj_walker', 'obj_shop', 'obj_boat', 'obj_torch', 'obj_basket'], 320),
     'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
 }
 
@@ -41,7 +42,7 @@ for sheet, (cols, rows, names, size) in SHEETS.items():
         sq.resize((size, size), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
         print(name, box, (cw, ch))
 
-for name in ['boathouse', 'tower', 'market', 'workshop', 'lane']:
+for name in ['boathouse', 'tower', 'market', 'workshop', 'lane', 'bridge', 'clockyard', 'cellar', 'engine', 'roof', 'archive', 'glassworks', 'smokehouse', 'pond', 'gate', 'street', 'garden', 'library', 'attic']:
     if (DRAFT / f'{name}.png').exists():
         Image.open(DRAFT / f'{name}.png').convert('RGB').save(OUT / f'{name}.jpg', quality=84)
         print(name, 'jpg')

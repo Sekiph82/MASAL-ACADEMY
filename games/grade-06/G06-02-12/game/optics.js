@@ -76,7 +76,8 @@
         let hit = null;
         if (t.type === 'mirror') {
           const m = vec(t.angle);
-          hit = hitSegment(p, d, { x: t.x - m.x * HALF_MIRROR, y: t.y - m.y * HALF_MIRROR }, { x: t.x + m.x * HALF_MIRROR, y: t.y + m.y * HALF_MIRROR });
+          const half = t.half || HALF_MIRROR;
+          hit = hitSegment(p, d, { x: t.x - m.x * half, y: t.y - m.y * half }, { x: t.x + m.x * half, y: t.y + m.y * half });
         } else if (t.type === 'wall') hit = hitBox(p, d, t, HALF_WALL);
         else if (t.type === 'target') hit = hitCircle(p, d, t, TARGET_R);
         if (hit !== null && hit < best) { best = hit; tile = t; }

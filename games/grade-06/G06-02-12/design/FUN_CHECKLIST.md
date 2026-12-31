@@ -1,14 +1,13 @@
-# Eğlence denetimi (1.-6. izler)
+# Eğlence denetimi (20 iz)
 
 Yapımcının kendi bakışıdır; bağımsız inceleme ve çocuk denemesi yapılmadı.
 
 - [x] İlk dakikada eylem: tek büyük düğme "Feneri yak".
-- [x] Cevap dünyada: ışın çizilir, ayna çevrilir; doğru kutu seçilmez (yalnız yanlıştan sonra neden cümlesi seçilir).
-- [x] Sürpriz: karanlık yer ışık varınca ortaya çıkar; üstteki üç madalyon yanar.
+- [x] Cevap dünyada: ışın sürüklenir, ayna çevrilir, nesne kaydırılır, tanık yürütülür, eşya sepete konur.
+- [x] Her izin işi başka ve her iz başka bir yer.
 - [x] Gerilim süreyle değil tek yakışla: lamba yanmadan düşün.
-- [x] Yanlışta ceza yok: ışın gerçekte nereye gittiğini gösterir.
-- [x] Ses: fener, sekme tınıları, başarı ezgisi, dalga; kapatılabilir, sessiz oynanır.
-- [x] Her iz ayrı yer: rıhtım, tersane, kule, hal, avlu, iki ev. Kedi, Lodos ve fener bekçisi sahnede durur.
-- [ ] Karakter canlanması (sahnedeki figürler hareketsiz; yalnız kedi sıçrama karesi değişir).
+- [x] Yanlışta ceza yok: ışın gerçekte nereye gittiğini gösterir, çocuk normali çizer.
+- [x] Karakterler hafif sallanır, ışık yerine varınca sıçrar.
+- [x] Ses kapatılabilir, sessiz oynanır.
 - [ ] İzler arası kasaba haritası.
 - [ ] İnsan dinlemesi, öğretmen incelemesi, öğrenci denemesi, SM-X810.

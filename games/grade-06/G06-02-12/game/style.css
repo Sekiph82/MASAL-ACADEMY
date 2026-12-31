@@ -59,10 +59,18 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .tool { min-width: 52px; min-height: 48px; font-size: 18px; flex: none; }
 #mute.tool, .tool.ga-button { color: var(--ink); background: #2a3470; border: 2px solid var(--brass); border-radius: 12px; padding: 6px 12px; }
 
+#steps { list-style: none; padding: 0; font-size: 18px; color: var(--ink); }
+#steps:empty { display: none; }
+#steps li.done { color: var(--ok); }
+#spots .handles small { pointer-events: none; }
+.handles small { align-self: center; font-size: 17px; padding: 2px 8px; border-radius: 8px; background: rgba(12, 18, 48, 0.85); white-space: nowrap; }
+
 /* Dünyadaki düğmeler */
 #spots { position: absolute; inset: 0; pointer-events: none; }
 #spots > * { position: absolute; pointer-events: auto; }
+#spots > .handles { pointer-events: none; }
 .handles { display: flex; gap: 8px; }
+.handles button { pointer-events: auto; }
 .handles.stack { flex-wrap: wrap; justify-content: center; width: 180px; }
 .btn.round { flex: none; width: 56px; min-height: 52px; font-size: 26px; border-radius: 50%; padding: 0; }
 .btn.chip { flex: none; padding: 0 14px; min-height: 52px; background: rgba(42, 52, 112, 0.94); }
@@ -105,6 +113,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
   .btn.go { font-size: 19px; }
   #actions { gap: 6px; }
   #notebook th, #notebook td { padding: 0 6px; }
+  #steps { font-size: 17px; line-height: 1.2; }
   .group > span { flex-basis: 82px; }
   #notebook.extra { display: none; }
 }

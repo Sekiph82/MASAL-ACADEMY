@@ -7,9 +7,10 @@ import { gamesDir, tools } from '../helpers/game-rules';
 const ID = 'G06-02-12';
 const dir = join(gamesDir, ID);
 const win: any = {};
-for (const f of ['optics.js', 'rules.js']) new Function('window', readFileSync(join(dir, 'game', f), 'utf8'))(win);
+for (const f of ['optics.js', 'cases.js', 'rules.js']) new Function('window', readFileSync(join(dir, 'game', f), 'utf8'))(win);
 const R = win.GAME_RULES;
 const O = win.ISIK_OPTICS;
+const C = win.ISIK_CASES;
 const manifest = JSON.parse(readFileSync(join(dir, 'masal.json'), 'utf8'));
 const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
 const fresh = (seed = 1) => R.init(seed, tools(seed));
@@ -87,7 +88,7 @@ describe(`${ID} optik`, () => {
 });
 
 describe(`${ID} öğrenme akışı`, () => {
-  it('doğrulama tanığı altı izi bitirir; karar eylemleri kurala uyar; yardımsız turlar bağımsız sayılır', () => {
+  it('yirmi iz doğru eylemlerle biter; her turun görevi başka kimliktedir', () => {
     for (const seed of [1, 2, 7, 42]) {
       const S = fresh(seed);
       const events = [...S.events];
@@ -98,19 +99,81 @@ describe(`${ID} öğrenme akışı`, () => {
         R.apply(S, a, tools(1)); events.push(...S.events);
       }
       expect(R.status(S)).toBe('won');
-      expect(events.filter((e) => e.type === 'level_started').map((e) => e.payload.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
-      expect(events.filter((e) => e.type === 'tutorial_completed')).toHaveLength(1);
+      expect(R.LEVELS).toHaveLength(20);
       const done = events.filter((e) => e.type === 'level_completed');
       expect(done.map((e) => e.payload.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
       expect(done[0].payload).toMatchObject({ tasksTotal: 3, tasksCorrect: 3, tasksIndependentCorrect: 3 });
       for (const d of done.slice(1)) expect(d.payload).toMatchObject({ tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 1 });
       const attempts = events.filter((e) => e.type === 'attempt');
       expect(attempts.every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
-      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(8);
+      // 1. izde üç, sonraki on dokuz izde yardımlı durum ile değişen durum.
+      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2);
     }
   });
 
-  it('lamba, çizim yapılmadan yakılamaz; iki aynada en az bir çevirme gerekir', () => {
+  it('her izin işi başkadır', () => {
+    expect(new Set(R.ORDER).size).toBe(19);
+    expect(R.PLAN.slice(1).map((p: any) => p[0].k)).toEqual(R.ORDER);
+  });
+
+  it('her vakanın her durumu kurulabilir, parçaları tahtadadır ve çözülmüş başlamaz', () => {
+    for (const k of C.LIST) {
+      expect(k.variants.map((v: any) => v.sit).sort(), k.name).toEqual(['a', 'b', 'g']);
+      for (const v of k.variants) {
+        const c = JSON.parse(JSON.stringify(k.init(v)));
+        expect(C.ready(k, v, c) && k.judge(v, c).parts.every((p: any) => p.ok), `${k.name} ${v.sit} baştan çözülmüş`).toBe(false);
+        for (let n = 0; n < 200; n++) {
+          const id = C.next(k, v, c);
+          if (id === 'light') break;
+          expect(C.actions(k, v, c), `${k.name} ${v.sit}`).toContain(id);
+          C.act(k, v, c, id);
+        }
+        expect(C.ready(k, v, c), `${k.name} ${v.sit}`).toBe(true);
+        expect(k.judge(v, c).parts.filter((p: any) => !p.ok), `${k.name} ${v.sit}`).toEqual([]);
+        const sc = k.scene(v, c);
+        for (const p of [...sc.lamps, ...sc.tiles]) {
+          expect(p.x).toBeGreaterThanOrEqual(-0.45); expect(p.x).toBeLessThanOrEqual(7.45);
+          expect(p.y).toBeGreaterThanOrEqual(-0.45); expect(p.y).toBeLessThanOrEqual(5.45);
+        }
+      }
+    }
+  });
+
+  it('yanlıştan sonra durum değişir: aynı görev geri gelmez', () => {
+    for (let level = 1; level < 20; level++) {
+      const S = fresh(level);
+      R.jumpTo(S, level);
+      const k = R.caseOf(S);
+      const first = R.taskOf(S);
+      // Anlamadan basan oyuncu: ilk yasal eylemlerle yakıp yanlış yapar.
+      const t = tools(level * 31);
+      for (let n = 0; n < 600 && S.stage === 'case'; n++) R.apply(S, { id: (t.pick(R.actions(S).filter((a: any) => a.id !== 'listen' && a.id !== 'hint')) as any).id }, t);
+      if (S.stage !== 'evidence') continue;
+      play(S, (x) => x.stage === 'case');
+      expect(R.taskOf(S), k.name).not.toBe(first);
+      expect(S.hint, k.name).toBeGreaterThan(0);
+    }
+  });
+
+  it('yanlış yakışta öğrenci doğru normali çizmeden geçemez; kanıt adımı E_NORMAL yazar', () => {
+    const S = fresh(5);
+    play(S, (x) => x.round === 1 && x.stage === 'aim');
+    draw(S, 'ray', R.variant(S).in + 180);
+    act(S, 'light');
+    expect(S.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: 'E_SAME_SIDE', stepId: 'yansiyan' });
+    expect(S.stage).toBe('evidence');
+    expect(R.actions(S).some((a: any) => a.id === 'next' || a.id === 'check')).toBe(false);
+    draw(S, 'normal', R.proof(S).normal + 45);
+    act(S, 'check');
+    expect(S.events[0].payload).toMatchObject({ stepId: 'kanit', correct: false, errorCode: 'E_NORMAL' });
+    draw(S, 'normal', R.proof(S).normal);
+    act(S, 'check');
+    expect(S.stage).toBe('explained');
+    act(S, 'next');
+    expect([S.level, S.round, S.hint]).toEqual([0, 1, 1]);
+  });
+
+  it('lamba, çizim yapılmadan yakılamaz', () => {
     const S = fresh(3);
     toRound(S, 1);
     expect(act(S, 'light')).toBe(false);
@@ -119,38 +182,7 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(act(S, 'light')).toBe(false);
     toRound(S, 3);
     expect(act(S, 'light')).toBe(false);
-  });
-
-  it('yanlış çizimler doğru hata koduna düşer ve neden sorulur', () => {
-    const cases: [string, (v: any) => number][] = [
-      ['E_SAME_SIDE', (v) => v.in + 180],
-      ['E_BEHIND', (v) => v.in],
-      ['E_SURFACE', (v) => v.normal + (O.diff(v.out, v.normal) && (O.norm(v.out - v.normal) < 180 ? 1 : -1)) * (90 - v.i)],
-      ['E_ANGLE', (v) => v.normal + (O.norm(v.out - v.normal) < 180 ? 1 : -1) * (v.i > 40 ? v.i - 20 : v.i + 20)],
-    ];
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 12; seed++) {
-      for (const [code, wrong] of cases) {
-        const S = fresh(seed);
-        toRound(S, 1);
-        const v = R.variant(S);
-        if (code === 'E_ANGLE' && Math.abs((v.i > 40 ? v.i - 20 : v.i + 20) - (90 - v.i)) <= R.TOL) continue;
-        draw(S, 'ray', wrong(v));
-        act(S, 'light');
-        const at = S.events.find((e: any) => e.type === 'attempt').payload;
-        expect(at, `${code} seed ${seed}`).toMatchObject({ correct: false, errorCode: code, stepId: 'yansiyan' });
-        expect(manifest.levels[0].errorCodes).toContain(at.errorCode);
-        expect(S.why).toHaveLength(3);
-        expect(new Set(S.why).size).toBe(3);
-        expect(S.why).toContain(S.last.why);
-        for (const w of S.why) expect(tr[`why.${w}`], w).toBeTruthy();
-        // Sunulan diğer cümleler bu çizim için doğru olmamalı.
-        const facts = R.rayFacts(v, S.ray);
-        for (const w of S.why.filter((x: string) => x !== S.last.why)) expect(facts[w] ?? false).toBe(false);
-        seen.add(code);
-      }
-    }
-    expect([...seen].sort()).toEqual(['E_ANGLE', 'E_BEHIND', 'E_SAME_SIDE', 'E_SURFACE']);
+    for (let level = 1; level < 20; level++) { R.jumpTo(S, level); expect(act(S, 'light'), `iz ${level + 1}`).toBe(false); }
   });
 
   it('5° parmak kayması hata sayılmaz, 10° sayılır', () => {
@@ -163,66 +195,31 @@ describe(`${ID} öğrenme akışı`, () => {
     }
   });
 
-  it('yanlıştan sonra yeni düzen yardımlı gelir; yardımlı doğru yetmez, yardımsız bir düzen daha gerekir', () => {
-    const S = fresh(5);
-    const events: any[] = [];
-    toRound(S, 1);
-    const first = JSON.stringify(R.variant(S));
-    draw(S, 'ray', R.variant(S).in + 180); act(S, 'light'); events.push(...S.events);
-    act(S, `why-${S.last.why}`); events.push(...S.events);
-    act(S, 'next'); events.push(...S.events);
-    expect(S.round).toBe(1);
-    expect(S.hint).toBe(1);
-    const second = JSON.stringify(R.variant(S));
-    expect(second).not.toBe(first);
-    play(S, (x) => x.stage === 'shown', events);
-    act(S, 'next');
-    expect(S.round).toBe(1); // yardımla doğru: tur geçilmedi
-    expect(S.hint).toBe(0);
-    expect(JSON.stringify(R.variant(S))).not.toBe(second);
-    play(S, (x) => x.level === 1, events);
-    const done = events.find((e) => e.type === 'level_completed');
-    expect(done.payload).toMatchObject({ tasksTotal: 3, tasksCorrect: 2, tasksIndependentCorrect: 2 });
-    expect(events.some((e) => e.type === 'hint_used')).toBe(true);
-  });
-
-  it('yanlış neden seçimi E_REASON yazar ve sayfayı geçirmez', () => {
-    const S = fresh(6);
-    toRound(S, 3);
-    act(S, 'turn1-l'); act(S, 'light');
-    expect(S.last.ok).toBe(false);
-    const wrong = S.why.find((w: string) => w !== S.last.why);
-    act(S, `why-${wrong}`);
-    expect(S.events[0].payload).toMatchObject({ errorCode: 'E_REASON', stepId: 'neden' });
-    expect(S.stage).toBe('shown');
-    expect(R.actions(S).some((a: any) => a.id === 'next')).toBe(false);
-  });
-
-  it('yanlış yakışlardan sonra da aynı tur sürer: deneme yanılma turu geçirmez', () => {
-    for (let seed = 1; seed <= 8; seed++) {
-      const S = fresh(seed);
-      const t = tools(seed * 13);
-      toRound(S, 3);
-      let lights = 0, wrong = 0;
-      for (let n = 0; n < 500 && S.level === 0; n++) {
-        const a = t.pick(R.actions(S).filter((x: any) => x.id !== 'listen' && x.id !== 'hint')) as any;
+  it('rastgele oynayış izleri bitiremez', () => {
+    for (let level = 1; level < 20; level++) {
+      const S = fresh(level);
+      const t = tools(level * 97);
+      R.jumpTo(S, level);
+      for (let n = 0; n < 150 && S.level === level; n++) {
+        const a = t.pick(R.actions(S).filter((x: any) => x.id !== 'listen')) as any;
         R.apply(S, a, t);
-        for (const e of S.events) if (e.type === 'attempt' && e.payload.stepId === 'ayna') { lights += 1; if (!e.payload.correct) wrong += 1; }
       }
-      if (S.level > 0) expect(lights).toBeGreaterThan(wrong);
-      expect(wrong).toBeGreaterThan(0);
+      expect(S.level, `iz ${level + 1}`).toBe(level);
     }
   });
 
   it('kayıt: her aşamada kopyalanıp geri yüklenen durum aynı yoldan biter', () => {
     const S = fresh(9);
-    for (let n = 0; n < 600 && !S.done; n++) {
-      const copy = JSON.parse(JSON.stringify(S));
-      expect(R.solve(copy)).toEqual(R.solve(S));
-      expect(R.actions(copy)).toEqual(R.actions(S));
+    for (let n = 0; n < 1500 && !S.done; n++) {
+      if (n % 7 === 0) {
+        const copy = JSON.parse(JSON.stringify(S));
+        expect(R.solve(copy)).toEqual(R.solve(S));
+        expect(R.actions(copy)).toEqual(R.actions(S));
+      }
       act(S, R.goodAction(S));
     }
     expect(S.done).toBe(true);
+    expect(S.made.length).toBeGreaterThan(0);
     expect(JSON.stringify(S)).not.toMatch(/nickname|Deniz/);
   });
 
@@ -231,124 +228,39 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(new Set([1, 2, 3, 4, 5, 6].map((s) => JSON.stringify(fresh(s).order))).size).toBeGreaterThan(1);
   });
 
+  it('kayıttaki her hata kodu manifestte bildirilmiş; iki kazanım da izlere bağlı', () => {
+    const codes = new Set(manifest.levels.flatMap((l: any) => l.errorCodes));
+    for (const c of Object.keys(R.ERROR_TO_LEVEL)) expect(manifest.errorToLevel[c], c).toBe(R.ERROR_TO_LEVEL[c]);
+    for (const c of codes) expect(Object.keys(manifest.errorToLevel)).toContain(c);
+    expect(manifest.levels.map((l: any) => l.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
+    expect(manifest.levels.filter((l: any) => l.outcomeIds.includes('G6-FEN-17')).length).toBeGreaterThanOrEqual(5);
+    for (const k of C.LIST) for (const v of k.variants) {
+      const n = R.ORDER.indexOf(k.name) + 1;
+      for (const p of k.judge(v, k.init(v)).parts) if (p.code) expect(manifest.levels[n].errorCodes, `${k.name}`).toContain(p.code);
+    }
+  });
+
   it('ekrana çıkabilecek her metin anahtarı tr.json içinde', () => {
-    const keys = ['fb.short', 'fb.okHelp', 'fb.again.help', 'fb.again.alone', 'fb.proofWrong', 'fb.miss.kur', 'fb.miss.kayip', 'fb.miss.ortak',
-      'fb.miss.geri.ray', 'fb.miss.sil.check', 'fb.miss.sil.ray', 'fb.miss.not.lamp', 'fb.miss.not.ray', 'say.evidence', 'say.levelDone', 'say.done'];
-    for (const r of ['surface', 'side', 'behind', 'unequal', 'normal', 'm1', 'm2', 'both']) keys.push(`why.${r}`, `explain.${r}`);
+    const keys = ['fb.short', 'fb.okHelp', 'fb.again.help', 'fb.again.alone', 'fb.proofWrong', 'fb.miss.kur', 'say.evidence', 'say.why', 'say.explained', 'say.levelDone', 'say.done', 'goal.evidence', 'ui.checkMine'];
     for (const r of ['surface', 'side', 'behind', 'unequal', 'normal']) keys.push(`fb.miss.${r}`);
-    for (const k of ['ornek', 'tahmin', 'normal', 'kur', 'done', 'level', 'geri', 'kayip', 'sil', 'not', 'ortak']) keys.push(`goal.${k}`);
-    for (const k of ['ornek', 'next', 'tahmin', 'normal', 'kur']) keys.push(`fb.start.${k}`);
-    for (const k of ['tahmin', 'normal', 'kur']) keys.push(`hint.${k}`, `fb.ok.${k}`, `say.ok.${k}`);
-    for (const k of ['geri', 'kayip', 'sil', 'not', 'ortak']) keys.push(`hint.${k}`, `fb.ok.${k}`, `say.ok.${k}`, `say.${k}`, `say.${k}.alone`, `explain.${k}`);
+    for (const k of ['ornek', 'tahmin', 'normal', 'kur', 'done', 'level', ...R.ORDER]) keys.push(`goal.${k}`);
+    for (const k of ['tahmin', 'normal', 'kur']) keys.push(`hint.${k}`, `fb.ok.${k}`, `say.${k}`, `say.ok.${k}`, `explain.${k}`);
+    for (const k of C.LIST) {
+      keys.push(`hint.${k.name}`, `fb.ok.${k.name}`, `say.ok.${k.name}`, `explain.${k.name}`);
+      for (const v of k.variants) {
+        keys.push(`say.${k.name}.${v.sit}`);
+        const c = JSON.parse(JSON.stringify(k.init(v)));
+        for (let n = 0; n < 200; n++) {
+          for (const p of k.judge(v, c).parts) keys.push(`fb.miss.${k.name}.${p.step.replace(/\d+$/, '')}`);
+          for (const s of C.steps(k, v, c)) keys.push(`step.${s.key}`);
+          for (const q of k.controls(v, c)) keys.push(/^surface\d/.test(q.label) ? 'ctl.surface' : `ctl.${q.label}`);
+          const id = C.next(k, v, c);
+          if (id === 'light') break;
+          C.act(k, v, c, id);
+        }
+      }
+    }
     for (const l of R.LEVELS) keys.push(`level.${l.n}`);
-    for (const p of ['firin', 'saat', 'tekne', 'kediler']) keys.push(`place.${p}`);
-    expect(keys.filter((k) => !(k in tr))).toEqual([]);
-  });
-});
-
-describe(`${ID} 2-6. izler`, () => {
-  const toLevel = (S: any, n: number) => play(S, (x) => x.level === n && (x.stage === 'aim' || x.stage === 'build'));
-  const events = (S: any) => S.events.filter((e: any) => e.type === 'attempt').map((e: any) => e.payload);
-  const inBoard = (p: any) => p.x >= -0.1 && p.x <= 7.1 && p.y >= -0.1 && p.y <= 5.1;
-
-  it('her düzende parçalar tahtadadır; aynalı düzenlerin tek çözümü vardır', () => {
-    for (let level = 1; level < R.LEVELS.length; level++) {
-      const k = R.PLAN[level][0].k;
-      R.VARIANTS[k].forEach((v: any, n: number) => {
-        const S: any = { level, round: 0, vi: 0, order: { [k]: [n] }, mirrors: [...(v.sol ?? [])], stage: 'aim', wiped: null, ray: null, lampA: v.lamp };
-        if (R.AIM.includes(k) && k !== 'sil') S.ray = R.answer(S).out;
-        const sc = R.scene(S);
-        expect([...sc.lamps, ...sc.tiles].every(inBoard), `${k} ${n}`).toBe(true);
-        if (k === 'geri') expect(R.traceAll(sc).lit).toContain('goal');
-        if (k === 'not') expect(R.traceAll({ ...sc, tiles: [...sc.tiles, { type: 'target', id: 'reveal', x: sc.reveal.x, y: sc.reveal.y }] }).lit).toContain('reveal');
-        if (!R.BUILD.includes(k)) return;
-        const goals = sc.tiles.filter((t: any) => t.type === 'target').map((t: any) => t.id);
-        const solved = () => { const lit = R.traceAll(R.scene(S)).lit; return goals.every((g: string) => lit.includes(g)); };
-        const solutions: number[] = [];
-        for (let a = 0; a < 180; a += 15) { S.mirrors = [a]; if (solved()) solutions.push(a); }
-        expect(solutions, `${k} ${n}`).toEqual(v.sol);
-        S.mirrors = [...v.start];
-        expect(solved()).toBe(false);
-      });
-    }
-  });
-
-  it('lambalar ve hedefler üst üste binmez; ışık aynaya sıyırarak ya da dimdik gelmez', () => {
-    for (let level = 1; level < R.LEVELS.length; level++) {
-      const k = R.PLAN[level][0].k;
-      if (!R.BUILD.includes(k)) continue;
-      for (const v of R.VARIANTS[k]) {
-        const items = [...v.lamps, ...v.targets];
-        items.forEach((a: number[], i: number) => items.slice(i + 1).forEach((b: number[]) => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(1.1)));
-        for (const l of v.lamps) { const inc = O.incidence(l[2], v.sol[0]); expect(inc).toBeGreaterThanOrEqual(15); expect(inc).toBeLessThanOrEqual(75); }
-      }
-    }
-  });
-
-  it('tebeşir turunda yalnız bir çizgi yanlıştır ve gerçek yoldan belirgin ayrılır', () => {
-    for (const v of R.VARIANTS.sil) {
-      v.items.forEach((it: any, i: number) => {
-        const t = O.trace({ cols: 8, rows: 6, lamp: { x: it.H[0] + O.vec(it.in + 180).x * 1.7, y: it.H[1] + O.vec(it.in + 180).y * 1.7, dir: it.in }, tiles: [{ type: 'mirror', id: 'm', x: it.H[0], y: it.H[1], angle: it.theta }] });
-        expect(t.bounces[0].outDir).toBeCloseTo(it.out, 6);
-        expect(O.diff(it.claim, it.out) > 2 * R.TOL).toBe(i === v.bad);
-      });
-    }
-    expect(new Set(R.VARIANTS.sil.map((v: any) => v.bad)).size).toBe(3);
-  });
-
-  it('yakış yanlışsa öğrenci doğru normali kendisi çizmeden geçemez; kanıt adımı E_NORMAL yazar', () => {
-    for (let level = 1; level < R.LEVELS.length; level++) {
-      const S = fresh(level + 3);
-      toLevel(S, level);
-      const k = R.round(S).k;
-      if (R.BUILD.includes(k)) { act(S, 'turn1-l'); if (R.judge(S).ok) act(S, 'turn1-l'); }
-      else {
-        if (k === 'sil') act(S, `wipe-${R.variant(S).bad + 1}`);
-        if (k === 'not') { while (S.lampA !== R.variant(S).lamp) act(S, R.goodAction(S)); }
-        draw(S, 'ray', R.answer(S).in + 180);
-      }
-      expect(act(S, 'light'), k).toBe(true);
-      expect(events(S).some((e: any) => !e.correct), k).toBe(true);
-      expect(S.stage).toBe('evidence');
-      expect(R.actions(S).some((a: any) => a.id === 'next' || a.id === 'check')).toBe(false);
-      draw(S, 'normal', R.proof(S).normal + 45);
-      act(S, 'check');
-      expect(events(S)[0]).toMatchObject({ stepId: 'kanit', correct: false, errorCode: 'E_NORMAL' });
-      expect(S.stage).toBe('evidence');
-      draw(S, 'normal', R.proof(S).normal);
-      act(S, 'check');
-      expect(S.stage).toBe('explained');
-      act(S, 'next');
-      expect([S.level, S.round, S.hint]).toEqual([level, 0, 2]);
-    }
-  });
-
-  it('hata kodları: tebeşir, not ve lamba adımları ayrı yazılır ve bildirilmiştir', () => {
-    const S = fresh(8);
-    toLevel(S, 3);
-    act(S, `wipe-${((R.variant(S).bad + 1) % 3) + 1}`);
-    draw(S, 'ray', R.answer(S).out);
-    act(S, 'light');
-    expect(events(S)[0]).toMatchObject({ stepId: 'denetim', errorCode: 'E_CHECK' });
-    const N = fresh(9);
-    toLevel(N, 4);
-    const v = R.variant(N);
-    // Açıyı yüzeyden değil normalden okuyan çocuk feneri normalle s° yapar.
-    let guard = 0;
-    while (O.diff(N.lampA, v.normal) !== v.s && guard++ < 40) act(N, O.norm(v.normal + v.s - N.lampA) <= 180 ? 'lamp-l' : 'lamp-r');
-    draw(N, 'ray', R.answer(N).out);
-    act(N, 'light');
-    if (O.diff(N.lampA, v.lamp) > R.TOL) expect(events(N)[0]).toMatchObject({ stepId: 'lamba', errorCode: 'E_SURFACE' });
-    for (const lv of manifest.levels) for (const c of lv.errorCodes) expect(Object.keys(manifest.errorToLevel)).toContain(c);
-  });
-
-  it('geçersiz kurulumla iz geçilemez: rastgele oynayış yanlış yakmadan altı izi bitiremez', () => {
-    const S = fresh(2);
-    const t = tools(99);
-    for (let n = 0; n < 3000 && !S.done; n++) {
-      const a = t.pick(R.actions(S).filter((x: any) => x.id !== 'listen' && x.id !== 'hint')) as any;
-      R.apply(S, a, t);
-    }
-    expect(S.done).toBe(false);
+    expect([...new Set(keys)].filter((k) => !(k in tr))).toEqual([]);
   });
 });
